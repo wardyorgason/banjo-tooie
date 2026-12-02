@@ -42,13 +42,34 @@ void func_808006CC_chfactorycrusher(Actor* arg0) {
     func_800F4D18(character_getActiveIndex(), sp30, sp24);
 }
 
+s32 func_800F6478(s32);
+void character_getCoords(s32, f32[3]);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/crusher/func_80800738_chfactorycrusher.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/crusher/func_80800800_chfactorycrusher.s")
+s32 character_getCurrentHealth(s32);
+s32 character_includedInTransformMask(s32, s32);
+void func_800F7F98(u32, s32);
+s32 func_800F7B9C(s32, u32);
+s32 func_80800800_chfactorycrusher(Actor* arg0) {
+    s32* mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_20) {
+        idx = character_getActiveIndex();
+        if (character_getCurrentHealth(idx) == 1 && !character_includedInTransformMask(idx, 0x10000)) {
+            func_800F7F98(idx, 0);
+            mem[6] = 1;
+        }
+        func_800F7B9C(idx, 0x5C);
+        return 1;
+    }
+    return 0;
+}
 
 Actor* func_80106790(Unk80132ED0*);
-void func_80800898_chfactorycrusher(Actor* arg0) {
-    func_80106790(arg0->unk3C);
+Actor* func_80800898_chfactorycrusher(Actor* arg0) {
+    return func_80106790(arg0->unk3C);
 }
 
 void func_800EFE50(f32*, f32*, f32*, f32);
