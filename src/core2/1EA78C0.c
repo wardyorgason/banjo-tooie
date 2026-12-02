@@ -12,6 +12,7 @@
 #include "core2/1EAD6C0.h"
 #include "core2/1EB2840.h"
 #include "core2/1EC2FD0.h"
+#include "core2/1EC4CC0.h"
 
 typedef struct {
     /* 0x00 */ f32 unk0;
@@ -23,8 +24,8 @@ typedef struct {
     /* 0x12 */ s8 unk12;
     /* 0x13 */ u8 unk13;
     /* 0x14 */ u8 unk14;
-    /* 0x15 */ s8 unk15;
-    /* 0x16 */ s8 unk16;
+    /* 0x15 */ u8 unk15;
+    /* 0x16 */ u8 unk16;
     /* 0x17 */ u8 pad17;
     /* 0x18 */ s32 unk18;
     /* 0x1C */ s32 unk1C;
@@ -67,7 +68,8 @@ typedef struct {
     /* 0x04 */ u32 unk4_0 : 1;
     /* 0x08 */ u8 pad8[2];
     /* 0x0A */ u8 unkA;
-    /* 0x0B */ u8 padB[9];
+    /* 0x0B */ u8 padB[8];
+    /* 0x13 */ s8 unk13;
 } LocalProp1EA78C0; /* size 0x14 */
 
 typedef struct {
@@ -114,6 +116,15 @@ s32 func_800CF580(void);
 s32 func_800A16A4(void);
 void func_800CF160(f32 arg0, s32 arg1);
 void func_800CF184(void);
+void func_800FCD14(u32, s32);
+extern s16 D_8011AA68[];
+s32 func_800CE21C(s32 arg0);
+s32 func_800CE1A8(s32* arg0, s32* arg1, s32 arg2);
+s32 func_800DAB54(void*, s32);
+s16** func_800BDD24(s32*);
+s32 _gspropctrl_entrypoint_0(void*);
+s32 _gspropctrl_entrypoint_1(void*, s32*);
+void func_800D5318(void*, Unk80132ED0*);
 void func_800CEC94(Struct1EA78C0* arg0, s32 arg1, s32 arg2);
 void func_800DAB8C(void*, s32);
 void func_800BE52C(s16**, s16**);
