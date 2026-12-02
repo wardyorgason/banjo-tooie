@@ -1,6 +1,10 @@
 #include "core2/1EE1510.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80107C20.s")
+extern CallbackTable D_80124580;
+
+CallbackTable* func_80107C20(void) {
+    return &D_80124580;
+}
 
 Actor* func_80107C2C(s32 coords[3], s32 arg1, ActorData* actorData, s32 arg3, Prop* prop)
 {
@@ -206,17 +210,44 @@ Actor* func_80108454(PropId arg0, s32* arg1, s32 arg2)
 	return func_80108C90(arg0, arg1, (u32)arg2, NULL);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108474.s")
+Actor* func_80108474(u32 arg0, f32* arg1, s32 arg2) {
+    s32 sp1C[3];
+
+    ml_vec3f_to_vec3i(sp1C, arg1);
+    return func_80108C90(arg0, sp1C, arg2, NULL);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_801084B0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108528.s")
+Actor* func_80108528(s32 arg0, f32 arg1[3], s32 arg2, Actor** arg3) {
+    Unk80132ED0* sp1C;
+    Actor* ret;
+
+    sp1C = (*arg3)->unk0;
+    ret = func_80108474(arg0, arg1, arg2);
+    *arg3 = func_80106790(sp1C);
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_8010856C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_801085CC.s")
+Actor* func_801085CC(s32 arg0, s16* arg1, u32 arg2) {
+    s32 sp24[3];
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108618.s")
+    for (i = 0; i < 3; i++) {
+        sp24[i] = arg1[i];
+    }
+    return func_80108C90(arg0, sp24, arg2, NULL);
+}
+
+s32 func_80108618(Actor* arg0, s32 arg1) {
+    if (flag_getValue(arg1)) {
+        actor_mark_delete(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108658.s")
 
@@ -230,9 +261,21 @@ Actor* func_80108454(PropId arg0, s32* arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108B04.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108B44.s")
+void func_80108B44(Unk80132ED0* arg0, s32 arg1, s32 arg2) {
+    if (arg2 == arg0->unk12_1) {
+        if (func_801069A4(arg0)) {
+            func_8010114C(arg0, 0x3D, arg1);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108B8C.s")
+void func_80108B8C(Unk80132ED0* arg0, s32 arg1, s32 arg2) {
+    if (arg2 == arg0->unk12_1) {
+        if (func_801069A4(arg0)) {
+            func_8010114C(arg0, 0x59, arg1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108BD4.s")
 
