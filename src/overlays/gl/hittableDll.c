@@ -56,7 +56,36 @@ s32 glhittableDll_entrypoint_3(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/hittableDll/glhittableDll_entrypoint_4.s")
+typedef struct {
+    s32 (*fn)(Unk80132ED0 *, Unk80132ED0 *);
+    s32 val;
+} HittableCheck;
+
+extern HittableCheck D_80802DD4_glhittableDll[];
+
+s32 glhittableDll_entrypoint_4(Unk80132ED0 *arg0, Unk80132ED0 *arg1)
+{
+    s32 pad;
+    s32 idx;
+    s32 i;
+    HittableEntry *e;
+    s32 bits;
+
+    idx = func_800D8F40()[arg1->unk24_22];
+    if (idx == -1) {
+        return -1;
+    }
+    e = &D_80800530_glhittableDll[idx];
+    for (i = 0; i != 32; i++) {
+        bits = *(u16 *)&e->unk4[i] | *(u16 *)&e->unk2;
+        if (bits) {
+            if (D_80802DD4_glhittableDll[i].fn(arg0, arg1) == D_80802DD4_glhittableDll[i].val) {
+                return (idx << 16) | (u16)i;
+            }
+        }
+    }
+    return -2;
+}
 
 s32 glhittableDll_entrypoint_5(s32 arg0)
 {
