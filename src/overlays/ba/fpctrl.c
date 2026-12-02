@@ -71,6 +71,14 @@ void func_80800424_bafpctrl(PlayerState *self, s32 arg1);
 extern s32 D_808010B0_bafpctrl[];
 
 void func_8009ADF0(PlayerState *, s32, s32);
+int baflag_isTrue(PlayerState *self, s32 id);
+int bakey_held(PlayerState *self, s32 id);
+f32 func_800139F8(f32);
+f32 time_getDelta(void);
+f32 bastick_getX(PlayerState *self);
+f32 bastick_getY(PlayerState *self);
+f32 _bsdronelook_entrypoint_2(f32);
+f32 bafpctrl_entrypoint_3(PlayerState *self);
 void func_80800704_bafpctrl(PlayerState *self);
 void func_8080064C_bafpctrl(PlayerState *self);
 
@@ -104,7 +112,27 @@ void func_808000DC_bafpctrl(PlayerState *self, f32 arg1, f32 arg2) {
     func_800C51A4(func_800A4C68(self), arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800114_bafpctrl.s")
+void func_80800114_bafpctrl(PlayerState *self) {
+    f32 sp24;
+
+    if (baflag_isTrue(self, 0x3A)) {
+        return;
+    }
+    if (baflag_isTrue(self, 0x2E)) {
+        return;
+    }
+    if (!ability_getValue(0x2B)) {
+        return;
+    }
+    sp24 = FPCTRL(self)->unk18;
+    if (bakey_held(self, 0xA) && sp24 < 40.0f) {
+        sp24 += 1.5f;
+    }
+    if (bakey_held(self, 0xD) && 5.21f < sp24) {
+        sp24 -= 1.5f;
+    }
+    func_808000DC_bafpctrl(self, 0.36397022f / func_800139F8(sp24 * 0.5f), sp24);
+}
 
 void func_8080022C_bafpctrl(PlayerState *self) {
     f32 sp24[3];
@@ -116,7 +144,25 @@ void func_8080022C_bafpctrl(PlayerState *self) {
     _ncba1p_entrypoint_7(func_800A4CA8(self), sp24);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_808002A4_bafpctrl.s")
+void func_808002A4_bafpctrl(PlayerState *self) {
+    f32 sp34[3];
+    f32 sp30;
+    f32 sp2C;
+
+    if (_ncba1p_entrypoint_10(func_800A4CA8(self)) == 2) {
+        _ncba1p_entrypoint_8(func_800A4CA8(self), sp34);
+        if (!baflag_isTrue(self, 0x25)) {
+            sp30 = time_getDelta();
+            sp2C = bafpctrl_entrypoint_3(self) * 90.0f;
+            sp34[0] -= bastick_getY(self) * sp2C * sp30;
+            sp34[1] -= bastick_getX(self) * sp2C * sp30;
+            sp34[2] = 0.0f;
+            sp34[0] = _bsdronelook_entrypoint_2(sp34[0]);
+        }
+        _ncba1p_entrypoint_7(func_800A4CA8(self), sp34);
+        yaw_setIdeal(self, sp34[1] + 180.0f);
+    }
+}
 
 void func_808003BC_bafpctrl(PlayerState *self) {
     f32 sp1C[3];
