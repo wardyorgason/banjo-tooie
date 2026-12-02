@@ -9,7 +9,9 @@ typedef struct {
     u8 unk12;
     u8 unk13;
     u8 unk14;
-    u8 pad15[3];
+    u8 unk15;
+    u8 unk16;
+    u8 pad17;
     f32 unk18;
 } BaFpCtrl;
 
@@ -70,6 +72,8 @@ void func_80800424_bafpctrl(PlayerState *self, s32 arg1);
 
 extern s32 D_808010B0_bafpctrl[];
 extern s32 D_808010A0_bafpctrl[];
+extern s32 D_808010C0_bafpctrl[];
+extern s32 D_808010D0_bafpctrl[];
 
 void func_8009ADF0(PlayerState *, s32, s32);
 int baflag_isTrue(PlayerState *self, s32 id);
@@ -87,6 +91,9 @@ void func_800A516C(f32[3], f32[3], f32[3]);
 void yaw_applyIdeal(PlayerState *self);
 void _ncba1p_entrypoint_12(PlayerState *, f32);
 void baflag_set(PlayerState *self, s32 id);
+s32 func_8009E71C(PlayerState *, s32);
+void _baeggaim_entrypoint_1(PlayerState *);
+void _baeggaim_entrypoint_2(PlayerState *);
 void func_80800704_bafpctrl(PlayerState *self);
 void func_8080064C_bafpctrl(PlayerState *self);
 
@@ -181,7 +188,54 @@ void func_808003BC_bafpctrl(PlayerState *self) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800424_bafpctrl.s")
+void func_80800424_bafpctrl(PlayerState *self, s32 arg1) {
+    s32 prev;
+    s32 sp30;
+    s32 sp2C;
+    s32 sp28;
+    s32 sp24;
+    s32 sp20;
+    s32 sp1C;
+    s32 cond;
+
+    prev = FPCTRL(self)->unk14;
+    switch (prev) {
+        case 0:
+            FPCTRL(self)->unk16 = 0;
+            break;
+        case 2:
+            if (arg1 == 1) {
+                func_8010D930(0xC, func_8009E674(self, 2), NULL, D_808010D0_bafpctrl);
+            }
+            _baeggaim_entrypoint_1(self);
+            break;
+    }
+    FPCTRL(self)->unk14 = arg1;
+    switch (arg1) {
+        case 2:
+            if (FPCTRL(self)->unk16) {
+                func_8010D930(0xC, func_8009E674(self, 2), NULL, D_808010C0_bafpctrl);
+            } else {
+                FPCTRL(self)->unk16++;
+            }
+            _baeggaim_entrypoint_2(self);
+            break;
+        case 1:
+            sp30 = func_8009E71C(self, 9);
+            sp2C = func_8009E71C(self, 0xB);
+            sp28 = !sp30 && !sp2C;
+            sp24 = ability_getValue(0x1B);
+            sp20 = ability_getValue(0x1F);
+            sp1C = ability_getValue(0x16);
+            cond = (sp30 && sp24) || (sp2C && sp20) || (sp28 && sp1C);
+            if (!prev && cond && !(FPCTRL(self)->unk0 & 4)) {
+                FPCTRL(self)->unk15 = 1;
+            } else {
+                FPCTRL(self)->unk15 = 0;
+            }
+            break;
+    }
+}
 
 void func_808005FC_bafpctrl(PlayerState *self, f32 arg1[3]) {
     f32 sp1C[3];
