@@ -336,7 +336,65 @@ s32 func_801023E4(Actor *arg0, s32 arg1)
     return p[arg1].unk6;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80102424.s")
+void func_80102424(Actor *arg0, s32 arg1)
+{
+    Struct_8010203C *p;
+    AnimCtrl *a;
+    s32 t;
+    s32 flags;
+
+    p = (Struct_8010203C *)func_80102394(arg0);
+    a = func_80104248(arg0);
+    if ((a != NULL) && (p != NULL))
+    {
+        t = p[arg1].unk6;
+        anctrl_setSmoothTransition(a, (t & 0x200) ? 0 : 1);
+    }
+    func_80101FDC(arg0, arg1);
+    a = func_80104248(arg0);
+    if (a != NULL)
+    {
+        flags = p[arg1].unk6;
+        if (flags & 1)
+        {
+            anctrl_setPlaybackType(a, 2);
+            func_8008B4A8(a, (flags & 0x100) ? 0 : 1);
+        }
+        if (flags & 2)
+        {
+            anctrl_setPlaybackType(a, 1);
+        }
+        if (flags & 4)
+        {
+            anctrl_setPlaybackType(a, 3);
+        }
+        if (flags & 8)
+        {
+            func_8008B188(a, 1);
+        }
+        if (flags & 0x10)
+        {
+            func_8008B188(a, 0);
+        }
+        if (flags & 0x800)
+        {
+            func_8008B188(a, rand_percentChance(0.5f) ? 1 : 0);
+        }
+        if (flags & 0x40)
+        {
+            func_8008B10C(a, 0.0f);
+        }
+        if (flags & 0x80)
+        {
+            func_8008B10C(a, 0.999f);
+        }
+        if (flags & 0x400)
+        {
+            func_8008B10C(a, rand_f());
+        }
+        func_80102190(arg0, (flags & 0x20) ? 1 : 0);
+    }
+}
 
 s32 func_8010262C(Unk80132ED0 *arg0, u32 arg1)
 {
