@@ -7,26 +7,83 @@ void func_800A5BE0()
     _chbaddieDll_entrypoint_0(&D_80127110);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5C04.s")
+extern u8 D_80127114;
+extern u8 D_80127115;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5C28.s")
+void *heap_alloc(s32 size);
+void *defrag(void *mem);
+void _chbaddieDll_entrypoint_1(D_80127110_Data *);
+void _chbaddieDll_entrypoint_2(D_80127110_Data *);
+void _chbaddieDll_entrypoint_3(D_80127110_Data *);
+void _gccollectDll_entrypoint_4(void);
+void _subaddietaxi_entrypoint_3(void);
+void _subaddietaxi_entrypoint_4(void);
+void _cosectionstor_entrypoint_4(s32);
+void func_80108C14(void);
+void func_800FFB74(void);
+s32 func_8001E204(void);
+void func_800BDCDC(void);
+void func_801002C0(void);
+void func_8010D1E8();
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5C94.s")
+void func_800A5C04(void)
+{
+    D_80127110.unk0 = heap_alloc(0x2C0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5CC4.s")
+void func_800A5C28(void)
+{
+    _gccollectDll_entrypoint_4();
+    _chbaddieDll_entrypoint_1(&D_80127110);
+    _subaddietaxi_entrypoint_4();
+    _cosectionstor_entrypoint_4(map_getCurrent());
+    func_80108C14();
+    func_800FFB74();
+    if (!func_8001E204()) {
+        func_800BDCDC();
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5CF0.s")
+void func_800A5C94(void)
+{
+    if (D_80127115) {
+        func_801002C0();
+    }
+}
+
+void func_800A5CC4(void)
+{
+    _subaddietaxi_entrypoint_3();
+    _chbaddieDll_entrypoint_2(&D_80127110);
+}
+
+void func_800A5CF0(s32 arg0)
+{
+    D_80127115 = arg0;
+}
 
 void func_800A5CFC()
 {
     func_800FF62C();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5D1C.s")
+void func_800A5D1C(void)
+{
+    if (D_80127114) {
+        func_8010D1E8();
+        _chbaddieDll_entrypoint_3(&D_80127110);
+    }
+    func_800FFB74();
+}
 
 D_80127110_Data* func_800A5D60(void)
 {
     return &D_80127110;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F4D0/func_800A5D6C.s")
+void func_800A5D6C(void)
+{
+    if (D_80127110.unk0 != NULL) {
+        D_80127110.unk0 = defrag(D_80127110.unk0);
+    }
+}

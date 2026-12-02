@@ -19,7 +19,12 @@ s32 gspropctrl_entrypoint_0(Prop *arg0) {
     return ((u8 *)arg0)[0xA];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propctrl/gspropctrl_entrypoint_1.s")
+s32 gspropctrl_entrypoint_1(Prop *arg0, s32 arg1[3]) {
+    arg1[0] = arg0->position[0];
+    arg1[1] = arg0->position[1];
+    arg1[2] = arg0->position[2];
+    return arg0->unk6_7;
+}
 
 s32 gspropctrl_entrypoint_2(Prop *arg0) {
     return ((PropBits *)arg0)->unk4_1;
@@ -61,7 +66,11 @@ void gspropctrl_entrypoint_10(Prop *arg0, s16 arg1[3]) {
     arg1[2] = arg0->position[2];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propctrl/gspropctrl_entrypoint_11.s")
+void gspropctrl_entrypoint_11(Prop *arg0, f32 arg1[3]) {
+    arg1[0] = arg0->position[0];
+    arg1[1] = arg0->position[1];
+    arg1[2] = arg0->position[2];
+}
 
 s32 gspropctrl_entrypoint_12(Prop *arg0) {
     return arg0->FlagOrRotation;
