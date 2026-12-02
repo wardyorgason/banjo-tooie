@@ -1,9 +1,11 @@
 #include "common.h"
 #include "core2/1E691A0.h"
+#include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EE5DF0.h"
 #include "su/baddieitem.h"
+#include "su/baddieskeleton.h"
 
 extern u8 D_808016C0_chcaptainblubber[];
 
@@ -37,7 +39,28 @@ void func_80800078_chcaptainblubber(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_80800A1C_chcaptainblubber.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_8080143C_chcaptainblubber.s")
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u16 unk6;
+} ChCaptainBlubberUnk;
+
+extern ChCaptainBlubberUnk D_80801654_chcaptainblubber[];
+void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+
+void func_8080143C_chcaptainblubber(Actor* arg0)
+{
+    f32 sp24[3];
+
+    if (D_80801654_chcaptainblubber[arg0->unk70_10].unk0 == 0x1C0) {
+        _subaddieskeleton_entrypoint_0(arg0, 3, sp24);
+        sp24[1] = 0.0f;
+    } else {
+        ml_vec3f_assign_value(sp24, arg0->position[0], 0.0f, arg0->position[2]);
+    }
+    _chbadshad_entrypoint_1(arg0, sp24, arg0->scale * 2.0f);
+}
 
 void func_808014C8_chcaptainblubber(Actor* arg0) 
 {
