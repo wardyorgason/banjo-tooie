@@ -36,4 +36,7 @@ void ncbaspline_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_8.s")
+s32 ncbaspline_entrypoint_8(PlayerState* self)
+{
+    return *(s32*)(*(s32*)((u8*)self + 0x44) + 0x28) < 1;
+}

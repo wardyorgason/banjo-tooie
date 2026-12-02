@@ -45,7 +45,18 @@ extern s32 D_80136F64;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CCE0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CCEC.s")
+/* Address 0x80136F68 is the start of an array of 32-bit values in the
+   original data. The function pops the value at the index stored at
+   offset 0x24, advancing the index, if it is still below the bound at
+   offset 0x20; it returns -1 when the index has run out. */
+extern s32 D_80136F68[];
+
+s32 func_8010CCEC(void) {
+    if (D_80136F68[9] >= D_80136F68[8]) {
+        return -1;
+    }
+    return D_80136F68[D_80136F68[9]++];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CD28.s")
 

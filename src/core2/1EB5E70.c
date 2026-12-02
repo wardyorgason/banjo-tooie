@@ -153,7 +153,11 @@ s32 func_800DF350()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF758.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF7C4.s")
+extern s32 D_8012C850[];
+
+void func_800DF7C4(s32 arg0, s32 arg1) {
+    D_8012C850[arg0] = -arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF7DC.s")
 
