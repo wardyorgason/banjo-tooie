@@ -1,14 +1,48 @@
 #include "common.h"
+#include "core2/1EB3750.h"
+
+typedef struct {
+    /* 0x0 */ s16 unk0;
+    /* 0x2 */ u8 unk2;
+    /* 0x3 */ u8 unk3;
+    /* 0x4 */ s16 unk4[4];
+    /* 0xC */ s16 unkC[4];
+} Struct_1E837B0;
+
+extern s32 D_80127770;
+extern Struct_1E837B0 D_80127780;
+extern u8 D_80127782;
+extern u8 D_80127783;
+extern s16 D_80127784[];
+extern s16 D_8012778C[];
+
+void func_8001BDAC(s32 *, s32);
+void func_800A9FA0(s32);
+s32 func_800AA0D0(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9EC0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9F14.s")
+s32 func_800A9F14(s32 arg0) {
+    if (arg0 == 2) {
+        return 3;
+    }
+    return 0x12;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9F30.s")
+s32 func_800A9F30(void) {
+    s32 sp1C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9F60.s")
+    func_8001BDAC(&sp1C, 1);
+    return D_80127770 < sp1C;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9F80.s")
+void func_800A9F60(s32 arg0, s32 arg1) {
+    flag_setValue(arg0 + 0xD1B, arg1);
+}
+
+s32 func_800A9F80(s32 arg0) {
+    return flag_getValue(arg0 + 0xD1B);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9FA0.s")
 
@@ -21,30 +55,54 @@ void func_800AA054(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA074.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA0B8.s")
+s32 func_800AA0B8(void) {
+    return D_80127783;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA0C4.s")
+s32 func_800AA0C4(void) {
+    return D_80127780.unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA0D0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA120.s")
+void func_800AA120(void) {
+    func_800A9FA0(D_80127780.unk0 + 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA148.s")
+void func_800AA148(void) {
+    func_800A9FA0(D_80127780.unk0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA16C.s")
+s32 func_800AA16C(s32 arg0) {
+    return D_80127784[arg0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA180.s")
+s32 func_800AA180(s32 arg0) {
+    return D_8012778C[arg0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA194.s")
+s32 func_800AA194(void) {
+    return D_80127782;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA1A0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA200.s")
+void func_800AA200(s32 arg0) {
+    D_80127782 = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA20C.s")
+void func_800AA20C(s32 arg0, s32 arg1) {
+    D_8012778C[arg0] = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA220.s")
+void func_800AA220(s32 arg0, s32 arg1) {
+    D_80127780.unk4[arg0] += arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA240.s")
+s32 func_800AA240(void) {
+    return func_800AA0C4() >= func_800AA0D0() - 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA274.s")
+s32 func_800AA274(s32 arg0) {
+    return func_800A9F80(arg0);
+}
