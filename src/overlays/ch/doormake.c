@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core2/1EB3750.h"
+#include "core2/1ED8C80.h"
 
 typedef struct {
     s16 unk0;
@@ -55,7 +57,19 @@ void chdoormake_entrypoint_7(Actor *this, f32 arg1) {
     mem->unkE = 256.0f * arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_8.s")
+void rare_memcpy(void *dst, void *src, int length);
+extern u8 D_808009A0_chdoormake[];
+extern u8 D_80800A0C_chdoormake[];
+extern u8 D_80800AC0_chdoormake[];
+
+void chdoormake_entrypoint_8(Actor *this, s32 arg1) {
+    DoorMakeMem *mem;
+
+    mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    rare_memcpy(mem->unk2E, D_808009A0_chdoormake + arg1 * 6, 6);
+    rare_memcpy(mem->unk34, D_80800A0C_chdoormake + arg1 * 10, 10);
+    rare_memcpy(mem->unk3E, D_80800AC0_chdoormake + arg1 * 10, 10);
+}
 
 void chdoormake_entrypoint_9(Actor *this, s32 arg1, u16 arg2, s32 arg3) {
     DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
