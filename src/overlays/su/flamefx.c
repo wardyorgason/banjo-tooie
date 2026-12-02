@@ -14,7 +14,9 @@ void suflamefx_entrypoint_4(void *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_6.s")
+void suflamefx_entrypoint_6(void *arg0, f32 arg1) {
+    *(f32 *)((u8 *)arg0 + 0x14) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_7.s")
 
