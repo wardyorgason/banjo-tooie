@@ -7,6 +7,10 @@
 #include "core2/1ED4E30.h"
 #include "core2/1EB45C0.h"
 #include "core2/1ECE0B0.h"
+#include "core2/1E691A0.h"
+#include "core2/1E831D0.h"
+#include "core2/1EAD6C0.h"
+#include "core2/1EB2840.h"
 
 typedef struct {
     /* 0x00 */ f32 unk0;
@@ -67,7 +71,10 @@ extern Struct8011AA10 D_8011AA10[];
 
 typedef struct {
     /* 0x00 */ f32 unk0;
-    /* 0x04 */ u8 pad4[0x10];
+    /* 0x04 */ u8 pad4[0x8];
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ f32 unk10;
 } Struct8011AA80; /* size 0x14 */
 
 extern Struct8011AA80 D_8011AA80[];
@@ -75,6 +82,7 @@ extern u8 D_8012B020[];
 extern Struct1EA78C0 D_8012B030[];
 extern s16 D_8012B15E[];
 extern Struct8012B160 D_8012B160;
+extern s16 D_8012B168;
 extern u8 D_8012B16C;
 extern f32 D_8012B170;
 extern Struct8011AA8E D_8011AA8E[];
@@ -93,6 +101,9 @@ void func_800CF01C(void);
 void func_800CF190(void);
 s32 func_800CF580(void);
 s32 func_800A16A4(void);
+void func_800CF160(f32 arg0, s32 arg1);
+void func_800CF184(void);
+void func_800CF734(s32 arg0, s32 arg1);
 f32 func_800CEA60(s32 arg0);
 s32 func_800CF6D0(void);
 s32 func_800CF640(void);
@@ -355,7 +366,31 @@ void func_800CF2B0(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF494.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF580.s")
+s32 func_800CF580(void)
+{
+    s32 idx;
+
+    if (func_800A9C98()) {
+        return 0;
+    }
+    if (cheat_isActive(9)) {
+        return 0;
+    }
+    idx = character_getActiveIndex();
+    if (!character_existsAtIndex(idx)) {
+        return 0;
+    }
+    if (func_800F6D24(idx)) {
+        return 0;
+    }
+    if (character_includedInTransformMask(idx, 0x1A000)) {
+        return 0;
+    }
+    if (bs_getSplitStatus() == 3) {
+        return 0;
+    }
+    return 1;
+}
 
 s32 func_800CF640(void)
 {
@@ -399,7 +434,23 @@ void func_800CF700(void)
     func_800CE9E8(1, func_800CF6D0());
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF734.s")
+void func_800CF734(s32 arg0, s32 arg1)
+{
+    s32 idx;
+    s32 n;
+    s32 i;
+
+    idx = func_800CF640();
+    if (D_8011AA80[idx].unk10 > 0.0f) {
+        func_800CF160(D_8011AA80[idx].unk10, D_8011AA80[idx].unkC);
+    }
+    n = func_800CEAA8(1);
+    for (i = 0; i < n; i++) {
+        func_800CF494();
+    }
+    D_8012B168 = n;
+    func_800CE928(1, (s32)func_800CF734, 0);
+}
 
 void func_800CF7F4(u32 a0)
 {
