@@ -25,6 +25,33 @@ void func_800B2198(s32, s32 *, s32 *);
 void _subaddiecustomhits_entrypoint_0(Actor *, void *);
 void _subaddiecustomhits_entrypoint_1();
 void func_80103508(Actor *);
+void *func_80103964(Unk80132ED0 *);
+void func_80100E18(s32);
+void func_800DBFD8(void *);
+void func_80106138(Actor *);
+void func_800ADFE0(s32);
+void func_800D8954(s32);
+s32 event_sendToActor(Actor *, s32, s32);
+s32 func_800B2248(void *);
+void func_800B237C(void *, f32 *, f32 *);
+void ml_vec3f_to_vec3s(s16 dst[3], f32 src[3]);
+
+typedef struct {
+    u8 pad0[0x80];
+    u16 unk80;
+} Actor1EDCA30_80;
+
+typedef struct {
+    u8 pad0[0x18];
+    u16 unk18_5 : 11;
+    u16 unk18_0 : 5;
+} Unk1EDCA30_18;
+
+typedef struct {
+    u8 pad0[0x12];
+    u16 unk12;
+    u16 unk14;
+} Unk1EDCA30Model;
 s32 func_80103D48(Actor *);
 s32 func_80103D70(Actor *);
 
@@ -71,7 +98,34 @@ s32 func_801032B0(Actor *arg0, u16 arg1, u16 arg2)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDCA30/func_80103328.s")
+void func_80103328(Actor *arg0)
+{
+    s32 sp44[3];
+    s32 sp38[3];
+    f32 sp2C[3];
+    Unk1EDCA30Model *model;
+    f32 sp24;
+    s32 sp20;
+
+    if (((Actor1EDCA30 *)arg0)->unk68_16 == 0)
+    {
+        sp20 = (s32)func_80103964(arg0->unk0);
+        if (sp20)
+        {
+            func_800D62E4(arg0->unk0->unk14);
+            model = (Unk1EDCA30Model *)func_800B2840(sp20);
+            ((Actor1EDCA30 *)arg0)->unk68_16 = model->unk12;
+            ((Actor1EDCA30 *)arg0)->unk68_0 = model->unk14;
+            ((Actor1EDCA30 *)arg0)->unk60_0 = func_800B2248(model);
+            func_800B2198((s32)model, sp44, sp38);
+            ((Actor1EDCA30 *)arg0)->unk88 = sp44[1];
+            ((Actor1EDCA30 *)arg0)->unk8A = sp38[1];
+            func_800B237C(model, sp2C, &sp24);
+            ml_vec3f_to_vec3s(&arg0->unk0->unk1E, sp2C);
+            ((Unk1EDCA30_18 *)arg0->unk0)->unk18_5 = (u32)sp24;
+        }
+    }
+}
 
 s32 func_8010347C(Unk80132ED0 *arg0)
 {
@@ -85,7 +139,50 @@ s32 func_8010347C(Unk80132ED0 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDCA30/func_80103508.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDCA30/func_8010381C.s")
+void func_8010381C(Actor *arg0)
+{
+    Unk80132ED0 *sp24;
+
+    sp24 = arg0->unk0;
+    if (!arg0->unk70_3)
+    {
+        return;
+    }
+    if (((Actor1EDCA30_60 *)arg0)->unk60)
+    {
+        func_80100E18(((Actor1EDCA30_60 *)arg0)->unk60);
+        ((Actor1EDCA30_60 *)arg0)->unk60 = 0;
+    }
+    if (sp24->unk4)
+    {
+        func_800DBFD8(sp24->unk4);
+        sp24->unk4 = 0;
+    }
+    if (arg0->unk90)
+    {
+        func_80106138(arg0);
+    }
+    if (sp24->unk10)
+    {
+        func_800ADFE0(sp24->unk10);
+        sp24->unk10 = 0;
+    }
+    if (((Actor1EDCA30_80 *)arg0)->unk80)
+    {
+        func_800D8954((s16)((Actor1EDCA30_80 *)arg0)->unk80);
+        ((Actor1EDCA30_80 *)arg0)->unk80 = 0;
+    }
+    if (arg0->unk74_23 && arg0->unk8C)
+    {
+        func_80104328(arg0);
+    }
+    if (arg0->unk8E)
+    {
+        func_80104504(arg0);
+    }
+    arg0->unk70_3 = 0;
+    event_sendToActor(arg0, 0x2A, 0);
+}
 
 void func_80103930(s32 arg0) 
 {
