@@ -29,7 +29,10 @@
 
 #include "core2/1E76CC0.h"
 
+#include "ba/flag.h"
+
 void func_80095A74(PlayerState *, s32);
+void _badust_entrypoint_12(PlayerState *, s32);
 s32 _baattach_entrypoint_1(PlayerState *);
 void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
 
@@ -73,7 +76,54 @@ void func_808000CC_bsstonehead(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_80800194_bsstonehead.s")
+void func_80800194_bsstonehead(PlayerState *self, s32 arg1)
+{
+    AnimCtrl *anim;
+
+    anim = baanim_getAnimCtrlPtr(self);
+    if (self->unk15C.word == 0) {
+        func_80800060_bsstonehead(self);
+    }
+    self->unk15C.word = arg1;
+    switch (arg1) {
+    case 1:
+        if (func_8008DE24(self) && player_isStable(self)) {
+            self->unk16C = 150.0f;
+        } else {
+            self->unk16C = 600.0f;
+        }
+        func_8009DF94(self, 0x5A7, 1.4f, 0x55F0);
+        baflag_set(self, 0x20);
+        _batimer_set(self, 0, 0.01f);
+        func_8009FFD8(self, 1, 1, 3, 3);
+        _badust_entrypoint_12(self, 2);
+        baphysics_set_target_yaw(self, yaw_getIdeal(self));
+        baphysics_set_target_horizontal_velocity(self, self->unk16C);
+        baphysics_set_horizontal_velocity(self, yaw_getIdeal(self), baphysics_get_target_horizontal_velocity(self));
+        anctrl_reset(anim);
+        anctrl_setIndex(anim, 0x64);
+        anctrl_setDuration(anim, 1.0f);
+        anctrl_setSubrange(anim, 0.0f, 0.26f);
+        anctrl_setPlaybackType(anim, 1);
+        anctrl_start(anim);
+        break;
+    case 2:
+        anctrl_setDuration(anim, 5.0f);
+        baanim_setEnd(self, 0.3078f);
+        break;
+    case 3:
+        _badust_entrypoint_12(self, 1);
+        baflag_clear(self, 0x20);
+        anctrl_setDuration(anim, 1.0f);
+        baanim_setEnd(self, 1.0f);
+        break;
+    case 0:
+        _badust_entrypoint_12(self, 1);
+        baflag_clear(self, 0x20);
+        func_80800000_bsstonehead(self);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808003B8_bsstonehead.s")
 
