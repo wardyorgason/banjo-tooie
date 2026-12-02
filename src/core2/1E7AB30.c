@@ -2,6 +2,8 @@
 
 
 extern u8 D_80127090[];
+extern u8 D_80127097;
+void func_800A1624(s32 arg0);
 
 void func_800A1240(TransformationId arg0)
 {
@@ -68,17 +70,94 @@ void func_800A13B0(s32 arg0)
     D_80127090[5] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1450.s")
+void func_800A1450(void)
+{
+    s32 sp2C;
+    s32 hp;
+    s32 busy;
+    u8 state;
+
+    sp2C = 0;
+    if (D_80127090[3]) {
+        func_800D5034(0, activePlayer_getTransformation());
+        D_80127090[3] = 0;
+    }
+    if (D_80127090[0]) {
+        if (func_80090128() && D_80127090[2] == 0) {
+            D_80127090[1] = 1;
+        }
+        D_80127090[0] = 0;
+    }
+    if (D_80127090[4]) {
+        func_800A1240(activePlayer_getTransformation());
+        D_80127090[4] = 0;
+    }
+    if (D_80127090[1]) {
+        if (func_800C95D4()) {
+            sp2C = 1;
+            D_80127090[1] = 0;
+        }
+    } else {
+        hp = transformation_getCurrentHealth(activePlayer_getTransformation());
+        if (hp != 0 && hp < 3) {
+            sp2C = 1;
+        }
+    }
+    if (D_80127090[7]) {
+        sp2C = 0;
+        func_800A1624(0);
+        func_800CE864(1);
+        func_800CF7F4(0);
+        busy = func_800D2820(0xCF) || func_800D2820(0xCD);
+        if (D_80127090[8] != 0x11) {
+            func_800D284C(0xC9);
+            busy |= func_800D2820(0xC9);
+        }
+        if (!busy) {
+            state = D_80127090[7];
+            D_80127090[7] = 0;
+            if (state == 1) {
+                func_800A1240(D_80127090[8]);
+                func_800A1294(1);
+                D_80127090[8] = 0;
+            } else {
+                D_80127090[6] = 0;
+            }
+        }
+    }
+    if (func_80090128() && sp2C && !D_80127090[5]) {
+        func_800A1294(0);
+    }
+}
 
 void func_800A1618(s32 arg0) {
     D_80127090[2] = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1624.s")
+void func_800A1624(s32 arg0)
+{
+    if (arg0) {
+        func_800A1294(0);
+    } else {
+        func_800D284C(0xCF);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1658.s")
+void func_800A1658(s32 arg0)
+{
+    if (arg0 == D_80127090[6]) {
+        if (D_80127090[8] == 0 || arg0 == D_80127090[8]) {
+            return;
+        }
+    }
+    D_80127090[7] = 1;
+    D_80127090[8] = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1694.s")
+void func_800A1694(void)
+{
+    D_80127097 = 2;
+}
 
 u8 func_800A16A4(void) {
     return D_80127090[7];

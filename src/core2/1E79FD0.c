@@ -24,7 +24,18 @@ f32 func_800A0C38(PlayerState* self) {
     return self->unk138->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E79FD0/func_800A0C44.s")
+void func_800A0C44(PlayerState *self)
+{
+    func_800A0CF4(self, 0);
+    func_800A0CE8(self, 0);
+    func_800A0CDC(self, 0);
+    func_800A0D74(self, 0.0f);
+    func_800A0D84(self, 0.0f);
+    func_800A0DB8(self, 1);
+    func_800A0DD0(self, 0);
+    func_800A0CD0(self, 1);
+    func_800A0DC4(self, 0);
+}
 
 void func_800A0CD0(PlayerState* self, s32 arg1) {
     self->unk138->unk12 = arg1;
