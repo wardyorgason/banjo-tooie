@@ -2,7 +2,7 @@
 
 typedef struct {
     s8 unk0;
-    u8 pad1;
+    u8 unk1;
     u8 unk2;
     u8 unk3;
     s32 unk4;
@@ -24,13 +24,45 @@ s32 func_800B3310(s32);
 void func_800B3370(s32);
 void func_800A235C(PlayerState*);
 void func_800A25DC(PlayerState*, s32);
+s32 func_800C8C18(void);
+s32 map_getCurrent(void);
+
+typedef struct {
+    s16 map;
+    u8 unk2;
+    u8 unk3;
+} Local1E7BAB0_Map;
+
+extern Local1E7BAB0_Map D_80119270[];
 
 s32 func_800A21C0() 
 {
     return 0x14;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A21C8.s")
+void func_800A21C8(PlayerState* arg0) {
+    s32 map;
+    s32 i;
+
+    map = map_getCurrent();
+    for (i = 0; D_80119270[i].map != -1; i++) {
+        if (map == D_80119270[i].map) {
+            break;
+        }
+    }
+    ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk0 = D_80119270[i].unk2;
+    ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk1 = D_80119270[i].unk3;
+    if (D_80119270[i].map == -1) {
+        if (func_800C8C18() > 0) {
+            ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk0 = 2;
+            ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk1 = 0;
+        }
+    }
+    if (((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk0 >= 3) {
+        ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk0 = 2;
+    }
+    func_800A25DC(arg0, ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk0);
+}
 
 void func_800A22A8(PlayerState* arg0)
 {
