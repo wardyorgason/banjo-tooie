@@ -22,7 +22,7 @@ typedef struct {
 
 s32 func_800A4C68(PlayerState *);
 PlayerState *func_800A4CA8(PlayerState *);
-void func_800C51A4(s32, s32);
+void func_800C51A4(s32, f32);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void _baeggcursor_entrypoint_6(PlayerState *, s32);
 void _ncba1p_entrypoint_6(PlayerState *self, f32[3]);
@@ -56,15 +56,46 @@ void bafpctrl_entrypoint_10(PlayerState *self, s32 arg1);
 void bafpctrl_entrypoint_13(PlayerState *self, s32 arg1);
 s32 func_80800970_bafpctrl(PlayerState *self);
 s32 func_80800E30_bafpctrl(PlayerState *self);
+void func_800947EC(PlayerState *, s32, s32);
+s32 func_8009CC68(PlayerState *self);
+s32 func_8009E674(PlayerState *, s32);
+void func_8010D930(s32, s32, f32 *, s32 *);
+void func_80110C2C(PlayerState *self);
+void baflag_clear(PlayerState *self, s32 id);
+int player_inWater(PlayerState *);
+s32 activePlayer_getTransformation(void);
+s32 func_8008FF94(void);
+int func_8008DF8C(PlayerState *, s32);
+void func_80800424_bafpctrl(PlayerState *self, s32 arg1);
+
+extern s32 D_808010B0_bafpctrl[];
 
 s32 bafpctrl_entrypoint_0() 
 {
     return 0x1C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800008_bafpctrl.s")
+s32 func_80800008_bafpctrl(PlayerState *self) {
+    if (bakey_pressed(self, 0xC) && bafpctrl_entrypoint_6(self) && !(FPCTRL(self)->unk0 & 2)) {
+        return 1;
+    }
+    if (player_inWater(self)) {
+        if (activePlayer_getTransformation() == 1 && !func_8008FF94()) {
+            return 1;
+        }
+    } else {
+        if (!func_8008DF8C(self, 0x19)) {
+            if (bafpctrl_entrypoint_4(self) != 1) {
+                return 0;
+            } else {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
-void func_808000DC_bafpctrl(PlayerState *self, s32 arg1, f32 arg2) {
+void func_808000DC_bafpctrl(PlayerState *self, f32 arg1, f32 arg2) {
     FPCTRL(self)->unk18 = arg2;
     func_800C51A4(func_800A4C68(self), arg1);
 }
@@ -102,7 +133,19 @@ void func_808005FC_bafpctrl(PlayerState *self, f32 arg1[3]) {
     ml_vec3f_add(arg1, sp1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_8080064C_bafpctrl.s")
+void func_8080064C_bafpctrl(PlayerState *self) {
+    if (!func_8009CC68(self)) {
+        func_8010D930(0xC, func_8009E674(self, 2), NULL, D_808010B0_bafpctrl);
+    }
+    func_80110C2C(func_800A4CA8(self));
+    baflag_clear(self, 0x24);
+    baflag_clear(self, 0x25);
+    baflag_clear(self, 0x2E);
+    baflag_clear(self, 0x17);
+    baflag_clear(self, 0x3A);
+    func_80800424_bafpctrl(self, 0);
+    func_808000DC_bafpctrl(self, 1.0f, 40.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800704_bafpctrl.s")
 
@@ -219,7 +262,19 @@ void bafpctrl_entrypoint_17(PlayerState *self) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_18.s")
+void bafpctrl_entrypoint_18(PlayerState *self, s32 arg1) {
+    if (arg1) {
+        bafpctrl_entrypoint_14(self, 2);
+        bafpctrl_entrypoint_9(self, 1);
+        bafpctrl_entrypoint_10(self, 1);
+        func_800947EC(self, 1, 1);
+        func_800947EC(self, 2, 1);
+    } else {
+        bafpctrl_entrypoint_14(self, 1);
+        func_800947EC(self, 1, 0);
+        func_800947EC(self, 2, 0);
+    }
+}
 
 void bafpctrl_entrypoint_19(PlayerState *self) {
     if (bafpctrl_entrypoint_4(self) == 3) {
