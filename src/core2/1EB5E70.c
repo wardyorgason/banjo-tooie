@@ -4,7 +4,20 @@ extern s32 D_8012C824;
 extern s32 D_8012C940;
 extern s32 D_8012C850[];
 
+typedef struct {
+    u8 pad0[8];
+    Gfx dl[1];
+} Struct_8012C960;
+extern Struct_8012C960 *D_8012C960;
+extern void *D_8012C844;
 extern f32 D_8012C948;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA;
+    f32 unkC[3];
+} Struct_800DD024;
 
 void func_800DC580(f32 *arg0, f32 *arg1) {
     arg0[0] = arg1[0] * D_8012C948;
@@ -47,7 +60,9 @@ void func_800DD19C(s32 arg0, Struct_800DD19C *arg1) {
     func_800DE2A4(arg0, (u8 *)arg1 + arg1->unk8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD1C0.s")
+void func_800DD1C0(Gfx **gfx, Struct_800DD024 *arg1) {
+    gSPDisplayList((*gfx)++, osVirtualToPhysical(&D_8012C960->dl[arg1->unkA]));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD214.s")
 
@@ -57,7 +72,14 @@ void func_800DD19C(s32 arg0, Struct_800DD19C *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD410.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD4AC.s")
+void func_800DD4AC(Gfx **gfx, Struct_800DD024 *arg1) {
+    f32 sp18[4];
+
+    if (D_8012C844) {
+        ml_getScaledVec3f(sp18, arg1->unkC, D_8012C948);
+        func_800DC028(D_8012C844, arg1->unk8, sp18);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD504.s")
 
@@ -193,10 +215,8 @@ void func_800DF490(void *arg0, void *arg1) {
     D_8012C9A8.unkC = arg1;
 }
 
-extern s32 D_8012C960;
-
 void func_800DF4A4(s32 arg0) {
-    D_8012C960 = arg0;
+    D_8012C960 = (Struct_8012C960 *)arg0;
 }
 
 extern s32 D_80123198[];
@@ -231,13 +251,40 @@ void func_800DF574(s32 arg0) {
     D_8012CA38 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF580.s")
+extern s32 D_8012C83C;
+typedef struct {
+    s32 unk0[4];
+    s32 unk10[4];
+} Struct_8012C988;
+extern Struct_8012C988 D_8012C988;
+
+void func_800DF580(s32 *arg0, s32 *arg1) {
+    D_8012C83C = 1;
+    D_8012C988.unk10[0] = arg0[0];
+    D_8012C988.unk10[1] = arg0[1];
+    D_8012C988.unk10[2] = arg0[2];
+    D_8012C988.unk10[3] = arg0[3];
+    D_8012C988.unk0[0] = arg1[0];
+    D_8012C988.unk0[1] = arg1[1];
+    D_8012C988.unk0[2] = arg1[2];
+    D_8012C988.unk0[3] = arg1[3];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF5D8.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF660.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF6BC.s")
+void func_800DF6BC(s32 arg0, s32 arg1) {
+    s32 v;
+
+    D_8012C83C = 3;
+    v = (arg0 >= 0x100) ? 0xFF : arg0;
+    D_8012C988.unk0[3] = v;
+    D_8012C988.unk0[2] = v;
+    D_8012C988.unk0[1] = v;
+    D_8012C988.unk0[0] = v;
+    func_800DF410(arg1);
+}
 
 extern s32 D_8012C980;
 
