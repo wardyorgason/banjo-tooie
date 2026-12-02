@@ -19,7 +19,7 @@ void func_80800000_bsclimb(PlayerState* arg0, s32 arg1) {
 	s32 temp = func_80098634() - 1;
 	UNKD_808008C0_bsclimb* temp_v1;
 	temp_v1 = &D_808008C0_bsclimb[temp];
-	func_8009DF94(arg0, temp_v1->unk0[0].unk0, temp_v1->unk0[arg1].unk4, temp_v1->unk0[arg1 + 1].unk0);
+	func_8009DF94(arg0, (s16)temp_v1->unk0[0].unk0, temp_v1->unk0[arg1].unk4, temp_v1->unk0[arg1 + 1].unk0);
 }
 
 void func_8080005C_bsclimb(PlayerState* self)
@@ -168,17 +168,43 @@ void bsclimb_entrypoint_6(PlayerState* self)
     func_808001D0_bsclimb(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/climb/bsclimb_entrypoint_7.s")
+s32 bsclimb_entrypoint_7(s32 arg0) {
+	return D_8080090C_bsclimb[arg0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/climb/bsclimb_entrypoint_8.s")
+void bsclimb_entrypoint_8(PlayerState* self) {
+	baanim_playForDuration_loopSmooth(self, 0xB2, 2.64f);
+	func_8008CA4C(self, BAANIM_UPDATE_1_NORMAL);
+	func_808000E8_bsclimb(self);
+	baphysics_set_type(self, 7);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/climb/bsclimb_entrypoint_9.s")
+void bsclimb_entrypoint_9(PlayerState* self) {
+	BanjoStateId nextState;
+
+	nextState = BS_STATE_0_INVALID;
+	if (func_8009CC68(self) == 0) {
+		nextState = 0x4F;
+	}
+	bs_setState(self, nextState);
+}
 
 void bsclimb_entrypoint_10(PlayerState* self)
 {
     func_808001D0_bsclimb(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/climb/bsclimb_entrypoint_11.s")
+s32 bsclimb_entrypoint_11(s32 arg0) {
+	return D_8080091C_bsclimb[arg0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/climb/bsclimb_entrypoint_12.s")
+void bsclimb_entrypoint_12(PlayerState* self) {
+	if (func_8009E6EC(self) == 0xC) {
+		self->unk160.word = 1;
+	} else {
+		func_80099B94(self);
+		return;
+	}
+	func_8009E830(self, 1);
+	bs_setState(self, BS_STATE_0_INVALID);
+}
