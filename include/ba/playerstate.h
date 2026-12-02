@@ -586,7 +586,7 @@ typedef struct player_state_s {
     /* 0xC8 */ struct ba_unknown_C8_s *unkC8;
     u8 padCC[0xD4 - 0xCC];
     /* 0xD4 */ u8 *unkD4;
-    u8 padD8[0xDC - 0xD8];
+    /* 0xD8 */ struct ba_packctrl_s *packctrl;
     /* 0xDC */ ba_unknown_DC_s* unkDC;
     /* 0xE0 */ ba_unknown_E0_s* unkE0;
     /* 0xE4 */ PositionInfo* posInfo;
