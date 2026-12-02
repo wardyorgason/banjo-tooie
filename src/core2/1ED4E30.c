@@ -1,5 +1,6 @@
 #include "core2/1ED4E30.h"
 #include "core2/1EB3750.h"
+#include "freelist.h"
 
 extern s32 D_80135960;
 extern s16 D_80123DE0[];
@@ -23,7 +24,7 @@ typedef struct {
     u8 unk33;
     u8 unk34;
     u8 pad35[3];
-    void* unk38;
+    FreeList* unk38;
     s32 unk3C[5];
 } Struct800FB5F8;
 
@@ -35,6 +36,10 @@ void func_800FC508(s32, s32, s32, s32);
 void func_800FCB54(s32, s32, s32, f32);
 void func_800FCB9C(s32, s32, s32, f32, s32*);
 void func_800174C0(u8, s32);
+void func_80017244(void);
+void func_80016E7C(void);
+s32 func_800FC3D8(s32, s32, s32, s32);
+extern u8 D_80123E40;
 
 void func_800FB540(unkStruct800FB540* arg0) {
     s16* var_v1;
@@ -77,7 +82,17 @@ void func_800FB6C0(s32 arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB808.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB908.s")
+void func_800FB908(void) {
+    Struct800FB5F8* p;
+
+    func_80017244();
+    func_80016E7C();
+    for (p = D_801357D0; p < D_801357D0 + 6; p++) {
+        freelist_free(p->unk38);
+        p->unk38 = NULL;
+    }
+    D_80123E40 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB968.s")
 
@@ -102,7 +117,18 @@ void func_800FC1A8()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC3D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC4B0.s")
+s32 func_800FC4B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Struct800FB5F8* p;
+
+    if (arg1 == -1) {
+        p = func_800FB5F8(arg0);
+        if (p == NULL) {
+            return 0;
+        }
+        arg1 = p->unk20;
+    }
+    return func_800FC3D8(arg0, arg1, arg2, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC508.s")
 
@@ -142,7 +168,15 @@ void func_800FC788(s32 arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC7C4.s")
+void func_800FC7C4() {
+    Struct800FB5F8* p;
+
+    for (p = D_801357D0; p < D_801357D0 + 6; p++) {
+        if (p->unk28 >= 0) {
+            func_800FB774(p);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC81C.s")
 
@@ -231,7 +265,15 @@ void func_800FCD14(s32 arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FCD5C.s")
+void func_800FCD5C(void) {
+    Struct800FB5F8* p;
+
+    if (D_80123E40) {
+        for (p = D_801357D0; p < D_801357D0 + 6; p++) {
+            p->unk38 = freelist_defrag(p->unk38);
+        }
+    }
+}
 
 s32 func_800FCDB4(s32 arg0) {
     Struct800FB5F8* p;
@@ -247,4 +289,13 @@ s32 func_800FCDB4(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FCED0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FCF50.s")
+s32 func_800FCF50(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i != 0x30; i++) {
+        if (arg0 == D_80123DE0[i]) {
+            return flag_getValue(i + 0x53E);
+        }
+    }
+    return 1;
+}
