@@ -235,7 +235,50 @@ void suegg_entrypoint_8(s32 arg0)
     suegg_entrypoint_9((Actor *)arg0, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_9.s")
+s32 suegg_entrypoint_9(Actor *arg0, s32 arg1)
+{
+    SuEggMem *mem;
+    s32 hit;
+    Unk80132ED0 *obj;
+    f32 sp38[3];
+    s32 chr;
+    Actor *other;
+    f32 dist;
+    f32 sp20[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    obj = arg0->unk0;
+    chr = func_80800390_suegg(arg0);
+    func_800CB840(3, (s32)arg0);
+    *(s16 *)((u8 *)obj + 0x20) = 0;
+    suegg_entrypoint_18(arg0, sp38);
+    actor_enableCollision(arg0);
+    hit = func_800CD820(obj, sp38, arg0->position, 38.0f);
+    if (hit != 0 && chr >= 0) {
+        other = func_80106790((Unk80132ED0 *)hit);
+        dist = ml_vec3f_distance_sq(sp38, other->position);
+        character_getCoords(chr, sp20);
+        if (ml_vec3f_distance_sq(sp38, sp20) < dist) {
+            hit = 0;
+        } else {
+            chr = -1;
+        }
+    }
+    if (hit != 0) {
+        if (arg1) {
+            _glhittableDll_entrypoint_1(obj, hit);
+        } else {
+            mem->unk39_7 = 1;
+        }
+    }
+    if (chr >= 0) {
+        func_800F7BC8(chr, 0x47, obj);
+        mem->unk39_7 = 1;
+    }
+    func_800CB870();
+    actor_disableCollision(arg0);
+    return mem->unk39_7;
+}
 
 void suegg_entrypoint_10(Unk80132ED0 *arg0, s32 arg1, s32 arg2)
 {
