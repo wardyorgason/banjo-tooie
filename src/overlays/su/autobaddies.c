@@ -16,6 +16,11 @@ Actor* func_80108474(u32, f32*, s32);
 void flag_setValueFalse(s32);
 void func_800C9DAC(f32, u32*);
 void _suautobaddies_entrypoint_2();
+s32 func_800D035C(s16 a0);
+void func_800D1864(u32, u32, u32);
+s32 inventory_getValue(s32 a0);
+s32 func_800D395C();
+s32 _gcfrontend_entrypoint_3(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/suautobaddies_entrypoint_0.s")
 
@@ -60,7 +65,21 @@ void func_80800298_suautobaddies(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/suautobaddies_entrypoint_2.s")
+void suautobaddies_entrypoint_2(void)
+{
+    if (inventory_getValue(0x4B))
+    {
+        func_800D1864(0x4B, 0, 1);
+        if (inventory_getValue(0x4C))
+        {
+            func_800C9DAC(1.5f, (u32*)_suautobaddies_entrypoint_2);
+        }
+    }
+    else if (inventory_getValue(0x4C))
+    {
+        func_800D1864(0x4C, 0, 1);
+    }
+}
 
 void func_8080036C_suautobaddies(void)
 {
@@ -85,4 +104,10 @@ void func_808003DC_suautobaddies(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/suautobaddies_entrypoint_3.s")
+void suautobaddies_entrypoint_3(void)
+{
+    if (!func_800D395C() && !func_800DB9B0() && !_gcfrontend_entrypoint_3(0x85) && (func_800D035C(1) == 0x5A))
+    {
+        _chbaddiesetup_entrypoint_4(_chbaddiesetup_entrypoint_8, 0x524, 0, 0, 0);
+    }
+}
