@@ -9,16 +9,29 @@
 #include "core2/1E72EA0.h"
 #include "core2/1E75710.h"
 #include "core2/anctrl.h"
+#include "ba/flag.h"
+#include "ba/physics.h"
+#include "core2/1E78BF0.h"
+#include "su/baddiefind.h"
 
 void func_800A34E4(PlayerState *, s32);
 f32 _chhandcart_entrypoint_1(s32);
+void _chflysaucer_entrypoint_0(s32, f32);
 
 extern s32 D_808009C0_bsride[];
 extern s32 D_80800A70_bsride[];
 extern s32 D_80800A80_bsride[];
 extern s32 D_80800A90_bsride[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_80800000_bsride.s")
+void func_80800000_bsride(PlayerState *self)
+{
+    self->unk15C.word = (s32)_subaddiefind_entrypoint_2(func_8009EA64(), 0)->unk0;
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    func_800A34E4(self, 0);
+    func_800961AC(self, 8);
+    func_8009FFD8(self, 1, 1, 3, 7);
+    func_800947EC(self, 1, 1);
+}
 
 void func_8080008C_bsride(self)
 PlayerState *self;
@@ -147,9 +160,43 @@ void func_8080084C_bsride(s32 arg0)
     func_8080008C_bsride(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_80800878_bsride.s")
+void func_80800878_bsride(PlayerState *self)
+{
+    func_80800000_bsride(self);
+    baanim_playForDuration_loopSmooth(self, 0x481, 0.83f);
+    func_8009FFD8(self, 1, 1, 3, 7);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    func_800A34E4(self, 0);
+    func_800961AC(self, 6);
+    self->unk160.word = 0;
+    func_808006D0_bsride(self, 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_80800904_bsride.s")
+void func_80800904_bsride(PlayerState *self)
+{
+    AnimCtrl *anctrl;
+    s32 next_state;
+
+    anctrl = baanim_getAnimCtrlPtr(self);
+    next_state = 0;
+    switch (self->unk160.word)
+    {
+        case 1:
+            break;
+        case 2:
+            baflag_set(self, 0x2E);
+            break;
+    }
+    if (self->unk15C.word)
+    {
+        _chflysaucer_entrypoint_0(self->unk15C.word, anctrl_getAnimTimer(anctrl));
+    }
+    else
+    {
+        next_state = 0x2F;
+    }
+    bs_setState(self, next_state);
+}
 
 s32 bsride_entrypoint_3(s32 arg0)
 {
