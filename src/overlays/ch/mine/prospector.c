@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ f32 unk0[3];
     /* 0x0C */ f32 unkC;
     /* 0x10 */ s32 unk10;
 } ChMineProspectorMem;
@@ -22,7 +22,7 @@ void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, s32 *, s32 *);
 void func_80101870(Actor *, void *);
 s32 func_80104130(void);
 void func_800DBEFC(s32, s32, f32 *);
-s32 _subaddiedialog_entrypoint_9(Actor *, s32, s32 *, s32);
+s32 _subaddiedialog_entrypoint_9();
 s32 _subaddiedialog_entrypoint_10(s32);
 void func_80108B04(Actor *, u32);
 s32 _gcdialogcamera_entrypoint_0(s32, s32);
@@ -31,6 +31,21 @@ Actor *func_80106790(Unk80132ED0 *);
 void func_80108944(Actor *, Actor *);
 void func_80105A9C(Actor *, f32);
 void func_80800A64_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
+void ml_vec3f_copy(f32 *, f32 *);
+s32 _subaddiemarker_entrypoint_0(Actor *, s32, f32 *, s32);
+s32 _glcutDll_entrypoint_20(void);
+s32 flag_getValue(s32);
+void func_80102424(Actor *, s32);
+s32 _subaddiedialog_entrypoint_8(Actor *, f32 *, s32 *, s32, s32);
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
+void _gcdialogcamera_entrypoint_3(s32 *, f32);
+void _gcdialogcamera_entrypoint_4(f32 *);
+void _gcdialogcamera_entrypoint_5(f32 *);
+void _gcdialogcamera_entrypoint_8(void);
+extern u8 D_8080111A_chmineprospector;
+extern s32 D_80800FBC_chmineprospector[];
+extern s32 D_8080110C_chmineprospector[];
 void func_808009B0_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
 extern s32 D_80800F58_chmineprospector[];
 extern s32 D_80800FB0_chmineprospector[];
@@ -62,7 +77,27 @@ ActorData* chmineprospector_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800024_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_8080029C_chmineprospector.s")
+void func_8080029C_chmineprospector(Actor *arg0)
+{
+    f32 sp28[6];
+    ChMineProspectorMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(VEC28(arg0), arg0->position);
+    if (_subaddiemarker_entrypoint_0(arg0, 0x152, sp28, 1))
+    {
+        ml_vec3f_copy(mem->unk0, sp28);
+        mem->unkC = sp28[4];
+    }
+    if (_glcutDll_entrypoint_20())
+    {
+        func_80102424(arg0, 8);
+    }
+    else if (flag_getValue(0x83))
+    {
+        func_80102424(arg0, 6);
+    }
+}
 
 void func_80800340_chmineprospector(Actor *arg0, void *arg1)
 {
@@ -76,7 +111,27 @@ void func_80800340_chmineprospector(Actor *arg0, void *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800398_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800540_chmineprospector.s")
+s32 func_80800540_chmineprospector(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 v;
+
+    D_8080111A_chmineprospector = arg3;
+    v = _subaddiedialog_entrypoint_8(arg0, VEC28(arg0), D_8080110C_chmineprospector, arg1, arg2);
+    if (v == 0)
+    {
+        return 0;
+    }
+    switch (_subaddiedialog_entrypoint_9(arg0, v, arg1, arg2))
+    {
+    case 1:
+        func_808009B0_chmineprospector(arg0, 3, 0);
+        break;
+    case 2:
+        func_808009B0_chmineprospector(arg0, 3, 1);
+        break;
+    }
+    return 1;
+}
 
 void func_808005F0_chmineprospector(Actor *arg0)
 {
@@ -139,7 +194,27 @@ void func_80800970_chmineprospector(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808009B0_chmineprospector.s")
+void func_808009B0_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    ChMineProspectorMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem->unk10)
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xF, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        mem->unk10 = 2;
+        _gcdialogcamera_entrypoint_3(D_80800FBC_chmineprospector, arg0->scale);
+        _gcdialogcamera_entrypoint_4(VEC28(arg0));
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_80800A64_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
 {
