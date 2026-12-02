@@ -19,6 +19,12 @@ extern Mtx* D_8012D558;
 
 void func_800CA3A4(f32 *, f32);
 void func_800CA6C0(f32 *, f32, f32);
+void func_800CA704(f32 *, s32, s32);
+void func_800CA8B4(f32 *, s32, s32);
+void func_800CA6D4(f32 *, s32, s32);
+void func_800CAA00(f32 *, s32, s32, s32);
+void func_800CA5F8(f32 *, f32, f32, f32);
+void func_800CA688(f32 *, f32, f32, f32);
 
 
 
@@ -65,7 +71,10 @@ void func_800E3900(f32 arg0)
     func_800CA3A4(D_8012D500, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3928.s")
+void func_800E3928(s32 arg0, s32 arg1)
+{
+    func_800CA704(D_8012D500, arg0, arg1);
+}
 
 void func_800E3958(f32 *arg0)
 {
@@ -77,9 +86,15 @@ void func_800E3980(f32 *arg0)
     func_800CA7E4(D_8012D500, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E39A8.s")
+void func_800E39A8(s32 arg0, s32 arg1)
+{
+    func_800CA8B4(D_8012D500, arg0, arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E39D8.s")
+void func_800E39D8(s32 *arg0, s32 *arg1)
+{
+    func_800CA628(D_8012D500, arg0, arg1);
+}
 
 void func_800E3A08(s32 arg0)
 {
@@ -112,7 +127,10 @@ s32 func_800E3AA4(f32 x) {
     return val;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3B50.s")
+void func_800E3B50(s32 arg0, s32 arg1, s32 arg2)
+{
+    func_800CAA00(D_8012D500, arg0, arg1, arg2);
+}
 
 void func_800E3B88(void)
 {
@@ -129,21 +147,30 @@ void func_800E3BD4(s32 *arg0)
     func_800CA5D8(D_8012D500, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3BFC.s")
+void func_800E3BFC(f32 arg0, f32 arg1, f32 arg2)
+{
+    func_800CA5F8(D_8012D500, arg0, arg1, arg2);
+}
 
 void func_800E3C30(s32 arg0)
 {
     func_800CA668(D_8012D500, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3C58.s")
+void func_800E3C58(f32 arg0, f32 arg1, f32 arg2)
+{
+    func_800CA688(D_8012D500, arg0, arg1, arg2);
+}
 
 void func_800E3C8C(f32 arg0, f32 arg1)
 {
     func_800CA6C0(D_8012D500, arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3CB8.s")
+void func_800E3CB8(s32 arg0, s32 arg1)
+{
+    func_800CA6D4(D_8012D500, arg0, arg1);
+}
 
 void func_800E3CE8(void)
 {
@@ -180,7 +207,10 @@ void func_800E4088(void)
     func_800CA7B4(D_8012D500);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E40AC.s")
+f32 func_800E40AC(s32 arg0, f32 arg1)
+{
+    return func_800CAF00(D_8012D500, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E40DC.s")
 
