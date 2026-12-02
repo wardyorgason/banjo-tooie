@@ -12,23 +12,43 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_4.s")
+f32 suspline_entrypoint_4(void *arg0, s32 arg1) {
+    return *(f32 *)((u8 *)arg0 + (arg1 << 2) + 0x30);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_5.s")
+extern void ml_vec3f_copy(f32 *, f32 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_6.s")
+void suspline_entrypoint_5(f32 *arg0, f32 *arg1) {
+    ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x3C), arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_7.s")
+f32 suspline_entrypoint_6(void *arg0) {
+    return *(f32 *)((u8 *)arg0 + 0x58);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_8.s")
+u8 suspline_entrypoint_7(void *arg0) {
+    return *(u8 *)((u8 *)arg0 + 0x8B);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_9.s")
+void suspline_entrypoint_8(void *arg0, f32 arg1) {
+    *(f32 *)((u8 *)arg0 + 0x58) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_10.s")
+void suspline_entrypoint_9(void *arg0, f32 arg1) {
+    *(f32 *)((u8 *)arg0 + 0x5C) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_11.s")
+s32 suspline_entrypoint_10(void *arg0, s32 arg1) {
+    return (s32)((u8 *)arg0 + *(s16 *)((u8 *)arg0 + (arg1 << 1) + 0x68));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_12.s")
+s32 suspline_entrypoint_11(void *arg0, s32 arg1) {
+    return (s32)((u8 *)arg0 + *(s16 *)((u8 *)arg0 + (arg1 << 1) + 0x70));
+}
+
+void suspline_entrypoint_12(void *arg0, s8 arg1) {
+    *(u8 *)((u8 *)arg0 + 0x8A) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_80800224_suspline.s")
 
