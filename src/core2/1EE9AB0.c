@@ -50,6 +50,14 @@ void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+f32 sqrtf(f32);
+s32 func_800F6640(s32);
+s32 func_800F6690(s32);
+void _ncbaspline_entrypoint_1(CamState *);
+void func_80115FB0(CamState *);
+void func_801125B8(CamState *);
+void func_80110720(CamState *self, s32 arg1);
+void func_80110C88(PlayerState *self);
 s32 func_8010FFD0(s32);
 void func_80113640(CamState *, f32 *, f32 *);
 void func_8010FE14(s32, f32 *, f32 *);
@@ -83,7 +91,32 @@ extern s32 (*D_80124950[])(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110280.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110424.s")
+CamState *func_80110424(s32 arg0, s32 arg1) {
+    s32 size;
+    CamState *self;
+
+    size = D_80137372;
+    self = heap_alloc(size);
+    bzero(self, size);
+    func_80110280(self);
+    self->unk64 = arg0;
+    self->unk68 = arg1;
+    func_80110720(self, 1);
+    func_8010FFB0(self->unk64, (s32)self->unk74, (s32)self->unk80);
+    _ncba1p_entrypoint_1(self);
+    func_80112398(self);
+    _ncbaspline_entrypoint_1(self);
+    func_8011337C(self);
+    func_80111348(self);
+    func_80115FB0(self);
+    func_801125B8(self);
+    func_80110C88((PlayerState *)self);
+    self->unk6C = 0;
+    self->unk72 = 0;
+    self->unk71 = 0;
+    ml_vec3f_clear(self->unk8C);
+    return self;
+}
 
 void func_801104F4(CamState *self) {
     func_801106A8((PlayerState *)self, 0);
@@ -231,7 +264,19 @@ void func_80110A68(CamState *self, f32 *arg1, f32 *arg2) {
     func_800A516C(arg1, arg2, self->unk74);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110A9C.s")
+s32 func_80110A9C(CamState *self, f32 *arg1, f32 *arg2) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp24;
+
+    if (!character_existsAtIndex(self->unk68) || !func_800F6438(self->unk68) || !func_800F6640(self->unk68) || !func_800F6690(self->unk68)) {
+        return 0;
+    }
+    sp24 = func_80112550((PlayerState *)self, sp34);
+    ml_getdiff_vec3f(sp28, arg1, sp34);
+    *arg2 = sqrtf(sp28[0] * sp28[0] + sp28[1] * sp28[1] + sp28[2] * sp28[2]) - sp24;
+    return 1;
+}
 
 void func_80110B68(CamState *self, s32 arg1) {
     if (arg1) {
