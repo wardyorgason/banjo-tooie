@@ -231,7 +231,19 @@ void func_801058C4(Actor* arg0, s32 arg1, f32 arg2, u32 arg3) {
     p->unk28_29 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105998.s")
+s32 func_80105998(Actor* arg0, f32 arg1) {
+    Unk80105494* p;
+    f32 cur;
+    f32 prev;
+
+    p = func_80105494(arg0);
+    cur = p->unkC;
+    prev = p->unk10;
+    if (prev == cur) {
+        return 0;
+    }
+    return (prev < cur) ? ((prev <= arg1) && (arg1 < cur)) : ((prev <= arg1) || (arg1 < cur));
+}
 
 s32 func_80105A5C(Actor* arg0) {
     return 1.0f == ((Unk80105494*)func_80105494(arg0))->unkC;
