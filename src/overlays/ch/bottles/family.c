@@ -32,7 +32,20 @@ void func_80800024_chbottlesfamily(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800080_chbottlesfamily.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800124_chbottlesfamily.s")
+void *actor_getAdditionalMem(Actor *, u32);
+void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
+
+void func_80800124_chbottlesfamily(Actor *arg0) {
+    f32 *sp24;
+
+    sp24 = actor_getAdditionalMem(arg0, 0);
+    _subaddierouteDll_entrypoint_3(arg0, sp24, arg0->position);
+    sp24[3] = rand_fBounded(2.5f, 5.0f);
+    arg0->unk58 = rand_fBounded(5.0f, 10.0f);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 5);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_808001B0_chbottlesfamily.s")
 
@@ -50,7 +63,21 @@ s32 func_8080046C_chbottlesfamily(Actor *arg0, s32 arg1) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_808004B4_chbottlesfamily.s")
+extern s32 D_80800F04_chbottlesfamily;
+extern s16 D_80800F08_chbottlesfamily;
+s32 func_808009F0_chbottlesfamily(Actor *arg0, s32 arg1);
+
+s32 func_808004B4_chbottlesfamily(Actor *arg0) {
+    if (flag_getValue(0x3B)) {
+        return 0;
+    }
+    if (flag_getValue(0x1A5)) {
+        D_80800F08_chbottlesfamily = 0x1539;
+    } else {
+        D_80800F08_chbottlesfamily = 0x1501;
+    }
+    return func_808009F0_chbottlesfamily(arg0, (s32)&D_80800F04_chbottlesfamily);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800520_chbottlesfamily.s")
 
@@ -165,4 +192,17 @@ void func_80800BC0_chbottlesfamily(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800C08_chbottlesfamily.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800CA4_chbottlesfamily.s")
+void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+
+void func_80800CA4_chbottlesfamily(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->unk6C_0) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x18, arg2);
+        case 2:
+            arg0->unk6C_0 = 1;
+        case 1:
+            _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+            break;
+    }
+}
