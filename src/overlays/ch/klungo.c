@@ -6,7 +6,9 @@ typedef struct {
     s16 unk8;
     u8 padA[0x10 - 0xA];
     s16 unk10;
-    u8 pad12[0x1A - 0x12];
+    u8 pad12[0x14 - 0x12];
+    f32 unk14;
+    s16 unk18;
     s16 unk1A;
     u8 pad1C[0x24 - 0x1C];
     s16 unk24;
@@ -95,6 +97,14 @@ s32 func_800CC5F4(s32);
 f32 *func_800CC63C(s32, s32);
 void func_8010D09C(s32, f32 *, f32);
 s32 func_800CC338(f32 *, s32, s32);
+s32 flag_getValue(s32 index);
+s32 flag_getMultipleValue(s32, s32);
+void flag_setMultipleValue(s32 startIndex, s32 set, s32 length);
+s32 func_800DA980(s32, s32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+extern u8 D_80803D01_chklungo[][3];
+extern u8 D_80803D04_chklungo[][3];
 s32 func_80803304_chklungo(Actor *arg0, f32 *arg1);
 f32 *func_80803390_chklungo(Actor *arg0, f32 *arg1);
 s32 func_80101E4C(Actor *, f32 *);
@@ -231,7 +241,32 @@ void func_80801910_chklungo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801964_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808020F0_chklungo.s")
+void func_808020F0_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    mem->unk18 = arg1;
+    switch (arg1) {
+        case 0:
+            _subaddiefade_entrypoint_1(arg0, 0xFF);
+            break;
+        case 2:
+            switch (mem->unk8) {
+                case 0:
+                    mem->unk14 = rand_fBounded(1.0f, 2.0f);
+                    break;
+                case 1:
+                    mem->unk14 = rand_fBounded(2.0f, 3.0f);
+                    break;
+                case 2:
+                    mem->unk14 = rand_fBounded(3.0f, 4.0f);
+                    break;
+            }
+            break;
+        case 4:
+            mem->unk14 = rand_fBounded(1.5f, 2.0f);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080220C_chklungo.s")
 
@@ -373,7 +408,41 @@ void func_80802B10_chklungo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802B84_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802DF4_chklungo.s")
+s32 func_80802DF4_chklungo(Actor *arg0) {
+    s32 idx = ((KlungoMem *)actor_getAdditionalMem(arg0, 0))->unk8;
+    s32 val = flag_getMultipleValue(0x315, 3);
+    s32 i;
+    s32 j;
+    s32 r;
+    s32 k;
+
+    if (val == 0) {
+        if (func_800D395C()) {
+            r = rand_iBounded(0, func_800DA980(0xC08, 3));
+            for (i = 0, j = 0; i < 3; i++) {
+                if (flag_getValue(i + 0xC08)) {
+                    if (j == r) {
+                        break;
+                    }
+                    j++;
+                }
+            }
+            k = i + 1;
+            for (i = 0; i < 6; i++) {
+                if (k == D_80803D04_chklungo[i][idx]) {
+                    val = i + 1;
+                    break;
+                }
+            }
+            flag_setMultipleValue(0x315, val, 3);
+        } else {
+            val = rand_iBounded(0, 6) + 1;
+            flag_setMultipleValue(0x315, val, 3);
+        }
+    }
+    k = D_80803D01_chklungo[val][idx];
+    return k;
+}
 
 void func_80802F30_chklungo(Actor *arg0) {
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803D18_chklungo);
