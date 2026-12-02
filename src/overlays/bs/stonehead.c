@@ -20,6 +20,9 @@
 #include "core2/1EB2840.h"
 #include "core2/1ECA640.h"
 
+#include "ba/sudie.h"
+#include "core2/1E76880.h"
+
 void func_80095A74(PlayerState *, s32);
 s32 _baattach_entrypoint_1(PlayerState *);
 void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
@@ -112,7 +115,27 @@ void bsstonehead_entrypoint_4(PlayerState* self)
     func_808005F0_bsstonehead(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_5.s")
+void bsstonehead_entrypoint_5(PlayerState* self)
+{
+    _basudie_entrypoint_5(self);
+    baphysics_set_target_horizontal_velocity(self, self->unk16C);
+    switch (self->unk15C.word) {
+    case 1:
+        if (player_isStable(self)) {
+            func_808005F0_bsstonehead(self, 2);
+        }
+        break;
+    case 2:
+        func_808005F0_bsstonehead(self, 3);
+        break;
+    case 3:
+        if (0.0f < self->unk16C) {
+            self->unk16C = ml_max_f(0.0f, self->unk16C - 10.0f);
+        }
+        break;
+    }
+    bs_setState(self, 0);
+}
 
 void bsstonehead_entrypoint_6(PlayerState* self)
 {
@@ -160,7 +183,34 @@ void bsstonehead_entrypoint_13(PlayerState* self)
     func_808008CC_bsstonehead(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_14.s")
+void bsstonehead_entrypoint_14(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    func_808000CC_bsstonehead(self);
+    func_8009D3A8(self, 0);
+    switch (self->unk15C.word) {
+    case 1:
+        if (func_8008DF8C(self, 0x82)) {
+            func_808008CC_bsstonehead(self, 2);
+        }
+        break;
+    case 2:
+        if (player_isStable(self)) {
+            func_808008CC_bsstonehead(self, 3);
+        }
+        break;
+    case 3:
+        if (baanim_isStopped(self)) {
+            next = 0xB3;
+        }
+        break;
+    }
+    if (player_isStable(self)) {
+        next = func_808003F4_bsstonehead(self, next);
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_80801660_bsstonehead[];
 s32 bsstonehead_entrypoint_15(s32 arg0)
