@@ -14,7 +14,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 pad0[3];
     /* 0x0C */ s16 unkC;
-    /* 0x0E */ u8 padE[2];
+    /* 0x0E */ s16 unkE;
 } Unk800ADE50Entry;
 
 typedef struct {
@@ -32,6 +32,10 @@ void *func_8001B710(s16, s32); /* realloc; defined void but its result is used *
 void func_8001B754(s16);
 void *func_8001B798(s16);
 void func_800F293C(MtxF *, MtxF *);
+void func_800DFB7C(s32, s32, f32 *, f32 *, f32 *);
+s32 func_800D9C4C(f32 *);
+void func_800D9CE8(f32 *, f32 *);
+void func_80019BB8(f32 *);
 void func_800E0A50(void *);
 void func_800E0A70(s16);
 void *func_800E0A98(void *);
@@ -216,7 +220,40 @@ void func_800AE1E8(s16 arg0, Unk800ADE50 *arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800AE290.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800AE40C.s")
+void func_800AE40C(s16 arg0, Unk800ADE50 *arg1, s32 arg2) {
+    MtxF *end;
+    Unk800ADF98 *p;
+    f32 sp84[9];
+    f32 sp74[4];
+    f32 sp68[3];
+    f32 sp5C[3];
+    Unk800ADE50Entry *e;
+    MtxF *mtx;
+    MtxF *base;
+
+    p = func_800AE080(arg0);
+    if (p->unk4 < arg1->unk4) {
+        p = func_8001B710(arg0, arg1->unk4 * 0x40 + 0x50);
+        p->unk4 = arg1->unk4;
+    }
+    p->unk0 = arg1->unk4;
+    end = (MtxF *)(p->unk0 * sizeof(MtxF) + (u8 *)p + 0x50);
+    for (mtx = p->unk50, e = arg1->unk8; mtx < end; mtx++, e++) {
+        func_800DFB7C(arg2, e->unkC, sp74, sp68, sp5C);
+        base = p->unk50;
+        if (-1 == e->unkE) {
+            func_80019CD4();
+        } else if (e->unkE + 1 != mtx - base) {
+            mlMtxSet(&base[e->unkE]);
+        }
+        if (!func_800D9C4C(sp74)) {
+            func_800D9CE8(sp74, sp84);
+            func_80019BB8(sp84);
+        }
+        mlMtxScale_xyz(sp68[0], sp68[1], sp68[2]);
+        mlMtxGet(mtx);
+    }
+}
 
 void func_800AE598(Unk800ADF98 *arg0, MtxF **arg1) {
     func_80116684(&arg0->unk10, *arg1, arg0->unk0 + 1);
