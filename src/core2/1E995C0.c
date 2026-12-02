@@ -5,9 +5,17 @@ extern s32 D_80128774[];
 extern s32 D_80128778[];
 
 typedef struct {
-    s32 unk0[12];
-    s32 unk30[65];
+    s32 unk0[2];
+    s32 unk8[2];
+    s32 unk10[2];
+    s32 unk18[2];
+    s32 unk20[2][2];
+    s32 unk30[60];
+    f32 unk120[2];
+    f32 unk128[2];
+    f32 unk130;
     f32 unk134;
+    s32 unk138[2];
 } Unk80128770;
 
 #define D_80128770_S ((Unk80128770 *)&D_80128770)
@@ -17,6 +25,18 @@ s32 func_800DC060(s32);
 void func_800DBEFC(s32, s32, f32 *);
 void func_800DF744(s32, s32);
 f32 time_getDelta(void);
+void func_800E3CB8(f32 *, f32 *);
+void func_800E3C8C(f32, f32);
+void func_800E3980(f32 *);
+void func_800E44FC(s32);
+void func_800DF738(void *);
+void func_800DF7DC(s32);
+void func_800DF818(s32);
+void func_800DF4B0(s32);
+void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
+s32 func_800EA340(void);
+void _glid_entrypoint_5(s32, s32);
+void _glid_entrypoint_6(s32, s32);
 
 void func_800BFCD0(s32 arg0, s32 arg1)
 {
@@ -74,9 +94,9 @@ void func_800BFFF4(void)
     s32 i;
     for (i = 0; i < 2; i++)
     {
-        if (D_80128770_S->unk0[i + 2])
+        if (D_80128770_S->unk8[i])
         {
-            D_80128770_S->unk0[i + 2] = func_800EE5D8(D_80128770_S->unk0[i + 2]);
+            D_80128770_S->unk8[i] = func_800EE5D8(D_80128770_S->unk8[i]);
         }
         if (D_80128770_S->unk0[i])
         {
