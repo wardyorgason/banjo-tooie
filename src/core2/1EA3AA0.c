@@ -84,7 +84,10 @@ f32 func_800CA768(f32 *arg0, f32 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA7BC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA7E4.s")
+f32 func_800CA7E4(s32 arg0, f32 *arg1)
+{
+    ml_vec3f_copy(arg1, (f32 *)arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA810.s")
 
