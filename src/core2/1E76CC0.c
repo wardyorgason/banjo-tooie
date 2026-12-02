@@ -27,13 +27,14 @@ struct ba_unknown_104_s {
     u8 pad5[0x3];
     u32 unk8;
     s32 unkC;
-    u8 pad10[0x4];
+    s32 unk10;
     f32 unk14;
     s32 unk18;
     u8 unk1C;
 };
 
-void func_8009DCCC(PlayerState *, s32, s32, f32, s32);
+void func_8009DCCC(PlayerState *, u8, s32, f32, s32);
+void func_800C431C(u8, s32);
 
 s32 func_8009D3D0() 
 {
@@ -71,7 +72,26 @@ void func_8009D4A8(PlayerState *self, void *arg1) {
     func_800C4AF0(sp1C, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76CC0/func_8009D4D8.s")
+void func_8009D4D8(PlayerState *self) {
+    self->unk104->unk18 = 0;
+    self->unk104->unk1C = 1;
+    self->unk104->unk8 = 0;
+    self->unk104->unkC = 0;
+    self->unk104->unk10 = 0;
+    self->unk104->unk0 = func_800C2E04();
+    func_800C330C(self->unk104->unk0, 3);
+    func_800C3418(self->unk104->unk0, 0);
+    func_800C431C(self->unk104->unk0, 0);
+    self->unk104->unk14 = 1.0f;
+    self->unk104->unk1 = 0;
+    self->unk104->unk2 = func_800C2E04();
+    func_800C3418(self->unk104->unk2, 0);
+    func_800C431C(self->unk104->unk2, 0);
+    self->unk104->unk3 = func_800C2E04();
+    func_800C3418(self->unk104->unk3, 0);
+    func_800C431C(self->unk104->unk3, 0);
+    self->unk104->unk4 = 0;
+}
 
 void func_8009D5E0(PlayerState *self) {
     if (self->unk104->unk1) {
@@ -206,7 +226,30 @@ void func_8009DC98(PlayerState *self, s32 arg1, f32 arg2, f32 arg3) {
     func_8009DBB0(self, arg1, arg2, arg3, 0x55F0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76CC0/func_8009DCCC.s")
+void func_8009DCCC(PlayerState *self, u8 arg1, s32 arg2, f32 arg3, s32 arg4) {
+    f32 sp24[3];
+
+    func_8009DAAC(&arg2, &arg3);
+    player_getCoords(self, sp24);
+    func_800C2E40(arg1);
+    func_800C431C(arg1, 0);
+    if (func_8009D3D8(self)) {
+        func_800C3418(arg1, 1);
+    } else {
+        func_800C3418(arg1, 0);
+    }
+    if (self->unk104->unk1C) {
+        func_800C35E8(arg1, (s32)sp24);
+    } else {
+        func_800C368C(arg1, 0);
+    }
+    func_800C33DC(arg1, 0);
+    func_800C330C(arg1, 3);
+    func_800C301C(arg1, arg2);
+    func_800C31DC(arg1, arg3);
+    func_800C3058(arg1, arg4);
+    func_800C3BDC(arg1);
+}
 
 u8 func_8009DDD0(PlayerState *self) {
     return self->unk104->unk2;
