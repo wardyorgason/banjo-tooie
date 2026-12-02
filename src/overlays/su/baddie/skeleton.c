@@ -5,9 +5,36 @@
 #include "core2/1EDD9C0.h"
 #include "core2/1EDFED0.h"
 
-u32 *subaddieskeleton_entrypoint_4(Actor *arg0);
+#include "core2/1E6B900.h"
+#include "core2/1EDCA30.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/skeleton/subaddieskeleton_entrypoint_0.s")
+u32 *subaddieskeleton_entrypoint_4(Actor *arg0);
+s32 func_800AE0D0(s32);
+s32 func_800AE630(s32, void *, s32, f32 *);
+s32 _dbskeleton_entrypoint_2(void *, s32, f32 *);
+
+s32 subaddieskeleton_entrypoint_0(Actor *arg0, s32 arg1, f32 *arg2) {
+    f32 sp34[3];
+    s32 sp30;
+
+    sp30 = func_801040A8(arg0);
+    if (func_800AE0D0(sp30)) {
+        if (func_800AE630(sp30, func_800B27E0((void *)func_801039E4(arg0->unk0)), arg1, sp34)) {
+            ml_vec3f_apply_scale(sp34, arg0->scale);
+            func_800EF5A0(sp34, arg0->rotation, sp34[0], sp34[1], sp34[2]);
+            ml_vec3f_sum(arg2, sp34, arg0->position);
+            return 1;
+        }
+    } else {
+        if (_dbskeleton_entrypoint_2(func_800B27E0((void *)func_801039E4(arg0->unk0)), arg1, sp34)) {
+            ml_vec3f_apply_scale(sp34, arg0->scale);
+            func_800EF5A0(sp34, arg0->rotation, sp34[0], sp34[1], sp34[2]);
+            ml_vec3f_sum(arg2, sp34, arg0->position);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void subaddieskeleton_entrypoint_1(Actor *arg0, s32 arg1, f32 *arg2) {
     func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)arg0->unk0->unk4, arg1, arg2);
