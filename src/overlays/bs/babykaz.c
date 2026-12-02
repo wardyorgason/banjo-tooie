@@ -312,7 +312,54 @@ void func_808009EC_bsbabykaz(PlayerState* self) {
     func_8009DE38(self, 0x432, 1.4f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800B54_bsbabykaz.s")
+void func_80800B54_bsbabykaz(PlayerState* self) {
+    s32 next_state = 0;
+    AnimCtrl* anim;
+    f32 sp24[3];
+
+    anim = baanim_getAnimCtrlPtr(self);
+    bsbabykaz_entrypoint_5(self);
+    if (baflag_isTrue(self, 0xF)) {
+        func_8009B7C0(self);
+    } else {
+        func_80800134_bsbabykaz(self);
+    }
+    func_8009BB24(self, sp24);
+    if ((bakey_released(self, 8) && (0.0f < sp24[1])) || !player_canFullJump(self)) {
+        baphysics_reset_gravity(self);
+    }
+    switch (self->unk15C.word) {
+        case 0:
+            if (anctrl_isStopped(anim)) {
+                baanim_setEndAndDuration(self, 0.6667f, 4.0f);
+                self->unk15C.word = 1;
+            }
+            if (func_8008DF8C(self, 0x82)) {
+                baanim_setEndAndDuration(self, 1.0f, 1.4f);
+                self->unk15C.word = 2;
+            }
+            break;
+        case 1:
+            if (baanim_isStopped(self)) {
+                next_state = 0x133;
+            }
+            if (func_8008DF8C(self, 0x5A)) {
+                baanim_setEndAndDuration(self, 1.0f, 2.0f);
+                self->unk15C.word = 2;
+            }
+            break;
+        case 2:
+            break;
+    }
+    if (player_isStable(self)) {
+        func_8009FE58(self);
+        next_state = 0x132;
+    }
+    if (func_808000F8_bsbabykaz(self)) {
+        next_state = 0x94;
+    }
+    bs_setState(self, next_state);
+}
 
 extern s32 D_80801760_bsbabykaz[];
 
