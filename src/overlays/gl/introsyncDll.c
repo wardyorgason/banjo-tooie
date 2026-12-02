@@ -44,7 +44,17 @@ s32 func_80800000_glintrosyncDll(s32 arg0) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/func_808000BC_glintrosyncDll.s")
+u32 func_808000BC_glintrosyncDll(s32 arg0) {
+    u32 now;
+
+    now = osGetCount();
+    if (now >= D_80127194.unk43C.unk0) {
+        arg0 = now - D_80127194.unk43C.unk0;
+    } else {
+        arg0 = now - D_80127194.unk43C.unk0;
+    }
+    return arg0 * 0.021333333f;
+}
 
 void glintrosyncDll_entrypoint_0(s32 arg0) {
     D_80127194.unk43C.unk0 = osGetCount();
