@@ -104,7 +104,38 @@ void bsstonehead_entrypoint_1(PlayerState* self)
     func_80800194_bsstonehead(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_2.s")
+void bsstonehead_entrypoint_2(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    switch (self->unk15C.word) {
+    case 1:
+        if (baanim_isStopped(self)) {
+            func_80800194_bsstonehead(self, 2);
+        }
+        break;
+    case 2:
+        _batimer_decrement(self, 0);
+        if (_batimer_isZero(self, 0)) {
+            self->unk16C -= 80.0f;
+            baphysics_set_target_horizontal_velocity(self, self->unk16C);
+            if (self->unk16C < 200.0f) {
+                func_80800194_bsstonehead(self, 3);
+            }
+        }
+        break;
+    case 3:
+        ml_timer_update(&self->unk16C, 0.8f);
+        if (baanim_isStopped(self)) {
+            next = 0xB3;
+        }
+        if (0.8f < baanim_getTimer(self)) {
+            next = func_808003F4_bsstonehead(self, next);
+        }
+        break;
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_80801630_bsstonehead[];
 s32 bsstonehead_entrypoint_3(s32 arg0)
@@ -293,7 +324,45 @@ void bsstonehead_entrypoint_17(PlayerState* self)
     func_80800B38_bsstonehead(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_18.s")
+void bsstonehead_entrypoint_18(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    func_808000CC_bsstonehead(self);
+    if (bakey_released(self, 8) && 0.0f < baphysics_get_vertical_velocity(self)) {
+        baphysics_reset_gravity(self);
+    }
+    switch (self->unk15C.word) {
+    case 1:
+        if (func_8008DF8C(self, 0x82)) {
+            func_80800B38_bsstonehead(self, 3);
+        } else if (baanim_isStopped(self)) {
+            func_80800B38_bsstonehead(self, 2);
+        }
+        break;
+    case 2:
+        if (func_8008DF8C(self, 0x82)) {
+            func_80800B38_bsstonehead(self, 3);
+        }
+        break;
+    case 3:
+        func_8009D3A8(self, 0);
+        if (player_isStable(self)) {
+            func_80800B38_bsstonehead(self, 4);
+        }
+        break;
+    case 4:
+        func_8009D3A8(self, 0);
+        if (baanim_isStopped(self)) {
+            next = 0xB3;
+        }
+        break;
+    }
+    if (player_isStable(self)) {
+        next = func_808003F4_bsstonehead(self, next);
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_80801670_bsstonehead[];
 s32 bsstonehead_entrypoint_19(s32 arg0)
