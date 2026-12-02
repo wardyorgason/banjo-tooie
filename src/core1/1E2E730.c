@@ -23,7 +23,7 @@ typedef struct {
     s16 unk0;
     u8 unk2;
     u8 unk3;
-    u8 pad4;
+    u8 unk4;
     u8 unk5;
     u8 pad6[2];
     u8 unk8[0x1D8];
@@ -31,24 +31,52 @@ typedef struct {
     s32 unk1F8;
     u8 pad1FC[0x10];
     s32 unk20C;
-    u8 pad210[0x5C];
+    u8 pad210[0x28];
+    s32 unk238;
+    u8 pad23C[0x30];
     s16 unk26C;
     s16 unk26E;
     u8 pad270[4];
 } Struct274b;
 
 extern u16 D_8007AE78;
-extern Struct274b D_8007AE58[];
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 unk8;
+    u8 pad9[3];
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+} Struct8007AE58;
+
+extern Struct8007AE58 D_8007AE58;
 
 void func_80016DF8(s32);
 void func_80016ED0(u8, s32);
 void func_80017330(u8);
+void func_8001713C(u8, s32);
+void func_800E96B0(s32);
+void func_800E9574(void);
+s32 func_800D738C(s32);
+s32 func_80012EDC(void);
+void func_80022084(void *, s32);
+void func_800221B0(void *, void *);
+void func_80017244(void);
+void func_80024EE0(void *, void *);
+void func_80025E80(void *, void *);
+void func_80017850(s32);
+s32 func_800FCDB4(s32);
+void func_800178C4(s32, s32, f32);
+void func_80024E90(void *);
+void func_80025F20(void *);
 void func_80025ED0(void *, s32);
 void func_800D721C(s32, s32);
 void func_800D70F8(s32, s32);
 void func_800D6CEC(s32);
 s32 func_80017778(s32);
-s32 func_80017D74(s32, s32, s32);
+s32 func_80017D74(s32, s32, f32);
 void func_80025FE0(void *, s32, s32);
 void func_80025668(void *);
 s32 func_800D73CC(s32);

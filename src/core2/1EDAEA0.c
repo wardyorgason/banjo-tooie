@@ -5,10 +5,20 @@ void* func_800DE448(f32*, f32*, f32, f32*, s32);
 f32* func_801018D8(Actor*);
 f32* func_801027F4(Actor*);
 s32 func_801015D0(Actor*);
+f32 *func_80101918(f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_801015B0.s")
+extern s32 D_80135A90;
+extern s16 D_80135A94;
+extern f32 D_801243E0[];
+extern void (*D_801243E8[])(Actor *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_801015BC.s")
+s32 *func_801015B0(void) {
+    return &D_80135A90;
+}
+
+void func_801015BC(void) {
+    D_80135A94 = 0;
+}
 
 void func_801015C8(void) {
 }
@@ -40,16 +50,38 @@ void func_80101870(Actor* arg0, void* arg1) {
     func_80101808(arg0, func_801015D0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_801018A4.s")
+void func_801018A4(Actor *arg0, void *arg1) {
+    func_80101970(arg0);
+    func_80101808(arg0, func_801017D0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_801018D8.s")
+f32 *func_801018D8(Actor *arg0) {
+    f32 *ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101918.s")
+    if (arg0->unk94_16) {
+        ret = func_80101918(arg0->scale);
+    } else {
+        ret = NULL;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101934.s")
+f32 *func_80101918(f32 arg0) {
+    D_801243E0[1] = -4.0f / arg0;
+    return D_801243E0;
+}
+
+void func_80101934(Actor *arg0) {
+    if (arg0->unk74_0) {
+        D_801243E8[arg0->unk74_0](arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101970.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101A50.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101BA0.s")
+void func_80101BA0(s32 arg0) {
+    func_800DF744(1, 4);
+    func_800DF744(2, 4);
+}
