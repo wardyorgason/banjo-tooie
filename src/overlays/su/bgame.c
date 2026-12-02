@@ -1,12 +1,59 @@
 #include "common.h"
+#include "core2/1EA78C0.h"
+#include "core2/1EAD060.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1E82660.h"
+#include "gc/dialogcamera.h"
+#include "gl/cutDll.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_0.s")
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    s16 unk2;
+    s16 unk4;
+    u8 pad6[2];
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+} SubGameState;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_1.s")
+extern f32 D_80800970_susubgame[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_2.s")
+void susubgame_entrypoint_5(s32, void *, s32, s32, s32);
+void susubgame_entrypoint_12(SubGameState *, f32 *);
+s32 func_808008DC_susubgame(s32);
+s32 func_800F6F00(s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_3.s")
+void susubgame_entrypoint_0(s32 arg0, SubGameState *arg1, s32 arg2)
+{
+    arg1->unk0 = 0;
+    arg1->unk2 = arg2;
+    arg1->unk1 = 0;
+    arg1->unk4 = 0x15;
+    susubgame_entrypoint_12(arg1, D_80800970_susubgame);
+}
+
+void susubgame_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2)
+{
+    arg1[2] = arg2;
+}
+
+u8 susubgame_entrypoint_2(s32 arg0, u8 *arg1)
+{
+    return arg1[0];
+}
+
+s32 susubgame_entrypoint_3(s32 arg0, u8 *arg1, s32 arg2, s32 arg3)
+{
+    if (_gcdialogcamera_entrypoint_0(arg2, arg3)) {
+        if (arg1[0] != 2) {
+            susubgame_entrypoint_5(arg0, arg1, 5, 1, 0);
+        }
+        return 2;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_4.s")
 
@@ -18,11 +65,28 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_9.s")
+s32 susubgame_entrypoint_9(void)
+{
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (func_808008DC_susubgame(i)) {
+            if (func_800F6F00(i) == 0) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_11.s")
+void susubgame_entrypoint_11(s32 arg0)
+{
+    if (func_800CEAA8(arg0)) {
+        func_800CE88C(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_8080078C_susubgame.s")
 
@@ -30,4 +94,10 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_808008DC_susubgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_12.s")
+void susubgame_entrypoint_12(SubGameState *arg0, f32 *arg1)
+{
+    arg0->unk8 = arg1[0];
+    arg0->unkC = arg1[1];
+    arg0->unk10 = arg1[2];
+    arg0->unk14 = arg1[3];
+}
