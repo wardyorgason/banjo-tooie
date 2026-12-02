@@ -224,7 +224,15 @@ void func_80115D88(PlayerState *arg0) {
     LOCAL_3C(arg0)->unk24[1] = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115DEC.s")
+void func_80115DEC(PlayerState *arg0, f32 arg1, f32 arg2) {
+    if (!LOCAL_3C(arg0)->unk1D) {
+        func_80115D88(arg0);
+    }
+    LOCAL_3C(arg0)->unk20 = arg1;
+    LOCAL_3C(arg0)->unk24[2] = 0.0f;
+    LOCAL_3C(arg0)->unk30 = (mlAbsF(func_800F1DCC(LOCAL_3C(arg0)->unk20, LOCAL_3C(arg0)->unk24[0])) * 1.2f) / arg2;
+    LOCAL_3C(arg0)->unk1D = TRUE;
+}
 
 f32 func_80115E88(PlayerState *arg0) {
     return LOCAL_3C(arg0)->unk18;
