@@ -1,46 +1,154 @@
 #include "su/quiz.h"
 
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    u8 pad18[8];
+    f32 unk20;
+    u8 unk24;
+    u8 unk25;
+    s8 unk26;
+    s8 unk27;
+    s8 unk28;
+    u8 pad29;
+    s8 unk2A[10];
+    s16 unk34;
+} SuQuizState;
+
+extern SuQuizState *D_80127614;
+extern f32 D_80801050_suquiz[][3][2];
+extern f32 D_80801054_suquiz[][3][2];
+extern f32 D_80800F74_suquiz[][2];
+extern f32 D_80800F94_suquiz[][6][2];
+extern f32 D_808010F0_suquiz[];
+
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void heap_free(void* mem);
+int rand_percentChance(f32);
+Actor* func_80108474(u32, f32*, s32);
+void _glcutDll_entrypoint_6(u32, u32);
+void _glcutDll_entrypoint_17();
+void func_80015E80(s32, s32 *);
+s32 suquiz_entrypoint_4(void);
+s8 suquiz_entrypoint_10(s32 arg0);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/func_80800000_suquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/func_80800074_suquiz.s")
+f32 func_80800074_suquiz(s32 arg0, s32 arg1, s32 arg2) {
+    return D_80801050_suquiz[arg1][arg2][0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/func_8080009C_suquiz.s")
+f32 func_8080009C_suquiz(s32 arg0, s32 arg1, s32 arg2) {
+    return D_80801054_suquiz[arg1][arg2][0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/func_808000C4_suquiz.s")
+s32 func_808000C4_suquiz(s32 arg0) {
+    s32 sp18[6];
+
+    func_80015E80(arg0, sp18);
+    return sp18[1] == 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_2.s")
+void suquiz_entrypoint_2(void) {
+    if (D_80127614 != NULL) {
+        flag_setValueFalse(0x6B6);
+        heap_free(D_80127614);
+        D_80127614 = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_4.s")
+s32 suquiz_entrypoint_4(void) {
+    switch (flag_getMultipleValue(0x442, 3)) {
+        case 2:
+            return 1;
+        case 3:
+            return 2;
+        case 4:
+            return 3;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_5.s")
+s32 suquiz_entrypoint_5(void) {
+    if (flag_getValue(0x6B6)) {
+        return D_80127614->unk28 != -1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_6.s")
+s32 suquiz_entrypoint_6(void) {
+    if (flag_getValue(0x6B6)) {
+        return D_80127614->unk28;
+    }
+    return -1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_7.s")
+s32 suquiz_entrypoint_7(void) {
+    if (flag_getValue(0x6B6)) {
+        return D_80127614->unk25;
+    }
+    return 6;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_8.s")
+f32 suquiz_entrypoint_8(s32 arg0) {
+    return D_80800F94_suquiz[suquiz_entrypoint_4()][arg0][0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_9.s")
+s32 suquiz_entrypoint_9(s32 arg0) {
+    switch (arg0) {
+        case 1:
+            return flag_getValue(0x582);
+        case 0:
+            return flag_getValue(0x583);
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_10.s")
+s8 suquiz_entrypoint_10(s32 arg0) {
+    if (flag_getValue(0x6B6)) {
+        return D_80127614->unk2A[arg0];
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_11.s")
+s32 suquiz_entrypoint_11(s32 arg0) {
+    if (flag_getValue(0x6B6)) {
+        return suquiz_entrypoint_10(arg0) != -1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_12.s")
+s32 suquiz_entrypoint_12(void) {
+    return rand_percentChance(D_80800F74_suquiz[suquiz_entrypoint_4()][0]);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_13.s")
+void suquiz_entrypoint_13(f32 *arg0) {
+    ml_vec3f_copy(arg0, D_80127614->unk0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_14.s")
+void suquiz_entrypoint_14(f32 *arg0) {
+    ml_vec3f_copy(arg0, D_80127614->unkC);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_15.s")
+s32 suquiz_entrypoint_15(s32 arg0) {
+    if (flag_getValue(0x6B6)) {
+        return D_80127614->unk27;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_16.s")
+s32 suquiz_entrypoint_16(void) {
+    if (flag_getValue(0x6B6)) {
+        return D_80127614->unk20 <= 0.0f;
+    }
+    return 1;
+}
 
 s32 suquiz_entrypoint_17()
 {
@@ -51,20 +159,47 @@ s32 suquiz_entrypoint_17()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_19.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_20.s")
+void suquiz_entrypoint_20(s32 arg0) {
+    if (arg0 != 0) {
+        if (arg0 == 1) {
+            flag_setValueTrue(0x582);
+        }
+    } else {
+        flag_setValueTrue(0x583);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_21.s")
+void suquiz_entrypoint_21(s32 arg0, s32 arg1) {
+    D_80127614->unk2A[arg0] = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_22.s")
+void suquiz_entrypoint_22(f32 *arg0, f32 *arg1) {
+    ml_vec3f_copy(D_80127614->unk0, arg0);
+    ml_vec3f_copy(D_80127614->unkC, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_23.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_24.s")
+void suquiz_entrypoint_24(u32 arg0, s32 arg1) {
+    D_80127614->unk34 = arg1;
+    flag_setValueTrue(0x6E3);
+    flag_setValueFalse(0x6EB);
+    _glcutDll_entrypoint_6(arg0, 0x8A);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_25.s")
+void suquiz_entrypoint_25(void) {
+    if (!flag_getValue(0x6EB)) {
+        _glcutDll_entrypoint_17();
+        flag_setValueTrue(0x6EB);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_26.s")
+s16 suquiz_entrypoint_26(void) {
+    return D_80127614->unk34;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_27.s")
+void suquiz_entrypoint_27(void) {
+    func_80108474(0x217, D_808010F0_suquiz, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_28.s")
