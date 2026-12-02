@@ -8,6 +8,14 @@
 #include "core2/1EDC7B0.h"
 #include "core2/1E93440.h"
 #include "ch/exploder.h"
+#include "core2/1EC8070.h"
+#include "su/baddieaudioquick.h"
+
+extern s32 D_808009B4_chlagoonbits[];
+extern s32 D_808009E4_chlagoonbits[];
+extern s32 D_808009FC_chlagoonbits[];
+extern s32 D_80800A64_chlagoonbits[];
+extern s32 D_80800A30_chlagoonbits[];
 
 extern s32 D_808007D0_chlagoonbits[];
 extern f32 D_80800A88_chlagoonbits[];
@@ -79,13 +87,43 @@ void func_808001F4_chlagoonbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_8080023C_chlagoonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_808002CC_chlagoonbits.s")
+void func_808002CC_chlagoonbits(Actor *arg0)
+{
+    f32 sp24[3];
+    ml_vec3f_copy(sp24, arg0->position);
+    ml_translateAngleDist(sp24, arg0->rotation[1], -100.0f);
+    _chexploder_entrypoint_3(arg0, sp24, 0xE);
+    func_800BBCB8(arg0->position, sp24, 0.8f, 5, D_808007D0_chlagoonbits);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009B4_chlagoonbits);
+    flag_setValueTrue(0xCE);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800360_chlagoonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_8080041C_chlagoonbits.s")
+void func_8080041C_chlagoonbits(Actor *arg0)
+{
+    f32 sp24[3];
+    ml_vec3f_copy(sp24, arg0->position);
+    sp24[1] -= 100.0f;
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009E4_chlagoonbits);
+    func_800BBCB8(arg0->position, sp24, 0.8f, 5, D_808009FC_chlagoonbits);
+    _chexploder_entrypoint_3(arg0, sp24, 0xE);
+    flag_setValueTrue(0xCD);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_808004B0_chlagoonbits.s")
+void func_808004B0_chlagoonbits(Actor *arg0)
+{
+    f32 *pos;
+
+    pos = arg0->position;
+    _chexploder_entrypoint_3(arg0, pos, 7);
+    _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800A64_chlagoonbits);
+    func_800BBCB8(pos, pos, 2.0f, 6, D_80800A30_chlagoonbits);
+    func_80108B04(arg0, 0);
+    func_80101FDC(arg0, 3);
+    arg0->unk64_16 = 0;
+    flag_setValueTrue(0xCF);
+}
 
 void func_80800548_chlagoonbits(Actor *arg0)
 {
