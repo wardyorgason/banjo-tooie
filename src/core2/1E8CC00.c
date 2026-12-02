@@ -20,6 +20,15 @@ void *heap_alloc(s32 size);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void aligned4_memcpy(void* dst, void* src, int length);
 void* defrag(void* mem);
+s32 func_800C8760(s32, s32);
+s32 func_800C878C(s32, s32, s32);
+void func_800C8800(s32, f32 *);
+void func_800C8898(s32, f32 *);
+void func_800C8900(s32, s32 *);
+f32 ml_vec3f_magnitude(f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+Unk800B3310Elem *func_800B3390(Unk800B3310 *arg0, f32 arg1);
+s32 func_800B3784(Unk800B3310 *arg0);
 void func_800C8960(f32 *, f32 *);
 
 Unk800B3310 *func_800B3310(s32 arg0)
@@ -81,7 +90,55 @@ Unk800B3310Elem *func_800B3390(Unk800B3310 *arg0, f32 arg1)
     return elem;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8CC00/func_800B3494.s")
+s32 func_800B3494(Unk800B3310 *arg0, f32 *arg1, f32 arg2)
+{
+    s32 iter;
+    Unk800B3310Elem *elem;
+    f32 dist;
+    s32 i;
+    f32 sp8C[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    s32 sp68[3];
+    f32 scale;
+
+    arg0->unk10 = arg0->unk18;
+    for (iter = func_800C8760(0, 1); iter != 0; iter = func_800C878C(iter, 0, 1))
+    {
+        func_800C8800(iter, sp80);
+        func_800C8898(iter, sp74);
+        ml_getdiff_vec3f(sp8C, sp80, arg1);
+        dist = ml_vec3f_magnitude(sp8C);
+        if (sp74[1] + arg2 <= dist)
+        {
+            continue;
+        }
+        elem = func_800B3390(arg0, dist);
+        if (elem == NULL)
+        {
+            continue;
+        }
+        elem->unk18 = dist;
+        scale = 1.0f / dist;
+        for (i = 0; i < 3; i++)
+        {
+            elem->unk0[i] = sp8C[i] * scale;
+        }
+        dist -= arg2;
+        func_800C8900(iter, sp68);
+        if (dist <= sp74[0])
+        {
+            ml_vec3i_copy(elem->unkC, sp68);
+            continue;
+        }
+        scale = 1.0f - (dist - sp74[0]) * sp74[2];
+        for (i = 0; i < 3; i++)
+        {
+            elem->unkC[i] = sp68[i] * scale;
+        }
+    }
+    return func_800B3784(arg0);
+}
 
 s32 func_800B36C0(Unk800B3310 *arg0, f32 *arg1, s32 *arg2, f32 arg3)
 {
