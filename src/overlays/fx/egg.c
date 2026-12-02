@@ -13,7 +13,27 @@ extern s32 D_80800614_fxegg;
 extern s32 D_80800630_fxegg;
 extern s32 D_80800658_fxegg;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/egg/func_80800000_fxegg.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} FxEggEntry;
+
+extern FxEggEntry D_80800550_fxegg[];
+
+void* func_80800000_fxegg(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; D_80800550_fxegg[i].unk0 != 0; i++)
+    {
+        if (arg0 == D_80800550_fxegg[i].unk0)
+        {
+            return &D_80800550_fxegg[i];
+        }
+    }
+    return func_80800000_fxegg(1);
+}
 
 void fxegg_entrypoint_0(s32 arg0, f32* arg1, f32 arg2)
 {
