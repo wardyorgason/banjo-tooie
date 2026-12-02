@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1EB2840.h"
 
 typedef struct {
     f32 unk0;
@@ -46,7 +47,33 @@ void vpscroll_entrypoint_1(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/scroll/vpscroll_entrypoint_2.s")
+
+typedef struct {
+    char pad[0x1C];
+    s32 unk1C;
+} VpScroll2Arg;
+
+void vpscroll_entrypoint_2(VpScroll0 *arg0, VpScroll2Arg *arg1) {
+    f32 d;
+    s32 v;
+    u8 *p;
+    s16 *q;
+    s32 i;
+
+    d = time_getDelta();
+    arg0->unk0 = arg0->unk0 + arg0->unk8 * 64.0f * d;
+    v = (s32)arg0->unk0;
+    if (v >= 0x2001) {
+        arg0->unk0 = arg0->unk0 - 8192.0f;
+        v = (s32)arg0->unk0;
+    }
+    arg0->unk4 = v;
+    p = (u8 *)arg1 + arg1->unk1C;
+    q = arg0->unk10;
+    for (i = 0; i < arg0->unkC; i++) {
+        p[q[i] * 0x14 + 3] = 1;
+    }
+}
 
 void vpscroll_entrypoint_3(u8 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
     s16 v;
