@@ -70,6 +70,11 @@ s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 void func_80800D34_chmineprospector(Actor *arg0);
 void func_80800D8C_chmineprospector(Actor *arg0);
 extern u8 D_8080111A_chmineprospector;
+void _glcutDll_entrypoint_6(u32, u32);
+void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
+void func_80800970_chmineprospector(Actor *arg0);
+extern s32 D_80800F20_chmineprospector[];
+extern s32 D_80800F90_chmineprospector[];
 extern s32 D_80800FBC_chmineprospector[];
 extern s32 D_8080110C_chmineprospector[];
 void func_808009B0_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
@@ -182,7 +187,43 @@ void func_8080068C_chmineprospector(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808006EC_chmineprospector.s")
+void func_808006EC_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    s32 next;
+
+    if (arg1 == 0xF90)
+    {
+        collectable_spawnItem(0x10, 1, 0, 1, 0);
+        func_80800A64_chmineprospector(arg0, 8, 0x30);
+        func_80102424(arg0, 6);
+        return;
+    }
+    sp34 = _subaddiedialog_entrypoint_9(arg0, arg1, D_80800F20_chmineprospector, 7);
+    sp30 = _subaddiedialog_entrypoint_9(arg0, arg1, D_80800F58_chmineprospector, 7);
+    sp2C = _subaddiedialog_entrypoint_9(arg0, arg1, D_80800F90_chmineprospector, 4);
+    if (_subaddiedialog_entrypoint_10(sp2C))
+    {
+        func_80800970_chmineprospector(arg0);
+        func_80102424(arg0, 6);
+        return;
+    }
+    if (sp34 == 1)
+    {
+        func_80800970_chmineprospector(arg0);
+        func_80102424(arg0, 4);
+        _glcutDll_entrypoint_6(0xB9, 0xC);
+        return;
+    }
+    if (!_subaddiedialog_entrypoint_10(sp30))
+    {
+        next = (arg0->unk70_10 == 7) ? 6 : 4;
+        func_80800970_chmineprospector(arg0);
+        func_80102424(arg0, next);
+    }
+}
 
 void func_8080084C_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
 {
