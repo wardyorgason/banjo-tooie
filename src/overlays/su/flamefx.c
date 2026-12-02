@@ -16,7 +16,10 @@ void suflamefx_entrypoint_4(void *arg0) {
     *((u8 *)arg0 + 0x1C) = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_5.s")
+void suflamefx_entrypoint_5(void *arg0, f32 arg1, f32 arg2) {
+    *(s16 *)((u8 *)arg0 + 0xC) = (s16)(s32)arg1;
+    *(s16 *)((u8 *)arg0 + 0xE) = (s16)(s32)arg2;
+}
 
 void suflamefx_entrypoint_6(void *arg0, f32 arg1) {
     *(f32 *)((u8 *)arg0 + 0x14) = arg1;
