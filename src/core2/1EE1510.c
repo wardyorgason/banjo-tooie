@@ -217,7 +217,17 @@ Actor* func_80108474(u32 arg0, f32* arg1, s32 arg2) {
     return func_80108C90(arg0, sp1C, arg2, NULL);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_801084B0.s")
+Actor* func_801084B0(s32 arg0, Actor** arg1) {
+    Actor* ret;
+    Unk80132ED0* sp28;
+    s32 sp1C[3];
+
+    sp28 = (*arg1)->unk0;
+    ml_vec3f_to_vec3i(sp1C, (*arg1)->position);
+    ret = func_80108C90(arg0, sp1C, (s32)(*arg1)->rotation[1], NULL);
+    *arg1 = func_80106790(sp28);
+    return ret;
+}
 
 Actor* func_80108528(s32 arg0, f32 arg1[3], s32 arg2, Actor** arg3) {
     Unk80132ED0* sp1C;
@@ -229,7 +239,17 @@ Actor* func_80108528(s32 arg0, f32 arg1[3], s32 arg2, Actor** arg3) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_8010856C.s")
+Actor* func_80108DC0(s32, s32*, s32, s32, s32, s32);
+
+Actor* func_8010856C(s32 arg0, f32* arg1, f32* arg2) {
+    Actor* ret;
+    s32 sp20[3];
+
+    ml_vec3f_to_vec3i(sp20, arg1);
+    ret = func_80108DC0(arg0, sp20, (s32)arg2[1], 0, 0, 0);
+    ret->rotation[0] = arg2[0];
+    return ret;
+}
 
 Actor* func_801085CC(s32 arg0, s16* arg1, u32 arg2) {
     s32 sp24[3];
@@ -255,7 +275,16 @@ s32 func_80108618(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108944.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108A30.s")
+typedef struct {
+    f32 v[3];
+    f32 rot;
+} Vec3fStruct1EE1510;
+
+void func_80108A8C(s32, Vec3fStruct1EE1510, s32);
+
+void func_80108A30(s32 arg0, s32* arg1, f32 arg2, s32 arg3) {
+    _chbaddiesetup_entrypoint_6((s32*)func_80108A8C, arg0, arg1[0], arg1[1], arg1[2], *(u32*)&arg2, (Unk80132ED0*)arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108A8C.s")
 
@@ -279,7 +308,26 @@ void func_80108B8C(Unk80132ED0* arg0, s32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108BD4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108C14.s")
+typedef struct {
+    u8 pad0[0x20];
+    u16 unk20;
+} LocalActorData1EE1510;
+
+void func_80108C14(void) {
+    s32 sp2C;
+    Actor* actor;
+    LocalActorData1EE1510* data;
+
+    for (actor = actorList_getLast(&sp2C); actor != NULL; actor = actorList_getNext(&sp2C)) {
+        data = (LocalActorData1EE1510*)actor_getActorData(actor);
+        if (data->unk20 != 0) {
+            if (flag_getValue(data->unk20)) {
+                actor_mark_delete(actor);
+                func_800819B4(actor->pointerToSyscallEntry);
+            }
+        }
+    }
+}
 
 Actor* func_80108C90(PropId prop, s32* coords, u32 arg2, Prop* arg3)
 {
