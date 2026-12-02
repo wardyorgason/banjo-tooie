@@ -43,15 +43,51 @@ s32 cadbfunc_entrypoint_1(f32 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800120_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_2.s")
+s32 cadbfunc_entrypoint_2(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_3.s")
+    ptr = func_80800120_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(arg0, ptr);
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_3(f32 *arg0) {
+    f32 *ptr;
+
+    ptr = func_80800120_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(ptr, arg0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800224_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_4.s")
+s32 cadbfunc_entrypoint_4(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_5.s")
+    ptr = func_80800224_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(arg0, ptr);
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_5(f32 *arg0) {
+    f32 *ptr;
+
+    ptr = func_80800224_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(ptr, arg0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_808002F8_cadbfunc.s")
 
@@ -91,15 +127,51 @@ s32 cadbfunc_entrypoint_11(f32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_808005B8_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_12.s")
+s32 cadbfunc_entrypoint_12(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_13.s")
+    ptr = func_808005B8_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_13(f32 arg0) {
+    f32 *ptr;
+
+    ptr = func_808005B8_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_808006A8_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_14.s")
+s32 cadbfunc_entrypoint_14(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_15.s")
+    ptr = func_808006A8_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_15(f32 arg0) {
+    f32 *ptr;
+
+    ptr = func_808006A8_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800798_cadbfunc.s")
 
@@ -127,9 +199,27 @@ s32 cadbfunc_entrypoint_17(s16 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800888_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_18.s")
+s32 cadbfunc_entrypoint_18(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_19.s")
+    ptr = func_80800888_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_19(f32 arg0) {
+    f32 *ptr;
+
+    ptr = func_80800888_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 f32 *func_80800960_cadbfunc(void) {
     if (func_800A587C() == 3) {
@@ -138,9 +228,27 @@ f32 *func_80800960_cadbfunc(void) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_20.s")
+s32 cadbfunc_entrypoint_20(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_21.s")
+    ptr = func_80800960_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_21(f32 arg0) {
+    f32 *ptr;
+
+    ptr = func_80800960_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 s32 *func_80800A1C_cadbfunc(void) {
     if (func_800A587C() == 4) {
@@ -173,15 +281,56 @@ s32 cadbfunc_entrypoint_23(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800AD8_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_24.s")
+s32 cadbfunc_entrypoint_24(s32 *arg0) {
+    s32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_25.s")
+    ptr = func_80800AD8_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800BE0_cadbfunc.s")
+s32 cadbfunc_entrypoint_25(s32 arg0) {
+    s32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_26.s")
+    ptr = func_80800AD8_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_27.s")
+s32 *func_80800BE0_cadbfunc(void) {
+    if (func_800A587C() == 4) {
+        return (s32 *)((u8 *)func_800A586C() + 0xC);
+    }
+    return NULL;
+}
+
+s32 cadbfunc_entrypoint_26(s32 *arg0) {
+    s32 *ptr;
+
+    ptr = func_80800BE0_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_27(s32 arg0) {
+    s32 *ptr;
+
+    ptr = func_80800BE0_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800C9C_cadbfunc.s")
 
@@ -189,15 +338,56 @@ s32 cadbfunc_entrypoint_23(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_29.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_30.s")
+s32 cadbfunc_entrypoint_30(s32 *arg0) {
+    s32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_31.s")
+    ptr = func_80800C9C_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800E80_cadbfunc.s")
+s32 cadbfunc_entrypoint_31(s32 arg0) {
+    s32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_32.s")
+    ptr = func_80800C9C_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_33.s")
+f32 *func_80800E80_cadbfunc(void) {
+    if (func_800A587C() == 4) {
+        return (f32 *)((u8 *)func_800A586C() + 0x10);
+    }
+    return NULL;
+}
+
+s32 cadbfunc_entrypoint_32(f32 *arg0) {
+    f32 *ptr;
+
+    ptr = func_80800E80_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_33(f32 arg0) {
+    f32 *ptr;
+
+    ptr = func_80800E80_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800F3C_cadbfunc.s")
 
