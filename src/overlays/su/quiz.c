@@ -21,6 +21,18 @@ extern f32 D_80801054_suquiz[][3][2];
 extern f32 D_80800F74_suquiz[][2];
 extern f32 D_80800F94_suquiz[][6][2];
 extern f32 D_808010F0_suquiz[];
+extern f32 D_80800F70_suquiz[][2];
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    s32 unk8;
+} SuQuizEntry;
+
+extern SuQuizEntry D_808010FC_suquiz[][4];
+s32 func_800D3948(void);
+s32 _gcstatusDll_entrypoint_17(void);
+void func_800C3F48(u32);
 
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void heap_free(void* mem);
@@ -178,7 +190,14 @@ void suquiz_entrypoint_22(f32 *arg0, f32 *arg1) {
     ml_vec3f_copy(D_80127614->unkC, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_23.s")
+void suquiz_entrypoint_23(void) {
+    if (func_800D3948()) {
+        D_80127614->unk20 = _gcstatusDll_entrypoint_17() * 60.0f;
+    } else {
+        D_80127614->unk20 = D_80800F70_suquiz[suquiz_entrypoint_4()][0];
+    }
+    D_80127614->unk24 = 1;
+}
 
 void suquiz_entrypoint_24(u32 arg0, s32 arg1) {
     D_80127614->unk34 = arg1;
