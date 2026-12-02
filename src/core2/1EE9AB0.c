@@ -3,7 +3,9 @@
 typedef struct {
     u8 pad0[0x34];
     f32 *unk34;
-    u8 pad38[0x64 - 0x38];
+    u8 pad38[0x5C - 0x38];
+    s32 *unk5C;
+    u8 pad60[0x64 - 0x60];
     s32 unk64;
     s32 unk68;
     s32 unk6C;
@@ -50,6 +52,18 @@ void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+void func_8011607C(CamState *, s32);
+void func_8011347C(CamState *);
+void func_801123D4(CamState *);
+void func_80115A9C(CamState *);
+void func_80112A84(CamState *);
+void func_801154A4(CamState *);
+void func_80112648(CamState *);
+void func_80114DD8(CamState *);
+void func_80113D30(CamState *);
+void _ncba1p_entrypoint_3(CamState *, f32 *, f32 *);
+void func_80116024(CamState *, f32 *);
+void _ncbawaypoint_entrypoint_1(CamState *);
 void func_80114D98(CamState *);
 f32 func_80115E88(CamState *);
 s32 func_801111D0(CamState *, f32);
@@ -149,7 +163,40 @@ void func_80110528(CamState *self) {
     func_80110790(self, sp20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110588.s")
+void func_80110588(PlayerState *arg0) {
+    f32 sp34[3];
+    f32 sp28[3];
+    CamState *self;
+
+    self = (CamState *)arg0;
+    if (self->unk70) {
+        func_8011607C(self, 0);
+        if (!self->unk72) {
+            func_8011347C(self);
+            func_801123D4(self);
+            func_80115A9C(self);
+            func_80112A84(self);
+            func_801154A4(self);
+            func_80112648(self);
+            func_80114DD8(self);
+            func_80113D30(self);
+            if (D_801247A0[self->unk6C].unk4 != NULL) {
+                D_801247A0[self->unk6C].unk4(self);
+            }
+        }
+        ml_vec3f_clear(self->unk8C);
+        ml_vec3f_copy(sp34, self->unk74);
+        ml_vec3f_copy(sp28, self->unk80);
+        if (self->unk71) {
+            _ncba1p_entrypoint_3(self, sp34, sp28);
+        }
+        func_80116024(self, sp28);
+        func_8010FE14(self->unk64, sp34, sp28);
+        if (*self->unk5C) {
+            _ncbawaypoint_entrypoint_1(self);
+        }
+    }
+}
 
 s32 func_801106A0(CamState *self) {
     return self->unk6C;
