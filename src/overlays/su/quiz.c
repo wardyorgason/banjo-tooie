@@ -3,14 +3,15 @@
 typedef struct {
     f32 unk0[3];
     f32 unkC[3];
-    u8 pad18[8];
+    f32 unk18;
+    f32 unk1C;
     f32 unk20;
     u8 unk24;
     u8 unk25;
     s8 unk26;
     s8 unk27;
     s8 unk28;
-    u8 pad29;
+    s8 unk29;
     s8 unk2A[7];
     u8 unk31;
     u8 unk32;
@@ -43,6 +44,17 @@ void* heap_alloc(s32 size);
 void rare_memset(void* dst, u8 value, int length);
 s32 _gcstatusDll_entrypoint_11(void);
 void suquiz_entrypoint_21(s32 arg0, s32 arg1);
+void suquiz_entrypoint_28(s32 arg0, s32 arg1, s32 arg2);
+s32 suquiz_entrypoint_11(s32 arg0);
+s32 func_808000C4_suquiz(s32 arg0);
+f32 func_800D9004(void);
+void func_800D2498(u32 itemDisplayUI, u32 value, u32 a2);
+s32 rand_iBounded(s32, s32);
+int func_800DB9B0(void);
+typedef struct {
+    s32 unk0[4];
+} SuQuizList;
+extern SuQuizList D_808010E0_suquiz;
 int rand_percentChance(f32);
 Actor* func_80108474(u32, f32*, s32);
 void _glcutDll_entrypoint_6(u32, u32);
