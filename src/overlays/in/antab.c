@@ -10,6 +10,23 @@ typedef struct {
 extern InAntabEntry *D_80806D5C_inantab[];
 void func_80101CDC(Actor *, f32);
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ void *unk10;
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 unk15;
+} InAntabSfx;
+
+extern InAntabSfx D_80806E30_inantab[];
+void func_800E13F0(s32 arg0, f32 arg1);
+void func_800E1410(s32 arg0, f32 arg1, f32 arg2);
+void func_800E144C(s32 arg0, f32 arg1);
+s32 func_800E1540(s32);
+s32 func_800E1664(s32 arg0, f32 arg1, f32 arg2, f32 *arg3, void *arg4, s16 arg5);
+
 void inantab_entrypoint_0()
 {
     func_800BF744();
@@ -42,6 +59,10 @@ void inantab_entrypoint_2(s32 arg0,s32 arg1)
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/in/antab/inantab_entrypoint_3.s")
+
+
+
+
 
 void inantab_entrypoint_4(s32 arg0, s32 arg1, s32 arg2, s16 arg3)
 {
