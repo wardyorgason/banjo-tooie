@@ -18,7 +18,12 @@ void func_800F26B0(MtxF* arg0, f32 arg1, f32 arg2, f32 arg3) {
     arg0->m[3][3] = 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2704.s")
+void func_800F2704(MtxF* arg0, f32 arg1, f32 arg2, f32 arg3) {
+    func_800F274C(arg0);
+    arg0->m[3][0] = arg1;
+    arg0->m[3][1] = arg2;
+    arg0->m[3][2] = arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F274C.s")
 
@@ -42,7 +47,16 @@ void func_800F27D4(f32 lmf[4][4], f32 rmf[4][4], f32 dst[4][4]) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F293C.s")
+void func_800F293C(MtxF* arg0, f32 arg1[4][4]) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            arg0->m[i][j] = arg1[i][j];
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2984.s")
 
@@ -152,7 +166,9 @@ void func_800F31FC(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F362C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F36D4.s")
+int func_800F36D4(s32* arg0, s32* arg1) {
+    return arg0[0] == arg1[0] && arg0[1] == arg1[1] && arg0[2] == arg1[2];
+}
 
 int ml_vec4i_isEqual(s32 arg0[4], s32 arg1[4]) {
     return arg0[0] == arg1[0] && arg0[1] == arg1[1] && arg0[2] == arg1[2] && arg0[3] == arg1[3];
