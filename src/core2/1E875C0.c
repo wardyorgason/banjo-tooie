@@ -1,5 +1,4 @@
 #include "common.h"
-#include "core1/1E32FE0.h"
 #include "core1/mlmtx.h"
 #include "memory.h"
 
@@ -28,6 +27,11 @@ void func_80116684(MtxF *, MtxF *, s32);
 void func_800AE820(s32, Unk800ADE50 *, MtxF *, void *);
 void func_800F23D0(MtxF *, s32, Unk800ADE50Entry *);
 
+s16 func_8001B668(s32, s32);
+void *func_8001B710(s16, s32); /* realloc; defined void but its result is used */
+void func_8001B754(s16);
+void *func_8001B798(s16);
+void func_800F293C(MtxF *, s32);
 void func_800E0A50(void *);
 void func_800E0A70(s16);
 void *func_800E0A98(void *);
@@ -36,7 +40,22 @@ Unk800ADF98 *func_800AE080(s16 arg0);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800ADCD0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800ADD80.s")
+void func_800ADD80(s16 arg0, Unk800ADE50 *arg1) {
+    Unk800ADF98 *p = func_800AE080(arg0);
+    MtxF *mtx;
+    MtxF *end;
+
+    if (p->unk4 < arg1->unk4) {
+        p = func_8001B710(arg0, arg1->unk4 * 0x40 + 0x50);
+        p->unk4 = arg1->unk4;
+    }
+    p->unk0 = arg1->unk4;
+    end = (MtxF *)(arg1->unk4 * sizeof(MtxF) + (u8 *)p + 0x50);
+    func_80019CD4();
+    for (mtx = p->unk50; mtx < end; mtx++) {
+        mlMtxGet(mtx);
+    }
+}
 
 MtxF *func_800ADE2C(Unk800ADF98 *arg0, s32 arg1) {
     if (arg1 == -1) {
@@ -63,7 +82,21 @@ MtxF *func_800ADE50(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2) {
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800ADEC4.s")
+void func_800ADEC4(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2, s32 arg3) {
+    Unk800ADE50Entry *e = arg1->unk8;
+    MtxF *mtx;
+    MtxF *end;
+
+    if (arg1->unk4 == arg0->unk0) {
+        mtx = arg0->unk50;
+        end = (MtxF *)(arg0->unk0 * sizeof(MtxF) + (u8 *)arg0 + 0x50);
+        for (; mtx < end; mtx++, e++) {
+            if (e->unkC == arg2) {
+                func_800F293C(mtx, arg3);
+            }
+        }
+    }
+}
 
 void func_800ADF5C(Unk800ADF98 *arg0) {
     if (arg0->unk8 != NULL) {
@@ -153,7 +186,16 @@ void func_800AE160(Unk800ADF98 **arg0, Unk800ADE50 *arg1, s32 arg2) {
     func_800AE820(arg2, arg1, p->unk50, p->unk8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800AE1E8.s")
+void func_800AE1E8(s16 arg0, Unk800ADE50 *arg1, s32 arg2) {
+    Unk800ADF98 *p = func_800AE080(arg0);
+
+    if (p->unk4 < arg1->unk4) {
+        p = func_8001B710(arg0, arg1->unk4 * 0x40 + 0x50);
+        p->unk4 = arg1->unk4;
+    }
+    p->unk0 = arg1->unk4;
+    func_800AE820(arg2, arg1, p->unk50, (p->unkC != 0) ? func_800E0A28(p->unkC) : NULL);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800AE290.s")
 
