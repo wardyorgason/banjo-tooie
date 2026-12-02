@@ -12,6 +12,7 @@ void func_8010F9C0(s32, s32);
 void func_800A4030(PlayerState *);
 void func_800A380C(PlayerState *);
 void func_8009BFBC(PlayerState *);
+void func_800F44DC(PlayerState *, s32);
 
 void player_destroy(PlayerState* self)
 {
