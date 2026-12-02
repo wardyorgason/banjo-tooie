@@ -5,8 +5,14 @@
 #include "core2/1EB5980.h"
 #include "core2/1ECE0B0.h"
 #include "ba/data.h"
+#include "core2/1E77A20.h"
 
+extern s16 D_80119200[];
 extern s16 D_80119208[];
+extern f32 D_80125390;
+extern f32 D_80125394;
+extern f32 D_80125398;
+extern f32 D_8012539C;
 extern s16 D_80119210[];
 
 void func_8009DAAC(s32 *, f32 *);
@@ -18,7 +24,8 @@ struct ba_unknown_104_s {
     u8 unk2;
     u8 unk3;
     u8 unk4;
-    u8 pad5[0x7];
+    u8 pad5[0x3];
+    u32 unk8;
     s32 unkC;
     u8 pad10[0x4];
     f32 unk14;
@@ -33,9 +40,9 @@ s32 func_8009D3D0()
     return 0x20;
 }
 
-void func_8009D3D8(s32 arg0)
+s32 func_8009D3D8(PlayerState *arg0)
 {
-    func_8009E674(arg0,0x2);
+    return func_8009E674(arg0,0x2);
 }
 
 void func_8009D3F8(s32 arg0, s32 arg1) {
@@ -103,7 +110,19 @@ void func_8009D874(PlayerState *self) {
     func_8009DE38(self, 0x442E, 1.117f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76CC0/func_8009D89C.s")
+void func_8009D89C(PlayerState *self, f32 arg1) {
+    f32 sp24[3];
+
+    player_getCoords(self, sp24);
+    func_800C35E8(self->unk104->unk0, (s32)sp24);
+    func_800C301C(self->unk104->unk0, D_80119200[self->unk104->unk8]);
+    func_800C31DC(self->unk104->unk0, arg1);
+    func_800C3BDC(self->unk104->unk0);
+    self->unk104->unk8++;
+    if (self->unk104->unk8 >= 4) {
+        self->unk104->unk8 = 0;
+    }
+}
 
 void func_8009D940(PlayerState *self, s32 arg1, f32 arg2, s32 arg3) {
     f32 sp24[3];
@@ -155,13 +174,33 @@ void func_8009DAAC(s32 *arg0, f32 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76CC0/func_8009DB04.s")
+void func_8009DB04(PlayerState *self, s32 arg1, f32 arg2, s32 arg3) {
+    f32 sp24[3];
+
+    func_8009DAAC(&arg1, &arg2);
+    player_getCoords(self, sp24);
+    if (func_8009D3D8(self)) {
+        func_800C4208(arg1, arg2, arg3, sp24, 250.0f, D_80125390);
+    } else {
+        func_800C4244((Unk80132ED0 *)arg1, arg2, arg3, sp24, 250.0f, D_80125394);
+    }
+}
 
 void func_8009DBB0(PlayerState *self, s32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     func_8009DB04(self, arg1, rand_fBounded(arg2, arg3), arg4);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76CC0/func_8009DBF0.s")
+void func_8009DBF0(PlayerState *self, s32 arg1, f32 arg2) {
+    f32 sp24[3];
+
+    func_8009DAAC(&arg1, &arg2);
+    player_getCoords(self, sp24);
+    if (func_8009D3D8(self)) {
+        func_800C4208(arg1, arg2, 0x55F0, sp24, 250.0f, D_80125398);
+    } else {
+        func_800C4244((Unk80132ED0 *)arg1, arg2, 0x55F0, sp24, 250.0f, D_8012539C);
+    }
+}
 
 void func_8009DC98(PlayerState *self, s32 arg1, f32 arg2, f32 arg3) {
     func_8009DBB0(self, arg1, arg2, arg3, 0x55F0);
