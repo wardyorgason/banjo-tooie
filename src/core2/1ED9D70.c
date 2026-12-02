@@ -1,6 +1,52 @@
 #include "common.h"
+#include "freelist.h"
+#include "memory.h"
+#include "core1/heap.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100480.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s32 unk4;
+    void* unk8;
+} ImageAlloc;
+
+typedef struct {
+    void* unk0;
+    s16 unk4;
+    s16 unk6;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+} ImageSlot;
+
+extern ImageAlloc D_801243A0[];
+extern s32 D_801243DC;
+extern FreeList* D_80135A60;
+extern FreeList* D_80135A64;
+extern s32 D_80135A68;
+
+extern s32 func_8001211C(void);
+extern void func_800B23E0(void*);
+extern void _glpackvtx_entrypoint_1(void*);
+
+
+s32 func_80100480(s32 arg0, s32 arg1) {
+    ImageAlloc* alloc;
+    void* buf;
+
+    alloc = &D_801243A0[arg0];
+    buf = alloc->unk8;
+    if (buf == NULL) {
+        alloc->unk2 = arg1;
+        alloc->unk8 = heap_alloc(alloc->unk0 * alloc->unk2);
+    } else if (alloc->unk2 < arg1) {
+        alloc->unk2 = arg1;
+        alloc->unk8 = heap_realloc(buf, alloc->unk0 * alloc->unk2);
+    }
+    alloc->unk4 = func_8001211C();
+    return (s32)alloc->unk8;
+}
+
 
 void func_8010052C(void) {
 }
@@ -16,15 +62,45 @@ void func_80100670()
     func_80100610();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100690.s")
+void* func_80100690(s32* arg0) {
+    if (D_80135A60 == NULL) {
+        D_80135A60 = freelist_new(0xC, 2);
+    }
+    return freelist_next(&D_80135A60, arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801006E0.s")
+
+void* func_801006E0(s32* arg0) {
+    s32* list;
+
+    list = &D_80135A64;
+    if (*list == NULL) {
+        *list = (s32)freelist_new(0xC, 2);
+    }
+    return freelist_next(list, arg0);
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_8010072C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801007B8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100938.s")
+void func_80100938(s32 arg0) {
+    ImageSlot* img;
+
+    img = (ImageSlot*)freelist_at(D_80135A64, arg0);
+    if (--img->unk8 == 0) {
+        _glpackvtx_entrypoint_1(img->unk0);
+        img->unk0 = 0;
+        img->unk4 = 0;
+        freelist_erase(D_80135A64, arg0);
+        if (freelist_used_count(D_80135A64) == 0) {
+            freelist_free(D_80135A64);
+            D_80135A64 = NULL;
+        }
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801009C4.s")
 
@@ -32,7 +108,10 @@ void func_80100670()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100AC4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100B3C.s")
+void func_80100B3C(void) {
+    D_80135A68 = 0x3667;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100B4C.s")
 
@@ -40,7 +119,13 @@ void func_80100670()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100D24.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100E18.s")
+void func_80100E18(s16 arg0) {
+    ImageSlot* img;
+
+    img = (ImageSlot*)freelist_at(D_80135A60, arg0);
+    img->unkA = 2;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100E54.s")
 
