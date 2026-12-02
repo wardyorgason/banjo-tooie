@@ -1,7 +1,9 @@
 #include "common.h"
 
 typedef struct {
-    u8 pad0[0x1A];
+    u8 pad0[0x8];
+    s16 unk8;
+    u8 padA[0x1A - 0xA];
     s16 unk1A;
     u8 pad1C[0x46 - 0x1C];
     s16 unk46;
@@ -34,11 +36,37 @@ f32 func_8010203C(Actor *, s32);
 void func_80101CDC(Actor *, f32);
 void func_80802FCC_chklungo(Actor *arg0);
 void func_80802558_chklungo(Actor *arg0);
+void func_8080299C_chklungo(Actor *arg0);
+void func_808030A4_chklungo(Actor *arg0);
+void func_80018820(s32, f32, f32);
+void func_800DF440(s32);
+s32 func_800E15CC(s32, f32, f32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_translateAngleDist(f32 *, f32, f32);
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_800F4AF4(s32, s32);
+s32 func_801017D0(Actor *);
+void func_80101808(Actor *arg0, s32 (*arg1)(Actor *));
+extern s32 D_80803CB8_chklungo[];
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} KlungoPair;
 
 typedef struct {
     s16 unk0;
-    u8 pad2[0x82];
+    u8 pad2[6];
+    KlungoPair unk8[15];
+    u8 pad80[4];
 } KlungoMapEntry;
+
+typedef struct {
+    f32 unk0[3];
+    s16 unkC;
+} KlungoPosRot;
+
+void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
 extern KlungoMapEntry D_808038A0_chklungo[];
 extern s32 D_80803D18_chklungo[];
 extern u32 D_80803C98_chklungo[];
@@ -58,7 +86,14 @@ ActorData* chklungo_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808010E0_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808011B4_chklungo.s")
+void func_808011B4_chklungo(Actor *arg0, s32 arg1) {
+    if (arg0->unk70_10 == 0xD || arg0->unk70_10 == 0x15 || arg0->unk70_10 == 0x16) {
+        func_800DF440(0);
+    } else {
+        func_800DF440(1);
+    }
+    func_80101808(arg0, func_801017D0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801220_chklungo.s")
 
@@ -131,7 +166,12 @@ void func_80802588_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
     _susubgame_entrypoint_5(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88, arg1, arg2, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808025CC_chklungo.s")
+void func_808025CC_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    s32 b = D_808038A0_chklungo[mem->unk8].unk8[arg1].unk4;
+
+    _susubgame_entrypoint_6(arg0, (u8 *)mem + 0x88, D_808038A0_chklungo[mem->unk8].unk8[arg1].unk0, b, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802634_chklungo.s")
 
@@ -149,7 +189,12 @@ void func_80802914_chklungo(Actor *arg0) {
     _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803CA8_chklungo, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802940_chklungo.s")
+void func_80802940_chklungo(Actor *arg0) {
+    func_8080299C_chklungo(arg0);
+    func_80018820(0, 1.0f, 0.4f);
+    func_800E15CC(0, 10.0f, 0.8f);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803CB8_chklungo);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080299C_chklungo.s")
 
@@ -170,7 +215,15 @@ void func_80802FCC_chklungo(Actor *arg0) {
     mem->unk48 = _subaddieaudioloop_entrypoint_3(mem->unk48);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803000_chklungo.s")
+void func_80803000_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (mem->unk46 == 0) {
+        func_800F4AF4(character_getActiveIndex(), 0x14);
+        mem->unk46 = 1;
+    }
+    func_808030A4_chklungo(arg0);
+}
 
 void func_8080305C_chklungo(Actor *arg0) {
     KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
@@ -208,6 +261,11 @@ void func_80803208_chklungo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803390_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803464_chklungo.s")
+void func_80803464_chklungo(Actor *arg0, KlungoPosRot *arg1, f32 *arg2, f32 *arg3) {
+    f32 dist = func_800F1DF4(arg1->unk0, arg2);
+
+    ml_vec3f_copy(arg3, arg1->unk0);
+    ml_translateAngleDist(arg3, dist, arg1->unkC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808034CC_chklungo.s")
