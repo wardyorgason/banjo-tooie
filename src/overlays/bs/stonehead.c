@@ -9,6 +9,12 @@
 #include "bs/rest.h"
 #include "bs/state.h"
 
+#include "ba/anim.h"
+#include "ba/physics.h"
+#include "ba/timer.h"
+#include "core2/1E6A190.h"
+#include "core2/1E78BF0.h"
+
 void func_80095A74(PlayerState *, s32);
 void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
 
@@ -161,7 +167,14 @@ s32 bsstonehead_entrypoint_19(s32 arg0)
     return D_80801670_bsstonehead[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_20.s")
+void bsstonehead_entrypoint_20(PlayerState* self)
+{
+    func_80800060_bsstonehead(self);
+    baanim_playForDuration_loopStartingAt(self, 0x62, 0.8f, 0.4f);
+    func_8009FFD8(self, 2, 1, 1, 2);
+    func_8008C9F0(self, 30.0f, 400.0f, 1.0f, 0.45f);
+    func_800909CC(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_21.s")
 
@@ -267,7 +280,14 @@ void bsstonehead_entrypoint_36(PlayerState* self)
     func_80800000_bsstonehead(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_37.s")
+void bsstonehead_entrypoint_37(PlayerState* self)
+{
+    func_80800060_bsstonehead(self);
+    baanim_playForDuration_loopSmooth(self, 0x63, 6.1f);
+    func_8009FFD8(self, 1, 1, 3, 3);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    _batimer_set(self, 1, 3.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_38.s")
 
@@ -282,7 +302,14 @@ void bsstonehead_entrypoint_40(PlayerState* self)
     func_80800000_bsstonehead(self);
     func_80090A2C(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_41.s")
+void bsstonehead_entrypoint_41(PlayerState* self)
+{
+    func_80800060_bsstonehead(self);
+    baanim_playForDuration_loopSmooth(self, 0x63, 6.1f);
+    func_8009FFD8(self, 1, 1, 1, 2);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    func_800909CC(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_42.s")
 
