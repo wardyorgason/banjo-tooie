@@ -4,17 +4,55 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
+    s16 unk6;
 } Struct_1EB9940;
 
 typedef struct {
     s32 unk0;
 } Struct_1EB9940_4;
 
+typedef struct {
+    u16 unk0_4 : 12;
+    u16 unk0_0 : 4;
+    s16 unk2;
+} Struct_1EB9940_Entry;
+
+f32 func_800E0414(Struct_1EB9940* arg0, f32 arg1);
+f32 func_800E04C0(Struct_1EB9940_Entry* arg0, f32 arg1, s32 arg2);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0050.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0170.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E02F8.s")
+void func_800E02F8(Struct_1EB9940* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, f32* arg5)
+{
+    f32 t;
+    Struct_1EB9940_Entry* entry;
+    s32 i;
+    s32 n;
+    s32 range;
+
+    t = func_800E0414(arg0, arg1);
+    n = 0;
+    if (arg2)
+    {
+        range = arg0->unk2 - arg0->unk0;
+    }
+    else
+    {
+        range = 0;
+    }
+    entry = (Struct_1EB9940_Entry*)(arg0 + 1);
+    for (i = 0; i < arg0->unk4; i++)
+    {
+        if ((entry->unk0_4 >= arg3) && (entry->unk0_4 <= arg4) && (entry->unk0_0 == 7))
+        {
+            arg5[n] = func_800E04C0(entry, t, range);
+            n++;
+        }
+        entry = (Struct_1EB9940_Entry*)((u8*)entry + entry->unk2 * 4 + 4);
+    }
+}
 
 f32 func_800E0414(Struct_1EB9940* arg0, f32 arg1)
 {
