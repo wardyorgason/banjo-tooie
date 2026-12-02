@@ -55,18 +55,33 @@ void func_8008FA94(s32 arg0,s32 arg1)
     func_800F4D18(character_getActiveIndex(),arg0,arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_8008FAC8.s")
+void func_800F4D74(s32, f32*, f32, f32, f32);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_8008FB10.s")
+void func_8008FAC8(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    func_800F4D74(character_getActiveIndex(),arg0,arg1,arg2,arg3);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_8008FB58.s")
+void func_8008FB10(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    func_800F4EC8(character_getActiveIndex(),arg0,arg1,arg2,arg3);
+}
+
+s32 func_8008FB58(f32 arg0[3], f32 arg1, f32 arg2)
+{
+    func_800F4F34(character_getActiveIndex(),arg0,arg1,arg2);
+}
 
 void activePlayer_affectCurrentHealth(s32 arg0)
 {
     character_affectCurrentHealth(character_getActiveIndex(),arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_8008FBC0.s")
+void func_8008FBC0()
+{
+    activePlayer_affectCurrentHealth(-1);
+}
 
 void func_8008FBE0(u32 arg0)
 {
@@ -170,7 +185,7 @@ f32 func_8008FEF0()
     return func_800F5AE0(character_getActiveIndex());
 }
 
-void func_8008FF18()
+s32 func_8008FF18()
 {
     func_800F5B0C(character_getActiveIndex());
 }
@@ -205,7 +220,21 @@ f32 func_80090010()
     return func_800F5F24(character_getActiveIndex());
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_80090038.s")
+typedef struct {
+    u8 pad0[0x1A];
+    u16 unk1A_15:11;
+    u16 unk1A_4:5;
+} Struct_80090038;
+
+void ml_vec3s_to_vec3f(f32 dst[3], s16 src[3]);
+
+void func_80090038(s16 arg0[3], Struct_80090038* arg1)
+{
+    f32 sp1C[3];
+
+    ml_vec3s_to_vec3f(sp1C, arg0);
+    func_800F7CF4(arg1->unk1A_15, 0x58, sp1C);
+}
 
 s32 func_80090080()
 {
@@ -272,30 +301,50 @@ s32 func_80090270()
     func_800F6CC8(character_getActiveIndex());
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_80090298.s")
+s32 func_80090298()
+{
+    return func_8008FF18() != 0;
+}
 
 void func_800902BC()
 {
     func_800F70EC(character_getActiveIndex());
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_800902E4.s")
+s32 func_800902E4(f32* arg0, f32 arg1, s32 arg2, Actor** arg3)
+{
+    return func_800F7200(character_getActiveIndex(),arg0,arg1,arg2,(s32)arg3);
+}
 
 void func_8009032C(s32 arg0)
 {
     func_800F739C(character_getActiveIndex(),arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_80090358.s")
+void func_80090358(s32 arg0, s32 arg1, void* arg2, s32 arg3)
+{
+    func_8008F8B0();
+    func_8008F904(arg2,arg3);
+    func_8008F9C4(arg0,arg1);
+}
 
 void func_8009039C(s32 arg0,s32 arg1)
 {
     func_800F7700(character_getActiveIndex(),arg0,arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_800903D0.s")
+s32 func_800903F8(f32* arg0, f32 arg1, f32 arg2);
+s32 func_800F7844(s32, f32*, f32, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_800903F8.s")
+s32 func_800903D0(f32 arg0[3])
+{
+    return func_800903F8(arg0, 840.0f, -1500.0f);
+}
+
+s32 func_800903F8(f32* arg0, f32 arg1, f32 arg2)
+{
+    return func_800F7844(character_getActiveIndex(),arg0,arg1,arg2);
+}
 
 void func_80090434(s32 arg0)
 {
@@ -412,4 +461,9 @@ void func_80090840(s32 arg0)
     func_800F8804(character_getActiveIndex(),arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E691A0/func_8009086C.s")
+void func_800F8150(s32, s32);
+
+void func_8009086C(s32 arg0)
+{
+    func_800F8150(character_getActiveIndex(),arg0);
+}
