@@ -29,6 +29,16 @@ typedef struct {
 
 void func_8008C1D4(void *, s32);
 void func_8008C1DC(void *, s32);
+s32 func_8008C0C0(void *);
+f32 func_8008C0C8(void *);
+void func_8008C038(void *);
+s32 func_8008C27C(void *);
+s32 func_8008C0B8(void);
+void func_8008C1C0(void *, f32);
+void func_8008C0D8(void *);
+void *heap_alloc(s32 size);
+void func_8008B518(AnimCtrl *, s32);
+void func_8008B5E8();
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008A990.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AA0C.s")
@@ -39,7 +49,13 @@ void func_8008C1DC(void *, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AC4C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AD80.s")
+AnimCtrl *func_8008AD80(s32 arg0) {
+    AnimCtrl *ret;
+
+    ret = heap_alloc(func_8008C0B8() + 0x1C);
+    func_8008B518(ret, arg0);
+    return ret;
+}
 
 void func_8008ADBC(s32 arg0)
 {
@@ -78,7 +94,9 @@ void func_8008AF04(AnimCtrl *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_start.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B10C.s")
+void func_8008B10C(AnimCtrl *arg0, f32 arg1) {
+    func_8008C1C0(arg0->unk1C, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_setPlaybackType.s")
 
@@ -116,7 +134,9 @@ void anctrl_setStart(AnimCtrl *arg0, f32 arg1)
     ((AnCtrlW *)arg0)->unk14 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_getIndex.s")
+AssetId anctrl_getIndex(AnimCtrl *arg0) {
+    return func_8008C0C0(arg0->unk1C);
+}
 
 s32 anctrl_getPlaybackType(AnimCtrl *arg0)
 {
@@ -138,7 +158,9 @@ f32 func_8008B2AC(AnimCtrl *arg0)
     return ((AnCtrlW *)arg0)->unkC;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_getAnimTimer.s")
+f32 anctrl_getAnimTimer(AnimCtrl *arg0) {
+    return func_8008C0C8(arg0->unk1C);
+}
 
 f32 func_8008B2D4(AnimCtrl *arg0)
 {
@@ -155,9 +177,13 @@ void func_8008B2E8(AnimCtrl *arg0, s32 arg1)
     ((AnCtrlW *)arg0)->unk18_3 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B304.s")
+void func_8008B304(AnimCtrl *arg0) {
+    func_8008C038(arg0->unk1C);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_isStopped.s")
+s32 anctrl_isStopped(AnimCtrl *arg0) {
+    return anctrl_getPlaybackType(arg0) == 3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_isAt.s")
 
@@ -171,10 +197,16 @@ s32 func_8008B4C4(AnimCtrl *arg0)
     return ((AnCtrlW *)arg0)->unk18_2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B4D4.s")
+s32 func_8008B4D4(AnimCtrl *arg0) {
+    return func_8008C27C(arg0->unk1C);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B4F4.s")
+s32 func_8008B4F4(void) {
+    return func_8008C0B8() + 0x1C;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B518.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B5E8.s")
+void func_8008B5E8(AnimCtrl *arg0) {
+    func_8008C0D8(arg0->unk1C);
+}
