@@ -8,7 +8,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3B08.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3B8C.s")
+void *func_800B39D0(void *, s32);
+
+void func_800B3B8C(void *arg0, void *arg1, s16 *arg2, s32 arg3)
+{
+    void *result;
+
+    *arg2 += arg3;
+    result = func_800B39D0(arg0, *arg2);
+    *(s16 *)result = *(s16 *)arg1;
+    *(s16 *)((u8 *)result + 2) = *(s16 *)((u8 *)arg1 + 2) - arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3BDC.s")
 
