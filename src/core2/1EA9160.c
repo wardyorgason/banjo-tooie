@@ -760,7 +760,27 @@ s32 collectable_isCollected(s32 arg0, CollectableId itemType)
     return (flag_getValue(temp_v0) || _glcutDll_entrypoint_20() || func_800D395C()) ? 1 : 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_collectItem.s")
+void collectable_collectItem(s32 arg0, CollectableId itemType)
+{
+    s32 temp_v0;
+
+    temp_v0 = collectable_getCollectedFlag(arg0, itemType);
+    if (temp_v0 != 0)
+    {
+        flag_setValueTrue(temp_v0);
+        switch (itemType)
+        {
+        case TYPE_6_NOTE:
+            func_800D24E8(0xD0, func_800D035C(TYPE_6_NOTE), 0);
+            break;
+        case TYPE_1_JIGGY:
+            func_800D24E8(0xD6, func_800D035C(TYPE_1_JIGGY), 0);
+        case TYPE_0_JINJO:
+            func_80101238(0xB7, (arg0 << 0x10) | (itemType & 0xFFFF));
+            break;
+        }
+    }
+}
 
 void func_800D0C78(s32 arg0, CollectableId itemType, u32 arg2)
 {
@@ -895,7 +915,28 @@ void collectable_spawnItem(u32 itemIndex, CollectableId itemType, f32* spawnCoor
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D10D4.s")
+Unk80132ED0* func_800D10D4(s32 arg0, CollectableId arg1, f32* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    s32 pad[1];
+    f32 sp20[3];
+
+    if (collectable_isSpawned(arg0, arg1) != 0)
+    {
+        return NULL;
+    }
+    if (collectable_isCollected(arg0, arg1) != 0)
+    {
+        return NULL;
+    }
+    collectable_setSpawnedTrue(arg0, arg1);
+    func_800D053C(arg0, arg1);
+    if (arg2 != NULL)
+    {
+        return collectable_itemSetup((arg0 << 0x10) | (arg1 & 0xFFFF), arg2, arg3, arg4);
+    }
+    collectable_getJiggyCoords(arg0, arg1, sp20);
+    return collectable_itemSetup((arg0 << 0x10) | (arg1 & 0xFFFF), sp20, arg3, arg4);
+}
 
 void func_800FFA88(Unk80132ED0*);
 
@@ -976,4 +1017,21 @@ s32 collectable_getNumJinjoCollectedColor(s32 JinjoColor)
     return var_s2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D13E8.s")
+s32 func_800D13E8(s32 arg0, s32 arg1)
+{
+    s32 idx;
+
+    if (arg0 == TYPE_6_NOTE)
+    {
+        idx = collectable_getStartIdx(arg0);
+        while (collectable_getTotalCount(arg0) >= idx)
+        {
+            if (arg1 == D_8011AD08[idx * 2 - 2])
+            {
+                return idx - 1;
+            }
+            idx++;
+        }
+    }
+    return 0;
+}
