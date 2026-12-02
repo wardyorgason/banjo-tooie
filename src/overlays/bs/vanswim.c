@@ -131,7 +131,53 @@ void func_80800200_bsvanswim(PlayerState *self)
     func_8009FFD8(self, 1, 3, 3, 6);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/vanswim/func_808002D0_bsvanswim.s")
+void *baanim_getAnimCtrlPtr(PlayerState *);
+s32 anctrl_isAt(void *, f32);
+void func_8009FD24(PlayerState *, s32);
+void func_8009FC34(PlayerState *, s32);
+void func_8009DE74(PlayerState *, s32, f32, f32);
+void func_8009DEC0(PlayerState *, s32, f32, f32, s32, s32);
+s32 player_inWater(PlayerState *);
+s32 player_atWaterSurface(PlayerState *);
+s32 player_isStable(PlayerState *);
+s32 bakey_pressed(PlayerState *, s32);
+void player_getCoords(PlayerState *, f32[3]);
+f32 mlAbsF(f32);
+f32 ml_max_f(f32, f32);
+f32 baphysics_get_vertical_velocity(PlayerState *);
+s32 func_8001210C(s32);
+
+void func_808002D0_bsvanswim(PlayerState *self)
+{
+    s32 next = 0;
+    f32 sp40[3];
+    s32 handle;
+
+    player_getCoords(self, sp40);
+    sp40[1] += 60.0f;
+    handle = func_8009FBB0(self, sp40, 20.0f);
+    func_800BA930(handle, -30, -30, -30, 30, 30, 30);
+    func_800BA22C(handle, 1);
+    if (self->unk16C < 0.0f)
+    {
+        self->unk16C += ml_max_f(mlAbsF(self->unk16C) * 0.1f, 50.0f);
+        baphysics_set_vertical_velocity(self, self->unk16C);
+    }
+    if (player_isStable(self))
+    {
+        next = 0x11B;
+    }
+    if (!player_inWater(self))
+    {
+        next = 0x11A;
+    }
+    if (0.0f <= baphysics_get_vertical_velocity(self))
+    {
+        next = 0x11B;
+    }
+    _bsvan_entrypoint_3(self);
+    bs_setState(self, next);
+}
 
 s32 bsvanswim_entrypoint_0(s32 arg0)
 {
@@ -147,7 +193,38 @@ void func_8080042C_bsvanswim(PlayerState *self)
     baphysics_set_target_horizontal_velocity(self, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/vanswim/func_8080049C_bsvanswim.s")
+void func_8080049C_bsvanswim(PlayerState *self)
+{
+    s32 next = 0;
+    void *anctrl = baanim_getAnimCtrlPtr(self);
+
+    if (!func_8001210C(7) && rand_f() < 0.5f)
+    {
+        func_8009FC34(self, 1);
+    }
+    if (!func_8001210C(7) && rand_f() < 0.5f)
+    {
+        func_80800000_bsvanswim(self);
+    }
+    if (anctrl_isAt(anctrl, 0.01f))
+    {
+        func_8009DEC0(self, 0x46F, 0.85f, 1.15f, 16000, 16000);
+    }
+    if (bastick_getZone(self) == 1)
+    {
+        next = 0x11C;
+    }
+    if (!player_inWater(self))
+    {
+        next = 0x11A;
+    }
+    if (player_atWaterSurface(self) && bakey_pressed(self, 8))
+    {
+        next = 0x115;
+    }
+    _bsvan_entrypoint_3(self);
+    bs_setState(self, next);
+}
 
 void func_808005E8_bsvanswim()
 {
@@ -172,7 +249,43 @@ void func_8080061C_bsvanswim(PlayerState *self)
     baphysics_set_type(self, 2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/vanswim/func_808006D0_bsvanswim.s")
+void func_808006D0_bsvanswim(PlayerState *self)
+{
+    s32 next = 0;
+    void *anctrl = baanim_getAnimCtrlPtr(self);
+
+    if (anctrl_isAt(anctrl, 0.38f))
+    {
+        func_8009FD24(self, 1);
+    }
+    if (anctrl_isAt(anctrl, 0.88f))
+    {
+        func_8009FD24(self, 0);
+    }
+    if (anctrl_isAt(anctrl, 0.2f))
+    {
+        func_8009DE74(self, 0x40C, 0.9f, 1.1f);
+    }
+    if (anctrl_isAt(anctrl, 0.7f))
+    {
+        func_8009DE74(self, 0x40C, 0.9f, 1.1f);
+    }
+    func_808000B0_bsvanswim(self);
+    if (bastick_getZone(self) == 0)
+    {
+        next = 0x11B;
+    }
+    if (!player_inWater(self))
+    {
+        next = 0x11A;
+    }
+    if (player_atWaterSurface(self) && bakey_pressed(self, 8))
+    {
+        next = 0x115;
+    }
+    _bsvan_entrypoint_3(self);
+    bs_setState(self, next);
+}
 
 void func_80800808_bsvanswim()
 {
