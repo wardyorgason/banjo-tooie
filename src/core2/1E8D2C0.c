@@ -6,7 +6,26 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3A40.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3B08.s")
+void *func_800B39D0(void *, s32);
+void func_800B3A40(void *, void *, s32, s32);
+
+void func_800B3B08(void *arg0, s32 arg1, s32 arg2)
+{
+    s16 *ptr;
+    s16 temp;
+
+    ptr = (s16 *)((u8 *)arg0 + 4);
+    if (*(s16 *)((u8 *)arg0 + 4) != 0) {
+        do {
+            temp = *ptr;
+            if (temp >= arg1 + arg2) {
+                break;
+            }
+            ptr = func_800B39D0(arg0, temp);
+        } while (*ptr != 0);
+    }
+    func_800B3A40(arg0, ptr, arg1, arg2);
+}
 
 void *func_800B39D0(void *, s32);
 
