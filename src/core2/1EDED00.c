@@ -57,6 +57,9 @@ s32 func_80103D00(Actor*, s32);
 void _glid_entrypoint_5(s32, s32);
 void _glid_entrypoint_6(s32, s32);
 void func_8010381C(Actor*);
+s32 _glidmake_entrypoint_5(s32, s32);
+s16* _glidmake_entrypoint_1(s32);
+Unk801063C0Elem* func_80106320(Actor* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void _glidmake_entrypoint_4(s32);
 
 typedef struct {
@@ -330,7 +333,64 @@ void func_80105CD0(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105DFC.s")
+typedef struct {
+    s16 id;
+    s16 len;
+    s16 data[1];
+} Unk80105DFCEntry;
+
+void func_80105DFC(Actor* arg0) {
+    s16* sp44;
+    Unk801063C0* p;
+    s16* cur;
+    s32 sp38;
+    s32 i;
+    s32 id;
+
+    sp38 = 0;
+    if (arg0->unk90 == 0) {
+        p = freelist_next(&D_80136ED0, &sp38);
+        arg0->unk90 = sp38;
+        p->unk0 = _glidmake_entrypoint_5(arg0->unk0->unk14, 0);
+        if (p->unk0 == 0) {
+            freelist_erase(D_80136ED0, sp38);
+            arg0->unk90 = 0;
+            return;
+        }
+        p->unk4 = vector_new(0xA8, 0);
+        sp44 = _glidmake_entrypoint_1(p->unk0);
+        cur = sp44 + 1;
+        for (i = 0; i < *sp44; i++) {
+            id = cur[0];
+            if (id > 0x64 && id < 0xC8) {
+                func_80106320(arg0, id, 1, id - 0x64, 0);
+            } else if (id >= 0xC8 && id < 0x12C) {
+                func_80106320(arg0, id, 0, id - 0xC8, 0);
+            } else if (id >= 0x12C && id < 0x190) {
+                func_80106320(arg0, id, 3, id - 0x12C, 0);
+            } else if (id >= 0x190 && id < 0x1F4) {
+                func_80106320(arg0, id, 2, id - 0x190, 0);
+            } else if (id >= 0x1F4 && id < 0x258) {
+                func_80106320(arg0, id, 4, id - 0x1F4, 0);
+            } else if (id >= 0x258 && id < 0x2BC) {
+                func_80106320(arg0, id, 2, id - 0x258, 0);
+            } else if (id >= 0x2BC && id < 0x320) {
+                func_80106320(arg0, id, 5, id - 0x2BC, 0);
+            } else if (id >= 0x320 && id < 0x384) {
+                func_80106320(arg0, id, 6, id - 0x320, 0);
+            } else if (id >= 0x384 && id < 0x3E8) {
+                func_80106320(arg0, id, 7, id - 0x384, 0);
+            } else if (id >= 0x4B0 && id < 0x6A4) {
+                func_80106320(arg0, id, 8, id - 0x4B0, 0);
+            } else if (id >= 0x6A4 && id < 0x708) {
+                func_80106320(arg0, id, 0xA, id - 0x6A4, 0);
+            } else if (id >= 0x76C && id < 0x7D0) {
+                func_80106320(arg0, id, 9, id - 0x76C, 0);
+            }
+            cur = (s16*)&((Unk80105DFCEntry*)cur)->data[cur[1]];
+        }
+    }
+}
 
 void func_801060E4(s16 arg0) {
     Unk801063C0* p;
@@ -386,7 +446,7 @@ s32 func_80106314()
     return D_80136ED8;
 }
 
-Unk801063C0Elem* func_80106320(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+Unk801063C0Elem* func_80106320(Actor* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Unk801063C0* p;
     Unk801063C0Elem* e;
 
