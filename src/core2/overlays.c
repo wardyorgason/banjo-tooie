@@ -20,18 +20,64 @@ extern s32 overlay_syscalls_end;
 s32 D_80117C60 = 0;
 s32 D_80117C64 = 0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/overlays/func_800815C0.s")
+void func_800815C0(s32 arg0)
+{
+    D_80126CB8 = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/overlays/func_800815CC.s")
+extern u8 table_addr_ROM_START[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/overlays/func_8008160C.s")
+void func_800815CC()
+{
+    rom_read_word((uintptr_t)table_addr_ROM_START, &D_80126730);
+    D_80117C60 = 0;
+    D_80117C64 = 0;
+    D_80126CB8 = 0;
+}
+
+s32 func_800A9F30(void);
+
+void func_8008160C(s32 arg0)
+{
+    s32 i;
+    s32 sp;
+    struct Overlay *ovl;
+
+    sp = func_800A9F30();
+    for (i = 0; i < D_80117C60; i++) {
+        ovl = D_80126738[i];
+        if (arg0 == 2) {
+            if (ovl->fields.unk32 >= 3 && (ovl->header.flags & 2)) {
+                if (ovl_unload(ovl, 0)) {
+                    i--;
+                }
+            }
+        } else {
+            ovl->fields.unk32++;
+            if (ovl->fields.unk32 >= 0x1F) {
+                if ((!sp && ovl->fields.unk32 >= 6) || ovl->fields.unk32 >= 0x1F) {
+                    if (ovl_unload(ovl, 0)) {
+                        i--;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void func_80081744();
 
 void func_80081724()
 {
     func_80081744();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/overlays/func_80081744.s")
+void func_80081744()
+{
+    while (D_80117C60 != 0) {
+        ovl_unload(D_80126738[0], 1);
+    }
+}
 
 struct Overlay* ovl_load(s32 overlay_index, s32 arg1, s32 arg2) {
     s32 overlay_size;
