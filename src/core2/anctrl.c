@@ -27,6 +27,23 @@ typedef struct {
     f32 unk1C[3];
 } AnCtrlB;
 
+typedef struct {
+    f32 unk0[6];
+    u16 unk18;
+    u8 unk1A;
+    u8 unk1B_7 : 1;
+    u8 unk1B_6 : 1;
+    u8 unk1B_5 : 1;
+    u8 unk1B_3 : 2;
+    u8 unk1B_2 : 1;
+    u8 unk1B_0 : 2;
+    f32 unk1C[3];
+} AnCtrlB2;
+
+extern f32 D_80124A90;
+f32 time_getDelta(void);
+f32 _glintrosyncDll_entrypoint_5(void);
+
 void func_8008C1D4(void *, s32);
 void func_8008C1DC(void *, s32);
 s32 func_8008C0C0(void *);
@@ -39,7 +56,18 @@ void func_8008C0D8(void *);
 void *heap_alloc(s32 size);
 void func_8008B518(AnimCtrl *, s32);
 void func_8008B5E8();
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008A990.s")
+f32 func_8008A990(AnimCtrl *arg0) {
+    switch (((AnCtrlW *)arg0)->unk18_3) {
+        case 0:
+            return time_getDelta();
+        case 1:
+            return D_80124A90;
+        case 2:
+            return _glintrosyncDll_entrypoint_5();
+        default:
+            return time_getDelta();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AA0C.s")
 
@@ -90,7 +118,18 @@ void func_8008AF04(AnimCtrl *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_reset.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AFCC.s")
+void func_8008AFCC(AnimCtrl *arg0) {
+    if (((AnCtrlW *)arg0)->unk18_5) {
+        if (((AnCtrlB *)arg0)->unk1B_7 == 1) {
+            func_8008C1C0(arg0->unk1C, 0.0f);
+        } else {
+            func_8008C1C0(arg0->unk1C, 0.9999989867210388f);
+        }
+    } else {
+        func_8008C1C0(arg0->unk1C, ((AnCtrlW *)arg0)->unk14);
+    }
+    ((AnCtrlW *)arg0)->unk0 = func_8008C0C8(arg0->unk1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_start.s")
 
@@ -120,7 +159,14 @@ void func_8008B1C8(AnimCtrl *arg0, f32 arg1)
     ((AnCtrlW *)arg0)->unk10 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_setSubrange.s")
+void anctrl_setSubrange(AnimCtrl *arg0, f32 arg1, f32 arg2) {
+    ((AnCtrlW *)arg0)->unk4 = arg1 - (s32)arg1;
+    if (arg2 != 1.0f) {
+        ((AnCtrlW *)arg0)->unk8 = arg2 - (s32)arg2;
+    } else {
+        ((AnCtrlW *)arg0)->unk8 = arg2;
+    }
+}
 
 void func_8008B238(AnimCtrl *arg0, f32 *arg1, f32 *arg2)
 {
