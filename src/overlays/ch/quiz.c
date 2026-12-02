@@ -1,16 +1,51 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x60];
+    s8 unk60[4];
+    s32 unk64[7];
+    s32 unk80;
+    f32 unk84;
+    f32 unk88;
+    f32 unk8C;
+    u8 unk90;
+} ChQuiz;
+
+typedef struct {
+    union {
+        f32 f;
+        s32 i;
+    } v;
+    u8 pad4[0x14];
+} ChQuizEntry;
+
+extern ChQuizEntry D_80807004_chquiz[];
+extern ChQuizEntry D_80807008_chquiz[];
+extern ChQuizEntry D_8080700C_chquiz[];
+extern ChQuizEntry D_80807010_chquiz[];
+extern ChQuizEntry D_80807014_chquiz[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800000_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800070_chquiz.s")
+f32 func_80800070_chquiz(s32 arg0) {
+    return D_80807004_chquiz[arg0].v.f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080008C_chquiz.s")
+s32 func_8080008C_chquiz(s32 arg0) {
+    return D_80807008_chquiz[arg0].v.i;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808000A8_chquiz.s")
+f32 func_808000A8_chquiz(s32 arg0) {
+    return D_8080700C_chquiz[arg0].v.f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808000C4_chquiz.s")
+s32 func_808000C4_chquiz(s32 arg0) {
+    return D_80807010_chquiz[arg0].v.i;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808000E0_chquiz.s")
+f32 func_808000E0_chquiz(s32 arg0) {
+    return D_80807014_chquiz[arg0].v.f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808000FC_chquiz.s")
 
@@ -54,7 +89,9 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800DA8_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800E38_chquiz.s")
+s32 func_80800E38_chquiz(ChQuiz *arg0, s32 arg1) {
+    return arg0->unk60[arg1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800E44_chquiz.s")
 
@@ -78,25 +115,40 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808014F8_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801544_chquiz.s")
+s32 func_80801544_chquiz(s32 arg0) {
+    return arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080154C_chquiz.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801600_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808016F8_chquiz.s")
+void func_808016F8_chquiz(ChQuiz *arg0, s32 arg1, f32 arg2) {
+    arg0->unk90 = arg1;
+    arg0->unk8C = arg2;
+    arg0->unk88 = arg2;
+    arg0->unk84 = arg2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801710_chquiz.s")
+void func_80801710_chquiz(ChQuiz *arg0) {
+    arg0->unk90 = 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080171C_chquiz.s")
+u8 func_8080171C_chquiz(ChQuiz *arg0) {
+    return arg0->unk90;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801724_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801758_chquiz.s")
+void func_80801758_chquiz(ChQuiz *arg0, s32 arg1) {
+    arg0->unk80 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801760_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801784_chquiz.s")
+s32 func_80801784_chquiz(ChQuiz *arg0, s32 arg1) {
+    return arg0->unk64[arg1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801794_chquiz.s")
 
