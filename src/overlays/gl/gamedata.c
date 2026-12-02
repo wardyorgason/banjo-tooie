@@ -3,7 +3,7 @@
 typedef struct {
     s32 (*unk0)(void);
     void (*unk4)(u8 *, s32);
-    s32 unk8;
+    void (*unk8)(u8 *, s32);
 } GlGameDataSection;
 
 extern GlGameDataSection D_808004F0_glgamedata[7];
@@ -35,7 +35,21 @@ s32 func_80800084_glgamedata(u32 *arg0)
     return 4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/gamedata/func_80800098_glgamedata.s")
+void func_80800098_glgamedata(u8 *arg0, s32 *arg1, u8 arg2)
+{
+    s32 len;
+    u8 *p;
+
+    len = (D_808004F0_glgamedata[arg2].unk0 != NULL) ? D_808004F0_glgamedata[arg2].unk0() : 0;
+    p = arg0 + *arg1;
+    p[0] = arg2;
+    p[1] = len;
+    p += 2;
+    if (D_808004F0_glgamedata[arg2].unk8 != NULL) {
+        D_808004F0_glgamedata[arg2].unk8(p, len);
+    }
+    *arg1 = *arg1 + len + 2;
+}
 
 void glgamedata_entrypoint_1(u8 *arg0)
 {
@@ -122,7 +136,33 @@ s32 glgamedata_entrypoint_4(u8 *arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/gamedata/glgamedata_entrypoint_5.s")
+s32 glgamedata_entrypoint_5(u8 *arg0)
+{
+    s32 offset;
+    u8 *p;
+    u8 type;
+    s32 n;
+    s32 (*fn)(void);
+
+    offset = func_808002CC_glgamedata((u32 *)arg0);
+    if (offset == 0) {
+        return 2;
+    }
+    do {
+        p = arg0 + offset;
+        type = *p++;
+        if (type >= 7) {
+            return 2;
+        }
+        fn = D_808004F0_glgamedata[type].unk0;
+        n = (fn != NULL) ? fn() : 0;
+        if (n != *p) {
+            return 1;
+        }
+        offset += *p + 2;
+    } while (type != 0);
+    return 0;
+}
 
 void glgamedata_entrypoint_6(u8 *arg0)
 {
