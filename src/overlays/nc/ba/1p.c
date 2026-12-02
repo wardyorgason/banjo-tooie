@@ -10,7 +10,8 @@ typedef struct {
     f32 unkC[3];
     f32 unk18[3];
     f32 unk24[3];
-    u8 pad30[0x18];
+    f32 unk30[3];
+    f32 unk3C[3];
     f32 unk48;
     s32 unk4C;
     u8 unk50;
@@ -27,6 +28,14 @@ f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
 s32 func_80110840(void);
 s32 func_800F7B9C(s32, u32);
 void ncba1p_entrypoint_3(Ncba1p *, f32[3], f32[3]);
+void func_808000A0_ncba1p(Ncba1p *, f32[3], f32[3]);
+void func_80800230_ncba1p(Ncba1p *, f32[3], f32[3]);
+void func_801163A0(Ncba1p *, f32);
+void func_80111410(Ncba1p *, f32[3], f32[3], f32);
+void func_8011607C(Ncba1p *, s32);
+s32 _plcamera_entrypoint_1(s32);
+void ml_vec3f_clear(f32[3]);
+void func_80111590(Ncba1p *, f32, f32, f32, f32);
 
 s32 func_80800008_ncba1p(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
 {
@@ -48,9 +57,38 @@ void func_8080004C_ncba1p(Ncba1p *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/1p/func_80800230_ncba1p.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/1p/func_808003DC_ncba1p.s")
+void func_808003DC_ncba1p(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
+{
+    func_801163A0(arg0, 0.0f);
+    ml_vec3f_copy(arg0->data->unk0, arg0->data->unk18);
+    if (arg0->data->unk50)
+    {
+        func_80111410(arg0, arg0->data->unk24, arg0->data->unkC, 120.0f);
+    }
+    else
+    {
+        ml_vec3f_copy(arg0->data->unkC, arg0->data->unk24);
+    }
+    ml_vec3f_copy(arg1, arg0->data->unk0);
+    ml_vec3f_copy(arg2, arg0->data->unkC);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/1p/ncba1p_entrypoint_1.s")
+void ncba1p_entrypoint_1(Ncba1p *arg0)
+{
+    if (!_plcamera_entrypoint_1(func_80110840()))
+    {
+        ml_vec3f_clear(arg0->data->unk0);
+        ml_vec3f_clear(arg0->data->unkC);
+        ml_vec3f_clear(arg0->data->unk18);
+        ml_vec3f_clear(arg0->data->unk24);
+        ml_vec3f_clear(arg0->data->unk30);
+        ml_vec3f_clear(arg0->data->unk3C);
+        arg0->data->unk4C = 0;
+        arg0->data->unk50 = 1;
+        arg0->data->unk51 = 0;
+        func_80111590(arg0, 10.0f, 20.0f, 120.0f, 300.0f);
+    }
+}
 
 void ncba1p_entrypoint_2(Ncba1p *arg0)
 {
@@ -62,7 +100,27 @@ void ncba1p_entrypoint_2(Ncba1p *arg0)
     ncba1p_entrypoint_3(arg0, sp24, sp18);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/1p/ncba1p_entrypoint_3.s")
+void ncba1p_entrypoint_3(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
+{
+    if (arg0->data->unk4C != 4 && arg0->data->unk4C != 0)
+    {
+        func_8011607C(arg0, 0);
+    }
+    switch (arg0->data->unk4C)
+    {
+        case 1:
+            func_808000A0_ncba1p(arg0, arg1, arg2);
+            break;
+        case 2:
+            func_808003DC_ncba1p(arg0, arg1, arg2);
+            break;
+        case 3:
+            func_80800230_ncba1p(arg0, arg1, arg2);
+            break;
+        case 4:
+            break;
+    }
+}
 
 void ncba1p_entrypoint_4(Ncba1p *arg0, s32 arg1)
 {
