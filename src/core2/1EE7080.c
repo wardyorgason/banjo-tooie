@@ -8,6 +8,8 @@ typedef struct {
 extern u8 D_80124730[13];
 extern Unk1EE7080 D_80136F90[13][2];
 
+void func_8010DA30(Unk1EE7080*);
+
 void func_8010D790(void)
 {
     s32 i;
@@ -23,7 +25,17 @@ void func_8010D790(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D7EC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D89C.s")
+void func_8010D89C(void)
+{
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 13; i++) {
+        for (j = 0; j < D_80124730[i]; j++) {
+            func_8010DA30(&D_80136F90[i][j]);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D930.s")
 
