@@ -5,25 +5,137 @@
 extern s32 D_801288B0;
 extern s32 D_80128AF4;
 extern void* D_80128AF0;
+extern s16 D_80128A12;
+extern struct {
+    u32 pad0_31 : 21;
+    u32 unk0_10 : 1;
+    u32 pad0_9 : 10;
+} D_80128A0C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0090.s")
+typedef struct {
+    /* 0x000 */ u8 pad0[0x118];
+    /* 0x118 */ s16 unk118[2];
+    /* 0x11C */ u8 unk11C_6 : 2;
+    /* 0x11C */ u8 pad11C_0 : 6;
+    /* 0x11D */ u8 unk11D_6 : 2;
+    /* 0x11D */ u8 pad11D_0 : 6;
+    /* 0x11E */ u8 pad11E[0x3E];
+    /* 0x15C */ u8 unk15C;
+    /* 0x15D */ u8 pad15D;
+    /* 0x15E */ u8 unk15E_7 : 1;
+    /* 0x15E */ u8 unk15E_6 : 1;
+    /* 0x15E */ u8 unk15E_5 : 1;
+    /* 0x15E */ u8 unk15E_4 : 1;
+    /* 0x15E */ u8 unk15E_3 : 1;
+    /* 0x15E */ u8 unk15E_0 : 3;
+    /* 0x15F */ u8 pad15F[7];
+    /* 0x166 */ s8 unk166;
+    /* 0x167 */ u8 pad167;
+    /* 0x168 */ Unk80132ED0 *unk168;
+    /* 0x16C */ s32 unk16C;
+    /* 0x170 */ u8 pad170[0x10];
+    /* 0x180 */ u8 unk180;
+} Unk801288B0_A;
+
+typedef struct {
+    u8 pad0[0x118];
+    s16 unk118[2];
+    u8 pad11C[0x42];
+    u16 unk15E_15 : 1;
+    u16 pad15E_0 : 15;
+} Unk801288B0_B;
+
+void _gcdialogcamera_entrypoint_10(s32 *, s32, s32);
+void *_gcnewpause_entrypoint_0(s32);
+void _gcnewpause_entrypoint_1(void *);
+void func_800EA34C(s32);
+void _gcdialogexec_entrypoint_6(s32 *, s32);
+void _gcdialogexec_entrypoint_7(s32 *);
+s32 _gcnewpause_entrypoint_2(void *);
+void func_800FECB8(u32);
+void *func_8001A0A8(void);
+s32 func_80014F00();
+void func_800C0BC0(Gfx **gfx, void *destination, void *source);
+extern s32 D_80128B00;
+extern Unk80132ED0 *D_80128A18;
+
+#define D_801288B0_A ((Unk801288B0_A *)&D_801288B0)
+
+typedef struct {
+    /* 0x000 */ u8 pad0[0x120];
+    /* 0x120 */ void *unk120[2];
+    /* 0x128 */ u8 pad128[4];
+    /* 0x12C */ void *unk12C;
+} Unk801288B0_C;
+
+#define D_801288B0_C ((Unk801288B0_C *)&D_801288B0)
+
+extern u8 D_80128A30;
+s32 _gcdialogexec_entrypoint_3(s32 *, s32, s32, s32, s32, s32);
+void _gczoombox_entrypoint_2(void *, s32);
+void func_800D6E54(s32);
+void func_800FFD10(s32);
+
+s32 func_800C0090(Unk80132ED0 *arg0, s32 arg1) {
+    s32 ret;
+
+    if (arg1 == -1) {
+        ret = 0;
+    } else {
+        ret = arg1 == arg0->unk12_1;
+    }
+    return ret;
+}
 
 void func_800C00BC()
 {
     _gcdialogDll_entrypoint_0(&D_801288B0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C00E0.s")
+void func_800C00E0(void) {
+    if (func_800C0638()) {
+        func_800FECB8(0);
+    }
+    func_800C0658();
+    _gcdialogexec_entrypoint_7(&D_801288B0);
+    D_801288B0_A->unk15C = 0;
+    D_801288B0_A->unk180 = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0130.s")
+void func_800C0130(s32 arg0) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C01A8.s")
+    for (i = 0; i < 2; i++) {
+        if (D_801288B0_C->unk120[i] != NULL) {
+            _gczoombox_entrypoint_2(D_801288B0_C->unk120[i], arg0);
+        }
+    }
+    if (D_801288B0_C->unk12C != NULL) {
+        _gczoombox_entrypoint_2(D_801288B0_C->unk12C, arg0);
+    }
+}
+
+void func_800C01A8(s16 arg0, s32 arg1) {
+    _gcdialogcamera_entrypoint_10(&D_801288B0, arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C01D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0208.s")
+Unk80132ED0 *func_800C0208(void) {
+    if (D_801288B0_A->unk168 == NULL) {
+        return NULL;
+    }
+    if (func_800C0090(D_801288B0_A->unk168, D_801288B0_A->unk16C)) {
+        return D_80128A18;
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0258.s")
+s16 func_800C0258(void) {
+    Unk801288B0_B *d = (Unk801288B0_B *)&D_801288B0;
+
+    return d->unk118[d->unk15E_15] + 0xC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0284.s")
 
@@ -31,39 +143,87 @@ void func_800C00BC()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0438.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C04C8.s")
+s32 func_800C04C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 ret;
+
+    if (D_80128A30) {
+        ret = _gcdialogexec_entrypoint_3(&D_801288B0, arg0, arg1, arg2, arg3, arg4);
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0534.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C05B8.s")
+s32 func_800C05B8(s32 arg0, s32 arg1, f32 *arg2, Unk80132ED0 *arg3, s32 arg4, s32 arg5, s32 arg6) {
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0638.s")
+    if (D_80128A30) {
+        ret = _gcdialogexec_entrypoint_0(&D_801288B0, arg0, arg1, arg2, arg3, arg4, arg5, 0, (s16)arg6);
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C064C.s")
+s32 func_800C0638(void) {
+    return D_80128A12 != -1;
+}
+
+s32 func_800C064C(void) {
+    return D_80128A12;
+}
 
 void func_800C0658()
 {
     _gcdialogexec_entrypoint_2(&D_801288B0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C067C.s")
+s32 func_800C067C(s32 arg0) {
+    if (func_800C064C() != arg0) {
+        return 0;
+    }
+    _gcdialogexec_entrypoint_6(&D_801288B0, 6);
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C06C4.s")
+void func_800C06C4(void) {
+    if (func_800C0638()) {
+        D_801288B0_A->unk15E_5 = 1;
+        D_801288B0_A->unk15E_4 = 0;
+        D_801288B0_A->unk166++;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0710.s")
+void func_800C0710(void) {
+    if (func_800C0638()) {
+        D_801288B0_A->unk15E_5 = 1;
+        D_801288B0_A->unk15E_4 = 1;
+        D_801288B0_A->unk166--;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C075C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C07F4.s")
+s32 func_800C07F4(void) {
+    return D_80128A0C.unk0_10;
+}
 
 void func_800C0808()
 {
     _gcdialogexec_entrypoint_8(&D_801288B0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C082C.s")
+void func_800C082C(s32 arg0) {
+    ((Unk801288B0_A *)&D_801288B0)->unk15E_3 = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0850.s")
+void func_800C0850(void) {
+    D_801288B0_A->unk11C_6 = 0;
+    D_801288B0_A->unk11D_6 = 0;
+    _gcdialogexec_entrypoint_6(&D_801288B0, 6);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0890.s")
 
@@ -73,11 +233,25 @@ void func_800C08C0(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C08F8.s")
+void func_800C08F8(void) {
+    D_80128AF0 = _gcnewpause_entrypoint_0(D_80128AF4);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0920.s")
+void func_800C0920(void) {
+    _gcnewpause_entrypoint_1(D_80128AF0);
+    D_80128AF0 = NULL;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0948.s")
+s32 func_800C0948(void) {
+    s32 ret;
+
+    if (D_80128AF0 != NULL) {
+        ret = _gcnewpause_entrypoint_2(D_80128AF0);
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0984.s")
 
@@ -134,8 +308,22 @@ void func_800C0BC0(Gfx** gfx, void* destination, void* source) {
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0BC0.s")
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0F8C.s")
+void func_800C0F8C(Gfx **arg0) {
+    func_800EA34C(0);
+    D_80128B00 = 2;
+    func_800C0BC0(arg0, func_8001A0A8(), (void *)func_80014F00());
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0FD8.s")
+void func_800C0FD8(Gfx **arg0) {
+    if (D_80128B00 == 0) {
+        func_800D6E54(2);
+        func_800FFD10(2);
+    } else {
+        D_80128B00--;
+    }
+    func_800C0BC0(arg0, (void *)func_80014F00(), func_8001A0A8());
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C1044.s")
+void func_800C1044(s32 arg0) {
+    func_800EA34C(1);
+}
