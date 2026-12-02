@@ -7,6 +7,9 @@
 #include "core2/1EBAA10.h"
 #include "core1/1E2F380.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EB3750.h"
+#include "core1/1E2B200.h"
+#include "core2/1ECA640.h"
 
 void func_80800294_chballoonbomb(Actor *arg0);
 void func_80800354_chballoonbomb(Actor *arg0);
@@ -16,6 +19,8 @@ void func_80800440_chballoonbomb(Actor *arg0);
 extern s32 D_8080050C_chballoonbomb[];
 extern s32 D_808004F8_chballoonbomb[];
 s32 *_fxgenlist_entrypoint_2(void);
+s32 func_8008FF18(void);
+void func_80800230_chballoonbomb(Actor *arg0, f32 arg1, s32 arg2);
 extern s32 D_80800540_chballoonbomb[];
 extern s32 D_8080057C_chballoonbomb[];
 
@@ -26,7 +31,28 @@ ActorData* chballoonbomb_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_8080000C_chballoonbomb.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800118_chballoonbomb.s")
+void func_80800118_chballoonbomb(Actor *arg0) {
+    f32 *sp24;
+    f32 sp20;
+
+    sp24 = actor_getAdditionalMem(arg0, 0);
+    sp20 = time_getDelta();
+    if (arg0->unk64_17) {
+        return;
+    }
+    if (flag_getValue(0)) {
+        func_80800294_chballoonbomb(arg0);
+        return;
+    }
+    if (flag_getValue(0x641)) {
+        return;
+    }
+    if (func_8008FF18() == 0) {
+        arg0->rotation[1] = ml_normalizeAngle_f(sp24[0] * sp20 + arg0->rotation[1]);
+        func_80800230_chballoonbomb(arg0, sp20, 1);
+        arg0->scale = func_800F15F8(arg0->scale, 1.4f, sp20 * 1.5f);
+    }
+}
 
 s32 func_808001F8_chballoonbomb(Actor *arg0, s32 arg1, s32 arg2) {
     if (arg1 == 0x40) {
