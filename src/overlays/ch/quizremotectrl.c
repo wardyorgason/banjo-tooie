@@ -56,10 +56,9 @@ void func_808003A8_chquizremotectrl(Actor *arg0)
 {
     func_800CEA38(0, 1);
     ml_vec3f_assign_value(arg0->position, 0.0f, 0.0f, 0.0f);
-    arg0->unk50 = 0.0f;
+    arg0->rotation[2] = 0.0f;
     arg0->rotation[0] = 0.0f;
     arg0->rotation[1] = 0.0f;
-    arg0->rotation[2] = 0.0f;
     func_808001BC_chquizremotectrl(arg0, 1);
 }
 
