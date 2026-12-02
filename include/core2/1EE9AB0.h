@@ -67,7 +67,7 @@ void func_80110DC0();
 void func_80110DE0();
 // func_80110E00
 s32 func_80110EFC();  
-s32 func_80110F44(PlayerState*);
+void func_80110F44(PlayerState*);
 // func_80110FCC
 // func_80111018
 // func_8011106C
