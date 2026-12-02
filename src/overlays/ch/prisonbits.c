@@ -7,15 +7,15 @@ void func_80800DAC_chprisonbits(Actor* arg0);
 s32 flag_getValue();
 void flag_setValueTrue();
 void _chswitch_entrypoint_7();
-void _chswitch_entrypoint_10();
+s32 _chswitch_entrypoint_10();
 Actor* _subaddiefind_entrypoint_2(s32, s32);
 void _suexpression_entrypoint_8(Actor*, u32);
 void _susubgame_entrypoint_0(Actor*, void*, s32);
 void _susubgame_entrypoint_4(Actor*, void*);
 void _susubgame_entrypoint_5(Actor*, s32, s32, s32, s32);
 void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
-void _susubgame_entrypoint_12(s32, s32*);
-void _chdoormake_entrypoint_0(Actor*, f32, u32, s32);
+void _susubgame_entrypoint_12(u8*, s32*);
+s32 _chdoormake_entrypoint_0(Actor*, f32, u32, s32);
 void _chdoormake_entrypoint_5(Actor*, f32);
 void _chdoormake_entrypoint_8(Actor*, u32);
 void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
@@ -35,6 +35,8 @@ void _glcutDll_entrypoint_17();
 s32 _glcutDll_entrypoint_20();
 s32 map_getCurrent();
 s32 event_sendToActorsOfType(s32, s32, s32);
+s32 func_80090128();
+s32 func_8010C500(Actor*);
 
 extern s32 D_80801100_chprisonbits;
 extern s32 D_8080111C_chprisonbits;
@@ -42,7 +44,6 @@ extern s32 D_8080112C_chprisonbits;
 extern s32 D_80801138_chprisonbits;
 extern s32 D_80801144_chprisonbits;
 extern s32 D_80801098_chprisonbits;
-
 
 extern ActorData D_80800F78_chprisonbits;
 ActorData* chprisonbits_entrypoint_0()
@@ -96,7 +97,14 @@ void func_80800200_chprisonbits(Actor* arg0)
     func_8080005C_chprisonbits(arg0, 2, 0xAF);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800224_chprisonbits.s")
+void func_80800224_chprisonbits(Actor* arg0)
+{
+    if (_chdoormake_entrypoint_0(arg0, 90.0f, 0x60, 0xD5)) {
+        _chdoormake_entrypoint_8(arg0, 5);
+        _chdoormake_entrypoint_5(arg0, 3.0f);
+        _chdoormake_entrypoint_9(arg0, 0, 0, 0x10);
+    }
+}
 
 void func_80800280_chprisonbits()
 {
@@ -107,26 +115,133 @@ void func_80800280_chprisonbits()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800344_chprisonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_8080044C_chprisonbits.s")
+void func_8080044C_chprisonbits(Actor* arg0)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_0(arg0, p + 0x1C, 1);
+    _susubgame_entrypoint_12(p + 0x1C, &D_80801098_chprisonbits);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 0xA);
+        return;
+    }
+    if (flag_getValue(0x5C) && map_getCurrent() == 0xB9) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    func_80800DAC_chprisonbits(arg0);
+    _gspropctrl_entrypoint_11(_gccubesearch_entrypoint_0(0x127, arg0), (f32*)(p + 0x10));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800518_chprisonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_8080090C_chprisonbits.s")
+void func_8080090C_chprisonbits(Actor* arg0)
+{
+    u8* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800970_chprisonbits.s")
+    func_80105834(arg0);
+    if (func_80105A5C(arg0)) {
+        p = actor_getAdditionalMem(arg0, 0);
+        flag_setValueTrue(0x5C);
+        _susubgame_entrypoint_4(arg0, p + 0x1C);
+        actor_mark_delete(arg0);
+    }
+}
+
+void func_80800970_chprisonbits(Actor* arg0)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (actor_getAdditionalMem(arg0, 1)) {
+        _suexpression_entrypoint_8(arg0, 1);
+    }
+    _susubgame_entrypoint_4(arg0, p + 0x1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_808009C4_chprisonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800BB4_chprisonbits.s")
+s32 func_80800BB4_chprisonbits(Actor* arg0)
+{
+    s32 ret;
+    u8* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800C18_chprisonbits.s")
+    ret = _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, &D_80801100_chprisonbits);
+    if (ret != 0 && ret != 0x1208) {
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_5(arg0, (s32)(p + 0x1C), 4, 0, 0);
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800C84_chprisonbits.s")
+void func_80800C18_chprisonbits(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32*)&D_8080111C_chprisonbits, (u32*)&D_80801144_chprisonbits);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)&D_8080112C_chprisonbits, 0.75f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)&D_80801138_chprisonbits, 0.6f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800CC4_chprisonbits.s")
+s32 func_80800C84_chprisonbits(Actor* arg0)
+{
+    if (flag_getValue(0x514)) {
+        func_80102424(arg0, 7);
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800DAC_chprisonbits.s")
+void func_80800CC4_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xF18:
+        func_80102424(arg0, 8);
+        _susubgame_entrypoint_6(arg0, p + 0x1C, 0xE, 0x2030, 0);
+        break;
+    case 0xF42:
+        _susubgame_entrypoint_4(arg0, p + 0x1C);
+        _glcutDll_entrypoint_17();
+        break;
+    case 0xF4F:
+        _susubgame_entrypoint_4(arg0, p + 0x1C);
+        func_80102424(arg0, 3);
+        break;
+    default:
+        _susubgame_entrypoint_4(arg0, p + 0x1C);
+        func_80102424(arg0, 3);
+        break;
+    }
+}
+
+void func_80800DAC_chprisonbits(Actor* arg0)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800CD08C(arg0->unk70_25 - 1, (f32*)p);
+    ((f32*)p)[1] = arg0->position[1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800DFC_chprisonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/chprisonbits_entrypoint_5.s")
+void chprisonbits_entrypoint_5(Actor* arg0, s32 arg1)
+{
+    Actor* a;
+    u8* p;
+
+    a = _subaddiefind_entrypoint_2(0x117, 0);
+    if (a == NULL) {
+        return;
+    }
+    if (flag_getValue(0x6A4)) {
+        return;
+    }
+    p = actor_getAdditionalMem(a, 0);
+    _susubgame_entrypoint_6(a, p + 0x1C, 2, 0x430, 0);
+    _subaddiedialog_entrypoint_11(a->unk0, 0xF4F, 0x44, a->position, 0x32);
+    func_80102424(a, 9);
+    flag_setValueTrue(0x6A4);
+}
