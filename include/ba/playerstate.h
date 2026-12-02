@@ -537,6 +537,12 @@ typedef struct bs_van_s {
     f32 unk4[3];
     s32 unk10;
 } BsVan;
+typedef struct ba_unknown_74_s {
+    u8 unk0[5];
+    u8 pad5[3];
+    f32 unk8[5];
+} BaUnknown74;
+
 typedef struct player_state_s {
     /* 0x00 */ struct ba_alarm_s *alarm;
     /* 0x04 */ struct ba_anim_s *anim;
@@ -566,7 +572,9 @@ typedef struct player_state_s {
     u8* unk64;
     /* 0x68 */ BaCursor* cursor;
 	struct ba_unknown_6C_s* unk6C;
-	u8 pad70[0x10];
+	u8 pad70[0x4];
+    /* 0x74 */ struct ba_unknown_74_s* unk74;
+	u8 pad78[0x8];
     /* 0x80 */ struct ba_flag_s *flag;
     u8 pad84[0x8];
     /* 0x8C */ struct ba_unknown_8C_s* unk8C;
