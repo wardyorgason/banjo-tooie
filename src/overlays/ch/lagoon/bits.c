@@ -4,6 +4,14 @@
 #include "core2/1EDB4D0.h"
 #include "core2/1EE1510.h"
 #include "core2/1EB3750.h"
+#include "core2/1EA9160.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1E93440.h"
+#include "ch/exploder.h"
+
+extern s32 D_808007D0_chlagoonbits[];
+extern f32 D_80800A88_chlagoonbits[];
+extern f32 D_80800A7C_chlagoonbits[];
 
 void func_8080023C_chlagoonbits(Actor *arg0);
 
@@ -79,10 +87,41 @@ void func_808001F4_chlagoonbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_808004B0_chlagoonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800548_chlagoonbits.s")
+void func_80800548_chlagoonbits(Actor *arg0)
+{
+    f32 *pos;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_808005D0_chlagoonbits.s")
+    pos = arg0->position;
+    collectable_spawnItem(0x14, 0, pos, 1, NULL);
+    _chexploder_entrypoint_3(arg0, pos, 7);
+    func_800BBCB8(pos, pos, 0.8f, 5, D_808007D0_chlagoonbits);
+    flag_setValueTrue(0x45);
+    actor_mark_delete(arg0);
+}
+
+void func_808005D0_chlagoonbits(Actor *arg0, s32 arg1)
+{
+    if (arg0->unk70_10 == 3) {
+        actor_mark_delete(arg0);
+    }
+    if (arg1 == 0) {
+        func_80102FDC(func_80108474(0x156, D_80800A88_chlagoonbits, 0), 0.9f);
+        func_80102FDC(func_80108474(0x157, D_80800A7C_chlagoonbits, 0), 0.9f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800658_chlagoonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800730_chlagoonbits.s")
+void func_80800730_chlagoonbits(Actor *arg0, s32 arg1)
+{
+    if (arg0->unk6C_9 == 0x369) {
+        if (_subaddieDll_entrypoint_5(arg0, arg1)) {
+            func_80103110(arg0, 1);
+            func_80101FDC(arg0, 2);
+        } else {
+            func_8080023C_chlagoonbits(arg0);
+        }
+    } else {
+        func_8080023C_chlagoonbits(arg0);
+    }
+}
