@@ -52,6 +52,17 @@ void ml_vec3f_set_length(f32 vec[3], f32 target_length);
 void func_800F3BD0(PlayerState*, s32, f32[3]);
 Unk80132ED0 *_chtorpedo_entrypoint_0(f32 *, f32 *, f32 *, s32 *, s32, f32);
 extern s32 _basub_entrypoint_6;
+void *func_80092AD8(PlayerState *);
+void func_800C31DC(u8 id, f32);
+void func_800C33DC(u8 id, s32);
+void func_800C35E8(u8, s32);
+void func_800C368C(u8 id, s32);
+void func_800C3BDC(u8 id);
+void func_800E0AF0(void *, f32);
+void func_800E0AFC(void *, u8, f32, f32, f32, f32);
+int ml_timer_update(f32* timer, f32 delta);
+f32 func_800F15F8(f32, f32, f32);
+void func_80800110_basub(PlayerState *arg0);
 void basub_entrypoint_15(PlayerState *arg0, s32 arg1);
 void _bawobble_entrypoint_3(PlayerState *);
 s32 func_8009D454(PlayerState *, u8, s32 *);
@@ -315,7 +326,35 @@ void basub_entrypoint_13(PlayerState *arg0, f32 arg1) {
     SUB(arg0)->unk24 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_14.s")
+void basub_entrypoint_14(PlayerState *arg0) {
+    f32 dt;
+    f32 f;
+    f32 sp44[3];
+    void *sp40;
+
+    dt = time_getDelta();
+    sp40 = func_80092AD8(arg0);
+    func_800E0AF0(sp40, 1.0f);
+    ml_timer_update(&SUB(arg0)->unk4, dt);
+    if (dt < SUB(arg0)->unk1C) {
+        f = dt;
+    } else {
+        f = SUB(arg0)->unk1C;
+    }
+    SUB(arg0)->unk1C -= f;
+    SUB(arg0)->unk20 += SUB(arg0)->unk24 * dt;
+    func_800E0AFC(sp40, 0x2A, 1.0f, 0.0f, 0.0f, SUB(arg0)->unk20);
+    SUB(arg0)->unk14 = func_800F15F8(SUB(arg0)->unk14, SUB(arg0)->unk18, 450.0f * dt);
+    func_800E0AFC(sp40, 0x41, 1.0f, SUB(arg0)->unk14, 0.0f, 0.0f);
+    func_800E0AFC(sp40, 0x43, 1.0f, SUB(arg0)->unk14, 0.0f, 0.0f);
+    player_getCoords(arg0, sp44);
+    func_800C35E8(SUB(arg0)->unkC, (s32)sp44);
+    func_800C33DC(SUB(arg0)->unkC, 0);
+    func_800C368C(SUB(arg0)->unkC, 0);
+    func_800C31DC(SUB(arg0)->unkC, SUB(arg0)->unk10);
+    func_800C3BDC(SUB(arg0)->unkC);
+    func_80800110_basub(arg0);
+}
 
 void basub_entrypoint_15(PlayerState *arg0, s32 arg1) {
     if (arg1) {
