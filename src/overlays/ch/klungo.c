@@ -1,9 +1,12 @@
 #include "common.h"
 
 typedef struct {
-    u8 pad0[0x8];
+    u8 pad0[0x6];
+    s16 unk6;
     s16 unk8;
-    u8 padA[0x1A - 0xA];
+    u8 padA[0x10 - 0xA];
+    s16 unk10;
+    u8 pad12[0x1A - 0x12];
     s16 unk1A;
     u8 pad1C[0x24 - 0x1C];
     s16 unk24;
@@ -84,6 +87,12 @@ extern f32 D_80803C54_chklungo[];
 extern u32 D_80803C6C_chklungo[];
 extern u32 D_80803C74_chklungo[];
 s32 func_800CBD84(f32 *);
+s32 func_801015D0(Actor *);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_800DF744(s32, s32);
+f32 ml_vec3f_distance_sq(f32 a[3], f32 b[3]);
+s32 func_800CC5F4(s32);
+f32 *func_800CC63C(s32, s32);
 s32 func_80101E4C(Actor *, f32 *);
 void _chbaddiesetup_entrypoint_5(void *, s32, s32, s32, s32, s32);
 void _chbaddiesetup_entrypoint_10();
@@ -146,7 +155,25 @@ void func_8080101C_chklungo(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808010E0_chklungo.s")
+void func_808010E0_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    func_801015D0(arg0);
+    switch (arg0->unk70_10) {
+        case 9:
+            func_800DF744(3, mem->unk10);
+            break;
+        case 0x1C:
+            func_800DF744(3, (mem->unk6 == 2) ? 0 : 4);
+            break;
+        default:
+            func_800DF744(3, 0);
+            break;
+    }
+    if (mem->unk1A != 0) {
+        func_800DF5D8(0xE0, 0xE0, 0xFF, _subaddiefade_entrypoint_0(arg0));
+    }
+}
 
 void func_808011B4_chklungo(Actor *arg0, s32 arg1) {
     if (arg0->unk70_10 == 0xD || arg0->unk70_10 == 0x15 || arg0->unk70_10 == 0x16) {
@@ -425,7 +452,21 @@ s32 func_80803304_chklungo(Actor *arg0, f32 *arg1) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803390_chklungo.s")
+f32 *func_80803390_chklungo(Actor *arg0, f32 *arg1) {
+    f32 *best;
+    f32 *p;
+    s32 i;
+    s32 n = func_800CC5F4(arg0->unk70_25 - 1);
+
+    best = NULL;
+    for (i = 0; i < n; i++) {
+        p = func_800CC63C(arg0->unk70_25 - 1, i);
+        if (best == NULL || ml_vec3f_distance_sq(p, arg1) < ml_vec3f_distance_sq(best, arg1)) {
+            best = p;
+        }
+    }
+    return best;
+}
 
 void func_80803464_chklungo(Actor *arg0, KlungoPosRot *arg1, f32 *arg2, f32 *arg3) {
     f32 dist = func_800F1DF4(arg1->unk0, arg2);
