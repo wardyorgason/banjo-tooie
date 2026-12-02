@@ -29,7 +29,7 @@ extern struct {
 s32 func_8008B9C4(s16, s32 *);
 s32 func_800DFCE8(s16);
 s16 func_800DFD10(void);
-s16 *func_8008BAC0(s32 *);
+Struct_80126CC0 *func_8008BAC0(s32 *);
 void func_800DFAD0(s32);
 void func_8008BBC0(Struct_80126CC0 *, Struct_80126CC0 *);
 void func_8008BBF0(Struct_8008C124 *, s32);
@@ -55,16 +55,33 @@ void func_8008B610(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B6E0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B768.s")
+void func_8008B768(void) {
+    Struct_80126CC0 *p;
+    s32 n;
+    n = 0;
+    for (p = D_80126CC0.start; p < D_80126CC0.end; p++) {
+        if (p->unk4 != 0) {
+            p->unk2 = 0;
+            func_800DFCC0(p->unk0);
+            p->unk0 = 0;
+            n = (p - D_80126CC0.start) + 1;
+        }
+    }
+    if (n < 10) {
+        n = 10;
+    }
+    D_80126CC0.start = heap_realloc(D_80126CC0.start, n * sizeof(Struct_80126CC0));
+    D_80126CC0.end = D_80126CC0.start + n;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B850.s")
 
 s16 func_8008B8E0(void) {
     s32 sp1C;
-    s16 *p;
+    Struct_80126CC0 *p;
     p = func_8008BAC0(&sp1C);
-    p[1] = 0;
-    p[0] = 0;
+    p->unk2 = 0;
+    p->unk0 = 0;
     return sp1C;
 }
 
