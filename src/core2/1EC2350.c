@@ -20,6 +20,47 @@ void func_800E8CDC(u8 arg0);
 void func_800E8DE4(Struct1EC2350 *arg0, f32 arg1);
 void func_800E8E3C(Struct1EC2350 *arg0);
 
+typedef struct {
+    u8 pad0[0x18];
+    s32 unk18;
+    u8 pad1C[4];
+    s32 unk20;
+    s32 unk24;
+    u8 pad28[0xB0];
+} Struct1EC2350_D8;
+
+typedef struct {
+    s16 unk0;
+    u8 pad2[0x10];
+} Struct1EC2350_12;
+
+typedef struct {
+    u8 unk0[0x3A8];
+    Struct1EC2350_D8 unk3A8[79];
+    u8 unk4650[8];
+    Struct1EC2350_12 unk4658[1];
+} Struct_8012D690;
+
+typedef struct {
+    u8 unk0[8];
+    Struct1EC2350_12 unk8[1];
+} Struct1EC2350_Rom;
+
+extern Struct_8012D690 D_8012D690;
+extern Struct1EC2350_D8 D_8012D960;
+extern s16 D_80131CE0;
+extern Struct1EC2350_12 D_80131CF6[];
+extern s32 D_80123524;
+extern u16 D_80132560[];
+extern u8 unknown2_ROM_START[];
+extern u8 unknown3_ROM_START[];
+
+OSMesgQueue *func_80012EE8(void);
+OSIoMesg *func_80012EF4(void);
+OSMesgQueue *func_80012F60(void);
+OSIoMesg *func_80012F6C(void);
+void func_800E8E70(void *dst, u32 devAddr, s32 size, s32 arg3);
+
 void func_800E8A60(void) {
 }
 
@@ -54,7 +95,8 @@ void func_800E8B3C()
 u8 func_800E8B74(u32 arg0) {
     Struct1EC2350 *e;
     s32 idx;
-    s32 pad[2];
+    s32 pad[1];
+    Struct1EC2350_D8 *p;
 
     if (D_8012D680 == NULL) {
         D_8012D680 = freelist_new(0x50, 2);
@@ -129,19 +171,54 @@ void func_800E8E3C(Struct1EC2350 *arg0) {
     arg0->unkC = func_800F3780(arg0->unk4, arg0->unk10, arg0->unk2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E8E70.s")
+void func_800E8E70(void *dst, u32 devAddr, s32 size, s32 arg3) {
+    if (arg3 == 0) {
+        osWritebackDCache(dst, size);
+        osPiStartDma(func_80012F6C(), OS_MESG_PRI_HIGH, OS_READ, devAddr, dst, size, func_80012F60());
+        osRecvMesg(func_80012F60(), NULL, OS_MESG_BLOCK);
+        osInvalDCache(dst, size);
+    } else {
+        osWritebackDCache(dst, size);
+        osPiStartDma(func_80012EF4(), OS_MESG_PRI_HIGH, OS_READ, devAddr, dst, size, func_80012EE8());
+        osRecvMesg(func_80012EE8(), NULL, OS_MESG_BLOCK);
+        osInvalDCache(dst, size);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E8F68.s")
+s32 *func_800E8F68(Struct1EC2350_D8 *arg0) {
+    if (arg0->unk20 != arg0->unk24) {
+        return &arg0->unk20;
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E8F8C.s")
+void func_800E8F8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 idx;
+    s32 pad[1];
+    Struct1EC2350_D8 *p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9048.s")
+    idx = D_80132560[arg1] + arg2;
+    func_800E8E70(&D_8012D960, D_80123524 + idx * sizeof(Struct1EC2350_D8), sizeof(Struct1EC2350_D8), arg3);
+    p = &D_8012D690.unk3A8[arg0];
+    rare_memcpy(p, &D_8012D960, sizeof(Struct1EC2350_D8));
+    p->unk18 += (s32)unknown3_ROM_START;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9054.s")
+s32 func_800E9048(void) {
+    return D_80131CE0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9070.s")
+s32 func_800E9054(s32 arg0) {
+    return D_80131CF6[arg0].unk0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E90A4.s")
+void func_800E9070(Struct1EC2350_D8 *arg0, s32 arg1) {
+    D_8012D690.unk0[arg0 - D_8012D690.unk3A8]++;
+}
+
+void func_800E90A4(Struct1EC2350_D8 *arg0, s32 arg1) {
+    D_8012D690.unk0[arg0 - D_8012D690.unk3A8]--;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E90D8.s")
 
@@ -150,11 +227,21 @@ void func_800E9300(s32 arg0,s32 arg1)
     func_800E90D8(arg0,arg1,0x1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9320.s")
+s32 func_800E9320(s32 arg0, s32 arg1) {
+    return func_800E90D8(arg0, arg1, 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9340.s")
+void func_800E9340(void *arg0, s32 arg1, s32 arg2) {
+    s32 off;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E93AC.s")
+    off = arg1 * sizeof(Struct1EC2350_12);
+    func_800E8E70(arg0, (u32)unknown2_ROM_START + (off + 8), sizeof(Struct1EC2350_12), arg2);
+    rare_memcpy((u8 *)&D_8012D690 + (off + 0x4658), arg0, sizeof(Struct1EC2350_12));
+}
+
+Struct1EC2350_12 *func_800E93AC(s32 arg0) {
+    return &D_8012D690.unk4658[arg0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E93CC.s")
 
