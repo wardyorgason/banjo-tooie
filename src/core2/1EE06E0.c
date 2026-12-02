@@ -4,6 +4,25 @@
 #include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EE27C0.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
+#include "gs/propmarker.h"
+#include "su/baddiefade.h"
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Unk1EE06E0Entry;
+
+typedef struct {
+    u8 pad0[0xA];
+    s16 unkA;
+    u8 padC[0x8];
+    u8 unk14[1];
+} Unk1EE06E0Arg;
+
+void func_801078DC(Actor *, void *);
+s32 func_80107320(Actor *);
 
 typedef struct {
     s32 unk0;
@@ -35,9 +54,20 @@ void func_80106E50()
        D_80136F00 = freelist_defrag(D_80136F00);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106E88.s")
+s32 func_80106E88(Actor *arg0) {
+    s32 ret = 0;
+    if (*(s32 *)&actor_getActorData(arg0)->unk44 && arg0->unk6C_21) {
+        ret = func_80107320(arg0);
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106EE0.s")
+void func_80106EE0(Actor *arg0) {
+    if (arg0->unk94_20) {
+        freelist_erase(D_80136F00, arg0->unk94_20);
+        arg0->unk94_20 = 0;
+    }
+}
 
 Unk1EE06E0Elem *func_80106F30(Actor *arg0) {
     if (arg0->unk94_20 == 0) {
@@ -68,15 +98,27 @@ s32 func_801072E4(Actor *arg0) {
     return p->unkA == 4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107320.s")
-
-s32 func_80107388(Actor *arg0) {
-    return *(s32 *)&actor_getActorData(arg0)->unk44;
+s32 func_80107320(Actor *arg0) {
+    s32 idx = 0;
+    void *p = freelist_next(&D_80136F00, &idx);
+    bzero(p, 0x18);
+    arg0->unk94_20 = idx;
+    func_80107200(arg0);
+    return (s32)p;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801073AC.s")
+Unk1EE06E0Entry *func_80107388(Actor *arg0) {
+    return *(Unk1EE06E0Entry **)&actor_getActorData(arg0)->unk44;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801073F8.s")
+void func_801073AC(Actor *arg0, s32 arg1) {
+    func_80102424(arg0, func_80107388(arg0)[arg1].unk0);
+    event_sendToActor(arg0, 0x8F, arg1);
+}
+
+s32 func_801073F8(Actor *arg0, s32 arg1, s32 arg2) {
+    return (func_80107388(arg0)[arg1].unk2 & arg2) ? 1 : 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107448.s")
 
@@ -92,7 +134,15 @@ void func_80107750(Actor *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107784.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107858.s")
+s32 func_80107858(Actor *arg0, Unk1EE06E0Arg *arg1) {
+    if (!func_801073F8(arg0, arg1->unkA, 2)) {
+        func_801078DC(arg0, arg1->unk14);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_801078AC(Actor *arg0, f32 *arg1) {
     if (timer_reachedZero_dupe(arg1)) {
@@ -114,7 +164,15 @@ s32 func_80107B70(Actor *arg0, f32 *arg1) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107BB0.s")
+void func_80107BB0(void) {
+    Prop *props[4];
+    s32 pad[2];
+    if (_gccubesearch_entrypoint_9(0x4F0, props, 4) > 0) {
+        D_80136F10 = _gspropmarker_entrypoint_3((s32 *)props[0]);
+    } else {
+        D_80136F10 = 1.0f;
+    }
+}
 
 f32 func_80107C00(void) {
     return D_80136F10;
