@@ -52,6 +52,7 @@ void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+s32 func_801115C8(f32 *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4);
 f32 func_800F212C(f32, f32);
 void func_8011607C(CamState *, s32);
 void func_8011347C(CamState *);
@@ -600,7 +601,82 @@ s32 func_801115C8(f32 *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111680.s")
+void func_80111680(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, f32 *arg6) {
+    f32 spFC[3];
+    f32 spF0[3];
+    f32 spE4[3];
+    f32 spD8[3];
+    f32 spCC[3];
+    f32 spC0[3];
+    f32 spB4[3];
+    s32 i;
+    s32 n;
+    f32 total;
+    f32 magsum;
+    f32 dt;
+    f32 sp94[3];
+    f32 sp90;
+    f32 sp8C;
+    f32 sp80[3];
+    f32 sp74[3];
+    s32 sp70;
+    s32 sp6C;
+    f32 sp68;
+
+    dt = 0.0033333334f;
+    magsum = 0.0f;
+    total = magsum;
+    sp70 = 0;
+    sp6C = 0;
+    if (ml_vec3f_distance(arg0, arg1) < 0.01f) {
+        ml_vec3f_copy(arg1, arg0);
+        ml_vec3f_clear(arg3);
+    }
+    if (ml_vec3f_distance(arg0, arg6) < 0.01f) {
+        ml_getdiff_vec3f(sp80, arg2, arg0);
+        if (ml_vec3f_is_zero(sp80)) {
+            ml_vec3f_assign_value(sp80, 1.0f, 0.0f, 0.0f);
+        }
+        ml_vec3f_assign_value(sp74, 0.0f, 1.0f, 0.0f);
+        ml_vec3f_cross_product(sp94, sp80, sp74);
+        ml_vec3f_normalizeMagnitude(sp94);
+        sp90 = ml_vec3f_dot_product(sp94, arg0);
+        ml_vec3f_normalizeMagnitude(sp80);
+        sp8C = ml_vec3f_dot_product(sp80, arg0);
+        sp70 = sp6C = 1;
+    }
+    n = func_800D8FEC() * 5;
+    for (i = 0; i < n; i++) {
+        ml_getdiff_vec3f(spFC, arg0, arg1);
+        ml_vec3f_apply_scale(spFC, arg4);
+        ml_getdiff_vec3f(spF0, spFC, arg3);
+        ml_vec3f_apply_scale(spF0, arg5);
+        ml_vec3f_copy(spE4, arg3);
+        ml_vec3f_copy(spD8, spE4);
+        ml_vec3f_translate_scale(spD8, spF0, dt);
+        ml_vec3f_copy(spCC, arg1);
+        ml_vec3f_sum(spB4, spE4, spD8);
+        ml_vec3f_apply_scale(spB4, 0.5f * dt);
+        if (sp70 || sp6C) {
+            ml_vec3f_sum(spC0, spCC, spB4);
+            if (sp70 && func_801115C8(sp94, sp90, arg1, spC0, &sp68)) {
+                ml_vec3f_apply_scale(spB4, sp68);
+                sp70 = 0;
+                ml_vec3f_translate_scale(spD8, sp94, -ml_vec3f_dot_product(spD8, sp94));
+            } else if (sp6C && func_801115C8(sp80, sp8C, arg1, spC0, &sp68)) {
+                ml_vec3f_apply_scale(spB4, sp68);
+                sp6C = 0;
+                ml_vec3f_translate_scale(spD8, sp80, -ml_vec3f_dot_product(spD8, sp94));
+            }
+        }
+        ml_vec3f_sum(spC0, spCC, spB4);
+        total += ml_vec3f_distance(arg3, spD8) / n;
+        ml_vec3f_copy(arg1, spC0);
+        ml_vec3f_copy(arg3, spD8);
+        magsum += ml_vec3f_magnitude(spB4);
+    }
+    ml_vec3f_copy(arg6, arg0);
+}
 
 void func_80111A38(CamState *self, f32 *arg1, f32 *arg2) {
     f32 sp2C[3];
