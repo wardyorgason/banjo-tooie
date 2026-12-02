@@ -19,7 +19,22 @@ void suegg_entrypoint_3(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_6.s")
+#include "core2/1EC8070.h"
+#include "core2/1EDFED0.h"
+#include "core2/1ED8C80.h"
+#include "gc/egg.h"
+
+s32 suegg_entrypoint_6(Unk80132ED0 *arg0, f32 *arg1, s32 *arg2)
+{
+    Actor *actor;
+    u8 *mem;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    ml_getdiff_vec3f(arg1, actor->position, (f32 *)actor->actorData);
+    *arg2 = _gcegg_entrypoint_0(arg0->unk24_22);
+    return *(s16 *)(mem + 0x3A);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_7.s")
 
