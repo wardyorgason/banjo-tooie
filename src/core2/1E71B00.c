@@ -7,10 +7,10 @@ typedef struct {
     f32 unkC;
     f32 unk10[3];
     f32 unk1C[3];
-    s8 unk28;
-    s8 unk29;
-    s8 unk2A;
-    s8 unk2B;
+    u8 unk28;
+    u8 unk29;
+    u8 unk2A;
+    u8 unk2B;
     f32 unk2C;
 } Local1E71B00_AC;
 
@@ -38,6 +38,10 @@ void func_80098494(PlayerState *, f32, f32, f32, f32);
 void func_800984F0(PlayerState *, f32[3]);
 void func_800984CC(PlayerState *, f32[3]);
 extern f32 D_80117E9C[3];
+s32 func_80092B80(PlayerState *);
+void func_800DFFDC(s32, s32, f32 *);
+void func_800DFF64(s32, s32, f32 *);
+void func_800DFC20(s32, s32, f32 *);
 extern f32 D_80117E90[3];
 
 s32 func_80098210() 
@@ -45,7 +49,44 @@ s32 func_80098210()
     return 0x30;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E71B00/func_80098218.s")
+void func_80098218(PlayerState *self, s32 arg1) {
+    f32 sp34[3];
+
+    switch (func_80092B80(self)) {
+        case 0x607:
+        case 0x608:
+            if (LAC(self)->unk28) {
+                ml_vec3f_clear(sp34);
+                sp34[0] = LAC(self)->unk0;
+                func_800DFFDC(arg1, 0x2C, sp34);
+                sp34[0] = LAC(self)->unk4;
+                func_800DFFDC(arg1, 0x2D, sp34);
+                sp34[0] = LAC(self)->unk8;
+                func_800DFFDC(arg1, 0x2E, sp34);
+                sp34[0] = LAC(self)->unkC;
+                func_800DFFDC(arg1, 0x3D, sp34);
+            }
+            if (LAC(self)->unk2A) {
+                func_800DFFA0(arg1, 0x3C, LAC(self)->unk1C);
+            }
+            if (LAC(self)->unk29) {
+                func_800DFF64(arg1, 0x3C, LAC(self)->unk10);
+                if (LAC(self)->unk10[0] == LAC(self)->unk10[1] && LAC(self)->unk10[1] == LAC(self)->unk10[2] && 1.0f == LAC(self)->unk10[2]) {
+                    LAC(self)->unk29 = 0;
+                }
+            }
+            if (1.0f != LAC(self)->unk2C) {
+                func_800DFC20(arg1, 0x6C, sp34);
+                ml_vec3f_assign_value(sp34, sp34[0] * LAC(self)->unk2C, sp34[1] * LAC(self)->unk2C, sp34[2] * LAC(self)->unk2C);
+                func_800DFFA0(arg1, 0x6C, sp34);
+            }
+            break;
+        case 0x61C:
+            break;
+        case 0x623:
+            break;
+    }
+}
 
 void func_80098408(PlayerState *self) {
     func_80098480(self, 0, 0);
