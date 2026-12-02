@@ -12,8 +12,20 @@ void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
 void _gcdialogcamera_entrypoint_3(f32*, f32);
 void func_808006C4_chfriendlystonehead(Actor*, s32, s32);
+s32 flag_getValue(s32);
+void flag_setValueTrue(s32);
+s32 func_800DA9E4(s32, s32);
+s32 collectable_isSpawned(s32, s32);
+void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
+void func_80800680_chfriendlystonehead(Actor*, s32);
+void func_80800830_chfriendlystonehead(Actor*, s32);
+extern s32 D_808008C0_chfriendlystonehead;
+extern s32 D_808008E0_chfriendlystonehead;
+extern s32 D_80800978_chfriendlystonehead;
+extern s32 D_80800988_chfriendlystonehead;
 
 void func_80800000_chfriendlystonehead(s32 arg0)
 {
@@ -72,11 +84,51 @@ void func_808002F8_chfriendlystonehead(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800328_chfriendlystonehead.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800444_chfriendlystonehead.s")
+void func_80800444_chfriendlystonehead(Actor* arg0)
+{
+    s32 cond;
+
+    cond = flag_getValue(0xA17) != 0;
+    if (cond != 0)
+    {
+        cond = flag_getValue(0x369) != 0;
+    }
+    if (cond != 0 && collectable_isSpawned(0x44, 1) == 0)
+    {
+        func_80800830_chfriendlystonehead(arg0, 0x127E);
+        return;
+    }
+    if (func_800DA9E4(0xA16, 0) != 0)
+    {
+        func_80800830_chfriendlystonehead(arg0, 0x1280);
+        return;
+    }
+    if (func_800DA9E4(0xA17, 0) != 0)
+    {
+        if (flag_getValue(0x368) == 0)
+        {
+            func_80800830_chfriendlystonehead(arg0, 0x127C);
+            return;
+        }
+        if (flag_getValue(0x369) == 0)
+        {
+            func_80800830_chfriendlystonehead(arg0, 0x127D);
+            return;
+        }
+    }
+    else
+    {
+        _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80800988_chfriendlystonehead, (s32)&D_808008E0_chfriendlystonehead, 5);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800540_chfriendlystonehead.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800680_chfriendlystonehead.s")
+void func_80800680_chfriendlystonehead(Actor* arg0, s32 arg1)
+{
+    func_800C01A8(0x6B, 0);
+    _capod_entrypoint_13(arg0->unk0, 0, arg1, 0x2010);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_808006C4_chfriendlystonehead.s")
 
