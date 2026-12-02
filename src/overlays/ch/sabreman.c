@@ -2,7 +2,9 @@
 
 typedef struct {
     u8 pad0[0x810];
-    s32 unk810[4];
+    s32 unk810[2];
+    s16 unk818;
+    s16 unk81A[3];
     s16 unk820;
 } SabremanMem;
 
@@ -46,6 +48,13 @@ void ml_vec3s_to_vec3f(f32 dst[3], s16 src[3]);
 s32 func_800CBC3C(f32*);
 s32 func_800C05B8(s32, s32, f32*, Unk80132ED0*, s32, s32, s32);
 extern f32 D_80801BE8_chsabreman[];
+void ml_vec3s_copy(s16 dst[3], s16 src[3]);
+s32 actor_disableCollision(Actor*);
+s32 func_800CB3E0(s32);
+void _subaddietaxi_entrypoint_0(Actor*, s32, f32*, s32);
+void _subaddietaxi_entrypoint_10(Actor*, s32, s32);
+void func_808011F8_chsabreman();
+s32 func_80800030_chsabreman(Actor*);
 
 extern ActorData D_80801BE0_chsabreman;
 ActorData* chsabreman_entrypoint_0()
@@ -117,7 +126,37 @@ s32 func_80800F74_chsabreman(Actor *arg0, f32 *arg1, f32 *arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801010_chsabreman.s")
+void func_80801010_chsabreman(Actor *arg0, s32 arg1)
+{
+    SabremanMem *mem;
+    f32 sp30[3];
+    Prop *prop;
+
+    mem = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+    if (func_80800030_chsabreman(arg0))
+    {
+        switch (func_800CB3E0(arg1))
+        {
+        case 1:
+            break;
+        case 3:
+            _subaddietaxi_entrypoint_10(arg0, arg1, 0xF);
+            break;
+        case 4:
+            ml_vec3s_to_vec3f(sp30, _gccubesearch_entrypoint_15(0x154, 0, arg0->position));
+            prop = (Prop *)_gccubesearch_entrypoint_15(0x347, 0, arg0->position);
+            ml_vec3s_copy(mem->unk81A, prop->position);
+            mem->unk818 = prop->FlagOrRotation;
+            actor_disableCollision(arg0);
+            _subaddietaxi_entrypoint_0(arg0, arg1, sp30, 0xE);
+            break;
+        case 6:
+            func_808011F8_chsabreman(arg0, 0x10);
+            actor_disableCollision(arg0);
+            break;
+        }
+    }
+}
 
 f32 func_8080112C_chsabreman(Actor *arg0)
 {
