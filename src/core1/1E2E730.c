@@ -1,50 +1,240 @@
 #include "common.h"
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Struct274Inner;
+
+struct Struct274Outer {
+    Struct274Inner *unk0;
+};
+
+typedef struct {
+    union {
+        s32 w;
+        s16 h;
+        u8 b;
+        struct Struct274Outer *p;
+    } unk0;
+    u8 pad4[0x270];
+} Struct274;
+
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 unk5;
+    u8 pad6[2];
+    u8 unk8[0x1D8];
+    u8 unk1E0[0x18];
+    s32 unk1F8;
+    u8 pad1FC[0x10];
+    s32 unk20C;
+    u8 pad210[0x28];
+    s32 unk238;
+    u8 pad23C[0x30];
+    s16 unk26C;
+    s16 unk26E;
+    u8 pad270[4];
+} Struct274b;
+
+extern u16 D_8007AE78;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 unk8;
+    u8 pad9[3];
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+} Struct8007AE58;
+
+extern Struct8007AE58 D_8007AE58;
+
+void func_80016DF8(s32);
+void func_80016ED0(u8, s32);
+void func_80017330(u8);
+void func_8001713C(u8, s32);
+void func_800E96B0(s32);
+void func_800E9574(void);
+s32 func_800D738C(s32);
+s32 func_80012EDC(void);
+void func_80022084(void *, s32);
+void func_800221B0(void *, void *);
+void func_80017244(void);
+void func_80024EE0(void *, void *);
+void func_80025E80(void *, void *);
+void func_80017850(s32);
+s32 func_800FCDB4(s32);
+void func_800178C4(s32, s32, f32);
+void func_80024E90(void *);
+void func_80025F20(void *);
+void func_80025ED0(void *, s32);
+void func_800D721C(s32, s32);
+void func_800D70F8(s32, s32);
+void func_800D6CEC(s32);
+s32 func_80017778(s32);
+s32 func_80017D74(s32, s32, f32);
+void func_80025FE0(void *, s32, s32);
+void func_80025668(void *);
+s32 func_800D73CC(s32);
+void func_800D5B24(void);
+void *asset_load(s32 a0);
+void func_800D70D0(s32);
+void func_800D71F4(s32);
+
+extern u16 D_8003F600[];
+extern Struct274b D_80079FA0[];
+extern Struct274 D_80079FA2[];
+extern Struct274 D_8007A198[];
+extern Struct274 D_8007A1AC[];
+extern Struct274 D_8007A1B0[];
+extern Struct274 D_8007A20C[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016C00.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016DA0.s")
+void func_80016DA0(s32 arg0, s32 arg1) {
+    s32 id = arg0 + 0x1DDD;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016DF8.s")
+    if (!func_800D73CC(id)) {
+        if (arg1) {
+            func_800D5B24();
+        }
+        asset_load(id);
+        func_800D70D0(1);
+        func_800D71F4(1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016E7C.s")
+void func_80016DF8(s32 arg0) {
+    s32 i;
+
+    if (func_800D73CC(arg0 + 0x1DDD)) {
+        for (i = 0; i < 6; i++) {
+            if (arg0 == D_80079FA0[i].unk26C) {
+                return;
+            }
+        }
+        func_800D721C(arg0 + 0x1DDD, 0);
+        func_800D70F8(arg0 + 0x1DDD, 0);
+        func_800D6CEC(arg0 + 0x1DDD);
+    }
+}
+
+void func_80016E7C(void) {
+    s32 i;
+
+    for (i = 0; i < D_8007AE78; i++) {
+        func_80016DF8(i);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016ED0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017070.s")
+u32 func_80017070(u8 arg0) {
+    struct Struct274Outer *p = D_8007A198[arg0].unk0.p;
+    s32 n;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800170D4.s")
+    if (p == NULL) {
+        return -1;
+    }
+    n = 0x20 - p->unk0->unk4;
+    return ((u32)-1 << n) >> n;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017108.s")
+s32 func_800170D4(u8 arg0) {
+    return D_8007A1B0[arg0].unk0.w;
+}
+
+s32 func_80017108(u8 arg0) {
+    return D_8007A20C[arg0].unk0.h;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_8001713C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017210.s")
+s32 func_80017210(u8 arg0) {
+    return D_8007A1AC[arg0].unk0.w;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017244.s")
+void func_80017244(void) {
+    s32 i;
+    s32 cnt;
+    volatile OSTime t;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800172D4.s")
+    for (i = 0; i < 6; i++) {
+        func_80016ED0(i, -1);
+    }
+    t = osGetTime();
+    do {
+        cnt = 0;
+        for (i = 0; i < 6; i++) {
+            if (func_80017210(i)) {
+                cnt++;
+            }
+        }
+        osGetTime();
+    } while (cnt != 0);
+}
+
+void func_800172D4(u8 arg0, s32 arg1) {
+    Struct274b *p = &D_80079FA0[arg0];
+
+    p->unk26E = arg1;
+    p->unk2 = 1;
+    p->unk5 = 1;
+    p->unk3 = 0;
+    p->unk0 = D_8003F600[arg1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017330.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800173B0.s")
+void func_800173B0(u8 arg0, s16 arg1) {
+    Struct274b *p = &D_80079FA0[arg0];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017404.s")
+    p->unk3 = 1;
+    p->unk2 = 1;
+    p->unk5 = 1;
+    p->unk0 = arg1;
+    p->unk26E = p->unk26C;
+}
+
+void func_80017404(u8 arg0, s16 arg1) {
+    D_80079FA0[arg0].unk0 = arg1;
+    func_80025ED0(D_80079FA0[arg0].unk1E0, arg1);
+    if (D_80079FA0[arg0].unk3 && arg1) {
+        func_800173B0(arg0, arg1);
+    } else if (!D_80079FA0[arg0].unk3 && !arg1 && !func_80017778(arg0)) {
+        func_80017330(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800174C0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017534.s")
+void func_80017534(u8 arg0, s32 arg1, s32 arg2) {
+    if (!func_80017778(arg0)) {
+        func_80025FE0(D_80079FA0[arg0].unk1E0, arg1, arg2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800175A0.s")
+void func_800175A0(u8 arg0) {
+    func_80025668(D_80079FA0[arg0].unk8);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800175F0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017764.s")
+s32 func_80017764(s32 arg0) {
+    return D_8003F600[arg0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017778.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800177C4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017810.s")
+void *func_80017810(s32 arg0) {
+    return D_80079FA0[arg0].unk1E0;
+}
 
 void func_80017840(void) {
 }
