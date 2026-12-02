@@ -13,6 +13,10 @@ typedef struct {
     f32 unk20;
     f32 unk24;
     f32 unk28;
+    s32 unk2C;
+    u8 unk30;
+    u8 unk31;
+    u8 unk32;
 } BsDroneXformData;
 
 typedef struct {
@@ -35,6 +39,21 @@ void func_800BA930(s32, s16, s16, s16, s16, s16, s16);
 void func_800BA7C4(s32, f32, f32);
 s32 func_800B53A4(s32);
 void func_808000E4_bsdronexform(BsDroneXformState *self);
+BsDroneXformState *character_getPlayerState(s32);
+f32 func_800F1074(f32, f32);
+void func_800DFF64(s32, s32, f32 *);
+void _badronemem_entrypoint_0(BsDroneXformState *, s32);
+void _badata_entrypoint_2(BsDroneXformState *, s32 *, s32 *);
+void baanim_playForDuration_loopSmooth(BsDroneXformState *, s32, s32);
+void func_8009FFD8(BsDroneXformState *, s32, s32, s32, s32);
+void func_8009BA9C(BsDroneXformState *, s32);
+void func_8009B94C(BsDroneXformState *, s32);
+void func_8009BF5C(BsDroneXformState *, f32);
+void baroll_setIdeal(BsDroneXformState *, f32);
+s32 player_getTransformation(BsDroneXformState *);
+s32 func_800A33F8(BsDroneXformState *);
+void baflag_set(BsDroneXformState *, s32);
+void func_80800758_bsdronexform(BsDroneXformState *, s32);
 f32 _batimer_get(BsDroneXformState *self, s32 id);
 f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
 
@@ -96,7 +115,17 @@ void func_8080051C_bsdronexform(BsDroneXformState *self) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/xform/bsdronexform_entrypoint_0.s")
+void bsdronexform_entrypoint_0(s32 arg0, s32 arg1) {
+    f32 sp4C[3];
+    BsDroneXformState *ps;
+    s32 i;
+
+    ps = character_getPlayerState(arg1);
+    for (i = 0; i < 3; i++) {
+        sp4C[i] = func_800F1074(ps->unk18C->unk20 + ((f32)i / 3.0f) * 0.5f, 0.5f) * (ps->unk18C->unk24 * ps->unk18C->unk28) + ps->unk18C->unk24;
+    }
+    func_800DFF64(arg0, 3, sp4C);
+}
 
 void func_8080069C_bsdronexform(s32 arg0)
 {
@@ -134,7 +163,27 @@ void bsdronexform_entrypoint_1(BsDroneXformState *self) {
     _badronemem_entrypoint_1(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/xform/bsdronexform_entrypoint_2.s")
+void bsdronexform_entrypoint_2(BsDroneXformState *self) {
+    s32 sp2C;
+    s32 sp28;
+
+    _badronemem_entrypoint_0(self, 0x34);
+    _badata_entrypoint_2(self, &sp28, &sp2C);
+    baanim_playForDuration_loopSmooth(self, sp28, sp2C);
+    func_8009FFD8(self, 1, 1, 3, 7);
+    func_8009BA9C(self, 0);
+    func_8009B94C(self, 0);
+    func_8009BF5C(self, 0.0f);
+    baroll_setIdeal(self, 0.0f);
+    func_800961AC(self, 6);
+    func_80800304_bsdronexform(self);
+    func_808006BC_bsdronexform(self);
+    self->unk18C->unk31 = player_getTransformation(self);
+    self->unk18C->unk30 = func_800A33F8(self);
+    baflag_set(self, 0x1B);
+    self->unk18C->unk32 = 0;
+    func_80800758_bsdronexform(self, 1);
+}
 
 f32 func_80800B5C_bsdronexform(BsDroneXformState *self, s32 id, f32 arg2, f32 arg3, f32 arg4) {
     return ml_map_f(_batimer_get(self, id), arg2, 0.0f, arg3, arg4);
