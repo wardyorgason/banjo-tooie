@@ -218,7 +218,39 @@ void func_800AE1E8(s16 arg0, Unk800ADE50 *arg1, s32 arg2) {
     func_800AE820(arg2, arg1, p->unk50, (p->unkC != 0) ? func_800E0A28(p->unkC) : NULL);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800AE290.s")
+void func_800AE290(s16 arg0, Unk800ADE50 *arg1, s32 arg2) {
+    MtxF *end;
+    Unk800ADF98 *p;
+    f32 sp84[9];
+    f32 sp74[4];
+    f32 sp68[3];
+    f32 sp5C[3];
+    Unk800ADE50Entry *e;
+    MtxF *mtx;
+    MtxF *base;
+
+    p = func_800AE080(arg0);
+    if (p->unk4 < arg1->unk4) {
+        p = func_8001B710(arg0, arg1->unk4 * 0x40 + 0x50);
+        p->unk4 = arg1->unk4;
+    }
+    p->unk0 = arg1->unk4;
+    end = (MtxF *)(p->unk0 * sizeof(MtxF) + (u8 *)p + 0x50);
+    for (mtx = p->unk50, e = arg1->unk8; mtx < end; mtx++, e++) {
+        func_800DFB7C(arg2, e->unkC, sp74, sp68, sp5C);
+        base = p->unk50;
+        if (-1 == e->unkE) {
+            func_80019CD4();
+        } else if (e->unkE + 1 != mtx - base) {
+            mlMtxSet(&base[e->unkE]);
+        }
+        if (!func_800D9C4C(sp74)) {
+            func_800D9CE8(sp74, sp84);
+            func_80019BB8(sp84);
+        }
+        mlMtxGet(mtx);
+    }
+}
 
 void func_800AE40C(s16 arg0, Unk800ADE50 *arg1, s32 arg2) {
     MtxF *end;
