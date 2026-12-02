@@ -3,6 +3,7 @@
 #include "core2/1EB5980.h"
 #include "core2/1ECE0B0.h"
 #include "core2/1EDC7B0.h"
+#include "core2/1EA5180.h"
 #include "core2/1EB3750.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDFED0.h"
@@ -33,9 +34,16 @@ s32 subaddieDll_entrypoint_1(Actor *arg0) {
     return subaddieDll_entrypoint_2(arg0, arg0->position);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_2.s")
-
 s32 func_800CC338(f32 *, s32, s32);
+
+s32 subaddieDll_entrypoint_2(Actor *arg0, f32 *arg1) {
+    arg0->unk70_25 = func_800CBC3C(arg1) + 1;
+    if (arg0->unk70_25 == 0) {
+        return 0;
+    }
+    arg0->unk70_4 = func_800CC338(arg1, arg0->unk70_25 - 1, 0) + 1;
+    return 1;
+}
 
 s32 subaddieDll_entrypoint_3(Actor *arg0) {
     s32 r;
@@ -109,7 +117,31 @@ void subaddieDll_entrypoint_9(Unk80132ED0 *arg0, s32 arg1) {
     subaddieDll_entrypoint_8(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_10.s")
+void _gccubesearch_entrypoint_7(void *, void *, s32);
+
+void subaddieDll_entrypoint_10(s32 arg0, s16 *arg1) {
+    struct {
+        s32 a;
+        s32 b;
+    } in;
+    struct {
+        s16 *p0;
+        s16 *p1;
+        s32 pad;
+    } out;
+    s32 i;
+    s32 a;
+    s32 b;
+    in.a = arg0;
+    in.b = -1;
+    _gccubesearch_entrypoint_7(&in, &out, 2);
+    for (i = 0; i < 2; i++) {
+        a = out.p0[i * 2];
+        b = out.p1[i * 2];
+        arg1[i] = (a < b) ? a : b;
+        arg1[i + 2] = (b < a) ? a : b;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_11.s")
 
