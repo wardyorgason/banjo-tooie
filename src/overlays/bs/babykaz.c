@@ -8,9 +8,17 @@
 #include "core2/1E78BF0.h"
 #include "core2/1E6B900.h"
 #include "core2/1EBA250.h"
+#include "ba/timer.h"
+#include "core2/1E7D460.h"
+#include "core2/1E6F080.h"
+#include "core2/1E77A20.h"
+#include "core2/1E79FD0.h"
+#include "core2/1EC3810.h"
 
 void _cheggclockwork_entrypoint_3(f32*, f32, s32, s32);
 void bsbabykaz_entrypoint_5(PlayerState*);
+void bsbabykaz_entrypoint_3(PlayerState*);
+void func_80801134_bsbabykaz(PlayerState*, s32);
 
 void bsbabykaz_entrypoint_0(PlayerState* self) {
     f32 sp24[3];
@@ -113,7 +121,19 @@ s32 bsbabykaz_entrypoint_2(s32 arg0) {
     return D_80801730_bsbabykaz[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/bsbabykaz_entrypoint_3.s")
+void bsbabykaz_entrypoint_3(PlayerState* self) {
+    if (func_8009E69C(self, 0x20) == 0) {
+        bastick_popZone(self);
+        func_800A4D6C(self, 1.0f, 1.0f);
+        func_80095A40(self);
+        func_8009590C(self, 0.0f);
+        func_800A1040(self);
+        func_8009E474(self);
+        func_800947EC(self, 1, 0);
+        func_80092864(self, 1.0f);
+        func_80095A74(self, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/bsbabykaz_entrypoint_4.s")
 
@@ -233,7 +253,16 @@ void func_80800DD4_bsbabykaz(PlayerState* self) {
     bsbabykaz_entrypoint_3(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800E0C_bsbabykaz.s")
+void func_80800E0C_bsbabykaz(PlayerState* self) {
+    bsbabykaz_entrypoint_4(self);
+    baanim_playForDuration_loopSmooth(self, 0xA6, 0.66f);
+    func_8009FFD8(self, 2, 1, 1, 2);
+    baanim_setDurationRange(self, 0.3f, 1.5f);
+    func_8008C9F0(self, 80.0f, 400.0f, 0.54f, 0.35f);
+    func_8008CA30(self, 1.0f);
+    func_8009BFE4(self, 1000.0f, 12.0f);
+    baroll_setAngularVelocity(self, 1000.0f, 12.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800EC8_bsbabykaz.s")
 
@@ -277,9 +306,41 @@ s32 bsbabykaz_entrypoint_11(s32 arg0) {
     return D_80801790_bsbabykaz[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80801134_bsbabykaz.s")
+void func_80801134_bsbabykaz(PlayerState* self, s32 arg1) {
+    switch (arg1) {
+        case 1:
+            _batimer_set(self, 0, func_800EA068(0x400) ? 0.3f : 2.0f);
+            break;
+        case 2:
+            _batimer_set(self, 0, func_800EA068(0x400) ? 0.3f : 2.0f);
+            break;
+    }
+    self->unk15C.word = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_808011EC_bsbabykaz.s")
+void func_808011EC_bsbabykaz(PlayerState* self) {
+    switch (func_8009E6EC(self)) {
+        case 0x87:
+            _batimer_set(self, 0, 0.0f);
+            func_8009E830(self, 2);
+            break;
+        case 0x17:
+            if (func_80099A58(self) == 1) {
+                func_800F9BA4();
+                func_80801134_bsbabykaz(self, 3);
+                func_8009E830(self, 2);
+            }
+            break;
+        case 0x86:
+            break;
+        case 0x94:
+            if (self->unk15C.word == 2) {
+                func_800F9B54();
+                func_80801134_bsbabykaz(self, 3);
+            }
+            break;
+    }
+}
 
 void func_808012C4_bsbabykaz(PlayerState* self)
 {
