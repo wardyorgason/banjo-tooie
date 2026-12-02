@@ -1,6 +1,7 @@
 #include "common.h"
 #include "core1/1E2B200.h"
 #include "core2/1EB3750.h"
+#include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EDC7B0.h"
@@ -26,9 +27,9 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     s16 unkE;
-    s16 unk10;
-    s16 unk12;
-    u8 pad14[0xA];
+    s16 unk10[3];
+    s16 unk16[3];
+    u8 pad1C[2];
     DoorMakeEntry unk1E[2];
     u8 unk2E[6];
     u8 unk34[10];
@@ -38,6 +39,8 @@ typedef struct {
 void *func_80800000_chdoormake(Actor *this, s32 arg1, s32 arg2, s32 arg3);
 void func_808000B8_chdoormake(Actor *this);
 s32 func_808008C4_chdoormake(Actor *this);
+void ml_translateAngleDist_3D(f32 *arg0, f32 pitchAngle, f32 yawAngle, f32 dist);
+void func_80103014(Actor *arg0);
 
 void *func_80800000_chdoormake(Actor *this, s32 arg1, s32 arg2, s32 arg3) {
     DoorMakeMem *mem = (DoorMakeMem *)func_80100074(this, 0, 0x48);
@@ -85,14 +88,14 @@ void func_808000B8_chdoormake(Actor *this) {
 s32 chdoormake_entrypoint_0(Actor *this, f32 arg1, s32 arg2, s32 arg3) {
     DoorMakeMem *mem = func_80800000_chdoormake(this, 1, arg2, arg3);
 
-    mem->unk10 = ml_normalizeAngle_f(this->rotation[1] + arg1);
-    mem->unk12 = this->rotation[1];
+    mem->unk10[0] = ml_normalizeAngle_f(this->rotation[1] + arg1);
+    mem->unk10[1] = this->rotation[1];
     if (func_808008C4_chdoormake(this) || this->unk70_10 == 4) {
         if (arg2 & 1) {
             actor_mark_delete(this);
             return 0;
         }
-        this->rotation[1] = mem->unk10;
+        this->rotation[1] = mem->unk10[0];
         func_80101FDC(this, 4);
         func_808000B8_chdoormake(this);
         return 2;
@@ -104,14 +107,14 @@ s32 chdoormake_entrypoint_0(Actor *this, f32 arg1, s32 arg2, s32 arg3) {
 s32 chdoormake_entrypoint_1(Actor *this, f32 arg1, s32 arg2, s32 arg3) {
     DoorMakeMem *mem = func_80800000_chdoormake(this, 3, arg2, arg3);
 
-    mem->unk10 = ml_normalizeAngle_f(this->rotation[0] + arg1);
-    mem->unk12 = this->rotation[0];
+    mem->unk10[0] = ml_normalizeAngle_f(this->rotation[0] + arg1);
+    mem->unk10[1] = this->rotation[0];
     if (func_808008C4_chdoormake(this) || this->unk70_10 == 4) {
         if (arg2 & 1) {
             actor_mark_delete(this);
             return 0;
         }
-        this->rotation[0] = mem->unk10;
+        this->rotation[0] = mem->unk10[0];
         func_80101FDC(this, 4);
         func_808000B8_chdoormake(this);
         return 2;
@@ -122,7 +125,29 @@ s32 chdoormake_entrypoint_1(Actor *this, f32 arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_3.s")
+s32 chdoormake_entrypoint_3(Actor *this, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5) {
+    DoorMakeMem *mem;
+    f32 sp28[3];
+
+    mem = func_80800000_chdoormake(this, 2, arg4, arg5);
+    ml_vec3f_to_vec3s(mem->unk10, this->position);
+    ml_vec3f_copy(sp28, this->position);
+    ml_translateAngleDist_3D(sp28, arg2, arg1, arg3);
+    ml_vec3f_to_vec3s(mem->unk16, sp28);
+    if (func_808008C4_chdoormake(this) || this->unk70_10 == 4) {
+        if (arg4 & 1) {
+            actor_mark_delete(this);
+            return 0;
+        }
+        ml_vec3f_copy(this->position, sp28);
+        func_80101FDC(this, 4);
+        func_80103014(this);
+        func_808000B8_chdoormake(this);
+        return 2;
+    }
+    func_808000B8_chdoormake(this);
+    return 1;
+}
 
 s32 chdoormake_entrypoint_4(Actor *this, s32 arg1, s32 arg2) {
     func_80800000_chdoormake(this, 5, arg1, arg2);
