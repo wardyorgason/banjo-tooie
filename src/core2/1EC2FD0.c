@@ -68,6 +68,23 @@ typedef struct {
 } Unk800E9A24;
 
 Unk800E9A24 *func_800E9898(s16 *);
+f32 rand_f(void);
+
+typedef struct {
+    u8 pad0[3];
+    u8 unk3_2 : 6;
+    u8 unk3_1 : 1;
+    u8 unk3_0 : 1;
+    u8 pad4[6];
+    u16 unkA_11 : 5;
+    u16 unkA_6 : 5;
+    u16 unkA_5 : 1;
+    u16 unkA_4 : 1;
+    u16 unkA_3 : 1;
+    u16 unkA_2 : 1;
+    u16 unkA_1 : 1;
+    u16 unkA_0 : 1;
+} Unk800E98C0;
 
 void func_800E96E0()
 {
@@ -127,7 +144,20 @@ Unk800E9A24 *func_800E9898(s16 *arg0) {
     return (Unk800E9A24 *)func_800B3CDC(&D_80132DB0, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2FD0/func_800E98C0.s")
+Unk800E98C0 *func_800E98C0(s16 *arg0) {
+    Unk800E98C0 *p;
+
+    p = (Unk800E98C0 *)func_800E9804(arg0);
+    p->unkA_0 = 0;
+    p->unkA_1 = 0;
+    p->unkA_11 = 0;
+    p->unk3_1 = 0;
+    p->unkA_6 = rand_f() * 32.0f;
+    p->unkA_3 = 0;
+    p->unkA_2 = 0;
+    p->unkA_4 = 1;
+    return p;
+}
 
 void func_800E99E0(s16 *arg0) {
     Unk800E9804 *v;
