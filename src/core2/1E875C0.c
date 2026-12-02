@@ -50,7 +50,7 @@ void func_800ADD80(s16 arg0, Unk800ADE50 *arg1) {
         p->unk4 = arg1->unk4;
     }
     p->unk0 = arg1->unk4;
-    end = (MtxF *)(arg1->unk4 * sizeof(MtxF) + (u8 *)p + 0x50);
+    end = (MtxF *)(p->unk0 * sizeof(MtxF) + (u8 *)p + 0x50);
     func_80019CD4();
     for (mtx = p->unk50; mtx < end; mtx++) {
         mlMtxGet(mtx);
