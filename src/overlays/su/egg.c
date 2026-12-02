@@ -4,6 +4,10 @@
 #include "core2/1ED8C80.h"
 #include "gc/egg.h"
 #include "core2/1EE7080.h"
+#include "core2/1EA1DA0.h"
+#include "core2/1EBCFC0.h"
+#include "core2/1E97EF0.h"
+#include "ch/light/fader.h"
 
 extern s32 D_80800E40_suegg[];
 extern s32 D_80800E64_suegg[];
@@ -17,7 +21,20 @@ typedef struct {
     /* 0x39 */ u8 unk39_6 : 1;
     /* 0x39 */ u8 unk39_0 : 6;
     /* 0x3A */ s16 unk3A;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ f32 unk40[3];
 } SuEggMem;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x38];
+    /* 0x38 */ u32 unk38_24 : 8;
+    /* 0x38 */ u32 unk38_23 : 1;
+    /* 0x38 */ u32 unk38_22 : 1;
+    /* 0x38 */ u32 unk38_21 : 1;
+    /* 0x38 */ u32 unk38_0 : 21;
+} SuEggMemW;
+
+void suegg_entrypoint_15(s32 arg0);
 
 void *func_800EC3E8(Unk80132ED0 *);
 s32 func_800AF5A0(void *);
@@ -47,7 +64,22 @@ void suegg_entrypoint_1(Actor *arg0, f32 arg1)
     *(f32 *)actor_getAdditionalMem(arg0, 0) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_2.s")
+void suegg_entrypoint_2(Actor *arg0)
+{
+    SuEggMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk3C) {
+        if (((SuEggMemW *)mem)->unk38_21) {
+            func_800C8B84(mem->unk3C);
+        } else {
+            func_800C8CB8(mem->unk3C, arg0->position);
+            mem->unk3C = _chlightfader_entrypoint_1(mem->unk3C, 1.0f, 2);
+        }
+        mem->unk3C = 0;
+    }
+    suegg_entrypoint_15((s32)arg0);
+}
 
 void suegg_entrypoint_3(s32 arg0)
 {
@@ -127,9 +159,32 @@ void suegg_entrypoint_20(Actor *arg0, f32 *arg1)
     ml_vec3f_copy(arg1, (f32 *)&arg0->actorData[4]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_21.s")
+void suegg_entrypoint_21(Actor *arg0, u32 *arg1)
+{
+    SuEggMem *mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_22.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_800BF8E4() > 0) {
+        mem->unk3C = func_800C8A98();
+        func_800C8CB8(mem->unk3C, arg0->position);
+        func_800C8E84(mem->unk3C, arg1);
+        func_800C8E54(mem->unk3C, 80.0f, 450.0f);
+        ml_vec3f_copy(mem->unk40, arg0->position);
+    }
+}
+
+void suegg_entrypoint_22(Actor *arg0)
+{
+    SuEggMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk3C) {
+        if (func_800E3E8C((s32)arg0->position, 450.0f) || func_800E3E8C((s32)mem->unk40, 450.0f)) {
+            func_800C8CB8(mem->unk3C, arg0->position);
+            ml_vec3f_copy(mem->unk40, arg0->position);
+        }
+    }
+}
 
 void suegg_entrypoint_23(Actor *arg0)
 {
