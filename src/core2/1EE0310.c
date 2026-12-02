@@ -3,13 +3,27 @@
 extern s32 D_80136EF0;
 
 typedef struct {
-    u8 pad0[0x78];
+    u8 pad0[0x60];
+    s16 unk60;
+    u8 pad62[0x16];
     u32 pad78_8 : 24;
     u32 unk78_6 : 2;
     u32 unk78_2 : 4;
     u32 unk78_1 : 1;
     u32 unk78_0 : 1;
+    u8 pad7C[0x1A];
+    s16 unk96;
+    u8 unk98;
+    u8 unk99;
+    u8 unk9A;
+    u8 unk9B;
 } LocalActor1EE0310;
+
+void func_800DF660(s32, s32, s32, s32);
+s32 func_80100AC4(s32);
+void func_800DF720(s32);
+s32 func_800B27A0(void *);
+s32 func_80106C4C(Actor *arg0);
 
 void _subaddiefade_entrypoint_9(Actor *, s32 *);
 s32 func_800B3310(s32);
