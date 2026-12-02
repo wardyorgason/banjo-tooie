@@ -162,7 +162,17 @@ f32 ml_mapNormal_f(f32 value, f32 min, f32 max) {
     return ((max - min) * value) + min;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECA640/func_800F122C.s")
+f32 func_800F2108(void);
+
+f32 func_800F122C(f32 arg0, f32 arg1, f32 arg2) {
+    f32 t;
+    f32 r;
+
+    t = func_800F2108();
+    arg0 *= t;
+    r = ((arg2 - arg1) * arg0) + arg1;
+    return t * r;
+}
 
 //ml_mapFunction_f
 f32 func_800F1274(f32 a, f32 b, f32 c, f32 d, f32 e, f32(*func)(f32))
@@ -310,4 +320,24 @@ void func_800F16AC(f32* arg0, f32* arg1, f32* arg2, f32 arg3)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECA640/func_800F1738.s")
+f32 func_800F1738(f32 arg0, f32 arg1, f32 arg2) {
+    f32 d1;
+    f32 d2;
+
+    d1 = func_800F1DCC(arg0, arg1);
+    d2 = func_800F1DCC(arg2, arg1);
+    if (d2 > 0.0f) {
+        if (d1 < 0.0f) {
+            arg0 = arg1;
+        } else if (d2 < d1) {
+            arg0 = arg2;
+        }
+    } else {
+        if (d1 > 0.0f) {
+            arg0 = arg1;
+        } else if (d1 < d2) {
+            arg0 = arg2;
+        }
+    }
+    return arg0;
+}

@@ -20,7 +20,7 @@
 #include "core2/1EE27C0.h"
 #include "core2/1EE4020.h"
 
-void func_80107C20();
+CallbackTable* func_80107C20(void);
 Actor* func_80107C2C(s32*, s32, ActorData*, s32, Prop*);
 Actor* func_80108454(PropId, s32*, s32);
 Actor* func_80108474(u32, f32*, s32);
@@ -31,6 +31,8 @@ void func_801088A8(Actor*, s32, s32, s32);
 void func_80108944(Actor*, Actor*);
 void func_80108A30(s32, s32*, f32, s32);
 void func_80108B04(Actor*, u32);
+void func_80108B44(Unk80132ED0*, s32, s32);
+void func_80108B8C(Unk80132ED0*, s32, s32);
 Actor*  func_80108C90(PropId, s32*, u32, Prop*);
 
 #endif
