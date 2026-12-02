@@ -5,14 +5,14 @@
 #include "core2/1ED3900.h"
 
 void func_800D2438();
-void func_800D2498(u32 itemDisplayUI, u32 value,u32 a2);
-void func_800D24E8(s32,s32,s32);
+void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
+s32 func_800D24E8(s32,s32,s32);
 void func_800D2574(void);
-void func_800D2748(s32, u8);
-void func_800D2770(s16, s32);
+void func_800D2748(s32, s32);
+void func_800D2770(s32, s32);
 s32 func_800D27A4(s32);
 s32 func_800D27F4(s32);
-void func_800D284C(u32 a0);
+s32 func_800D284C(s32 a0);
 u32 func_800D28E8(s32);
 
 #endif
