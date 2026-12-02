@@ -25,6 +25,7 @@ void func_80800B28_chkingjinjo(Actor *);
 void _suexpression_entrypoint_8(Actor *, u32);
 void _capod_entrypoint_2(void *, s32, s32);
 void _capod_entrypoint_3(u32);
+void _capod_entrypoint_6(void *, s32, s32);
 void _capod_entrypoint_7(s32, s32);
 void _capod_entrypoint_8(s32);
 s32 _subaddiedialog_entrypoint_7(Actor *, f32 *, s32 *);
@@ -106,7 +107,18 @@ void func_80800C60_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
 void func_80800D80_chkingjinjo(Actor *);
 void func_80800E58_chkingjinjo(Actor *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800CFC_chkingjinjo.s")
+void func_80800CFC_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->unk6C_0) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x17, arg2);
+    case 2:
+        arg0->unk6C_0 = 1;
+    case 1:
+        _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 void func_80800D80_chkingjinjo(Actor *arg0)
 {
