@@ -7,7 +7,7 @@
 #include "core2/1EB5980.h"
 
 //Is Pause Button Pressed
-u8 func_80015FA0(u8);
+s32 func_80015FA0(s32);
 void func_80016068(s32, f32*);
 void func_8001608C();
 void func_80016734();
