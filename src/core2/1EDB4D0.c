@@ -1,4 +1,7 @@
 #include "core2/1EDB4D0.h"
+#include "core2/1E875C0.h"
+#include "core2/1EBA250.h"
+#include "core2/1EAD6C0.h"
 
 Unk80132ED0* func_80102394(Actor* arg0);
 
@@ -264,6 +267,27 @@ s32 func_801023E4(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80102424.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_8010262C.s")
+s32 func_8010262C(Unk80132ED0 *arg0, u32 arg1)
+{
+    s32 ret;
+    s32 sp20;
+    s16 sp1E;
+
+    ret = 0;
+    if ((arg0->unk10 != 0) && (arg1 != 0))
+    {
+        sp20 = func_800AE080(arg0->unk10);
+        ret = func_800AE6BC(sp20);
+        if (ret == 0)
+        {
+            sp1E = func_800E09B8(arg1);
+            func_800AE6FC(sp20, sp1E);
+            ret = (s32)func_800E0A28(sp1E);
+        }
+        func_800E0ACC((Unkfunc_800E0960_1 *)ret);
+        func_800E0AF0((Unkfunc_800E0960_1 *)ret, 1.0f);
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801026CC.s")
