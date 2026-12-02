@@ -5,7 +5,7 @@
 #include "freelist.h"
 
 void func_80105410();
-void func_801054D4(Actor*);
+s32 func_801054D4(Actor*);
 void func_80105634(Actor*);
 void func_80105834(Actor*);
 void func_801058C4(Actor*, s32, f32, u32);

@@ -12,12 +12,12 @@ typedef struct {
     f32 unkC;
     f32 unk10;
     f32 unk14;
-    u8 unk18_7 : 1;
-    u8 pad18_0 : 7;
-    u8 pad19[0xE];
-    u8 pad27_6 : 2;
-    u8 unk27_5 : 1;
-    u8 pad27_0 : 5;
+    u32 unk18_7 : 1;
+    u32 pad18_0 : 31;
+    u8 pad1C[0x8];
+    u32 pad24_6 : 26;
+    u32 unk27_5 : 1;
+    u32 pad24_0 : 5;
 } Unk80105494;
 
 void* func_80105494(Actor* arg0);
@@ -42,6 +42,21 @@ extern Vector* D_80136ED4;
 void func_800D86F0(s32, f32, f32*);
 void _glidmake_entrypoint_4(s32);
 
+typedef struct {
+    void (*unk0)(void*, s32, s32, s32, s32);
+    void (*unk4)(void*);
+    void (*unk8)(void*);
+    void (*unkC)(void*);
+} Unk80124440;
+extern Unk80124440 D_80124440[];
+s32 func_800D7DE8(Actor*);
+s32 func_800D8588(Actor*, s32, s32, s32);
+s32 func_8010B990(Actor*, s32);
+void* func_800D7520(s32);
+void func_800C810C(void*, f32, f32*, f32*);
+s32 func_80105A5C(Actor*);
+void func_801060E4(s16 arg0);
+
 void func_80105410(void) {
 	D_80136EC0 = freelist_new(0x48, 8);
 }
@@ -65,7 +80,20 @@ void* func_80105494(Actor* arg0) {
     return freelist_at(D_80136EC0, arg0->unk7C_0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801054D4.s")
+s32 func_801054D4(Actor* arg0) {
+    Unk80105494* p;
+    s32 ret;
+
+    p = func_80105494(arg0);
+    ret = func_800D8588(arg0, func_800D7DE8(arg0), 0x19, 0x19);
+    if (p->unk18_7) {
+        func_8010B990(arg0, 0x6000);
+    }
+    if (p->unk27_5 && func_80105A5C(arg0)) {
+        actor_mark_delete(arg0);
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010556C.s")
 
@@ -139,7 +167,26 @@ f32 func_80105AE8(Actor* arg0) {
     return ((Unk80105494*)func_80105494(arg0))->unkC;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105B0C.s")
+f32 func_80105B0C(Actor* arg0, s32 arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+    Unk80105494* p;
+    s32 flags;
+    f32 ret;
+
+    p = func_80105494(arg0);
+    flags = func_800D7DE8(arg0);
+    func_800C810C(func_800D7520(p->unk0_1), p->unkC, sp34, sp28);
+    if (flags & 0x100) {
+        if (180.0f <= sp28[1]) {
+            ret = sp28[1] - 180.0f;
+        } else {
+            ret = sp28[1] + 180.0f;
+        }
+        return ret;
+    }
+    return sp28[1];
+}
 
 void func_80105BAC(Actor* arg0) {
     Unk80105494* p;
@@ -163,7 +210,19 @@ void func_80105C20(void) {
     D_80136ED0 = freelist_new(8, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105C48.s")
+void func_80105C48(void) {
+    s32 cap;
+    s32 i;
+
+    cap = freelist_capacity(D_80136ED0);
+    for (i = 1; i < cap; i++) {
+        if (freelist_is_element_alive(D_80136ED0, i)) {
+            func_801060E4(i);
+        }
+    }
+    freelist_free(D_80136ED0);
+    D_80136ED0 = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105CD0.s")
 
@@ -178,7 +237,19 @@ void func_801060E4(s16 arg0) {
     freelist_erase(D_80136ED0, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80106138.s")
+void func_80106138(Actor* arg0) {
+    Unk801063C0* p;
+    Unk801063C0Elem* end;
+    Unk801063C0Elem* it;
+
+    p = func_801063C0(arg0);
+    end = vector_end(p->unk4);
+    for (it = vector_begin(p->unk4); it < end; it++) {
+        D_80124440[it->unk4].unk8(it->unk8);
+    }
+    func_801060E4(arg0->unk90);
+    arg0->unk90 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801061D8.s")
 
@@ -187,7 +258,19 @@ s32 func_80106314()
     return D_80136ED8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80106320.s")
+Unk801063C0Elem* func_80106320(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Unk801063C0* p;
+    Unk801063C0Elem* e;
+
+    p = func_801063C0(arg0);
+    e = vector_push_back(&p->unk4);
+    e->unk4 = arg2;
+    e->unk0 = p->unk0;
+    e->unk6 = arg1;
+    D_80136ED8 = (s32)arg0->unk0;
+    D_80124440[e->unk4].unk0(e->unk8, arg3, e->unk0, e->unk6, 4);
+    return e;
+}
 
 void* func_801063C0(Actor* arg0) {
     return freelist_at(D_80136ED0, arg0->unk90);
