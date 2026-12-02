@@ -15,13 +15,34 @@ s32 _suexpression_entrypoint_7(Actor *, u32, s16);
 void _suexpression_entrypoint_12(void *, f32, f32);
 void _suexpression_entrypoint_17(s32, s32);
 void *actor_getAdditionalMem(Actor *, u32);
+s32 _glcutDll_entrypoint_20();
+s32 flag_getValue(s32);
+void actor_mark_delete(Actor *);
+void func_80102FDC(Actor *, f32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_translateAngleDist(f32 *, f32, f32);
+void func_80105A9C(Actor *, f32);
+void func_80105BAC(Actor *);
 
 extern ActorData D_80800920_chnicecavemenguard;
 ActorData* chnicecavemenguard_entrypoint_0()
 {
     return &D_80800920_chnicecavemenguard;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_8080000C_chnicecavemenguard.s")
+void func_8080000C_chnicecavemenguard(Actor *this)
+{
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(this, 6);
+    } else if (flag_getValue(0x186)) {
+        actor_mark_delete(this);
+        return;
+    }
+    func_80102FDC(this, this->scale * 1.25f);
+    ml_vec3f_copy((f32 *)this->actorData, this->position);
+    ml_translateAngleDist((f32 *)this->actorData, this->rotation[1] + 180.0f, 150.0f);
+    func_80105A9C(this, 400.0f);
+    func_80105BAC(this);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_808000D4_chnicecavemenguard.s")
 
