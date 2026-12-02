@@ -33,6 +33,12 @@ typedef struct {
 extern f32 D_80124E20;
 extern s32 D_80117EB0;
 void func_80098658(PlayerState *, f32 *, f32 *, f32, s32, s32);
+void func_80098480(PlayerState *, s32, s32);
+void func_80098494(PlayerState *, f32, f32, f32, f32);
+void func_800984F0(PlayerState *, f32[3]);
+void func_800984CC(PlayerState *, f32[3]);
+extern f32 D_80117E9C[3];
+extern f32 D_80117E90[3];
 
 s32 func_80098210() 
 {
@@ -41,7 +47,13 @@ s32 func_80098210()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E71B00/func_80098218.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E71B00/func_80098408.s")
+void func_80098408(PlayerState *self) {
+    func_80098480(self, 0, 0);
+    func_80098494(self, 0.0f, 0.0f, 0.0f, 0.0f);
+    func_800984F0(self, D_80117E9C);
+    func_800984CC(self, D_80117E90);
+    func_80098520(self, 1.0f);
+}
 
 void func_80098480(PlayerState* self, s32 arg1, s32 arg2) {
     self->unkAC->unk28 = arg1;
@@ -124,7 +136,19 @@ f32 func_8009864C(PlayerState* self) {
     return self->unkE0->unk10;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E71B00/func_80098658.s")
+void func_80098658(PlayerState *self, f32 *arg1, f32 *arg2, f32 arg3, s32 arg4, s32 arg5) {
+    Local1E71B00_E0 *e0 = LE0(self);
+
+    if (0.0f < e0->unk28 && e0->unk1C[0] == arg1[0] && e0->unk1C[1] == arg1[1] && e0->unk1C[2] == arg1[2]) {
+        return;
+    }
+    ml_vec3f_copy(e0->unk0, arg1);
+    ml_vec3f_copy(LE0(self)->unkC, arg2);
+    LE0(self)->unk18 = arg3;
+    LE0(self)->unk2D = arg4;
+    LE0(self)->unk2F = arg5;
+    LE0(self)->unk2C = 1;
+}
 
 void func_80098730(PlayerState *self, f32 *arg1, f32 *arg2, f32 arg3, s32 arg4, s32 arg5) {
     func_80098658(self, arg1, arg2, arg3, arg4, arg5);
@@ -137,7 +161,15 @@ s32 func_80098778(PlayerState *self, s32 arg1, s32 arg2, f32 arg3, s32 arg4, s32
     LE0(self)->unk30 = arg6;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E71B00/func_800987CC.s")
+void func_800987CC(PlayerState *self) {
+    LE0(self)->unk28 = ml_max_f(LE0(self)->unk28 - time_getDelta(), 0.0f);
+    if (LE0(self)->unk2C) {
+        if (ability_getValue(5)) {
+            func_8009E7C8(self, 0xC);
+        }
+    }
+    LE0(self)->unk2C = 0;
+}
 
 void func_80098840(PlayerState *self) {
     LE0(self)->unk2C = 0;
