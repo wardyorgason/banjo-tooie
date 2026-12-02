@@ -91,7 +91,10 @@ void func_800CA5D8(f32* dst, s32* src)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA934.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA9D8.s")
+void func_800CA9D8(f32 *arg0, s32 *arg1)
+{
+    ml_vec3f_copy((f32 *)arg1, arg0 + 6);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAA00.s")
 
