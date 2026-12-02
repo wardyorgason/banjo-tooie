@@ -1,9 +1,12 @@
 #include "common.h"
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 pad2[0x12];
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
 } GcTransitionEntry;
 
 typedef struct {
@@ -15,12 +18,14 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
-    /* 0x08 */ u8 unk8;
-    /* 0x09 */ u8 pad9[0x13];
+    /* 0x08 */ GcTransitionEntry unk8;
     /* 0x1C */ u8 unk1C;
     /* 0x1D */ u8 unk1D;
     /* 0x20 */ s32 unk20;
     /* 0x24 */ f32 unk24;
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ void *unk2C;
+    /* 0x30 */ s32 unk30;
 } GcTransition;
 
 extern GcTransitionEntry D_80800CB0_gctransitionDll[];
@@ -58,7 +63,82 @@ void func_80800098_gctransitionDll(GcTransition *this, f32 *arg1) {
     *arg1 *= func_800A8AF0(this->unk0) * 0.75f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/transitionDll/func_808000D8_gctransitionDll.s")
+void func_8008ADBC(void *);
+void *func_8008AD80(s32);
+void aligned4_memcpy(void *dst, void *src, int length);
+void anctrl_reset(void *);
+void anctrl_setIndex(void *, s32);
+void anctrl_setDuration(void *, f32);
+void anctrl_setPlaybackType(void *, s32);
+void anctrl_start(void *);
+void func_8008B188(void *, s32);
+void func_8008B10C(void *, f32);
+void func_80090684(s32);
+void func_800EA334(s32);
+void osViBlack(u8);
+void func_800FC6B0(u32);
+void func_800FCB54(u32, s32, s32, f32);
+void func_800FCA90(u32);
+void func_800FC8EC(u32);
+void _gcaudiolist_entrypoint_0(s32);
+void func_800C9214(GcTransition *);
+
+void func_808000D8_gctransitionDll(GcTransition *this, s32 arg1, GcTransitionEntry *arg2) {
+    if (this->unk2C != NULL) {
+        func_8008ADBC(this->unk2C);
+        this->unk2C = NULL;
+    }
+    this->unk4 = 0;
+    this->unk28 = 0.0f;
+    if (arg2 != NULL) {
+        aligned4_memcpy(&this->unk8, arg2, sizeof(GcTransitionEntry));
+    } else {
+        this->unk8.unk0 = 0;
+    }
+    if (arg1 == 2) {
+        this->unk20 = 0xB45;
+    } else if (arg1 == 7) {
+        this->unk20 = 0xB46;
+    } else if (arg2 != NULL && arg2->unk8 != 0) {
+        this->unk20 = arg2->unk8;
+    }
+    if (arg2 != NULL && arg2->unkC != 0) {
+        this->unk2C = func_8008AD80(0);
+        anctrl_reset(this->unk2C);
+        anctrl_setIndex(this->unk2C, arg2->unkC);
+        anctrl_setDuration(this->unk2C, arg2->unk4);
+        anctrl_setPlaybackType(this->unk2C, 1);
+        if (arg1 == 6) {
+            func_8008B188(this->unk2C, 0);
+            func_80090684(1);
+            func_800EA334(0);
+        } else {
+            osViBlack(1);
+            func_8008B10C(this->unk2C, 0.25f);
+        }
+        anctrl_start(this->unk2C);
+    }
+    if (arg1 == 5) {
+        func_800FC6B0(0x1D);
+        func_800FCB54(0x1D, 0, 1000, 0.4f);
+        func_800FCA90(0x1D);
+        func_800FC8EC(0x1D);
+    } else if (arg1 == 6) {
+        if (this->unk8.unk0 == 10) {
+            _gcaudiolist_entrypoint_0(1);
+        } else {
+            func_800FC6B0(0x1E);
+            func_800FCB54(0x1E, 0, 1000, 0.2f);
+            func_800FCA90(0x1E);
+            func_800FC8EC(0x1E);
+        }
+    } else if (arg1 == 1 && this->unk1C != 0) {
+        func_800C9214(this);
+        return;
+    }
+    this->unk30 = 0;
+    this->unk1C = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/transitionDll/gctransitionDll_entrypoint_0.s")
 
@@ -95,7 +175,7 @@ void gctransitionDll_entrypoint_7(GcTransition *this, s32 arg1) {
 }
 
 void gctransitionDll_entrypoint_8(GcTransition *this, s32 arg1) {
-    this->unk8 = 0;
+    this->unk8.unk0 = 0;
     this->unk20 = 0;
     this->unk0 = arg1;
     this->unk1C = 0;
