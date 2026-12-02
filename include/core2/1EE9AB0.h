@@ -32,7 +32,7 @@
 // func_80110528
 // func_80110588
 // func_801106A0
-s32 func_801106A8(PlayerState*, s32);
+void func_801106A8(PlayerState*, s32);
 // func_80110720
 // func_80110728
 // func_80110730
@@ -67,7 +67,7 @@ void func_80110DC0();
 void func_80110DE0();
 // func_80110E00
 s32 func_80110EFC();  
-s32 func_80110F44(PlayerState*);
+void func_80110F44(PlayerState*);
 // func_80110FCC
 // func_80111018
 // func_8011106C

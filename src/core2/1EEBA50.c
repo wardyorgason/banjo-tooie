@@ -97,9 +97,9 @@ void func_80112524(PlayerState *arg0, f32 arg1[3]) {
     ml_vec3f_copy(arg1, arg0->unk30->unk4);
 }
 
-void func_80112550(PlayerState* arg0, f32* arg1)
+f32 func_80112550(PlayerState* arg0, f32* arg1)
 {
-    func_80112168(arg0,arg1);
+    return func_80112168(arg0,arg1);
 }
 
 void func_80112570(PlayerState *arg0, f32 *arg1, f32 arg2) {
