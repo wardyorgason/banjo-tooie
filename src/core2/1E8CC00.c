@@ -19,6 +19,7 @@ void func_800B38C8();
 void *heap_alloc(s32 size);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void aligned4_memcpy(void* dst, void* src, int length);
+void* defrag(void* mem);
 void func_800C8960(f32 *, f32 *);
 
 Unk800B3310 *func_800B3310(s32 arg0)
@@ -37,7 +38,48 @@ void func_800B3370(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8CC00/func_800B3390.s")
+Unk800B3310Elem *func_800B3390(Unk800B3310 *arg0, f32 arg1)
+{
+    Unk800B3310Elem *elem;
+    s32 size;
+    u32 *dst;
+    u32 *src;
+    s32 n;
+
+    size = sizeof(Unk800B3310Elem);
+    for (elem = arg0->unk18; elem < arg0->unk10; elem++)
+    {
+        if (arg1 < elem->unk18)
+        {
+            break;
+        }
+    }
+    if (elem == arg0->unk10)
+    {
+        if (arg0->unk10 < arg0->unk14)
+        {
+            arg0->unk10++;
+            return elem;
+        }
+        return NULL;
+    }
+    if (arg0->unk10 == arg0->unk14)
+    {
+        arg0->unk10--;
+    }
+    dst = (u32 *)(arg0->unk10 + 1);
+    src = (u32 *)arg0->unk10;
+    n = (((u8 *)arg0->unk10 - (u8 *)elem) / size) * size;
+    dst--;
+    src--;
+    while (n > 0)
+    {
+        n -= 4;
+        *dst-- = *src--;
+    }
+    arg0->unk10++;
+    return elem;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8CC00/func_800B3494.s")
 
