@@ -6,6 +6,12 @@ void player_affectCurrentHealth(PlayerState *, s32);
 Actor *func_80106790(Unk80132ED0 *);
 void func_8009EAE8(s32);
 extern s32 _badata_entrypoint_33(PlayerState *self);
+extern s32 _badata_entrypoint_20(PlayerState *self);
+extern s32 _badata_entrypoint_26(PlayerState *self);
+f32 yaw_get(PlayerState *self);
+void player_getCoords(PlayerState *, f32[3]);
+void func_800A34AC(PlayerState *, f32[3]);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 
 s32 func_800995B0(void) {
     return sizeof(BaUnknownC0);
@@ -27,9 +33,31 @@ s32 func_800996E0(PlayerState *self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099730.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_800997BC.s")
+void func_800997BC(PlayerState *self)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099840.s")
+    player_getCoords(self, sp20);
+    ml_vec3f_getVecFromYaw(sp2C, yaw_get(self), 100.0f);
+    sp20[0] += sp2C[0];
+    sp20[1] += sp2C[1];
+    sp20[2] += sp2C[2];
+    func_800A34AC(self, sp20);
+    player_affectCurrentHealth(self, -1);
+}
+
+void func_80099840(PlayerState *self, s32 arg1)
+{
+    s32 hp = player_getCurrentHealth(self);
+    s32 cond = (arg1 == 0) && (hp != 0);
+
+    if (cond) {
+        _badata_entrypoint_26(self);
+    } else {
+        _badata_entrypoint_20(self);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_8009989C.s")
 
