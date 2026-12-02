@@ -7,8 +7,35 @@ f32 bastick_getZonePosition(s32);
 f32 ml_mapNormal_f(f32 value, f32 min, f32 max);
 void baanim_playForDuration_loopSmooth(s32, s32 anim_id, f32 duration);
 void yaw_setVelocityBounded(s32, f32 limit_degPerSec, f32 step_percent);
+f32 rand_f(void);
+s32 func_8009FBB0(s32, f32[3], f32);
+void baanim_setDurationRange(s32, f32 min, f32 max);
+void func_8008C9F0(s32, f32, f32, f32, f32);
+void baphysics_set_vertical_velocity(s32, f32);
+void func_8009BC5C(s32, f32);
+f32 func_800A3298(s32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_80800000_bstntswim.s")
+typedef struct {
+    u8 pad0[0x16C];
+    f32 unk16C;
+} TntSwimPlayer;
+
+void func_80800000_bstntswim(s32 arg0) {
+    f32 sp2C[3];
+    s32 sp28;
+
+    if (func_80096544(arg0)) {
+        if (rand_f() > 0.5f) {
+            func_80092C00(arg0, sp2C);
+        } else {
+            func_80092C24(arg0, sp2C);
+        }
+        sp28 = func_8009FBB0(arg0, sp2C, 0.0f);
+        func_800BA930(sp28, -0x3C, -0x64, -0x3C, 0x3C, 0, 0x3C);
+        func_800BA22C(sp28, 1);
+    }
+}
 
 void func_808000B0_bstntswim(s32 arg0) {
     f32 sp1C;
@@ -49,7 +76,21 @@ void func_808001CC_bstntswim(s32 arg0) {
     _bstnt_entrypoint_2(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_80800200_bstntswim.s")
+void func_80800200_bstntswim(s32 arg0) {
+    f32 sp2C;
+
+    _bstnt_entrypoint_3(arg0);
+    baphysics_set_gravity(arg0, 0.0f);
+    baphysics_set_terminal_velocity(arg0, -399.99f);
+    func_800961AC(arg0, 3);
+    func_8009BC5C(arg0, 2.0f);
+    func_800A046C(arg0);
+    sp2C = func_800A3298(arg0);
+    baanim_playForDuration_loopSmooth(arg0, 0xE7, 6.5f);
+    ((TntSwimPlayer *)arg0)->unk16C = ml_map_f(sp2C, 40.0f, 1000.0f, -300.0f, -1200.0f);
+    baphysics_set_vertical_velocity(arg0, ((TntSwimPlayer *)arg0)->unk16C);
+    func_8009FFD8(arg0, 1, 3, 3, 6);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_808002D0_bstntswim.s")
 
@@ -80,7 +121,17 @@ s32 bstntswim_entrypoint_1(s32 arg0) {
     return D_808009C0_bstntswim[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_80800630_bstntswim.s")
+void func_80800630_bstntswim(s32 arg0) {
+    func_80800114_bstntswim(arg0);
+    baanim_playForDuration_loopSmooth(arg0, 0xE8, 0.8f);
+    func_8008CA4C(arg0, 2);
+    baanim_setDurationRange(arg0, 0.3f, 1.5f);
+    func_8008C9F0(arg0, 30.0f, 200.0f, 0.8f, 0.45f);
+    yaw_setUpdateType(arg0, 3);
+    yaw_setVelocityBounded(arg0, 500.0f, 5.0f);
+    func_8009D2D8(arg0, 1);
+    baphysics_set_type(arg0, 2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_808006E4_bstntswim.s")
 
