@@ -19,6 +19,19 @@ void func_8010D254(f32*);
 s32 func_8010D278();
 void func_8008FE94(s32, f32*);
 Actor* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
+void _sumumbofx_entrypoint_14(void*);
+s32 _sumumbofx_entrypoint_17(void*, f32);
+f32 _sumumbofx_entrypoint_21(void*);
+f32 _sumumbofx_entrypoint_22(void*);
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, f32*, Vec3f*, Vec3f*);
+void _chnewmumbo_entrypoint_0(Actor*, f32*);
+Actor* func_80106790(Unk80132ED0*);
+void actor_mark_delete(Actor*);
+s32 func_80101FDC(Actor*, s32);
+s32 flag_getValue(s32);
+void flag_setValueFalse(s32);
+extern Vec3f D_808004B8_chjujubagfx;
+extern Vec3f D_808004C4_chjujubagfx;
 
 void func_8080000C_chjujubagfx(Actor* arg0, s32 arg1);
 
