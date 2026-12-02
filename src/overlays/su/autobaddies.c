@@ -6,10 +6,31 @@ void _suquiz_entrypoint_27(void);
 s32 _chlensflare_entrypoint_0(void);
 void _chbaddiesetup_entrypoint_8();
 void _chbaddiesetup_entrypoint_4(void*, s32, s32, s32, s32);
+s32 _glcutDll_entrypoint_18(void);
+Actor* actorList_getLast(s32*);
+Actor* actorList_getNext(s32* currentIndex);
+s32 event_sendToActor(Actor*, s32, s32);
+s32 map_getCurrent(void);
+void ml_vec3f_clear(f32 vec[3]);
+Actor* func_80108474(u32, f32*, s32);
+void flag_setValueFalse(s32);
+void func_800C9DAC(f32, u32*);
+void _suautobaddies_entrypoint_2();
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/suautobaddies_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/suautobaddies_entrypoint_1.s")
+void suautobaddies_entrypoint_1(void)
+{
+    s32 val;
+    s32 idx;
+    Actor* actor;
+
+    val = _glcutDll_entrypoint_18();
+    for (actor = actorList_getLast(&idx); actor != NULL; actor = actorList_getNext(&idx))
+    {
+        event_sendToActor(actor, 0x49, val);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/func_80800104_suautobaddies.s")
 
@@ -23,11 +44,38 @@ void func_80800258_suautobaddies(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/func_80800298_suautobaddies.s")
+void func_80800298_suautobaddies(void)
+{
+    f32 sp1C[3];
+    s32 map;
+
+    if (flag_getValue(0x650))
+    {
+        map = map_getCurrent();
+        if (map != 0x19C && map != 0x19D)
+        {
+            ml_vec3f_clear(sp1C);
+            func_80108474(0x174, sp1C, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/suautobaddies_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/autobaddies/func_8080036C_suautobaddies.s")
+void func_8080036C_suautobaddies(void)
+{
+    s32 map;
+
+    map = map_getCurrent();
+    if (!func_800DB9B0())
+    {
+        if (map == 0x154 || map == 0xCA || flag_getValue(0x6E7))
+        {
+            flag_setValueFalse(0x6E7);
+            func_800C9DAC(1.5f, (u32*)_suautobaddies_entrypoint_2);
+        }
+    }
+}
 
 void func_808003DC_suautobaddies(void)
 {
