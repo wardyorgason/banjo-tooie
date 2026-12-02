@@ -42,7 +42,7 @@ void basub_entrypoint_15(PlayerState *arg0, s32 arg1);
 void _bawobble_entrypoint_3(PlayerState *);
 s32 func_8009D454(PlayerState *, u8, s32 *);
 extern s32 D_80800C30_basub;
-void func_80800358_basub();
+
 void _chbaddiesetup_entrypoint_1(s32*, s32);
 void _chbaddiesetup_entrypoint_2(s32*, Unk80132ED0*, s32);
 void func_8008F880(Unk80132ED0*, f32*);
@@ -92,9 +92,29 @@ void func_808000CC_basub(PlayerState *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800110_basub.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800254_basub.s")
+void func_80800254_basub(PlayerState *arg0, Unk80132ED0 *arg1) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800358_basub.s")
+    for (i = 0; i < 10; i++) {
+        if (SUB(arg0)->unk2C[i] == NULL) {
+            SUB(arg0)->unk2C[i] = arg1;
+            SUB(arg0)->unk28++;
+            return;
+        }
+    }
+}
+
+void func_80800358_basub(PlayerState *arg0, Unk80132ED0 *arg1) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (arg1 == SUB(arg0)->unk2C[i]) {
+            SUB(arg0)->unk2C[i] = NULL;
+            SUB(arg0)->unk28--;
+            return;
+        }
+    }
+}
 
 void func_80800458_basub(PlayerState *arg0, s32 arg1) {
     s32 i;
