@@ -23,24 +23,88 @@ typedef struct {
     /* 0x32 */ u8 unk32;
 } InfoBar; /* size 0x34 */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_80800000_scinfobar.s")
+typedef struct {
+    f32 unk0;
+    u8 pad4[8];
+} InfoBarUnkD5C;
+
+typedef struct {
+    s16 unk0;
+    s32 pad4_15 : 17;
+    s32 unk4_0 : 15;
+    void *unk8;
+} InfoBarUnk8B0;
+
+extern InfoBarUnkD5C D_80800D5C_scinfobar[];
+extern InfoBarUnk8B0 D_808008B0_scinfobar[];
+
+void func_80800144_scinfobar(InfoBar *this, s32 arg1);
+void scinfobar_entrypoint_3(InfoBar *this, s32 arg1);
+void scinfobar_entrypoint_8(InfoBar *this, s32 arg1);
+void scinfobar_entrypoint_9(InfoBar *this, s32 arg1);
+void scinfobar_entrypoint_10(InfoBar *this, s32 arg1);
+void func_808000B0_scinfobar(InfoBar *this);
+void func_80800000_scinfobar(InfoBar *this, s32 arg1);
+
+void func_80800000_scinfobar(InfoBar *this, s32 arg1)
+{
+    f32 sp1C;
+
+    if (D_808008B0_scinfobar[arg1].unk4_0) {
+        sp1C = D_808008B0_scinfobar[arg1].unk4_0 / 256.0f;
+        this->unk32 = func_800E8B74(D_808008B0_scinfobar[arg1].unk0);
+        if (D_808008B0_scinfobar[arg1].unk8) {
+            func_800E8D5C(this->unk32, D_808008B0_scinfobar[arg1].unk8, 0);
+        }
+        func_800E8D28(this->unk32, sp1C);
+    } else {
+        this->unk32 = 0;
+    }
+}
 
 void func_808000B0_scinfobar(InfoBar *this)
 {
     this->unk2C = this->unk2E = this->unk30 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_808000C4_scinfobar.s")
+void func_808000C4_scinfobar(InfoBar *this)
+{
+    this->unk4 = this->unk6;
+    this->unk6 = -1;
+    this->unk2 = 0;
+    if (this->unk32) {
+        func_800E8C08(this->unk32);
+    }
+    func_80800000_scinfobar(this, this->unk4);
+    scinfobar_entrypoint_8(this, this->unk2C);
+    scinfobar_entrypoint_9(this, this->unk2E);
+    scinfobar_entrypoint_3(this, this->unk30);
+    func_808000B0_scinfobar(this);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_80800144_scinfobar.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_1.s")
+void scinfobar_entrypoint_1(InfoBar *this)
+{
+    if (this->unk32) {
+        func_800E8C08(this->unk32);
+    }
+    heap_free(this);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_3.s")
+void scinfobar_entrypoint_3(InfoBar *this, s32 arg1)
+{
+    if (this->unk2) {
+        this->unk30 = arg1;
+    } else {
+        this->unk1C = arg1;
+        this->unkC = D_80800D5C_scinfobar[arg1].unk0;
+    }
+}
 
 void scinfobar_entrypoint_4(InfoBar *this, s32 arg1)
 {
@@ -52,9 +116,35 @@ void scinfobar_entrypoint_5(InfoBar *this, s32 arg1)
     this->unkA = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_6.s")
+void scinfobar_entrypoint_6(InfoBar *this, s32 arg1)
+{
+    if (arg1) {
+        if (this->unk0 != 0x66) {
+            func_80800144_scinfobar(this, 0x65);
+        }
+    } else {
+        if (this->unk0 != 0x64) {
+            func_80800144_scinfobar(this, 0x67);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_7.s")
+s32 scinfobar_entrypoint_7(InfoBar *this, s32 arg1)
+{
+    if (this->unk2) {
+        return 0;
+    }
+    if (arg1 == this->unk4 || arg1 == this->unk6) {
+        return 1;
+    }
+    this->unk6 = arg1;
+    if (this->unk0 == 0x66 || this->unk0 == 0x65) {
+        this->unk2 = 0x67;
+    } else {
+        this->unk2 = 0x65;
+    }
+    return 1;
+}
 
 void scinfobar_entrypoint_8(InfoBar *this, s32 arg1)
 {
@@ -143,6 +233,12 @@ s32 scinfobar_entrypoint_23(InfoBar *this)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_80800608_scinfobar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_808006EC_scinfobar.s")
+void func_808006EC_scinfobar(GraphicsBuffers *gfx, InfoBar *this, s32 arg2, s32 arg3)
+{
+    _fxdialog_entrypoint_0();
+    _fxdialog_entrypoint_1(arg2, arg3);
+    _fxdialog_entrypoint_2(this->unkC);
+    _fxdialog_entrypoint_3(gfx, this->unk14 * this->unk8, this->unk1, 0xFF);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_24.s")
