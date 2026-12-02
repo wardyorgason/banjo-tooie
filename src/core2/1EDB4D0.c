@@ -11,7 +11,17 @@ void func_80101CDC(Actor *arg0, f32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101D0C.s")
+f32 func_8008B2AC(AnimCtrl *);
+
+f32 func_80101D0C(Actor *arg0)
+{
+    AnimCtrl *a = func_80104248(arg0);
+    if (a != NULL)
+    {
+        return func_8008B2AC(a);
+    }
+    return 0.0f;
+}
 
 void func_80101D4C(Actor *arg0)
 {
@@ -62,9 +72,27 @@ s32 func_80101E14(Actor *arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101E4C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101EE4.s")
+void func_8008B2DC(AnimCtrl *, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101F24.s")
+void func_80101EE4(Actor *arg0, f32 arg1)
+{
+    AnimCtrl *a = func_80104248(arg0);
+    if (a != NULL)
+    {
+        func_8008B10C(a, arg1);
+        func_8008B2DC(a, arg1);
+    }
+}
+
+f32 func_80101F24(Actor *arg0)
+{
+    AnimCtrl *a = func_80104248(arg0);
+    if (a != NULL)
+    {
+        return anctrl_getAnimTimer(a);
+    }
+    return 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101F64.s")
 
@@ -88,7 +116,8 @@ Unk80132ED0* func_80102394(Actor* arg0);
 
 typedef struct {
     f32 unk0;
-    s32 unk4;
+    u16 unk4;
+    u16 unk6;
 } Struct_8010203C;
 
 f32 func_8010203C(Actor *arg0, s32 arg1)
@@ -119,9 +148,32 @@ void func_801020A8(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801020DC.s")
+void func_801020DC(Actor *arg0, s32 arg1)
+{
+    AnimCtrl *a = func_80104248(arg0);
+    if (a != NULL)
+    {
+        anctrl_setSmoothTransition(a, (arg1 == 1) ? 1 : 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80102128.s")
+s32 func_8001210C(s32);
+
+s32 func_80102128(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, s32 arg4)
+{
+    if (func_8001210C(arg1) == arg2)
+    {
+        if (rand_percentChance(arg3))
+        {
+            if (arg4 != -1)
+            {
+                func_80102424(arg0, arg4);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_80102190(Actor *arg0, s32 arg1)
 {
@@ -161,7 +213,15 @@ Unk80132ED0* func_80102394(Actor* arg0)
     return actor_getActorData(arg0)->unk8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801023E4.s")
+s32 func_801023E4(Actor *arg0, s32 arg1)
+{
+    Struct_8010203C *p = (Struct_8010203C *)func_80102394(arg0);
+    if (p == NULL)
+    {
+        return 0;
+    }
+    return p[arg1].unk6;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80102424.s")
 
