@@ -11,6 +11,14 @@
 #include "core2/1EDFED0.h"
 #include "core2/1EE27C0.h"
 #include "gl/id.h"
+#include "gl/cutDll.h"
+#include "core1/1E2F380.h"
+#include "core2/1E9A960.h"
+#include "core2/1EA1DA0.h"
+#include "core2/1EBAA10.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECA640.h"
+#include "core2/1EDC7B0.h"
 #include "su/baddiedialog.h"
 
 typedef struct {
@@ -25,6 +33,30 @@ void _chpowerhut_entrypoint_0(Actor *, s32 *);
 void _chstarspinnerctrl_entrypoint_2();
 void func_800F2FD0(s32 *, s32 *, f32);
 void func_80800554_chstarspinnerctrl(Actor *);
+void func_808002B4_chstarspinnerctrl(Actor *);
+void func_8080069C_chstarspinnerctrl(Actor *);
+void _chpowerhut_entrypoint_1(Actor *, s32 *);
+s32 _chpowerhut_entrypoint_3(Actor *, s32, s32, s32 *);
+s32 _chpowerhut_entrypoint_4(Actor *, f32, s32 *);
+void func_800C8F08(f32 *, s32);
+void func_800F3214(f32 *, s32 *, s32 *, f32);
+
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    u8 padE[6];
+    f32 unk14;
+    f32 unk18;
+} StarSpinnerCtrlMem;
+
+extern s32 D_808008E0_chstarspinnerctrl[];
+extern s32 D_808008F4_chstarspinnerctrl[];
+extern s32 D_80800900_chstarspinnerctrl[];
+extern s32 D_8080090C_chstarspinnerctrl[];
+extern s32 D_80800A00_chstarspinnerctrl[];
+extern s32 D_80800A50_chstarspinnerctrl[];
+extern s32 D_80800A98_chstarspinnerctrl[];
+extern s32 D_80800AA8_chstarspinnerctrl[];
 
 extern ActorData D_8080092C_chstarspinnerctrl;
 ActorData* chstarspinnerctrl_entrypoint_0()
@@ -42,7 +74,29 @@ void func_80800018_chstarspinnerctrl(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/func_8080003C_chstarspinnerctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/func_80800184_chstarspinnerctrl.s")
+s32 func_80800184_chstarspinnerctrl(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 done;
+    u8 pad[4];
+    StarSpinnerCtrlMem *mem;
+
+    if (arg1 == 0x95) {
+        done = flag_getValue(0xEA) || _glcutDll_entrypoint_20();
+        func_800BF744(2, !done);
+        func_800BF744(1, done);
+        mem = actor_getAdditionalMem(arg0, 0);
+        mem->unk18 = ml_map_f(((StarSpinnerCtrlMem *)actor_getAdditionalMem(arg0, 0))->unk14, 0.0f, 1.0f, 0.3f, 1.0f);
+        if (!done) {
+            func_808002B4_chstarspinnerctrl(arg0);
+            func_800C8F08((f32 *)D_80800900_chstarspinnerctrl, 0);
+        } else {
+            flag_setValueTrue(0);
+        }
+        _chpowerhut_entrypoint_3(arg0, arg1, arg2, &D_80800918_chstarspinnerctrl);
+        func_80103110(arg0, 1);
+        return 1;
+    }
+    return _chpowerhut_entrypoint_3(arg0, arg1, arg2, &D_80800918_chstarspinnerctrl);
+}
 
 void func_808002B4_chstarspinnerctrl(Actor *arg0) {
     _glid_entrypoint_0(func_800BEA88(0), 1, _chstarspinnerctrl_entrypoint_2, arg0->unk0);
@@ -101,9 +155,28 @@ s32 func_808004CC_chstarspinnerctrl(Actor *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/func_80800554_chstarspinnerctrl.s")
+void func_80800554_chstarspinnerctrl(Actor *arg0) {
+    func_800BBCB8(arg0->position, NULL, 1.0f, 8, D_80800A50_chstarspinnerctrl);
+    func_800BBCB8(arg0->position, NULL, 1.0f, 0xC, D_80800A00_chstarspinnerctrl);
+    func_800C4AF0(arg0->position, D_80800A98_chstarspinnerctrl);
+    func_800C4AF0(arg0->position, D_80800AA8_chstarspinnerctrl);
+    func_800E1610(0, 10.0f, 0.9f, arg0->position);
+    func_80018820(0, 2.0f, 0.25f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/chstarspinnerctrl_entrypoint_3.s")
+s32 chstarspinnerctrl_entrypoint_3(s32 arg0, f32 *arg1) {
+    s32 temp_s0;
+
+    if (!flag_getValue(0xEA) && !_glcutDll_entrypoint_20()) {
+        return 0;
+    }
+    temp_s0 = func_800C8A98();
+    func_800C8D4C(temp_s0, (f32 *)D_808008E0_chstarspinnerctrl);
+    func_800C8E84(temp_s0, (u32 *)D_808008F4_chstarspinnerctrl);
+    func_800C8CB8(temp_s0, arg1);
+    func_800C8F64(temp_s0, 9);
+    return temp_s0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/func_8080069C_chstarspinnerctrl.s")
 
