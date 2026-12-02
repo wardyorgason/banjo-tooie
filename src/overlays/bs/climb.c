@@ -19,7 +19,7 @@ void func_80800000_bsclimb(PlayerState* arg0, s32 arg1) {
 	s32 temp = func_80098634() - 1;
 	UNKD_808008C0_bsclimb* temp_v1;
 	temp_v1 = &D_808008C0_bsclimb[temp];
-	func_8009DF94(arg0, temp_v1->unk0[0].unk0, temp_v1->unk0[arg1].unk4, temp_v1->unk0[arg1 + 1].unk0);
+	func_8009DF94(arg0, (s16)temp_v1->unk0[0].unk0, temp_v1->unk0[arg1].unk4, temp_v1->unk0[arg1 + 1].unk0);
 }
 
 void func_8080005C_bsclimb(PlayerState* self)

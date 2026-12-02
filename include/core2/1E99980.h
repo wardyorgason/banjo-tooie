@@ -12,7 +12,7 @@ s32 func_800C05B8(s32, s32, f32*, Unk80132ED0*, s32, s32, s32);
 s32 func_800C0638();
 s32 func_800C064C();
 void func_800C0658();
-void func_800C067C(s32);
+s32 func_800C067C(s32);
 void func_800C06C4();
 void func_800C0710();
 void func_800C0850();
