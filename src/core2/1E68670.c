@@ -68,7 +68,28 @@ s32 func_8008F4F0(PlayerState *self, s32 arg1) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E68670/func_8008F568.s")
+s32 func_8008F568(PlayerState *self, s32 arg1, s32 arg2) {
+    Unk80132ED0 *sp24;
+    s32 held;
+    Actor *actor;
+
+    sp24 = (*(Actor **)arg2)->unk0;
+    held = _bahold_entrypoint_5(self);
+    if (held) {
+        actor = func_80106790((Unk80132ED0 *)held);
+    }
+    if (held && arg1 != actor->unk6C_9) {
+        return 0;
+    }
+    func_8008E9A0(self, arg1);
+    if (!inventory_hasZeroItems(func_800D1B34(arg1))) {
+        func_800904C8(0x12);
+    } else {
+        return 0;
+    }
+    *(Actor **)arg2 = func_80106790(sp24);
+    return 1;
+}
 
 void func_8008F62C(s32 arg0, s32 arg1) {
     PlayerState *ps;
