@@ -11,7 +11,40 @@ typedef struct {
     u16 unk6;
 } Struct_8010203C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101BE0.s")
+AnimCtrl *func_801042B8(Actor *);
+void func_80104328(Actor *);
+
+s32 func_80101BE0(Actor *arg0, u32 arg1)
+{
+    Struct_8010203C *p;
+    AnimCtrl *a;
+
+    p = (Struct_8010203C *)func_80102394(arg0);
+    arg0->unk70_10 = arg1;
+    if (p == NULL)
+    {
+        return 0;
+    }
+    if (p[arg1].unk4 != 0)
+    {
+        a = func_80104248(arg0);
+        if (a == NULL)
+        {
+            a = func_801042B8(arg0);
+            anctrl_reset(a);
+        }
+        if (anctrl_getPlaybackType(a) == 3)
+        {
+            anctrl_setPlaybackType(a, 2);
+        }
+        anctrl_setIndex(a, p[arg1].unk4);
+        anctrl_setDuration(a, p[arg1].unk0);
+        func_8008B188(a, 1);
+        return 1;
+    }
+    func_80104328(arg0);
+    return 1;
+}
 
 void func_80101CDC(Actor *arg0, f32 arg1)
 {
