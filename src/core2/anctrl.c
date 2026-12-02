@@ -44,6 +44,17 @@ extern f32 D_80124A90;
 f32 time_getDelta(void);
 f32 _glintrosyncDll_entrypoint_5(void);
 
+typedef struct {
+    f32 unk0[6];
+    s16 unk18;
+} AnCtrlH;
+
+void func_8008C0AC(void *);
+void func_8008C1B8(void *, s32);
+void func_8008C1E4(void *, f32);
+void func_8008C270(void *);
+s32 func_800E6A00(void);
+
 void func_8008C1D4(void *, s32);
 void func_8008C1DC(void *, s32);
 s32 func_8008C0C0(void *);
@@ -116,7 +127,18 @@ void func_8008AF04(AnimCtrl *arg0, s32 arg1)
     func_8008C1DC(((AnCtrlW *)arg0)->unk1C, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_reset.s")
+void anctrl_reset(AnimCtrl *arg0) {
+    ((AnCtrlB2 *)arg0)->unk1A = 2;
+    ((AnCtrlB2 *)arg0)->unk1B_5 = TRUE;
+    ((AnCtrlW *)arg0)->unk0 = 0.0f;
+    ((AnCtrlW *)arg0)->unk14 = 0.0f;
+    anctrl_setSmoothTransition(arg0, TRUE);
+    anctrl_setSubrange(arg0, 0.0f, 1.0f);
+    anctrl_setDuration(arg0, 2.5678f);
+    func_8008B1C8(arg0, 0.2f);
+    func_8008B188(arg0, TRUE);
+    func_8008B2E8(arg0, func_800E6A00() ? 2 : 0);
+}
 
 void func_8008AFCC(AnimCtrl *arg0) {
     if (((AnCtrlW *)arg0)->unk18_5) {
@@ -131,7 +153,19 @@ void func_8008AFCC(AnimCtrl *arg0) {
     ((AnCtrlW *)arg0)->unk0 = func_8008C0C8(arg0->unk1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_start.s")
+void anctrl_start(AnimCtrl *arg0) {
+    if (((AnCtrlW *)arg0)->unk18_6 && func_8008C0C0(arg0->unk1C)) {
+        func_8008C0AC(arg0->unk1C);
+        func_8008C1B8(arg0->unk1C, ((AnCtrlH *)arg0)->unk18);
+        func_8008AFCC(arg0);
+        func_8008C1E4(arg0->unk1C, 0.0f);
+    } else {
+        func_8008C270(arg0->unk1C);
+        func_8008C1B8(arg0->unk1C, ((AnCtrlH *)arg0)->unk18);
+        func_8008AFCC(arg0);
+        func_8008C1E4(arg0->unk1C, 1.0f);
+    }
+}
 
 void func_8008B10C(AnimCtrl *arg0, f32 arg1) {
     func_8008C1C0(arg0->unk1C, arg1);
