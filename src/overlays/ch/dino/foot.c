@@ -26,7 +26,14 @@ void func_8080000C_chdinofoot(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808002A8_chdinofoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800310_chdinofoot.s")
+void func_80800310_chdinofoot(Actor* arg0, s32 arg1)
+{
+    s32 v = _subaddiefade_entrypoint_0(arg0);
+
+    _subaddiefade_entrypoint_1(arg0, 0xFF);
+    func_80101870(arg0, arg1);
+    _subaddiefade_entrypoint_1(arg0, v);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_8080035C_chdinofoot.s")
 
