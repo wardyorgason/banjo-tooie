@@ -158,7 +158,17 @@ void func_800F31FC(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3214.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F32D4.s")
+s32 func_800F3214(s32* arg0, s32* arg1, s32* arg2, f32 arg3);
+
+void func_800F32D4(s32* arg0, s32* arg1, s32* arg2, f32 arg3, f32 arg4) {
+    f32 s;
+
+    s = arg3 / arg4;
+    if (1.0f < s) {
+        s = 1.0f;
+    }
+    func_800F3214(arg0, arg1, arg2, s);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3320.s")
 
