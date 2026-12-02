@@ -4,6 +4,7 @@
 #include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EE27C0.h"
+#include "core2/1EDC7B0.h"
 #include "core2/1EDA900.h"
 #include "core2/1EDB4D0.h"
 #include "gs/propmarker.h"
@@ -25,11 +26,17 @@ void func_801078DC(Actor *, void *);
 s32 func_80107320(Actor *);
 
 typedef struct {
-    s32 unk0;
+    f32 unk0;
     s16 unk4[3];
     s16 unkA;
-    u8 padC[0xC];
+    u32 unkC_20 : 12;
+    u32 unkC_8 : 12;
+    u32 unkC_0 : 8;
+    s16 unk10;
+    s16 unk12;
+    u8 pad14[4];
 } Unk1EE06E0Elem;
+
 
 extern FreeList* D_80136F00;
 extern f32 D_80136F10;
@@ -80,7 +87,17 @@ Unk1EE06E0Elem *func_80106F30(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107070.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107200.s")
+void func_80107200(Actor *arg0) {
+    Unk1EE06E0Elem *e = func_80106F30(arg0);
+    if (e) {
+        ml_vec3f_to_vec3s(e->unk4, arg0->position);
+        e->unkC_8 = arg0->unk70_4;
+        e->unkC_20 = arg0->unk70_25;
+        e->unk12 = arg0->rotation[1];
+        e->unkA = 0;
+        e->unk0 = 0.0f;
+    }
+}
 
 s32 func_801072A8(Actor *arg0) {
     Unk1EE06E0Elem *p = func_80106F30(arg0);
