@@ -26,6 +26,35 @@ void _subaddiecustomhits_entrypoint_0(Actor *, void *);
 void _subaddiecustomhits_entrypoint_1();
 void func_80103508(Actor *);
 void *func_80103964(Unk80132ED0 *);
+void func_8010381C(Actor *);
+void func_80103930(s32);
+void func_80103938(Actor *);
+s32 func_801039E4(Unk80132ED0 *);
+s32 func_800D58FC(s32);
+s32 func_801039A4();
+ActorData *actor_getActorData(Actor *);
+void _subaddiefade_entrypoint_9(Actor *, f32 *);
+u8 func_80100D24(s32, s32, s32, s32, s32, f32 *);
+void func_800B25D8(s32, s32, s32);
+s32 func_800D6CEC(s32);
+s32 func_80102FA0(ActorData *, s32);
+void *func_800DBFF8(void);
+void func_80105DFC(Actor *);
+s32 func_800AE020(void);
+s32 func_800D88F8(void);
+void func_80102424(Actor *, s32);
+void func_80104460(Actor *);
+s32 func_80103C94(Actor *);
+s32 func_80103D24(Actor *);
+
+typedef struct {
+    u8 pad0[0x7B];
+    u8 unk7B_6 : 2;
+    u8 unk7B_0 : 6;
+    u8 pad7C[0x1A];
+    u16 unk96_15 : 1;
+    u16 unk96_0 : 15;
+} Actor1EDCA30_7B;
 void func_80100E18(s32);
 void func_800DBFD8(void *);
 void func_80106138(Actor *);
@@ -137,7 +166,82 @@ s32 func_8010347C(Unk80132ED0 *arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDCA30/func_80103508.s")
+void func_80103508(Actor *arg0)
+{
+    ActorData *sp5C;
+    Unk80132ED0 *sp58;
+    s32 sp54;
+    s32 sp50;
+    s32 sp4C;
+    s32 sp48;
+    f32 sp3C[3];
+
+    if (arg0->unk70_3)
+    {
+        return;
+    }
+    sp58 = arg0->unk0;
+    sp5C = actor_getActorData(arg0);
+    sp50 = func_801039A4(sp58);
+    if (!sp50)
+    {
+        sp50 = func_801039E4(sp58);
+    }
+    func_80103328(arg0);
+    if (sp58->unk16)
+    {
+        sp54 = (s32)asset_load(sp58->unk16);
+    }
+    else
+    {
+        sp54 = 0;
+    }
+    sp4C = ((Actor1EDCA30_7B *)arg0)->unk7B_6 ? 1 : 0;
+    sp48 = arg0->unk70_24 ? 2 : (arg0->unk70_21 ? 1 : 0);
+    if ((sp4C || sp48) && !((Actor1EDCA30_60 *)arg0)->unk60)
+    {
+        if (((Actor1EDCA30_7B *)arg0)->unk96_15)
+        {
+            _subaddiefade_entrypoint_9(arg0, sp3C);
+        }
+        ((Actor1EDCA30_60 *)arg0)->unk60 = func_80100D24(sp50, sp58->unk14, sp48, sp4C, sp58->unk16, ((Actor1EDCA30_7B *)arg0)->unk96_15 ? sp3C : NULL);
+    }
+    if (sp54 && sp48 >= 2)
+    {
+        func_800B25D8(func_80103D24(arg0), func_800B2840(sp50), sp54);
+    }
+    if (sp54)
+    {
+        func_800B25D8(func_80103C94(arg0), func_800B2840(sp50), sp54);
+        func_800D6CEC(sp58->unk16);
+    }
+    if (!sp58->unk4 && func_80102FA0(sp5C, 0x40))
+    {
+        sp58->unk4 = func_800DBFF8();
+    }
+    if (!arg0->unk90 && func_80102FA0(sp5C, 0x1000))
+    {
+        func_80105DFC(arg0);
+    }
+    if (!sp58->unk10 && func_80102FA0(sp5C, 0x20))
+    {
+        sp58->unk10 = func_800AE020();
+    }
+    if (!((Actor1EDCA30_80 *)arg0)->unk80 && func_80102FA0(sp5C, 0x4000))
+    {
+        ((Actor1EDCA30_80 *)arg0)->unk80 = func_800D88F8();
+    }
+    if (!arg0->unk8C && arg0->unk74_23)
+    {
+        func_80102424(arg0, arg0->unk70_10);
+    }
+    if (!arg0->unk8E && func_80102FA0(sp5C, 0x40000))
+    {
+        func_80104460(arg0);
+    }
+    arg0->unk70_3 = 1;
+    event_sendToActor(arg0, 0x29, sp50);
+}
 
 void func_8010381C(Actor *arg0)
 {
