@@ -1,18 +1,36 @@
 #include "core2/1E75620.h"
+#include "ba/statetimer.h"
 
 s32 func_8009BD30() 
 {
     return 0x1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E75620/func_8009BD38.s")
+void func_8009BD38(PlayerState *self, s32 arg1) {
+    self->unkD4[0] = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E75620/func_8009BD44.s")
+s32 func_8009BD44(PlayerState *self) {
+    return self->unkD4[0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E75620/func_8009BD50.s")
+void func_8009BD50(PlayerState *self) {
+    self->unkD4[0] = 0;
+    func_8009BD38(self, 1);
+    bastatetimer_clear(self, BA_STATE_TIMER_ID_4_UNKNOWN);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E75620/func_8009BD88.s")
+void func_8009BD88(PlayerState *self) {
+    func_8009BDAC(self, 0.6f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E75620/func_8009BDAC.s")
+void func_8009BDAC(PlayerState *self, f32 arg1) {
+    bastatetimer_set(self, BA_STATE_TIMER_ID_4_UNKNOWN, arg1);
+    func_8009BD38(self, 3);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E75620/func_8009BDE4.s")
+void func_8009BDE4(PlayerState *self) {
+    if (bastatetimer_isDone(self, BA_STATE_TIMER_ID_4_UNKNOWN)) {
+        func_8009BD38(self, 1);
+    }
+}
