@@ -1,4 +1,8 @@
 #include "core2/1EC0300.h"
+typedef char *va_list;
+#define va_start(list, parmN) (list = (char *)(((s32)&parmN + 2 * 4 - 1) & -4))
+
+void func_800E7480(char *, char *, va_list);
 
 //strcat
 void string_concat(char* dst, char* src) {
@@ -391,8 +395,25 @@ void string_setNull(char* str)
 	*str = '\0';
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC0300/func_800E73DC.s")
+void func_800E73DC(char *dst, char *fmt, ...)
+{
+    va_list args;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC0300/func_800E7428.s")
+    string_setNull(dst);
+    va_start(args, fmt);
+    func_800E7480(dst, fmt, args);
+}
+
+void func_800E7428(char *dst, char *fmt, ...)
+{
+    va_list args;
+
+    va_start(args, fmt);
+    while (*dst != '\0')
+    {
+        dst++;
+    }
+    func_800E7480(dst, fmt, args);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC0300/func_800E7480.s")
