@@ -2,7 +2,7 @@
 #include "core2/1ED8C80.h"
 
 typedef struct {
-    u8 pad0[2];
+    s16 unk0;
     s16 unk2;
     s16 unk4;
     s16 unk6;
@@ -16,16 +16,28 @@ typedef struct {
 } Expression;
 
 typedef struct {
-    u8 pad0[4];
+    s16 unk0;
+    u8 pad2[2];
     u8 unk4;
     u8 pad5;
 } ExpressionInfo;
 
+s32 _suexpressmorph_entrypoint_0(s16);
 void _suexpressmorph_entrypoint_2(void *);
+void _suexpressmorph_entrypoint_3(void *, s16);
+s32 _suexpressjoint_entrypoint_0(s16);
+void _suexpressjoint_entrypoint_1(void *, s16);
 void _suexpressmorph_entrypoint_4(void *);
 ExpressionInfo *func_80800CF4_suexpression(s32 arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_0.s")
+f32 suexpression_entrypoint_0(u8 arg0) {
+    ExpressionInfo *info = func_80800CF4_suexpression(arg0);
+
+    if (info == NULL) {
+        return 0.0f;
+    }
+    return info->unk0;
+}
 
 s32 suexpression_entrypoint_1(u8 arg0) {
     ExpressionInfo *info = func_80800CF4_suexpression(arg0);
@@ -38,9 +50,23 @@ s32 suexpression_entrypoint_1(u8 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_3.s")
+void suexpression_entrypoint_3(s16 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+    *arg3 = 0x14;
+    *arg1 = _suexpressmorph_entrypoint_0(arg0);
+    *arg2 = _suexpressjoint_entrypoint_0(arg0);
+    *arg3 = (*arg3 + 3) & 0x7FFFFFFC;
+    *arg1 = (*arg1 + 3) & 0x7FFFFFFC;
+    *arg2 = (*arg2 + 3) & 0x7FFFFFFC;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_4.s")
+void suexpression_entrypoint_4(Expression *this, s16 arg1) {
+    if (this->unk2) {
+        _suexpressmorph_entrypoint_3((u8 *)this + this->unk2, arg1);
+    }
+    if (this->unk0) {
+        _suexpressjoint_entrypoint_1((u8 *)this + this->unk0, arg1);
+    }
+}
 
 void suexpression_entrypoint_5(Expression *this) {
     if (this->unk2) {
@@ -52,7 +78,12 @@ void suexpression_entrypoint_5(Expression *this) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_8.s")
+void suexpression_entrypoint_8(Actor *this, s32 arg1) {
+    if (actor_getAdditionalMem(this, arg1)) {
+        func_80100074(this, arg1, 0);
+    }
+    this->pad94_18 = 0;
+}
 
 void suexpression_entrypoint_9(Expression *this) {
     this->unk12 = 0;
@@ -80,7 +111,10 @@ void suexpression_entrypoint_13(Expression *this, f32 *arg1, f32 *arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_16.s")
+void suexpression_entrypoint_16(Expression *this, s32 arg1) {
+    this->unk4 = this->unk4 * 0.97f;
+    this->unk8 = this->unk8 * 0.97f;
+}
 
 void suexpression_entrypoint_17(Expression *this, s32 arg1) {
     this->unkE = arg1;
