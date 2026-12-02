@@ -93,6 +93,10 @@ void func_800DF744(s32, s32);
 f32 ml_vec3f_distance_sq(f32 a[3], f32 b[3]);
 s32 func_800CC5F4(s32);
 f32 *func_800CC63C(s32, s32);
+void func_8010D09C(s32, f32 *, f32);
+s32 func_800CC338(f32 *, s32, s32);
+s32 func_80803304_chklungo(Actor *arg0, f32 *arg1);
+f32 *func_80803390_chklungo(Actor *arg0, f32 *arg1);
 s32 func_80101E4C(Actor *, f32 *);
 void _chbaddiesetup_entrypoint_5(void *, s32, s32, s32, s32, s32);
 void _chbaddiesetup_entrypoint_10();
@@ -118,6 +122,8 @@ typedef struct {
     f32 unk0[3];
     s16 unkC;
 } KlungoPosRot;
+
+void func_80803464_chklungo(Actor *arg0, KlungoPosRot *arg1, f32 *arg2, f32 *arg3);
 
 void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
 extern KlungoMapEntry D_808038A0_chklungo[];
@@ -267,7 +273,17 @@ s32 func_8080242C_chklungo(void) {
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802480_chklungo.s")
+s32 func_80802480_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (arg1 == D_808038A0_chklungo[mem->unk8].unk8[i].unk0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 void func_80802558_chklungo(Actor *arg0) {
     _susubgame_entrypoint_4(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88);
@@ -434,7 +450,21 @@ void func_80803208_chklungo(Actor *arg0) {
     func_80105230(arg0, D_80803D38_chklungo);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080322C_chklungo.s")
+void func_8080322C_chklungo(Actor *arg0, f32 arg1) {
+    f32 sp2C[3];
+    f32 *dst;
+
+    func_8010D09C(character_getActiveIndex(), sp2C, arg1);
+    if (func_80803304_chklungo(arg0, sp2C) && func_800CC338(sp2C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1) {
+        ml_vec3f_copy((f32 *)arg0->actorData, sp2C);
+        return;
+    }
+    dst = (f32 *)arg0->actorData;
+    func_80803464_chklungo(arg0, (KlungoPosRot *)func_80803390_chklungo(arg0, sp2C), sp2C, dst);
+    if (!func_80803304_chklungo(arg0, dst)) {
+        ml_vec3f_copy(dst, arg0->position);
+    }
+}
 
 s32 func_80803304_chklungo(Actor *arg0, f32 *arg1) {
     f32 sp34[3];
