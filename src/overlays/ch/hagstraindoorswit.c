@@ -1,6 +1,13 @@
 #include "ch/hagstraindoorswit.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hagstraindoorswit/func_80800000_chhagstraindoorswitch.s")
+s32 func_80800000_chhagstraindoorswitch(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 7) {
+        event_sendToActorsOfType(0x38C, 7, 0);
+        return 1;
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
 
 void func_80800040_chhagstraindoorswitch(s32 arg0)
 {
