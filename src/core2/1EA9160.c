@@ -1,4 +1,8 @@
+/* The header declares func_800D035C(s16); the function really takes a full int. */
+#define func_800D035C func_800D035C_s16
 #include "core2/1EA9160.h"
+#undef func_800D035C
+s32 func_800D035C(CollectableId);
 
 typedef struct {
     u8 unk0;
@@ -448,7 +452,47 @@ s32 collectable_getCollectedInLevel(CollectableId arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D035C.s")
+s32 func_800D035C(CollectableId arg0)
+{
+    s32 var_a0;
+    s32 idx;
+    s32 count;
+
+    count = 0;
+    if (arg0 == TYPE_6_NOTE)
+    {
+        idx = collectable_getStartIdx(arg0);
+        while (collectable_getTotalCount(arg0) >= idx)
+        {
+            if (collectable_isCollected(idx, arg0) != 0)
+            {
+                if (D_8011AD08[idx * 2 - 1] != 0)
+                {
+                    var_a0 = 0x1DA;
+                }
+                else
+                {
+                    var_a0 = 0x1D9;
+                }
+                count += _chnests_entrypoint_13(var_a0);
+            }
+            idx++;
+        }
+    }
+    else
+    {
+        idx = collectable_getStartIdx(arg0);
+        while (collectable_getTotalCount(arg0) >= idx)
+        {
+            if (collectable_isCollected(idx, arg0) != 0)
+            {
+                count++;
+            }
+            idx++;
+        }
+    }
+    return count;
+}
 
 s32 func_800D046C(s32 arg0, s32 arg1, CollectableId arg2)
 {
