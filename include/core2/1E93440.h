@@ -7,7 +7,7 @@
 #include "ba/assets.h"
 
 typedef struct {
-    u8 pad0[0x2];
+    u16 unk0;
     u16 unk2;
     u8 unk4;
     u8 unk5;
@@ -15,7 +15,7 @@ typedef struct {
     u8 unk7;
     u8 pad8[0x2];
     u8 unkA;
-    u8 padB[0xC - 0xB];
+    u8 unkB;
     s16 unkC[3];
     s16 unk12[3];
     f32 unk18;
@@ -26,7 +26,10 @@ typedef struct {
     s16 unk2A;
     s16 unk2C;
     s16 unk2E;
-    u8 pad30[0x4C - 0x30];
+    u8 pad30[0x34 - 0x30];
+    s16 unk34[3];
+    s16 unk3A[3];
+    u8 pad40[0x4C - 0x40];
     s16 unk4C[3];
     u8 pad52[0x54 - 0x52];
     f32 unk54;
@@ -43,7 +46,7 @@ typedef struct {
     s32 unk88;
     s32 unk8C;
     s32 unk90;
-    u8 pad94[0x98 - 0x94];
+    s32 unk94;
     s16 unk98;
     s16 unk9A;
     s16 unk9C;

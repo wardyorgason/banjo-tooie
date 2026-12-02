@@ -1,5 +1,11 @@
 #include "core2/1E93440.h"
 #include "core2/1EC8070.h"
+void *asset_load(s32 a0);
+s32 func_800D738C(s32);
+
+s32 func_800AF5A0(void *);
+void func_800B4790(s32);
+void func_800B9B50(unkStruct800BA198 *, s32);
 
 void ml_vec3s_assign_value(s16 *dst, s16 arg1, s16 arg2, s16 arg3);
 
@@ -23,9 +29,29 @@ s32 func_800BA198(unkStruct800BA198* arg0) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA1D0.s")
+void func_800BA1D0(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3) {
+    unkStruct800BA198 *p = (unkStruct800BA198 *)arg0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA22C.s")
+    p->unk0 |= 0x40;
+    ml_vec3f_to_vec3s(&p->unk28, arg1);
+    ml_vec3f_to_vec3s(&p->unk2E, arg2);
+    p->unk5 = 0;
+    func_800BA22C(arg0, arg3);
+}
+
+void func_800BA22C(s32 arg0, s32 arg1) {
+    unkStruct800BA198 *p = (unkStruct800BA198 *)arg0;
+    s32 prev;
+
+    while (arg1 > 0) {
+        prev = p->unk90;
+        if ((u32)prev < (u32)p->unk94) {
+            p->unk90 = prev + 0x3C;
+            func_800B9B50(p, prev);
+        }
+        arg1--;
+    }
+}
 
 int func_800BA28C(unkStruct800BA198* arg0) {
     return (arg0->unk90 - arg0->unk8C) / 60 == 0 && arg0->unk7 == 2;
@@ -38,9 +64,28 @@ s32 func_800BA2C4(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA2E8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA3FC.s")
+void func_800BA3FC(s32 arg0, AssetId arg1) {
+    unkStruct800BA198 *p = (unkStruct800BA198 *)arg0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA450.s")
+    if (arg1 != p->unk2) {
+        p->unk2 = arg1;
+        p->unkA = func_800D738C(arg1 & 0xFFFF);
+        p->unkB = func_800AF5A0(asset_load(p->unk2));
+    }
+}
+
+void func_800BA450(arg0, arg1, arg2, arg3, arg4, arg5, arg6)
+    s32 arg0;
+    s16 arg1;
+    s16 arg2;
+    s16 arg3;
+    s16 arg4;
+    s16 arg5;
+    s16 arg6;
+{
+    ml_vec3s_assign_value(((unkStruct800BA198 *)arg0)->unk34, arg1, arg2, arg3);
+    ml_vec3s_assign_value(((unkStruct800BA198 *)arg0)->unk3A, arg4, arg5, arg6);
+}
 
 void func_800BA4B0(unkStruct800BA198* arg0, s32 arg1) {
     arg0->unk83 = arg1;
@@ -106,7 +151,10 @@ void func_800BA5D0(s32 arg0, s16 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA610.s")
+void func_800BA610(unkStruct800BA198 *arg0, s16 arg1, s16 arg2) {
+    ml_vec3s_assign_value(arg0->unk34, 0, arg1, 0);
+    ml_vec3s_assign_value(arg0->unk3A, 0, arg2, 0);
+}
 
 void func_800BA660(unkStruct800BA198* arg0, s32 arg1, s16 arg2) {
     arg0->unk88 = arg1;
@@ -228,4 +276,9 @@ s32 func_800BBCB8(f32* arg0, f32* arg1, f32 arg2, s32 arg3, s32* arg4)
     return temp_v0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BBD18.s")
+void func_800BBD18(s32 arg0, f32 *arg1, f32 *arg2, f32 arg3, s32 *arg4) {
+    if (arg0 != 0) {
+        func_800BABB8(arg0, arg1, arg2, arg3, arg4);
+        func_800B4790(arg0);
+    }
+}
