@@ -1,15 +1,69 @@
 #include "common.h"
+#include "core1/1E32FE0.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5980.h"
+#include "core2/1EB5E70.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECB9F0.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_0.s")
+typedef struct {
+    f32 cur[2];
+    f32 target[2];
+    f32 rate[2];
+    f32 timer;
+    s32 idx;
+    u8 pad20[4];
+    s32 unk24;
+    s32 unk28;
+} Blink;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_1.s")
+typedef struct {
+    f32 time;
+    u8 index;
+    f32 target;
+    f32 duration;
+} BlinkFrame;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/func_808000CC_chblink.s")
+void chblink_entrypoint_0(Blink *this, s32 arg1);
+
+void chblink_entrypoint_0(Blink *this, s32 arg1) {
+    this->unk28 = arg1;
+    this->timer = rand_fBounded(0.0f, 5.0f);
+    this->idx = rand_iBounded(0, 20);
+}
+
+s16 chblink_entrypoint_1(s32 arg0) {
+    s16 id;
+    Blink *b;
+    s32 i;
+
+    id = func_8001B668(0, sizeof(Blink));
+    b = (Blink *)func_8001B798(id);
+    b->unk24 = arg0;
+    for (i = 0; i < 2; i++) {
+        b->rate[i] = 0.0f;
+        b->target[i] = 0.0f;
+        b->cur[i] = 0.0f;
+    }
+    chblink_entrypoint_0(b, 2);
+    return id;
+}
+
+void func_808000CC_chblink(Blink *this, s32 i, f32 target, f32 duration) {
+    this->target[i] = target;
+    if (duration != 0.0f) {
+        this->rate[i] = (this->target[i] - this->cur[i]) / duration;
+    } else {
+        this->cur[i] = this->target[i];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/func_80800118_chblink.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_3.s")
+void chblink_entrypoint_3(s16 arg0) {
+    func_8001B754(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_4.s")
