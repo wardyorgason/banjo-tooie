@@ -86,6 +86,85 @@ void ncpodfixpos_entrypoint_5(NcPodFixPos *this, s32 arg1) {
     this->unk2C = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/fixpos/func_808001A8_ncpodfixpos.s")
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+void func_80103DFC(Actor *, f32 *);
+Actor *func_80106790(Unk80132ED0 *);
+void ml_vec3f_add(f32[3], f32[3]);
+void ml_vec3f_apply_scale(f32 vec[3], f32 scale);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void func_800F5BC4(s32, f32 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/fixpos/ncpodfixpos_entrypoint_6.s")
+s32 func_808001A8_ncpodfixpos(NcPodFixPos *this) {
+    f32 sp54[3];
+    s32 pad50;
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    if (this->unk2C & 1) {
+        if (func_80800000_ncpodfixpos(this->unk18, this->unk1C)) {
+            func_80103DFC(func_80106790(this->unk18), sp54);
+            if ((this->unk2C & 0x400) && this->unk42) {
+                ml_getdiff_vec3f(sp44, sp54, this->unk20);
+                ml_vec3f_apply_scale(sp44, 0.3f);
+                ml_vec3f_add(this->unk20, sp44);
+            } else {
+                ml_vec3f_copy(this->unk20, sp54);
+                this->unk42 = 1;
+            }
+        }
+        return 1;
+    }
+    if (this->unk2C & 0x40) {
+        func_800F5BC4(character_getActiveIndex(), sp38);
+        character_getCoords(character_getActiveIndex(), sp54);
+        ml_vec3f_add(sp54, sp38);
+        if ((this->unk2C & 0x400) && this->unk42) {
+            ml_getdiff_vec3f(sp2C, sp54, this->unk20);
+            ml_vec3f_apply_scale(sp2C, 0.3f);
+            ml_vec3f_add(this->unk20, sp2C);
+        } else {
+            this->unk42 = 1;
+            ml_vec3f_copy(this->unk20, sp54);
+        }
+        return 1;
+    }
+    if (this->unk2C & 0x80) {
+        return 1;
+    }
+    return 0;
+}
+
+s32 func_80110024(s32);
+void func_800F18FC(f32 *, f32 *, f32 *);
+f32 ml_normalizeAngle_f(f32);
+void _ncpod_entrypoint_8(s32, NcPodFixPos *, f32 *);
+void _ncpod_entrypoint_9(s32, f32);
+void _ncpod_entrypoint_11(s32, f32);
+
+s32 ncpodfixpos_entrypoint_6(s16 arg0, s32 arg1) {
+    NcPodFixPos *this;
+    s32 pad2C;
+    s32 sp24;
+
+    this = ncpodfixpos_entrypoint_2(arg0);
+    switch (this->unk3C) {
+        case 0:
+            break;
+        case 1:
+            sp24 = func_80110024(arg1);
+            if (func_808001A8_ncpodfixpos(this)) {
+                func_800F18FC(this->unk20, this->pos, this->rot);
+                this->rot[0] = ml_normalizeAngle_f(-this->rot[0]);
+            }
+            _ncpod_entrypoint_8(sp24, this, this->rot);
+            _ncpod_entrypoint_9(sp24, this->unk30);
+            if (this->unk30 == 40.0f) {
+                _ncpod_entrypoint_11(sp24, this->unk34);
+            }
+            break;
+    }
+    return 3;
+}
