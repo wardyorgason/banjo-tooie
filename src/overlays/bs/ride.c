@@ -13,10 +13,16 @@
 #include "ba/physics.h"
 #include "core2/1E78BF0.h"
 #include "su/baddiefind.h"
+#include "ba/fpctrl.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECA640.h"
 
 void func_800A34E4(PlayerState *, s32);
 f32 _chhandcart_entrypoint_1(s32);
 void _chflysaucer_entrypoint_0(s32, f32);
+void func_808006D0_bsride();
+void func_800F817C(s32, s32);
+f32 time_getDelta(void);
 
 extern s32 D_808009C0_bsride[];
 extern s32 D_80800A70_bsride[];
@@ -75,7 +81,27 @@ void func_8080018C_bsride(PlayerState *arg0)
     player_getCoords(arg0, (f32 *)((u8 *)arg0 + 0x16C));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_808001CC_bsride.s")
+void func_808001CC_bsride(PlayerState *self)
+{
+    s32 next_state;
+    f32 mag;
+    f32 duration;
+    f32 diff[3];
+    f32 pos[3];
+
+    next_state = 0;
+    player_getCoords(self, pos);
+    ml_getdiff_vec3f(diff, pos, &self->unk16C);
+    ml_vec3f_copy(&self->unk16C, pos);
+    mag = ml_vec3f_magnitude(diff);
+    duration = ml_map_f(mag / time_getDelta(), 0.0f, 2000.0f, 0.9f, 0.22f);
+    anctrl_setDuration(baanim_getAnimCtrlPtr(self), duration);
+    if (self->unk15C.word == 0)
+    {
+        next_state = 0x2F;
+    }
+    bs_setState(self, next_state);
+}
 
 s32 bsride_entrypoint_0(s32 arg0)
 {
@@ -150,9 +176,54 @@ s32 bsride_entrypoint_2(s32 arg0)
     return D_80800A80_bsride[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_808006D0_bsride.s")
+void func_808006D0_bsride(PlayerState *self, s32 arg1)
+{
+    self->unk160.word = arg1;
+    switch (arg1)
+    {
+        case 1:
+            _bafpctrl_entrypoint_14(self, 1);
+            func_800F817C(self->unk184, 1);
+            break;
+        case 2:
+            _bafpctrl_entrypoint_9(self, 0);
+            _bafpctrl_entrypoint_11(self, 0xF, 1);
+            _bafpctrl_entrypoint_14(self, 3);
+            baflag_set(self, 0x24);
+            break;
+        case 0:
+            _bafpctrl_entrypoint_14(self, 1);
+            _bafpctrl_entrypoint_11(self, 0xF, 0);
+            baflag_clear(self, 0x2E);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_80800798_bsride.s")
+void func_80800798_bsride(PlayerState *self)
+{
+    switch (func_8009E6EC(self))
+    {
+        case 0x28:
+            func_808000F0_bsride(self);
+            func_8009E830(self, 2);
+            break;
+        case 0x4B:
+            if (self->unk160.word == 2)
+            {
+                func_808006D0_bsride(self, 1);
+                func_8009E830(self, 2);
+            }
+            else
+            {
+                func_808006D0_bsride(self, 2);
+                func_8009E830(self, 2);
+            }
+            break;
+        default:
+            func_80099B94(self);
+            break;
+    }
+}
 
 void func_8080084C_bsride(s32 arg0)
 {
