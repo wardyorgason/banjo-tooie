@@ -32,7 +32,11 @@ u32 func_80014EC8() {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014F00.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014F38.s")
+extern s16 D_80078F60;
+
+s32 func_80014F38(void) {
+    return D_80078F60 ^ 1;
+}
 
 
 extern s16 D_80078F64;
@@ -96,7 +100,9 @@ void func_80015410()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001546C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001559C.s")
+void func_8001559C(s32 arg0) {
+    osViBlack(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800155BC.s")
 
@@ -128,7 +134,11 @@ void set_widescreen(s32 enabled) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015828.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015860.s")
+extern s16 D_80079778[];
+
+void func_80015860(s32 arg0) {
+    D_80079778[arg0] = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015878.s")
 
@@ -140,7 +150,12 @@ void set_widescreen(s32 enabled) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015B34.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015CC0.s")
+void func_80015CC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    *(s32 *)arg1 = *(s16 *)(arg0 + 4);
+    *(s32 *)arg2 = *(s16 *)(arg0 + 6);
+    *(s32 *)arg3 = *(s16 *)(arg0 + 8);
+    *(s32 *)arg4 = *(s16 *)(arg0 + 0xA);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015CE8.s")
 

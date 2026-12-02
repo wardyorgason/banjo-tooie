@@ -1,8 +1,76 @@
 #include "common.h"
+#include "memory.h"
+#include "core1/heap.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2910.s")
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 pad5[0x13];
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ u8 pad19[0x13];
+    /* 0x2C */ s16 r;
+    /* 0x2E */ s16 g;
+    /* 0x30 */ s16 b;
+    /* 0x32 */ s16 a;
+} Struct_8012B320;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2970.s")
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 unkF;
+} Struct_8011B530;
+
+typedef struct {
+    s16 *unk0;
+    s32 unk4;
+} Struct_8012B360;
+
+extern Struct_8012B320 D_8012B320;
+extern Struct_8011B530 D_8011B530[];
+extern Struct_8012B360 D_8012B360;
+
+s32 map_getCurrent(void);
+
+void func_800D2910(s32, u8 *);
+
+void func_800D2910(s32 arg0, u8 *arg1)
+{
+    u8 *base;
+    u8 *p;
+    s32 idx;
+
+    base = (u8 *)&D_8012B320;
+    idx = arg0 * 20;
+    p = base + idx;
+    p[4] = 1;
+    *(s16 *)(p + 6) = arg1[0xC];
+    *(s16 *)(p + 8) = arg1[0xD];
+    *(s16 *)(p + 0xA) = arg1[0xE];
+    *(s16 *)(p + 0xC) = arg1[0xF];
+    *(f32 *)(p + 0x10) = *(f32 *)(arg1 + 4);
+    *(f32 *)(p + 0x14) = *(f32 *)(arg1 + 8);
+    base[0] = base[0] + 1;
+}
+
+void func_800D2970(void)
+{
+    u8 *b;
+
+    b = (u8 *)&D_8012B320;
+    b[0x18] = 0;
+    b[0x4] = 0;
+    b[0x1] = 0;
+    b[0x0] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D298C.s")
 
@@ -10,12 +78,29 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2C54.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2CC4.s")
+void func_800D2CC4(void)
+{
+    D_8012B320.unk1 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2CD0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2E4C.s")
+void func_800D2E4C(void)
+{
+    if (D_8012B360.unk0 != NULL)
+    {
+        heap_free(D_8012B360.unk0);
+        D_8012B360.unk0 = NULL;
+    }
+    D_8012B360.unk4 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2E90.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2EE4.s")
+void func_800D2EE4(void)
+{
+    if (D_8012B360.unk0 != NULL)
+    {
+        D_8012B360.unk0 = defrag(D_8012B360.unk0);
+    }
+}
