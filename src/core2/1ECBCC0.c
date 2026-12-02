@@ -76,27 +76,71 @@ void ml_vec4i_copy(s32 dst[4], s32 src[4]) {
     dst[3] = src[3];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2EA0.s")
+void func_800F2EA0(u8* arg0, u8* arg1) {
+    arg0[0] = arg1[0];
+    arg0[1] = arg1[1];
+    arg0[2] = arg1[2];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2EBC.s")
+void func_800F2EBC(u8* arg0, u8* arg1) {
+    arg0[0] = arg1[0];
+    arg0[1] = arg1[1];
+    arg0[2] = arg1[2];
+    arg0[3] = arg1[3];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2EE0.s")
+void func_800F2EE0(s32* arg0, u8* arg1) {
+    arg0[0] = arg1[0];
+    arg0[1] = arg1[1];
+    arg0[2] = arg1[2];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2EFC.s")
+void func_800F2EFC(s32* arg0, u8* arg1) {
+    arg0[0] = arg1[0];
+    arg0[1] = arg1[1];
+    arg0[2] = arg1[2];
+    arg0[3] = arg1[3];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2F20.s")
+void func_800F2F20(u8* arg0, s32* arg1) {
+    arg0[0] = arg1[0];
+    arg0[1] = arg1[1];
+    arg0[2] = arg1[2];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2F3C.s")
+void func_800F2F3C(u8* arg0, s32* arg1) {
+    arg0[0] = arg1[0];
+    arg0[1] = arg1[1];
+    arg0[2] = arg1[2];
+    arg0[3] = arg1[3];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2F60.s")
+void func_800F2F60(s32* arg0, s32* arg1, f32 arg2) {
+    arg0[0] = arg1[0] * arg2;
+    arg0[1] = arg1[1] * arg2;
+    arg0[2] = arg1[2] * arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2FD0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F31DC.s")
+void func_800F31DC(s32* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0[0] = arg1;
+    arg0[1] = arg2;
+    arg0[2] = arg3;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F31EC.s")
+void func_800F31EC(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0[0] = arg1;
+    arg0[1] = arg2;
+    arg0[2] = arg3;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F31FC.s")
+void func_800F31FC(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    arg0[0] = arg1;
+    arg0[1] = arg2;
+    arg0[2] = arg3;
+    arg0[3] = arg4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3214.s")
 
