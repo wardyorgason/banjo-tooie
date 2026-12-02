@@ -1,4 +1,8 @@
+/* The header declares func_800D035C(s16); the function really takes a full int. */
+#define func_800D035C func_800D035C_s16
 #include "core2/1EA9160.h"
+#undef func_800D035C
+s32 func_800D035C(CollectableId);
 
 typedef struct {
     u8 unk0;
@@ -127,7 +131,29 @@ s32 collectable_getSpecialColorIdx(s32 arg0, CollectableId arg1)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800CF9E4.s")
+typedef struct {
+    s16 itemFlag;
+    s16 itemType;
+    f32 unk4[2];
+    u8 rgb[3];
+    u8 unkF;
+} GlowingItemColor;
+
+void func_800CF9E4(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 idx;
+    u32 color[3];
+    s32 i;
+
+    idx = collectable_getSpecialColorIdx(arg0, arg1);
+    for (i = 0; i < 3; i++)
+    {
+        color[i] = ((GlowingItemColor*)D_8011AE74)[idx].rgb[i];
+    }
+    func_800C8D4C(arg2, ((GlowingItemColor*)D_8011AE74)[idx].unk4);
+    func_800C8E84(arg2, color);
+    func_800C8F64(arg2, ((GlowingItemColor*)D_8011AE74)[idx].unkF);
+}
 
 s32 collectable_getSpecialColorIdx_DUPE(s32 arg0, CollectableId arg1)
 {
@@ -313,7 +339,14 @@ s32 collectable_getTotalInLevel(CollectableId itemType, s32 Level)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800CFFBC.s")
+s32 func_800CFFBC(s32 arg0, CollectableId arg1)
+{
+    if ((arg0 >= collectable_getStartIdx(arg1)) && (collectable_getTotalCount(arg1) >= arg0))
+    {
+        return 1;
+    }
+    return 0;
+}
 
 s32 collectable_getCollectedInLevel(CollectableId arg0, s32 arg1)
 {
@@ -419,16 +452,91 @@ s32 collectable_getCollectedInLevel(CollectableId arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D035C.s")
-
-void func_800D046C(s32 arg0, s32 arg1, CollectableId arg2)
+s32 func_800D035C(CollectableId arg0)
 {
-    func_800DAC78(arg0, collectable_getCollectedFlag(arg1, arg2));
+    s32 var_a0;
+    s32 idx;
+    s32 count;
+
+    count = 0;
+    if (arg0 == TYPE_6_NOTE)
+    {
+        idx = collectable_getStartIdx(arg0);
+        while (collectable_getTotalCount(arg0) >= idx)
+        {
+            if (collectable_isCollected(idx, arg0) != 0)
+            {
+                if (D_8011AD08[idx * 2 - 1] != 0)
+                {
+                    var_a0 = 0x1DA;
+                }
+                else
+                {
+                    var_a0 = 0x1D9;
+                }
+                count += _chnests_entrypoint_13(var_a0);
+            }
+            idx++;
+        }
+    }
+    else
+    {
+        idx = collectable_getStartIdx(arg0);
+        while (collectable_getTotalCount(arg0) >= idx)
+        {
+            if (collectable_isCollected(idx, arg0) != 0)
+            {
+                count++;
+            }
+            idx++;
+        }
+    }
+    return count;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D04A0.s")
+s32 func_800D046C(s32 arg0, s32 arg1, CollectableId arg2)
+{
+    return func_800DAC78(arg0, collectable_getCollectedFlag(arg1, arg2));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D053C.s")
+s32 func_800D04A0(s32 arg0, CollectableId arg1)
+{
+    s32 idx;
+    s32 count;
+
+    count = 0;
+    idx = collectable_getStartIdx(arg1);
+    while (collectable_getTotalCount(arg1) >= idx)
+    {
+        if (func_800D046C(arg0, idx, arg1) == 1)
+        {
+            count++;
+        }
+        idx++;
+    }
+    return count;
+}
+
+typedef struct {
+    s16 spawnMap;
+    s16 unk2;
+    s32 unk4[4];
+} UnkD_8012B190;
+extern UnkD_8012B190 D_8012B190[];
+
+void func_800D053C(u32 arg0, u32 arg1)
+{
+    s32 temp_v0;
+
+    if (arg1 == TYPE_1_JIGGY)
+    {
+        temp_v0 = collectable_getJiggyLevelIdx(arg0);
+        if (temp_v0 != -1)
+        {
+            D_8012B190[temp_v0].spawnMap = map_getCurrent();
+        }
+    }
+}
 
 void func_800D0594(s32 arg0, CollectableId arg1, s16 arg2)
 {
@@ -513,7 +621,19 @@ s32 func_800D06D4(s32 itemIndex, CollectableId itemType)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D0778.s")
+void func_800D0778(s32 arg0, s32 arg1, f32* arg2)
+{
+    s32 temp_v0;
+
+    if (arg1 == TYPE_1_JIGGY)
+    {
+        temp_v0 = collectable_getJiggyLevelIdx(arg0);
+        if (temp_v0 != -1)
+        {
+            ml_vec3f_copy(D_8012B180[temp_v0].coords, arg2);
+        }
+    }
+}
 
 void collectable_getJiggyCoords(s32 itemIndex, CollectableId arg1, f32* arg2)
 {
@@ -638,7 +758,17 @@ s32 collectable_getCollectedFlag(s32 arg0, CollectableId itemType)
     return D_8011AF04[itemType] + arg0 - 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_isSpawned.s")
+s32 collectable_isSpawned(s32 arg0, CollectableId itemType)
+{
+    s32 temp_v0;
+
+    temp_v0 = collectable_getSpawnFlag(arg0, itemType);
+    if (temp_v0 == 0)
+    {
+        return 1;
+    }
+    return (flag_getValue(temp_v0) || _glcutDll_entrypoint_20() || func_800D395C()) ? 1 : 0;
+}
 
 void collectable_setSpawnedTrue(s32 arg0, CollectableId itemType)
 {
@@ -662,9 +792,39 @@ void collectable_setSpawnedFalse(s32 arg0, CollectableId itemType)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_isCollected.s")
+s32 collectable_isCollected(s32 arg0, CollectableId itemType)
+{
+    s32 temp_v0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_collectItem.s")
+    temp_v0 = collectable_getCollectedFlag(arg0, itemType);
+    if (temp_v0 == 0)
+    {
+        return -1;
+    }
+    return (flag_getValue(temp_v0) || _glcutDll_entrypoint_20() || func_800D395C()) ? 1 : 0;
+}
+
+void collectable_collectItem(s32 arg0, CollectableId itemType)
+{
+    s32 temp_v0;
+
+    temp_v0 = collectable_getCollectedFlag(arg0, itemType);
+    if (temp_v0 != 0)
+    {
+        flag_setValueTrue(temp_v0);
+        switch (itemType)
+        {
+        case TYPE_6_NOTE:
+            func_800D24E8(0xD0, func_800D035C(TYPE_6_NOTE), 0);
+            break;
+        case TYPE_1_JIGGY:
+            func_800D24E8(0xD6, func_800D035C(TYPE_1_JIGGY), 0);
+        case TYPE_0_JINJO:
+            func_80101238(0xB7, (arg0 << 0x10) | (itemType & 0xFFFF));
+            break;
+        }
+    }
+}
 
 void func_800D0C78(s32 arg0, CollectableId itemType, u32 arg2)
 {
@@ -799,9 +959,43 @@ void collectable_spawnItem(u32 itemIndex, CollectableId itemType, f32* spawnCoor
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D10D4.s")
+Unk80132ED0* func_800D10D4(s32 arg0, CollectableId arg1, f32* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    s32 pad[1];
+    f32 sp20[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D119C.s")
+    if (collectable_isSpawned(arg0, arg1) != 0)
+    {
+        return NULL;
+    }
+    if (collectable_isCollected(arg0, arg1) != 0)
+    {
+        return NULL;
+    }
+    collectable_setSpawnedTrue(arg0, arg1);
+    func_800D053C(arg0, arg1);
+    if (arg2 != NULL)
+    {
+        return collectable_itemSetup((arg0 << 0x10) | (arg1 & 0xFFFF), arg2, arg3, arg4);
+    }
+    collectable_getJiggyCoords(arg0, arg1, sp20);
+    return collectable_itemSetup((arg0 << 0x10) | (arg1 & 0xFFFF), sp20, arg3, arg4);
+}
+
+void func_800FFA88(Unk80132ED0*);
+
+void func_800D119C(s32 arg0, CollectableId arg1)
+{
+    if ((collectable_isCollected(arg0, arg1) == 0) && (collectable_isSpawned(arg0, arg1) != 0))
+    {
+        if (arg1 == TYPE_1_JIGGY)
+        {
+            func_800FFA88((Unk80132ED0*)func_800D0634(arg0, TYPE_1_JIGGY));
+            func_800D05E4(arg0, TYPE_1_JIGGY, NULL);
+        }
+        collectable_setSpawnedFalse(arg0, arg1);
+    }
+}
 
 void func_800D1218(s32 arg0, CollectableId arg1, f32* arg2)
 {
@@ -829,7 +1023,23 @@ void func_800D1254(s32 arg0, CollectableId arg1, f32* arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D129C.s")
+s32 func_800D129C(u32 arg0)
+{
+    s32 idx;
+    s32 count;
+
+    count = 0;
+    idx = collectable_getStartIdx(TYPE_0_JINJO);
+    while (collectable_getTotalCount(TYPE_0_JINJO) >= idx)
+    {
+        if (arg0 == D_8011AB40[idx - 1].color)
+        {
+            count++;
+        }
+        idx++;
+    }
+    return count;
+}
 
 s32 collectable_getNumJinjoCollectedColor(s32 JinjoColor)
 {
@@ -851,4 +1061,21 @@ s32 collectable_getNumJinjoCollectedColor(s32 JinjoColor)
     return var_s2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D13E8.s")
+s32 func_800D13E8(s32 arg0, s32 arg1)
+{
+    s32 idx;
+
+    if (arg0 == TYPE_6_NOTE)
+    {
+        idx = collectable_getStartIdx(arg0);
+        while (collectable_getTotalCount(arg0) >= idx)
+        {
+            if (arg1 == D_8011AD08[idx * 2 - 2])
+            {
+                return idx - 1;
+            }
+            idx++;
+        }
+    }
+    return 0;
+}
