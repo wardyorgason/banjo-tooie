@@ -17,9 +17,12 @@ typedef struct {
     u8 pad0[0x48];
     Struct_80091E20 *unk48;
     u8 *unk4C;
+    u8 pad50[0x134];
+    s32 unk184;
 } PlayerState_80091E20;
 
 void func_80091E48(PlayerState_80091E20 *arg0, s32 arg1);
+void func_80091F74();
 s32 func_80091FE4(void);
 int func_800DB9B0(void);
 
@@ -72,7 +75,19 @@ void func_80091F30(PlayerState_80091E20 *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B700/func_80091F74.s")
+void func_80091F74(PlayerState_80091E20 *arg0, s32 arg1)
+{
+    if (arg1 == 3) {
+        if (func_800F8B70()) {
+            return;
+        }
+        func_800F9104(1);
+        if (!func_80101238(0x96, arg0->unk184)) {
+            func_800A05DC(arg0);
+        }
+    }
+    *arg0->unk4C = arg1;
+}
 
 s32 func_80091FE4(void) {
     return func_800DB9B0() == 0;
