@@ -50,6 +50,15 @@ void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+s32 func_8010FFD0(s32);
+void func_80113640(CamState *, f32 *, f32 *);
+void func_8010FE14(s32, f32 *, f32 *);
+s32 func_8010FF80(s32);
+void func_800CA3A4(s32, f32);
+s32 func_80110898(CamState *self);
+void func_80111A98(CamState *self);
+void func_80111ABC(CamState *self, f32 *arg1);
+void func_80111A38(CamState *self, f32 *arg1, f32 *arg2);
 void func_800A4EFC(PlayerState *, f32);
 void _ncbastring_entrypoint_4(PlayerState *);
 s32 func_801106A0(CamState *self);
@@ -193,7 +202,19 @@ void func_80110928(CamState *self) {
     func_80110970(self, ml_normalizeAngle_f(sp1C[1] + 180.0f));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110970.s")
+void func_80110970(CamState *self, f32 arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (self->unk6C == 8 || self->unk6C == 0x11 || self->unk6C == 0x13 || self->unk6C == 2) {
+        character_getCoords(self->unk68, sp34);
+        sp34[1] += 100.0f;
+        ml_vec3f_assign_value(sp28, 0.0f, arg1, 0.0f);
+        func_8010FE14(self->unk64, sp34, sp28);
+        func_800CA3A4(func_8010FF80(self->unk64), 300.0f);
+        func_801108A0((PlayerState *)self);
+    }
+}
 
 void func_80110A24(PlayerState *self, f32 *arg1, f32 *arg2) {
     f32 sp1C[3];
@@ -427,7 +448,23 @@ void func_80111ABC(CamState *self, f32 *arg1) {
     ml_vec3f_copy(self->unk34 + 0x1A, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111AE0.s")
+void func_80111AE0(CamState *self, f32 *arg1) {
+    f32 sp24[3];
+    s32 sp20;
+
+    sp20 = func_80110898(self);
+    func_801107F0(self, sp24);
+    if (func_8010FFD0(sp20)) {
+        ml_vec3f_clear(self->unk34 + 9);
+        func_80113640(self, sp24, arg1);
+        func_80110770(self, arg1);
+    } else {
+        func_80111A98(self);
+        func_80111ABC(self, arg1);
+        func_80111A38(self, arg1, sp24);
+        func_80110770(self, sp24);
+    }
+}
 
 void func_80111B8C(CamState *self, f32 arg1, f32 arg2) {
     PlayerState *ps;
@@ -462,4 +499,17 @@ void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111FD4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801120CC.s")
+void func_801120CC(CamState *self, f32 arg1, f32 arg2, f32 arg3) {
+    PlayerState *ps;
+    f32 mod;
+
+    ps = character_getPlayerStateBounded(func_80110840(self));
+    if (ps) {
+        mod = player_getSpeedModifier(ps);
+    } else {
+        mod = 1.0f;
+    }
+    self->unk34[31] = arg1 * mod;
+    self->unk34[32] = arg2 * mod;
+    self->unk34[33] = arg3 * mod;
+}
