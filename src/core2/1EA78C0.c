@@ -21,8 +21,8 @@ typedef struct {
     /* 0x0C */ f32 unkC;
     /* 0x10 */ s16 unk10;
     /* 0x12 */ s8 unk12;
-    /* 0x13 */ s8 unk13;
-    /* 0x14 */ s8 unk14;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ u8 unk14;
     /* 0x15 */ s8 unk15;
     /* 0x16 */ s8 unk16;
     /* 0x17 */ u8 pad17;
@@ -114,6 +114,7 @@ s32 func_800CF580(void);
 s32 func_800A16A4(void);
 void func_800CF160(f32 arg0, s32 arg1);
 void func_800CF184(void);
+void func_800CEC94(Struct1EA78C0* arg0, s32 arg1, s32 arg2);
 void func_800DAB8C(void*, s32);
 void func_800BE52C(s16**, s16**);
 s32 func_800E9DD4(s16*);
@@ -221,7 +222,56 @@ s32 func_800CE59C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CE628.s")
+void func_800CE628(void)
+{
+    s32 idx;
+    f32 delta;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+    s32 i;
+    Struct1EA78C0* p;
+    s32 ok;
+    Struct8011AA30* t;
+    s32 cb;
+    s32 arg;
+
+    if (func_800EA09C() != 2) {
+        return;
+    }
+    idx = character_getActiveIndex();
+    delta = func_800D9004();
+    a = func_800DB9B0();
+    b = func_800F6D24(idx);
+    c = func_800F8004(idx);
+    d = func_800F68B8(idx);
+    for (i = 0, t = D_8011AA30; i != 9; i++, t++) {
+        p = func_800CE3E0(i);
+        ok = func_800CE59C(i, a, b, c, d);
+        if (p->unk12 > 0 && !p->unk13 && !p->unk14 && ok) {
+            p->unk4 = p->unk0;
+            p->unk8 = p->unkA;
+            p->unk0 -= delta;
+            if (p->unk0 < 0.0f) {
+                p->unk0 = 0.0f;
+                if (p->unk18 != 0) {
+                    cb = p->unk18;
+                    arg = p->unk1C;
+                    p->unk18 = 0;
+                    p->unk1C = 0;
+                    ((void (*)(s32, s32))cb)(i, arg);
+                }
+                p->unk12 = 0;
+            }
+            func_800CE49C(p, i, 1);
+        }
+        if (t->unk2) {
+            func_800CEC94(p, i, ok);
+        }
+        p->unk14 = 0;
+    }
+}
 
 void func_800CE7DC(void)
 {
