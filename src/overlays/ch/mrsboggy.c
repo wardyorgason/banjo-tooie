@@ -3,6 +3,15 @@
 #include "ca/pod.h"
 #include "gc/dialogcamera.h"
 #include "core2/1EB3750.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDED00.h"
+#include "su/baddiedialog.h"
+
+extern s32 D_80800A20_chmrsboggy;
+extern f32 D_80800A80_chmrsboggy[];
+extern s32 D_80800B30_chmrsboggy;
+void func_80105BAC(Actor*);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x28];
@@ -17,7 +26,19 @@ ActorData* chmrsboggy_entrypoint_0()
 {
     return &D_80800AD8_chmrsboggy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_8080000C_chmrsboggy.s")
+void func_8080000C_chmrsboggy(Actor* arg0)
+{
+    if (func_800DA980(0x8C, 3) == 3) {
+        if (flag_getValue(0x1CD)) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        flag_setValueFalse(0x8B);
+        func_80102424(arg0, 6);
+    }
+    func_80105A9C(arg0, 350.0f);
+    func_80105BAC(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_80800088_chmrsboggy.s")
 
@@ -71,11 +92,55 @@ void func_80800790_chmrsboggy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_808007CC_chmrsboggy.s")
+void func_808007CC_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (((MrsBoggyLocal*)arg0)->unk28) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x12, 0);
+    case 1:
+    case 3:
+        _capod_entrypoint_8(1);
+        ((MrsBoggyLocal*)arg0)->unk28 = 2;
+        _gcdialogcamera_entrypoint_3(D_80800A80_chmrsboggy, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_80800878_chmrsboggy.s")
+void func_80800878_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2, Unk80132ED0* arg3)
+{
+    if (arg3 == NULL) {
+        arg3 = arg0->unk0;
+    }
+    switch (((MrsBoggyLocal*)arg0)->unk28) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x12, arg2);
+    case 2:
+    case 3:
+        ((MrsBoggyLocal*)arg0)->unk28 = 1;
+    case 1:
+        _capod_entrypoint_6(arg3, arg1, arg2);
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_80800910_chmrsboggy.s")
+void func_80800910_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (((MrsBoggyLocal*)arg0)->unk28) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x12, arg2);
+    case 1:
+    case 2:
+        ((MrsBoggyLocal*)arg0)->unk28 = 1;
+    case 3:
+        _capod_entrypoint_20(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 s32 func_80800990_chmrsboggy(void)
 {
