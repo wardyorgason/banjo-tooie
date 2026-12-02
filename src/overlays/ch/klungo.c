@@ -1,5 +1,27 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x48];
+    u8 unk48;
+} KlungoMem;
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} Klungo24;
+
+void *actor_getAdditionalMem(Actor *, u32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+void _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+s8 _subaddieaudioloop_entrypoint_3(u8);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void _susubgame_entrypoint_4(Actor *, void *);
+void func_80105230(Actor *, void *);
+extern s32 D_80803D18_chklungo[];
+extern u32 D_80803C98_chklungo[];
+extern u32 D_80803CA8_chklungo[];
+extern u8 D_80803D38_chklungo[];
+
 extern ActorData D_80803B6C_chklungo;
 ActorData* chklungo_entrypoint_0()
 {
@@ -45,7 +67,9 @@ ActorData* chklungo_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802480_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802558_chklungo.s")
+void func_80802558_chklungo(Actor *arg0) {
+    _susubgame_entrypoint_4(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802588_chklungo.s")
 
@@ -59,9 +83,13 @@ ActorData* chklungo_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802864_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808028E8_chklungo.s")
+void func_808028E8_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803C98_chklungo, 0.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802914_chklungo.s")
+void func_80802914_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803CA8_chklungo, 0.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802940_chklungo.s")
 
@@ -73,11 +101,16 @@ ActorData* chklungo_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802DF4_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802F30_chklungo.s")
+void func_80802F30_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803D18_chklungo);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802F58_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802FCC_chklungo.s")
+void func_80802FCC_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk48 = _subaddieaudioloop_entrypoint_3(mem->unk48);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803000_chklungo.s")
 
@@ -85,13 +118,20 @@ ActorData* chklungo_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808030A4_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803158_chklungo.s")
+void func_80803158_chklungo(Actor *arg0, u32 arg1, u32 arg2) {
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xAB);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080318C_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808031E4_chklungo.s")
+f32 func_808031E4_chklungo(Klungo24 *arg0) {
+    f32 t = arg0->unk24 / 300.0f;
+    return 400.0f * t;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803208_chklungo.s")
+void func_80803208_chklungo(Actor *arg0) {
+    func_80105230(arg0, D_80803D38_chklungo);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080322C_chklungo.s")
 
