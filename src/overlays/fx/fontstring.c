@@ -1,11 +1,43 @@
 #include "fx/fontstring.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/fontstring/func_80800000_fxfontstring.s")
+char *func_80800000_fxfontstring(char *s) {
+    while (*s != 0) {
+        s++;
+    }
+    return s;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/fontstring/fxfontstring_entrypoint_0.s")
+void fxfontstring_entrypoint_0(char *s, s32 arg1) {
+    s = func_80800000_fxfontstring(s);
+    *s++ = 0xFD;
+    *s++ = arg1 ? 0x68 : 0x6C;
+    *s = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/fontstring/fxfontstring_entrypoint_1.s")
+void fxfontstring_entrypoint_1(char *s, s32 arg1) {
+    s32 v;
+
+    s = func_80800000_fxfontstring(s);
+    *s++ = 0xFD;
+    *s++ = 0x61;
+    if (arg1 <= 0) {
+        *s = 1;
+    } else {
+        v = (arg1 > 0xFF) ? 0xFF : arg1;
+        *s = v;
+    }
+    s++;
+    *s = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/fontstring/fxfontstring_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/fontstring/fxfontstring_entrypoint_3.s")
+void fxfontstring_entrypoint_3(char *s, s32 arg1, s32 arg2) {
+    s = func_80800000_fxfontstring(s);
+    s[0] = 0xFD;
+    s[1] = 0x69;
+    s[2] = arg1 & 0xFF;
+    s[3] = (arg1 >> 8) & 0xFF;
+    s[4] = arg2 + 1;
+    s[5] = 0;
+}
