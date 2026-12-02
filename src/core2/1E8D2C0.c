@@ -30,7 +30,19 @@ void func_800B4290(s16 *arg0)
     arg0[0] = arg0[1];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B42A0.s")
+void *func_800B42A0(void *arg0, s16 *arg1)
+{
+    s16 temp;
+    void *result;
+
+    temp = *arg1;
+    if (temp != 0) {
+        result = func_800B39D0(arg0, temp);
+    } else {
+        result = (void *)0;
+    }
+    return result;
+}
 
 void func_800B42DC(void* arg0) 
 {
