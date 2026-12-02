@@ -1,5 +1,8 @@
 #include "core2/1E76880.h"
 #include "ba/yaw.h"
+#include "ba/stick.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECB9F0.h"
 
 typedef struct ba_unknown_FC_s {
     s32 unk0;
@@ -24,7 +27,21 @@ void func_8009CFD8(PlayerState *self, f32 arg1)
     self->unkFC->unk4 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76880/func_8009CFE8.s")
+extern f32 D_80125350;
+
+void func_8009CFE8(PlayerState *self)
+{
+    f32 x;
+    f32 t;
+
+    x = bastick_getX(self);
+    if (D_80125350 < mlAbsF(x)) {
+        t = func_800F1344(x, 0.0f, 1.0f, 1.0f, 6.0f);
+    } else {
+        t = 0.0f;
+    }
+    yaw_setIdeal(self, yaw_getIdeal(self) + t);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76880/func_8009D088.s")
 
