@@ -48,4 +48,3 @@ void subaddiepalette_entrypoint_4(Actor *arg0, SuBaddiePalette *arg1)
         arg1->unk6++;
     }
 }
-
