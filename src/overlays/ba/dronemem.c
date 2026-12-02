@@ -1,9 +1,17 @@
 #include "ba/dronemem.h"
+#include "core1/heap.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/dronemem/badronemem_entrypoint_0.s")
+void badronemem_entrypoint_0(PlayerState *self, s32 size) {
+    self->unk18C = (s32)heap_alloc(size);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/dronemem/badronemem_entrypoint_1.s")
+void badronemem_entrypoint_1(PlayerState *self) {
+    heap_free((void *)self->unk18C);
+    self->unk18C = 0;
+}
 
 void badronemem_entrypoint_2(s32 arg0) {}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/dronemem/badronemem_entrypoint_3.s")
+void badronemem_entrypoint_3(PlayerState *self) {
+    self->unk18C = 0;
+}
