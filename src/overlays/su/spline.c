@@ -28,7 +28,9 @@ void suspline_entrypoint_8(void *arg0, f32 arg1) {
     *(f32 *)((u8 *)arg0 + 0x58) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_9.s")
+void suspline_entrypoint_9(void *arg0, f32 arg1) {
+    *(f32 *)((u8 *)arg0 + 0x5C) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_10.s")
 
