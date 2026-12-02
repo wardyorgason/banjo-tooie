@@ -566,7 +566,9 @@ typedef struct player_state_s {
     u8* unk64;
     /* 0x68 */ BaCursor* cursor;
 	struct ba_unknown_6C_s* unk6C;
-	u8 pad70[0x10];
+	u8 pad70[0x8];
+    /* 0x78 */ struct ba_unknown_78_s { f32 unk0; u8 unk4; } *unk78;
+	u8 pad7C[0x4];
     /* 0x80 */ struct ba_flag_s *flag;
     u8 pad84[0x8];
     /* 0x8C */ struct ba_unknown_8C_s* unk8C;
