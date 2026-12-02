@@ -1,13 +1,20 @@
 #include "common.h"
 
-extern void (*D_80800230_glglobaldata[2])(s32 *, s32 *);
+#include "memory.h"
+
+typedef void (*GlGlobalDataFunc)(s32 *, void **);
+extern GlGlobalDataFunc D_80800230_glglobaldata[];
+extern GlGlobalDataFunc D_80800238_glglobaldata[];
+void _glcrc_entrypoint_0(u8 *, s32);
+void glglobaldata_entrypoint_4(u8 *arg0);
+void func_80800124_glglobaldata(u8 *arg0, s32 *arg1);
 
 void glglobaldata_entrypoint_0(void)
 {
     s32 total;
     s32 i;
     s32 size;
-    s32 sp38;
+    void *sp38;
 
     total = 1;
     for (i = 0; i < 2; i++) {
@@ -21,7 +28,20 @@ s32 glglobaldata_entrypoint_1(u8 *arg0)
     return arg0[0] == 8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/obaldata/glglobaldata_entrypoint_2.s")
+void glglobaldata_entrypoint_2(u8 *arg0)
+{
+    s32 i;
+    s32 offset;
+    s32 size;
+    void *ptr;
+
+    offset = 1;
+    for (i = 0; i < 2; i++) {
+        D_80800230_glglobaldata[i](&size, &ptr);
+        rare_memcpy(ptr, arg0 + offset, size);
+        offset += size;
+    }
+}
 
 void func_80800124_glglobaldata(u8 *arg0, s32 *arg1)
 {
@@ -29,7 +49,23 @@ void func_80800124_glglobaldata(u8 *arg0, s32 *arg1)
     (*arg1)++;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/obaldata/glglobaldata_entrypoint_3.s")
+void glglobaldata_entrypoint_3(u8 *arg0)
+{
+    s32 i;
+    s32 offset;
+    s32 size;
+    void *ptr;
+
+    glglobaldata_entrypoint_4(arg0);
+    offset = 0;
+    func_80800124_glglobaldata(arg0, &offset);
+    for (i = 0; i < 2; i++) {
+        D_80800230_glglobaldata[i](&size, &ptr);
+        rare_memcpy(arg0 + offset, ptr, size);
+        offset += size;
+    }
+    _glcrc_entrypoint_0(arg0, 0x80);
+}
 
 void glglobaldata_entrypoint_4(u8 *arg0)
 {
