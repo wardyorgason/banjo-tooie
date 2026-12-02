@@ -34,7 +34,7 @@ void _ncbatarget_entrypoint_5(CamState *);
 void func_80110970(CamState *, f32);
 void func_8011539C(PlayerState *);
 void func_80115D08(PlayerState *, f32, f32, f32, f32);
-s32 func_80110E00(CamState *);
+s32 func_80110E00();
 void func_80110280(CamState *);
 s32 func_801138A0(CamState *);
 void func_801138F4(CamState *);
@@ -50,6 +50,13 @@ void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+void func_80114D98(CamState *);
+f32 func_80115E88(CamState *);
+s32 func_801111D0(CamState *, f32);
+s32 func_80111198(CamState *self, f32 arg1);
+s32 func_80111154(CamState *self, f32 arg1);
+f32 func_801112B0(CamState *self);
+void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4);
 s32 func_8011329C(CamState *);
 void func_80111C04(CamState *self);
 void func_8011106C(CamState *self, f32 *arg1);
@@ -84,7 +91,7 @@ typedef struct {
     void (*unk4)();
     void (*unk8)();
     s16 unkC;
-    u8 padE[2];
+    s16 unkE;
 } Struct801247A0;
 
 extern Struct801247A0 D_801247A0[];
@@ -358,7 +365,29 @@ void func_80110DE0()
     func_80115478();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110E00.s")
+s32 func_80110E00(self, arg1)
+    CamState *self;
+    s32 arg1;
+{
+    func_80114D98(self);
+    switch (arg1) {
+        case 2:
+            switch (D_801247A0[self->unk6C].unkE) {
+                case 1:
+                    func_80111198(self, func_800F5AE0(self->unk68));
+                    break;
+                case 2:
+                    func_80111198(self, func_80115E88(self));
+                    break;
+            }
+            return func_80111154(self, func_801112B0(self) + 180.0f);
+        case 0:
+            return func_801111D0(self, -45.0f);
+        case 1:
+            return func_801111D0(self, 45.0f);
+    }
+    return 0;
+}
 
 s32 func_80110EFC(CamState *self) {
     if (D_801247A0[self->unk6C].unkC) {
@@ -622,7 +651,32 @@ void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
     func_80111E88(arg1[1], &arg2[1], (f32 *)arg4, self->unk34[12], self->unk34[13]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111FD4.s")
+s32 func_80111FD4(CamState *self, f32 *arg1) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 sp2C;
+
+    sp2C = func_80110898(self);
+    func_801107F0(self, sp3C);
+    if (func_8010FFD0(sp2C)) {
+        self->unk34[30] = 0.0f;
+        func_80113640(self, sp3C, arg1);
+        func_80110770(self, arg1);
+        return 0;
+    }
+    func_80111A98(self);
+    func_80111ABC(self, arg1);
+    func_80111F70(self, arg1, sp3C, (s32)(self->unk34 + 30), (s32)(self->unk34 + 34));
+    func_8011106C(self, sp30);
+    ml_vec3f_add(sp3C, sp30);
+    func_80110770(self, sp3C);
+    if (func_8011329C(self)) {
+        func_80111C04(self);
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 void func_801120CC(CamState *self, f32 arg1, f32 arg2, f32 arg3) {
     PlayerState *ps;
