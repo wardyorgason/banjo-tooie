@@ -9,6 +9,11 @@ void func_800B9B50(unkStruct800BA198 *, s32);
 f32 rand_fBounded(f32, f32);
 s32 func_800B5698(s16 *);
 void func_800BA54C(unkStruct800BA198 *, s32);
+void *heap_alloc(s32 size);
+void rare_memset(void *dst, u8 value, int length);
+void func_800BA4C4(unkStruct800BA198 *, f32);
+void func_800BA554(unkStruct800BA198 *, f32, f32);
+void func_800BA894(unkStruct800BA198 *, f32, f32);
 
 void ml_vec3s_assign_value(s16 *dst, s16 arg1, s16 arg2, s16 arg3);
 

@@ -32,7 +32,8 @@ typedef struct {
     s16 unk40[3];
     s16 unk46[3];
     s16 unk4C[3];
-    u8 pad52[0x54 - 0x52];
+    u8 unk52;
+    u8 unk53;
     f32 unk54;
     f32 unk58;
     f32 unk5C;
@@ -40,8 +41,10 @@ typedef struct {
     f32 unk6C[3];
     f32 unk78;
     f32 unk7C;
-    u8 pad80[0x83 - 0x80];
-    s8 unk83;
+    u8 unk80;
+    u8 unk81;
+    u8 unk82;
+    u8 unk83;
     s16 unk84;
     s16 unk86;
     s32 unk88;
