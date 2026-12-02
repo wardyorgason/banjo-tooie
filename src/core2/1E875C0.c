@@ -18,7 +18,7 @@ typedef struct {
 } Unk800ADE50Entry;
 
 typedef struct {
-    /* 0x00 */ s32 pad0;
+    /* 0x00 */ f32 unk0;
     /* 0x04 */ s16 unk4;
     /* 0x08 */ Unk800ADE50Entry unk8[1];
 } Unk800ADE50;
@@ -31,14 +31,31 @@ s16 func_8001B668(s32, s32);
 void *func_8001B710(s16, s32); /* realloc; defined void but its result is used */
 void func_8001B754(s16);
 void *func_8001B798(s16);
-void func_800F293C(MtxF *, s32);
+void func_800F293C(MtxF *, MtxF *);
 void func_800E0A50(void *);
 void func_800E0A70(s16);
 void *func_800E0A98(void *);
 void *func_800E0A28(s16);
 Unk800ADF98 *func_800AE080(s16 arg0);
+MtxF *func_800ADE50(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800ADCD0.s")
+void func_800ADCD0(Unk800ADF98 **arg0, Unk800ADE50 *arg1) {
+    Unk800ADF98 *p = *arg0;
+    MtxF *mtx;
+    MtxF *end;
+
+    if (p->unk4 < arg1->unk4) {
+        p = heap_realloc(p, arg1->unk4 * 0x40 + 0x50);
+        p->unk4 = arg1->unk4;
+        *arg0 = p;
+    }
+    p->unk0 = arg1->unk4;
+    end = (MtxF *)(p->unk0 * sizeof(MtxF) + (u8 *)p + 0x50);
+    func_80019CD4();
+    for (mtx = p->unk50; mtx < end; mtx++) {
+        mlMtxGet(mtx);
+    }
+}
 
 void func_800ADD80(s16 arg0, Unk800ADE50 *arg1) {
     Unk800ADF98 *p = func_800AE080(arg0);
@@ -82,7 +99,7 @@ MtxF *func_800ADE50(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2) {
     return NULL;
 }
 
-void func_800ADEC4(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2, s32 arg3) {
+void func_800ADEC4(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2, MtxF *arg3) {
     Unk800ADE50Entry *e = arg1->unk8;
     MtxF *mtx;
     MtxF *end;
@@ -243,4 +260,31 @@ void func_800AE6FC(Unk800ADF98 *arg0, s16 arg1) {
     arg0->unkC = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800AE708.s")
+s32 func_800AE708(Unk800ADF98 *arg0, Unk800ADE50 *arg1, Unk800ADF98 **arg2, Unk800ADE50 *arg3) {
+    Unk800ADE50Entry *e;
+    Unk800ADE50Entry *end;
+    MtxF *mtx;
+    MtxF *m;
+
+    if (!func_800AE0B8(arg0)) {
+        return 0;
+    }
+    if (arg1->unk4 < arg3->unk4) {
+        return 0;
+    }
+    if (arg1->unk0 != arg3->unk0) {
+        return 0;
+    }
+    func_800ADCD0(arg2, arg3);
+    e = arg3->unk8;
+    end = (Unk800ADE50Entry *)(arg3->unk4 * sizeof(Unk800ADE50Entry) + (u8 *)arg3 + 8);
+    mtx = (*arg2)->unk50;
+    for (; e < end; e++, mtx++) {
+        m = func_800ADE50(arg0, arg1, e->unkC);
+        if (m == NULL) {
+            return 0;
+        }
+        func_800F293C(mtx, m);
+    }
+    return 1;
+}
