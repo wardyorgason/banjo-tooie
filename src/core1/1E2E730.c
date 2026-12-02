@@ -27,7 +27,9 @@ typedef struct {
     u8 unk5;
     u8 pad6[2];
     u8 unk8[0x1D8];
-    u8 unk1E0[0x2C];
+    u8 unk1E0[0x18];
+    s32 unk1F8;
+    u8 pad1FC[0x10];
     s32 unk20C;
     u8 pad210[0x5C];
     s16 unk26C;
@@ -40,6 +42,8 @@ extern Struct274b D_8007AE58[];
 
 void func_80016DF8(s32);
 void func_80016ED0(u8, s32);
+void func_80017330(u8);
+void func_80025ED0(void *, s32);
 void func_800D721C(s32, s32);
 void func_800D70F8(s32, s32);
 void func_800D6CEC(s32);
@@ -168,7 +172,15 @@ void func_800173B0(u8 arg0, s16 arg1) {
     p->unk26E = p->unk26C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017404.s")
+void func_80017404(u8 arg0, s16 arg1) {
+    D_80079FA0[arg0].unk0 = arg1;
+    func_80025ED0(D_80079FA0[arg0].unk1E0, arg1);
+    if (D_80079FA0[arg0].unk3 && arg1) {
+        func_800173B0(arg0, arg1);
+    } else if (!D_80079FA0[arg0].unk3 && !arg1 && !func_80017778(arg0)) {
+        func_80017330(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800174C0.s")
 
