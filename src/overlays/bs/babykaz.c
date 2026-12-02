@@ -14,10 +14,13 @@
 #include "core2/1E77A20.h"
 #include "core2/1E79FD0.h"
 #include "core2/1EC3810.h"
+#include "core2/1EA0210.h"
+#include "core2/1EC8070.h"
 
 void _cheggclockwork_entrypoint_3(f32*, f32, s32, s32);
 void bsbabykaz_entrypoint_5(PlayerState*);
 void bsbabykaz_entrypoint_3(PlayerState*);
+void bsbabykaz_entrypoint_4(PlayerState*);
 void func_80801134_bsbabykaz(PlayerState*, s32);
 
 void bsbabykaz_entrypoint_0(PlayerState* self) {
@@ -135,7 +138,29 @@ void bsbabykaz_entrypoint_3(PlayerState* self) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/bsbabykaz_entrypoint_4.s")
+void bsbabykaz_entrypoint_4(PlayerState* self) {
+    if (func_8009E6C4(self, 0x20) == 0) {
+        _bababykaz_entrypoint_7(self, 0);
+        func_800A106C(self, 20.0f, 40.0f);
+        bastick_pushZone(self);
+        bastick_setZoneMax(self, 0, 0.12f);
+        bastick_setZoneMax(self, 1, 1.0f);
+        func_800A4D6C(self, 0.32998657226562f, 0.32998657226562f);
+        func_800959C8(self, 35.0f, 12.0f);
+        func_8009590C(self, 35.0f);
+        func_8009E4AC(self);
+        func_8009E55C(self, 0, 20.0f);
+        func_8009E53C(self, 0, 0.0f);
+        func_8009E55C(self, 1, 0.0f);
+        _bababykaz_entrypoint_10(self, -1);
+        _bababykaz_entrypoint_6(self);
+        func_800947EC(self, 1, 1);
+        func_80800050_bsbabykaz(self);
+        self->unk160.word = 1;
+        func_80092864(self, 0.29998779296875f);
+        func_80095A74(self, 1);
+    }
+}
 
 void bsbabykaz_entrypoint_5(PlayerState* self) {
     s32 v;
@@ -378,4 +403,26 @@ void bsbabykaz_entrypoint_13(PlayerState* self)
     _bababykaz_entrypoint_7(self,1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/bsbabykaz_entrypoint_14.s")
+s32 bsbabykaz_entrypoint_14(f32* arg0) {
+    s32 pad54;
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp48, arg0);
+    ml_vec3f_assign_value(sp30, arg0[0], arg0[1] + 35.0f, arg0[2]);
+    if (func_800C6A7C(sp30, sp48, sp3C, 0x400005)) {
+        return 0;
+    }
+    ml_vec3f_copy(sp48, arg0);
+    ml_vec3f_copy(sp24, sp30);
+    if (func_800C6A7C(sp48, sp30, sp3C, 0x400005)) {
+        return 0;
+    }
+    ml_vec3f_copy(sp30, sp24);
+    if (func_800C6C94(sp30, 12.0f, sp3C, 0x400005)) {
+        return 0;
+    }
+    return 1;
+}
