@@ -11,7 +11,8 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     s16 unkE;
-    s32 unk10;
+    s16 unk10;
+    s16 unk12;
     s32 unk14;
     s32 unk18;
     s16 unk1C[3][6];
