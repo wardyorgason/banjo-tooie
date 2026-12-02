@@ -88,13 +88,21 @@ void func_80016A04(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80015ECC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80015F0C.s")
+s32 func_80015F0C(s32 arg0, s32 arg1)
+{
+    return D_800799C0[arg0].unk0[arg1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80015F28.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80015F5C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80015F84.s")
+extern unkD_800799E0 D_80079A14[];
+
+s32 func_80015F84(s32 arg0)
+{
+    return D_80079A14[arg0].unk0[0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80015FA0.s")
 
@@ -238,7 +246,10 @@ void func_80016A48() {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80016B78.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80016B9C.s")
+s32 func_80016B9C(s32 arg0, u16 arg1)
+{
+    return D_80079AF8[arg0].unk0 & arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_80016BBC.s")
 
