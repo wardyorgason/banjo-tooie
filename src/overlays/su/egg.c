@@ -9,6 +9,13 @@
 #include "core2/1E97EF0.h"
 #include "ch/light/fader.h"
 #include "su/eggmisc.h"
+#include "core2/1EC3810.h"
+#include "core2/1EA5130.h"
+#include "core2/1EAD6C0.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EE1510.h"
+#include "core2/1EE27C0.h"
+#include "core2/1EE5DF0.h"
 #include "core2/1ECA640.h"
 #include "core2/1E82660.h"
 #include "core2/1EB2840.h"
@@ -22,13 +29,16 @@ typedef struct {
     /* 0x04 */ f32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ u8 padC[0x8];
-    /* 0x14 */ u8 unk14[0x1C];
+    /* 0x14 */ u8 unk14[0x14];
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ u8 pad2C[4];
     /* 0x30 */ f32 unk30;
-    /* 0x34 */ u8 pad34[4];
+    /* 0x34 */ s32 unk34;
     /* 0x38 */ u8 unk38;
     /* 0x39 */ u8 unk39_7 : 1;
     /* 0x39 */ u8 unk39_6 : 1;
-    /* 0x39 */ u8 unk39_0 : 6;
+    /* 0x39 */ u8 unk39_5 : 1;
+    /* 0x39 */ u8 unk39_0 : 5;
     /* 0x3A */ s16 unk3A;
     /* 0x3C */ s32 unk3C;
     /* 0x40 */ f32 unk40[3];
@@ -44,7 +54,20 @@ typedef struct {
 } SuEggMemW;
 
 void suegg_entrypoint_15(s32 arg0);
+void _bsfirstp_entrypoint_7(PlayerState *, f32 *, f32 *);
+void func_800F551C(s32, f32 *, f32 *, f32 *);
+s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
+s32 func_800CD820(Unk80132ED0 *, f32 *, f32 *, f32);
+void _glhittableDll_entrypoint_1(Unk80132ED0 *, s32);
+s32 func_80800390_suegg(Actor *arg0);
+void suegg_entrypoint_18(Actor *arg0, f32 *arg1);
+void _sumissilehome_entrypoint_0(Actor *, void *);
+void _sumissilehome_entrypoint_1(Actor *, void *, s32);
+void _sumissilehome_entrypoint_2(Actor *, void *, f32);
+void _sumissilehome_entrypoint_3(Actor *, void *, s32);
+void _sueggmove_entrypoint_4(Actor *);
 void suegg_entrypoint_4(Actor *arg0, s32 arg1);
+s32 suegg_entrypoint_9(Actor *arg0, s32 arg1);
 extern s32 D_80800E54_suegg[];
 s32 _gcegg_entrypoint_1(s32);
 void _fxegg_entrypoint_0(s32, f32 *, f32);
@@ -163,11 +186,53 @@ s32 suegg_entrypoint_7(Unk80132ED0 *arg0)
     return *(s16 *)((u8 *)actor_getAdditionalMem(func_80106790(arg0), 0) + 0x3A);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/func_80800390_suegg.s")
+s32 func_80800390_suegg(Actor *arg0)
+{
+    SuEggMem *mem;
+    s32 i;
+    s32 best;
+    s32 fp;
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 d;
+    f32 sp84[2];
+    f32 sp7C[2];
+    f32 bestDist;
+    f32 sp6C[3];
+    f32 sp68;
+    f32 sp64;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    best = -1;
+    if (func_800EA068(0x4000)) {
+        suegg_entrypoint_18(arg0, sp9C);
+        ml_vec3f_copy(sp90, arg0->position);
+        bestDist = 0.0f;
+        fp = func_800EA068(8);
+        for (i = 0; i < character_getMaxCharacters(); i++) {
+            if (func_800F6438(i) && i != mem->unk3A) {
+                character_getCoords(i, sp6C);
+                d = ml_vec3f_distance_sq(sp6C, sp9C);
+                if (best < 0 || d < bestDist) {
+                    if (fp) {
+                        _bsfirstp_entrypoint_7(character_getPlayerState(i), &sp68, &sp64);
+                    } else {
+                        func_800F551C(i, &sp68, sp7C, &sp64);
+                    }
+                    if (func_800F0734(sp9C, sp90, sp6C, sp68, sp64, sp84, sp84)) {
+                        best = i;
+                        bestDist = d;
+                    }
+                }
+            }
+        }
+    }
+    return best;
+}
 
 void suegg_entrypoint_8(s32 arg0)
 {
-    suegg_entrypoint_9(arg0,1);
+    suegg_entrypoint_9((Actor *)arg0, 1);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_9.s")
@@ -208,7 +273,35 @@ void suegg_entrypoint_16(Actor *arg0)
     mem->unk30 += time_getDelta();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_17.s")
+s32 suegg_entrypoint_17(Actor *arg0, s32 arg1, s32 arg2)
+{
+    SuEggMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 5:
+            mem->unk39_7 = 1;
+            actor_disableCollision(arg0);
+            return 1;
+        case 0x2C:
+            mem->unk39_6 = 1;
+            actor_disableCollision(arg0);
+            actor_mark_delete(arg0);
+            return 1;
+        case 0x92:
+            mem->unk39_5 = 1;
+            break;
+        case 0x98:
+            mem->unk39_6 = 1;
+            break;
+        case 0x9F:
+            func_80800DC0_suegg(arg0, arg2);
+            return 1;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void suegg_entrypoint_18(Actor *arg0, f32 *arg1)
 {
