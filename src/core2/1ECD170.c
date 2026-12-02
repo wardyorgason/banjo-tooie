@@ -67,7 +67,27 @@ s32 func_800F3930(PlayerState* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3A78.s")
+s32 func_800F3A78(PlayerState *self, s32 arg1, s32 arg2) {
+    s32 sp24;
+
+    if (!func_800F3930(self, arg1, arg2)) {
+        return 0;
+    }
+    if (func_8009E674(self, 0x8000)) {
+        return 0;
+    }
+    sp24 = func_800F38A8(self, arg2);
+    if (bastick_distance(self) != 0.0f && !sp24) {
+        return 0;
+    }
+    if (!func_800F5FA8(self->unk184)) {
+        return 0;
+    }
+    if (func_800A9C98()) {
+        return 0;
+    }
+    return 1;
+}
 
 f32 func_800F3B3C(PlayerState *self, f32 *arg1, s32 arg2) {
     s32 *sp1C;
@@ -96,7 +116,32 @@ void func_800F3E84(PlayerState *self, f32 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3ED0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F40EC.s")
+s32 func_800F40EC(PlayerState *self) {
+    s32 state;
+
+    state = bs_getCurrentState(self);
+    if (player_getTransformation(self) == 0xC) {
+        if (!func_80096544(self)) {
+            return 0;
+        }
+        if (player_getWaterHeight(self) - player_getGroundHeight(self) < 50.0f) {
+            return 0;
+        }
+    }
+    if (func_8009CA70(self, state, 1) || func_8009CA70(self, state, 0x40000)) {
+        return 1;
+    }
+    if (state == 5) {
+        if (_bsjump_entrypoint_16(self)) {
+            return 1;
+        }
+        return 0;
+    }
+    if (func_8009CA70(self, state, 2)) {
+        return 2;
+    }
+    return 0;
+}
 
 void func_800F4200(PlayerState *self, f32 *arg1) {
     f32 sp24[3];
@@ -111,7 +156,41 @@ s32 func_800F4244(PlayerState *self) {
     return self->unk17C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F424C.s")
+s32 func_800F424C(PlayerState *self) {
+    s32 idx;
+    s32 r;
+    s32 t;
+
+    if (!self->unk17C) {
+        return 0;
+    }
+    if (func_8009E674(self, 4)) {
+        return 0;
+    }
+    if (func_8009E674(self, 0x2000)) {
+        return 0;
+    }
+    if (func_8008E124(self)) {
+        return 0;
+    }
+    if (!func_8008E974(self)) {
+        return 0;
+    }
+    if (func_800F8004(self->unk184)) {
+        return 0;
+    }
+    if (!func_8008DAA8(self)) {
+        idx = character_getActiveIndex();
+        if (idx != -1) {
+            t = character_getTransform(idx) == 0x11;
+            r = func_800F6D24(idx);
+            if (t && r) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 s32 func_800F4354(s32 arg0) {
     if (D_801235D0[arg0].unk0 >= 0) {
