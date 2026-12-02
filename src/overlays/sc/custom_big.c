@@ -11,6 +11,15 @@ f32 _scinfobar_entrypoint_18(s32);
 s32 _scinfobar_entrypoint_19(s32);
 s32 _scinfobar_entrypoint_20(s32);
 void func_808000B4_sccustom_big(s32, s32, s32, s32, char *);
+s32 _scinfobar_entrypoint_11(s32);
+s32 _scinfobar_entrypoint_15(s32);
+void func_800B7F14(s32);
+void func_800B811C(s32);
+void graphics_resetTextParams(void);
+void graphics_setTextAlpha(s32);
+void graphics_setTextFont(s32);
+void graphics_setTextPattern(s32);
+void graphics_drawChar(s32, s32, s32, char);
 
 char *func_80800000_sccustom_big(s32 arg0) {
     string_setNull(B_808003F0_sccustom_big);
