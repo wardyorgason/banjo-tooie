@@ -4,6 +4,8 @@
 #include "su/baddieDll.h"
 #include "core2/1EB5980.h"
 #include "core2/1EC8070.h"
+#include "su/coaster.h"
+#include "core2/1EDA900.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EE27C0.h"
@@ -48,7 +50,54 @@ void func_8080000C_ch2dbaddy(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_808000A0_ch2dbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_808002A8_ch2dbaddy.s")
+typedef struct {
+    u8 pad0[0x78];
+    u32 unk78_3 : 29;
+    u32 unk78_2 : 1;
+    u32 unk78_0 : 2;
+} Ch2dBaddyActor78;
+
+s32 func_80800564_ch2dbaddy(Actor *, s32, s32);
+void func_808004F4_ch2dbaddy(Actor *);
+void func_808004A8_ch2dbaddy(Actor *);
+extern u8 D_80800A3C_ch2dbaddy;
+
+s32 func_808002A8_ch2dbaddy(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    switch (arg1)
+    {
+        case 1:
+        case 2:
+            ret = _sucoaster_entrypoint_21(arg0, arg1, arg2);
+            if (((Ch2dBaddyActor78 *)arg0)->unk78_2)
+            {
+                break;
+            }
+            if (arg0->unk64_29)
+            {
+                func_808004A8_ch2dbaddy(arg0);
+                return 1;
+            }
+            func_808004F4_ch2dbaddy(arg0);
+            return 1;
+        case 0x42:
+            ret = func_80800564_ch2dbaddy(arg0, ((s16 *)&arg2)[0], ((u8 *)&arg2)[2]);
+            break;
+        case 0x95:
+            func_801032B0(arg0, _sucoaster_entrypoint_3(arg0)->unk6, 0);
+            ret = _sucoaster_entrypoint_21(arg0, arg1, arg2);
+            break;
+        case 0x38:
+            func_80101074(&D_80800A3C_ch2dbaddy);
+            return 8;
+        default:
+            ret = _sucoaster_entrypoint_21(arg0, arg1, arg2);
+            break;
+    }
+    return ret;
+}
 
 s32 func_808003C4_ch2dbaddy(Actor *arg0)
 {
