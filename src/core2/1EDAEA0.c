@@ -15,6 +15,17 @@ typedef struct {
     u32 unk10;
 } Local80101970;
 
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78_14 : 18;
+    u32 unk78_12 : 2;
+    u32 unk78_9 : 3;
+    u32 pad78_0 : 9;
+    u32 pad7C_13 : 19;
+    u32 unk7C_12 : 1;
+    u32 pad7C_0 : 12;
+} Local80101A50;
+
 extern s32 D_80135A90;
 extern s16 D_80135A94;
 extern f32 D_801243E0[];
@@ -102,7 +113,32 @@ void func_80101970(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101A50.s")
+void func_80101A50(Local80101A50 *arg0) {
+    if (!arg0->unk7C_12) {
+        switch (arg0->unk78_12) {
+            case 0:
+                if (rand_f() < 0.03f) {
+                    arg0->unk78_12 = 1;
+                }
+                break;
+            case 1:
+                if (arg0->unk78_9 == 3) {
+                    arg0->unk78_12 = 2;
+                } else {
+                    arg0->unk78_9++;
+                }
+                break;
+            case 2:
+                arg0->unk78_9--;
+                if (arg0->unk78_9 == 0) {
+                    arg0->unk78_12 = 0;
+                }
+                break;
+        }
+    }
+    func_800DF744(1, arg0->unk78_9 + 1);
+    func_800DF744(2, arg0->unk78_9 + 1);
+}
 
 void func_80101BA0(s32 arg0) {
     func_800DF744(1, 4);
