@@ -161,7 +161,46 @@ void bsclimb_entrypoint_4(PlayerState* self) {
 	func_808000E8_bsclimb(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/climb/bsclimb_entrypoint_5.s")
+s32 func_800985C4(PlayerState*, f32*);
+s32 func_80098640(PlayerState*);
+
+void bsclimb_entrypoint_5(PlayerState* self) {
+	BanjoStateId nextState;
+	f32 sp30[3];
+	f32 sp24[3];
+
+	nextState = BS_STATE_0_INVALID;
+	func_800956B8(self);
+	func_8080005C_bsclimb(self);
+	if (baanim_isAt(self, 0.25f) != 0) {
+		func_80800000_bsclimb(self, 0);
+	}
+	if (baanim_isAt(self, 0.75f) != 0) {
+		func_80800000_bsclimb(self, 1);
+	}
+	if ((func_80800298_bsclimb(self) == 0) && (baphysics_get_vertical_velocity(self) < 30.0f)) {
+		nextState = 0x4F;
+	}
+	player_getCoords(self, sp30);
+	if ((func_8009BB0C(self) < 0.0f) && (func_800985B8(self) == sp30[1])) {
+		nextState = BS_STATE_1_IDLE;
+	}
+	if ((func_80098640(self) == 2) && (func_8009BB0C(self) > 0.0f) && (func_8009864C(self) == sp30[1])) {
+		if (func_800985C4(self, sp24) != 0) {
+			nextState = _badrone_entrypoint_23(self, sp24);
+		} else {
+			nextState = 0x51;
+		}
+	}
+	if (bakey_pressed(self, BUTTON_A) != 0) {
+		nextState = BS_STATE_5_JUMP;
+	}
+	if (self->unk160.word == 0) {
+		nextState = BS_STATE_1_IDLE;
+	}
+	self->unk160.word = 0;
+	bs_setState(self, nextState);
+}
 
 void bsclimb_entrypoint_6(PlayerState* self)
 {
