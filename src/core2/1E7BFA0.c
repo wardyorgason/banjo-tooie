@@ -54,7 +54,23 @@ void func_800A26B8(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A275C.s")
+void func_800A275C(PlayerState *self, s32 arg1)
+{
+    f32 sp34[3];
+    f32 sp30;
+    s32 sp2C;
+
+    func_8009FC34(self, 2);
+    sp30 = ml_map_f(baphysics_get_horizontal_velocity(self), 0.0f, 500.0f, 70.0f, 250.0f);
+    func_8008FE94(self->unk124->unk4, sp34);
+    if (arg1 == 0)
+    {
+        sp34[1] = player_getWaterHeight(self);
+    }
+    sp2C = _fxsplash_entrypoint_2(sp34, 8.0f);
+    func_800BA930((unkStruct800BA198 *)sp2C, -sp30, 300, -sp30, sp30, 350, sp30);
+    func_800BA22C(sp2C, 5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A2848.s")
 
