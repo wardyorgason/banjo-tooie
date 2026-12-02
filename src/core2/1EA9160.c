@@ -313,7 +313,14 @@ s32 collectable_getTotalInLevel(CollectableId itemType, s32 Level)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800CFFBC.s")
+s32 func_800CFFBC(s32 arg0, CollectableId arg1)
+{
+    if ((arg0 >= collectable_getStartIdx(arg1)) && (collectable_getTotalCount(arg1) >= arg0))
+    {
+        return 1;
+    }
+    return 0;
+}
 
 s32 collectable_getCollectedInLevel(CollectableId arg0, s32 arg1)
 {
@@ -428,7 +435,26 @@ void func_800D046C(s32 arg0, s32 arg1, CollectableId arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D04A0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D053C.s")
+typedef struct {
+    s16 spawnMap;
+    s16 unk2;
+    s32 unk4[4];
+} UnkD_8012B190;
+extern UnkD_8012B190 D_8012B190[];
+
+void func_800D053C(u32 arg0, u32 arg1)
+{
+    s32 temp_v0;
+
+    if (arg1 == TYPE_1_JIGGY)
+    {
+        temp_v0 = collectable_getJiggyLevelIdx(arg0);
+        if (temp_v0 != -1)
+        {
+            D_8012B190[temp_v0].spawnMap = map_getCurrent();
+        }
+    }
+}
 
 void func_800D0594(s32 arg0, CollectableId arg1, s16 arg2)
 {
@@ -513,7 +539,19 @@ s32 func_800D06D4(s32 itemIndex, CollectableId itemType)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/func_800D0778.s")
+void func_800D0778(s32 arg0, s32 arg1, f32* arg2)
+{
+    s32 temp_v0;
+
+    if (arg1 == TYPE_1_JIGGY)
+    {
+        temp_v0 = collectable_getJiggyLevelIdx(arg0);
+        if (temp_v0 != -1)
+        {
+            ml_vec3f_copy(D_8012B180[temp_v0].coords, arg2);
+        }
+    }
+}
 
 void collectable_getJiggyCoords(s32 itemIndex, CollectableId arg1, f32* arg2)
 {
@@ -638,7 +676,17 @@ s32 collectable_getCollectedFlag(s32 arg0, CollectableId itemType)
     return D_8011AF04[itemType] + arg0 - 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_isSpawned.s")
+s32 collectable_isSpawned(s32 arg0, CollectableId itemType)
+{
+    s32 temp_v0;
+
+    temp_v0 = collectable_getSpawnFlag(arg0, itemType);
+    if (temp_v0 == 0)
+    {
+        return 1;
+    }
+    return (flag_getValue(temp_v0) || _glcutDll_entrypoint_20() || func_800D395C()) ? 1 : 0;
+}
 
 void collectable_setSpawnedTrue(s32 arg0, CollectableId itemType)
 {
@@ -662,7 +710,17 @@ void collectable_setSpawnedFalse(s32 arg0, CollectableId itemType)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_isCollected.s")
+s32 collectable_isCollected(s32 arg0, CollectableId itemType)
+{
+    s32 temp_v0;
+
+    temp_v0 = collectable_getCollectedFlag(arg0, itemType);
+    if (temp_v0 == 0)
+    {
+        return -1;
+    }
+    return (flag_getValue(temp_v0) || _glcutDll_entrypoint_20() || func_800D395C()) ? 1 : 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA9160/collectable_collectItem.s")
 
