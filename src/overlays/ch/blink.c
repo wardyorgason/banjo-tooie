@@ -58,7 +58,33 @@ void func_808000CC_chblink(Blink *this, s32 i, f32 target, f32 duration) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/func_80800118_chblink.s")
+void func_80800118_chblink(Blink *this, BlinkFrame *frames, s32 loop) {
+    f32 dt;
+    BlinkFrame *f;
+
+    dt = time_getDelta();
+    while (dt > 0.0f) {
+        this->timer -= dt;
+        if (this->timer > 0.0f) {
+            return;
+        }
+        dt = mlAbsF(this->timer);
+        f = &frames[this->idx];
+        func_808000CC_chblink(this, f->index, f->target, f->duration);
+        f++;
+        if (f->index == 2) {
+            if (!loop) {
+                chblink_entrypoint_0(this, 1);
+                return;
+            }
+            f = frames;
+            this->idx = 0;
+        } else {
+            this->idx++;
+        }
+        this->timer = f->time;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_2.s")
 
