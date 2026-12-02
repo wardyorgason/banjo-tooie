@@ -25,20 +25,7 @@ void func_80800830_chfriendlystonehead(Actor*, s32);
 extern s32 D_808008C0_chfriendlystonehead;
 extern s32 D_808008E0_chfriendlystonehead;
 extern s32 D_80800978_chfriendlystonehead;
-extern s32 D_80800998_chfriendlystonehead;
 extern s32 D_80800988_chfriendlystonehead;
-extern s16 D_8080099C_chfriendlystonehead;
-extern s16 D_8080099E_chfriendlystonehead;
-extern s16 D_808009A4_chfriendlystonehead;
-s32 map_getCurrent(void);
-u32 character_getActiveIndex(void);
-s32 character_includedInTransformMask(s32, s32);
-s32 flag_getMultipleValue(s32, s32);
-void flag_setMultipleValue(s32, s32, s32);
-s32 rand_iBounded(s32, s32);
-s32 _subaddiedialog_entrypoint_7(Actor*, s32, s32*);
-void func_80800328_chfriendlystonehead(Actor*);
-void func_80800444_chfriendlystonehead(Actor*);
 
 void func_80800000_chfriendlystonehead(s32 arg0)
 {
