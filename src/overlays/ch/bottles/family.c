@@ -2,6 +2,8 @@
 
 void func_80800520_chbottlesfamily(Actor*);
 void func_80800BC0_chbottlesfamily(Actor*);
+void func_80800C08_chbottlesfamily(Actor *, s32, s32);
+void func_80800CA4_chbottlesfamily(Actor *, s32, s32);
 
 extern ActorData D_80800DE0_chbottlesfamily;
 ActorData* chbottlesfamily_entrypoint_0()
@@ -18,7 +20,15 @@ ActorData* chbottlesfamily_entrypoint_2()
 {
     return &D_80800E70_chbottlesfamily;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800024_chbottlesfamily.s")
+void func_80102FDC(Actor *, f32);
+
+void func_80800024_chbottlesfamily(Actor *arg0) {
+    func_80102FDC(arg0, arg0->scale / 3.0f);
+    arg0->unk64_20 = 1;
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 5);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800080_chbottlesfamily.s")
 
@@ -101,9 +111,23 @@ void func_8080088C_chbottlesfamily(Actor* arg0, s32 arg1, s32 arg2)
 	func_80101FDC(arg0, 1U);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_8080099C_chbottlesfamily.s")
+s32 func_800C07F4();
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_808009F0_chbottlesfamily.s")
+void func_8080099C_chbottlesfamily(Actor *arg0, s32 arg1, s32 arg2) {
+    if (((arg1 == 0x1501) || (arg1 == 0x1539)) && (arg2 == 1) && !func_800C07F4()) {
+        func_80800CA4_chbottlesfamily(arg0, 4, 0x2020);
+    }
+}
+
+s32 func_808009F0_chbottlesfamily(Actor *arg0, s32 arg1) {
+    s32 temp_v1;
+
+    temp_v1 = _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, (s32 *)arg1);
+    if ((temp_v1 != 0) && (temp_v1 != 0x1208)) {
+        func_80800C08_chbottlesfamily(arg0, 3, 0);
+    }
+    return temp_v1 != 0;
+}
 
 s32 func_80800A44_chbottlesfamily(Actor *arg0) {
     switch (arg0->unk6C_9) {
@@ -118,7 +142,17 @@ s32 func_80800A44_chbottlesfamily(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800A84_chbottlesfamily.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800B64_chbottlesfamily.s")
+s32 _gcdialogcamera_entrypoint_0(s32, s32);
+
+s32 func_80800B64_chbottlesfamily(Actor *arg0, s32 arg1, s32 arg2) {
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {
+        if (arg0->unk6C_0 != 2) {
+            func_80800C08_chbottlesfamily(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
 
 void _capod_entrypoint_3(u32);
 
