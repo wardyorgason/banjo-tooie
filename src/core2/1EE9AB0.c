@@ -52,6 +52,7 @@ void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+f32 func_800F212C(f32, f32);
 void func_8011607C(CamState *, s32);
 void func_8011347C(CamState *);
 void func_801123D4(CamState *);
@@ -551,7 +552,32 @@ void func_801113B8(CamState *self) {
     ml_vec3f_clear(self->unk34 + 17);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111410.s")
+void func_80111410(CamState *self, f32 *arg1, f32 *arg2, f32 arg3) {
+    f32 sp34[3];
+    f32 sp30;
+    f32 mag;
+    f32 sp20[3];
+    f32 inv;
+    f32 dt;
+
+    sp34[0] = ml_absNormalizeAngle_f(arg1[0] - arg2[0]);
+    sp34[1] = ml_absNormalizeAngle_f(arg1[1] - arg2[1]);
+    sp34[2] = ml_absNormalizeAngle_f(arg1[2] - arg2[2]);
+    mag = sqrtf(sp34[0] * sp34[0] + sp34[1] * sp34[1] + sp34[2] * sp34[2]);
+    if (mag != 0.0f) {
+        dt = time_getDelta();
+        inv = 1.0f / mag;
+        sp20[0] = (self->unk34[2] * dt) * (sp34[0] * inv);
+        sp20[1] = (self->unk34[3] * dt) * (sp34[1] * inv);
+        sp20[2] = (arg3 * dt) * (sp34[2] * inv);
+        sp20[0] = func_800F212C(sp20[0], sp34[0]);
+        sp20[1] = func_800F212C(sp20[1], sp34[1]);
+        sp20[2] = func_800F212C(sp20[2], sp34[2]);
+        arg2[0] += sp20[0];
+        arg2[1] += sp20[1];
+        arg2[2] += sp20[2];
+    }
+}
 
 void func_80111590(CamState *self, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     self->unk34[0] = arg1;
