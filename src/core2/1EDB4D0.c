@@ -1,5 +1,13 @@
 #include "core2/1EDB4D0.h"
 
+Unk80132ED0* func_80102394(Actor* arg0);
+
+typedef struct {
+    f32 unk0;
+    u16 unk4;
+    u16 unk6;
+} Struct_8010203C;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101BE0.s")
 
 void func_80101CDC(Actor *arg0, f32 arg1)
@@ -70,7 +78,19 @@ s32 func_80101E14(Actor *arg0, f32 arg1)
     return anctrl_isAt(a, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101E4C.s")
+s32 func_80101E4C(Actor *arg0, f32 *arg1)
+{
+    s32 i;
+
+    for (i = 0; arg1[i] != -1.0f; i++)
+    {
+        if (func_80101E14(arg0, arg1[i]))
+        {
+            return i + 1;
+        }
+    }
+    return 0;
+}
 
 void func_8008B2DC(AnimCtrl *, f32);
 
@@ -94,7 +114,23 @@ f32 func_80101F24(Actor *arg0)
     return 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80101F64.s")
+s32 func_80101F64(arg0, arg1)
+    Actor *arg0;
+    s32 arg1;
+{
+    Struct_8010203C *p = (Struct_8010203C *)func_80102394(arg0);
+    AnimCtrl *a = func_80104248(arg0);
+
+    if (a == NULL)
+    {
+        return 1;
+    }
+    if (p != NULL)
+    {
+        return anctrl_getIndex(a) != p[arg1].unk4;
+    }
+    return 1;
+}
 
 void func_80101FDC(Actor* arg0, u32 arg1)
 {
@@ -111,14 +147,6 @@ void func_80101FDC(Actor* arg0, u32 arg1)
         }
     }
 }
-
-Unk80132ED0* func_80102394(Actor* arg0);
-
-typedef struct {
-    f32 unk0;
-    u16 unk4;
-    u16 unk6;
-} Struct_8010203C;
 
 f32 func_8010203C(Actor *arg0, s32 arg1)
 {
@@ -201,7 +229,18 @@ s32 func_801022E4(Actor *arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80102320.s")
+s32 func_80102320(Actor *arg0, f32 arg1, f32 arg2)
+{
+    AnimCtrl *a = func_80104248(arg0);
+    f32 t;
+
+    if (a != NULL)
+    {
+        t = anctrl_getAnimTimer(a);
+        return ((arg1 <= t) && (t <= arg2)) ? 1 : 0;
+    }
+    return 0;
+}
 
 Unk80132ED0* func_80102394(Actor* arg0)
 {
