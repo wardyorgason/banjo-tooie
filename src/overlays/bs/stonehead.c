@@ -27,6 +27,8 @@
 #include "core2/1E7BFA0.h"
 #include "core2/anctrl.h"
 
+#include "core2/1E76CC0.h"
+
 void func_80095A74(PlayerState *, s32);
 s32 _baattach_entrypoint_1(PlayerState *);
 void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
@@ -110,7 +112,34 @@ s32 bsstonehead_entrypoint_3(s32 arg0)
     return D_80801630_bsstonehead[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808005F0_bsstonehead.s")
+void func_808005F0_bsstonehead(PlayerState *self, s32 arg1)
+{
+    AnimCtrl *anim;
+
+    switch (arg1) {
+    case 1:
+        anim = baanim_getAnimCtrlPtr(self);
+        self->unk16C = 250.0f;
+        _basudie_entrypoint_2(self, self->unk16C, 420.0f, -1200.0f);
+        anctrl_reset(anim);
+        anctrl_setSmoothTransition(anim, 0);
+        anctrl_setIndex(anim, 0x33);
+        anctrl_setSubrange(anim, 0.0f, 0.46f);
+        anctrl_setDuration(anim, 2.5f);
+        anctrl_setPlaybackType(anim, 1);
+        anctrl_start(anim);
+        func_8009D820(self, 1.8f);
+        break;
+    case 2:
+        baanim_setEnd(self, 1.0f);
+        func_8009DF94(self, 0x417, 0.8f, 0x4650);
+        func_8009DF18(self, 0x428, 1.8f, 0x4650);
+        break;
+    case 3:
+        break;
+    }
+    self->unk15C.word = arg1;
+}
 
 void bsstonehead_entrypoint_4(PlayerState* self)
 {
@@ -281,7 +310,34 @@ void bsstonehead_entrypoint_20(PlayerState* self)
     func_800909CC(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_21.s")
+void bsstonehead_entrypoint_21(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    func_8009D3A8(self, 0);
+    func_808000CC_bsstonehead(self);
+    func_800A2CE8(self, 0.1f, 4);
+    func_800A2CE8(self, 0.6f, 3);
+    if (bastick_getZone(self) == 0 && func_8009BCD4(self, 1.0f)) {
+        next = 0xB3;
+    }
+    if (func_8008E148(self)) {
+        next = _badrone_entrypoint_25(self);
+    }
+    if (func_8008DD04(self)) {
+        next = 0xAD;
+    }
+    if (func_808003B8_bsstonehead(self)) {
+        next = 0xAE;
+    }
+    if (bakey_pressed(self, 9)) {
+        next = 0xB4;
+    }
+    if (bakey_newlyReleased(self, 1)) {
+        _baattach_entrypoint_6(self, 1, bakey_func_80091940(self, 1, 1), 0);
+    }
+    bs_setState(self, next);
+}
 
 void bsstonehead_entrypoint_22(PlayerState* self)
 {
