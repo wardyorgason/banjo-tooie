@@ -23,6 +23,9 @@ void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void ml_translateAngleDist(f32 *, f32, f32);
 void func_80105A9C(Actor *, f32);
 void func_80105BAC(Actor *);
+void func_800DF744(s32, s32);
+s32 func_801015D0(Actor *);
+f32 func_80101F24(Actor *);
 
 extern ActorData D_80800920_chnicecavemenguard;
 ActorData* chnicecavemenguard_entrypoint_0()
@@ -53,7 +56,28 @@ void func_80800388_chnicecavemenguard(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_808003A8_chnicecavemenguard.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_808004FC_chnicecavemenguard.s")
+void func_808004FC_chnicecavemenguard(Actor *this)
+{
+    func_801015D0(this);
+    func_800DF744(5, 1);
+    func_800DF744(6, 1);
+    func_800DF744(8, 3);
+    switch (this->unk70_10) {
+    case 5:
+        func_800DF744(4, 0);
+        func_800DF744(7, 0);
+        return;
+    case 4:
+        if (func_80101F24(this) > 0.26f) {
+            func_800DF744(4, 0);
+            func_800DF744(7, 1);
+            return;
+        }
+        break;
+    }
+    func_800DF744(4, 1);
+    func_800DF744(7, 0);
+}
 
 void func_808005D4_chnicecavemenguard(Actor *this, s32 arg1, s32 arg2)
 {
