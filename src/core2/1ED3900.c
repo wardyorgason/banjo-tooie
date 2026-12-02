@@ -75,7 +75,10 @@ s32 func_800FA708(u32 amount, s32 positionSlot, s32 icon, u32 style)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA934.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA9A8.s")
+extern u8 D_801357B0;
+void func_800FA9A8(s32 arg0) {
+    D_801357B0 = arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA9B4.s")
 
