@@ -36,7 +36,9 @@ void suspline_entrypoint_9(void *arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_11.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_12.s")
+void suspline_entrypoint_12(void *arg0, s8 arg1) {
+    *(u8 *)((u8 *)arg0 + 0x8A) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_80800224_suspline.s")
 
