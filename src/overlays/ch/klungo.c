@@ -59,6 +59,10 @@ u8 _subaddieaudioquick_entrypoint_1(Actor *, f32 *);
 u8 func_800C4350(u8, f32 *, s16 *);
 void func_800C3BDC(u8 id);
 void func_80803158_chklungo(Actor *arg0, u32 arg1, u32 arg2);
+s32 _subaddiefade_entrypoint_0(Actor *);
+void _subaddiefade_entrypoint_1(Actor *, s32);
+f32 time_getDelta(void);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 
 typedef struct {
     s32 unk0;
@@ -151,9 +155,31 @@ void func_80801910_chklungo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080220C_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080231C_chklungo.s")
+s32 func_8080231C_chklungo(Actor *arg0, f32 arg1, f32 arg2) {
+    s32 ret = 0;
+    f32 v = _subaddiefade_entrypoint_0(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808023A4_chklungo.s")
+    v -= time_getDelta() * arg2;
+    if (v < arg1) {
+        v = arg1;
+        ret = 1;
+    }
+    _subaddiefade_entrypoint_1(arg0, v);
+    return ret;
+}
+
+s32 func_808023A4_chklungo(Actor *arg0, f32 arg1, f32 arg2) {
+    s32 ret = 0;
+    f32 v = _subaddiefade_entrypoint_0(arg0);
+
+    v += time_getDelta() * arg2;
+    if (arg1 < v) {
+        v = arg1;
+        ret = 1;
+    }
+    _subaddiefade_entrypoint_1(arg0, v);
+    return ret;
+}
 
 s32 func_8080242C_chklungo(void) {
     s32 map = map_getCurrent();
@@ -296,7 +322,21 @@ void func_80803208_chklungo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080322C_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803304_chklungo.s")
+s32 func_80803304_chklungo(Actor *arg0, f32 *arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp34, arg1);
+    ml_vec3f_copy(sp28, arg1);
+    sp34[1] = arg0->position[1] + 500.0f;
+    sp28[1] = arg0->position[1] - 500.0f;
+    if (!func_800C6A7C(sp34, sp28, sp1C, 0x20020)) {
+        return 0;
+    }
+    arg1[1] = sp28[1];
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803390_chklungo.s")
 
