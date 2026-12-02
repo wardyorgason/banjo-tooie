@@ -556,7 +556,7 @@ typedef struct player_state_s {
     /* 0x24 */ struct ba_boost_s *boost;
     /* 0x28 */ struct ba_bounce_s *bounce;
     /* 0x2C */ struct ba_unknown_2C_s *unk2C; //something with camera
-    u8 pad30[0x4];
+    /* 0x30 */ struct ba_unknown_30_s { s32 unk0; f32 unk4[3]; u8 pad10[0x8]; f32 unk18[3]; f32 unk24; f32 unk28[3]; } *unk30;
     /* 0x34 */ struct ba_buzz_s *buzz;
     /* 0x38 */ struct ba_unknown_38_s *unk38;
     /* 0x3C */ struct ba_state_timer_list_s *state_timer; // clock?
@@ -574,7 +574,7 @@ typedef struct player_state_s {
 	struct ba_unknown_6C_s* unk6C;
 	u8 pad70[0x4];
     /* 0x74 */ struct ba_unknown_74_s* unk74;
-	u8 pad78[0x4];
+    /* 0x78 */ struct ba_unknown_78_s { f32 unk0; u8 unk4; } *unk78;
     /* 0x7C */ struct ba_unknown_7C_s *unk7C;
     /* 0x80 */ struct ba_flag_s *flag;
     u8 pad84[0x8];
