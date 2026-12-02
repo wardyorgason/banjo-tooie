@@ -19,6 +19,7 @@ typedef struct {
 
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 f32 time_getDelta(void);
+void flag_setValueFalse(s32);
 s32 susplinet_entrypoint_3(SplineT *arg0);
 void func_80800D3C_susplinet(SplineT *arg0, f32 arg1);
 u32 func_808011B8_susplinet(s32 arg0, s32 arg1);
@@ -123,7 +124,19 @@ f32 *susplinet_entrypoint_15(SplineT *arg0, s32 arg1) {
     return (f32 *)((u8 *)arg0 + arg0->unk3E[arg1]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800384_susplinet.s")
+s16 func_80800384_susplinet(SplineT *arg0, s16 arg1) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    s16 i = arg0->unk4C;
+
+    while (arg1 < p[i] && i > 0) {
+        i--;
+    }
+    while (p[i + 1] < arg1 && i < arg0->unk4E - 1) {
+        i++;
+    }
+    arg0->unk4C = i;
+    return i;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_16.s")
 
@@ -164,4 +177,25 @@ u32 func_808011B8_susplinet(s32 arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_18.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_19.s")
+void susplinet_entrypoint_19(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 *p;
+    s16 *q;
+    s32 i;
+
+    arg0->unk4E = arg1;
+    arg0->unk50[1] = arg2;
+    arg0->unk50[2] = arg3;
+    arg0->unk50[0] = 0;
+    arg0->unk4C = 0;
+    arg0->unk58 = 0;
+    arg0->unk44 = 0.0f;
+    arg0->unk48 = 0.0f;
+    func_8080111C_susplinet(arg0);
+    p = (s16 *)((u8 *)arg0 + arg0->unk32);
+    q = (s16 *)((u8 *)arg0 + arg0->unk34);
+    for (i = 0; i < arg1; i++) {
+        p[i] = 0;
+        q[i] = -1;
+    }
+    flag_setValueFalse(0x644);
+}
