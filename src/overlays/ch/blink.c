@@ -86,7 +86,25 @@ void func_80800118_chblink(Blink *this, BlinkFrame *frames, s32 loop) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_2.s")
+extern BlinkFrame D_80800430_chblink[];
+
+void chblink_entrypoint_2(s16 arg0) {
+    Blink *b;
+    f32 dt;
+    s32 i;
+
+    b = (Blink *)func_8001B798(arg0);
+    dt = time_getDelta();
+    func_80800118_chblink(b, D_80800430_chblink, 1);
+    for (i = 0; i < 2; i++) {
+        if (b->target[i] != b->cur[i]) {
+            b->cur[i] += b->rate[i] * dt;
+            if (((b->rate[i] > 0.0f) && (b->target[i] < b->cur[i])) || ((b->rate[i] < 0.0f) && (b->cur[i] < b->target[i]))) {
+                b->cur[i] = b->target[i];
+            }
+        }
+    }
+}
 
 void chblink_entrypoint_3(s16 arg0) {
     func_8001B754(arg0);
