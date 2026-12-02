@@ -18,7 +18,7 @@ void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
 void func_800DF3E0();
 void func_800DF410(s32 a0);
 void func_800DF41C(s32);
-void func_800DF428(f32);
+f32 func_800DF428(f32);
 void func_800DF440(s32);
 void func_800DF464(f32);
 void func_800DF47C(s32(*)(Actor*), Actor*);
