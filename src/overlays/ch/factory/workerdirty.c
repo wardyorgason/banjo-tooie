@@ -3,6 +3,8 @@
 #include "su/baddielink.h"
 #include "su/expression.h"
 #include "su/baddiedialog.h"
+#include "core2/1E691A0.h"
+#include "core2/1EA9160.h"
 
 typedef struct {
     Unk80132ED0 *unk0;
@@ -15,6 +17,7 @@ s32 func_80800A54_chfactoryworkerdirty(void);
 s32 func_808009E4_chfactoryworkerdirty();
 void func_80800068_chfactoryworkerdirty(WorkerDirtyMem *arg0, s32 arg1, s32 arg2);
 void func_8010105C(f32);
+void func_80800B40_chfactoryworkerdirty(Actor *arg0);
 void func_80090734(s32, f32[3]);
 void func_808000AC_chfactoryworkerdirty(Actor *arg0, s32 arg1);
 extern s32 D_80801008_chfactoryworkerdirty;
@@ -82,7 +85,24 @@ void func_80800700_chfactoryworkerdirty(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800788_chfactoryworkerdirty.s")
+void func_80800788_chfactoryworkerdirty(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x134C:
+        case 0x134D:
+            func_80090708(0);
+            func_800904F4(0x65, arg0->unk0);
+            break;
+        case 0x1350:
+            func_80800B40_chfactoryworkerdirty(arg0);
+            func_80090708(0);
+            collectable_spawnItem(0x36, 1, arg0->position, 0, NULL);
+            break;
+        default:
+            func_80090708(0);
+            break;
+    }
+}
 
 s32 func_80800828_chfactoryworkerdirty(Actor *arg0, s32 arg1, s32 arg2)
 {
@@ -191,7 +211,19 @@ void chfactoryworkerdirty_entrypoint_3(s32 arg0, f32 arg1)
     func_80800068_chfactoryworkerdirty(mem, 2, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800C98_chfactoryworkerdirty.s")
+void func_80800C98_chfactoryworkerdirty(Actor *arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1)) {
+        if (func_801022E4(arg0) == 0x35D) {
+            if (func_80102320(arg0, 0.4f, 0.75f)) {
+                _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+            }
+        } else {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+}
 
 void func_80800D48_chfactoryworkerdirty(Actor *arg0)
 {
