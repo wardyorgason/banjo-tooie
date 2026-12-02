@@ -2,15 +2,26 @@
 #include "memory.h"
 #include "core1/heap.h"
 
-extern u8 D_8012B320[];
-extern u8 D_8012B321;
-extern s16 D_8011B530[];
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 pad5[0x27];
+    /* 0x2C */ s16 r;
+    /* 0x2E */ s16 g;
+    /* 0x30 */ s16 b;
+    /* 0x32 */ s16 a;
+} Struct_8012B320;
 
 typedef struct {
     s16 *unk0;
     s32 unk4;
 } Struct_8012B360;
 
+extern Struct_8012B320 D_8012B320;
+extern s16 D_8011B530[];
 extern Struct_8012B360 D_8012B360;
 
 s32 map_getCurrent(void);
@@ -21,7 +32,7 @@ void func_800D2910(s32 arg0, u8 *arg1)
     u8 *p;
     s32 idx;
 
-    base = D_8012B320;
+    base = (u8 *)&D_8012B320;
     idx = arg0 * 20;
     p = base + idx;
     p[4] = 1;
@@ -36,10 +47,13 @@ void func_800D2910(s32 arg0, u8 *arg1)
 
 void func_800D2970(void)
 {
-    D_8012B320[0x18] = 0;
-    D_8012B320[0x4] = 0;
-    D_8012B320[0x1] = 0;
-    D_8012B320[0x0] = 0;
+    u8 *b;
+
+    b = (u8 *)&D_8012B320;
+    b[0x18] = 0;
+    b[0x4] = 0;
+    b[0x1] = 0;
+    b[0x0] = 0;
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D298C.s")
@@ -50,7 +64,7 @@ void func_800D2970(void)
 
 void func_800D2CC4(void)
 {
-    D_8012B321 = 0;
+    D_8012B320.unk1 = 0;
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2CD0.s")
