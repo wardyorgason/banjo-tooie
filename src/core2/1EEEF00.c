@@ -12,7 +12,12 @@ typedef struct {
     f32 unk14;
     f32 unk18;
     u8 unk1C;
+    u8 pad1D[7];
+    f32 unk24[3];
 } Local1EEEF00_3C;
+
+void func_801107F0(PlayerState *, f32 *);
+s32 func_800F1884(f32 *, f32 *);
 
 typedef struct {
     u8 pad0[0x3C];
@@ -106,13 +111,59 @@ void func_801158EC(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115A9C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115C40.s")
+void func_80115C40(PlayerState *arg0, f32 arg1) {
+    Local1EEEF00_3C *p = LOCAL_3C(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115CA4.s")
+    if (p->unk11 && arg1 < p->unk0) {
+        return;
+    }
+    if (p->unk12 && p->unk4 < arg1) {
+        arg1 = p->unk4;
+    }
+    p->unk0 = arg1;
+    LOCAL_3C(arg0)->unk11 = TRUE;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115D08.s")
+void func_80115CA4(PlayerState *arg0, f32 arg1) {
+    Local1EEEF00_3C *p = LOCAL_3C(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115D88.s")
+    if (p->unk12 && p->unk4 < arg1) {
+        return;
+    }
+    if (p->unk11 && arg1 < p->unk0) {
+        arg1 = p->unk0;
+    }
+    p->unk4 = arg1;
+    LOCAL_3C(arg0)->unk12 = TRUE;
+}
+
+void func_80115D08(PlayerState *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    f32 base;
+    f32 min;
+    f32 max;
+
+    base = func_80013B7C(arg3, arg2);
+    if (0.0f <= arg4) {
+        min = base;
+        max = base + arg4;
+    } else {
+        min = base + arg4;
+        max = base - arg4;
+    }
+    func_801158B0(arg0, ml_normalizeAngle_f(min), ml_normalizeAngle_f(max));
+}
+
+void func_80115D88(PlayerState *arg0) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    func_801107F0(arg0, sp34);
+    func_801158CC(arg0, sp1C);
+    ml_getdiff_vec3f(sp28, sp34, sp1C);
+    func_800F1884(sp28, LOCAL_3C(arg0)->unk24);
+    LOCAL_3C(arg0)->unk24[1] = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115DEC.s")
 
