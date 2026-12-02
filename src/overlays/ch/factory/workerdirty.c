@@ -5,9 +5,12 @@
 #include "su/baddiedialog.h"
 #include "core2/1E691A0.h"
 #include "core2/1EA9160.h"
+#include "gl/cutDll.h"
 
 typedef struct {
     Unk80132ED0 *unk0;
+    u8 pad4[0xC];
+    u8 unk10;
 } WorkerDirtyMem;
 
 extern s32 D_80800F90_chfactoryworkerdirty;
@@ -22,6 +25,13 @@ void func_80090734(s32, f32[3]);
 void func_808000AC_chfactoryworkerdirty(Actor *arg0, s32 arg1);
 extern s32 D_80801008_chfactoryworkerdirty;
 extern s16 D_8080100C_chfactoryworkerdirty;
+extern s32 D_80800FD0_chfactoryworkerdirty;
+extern u16 D_80800FD4_chfactoryworkerdirty;
+extern u16 D_80800FD6_chfactoryworkerdirty;
+extern s32 D_80800FEC_chfactoryworkerdirty;
+s32 func_80800A14_chfactoryworkerdirty(Actor *arg0);
+s32 func_80800AB4_chfactoryworkerdirty(Actor *arg0);
+s32 func_808009C0_chfactoryworkerdirty();
 
 extern ActorData D_80800EF8_chfactoryworkerdirty;
 ActorData* chfactoryworkerdirty_entrypoint_0()
@@ -54,7 +64,26 @@ void func_80800068_chfactoryworkerdirty(WorkerDirtyMem *arg0, s32 arg1, s32 arg2
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808000AC_chfactoryworkerdirty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_8080025C_chfactoryworkerdirty.s")
+void func_8080025C_chfactoryworkerdirty(Actor *arg0)
+{
+    WorkerDirtyMem *mem;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk10 = 1;
+    mem->unk0 = NULL;
+    if (func_808009E4_chfactoryworkerdirty() && func_80800A14_chfactoryworkerdirty(arg0) && !_glcutDll_entrypoint_20() && !collectable_isCollected(0x36, 1)) {
+        ml_vec3f_getVecFromYaw(sp28, arg0->rotation[1], 100.0f);
+        ml_vec3f_add(sp28, arg0->position);
+        collectable_spawnItem(0x36, 1, sp28, 3, NULL);
+    }
+    if (_glcutDll_entrypoint_20()) {
+        func_808000AC_chfactoryworkerdirty(arg0, 8);
+    } else if (func_80800AB4_chfactoryworkerdirty(arg0)) {
+        func_808000AC_chfactoryworkerdirty(arg0, 7);
+    }
+    arg0->unk54 = arg0->rotation[1];
+}
 
 void func_80800340_chfactoryworkerdirty(Actor* arg0)
 {
@@ -69,7 +98,35 @@ void func_8080036C_chfactoryworkerdirty(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800394_chfactoryworkerdirty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_8080061C_chfactoryworkerdirty.s")
+void func_8080061C_chfactoryworkerdirty(Actor *arg0)
+{
+    s32 *dialog;
+
+    if (activePlayer_includedInTransformMask(0x40)) {
+        dialog = &D_80800FD0_chfactoryworkerdirty;
+        if (func_808009C0_chfactoryworkerdirty()) {
+            D_80800FD4_chfactoryworkerdirty = D_80800FD6_chfactoryworkerdirty;
+        }
+        arg0->unk74_30 = 0;
+    } else {
+        dialog = &D_80800FEC_chfactoryworkerdirty;
+    }
+    switch (_subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, dialog)) {
+        case 0:
+            break;
+        case 0x134C:
+            func_80090734(1, arg0->position);
+            func_808000AC_chfactoryworkerdirty(arg0, 2);
+            break;
+        case 0x134D:
+            func_80090734(1, arg0->position);
+            func_808000AC_chfactoryworkerdirty(arg0, 2);
+            break;
+        default:
+            func_80090734(1, arg0->position);
+            break;
+    }
+}
 
 void func_80800700_chfactoryworkerdirty(Actor *arg0)
 {
