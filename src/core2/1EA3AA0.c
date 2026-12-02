@@ -11,7 +11,16 @@ void func_800CA314(void* arg0, void* arg1)
     aligned4_memcpy(arg0, arg1, 0x168);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA334.s")
+extern void func_800CA440(void *);
+
+s32 func_800CA334(void)
+{
+    void *sp1C;
+
+    sp1C = heap_alloc(0x168);
+    func_800CA440(sp1C);
+    return (s32)sp1C;
+}
 
 void func_800CA364(void* arg0) 
 {
