@@ -20,6 +20,7 @@ typedef struct {
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 f32 time_getDelta(void);
 void flag_setValueFalse(s32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
 s32 susplinet_entrypoint_3(SplineT *arg0);
 void func_80800D3C_susplinet(SplineT *arg0, f32 arg1);
 u32 func_808011B8_susplinet(s32 arg0, s32 arg1);
@@ -140,7 +141,44 @@ s16 func_80800384_susplinet(SplineT *arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_16.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800620_susplinet.s")
+f32 func_80800620_susplinet(SplineT *arg0, s16 *arg1, f32 arg2) {
+    s32 pad;
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+
+    arg1[1] = func_80800384_susplinet(arg0, (s16)arg2);
+    arg1[0] = arg1[1] - 1;
+    arg1[2] = arg1[1] + 1;
+    if (!(arg0->unk54 & 2)) {
+        if (arg1[2] >= arg0->unk4E) {
+            arg1[2] = arg0->unk4E - 1;
+        }
+        arg1[3] = arg1[2] + 1;
+        if (arg1[3] >= arg0->unk4E) {
+            arg1[3] = arg0->unk4E - 1;
+        }
+        if (arg1[0] < 0) {
+            arg1[0] = 0;
+        }
+    } else {
+        if (arg1[2] >= arg0->unk4E) {
+            arg1[2] = arg1[2] - arg0->unk4E + 1;
+        }
+        arg1[3] = arg1[2] + 1;
+        if (arg1[3] >= arg0->unk4E) {
+            arg1[3] = arg1[3] - arg0->unk4E + 1;
+        }
+        if (arg1[0] < 0) {
+            arg1[0] = arg1[0] + arg0->unk4E - 1;
+        }
+    }
+    if (func_80800048_susplinet(arg0, arg1[1])) {
+        arg1[0] = arg1[1];
+    }
+    if (func_80800068_susplinet(arg0, arg1[2])) {
+        arg1[3] = arg1[2];
+    }
+    return ml_map_f(arg2, p[arg1[1]], p[arg1[2]], 0.333f, 0.666f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_808007D0_susplinet.s")
 
