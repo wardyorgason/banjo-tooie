@@ -27,6 +27,24 @@ void func_8011337C(CamState *);
 void func_80115DEC(CamState *, f32, f32);
 void func_80112D90(CamState *, f32, f32, s32, s32);
 void _ncba1p_entrypoint_5(PlayerState *, s32);
+void _ncba1p_entrypoint_1(CamState *);
+void _ncba1p_entrypoint_13(PlayerState *, f32 *, f32 *);
+void _ncbatarget_entrypoint_4(CamState *, s32);
+void _ncbatarget_entrypoint_5(CamState *);
+void func_80110970(CamState *, f32);
+void func_8011539C(PlayerState *);
+void func_80115D08(PlayerState *, f32, f32, f32, f32);
+s32 func_80110E00(CamState *);
+void func_80110280(CamState *);
+
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    u8 padE[2];
+} Struct801247A0;
+
+extern Struct801247A0 D_801247A0[];
+extern s16 D_80137372;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801101C0.s")
 
@@ -113,7 +131,12 @@ s32 func_80110898(CamState *self) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801108A0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110928.s")
+void func_80110928(CamState *self) {
+    f32 sp1C[3];
+
+    func_800F5B38(self->unk68, sp1C);
+    func_80110970(self, ml_normalizeAngle_f(sp1C[1] + 180.0f));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110970.s")
 
@@ -139,13 +162,26 @@ void func_80110BF0(PlayerState *self) {
     _ncba1p_entrypoint_7(self, ((CamState *)self)->unk80);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110C2C.s")
+void func_80110C2C(PlayerState *self) {
+    s32 tmp;
+
+    tmp = _ncba1p_entrypoint_10(self);
+    if (tmp != 0 && tmp != 3) {
+        if (((CamState *)self)->unk72) {
+            _ncba1p_entrypoint_13(self, ((CamState *)self)->unk74, ((CamState *)self)->unk80);
+        }
+        _ncba1p_entrypoint_5(self, 3);
+    }
+}
 
 void func_80110C88(PlayerState *self) {
     func_80110CC0(self, 550.0f, 620.0f, 150.0f, 10.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110CC0.s")
+void func_80110CC0(PlayerState *self, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    func_8011539C(self);
+    func_80115D08(self, arg1, arg2, arg3, arg4);
+}
 
 void func_80110D08()
 {
@@ -182,13 +218,33 @@ void func_80110DE0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110E00.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110EFC.s")
+s32 func_80110EFC(CamState *self) {
+    if (D_801247A0[self->unk6C].unkC) {
+        return func_80110E00(self);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110F44.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110FCC.s")
+CamState *func_80110FCC(CamState *self, s32 arg1) {
+    CamState *prev;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111018.s")
+    prev = self;
+    self = defrag(self);
+    if (prev != self) {
+        func_80110280(self);
+    }
+    self->unk64 = arg1;
+    return self;
+}
+
+void func_80111018(CamState *self, CamState *src) {
+    func_80113410(self);
+    rare_memcpy((u8 *)self + 0x98, (u8 *)src + 0x98, D_80137372 - 0x98);
+    func_8011337C(self);
+    _ncba1p_entrypoint_1(self);
+}
 
 void func_8011106C(CamState *self, f32 *arg1) {
     ml_vec3f_copy(arg1, self->unk8C);
@@ -241,7 +297,12 @@ s32 func_80111340()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111348.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801113B8.s")
+void func_801113B8(CamState *self) {
+    ml_vec3f_clear(self->unk34 + 4);
+    ml_vec3f_clear(self->unk34 + 9);
+    ml_vec3f_clear(self->unk34 + 14);
+    ml_vec3f_clear(self->unk34 + 17);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111410.s")
 
