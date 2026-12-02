@@ -2,7 +2,8 @@
 #include "core2/1E7EE40.h"
 
 typedef struct {
-    u8 pad0[0x1E];
+    s32 unk0[7];
+    u8 pad1C[2];
     s16 unk1E[9];
     s32 unk30;
     s32 unk34;
@@ -20,6 +21,7 @@ extern Struct_1E7EE40 *D_80119540;
 extern u32 D_8011951C[];
 
 void *func_8001B798(s16);
+void func_8001B754(s16);
 s32 func_800A93E4(s32);
 void *func_80110014(s32);
 void *defrag(void *mem);
@@ -54,7 +56,26 @@ void func_800A5654(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7EE40/func_800A56A4.s")
+void func_800A56A4(void) {
+    s32 i;
+    s32 j;
+
+    if (D_80119540 != NULL) {
+        for (i = 1; i < 9; i++) {
+            if (D_80119540->unk1E[i] != 0) {
+                func_8001B754(D_80119540->unk1E[i]);
+                D_80119540->unk1E[i] = 0;
+                D_80119540->unk0[i - 1] = 0;
+            }
+        }
+        for (j = 0; j <= D_80119540->unk38; j++) {
+            D_80119540->unk3C[j][0] = 0;
+            D_80119540->unk3C[j][1] = 0xFF;
+        }
+        D_80119540->unk30 = -1;
+        D_80119540->unk34 = 0;
+    }
+}
 
 s32 func_800A5790(s32 arg0, u32 arg1) {
     u8 *ret;
