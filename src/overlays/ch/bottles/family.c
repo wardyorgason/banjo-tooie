@@ -4,6 +4,8 @@ void func_80800520_chbottlesfamily(Actor*);
 void func_80800BC0_chbottlesfamily(Actor*);
 void func_80800C08_chbottlesfamily(Actor *, s32, s32);
 void func_80800CA4_chbottlesfamily(Actor *, s32, s32);
+void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
 
 extern ActorData D_80800DE0_chbottlesfamily;
 ActorData* chbottlesfamily_entrypoint_0()
@@ -30,7 +32,23 @@ void func_80800024_chbottlesfamily(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800080_chbottlesfamily.s")
+void _sudeflect_entrypoint_0(f32 *, f32, f32, s32);
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+void _suexpression_entrypoint_10(u32 *, Unk80132ED0 *, u32);
+s32 _suexpression_entrypoint_20();
+extern u32 D_80800EB8_chbottlesfamily;
+extern u32 D_80800ECC_chbottlesfamily;
+extern s32 D_80800EDC_chbottlesfamily;
+s32 func_808009F0_chbottlesfamily(Actor *arg0, s32 arg1);
+
+void func_80800080_chbottlesfamily(Actor *arg0) {
+    _sudeflect_entrypoint_0(arg0->position, arg0->scale * 50.0f, arg0->scale * 50.0f, 10);
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80800EB8_chbottlesfamily, &D_80800ECC_chbottlesfamily);
+    _suexpression_entrypoint_10((u32 *)_suexpression_entrypoint_20(arg0), arg0->unk0, 0);
+    if (arg0->unk70_10 == 1) {
+        func_808009F0_chbottlesfamily(arg0, (s32)&D_80800EDC_chbottlesfamily);
+    }
+}
 
 void *actor_getAdditionalMem(Actor *, u32);
 void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
@@ -190,10 +208,25 @@ void func_80800BC0_chbottlesfamily(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800C08_chbottlesfamily.s")
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
+void _gcdialogcamera_entrypoint_8(void);
+void func_80800A84_chbottlesfamily(Actor *);
 
-void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
-void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+void func_80800C08_chbottlesfamily(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->unk6C_0) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x18, 0);
+        case 1:
+            _capod_entrypoint_8(1);
+            arg0->unk6C_0 = 2;
+            func_80800A84_chbottlesfamily(arg0);
+            _gcdialogcamera_entrypoint_8();
+        case 2:
+            _capod_entrypoint_7(arg1, arg2);
+            break;
+    }
+}
 
 void func_80800CA4_chbottlesfamily(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->unk6C_0) {
