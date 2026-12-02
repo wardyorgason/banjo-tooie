@@ -1,59 +1,266 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_0.s")
+typedef struct {
+    f32 unk0[3][3];
+    f32 unk24[3];
+    s16 unk30;
+    s16 unk32;
+    s16 unk34;
+    s16 unk36[4];
+    s16 unk3E[3];
+    f32 unk44;
+    f32 unk48;
+    s16 unk4C;
+    s16 unk4E;
+    u8 unk50[4];
+    s32 unk54;
+    u8 unk58;
+} SplineT;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800048_susplinet.s")
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+f32 time_getDelta(void);
+void flag_setValueFalse(s32);
+s32 func_800DA9E4(s32, s32);
+void susplinet_entrypoint_10(SplineT *arg0, f32 arg1);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+s32 susplinet_entrypoint_3(SplineT *arg0);
+void func_80800D3C_susplinet(SplineT *arg0, f32 arg1);
+u32 func_808011B8_susplinet(s32 arg0, s32 arg1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800068_susplinet.s")
+void susplinet_entrypoint_0(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk32);
+    if (arg3) {
+        p[arg1] |= arg2;
+    } else if (p[arg1] & arg2) {
+        p[arg1] -= arg2;
+    }
+}
+
+s32 func_80800048_susplinet(SplineT *arg0, s32 arg1) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk32);
+    return p[arg1] & 4;
+}
+
+s32 func_80800068_susplinet(SplineT *arg0, s32 arg1) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk32);
+    return p[arg1] & 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_808000FC_susplinet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_2.s")
+s32 func_808000FC_susplinet(SplineT *arg0, s32 arg1) {
+    return (arg0->unk50[arg1 / 8] & (1 << (arg1 & 7))) ? 1 : 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_3.s")
+s32 susplinet_entrypoint_2(SplineT *arg0) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    return (f32)p[arg0->unk4E - 1] <= arg0->unk44;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_4.s")
+s32 susplinet_entrypoint_3(SplineT *arg0) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    return p[arg0->unk4E - 1];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_5.s")
+s32 susplinet_entrypoint_4(SplineT *arg0, f32 arg1) {
+    if ((arg0->unk48 <= arg1) && (arg1 < time_getDelta() * 100.0f + arg0->unk44)) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_6.s")
+s32 susplinet_entrypoint_5(SplineT *arg0, f32 arg1) {
+    if (arg0->unk48 <= arg1 && arg1 < arg0->unk44) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_7.s")
+s32 susplinet_entrypoint_6(SplineT *arg0) {
+    return arg0->unk50[3];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_8.s")
+void susplinet_entrypoint_7(SplineT *arg0, s32 arg1, f32 *arg2) {
+    ml_vec3f_copy(arg2, arg0->unk0[arg1]);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_9.s")
+f32 susplinet_entrypoint_8(SplineT *arg0, s32 arg1) {
+    return arg0->unk24[arg1];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_10.s")
+f32 susplinet_entrypoint_9(SplineT *arg0) {
+    return arg0->unk44;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_11.s")
+void susplinet_entrypoint_10(SplineT *arg0, f32 arg1) {
+    s32 n = susplinet_entrypoint_3(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_12.s")
+    if (arg1 < 0.0f) {
+        arg1 = 0.0f;
+    }
+    if (arg0->unk54 & 2) {
+        while ((f32)n < arg1) {
+            arg1 -= (f32)n;
+        }
+    }
+    arg0->unk44 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_13.s")
+void susplinet_entrypoint_11(SplineT *arg0, f32 arg1) {
+    arg0->unk48 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_14.s")
+s16 *susplinet_entrypoint_12(SplineT *arg0) {
+    return (s16 *)((u8 *)arg0 + arg0->unk30);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_15.s")
+s16 *susplinet_entrypoint_13(SplineT *arg0) {
+    return (s16 *)((u8 *)arg0 + arg0->unk34);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800384_susplinet.s")
+f32 *susplinet_entrypoint_14(SplineT *arg0, s32 arg1) {
+    return (f32 *)((u8 *)arg0 + arg0->unk36[arg1]);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_16.s")
+f32 *susplinet_entrypoint_15(SplineT *arg0, s32 arg1) {
+    return (f32 *)((u8 *)arg0 + arg0->unk3E[arg1]);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800620_susplinet.s")
+s16 func_80800384_susplinet(SplineT *arg0, s16 arg1) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    s16 i = arg0->unk4C;
+
+    while (arg1 < p[i] && i > 0) {
+        i--;
+    }
+    while (p[i + 1] < arg1 && i < arg0->unk4E - 1) {
+        i++;
+    }
+    arg0->unk4C = i;
+    return i;
+}
+
+void susplinet_entrypoint_16(SplineT *arg0, f32 arg1, f32 arg2) {
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    s16 *q = (s16 *)((u8 *)arg0 + arg0->unk32);
+    s16 i;
+    s16 j;
+    s16 k;
+
+    i = func_80800384_susplinet(arg0, arg1);
+    j = i + 1;
+    k = j + 1;
+    if (k >= arg0->unk4E) {
+        susplinet_entrypoint_10(arg0, arg2);
+    } else if (p[j] != p[k]) {
+        susplinet_entrypoint_10(arg0, arg2);
+    } else if (arg2 < p[j]) {
+        susplinet_entrypoint_10(arg0, arg2);
+    } else if (q[j] & 1) {
+        if (!func_800DA9E4(0x644, 0)) {
+            susplinet_entrypoint_10(arg0, p[j]);
+        } else {
+            susplinet_entrypoint_10(arg0, p[k] + 1);
+        }
+    } else {
+        susplinet_entrypoint_10(arg0, arg2);
+    }
+}
+
+f32 func_80800620_susplinet(SplineT *arg0, s16 *arg1, f32 arg2) {
+    s32 pad;
+    s16 *p = (s16 *)((u8 *)arg0 + arg0->unk30);
+
+    arg1[1] = func_80800384_susplinet(arg0, (s16)arg2);
+    arg1[0] = arg1[1] - 1;
+    arg1[2] = arg1[1] + 1;
+    if (!(arg0->unk54 & 2)) {
+        if (arg1[2] >= arg0->unk4E) {
+            arg1[2] = arg0->unk4E - 1;
+        }
+        arg1[3] = arg1[2] + 1;
+        if (arg1[3] >= arg0->unk4E) {
+            arg1[3] = arg0->unk4E - 1;
+        }
+        if (arg1[0] < 0) {
+            arg1[0] = 0;
+        }
+    } else {
+        if (arg1[2] >= arg0->unk4E) {
+            arg1[2] = arg1[2] - arg0->unk4E + 1;
+        }
+        arg1[3] = arg1[2] + 1;
+        if (arg1[3] >= arg0->unk4E) {
+            arg1[3] = arg1[3] - arg0->unk4E + 1;
+        }
+        if (arg1[0] < 0) {
+            arg1[0] = arg1[0] + arg0->unk4E - 1;
+        }
+    }
+    if (func_80800048_susplinet(arg0, arg1[1])) {
+        arg1[0] = arg1[1];
+    }
+    if (func_80800068_susplinet(arg0, arg1[2])) {
+        arg1[3] = arg1[2];
+    }
+    return ml_map_f(arg2, p[arg1[1]], p[arg1[2]], 0.333f, 0.666f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_808007D0_susplinet.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800D3C_susplinet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_17.s")
+void susplinet_entrypoint_17(SplineT *arg0) {
+    arg0->unk58 = 1;
+    func_80800D3C_susplinet(arg0, arg0->unk44);
+    arg0->unk58 = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_8080111C_susplinet.s")
+void func_8080111C_susplinet(SplineT *arg0) {
+    s32 i;
+    s32 off;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_808011B8_susplinet.s")
+    arg0->unk30 = sizeof(SplineT);
+    off = sizeof(SplineT) + arg0->unk4E * sizeof(s16);
+    arg0->unk32 = off;
+    off += arg0->unk4E * sizeof(s16);
+    for (i = 0; i < arg0->unk50[1]; i++) {
+        arg0->unk36[i] = off;
+        off += arg0->unk4E * sizeof(f32[3]);
+    }
+    for (i = 0; i < arg0->unk50[2]; i++) {
+        arg0->unk3E[i] = off;
+        off += arg0->unk4E * sizeof(f32);
+    }
+    arg0->unk34 = off;
+}
+
+u32 func_808011B8_susplinet(s32 arg0, s32 arg1) {
+    return arg0 * 12 + arg1 * 4 + 6;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_18.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_19.s")
+void susplinet_entrypoint_19(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 *p;
+    s16 *q;
+    s32 i;
+
+    arg0->unk4E = arg1;
+    arg0->unk50[1] = arg2;
+    arg0->unk50[2] = arg3;
+    arg0->unk50[0] = 0;
+    arg0->unk4C = 0;
+    arg0->unk58 = 0;
+    arg0->unk44 = 0.0f;
+    arg0->unk48 = 0.0f;
+    func_8080111C_susplinet(arg0);
+    p = (s16 *)((u8 *)arg0 + arg0->unk32);
+    q = (s16 *)((u8 *)arg0 + arg0->unk34);
+    for (i = 0; i < arg1; i++) {
+        p[i] = 0;
+        q[i] = -1;
+    }
+    flag_setValueFalse(0x644);
+}
