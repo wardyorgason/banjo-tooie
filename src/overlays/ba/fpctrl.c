@@ -69,6 +69,7 @@ int func_8008DF8C(PlayerState *, s32);
 void func_80800424_bafpctrl(PlayerState *self, s32 arg1);
 
 extern s32 D_808010B0_bafpctrl[];
+extern s32 D_808010A0_bafpctrl[];
 
 void func_8009ADF0(PlayerState *, s32, s32);
 int baflag_isTrue(PlayerState *self, s32 id);
@@ -79,6 +80,13 @@ f32 bastick_getX(PlayerState *self);
 f32 bastick_getY(PlayerState *self);
 f32 _bsdronelook_entrypoint_2(f32);
 f32 bafpctrl_entrypoint_3(PlayerState *self);
+void func_80110BF0(PlayerState *self);
+void func_80099A7C(PlayerState *, f32[3]);
+void _badrone_entrypoint_33(PlayerState *self, f32 *arg1);
+void func_800A516C(f32[3], f32[3], f32[3]);
+void yaw_applyIdeal(PlayerState *self);
+void _ncba1p_entrypoint_12(PlayerState *, f32);
+void baflag_set(PlayerState *self, s32 id);
 void func_80800704_bafpctrl(PlayerState *self);
 void func_8080064C_bafpctrl(PlayerState *self);
 
@@ -197,7 +205,37 @@ void func_8080064C_bafpctrl(PlayerState *self) {
     func_808000DC_bafpctrl(self, 1.0f, 40.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800704_bafpctrl.s")
+void func_80800704_bafpctrl(PlayerState *self) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    if (!(FPCTRL(self)->unk0 & 8)) {
+        func_8010D930(0xC, func_8009E674(self, 2), NULL, D_808010A0_bafpctrl);
+    }
+    func_80110BF0(func_800A4CA8(self));
+    func_808005FC_bafpctrl(self, sp3C);
+    _ncba1p_entrypoint_6(func_800A4CA8(self), sp3C);
+    if (baflag_isTrue(self, 0x25)) {
+        func_80099A7C(self, sp24);
+        _badrone_entrypoint_33(self, sp24);
+        func_800A516C(sp30, sp24, sp3C);
+    } else {
+        func_800F3E84(self, sp30);
+        sp30[0] = 0.0f;
+        sp30[1] += 180.0f;
+        sp30[2] = 0.0f;
+    }
+    _ncba1p_entrypoint_7(func_800A4CA8(self), sp30);
+    yaw_setIdeal(self, sp30[1] + 180.0f);
+    if (FPCTRL(self)->unk0 & 8) {
+        yaw_applyIdeal(self);
+        _ncba1p_entrypoint_12(func_800A4CA8(self), 0.01f);
+    }
+    baflag_set(self, 0x17);
+    FPCTRL(self)->unk14 = 0;
+    func_80800424_bafpctrl(self, 1);
+}
 
 void func_80800880_bafpctrl(PlayerState *self) {
     if (FPCTRL(self)->unk0 & 1) {
