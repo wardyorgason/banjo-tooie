@@ -70,6 +70,10 @@ void func_80800424_bafpctrl(PlayerState *self, s32 arg1);
 
 extern s32 D_808010B0_bafpctrl[];
 
+void func_8009ADF0(PlayerState *, s32, s32);
+void func_80800704_bafpctrl(PlayerState *self);
+void func_8080064C_bafpctrl(PlayerState *self);
+
 s32 bafpctrl_entrypoint_0() 
 {
     return 0x1C;
@@ -229,7 +233,34 @@ void bafpctrl_entrypoint_13(PlayerState *self, s32 arg1) {
     _baeggcursor_entrypoint_6(self, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_14.s")
+void bafpctrl_entrypoint_14(PlayerState *self, s32 arg1) {
+    switch (FPCTRL(self)->unk10) {
+        case 1:
+            if (arg1 == 1) {
+                return;
+            }
+            break;
+        case 3:
+            func_8080064C_bafpctrl(self);
+            break;
+    }
+    FPCTRL(self)->unk10 = arg1;
+    switch (arg1) {
+        case 1:
+            bafpctrl_entrypoint_9(self, 0);
+            bafpctrl_entrypoint_10(self, 0);
+            FPCTRL(self)->unk0 = 0;
+            func_8009ADF0(self, 7, 0);
+            break;
+        case 2:
+            func_8009ADF0(self, 7, 1);
+            break;
+        case 3:
+            func_8009ADF0(self, 7, 1);
+            func_80800704_bafpctrl(self);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800E30_bafpctrl.s")
 
