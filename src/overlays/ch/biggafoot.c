@@ -1,5 +1,63 @@
 #include "ch/biggafoot.h"
 
+void func_80102FDC(Actor*, f32);
+s32 _subaddiedialog_entrypoint_7(Actor*, s32, s32*);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+u8 func_800C4350(u8, f32*, s16*);
+void func_800C32C4(u8 id, s32);
+void func_800C3BDC(u8 id);
+void func_80102424(Actor*, s32);
+void _capod_entrypoint_20(Unk80132ED0 *, s32, s32);
+u32 character_getActiveIndex(void);
+s32 func_800F6438(u32);
+void character_getCoords(s32, f32[3]);
+f32 func_80102D78(Actor*, f32*);
+void func_80102BF8(Actor*, f32, f32, f32);
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0 *);
+void _chexploder_entrypoint_9(Actor*, s32, s32);
+void _chexploder_entrypoint_6(Actor*, f32, f32);
+
+extern s32 D_80801198_chbiggafoot[];
+extern s32 D_80801244_chbiggafoot[];
+extern s16 D_80801224_chbiggafoot[];
+extern u8 D_80801038_chbiggafoot[];
+extern s16 D_80801030_chbiggafoot[];
+extern s32 D_80801238_chbiggafoot[];
+
+void func_80800CDC_chbiggafoot(Actor *arg0);
+void func_80800E98_chbiggafoot(Actor *arg0);
+s32 func_800F6478(s32);
+f32 func_800F5BF0(s32, f32*);
+int func_800F0008(f32* arg0, f32 arg1, f32* arg2, f32 arg3);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_translateAngleDist(f32*, f32, f32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+s32 func_8010C9B0(f32[3], u32);
+s32 timer_reachedZero(f32*);
+s32 func_800A9C98();
+s32 _glcutDll_entrypoint_20();
+void actor_mark_delete(Actor*);
+void _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
+s32 func_801022E4(Actor*);
+void _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+void _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+extern u32 D_808011B4_chbiggafoot[];
+extern u32 D_808011C4_chbiggafoot[];
+extern u32 D_808011D4_chbiggafoot[];
+extern u32 D_808011E4_chbiggafoot[];
+extern u32 D_808011F4_chbiggafoot[];
+extern u32 D_80801200_chbiggafoot[];
+extern u32 D_80801208_chbiggafoot[];
+extern u32 D_80801218_chbiggafoot[];
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+void func_800EFE50(f32*, f32*, f32*, f32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void func_80101FDC(Actor*, u32);
+s32 func_8010114C(Unk80132ED0*, ActorEventId, s32);
+
 extern ActorData D_80801094_chbiggafoot;
 ActorData* chbiggafoot_entrypoint_0()
 {
@@ -10,7 +68,30 @@ ActorData* chbiggafoot_entrypoint_1()
 {
     return &D_808010DC_chbiggafoot;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800018_chbiggafoot.s")
+void func_80800018_chbiggafoot(Actor *arg0) {
+    f32 pad[3];
+    f32 sp28[3];
+
+    func_80102FDC(arg0, arg0->scale * 1.6f);
+    ((f32 *)arg0->actorData)[5] = 0.0f;
+    ((f32 *)arg0->actorData)[4] = 0.0f;
+    ((f32 *)arg0->actorData)[6] = 0.0f;
+    arg0->unk50 = arg0->rotation[1];
+    if (func_800A9C98()) {
+        flag_setValueTrue(FLAG_1C7_UNK);
+        flag_setValueFalse(FLAG_1CC_UNK);
+    }
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 0xA);
+    } else if (flag_getValue(FLAG_1CC_UNK)) {
+        actor_mark_delete(arg0);
+        return;
+    } else {
+        _subaddiemarker_entrypoint_1(arg0, 800, 0x32, sp28, 1);
+        ml_vec3f_copy((f32 *)arg0->actorData, sp28);
+    }
+    ((f32 *)arg0->actorData)[7] = 3.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800100_chbiggafoot.s")
 
@@ -21,28 +102,148 @@ void func_808004B0_chbiggafoot(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808004D4_chbiggafoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800840_chbiggafoot.s")
+void func_80800840_chbiggafoot(Actor *arg0, s32 arg1, s32 arg2) {
+    arg0->unk58 = 1.5f;
+    switch (arg1) {
+        case 0x12B1:
+            break;
+        case 0x12B2:
+            ml_vec3f_copy((f32 *)arg0->actorData, arg0->position);
+            ml_translateAngleDist((f32 *)arg0->actorData, arg0->unk50, 1000.0f);
+            func_80102424(arg0, 9);
+            _capod_entrypoint_6(arg0->unk0, 0x50, 0x2010);
+            break;
+        default:
+            func_80102424(arg0, 1);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808008D4_chbiggafoot.s")
+void func_808008D4_chbiggafoot(Actor *arg0) {
+    _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, D_80801198_chbiggafoot);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808008FC_chbiggafoot.s")
+s32 func_808008FC_chbiggafoot(Actor *arg0) {
+    f32 sp24[3];
+    f32 tmp;
+    s32 idx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800980_chbiggafoot.s")
+    if (arg0->unk58 > 0.0f) {
+        return 0;
+    }
+    idx = character_getActiveIndex();
+    if (!func_800F6478(idx)) {
+        return 0;
+    }
+    tmp = func_800F5BF0(idx, sp24);
+    return func_800F0008(sp24, tmp, arg0->position, 180.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808009EC_chbiggafoot.s")
+void func_80800980_chbiggafoot(Actor *arg0) {
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800A9C_chbiggafoot.s")
+    if (func_800F6438(character_getActiveIndex())) {
+        character_getCoords(character_getActiveIndex(), sp1C);
+        arg0->unk54 = func_80102D78(arg0, sp1C);
+        func_80102BF8(arg0, 0.15f, 5.0f, 120.0f);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800BA4_chbiggafoot.s")
+s32 func_808009EC_chbiggafoot(Actor *arg0) {
+    s32 sp1C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800C04_chbiggafoot.s")
+    sp1C = func_8010C9B0(arg0->position, 800);
+    flag_setValue(FLAG2_6CD_UNK, sp1C);
+    if (!sp1C) {
+        *(f32 *)&arg0->actorData[7] = 3.0f;
+        return 0;
+    }
+    if (!func_800F6478(character_getActiveIndex())) {
+        return 0;
+    }
+    if (flag_getValue(FLAG3_9FB_UNK) && flag_getValue(FLAG_1C7_UNK)) {
+        return timer_reachedZero((f32 *)&arg0->actorData[7]);
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800CDC_chbiggafoot.s")
+void func_80800A9C_chbiggafoot(Actor *arg0) {
+    f32 *pos;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800D38_chbiggafoot.s")
+    switch (func_801022E4(arg0)) {
+        case 0x389:
+            pos = arg0->position;
+            _subaddieaudioquick_entrypoint_3(arg0, pos, D_808011B4_chbiggafoot, 0.75f);
+            _subaddieaudioquick_entrypoint_4(arg0, pos, D_808011D4_chbiggafoot, D_808011F4_chbiggafoot);
+            _subaddieaudioquick_entrypoint_4(arg0, pos, D_808011C4_chbiggafoot, D_808011E4_chbiggafoot);
+            break;
+        case 0x38B:
+            pos = arg0->position;
+            _subaddieaudioquick_entrypoint_3(arg0, pos, D_80801200_chbiggafoot, 0.12f);
+            _subaddieaudioquick_entrypoint_3(arg0, pos, D_80801208_chbiggafoot, 0.62f);
+            break;
+        case 0x38A:
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801218_chbiggafoot, 0.35f);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800D5C_chbiggafoot.s")
+void func_80800BA4_chbiggafoot(Actor *arg0) {
+    func_80102424(arg0, 6);
+    arg0->unk3C = NULL;
+    arg0->unk6C_0 = 0;
+    *(f32 *)&arg0->actorData[3] = 1.0f;
+    _capod_entrypoint_20(arg0->unk0, D_80801030_chbiggafoot[0], 0x10);
+    func_80800CDC_chbiggafoot(arg0);
+}
+
+void func_80800C04_chbiggafoot(Actor *arg0) {
+    if (timer_reachedZero((f32 *)&arg0->actorData[3])) {
+        arg0->unk6C_0++;
+        if (arg0->unk6C_0 == 4) {
+            _capod_entrypoint_20(arg0->unk0, 0x7F, 0x10);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B2, 6, arg0->position, 0xA8);
+            func_80102424(arg0, 8);
+        } else {
+            _capod_entrypoint_20(arg0->unk0, D_80801030_chbiggafoot[arg0->unk6C_0], 0x10);
+            func_80800CDC_chbiggafoot(arg0);
+            *(f32 *)&arg0->actorData[3] = 1.0f;
+        }
+    }
+}
+
+void func_80800CDC_chbiggafoot(Actor *arg0) {
+    u8 id;
+
+    id = func_800C4350(0, NULL, D_80801224_chbiggafoot);
+    func_800C32C4(id, D_80801038_chbiggafoot[arg0->unk6C_0]);
+    func_800C3BDC(id);
+}
+
+void func_80800D38_chbiggafoot(Actor *arg0) {
+    func_80102FDC(arg0, 1.4f);
+}
+
+void func_80800D5C_chbiggafoot(Actor *arg0) {
+    s32 sp3C;
+    f32 t;
+    f32 sp2C[3];
+
+    sp3C = timer_reachedZero(&arg0->unk58);
+    t = ml_map_f(arg0->unk58, 0.0f, *(f32 *)&arg0->actorData[3], 1.0f, 0.0f);
+    func_800EFE50(arg0->position, (f32 *)&arg0->actorData[4], (f32 *)arg0->actorData, t);
+    func_80800E98_chbiggafoot(arg0);
+    if (arg0->unk70_10 == 1 && sp3C) {
+        ml_vec3f_copy(sp2C, arg0->position);
+        _chexploder_entrypoint_3(arg0, sp2C, 0xB);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801238_chbiggafoot);
+        func_80101FDC(arg0, 2);
+        func_8010114C(arg0->unk3C, 0xA, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800E2C_chbiggafoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800E98_chbiggafoot.s")
+void func_80800E98_chbiggafoot(Actor *arg0) {
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 1, D_80801244_chbiggafoot);
+}
