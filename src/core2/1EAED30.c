@@ -22,6 +22,15 @@ extern Vector *D_8012B7F0[2];
 extern u8 assets_ROM_START[];
 
 void rom_read_word(u32, void *);
+void *defrag(void *);
+void func_800D56C4();
+
+typedef struct {
+    s32 count;
+    s32 unk4;
+} Struct_800D55DC;
+
+extern void *D_8012B450[];
 void func_8001A2B0(void);
 void func_800E4CE8(void);
 void func_800D5440();
@@ -39,7 +48,26 @@ void func_800D55A0(void)
     D_8012B7F0[1] = vector_new(8, 0x10);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D55DC.s")
+void func_800D55DC(void)
+{
+    Vector *tmp;
+    Struct_800D55DC *end;
+    Struct_800D55DC *p;
+    s32 j;
+
+    tmp = D_8012B7F0[0];
+    D_8012B7F0[0] = D_8012B7F0[1];
+    D_8012B7F0[1] = tmp;
+    end = vector_end(D_8012B7F0[0]);
+    for (p = vector_begin(D_8012B7F0[0]); p < end; p++)
+    {
+        for (j = 0; j < p->count; j++)
+        {
+            func_800D56C4(p->unk4);
+        }
+    }
+    vector_clear(D_8012B7F0[0]);
+}
 
 void func_800D5688(void)
 {
@@ -49,7 +77,25 @@ void func_800D5688(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D56C4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5804.s")
+void *func_800D5804(void *arg0, s32 arg1)
+{
+    s32 i;
+    void *ret;
+
+    for (i = 0; i < D_8012B7E4 && arg0 != D_8012B450[i]; i++)
+    {
+    }
+    if (i == D_8012B7E4)
+    {
+        return arg0;
+    }
+    ret = defrag(arg0);
+    if (ret != arg0)
+    {
+        D_8012B450[i] = ret;
+    }
+    return ret;
+}
 
 void func_800D58AC()
 {
@@ -156,4 +202,16 @@ void func_800D5FDC(s32 arg0)
     D_8012B7E8 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5FE8.s")
+void *func_800D5FE8(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; i < D_8012B7E4 && arg0 != D_8012B6E0[i]; i++)
+    {
+    }
+    if (i >= D_8012B7E4)
+    {
+        return NULL;
+    }
+    return D_8012B450[i];
+}
