@@ -25,18 +25,38 @@ void func_80800050_bsbabykaz(PlayerState* self) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_8080005C_bsbabykaz.s")
 
-void func_808000F8_bsbabykaz(PlayerState* self) {
+s32 func_808000F8_bsbabykaz(PlayerState* self) {
     if (bakey_pressed(self, 9)) {
         _bababykaz_entrypoint_7(self, 1);
     }
-    _bababykaz_entrypoint_3(self);
+    return _bababykaz_entrypoint_3(self);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800134_bsbabykaz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_808001A8_bsbabykaz.s")
+s32 func_808001A8_bsbabykaz(PlayerState* self, s32 next_state) {
+    if (bastick_getZone(self) == 1) {
+        next_state = 0x135;
+    }
+    if (bakey_pressed(self, 8)) {
+        next_state = 0x134;
+    }
+    if (func_808000F8_bsbabykaz(self)) {
+        next_state = 0x94;
+    }
+    return next_state;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800214_bsbabykaz.s")
+void func_80800214_bsbabykaz(PlayerState* self) {
+    f32 sp1C[3];
+
+    player_getCoords(self, sp1C);
+    func_801013A8(sp1C, 0x39, 0);
+    bs_setState(self, 0x5A);
+    _bababykaz_entrypoint_9(self);
+    func_800F82C0(self->unk184);
+    func_800F9AFC();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/bsbabykaz_entrypoint_1.s")
 
@@ -51,7 +71,18 @@ void func_808003F0_bsbabykaz(PlayerState* self) {
     baphysics_set_target_horizontal_velocity(self, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800438_bsbabykaz.s")
+void func_80800438_bsbabykaz(PlayerState* self) {
+    s32 next_state = 0;
+
+    bsbabykaz_entrypoint_5(self);
+    if (baanim_isStopped(self)) {
+        next_state = 0x136;
+    }
+    if (func_8008DD04(self)) {
+        next_state = 0x133;
+    }
+    bs_setState(self, func_808001A8_bsbabykaz(self, next_state));
+}
 
 extern s32 D_80801730_bsbabykaz[];
 
@@ -75,7 +106,15 @@ void func_80800754_bsbabykaz(PlayerState* self)
     bsbabykaz_entrypoint_4(self);
     _bsdrone_entrypoint_0(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_8080077C_bsbabykaz.s")
+void func_8080077C_bsbabykaz(PlayerState* self) {
+    _bsdrone_entrypoint_1(self);
+    bsbabykaz_entrypoint_5(self);
+    if (_bababykaz_entrypoint_3(self)) {
+        if (_badrone_entrypoint_3(self) != 1) {
+            bs_setState(self, 0x94);
+        }
+    }
+}
 
 extern s32 D_80801740_bsbabykaz[];
 
@@ -88,7 +127,12 @@ void func_808007EC_bsbabykaz(PlayerState* self)
     bsbabykaz_entrypoint_3(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_8080080C_bsbabykaz.s")
+void func_8080080C_bsbabykaz(PlayerState* self) {
+    bsbabykaz_entrypoint_4(self);
+    baanim_playForDuration_loopSmooth(self, 0xA9, 0.38f);
+    func_8009FFD8(self, 1, 1, 3, 6);
+    self->unk15C.word = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800864_bsbabykaz.s")
 
@@ -123,7 +167,18 @@ void func_80800D40_bsbabykaz(PlayerState* self)
     bsbabykaz_entrypoint_4(self);
     _bsrest_entrypoint_16(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800D68_bsbabykaz.s")
+void func_80800D68_bsbabykaz(PlayerState* self) {
+    s32 next_state = 0;
+
+    if (_bsrest_entrypoint_20(self)) {
+        next_state = 0x136;
+    }
+    bsbabykaz_entrypoint_5(self);
+    if (_bababykaz_entrypoint_3(self)) {
+        next_state = 0x94;
+    }
+    bs_setState(self, next_state);
+}
 
 extern s32 D_80801770_bsbabykaz[];
 
@@ -154,7 +209,13 @@ void func_80801014_bsbabykaz(PlayerState* self)
     bsbabykaz_entrypoint_3(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80801044_bsbabykaz.s")
+void func_80801044_bsbabykaz(PlayerState* self) {
+    bsbabykaz_entrypoint_4(self);
+    baanim_playForDuration_loopSmooth(self, 0xA4, 6.5f);
+    func_8009FFD8(self, 1, 1, 1, 2);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    func_800909CC(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_808010AC_bsbabykaz.s")
 
