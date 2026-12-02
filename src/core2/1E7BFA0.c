@@ -26,6 +26,8 @@ void _fxstep_entrypoint_9(void *);
 void _fxstep_entrypoint_12(void *);
 void *func_800BC3F0(void *);
 void func_800A2C84(PlayerState *);
+void func_800A2848();
+void func_800A2A00();
 
 s32 func_800A26B0() 
 {
@@ -73,9 +75,30 @@ void func_800A2D70(PlayerState *self)
     _fxstep_entrypoint_0(self->unk124->unk0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A2D94.s")
+void func_800A2D94(PlayerState *self)
+{
+    self->unk124->unk0 = _fxstep_entrypoint_1();
+    func_800A2EDC(self, 1.0f);
+    _fxstep_entrypoint_3(self->unk124->unk0, func_800D3948() == 0);
+    _fxstep_entrypoint_4(self->unk124->unk0, func_800A2A00, self->unk184);
+    _fxstep_entrypoint_7(self->unk124->unk0, func_800A2848, self->unk184);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BFA0/func_800A2E18.s")
+void func_800A2E18(PlayerState *self)
+{
+    s32 sp24;
+
+    sp24 = bs_getCurrentState(self);
+    func_800A2C84(self);
+    if ((func_8009CBDC(self, sp24) == 8) || func_8009CA70(self, sp24, 0x40))
+    {
+        _fxstep_entrypoint_8(self->unk124->unk0, 0.2f, self->unk124->unk8);
+    }
+    else
+    {
+        _fxstep_entrypoint_8(self->unk124->unk0, 0.0f, self->unk124->unk8);
+    }
+}
 
 void func_800A2EAC(PlayerState *self)
 {
