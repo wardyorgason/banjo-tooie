@@ -84,7 +84,31 @@ void func_808000A0_ncba1p(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
     ml_vec3f_copy(arg2, arg0->data->unkC);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/1p/func_80800230_ncba1p.s")
+void func_80800230_ncba1p(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
+{
+    s32 i;
+    f32 one = 1.0f;
+    f32 phase;
+
+    timer_reachedZero(&arg0->data->unk48);
+    phase = one - arg0->data->unk48 * one;
+    func_801163A0(arg0, phase);
+    for (i = 0; i < 3; i++)
+    {
+        arg0->data->unk0[i] = func_800F130C(arg0->data->unk48, one, 0.0f, arg0->data->unk18[i], arg1[i]);
+        arg0->data->unkC[i] = ml_normalizeAngle_f(arg0->data->unk24[i] + func_800F130C(arg0->data->unk48, one, 0.5f, 0.0f, func_800F1DCC(arg2[i], arg0->data->unk24[i])));
+    }
+    if (0.0f == arg0->data->unk48)
+    {
+        ncba1p_entrypoint_5(arg0, 4);
+    }
+    if (!func_80800008_ncba1p(arg0, arg0->data->unk18, arg0->data->unk0))
+    {
+        func_8080004C_ncba1p(arg0, 0x63);
+    }
+    ml_vec3f_copy(arg1, arg0->data->unk0);
+    ml_vec3f_copy(arg2, arg0->data->unkC);
+}
 
 void func_808003DC_ncba1p(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
 {
