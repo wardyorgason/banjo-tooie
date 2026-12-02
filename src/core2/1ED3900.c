@@ -71,7 +71,15 @@ s32 func_800FA708(u32 amount, s32 positionSlot, s32 icon, u32 style)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA874.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA8E8.s")
+s32 func_800FA8E8(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (slot->unk18 == 0 || arg1 != slot->unkE) {
+        return -1;
+    }
+    return (u8)slot->unkC != 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA934.s")
 
