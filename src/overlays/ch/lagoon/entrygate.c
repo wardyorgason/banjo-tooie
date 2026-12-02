@@ -3,10 +3,13 @@
 #include "core2/1EB3750.h"
 #include "core2/1EAD6C0.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EB2840.h"
+#include "core2/1E9A960.h"
 #include "gl/cutDll.h"
 #include "su/jiggy.h"
 
 void _chdoor_entrypoint_0(Actor *);
+void _chdoor_entrypoint_1(Actor *, s32, s32);
 
 void func_80800000_chlagoonentrygate(Actor *arg0) {
     s32 flag;

@@ -1,20 +1,63 @@
 #include "common.h"
 
 extern ActorData D_80800470_chjujubagfx;
+
+void _chbaddiesetup_entrypoint_0(u32*);
+void _chjujubagfx_entrypoint_1(void);
+void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
+void _sumumbofx_entrypoint_1(void*, s32);
+void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_3(void*, f32);
+void _sumumbofx_entrypoint_4(void*);
+void _sumumbofx_entrypoint_8(void*, s32);
+void _sumumbofx_entrypoint_15(void*, f32);
+void _sumumbofx_entrypoint_16(void*, f32);
+void _sumumbofx_entrypoint_19(void*, void*);
+void _sumumbofx_entrypoint_23(void*, s32);
+void _sumumbofx_entrypoint_24(void*, f32);
+void func_8010D254(f32*);
+s32 func_8010D278();
+void func_8008FE94(s32, f32*);
+Actor* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
+
+void func_8080000C_chjujubagfx(Actor* arg0, s32 arg1);
+
 ActorData* chjujubagfx_entrypoint_0()
 {
     return &D_80800470_chjujubagfx;
 }
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/func_8080000C_chjujubagfx.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/func_80800100_chjujubagfx.s")
+void func_80800100_chjujubagfx(Actor* arg0) {
+    if (func_8010D278() != 0xD) {
+        arg0->unk3C = _subaddiefind_entrypoint_0(arg0->position, 0x190, -1, 0)->unk0;
+    } else {
+        func_8008FE94(1, arg0->position);
+    }
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    func_8080000C_chjujubagfx(arg0, 2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/func_80800174_chjujubagfx.s")
+void func_80800174_chjujubagfx(Actor* arg0) {
+    if (actor_getAdditionalMem(arg0, 1)) {
+        _sumumbofx_entrypoint_1(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/func_808001A8_chjujubagfx.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/func_808003D4_chjujubagfx.s")
+void func_808003D4_chjujubagfx(Actor* arg0, s32 arg1) {
+    _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 1), arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/chjujubagfx_entrypoint_1.s")
+void chjujubagfx_entrypoint_1(void) {
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/chjujubagfx_entrypoint_2.s")
+    func_8010D254(sp1C);
+    func_80108474(0x2F9, sp1C, 0);
+}
+
+void chjujubagfx_entrypoint_2(void) {
+    _chbaddiesetup_entrypoint_0((u32*)&_chjujubagfx_entrypoint_1);
+}
