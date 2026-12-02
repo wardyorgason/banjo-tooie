@@ -62,6 +62,10 @@ extern Struct1EC2350_12 D_80131CF6[];
 extern s32 D_80123524;
 extern u16 D_80132560[];
 extern s32 D_80123510;
+extern u8 D_80132650[];
+extern s32 D_80123514[];
+extern s32 D_8012351C[];
+u32 func_8001211C(void);
 void *heap_alloc(s32);
 void heap_free(void *);
 void func_800E93CC(s32 arg0);
@@ -235,14 +239,44 @@ void func_800E90A4(Struct1EC2350_D8 *arg0, s32 arg1) {
     D_8012D690.unk0[arg0 - D_8012D690.unk3A8]--;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E90D8.s")
+Struct1EC2350_D8 *func_800E90D8(s32 arg0, s32 arg1, s32 arg2) {
+    s32 i;
+    s32 v;
+    s32 idx;
+
+    idx = D_80132560[arg0] + arg1;
+    v = D_80132650[idx * 2 + arg2];
+    if (v != 0xFF) {
+        D_8012D690.unk50[v] = func_8001211C();
+        return &D_8012D690.unk3A8[v];
+    }
+    if (D_8012D690.unk4EC8[arg2] >= D_80123514[arg2] - D_8012351C[arg2]) {
+        func_800E95AC(0, arg2);
+        if (D_8012D690.unk4EC8[arg2] >= D_80123514[arg2] - D_8012351C[arg2]) {
+            D_8012D690.unk50[D_8012351C[arg2]] = func_8001211C();
+            return &D_8012D690.unk3A8[D_8012351C[arg2]];
+        }
+    }
+    for (i = D_8012351C[arg2]; i < D_80123514[arg2]; i++) {
+        if (D_8012D690.unk190[i] == -1) {
+            break;
+        }
+    }
+    func_800E8F8C(i, arg0, arg1, arg2);
+    D_8012D690.unk190[i] = arg0;
+    D_8012D690.unk230[i] = arg1;
+    D_8012D690.unk50[i] = func_8001211C();
+    D_8012D690.unk4EC8[arg2]++;
+    D_80132650[idx * 2 + arg2] = i;
+    return &D_8012D690.unk3A8[i];
+}
 
 void func_800E9300(s32 arg0,s32 arg1)
 {
     func_800E90D8(arg0,arg1,0x1);
 }
 
-s32 func_800E9320(s32 arg0, s32 arg1) {
+Struct1EC2350_D8 *func_800E9320(s32 arg0, s32 arg1) {
     return func_800E90D8(arg0, arg1, 0);
 }
 
