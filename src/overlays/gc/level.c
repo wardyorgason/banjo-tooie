@@ -4,6 +4,17 @@ extern u8 D_8012762C;
 extern s8 D_8012762D;
 extern u8 D_808003C0_gclevel[];
 
+typedef struct {
+    s16 map;
+    u16 flag;
+    s16 unk4;
+    s8 unk6;
+    s8 unk7;
+} GcLevelFlagEntry;
+
+extern GcLevelFlagEntry D_808003D0_gclevel[];
+
+GcLevelFlagEntry *func_80800314_gclevel(s32 arg0);
 void func_8080016C_gclevel(s32, s32, s32, s32);
 s32 func_80800270_gclevel(s32, s32, s32);
 
@@ -50,7 +61,15 @@ s32 gclevel_entrypoint_2(s32 arg0)
     return D_8012762C = _gcsectionDll_entrypoint_4(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/level/gclevel_entrypoint_3.s")
+u32 gclevel_entrypoint_3(u32 a0) {
+    GcLevelFlagEntry *e;
+
+    e = func_80800314_gclevel(a0);
+    if (e == NULL) {
+        return 1;
+    }
+    return flag_getValue(e->flag);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/level/func_8080016C_gclevel.s")
 
@@ -63,6 +82,30 @@ s32 gclevel_entrypoint_4(s32 arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/level/func_80800270_gclevel.s")
+s32 func_80800270_gclevel(s32 arg0, s32 arg1, s32 arg2) {
+    GcLevelFlagEntry *e;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/level/func_80800314_gclevel.s")
+    e = func_80800314_gclevel(arg2);
+    if (e == NULL) {
+        return 1;
+    }
+    if (e->unk4 == -1) {
+        flag_setValueTrue(e->flag);
+    } else if (arg0 == e->unk4 && (arg1 == e->unk6 || arg1 == e->unk7)) {
+        flag_setValueTrue(e->flag);
+    } else {
+        return flag_getValue(e->flag);
+    }
+    return 1;
+}
+
+GcLevelFlagEntry *func_80800314_gclevel(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        if (arg0 == D_808003D0_gclevel[i].map) {
+            return &D_808003D0_gclevel[i];
+        }
+    }
+    return NULL;
+}
