@@ -7,18 +7,27 @@ extern FreeList* D_80136ED0;
 typedef struct {
     s32 pad0_11 : 21;
     s32 unk0_1 : 10;
-    s32 pad0_0 : 1;
+    s32 unk0_0 : 1;
     u8 pad4[0x8];
     f32 unkC;
     f32 unk10;
     f32 unk14;
     u32 unk18_7 : 1;
-    u32 pad18_0 : 31;
+    u32 unk18_6 : 1;
+    u32 pad18_0 : 30;
     u8 pad1C[0x8];
     u32 pad24_6 : 26;
     u32 unk27_5 : 1;
     u32 pad24_0 : 5;
+    u32 unk28_29 : 3;
+    u32 pad28_0 : 29;
+    u8 pad2C[0x1C];
 } Unk80105494;
+
+typedef struct {
+    u32 pad0_1 : 31;
+    u32 unk0_0 : 1;
+} Unk80105494Word;
 
 void* func_80105494(Actor* arg0);
 void actor_mark_delete(Actor*);
@@ -56,6 +65,10 @@ void* func_800D7520(s32);
 void func_800C810C(void*, f32, f32*, f32*);
 s32 func_80105A5C(Actor*);
 void func_801060E4(s16 arg0);
+void rare_memset(void* dst, u8 value, int length);
+s32 func_800E6A00(void);
+void func_800D8648(s32, f32*);
+void func_800D86F0(s32, f32, f32*);
 
 void func_80105410(void) {
 	D_80136EC0 = freelist_new(0x48, 8);
@@ -95,7 +108,22 @@ s32 func_801054D4(Actor* arg0) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010556C.s")
+Unk80105494* func_8010556C(Actor* arg0) {
+    s32 sp1C;
+    Unk80105494* p;
+
+    sp1C = 0;
+    p = freelist_next(&D_80136EC0, &sp1C);
+    arg0->unk7C_0 = sp1C;
+    rare_memset(p, 0, 0x48);
+    p->unk0_1 = -1;
+    p->unk28_29 = 7;
+    p->unk18_7 = 0;
+    p->unk14 = 100.0f;
+    p->unk18_6 = func_800E6A00();
+    p->unk27_5 = 0;
+    return p;
+}
 
 void func_80105634(Actor* arg0) {
     if (arg0->unk7C_0 != 0) {
@@ -127,7 +155,31 @@ void func_801056EC(Actor* arg0, f32 arg1) {
     func_800D86F0(p->unk0_1, arg1, arg0->position);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010573C.s")
+void func_8010573C(Actor* arg0, f32 arg1) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    Unk80105494* p;
+    s32 flags;
+
+    p = func_80105494(arg0);
+    flags = func_800D7DE8(arg0);
+    p->unk10 = p->unkC;
+    p->unkC = arg1;
+    func_800D86F0(p->unk0_1, arg1, arg0->position);
+    func_800C810C(func_800D7520(p->unk0_1), p->unkC, sp3C, sp30);
+    if (flags & 0x100) {
+        if (180.0f <= sp30[1]) {
+            arg0->unk54 = sp30[1] - 180.0f;
+        } else {
+            arg0->unk54 = sp30[1] + 180.0f;
+        }
+    }
+    if (flags & 0x200) {
+        arg0->unk50 = 360.0f - sp30[0];
+    }
+    arg0->rotation[1] = arg0->unk54;
+    arg0->rotation[0] = arg0->unk50;
+}
 
 void func_80105834(Actor* arg0)
 {
@@ -147,7 +199,26 @@ void func_8010588C(Actor* arg0) {
     func_801054D4(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801058C4.s")
+void func_801058C4(Actor* arg0, s32 arg1, f32 arg2, u32 arg3) {
+    Unk80105494* p;
+
+    p = func_80105494(arg0);
+    if (p == NULL) {
+        p = func_8010556C(arg0);
+    }
+    if (arg1 != -1) {
+        p->unk0_1 = arg1;
+    }
+    if (arg3) {
+        func_800D8648(p->unk0_1, arg0->position);
+    }
+    p->unkC = 0.0f;
+    p->unk10 = 0.0f;
+    p->unk14 = arg2;
+    arg0->unk74_4 = 1;
+    ((Unk80105494Word*)p)->unk0_0 = 1;
+    p->unk28_29 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105998.s")
 
