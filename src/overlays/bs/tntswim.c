@@ -92,7 +92,37 @@ void func_80800200_bstntswim(s32 arg0) {
     func_8009FFD8(arg0, 1, 3, 3, 6);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_808002D0_bstntswim.s")
+f32 mlAbsF(f32);
+f32 ml_max_f(f32, f32);
+f32 baphysics_get_vertical_velocity(s32);
+
+void func_808002D0_bstntswim(s32 arg0) {
+    s32 sp4C;
+    f32 sp40[3];
+    s32 sp3C;
+
+    sp4C = 0;
+    player_getCoords(arg0, sp40);
+    sp40[1] += 60.0f;
+    sp3C = func_8009FBB0(arg0, sp40, 20.0f);
+    func_800BA930(sp3C, -0x1E, -0x1E, -0x1E, 0x1E, 0x1E, 0x1E);
+    func_800BA22C(sp3C, 1);
+    if (((TntSwimPlayer *)arg0)->unk16C < 0.0f) {
+        ((TntSwimPlayer *)arg0)->unk16C += ml_max_f(mlAbsF(((TntSwimPlayer *)arg0)->unk16C) * 0.1f, 50.0f);
+        baphysics_set_vertical_velocity(arg0, ((TntSwimPlayer *)arg0)->unk16C);
+    }
+    if (player_isStable(arg0)) {
+        sp4C = 0x10F;
+    }
+    if (!player_inWater(arg0)) {
+        sp4C = 0x10C;
+    }
+    if (baphysics_get_vertical_velocity(arg0) >= 0.0f) {
+        sp4C = 0x10F;
+    }
+    _bstnt_entrypoint_4(arg0);
+    bs_setState(arg0, sp4C);
+}
 
 extern s32 D_808009B0_bstntswim[];
 
