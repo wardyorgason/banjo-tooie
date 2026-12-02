@@ -1,10 +1,45 @@
 #include "common.h"
+#include "core2/1EC8070.h"
 
+s32 func_800A587C(void);
+void *func_800A586C(void);
+f32 *func_80800000_cadbfunc(void);
+f32 *func_80800120_cadbfunc(void);
+f32 *func_80800224_cadbfunc(void);
+f32 *func_808004E0_cadbfunc(void);
+f32 *func_808005B8_cadbfunc(void);
+f32 *func_808006A8_cadbfunc(void);
+s16 *func_80800798_cadbfunc(void);
+f32 *func_80800888_cadbfunc(void);
+f32 *func_80800960_cadbfunc(void);
+s32 *func_80800A1C_cadbfunc(void);
+s32 *func_80800AD8_cadbfunc(void);
+s32 *func_80800BE0_cadbfunc(void);
+s32 *func_80800C9C_cadbfunc(void);
+f32 *func_80800E80_cadbfunc(void);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800000_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_0.s")
+s32 cadbfunc_entrypoint_0(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_1.s")
+    ptr = func_80800000_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(arg0, ptr);
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_1(f32 *arg0) {
+    f32 *ptr;
+
+    ptr = func_80800000_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(ptr, arg0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800120_cadbfunc.s")
 
@@ -32,9 +67,27 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_808004E0_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_10.s")
+s32 cadbfunc_entrypoint_10(f32 *arg0) {
+    f32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_11.s")
+    ptr = func_808004E0_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_11(f32 arg0) {
+    f32 *ptr;
+
+    ptr = func_808004E0_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_808005B8_cadbfunc.s")
 
@@ -50,9 +103,27 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800798_cadbfunc.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_16.s")
+s32 cadbfunc_entrypoint_16(s16 *arg0) {
+    s16 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_17.s")
+    ptr = func_80800798_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_17(s16 arg0) {
+    s16 *ptr;
+
+    ptr = func_80800798_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800888_cadbfunc.s")
 
@@ -60,17 +131,45 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_19.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800960_cadbfunc.s")
+f32 *func_80800960_cadbfunc(void) {
+    if (func_800A587C() == 3) {
+        return (f32 *)((u8 *)func_800A586C() + 0x20);
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_20.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_21.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800A1C_cadbfunc.s")
+s32 *func_80800A1C_cadbfunc(void) {
+    if (func_800A587C() == 4) {
+        return (s32 *)((u8 *)func_800A586C());
+    }
+    return NULL;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_22.s")
+s32 cadbfunc_entrypoint_22(s32 *arg0) {
+    s32 *ptr;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/cadbfunc_entrypoint_23.s")
+    ptr = func_80800A1C_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *arg0 = *ptr;
+    return 1;
+}
+
+s32 cadbfunc_entrypoint_23(s32 arg0) {
+    s32 *ptr;
+
+    ptr = func_80800A1C_cadbfunc();
+    if (ptr == NULL) {
+        return 0;
+    }
+    *ptr = arg0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800AD8_cadbfunc.s")
 
