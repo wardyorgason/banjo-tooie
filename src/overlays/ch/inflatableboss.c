@@ -73,7 +73,21 @@ ActorData* chinflatableboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802A00_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802A2C_chinflatableboss.s")
+#include "ca/pod.h"
+#include "core2/1ED8C80.h"
+
+void func_80802A2C_chinflatableboss(Actor *arg0, Unk80132ED0 *arg1, u32 arg2, u32 arg3)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem[0x49D] != 0) {
+        arg3 |= 0x2000;
+        _capod_entrypoint_14();
+    }
+    _capod_entrypoint_13(arg1, *(Unk80132ED0 **)arg0, arg2, arg3);
+    mem[0x49D] = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802A9C_chinflatableboss.s")
 
