@@ -1,5 +1,31 @@
 #include "common.h"
 
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u16 unk4_15 : 1;
+    u16 unk4_0 : 15;
+    s16 unk6;
+} DoorMakeEntry;
+
+typedef struct {
+    u32 unk0;
+    s16 unk4;
+    u8 pad6[2];
+    u8 unk8_2 : 6;
+    u8 unk8_0 : 2;
+    u8 pad9;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[0xE];
+    DoorMakeEntry unk1E[2];
+    u8 unk2E[6];
+    u8 unk34[10];
+    u8 unk3E[10];
+} DoorMakeMem;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_80800000_chdoormake.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_808000B8_chdoormake.s")
@@ -14,20 +40,45 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_5.s")
+void chdoormake_entrypoint_5(Actor *this, f32 arg1) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    mem->unkA = 256.0f * arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_6.s")
+void chdoormake_entrypoint_6(Actor *this, f32 arg1) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    mem->unkC = 256.0f * arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_7.s")
+void chdoormake_entrypoint_7(Actor *this, f32 arg1) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    mem->unkE = 256.0f * arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_9.s")
+void chdoormake_entrypoint_9(Actor *this, s32 arg1, u16 arg2, s32 arg3) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    DoorMakeEntry *e = &mem->unk1E[arg1];
+    e->unk3 = arg2;
+    e->unk0 = arg3;
+    e->unk4_15 = 1;
+    e->unk4_0 = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_10.s")
+void chdoormake_entrypoint_10(Actor *this, s32 arg1, s32 arg2) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    mem->unk1E[arg1].unk4_0 = arg2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_11.s")
+void chdoormake_entrypoint_11(Actor *this, s32 arg1, f32 arg2) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    mem->unk1E[arg1].unk6 = 256.0f * arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_808008C4_chdoormake.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_12.s")
+void chdoormake_entrypoint_12(Actor *this, s32 arg1, u16 arg2) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+    mem->unk1E[arg1].unk2 = arg2;
+}
