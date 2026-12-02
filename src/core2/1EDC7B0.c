@@ -85,7 +85,32 @@ void func_80103014(Actor *arg0)
 	func_800EC124(arg0->position, arg0->unk0, arg0->rotation);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80103040.s")
+void _chbadshad_entrypoint_1(Actor *, f32 *, f32);
+Actor *func_80106790(Unk80132ED0 *);
+
+void func_80103040(Actor *arg0)
+{
+	Actor *temp_v0;
+	ActorData *data;
+
+	if (arg0->unk74_20)
+	{
+		if (arg0->unk7C_12)
+		{
+			data = actor_getActorData(arg0);
+			_chbadshad_entrypoint_1(arg0, arg0->position, arg0->scale * data->unk1C);
+		}
+		else if (arg0->unk40 != NULL)
+		{
+			temp_v0 = func_80106790(arg0->unk40);
+			if (temp_v0->unk7C_12 || !temp_v0->unk64_16)
+			{
+				data = actor_getActorData(arg0);
+			_chbadshad_entrypoint_1(arg0, arg0->position, arg0->scale * data->unk1C);
+			}
+		}
+	}
+}
 
 void func_80103110(Actor *arg0, u32 arg1)
 {
