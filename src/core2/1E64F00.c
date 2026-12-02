@@ -1,7 +1,8 @@
 #include "core2/1E64F00.h"
 
 typedef struct {
-    u8 pad0[0x8];
+    void (*unk0)(s32, s32);
+    s32 unk4;
     u8 unk8;
     u8 pad9;
     s16 unkA;
@@ -35,6 +36,10 @@ s32 func_8008BC6C(Struct_8008C124 *, s32);
 s32 func_8008BCEC(Struct_8008C124 *, s32);
 s32 func_8008BD1C(Struct_8008C124 *);
 void func_800AE290(s16, s32, s32);
+void func_800DFCC0(s16);
+void func_8008BD94(Struct_8008C124 *);
+void func_8008BEB4(Struct_8008C124 *);
+void func_8008B954(s16);
 
 void func_8008B610(void) {
     Struct_80126CC0 *p;
@@ -63,11 +68,25 @@ s16 func_8008B8E0(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B90C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B954.s")
+void func_8008B954(s16 arg0) {
+    Struct_80126CC0 *p;
+    p = &D_80126CC0.start[arg0 - 1];
+    if (p->unk0 != 0) {
+        func_800DFCC0(p->unk0);
+        p->unk0 = 0;
+    }
+    p->unk4 = 0;
+    p->unk2 = p->unk4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B9C4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008BA5C.s")
+void func_8008BA5C(void) {
+    s32 n;
+    n = D_80126CC0.end - D_80126CC0.start;
+    D_80126CC0.start = defrag(D_80126CC0.start);
+    D_80126CC0.end = D_80126CC0.start + n;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008BAC0.s")
 
@@ -131,7 +150,16 @@ void func_8008BD74(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008BEB4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C038.s")
+void func_8008C038(Struct_8008C124 *arg0) {
+    if (arg0->unk1C == 1) {
+        func_8008BEB4(arg0);
+    } else {
+        func_8008BD94(arg0);
+    }
+    if (arg0->unk0 != NULL) {
+        arg0->unk0(func_8008BD1C(arg0), arg0->unk4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C0AC.s")
 
@@ -146,7 +174,13 @@ s32 func_8008C0B8(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C0D0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C0D8.s")
+void func_8008C0D8(Struct_8008C124 *arg0) {
+    func_8008B954(arg0->unkA);
+    func_8008B954(arg0->unkC);
+    if (arg0->unk1C == 1) {
+        func_8008B954(arg0->unkE);
+    }
+}
 
 
 void func_8008C1B8(Struct_8008C124 *, s32);
