@@ -23,7 +23,6 @@ extern u8 assets_ROM_START[];
 
 void rom_read_word(u32, void *);
 void *defrag(void *);
-void func_800D56C4();
 
 typedef struct {
     s32 count;
@@ -33,14 +32,54 @@ typedef struct {
 extern void *D_8012B450[];
 void func_8001A2B0(void);
 void func_800E4CE8(void);
-void func_800D5440();
 void func_800D55A0(void);
 void func_800D55DC();
+void func_800D56C4();
 void func_800D5688(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5440.s")
+void func_800D5440(arg0)
+    s32 arg0;
+{
+    Struct_800D55DC *new;
+    Struct_800D55DC *end;
+    Struct_800D55DC *p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D54F0.s")
+    end = vector_end(D_8012B7F0[0]);
+    for (p = vector_begin(D_8012B7F0[0]); p < end && arg0 != p->unk4; p++)
+    {
+    }
+    if (p < end)
+    {
+        p->count++;
+    }
+    else
+    {
+        new = vector_push_back(&D_8012B7F0[0]);
+        new->count = 1;
+        new->unk4 = arg0;
+    }
+}
+
+s32 func_800D54F0(arg0)
+    s32 arg0;
+{
+    s32 i;
+    Struct_800D55DC *end;
+    Struct_800D55DC *p;
+
+    for (i = 0; i < 2; i++)
+    {
+        end = vector_end(D_8012B7F0[i]);
+        for (p = vector_begin(D_8012B7F0[i]); p < end && arg0 != p->unk4; p++)
+        {
+        }
+        if (p < end)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_800D55A0(void)
 {
