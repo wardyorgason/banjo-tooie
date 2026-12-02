@@ -2,6 +2,7 @@
 
 
 extern u8 D_80127090[];
+extern u8 D_80127097;
 
 void func_800A1240(TransformationId arg0)
 {
@@ -74,11 +75,30 @@ void func_800A1618(s32 arg0) {
     D_80127090[2] = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1624.s")
+void func_800A1624(s32 arg0)
+{
+    if (arg0) {
+        func_800A1294(0);
+    } else {
+        func_800D284C(0xCF);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1658.s")
+void func_800A1658(s32 arg0)
+{
+    if (arg0 == D_80127090[6]) {
+        if (D_80127090[8] == 0 || arg0 == D_80127090[8]) {
+            return;
+        }
+    }
+    D_80127090[7] = 1;
+    D_80127090[8] = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A1694.s")
+void func_800A1694(void)
+{
+    D_80127097 = 2;
+}
 
 u8 func_800A16A4(void) {
     return D_80127090[7];
