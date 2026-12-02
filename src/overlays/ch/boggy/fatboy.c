@@ -41,7 +41,17 @@ void func_80800078_chboggyfatboy(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_808000AC_chboggyfatboy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_8080052C_chboggyfatboy.s")
+void func_8080052C_chboggyfatboy(Actor *arg0) {
+    func_80105834(arg0);
+    func_80105230(arg0, 0);
+    _sudeflect_entrypoint_0(arg0->position, 100.0f, 50.0f, 10);
+    if (func_80105A5C(arg0) != 0) {
+        if (func_800DA980(0x8C, 3) != 3) {
+            event_sendToActorsOfType(0x13F, 0x4F, 0);
+        }
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_808005AC_chboggyfatboy.s")
 
