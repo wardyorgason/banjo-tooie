@@ -30,6 +30,22 @@ void _chbaddiesetup_entrypoint_6(s32 (*)(), Actor*, s32, s32, s32, s32, s32);
 s32 _subaddietaxi_entrypoint_16();
 void func_8010A800(Actor*, s32);
 void func_80801724_chsabreman(Actor*, s32, s32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void _gcdialogcamera_entrypoint_4(f32*);
+void _gcdialogcamera_entrypoint_5(f32*);
+void _gcdialogcamera_entrypoint_8(void);
+s32 map_getCurrent(void);
+s16 *_gccubesearch_entrypoint_15(s32, s32, f32*);
+void ml_vec3s_to_vec3f(f32 dst[3], s16 src[3]);
+s32 func_800CBC3C(f32*);
+s32 func_800C05B8(s32, s32, f32*, Unk80132ED0*, s32, s32, s32);
+extern f32 D_80801BE8_chsabreman[];
 
 extern ActorData D_80801BE0_chsabreman;
 ActorData* chsabreman_entrypoint_0()
@@ -81,11 +97,41 @@ void func_80800F04_chsabreman(Actor *arg0, s32 *arg1, s32 arg2, s32 arg3)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80800F74_chsabreman.s")
+s32 func_80800F74_chsabreman(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    s16 *temp_v0;
+
+    if (map_getCurrent() == 0x127)
+    {
+        temp_v0 = _gccubesearch_entrypoint_15(0x154, 0, arg1);
+        if (temp_v0 != NULL)
+        {
+            ml_vec3s_to_vec3f(arg2, temp_v0);
+            if (func_800CBC3C(arg2) == func_800CBC3C(arg1))
+            {
+                return 2;
+            }
+        }
+    }
+    func_800C05B8(0x1276, 1, NULL, NULL, 0, 0, 0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801010_chsabreman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_8080112C_chsabreman.s")
+f32 func_8080112C_chsabreman(Actor *arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_vec3f_copy(sp28, arg0->position);
+    sp34[1] += 100.0f;
+    sp28[1] -= 400.0f;
+    func_800BEF00(sp34, sp28, sp1C, arg0->unk14);
+    return sp28[1];
+}
 
 void func_808011AC_chsabreman(Actor *arg0)
 {
@@ -160,9 +206,44 @@ void func_808016E4_chsabreman(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801724_chsabreman.s")
+void func_80801724_chsabreman(Actor *arg0, s32 arg1, s32 arg2)
+{
+    SabremanMem *mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808017D8_chsabreman.s")
+    mem = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+    switch (mem->unk820)
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xE, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        mem->unk820 = 2;
+        _gcdialogcamera_entrypoint_3(D_80801BE8_chsabreman, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
+
+void func_808017D8_chsabreman(Actor *arg0, s32 arg1, s32 arg2)
+{
+    SabremanMem *mem;
+
+    mem = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+    switch (mem->unk820)
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xE, arg2);
+    case 2:
+        mem->unk820 = 1;
+    case 1:
+        _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 void func_80801864_chsabreman(Actor *arg0)
 {
