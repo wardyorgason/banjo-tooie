@@ -1,12 +1,16 @@
 #include "core2/1EDED00.h"
+#include "vector.h"
 extern s32 D_80136ED8;
 extern FreeList* D_80136EC0;
 extern FreeList* D_80136ED0;
 
 typedef struct {
-    u8 pad0[0xC];
+    s32 pad0_11 : 21;
+    s32 unk0_1 : 10;
+    s32 pad0_0 : 1;
+    u8 pad4[0x8];
     f32 unkC;
-    u8 pad10[0x4];
+    f32 unk10;
     f32 unk14;
     u8 unk18_7 : 1;
     u8 pad18_0 : 7;
@@ -21,6 +25,22 @@ void actor_mark_delete(Actor*);
 s32 actor_disableCollision(Actor*);
 void* func_801063C0(Actor* arg0);
 void func_801063EC(s16 arg0, s32 arg1);
+
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 unk6;
+    u8 unk8[0xA0];
+} Unk801063C0Elem;
+
+typedef struct {
+    s32 unk0;
+    Vector* unk4;
+} Unk801063C0;
+
+extern Vector* D_80136ED4;
+void func_800D86F0(s32, f32, f32*);
+void _glidmake_entrypoint_4(s32);
 
 void func_80105410(void) {
 	D_80136EC0 = freelist_new(0x48, 8);
@@ -49,11 +69,35 @@ void* func_80105494(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010556C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105634.s")
+void func_80105634(Actor* arg0) {
+    if (arg0->unk7C_0 != 0) {
+        freelist_erase(D_80136EC0, arg0->unk7C_0);
+        arg0->unk7C_0 = 0;
+        arg0->unk74_4 = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010568C.s")
+s32 func_8010568C(Actor* arg0, s32 arg1) {
+    Unk80105494* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801056EC.s")
+    p = func_80105494(arg0);
+    if (p == NULL || p->unk0_1 == -1) {
+        if (arg1) {
+            actor_mark_delete(arg0);
+        }
+        return 0;
+    }
+    return 1;
+}
+
+void func_801056EC(Actor* arg0, f32 arg1) {
+    Unk80105494* p;
+
+    p = func_80105494(arg0);
+    p->unk10 = p->unkC;
+    p->unkC = arg1;
+    func_800D86F0(p->unk0_1, arg1, arg0->position);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010573C.s")
 
@@ -125,7 +169,14 @@ void func_80105C20(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105DFC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801060E4.s")
+void func_801060E4(s16 arg0) {
+    Unk801063C0* p;
+
+    p = freelist_at(D_80136ED0, arg0);
+    vector_free(p->unk4);
+    _glidmake_entrypoint_4(p->unk0);
+    freelist_erase(D_80136ED0, arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80106138.s")
 
@@ -142,15 +193,58 @@ void* func_801063C0(Actor* arg0) {
     return freelist_at(D_80136ED0, arg0->unk90);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801063EC.s")
+void func_801063EC(s16 arg0, s32 arg1) {
+    Unk801063C0* p;
+    Unk801063C0Elem* begin;
+    Unk801063C0Elem* end;
+    Unk801063C0Elem* it;
+
+    p = freelist_at(D_80136ED0, arg0);
+    if (arg1 != p->unk0) {
+        end = vector_end(p->unk4);
+        begin = vector_begin(p->unk4);
+        for (it = begin; it < end; it++) {
+            it->unk0 = arg1;
+        }
+        p->unk0 = arg1;
+    }
+}
 
 void func_8010647C(Actor* arg0, s32 arg1) {
     func_801063EC(arg0->unk90, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_8010649C.s")
+void* func_8010649C(Actor* arg0, s32 arg1) {
+    Unk801063C0Elem* begin;
+    Unk801063C0Elem* end;
+    Unk801063C0* p;
+    Unk801063C0Elem* it;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80106520.s")
+    p = func_801063C0(arg0);
+    end = vector_end(p->unk4);
+    begin = vector_begin(p->unk4);
+    for (it = begin; it < end; it++) {
+        if (it->unk4 == 2 && it->unk6 == arg1) {
+            return it->unk8;
+        }
+    }
+    return NULL;
+}
+
+void* func_80106520(s32 arg0) {
+    Unk801063C0Elem* begin;
+    Unk801063C0Elem* end;
+    Unk801063C0Elem* it;
+
+    end = vector_end(D_80136ED4);
+    begin = vector_begin(D_80136ED4);
+    for (it = begin; it < end; it++) {
+        if (it->unk4 == 7 && it->unk6 == arg0) {
+            return it->unk8;
+        }
+    }
+    return NULL;
+}
 
 s32 func_801065A4(Actor* arg0) {
     if (arg0->unk90 != 0) {
