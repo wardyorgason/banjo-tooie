@@ -97,7 +97,21 @@ s32 func_808004B4_chbottlesfamily(Actor *arg0) {
     return func_808009F0_chbottlesfamily(arg0, (s32)&D_80800F04_chbottlesfamily);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800520_chbottlesfamily.s")
+s32 _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+
+void func_80800520_chbottlesfamily(Actor *arg0) {
+    void *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->unk54 = arg0->rotation[1];
+    if (!_subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->rotation[1] + 180.0f, 200.0f, 0x401)) {
+        func_80102424(arg0, 3);
+    } else {
+        func_80102424(arg0, 4);
+    }
+    arg0->unk58 = rand_fBounded(5.0f, 10.0f);
+    ((f32 *)arg0->actorData)[3] = 0.0f;
+}
 
 void _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
 extern u32 D_80800F20_chbottlesfamily;
@@ -185,7 +199,35 @@ s32 func_80800A44_chbottlesfamily(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_80800A84_chbottlesfamily.s")
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+void _gcdialogcamera_entrypoint_4(f32 *);
+void _gcdialogcamera_entrypoint_5(f32 *);
+f32 func_8010CD28(Actor *);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern f32 D_80800F88_chbottlesfamily[];
+extern f32 D_80800F98_chbottlesfamily[];
+extern f32 D_80800FA8_chbottlesfamily[];
+
+void func_80800A84_chbottlesfamily(Actor *arg0) {
+    f32 sp2C[3];
+
+    switch (arg0->unk6C_9) {
+        case 0x43D:
+            _gcdialogcamera_entrypoint_3(D_80800F88_chbottlesfamily, arg0->scale);
+            _gcdialogcamera_entrypoint_5(arg0->rotation);
+            break;
+        case 0x43C:
+            ml_vec3f_assign_value(sp2C, 0.0f, func_8010CD28(arg0), 0.0f);
+            _gcdialogcamera_entrypoint_3(D_80800F98_chbottlesfamily, arg0->scale);
+            _gcdialogcamera_entrypoint_5(sp2C);
+            break;
+        case 0x43B:
+            _gcdialogcamera_entrypoint_3(D_80800FA8_chbottlesfamily, arg0->scale * 3.0f);
+            _gcdialogcamera_entrypoint_5(arg0->rotation);
+            break;
+    }
+    _gcdialogcamera_entrypoint_4(arg0->position);
+}
 
 s32 _gcdialogcamera_entrypoint_0(s32, s32);
 
