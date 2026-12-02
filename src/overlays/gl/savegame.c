@@ -2,18 +2,24 @@
 
 typedef struct {
     void* unk0;
-    u8* unk4[4];
-    s16 unk14;
+    u8* unk4[3];
+    s8 unk10[4];
+    u8 unk14;
+    u8 unk15;
     s8 unk16;
 } glsavegameStruct;
 
 extern glsavegameStruct D_80127614;
 
 s32 _glgamedata_entrypoint_3(u8*, s32, s32*, s32*);
+s32 _glgamestore_entrypoint_4(s32);
+void* _glgamedata_entrypoint_2(void*);
+s32 func_80800020_glsavegame(s32, void*);
+s32 glsavegame_entrypoint_2(s32 arg0);
 
-void func_80800000_glsavegame()
+void* func_80800000_glsavegame()
 {
-    heap_alloc(0x1C0);
+    return heap_alloc(0x1C0);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/func_80800020_glsavegame.s")
@@ -34,16 +40,57 @@ s32 func_808000CC_glsavegame(u8* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/func_808002E0_glsavegame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/func_8080036C_glsavegame.s")
+s32 func_8080036C_glsavegame(s32 arg0)
+{
+    s32 i;
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_1.s")
+    i = 3;
+    do
+    {
+        ret = _glgamestore_entrypoint_4(arg0);
+        if (ret == 0)
+        {
+            break;
+        }
+        i--;
+    } while (i != 0);
+    return ret;
+}
+
+void glsavegame_entrypoint_1(void)
+{
+    s32 i;
+
+    for (i = 1; i < 4; i++)
+    {
+        if (((u8**)&D_80127614)[i] != NULL)
+        {
+            heap_free(((u8**)&D_80127614)[i]);
+            ((u8**)&D_80127614)[i] = NULL;
+        }
+    }
+    D_80127614.unk14 = 0;
+}
 
 s32 glsavegame_entrypoint_2(s32 arg0)
 {
     return D_80127614.unk4[arg0][0] != 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_3.s")
+s32 glsavegame_entrypoint_3(void)
+{
+    s32 i;
+
+    for (i = 0; i < 3; i++)
+    {
+        if (glsavegame_entrypoint_2(i))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 u8* glsavegame_entrypoint_4(s32 arg0)
 {
@@ -72,7 +119,21 @@ void func_808004C4_glsavegame(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_8.s")
+s32 glsavegame_entrypoint_8(s32 arg0)
+{
+    s32 ret;
+    s32 pad;
+    void* buf;
+
+    buf = func_80800000_glsavegame();
+    ret = func_80800020_glsavegame(D_80127614.unk10[arg0], buf);
+    if (ret == 0)
+    {
+        _glgamedata_entrypoint_2(buf);
+    }
+    heap_free(buf);
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_9.s")
 
