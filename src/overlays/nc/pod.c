@@ -1,22 +1,76 @@
 #include "nc/pod.h"
 
+typedef struct {
+    u8 pad0[0x12];
+    u16 unk12_1 : 15;
+    u16 unk12_0 : 1;
+} NcPodUnk8;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ u8 pad4[4];
+    /* 0x08 */ NcPodUnk8 *unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 pad14[0x1C];
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s16 unk3C;
+    /* 0x3E */ u8 pad3E[3];
+    /* 0x41 */ u8 unk41;
+    /* 0x42 */ u8 unk42;
+    /* 0x43 */ u8 unk43;
+} NcPod;
+
+NcPod *func_80110024();
+s32 _ncpoddialog_entrypoint_0(s16);
+void _ncpoddialog_entrypoint_7(s32, s32);
+s32 _ncpoducam_entrypoint_1(s16);
+void _ncpoducam_entrypoint_8(s32, s32);
+void _ncpoducam_entrypoint_9(s32, s32);
+void _ncpoducam_entrypoint_10(s32);
+void func_808007D8_ncpod(NcPod *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_80800000_ncpod.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_80800038_ncpod.s")
+void func_80800038_ncpod(NcPod *arg0)
+{
+    if (arg0->unk42) {
+        arg0->unk42 = 0;
+        func_800F82D4(arg0->unk38, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_8080006C_ncpod.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808000AC_ncpod.s")
+void func_808000AC_ncpod(NcPod *arg0)
+{
+    if (arg0->unk43) {
+        _glcutDll_entrypoint_17();
+        arg0->unk43 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_2.s")
+void ncpod_entrypoint_2(s16 arg0)
+{
+    func_8001B798(arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_3.s")
+void ncpod_entrypoint_3(NcPod *arg0, s32 arg1)
+{
+    arg0->unk3C = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_4.s")
+s32 ncpod_entrypoint_4(NcPod *arg0)
+{
+    return arg0->unk38;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808002E8_ncpod.s")
 
@@ -26,19 +80,35 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_7.s")
+void ncpod_entrypoint_7(NcPod *arg0, NcPodUnk8 *arg1)
+{
+    arg0->unk8 = arg1;
+    arg0->unkC = arg1->unk12_1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_9.s")
+void ncpod_entrypoint_9(NcPod *arg0, f32 arg1)
+{
+    arg0->unk30 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_10.s")
+f32 ncpod_entrypoint_10(NcPod *arg0)
+{
+    return arg0->unk30;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_11.s")
+void ncpod_entrypoint_11(NcPod *arg0, f32 arg1)
+{
+    arg0->unk34 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_12.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_13.s")
+u8 ncpod_entrypoint_13(NcPod *arg0)
+{
+    return arg0->unk41;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_14.s")
 
@@ -50,9 +120,22 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_17.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_18.s")
+s32 ncpod_entrypoint_18(void)
+{
+    NcPod *pod;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_19.s")
+    pod = func_80110024();
+    if (pod == NULL) {
+        return -1;
+    }
+    return pod->unk3C;
+}
+
+void ncpod_entrypoint_19(NcPod *arg0, s32 arg1)
+{
+    func_808007D8_ncpod(arg0);
+    arg0->unk10 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_20.s")
 
@@ -64,17 +147,29 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_24.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_25.s")
+void ncpod_entrypoint_25(NcPod *arg0, s32 arg1)
+{
+    _ncpoddialog_entrypoint_7(_ncpoddialog_entrypoint_0(arg0->unk0), arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_26.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_27.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_28.s")
+void ncpod_entrypoint_28(s32 arg0, s32 arg1)
+{
+    _ncpoducam_entrypoint_8(_ncpoducam_entrypoint_1(func_80110024(arg0)->unk2), arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_29.s")
+void ncpod_entrypoint_29(s32 arg0, s32 arg1)
+{
+    _ncpoducam_entrypoint_9(_ncpoducam_entrypoint_1(func_80110024(arg0)->unk2), arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_30.s")
+void ncpod_entrypoint_30(void)
+{
+    _ncpoducam_entrypoint_10(_ncpoducam_entrypoint_1(func_80110024()->unk2));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_31.s")
 
