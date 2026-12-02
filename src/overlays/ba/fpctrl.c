@@ -34,6 +34,17 @@ void func_800F3BD0(PlayerState *, s32, f32[3]);
 f32 yaw_get(PlayerState *self);
 void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 void ml_vec3f_add(f32[3], f32[3]);
+void func_800A3544(PlayerState *, s32);
+void func_8009337C(PlayerState *, s32);
+void func_800A4EC8(PlayerState *);
+void _plcamera_entrypoint_0(s32);
+void _ncba1p_entrypoint_8(PlayerState *, f32 *);
+s32 _ncba1p_entrypoint_10(PlayerState *self);
+void yaw_setIdeal(PlayerState *self, f32 arg1);
+int bakey_pressed(PlayerState *self, s32 id);
+s32 ability_getValue(s32);
+s32 bafpctrl_entrypoint_4(PlayerState *self);
+s32 bafpctrl_entrypoint_6(PlayerState *self);
 
 s32 bafpctrl_entrypoint_0() 
 {
@@ -53,7 +64,14 @@ void func_808000DC_bafpctrl(PlayerState *self, s32 arg1, f32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_808002A4_bafpctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_808003BC_bafpctrl.s")
+void func_808003BC_bafpctrl(PlayerState *self) {
+    f32 sp1C[3];
+
+    if (_ncba1p_entrypoint_10(func_800A4CA8(self)) == 2) {
+        _ncba1p_entrypoint_8(func_800A4CA8(self), sp1C);
+        yaw_setIdeal(self, sp1C[1] + 180.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800424_bafpctrl.s")
 
@@ -160,4 +178,12 @@ void bafpctrl_entrypoint_17(PlayerState *self) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_18.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_19.s")
+void bafpctrl_entrypoint_19(PlayerState *self) {
+    if (bafpctrl_entrypoint_4(self) == 3) {
+        bafpctrl_entrypoint_14(self, 1);
+        func_800A3544(self, 0);
+        func_8009337C(self, 1);
+        func_800A4EC8(self);
+        _plcamera_entrypoint_0(self->unk184);
+    }
+}
