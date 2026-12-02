@@ -12,6 +12,10 @@
 #include "su/baddieaudioquick.h"
 
 extern s32 D_808009B4_chlagoonbits[];
+extern s32 D_808009CC_chlagoonbits[];
+void *func_80101080(void);
+void func_80800730_chlagoonbits(Actor *arg0, s32 arg1);
+void func_808005D0_chlagoonbits(Actor *arg0, s32 arg1);
 extern s32 D_808009E4_chlagoonbits[];
 extern s32 D_808009FC_chlagoonbits[];
 extern s32 D_80800A64_chlagoonbits[];
@@ -98,7 +102,23 @@ void func_808002CC_chlagoonbits(Actor *arg0)
     flag_setValueTrue(0xCE);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800360_chlagoonbits.s")
+void func_80800360_chlagoonbits(Actor *arg0)
+{
+    s32 flag;
+    f32 sp30[3];
+
+    if (arg0->unk6C_9 == 0x368) {
+        flag = 0xCB;
+    } else {
+        flag = 0xCC;
+    }
+    ml_vec3f_copy(sp30, arg0->position);
+    ml_translateAngleDist(sp30, arg0->rotation[1], -100.0f);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009CC_chlagoonbits);
+    func_800BBCB8(arg0->position, sp30, 0.8f, 5, D_808007D0_chlagoonbits);
+    _chexploder_entrypoint_3(arg0, sp30, 0xE);
+    flag_setValueTrue(flag);
+}
 
 void func_8080041C_chlagoonbits(Actor *arg0)
 {
@@ -148,7 +168,34 @@ void func_808005D0_chlagoonbits(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800658_chlagoonbits.s")
+s32 func_80800658_chlagoonbits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *actor;
+
+    switch (arg1) {
+        case 0x40:
+            func_80800730_chlagoonbits(arg0, arg2);
+            return 1;
+        case 0x3D:
+            func_808005D0_chlagoonbits(arg0, arg2);
+            return 1;
+        case 0x90:
+            actor = func_80106790(func_80101080());
+            switch (arg2) {
+                case 0x761:
+                    _chexploder_entrypoint_6(actor, 500.0f, 600.0f);
+                    _chexploder_entrypoint_7(actor, -500.0f, -400.0f);
+                    break;
+                case 0x786:
+                    _chexploder_entrypoint_12(actor, 0x32);
+                    break;
+            }
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_80800730_chlagoonbits(Actor *arg0, s32 arg1)
 {
