@@ -25,9 +25,32 @@ void func_80800034_chmole_training(Actor *arg0, GraphicsBuffers *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/chmole_training_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_808008E4_chmole_training.s")
+void func_808008E4_chmole_training(Actor *arg0, OptionState *arg1, s32 arg2)
+{
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800988_chmole_training.s")
+    _gcnewoption_entrypoint_32(arg1, (s16)(flag_getValue(0x578) ? 0xF : 0x9E));
+    for (i = 0; i < arg2; i++) {
+        _gcnewoption_entrypoint_31(arg1, i, (i & 1) ? 0xD : 0xC);
+    }
+}
+
+extern u32 _chmole_training_entrypoint_0;
+
+void func_80800988_chmole_training(Actor *arg0, u32 arg1, s32 arg2)
+{
+    OptionState *opt;
+
+    _gcnewoption_entrypoint_4(arg0, 0, &_chmole_training_entrypoint_0, 0, 0x184A);
+    opt = actor_getAdditionalMem(arg0, 0);
+    _gcnewoption_entrypoint_8(opt, arg1);
+    _gcnewoption_entrypoint_9(opt, arg2);
+    _gcnewoption_entrypoint_10(opt, 0);
+    func_808008E4_chmole_training(arg0, opt, arg2);
+    _gcnewoption_entrypoint_14(opt, 0, 1, 3, 4.0f);
+    _gcnewoption_entrypoint_11(opt);
+    func_80101FDC(arg0, 5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800A48_chmole_training.s")
 
