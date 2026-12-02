@@ -17,6 +17,21 @@ typedef struct {
     u8 unk1B;
     u8 unk1C;
 } D_80127630_unk;
+
+typedef struct {
+    s16 unk10;
+    s8 unk12;
+    s8 unk13;
+    s8 unk14;
+    s8 unk15;
+    s8 unk16;
+    s8 unk17;
+    u8 unk18;
+} D_80127630_local;
+void func_800FE8EC(void);
+void func_800C9610(void);
+void func_800A7A18(s32, s32);
+void func_800A7A6C(s32, s32);
 extern s32 D_8011A3F0;
 extern s32 D_8011A3F4;
 extern f32 D_801255F8;
@@ -67,13 +82,39 @@ void func_800A791C(s32 arg0, s32 arg1, s32 arg2)
     func_800A7B18(1U);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A794C.s")
+void func_800A794C(s32 arg0, s32 arg1, s32 arg2)
+{
+    func_800FE8EC();
+    func_800A7A18(arg0, arg1);
+    func_800A7A90(arg2);
+    func_800A7B18(1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7990.s")
+void func_800A7990(s32 arg0, s32 arg1, s32 arg2)
+{
+    func_800FE8EC();
+    func_800A7A6C(arg0, arg1);
+    func_800A7A90(arg2);
+    func_800A7B18(1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A79D4.s")
+void func_800A79D4(s32 arg0, s32 arg1)
+{
+    func_800FE4E4();
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk16 = 1;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk15 = 0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk10 = arg0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk13 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7A18.s")
+void func_800A7A18(s32 arg0, s32 arg1)
+{
+    func_800FE8EC();
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk16 = 0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk15 = 1;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk10 = arg0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk13 = arg1;
+}
 
 void func_800A7A5C(void) 
 {
@@ -81,9 +122,31 @@ void func_800A7A5C(void)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7A6C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7A90.s")
+void func_800A7A90(s32 arg0)
+{
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk14 = arg0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk17 = 0;
+    if (arg0 != 0)
+    {
+        if (func_800C9510() == 0)
+        {
+            func_800C9610();
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7AD4.s")
+void func_800A7AD4(s32 arg0, s32 arg1)
+{
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk14 = arg0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk17 = arg1;
+    if (arg0 != 0)
+    {
+        if (func_800C9510() == 0)
+        {
+            func_800C964C(arg1);
+        }
+    }
+}
 
 //Set Warp Bit To On
 void func_800A7B18(u32 warpVal)
