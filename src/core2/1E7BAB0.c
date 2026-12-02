@@ -1,5 +1,22 @@
 #include "core2/1E7BAB0.h"
 
+typedef struct {
+    u8 pad0[2];
+    u8 unk2;
+    u8 unk3;
+    s32 unk4;
+} Local1E7BAB0_B4;
+
+typedef struct {
+    u8 pad0[0xB4];
+    Local1E7BAB0_B4* unkB4;
+} LocalPlayerState1E7BAB0;
+
+s32 func_800B38E8(s32);
+void func_800B38A8(s32, s32*);
+void func_800C87B8(s32*);
+void func_800A22C8(s32*, u32*);
+
 s32 func_800A21C0() 
 {
     return 0x14;
@@ -12,18 +29,38 @@ void func_800A22A8(PlayerState* arg0)
     func_800A25DC(arg0,0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A22C8.s")
+void func_800A22C8(s32* arg0, u32* arg1) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A2314.s")
+    for (i = 0; i < 3; i++) {
+        arg0[i] = (s32)(arg0[i] * arg1[i]) / 256;
+    }
+}
+
+void func_800A2314(PlayerState* arg0, u32* arg1) {
+    s32 sp1C[3];
+
+    func_800C87B8(sp1C);
+    func_800A22C8(sp1C, arg1);
+    func_800B38A8(((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk4, sp1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A235C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A2534.s")
+void func_800A2534(PlayerState* arg0) {
+    ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk3 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A2540.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A25D0.s")
+s32 func_800A25D0(PlayerState* arg0) {
+    return ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A25DC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7BAB0/func_800A266C.s")
+void func_800A266C(PlayerState* arg0) {
+    if (((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk4 != 0) {
+        ((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk4 = func_800B38E8(((LocalPlayerState1E7BAB0*)arg0)->unkB4->unk4);
+    }
+}
