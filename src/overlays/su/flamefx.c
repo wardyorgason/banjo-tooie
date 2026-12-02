@@ -2,7 +2,11 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_1.s")
+extern void func_80100074(void *, void *, s32);
+
+void suflamefx_entrypoint_1(void *arg0, void *arg1) {
+    func_80100074(arg0, arg1, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_2.s")
 
