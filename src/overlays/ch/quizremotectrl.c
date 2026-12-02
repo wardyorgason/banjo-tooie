@@ -1,6 +1,26 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_80800000_chquizremotectrl.s")
+void func_800CEA38(s32, s32);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+void func_808001BC_chquizremotectrl(Actor*, s32);
+
+void func_80800000_chquizremotectrl(Actor *arg0, s32 arg1)
+{
+    switch (arg1) {
+        case 0:
+            arg0->unk54 = 0.0f;
+            arg0->unk50 = 0.5f;
+            break;
+        case 1:
+            break;
+        case 2:
+            arg0->unk54 = 1.0f;
+            break;
+        case 3:
+            break;
+    }
+    arg0->unk79_4 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_80800068_chquizremotectrl.s")
 
@@ -13,11 +33,25 @@
 void func_808003A0_chquizremotectrl(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_808003A8_chquizremotectrl.s")
+void func_808003A8_chquizremotectrl(Actor *arg0)
+{
+    func_800CEA38(0, 1);
+    ml_vec3f_assign_value(arg0->position, 0.0f, 0.0f, 0.0f);
+    arg0->rotation[2] = 0.0f;
+    arg0->rotation[0] = 0.0f;
+    arg0->rotation[1] = 0.0f;
+    func_808001BC_chquizremotectrl(arg0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_80800410_chquizremotectrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_808005E4_chquizremotectrl.s")
+s32 func_808005E4_chquizremotectrl(s32 arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xB) {
+        return 3;
+    }
+    return 0;
+}
 
 extern ActorData D_80800668_chquizremotectrl;
 ActorData* chquizremotectrl_entrypoint_0()
