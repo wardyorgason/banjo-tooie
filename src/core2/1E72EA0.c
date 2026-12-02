@@ -23,12 +23,45 @@ void func_8008F6B8(PlayerState *, s32);
 void _bahold_entrypoint_4(PlayerState *);
 void bs_setState(PlayerState *, s32);
 void func_8009E830(PlayerState *, s32);
+void func_800A34CC(PlayerState *self, s32 arg1);
+void func_800EC398(Unk80132ED0 *arg0, f32 *arg1);
+void activePlayer_getCoords(f32 *);
+f32 func_80090010(void);
+void func_800EFCD8(f32[3], f32, f32);
 
 s32 func_800995B0(void) {
     return sizeof(BaUnknownC0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_800995B8.s")
+void func_800995B8(PlayerState *self, s32 arg1)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    func_800A34CC(self, 1);
+    switch (arg1) {
+    case 0:
+        func_800EC398(self->unkC0->unk14, sp34);
+        func_800A34AC(self, sp34);
+        break;
+    case 1:
+        func_800A34AC(self, self->unkC0->unk8);
+        break;
+    case 2:
+        activePlayer_getCoords(sp34);
+        func_800EFCD8(sp28, func_80090010(), 100.0f);
+        sp28[1] = 0.0f;
+        sp34[0] += sp28[0];
+        sp34[1] += sp28[1];
+        sp34[2] += sp28[2];
+        func_800A34AC(self, sp34);
+        func_800A34CC(self, self->unkC0->unk1C);
+        break;
+    case 3:
+        func_800A34AC(self, self->unkC0->unk8);
+        break;
+    }
+}
 
 s32 func_800996E0(PlayerState *self)
 {
