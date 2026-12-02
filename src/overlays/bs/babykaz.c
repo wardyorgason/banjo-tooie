@@ -16,6 +16,13 @@
 #include "core2/1EC3810.h"
 #include "core2/1EA0210.h"
 #include "core2/1EC8070.h"
+#include "core2/1E76880.h"
+#include "core2/1E76CC0.h"
+#include "core2/1E76500.h"
+#include "core2/1EB45C0.h"
+#include "core2/1ECD170.h"
+
+extern u8 D_8012762C;
 
 void _cheggclockwork_entrypoint_3(f32*, f32, s32, s32);
 void bsbabykaz_entrypoint_5(PlayerState*);
@@ -289,7 +296,37 @@ void func_80800E0C_bsbabykaz(PlayerState* self) {
     baroll_setAngularVelocity(self, 1000.0f, 12.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800EC8_bsbabykaz.s")
+void func_80800EC8_bsbabykaz(PlayerState* self) {
+    s32 next_state = 0;
+
+    bsbabykaz_entrypoint_5(self);
+    func_8009D2F0(self, 0, 0.5f);
+    if (baanim_isAt(self, 0.47f)) {
+        func_8009DBB0(self, 0x555, 1.25f, 1.35f, 10000);
+    }
+    if (baanim_isAt(self, 0.97f)) {
+        func_8009DBB0(self, 0x556, 1.25f, 1.35f, 10000);
+    }
+    func_80800134_bsbabykaz(self);
+    if (bastick_getZone(self) == 0) {
+        if (func_8009BCD4(self, 3.0f)) {
+            next_state = 0x136;
+        }
+    }
+    if (func_8008E148(self)) {
+        next_state = _badrone_entrypoint_25(self);
+    }
+    if (func_8008DD04(self)) {
+        next_state = 0x133;
+    }
+    if (bakey_pressed(self, 8)) {
+        next_state = 0x134;
+    }
+    if (func_808000F8_bsbabykaz(self)) {
+        next_state = 0x94;
+    }
+    bs_setState(self, next_state);
+}
 
 extern s32 D_80801780_bsbabykaz[];
 
@@ -390,7 +427,54 @@ void func_808012EC_bsbabykaz(PlayerState* self) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80801384_bsbabykaz.s")
+void func_80801384_bsbabykaz(PlayerState* self) {
+    s32 sp3C;
+    f32 sp30[3];
+    s32 pad2C;
+    f32 sp20[3];
+    s32 v;
+
+    if (self->unk15C.word == 3) {
+        return;
+    }
+    _batimer_decrement(self, 0);
+    sp3C = _batimer_isZero(self, 0);
+    if (func_8009CC68(self)) {
+        return;
+    }
+    if (func_800DB9B0()) {
+        return;
+    }
+    if (func_800F6D24(character_getActiveIndex())) {
+        return;
+    }
+    switch (self->unk15C.word) {
+        case 1:
+            if (sp3C) {
+                player_getCoords_Dupe(self, sp30);
+                if (D_8012762C == 0x18) {
+                    v = event_sendToActorsOfType(0x418, 0x39, 0);
+                } else {
+                    v = 0;
+                }
+                if (v != 1) {
+                    func_800F9ADC();
+                }
+                func_80801134_bsbabykaz(self, 3);
+            }
+            break;
+        case 2:
+            if (sp3C) {
+                player_getCoords_Dupe(self, sp20);
+                func_801013A8(sp20, 0x39, 0);
+                func_800F9ADC();
+                func_80801134_bsbabykaz(self, 3);
+            }
+            break;
+        case 3:
+            break;
+    }
+}
 
 extern s32 D_808017A0_bsbabykaz[];
 
