@@ -1,9 +1,20 @@
 #include "common.h"
 
 typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Struct274Inner;
+
+struct Struct274Outer {
+    Struct274Inner *unk0;
+};
+
+typedef struct {
     union {
         s32 w;
         s16 h;
+        u8 b;
+        struct Struct274Outer *p;
     } unk0;
     u8 pad4[0x270];
 } Struct274;
@@ -27,6 +38,9 @@ typedef struct {
 extern u16 D_8007AE78;
 
 void func_80016DF8(s32);
+s32 func_80017778(s32);
+s32 func_80017D74(s32, s32, s32);
+void func_80025FE0(void *, s32, s32);
 void func_80025668(void *);
 s32 func_800D73CC(s32);
 void func_800D5B24(void);
@@ -36,6 +50,8 @@ void func_800D71F4(s32);
 
 extern u16 D_8003F600[];
 extern Struct274b D_80079FA0[];
+extern Struct274 D_80079FA2[];
+extern Struct274 D_8007A198[];
 extern Struct274 D_8007A1AC[];
 extern Struct274 D_8007A1B0[];
 extern Struct274 D_8007A20C[];
@@ -67,7 +83,16 @@ void func_80016E7C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016ED0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017070.s")
+u32 func_80017070(u8 arg0) {
+    struct Struct274Outer *p = D_8007A198[arg0].unk0.p;
+    s32 n;
+
+    if (p == NULL) {
+        return -1;
+    }
+    n = 0x20 - p->unk0->unk4;
+    return ((u32)-1 << n) >> n;
+}
 
 s32 func_800170D4(u8 arg0) {
     return D_8007A1B0[arg0].unk0.w;
@@ -85,7 +110,15 @@ s32 func_80017210(u8 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017244.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800172D4.s")
+void func_800172D4(u8 arg0, s32 arg1) {
+    Struct274b *p = &D_80079FA0[arg0];
+
+    p->unk26E = arg1;
+    p->unk2 = 1;
+    p->unk5 = 1;
+    p->unk3 = 0;
+    p->unk0 = D_8003F600[arg1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017330.s")
 
@@ -103,7 +136,11 @@ void func_800173B0(u8 arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800174C0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017534.s")
+void func_80017534(u8 arg0, s32 arg1, s32 arg2) {
+    if (!func_80017778(arg0)) {
+        func_80025FE0(D_80079FA0[arg0].unk1E0, arg1, arg2);
+    }
+}
 
 void func_800175A0(u8 arg0) {
     func_80025668(D_80079FA0[arg0].unk8);
