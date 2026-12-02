@@ -23,7 +23,21 @@ void func_8010D790(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D7EC.s")
+void func_8010D7EC(void)
+{
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 13; i++) {
+        for (j = 0; j < D_80124730[i]; j++) {
+            if (D_80136F90[i][j].unk0 != 0) {
+                if (func_800C3D78(D_80136F90[i][j].unk0) == 0) {
+                    func_8010DA30(&D_80136F90[i][j]);
+                }
+            }
+        }
+    }
+}
 
 void func_8010D89C(void)
 {
