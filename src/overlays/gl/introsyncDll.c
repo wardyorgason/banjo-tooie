@@ -1,19 +1,74 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/func_80800000_glintrosyncDll.s")
+typedef struct {
+    u32 unk0;
+    s32 unk4;
+    f32 unk8;
+    f32 unkC;
+    u8 unk10;
+} IntroSyncState;
+
+typedef struct {
+    u8 pad0[0x43C];
+    IntroSyncState unk43C;
+} UNKD_80127194;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} IntroSyncKey;
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+} IntroSyncSpeed;
+
+extern UNKD_80127194 D_80127194;
+extern IntroSyncKey D_808004A0_glintrosyncDll[];
+extern IntroSyncSpeed D_808004F8_glintrosyncDll[];
+
+u32 osGetCount(void);
+s32 func_800C954C();
+f32 func_800D9004();
+f32 time_getDelta(void);
+s32 _gcsectionDll_entrypoint_4();
+
+s32 func_80800000_glintrosyncDll(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < 11; i++) {
+        if (arg0 == D_808004A0_glintrosyncDll[i].unk0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/func_808000BC_glintrosyncDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_0.s")
+void glintrosyncDll_entrypoint_0(s32 arg0) {
+    D_80127194.unk43C.unk0 = osGetCount();
+    D_80127194.unk43C.unk4 = func_80800000_glintrosyncDll(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_2.s")
+void glintrosyncDll_entrypoint_2(f32 arg0) {
+    D_80127194.unk43C.unk8 = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_3.s")
+f32 glintrosyncDll_entrypoint_3(void) {
+    return D_80127194.unk43C.unk8;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_5.s")
+f32 glintrosyncDll_entrypoint_5(void) {
+    if (func_800C954C()) {
+        return time_getDelta() * D_80127194.unk43C.unkC;
+    } else {
+        return func_800D9004() * D_80127194.unk43C.unkC;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_6.s")
