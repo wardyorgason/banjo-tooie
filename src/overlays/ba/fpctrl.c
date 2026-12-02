@@ -28,6 +28,12 @@ void _baeggcursor_entrypoint_6(PlayerState *, s32);
 void _ncba1p_entrypoint_6(PlayerState *self, f32[3]);
 void func_808005FC_bafpctrl(PlayerState *self, f32 arg1[3]);
 void bafpctrl_entrypoint_14(PlayerState *self, s32 arg1);
+void _ncba1p_entrypoint_7(PlayerState *self, f32[3]);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+void func_800F3BD0(PlayerState *, s32, f32[3]);
+f32 yaw_get(PlayerState *self);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
 
 s32 bafpctrl_entrypoint_0() 
 {
@@ -51,13 +57,23 @@ void func_808000DC_bafpctrl(PlayerState *self, s32 arg1, f32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800424_bafpctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_808005FC_bafpctrl.s")
+void func_808005FC_bafpctrl(PlayerState *self, f32 arg1[3]) {
+    f32 sp1C[3];
+
+    func_800F3BD0(self, 5, arg1);
+    ml_vec3f_getVecFromYaw(sp1C, yaw_get(self), 5.0f);
+    ml_vec3f_add(arg1, sp1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_8080064C_bafpctrl.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800704_bafpctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800880_bafpctrl.s")
+void func_80800880_bafpctrl(PlayerState *self) {
+    if (FPCTRL(self)->unk0 & 1) {
+        _ncba1p_entrypoint_7(func_800A4CA8(self), FPCTRL(self)->unk4);
+    }
+}
 
 void func_808008CC_bafpctrl(PlayerState *self) {
     f32 sp1C[3];
@@ -78,7 +94,9 @@ s32 bafpctrl_entrypoint_2(PlayerState *self) {
     return FPCTRL(self)->unk12;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_3.s")
+f32 bafpctrl_entrypoint_3(PlayerState *self) {
+    return ml_map_f(FPCTRL(self)->unk18, 10.0f, 40.0f, 0.2f, 1.0f);
+}
 
 s32 bafpctrl_entrypoint_4(PlayerState *self) {
     return FPCTRL(self)->unk10;
@@ -128,7 +146,11 @@ void bafpctrl_entrypoint_13(PlayerState *self, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/bafpctrl_entrypoint_16.s")
+void bafpctrl_entrypoint_16(PlayerState *self, s32 arg1) {
+    if (FPCTRL(self)->unk13 && FPCTRL(self)->unk10 != 3) {
+        bafpctrl_entrypoint_14(self, arg1);
+    }
+}
 
 void bafpctrl_entrypoint_17(PlayerState *self) {
     if (FPCTRL(self)->unk13) {
