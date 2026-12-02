@@ -3,6 +3,10 @@
 #include "core2/1E93440.h"
 #include "core2/1EB2840.h"
 #include "core2/1EE4270.h"
+#include "core2/1E9A960.h"
+#include "core2/1EBAA10.h"
+#include "core1/1E2F380.h"
+#include "core2/1ED8C80.h"
 
 void func_80800294_chballoonbomb(Actor *arg0);
 void func_80800354_chballoonbomb(Actor *arg0);
@@ -10,6 +14,8 @@ void func_80800394_chballoonbomb(Actor *arg0, s32 arg1, s32 arg2);
 void func_80800400_chballoonbomb(Actor *arg0);
 void func_80800440_chballoonbomb(Actor *arg0);
 extern s32 D_8080050C_chballoonbomb[];
+extern s32 D_808004F8_chballoonbomb[];
+s32 *_fxgenlist_entrypoint_2(void);
 extern s32 D_80800540_chballoonbomb[];
 extern s32 D_8080057C_chballoonbomb[];
 
@@ -37,7 +43,20 @@ void func_80800230_chballoonbomb(Actor *arg0, f32 arg1, s32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800294_chballoonbomb.s")
+void func_80800294_chballoonbomb(Actor *arg0) {
+    if (arg0->unk64_20) {
+        return;
+    }
+    func_80800440_chballoonbomb(arg0);
+    func_800BBCB8(arg0->position, NULL, 1.0f, 1, _fxgenlist_entrypoint_2());
+    func_800C4AF0(arg0->position, D_808004F8_chballoonbomb);
+    if (arg0->unk6C_0 >= 4) {
+        func_800E1610(0, 30.0f, 0.9f, arg0->position);
+        func_80018820(0, 2.0f, 0.15f);
+    }
+    arg0->unk64_20 = 1;
+    actor_mark_delete(arg0);
+}
 
 void func_80800354_chballoonbomb(Actor *arg0) {
     func_800BBCB8(arg0->position, arg0->position, arg0->scale, 8, D_8080050C_chballoonbomb);
