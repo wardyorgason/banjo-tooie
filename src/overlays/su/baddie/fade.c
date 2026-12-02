@@ -8,6 +8,9 @@ void ml_vec3i_assign_value(s32 *, s32, s32, s32);
 void func_800C87DC(s32 *);
 s32 ml_clamp_i(s32, s32, s32);
 void func_80800450_subaddiefade(s32 *, s32 *);
+f32 time_getDelta(void);
+void actor_mark_delete(Actor *);
+s32 func_80107070(Actor *, s32);
 
 s32 subaddiefade_entrypoint_0(Actor *arg0) {
     return arg0->alpha;
@@ -41,7 +44,65 @@ void subaddiefade_entrypoint_6(Actor *arg0, s32 arg1) {
     arg0->alpha = (((v > 0xFF) ? 0xFF : v) < 0) ? 0 : ((v > 0xFF) ? 0xFF : v);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/fade/subaddiefade_entrypoint_7.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+} ActorData_subaddiefade;
+
+#define d ((ActorData_subaddiefade *)&arg0->actorData)
+
+void subaddiefade_entrypoint_7(Actor *arg0) {
+    s32 v;
+
+    if (arg0->unk74_4) {
+        d->unk4 += time_getDelta();
+        if (d->unk0 < d->unk4) {
+            d->unk4 = d->unk0;
+        }
+        switch (arg0->unk79_0) {
+            case 1:
+                arg0->alpha = (d->unk0 != 0.0f) ? (s32)((d->unk4 / d->unk0) * 255.0f) : 0xFF;
+                if (arg0->alpha == 0xFF) {
+                    arg0->unk79_0 = 0;
+                }
+                break;
+            case 2:
+                arg0->alpha = (d->unk0 != 0.0f) ? 0xFF - (s32)((d->unk4 / d->unk0) * 255.0f) : 0;
+                if (arg0->alpha == 0) {
+                    arg0->unk79_0 = 0;
+                }
+                break;
+        }
+    } else {
+        switch (arg0->unk79_0) {
+            case 1:
+                v = arg0->alpha + 7;
+                arg0->alpha = (v > 0xFF) ? 0xFF : v;
+                if (arg0->alpha == 0xFF) {
+                    arg0->unk79_0 = 0;
+                }
+                break;
+            case 2:
+                v = arg0->alpha - 7;
+                arg0->alpha = (v < 0) ? 0 : v;
+                if (arg0->alpha == 0) {
+                    if (!func_80107070(arg0, 3)) {
+                        actor_mark_delete(arg0);
+                    }
+                }
+                break;
+            case 3:
+                v = arg0->alpha - 7;
+                arg0->alpha = (v < 0) ? 0 : v;
+                if (arg0->alpha == 0) {
+                    arg0->unk79_0 = 0;
+                }
+                break;
+        }
+    }
+}
+
+#undef d
 
 void subaddiefade_entrypoint_8(Actor *arg0, s32 arg1) {
     arg0->alpha = ml_clamp_i(arg1, 0, 0xFF);
