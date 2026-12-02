@@ -118,7 +118,44 @@ s32 func_80800284_chweldarbossfireball(Actor *arg0, s32 arg1, volatile s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/fireball/func_808002E0_chweldarbossfireball.s")
+Actor *func_80106790(Unk80132ED0 *);
+void func_80103DFC(Actor *, f32 *);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+f32 func_800F1DF4(f32[3], f32[3]);
+void ml_translateAngleDist(f32 *, f32, f32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+s32 actor_disableCollision(Actor *);
+void actor_mark_delete(Actor *);
+extern f32 B_808004E0_chweldarbossfireball[3];
+extern s32 D_80800480_chweldarbossfireball;
+extern s32 D_808004C4_chweldarbossfireball;
+
+void func_808002E0_chweldarbossfireball(Actor *arg0) {
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 *sp44;
+    Actor *sp40;
+
+    sp40 = func_80106790(arg0->unk3C);
+    func_80103DFC(arg0, sp54);
+    ml_vec3f_copy(sp48, sp54);
+    sp44 = (sp40 != 0) ? sp40->position : B_808004E0_chweldarbossfireball;
+    ml_translateAngleDist(sp48, func_800F1DF4(arg0->position, sp44), 60.0f);
+    sp48[1] -= 40.0f;
+    func_800BBCB8(sp54, sp48, 1.0f, 10, &D_80800480_chweldarbossfireball);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808004C4_chweldarbossfireball);
+    if (((FireballActor *)arg0)->unk34 != 0) {
+        f32 sp34[3];
+
+        ml_vec3f_copy(sp34, arg0->position);
+        sp34[1] += 100.0f;
+        func_800C8CB8(((FireballActor *)arg0)->unk34, sp34);
+        ((FireballActor *)arg0)->unk34 = _chlightfader_entrypoint_1(((FireballActor *)arg0)->unk34, 1.4f, 1);
+    }
+    actor_disableCollision(arg0);
+    actor_mark_delete(arg0);
+}
 
 void func_80800404_chweldarbossfireball(Actor *arg0) {
 }
