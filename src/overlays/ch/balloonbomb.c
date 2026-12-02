@@ -1,4 +1,17 @@
 #include "common.h"
+#include "core2/1E8DFA0.h"
+#include "core2/1E93440.h"
+#include "core2/1EB2840.h"
+#include "core2/1EE4270.h"
+
+void func_80800294_chballoonbomb(Actor *arg0);
+void func_80800354_chballoonbomb(Actor *arg0);
+void func_80800394_chballoonbomb(Actor *arg0, s32 arg1, s32 arg2);
+void func_80800400_chballoonbomb(Actor *arg0);
+void func_80800440_chballoonbomb(Actor *arg0);
+extern s32 D_8080050C_chballoonbomb[];
+extern s32 D_80800540_chballoonbomb[];
+extern s32 D_8080057C_chballoonbomb[];
 
 extern ActorData D_808004B0_chballoonbomb;
 ActorData* chballoonbomb_entrypoint_0()
@@ -9,16 +22,44 @@ ActorData* chballoonbomb_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800118_chballoonbomb.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_808001F8_chballoonbomb.s")
+s32 func_808001F8_chballoonbomb(Actor *arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 0x40) {
+        func_80800294_chballoonbomb(arg0);
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800230_chballoonbomb.s")
+void func_80800230_chballoonbomb(Actor *arg0, f32 arg1, s32 arg2) {
+    ((f32 *)arg0->actorData)[5] -= 500.0f * time_getDelta();
+    if (func_8010B990(arg0, 0x500007) & 0x20) {
+        func_80800294_chballoonbomb(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800294_chballoonbomb.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800354_chballoonbomb.s")
+void func_80800354_chballoonbomb(Actor *arg0) {
+    func_800BBCB8(arg0->position, arg0->position, arg0->scale, 8, D_8080050C_chballoonbomb);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800394_chballoonbomb.s")
+void func_80800394_chballoonbomb(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 sp24;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800400_chballoonbomb.s")
+    sp24 = func_800B53A4(arg2);
+    func_800BA670((unkStruct800BA198 *)sp24, arg1);
+    func_800BABB8(sp24, arg0->position, arg0->position, arg0->scale, D_80800540_chballoonbomb);
+    func_800BA22C(sp24, arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_80800440_chballoonbomb.s")
+void func_80800400_chballoonbomb(Actor *arg0) {
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 1, D_8080057C_chballoonbomb);
+}
+
+void func_80800440_chballoonbomb(Actor *arg0) {
+    func_80800394_chballoonbomb(arg0, 0x93F, 2);
+    func_80800394_chballoonbomb(arg0, 0x940, 3);
+    func_80800394_chballoonbomb(arg0, 0x941, 4);
+    func_80800400_chballoonbomb(arg0);
+    func_80800354_chballoonbomb(arg0);
+}
