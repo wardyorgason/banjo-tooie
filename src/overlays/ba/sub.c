@@ -7,18 +7,22 @@ typedef struct {
     /* 0x0C */ u8 unkC;
     u8 padD[3];
     /* 0x10 */ f32 unk10;
-    u8 pad14[4];
+    /* 0x14 */ f32 unk14;
     /* 0x18 */ f32 unk18;
     /* 0x1C */ f32 unk1C;
-    u8 pad20[4];
+    /* 0x20 */ f32 unk20;
     /* 0x24 */ f32 unk24;
     /* 0x28 */ s32 unk28;
     /* 0x2C */ Unk80132ED0 *unk2C[10];
     /* 0x54 */ f32 unk54;
     /* 0x58 */ f32 unk58;
-    u8 pad5C;
+    /* 0x5C */ u8 unk5C;
     /* 0x5D */ u8 unk5D;
     /* 0x5E */ u8 unk5E;
+    /* 0x5F */ u8 unk5F;
+    /* 0x60 */ f32 unk60;
+    /* 0x64 */ f32 unk64;
+    /* 0x68 */ f32 unk68;
 } BaSub;
 
 typedef struct {
@@ -32,7 +36,12 @@ PlayerState *character_getPlayerState();
 s32 func_800C2FDC(u8 id);
 void _chping_entrypoint_0(s32);
 void _bawobble_entrypoint_2(PlayerState *);
-void func_80800008_basub();
+void func_80800008_basub(PlayerState *arg0, s32 arg1);
+void func_80800834_basub(PlayerState *arg0);
+void basub_entrypoint_15(PlayerState *arg0, s32 arg1);
+void _bawobble_entrypoint_3(PlayerState *);
+s32 func_8009D454(PlayerState *, u8, s32 *);
+extern s32 D_80800C30_basub;
 void func_80800358_basub();
 void _chbaddiesetup_entrypoint_1(s32*, s32);
 void _chbaddiesetup_entrypoint_2(s32*, Unk80132ED0*, s32);
@@ -52,7 +61,26 @@ s32 basub_entrypoint_0()
     return 0x6C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800008_basub.s")
+void func_80800008_basub(PlayerState *arg0, s32 arg1) {
+    switch (arg1) {
+        case 1:
+            if (SUB(arg0)->unk5D == 2) {
+                SUB(arg0)->unk5E = 0;
+                SUB(arg0)->unk54 = SUB(arg0)->unk60 - SUB(arg0)->unk64;
+            }
+            break;
+        case 2:
+            if (SUB(arg0)->unk5D == 1) {
+                SUB(arg0)->unk5C = SUB(arg0)->unk5F - 1;
+            } else {
+                SUB(arg0)->unk5C--;
+            }
+            SUB(arg0)->unk54 += SUB(arg0)->unk64;
+            func_80800834_basub(arg0);
+            break;
+    }
+    SUB(arg0)->unk5D = arg1;
+}
 
 void func_808000CC_basub(PlayerState *arg0) {
     SUB(arg0)->unk58 = 0.0f;
@@ -168,7 +196,22 @@ void basub_entrypoint_9(PlayerState *arg0) {
     _bawobble_entrypoint_2(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_10.s")
+void basub_entrypoint_10(PlayerState *arg0) {
+    _bawobble_entrypoint_3(arg0);
+    func_808000CC_basub(arg0);
+    SUB(arg0)->unk0 = 0.0f;
+    SUB(arg0)->unk8 = 0.0f;
+    SUB(arg0)->unk4 = SUB(arg0)->unk8;
+    SUB(arg0)->unkC = func_8009D454(arg0, 0, &D_80800C30_basub);
+    SUB(arg0)->unk10 = 1.0f;
+    SUB(arg0)->unk18 = 0;
+    SUB(arg0)->unk14 = SUB(arg0)->unk18;
+    SUB(arg0)->unk1C = 0.0f;
+    SUB(arg0)->unk20 = 0.0f;
+    SUB(arg0)->unk24 = 0.0f;
+    func_808004C8_basub(arg0);
+    basub_entrypoint_15(arg0, 0);
+}
 
 void basub_entrypoint_11(PlayerState *arg0, f32 arg1) {
     SUB(arg0)->unk10 = arg1;
@@ -184,4 +227,16 @@ void basub_entrypoint_13(PlayerState *arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_15.s")
+void basub_entrypoint_15(PlayerState *arg0, s32 arg1) {
+    if (arg1) {
+        SUB(arg0)->unk68 = 3000.0f;
+        SUB(arg0)->unk5F = 6;
+        SUB(arg0)->unk60 = 0.8f;
+        SUB(arg0)->unk64 = 0.28f;
+    } else {
+        SUB(arg0)->unk68 = 1500.0f;
+        SUB(arg0)->unk5F = 3;
+        SUB(arg0)->unk60 = 0.8f;
+        SUB(arg0)->unk64 = 0.28f;
+    }
+}
