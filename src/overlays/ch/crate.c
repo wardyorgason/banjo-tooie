@@ -15,7 +15,17 @@ ActorData* chcrate_entrypoint_2()
 {
     return &D_808004A0_chcrate;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/func_80800024_chcrate.s")
+extern s32 func_80800380_chcrate(Actor *);
+extern s32 flag_getValue(GameFlag);
+extern void actor_mark_delete(Actor *);
+void func_80800024_chcrate(Actor *arg0) {
+    s32 flag;
+
+    flag = func_80800380_chcrate(arg0);
+    if (flag != 0 && flag_getValue(flag) != 0) {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/func_80800064_chcrate.s")
 
