@@ -27,6 +27,8 @@ extern struct {
 } D_80126CC0;
 
 s32 func_8008B9C4(s16, s32 *);
+s32 func_800DFCE8(s16);
+s16 func_800DFD10(void);
 s16 *func_8008BAC0(s32 *);
 void func_800DFAD0(s32);
 void func_8008BBC0(Struct_80126CC0 *, Struct_80126CC0 *);
@@ -79,7 +81,18 @@ void func_8008B954(s16 arg0) {
     p->unk2 = p->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B9C4.s")
+s32 func_8008B9C4(s16 arg0, s32 *arg1) {
+    Struct_80126CC0 *p;
+    p = &D_80126CC0.start[arg0 - 1];
+    p->unk2 = 0x3C;
+    if (p->unk0 != 0) {
+        *arg1 = func_800DFCE8(p->unk0);
+        return 0;
+    }
+    p->unk0 = func_800DFD10();
+    *arg1 = func_800DFCE8(p->unk0);
+    return 1;
+}
 
 void func_8008BA5C(void) {
     s32 n;
