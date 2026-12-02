@@ -38,6 +38,20 @@ void _chping_entrypoint_0(s32);
 void _bawobble_entrypoint_2(PlayerState *);
 void func_80800008_basub(PlayerState *arg0, s32 arg1);
 void func_80800834_basub(PlayerState *arg0);
+f32 time_getDelta(void);
+f32 yaw_get(PlayerState *self);
+void _baeggcursor_entrypoint_8(PlayerState*);
+void _baeggfire_entrypoint_3(PlayerState*, f32*, f32*);
+s32 func_80092CDC(PlayerState*, f32*, s32);
+s32 func_80092EB0(PlayerState*);
+f32 player_getWaterHeight(PlayerState *);
+f32 func_8009BFCC(PlayerState *);
+void ml_vec3f_sum(f32 dst[3], f32 a[3], f32 b[3]);
+void func_800EEC30(f32[3], f32, f32, f32);
+void ml_vec3f_set_length(f32 vec[3], f32 target_length);
+void func_800F3BD0(PlayerState*, s32, f32[3]);
+Unk80132ED0 *_chtorpedo_entrypoint_0(f32 *, f32 *, f32 *, s32 *, s32, f32);
+extern s32 _basub_entrypoint_6;
 void basub_entrypoint_15(PlayerState *arg0, s32 arg1);
 void _bawobble_entrypoint_3(PlayerState *);
 s32 func_8009D454(PlayerState *, u8, s32 *);
@@ -90,7 +104,40 @@ void func_808000CC_basub(PlayerState *arg0) {
     func_80800008_basub(arg0, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800110_basub.s")
+void func_80800110_basub(PlayerState *arg0) {
+    f32 dt = time_getDelta();
+
+    if (0.0f < SUB(arg0)->unk58) {
+        SUB(arg0)->unk58 -= dt;
+        if (SUB(arg0)->unk58 <= 0.0f) {
+            SUB(arg0)->unk5E = 0;
+        }
+    }
+    switch (SUB(arg0)->unk5D) {
+        case 1:
+            if (0.0f < SUB(arg0)->unk54) {
+                SUB(arg0)->unk54 -= dt;
+            }
+            if (SUB(arg0)->unk54 <= 0 && SUB(arg0)->unk5E) {
+                func_80800008_basub(arg0, 2);
+            }
+            break;
+        case 2:
+            SUB(arg0)->unk54 -= dt;
+            if (SUB(arg0)->unk54 <= 0) {
+                if (SUB(arg0)->unk5C) {
+                    if (SUB(arg0)->unk5E) {
+                        func_80800008_basub(arg0, 2);
+                    } else {
+                        func_80800008_basub(arg0, 1);
+                    }
+                } else {
+                    func_80800008_basub(arg0, 1);
+                }
+            }
+            break;
+    }
+}
 
 void func_80800254_basub(PlayerState *arg0, Unk80132ED0 *arg1) {
     s32 i;
