@@ -26,7 +26,15 @@ typedef struct {
 
 extern s32 D_808011F0_bsdronexform[];
 void _bsdronexform_entrypoint_0();
-s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+s32 func_800BABB8(s32, s32, f32 *, f32, s32 *);
+extern s32 D_8080121C_bsdronexform[];
+extern s32 D_80801248_bsdronexform[];
+extern s32 D_80801274_bsdronexform[];
+extern s32 D_808012B8_bsdronexform[];
+extern s32 D_808012D0_bsdronexform[];
+extern s32 D_808012F0_bsdronexform[];
+extern s32 D_80801334_bsdronexform[];
+extern s32 D_8080134C_bsdronexform[];
 void func_800BA3FC(s32, s32);
 void func_800B5450(s32);
 f32 time_getDelta(void);
@@ -58,7 +66,7 @@ f32 _batimer_get(BsDroneXformState *self, s32 id);
 f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
 
 void func_80800000_bsdronexform(BsDroneXformState *self, s32 arg1, s32 arg2) {
-    func_800BABB8(arg1, NULL, NULL, 1.0f, D_808011F0_bsdronexform);
+    func_800BABB8(arg1, 0, NULL, 1.0f, D_808011F0_bsdronexform);
     func_800BA3FC(arg1, arg2);
 }
 
@@ -104,7 +112,18 @@ void func_808003DC_bsdronexform(BsDroneXformState *self, f32 arg1) {
     self->unk18C->unk14 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/xform/func_808003EC_bsdronexform.s")
+void func_808003EC_bsdronexform(BsDroneXformState *self, s32 arg1) {
+    s32 r;
+
+    func_800BABB8(0, arg1, NULL, 1.0f, D_8080121C_bsdronexform);
+    func_800BABB8(0, arg1, NULL, 1.0f, D_80801248_bsdronexform);
+    r = func_800BABB8(0, arg1, NULL, 1.0f, D_80801274_bsdronexform);
+    r = func_800BABB8(r, arg1, NULL, 1.0f, D_808012B8_bsdronexform);
+    func_800BABB8(r, arg1, NULL, 1.0f, D_808012D0_bsdronexform);
+    r = func_800BABB8(0, arg1, NULL, 1.0f, D_808012F0_bsdronexform);
+    r = func_800BABB8(r, arg1, NULL, 1.0f, D_80801334_bsdronexform);
+    func_800BABB8(r, arg1, NULL, 1.0f, D_8080134C_bsdronexform);
+}
 
 void func_8080051C_bsdronexform(BsDroneXformState *self) {
     self->unk18C->unk10 -= time_getDelta();
