@@ -31,4 +31,18 @@ void func_80800170_chstarspinnerplanet(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/planet/func_808001E8_chstarspinnerplanet.s")
+extern s32 _glcutDll_entrypoint_20(void);
+extern void _subaddiefade_entrypoint_12(s32, s32, s32, s32);
+extern void flag_setValueTrue(s32);
+extern s32 func_8010A624(s32);
+extern s32 map_getCurrent(void);
+
+void func_808001E8_chstarspinnerplanet(s32 arg0) {
+    if ((flag_getValue(0xEA) != 0) || (_glcutDll_entrypoint_20() != 0)) {
+        flag_setValueTrue(0);
+    }
+    if (map_getCurrent() != 0xE6) {
+        func_8010A624(arg0);
+    }
+    _subaddiefade_entrypoint_12(arg0, 0xA0, 0xA0, 0xA0);
+}
