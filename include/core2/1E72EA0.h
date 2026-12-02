@@ -17,7 +17,12 @@ typedef struct ba_unknown_C0_s {
     s32 unk20;
     u8 pad24[0x4];
     struct {
-        u8 pad0[0x24];
+        f32 unk0;
+        f32 unk4;
+        f32 unk8[3];
+        Unk80132ED0 *unk14;
+        s32 unk18;
+        u8 pad1C[0x8];
         s32 unk24;
     } unk28[5];
 } BaUnknownC0;
