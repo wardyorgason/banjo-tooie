@@ -35,6 +35,21 @@ typedef struct {
 void func_800DE2A4(s32, Cmd800DE2A4 *);
 extern u32 D_8012C820;
 extern s32 D_8012C968;
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Struct_8012CA38;
+extern Struct_8012CA38 D_8012CA38;
+extern f32 D_8012CF60[3];
+extern void (*D_8012CEC4)(void *, s32 *, s32);
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} Struct_800DD65C;
 extern s32 D_8012C970;
 extern s32 D_8012C848;
 
@@ -127,7 +142,26 @@ void func_800DD1C0(Gfx **gfx, Struct_800DD024 *arg1) {
     gSPDisplayList((*gfx)++, osVirtualToPhysical(&D_8012C960->dl[arg1->unkA]));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD214.s")
+void func_800DD214(s32 arg0, Struct_800DD2E8 *arg1) {
+    f32 d;
+    s16 n;
+
+    if (arg1->unk1C) {
+        n = D_8012CA38.unk0;
+        if (n != 0) {
+            D_8012CA38.unk2++;
+            if (n == D_8012CA38.unk2) {
+                func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk1C));
+            }
+        } else {
+            func_800193C4(D_8012CF60, arg1->unk10);
+            d = ml_vec3f_distance_sq(D_8012CF60, D_8012CE98);
+            if (arg1->unkC * arg1->unkC < d && d <= arg1->unk8 * arg1->unk8) {
+                func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk1C));
+            }
+        }
+    }
+}
 
 void func_800DD2E8(s32 arg0, Struct_800DD2E8 *arg1) {
     f32 d;
@@ -189,7 +223,27 @@ void func_800DD504(Gfx **gfx, Struct_800DD024 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD56C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD65C.s")
+void func_800DD65C(Gfx **gfx, Struct_800DD65C *arg1) {
+    s32 pad[1];
+    s32 sp38;
+    void *mtx;
+    Gfx *addr;
+    s32 sp2C;
+
+    sp38 = arg1->unkA;
+    mtx = mlMtx_get_stack_pointer();
+    if (arg1->unkE) {
+        sp2C = sp38;
+        if (arg1->unkE & 1) {
+            func_8010F070(mtx, &sp2C, arg1->unkC);
+        }
+    }
+    if (D_8012CEC4) {
+        D_8012CEC4(mtx, &sp38, arg1->unkC);
+    }
+    addr = &D_8012C960->dl[arg1->unk8];
+    gSPDisplayList((*gfx)++, osVirtualToPhysical(addr));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD728.s")
 
@@ -396,10 +450,8 @@ void func_800DF540(f32 *arg0) {
     func_800F293C(D_8012C9C8, arg0);
 }
 
-extern s16 D_8012CA38;
-
 void func_800DF574(s32 arg0) {
-    D_8012CA38 = arg0;
+    D_8012CA38.unk0 = arg0;
 }
 
 extern s32 D_8012C83C;
