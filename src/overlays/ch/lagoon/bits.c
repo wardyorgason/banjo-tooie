@@ -1,4 +1,11 @@
 #include "common.h"
+#include "su/baddieDll.h"
+#include "su/baddiesect.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EE1510.h"
+#include "core2/1EB3750.h"
+
+void func_8080023C_chlagoonbits(Actor *arg0);
 
 extern ActorData D_80800804_chlagoonbits;
 ActorData* chlagoonbits_entrypoint_0()
@@ -33,16 +40,34 @@ ActorData* chlagoonbits_entrypoint_5()
 void func_80800048_chlagoonbits(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800050_chlagoonbits.s")
+void func_80800050_chlagoonbits(Actor *arg0)
+{
+    if (flag_getValue((arg0->unk6C_9 == 0x368) ? 0xCB : 0xCC)) {
+        actor_mark_delete(arg0);
+    }
+}
 
 void func_808000A4_chlagoonbits(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_808000AC_chlagoonbits.s")
+void func_808000AC_chlagoonbits(Actor *arg0)
+{
+    arg0->actorData[4] = _subaddiesect_entrypoint_1(arg0);
+    if (flag_getValue(0xCF)) {
+        func_80108B04(arg0, 0);
+        func_80101FDC(arg0, 3);
+        arg0->unk64_16 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800108_chlagoonbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_808001F4_chlagoonbits.s")
+void func_808001F4_chlagoonbits(Actor *arg0)
+{
+    if (arg0->unk70_10 == 2 && _subaddieDll_entrypoint_6(arg0, 0xB)) {
+        func_8080023C_chlagoonbits(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_8080023C_chlagoonbits.s")
 
