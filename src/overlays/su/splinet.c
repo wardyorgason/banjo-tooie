@@ -18,6 +18,8 @@ typedef struct {
 } SplineT;
 
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+f32 time_getDelta(void);
+s32 susplinet_entrypoint_3(SplineT *arg0);
 void func_80800D3C_susplinet(SplineT *arg0, f32 arg1);
 u32 func_808011B8_susplinet(s32 arg0, s32 arg1);
 
@@ -42,6 +44,7 @@ s32 func_80800068_susplinet(SplineT *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_1.s")
 
+
 s32 func_808000FC_susplinet(SplineT *arg0, s32 arg1) {
     return (arg0->unk50[arg1 / 8] & (1 << (arg1 & 7))) ? 1 : 0;
 }
@@ -56,7 +59,12 @@ s32 susplinet_entrypoint_3(SplineT *arg0) {
     return p[arg0->unk4E - 1];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_4.s")
+s32 susplinet_entrypoint_4(SplineT *arg0, f32 arg1) {
+    if ((arg0->unk48 <= arg1) && (arg1 < time_getDelta() * 100.0f + arg0->unk44)) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 susplinet_entrypoint_5(SplineT *arg0, f32 arg1) {
     if (arg0->unk48 <= arg1 && arg1 < arg0->unk44) {
@@ -81,7 +89,19 @@ f32 susplinet_entrypoint_9(SplineT *arg0) {
     return arg0->unk44;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_10.s")
+void susplinet_entrypoint_10(SplineT *arg0, f32 arg1) {
+    s32 n = susplinet_entrypoint_3(arg0);
+
+    if (arg1 < 0.0f) {
+        arg1 = 0.0f;
+    }
+    if (arg0->unk54 & 2) {
+        while ((f32)n < arg1) {
+            arg1 -= (f32)n;
+        }
+    }
+    arg0->unk44 = arg1;
+}
 
 void susplinet_entrypoint_11(SplineT *arg0, f32 arg1) {
     arg0->unk48 = arg1;
@@ -119,7 +139,24 @@ void susplinet_entrypoint_17(SplineT *arg0) {
     arg0->unk58 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_8080111C_susplinet.s")
+void func_8080111C_susplinet(SplineT *arg0) {
+    s32 i;
+    s32 off;
+
+    arg0->unk30 = sizeof(SplineT);
+    off = sizeof(SplineT) + arg0->unk4E * sizeof(s16);
+    arg0->unk32 = off;
+    off += arg0->unk4E * sizeof(s16);
+    for (i = 0; i < arg0->unk50[1]; i++) {
+        arg0->unk36[i] = off;
+        off += arg0->unk4E * sizeof(f32[3]);
+    }
+    for (i = 0; i < arg0->unk50[2]; i++) {
+        arg0->unk3E[i] = off;
+        off += arg0->unk4E * sizeof(f32);
+    }
+    arg0->unk34 = off;
+}
 
 u32 func_808011B8_susplinet(s32 arg0, s32 arg1) {
     return arg0 * 12 + arg1 * 4 + 6;
