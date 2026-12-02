@@ -22,9 +22,11 @@ extern s32 D_80801198_chbiggafoot[];
 extern s32 D_80801244_chbiggafoot[];
 extern s16 D_80801224_chbiggafoot[];
 extern u8 D_80801038_chbiggafoot[];
-extern s16 D_80801030_chbiggafoot;
+extern s16 D_80801030_chbiggafoot[];
+extern s32 D_80801238_chbiggafoot[];
 
 void func_80800CDC_chbiggafoot(Actor *arg0);
+void func_80800E98_chbiggafoot(Actor *arg0);
 s32 func_800F6478(s32);
 f32 func_800F5BF0(s32, f32*);
 int func_800F0008(f32* arg0, f32 arg1, f32* arg2, f32 arg3);
@@ -33,6 +35,13 @@ void ml_translateAngleDist(f32*, f32, f32);
 void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
 s32 func_8010C9B0(f32[3], u32);
 s32 timer_reachedZero(f32*);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+void func_800EFE50(f32*, f32*, f32*, f32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void func_80101FDC(Actor*, u32);
+s32 func_8010114C(Unk80132ED0*, ActorEventId, s32);
 
 extern ActorData D_80801094_chbiggafoot;
 ActorData* chbiggafoot_entrypoint_0()
@@ -127,11 +136,24 @@ void func_80800BA4_chbiggafoot(Actor *arg0) {
     arg0->unk3C = NULL;
     arg0->unk6C_0 = 0;
     *(f32 *)&arg0->actorData[3] = 1.0f;
-    _capod_entrypoint_20(arg0->unk0, D_80801030_chbiggafoot, 0x10);
+    _capod_entrypoint_20(arg0->unk0, D_80801030_chbiggafoot[0], 0x10);
     func_80800CDC_chbiggafoot(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800C04_chbiggafoot.s")
+void func_80800C04_chbiggafoot(Actor *arg0) {
+    if (timer_reachedZero((f32 *)&arg0->actorData[3])) {
+        arg0->unk6C_0++;
+        if (arg0->unk6C_0 == 4) {
+            _capod_entrypoint_20(arg0->unk0, 0x7F, 0x10);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B2, 6, arg0->position, 0xA8);
+            func_80102424(arg0, 8);
+        } else {
+            _capod_entrypoint_20(arg0->unk0, D_80801030_chbiggafoot[arg0->unk6C_0], 0x10);
+            func_80800CDC_chbiggafoot(arg0);
+            *(f32 *)&arg0->actorData[3] = 1.0f;
+        }
+    }
+}
 
 void func_80800CDC_chbiggafoot(Actor *arg0) {
     u8 id;
@@ -145,7 +167,23 @@ void func_80800D38_chbiggafoot(Actor *arg0) {
     func_80102FDC(arg0, 1.4f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800D5C_chbiggafoot.s")
+void func_80800D5C_chbiggafoot(Actor *arg0) {
+    s32 sp3C;
+    f32 t;
+    f32 sp2C[3];
+
+    sp3C = timer_reachedZero(&arg0->unk58);
+    t = ml_map_f(arg0->unk58, 0.0f, *(f32 *)&arg0->actorData[3], 1.0f, 0.0f);
+    func_800EFE50(arg0->position, (f32 *)&arg0->actorData[4], (f32 *)arg0->actorData, t);
+    func_80800E98_chbiggafoot(arg0);
+    if (arg0->unk70_10 == 1 && sp3C) {
+        ml_vec3f_copy(sp2C, arg0->position);
+        _chexploder_entrypoint_3(arg0, sp2C, 0xB);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801238_chbiggafoot);
+        func_80101FDC(arg0, 2);
+        func_8010114C(arg0->unk3C, 0xA, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800E2C_chbiggafoot.s")
 
