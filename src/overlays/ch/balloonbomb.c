@@ -10,6 +10,9 @@
 #include "core2/1EB3750.h"
 #include "core1/1E2B200.h"
 #include "core2/1ECA640.h"
+#include "core2/1EB5980.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EE5DF0.h"
 
 void func_80800294_chballoonbomb(Actor *arg0);
 void func_80800354_chballoonbomb(Actor *arg0);
@@ -29,7 +32,26 @@ ActorData* chballoonbomb_entrypoint_0()
 {
     return &D_808004B0_chballoonbomb;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonbomb/func_8080000C_chballoonbomb.s")
+void func_8080000C_chballoonbomb(Actor *arg0) {
+    s32 pad44;
+    f32 sp38[3];
+    f32 *sp34;
+    s32 i;
+    f32 sp2C;
+
+    sp34 = actor_getAdditionalMem(arg0, 0);
+    func_8010D09C(character_getActiveIndex(), sp38, arg0->unk58);
+    for (i = 0; i < 3; i++) {
+        ((f32 *)&arg0->actorData[4])[i] = (sp38[i] - arg0->position[i]) / arg0->unk58;
+    }
+    ((f32 *)arg0->actorData)[5] += 250.0f * arg0->unk58;
+    if (rand_percentChance(0.5f)) {
+        sp2C = 1.0f;
+    } else {
+        sp2C = -1.0f;
+    }
+    *sp34 = rand_fBounded(300.0f, 400.0f) * sp2C;
+}
 
 void func_80800118_chballoonbomb(Actor *arg0) {
     f32 *sp24;
