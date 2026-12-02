@@ -94,6 +94,11 @@ void baflag_set(PlayerState *self, s32 id);
 s32 func_8009E71C(PlayerState *, s32);
 void _baeggaim_entrypoint_1(PlayerState *);
 void _baeggaim_entrypoint_2(PlayerState *);
+void _baeggaim_entrypoint_3(PlayerState *);
+s32 _baeggcursor_entrypoint_2(PlayerState *);
+f32 _ncba1p_entrypoint_11(PlayerState *);
+void func_80094AB4(PlayerState *);
+s32 func_80800904_bafpctrl(PlayerState *self);
 void func_80800704_bafpctrl(PlayerState *self);
 void func_8080064C_bafpctrl(PlayerState *self);
 
@@ -306,7 +311,54 @@ void func_808008CC_bafpctrl(PlayerState *self) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800904_bafpctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800970_bafpctrl.s")
+s32 func_80800970_bafpctrl(PlayerState *self) {
+    s32 sp24;
+
+    sp24 = 0;
+    switch (FPCTRL(self)->unk14) {
+        case 1:
+            if (func_80800904_bafpctrl(self) || baflag_isTrue(self, 0x24)) {
+                FPCTRL(self)->unk15 = 1;
+            }
+            if (FPCTRL(self)->unk15 && _baeggcursor_entrypoint_2(self) == 1 && _ncba1p_entrypoint_11(func_800A4CA8(self)) < 0.25f) {
+                func_80800424_bafpctrl(self, 2);
+            } else if (func_80800008_bafpctrl(self) && _ncba1p_entrypoint_10(func_800A4CA8(self)) == 2) {
+                sp24 = 1;
+            } else if (bafpctrl_entrypoint_6(self)) {
+                if (FPCTRL(self)->unk11) {
+                    func_8080022C_bafpctrl(self);
+                } else {
+                    func_808002A4_bafpctrl(self);
+                }
+                func_80800880_bafpctrl(self);
+                func_808008CC_bafpctrl(self);
+            }
+            break;
+        case 2:
+            func_80094AB4(self);
+            if (func_80800904_bafpctrl(self) && _baeggcursor_entrypoint_2(self) == 2) {
+                if (baflag_isTrue(self, 0x24)) {
+                    sp24 = 1;
+                } else {
+                    func_80800424_bafpctrl(self, 1);
+                }
+            } else if (func_80800008_bafpctrl(self)) {
+                sp24 = 1;
+            } else if (bafpctrl_entrypoint_6(self)) {
+                if (FPCTRL(self)->unk11) {
+                    func_8080022C_bafpctrl(self);
+                } else {
+                    func_808003BC_bafpctrl(self);
+                }
+                func_808008CC_bafpctrl(self);
+                func_80800880_bafpctrl(self);
+                _baeggaim_entrypoint_3(self);
+            }
+            break;
+    }
+    func_80800114_bafpctrl(self);
+    return sp24;
+}
 
 s32 bafpctrl_entrypoint_1(PlayerState *self) {
     return FPCTRL(self)->unk11;
