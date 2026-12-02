@@ -67,7 +67,10 @@ void func_800CA5D8(f32* dst, s32* src)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA740.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA768.s")
+f32 func_800CA768(f32 *arg0, f32 *arg1)
+{
+    return ml_vec3f_distance(arg1, arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA794.s")
 
