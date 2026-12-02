@@ -84,9 +84,14 @@ void func_8080021C_bsdronevanish(PlayerState *self) {
     func_8080019C_bsdronevanish(VANISH_MEM(self)->unk4, 0x9E2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/vanish/func_808002A4_bsdronevanish.s")
-
-void func_808002A4_bsdronevanish(PlayerState *self);
+void func_808002A4_bsdronevanish(PlayerState *self) {
+    VANISH_MEM(self)->unk10 -= time_getDelta();
+    while (VANISH_MEM(self)->unk10 < 0.0f) {
+        func_808000CC_bsdronevanish(self);
+        VANISH_MEM(self)->unk8 += 0.02f * VANISH_MEM(self)->unkC;
+        VANISH_MEM(self)->unk10 += 0.02f;
+    }
+}
 
 void bsdronevanish_entrypoint_0(PlayerState *self) {
     f32 duration;
