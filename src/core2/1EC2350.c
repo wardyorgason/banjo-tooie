@@ -31,14 +31,23 @@ typedef struct {
 
 typedef struct {
     s16 unk0;
-    u8 pad2[0x10];
+    u8 pad2[0xC];
+    s16 unkE;
+    u8 pad10[2];
 } Struct1EC2350_12;
 
 typedef struct {
-    u8 unk0[0x3A8];
+    u8 unk0[0x50];
+    s32 unk50[79];
+    u8 pad18C[4];
+    s16 unk190[80];
+    s16 unk230[79];
+    u8 pad2CE[0xDA];
     Struct1EC2350_D8 unk3A8[79];
-    u8 unk4650[8];
-    Struct1EC2350_12 unk4658[1];
+    s16 unk4650;
+    u8 pad4652[6];
+    Struct1EC2350_12 unk4658[120];
+    s32 unk4EC8[2];
 } Struct_8012D690;
 
 typedef struct {
@@ -52,6 +61,12 @@ extern s16 D_80131CE0;
 extern Struct1EC2350_12 D_80131CF6[];
 extern s32 D_80123524;
 extern u16 D_80132560[];
+extern s32 D_80123510;
+void *heap_alloc(s32);
+void heap_free(void *);
+void func_800E93CC(s32 arg0);
+void func_800E94E4(void);
+void func_800E95AC(u32 arg0, s32 arg1);
 extern u8 unknown2_ROM_START[];
 extern u8 unknown3_ROM_START[];
 
@@ -245,12 +260,32 @@ Struct1EC2350_12 *func_800E93AC(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E93CC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9438.s")
+void func_800E9438(s32 arg0) {
+    s32 i;
+    s32 sum;
+    Struct1EC2350_12 *buf;
+
+    sum = 0;
+    buf = heap_alloc(sizeof(Struct1EC2350_12));
+    for (i = 0; i < D_8012D690.unk4650; i++) {
+        func_800E9340(buf, i, arg0);
+        D_80132560[i] = sum;
+        sum += buf->unkE;
+    }
+    heap_free(buf);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E94E4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E9574.s")
+void func_800E9574(void) {
+    func_800E94E4();
+    func_800E93CC(0);
+    func_800E9438(0);
+    D_80123510 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E95AC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E96B0.s")
+void func_800E96B0(s32 arg0) {
+    func_800E95AC(200, arg0);
+}
