@@ -23,10 +23,46 @@ void func_80800018_chicestationbits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icestationbits/func_80800050_chicestationbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icestationbits/func_808000D4_chicestationbits.s")
+extern void ml_vec3f_clear(f32*);
+extern void func_80103014(Actor*);
+extern s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+extern void _chdoormake_entrypoint_5(Actor*, f32);
+extern void _chdoormake_entrypoint_6(Actor*, f32);
+extern void _chdoormake_entrypoint_8(Actor*, u32);
+extern void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+extern void _chdoormake_entrypoint_12(Actor*, s32, s32);
+extern s32 flag_getValue(s32);
+extern s32 _glcutDll_entrypoint_19(u32);
+
+void func_808000D4_chicestationbits(Actor* arg0)
+{
+    f32 temp_f0;
+
+    temp_f0 = arg0->rotation[1];
+    if (arg0->unk74_7 == 0x32) {
+        temp_f0 += 180.0f;
+    }
+    ml_vec3f_clear(arg0->position);
+    func_80103014(arg0);
+    if (_chdoormake_entrypoint_3(arg0, temp_f0, 0.0f, 600.0f, 0x20, 0x1CF) != 0) {
+        _chdoormake_entrypoint_5(arg0, 3.5f);
+        _chdoormake_entrypoint_6(arg0, 0.5f);
+        _chdoormake_entrypoint_12(arg0, 0, 0x48);
+        if (arg0->unk74_7 == 0x32) {
+            _chdoormake_entrypoint_8(arg0, 9);
+            _chdoormake_entrypoint_9(arg0, 0, 0, 0x900);
+        }
+    }
+    if (flag_getValue(0x1CF) != 0) {
+        if (_glcutDll_entrypoint_19(0x48) == 0) {
+            actor_mark_delete(arg0);
+        }
+    }
+}
+
+
 
 extern void func_80103140(Actor*, u16, u16);
-extern void actor_mark_delete(Actor*);
 extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
 
 void func_808001E0_chicestationbits(Actor* arg0, s32 arg1, s32 arg2)
