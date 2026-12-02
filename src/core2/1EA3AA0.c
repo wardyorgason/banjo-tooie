@@ -13,7 +13,16 @@ void func_800CA314(void* arg0, void* arg1)
     aligned4_memcpy(arg0, arg1, 0x168);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA334.s")
+extern void func_800CA440(void *);
+
+s32 func_800CA334(void)
+{
+    void *sp1C;
+
+    sp1C = heap_alloc(0x168);
+    func_800CA440(sp1C);
+    return (s32)sp1C;
+}
 
 void func_800CA364(void* arg0) 
 {
@@ -85,7 +94,10 @@ void func_800CA740(f32 *arg0, f32 *arg1) {
     ml_vec3f_copy(arg1, arg0 + 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA768.s")
+f32 func_800CA768(f32 *arg0, f32 *arg1)
+{
+    return ml_vec3f_distance(arg1, arg0);
+}
 
 f32 func_800CA794(void *arg0) {
     return FOFF(arg0, 0xE4);
@@ -114,7 +126,10 @@ void func_800CA7BC(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     *arg4 = FOFF(arg0, 0xF0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA7E4.s")
+f32 func_800CA7E4(s32 arg0, f32 *arg1)
+{
+    ml_vec3f_copy(arg1, (f32 *)arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA810.s")
 
@@ -124,7 +139,10 @@ void func_800CA7BC(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA934.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA9D8.s")
+void func_800CA9D8(f32 *arg0, s32 *arg1)
+{
+    ml_vec3f_copy((f32 *)arg1, arg0 + 6);
+}
 
 void func_800CAA00(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg1 = FOFF(arg0, 0x18);
