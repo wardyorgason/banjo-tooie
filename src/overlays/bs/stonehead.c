@@ -23,6 +23,10 @@
 #include "ba/sudie.h"
 #include "core2/1E76880.h"
 
+#include "ba/drone.h"
+#include "core2/1E7BFA0.h"
+#include "core2/anctrl.h"
+
 void func_80095A74(PlayerState *, s32);
 s32 _baattach_entrypoint_1(PlayerState *);
 void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
@@ -168,7 +172,34 @@ s32 bsstonehead_entrypoint_11(s32 arg0)
     return D_80801650_bsstonehead[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808008CC_bsstonehead.s")
+void func_808008CC_bsstonehead(PlayerState *self, s32 arg1)
+{
+    AnimCtrl *anim;
+
+    switch (arg1) {
+    case 0:
+        break;
+    case 1:
+        anim = baanim_getAnimCtrlPtr(self);
+        anctrl_reset(anim);
+        anctrl_setIndex(anim, 0x122);
+        anctrl_setStart(anim, 0.6364f);
+        anctrl_setSubrange(anim, 0.6364f, 0.7576f);
+        anctrl_setDuration(anim, 4.0f);
+        anctrl_setPlaybackType(anim, 1);
+        anctrl_start(anim);
+        func_8009FFD8(self, 1, 1, 3, 6);
+        break;
+    case 2:
+        baanim_setEndAndDuration(self, 1.0f, 0.8f);
+        break;
+    case 3:
+        func_800A2E18(self);
+        baphysics_set_target_horizontal_velocity(self, 0.0f);
+        break;
+    }
+    self->unk15C.word = arg1;
+}
 
 void bsstonehead_entrypoint_12(PlayerState* self)
 {
@@ -399,7 +430,28 @@ void bsstonehead_entrypoint_41(PlayerState* self)
     func_800909CC(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_42.s")
+void bsstonehead_entrypoint_42(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    if (func_8008DD04(self)) {
+        next = 0xAD;
+    }
+    next = func_808003F4_bsstonehead(self, next);
+    if (func_8008E148(self)) {
+        next = _badrone_entrypoint_25(self);
+    }
+    if (bakey_pressed(self, 9)) {
+        next = 0xB4;
+    }
+    if (bakey_newlyReleased(self, 1)) {
+        _baattach_entrypoint_6(self, 1, bakey_func_80091940(self, 1, 1), 0);
+    }
+    if (bainput_should_enter_first_person(self)) {
+        next = _badrone_entrypoint_24(self);
+    }
+    bs_setState(self, func_800A02DC(self, next));
+}
 
 extern s32 D_808016D0_bsstonehead[];
 s32 bsstonehead_entrypoint_43(s32 arg0)
