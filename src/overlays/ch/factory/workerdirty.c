@@ -1,4 +1,37 @@
 #include "ch/factory/workerdirty.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddielink.h"
+#include "su/expression.h"
+#include "su/baddiedialog.h"
+#include "core2/1E691A0.h"
+#include "core2/1EA9160.h"
+#include "gl/cutDll.h"
+
+typedef struct {
+    Unk80132ED0 *unk0;
+    u8 pad4[0xC];
+    u8 unk10;
+} WorkerDirtyMem;
+
+extern s32 D_80800F90_chfactoryworkerdirty;
+s32 func_80800A04_chfactoryworkerdirty(Actor *arg0);
+void func_80102BF8(Actor*, f32, f32, f32);
+s32 func_80800A54_chfactoryworkerdirty(void);
+s32 func_808009E4_chfactoryworkerdirty();
+void func_80800068_chfactoryworkerdirty(WorkerDirtyMem *arg0, s32 arg1, s32 arg2);
+void func_8010105C(f32);
+void func_80800B40_chfactoryworkerdirty(Actor *arg0);
+void func_80090734(s32, f32[3]);
+void func_808000AC_chfactoryworkerdirty(Actor *arg0, s32 arg1);
+extern s32 D_80801008_chfactoryworkerdirty;
+extern s16 D_8080100C_chfactoryworkerdirty;
+extern s32 D_80800FD0_chfactoryworkerdirty;
+extern u16 D_80800FD4_chfactoryworkerdirty;
+extern u16 D_80800FD6_chfactoryworkerdirty;
+extern s32 D_80800FEC_chfactoryworkerdirty;
+s32 func_80800A14_chfactoryworkerdirty(Actor *arg0);
+s32 func_80800AB4_chfactoryworkerdirty(Actor *arg0);
+s32 func_808009C0_chfactoryworkerdirty();
 
 extern ActorData D_80800EF8_chfactoryworkerdirty;
 ActorData* chfactoryworkerdirty_entrypoint_0()
@@ -10,13 +43,47 @@ void func_8080000C_chfactoryworkerdirty(Actor* arg0)
     func_80108B04(arg0,1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_8080002C_chfactoryworkerdirty.s")
+void func_8080002C_chfactoryworkerdirty(Actor *arg0)
+{
+    WorkerDirtyMem *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800068_chfactoryworkerdirty.s")
+    func_8010114C(mem->unk0, 0x2C, 0);
+    mem->unk0 = NULL;
+}
+
+void func_80800068_chfactoryworkerdirty(WorkerDirtyMem *arg0, s32 arg1, s32 arg2)
+{
+    s16 sp1C[2];
+
+    if (arg0->unk0) {
+        sp1C[0] = arg1;
+        sp1C[1] = arg2;
+        func_8010114C(arg0->unk0, 0x21, *(s32 *)sp1C);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808000AC_chfactoryworkerdirty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_8080025C_chfactoryworkerdirty.s")
+void func_8080025C_chfactoryworkerdirty(Actor *arg0)
+{
+    WorkerDirtyMem *mem;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk10 = 1;
+    mem->unk0 = NULL;
+    if (func_808009E4_chfactoryworkerdirty() && func_80800A14_chfactoryworkerdirty(arg0) && !_glcutDll_entrypoint_20() && !collectable_isCollected(0x36, 1)) {
+        ml_vec3f_getVecFromYaw(sp28, arg0->rotation[1], 100.0f);
+        ml_vec3f_add(sp28, arg0->position);
+        collectable_spawnItem(0x36, 1, sp28, 3, NULL);
+    }
+    if (_glcutDll_entrypoint_20()) {
+        func_808000AC_chfactoryworkerdirty(arg0, 8);
+    } else if (func_80800AB4_chfactoryworkerdirty(arg0)) {
+        func_808000AC_chfactoryworkerdirty(arg0, 7);
+    }
+    arg0->unk54 = arg0->rotation[1];
+}
 
 void func_80800340_chfactoryworkerdirty(Actor* arg0)
 {
@@ -24,51 +91,209 @@ void func_80800340_chfactoryworkerdirty(Actor* arg0)
     func_80800DB4_chfactoryworkerdirty(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_8080036C_chfactoryworkerdirty.s")
+void func_8080036C_chfactoryworkerdirty(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800F90_chfactoryworkerdirty);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800394_chfactoryworkerdirty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_8080061C_chfactoryworkerdirty.s")
+void func_8080061C_chfactoryworkerdirty(Actor *arg0)
+{
+    s32 *dialog;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800700_chfactoryworkerdirty.s")
+    if (activePlayer_includedInTransformMask(0x40)) {
+        dialog = &D_80800FD0_chfactoryworkerdirty;
+        if (func_808009C0_chfactoryworkerdirty()) {
+            D_80800FD4_chfactoryworkerdirty = D_80800FD6_chfactoryworkerdirty;
+        }
+        arg0->unk74_30 = 0;
+    } else {
+        dialog = &D_80800FEC_chfactoryworkerdirty;
+    }
+    switch (_subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, dialog)) {
+        case 0:
+            break;
+        case 0x134C:
+            func_80090734(1, arg0->position);
+            func_808000AC_chfactoryworkerdirty(arg0, 2);
+            break;
+        case 0x134D:
+            func_80090734(1, arg0->position);
+            func_808000AC_chfactoryworkerdirty(arg0, 2);
+            break;
+        default:
+            func_80090734(1, arg0->position);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800788_chfactoryworkerdirty.s")
+void func_80800700_chfactoryworkerdirty(Actor *arg0)
+{
+    if (func_808009E4_chfactoryworkerdirty()) {
+        D_8080100C_chfactoryworkerdirty = 0x1350;
+    } else if (func_80800A54_chfactoryworkerdirty() == 1) {
+        D_8080100C_chfactoryworkerdirty = 0x134F;
+    } else {
+        D_8080100C_chfactoryworkerdirty = 0x134E;
+    }
+    if (_subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, &D_80801008_chfactoryworkerdirty)) {
+        func_80090734(1, arg0->position);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800828_chfactoryworkerdirty.s")
+void func_80800788_chfactoryworkerdirty(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x134C:
+        case 0x134D:
+            func_80090708(0);
+            func_800904F4(0x65, arg0->unk0);
+            break;
+        case 0x1350:
+            func_80800B40_chfactoryworkerdirty(arg0);
+            func_80090708(0);
+            collectable_spawnItem(0x36, 1, arg0->position, 0, NULL);
+            break;
+        default:
+            func_80090708(0);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800864_chfactoryworkerdirty.s")
+s32 func_80800828_chfactoryworkerdirty(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x134E) {
+        return func_80800A54_chfactoryworkerdirty();
+    }
+    return 0;
+}
+
+void func_80800864_chfactoryworkerdirty(Actor *arg0)
+{
+    s32 *mem = actor_getAdditionalMem(arg0, 0);
+
+    _subaddielink_entrypoint_1(mem, (s32)func_801084B0(0x239, &arg0)->unk0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808008A4_chfactoryworkerdirty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800994_chfactoryworkerdirty.s")
+void func_80800994_chfactoryworkerdirty(Actor *arg0)
+{
+    func_80102BF8(arg0, 0.3f, 3.0f, 300.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808009C0_chfactoryworkerdirty.s")
+s32 func_808009C0_chfactoryworkerdirty()
+{
+    return flag_getMultipleValue(FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE, 6);
+}
 
 s32 func_808009E4_chfactoryworkerdirty()
 {
     return flag_getValue(FLAG_433_UNK);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800A04_chfactoryworkerdirty.s")
+s32 func_80800A04_chfactoryworkerdirty(Actor *arg0)
+{
+    return arg0->unk74_7 - 0x32;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800A14_chfactoryworkerdirty.s")
+s32 func_80800A14_chfactoryworkerdirty(Actor *arg0)
+{
+    return flag_getMultipleValue(FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE, 6) == func_80800A04_chfactoryworkerdirty(arg0) + 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800A54_chfactoryworkerdirty.s")
+s32 func_80800A54_chfactoryworkerdirty(void)
+{
+    s32 count = 0;
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        count += (flag_getValue(FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE + i) == 0) ? 1 : 0;
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800AB4_chfactoryworkerdirty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800AF8_chfactoryworkerdirty.s")
+void func_80800AF8_chfactoryworkerdirty(Actor *arg0)
+{
+    flag_setValueTrue(func_80800A04_chfactoryworkerdirty(arg0) + FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE);
+    if (flag_getMultipleValue(FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE, 6) == 0x3F) {
+        flag_setValueTrue(FLAG_433_UNK);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800B40_chfactoryworkerdirty.s")
+void func_80800B40_chfactoryworkerdirty(Actor *arg0)
+{
+    flag_setMultipleValue(FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE, func_80800A04_chfactoryworkerdirty(arg0) + 1, 6);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/chfactoryworkerdirty_entrypoint_1.s")
+void chfactoryworkerdirty_entrypoint_1(s32 arg0, s32 arg1)
+{
+    Actor *actor = func_80106790(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/chfactoryworkerdirty_entrypoint_2.s")
+    switch (arg1) {
+        case 1:
+            func_808000AC_chfactoryworkerdirty(actor, 3);
+            break;
+        case 2:
+            func_808000AC_chfactoryworkerdirty(actor, 5);
+            break;
+        case 3:
+            func_808000AC_chfactoryworkerdirty(actor, 6);
+            break;
+        case 4:
+            func_808000AC_chfactoryworkerdirty(actor, 7);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/chfactoryworkerdirty_entrypoint_3.s")
+void chfactoryworkerdirty_entrypoint_2(s32 arg0, f32 *arg1, f32 arg2)
+{
+    Actor *actor = func_80106790(arg0);
+    WorkerDirtyMem *mem = actor_getAdditionalMem(actor, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800C98_chfactoryworkerdirty.s")
+    func_80101010(arg1);
+    func_8010105C(arg2);
+    func_80800068_chfactoryworkerdirty(mem, 3, 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800D48_chfactoryworkerdirty.s")
+void chfactoryworkerdirty_entrypoint_3(s32 arg0, f32 arg1)
+{
+    Actor *actor = func_80106790(arg0);
+    WorkerDirtyMem *mem = actor_getAdditionalMem(actor, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800DB4_chfactoryworkerdirty.s")
+    func_8010105C(arg1);
+    func_80800068_chfactoryworkerdirty(mem, 2, 0);
+}
+
+void func_80800C98_chfactoryworkerdirty(Actor *arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1)) {
+        if (func_801022E4(arg0) == 0x35D) {
+            if (func_80102320(arg0, 0.4f, 0.75f)) {
+                _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+            }
+        } else {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+}
+
+void func_80800D48_chfactoryworkerdirty(Actor *arg0)
+{
+    if (!actor_getAdditionalMem(arg0, 1)) {
+        _suexpression_entrypoint_7(arg0, 1, 0x8F);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+        _suexpression_entrypoint_17((s32)actor_getAdditionalMem(arg0, 1), 0x4B0);
+    }
+}
+
+void func_80800DB4_chfactoryworkerdirty(Actor *arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1)) {
+        _suexpression_entrypoint_8(arg0, 1);
+    }
+}
