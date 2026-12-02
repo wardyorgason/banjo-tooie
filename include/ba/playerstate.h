@@ -603,7 +603,8 @@ typedef struct player_state_s {
 	/* 0xF0 */ ba_unknown_F0_s* unkF0;
     /* 0xF4 */ struct ba_roll_s *roll;
     /* 0xF8 */ struct ba_yaw_s *yaw;
-    u8 padFC[0x10];
+    /* 0xFC */ struct ba_unknown_FC_s *unkFC;
+    u8 pad100[0xC];
     /* 0x10C */ ba_shoes_s* shoes;
     u8 pad110[0x4];
     /* 0x114 */ BaUnknown114* unk114;

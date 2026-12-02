@@ -25,6 +25,14 @@ void func_800A526C(s32 arg0)
     _plcamera_entrypoint_5(character_getActiveIndex(),arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7EAB0/func_800A5298.s")
+void _plcamera_entrypoint_6(s32, s32, s32, s32, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7EAB0/func_800A52E0.s")
+void func_800A5298(s32 arg0, s32 arg1, s32 arg2, f32 arg3)
+{
+    _plcamera_entrypoint_6(character_getActiveIndex(), arg0, arg1, arg2, arg3);
+}
+
+void func_800A52E0(s32 arg0, s32 arg1, s32 arg2)
+{
+    _plcamera_entrypoint_7(character_getActiveIndex(), arg0, arg1, arg2);
+}

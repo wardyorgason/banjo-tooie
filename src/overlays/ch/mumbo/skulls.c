@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core2/1EDCA30.h"
+#include "core2/1EE27C0.h"
 
 extern ActorData D_808000C0_chmumboskulls;
 ActorData* chmumboskulls_entrypoint_0()
@@ -15,4 +17,12 @@ void func_8080002C_chmumboskulls(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/skulls/func_80800034_chmumboskulls.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/skulls/func_8080007C_chmumboskulls.s")
+extern u16 D_80800108_chmumboskulls[];
+
+void func_8080007C_chmumboskulls(Actor *this)
+{
+    s32 idx;
+
+    idx = this->unk74_7 - 0x32;
+    func_80103140(this, D_80800108_chmumboskulls[idx], 0);
+}
