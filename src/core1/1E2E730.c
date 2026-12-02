@@ -36,8 +36,13 @@ typedef struct {
 } Struct274b;
 
 extern u16 D_8007AE78;
+extern Struct274b D_8007AE58[];
 
 void func_80016DF8(s32);
+void func_80016ED0(u8, s32);
+void func_800D721C(s32, s32);
+void func_800D70F8(s32, s32);
+void func_800D6CEC(s32);
 s32 func_80017778(s32);
 s32 func_80017D74(s32, s32, s32);
 void func_80025FE0(void *, s32, s32);
@@ -71,7 +76,20 @@ void func_80016DA0(s32 arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016DF8.s")
+void func_80016DF8(s32 arg0) {
+    s32 i;
+
+    if (func_800D73CC(arg0 + 0x1DDD)) {
+        for (i = 0; i < 6; i++) {
+            if (arg0 == D_80079FA0[i].unk26C) {
+                return;
+            }
+        }
+        func_800D721C(arg0 + 0x1DDD, 0);
+        func_800D70F8(arg0 + 0x1DDD, 0);
+        func_800D6CEC(arg0 + 0x1DDD);
+    }
+}
 
 void func_80016E7C(void) {
     s32 i;
@@ -108,7 +126,25 @@ s32 func_80017210(u8 arg0) {
     return D_8007A1AC[arg0].unk0.w;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017244.s")
+void func_80017244(void) {
+    s32 i;
+    s32 cnt;
+    volatile OSTime t;
+
+    for (i = 0; i < 6; i++) {
+        func_80016ED0(i, -1);
+    }
+    t = osGetTime();
+    do {
+        cnt = 0;
+        for (i = 0; i < 6; i++) {
+            if (func_80017210(i)) {
+                cnt++;
+            }
+        }
+        osGetTime();
+    } while (cnt != 0);
+}
 
 void func_800172D4(u8 arg0, s32 arg1) {
     Struct274b *p = &D_80079FA0[arg0];
