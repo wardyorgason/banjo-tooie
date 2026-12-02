@@ -15,7 +15,24 @@ extern Struct_8012B360 D_8012B360;
 
 s32 map_getCurrent(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2910.s")
+void func_800D2910(s32 arg0, u8 *arg1)
+{
+    u8 *base;
+    u8 *p;
+    s32 idx;
+
+    base = D_8012B320;
+    idx = arg0 * 20;
+    p = base + idx;
+    p[4] = 1;
+    *(s16 *)(p + 6) = arg1[0xC];
+    *(s16 *)(p + 8) = arg1[0xD];
+    *(s16 *)(p + 0xA) = arg1[0xE];
+    *(s16 *)(p + 0xC) = arg1[0xF];
+    *(f32 *)(p + 0x10) = *(f32 *)(arg1 + 4);
+    *(f32 *)(p + 0x14) = *(f32 *)(arg1 + 8);
+    base[0] = base[0] + 1;
+}
 
 void func_800D2970(void)
 {
