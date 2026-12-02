@@ -1,5 +1,7 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EDCA30.h"
+#include "core2/1EDFED0.h"
 
 typedef struct {
     s16 unk0;
@@ -8,16 +10,17 @@ typedef struct {
     s16 unk6;
     s16 unk8;
     s16 unkA;
-    u8 padC[2];
+    s16 unkC;
     s16 unkE;
-    u8 pad10[2];
+    u8 unk10;
+    u8 unk11;
     u8 unk12;
     u8 unk13;
 } Expression;
 
 typedef struct {
     s16 unk0;
-    u8 pad2[2];
+    s16 unk2;
     u8 unk4;
     u8 pad5;
 } ExpressionInfo;
@@ -27,6 +30,8 @@ void _suexpressmorph_entrypoint_2(void *);
 void _suexpressmorph_entrypoint_3(void *, s16);
 s32 _suexpressjoint_entrypoint_0(s16);
 void _suexpressjoint_entrypoint_1(void *, s16);
+void _suexpressmorph_entrypoint_5(void *, s16);
+void _suexpressjoint_entrypoint_2(void *, s16);
 void _suexpressmorph_entrypoint_4(void *);
 ExpressionInfo *func_80800CF4_suexpression(s32 arg0);
 
@@ -48,7 +53,30 @@ s32 suexpression_entrypoint_1(u8 arg0) {
     return info->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_2.s")
+void suexpression_entrypoint_2(u8 arg0, Unk80132ED0 *arg1, f32 *arg2) {
+    Actor *actor;
+    ExpressionInfo *info;
+
+    info = func_80800CF4_suexpression(arg0);
+    actor = func_80106790(arg1);
+    if (info == NULL) {
+        func_80103DFC(actor, arg2);
+        return;
+    }
+    if (info->unk2) {
+        if (actor->unk7C_12) {
+            func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)arg1->unk4, info->unk2, arg2);
+            return;
+        }
+        arg2[0] = actor->position[0];
+        arg2[1] = actor->position[1] + info->unk0 * actor->scale;
+        arg2[2] = actor->position[2];
+    } else {
+        arg2[0] = actor->position[0];
+        arg2[1] = actor->position[1] + info->unk0 * actor->scale;
+        arg2[2] = actor->position[2];
+    }
+}
 
 void suexpression_entrypoint_3(s16 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     *arg3 = 0x14;
@@ -74,9 +102,47 @@ void suexpression_entrypoint_5(Expression *this) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_6.s")
+void suexpression_entrypoint_6(Expression *this, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    if (arg3 == 0) {
+        this->unk2 = 0;
+    } else {
+        this->unk2 = arg2;
+    }
+    if (arg4 == 0) {
+        this->unk0 = 0;
+    } else {
+        this->unk0 = arg2 + arg3;
+    }
+    if (this->unk2) {
+        _suexpressmorph_entrypoint_5((u8 *)this + this->unk2, arg1);
+    }
+    if (this->unk0) {
+        _suexpressjoint_entrypoint_2((u8 *)this + this->unk0, arg1);
+    }
+    this->unk6 = 0;
+    this->unk4 = 0;
+    this->unkA = 0;
+    this->unk8 = 0;
+    this->unk10 = 0x4B;
+    this->unk11 = 0x4B;
+    this->unk12 = 1;
+    this->unkE = 0;
+    this->unk13 = 0;
+    this->unkC = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_7.s")
+void *suexpression_entrypoint_7(Actor *this, s32 arg1, s16 arg2) {
+    void *mem;
+    s32 morphSize;
+    s32 jointSize;
+    s32 headerSize;
+
+    suexpression_entrypoint_3(arg2, &morphSize, &jointSize, &headerSize);
+    mem = func_80100074(this, arg1, jointSize + morphSize + headerSize);
+    suexpression_entrypoint_6(mem, arg2, headerSize, morphSize, jointSize);
+    this->pad94_18 = arg1 + 1;
+    return mem;
+}
 
 void suexpression_entrypoint_8(Actor *this, s32 arg1) {
     if (actor_getAdditionalMem(this, arg1)) {
