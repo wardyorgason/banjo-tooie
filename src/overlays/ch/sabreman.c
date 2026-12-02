@@ -1,6 +1,34 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/chsabreman_entrypoint_0.s")
+typedef struct {
+    u8 pad0[0x810];
+    s32 unk810[4];
+    s16 unk820;
+} SabremanMem;
+
+void* actor_getAdditionalMem(Actor*, u32);
+void _capod_entrypoint_3(u32);
+void func_80102FDC(Actor*, f32);
+s32 flag_getMultipleValue(s32, s32);
+void actor_mark_delete(Actor*);
+void func_8010D600(f32*);
+f32 func_80102D78(Actor*, f32*);
+void func_80102BF8(Actor*, f32, f32, f32);
+s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
+void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+s32 func_80101808(Actor* arg0, s32(*arg1)(Actor*));
+s32 func_801017D0(Actor*);
+s32 _subaddielink_entrypoint_4(s32*);
+void func_8010A764(s32, void*);
+void func_80101870(Actor* arg0, void* arg1);
+void func_800DF744(s32, s32);
+void func_80801218_chsabreman(Actor*);
+
+extern ActorData D_80801BE0_chsabreman;
+ActorData* chsabreman_entrypoint_0()
+{
+    return &D_80801BE0_chsabreman;
+}
 extern ActorData D_80801D30_chsabreman;
 ActorData* chsabreman_entrypoint_1()
 {
@@ -22,7 +50,19 @@ ActorData* chsabreman_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808008C8_chsabreman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80800CDC_chsabreman.s")
+void func_80800CDC_chsabreman(Actor *arg0, void *arg1)
+{
+    s32 temp_v0;
+
+    if (func_80101808(arg0, func_801017D0))
+    {
+        temp_v0 = _subaddielink_entrypoint_4(((SabremanMem *)actor_getAdditionalMem(arg0, 0))->unk810);
+        if (temp_v0)
+        {
+            func_8010A764(temp_v0, arg1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80800D30_chsabreman.s")
 
@@ -34,7 +74,14 @@ ActorData* chsabreman_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_8080112C_chsabreman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808011AC_chsabreman.s")
+void func_808011AC_chsabreman(Actor *arg0)
+{
+    f32 sp1C[3];
+
+    func_8010D600(sp1C);
+    arg0->unk54 = func_80102D78(arg0, sp1C);
+    func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+}
 
 void func_808011F8_chsabreman()
 {
@@ -43,15 +90,48 @@ void func_808011F8_chsabreman()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801218_chsabreman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_8080158C_chsabreman.s")
+void func_8080158C_chsabreman(Actor *arg0)
+{
+    func_80102FDC(arg0, 0.45f);
+    if (flag_getMultipleValue(0x1CA, 2) != 3)
+    {
+        actor_mark_delete(arg0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808015D4_chsabreman.s")
+void func_808015D4_chsabreman(Actor *arg0)
+{
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801620_chsabreman.s")
+    if (_subaddieskeleton_entrypoint_0(arg0, 1, sp1C))
+    {
+        _sudeflect_entrypoint_0(arg0->position, 0, 100.0f, 0xA);
+    }
+    func_80801218_chsabreman(arg0);
+}
+
+void func_80801620_chsabreman(Actor *arg0, void *arg1)
+{
+    func_800DF744(5, 1);
+    func_800DF744(3, 0);
+    func_800DF744(6, 0);
+    func_800DF744(4, 0);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_8080167C_chsabreman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808016E4_chsabreman.s")
+void func_808016E4_chsabreman(Actor *arg0)
+{
+    SabremanMem *temp_v0;
+
+    temp_v0 = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+    if (temp_v0->unk820 != 0)
+    {
+        _capod_entrypoint_3(0);
+        temp_v0->unk820 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801724_chsabreman.s")
 
