@@ -9,10 +9,11 @@ typedef struct {
     /* 0x10 */ f32 unk10;
     u8 pad14[4];
     /* 0x18 */ f32 unk18;
-    u8 pad1C[8];
+    /* 0x1C */ f32 unk1C;
+    u8 pad20[4];
     /* 0x24 */ f32 unk24;
     /* 0x28 */ s32 unk28;
-    u8 pad2C[0x28];
+    /* 0x2C */ Unk80132ED0 *unk2C[10];
     /* 0x54 */ f32 unk54;
     /* 0x58 */ f32 unk58;
     u8 pad5C;
@@ -32,6 +33,18 @@ s32 func_800C2FDC(u8 id);
 void _chping_entrypoint_0(s32);
 void _bawobble_entrypoint_2(PlayerState *);
 void func_80800008_basub();
+void func_80800358_basub();
+void _chbaddiesetup_entrypoint_1(s32*, s32);
+void _chbaddiesetup_entrypoint_2(s32*, Unk80132ED0*, s32);
+void func_8008F880(Unk80132ED0*, f32*);
+void player_getCoords(PlayerState *, f32[3]);
+void func_8009DB04(PlayerState *, s32, f32, s32);
+s32 func_8010114C(Unk80132ED0*, ActorEventId, s32);
+void func_8010D930(s32, s32, f32*, s32*);
+extern s32 _basub_entrypoint_4;
+extern s32 _basub_entrypoint_7;
+extern s32 D_80800C10_basub;
+extern s32 D_80800C24_basub;
 void func_80800458_basub();
 
 s32 basub_entrypoint_0() 
@@ -55,9 +68,24 @@ void func_808000CC_basub(PlayerState *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800358_basub.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800458_basub.s")
+void func_80800458_basub(PlayerState *arg0, s32 arg1) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_808004C8_basub.s")
+    for (i = 0; i < 10; i++) {
+        if (SUB(arg0)->unk2C[i] != NULL) {
+            func_8010114C(SUB(arg0)->unk2C[i], arg1, arg0->unk184);
+        }
+    }
+}
+
+void func_808004C8_basub(PlayerState *arg0) {
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        SUB(arg0)->unk2C[i] = NULL;
+    }
+    SUB(arg0)->unk28 = 0;
+}
 
 void basub_entrypoint_1(s32 arg0)
 {
@@ -85,9 +113,31 @@ void basub_entrypoint_4(void) {
     _chping_entrypoint_0(character_getPlayerState()->unk184);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_5.s")
+void basub_entrypoint_5(PlayerState *arg0) {
+    BaSub *sub = SUB(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_6.s")
+    if (sub->unk1C == 0.0f) {
+        sub->unk1C = 3.0f;
+        func_8009DB04(arg0, 0x52A, 1.0f, 0x7FFF);
+        _chbaddiesetup_entrypoint_1(&_basub_entrypoint_4, arg0->unk184);
+    }
+}
+
+void basub_entrypoint_6(s32 arg0, s32 arg1, s32 arg2) {
+    f32 sp24[3];
+    PlayerState *ps;
+
+    ps = character_getPlayerState(arg2);
+    switch (arg1) {
+        case 5:
+            func_8008F880((Unk80132ED0 *)arg0, sp24);
+            func_8010D930(6, -1, sp24, &D_80800C10_basub);
+            break;
+        case 0x78:
+            break;
+    }
+    func_80800358_basub(ps, arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_7.s")
 
@@ -101,7 +151,15 @@ void basub_entrypoint_8(PlayerState *arg0, f32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/func_80800834_basub.s")
+void func_80800834_basub(PlayerState *arg0) {
+    f32 sp24;
+    f32 sp18[3];
+
+    sp24 = 0.0f;
+    player_getCoords(arg0, sp18);
+    func_8010D930(0xB, -1, sp18, &D_80800C24_basub);
+    _chbaddiesetup_entrypoint_2(&_basub_entrypoint_7, (Unk80132ED0 *)arg0->unk184, *(s32 *)&sp24);
+}
 
 void basub_entrypoint_9(PlayerState *arg0) {
     func_80800458_basub(arg0, 0x2C);
