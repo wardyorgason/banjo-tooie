@@ -75,8 +75,11 @@ typedef struct {
 
 extern Struct801247A0 D_801247A0[];
 extern s16 D_80137372;
+extern s16 D_80137340[25];
+extern s32 (*D_80124950[])(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801101C0.s")
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110280.s")
 
@@ -429,7 +432,19 @@ void func_80111590(CamState *self, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     self->unk34[3] = arg4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801115C8.s")
+s32 func_801115C8(f32 *arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    f32 d1;
+    f32 d2;
+
+    d1 = ml_vec3f_dot_product(arg0, arg2);
+    d2 = ml_vec3f_dot_product(arg0, arg3);
+    if ((((d1 < arg1) && (arg1 < d2)) || ((arg1 < d1) && (d2 < arg1))) && (d2 != d1)) {
+        *arg4 = (arg1 - d1) / (d2 - d1);
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111680.s")
 
@@ -480,7 +495,22 @@ void func_80111B8C(CamState *self, f32 arg1, f32 arg2) {
     self->unk34[13] = arg2 * mod;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111C04.s")
+void func_80111C04(CamState *self) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 dot;
+
+    func_801107F0(self, self->unk34 + 20);
+    ml_getdiff_vec3f(sp28, self->unk34 + 26, self->unk34 + 23);
+    ml_getdiff_vec3f(sp34, self->unk34 + 20, self->unk34 + 23);
+    ml_vec3f_normalizeMagnitude(sp28);
+    ml_vec3f_normalizeMagnitude(sp34);
+    dot = ml_vec3f_dot_product(sp28, sp34);
+    if (dot < 0.0f || self->unk34[29] < 0.0f) {
+        func_80110770(self, self->unk34 + 23);
+    }
+    self->unk34[29] = dot;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111CC8.s")
 
