@@ -80,7 +80,11 @@ void func_80800AF0_chboggyfatboy(Actor *arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800B38_chboggyfatboy.s")
+void func_80800B38_chboggyfatboy(Actor *arg0, s32 *arg1, s32 arg2, s32 arg3) {
+    if (flag_getValue(0x8E) == 0) {
+        _chbaddiesetup_entrypoint_6(_subaddietaxi_entrypoint_16, arg0, arg1[0], arg1[1], arg1[2], arg2, arg3);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800BA0_chboggyfatboy.s")
 
