@@ -50,6 +50,17 @@ typedef struct {
     s16 unkC;
     s16 unkE;
 } Struct_800DD65C;
+
+typedef struct {
+    Gfx *gfx;
+    Mtx *mtx;
+} GfxCtx_800DCF48;
+
+typedef struct {
+    u8 pad0[8];
+    u8 unk8;
+    s8 unk9;
+} Struct_800DCF48;
 extern s32 D_8012C970;
 extern s32 D_8012C848;
 
@@ -123,7 +134,22 @@ void func_800DCEC8(Gfx **gfx, s32 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DCF48.s")
+void func_800DCF48(GfxCtx_800DCF48 *arg0, Struct_800DCF48 *arg1) {
+    Struct_800DCF48 *cmd = arg1;
+
+    if (D_8012C968) {
+        func_80019AA0(D_8012CE58, func_800ADE2C(D_8012C968, cmd->unk9));
+        mlMtxApply(arg0->mtx);
+        gSPMatrix(arg0->gfx++, arg0->mtx++, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    }
+    if (cmd->unk8) {
+        func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)cmd + cmd->unk8));
+    }
+    if (D_8012C968) {
+        mlMtxPop();
+        gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD024.s")
 
@@ -305,7 +331,36 @@ void func_800DE03C(s32 arg0, Struct_800DE03C *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE0D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE1C4.s")
+void func_800DE1C4(Gfx **gfx, Struct_800DD65C *arg1) {
+    s32 pad[1];
+    s32 sp38;
+    void *mtx1;
+    void *mtx2;
+    s32 sp2C;
+
+    sp38 = arg1->unk8;
+    mtx1 = mlMtx_get_stack_pointer();
+    mtx2 = func_80018BB4();
+    if (arg1->unkE) {
+        sp2C = sp38;
+        if (arg1->unkE & 1) {
+            if (arg1->unkA) {
+                func_8010F070(mtx1, &sp2C, arg1->unkA);
+            }
+            if (arg1->unkC) {
+                func_8010F070(mtx2, &sp2C, arg1->unkC);
+            }
+        }
+    }
+    if (D_8012CEC4) {
+        if (arg1->unkA) {
+            D_8012CEC4(mtx1, &sp38, arg1->unkA);
+        }
+        if (arg1->unkC) {
+            D_8012CEC4(mtx2, &sp38, arg1->unkC);
+        }
+    }
+}
 
 void func_800DE2A4(s32 arg0, Cmd800DE2A4 *arg1) {
     while (TRUE) {
