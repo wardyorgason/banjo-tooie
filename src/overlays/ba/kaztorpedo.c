@@ -3,13 +3,13 @@
 #include "ba/playerstate.h"
 
 typedef struct {
-    u8 pad0[4];
+    f32 unk0;
     f32 unk4;
     f32 unk8;
     u8 unkC;
     u8 padD[3];
     f32 unk10;
-    u8 pad14[4];
+    f32 unk14;
     f32 unk18;
     u8 unk1C;
 } KazTorpedo;
@@ -43,7 +43,17 @@ void bakaztorpedo_entrypoint_3(PlayerState *self) {
     KAZ(self)->unk10 = 20.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/kaztorpedo/bakaztorpedo_entrypoint_4.s")
+f32 func_8009EA88(void);
+s32 func_8009D454(PlayerState *, u8, s32 *);
+extern s32 D_80800420_bakaztorpedo;
+
+void bakaztorpedo_entrypoint_4(PlayerState *self) {
+    KAZ(self)->unk0 = KAZ(self)->unk4 = KAZ(self)->unk8 = 0.0f;
+    KAZ(self)->unk10 = func_8009EA88();
+    KAZ(self)->unkC = 1;
+    KAZ(self)->unk14 = KAZ(self)->unk18 = 0.0f;
+    KAZ(self)->unk1C = func_8009D454(self, 0, &D_80800420_bakaztorpedo);
+}
 
 void bakaztorpedo_entrypoint_5(PlayerState *self, f32 arg1, f32 arg2) {
     KAZ(self)->unk4 = arg1;
