@@ -4,17 +4,24 @@
 #include "su/baddieDll.h"
 #include "core2/1EB5980.h"
 #include "core2/1EC8070.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDCA30.h"
+#include "core2/1EE27C0.h"
 
 typedef struct {
     s16 pos[3];
-    s16 unk6;
+    u16 unk6;
 } Ch2dBaddyNode;
 
 Ch2dBaddyNode *_sucoaster_entrypoint_3(Actor *);
 void _sucoaster_entrypoint_10(Actor *, s32);
 s32 _sucoaster_entrypoint_13(Actor *);
+s32 _sucoaster_entrypoint_0(Actor *, s32);
+void _sucoaster_entrypoint_6(Actor *, f32, ...);
 void func_80800700_ch2dbaddy(Actor *, s32);
+void func_80800850_ch2dbaddy(Actor *);
 
+extern s32 D_80800AE4_ch2dbaddy;
 extern u32 D_80800AF4_ch2dbaddy;
 extern s16 D_80800B00_ch2dbaddy[];
 
@@ -23,7 +30,21 @@ ActorData* ch2dbaddy_entrypoint_0()
 {
     return &D_80800A9C_ch2dbaddy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_8080000C_ch2dbaddy.s")
+void func_8080000C_ch2dbaddy(Actor *arg0)
+{
+    Ch2dBaddyNode *node;
+
+    if (_sucoaster_entrypoint_0(arg0, 10))
+    {
+        func_8010A3E8(arg0, 0.55f);
+        func_80102FDC(arg0, arg0->scale * 0.6f);
+        node = _sucoaster_entrypoint_3(arg0);
+        func_80800850_ch2dbaddy(arg0);
+        ml_vec3f_to_vec3s(node->pos, arg0->position);
+        arg0->unk64_16 = 0;
+        actor_disableCollision(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_808000A0_ch2dbaddy.s")
 
@@ -68,11 +89,53 @@ void func_808004A8_ch2dbaddy(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_808004F4_ch2dbaddy.s")
+void func_808004F4_ch2dbaddy(Actor *arg0)
+{
+    s32 next;
+
+    if (arg0->unk70_10 == 2 || arg0->unk70_10 == 3 || arg0->unk70_10 == 8)
+    {
+        next = _subaddieDll_entrypoint_3(arg0) ? 0x15 : 0xE;
+        _sucoaster_entrypoint_6(arg0, 200.0f, next);
+        _sucoaster_entrypoint_10(arg0, next);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_80800564_ch2dbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_80800700_ch2dbaddy.s")
+void func_80800700_ch2dbaddy(Actor *arg0, s32 arg1)
+{
+    Ch2dBaddyNode *node = _sucoaster_entrypoint_3(arg0);
+
+    switch (arg1)
+    {
+        case 0xC:
+            actor_disableCollision(arg0);
+            _sucoaster_entrypoint_10(arg0, arg1);
+            break;
+        case 0x15:
+            _sucoaster_entrypoint_10(arg0, arg1);
+            _sucoaster_entrypoint_6(arg0, 200.0f);
+            break;
+        case 0x13:
+            _sucoaster_entrypoint_10(arg0, arg1);
+            actor_disableCollision(arg0);
+            if (!arg0->unk64_29)
+            {
+                func_80800850_ch2dbaddy(arg0);
+                func_801032B0(arg0, node->unk6, 0);
+            }
+            arg0->unk64_16 = 0;
+            break;
+        case 0x14:
+            _sucoaster_entrypoint_10(arg0, arg1);
+            arg0->unk64_16 = 1;
+            arg0->unk64_20 = 0;
+            actor_disableCollision(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800AE4_ch2dbaddy);
+            break;
+    }
+}
 
 void func_80800820_ch2dbaddy(Actor *arg0)
 {
