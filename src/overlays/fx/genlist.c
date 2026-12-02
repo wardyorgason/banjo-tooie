@@ -1,9 +1,22 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/genlist/fxgenlist_entrypoint_0.s")
+extern s32 D_80800030_fxgenlist;
+extern s32 D_8080005C_fxgenlist;
+extern s32 D_808000A0_fxgenlist;
+extern s32 D_808000D0_fxgenlist;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/genlist/fxgenlist_entrypoint_1.s")
+s32 *fxgenlist_entrypoint_0(void) {
+    return &D_80800030_fxgenlist;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/genlist/fxgenlist_entrypoint_2.s")
+s32 *fxgenlist_entrypoint_1(void) {
+    return &D_8080005C_fxgenlist;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/genlist/fxgenlist_entrypoint_3.s")
+s32 *fxgenlist_entrypoint_2(void) {
+    return &D_808000A0_fxgenlist;
+}
+
+s32 *fxgenlist_entrypoint_3(void) {
+    return &D_808000D0_fxgenlist;
+}
