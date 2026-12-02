@@ -1,8 +1,10 @@
 #include "common.h"
 #include "core2/1E691A0.h"
+#include "core2/1EBA250.h"
 #include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EE5DF0.h"
+#include "core2/1EDB4D0.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EDFED0.h"
 
@@ -35,6 +37,7 @@ s32 _suexpressjoint_entrypoint_0(s16);
 void _suexpressjoint_entrypoint_1(void *, s16);
 void _suexpressmorph_entrypoint_5(void *, s16);
 void _suexpressmorph_entrypoint_1(void *);
+void _suexpressjoint_entrypoint_4(void *, Actor *);
 void _suexpressjoint_entrypoint_3(Unk80132ED0 *, void *, s32);
 void suexpression_entrypoint_15(Expression *this, Unk80132ED0 *arg1, f32 *arg2);
 void suexpression_entrypoint_16(Expression *this, Unk80132ED0 *arg1);
@@ -229,7 +232,20 @@ void suexpression_entrypoint_18(Expression *this, s32 arg1) {
     this->unk13 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_19.s")
+void suexpression_entrypoint_19(Expression *this, Actor *arg1) {
+    s32 sp2C;
+
+    sp2C = func_8010262C(arg1->unk0, suexpression_entrypoint_1(this->unkC));
+    if (sp2C) {
+        if (this->unk0) {
+            _suexpressjoint_entrypoint_4((u8 *)this + this->unk0, arg1);
+        }
+        if (this->unk4 || this->unk6 || this->unk8 || this->unkA) {
+            func_800E0AFC((Unkfunc_800E0960_1 *)sp2C, 0x12, 1.0f, (-this->unk8 * this->unk11) * 0.01f, (this->unk4 * this->unk10) * 0.01f, 0.0f);
+            func_800E0AFC((Unkfunc_800E0960_1 *)sp2C, 1, 1.0f, (-this->unk8 * (100 - this->unk11)) * 0.01f, (this->unk4 * (100 - this->unk10)) * 0.01f, 0.0f);
+        }
+    }
+}
 
 void *suexpression_entrypoint_20(Actor *this) {
     if (this->pad94_18) {
