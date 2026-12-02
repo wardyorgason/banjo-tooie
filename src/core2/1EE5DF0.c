@@ -4,10 +4,20 @@
 #include "core2/1ECB0F0.h"
 #include "core2/1ECE0B0.h"
 #include "core2/1EE27C0.h"
+#include "core2/1E691A0.h"
+#include "core2/1EBCFC0.h"
+#include "core2/1EC9740.h"
+#include "core2/1EDC070.h"
 
 extern s32 D_80136F60;
 extern s32 D_80136F64;
-extern f32 D_80136F50[3];
+typedef struct {
+    f32 pos[3];
+    s16 unkC;
+    s16 unkE;
+} Struct_80136F50;
+
+extern Struct_80136F50 D_80136F50;
 extern s16 D_80136F5C;
 extern s16 D_80136F5E;
 extern s32 D_80136F8C;
@@ -16,6 +26,9 @@ f32 sqrtf(f32);
 s32 func_8010C710(Actor *);
 void func_8010C878(Actor *, f32 *, f32);
 s32 func_80102844(Actor *, f32, s32, f32 *);
+f32 func_80103F38(Actor *, f32 *);
+s32 func_8010D23C();
+void func_8010D600(f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C500.s")
 
@@ -25,7 +38,13 @@ s32 func_80102844(Actor *, f32, s32, f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C668.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C710.s")
+s32 func_8010C710(Actor *arg0)
+{
+    f32 sp1C[3];
+
+    ml_getdiff_vec3f(sp1C, arg0->position, D_80136F50.pos);
+    return ml_vec3f_dot_product(sp1C, sp1C);
+}
 
 s32 func_8010C754(Actor *arg0)
 {
@@ -48,21 +67,59 @@ void func_8010C93C(Actor *arg0, f32 *arg1, f32 arg2)
     func_8010C878(arg0, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C964.s")
+void func_8010C964(Actor *arg0)
+{
+    f32 sp24[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C9B0.s")
+    func_8008FB58(sp24, 0.0f, func_80103F38(arg0, sp24) * func_8010A40C(arg0));
+}
+
+s32 func_8010C9B0(f32 *arg0, u32 arg1)
+{
+    if (D_80136F50.unkE == 0)
+    {
+        return 0;
+    }
+    return position_isWithinRangeOf(arg0, (s32)arg1, D_80136F50.pos);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C9FC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CA74.s")
+s32 func_8010CA74(f32 *arg0, u32 arg1)
+{
+    if (D_80136F50.unkE == 0)
+    {
+        return 0;
+    }
+    return func_800F0064(arg0, (s32)arg1, D_80136F50.pos);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CAC0.s")
+s32 func_8010CAC0(f32 *arg0, u32 arg1)
+{
+    if (D_80136F50.unkC == 0)
+    {
+        return 0;
+    }
+    return position_isWithinRangeOf(arg0, (s32)arg1, D_80136F50.pos);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CB0C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CB84.s")
+s32 func_8010CB84(f32 *arg0, u32 arg1)
+{
+    if (D_80136F50.unkC == 0)
+    {
+        return 0;
+    }
+    return func_800F0064(arg0, (s32)arg1, D_80136F50.pos);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CBD0.s")
+f32 func_8010CBD0(u32 arg0, f32 *arg1)
+{
+    character_getCoords(arg0, arg1);
+    arg1[1] += 60.0f;
+    return 90.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CC10.s")
 
@@ -86,7 +143,7 @@ s32 func_8010CCEC(void) {
 
 f32 func_8010CD28(Actor *arg0)
 {
-    return func_800F1DF4(arg0->position, D_80136F50);
+    return func_800F1DF4(arg0->position, D_80136F50.pos);
 }
 
 f32 func_8010CD50(Actor *arg0, u32 arg1)
@@ -99,14 +156,25 @@ f32 func_8010CD50(Actor *arg0, u32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CD88.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CE28.s")
+void func_8010CE28(Actor *arg0, f32 *arg1)
+{
+    func_800F18FC(arg0->position, D_80136F50.pos, arg1);
+    arg1[0] = 360.0f - arg1[0];
+}
 
 s32 func_8010CE70(Actor *arg0, s32 arg1, s32 arg2)
 {
-    return func_80102844(arg0, (f32)arg1, arg2, D_80136F50);
+    return func_80102844(arg0, (f32)arg1, arg2, D_80136F50.pos);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CEAC.s")
+void func_8010CEAC(Actor *arg0)
+{
+    f32 sp1C[3];
+
+    func_8010D600(sp1C);
+    arg0->unk54 = func_80102D78(arg0, sp1C);
+    func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CEF8.s")
 
@@ -130,7 +198,7 @@ s32 func_8010D248()
 
 void func_8010D254(f32 *arg0)
 {
-    ml_vec3f_copy(arg0, D_80136F50);
+    ml_vec3f_copy(arg0, D_80136F50.pos);
 }
 
 s32 func_8010D278()
@@ -154,7 +222,17 @@ s32 func_8010D5DC(s32 arg0,s32 arg1)
     return func_8010114C(arg0,0x32,arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D600.s")
+void func_8010D600(f32 *arg0)
+{
+    if (func_8010D23C())
+    {
+        activePlayer_getCoords(arg0);
+    }
+    else
+    {
+        func_800E3980(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D640.s")
 
