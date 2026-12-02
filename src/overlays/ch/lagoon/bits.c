@@ -10,6 +10,7 @@
 #include "ch/exploder.h"
 #include "core2/1EC8070.h"
 #include "su/baddieaudioquick.h"
+#include "core2/1EB5980.h"
 
 extern s32 D_808009B4_chlagoonbits[];
 extern s32 D_808009CC_chlagoonbits[];
@@ -80,7 +81,27 @@ void func_808000AC_chlagoonbits(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800108_chlagoonbits.s")
+void func_80800108_chlagoonbits(Actor *arg0)
+{
+    s32 v;
+    s32 id;
+
+    arg0->actorData[4] = _subaddiesect_entrypoint_1(arg0);
+    func_80102FDC(arg0, 0.6f);
+    if (!func_800DA9E4(0xD0, 1)) {
+        flag_setMultipleValue(0xD1, rand_iBounded(0, 4), 2);
+    }
+    v = flag_getMultipleValue(0xD1, 2);
+    id = arg0->unk74_7 - 0x32;
+    if (flag_getValue(0x45) || v != id) {
+        if (v == id && !collectable_isCollected(0x14, 0)) {
+            collectable_spawnItem(0x14, 0, arg0->position, 3, NULL);
+        }
+        actor_mark_delete(arg0);
+    } else {
+        _subaddiesect_entrypoint_2(arg0, arg0->actorData[4], 1);
+    }
+}
 
 void func_808001F4_chlagoonbits(Actor *arg0)
 {
