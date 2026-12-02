@@ -1,5 +1,50 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ s32 unk10;
+} ChMineProspectorMem;
+
+#define VEC28(a) ((f32 *)&(a)->actorData[4])
+
+void *actor_getAdditionalMem(Actor *, u32);
+void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
+void _capod_entrypoint_3(u32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+void _suexpression_entrypoint_7(Actor *, u32, s16);
+void _suexpression_entrypoint_8(Actor *, u32);
+void _suexpression_entrypoint_12(void *, f32, f32);
+int rand_percentChance(f32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+void _subaddieaudioquick_entrypoint_3(Actor *, f32 *, s32 *, f32);
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, s32 *, s32 *);
+void func_80101870(Actor *, void *);
+s32 func_80104130(void);
+void func_800DBEFC(s32, s32, f32 *);
+s32 _subaddiedialog_entrypoint_9(Actor *, s32, s32 *, s32);
+s32 _subaddiedialog_entrypoint_10(s32);
+void func_80108B04(Actor *, u32);
+s32 _gcdialogcamera_entrypoint_0(s32, s32);
+Actor *func_8010856C(s32, void *, f32 *);
+Actor *func_80106790(Unk80132ED0 *);
+void func_80108944(Actor *, Actor *);
+void func_80105A9C(Actor *, f32);
+void func_80800A64_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
+void func_808009B0_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
+extern s32 D_80800F58_chmineprospector[];
+extern s32 D_80800FB0_chmineprospector[];
+extern s32 D_8080111C_chmineprospector[];
+extern s32 D_80801128_chmineprospector[];
+extern s32 D_80801134_chmineprospector[];
+extern s32 D_80801144_chmineprospector[];
+extern s32 D_80801168_chmineprospector[];
+extern s32 D_80801178_chmineprospector[];
+extern s32 D_80801184_chmineprospector[];
+extern s32 D_80801194_chmineprospector[];
+extern s32 D_808011A0_chmineprospector[];
+extern s32 D_808011AC_chmineprospector[];
+
 extern ActorData D_8080102C_chmineprospector;
 ActorData* chmineprospector_entrypoint_0()
 {
@@ -19,43 +64,141 @@ ActorData* chmineprospector_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_8080029C_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800340_chmineprospector.s")
+void func_80800340_chmineprospector(Actor *arg0, void *arg1)
+{
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12)
+    {
+        func_800DBEFC(func_80104130(), 4, VEC28(arg0));
+        VEC28(arg0)[1] = arg0->position[1];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800398_chmineprospector.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800540_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808005F0_chmineprospector.s")
+void func_808005F0_chmineprospector(Actor *arg0)
+{
+    if (rand_percentChance(0.2f))
+    {
+        _subaddieaudioquick_entrypoint_3(arg0, VEC28(arg0), D_80800FB0_chmineprospector, 0.8f);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800638_chmineprospector.s")
+void func_80800638_chmineprospector(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, VEC28(arg0), D_8080111C_chmineprospector, 0.03f);
+    _subaddieaudioquick_entrypoint_3(arg0, VEC28(arg0), D_80800FB0_chmineprospector, 0.65f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_8080068C_chmineprospector.s")
+void func_8080068C_chmineprospector(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, VEC28(arg0), D_80801128_chmineprospector, D_80801144_chmineprospector);
+    if (rand_percentChance(0.3f))
+    {
+        _subaddieaudioquick_entrypoint_3(arg0, VEC28(arg0), D_80801134_chmineprospector, 0.5f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808006EC_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_8080084C_chmineprospector.s")
+void func_8080084C_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (_subaddiedialog_entrypoint_10(_subaddiedialog_entrypoint_9(arg0, arg1, D_80800F58_chmineprospector, 7)))
+    {
+        func_80800A64_chmineprospector(arg0, 1, 0x30);
+        func_80108B04(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808008A4_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800910_chmineprospector.s")
+s32 func_80800910_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2))
+    {
+        if (((ChMineProspectorMem *)actor_getAdditionalMem(arg0, 0))->unk10 != 2)
+        {
+            func_808009B0_chmineprospector(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800970_chmineprospector.s")
+void func_80800970_chmineprospector(Actor *arg0)
+{
+    ChMineProspectorMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk10 != 0)
+    {
+        _capod_entrypoint_3(0);
+        mem->unk10 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808009B0_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800A64_chmineprospector.s")
+void func_80800A64_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    ChMineProspectorMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem->unk10)
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xF, arg2);
+    case 2:
+        mem->unk10 = 1;
+    case 1:
+        _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800AF0_chmineprospector.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800BF4_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800CD4_chmineprospector.s")
+s32 func_80800CD4_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x95:
+        _suexpression_entrypoint_7(arg0, 1, 0x32);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 20.0f);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800D34_chmineprospector.s")
+void func_80800D34_chmineprospector(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801168_chmineprospector, 0.5f);
+    if (rand_percentChance(0.1f))
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801178_chmineprospector);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800D8C_chmineprospector.s")
+void func_80800D8C_chmineprospector(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801184_chmineprospector, D_808011AC_chmineprospector);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801194_chmineprospector, 0.75f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_808011A0_chmineprospector, 0.6f);
+}
 
 void func_80800DF8_chmineprospector(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800E00_chmineprospector.s")
+void func_80800E00_chmineprospector(Actor *arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1))
+    {
+        _suexpression_entrypoint_8(arg0, 1);
+    }
+}
