@@ -16,6 +16,9 @@ extern f32 D_8012539C;
 extern s16 D_80119210[];
 
 void func_8009DAAC(s32 *, f32 *);
+extern f32 D_80125380;
+extern f32 D_80125384;
+extern f32 D_80125388;
 extern f32 D_8012538C;
 
 struct ba_unknown_104_s {
@@ -35,6 +38,7 @@ struct ba_unknown_104_s {
 
 void func_8009DCCC(PlayerState *, u8, s32, f32, s32);
 void func_800C431C(u8, s32);
+void func_800C3394(u8, void *, s32);
 
 s32 func_8009D3D0() 
 {
@@ -105,7 +109,26 @@ void func_8009D5E0(PlayerState *self) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76CC0/func_8009D658.s")
+void func_8009D658(PlayerState *self) {
+    f32 sp2C[3];
+
+    if (self->unk104->unk1 == 0) {
+        self->unk104->unk1 = func_800C2E04();
+        func_800C301C(self->unk104->unk1, 0x410);
+        func_800C3394(self->unk104->unk1, func_8009D3F8, self->unk184);
+        func_800C3058(self->unk104->unk1, 0x6D60);
+        func_800C330C(self->unk104->unk1, 2);
+        func_800C3418(self->unk104->unk1, 0);
+        func_800C431C(self->unk104->unk1, 0);
+    }
+    player_getCoords(self, sp2C);
+    self->unk104->unk14 += rand_f() * D_80125380 - D_80125384;
+    self->unk104->unk14 = ml_max_f(self->unk104->unk14, D_80125388);
+    self->unk104->unk14 = ml_min_f(self->unk104->unk14, 1.5f);
+    func_800C35E8(self->unk104->unk1, (s32)sp2C);
+    func_800C31DC(self->unk104->unk1, self->unk104->unk14);
+    func_800C3BDC(self->unk104->unk1);
+}
 
 void func_8009D7A4(PlayerState *self, f32 arg1, f32 arg2) {
     func_8009DF18(self, D_80119208[self->unk104->unk18], rand_fBounded(arg1, arg2), 0x61A8);
