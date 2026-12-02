@@ -30,7 +30,17 @@ void cosectionstor_entrypoint_1(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/sectionstor/cosectionstor_entrypoint_2.s")
+void cosectionstor_entrypoint_2(void) {
+    s32 i;
+
+    for (i = 1; i < 0x10B; i++)
+    {
+        if (D_80127194.unk0[i] != NULL)
+        {
+            D_80127194.unk0[i] = defrag(D_80127194.unk0[i]);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/sectionstor/cosectionstor_entrypoint_3.s")
 
