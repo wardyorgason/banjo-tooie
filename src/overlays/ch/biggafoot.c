@@ -25,6 +25,14 @@ extern u8 D_80801038_chbiggafoot[];
 extern s16 D_80801030_chbiggafoot;
 
 void func_80800CDC_chbiggafoot(Actor *arg0);
+s32 func_800F6478(s32);
+f32 func_800F5BF0(s32, f32*);
+int func_800F0008(f32* arg0, f32 arg1, f32* arg2, f32 arg3);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_translateAngleDist(f32*, f32, f32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+s32 func_8010C9B0(f32[3], u32);
+s32 timer_reachedZero(f32*);
 
 extern ActorData D_80801094_chbiggafoot;
 ActorData* chbiggafoot_entrypoint_0()
@@ -47,13 +55,42 @@ void func_808004B0_chbiggafoot(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808004D4_chbiggafoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800840_chbiggafoot.s")
+void func_80800840_chbiggafoot(Actor *arg0, s32 arg1, s32 arg2) {
+    arg0->unk58 = 1.5f;
+    switch (arg1) {
+        case 0x12B1:
+            break;
+        case 0x12B2:
+            ml_vec3f_copy((f32 *)arg0->actorData, arg0->position);
+            ml_translateAngleDist((f32 *)arg0->actorData, arg0->unk50, 1000.0f);
+            func_80102424(arg0, 9);
+            _capod_entrypoint_6(arg0->unk0, 0x50, 0x2010);
+            break;
+        default:
+            func_80102424(arg0, 1);
+            break;
+    }
+}
 
 void func_808008D4_chbiggafoot(Actor *arg0) {
     _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, D_80801198_chbiggafoot);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808008FC_chbiggafoot.s")
+s32 func_808008FC_chbiggafoot(Actor *arg0) {
+    f32 sp24[3];
+    f32 tmp;
+    s32 idx;
+
+    if (arg0->unk58 > 0.0f) {
+        return 0;
+    }
+    idx = character_getActiveIndex();
+    if (!func_800F6478(idx)) {
+        return 0;
+    }
+    tmp = func_800F5BF0(idx, sp24);
+    return func_800F0008(sp24, tmp, arg0->position, 180.0f);
+}
 
 void func_80800980_chbiggafoot(Actor *arg0) {
     f32 sp1C[3];
@@ -65,7 +102,23 @@ void func_80800980_chbiggafoot(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808009EC_chbiggafoot.s")
+s32 func_808009EC_chbiggafoot(Actor *arg0) {
+    s32 sp1C;
+
+    sp1C = func_8010C9B0(arg0->position, 800);
+    flag_setValue(FLAG2_6CD_UNK, sp1C);
+    if (!sp1C) {
+        *(f32 *)&arg0->actorData[7] = 3.0f;
+        return 0;
+    }
+    if (!func_800F6478(character_getActiveIndex())) {
+        return 0;
+    }
+    if (flag_getValue(FLAG3_9FB_UNK) && flag_getValue(FLAG_1C7_UNK)) {
+        return timer_reachedZero((f32 *)&arg0->actorData[7]);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800A9C_chbiggafoot.s")
 
