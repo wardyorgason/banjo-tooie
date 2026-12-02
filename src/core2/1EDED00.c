@@ -49,11 +49,19 @@ typedef struct {
 
 extern Vector* D_80136ED4;
 void func_800D86F0(s32, f32, f32*);
+void* defrag(void* mem);
+s32 func_80103AA0(Unk80132ED0*);
+void func_800D62E4(s32);
+s32 func_80103CDC(Actor*, s32);
+s32 func_80103D00(Actor*, s32);
+void _glid_entrypoint_5(s32, s32);
+void _glid_entrypoint_6(s32, s32);
+void func_8010381C(Actor*);
 void _glidmake_entrypoint_4(s32);
 
 typedef struct {
     void (*unk0)(void*, s32, s32, s32, s32);
-    void (*unk4)(void*);
+    void (*unk4)(void*, s32, s32);
     void (*unk8)(void*);
     void (*unkC)(void*);
 } Unk80124440;
@@ -295,7 +303,32 @@ void func_80105C48(void) {
     D_80136ED0 = NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105CD0.s")
+void func_80105CD0(void) {
+    s32 cap;
+    s32 i;
+    Unk801063C0* p;
+    Unk801063C0Elem* end;
+    Unk801063C0Elem* it;
+
+    if (D_80136ED0 != NULL) {
+        cap = freelist_capacity(D_80136ED0);
+        for (i = 1; i < cap; i++) {
+            if (freelist_is_element_alive(D_80136ED0, i)) {
+                p = freelist_at(D_80136ED0, i);
+                func_801063EC(i, (s32)defrag((void*)p->unk0));
+                p->unk4 = vector_defrag(p->unk4);
+                end = vector_end(p->unk4);
+                for (it = vector_begin(p->unk4); it < end; it++) {
+                    if (D_80124440[it->unk4].unkC != NULL) {
+                        D_80124440[it->unk4].unkC(it->unk8);
+                    }
+                }
+            }
+        }
+        D_80136ED0 = freelist_defrag(D_80136ED0);
+        ((Vector**)&D_80136ED0)[1] = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_80105DFC.s")
 
@@ -322,7 +355,31 @@ void func_80106138(Actor* arg0) {
     arg0->unk90 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDED00/func_801061D8.s")
+void func_801061D8(Actor* arg0) {
+    Unk801063C0* q;
+    s32 r;
+    Unk801063C0Elem* end;
+    Unk801063C0Elem* it;
+
+    q = func_801063C0(arg0);
+    r = func_80103AA0(arg0->unk0);
+    if (r) {
+        func_800D62E4(arg0->unk0->unk14);
+        _glid_entrypoint_5(q->unk0, func_80103CDC(arg0, r));
+        if (arg0->unk70_24) {
+            _glid_entrypoint_6(q->unk0, func_80103D00(arg0, r));
+        }
+        if (arg0->unk7C_12 && !arg0->unk74_22) {
+            end = vector_end(q->unk4);
+            D_80136ED4 = q->unk4;
+            for (it = vector_begin(q->unk4); it < end; it++) {
+                D_80124440[it->unk4].unk4(it->unk8, it->unk0, it->unk6);
+            }
+        }
+    } else if (arg0->unk70_3) {
+        func_8010381C(arg0);
+    }
+}
 
 s32 func_80106314()
 {
