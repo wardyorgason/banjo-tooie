@@ -45,7 +45,23 @@ MtxF *func_800ADE2C(Unk800ADF98 *arg0, s32 arg1) {
     return (MtxF *)((u8 *)arg0 + arg1 * 0x40 + 0x50);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800ADE50.s")
+MtxF *func_800ADE50(Unk800ADF98 *arg0, Unk800ADE50 *arg1, s32 arg2) {
+    Unk800ADE50Entry *e = arg1->unk8;
+    MtxF *mtx;
+    MtxF *end;
+
+    if (arg1->unk4 != arg0->unk0) {
+        return NULL;
+    }
+    mtx = arg0->unk50;
+    end = (MtxF *)(arg0->unk0 * sizeof(MtxF) + (u8 *)arg0 + 0x50);
+    for (; mtx < end; mtx++, e++) {
+        if (e->unkC == arg2) {
+            return mtx;
+        }
+    }
+    return NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E875C0/func_800ADEC4.s")
 
