@@ -234,7 +234,30 @@ void basub_entrypoint_6(s32 arg0, s32 arg1, s32 arg2) {
     func_80800358_basub(ps, arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/sub/basub_entrypoint_7.s")
+void basub_entrypoint_7(s32 arg0, s32 arg1) {
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    s32 sp40;
+    s32 v;
+    PlayerState *ps;
+
+    ps = character_getPlayerState(arg0);
+    sp40 = func_80092CDC(ps, sp50, 5);
+    v = func_80092EB0(ps);
+    if (sp40 && v) {
+        func_800F3BD0(ps, 5, sp5C);
+        func_800EEC30(sp44, -func_8009BFCC(ps), yaw_get(ps), SUB(ps)->unk68);
+    } else {
+        _baeggfire_entrypoint_3(ps, sp5C, sp44);
+        ml_vec3f_set_length(sp44, 100.0f);
+        ml_vec3f_sum(sp50, sp5C, sp44);
+        ml_vec3f_set_length(sp44, SUB(ps)->unk68);
+        _baeggcursor_entrypoint_8(ps);
+    }
+    SUB(ps)->unk5E--;
+    func_80800254_basub(ps, _chtorpedo_entrypoint_0(sp50, sp5C, sp44, &_basub_entrypoint_6, ps->unk184, player_getWaterHeight(ps)));
+}
 
 void basub_entrypoint_8(PlayerState *arg0, f32 arg1) {
     BaSub *sub = SUB(arg0);
