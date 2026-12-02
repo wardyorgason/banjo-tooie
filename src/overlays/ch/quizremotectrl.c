@@ -2,10 +2,6 @@
 
 void func_800CEA38(s32, s32);
 void ml_vec3f_assign_value(f32*, f32, f32, f32);
-s32 func_800A5854(s32);
-s32 _suquiz_entrypoint_26(s32);
-void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
-void _capod_entrypoint_21(Unk80132ED0*, Unk80132ED0*, u32, u32);
 void func_808001BC_chquizremotectrl(Actor*, s32);
 
 void func_80800000_chquizremotectrl(Actor *arg0, s32 arg1)

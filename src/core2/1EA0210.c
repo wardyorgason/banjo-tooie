@@ -76,78 +76,8 @@ void func_800C6A68(void)
     D_8012AA40.unk84 = 0;
 }
 
-s32 func_800C6A7C(s32 a0, s32 a1, s32 a2, s32 a3)
-{
-    Ds2Entry *p;
-    s32 ret;
-    s32 res;
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0210/func_800C6A7C.s")
 
-    ret = 0;
-    D_8012AA40.unk84 = 0;
-    for (p = D_8012AA40.entries; p < D_8012AA40.unk80; p++) {
-        if (p->unk0 != 0) {
-            res = ((s32 (*)(s32, s32, s32, s32))p->unk0)(a0, a1, a2, a3);
-            if (res != 0) {
-                if (p->unkC != 0) {
-                    D_8012AA40.unk84 = ((s32 (*)(void))p->unkC)();
-                } else {
-                    D_8012AA40.unk84 = 0;
-                }
-                ret = res;
-            }
-        }
-    }
-    return ret;
-}
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0210/func_800C6B78.s")
 
-s32 func_800C6B78(s32 a0, s32 a1, f32 a2, s32 a3, s32 a4, s32 a5)
-{
-    Ds2Entry *p;
-    s32 ret;
-    s32 res;
-
-    ret = 0;
-    D_8012AA40.unk84 = 0;
-    for (p = D_8012AA40.entries; p < D_8012AA40.unk80; p++) {
-        if (p->unk4 != 0) {
-            res = ((s32 (*)(s32, s32, f32, s32, s32, s32))p->unk4)(a0, a1, a2, a3, a4, a5);
-            if (res != 0) {
-                if (p->unkC != 0) {
-                    D_8012AA40.unk84 = ((s32 (*)(void))p->unkC)();
-                } else {
-                    D_8012AA40.unk84 = 0;
-                }
-            }
-            if (res != 0) {
-                ret = res;
-            }
-        }
-    }
-    return ret;
-}
-
-s32 func_800C6C94(s32 a0, f32 a1, s32 a2, s32 a3)
-{
-    Ds2Entry *p;
-    s32 ret;
-    s32 res;
-
-    ret = 0;
-    D_8012AA40.unk84 = 0;
-    for (p = D_8012AA40.entries; p < D_8012AA40.unk80; p++) {
-        if (p->unk8 != 0) {
-            res = ((s32 (*)(s32, f32, s32, s32))p->unk8)(a0, a1, a2, a3);
-            if (res != 0) {
-                if (p->unkC != 0) {
-                    D_8012AA40.unk84 = ((s32 (*)(void))p->unkC)();
-                } else {
-                    D_8012AA40.unk84 = 0;
-                }
-            }
-            if (res != 0) {
-                ret = res;
-            }
-        }
-    }
-    return ret;
-}
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0210/func_800C6C94.s")
