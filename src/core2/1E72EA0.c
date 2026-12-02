@@ -1,12 +1,29 @@
 #include "core2/1E72EA0.h"
 
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+s32 player_getCurrentHealth(PlayerState *);
+void player_affectCurrentHealth(PlayerState *, s32);
+Actor *func_80106790(Unk80132ED0 *);
+void func_8009EAE8(s32);
+extern s32 _badata_entrypoint_33(PlayerState *self);
+
 s32 func_800995B0(void) {
     return sizeof(BaUnknownC0);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_800995B8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_800996E0.s")
+s32 func_800996E0(PlayerState *self)
+{
+    s32 hp = player_getCurrentHealth(self);
+
+    if (hp < 2) {
+        player_affectCurrentHealth(self, -hp);
+        return 0;
+    }
+    player_affectCurrentHealth(self, 1 - hp);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099730.s")
 
@@ -47,7 +64,11 @@ s32 func_80099A70(PlayerState *self) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099AA8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099B54.s")
+void func_80099B54(PlayerState *self)
+{
+    func_8009EAE8(func_80106790(func_80099A4C(self))->unk6C_9);
+    _badata_entrypoint_33(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099B94.s")
 
@@ -78,4 +99,7 @@ void func_8009AD38(PlayerState* arg0, s32 arg1) {
     arg0->unkC0->unk20 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_8009AD44.s")
+s32 func_8009AD44(PlayerState *self, f32 src[3])
+{
+    ml_vec3f_copy(self->unkC0->unk8, src);
+}
