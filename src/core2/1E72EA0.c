@@ -75,7 +75,27 @@ void func_80099840(PlayerState *self, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_8009989C.s")
+void func_8009989C(PlayerState *self, s32 arg1)
+{
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (arg1 == self->unkC0->unk28[i].unk24) {
+            return;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        if (self->unkC0->unk28[i].unk24 == 0) {
+            self->unkC0->unk28[i].unk24 = arg1;
+            self->unkC0->unk28[i].unk18 = self->unkC0->unk18;
+            self->unkC0->unk28[i].unk0 = self->unkC0->unk0;
+            self->unkC0->unk28[i].unk4 = self->unkC0->unk4;
+            self->unkC0->unk28[i].unk14 = self->unkC0->unk14;
+            ml_vec3f_copy(self->unkC0->unk28[i].unk8, self->unkC0->unk8);
+            return;
+        }
+    }
+}
 
 void func_80099970(PlayerState *self)
 {
