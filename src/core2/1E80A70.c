@@ -357,7 +357,34 @@ void func_800A86D8(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A877C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A87FC.s")
+extern s32 D_80127670;
+void func_800158E4(s32);
+void func_800A85A8();
+
+s32 func_800A87FC(s32 arg0)
+{
+    s32 i;
+
+    if (D_80127688[arg0].unk0 == 0) {
+        return 0;
+    }
+    func_800158E4(D_80127688[arg0].unk0);
+    D_80127688[arg0].unk0 = 0;
+    D_80127688[arg0].unk4 = NULL;
+    if (D_80127670 == arg0 + 1) {
+        D_80127670 = 0;
+        for (i = 0; i < 4; i++) {
+            if (D_80127688[arg0].unk0 != 0) {
+                D_80127670++;
+            }
+        }
+        func_800A85A8();
+    }
+    if (D_80127670 == 0) {
+        func_800E42B4(D_801276BC);
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A88C4.s")
 
