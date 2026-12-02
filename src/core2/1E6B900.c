@@ -417,7 +417,69 @@ void func_80092EBC(PlayerState* arg0, s32 arg1)
     arg0->unk50->unk14 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092EC8.s")
+void func_80093FD4(PlayerState*, s32);
+void func_800ADD80(s16, void*);
+f32 func_800B2354(s32);
+void func_800B237C(s32, s32*, f32*);
+s32 func_800B26F0(s32);
+
+void func_80092EC8(PlayerState* arg0, s32 arg1)
+{
+    void* sp2C;
+    s32 sp28;
+    BaUnknown50* var_v1;
+    s32 temp_v0_2;
+    f32 temp_f0;
+    s32 temp_a2;
+
+    var_v1 = arg0->unk50;
+    temp_a2 = var_v1->unkC;
+    if (arg1 != temp_a2)
+    {
+        if (temp_a2 != 0)
+        {
+            func_800D70F8(temp_a2, 0);
+            func_800D6CEC(arg0->unk50->unkC);
+            arg0->unk50->unkE = 0;
+            var_v1 = arg0->unk50;
+        }
+        if (var_v1->unk12 != 0)
+        {
+            func_80100E18((s16)var_v1->unk12);
+            arg0->unk50->unk12 = 0;
+            var_v1 = arg0->unk50;
+        }
+        var_v1->unkC = arg1;
+        func_80093FD4(arg0, arg1);
+        if (arg1 != 0)
+        {
+            sp2C = func_80092B04(arg0, 0);
+            func_800D70F8(arg0->unk50->unkC, 1);
+            func_800ADD80((s16)arg0->unk50->unk0, func_800B27E0(sp2C));
+            if (arg0->unk50->unk12 == 0)
+            {
+                if (func_800B26F0((s32)sp2C) != 0)
+                {
+                    sp28 = 1;
+                }
+                else
+                {
+                    sp28 = 0;
+                }
+                arg0->unk50->unk12 = func_80100D24(sp2C, (s32)arg0->unk50->unkC, sp28, func_800A25D0(arg0), 0, 0);
+            }
+            temp_v0_2 = func_800B2840(sp2C);
+            func_800B237C(temp_v0_2, arg0->unk50->unk50, &arg0->unk50->unk5C);
+            *(f32*)&arg0->unk50->unk50[2] = 0.0f;
+            *(f32*)&arg0->unk50->unk50[0] = *(f32*)&arg0->unk50->unk50[2];
+            ml_vec3f_copy((f32*)arg0->unk50->unk64, (f32*)arg0->unk50->unk50);
+            arg0->unk50->unk70 = arg0->unk50->unk5C;
+            temp_f0 = func_800B2354(func_800B2840(sp2C));
+            arg0->unk50->unk74 = temp_f0;
+            arg0->unk50->unk60 = temp_f0;
+        }
+    }
+}
 
 void func_80093070(PlayerState* arg0, s32 arg1, s32 arg2, u8* arg3)
 {
