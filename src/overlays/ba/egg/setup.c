@@ -1,28 +1,125 @@
 #include "ba/egg/setup.h"
+#include "ch/baddiesetup.h"
+#include "core2/1E75920.h"
+#include "core2/1E77A20.h"
+#include "core2/1E9A960.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EE7080.h"
+#include "core1/1E2B200.h"
+
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18[3];
+    u8 unk24;
+} BaEggSetupData;
+
+typedef struct {
+    u8 pad0[0x70];
+    BaEggSetupData *unk70;
+} BaEggSetupPlayer;
+
+#define EGGDATA(ps) (((BaEggSetupPlayer *)(ps))->unk70)
+
+void func_80094C0C(PlayerState *);
+void func_800F3E84(PlayerState *, f32 *);
+void baeggsetup_entrypoint_3(s32, s32, f32 *, f32 *, f32 *);
+extern s32 _baeggsetup_entrypoint_1[];
+extern s32 _baeggsetup_entrypoint_4[];
+extern s32 D_80800860_baeggsetup[];
 
 s32 baeggsetup_entrypoint_0() 
 {
     return 0x28;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/func_80800008_baeggsetup.s")
+s32 func_80800008_baeggsetup(PlayerState *arg0) {
+    return !func_8009E674(arg0, 2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_2.s")
+void baeggsetup_entrypoint_2(PlayerState *arg0, s32 arg1, f32 arg2, f32 arg3) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+
+    func_80094C0C(arg0);
+    player_getCoords(arg0, sp28);
+    sp28[1] += arg2;
+    ml_vec3f_copy(sp4C, sp28);
+    func_800F3E84(arg0, sp40);
+    sp40[1] = ml_normalizeAngle_f(sp40[1] + 180.0f);
+    ml_vec3f_getVecFromYaw(sp34, sp40[1], arg3);
+    ml_vec3f_add(sp28, sp34);
+    sp40[1] += rand_f() * 6.0f - 3.0f;
+    ml_vec3f_getVecFromYaw(sp34, sp40[1], 200.0f);
+    sp34[1] = rand_f() * 20.0f + 700.0f;
+    ml_vec3f_copy(EGGDATA(arg0)->unk0, sp4C);
+    ml_vec3f_copy(EGGDATA(arg0)->unkC, sp28);
+    ml_vec3f_copy(EGGDATA(arg0)->unk18, sp34);
+    EGGDATA(arg0)->unk24 = arg1;
+    _chbaddiesetup_entrypoint_1(_baeggsetup_entrypoint_1, arg0->unk184);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_4.s")
+void baeggsetup_entrypoint_4(s32 arg0) {
+    BaEggSetupData *egg;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_5.s")
+    egg = EGGDATA(character_getPlayerState(arg0));
+    baeggsetup_entrypoint_3(arg0, egg->unk24, egg->unk0, egg->unkC, egg->unk18);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_6.s")
+void baeggsetup_entrypoint_5(PlayerState *arg0, s32 arg1, f32 arg2, f32 arg3) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_7.s")
+    func_80094C0C(arg0);
+    player_getCoords(arg0, sp20);
+    sp20[1] += arg2;
+    ml_vec3f_copy(sp44, sp20);
+    func_800F3E84(arg0, sp38);
+    ml_vec3f_getVecFromYaw(sp2C, sp38[1], arg3);
+    ml_vec3f_add(sp20, sp2C);
+    sp38[1] = sp38[1];
+    ml_vec3f_getVecFromYaw(sp2C, sp38[1], 800.0f);
+    sp2C[1] = 0.0f;
+    ml_vec3f_copy(EGGDATA(arg0)->unk0, sp44);
+    ml_vec3f_copy(EGGDATA(arg0)->unkC, sp20);
+    ml_vec3f_copy(EGGDATA(arg0)->unk18, sp2C);
+    EGGDATA(arg0)->unk24 = arg1;
+    _chbaddiesetup_entrypoint_1(_baeggsetup_entrypoint_4, arg0->unk184);
+}
+
+void baeggsetup_entrypoint_6(PlayerState *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    func_80094C0C(arg0);
+    ml_vec3f_copy(EGGDATA(arg0)->unk0, arg2);
+    ml_vec3f_copy(EGGDATA(arg0)->unkC, arg3);
+    ml_vec3f_copy(EGGDATA(arg0)->unk18, arg4);
+    EGGDATA(arg0)->unk24 = arg1;
+    _chbaddiesetup_entrypoint_1(_baeggsetup_entrypoint_4, arg0->unk184);
+}
+
+void baeggsetup_entrypoint_7(PlayerState *arg0, s32 *arg1) {
+    _chbaddiesetup_entrypoint_1(arg1, arg0->unk184);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_8.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_10.s")
+void baeggsetup_entrypoint_10(PlayerState *arg0) {
+    f32 sp1C[3];
+
+    player_getCoords(arg0, sp1C);
+    func_800C4B64(1.0f);
+    func_800C4B70(0x7FFF);
+    func_800C4B7C(0x4A5);
+    func_8010D930(0xA, -1, sp1C, D_80800860_baeggsetup);
+}
