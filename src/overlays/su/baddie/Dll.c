@@ -1,6 +1,7 @@
 #include "common.h"
 #include "core1/1E29B60.h"
 #include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
 #include "core2/1ECE0B0.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EA5180.h"
@@ -143,7 +144,18 @@ void subaddieDll_entrypoint_10(s32 arg0, s16 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_11.s")
+s32 subaddieDll_entrypoint_11(Actor *arg0, s32 arg1, s32 arg2) {
+    f32 pos[3];
+    if (arg0->unk70_25 == 0) {
+        return 1;
+    }
+    ml_vec3f_copy(pos, arg0->position);
+    ml_translateAngleDist(pos, arg1, arg2);
+    if (func_800CC338(pos, arg0->unk70_25 - 1, arg0->unk70_4 - 1) == -1) {
+        return 0;
+    }
+    return 1;
+}
 
 void subaddieDll_entrypoint_12(s16 *arg0, s16 *arg1) {
     arg1[0] = rand_iBounded(arg0[0], arg0[2]);
