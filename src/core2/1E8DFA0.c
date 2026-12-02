@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_80127F10;
+extern s32 *D_80127F10;
 extern s16 D_80127F18;
 extern s16 D_80127F1A;
 extern u8 D_80127F1C;
@@ -8,6 +8,9 @@ extern u8 D_80127F1D;
 
 void *heap_alloc(s32 size);
 void *defrag(void *mem);
+void heap_free(void *mem);
+void func_800BC358(s32, s32, s32);
+void func_800BA2C4(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8DFA0/func_800B46B0.s")
 
@@ -18,13 +21,39 @@ void func_800B5028(void) {
     D_80127F18 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8DFA0/func_800B5054.s")
+void func_800B5054(void) {
+    s32 i;
+
+    for (i = 0; i < D_80127F18; i++) {
+        func_800BA2C4(D_80127F10[i]);
+    }
+    heap_free(D_80127F10);
+    D_80127F10 = NULL;
+    D_80127F18 = 0;
+    D_80127F1D = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8DFA0/func_800B50F0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8DFA0/func_800B525C.s")
+void func_800B525C(arg0)
+s32 arg0;
+{
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8DFA0/func_800B52EC.s")
+    for (i = 0; i < D_80127F18; i++) {
+        func_800BC358(D_80127F10[i], arg0, 4);
+    }
+}
+
+void func_800B52EC(arg0)
+s32 arg0;
+{
+    s32 i;
+
+    for (i = 0; i < D_80127F18; i++) {
+        func_800BC358(D_80127F10[i], arg0, 0);
+    }
+}
 
 void func_800B537C(s32 arg0)
 {
