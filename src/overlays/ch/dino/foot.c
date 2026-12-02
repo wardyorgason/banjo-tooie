@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core1/1E2B200.h"
+#include "core2/1EE5DF0.h"
 #include "su/baddiefade.h"
 
 void func_80101870(Actor*, void*);
@@ -37,7 +39,22 @@ void func_80800310_chdinofoot(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_8080035C_chdinofoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800408_chdinofoot.s")
+s32 func_8010D248();
+void func_8010D254(f32*);
+
+s32 func_80800408_chdinofoot(Actor* arg0)
+{
+    f32 sp1C[3];
+
+    if (func_8010D248() == 0) {
+        return 0;
+    }
+    func_8010D254(sp1C);
+    if ((sp1C[2] > 3500.0f) || (sp1C[2] < -4000.0f)) {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800480_chdinofoot.s")
 
