@@ -1,5 +1,8 @@
 #include "common.h"
+#include "core2/1E691A0.h"
+#include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EE5DF0.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EDFED0.h"
 
@@ -31,6 +34,10 @@ void _suexpressmorph_entrypoint_3(void *, s16);
 s32 _suexpressjoint_entrypoint_0(s16);
 void _suexpressjoint_entrypoint_1(void *, s16);
 void _suexpressmorph_entrypoint_5(void *, s16);
+void _suexpressmorph_entrypoint_1(void *);
+void _suexpressjoint_entrypoint_3(Unk80132ED0 *, void *, s32);
+void suexpression_entrypoint_15(Expression *this, Unk80132ED0 *arg1, f32 *arg2);
+void suexpression_entrypoint_16(Expression *this, Unk80132ED0 *arg1);
 void _suexpressjoint_entrypoint_2(void *, s16);
 void _suexpressmorph_entrypoint_4(void *);
 ExpressionInfo *func_80800CF4_suexpression(s32 arg0);
@@ -155,7 +162,36 @@ void suexpression_entrypoint_9(Expression *this) {
     this->unk12 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_10.s")
+void suexpression_entrypoint_10(Expression *this, Unk80132ED0 *arg1, f32 *arg2) {
+    f32 sp2C[3];
+    Actor *actor;
+
+    if (this->unk0) {
+        _suexpressjoint_entrypoint_3(arg1, (u8 *)this + this->unk0, this->unk12);
+    }
+    if (this->unk2) {
+        _suexpressmorph_entrypoint_1((u8 *)this + this->unk2);
+    }
+    if (this->unk4 || this->unk6 || this->unk8 || this->unkA) {
+        if (arg2) {
+            suexpression_entrypoint_15(this, arg1, arg2);
+        } else if (func_8010D23C() && !this->unk13) {
+            actor = func_80106790(arg1);
+            func_8008FE94(5, sp2C);
+            if (!this->unkE || (ml_vec3f_distance_sq(actor->position, sp2C) < this->unkE * this->unkE)) {
+                suexpression_entrypoint_15(this, arg1, sp2C);
+            } else {
+                suexpression_entrypoint_16(this, arg1);
+            }
+        } else {
+            suexpression_entrypoint_16(this, arg1);
+        }
+        if (this->unk13 == 1) {
+            this->unk13 = 0;
+        }
+    }
+    this->unk12 = 1;
+}
 
 void suexpression_entrypoint_11(Expression *this) {
     if (this->unk2) {
@@ -173,11 +209,14 @@ void suexpression_entrypoint_13(Expression *this, f32 *arg1, f32 *arg2) {
     *arg2 = this->unk8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_14.s")
+void suexpression_entrypoint_14(Expression *this, f32 arg1, f32 arg2) {
+    this->unk10 = (u32)(100.0f * arg1);
+    this->unk11 = (u32)(100.0f * arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_15.s")
 
-void suexpression_entrypoint_16(Expression *this, s32 arg1) {
+void suexpression_entrypoint_16(Expression *this, Unk80132ED0 *arg1) {
     this->unk4 = this->unk4 * 0.97f;
     this->unk8 = this->unk8 * 0.97f;
 }
