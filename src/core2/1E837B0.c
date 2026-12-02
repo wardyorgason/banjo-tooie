@@ -53,7 +53,13 @@ void func_800AA054(s32 arg0)
     func_800A9F60(arg0,1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA074.s")
+void func_800AA074(void) {
+    s32 i;
+
+    for (i = 0x40; i != 0x4E; i++) {
+        func_800A9F60(i, 0);
+    }
+}
 
 s32 func_800AA0B8(void) {
     return D_80127783;
@@ -63,7 +69,16 @@ s32 func_800AA0C4(void) {
     return D_80127780.unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA0D0.s")
+s32 func_800AA0D0(void) {
+    s32 sum;
+    s32 i;
+
+    sum = 0;
+    for (i = 0x40; i != 0x4E; i++) {
+        sum += func_800A9F80(i);
+    }
+    return sum;
+}
 
 void func_800AA120(void) {
     func_800A9FA0(D_80127780.unk0 + 1);

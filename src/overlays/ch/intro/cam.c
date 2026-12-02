@@ -1,6 +1,11 @@
 #include "common.h"
+#include "ca/pod.h"
+#include "core2/1EC3810.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/cam/func_80800000_chintrocam.s")
+void func_80800000_chintrocam(Actor *self) {
+    self->unk6C_0 = map_getCurrent();
+    _capod_entrypoint_13(self->unk0, NULL, (s32)self->rotation[1], 0x6822);
+}
 
 void func_80800054_chintrocam(s32 arg0) 
 {

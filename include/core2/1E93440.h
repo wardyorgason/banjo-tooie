@@ -7,7 +7,7 @@
 #include "ba/assets.h"
 
 typedef struct {
-    u8 pad0[0x2];
+    u16 unk0;
     u16 unk2;
     u8 unk4;
     u8 unk5;
@@ -15,7 +15,9 @@ typedef struct {
     u8 unk7;
     u8 pad8[0x2];
     u8 unkA;
-    u8 padB[0x18 - 0xB];
+    u8 unkB;
+    s16 unkC[3];
+    s16 unk12[3];
     f32 unk18;
     f32 unk1C;
     f32 unk20;
@@ -24,21 +26,31 @@ typedef struct {
     s16 unk2A;
     s16 unk2C;
     s16 unk2E;
-    u8 pad30[0x54 - 0x30];
+    u8 pad30[0x34 - 0x30];
+    s16 unk34[3];
+    s16 unk3A[3];
+    s16 unk40[3];
+    s16 unk46[3];
+    s16 unk4C[3];
+    u8 unk52;
+    u8 unk53;
     f32 unk54;
     f32 unk58;
     f32 unk5C;
-    u8 pad60[0x78 - 0x60];
+    f32 unk60[3];
+    f32 unk6C[3];
     f32 unk78;
     f32 unk7C;
-    u8 pad80[0x83 - 0x80];
-    s8 unk83;
+    u8 unk80;
+    u8 unk81;
+    u8 unk82;
+    u8 unk83;
     s16 unk84;
     s16 unk86;
     s32 unk88;
     s32 unk8C;
     s32 unk90;
-    u8 pad94[0x98 - 0x94];
+    s32 unk94;
     s16 unk98;
     s16 unk9A;
     s16 unk9C;
@@ -47,9 +59,9 @@ typedef struct {
     s16 unkA2;
     s16 unkA4;
     u8 padA6[0xA8 - 0xA6];
-    u16 unkA8;
+    s16 unkA8;
     s16 unkAA;
-    u8 padAC[0xAE - 0xAC];
+    s16 unkAC;
     s16 unkAE;
     f32 unkB0;
     f32 unkB4;

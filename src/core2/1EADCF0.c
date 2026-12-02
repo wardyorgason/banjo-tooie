@@ -40,7 +40,13 @@ void func_800D4400(ba_unknown_94_s* arg0, f32* arg1, f32* arg2)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EADCF0/func_800D4534.s")
+s32 func_800D4534(s32 arg0, s32 arg1) {
+    if (arg1 == 0) {
+        return 0;
+    }
+    func_800AAD28(arg0);
+    return 1;
+}
 
 void func_800D4564()
 {
@@ -49,4 +55,14 @@ void func_800D4564()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EADCF0/func_800D4584.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EADCF0/func_800D4D5C.s")
+void func_800EA600(void *);
+void func_800EA614(void);
+
+void func_800D4D5C(f32 *arg0, ba_unknown_94_s *arg1) {
+    func_800EA600(arg1->unkC);
+    arg1->unk10(arg1);
+    func_800C68AC(arg1->unk0, arg0);
+    func_800C68CC(arg1->unk0, arg1->unk14);
+    func_800C65E0(arg1->unk0);
+    func_800EA614();
+}
