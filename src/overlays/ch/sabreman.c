@@ -63,6 +63,14 @@ void _chlifeforcespell_entrypoint_2(Actor*, Unk80132ED0*, s32*);
 void _subaddiepalette_entrypoint_3(Actor*, void*, s32);
 s32 func_801015D0(Actor*);
 f32 func_80101F24(Actor *);
+void func_8010A85C(Actor*, s32);
+s32 _glcutDll_entrypoint_20();
+void func_801088A8(Actor*, s32, s32, s32);
+s32 actor_enableCollision(Actor*);
+void func_80108B04(Actor*, u32);
+void _subaddielink_entrypoint_0(s32*);
+void _subaddiepalette_entrypoint_0(Actor*, void*, s32);
+f32 func_8080112C_chsabreman(Actor*);
 
 extern ActorData D_80801BE0_chsabreman;
 ActorData* chsabreman_entrypoint_0()
@@ -84,7 +92,53 @@ ActorData* chsabreman_entrypoint_3()
 {
     return &D_80801DC0_chsabreman;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80800030_chsabreman.s")
+s32 func_80800030_chsabreman(Actor *arg0)
+{
+    SabremanMem *mem;
+
+    mem = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+    func_80102FDC(arg0, 0.45f);
+    func_801088A8(arg0, 0x10002000, 0, 0);
+    _subaddielink_entrypoint_0(mem->unk810);
+    if (_glcutDll_entrypoint_20())
+    {
+        _subaddiepalette_entrypoint_0(arg0, actor_getAdditionalMem(arg0, 0), 0x7F1);
+        func_80102424(arg0, 0x19);
+        arg0->position[1] = func_8080112C_chsabreman(arg0);
+        return 1;
+    }
+    switch (flag_getMultipleValue(0x1CA, 2))
+    {
+    case 0:
+        func_8010A85C(arg0, 2);
+        _subaddiepalette_entrypoint_0(arg0, actor_getAdditionalMem(arg0, 0), 0x7F0);
+        func_80108B04(arg0, 0);
+        func_808011F8_chsabreman(arg0, 1);
+        actor_disableCollision(arg0);
+        arg0->unk74_20 = 0;
+        break;
+    case 1:
+        _subaddiepalette_entrypoint_0(arg0, actor_getAdditionalMem(arg0, 0), 0x7F0);
+        if (func_800CB3E0(0xB) == 1)
+        {
+            func_80108B04(arg0, 0);
+        }
+        func_808011F8_chsabreman(arg0, 5);
+        actor_enableCollision(arg0);
+        arg0->position[1] = func_8080112C_chsabreman(arg0);
+        break;
+    case 2:
+        _subaddiepalette_entrypoint_0(arg0, actor_getAdditionalMem(arg0, 0), 0x7F1);
+        func_808011F8_chsabreman(arg0, 0xA);
+        actor_enableCollision(arg0);
+        arg0->position[1] = func_8080112C_chsabreman(arg0);
+        break;
+    case 3:
+        actor_mark_delete(arg0);
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80800218_chsabreman.s")
 
