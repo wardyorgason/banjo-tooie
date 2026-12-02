@@ -71,7 +71,43 @@ s32 func_8008C0B8(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C0D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C124.s")
+typedef struct {
+    u8 pad0[0x8];
+    u8 unk8;
+    u8 pad9;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[0xA];
+    u8 unk1A;
+    u8 unk1B;
+    u8 unk1C;
+    u8 unk1D;
+} Struct_8008C124;
+
+void func_8008C1B8(Struct_8008C124 *, s32);
+void func_8008C1C0(Struct_8008C124 *, f32);
+void func_8008C1E4(Struct_8008C124 *, f32);
+void func_8008C1D4(Struct_8008C124 *, s32);
+s16 func_8008B8E0();
+
+void func_8008C124(Struct_8008C124 *arg0, s32 arg1)
+{
+    arg0->unk1C = arg1;
+    func_8008C1B8(arg0, 0);
+    func_8008C1C0(arg0, 0.0f);
+    func_8008C1E4(arg0, 1.0f);
+    func_8008C1D4(arg0, 0);
+    arg0->unk1B = 0;
+    arg0->unk1D = 1;
+    arg0->unk1A = 0;
+    arg0->unk8 = 0;
+    arg0->unkA = func_8008B8E0();
+    arg0->unkC = func_8008B8E0();
+    if (arg0->unk1C == 1) {
+        arg0->unkE = func_8008B8E0();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008C1B8.s")
 
