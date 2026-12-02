@@ -23,6 +23,13 @@ void _capod_entrypoint_3(s32);
 void _capod_entrypoint_5(s32);
 void _capod_entrypoint_7(s32, s32);
 void func_800F5DC8(s32, f32 *);
+s32 character_getTransformBit(s32);
+s32 func_800F7058(s32);
+s32 func_800F5D18(s32);
+s32 func_800F6720(s32);
+s32 func_800F67EC(s32);
+f32 func_800F5C44(s32);
+extern f32 D_808007C0_gcdialogcamera[][4];
 
 typedef struct {
     u8 pad0[0x167];
