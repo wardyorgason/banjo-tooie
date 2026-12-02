@@ -86,7 +86,10 @@ dlabel D_8007DB79
 /* 1E956A9 8007DB79 */ .space 0x07
 
 dlabel D_8007DB80
-/* 1E956B0 8007DB80 */ .space 0xC08
+/* 1E956B0 8007DB80 */ .space 0x08
+
+dlabel D_8007DB88
+/* 1E956B8 8007DB88 */ .space 0xC00
 
 dlabel D_8007E788
 /* 1E962B8 8007E788 */ .space 0x1B0
