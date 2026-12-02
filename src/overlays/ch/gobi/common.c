@@ -12,6 +12,8 @@ extern u32 D_8080022C_chgobicommon[];
 extern u32 D_80800238_chgobicommon[];
 extern u32 D_80800244_chgobicommon[];
 extern u32 D_80800254_chgobicommon[];
+extern u32 D_80800264_chgobicommon[];
+extern u32 D_80800270_chgobicommon[];
 
 void func_80800070_chgobicommon(Actor *this);
 void func_808000EC_chgobicommon(Actor *this);
@@ -39,7 +41,15 @@ void func_80800070_chgobicommon(Actor *this) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gobi/common/func_808000EC_chgobicommon.s")
+void func_808000EC_chgobicommon(Actor *this) {
+    if (!func_800C0638()) {
+        _subaddieaudioquick_entrypoint_4(this, this->position, D_80800264_chgobicommon, D_80800270_chgobicommon);
+    }
+    _subaddieaudioquick_entrypoint_3(this, this->position, D_80800200_chgobicommon, 0.26f);
+    _subaddieaudioquick_entrypoint_3(this, this->position, D_80800210_chgobicommon, 0.41f);
+    _subaddieaudioquick_entrypoint_3(this, this->position, D_80800200_chgobicommon, 0.55f);
+    _subaddieaudioquick_entrypoint_3(this, this->position, D_80800200_chgobicommon, 0.62f);
+}
 
 void func_808001AC_chgobicommon(Actor *this) {
     _subaddieaudioquick_entrypoint_3(this, this->position, D_80800200_chgobicommon, 0.65f);
