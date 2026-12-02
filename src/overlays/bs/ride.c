@@ -22,6 +22,20 @@ f32 _chhandcart_entrypoint_1(s32);
 void _chflysaucer_entrypoint_0(s32, f32);
 void func_808006D0_bsride();
 void func_800F817C(s32, s32);
+void func_8009D89C(PlayerState *, f32);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    f32 unkC;
+    f32 unk10;
+} Unk808009D0_bsride;
+
+extern Unk808009D0_bsride D_808009D0_bsride[];
 f32 time_getDelta(void);
 
 extern s32 D_808009C0_bsride[];
@@ -108,7 +122,56 @@ s32 bsride_entrypoint_0(s32 arg0)
     return D_808009C0_bsride[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_808002A0_bsride.s")
+void func_808002A0_bsride(PlayerState *self)
+{
+    s32 pad;
+    s32 state;
+    AnimCtrl *anctrl;
+    s32 same_anim;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+    Unk808009D0_bsride *e;
+
+    state = func_8009E6EC(self);
+    anctrl = baanim_getAnimCtrlPtr(self);
+    for (e = D_808009D0_bsride; e->unk0 != 0; e++)
+    {
+        if (state == e->unk0)
+        {
+            same_anim = anctrl_getIndex(anctrl) == e->unk2;
+            a = (e->unkA == 1) && (self->unk160.word == 0);
+            b = (e->unkA == 1) && (self->unk160.word == 1);
+            c = (e->unkA == 0) && (self->unk160.word == 0);
+            d = (e->unk9 == 1) && (e->unk10 < anctrl_getAnimTimer(anctrl));
+            if (a || (c && !same_anim) || (b && d))
+            {
+                anctrl_reset(anctrl);
+                anctrl_setIndex(anctrl, e->unk2);
+                anctrl_setDuration(anctrl, e->unk4);
+                if (e->unk8 == 1)
+                {
+                    anctrl_setPlaybackType(anctrl, 2);
+                }
+                else
+                {
+                    anctrl_setPlaybackType(anctrl, 1);
+                    anctrl_setSubrange(anctrl, 0.0f, e->unkC);
+                }
+                anctrl_start(anctrl);
+                if (e->unkA == 1)
+                {
+                    func_8009D89C(self, 1.0f);
+                }
+                self->unk160.word = e->unkA;
+            }
+            func_8009E830(self, 2);
+            return;
+        }
+    }
+    func_8080011C_bsride(self);
+}
 
 void func_808004AC_bsride(PlayerState *arg0)
 {
