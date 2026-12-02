@@ -1,14 +1,43 @@
 #include "ch/boggy/fatboy.h"
+#include "su/expression.h"
+#include "su/baddieitem.h"
+#include "su/deflect.h"
+#include "su/baddiefind.h"
+#include "su/baddietaxi.h"
+#include "ch/boggy/kids.h"
+#include "ch/baddiesetup.h"
+#include "core2/1EB3750.h"
+#include "core2/1EC8070.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDED00.h"
+#include "core2/1EDFED0.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1E99980.h"
+#include "core2/1EA5180.h"
+#include "core2/1EDA900.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/chboggyfatboy_entrypoint_0.s")
+extern ActorData D_80801120_chboggyfatboy;
 extern ActorData D_808011DC_chboggyfatboy;
+
+void func_80105230(Actor *, s32);
+s32 func_800F640C(s32, s32);
+
+ActorData *chboggyfatboy_entrypoint_0(void) {
+    return &D_80801120_chboggyfatboy;
+}
+
 ActorData* chboggyfatboy_entrypoint_1()
 {
     return &D_808011DC_chboggyfatboy;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800018_chboggyfatboy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800078_chboggyfatboy.s")
+void func_80800078_chboggyfatboy(Actor *arg0) {
+    void *mem = actor_getAdditionalMem(arg0, 0);
+
+    _subaddieitem_entrypoint_0((s32)((u8 *)mem + 0xC), 0x3CA, 0x190, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_808000AC_chboggyfatboy.s")
 
@@ -23,11 +52,23 @@ void func_80800978_chboggyfatboy(Actor* arg0)
     func_80800FAC_chboggyfatboy(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800998_chboggyfatboy.s")
+void func_80800998_chboggyfatboy(Actor *arg0) {
+    void *mem = actor_getAdditionalMem(arg0, 0);
+    Actor *p = func_80106790(arg0->unk3C);
+
+    *(s16 *)((u8 *)mem + 6) = *(s32 *)((u8 *)p + 0x2C);
+    ml_vec3f_to_vec3s((s16 *)mem, (f32 *)((u8 *)p + 0x18));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_808009E0_chboggyfatboy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800AF0_chboggyfatboy.s")
+void func_80800AF0_chboggyfatboy(Actor *arg0, s32 arg1) {
+    if (flag_getValue(0xBB) != 0) {
+        if (_subaddietaxi_entrypoint_2(arg0, 1) != 0) {
+            func_80102424(arg0, 9);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800B38_chboggyfatboy.s")
 
@@ -39,7 +80,13 @@ void func_80800978_chboggyfatboy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800E80_chboggyfatboy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800F40_chboggyfatboy.s")
+void func_80800F40_chboggyfatboy(Actor *arg0) {
+    if (actor_getAdditionalMem(arg0, 1) == 0) {
+        _suexpression_entrypoint_7(arg0, 1, 0x3D);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 20.0f);
+        _suexpression_entrypoint_17((s32)actor_getAdditionalMem(arg0, 1), 1000);
+    }
+}
 
 void func_80800FAC_chboggyfatboy(Actor* arg0) 
 {
@@ -48,4 +95,12 @@ void func_80800FAC_chboggyfatboy(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800FE0_chboggyfatboy.s")
+
+s32 func_80800FE0_chboggyfatboy(Actor *arg0) {
+    s32 idx = character_getActiveIndex();
+
+    if (!character_includedInTransformMask(idx, 0x201)) {
+        return 0;
+    }
+    return func_800F640C(idx, (s32)arg0) > 0;
+}
