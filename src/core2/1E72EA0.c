@@ -14,6 +14,15 @@ void func_800A34AC(PlayerState *, f32[3]);
 void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 void ml_vec3f_clear(f32[3]);
 s32 func_8009E7C8(PlayerState *, s32);
+s32 player_getTransformation(PlayerState *);
+s16 func_8009E6EC(PlayerState *);
+int baflag_isFalse(PlayerState *self, s32 id);
+int bastatetimer_isDone(PlayerState *self, s32 arg1);
+s32 func_8008E9AC(PlayerState *);
+void func_8008F6B8(PlayerState *, s32);
+void _bahold_entrypoint_4(PlayerState *);
+void bs_setState(PlayerState *, s32);
+void func_8009E830(PlayerState *, s32);
 
 s32 func_800995B0(void) {
     return sizeof(BaUnknownC0);
@@ -154,7 +163,36 @@ void func_80099B54(PlayerState *self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099B94.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_8009AB78.s")
+void func_8009AB78(PlayerState *self)
+{
+    s32 transform;
+    s32 sp28;
+    s32 sp24;
+
+    transform = player_getTransformation(self);
+    sp28 = 1;
+    sp24 = 0;
+    switch (func_8009E6EC(self)) {
+    case 0x12:
+        if (baflag_isFalse(self, 0xF) && bastatetimer_isDone(self, 0)) {
+            if (transform == 1 || transform == 10) {
+                sp28 = 2;
+                func_8008F6B8(self, func_8008E9AC(self));
+            }
+        }
+        break;
+    case 8:
+        sp24 = 0x3C;
+        sp28 = 2;
+        break;
+    default:
+        _bahold_entrypoint_4(self);
+        func_80099B94(self);
+        return;
+    }
+    bs_setState(self, sp24);
+    func_8009E830(self, sp28);
+}
 
 void func_8009AC6C(PlayerState *self)
 {
