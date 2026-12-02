@@ -19,7 +19,9 @@ typedef struct {
     f32 unk30;
 } Local1EEEF00_3C;
 
-void func_80115618(PlayerState *, f32, f32);
+s32 func_80110840(PlayerState *);
+void func_801107B0(PlayerState *, f32 *);
+void func_800F5680(s32, f32 *);
 
 void func_801107F0(PlayerState *, f32 *);
 s32 func_800F1884(f32 *, f32 *);
@@ -36,7 +38,42 @@ s32 func_80115610()
     return 0x38;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115618.s")
+void func_80115618(PlayerState *arg0, f32 arg1, f32 arg2) {
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 angle;
+    s32 pad40;
+    s32 ch;
+    s32 pad38;
+    f32 sp2C[3];
+
+    ch = func_80110840(arg0);
+    if (!character_isStable(ch)) {
+        return;
+    }
+    func_800F5680(ch, sp54);
+    if (!(0.6f < sp54[1])) {
+        return;
+    }
+    func_801107B0(arg0, sp48);
+    func_801107F0(arg0, sp2C);
+    ml_vec3f_subtract(sp48, sp2C);
+    ml_vec3f_normalizeMagnitude(sp48);
+    angle = func_80013A7C(ml_vec3f_dot_product(sp48, sp54));
+    angle = func_800F1DCC(90.0f, angle);
+    angle = ml_absNormalizeAngle_f(arg1 + angle + arg2);
+    if (LOCAL_3C(arg0)->unk11) {
+        if (LOCAL_3C(arg0)->unk0 < angle) {
+            LOCAL_3C(arg0)->unk0 = angle;
+        }
+    } else {
+        LOCAL_3C(arg0)->unk0 = angle;
+        LOCAL_3C(arg0)->unk11 = TRUE;
+    }
+    if (LOCAL_3C(arg0)->unk12 && LOCAL_3C(arg0)->unk4 < LOCAL_3C(arg0)->unk0) {
+        LOCAL_3C(arg0)->unk4 = LOCAL_3C(arg0)->unk0;
+    }
+}
 
 f32 func_80115750(PlayerState *arg0, f32 arg1) {
     s32 pad[2];
