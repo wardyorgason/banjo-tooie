@@ -1,12 +1,46 @@
 #include "ch/boggy/girl.h"
 #include "su/expression.h"
+#include "su/baddieDll.h"
+#include "su/baddierouteDll.h"
+#include "su/baddieitem.h"
+#include "su/deflect.h"
+#include "ch/boggy/kids.h"
+
+void func_8080093C_chboggygirl(Actor* arg0);
+
+typedef struct {
+    s16 unk0[3];
+    s16 unk6;
+    u8 unk8[0xC];
+    u32 unk14_16 : 16;
+    u32 unk14_15 : 1;
+    u32 unk14_14 : 1;
+    u32 unk14_0 : 14;
+    u8 unk18[4];
+} GirlMem;
 
 extern ActorData D_80800CF0_chboggygirl;
 ActorData* chboggygirl_entrypoint_0()
 {
     return &D_80800CF0_chboggygirl;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_8080000C_chboggygirl.s")
+void func_8080000C_chboggygirl(Actor* arg0)
+{
+    GirlMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!_chboggykids_entrypoint_0(arg0))
+    {
+        actor_mark_delete(arg0);
+        return;
+    }
+    *(f32*)&arg0->actorData[3] = 240.0f;
+    _subaddieDll_entrypoint_1(arg0);
+    _subaddierouteDll_entrypoint_3(arg0, mem->unk8, arg0->position);
+    _subaddieitem_entrypoint_0((s32)mem->unk18, 0x3CB, 0x190, 1);
+    mem->unk14_16 = 0;
+    func_8080093C_chboggygirl(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_808000A8_chboggygirl.s")
 
@@ -29,19 +63,41 @@ void func_8080093C_chboggygirl(Actor* arg0)
     ml_vec3f_to_vec3s(mem, sp18);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_8080097C_chboggygirl.s")
+void func_8080097C_chboggygirl(Actor* arg0)
+{
+    GirlMem* mem;
 
-typedef struct {
-    u8 pad0[0x16];
-    u8 unk16_7 : 1;
-    u8 unk16_6 : 1;
-    u8 unk16_rest : 6;
-} GirlMem;
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk70_10 == 0x10)
+    {
+        if (!mem->unk14_14)
+        {
+            actor_mark_delete(arg0);
+        }
+        return;
+    }
+    func_80105834(arg0);
+    _sudeflect_entrypoint_0(arg0->position, 100.0f, 50.0f, 10);
+    func_80105230(arg0, 0);
+    if (func_80105A5C(arg0))
+    {
+        if (mem->unk14_14)
+        {
+            func_80102424(arg0, 0x10);
+            arg0->unk64_16 = 0;
+        }
+        else
+        {
+            actor_mark_delete(arg0);
+        }
+    }
+}
+
 
 void func_80800A4C_chboggygirl(Actor* arg0)
 {
     _subaddiedialog_entrypoint_11(arg0->unk0, (func_800DA980(0x8C, 3) == 3) ? 0x1099 : 0x1098, 0xF, arg0->position, 0x3C);
-    ((GirlMem*)actor_getAdditionalMem(arg0, 0))->unk16_6 = 1;
+    ((GirlMem*)actor_getAdditionalMem(arg0, 0))->unk14_14 = 1;
 }
 
 void func_80800ABC_chboggygirl(Actor* arg0)
