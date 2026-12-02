@@ -1,4 +1,35 @@
 #include "ba/shoes.h"
+#include "ba/alarm.h"
+#include "ba/flag.h"
+#include "ba/statetimer.h"
+#include "core2/1E75920.h"
+#include "core2/1E77A20.h"
+#include "core2/1E79FD0.h"
+#include "core2/1E8DFA0.h"
+#include "core2/1E93440.h"
+#include "core2/1EA0AA0.h"
+
+typedef struct {
+    f32 unk0;
+    u8 unk4;
+    u8 unk5;
+    u8 pad6[2];
+    s32 unk8;
+    s32 unkC;
+    u8 unk10;
+    u8 pad11[3];
+    f32 unk14;
+} BaShoesFull;
+
+#define SHOES(self) ((BaShoesFull *)(self)->shoes)
+
+extern s32 D_80800AD0_bashoes[];
+extern s32 D_80800B4C_bashoes[];
+
+s32 func_800F6B34(void);
+void func_80800020_bashoes(PlayerState *self);
+void bashoes_entrypoint_6(PlayerState *self, s32 arg1);
+
 
 s32 bashoes_entrypoint_0() 
 {
@@ -10,13 +41,32 @@ u8 bashoes_entrypoint_1(PlayerState* self)
     return self->shoes->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_2.s")
+u8 bashoes_entrypoint_2(PlayerState *self)
+{
+    return SHOES(self)->unk10;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/func_80800020_bashoes.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/func_808000D4_bashoes.s")
+void func_808000D4_bashoes(PlayerState *self, s32 arg1)
+{
+    _baalarm_free(self);
+    func_800A0DB8(self, 1);
+    if (arg1) {
+        func_800C77DC(1);
+        bastatetimer_set(self, 3, 0.0f);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/func_80800128_bashoes.s")
+void func_80800128_bashoes(PlayerState *self, s32 arg1, s32 arg2, s32 arg3)
+{
+    _baalarm_new(self);
+    baflag_clear(self, arg1);
+    func_800A0DB8(self, arg2);
+    if (arg3) {
+        func_80800020_bashoes(self);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/func_80800180_bashoes.s")
 
@@ -27,31 +77,85 @@ void bashoes_entrypoint_3(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_5.s")
+void bashoes_entrypoint_5(PlayerState *self, s32 arg1)
+{
+    SHOES(self)->unk5 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_7.s")
+void bashoes_entrypoint_7(PlayerState *self, s32 arg1)
+{
+    SHOES(self)->unk8 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_8.s")
+void bashoes_entrypoint_8(PlayerState *self, s32 arg1)
+{
+    SHOES(self)->unkC = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_9.s")
+s32 bashoes_entrypoint_9(PlayerState *self)
+{
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_10.s")
+    if (0.0f < SHOES(self)->unk14) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_11.s")
+void bashoes_entrypoint_10(PlayerState *self, f32 arg1)
+{
+    SHOES(self)->unk14 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_12.s")
+void bashoes_entrypoint_11(PlayerState *self, s32 arg1)
+{
+    SHOES(self)->unk10 = arg1;
+}
+
+void bashoes_entrypoint_12(PlayerState *self, f32 arg1)
+{
+    SHOES(self)->unk0 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_13.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_14.s")
+void bashoes_entrypoint_14(PlayerState *self)
+{
+    s32 a;
+    s32 b;
+
+    a = func_8009E69C(self, 0x80);
+    b = func_800F6B34();
+    if (a == 0 && b == 0) {
+        bashoes_entrypoint_6(self, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_16.s")
+void bashoes_entrypoint_16(PlayerState *self)
+{
+    f32 pos[3];
+    s32 id;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_17.s")
+    id = func_800B53A4(6);
+    player_getCoords(self, pos);
+    func_800BABB8(id, pos, pos, 1.0f, D_80800AD0_bashoes);
+}
+
+void bashoes_entrypoint_17(PlayerState *self)
+{
+    f32 pos[3];
+    s32 id;
+
+    id = func_800B53A4(0x1E);
+    player_getCoords(self, pos);
+    func_800BABB8(id, pos, pos, 1.0f, D_80800B4C_bashoes);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_18.s")
 
