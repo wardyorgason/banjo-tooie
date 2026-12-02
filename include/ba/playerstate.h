@@ -610,7 +610,7 @@ typedef struct player_state_s {
     /* 0x114 */ BaUnknown114* unk114;
     u8 pad118[0x8];
     /* 0x120 */ struct bs_state_s *state;
-    u8 pad124[4];
+    /* 0x124 */ struct ba_unknown_124_s *unk124;
     /* 0x128 */ struct ba_stick_s *stick;
     u8 pad12C[0x8];
     /* 0x134 */ BaUnknown134* swim;
