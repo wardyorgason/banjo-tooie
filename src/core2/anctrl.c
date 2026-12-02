@@ -55,6 +55,9 @@ void func_8008C1E4(void *, f32);
 void func_8008C270(void *);
 s32 func_800E6A00(void);
 
+f32 func_8008C0D0(void *);
+void func_8008C1F0(void *, s32);
+f32 func_8008B2AC(AnimCtrl *);
 void func_8008C1D4(void *, s32);
 void func_8008C1DC(void *, s32);
 s32 func_8008C0C0(void *);
@@ -80,11 +83,72 @@ f32 func_8008A990(AnimCtrl *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AA0C.s")
+void func_8008AA0C(AnimCtrl *arg0) {
+    void *sp1C;
+    f32 t;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AAC0.s")
+    if (((AnCtrlW *)arg0)->unk18_6) {
+        sp1C = (void *)func_8008AEDC(arg0);
+        t = func_8008C0D0(sp1C);
+        if (t < 1.0f) {
+            t += func_8008A990(arg0) / ((AnCtrlW *)arg0)->unk10;
+            if (1.0f <= t) {
+                func_8008C1F0(sp1C, 1);
+                t = 1.0f;
+            }
+            func_8008C1E4(sp1C, t);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AB84.s")
+void func_8008AAC0(AnimCtrl *arg0) {
+    void *sp2C;
+    s32 pad[2];
+    f32 sp20;
+    f32 step;
+    f32 t;
+
+    sp2C = (void *)func_8008AEDC(arg0);
+    func_8008AA0C(arg0);
+    ((AnCtrlW *)arg0)->unk0 = func_8008C0C8(sp2C);
+    sp20 = func_8008A990(arg0);
+    step = sp20 / func_8008B2AC(arg0);
+    if (!((AnCtrlB *)arg0)->unk1B_7) {
+        step = -step;
+    }
+    t = ((AnCtrlW *)arg0)->unk0 + step;
+    if (t < 0.0f) {
+        t += 1.0f;
+    }
+    t -= (s32)t;
+    func_8008C1C0(sp2C, t);
+}
+
+void func_8008AB84(AnimCtrl *arg0) {
+    void *sp34;
+    s32 pad[4];
+    f32 sp20;
+    f32 step;
+    f32 t;
+    f32 range;
+    f32 frac;
+
+    sp34 = (void *)func_8008AEDC(arg0);
+    func_8008AA0C(arg0);
+    ((AnCtrlW *)arg0)->unk0 = func_8008C0C8(sp34);
+    sp20 = func_8008A990(arg0);
+    step = sp20 / func_8008B2AC(arg0);
+    if (!((AnCtrlB *)arg0)->unk1B_7) {
+        step = -step;
+    }
+    t = ((AnCtrlW *)arg0)->unk0 + step;
+    if (((AnCtrlW *)arg0)->unk8 <= t) {
+        range = ((AnCtrlW *)arg0)->unk8 - ((AnCtrlW *)arg0)->unk4;
+        frac = (t - ((AnCtrlW *)arg0)->unk4) / range;
+        t = ((AnCtrlW *)arg0)->unk4 + (frac - (s32)frac) * range;
+    }
+    func_8008C1C0(sp34, t);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AC4C.s")
 
