@@ -8,6 +8,9 @@
 #include "core2/1EDFED0.h"
 #include "core2/1EE27C0.h"
 
+s32 func_800F52B8(s32, Unk80132ED0 *);
+
+
 typedef struct {
     u8 pad0[0x10];
     u32 pad10_1 : 31;
@@ -32,7 +35,20 @@ s32 subaddieDll_entrypoint_1(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_3.s")
+s32 func_800CC338(f32 *, s32, s32);
+
+s32 subaddieDll_entrypoint_3(Actor *arg0) {
+    s32 r;
+    if (arg0->unk70_25 == 0 || arg0->unk70_4 == 0) {
+        return 0;
+    }
+    r = func_800CC338(arg0->position, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (r != -1) {
+        arg0->unk70_4 = r + 1;
+        return 1;
+    }
+    return 0;
+}
 
 void subaddieDll_entrypoint_4(Actor *arg0, u32 arg1) {
     if (arg1) {
@@ -42,7 +58,20 @@ void subaddieDll_entrypoint_4(Actor *arg0, u32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/Dll/subaddieDll_entrypoint_5.s")
+s32 subaddieDll_entrypoint_5(Actor *arg0, Unk80132ED0 *arg1) {
+    s32 idx;
+    if (arg1->unk24_22) {
+        return 0;
+    }
+    idx = arg1->unk18_5;
+    if (func_800F52B8(idx, arg0->unk0) != 0xB) {
+        return 0;
+    }
+    if (func_800F55D0(idx) != arg0->unk0) {
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800260_subaddieDll(arg0, arg1)
     Actor *arg0;
@@ -55,8 +84,6 @@ void func_80800260_subaddieDll(arg0, arg1)
     arg0->position[0] += f;
     arg0->position[2] += f;
 }
-
-s32 func_800F52B8(s32, Unk80132ED0 *);
 
 s32 subaddieDll_entrypoint_6(Actor *arg0, s32 arg1) {
     if (func_800F52B8(character_getActiveIndex(), arg0->unk0) != 0xB) {
