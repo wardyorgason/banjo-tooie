@@ -1,35 +1,130 @@
 #include "common.h"
+#include "ba/playerstate.h"
+#include "core2/1E75920.h"
+#include "core2/1EAF950.h"
+#include "core2/1EC8070.h"
+
+typedef struct {
+    u8 pad0[0x90];
+    u8 unk90;
+    u8 unk91;
+    u8 unk92;
+    u8 pad93;
+    s16 unk94;
+    u8 pad96[0x98 - 0x96];
+    f32 unk98;
+    u8 pad9C[0xA8 - 0x9C];
+    f32 unkA8;
+} BaSpline;
+
+void func_808000F4_bamovespline(PlayerState *, s32);
+void func_80800374_bamovespline(PlayerState *);
+void func_8080057C_bamovespline(PlayerState *);
+void func_800C810C(void *, f32, f32 *, f32 *);
+f32 func_800C82CC(void *, f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_80800000_bamovespline.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_808000F4_bamovespline.s")
+void func_808000F4_bamovespline(PlayerState *self, s32 arg1) {
+    switch (arg1) {
+    case 1:
+        ((BaSpline *)self->unkC8)->unk91 = 0;
+        ((BaSpline *)self->unkC8)->unk92 = 0;
+        ((BaSpline *)self->unkC8)->unkA8 = 0.0f;
+        break;
+    case 2:
+        break;
+    case 3:
+        player_getCoords(self, (f32 *)((u8 *)self->unkC8 + 0x9C));
+        break;
+    case 4:
+        break;
+    }
+    ((BaSpline *)self->unkC8)->unk90 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_0.s")
+void bamovespline_entrypoint_0(PlayerState *self, f32 arg1[3]) {
+    f32 sp20[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_1.s")
+    if (((BaSpline *)self->unkC8)->unk90 == 4) {
+        func_800C810C(func_800D7520(((BaSpline *)self->unkC8)->unk94), ((BaSpline *)self->unkC8)->unk98, arg1, sp20);
+    } else {
+        ml_vec3f_assign_value(arg1, 0.0f, 1.0f, 0.0f);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_2.s")
+s32 bamovespline_entrypoint_1(PlayerState *self, f32 arg1) {
+    void *p;
+    f32 sp28[3];
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_3.s")
+    if (((BaSpline *)self->unkC8)->unk90 != 4) {
+        return 0;
+    }
+    if (((BaSpline *)self->unkC8)->unkA8 >= 0.0f) {
+        return 0;
+    }
+    p = func_800D7520(((BaSpline *)self->unkC8)->unk94);
+    func_800C7A68(p, ((BaSpline *)self->unkC8)->unk98, (s32)sp28);
+    func_800C7A68(p, 0.0f, (s32)sp1C);
+    return ml_vec3f_distance_sq(sp28, sp1C) < arg1 * arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_4.s")
+s32 bamovespline_entrypoint_2(PlayerState *self) {
+    return ((BaSpline *)self->unkC8)->unk91;
+}
+
+s32 bamovespline_entrypoint_3(PlayerState *self) {
+    return ((BaSpline *)self->unkC8)->unk92;
+}
+
+s32 bamovespline_entrypoint_4(PlayerState *self) {
+    return ((BaSpline *)self->unkC8)->unk90 == 4;
+}
 
 void bamovespline_entrypoint_5(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_7.s")
+void bamovespline_entrypoint_6(PlayerState *self) {
+    ((BaSpline *)self->unkC8)->unk90 = 0;
+    func_808000F4_bamovespline(self, 1);
+}
+
+void bamovespline_entrypoint_7(PlayerState *self, s32 arg1) {
+    ((BaSpline *)self->unkC8)->unk94 = arg1;
+}
 
 void bamovespline_entrypoint_8(s32 arg0)
 {
     func_808000F4_bamovespline(arg0,0x2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_9.s")
+void bamovespline_entrypoint_9(PlayerState *self, f32 arg1) {
+    ((BaSpline *)self->unkC8)->unk98 = arg1;
+    func_808000F4_bamovespline(self, 4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_80800374_bamovespline.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_8080057C_bamovespline.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/bamovespline_entrypoint_10.s")
+void bamovespline_entrypoint_10(PlayerState *self) {
+    f32 sp2C[3];
+    s32 state;
+
+    state = ((BaSpline *)self->unkC8)->unk90;
+    switch (state) {
+    case 2:
+        player_getCoords(self, sp2C);
+        ((BaSpline *)self->unkC8)->unk98 = func_800C82CC(func_800D7520(((BaSpline *)self->unkC8)->unk94), sp2C);
+        func_808000F4_bamovespline(self, 3);
+        break;
+    case 3:
+        func_80800374_bamovespline(self);
+        break;
+    case 4:
+        func_8080057C_bamovespline(self);
+        break;
+    }
+}
