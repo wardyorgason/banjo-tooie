@@ -4,7 +4,9 @@
 typedef struct {
     s16 seq;
     s16 pad2;
-    s32 unk4[1];
+    s32 unk4[60];
+    s32 unkF4;
+    s32 unkF8;
 } ChAnimMem;
 
 typedef struct {
@@ -31,7 +33,12 @@ typedef struct {
 
 void _anseq_entrypoint_2(s16 *pSeqIndx, f32 duration, void *func_ptr, s32 arg3, s32 arg4);
 void _anseq_entrypoint_3(s16 *pSeqIndx, f32 duration, void *func_ptr, s32 arg3, s32 arg4, s32 arg5);
+void _anseq_entrypoint_0(s16 *pSeqIndx);
 void _anseq_entrypoint_5(s16 arg0);
+s16 _anseq_entrypoint_6(void);
+void _anseq_entrypoint_8(s16 *pSeqIndx, AnimCtrl *pAnCtl);
+s16 *_anseq_entrypoint_9(s16 arg0);
+void _inantab_entrypoint_4(s32 arg0, Unk80132ED0 *arg1, s16 *arg2, s16 arg3);
 void _chanim_entrypoint_0();
 void _chanim_entrypoint_1();
 void _chanim_entrypoint_2();
@@ -73,7 +80,22 @@ void chanim_entrypoint_6(Actor *arg0) {
     mem->seq = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anim/chanim_entrypoint_7.s")
+void chanim_entrypoint_7(Actor *arg0, s32 arg1) {
+    s32 i;
+    ChAnimMem *mem;
+
+    func_80100074(arg0, 0, sizeof(ChAnimMem));
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->seq = 0;
+    mem->unkF8 = 0;
+    mem->unkF4 = arg1;
+    for (i = 0; i < 60; i++) {
+        mem->unk4[i] = 0;
+    }
+    if (mem->unkF4) {
+        mem->seq = _anseq_entrypoint_6();
+    }
+}
 
 void chanim_entrypoint_8(Actor *arg0) {
     ChAnimMem *mem;
@@ -85,4 +107,22 @@ void chanim_entrypoint_8(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anim/chanim_entrypoint_9.s")
+void chanim_entrypoint_9(Actor *arg0) {
+    s32 state;
+    ChAnimMem *mem;
+    s16 *seq;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80104248(arg0) && mem->seq) {
+        seq = _anseq_entrypoint_9(mem->seq);
+        state = func_801022E4(arg0);
+        if (state != mem->unkF8) {
+            mem->unkF8 = state;
+            _anseq_entrypoint_0(seq);
+            if (mem->unkF4) {
+                _inantab_entrypoint_4(mem->unkF4, arg0->unk0, seq, state);
+            }
+        }
+        _anseq_entrypoint_8(seq, func_80104248(arg0));
+    }
+}
