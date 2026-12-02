@@ -110,4 +110,23 @@ void chblink_entrypoint_3(s16 arg0) {
     func_8001B754(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blink/chblink_entrypoint_4.s")
+typedef struct {
+    s32 unk0[2];
+    s32 unk8;
+} BlinkTarget;
+
+extern BlinkTarget D_80800580_chblink[];
+
+void chblink_entrypoint_4(s16 arg0) {
+    Blink *b;
+    s32 i;
+    s32 id;
+
+    b = (Blink *)func_8001B798(arg0);
+    for (i = 0; i < 2; i++) {
+        id = D_80800580_chblink[b->unk24].unk0[i];
+        if (id != -1) {
+            func_800DF744(id, ml_mapNormal_f(b->cur[0], 1.0f, D_80800580_chblink[b->unk24].unk8));
+        }
+    }
+}
