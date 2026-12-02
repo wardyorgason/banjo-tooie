@@ -149,7 +149,22 @@ void func_80107750(Actor *arg0, s32 arg1) {
     func_8010A624(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107784.s")
+s32 func_80107784(Actor *arg0, Unk1EE06E0Arg *arg1) {
+    if (!func_801073F8(arg0, arg1->unkA, 2)) {
+        func_801078DC(arg0, arg1->unk14);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0xFF && timer_reachedZero_dupe((f32 *)arg1)) {
+        arg0->unk64_24 = func_80102F74(arg0, 0x80000001);
+        if (!func_80102F74(arg0, 0x80000002)) {
+            actor_enableCollision(arg0);
+        }
+        if (func_80102F74(arg0, 0x800)) {
+            func_8010A63C(arg0);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_80107858(Actor *arg0, Unk1EE06E0Arg *arg1) {
     if (!func_801073F8(arg0, arg1->unkA, 2)) {
