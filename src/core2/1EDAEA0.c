@@ -7,6 +7,14 @@ f32* func_801027F4(Actor*);
 s32 func_801015D0(Actor*);
 f32 *func_80101918(f32);
 
+void func_800DF470(s32);
+s32 func_800D2F20(void);
+
+typedef struct {
+    u8 pad0[0x10];
+    u32 unk10;
+} Local80101970;
+
 extern s32 D_80135A90;
 extern s16 D_80135A94;
 extern f32 D_801243E0[];
@@ -77,7 +85,22 @@ void func_80101934(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101970.s")
+void func_80101970(Actor *arg0) {
+    ActorData *data;
+    f32 f;
+
+    func_800DF470(arg0->unk70_20);
+    data = actor_getActorData(arg0);
+    f = data->unk1A;
+    if (f != 0.0f) {
+        func_800DF428(f);
+    } else if (!(((Local80101970 *)arg0->unk0)->unk10 & 1)) {
+        func_800DF428(func_800EA068(0x200) ? 29999.0f : (f32)func_800D2F20());
+    }
+    if (arg0->unk94_30) {
+        func_800DF440(0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_80101A50.s")
 
