@@ -1,5 +1,19 @@
 #include "core2/1ECD170.h"
 
+typedef struct {
+    s32 unk0;
+    s32 (*unk4)(void);
+} Struct_1ECD170_D_801235D0;
+
+extern Struct_1ECD170_D_801235D0 D_801235D0[];
+
+void func_8009CD70(PlayerState *, f32 *);
+void func_8010F9C0(s32, s32);
+void func_800A4030(PlayerState *);
+void func_800A380C(PlayerState *);
+void func_8009BFBC(PlayerState *);
+void func_800F44DC(PlayerState *, s32);
+
 void player_destroy(PlayerState* self)
 {
     func_80098E64(self);
@@ -54,11 +68,39 @@ s32 func_800F3930(PlayerState* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3A78.s")
+s32 func_800F3A78(PlayerState *self, s32 arg1, s32 arg2) {
+    s32 sp24;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3B3C.s")
+    if (!func_800F3930(self, arg1, arg2)) {
+        return 0;
+    }
+    if (func_8009E674(self, 0x8000)) {
+        return 0;
+    }
+    sp24 = func_800F38A8(self, arg2);
+    if (bastick_distance(self) != 0.0f && !sp24) {
+        return 0;
+    }
+    if (!func_800F5FA8(self->unk184)) {
+        return 0;
+    }
+    if (func_800A9C98()) {
+        return 0;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3B90.s")
+f32 func_800F3B3C(PlayerState *self, f32 *arg1, s32 arg2) {
+    s32 *sp1C;
+
+    func_8009E154(self, arg2, arg1);
+    func_8008E9B8(self, (s32 *)&sp1C);
+    return sp1C[arg2];
+}
+
+f32 func_800F3B90(PlayerState *self, f32 *arg1) {
+    return func_800F3B3C(self, arg1, 0);
+}
 
 void player_getCoords_Dupe(PlayerState* self, f32* arg1)
 {
@@ -67,27 +109,117 @@ void player_getCoords_Dupe(PlayerState* self, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3BD0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3E84.s")
+void func_800F3E84(PlayerState *self, f32 *arg1) {
+    arg1[0] = func_8009BFCC(self);
+    arg1[1] = yaw_get(self);
+    arg1[2] = baroll_get(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F3ED0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F40EC.s")
+s32 func_800F40EC(PlayerState *self) {
+    s32 state;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F4200.s")
+    state = bs_getCurrentState(self);
+    if (player_getTransformation(self) == 0xC) {
+        if (!func_80096544(self)) {
+            return 0;
+        }
+        if (player_getWaterHeight(self) - player_getGroundHeight(self) < 50.0f) {
+            return 0;
+        }
+    }
+    if (func_8009CA70(self, state, 1) || func_8009CA70(self, state, 0x40000)) {
+        return 1;
+    }
+    if (state == 5) {
+        if (_bsjump_entrypoint_16(self)) {
+            return 1;
+        }
+        return 0;
+    }
+    if (func_8009CA70(self, state, 2)) {
+        return 2;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F4244.s")
+void func_800F4200(PlayerState *self, f32 *arg1) {
+    f32 sp24[3];
+    f32 sp18[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F424C.s")
+    player_getCoords(self, sp24);
+    func_8009C1CC(self, sp18);
+    ml_vec3f_sum(arg1, sp24, sp18);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F4354.s")
+s32 func_800F4244(PlayerState *self) {
+    return self->unk17C;
+}
+
+s32 func_800F424C(PlayerState *self) {
+    s32 idx;
+    s32 r;
+    s32 t;
+
+    if (!self->unk17C) {
+        return 0;
+    }
+    if (func_8009E674(self, 4)) {
+        return 0;
+    }
+    if (func_8009E674(self, 0x2000)) {
+        return 0;
+    }
+    if (func_8008E124(self)) {
+        return 0;
+    }
+    if (!func_8008E974(self)) {
+        return 0;
+    }
+    if (func_800F8004(self->unk184)) {
+        return 0;
+    }
+    if (!func_8008DAA8(self)) {
+        idx = character_getActiveIndex();
+        if (idx != -1) {
+            t = character_getTransform(idx) == 0x11;
+            r = func_800F6D24(idx);
+            if (t && r) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+
+s32 func_800F4354(s32 arg0) {
+    if (D_801235D0[arg0].unk0 >= 0) {
+        return D_801235D0[arg0].unk0;
+    }
+    D_801235D0[arg0].unk0 = D_801235D0[arg0].unk4();
+    return D_801235D0[arg0].unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F43A8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F44DC.s")
+void func_800F44DC(PlayerState *self, s32 arg1) {
+    self->unk17C = arg1;
+    func_8010F9C0(func_800A4C88(self), (arg1) ? 2 : 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F4524.s")
+void func_800F4524(PlayerState *self, s32 arg1) {
+    self->unk180 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F452C.s")
+void func_800F452C(PlayerState *self, f32 *arg1) {
+    func_8009C0BC(self, arg1);
+    func_80095C94(self);
+    func_800A10A0(self);
+    func_800A4030(self);
+    func_800A4B08(self);
+    func_800A380C(self);
+}
 
 void func_800F457C(PlayerState* arg0, s32 arg1)
 {
@@ -98,11 +230,28 @@ void func_800F457C(PlayerState* arg0, s32 arg1)
 	func_8009CCFC(arg0,arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F45B0.s")
+void func_800F45B0(PlayerState *self, s32 arg1, f32 *arg2) {
+    func_8009CCFC(self, arg1);
+    func_8009CD70(self, arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F45E0.s")
+void func_800F45E0(PlayerState *self, f32 *arg1) {
+    func_8009BF5C(self, arg1[0]);
+    yaw_setIdeal(self, arg1[1]);
+    baroll_setIdeal(self, arg1[2]);
+    func_8009BFBC(self);
+    yaw_applyIdeal(self);
+    baroll_applyIdeal(self);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F4648.s")
+void func_800F4648(PlayerState *self, f32 *arg1) {
+    f32 sp24[3];
+    f32 sp18[3];
+
+    player_getCoords(self, sp24);
+    ml_getdiff_vec3f(sp18, arg1, sp24);
+    func_8009C1F8(self, sp18);
+}
 
 void func_800F468C(PlayerState* self)
 {
