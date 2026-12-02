@@ -5,6 +5,8 @@
 #include "core2/1EC3810.h"
 #include "core2/1ECA640.h"
 #include "core2/1ED4E30.h"
+#include "core2/1EB45C0.h"
+#include "core2/1ECE0B0.h"
 
 typedef struct {
     /* 0x00 */ f32 unk0;
@@ -24,7 +26,12 @@ typedef struct {
 } Struct1EA78C0; /* size 0x20 */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
     /* 0x0C */ u8 unkC;
     /* 0x0D */ u8 padD[7];
     /* 0x14 */ f32 unk14;
@@ -52,6 +59,13 @@ typedef struct {
 extern Struct8011AA30 D_8011AA30[];
 
 typedef struct {
+    /* 0x0 */ u16 unk0;
+    /* 0x2 */ u16 unk2;
+} Struct8011AA10;
+
+extern Struct8011AA10 D_8011AA10[];
+
+typedef struct {
     /* 0x00 */ f32 unk0;
     /* 0x04 */ u8 pad4[0x10];
 } Struct8011AA80; /* size 0x14 */
@@ -73,6 +87,8 @@ f32 func_800CEF00(s32 arg0);
 void func_800CE3F4(Struct1EA78C0* arg0, s32 arg1);
 void func_800CE438(Struct1EA78C0* arg0, s32 arg1);
 void func_800CE49C(Struct1EA78C0* arg0, s32 arg1, s32 arg2);
+void func_800CE980(s32 arg0, f32 arg1, s32 arg2);
+s32 func_800CE59C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_800CF01C(void);
 void func_800CF190(void);
 s32 func_800CF580(void);
@@ -271,7 +287,16 @@ s32 func_800CEB80(s32 arg0, s32 arg1)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEBD8.s")
+void func_800CEBD8(s32 arg0, s32 arg1)
+{
+    s32 idx = character_getActiveIndex();
+
+    if (arg1 && func_800CE59C(arg0, func_800DB9B0(), func_800F6D24(idx), func_800F8004(idx), func_800F68B8(idx))) {
+        func_800CE3F4(func_800CE3E0(arg0), arg0);
+        return;
+    }
+    func_800D284C(D_8011AA30[arg0].unk0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEC94.s")
 
