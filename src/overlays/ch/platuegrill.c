@@ -13,7 +13,7 @@ void _chdoormake_entrypoint_9(Actor *, s32, s32, s32);
 void func_80800000_chplatuegrill(Actor *this) {
     _chdoormake_entrypoint_3(this, this->rotation[1], 90.0f, func_80103EF4(this) * 1.1f, 1, 0x3EA);
     _chdoormake_entrypoint_5(this, 2.0f);
-    _chdoormake_entrypoint_6(this, 0x40800000);
+    _chdoormake_entrypoint_6(this, 4.0f);
     _chdoormake_entrypoint_8(this, 2);
     _chdoormake_entrypoint_9(this, 0, 0x10, 0x10);
 }
