@@ -8,6 +8,18 @@ s32 func_801015D0(Actor*);
 f32 *func_80101918(f32);
 
 void func_800DF470(s32);
+void *_subaddieskeleton_entrypoint_4(Actor *);
+void _suexpression_entrypoint_11(s32, Actor *);
+void _suexpression_entrypoint_19(s32, Actor *);
+void func_8008C200(s16, void *, s32);
+s32 func_8008C27C(s32);
+void func_800ADD80(s16, void *);
+void func_800DF7E8(u8);
+void func_800DF818(s32);
+s32 func_80103CDC(Actor *, s32);
+void func_80103D48(Actor *);
+s32 func_80103D70(Actor *);
+void func_80101934(Actor *);
 s32 func_800D2F20(void);
 
 typedef struct {
@@ -42,7 +54,65 @@ void func_801015BC(void) {
 void func_801015C8(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDAEA0/func_801015D0.s")
+s32 func_801015D0(Actor *arg0) {
+    s32 pad;
+    Unk80132ED0 *sp38;
+    s32 sp34;
+    s32 sp30;
+    AnimCtrl *anim;
+    void *sp28;
+    AnimCtrl *sp24;
+    u8 tmp;
+    s32 ret;
+
+    sp30 = func_801039E4(arg0->unk0);
+    func_80103D48(arg0);
+    anim = func_80104248(arg0);
+    if (anim != NULL) {
+        if (!arg0->unk7C_12) {
+            func_8008B304(anim);
+        }
+        func_800DF41C(func_8008C27C(func_8008AEDC(anim)));
+    }
+    sp38 = arg0->unk0;
+    sp34 = _suexpression_entrypoint_20(arg0);
+    if (sp34 != 0) {
+        _suexpression_entrypoint_19(sp34, arg0);
+    }
+    if (sp38->unk10 != 0) {
+        sp24 = func_80104248(arg0);
+        sp28 = func_800B27E0((void *)sp30);
+        event_sendToActor(arg0, 0x9C, sp30);
+        if (sp24 != NULL) {
+            if (sp28 != NULL) {
+                if (!arg0->unk7C_12) {
+                    func_8008C200(sp38->unk10, sp28, func_8008AEDC(sp24));
+                }
+                func_800DF72C(func_800AE080(sp38->unk10));
+            }
+        } else if (sp28 != NULL) {
+            func_800ADD80(sp38->unk10, sp28);
+        }
+    }
+    if (sp34 != 0) {
+        _suexpression_entrypoint_11(sp34, arg0);
+    }
+    func_800DF410(arg0->alpha);
+    func_800DF830(arg0->unk7A_14);
+    func_800DF738(_subaddieskeleton_entrypoint_4(arg0));
+    if (arg0->unk70_24 || arg0->unk70_21) {
+        func_800DF818(func_80103CDC(arg0, sp30));
+    }
+    func_80106A98(arg0, (void *)sp30);
+    func_80101934(arg0);
+    tmp = func_800D731C(arg0->unk0->unk14);
+    if (tmp != 0) {
+        func_800DF7E8(tmp);
+    }
+    ret = func_80103D70(arg0);
+    arg0->unk7C_12 = 1;
+    return ret;
+}
 
 s32 func_801017D0(Actor* arg0)
 {
