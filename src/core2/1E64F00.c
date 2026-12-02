@@ -8,11 +8,14 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     s16 unkE;
-    u8 pad10[0xA];
+    s32 unk10;
+    f32 unk14;
+    s16 unk18;
     u8 unk1A;
     u8 unk1B;
     u8 unk1C;
     u8 unk1D;
+    u8 unk1E;
 } Struct_8008C124;
 
 typedef struct {
@@ -38,6 +41,9 @@ s32 func_8008BC6C(Struct_8008C124 *, s32);
 s32 func_8008BCEC(Struct_8008C124 *, s32);
 s32 func_8008BD1C(Struct_8008C124 *);
 void func_800AE290(s16, s32, s32);
+void func_800E0170(void *, s32, s32, s32);
+void func_800DFD64(s32, s32, s32, f32);
+s32 func_8008BD3C(Struct_8008C124 *);
 void func_800DFCC0(s16);
 void func_8008BD94(Struct_8008C124 *);
 void func_8008BEB4(Struct_8008C124 *);
@@ -171,14 +177,45 @@ s32 func_8008BD3C(Struct_8008C124 *arg0) {
     return func_8008BCEC(arg0, arg0->unk8 ? 0 : 1);
 }
 
-void func_8008BD74(s32 arg0)
+s32 func_8008BD74(s32 arg0)
 {
-    func_8008BCEC(arg0,0x2);
+    return func_8008BCEC(arg0,0x2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008BD94.s")
+void func_8008BD94(Struct_8008C124 *arg0) {
+    if (arg0->unk1B == 1 && func_8008BC94(arg0)) {
+        arg0->unk8 = arg0->unk8 ? 0 : 1;
+    }
+    arg0->unk1B = 0;
+    if (arg0->unk14 < 1.0f && func_8008BCB4(arg0)) {
+        func_800E0170(asset_load(arg0->unk18), arg0->unk10, arg0->unk1E, func_8008BD1C(arg0));
+        func_800DFD64(func_8008BD1C(arg0), func_8008BD3C(arg0), func_8008BD1C(arg0), arg0->unk14);
+    } else {
+        func_800E0170(asset_load(arg0->unk18), arg0->unk10, arg0->unk1E, func_8008BD1C(arg0));
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008BEB4.s")
+void func_8008BEB4(Struct_8008C124 *arg0) {
+    if (arg0->unk1B == 1 && arg0->unk1D == 0) {
+        if (func_8008BC94(arg0)) {
+            arg0->unk8 = arg0->unk8 ? 0 : 1;
+            func_8008BC4C((s32)arg0);
+        }
+    } else if (arg0->unk1B == 2) {
+        func_8008BC2C(arg0);
+    }
+    arg0->unk1B = 0;
+    if ((arg0->unk14 < 1.0f || arg0->unk1A) && func_8008BCB4(arg0) && arg0->unk1D == 0) {
+        arg0->unk1A = 0;
+        func_800E0170(asset_load(arg0->unk18), arg0->unk10, arg0->unk1E, func_8008BD74((s32)arg0));
+        func_800DFD64(func_8008BD1C(arg0), func_8008BD3C(arg0), func_8008BD74((s32)arg0), arg0->unk14);
+    } else {
+        func_800E0170(asset_load(arg0->unk18), arg0->unk10, arg0->unk1E, func_8008BD1C(arg0));
+        if (arg0->unk1D && arg0->unk18) {
+            arg0->unk1D = 0;
+        }
+    }
+}
 
 void func_8008C038(Struct_8008C124 *arg0) {
     if (arg0->unk1C == 1) {
