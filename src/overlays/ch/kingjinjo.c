@@ -30,18 +30,26 @@ void _capod_entrypoint_7(s32, s32);
 void _capod_entrypoint_8(s32);
 s32 _subaddiedialog_entrypoint_7(Actor *, f32 *, s32 *);
 s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+void _gcdialogcamera_entrypoint_4(f32 *);
+void _gcdialogcamera_entrypoint_5(f32 *);
 void _gcdialogcamera_entrypoint_8(void);
 s32 _glcutDll_entrypoint_20(void);
 void func_800DF744(s32, s32);
 void func_80101870(Actor *, void *);
 void func_80102424(Actor *, s32);
 s32 flag_getValue(s32);
+s32 func_801022E4(Actor *);
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_translateAngleDist(f32 *, f32, f32);
 void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, void *, void *);
 void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 void ml_vec3f_apply_scale(f32 *, f32);
 void ml_vec3f_add(f32 *, f32 *);
 void _sudeflect_entrypoint_2(f32 *, f32 *, s32);
 
+extern f32 D_808012A0_chkingjinjo[];
+extern f32 D_808012B0_chkingjinjo[];
 extern f32 D_808012C0_chkingjinjo[];
 extern f32 D_808012D0_chkingjinjo[];
 extern f32 D_808012DC_chkingjinjo[];
@@ -67,7 +75,22 @@ void func_80800AE4_chkingjinjo(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800B28_chkingjinjo.s")
+void func_80800B28_chkingjinjo(Actor *arg0)
+{
+    f32 sp24[3];
+
+    if (func_801022E4(arg0) == 0x3A9) {
+        ml_vec3f_copy(sp24, arg0->position);
+        ml_translateAngleDist(sp24, arg0->rotation[1], -50.0f);
+        _gcdialogcamera_entrypoint_3(D_808012A0_chkingjinjo, arg0->scale);
+        _gcdialogcamera_entrypoint_4(sp24);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+    } else {
+        _gcdialogcamera_entrypoint_3(D_808012B0_chkingjinjo, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+    }
+}
 
 s32 func_80800BBC_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
 {
@@ -103,9 +126,6 @@ void func_80800C60_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
         return;
     }
 }
-
-void func_80800D80_chkingjinjo(Actor *);
-void func_80800E58_chkingjinjo(Actor *);
 
 void func_80800CFC_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
 {
