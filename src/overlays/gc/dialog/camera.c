@@ -18,15 +18,17 @@ u32 character_getActiveIndex(void);
 void func_8080015C_gcdialogcamera(s32);
 void gcdialogcamera_entrypoint_7(s32, f32 *);
 s32 _capod_entrypoint_4(void);
-void _capod_entrypoint_0(s32, s32, s32);
+s32 _capod_entrypoint_0(s32, s32, s32);
 void _capod_entrypoint_3(s32);
 void _capod_entrypoint_5(s32);
 void _capod_entrypoint_7(s32, s32);
 void func_800F5DC8(s32, f32 *);
 
 typedef struct {
-    u8 pad0[0x168];
+    u8 pad0[0x167];
+    u8 unk167;
     s32 unk168;
+    s32 unk16C;
 } Unk80800100_gcdialogcamera;
 
 void func_80800000_gcdialogcamera(s32 arg0, s32 *arg1, s32 *arg2)
@@ -205,4 +207,40 @@ void gcdialogcamera_entrypoint_9(s32 arg0, s32 arg1, s32 arg2)
     _capod_entrypoint_7(arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/camera/gcdialogcamera_entrypoint_10.s")
+void gcdialogcamera_entrypoint_10(Unk80800100_gcdialogcamera *arg0, s32 arg1, s32 arg2)
+{
+    s32 sp24;
+    s32 sp20;
+
+    func_80800000_gcdialogcamera(arg1, &sp24, &sp20);
+    if (arg0->unk167 == 0)
+    {
+        return;
+    }
+    if (func_8080003C_gcdialogcamera((Unk8080003C_gcdialogcamera *)arg0->unk168, arg0->unk16C))
+    {
+        switch (_capod_entrypoint_4())
+        {
+            case -1:
+                func_80800620_gcdialogcamera(arg2);
+            case 6:
+                gcdialogcamera_entrypoint_9(arg0->unk168, sp24, sp20);
+                break;
+            default:
+                switch (_capod_entrypoint_0(0x57, (sp20 << 16) | sp24, arg0->unk168))
+                {
+                    case 0:
+                    case 1:
+                        break;
+                    case 2:
+                        gcdialogcamera_entrypoint_9(arg0->unk168, sp24, sp20);
+                        break;
+                }
+                break;
+        }
+    }
+    else if (_capod_entrypoint_4() == 6)
+    {
+        gcdialogcamera_entrypoint_9(arg0->unk168, sp24, sp20);
+    }
+}
