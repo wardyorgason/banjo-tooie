@@ -9,7 +9,22 @@ ActorData* chjadestatue_entrypoint_0()
 {
     return &D_80800310_chjadestatue;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jadestatue/func_8080000C_chjadestatue.s")
+void func_80102FDC(Actor *, f32);
+
+void func_8080000C_chjadestatue(Actor *arg0)
+{
+    s32 collected;
+    s32 count;
+
+    func_80102FDC(arg0, 0.75f);
+    collected = collectable_isCollected(arg0->unk74_7 - 0x32, 5);
+    count = func_800D035C(5);
+    if (collected || count >= 0x14) {
+        func_800FFA88(arg0->unk0);
+    }
+    arg0->unk64_20 = 0;
+    actor_setCollision(arg0, !flag_getValue(0x680));
+}
 
 void func_80800098_chjadestatue(Actor* arg0) {
 	arg0->rotation[1] -= time_getDelta() * 120.0f;
