@@ -11,7 +11,10 @@ typedef struct {
     s8 unk27;
     s8 unk28;
     u8 pad29;
-    s8 unk2A[10];
+    s8 unk2A[7];
+    u8 unk31;
+    u8 unk32;
+    u8 pad33;
     s16 unk34;
 } SuQuizState;
 
@@ -36,6 +39,10 @@ void func_800C3F48(u32);
 
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void heap_free(void* mem);
+void* heap_alloc(s32 size);
+void rare_memset(void* dst, u8 value, int length);
+s32 _gcstatusDll_entrypoint_11(void);
+void suquiz_entrypoint_21(s32 arg0, s32 arg1);
 int rand_percentChance(f32);
 Actor* func_80108474(u32, f32*, s32);
 void _glcutDll_entrypoint_6(u32, u32);
@@ -61,7 +68,33 @@ s32 func_808000C4_suquiz(s32 arg0) {
     return sp18[1] == 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_0.s")
+void suquiz_entrypoint_0(void) {
+    flag_setValueTrue(0x6B6);
+    if (D_80127614 == NULL) {
+        D_80127614 = heap_alloc(sizeof(SuQuizState));
+    }
+    rare_memset(D_80127614, 0, sizeof(SuQuizState));
+    if (func_800D3948()) {
+        suquiz_entrypoint_21(3, 0);
+        suquiz_entrypoint_21(4, 1);
+        suquiz_entrypoint_21(5, (_gcstatusDll_entrypoint_11() < 3) ? -1 : 2);
+        suquiz_entrypoint_21(6, (_gcstatusDll_entrypoint_11() < 4) ? -1 : 3);
+    } else {
+        suquiz_entrypoint_21(0, -1);
+        suquiz_entrypoint_21(1, -1);
+        suquiz_entrypoint_21(2, 0);
+        if (rand_percentChance(0.5f)) {
+            D_80127614->unk31 = 0;
+        } else {
+            D_80127614->unk31 = 1;
+        }
+        if (D_80127614->unk31 == 0) {
+            D_80127614->unk32 = 1;
+        } else {
+            D_80127614->unk32 = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_1.s")
 
