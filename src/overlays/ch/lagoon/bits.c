@@ -168,34 +168,7 @@ void func_808005D0_chlagoonbits(Actor *arg0, s32 arg1)
     }
 }
 
-s32 func_80800658_chlagoonbits(Actor *arg0, s32 arg1, s32 arg2)
-{
-    Actor *actor;
-
-    switch (arg1) {
-        case 0x40:
-            func_80800730_chlagoonbits(arg0, arg2);
-            return 1;
-        case 0x3D:
-            func_808005D0_chlagoonbits(arg0, arg2);
-            return 1;
-        case 0x90:
-            actor = func_80106790(func_80101080());
-            switch (arg2) {
-                case 0x761:
-                    _chexploder_entrypoint_6(actor, 500.0f, 600.0f);
-                    _chexploder_entrypoint_7(actor, -500.0f, -400.0f);
-                    break;
-                case 0x786:
-                    _chexploder_entrypoint_12(actor, 0x32);
-                    break;
-            }
-            break;
-        default:
-            return 0;
-    }
-    return 1;
-}
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_80800658_chlagoonbits.s")
 
 void func_80800730_chlagoonbits(Actor *arg0, s32 arg1)
 {
