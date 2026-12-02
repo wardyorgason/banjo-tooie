@@ -11,6 +11,12 @@ typedef struct {
 extern Struct_8012C960 *D_8012C960;
 extern void *D_8012C844;
 extern f32 D_8012C948;
+extern f32 *D_8012C94C;
+
+typedef struct {
+    f32 scale;
+    f32 *pos;
+} Struct_8012C948;
 
 typedef struct {
     u8 pad0[8];
@@ -25,7 +31,13 @@ void func_800DC580(f32 *arg0, f32 *arg1) {
     arg0[2] = arg1[2] * D_8012C948;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC5BC.s")
+void func_800DC5BC(f32 *arg0, f32 *arg1) {
+    Struct_8012C948 *t = (Struct_8012C948 *)&D_8012C948;
+
+    arg0[0] = arg1[0] * t->scale + t->pos[0];
+    arg0[1] = arg1[1] * t->scale + t->pos[1];
+    arg0[2] = arg1[2] * t->scale + t->pos[2];
+}
 
 void func_800DC61C(s32 arg0, s32 arg1) {
 }
@@ -81,7 +93,15 @@ void func_800DD4AC(Gfx **gfx, Struct_800DD024 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD504.s")
+void func_800DD504(Gfx **gfx, Struct_800DD024 *arg1) {
+    f32 sp18[4];
+
+    if (D_8012C844) {
+        ml_getScaledVec3f(sp18, arg1->unkC, D_8012C948);
+        ml_vec3f_add(sp18, D_8012C94C);
+        func_800DC028(D_8012C844, arg1->unk8, sp18);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD56C.s")
 
@@ -272,7 +292,26 @@ void func_800DF580(s32 *arg0, s32 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF5D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF660.s")
+extern s32 D_8012C838;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 unk8;
+    u8 unk9;
+} Struct_8012CA08;
+extern Struct_8012CA08 D_8012CA08;
+
+void func_800DF660(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg1 == 0 && arg2 == 0) {
+        D_8012C838 = 0;
+    } else {
+        D_8012C838 = 1;
+        D_8012CA08.unk0 = arg1;
+        D_8012CA08.unk4 = arg2;
+        D_8012CA08.unk9 = arg0;
+        func_800DF410(arg3);
+    }
+}
 
 void func_800DF6BC(s32 arg0, s32 arg1) {
     s32 v;
