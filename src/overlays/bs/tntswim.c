@@ -138,7 +138,40 @@ void func_8080042C_bstntswim(s32 arg0) {
     baphysics_set_target_horizontal_velocity(arg0, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_8080049C_bstntswim.s")
+s32 anctrl_isAt(s32, f32);
+void func_8009DE74(s32, s32, f32, f32);
+void func_8009DEC0(s32, s32, f32, f32, s32, s32);
+
+void func_8080049C_bstntswim(s32 arg0) {
+    s32 sp2C;
+    s32 sp28;
+
+    sp2C = 0;
+    sp28 = baanim_getAnimCtrlPtr(arg0);
+    if (!func_8001210C(7) && (rand_f() < 0.5f)) {
+        func_8009FC34(arg0, 1);
+    }
+    if (!func_8001210C(7) && (rand_f() < 0.5f)) {
+        func_80800000_bstntswim(arg0);
+    }
+    if (anctrl_isAt(sp28, 0.01f)) {
+        func_8009DEC0(arg0, 0x46F, 0.85f, 1.15f, 16000, 16000);
+    }
+    if (bastick_getZone(arg0) == 1) {
+        sp2C = 0x110;
+    }
+    if (!player_inWater(arg0)) {
+        sp2C = 0x10C;
+    }
+    if (_bstnt_entrypoint_8(arg0)) {
+        sp2C = 0x10E;
+    }
+    if (player_atWaterSurface(arg0) && bakey_pressed(arg0, 8)) {
+        sp2C = 0x107;
+    }
+    _bstnt_entrypoint_4(arg0);
+    bs_setState(arg0, sp2C);
+}
 
 void func_808005FC_bstntswim()
 {
@@ -163,7 +196,40 @@ void func_80800630_bstntswim(s32 arg0) {
     baphysics_set_type(arg0, 2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/tntswim/func_808006E4_bstntswim.s")
+void func_808006E4_bstntswim(s32 arg0) {
+    s32 sp24;
+    s32 sp20;
+
+    sp24 = 0;
+    sp20 = baanim_getAnimCtrlPtr(arg0);
+    if (anctrl_isAt(sp20, 0.38f)) {
+        func_8009FD24(arg0, 1);
+    }
+    if (anctrl_isAt(sp20, 0.88f)) {
+        func_8009FD24(arg0, 0);
+    }
+    if (anctrl_isAt(sp20, 0.2f)) {
+        func_8009DE74(arg0, 0x40C, 0.9f, 1.1f);
+    }
+    if (anctrl_isAt(sp20, 0.7f)) {
+        func_8009DE74(arg0, 0x40C, 0.9f, 1.1f);
+    }
+    func_808000B0_bstntswim(arg0);
+    if (bastick_getZone(arg0) == 0) {
+        sp24 = 0x10F;
+    }
+    if (!player_inWater(arg0)) {
+        sp24 = 0x10C;
+    }
+    if (_bstnt_entrypoint_8(arg0)) {
+        sp24 = 0x10E;
+    }
+    if (player_atWaterSurface(arg0) && bakey_pressed(arg0, 8)) {
+        sp24 = 0x107;
+    }
+    _bstnt_entrypoint_4(arg0);
+    bs_setState(arg0, sp24);
+}
 
 void func_80800830_bstntswim()
 {
