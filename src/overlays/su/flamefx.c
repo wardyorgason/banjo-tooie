@@ -1,6 +1,16 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_0.s")
+extern void *actor_getAdditionalMem(void *, void *);
+extern void func_80100074(void *, void *, s32);
+
+void suflamefx_entrypoint_0(void *arg0, void *arg1, s32 arg2, s16 arg3) {
+    void *temp_v0;
+
+    func_80100074(arg0, arg1, (arg2 * 0x30) + 0x20);
+    temp_v0 = actor_getAdditionalMem(arg0, arg1);
+    *(s16 *)((u8 *)temp_v0 + 0x18) = arg3;
+    *((u8 *)temp_v0 + 0x1B) = (s8)arg2;
+}
 
 extern void func_80100074(void *, void *, s32);
 
