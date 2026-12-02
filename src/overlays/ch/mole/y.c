@@ -1,4 +1,6 @@
 #include "common.h"
+#include "su/expression.h"
+#include "core2/1ED8C80.h"
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/func_80800000_chmoley.s")
 
@@ -15,9 +17,21 @@ void func_8080088C_chmoley(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/func_808008C0_chmoley.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/chmoley_entrypoint_0.s")
+void func_808008C0_chmoley(Actor* arg0)
+{
+    arg0->scale = 0.5f;
+    _suexpression_entrypoint_7(arg0, 1, 0x6F);
+    _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 0.0f, 0.0f);
+}
+
+
+extern void _chmoley_entrypoint_0(Actor*, s32);
+void chmoley_entrypoint_0(Actor* arg0, s32 arg1)
+{
+    arg0->unk79_4 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/chmoley_entrypoint_1.s")
 
