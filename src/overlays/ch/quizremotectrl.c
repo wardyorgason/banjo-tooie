@@ -28,22 +28,7 @@ void func_80800000_chquizremotectrl(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_80800068_chquizremotectrl.s")
 
-void func_8080012C_chquizremotectrl(Actor *arg0)
-{
-    s32 v;
-
-    v = _suquiz_entrypoint_26((s32)arg0);
-    switch (func_800A5854(v)) {
-        case 5:
-        case 6:
-            _capod_entrypoint_13(arg0->unk0, NULL, 0, 0x834);
-            break;
-        case 2:
-            _capod_entrypoint_21(arg0->unk0, NULL, 0, 0x814);
-            break;
-    }
-    func_80800000_chquizremotectrl(arg0, 0);
-}
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_8080012C_chquizremotectrl.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_808001BC_chquizremotectrl.s")
 

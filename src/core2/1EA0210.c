@@ -33,9 +33,9 @@ f32 func_800C6920(s32 a0, f32 a1, f32 a2, s32 a3)
 
 s32 func_800C696C(f32 *a0, f32 a1, f32 a2, s32 a3, f32 *out)
 {
-    f32 v3[3];
-    f32 v2[3];
     f32 v1[3];
+    f32 v2[3];
+    f32 v3[3];
 
     ml_vec3f_copy(v1, a0);
     v1[1] += a1;
@@ -93,8 +93,6 @@ s32 func_800C6A7C(s32 a0, s32 a1, s32 a2, s32 a3)
                 } else {
                     D_8012AA40.unk84 = 0;
                 }
-            }
-            if (res != 0) {
                 ret = res;
             }
         }
