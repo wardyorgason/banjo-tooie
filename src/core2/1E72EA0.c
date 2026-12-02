@@ -12,6 +12,7 @@ f32 yaw_get(PlayerState *self);
 void player_getCoords(PlayerState *, f32[3]);
 void func_800A34AC(PlayerState *, f32[3]);
 void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_clear(f32[3]);
 
 s32 func_800995B0(void) {
     return sizeof(BaUnknownC0);
@@ -31,7 +32,21 @@ s32 func_800996E0(PlayerState *self)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099730.s")
+void func_80099730(PlayerState *self, s32 arg1)
+{
+    func_8009AD20(self, 0xD);
+    func_800995B8(self, 2);
+    if (arg1) {
+        func_800996E0(self);
+    } else {
+        player_affectCurrentHealth(self, -1);
+    }
+    if (player_getCurrentHealth(self)) {
+        _badata_entrypoint_26(self);
+    } else {
+        _badata_entrypoint_20(self);
+    }
+}
 
 void func_800997BC(PlayerState *self)
 {
@@ -102,7 +117,17 @@ void func_80099B54(PlayerState *self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_8009AB78.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_8009AC6C.s")
+void func_8009AC6C(PlayerState *self)
+{
+    s32 i;
+
+    self->unkC0->unk18 = 0;
+    self->unkC0->unk14 = NULL;
+    ml_vec3f_clear(self->unkC0->unk8);
+    for (i = 0; i < 5; i++) {
+        self->unkC0->unk28[i].unk24 = 0;
+    }
+}
 
 void func_8009ACF4(PlayerState* arg0, f32 arg1) {
     arg0->unkC0->unk0 = arg1;

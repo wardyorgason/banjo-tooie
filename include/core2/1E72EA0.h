@@ -15,7 +15,11 @@ typedef struct ba_unknown_C0_s {
     s32 unk18;
     s32 unk1C;
     s32 unk20;
-    u8 pad24[0xCC];
+    u8 pad24[0x4];
+    struct {
+        u8 pad0[0x24];
+        s32 unk24;
+    } unk28[5];
 } BaUnknownC0;
 
 void func_800995B8(PlayerState *, s32);
