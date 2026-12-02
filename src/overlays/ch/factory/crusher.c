@@ -44,7 +44,16 @@ void func_808006CC_chfactorycrusher(Actor* arg0) {
 
 s32 func_800F6478(s32);
 void character_getCoords(s32, f32[3]);
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/crusher/func_80800738_chfactorycrusher.s")
+s32 func_80800738_chfactorycrusher(Actor* arg0, f32* arg1) {
+    if (!func_800F6478(character_getActiveIndex())) {
+        return 0;
+    }
+    character_getCoords(character_getActiveIndex(), arg1);
+    if (-2350.0f < arg1[0] && arg1[0] < 3550.0f && 3400.0f < arg1[2] && arg1[2] < 4600.0f) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 character_getCurrentHealth(s32);
 s32 character_includedInTransformMask(s32, s32);
