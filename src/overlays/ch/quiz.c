@@ -20,7 +20,8 @@ typedef struct {
 } ChQuizEntry;
 
 typedef struct {
-    u8 pad0[0x98];
+    u8 pad0[0x94];
+    s32 unk94;
     u8 unk98;
     u8 unk99;
     u8 pad9A[0x32];
@@ -67,6 +68,12 @@ void _ncpod_entrypoint_15();
 void func_80800C24_chquiz();
 void func_808002F0_chquiz();
 void func_80801058_chquiz();
+void func_808005C0_chquiz();
+s32 _ncpod_entrypoint_18();
+void _ncpod_entrypoint_17();
+s32 _gcnewoption_entrypoint_45();
+void _gcnewoption_entrypoint_0();
+void _gcnewoption_entrypoint_1();
 
 typedef struct {
     s8 unk0;
@@ -108,9 +115,23 @@ f32 func_808000E0_chquiz(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800218_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800298_chquiz.s")
+void func_80800298_chquiz(Actor *arg0) {
+    s32 option;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808002F0_chquiz.s")
+    option = ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94;
+    if (option && ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99) {
+        _gcnewoption_entrypoint_0(option);
+    }
+}
+
+void func_808002F0_chquiz(Actor *arg0, s32 arg1) {
+    s32 option;
+
+    option = ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94;
+    if (option && ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99) {
+        _gcnewoption_entrypoint_1(option, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080034C_chquiz.s")
 
@@ -118,7 +139,11 @@ f32 func_808000E0_chquiz(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800728_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080085C_chquiz.s")
+void func_8080085C_chquiz(Actor *arg0) {
+    if (((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk98) {
+        func_808005C0_chquiz(arg0, _gcnewoption_entrypoint_45(((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94), 4);
+    }
+}
 
 void func_808008B0_chquiz(Actor *arg0) {
     ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 0;
@@ -176,7 +201,14 @@ void func_80800EF4_chquiz(s16 arg0, s32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800F34_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800FBC_chquiz.s")
+void func_80800FBC_chquiz(s32 arg0) {
+    s32 v;
+
+    v = func_800F5EF8(func_800A9478(func_800A89F8()));
+    if (_ncpod_entrypoint_18(v) == 0x2C) {
+        _ncpod_entrypoint_17(v, 0);
+    }
+}
 
 void func_8080100C_chquiz(s32 arg0, s32 arg1, u8 arg2) {
     ChQuizEntry8 *e;
