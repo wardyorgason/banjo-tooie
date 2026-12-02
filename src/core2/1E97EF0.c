@@ -131,7 +131,24 @@ void func_800BF420()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF4A4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF4DC.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 pad8[0x23];
+    u8 unk2B;
+} Struct_800BF4DC;
+
+void _idworldmake_entrypoint_5(s32);
+
+void func_800BF4DC(s32 arg0, s32 arg1)
+{
+    if (arg1 != ((Struct_800BF4DC *)&D_801285B0)[arg0].unk2B) {
+        if (((Struct_800BF4DC *)&D_801285B0)[arg0].unk4 != 0) {
+            _idworldmake_entrypoint_5(((Struct_800BF4DC *)&D_801285B0)[arg0].unk4);
+        }
+    }
+    ((Struct_800BF4DC *)&D_801285B0)[arg0].unk2B = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF544.s")
 
