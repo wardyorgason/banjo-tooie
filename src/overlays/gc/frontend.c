@@ -1,41 +1,206 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_0.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 unk4[8];
+    u8 unkC;
+    u8 unkD;
+    u8 padE[2];
+} FrontendEntry;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_1.s")
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    s16 unk2;
+    FrontendEntry *unk4;
+    s16 *unk8;
+} FrontendGroup;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} FrontendMapping;
+
+extern FrontendEntry D_80800C9C_gcfrontend[];
+extern FrontendGroup D_80800D80_gcfrontend[];
+extern FrontendMapping D_80800DB0_gcfrontend[16];
+
+s32 func_800D3D04(void);
+s32 func_800D3D1C(void);
+void func_800D3CF8(s32);
+void func_800D3D10(s32);
+void func_800D37D4(void);
+void func_800D3970(void);
+void func_800D39A8(void);
+void func_800D39DC(s32);
+void func_800D3A20(s32);
+void func_800D3B24(void);
+void func_800AA074(void);
+void func_800AA00C(void);
+void func_800EA334(s32);
+void func_800A791C(s32, s32, s32);
+s32 flag_getValue(s32);
+void flag_setValueTrue(s32);
+
+void gcfrontend_entrypoint_7(s32 arg0, s32 arg1);
+s32 gcfrontend_entrypoint_4(s32 arg0);
+s32 gcfrontend_entrypoint_5(s32 arg0);
+void gcfrontend_entrypoint_9(s32 arg0);
+s32 func_80800450_gcfrontend(s32 arg0);
+void func_80800520_gcfrontend(u8 *arg0);
+void func_8080068C_gcfrontend(s32 *arg0, s32 *arg1);
+void func_80800738_gcfrontend(FrontendEntry *arg0, u8 *arg1, s32 arg2, s32 arg3);
+
+void gcfrontend_entrypoint_0(void)
+{
+    s32 i;
+    s32 first;
+    s32 count;
+
+    func_800D3970();
+    first = gcfrontend_entrypoint_5(3);
+    count = gcfrontend_entrypoint_4(3);
+    for (i = 0; i < count; i++) {
+        gcfrontend_entrypoint_9(first + i);
+    }
+}
+
+s32 gcfrontend_entrypoint_1(s32 arg0)
+{
+    s32 i;
+    s32 end;
+
+    i = D_80800D80_gcfrontend[arg0].unk2;
+    end = D_80800D80_gcfrontend[arg0].unk1 + i;
+    for (; i < end; i++) {
+        if (flag_getValue(i)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_3.s")
+s32 gcfrontend_entrypoint_3(s32 arg0)
+{
+    s32 i = func_80800450_gcfrontend(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_4.s")
+    return flag_getValue(D_80800D80_gcfrontend[i].unk2 + arg0 - D_80800D80_gcfrontend[i].unk0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_5.s")
+s32 gcfrontend_entrypoint_4(s32 arg0)
+{
+    return D_80800D80_gcfrontend[arg0].unk1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_6.s")
+s32 gcfrontend_entrypoint_5(s32 arg0)
+{
+    return D_80800D80_gcfrontend[arg0].unk0;
+}
+
+u8 gcfrontend_entrypoint_6(s32 arg0)
+{
+    s32 i = func_80800450_gcfrontend(arg0);
+
+    return D_80800D80_gcfrontend[i].unk4[arg0 - D_80800D80_gcfrontend[i].unk0].unkC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_808002DC_gcfrontend.s")
+void func_808002DC_gcfrontend(s32 arg0, s32 arg1)
+{
+    func_80800738_gcfrontend(&D_80800C9C_gcfrontend[arg0 - 0xA0], D_80800C9C_gcfrontend[arg0 - 0xA0].unk4, D_80800C9C_gcfrontend[arg0 - 0xA0].unkD, arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_8.s")
+void gcfrontend_entrypoint_8(s32 arg0, s32 arg1)
+{
+    func_808002DC_gcfrontend(arg0, (arg1) ? 1 : 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_9.s")
+void gcfrontend_entrypoint_9(s32 arg0)
+{
+    s32 i = func_80800450_gcfrontend(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_10.s")
+    flag_setValueTrue(D_80800D80_gcfrontend[i].unk2 + arg0 - D_80800D80_gcfrontend[i].unk0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_11.s")
+void gcfrontend_entrypoint_10(void)
+{
+    func_800D3CF8(0);
+    func_808002DC_gcfrontend(0xA0, -1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_12.s")
+void gcfrontend_entrypoint_11(void)
+{
+    gcfrontend_entrypoint_7(func_800D3D04(), 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_13.s")
+void gcfrontend_entrypoint_12(void)
+{
+    func_800AA074();
+    func_800AA00C();
+    gcfrontend_entrypoint_10();
+}
+
+void gcfrontend_entrypoint_13(void)
+{
+    func_800D37D4();
+    func_808002DC_gcfrontend(0xA6, -1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_80800450_gcfrontend.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_80800520_gcfrontend.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_8080068C_gcfrontend.s")
+void func_8080068C_gcfrontend(s32 *arg0, s32 *arg1)
+{
+    s32 id;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_80800738_gcfrontend.s")
+    if (func_800D3D1C() != 0) {
+        return;
+    }
+    id = func_800D3D04();
+    for (i = 0; i < 16; i++) {
+        if (id == D_80800DB0_gcfrontend[i].unk0) {
+            func_800D3A20(D_80800DB0_gcfrontend[i].unk2);
+            if (D_80800DB0_gcfrontend[i].unk4) {
+                *arg0 = D_80800DB0_gcfrontend[i].unk4;
+            }
+            if (D_80800DB0_gcfrontend[i].unk6) {
+                *arg1 = D_80800DB0_gcfrontend[i].unk6;
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/gcfrontend_entrypoint_14.s")
+void func_80800738_gcfrontend(FrontendEntry *arg0, u8 *arg1, s32 arg2, s32 arg3)
+{
+    s32 sp1C;
+    s32 sp18;
+
+    sp1C = arg0->unk2;
+    sp18 = arg0->unk0;
+    func_800D39A8();
+    func_800D39DC(arg3);
+    if (arg1 != NULL) {
+        func_800D3B24();
+        func_80800520_gcfrontend(arg1);
+        func_8080068C_gcfrontend(&sp18, &sp1C);
+    }
+    if (!arg2) {
+        func_800EA334(0);
+    }
+    func_800A791C(sp18, sp1C, 1);
+}
+
+s16 gcfrontend_entrypoint_14(s32 arg0)
+{
+    s32 i = func_80800450_gcfrontend(arg0);
+
+    return D_80800D80_gcfrontend[i].unk8[arg0 - D_80800D80_gcfrontend[i].unk0];
+}
