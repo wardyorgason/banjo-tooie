@@ -8,7 +8,9 @@ typedef struct {
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
     /* 0x04 */ u8 unk4;
-    /* 0x05 */ u8 pad5[0x27];
+    /* 0x05 */ u8 pad5[0x13];
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ u8 pad19[0x13];
     /* 0x2C */ s16 r;
     /* 0x2E */ s16 g;
     /* 0x30 */ s16 b;
@@ -16,15 +18,29 @@ typedef struct {
 } Struct_8012B320;
 
 typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 unkF;
+} Struct_8011B530;
+
+typedef struct {
     s16 *unk0;
     s32 unk4;
 } Struct_8012B360;
 
 extern Struct_8012B320 D_8012B320;
-extern s16 D_8011B530[];
+extern Struct_8011B530 D_8011B530[];
 extern Struct_8012B360 D_8012B360;
 
 s32 map_getCurrent(void);
+
+void func_800D2910(s32, u8 *);
 
 void func_800D2910(s32 arg0, u8 *arg1)
 {
