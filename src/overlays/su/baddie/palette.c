@@ -3,7 +3,7 @@
 typedef struct {
     /* 0x000 */ u16 unk0;
     /* 0x002 */ u16 unk2;
-    /* 0x004 */ u16 unk4;
+    /* 0x004 */ s16 unk4;
     /* 0x006 */ s16 unk6;
     /* 0x008 */ f32 unk8;
     /* 0x00C */ f32 unkC;
