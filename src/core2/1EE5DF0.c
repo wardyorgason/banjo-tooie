@@ -9,6 +9,7 @@
 #include "core2/1EC9740.h"
 #include "core2/1EDC070.h"
 #include "core2/1EB45C0.h"
+#include "core2/1EB2840.h"
 
 extern s32 D_80136F60;
 extern s32 D_80136F64;
@@ -81,7 +82,32 @@ void func_8010C820(Actor *arg0, s32 arg1, s32 arg2)
     func_8010C788(arg0->position, (f32)arg1, 0.0f, (f32)(arg2 + 30));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C878.s")
+typedef struct {
+    u8 pad0[0x38];
+    f32 scale;
+    u8 pad3C[0x60 - 0x3C];
+    u32 unk60_16 : 16;
+    u32 unk60_0 : 16;
+    u8 pad64[0x88 - 0x64];
+    s16 unk88;
+    s16 unk8A;
+} Actor_8010C878;
+
+void func_8010C878(Actor *arg0, f32 *arg1, f32 arg2)
+{
+    Actor_8010C878 *a = (Actor_8010C878 *)arg0;
+    f32 x;
+    f32 y;
+    f32 z;
+
+    x = a->unk8A * a->scale;
+    y = a->unk88 * a->scale;
+    z = a->scale * a->unk60_0 * arg2;
+    if (a->unk60_0 != 0)
+    {
+        func_8010C788(arg1, x, y, z);
+    }
+}
 
 void func_8010C908(Actor *arg0, f32 *arg1)
 {
@@ -109,7 +135,14 @@ s32 func_8010C9B0(f32 *arg0, u32 arg1)
     return position_isWithinRangeOf(arg0, (s32)arg1, D_80136F50.pos);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C9FC.s")
+s32 func_8010C9FC(void *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    if (D_80136F50.unkE == 0)
+    {
+        return 0;
+    }
+    return func_800F00A4(arg0, arg1, arg2, arg3, D_80136F50.pos);
+}
 
 s32 func_8010CA74(f32 *arg0, u32 arg1)
 {
@@ -129,7 +162,14 @@ s32 func_8010CAC0(f32 *arg0, u32 arg1)
     return position_isWithinRangeOf(arg0, (s32)arg1, D_80136F50.pos);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CB0C.s")
+s32 func_8010CB0C(f32 *arg0, u32 arg1, u32 arg2, u32 arg3)
+{
+    if (D_80136F50.unkC == 0)
+    {
+        return 0;
+    }
+    return func_800F00A4(arg0, (s32)arg1, (s32)arg2, (s32)arg3, D_80136F50.pos);
+}
 
 s32 func_8010CB84(f32 *arg0, u32 arg1)
 {
@@ -206,7 +246,20 @@ void func_8010CEAC(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CFBC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D09C.s")
+void func_8010D09C(s32 arg0, f32 *arg1, f32 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+    f32 sp18;
+
+    sp18 = 1.0f / time_getDelta();
+    character_getCoords(arg0, sp28);
+    func_800F5A2C(arg0, 8, sp34);
+    ml_getdiff_vec3f(sp1C, sp28, sp34);
+    ml_vec3f_apply_scale(sp1C, arg2 * sp18);
+    ml_vec3f_sum(arg1, sp28, sp1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D12C.s")
 
