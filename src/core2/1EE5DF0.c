@@ -8,6 +8,7 @@
 #include "core2/1EBCFC0.h"
 #include "core2/1EC9740.h"
 #include "core2/1EDC070.h"
+#include "core2/1EB45C0.h"
 
 extern s32 D_80136F60;
 extern s32 D_80136F64;
@@ -29,10 +30,32 @@ s32 func_80102844(Actor *, f32, s32, f32 *);
 f32 func_80103F38(Actor *, f32 *);
 s32 func_8010D23C();
 void func_8010D600(f32 *);
+s32 func_800CC338(f32 *, s32, s32);
+s32 func_80090150();
+s32 func_8008FF6C();
+void func_8010D6E0(Actor *, f32 *, f32, f32);
+void func_8010C788(f32 *, f32, f32, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C500.s")
+s32 func_8010C500(Actor *arg0)
+{
+    if (arg0->unk70_25 == 0)
+    {
+        return 1;
+    }
+    return func_800CC338(D_80136F50.pos, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C550.s")
+s32 func_8010C550(Actor *arg0, u32 arg1)
+{
+    f32 sp1C[3];
+
+    if (arg0->unk70_25 == 0)
+    {
+        return 1;
+    }
+    character_getCoords(arg1, sp1C);
+    return func_800CC338(sp1C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C5C0.s")
 
@@ -53,7 +76,10 @@ s32 func_8010C754(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C788.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C820.s")
+void func_8010C820(Actor *arg0, s32 arg1, s32 arg2)
+{
+    func_8010C788(arg0->position, (f32)arg1, 0.0f, (f32)(arg2 + 30));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C878.s")
 
@@ -184,7 +210,14 @@ void func_8010CEAC(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D12C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D1E8.s")
+void func_8010D1E8()
+{
+    activePlayer_getCoords(D_80136F50.pos);
+    D_80136F5C = func_80090128();
+    D_80136F5E = func_80090150();
+    D_80136F60 = activePlayer_getTransformation();
+    D_80136F64 = func_8008FF6C();
+}
 
 s32 func_8010D23C()
 {
@@ -234,8 +267,23 @@ void func_8010D600(f32 *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D640.s")
+void func_8010D640(f32 *arg0)
+{
+    if (func_8010D23C() && !func_800DB9B0())
+    {
+        activePlayer_getCoords(arg0);
+    }
+    else
+    {
+        func_800E3980(arg0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D690.s")
+void func_8010D690(Actor *arg0)
+{
+    f32 sp24[3];
+
+    func_8010D6E0(arg0, sp24, 0.0f, func_80103F38(arg0, sp24) * func_8010A40C(arg0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D6E0.s")
