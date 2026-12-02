@@ -1,10 +1,38 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x000 */ u16 unk0;
+    /* 0x002 */ u16 unk2;
+    /* 0x004 */ u16 unk4;
+    /* 0x006 */ s16 unk6;
+    /* 0x008 */ f32 unk8;
+    /* 0x00C */ f32 unkC;
+    /* 0x010 */ u32 unk10[0x200];
+} SuBaddiePalette;
+
+void subaddiepalette_entrypoint_0(Actor *, SuBaddiePalette *, s32);
+void subaddiepalette_entrypoint_1(Actor *, SuBaddiePalette *);
+s32 subaddiepalette_entrypoint_2(Actor *, SuBaddiePalette *, u16, f32);
+void subaddiepalette_entrypoint_3(Actor *, SuBaddiePalette *, s32);
+void subaddiepalette_entrypoint_4(Actor *, SuBaddiePalette *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_2.s")
+s32 subaddiepalette_entrypoint_2(Actor *arg0, SuBaddiePalette *arg1, u16 arg2, f32 arg3)
+{
+    if (arg1->unk0 == arg2) {
+        return 0;
+    }
+    arg1->unk4 = 1;
+    arg1->unkC = arg3;
+    arg1->unk8 = arg3;
+    arg1->unk2 = arg1->unk0;
+    arg1->unk0 = arg2;
+    arg0->unk0->unk16 = arg2;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_3.s")
 
