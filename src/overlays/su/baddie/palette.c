@@ -36,4 +36,16 @@ s32 subaddiepalette_entrypoint_2(Actor *arg0, SuBaddiePalette *arg1, u16 arg2, f
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_4.s")
+void subaddiepalette_entrypoint_4(Actor *arg0, SuBaddiePalette *arg1)
+{
+    arg1->unk6 = 1;
+    if (*(s16 *)((u8 *)arg0 + 0x60) != 0) {
+        if ((u32)*(u8 *)((u8 *)arg0 + 0x7B) >> 6) {
+            return;
+        }
+    }
+    if (*(u8 *)((u8 *)arg0 + 0x70) & 1) {
+        arg1->unk6++;
+    }
+}
+
