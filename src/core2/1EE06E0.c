@@ -1,12 +1,58 @@
 #include "core2/1EE06E0.h"
 
+#include "core2/1EB2840.h"
+#include "core2/1EC8070.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EE27C0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
+#include "gs/propmarker.h"
+#include "su/baddiefade.h"
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Unk1EE06E0Entry;
+
+typedef struct {
+    u8 pad0[0xA];
+    s16 unkA;
+    u8 padC[0x8];
+    u8 unk14[1];
+} Unk1EE06E0Arg;
+
+void func_801078DC(Actor *, void *);
+s32 func_80107320(Actor *);
+
+typedef struct {
+    f32 unk0;
+    s16 unk4[3];
+    s16 unkA;
+    u32 unkC_20 : 12;
+    u32 unkC_8 : 12;
+    u32 unkC_0 : 8;
+    s16 unk10;
+    s16 unk12;
+    u8 pad14[4];
+} Unk1EE06E0Elem;
+
+
 extern FreeList* D_80136F00;
+extern f32 D_80136F10;
+
+void _subaddiefade_entrypoint_5(Actor *);
 
 void func_80106DF0(void) {
 	D_80136F00 = freelist_new(0x18, 0xC);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106E18.s")
+void func_80106E18(void) {
+    if (D_80136F00) {
+        freelist_free(D_80136F00);
+        D_80136F00 = NULL;
+    }
+}
 
 void func_80106E50()
 {
@@ -15,29 +61,81 @@ void func_80106E50()
        D_80136F00 = freelist_defrag(D_80136F00);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106E88.s")
+s32 func_80106E88(Actor *arg0) {
+    s32 ret = 0;
+    if (*(s32 *)&actor_getActorData(arg0)->unk44 && arg0->unk6C_21) {
+        ret = func_80107320(arg0);
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106EE0.s")
+void func_80106EE0(Actor *arg0) {
+    if (arg0->unk94_20) {
+        freelist_erase(D_80136F00, arg0->unk94_20);
+        arg0->unk94_20 = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106F30.s")
+Unk1EE06E0Elem *func_80106F30(Actor *arg0) {
+    if (arg0->unk94_20 == 0) {
+        return NULL;
+    }
+    return freelist_at(D_80136F00, arg0->unk94_20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106F70.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107070.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107200.s")
+void func_80107200(Actor *arg0) {
+    Unk1EE06E0Elem *e = func_80106F30(arg0);
+    if (e) {
+        ml_vec3f_to_vec3s(e->unk4, arg0->position);
+        e->unkC_8 = arg0->unk70_4;
+        e->unkC_20 = arg0->unk70_25;
+        e->unk12 = arg0->rotation[1];
+        e->unkA = 0;
+        e->unk0 = 0.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801072A8.s")
+s32 func_801072A8(Actor *arg0) {
+    Unk1EE06E0Elem *p = func_80106F30(arg0);
+    if (p == NULL) {
+        return 0;
+    }
+    return p->unkA != 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801072E4.s")
+s32 func_801072E4(Actor *arg0) {
+    Unk1EE06E0Elem *p = func_80106F30(arg0);
+    if (p == NULL) {
+        return 0;
+    }
+    return p->unkA == 4;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107320.s")
+s32 func_80107320(Actor *arg0) {
+    s32 idx = 0;
+    void *p = freelist_next(&D_80136F00, &idx);
+    bzero(p, 0x18);
+    arg0->unk94_20 = idx;
+    func_80107200(arg0);
+    return (s32)p;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107388.s")
+Unk1EE06E0Entry *func_80107388(Actor *arg0) {
+    return *(Unk1EE06E0Entry **)&actor_getActorData(arg0)->unk44;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801073AC.s")
+void func_801073AC(Actor *arg0, s32 arg1) {
+    func_80102424(arg0, func_80107388(arg0)[arg1].unk0);
+    event_sendToActor(arg0, 0x8F, arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801073F8.s")
+s32 func_801073F8(Actor *arg0, s32 arg1, s32 arg2) {
+    return (func_80107388(arg0)[arg1].unk2 & arg2) ? 1 : 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107448.s")
 
@@ -45,20 +143,69 @@ void func_80106E50()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801075E4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107750.s")
+void func_80107750(Actor *arg0, s32 arg1) {
+    _subaddiefade_entrypoint_5(arg0);
+    actor_disableCollision(arg0);
+    func_8010A624(arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107784.s")
+s32 func_80107784(Actor *arg0, Unk1EE06E0Arg *arg1) {
+    if (!func_801073F8(arg0, arg1->unkA, 2)) {
+        func_801078DC(arg0, arg1->unk14);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0xFF && timer_reachedZero_dupe((f32 *)arg1)) {
+        arg0->unk64_24 = func_80102F74(arg0, 0x80000001);
+        if (!func_80102F74(arg0, 0x80000002)) {
+            actor_enableCollision(arg0);
+        }
+        if (func_80102F74(arg0, 0x800)) {
+            func_8010A63C(arg0);
+        }
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107858.s")
+s32 func_80107858(Actor *arg0, Unk1EE06E0Arg *arg1) {
+    if (!func_801073F8(arg0, arg1->unkA, 2)) {
+        func_801078DC(arg0, arg1->unk14);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0) {
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801078AC.s")
+s32 func_801078AC(Actor *arg0, f32 *arg1) {
+    if (timer_reachedZero_dupe(arg1)) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801078DC.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107A80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107B70.s")
+s32 func_80107B70(Actor *arg0, f32 *arg1) {
+    Unk1EE06E0Elem *p = func_80106F30(arg0);
+    if (p == NULL) {
+        return 0;
+    }
+    ml_vec3s_to_vec3f(arg1, p->unk4);
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107BB0.s")
+void func_80107BB0(void) {
+    Prop *props[4];
+    s32 pad[2];
+    if (_gccubesearch_entrypoint_9(0x4F0, props, 4) > 0) {
+        D_80136F10 = _gspropmarker_entrypoint_3((s32 *)props[0]);
+    } else {
+        D_80136F10 = 1.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107C00.s")
+f32 func_80107C00(void) {
+    return D_80136F10;
+}
