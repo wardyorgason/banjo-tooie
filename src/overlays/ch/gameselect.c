@@ -49,7 +49,7 @@ extern unkD_80807DFC_GAMESELECT D_80807DFC_chgameselect[];
 
 void func_80801658_chgameselect(s32, s32);
 s32 func_80800D3C_chgameselect(Unk80132ED0*);
-s32 func_80801338_chgameselect(Actor*, s32);
+void func_80801338_chgameselect(Actor*, s32);
 s32 func_808013C8_chgameselect(Actor*, s32);
 s32 func_808014F0_chgameselect(Actor*, u8*);
 void func_80803638_chgameselect();
@@ -351,7 +351,26 @@ void func_80800E24_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808012E4_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801338_chgameselect.s")
+void func_80801338_chgameselect(Actor *arg0, s32 arg1)
+{
+    s32 pos;
+    s32 col;
+
+    pos = arg0->unk79_4 + arg1;
+    col = arg0->unk79_4 & 3;
+    if ((arg0->actorData[0] != 0) && ((pos + 1) == arg0->actorData[0])) {
+        col = pos & 3;
+        if (arg1 == 0) {
+            arg1 = (pos == 0) ? 1 : -1;
+        }
+        pos += arg1;
+    }
+    if ((arg1 < 0) && (col != 0)) {
+        func_808013C8_chgameselect(arg0, pos);
+    } else if ((arg1 > 0) && (col != 3)) {
+        func_808013C8_chgameselect(arg0, pos);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808013C8_chgameselect.s")
 
