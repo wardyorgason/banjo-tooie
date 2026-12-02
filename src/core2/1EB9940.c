@@ -1,21 +1,128 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0050.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} Struct_1EB9940;
+
+typedef struct {
+    s32 unk0;
+} Struct_1EB9940_4;
+
+typedef struct {
+    u16 unk0_4 : 12;
+    u16 unk0_0 : 4;
+    s16 unk2;
+} Struct_1EB9940_Entry;
+
+f32 func_800E0414(Struct_1EB9940* arg0, f32 arg1);
+f32 func_800E04C0(Struct_1EB9940_Entry* arg0, f32 arg1, s32 arg2);
+
+void func_800E0050(Struct_1EB9940* arg0, f32 arg1, s32 arg2, f32* arg3)
+{
+    f32 t;
+    Struct_1EB9940_Entry* entry;
+    s32 i;
+    s32 found;
+    s32 type;
+
+    t = func_800E0414(arg0, arg1);
+    arg3[0] = arg3[1] = arg3[2] = 0.0f;
+    arg3[6] = arg3[7] = arg3[8] = 0.0f;
+    arg3[3] = arg3[4] = arg3[5] = 1.0f;
+    found = 0;
+    entry = (Struct_1EB9940_Entry*)(arg0 + 1);
+    for (i = 0; i < arg0->unk4; i++)
+    {
+        type = entry->unk0_0;
+        if (entry->unk0_4 != arg2)
+        {
+            if (found)
+            {
+                return;
+            }
+        }
+        else
+        {
+            found = 1;
+            if (type >= 9)
+            {
+                type -= 9;
+            }
+            arg3[type] = func_800E04C0(entry, t, 0);
+        }
+        entry = (Struct_1EB9940_Entry*)((u8*)entry + entry->unk2 * 4 + 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0170.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E02F8.s")
+void func_800E02F8(Struct_1EB9940* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, f32* arg5)
+{
+    f32 t;
+    Struct_1EB9940_Entry* entry;
+    s32 i;
+    s32 n;
+    s32 range;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0414.s")
+    t = func_800E0414(arg0, arg1);
+    n = 0;
+    if (arg2)
+    {
+        range = arg0->unk2 - arg0->unk0;
+    }
+    else
+    {
+        range = 0;
+    }
+    entry = (Struct_1EB9940_Entry*)(arg0 + 1);
+    for (i = 0; i < arg0->unk4; i++)
+    {
+        if ((entry->unk0_4 >= arg3) && (entry->unk0_4 <= arg4) && (entry->unk0_0 == 7))
+        {
+            arg5[n] = func_800E04C0(entry, t, range);
+            n++;
+        }
+        entry = (Struct_1EB9940_Entry*)((u8*)entry + entry->unk2 * 4 + 4);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0440.s")
+f32 func_800E0414(Struct_1EB9940* arg0, f32 arg1)
+{
+    return arg0->unk0 + arg1 * (arg0->unk2 - arg0->unk0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0448.s")
+s32 func_800E0440(Struct_1EB9940* arg0)
+{
+    return arg0->unk2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0450.s")
+s32 func_800E0448(Struct_1EB9940* arg0)
+{
+    return arg0->unk0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0464.s")
+s32 func_800E0450(Struct_1EB9940* arg0)
+{
+    return arg0->unk2 - arg0->unk0 + 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E046C.s")
+s32 func_800E0464(Struct_1EB9940* arg0)
+{
+    return arg0->unk4;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E04AC.s")
+f32 func_800E046C(Struct_1EB9940* arg0, s32 arg1)
+{
+    if (arg1 == arg0->unk2)
+    {
+        return 0.999999f;
+    }
+    return (f32)(arg1 - arg0->unk0) / (arg0->unk2 - arg0->unk0);
+}
+
+void func_800E04AC(Struct_1EB9940_4 arg0)
+{
+}
