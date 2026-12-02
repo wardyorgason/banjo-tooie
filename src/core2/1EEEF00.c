@@ -12,9 +12,14 @@ typedef struct {
     f32 unk14;
     f32 unk18;
     u8 unk1C;
-    u8 pad1D[7];
+    u8 unk1D;
+    u8 pad1E[2];
+    f32 unk20;
     f32 unk24[3];
+    f32 unk30;
 } Local1EEEF00_3C;
+
+void func_80115618(PlayerState *, f32, f32);
 
 void func_801107F0(PlayerState *, f32 *);
 s32 func_800F1884(f32 *, f32 *);
@@ -33,7 +38,24 @@ s32 func_80115610()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115618.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115750.s")
+f32 func_80115750(PlayerState *arg0, f32 arg1) {
+    s32 pad[2];
+    f32 min;
+    f32 max;
+
+    if (LOCAL_3C(arg0)->unk10 && !LOCAL_3C(arg0)->unk1C) {
+        func_80115618(arg0, arg1, LOCAL_3C(arg0)->unk8);
+    }
+    min = LOCAL_3C(arg0)->unk0;
+    max = LOCAL_3C(arg0)->unk4;
+    if (LOCAL_3C(arg0)->unk11 && func_800F1DCC(arg1, min) < 0.0f) {
+        arg1 = min;
+    }
+    if (LOCAL_3C(arg0)->unk12 && func_800F1DCC(max, arg1) < 0.0f) {
+        arg1 = max;
+    }
+    return arg1;
+}
 
 void func_80115828(PlayerState *arg0, f32 arg1, f32 arg2) {
     LOCAL_3C(arg0)->unk0 = arg1;
