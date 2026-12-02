@@ -43,13 +43,16 @@ void func_80110790(CamState *self, f32 *arg1);
 s32 func_80092BC4(PlayerState *);
 f32 func_80092BD0(PlayerState *);
 void func_80111680(f32 *, f32 *, f32 *, f32 *, f32, f32, f32 *);
-void func_80111DB0(CamState *, f32 *, f32 *, s32);
+void func_80111DB0(CamState *, f32 *, f32 *, f32 *);
 void func_80111E88(f32, f32 *, s32, f32, f32);
 void func_80111590(CamState *self, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
+s32 func_80112E84(CamState *);
+s32 func_8011349C(f32 *, f32 *);
 f32 sqrtf(f32);
 s32 func_800F6640(s32);
 s32 func_800F6690(s32);
@@ -432,6 +435,7 @@ s32 func_80111198(CamState *self, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801111D0.s")
 
+
 f32 func_801112B0(CamState *self) {
     PlayerState *ps;
     f32 ret;
@@ -559,7 +563,24 @@ void func_80111C04(CamState *self) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111CC8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111DB0.s")
+void func_80111DB0(CamState *self, f32 *arg1, f32 *arg2, f32 *arg3) {
+    f32 sp34[3];
+    f32 mag;
+    f32 t;
+
+    ml_getdiff_vec3f(sp34, arg1, arg2);
+    mag = ml_vec3f_magnitude(sp34);
+    if (0.01f < mag) {
+        t = func_800FF060(mag, arg3, self->unk34[32], self->unk34[33], self->unk34[31], time_getDelta());
+        if (mag < t) {
+            *arg3 = 0.0f;
+            t = mag;
+        }
+        ml_vec3f_translate_scale(arg2, sp34, t / mag);
+    } else {
+        *arg3 = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111E88.s")
 
@@ -567,7 +588,7 @@ void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
     f32 sp24;
 
     sp24 = arg2[1];
-    func_80111DB0(self, arg1, arg2, arg3);
+    func_80111DB0(self, arg1, arg2, (f32 *)arg3);
     arg2[1] = sp24;
     func_80111E88(arg1[1], &arg2[1], arg4, self->unk34[12], self->unk34[13]);
 }
