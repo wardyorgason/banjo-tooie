@@ -25,7 +25,16 @@ s32 bareact_entrypoint_0()
     return 0x4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/react/bareact_entrypoint_1.s")
+void bareact_entrypoint_1(BaReactOwner *arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; D_808000B0_bareact[i].id != 0; i++) {
+        if (arg1 == D_808000B0_bareact[i].id) {
+            arg0->state->entry = &D_808000B0_bareact[i];
+            return;
+        }
+    }
+}
 
 s32 bareact_entrypoint_2(BaReactOwner *arg0) {
     return arg0->state->entry->unk1;
