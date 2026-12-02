@@ -43,6 +43,32 @@ void _gcdialogcamera_entrypoint_3(s32 *, f32);
 void _gcdialogcamera_entrypoint_4(f32 *);
 void _gcdialogcamera_entrypoint_5(f32 *);
 void _gcdialogcamera_entrypoint_8(void);
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78_6 : 26;
+    u32 unk78_5 : 1;
+    u32 unk78_0 : 5;
+} ChMineProspectorActor78;
+
+typedef struct {
+    u32 unk0_11 : 21;
+    s32 unk0_1 : 10;
+    u32 unk0_0 : 1;
+} ChMineProspector80105494;
+
+ChMineProspector80105494 *func_80105494(Actor *);
+void *func_800D7520(s32);
+void func_800C7A68(void *, f32, f32 *);
+void actor_mark_delete(Actor *);
+void _suexpression_entrypoint_10(void *, Unk80132ED0 *, u32);
+void func_8008FB10(f32 *, f32, f32, f32);
+void func_80105834(Actor *);
+s32 func_80105998(Actor *, f32);
+s32 func_80105A5C(Actor *);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void func_80800D34_chmineprospector(Actor *arg0);
+void func_80800D8C_chmineprospector(Actor *arg0);
 extern u8 D_8080111A_chmineprospector;
 extern s32 D_80800FBC_chmineprospector[];
 extern s32 D_8080110C_chmineprospector[];
@@ -235,7 +261,25 @@ void func_80800A64_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800AF0_chmineprospector.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800BF4_chmineprospector.s")
+void func_80800BF4_chmineprospector(Actor *arg0)
+{
+    if (!flag_getValue(0x5C) && !_glcutDll_entrypoint_20())
+    {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (flag_getValue(0x83) || _glcutDll_entrypoint_20())
+    {
+        func_800C7A68(func_800D7520(func_80105494(arg0)->unk0_1), 0.999f, arg0->position);
+        func_80102424(arg0, 2);
+    }
+    else if (((ChMineProspectorActor78 *)arg0)->unk78_5)
+    {
+        actor_mark_delete(arg0);
+        return;
+    }
+    func_80105A9C(arg0, 450.0f);
+}
 
 s32 func_80800CD4_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
 {
