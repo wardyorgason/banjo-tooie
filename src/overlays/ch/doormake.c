@@ -1,6 +1,8 @@
 #include "common.h"
 #include "core2/1EB3750.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EDB4D0.h"
+#include "su/baddiefade.h"
 
 typedef struct {
     s16 unk0;
@@ -28,6 +30,10 @@ typedef struct {
     u8 unk3E[10];
 } DoorMakeMem;
 
+void *func_80800000_chdoormake(Actor *this, s32 arg1, s32 arg2, s32 arg3);
+void func_808000B8_chdoormake(Actor *this);
+s32 func_808008C4_chdoormake(Actor *this);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_80800000_chdoormake.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_808000B8_chdoormake.s")
@@ -40,7 +46,21 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_4.s")
+s32 chdoormake_entrypoint_4(Actor *this, s32 arg1, s32 arg2) {
+    func_80800000_chdoormake(this, 5, arg1, arg2);
+    if (func_808008C4_chdoormake(this) || this->unk70_10 == 4) {
+        if (arg1 & 1) {
+            actor_mark_delete(this);
+            return 0;
+        }
+        _subaddiefade_entrypoint_1(this, 0);
+        func_80101FDC(this, 4);
+        func_808000B8_chdoormake(this);
+        return 2;
+    }
+    func_808000B8_chdoormake(this);
+    return 1;
+}
 
 void chdoormake_entrypoint_5(Actor *this, f32 arg1) {
     DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
