@@ -9,6 +9,7 @@
 #include "core2/1E97EF0.h"
 #include "ch/light/fader.h"
 #include "su/eggmisc.h"
+#include "core2/1ECA640.h"
 #include "core2/1E82660.h"
 #include "core2/1EB2840.h"
 #include "core2/1EB3750.h"
@@ -43,6 +44,16 @@ typedef struct {
 } SuEggMemW;
 
 void suegg_entrypoint_15(s32 arg0);
+void suegg_entrypoint_4(Actor *arg0, s32 arg1);
+extern s32 D_80800E54_suegg[];
+s32 _gcegg_entrypoint_1(s32);
+void _fxegg_entrypoint_0(s32, f32 *, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0xA];
+    /* 0x0A */ u8 unkA_3 : 5;
+    /* 0x0A */ u8 unkA_0 : 3;
+} SuEggUnk2;
 f32 func_800C5190(s32);
 void _sueggmove_entrypoint_9(Actor *);
 void _sumissilehome_entrypoint_5(Actor *, void *, f32, f32);
@@ -70,7 +81,17 @@ void func_8080000C_suegg(Actor *arg0)
     mem->unk0 = 1.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/func_80800064_suegg.s")
+void func_80800064_suegg(Actor *arg0)
+{
+    SuEggMem *mem;
+    f32 f;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    f = time_getDelta() * mem->unk0;
+    f += mem->unk4;
+    mem->unk4 = ml_remainder_f(f, (f32)mem->unk8);
+    ((SuEggUnk2 *)arg0->unk0->unk0)->unkA_3 = (s32)mem->unk4 % mem->unk8;
+}
 
 void suegg_entrypoint_1(Actor *arg0, f32 arg1)
 {
@@ -96,10 +117,26 @@ void suegg_entrypoint_2(Actor *arg0)
 
 void suegg_entrypoint_3(s32 arg0)
 {
-    suegg_entrypoint_4(arg0,1);
+    suegg_entrypoint_4((Actor *)arg0, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_4.s")
+void suegg_entrypoint_4(Actor *arg0, s32 arg1)
+{
+    SuEggMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_17) {
+        return;
+    }
+    if (!((SuEggMemW *)mem)->unk38_22) {
+        mem->unk39_7 = 0;
+        func_8010D930(0, arg0->unk70_0, arg0->position, D_80800E54_suegg);
+        if (arg1) {
+            _fxegg_entrypoint_0(_gcegg_entrypoint_1(arg0->unk6C_9), arg0->position, arg0->scale);
+        }
+    }
+    actor_mark_delete(arg0);
+}
 
 void suegg_entrypoint_5(Actor *arg0)
 {
