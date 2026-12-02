@@ -1,8 +1,36 @@
 #include "bs/stonehead.h"
+#include "ba/key.h"
+#include "core2/1E6F080.h"
+#include "core2/1E77A20.h"
+#include "core2/1EB3750.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_80800000_bsstonehead.s")
+#include "ba/bounce.h"
+#include "ba/spin.h"
+#include "bs/rest.h"
+#include "bs/state.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_80800060_bsstonehead.s")
+void func_80095A74(PlayerState *, s32);
+void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
+
+void func_80800000_bsstonehead(PlayerState *self)
+{
+    if (!func_8009E74C(self, 3)) {
+        func_800947EC(self, 1, 0);
+        func_80095A40(self);
+        func_80092864(self, 1.0f);
+        func_80095A74(self, 0);
+    }
+}
+
+void func_80800060_bsstonehead(PlayerState *self)
+{
+    if (!func_8009E77C(self, 3)) {
+        func_800959C8(self, 65.0f, 35.0f);
+        func_80092864(self, 0.899993896484375f);
+        func_800947EC(self, 1, 1);
+        func_80095A74(self, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808000CC_bsstonehead.s")
 
@@ -10,7 +38,21 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808003B8_bsstonehead.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808003F4_bsstonehead.s")
+s32 func_808003B8_bsstonehead(PlayerState *self);
+
+s32 func_808003F4_bsstonehead(PlayerState *self, s32 arg1)
+{
+    if (bainput_should_enter_first_person(self)) {
+        arg1 = _badrone_entrypoint_24(self);
+    }
+    if (bastick_getZone(self) > 0) {
+        arg1 = 0xB2;
+    }
+    if (func_808003B8_bsstonehead(self)) {
+        arg1 = 0xAE;
+    }
+    return arg1;
+}
 
 void bsstonehead_entrypoint_0(PlayerState* self)
 {
@@ -139,9 +181,22 @@ void bsstonehead_entrypoint_24(PlayerState* self)
     _baspin_entrypoint_1(self);
     func_80800000_bsstonehead(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_25.s")
+void bsstonehead_entrypoint_25(PlayerState* self)
+{
+    func_80800060_bsstonehead(self);
+    _baattach_entrypoint_6(self, 3, 0, 0);
+    _baspin_entrypoint_2(self, 0x63, 1.8f, 2, 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_26.s")
+void bsstonehead_entrypoint_26(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    if (_baspin_entrypoint_3(self) == 2) {
+        next = 0xB3;
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_80801690_bsstonehead[];
 s32 bsstonehead_entrypoint_27(s32 arg0)
@@ -154,9 +209,26 @@ void bsstonehead_entrypoint_28(PlayerState* self)
     _babounce_entrypoint_3(self);
     func_80800000_bsstonehead(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_29.s")
+void bsstonehead_entrypoint_29(PlayerState* self)
+{
+    func_80800060_bsstonehead(self);
+    _baattach_entrypoint_6(self, 3, 0, 0);
+    _babounce_entrypoint_4(self, 2);
+    _babounce_entrypoint_5(self, 0x122, 0.751800000667572f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_30.s")
+void bsstonehead_entrypoint_30(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    if (_babounce_entrypoint_2(self)) {
+        func_808000CC_bsstonehead(self);
+    }
+    if (_babounce_entrypoint_9(self)) {
+        next = 0xB3;
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_808016A0_bsstonehead[];
 s32 bsstonehead_entrypoint_31(s32 arg0)
@@ -174,7 +246,15 @@ void bsstonehead_entrypoint_33(PlayerState* self)
     func_80800060_bsstonehead(self);
     _bsrest_entrypoint_16(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_34.s")
+void bsstonehead_entrypoint_34(PlayerState* self)
+{
+    BanjoStateId next = 0;
+
+    if (_bsrest_entrypoint_20(self)) {
+        next = _bsrest_entrypoint_13(self);
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_808016B0_bsstonehead[];
 s32 bsstonehead_entrypoint_35(s32 arg0)
