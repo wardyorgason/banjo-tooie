@@ -35,6 +35,24 @@ typedef struct {
 void func_800DE2A4(s32, Cmd800DE2A4 *);
 extern u32 D_8012C820;
 extern s32 D_8012C968;
+extern s32 D_8012C970;
+extern s32 D_8012C848;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8[3];
+    s16 unkE[3];
+    s16 unk14;
+} Struct_800DDD14;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    u8 unkA;
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+} Struct_800DE03C;
 
 typedef struct {
     u8 pad0[8];
@@ -181,15 +199,55 @@ void func_800DD504(Gfx **gfx, Struct_800DD024 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDC28.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDD14.s")
+void func_800DDD14(s32 arg0, Struct_800DDD14 *arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 pad[2];
+
+    if (arg1->unk14 != 0) {
+        ml_vec3s_to_vec3f(sp34, arg1->unk8);
+        ml_vec3s_to_vec3f(sp28, arg1->unkE);
+        ml_vec3f_apply_scale(sp34, D_8012C948);
+        ml_vec3f_apply_scale(sp28, D_8012C948);
+        ml_vec3f_add(sp34, D_8012C94C);
+        ml_vec3f_add(sp28, D_8012C94C);
+        if (func_800E3D0C(sp34, sp28)) {
+            func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk14));
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDDC4.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDF14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDFA0.s")
+void func_800DDFA0(s32 arg0, Cmd800DE2A4 *arg1) {
+    struct {
+        f32 v[3];
+    } sp2C;
+    Cmd800DE2A4 *cmd = arg1;
+    f32 radius;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE03C.s")
+    ml_vec3s_to_vec3f(sp2C.v, (s16 *)&cmd->pad8);
+    ml_vec3f_apply_scale(sp2C.v, D_8012C948);
+    ml_vec3f_add(sp2C.v, D_8012C94C);
+    radius = cmd->unkE * D_8012C948;
+    if (func_800E3E8C((s32)sp2C.v, radius) && cmd->unk10 != 0) {
+        func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)cmd + cmd->unk10));
+    }
+}
+
+void func_800DE03C(s32 arg0, Struct_800DE03C *arg1) {
+    s32 v;
+
+    v = _dbzone_entrypoint_0(D_8012C970, &arg1->unkD, arg1->unkA);
+    if ((!v && (arg1->unkB & 1)) || (v && (arg1->unkB & 2))) {
+        if (D_8012C848 && arg1->unkC) {
+            _glzone_entrypoint_3(D_8012C848, arg1->unkC);
+        }
+        func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk8));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE0D8.s")
 
@@ -480,8 +538,6 @@ extern s32 D_8012CA28;
 void func_800DF830(s32 arg0) {
     D_8012CA28 = arg0;
 }
-
-extern s32 D_8012C848;
 
 void func_800DF83C(s32 arg0) {
     D_8012C848 = arg0;
