@@ -220,7 +220,45 @@ void func_80102190(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801021BC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_80102204.s")
+s32 func_801039E4(Unk80132ED0 *);
+s32 *func_800DF330(void);
+s32 func_80103CDC(Actor *, s32);
+s32 func_800B26F0(s32);
+void *func_800B27E0(void *);
+void func_800AE160(s32 *, void *, s32);
+void _dbanim_entrypoint_0(s32, s32, s32);
+s32 func_80103D00(Actor *, s32);
+void func_800DF41C(s32);
+void func_800DF72C(s32);
+
+void func_80102204(Actor *arg0)
+{
+    s32 sp2C;
+    s32 sp28;
+    s32 sp24;
+    s32 *sp20;
+    s32 sp1C;
+    AnimCtrl *sp18;
+
+    sp18 = func_80104248(arg0);
+    if (sp18 != NULL)
+    {
+        sp2C = func_801039E4(arg0->unk0);
+        func_8008B304(sp18);
+        sp24 = func_8008B4D4(sp18);
+        sp20 = func_800DF330();
+        sp1C = func_80103CDC(arg0, sp2C);
+        sp28 = func_800B26F0(sp2C);
+        func_800AE160(sp20, func_800B27E0((void *)sp2C), sp24);
+        _dbanim_entrypoint_0(sp28, sp1C, *sp20);
+        if (arg0->unk70_24)
+        {
+            _dbanim_entrypoint_0(sp28, func_80103D00(arg0, sp2C), *sp20);
+        }
+        func_800DF41C(0);
+        func_800DF72C(0);
+    }
+}
 
 s32 func_801022E4(Actor *arg0)
 {
