@@ -17,13 +17,36 @@ ActorData* chkingjinjo_entrypoint_1()
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800634_chkingjinjo.s")
 
 void func_80800C18_chkingjinjo(Actor *);
-s32 func_80800C60_chkingjinjo(Actor *, s32, s32);
+void func_80800C60_chkingjinjo(Actor *, s32, s32);
+void func_80800D80_chkingjinjo(Actor *);
+void func_80800E58_chkingjinjo(Actor *);
+void func_80800F74_chkingjinjo(Actor *, void *);
+void func_80800B28_chkingjinjo(Actor *);
 void _suexpression_entrypoint_8(Actor *, u32);
+void _capod_entrypoint_2(void *, s32, s32);
 void _capod_entrypoint_3(u32);
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
 s32 _subaddiedialog_entrypoint_7(Actor *, f32 *, s32 *);
 s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void _gcdialogcamera_entrypoint_8(void);
+s32 _glcutDll_entrypoint_20(void);
 void func_800DF744(s32, s32);
 void func_80101870(Actor *, void *);
+void func_80102424(Actor *, s32);
+s32 flag_getValue(s32);
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, void *, void *);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void ml_vec3f_apply_scale(f32 *, f32);
+void ml_vec3f_add(f32 *, f32 *);
+void _sudeflect_entrypoint_2(f32 *, f32 *, s32);
+
+extern f32 D_808012C0_chkingjinjo[];
+extern f32 D_808012D0_chkingjinjo[];
+extern f32 D_808012DC_chkingjinjo[];
+extern f32 D_808012E8_chkingjinjo[];
+extern f32 D_808012F8_chkingjinjo[];
+extern f32 D_80801304_chkingjinjo[];
 
 void func_808009D0_chkingjinjo(Actor *arg0)
 {
@@ -64,16 +87,77 @@ void func_80800C18_chkingjinjo(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800C60_chkingjinjo.s")
+void func_80800C60_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->unk6C_0) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x17, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->unk6C_0 = 2;
+        func_80800B28_chkingjinjo(arg0);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        return;
+    }
+}
+
+void func_80800D80_chkingjinjo(Actor *);
+void func_80800E58_chkingjinjo(Actor *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800CFC_chkingjinjo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800D80_chkingjinjo.s")
+void func_80800D80_chkingjinjo(Actor *arg0)
+{
+    if (_glcutDll_entrypoint_20() != 0) {
+        arg0->unk64_19 = 1;
+        arg0->unk6C_0 = 1;
+        return;
+    }
+    if (flag_getValue(0x3B) != 0 && flag_getValue(0x43) == 0) {
+        arg0->unk6C_0 = 1;
+        return;
+    }
+    if (flag_getValue(0x360) != 0) {
+        func_80102424(arg0, 2);
+        arg0->unk64_19 = 0;
+        arg0->unk6C_0 = 2;
+    } else {
+        arg0->unk64_19 = 1;
+        arg0->unk6C_0 = 1;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800E58_chkingjinjo.s")
+void func_80800E58_chkingjinjo(Actor *arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (arg0->unk70_10 == 1) {
+        if (arg0->unk64_19) {
+            _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808012C0_chkingjinjo, D_808012E8_chkingjinjo);
+            _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808012D0_chkingjinjo, D_808012F8_chkingjinjo);
+            _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808012DC_chkingjinjo, D_80801304_chkingjinjo);
+        }
+    }
+    ml_vec3f_assign_value(sp34, -280.0f, 0.0f, -250.0f);
+    ml_vec3f_assign_value(sp28, 170.0f, 400.0f, 80.0f);
+    ml_vec3f_apply_scale(sp34, arg0->scale);
+    ml_vec3f_apply_scale(sp28, arg0->scale);
+    ml_vec3f_add(sp34, arg0->position);
+    ml_vec3f_add(sp28, arg0->position);
+    _sudeflect_entrypoint_2(sp34, sp28, 10);
+}
 
 s32 func_80800F60_chkingjinjo(s32 arg0, s32 arg1, s32 arg2) 
 {
     return 0;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800F74_chkingjinjo.s")
+
+void func_80800F74_chkingjinjo(Actor *arg0, void *arg1)
+{
+    func_800DF744(3, arg0->unk6C_0);
+    func_800DF744(4, arg0->unk64_19);
+    func_80101870(arg0, arg1);
+}
