@@ -28,7 +28,9 @@ void func_800CA688(f32 *, f32, f32, f32);
 void func_800C4E58(s32, f32*, f32*);
 s32 func_800CACEC(f32 *, s32, f32);
 s32 func_800BCC58(void);
-void func_800BCC28(f32 *, s32);
+void func_800BCC28(f32 *, f32 *);
+s32 func_800CAD9C(f32 *, f32, f32, f32);
+s32 func_800CAEA4(f32 *, f32, f32, f32);
 
 
 
@@ -192,15 +194,41 @@ s32 func_800E3E8C(s32 arg0, f32 arg1)
 
     ret = func_800CACEC(D_8012D500, arg0, arg1);
     if (func_800BCC58() && !ret) {
-        func_800BCC28(sp18, arg0);
+        func_800BCC28(sp18, (f32 *)arg0);
         ret = func_800CACEC(D_8012D500, (s32)sp18, arg1);
     }
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3EFC.s")
+s32 func_800E3EFC(f32 arg0, f32 arg1, f32 arg2)
+{
+    s32 ret;
+    f32 sp28[3];
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBCFC0/func_800E3F8C.s")
+    ret = func_800CAD9C(D_8012D500, arg0, arg1, arg2);
+    if (func_800BCC58() && !ret) {
+        ml_vec3f_assign_value(sp1C, arg0, arg1, arg2);
+        func_800BCC28(sp28, sp1C);
+        ret = func_800CAD9C(D_8012D500, sp28[0], sp28[1], sp28[2]);
+    }
+    return ret;
+}
+
+s32 func_800E3F8C(f32 arg0, f32 arg1, f32 arg2)
+{
+    s32 ret;
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ret = func_800CAEA4(D_8012D500, arg0, arg1, arg2);
+    if (func_800BCC58() && !ret) {
+        ml_vec3f_assign_value(sp1C, arg0, arg1, arg2);
+        func_800BCC28(sp28, sp1C);
+        ret = func_800CAEA4(D_8012D500, sp28[0], sp28[1], sp28[2]);
+    }
+    return ret;
+}
 
 void func_800E401C(void)
 {
