@@ -34,6 +34,19 @@ typedef struct {
 } Cmd800DE2A4;
 void func_800DE2A4(s32, Cmd800DE2A4 *);
 extern u32 D_8012C820;
+extern s32 D_8012C968;
+
+typedef struct {
+    u8 pad0[8];
+    f32 unk8;
+    f32 unkC;
+    f32 unk10[3];
+    s32 unk1C;
+} Struct_800DD2E8;
+extern f32 D_8012CF70[3];
+extern f32 D_8012CF80[3];
+extern f32 D_8012CE98[3];
+extern f32 D_8012CE58[3];
 extern s32 D_8012CF8C;
 
 void func_800DC580(f32 *arg0, f32 *arg1) {
@@ -98,11 +111,44 @@ void func_800DD1C0(Gfx **gfx, Struct_800DD024 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD214.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD2E8.s")
+void func_800DD2E8(s32 arg0, Struct_800DD2E8 *arg1) {
+    f32 d;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD37C.s")
+    if (arg1->unk1C) {
+        func_800DC580(D_8012CF70, arg1->unk10);
+        d = ml_vec3f_distance_sq(D_8012CF70, D_8012CE98);
+        if (arg1->unkC * arg1->unkC < d && d <= arg1->unk8 * arg1->unk8) {
+            func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk1C));
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD410.s")
+void func_800DD37C(s32 arg0, Struct_800DD2E8 *arg1) {
+    f32 d;
+
+    if (arg1->unk1C) {
+        func_800DC5BC(D_8012CF80, arg1->unk10);
+        d = ml_vec3f_distance_sq(D_8012CF80, D_8012CE98);
+        if (arg1->unkC * arg1->unkC < d && d <= arg1->unk8 * arg1->unk8) {
+            func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk1C));
+        }
+    }
+}
+
+void func_800DD410(Gfx **gfx, Struct_800DD024 *arg1) {
+    f32 sp20[4];
+
+    if (D_8012C844) {
+        if (D_8012C968) {
+            func_80019AA0(D_8012CE58, func_800ADE2C(D_8012C968, arg1->unkA));
+            func_800193C4(sp20, arg1->unkC);
+            mlMtxPop();
+        } else {
+            func_800193C4(sp20, arg1->unkC);
+        }
+        func_800DC028(D_8012C844, arg1->unk8, sp20);
+    }
+}
 
 void func_800DD4AC(Gfx **gfx, Struct_800DD024 *arg1) {
     f32 sp18[4];
@@ -369,8 +415,6 @@ extern s32 D_8012C974;
 void func_800DF720(s32 arg0) {
     D_8012C974 = arg0;
 }
-
-extern s32 D_8012C968;
 
 void func_800DF72C(s32 arg0) {
     D_8012C968 = arg0;
