@@ -1,5 +1,154 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x6];
+    s16 unk6;
+    s16 unk8;
+    u8 padA[0x10 - 0xA];
+    s16 unk10;
+    u8 pad12[0x14 - 0x12];
+    f32 unk14;
+    s16 unk18;
+    s16 unk1A;
+    u8 pad1C[0x24 - 0x1C];
+    s16 unk24;
+    u8 pad26[0x46 - 0x26];
+    s16 unk46;
+    u8 unk48;
+} KlungoMem;
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} Klungo24;
+
+void *actor_getAdditionalMem(Actor *, u32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+s8 _subaddieaudioloop_entrypoint_3(u8);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void _susubgame_entrypoint_4(Actor *, void *);
+void func_80105230(Actor *, void *);
+void _susubgame_entrypoint_3(Actor *, void *, s32, s32);
+void _susubgame_entrypoint_5(Actor *, void *, s32, s32, s32);
+void ml_vec3f_clear(f32 vec[3]);
+f32 func_80102D78(Actor *, f32 *);
+void func_80102BF8(Actor *, f32, f32, f32);
+void func_8010D600(f32 *);
+void func_800F4B20(s32);
+u32 character_getActiveIndex(void);
+void _suexpression_entrypoint_8(Actor *, u32);
+void _sudeflect_entrypoint_0(f32 *, f32, f32, s32);
+f32 func_8010203C(Actor *, s32);
+void func_80101CDC(Actor *, f32);
+void func_80802FCC_chklungo(Actor *arg0);
+void func_80802558_chklungo(Actor *arg0);
+void func_8080299C_chklungo(Actor *arg0);
+void func_808030A4_chklungo(Actor *arg0);
+void func_80018820(s32, f32, f32);
+void func_800DF440(s32);
+s32 func_800E15CC(s32, f32, f32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_translateAngleDist(f32 *, f32, f32);
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_800F4AF4(s32, s32);
+s32 func_801017D0(Actor *);
+void func_80101808(Actor *arg0, s32 (*arg1)(Actor *));
+extern s32 D_80803CB8_chklungo[];
+extern s32 D_80803CF4_chklungo[];
+extern s32 D_80803D28_chklungo[];
+extern s16 D_80803C84_chklungo[];
+s32 func_80101E14(Actor *, f32);
+s32 func_800C0638();
+u8 _subaddieaudioquick_entrypoint_1(Actor *, f32 *);
+u8 func_800C4350(u8, f32 *, s16 *);
+void func_800C3BDC(u8 id);
+void func_80803158_chklungo(Actor *arg0, u32 arg1, u32 arg2);
+s32 _subaddiefade_entrypoint_0(Actor *);
+void _subaddiefade_entrypoint_1(Actor *, s32);
+f32 time_getDelta(void);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+s32 _plcamera_entrypoint_9(u32, f32[3], f32);
+s32 _plcamera_entrypoint_10(s32);
+s32 func_800F5EF8(s32);
+void *func_80110014(s32);
+void func_80116088(void *, f32 *);
+void func_80105834(Actor *);
+s32 func_80105A5C(Actor *);
+s32 func_800D395C();
+void _gcfrontend_entrypoint_10();
+void _glcutDll_entrypoint_6(u32, u32);
+void actor_mark_delete(Actor *);
+void _suexpression_entrypoint_10(u32 *, Unk80132ED0 *, u32);
+void func_80803208_chklungo(Actor *arg0);
+void func_80801910_chklungo(Actor *arg0);
+extern u32 D_80803BE0_chklungo[];
+extern u32 D_80803C3C_chklungo[];
+extern f32 D_80803C54_chklungo[];
+extern u32 D_80803C6C_chklungo[];
+extern u32 D_80803C74_chklungo[];
+s32 func_800CBD84(f32 *);
+s32 func_801015D0(Actor *);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_800DF744(s32, s32);
+f32 ml_vec3f_distance_sq(f32 a[3], f32 b[3]);
+s32 func_800CC5F4(s32);
+f32 *func_800CC63C(s32, s32);
+void func_8010D09C(s32, f32 *, f32);
+s32 func_800CC338(f32 *, s32, s32);
+s32 flag_getValue(s32 index);
+s32 flag_getMultipleValue(s32, s32);
+void flag_setMultipleValue(s32 startIndex, s32 set, s32 length);
+s32 func_800DA980(s32, s32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+s32 func_800B53A4(s32);
+void func_800BAB80(s32, s32 *);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+extern s32 D_80803CC0_chklungo[];
+extern u8 D_80803D01_chklungo[][3];
+extern u8 D_80803D04_chklungo[][3];
+s32 func_80803304_chklungo(Actor *arg0, f32 *arg1);
+f32 *func_80803390_chklungo(Actor *arg0, f32 *arg1);
+s32 func_80101E4C(Actor *, f32 *);
+void _chbaddiesetup_entrypoint_5(void *, s32, s32, s32, s32, s32);
+void _chbaddiesetup_entrypoint_10();
+extern u32 D_80803BEC_chklungo[];
+extern u32 D_80803BFC_chklungo[];
+extern u32 D_80803C0C_chklungo[];
+extern u32 D_80803C1C_chklungo[];
+extern u32 D_80803C2C_chklungo[];
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} KlungoPair;
+
+typedef struct {
+    s16 unk0;
+    u8 pad2[6];
+    KlungoPair unk8[10];
+    u8 pad58[0x7E - 0x58];
+    s16 unk7E[3];
+} KlungoMapEntry;
+
+typedef struct {
+    f32 unk0[3];
+    s16 unkC;
+} KlungoPosRot;
+
+void func_80803464_chklungo(Actor *arg0, KlungoPosRot *arg1, f32 *arg2, f32 *arg3);
+
+void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
+extern KlungoMapEntry D_808038A0_chklungo[];
+extern s32 D_80803D18_chklungo[];
+extern u32 D_80803C98_chklungo[];
+extern u32 D_80803CA8_chklungo[];
+extern u8 D_80803D38_chklungo[];
+
 extern ActorData D_80803B6C_chklungo;
 ActorData* chklungo_entrypoint_0()
 {
@@ -9,96 +158,459 @@ ActorData* chklungo_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808002D0_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080101C_chklungo.s")
+void func_8080101C_chklungo(Actor *arg0) {
+    u32 *sp24 = actor_getAdditionalMem(arg0, 1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808010E0_chklungo.s")
+    func_80105834(arg0);
+    func_80803208_chklungo(arg0);
+    func_80801910_chklungo(arg0);
+    if (func_80105A5C(arg0)) {
+        func_80802558_chklungo(arg0);
+        if (func_800D395C()) {
+            _gcfrontend_entrypoint_10();
+        } else if (((KlungoMem *)actor_getAdditionalMem(arg0, 0))->unk8 == 2) {
+            _glcutDll_entrypoint_6(0x15D, 0x5B);
+        }
+        actor_mark_delete(arg0);
+    }
+    if (sp24 != NULL) {
+        _suexpression_entrypoint_10(sp24, arg0->unk0, 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808011B4_chklungo.s")
+void func_808010E0_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    func_801015D0(arg0);
+    switch (arg0->unk70_10) {
+        case 9:
+            func_800DF744(3, mem->unk10);
+            break;
+        case 0x1C:
+            func_800DF744(3, (mem->unk6 == 2) ? 0 : 4);
+            break;
+        default:
+            func_800DF744(3, 0);
+            break;
+    }
+    if (mem->unk1A != 0) {
+        func_800DF5D8(0xE0, 0xE0, 0xFF, _subaddiefade_entrypoint_0(arg0));
+    }
+}
+
+void func_808011B4_chklungo(Actor *arg0, s32 arg1) {
+    if (arg0->unk70_10 == 0xD || arg0->unk70_10 == 0x15 || arg0->unk70_10 == 0x16) {
+        func_800DF440(0);
+    } else {
+        func_800DF440(1);
+    }
+    func_80101808(arg0, func_801017D0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801220_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080162C_chklungo.s")
+void func_8080162C_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    func_80802FCC_chklungo(arg0);
+    func_80802558_chklungo(arg0);
+    if (mem->unk1A == 0) {
+        _suexpression_entrypoint_8(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801680_chklungo.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801744_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801848_chklungo.s")
+void func_80801848_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
+    _susubgame_entrypoint_3(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88, arg1, arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801888_chklungo.s")
+void func_80801888_chklungo(Actor *arg0) {
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808018D4_chklungo.s")
+    func_8010D600(sp1C);
+    arg0->unk54 = func_80102D78(arg0, sp1C);
+    func_80102BF8(arg0, 0.15f, 4.0f, 200.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801910_chklungo.s")
+void func_808018D4_chklungo(Actor *arg0) {
+    f32 sp1C[3];
+
+    ml_vec3f_clear(sp1C);
+    arg0->rotation[1] = arg0->unk54 = func_80102D78(arg0, sp1C);
+}
+
+void func_80801910_chklungo(Actor *arg0) {
+    _sudeflect_entrypoint_0(arg0->position, arg0->scale * 100.0f, arg0->scale * 130.0f, 2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801964_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808020F0_chklungo.s")
+void func_808020F0_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    mem->unk18 = arg1;
+    switch (arg1) {
+        case 0:
+            _subaddiefade_entrypoint_1(arg0, 0xFF);
+            break;
+        case 2:
+            switch (mem->unk8) {
+                case 0:
+                    mem->unk14 = rand_fBounded(1.0f, 2.0f);
+                    break;
+                case 1:
+                    mem->unk14 = rand_fBounded(2.0f, 3.0f);
+                    break;
+                case 2:
+                    mem->unk14 = rand_fBounded(3.0f, 4.0f);
+                    break;
+            }
+            break;
+        case 4:
+            mem->unk14 = rand_fBounded(1.5f, 2.0f);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080220C_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080231C_chklungo.s")
+s32 func_8080231C_chklungo(Actor *arg0, f32 arg1, f32 arg2) {
+    s32 ret = 0;
+    f32 v = _subaddiefade_entrypoint_0(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808023A4_chklungo.s")
+    v -= time_getDelta() * arg2;
+    if (v < arg1) {
+        v = arg1;
+        ret = 1;
+    }
+    _subaddiefade_entrypoint_1(arg0, v);
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080242C_chklungo.s")
+s32 func_808023A4_chklungo(Actor *arg0, f32 arg1, f32 arg2) {
+    s32 ret = 0;
+    f32 v = _subaddiefade_entrypoint_0(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802480_chklungo.s")
+    v += time_getDelta() * arg2;
+    if (arg1 < v) {
+        v = arg1;
+        ret = 1;
+    }
+    _subaddiefade_entrypoint_1(arg0, v);
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802558_chklungo.s")
+s32 func_8080242C_chklungo(void) {
+    s32 map = map_getCurrent();
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802588_chklungo.s")
+    for (i = 0; i < 3; i++) {
+        if (map == D_808038A0_chklungo[i].unk0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808025CC_chklungo.s")
+s32 func_80802480_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802634_chklungo.s")
+    for (i = 0; i < 10; i++) {
+        if (arg1 == D_808038A0_chklungo[mem->unk8].unk8[i].unk0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808026CC_chklungo.s")
+void func_80802558_chklungo(Actor *arg0) {
+    _susubgame_entrypoint_4(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802798_chklungo.s")
+void func_80802588_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
+    _susubgame_entrypoint_5(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88, arg1, arg2, 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802864_chklungo.s")
+void func_808025CC_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    s32 b = D_808038A0_chklungo[mem->unk8].unk8[arg1].unk4;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808028E8_chklungo.s")
+    _susubgame_entrypoint_6(arg0, (u8 *)mem + 0x88, D_808038A0_chklungo[mem->unk8].unk8[arg1].unk0, b, 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802914_chklungo.s")
+void func_80802634_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803BE0_chklungo, 0.2f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803BEC_chklungo, 0.78f);
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80803C0C_chklungo, D_80803C2C_chklungo);
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80803BFC_chklungo, D_80803C1C_chklungo);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802940_chklungo.s")
+void func_808026CC_chklungo(Actor *arg0) {
+    if (func_80101E4C(arg0, D_80803C54_chklungo)) {
+        func_80018820(0, 0.8f, 0.3f);
+        func_800E15CC(0, 5.0f, 0.7f);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803C3C_chklungo);
+    } else if (func_80101E14(arg0, 0.7f)) {
+        func_80018820(0, 1.0f, 0.4f);
+        func_800E15CC(0, 10.0f, 0.8f);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803C3C_chklungo);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080299C_chklungo.s")
+void func_80802798_chklungo(Actor *arg0) {
+    f32 sp24[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802B10_chklungo.s")
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803C74_chklungo, 0.7f);
+    if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803C6C_chklungo, 0.8f)) {
+        ml_vec3f_copy(sp24, arg0->position);
+        sp24[1] += 80.0f;
+        _chbaddiesetup_entrypoint_5(_chbaddiesetup_entrypoint_10, 5, *(s32 *)&sp24[0], *(s32 *)&sp24[1], *(s32 *)&sp24[2], *(s32 *)&arg0->rotation[1]);
+        func_80018820(0, 1.0f, 0.4f);
+        func_800E15CC(0, 10.0f, 0.8f);
+    }
+}
+
+void func_80802864_chklungo(Actor *arg0) {
+    KlungoMem *mem;
+
+    if (func_80101E14(arg0, 0.0f)) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (mem->unk48 == 0) {
+            mem->unk48 = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+        }
+        func_800C4350(mem->unk48, arg0->position, D_80803C84_chklungo);
+        func_800C3BDC(mem->unk48);
+    }
+}
+
+void func_808028E8_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803C98_chklungo, 0.0f);
+}
+
+void func_80802914_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80803CA8_chklungo, 0.0f);
+}
+
+void func_80802940_chklungo(Actor *arg0) {
+    func_8080299C_chklungo(arg0);
+    func_80018820(0, 1.0f, 0.4f);
+    func_800E15CC(0, 10.0f, 0.8f);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803CB8_chklungo);
+}
+
+void func_8080299C_chklungo(Actor *arg0) {
+    KlungoMem *mem;
+    s32 handle;
+    f32 sp74[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    handle = func_800B53A4(8);
+
+    func_800BAB80(handle, (s32 *)D_808038A0_chklungo[mem->unk8].unk7E);
+    for (i = 0; i < 8; i++) {
+        ml_vec3f_getVecFromYaw(sp74, i * 45.0f, rand_fBounded(120.0f, 160.0f));
+        ml_vec3f_add(sp74, arg0->position);
+        sp74[1] += rand_fBounded(10.0f, 50.0f);
+        func_800BABB8(handle, sp74, arg0->position, 1.0f, D_80803CC0_chklungo);
+    }
+}
+
+void func_80802B10_chklungo(Actor *arg0) {
+    if (func_80101E14(arg0, 0.8f)) {
+        func_8080299C_chklungo(arg0);
+        func_800E15CC(0, 30.0f, 0.9f);
+        func_80018820(0, 1.5f, 0.6f);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803CF4_chklungo);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802B84_chklungo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802DF4_chklungo.s")
+s32 func_80802DF4_chklungo(Actor *arg0) {
+    s32 idx = ((KlungoMem *)actor_getAdditionalMem(arg0, 0))->unk8;
+    s32 val = flag_getMultipleValue(0x315, 3);
+    s32 i;
+    s32 j;
+    s32 r;
+    s32 k;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802F30_chklungo.s")
+    if (val == 0) {
+        if (func_800D395C()) {
+            r = rand_iBounded(0, func_800DA980(0xC08, 3));
+            for (i = 0, j = 0; i < 3; i++) {
+                if (flag_getValue(i + 0xC08)) {
+                    if (j == r) {
+                        break;
+                    }
+                    j++;
+                }
+            }
+            k = i + 1;
+            for (i = 0; i < 6; i++) {
+                if (k == D_80803D04_chklungo[i][idx]) {
+                    val = i + 1;
+                    break;
+                }
+            }
+            flag_setMultipleValue(0x315, val, 3);
+        } else {
+            val = rand_iBounded(0, 6) + 1;
+            flag_setMultipleValue(0x315, val, 3);
+        }
+    }
+    k = D_80803D01_chklungo[val][idx];
+    return k;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802F58_chklungo.s")
+void func_80802F30_chklungo(Actor *arg0) {
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803D18_chklungo);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802FCC_chklungo.s")
+void func_80802F58_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803000_chklungo.s")
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80803D28_chklungo);
+    if (mem->unk24 == 0) {
+        if (!func_800C0638()) {
+            func_80803158_chklungo(arg0, 0x1630, 0x44);
+            mem->unk24 = 1;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080305C_chklungo.s")
+void func_80802FCC_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk48 = _subaddieaudioloop_entrypoint_3(mem->unk48);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808030A4_chklungo.s")
+void func_80803000_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803158_chklungo.s")
+    if (mem->unk46 == 0) {
+        func_800F4AF4(character_getActiveIndex(), 0x14);
+        mem->unk46 = 1;
+    }
+    func_808030A4_chklungo(arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080318C_chklungo.s")
+void func_8080305C_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808031E4_chklungo.s")
+    if (mem->unk46 != 0) {
+        func_800F4B20(character_getActiveIndex());
+        mem->unk46 = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803208_chklungo.s")
+void func_808030A4_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 sp28[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080322C_chklungo.s")
+    if (mem->unk46 != 0) {
+        if (_plcamera_entrypoint_10(character_getActiveIndex()) != 0x14) {
+            mem->unk46 = 0;
+        } else {
+            ml_vec3f_copy(sp28, arg0->position);
+            sp28[1] += 400.0f;
+            _plcamera_entrypoint_9(character_getActiveIndex(), sp28, 0);
+            func_80116088(func_80110014(func_800F5EF8(character_getActiveIndex())), sp28);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803304_chklungo.s")
+void func_80803158_chklungo(Actor *arg0, u32 arg1, u32 arg2) {
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xAB);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803390_chklungo.s")
+void func_8080318C_chklungo(Actor *arg0) {
+    f32 t = 300.0f / ((Klungo24 *)arg0)->unk24;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80803464_chklungo.s")
+    func_80101CDC(arg0, func_8010203C(arg0, arg0->unk70_10) * t);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808034CC_chklungo.s")
+f32 func_808031E4_chklungo(Klungo24 *arg0) {
+    f32 t = arg0->unk24 / 300.0f;
+    return 400.0f * t;
+}
+
+void func_80803208_chklungo(Actor *arg0) {
+    func_80105230(arg0, D_80803D38_chklungo);
+}
+
+void func_8080322C_chklungo(Actor *arg0, f32 arg1) {
+    f32 sp2C[3];
+    f32 *dst;
+
+    func_8010D09C(character_getActiveIndex(), sp2C, arg1);
+    if (func_80803304_chklungo(arg0, sp2C) && func_800CC338(sp2C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1) {
+        ml_vec3f_copy((f32 *)arg0->actorData, sp2C);
+        return;
+    }
+    dst = (f32 *)arg0->actorData;
+    func_80803464_chklungo(arg0, (KlungoPosRot *)func_80803390_chklungo(arg0, sp2C), sp2C, dst);
+    if (!func_80803304_chklungo(arg0, dst)) {
+        ml_vec3f_copy(dst, arg0->position);
+    }
+}
+
+s32 func_80803304_chklungo(Actor *arg0, f32 *arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp34, arg1);
+    ml_vec3f_copy(sp28, arg1);
+    sp34[1] = arg0->position[1] + 500.0f;
+    sp28[1] = arg0->position[1] - 500.0f;
+    if (!func_800C6A7C(sp34, sp28, sp1C, 0x20020)) {
+        return 0;
+    }
+    arg1[1] = sp28[1];
+    return 1;
+}
+
+f32 *func_80803390_chklungo(Actor *arg0, f32 *arg1) {
+    f32 *best;
+    f32 *p;
+    s32 i;
+    s32 n = func_800CC5F4(arg0->unk70_25 - 1);
+
+    best = NULL;
+    for (i = 0; i < n; i++) {
+        p = func_800CC63C(arg0->unk70_25 - 1, i);
+        if (best == NULL || ml_vec3f_distance_sq(p, arg1) < ml_vec3f_distance_sq(best, arg1)) {
+            best = p;
+        }
+    }
+    return best;
+}
+
+void func_80803464_chklungo(Actor *arg0, KlungoPosRot *arg1, f32 *arg2, f32 *arg3) {
+    f32 dist = func_800F1DF4(arg1->unk0, arg2);
+
+    ml_vec3f_copy(arg3, arg1->unk0);
+    ml_translateAngleDist(arg3, dist, arg1->unkC);
+}
+
+s32 func_808034CC_chklungo(Actor *arg0) {
+    f32 sp2C[3];
+    f32 sp20[3];
+    f32 *pos = arg0->position;
+
+    ml_vec3f_copy(sp2C, pos);
+    ml_translateAngleDist(sp2C, arg0->rotation[1] + 90.0f, 150.0f);
+    if (func_800CBD84(sp2C) == -1) {
+        return 0;
+    }
+    ml_vec3f_copy(sp20, pos);
+    ml_translateAngleDist(sp20, arg0->rotation[1] - 90.0f, 150.0f);
+    if (func_800CBD84(sp20) == -1) {
+        return 0;
+    }
+    return 1;
+}
