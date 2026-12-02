@@ -17,13 +17,51 @@ void* _glgamedata_entrypoint_2(void*);
 s32 func_80800020_glsavegame(s32, void*);
 s32 glsavegame_entrypoint_2(s32 arg0);
 s32 _glgamestore_entrypoint_2(s32, s32);
+s32 _glgamestore_entrypoint_0(s32, void*);
+s32 _glgamedata_entrypoint_4(void*);
+s32 _glgamedata_entrypoint_5(void*);
+void _glgamedata_entrypoint_6(void*);
 
 void* func_80800000_glsavegame()
 {
     return heap_alloc(0x1C0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/func_80800020_glsavegame.s")
+s32 func_80800020_glsavegame(s32 arg0, void* arg1)
+{
+    s32 i;
+    s32 ret;
+
+    i = 3;
+    do
+    {
+        ret = _glgamestore_entrypoint_0(arg0, arg1);
+        if (ret == 0)
+        {
+            break;
+        }
+        i--;
+    } while (i != 0);
+    if (ret == 0)
+    {
+        if (_glgamedata_entrypoint_5(arg1) == 2)
+        {
+            ret = 3;
+        }
+    }
+    if (ret == 0)
+    {
+        if (!_glgamedata_entrypoint_4(arg1))
+        {
+            ret = 3;
+        }
+    }
+    if (ret != 0)
+    {
+        _glgamedata_entrypoint_6(arg1);
+    }
+    return ret;
+}
 
 s32 func_808000CC_glsavegame(u8* arg0)
 {
