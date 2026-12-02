@@ -79,7 +79,9 @@ extern Struct8011AA10 D_8011AA10[];
 
 typedef struct {
     /* 0x00 */ f32 unk0;
-    /* 0x04 */ u8 pad4[0x8];
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ f32 unk8;
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
     /* 0x10 */ f32 unk10;
@@ -91,6 +93,7 @@ extern Struct1EA78C0 D_8012B030[];
 extern s16 D_8012B15E[];
 extern Struct8012B160 D_8012B160;
 extern s16 D_8012B168;
+extern s16 D_8012B16A;
 extern u8 D_8012B16C;
 extern f32 D_8012B170;
 extern Struct8011AA8E D_8011AA8E[];
@@ -378,7 +381,45 @@ void func_800CEF6C(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEF7C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF01C.s")
+void func_800CF01C(void)
+{
+    s32 n;
+    s32 v;
+    f32 cur;
+    f32 max;
+    Struct8011AA80* e;
+    f32 f;
+    s32 x;
+    s32 y;
+
+    n = func_800CEAA8(1) + D_8012B168;
+    cur = func_800CEA60(1);
+    max = func_800CEF00(0);
+    if (!func_800CF580()) {
+        func_800CE864(1);
+        return;
+    }
+    if (n == 0 && cur < max) {
+        cur += time_getDelta();
+        if (max < cur) {
+            cur = max;
+        }
+        func_800CE980(1, cur, 0);
+    }
+    v = func_800CEA84(1);
+    if (v != D_8012B16A) {
+        e = &D_8011AA80[func_800CF640()];
+        f = e->unk8;
+        x = e->unk4;
+        y = e->unk6;
+        if (f >= 0.0f) {
+            func_800C3FF0(x, f, y);
+        } else {
+            func_800FC63C(x, y);
+        }
+        D_8012B16A = v;
+    }
+}
 
 void func_800CF160(f32 arg0, s32 arg1)
 {
@@ -410,7 +451,33 @@ void func_800CF2B0(void)
     D_8012B170 = func_800CEA60(1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF2D4.s")
+void func_800CF2D4(s32 arg0)
+{
+    s32 n;
+    f32 a;
+    f32 b;
+
+    if (cheat_isActive(9)) {
+        return;
+    }
+    n = func_800CEAA8(1);
+    D_8012B160.unk0[n] = arg0;
+    a = func_800CF67C();
+    b = func_800CEF00(arg0);
+    func_800CE8D8(1, b, func_800CF6D0());
+    func_800CE980(1, a * b, 0);
+    func_800CE928(1, (s32)func_800CF734, 0);
+    func_800CE88C(1, 1);
+    if (func_800F6604(character_getActiveIndex())) {
+        if (func_800CEF48(arg0) == 0.0f) {
+            func_800F7B9C(character_getActiveIndex(), 0x57);
+        }
+    } else {
+        if (func_800CEF48(arg0) != 0.0f) {
+            func_800F7B9C(character_getActiveIndex(), 0x56);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF40C.s")
 
