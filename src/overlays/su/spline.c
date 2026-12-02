@@ -12,7 +12,9 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_4.s")
+f32 suspline_entrypoint_4(void *arg0, s32 arg1) {
+    return *(f32 *)((u8 *)arg0 + (arg1 << 2) + 0x30);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_5.s")
 
