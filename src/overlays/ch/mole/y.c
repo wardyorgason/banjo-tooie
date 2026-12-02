@@ -1,8 +1,32 @@
 #include "common.h"
 #include "su/expression.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDFED0.h"
+#include "gc/dialogcamera.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/func_80800000_chmoley.s")
+extern Actor* _chmolehill_entrypoint_5(Actor*);
+extern f32 D_80800BD0_chmoley[];
+
+s32 func_80800000_chmoley(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg0->unk64_17) {
+        return 0;
+    }
+    switch (arg1) {
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+        return func_8010114C((Unk80132ED0*)_chmolehill_entrypoint_5(func_80106790(arg0->unk3C)), arg1, arg2);
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_80800BD0_chmoley, 1.0f);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/func_808000AC_chmoley.s")
 
