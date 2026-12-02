@@ -11,6 +11,6 @@ void subaddiezone_entrypoint_0(Actor *this) {
     }
 }
 
-void subaddiezone_entrypoint_1(Actor *this) {
-    _glzone_entrypoint_4(func_800BEC1C(), this->unk78);
+s32 subaddiezone_entrypoint_1(Actor *this) {
+    return _glzone_entrypoint_4(func_800BEC1C(), this->unk78);
 }
