@@ -44,12 +44,15 @@ s32 func_80092BC4(PlayerState *);
 f32 func_80092BD0(PlayerState *);
 void func_80111680(f32 *, f32 *, f32 *, f32 *, f32, f32, f32 *);
 void func_80111DB0(CamState *, f32 *, f32 *, f32 *);
-void func_80111E88(f32, f32 *, s32, f32, f32);
+void func_80111E88(f32, f32 *, f32 *, f32, f32);
 void func_80111590(CamState *self, f32 arg1, f32 arg2, f32 arg3, f32 arg4);
 void func_801113B8(CamState *self);
 void func_80111B8C(CamState *, f32, f32);
 void func_801120CC(CamState *, f32, f32, f32);
 void func_80112398(CamState *);
+s32 func_8011329C(CamState *);
+void func_80111C04(CamState *self);
+void func_8011106C(CamState *self, f32 *arg1);
 f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
 s32 func_80112E84(CamState *);
 s32 func_8011349C(f32 *, f32 *);
@@ -561,7 +564,32 @@ void func_80111C04(CamState *self) {
     self->unk34[29] = dot;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111CC8.s")
+s32 func_80111CC8(CamState *self, f32 *arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 sp24;
+
+    sp24 = func_80110898(self);
+    func_801107F0(self, sp34);
+    if (func_8010FFD0(sp24)) {
+        ml_vec3f_clear(self->unk34 + 9);
+        func_80113640(self, sp34, arg1);
+        func_80110770(self, arg1);
+        return 0;
+    }
+    func_80111A98(self);
+    func_80111ABC(self, arg1);
+    func_80111A38(self, arg1, sp34);
+    func_8011106C(self, sp28);
+    ml_vec3f_add(sp34, sp28);
+    func_80110770(self, sp34);
+    if (func_8011329C(self)) {
+        func_80111C04(self);
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 void func_80111DB0(CamState *self, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 sp34[3];
@@ -584,13 +612,14 @@ void func_80111DB0(CamState *self, f32 *arg1, f32 *arg2, f32 *arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111E88.s")
 
+
 void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
     f32 sp24;
 
     sp24 = arg2[1];
     func_80111DB0(self, arg1, arg2, (f32 *)arg3);
     arg2[1] = sp24;
-    func_80111E88(arg1[1], &arg2[1], arg4, self->unk34[12], self->unk34[13]);
+    func_80111E88(arg1[1], &arg2[1], (f32 *)arg4, self->unk34[12], self->unk34[13]);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111FD4.s")
