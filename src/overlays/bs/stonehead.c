@@ -15,7 +15,13 @@
 #include "core2/1E6A190.h"
 #include "core2/1E78BF0.h"
 
+#include "ba/yaw.h"
+#include "core2/1E66990.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
+
 void func_80095A74(PlayerState *, s32);
+s32 _baattach_entrypoint_1(PlayerState *);
 void _baattach_entrypoint_6(PlayerState *, s32, s32, s32);
 
 void func_80800000_bsstonehead(PlayerState *self)
@@ -38,7 +44,25 @@ void func_80800060_bsstonehead(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808000CC_bsstonehead.s")
+void func_808000CC_bsstonehead(PlayerState *self)
+{
+    f32 sp24;
+    f32 sp20;
+
+    sp24 = bastick_getZonePosition(self);
+    if (_baattach_entrypoint_1(self)) {
+        sp20 = 250.0f;
+    } else if (func_8008DE24(self) && player_isStable(self)) {
+        sp20 = 80.0f;
+    } else {
+        sp20 = 400.0f;
+    }
+    if (bastick_getZone(self) == 0) {
+        baphysics_set_target_horizontal_velocity(self, 0.0f);
+    } else {
+        baphysics_set_target_horizontal_velocity(self, ml_mapNormal_f(sp24, 30.0f, sp20));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_80800194_bsstonehead.s")
 
@@ -289,7 +313,21 @@ void bsstonehead_entrypoint_37(PlayerState* self)
     _batimer_set(self, 1, 3.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/bsstonehead_entrypoint_38.s")
+void bsstonehead_entrypoint_38(PlayerState* self)
+{
+    BanjoStateId next = 0;
+    f32 sp30;
+    f32 sp2C;
+
+    sp2C = ml_map_f(_batimer_get(self, 1), 0.0f, 3.0f, 30.0f, 800.0f);
+    sp30 = time_getDelta() * sp2C;
+    yaw_setIdeal(self, yaw_getIdeal(self) + sp30);
+    yaw_applyIdeal(self);
+    if (_batimer_decrement(self, 1)) {
+        next = 0xB3;
+    }
+    bs_setState(self, next);
+}
 
 extern s32 D_808016C0_bsstonehead[];
 s32 bsstonehead_entrypoint_39(s32 arg0)
