@@ -3,7 +3,19 @@
 s32 func_8008FFE8(void);
 s32 func_80110024(s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/pod/capod_entrypoint_0.s")
+s32 _ncpod_entrypoint_6(s32, s32, s32, s32, s32);
+
+s32 capod_entrypoint_0(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_80110024(func_8008FFE8());
+    if (temp_v0)
+    {
+        return _ncpod_entrypoint_6(func_8008FFE8(), temp_v0, arg0, arg1, arg2);
+    }
+    return -1;
+}
 
 void _ncpod_entrypoint_8(s32, s32, s32);
 
@@ -18,7 +30,19 @@ void capod_entrypoint_1(s32 arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/pod/capod_entrypoint_2.s")
+s32 _ncpod_entrypoint_16(s32, s32, s32, s32);
+
+s32 capod_entrypoint_2(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_8008FFE8();
+    if (temp_v0)
+    {
+        return _ncpod_entrypoint_16(temp_v0, arg0, arg1, arg2);
+    }
+    return 0;
+}
 
 s32 _ncpod_entrypoint_17(s32, s32);
 
@@ -61,7 +85,19 @@ void capod_entrypoint_5(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/pod/capod_entrypoint_6.s")
+s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
+
+s32 capod_entrypoint_6(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_8008FFE8();
+    if (temp_v0)
+    {
+        return _ncpod_entrypoint_20(temp_v0, arg0, arg1, arg2);
+    }
+    return 0;
+}
 
 void _ncpod_entrypoint_21(s32, s32, s32);
 
@@ -141,7 +177,22 @@ void capod_entrypoint_12(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/pod/capod_entrypoint_13.s")
+s32 _ncpod_entrypoint_26(s32, s32, s32, s32, s32);
+
+s32 capod_entrypoint_13(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_8008FFE8();
+    if (temp_v0)
+    {
+        if (_ncpod_entrypoint_26(temp_v0, arg0, arg1, arg2, arg3))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 _ncpod_entrypoint_27(s32, s32);
 
@@ -224,9 +275,36 @@ void capod_entrypoint_19(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/pod/capod_entrypoint_20.s")
+s32 _ncpod_entrypoint_32(s32, s32, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/pod/capod_entrypoint_21.s")
+s32 capod_entrypoint_20(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_8008FFE8();
+    if (temp_v0)
+    {
+        return _ncpod_entrypoint_32(temp_v0, arg0, arg1, arg2);
+    }
+    return 0;
+}
+
+s32 _ncpod_entrypoint_33(s32, s32, s32, s32, s32);
+
+s32 capod_entrypoint_21(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_8008FFE8();
+    if (temp_v0)
+    {
+        if (_ncpod_entrypoint_33(temp_v0, arg0, arg1, arg2, arg3))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 capod_entrypoint_22(void)
 {
