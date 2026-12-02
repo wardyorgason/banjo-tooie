@@ -5,9 +5,32 @@ void func_80102EC0(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80102EC8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80102F14.s")
+s32 func_80102F14(Actor *arg0)
+{
+	if (arg0->unk74_18)
+	{
+		return 1;
+	}
+	arg0->unk74_18 = 1;
+	return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80102F44.s")
+typedef struct {
+	u8 pad0[0x78];
+	u32 unk78_19 : 13;
+	u32 unk78_18 : 1;
+	u32 unk78_0 : 18;
+} Actor_1EDC7B0;
+
+s32 func_80102F44(Actor *arg0)
+{
+	if (((Actor_1EDC7B0 *)arg0)->unk78_18)
+	{
+		return 1;
+	}
+	((Actor_1EDC7B0 *)arg0)->unk78_18 = 1;
+	return 0;
+}
 
 s32 func_80102F74(Actor* arg0, s32 arg1)
 {
@@ -38,12 +61,40 @@ s32 func_80102FA0(ActorData* arg0, s32 arg1)
 	return returnValue;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80102FDC.s")
+void func_80102FDC(Actor *arg0, f32 arg1)
+{
+	arg0->scale = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80102FE8.s")
+void func_80102FE8(Actor *arg0, s32 arg1)
+{
+	if (arg1)
+	{
+		arg0->unk74_5 = 1;
+	}
+	else
+	{
+		arg0->unk74_5 = 0;
+	}
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80103014.s")
+void func_800EC124(f32 *, Unk80132ED0 *, f32 *);
+
+void func_80103014(Actor *arg0)
+{
+	func_800EC124(arg0->position, arg0->unk0, arg0->rotation);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80103040.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80103110.s")
+void func_80103110(Actor *arg0, u32 arg1)
+{
+	if (arg1)
+	{
+		arg0->unk7C_14 = 1;
+	}
+	else
+	{
+		arg0->unk7C_14 = 0;
+	}
+}
