@@ -7,6 +7,14 @@
 #include "core2/1EDB4D0.h"
 #include "core2/1EDED00.h"
 #include "su/baddiedialog.h"
+#include "su/baddiefind.h"
+#include "su/baddieDll.h"
+#include "core2/1EA9160.h"
+#include "core2/1EDC7B0.h"
+
+extern s32 D_80800A58_chmrsboggy;
+void func_80800878_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2, Unk80132ED0* arg3);
+void func_80800790_chmrsboggy(Actor* arg0);
 
 extern s32 D_80800A20_chmrsboggy;
 extern f32 D_80800A80_chmrsboggy[];
@@ -66,7 +74,35 @@ void func_80800548_chmrsboggy(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_80800568_chmrsboggy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_808005D8_chmrsboggy.s")
+void func_808005D8_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 tmp;
+
+    if (arg1 == 0x109D) {
+        func_80102424(_subaddiefind_entrypoint_2(0x142, 0), 0xE);
+        func_80102424(arg0, 5);
+        func_80800878_chmrsboggy(arg0, 0x99, 0x30, NULL);
+        return;
+    }
+    tmp = _subaddiedialog_entrypoint_9(arg0, arg1, &D_80800A58_chmrsboggy, 5);
+    if (tmp != 3 && tmp != 0) {
+        func_80102FE8(arg0, 0);
+        func_80102424(arg0, 8);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        collectable_spawnItem(0x1B, 1, arg0->position, 0, NULL);
+        flag_setValueTrue(0x1CD);
+        flag_setValueFalse(0xB8);
+        flag_setValueFalse(0xB9);
+        flag_setValueFalse(0xBA);
+        flag_setValueFalse(0x8B);
+        func_80800878_chmrsboggy(arg0, 0xE, 0x31, NULL);
+        return;
+    }
+    if (((MrsBoggyLocal*)arg0)->unk28 != 0) {
+        func_80800790_chmrsboggy(arg0);
+    }
+    func_80102424(arg0, 1);
+}
 
 s32 func_8080070C_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2)
 {
