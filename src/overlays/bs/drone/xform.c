@@ -47,6 +47,17 @@ void func_800BA930(s32, s16, s16, s16, s16, s16, s16);
 void func_800BA7C4(s32, f32, f32);
 s32 func_800B53A4(s32);
 void func_808000E4_bsdronexform(BsDroneXformState *self);
+void activePlayer_getCoords(f32 *);
+f32 func_800F0F9C(f32, f32);
+f32 ml_sin2f(f32);
+f32 ml_cos2f();
+f32 ml_mapNormal_f(f32 value, f32 min, f32 max);
+f32 ml_remainder_f(f32, f32);
+f32 func_80013970(f32);
+f32 func_800138D0(f32);
+void func_800BA75C(s32, f32 *);
+void func_800BA22C(s32, s32);
+void func_80800050_bsdronexform(BsDroneXformState *self, s32 arg1, f32 arg2, f32 arg3);
 BsDroneXformState *character_getPlayerState(s32);
 f32 func_800F1074(f32, f32);
 void func_800DFF64(s32, s32, f32 *);
@@ -80,7 +91,34 @@ void func_80800050_bsdronexform(BsDroneXformState *self, s32 arg1, f32 arg2, f32
     func_800BA7C4(arg1, self->unk18C->unk14, self->unk18C->unk14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/xform/func_808000E4_bsdronexform.s")
+void func_808000E4_bsdronexform(BsDroneXformState *self) {
+    f32 a;
+    f32 f1;
+    f32 c;
+    f32 sn;
+    f32 t;
+    f32 pos[3];
+
+    activePlayer_getCoords(pos);
+    t = self->unk18C->unk8;
+    f1 = func_800F0F9C(t, 0.38f);
+    sn = ml_sin2f(360.0f * f1);
+    c = ml_cos2f();
+    pos[0] += sn * self->unk18C->unk18;
+    pos[1] += ml_mapNormal_f(func_800F0F9C(t, 1.14f), 0.0f, 130.0f);
+    pos[2] += c * self->unk18C->unk18;
+    func_80800050_bsdronexform(self, self->unk18C->unk4, sn, c);
+    func_800BA75C(self->unk18C->unk4, pos);
+    func_800BA22C(self->unk18C->unk4, 1);
+    activePlayer_getCoords(pos);
+    a = (1.0f - ml_remainder_f(f1 + 0.5f, 1.0f)) * 360.0f;
+    pos[0] -= func_80013970(a) * self->unk18C->unk18;
+    pos[1] += ml_mapNormal_f(func_800F0F9C(t, 1.14f), 130.0f, 0.0f);
+    pos[2] -= func_800138D0(a) * self->unk18C->unk18;
+    func_80800050_bsdronexform(self, self->unk18C->unk0, sn, c);
+    func_800BA75C(self->unk18C->unk0, pos);
+    func_800BA22C(self->unk18C->unk0, 1);
+}
 
 void func_808002CC_bsdronexform(BsDroneXformState *self) {
     func_800B5450(self->unk18C->unk4);
