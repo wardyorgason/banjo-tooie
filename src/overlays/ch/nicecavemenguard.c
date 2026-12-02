@@ -26,6 +26,21 @@ void func_80105BAC(Actor *);
 void func_800DF744(s32, s32);
 s32 func_801015D0(Actor *);
 f32 func_80101F24(Actor *);
+void func_800C301C(u8 id, s32);
+void func_800C3058(u8 id, s32);
+void func_800C31DC(u8 id, f32);
+void func_800C3BDC(u8 id);
+u8 func_800C4350(u8, f32 *, s16 *);
+s32 func_80101E14(Actor *, f32);
+f32 rand_fBounded(f32, f32);
+
+extern u32 D_80800990_chnicecavemenguard[];
+extern u32 D_8080099C_chnicecavemenguard[];
+extern f32 D_808009AC_chnicecavemenguard[];
+extern f32 D_808009BC_chnicecavemenguard[];
+extern s16 D_808009CC_chnicecavemenguard[];
+extern s16 D_808009D4_chnicecavemenguard[];
+extern s16 D_808009DC_chnicecavemenguard[];
 
 extern ActorData D_80800920_chnicecavemenguard;
 ActorData* chnicecavemenguard_entrypoint_0()
@@ -89,7 +104,24 @@ void func_808005D4_chnicecavemenguard(Actor *this, s32 arg1, s32 arg2)
 void func_80800600_chnicecavemenguard(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_80800608_chnicecavemenguard.s")
+void func_80800608_chnicecavemenguard(Actor *this)
+{
+    s32 i;
+
+    if (this->unk5F == 0) {
+        this->unk5F = func_800C4350(0, this->position, D_808009DC_chnicecavemenguard);
+    }
+    for (i = 0; i < 4; i++) {
+        if (func_80101E14(this, D_808009AC_chnicecavemenguard[i])) {
+            func_800C301C(this->unk5F, D_808009CC_chnicecavemenguard[i]);
+            func_800C31DC(this->unk5F, D_808009BC_chnicecavemenguard[i] + rand_fBounded(-0.02f, 0.02f));
+            func_800C3058(this->unk5F, D_808009D4_chnicecavemenguard[i]);
+            func_800C3BDC(this->unk5F);
+            break;
+        }
+    }
+    _subaddieaudioquick_entrypoint_4(this, this->position, D_80800990_chnicecavemenguard, D_8080099C_chnicecavemenguard);
+}
 
 void func_80800730_chnicecavemenguard(Actor *this)
 {
