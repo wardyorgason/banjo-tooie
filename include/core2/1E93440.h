@@ -29,7 +29,8 @@ typedef struct {
     u8 pad30[0x34 - 0x30];
     s16 unk34[3];
     s16 unk3A[3];
-    u8 pad40[0x4C - 0x40];
+    s16 unk40[3];
+    s16 unk46[3];
     s16 unk4C[3];
     u8 pad52[0x54 - 0x52];
     f32 unk54;
@@ -55,9 +56,9 @@ typedef struct {
     s16 unkA2;
     s16 unkA4;
     u8 padA6[0xA8 - 0xA6];
-    u16 unkA8;
+    s16 unkA8;
     s16 unkAA;
-    u8 padAC[0xAE - 0xAC];
+    s16 unkAC;
     s16 unkAE;
     f32 unkB0;
     f32 unkB4;
