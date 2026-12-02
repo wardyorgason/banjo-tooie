@@ -3,6 +3,7 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EDC7B0.h"
+#include "core2/1EE27C0.h"
 #include "su/baddiefade.h"
 
 typedef struct {
@@ -55,7 +56,28 @@ void *func_80800000_chdoormake(Actor *this, s32 arg1, s32 arg2, s32 arg3) {
     return mem;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_808000B8_chdoormake.s")
+void func_808000B8_chdoormake(Actor *this) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+
+    switch (this->unk70_10) {
+        case 4:
+            if (mem->unk0 & 0x800) {
+                func_8010A624(this);
+            }
+            if (mem->unk0 & 0x2000) {
+                this->unk64_16 = 0;
+            }
+            break;
+        case 1:
+            if (mem->unk0 & 0x800) {
+                func_8010A63C(this);
+            }
+            if (mem->unk0 & 0x2000) {
+                this->unk64_16 = 1;
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/chdoormake_entrypoint_0.s")
 
