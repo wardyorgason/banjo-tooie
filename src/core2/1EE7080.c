@@ -1,6 +1,25 @@
 #include "core2/1EE7080.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D790.s")
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x04 */ s32 unk4;
+} Unk1EE7080;
+
+extern u8 D_80124730[13];
+extern Unk1EE7080 D_80136F90[13][2];
+
+void func_8010D790(void)
+{
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 13; i++) {
+        for (j = 0; j < D_80124730[i]; j++) {
+            D_80136F90[i][j].unk0 = 0;
+            D_80136F90[i][j].unk4 = -1;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D7EC.s")
 
@@ -8,6 +27,13 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010D930.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010DA30.s")
+void func_8010DA30(Unk1EE7080* arg0)
+{
+    if (arg0->unk0 != 0) {
+        func_800C2FDC(arg0->unk0);
+        arg0->unk0 = 0;
+    }
+    arg0->unk4 = -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010DA70.s")
