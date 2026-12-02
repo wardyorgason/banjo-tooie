@@ -21,6 +21,8 @@
 #include "core2/1E76500.h"
 #include "core2/1EB45C0.h"
 #include "core2/1ECD170.h"
+#include "ba/flag.h"
+#include "core2/anctrl.h"
 
 extern u8 D_8012762C;
 
@@ -227,7 +229,47 @@ void func_8080080C_bsbabykaz(PlayerState* self) {
     self->unk15C.word = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800864_bsbabykaz.s")
+void func_80800864_bsbabykaz(PlayerState* self) {
+    s32 next_state = 0;
+    AnimCtrl* anim;
+    f32 sp24[3];
+
+    anim = baanim_getAnimCtrlPtr(self);
+    bsbabykaz_entrypoint_5(self);
+    if (baflag_isTrue(self, 0xF)) {
+        func_8009B7C0(self);
+    } else {
+        func_80800134_bsbabykaz(self);
+    }
+    func_8009BB24(self, sp24);
+    switch (self->unk15C.word) {
+        case 0:
+            if (func_8008DF8C(self, 0x5A)) {
+                anctrl_reset(anim);
+                anctrl_setIndex(anim, 0xA9);
+                anctrl_setStart(anim, 0.6667f);
+                anctrl_setDuration(anim, 2.0f);
+                anctrl_setPlaybackType(anim, 1);
+                anctrl_start(anim);
+                self->unk15C.word = 1;
+            }
+            break;
+        case 1:
+            break;
+    }
+    if (player_isStable(self)) {
+        func_8009FE58(self);
+        if (anctrl_getPlaybackType(anim) == 1) {
+            next_state = 0x132;
+        } else {
+            next_state = 0x136;
+        }
+    }
+    if (func_808000F8_bsbabykaz(self)) {
+        next_state = 0x94;
+    }
+    bs_setState(self, next_state);
+}
 
 extern s32 D_80801750_bsbabykaz[];
 
@@ -240,7 +282,35 @@ void func_808009C4_bsbabykaz(PlayerState* self)
     baphysics_reset_gravity(self);
     bsbabykaz_entrypoint_3(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_808009EC_bsbabykaz.s")
+void func_808009EC_bsbabykaz(PlayerState* self) {
+    AnimCtrl* anim;
+    s32 pad30;
+    f32 sp2C;
+    s32 pad28;
+
+    anim = baanim_getAnimCtrlPtr(self);
+    bsbabykaz_entrypoint_4(self);
+    anctrl_reset(anim);
+    anctrl_setIndex(anim, 0xA9);
+    anctrl_setDuration(anim, 1.9f);
+    func_8008B1C8(anim, 0.134f);
+    anctrl_setStart(anim, 0.3f);
+    anctrl_setSubrange(anim, 0.0f, 0.5042f);
+    anctrl_setPlaybackType(anim, 1);
+    anctrl_start(anim);
+    func_8009FFD8(self, 1, 1, 3, 6);
+    if (bastick_distance(self) != 0.0f) {
+        yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+    }
+    baphysics_set_target_yaw(self, yaw_getIdeal(self));
+    func_80800134_bsbabykaz(self);
+    sp2C = yaw_getIdeal(self);
+    baphysics_set_horizontal_velocity(self, sp2C, baphysics_get_target_horizontal_velocity(self));
+    baphysics_set_vertical_velocity(self, 475.0f);
+    baphysics_set_gravity(self, -1200.0f);
+    self->unk15C.word = 0;
+    func_8009DE38(self, 0x432, 1.4f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/babykaz/func_80800B54_bsbabykaz.s")
 
