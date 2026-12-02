@@ -61,7 +61,12 @@ void bstaxi_entrypoint_11(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_17.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_18.s")
+extern s32 D_808021B8_bstaxi[];
+
+s32 bstaxi_entrypoint_18(s32 arg0)
+{
+    return D_808021B8_bstaxi[arg0];
+}
 
 void bstaxi_entrypoint_19(PlayerState* self)
 {

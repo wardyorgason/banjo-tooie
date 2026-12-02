@@ -57,4 +57,10 @@ void func_8080065C_chvolcanobits(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80801040_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080108C_chvolcanobits.s")
+u8 D_8080110C_chvolcanobits[];
+
+void* func_8080108C_chvolcanobits(s32* arg0)
+{
+    s32 idx = ((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7) - 0x32;
+    return &D_8080110C_chvolcanobits[idx * 0xC];
+}
