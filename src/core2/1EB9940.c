@@ -20,7 +20,42 @@ typedef struct {
 f32 func_800E0414(Struct_1EB9940* arg0, f32 arg1);
 f32 func_800E04C0(Struct_1EB9940_Entry* arg0, f32 arg1, s32 arg2);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0050.s")
+void func_800E0050(Struct_1EB9940* arg0, f32 arg1, s32 arg2, f32* arg3)
+{
+    f32 t;
+    Struct_1EB9940_Entry* entry;
+    s32 i;
+    s32 found;
+    s32 type;
+
+    t = func_800E0414(arg0, arg1);
+    arg3[0] = arg3[1] = arg3[2] = 0.0f;
+    arg3[6] = arg3[7] = arg3[8] = 0.0f;
+    arg3[3] = arg3[4] = arg3[5] = 1.0f;
+    found = 0;
+    entry = (Struct_1EB9940_Entry*)(arg0 + 1);
+    for (i = 0; i < arg0->unk4; i++)
+    {
+        type = entry->unk0_0;
+        if (entry->unk0_4 != arg2)
+        {
+            if (found)
+            {
+                return;
+            }
+        }
+        else
+        {
+            found = 1;
+            if (type >= 9)
+            {
+                type -= 9;
+            }
+            arg3[type] = func_800E04C0(entry, t, 0);
+        }
+        entry = (Struct_1EB9940_Entry*)((u8*)entry + entry->unk2 * 4 + 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB9940/func_800E0170.s")
 
