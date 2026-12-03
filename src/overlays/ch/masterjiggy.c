@@ -5,12 +5,56 @@ extern ActorData D_8080164C_chmasterjiggy;
 extern ActorData D_808016F8_chmasterjiggy;
 extern s32 B_808017F0_chmasterjiggy;
 extern s32 _chmasterjiggy_entrypoint_2;
+s32 _sujiggy_entrypoint_13(void);
+s32 _sujiggy_entrypoint_14(void);
+s32 _sujiggy_entrypoint_17(void);
+s32 func_808001D0_chmasterjiggy(Actor*, s32);
+void func_80800220_chmasterjiggy(Actor*, s32);
 
 ActorData* chmasterjiggy_entrypoint_0()
 {
     return &D_8080164C_chmasterjiggy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_8080000C_chmasterjiggy.s")
+void func_8080000C_chmasterjiggy(Actor* arg0)
+{
+    Prop* temp_v0;
+
+    temp_v0 = _gccubesearch_entrypoint_0(3, arg0);
+    if (temp_v0 != NULL) {
+        _gspropctrl_entrypoint_11(temp_v0, (f32*)&arg0->actorData);
+    } else {
+        ml_vec3f_assign_value((f32*)&arg0->actorData, 1650.0f, 200.0f, 0.0f);
+    }
+    temp_v0 = _gccubesearch_entrypoint_0(4, arg0);
+    if (temp_v0 != NULL) {
+        _gspropctrl_entrypoint_11(temp_v0, (f32*)&arg0->actorData[4]);
+    } else {
+        ml_vec3f_assign_value((f32*)&arg0->actorData[4], 0.0f, 150.0f, 0.0f);
+    }
+    if ((_glcutDll_entrypoint_20() != 0) || (func_800A9C98() != 0)) {
+        func_80800220_chmasterjiggy(arg0, 9);
+    } else if (_sujiggy_entrypoint_13() != 0) {
+        switch (_sujiggy_entrypoint_14()) {
+        case 0:
+            func_808001D0_chmasterjiggy(arg0, 3);
+            break;
+        case 1:
+            func_80800220_chmasterjiggy(arg0, 5);
+            break;
+        case 2:
+            func_808001D0_chmasterjiggy(arg0, 9);
+            break;
+        case 3:
+            func_80800220_chmasterjiggy(arg0, 1);
+            break;
+        }
+    } else if (flag_getValue(FLAG_35B_FTT_CS_JIGGYWIGGY) == 0) {
+        func_80800220_chmasterjiggy(arg0, 2);
+    } else if (_sujiggy_entrypoint_17() == 0) {
+        func_80800220_chmasterjiggy(arg0, 8);
+    }
+    func_800FE734(0);
+}
 
 void func_808001A8_chmasterjiggy(s32 arg0) 
 {
