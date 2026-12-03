@@ -63,6 +63,13 @@ extern void func_800FC660(s32);
 extern s32 func_800D9154(f32*, f32);
 extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 extern void ml_translateAngleDist(f32*, f32, f32);
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+extern s32 _plsu_entrypoint_3(Unk80132ED0*);
+extern void func_800F7BC8(s32, s32, Unk80132ED0*);
+extern s32 func_80101DDC(Actor*);
+extern void flag_setValueTrue(GameFlag);
+extern void func_800F4F34(s32, f32*, f32, f32);
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -319,7 +326,31 @@ void func_80800E2C_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E9C_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800FE8_chtiptup.s")
+void func_80800FE8_chtiptup(Actor* arg0)
+{
+    s32 idx;
+
+    if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, (f32*)arg0->actorData)) {
+        _chbadshad_entrypoint_1(arg0, (f32*)arg0->actorData, 1.0f);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        idx = _plsu_entrypoint_3(arg0->unk0);
+        if (idx != -1) {
+            func_800F7BC8(idx, 0x53, arg0->unk0);
+        }
+        break;
+    case 2:
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+            flag_setValueTrue(0xBD);
+        }
+        break;
+    case 3:
+        func_800F4F34(character_getActiveIndex(), (f32*)arg0->actorData, 30.0f, 80.0f);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808010CC_chtiptup.s")
 
