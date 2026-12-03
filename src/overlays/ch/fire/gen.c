@@ -1,6 +1,69 @@
 #include "common.h"
 
+/* prototypes */
+extern void _idworld_entrypoint_3(s32);
+extern void ml_vec3f_to_vec3i(s32*, f32*);
+extern void func_800C8E84(s32, u32*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern s32 func_80800824_chfiregen(Actor*);
+extern s32 func_80800890_chfiregen(Actor*);
+s32 flag_getValue(GameFlag);
+void flag_setValue(GameFlag, s32);
+extern u8 func_800D731C(u16);
+extern s32 func_801015D0(Actor*);
+extern void func_800DBE60(u8, s32, s32);
+extern void func_80800978_chfiregen(Actor*, ActorData*);
+extern void func_800DBEFC(void*, s32, f32*);
+extern s32 func_800B53A4(s32);
+extern int rand_percentChance(f32);
+extern void func_800BA3FC(s32, s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern void func_800BA22C(s32, s32);
+extern s32 D_80801784_chfiregen[];
+extern f32 rand_fBounded(f32, f32);
+extern void func_800FC63C(u32, u32);
+
+/* file-local view of the Actor bytes this file needs */
+typedef struct {
+    u8 pad0[0x58];
+    f32 unk58;
+    u8 pad5C[0x16];
+    u8 unk72_2 : 6;   /* 0x72 bits 7..2; value 2 -> 0x72 & 0x03 | 0x08 */
+    u8 pad72_0 : 2;
+} ChFireLocal;
+
+typedef struct {
+    u8 pad0[0x24];
+    u32 unk24w;
+} ChFireLocal4;
+
+typedef struct {
+    u8 pad0[0x6E];
+    u16 unk6E;
+} ChFireLocal2;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
+#else
+// NONMATCHING: delay-slot fill, arg home slot and v0/v1 choice in the tail differ
+s32 func_80800000_chfiregen(Actor* arg0, s32 arg1, s32 arg2) {
+    u8 b;
+
+    switch (arg1) {
+    case 0x1F:
+        b = func_800D731C(arg0->unk0->unk14);
+        func_801015D0(arg0);
+        if (b != 0) {
+            func_800DBE60(b, 0, (u32)(*(u8*)((u8*)arg0 + 0x79)) >> 4);
+        }
+        return 1;
+    case 0x40:
+        func_80800978_chfiregen(arg0, arg2);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808015B4_chfiregen;
 ActorData* chfiregen_entrypoint_0()
@@ -38,13 +101,70 @@ ActorData* chfiregen_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800890_chfiregen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808008F4_chfiregen.s")
+void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
+    s32 sp1C;
+
+    flag_setValue(func_80800824_chfiregen(arg0), arg1);
+    if (arg1 != 0) {
+        if (flag_getValue(0x678) != 0) {
+            return;
+        }
+        sp1C = func_80800890_chfiregen(arg0);
+        if (sp1C == -1) {
+            return;
+        }
+        flag_setValue(0x678, 1);
+        _capod_entrypoint_13(arg0->unk0, NULL, sp1C, 0x10);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800978_chfiregen.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800A78_chfiregen.s")
+#else
+// NONMATCHING: only register numbers and the order of two independent instructions differ
+void func_80800A78_chfiregen(Actor* arg0) {
+    s32 t;
 
+    arg0->unk64_20 = 0;
+    arg0->scale = 3.0f;
+    arg0->unk50 = -1.0f;
+    *(f32*)((u8*)arg0 + 0x24) = rand_fBounded(0.0f, 0.25f);
+    *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(0.0f, 1.0f);
+    arg0->unk64_19 = rand_percentChance(0.5f);
+    if (flag_getValue(func_80800824_chfiregen(arg0)) != 0) {
+        t = arg0->unk74_7;
+        ((ChFireLocal*)arg0)->unk72_2 = 2;
+        arg0->unk58 = (f32)(t - 0x32);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800B4C_chfiregen.s")
+#else
+// NONMATCHING: 0.7f lands in .rodata instead of the late_rodata label (shifts the section)
+void func_80800B4C_chfiregen(Actor* arg0, s32 arg1) {
+    f32 sp28[3];
+    s32 sp34;
+    s32 id;
+
+    if (arg0->unk7C_12 == 0) {
+        return;
+    }
+    func_800DBEFC(arg0->unk0->unk4, 4, sp28);
+    sp28[1] -= 100.0f;
+    sp34 = func_800B53A4(arg1);
+    id = 0x9CA;
+    if (rand_percentChance(0.7f)) {
+        id = 0x9DC;
+    }
+    func_800BA3FC(sp34, id);
+    func_800BABB8(sp34, sp28, NULL, 1.0f, D_80801784_chfiregen);
+    func_800BA22C(sp34, arg1);
+}
+#endif
 
 extern ActorData D_808017BC_chfiregen;
 ActorData* chfiregen_entrypoint_6()
@@ -78,7 +198,15 @@ ActorData* chfiregen_entrypoint_11()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800C44_chfiregen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800E54_chfiregen.s")
+void func_80800E54_chfiregen(Actor* arg0) {
+    s32 ivec[3];
+
+    if ((s32)arg0->unk50 == -1) {
+        return;
+    }
+    ml_vec3f_to_vec3i(ivec, (f32*)((u8*)arg0 + 0x18));
+    func_800C8E84((s32)arg0->unk50, ivec);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800EB8_chfiregen.s")
 
@@ -112,9 +240,33 @@ ActorData* chfiregen_entrypoint_17()
 {
     return &D_80801AD4_chfiregen;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_8080105C_chfiregen.s")
+void func_8080105C_chfiregen(Actor* arg0) {
+    s32 temp;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808010B4_chfiregen.s")
+    switch (arg0->unk6C_9) {
+    case 0x2AA:
+        temp = 0x1AD;
+        break;
+    case 0x2AB:
+        temp = 0x1AE;
+        break;
+    }
+    _idworld_entrypoint_3(temp);
+}
+
+void func_808010B4_chfiregen(Actor* arg0) {
+    s32 temp;
+
+    switch (arg0->unk6C_9) {
+    case 0x2AA:
+        temp = 0x1B0;
+        break;
+    case 0x2AB:
+        temp = 0x1B1;
+        break;
+    }
+    _idworld_entrypoint_3(temp);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_8080110C_chfiregen.s")
 
