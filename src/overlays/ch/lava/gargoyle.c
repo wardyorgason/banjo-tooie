@@ -7,6 +7,16 @@ extern s32 D_80800ED8_chlavagargoyle;
 f32 rand_fBounded(f32, f32);
 s32 func_80105010(Actor*);
 void func_80800000_chlavagargoyle(Actor*);
+s32 rand_iBounded(s32, s32);
+void func_800C8CB8(s32, f32[3]);
+void func_800C8E84(s32, u32[3]);
+typedef struct {
+    s32 x;
+    s32 y;
+    s32 z;
+} GargoyleVec3i;
+extern GargoyleVec3i D_80800E44_chlavagargoyle;
+void func_8080099C_chlavagargoyle(Actor*, f32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800000_chlavagargoyle.s")
@@ -34,7 +44,23 @@ ActorData* chlavagargoyle_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_808006EC_chlavagargoyle.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_8080099C_chlavagargoyle.s")
+#else
+// NONMATCHING: stack slot offsets only; vec3i temp and rand result swapped in frame
+void func_8080099C_chlavagargoyle(Actor* arg0, f32* arg1)
+{
+    GargoyleVec3i sp18;
+    s32 sp14;
+
+    sp18 = D_80800E44_chlavagargoyle;
+    sp14 = rand_iBounded(0, 10);
+    func_800C8CB8(arg0->unk14, arg1);
+    sp18.x -= sp14;
+    sp18.y -= sp14;
+    func_800C8E84(arg0->unk14, (u32*)&sp18);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800A2C_chlavagargoyle.s")
 
