@@ -14,7 +14,10 @@ extern void func_800E3C30(f32 *);
 extern void func_800E3CE8(void);
 
 typedef struct {
-    u8 pad0[4];
+    s8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
     u16 unk4;
     u16 pad6;
     f32 unk8;
@@ -31,15 +34,115 @@ s32 func_8080000C_chjiggygamenew(Unk80132ED0 *arg0)
     return func_80106790(arg0)->actorData[2];
 }
 
+void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *, s32, s32);
+void func_808035C4_chjiggygamenew(Unk80132ED0 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800030_chjiggygamenew.s")
+#else
+// NONMATCHING: extra addu of the item pointer, spill at sp+0x18 not sp+0x1C, 0x208 folded into 0x1F4 in the second half
+s32 func_80800030_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
+{
+    Actor *actor;
+    u8 *mem;
+    s8 *p;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (arg1 < 0x14) {
+        p = (s8 *)mem + arg1;
+        if (*(u16 *)(mem + p[0x1F4] * 24 + 4) == 0x6B54 || *(u16 *)(mem + p[0x1F4] * 24 + 4) == 0xC) {
+            *(f32 *)(mem + p[0x1F4] * 24 + 8) = 0.0f;
+            func_808007E4_chjiggygamenew((ChJiggyGameNewEntry *)mem, 0x78, p[0x1F4]);
+            actor->actorData[3] = p[0x1F4];
+            p[0x1F4] = -1;
+            return 1;
+        }
+        return 0;
+    }
+    p = (s8 *)mem + (arg1 - 0x14);
+    if (p[0x208] == -1) {
+        return 0;
+    }
+    *(f32 *)(mem + p[0x208] * 24 + 8) = 0.0f;
+    func_808007E4_chjiggygamenew((ChJiggyGameNewEntry *)mem, 0xF54, p[0x208]);
+    actor->actorData[3] = p[0x208];
+    p[0x208] = -1;
+    return 2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800158_chjiggygamenew.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080020C_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 56 not 40 (actor spilled), arg1 in s1 not s3, beq+b vs bnel, 0x18 multiply expanded
+s32 func_8080020C_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
+{
+    ChJiggyGameNewEntry *mem;
+    Actor *actor;
+    s32 idx;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (((s8 *)mem)[arg1 + 0x208] != -1) {
+        return -1;
+    }
+    idx = actor->actorData[3];
+    if (arg1 == idx && mem[idx].unk0 == 0) {
+        mem[idx].unk8 = 0.0f;
+        func_808007E4_chjiggygamenew(mem, 0x2E4, idx);
+        func_808035C4_chjiggygamenew(actor->unk3C, (f32 *)((u8 *)mem + idx * 0x18 + 0xC));
+        return 1;
+    }
+    if (mem[arg1].unk4 == 0x18 || ((s8 *)mem)[arg1 + 0x208] != -1) {
+        return -1;
+    }
+    mem[idx].unk8 = 0.0f;
+    func_808007E4_chjiggygamenew(mem, 0x194, idx);
+    func_808035C4_chjiggygamenew(actor->unk3C, (f32 *)((u8 *)mem + idx * 0x18 + 0xC));
+    mem[idx].unk3 = arg1;
+    ((s8 *)mem)[arg1 + 0x208] = idx;
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800368_chjiggygamenew.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800424_chjiggygamenew.s")
+#else
+// NONMATCHING: actor spill at sp+0x18 not sp+0x1C, constants hoisted before move a3,v0, 0x800 block as bnel instead of beq
+void func_80800424_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    Actor *actor;
+    s32 idx;
+    s32 v;
+    s8 *p;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    idx = actor->actorData[3];
+    p = (s8 *)mem + idx * 0x18;
+    if (*(u16 *)(p + 4) == 0x800) {
+        p[0] = p[0] + 1;
+    } else if (*(u16 *)(p + 4) == 0x1FFF) {
+        p[0] = p[0] - 1;
+    }
+    v = p[0];
+    if (v < 0) {
+        p[0] = v + 4;
+        v = p[0];
+    }
+    if (v >= 4) {
+        p[0] = v - 4;
+    }
+    *(f32 *)(p + 8) = 0.0f;
+    func_808007E4_chjiggygamenew(mem, 0x7F4, idx);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808004E0_chjiggygamenew.s")
 
@@ -79,7 +182,39 @@ void func_80800AF8_chjiggygamenew(Actor *arg0)
     }
 }
 
+extern f32 D_80803AE0_chjiggygamenew[][3];
+extern f32 D_80803BD0_chjiggygamenew[][3];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800B88_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 48 not 40, spills 4-8 bytes high, cursor in a0 not v1, 0x1FFF as bnel not beq
+void func_80800B88_chjiggygamenew(Actor *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    ChJiggyGameNewEntry *p;
+    s32 i;
+    s32 off;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0, off = 0; i < 0x14; i++, off += 0x18) {
+        p = (ChJiggyGameNewEntry *)((u8 *)mem + off);
+        if (p->unk4 == 0x18 || p->unk4 == 0x2A1) {
+            continue;
+        }
+        if (p->unk4 == 0 || p->unk4 == 0x800 || p->unk4 == 0x1FFF) {
+            func_808035C4_chjiggygamenew(arg0->unk3C, (f32 *)((u8 *)p + 0xC));
+        } else if (p->unk4 == 0xA000) {
+            ml_vec3f_copy((f32 *)((u8 *)p + 0xC), D_80803AE0_chjiggygamenew[p->unk3]);
+        } else {
+            ml_vec3f_copy((f32 *)((u8 *)p + 0xC), D_80803BD0_chjiggygamenew[p->unk1]);
+        }
+        func_808007E4_chjiggygamenew(mem, 0x9EC, i);
+        p->unk8 = 1.5f;
+        return;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800CC0_chjiggygamenew.s")
 
@@ -157,7 +292,35 @@ ActorData* chjiggygamenew_entrypoint_3()
 {
     return &D_80803E50_chjiggygamenew;
 }
+extern u16 *func_800169A8();
+extern void _subaddiefade_entrypoint_1(Actor *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802E80_chjiggygamenew.s")
+#else
+// NONMATCHING: 0.18f loads from .rodata not the function's late_rodata label (earlier float functions still pragma'd); scheduling of the tail group
+void func_80802E80_chjiggygamenew(Actor *arg0)
+{
+    u16 *pad;
+    f32 *p;
+
+    pad = func_800169A8();
+    p = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(p, arg0->position);
+    arg0->scale = 0.18f;
+    arg0->rotation[0] = 59.0f;
+    arg0->rotation[2] = 63.0f;
+    arg0->rotation[1] = -6.0f;
+    p[0xC] = 1.0f;
+    p[0xD] = 1.0f;
+    *(s32 *)(p + 0xA) = -1;
+    *(s32 *)(p + 0xB) = -1;
+    p[0xF] = 0.0f;
+    p[0x10] = 0.0f;
+    *(u32 *)(p + 0xE) = *pad;
+    _subaddiefade_entrypoint_1(arg0, 0xB9);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802F3C_chjiggygamenew.s")
 

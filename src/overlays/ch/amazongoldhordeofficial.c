@@ -89,7 +89,50 @@ void func_80800690_chamazongoldhordeofficial(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_808006F8_chamazongoldhordeofficial.s")
 
+s32 func_80101E14(Actor *, f32);
+void _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s16, f32 *);
+f32 ml_normalizeAngle_f(f32);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+void func_800BA994(s32, s16, s16, s16, s32, s32, s16);
+void func_800BA670(s32, s16);
+void func_800BA22C(s32, s32);
+extern s16 D_808012D0_chamazongoldhordeofficial[];
+extern s32 D_808012DC_chamazongoldhordeofficial[];
+extern s16 D_808012F4_chamazongoldhordeofficial[];
+extern s32 D_808012FC_chamazongoldhordeofficial[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800A84_chamazongoldhordeofficial.s")
+#else
+// NONMATCHING: frame 8 too big, actor in s3 not s2, loop tail bne vs sltiu/bnez
+void func_80800A84_chamazongoldhordeofficial(Actor *arg0)
+{
+    f32 sp54[5];
+    s32 handle;
+    u32 i;
+    s16 *p;
+
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    for (i = 0; i < 6; i++) {
+        if (func_80101E14(arg0, *(f32 *)&D_808012DC_chamazongoldhordeofficial[i])) {
+            _subaddieskeleton_entrypoint_2(arg0->unk0, D_808012D0_chamazongoldhordeofficial[i], sp54);
+            sp54[3] = ml_normalizeAngle_f(arg0->rotation[1] + 180.0f - 45.0f);
+            sp54[4] = ml_normalizeAngle_f(sp54[3] + 90.0f);
+            p = D_808012F4_chamazongoldhordeofficial;
+            while (*p != -1) {
+                handle = func_800BABB8(0, sp54, NULL, 1.0f, D_808012FC_chamazongoldhordeofficial);
+                func_800BA994(handle, 0x118, (s16)sp54[3], 0x258, 0x140, (s32)sp54[4], 0x320);
+                func_800BA670(handle, *p);
+                func_800BA22C(handle, 2);
+                p++;
+            }
+            break;
+        }
+    }
+}
+#endif
 
 s32 func_800F640C(s32, s32);
 
