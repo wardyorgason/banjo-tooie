@@ -1,13 +1,15 @@
 #include "common.h"
 
 typedef struct {
-    u8 pad0[0x2C];
+    u8 pad0[0x28];
+    f32 unk28;
     f32 unk2C;
     f32 unk30;
     u8 pad34[0x78 - 0x34];
     u32 pad78_26 : 26;
     u32 unk78_5 : 1;
     u32 pad78_0 : 5;
+    u8 unk79;
 } ChHoneyLocal;
 
 f32 time_getDelta(void);
@@ -16,12 +18,43 @@ s32 activePlayer_getMaxHealth();
 void func_8008FC70(s32);
 s32 rand_iBounded(s32, s32);
 void func_80800870_chhoney(Actor *, s32);
+s32 func_8001211C(void);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+s32 flag_getValue(GameFlag);
+s32 actor_setCollision(Actor *, s32);
+f32 func_80800000_chhoney(Actor *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808000C4_chhoney.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800244_chhoney.s")
+#else
+// NONMATCHING: instruction scheduling around the first call differs (same ops)
+void func_80800244_chhoney(Actor *arg0)
+{
+    arg0->unk54s = func_8001211C();
+    _subaddieDll_entrypoint_4(arg0, !((ChHoneyLocal *)arg0)->unk78_5);
+    ((ChHoneyLocal *)arg0)->unk28 = 20.0f;
+    arg0->scale = 0.5f;
+    switch (arg0->unk0->unk24_22)
+    {
+    case 0x55:
+        arg0->unk79_4 = 0;
+        break;
+    case 0x22C:
+        arg0->unk79_4 = 2;
+        ((ChHoneyLocal *)arg0)->unk2C = func_80800000_chhoney(arg0);
+        break;
+    case 0x22B:
+        arg0->unk79_4 = 1;
+        ((ChHoneyLocal *)arg0)->unk2C = func_80800000_chhoney(arg0);
+        break;
+    }
+    actor_setCollision(arg0, flag_getValue(0x64C));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800328_chhoney.s")
 
