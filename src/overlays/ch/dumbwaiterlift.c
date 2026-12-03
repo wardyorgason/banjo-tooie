@@ -105,7 +105,23 @@ s32 func_8080094C_chdumbwaiterlift(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808009B8_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800A8C_chdumbwaiterlift.s")
+void func_80800A8C_chdumbwaiterlift(Actor* arg0)
+{
+    f32 sp24[3];
+
+    if (arg0->unk64_20) {
+        return;
+    }
+    ml_vec3f_assign_value(sp24, 0.0f, arg0->rotation[1], 0.0f);
+    func_800F8444(character_getActiveIndex(), sp24);
+    _capod_entrypoint_2(arg0->unk0, 0x1B, 0x10);
+    _capod_entrypoint_8(1);
+    _gcdialogcamera_entrypoint_8();
+    _capod_entrypoint_11(1, sp24);
+    _capod_entrypoint_7(5, 0);
+    _subaddieDll_entrypoint_4(arg0, 1);
+    arg0->unk64_20 = 1;
+}
 
 void func_80800B40_chdumbwaiterlift(Actor* arg0)
 {
