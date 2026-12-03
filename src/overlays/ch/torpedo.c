@@ -2,8 +2,29 @@
 
 void func_800F1A88(f32 *, f32 *);
 void* actor_getAdditionalMem(Actor *, u32);
+s32 _fxairbub_entrypoint_1(f32[3], f32, f32, f32);
+s32 _fxdlsmoke_entrypoint_0(f32 *);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+extern s32 D_808008F4_chtorpedo[];
+extern s32 D_80800918_chtorpedo[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/torpedo/func_80800000_chtorpedo.s")
+#else
+// NONMATCHING: only the float registers differ (f0/f4/f6/f8 vs f0/f2/f4/f6)
+void func_80800000_chtorpedo(Actor *arg0, u8 *arg1) {
+    f32 lim = *(f32 *)(arg1 + 0x24);
+    f32 y = arg0->position[1];
+
+    if (lim > y) {
+        func_800BABB8(_fxairbub_entrypoint_1(arg0->position, 5.0f, y + 200.0f, 1.0f),
+                      arg0->position, NULL, 1.0f, D_808008F4_chtorpedo);
+    } else {
+        func_800BABB8(_fxdlsmoke_entrypoint_0(arg0->position), arg0->position,
+                      NULL, 1.0f, D_80800918_chtorpedo);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/torpedo/func_808000B8_chtorpedo.s")
 
