@@ -32,7 +32,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801998_chpotogoldgame.s")
+extern void ml_vec3s_to_vec3f(f32* dst, s16* src);
+extern s32 func_800F1EA4(f32* arg0, f32* arg1);
+
+s32 func_80801998_chpotogoldgame(s16* arg0)
+{
+    f32 sp18[4];
+
+    ml_vec3s_to_vec3f(sp18, arg0);
+    func_800F1EA4(sp18, &sp18[3]);
+    return sp18[3] / 72.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_2.s")
 
