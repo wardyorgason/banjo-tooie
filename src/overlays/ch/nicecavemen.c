@@ -56,7 +56,28 @@ s32 func_80800C6C_chnicecavemen(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801178_chnicecavemen.s")
 
+void* actor_getAdditionalMem(Actor*, u32);
+s32 flag_getValue(s32);
+s32 _glcutDll_entrypoint_20();
+void _subaddiepalette_entrypoint_0(Actor*, void*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801200_chnicecavemen.s")
+#else
+// NONMATCHING: branch-likely vs plain branch and li order differ
+void func_80801200_chnicecavemen(Actor *arg0) {
+    void *p;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (flag_getValue(arg0->actorData[4]) == 0 && _glcutDll_entrypoint_20() == 0) {
+        v = 0x7E6;
+    } else {
+        v = 0x7E7;
+    }
+    _subaddiepalette_entrypoint_0(arg0, (u8 *)p + 0x14, (u16)v);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080126C_chnicecavemen.s")
 
