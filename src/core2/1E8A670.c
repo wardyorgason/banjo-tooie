@@ -24,6 +24,8 @@ typedef struct {
     u8 padE[2];
 } Ds7Entry;
 
+extern void *defrag(void *mem);
+
 u8 *func_800B2190(void *arg0);
 void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2);
 void func_800B21CC(s16 *arg0, f32 *arg1, f32 *arg2);
@@ -85,4 +87,6 @@ void func_800B23E0(void* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B25D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B26C8.s")
+void func_800B26C8(void *arg0) {
+    defrag(arg0);
+}
