@@ -64,7 +64,40 @@ void func_8080003C_chblackeye(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800128_chblackeye.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800224_chblackeye.s")
+#else
+// NONMATCHING: only f-register numbers, one spill slot (40 vs 44) and frame size 72 vs 64 differ
+void func_80800224_chblackeye(Actor* arg0)
+{
+    f32* p1;
+    f32* p2;
+    f32 a;
+    f32 b;
+    s32 i;
+
+    p1 = (f32*)arg0->actorData;
+    p2 = (f32*)&arg0->actorData[4];
+    ml_vec3f_assign_value(p1, -250.0f, 0.0f, -200.0f);
+    ml_vec3f_assign_value(p2, 250.0f, 450.0f, -950.0f);
+    ml_vec3f_apply_scale(p1, arg0->scale);
+    ml_vec3f_apply_scale(p2, arg0->scale);
+    func_800EF934(p1, p1, arg0->rotation[1]);
+    func_800EF934(p2, p2, arg0->rotation[1]);
+    ml_vec3f_add(p2, arg0->position);
+    ml_vec3f_add(p1, arg0->position);
+    for (i = 0; i < 3; i++)
+    {
+        a = ((f32*)arg0->actorData)[i];
+        b = ((f32*)arg0->actorData)[4 + i];
+        if (a < b)
+        {
+            ((f32*)arg0->actorData)[4 + i] = a;
+            ((f32*)arg0->actorData)[i] = b;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800314_chblackeye.s")
 
