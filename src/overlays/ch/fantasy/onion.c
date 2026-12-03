@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1EA1270.h"
 
 void ml_vec3f_copy(f32[3], f32[3]);
 void ml_vec3f_assign_value(f32[3], f32, f32, f32);
@@ -25,7 +26,7 @@ void func_80101EE4(Actor*, f32);
 void func_80102BAC(Actor*, f32, f32, f32);
 s32 _glsplinefind_entrypoint_3(f32*);
 void* func_800D7520(s32);
-void func_800C7A68(void*, f32, s32);
+void func_800C7A68(Unk800C7A68*, f32, s32);
 void func_800D8648(s32, f32*);
 s32 _plsu_entrypoint_3(Unk80132ED0*);
 s32 func_80015184();
@@ -63,7 +64,34 @@ f32 func_80800000_chfantasyonion(Actor* arg0)
     return sp28[1];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_808000BC_chfantasyonion.s")
+void func_808000BC_chfantasyonion(Actor* arg0)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+
+    if (func_8010568C(arg0, 0) != 0) {
+        func_80105634(arg0);
+        arg0->unk74_4 = 0;
+        if (99.0f < *(f32*)((u8*)arg0 + 0x48)) {
+            arg0->unk64_20 = 1;
+        } else {
+            arg0->unk64_20 = 0;
+        }
+        *(f32*)((u8*)arg0 + 0x24) = ml_map_f(ml_remainder_f(*(f32*)((u8*)arg0 + 0x48), 100.0f), 0.0f, 99.0f, 0.0f, (f32)((s32)arg0->unk74_7 / 10));
+        *(f32*)((u8*)arg0 + 0x34) = (f32)_glsplinefind_entrypoint_3(arg0->position);
+        func_800C7A68(func_800D7520((s32)*(f32*)((u8*)arg0 + 0x34)), 0.0f, sp44);
+        func_800C7A68(func_800D7520((s32)*(f32*)((u8*)arg0 + 0x34)), 1.0f, sp38);
+        if (ml_vec3f_is_within_range(sp44, sp38, 200.0f)) {
+            arg0->unk64_19 = 1;
+            func_800D8648((s32)*(f32*)((u8*)arg0 + 0x34), sp38);
+        } else {
+            arg0->unk64_19 = 0;
+        }
+        func_80101FDC(arg0, 2);
+    }
+    *(f32*)((u8*)arg0 + 0x28) = func_80800000_chfantasyonion(arg0);
+    func_80101EE4(arg0, rand_f());
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_80800254_chfantasyonion.s")
 
