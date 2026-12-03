@@ -24,7 +24,10 @@ s32 func_80800000_suexpressmorph(s16);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_3.s")
+void suexpressmorph_entrypoint_3(SuExpressMorph *arg0, s16 arg1) {
+    arg0->unk0 = arg1;
+    arg0->unk2 = func_80800000_suexpressmorph(arg0->unk0);
+}
 
 void suexpressmorph_entrypoint_4(SuExpressMorph *arg0, s32 arg1) {
     arg0->unk6 = arg1;
