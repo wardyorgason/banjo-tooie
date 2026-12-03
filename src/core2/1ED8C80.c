@@ -530,7 +530,31 @@ s32 func_80100230(Actor* actor, f32* arg1)
 	return ml_vec3f_distance_sq(arg1, actor->position) > (f32)(actor->unk7C * actor->unk7C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801002C0.s")
+void _suautobaddies_entrypoint_1(void);
+
+void func_801002C0(void)
+{
+	s32 actorIterator;
+	Actor* actor;
+	f32 sp2C[3];
+
+	func_801001D8();
+	_suautobaddies_entrypoint_1();
+	func_800FFB74();
+	character_getCoords(character_getActiveIndex(), sp2C);
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		if (func_80100230(actor, sp2C) != 0)
+		{
+			if (func_80081D34(actor->pointerToSyscallEntry) != 0)
+			{
+				func_800819B4((Syscall*)actor->pointerToSyscallEntry);
+			}
+		}
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
 ActorData* actor_getActorData(Actor* arg0)
 {
