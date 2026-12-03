@@ -9,8 +9,64 @@ extern s16 D_80132DCA;
 extern s16 D_80132DC8;
 extern s16 D_80132DCC;
 extern u16 D_80132DCE;
+extern s32 D_80127EF4;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800E9F20.s")
+void func_800E44FC(GraphicsBuffers*);
+void func_800BE9B0(void);
+void func_800BFD6C(GraphicsBuffers*, s32);
+void func_800D2A44(GraphicsBuffers*);
+void func_800BC8F8(GraphicsBuffers*);
+void func_800BE9E4(GraphicsBuffers*);
+void func_800BD594(GraphicsBuffers*);
+void func_800EB51C(s32, GraphicsBuffers*);
+void func_800F5008(GraphicsBuffers*);
+void func_800B525C(GraphicsBuffers*);
+s32 func_800BF3E4(void);
+void func_800BEA24(GraphicsBuffers*);
+void func_800B7BB0(void);
+void func_800F50D0(GraphicsBuffers*);
+void func_800B52EC(GraphicsBuffers*);
+void func_800BC948(GraphicsBuffers*);
+void _sufade_entrypoint_1(GraphicsBuffers*);
+void func_800A8EF0(GraphicsBuffers*, s32);
+void func_800F51CC(void);
+
+void func_800E9F20(s32 arg0, s32 arg1)
+{
+    GraphicsBuffers *buf;
+
+    buf = graphics_getGraphicsBuffer();
+    if (D_80132DCC == 0) {
+        func_800E44FC(buf);
+        return;
+    }
+    func_800BE9B0();
+    func_800BFD6C(buf, arg0);
+    func_800E44FC(buf);
+    func_800D2A44(buf);
+    func_800BC8F8(buf);
+    func_800BE9E4(buf);
+    func_800BD594(buf);
+    func_800EB51C(1, buf);
+    func_800EB51C(5, buf);
+    func_800F5008(buf);
+    func_800EB51C(0, buf);
+    func_800B525C(buf);
+    if (func_800BF3E4()) {
+        func_800BEA24(buf);
+    }
+    func_800B7BB0();
+    func_800F50D0(buf);
+    func_800EB51C(2, buf);
+    func_800B52EC(buf);
+    func_800BC948(buf);
+    func_800EB51C(6, buf);
+    if (D_80127EF4 != NULL) {
+        _sufade_entrypoint_1(buf);
+    }
+    func_800A8EF0(buf, arg0);
+    func_800F51CC();
+}
 
 // Get World Section
 MapId map_getCurrent(void) 
