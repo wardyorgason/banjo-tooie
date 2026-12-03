@@ -7,6 +7,7 @@
 #include "core2/1ECD170.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EDED00.h"
+#include "core2/1EA4CD0.h"
 
 s32 _gspropctrl_entrypoint_12(Prop *);
 
@@ -27,7 +28,27 @@ f32 func_808001FC_chdinofamilysick(Actor *arg0, f32 *arg1)
     return _gspropctrl_entrypoint_12(prop);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800244_chdinofamilysick.s")
+void func_80800244_chdinofamilysick(Actor *arg0, s32 arg1)
+{
+    f32 pos[3];
+
+    switch (func_800CB3E0(arg1)) {
+        case 1:
+            func_80102424(arg0, 1);
+            break;
+        case 3:
+            _subaddietaxi_entrypoint_10(arg0, arg1, 4);
+            break;
+        case 4:
+            arg0->rotation[1] = func_808001FC_chdinofamilysick((Actor *)arg1, pos);
+            func_80102424(arg0, 3);
+            _subaddietaxi_entrypoint_0(arg0, arg1, pos, -1);
+            break;
+        case 6:
+            func_80102424(arg0, 5);
+            break;
+    }
+}
 
 void func_8080030C_chdinofamilysick(Actor *arg0, s32 *arg1, s32 arg2, s32 arg3)
 {
