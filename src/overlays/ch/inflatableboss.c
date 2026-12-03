@@ -1,10 +1,19 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "core2/1ED68A0.h"
+#include "core2/1E7EAB0.h"
+#include "core2/1EB3750.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EE27C0.h"
+#include "gc/frontend.h"
+#include "su/expression.h"
 
 /* Prototypes for the functions in this file. */
-void *actor_getAdditionalMem(Actor *, u32);
 s32 func_800BA2C4(void *);
-void _suexpression_entrypoint_8(Actor *, u32);
 void func_80800408_chinflatableboss(Actor *arg0);
+void func_80802910_chinflatableboss(Actor *arg0);
+void func_808024BC_chinflatableboss(Actor *arg0);
+void func_80802A9C_chinflatableboss(Actor *arg0);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -163,7 +172,25 @@ void func_80802450_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080272C_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802910_chinflatableboss.s")
+void func_80802910_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    u32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800FDC28(4);
+    func_80802A9C_chinflatableboss(arg0);
+    func_800A51C0();
+    func_808024BC_chinflatableboss(arg0);
+    flag_setValueTrue(1);
+    flag_setValueTrue(0x17F);
+    _gcfrontend_entrypoint_9(0x25);
+    idx = character_getActiveIndex();
+    func_800F82D4(idx, 0);
+    mem[0x498] = 6;
+    actor_enableCollision(arg0);
+    func_80109FE8(arg0, 1);
+}
 
 #include "core2/1EB3750.h"
 void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
