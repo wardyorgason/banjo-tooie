@@ -1,6 +1,55 @@
 #include "common.h"
 
 extern ActorData D_80800D5C_chboilerid;
+extern s32 D_80800D00_chboilerid;
+extern s32 D_80800DA4_chboilerid;
+extern s32 D_80800DB0_chboilerid;
+extern s32 D_80800DE8_chboilerid;
+extern s32 D_80800DFC_chboilerid;
+
+void func_8080000C_chboilerid(Actor*);
+void func_80800128_chboilerid(Actor*);
+void chboilerid_entrypoint_2(s32, u8*, u8*, s32, s32);
+void chboilerid_entrypoint_4(s32, u8*, u8*, s32, s32);
+void chboilerid_entrypoint_5(Actor*);
+void chboilerid_entrypoint_6(Actor*, f32);
+void func_80800700_chboilerid(u8*, u8*, u8*);
+void func_8080079C_chboilerid(u8*, u8*, u8*);
+void func_80800918_chboilerid(s16*, s16*, u8*);
+s32 func_80800C48_chboilerid(Actor*);
+s32 func_80800CB0_chboilerid(Actor*);
+void _mlwave_entrypoint_0(void*, f32, f32);
+void _mlwave_entrypoint_3(void*, f32, f32);
+f32 _mlwave_entrypoint_4(void*, f32, f32, f32);
+void ml_vec3s_to_vec3f(f32*, s16*);
+f32 ml_vec3f_magnitude(f32*);
+s32 func_800F3320(u8*, u8*, void*, f32);
+void func_800F2FD0(u8*, u8*, f32);
+f32 func_800136D0(f32);
+f32 func_800138BC(f32);
+void* actor_getAdditionalMem(Actor*, u32);
+Actor* func_80106790(Unk80132ED0*);
+s32 map_getCurrent(void);
+f32 time_getDelta(void);
+void func_8010D254(f32*);
+s32 timer_reachedZero(f32*);
+u32 character_getActiveIndex(void);
+s32 character_isStable(s32);
+s32 func_800F6478(s32);
+s32 character_includedInTransformMask(s32, u32);
+s32 func_800F55FC(s32);
+s32 func_800F7B9C(s32, u32);
+void func_800BBCB8(f32*, f32*, f32, s32, s32*);
+void func_800C4AF0(f32*, void*);
+void func_80101FDC(Actor*, u32);
+void flag_setValueFalse(s32);
+void flag_setValue(s32, s32);
+void func_800CF494(void);
+void func_800CF2D4(s32);
+s32 func_800BEA88(s32);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+void _subaddielink_entrypoint_0(s32*);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
 ActorData* chboilerid_entrypoint_0()
 {
     return &D_80800D5C_chboilerid;
@@ -75,7 +124,17 @@ void chboilerid_entrypoint_3(s32 arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800700_chboilerid.s")
+void func_80800700_chboilerid(u8* arg0, u8* arg1, u8* arg2)
+{
+    f32 vec[3];
+    u8 col[3];
+    f32 res;
+
+    ml_vec3s_to_vec3f(vec, (s16*)arg0);
+    res = _mlwave_entrypoint_4(arg2, ml_vec3f_magnitude(vec), 0.6f, 1.0f);
+    func_800F3320(col, arg0 + 0xC, &D_80800DFC_chboilerid, *(f32*)(arg2 + 0x1C) * 0.6666667f);
+    func_800F2FD0(arg1 + 0xC, col, res);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080079C_chboilerid.s")
 
