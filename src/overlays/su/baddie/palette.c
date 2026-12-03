@@ -85,7 +85,32 @@ s32 subaddiepalette_entrypoint_2(Actor *arg0, SuBaddiePalette *arg1, u16 arg2, f
     return 1;
 }
 
+void func_80100F0C(s32, void *, s32);
+s32 func_80100AC4(s32);
+void func_800DF720(s32);
+s32 func_80103C94(Actor *);
+s32 func_800B2840(s32);
+void func_800B25D8(s32, s32, void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_3.s")
+#else
+// NONMATCHING: frame 8 bytes smaller; arg2 spilled late instead of in the prologue, branch-likely instead of plain branches
+void subaddiepalette_entrypoint_3(Actor *arg0, SuBaddiePalette *arg1, s32 arg2)
+{
+    if (arg1->unk6 != 0) {
+        if (*(s16 *)((u8 *)arg0 + 0x60) != 0 && ((u32)*(u8 *)((u8 *)arg0 + 0x7B) >> 6) != 0) {
+            func_80100F0C(*(s16 *)((u8 *)arg0 + 0x60), arg1->unk10, arg2);
+            func_800DF720(func_80100AC4(*(s16 *)((u8 *)arg0 + 0x60)));
+        } else {
+            func_800B25D8(func_80103C94(arg0), func_800B2840(arg2), arg1->unk10);
+        }
+    }
+    if (arg1->unk6 != 0) {
+        arg1->unk6--;
+    }
+}
+#endif
 
 void subaddiepalette_entrypoint_4(Actor *arg0, SuBaddiePalette *arg1)
 {
