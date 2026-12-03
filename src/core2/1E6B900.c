@@ -954,7 +954,14 @@ void func_80094AB4(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094B14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094BC0.s")
+s32 func_80094BC0(PlayerState* arg0)
+{
+    if (func_80094348(arg0, 4) != 0)
+    {
+        return 1;
+    }
+    return inventory_getValue(_gcegg_entrypoint_5(func_80094510(arg0)));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094C0C.s")
 
