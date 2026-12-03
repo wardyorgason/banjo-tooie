@@ -38,7 +38,41 @@ void func_80800018_chloggo(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_808001B8_chloggo.s")
 
+extern u32 character_getActiveIndex(void);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_translateAngleDist(f32*, f32, f32);
+extern void func_800F77E8(u32, f32*);
+extern s32 character_includedInTransformMask(s32, s32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
+extern void _capod_entrypoint_13(Unk80132ED0*, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_80800398_chloggo.s")
+#else
+// NONMATCHING: frame 72 vs 64 and sp2C/sp28 spill slots 0x40/0x2C vs 0x2C/0x28
+void func_80800398_chloggo(Actor* arg0)
+{
+    f32* sp28;
+    u32 sp2C;
+    f32 sp34[3];
+    s32 temp_v1;
+
+    sp2C = character_getActiveIndex();
+    sp28 = arg0->position;
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_translateAngleDist(sp34, arg0->rotation[1] - 40.0f, 200.0f);
+    func_800F77E8(sp2C, sp34);
+    if (character_includedInTransformMask(sp2C, 0x201)) {
+        temp_v1 = 0x1343;
+    } else {
+        temp_v1 = 0x1380;
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, temp_v1, 6, sp28, 0xAD);
+    func_80102424(arg0, 2);
+    actor_disableCollision(arg0);
+    _capod_entrypoint_13(arg0->unk0, 0, 3, 0x30);
+}
+#endif
 
 extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 extern u32 D_808006F8_chloggo;
