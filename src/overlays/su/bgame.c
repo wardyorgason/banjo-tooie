@@ -55,7 +55,25 @@ s32 susubgame_entrypoint_3(s32 arg0, u8 *arg1, s32 arg2, s32 arg3)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_4.s")
+s32 susubgame_entrypoint_4(s32 arg0, u8 *arg1)
+{
+    s32 i;
+
+    if (arg1[0] != 0) {
+        for (i = 0; i < 8; i++) {
+            if (func_808008DC_susubgame(i)) {
+                _ncpod_entrypoint_17(func_800A93E4(i), 0);
+            }
+        }
+        arg1[0] = 0;
+        if (arg1[1] != 0) {
+            arg1[1] = 0;
+            _glcutDll_entrypoint_17();
+        }
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_5.s")
 
@@ -88,11 +106,44 @@ void susubgame_entrypoint_11(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_8080078C_susubgame.s")
+void func_800F5DC8(s32, f32 *);
+s32 func_80110024(s32);
+void _ncpod_entrypoint_22(s32, s32, f32 *);
+void _ncpod_entrypoint_23(s32, s32, f32 *);
+void _ncpod_entrypoint_24(s32, s32, f32 *);
+void _gcdialogcamera_entrypoint_7(s32, f32 *);
+
+void func_8080078C_susubgame(s32 arg0, s32 arg1)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 pad;
+    f32 sp20[3];
+    s32 temp;
+
+    temp = func_80110024(func_800A93E4(arg1));
+    character_getCoords(arg1, sp3C);
+    func_800F5DC8(arg1, sp30);
+    _ncpod_entrypoint_23(temp, 1, sp3C);
+    _ncpod_entrypoint_24(temp, 1, sp30);
+    _gcdialogcamera_entrypoint_7(arg1, sp20);
+    _ncpod_entrypoint_22(temp, 1, sp20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_80800814_susubgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_808008DC_susubgame.s")
+#else
+// NONMATCHING: && result kept in a0 instead of t6/t7 (the delay-slot move to v0 is dropped)
+s32 func_808008DC_susubgame(s32 arg0)
+{
+    if (func_800D3948()) {
+        return func_800F6438(arg0) && func_800A9420(arg0);
+    }
+    return character_getActiveIndex() == arg0;
+}
+#endif
 
 void susubgame_entrypoint_12(SubGameState *arg0, f32 *arg1)
 {
