@@ -115,7 +115,17 @@ void func_80800684_chbanjoctrl(ChBanjoCtrl* arg0, f32 arg1, s32 arg2, s32 arg3)
     arg0->unk28 = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808006A8_chbanjoctrl.s")
+s32 func_800F6DA0(s32 arg0);
+s32 func_800F6E40(s32 arg0);
+s32 character_includedInTransformMask(s32 characterIndex, u32 mask);
+
+int func_808006A8_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 idx = character_getActiveIndex();
+
+    return !func_800F6DA0(idx) && !func_800F6E40(idx) && !character_includedInTransformMask(idx, 0x8000) &&
+           ((s32 (*)(s32))arg0->unk50)(idx);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800728_chbanjoctrl.s")
 
