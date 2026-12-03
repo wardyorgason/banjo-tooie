@@ -18,7 +18,12 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6FF0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A7088.s")
+void func_800F7364(s32);
+
+void func_800A7088(Actor *arg0)
+{
+    func_800F7364(arg0->unk74_7);
+}
 
 void func_800A70B0()
 {
