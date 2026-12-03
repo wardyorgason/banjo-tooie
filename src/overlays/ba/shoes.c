@@ -8,6 +8,10 @@
 #include "core2/1E8DFA0.h"
 #include "core2/1E93440.h"
 #include "core2/1EA0AA0.h"
+#include "ba/physics.h"
+#include "core2/1E691A0.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECA640.h"
 
 typedef struct {
     f32 unk0;
@@ -231,4 +235,23 @@ void bashoes_entrypoint_19(PlayerState *self)
     func_800BABB8(id, pos, pos, 1.0f, D_80800B90_bashoes);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_20.s")
+extern s32 D_80800BD4_bashoes[];
+
+void bashoes_entrypoint_20(PlayerState *self)
+{
+    f32 off[3];
+    f32 pos[3];
+    f32 ang;
+    f32 len;
+
+    player_getCoords(self, pos);
+    len = ml_map_f(baphysics_get_horizontal_velocity(self), 0.0f, 1000.0f, 10.0f, 50.0f);
+    ang = func_80090010();
+    func_800EFCD8(off, ang, len);
+    off[1] = 0.0f;
+    pos[0] += off[0];
+    pos[2] += off[2];
+    pos[1] += off[1];
+    pos[1] += 6.0f;
+    func_800BBCB8(pos, NULL, 1.0f, 1, D_80800BD4_bashoes);
+}
