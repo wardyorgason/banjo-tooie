@@ -44,7 +44,24 @@ s32 func_80800044_chlavacolumns(Actor *arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/columns/func_8080014C_chlavacolumns.s")
+extern s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+extern void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+extern f32 time_getDelta(void);
+extern u32 D_80800250_chlavacolumns[];
+extern s32 D_80800258_chlavacolumns[];
+
+void func_8080014C_chlavacolumns(Actor *arg0) {
+    if (arg0->unk70_10 == 2) {
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80800250_chlavacolumns);
+        arg0->position[1] += 100.0f * time_getDelta();
+        if (arg0->position[1] > 0.0f) {
+            arg0->position[1] = 0.0f;
+            func_80101FDC(arg0, 3);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800258_chlavacolumns);
+            func_80103110(arg0, 0);
+        }
+    }
+}
 
 extern s32 _idworld_entrypoint_3(s32);
 extern void func_800EDCB8(s32, f32);
