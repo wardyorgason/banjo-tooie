@@ -36,6 +36,7 @@ s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
 void func_80103DFC(Actor*, f32*);
 s32 func_800B53A4(s32);
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void ml_vec3f_copy(f32*, f32*);
 
 s32 func_80108EF4(Prop* arg0, s32 arg1)
 {
@@ -59,7 +60,41 @@ s16 func_80109524(s32 arg0)
     return D_801245A0[arg0].unk0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109538.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38 (stack slots) and flag-branch direction
+void func_80109538(Actor* arg0, f32* arg1, Unk80132ED0* arg2, s32 arg3)
+{
+    f32 sp2C[3];
+    s32 flag;
+    s32 r;
+
+    if (_subaddiecustomhits_entrypoint_4(arg0, sp2C, 0) == 0)
+    {
+        ml_vec3f_copy(sp2C, arg1);
+    }
+    flag = 0;
+    if (arg2 != 0)
+    {
+        if ((*(u32*)((u8*)arg2 + 0x24) >> 22) != 0)
+        {
+            flag = 1;
+        }
+        else
+        {
+            flag = 0;
+        }
+    }
+    if (arg3 != 0)
+    {
+        r = func_800B53A4(0xA);
+        func_800BA3FC(r, func_80109524(flag));
+        func_800BABB8(r, sp2C, sp2C, 1.0f, (s32*)func_80109518());
+    }
+    func_801094E0(sp2C, 1.0f);
+}
+#endif
 
 void func_80109600(Actor* arg0, Unk80132ED0* arg1)
 {
