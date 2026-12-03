@@ -322,7 +322,24 @@ void bstaxi_entrypoint_24(PlayerState* self)
     baphysics_set_target_horizontal_velocity(self, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_25.s")
+void bstaxi_entrypoint_25(PlayerState* self)
+{
+    s32 ret;
+
+    ret = 0;
+    func_8009D3A8(self, 0);
+    if (baanim_isAt(self, 0.5053f)) {
+        _babackpack_set_state(self, 1);
+        func_800A0CD0(self, 1);
+    }
+    if (baanim_isAt(self, 0.48f)) {
+        func_8009DEC0(self, 0x584, 0.95f, 1.05f, 0x55F0, 0x55F0);
+    }
+    if (baanim_getTimer(self) > 0.5053f) {
+        ret = 0x20;
+    }
+    bs_setState(self, ret);
+}
 
 extern s32 D_808021D8_bstaxi[];
 
