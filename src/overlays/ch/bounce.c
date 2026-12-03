@@ -30,7 +30,11 @@ void chbounce_entrypoint_3(f32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_6.s")
+extern void func_80800190_chbounce(s32, f32*, s32);
+
+void chbounce_entrypoint_6(s32 arg0, f32* arg1) {
+    func_80800190_chbounce(arg0, arg1, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_7.s")
 
