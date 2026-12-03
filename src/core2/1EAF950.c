@@ -230,7 +230,15 @@ s32 func_800D6CEC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7050.s")
+void func_800D7050(s32 arg0, s32 arg1)
+{
+    if (arg1 != 0) {
+        D_8012B800[arg0].unk8_12++;
+    }
+    else {
+        D_8012B800[arg0].unk8_12--;
+    }
+}
 
 void func_800D70D0(s32 arg0)
 {
