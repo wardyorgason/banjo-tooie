@@ -1,5 +1,22 @@
 #include "common.h"
 
+/* prototypes for this unit */
+void _subaddiefade_entrypoint_14(Actor*);
+void func_8010A63C(Actor*);
+s32 _chswitch_entrypoint_7(Actor*, s32);
+void* actor_getAdditionalMem(Actor*, u32);
+void ml_vec3f_copy(f32*, f32*);
+s32 func_800C8A98(void);
+void func_800C8B84(s32);
+void func_800C8CB8(s32, f32*);
+void func_800C8D4C(s32, f32*);
+void func_800C8E84(s32, u32*);
+void func_800C8F64(s32, s32);
+void func_800C8FE0(s32, s32);
+f32 rand_fBounded(f32, f32);
+s8 _subaddieaudioloop_entrypoint_3(u8);
+void func_80800DC8_chfactorysparkroom(Actor*);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800000_chfactorysparkroom.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_8080013C_chfactorysparkroom.s")
@@ -8,26 +25,108 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808007E0_chfactorysparkroom.s")
+#else
+// NONMATCHING: only the order of two register copies (p=... / i=0) differs
+void func_808007E0_chfactorysparkroom(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 4; i++) {
+        func_800C8B84(*(s32*)(p + 0x200));
+        p += 4;
+        *(s32*)(p + 0x1FC) = 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800838_chfactorysparkroom.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800B60_chfactorysparkroom.s")
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ s32 pad[5];
+    /* 0x1C */ s32 unk1C;
+} SparkStruct; /* size 0x20 */
+
+void func_80800B60_chfactorysparkroom(Actor* arg0, s32 arg1)
+{
+    SparkStruct* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[arg1].unk0 = rand_fBounded(1.0f, 3.0f);
+    mem[arg1].unk4 = 0.0f;
+    func_800C8B84(mem[arg1].unk1C);
+    mem[arg1].unk1C = 0;
+    *(s32*)((u8*)arg0 + 0x34) -= 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800BE0_chfactorysparkroom.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800D30_chfactorysparkroom.s")
+void func_80800D30_chfactorysparkroom(Actor* arg0)
+{
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800D90_chfactorysparkroom.s")
+    i = 0;
+    while (i < arg0->unk6C_0) {
+        _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x50));
+        i++;
+        *(u8*)((u8*)arg0 + 0x50) = 0;
+    }
+}
 
+s32 func_80800D90_chfactorysparkroom(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x95) {
+        func_80800DC8_chfactorysparkroom(arg0);
+        return 1;
+    }
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800DC8_chfactorysparkroom.s")
+#else
+// NONMATCHING: only register choice and the loop-end store's delay slot differ
+void func_80800DC8_chfactorysparkroom(Actor* arg0)
+{
+    SparkStruct* p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    *(s32*)((u8*)arg0 + 0x34) = 0;
+    *(f32*)((u8*)arg0 + 0x54) = 0.0f;
+    i = 0;
+    if (arg0->unk6C_0 != 0) {
+        *(s32*)((u8*)p + 0x1C) = 0;
+        do {
+            p[i].unk0 = rand_fBounded(0.0f, 3.0f);
+            p[i].unk4 = 0.0f;
+            i++;
+            p[i].unk1C = 0;
+        } while (i < arg0->unk6C_0);
+    }
+    *(s32*)((u8*)p + 0x204) = 0;
+    *(s32*)((u8*)p + 0x208) = 0;
+    *(s32*)((u8*)p + 0x20C) = 0;
+    *(s32*)((u8*)p + 0x200) = 0;
+}
+#endif
 
 extern ActorData D_80801108_chfactorysparkroom;
 ActorData* chfactorysparkroom_entrypoint_0()
 {
     return &D_80801108_chfactorysparkroom;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800E94_chfactorysparkroom.s")
+void func_80800E94_chfactorysparkroom(Actor* arg0)
+{
+    _subaddiefade_entrypoint_14(arg0);
+    func_8010A63C(arg0);
+    _chswitch_entrypoint_7(arg0, 0xA2F);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800EC8_chfactorysparkroom.s")
 
