@@ -77,7 +77,25 @@ void gccubesearch_entrypoint_6(s32 arg0,s32 arg1)
     gccubesearch_entrypoint_4(arg0,arg1,0x1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_7.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38; start/end locals 4 bytes higher, otherwise identical
+s32 gccubesearch_entrypoint_7(s32* arg0, s32* arg1, s32 arg2)
+{
+    s32* start;
+    s32* end;
+    s32 i;
+
+    i = 0;
+    func_800BE52C(&start, &end);
+    while (start < end) {
+        i += _gspropmarker_entrypoint_1((s16*)start, arg0, arg1 + i, arg2 - i);
+        start += 2;
+    }
+    return i;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_8.s")
 
