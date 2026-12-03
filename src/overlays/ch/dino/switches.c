@@ -239,7 +239,20 @@ void func_80800714_chdinoswitches(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_808007A0_chdinoswitches.s")
+void func_808007A0_chdinoswitches(Actor* arg0)
+{
+    if (arg0->unk70_10 == 2) {
+        if (func_80101E14(arg0, 0.3f)) {
+            flag_setValueTrue(D_80800B22_chdinoswitches[arg0->actorData[0]].unk0);
+            func_80102424(arg0, 3);
+            func_80101EE4(arg0, 0.3f);
+            func_80103110(arg0, 0);
+            if (arg0->unk3C != 0) {
+                func_8010114C(arg0->unk3C, 7, 0);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800848_chdinoswitches.s")
 
