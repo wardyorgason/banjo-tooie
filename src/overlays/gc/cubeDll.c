@@ -8,6 +8,28 @@ typedef struct {
     u8* unk44;
 } GcCubeDll;
 
+s32 _gsmaker_entrypoint_16(void*, s32);
+s32 _gsmaker_entrypoint_22(void*, s32, s32*, s32);
+void _gsmaker_entrypoint_12(void*, s32*, s32);
+s32 _gsmaker_entrypoint_17(void*, s32, u8*);
+s32 _gsmaker_entrypoint_21(void*, s32, s32*);
+void _gsmaker_entrypoint_18(void*, s32, void*, s32);
+void _gsmaker_entrypoint_8(void*, void*, s32);
+void _gspropsDll_entrypoint_3(void*);
+void _gspropsDll_entrypoint_4(void*);
+void* heap_alloc(s32);
+void heap_free(void*);
+s16 _gcmapDll_entrypoint_5(void);
+void func_800BEC4C(s32*, s32*, s32);
+void ml_getdiff_vec3i(s32*, s32*, s32*);
+void func_800E9E4C(s16*, s32);
+s32 map_getCurrent(void);
+void func_800CD230(f32);
+void func_800C6A08(s32, s32, s32);
+void func_800CE2DC(void);
+void func_800E9708(void);
+void func_808000B8_gccubeDll(void*, s32);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_0.s")
 #else
@@ -39,7 +61,20 @@ void gccubeDll_entrypoint_0(GcCubeDll* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_80800230_gccubeDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_808003A0_gccubeDll.s")
+void func_808003A0_gccubeDll(void* arg0, s32 arg1)
+{
+    s32 v[3];
+
+    while (_gsmaker_entrypoint_16(arg0, 1) == 0) {
+        if (_gsmaker_entrypoint_22(arg0, 0, v, 3)) {
+            _gsmaker_entrypoint_12(arg0, v, 3);
+        } else if (_gsmaker_entrypoint_22(arg0, 2, v, 3) == 0) {
+            if (_gsmaker_entrypoint_16(arg0, 3)) {
+                func_808000B8_gccubeDll(arg0, arg1);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_1.s")
 
@@ -71,7 +106,6 @@ void gccubeDll_entrypoint_2(GcCubeDll* arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_3.s")
 
 void func_80800230_gccubeDll(s32*, s32);
-void _gsmaker_entrypoint_16(void*, s32);
 void func_80800868_gccubeDll(s32, s32);
 
 void gccubeDll_entrypoint_4(s32 arg0, s32 arg1)
