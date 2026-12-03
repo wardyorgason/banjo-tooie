@@ -98,7 +98,26 @@ void func_800BC474(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5,
 void func_800BC5B0(Gfx**, s32, s32, s32, s32);
 void func_800E7FCC(s32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95650/func_800BBD60.s")
+void *asset_load(s32 a0);
+void* func_800DE448(f32* position, f32* arg1, f32 scale, f32* arg3, s32 arg4);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_800DF830(s32);
+
+void func_800BBD60(unkStruct800BA198* arg0, s32 arg1) {
+    void *loaded;
+    f32 pos[3];
+    unkStruct800BC5B0Elem *p;
+
+    loaded = asset_load(arg0->unk2);
+    for (p = (unkStruct800BC5B0Elem *)arg0->unk8C; p < (unkStruct800BC5B0Elem *)arg0->unk90; p++) {
+        pos[0] = arg0->unkC[0] + p->unk6;
+        pos[1] = arg0->unkC[1] + p->unk8;
+        pos[2] = arg0->unkC[2] + p->unkA;
+        func_800DF5D8(arg0->unk80, arg0->unk81, arg0->unk82, (f32)arg0->unk83 * p->unkC);
+        func_800DF830(arg0->unk53);
+        p->unk39_7 |= func_800DE448(pos, (f32 *)&p->unk10, p->unk30 * 0.00390625f, NULL, (s32)loaded) ? 1 : 0;
+    }
+}
 
 void func_800BBED8(unkStruct800BA198* arg0, f32 arg1, f32* arg2) {
     f32 temp_f20;
