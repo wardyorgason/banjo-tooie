@@ -6,7 +6,17 @@ ActorData* chnastycavemen_entrypoint_0()
 {
     return &D_808010E8_chnastycavemen;
 }
+extern s32 activePlayer_includedInTransformMask(s32);
+extern s32 _character_findCharOfTransform(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080000C_chnastycavemen.s")
+#else
+// NONMATCHING: register choice (a0/v1 vs t6/t7/v0) and branch-likely vs plain branch differ
+s32 func_8080000C_chnastycavemen(void)
+{
+    return activePlayer_includedInTransformMask(0x10000) && _character_findCharOfTransform(1) == -1 && _character_findCharOfTransform(0xB) == -1;
+}
+#endif
 
 extern s32 func_8008FE14(void);
 extern u32 character_getActiveIndex(void);
