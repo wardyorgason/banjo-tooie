@@ -96,7 +96,16 @@ s32 func_8080078C_chlagoonufoint(void)
     return *(s32*)_subaddiefind_entrypoint_2(0x1C5, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808007B4_chlagoonufoint.s")
+void func_808007B4_chlagoonufoint(Actor* arg0)
+{
+    *(s32*)((u8*)arg0 + 0x3C) = func_8080078C_chlagoonufoint();
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(arg0, 3);
+    }
+    if (arg0->unk6C_9 == 0x1C7) {
+        func_80101EE4(arg0, rand_f());
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800820_chlagoonufoint.s")
 
