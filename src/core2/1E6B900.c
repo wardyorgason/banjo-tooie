@@ -802,7 +802,35 @@ PlayerState* func_80093F7C(PlayerState* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093FD4.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Ds7_80117DF0_ent;
+
+extern Ds7_80117DF0_ent D_80117DF0[];
+
+void func_80093FD4(PlayerState* arg0, s32 arg1)
+{
+    s32 i;
+    s32 id;
+
+    if (arg1 == 0x607)
+    {
+        id = map_getCurrent();
+        for (i = 0; D_80117DF0[i].unk0 != -1; i++)
+        {
+            if (D_80117DF0[i].unk0 == id)
+            {
+                break;
+            }
+        }
+        func_800941C8(arg0, func_80093F30(D_80117DF0[i].unk2));
+    }
+    else
+    {
+        func_800941C8(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094070.s")
 
