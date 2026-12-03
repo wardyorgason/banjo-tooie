@@ -20,6 +20,9 @@ extern f32 D_80801370_chquicksandbaddy[];
 extern u8 D_80801390_chquicksandbaddy[];
 void _chquicksandbaddy_entrypoint_0(void);
 s32 func_808010A0_chquicksandbaddy(u8 *);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 ml_vec3f_is_not_zero(f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800000_chquicksandbaddy.s")
 
@@ -112,7 +115,47 @@ s32 func_808010A0_chquicksandbaddy(u8 *arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80801154_chquicksandbaddy.s")
+#else
+// NONMATCHING: register allocation, one stack slot, delay-slot filling
+s32 func_80801154_chquicksandbaddy(Actor *arg0, f32 *arg1)
+{
+    f32 *mem;
+    f32 *base;
+    s32 best;
+    s32 i;
+    f32 bestDist;
+    f32 dist;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    if (mem == NULL) {
+        return -1;
+    }
+    base = mem;
+    best = -1;
+    bestDist = 0.0f;
+    for (i = 0; i < 3; i++) {
+        if (ml_vec3f_is_not_zero(mem)) {
+            if (best != -1) {
+                dist = ml_vec3f_distance_sq(arg0->position, mem);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = i;
+                }
+            } else {
+                bestDist = ml_vec3f_distance_sq(arg0->position, mem);
+                best = i;
+            }
+        }
+        mem += 3;
+    }
+    if (best != -1) {
+        ml_vec3f_copy(arg1, (f32 *)((u8 *)base + best * 12));
+    }
+    return best;
+}
+#endif
 
 extern ActorData D_808013D8_chquicksandbaddy;
 ActorData* chquicksandbaddy_entrypoint_1()
