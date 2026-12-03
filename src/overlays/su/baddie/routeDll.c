@@ -71,7 +71,7 @@ void *func_800CC63C(s32, s32);
 u8 func_800CC61C(s32);
 void *func_800CC684(s32, s32);
 s32 func_800CC6CC(s32, s32);
-void func_8008FE3C(f32 *);
+f32 func_8008FE3C(f32 *);
 f32 func_800EC708(Unk80132ED0 *);
 RouteDllElem *func_80106F30(Actor *);
 s32 func_800F05F8(f32 *, f32 *, void *, f32, f32 *);
@@ -200,7 +200,26 @@ s32 subaddierouteDll_entrypoint_6(Actor *arg0, f32 arg1, s32 arg2, s32 arg3, f32
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080160C_subaddierouteDll.s")
+s32 func_8080160C_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    if (!(arg4 & 0x200)) {
+        if (!func_808006D0_subaddierouteDll(arg0, arg1, arg2, arg3, arg4)) {
+            return 0;
+        }
+    }
+    if (!(arg4 & 0x100)) {
+        if (!func_80800828_subaddierouteDll(arg0, arg1, arg2, arg3, arg4)) {
+            return 0;
+        }
+    }
+    if (!(arg4 & 0x400)) {
+        if (!func_80800A74_subaddierouteDll(arg0, arg1, arg2 + (f32)rand_iBounded(-20, 20), arg3, arg4)) {
+            return 0;
+        }
+    }
+    arg0->unk54 = arg2;
+    return 1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_808016F0_subaddierouteDll.s")
@@ -234,7 +253,30 @@ s32 func_808016F0_subaddierouteDll(Unk80132ED0 **arg0, Unk80132ED0 *arg1, s32 ar
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80801784_subaddierouteDll.s")
+#else
+// NONMATCHING: stack slot of the saved Actor* (36 vs 32) and .rodata float label (earlier float users still pragma'd)
+s32 func_80801784_subaddierouteDll(Unk80132ED0 **arg0, Unk80132ED0 *arg1, s32 arg2, f32 *arg3)
+{
+    Actor *a;
+    s32 r;
+
+    r = func_808016F0_subaddierouteDll(arg0, arg1, arg2);
+    switch (r) {
+    case 0:
+        a = func_80106790(arg1);
+        arg3[3] = func_800EC708(*arg0) * 0.7f;
+        ml_vec3f_copy(arg3, a->position);
+        ml_vec3f_add_3s(arg3, &arg1->unk1E);
+        return 1;
+    case 1:
+        arg3[3] = func_8008FE3C(arg3) * 4.0f;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 f32 func_8080183C_subaddierouteDll(Actor *arg0, f32 arg1)
 {
