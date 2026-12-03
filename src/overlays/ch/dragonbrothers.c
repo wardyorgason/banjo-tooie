@@ -76,7 +76,26 @@ s32 func_80800438_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808004A4_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808005A4_chdragonbrothers.s")
+void func_808005A4_chdragonbrothers(f32* arg0, s32 arg1)
+{
+    switch (arg1) {
+        case 0:
+            arg0[0] = 5500.0f;
+            arg0[1] = -10.0f;
+            arg0[2] = 1200.0f;
+            break;
+        case 1:
+            arg0[0] = 4750.0f;
+            arg0[1] = -5.0f;
+            arg0[2] = 650.0f;
+            break;
+        case 2:
+            arg0[0] = 4000.0f;
+            arg0[1] = 0.0f;
+            arg0[2] = 300.0f;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080063C_chdragonbrothers.s")
 
