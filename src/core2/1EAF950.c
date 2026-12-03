@@ -1,4 +1,9 @@
+#define func_800D731C func_800D731C_header_proto
 #include "core2/1EAF950.h"
+#undef func_800D731C
+
+/* The header declares a u16 parameter; the original passes $a0 through unextended. */
+u8 func_800D731C(s32);
 
 extern s32 D_8012BE70;
 extern s16 D_8011B910;
@@ -246,7 +251,16 @@ s32 func_800D721C(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D725C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D731C.s")
+u8 func_800D731C(s32 arg0)
+{
+    s32 i;
+
+    i = func_800D6254(arg0);
+    if (i != -1 && D_8012B800[i].unk0_1 == 2) {
+        return D_8012B800[i].unk8_0;
+    }
+    return 0;
+}
 
 s32 func_800D738C(s32 arg0)
 {
