@@ -1,9 +1,13 @@
+/* core2/1ECE0B0.h declares func_800F4F34 void; the function returns a value. */
+#define func_800F4F34 func_800F4F34_void_proto
 #include "common.h"
 #include "ch/switch.h"
 #include "core2/1EB5980.h"
 #include "core2/1ED8C80.h"
 #include "su/baddieDll.h"
 #include "su/baddieaudioquick.h"
+#undef func_800F4F34
+s32 func_800F4F34(s32, f32*, f32, f32);
 
 extern f32 D_80800F40_chcablecar[3];
 extern s16 D_80800F4C_chcablecar[];
@@ -160,7 +164,28 @@ void func_80800B74_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800BD0_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800D14_chcablecar.s")
+void func_80800D14_chcablecar(Actor* arg0, s32 arg1)
+{
+    Actor* temp;
+    u32 index;
+
+    if (arg0->unk3C == NULL) {
+        return;
+    }
+    index = character_getActiveIndex();
+    temp = func_80106790(arg0->unk3C);
+    temp->rotation[0] = arg0->rotation[0];
+    ml_vec3f_copy(temp->position, arg0->position);
+    func_80103014(temp);
+    _subaddieDll_entrypoint_4(temp, arg0->unk7C);
+    if (func_800F6C88(index) != 0) {
+        if (func_800F4F34(index, temp->position, 0.0f, 80.0f) != 0) {
+            if (arg1 != 0) {
+                func_800F76B0(index, 0xA, temp->unk0);
+            }
+        }
+    }
+}
 
 void func_80800DC8_chcablecar(Actor* arg0)
 {
