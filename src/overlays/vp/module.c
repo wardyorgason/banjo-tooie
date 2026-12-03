@@ -92,7 +92,17 @@ void vpmodule_entrypoint_1(VpModule *arg0, VpModule *arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_2.s")
+void vpmodule_entrypoint_2(VpModuleBlock *arg0, VpModule *arg1) {
+    VpModuleEntry *e;
+    VpModuleEntry *end;
+
+    end = (VpModuleEntry *)((arg1->unk2C << 3) + (s32)arg0 + 8);
+    for (e = (VpModuleEntry *)((u8 *)arg0 + 8); e < end; e++) {
+        if (e->unk1 != 0) {
+            D_808008C0_vpmodule[e->unk0].unk4(e->unk4, arg1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_3.s")
 
