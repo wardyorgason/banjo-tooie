@@ -4,6 +4,17 @@
 extern s8 D_8011A668;
 extern s8 D_801282C5;
 
+typedef struct {
+	/* 0x0 */ void* ptr;
+	/* 0x4 */ void* unk4;
+} Unk80127128;
+
+extern Unk80127128 D_80127128;
+extern s32 D_8012712C;
+
+s32 func_800B8CFC(char*);
+void func_800B8E28(GraphicsBuffers*, s32, s32, char*);
+
 void func_800B7EA0(s32 arg0, s32 arg1)
 {
 	s32 sp3C;
@@ -17,7 +28,20 @@ void func_800B7EA0(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B7F14.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B80D0.s")
+#else
+// NONMATCHING: only the scratch register numbering differs (t0/t8/t3/t6 vs t2/t9/t6/t1); same instructions
+void func_800B80D0(GraphicsBuffers* arg0)
+{
+	Gfx* temp_v1;
+
+	temp_v1 = arg0->gfx;
+	arg0->gfx++;
+	temp_v1->words.w0 = 0xFA000000;
+	temp_v1->words.w1 = (D_801282C0.red << 24) | (D_801282C0.green << 16) | (D_801282C0.blue << 8) | D_801282C0.alpha;
+}
+#endif
 
 void func_800B811C(GraphicsBuffers* arg0) {
 	Gfx* temp_v1;
@@ -99,17 +123,47 @@ void graphics_drawChar(GraphicsBuffers* arg0, s32 coordX, s32 coordY, char charT
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8E28.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8F88.s")
+void func_800B8F88(GraphicsBuffers* arg0, s32 arg1, char* arg2)
+{
+	func_800B8E28(arg0, (0x130 - func_800B8CFC(arg2)) / 2, arg1, arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8FE0.s")
+void func_800B8FE0(void)
+{
+	D_8012712C = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8FEC.s")
+void func_800B8FEC(void)
+{
+	if (D_80127128.ptr != 0) {
+		heap_free(*(void**)((u8*)D_80127128.ptr + 0x1C));
+		heap_free(D_80127128.ptr);
+		D_80127128.ptr = 0;
+		D_80127128.unk4 = 0;
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9038.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B90C8.s")
+void func_800B90C8(void)
+{
+	u8* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B90E8.s")
+	p = D_80127128.ptr;
+	if (p != 0) {
+		p[0x18] = 1;
+	}
+}
+
+void func_800B90E8(void)
+{
+	u8* p;
+
+	p = D_80127128.ptr;
+	if (p != 0) {
+		p[0x18] = 2;
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9108.s")
 
