@@ -434,4 +434,13 @@ void func_800EC828(void) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC854.s")
+s32 func_800EC854(void) {
+	s32 ret;
+
+	ret = D_80132ED0[0x967]++;
+	if (D_80132ED0[0x967] >= 0x8000)
+	{
+		D_80132ED0[0x967] = 0x6B7;
+	}
+	return ret;
+}
