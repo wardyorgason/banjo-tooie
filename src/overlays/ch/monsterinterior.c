@@ -44,13 +44,38 @@ void func_8080003C_chmonsterinterior(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808002D4_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080060C_chmonsterinterior.s")
+void func_8080060C_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (func_800CEAA8(arg0->unk6C_0)) {
+        func_800CE88C(arg0->unk6C_0, 0);
+    }
+    if (_susubgame_entrypoint_2(arg0, mem + 0x10)) {
+        _susubgame_entrypoint_4(arg0, mem + 0x10);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080068C_chmonsterinterior.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080078C_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808009C0_chmonsterinterior.s")
+s32 func_800D211C(s32);
+s32 func_808009C0_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+{
+    s32 *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+        case 0x17F7:
+            return *mem;
+        case 0x17F3:
+            return 0x4B;
+        case 0x1808:
+        case 0x181A:
+            return func_800D211C(0x85);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800A44_chmonsterinterior.s")
 
