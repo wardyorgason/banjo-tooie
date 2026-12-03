@@ -1133,7 +1133,31 @@ void func_80094C88(PlayerState* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094D04.s")
+void func_80094D04(PlayerState* arg0)
+{
+    s32 i;
+    s32 egg;
+    s32 v;
+
+    for (i = 0; (egg = func_80094C64(arg0, i)) != 0; i++)
+    {
+        if (i == arg0->unk64[1])
+        {
+            continue;
+        }
+        if (_gcegg_entrypoint_6(egg) == 0)
+        {
+            continue;
+        }
+        v = _gcegg_entrypoint_5(egg);
+        v = func_800D1C5C(v);
+        v = func_800D27C8(v);
+        if (v >= 0)
+        {
+            func_800FAA34(v);
+        }
+    }
+}
 
 s32 func_80094DA8(PlayerState* arg0)
 {
