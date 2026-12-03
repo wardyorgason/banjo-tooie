@@ -151,7 +151,14 @@ ActorData* chtoxicroomprops_entrypoint_1()
 {
     return &D_80800A30_chtoxicroomprops;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroomprops/func_80800700_chtoxicroomprops.s")
+void func_80800700_chtoxicroomprops(Actor* arg0) {
+    *(f32*)((u8*)arg0 + 0x30) = arg0->position[1];
+    if (flag_getValue(0x1BD) == 0) {
+        func_80101FDC(arg0, 3);
+    } else {
+        func_80101FDC(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroomprops/func_80800758_chtoxicroomprops.s")
 
