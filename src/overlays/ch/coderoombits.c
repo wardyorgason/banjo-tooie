@@ -5,9 +5,20 @@ ActorData* chcoderoombits_entrypoint_0()
 {
     return &D_80801170_chcoderoombits;
 }
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 pad8[2];
+    u8 unkA;
+    u8 padB;
+    s32 unkC;
+} ChCodeRoomBitsNode;
+
 void _susubgame_entrypoint_0(Actor *, void *, s32);
 void _susubgame_entrypoint_12(s32, s32 *);
 extern s32 D_80801308_chcoderoombits;
+extern ChCodeRoomBitsNode D_808011F4_chcoderoombits;
+void func_80800E28_chcoderoombits(Actor *);
 
 void func_8080000C_chcoderoombits(Actor *arg0)
 {
@@ -24,24 +35,62 @@ void func_8080000C_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080040C_chcoderoombits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_808004B8_chcoderoombits.s")
+#else
+// NONMATCHING: n lands in a2 not a1, extra move v1,a1, the loop store comes out at 2(v1)
+void func_808004B8_chcoderoombits(Actor *arg0)
+{
+    u8 *p;
+    s16 *v1;
+    ChCodeRoomBitsNode *n;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    v1 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    n = &D_808011F4_chcoderoombits;
+    if (n->unk0) {
+        *v1 = 0;
+        do {
+            n = (ChCodeRoomBitsNode *)((u8 *)n + 0xC);
+            v1++;
+            *v1 = 0;
+        } while (n->unk0);
+    }
+    p[0x19] = 0;
+    func_80800E28_chcoderoombits(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080052C_chcoderoombits.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080077C_chcoderoombits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080091C_chcoderoombits.s")
+#else
+// NONMATCHING: a2 spills to 0x1C instead of 0x18; the unkA test is bnezl instead of beqzl
+void func_8080091C_chcoderoombits(Actor *arg0)
+{
+    s16 *a2;
+    u8 *v0;
+    ChCodeRoomBitsNode *p;
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 pad8[2];
-    u8 unkA;
-    u8 padB;
-    s32 unkC;
-} ChCodeRoomBitsNode;
-
-extern ChCodeRoomBitsNode D_808011F4_chcoderoombits;
+    a2 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    v0 = actor_getAdditionalMem(arg0, 0);
+    *a2 = 0;
+    v0[0x19] = 0;
+    p = &D_808011F4_chcoderoombits;
+    if (p->unk0) {
+        do {
+            if (!p->unkA) {
+                *a2 = 0;
+            }
+            p = (ChCodeRoomBitsNode *)((u8 *)p + 0xC);
+            a2++;
+        } while (p->unk0);
+    }
+}
+#endif
 
 void func_80800998_chcoderoombits(Actor *arg0)
 {
