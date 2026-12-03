@@ -110,7 +110,33 @@ void func_800AB9D0(void) {
     D_8012798C = NULL;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABA20.s")
+#else
+// NONMATCHING: folded `prev` local ($s1 spill and delay slot missing)
+void func_800ABA20(void) {
+    Unk8012798C *p;
+    Unk8012798C *prev;
+    Unk8012798C *q;
+
+    p = D_8012798C;
+    while (p != NULL) {
+        prev = p;
+        q = defrag(p);
+        if (q != prev) {
+            if (q->unk0 != NULL) {
+                q->unk0->unk4 = q;
+            } else {
+                D_8012798C = q;
+            }
+            if (q->unk4 != NULL) {
+                q->unk4->unk0 = q;
+            }
+        }
+        p = q->unk4;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABA9C.s")
 
