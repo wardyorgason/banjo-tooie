@@ -11,10 +11,26 @@ typedef struct {
 } SuExpressMorph;
 
 s32 func_80800000_suexpressmorph(s16);
+extern u8 D_80801327_suexpressmorph[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_80800000_suexpressmorph.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_0.s")
+#else
+// NONMATCHING: temp register choice and addiu/add order in the size expression
+s32 suexpressmorph_entrypoint_0(s16 arg0) {
+    s32 idx;
+    s32 size;
+
+    idx = func_80800000_suexpressmorph(arg0);
+    if (idx == -1) {
+        return 0;
+    }
+    size = D_80801327_suexpressmorph[idx * 12] * 4;
+    return (size + 8) + size;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808000EC_suexpressmorph.s")
 
