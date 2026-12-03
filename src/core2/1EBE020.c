@@ -34,7 +34,24 @@ s32 func_800E4BB8(void)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E4BF4.s")
+s32 func_800E488C(s32);
+
+s32 func_800E4BF4(s32 arg0)
+{
+    s32 idx;
+    s32 ret;
+
+    idx = func_800E4730();
+    if (idx == -1) {
+        return 0;
+    }
+    while (!func_800E488C(arg0)) {
+    }
+    ret = *(s32 *)(D_8012D560[idx] + 0x34);
+    heap_free((void *)D_8012D560[idx]);
+    D_8012D560[idx] = 0;
+    return ret;
+}
 
 void func_800E4C7C(void)
 {
