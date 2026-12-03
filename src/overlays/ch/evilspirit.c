@@ -72,7 +72,42 @@ void func_808005B4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808005EC_chevilspirit.s")
 
+typedef struct {
+    u8 pad0[0x10];
+    u32 unk10_1 : 31;
+    u32 unk10_0 : 1;
+} EvilSpiritObj10;
+
+typedef struct {
+    u8 pad0[0x13];
+    u8 unk13_1 : 7;
+    u8 unk13_0 : 1;
+} EvilSpiritObj13;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800718_chevilspirit.s")
+#else
+// NONMATCHING: unk0 in $v0 where the original uses $v1, and the saved flag spills to sp+0x18 vs sp+0x1C
+void func_80800718_chevilspirit(Actor *arg0, s32 arg1) {
+    Unk80132ED0 *obj;
+    s32 flag;
+
+    switch (func_800EB854()) {
+    case 0:
+    case 2:
+        obj = arg0->unk0;
+        flag = ((EvilSpiritObj10 *)obj)->unk10_0;
+        ((EvilSpiritObj13 *)obj)->unk13_0 = 0;
+        func_80101808(arg0, func_801017D0);
+        obj = arg0->unk0;
+        ((EvilSpiritObj13 *)obj)->unk13_0 = flag;
+        break;
+    case 3:
+        func_808007B4_chevilspirit(arg0, arg1);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808007B4_chevilspirit.s")
 
