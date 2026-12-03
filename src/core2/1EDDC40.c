@@ -1,12 +1,38 @@
 #include "core2/1EDDC40.h"
 
 extern FreeList* D_80136E80;
+extern u8 D_80136E88;
+extern u8 D_80136E8B;
+extern s32 D_80136EAC;
+extern u8 D_80136EB0;
+
+extern void func_800AAD28(f32*);
+extern s32 func_80104544(Actor*);
+extern s32 func_800C84B0(s32);
+extern s32 func_800C696C(f32*, f32, f32, s32, f32*);
+extern void ml_vec3f_to_vec3s(s16*, f32*);
+extern void ml_vec3f_assign_value(f32*, f32, f32, f32);
+
+typedef struct {
+    /* 0x00 */ s16 next_free;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 pad4[0x12];
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ u8 pad18[0xC];
+    /* 0x24 */ s32 unk24;
+} MyElement;
+
+extern void func_801048E4(MyElement*, void*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104378.s")
+void func_80104378(void) {
+    freelist_free(D_80136E80);
+    D_80136E80 = NULL;
+}
 
 void func_801043A0()
 {
@@ -15,23 +41,52 @@ void func_801043A0()
        D_80136E80 = freelist_defrag(D_80136E80);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801043D8.s")
+MyElement* func_801043D8(Actor* arg0) {
+    if (arg0->unk8E == 0) {
+        return NULL;
+    }
+    return freelist_at(D_80136E80, arg0->unk8E);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104410.s")
+void* func_80104410(Actor* arg0) {
+    if (arg0->unk8E == 0) {
+        D_80136E8B = 0;
+        D_80136EAC = 0;
+        D_80136EB0 = 0;
+        return &D_80136E88;
+    }
+    return freelist_at(D_80136E80, arg0->unk8E);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104460.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104504.s")
+void func_80104504(Actor* arg0) {
+    if (arg0->unk8E != 0) {
+        freelist_erase(D_80136E80, arg0->unk8E);
+        arg0->unk8E = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104544.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104580.s")
+void func_80104580(Actor* arg0) {
+    MyElement* p = func_801043D8(arg0);
+    if (p != NULL) {
+        p->unk3 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801045AC.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104668.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010473C.s")
+f32 func_8010473C(Actor* arg0, s32 arg1) {
+    MyElement* p = func_801043D8(arg0);
+    if (arg1 != 0) {
+        func_801048E4(p, arg1);
+    }
+    return p->unk16;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104780.s")
 
@@ -53,14 +108,48 @@ void func_801043A0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105010.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105138.s")
+s32 func_80105138(Actor* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4) {
+    f32* a0;
+    f32* out;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010518C.s")
+    if (arg1 != NULL) {
+        a0 = arg1;
+    } else {
+        a0 = (f32*)((u8*)arg0 + 4);
+    }
+    out = arg4;
+    return func_800C696C(a0, arg2, arg3, arg0->unk14, out);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801051C8.s")
+s32 func_8010518C(Actor* arg0) {
+    if (func_80104544(arg0) == 0) {
+        return 0;
+    }
+    return func_801043D8(arg0)->unk24;
+}
+
+s32 func_801051C8(Actor* arg0, f32* arg1) {
+    if (func_80104544(arg0) == 0) {
+        ml_vec3f_assign_value(arg1, 0.0f, 1.0f, 0.0f);
+        return 0;
+    }
+    func_801048E4(func_801043D8(arg0), arg1);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105230.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105390.s")
+void func_80105390(s32* arg0, s32* arg1) {
+    s32 v = (s32)((f32)(arg1[0] + arg1[1] + arg1[2]) / 3.0f);
+    arg0[0] = v;
+    arg0[1] = v;
+    arg0[2] = v;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801053D4.s")
+s32 func_801053D4(Actor* arg0) {
+    s32 v = func_800C84B0(func_8010518C(arg0));
+    if (v == 0) {
+        v = 1;
+    }
+    return v;
+}
