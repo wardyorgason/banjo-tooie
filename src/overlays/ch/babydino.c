@@ -10,7 +10,10 @@
 #include "su/baddiedialog.h"
 
 void _capod_entrypoint_22(void);
+void _suexpression_entrypoint_8(Actor*, u32);
 s32 func_80105494(Actor*);
+void func_808003BC_chbabydino(Actor*, s32, s32);
+s32 func_808005F0_chbabydino(Actor*, s32);
 void func_80105A9C(Actor*, f32);
 
 extern ActorData D_80800770_chbabydino;
