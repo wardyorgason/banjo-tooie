@@ -7,6 +7,9 @@ extern s32 func_800F7B9C(s32, u32);
 extern void func_800A50B0(s32);
 extern s32 func_8010C754();
 extern s32 func_8010D248();
+extern void func_80800950_chfantasyeyeball();
+extern void _subaddielink_entrypoint_5();
+extern void* actor_getAdditionalMem(Actor*, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
 
@@ -16,7 +19,21 @@ extern s32 func_8010D248();
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800B68_chfantasyeyeball.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800F78_chfantasyeyeball.s")
+#else
+// NONMATCHING: register numbering and one stack slot (sp+0x18 vs sp+0x1C)
+void func_80800F78_chfantasyeyeball(Actor* arg0, Actor* arg1)
+{
+    void* temp;
+
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    *(u8*)((u8*)arg1 + 0x65) |= 0x10;
+    func_80800950_chfantasyeyeball(arg1, 6);
+    temp = actor_getAdditionalMem(arg0, 0);
+    _subaddielink_entrypoint_5(temp, actor_getAdditionalMem(arg1, 0));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800FEC_chfantasyeyeball.s")
 
