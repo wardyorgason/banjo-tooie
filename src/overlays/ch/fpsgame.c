@@ -82,7 +82,28 @@ void func_80800138_chfpsgame(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808005B0_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808006A8_chfpsgame.s")
+void* character_getPlayerState(s32 arg0);
+void func_800A18C8(void*, s32);
+void player_setCurrentHealth(void*, s32);
+void _badeathmatch_entrypoint_11(void*, s32, s32);
+void _sumultiscore_entrypoint_3(void*);
+void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
+void func_808006A8_chfpsgame(Actor* arg0)
+{
+    s32* mem = actor_getAdditionalMem(arg0, 0);
+    void* score = (u8*)mem + 0x14;
+    s32 i;
+    void* player;
+
+    for (i = 0; i < *mem; i++) {
+        player = character_getPlayerState(i);
+        func_800A18C8(player, 1);
+        player_setCurrentHealth(player, 1);
+        _badeathmatch_entrypoint_11(player, 1, 1);
+    }
+    _sumultiscore_entrypoint_3(score);
+    _sumultiscore_entrypoint_4(score, 2, 0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080075C_chfpsgame.s")
 
@@ -128,7 +149,6 @@ s32 func_8080121C_chfpsgame(Actor* arg0)
 }
 
 s32 _gcstatusDll_entrypoint_14(void);
-void* character_getPlayerState(s32 arg0);
 s32 _badeathmatch_entrypoint_9(void*, s32);
 s32 func_808012CC_chfpsgame(Actor* arg0)
 {
