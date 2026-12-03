@@ -11,7 +11,7 @@ void func_800C01A8(s32, s32);
 void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
-s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s16, u32, f32*, u32);
 s32 _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
 void _gcdialogcamera_entrypoint_3(f32*, f32);
 void func_808006C4_chfriendlystonehead(Actor*, s32, s32);
@@ -277,7 +277,14 @@ void func_808006C4_chfriendlystonehead(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800830_chfriendlystonehead.s")
+void func_80800830_chfriendlystonehead(arg0, arg1)
+    Actor* arg0;
+    s16 arg1;
+{
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, 0xE, arg0->position, 0x35);
+    func_80102424(arg0, 6);
+    arg0->unk0->unk28_13 = 1;
+}
 
 extern ActorData D_808009B4_chfriendlystonehead;
 ActorData* chfriendlystonehead_entrypoint_0()
