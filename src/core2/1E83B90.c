@@ -45,7 +45,33 @@ void func_800AAD28(f32 *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD80.s")
+#else
+// NONMATCHING: register allocation only (loop pointer $v0 vs $a2)
+typedef struct UnkAD80 {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} UnkAD80;
+
+s32 func_800AAD80(u8 *arg0) {
+    UnkAD80 *p;
+    UnkAD80 *end;
+    s32 count;
+
+    count = 0;
+    p = (UnkAD80 *)(arg0 + (*(u16 *)(arg0 + 0x10) << 2) + 0x18);
+    end = (UnkAD80 *)((u8 *)p + *(u16 *)(arg0 + 0x14) * 0xC);
+    while (p < end) {
+        if (p->unk8 & 0x20020) {
+            count++;
+        }
+        p++;
+    }
+    return count;
+}
+#endif
 
 u16 func_800AADE4(void *arg0) {
     return *(u16 *)((u8 *)arg0 + 0x14);
