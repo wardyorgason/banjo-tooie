@@ -127,7 +127,22 @@ ActorData* chcollballcontrol_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801764_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801920_chcollballcontrol.s")
+typedef struct {
+    f32 zero;
+    f32 pad[8];
+    f32 unk24;
+} CollBall_80801920;
+
+void func_80801920_chcollballcontrol(Actor *arg0)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    p[0x20] = 0x7F;
+    *(f32 *)(p + 4) = 0.0f;
+    ((CollBall_80801920 *)p)->zero = 0;
+    ((CollBall_80801920 *)arg0)->unk24 = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801964_chcollballcontrol.s")
 
