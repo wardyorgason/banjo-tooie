@@ -278,7 +278,18 @@ void func_80802964_chcollballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808029D8_chcollballcontrol.s")
+void func_808029D8_chcollballcontrol(Actor *arg0, Actor *arg1)
+{
+    Actor *a;
+
+    a = func_80106790(arg0->unk3C);
+    if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 2) {
+        return;
+    }
+    if (_sukickball_entrypoint_12(a, func_808010F8_chcollballcontrol(arg1))) {
+        _sukickball_entrypoint_13(arg1->position, arg0->position, 62.999996f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802A50_chcollballcontrol.s")
 
