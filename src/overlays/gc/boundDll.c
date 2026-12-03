@@ -2,6 +2,24 @@
 
 extern void *func_800B42A0(void *arg0, s16 *arg1);
 
+extern void *heap_alloc(s32 size);
+extern void heap_free(void *mem);
+extern void *heap_realloc(void *mem, s32 size);
+extern void func_800B422C(void **arg0, s16 *arg1);
+extern void func_800B4290(s16 *arg0);
+extern void func_800B42DC(void *arg0);
+extern void *func_800B42FC(s32 arg0, s32 arg1);
+extern s32 func_800B4134(void **arg0, void *arg1);
+extern void func_800B4354(void **arg0);
+extern s16 func_800B4374(void *arg0);
+
+extern void func_808000AC_gcboundDll(void *arg0, void *arg1, void *arg2);
+extern void func_80800280_gcboundDll(void *arg0, void *arg1, void *arg2);
+extern void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2);
+extern void *func_80800CA8_gcboundDll(s32 arg0, void *arg1, s32 arg2, s32 *arg3);
+extern void func_80800D40_gcboundDll(void *arg0);
+extern void func_80800EBC_gcboundDll(void *arg0, void *arg1);
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -110,7 +128,13 @@ void gcboundDll_entrypoint_7(void *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800D40_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_8.s")
+void gcboundDll_entrypoint_8(BoundDll *arg0)
+{
+    func_808008D8_gcboundDll(arg0, arg0->unk0, arg0->unk4);
+    func_808008D8_gcboundDll(arg0, arg0->unk8, arg0->unkC);
+    func_808008D8_gcboundDll(arg0, arg0->unk10, arg0->unk14);
+    func_80800D40_gcboundDll(arg0);
+}
 
 void func_80800E6C_gcboundDll(void *arg0, void *arg1)
 {
