@@ -21,6 +21,12 @@ typedef struct {
     /* 0x218 */ u8 unk218;
 } NcPodDialog;
 
+typedef struct {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ u8 pad4[8];
+    /* 0xC */ f32 unkC;
+} NcPodDialogUnk0;
+
 /* ---- prototypes for symbols this unit needs ---- */
 void* func_8001B798(s16);
 void func_8001B754(s16);
@@ -39,7 +45,15 @@ s32 _ncpod_entrypoint_4(s32);
 void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
 /* ------------------------------------------------ */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800000_ncpoddialog.s")
+void func_80800000_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 *arg2)
+{
+    NcPodDialogUnk0 *p;
+
+    ml_vec3f_copy(arg2, arg0->unk28[arg1]);
+    p = (NcPodDialogUnk0 *)((u8 *)arg0 + arg1 * 16);
+    arg2[1] += p->unkC;
+    arg2[1] += 0.5f * (p->unk0 - p->unkC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_8080008C_ncpoddialog.s")
 
