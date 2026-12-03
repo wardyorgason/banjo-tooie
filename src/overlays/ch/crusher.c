@@ -1,7 +1,22 @@
 #include "ch/crusher.h"
 #include "core2/1EC8070.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800000_chcrusher.s")
+s32 func_80800000_chcrusher(Actor* arg0, s32 arg1, f32 arg2)
+{
+    f32 sp1C[3];
+
+    switch (arg1) {
+    case 0x49:
+        sp1C[0] = arg0->position[0];
+        sp1C[2] = arg0->position[2];
+        sp1C[1] = 0.0f;
+        func_80108474(0x386, sp1C, -0x5A);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern ActorData D_80800B98_chcrusher;
 ActorData* chcrusher_entrypoint_0()
