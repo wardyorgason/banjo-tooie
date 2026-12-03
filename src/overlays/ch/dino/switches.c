@@ -254,7 +254,27 @@ void func_808007A0_chdinoswitches(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800848_chdinoswitches.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, tail instruction order
+s32 func_80800848_chdinoswitches(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x40:
+        _gcaudiolist_entrypoint_0(0);
+        func_80102424(arg0, 2);
+        actor_disableCollision(arg0);
+        func_80103110(arg0, 1);
+        return 1;
+    case 0x95:
+        _subaddiefind_entrypoint_10(arg0, 0x364, ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7));
+        func_80800270_chdinoswitches(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_808008F0_chdinoswitches.s")
 
