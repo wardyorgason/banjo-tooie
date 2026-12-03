@@ -17,13 +17,32 @@ typedef struct {
     /* 0x00 */ s16 next_free;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 pad4[0x12];
+    /* 0x04 */ s16 vec[3][3];
     /* 0x16 */ s16 unk16;
-    /* 0x18 */ u8 pad18[0xC];
+    /* 0x18 */ u8 col[3][4];
     /* 0x24 */ s32 unk24;
+    /* 0x28 */ u8 unk28;
 } MyElement;
 
-extern void func_801048E4(MyElement*, void*);
+/* Prototypes for this file's functions and their callees. */
+extern void ml_vec3s_clear(s16*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_translateAngleDist(f32*, f32, f32);
+extern f32 ml_max_f(f32, f32);
+extern void func_800AAAE0(void*);
+extern void func_800F1988(f32*, f32*, f32*);
+extern s32 func_800F1B78(f32*, f32*, f32, f32);
+extern s32 func_800BEF00(f32*, f32*, s32*, u32);
+extern void _subaddiefade_entrypoint_11(Actor*, s32*);
+extern void _subaddiefade_entrypoint_12(Actor*, s32, s32, s32);
+extern void func_801049B4(MyElement*, f32*, s32*);
+extern void func_801045AC(Actor*, f32*, f32*, s32);
+extern void func_8010486C(MyElement*, f32*);
+extern void func_801048E4(MyElement*, f32*);
+extern void func_80104D80(s32*, s32);
+extern void func_80104958(Actor*);
+extern void func_80104E24(s32*, s32*);
+extern void func_80105390(s32*, s32*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
@@ -58,7 +77,30 @@ void* func_80104410(Actor* arg0) {
     return freelist_at(D_80136E80, arg0->unk8E);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104460.s")
+#else
+// NONMATCHING: arg in s1 not s0 (element ptr in s0), frame 8 bytes small
+void func_80104460(Actor* arg0) {
+    MyElement* p;
+    s32 i;
+    s32 idx;
+
+    idx = 0;
+    p = freelist_next(&D_80136E80, &idx);
+    arg0->unk8E = idx;
+    p->unk3 = 0;
+    p->unk24 = 0;
+    p->unk28 = 0;
+    for (i = 0; i < 3; i++) {
+        ml_vec3s_clear(p->vec[i]);
+        p->col[i][0] = 0xFF;
+        p->col[i][1] = 0xFF;
+        p->col[i][2] = 0xFF;
+        p->col[i][3] = 0xFF;
+    }
+}
+#endif
 
 void func_80104504(Actor* arg0) {
     if (arg0->unk8E != 0) {
@@ -84,9 +126,51 @@ void func_80104580(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801045AC.s")
+#else
+// NONMATCHING: stores p->unk3 before the loads; mfc1 target t8 not t7
+void func_801045AC(Actor* arg0, f32* arg1, f32* arg2, s32 arg3) {
+    MyElement* p;
+    s32 sp30[3];
+    s32 sp24[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104668.s")
+    p = func_80104410(arg0);
+    func_80104958(p);
+    func_800AAAE0((u8*)p + 0x18);
+    func_8010486C(p, arg1);
+    p->unk3 = 1;
+    p->unk16 = (s16)arg2[1];
+    p->unk24 = arg3;
+    if (!p->unk28) {
+        func_801049B4(p, arg2, sp30);
+        func_80104D80(sp30, 0x28);
+        func_80104E24(sp30, sp24);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+        p->unk28 = 1;
+    }
+}
+#endif
+
+s32 func_80104668(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4) {
+    MyElement* p;
+    f32 sp18[3];
+
+    if (func_80104544(arg0) == 0) {
+        return 0;
+    }
+    p = func_801043D8(arg0);
+    if (p->unk24 & 0x8000) {
+        return 0;
+    }
+    ml_vec3f_copy(arg2, arg1);
+    arg2[1] = (f32)p->unk16;
+    arg4[0] = ml_max_f(0.0f, arg1[1] - arg2[1]);
+    func_801048E4(p, sp18);
+    func_800F1988(sp18, arg3, arg3 + 1);
+    arg3[2] = 0.0f;
+    return 1;
+}
 
 f32 func_8010473C(Actor* arg0, s32 arg1) {
     MyElement* p = func_801043D8(arg0);
@@ -98,9 +182,21 @@ f32 func_8010473C(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104780.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010486C.s")
+void func_8010486C(MyElement* arg0, f32* arg1) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801048E4.s")
+    for (i = 0; i < 3; i++) {
+        ((s8*)arg0)[i] = arg1[i] * 127.0f;
+    }
+}
+
+void func_801048E4(MyElement* arg0, f32* arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        arg1[i] = ((s8*)arg0)[i] * 0.007874014787f;
+    }
+}
 
 typedef struct {
     s32 unk0;
@@ -119,7 +215,18 @@ void func_80104958(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801049B4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104D80.s")
+#else
+// NONMATCHING: $f2/$f0 swapped for the converted arg and the scale factor
+void func_80104D80(s32* arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        arg0[i] = (s32)(arg0[i] * (1.0f - (f32)arg1 * 0.00390625f) + (f32)arg1);
+    }
+}
+#endif
 
 void func_80104E24(s32* arg0, s32* arg1) {
     s32 i;
@@ -135,11 +242,97 @@ void func_80104E24(s32* arg0, s32* arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104E78.s")
+s32 func_80104E78(Actor* arg0) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 ret;
 
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_vec3f_copy(sp30, arg0->position);
+    sp3C[1] -= 300.0f;
+    sp30[1] += 100.0f;
+    ret = func_800BEF00(sp30, sp3C, sp24, arg0->unk14);
+    if (ret != 0) {
+        func_801045AC(arg0, sp24, sp3C, *(s32*)((u8*)ret + 8));
+        return 1;
+    }
+    _subaddiefade_entrypoint_12(arg0, 0xFF, 0xFF, 0xFF);
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104F2C.s")
+#else
+// NONMATCHING: sp24 buffer at sp+0x28 instead of sp+0x24 (4-byte stack slot)
+void func_80104F2C(Actor* arg0, s32 arg1, s32 arg2) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp24[3];
+    void* res;
 
+    if (arg1 == 0 && arg2 == 0) {
+        return;
+    }
+    ml_vec3f_copy(sp4C, arg0->position);
+    ml_vec3f_copy(sp40, arg0->position);
+    sp4C[1] -= 300.0f;
+    sp40[1] += 100.0f;
+    res = (void*)func_800BEF00(sp40, sp4C, sp34, arg0->unk14);
+    if (res == NULL) {
+        return;
+    }
+    if (arg1 != 0) {
+        func_801045AC(arg0, sp34, sp4C, *(s32*)((u8*)res + 8));
+    }
+    if (arg2 != 0) {
+        arg0->position[1] = sp4C[1];
+        if (func_800F1B78(sp24, sp34, arg0->rotation[1], 1.0f) != 0) {
+            arg0->rotation[0] = sp24[0];
+            arg0->rotation[2] = sp24[2];
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105010.s")
+#else
+// NONMATCHING: stack slots 4/8 bytes high, unk3 store moved before the loads
+s32 func_80105010(Actor* arg0) {
+    MyElement* p;
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    s32 sp30[3];
+    s32 sp24[3];
+    void* res;
+
+    p = func_80104410(arg0);
+    ml_vec3f_copy(sp58, arg0->position);
+    ml_vec3f_copy(sp4C, arg0->position);
+    ml_translateAngleDist(sp58, arg0->rotation[1], 80.0f);
+    ml_translateAngleDist(sp4C, arg0->rotation[1], -80.0f);
+    res = (void*)func_800BEF00(sp58, sp4C, sp40, arg0->unk14);
+    if (res != NULL) {
+        func_80104958(p);
+        func_800AAAE0((u8*)p + 0x18);
+        func_8010486C(p, sp40);
+        p->unk3 = 1;
+        p->unk16 = (s16)sp4C[1];
+        func_801049B4(p, sp4C, sp30);
+        p->unk24 = *(s32*)((u8*)res + 8);
+        func_80104D80(sp30, 0x28);
+        func_80104E24(sp30, sp24);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+        p->unk28 = 1;
+        return 1;
+    }
+    _subaddiefade_entrypoint_12(arg0, 0xFF, 0xFF, 0xFF);
+    return 0;
+}
+#endif
 
 s32 func_80105138(Actor* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4) {
     f32* a0;
