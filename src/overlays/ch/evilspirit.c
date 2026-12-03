@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core1/1E29B60.h"
 #include "core2/1E691A0.h"
 #include "core2/1E9A960.h"
 #include "core2/1EA1DA0.h"
@@ -6,6 +7,7 @@
 #include "core2/1ECE0B0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EDC070.h"
 #include "su/baddielink.h"
 #include "su/subgame.h"
 
@@ -27,6 +29,9 @@ extern u8 D_808022E8_chevilspirit[];
 s32 func_800D3934(void);
 s32 func_800C07F4(void);
 void func_80802090_chevilspirit(Actor *arg0, void *arg1);
+s32 func_80801EC4_chevilspirit(Actor *arg0);
+s32 func_8080104C_chevilspirit(Actor *arg0, s32 arg1);
+s32 func_80801988_chevilspirit(Actor *arg0, s32 arg1, s32 arg2);
 
 extern ActorData D_80802270_chevilspirit;
 ActorData* chevilspirit_entrypoint_0()
@@ -87,7 +92,16 @@ s32 func_80800FF8_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_8080104C_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808012CC_chevilspirit.s")
+void func_808012CC_chevilspirit(Actor *arg0) {
+    s32 v;
+
+    if (!func_8001210C(3) && !func_800C954C() && func_80801EC4_chevilspirit(arg0)) {
+        v = func_8080104C_chevilspirit(arg0, 0);
+        if (v && func_80801988_chevilspirit(arg0, v, 0)) {
+            func_80102424(arg0, 5);
+        }
+    }
+}
 
 void func_80801344_chevilspirit(Actor *arg0) {
     func_8008FE94(5, LOCAL(arg0)->unk0);
@@ -103,7 +117,12 @@ void func_80801398_chevilspirit(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808013DC_chevilspirit.s")
+void func_808013DC_chevilspirit(Actor *arg0) {
+    arg0->position[0] += 0.3f * (LOCAL(arg0)->unk0[0] - arg0->position[0]);
+    arg0->position[1] += 0.3f * (LOCAL(arg0)->unk0[1] - arg0->position[1]);
+    arg0->position[2] += 0.3f * (LOCAL(arg0)->unk0[2] - arg0->position[2]);
+    func_80102BF8(arg0, 0.2f, 15.0f, 1200.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801458_chevilspirit.s")
 
