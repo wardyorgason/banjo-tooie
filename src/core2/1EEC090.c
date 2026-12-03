@@ -265,7 +265,15 @@ void func_8011396C(u8* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113FF0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011413C.s")
+void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
+{
+    if (arg3 != 0) {
+        func_800CB0E8(arg0, arg1, arg3 - 1);
+    } else {
+        func_800CA740(arg0, arg1);
+    }
+    ml_vec3f_apply_scale(arg1, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114184.s")
 
