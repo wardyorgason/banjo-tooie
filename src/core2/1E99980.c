@@ -7,7 +7,10 @@ extern s32 D_80128AF4;
 extern void* D_80128AF0;
 extern s16 D_80128A12;
 extern struct {
-    u32 pad0_31 : 21;
+    u32 pad0_31 : 18;
+    u32 unk0_13 : 1;
+    u32 pad0_12 : 1;
+    u32 unk0_11 : 1;
     u32 unk0_10 : 1;
     u32 pad0_9 : 10;
 } D_80128A0C;
