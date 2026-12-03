@@ -107,7 +107,37 @@ s32 func_80801998_chpotogoldgame(s16* arg0)
     return sp18[3] / 72.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_2.s")
+extern s32 flag_getValue(GameFlag);
+extern void flag_setValueTrue(GameFlag);
+extern void func_800FC6B0(u32);
+
+void chpotogoldgame_entrypoint_2(Actor* arg0, Unk80132ED0* arg1)
+{
+    s32 a1;
+    s32 v;
+
+    v = func_80106790(arg1)->unk6C_9;
+    switch (v) {
+        case 0x15A:
+            a1 = 0x9F6;
+            break;
+        case 0x15B:
+            a1 = 0x9F7;
+            break;
+        case 0x15C:
+            a1 = 0x9F8;
+            break;
+        case 0x15D:
+            a1 = 0x9F9;
+            break;
+        default:
+            return;
+    }
+    if (flag_getValue(a1) == 0) {
+        func_800FC6B0(0xE);
+        flag_setValueTrue(a1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801A7C_chpotogoldgame.s")
 
