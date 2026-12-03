@@ -295,4 +295,55 @@ Actor* subaddiefind_entrypoint_12(s32 arg0)
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_13.s")
+typedef struct {
+    Actor* unk0;
+    s32 unk4;
+    u32 pad8_2 : 30;
+    u32 unk8_1 : 1;
+    u32 unk8_0 : 1;
+} Unk800E9E88_find;
+
+typedef struct {
+    Unk800E9E88_find* unk0;
+    s32 unk4;
+} UnkD_80136D10;
+
+extern s32* func_8010413C(void);
+extern s32* func_800BE3F8(f32*);
+extern Unk800E9E88_find* func_800E9E88(s16*);
+extern Unk800E9E88_find* func_800E9EB4(s16*);
+
+Actor** subaddiefind_entrypoint_13(Actor* arg0)
+{
+    Actor** ret;
+    s32** cur;
+    Unk800E9E88_find* p;
+    Unk800E9E88_find* end;
+    Actor* actor;
+    s32 count;
+
+    ret = (Actor**)func_8010413C();
+    count = 0;
+    cur = (s32**)func_800BE3F8((f32*)arg0);
+    while (*cur != 0)
+    {
+        p = func_800E9E88((s16*)*cur);
+        end = func_800E9EB4((s16*)*cur);
+        while (p < end)
+        {
+            if (p->unk8_0 && (((u16*)p->unk0)[0xC] & 1))
+            {
+                actor = func_80106790(p->unk0);
+                if (!(actor->unk64_17))
+                {
+                    ret[count] = actor;
+                    count++;
+                }
+            }
+            p++;
+        }
+        cur++;
+    }
+    ret[count] = NULL;
+    return ret;
+}
