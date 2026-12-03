@@ -48,7 +48,19 @@ void func_8080046C_chchuffycont(Actor* arg0, OptionState* arg1)
     _gcnewoption_entrypoint_32(arg1, 0x42);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800494_chchuffycont.s")
+void func_80800494_chchuffycont(Actor* arg0, OptionState* arg1)
+{
+    s32 i;
+    s32 idx = 0;
+
+    for (i = 0; i != 7; i++) {
+        if (func_808006A4_chchuffycont(i)) {
+            _gcnewoption_entrypoint_12(arg1, idx, i + 0xA);
+            _gcnewoption_entrypoint_31(arg1, idx, D_80800B20_chchuffycont[i].unk8);
+            idx++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800540_chchuffycont.s")
 
