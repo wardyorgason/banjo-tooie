@@ -51,7 +51,7 @@ void func_80803048_chgameselect(Actor*, s32);
 void func_80805F30_chgameselect(s32, s32);
 void func_80805FCC_chgameselect(s32, s32);
 s32 func_80800CA0_chgameselect(Unk80132ED0*);
-void func_8080145C_chgameselect(f32*, f32, f32, f32*);
+void func_8080145C_chgameselect(f32*, f32, f32*, f32*);
 
 
 
@@ -563,7 +563,23 @@ void func_808013C8_chgameselect(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080145C_chgameselect.s")
+#else
+// NONMATCHING: frame 8 bytes too big and $f10 vs $f2 in div.s
+void func_8080145C_chgameselect(f32* arg0, f32 arg1, f32* arg2, f32* arg3)
+{
+    f32 dot;
+    f32 sp1C[3];
+
+    func_800E3980(sp1C);
+    ml_vec3f_subtract(sp1C, arg3);
+    dot = ml_vec3f_dot_product(sp1C, arg0);
+    if (dot != 0.0f) {
+        ml_vec3f_scaled_sum(arg2, arg3, sp1C, (arg1 - ml_vec3f_dot_product(arg3, arg0)) / dot);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808014F0_chgameselect.s")
 
