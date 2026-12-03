@@ -175,7 +175,36 @@ void func_80800494_chchuffycont(Actor* arg0, OptionState* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800540_chchuffycont.s")
+void _glcutDll_entrypoint_0(void);
+void _glcutDll_entrypoint_7(u32 arg0);
+void _glcutDll_entrypoint_10(u32 arg0);
+void _glcutDll_entrypoint_16(void);
+
+void func_80800540_chchuffycont(Actor* arg0, s32 arg1)
+{
+    ChchuffycontEntry* p;
+    s32 i;
+
+    p = &D_80800B20_chchuffycont[arg1];
+    if (p->unk0 == 0x12A && flag_getValue(0x171) == 0) {
+        func_80800000_chchuffycont(arg0, 6);
+        return;
+    }
+    flag_setValueTrue(p->unk4);
+    for (i = 0; i < 7; i++) {
+        if (flag_getValue(D_80800B20_chchuffycont[i].unk2) != 0) {
+            break;
+        }
+    }
+    if (D_80800B20_chchuffycont[i].unk0 == 0xEC) {
+        flag_setValueTrue(0x6E7);
+    }
+    _glcutDll_entrypoint_0();
+    _glcutDll_entrypoint_7(D_80800B20_chchuffycont[i].unk0);
+    _glcutDll_entrypoint_10(0xD0);
+    _glcutDll_entrypoint_22(0x6F);
+    _glcutDll_entrypoint_16();
+}
 
 void func_80800620_chchuffycont(Actor* arg0, s32 arg1)
 {
