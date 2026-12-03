@@ -49,6 +49,7 @@ extern s32 func_801015D0(Actor *);
 extern void func_800DF744(s32, s32);
 extern void func_800D2748(s32, s32);
 extern Actor *func_80106790(Unk80132ED0 *);
+extern f32 func_800F1DCC(f32, f32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern s32 D_80804E78_chdodgemcontrol[];
@@ -411,7 +412,25 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080349C_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080372C_chdodgemcontrol.s")
+void func_8080372C_chdodgemcontrol(Actor *arg0, f32 arg1, f32 arg2)
+{
+    f32 f1;
+    f32 f2;
+
+    f1 = func_800F1DCC(arg0->rotation[1], arg1);
+    f2 = func_800F1DCC(arg0->rotation[1], arg2);
+    if (f1 < 0.0f) {
+        f1 = -f1;
+    }
+    if (f2 < 0.0f) {
+        f2 = -f2;
+    }
+    if (f1 < f2) {
+        arg0->unk54 = arg1;
+    } else {
+        arg0->unk54 = arg2;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808037C8_chdodgemcontrol.s")
 
