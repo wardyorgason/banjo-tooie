@@ -2,7 +2,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800000_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800038_gcnewoption.s")
+s32 func_80800038_gcnewoption(OptionState* arg0, s32 arg1) {
+	s32 v = arg1 - arg0->unk8;
+
+	if (v >= arg0->unk2) {
+		return -1;
+	}
+	if (v < 0) {
+		return -1;
+	}
+	return v;
+}
 
 s32 func_80800070_gcnewoption(OptionState* arg0, s32 arg1) {
 	return arg0->unk8 + arg1;
@@ -47,13 +57,25 @@ void gcnewoption_entrypoint_11(OptionState* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_8080103C_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808010E0_gcnewoption.s")
+void _gczoomboxdata_entrypoint_0(s32);
+
+void func_808010E0_gcnewoption(OptionState* arg0, s32 arg1) {
+	if (*(s16*)((u8*)arg0 + 0x238) == 0) {
+		_gczoomboxdata_entrypoint_0(*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2));
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801114_gcnewoption.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801190_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_12.s")
+void gcnewoption_entrypoint_12(OptionState* arg0, u32 optionIndex, s16 textIndex) {
+	s16* p = (s16*)((u8*)arg0 + 0xEC + optionIndex * 2);
+
+	if (*p != textIndex) {
+		*p = textIndex;
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_13.s")
 
@@ -69,15 +91,34 @@ void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_15.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_16.s")
+#else
+// NONMATCHING: one extra home-slot spill (sw a2,32(sp)) and the sw a0 spill sits before the branch
+typedef struct {
+	u8 pad[0x248];
+	void (*unk248)(s32);
+	s32 unk24C;
+} LocalOptionCallbacks;
+
+void gcnewoption_entrypoint_16(OptionState* arg0, LocalOptionCallbacks* arg1, s32 arg2, s32 arg3) {
+	if (arg3 != 1) {
+		arg1->unk248(arg1->unk24C);
+	}
+}
+#endif
 
 s32 gcnewoption_entrypoint_17(OptionState* arg0, s32 arg1) {
 	return (u32)(&arg0->unkB0)[arg1] < 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_18.s")
+s32 gcnewoption_entrypoint_18(OptionState* arg0, s32 arg1) {
+	return (&arg0->unkB0)[arg1] == 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_19.s")
+s32 gcnewoption_entrypoint_19(OptionState* arg0, s32 arg1) {
+	return (&arg0->unkB0)[arg1] == -1;
+}
 
 s32 gcnewoption_entrypoint_20(OptionState* arg0, s32 arg1) {
 	return *(s16*)((u8*)arg0 + 0xB0 + arg1 * 2);
@@ -99,7 +140,18 @@ void gcnewoption_entrypoint_24(OptionState* arg0, s32 arg1, s32 arg2) {
 	(&arg0->unkB0)[arg1] = arg2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_25.s")
+#else
+// NONMATCHING: register allocation of the two lbu/ori temporaries differs (t8/t9/t0 vs t9/t0)
+void gcnewoption_entrypoint_25(OptionState* arg0, s32 arg1) {
+	if (arg1 != 0) {
+		((u8*)arg0)[0x1D] &= ~0x40;
+	} else {
+		((u8*)arg0)[0x1D] |= 0x40;
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
 
@@ -117,7 +169,17 @@ void gcnewoption_entrypoint_31(OptionState* arg0, s32 arg1, s16 arg2) {
 	*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2) = arg2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_32.s")
+#else
+// NONMATCHING: the original spills $a1 and sign-extends before saving $ra; ours saves $ra first
+void _gczoombox_entrypoint_37(s32);
+
+void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
+	*(s16*)((u8*)arg0 + 0x236) = arg1;
+	_gczoombox_entrypoint_37(*(s32*)((u8*)arg0 + 0x20));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_33.s")
 
@@ -143,7 +205,14 @@ void gcnewoption_entrypoint_31(OptionState* arg0, s32 arg1, s16 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802998_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802A9C_gcnewoption.s")
+void func_80802A9C_gcnewoption(OptionState* arg0) {
+	s32 i;
+
+	for (i = 0; i < arg0->unk2; i++) {
+		*(s8*)((u8*)arg0 + 0x94 + i) = -1;
+	}
+	arg0->unk24 = 0xFF;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_35.s")
 
