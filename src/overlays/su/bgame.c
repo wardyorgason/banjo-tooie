@@ -17,7 +17,15 @@ void _ncpod_entrypoint_12(s32, s32);
 void _ncpod_entrypoint_16(s32, s32, s32, s32);
 s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
 void _ncpod_entrypoint_21(s32, s32, s32);
+void _ncpod_entrypoint_22(s32, s32, f32 *);
+void _ncpod_entrypoint_23(s32, s32, f32 *);
+void _ncpod_entrypoint_24(s32, s32, f32 *);
 void _ncpod_entrypoint_32(s32, s32, s32, s32);
+void func_8080078C_susubgame(s32, s32);
+void func_800F5DC8(s32, f32 *);
+void _gcdialogcamera_entrypoint_7(s32, f32 *);
+s32 func_80110024(s32);
+f32 func_8010CD50(Actor *, u32);
 
 typedef struct {
     u8 unk0;
@@ -88,7 +96,63 @@ s32 susubgame_entrypoint_4(s32 arg0, u8 *arg1)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_5.s")
+#else
+// NONMATCHING: the two stack vectors sit 0xC higher than the original's (sp+0x68/sp+0x5C vs sp+0x5C/sp+0x50)
+void susubgame_entrypoint_5(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    f32 sp5C[4];
+    f32 sp50[3];
+    s32 s3;
+    s32 s0;
+    s32 i;
+
+    if (func_800D3948() != 0) {
+        arg4 |= 4;
+    }
+    switch (*(u8 *)arg1) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg4);
+        /* fallthrough */
+    case 1:
+    case 3:
+        for (i = 0; i < 4; i++) {
+            sp5C[i] = ((f32 *)arg1)[i + 2] * ((Actor *)arg0)->scale;
+        }
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                s3 = func_800A93E4(i);
+                s0 = func_80110024(func_800A93E4(i));
+                _ncpod_entrypoint_12(s0, 1);
+                _ncpod_entrypoint_22(s0, 0, sp5C);
+                _ncpod_entrypoint_23(s0, 0, ((Actor *)arg0)->position);
+                if (*(s16 *)((u8 *)arg1 + 2) & 1) {
+                    ml_vec3f_assign_value(sp50, 0.0f, func_8010CD50((Actor *)arg0, i), 0.0f);
+                    _ncpod_entrypoint_24(s0, 0, sp50);
+                } else {
+                    _ncpod_entrypoint_24(s0, 0, ((Actor *)arg0)->rotation);
+                }
+                func_8080078C_susubgame(s3, i);
+            }
+            i++;
+        } while (i != 8);
+        *(u8 *)arg1 = 2;
+        /* fallthrough */
+    case 2:
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                _ncpod_entrypoint_21(func_800A93E4(i), arg2, arg3);
+            }
+            i++;
+        } while (i != 8);
+        break;
+    }
+}
+
+#endif
 
 s32 susubgame_entrypoint_6(s32 arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4)
 {
@@ -197,13 +261,6 @@ void susubgame_entrypoint_11(s32 arg0)
         func_800CE88C(arg0, 0);
     }
 }
-
-void func_800F5DC8(s32, f32 *);
-s32 func_80110024(s32);
-void _ncpod_entrypoint_22(s32, s32, f32 *);
-void _ncpod_entrypoint_23(s32, s32, f32 *);
-void _ncpod_entrypoint_24(s32, s32, f32 *);
-void _gcdialogcamera_entrypoint_7(s32, f32 *);
 
 void func_8080078C_susubgame(s32 arg0, s32 arg1)
 {
