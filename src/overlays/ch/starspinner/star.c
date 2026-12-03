@@ -141,7 +141,48 @@ s32 func_808003F8_chstarspinnerstar(Actor *arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/star/func_80800454_chstarspinnerstar.s")
+f32 mlAbsF(f32);
+
+s32 func_80800454_chstarspinnerstar(Actor *arg0, f32 arg1)
+{
+    f32 d;
+    f32 diff;
+    f32 absd;
+    f32 step;
+    f32 cur;
+
+    if (STAR_LOCAL(arg0)->unk2C < 0.0f) {
+        d = STAR_LOCAL(arg0)->home[1];
+    } else {
+        d = STAR_LOCAL(arg0)->home[1] + 1900.0f;
+    }
+    diff = (d - arg0->position[1]) * 0.05f;
+    absd = mlAbsF(diff);
+    step = (flag_getValue(0x679) ? 400 : 1000) * STAR_LOCAL(arg0)->unk2C * arg1;
+    if (absd < 4.0f) {
+        if (diff < 0.0f) {
+            diff = -4.0f;
+        } else {
+            diff = 4.0f;
+        }
+    } else if (mlAbsF(step) < absd) {
+        diff = step;
+    }
+    arg0->position[1] += diff;
+    cur = STAR_LOCAL(arg0)->unk2C;
+    if (cur < 0.0f) {
+        if (arg0->position[1] < STAR_LOCAL(arg0)->home[1]) {
+            STAR_LOCAL(arg0)->unk2C = -cur;
+            return 1;
+        }
+    } else {
+        if (STAR_LOCAL(arg0)->home[1] + 1900.0f < arg0->position[1]) {
+            STAR_LOCAL(arg0)->unk2C = -cur;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_808005F8_chstarspinnerstar(Actor *arg0, s32 arg1)
 {
