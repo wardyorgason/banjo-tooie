@@ -100,7 +100,66 @@ void func_800EB51C(s32 arg0, GraphicsBuffers* arg1)
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB5E0.s")
+#else
+// NONMATCHING: frame 0x58 instead of 0x50 (array at sp+0x48, not sp+0x40); code otherwise identical
+typedef struct {
+	u8 pad0[0x28];
+	u32 pad28_9 : 23;
+	u32 unk28_1 : 8;
+	u32 unk28_0 : 1;
+} UnkEB5E0_Obj;
+
+typedef struct {
+	UnkEB5E0_Obj* unk0;
+	s32 unk4;
+	u32 pad8_5 : 27;
+	u32 unk8_4 : 1;
+	u32 unk8_3 : 1;
+	u32 unk8_2 : 1;
+	u32 unk8_1 : 1;
+	u32 unk8_0 : 1;
+} UnkEB5E0_Item;
+
+void func_800E3A30(void*);
+UnkEB5E0_Item* func_800E9E88(s16*);
+UnkEB5E0_Item* func_800E9EB4(s16*);
+void _gspropprop_entrypoint_2(UnkEB5E0_Item*);
+void func_800EB3D0(UnkEB5E0_Item*, s32, s32*);
+
+void func_800EB5E0(s16* arg0, s32 arg1)
+{
+	s32 sp40[4];
+	UnkEB5E0_Item* p;
+	UnkEB5E0_Item* end;
+	UnkEB5E0_Obj* obj;
+	s32 i;
+
+	func_800E3A30(sp40);
+	p = func_800E9E88(arg0);
+	end = func_800E9EB4(arg0);
+	for (; p < end; p++) {
+		if (p->unk8_4) {
+			if (!p->unk8_1) {
+				_gspropprop_entrypoint_2(p);
+			}
+			if (p->unk8_0) {
+				obj = p->unk0;
+				if (func_800EC800((Unk80132ED0*)obj)) {
+					for (i = 0; i < 7; i++) {
+						if (obj->unk28_1 & (1 << i)) {
+							func_800EB3D0(p, i, sp40);
+						}
+					}
+				}
+			} else {
+				func_800EB3D0(p, p->unk8_3 ? 1 : 0, sp40);
+			}
+		}
+	}
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB70C.s")
@@ -561,7 +620,33 @@ f32 func_800EC504(Unk80132ED0* arg0)
 	return sp3C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC5C0.s")
+typedef struct {
+	u8 pad0[0x18];
+	u32 unk18_21 : 11;
+	u32 unk18_17 : 4;
+	u32 unk18_16 : 1;
+	u32 unk18_0 : 16;
+} UnkEC5C0_Obj;
+
+typedef struct {
+	UnkEC5C0_Obj* unk0;
+} UnkEC5C0;
+
+f32 func_800EC5C0(UnkEC5C0* arg0, f32 (*arg1)(UnkEC5C0_Obj*))
+{
+	UnkEC5C0_Obj* o;
+	f32 f;
+
+	o = arg0->unk0;
+	f = o->unk18_21;
+	if (f == 0.0f) {
+		f = o->unk18_21 = arg1(o);
+	}
+	if (o->unk18_16) {
+		f *= func_80106790((Unk80132ED0*)o)->scale;
+	}
+	return f;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC708.s")
