@@ -56,7 +56,16 @@ s32 fxrain_entrypoint_2(FxRain* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_6.s")
+void fxrain_entrypoint_6(FxRain* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
+{
+    arg0->unk30 = 1;
+    arg0->unk34 = 0.0f;
+    arg0->unk38 = 0.1f;
+    arg0->unk3C = arg1;
+    arg0->unk40 = arg2;
+    arg0->unk44 = arg3;
+    arg0->unk48 = arg4;
+}
 
 void fxrain_entrypoint_7(s32 arg0)
 {
