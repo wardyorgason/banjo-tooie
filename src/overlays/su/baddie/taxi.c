@@ -81,7 +81,35 @@ void subaddietaxi_entrypoint_6(Actor *arg0, SubaddietaxiF32Arg arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_7.s")
+typedef struct {
+    f32 unk0[3];
+    u8 padC[0xC];
+    f32 unk18;
+} Unk8080057C_subaddietaxi;
+
+Actor *func_80106790(Unk80132ED0 *);
+AnimCtrl *func_80104248(Actor *);
+void func_8008AEE4(AnimCtrl *, s32);
+void func_8008AF04(AnimCtrl *, s32);
+void _subaddiefade_entrypoint_1(Actor *, s32);
+extern void _subaddietaxi_entrypoint_6();
+
+void subaddietaxi_entrypoint_7(Unk80132ED0 *arg0) {
+    Actor *self;
+    Unk8080057C_subaddietaxi *p;
+    AnimCtrl *anim;
+    f32 one;
+
+    self = func_80106790(arg0);
+    p = func_8010410C();
+    anim = func_80104248(self);
+    ml_vec3f_copy(p->unk0, self->position);
+    p->unk18 = self->scale;
+    func_8008AEE4(anim, (s32)_subaddietaxi_entrypoint_6);
+    one = 1.0f;
+    func_8008AF04(anim, *(s32 *)&one);
+    _subaddiefade_entrypoint_1(self, 0xFF);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_8.s")
 
