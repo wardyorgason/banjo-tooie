@@ -60,7 +60,33 @@ void *func_8010E810(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010E924.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010EACC.s")
+#else
+// NONMATCHING: float locals 4 bytes higher (dist 0x38 vs 0x34), all else identical
+void func_8010EACC(s32 arg0, s32 arg1, s32 arg2) {
+    f32 dist;
+    f32 vec[3];
+    f32 scale;
+    s32 item;
+
+    D_80137080.unk18 = D_80137080.unk14 + ((arg1 < 0) ? -arg1 : arg1);
+    func_800B237C(func_800DF8B4((s32 *)arg0), vec, &dist);
+    scale = func_800DF8C4((f32 *)arg0);
+    func_80019224(vec, vec);
+    dist *= scale;
+    func_800DF900((s32 *)arg0);
+    item = func_800C8760(0, 1);
+    if (item != 0) {
+        do {
+            func_8010E924(item, vec, dist, scale);
+            item = func_800C878C(item, 0, 1);
+        } while (item != 0);
+    }
+    D_80137080.unk11 = ((u8 *)D_80137080.unk14 - ((u8 *)&D_80137080 + 0x1C)) / 0x28;
+    mlMtxPop();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010EBE4.s")
 
