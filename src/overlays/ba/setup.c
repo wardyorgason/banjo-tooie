@@ -40,7 +40,20 @@ void func_808006F0_basetup(void)
     _gccubesearch_entrypoint_14(_gemarkersDll_entrypoint_1(), 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_8080071C_basetup.s")
+s32 func_8080071C_basetup(s32 arg0)
+{
+    s32 a2 = 0x52;
+
+    if (func_800A9C98() != 0) {
+        return 0;
+    }
+    if (arg0 > 0) {
+        if (arg0 < 0x29) {
+            a2 = arg0 + 0x52;
+        }
+    }
+    return _gccubesearch_entrypoint_14(a2, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800778_basetup.s")
 
