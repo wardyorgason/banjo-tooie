@@ -22,7 +22,27 @@ void func_80800000_chquizremotectrl(Actor *arg0, s32 arg1)
     arg0->unk79_4 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_80800068_chquizremotectrl.s")
+s32 timer_reachedZero_dupe(f32*);
+s32 timer_reachedValueInc(f32*, f32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+
+void func_80800068_chquizremotectrl(Actor *arg0)
+{
+    switch (arg0->unk79_4) {
+        case 1:
+            if (timer_reachedZero_dupe(&arg0->unk50)) {
+                func_80800000_chquizremotectrl(arg0, 2);
+            }
+            arg0->unk54 = ml_map_f(arg0->unk50, 0.5f, 0.0f, 0.0f, 1.0f);
+            break;
+        case 3:
+            if (timer_reachedValueInc(&arg0->unk50, 0.5f)) {
+                func_80800000_chquizremotectrl(arg0, 0);
+            }
+            arg0->unk54 = ml_map_f(arg0->unk50, 0.0f, 0.5f, 1.0f, 0.0f);
+            break;
+    }
+}
 
 s32 func_800A5854(s32);
 s32 _suquiz_entrypoint_26(Actor*);
