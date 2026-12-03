@@ -8,12 +8,22 @@ ActorData* chcrusher_entrypoint_0()
 {
     return &D_80800B98_chcrusher;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800068_chcrusher.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808000D4_chcrusher.s")
-
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 extern s32 D_80800BF0_chcrusher[];
+void func_80101870(Actor*, void*);
+s32 func_80104130();
+void func_800DBEFC(void*, s32, f32*);
+
+void func_80800068_chcrusher(Actor* arg0, void* arg1)
+{
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        func_800DBEFC((void*)func_80104130(), 6, (f32*)((u8*)arg0 + 0x18));
+        func_800DBEFC((void*)func_80104130(), 4, (f32*)((u8*)arg0 + 0x28));
+    }
+}
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808000D4_chcrusher.s")
 
 void func_80800394_chcrusher(Actor* arg0)
 {
