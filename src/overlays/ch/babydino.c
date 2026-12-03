@@ -15,6 +15,13 @@ s32 func_80105494(Actor*);
 void func_808003BC_chbabydino(Actor*, s32, s32);
 s32 func_808005F0_chbabydino(Actor*, s32);
 void func_80105A9C(Actor*, f32);
+s32 _subaddiedialog_entrypoint_8(Actor*, f32*, s32, s32, s32);
+void _capod_entrypoint_21(Unk80132ED0*, u32, u8, s32);
+void func_800F82D4(s32, s32);
+int func_800DB9B0(void);
+u32 character_getActiveIndex(void);
+extern s32 D_808007D4_chbabydino;
+extern s32 D_80800700_chbabydino;
 
 extern ActorData D_80800770_chbabydino;
 ActorData* chbabydino_entrypoint_0()
@@ -78,7 +85,38 @@ void func_808003BC_chbabydino(Actor* arg0, s32 arg1, s32 arg2) {
     func_80102424(arg0, var1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_80800448_chbabydino.s")
+#else
+// NONMATCHING: original uses branch-likely (beqzl/bltzl/bnezl) where this gives plain branches
+void func_80800448_chbabydino(Actor* arg0) {
+    s32 var = 0;
+
+    if (flag_getValue(0x98) && !arg0->unk64_20) {
+        if (func_800DB9B0() == 0) {
+            flag_setValueTrue(0x89);
+            arg0->unk64_20 = 1;
+            func_800F82D4(character_getActiveIndex(), 0);
+            if (flag_getValue(0x4EE)) {
+                func_80102424(arg0, 3);
+                _subaddieDll_entrypoint_4(arg0, 1);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x107E, 0xC, 0, 0x39);
+                _capod_entrypoint_13(arg0->unk0, 0, 3, 0x31);
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x107F, 0xE, 0, 0x39);
+                func_80102424(arg0, 1);
+                var = 1;
+            }
+        } else {
+            var = _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808007D4_chbabydino, (s32)&D_80800700_chbabydino, 5);
+        }
+        if (var != 0) {
+            _capod_entrypoint_21(arg0->unk0, 0, 0xB, 0);
+            arg0->unk64_19 = 1;
+        }
+    }
+}
+#endif
 
 s32 func_808005A0_chbabydino(Actor* arg0, s32 arg1) {
     func_80105834(arg0);
