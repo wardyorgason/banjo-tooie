@@ -1,5 +1,32 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x68];
+    u8 *unk68;
+} Mapsects;
+
+typedef struct {
+    u8 pad0[0x4C];
+    u8 unk4C;
+    u8 pad4D[0x58 - 0x4D];
+} MapsectsSect;
+
+u8 *func_800BF704(void);
+void *heap_alloc(s32 size);
+void func_808003F4_gcmapsects(void *, s32);
+void func_8080035C_gcmapsects(void *, s32);
+
+void gcmapsects_entrypoint_1(s32, s32);
+void gcmapsects_entrypoint_2(s32, s32);
+void gcmapsects_entrypoint_8(u8 *);
+void gcmapsects_entrypoint_10(u32);
+void gcmapsects_entrypoint_11(s32, s32);
+void gcmapsects_entrypoint_12(s32);
+void gcmapsects_entrypoint_13(s32);
+void gcmapsects_entrypoint_14(s32);
+s32 gcmapsects_entrypoint_24(void *);
+void func_80800C54_gcmapsects(u8 *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800250_gcmapsects.s")
@@ -10,9 +37,31 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_808005D0_gcmapsects.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_1.s")
+#else
+// NONMATCHING: register allocation only (index in $v1/$a0 instead of $t7/$v1)
+void gcmapsects_entrypoint_1(s32 arg0, s32 arg1) {
+    u8 *temp_v1;
 
+    temp_v1 = ((Mapsects *)func_800BF704())->unk68 + (((((s16)arg0 << 2) - (s16)arg0) << 2) - (s16)arg0) * 8;
+    temp_v1[0x4C] = ((arg1 << 3) & 8) | (temp_v1[0x4C] & 0xFFF7);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_2.s")
+#else
+// NONMATCHING: register numbers only in the byte read-modify-write
+void gcmapsects_entrypoint_2(s32 arg0, s32 arg1) {
+    s16 idx;
+    MapsectsSect *sect;
+
+    idx = arg0;
+    sect = (MapsectsSect *)((Mapsects *)func_800BF704())->unk68 + idx;
+    sect->unk4C = (arg1 & 1) | (sect->unk4C & 0xFFFE);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_3.s")
 
@@ -20,7 +69,16 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800B58_gcmapsects.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800C54_gcmapsects.s")
+void func_80800C54_gcmapsects(u8 *arg0) {
+    s32 i;
+
+    i = 0;
+    while (i < arg0[0x77]) {
+        func_808003F4_gcmapsects(arg0, i);
+        func_8080035C_gcmapsects(arg0, i);
+        i++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_4.s")
 
@@ -38,7 +96,9 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_8.s")
+void gcmapsects_entrypoint_8(u8 *arg0) {
+    arg0[0x78] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801554_gcmapsects.s")
 
@@ -48,15 +108,53 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_9.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_10.s")
+#else
+// NONMATCHING: spill slot only (sp+24 vs sp+28)
+void gcmapsects_entrypoint_10(u32 arg0) {
+    s32 a0;
+    u8 *base;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_11.s")
+    base = func_800BF704();
+    if (arg0 != 0) {
+        a0 = arg0 & 0xFF;
+        base[0x76] = arg0;
+        ((Mapsects *)base)->unk68 = heap_alloc(a0 * 88);
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_12.s")
+void gcmapsects_entrypoint_11(s32 arg0, s32 arg1) {
+    u8 *temp_v0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_13.s")
+    temp_v0 = func_800BF704();
+    temp_v0[0x79] = arg0;
+    temp_v0[0x7D] = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_14.s")
+void gcmapsects_entrypoint_12(s32 arg0) {
+    u8 *temp_v0;
+    s32 sp18;
+
+    sp18 = arg0;
+    temp_v0 = func_800BF704();
+    *(s32 *)(temp_v0 + 0x6C) = sp18;
+}
+
+void gcmapsects_entrypoint_13(s32 arg0) {
+    u8 *temp_v0;
+
+    temp_v0 = func_800BF704();
+    temp_v0[0x80] = arg0;
+}
+
+void gcmapsects_entrypoint_14(s32 arg0) {
+    u8 *temp_v0;
+
+    temp_v0 = func_800BF704();
+    temp_v0[0x81] = arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_15.s")
 
@@ -76,7 +174,20 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_23.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_24.s")
+#else
+// NONMATCHING: result kept in $v1 instead of $v0
+s32 gcmapsects_entrypoint_24(void *arg0) {
+    u32 ret;
+
+    ret = (*(u8 *)((u8 *)arg0 + 0x82) != 0);
+    if (ret) {
+        ret = (u32)(*(s16 *)((u8 *)arg0 + 0x74) + 1) < 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_25.s")
 
