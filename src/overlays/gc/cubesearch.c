@@ -5,7 +5,17 @@ s32 gccubesearch_entrypoint_7(s32*, s32*, s32);
 s32 gccubesearch_entrypoint_2(s32, s32*);
 s16* gccubesearch_entrypoint_14(s32, s32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_0.s")
+Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
+{
+    s32 sp1C[3];
+
+    if (arg1 != NULL) {
+        sp1C[0] = arg1->position[0];
+        sp1C[1] = arg1->position[1];
+        sp1C[2] = arg1->position[2];
+    }
+    return (Prop*)gccubesearch_entrypoint_14(arg0, (arg1 == NULL) ? NULL : sp1C);
+}
 
 s16* gccubesearch_entrypoint_1(s32 arg0, f32* arg1)
 {
