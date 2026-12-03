@@ -1,6 +1,31 @@
 #include "common.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB3750.h"
+#include "core2/1EC3810.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EE4020.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EC9740.h"
+#include "su/baddieaudioloop.h"
+#include "su/baddiefind.h"
+
+void func_8080000C_chvandoor(Actor*);
+void func_80800104_chvandoor(Actor*);
+s32 func_80800280_chvandoor(Actor*, s32, s32);
+void func_80800388_chvandoor(Actor*, s32);
+s32 func_8080044C_chvandoor(Actor*);
+
+void _subaddieDll_entrypoint_0(Actor*);
 
 extern ActorData D_80800640_chvandoor;
+extern u32 D_80800688_chvandoor;
+extern Actor* B_80800690_chvandoor[];
+extern Actor* B_80800694_chvandoor[];
 ActorData* chvandoor_entrypoint_0()
 {
     return &D_80800640_chvandoor;
@@ -11,6 +36,26 @@ ActorData* chvandoor_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800280_chvandoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800388_chvandoor.s")
+void func_80800388_chvandoor(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        func_80103110(arg0, 0);
+        flag_setValueFalse(*(u32*)((u8*)arg0 + 0x50));
+        break;
+    case 2:
+        func_80103110(arg0, 1);
+        arg0->unk58 = 2.0f;
+        flag_setValueTrue(*(u32*)((u8*)arg0 + 0x50));
+        break;
+    case 3:
+        func_80103110(arg0, 1);
+        break;
+    case 4:
+        arg0->unk58 = 2.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_8080044C_chvandoor.s")
