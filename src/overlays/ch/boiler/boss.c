@@ -10,6 +10,7 @@ extern void _capod_entrypoint_3(u32);
 extern s32 D_80802ACC_chboilerboss;
 extern s32 D_80802DBC_chboilerboss;
 extern s32 D_80802E00_chboilerboss;
+extern void func_80800F34_chboilerboss(Actor*, s32);
 extern void func_800F4B20(s32);
 extern u32 character_getActiveIndex(void);
 
@@ -128,7 +129,14 @@ void func_8080238C_chboilerboss(Actor* arg0, s32 arg1, u32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808023C8_chboilerboss.s")
+s32 func_808023C8_chboilerboss(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    if (*(s32*)(p + 0x60) == 0 && *(s16*)(p + 0x64) != 0) {
+        func_80800F34_chboilerboss(arg0, 2);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802414_chboilerboss.s")
 
