@@ -13,7 +13,17 @@ ActorData* chfpsgame_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080000C_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800074_chfpsgame.s")
+s32 func_80800074_chfpsgame(Actor* arg0, s32 arg1)
+{
+    s32 ret;
+
+    if ((*(u32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x4) & (1 << arg1)) != 0) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808000BC_chfpsgame.s")
 
