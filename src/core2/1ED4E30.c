@@ -48,6 +48,9 @@ s32 func_80017108(u8);
 s32 func_80017D74(s32, s32, s32);
 void func_800172D4(u8, s32);
 s32 func_80017764(s32);
+s32 func_80017210(u8);
+s32 func_800177C4(u8);
+s32 func_800178C4(u8, s32, s32);
 extern f32 D_80135964;
 extern s32 D_80135980;
 extern s16 D_80135988;
@@ -508,7 +511,39 @@ s32 func_800FCDB4(s32 arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FCDE0.s")
+#else
+// NONMATCHING: frame 48 vs 32 and register choice (idx spilled) only
+s32 func_800FCDE0(u32 arg0, s32 arg1, s32 arg2) {
+    Struct800FB5F8* ret;
+    s32 idx;
+
+    ret = func_800FB5F8(arg0);
+    if (ret == NULL) {
+        return 0;
+    }
+    if (ret->unk32 != 0 && arg1 == ret->unk2C) {
+        return 1;
+    }
+    idx = ret - D_801357D0;
+    if (func_80017108(idx) != arg0) {
+        goto fail;
+    }
+    if (func_80017210(idx) != 1 && !func_800177C4(idx)) {
+        goto fail;
+    }
+    if (func_800178C4(idx, arg1, arg2)) {
+        ret->unk2C = arg1;
+        ret->unk32 = 1;
+        return 1;
+    }
+fail:
+    ret->unk32 = 0;
+    ret->unk2C = arg1;
+    return 0;
+}
+#endif
 
 s32 func_800FCED0(s32 arg0, s32 arg1, s32 arg2) {
     Struct800FB5F8* p;
