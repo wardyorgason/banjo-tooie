@@ -7,6 +7,7 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "su/baddielink.h"
+#include "su/subgame.h"
 
 typedef struct {
     /* 0x00 */ f32 unk0[3];
@@ -19,7 +20,13 @@ void func_80801458_chevilspirit(Actor *arg0);
 void func_808013DC_chevilspirit(Actor *arg0);
 s32 func_808015E0_chevilspirit(Actor *arg0, f32 arg1);
 
+extern u16 D_808022E0_chevilspirit[1];
 extern u16 D_808022E4_chevilspirit[2];
+extern u8 D_808022E8_chevilspirit[];
+
+s32 func_800D3934(void);
+s32 func_800C07F4(void);
+void func_80802090_chevilspirit(Actor *arg0, void *arg1);
 
 extern ActorData D_80802270_chevilspirit;
 ActorData* chevilspirit_entrypoint_0()
@@ -49,7 +56,21 @@ void func_808005B4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800E20_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800F8C_chevilspirit.s")
+s32 func_80800F8C_chevilspirit(Actor *arg0) {
+    s32 i;
+    s32 map;
+
+    map = map_getCurrent();
+    if (!func_800D3934()) {
+        return 0;
+    }
+    for (i = 0; i < 1; i++) {
+        if (map == D_808022E0_chevilspirit[i]) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 s32 func_80800FF8_chevilspirit(Actor *arg0) {
     s32 map;
@@ -86,7 +107,14 @@ void func_80801398_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801458_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801534_chevilspirit.s")
+void func_80801534_chevilspirit(Actor *arg0) {
+    func_8008FE94(5, LOCAL(arg0)->unk0);
+    LOCAL(arg0)->unk0[1] += 100.0f;
+    if (func_808015E0_chevilspirit(arg0, 25.0f)) {
+        func_80802090_chevilspirit(arg0, D_808022E8_chevilspirit);
+        func_80102424(arg0, 1);
+    }
+}
 
 void func_808015A4_chevilspirit(Actor *arg0) {
     func_80801458_chevilspirit(arg0);
@@ -128,7 +156,14 @@ s32 func_80801EC4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801F1C_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80802024_chevilspirit.s")
+void func_80802024_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!func_800C07F4() && arg1 == 0x15C5 && arg2 == 1) {
+        _susubgame_entrypoint_6(arg0, mem + 0x40, 5, 0x20, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80802090_chevilspirit.s")
 
