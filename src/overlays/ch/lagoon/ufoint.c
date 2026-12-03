@@ -132,8 +132,20 @@ void func_80800878_chlagoonufoint(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800CD4_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800E00_chlagoonufoint.s")
-
+s32 func_80800E00_chlagoonufoint(Actor* arg0, s32 arg1, f32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_80102424(arg0, 1);
+        break;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(&D_80801B58_chlagoonufoint, arg0->scale);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 extern ActorData D_80801B68_chlagoonufoint;
 ActorData* chlagoonufoint_entrypoint_4()
 {
@@ -162,8 +174,17 @@ void func_80800F48_chlagoonufoint(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808012A4_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080135C_chlagoonufoint.s")
-
+s32 func_8080135C_chlagoonufoint(Actor* arg0, s32 arg1, f32 arg2)
+{
+    switch (arg1) {
+    case 0x40:
+        func_808012A4_chlagoonufoint(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_5.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_6.s")

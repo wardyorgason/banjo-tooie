@@ -89,7 +89,33 @@ typedef struct {
     /* 0x10 */ f32 unk10;
 } ChFlamerParticle;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800434_chflamer.s")
+void func_80800434_chflamer(Actor* arg0, s32 arg1)
+{
+    ChFlamerMem* mem;
+    ChFlamerParticle* p;
+    void* asset;
+    f32 scale;
+    f32 s;
+    f32 sp68[3];
+    f32 sp5C[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    asset = asset_load(0x9CE);
+    func_800E2588(1);
+    func_800E2594(arg1, asset);
+    s = ml_map_f(mem->unk1B0, 50.0f, 200.0f, 0.6f, 1.6f) * 0.5f;
+    p = (ChFlamerParticle*)((u8*)mem + 0x1C);
+    for (i = 0; i < mem->count; i++) {
+        scale = p->unk10 * s;
+        ml_vec3s_to_vec3f(sp68, p->pos);
+        ml_vec3f_add(sp68, arg0->position);
+        ml_vec3f_assign_value(sp5C, scale, scale, scale);
+        func_800E2720(arg1, (s32)p->unk0, p->unk6, (s16*)sp68, sp5C, 0xC0);
+        p++;
+    }
+    func_800E2A14(arg1);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800594_chflamer.s")
@@ -237,4 +263,29 @@ void func_8080098C_chflamer(Actor* arg0)
     _subaddieaudioloop_entrypoint_5(arg0, (s32)(arg0->position), 1, -1, &D_80800B68_chflamer);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808009C0_chflamer.s")
+void func_808009C0_chflamer(Actor* arg0, Actor* arg1)
+{
+    ChFlamerMem* mem;
+    f32 sp40[3];
+    f32 dist;
+    s32 pad38;
+    f32 sp2C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 != NULL) {
+        dist = func_80103F38(arg1, sp40) * 0.75f;
+        mem->unk4 = dist;
+    } else {
+        dist = mem->unk4;
+        ml_vec3f_copy(sp40, (f32*)((u8*)mem + 8));
+    }
+    if (!mem->unk14 || func_800E3E8C((s32)((u8*)arg0 + 4), 3.0f * dist) ||
+        func_800E3E8C((s32)((u8*)mem + 8), 3.0f * dist)) {
+        func_800F2F60((s32*)sp2C, D_80800B7C_chflamer, rand_fBounded(0.8f, 1.0f));
+        ml_vec3f_copy((f32*)((u8*)mem + 8), sp40);
+        func_800C8CB8(mem->unk0, sp40);
+        func_800C8E84(mem->unk0, (u32*)sp2C);
+        func_800C8E54(mem->unk0, dist, 3.0f * dist);
+    }
+    mem->unk14 = 1;
+}

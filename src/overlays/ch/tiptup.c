@@ -11,14 +11,14 @@ s32 func_808002F4_chtiptup(Actor*, s32, s32);
 void func_80800694_chtiptup(Actor*);
 void func_80800808_chtiptup(Actor*, s32, s32);
 void func_80800C70_chtiptup(Actor*);
-s32 func_80800D78_chtiptup(Actor*, s32, s32);
+s32 func_80800D78_chtiptup(Actor*, s32, f32);
 void func_80800E9C_chtiptup(Actor*);
 void func_80800FE8_chtiptup(Actor*);
 void func_808010CC_chtiptup(Actor*);
 s32 func_80801180_chtiptup(Actor*, s32, s32);
 void func_80800534_chtiptup(Actor*, s32, s32);
 void func_80800578_chtiptup(Actor*, s32, s32);
-void func_80800614_chtiptup(f32*, f32*, s32, s32, s32*);
+void func_80800614_chtiptup(f32*, f32*, s32, f32, s32*);
 s32 func_80800774_chtiptup(Actor*, s32, s32);
 void func_808007CC_chtiptup(Actor*);
 void func_808008B4_chtiptup(Actor*, s32, s32);
@@ -310,8 +310,29 @@ void func_80800C70_chtiptup(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800D78_chtiptup.s")
+s32 func_80800D78_chtiptup(Actor* arg0, s32 arg1, f32 arg2)
+{
+    Actor* found;
 
+    switch (arg1) {
+    case 0x40:
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        actor_disableCollision(arg0);
+        func_80102424(arg0, 4);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_800FC660(0xE);
+        break;
+    case 0x95:
+        found = _subaddiefind_entrypoint_2(0x358, 0);
+        if (found != NULL) {
+            arg0->unk3C = found->unk0;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 extern u32 D_8080165C_chtiptup[];
 extern u32 D_80801668_chtiptup[];
 extern u32 D_80801674_chtiptup[];
@@ -324,7 +345,29 @@ void func_80800E2C_chtiptup(Actor* arg0)
     _subaddieaudioquick_entrypoint_4(arg0, (f32 *)arg0->actorData, D_80801674_chtiptup, D_8080167C_chtiptup);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E9C_chtiptup.s")
+void func_80800E9C_chtiptup(Actor* arg0)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    s32* tbl;
+
+    if (func_800D9154(&arg0->unk58, 2.2f)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)arg0->actorData, (s32*)D_808016A0_chtiptup);
+    }
+    if (_subaddieaudioquick_entrypoint_3(arg0, (f32*)arg0->actorData, (u32*)D_80801690_chtiptup, 0.1f)) {
+        ml_vec3f_assign_value(sp44, ((f32*)arg0->actorData)[0], arg0->position[1], ((f32*)arg0->actorData)[2]);
+        ml_vec3f_assign_value(sp38, ((f32*)arg0->actorData)[0], arg0->position[1], ((f32*)arg0->actorData)[2]);
+        ml_vec3f_assign_value(sp2C, ((f32*)arg0->actorData)[0], arg0->position[1], ((f32*)arg0->actorData)[2]);
+        ml_translateAngleDist(sp44, arg0->rotation[1], 20.0f);
+        ml_translateAngleDist(sp38, arg0->rotation[1] + 70.0f, 10.0f);
+        ml_translateAngleDist(sp2C, arg0->rotation[1] - 70.0f, 10.0f);
+        sp44[1] = sp44[1] - 10.0f;
+        tbl = D_808016AC_chtiptup;
+        func_80800614_chtiptup(sp38, sp44, 1, 0.5f, tbl);
+        func_80800614_chtiptup(sp2C, sp44, 1, 0.5f, tbl);
+    }
+}
 
 void func_80800FE8_chtiptup(Actor* arg0)
 {
