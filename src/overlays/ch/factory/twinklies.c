@@ -331,7 +331,16 @@ s32 func_80801D94_chfactorytwinklies(Actor* arg0, s32 arg1, Actor* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801DD8_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801ED0_chfactorytwinklies.s")
+f32 func_80801ED0_chfactorytwinklies(Actor* arg0)
+{
+    switch (*(s32*)((u8*)arg0 + 0x2C)) {
+    case 0:
+        return rand_fBounded(800.0f, 900.0f);
+    case 1:
+        return rand_fBounded(600.0f, 700.0f);
+    }
+    return rand_fBounded(400.0f, 500.0f);
+}
 
 f32 func_80801F5C_chfactorytwinklies(Actor* arg0)
 {
