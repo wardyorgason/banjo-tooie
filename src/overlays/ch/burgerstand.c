@@ -11,8 +11,17 @@
 #include "su/baddiefade.h"
 #include "su/baddiedialog.h"
 #include "su/expression.h"
+#include "core2/1EC3810.h"
+#include "ch/doormake.h"
 
 s32 _chswitch_entrypoint_10(Actor*, s32);
+
+void func_808000C4_chburgerstand(Actor* arg0);
+void func_808004DC_chburgerstand(Actor* arg0);
+void func_808005AC_chburgerstand(Actor* arg0);
+void func_808007A0_chburgerstand(Actor* arg0);
+void func_8080087C_chburgerstand(Actor* arg0);
+void func_808009CC_chburgerstand(Actor* arg0);
 
 typedef struct {
     u8 pad0[0x18];
@@ -121,7 +130,31 @@ void func_80800940_chburgerstand(Actor* arg0)
 void func_808009C4_chburgerstand(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808009CC_chburgerstand.s")
+void func_808009CC_chburgerstand(Actor* arg0)
+{
+    s32 sp2C;
+
+    if (map_getCurrent() == MAP_124_WW_SAUCER_OF_PERIL)
+    {
+        func_8010A624(arg0);
+    }
+    arg0->position[1] -= 225.0f;
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        sp2C = -1;
+        func_80101FDC(arg0, 4);
+    }
+    else
+    {
+        sp2C = FLAG_09F_UNK;
+    }
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 225.0f, 0x20, sp2C) != 0)
+    {
+        _chdoormake_entrypoint_5(arg0, 2.0f);
+        _chdoormake_entrypoint_5(arg0, 2.0f);
+        _chdoormake_entrypoint_8(arg0, 3);
+    }
+}
 
 void func_80800A8C_chburgerstand(s32 arg0)
 {
