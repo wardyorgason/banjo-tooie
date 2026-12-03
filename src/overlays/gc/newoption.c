@@ -374,7 +374,18 @@ void gcnewoption_entrypoint_40(OptionState* arg0, s32 arg1, s32 arg2, s32 arg3, 
 	arg0->unk25C = arg5;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_41.s")
+void gcnewoption_entrypoint_41(OptionState* arg0, s32 arg1) {
+	arg0->unk6 = arg1;
+	arg0->unkB = 0;
+	arg0->unk8 = arg1 - (arg0->unk2 - 1) / 2;
+	if (arg0->unk8 < 0) {
+		arg0->unk8 = 0;
+	}
+	if (arg0->unk4 - arg0->unk2 < arg0->unk8) {
+		arg0->unk8 = arg0->unk4 - arg0->unk2;
+	}
+	func_808010E0_gcnewoption(arg0, arg1);
+}
 
 void gcnewoption_entrypoint_42(OptionState* arg0, f32 arg1) {
 	arg0->unk18 = arg1;
