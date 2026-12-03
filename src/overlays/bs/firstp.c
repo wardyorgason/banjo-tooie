@@ -1010,7 +1010,17 @@ f32 func_80806170_bsfirstp(PlayerState* self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806588_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806774_bsfirstp.s")
+void func_80806774_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 zero;
+
+    func_8009B7C0(self);
+    zero = 0.0f;
+    *(f32*)((u8*)temp + 0x1D8) = zero;
+    *(f32*)((u8*)temp + 0x1CC) = zero;
+    *(f32*)((u8*)temp + 0x1D4) = zero;
+}
 
 void func_808067B0_bsfirstp(PlayerState* arg0)
 {
