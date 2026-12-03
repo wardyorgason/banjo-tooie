@@ -43,7 +43,30 @@ void func_80800030_chhotwaterpoolbits(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800078_chhotwaterpoolbits.s")
+#else
+// NONMATCHING: return value in $v1 not $v0; tail `b`/`li v0,1` block order
+s32 func_80800078_chhotwaterpoolbits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    if (arg1 == 7) {
+        if (flag_getValue(FLAG_31B_PROGRESS_HFP_WATER_COOLED) == 0) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B0, 0xF, (f32*)((u8*)arg0 + 4), 0);
+        } else {
+            event_sendToActorsOfType(0x428, arg1, 0);
+            event_sendToActorsOfType(0x439, 0xA, 0x427);
+            func_80103110(arg0, 0);
+            _chswitch_entrypoint_9(arg0);
+        }
+        ret = 1;
+    } else {
+        ret = _chswitch_entrypoint_10(arg0, arg1, arg2);
+    }
+    return ret;
+}
+#endif
 
 extern void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
 
