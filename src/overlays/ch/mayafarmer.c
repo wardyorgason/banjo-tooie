@@ -14,7 +14,17 @@ void func_80800138_chmayafarmer(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800180_chmayafarmer.s")
+#else
+// NONMATCHING: register choice and one spill slot differ; same loads/stores/call
+void func_80800180_chmayafarmer(Actor* arg0, u32 arg1, u32 arg2)
+{
+    u32 a2 = arg2 | 4;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, a2, arg0->position, 0x2A);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808001CC_chmayafarmer.s")
 
