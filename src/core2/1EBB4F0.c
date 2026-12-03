@@ -11,8 +11,8 @@ typedef struct {
     f32 unk18;
     s16 unk1C;
     s8 unk1E;
-    s8 unk1F;
-    s8 unk20;
+    u8 unk1F;
+    u8 unk20;
     s8 unk21;
     s8 unk22;
     u8 unk23;
@@ -72,7 +72,36 @@ void func_800E2260(Gfx** arg0, ImageStruct* arg1) {
     gSPPopMatrix((*arg0)++, G_MTX_MODELVIEW);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E22F0.s")
+#else
+// NONMATCHING: only register choice, scheduling (D_8012D470 base hoisted above the
+// prologue, lw in the beql delay slot) and beqzl vs beqz differ
+void func_800E22F0(s32 arg0, s32 arg1) {
+    Gfx* temp_v0;
+
+    if ((D_8012D470.unk1F == 0) || (D_8012D470.unk20 != 0)) {
+        temp_v0 = *(Gfx**)arg0;
+        *(Gfx**)arg0 = temp_v0 + 1;
+        temp_v0->words.w1 = 0;
+        temp_v0->words.w0 = 0xE7000000;
+        if (D_8012D470.unk1F == 0) {
+            temp_v0 = *(Gfx**)arg0;
+            *(Gfx**)arg0 = temp_v0 + 1;
+            temp_v0->words.w1 = 0;
+            temp_v0->words.w0 = 0xE3001801;
+        }
+        if (D_8012D470.unk20 != 0) {
+            temp_v0 = *(Gfx**)arg0;
+            *(Gfx**)arg0 = temp_v0 + 1;
+            temp_v0->words.w1 = 0;
+            temp_v0->words.w0 = 0xE2001E01;
+        }
+    }
+    func_800E8078((Gfx**)arg0);
+    func_800E23A4();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E23A4.s")
 
