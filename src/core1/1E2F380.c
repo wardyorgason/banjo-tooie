@@ -14,7 +14,26 @@ void func_80017850(s32 arg0) {
     D_8007AEE8[arg0] = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017864.s")
+#else
+// NONMATCHING: v0/v1 swapped in the fill loop; the two peeled stores of the 6-byte loop get one lui each (original shares one lui at) and are scheduled in the other order
+extern u8 D_8007AE80[];
+
+void func_80017864(void) {
+    u8 *p;
+    s32 i;
+
+    p = D_8007AE80;
+    do {
+        *p = 0xFF;
+        p++;
+    } while (p < (u8 *)D_8007AEA0);
+    for (i = 0; i < 6; i++) {
+        D_8007AEE8[i] = 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800178C4.s")
 
