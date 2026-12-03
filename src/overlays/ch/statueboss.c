@@ -8,6 +8,7 @@
 #include "core2/1EDAEA0.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EE1510.h"
+#include "ch/appearfx.h"
 
 extern ActorData D_80802748_chstatueboss;
 extern s16 D_80802624_chstatueboss[];
@@ -193,6 +194,35 @@ void func_808020EC_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802144_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802268_chstatueboss.s")
+#else
+// NONMATCHING: $s0/$s1 hold p and the counter the other way round, and the
+// two pointer increments are emitted in a different order
+void func_80802268_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    u8* p;
+    u8* q;
+    u16* f;
+    Actor* actor;
+
+    i = 0;
+    p = mem;
+    q = mem + 0x16C;
+    do {
+        actor = func_80108474(0x1C8, (f32*)q, (s32)*(f32*)(p + 0x17C));
+        f = (u16*)((u8*)actor + 0x76);
+        *f = (*f & 0x7F) | 0x1980;
+        if (mem[0x1CC] == 0) {
+            _chappearfx_entrypoint_2(actor, 0x20, 0, 1.0f);
+        }
+        i += 0x18;
+        p += 0x18;
+        q += 0x18;
+    } while (i != 0x60);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080232C_chstatueboss.s")
