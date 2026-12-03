@@ -181,7 +181,24 @@ s32 func_80800C00_chquiz(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800C24_chquiz.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800C8C_chquiz.s")
+#else
+// NONMATCHING: register choice/operand order only (v0 vs a2 for the index, lbu ordering)
+s16 func_80800C8C_chquiz(u8 *arg0, s32 *arg1) {
+    s32 val;
+    u8 c;
+
+    val = 0;
+    c = arg0[*arg1];
+    do {
+        (*arg1)++;
+        val = c + val * 10 - 0x30;
+        c = arg0[*arg1];
+    } while (c != 0x2C && c != 0);
+    return val;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800CE8_chquiz.s")
 
