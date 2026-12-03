@@ -186,7 +186,43 @@ s32 func_800A946C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E82660/func_800A9514.s")
 
+extern void* func_80110068(void*, s32);
+extern UNKD_801276D0 D_801276F0;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E82660/func_800A95C4.s")
+#else
+// NONMATCHING: register allocation and delay-slot filling differ (pointer walk from &D_801276D0 to &D_801276F0)
+void func_800A95C4(void)
+{
+	UNKD_801276D0* p;
+	f32* cur;
+	f32* prev;
+	s32 temp;
+
+	p = &D_801276D0;
+	do
+	{
+		cur = p->unk38[0];
+		if (cur != NULL)
+		{
+			prev = cur;
+			cur = func_800CA384(cur);
+			p->unk38[0] = cur;
+			if (cur != prev && func_800A8984(p->unk18[0]) == prev)
+			{
+				func_800A88C4(p->unk18[0], p->unk38[0], 0);
+			}
+		}
+		temp = p->unk58[0];
+		if (temp != 0)
+		{
+			p->unk58[0] = (s32)func_80110068(temp, p->unk38[0]);
+		}
+		p++;
+	} while (p != &D_801276F0);
+}
+#endif
 
 s32 func_800A965C(void) {
 	return 4 - D_801276D0.unk2;
