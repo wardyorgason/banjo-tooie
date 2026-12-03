@@ -9,7 +9,7 @@ f32 func_80800040_chcollballcontrol(Actor *);
 f32 func_80800070_chcollballcontrol(Actor *);
 f32 func_8080009C_chcollballcontrol(Actor *arg0);
 f32 func_808000C8_chcollballcontrol();
-void func_808000F4_chcollballcontrol(void);
+f32 func_808000F4_chcollballcontrol(void);
 void func_808010B8_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80801920_chcollballcontrol(Actor *arg0);
 void func_808020B0_chcollballcontrol(Actor *arg0);
@@ -52,9 +52,9 @@ f32 func_808000C8_chcollballcontrol(arg0) Actor *arg0;
     return func_80800040_chcollballcontrol(arg0) * 0.05f;
 }
 
-void func_808000F4_chcollballcontrol()
+f32 func_808000F4_chcollballcontrol()
 {
-    func_808000C8_chcollballcontrol();
+    return func_808000C8_chcollballcontrol();
 }
 
 extern s32 D_80804CF0_chcollballcontrol[][6];
@@ -245,7 +245,12 @@ void func_808044F4_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80804A48_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80804AA8_chcollballcontrol.s")
+void func_80804AA8_chcollballcontrol(Actor *arg0)
+{
+    if (func_8080009C_chcollballcontrol(arg0) < ((CollBall_80801920 *)arg0)->unk24) {
+        ((CollBall_80801920 *)arg0)->unk24 -= func_808000F4_chcollballcontrol();
+    }
+}
 
 extern ActorData D_808050CC_chcollballcontrol;
 ActorData* chcollballcontrol_entrypoint_5()
