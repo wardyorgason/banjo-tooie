@@ -85,7 +85,18 @@ void func_801005B8(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100610.s")
+void func_80100610(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (D_801243A0[i].unk8 != NULL) {
+            heap_free(D_801243A0[i].unk8);
+            D_801243A0[i].unk8 = NULL;
+            D_801243A0[i].unk2 = 0;
+            D_801243A0[i].unk4 = 0;
+        }
+    }
+}
 
 void func_80100670()
 {
