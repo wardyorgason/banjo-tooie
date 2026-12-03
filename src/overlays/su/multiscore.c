@@ -1,10 +1,88 @@
+#define _fxdialog_entrypoint_4 _fxdialog_entrypoint_4_header_proto
 #include "common.h"
+#include "ba/deathmatch.h"
+#include "core2/1ECE0B0.h"
+#undef _fxdialog_entrypoint_4
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_0.s")
+typedef struct {
+    u8 pad0[7];
+    u8 unk7;
+    s16 unk8;
+    u8 padA[0xA];
+    f32 unk14;
+    f32 unk18;
+    u8 pad1C[4];
+} MsCell; /* 0x20 */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_1.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4[15];
+    MsCell cells[7];
+    u8 pad120[0x1C];
+} MsData; /* 0x13C */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800140_sumultiscore.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+} MsScore;
+
+extern s32 D_808014B0_sumultiscore[];
+
+void sumultiscore_entrypoint_9(MsData *arg0, s32 arg1, s32 arg2, s32 arg3);
+
+void sumultiscore_entrypoint_0(s32 *arg0, s32 *arg1, s32 arg2) {
+    s32 i;
+    s32 j;
+    s32 tmp;
+
+    for (i = 1; i < arg2; i++) {
+        for (j = i; j > 0 && arg0[j - 1] < arg0[j]; j--) {
+            tmp = arg0[j];
+            arg0[j] = arg0[j - 1];
+            arg0[j - 1] = tmp;
+            tmp = arg1[j];
+            arg1[j] = arg1[j - 1];
+            arg1[j - 1] = tmp;
+        }
+    }
+}
+
+void sumultiscore_entrypoint_1(s32 *arg0, s32 *arg1, s32 arg2) {
+    s32 i;
+    s32 j;
+    s32 tmp;
+
+    for (i = 1; i < arg2; i++) {
+        for (j = i; j > 0 && arg0[j] < arg0[j - 1]; j--) {
+            tmp = arg0[j];
+            arg0[j] = arg0[j - 1];
+            arg0[j - 1] = tmp;
+            tmp = arg1[j];
+            arg1[j] = arg1[j - 1];
+            arg1[j - 1] = tmp;
+        }
+    }
+}
+
+void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
+    s32 i;
+    s32 rank;
+
+    rank = 1;
+    for (i = 0; i < arg3; i++) {
+        if (rank >= 2 && arg0[i] == arg0[i - 1]) {
+            arg2[i] = arg2[i - 1];
+            arg1[i] = 1;
+            arg1[i - 1] = 1;
+        } else {
+            arg2[i] = rank;
+        }
+        rank++;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_2.s")
 
@@ -18,29 +96,127 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800BFC_sumultiscore.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800D24_sumultiscore.s")
+void func_80800D24_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2) {
+    arg2->unk8 = character_getCurrentHealth(arg1);
+}
 
 void func_80800D54_sumultiscore(s32 arg0, s32 arg1, s32 arg2) {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800D64_sumultiscore.s")
+void func_80800D64_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2) {
+    s32 idx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800DD0_sumultiscore.s")
+    idx = _badeathmatch_entrypoint_6(character_getPlayerState(arg1));
+    arg2->unk2 = D_808014B0_sumultiscore[idx];
+    arg2->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), idx);
+}
+
+typedef struct {
+    u8 pad0[5];
+    u8 unk5;
+    u8 unk6;
+    u8 pad7[0xD];
+    f32 unk14;
+} MsFade;
+
+void func_80800DD0_sumultiscore(s32 arg0, s32 arg1, MsFade *arg2) {
+    if (arg2->unk14 != 0.0f) {
+        ml_timer_update(&arg2->unk14, time_getDelta());
+        if (arg2->unk6 == 0) {
+            arg2->unk6 = 1;
+            arg2->unk5 = 0;
+        } else {
+            arg2->unk5 = ml_min_i(arg2->unk5 + 0x20, 0xFF);
+        }
+    } else if (arg2->unk6) {
+        if (arg2->unk5 > 0x20) {
+            arg2->unk5 -= 0x20;
+        } else {
+            arg2->unk6 = 0;
+        }
+    }
+}
 
 void func_80800E84_sumultiscore(s32 arg0, s32 arg1, s32 arg2) {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_7.s")
+void sumultiscore_entrypoint_7(MsData *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 idx = arg0->unk4[arg2];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_8.s")
+    arg3 += arg0[arg1].cells[idx].unk8;
+    sumultiscore_entrypoint_9(arg0, arg1, arg2, arg3);
+}
 
+s16 sumultiscore_entrypoint_8(MsData *arg0, s32 arg1, s32 arg2) {
+    s32 idx = arg0->unk4[arg2];
+
+    return arg0[arg1].cells[idx].unk8;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_9.s")
+#else
+// NONMATCHING: row+idx*32 sum CSE'd (original recomputes it in the if body); register numbers
+void sumultiscore_entrypoint_9(MsData *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 idx;
+    MsData *row;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_10.s")
+    idx = arg0->unk4[arg2];
+    row = &arg0[arg1];
+    row->cells[idx].unk8 = arg3;
+    if (arg2 == 4) {
+        row->cells[idx].unk14 = 1.0f;
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_11.s")
+void sumultiscore_entrypoint_10(MsData *arg0, s32 arg1) {
+    s32 idx = arg0->unk4[5];
+
+    arg0[arg1].cells[idx].unk7 = 1;
+}
+
+void sumultiscore_entrypoint_11(MsData *arg0, s32 arg1, s32 arg2, f32 arg3) {
+    s32 idx = arg0->unk4[arg2];
+
+    arg0[arg1].cells[idx].unk18 = arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_12.s")
 
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+    u8 unk4;
+    u8 unk5;
+    u8 pad6[6];
+    s8 unkC;
+    s8 unkD;
+    u8 padE[2];
+    f32 unk10;
+} MsText;
+
+typedef struct {
+    u16 x;
+    u16 y;
+} MsPos;
+
+void _fxdialog_entrypoint_4(s32, s32, s32, f32, f32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80801160_sumultiscore.s")
+#else
+// NONMATCHING: register numbers of the unkC/unkD/x/y loads (t8/t9 and t0/t1 swapped)
+void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2) {
+    s32 x;
+    s32 y;
+
+    x = arg1->unkC + arg0[arg1->unk1].x;
+    y = arg1->unkD + arg0[arg1->unk1].y;
+    _fxdialog_entrypoint_1(x, y);
+    _fxdialog_entrypoint_2(arg1->unk10);
+    _fxdialog_entrypoint_4(arg2, arg1->unk2, arg1->unk4, 0.0f, 0.0f, arg1->unk5, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_808011E0_sumultiscore.s")
 
