@@ -319,6 +319,27 @@ void func_800EB210(Unk80132ED0* arg0, Unk80132ED0* arg1, s32 arg2)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EB2DC.s")
+typedef struct {
+    void (*unk0)(Unk80132ED0*, Unk80132ED0*);
+    void (*unk4)(Unk80132ED0*, Unk80132ED0*);
+    void (*unk8)(Unk80132ED0*, Unk80132ED0*);
+    void (*unkC)(Unk80132ED0*, s32, s32);
+} HittableTable;
+
+void func_800EB2DC(Unk80132ED0 *arg0, s32 arg1, s32 arg2)
+{
+    HittableTable *cb;
+
+    if (func_800EB15C(arg0) != 0) {
+        if (arg0->unk28_9) {
+            cb = (HittableTable *)func_800EC3C4(arg0);
+            if (arg0 != NULL) {
+                if (cb->unkC != NULL) {
+                    cb->unkC(arg0, arg1, arg2);
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EB350.s")
