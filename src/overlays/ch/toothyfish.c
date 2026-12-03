@@ -36,7 +36,32 @@ void func_80800000_chtoothyfish(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808000E8_chtoothyfish.s")
+extern void func_80102424(Actor*, s32);
+extern void func_800FC660(s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 D_80801760_chtoothyfish[];
+extern s32 D_80801778_chtoothyfish[];
+
+void func_808000E8_chtoothyfish(Actor* arg0, s32 arg1)
+{
+    if (arg1 != arg0->unk70_10) {
+        func_80102424(arg0, arg1);
+        switch (arg1) {
+        case 1:
+            break;
+        case 2:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801760_chtoothyfish);
+            func_800FC660(0xE);
+            break;
+        case 3:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801778_chtoothyfish);
+            func_800FC660(0x10);
+            break;
+        case 4:
+            break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800188_chtoothyfish.s")
 
