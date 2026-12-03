@@ -128,7 +128,13 @@ void func_8080025C_chLagoonInnBlockedWall(Actor* arg0, s32 arg1)
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/LagoonInnBlockedWall/func_80800398_chLagoonInnBlockedWall.s")
+s32 func_80800398_chLagoonInnBlockedWall(Actor* arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 0x40) {
+        func_8080025C_chLagoonInnBlockedWall(arg0, *(s32*)&arg2);
+        return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_80800570_chLagoonInnBlockedWall;
 ActorData* chLagoonInnBlockedWall_entrypoint_1()
