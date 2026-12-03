@@ -42,6 +42,10 @@ void func_808036B8_chgameselect(void);
 s32 func_80803DCC_chgameselect(s32);
 void _subaddiefade_entrypoint_4(Actor*);
 void _subaddiefade_entrypoint_5(Actor*);
+void* func_80101080(void);
+void func_808030EC_chgameselect(Actor*, void*, s16, s16);
+void func_808034BC_chgameselect(Actor*, void*, s16, s16);
+void func_80800AEC_chgameselect(Unk80132ED0*, void*, s16, s16);
 
 /* ds4 unit prototypes */
 typedef struct {
@@ -986,7 +990,25 @@ void func_808029D8_chgameselect(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802A0C_chgameselect.s")
+s32 func_80802A0C_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x20) {
+        switch (arg0->unk70_10) {
+        case 2:
+            func_808030EC_chgameselect(arg0, func_80101080(), *(s16*)((u8*)&arg2), *(s16*)((u8*)&arg2 + 2));
+            break;
+        case 3:
+            func_808034BC_chgameselect(arg0, func_80101080(), *(s16*)((u8*)&arg2), *(s16*)((u8*)&arg2 + 2));
+            break;
+        default:
+            func_80800AEC_chgameselect(arg0->unk3C, func_80101080(), *(s16*)((u8*)&arg2), *(s16*)((u8*)&arg2 + 2));
+            break;
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802AD4_chgameselect.s")
 
