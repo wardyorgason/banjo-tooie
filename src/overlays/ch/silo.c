@@ -2,6 +2,7 @@
 
 s32 _gcnewoption_entrypoint_32();
 s32 func_800903D0(f32 *);
+s32 func_8080015C_chsilo(Actor *, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
 
@@ -9,7 +10,18 @@ s32 func_800903D0(f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080015C_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808001A8_chsilo.s")
+s32 func_808001A8_chsilo(Actor *arg0) {
+    s32 count;
+    s32 i;
+
+    count = 0;
+    for (i = 1; i < 8; i++) {
+        if (func_8080015C_chsilo(arg0, i) != 0) {
+            count++;
+        }
+    }
+    return count;
+}
 
 void func_80800210_chsilo(s32 arg0, void *arg1) {
     _gcnewoption_entrypoint_32(arg1, 0x6F);
