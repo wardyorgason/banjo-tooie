@@ -7,6 +7,10 @@ extern f32 D_80136F40[3];
 f32 func_8010C4AC(Actor*);
 f32 func_80103F38(Actor*, f32*);
 
+/* prototypes for this file's unit functions */
+s32 func_800CC338(f32*, s32, s32);
+s32 func_8010B800(Actor*, f32*, s32, s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
 
 void func_8010AA54(f32* arg0) {
@@ -160,7 +164,26 @@ s32 func_8010B69C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B71C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B800.s")
+#else
+// NONMATCHING: bitfield update block uses t7/t9/t0/t1/t8/t2 instead of t8/t9/t0/t1/t2/t3 and loads 0x72 before the addiu
+s32 func_8010B800(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    s32 idx;
+
+    if (arg0->unk70_25 != 0) {
+        idx = func_800CC338(arg0->position, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+        if (idx == -1) {
+            ml_vec3f_copy(arg0->position, arg1);
+            return 1;
+        }
+        *(u16*)((u8*)arg0 + 0x72) = (u16)((((idx + 1) << 4) & 0x3F0)
+            | (*(u16*)((u8*)arg0 + 0x72) & 0xFC0F));
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 s32 func_8010B8A4(arg0, arg1, arg2, arg3)
 Actor* arg0;
