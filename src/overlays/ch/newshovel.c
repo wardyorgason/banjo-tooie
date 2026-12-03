@@ -9,7 +9,23 @@
 #include "su/baddierouteDll.h"
 #include "core2/1E9A960.h"
 #include "core2/1EE5DF0.h"
-#include "core2/1EE4270.h"
+/* core2/1EE4270.h declares func_8010C3A8 as void; this file uses its return value. */
+#include "core1/1E2B200.h"
+#include "core2/1E97EF0.h"
+#include "core2/1EA0210.h"
+#include "core2/1EAD6C0.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECB0F0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDDC40.h"
+#include "core2/1EDFED0.h"
+#include "core2/1EE27C0.h"
+void func_8010AA54(f32[3]);
+void func_8010AA78(f32[3]);
+void func_8010AA9C(f32[3]);
+s32 func_8010B990(Actor*, s32);
+s32 func_8010C3A8(Actor*, u32, f32);
 #include "core2/1EDC070.h"
 #include "core2/1ECD170.h"
 #include "core2/1E93440.h"
@@ -80,13 +96,88 @@ void func_80800310_chnewshovel(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800330_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800570_chnewshovel.s")
+void func_80800570_chnewshovel(Actor* arg0)
+{
+    switch (func_801022E4(arg0))
+    {
+        case 0x1BB:
+            _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80801008_chnewshovel, &D_80801018_chnewshovel);
+            if (func_80101E14(arg0, 0.7f))
+            {
+                func_80800CC4_chnewshovel(arg0);
+                func_80800D18_chnewshovel(arg0);
+            }
+            break;
+        case 0x1BA:
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80801024_chnewshovel, 0.4f);
+            break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800610_chnewshovel.s")
+s32 func_8010C550(Actor *, u32);
+
+s32 func_80800610_chnewshovel(Actor* arg0)
+{
+    s32 temp;
+
+    if (arg0->unk64_29)
+    {
+        return TRUE;
+    }
+    temp = func_8010D290(0x10000);
+    if (temp == -1)
+    {
+        return FALSE;
+    }
+    if (!func_800F6478(temp))
+    {
+        return FALSE;
+    }
+    if (!func_8010C550(arg0, temp))
+    {
+        return FALSE;
+    }
+    if (!_suchase_entrypoint_1(arg0))
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808006B0_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808007F8_chnewshovel.s")
+s32 func_808007F8_chnewshovel(Actor* arg0, s32 arg1)
+{
+    NewShovelMem* mem;
+    f32 temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1)
+    {
+        case 0:
+            ((NewShovelActor*)arg0)->unk24 = 0.0f;
+            ((NewShovelActor*)arg0)->unk2C = 0.0f;
+            break;
+        case 1:
+            temp = ((NewShovelActor*)arg0)->scale * 450.0f;
+            ml_vec3f_assign_value(&((NewShovelActor*)arg0)->unk28, 0, temp, 0);
+            ((NewShovelActor*)arg0)->unk34 = (-temp - temp) / 0.6f;
+            break;
+        case 2:
+            func_80800D18_chnewshovel(arg0);
+            func_80800CC4_chnewshovel(arg0);
+            ((NewShovelActor*)arg0)->unk24 = 0.0f;
+            ((NewShovelActor*)arg0)->unk2C = 0.0f;
+            break;
+        case 3:
+            temp = ((NewShovelActor*)arg0)->scale * 550.0f;
+            ml_vec3f_assign_value(&((NewShovelActor*)arg0)->unk28, 0, temp, 0);
+            ((NewShovelActor*)arg0)->unk34 = (-temp - temp) / 0.765f;
+            break;
+    }
+    mem->unkC = arg1;
+    return 1;
+}
 
 s32 func_80800930_chnewshovel(Actor* arg0)
 {
@@ -125,9 +216,41 @@ s32 func_80800930_chnewshovel(Actor* arg0)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800A50_chnewshovel.s")
+s32 func_80800A50_chnewshovel(Actor* arg0)
+{
+    s32 ret;
+    void* mem;
+    f32 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800B5C_chnewshovel.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_29)
+    {
+        v = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+        func_80102BF8(arg0, 0.12f, 5.0f, 180.0f);
+        ret = func_8010C3A8(arg0, 0x200025, v);
+        ret |= func_8010B990(arg0, 0x4004);
+    }
+    else
+    {
+        arg0->unk54 = func_80102D78(arg0, (f32*)arg0->actorData);
+        _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, 200.0f, 0x5000);
+        func_80102BF8(arg0, 0.12f, 5.0f, 180.0f);
+        ret = func_8010B990(arg0, 0x325);
+        ret |= func_8010B990(arg0, 0x4004);
+    }
+    return ret;
+}
+
+s32 func_80800B5C_chnewshovel(Actor* arg0)
+{
+    f32 sp1C[3];
+
+    if (func_80107B70(arg0, sp1C))
+    {
+        return ml_vec3f_distance_sq(arg0->position, sp1C) < 10000.0f;
+    }
+    return 0;
+}
 
 s16 func_80800BC0_chnewshovel(Actor* arg0)
 {
@@ -147,7 +270,23 @@ s16 func_80800BC0_chnewshovel(Actor* arg0)
     return mem->unk10;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800C58_chnewshovel.s")
+s32 func_80800C58_chnewshovel(Actor* arg0)
+{
+    f32* vec = (f32*)arg0->actorData;
+
+    if (arg0->unk64_29)
+    {
+        return func_80800BC0_chnewshovel(arg0);
+    }
+    if (40000.0f < ml_vec3f_distance_sq(arg0->position, vec))
+    {
+        return FALSE;
+    }
+    else
+    {
+        return TRUE;
+    }
+}
 
 void func_80800CC4_chnewshovel(Actor* arg0)
 {

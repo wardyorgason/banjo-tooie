@@ -10,9 +10,23 @@ void _gcnewoption_entrypoint_1(void *, void *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800104_chsilo.s")
+void func_80800104_chsilo(Actor *arg0, s32 arg1, s32 arg2) {
+    if (!arg0->unk74_30) {
+        arg2 |= 6;
+        _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x6F);
+        arg0->unk74_30 = 1;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080015C_chsilo.s")
+s32 func_8080015C_chsilo(Actor *arg0, s32 arg1) {
+    if (arg1 == arg0->unk6C_0) {
+        return FALSE;
+    }
+    if (!flag_getValue(arg1 + 0x32C)) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 s32 func_808001A8_chsilo(Actor *arg0) {
     s32 count;
@@ -33,21 +47,71 @@ void func_80800210_chsilo(s32 arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800238_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808002E8_chsilo.s")
+void func_808002E8_chsilo(Actor *arg0, s32 arg1) {
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 1; i < 8; i++) {
+        if (func_8080015C_chsilo(arg0, i)) {
+            if (count == arg1) {
+                arg0->unk58 = i;
+                return;
+            }
+            count++;
+        }
+    }
+}
 
 void func_80800378_chsilo(Actor *arg0) {
     func_800903D0((f32 *)((u8 *)arg0 + 0x18));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800398_chsilo.s")
+void func_80800398_chsilo(Actor *arg0, s32 arg1) {
+    if (arg1) {
+        if (!arg0->unk74_29) {
+            func_800F4CEC(character_getActiveIndex(), 0x33);
+            arg0->unk74_29 = 1;
+        }
+    } else {
+        if (arg0->unk74_29) {
+            func_800F4CC0(character_getActiveIndex());
+            arg0->unk74_29 = 0;
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800420_chsilo.s")
+s32 func_80800420_chsilo(Actor *arg0, s32 arg1) {
+    if (arg1) {
+        if (!arg0->unk64_19) {
+            if (func_800F7B9C(character_getActiveIndex(), 0x8B) != 2) {
+                return FALSE;
+            }
+            arg0->unk64_19 = 1;
+        }
+    } else {
+        if (arg0->unk64_19) {
+            func_800F7B9C(character_getActiveIndex(), 0x90);
+            arg0->unk64_19 = 0;
+        }
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808004C0_chsilo.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080087C_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808009E8_chsilo.s")
+void func_808009E8_chsilo(Actor *arg0) {
+    if (actor_getAdditionalMem(arg0, 0) != NULL) {
+        _gcnewoption_entrypoint_6(arg0, 0);
+    }
+    switch (arg0->unk70_10) {
+        case 10:
+            func_80800398_chsilo(arg0, 0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800A40_chsilo.s")
 
