@@ -89,4 +89,22 @@ void func_808001C8_chdiggerground(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/ground/func_80800214_chdiggerground.s")
+void func_80800214_chdiggerground(Actor* arg0)
+{
+    s32 i;
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    s32 v0;
+
+    ml_vec3f_copy(sp6C, arg0->position);
+    ml_translateAngleDist(sp6C, arg0->rotation[1], arg0->scale * 80.0f);
+    ml_vec3f_copy(sp60, sp6C);
+    sp60[1] -= 10.0f;
+    v0 = func_800B53A4(8);
+    for (i = 0; i < 8; i++) {
+        ml_vec3f_getVecFromYaw(sp78, (f32)i * 45.0f, 20.0f);
+        ml_vec3f_add(sp78, sp6C);
+        func_800BABB8(v0, sp78, sp60, 1.0f, D_80800450_chdiggerground);
+    }
+}
