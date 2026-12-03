@@ -109,7 +109,20 @@ s32 func_80800594_chflamer(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/chflamer_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800738_chflamer.s")
+void func_80800738_chflamer(Actor* arg0)
+{
+    ChFlamerMem* mem;
+    Actor* link;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    link = (Actor*)_subaddielink_entrypoint_4((s32*)((u8*)mem + 0x1B4));
+    if (link != NULL) {
+        *(u8*)((u8*)link + 0x74) &= 0xFFFE;
+        event_sendToActor(link, 0x2B, 0);
+    }
+    _subaddielink_entrypoint_0((s32*)((u8*)mem + 0x1B4));
+    *(u8*)((u8*)arg0 + 0x72) = (*(u8*)((u8*)arg0 + 0x72) & 0xFF03) | 0xC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808007A8_chflamer.s")
 
