@@ -208,7 +208,28 @@ int func_808006A8_chbanjoctrl(ChBanjoCtrl* arg0)
            ((s32 (*)(s32))arg0->unk50)(idx);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800728_chbanjoctrl.s")
+s32 timer_reachedZero(f32*);
+
+void func_80800728_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    switch (arg0->unk30) {
+        case 1:
+            if (func_808006A8_chbanjoctrl(arg0)) {
+                func_80800638_chbanjoctrl(arg0, 2);
+            }
+            break;
+        case 2:
+            timer_reachedZero(&arg0->unk28);
+            if (arg0->unk28 == 0.0f) {
+                if (func_808006A8_chbanjoctrl(arg0)) {
+                    func_80800638_chbanjoctrl(arg0, 2);
+                } else {
+                    func_80800638_chbanjoctrl(arg0, 1);
+                }
+            }
+            break;
+    }
+}
 
 s32 func_800CC338(f32*, s32, s32);
 
