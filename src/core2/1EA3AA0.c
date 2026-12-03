@@ -333,7 +333,27 @@ s32 func_800CACEC(f32 *arg0, f32 *arg1, f32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAD9C.s")
+#else
+// NONMATCHING: result accumulates in $v1 with a trailing move v0,v1 (original uses $v0)
+s32 func_800CAD9C(f32 *arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32 ret;
+
+    ret = 0;
+    if (arg0[9] * arg1 + arg0[10] * arg2 + arg0[11] * arg3 + arg0[12] <= 0.0f) {
+        if (arg0[13] * arg1 + arg0[14] * arg2 + arg0[15] * arg3 + arg0[16] <= 0.0f) {
+            if (arg0[17] * arg1 + arg0[18] * arg2 + arg0[19] * arg3 + arg0[20] <= 0.0f) {
+                if (arg0[21] * arg1 + arg0[22] * arg2 + arg0[23] * arg3 + arg0[24] <= 0.0f) {
+                    ret = 1;
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 s32 func_800CAEA4(void *arg0, f32 arg1, f32 arg2, f32 arg3)
 {
