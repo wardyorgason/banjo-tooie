@@ -107,7 +107,20 @@ void func_808013C4_chhoopswoop(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808013F8_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801494_chhoopswoop.s")
+void func_80801494_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0xCEC:
+            func_808006A0_chhoopswoop(arg0);
+            break;
+        case 0x10CD:
+        case 0x10CE:
+            _subaddiemulti_entrypoint_2();
+            func_80101FDC(arg0, 6);
+            _gcfrontend_entrypoint_10();
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801500_chhoopswoop.s")
 
