@@ -244,7 +244,29 @@ void func_8001DA60(s32 arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DB90.s")
+#else
+// NONMATCHING: original multiplies (arg1 + 2) by the width 5 held in s3 (multu); IDO emits sll/addu for *5 here, rest identical
+void func_8001DB90(s32 arg0, s32 arg1, s32 arg2, u8 *arg3) {
+    u16 *dst;
+    s32 i;
+    s32 j;
+    u16 *row;
+
+    arg1 += 2;
+    arg2 += 1;
+    dst = (u16 *)arg0 + (arg2 * 0x850 + arg1 * 5 + 0x260);
+    for (i = 0; i != 0x850; i += 0x130) {
+        row = &dst[i];
+        osInvalDCache(row, 5);
+        for (j = 0; j != 5; j++) {
+            func_8001D5C4(&row[j], arg3);
+            osWritebackDCache(row, 5);
+        }
+    }
+}
+#endif
 
 void func_8001DC6C(void) {
     if (D_8007D170[0x1A8] != 0) {
