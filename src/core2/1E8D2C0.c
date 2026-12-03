@@ -23,7 +23,22 @@ void *func_800B39D0(void *arg0, s32 arg1)
     return &((PoolData *)arg0)->data[arg1 * ((PoolData *)arg0)->size];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B39E8.s")
+void func_800B39E8(Pool *arg0)
+{
+    s16 *head;
+    PoolElem *e;
+
+    arg0->unk6 = 0;
+    head = &arg0->head;
+    if (arg0->count != 0) {
+        *head = 1;
+        e = func_800B39D0(arg0, *head);
+        e->next = 0;
+        e->len = arg0->count - 1;
+    } else {
+        arg0->head = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3A40.s")
 
