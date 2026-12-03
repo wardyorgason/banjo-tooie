@@ -128,7 +128,14 @@ s32 func_8010518C(Actor* arg0) {
     return func_801043D8(arg0)->unk24;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801051C8.s")
+s32 func_801051C8(Actor* arg0, f32* arg1) {
+    if (func_80104544(arg0) == 0) {
+        ml_vec3f_assign_value(arg1, 0.0f, 1.0f, 0.0f);
+        return 0;
+    }
+    func_801048E4(func_801043D8(arg0), arg1);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105230.s")
 
