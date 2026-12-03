@@ -551,14 +551,63 @@ void func_80801238_bsstatue(PlayerState *self)
     self->unk160.word = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808012E8_bsstatue.s")
+void func_800A2D2C(PlayerState *, f32, s32);
+void func_8009DB04(PlayerState *, s32, f32, s32);
+f32 rand_f(void);
+f32 rand_fBounded(f32, f32);
+s32 func_8009BCD4(PlayerState *, f32);
+
+void func_808012E8_bsstatue(PlayerState *self)
+{
+    s32 next;
+
+    next = 0;
+    bsstatue_entrypoint_0(self);
+    func_800A2D2C(self, 0.4917f, 3);
+    func_800A2D2C(self, 0.9917f, 4);
+    if (baanim_isAt(self, 0.4917f) || baanim_isAt(self, 0.9917f))
+    {
+        if (self->unk160.word == 0 && rand_f() < 0.55f)
+        {
+            self->unk160.word = 1;
+            func_8009DB04(self, 0x4A1, rand_fBounded(0.88f, 0.96f), 5000);
+        }
+        else
+        {
+            self->unk160.word = 0;
+        }
+    }
+    func_80800BEC_bsstatue(self);
+    if (bastick_getZone(self) == 0 && func_8009BCD4(self, 3.0f))
+    {
+        next = 0xF9;
+    }
+    if (bakey_pressed(self, 9))
+    {
+        if (func_80800104_bsstatue(self))
+        {
+            next = 0xF8;
+        }
+        else
+        {
+            next = 0xFC;
+        }
+    }
+    if (bakey_pressed(self, 8))
+    {
+        next = 0xFB;
+    }
+    if (func_80800078_bsstatue(self))
+    {
+        next = 0xFD;
+    }
+    bs_setState(self, next);
+}
 
 s32 bsstatue_entrypoint_9(s32 arg0)
 {
     return D_80801610_bsstatue[arg0];
 }
-
-void func_8009DB04(PlayerState *, s32, f32, s32);
 
 void func_8080147C_bsstatue(PlayerState *self)
 {
