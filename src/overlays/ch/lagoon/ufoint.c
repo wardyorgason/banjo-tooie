@@ -1,5 +1,33 @@
 #include "common.h"
 
+void ml_vec3f_clear(f32*);
+s32 flag_getValue(s32);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 _glcutDll_entrypoint_20();
+void _susubgame_entrypoint_0(Actor*, void*, s32);
+void _susubgame_entrypoint_11(s32);
+s32 _susubgame_entrypoint_2(Actor*, void*);
+void _susubgame_entrypoint_4(Actor*, void*);
+s32 _subaddiedialog_entrypoint_7(Actor*, s32, s32*);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void func_80102424(Actor*, s32);
+void func_80101EE4(Actor*, f32);
+f32 rand_f(void);
+u8 func_800C4350(u8, f32*, s16*);
+void func_800C4104(s32, f32, s32, f32*, f32, f32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32*);
+void func_8080000C_chlagoonufoint(Actor*, s32);
+s32 func_8080078C_chlagoonufoint(Actor*);
+void func_80800E80_chlagoonufoint(Actor*, s32);
+void func_808012A4_chlagoonufoint(Actor*);
+
+extern s32 D_80801AF4_chlagoonufoint;
+extern s32 D_80801AD8_chlagoonufoint;
+extern s16 D_80801B10_chlagoonufoint;
+extern f32 D_80801B58_chlagoonufoint;
+
 extern ActorData D_80801948_chlagoonufoint;
 ActorData* chlagoonufoint_entrypoint_0()
 {
@@ -7,7 +35,20 @@ ActorData* chlagoonufoint_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080000C_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808001A0_chlagoonufoint.s")
+void _susubgame_entrypoint_11(s32);
+void func_808001A0_chlagoonufoint(Actor* arg0)
+{
+    ((f32*)&arg0->actorData[4])[-1] = 0.0f;
+    ml_vec3f_clear((f32*)&arg0->actorData[4]);
+    if ((flag_getValue(0x9F0) != 0) || (_glcutDll_entrypoint_20() != 0)) {
+        arg0->unk79_4 = 4;
+        ((f32*)&arg0->actorData[4])[-1] = 1.0f;
+    } else {
+        func_8080000C_chlagoonufoint(arg0, 1);
+    }
+    _susubgame_entrypoint_0(arg0, actor_getAdditionalMem(arg0, 0), 0);
+    _susubgame_entrypoint_11(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800240_chlagoonufoint.s")
 
