@@ -35,6 +35,13 @@ void flag_setValueTrue(s32);
 s32 _subaddieDll_entrypoint_6(Actor*, s32);
 s32 actor_disableCollision(Actor*);
 void _chexploder_entrypoint_3(void*, void*, u32);
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+void _chexploder_entrypoint_9(Actor*, s32, s32);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void actor_mark_delete(Actor*);
+extern s32 D_80802284_chalienkids;
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -241,4 +248,16 @@ s32 func_80801B40_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801BC4_chalienkids.s")
+void func_80801BC4_chalienkids(Actor* arg0)
+{
+    s32 flag;
+
+    _chexploder_entrypoint_9(func_80106790(func_80101080()), 3, 2);
+    func_8010114C(arg0->unk3C, 0xA, 0);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802284_chalienkids);
+    flag = *(s32*)((u8*)arg0 + 0x50);
+    if (flag != 0) {
+        flag_setValueTrue(flag);
+    }
+    actor_mark_delete(arg0);
+}
