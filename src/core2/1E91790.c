@@ -11,11 +11,20 @@ s32 func_800D35D0(s32, s32);
 typedef struct {
 	/* 0x0 */ void* ptr;
 	/* 0x4 */ s32 unk4;
+	/* 0x8 */ s32 unk8;
+	/* 0xC */ s32 unkC;
 } Unk80127128;
 
 typedef struct {
-	/* 0x00 */ s32 unk0[7];
-	/* 0x1C */ u8* entries;
+	/* 0x00 */ f32 unk0;
+	/* 0x04 */ f32 unk4;
+	/* 0x08 */ f32 unk8;
+	/* 0x0C */ f32 unkC;
+	/* 0x10 */ f32 unk10;
+	/* 0x14 */ f32 unk14;
+	/* 0x18 */ u8 unk18;
+	/* 0x19 */ u8 pad19[3];
+	/* 0x1C */ void* unk1C;
 } Unk80127128Data;
 
 extern Unk80127128 D_80127128;
