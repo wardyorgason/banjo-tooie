@@ -38,6 +38,7 @@ extern void anctrl_setPlaybackType(void *, s32);
 extern s32 func_800D395C();
 extern void _chintrotext_entrypoint_1(s32, s32, s32, s32);
 extern void _chintrotext_entrypoint_2(s32);
+extern void func_80018820(s32, f32, f32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
@@ -257,7 +258,24 @@ ActorData* chdodgemcontrol_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080207C_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802104_chdodgemcontrol.s")
+typedef struct {
+    s32 pad0[7];
+    f32 unk1C;
+} DodgemMem;
+
+void func_80802104_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem *mem = (DodgemMem *)actor_getAdditionalMem(arg0, 0);
+
+    if (mem->unk1C > 0.0f) {
+        return;
+    }
+    mem->unk1C = 1.5f;
+    if (arg0->unk6C_0 != 0 && arg0->unk64_29 == 0) {
+        return;
+    }
+    func_80018820(arg0->unk6C_0, 0.5f, 1.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
 
