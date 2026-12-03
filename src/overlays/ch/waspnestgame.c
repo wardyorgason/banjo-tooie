@@ -33,6 +33,26 @@ void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 void ml_vec3f_add(f32[3], f32[3]);
 void ml_vec3f_set_length(f32[3], f32);
 f32 rand_fBounded(f32, f32);
+void ml_vec3f_scaled_sum(f32[3], f32[3], f32[3], f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3f_subtract(f32[3], f32[3]);
+s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+s32 flag_getValue(GameFlag);
+s32 actor_disableCollision(Actor *);
+f32 time_getDelta(void);
+void func_80801364_chwaspnestgame(Actor *, s32);
+void func_808014BC_chwaspnestgame(Actor *, f32 *);
+void ml_vec3f_clear(f32[3]);
+void ml_vec3f_normalizeMagnitude(f32[3]);
+void ml_vec3f_copy(f32[3], f32[3]);
+void func_800C4AF0(f32 *, void *);
+void func_80102424(Actor *, s32);
+void func_8010DC50(s32);
+void func_8010DCB4(s32);
+void _subaddiefade_entrypoint_3(Actor *);
+extern f32 D_80802024_chwaspnestgame[];
+extern f32 D_80802038_chwaspnestgame[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -104,7 +124,33 @@ void func_80800C00_chwaspnestgame(f32 *arg0, f32 arg1) {
     ml_vec3f_set_length(arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800C7C_chwaspnestgame.s")
+#else
+// NONMATCHING: all local arrays sit 4 bytes higher on the stack; float constants are .rodata literals instead of R_80801E6C/R_80801E70 (earlier float functions in this file are still pragmas).
+void func_80800C7C_chwaspnestgame(Actor *arg0, s32 arg1) {
+    f32 sum2[3];
+    f32 sum1[3];
+    f32 p1[3];
+    f32 p2[3];
+    f32 a[3];
+    f32 b[3];
+    f32 out[3];
+
+    func_80800C00_chwaspnestgame(a, 500.0f);
+    a[1] += 1950.0f;
+    func_80800C00_chwaspnestgame(b, 100.0f);
+    ml_vec3f_scaled_sum(sum1, a, b, 100.0f);
+    ml_vec3f_scaled_sum(sum2, a, b, -100.0f);
+    ml_vec3f_assign_value(out, 0.0f, -600.0f, 0.0f);
+    if (func_800F0734(sum2, sum1, out, 4000.0f, 5100.0f, p1, p2)) {
+        ml_vec3f_subtract(p1, b);
+        ml_vec3f_add(p2, b);
+        func_80800AF8_chwaspnestgame(arg0, p1, p2, arg1);
+        arg0->unk14++;
+    }
+}
+#endif
 
 void func_80800D7C_chwaspnestgame(Actor *arg0, s32 arg1) {
     WaspMem *mem;
