@@ -431,7 +431,29 @@ void gczoombox_entrypoint_31(ZoomboxStruct* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_33.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_34.s")
+#else
+// NONMATCHING: same calls/constants; mine fills the delay slots with branch-likely (beqzl/beql)
+// and orders `sw ra` before `beqz a0`, original has plain branches and uses v1 for the result
+s32 gczoombox_entrypoint_34(ZoomboxStruct* arg0)
+{
+    s32 ret;
+    s32 st;
+
+    ret = 0;
+    if (arg0 != NULL) {
+        st = arg0->unk171;
+        if (st != 0 && st != 7 && st != 9) {
+            gczoombox_entrypoint_10(arg0);
+            gczoombox_entrypoint_13(arg0);
+            func_808004D0_gczoombox(arg0);
+            ret = 1;
+        }
+    }
+    return ret;
+}
+#endif
 
 void gczoombox_entrypoint_35(ZoomboxStruct* arg0, Unk80132ED0* arg1, s16 arg2, s32 arg3) {
     arg0->unk130 = arg1;
