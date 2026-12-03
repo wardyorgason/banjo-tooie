@@ -45,7 +45,30 @@ void func_8080003C_chflysaucer(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800080_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080013C_chflysaucer.s")
+#else
+// NONMATCHING: the address and shift temps are swapped (t7/t8)
+void func_8080013C_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    u8 *p;
+    s32 n;
+    s16 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    p = NULL;
+    n = func_80800080_chflysaucer(arg0, (s32 *)&p);
+    if (n != 0) {
+        idx = *(s16 *)(mem + 0x2A);
+        if (idx < n) {
+            if (*(u16 *)(p + (idx << 3)) < arg1) {
+                func_80108B04(arg0, arg1);
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808001B4_chflysaucer.s")
 
