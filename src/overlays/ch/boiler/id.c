@@ -159,7 +159,21 @@ void func_80800700_chboilerid(u8* arg0, u8* arg1, u8* arg2)
     func_800F2FD0(arg1 + 0xC, col, res);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080079C_chboilerid.s")
+#else
+// NONMATCHING: float register allocation only (f4/f6 vs f6/f4 etc.)
+void func_8080084C_chboilerid(u8*, u8*, f32*);
+
+void func_8080079C_chboilerid(u8* arg0, u8* arg1, u8* arg2)
+{
+    f32 sp18[2];
+
+    func_8080084C_chboilerid(arg2, arg0, sp18);
+    *(s16*)(arg1 + 8) = (s16)((f32)*(s16*)(arg0 + 8) + sp18[0] * (f32)*(s16*)(arg2 + 0x58));
+    *(s16*)(arg1 + 0xA) = (s16)((f32)*(s16*)(arg0 + 0xA) + sp18[1] * (f32)*(s16*)(arg2 + 0x58));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080084C_chboilerid.s")
 
