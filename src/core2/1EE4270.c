@@ -4,6 +4,9 @@ extern f32 D_80136F20[3];
 extern f32 D_80136F30[3];
 extern f32 D_80136F40[3];
 
+f32 func_8010C4AC(Actor*);
+f32 func_80103F38(Actor*, f32*);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
 
 void func_8010AA54(f32* arg0) {
@@ -20,7 +23,22 @@ void func_8010AA9C(f32* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AAC0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010ACE0.s")
+s32 func_800CC6CC(u32, u32);
+s32 func_8010AAC0(Actor*, s32, s32, s32);
+
+s32 func_8010ACE0(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    if (arg0->unk70_25 != 0) {
+        if (func_800CC6CC(arg0->unk70_25 - 1, arg0->unk70_4 - 1) == 0) {
+            return 0;
+        }
+    }
+    return func_8010AAC0(arg0, arg1, arg2, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AD4C.s")
 
@@ -30,17 +48,65 @@ void func_8010AA9C(f32* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AF8C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AFF8.s")
+s32 func_8010AFF8(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0));
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B040.s")
+s32 func_8010B040(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist(arg0->position, arg0->rotation[1], func_8010C4AC(arg0));
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B088.s")
+s32 func_8010B088(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist(arg0->position, arg0->rotation[1], func_8010C4AC(arg0) * time_getDelta());
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B0E0.s")
+s32 func_8010B0E0(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0) * time_getDelta());
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B13C.s")
+s32 func_8010B13C(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, -arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0));
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B190.s")
+s32 func_8010B190(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, -arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0) * time_getDelta());
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B1F4.s")
 
@@ -79,7 +145,14 @@ s32 func_8010B94C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BDB0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BF4C.s")
+s32 func_80102844(Actor*, f32, s32, f32*);
+
+s32 func_8010BF4C(Actor* arg0, void* arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    ((f32*)arg0->actorData)[3] = arg2;
+    func_80102844(arg0, (f32)arg3, -1, arg1);
+    func_8010B990(arg0, arg4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BFA4.s")
 
@@ -100,6 +173,14 @@ void func_8010C3A8(Actor* arg0, u32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C3E8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C460.s")
+#else
+// NONMATCHING: floor clamp; only branch form (c.lt.s/c.le.s), register choice and order differ
+f32 func_8010C460(Actor* arg0) {
+    f32 temp = func_80103F38(arg0, NULL) * 0.666f;
+    return (temp < 60.0f) ? 60.0f : temp;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C4AC.s")
