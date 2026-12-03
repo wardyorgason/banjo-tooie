@@ -11,7 +11,23 @@ extern OSMesgQueue D_80078FD0;
 extern OSMesgQueue D_80079030;
 extern volatile s32 D_80079138;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014E10.s")
+extern void *heap_alloc_sided(s32, s32);
+extern s32 D_80078F70[];
+
+s32 func_80014E10(s32 arg0, s32 arg1) {
+    s32 alloc;
+    s32 ret;
+
+    alloc = (s32)heap_alloc_sided(arg1 + 0x40, 1);
+    D_80078F70[arg0] = alloc;
+    ret = alloc;
+    if (alloc & 0x3F) {
+        do {
+            ret++;
+        } while (ret & 0x3F);
+    }
+    return ret;
+}
 
 extern s32 D_80078F80;
 extern s32 D_80078F84;
