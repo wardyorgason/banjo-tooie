@@ -8,6 +8,11 @@ typedef struct {
     /* 0x14 */ u8 unk14;
 } ChStoneBallControlLocal;
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ f32 unk24;
+} ChStoneBallControlMem24;
+
 extern f32 D_80804FFC_chstoneballcontrol[];
 extern s32 D_80805038_chstoneballcontrol[][4];
 extern s32 D_80805088_chstoneballcontrol[];
@@ -317,7 +322,16 @@ void func_808047E8_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804B60_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804D40_chstoneballcontrol.s")
+void func_80804D40_chstoneballcontrol(Actor *arg0)
+{
+    ChStoneBallControlMem24 *s = (ChStoneBallControlMem24 *)arg0;
+
+    if (s->unk24 < func_80800040_chstoneballcontrol(arg0)) {
+        s->unk24 += func_808000C8_chstoneballcontrol(arg0);
+    } else {
+        s->unk24 = func_80800040_chstoneballcontrol(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804DA0_chstoneballcontrol.s")
 
