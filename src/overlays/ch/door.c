@@ -262,7 +262,27 @@ s32 chdoor_entrypoint_1(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80801330_chdoor.s")
+extern void flag_setValue(s32, s32);
+
+void func_80801330_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorMem* mem;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk4 == -1) {
+        return;
+    }
+    if (mem->unk0 & 0x20) {
+        return;
+    }
+    val = arg1 ? 1 : 0;
+    if (mem->unk0 & 0x10) {
+        flag_setValue(mem->unk4, val ? 0 : 1);
+    } else {
+        flag_setValue(mem->unk4, val);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808013C0_chdoor.s")
