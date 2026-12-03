@@ -49,7 +49,22 @@ void func_80800000_chlavahand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800AAC_chlavahand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800D8C_chlavahand.s")
+void func_80800D8C_chlavahand(Actor* arg0, void* arg1)
+{
+    Actor* child;
+    s32 state;
+
+    func_80101870(arg0, arg1);
+    child = arg0->unk3C;
+    if (child != NULL) {
+        if (arg0->unk7C_12) {
+            state = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+            if (state >= 2 && state < 8) {
+                func_80800FB4_chlavahand(func_80106790((Unk80132ED0*)child), arg1);
+            }
+        }
+    }
+}
 
 extern ActorData D_808013D0_chlavahand;
 ActorData* chlavahand_entrypoint_0()
