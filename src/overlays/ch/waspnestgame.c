@@ -51,6 +51,10 @@ void func_80102424(Actor *, s32);
 void func_8010DC50(s32);
 void func_8010DCB4(s32);
 void _subaddiefade_entrypoint_3(Actor *);
+void func_80800018_chwaspnestgame(Actor *, s32);
+void _susubgame_entrypoint_5(Actor *, void *, s32, s32, s32);
+s32 collectable_isSpawned(s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 extern f32 D_80802024_chwaspnestgame[];
 extern f32 D_80802038_chwaspnestgame[];
 
@@ -163,7 +167,25 @@ void func_80800D7C_chwaspnestgame(Actor *arg0, s32 arg1) {
     func_80800AF8_chwaspnestgame(arg0, a, b, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800DE4_chwaspnestgame.s")
+s32 func_80800DE4_chwaspnestgame(Actor *arg0, s32 arg1) {
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0:
+        if (!collectable_isSpawned(0x4B, 1) && WASP_LOCAL(arg0)->unk24 >= 0x32) {
+            _susubgame_entrypoint_5(arg0, mem + 0x24, 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x140B, 4, 0, 0x99);
+        } else {
+            func_80800018_chwaspnestgame(arg0, 5);
+        }
+        return 4;
+    case 4:
+        func_80800018_chwaspnestgame(arg0, 5);
+        return 4;
+    }
+    return 3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800EB8_chwaspnestgame.s")
 
