@@ -215,7 +215,18 @@ void func_80015860(s32 arg0) {
     D_80079778[arg0] = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015878.s")
+extern s16 D_8003F5E0;
+
+void func_80015878(void) {
+    s32 i;
+
+    for (i = 0; i < 0x20; i++) {
+        if (D_80079778[i] > 0) {
+            D_80079778[i] = 0;
+        }
+    }
+    D_8003F5E0 = -1;
+}
 
 typedef struct {
     s32 unk0;
