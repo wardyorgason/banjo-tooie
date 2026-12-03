@@ -57,7 +57,24 @@ void func_80800468_chboilerid(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080084C_chboilerid.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800918_chboilerid.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x30, angle spilled to 0x22(sp), register allocation
+f32 _mlwave_entrypoint_4(void*, f32, f32, f32);
+void ml_vec3s_to_vec3f(f32*, s16*);
+f32 ml_vec3f_magnitude(f32*);
+
+void func_80800918_chboilerid(s16* arg0, s16* arg1, u8* arg2)
+{
+    f32 sp24[3];
+    s16 angle;
+
+    angle = *(s16*)(arg2 + 0x5C);
+    ml_vec3s_to_vec3f(sp24, arg0);
+    arg1[1] = arg0[1] + (s16)_mlwave_entrypoint_4(arg2 + 0x3C, ml_vec3f_magnitude(sp24), 0.0f, (f32)angle);
+}
+#endif
 
 void func_80800998_chboilerid(s32 arg0) 
 {
