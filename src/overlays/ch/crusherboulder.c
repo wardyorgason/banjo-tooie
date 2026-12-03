@@ -11,6 +11,18 @@ s32 _sumumbofx_entrypoint_10(void*);
 void _sumumbofx_entrypoint_9(void*, s32);
 void _sumumbofx_entrypoint_8(void*, s32);
 
+s32 func_800DA9E4(GameFlag, s32);
+f32 time_getDelta(void);
+void _chglowbo_entrypoint_6(void);
+s32 func_8001211C(void);
+f32 rand_f(void);
+void func_808010EC_chcrusherboulder(void);
+void func_80800A1C_chcrusherboulder(Actor*, s32);
+s32 map_getCurrent(void);
+void actor_mark_delete(Actor*);
+void _capod_entrypoint_13(void*, s32, s32, s32);
+s32 flag_getValue(GameFlag);
+
 void func_80800000_chcrusherboulder(Actor* arg0, s32 arg1)
 {
     f32 sp4C[3];
@@ -118,7 +130,55 @@ void func_808009C0_chcrusherboulder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800A1C_chcrusherboulder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800D3C_chcrusherboulder.s")
+#else
+// NONMATCHING: register allocation in the map_getCurrent()/unk74 flag block differs
+void func_80800D3C_chcrusherboulder(Actor* arg0)
+{
+    arg0->scale = 0.7f;
+    if (map_getCurrent() == 0xCB) {
+        *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+    } else {
+        *(u8*)((u8*)arg0 + 0x74) &= ~0x20;
+    }
+    if (arg0->unk74_29) {
+        if (flag_getValue(0x4FF) || !flag_getValue(0x4FC)) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (!flag_getValue(0x4FC)) {
+            return;
+        }
+        if (flag_getValue(0x4FD)) {
+            func_80800A1C_chcrusherboulder(arg0, 6);
+            return;
+        }
+        if (flag_getValue(0x4FB)) {
+            _capod_entrypoint_13(arg0->unk0, NULL, 2, 0x2820);
+        } else {
+            _capod_entrypoint_13(arg0->unk0, NULL, 0, 0x2820);
+        }
+        func_80800A1C_chcrusherboulder(arg0, 2);
+    } else {
+        if (flag_getValue(0x4FF)) {
+            if (!func_800DA9E4(0x500, 1)) {
+                func_80800A1C_chcrusherboulder(arg0, 0xB);
+                return;
+            }
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (flag_getValue(0x4FC)) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (flag_getValue(0x4FD)) {
+            actor_mark_delete(arg0);
+        }
+    }
+}
+#endif
 
 void _sumumbofx_entrypoint_1(void*, s32);
 void _subaddieaudioloop_entrypoint_2(Actor*);
@@ -143,7 +203,6 @@ extern s32 D_808013EC_chcrusherboulder[];
 s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
 void func_80801064_chcrusherboulder(f32* arg0, f32* arg1);
 void func_80801128_chcrusherboulder(f32 *arg0, s32 arg1);
-f32 rand_f(void);
 
 void func_80800F38_chcrusherboulder(Actor* arg0)
 {
