@@ -1,5 +1,9 @@
 #include "common.h"
 
+/* prototypes */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
 {
@@ -58,7 +62,18 @@ ActorData* chfactorytwinklies_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801108_chfactorytwinklies.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801174_chfactorytwinklies.s")
+#else
+// NONMATCHING: zero-return block placed differently (beq+b vs bne)
+s32 func_80801174_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 != 0x1348) {
+        return 0;
+    }
+    return *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xA0) + 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808011B0_chfactorytwinklies.s")
 
@@ -74,7 +89,15 @@ ActorData* chfactorytwinklies_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808018A0_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801D58_chfactorytwinklies.s")
+void func_80801D58_chfactorytwinklies(Actor* arg0)
+{
+    s32 h;
+
+    h = *(s32*)((u8*)arg0 + 0x50);
+    if (h != 0) {
+        *(s32*)((u8*)arg0 + 0x50) = _chlightfader_entrypoint_1(h, 1.0f, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801D94_chfactorytwinklies.s")
 
