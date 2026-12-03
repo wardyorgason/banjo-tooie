@@ -48,11 +48,6 @@ typedef struct {
 
 extern ChCablesparkPair D_80800BDC_chcablespark;
 
-typedef struct {
-    u8 pad0[0x18];
-    u8 unk18;
-} ChCablesparkLocal;
-
 ActorData* chcablespark_entrypoint_0()
 {
     return &D_80800B88_chcablespark;
