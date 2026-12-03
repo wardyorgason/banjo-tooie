@@ -12,6 +12,10 @@
 #include "gl/cutDll.h"
 #include "su/baddieaudioquick.h"
 #include "su/baddiedialog.h"
+#include "su/baddieDll.h"
+#include "gc/dialogcamera.h"
+#include "core2/1EC3810.h"
+#include "ca/pod.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -42,7 +46,6 @@ extern s32 D_808009C8_chmricecube;
 extern u32 D_80800A00_chmricecube;
 extern u32 D_808008B0_chmricecube;
 
-void func_8080050C_chmricecube(Actor*, s32, s32);
 void func_80800734_chmricecube(Actor*, void*);
 void func_80800778_chmricecube(Actor*);
 void func_808007B0_chmricecube(Actor*);
@@ -74,7 +77,70 @@ void func_8080000C_chmricecube(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_808000AC_chmricecube.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_8080050C_chmricecube.s")
+#else
+// NONMATCHING: branch-likely vs plain branches, instruction order (default-case return block placed at the end in the original) and 4-byte stack slot offsets
+s32 func_8080050C_chmricecube(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChmricecubeActor* a = (ChmricecubeActor*)arg0;
+    f32 sp38[3];
+    s32* ptr;
+    u32 temp;
+
+    switch (arg1)
+    {
+        case 0x2E:
+            if (_subaddiedialog_entrypoint_9(arg0, ((s16*)&arg2)[0], &D_808008B0_chmricecube, 5) == 1)
+            {
+                actor_enableCollision(arg0);
+            }
+            temp = arg0->unk70_10;
+            if ((temp != 3) && (temp != 2))
+            {
+                return 1;
+            }
+            func_80102424(arg0, 4);
+            return 1;
+        case 0x40:
+            ptr = (s32*)arg2;
+            func_8010A624(arg0);
+            ml_vec3f_copy(sp38, arg0->position);
+            ml_translateAngleDist(sp38, a->unk48, 300.0f);
+            func_800F77E8((u32)((u16*)ptr)[0xD] >> 5, sp38);
+            _capod_entrypoint_13(arg0->unk0, NULL, 0, 0x831);
+            func_80102424(arg0, 5);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            actor_disableCollision(arg0);
+            func_800FC660(0xE);
+            return 1;
+        case 0x49:
+            if ((map_getCurrent() == 0x127) && (_glcutDll_entrypoint_19(0x49) != 0))
+            {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x13CC, 4, NULL, 0xA9);
+                func_80102424(arg0, 8);
+                _subaddieDll_entrypoint_4(arg0, 1);
+                a->unk30 = 100.0f;
+                a->unk2C = 1200.0f;
+                _capod_entrypoint_13(arg0->unk0, NULL, 0x13, 0x2831);
+                return 1;
+            }
+            return 0;
+        case 0x52:
+            _gcdialogcamera_entrypoint_3(&D_808009A8_chmricecube, arg0->scale);
+            return 1;
+        case 0x95:
+            if ((map_getCurrent() != 0x127) || (_glcutDll_entrypoint_19(0x49) != 0))
+            {
+                return 1;
+            }
+            actor_mark_delete(arg0);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_80800734_chmricecube(Actor* arg0, void* arg1)
 {
