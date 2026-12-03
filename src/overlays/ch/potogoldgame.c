@@ -99,7 +99,18 @@ s32 func_80801998_chpotogoldgame(s16* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080206C_chpotogoldgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80802124_chpotogoldgame.s")
+void func_80802124_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[7]) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x29, 0x10);
+        case 1:
+            arg0->actorData[7] = 2;
+        case 2:
+            _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080219C_chpotogoldgame.s")
 
