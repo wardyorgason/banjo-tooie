@@ -75,6 +75,11 @@ s32 func_80101E14(Actor*, f32);
 void func_800F7CF4(s32, s32, f32*);
 void func_800F8150(s32, s32);
 extern s32 D_80804AA4_chweldarboss;
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern s32 D_808049B4_chweldarboss;
+extern s32 D_808049DC_chweldarboss;
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -154,7 +159,21 @@ void func_808023F8_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808026BC_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808029D8_chweldarboss.s")
+void func_808029D8_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32 sp30[3];
+    f32 r;
+    f32 s;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    r = rand_fBounded(300.0f, 1000.0f);
+    s = ml_map_f(r, 300.0f, 1000.0f, 1.0f, 1.5f);
+    ml_vec3f_getVecFromYaw(sp30, arg0->rotation[1], r);
+    ml_vec3f_add(sp30, (f32*)((u8*)mem + 0x44));
+    func_800BBCB8(sp30, (f32*)((u8*)mem + 0x44), s, 1, &D_808049B4_chweldarboss);
+    mem->unkB2 = _subaddieaudioloop_entrypoint_7(mem->unkB2, (f32*)((u8*)mem + 0x44), 1, &D_808049DC_chweldarboss, arg0->unk70_0);
+}
 
 extern u32 D_808049EC_chweldarboss;
 
