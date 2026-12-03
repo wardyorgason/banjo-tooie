@@ -20,7 +20,7 @@ void func_800946C4(PlayerState*, s32);
 void flag_setValueFalse(s32);
 void func_80800094_chhoopswoop(Actor*);
 void func_808006A0_chhoopswoop(Actor*);
-void func_80801A10_chhoopswoop();
+s32 func_80801A10_chhoopswoop(Actor*, s32, s32);
 void func_80801D8C_chhoopswoop(Actor*);
 void _susubgame_entrypoint_11(s32);
 s32 _susubgame_entrypoint_2(Actor*, void*);
@@ -157,7 +157,20 @@ void func_808017C4_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801838_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801A10_chhoopswoop.s")
+s32 func_80801A10_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x4F) {
+        if (arg0->unk70_10 != 5) {
+            if (arg2) {
+                func_8010D930(5, arg0->unk70_0, arg0->position, &D_80801F98_chhoopswoop);
+            }
+            _subaddiefade_entrypoint_5(arg0);
+            func_80101FDC(arg0, 5);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 void func_80101870();
 void func_80801A94_chhoopswoop()
