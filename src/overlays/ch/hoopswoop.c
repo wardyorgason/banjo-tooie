@@ -189,6 +189,9 @@ void func_80801D20_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
     func_800BA22C(handle, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801D8C_chhoopswoop.s")
+void func_80801D8C_chhoopswoop(Actor* arg0)
+{
+    func_8010D930(4, arg0->unk70_0, arg0->position, &D_80801FDC_chhoopswoop);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801DCC_chhoopswoop.s")
