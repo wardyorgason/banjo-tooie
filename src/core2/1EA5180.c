@@ -230,11 +230,16 @@ u8 func_800CC61C(s32 arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC63C.s")
+void *func_800CC63C(arg0, arg1)
+s32 arg0;
+s32 arg1;
+{
+    Unk84a *p = &D_8012AE84[arg0];
+
+    return (u8 *)func_800CB8F0(p) + arg1 * 24;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC684.s")
-
-extern void *func_800CC63C();
 
 s32 func_800CC6CC(s32 arg0)
 {
