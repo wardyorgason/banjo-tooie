@@ -76,6 +76,35 @@ void _gczoombox_entrypoint_2(void *, s32);
 void func_800D6E54(s32);
 void func_800FFD10(s32);
 
+/* prototypes for this unit */
+void _gcdialogexec_entrypoint_1(s32 *);
+void _gcdialogexec_entrypoint_10(s32 *);
+void _gczoombox_entrypoint_4(void *);
+void _gczoombox_entrypoint_38(void *, s16);
+void _gcnewpause_entrypoint_3(Gfx **, void *);
+s32 _gcstatusDll_entrypoint_11(void);
+s16 func_800A8184();
+s16 func_800A8178(void);
+s32 func_800A819C();
+void func_800C1044(s32);
+void func_800C0F8C(Gfx **);
+void func_800C0FD8(Gfx **);
+void *func_800C7150(void *);
+void func_800D58CC(void);
+s32 func_800C95D4();
+s32 func_800C9510();
+s32 func_800D3948();
+u32 character_getActiveIndex(void);
+s32 func_800F6438(u32);
+s32 func_800DB9B0(void);
+s32 func_800F6774(u32);
+s32 func_80015FA0(s32);
+s32 flag_getValue(s32);
+extern s32 D_8011A7D0;
+extern u8 D_8012762C;
+extern void *D_801289DC;
+extern u8 D_80128A11;
+
 s32 func_800C0090(Unk80132ED0 *arg0, s32 arg1) {
     s32 ret;
 
@@ -145,7 +174,21 @@ s16 func_800C0258(void) {
     return d->unk118[d->unk15E_15] + 0xC;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0284.s")
+void func_800C0284(void) {
+    s32 i;
+
+    if (*(u8 *)&D_80128A0C != 0) {
+        _gcdialogexec_entrypoint_10(&D_801288B0);
+    }
+    for (i = 0; i < 2; i++) {
+        if (D_801288B0_C->unk120[i] != NULL) {
+            _gczoombox_entrypoint_4(D_801288B0_C->unk120[i]);
+        }
+    }
+    if (D_801289DC != NULL) {
+        _gczoombox_entrypoint_4(D_801289DC);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0308.s")
 
