@@ -37,7 +37,13 @@ void func_80800314_chfantasyathlete(void *arg0);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802D38_chfantasyathlete.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802D74_chfantasyathlete.s")
+void func_80802C94_chfantasyathlete(Actor *arg0, s32 arg1, s32 arg2);
+
+void func_80802D74_chfantasyathlete(Actor *arg0) {
+    if (arg0->actorData[0] != 1) {
+        func_80802C94_chfantasyathlete(arg0, 2, 0);
+    }
+}
 
 void func_80802DA8_chfantasyathlete(void *arg0) {
     if (_glcutDll_entrypoint_20() != 0) {
