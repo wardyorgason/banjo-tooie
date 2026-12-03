@@ -58,7 +58,54 @@ extern UNKD_80132EA0 D_80132EA0;
 
 extern s32 D_8013546C;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB3D0.s")
+#else
+// NONMATCHING: arg2 is homed once instead of spilled around each call; search loop laid out with an extra test copy
+typedef struct {
+	s32 unk0;
+	s16 unk4;
+	s16 unk6;
+	s16 unk8;
+} UnkEB3D0;
+
+typedef struct {
+	UnkEB3D0* unk0;
+	s32 unk4;
+} UnkEB3D0_Entry;
+
+void func_800EB3D0(UnkEB3D0* arg0, s32 arg1, s16* arg2)
+{
+	s32 dist;
+	UnkEB3D0_Entry* last;
+	UnkEB3D0_Entry* end;
+	UnkEB3D0_Entry* p;
+	UnkEB3D0_Entry* begin;
+	Vector** slot;
+	Vector* v;
+
+	slot = &D_80132E80[arg1];
+	if (*slot == NULL) {
+		*slot = vector_new(8, 5);
+	}
+	vector_push_back(slot);
+	v = *slot;
+	dist = (arg0->unk6 - arg2[1]) * (arg0->unk6 - arg2[1])
+		+ (arg0->unk8 - arg2[2]) * (arg0->unk8 - arg2[2])
+		+ (arg0->unk4 - arg2[0]) * (arg0->unk4 - arg2[0]);
+	begin = vector_begin(v);
+	end = vector_end(v);
+	last = end - 1;
+	for (p = end - 2; p >= begin && p->unk4 <= dist; p--) {
+	}
+	p++;
+	if (p < last) {
+		aligned4_memmove(p + 1, p, (last - p) * sizeof(UnkEB3D0_Entry));
+	}
+	p->unk4 = dist;
+	p->unk0 = arg0;
+}
+#endif
 
 typedef struct {
 	Unk80132ED0* unk0;
@@ -126,7 +173,7 @@ void func_800E3A30(void*);
 UnkEB5E0_Item* func_800E9E88(s16*);
 UnkEB5E0_Item* func_800E9EB4(s16*);
 void _gspropprop_entrypoint_2(UnkEB5E0_Item*);
-void func_800EB3D0(UnkEB5E0_Item*, s32, s32*);
+void func_800EB3D0();
 
 void func_800EB5E0(s16* arg0, s32 arg1)
 {
