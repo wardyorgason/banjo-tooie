@@ -13,6 +13,15 @@ extern void _sufreezy_entrypoint_6(Unk80132ED0*, s32);
 extern void _sufreezy_entrypoint_7(Unk80132ED0*, s32);
 extern s32 _subaddielink_entrypoint_3(void*);
 extern void actor_mark_delete(Actor*);
+extern s32 func_800DF324(void);
+extern void func_800AE1E8(s16, s32, s32);
+extern s32 func_800AE080(s16);
+extern void* _dbskeleton_entrypoint_4(s32, s32);
+extern s32 func_800AE630(s32, s32, s32, void*);
+extern void ml_vec3f_apply_scale(f32*, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void func_800EF5A0(f32*, f32*, f32, f32, f32);
 
 void func_80800000_chnewfreezy()
 {
@@ -57,7 +66,48 @@ void func_808000AC_chnewfreezy(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800AA4_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800BFC_chnewfreezy.s")
+#else
+// NONMATCHING: only $t-register numbers differ (t8/t9/t0/t1 vs t9/t0/t2/t3)
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    u8 padC[0x3C];
+    f32 unk48;
+    f32 unk4C;
+    u8 pad50[0xC];
+    s8 unk5C;
+    u8 pad5D[3];
+} NewfreezyEntry;
+
+void func_80800BFC_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    NewfreezyEntry* p;
+    s32 model;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800AE1E8(arg0->unk0->unk10, arg1, func_800DF324());
+    model = func_800AE080(arg0->unk0->unk10);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            func_800AE630(model, arg1, (s32)_dbskeleton_entrypoint_4(arg1, i), p);
+            ml_vec3f_apply_scale((f32*)p, *(f32*)((u8*)arg0 + 0x34));
+            func_800EF5A0((f32*)p, arg0->rotation, p->unk0, p->unk4, p->unk8);
+            ml_vec3f_add((f32*)p, arg0->position);
+            p->unk4C = 0.0f;
+            ml_vec3f_copy((f32*)((u8*)p + 0x24), (f32*)p);
+            i++;
+            p++;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800D28_chnewfreezy.s")
 
