@@ -73,15 +73,33 @@ void func_80017EC0(s32 arg0)
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
-    /* 0x08 */ u8 pad8[0x14];
+    /* 0x08 */ u8 pad8[0x4];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ u8 pad14[0x8];
     /* 0x1C */ OSPfs unk1C;
 } MotorEntry;
 
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad4[0x8];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ u8 pad14[0x70];
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ u8 pad88[0x8];
+    /* 0x90 */ f32 unk90;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ u8 pad98[0x70];
+} MotorPair;
+
 extern MotorEntry D_8007B2D0[];
+extern u8 D_8007B4E0[];
 extern OSMesgQueue* D_8007AF0C;
 void func_80016934(s32);
 u8 func_80016800(s32);
 void func_800187B4(s32, f32, f32, f32);
+f32 time_getDelta(void);
 
 void func_80017FC0(s32 arg0)
 {
