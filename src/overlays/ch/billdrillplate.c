@@ -3,9 +3,12 @@
 typedef struct {
     u16 unk0;
     u16 unk2;
-    u8 pad4[8];
+    u16 unk4;
+    u8 pad6[6];
     u16 unkC;
-    u8 padE[5];
+    u16 unkE;
+    u16 unk10;
+    u8 pad12;
     u8 unk13;
 } PlateEntry;
 
@@ -59,7 +62,22 @@ s32 func_80800240_chbilldrillplate(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808002A0_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800358_chbilldrillplate.s")
+void func_80800358_chbilldrillplate(Actor* arg0)
+{
+    PlateEntry* e;
+    f32* mem;
+
+    e = func_80801020_chbilldrillplate();
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32*)((u8*)arg0 + 0x34) = 600.0f;
+    *(f32*)((u8*)arg0 + 0x28) = arg0->position[1];
+    arg0->position[1] = arg0->position[1] + (f32)(u32)e->unk4;
+    _subaddielink_entrypoint_0((s32*)mem);
+    _subaddiefade_entrypoint_14(arg0);
+    if (e->unk10) {
+        mem[2] = 25.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800408_chbilldrillplate.s")
 
