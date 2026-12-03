@@ -98,7 +98,30 @@ void func_80800D18_chmayafarmer(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D60_chmayafarmer.s")
 
+extern s32 func_80102EC8(Actor*, f32*, f32*);
+extern s32 func_80102CF4(Actor*, f32);
+extern void func_80102B2C(Actor*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80801040_chmayafarmer.s")
+#else
+// NONMATCHING: pointer temp kept in a3 where the original uses a2; same instructions otherwise
+void func_80801040_chmayafarmer(Actor* arg0)
+{
+    if (func_80102EC8(arg0, arg0->position, arg0->position) == 0) {
+        ((f32*)arg0->actorData)[4] = 0.0f;
+        ((f32*)arg0->actorData)[6] = 0.0f;
+    }
+    ml_vec3f_add(arg0->position, (f32*)&arg0->actorData[4]);
+    ((f32*)arg0->actorData)[5] -= 5.0f;
+    if (arg0->position[1] < arg0->unk58) {
+        arg0->position[1] = arg0->unk58;
+    }
+    if (func_80102CF4(arg0, 6.0f) == 0) {
+        func_80102B2C(arg0, 4.0f);
+    }
+}
+#endif
 
 extern u32 D_808012E8_chmayafarmer;
 
