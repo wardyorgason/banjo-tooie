@@ -46,6 +46,16 @@ void func_80800D0C_chfireicestorm(Actor*);
 void func_80800DC8_chfireicestorm(Actor*);
 void func_80800E08_chfireicestorm(Actor*);
 extern s32 D_80800F38_chfireicestorm;
+s32 func_80800BA4_chfireicestorm(Actor*, s32, Unk80132ED0*);
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+void _chexploder_entrypoint_9(Actor*, s32, s32);
+s32 _capod_entrypoint_17(f32);
+s32 func_800F6438(u32);
+s32 func_800F6478(s32);
+s32 func_800F7B9C(s32, u32);
+extern f32 D_80800F4C_chfireicestorm;
+extern f32 D_80800F54_chfireicestorm;
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
