@@ -1,30 +1,191 @@
 #include "common.h"
+#include "gc/cubesearch.h"
+#include "ch/baddiesetup.h"
+#include "core2/1EB3750.h"
+#include "core2/1EC3810.h"
+#include "core2/1EC8070.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDCA30.h"
+#include "core2/1EA1DA0.h"
+#include "su/baddiedialog.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/chfactorybattery_entrypoint_0.s")
+typedef struct {
+    /* 0x00 */ u8 pad0[0x50];
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ u8 pad54[0x20];
+    /* 0x74 */ u32 unk74;
+} BatteryLocal;
 
+extern void _subaddiefx_entrypoint_1(Actor*, void*);
+extern void _chdoor_entrypoint_0(s32);
+extern void _chdoor_entrypoint_1(Actor*, s32, s32);
+extern s32 func_8010CA74(f32*, u32);
+extern s32 _subaddietaxi_entrypoint_16();
+extern s32 _gccubesearch_entrypoint_12(f32*, s32);
+
+s32 func_80800678_chfactorybattery(Actor*);
+s32 func_80800480_chfactorybattery(void);
+s32 func_808004E8_chfactorybattery(void);
+s32 func_80800444_chfactorybattery(void);
+f32 func_80800580_chfactorybattery(f32*);
+
+extern ActorData D_80801B34_chfactorybattery;
+ActorData* chfactorybattery_entrypoint_0()
+{
+    return &D_80801B34_chfactorybattery;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080000C_chfactorybattery.s")
+#else
+// NONMATCHING: the (arg+4) pointer is spilled to sp+0x1C before the call and reloaded; ours spills the raw arg and adds 4 after
+s32 func_8080000C_chfactorybattery(Actor* arg0)
+{
+    f32 sp24[3];
+    s32 ret;
+    f32* pos;
+
+    pos = arg0->position;
+    ret = _gccubesearch_entrypoint_12(sp24, 0x28C);
+    ml_vec3f_copy(pos, sp24);
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800050_chfactorybattery.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080019C_chfactorybattery.s")
+#else
+// NONMATCHING: passes a1 with move a1,a0 where the original reloads lw a1,40(sp); everything else identical
+void func_8080019C_chfactorybattery(s32 arg0, s32* arg1, u32 arg2, Unk80132ED0* arg3)
+{
+    _chbaddiesetup_entrypoint_6(_subaddietaxi_entrypoint_16, (Actor*)arg0, arg1[0], arg1[1], arg1[2], arg2, arg3);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808001F8_chfactorybattery.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808003C0_chfactorybattery.s")
+#else
+// NONMATCHING: branch-likely vs plain branch and two return-1 paths folded into one; same calls/constants/arithmetic
+s32 func_808003C0_chfactorybattery(Actor* arg0, f32* arg1, f32* arg2)
+{
+    if (func_80800444_chfactorybattery()) {
+        return 1;
+    }
+    if (!func_808004E8_chfactorybattery()) {
+        return 1;
+    }
+    func_80800580_chfactorybattery(arg2);
+    if (ml_vec3f_distance(arg2, arg1) < 1000.0f) {
+        return 2;
+    }
+    return 1;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800444_chfactorybattery.s")
+s32 func_80800444_chfactorybattery(void)
+{
+    s32 val;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800480_chfactorybattery.s")
+    val = func_80800480_chfactorybattery();
+    if (val) {
+        return flag_getValue(val);
+    }
+    return 0;
+}
 
+s32 func_80800480_chfactorybattery(void)
+{
+    switch (map_getCurrent()) {
+    case 0x101:
+        return 0x1B0;
+    case 0x106:
+        return 0x1B1;
+    case 0x109:
+        return 0x1B2;
+    case 0x10B:
+        return 0x1B3;
+    }
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808004E8_chfactorybattery.s")
+#else
+// NONMATCHING: register names differ (v1/a0 vs t6..t9/v0) plus a trailing move v0,a0; same xori/sltiu/map_getCurrent chain
+s32 func_808004E8_chfactorybattery(void)
+{
+    return map_getCurrent() == 0x101 || map_getCurrent() == 0x106
+        || map_getCurrent() == 0x109 || map_getCurrent() == 0x10B;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800558_chfactorybattery.s")
+s32 func_80800558_chfactorybattery(Actor* arg0)
+{
+    return flag_getValue(func_80800678_chfactorybattery(arg0) + 0x1B1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800580_chfactorybattery.s")
+f32 func_80800580_chfactorybattery(f32* arg0)
+{
+    switch (map_getCurrent()) {
+    case 0x101:
+        ml_vec3f_assign_value(arg0, 2521.0f, 750.0f, -2529.0f);
+        return 310.0f;
+    case 0x106:
+        ml_vec3f_assign_value(arg0, 6303.0f, 1550.0f, -986.0f);
+        return 180.0f;
+    case 0x109:
+        ml_vec3f_assign_value(arg0, -293.0f, 50.0f, 2634.0f);
+        return 180.0f;
+    case 0x10B:
+        ml_vec3f_assign_value(arg0, 3678.0f, 350.0f, -1994.0f);
+        return 90.0f;
+    }
+    return 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800678_chfactorybattery.s")
+s32 func_80800678_chfactorybattery(Actor* arg0)
+{
+    switch (arg0->unk6C_21) {
+    case 0x51:
+        return 3;
+    case 0x5C:
+        return 4;
+    case 0x63:
+        return 5;
+    case 0x65:
+        return 6;
+    case 0:
+        return arg0->unk6C_0;
+    }
+    return 0;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808006E4_chfactorybattery.s")
+#else
+// NONMATCHING: stack slots 8 too low (sp+0x20/0x24 vs sp+0x28/0x2C), same instructions
+void func_808006E4_chfactorybattery(Actor* arg0)
+{
+    BatteryLocal* s = (BatteryLocal*)arg0;
+    f32 f;
+    f32 sp28[2];
+
+    f = func_80103EAC(arg0);
+    sp28[0] = f + f;
+    f = func_80103EAC(arg0);
+    sp28[1] = f * 4.0f;
+    s->unk50 = func_800C8A98();
+    if (s->unk50) {
+        func_800C8F64(s->unk50, 3);
+        func_800C8D4C(s->unk50, sp28);
+        func_800C8FE0(s->unk50, 0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800760_chfactorybattery.s")
 
@@ -40,7 +201,12 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080130C_chfactorybattery.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808014C0_chfactorybattery.s")
+void func_808014C0_chfactorybattery(Actor* arg0)
+{
+    if (actor_getAdditionalMem(arg0, 0)) {
+        _subaddiefx_entrypoint_1(arg0, actor_getAdditionalMem(arg0, 0));
+    }
+}
 
 extern ActorData D_80801BA8_chfactorybattery;
 ActorData* chfactorybattery_entrypoint_1()
@@ -49,9 +215,42 @@ ActorData* chfactorybattery_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080150C_chfactorybattery.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80801728_chfactorybattery.s")
+#else
+// NONMATCHING: register numbers only (t6..t8 / t0..t2 vs t7..t9 / t1..t4); same loads, stores, constants, calls
+void func_80801728_chfactorybattery(Actor* arg0)
+{
+    if (!flag_getValue(0x343)) {
+        if (func_8010CA74(arg0->position, 0x2EE)) {
+            if (!flag_getValue(func_80800480_chfactorybattery())) {
+                flag_setValueTrue(0x343);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1352, 6, arg0->position, 0);
+                *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+            }
+        }
+    }
+    if (!arg0->unk74_29) {
+        if (flag_getValue(func_80800480_chfactorybattery())) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1353, 6, arg0->position, 0);
+            *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+        }
+    }
+    _chdoor_entrypoint_0((s32)arg0);
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80801804_chfactorybattery.s")
+void func_80801804_chfactorybattery(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x95) {
+        if (map_getCurrent() == 0x101) {
+            func_80103140(arg0, 0x87F, 0);
+        }
+        _chdoor_entrypoint_1(arg0, arg1, arg2);
+    } else {
+        _chdoor_entrypoint_1(arg0, arg1, arg2);
+    }
+}
 
 extern ActorData D_80801BF0_chfactorybattery;
 ActorData* chfactorybattery_entrypoint_2()
