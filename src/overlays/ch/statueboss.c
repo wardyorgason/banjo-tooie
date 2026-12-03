@@ -1,6 +1,12 @@
 #include "common.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddieaudioloop.h"
 
 extern ActorData D_80802748_chstatueboss;
+extern s16 D_808027D4_chstatueboss[];
+extern u8 D_808027E8_chstatueboss[];
+extern s32 D_808027F8_chstatueboss[];
+extern s32 D_80802850_chstatueboss[];
 ActorData* chstatueboss_entrypoint_0()
 {
     return &D_80802748_chstatueboss;
@@ -21,7 +27,10 @@ ActorData* chstatueboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808010A0_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808011A0_chstatueboss.s")
+s16 func_808011A0_chstatueboss(s32 arg0)
+{
+    return D_808027D4_chstatueboss[arg0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808011B4_chstatueboss.s")
 
@@ -35,7 +44,10 @@ ActorData* chstatueboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801640_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/chstatueboss_entrypoint_1.s")
+u8* chstatueboss_entrypoint_1()
+{
+    return D_808027E8_chstatueboss;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801694_chstatueboss.s")
 
@@ -45,11 +57,17 @@ ActorData* chstatueboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801A6C_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801AC4_chstatueboss.s")
+void func_80801AC4_chstatueboss(Actor* arg0, u32 arg1)
+{
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, arg1, (u32*)D_808027F8_chstatueboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801AF0_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801C78_chstatueboss.s")
+void func_80801C78_chstatueboss(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802850_chstatueboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801CA0_chstatueboss.s")
 
