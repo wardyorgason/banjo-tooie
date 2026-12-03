@@ -150,7 +150,33 @@ u8* chstatueboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801694_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801724_chstatueboss.s")
+#else
+// NONMATCHING: stack slots only ($v0 from func_80103AA0 and the actor pointer
+// spill to different offsets); same calls in the same order otherwise
+s32 func_80801724_chstatueboss(Unk80132ED0* arg0, f32* arg1, f32 arg2, s32 arg3)
+{
+    Actor* actor;
+    s32 unk;
+    u8* mem;
+    s32 a;
+    s32 b;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    unk = func_80103AA0(arg0);
+    if (!unk || !func_800AE0E8(arg0->unk10)) {
+        return 0;
+    }
+    a = func_80801694_chstatueboss(actor);
+    b = func_800B2824(unk);
+    *(s16*)(mem + 0x86) = func_800B1F8C(b, actor->position, actor->rotation,
+                                       actor->scale, 0, func_800AE080(arg0->unk10),
+                                       arg1, arg2, arg3, a);
+    return *(s16*)(mem + 0x86);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801804_chstatueboss.s")
 
