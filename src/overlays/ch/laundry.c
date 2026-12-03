@@ -28,6 +28,9 @@ typedef struct {
     /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 pad2[2];
     /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC[3];
+    /* 0x18 */ f32 unk18;
 } ChLaundryMem;
 
 extern f32 time_getDelta(void);
@@ -58,7 +61,44 @@ s32 func_80800288_chlaundry(s32 arg0, s32 arg1, s32 arg2)
 {
     return 0;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/chlaundry_entrypoint_1.s")
+#else
+// NONMATCHING: frame 8 bytes larger, stack slot offsets, store order
+extern Actor* func_80108454(s32, s32*, s32);
+extern void ml_vec3f_to_vec3i(s32*, f32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern s32 func_800FAB50(f32*, f32*, s32, s32, f32);
+extern s32 func_800B5BE4(s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern s32 D_80800448_chlaundry;
+
+Actor* chlaundry_entrypoint_1(f32* arg0, f32* arg1, f32* arg2, s32 arg3)
+{
+    f32 sp40[3];
+    s32 sp34[3];
+    ChLaundryMem* mem;
+    Actor* actor;
+    f32* pos;
+
+    func_800FAB50(arg0, arg1, sp40, 0x24200A1, 15.0f);
+    ml_vec3f_to_vec3i(sp34, arg1);
+    actor = func_80108454(0x162, sp34, 0);
+    mem = actor_getAdditionalMem(actor, 0);
+    pos = actor->position;
+    ml_vec3f_copy(mem->unkC, pos);
+    mem->unk1 = 0;
+    mem->unk0 = arg3;
+    mem->unk4 = 0.0f;
+    actor->scale = 0.5f;
+    *(f32*)((u8*)actor + 0x34) = -800.0f;
+    mem->unk8 = -22000.0f;
+    ml_vec3f_copy((f32*)((u8*)actor + 0x28), arg2);
+    mem->unk18 = 0.0f;
+    func_800BABB8(func_800B5BE4(0x19), pos, 0, 1.0f, &D_80800448_chlaundry);
+    return actor;
+}
+#endif
 
 extern s32 D_8080048C_chlaundry;
 extern void func_8010D930(s32, s32, f32*, s32*);
