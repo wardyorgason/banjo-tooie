@@ -5,7 +5,21 @@ ActorData* chlaundry_entrypoint_0()
 {
     return &D_80800400_chlaundry;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_8080000C_chlaundry.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern s32 func_800A940C(s32);
+extern f32 func_800C5190(s32);
+
+f32 func_8080000C_chlaundry(Actor* arg0)
+{
+    f32 f;
+
+    f = func_800C5190(func_800A940C(*(u8*)actor_getAdditionalMem(arg0, 0)));
+    if (2.0f < f)
+    {
+        f = 2.0f;
+    }
+    return f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_80800058_chlaundry.s")
 
