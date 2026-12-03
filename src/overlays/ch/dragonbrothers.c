@@ -41,6 +41,11 @@ void func_800EEC30(f32[3], f32, f32, f32);
 void func_800A5240(f32*);
 void func_800A526C(f32*);
 void func_800A51C0();
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_800A5144();
+void func_808005A4_chdragonbrothers(f32*, s32);
+void func_808006C8_chdragonbrothers(Actor*);
+extern f32 D_8080557C_chdragonbrothers[];
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -48,6 +53,19 @@ typedef struct {
     /* 0x8 */ s32 unk8;
     /* 0xC */ s32 unkC;
 } UnkDragonCounter;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0x20];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ f32 unk24[3];
+    /* 0x30 */ f32 unk30[3];
+    /* 0x3C */ f32 unk3C;
+    /* 0x40 */ f32 unk40;
+    /* 0x44 */ f32 unk44;
+    /* 0x48 */ f32 unk48;
+    /* 0x4C */ u8 pad4C[9];
+    /* 0x55 */ u8 unk55;
+} UnkDragonMem;
 
 typedef struct {
     /* 0x0 */ u8 pad0[0xA];
@@ -168,7 +186,33 @@ f32 func_8080063C_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808006C8_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808008C8_chdragonbrothers.s")
+#else
+// NONMATCHING: only the temp registers (t9/t0 vs t0/t1) of the final |= 0x20 differ
+void func_808008C8_chdragonbrothers(Actor* arg0)
+{
+    UnkDragonMem* p = actor_getAdditionalMem(arg0, 0);
+    f32 sp28[3];
+    f32 f;
+
+    if (arg0->unk74_29) {
+        return;
+    }
+    character_getCoords(p->unk20, sp28);
+    f = func_800F1DF4(D_8080557C_chdragonbrothers, sp28);
+    p->unk40 = f;
+    p->unk3C = f;
+    p->unk44 = 0.0f;
+    p->unk48 = 0.0f;
+    func_808005A4_chdragonbrothers(p->unk24, p->unk55);
+    func_808005A4_chdragonbrothers(p->unk30, p->unk55);
+    _ncpod_entrypoint_16(func_800F5EF8(p->unk20), arg0->unk0, 3, 0x804);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+    func_808006C8_chdragonbrothers(arg0);
+    func_800A5144();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080098C_chdragonbrothers.s")
 
