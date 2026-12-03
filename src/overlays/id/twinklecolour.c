@@ -40,7 +40,7 @@ typedef struct
     /* 0x1C */ s16 unk1C;
     /* 0x1E */ s16 unk1E;
     /* 0x20 */ s16 unk20;
-    /* 0x22 */ u8 pad22[2];
+    /* 0x22 */ s16 unk22;
     /* 0x24 */ void* unk24;
 } IdTwinkleColour2;
 
@@ -70,4 +70,56 @@ void idtwinklecolour_entrypoint_3(void* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_4.s")
 
+typedef struct
+{
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ u8 pad4[0x7];
+    /* 0x0B */ s8 unkB;
+    /* 0x0C */ u8 padC[0x1];
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 padE[0x6];
+} IdTwinkleColourElem;
+
+void _idtwinklecolour_entrypoint_2();
+void _glid_entrypoint_0(s32, s32, void*, void*);
+s32 func_800E3DC0(s16*, s16*);
+f32 time_getDelta(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_5.s")
+#else
+// NONMATCHING: float registers only (f4/f6/f8/f10 rotated in the brightness add)
+void idtwinklecolour_entrypoint_5(IdTwinkleColour2* arg0, s32 arg1, s32 arg2)
+{
+    f32 delta;
+    s32 i;
+
+    delta = time_getDelta();
+    if (func_800E3DC0((s16*)arg0, (s16*)((u8*)arg0 + 6)))
+    {
+        for (i = 0; i < arg0->unk22; i++)
+        {
+            ((IdTwinkleColourElem*)arg0->unk24)[i].unk0 =
+                ((IdTwinkleColourElem*)arg0->unk24)[i].unk0 + (f32)((IdTwinkleColourElem*)arg0->unk24)[i].unkB * delta;
+            if (1.0f <= ((IdTwinkleColourElem*)arg0->unk24)[i].unk0)
+            {
+                ((IdTwinkleColourElem*)arg0->unk24)[i].unk0 = 1.0f;
+                ((IdTwinkleColourElem*)arg0->unk24)[i].unkB = -((IdTwinkleColourElem*)arg0->unk24)[i].unkB;
+            }
+            else if (((IdTwinkleColourElem*)arg0->unk24)[i].unk0 < 0.0f)
+            {
+                ((IdTwinkleColourElem*)arg0->unk24)[i].unk0 = 0.0f;
+                ((IdTwinkleColourElem*)arg0->unk24)[i].unkD = 1;
+            }
+        }
+        _glid_entrypoint_0(arg1, arg2, _idtwinklecolour_entrypoint_2, arg0);
+        for (i = 0; i < arg0->unk22; i++)
+        {
+            if (((IdTwinkleColourElem*)arg0->unk24)[i].unkD != 0)
+            {
+                func_80800574_idtwinklecolour(arg0, arg1, arg2, i);
+            }
+        }
+    }
+}
+#endif
