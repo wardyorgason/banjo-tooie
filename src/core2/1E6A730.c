@@ -31,6 +31,8 @@ s32 func_8009FBB0(PlayerState*, f32*, f32);
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 void func_8009DF94(PlayerState*, s32, f32, s32);
 f32 rand_fBounded(f32, f32);
+f32 rand_f(void);
+s32 rand_iBounded(s32, s32);
 
 void func_80090E48(PlayerState* self)
 {
@@ -50,7 +52,30 @@ void func_80090E48(PlayerState* self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_80090F38.s")
+extern f32 D_80124D08;
+extern f32 D_80124D0C;
+extern f32 D_80124D10;
+extern f32 D_80124D14;
+extern f32 D_80124D18;
+extern f32 D_80124D1C;
+
+void func_80090F38(PlayerState* self)
+{
+    f32 r;
+
+    ((BaSwim*)self->unk30)->unk8 = 0.0f;
+    r = rand_f();
+    if (r < 0.5f) {
+        ((BaSwim*)self->unk30)->unk4 = rand_fBounded(D_80124D08, D_80124D0C);
+        ((BaSwim*)self->unk30)->unkC = 1;
+    } else if (r < D_80124D10) {
+        ((BaSwim*)self->unk30)->unk4 = rand_fBounded(D_80124D14, 1.0f);
+        ((BaSwim*)self->unk30)->unkC = rand_iBounded(1, 4);
+    } else {
+        ((BaSwim*)self->unk30)->unk4 = rand_fBounded(D_80124D18, D_80124D1C);
+        ((BaSwim*)self->unk30)->unkC = rand_iBounded(6, 15);
+    }
+}
 
 void func_80091030(PlayerState* self)
 {
