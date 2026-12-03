@@ -102,7 +102,30 @@ ActorData* chintrochar_entrypoint_0()
 {
     return &D_8080532C_chintrochar;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803E98_chintrochar.s")
+#else
+// NONMATCHING: only register choice, stack slot offsets and instruction order differ
+void func_80803E98_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    u8* p;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    i = 0;
+    p = mem;
+    do {
+        i++;
+        p += 4;
+        *(f32*)(p + 0xCC) = 0.0f;
+    } while (i != 2);
+    ml_vec3f_copy((f32*)(mem + 0xF4), arg0->position);
+    ml_vec3f_copy((f32*)(mem + 0xE4), arg0->position);
+    *(f32*)(mem + 0x100) = arg0->rotation[1];
+    *(f32*)(mem + 0xF0) = arg0->rotation[1];
+}
+#endif
 
 void func_80803F24_chintrochar(Actor* arg0, void* arg1, s32 arg2)
 {
