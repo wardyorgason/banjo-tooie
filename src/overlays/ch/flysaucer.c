@@ -2,8 +2,19 @@
 #include "core2/1ED8C80.h"
 #include "core2/1E691A0.h"
 void func_801042D8(s16 *);
+#include "core2/1EB3750.h"
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
+#else
+// NONMATCHING: andi/register scheduling around the store differs
+u8 func_80800000_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    return mem[0x26] = flag_getMultipleValue(0xA34, 3);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080003C_chflysaucer.s")
 
