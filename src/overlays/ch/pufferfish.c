@@ -30,7 +30,34 @@ void func_80800000_chpufferfish(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800040_chpufferfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800274_chpufferfish.s")
+void func_80800274_chpufferfish(Actor* arg0, s32 arg1)
+{
+    switch (arg1)
+    {
+    case 0:
+        arg0->unk58 = 5.0f;
+        break;
+    case 1:
+        break;
+    case 3:
+        func_8080086C_chpufferfish(arg0, 2);
+        func_80101CDC(arg0, 0.5f);
+        actor_disableCollision(arg0);
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801288_chpufferfish);
+        func_800BBCB8(arg0->position, arg0->position, arg0->scale, 10, &D_80801238_chpufferfish);
+        func_800BBCB8(arg0->position, arg0->position, arg0->scale, 2, &D_8080119C_chpufferfish);
+        func_800BBCB8(arg0->position, arg0->position, arg0->scale, 0x10, &D_808011D0_chpufferfish);
+        func_800BBCB8(arg0->position, arg0->position, arg0->scale, 6, &D_80801204_chpufferfish);
+        if (func_80107070(arg0, 3) == 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    arg0->unk79_4 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_808003C8_chpufferfish.s")
 
