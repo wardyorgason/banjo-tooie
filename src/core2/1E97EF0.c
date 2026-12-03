@@ -271,7 +271,23 @@ s32 func_800BED70(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BEE40.s")
+s32 func_800AD894(s32, s32, s32, s32, s32, f32 *, f32);
+s32 _gcmapsects_entrypoint_21(void *, s32, s32, s32, f32);
+
+s32 func_800BEE40(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3) {
+    f32 sp30[4];
+
+    if (D_801285B0_s.unk0[0].unk2A != 0) {
+        ml_vec3f_clear(sp30);
+        if (func_800AD894(D_801285B0_s.unk0[0].unk0, D_801285B0_s.unk0[0].unk10[D_801285B0_s.unk0[0].unk29], arg0, arg1, arg2, sp30, arg3) != 0) {
+            return 1;
+        }
+    }
+    if (D_801285B0_u8(0x77)) {
+        return _gcmapsects_entrypoint_21(&D_801285B0, arg0, arg1, arg2, arg3);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BEF00.s")
 
