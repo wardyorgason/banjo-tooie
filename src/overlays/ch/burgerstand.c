@@ -1,8 +1,11 @@
 #include "ch/burgerstand.h"
 #include "core2/1E691A0.h"
+#include "core2/1EDA900.h"
 #include "core2/1ED8C80.h"
 #include "su/baddiedialog.h"
 #include "su/expression.h"
+
+s32 _chswitch_entrypoint_10(Actor*, s32);
 
 extern f32 D_80800E14_chburgerstand[];
 extern f32 D_80800BC0_chburgerstand[];
@@ -84,4 +87,24 @@ void func_80800A8C_chburgerstand(s32 arg0)
     _chswitch_entrypoint_9(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_80800AB8_chburgerstand.s")
+#else
+// NONMATCHING: return value kept in $v1 then copied to $v0; epilogue branch placement
+s32 func_80800AB8_chburgerstand(Actor* arg0, s32 arg1)
+{
+    s32 ret;
+
+    if (arg1 == 7)
+    {
+        event_sendToActorsOfType(0x32F, 7, 0);
+        event_sendToActorsOfType(0x32B, 0xA, 0);
+        ret = 1;
+    }
+    else
+    {
+        ret = _chswitch_entrypoint_10(arg0, arg1);
+    }
+    return ret;
+}
+#endif
