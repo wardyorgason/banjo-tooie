@@ -53,6 +53,16 @@ extern Unk808010F0 D_808010F0_chprisonbits[];
 s32 flag_getMultipleValue(s32, s32);
 void flag_setMultipleValue(s32, s32, s32);
 s32 rand_iBounded(s32, s32);
+void func_80800CC4_chprisonbits(Actor*, s32, s32);
+s32 _suexpression_entrypoint_7(Actor*, u32, s16);
+void _suexpression_entrypoint_12(void*, f32, f32);
+void _suexpression_entrypoint_14(void*, f32, f32);
+s32 _susubgame_entrypoint_3(Actor*, void*, s32, u32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void _gcdialogcamera_entrypoint_5(f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+f32 func_8010CD28(Actor*);
+void _suexpression_entrypoint_8(Actor*, u32);
 
 extern ActorData D_80800F78_chprisonbits;
 ActorData* chprisonbits_entrypoint_0()
