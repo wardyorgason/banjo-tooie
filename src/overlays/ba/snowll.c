@@ -86,7 +86,12 @@ f32 basnowball_entrypoint_4(PlayerState* arg0)
     return ((BaSnowballPlayer*)arg0)->unk110->unk1C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_5.s")
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+
+f32 basnowball_entrypoint_5(void)
+{
+    return ml_map_f((f32)player_getCurrentHealth(), 1.0f, 5.0f, 0.0f, 1.0f);
+}
 
 s32 basnowball_entrypoint_6()
 {
