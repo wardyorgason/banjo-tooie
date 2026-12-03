@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core1/mlmtx.h"
 
 extern void func_800ADFE0(s16);
 extern void* actor_getAdditionalMem(Actor*, u32);
@@ -22,6 +23,12 @@ extern void ml_vec3f_apply_scale(f32*, f32);
 extern void ml_vec3f_add(f32*, f32*);
 extern void ml_vec3f_copy(f32*, f32*);
 extern void func_800EF5A0(f32*, f32*, f32, f32, f32);
+extern void func_800AE290(s16, s32, s32);
+extern MtxF* func_800ADE50(void*, s32, s32);
+extern void mlMtxSet(MtxF*);
+extern void mlMtxRotatePYR(f32, f32, f32);
+extern void mlMtxGet(MtxF*);
+extern void func_800F2C1C(MtxF*, f32*);
 
 void func_80800000_chnewfreezy()
 {
@@ -62,7 +69,48 @@ void func_808000AC_chnewfreezy(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800824_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800974_chnewfreezy.s")
+#else
+// NONMATCHING: frame 152 vs 168, mtx temp slot, $f20/$f22 pairing, temp regs
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 pad18[0x48];
+} NfVec;
+
+void func_80800974_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    MtxF mtx;
+    NfVec* p;
+    s32 model;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800AE290(arg0->unk0->unk10, arg1, func_800DF324());
+    model = func_800AE080(arg0->unk0->unk10);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            mlMtxSet(func_800ADE50((void*)model, arg1, (s32)_dbskeleton_entrypoint_4(arg1, i)));
+            mlMtxRotatePYR(arg0->rotation[0], arg0->rotation[1], arg0->rotation[2]);
+            mlMtxGet(&mtx);
+            func_800F2C1C(&mtx, &p->unkC);
+            p->unk14 = -p->unkC;
+            p->unkC = 0.0f;
+            p->unk10 -= 90.0f;
+            i++;
+            p++;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800AA4_chnewfreezy.s")
 
