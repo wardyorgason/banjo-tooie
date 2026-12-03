@@ -16,6 +16,22 @@ extern u8 D_808027E8_chstatueboss[];
 extern s32 D_80802790_chstatueboss[];
 extern s32 D_808027F8_chstatueboss[];
 extern s32 D_80802850_chstatueboss[];
+
+typedef struct {
+    /* 0x00 */ s16 unk0[6];
+} Unk808025C0_chstatueboss;
+
+extern Unk808025C0_chstatueboss D_808025C0_chstatueboss[];
+extern f32 D_80802630_chstatueboss[];
+extern f32 D_80802644_chstatueboss[];
+extern f32 D_8080264C_chstatueboss[];
+extern s32 D_80802668_chstatueboss[];
+
+s32 func_80801694_chstatueboss(Actor*);
+s32 func_80103AA0(Unk80132ED0*);
+s32 func_800AE0E8(s16);
+s32 func_800B2824(s32);
+s32 func_800B1F8C(s32, f32*, s32, f32, s32, s32, f32*, f32, s32, s32);
 ActorData* chstatueboss_entrypoint_0()
 {
     return &D_80802748_chstatueboss;
@@ -50,7 +66,31 @@ s16 func_808011A0_chstatueboss(s32 arg0)
     return D_808027D4_chstatueboss[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808011B4_chstatueboss.s")
+#else
+// NONMATCHING: registers ($a0/$v1 swapped), the +0x70 store is emitted before
+// the pointer increment instead of in its delay slot
+void func_808011B4_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    f32* t;
+    f32* s;
+    s32 i;
+
+    i = *(s16*)(mem + 0x84);
+    if (i < 5) {
+        t = &D_80802630_chstatueboss[i];
+        s = (f32*)(mem + i * 4) + 0x1C;
+        do {
+            *s += time_getDelta() * *t;
+            *s = ml_normalizeAngle_f(*s);
+            t++;
+            s++;
+        } while (t < D_80802644_chstatueboss);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080124C_chstatueboss.s")
 
