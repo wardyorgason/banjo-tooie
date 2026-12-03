@@ -250,7 +250,33 @@ void func_800EBD2C(Unk80132ED0* arg0, s32* arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD78.s")
+typedef struct {
+	Unk80132ED0 e[25][8];
+	u8 bits[0x19];
+} UnkED0Pool2;
+
+Unk80132ED0* func_800EBD78(void)
+{
+	s32 i;
+	s32 j;
+	s32 mask;
+	s32 b;
+
+	for (i = 0; i < 0x19 && ((UnkED0Pool2*)D_80132ED0)->bits[i] == 0xFF; i++) {
+	}
+	if (i == 0x19) {
+		return NULL;
+	}
+	b = ((UnkED0Pool2*)D_80132ED0)->bits[i];
+	mask = 0x80;
+	j = 0;
+	while (b & mask) {
+		mask >>= 1;
+		j++;
+	}
+	((UnkED0Pool2*)D_80132ED0)->bits[i] = b | mask;
+	return &((UnkED0Pool2*)D_80132ED0)->e[i][j];
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE24.s")
