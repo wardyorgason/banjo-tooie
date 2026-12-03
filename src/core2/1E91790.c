@@ -1,6 +1,7 @@
 #include "core2/1E91790.h"
 
 
+extern s8 D_8011A630;
 extern s8 D_8011A668;
 extern s8 D_801282C5;
 extern u8 D_801282C6;
@@ -9,6 +10,7 @@ extern s32 D_801282D0;
 s32 func_800D35D0(s32, s32);
 s32 func_800D3574(s32);
 s32 func_800D35BC(s32);
+s32 func_800D3724(s32);
 
 typedef struct {
 	/* 0x0 */ void* ptr;
@@ -47,7 +49,53 @@ void func_800B7EA0(s32 arg0, s32 arg1)
 	D_801282C0.unkB = sp34;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B7F14.s")
+#else
+// NONMATCHING: identical instruction multiset; only instruction order (scheduling) and register allocation differ
+void func_800B7F14(GraphicsBuffers* arg0)
+{
+	Gfx* p;
+
+	p = arg0->gfx++;
+	p->words.w0 = 0xDE000000;
+	p->words.w1 = (u32)(&D_8011A630 - 0x80000000);
+	p = arg0->gfx++;
+	p->words.w0 = 0xE3001201;
+	if (D_801282C0.font == 1) {
+		p->words.w1 = 0x2000;
+	} else {
+		p->words.w1 = 0;
+	}
+	p = arg0->gfx++;
+	p->words.w0 = 0xFA000000;
+	p->words.w1 = (D_801282C0.red << 24) | (D_801282C0.green << 16) | (D_801282C0.blue << 8) | D_801282C0.alpha;
+	if (D_801282C0.pattern != 0) {
+		p = arg0->gfx++;
+		p->words.w1 = 0x100000;
+		p->words.w0 = 0xE3000A01;
+		p = arg0->gfx++;
+		p->words.w0 = 0xFC117E03;
+		p->words.w1 = 0xFF0FF3FF;
+		p = arg0->gfx++;
+		p->words.w0 = 0xE200001C;
+		p->words.w1 = 0x0C184A40;
+		func_800B7EA0((s32)arg0, D_801282C0.pattern + 0xC24);
+	} else {
+		p = arg0->gfx++;
+		p->words.w1 = 0;
+		p->words.w0 = 0xE3000A01;
+		p = arg0->gfx++;
+		p->words.w1 = 0xFF2FFFFF;
+		p->words.w0 = 0xFC119623;
+		p = arg0->gfx++;
+		p->words.w1 = 0x0504A40;
+		p->words.w0 = 0xE200001C;
+	}
+	D_801282C0.unk5 = 1;
+	D_801282C0.unkC = func_800D3724(D_801282C0.font);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B80D0.s")
