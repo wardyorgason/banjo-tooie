@@ -11,10 +11,27 @@ void func_8080000C_chappearfx(s32 arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/func_80800014_chappearfx.s")
 
 typedef struct {
-    u8 pad0[0xD];
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    f32 unkC;
+    f32 unk10;
+} AppearFxEntry;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 pad4[4];
+    s16 unk8;
+    s16 unkA;
+    u8 padC;
     u8 unkD;
     u8 padE[6];
-    u8 unk14[1];
+    u8 unk14[8];
+    AppearFxEntry entries[1];
 } AppearFxMem;
 
 void *actor_getAdditionalMem(Actor *, u32);
@@ -48,7 +65,32 @@ s32 func_80800360_chappearfx(Actor *arg0, s32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/func_808003A0_chappearfx.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/func_80800554_chappearfx.s")
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+int rand_percentChance(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+
+void func_80800554_chappearfx(Actor *arg0)
+{
+    AppearFxMem *mem;
+    AppearFxEntry *e;
+    f32 t;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk0 < mem->unk2) {
+        e = &mem->entries[mem->unk0];
+        e->unk6 = rand_fBounded(0.0f, 359.0f);
+        e->unk0 = rand_iBounded(0xFA, 0x15E);
+        t = ml_map_f(mem->unk8 - mem->unkA, 0.0f, 500.0f, 30.0f, 350.0f);
+        e->unk2 = rand_fBounded(0.8f, 1.2f) * t;
+        e->unk8 = mem->unkA;
+        e->unk4 = rand_percentChance(0.5f);
+        e->unk10 = rand_fBounded(0.8f, 1.4f);
+        e->unkC = rand_fBounded(0.0f, 360.0f);
+        e->unkA = rand_iBounded(-200, 200);
+        mem->unk0++;
+    }
+}
 
 void chappearfx_entrypoint_1(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
