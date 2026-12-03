@@ -30,6 +30,14 @@ void func_80111B8C(PlayerState *, f32, f32);
 s32 func_800D5424(s32);
 void ml_vec3f_clear(f32 vec[3]);
 void ncbaspline_entrypoint_7(PlayerState *, s32);
+f32 func_800C82CC(void *, f32 *);
+void func_800C7A68(void *, f32, f32 *);
+f32 func_800C7B28(void *, f32, f32, s32);
+void func_800F018C(f32 *, f32 *, f32 *, f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_set_length(f32 vec[3], f32 target_length);
+void ml_vec3f_sum(f32 dst[3], f32 a[3], f32 b[3]);
+f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
 
 s32 ncbaspline_entrypoint_0() 
 {
@@ -79,7 +87,33 @@ void func_80800130_ncbaspline(PlayerState *arg0, f32 arg1[3]) {
     func_801124D0(arg0, sp1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_8080017C_ncbaspline.s")
+f32 func_8080017C_ncbaspline(PlayerState *arg0, void *arg1, f32 *arg2, f32 *arg3) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 t;
+
+    t = func_800C82CC(arg1, arg2);
+    if (t == 0.0f || t == 1.0f) {
+        func_800C7A68(arg1, t, sp40);
+        if (t == 0.0f) {
+            func_800C7A68(arg1, t + 0.001f, sp34);
+        } else {
+            func_800C7A68(arg1, t - 0.001f, sp34);
+        }
+        ml_getdiff_vec3f(sp28, sp34, sp40);
+        ml_vec3f_set_length(sp28, 400.0f);
+        ml_vec3f_sum(sp34, sp28, sp40);
+        func_800F018C(sp4C, sp40, sp34, arg2);
+        return ml_vec3f_distance(sp4C, arg3);
+    }
+    func_800C7A68(arg1, t, sp4C);
+    if (t < SPLINE(arg0)->unk8) {
+        return func_800C7B28(arg1, t, SPLINE(arg0)->unk8, 15);
+    }
+    return func_800C7B28(arg1, SPLINE(arg0)->unk8, t, 15);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_80800318_ncbaspline.s")
 
