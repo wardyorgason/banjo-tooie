@@ -30,6 +30,19 @@ void _subaddiemulti_entrypoint_1(s32, s32);
 s32 _subaddiemulti_entrypoint_2();
 void _subaddiefade_entrypoint_5();
 void _gcfrontend_entrypoint_10();
+s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+void ml_vec3s_copy(s16*, s16*);
+void func_80108B04(Actor*, u32);
+void flag_setValueTrue(s32);
+s16 func_800D211C(s32);
+void func_80800C9C_chhoopswoop(Actor*, s32, s32);
+void func_80801DCC_chhoopswoop(Actor*);
+s32 func_80800C04_chhoopswoop(Actor*, s32, s32);
+void func_808013F8_chhoopswoop(Actor*);
+void func_80801130_chhoopswoop(Actor*);
+void func_808004BC_chhoopswoop(Actor*);
+void func_808007A4_chhoopswoop(Actor*);
+void func_80801838_chhoopswoop(Actor*);
 extern s32 D_80801F98_chhoopswoop;
 extern s32 D_80801FB0_chhoopswoop;
 extern s32 D_80801FDC_chhoopswoop;
@@ -64,7 +77,41 @@ void func_80800024_chhoopswoop(Actor* arg0)
     _susubgame_entrypoint_11(0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800094_chhoopswoop.s")
+#else
+// NONMATCHING: register allocation, scheduling and one extra count spill only
+void func_80800094_chhoopswoop(Actor* arg0)
+{
+    Prop* props[0x64];
+    u8* mem;
+    u8* p;
+    s16* pos;
+    Prop** pp;
+    s32 i;
+    s32 n;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = _gccubesearch_entrypoint_9(0x154, props, 0x64);
+    *(s32*)mem = n;
+    if (n > 0) {
+        p = mem;
+        pos = (s16*)(mem + 0x16);
+        pp = props;
+        i = 0;
+        do {
+            ml_vec3s_copy(pos, (*pp)->position);
+            *(f32*)(p + 0x1C) = 0.0f;
+            *(s16*)(p + 0x14) = ((*pp)->FlagOrRotation << 1) | (*(s16*)(p + 0x14) & 1);
+            *(u8*)(p + 0x15) &= 0xFE;
+            i++;
+            p += 0xC;
+            pos += 6;
+            pp++;
+        } while (i < n);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_8080016C_chhoopswoop.s")
 
@@ -92,7 +139,23 @@ void func_80800620_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800C04_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800C9C_chhoopswoop.s")
+void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg2) {
+        case 1:
+            func_80108B04(arg0, 1);
+            flag_setValueTrue(3);
+            break;
+        case 2:
+            func_80108B04(arg0, 2);
+            flag_setValueTrue(2);
+            break;
+        case 3:
+            flag_setValueTrue(1);
+            arg0->unk3C = NULL;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800D28_chhoopswoop.s")
 
