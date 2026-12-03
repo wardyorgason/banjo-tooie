@@ -1,8 +1,77 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800000_gcdialogexec.s")
+typedef struct {
+    /* 0x000 */ u8 pad0[0x118];
+    /* 0x118 */ s16 unk118[2];
+    /* 0x11C */ u8 unk11C_6 : 2;
+    /* 0x11C */ u8 pad11C_0 : 6;
+    /* 0x11D */ u8 unk11D_6 : 2;
+    /* 0x11D */ u8 pad11D_0 : 6;
+    /* 0x11E */ u8 pad11E[2];
+    /* 0x120 */ s32 unk120[2];
+    /* 0x128 */ s32 unk128;
+    /* 0x12C */ s32 unk12C;
+    /* 0x130 */ u8 pad130[0x2A];
+    /* 0x15A */ s16 unk15A;
+    /* 0x15C */ u8 pad15C;
+    /* 0x15D */ u8 unk15D;
+    /* 0x15E */ u8 unk15E_7 : 1;
+    /* 0x15E */ u8 unk15E_6 : 1;
+    /* 0x15E */ u8 unk15E_5 : 1;
+    /* 0x15E */ u8 unk15E_4 : 1;
+    /* 0x15E */ u8 unk15E_3 : 1;
+    /* 0x15E */ u8 unk15E_0 : 3;
+    /* 0x15F */ u8 pad15F[3];
+    /* 0x162 */ s16 unk162;
+    /* 0x164 */ u8 pad164[2];
+    /* 0x166 */ s8 unk166;
+    /* 0x167 */ u8 unk167;
+    /* 0x168 */ Unk80132ED0* unk168;
+    /* 0x16C */ s32 unk16C;
+    /* 0x170 */ s32 unk170;
+    /* 0x174 */ s32 unk174;
+    /* 0x178 */ s32 unk178;
+} GcDialogExec;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_8080002C_gcdialogexec.s")
+s32 _gczoombox_entrypoint_0(s32);
+s32 _gldialog_entrypoint_1(void);
+u32 gcdialogexec_entrypoint_0(s32*, u32, u32, f32*, Unk80132ED0*, s32, s32, s32, s32);
+void func_808000A0_gcdialogexec(GcDialogExec*);
+void func_8080002C_gcdialogexec(GcDialogExec*);
+void func_808011A4_gcdialogexec(GcDialogExec*, s32, s32, s32, s32, s32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800000_gcdialogexec.s")
+#else
+// NONMATCHING: sltiu goes to $t8 with an extra move instead of straight into $v1
+s32 func_80800000_gcdialogexec(Unk80132ED0* arg0, s32 arg1)
+{
+    s32 ret;
+    u32 x;
+
+    if (arg1 == -1) {
+        ret = 0;
+    } else {
+        x = (u32)*(u16*)((u8*)arg0 + 0x12) >> 1;
+        ret = (arg1 ^ x) < 1;
+    }
+    return ret;
+}
+#endif
+
+void func_8080002C_gcdialogexec(GcDialogExec* arg0)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        _gczoombox_entrypoint_0(arg0->unk120[i]);
+        arg0->unk120[i] = 0;
+    }
+    if (arg0->unk12C != 0) {
+        _gczoombox_entrypoint_0(arg0->unk12C);
+        arg0->unk12C = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808000A0_gcdialogexec.s")
 
@@ -26,9 +95,15 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800F60_gcdialogexec.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801008_gcdialogexec.s")
+s32 func_80801008_gcdialogexec(s32 arg0)
+{
+    return arg0 ? 0x1C : 0xC8;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801020_gcdialogexec.s")
+s32 func_80801020_gcdialogexec(s32 arg0)
+{
+    return arg0 ? 1 : 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801038_gcdialogexec.s")
 
@@ -42,9 +117,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_3.s")
+s32 gcdialogexec_entrypoint_3(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    gcdialogexec_entrypoint_0((s32*)arg0, arg1 + 0xE06, 0x44, NULL, NULL, 0, 0, arg5, 0);
+    func_808011A4_gcdialogexec(arg0, arg3, arg4, arg2, 0, 0);
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_4.s")
+void gcdialogexec_entrypoint_4(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    func_808011A4_gcdialogexec(arg0, arg1, arg2, arg3, arg4, arg5);
+}
 
 void gcdialogexec_entrypoint_5()
 {
