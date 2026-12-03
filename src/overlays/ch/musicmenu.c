@@ -1,4 +1,7 @@
 #include "common.h"
+#include "gc/newoption.h"
+
+void func_80800714_chmusicmenu(Actor* arg0);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800000_chmusicmenu.s")
 
@@ -30,7 +33,13 @@ s32 func_808000B4_chmusicmenu(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800DA4_chmusicmenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800F50_chmusicmenu.s")
+void func_80800F50_chmusicmenu(Actor* arg0)
+{
+    func_80800714_chmusicmenu(arg0);
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 1 || ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 2) {
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800F98_chmusicmenu.s")
 
