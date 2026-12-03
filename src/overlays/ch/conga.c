@@ -141,8 +141,6 @@ s32 func_808004BC_chconga(Actor* arg0, s32 arg1)
 
 void func_80800538_chconga(Actor* arg0)
 {
-    s16* sp20;
-
     if (flag_getValue(0x4A) && character_includedInTransformMask(character_getActiveIndex(), 1)) {
         D_808006FE_chconga = func_808004BC_chconga(arg0, 0x1101);
     } else {
