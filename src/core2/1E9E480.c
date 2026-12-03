@@ -30,6 +30,8 @@ f32* func_800A8984(s32);
 s32 func_800A89A0(s32);
 s32 func_800A8AD4(s32);
 f32 func_80015D14(s32);
+f32 func_800139F8(f32);
+f32 func_80013B7C(f32, f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4B90.s")
@@ -90,7 +92,18 @@ f32 func_800C5190(s32 arg0)
     return D_8012AA04[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C51A4.s")
+void func_800C51A4(s32 arg0, f32 arg1)
+{
+    D_8012AA04[arg0] = arg1;
+    if (arg1 != 1.0f)
+    {
+        func_800C5094(arg0, 2.0f * func_80013B7C(func_800139F8(0.5f * func_800C517C(arg0)), arg1));
+    }
+    else
+    {
+        func_800C5094(arg0, func_800C517C(arg0));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C524C.s")
 
