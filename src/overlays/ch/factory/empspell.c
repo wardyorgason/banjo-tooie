@@ -81,7 +81,30 @@ void chfactoryempspell_entrypoint_0(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801844_chfactoryempspell.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801AB4_chfactoryempspell.s")
+typedef struct {
+    /* 0x0 */ u8 pad0[8];
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 pad9[3];
+    /* 0xC */ s32 unkC;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 pad11[3];
+} EmpSpell3;
+
+void func_80801AB4_chfactoryempspell(Actor* arg0)
+{
+    EmpSpell3* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < 3; i++)
+    {
+        if (mem[i].unkC != 0) {
+            func_800C8B84(mem[i].unkC);
+        }
+        mem[i].unk8 = _subaddieaudioloop_entrypoint_3(mem[i].unk8);
+        mem[i].unk10 &= 0xFF01;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801B2C_chfactoryempspell.s")
 
