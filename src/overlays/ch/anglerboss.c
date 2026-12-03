@@ -278,7 +278,23 @@ s32 func_808025AC_changlerboss(Actor *arg0)
     }
     return ret;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808025EC_changlerboss.s")
+#else
+// NONMATCHING: only the spill slot of `mem` differs (52(sp) vs 48(sp)); same frame size and instructions
+void func_808025EC_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 6; i++) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, D_80803054_changlerboss[i],
+            (f32 *)(mem + 0x3C + i * 12));
+    }
+    _subaddieskeleton_entrypoint_2(arg0->unk0, 0xC, (f32 *)(mem + 0x84));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802680_changlerboss.s")
 
