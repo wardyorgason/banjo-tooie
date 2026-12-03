@@ -83,13 +83,36 @@ typedef struct {
 } ChQuizEntry8;
 
 extern ChQuizEntry8 D_808070E4_chquiz[];
+typedef struct {
+    s32 unk0;
+    u8 pad4[0x14];
+} ChQuizTable0;
+extern ChQuizTable0 D_80807000_chquiz[];
 extern ChQuizEntry D_80807004_chquiz[];
 extern ChQuizEntry D_80807008_chquiz[];
 extern ChQuizEntry D_8080700C_chquiz[];
 extern ChQuizEntry D_80807010_chquiz[];
 extern ChQuizEntry D_80807014_chquiz[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800000_chquiz.s")
+#else
+// NONMATCHING: branch delay-slot filling and register choice only
+s32 func_80800000_chquiz(s32 arg0) {
+    s32 v;
+
+    if (arg0 == 2) {
+        if (bs_getDragonKazooieState()) {
+            return 0x838;
+        } else {
+            v = D_80807000_chquiz[arg0].unk0;
+        }
+    } else {
+        v = D_80807000_chquiz[arg0].unk0;
+    }
+    return v;
+}
+#endif
 
 f32 func_80800070_chquiz(s32 arg0) {
     return D_80807004_chquiz[arg0].v.f;
