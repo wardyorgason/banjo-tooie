@@ -1,11 +1,29 @@
 #include "common.h"
 #include "core1/1E32FE0.h"
+#include "core1/heap.h"
 
 void func_800A56A4(void);
 u32 func_800A57EC(s32 arg0);
 void heap_free(void *mem);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/cadbmgrDll_entrypoint_0.s")
+void cadbmgrDll_entrypoint_0(void **arg0, s32 arg1) {
+    s32 a;
+    s32 b;
+
+    *arg0 = heap_alloc(arg1 * 2 + 0x40);
+    for (a = 2, b = 4; b != 0x24; a += 8, b += 0x10) {
+        *(s16 *)((u8 *)*arg0 + a + 0x1E) = 0;
+        *(s32 *)((u8 *)*arg0 + b - 4) = 0;
+        *(s16 *)((u8 *)*arg0 + a + 0x20) = 0;
+        *(s32 *)((u8 *)*arg0 + b) = 0;
+        *(s16 *)((u8 *)*arg0 + a + 0x22) = 0;
+        *(s32 *)((u8 *)*arg0 + b + 4) = 0;
+        *(s16 *)((u8 *)*arg0 + a + 0x24) = 0;
+        *(s32 *)((u8 *)*arg0 + b + 8) = 0;
+    }
+    *(s32 *)((u8 *)*arg0 + 0x38) = arg1;
+    func_800A56A4();
+}
 
 void cadbmgrDll_entrypoint_1(void *arg0) {
     func_800A56A4();
