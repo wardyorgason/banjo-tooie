@@ -127,7 +127,19 @@ s32 func_80802550_sucoaster(void *arg0, void *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802594_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080264C_sucoaster.s")
+s32 func_80802760_sucoaster(void *);
+f32 func_8010CD50(Actor *, u32);
+
+f32 func_8080264C_sucoaster(Actor *arg0, void *arg1)
+{
+    s32 idx;
+
+    idx = func_80802760_sucoaster(arg1);
+    if (idx == -1) {
+        return arg0->rotation[1];
+    }
+    return func_8010CD50(arg0, idx);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802690_sucoaster.s")
 
