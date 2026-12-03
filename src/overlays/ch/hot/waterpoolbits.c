@@ -156,7 +156,35 @@ void func_80800528_chhotwaterpoolbits(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/chhotwaterpoolbits_entrypoint_4.s")
+typedef struct {
+    u8 unk0[2];
+    s16 unk2;
+    u8 unk4[8];
+    u8 unkC[4];
+} UnkWaterpoolColor;
+
+void chhotwaterpoolbits_entrypoint_4(s32 arg0, UnkWaterpoolColor *arg1, UnkWaterpoolColor *arg2, s32 arg3, Unk80132ED0 *arg4)
+{
+    UnkWaterpoolColor *end;
+    Actor *actor;
+    u8 t0;
+    s16 t1;
+    s32 i;
+
+    actor = func_80106790(arg4);
+    t0 = (u8)(u32)((f32*)actor->actorData)[0];
+    t1 = (s16)(s32)((f32*)actor->actorData)[1];
+    end = arg2 + arg3;
+    while (arg2 < end) {
+        for (i = 0; i < 3; i++) {
+            arg2->unkC[i] = (s32)(arg1->unkC[i] * ((u32*)actor->actorData)[i + 4]) >> 8;
+        }
+        arg2->unkC[3] = t0;
+        arg1++;
+        arg2->unk2 = arg1[-1].unk2 + t1;
+        arg2++;
+    }
+}
 
 void func_808006BC_chhotwaterpoolbits(Actor *arg0)
 {
