@@ -18,6 +18,19 @@ void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 f32 ml_max_f(f32, f32);
 f32 func_800F15F8(f32, f32, f32);
 f32 func_80107C00(void);
+s32 _suexpression_entrypoint_1(u8);
+s32 _suexpression_entrypoint_7(Actor *, u32, s16);
+void _suexpression_entrypoint_12(void *, f32, f32);
+void _suexpression_entrypoint_17(s32, s32);
+s32 func_8010C500(Actor *);
+s32 _suchase_entrypoint_1(Actor *);
+
+typedef struct {
+    u8 pad0[0x10];
+    u32 pad10 : 12;
+    u32 unk10_19 : 1;
+    u32 pad10b : 19;
+} FlyMem2;
 
 typedef struct {
     u8 pad0[0x24];
@@ -115,7 +128,29 @@ void func_80801A80_sucoasterfly(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801AB0_sucoasterfly.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801B90_sucoasterfly.s")
+s32 func_80801B90_sucoasterfly(Actor *arg0)
+{
+    s32 ret;
+
+    ret = 0;
+    if (arg0->unk64_29)
+    {
+        return 0;
+    }
+    if (!func_8010C500(arg0))
+    {
+        ret = 1;
+    }
+    if (!ret && !_suchase_entrypoint_1(arg0))
+    {
+        ret++;
+    }
+    if (ret)
+    {
+        func_808014AC_sucoasterfly(arg0, ((FlyMem2 *)actor_getAdditionalMem(arg0, 0))->unk10_19 ? 7 : 1);
+    }
+    return ret;
+}
 
 void func_80801C44_sucoasterfly(Actor *arg0, s32 arg1)
 {
@@ -170,7 +205,19 @@ s32 func_80801FE4_sucoasterfly(Actor *arg0, f32 *arg1, f32 arg2, f32 arg3)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80802080_sucoasterfly.s")
+void func_80802080_sucoasterfly(Actor *arg0)
+{
+    s32 pad;
+    FlyDataEntry *data;
+
+    data = _sucoasterflydata_entrypoint_1(((FlyMem *)actor_getAdditionalMem(arg0, 0))->unk11_4);
+    if (actor_getAdditionalMem(arg0, 1) == NULL && _suexpression_entrypoint_1(data->unk2))
+    {
+        _suexpression_entrypoint_7(arg0, 1, data->unk2);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 50.0f, 40.0f);
+        _suexpression_entrypoint_17((s32)actor_getAdditionalMem(arg0, 1), 2000);
+    }
+}
 
 void func_80802128_sucoasterfly(Actor* arg0) 
 {
