@@ -9,6 +9,7 @@ void func_80102424(Actor*, s32);
 s32 func_80104130(void);
 s32 func_801072A8(Actor*);
 s32 func_8010A430(Actor*);
+s32 func_80105010();
 s32 func_800B53A4(s32);
 void func_800BA670(s32, s32);
 void func_800BABB8(s32, f32*, f32*, f32, s32*);
@@ -21,7 +22,6 @@ s32 actor_disableCollision(Actor*);
 void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
 void func_808004FC_chwallsnakebaddy(Actor*, s32);
-void _chbaddiesetup_entrypoint_10();
 
 extern s32 D_80800720_chwallsnakebaddy[];
 extern s32 D_80800750_chwallsnakebaddy[];
