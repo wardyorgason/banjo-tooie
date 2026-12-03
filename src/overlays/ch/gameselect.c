@@ -36,6 +36,11 @@ s32 func_800D04A0(s32, s32);
 s32 func_808037C0_chgameselect(s32);
 extern u8 D_8080841C_chgameselect[];
 
+/* ds3 unit: callees needed by this unit's functions */
+void func_80803678_chgameselect(void);
+void func_808036B8_chgameselect(void);
+s32 func_80803DCC_chgameselect(s32);
+
 /* ds4 unit prototypes */
 typedef struct {
     u8 pad0[0x28];
@@ -314,7 +319,32 @@ void func_80800440_chgameselect(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800478_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808005D4_chgameselect.s")
+#else
+// NONMATCHING: constant 1 in $at instead of $v1; state byte read into v0 instead of a0
+void func_808005D4_chgameselect(Actor* arg0, s32 arg1)
+{
+    arg0->unk79_4 = arg1;
+    switch (arg0->unk70_10) {
+    case 1:
+    case 9:
+        switch (arg0->unk79_4) {
+        case 0:
+        case 1:
+        case 2:
+            func_80803678_chgameselect();
+            break;
+        default:
+            func_808036B8_chgameselect();
+            break;
+        }
+        func_80802640_chgameselect(arg0->actorData[5], D_80807DB0_chgameselect[arg0->unk79_4].unk0, 0);
+        func_808026C8_chgameselect(arg0->actorData[5], func_80803DCC_chgameselect(arg0->unk79_4));
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808006A0_chgameselect.s")
 
