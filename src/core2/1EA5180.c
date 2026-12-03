@@ -3,6 +3,28 @@
 extern s32 D_8012AE80;
 extern u8 D_8012AE98[];
 
+typedef struct {
+    u8 pad0[0x14];
+    s32 unk14;
+    u8 pad1[4];
+} Unk1C;
+
+extern Unk1C *D_8012AE8C;
+extern Unk1C *D_8012AE94;
+
+typedef struct {
+    u32 unk0;
+    u8 pad[24];
+} Unk84a;
+
+typedef struct {
+    u8 pad0[3];
+    u8 unk3;
+    u8 pad1[24];
+} Unk84b;
+
+extern Unk84a *D_8012AE84;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB890.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB8BC.s")
@@ -70,9 +92,21 @@ void func_800CBB70(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBB80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBBC0.s")
+s32 func_800CBBC0(s32 arg0)
+{
+    Unk1C *p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBBE0.s")
+    p = &D_8012AE8C[arg0];
+    return p->unk14;
+}
+
+s32 func_800CBBE0(s32 arg0)
+{
+    Unk1C *p;
+
+    p = &D_8012AE94[arg0];
+    return p->unk14;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBC00.s")
 
@@ -93,9 +127,31 @@ s32 func_800CC5E8()
     return D_8012AE80;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC5F4.s")
+#else
+// NONMATCHING: register allocation only (addu v1 vs addu t8; srl target t8 vs t9)
+s32 func_800CC5F4(s32 arg0)
+{
+    Unk84a *p;
 
+    p = &D_8012AE84[arg0];
+    return p->unk0 >> 9;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC61C.s")
+#else
+// NONMATCHING: register allocation only (base in v1 vs t8; global in t6 vs t7)
+u8 func_800CC61C(s32 arg0)
+{
+    Unk84b *p;
+
+    p = &((Unk84b *)D_8012AE84)[arg0];
+    return p->unk3;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC63C.s")
 
