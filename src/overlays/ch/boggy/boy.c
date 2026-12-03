@@ -4,6 +4,7 @@
 #include "core2/1EB3750.h"
 #include "core2/1EB2840.h"
 #include "core2/1EDED00.h"
+#include "core2/1EDA900.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EE27C0.h"
 #include "su/expression.h"
@@ -83,7 +84,47 @@ void func_8080000C_chboggyboy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_80800570_chboggyboy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_808006C4_chboggyboy.s")
+#else
+// NONMATCHING: register choice (a1 kept in a3), instruction order and delay-slot fill only
+void func_808006C4_chboggyboy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    BoggyBoyExtra* mem;
+    s32 res;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x108A:
+            flag_setValueTrue(FLAG_08C_PROGRESS_WW_MOGGY_RETURNED);
+            event_sendToActorsOfType(0x13F, 0x23, 0);
+            func_80102424(arg0, 5);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            func_808009F4_chboggyboy(arg0);
+            break;
+        case 0x1098:
+        case 0x1099:
+            mem->unk16_5 = 0;
+            break;
+        default:
+            res = _subaddiedialog_entrypoint_9(arg0, arg2, (s32)&D_80800C00_chboggyboy, 3);
+            switch (res) {
+                case 1:
+                    actor_enableCollision(arg0);
+                    mem->unk16_6 = 1;
+                case 2:
+                    func_80102924(arg0, arg0->rotation[1] + 180.0f);
+                    func_80102424(arg0, 3);
+                    mem->unk14 = 0;
+                    break;
+                default:
+                    func_80102424(arg0, 1);
+                    break;
+            }
+            break;
+    }
+}
+#endif
 
 void func_80800AD0_chboggyboy(Actor* arg0);
 
