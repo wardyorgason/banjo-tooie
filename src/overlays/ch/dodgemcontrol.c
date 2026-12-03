@@ -39,8 +39,16 @@ extern s32 func_800D395C();
 extern void _chintrotext_entrypoint_1(s32, s32, s32, s32);
 extern void _chintrotext_entrypoint_2(s32);
 extern void func_80018820(s32, f32, f32);
+extern s32 func_800B53A4(s32);
+extern void func_80103DFC(Actor *, f32 *);
+extern s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+extern void func_800BA3FC(s32, s32);
+extern void func_800BA22C(s32, s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
+extern s32 D_80804E78_chdodgemcontrol[];
+extern s32 D_80804EA4_chdodgemcontrol[];
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
 extern DodgemF32x12 D_80804E28_chdodgemcontrol;
 extern DodgemF32x4 D_80804E18_chdodgemcontrol;
@@ -223,7 +231,18 @@ void func_80801A3C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A8C_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801B94_chdodgemcontrol.s")
+void func_80801B94_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    s32 sp2C;
+    f32 sp20[3];
+
+    sp2C = func_800B53A4(0xC);
+    func_80103DFC(arg0, sp20);
+    func_800BABB8(sp2C, sp20, sp20, 1.0f, D_80804E78_chdodgemcontrol);
+    func_800BA3FC(sp2C, arg1);
+    func_800BA22C(sp2C, 0xC);
+    _subaddieaudioquick_entrypoint_2(arg0, sp20, D_80804EA4_chdodgemcontrol);
+}
 
 void _subaddiefade_entrypoint_5(Actor *);
 
