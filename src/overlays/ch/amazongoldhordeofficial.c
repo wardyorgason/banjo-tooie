@@ -104,4 +104,18 @@ void func_80800E64_chamazongoldhordeofficial(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800F40_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80801060_chamazongoldhordeofficial.s")
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+Actor *func_80108528(s32, f32[3], s32, Actor **);
+f32 func_800F1DCC(f32, f32);
+
+void func_80801060_chamazongoldhordeofficial(Actor *arg0)
+{
+    f32 sp1C[3];
+    Actor *sp18;
+
+    ml_vec3f_getVecFromYaw(sp1C, arg0->rotation[1], 200.0f);
+    ml_vec3f_add(sp1C, arg0->position);
+    sp18 = func_80108528(0x1D9, sp1C, 0, &arg0);
+    sp18->rotation[1] = func_800F1DCC(arg0->rotation[1], 180.0f);
+}
