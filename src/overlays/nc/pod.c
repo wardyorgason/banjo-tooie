@@ -55,15 +55,15 @@ void func_800C51A4(s32, f32);
 s32 func_8010FD88(s32);
 void func_8010FE14(s32, f32 *, f32 *);
 void func_80110928(PlayerState *);
-s32 _ncpoddialog_entrypoint_1(s16);
+s32 _ncpoddialog_entrypoint_1(s16, s32);
 s32 _ncpoddialog_entrypoint_2(void);
 void _ncpoddialog_entrypoint_3(s16);
 s32 _ncpoducam_entrypoint_0(void);
 void _ncpoducam_entrypoint_6(s16);
-s32 _ncpoducam_entrypoint_7(s16);
+s32 _ncpoducam_entrypoint_7(s16, s32);
 s32 _ncpodfixpos_entrypoint_0(void);
 void _ncpodfixpos_entrypoint_1(s16);
-s32 _ncpodfixpos_entrypoint_6(s16);
+s32 _ncpodfixpos_entrypoint_6(s16, s32);
 
 typedef struct {
     u8 pad0[0x18];
@@ -328,7 +328,39 @@ u8 ncpod_entrypoint_13(NcPod *arg0)
     return arg0->unk41;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_14.s")
+void ncpod_entrypoint_14(s16 arg0, s32 arg1)
+{
+    NcPod *pod;
+    s32 ret;
+    s32 unk14;
+
+    pod = (NcPod *)ncpod_entrypoint_2(arg0);
+    ret = 2;
+    switch (pod->unk41) {
+    case 0:
+        break;
+    case 1:
+        ret = _ncpoddialog_entrypoint_1(pod->unk0, arg1);
+        break;
+    case 2:
+        ret = _ncpoducam_entrypoint_7(pod->unk2, arg1);
+        break;
+    case 3:
+        ret = _ncpodfixpos_entrypoint_6(pod->unk4, arg1);
+        break;
+    }
+    if (ret == 4 || !pod->unk40) {
+        return;
+    }
+    unk14 = func_800A940C(pod->unk38);
+    func_8010FE14(arg1, pod->unk18, pod->unk24);
+    func_800C5148(unk14, pod->unk30);
+    if (pod->unk30 == 40.0f && pod->unk34 != 1.0f) {
+        func_800C51A4(unk14, pod->unk34);
+    } else {
+        func_800C51A4(unk14, 1.0f);
+    }
+}
 
 void func_808007D8_ncpod(NcPod *arg0, s32 arg1)
 {
