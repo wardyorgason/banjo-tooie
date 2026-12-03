@@ -42,7 +42,20 @@ void func_80800384_chcrystalbaddie(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_8080038C_chcrystalbaddie.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_808003C4_chcrystalbaddie.s")
+void func_80102424(Actor *, s32);
+f32 rand_fBounded(f32, f32);
+
+void func_808003C4_chcrystalbaddie(Actor *arg0, s32 arg1) {
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        break;
+    case 3:
+        *(f32 *)&arg0->actorData[5] = rand_fBounded(400.0f, 450.0f);
+        *(f32 *)&arg0->actorData[3] = 0.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_80800424_chcrystalbaddie.s")
 
