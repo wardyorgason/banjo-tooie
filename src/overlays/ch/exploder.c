@@ -1,4 +1,10 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EC8070.h"
+#include "core2/1EDCA30.h"
+
+void func_800ADFE0(s16);
+void* func_800B26F0(void*);
 
 extern ActorData D_80801AE0_chexploder;
 ActorData* chexploder_entrypoint_0()
@@ -58,9 +64,15 @@ void func_8080000C_chexploder(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_12.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_13.s")
+void chexploder_entrypoint_13(Actor* arg0, s32 arg1)
+{
+    *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x12) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_14.s")
+void chexploder_entrypoint_14(Actor* arg0, s32 arg1)
+{
+    *(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x10) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_15.s")
 
