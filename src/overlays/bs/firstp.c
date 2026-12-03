@@ -3343,7 +3343,36 @@ BanjoStateId func_808094F4_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809540_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809684_bsfirstp.s")
+#else
+// NONMATCHING: arg0 kept in $s1 in original; compiler spills it to 48(sp)
+void func_80809684_bsfirstp(PlayerState* arg0, s32 arg1)
+{
+    BsFirstP* temp_s0;
+    u8* temp_v0;
+    u8* temp_v1;
+
+    temp_s0 = arg0->firstp;
+    temp_v0 = func_808024B0_bsfirstp();
+    ((u8*)temp_s0)[0x218] = arg1;
+    if (arg1 != 0) {
+        switch (arg1) {
+        case 1:
+            temp_v1 = func_80802560_bsfirstp();
+            break;
+        case 2:
+            temp_v1 = func_80802594_bsfirstp();
+            break;
+        }
+        func_80800290_bsfirstp(arg0, *(s16*)temp_v1, *(f32*)(temp_v1 + 4));
+        *(f32*)((u8*)temp_s0 + 0x21C) = *(f32*)(temp_v1 + 4);
+        *(f32*)((u8*)temp_s0 + 0x220) = *(f32*)(temp_v1 + 8);
+        *(f32*)((u8*)temp_s0 + 0x224) = *(f32*)(temp_v0 + 0);
+        *(f32*)((u8*)temp_s0 + 0x228) = *(f32*)(temp_v0 + 4);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809740_bsfirstp.s")
 
