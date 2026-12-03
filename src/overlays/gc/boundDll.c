@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern void *func_800B42A0(void *arg0, s16 *arg1);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_1.s")
@@ -18,7 +20,13 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800630_gcboundDll.s")
+void *func_80800630_gcboundDll(arg0, arg1)
+void *arg0;
+void *arg1;
+{
+    return func_800B42A0(((u32 *)arg0)[0xE0 / 4], (s16 *)((u8 *)arg1 + 0x18));
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800654_gcboundDll.s")
 
