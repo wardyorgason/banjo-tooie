@@ -10,6 +10,17 @@ extern u32 D_80802C68_chdinoboss;
 extern u32 D_80802C78_chdinoboss;
 extern u32 D_80802C88_chdinoboss;
 extern u32 D_80802C98_chdinoboss;
+extern f32 D_80802CA8_chdinoboss[];
+
+void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
+void func_8010FE14(s32, void*, void*);
+f32 func_80102D78(Actor*, f32*);
+void func_80102BF8(Actor*, f32, f32, f32);
+void func_80800F70_chdinoboss(Actor*, s32);
+void func_8080248C_chdinoboss(Actor*, s32, s32);
+void func_8080232C_chdinoboss(Actor*, f32*, f32*);
 
 ActorData* chdinoboss_entrypoint_0(void)
 {
@@ -46,10 +57,21 @@ s32 func_80800E2C_chdinoboss(void) {
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800E88_chdinoboss.s")
+void func_80800E88_chdinoboss(Actor* arg0, s32 arg1) {
+    s16* p = actor_getAdditionalMem(arg0, 0);
 
-void func_80800F70_chdinoboss(Actor* arg0, s32 arg1);
-void func_8080248C_chdinoboss(Actor* arg0, s32 arg1, s32 arg2);
+    if (flag_getValue(0xE5) == 0) {
+        if (arg0->unk70_10 == 0xA) {
+            p[0x11E / 2]++;
+            if (p[0x11E / 2] == 3) {
+                func_80109FE8(arg0, 0);
+            }
+            if (arg0->unk70_10 != 0x16) {
+                func_80800F70_chdinoboss(arg0, 0x16);
+            }
+        }
+    }
+}
 
 void func_80800F28_chdinoboss(Actor* arg0, s32 arg1) {
     if (flag_getValue(0xE5) == 0) {
