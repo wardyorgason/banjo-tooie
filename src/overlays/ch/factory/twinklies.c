@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ba/playerstate.h"
 
 /* prototypes */
 void* actor_getAdditionalMem(Actor*, u32);
@@ -31,6 +32,11 @@ s32 _gcstatusDll_entrypoint_11(void);
 f32 ml_map_f(f32, f32, f32, f32, f32);
 void func_800F849C(s32, f32);
 void func_80800D00_chfactorytwinklies(Actor*);
+void func_800946C4(PlayerState*, s32);
+void func_800D2748(s32, s32);
+PlayerState* character_getPlayerState(s32);
+void _subaddiemulti_entrypoint_3(s32);
+void func_80800DE0_chfactorytwinklies(Actor*);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
