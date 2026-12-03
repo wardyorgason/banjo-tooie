@@ -2,7 +2,15 @@
 #include "core2/1E9E480.h"
 
 typedef struct {
-    /* 0x00 */ u8 unk0[0x50];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 padD[3];
+} Unk1E9E480_Entry;
+
+typedef struct {
+    /* 0x00 */ Unk1E9E480_Entry unk0[5];
     /* 0x50 */ f32 unk50[5];
     /* 0x64 */ f32 unk64[5];
     /* 0x78 */ f32 unk78;
@@ -47,7 +55,11 @@ f32 func_800C5190(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C5464.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C54CC.s")
+void func_800C54CC(s32 arg0, f32 arg1, f32 arg2)
+{
+    D_8012A9A0.unk50[arg0] = arg1;
+    D_8012A9A0.unk64[arg0] = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C54F0.s")
 
