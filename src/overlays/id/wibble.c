@@ -135,7 +135,17 @@ void idwibble_entrypoint_0(s32 arg0, WibbleIn *in, WibbleOut *out, s32 count, Id
 void idwibble_entrypoint_1(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/func_80800324_idwibble.s")
+IdWibbleEntry *func_80800324_idwibble(s32 arg0) {
+    s32 i;
+
+    arg0 -= arg0 % 100;
+    for (i = 0; i < 6; i++) {
+        if (arg0 == D_80800770_idwibble[i].unkE) {
+            return &D_80800770_idwibble[i];
+        }
+    }
+    return D_80800770_idwibble;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/idwibble_entrypoint_2.s")
 
