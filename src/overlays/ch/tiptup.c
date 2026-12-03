@@ -43,7 +43,25 @@ void func_80800534_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
     collectable_spawnItem(0x20, 1, 0, 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800578_chtiptup.s")
+extern u32 character_getActiveIndex(void);
+extern void func_800F82D4(s32, s32);
+extern void func_80102424(Actor*, s32);
+void func_808007CC_chtiptup(Actor*);
+void func_808008B4_chtiptup(Actor*, s32, s32);
+
+void func_80800578_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xFFA) {
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80102424(arg0, 4);
+        func_808008B4_chtiptup(arg0, 4, 0x30);
+    } else {
+        if (arg0->actorData[5] != 0) {
+            func_808007CC_chtiptup(arg0);
+        }
+        func_80102424(arg0, flag_getValue(0xBE) ? 3 : 1);
+    }
+}
 
 extern s32 D_80801580_chtiptup[];
 extern s32 func_800B53A4(s32);
