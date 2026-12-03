@@ -277,7 +277,48 @@ void func_80100C74(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100D24.s")
+typedef struct {
+    void* unk0[2];
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+} ImageSlotD24;
+
+typedef struct {
+    u8 pad0[0x17];
+    u8 unk17_1 : 7;
+    u8 unk17_0 : 1;
+} TexFlagD24;
+
+extern s32 func_800B2840(void*);
+extern void* func_800B2400(s32, s32);
+extern s8 func_801007B8(void*, s32, s32, s32);
+
+s16 func_80100D24(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    ImageSlotD24* slot;
+    s32 idx;
+    s32 tex;
+    s32 i;
+
+    slot = (ImageSlotD24*)func_80100690(&idx);
+    tex = func_800B2840(arg0);
+    for (i = 0; i < 2; i++) {
+        if (i < arg2) {
+            slot->unk0[i] = func_800B2400(tex, 0);
+            ((TexFlagD24*)slot->unk0[i])->unk17_0 = 1;
+        } else {
+            slot->unk0[i] = NULL;
+        }
+    }
+    if (arg3 != 0) {
+        slot->unk8 = func_801007B8(arg0, arg1, arg4, arg5);
+    } else {
+        slot->unk8 = 0;
+    }
+    slot->unk9 = 1;
+    slot->unkA = 0;
+    return idx;
+}
 
 void func_80100E18(s16 arg0) {
     ImageSlot* img;
