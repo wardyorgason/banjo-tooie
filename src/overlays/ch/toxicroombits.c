@@ -141,7 +141,9 @@ f32 func_80800458_chtoxicroombits(void) {
     return D_80801005_chtoxicroombits[-(i * 2)] / 10.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004C8_chtoxicroombits.s")
+void func_808004C8_chtoxicroombits(s32 arg0) {
+    flag_setMultipleValue(0x6DF, arg0, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004F0_chtoxicroombits.s")
 
