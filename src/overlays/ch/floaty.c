@@ -6,9 +6,14 @@
 #include "core2/1E93440.h"
 #include "core2/1EA4CD0.h"
 #include "core2/1EB3750.h"
+#include "core2/1EB5E70.h"
 #include "core2/1ECA640.h"
 #include "core2/1ED4E30.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDAEA0.h"
 #include "core2/1EDC7B0.h"
+#include "core2/1EE1510.h"
+#include "core2/1EE27C0.h"
 #include "core2/1EE5DF0.h"
 
 extern ActorData D_80800E00_chfloaty;
@@ -16,6 +21,7 @@ extern s32 D_80800EA8_chfloaty[];
 
 void func_808006AC_chfloaty(Actor*, s32);
 void func_80800CA0_chfloaty(Actor*);
+s32 _chfloaty_entrypoint_0(Actor*);
 
 ActorData* chfloaty_entrypoint_0()
 {
