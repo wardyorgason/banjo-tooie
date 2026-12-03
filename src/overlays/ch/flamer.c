@@ -105,9 +105,56 @@ s32 func_80800594_chflamer(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/chflamer_entrypoint_1.s")
+#else
+// NONMATCHING: flag byte kept in v1 instead of v0
+void _chflamer_entrypoint_2(s32);
 
+void chflamer_entrypoint_1(Actor* arg0, Actor* arg1)
+{
+    u8 flag;
+
+    if (arg0->unk64_17) {
+        return;
+    }
+    flag = *(u8*)((u8*)arg0 + 0x74);
+    if (flag & 1) {
+        return;
+    }
+    if (arg1 != NULL && (*(u16*)((u8*)arg1 + 0x18) & 1)) {
+        func_8010114C((Unk80132ED0*)arg1, 0x92, 0);
+        flag = *(u8*)((u8*)arg0 + 0x74);
+    }
+    *(u8*)((u8*)arg0 + 0x74) = flag | 1;
+    event_sendToActor(arg0, 0x2B, 1);
+    _chbaddiesetup_entrypoint_2(&_chflamer_entrypoint_2, arg0->unk0, 0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/chflamer_entrypoint_2.s")
+#else
+// NONMATCHING: stack slots/register choice/scheduling in the spawn block
+void chflamer_entrypoint_2(Unk80132ED0* arg0, s32 arg1)
+{
+    Actor* actor;
+    Actor* spawn;
+    void* mem;
+
+    actor = func_80106790(arg0);
+    if (actor->unk64_17) {
+        return;
+    }
+    spawn = func_801084B0(0x3A2, &actor);
+    if (spawn != NULL) {
+        mem = actor_getAdditionalMem(spawn, 0);
+        _subaddielink_entrypoint_1((s32*)((u8*)mem + 0x1B4), (s32)arg0);
+        *(f32*)((u8*)mem + 0x58) = rand_fBounded(4.0f, 6.0f);
+        *(u8*)((u8*)mem + 0x72) = (*(u8*)((u8*)mem + 0x72) & 0xFF03) | 4;
+    }
+}
+#endif
 
 void func_80800738_chflamer(Actor* arg0)
 {
@@ -126,7 +173,32 @@ void func_80800738_chflamer(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808007A8_chflamer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808008C0_chflamer.s")
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 pos[3];
+    /* 0x0E */ u8 padE[2];
+    /* 0x10 */ f32 unk10;
+} ChFlamerParticle;
+
+void func_808008C0_chflamer(Actor* arg0, f32* arg1)
+{
+    ChFlamerMem* mem;
+    ChFlamerParticle* p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->count < mem->limit) {
+        p = (ChFlamerParticle*)((u8*)mem + 0x1C) + mem->count;
+        p->unk0 = 0.0f;
+        p->unk4 = rand_iBounded(0x1E, 0x28);
+        p->unk10 = rand_fBounded(0.8f, 1.2f);
+        p->unk6 = rand_percentChance(0.5f);
+        ml_vec3f_subtract(arg1, arg0->position);
+        ml_vec3f_to_vec3s(p->pos, arg1);
+        mem->count++;
+    }
+}
 
 void func_8080098C_chflamer(Actor* arg0)
 {
