@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ch/switch.h"
 #include "core2/1EB5980.h"
 #include "core2/1ED8C80.h"
 #include "su/baddieaudioquick.h"
@@ -66,4 +67,8 @@ void func_808005E0_chcablecar(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800DC8_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800E30_chcablecar.s")
+void func_80800E30_chcablecar(Actor* arg0)
+{
+    _chswitch_entrypoint_7(arg0, 0xD4);
+    _chswitch_entrypoint_9(arg0);
+}
