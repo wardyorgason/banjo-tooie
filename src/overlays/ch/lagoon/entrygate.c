@@ -27,7 +27,19 @@ void func_80800000_chlagoonentrygate(Actor *arg0) {
     _chdoormake_entrypoint_5(arg0, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/entrygate/func_8080008C_chlagoonentrygate.s")
+void func_8080008C_chlagoonentrygate(Actor *arg0) {
+    if (arg0->unk70_10 == 3) {
+        if (!(arg0->unk64_20)) {
+            func_800C3F48(0x66509D6D);
+            *(f32 *)((u8 *)arg0 + 0x34) = 1.5f;
+            arg0->unk64_20 = 1;
+        } else if (timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x34))) {
+            func_800C3F48(0x66509CA1);
+            *(f32 *)((u8 *)arg0 + 0x34) = 1.0f;
+        }
+    }
+    _chdoor_entrypoint_0(arg0);
+}
 
 extern ActorData D_80800150_chlagoonentrygate;
 ActorData* chlagoonentrygate_entrypoint_0()
