@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1EA9160.h"
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -30,7 +31,13 @@ void func_808002C8_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808004C4_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800534_chtiptup.s")
+void func_80800934_chtiptup(Actor*, s32, s32);
+
+void func_80800534_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    func_80800934_chtiptup(arg0, 0x40, 0);
+    collectable_spawnItem(0x20, 1, 0, 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800578_chtiptup.s")
 
