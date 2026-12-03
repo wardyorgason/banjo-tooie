@@ -18,7 +18,23 @@ void func_80800000_chfactoryroofbits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_8080003C_chfactoryroofbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_808000D4_chfactoryroofbits.s")
+extern void* func_80101080(void);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void _chexploder_entrypoint_6(Actor*, f32, f32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80800920_chfactoryroofbits[];
+extern s32 D_80800968_chfactoryroofbits;
+void func_808000D4_chfactoryroofbits(Actor* arg0)
+{
+    Actor* a;
+
+    a = func_80106790(func_80101080());
+    _chexploder_entrypoint_6(a, 600.0f, 800.0f);
+    flag_setValueTrue(0x196);
+    func_800BABB8(0, arg0->position, arg0->position, arg0->scale, D_80800920_chfactoryroofbits);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800968_chfactoryroofbits);
+}
 
 extern ActorData D_80800974_chfactoryroofbits;
 ActorData* chfactoryroofbits_entrypoint_0()
