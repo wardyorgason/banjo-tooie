@@ -11,19 +11,26 @@
 #include "core1/1E2F380.h"
 #include "fx/genlist.h"
 #include "su/baddiefade.h"
+#include "su/baddieDll.h"
+#include "su/baddieaudioloop.h"
+#include "ca/pod.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
 
 extern ActorData D_808006A8_chtntdetonator;
 extern s32 D_808006F0_chtntdetonator;
 extern s32 D_80800704_chtntdetonator;
 extern s32 D_80800754_chtntdetonator;
 extern s32 D_80800798_chtntdetonator;
+extern s16 D_80800790_chtntdetonator[];
+Actor *_subaddiefind_entrypoint_2(s32, s32);
 
 s32 _subaddiefind_entrypoint_7(Actor *, s32, s32);
 s32* _fxgenlist_entrypoint_2(void);
 void func_80800380_chtntdetonator(Actor *);
 void func_808003C0_chtntdetonator(Actor *);
 void func_800E24D8(s32);
-void func_800E2AA4(s32, void *, f32, s32, f32 *, f32 *);
+void func_800E2AA4(s32, void *, s32, s32, f32 *, f32 *);
 void func_80800588_chtntdetonator(Actor *);
 void func_8080021C_chtntdetonator(Actor *);
 void func_808002D8_chtntdetonator(Actor *);
@@ -80,9 +87,41 @@ void func_80800054_chtntdetonator(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800148_chtntdetonator.s")
+void func_80800148_chtntdetonator(Actor *arg0, void *arg1)
+{
+    f32 sp34[3];
+    void *asset;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_8080021C_chtntdetonator.s")
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)func_80104130(), 4, (f32 *)arg0->actorData);
+        if (arg0->unk70_10 == 2) {
+            asset = asset_load(0x9C6);
+            ml_vec3f_assign_value(sp34, 0.4f, 0.4f, 0.4f);
+            func_800E2588(1);
+            func_800E24D8(1);
+            func_800E2AA4((s32)arg1, asset, (s32)arg0->unk50, 0, (f32 *)arg0->actorData, sp34);
+        }
+    }
+}
+
+void func_8080021C_chtntdetonator(Actor *arg0)
+{
+    f32 sp1C[3];
+
+    if (func_8010D278() == 0xF) {
+        if (!ml_vec3f_is_zero((f32 *)arg0->actorData)) {
+            func_8010D254(sp1C);
+            if (func_800EFC7C((f32 *)arg0->actorData, sp1C) < 4900.0f) {
+                if (sp1C[1] < ((DetonatorActor *)arg0)->unk1C + 140.0f) {
+                    if (((DetonatorActor *)arg0)->unk1C + -50.0f < sp1C[1]) {
+                        func_800904F4(0x42, arg0->unk0);
+                    }
+                }
+            }
+        }
+    }
+}
 
 void func_808002D8_chtntdetonator(Actor *arg0)
 {
@@ -108,9 +147,80 @@ void func_808003C0_chtntdetonator(Actor *arg0)
     func_800BBCB8(arg0->position, 0, arg0->scale, 0xF, &D_80800754_chtntdetonator);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800400_chtntdetonator.s")
+#else
+/* NONMATCHING: register allocation (actor/propId/temp), frame 8 bytes bigger, one branch-likely/layout difference */
+s32 func_80800400_chtntdetonator(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *actor;
+    s32 propId;
+    s16 temp;
+    s32 idx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800588_chtntdetonator.s")
+    switch (arg1) {
+    case 5:
+        actor = 0;
+        if (arg0->unk3C != 0) {
+            actor = func_80106790(arg0->unk3C);
+        }
+        propId = actor->unk6C_9;
+        temp = -1;
+        switch (propId) {
+        case 0x145:
+            idx = actor->unk74_7 - 0x32;
+            temp = D_80800790_chtntdetonator[idx];
+            break;
+        case 0x14B:
+            temp = 0;
+            break;
+        case 0x14A:
+            temp = 0x41;
+            break;
+        }
+        if (temp != -1) {
+            Unk80132ED0 *sp28;
+            Actor *found;
+
+            sp28 = 0;
+            if (propId == 0x145) {
+                idx = actor->unk74_7 - 0x32;
+                if (idx == 2) {
+                    found = _subaddiefind_entrypoint_2(0x2A3, 0);
+                    if (found != 0) {
+                        sp28 = found->unk0;
+                    }
+                }
+            }
+            _capod_entrypoint_13(arg0->unk0, sp28, temp, 0x10);
+        }
+        func_80102424(arg0, 2);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        break;
+    case 6:
+        {
+            f32 *v;
+
+            v = (f32 *)arg0->actorData;
+            func_80101010(ml_vec3f_is_zero(v) ? arg0->position : v);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+void func_80800588_chtntdetonator(Actor *arg0)
+{
+    s32 a;
+
+    a = arg0->unk70_10 == 2;
+    if (a || (!a && arg0->unk5F)) {
+        _subaddieaudioloop_entrypoint_4(arg0, (f32 *)arg0->actorData, a, (u32 *)&D_80800798_chtntdetonator);
+    }
+}
 
 s32 chtntdetonator_entrypoint_1(Actor *arg0, s32 arg1)
 {

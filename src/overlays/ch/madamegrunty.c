@@ -39,7 +39,21 @@ void func_80800018_chmadamegrunty(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_8080005C_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800198_chmadamegrunty.s")
+s32 func_80800198_chmadamegrunty(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x2E:
+        func_80800784_chmadamegrunty(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        break;
+    case 0x32:
+        func_80800460_chmadamegrunty(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800200_chmadamegrunty.s")
 
@@ -64,11 +78,75 @@ void func_808002BC_chmadamegrunty(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808003B0_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800460_chmadamegrunty.s")
+void func_80800460_chmadamegrunty(Actor* arg0)
+{
+    switch (arg0->unk70_10)
+    {
+    case 2:
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x201) == 0)
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x10A0, 0xF, NULL, 0x43);
+            func_8080082C_chmadamegrunty(arg0, 3);
+        }
+        else
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x109F, 0xF, NULL, 0x43);
+            func_8080082C_chmadamegrunty(arg0, 3);
+        }
+        func_800F82D4(character_getActiveIndex(), 2);
+        break;
+    case 4:
+        func_8080082C_chmadamegrunty(arg0, (arg0->unk64_20 != 0) ? 7 : 1);
+        arg0->unk64_20 = 0;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800564_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800670_chmadamegrunty.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+} MadameGruntyItem;
+
+extern MadameGruntyItem D_80800AF0_chmadamegrunty[];
+
+void func_80800670_chmadamegrunty(Actor* arg0)
+{
+    f32 sp34[3];
+    s32 state;
+
+    state = *(s32*)&arg0->unk50;
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_translateAngleDist(sp34, arg0->rotation[1], 400.0f);
+    switch (state)
+    {
+    case 0:
+        func_800D3EF4(6);
+        func_800FC660(0xE);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10A9, 0xE, NULL, 0x43);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        inventory_addValue(D_80800AF0_chmadamegrunty[state].unk0, D_80800AF0_chmadamegrunty[state].unk4);
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 6:
+        character_affectCurrentHealth(character_getActiveIndex(), 1);
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 7:
+        func_80101FDC(arg0, 5);
+        arg0->unk58 = 4.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800784_chmadamegrunty.s")
 
@@ -93,7 +171,18 @@ s32 func_80800898_chmadamegrunty(f32 arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808008D4_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808009AC_chmadamegrunty.s")
+extern s16 D_80800C4C_chmadamegrunty[];
+
+void func_808009AC_chmadamegrunty(Actor* arg0, s32 arg1, f32 arg2)
+{
+    u8 id;
+
+    id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+    func_800C4350(id, arg0->position, D_80800C4C_chmadamegrunty);
+    func_800C301C(id, arg1);
+    func_800C31DC(id, rand_fBounded(-0.05f, 0.05f) + arg2);
+    func_800C3BDC(id);
+}
 
 void _chdoormake_entrypoint_7(Actor*, f32);
 
