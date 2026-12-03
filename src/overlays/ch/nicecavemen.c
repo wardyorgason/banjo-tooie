@@ -258,7 +258,24 @@ s32 func_80801580_chnicecavemen(Actor *arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801604_chnicecavemen.s")
+void func_80801604_chnicecavemen(Actor *arg0) {
+    switch ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) {
+    case 0x32:
+    case 0x33:
+        _chfirefx_entrypoint_2(arg0, 1.2f, 50.0f, 0xF, 0xD);
+        arg0->actorData[4] = ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) + 0x2F2;
+        break;
+    case 0x34:
+        _chfirefx_entrypoint_2(arg0, 1.5f, 100.0f, 0x14, 5);
+        arg0->actorData[4] = 0x326;
+        func_80102FDC(arg0, 1.0f);
+        break;
+    }
+    if (flag_getValue(arg0->actorData[4]) || _glcutDll_entrypoint_20()) {
+        actor_disableCollision(arg0);
+        func_80101FDC(arg0, 2);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808016E8_chnicecavemen.s")
