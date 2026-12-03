@@ -240,7 +240,19 @@ s32 func_801138A0(u8* arg0)
     return *(s16*)(*(u8**)(arg0 + 0x28) + 0xE) >= 5;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138F4.s")
+void func_801138F4(u8* arg0)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+
+    func_80112550((PlayerState*)arg0, sp4C);
+    func_801107F0(arg0, sp40);
+    ml_getdiff_vec3f(sp34, sp4C, sp40);
+    ml_vec3f_getNormalized(sp28, sp34);
+    func_80112E98(arg0, sp4C, sp28, ml_vec3f_magnitude(sp34), 0, 0x20020);
+}
 
 void func_8011396C(u8* arg0, s32 arg1)
 {
