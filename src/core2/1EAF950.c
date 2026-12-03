@@ -3,6 +3,30 @@
 extern s32 D_8012BE70;
 extern s16 D_8011B910;
 extern s16 D_8012BE64;
+extern s32 D_8012BFFC;
+extern s32 D_8012BF70[];
+extern u8 *D_8012C014;
+
+typedef struct {
+    u8 unk0;
+    u8 pad[11];
+} unk12;
+
+typedef struct {
+    s8 unk0;
+    u8 pad[11];
+} unkByte;
+
+typedef struct {
+    u16 unk0;
+    u8 pad[10];
+} unk12u16;
+
+extern u8 D_8012B80A[];
+
+s32 func_800D6254(s32);
+void func_800D7050(s32, s32);
+void func_800D7184(s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6060.s")
 
@@ -124,7 +148,13 @@ void* asset_load(s32 id) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6B0C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C34.s")
+s32 func_800D6C34(s32 arg0)
+{
+    if (func_800D6254(arg0) != -1) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
 
@@ -136,17 +166,52 @@ void* asset_load(s32 id) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7050.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D70D0.s")
+void func_800D70D0(s32 arg0)
+{
+    func_800D7050(D_8011B910, arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D70F8.s")
+s32 func_800D70F8(s32 arg0, s32 arg1)
+{
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7138.s")
+    i = func_800D6254(arg0);
+    if (i != -1) {
+        func_800D7050(i, arg1);
+        return 1;
+    }
+    return 0;
+}
+
+s32 func_800D7138(s32 arg0)
+{
+    s32 i;
+
+    i = func_800D6254(arg0);
+    if (i != -1) {
+        return (u32)*(u16 *)(D_8012B80A + i * 12) >> 12;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7184.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D71F4.s")
+void func_800D71F4(s32 arg0)
+{
+    func_800D7184(D_8011B910, arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D721C.s")
+s32 func_800D721C(s32 arg0, s32 arg1)
+{
+    s32 i;
+
+    i = func_800D6254(arg0);
+    if (i != -1) {
+        func_800D7184(i, arg1);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D725C.s")
 
@@ -162,11 +227,28 @@ void func_800D73AC()
     func_800D59C0();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D73CC.s")
+s32 func_800D73CC(s32 arg0)
+{
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7400.s")
+    if (func_800D6254(arg0) == -1) {
+        ret = 0;
+    }
+    else {
+        ret = 1;
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D740C.s")
+void *func_800D7400(void)
+{
+    return &D_8012BE70;
+}
+
+void func_800D740C(void)
+{
+    D_8012BFFC = 0;
+}
 
 void func_800D7418()
 {
@@ -199,7 +281,14 @@ void func_800D7460()
 void func_800D7900(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7908.s")
+void func_800D7908(f32 *arg0, f32 *arg1)
+{
+    f32 sp1C[3];
+
+    func_800A516C(sp1C, arg1, arg0 + 1);
+    arg0[0x15] = sp1C[1];
+    arg0[0x14] = sp1C[0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7948.s")
 
@@ -211,7 +300,10 @@ void func_800D7900(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8588.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8648.s")
+void func_800D8648(s32 arg0, f32 *arg1)
+{
+    ml_vec3f_copy(((f32 *)func_800D7520(arg0)) + 5, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8674.s")
 
@@ -224,11 +316,22 @@ void func_800D87B0()
     _glsplineDll_entrypoint_2(&D_8012BE70);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D87D4.s")
+void func_800D87D4(s32 *arg0, s32 arg1)
+{
+    D_8012BF70[arg1] = *arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D87EC.s")
+s32 func_800D87EC(s32 arg0)
+{
+    return D_8012BF70[arg0];
+}
 
 void func_800D8800(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8808.s")
+void func_800D8808(s32 arg0)
+{
+    if (arg0 != 0) {
+        ((unkByte *)D_8012C014)[arg0 - 1].unk0 &= 0xFF7F;
+    }
+}
