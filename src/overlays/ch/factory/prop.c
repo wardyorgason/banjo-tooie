@@ -49,6 +49,7 @@ extern s32 D_80800CF8_chfactoryprop[];
 void func_80800674_chfactoryprop(Actor*);
 void func_80800988_chfactoryprop(Actor*);
 void func_80800324_chfactoryprop(Actor*);
+extern void _chfactoryprop_entrypoint_3();
 
 extern ActorData D_80800C20_chfactoryprop;
 ActorData* chfactoryprop_entrypoint_0()
@@ -74,7 +75,42 @@ void func_80800024_chfactoryprop(Actor* arg0)
     arg0->rotation[0] = 30.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800070_chfactoryprop.s")
+#else
+// NONMATCHING: register allocation and add.s operand order only
+void func_80800070_chfactoryprop(Actor* arg0)
+{
+    f32 delta;
+
+    delta = time_getDelta();
+    if (*(f32 *)&arg0->actorData[4] > 0.0f) {
+        if (arg0->unk6C_9 == 0x3B2) {
+            func_80800674_chfactoryprop(arg0);
+        } else {
+            func_80800988_chfactoryprop(arg0);
+        }
+    } else {
+        _subaddieaudioloop_entrypoint_2(arg0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        arg0->rotation[0] = ml_normalizeAngle_f(*(f32 *)&arg0->actorData[4] * delta + arg0->rotation[0]);
+        func_80800324_chfactoryprop(arg0);
+        break;
+    case 2:
+        *(f32 *)&arg0->actorData[4] = func_800F15F8(*(f32 *)&arg0->actorData[4], 0.0f, 40.0f * delta);
+        arg0->rotation[0] = ml_normalizeAngle_f(*(f32 *)&arg0->actorData[4] * delta + arg0->rotation[0]);
+        if (*(f32 *)&arg0->actorData[4] == 0.0f) {
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    }
+    if (func_801065A4(arg0) != 0) {
+        _glid_entrypoint_0(func_801065A4(arg0), 1, _chfactoryprop_entrypoint_3, arg0->unk0);
+    }
+}
+#endif
 
 void func_808001D8_chfactoryprop(Actor* arg0)
 {
