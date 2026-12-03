@@ -32,6 +32,9 @@ s32 _gcfrontend_entrypoint_5(s32);
 s32 _gcfrontend_entrypoint_14(s32);
 s32 func_800AA274(s32);
 void func_808032CC_chgameselect(Unk80132ED0*, s32, s32, s32);
+s32 _gcstatusDll_entrypoint_10(void);
+s32 _gcstatusDll_entrypoint_16(s32);
+s32 func_80806AA8_chgameselect(void);
 extern f32 B_80808578_chgameselect;
 
 /* prototypes for this unit */
@@ -2304,7 +2307,45 @@ void func_808068AC_chgameselect(Actor* arg0, s32 arg1)
     func_80802640_chgameselect(arg0->actorData[3], 0, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808068E8_chgameselect.s")
+#else
+// NONMATCHING: register numbers only (s1/s2 swap for the bit mask, x vs n) and frame 0x30 vs 0x38
+s32 func_808068E8_chgameselect(void)
+{
+    s32 n;
+    s32 m;
+    s32 x;
+    s32 i;
+    s32 v;
+
+    n = _gcstatusDll_entrypoint_10();
+    m = func_80806AA8_chgameselect();
+    x = 0;
+    for (i = 0; i < n; i++) {
+        v = _gcstatusDll_entrypoint_16(i);
+        if (v < 4) {
+            break;
+        }
+        if (v == 4) {
+            x |= 1 << i;
+        }
+    }
+    if (i < n) {
+        _gcstatusDll_entrypoint_6(0, 4);
+        _gcstatusDll_entrypoint_6(1, 5);
+        _gcstatusDll_entrypoint_6(2, 5);
+        _gcstatusDll_entrypoint_6(3, 5);
+        x = 1;
+    }
+    if (x <= 0) {
+        x = 1;
+    } else if (m < x) {
+        x = m;
+    }
+    return x - 1;
+}
+#endif
 
 void func_808069C8_chgameselect(s32 arg0)
 {
