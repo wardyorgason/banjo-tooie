@@ -182,7 +182,32 @@ s32 func_800A946C(void) {
 	return D_801276D0.unk2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E82660/func_800A9478.s")
+#else
+// NONMATCHING: register allocation, frame size and delay-slot filling differ
+s32 func_800A9478(s32 arg0)
+{
+	s32 ret = -1;
+	s32 i;
+
+	for (i = 0; i < 8; i++)
+	{
+		if (func_800F6438(i))
+		{
+			if (arg0 == D_801276D0.unk18[i])
+			{
+				if (func_800A9420(i))
+				{
+					ret = i;
+					break;
+				}
+			}
+		}
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E82660/func_800A9514.s")
 
