@@ -2,14 +2,19 @@
 #include "ca/pod.h"
 #include "su/baddielink.h"
 #include "su/baddieaudioloop.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
 
-void func_808041C4_chweldarboss(void*, s32);
+void func_80018820(s32, f32, f32);
+
+void func_808041C4_chweldarboss(Actor*, s32);
 void _subaddielink_entrypoint_3(void*);
 s32 func_800C8A98(void);
 void func_800C8FE0(s32, s32);
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ f32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ u8 pad10[0x20];
     /* 0x30 */ s32 unk30;
@@ -17,7 +22,9 @@ typedef struct {
     /* 0x62 */ u8 unk62;
     /* 0x63 */ u8 pad63;
     /* 0x64 */ u8 unk64;
-    /* 0x65 */ u8 pad65[0xA];
+    /* 0x65 */ u8 unk65;
+    /* 0x66 */ u8 pad66[0x8];
+    /* 0x6E */ u8 unk6E;
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 pad70[0x2];
     /* 0x72 */ s16 unk72;
@@ -26,7 +33,8 @@ typedef struct {
     /* 0x7A */ u8 pad7A[0x2E];
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ s16 unkAC;
-    /* 0xAE */ u8 padAE[0x2];
+    /* 0xAE */ u8 padAE[0x1];
+    /* 0xAF */ u8 unkAF;
     /* 0xB0 */ u8 unkB0;
     /* 0xB1 */ u8 unkB1;
     /* 0xB2 */ u8 unkB2;
@@ -72,7 +80,15 @@ void func_808002BC_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802100_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802214_chweldarboss.s")
+void func_80802214_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x1359) {
+        if (func_800C064C() == 0x1358) {
+            func_800C067C(0x1358);
+        }
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xB5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080227C_chweldarboss.s")
 
@@ -96,7 +112,15 @@ void func_808023BC_chweldarboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808029D8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802ABC_chweldarboss.s")
+extern u32 D_808049EC_chweldarboss;
+
+void func_80802ABC_chweldarboss(Actor* arg0, f32 arg1)
+{
+    if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808049EC_chweldarboss, arg1)) {
+        func_800E15CC(0, 10.0f, 0.8f);
+        func_80018820(0, 0.8f, 0.3f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802B1C_chweldarboss.s")
 
@@ -116,7 +140,15 @@ void func_808023BC_chweldarboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808032A8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803378_chweldarboss.s")
+f32 ml_map_f(f32, f32, f32, f32, f32);
+
+void func_80803378_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_map_f(mem->unk6F, 1.0f, 6.0f, 0.0f, 3.0f);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808033D8_chweldarboss.s")
@@ -137,7 +169,20 @@ s32 func_808033D8_chweldarboss(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080340C_chweldarboss.s")
+void func_808034A0_chweldarboss(Actor*);
+void func_800F4AF4(s32, s32);
+
+void func_8080340C_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk64 == 0) {
+        func_800F4AF4(mem->unk78, 0x14);
+        mem->unk64 = 1;
+    }
+    func_808034A0_chweldarboss(arg0);
+}
 
 void func_80803460_chweldarboss(Actor* arg0)
 {
@@ -154,9 +199,29 @@ void func_80803460_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803528_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808035D0_chweldarboss.s")
+void func_808035D0_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    s32 spk;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803624_chweldarboss.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk65 != 0) {
+        spk = mem->unk78;
+        func_800F82D4(spk, 0);
+        func_800F7B9C(spk, 0x5A);
+        mem->unk65 = 0;
+    }
+}
+
+extern s32 D_80804AB4_chweldarboss;
+
+void func_80803624_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unkB1 = _subaddieaudioloop_entrypoint_7(mem->unkB1, arg0->position, mem->unk6E, &D_80804AB4_chweldarboss, arg0->unk70_0);
+}
 
 void func_8080367C_chweldarboss(Actor* arg0)
 {
@@ -185,9 +250,43 @@ void func_8080373C_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808038F8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803B48_chweldarboss.s")
+s32 func_800F6478(s32);
+s32 character_isStable(s32);
+f32 character_getGroundHeight(s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/chweldarboss_entrypoint_2.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803B48_chweldarboss.s")
+#else
+// NONMATCHING: early exits use branch-likely (beqzl) where the original uses beqz+nop
+s32 func_80803B48_chweldarboss(Actor* arg0)
+{
+    if (func_800F6478((s32)arg0) != 0) {
+        if (character_isStable((s32)arg0) != 0) {
+            if (character_getGroundHeight((s32)arg0) < 50.0f) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
+
+void chweldarboss_entrypoint_2(s32 arg0, s32 arg1, u32 arg2, u32 arg3, Unk80132ED0* arg4)
+{
+    WeldarbossMem* mem;
+    u8 v;
+    u32 end;
+
+    mem = actor_getAdditionalMem(func_80106790(arg4), 0);
+    v = mem->unkAF;
+    end = (arg3 << 4) + arg2;
+    if (arg2 < end) {
+        do {
+            arg2 += 0x10;
+            *(u8*)(arg2 - 1) = v;
+        } while (arg2 < end);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803C18_chweldarboss.s")
 
@@ -217,7 +316,16 @@ u32 func_80803D98_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803DD8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803E50_chweldarboss.s")
+void func_80803E50_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk8 = 0.0f;
+    func_808041C4_chweldarboss(arg0, 1);
+    _subaddielink_entrypoint_1((s32*)mem, (s32)arg0->unk3C);
+    arg0->unk3C = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803EA4_chweldarboss.s")
 
@@ -234,7 +342,27 @@ s32 func_808040F4_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080412C_chweldarboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808041C4_chweldarboss.s")
+#else
+// NONMATCHING: case 2 uses beql+b vs the original's bne+nop+b, and the lw ra/b order differs
+void func_808041C4_chweldarboss(Actor* arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 2:
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 3) {
+            break;
+        }
+        return;
+    case 4:
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 1) {
+            break;
+        }
+        return;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
 
 void func_80804230_chweldarboss(Actor* arg0)
 {
