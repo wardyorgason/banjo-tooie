@@ -2,9 +2,11 @@
 #include "ca/pod.h"
 #include "ch/doormake.h"
 #include "ch/switch.h"
+#include "core2/1E93440.h"
 #include "core2/1EB3750.h"
 #include "core2/1EC8070.h"
 #include "core2/1ECBCC0.h"
+#include "core2/1ECE0B0.h"
 #include "core2/1ED8C80.h"
 #include "gl/cutDll.h"
 
@@ -105,4 +107,21 @@ void func_808006BC_chhotwaterpoolbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800718_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/chhotwaterpoolbits_entrypoint_5.s")
+extern f32 D_80800A88_chhotwaterpoolbits[];
+extern s32 D_80800AC0_chhotwaterpoolbits[];
+extern f32 D_80800AD8_chhotwaterpoolbits[];
+void func_800F7620(s32, f32, f32, f32);
+
+void chhotwaterpoolbits_entrypoint_5(Actor *arg0, f32 arg1)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    u32 ch;
+
+    ch = character_getActiveIndex();
+    func_800F7620(ch, 1.0f, 0.5f, 0.4f);
+    character_getCoords(ch, sp28);
+    ml_vec3f_sum(sp34, sp28, D_80800AD8_chhotwaterpoolbits);
+    func_800BABB8(0, sp28, sp34, arg1, D_80800A88_chhotwaterpoolbits);
+    _subaddieaudioquick_entrypoint_2(arg0, sp28, D_80800AC0_chhotwaterpoolbits);
+}
