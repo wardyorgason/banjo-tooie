@@ -76,16 +76,16 @@ void func_80800524_gspropsDll(s16 *arg0) {
             j = i;
             count++;
             if (i > 0) {
-            while (func_808004E0_gspropsDll(func_800E9BF4(arg0, j)) != 0 &&
-                   func_808004E0_gspropsDll(func_800E9BF4(arg0, j - 1)) == 0) {
-                aligned4_memcpy(&tmp, func_800E9BF4(arg0, j), 0x14);
-                aligned4_memcpy(func_800E9BF4(arg0, j), func_800E9BF4(arg0, j - 1), 0x14);
-                aligned4_memcpy(func_800E9BF4(arg0, j - 1), &tmp, 0x14);
-                j--;
-                if (j <= 0) {
-                    break;
+                while (func_808004E0_gspropsDll(func_800E9BF4(arg0, j)) != 0 &&
+                       func_808004E0_gspropsDll(func_800E9BF4(arg0, j - 1)) == 0) {
+                    aligned4_memcpy(&tmp, func_800E9BF4(arg0, j), 0x14);
+                    aligned4_memcpy(func_800E9BF4(arg0, j), func_800E9BF4(arg0, j - 1), 0x14);
+                    aligned4_memcpy(func_800E9BF4(arg0, j - 1), &tmp, 0x14);
+                    j--;
+                    if (j <= 0) {
+                        break;
+                    }
                 }
-            }
             }
         }
     }
