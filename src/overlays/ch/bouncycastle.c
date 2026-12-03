@@ -45,7 +45,29 @@ void func_80800148_chbouncycastle(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800198_chbouncycastle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800254_chbouncycastle.s")
+void func_8080051C_chbouncycastle(void);
+s32 func_80101DDC(Actor*);
+void func_80102424(Actor*, s32);
+
+void func_80800254_chbouncycastle(Actor* arg0) {
+    s32 state;
+
+    state = arg0->unk70_10;
+    if (state == 2) {
+        func_8080051C_chbouncycastle();
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 3);
+            flag_setValueTrue(0xB2);
+            arg0->unk79_4 = 3;
+        }
+        state = arg0->unk70_10;
+    }
+    if (state == 2 || arg0->unk79_4 != 0) {
+        arg0->unk74_22 = 1;
+    } else {
+        arg0->unk74_22 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800308_chbouncycastle.s")
 
