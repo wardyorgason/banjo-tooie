@@ -46,6 +46,24 @@ s32 func_8010D290(s32);
 u32 character_getActiveIndex(void);
 void func_800D2498(s32, s32, s32);
 
+/* prototypes needed by this file's decompiled functions */
+void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+void func_80102B2C(Actor*, f32);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
+s32 func_800F682C(s32);
+s32 func_800F6AA4(s32);
+void _sudeflect_entrypoint_1(f32*, f32, f32, f32, s32);
+void _mlwave_entrypoint_0(void*, f32, f32);
+void _mlwave_entrypoint_7(void*, f32);
+s32 func_80803B48_chweldarboss(s32);
+void func_80802F14_chweldarboss(Actor*, s32);
+void func_80802E80_chweldarboss(Actor*);
+void func_80801AA0_chweldarboss(Actor*, s32);
+void func_80803CF0_chweldarboss(Actor*, s32, u32);
+extern s32 D_80804A4C_chweldarboss[];
+extern s32 D_80804A64_chweldarboss[];
+extern s32 D_80804A7C_chweldarboss[];
+
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
 {
@@ -104,7 +122,21 @@ void func_808023BC_chweldarboss(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808023F8_chweldarboss.s")
+#else
+// NONMATCHING: float literal rodata slot shifted (earlier float users still pragmas) and mul.s result in f8 not f2
+void func_808023F8_chweldarboss(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    if (*(u16*)((u8*)arg0 + 0x64) & 1) {
+        ml_vec3f_copy(sp2C, arg0->position);
+        sp2C[1] = 0.0f;
+        _chbadshad_entrypoint_1(arg0, sp2C, arg0->scale * ml_map_f(arg0->position[1], 0.0f, 3000.0f, 5.0f, 1.4f));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080247C_chweldarboss.s")
 
