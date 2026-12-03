@@ -70,7 +70,17 @@ extern f32 func_800137D4(f32);
 extern void func_808000B0_vpwibble(VpWibble *, s32);
 extern f32 func_808003F0_vpwibble(VpWibble *, s16 *, f32 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/func_80800000_vpwibble.s")
+VpWibbleEntry *func_80800000_vpwibble(s32 arg0) {
+    s32 i;
+
+    arg0 -= arg0 % 100;
+    for (i = 0; i < 6; i++) {
+        if (arg0 == D_80800700_vpwibble[i].unkE) {
+            return &D_80800700_vpwibble[i];
+        }
+    }
+    return D_80800700_vpwibble;
+}
 
 extern VpWibbleEntry *func_80800000_vpwibble(s32);
 
