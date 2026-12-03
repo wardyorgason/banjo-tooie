@@ -33,7 +33,52 @@ s32 func_800D97E8(f32 arg0[4], f32 arg1[4]) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D9888.s")
+#else
+// NONMATCHING: 1e-05f loads from .rodata instead of late_rodata D_80125D20, which also puts
+// the common subexpression (1.0f - arg3) in different registers/stack slots; code otherwise equivalent
+void func_800D9888(f32 arg0[4], f32 arg1[4], f32 arg2[4], f32 arg3) {
+    f32 dot;
+    f32 angle;
+    f32 sinA;
+    f32 w1;
+    f32 w2;
+
+    dot = arg1[0] * arg2[0] + arg1[1] * arg2[1] + arg1[2] * arg2[2] + arg1[3] * arg2[3];
+    if (1e-05f < 1.0f + dot) {
+        if (1e-05f < 1.0f - dot) {
+            angle = func_80013A7C(dot);
+            sinA = func_80013970(angle);
+            if (sinA == 0.0f) {
+                w2 = 1.0f - arg3;
+                w1 = arg3;
+            } else {
+                w2 = func_80013970((1.0f - arg3) * angle) / sinA;
+                w1 = func_80013970(arg3 * angle) / sinA;
+            }
+        } else {
+            w2 = 1.0f - arg3;
+            w1 = arg3;
+        }
+    } else {
+        arg0[0] = -arg1[1];
+        arg0[1] = arg1[0];
+        arg0[2] = -arg1[3];
+        arg0[3] = arg1[2];
+        w2 = func_80013970((1.0f - arg3) * 90.0f);
+        w1 = func_80013970(arg3 * 90.0f);
+        arg0[0] = arg0[0] * w1 + w2 * arg1[0];
+        arg0[1] = arg0[1] * w1 + w2 * arg1[1];
+        arg0[2] = arg0[2] * w1 + w2 * arg1[2];
+        return;
+    }
+    arg0[0] = arg2[0] * w1 + w2 * arg1[0];
+    arg0[1] = arg2[1] * w1 + w2 * arg1[1];
+    arg0[2] = arg2[2] * w1 + w2 * arg1[2];
+    arg0[3] = arg2[3] * w1 + w2 * arg1[3];
+}
+#endif
 
 void func_800D9AD4(f32 arg0[4], f32 arg1[4], f32 arg2[4], f32 arg3) {
     f32 var_f0;
