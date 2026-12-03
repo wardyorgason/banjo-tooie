@@ -64,7 +64,18 @@ ActorData* chflamer_entrypoint_0()
 {
     return &D_80800B20_chflamer;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_8080000C_chflamer.s")
+void func_8080000C_chflamer(Actor* arg0)
+{
+    ChFlamerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->count = 0;
+    mem->limit = 0;
+    mem->unk1AC = 0;
+    if (func_800BF8E4() > 0) {
+        mem->unk4 = 0x190;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800050_chflamer.s")
 
