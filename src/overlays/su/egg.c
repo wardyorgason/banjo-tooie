@@ -342,23 +342,13 @@ int suegg_entrypoint_12(Actor *arg0)
     return (sp28[1] < arg0->position[1]) && (arg0->position[1] < sp28[1] + 100.0f) && (sp1C[0] * sp1C[0] + sp1C[2] * sp1C[2] < 4900.0f);
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_13.s")
-#else
-/* NONMATCHING: boolean result in v1/a0 and mem in a1 instead of v0/t6 and v1, plus move v0,v1 at the end */
-s32 suegg_entrypoint_13(Actor *arg0)
+int suegg_entrypoint_13(Actor *arg0)
 {
     SuEggMem *mem;
-    s32 ret;
 
     mem = actor_getAdditionalMem(arg0, 0);
-    ret = 2.8f < mem->unk30;
-    if (ret) {
-        ret = _sueggmove_entrypoint_3(arg0) || (3.5f < mem->unk30);
-    }
-    return ret;
+    return (2.8f < mem->unk30) && (_sueggmove_entrypoint_3(arg0) || (3.5f < mem->unk30));
 }
-#endif
 
 int suegg_entrypoint_14(Actor *arg0)
 {
