@@ -8,7 +8,7 @@ void func_808004C8_chtoxicroombits(s32);
 s32 func_808004F0_chtoxicroombits(void);
 void func_80800540_chtoxicroombits(Actor*);
 void func_80800960_chtoxicroombits(Actor*, s32);
-void func_80800A2C_chtoxicroombits(Actor*, s32);
+void func_80800A2C_chtoxicroombits(Actor*, GraphicsBuffers*);
 s32 func_80800BE4_chtoxicroombits(Actor*);
 s32 func_80800CB0_chtoxicroombits(Actor*, s32, s32);
 void flag_setMultipleValue(s32, s32, s32);
