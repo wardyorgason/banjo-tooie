@@ -7,6 +7,10 @@
 extern f32 D_80800F40_chcablecar[3];
 extern s16 D_80800F4C_chcablecar[];
 extern s16 D_80800F58_chcablecar[];
+extern u32 D_80800F68_chcablecar[];
+
+void _mlwave_entrypoint_1(void*);
+f32 _mlwave_entrypoint_5(void*, f32, f32);
 
 typedef struct {
     u8 pad0[0xC];
@@ -32,7 +36,19 @@ ActorData* chcablecar_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808004EC_chcablecar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800598_chcablecar.s")
+#else
+// NONMATCHING: temp spill slot is 0x1C where the original has 0x18 (same frame size, same code)
+void func_80800598_chcablecar(Actor* arg0)
+{
+    void* temp;
+
+    temp = (u8*)actor_getAdditionalMem(arg0, 0) + 0x10;
+    _mlwave_entrypoint_1(temp);
+    arg0->rotation[0] = _mlwave_entrypoint_5(temp, -5.0f, 5.0f);
+}
+#endif
 
 void func_808005E0_chcablecar(Actor* arg0) {
     void* temp_a0;
