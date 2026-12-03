@@ -1610,7 +1610,41 @@ void func_808044A4_chgameselect(Actor* arg0)
     func_808016E8_chgameselect(arg0->actorData[4], 4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080450C_chgameselect.s")
+#else
+// NONMATCHING: original pre-loads arg1 into a0 in the beqz delay slot (dead load)
+s32 func_8080450C_chgameselect(Actor* arg0, s32 arg1, s32* arg2)
+{
+    s32 sp24;
+
+    sp24 = 0;
+    switch (arg0->actorData[0]) {
+    case 0:
+        if (func_808036F8_chgameselect()) {
+            *arg2 = 2;
+            arg0->actorData[0] = 1;
+            arg0->actorData[1] = arg1;
+            func_80801658_chgameselect(arg0->actorData[4], 1);
+            arg0->unk64_20 = 1;
+        } else {
+            *arg2 = 5;
+            sp24 = 1;
+        }
+        break;
+    case 1:
+        if (arg0->unk64_20) {
+            break;
+        }
+        *arg2 = 3;
+        arg0->actorData[0] = 2;
+        func_80803658_chgameselect(arg0->actorData[1]);
+        func_80801714_chgameselect((Unk80132ED0*)arg0->actorData[4], 1);
+        break;
+    }
+    return sp24;
+}
+#endif
 
 void func_808045E4_chgameselect(Actor* arg0, s32 arg1)
 {
