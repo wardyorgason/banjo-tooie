@@ -5,6 +5,11 @@
 #include "su/baddiedialog.h"
 #include "ca/pod.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
+#include "su/expression.h"
+#include "su/baddiefind.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
@@ -15,6 +20,13 @@ extern s32 D_80802824_chaliendad;
 extern s32 D_808025C0_chaliendad;
 
 void func_80801E80_chaliendad(Actor*);
+void func_80801C9C_chaliendad(Actor*, s32, s32);
+void func_80801324_chaliendad(Actor*, s32);
+void func_8080142C_chaliendad(Actor*);
+void func_8080152C_chaliendad(Actor*);
+void func_80801868_chaliendad(Actor*);
+s32 func_80801DD0_chaliendad(void);
+void func_80801D40_chaliendad(Actor*, s32, s32, s32);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -27,7 +39,20 @@ ActorData*chaliendad_entrypoint_1(void) {
 ActorData* chaliendad_entrypoint_2(void) {
     return &D_80802704_chaliendad;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800024_chaliendad.s")
+void func_80800024_chaliendad(Actor* arg0)
+{
+    s16* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_to_vec3s(mem, arg0->position);
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+    mem[3] = (s16)(*(f32*)((u8*)arg0 + 0x48));
+    func_80801324_chaliendad(arg0, 0);
+    if (func_80801DD0_chaliendad() == 3)
+    {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808000AC_chaliendad.s")
 
@@ -57,9 +82,37 @@ void func_80801220_chaliendad(Actor* arg0, s32 arg1, s32* arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801254_chaliendad.s")
+s32 func_80801254_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2))
+    {
+        if (arg0->actorData[1] != 2)
+        {
+            func_80801C9C_chaliendad(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808012AC_chaliendad.s")
+void func_808012AC_chaliendad(Actor* arg0)
+{
+    s16 state;
+
+    state = *(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18);
+    switch (state)
+    {
+    case 0:
+        func_8080142C_chaliendad(arg0);
+        break;
+    case 1:
+        func_8080152C_chaliendad(arg0);
+        break;
+    case 3:
+        func_80801868_chaliendad(arg0);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801324_chaliendad.s")
 
@@ -74,7 +127,23 @@ void func_80801B9C_chaliendad(Actor* arg0)
     _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80802824_chaliendad, (s32)&D_808025C0_chaliendad, 3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801BD4_chaliendad.s")
+#else
+// NONMATCHING: temporary registers differ (t6/t7 and t8/t9 swapped)
+void func_80801BD4_chaliendad(Actor* arg0)
+{
+    Actor* found;
+
+    *(u8*)((u8*)arg0 + 0x65) |= 0x1;
+    _subaddieDll_entrypoint_4(arg0, 1);
+    func_80102424(arg0, 2);
+    _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B3, 0x44, arg0->position, 0x62);
+    func_80801D40_chaliendad(arg0, 0x22, 0x30, 0);
+    found = _subaddiefind_entrypoint_2(0x45B, 0);
+    *(u8*)((u8*)found + 0x65) &= ~0x1;
+}
+#endif
 
 void func_80801C60_chaliendad(Actor* arg0)
 {
@@ -87,11 +156,53 @@ void func_80801C60_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C9C_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801D40_chaliendad.s")
+void func_80801D40_chaliendad(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    if (arg3 == 0)
+    {
+        arg3 = arg0->unk0;
+    }
+    switch (arg0->actorData[1])
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xD, arg2);
+        /* fallthrough */
+    case 2:
+        arg0->actorData[1] = 1;
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_6(arg3, arg1, arg2);
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801DD0_chaliendad.s")
+s32 func_80801DD0_chaliendad(void)
+{
+    s32 i;
+    s32 count;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801E28_chaliendad.s")
+    count = 0;
+    for (i = 0; i < 3; i++)
+    {
+        if (flag_getValue(i + 0x372))
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
+void func_80801E28_chaliendad(Actor* arg0)
+{
+    s32 temp;
+
+    if (actor_getAdditionalMem(arg0, 1) == 0)
+    {
+        temp = _suexpression_entrypoint_7(arg0, 1, 0x62);
+        _suexpression_entrypoint_12((void*)temp, 60.0f, 15.0f);
+        _suexpression_entrypoint_17(temp, 1000);
+    }
+}
 
 void func_80801E80_chaliendad(Actor* arg0) 
 {
@@ -106,9 +217,37 @@ void func_80801E80_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802058_chaliendad.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802188_chaliendad.s")
+#else
+// NONMATCHING: stack spill slots allocated in a different order (48/40 vs 44/48)
+void func_80802188_chaliendad(Actor* arg0, s32 arg1)
+{
+    f32 sp34[3];
+    f32* p;
+    void* mem;
+    s32 r;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802218_chaliendad.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80101970(arg0);
+    ml_vec3f_assign_value(sp34, arg0->rotation[0], *(f32*)((u8*)mem + 8), arg0->rotation[2]);
+    func_800DF47C(func_801015D0, arg0);
+    p = func_801018D8(arg0);
+    r = func_8010347C(arg0->unk0);
+    func_800DE448(arg0->position, sp34, arg0->scale, p, r);
+}
+#endif
+
+void func_80802218_chaliendad(Actor* arg0)
+{
+    f32* mem;
+    f32 dt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    mem[1] = func_800F15F8(mem[1], mem[0], dt * 15.0f);
+    mem[2] += mem[1] * dt;
+}
 
 void func_80802284_chaliendad(Actor* arg0)
 {
@@ -118,7 +257,19 @@ void func_80802284_chaliendad(Actor* arg0)
     _subaddieaudioloop_entrypoint_4(arg0, sp1C, (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 != 1, &D_80802834_chaliendad);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808022CC_chaliendad.s")
+void func_808022CC_chaliendad(Actor* arg0)
+{
+    f32* mem;
+    f32 c;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, 7);
+    c = 100.0f;
+    *(f32*)((u8*)arg0 + 0x24) = c;
+    arg0->unk58 = 5.0f;
+    mem[0] = c;
+    mem[1] = 10.0f;
+}
 
 void func_80802330_chaliendad(Actor* arg0)
 {
