@@ -17,6 +17,7 @@ extern s32 func_800DF8B4(s32);
 extern s32 func_800DF8CC(s32);
 extern s32 func_800DF8BC(s32);
 extern void func_8010EBE4(s32, s32, s32);
+void func_80800000_trangler(s32, s32, s32, s32);
 extern u8 *func_8010E924(s32, f32 *, f32, f32);
 extern f32 func_800DF8C4(s32);
 extern void func_800DF900(s32);
@@ -56,4 +57,14 @@ void func_80800000_trangler(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/tr/angler/trangler_entrypoint_0.s")
+void trangler_entrypoint_0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    TrAnglerSpawn *spawn;
+
+    spawn = func_8010E810();
+    spawn->unk0 = arg0;
+    spawn->unk10 = func_800DF8D4(arg0);
+    spawn->unk14 = (u8 *)spawn + 0x1C;
+    func_80800000_trangler(arg0, (arg1 >> 16) & 0xFFFF, arg1 & 0xFFFF, arg3);
+    func_800C87B8((u8 *)spawn + 4);
+    func_8010EBE4(func_800DF8B4(arg0), func_800DF8CC(arg0), func_800DF8BC(arg0));
+}
