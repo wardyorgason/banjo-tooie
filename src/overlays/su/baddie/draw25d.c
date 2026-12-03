@@ -90,7 +90,36 @@ void subaddiedraw25d_entrypoint_1(Actor *arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/draw25d/subaddiedraw25d_entrypoint_2.s")
+void subaddiedraw25d_entrypoint_2(Actor *arg0, s32 arg1)
+{
+    f32 sp3C[3];
+    Unk80132ED0 *node;
+    void *unk;
+    Subaddiedraw25dNode *n2;
+    f32 scale;
+
+    node = arg0->unk0;
+    unk = func_80103AE4(node);
+    scale = arg0->scale;
+    sp3C[2] = scale;
+    sp3C[1] = scale;
+    sp3C[0] = scale;
+    if (((Subaddiedraw25dU16 *)arg0)->unk78 & 3) {
+        func_800E257C(arg0->alpha);
+        func_800E2588(1);
+    } else if (func_800AF5A8(unk) & 0xB00) {
+        func_800E2588(1);
+    } else {
+        func_800E2588(3);
+    }
+    if (((Subaddiedraw25dBits *)arg0)->unk78_1) {
+        func_800E24F8(arg0->unk98, arg0->unk99, arg0->unk9A);
+    }
+    subaddiedraw25d_entrypoint_3(arg0);
+    func_800E24E4((s32)_subaddiedraw25d_entrypoint_0, (s32)arg0);
+    n2 = (Subaddiedraw25dNode *)node->unk0;
+    func_800E2AA4(arg1, unk, (u32)n2->unkA >> 11, (n2->unk8 << 26) >> 31, arg0->position, sp3C);
+}
 
 void subaddiedraw25d_entrypoint_3(Actor* arg0)
 {
