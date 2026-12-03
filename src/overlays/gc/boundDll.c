@@ -97,11 +97,14 @@ s32 func_8080132C_gcboundDll(s32 arg0)
     return 7;
 }
 
+extern void func_80801370_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801370_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808013D4_gcboundDll.s")
-
-extern void func_80801370_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
+void func_808013D4_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3)
+{
+    func_80801370_gcboundDll(*(void **)arg0, *(void **)((u8 *)arg0 + 4), arg3, arg1, arg2);
+}
 
 void func_8080141C_gcboundDll(void *arg0, void *arg1, void *arg2)
 {
