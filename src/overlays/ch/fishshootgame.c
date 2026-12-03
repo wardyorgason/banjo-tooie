@@ -8,6 +8,7 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EDFED0.h"
+#include "core2/anctrl.h"
 #include "core2/1EE1510.h"
 #include "core2/1EE4270.h"
 #include "su/baddieaudioquick.h"
@@ -15,6 +16,8 @@
 #include "su/subgame.h"
 
 extern ActorData D_808018C0_chfishshootgame;
+s32 func_8008C27C(s32);
+void func_800DFC20(s32, s32, f32 *);
 ActorData* chfishshootgame_entrypoint_0()
 {
     return &D_808018C0_chfishshootgame;
@@ -55,7 +58,22 @@ void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808009C0_chfishshootgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A28_chfishshootgame.s")
+#else
+// NONMATCHING: stack slots / order of the two lwc1 differ
+void func_80800A28_chfishshootgame(Actor *arg0)
+{
+    void *mem;
+    f32 sp20[3];
+    s32 x;
+
+    x = func_8008C27C(func_8008AEDC(func_80104248(arg0)));
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DFC20(x, 0x5D, sp20);
+    *(f32 *)((u8 *)mem + 0x24) = sp20[1] * *(f32 *)((u8 *)mem + 0x28);
+}
+#endif
 
 void func_80800A90_chfishshootgame(Actor *arg0, f32 *arg1)
 {
