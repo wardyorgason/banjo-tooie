@@ -121,7 +121,31 @@ f32 sukickball_entrypoint_15(s32 arg0)
     return D_80801234_sukickball[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_16.s")
+void sukickball_entrypoint_16(s32 arg0, f32* arg1)
+{
+    switch (arg0) {
+    case 0:
+        arg1[1] = 0.0f;
+        arg1[2] = 0.0f;
+        arg1[0] = 720.0f;
+        break;
+    case 2:
+        arg1[0] = 0.0f;
+        arg1[1] = 0.0f;
+        arg1[2] = 720.0f;
+        break;
+    case 1:
+        arg1[1] = 0.0f;
+        arg1[2] = 0.0f;
+        arg1[0] = -720.0f;
+        break;
+    case 3:
+        arg1[0] = 0.0f;
+        arg1[1] = 0.0f;
+        arg1[2] = -720.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_17.s")
 
