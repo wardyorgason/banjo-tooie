@@ -36,7 +36,26 @@ void func_80800024_chhellterskelter(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_808000A8_chhellterskelter.s")
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void _chshockjump_entrypoint_2(Unk80132ED0*);
+
+void func_808000A8_chhellterskelter(Actor *arg0)
+{
+    if (arg0->unk64_19) {
+        if (!flag_getValue(FLAG3_A4B_UNK)) {
+            if (!func_800DA9E4(FLAG2_6A2_UNK, 1)) {
+                _capod_entrypoint_13(arg0->unk0, NULL, 5, 0x10);
+            }
+            _chshockjump_entrypoint_2(arg0->unk3C);
+            arg0->unk3C = NULL;
+            arg0->unk64_19 = 0;
+        }
+    }
+    if (timer_reachedZero_dupe(&arg0->unk58)) {
+        func_80108B04(arg0, 0x33A);
+        arg0->unk58 = rand_fBounded(6.0f, 8.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800158_chhellterskelter.s")
 
