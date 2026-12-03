@@ -34,7 +34,18 @@ ActorData* chhotwaterpoolbits_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808003E0_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800528_chhotwaterpoolbits.s")
+extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern void _chhotwaterpoolbits_entrypoint_4();
+
+void func_80800528_chhotwaterpoolbits(Actor *arg0)
+{
+    s32 temp;
+
+    temp = func_800BEA88(1);
+    if (temp != 0) {
+        _glid_entrypoint_0(temp, 0xA, _chhotwaterpoolbits_entrypoint_4, arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/chhotwaterpoolbits_entrypoint_4.s")
 
