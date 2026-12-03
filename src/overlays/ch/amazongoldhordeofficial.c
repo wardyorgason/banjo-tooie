@@ -5,7 +5,55 @@ ActorData* chamazongoldhordeofficial_entrypoint_0()
 {
     return &D_80801240_chamazongoldhordeofficial;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_8080000C_chamazongoldhordeofficial.s")
+typedef struct {
+    u8 pad0[0x8];
+    s16 unk8;
+    s16 unkA[15];
+    s16 unk28[16];
+    u8 unk48[15];
+    u8 unk57[15];
+    u8 pad66[4];
+    s16 unk6A;
+} ChAmazonGoldHordeLocal;
+
+void func_8010A3E8(Actor *, f32);
+void *actor_getAdditionalMem(Actor *, u32);
+void _subaddieDll_entrypoint_10(s32, void *);
+s32 _gccubesearch_entrypoint_9(s32, Prop **, s32);
+Prop *_gccubesearch_entrypoint_1(s32, f32[3]);
+void _gspropctrl_entrypoint_11(Prop *, f32[3]);
+void _susubgame_entrypoint_0(Actor *, void *, s32);
+void _susubgame_entrypoint_12(s32, s32 *);
+void func_80800DB4_chamazongoldhordeofficial(Actor *, s32);
+extern s32 D_808011C0_chamazongoldhordeofficial[];
+
+void func_8080000C_chamazongoldhordeofficial(Actor *arg0)
+{
+    Prop *sp3C[15];
+    ChAmazonGoldHordeLocal *p;
+    Prop *prop;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_8010A3E8(arg0, 0.65f);
+    _subaddieDll_entrypoint_10(0x125, p);
+    p->unk8 = -0x3E7;
+    p->unk6A = 1;
+    p->unk48[0] = _gccubesearch_entrypoint_9(0x122, sp3C, 0xF);
+    for (i = 0; i < p->unk48[0]; i++) {
+        p->unkA[i + 1] = sp3C[i]->position[0];
+        p->unk28[i + 1] = sp3C[i]->position[2];
+        p->unk48[i + 1] = sp3C[i]->unk6_7;
+        p->unk57[i + 1] = sp3C[i]->FlagOrRotation >> 1;
+    }
+    func_80800DB4_chamazongoldhordeofficial(arg0, -1);
+    prop = _gccubesearch_entrypoint_1(0x127, arg0->position);
+    _gspropctrl_entrypoint_11(prop, (f32 *)arg0->actorData);
+    p = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_0(arg0, (u8 *)p + 0x6C, 0);
+    p = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_12((s32)((u8 *)p + 0x6C), D_808011C0_chamazongoldhordeofficial);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800150_chamazongoldhordeofficial.s")
 
