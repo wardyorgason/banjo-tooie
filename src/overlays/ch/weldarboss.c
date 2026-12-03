@@ -131,7 +131,15 @@ void func_80802ABC_chweldarboss(Actor* arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808032A8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803378_chweldarboss.s")
+f32 ml_map_f(f32, f32, f32, f32, f32);
+
+void func_80803378_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_map_f(mem->unk6F, 1.0f, 6.0f, 0.0f, 3.0f);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808033D8_chweldarboss.s")
