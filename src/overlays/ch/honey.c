@@ -73,7 +73,26 @@ void func_808008F8_chhoney(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808009BC_chhoney.s")
+void func_808009BC_chhoney(Actor *arg0)
+{
+    f32 delta;
+    s32 health;
+
+    delta = time_getDelta();
+    arg0->unk58 -= delta;
+    ((ChHoneyLocal *)arg0)->unk30 -= delta;
+    if (arg0->unk58 <= 0.0f)
+    {
+        health = activePlayer_getCurrentHealth() + 1;
+        if (health > activePlayer_getMaxHealth())
+        {
+            health = 1;
+        }
+        func_8008FC70(health);
+        func_80800870_chhoney(arg0, health);
+        arg0->unk58 = ((ChHoneyLocal *)arg0)->unk2C;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800A5C_chhoney.s")
 
