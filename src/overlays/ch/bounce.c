@@ -56,6 +56,13 @@ void* chbounce_entrypoint_9(Actor* arg0) {
     return (u8*)actor_getAdditionalMem(arg0, 2) + 0xC;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_10.s")
+typedef struct {
+    u8 pad[0x24];
+    u32 unk24;
+} chbounce_mem;
+
+s32 chbounce_entrypoint_10(Actor* arg0) {
+    return ((chbounce_mem*)actor_getAdditionalMem(arg0, 2))->unk24 >> 31 == 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800F74_chbounce.s")
