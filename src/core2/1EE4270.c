@@ -15,6 +15,9 @@ s32 func_8010A980(Actor*, f32*, s32, s32);
 f32 func_8010C460(Actor*);
 void func_801045AC(Actor*, f32*, f32*, s32);
 s32 func_8010B330(Actor*, s32, s32, s32);
+f32 func_800EC708(Unk80132ED0*);
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+s32 func_8010AD4C(Actor*, f32*, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
@@ -77,9 +80,31 @@ s32 arg3;
     return func_8010AAC0(arg0, arg1, arg2, arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AD4C.s")
+#else
+// NONMATCHING: float literal goes to .rodata+8 instead of D_80126518, d/res spill slots swapped, tail beqzl
+s32 func_8010AD4C(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    s32 res;
+    s32 ret;
+    f32 d;
+    f32 dist;
 
-s32 func_8010AD4C(Actor*, s32, s32, s32);
+    d = func_800EC708(arg0->unk0);
+    dist = func_8010A40C(arg0) * (d * 0.666f);
+    arg1[1] += dist;
+    arg0->position[1] += dist;
+    res = func_800BF340(arg1, arg0->position, D_80136F30, arg0->unk14, dist);
+    ml_vec3f_copy(D_80136F20, arg0->position);
+    arg1[1] -= dist;
+    arg0->position[1] -= dist;
+    ret = 0;
+    if (res != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8010AE30(arg0, arg1, arg2, arg3)
 Actor* arg0;
