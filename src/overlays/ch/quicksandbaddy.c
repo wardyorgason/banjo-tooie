@@ -6,14 +6,18 @@ f32 ml_vec3f_distance_sq(f32 *, f32 *);
 f32 mlAbsF(f32);
 s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 s32 func_800B53A4(s32);
-s32 func_800BABB8(s32, Actor *, Actor *, f32, s32 *);
-void func_800BAB80(s32, u8 *);
+s32 func_800BABB8(s32, void *, void *, f32, void *);
+void func_800BAB80(s32, void *);
 void func_800BA714(s32, s32, s32);
 void func_800BA4D0(s32, s32);
 void func_800BA544(s32, s32);
 void func_800BA22C(s32, s32);
+f32 rand_f(void);
+s32 func_8001210C(s32);
 extern u8 D_808013D4_chquicksandbaddy[];
 extern s32 D_80801394_chquicksandbaddy[];
+extern f32 D_80801370_chquicksandbaddy[];
+extern u8 D_80801390_chquicksandbaddy[];
 void _chquicksandbaddy_entrypoint_0(void);
 s32 func_808010A0_chquicksandbaddy(u8 *);
 
@@ -50,7 +54,21 @@ s32 func_80800CFC_chquicksandbaddy(Actor *arg0, f32 *arg1, f32 *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800DBC_chquicksandbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/chquicksandbaddy_entrypoint_0.s")
+void chquicksandbaddy_entrypoint_0(Actor *arg0, s32 arg1)
+{
+    void *sp24;
+
+    if (rand_f() < 0.75f) {
+        if (func_808010A0_chquicksandbaddy(D_80801390_chquicksandbaddy)) {
+            if (func_8001210C(3)) {
+                sp24 = (void *)func_800B53A4(1);
+                func_800BABB8((s32)sp24, (void *)arg1, NULL, 2.0f, D_80801370_chquicksandbaddy);
+                func_800BAB80((s32)sp24, D_80801390_chquicksandbaddy);
+                func_800BA22C((s32)sp24, 1);
+            }
+        }
+    }
+}
 
 void func_80800FC8_chquicksandbaddy(Actor *arg0, f32 arg1, s32 arg2)
 {
@@ -58,7 +76,7 @@ void func_80800FC8_chquicksandbaddy(Actor *arg0, f32 arg1, s32 arg2)
 
     if (func_808010A0_chquicksandbaddy(D_808013D4_chquicksandbaddy)) {
         temp = func_800B53A4(arg2);
-        func_800BABB8(temp, (Actor *)arg0, (Actor *)arg0, 1.0f, D_80801394_chquicksandbaddy);
+        func_800BABB8(temp, arg0, arg0, 1.0f, D_80801394_chquicksandbaddy);
         if (arg2 >= 2) {
             func_800BA714(temp, 0x32, 0x64);
         }
