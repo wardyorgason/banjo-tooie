@@ -12,6 +12,19 @@ extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddielink_entrypoint_4(s32*);
 extern u32 func_8010A828(Actor*, u32);
 
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78_3 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} FreezyActor;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} FreezyArg;
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_8080000C_chfreezy.s")
 #else
@@ -34,7 +47,43 @@ void func_8080003C_chfreezy(Actor* arg0)
     func_8010A828(p, v);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800080_chfreezy.s")
+extern f32 func_800F15F8(f32, f32, f32);
+extern void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+extern s32 timer_reachedZero(f32*);
+extern void func_80800538_chfreezy(Actor*);
+extern void func_808006C0_chfreezy(Actor*);
+
+void func_80800080_chfreezy(Actor* arg0)
+{
+    Actor* p;
+    f32 f12;
+    f32 f14;
+
+    p = (Actor*)_subaddielink_entrypoint_4((s32*)actor_getAdditionalMem(arg0, 1));
+    if (!arg0->unk64_17)
+    {
+        if (p == NULL || p->unk64_17)
+        {
+            func_808006C0_chfreezy(arg0);
+            return;
+        }
+        f12 = arg0->scale;
+        f14 = arg0->unk50;
+        arg0->scale = func_800F15F8(f12, f14, (f14 - f12) * 0.1f);
+        if (!((FreezyActor*)p)->unk78_2)
+        {
+            func_808006C0_chfreezy(arg0);
+            return;
+        }
+        _sudeflect_entrypoint_0(arg0->position, 0.0f, arg0->scale * 100.0f, 2);
+        func_80800538_chfreezy(arg0);
+        if (timer_reachedZero(&arg0->unk58) != 0)
+        {
+            _sufreezy_entrypoint_4(arg0->unk0, 0x10);
+            func_808006C0_chfreezy(arg0);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800190_chfreezy.s")
@@ -85,18 +134,6 @@ s32 func_80800190_chfreezy(Actor* arg0, s32 arg1, s32 arg2)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/chfreezy_entrypoint_1.s")
 #else
 // NONMATCHING: v0/v1 and t6/t7/t8 swapped between the flag temp and the byte read
-typedef struct {
-    u8 pad0[0x78];
-    u32 pad78_3 : 29;
-    u32 unk78_2 : 1;
-    u32 pad78_0 : 2;
-} FreezyActor;
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-} FreezyArg;
 
 extern s32 D_80800748_chfreezy[];
 extern void _chfreezy_entrypoint_2();
