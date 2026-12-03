@@ -33,7 +33,7 @@ typedef struct {
 
 extern u8 D_80046A88[];
 extern s32 osViClock;
-extern Struct80046A78 D_80046A78;
+extern Struct80046A78 D_80046A78[];
 extern Struct80069A30 D_80069A30;
 extern u8 D_80069A40[];
 extern u8 D_80069580[];
@@ -67,7 +67,29 @@ void func_80012EA0(void);
 void func_800DC380(void);
 void func_80016C00(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800125B0.s")
+void func_800125B0(void) {
+    bzero(D_80046A88, 0x22A00);
+    D_80046A78[0].unk0 = D_80046A88;
+    D_80046A78[0].unk8 = 0x22A00;
+    D_80046A78[0].unk4 = D_80046A78[0].unk0;
+    D_80046A78[0].unkC = 0;
+    switch (osTvType) {
+    case 0:
+    case 1:
+        osViClock = 0x02E6D354;
+        break;
+    case 2:
+        osViClock = 0x02E6025C;
+        break;
+    }
+    func_8001268C();
+    func_800DC380();
+    func_80016C00();
+    func_80012F0C(4);
+    func_80012F34(0, 4);
+    func_80012F34(1, 4);
+    func_80012EA0();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_8001268C.s")
 
@@ -217,7 +239,7 @@ void func_80012EA0(void) {
 }
 
 s32* func_80012EDC(void) {
-    return &D_80046A78;
+    return D_80046A78;
 }
 
 s32* func_80012EE8(void) {
