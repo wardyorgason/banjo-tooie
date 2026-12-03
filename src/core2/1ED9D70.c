@@ -328,6 +328,22 @@ void func_80100E18(s16 arg0) {
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100E54.s")
+void func_80100E54(void) {
+    ImageSlot* img;
+    s32 i;
+
+    if (D_80135A60.unk0 != NULL) {
+        D_80135A60.unk0 = freelist_defrag(D_80135A60.unk0);
+    }
+    if (D_80135A60.unk4 != NULL) {
+        for (i = 1; i < freelist_capacity(D_80135A60.unk4); i++) {
+            if (freelist_is_element_alive(D_80135A60.unk4, i)) {
+                img = (ImageSlot*)freelist_at(D_80135A60.unk4, i);
+                img->unk0 = defrag(img->unk0);
+            }
+        }
+        D_80135A60.unk4 = freelist_defrag(D_80135A60.unk4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100F0C.s")
