@@ -407,7 +407,22 @@ s32 func_80801784_chquiz(ChQuiz *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801A54_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801B7C_chquiz.s")
+s32 _suquiz_entrypoint_9(s32);
+
+s32 func_80801B7C_chquiz(ChQuiz *arg0) {
+    s32 i;
+    s32 v;
+    s32 best;
+
+    best = 0x186A0;
+    for (i = 0; i != 3; i++) {
+        v = func_80801784_chquiz(arg0, i);
+        if (v < best && _suquiz_entrypoint_9(i) == 0) {
+            best = v;
+        }
+    }
+    return best;
+}
 
 s32 func_80801C08_chquiz(ChQuiz *arg0, s32 arg1) {
     s32 i;
