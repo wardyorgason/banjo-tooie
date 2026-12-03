@@ -257,7 +257,10 @@ void func_80092AB0(PlayerState* arg0)
     func_800E0ACC(func_80092AD8(arg0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092AD8.s")
+Unkfunc_800E0960_1 *func_80092AD8(PlayerState* arg0)
+{
+    return (Unkfunc_800E0960_1 *)func_800AE6BC(func_800AE080(arg0->unk50->unk0));
+}
 
 void* func_80092B04(PlayerState* arg0, s32 arg1)
 {
