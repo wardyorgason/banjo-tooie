@@ -9,7 +9,8 @@ s32 func_800C8A98(void);
 void func_800C8FE0(s32, s32);
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ f32 unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ u8 pad10[0x20];
     /* 0x30 */ s32 unk30;
@@ -17,7 +18,9 @@ typedef struct {
     /* 0x62 */ u8 unk62;
     /* 0x63 */ u8 pad63;
     /* 0x64 */ u8 unk64;
-    /* 0x65 */ u8 pad65[0xA];
+    /* 0x65 */ u8 unk65;
+    /* 0x66 */ u8 pad66[0x8];
+    /* 0x6E */ u8 unk6E;
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 pad70[0x2];
     /* 0x72 */ s16 unk72;
@@ -167,7 +170,19 @@ void func_80803460_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803528_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808035D0_chweldarboss.s")
+void func_808035D0_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    s32 spk;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk65 != 0) {
+        spk = mem->unk78;
+        func_800F82D4(spk, 0);
+        func_800F7B9C(spk, 0x5A);
+        mem->unk65 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803624_chweldarboss.s")
 
