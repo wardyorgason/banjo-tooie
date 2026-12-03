@@ -3281,7 +3281,48 @@ void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
     func_800BEF00(sp1C, arg1, arg2, 0x8020020);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809F74_bsfirstp.s")
+#else
+// NONMATCHING: firstp held in $s0 vs stack slot 0x44; addressing 624(s0)/620(s0) vs 28(v0)/24(v0); branch directions
+void func_80809F74_bsfirstp(PlayerState* self)
+{
+    s32 flags;
+    f32 yaw;
+    f32 sp28[3];
+    f32 sp34[3];
+    BsFirstP* p;
+
+    p = self->firstp;
+    flags = func_80096628(self);
+    yaw = yaw_get(self);
+    func_800963C0(self, sp34);
+    if (func_800F1B78(sp28, sp34, yaw, 1.0f) != 0 && (flags & 0x08000000))
+    {
+        *(f32*)((u8*)p + 0x270) = -sp28[0];
+        if (flags & 0x10000000)
+        {
+            *(s32*)((u8*)p + 0x26C) = 3;
+        }
+        else
+        {
+            *(s32*)((u8*)p + 0x26C) = 1;
+        }
+    }
+    else
+    {
+        *(f32*)((u8*)p + 0x270) = 0.0f;
+        if (flags & 0x10000000)
+        {
+            *(s32*)((u8*)p + 0x26C) = 2;
+        }
+        else
+        {
+            *(s32*)((u8*)p + 0x26C) = 0;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A03C_bsfirstp.s")
 
