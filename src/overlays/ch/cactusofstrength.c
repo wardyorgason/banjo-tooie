@@ -1,6 +1,8 @@
 #include "common.h"
 #include "core2/1EA9160.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EA78C0.h"
+#include "core2/1EDB4D0.h"
 
 extern ActorData D_80800D00_chcactusofstrength;
 ActorData* chcactusofstrength_entrypoint_0()
@@ -42,7 +44,19 @@ void func_808003EC_chcactusofstrength(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808004F8_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808006BC_chcactusofstrength.s")
+void func_808006BC_chcactusofstrength(Actor *arg0)
+{
+    if (((s32 *)arg0)[0x50 / 4] == 0) {
+        return;
+    }
+    if (func_800CEAD0(0) == 0) {
+        return;
+    }
+    if (func_800CEAA8(0)) {
+        func_800CE88C(0, 0);
+    }
+    func_80101FDC(arg0, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800718_chcactusofstrength.s")
 
