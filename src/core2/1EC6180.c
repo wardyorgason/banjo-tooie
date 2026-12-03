@@ -306,7 +306,46 @@ void func_800EDD20(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     func_800EDC10(arg0, arg1, arg2, arg3, arg4);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDD68.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} unkStruct800EDD68_vec;
+
+typedef struct {
+    u8 pad00[0x28];
+    u8 unk28;
+    u8 pad29[0x50 - 0x29];
+    f32 unk50;
+    f32 unk54;
+    f32 unk58;
+    f32 unk5C;
+    f32 unk60;
+    f32 unk64;
+    f32 unk68;
+    f32 unk6C;
+    f32 unk70;
+    f32 unk74;
+} unkStruct800EDD68;
+
+void func_800EDD68(unkStruct800EDD68 *arg0, unkStruct800EDD68_vec *arg1, unkStruct800EDD68_vec *arg2, f32 arg3) {
+    arg0->unk50 = arg1->unk0;
+    arg0->unk54 = arg1->unk4;
+    arg0->unk58 = arg1->unk8;
+    arg0->unk5C = arg1->unkC;
+    arg0->unk60 = arg2->unk0;
+    arg0->unk64 = arg2->unk4;
+    arg0->unk68 = arg2->unk8;
+    arg0->unk6C = arg2->unkC;
+    arg0->unk28 = 0;
+    arg0->unk70 = 0.0f;
+    if (arg3 > 0.0f) {
+        arg0->unk74 = arg3;
+    } else {
+        arg0->unk74 = 0.001000000047f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDDDC.s")
 
