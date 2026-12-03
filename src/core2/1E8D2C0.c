@@ -203,7 +203,20 @@ s32 func_800B4134(Pool **arg0, PoolElem *arg1)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B422C.s")
+void func_800B422C(Pool **arg0, PoolElem *arg1)
+{
+    Pool *p;
+    s32 n;
+
+    p = *arg0;
+    n = arg1->next;
+    if (n != 0) {
+        func_800B3B08(p, n, arg1->len);
+        func_800B3EDC(arg0, 10);
+        arg1->len = 0;
+        arg1->next = arg1->len;
+    }
+}
 
 void func_800B4290(s16 *arg0)
 {
