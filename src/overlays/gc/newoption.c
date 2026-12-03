@@ -122,7 +122,20 @@ void func_808010E0_gcnewoption(OptionState* arg0, s32 arg1) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801114_gcnewoption.s")
+s32 func_80801114_gcnewoption(OptionState* arg0) {
+	if (arg0->unk6 <= 0) {
+		return 0;
+	}
+	arg0->unk6--;
+	if (func_80800038_gcnewoption(arg0, arg0->unk6) == -1) {
+		arg0->unk8--;
+		arg0->unkB--;
+		if (arg0->unkB < 0) {
+			arg0->unkB = arg0->unk2 - 1;
+		}
+	}
+	return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801190_gcnewoption.s")
 
