@@ -42,7 +42,36 @@ ActorData* chbouncycastle_entrypoint_3()
 {
     return &D_80800A08_chbouncycastle;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/chbouncycastle_entrypoint_4.s")
+#else
+// NONMATCHING: stack spill slots 4 bytes higher than the original (frame size same)
+void chbouncycastle_entrypoint_4(Actor* arg0) {
+    s32* sp28;
+    s32* sp24;
+    AnimCtrl* anim;
+
+    sp28 = (s32*)func_801039E4(arg0->unk0);
+    sp24 = actor_getAdditionalMem(arg0, 0);
+    func_80103D48(arg0);
+    sp24[0] = sp28[10];
+    if (arg0->unk8C != 0 && (arg0->unk70_10 == 2 || arg0->unk79_4 != 0)) {
+        anim = func_80104248(arg0);
+        func_8008B304(anim);
+        func_800DF41C(func_8008B4D4(anim));
+    } else {
+        sp28[10] = 0;
+    }
+    if (arg0->unk79_4 != 1) {
+        if (arg0->unk70_24 || arg0->unk70_21) {
+            func_800DF818(func_80103CDC(arg0, (s32)sp28));
+        }
+    }
+    func_800DF830(1);
+    func_80103D70(arg0);
+    *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+}
+#endif
 
 void _glidmake_entrypoint_4(s32);
 s32 _glidmake_entrypoint_5(s32, s32);
