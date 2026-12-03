@@ -32,6 +32,9 @@ void ml_vec3f_copy(f32*, f32*);
 void func_80103014(Actor*);
 void func_80104E78(Actor*);
 void flag_setValueTrue(s32);
+s32 _subaddieDll_entrypoint_6(Actor*, s32);
+s32 actor_disableCollision(Actor*);
+void _chexploder_entrypoint_3(void*, void*, u32);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -195,7 +198,19 @@ void func_80801A50_chalienkids(Actor* arg0)
     *(u8 *)((u8 *)arg0 + 0x7A) = (*(u8 *)((u8 *)arg0 + 0x7A) & 0xFF3F) | 0x80;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801A88_chalienkids.s")
+void func_80801A88_chalienkids(Actor* arg0)
+{
+    f32 sp24[3];
+
+    if (arg0->unk70_10 == 2) {
+        if (_subaddieDll_entrypoint_6(arg0, 0xA) != 0) {
+            actor_disableCollision(arg0);
+            ml_vec3f_copy(sp24, arg0->position);
+            sp24[1] -= 100.0f;
+            _chexploder_entrypoint_3(arg0, sp24, 0);
+        }
+    }
+}
 
 void func_80801B08_chalienkids(Actor* arg0, void* arg1)
 {
