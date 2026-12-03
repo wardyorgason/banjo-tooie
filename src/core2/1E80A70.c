@@ -132,7 +132,14 @@ void func_800A7A5C(void)
 {
     D_80127630.unk18 = 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7A6C.s")
+void func_800A7A6C(s32 arg0, s32 arg1)
+{
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk16 = 0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk15 = ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk18;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk10 = arg0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk13 = arg1;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk18 = 0;
+}
 
 void func_800A7A90(s32 arg0)
 {
