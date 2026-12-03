@@ -71,7 +71,26 @@ void func_808001DC_chchuffy(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800264_chchuffy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/chchuffy_entrypoint_1.s")
+#else
+// NONMATCHING: frame 8 too big, outgoing spill slots shifted, v0/v1 choice for result
+s32 chchuffy_entrypoint_1(Unk80132ED0* arg0, f32* arg1, f32* arg2)
+{
+    Actor* actor;
+    u8* mem;
+    s32 mode;
+
+    actor = func_80106790(arg0);
+    mem = (u8*)actor_getAdditionalMem(actor, 0);
+    ml_vec3f_copy(arg1, (f32*)(mem + 0x4C));
+    arg2[0] = 90.0f - func_800F1828((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    arg2[1] = func_800F1DF4((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    arg2[2] = 0.0f;
+    mode = (u32)(*(u16*)((u8*)actor + 0x72)) >> 10;
+    return (mode < 4) ? 1 : 0;
+}
+#endif
 
 void func_808013E8_chchuffy(Actor*, f32*, f32*);
 
