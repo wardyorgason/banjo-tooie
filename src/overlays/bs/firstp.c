@@ -1922,7 +1922,29 @@ void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808052C8_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805380_bsfirstp.s")
+void func_80805380_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32 i;
+    f32 v;
+    f32 d;
+
+    i = func_800D8FEC();
+    if (i != 0)
+    {
+        do
+        {
+            d = ml_absNormalizeAngle_f(arg1 - *arg0);
+            v = d * arg3;
+            if (v != 0.0f)
+            {
+                v = (v < 0.0f) ? ml_clamp_f(v, -arg2, -3.0f) : ml_clamp_f(v, 3.0f, arg2);
+            }
+            *arg0 += func_800F212C(v * 0.016666667f, d);
+            i--;
+        } while (i != 0);
+    }
+    *arg0 = ml_absNormalizeAngle_f(*arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080549C_bsfirstp.s")
 
