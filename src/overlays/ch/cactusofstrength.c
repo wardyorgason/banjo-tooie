@@ -85,7 +85,18 @@ void func_80800718_chcactusofstrength(Actor *arg0)
     _mlwave_entrypoint_0(func_80100074(a, 1, 0x1C), 100.0f, 80.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800780_chcactusofstrength.s")
+void func_800B4470(f32 *, f32 *, s32 *, s32, f32, f32, s32, s32, s32);
+void func_800C4104(s32, f32, s32, f32 *, f32, f32);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+
+void func_80800780_chcactusofstrength(Actor *arg0)
+{
+    func_800B4470(arg0->position, NULL, NULL, 1, 0.5f, 0.0f, 0x7D, 0xFA, 0);
+    func_800C4104(0x417, 1.0f, 0x7D00, arg0->position, 1250.0f, 2500.0f);
+    func_80101FDC(arg0, 1);
+    *(s32 *)&arg0->unk50 = 0;
+    _subaddieDll_entrypoint_4(arg0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800824_chcactusofstrength.s")
 
