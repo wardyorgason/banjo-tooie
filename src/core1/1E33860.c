@@ -8,7 +8,18 @@ s32 func_8001BD30(s32 size) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BD50.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BDAC.s")
+void *func_8001BDAC(s32 *out, s32 n) {
+    struct EmptyHeapBlock *block = LAST_BLOCK();
+
+    for (; n != 0; n--) {
+        block = block->prev_free;
+        if (block == FIRST_BLOCK()) {
+            return NULL;
+        }
+    }
+    *out = GET_BLOCK_MEM_SIZE(&block->header);
+    return GET_BLOCK_CONTENTS(block);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BE94.s")
 
