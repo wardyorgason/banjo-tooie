@@ -11,8 +11,8 @@ typedef struct {
     f32 unk18;
     s16 unk1C;
     s8 unk1E;
-    s8 unk1F;
-    s8 unk20;
+    u8 unk1F;
+    u8 unk20;
     s8 unk21;
     s8 unk22;
     u8 unk23;
@@ -46,8 +46,8 @@ extern ImageStruct* D_8012D4F0;
 extern ImageStruct* D_8012D4F4;
 
 void func_800E3220(Gfx**, ImageStruct*);
-void func_800E32CC(Gfx**, ImageStruct*, s32, s32);
-void func_800E35E0(Gfx**, ImageStruct*, s32*);
+void func_800E32CC(Gfx**, ImageStruct*, s32*, s32*);
+void func_800E35E0(Gfx**, ImageStruct*, s32*, s32*);
 void func_800E8078(Gfx**);
 void func_800E42F0(GfxCtxPair_800E3220*, s32);
 void* func_800AF5D8(ImageStruct*);
@@ -61,7 +61,31 @@ f32 func_800A8AF0(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E204C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2180.s")
+#else
+// NONMATCHING: only frame size (0x38 vs 0x30), stack slots, register choice and
+// the order of the third Gfx word build vs the temp reload differ
+void func_800E2180(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
+    Gfx* temp_v1;
+    Gfx* temp_v1_2;
+    Gfx* temp_v1_3;
+    s16* temp_t2;
+    void* temp_v0;
+
+    temp_v1 = (*arg0)++;
+    temp_v1->words.w0 = 0xDB060008;
+    temp_v1->words.w1 = osVirtualToPhysical(func_800AF5D8(arg1));
+    temp_v1_2 = (*arg0)++;
+    temp_v1_2->words.w0 = 0xDB060004;
+    temp_v1_2->words.w1 = osVirtualToPhysical(func_800AF5E4(arg1));
+    temp_t2 = func_800AF5FC(arg1, arg2);
+    temp_v0 = func_800AF5F0(arg1);
+    temp_v1_3 = (*arg0)++;
+    temp_v1_3->words.w0 = 0xDE000000;
+    temp_v1_3->words.w1 = osVirtualToPhysical((u8*)temp_v0 + (temp_t2[2] * 8));
+}
+#endif
 
 void func_800E2260(Gfx** arg0, ImageStruct* arg1) {
     if (((arg1->unk4 == D_8012D470.unk0) || (D_8012D470.unk0 == 0)) &&
@@ -72,7 +96,36 @@ void func_800E2260(Gfx** arg0, ImageStruct* arg1) {
     gSPPopMatrix((*arg0)++, G_MTX_MODELVIEW);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E22F0.s")
+#else
+// NONMATCHING: only register choice, scheduling (D_8012D470 base hoisted above the
+// prologue, lw in the beql delay slot) and beqzl vs beqz differ
+void func_800E22F0(s32 arg0, s32 arg1) {
+    Gfx* temp_v0;
+
+    if ((D_8012D470.unk1F == 0) || (D_8012D470.unk20 != 0)) {
+        temp_v0 = *(Gfx**)arg0;
+        *(Gfx**)arg0 = temp_v0 + 1;
+        temp_v0->words.w1 = 0;
+        temp_v0->words.w0 = 0xE7000000;
+        if (D_8012D470.unk1F == 0) {
+            temp_v0 = *(Gfx**)arg0;
+            *(Gfx**)arg0 = temp_v0 + 1;
+            temp_v0->words.w1 = 0;
+            temp_v0->words.w0 = 0xE3001801;
+        }
+        if (D_8012D470.unk20 != 0) {
+            temp_v0 = *(Gfx**)arg0;
+            *(Gfx**)arg0 = temp_v0 + 1;
+            temp_v0->words.w1 = 0;
+            temp_v0->words.w0 = 0xE2001E01;
+        }
+    }
+    func_800E8078((Gfx**)arg0);
+    func_800E23A4();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E23A4.s")
 
@@ -150,9 +203,46 @@ void func_800E2588(u32 arg0) {
     D_8012D470.unk1E = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2594.s")
+void func_800E2594(u32 arg0, void* arg1) {
+    Gfx* temp_v1;
+    Gfx* temp_v1_2;
 
+    func_800E1DF4((Gfx**)arg0, (ImageStruct*)arg1);
+    temp_v1 = (*((Gfx**)arg0))++;
+    temp_v1->words.w0 = 0xDB060008;
+    temp_v1->words.w1 = osVirtualToPhysical(func_800AF5D8((ImageStruct*)arg1));
+    temp_v1_2 = (*((Gfx**)arg0))++;
+    temp_v1_2->words.w0 = 0xDB060004;
+    temp_v1_2->words.w1 = osVirtualToPhysical(func_800AF5E4((ImageStruct*)arg1));
+    D_8012D4F0 = (ImageStruct*)arg1;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2630.s")
+#else
+// NONMATCHING: only frame size (0x30 vs 0x28), stack slots, register choice and
+// the order of the three colour-field loads differ
+void func_800E2630(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
+    Gfx* temp_v1;
+    s16* temp_t1;
+    void* temp_v0;
+
+    if (arg2 != D_8012D470.unk1C) {
+        D_8012D470.unk1C = arg2;
+        temp_v1 = (*arg0)++;
+        temp_v1->words.w0 = 0xFA000000;
+        temp_v1->words.w1 = (((*(u32*)&D_8012D470.unk18 & 0xFF) << 8) | (D_8012D470.unk10 << 24)) |
+                            ((D_8012D470.unk14 & 0xFF) << 16) | (D_8012D470.unk1C & 0xFF);
+    }
+    func_800E204C(arg0, (ImageStruct*)D_8012D470.unk80);
+    temp_t1 = func_800AF5FC((ImageStruct*)D_8012D470.unk80, arg1);
+    temp_v0 = func_800AF5F0((ImageStruct*)D_8012D470.unk80);
+    temp_v1 = (*arg0)++;
+    temp_v1->words.w0 = 0xDE000000;
+    temp_v1->words.w1 = osVirtualToPhysical((u8*)temp_v0 + (temp_t1[2] * 8));
+    func_800E2260(arg0, (ImageStruct*)D_8012D470.unk80);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2720.s")
 
@@ -229,7 +319,20 @@ void draw_2D_Image(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32* arg3
     func_800E2E48(arg0, arg1, arg2, coords);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E3220.s")
+void func_800E3220(Gfx** arg0, ImageStruct* arg1) {
+    Gfx* temp_v1;
+    Gfx* temp_v1_2;
+
+    func_800E1DF4(arg0, arg1);
+    temp_v1 = (*arg0)++;
+    temp_v1->words.w0 = 0xDB060008;
+    temp_v1->words.w1 = osVirtualToPhysical(func_800AF5D8(arg1));
+    temp_v1_2 = (*arg0)++;
+    temp_v1_2->words.w0 = 0xDB060004;
+    temp_v1_2->words.w1 = osVirtualToPhysical(func_800AF5E4(arg1));
+    D_8012D4F4 = arg1;
+    func_800E42F0((GfxCtxPair_800E3220*)arg0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E32CC.s")
 
