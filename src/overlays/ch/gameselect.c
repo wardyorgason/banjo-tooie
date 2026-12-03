@@ -1048,9 +1048,9 @@ void func_808036D8_chgameselect()
     _glsavegame_entrypoint_1();
 }
 
-void func_808036F8_chgameselect()
+s32 func_808036F8_chgameselect()
 {
-    _glsavegame_entrypoint_2();
+    return _glsavegame_entrypoint_2();
 }
 
 s32 func_80803718_chgameselect()
@@ -1058,7 +1058,27 @@ s32 func_80803718_chgameselect()
     return _glsavegame_entrypoint_3();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803738_chgameselect.s")
+#else
+// NONMATCHING: the final 1 is built with `li v0,1` in the delay slot; original sets `li v1,1` early and does `move v0,v1`
+s32 func_80803738_chgameselect(s32 arg0, s32* arg1, s32* arg2)
+{
+    u8* temp;
+
+    if (func_808036F8_chgameselect()) {
+        temp = _glsavegame_entrypoint_4(arg0);
+        *arg1 = func_800DB7C0(temp);
+        *arg2 = func_800D04A0((s32)temp, 1);
+        if (*arg1 < 0) {
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808037C0_chgameselect.s")
 
