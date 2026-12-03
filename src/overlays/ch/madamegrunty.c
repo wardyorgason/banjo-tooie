@@ -1,4 +1,11 @@
 #include "common.h"
+#include "core2/1EB3750.h"
+#include "core2/1EDB4D0.h"
+
+s32 func_80800898_chmadamegrunty(f32, f32, f32);
+void func_8080082C_chmadamegrunty(Actor*, s32);
+void func_80800460_chmadamegrunty(Actor*);
+void func_80800784_chmadamegrunty(Actor*, s16, s16);
 
 extern ActorData D_80800B50_chmadamegrunty;
 ActorData* chmadamegrunty_entrypoint_0()
@@ -10,7 +17,14 @@ ActorData* chmadamegrunty_entrypoint_1()
 {
     return &D_80800B98_chmadamegrunty;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800018_chmadamegrunty.s")
+void func_80800018_chmadamegrunty(Actor* arg0)
+{
+    if (flag_getValue(0xA02) != 0)
+    {
+        func_80101FDC(arg0, 7);
+        arg0->unk58 = 20.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_8080005C_chmadamegrunty.s")
 
