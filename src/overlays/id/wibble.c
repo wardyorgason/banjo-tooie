@@ -1,6 +1,9 @@
+/* 1E2B200.h declares ml_cos2f() without a prototype; the original passes an f32 in $f12. */
+#define ml_cos2f ml_cos2f_header_proto
 #include "common.h"
 #include "gl/id.h"
 #include "core2/1EB2840.h"
+#undef ml_cos2f
 
 /* --- prototypes and data used by this overlay --- */
 typedef struct {
@@ -71,7 +74,32 @@ s32 func_800E3D0C(f32 *, f32 *);
 f32 func_800136D0(f32);
 f32 func_800137D4(f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/func_80800000_idwibble.s")
+f32 ml_vec3f_magnitude(f32 *);
+f32 ml_cos2f(f32);
+
+f32 func_80800000_idwibble(IdWibble *arg0, s16 *arg1, f32 *arg2) {
+    f32 mag;
+    f32 ang;
+    f32 scale;
+    f32 vec[3];
+
+    vec[0] = arg1[0];
+    vec[1] = arg1[1];
+    vec[2] = arg1[2];
+    mag = ml_vec3f_magnitude(vec);
+    ang = func_800137D4(func_800136D0(arg0->unk28 * (mag - arg0->unk24))) * (f32)arg0->unk1A;
+    if (arg0->unk33 != 0) {
+        scale = ml_cos2f(ang) * (f32)arg0->unk1A * arg0->unk28;
+        if (0.0001f < mag) {
+            arg2[0] = vec[0] * (scale / mag);
+            arg2[1] = vec[2] * (scale / mag);
+        } else {
+            arg2[0] = vec[0] * scale;
+            arg2[1] = vec[2] * scale;
+        }
+    }
+    return ang;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/idwibble_entrypoint_0.s")
