@@ -1766,9 +1766,49 @@ s32 func_80805ECC_chgameselect(OptionState* arg0, s32 arg1)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805F30_chgameselect.s")
+void func_80805F30_chgameselect(s32 arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 0:
+        _gcstatusDll_entrypoint_8(0xA);
+        _gcstatusDll_entrypoint_7(0);
+        break;
+    case 1:
+        _gcstatusDll_entrypoint_8(0x14);
+        _gcstatusDll_entrypoint_7(0);
+        break;
+    case 2:
+        _gcstatusDll_entrypoint_8(0);
+        _gcstatusDll_entrypoint_7(2);
+        break;
+    case 3:
+        _gcstatusDll_entrypoint_8(0);
+        _gcstatusDll_entrypoint_7(5);
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805FCC_chgameselect.s")
+void func_80805FCC_chgameselect(s32 arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 0:
+        _gcstatusDll_entrypoint_8(0xF);
+        _gcstatusDll_entrypoint_7(0);
+        break;
+    case 1:
+        _gcstatusDll_entrypoint_8(0x1E);
+        _gcstatusDll_entrypoint_7(0);
+        break;
+    case 2:
+        _gcstatusDll_entrypoint_8(0);
+        _gcstatusDll_entrypoint_7(5);
+        break;
+    case 3:
+        _gcstatusDll_entrypoint_8(0);
+        _gcstatusDll_entrypoint_7(0xA);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806068_chgameselect.s")
 
