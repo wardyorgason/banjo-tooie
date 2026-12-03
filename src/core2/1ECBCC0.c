@@ -9,6 +9,7 @@ f32 ml_cos2f(f32);
 f32 mlAbsF(f32);
 f32 func_80013AAC(f32);
 f32 func_80013A7C(f32);
+f32 func_800138D0(f32);
 void func_800F274C(MtxF* arg0);
 
 #ifndef NONMATCHING
@@ -107,7 +108,31 @@ void func_800F293C(MtxF* arg0, f32 arg1[4][4]) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2984.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2C1C.s")
+void func_800F2C1C(MtxF* arg0, f32* arg1) {
+    f32 s;
+    f32 c;
+
+    c = mlAbsF(arg0->m[2][1]);
+    if (0.0000099999997f < 1.0f - c) {
+        arg1[0] = func_80013AAC(-arg0->m[2][1]);
+        s = func_800138D0(arg1[0]);
+    } else {
+        s = 0.0f;
+        if (arg0->m[2][1] < 0.0f) {
+            arg1[0] = 90.0f;
+        } else {
+            arg1[0] = -90.0f;
+        }
+    }
+    if (s != 0.0f) {
+        s = 1.0f / s;
+        arg1[1] = func_80013AAC(arg0->m[2][0] * s);
+        arg1[2] = func_80013AAC(arg0->m[0][1] * s);
+    } else {
+        arg1[1] = func_80013A7C(arg0->m[0][0]);
+        arg1[2] = 0.0f;
+    }
+}
 
 // Transforms a Vec4f by a MtxF.
 void func_800F2D34(MtxF* mat, f32 out[4], f32 in[4]) {
