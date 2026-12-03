@@ -438,7 +438,21 @@ u32 gcnewoption_entrypoint_37(OptionState* arg0, u32 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_38.s")
+s32 gcnewoption_entrypoint_38(OptionState* arg0, s32 arg1) {
+	s32 idx;
+
+	if (arg0->unk0 == 5 || arg0->unk0 == 0xA) {
+		idx = func_80800000_gcnewoption(arg0, func_80800038_gcnewoption(arg0, arg0->unk6));
+		func_80802A9C_gcnewoption(arg0);
+		arg0->unk0 = 9;
+		func_80802B24_gcnewoption(arg0, 1);
+		if (arg1 != 0) {
+			_gczoombox_entrypoint_41(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4), 1000.0f);
+		}
+		return 1;
+	}
+	return 0;
+}
 
 s32 gcnewoption_entrypoint_39(OptionState* arg0) {
 	s32 idx;
