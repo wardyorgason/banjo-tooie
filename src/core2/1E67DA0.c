@@ -1,4 +1,8 @@
+#define func_8008E9B8 func_8008E9B8_hdr
 #include "core2/1E67DA0.h"
+#undef func_8008E9B8
+
+s32 *func_8008ED70(void);
 
 extern s32 D_80117CAC;
 extern s32 D_80126CE0[][3];
@@ -33,9 +37,22 @@ void func_8008E530(PlayerState* self, Unk80132ED0* arg1)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E618.s")
+void func_8008E618(PlayerState *self) {
+    f32 sp24[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E6BC.s")
+    player_getCoords(self, sp24);
+    self->unkC->unk0 = (Unk80132ED0 *)func_800EBFD4(sp24, 1, 0);
+    self->unkC->unk0->unk28_10 = 1;
+    self->unkC->unk0->unk8 = (void *)func_8008ED70;
+    self->unkC->unk0->unk18_5 = self->unk184;
+    baflag_clear(self, BA_FLAG_8);
+    self->unkC->unk18 = -1;
+}
+
+void func_8008E6BC(PlayerState *self) {
+    func_800EBFF4(self->unkC->unk0);
+    self->unkC->unk0 = NULL;
+}
 
 void func_8008E6F0(PlayerState* self)
 {
@@ -155,7 +172,16 @@ void func_8008E95C(PlayerState* arg0)
 	arg0->unkC->unk0->unk28_9 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E974.s")
+s32 func_8008E974(PlayerState *self) {
+    s32 ret;
+
+    if (self->unkC->unk0->unk28_9) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 void func_8008E9A0(PlayerState* arg0, s32 arg1)
 {
@@ -166,7 +192,10 @@ s32 func_8008E9AC(PlayerState* arg0) {
 	return arg0->unkC->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E9B8.s")
+s32 func_8008E9B8(PlayerState *self, s32 *arg1) {
+    *arg1 = (s32)func_8008E4B8(self);
+    return 3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E9E4.s")
 
