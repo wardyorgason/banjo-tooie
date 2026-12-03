@@ -809,7 +809,32 @@ void func_800DF744(s32 arg0, s32 arg1) {
     D_8012C850[arg0] = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF758.s")
+#else
+// NONMATCHING: register choice and instruction scheduling only (base reg vs offset, store order)
+extern s32 D_8012C854;
+extern s32 D_8012C858;
+extern s32 D_8012C85C;
+extern s32 D_8012C860[];
+
+void func_800DF758(s32 *arg0) {
+    s32 *src;
+    s32 *dst;
+
+    D_8012C854 = arg0[1];
+    D_8012C858 = arg0[2];
+    D_8012C85C = arg0[3];
+    src = arg0 + 4;
+    dst = D_8012C860;
+    do {
+        *dst++ = *src++;
+        *dst++ = *src++;
+        *dst++ = *src++;
+        *dst++ = *src++;
+    } while (dst != &D_8012C940);
+}
+#endif
 
 extern s32 D_8012C850[];
 
