@@ -8,6 +8,30 @@ typedef struct {
     u8* unk44;
 } GcCubeDll;
 
+s32 _gsmaker_entrypoint_16(void*, s32);
+s32 _gsmaker_entrypoint_22(void*, s32, s32*, s32);
+void _gsmaker_entrypoint_12(void*, s32*, s32);
+s32 _gsmaker_entrypoint_17(void*, s32, u8*);
+s32 _gsmaker_entrypoint_21(void*, s32, s32*);
+void _gsmaker_entrypoint_18(void*, s32, void*, s32);
+void _gsmaker_entrypoint_8(void*, void*, s32);
+void _gspropsDll_entrypoint_3(void*);
+void _gspropsDll_entrypoint_4(void*);
+void* heap_alloc(s32);
+void heap_free(void*);
+s16 _gcmapDll_entrypoint_5(void);
+void func_800BEC4C(s32*, s32*, s32);
+void ml_getdiff_vec3i(s32*, s32*, s32*);
+void func_800E9E4C(s16*, s32);
+s32 map_getCurrent(void);
+void func_800CD230(f32);
+void func_800C6A08(s32, s32, s32);
+void func_800CE2DC(void);
+void func_800E9708(void);
+void func_808000B8_gccubeDll(void*, s32);
+void func_80800868_gccubeDll(s32, s32);
+void func_808003A0_gccubeDll(void*, s32);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_0.s")
 #else
@@ -35,13 +59,145 @@ void gccubeDll_entrypoint_0(GcCubeDll* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_808000B8_gccubeDll.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40; u8 count and pointer spill slots 4-8 bytes low
+void func_808000B8_gccubeDll(void* arg0, s32 arg1)
+{
+    u8 n;
+    u8* p;
+    s32 i;
 
+    if (_gsmaker_entrypoint_17(arg0, 0xA, &n)) {
+        p = heap_alloc(n * 0x14);
+        _gsmaker_entrypoint_18(arg0, 0xB, p, n * 0x14);
+        for (i = 0; i < n && arg1 == 0; i++) {
+            _gspropsDll_entrypoint_3(p + i * 0x14);
+        }
+        heap_free(p);
+    }
+    if (_gsmaker_entrypoint_17(arg0, 8, &n)) {
+        p = heap_alloc(n * 0xC);
+        _gsmaker_entrypoint_18(arg0, 9, p, n * 0xC);
+        for (i = 0; i < n && arg1 == 0; i++) {
+            _gspropsDll_entrypoint_4(p + i * 0xC);
+        }
+        heap_free(p);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_80800230_gccubeDll.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40; pointer spills at sp+0x38/0x34 vs sp+0x34/0x30
+void func_80800230_gccubeDll(s32* arg0, s32 arg1)
+{
+    s32 n;
+    u8* p;
+    u8* q;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_808003A0_gccubeDll.s")
+    if (_gsmaker_entrypoint_21(arg0, 0xA, &n)) {
+        p = heap_alloc(n * 0x14);
+        _gsmaker_entrypoint_8(arg0, p, n * 0x14);
+        for (i = 0; i < n && arg1 == 0; i++) {
+            _gspropsDll_entrypoint_3(p + i * 0x14);
+        }
+        heap_free(p);
+    }
+    if (_gsmaker_entrypoint_21(arg0, 8, &n)) {
+        q = heap_alloc(n * 0xC);
+        _gsmaker_entrypoint_8(arg0, q, n * 0xC);
+        for (i = 0; i < n && arg1 == 0; i++) {
+            _gspropsDll_entrypoint_4(q + i * 0xC);
+        }
+        heap_free(q);
+    }
+}
+#endif
 
+void func_808003A0_gccubeDll(void* arg0, s32 arg1)
+{
+    s32 v[3];
+
+    while (_gsmaker_entrypoint_16(arg0, 1) == 0) {
+        if (_gsmaker_entrypoint_22(arg0, 0, v, 3)) {
+            _gsmaker_entrypoint_12(arg0, v, 3);
+        } else if (_gsmaker_entrypoint_22(arg0, 2, v, 3) == 0) {
+            if (_gsmaker_entrypoint_16(arg0, 3)) {
+                func_808000B8_gccubeDll(arg0, arg1);
+            }
+        }
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_1.s")
+#else
+// NONMATCHING: frame 0x60 vs 0x58, s4 extra, stack slots 4-8 bytes off, index arithmetic reordered
+void func_800CD23C(void);
+void func_800CD3A8(void);
+void func_800CD544(void);
+
+typedef struct {
+    u8* unk0;      /* 0x00 */
+    s32 unk4[3];   /* 0x04 */
+    s32 unk10[3];  /* 0x10 */
+    u32 unk1C;     /* 0x1C */
+    u32 unk20;     /* 0x20 */
+    u32 unk24;     /* 0x24 */
+    u32 unk28;     /* 0x28 */
+    u32 unk2C;     /* 0x2C */
+    u32 unk30;     /* 0x30 */
+    u8 pad34[8];   /* 0x34 */
+    s16 unk3C;     /* 0x3C */
+    f32 unk40;     /* 0x40 */
+    u8* unk44;     /* 0x44 */
+} LocalGcCubeDll1;
+
+void gccubeDll_entrypoint_1(LocalGcCubeDll1* arg0)
+{
+    s32 idx[3];
+    s32 d[3];
+    f32 f;
+    s32 i;
+
+    arg0->unk3C = _gcmapDll_entrypoint_5();
+    arg0->unk40 = 1.0f / (f32)arg0->unk3C;
+    func_800BEC4C((s32*)arg0->unk4, (s32*)arg0->unk10, arg0->unk3C);
+    for (i = 0; i < 3; i++) {
+        (&arg0->unk28)[i] = arg0->unk10[i] - arg0->unk4[i] + 1;
+    }
+    arg0->unk1C = arg0->unk28;
+    arg0->unk20 = arg0->unk2C * arg0->unk28;
+    arg0->unk24 = arg0->unk30 * arg0->unk20;
+    arg0->unk0 = heap_alloc(arg0->unk24 * 8);
+    arg0->unk44 = heap_alloc(arg0->unk24);
+    for (idx[0] = arg0->unk4[0]; idx[0] <= arg0->unk10[0]; idx[0]++) {
+        for (idx[1] = arg0->unk4[1]; idx[1] <= arg0->unk10[1]; idx[1]++) {
+            for (idx[2] = arg0->unk4[2]; idx[2] <= arg0->unk10[2]; idx[2]++) {
+                ml_getdiff_vec3i(d, idx, arg0->unk4);
+                func_800E9E4C((s16*)(arg0->unk0 +
+                                    (d[2] * arg0->unk20 + d[0] + d[1] * arg0->unk1C) * 8),
+                              (s32)idx);
+            }
+        }
+    }
+    func_800E9E4C((s16*)((u8*)arg0 + 0x34), 0);
+    if (map_getCurrent() == 0xD7) {
+        f = 1000.0f;
+    } else {
+        f = 200.0f;
+    }
+    func_800CD230(f);
+    func_800C6A08((s32)func_800CD23C, (s32)func_800CD3A8, (s32)func_800CD544);
+    func_800CE2DC();
+    func_800E9708();
+}
+#endif
+
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_2.s")
@@ -68,10 +224,31 @@ void gccubeDll_entrypoint_2(GcCubeDll* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_3.s")
+#else
+// NONMATCHING: local stack slot offsets only (bounds at sp+0x30..0x38, v0 at sp+0x3C..0x44)
+void gccubeDll_entrypoint_3(s32 arg0, void* arg1)
+{
+    s32 v1[3];
+    s32 v0[3];
+    s32 idx[3];
+
+    _gsmaker_entrypoint_22(arg1, 1, v0, 3);
+    _gsmaker_entrypoint_12(arg1, v1, 3);
+    for (idx[0] = v0[0]; idx[0] <= v1[0]; idx[0]++) {
+        for (idx[1] = v0[1]; idx[1] <= v1[1]; idx[1]++) {
+            for (idx[2] = v0[2]; idx[2] <= v1[2]; idx[2]++) {
+                func_808003A0_gccubeDll(arg1, 0);
+            }
+        }
+    }
+    _gsmaker_entrypoint_16(arg1, 0);
+    func_80800868_gccubeDll(arg0, (s32)arg1);
+}
+#endif
 
 void func_80800230_gccubeDll(s32*, s32);
-void _gsmaker_entrypoint_16(void*, s32);
 void func_80800868_gccubeDll(s32, s32);
 
 void gccubeDll_entrypoint_4(s32 arg0, s32 arg1)
