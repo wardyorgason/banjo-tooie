@@ -149,7 +149,24 @@ void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, 
 	arg0->unk30 = arg4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808012C8_gcnewoption.s")
+void func_808012C8_gcnewoption(s32 arg0) {
+	s32 id = 0;
+
+	switch (arg0) {
+	case 0:
+		id = 0x96;
+		break;
+	case 1:
+		id = 0x97;
+		break;
+	case -1:
+		id = 0xF;
+		break;
+	}
+	if (id != 0) {
+		func_800FC6B0(id);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_15.s")
 
