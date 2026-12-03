@@ -63,7 +63,20 @@ s32 gcmapDll_entrypoint_0(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_808005A8_gcmapDll.s")
 
+void func_800BF744(s32, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_80800668_gcmapDll.s")
+#else
+// NONMATCHING: only prologue scheduling differs (sw s0/move s0,a1 come before sw s2)
+void func_80800668_gcmapDll(s32 arg0, s16 *arg1, s32 arg2)
+{
+    s32 i;
+
+    for (i = 0; i < arg2; i++, arg1 += 2) {
+        func_800BF744(arg1[0], arg1[1]);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_2.s")
 
