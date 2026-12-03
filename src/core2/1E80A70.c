@@ -596,7 +596,18 @@ void func_800A8710(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A877C.s")
+s32 func_800A877C(s32 arg0)
+{
+    if (D_80127688[arg0].unk0 != 0) {
+        return 1;
+    }
+    if (arg0 >= D_80127670) {
+        D_80127670 = arg0 + 1;
+        func_800A85A8();
+    }
+    func_800A84EC(arg0, func_800A8380(arg0));
+    return 1;
+}
 
 extern s32 D_80127670;
 void func_800158E4(s32);
