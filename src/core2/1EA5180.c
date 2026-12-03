@@ -28,6 +28,12 @@ extern Unk84a *D_8012AE84;
 extern void *D_8012AF60;
 extern void *func_800B42A0(void *arg0, s16 *arg1);
 
+void _gcboundDll_entrypoint_4(void *, s32, s32, s32, s32, s32);
+void _gcboundDll_entrypoint_5(void *, s32, s32, s32, s32, s32, s32);
+s32 func_800CBC3C(s32);
+s32 func_800CC4D4(s32, s32);
+void func_800CD08C(s32, f32 *);
+
 void *func_800CB890(void *arg0)
 {
     return func_800B42A0(D_8012AF60, (s16 *)((u8 *)arg0 + 0x18));
@@ -106,7 +112,10 @@ void func_800CBA44()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBA68.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBAC8.s")
+void func_800CBAC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    _gcboundDll_entrypoint_4(&D_8012AE80, arg0, arg1, arg2, arg3, arg4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBB18.s")
 
