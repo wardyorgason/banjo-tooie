@@ -76,7 +76,18 @@ void func_808009A4_chfriesstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800AEC_chfriesstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800BB0_chfriesstand.s")
+void func_80800BB0_chfriesstand(Actor* arg0)
+{
+    Actor* other;
+    s32 sp20[3];
+
+    other = func_801084B0(0x32E, &arg0);
+    func_80102FDC(other, arg0->scale);
+    _subaddiefade_entrypoint_9(arg0, sp20);
+    _subaddiefade_entrypoint_11(other, sp20);
+    arg0->unk3C = other->unk0;
+    other->unk64_16 = arg0->unk64_16;
+}
 
 void func_80800C34_chfriesstand(s32 arg0) 
 {

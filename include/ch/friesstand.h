@@ -8,6 +8,9 @@
 #include "core2/1E691A0.h"
 #include "core2/1ED8C80.h"
 #include "su/expression.h"
+#include "su/baddiefade.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EE1510.h"
 
 void func_80800970_chfriesstand(Actor* arg0);
 
