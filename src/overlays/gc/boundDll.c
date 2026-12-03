@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern void *func_800B42A0(void *arg0, s16 *arg1);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_1.s")
@@ -18,9 +20,25 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800630_gcboundDll.s")
+void *func_80800630_gcboundDll(arg0, arg1)
+void *arg0;
+void *arg1;
+{
+    return func_800B42A0(((u32 *)arg0)[0xE0 / 4], (s16 *)((u8 *)arg1 + 0x18));
+}
 
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800654_gcboundDll.s")
+#else
+// NONMATCHING: addu operand order is swapped (addu v0,t8,v0 vs addu v0,v0,t8)
+void *func_80800654_gcboundDll(arg0, arg1)
+void *arg0;
+void *arg1;
+{
+    return (u8 *)func_80800630_gcboundDll(arg0, arg1) + *(s16 *)((u8 *)arg1 + 0x1A) * 24;
+}
+#endif
 
 void func_80800688_gcboundDll()
 {
@@ -45,7 +63,14 @@ void func_80800700_gcboundDll()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808008D8_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_7.s")
+extern void func_80800F6C_gcboundDll(void *arg0, void *arg1, void *arg2);
+
+void gcboundDll_entrypoint_7(void *arg0)
+{
+    func_80800F6C_gcboundDll(arg0, arg0, (u8 *)arg0 + 4);
+    func_80800F6C_gcboundDll(arg0, (u8 *)arg0 + 8, (u8 *)arg0 + 0xC);
+    func_80800F6C_gcboundDll(arg0, (u8 *)arg0 + 0x10, (u8 *)arg0 + 0x14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800CA8_gcboundDll.s")
 
@@ -53,20 +78,49 @@ void func_80800700_gcboundDll()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800E6C_gcboundDll.s")
+void func_80800E6C_gcboundDll(void *arg0, void *arg1)
+{
+    u8 sp[0x18];
+
+    rare_memcpy(sp, arg0, 0x18);
+    rare_memcpy(arg0, arg1, 0x18);
+    rare_memcpy(arg1, sp, 0x18);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800EBC_gcboundDll.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800F6C_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_8080132C_gcboundDll.s")
+s32 func_8080132C_gcboundDll(s32 arg0)
+{
+    switch (arg0) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 4;
+    }
+    return 7;
+}
+
+extern void func_80801370_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801370_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808013D4_gcboundDll.s")
+void func_808013D4_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3)
+{
+    func_80801370_gcboundDll(*(void **)arg0, *(void **)((u8 *)arg0 + 4), arg3, arg1, arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_8080141C_gcboundDll.s")
+void func_8080141C_gcboundDll(void *arg0, void *arg1, void *arg2)
+{
+    func_80801370_gcboundDll(*(void **)((u8 *)arg0 + 8), *(void **)((u8 *)arg0 + 0xC), arg2, arg1, NULL);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801450_gcboundDll.s")
+void func_80801450_gcboundDll(void *arg0, void *arg1, void *arg2)
+{
+    func_80801370_gcboundDll(*(void **)((u8 *)arg0 + 0x10), *(void **)((u8 *)arg0 + 0x14), arg2, arg1, NULL);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801484_gcboundDll.s")
