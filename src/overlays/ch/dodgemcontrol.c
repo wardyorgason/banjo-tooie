@@ -69,7 +69,18 @@ void func_808000B8_chdodgemcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080010C_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800350_chdodgemcontrol.s")
+s32 func_80800350_chdodgemcontrol(void)
+{
+    f32 f = rand_f();
+
+    if (f < 0.5f) {
+        return 0;
+    }
+    if (f < 0.8333333135f) {
+        return 1;
+    }
+    return 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808003B0_chdodgemcontrol.s")
 
