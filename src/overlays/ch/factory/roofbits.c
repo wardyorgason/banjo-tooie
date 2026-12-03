@@ -1,6 +1,18 @@
 #include "ch/factory/roofbits.h"
+#include "core2/1EC8070.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
+#include "core2/1ED8C80.h"
+#include "ch/switch.h"
+#include "ch/doormake.h"
+#include "gl/cutDll.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800000_chfactoryroofbits.s")
+s32 func_808001C0_chfactoryroofbits(s32, void*, f32*, f32*);
+
+void func_80800000_chfactoryroofbits(Actor* arg0)
+{
+    ml_vec3f_assign_value((f32*)((u8*)arg0 + 4), -1124.0f, 9002.0f, 1596.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_8080003C_chfactoryroofbits.s")
 
@@ -15,11 +27,21 @@ ActorData* chfactoryroofbits_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_808001C0_chfactoryroofbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_808003C4_chfactoryroofbits.s")
+void func_808003C4_chfactoryroofbits(Actor* arg0)
+{
+    if (func_808001C0_chfactoryroofbits(arg0->unk6C_21, (void*)((u8*)arg0 + 4), (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x44)))
+    {
+        func_800FFA88(arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800414_chfactoryroofbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_808005DC_chfactoryroofbits.s")
+void func_808005DC_chfactoryroofbits(Actor* arg0, void* arg1)
+{
+    func_800DF500(*(f32*)((u8*)arg0 + 0x28), *(f32*)((u8*)arg0 + 0x2C), *(f32*)((u8*)arg0 + 0x30));
+    func_80101870(arg0, arg1);
+}
 
 extern ActorData D_80800A08_chfactoryroofbits;
 ActorData* chfactoryroofbits_entrypoint_1()
@@ -51,14 +73,28 @@ void func_808007B8_chfactoryroofbits(s32 arg0)
     _chswitch_entrypoint_9(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_808007E4_chfactoryroofbits.s")
+void func_808007E4_chfactoryroofbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 7)
+    {
+        _glcutDll_entrypoint_6(0x102, 0x44);
+    }
+    _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
 
 extern ActorData D_80800AEC_chfactoryroofbits;
 ActorData* chfactoryroofbits_entrypoint_4()
 {
     return &D_80800AEC_chfactoryroofbits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800840_chfactoryroofbits.s")
+
+void func_80800840_chfactoryroofbits(Actor* arg0)
+{
+    _chdoormake_entrypoint_0(arg0, 90.0f, 0x80, 0x355);
+    _chdoormake_entrypoint_5(arg0, 3.0f);
+    _chdoormake_entrypoint_6(arg0, 1.0f);
+    _chdoormake_entrypoint_8(arg0, 4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800890_chfactoryroofbits.s")
 
