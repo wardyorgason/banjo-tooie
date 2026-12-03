@@ -30,6 +30,11 @@ void func_800BC948(GraphicsBuffers*);
 void _sufade_entrypoint_1(GraphicsBuffers*);
 void func_800A8EF0(GraphicsBuffers*, s32);
 void func_800F51CC(void);
+void _cothemedll_entrypoint_0(void);
+void func_800DBB5C(void);
+void func_800BF8BC(s32);
+void func_800C0064(s32);
+void _gsworldDll_entrypoint_2(s16*, s32, s32, s32);
 
 void func_800E9F20(s32 arg0, s32 arg1)
 {
@@ -94,7 +99,14 @@ void func_800EA0A8()
     _gsworldDll_entrypoint_1(&D_80132DC0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA0CC.s")
+void func_800EA0CC(s32 arg0, s32 arg1, s32 arg2)
+{
+    _cothemedll_entrypoint_0();
+    func_800DBB5C();
+    func_800BF8BC(arg0);
+    func_800C0064(arg0);
+    _gsworldDll_entrypoint_2(&D_80132DC0, arg0, arg1, arg2);
+}
 
 void func_800EA124()
 {
