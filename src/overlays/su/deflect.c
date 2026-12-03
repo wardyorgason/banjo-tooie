@@ -92,7 +92,58 @@ s32 sudeflect_entrypoint_0(f32* arg0, f32 arg1, f32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_1.s")
+#else
+// NONMATCHING: B_80801020_sudeflect address materialised lazily instead of hoisted into $s1 in the prologue; sw zero,0x24(s1) lands in the jal delay slot; t-register numbering
+s32 sudeflect_entrypoint_1(f32* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    s32 i;
+    s32 ret;
+
+    ret = 0;
+    if (arg4 & 0x18)
+    {
+        B_80801020_sudeflect.unk24 = 0;
+        B_80801020_sudeflect.unk0 = (Unk80132ED0*)func_800BE3F8(arg0);
+    }
+    if (arg4 & 2)
+    {
+        for (i = 0; i < 8; i++)
+        {
+            if (func_800F6438(i))
+            {
+                if (func_800F4EC8(i, arg0, arg1, arg2, arg3))
+                {
+                    ret |= 2;
+                    B_80801020_sudeflect.unk4[B_80801020_sudeflect.unk24] = i;
+                    B_80801020_sudeflect.unk24++;
+                }
+            }
+        }
+    }
+    if (arg4 & 4)
+    {
+        func_800A5298((s32)arg0, arg1, arg2, arg3);
+    }
+    if (arg4 & 8)
+    {
+        if (func_808007F4_sudeflect(arg0, arg1, arg2, arg3))
+        {
+            ret |= 8;
+        }
+    }
+    if (arg4 & 0x10)
+    {
+        if (func_80800A98_sudeflect(arg0, arg1, arg2, arg3))
+        {
+            ret |= 0x10;
+        }
+    }
+    B_80801020_sudeflect.unk0 = NULL;
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_2.s")
 
