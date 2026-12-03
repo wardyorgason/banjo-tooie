@@ -94,6 +94,15 @@ extern void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
 extern void flag_setValueFalse(GameFlag);
 extern s32 D_80802F60_chboilerboss;
 extern s32 D_80802EF8_chboilerboss;
+extern void func_808010F4_chboilerboss(Actor*);
+extern s32 func_800AE0E8(s16);
+extern s32 func_800AE080(s16);
+extern s32 func_800B2768(s32);
+extern s32 func_80103CDC(Actor*, s32);
+extern s32 func_800B2840(s32);
+extern void _dbmorph_entrypoint_4(s32, s32, s32, s32, s32);
+extern void func_800DF744(s32, s32);
+extern void func_800DF5D8(u32, u32, u32, s32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
