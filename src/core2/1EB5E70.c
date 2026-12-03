@@ -543,7 +543,45 @@ void func_800DE03C(s32 arg0, Struct_800DE03C *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE0D8.s")
+#else
+// NONMATCHING: s-register allocation, spill slot 76 vs 72, base-setup order
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Cmd800DE0D8;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA;
+    Cmd800DE0D8 unkC[1];
+} Struct_800DE0D8;
+
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x18];
+    s32 unk20;
+} Struct_8012C948_800DE0D8;
+
+void func_800DE0D8(s32 arg0, Struct_800DE0D8 *arg1) {
+    s32 sp48;
+    s32 *p;
+    s32 i;
+
+    sp48 = arg1->unkA;
+    p = &sp48;
+    if (D_8012CEC4) {
+        for (i = 0; i < arg1->unk8; i++) {
+            func_80019AA0(D_8012CE58, func_800ADE2C(((Struct_8012C948_800DE0D8 *)&D_8012C948)->unk20, arg1->unkC[i].unk0));
+            D_8012CEC4(mlMtx_get_stack_pointer(), p, arg1->unkC[i].unk2);
+            mlMtxPop();
+        }
+    }
+}
+#endif
 
 void func_800DE1C4(Gfx **gfx, Struct_800DD65C *arg1) {
     s32 pad[1];
