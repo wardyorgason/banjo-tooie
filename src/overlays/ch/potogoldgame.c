@@ -1,6 +1,81 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800000_chpotogoldgame.s")
+extern void func_808011DC_chpotogoldgame(Actor*);
+extern void func_80801244_chpotogoldgame(Actor*);
+extern void func_808013BC_chpotogoldgame(Actor*, s32, s32, s32, s32, s32*);
+extern void func_80801870_chpotogoldgame(s32, s32, s32, s32);
+extern void func_80801494_chpotogoldgame(Actor*, s32);
+extern void func_80801558_chpotogoldgame(Actor*);
+extern s32 func_808016E8_chpotogoldgame(s32*, s32*, s32*, s32*);
+extern void chpotogoldgame_entrypoint_1(s32, s32, s32, s32, s32, s32);
+extern s32 func_80801A7C_chpotogoldgame(Actor*);
+extern void func_8080219C_chpotogoldgame(Actor*, s32, s32);
+extern s32 collectable_isSpawned(s32, s32);
+extern s32 func_800D395C();
+extern s32 flag_getValue(GameFlag);
+extern void flag_setValueTrue(GameFlag);
+extern void func_800FC6B0(u32);
+extern void func_80800434_chpotogoldgame(Actor*, s32);
+extern void _sueggmisc_entrypoint_3();
+extern s32 timer_reachedValueInc(f32*, f32);
+extern s32 _subaddielink_entrypoint_4(s32*);
+extern s32 _subaddiefind_entrypoint_4(s32, s32*, s32);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_vec3f_add(f32*, f32*);
+extern void ml_vec3f_getVecFromYaw(f32*, f32, f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 ml_normalizeAngle_f(f32);
+extern f32 ml_remainder_f(f32, f32);
+extern s32 func_800F3214(f32*, f32*, f32*, f32);
+extern void func_800BF48C(s32, s32, s32);
+extern void func_800C8C90(f32*);
+extern s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+extern void func_800FC660(s32);
+extern u32 character_getActiveIndex(void);
+extern void character_getCoords(s32, f32*);
+extern f32 func_800F5F24(u32);
+extern void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+extern void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+extern void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
+extern void _capod_entrypoint_7(s32, s32);
+extern void _capod_entrypoint_8(s32);
+extern void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
+extern void _gcdialogcamera_entrypoint_8();
+extern s32 D_808024FC_chpotogoldgame[];
+extern f32 D_80802540_chpotogoldgame[];
+extern f32 D_8080254C_chpotogoldgame[];
+extern f32 D_80802558_chpotogoldgame[];
+
+void func_80800000_chpotogoldgame(Actor* arg0)
+{
+    func_808011DC_chpotogoldgame(arg0);
+    arg0->unk64_20 = 0;
+    if (flag_getValue(0x6B6)) {
+        func_80800434_chpotogoldgame(arg0, 0xF);
+    } else if (collectable_isSpawned(0x49, 1) || collectable_isSpawned(0x17, 4) || flag_getValue(0x1DB) || func_800D395C()) {
+        *(f32*)((u8*)arg0 + 0x18) = 2.0f;
+        *(f32*)((u8*)arg0 + 0x2C) = 2.0f;
+        *(f32*)((u8*)arg0 + 0x28) = 2.0f;
+        *(f32*)((u8*)arg0 + 0x30) = 2.0f;
+        *(f32*)((u8*)arg0 + 0x1C) = 2.0f;
+        if (func_800D395C()) {
+            func_80800434_chpotogoldgame(arg0, 0xD);
+        } else {
+            func_80800434_chpotogoldgame(arg0, 4);
+        }
+    } else {
+        *(f32*)((u8*)arg0 + 0x18) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x2C) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x28) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x30) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x1C) = 0.0f;
+    }
+    func_80801A7C_chpotogoldgame(arg0);
+    func_80801494_chpotogoldgame(arg0, 1);
+    func_80801558_chpotogoldgame(arg0);
+    arg0->actorData[7] = 0;
+    _sueggmisc_entrypoint_3();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800124_chpotogoldgame.s")
 
@@ -8,9 +83,7 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800A94_chpotogoldgame.s")
 
-extern s32 func_800D395C();
 extern Actor* func_80106790(Unk80132ED0*);
-extern void func_80800434_chpotogoldgame(Actor*, s32);
 
 void chpotogoldgame_entrypoint_0(Actor* arg0, Unk80132ED0* arg1)
 {
@@ -81,11 +154,102 @@ void func_808011DC_chpotogoldgame(Actor* arg0)
     }
 }
 
+typedef struct {
+    /* 0x00 */ f32 unk0[3];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 pad15[3];
+} PotoGoldEntry;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801244_chpotogoldgame.s")
+#else
+// NONMATCHING: register numbers, stack slots (frame 0x90 vs 0x88) and instruction order only
+void func_80801244_chpotogoldgame(Actor* arg0)
+{
+    s32 sp50;
+    s32 sp54;
+    s32 sp58;
+    PotoGoldEntry* mem;
+    Actor* sp60[10];
+    PotoGoldEntry* e;
+    s32* p;
+    s32 i;
+    s32 n;
 
+    mem = actor_getAdditionalMem(arg0, 1);
+    i = 0;
+    e = mem;
+    p = &mem->unkC;
+    while (i < 0xF0 && e->unk14 != 0) {
+        if (_subaddielink_entrypoint_4(p) == 0) {
+            if (func_808016E8_chpotogoldgame(e, &sp58, &sp54, &sp50)) {
+                func_808013BC_chpotogoldgame(arg0, sp54, sp58, sp50, 1, e);
+            }
+        }
+        i += 0x18;
+        e++;
+        p += 6;
+    }
+    n = _subaddiefind_entrypoint_4(0x15F, (s32*)sp60, 0xA);
+    i = 0;
+    if (n > 0) {
+        p = &mem->unkC;
+        for (i = 0; i < n; i++) {
+            ml_vec3f_copy(mem[i].unk0, sp60[i]->position);
+            _subaddielink_entrypoint_1(p, sp60[i]->unk0);
+            mem[i].unk14 = 1;
+            p += 6;
+        }
+    }
+    if (i < 0xA) {
+        for (; i < 0xA; i++) {
+            mem[i].unk14 = 0;
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808013BC_chpotogoldgame.s")
+#else
+// NONMATCHING: operand order of one commutative addu only
+void func_808013BC_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32* arg5)
+{
+    u8* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801494_chpotogoldgame.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg4 != 0) {
+        if (*(u8*)(mem + arg1 * 0x14 + arg2 * 5 + arg3) == 0) {
+            if (arg5 != 0) {
+                func_800BBCB8(arg5, arg5, 1.0f, 0x1E, D_808024FC_chpotogoldgame);
+            }
+            func_800FC660(0xE);
+        }
+    }
+    *(u8*)(mem + arg1 * 0x14 + arg2 * 5 + arg3) = arg4;
+    func_80801870_chpotogoldgame(arg2, arg1, arg3, arg4);
+}
+#endif
+
+void func_80801494_chpotogoldgame(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 4; j++) {
+            for (k = 0; k < 5; k++) {
+                *(u8*)(mem + i * 0x14 + j * 5 + k) = arg1;
+                func_80801870_chpotogoldgame(j, i, k, arg1);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801558_chpotogoldgame.s")
 
@@ -117,10 +281,6 @@ s32 func_80801998_chpotogoldgame(s16* arg0)
     func_800F1EA4(sp18, &sp18[3]);
     return sp18[3] / 72.0f;
 }
-
-extern s32 flag_getValue(GameFlag);
-extern void flag_setValueTrue(GameFlag);
-extern void func_800FC6B0(u32);
 
 void chpotogoldgame_entrypoint_2(Actor* arg0, Unk80132ED0* arg1)
 {
