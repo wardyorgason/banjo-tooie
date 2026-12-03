@@ -1,8 +1,60 @@
 #include "core2/1EA1270.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7980.s")
+extern u8 _mlspline_entrypoint_0[];
+extern u8 _mlspline_entrypoint_2[];
+extern u8 _mlspline_entrypoint_4[];
+extern u8 _mlspline_entrypoint_5[];
+extern u8 _mlspline_entrypoint_6[];
+extern u8 _mlspline_entrypoint_7[];
+extern u8 _mlspline_entrypoint_8[];
+extern u8 _mlspline_entrypoint_10[];
+s32 func_800C7980(Unk800C7A68*);
+s32 func_800C79EC(Unk800C7A68*);
+f32 _mlspline_entrypoint_11(u8, s32*, f32, f32, s32);
+f32 _mlspline_entrypoint_13(u8, s32*, f32, f32, f32, s32);
+f32 _mlspline_entrypoint_12(u8, s32*, f32, f32, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C79EC.s")
+s32 func_800C7980(Unk800C7A68* arg0) {
+    s32 t;
+    s32 u;
+
+    t = arg0->unk2;
+    u = arg0->unk3;
+    if (t < 2) {
+        return 0;
+    }
+    if (t == 2) {
+        return _mlspline_entrypoint_6;
+    }
+    if (t == 3) {
+        return _mlspline_entrypoint_7;
+    }
+    if (u == 1) {
+        return _mlspline_entrypoint_10;
+    }
+    return _mlspline_entrypoint_8;
+}
+
+s32 func_800C79EC(Unk800C7A68* arg0) {
+    s32 t;
+    s32 u;
+
+    t = arg0->unk2;
+    u = arg0->unk3;
+    if (t < 2) {
+        return 0;
+    }
+    if (t == 2) {
+        return _mlspline_entrypoint_0;
+    }
+    if (t == 3) {
+        return _mlspline_entrypoint_2;
+    }
+    if (u == 1) {
+        return _mlspline_entrypoint_5;
+    }
+    return _mlspline_entrypoint_4;
+}
 
 void func_800C7A58(void) {
 }
@@ -17,14 +69,31 @@ void func_800C7A68(Unk800C7A68* arg0, f32 arg1, s32 arg2) {
         arg1 = 1.0f;
     }
 
-    func_800C79EC(arg0)(arg1, arg0->unk2, &arg0->unk14, arg2);
+    ((void (*)(f32, u8, s32*, s32))func_800C79EC(arg0))(arg1, arg0->unk2, &arg0->unk14, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7AE4.s")
+f32 func_800C7AE4(Unk800C7A68* arg0, f32 arg1, f32 arg2) {
+    s32 sp10;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7B28.s")
+    sp10 = func_800C7980(arg0);
+    return _mlspline_entrypoint_11(arg0->unk2, &arg0->unk14, arg1, arg2, sp10);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7B7C.s")
+f32 func_800C7B28(Unk800C7A68* arg0, f32 arg1, f32 arg2, s32 arg3) {
+    s32 sp10;
+    s32 sp14;
+
+    sp10 = arg3 * 2;
+    sp14 = func_800C7980(arg0);
+    return _mlspline_entrypoint_12(arg0->unk2, &arg0->unk14, arg1, arg2, sp10, sp14);
+}
+
+f32 func_800C7B7C(Unk800C7A68* arg0, f32 arg1, f32 arg2, f32 arg3) {
+    s32 sp14;
+
+    sp14 = func_800C7980(arg0);
+    return _mlspline_entrypoint_13(arg0->unk2, &arg0->unk14, arg1, arg2, 0.0f, sp14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7BCC.s")
 
@@ -40,4 +109,6 @@ void func_800C7A68(Unk800C7A68* arg0, f32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C82CC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C84A4.s")
+void func_800C84A4(void* arg0, s32 arg1) {
+    *(u8*)((u8*)arg0 + 3) = arg1;
+}
