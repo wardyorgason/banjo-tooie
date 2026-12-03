@@ -6,6 +6,7 @@ extern s32 D_808025A0_chchuffy;
 extern s32 D_80802630_chchuffy;
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern void* actor_getAdditionalMem(Actor*, u32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -28,7 +29,17 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080059C_chchuffy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800818_chchuffy.s")
+#else
+// NONMATCHING: only the scratch register names differ (t9/t0 vs t0/t1).
+void func_80800818_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    arg2 |= 4;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x6F);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800864_chchuffy.s")
 
