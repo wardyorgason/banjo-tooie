@@ -4,6 +4,9 @@
 #include "gs/propctrl.h"
 #include "ch/baddiesetup.h"
 #include "su/baddietaxi.h"
+#include "core2/1ECD170.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDED00.h"
 
 s32 _gspropctrl_entrypoint_12(Prop *);
 
@@ -51,7 +54,16 @@ ActorData* chdinofamilysick_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800768_chdinofamilysick.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800A1C_chdinofamilysick.s")
+extern s32 D_80800F48_chdinofamilysick[];
+
+void func_80800A1C_chdinofamilysick(Actor *arg0)
+{
+    f32 speed;
+
+    speed = func_800F3780(func_80101F24(arg0), D_80800F48_chdinofamilysick, 4);
+    func_80105A9C(arg0, ((arg0->unk70_10 == 4) ? 0.75f : 1.0f) * (speed * 1200.0f));
+    func_80105834(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800AB0_chdinofamilysick.s")
 
