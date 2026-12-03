@@ -36,7 +36,15 @@ void func_800F2454(MtxF* arg0, f32* arg1, f32* arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F24D0.s")
+void func_800F24D0(MtxF* arg0, f32* arg1, f32* arg2) {
+    s32 i;
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp20, arg2);
+    for (i = 0; i < 3; i++) {
+        arg1[i] = sp20[0] * arg0->m[i][0] + sp20[1] * arg0->m[i][1] + sp20[2] * arg0->m[i][2];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F254C.s")
 
