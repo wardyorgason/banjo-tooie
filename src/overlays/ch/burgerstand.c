@@ -10,9 +10,30 @@
 #include "su/baddiefind.h"
 #include "su/baddiefade.h"
 #include "su/baddiedialog.h"
+#include "su/baddieaudioquick.h"
 #include "su/expression.h"
+#include "core2/1EC3810.h"
+#include "ch/doormake.h"
+#include "ca/pod.h"
+#include "core2/1E93440.h"
+#include "core2/1EDFED0.h"
+#include "core2/1EAAD80.h"
+#include "core2/1ED4E30.h"
+#include "core2/1ECE0B0.h"
+
+void func_8008FC9C(s32);
+s32 _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
 
 s32 _chswitch_entrypoint_10(Actor*, s32);
+
+void func_808000C4_chburgerstand(Actor* arg0);
+void func_808004DC_chburgerstand(Actor* arg0);
+void func_808005AC_chburgerstand(Actor* arg0);
+void func_808007A0_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
+void func_8080087C_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
+void func_808009CC_chburgerstand(Actor* arg0);
+void func_80800754_chburgerstand(Actor* arg0);
 
 typedef struct {
     u8 pad0[0x18];
@@ -21,6 +42,18 @@ typedef struct {
 
 extern f32 D_80800E14_chburgerstand[];
 extern f32 D_80800BC0_chburgerstand[];
+extern u32 D_80800D7C_chburgerstand;
+extern u32 D_80800D88_chburgerstand;
+extern u32 D_80800D94_chburgerstand;
+extern u32 D_80800D60_chburgerstand;
+extern u32 D_80800D6C_chburgerstand;
+extern u32 D_80800DA0_chburgerstand;
+extern u32 D_80800DAC_chburgerstand;
+extern u32 D_80800DB8_chburgerstand;
+extern u32 D_80800DCC_chburgerstand;
+extern f32 D_80800DDC_chburgerstand;
+extern s32 D_80800DEC_chburgerstand;
+extern u32 D_80800D48_chburgerstand;
 
 extern ActorData D_80800C28_chburgerstand;
 ActorData* chburgerstand_entrypoint_0()
@@ -63,7 +96,51 @@ void func_80800030_chburgerstand(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808000C4_chburgerstand.s")
+#else
+// NONMATCHING: switch value loaded into $v0 instead of $v1; all else identical
+void func_808000C4_chburgerstand(Actor* arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1) != 0)
+    {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        if (func_801022E4(arg0) != 0xDC || func_80102320(arg0, 0.32f, 0.95f) == 0)
+        {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+    }
+    func_800F4EC8(character_getActiveIndex(), ((BurgerStandVec*)arg0)->unk18, 300.0f, -10.0f, 260.0f);
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            func_808004DC_chburgerstand(arg0);
+            func_808005AC_chburgerstand(arg0);
+            func_80800754_chburgerstand(arg0);
+            break;
+        case 2:
+            func_808004DC_chburgerstand(arg0);
+            func_808005AC_chburgerstand(arg0);
+            break;
+        case 3:
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800D48_chburgerstand, 0.7f);
+            if (func_80101DDC(arg0) != 0)
+            {
+                inventory_addValue(0x4B, 5 - inventory_getValue(0x4B));
+                func_800FC660(0xE);
+                func_80102424(arg0, 1);
+                func_800FFA88(arg0->unk3C);
+                arg0->unk3C = NULL;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x10FE, 6, arg0->position, 0x51);
+            }
+            break;
+        case 4:
+            func_808004DC_chburgerstand(arg0);
+            func_808005AC_chburgerstand(arg0);
+            break;
+    }
+}
+#endif
 
 void func_80800284_chburgerstand(Actor* arg0)
 {
@@ -72,9 +149,35 @@ void func_80800284_chburgerstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808002A4_chburgerstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808004DC_chburgerstand.s")
+void func_808004DC_chburgerstand(Actor* arg0)
+{
+    f32* pos;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808005AC_chburgerstand.s")
+    pos = arg0->position;
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800D7C_chburgerstand, 0.02f);
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800D88_chburgerstand, 0.04f);
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800D94_chburgerstand, 0.11f);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800D60_chburgerstand, &D_80800DAC_chburgerstand);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800D6C_chburgerstand, &D_80800DB8_chburgerstand);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800DA0_chburgerstand, &D_80800DCC_chburgerstand);
+}
+
+void func_808005AC_chburgerstand(Actor* arg0)
+{
+    f32 sp34[3];
+    s32 sp30;
+
+    if (func_80101E4C(arg0, &D_80800DDC_chburgerstand) != 0)
+    {
+        if (_subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp34) != 0)
+        {
+            sp34[1] -= 30.0f;
+            sp30 = func_800BABB8(0, sp34, NULL, arg0->scale, &D_80800DEC_chburgerstand);
+            func_800BA994((unkStruct800BA198*)sp30, 0x2D, (s16)(s32)(arg0->rotation[1] - 50.0f), (s16)(s32)(arg0->scale * 10.0f), 0x3C, (s16)(s32)(arg0->rotation[1] + 50.0f), (s16)(s32)(arg0->scale * 20.0f));
+            func_800BA22C(sp30, 3);
+        }
+    }
+}
 
 void func_808006B4_chburgerstand(Actor* arg0)
 {
@@ -101,9 +204,57 @@ void func_80800754_chburgerstand(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808007A0_chburgerstand.s")
+void func_808007A0_chburgerstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+        case 0x10DF:
+            _capod_entrypoint_14();
+            func_80102424(arg0, 1);
+            break;
+        case 0x10FE:
+            func_8008FC9C(0);
+            func_80102424(arg0, 1);
+            break;
+        default:
+            if (arg0->unk3C != NULL && _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80800BC0_chburgerstand, 5) == 2)
+            {
+                func_80102424(arg0, 3);
+                func_80102424(func_80106790(arg0->unk3C), 2);
+            }
+            else
+            {
+                func_80102424(arg0, 1);
+                func_80090708(0);
+            }
+            break;
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_8080087C_chburgerstand.s")
+#else
+// NONMATCHING: frame 8 bytes too small and both stack arrays 8 bytes low; rest identical
+void func_8080087C_chburgerstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (arg0->unk3C != NULL && _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80800BC0_chburgerstand, 5) == 2)
+    {
+        func_8010D254(sp28);
+        ml_vec3f_copy(sp34, arg0->position);
+        ml_translateAngleDist(sp34, arg0->rotation[1], 340.0f);
+        if (ml_vec3f_distance(sp28, sp34) > 50.0f)
+        {
+            func_80090708(0);
+            func_8008F8B0();
+            func_8008F904(func_8010D5DC, arg0->unk0);
+            func_8008F990((s32)sp34, 170.0f);
+        }
+    }
+}
+#endif
 
 void func_80800940_chburgerstand(Actor* arg0)
 {
@@ -121,7 +272,31 @@ void func_80800940_chburgerstand(Actor* arg0)
 void func_808009C4_chburgerstand(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808009CC_chburgerstand.s")
+void func_808009CC_chburgerstand(Actor* arg0)
+{
+    s32 sp2C;
+
+    if (map_getCurrent() == MAP_124_WW_SAUCER_OF_PERIL)
+    {
+        func_8010A624(arg0);
+    }
+    arg0->position[1] -= 225.0f;
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        sp2C = -1;
+        func_80101FDC(arg0, 4);
+    }
+    else
+    {
+        sp2C = FLAG_09F_UNK;
+    }
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 225.0f, 0x20, sp2C) != 0)
+    {
+        _chdoormake_entrypoint_5(arg0, 2.0f);
+        _chdoormake_entrypoint_5(arg0, 2.0f);
+        _chdoormake_entrypoint_8(arg0, 3);
+    }
+}
 
 void func_80800A8C_chburgerstand(s32 arg0)
 {
