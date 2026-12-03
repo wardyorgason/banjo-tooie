@@ -87,7 +87,11 @@ void func_808036E4_chdragonbrothers(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803DC4_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803EFC_chdragonbrothers.s")
+void func_80803EFC_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, arg0->unk64_20);
+    func_80101870(arg0, arg1);
+}
 
 extern ActorData D_8080574C_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_1()
