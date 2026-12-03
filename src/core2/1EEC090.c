@@ -64,7 +64,10 @@ void func_801128D4(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112E50.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112E84.s")
+s32 func_80112E84(u8* arg0)
+{
+    return *(s16*)(*(u8**)(arg0 + 0x60) + 0xC);
+}
 
 s32 func_80112E90() 
 {
