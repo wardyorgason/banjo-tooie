@@ -65,7 +65,21 @@ void func_808000B4_cheel(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800128_cheel.s")
+typedef struct {
+    /* 0x00 */ u8 pad0[0xDC];
+    /* 0xDC */ s32 unkDC;
+} ChEelMem;
+
+void func_80800128_cheel(Actor* arg0)
+{
+    ChEelMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unkDC != 0) {
+        func_800C8B84(mem->unkDC);
+        mem->unkDC = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800168_cheel.s")
 
