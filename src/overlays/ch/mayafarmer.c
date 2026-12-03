@@ -80,7 +80,35 @@ ActorData* chmayafarmer_entrypoint_0()
 {
     return &D_80801278_chmayafarmer;
 }
+extern u32 D_80801230_chmayafarmer;
+extern void func_800EC398(Unk80132ED0*, f32*);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern void func_800EFCD8(f32[3], f32, f32);
+extern s32 func_8010114C(Unk80132ED0*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808008F8_chmayafarmer.s")
+#else
+// NONMATCHING: one stack slot is 32(sp) instead of 36(sp); all else identical
+s32 func_808008F8_chmayafarmer(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    f32 vec[3];
+    s32 ret;
+
+    if (arg1 == 0x40) {
+        func_800EC398(arg2, vec);
+        func_800EFCD8((f32*)&arg0->actorData[4], func_800F1DF4(vec, arg0->position), 25.0f);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801230_chmayafarmer);
+        func_80102424(arg0, 3);
+        actor_disableCollision(arg0);
+        func_8010114C(arg0->unk3C, arg1, (s32)arg2);
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808009A0_chmayafarmer.s")
 
