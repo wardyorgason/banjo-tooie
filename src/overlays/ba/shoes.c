@@ -25,6 +25,7 @@ typedef struct {
 
 extern s32 D_80800AD0_bashoes[];
 extern s32 D_80800B4C_bashoes[];
+extern s32 D_80800B90_bashoes[];
 
 s32 func_800F6B34(void);
 void func_80800020_bashoes(PlayerState *self);
@@ -157,8 +158,30 @@ void bashoes_entrypoint_17(PlayerState *self)
     func_800BABB8(id, pos, pos, 1.0f, D_80800B4C_bashoes);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_18.s")
+void func_80092E08(PlayerState*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_19.s")
+void bashoes_entrypoint_18(PlayerState *self)
+{
+    f32 pos[3];
+    s32 id;
+
+    id = func_800B53A4(0xA);
+    func_80092E08(self, (s32)pos);
+    pos[1] -= 30.0f;
+    func_800BABB8(id, pos, pos, 1.0f, D_80800B90_bashoes);
+}
+
+void func_80092E2C(PlayerState*, s32);
+
+void bashoes_entrypoint_19(PlayerState *self)
+{
+    f32 pos[3];
+    s32 id;
+
+    id = func_800B53A4(0xA);
+    func_80092E2C(self, (s32)pos);
+    pos[1] -= 30.0f;
+    func_800BABB8(id, pos, pos, 1.0f, D_80800B90_bashoes);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_20.s")
