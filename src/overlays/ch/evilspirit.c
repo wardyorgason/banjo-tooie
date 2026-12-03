@@ -198,7 +198,18 @@ void func_808015A4_chevilspirit(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808015E0_chevilspirit.s")
+s32 func_808015E0_chevilspirit(Actor *arg0, f32 arg1) {
+    f32 angle[2];
+
+    if (ml_vec3f_distance_sq(arg0->position, LOCAL(arg0)->unk0) < arg1 * arg1) {
+        return 1;
+    }
+    func_800F18FC(arg0->position, LOCAL(arg0)->unk0, angle);
+    ml_translateAngleDist_3D(arg0->position, angle[0], angle[1], arg1);
+    arg0->unk54 = angle[1];
+    func_80102BF8(arg0, 0.2f, 15.0f, 1200.0f);
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801684_chevilspirit.s")
 
