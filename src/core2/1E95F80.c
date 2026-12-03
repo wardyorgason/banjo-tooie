@@ -1,5 +1,6 @@
 #include "common.h"
 #include "core2/1ECBCC0.h"
+#include "core1/heap.h"
 
 extern u8 D_801282E0;
 extern u8 D_801282ED;
@@ -8,7 +9,26 @@ extern u8 D_80128338;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC690.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC8A0.s")
+typedef struct {
+    u8* unk0;
+    u8* unk4;
+    u8 pad8[0x4];
+    u8 unkC;
+    u8 unkD;
+} Bcc8A0;
+
+#define REG8A0 ((Bcc8A0*)&D_801282E0)
+
+void func_800BC8A0(void) {
+    if (REG8A0->unkD == 0) {
+        return;
+    }
+    heap_free(REG8A0->unk0);
+    heap_free(REG8A0->unk4);
+    REG8A0->unk4 = 0;
+    REG8A0->unk0 = 0;
+    REG8A0->unkD = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC8F8.s")
 
