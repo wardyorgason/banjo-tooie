@@ -41,6 +41,8 @@ void func_8010C788(f32 *, f32, f32, f32);
 void func_8010CE28(Actor *, f32 *);
 s32 func_8010D350(f32 *, f32 *, f32, s32);
 s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
+f32 func_800F0C68(s32, f32 *, f32, f32);
+s32 func_800F0BD0(f32 *, f32 *, f32, f32);
 
 s32 func_8010C500(Actor *arg0)
 {
@@ -516,7 +518,53 @@ s32 func_8010D350(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D490.s")
+#else
+// NONMATCHING: 100000000.0f from .rodata not D_80126530; locals 0x14 higher; arg0 in $s5 not $s4
+s32 func_8010D490(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 sp50[3];
+    f32 d;
+    f32 norm;
+    s32 ret;
+    s32 i;
+
+    ml_vec3f_copy(sp50, arg1);
+    norm = func_800F0C68(arg0, sp50, arg2, arg3);
+    ret = -1;
+    d = 100000000.0f;
+    for (i = 0; i < character_getMaxCharacters(); i++)
+    {
+        if (func_800F6438(i) == 0)
+        {
+            continue;
+        }
+        if (i == arg4)
+        {
+            continue;
+        }
+        func_800F5BF0(i, sp74);
+        ml_getdiff_vec3f(sp68, sp74, arg0);
+        sp68[0] = ml_vec3f_magnitude_sq(sp68);
+        if (sp68[0] < d)
+        {
+            if (func_800F0BD0(sp68, sp50, arg2, norm))
+            {
+                ret = i;
+                d = sp68[0];
+            }
+        }
+    }
+    if (ret != -1)
+    {
+        return ret;
+    }
+    return -1;
+}
+#endif
 
 s32 func_8010D5DC(s32 arg0,s32 arg1)
 {
