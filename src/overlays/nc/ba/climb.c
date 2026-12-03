@@ -54,4 +54,41 @@ void ncbaclimb_entrypoint_1(PlayerState *arg0)
 void ncbaclimb_entrypoint_2(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/climb/ncbaclimb_entrypoint_3.s")
+void ncbaclimb_entrypoint_3(PlayerState *arg0)
+{
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 yaw;
+    s32 climb;
+
+    climb = func_8009861C(character_getPlayerState(func_80110840(arg0))) == 2;
+    if (!climb) {
+        func_80113978(arg0, 1, 0);
+    }
+    func_80800028_ncbaclimb(arg0, sp6C);
+    func_801107F0(arg0, sp54);
+    ml_getdiff_vec3f(sp60, sp54, sp6C);
+    sp3C[2] = ml_vec3f_magnitude(sp60);
+    func_800F1A88(sp60, sp3C);
+    sp3C[2] = func_80115358(arg0, sp3C[2]);
+    sp3C[0] = func_80115750(arg0, sp3C[0]);
+    sp3C[1] = func_80112C3C(arg0, sp3C[1]);
+    func_80115828(arg0, -60.0f, 60.0f);
+    sp3C[0] = func_80115750(arg0, sp3C[0]);
+    if (climb) {
+        yaw = func_800F1DCC(func_801112B0(arg0), 180.0f);
+        func_80112D08(arg0, 5, yaw - 45.0f, yaw + 45.0f);
+        sp3C[1] = func_80112C3C(arg0, sp3C[1]);
+    }
+    func_800EEBF0(sp60, sp3C, sp3C[2]);
+    ml_vec3f_sum(sp54, sp6C, sp60);
+    if (func_80111CC8(arg0, sp54) && (func_801138A0(arg0) || func_80115580(arg0, sp6C)) && func_801138F4(arg0)) {
+        func_80110F44(arg0);
+    }
+    func_80800008_ncbaclimb(arg0, sp6C);
+    func_80110A68(arg0, sp48, sp6C);
+    func_80110790(arg0, sp48);
+}
