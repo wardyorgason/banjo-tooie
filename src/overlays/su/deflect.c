@@ -488,7 +488,54 @@ s32 func_80800BEC_sudeflect(void* arg0, void* arg1)
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800D14_sudeflect.s")
+s32 func_80800D14_sudeflect(void* arg0, void* arg1)
+{
+    s32* list;
+    s32 next;
+    Unk800E9E88* start;
+    Unk800E9E88* end;
+    Unk80132ED0* cur;
+    Actor* actor;
+    s32 count;
+
+    list = (s32*)B_80801020_sudeflect.unk0;
+    count = 0;
+    next = *list;
+    if (next != 0)
+    {
+        do
+        {
+            start = func_800E9E88(next);
+            end = func_800E9EB4(*list);
+            if (start < end)
+            {
+                do
+                {
+                    if (start->unk8_0)
+                    {
+                        cur = (Unk80132ED0*)start->unk0;
+                        if ((cur->unk24_22) == 0x27A)
+                        {
+                            actor = func_80106790(cur);
+                            if (!(actor->unk64_17))
+                            {
+                                if (func_80800ECC_sudeflect(arg0, arg1, actor->position, 40.0f))
+                                {
+                                    count++;
+                                    event_sendToActor(actor, 5, -1);
+                                }
+                            }
+                        }
+                    }
+                    start++;
+                } while (start < end);
+            }
+            next = list[1];
+            list++;
+        } while (next != 0);
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800E44_sudeflect.s")
 
