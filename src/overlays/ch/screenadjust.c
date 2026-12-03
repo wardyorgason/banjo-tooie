@@ -1,8 +1,44 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/screenadjust/func_80800000_chscreenadjust.s")
-
+f32 time_getDelta(void);
+void func_80016068(s32, f32*);
+f32 mlAbsF(f32);
+void _glglobalsettings_entrypoint_6(s32, s32);
 void _glglobalsettings_entrypoint_5(s32*, s32*);
+
+typedef struct {
+    u8 pad0[0x18];
+    f32 unk18;
+    f32 unk1C;
+} ChScreenAdjustLocal;
+
+void func_80800000_chscreenadjust(Actor* arg0)
+{
+    f32 sp28[2];
+    f32 delta;
+
+    delta = time_getDelta();
+    func_80016068(0, sp28);
+    if (mlAbsF(sp28[0]) > 0.05f) {
+        ((ChScreenAdjustLocal*)arg0)->unk18 += sp28[0] * delta * 64.0f;
+    }
+    if (((ChScreenAdjustLocal*)arg0)->unk18 < -32.0f) {
+        ((ChScreenAdjustLocal*)arg0)->unk18 = -32.0f;
+    }
+    else if (((ChScreenAdjustLocal*)arg0)->unk18 > 32.0f) {
+        ((ChScreenAdjustLocal*)arg0)->unk18 = 32.0f;
+    }
+    if (mlAbsF(sp28[1]) > 0.05f) {
+        ((ChScreenAdjustLocal*)arg0)->unk1C += sp28[1] * delta * -64.0f;
+    }
+    if (((ChScreenAdjustLocal*)arg0)->unk1C < -40.0f) {
+        ((ChScreenAdjustLocal*)arg0)->unk1C = -40.0f;
+    }
+    else if (((ChScreenAdjustLocal*)arg0)->unk1C > 24.0f) {
+        ((ChScreenAdjustLocal*)arg0)->unk1C = 24.0f;
+    }
+    _glglobalsettings_entrypoint_6(((ChScreenAdjustLocal*)arg0)->unk18, ((ChScreenAdjustLocal*)arg0)->unk1C);
+}
 
 s32 func_8080016C_chscreenadjust(Actor* arg0, s32 arg1, s32 arg2)
 {
