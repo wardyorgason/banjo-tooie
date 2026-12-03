@@ -28,7 +28,19 @@ void func_80800108_chcactusofstrength(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800110_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808001C4_chcactusofstrength.s")
+void func_80800110_chcactusofstrength(Actor *, s32);
+
+s32 func_808001C4_chcactusofstrength(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x40:
+        func_80800110_chcactusofstrength(arg0, *(s32 *)&arg2);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800200_chcactusofstrength.s")
 
