@@ -153,7 +153,19 @@ void func_80800B34_chdragonbrothers(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800B9C_chdragonbrothers.s")
+void func_80800B9C_chdragonbrothers(Actor* arg0, s32 arg1, f32* arg2)
+{
+    if (arg1 != 0) {
+        if (*(u8*)((u8*)arg0 + 0x64) == 0) {
+            func_80090734(1, arg2);
+        }
+    } else {
+        if (*(u8*)((u8*)arg0 + 0x64) != 0) {
+            func_80090708(0);
+        }
+    }
+    *(u8*)((u8*)arg0 + 0x64) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800C08_chdragonbrothers.s")
 
