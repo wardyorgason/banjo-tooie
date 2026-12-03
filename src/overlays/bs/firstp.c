@@ -719,10 +719,6 @@ void func_80802F00_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802F20_bsfirstp.s")
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808030E0_bsfirstp.s")
-#else
-// NONMATCHING: the loaded s16 goes to v0 instead of t6
 void func_808030E0_bsfirstp(PlayerState* self, s32 arg1)
 {
     BsFirstP* temp = self->firstp;
@@ -734,7 +730,7 @@ void func_808030E0_bsfirstp(PlayerState* self, s32 arg1)
         temp->unkE8 = func_80802C30_bsfirstp(self);
     }
 }
-#endif
+
 
 void func_80803124_bsfirstp(PlayerState* self, s32 arg1)
 {
