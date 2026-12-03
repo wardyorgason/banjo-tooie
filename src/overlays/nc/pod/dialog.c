@@ -55,7 +55,10 @@ s32 ncpoddialog_entrypoint_8(NcPodDialog*, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801058_ncpoddialog.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_0.s")
+void* ncpoddialog_entrypoint_0(s16 arg0)
+{
+    return func_8001B798(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_1.s")
 
