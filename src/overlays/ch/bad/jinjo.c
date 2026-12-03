@@ -12,6 +12,7 @@
 
 extern ActorData D_80801288_chbadjinjo;
 extern s16 D_80801384_chbadjinjo[];
+extern s16 D_808012D0_chbadjinjo[];
 extern f32 func_80800278_chbadjinjo();
 extern void func_800BA594(unkStruct800BA198 *, f32, f32);
 extern void func_800BA834(unkStruct800BA198 *, s16, s16, s16, s16, s16, s16);
@@ -19,6 +20,7 @@ extern s32 func_800B53A4(s32);
 extern void func_800BA22C(s32, s32);
 extern void func_800BA994(unkStruct800BA198 *, s16, s16, s16, s16, s16, s16);
 extern void func_8080000C_chbadjinjo(s32, f32 *, s32);
+extern void func_80801090_chbadjinjo(Actor *, s16 *);
 ActorData* chbadjinjo_entrypoint_0()
 {
     return &D_80801288_chbadjinjo;
@@ -46,7 +48,18 @@ void func_8080010C_chbadjinjo(Actor *arg0, f32 arg1, s32 arg2)
     func_800BA22C(obj, 0xA);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_808001B0_chbadjinjo.s")
+void func_808001B0_chbadjinjo(Actor *arg0, f32 *arg1, f32 arg2, s32 arg3)
+{
+    s32 obj;
+
+    obj = func_800B53A4(4);
+    func_8080000C_chbadjinjo(obj, arg1, arg3);
+    func_800BA994((unkStruct800BA198 *)obj, -0xF, (s16)(-60.0f + arg2), 0x32, -5, (s16)(60.0f + arg2), 0x96);
+    func_800BA22C(obj, 4);
+    if (rand_percentChance(0.1f) != 0) {
+        func_80801090_chbadjinjo(arg0, D_808012D0_chbadjinjo);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800278_chbadjinjo.s")
 
@@ -86,8 +99,6 @@ s16 func_80800DF8_chbadjinjo(Actor *arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800E28_chbadjinjo.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800F7C_chbadjinjo.s")
-
-void func_80801090_chbadjinjo(Actor *arg0, s16 *arg1);
 
 void func_80801054_chbadjinjo(Actor *arg0, s16 *arg1, f32 arg2)
 {
