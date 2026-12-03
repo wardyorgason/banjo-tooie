@@ -210,7 +210,22 @@ void func_80802F14_chweldarboss(Actor* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802FE4_chweldarboss.s")
+void func_80802FE4_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    s32 res;
+    f32 delta;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    res = timer_reachedZero_dupe(&arg0->unk58);
+    delta = time_getDelta();
+    arg0->unk54 = func_8010CD50(arg0, mem->unk78);
+    func_80102B2C(arg0, 120.0f * delta);
+    func_80802E80_chweldarboss(arg0);
+    if (res != 0) {
+        func_80801AA0_chweldarboss(arg0, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803080_chweldarboss.s")
 
