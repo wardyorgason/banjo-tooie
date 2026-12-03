@@ -244,7 +244,38 @@ s32 subaddierouteDll_entrypoint_6(Actor *arg0, f32 arg1, s32 arg2, s32 arg3, f32
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800828_subaddierouteDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800A74_subaddierouteDll.s")
+#else
+// NONMATCHING: one stack slot (24 vs 28), .rodata float label, and li v0,8 scheduled one slot early
+s32 func_80800A74_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 vec2[3];
+    f32 vec1[3];
+    f32 vec3[3];
+    f32 d;
+    s32 flag;
+
+    if (!(arg4 & 0x2000)) {
+        if (!func_800CC6CC(arg0->unk70_25 - 1, arg0->unk70_4 - 1)) {
+            return 1;
+        }
+    }
+    ml_vec3f_copy(vec1, arg0->position);
+    ml_vec3f_copy(vec2, arg0->position);
+    ml_translateAngleDist(vec2, arg2, arg3);
+    vec1[1] += 0.6f * func_800EC708(arg0->unk0);
+    vec2[1] = vec1[1];
+    if (func_800BEF00(vec1, vec2, vec3, arg0->unk14)) {
+        if (func_800F1EA4(vec3, &d)) {
+            flag = (0.0f < func_800F1DCC(arg2 + 180.0f, d)) ? 0x10 : 8;
+            *(u16 *)((u8 *)arg1 + 6) |= flag;
+        }
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_7.s")
 
