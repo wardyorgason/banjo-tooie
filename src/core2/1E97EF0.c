@@ -228,7 +228,29 @@ void func_800BED50(f32 arg0[3])
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF228.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF340.s")
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_set_length(f32 *, s32);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_subtract(f32 *, f32 *);
+
+s32 func_800BF340(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 ret;
+
+    ml_vec3f_copy(sp28, arg1);
+    ml_getdiff_vec3f(sp34, sp28, arg0);
+    ml_vec3f_set_length(sp34, arg4);
+    ml_vec3f_add(sp28, sp34);
+    ret = func_800BEF00(arg0, sp28, arg2, arg3);
+    if (ret == 0) {
+        return 0;
+    }
+    ml_vec3f_subtract(sp28, sp34);
+    ml_vec3f_copy(arg1, sp28);
+    return ret;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF3E4.s")
