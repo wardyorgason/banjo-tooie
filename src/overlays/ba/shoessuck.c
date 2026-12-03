@@ -89,7 +89,13 @@ void bashoessuck_entrypoint_1(PlayerState *arg0, f32 *arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoessuck/bashoessuck_entrypoint_2.s")
+void bashoessuck_entrypoint_2(PlayerState *arg0)
+{
+    func_800932CC(arg0, 0);
+    func_8009BF5C(arg0, 0.0f);
+    baroll_setIdeal(arg0, 0.0f);
+    func_800961AC(arg0, 1);
+}
 
 void bashoessuck_entrypoint_3(s32 arg0)
 {
