@@ -1,7 +1,11 @@
 #include "common.h"
 #include "ca/pod.h"
-#include "gl/cutDll.h"
+#include "ch/switch.h"
+#include "core2/1EB3750.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECBCC0.h"
 #include "core2/1ED8C80.h"
+#include "gl/cutDll.h"
 
 extern s32 D_80800A50_chhotwaterpoolbits;
 
@@ -79,7 +83,14 @@ void func_80800528_chhotwaterpoolbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/chhotwaterpoolbits_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808006BC_chhotwaterpoolbits.s")
+void func_808006BC_chhotwaterpoolbits(Actor *arg0)
+{
+    if (arg0->unk74_7 == 0x33 && flag_getValue(0x31B) != 0) {
+        actor_mark_delete(arg0);
+    } else {
+        ml_vec3f_copy((f32*)arg0->actorData, arg0->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800718_chhotwaterpoolbits.s")
 
