@@ -332,7 +332,62 @@ s32 func_808007F4_sudeflect(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800940_sudeflect.s")
+#else
+// NONMATCHING: stack slot and register numbering only (local Vec3f at sp+104 vs sp+96; f20/f22 swapped; s4/s5 swapped). f32 sp60[4] is what gives the right 120-byte frame
+s32 func_80800940_sudeflect(f32* arg0, f32 arg1, f32 arg2)
+{
+    f32 sp60[4];
+    s32* list;
+    s32 next;
+    Unk800E9E88* start;
+    Unk800E9E88* end;
+    Unk80132ED0* cur;
+    Actor* actor;
+    s32 count;
+
+    list = (s32*)B_80801020_sudeflect.unk0;
+    count = 0;
+    ml_vec3f_copy(sp60, arg0);
+    sp60[1] += arg1;
+    next = *list;
+    if (next != 0)
+    {
+        do
+        {
+            start = func_800E9E88(next);
+            end = func_800E9EB4(*list);
+            if (start < end)
+            {
+                do
+                {
+                    if (start->unk8_0)
+                    {
+                        cur = (Unk80132ED0*)start->unk0;
+                        if ((cur->unk24_22) == 0x27A)
+                        {
+                            actor = func_80106790(cur);
+                            if (!(actor->unk64_17))
+                            {
+                                if (func_800F0008(sp60, arg2, actor->position, 40.0f))
+                                {
+                                    count++;
+                                    event_sendToActor(actor, 5, -1);
+                                }
+                            }
+                        }
+                    }
+                    start++;
+                } while (start < end);
+            }
+            next = list[1];
+            list++;
+        } while (next != 0);
+    }
+    return count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800A98_sudeflect.s")
 
