@@ -9,7 +9,12 @@ void func_80800000_chtntmineshoot(Actor *arg0)
     func_800C4AF0(arg0->position, &D_8080259C_chtntmineshoot);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_8080003C_chtntmineshoot.s")
+extern s32 D_808025A8_chtntmineshoot;
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
+void func_8080003C_chtntmineshoot(Actor *arg0)
+{
+    func_800BBCB8(arg0->position, 0, 1.0f, 4, &D_808025A8_chtntmineshoot);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800078_chtntmineshoot.s")
 
