@@ -116,7 +116,29 @@ void* func_800B5C10(s32 arg0, s32 arg1, s32* arg2, s32* arg3)
     return sp18;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5C7C.s")
+#else
+// NONMATCHING: row pointer is a pointer IV (base hoisted) instead of offset IV + base re-added per row; register numbers
+void func_800B5C7C(s32 arg0)
+{
+    s32 i;
+    s32 j;
+    s32 val;
+    u8* p;
+
+    D_80128180.unk8 = arg0 - 1;
+    p = D_801281B0;
+    val = 0;
+    for (i = 0; i < arg0; i++) {
+        for (j = 0; j < 0x20; j++) {
+            p[i * 0x20 + j] = val / D_80128180.unk8;
+        }
+        val += 0xFF;
+    }
+    osWritebackDCache(D_801281B0, arg0 << 5);
+}
+#endif
 
 void func_800B5DD4()
 {
