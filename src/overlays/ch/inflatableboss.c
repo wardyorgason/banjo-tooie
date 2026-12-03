@@ -58,7 +58,21 @@ s32 func_80801C7C_chinflatableboss(Actor *arg0)
     return (12 - func_80801CB4_chinflatableboss(arg0)) / 2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801CB4_chinflatableboss.s")
+s32 func_80801CB4_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    s32 n;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = 12;
+    for (i = 0; i < 12; i++) {
+        if (mem[0x487 + i] == 2) {
+            n--;
+        }
+    }
+    return n;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801D38_chinflatableboss.s")
 
