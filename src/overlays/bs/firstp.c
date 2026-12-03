@@ -2008,7 +2008,36 @@ f32 func_808069BC_bsfirstp(PlayerState* self)
 }
 #endif
 
+f32 func_80806AD0_bsfirstp(PlayerState*, f32, f32);
+f32 func_800F122C(f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069FC_bsfirstp.s")
+#else
+// NONMATCHING: base pointer for the 0x18C/0x188 block not formed (v1=v0+0x180); bc1tl vs bc1fl + b
+f32 func_808069FC_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    f32* p;
+    f32 a;
+    f32 b;
+
+    temp = self->firstp;
+    if (*(s32*)((u8*)temp + 0xA8) == 0) {
+        b = func_800F122C(-*(f32*)((u8*)temp + 0x180), 0.0f, *(f32*)((u8*)temp + 0x1F0));
+        p = (f32*)((u8*)temp + 0x180);
+        if (*(s32*)(p + 3) != 0) {
+            a = *(f32*)((u8*)temp + 0x1F8) / (1.0f + p[2]);
+        } else {
+            a = *(f32*)((u8*)temp + 0x200);
+        }
+    } else {
+        b = func_800F122C(-*(f32*)((u8*)temp + 0xC4), 0.0f, *(f32*)((u8*)temp + 0x1F4));
+        a = (*(f32*)((u8*)temp + 0xC4) == 0.0f) ? *(f32*)((u8*)temp + 0x204) : *(f32*)((u8*)temp + 0x1FC);
+    }
+    return func_80806AD0_bsfirstp(self, b, a);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806AD0_bsfirstp.s")
