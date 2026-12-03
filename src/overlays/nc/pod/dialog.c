@@ -1,7 +1,9 @@
 #include "common.h"
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x28];
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ f32 unk24;
     /* 0x28 */ f32 unk28[2][3];
     /* 0x40 */ f32 unk40[2][3];
     /* 0x58 */ f32 unk58[3];
@@ -20,7 +22,7 @@ typedef struct {
     /* 0x200 */ f32 unk200[3];
     /* 0x20C */ u8 pad20C[0x210 - 0x20C];
     /* 0x210 */ u8 unk210;
-    /* 0x211 */ u8 unk211;
+    /* 0x211 */ s8 unk211;
     /* 0x212 */ u8 unk212;
     /* 0x213 */ u8 unk213;
     /* 0x214 */ u8 unk214;
@@ -65,6 +67,7 @@ f32 func_800F1DF4(f32[3], f32[3]);
 void func_808023B4_ncpoddialog(NcPodDialog*, s32);
 f32 ml_normalizeAngle_f(f32);
 f32 func_800F1828(f32*, f32*);
+void func_80802048_ncpoddialog(NcPodDialog*, f32*, f32*, f32*, f32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -255,7 +258,15 @@ void func_80801A30_ncpoddialog(NcPodDialogUnk *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80802048_ncpoddialog.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_8080230C_ncpoddialog.s")
+void func_8080230C_ncpoddialog(NcPodDialog *arg0, f32 *arg1, f32 *arg2)
+{
+    if (arg0->unk211 == 4 || arg0->unk211 == 5 || arg0->unk211 == 6 || arg0->unk211 == 8) {
+        func_80802048_ncpoddialog(arg0, arg1, arg2, arg0->unk28[0], arg0->unk20);
+    }
+    if (arg0->unk211 == 2 || arg0->unk211 == 3 || arg0->unk211 == 4 || arg0->unk211 == 8) {
+        func_80802048_ncpoddialog(arg0, arg1, arg2, arg0->unk28[1], arg0->unk24);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808023B4_ncpoddialog.s")
 
