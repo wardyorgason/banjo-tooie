@@ -61,7 +61,35 @@ void gccubeDll_entrypoint_0(GcCubeDll* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_808000B8_gccubeDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_80800230_gccubeDll.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40; pointer spills at sp+0x38/0x34 vs sp+0x34/0x30
+void func_80800230_gccubeDll(s32* arg0, s32 arg1)
+{
+    s32 n;
+    u8* p;
+    u8* q;
+    s32 i;
+
+    if (_gsmaker_entrypoint_21(arg0, 0xA, &n)) {
+        p = heap_alloc(n * 0x14);
+        _gsmaker_entrypoint_8(arg0, p, n * 0x14);
+        for (i = 0; i < n && arg1 == 0; i++) {
+            _gspropsDll_entrypoint_3(p + i * 0x14);
+        }
+        heap_free(p);
+    }
+    if (_gsmaker_entrypoint_21(arg0, 8, &n)) {
+        q = heap_alloc(n * 0xC);
+        _gsmaker_entrypoint_8(arg0, q, n * 0xC);
+        for (i = 0; i < n && arg1 == 0; i++) {
+            _gspropsDll_entrypoint_4(q + i * 0xC);
+        }
+        heap_free(q);
+    }
+}
+#endif
 
 void func_808003A0_gccubeDll(void* arg0, s32 arg1)
 {
