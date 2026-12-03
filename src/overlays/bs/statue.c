@@ -151,6 +151,11 @@ s32 bsstatue_entrypoint_2(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_8080054C_bsstatue.s")
 
+void func_80800BEC_bsstatue(PlayerState *self);
+f32 bastick_getZonePosition(PlayerState *self);
+s32 bastick_getZone(PlayerState *self);
+f32 ml_mapNormal_f(f32 value, f32 min, f32 max);
+
 void func_80800790_bsstatue(PlayerState *self)
 {
     if (baflag_isTrue(self, 0xF))
@@ -204,7 +209,19 @@ s32 bsstatue_entrypoint_4(s32 arg0)
     return D_808015C0_bsstatue[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800BEC_bsstatue.s")
+void func_80800BEC_bsstatue(PlayerState *self)
+{
+    f32 pos = bastick_getZonePosition(self);
+
+    switch (bastick_getZone(self)) {
+        case 0:
+            baphysics_set_target_horizontal_velocity(self, 0.0f);
+            break;
+        case 1:
+            baphysics_set_target_horizontal_velocity(self, ml_mapNormal_f(pos, 100.0f, 650.0f));
+            break;
+    }
+}
 
 void func_80800C64_bsstatue(PlayerState *self)
 {
