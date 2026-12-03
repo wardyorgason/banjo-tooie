@@ -31,9 +31,11 @@ typedef struct {
 } Struct800FB5F8;
 
 extern Struct800FB5F8 D_801357D0[];
-extern Struct800FB5F8 D_801359B0[];
+extern u8 D_801359B0;
 
 Struct800FB5F8* func_800FB5F8(s32 arg0);
+void func_800FBF9C(Struct800FB5F8*, s32*, s32*, s32*);
+void func_800FBEC8(Struct800FB5F8*, s32*, s32*);
 void func_800FC508(s32, s32, s32, s32);
 void func_800FCB54(s32, s32, s32, f32);
 void func_800FCB9C(s32, s32, s32, f32, s32*);
@@ -109,7 +111,7 @@ Struct800FB5F8* func_800FB5F8(s32 arg0) {
             ret = p;
         }
         p++;
-    } while (p < D_801359B0);
+    } while (p < D_801357D0 + 6);
     return ret;
 }
 #endif
@@ -193,7 +195,7 @@ void func_800FB808(void) {
             p->unk3C[j] = 0;
         }
         p++;
-    } while (p < D_801359B0);
+    } while (p < D_801357D0 + 6);
     func_800FE614();
     func_80017864();
 }
@@ -246,7 +248,52 @@ void func_800FBEC8(Struct800FB5F8* arg0, s32* arg1, s32* arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FBF9C.s")
+#else
+// NONMATCHING: frame 56 vs 64 (one saved-arg slot pair) and the order of the leading loads/moves only
+void func_800FBF9C(Struct800FB5F8* arg0, s32* arg1, s32* arg2, s32* arg3) {
+    s32 sp34;
+    s32 v;
+    s32* e;
+
+    sp34 = *arg2;
+    v = *arg1;
+    if (*arg3 != 0 && !freelist_is_element_alive(arg0->unk38, *arg3)) {
+        *arg3 = 0;
+    }
+    if (v < 0) {
+        e = freelist_at(arg0->unk38, 1);
+        if (e[0] < func_80017764(arg0->unk28)) {
+            v = func_80017764(arg0->unk28);
+        } else {
+            v = e[0];
+        }
+        if (*arg3 != 0) {
+            e = freelist_at(arg0->unk38, *arg3);
+            *arg2 = e[1];
+            freelist_erase(arg0->unk38, *arg3);
+            *arg3 = 0;
+            func_800FBEC8(arg0, arg1, &sp34);
+            return;
+        }
+    }
+    if (*arg3 == 0) {
+        e = freelist_at(arg0->unk38, 1);
+        if (v > e[0] || (v == e[0] && sp34 >= e[1])) {
+            func_800FB650((s32)arg0, v, sp34);
+        } else {
+            freelist_next(&arg0->unk38, arg3);
+        }
+    }
+    if (*arg3 != 0) {
+        e = freelist_at(arg0->unk38, *arg3);
+        e[0] = v;
+        e[1] = sp34;
+    }
+    func_800FBEC8(arg0, arg1, arg2);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC124.s")
@@ -554,7 +601,43 @@ void func_800FCB54(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
     func_800FCB9C(arg0, arg1, arg2, 0.0f, func_800FB5F8(arg0)->unk3C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FCB9C.s")
+void func_800FCB9C(s32 arg0, s32 arg1, s32 arg2, f32 arg3, s32* arg4) {
+    Struct800FB5F8* p;
+    u8 idx;
+
+    p = func_800FB5F8(arg0);
+    if (p != NULL) {
+        if (p->unk28 < 0) {
+            if (arg1 == 0) {
+                return;
+            }
+            func_800FB6E0(p, 0);
+            idx = ((u8*)p - (u8*)D_801357D0) / 0x50;
+            func_800172D4(idx, arg0);
+            p->unk28 = arg0;
+            p->unk20 = 0;
+            p->unk4 = 0.0f;
+            func_800FB6C0((s32)p, 0);
+            if (p->unk34 == 0) {
+                func_80017404(idx, 0);
+            }
+        }
+        func_800FBF9C(p, &arg1, &arg2, arg4);
+        p->unk0 = arg3;
+        if (p->unk20 < arg1) {
+            p->unk2A = arg2;
+        } else {
+            p->unk2A = -arg2;
+        }
+        p->unk24 = arg1;
+        if (arg1 != 0) {
+            func_800FB540((unkStruct800FB540*)p);
+        } else {
+            func_800FB5BC((unkStruct800FB540*)p);
+        }
+        D_801359B0 = 1;
+    }
+}
 
 s32 func_800FCCD4(s32 arg0) {
     Struct800FB5F8* p;
