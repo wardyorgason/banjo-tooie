@@ -22,6 +22,7 @@ s32 func_8080070C_chcablecar(Actor*, f32);
 void func_808004EC_chcablecar(Actor*);
 void func_80800B74_chcablecar();
 void func_80800DC8_chcablecar(Actor*);
+void _susubgame_entrypoint_8(Actor*, void*, s32, s32, s32);
 
 typedef struct {
     s16 unk0;
@@ -204,7 +205,48 @@ s32 func_8080070C_chcablecar(Actor* arg0, f32 arg1)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808007C8_chcablecar.s")
+#else
+// NONMATCHING: state kept in $s1 instead of the 0x34($sp) slot; branch-likely/scheduling only
+void func_808007C8_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
+{
+    cablecarMemory* mem;
+    s32 code;
+    s32 state;
+
+    state = arg1;
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddieDll_entrypoint_4(arg0, 1);
+    func_801039E4(arg0->unk0);
+    func_80103D48(arg0);
+    if (state == 2) {
+        if (func_800DA9E4(0xBF, 1)) {
+            state = 3;
+        }
+    }
+    switch (state) {
+    case 3:
+        _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2F, 0x10010, 0);
+        break;
+    case 4:
+        _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2E, 0x10010, 0);
+        break;
+    default:
+        if (state == 1) {
+            code = 0x1D;
+        } else {
+            code = 0x21;
+        }
+        func_80015178(3);
+        *(u8*)((u8*)arg0->unk0 + 0x2A) |= 0x20;
+        _susubgame_entrypoint_6(arg0, (u8*)mem + 0x2C, code, 0x10070, 0);
+        break;
+    }
+    arg0->actorData[4] = state;
+    func_80101FDC(arg0, arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800914_chcablecar.s")
 
