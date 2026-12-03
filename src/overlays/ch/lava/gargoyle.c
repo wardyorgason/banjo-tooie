@@ -17,6 +17,11 @@ typedef struct {
 } GargoyleVec3i;
 extern GargoyleVec3i D_80800E44_chlavagargoyle;
 void func_8080099C_chlavagargoyle(Actor*, f32*);
+s32 func_8010C710(Actor*);
+s32 func_8010CD88(Actor*, f32, f32);
+u32 character_getActiveIndex(void);
+s32 func_800F6478(s32);
+s32 func_8080064C_chlavagargoyle(Actor*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800000_chlavagargoyle.s")
@@ -35,7 +40,19 @@ void func_80800000_chlavagargoyle(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800394_chlavagargoyle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_8080064C_chlavagargoyle.s")
+s32 func_8080064C_chlavagargoyle(Actor* arg0)
+{
+    f32 f;
+
+    f = func_8010C710(arg0);
+    if (!func_8010CD88(arg0, 45.0f, 75.0f)) {
+        return 0;
+    }
+    if (9000000.0f <= f || f < 90000.0f) {
+        return 0;
+    }
+    return func_800F6478(character_getActiveIndex());
+}
 
 extern ActorData D_80800D7C_chlavagargoyle;
 ActorData* chlavagargoyle_entrypoint_0()
