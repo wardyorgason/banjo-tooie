@@ -29,7 +29,10 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_1.s")
+void ncpoducam_entrypoint_1(s16 arg0)
+{
+    func_8001B798(arg0);
+}
 
 void func_8080145C_ncpoducam(NcPodUCam *arg0, s32 arg1, s32 arg2);
 
