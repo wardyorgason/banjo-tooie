@@ -19,7 +19,7 @@
 
 GraphicsBuffers* graphics_getGraphicsBuffer(void);
 void func_800A759C(s32, s32);
-void func_800A76F4(s16);
+void func_800A76F4(s32);
 void func_800A7840(s32);
 void func_800A791C(s32, s32, s32);
 void func_800A7990(s32, s32, s32);
