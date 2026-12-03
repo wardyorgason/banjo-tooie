@@ -29,6 +29,11 @@ void* func_80108EE8(void)
 }
 
 void func_80109538(Actor*, f32*, Unk80132ED0*, s32);
+void func_801099D0(f32*, f32, s32, s32, s32, s32);
+void func_80109748(f32*, s32, s32, s32, f32, s32, s32, s32);
+s32 _subaddiecustomhits_entrypoint_4(Actor*, f32*, s32);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+void func_80103DFC(Actor*, f32*);
 
 s32 func_80108EF4(Prop* arg0, s32 arg1)
 {
@@ -37,7 +42,10 @@ s32 func_80108EF4(Prop* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80108F08.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801094E0.s")
+void func_801094E0(f32* arg0, f32 arg1)
+{
+    func_800BBCB8(arg0, arg0, arg1, 3, &D_8012461C);
+}
 
 void* func_80109518(void)
 {
@@ -60,9 +68,18 @@ void func_8010963C(Actor* arg0, f32* arg1, Unk80132ED0* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010965C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801096C8.s")
+void func_801096C8(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109704.s")
+    func_80103DFC(arg0, sp1C);
+    func_80109538(arg0, sp1C, arg1, 0);
+}
+
+void func_80109704(f32* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7)
+{
+    func_80109748((f32*)((u8*)arg0 + 4), arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109748.s")
 
