@@ -1,4 +1,10 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EC8070.h"
+#include "core2/1EDCA30.h"
+
+void func_800ADFE0(s16);
+void* func_800B26F0(void*);
 
 extern ActorData D_80801AE0_chexploder;
 ActorData* chexploder_entrypoint_0()
@@ -10,7 +16,13 @@ void func_8080000C_chexploder(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800014_chexploder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800078_chexploder.s")
+void func_80800078_chexploder(Actor* arg0)
+{
+    if (arg0->unk0->unk10) {
+        func_800ADFE0(arg0->unk0->unk10);
+        arg0->unk0->unk10 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808000C0_chexploder.s")
 
@@ -32,7 +44,18 @@ void func_8080000C_chexploder(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808010E0_chexploder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80801188_chexploder.s")
+#else
+// NONMATCHING: register numbers only (t6/t7/t8/t9 vs t7/t8/t9/t0)
+void func_80801188_chexploder(Actor* arg0, u8* arg1, s32 arg2)
+{
+    if (func_800B26F0(arg1) != 0) {
+        *(u8*)((u8*)arg0 + 0x70) |= 1;
+        *(u8*)((u8*)arg0 + 0x71) &= ~0x20;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_1.s")
 
@@ -40,15 +63,41 @@ void func_8080000C_chexploder(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_4.s")
+void chexploder_entrypoint_3(Actor*, f32*, u32);
+
+void chexploder_entrypoint_4(Actor* arg0, s16* arg1, s32 arg2)
+{
+    f32 sp1C[3];
+
+    ml_vec3s_to_vec3f(sp1C, arg1);
+    chexploder_entrypoint_3(arg0, sp1C, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_6.s")
+void chexploder_entrypoint_6(Actor* arg0, f32 arg1, f32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_7.s")
+    *(s16*)(mem + 0x0) = arg1;
+    *(s16*)(mem + 0x2) = arg2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_8.s")
+void chexploder_entrypoint_7(Actor* arg0, f32 arg1, f32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(s16*)(mem + 0x8) = arg1;
+    *(s16*)(mem + 0xA) = arg2;
+}
+
+void chexploder_entrypoint_8(Actor* arg0, f32 arg1, f32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(s16*)(mem + 0x4) = arg1;
+    *(s16*)(mem + 0x6) = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_9.s")
 
@@ -58,10 +107,34 @@ void func_8080000C_chexploder(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_12.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_13.s")
+void chexploder_entrypoint_13(Actor* arg0, s32 arg1)
+{
+    *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x12) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_14.s")
+void chexploder_entrypoint_14(Actor* arg0, s32 arg1)
+{
+    *(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x10) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_15.s")
+void chexploder_entrypoint_15(Actor* arg0, s32 arg1, f32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
 
+    mem[0x13] = arg1;
+    *(f32*)(mem + 0x58) = arg2;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_16.s")
+#else
+// NONMATCHING: same instructions, register choice only (t6 vs v1)
+void chexploder_entrypoint_16(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    u16 temp = *(u16*)(mem + 0x16);
+
+    *(s16*)(mem + 0x14) = arg1;
+    func_80103140(arg0, arg1 & 0xFFFF, temp);
+}
+#endif
