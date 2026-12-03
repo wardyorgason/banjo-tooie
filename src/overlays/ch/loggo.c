@@ -34,11 +34,42 @@ void func_80800018_chloggo(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_808000AC_chloggo.s")
+extern s32 func_800F52B8(s32, Unk80132ED0*);
+extern s32 _subaddiedialog_entrypoint_8(Actor*, f32*, s32, s32, s32);
+extern u32 D_808006D8_chloggo;
+extern u32 D_80800610_chloggo;
+extern u32 D_808005E0_chloggo;
+extern u32 character_getActiveIndex(void);
+void func_80800460_chloggo(Actor*);
+void func_80800398_chloggo(Actor*);
+
+void func_808000AC_chloggo(Actor* arg0)
+{
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        func_80800460_chloggo(arg0);
+        if (collectable_isSpawned(0x10, 4)) {
+            _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808006D8_chloggo, (s32)&D_80800610_chloggo, 2);
+        } else {
+            _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808006D8_chloggo, (s32)&D_808005E0_chloggo, 6);
+        }
+        break;
+    case 2:
+    case 4:
+        func_80800460_chloggo(arg0);
+        break;
+    case 3:
+        if (func_800F52B8(character_getActiveIndex(), arg0->unk0) != 0xB) {
+            func_80800398_chloggo(arg0);
+        }
+        break;
+    }
+    arg0->unk94_30 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_808001B8_chloggo.s")
 
-extern u32 character_getActiveIndex(void);
 extern void ml_vec3f_copy(f32*, f32*);
 extern void ml_translateAngleDist(f32*, f32, f32);
 extern void func_800F77E8(u32, f32*);
