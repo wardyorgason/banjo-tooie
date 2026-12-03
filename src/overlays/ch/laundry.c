@@ -31,4 +31,12 @@ s32 func_80800288_chlaundry(s32 arg0, s32 arg1, s32 arg2)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/chlaundry_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_808003A0_chlaundry.s")
+extern s32 D_8080048C_chlaundry;
+extern void func_8010D930(s32, s32, f32*, s32*);
+extern void _fxsparkle_entrypoint_1(f32*, u32);
+
+void func_808003A0_chlaundry(Actor* arg0)
+{
+    func_8010D930(0, -1, arg0->position, &D_8080048C_chlaundry);
+    _fxsparkle_entrypoint_1(arg0->position, 0xD);
+}
