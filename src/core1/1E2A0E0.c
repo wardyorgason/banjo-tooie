@@ -283,7 +283,34 @@ s32* func_80012F6C(void) {
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/rom_dma_read.s")
+#else
+// NONMATCHING: register allocation only (s3/s4, s5/s6 swapped), spill slot order and the in-loop
+// rematerialisation of 0x20000 ($at) vs a held register; same instructions otherwise
+void rom_dma_read(void* arg0, u32 arg1, s32 arg2) {
+    s32 num;
+    s32 i;
+
+    osWritebackDCache(arg0, arg2);
+    num = arg2 / 0x20000;
+    i = 0;
+    while (i < num) {
+        D_8003CC70++;
+        osPiStartDma((OSIoMesg*)&D_80076940, 0, 0, arg1, arg0, 0x20000U, (OSMesgQueue*)&D_8007695C);
+        osRecvMesg((OSMesgQueue*)&D_8007695C, NULL, 1);
+        D_8003CC70--;
+        arg0 = (u8*)arg0 + 0x20000;
+        arg1 += 0x20000;
+        i++;
+    }
+    D_8003CC70++;
+    osPiStartDma((OSIoMesg*)&D_80076940, 0, 0, arg1, arg0, arg2 % 0x20000, (OSMesgQueue*)&D_8007695C);
+    osRecvMesg((OSMesgQueue*)&D_8007695C, NULL, 1);
+    D_8003CC70--;
+    osInvalDCache(arg0, arg2);
+}
+#endif
 
 void func_8001311C(void* arg0, u32 arg1) {
     osWritebackDCache(arg0, 0x1800);
@@ -308,7 +335,19 @@ void func_80013224(arg0, arg1, arg2) void* arg0; void* arg1; void* arg2; {
     osPiStartDma((OSIoMesg*)&D_80076940, 0, 0, (u32)arg0, arg1, (u32)arg2, (OSMesgQueue*)&D_8007695C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800132BC.s")
+#else
+// NONMATCHING: registers (v0/v1, t6/t7), load order of the two table entries and delay-slot fill
+void func_800132BC(void) {
+    s32 idx;
+
+    osRecvMesg((OSMesgQueue*)&D_8007695C, NULL, 1);
+    idx = D_8003CC70;
+    osInvalDCache(D_800769CC[idx], (u32)D_800769D0[idx]);
+    D_8003CC70--;
+}
+#endif
 
 void func_80013324()
 {
@@ -316,4 +355,8 @@ void func_80013324()
     func_800132BC();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_8001334C.s")
+void func_8001334C(void) {
+    while (D_8003CC70 > 0) {
+        func_800132BC();
+    }
+}
