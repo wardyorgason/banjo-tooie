@@ -101,7 +101,59 @@ void func_808003D0_gztrace(GzTraceHdr *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808004B0_gztrace.s")
+#else
+// NONMATCHING: register allocation only (pc/sp/ra/done registers, original has an extra move v1,t0)
+s32 func_808004B0_gztrace(u32 **arg0, u32 **arg1, u32 *arg2, u32 **arg3, u32 *ra) {
+    u32 *sp;
+    u32 *pc;
+    s32 done;
+    u32 inst;
+
+    pc = *arg1;
+    sp = *arg0;
+    done = 0;
+    *arg3 = pc - 2;
+    do {
+        inst = *pc++;
+        switch (inst >> 16) {
+            case 0x8FBF:
+                ra = *(u32 **)((u8 *)sp + (s16)inst);
+                break;
+            case 0x27BD:
+                sp += (s16)inst >> 2;
+                break;
+            case 0x3E0:
+                done = 1;
+                break;
+        }
+    } while (!done);
+    inst = *pc;
+    if ((inst >> 16) == 0x27BD) {
+        sp += (s16)inst >> 2;
+    }
+    *arg1 = ra;
+    *arg0 = sp;
+    if (ra != NULL) {
+        inst = ra[-2];
+        switch (inst >> 26) {
+            case 3:
+                *arg2 = ((inst - 0x0C000000) << 2) + 0x80000000;
+                return 1;
+            case 0:
+                if ((inst & 0x3F) == 9) {
+                    *arg2 = 0;
+                    return 1;
+                }
+                break;
+            default:
+                return 0;
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808005C4_gztrace.s")
 
