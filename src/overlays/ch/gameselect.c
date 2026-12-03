@@ -575,7 +575,24 @@ void func_80802480_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808024D4_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802530_chgameselect.s")
+s32 _gczoombox_entrypoint_3(s32);
+void _gczoombox_entrypoint_4(s32);
+
+void func_80802530_chgameselect(Actor* arg0)
+{
+    s32 temp;
+
+    _gczoombox_entrypoint_4((s32)arg0->actorData[4]);
+    temp = _gczoombox_entrypoint_3((s32)arg0->actorData[4]);
+    if (temp != arg0->actorData[2])
+    {
+        arg0->actorData[2] = temp;
+        if (temp == 3)
+        {
+            func_80800CA0_chgameselect(arg0->unk3C);
+        }
+    }
+}
 
 void func_80802588_chgameselect(Actor* arg0)
 {
@@ -708,7 +725,19 @@ void func_80802D04_chgameselect(Unk80132ED0* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802E38_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802F8C_chgameselect.s")
+s32 func_80802F8C_chgameselect(Unk80132ED0* arg0)
+{
+    Actor* actor;
+    s32 temp;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    temp = _gcnewoption_entrypoint_37(actor_getAdditionalMem(actor, 0), 1);
+    if (temp != 0)
+    {
+        actor->unk64_20 = 0;
+    }
+    return temp;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802FE4_chgameselect.s")
 
@@ -798,7 +827,15 @@ void func_80803718_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803888_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808038EC_chgameselect.s")
+void func_800C9E20(f32 timerLength, u32* callback, u32 callbackArg0, u32 callbackArg1);
+void _gcfrontend_entrypoint_7();
+
+void func_808038EC_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    func_80016BDC(1);
+    func_800C9E20(1.5f, (u32*)&_gcfrontend_entrypoint_7, arg1, arg2);
+    func_80800478_chgameselect(arg0, 8);
+}
 
 void func_80803940_chgameselect(void)
 {
@@ -894,7 +931,19 @@ void func_80803CE0_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803DCC_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803E40_chgameselect.s")
+s32 func_80803E40_chgameselect(void)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++)
+    {
+        if (!func_80016800(i))
+        {
+            return i;
+        }
+    }
+    return i;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803E94_chgameselect.s")
 
@@ -908,7 +957,14 @@ void func_80803CE0_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080413C_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808041C8_chgameselect.s")
+s32 func_808041C8_chgameselect(Actor* arg0)
+{
+    func_808015DC_chgameselect(arg0->actorData[4], 2);
+    func_808016A0_chgameselect(arg0->actorData[4], 1);
+    func_808016E8_chgameselect(arg0->actorData[4], 0);
+    func_80803D00_chgameselect(1, 1);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804220_chgameselect.s")
 
@@ -923,7 +979,14 @@ void func_80804404_chgameselect(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080444C_chgameselect.s")
+s32 func_8080444C_chgameselect(Actor* arg0)
+{
+    func_808015DC_chgameselect(arg0->actorData[4], 1);
+    func_808016A0_chgameselect(arg0->actorData[4], 1);
+    func_808016E8_chgameselect(arg0->actorData[4], 0);
+    func_80803D00_chgameselect(1, 1);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808044A4_chgameselect.s")
 
@@ -962,7 +1025,23 @@ void func_808048F8_chgameselect(Actor* arg0, s32* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804948_chgameselect.s")
+void _glglobalsettings_entrypoint_3();
+void _glglobalsettings_entrypoint_7();
+
+s32 func_80804948_chgameselect(s32 arg0)
+{
+    switch (arg0)
+    {
+    case 1:
+        _glglobalsettings_entrypoint_3();
+        break;
+    case 2:
+        _glglobalsettings_entrypoint_7();
+        break;
+    default:
+        return 0;
+    }
+}
 
 void func_8080499C_chgameselect(s32 arg0, s32 arg1)
 {
@@ -992,7 +1071,22 @@ void func_808049E8_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804A38_chgameselect.s")
+void func_808026C8_chgameselect(s32, s32);
+
+void func_80804A38_chgameselect(Actor* arg0)
+{
+    Unk80132ED0* temp;
+
+    func_80802C48_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+    func_808026C8_chgameselect(arg0->actorData[5], 1);
+    arg0->actorData[0] = 0;
+    temp = (Unk80132ED0*)arg0->actorData[7];
+    if (temp != 0)
+    {
+        func_800FFA88(temp);
+        arg0->actorData[7] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804A8C_chgameselect.s")
 
