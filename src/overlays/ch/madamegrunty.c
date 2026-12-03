@@ -139,8 +139,6 @@ void func_80800460_chmadamegrunty(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800564_chmadamegrunty.s")
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -150,6 +148,32 @@ typedef struct {
 } MadameGruntyItem;
 
 extern MadameGruntyItem D_80800AF0_chmadamegrunty[];
+
+s32 func_80800564_chmadamegrunty(Actor* arg0)
+{
+    f32 total;
+    f32 total2;
+    s32 i;
+
+    total = 0.0f;
+    total2 = 0.0f;
+    for (i = 0; i < 8; i++) {
+        if (D_80800AF0_chmadamegrunty[i].unk2 == -1 || ability_getValue(D_80800AF0_chmadamegrunty[i].unk2) != 0) {
+            total += D_80800AF0_chmadamegrunty[i].unk8;
+        }
+    }
+    total = rand_fBounded(0.0f, total);
+    for (i = 0; i < 8; i++) {
+        if (D_80800AF0_chmadamegrunty[i].unk2 == -1 || ability_getValue(D_80800AF0_chmadamegrunty[i].unk2) != 0) {
+            total2 += D_80800AF0_chmadamegrunty[i].unk8;
+            if (total <= total2) {
+                *(s32*)&arg0->unk50 = i;
+                return i + 0x10A1;
+            }
+        }
+    }
+    return 0;
+}
 
 void func_80800670_chmadamegrunty(Actor* arg0)
 {
