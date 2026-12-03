@@ -36,7 +36,50 @@ void func_8080003C_chfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800080_chfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800190_chfreezy.s")
+#else
+// NONMATCHING: arg2 spilled at entry vs inside the case; extra move a0,s0; beq before sw ra
+extern void _sufreezy_entrypoint_4(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_5(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_6(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_7(Unk80132ED0*, s32);
+extern s32 _subaddielink_entrypoint_3(void*);
+extern void func_808006C0_chfreezy(Actor*);
+
+s32 func_80800190_chfreezy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v = arg2;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        func_8080003C_chfreezy(arg0);
+        _sufreezy_entrypoint_5(arg0->unk0, v);
+        _sufreezy_entrypoint_4(arg0->unk0, 0x10);
+        func_808006C0_chfreezy(arg0);
+        break;
+    case 0x3F:
+        _sufreezy_entrypoint_6(arg0->unk0, v);
+        break;
+    case 0x40:
+        func_8080003C_chfreezy(arg0);
+        _sufreezy_entrypoint_7(arg0->unk0, v);
+        _sufreezy_entrypoint_4(arg0->unk0, 0x10);
+        actor_mark_delete(arg0);
+        break;
+    case 0x95:
+        if (_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 1)) == 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/chfreezy_entrypoint_1.s")
