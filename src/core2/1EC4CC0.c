@@ -39,7 +39,25 @@ void func_800EB750(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB7A8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB800.s")
+#else
+// NONMATCHING: the two addiu (D_80132E80 / D_80132E9C lo16) come out swapped
+void func_800EB800(void)
+{
+    Vector** p;
+    Vector** end;
+
+    p = D_80132E80;
+    end = (Vector**)&D_80132E9C;
+    do {
+        if (*p != NULL) {
+            vector_clear(*p);
+        }
+        p++;
+    } while (p != end);
+}
+#endif
 
 s32 func_800EB854(void) {
 	return D_80132E9C;
@@ -256,7 +274,30 @@ ImageStruct* func_800EC3E8(Unk80132ED0* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC5C0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC708.s")
+#else
+// NONMATCHING: the shift result uses $t7 where the original uses $t8
+typedef struct {
+	u8 pad0[8];
+	s32 unk8;
+} UnkEC708;
+
+void func_800EC5C0();
+void func_800EC504();
+void func_800EC48C();
+
+void func_800EC708(Unk80132ED0* arg0) {
+	UnkEC708* p;
+
+	p = (UnkEC708*)arg0->unk0;
+	if ((p->unk8 << 30) < 0) {
+		func_800EC5C0(p, func_800EC504);
+	} else {
+		func_800EC5C0(p, func_800EC48C);
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC75C.s")
 
