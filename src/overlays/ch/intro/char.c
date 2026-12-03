@@ -1,5 +1,42 @@
 #include "common.h"
 
+extern u32 func_80804158_chintrochar[];
+extern u32 func_80804160_chintrochar[];
+extern u32 D_80804790_chintrochar[];
+extern u32 D_808052F8_chintrochar[];
+extern u32 D_80805374_chintrochar[];
+
+void func_80800000_chintrochar(Actor*);
+void func_808000FC_chintrochar(Actor*);
+void func_808002FC_chintrochar(Actor*);
+void func_80800398_chintrochar(Actor*);
+void func_80800484_chintrochar(Actor*);
+void func_80803388_chintrochar(Actor*, u8*);
+void func_80803418_chintrochar(Actor*, s32);
+void func_80803E98_chintrochar(Actor*);
+void func_80803F24_chintrochar(Actor*, void*, s32);
+void func_80804238_chintrochar(Actor*);
+s32 _chintrochar_entrypoint_1();
+
+s32 func_800DBFF8(void);
+void func_80105DFC(Actor*);
+s32 func_800AE020(void);
+void func_800DBEFC(void*, s32, f32*);
+void func_80103014(Actor*);
+s32 func_801065A4(Actor*);
+void func_80103140(Actor*, u32, u16);
+void flag_setValueTrue(s32);
+void ml_vec3f_copy(f32*, f32*);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+void* func_800C84B0(s32);
+void* actor_getAdditionalMem(Actor*, u32);
+void func_800C4B64(f32);
+void func_800C4B70(s32);
+void func_800C4B7C(s32);
+void func_8010D930(s32, s32, f32*, s32*);
+s32 _fxstep_entrypoint_15(s32, s32, void*, void*, void*);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800000_chintrochar.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808000FC_chintrochar.s")
@@ -16,7 +53,23 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080071C_chintrochar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803388_chintrochar.s")
+void func_80803388_chintrochar(Actor* arg0, u8* arg1)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 sp24[3];
+    s32 v;
+
+    ml_vec3f_copy(sp30, arg0->position);
+    ml_vec3f_copy(sp3C, arg0->position);
+    sp30[1] -= 100.0f;
+    sp3C[1] += 100.0f;
+    v = func_800C6A7C(sp3C, sp30, (f32*)sp24, arg0->unk14);
+    if (v != 0)
+    {
+        *(s32*)(arg1 + 0xCC) = func_800C84B0(*(s32*)(v + 8));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803418_chintrochar.s")
 
