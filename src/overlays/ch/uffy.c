@@ -1,6 +1,30 @@
 #include "common.h"
+#include "core2/1EC8070.h"
 
 extern ActorData D_80802434_chchuffy;
+extern s32 D_808025A0_chchuffy;
+extern s32 D_80802630_chchuffy;
+extern s32 D_808025E4_chchuffy;
+extern s32 D_80802690_chchuffy;
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 unk6;
+} Uffy8080247C;
+extern Uffy8080247C D_8080247C_chchuffy[];
+extern s32 func_80800110_chchuffy(s32);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+extern s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern f32 func_800F1828(f32*, f32*);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern void _glcutDll_entrypoint_21(void);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _capod_entrypoint_14(void);
+extern void func_800D9290();
+extern void _chintrotext_entrypoint_2(s32);
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -15,7 +39,18 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/chchuffy_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800398_chchuffy.s")
+void func_808013E8_chchuffy(Actor*, f32*, f32*);
+
+void func_80800398_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    f32 sp20[3];
+
+    sp20[0] = 90.0f - func_800F1828((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    sp20[1] = func_800F1DF4((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    sp20[2] = 0.0f;
+    func_808013E8_chchuffy(arg0, (f32*)(mem + 0x4C), sp20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800410_chchuffy.s")
 
@@ -23,15 +58,38 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080059C_chchuffy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800818_chchuffy.s")
+#else
+// NONMATCHING: only the scratch register names differ (t9/t0 vs t0/t1).
+void func_80800818_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    arg2 |= 4;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x6F);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800864_chchuffy.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808009CC_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800EF4_chchuffy.s")
+void func_80800EF4_chchuffy(Actor* arg0)
+{
+    s32 v = func_80800110_chchuffy(4);
+    if (D_8080247C_chchuffy[v].unk4 != -1) {
+        _capod_entrypoint_13(arg0->unk0, 0, D_8080247C_chchuffy[v].unk4, 0x2830);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800F54_chchuffy.s")
+void func_80800F54_chchuffy(Actor* arg0)
+{
+    s32 v = func_80800110_chchuffy(4);
+    if (D_8080247C_chchuffy[v].unk6 != -1) {
+        _capod_entrypoint_13(arg0->unk0, 0, D_8080247C_chchuffy[v].unk6, 0x2830);
+        _chintrotext_entrypoint_2(1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800FBC_chchuffy.s")
 
@@ -41,7 +99,16 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808013E8_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080167C_chchuffy.s")
+void func_8080167C_chchuffy(s32* arg0)
+{
+    if (_glcutDll_entrypoint_19(0x72) != 0) {
+        _capod_entrypoint_14();
+        func_800D9290();
+        _glcutDll_entrypoint_21();
+    } else {
+        *arg0 = 0xD0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808016D0_chchuffy.s")
 
@@ -55,19 +122,45 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801C78_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801CF8_chchuffy.s")
+void func_80801CF8_chchuffy(Actor* arg0, s32 arg1)
+{
+    void* mem = actor_getAdditionalMem(arg0, 0);
+    func_800BBCB8((f32*)((u8*)mem + 0x2C), NULL, 1.0f, arg1, &D_808025A0_chchuffy);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801D3C_chchuffy.s")
+void func_80801D3C_chchuffy(Actor* arg0, s32 arg1)
+{
+    f32* mem = (f32*)actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk7C_12) {
+        func_800BBCB8(mem + 2, NULL, 1.0f, arg1, &D_808025E4_chchuffy);
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801D94_chchuffy.s")
+#else
+// NONMATCHING: original also homes arg0 (sw a0,0x20(sp)) at entry; mine omits it.
+void func_80801D94_chchuffy(Actor* arg0, s32 arg1)
+{
+    f32* mem = (f32*)actor_getAdditionalMem(arg0, 0);
+    func_800BBCB8(mem + 2, NULL, 1.0f, arg1, &D_80802630_chchuffy);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801DDC_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801EAC_chchuffy.s")
+void func_80801EAC_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    *(u8*)mem = _subaddieaudioloop_entrypoint_7(*(u8*)mem, (f32*)(mem + 0x20), 1, &D_80802690_chchuffy, arg0->unk70_0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801F04_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801F84_chchuffy.s")
+void func_80801F84_chchuffy(Actor* arg0)
+{
+    ml_vec3f_clear(arg0->position);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801FA4_chchuffy.s")
 
