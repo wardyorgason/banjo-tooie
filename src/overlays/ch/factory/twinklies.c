@@ -4,6 +4,7 @@
 void* actor_getAdditionalMem(Actor*, u32);
 s32 timer_reachedZero(f32*);
 f32 func_800F12D4(f32, f32, f32, f32, f32);
+f32 rand_fBounded(f32, f32);
 s32 _chlightfader_entrypoint_1(s32, f32, s32);
 void func_80801DD8_chfactorytwinklies(Actor*, s32);
 
@@ -149,7 +150,16 @@ f32 func_80801F5C_chfactorytwinklies(Actor* arg0)
     return 500.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801FAC_chfactorytwinklies.s")
+f32 func_80801FAC_chfactorytwinklies(Actor* arg0)
+{
+    switch (*(s32*)((u8*)arg0 + 0x2C)) {
+    case 0:
+        return rand_fBounded(4.0f, 4.0f);
+    case 1:
+        return rand_fBounded(4.0f, 4.0f);
+    }
+    return rand_fBounded(4.0f, 4.0f);
+}
 
 s32 func_80802020_chfactorytwinklies(Actor* arg0)
 {
