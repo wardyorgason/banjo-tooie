@@ -43,7 +43,37 @@ f32 sqrtf(f32);
 void *heap_alloc(s32);
 void heap_free(void *);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_0.s")
+#else
+// NONMATCHING: register numbers only (squared d[] loads in v1/a0/a2 instead of t9/t1/t4, later temps shifted)
+void idtwinkle_entrypoint_0(s32 arg0, s16 *arg1, s32 arg2, Twinkle *arg3)
+{
+    s32 i;
+    s32 sum;
+    s32 d[3];
+
+    for (i = 0; i < 3; i++) {
+        d[i] = arg1[i] - ((s16 *)arg3)[i + 7];
+    }
+
+    sum = (u32)d[0] * (u32)d[0] + (u32)d[1] * (u32)d[1] + (u32)d[2] * (u32)d[2];
+    if ((s32)arg3->unk14 >= sum) {
+        for (i = 0; i < arg3->unk28; i++) {
+            if (arg3->unk2C[i].unk8 == arg1[0] && arg3->unk2C[i].unkA == arg1[1] &&
+                arg3->unk2C[i].unkC == arg1[2]) {
+                break;
+            }
+        }
+        if (i == arg3->unk28 && arg3->unk28 < 10) {
+            arg3->unk2C[arg3->unk28].unk8 = arg1[0];
+            arg3->unk2C[arg3->unk28].unkA = arg1[1];
+            arg3->unk2C[arg3->unk28].unkC = arg1[2];
+            arg3->unk28 = arg3->unk28 + 1;
+        }
+    }
+}
+#endif
 
 void idtwinkle_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2, Twinkle *arg3)
 {
