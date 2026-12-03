@@ -168,6 +168,23 @@ void sukickball_entrypoint_17(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_18.s")
+void sukickball_entrypoint_18(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (mem[0x39]) {
+    case 0:
+    case 1:
+    case 2:
+        func_800D2748(0xC3, 0x2D);
+        break;
+    case 4:
+        func_800D2748(0xC3, 0x1F);
+        break;
+    }
+    func_800D2748(0xC4, 0x20);
+    func_800D2748(0xC5, 0x21);
+    func_800D2748(0xC6, 0x22);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_19.s")
