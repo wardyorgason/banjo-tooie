@@ -37,7 +37,7 @@ s32 character_includedInTransformMask(s32, s32);
 f32 func_800F15F8(f32, f32, f32);
 s32 func_800F20BC(f32, f32, f32);
 void character_getCoords(s32, f32[3]);
-void sucoaster_entrypoint_17(Actor *, s32);
+s32 sucoaster_entrypoint_17(Actor *, s32);
 s32 func_80802760_sucoaster(Actor *);
 
 u32 *func_80100074(Actor *, u32, u32);
@@ -50,6 +50,9 @@ s32 func_8080202C_sucoaster(void *, void *);
 s32 func_80802594_sucoaster(void *, void *);
 f32 rand_fBounded(f32, f32);
 s32 func_800D9058(f32);
+void func_8010D640(f32 *);
+void func_800C4104(s32, f32, s32, f32 *, f32, f32);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
 
 typedef struct {
     u8 pad0[0x18];
