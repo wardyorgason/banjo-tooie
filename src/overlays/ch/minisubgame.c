@@ -27,7 +27,7 @@ s32 func_800CEAD0(s32);
 s32 func_800E1610(s32, f32, f32, f32*);
 void func_800C4AF0(f32*, void*);
 s32 func_800D24E8(s32, s32, s32);
-void func_800D2054(s32, s32, s32);
+s32 func_800D2054(s32, s32, s32);
 void func_800BF99C(s32, s32, s32);
 void func_80090708(s32);
 s32 event_sendToActorsOfType(s32, s32, s32);
@@ -90,7 +90,113 @@ void func_80800018_chminisubgame(Actor* arg0)
     _susubgame_entrypoint_11(0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_808000C8_chminisubgame.s")
+#else
+// NONMATCHING: register allocation, stack slots and scheduling in the dialog-id chains; floats read from .rodata instead of the R_ labels
+void func_808000C8_chminisubgame(Actor* arg0)
+{
+    s32 dlgType;
+    s32 dlgUnk;
+    s32 dlgId;
+    s32 r2054;
+    void* mem;
+    void* mem5;
+    s32 v;
+    s32 idx;
+    s16 pair[2];
+    f32 f;
+
+    switch (arg0->unk70_10) {
+    case 2:
+        func_800D24E8(0xFC, arg0->actorData[4], 0);
+        if (func_800CEAD0(0) != 0) {
+            dlgUnk = 4;
+            r2054 = func_800D2054(0, 0x88, arg0->actorData[4]);
+            mem = actor_getAdditionalMem(arg0, 0);
+            func_800BF99C(0, 0x5AA, 1);
+            func_80090708(2);
+            _susubgame_entrypoint_5(arg0, (u8*)mem + 0x30C, 5, 1, 0);
+            event_sendToActorsOfType(0x4AE, 0x3E, 0);
+            if (func_800D395C() != 0) {
+                if (r2054 == 1) {
+                    dlgId = 0x104A;
+                    dlgType = 0x16;
+                } else if (r2054 == 0) {
+                    dlgId = 0x104B;
+                    dlgType = 0x17;
+                } else {
+                    dlgId = 0x104C;
+                    dlgType = 0x17;
+                }
+            } else if (collectable_isSpawned(0x1F, 1) == 0 && (s32)arg0->actorData[4] >= 0x3C) {
+                dlgId = 0x1030;
+                dlgUnk = 0x44;
+                dlgType = 0x16;
+            } else {
+                dlgUnk = 6;
+                if (collectable_isSpawned(0x1F, 1) == 0) {
+                    if (arg0->actorData[4] == 0) {
+                        dlgId = 0x1034;
+                        dlgType = 0x17;
+                    } else if (arg0->actorData[4] == 1) {
+                        dlgId = 0x1046;
+                        dlgType = 0x17;
+                    } else {
+                        dlgId = 0x1032;
+                        dlgType = 0x17;
+                    }
+                } else if (r2054 == 1) {
+                    dlgId = 0x1031;
+                    dlgType = 0x16;
+                } else if (arg0->actorData[4] == 0) {
+                    dlgId = 0x1034;
+                    dlgType = 0x17;
+                } else {
+                    dlgId = 0x1033;
+                    dlgType = 0x17;
+                }
+            }
+            func_800FDC28(0);
+            func_800FC6B0(dlgType);
+            _subaddiedialog_entrypoint_11(arg0->unk0, dlgId, dlgUnk, NULL, 0x22);
+            func_80101FDC(arg0, 3);
+            break;
+        }
+        /* FALLTHROUGH */
+    case 1:
+        if ((s32)arg0->actorData[5] < 0xF) {
+            if (rand_percentChance(0.2f) != 0) {
+                idx = func_80800AAC_chminisubgame(arg0);
+                v = 0;
+                f = rand_f();
+                if (f < 0.1666666f) {
+                    v = 2;
+                } else if (f < 0.5f) {
+                    v = 1;
+                }
+                if (idx != -1) {
+                    pair[0] = v;
+                    pair[1] = idx;
+                    func_80108B04(arg0, *(u32*)pair);
+                }
+            }
+        }
+        break;
+    case 5:
+        if (collectable_isCollected(0x1F, 1) != 0) {
+            if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x18)) != 0) {
+                mem5 = actor_getAdditionalMem(arg0, 0);
+                func_80090708(2);
+                _susubgame_entrypoint_5(arg0, (u8*)mem5 + 0x30C, 5, 1, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+                func_80101FDC(arg0, 3);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800430_chminisubgame.s")
 
