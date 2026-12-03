@@ -2,10 +2,38 @@
 #include "core2/1EDAEA0.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EDCA30.h"
+#include "su/baddiefade.h"
 
-void func_80800000_chjamjarsdummy(Actor*, void*);
+void func_80800000_chjamjarsdummy(Actor* arg0, s32 arg1)
+{
+    arg0->unk79_4 = arg1;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jamjarsdummy/func_80800000_chjamjarsdummy.s")
+    switch (arg0->unk79_4)
+    {
+    case 0:
+        arg0->unk58 = 2.0f;
+        _subaddiefade_entrypoint_8(arg0, 0xFF);
+        break;
+    case 1:
+        switch (arg0->unk6C_0)
+        {
+        case 0:
+            arg0->unk58 = 5.0f;
+            break;
+        case 1:
+            arg0->unk58 = 5.0f;
+            break;
+        case 2:
+            arg0->unk58 = 5.0f;
+            break;
+        }
+        break;
+    case 2:
+        arg0->unk58 = 2.0f;
+        *(f32*)&arg0->actorData[4] = 0.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jamjarsdummy/func_808000E0_chjamjarsdummy.s")
 
