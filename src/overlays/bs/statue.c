@@ -92,7 +92,38 @@ s32 func_80800104_bsstatue(PlayerState *self)
     return func_8001211C() == self->unk168.word;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800130_bsstatue.s")
+s32 func_8009E74C(PlayerState *, s32);
+void func_800947EC(PlayerState *, s32, s32);
+void func_8009E474(PlayerState *);
+void bastick_popZone(PlayerState *self);
+void func_80095A40(PlayerState *);
+void func_8009590C(PlayerState*, f32);
+void func_800A4D6C(PlayerState*, f32, f32);
+void func_80092864(PlayerState *, f32);
+void func_80095964(PlayerState*, s32);
+void func_800A25DC(PlayerState*, s32);
+void func_800A2018(PlayerState *, s32);
+void func_8009EB00(f32);
+
+void func_80800130_bsstatue(self)
+    PlayerState *self;
+{
+    if (!func_8009E74C(self, 7))
+    {
+        func_800947EC(self, 1, 0);
+        func_8009E474(self);
+        bastick_popZone(self);
+        func_80095A40(self);
+        func_8009590C(self, 0.0f);
+        func_800A4D6C(self, 1.0f, 1.0f);
+        func_80092864(self, 1.0f);
+        func_80095964(self, 0);
+        func_800A25DC(self, 1);
+        func_800A2018(self, -1);
+        func_8009EB00(func_80800050_bsstatue(self));
+        func_80800000_bsstatue(self, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808001FC_bsstatue.s")
 
@@ -281,7 +312,30 @@ void func_80800D84_bsstatue(PlayerState *self)
     baflag_set(self, 0x40);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800DB8_bsstatue.s")
+void func_80800DB8_bsstatue(PlayerState *self, s32 arg1)
+{
+    self->unk15C.bytes[0] = arg1;
+    switch (arg1)
+    {
+        case 1:
+            baanim_playForDuration_loopSmooth(self, 0x1EE, 6.5f);
+            func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 2, BA_PHYSICS_2_NORMAL);
+            baphysics_set_target_horizontal_velocity(self, 0.0f);
+            func_8009BA9C(self, NULL);
+            self->unk164.word = 0;
+            break;
+        case 2:
+            baanim_playForDuration_onceSmooth(self, 0x1F1, 2.0f);
+            func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 2, BA_PHYSICS_2_NORMAL);
+            baphysics_set_target_horizontal_velocity(self, 0.0f);
+            func_8009BA9C(self, NULL);
+            func_800FC660(0x17);
+            break;
+        case 3:
+            func_80800D84_bsstatue(self);
+            break;
+    }
+}
 
 void func_80800EAC_bsstatue(s32 arg0)
 {
