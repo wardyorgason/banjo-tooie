@@ -129,7 +129,17 @@ void func_808011D0_chfantasyeyeball(Actor* arg0, f32 arg1, f32 arg2, f32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801290_chfantasyeyeball.s")
+void func_80801290_chfantasyeyeball(Actor* arg0, s32 arg1, s32 arg2)
+{
+    _subaddieDll_entrypoint_4(arg0, 1);
+    arg0->unk58 = 2.708f;
+    arg0->unk64_19 = 1;
+    if (arg2 == 0) {
+        func_800F7B9C(character_getActiveIndex(), 0x6B);
+        func_800A50B0(1);
+        func_800F82D4(character_getActiveIndex(), 2);
+    }
+}
 
 void func_80801314_chfantasyeyeball(Actor* arg0)
 {
