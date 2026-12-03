@@ -124,7 +124,33 @@ void func_80801428_chnicecavemen(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801508_chnicecavemen.s")
 
+s32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+s32 func_8010CB84(f32 *, u32);
+s32 func_800F640C(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801580_chnicecavemen.s")
+#else
+// NONMATCHING: register choice (a0 vs t6/t7) and instruction order only
+s32 func_80801580_chnicecavemen(Actor *arg0) {
+    s32 idx;
+    s32 ret;
+
+    idx = character_getActiveIndex();
+    if (character_includedInTransformMask(idx, 0x201) == 0) {
+        return 0;
+    }
+    if (func_8010CB84(arg0->position, 0x12C) == 0) {
+        return 0;
+    }
+    ret = func_800F640C(idx, 0x3CA) > 0;
+    if (!ret) {
+        ret = func_800F640C(idx, 0x3CB) > 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801604_chnicecavemen.s")
 
