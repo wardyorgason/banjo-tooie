@@ -381,7 +381,16 @@ ImageStruct* func_800EC3E8(Unk80132ED0* arg0)
 	return asset_load((s32)arg0->unk14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC428.s")
+void* func_800EC428(Unk80132ED0* arg0)
+{
+	if (arg0->unk18_16) {
+		return (void*)func_801039E4(arg0);
+	}
+	if ((arg0->unk14 == 0) || (arg0->unk14 == 0xFFFF)) {
+		return NULL;
+	}
+	return asset_load(arg0->unk14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC48C.s")
 
