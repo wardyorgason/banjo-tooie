@@ -1,13 +1,33 @@
 #include "common.h"
 
 extern void _capod_entrypoint_22(void);
+extern void _capod_entrypoint_21(s32, s32, s32, s32);
+extern s32 func_800EA090(void);
+extern s32 flag_getValue(GameFlag);
+extern s32 event_sendToActor(Actor *, ActorEventId, s32);
+extern u32 character_getActiveIndex(void);
+extern void func_800F8294(s32, f32 *);
+extern void func_80800370_chdiggerbossdoor(Actor *);
 
 extern ActorData D_80800430_chdiggerbossdoor;
 ActorData* chdiggerbossdoor_entrypoint_0()
 {
     return &D_80800430_chdiggerbossdoor;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_8080000C_chdiggerbossdoor.s")
+void func_8080000C_chdiggerbossdoor(Actor *arg0)
+{
+    *(f32 *)&arg0->actorData[4] = 0.0f;
+    if (func_800EA090() == 6) {
+        *(f32 *)&arg0->actorData[4] = -500.0f;
+        if (flag_getValue(0x43)) {
+            func_80800370_chdiggerbossdoor(arg0);
+            event_sendToActor(arg0, 7, 0);
+            func_800F8294(character_getActiveIndex(), arg0->position);
+            _capod_entrypoint_21((s32)arg0->unk0, 0, 0x55, 0x2010);
+            arg0->unk6C_0 = 1;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808000B0_chdiggerbossdoor.s")
 
