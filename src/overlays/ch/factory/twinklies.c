@@ -3,6 +3,7 @@
 /* prototypes */
 void* actor_getAdditionalMem(Actor*, u32);
 s32 _chlightfader_entrypoint_1(s32, f32, s32);
+void func_80801DD8_chfactorytwinklies(Actor*, s32);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -99,7 +100,19 @@ void func_80801D58_chfactorytwinklies(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801D94_chfactorytwinklies.s")
+#else
+// NONMATCHING: arg2 not spilled to 32(sp); ra saved after the bne; t6 vs t7
+s32 func_80801D94_chfactorytwinklies(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    if (arg1 == 0x3E) {
+        func_80801DD8_chfactorytwinklies(arg0, (u32)(*(u16*)((u8*)arg2 + 0x1A)) >> 5);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801DD8_chfactorytwinklies.s")
 
