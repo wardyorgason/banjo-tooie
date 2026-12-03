@@ -94,9 +94,15 @@ s32 func_808002E4_gcdialogexec(u8* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800F60_gcdialogexec.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801008_gcdialogexec.s")
+s32 func_80801008_gcdialogexec(s32 arg0)
+{
+    return arg0 ? 0x1C : 0xC8;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801020_gcdialogexec.s")
+s32 func_80801020_gcdialogexec(s32 arg0)
+{
+    return arg0 ? 1 : 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801038_gcdialogexec.s")
 
