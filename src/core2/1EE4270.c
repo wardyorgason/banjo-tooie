@@ -42,11 +42,39 @@ s32 arg3;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AD4C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AE30.s")
+s32 func_8010AD4C(Actor*, s32, s32, s32);
+
+s32 func_8010AE30(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    if (arg0->unk70_25 != 0) {
+        if (func_800CC6CC(arg0->unk70_25 - 1, arg0->unk70_4 - 1) == 0) {
+            return 0;
+        }
+    }
+    return func_8010AD4C(arg0, arg1, arg2, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AE9C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AF8C.s")
+s32 func_8010AE9C(Actor*, s32, s32, s32);
+
+s32 func_8010AF8C(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    if (arg0->unk70_25 != 0) {
+        if (func_800CC6CC(arg0->unk70_25 - 1, arg0->unk70_4 - 1) == 0) {
+            return 0;
+        }
+    }
+    return func_8010AE9C(arg0, arg1, arg2, arg3);
+}
 
 s32 func_8010AFF8(arg0, arg1, arg2, arg3)
 Actor* arg0;
@@ -116,13 +144,39 @@ s32 arg3;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B514.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B69C.s")
+f32 func_800BED50(f32*, Actor*);
+
+s32 func_8010B69C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 y;
+
+    y = func_800BED50(arg0->position, arg0) - 130.0f;
+    if (arg0->position[1] < y) {
+        arg0->position[1] = arg0->position[1];
+    } else {
+        arg0->position[1] = y;
+    }
+    return y == arg0->position[1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B71C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B800.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B8A4.s")
+s32 func_8010B8A4(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    f32 dt;
+    f32 sp18[3];
+
+    dt = time_getDelta();
+    ((f32*)arg0->actorData)[5] += ((f32*)arg0->actorData)[7] * dt;
+    ml_getScaledVec3f(sp18, &((f32*)arg0->actorData)[4], dt);
+    ml_vec3f_add(arg0->position, sp18);
+    return 0;
+}
 
 s32 func_8010B910(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 	ml_vec3f_add(arg0->position, &((f32*)arg0->actorData)[4]);
@@ -135,9 +189,34 @@ s32 func_8010B94C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B990.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BA80.s")
+s32 func_8010BA80(Actor* arg0, s32 arg1, s32 arg2) {
+    s32 ret;
+    f32 sp20[3];
 
+    ml_vec3f_copy(sp20, arg0->position);
+    ret = func_8010B990(arg0, arg1);
+    if (ret & arg2) {
+        ml_vec3f_copy(arg0->position, sp20);
+    }
+    return ret;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BAEC.s")
+#else
+// NONMATCHING: beql operands swapped (a0,t6 instead of t6,a0)
+s32 func_8010BAEC(Actor* arg0, s32 arg1, s32 arg2) {
+    s32 ret;
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp20, arg0->position);
+    ret = func_8010B990(arg0, arg1);
+    if ((ret & arg2) != arg2) {
+        ml_vec3f_copy(arg0->position, sp20);
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BB5C.s")
 
@@ -171,7 +250,27 @@ void func_8010C3A8(Actor* arg0, u32 arg1, f32 arg2)
     ((f32*)arg0->actorData)[3] = temp_f0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C3E8.s")
+#else
+// NONMATCHING: arg0 is re-spilled to its home slot before event_sendToActor (extra sw; store not in the jal delay slot)
+f32 func_800BECCC(Actor*);
+
+s32 func_8010C3E8(Actor* arg0) {
+    f32 y;
+
+    y = func_800BECCC(arg0) - 1000.0f;
+    if (arg0->position[1] < y) {
+        arg0->position[1] = y;
+        if (event_sendToActor(arg0, 0x4D, 1) > 0) {
+            return 0;
+        }
+        actor_mark_delete(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C460.s")
@@ -183,4 +282,9 @@ f32 func_8010C460(Actor* arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C4AC.s")
+f32 func_8010C4AC(Actor* arg0) {
+    if (cheat_isActive(8)) {
+        return ((f32*)arg0->actorData)[3] * 1.5f;
+    }
+    return ((f32*)arg0->actorData)[3];
+}
