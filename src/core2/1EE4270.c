@@ -19,7 +19,18 @@ f32 func_800EC708(Unk80132ED0*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 s32 func_8010AD4C(Actor*, f32*, s32, s32);
 s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
-s32 func_8010B71C(Actor*, s32, s32, s32);
+s32 func_8010AAC0(Actor*, s32, s32, s32);
+s32 func_8010AE9C(Actor*, f32*, s32, s32);
+s32 func_8010B1F4(Actor*, s32, s32, s32);
+s32 func_8010B410(Actor*, f32*, s32, s32);
+s32 func_8010B514(Actor*, f32*, s32, s32);
+s32 func_8010B990(Actor*, s32);
+s32 func_8010BB5C(Actor*, f32*, s32, s32);
+s32 func_8010BCC8(Actor*, f32*, s32, s32);
+s32 func_8010BDB0(Actor*, f32*, s32, s32);
+s32 func_8010BFA4(Actor*, f32*, s32, s32);
+s32 func_8010C100(Actor*, f32*, s32, s32);
+s32 func_800BF0E0(f32*, f32*, f32, f32*, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
@@ -66,7 +77,6 @@ void func_8010AA9C(f32* arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AAC0.s")
 
 s32 func_800CC6CC(u32, u32);
-s32 func_8010AAC0(Actor*, s32, s32, s32);
 
 s32 func_8010ACE0(arg0, arg1, arg2, arg3)
 Actor* arg0;
@@ -122,9 +132,31 @@ s32 arg3;
     return func_8010AD4C(arg0, arg1, arg2, arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AE9C.s")
+#else
+// NONMATCHING: 0.666f loads from .rodata not late_rodata D_8012651C (earlier float fn still pragma); d/dist spill slots swapped; tail beqzl
+s32 func_8010AE9C(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 dist;
+    f32 d;
+    s32 res;
+    s32 ret;
 
-s32 func_8010AE9C(Actor*, s32, s32, s32);
+    d = func_800EC708(arg0->unk0);
+    dist = func_8010A40C(arg0) * (d * 0.666f);
+    arg1[1] += dist;
+    arg0->position[1] += dist;
+    res = func_800BF0E0(arg1, arg0->position, dist, D_80136F30, 3, arg0->unk14);
+    ml_vec3f_copy(D_80136F20, arg0->position);
+    arg1[1] -= dist;
+    arg0->position[1] -= dist;
+    ret = 0;
+    if (res != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8010AF8C(arg0, arg1, arg2, arg3)
 Actor* arg0;
