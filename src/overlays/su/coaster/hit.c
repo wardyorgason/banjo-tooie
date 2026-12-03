@@ -1,6 +1,10 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/sucoasterhit_entrypoint_0.s")
+extern s32 D_80800CB0_sucoasterhit[];
+
+s32 *sucoasterhit_entrypoint_0(void) {
+    return D_80800CB0_sucoasterhit;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_8080000C_sucoasterhit.s")
 
