@@ -2,12 +2,15 @@
 #include "su/baddieaudioquick.h"
 #include "su/baddieaudioloop.h"
 #include "core2/1EDCA30.h"
+#include "su/baddiedialog.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
 extern ActorData D_80802704_chaliendad;
 extern s32 D_8080281C_chaliendad;
 extern s32 D_80802834_chaliendad;
+extern s32 D_80802824_chaliendad;
+extern s32 D_808025C0_chaliendad;
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -54,7 +57,10 @@ void func_80801220_chaliendad(Actor* arg0, s32 arg1, s32* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801868_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801B9C_chaliendad.s")
+void func_80801B9C_chaliendad(Actor* arg0)
+{
+    _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80802824_chaliendad, (s32)&D_808025C0_chaliendad, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801BD4_chaliendad.s")
 
