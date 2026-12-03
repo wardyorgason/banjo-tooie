@@ -198,7 +198,38 @@ void func_800A7B18(u32 warpVal)
     D_80127630.unk12 = warpVal;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7B24.s")
+void func_80013430(void);
+void func_800B5DF4(void);
+void func_800CA060(void);
+void func_800DF35C(void);
+void _gcsectionDll_entrypoint_1(s32);
+void _gclevel_entrypoint_1(void);
+void _gcgame_entrypoint_1(void);
+void func_8008B64C(void);
+void func_800FB908(void);
+void func_800C2A90(void);
+void func_800A8710(void);
+void func_800E4290(void);
+void _glcutDll_entrypoint_2(void);
+
+void func_800A7B24(void)
+{
+    func_800A759C(2, 0);
+    func_80013430();
+    func_800B5DF4();
+    func_800CA060();
+    func_800DF35C();
+    func_800A7380(0);
+    _gcsectionDll_entrypoint_1(0);
+    _gclevel_entrypoint_1();
+    _gcgame_entrypoint_1();
+    func_8008B64C();
+    func_800FB908();
+    func_800C2A90();
+    func_800A8710();
+    func_800E4290();
+    _glcutDll_entrypoint_2();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7BB8.s")
 
