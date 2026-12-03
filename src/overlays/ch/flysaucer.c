@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 
@@ -32,7 +33,13 @@ void func_808004F0_chflysaucer(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808005FC_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800728_chflysaucer.s")
+extern s16 D_808045DA_chflysaucer[];
+s32 func_80800728_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    return D_808045DA_chflysaucer[mem[0x26]];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800758_chflysaucer.s")
 
