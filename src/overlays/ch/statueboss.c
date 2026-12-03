@@ -4,6 +4,8 @@
 #include "ca/pod.h"
 #include "core1/1E2F380.h"
 #include "core2/1EBAA10.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EE1510.h"
 
@@ -24,7 +26,16 @@ ActorData* chstatueboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800934_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800B74_chstatueboss.s")
+void func_80800B74_chstatueboss(Actor* arg0, void* arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 1; i < 0x16; i++) {
+        func_800DF744(i, mem[i]);
+    }
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800BE0_chstatueboss.s")
 
@@ -93,7 +104,17 @@ void func_80801C78_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801CA0_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801E24_chstatueboss.s")
+void func_80801E24_chstatueboss(Actor* arg0, u32 arg1, u32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    if (mem[0x1CD] != 0) {
+        arg2 |= 0x2000;
+        _capod_entrypoint_14();
+    }
+    _capod_entrypoint_13(arg0->unk0, NULL, arg1, arg2);
+    mem[0x1CD] = 1;
+}
 
 void func_80801E90_chstatueboss(Actor* arg0)
 {
