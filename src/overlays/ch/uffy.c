@@ -18,6 +18,8 @@ extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 extern s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
 extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern f32 func_800F1828(f32*, f32*);
+extern f32 func_800F1DF4(f32[3], f32[3]);
 extern void _glcutDll_entrypoint_21(void);
 extern s32 _glcutDll_entrypoint_19(u32);
 extern void _capod_entrypoint_14(void);
@@ -37,7 +39,18 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/chchuffy_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800398_chchuffy.s")
+void func_808013E8_chchuffy(Actor*, f32*, f32*);
+
+void func_80800398_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    f32 sp20[3];
+
+    sp20[0] = 90.0f - func_800F1828((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    sp20[1] = func_800F1DF4((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    sp20[2] = 0.0f;
+    func_808013E8_chchuffy(arg0, (f32*)(mem + 0x4C), sp20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800410_chchuffy.s")
 
