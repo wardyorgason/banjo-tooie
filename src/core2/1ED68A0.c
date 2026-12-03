@@ -32,12 +32,21 @@ extern s32 D_80123E60;
 extern s32 D_80135A08;
 extern f32 D_80135A0C;
 extern s16 D_801359E2;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s16 unk8;
+    s16 unkA;
+} Struct80123E84;
+
+extern Struct80123E84 D_80123E84[];
 
 s32 func_800FEC28(s32);
 void func_800FE6F8(u32);
 s32 map_getCurrent(void);
 void _cothemedll_entrypoint_3(void*);
 s32 _cothemedll_entrypoint_1(s32);
+void func_800FEF94(s32, s32, s32, s32*, s16*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FCFB0.s")
 
@@ -201,7 +210,15 @@ s16 func_800FED90(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEDC4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEF94.s")
+void func_800FEF94(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s16 *arg4) {
+    if (arg2 != 0) {
+        *arg3 = D_80123E84[arg1].unk4;
+        *arg4 = D_80123E84[arg1].unkA;
+    } else {
+        *arg3 = D_80123E84[arg1].unk0;
+        *arg4 = D_80123E84[arg1].unk8;
+    }
+}
 
 void func_800FF000(s32 arg0) {
     D_801359C0.unk13 = arg0;
