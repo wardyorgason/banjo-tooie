@@ -11,6 +11,9 @@
 #include "gl/cutDll.h"
 
 extern s32 D_80800A50_chhotwaterpoolbits;
+extern s32 D_80800A5C_chhotwaterpoolbits[];
+extern s32 D_80800A68_chhotwaterpoolbits[];
+void func_80800528_chhotwaterpoolbits(Actor*);
 
 extern ActorData D_80800930_chhotwaterpoolbits;
 ActorData* chhotwaterpoolbits_entrypoint_0()
@@ -102,7 +105,43 @@ void func_80800204_chhotwaterpoolbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_8080024C_chhotwaterpoolbits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808003E0_chhotwaterpoolbits.s")
+#else
+// NONMATCHING: delay-slot filling and `li v0,1` placement in the tails
+s32 func_808003E0_chhotwaterpoolbits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0xA:
+        if (arg2 == 0x3E7) {
+            func_80101FDC(arg0, 2);
+            func_80103110(arg0, 1);
+            arg0->unk58 = 4.0f;
+        } else {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800A68_chhotwaterpoolbits);
+            func_80101FDC(arg0, 4);
+            func_80103110(arg0, 1);
+            arg0->unk58 = 10.0f;
+        }
+        return 1;
+    case 0x95:
+        if (flag_getValue(FLAG_167_PHYSICAL_HFP_DrainedHotPool) != 0) {
+            ml_vec3i_copy_dupe((s32*)((u8*)arg0 + 0x28), D_80800A5C_chhotwaterpoolbits);
+            ((f32*)arg0->actorData)[0] = 100.0f;
+            ((f32*)arg0->actorData)[1] = -800.0f;
+            actor_mark_delete(arg0);
+        } else if (flag_getValue(FLAG_31B_PROGRESS_HFP_WATER_COOLED) != 0) {
+            ml_vec3i_copy_dupe((s32*)((u8*)arg0 + 0x28), D_80800A5C_chhotwaterpoolbits);
+            ((f32*)arg0->actorData)[1] = 0.0f;
+            ((f32*)arg0->actorData)[0] = 100.0f;
+            func_80101FDC(arg0, 3);
+        }
+        func_80800528_chhotwaterpoolbits(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 extern void _chhotwaterpoolbits_entrypoint_4();
