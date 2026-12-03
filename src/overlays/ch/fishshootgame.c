@@ -4,8 +4,10 @@
 #include "core2/1EB3750.h"
 #include "core2/1EB5980.h"
 #include "core2/1EC8070.h"
+#include "core2/1ECB0F0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EDFED0.h"
 #include "core2/1EE1510.h"
 #include "core2/1EE4270.h"
 #include "su/baddieaudioquick.h"
@@ -102,7 +104,15 @@ ActorData* chfishshootgame_entrypoint_1()
 {
     return &D_80801A00_chfishshootgame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801358_chfishshootgame.s")
+void func_80801358_chfishshootgame(Actor *arg0)
+{
+    f32 sp28[2];
+
+    func_80800A90_chfishshootgame(func_80106790(arg0->unk3C), (f32 *)((u8 *)arg0 + 0x18));
+    func_800F18FC(arg0->position, (f32 *)((u8 *)arg0 + 0x18), sp28);
+    arg0->rotation[1] = sp28[1];
+    arg0->rotation[0] = -sp28[0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808013B8_chfishshootgame.s")
 
