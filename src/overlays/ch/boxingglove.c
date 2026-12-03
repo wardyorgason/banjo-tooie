@@ -28,7 +28,18 @@ void func_808002AC_chboxingglove(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808002E0_chboxingglove.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808004F8_chboxingglove.s")
+#include "core2/1EB3750.h"
+#include "core2/1ED8C80.h"
+
+s32 func_808004F8_chboxingglove(Actor* arg0)
+{
+    if (flag_getValue(0)) {
+        actor_mark_delete(arg0);
+        func_800FFA88(arg0->unk3C);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_80800544_chboxingglove.s")
 
