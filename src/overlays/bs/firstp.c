@@ -406,7 +406,17 @@ void func_8080175C_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080187C_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808018E0_bsfirstp.s")
+void func_80110730(void*, s32);
+void func_8010FD38(void*, f32);
+void func_800A5044(PlayerState*);
+s32 func_800A5090(PlayerState*);
+
+void func_808018E0_bsfirstp(PlayerState* self)
+{
+    func_80110730(func_800A4CA8(self), 0);
+    func_8010FD38(func_800A4C88(self), 0.0f);
+    func_800A5044(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801928_bsfirstp.s")
 
@@ -416,7 +426,14 @@ void func_808019B0_bsfirstp(PlayerState* self)
     func_8010FD60(func_800A4C88(self), temp[0]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808019EC_bsfirstp.s")
+void func_808019EC_bsfirstp(PlayerState* self)
+{
+    if (func_800A4D40(self) != 0 && func_800A5090(self) != 0)
+    {
+        func_808019B0_bsfirstp(self);
+        func_8080175C_bsfirstp(self);
+    }
+}
 
 void func_80801A34_bsfirstp(PlayerState* self)
 {
