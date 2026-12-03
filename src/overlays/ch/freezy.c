@@ -40,7 +40,36 @@ void func_8080003C_chfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/chfreezy_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/chfreezy_entrypoint_2.s")
+extern Actor* func_80106790(Unk80132ED0*);
+extern Actor* func_801084B0(s32, Actor**);
+extern Actor* _chnewfreezy_entrypoint_0(Unk80132ED0*, s32, s32, s32);
+extern u32 func_8010A848(Actor*);
+extern void _subaddielink_entrypoint_1(s32*, s32);
+extern void func_8080044C_chfreezy(Actor*, Actor*, s32);
+
+void chfreezy_entrypoint_2(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    Actor* sp2C;
+    Actor* ret;
+
+    sp2C = func_80106790(arg0);
+    ret = _chnewfreezy_entrypoint_0(sp2C->unk0, arg2, arg3, arg4);
+    if (ret == 0)
+    {
+        ret = func_801084B0(0x363, &sp2C);
+    }
+    else
+    {
+        sp2C = func_80106790(arg0);
+    }
+    if (ret != 0)
+    {
+        _subaddielink_entrypoint_1((s32*)actor_getAdditionalMem(ret, 1), (s32)arg0);
+        func_8080044C_chfreezy(ret, sp2C, arg1);
+        ret->unk79_4 = func_8010A848(sp2C);
+        func_8010A828(sp2C, 1);
+    }
+}
 
 extern void ml_vec3f_copy(f32*, f32*);
 extern void func_80103DFC(Actor*, f32*);
