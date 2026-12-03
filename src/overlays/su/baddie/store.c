@@ -145,4 +145,28 @@ u8 *func_80800FD0_subaddiestore(Actor *arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80801054_subaddiestore.s")
+s32 func_80801054_subaddiestore(s32 *arg0, Actor *arg1, Actor **arg2) {
+    u8 *p;
+    u32 *q;
+    u32 id;
+    s32 i;
+
+    id = *(u32 *)((u8 *)arg1 + 0x6C) >> 21;
+    p = (u8 *)arg0 + 4;
+    for (i = 0; i < *(s16 *)arg0; i++) {
+        if (id == *(u32 *)(p + 0x6C) >> 21) {
+            *arg2 = (Actor *)p;
+            return 1;
+        }
+        p = func_80800FD0_subaddiestore((Actor *)p);
+    }
+    q = (u32 *)p;
+    for (i = 0; i < *(s16 *)((u8 *)arg0 + 2); i++) {
+        if (id == *q) {
+            *arg2 = 0;
+            return 2;
+        }
+        q++;
+    }
+    return 0;
+}
