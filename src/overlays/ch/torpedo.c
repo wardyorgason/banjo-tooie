@@ -31,7 +31,8 @@ void func_80800000_chtorpedo(Actor *arg0, u8 *arg1) {
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/torpedo/func_808001E0_chtorpedo.s")
 
 typedef struct {
-    u8 pad[0x2C];
+    u8 pad[0x28];
+    s32 unk28;
     void (*unk2C)(Unk80132ED0 *, s32, void *);
     void *unk30;
 } TorpedoMem;
@@ -56,7 +57,39 @@ void func_80800394_chtorpedo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/torpedo/chtorpedo_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/torpedo/func_80800720_chtorpedo.s")
+void actor_mark_delete(Actor *);
+void func_80109EEC(Actor *, s32);
+void func_808001E0_chtorpedo(Actor *, s32);
+
+s32 func_80800720_chtorpedo(Actor *arg0, s32 arg1, s32 arg2) {
+    TorpedoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 0x2C:
+        mem->unk2C = NULL;
+        actor_mark_delete(arg0);
+        break;
+    case 5:
+        func_808001E0_chtorpedo(arg0, 3);
+        break;
+    case 0x95:
+        func_80109EEC(arg0, 0x10);
+        break;
+    case 0x78:
+        if (mem->unk2C != NULL) {
+            mem->unk2C(arg0->unk0, 0x78, mem->unk30);
+            mem->unk2C = NULL;
+        }
+        actor_mark_delete(arg0);
+        break;
+    case 0x98:
+        mem->unk28 = 1;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern ActorData D_8080095C_chtorpedo;
 ActorData* chtorpedo_entrypoint_1()
