@@ -33,7 +33,8 @@ typedef struct {
     /* 0x7A */ u8 pad7A[0x2E];
     /* 0xA8 */ f32 unkA8;
     /* 0xAC */ s16 unkAC;
-    /* 0xAE */ u8 padAE[0x2];
+    /* 0xAE */ u8 padAE[0x1];
+    /* 0xAF */ u8 unkAF;
     /* 0xB0 */ u8 unkB0;
     /* 0xB1 */ u8 unkB1;
     /* 0xB2 */ u8 unkB2;
@@ -270,7 +271,22 @@ s32 func_80803B48_chweldarboss(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/chweldarboss_entrypoint_2.s")
+void chweldarboss_entrypoint_2(s32 arg0, s32 arg1, u32 arg2, u32 arg3, Unk80132ED0* arg4)
+{
+    WeldarbossMem* mem;
+    u8 v;
+    u32 end;
+
+    mem = actor_getAdditionalMem(func_80106790(arg4), 0);
+    v = mem->unkAF;
+    end = (arg3 << 4) + arg2;
+    if (arg2 < end) {
+        do {
+            arg2 += 0x10;
+            *(u8*)(arg2 - 1) = v;
+        } while (arg2 < end);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803C18_chweldarboss.s")
 
