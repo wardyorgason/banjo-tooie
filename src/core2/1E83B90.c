@@ -87,7 +87,13 @@ u16 func_800AADE4(void *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB868.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB980.s")
+void func_800AB980(void) {
+    D_8012798C = heap_alloc(0x484);
+    D_8012798C->unk0 = NULL;
+    D_8012798C->unk4 = NULL;
+    D_8012798C->unkC = 0xF;
+    D_8012798C->unk8 = 0x40000000;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB9D0.s")
 
