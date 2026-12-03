@@ -7,6 +7,7 @@ extern s32 D_80136EAC;
 extern u8 D_80136EB0;
 
 extern void func_800AAD28(f32*);
+extern s32 func_80104544(Actor*);
 extern s32 func_800C84B0(s32);
 extern s32 func_800C696C(f32*, f32, f32, s32, f32*);
 extern void ml_vec3f_to_vec3s(s16*, f32*);
@@ -59,25 +60,41 @@ void* func_80104410(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104460.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104504.s")
-
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104544.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104580.s")
+void func_80104580(Actor* arg0) {
+    MyElement* p = func_801043D8(arg0);
+    if (p != NULL) {
+        p->unk3 = 0;
+    }
+}
+
+void func_80104504(Actor* arg0) {
+    if (arg0->unk8E != 0) {
+        freelist_erase(D_80136E80, arg0->unk8E);
+        arg0->unk8E = 0;
+    }
+}
+
+f32 func_8010473C(Actor* arg0, s32 arg1) {
+    MyElement* p = func_801043D8(arg0);
+    if (arg1 != 0) {
+        func_801048E4(p, arg1);
+    }
+    return p->unk16;
+}
+
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104958.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801045AC.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104668.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010473C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104780.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010486C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801048E4.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104958.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801049B4.s")
 
@@ -93,12 +110,28 @@ void* func_80104410(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105138.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010518C.s")
-
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801051C8.s")
 
+void func_80105390(s32* arg0, s32* arg1) {
+    s32 v = (s32)((f32)(arg1[0] + arg1[1] + arg1[2]) / 3.0f);
+    arg0[0] = v;
+    arg0[1] = v;
+    arg0[2] = v;
+}
+
+s32 func_8010518C(Actor* arg0) {
+    if (func_80104544(arg0) == 0) {
+        return 0;
+    }
+    return func_801043D8(arg0)->unk24;
+}
+
+s32 func_801053D4(Actor* arg0) {
+    s32 v = func_800C84B0(func_8010518C(arg0));
+    if (v == 0) {
+        v = 1;
+    }
+    return v;
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105230.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105390.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801053D4.s")
