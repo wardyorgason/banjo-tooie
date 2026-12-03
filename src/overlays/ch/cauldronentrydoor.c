@@ -4,9 +4,36 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cauldronentrydoor/func_808000C8_chcauldronentrydoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cauldronentrydoor/func_80800168_chcauldronentrydoor.s")
-
 s32 flag_getValue(s32);
+s32 func_800FC6B0(s32);
+f32 func_800EC75C(s32, f32 *);
+void _chdoor_entrypoint_1(Actor *, s32, s32);
+void _chelectricfence_entrypoint_1(Actor*, f32*);
+s32 actor_disableCollision(Actor*);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cauldronentrydoor/func_80800168_chcauldronentrydoor.s")
+#else
+// NONMATCHING: only instruction scheduling and register choice differ
+s32 func_80800168_chcauldronentrydoor(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp20[4];
+
+    switch (arg1) {
+    case 7:
+        func_800FC6B0(0xE);
+        _chdoor_entrypoint_1(arg0, arg1, arg2);
+        return 0;
+    case 0x3F:
+        func_800EC75C(arg2, sp20);
+        _chelectricfence_entrypoint_1(arg0, sp20);
+        actor_disableCollision(arg0);
+        *(f32 *)&arg0->actorData[4] = 0.2f;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_808001FC_chcauldronentrydoor(Actor* arg0)
 {
