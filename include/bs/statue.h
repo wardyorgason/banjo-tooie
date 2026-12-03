@@ -9,7 +9,7 @@
 // func_80800000_bsstatue
 // func_80800050_bsstatue
 s32 func_80800078_bsstatue(s32 arg0);
-void func_8080009C_bsstatue(s32 arg0);
+s32 func_8080009C_bsstatue(s32 arg0);
 // func_808000C0_bsstatue
 // func_80800104_bsstatue
 // func_80800130_bsstatue
