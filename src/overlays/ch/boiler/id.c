@@ -66,7 +66,22 @@ void func_80800998_chboilerid(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800C48_chboilerid.s")
+s32* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
+
+s32 func_80800C48_chboilerid(Actor* arg0)
+{
+    u8* mem;
+    s32* found;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    found = _subaddiefind_entrypoint_0(arg0->position, 0x118, -1, 0);
+    if (found != NULL) {
+        _subaddielink_entrypoint_1((s32*)(mem + 0x60), found[0]);
+        return TRUE;
+    }
+    _subaddielink_entrypoint_0((s32*)(mem + 0x60));
+    return FALSE;
+}
 
 s32 func_80800CB0_chboilerid(Actor* arg0)
 {
