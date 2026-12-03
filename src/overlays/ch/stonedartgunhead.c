@@ -37,9 +37,69 @@ void func_80800000_chstonedartgunhead(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800908_chstonedartgunhead.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800AA4_chstonedartgunhead.s")
+typedef struct {
+    u8 pad0[0x72];
+    u16 unk72;
+} ChStoneDartGunLocal;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800B6C_chstonedartgunhead.s")
+s32 func_80800224_chstonedartgunhead(Actor*, s32);
+s32 func_80800908_chstonedartgunhead(Actor*, Actor*);
+void func_808000A8_chstonedartgunhead();
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800AA4_chstonedartgunhead.s")
+#else
+// NONMATCHING: arg2 not spilled; branch-likely forms and instruction order differ (same operations)
+s32 func_80800AA4_chstonedartgunhead(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    s32 temp;
+
+    switch (arg1) {
+        case 0x3D:
+            func_808000A8_chstonedartgunhead();
+            return 1;
+        case 0x3F:
+            temp = (u32)((ChStoneDartGunLocal*)arg0)->unk72 >> 10;
+            if (!(temp < 6)) {
+                if (temp < 10) {
+                    return 1;
+                }
+            }
+            if ((((*(u32*)((u8*)arg0->unk0 + 0x18)) << 11) >> 28) == 1) {
+                if (temp == 6) {
+                    return 1;
+                }
+                if (temp == 7) {
+                    return 1;
+                }
+                func_80800224_chstonedartgunhead(arg0, 6);
+            }
+            return 1;
+        case 0x40:
+            func_80800908_chstonedartgunhead(arg0, arg2);
+            return 1;
+    }
+    return 0;
+}
+#endif
+
+void func_800DF744(s32, s32);
+void func_80101870(Actor*, void*);
+
+void func_80800B6C_chstonedartgunhead(Actor* arg0, s32 arg1)
+{
+    s32 val;
+
+    func_800DF744(2, 1);
+    func_800DF744(3, 0);
+    if (arg0->unk0->unk28_13) {
+        val = 1;
+    } else {
+        val = 2;
+    }
+    func_800DF744(4, val);
+    func_80101870(arg0, (void*)arg1);
+}
 
 extern ActorData D_80800F10_chstonedartgunhead;
 ActorData* chstonedartgunhead_entrypoint_0()
