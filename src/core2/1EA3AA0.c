@@ -235,7 +235,17 @@ f32 func_800CA7E4(s32 arg0, f32 *arg1)
     ml_vec3f_copy(arg1, (f32 *)arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA810.s")
+void func_800CA810(void *arg0, s32 arg1)
+{
+    f32 *src;
+    s32 *dst;
+
+    src = (f32 *)arg0;
+    dst = (s32 *)arg1;
+    dst[0] = (s32)((f32)(s32)(src[0] * 500.0f) / 500.0f);
+    dst[1] = (s32)((f32)(s32)(src[1] * 500.0f) / 500.0f);
+    dst[2] = (s32)((f32)(s32)(src[2] * 500.0f) / 500.0f);
+}
 
 void func_800CA8B4(f32 *arg0, f32 *arg1, f32 *arg2)
 {
