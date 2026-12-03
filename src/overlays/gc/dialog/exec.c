@@ -7,7 +7,12 @@ typedef struct {
     /* 0x11C */ u8 pad11C_0 : 6;
     /* 0x11D */ u8 unk11D_6 : 2;
     /* 0x11D */ u8 pad11D_0 : 6;
-    /* 0x11E */ u8 pad11E[0x3E];
+    /* 0x11E */ u8 pad11E[2];
+    /* 0x120 */ s32 unk120[2];
+    /* 0x128 */ s32 unk128;
+    /* 0x12C */ s32 unk12C;
+    /* 0x130 */ u8 pad130[0x2A];
+    /* 0x15A */ s16 unk15A;
     /* 0x15C */ u8 unk15C;
     /* 0x15D */ u8 pad15D;
     /* 0x15E */ u8 unk15E_7 : 1;
@@ -16,13 +21,16 @@ typedef struct {
     /* 0x15E */ u8 unk15E_4 : 1;
     /* 0x15E */ u8 unk15E_3 : 1;
     /* 0x15E */ u8 unk15E_0 : 3;
-    /* 0x15F */ u8 pad15F[7];
+    /* 0x15F */ u8 pad15F[3];
+    /* 0x162 */ s16 unk162;
+    /* 0x164 */ u8 pad164[2];
     /* 0x166 */ s8 unk166;
     /* 0x167 */ u8 pad167;
     /* 0x168 */ Unk80132ED0* unk168;
     /* 0x16C */ s32 unk16C;
-    /* 0x170 */ u8 pad170[0x10];
-    /* 0x180 */ u8 unk180;
+    /* 0x170 */ s32 unk170;
+    /* 0x174 */ s32 unk174;
+    /* 0x178 */ s32 unk178;
 } GcDialogExec;
 
 s32 _gczoombox_entrypoint_0(s32);
@@ -51,7 +59,19 @@ s32 func_80800000_gcdialogexec(Unk80132ED0* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_8080002C_gcdialogexec.s")
+void func_8080002C_gcdialogexec(GcDialogExec* arg0)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        _gczoombox_entrypoint_0(arg0->unk120[i]);
+        arg0->unk120[i] = 0;
+    }
+    if (arg0->unk12C != 0) {
+        _gczoombox_entrypoint_0(arg0->unk12C);
+        arg0->unk12C = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808000A0_gcdialogexec.s")
 
