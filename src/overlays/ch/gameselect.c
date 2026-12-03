@@ -51,6 +51,11 @@ s32 func_800AA0D0(void);
 s32 func_808066CC_chgameselect(void);
 void func_80805474_chgameselect(s32, s32);
 
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} GameSelectTarget;
+
 /* ds4 unit prototypes */
 typedef struct {
     u8 pad0[0x28];
@@ -72,6 +77,11 @@ void func_80805F30_chgameselect(s32, s32);
 void func_80805FCC_chgameselect(s32, s32);
 s32 func_80800CA0_chgameselect(Unk80132ED0*);
 void func_8080145C_chgameselect(f32*, f32, f32*, f32*);
+s32 _subaddieskeleton_entrypoint_1(Unk80132ED0*, s32, f32*);
+f32 func_800FF060(f32, f32*, f32, f32, f32, f32);
+s32 func_80103C94(Actor*);
+void func_800B237C(s32, f32*, f32*);
+void func_8080179C_chgameselect(Actor*);
 
 
 
@@ -734,7 +744,37 @@ ActorData* chgameselect_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080179C_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801AC4_chgameselect.s")
+#else
+// NONMATCHING: t0/t1 vs t1/t2 in the |= 0x10 and t2 vs t3 for the unk70_10 reads
+void func_80801AC4_chgameselect(Actor* arg0)
+{
+    s32 model;
+    f32 sp28[3];
+    f32 sp24;
+
+    if (!(arg0->unk64_20)) {
+        model = func_80103C94(arg0);
+        if (model != 0) {
+            func_800B237C(model, sp28, &sp24);
+            func_80101010(sp28);
+            if (event_sendToActorsOfType(0x4AB, 0x31, (u32)(*(u8*)((u8*)arg0 + 0x79)) >> 4) != 0) {
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+            }
+        }
+    }
+    if (_subaddiefade_entrypoint_0(arg0) < 100) {
+        _subaddiefade_entrypoint_1(arg0, 100);
+    }
+    if ((arg0->unk70_10 != 2) && (arg0->unk70_10 != 3)) {
+        if ((arg0->unk70_10 == 4) && func_80101DDC(arg0)) {
+            func_80102424(arg0, 2);
+        }
+    }
+    func_8080179C_chgameselect(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801BA8_chgameselect.s")
 
