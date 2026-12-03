@@ -34,7 +34,34 @@ void func_808002E0_chcanarymarycage(u8 arg0)
     }
 }
 
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+extern void ml_vec3f_add(f32[3], f32[3]);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void _chexploder_entrypoint_4(Actor*, s32*, s32);
+extern s32 D_80800628_chcanarymarycage;
+extern s32 D_80800668_chcanarymarycage;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800338_chcanarymarycage.s")
+#else
+// NONMATCHING: frame size and spill-slot offsets only (8 bytes too big)
+void func_80800338_chcanarymarycage(Actor* arg0, s32** arg1)
+{
+    f32* dst;
+
+    dst = (f32*)arg0->actorData;
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800668_chcanarymarycage);
+    ml_vec3f_getVecFromYaw(dst, arg0->rotation[1] - 100.0f, 300.0f);
+    *(f32*)&arg0->actorData[1] = 180.0f;
+    ml_vec3f_add(dst, arg0->position);
+    func_800BBCB8(dst, NULL, 1.0f, 0xA, &D_80800628_chcanarymarycage);
+    _chexploder_entrypoint_4(arg0, (s32*)((u8*)*arg1 + 4), 0x44);
+    arg0->unk64_16 = 1;
+    flag_setValueTrue(1);
+    func_80800000_chcanarymarycage(arg0, 2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800410_chcanarymarycage.s")
 
