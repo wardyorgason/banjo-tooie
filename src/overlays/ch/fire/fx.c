@@ -1,5 +1,8 @@
 #include "common.h"
 
+/* prototypes */
+extern void chfirefx_entrypoint_2(Actor*, f32, f32, s32, s32);
+
 extern ActorData D_80801200_chfirefx;
 ActorData* chfirefx_entrypoint_0()
 {
@@ -10,7 +13,17 @@ ActorData* chfirefx_entrypoint_1()
 {
     return &D_80801248_chfirefx;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800018_chfirefx.s")
+void func_80800018_chfirefx(Actor *arg0)
+{
+    s32 v;
+
+    v = 0xD;
+    if (arg0->unk74_6) {
+        v = 0x2D;
+    }
+    arg0->unk74_6 = 0;
+    chfirefx_entrypoint_2(arg0, arg0->scale, (f32)((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7), (s32)arg0->rotation[1], v);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_2.s")
 
