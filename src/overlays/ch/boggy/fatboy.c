@@ -96,7 +96,19 @@ void func_80800B38_chboggyfatboy(Actor *arg0, s32 *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800BA0_chboggyfatboy.s")
+s32 func_80800BA0_chboggyfatboy(s32 arg0, f32 *arg1, f32 *arg2) {
+    Actor *a = _subaddiefind_entrypoint_2(0x13F, 0);
+
+    if (a != NULL) {
+        if ((s32)(*(u32 *)((u8 *)a + 0x70) >> 25) == func_800CBC3C(arg1) + 1) {
+            ml_vec3f_copy(arg2, a->position);
+            ml_translateAngleDist(arg2, a->rotation[1] - 45.0f, 180.0f);
+            return 2;
+        }
+    }
+    func_800C05B8(0x1097, 1, NULL, NULL, 0, 0, 0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800C5C_chboggyfatboy.s")
 
