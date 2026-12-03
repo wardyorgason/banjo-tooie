@@ -1,13 +1,69 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B39D0.s")
+typedef struct {
+    s16 size;
+    s16 count;
+    s16 head;
+    s16 unk6;
+} Pool;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B39E8.s")
+typedef struct {
+    s16 next;
+    s16 len;
+} PoolElem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3A40.s")
+typedef struct {
+    s16 size;
+    s16 count;
+    u8 data[1];
+} PoolData;
+
+void *func_800B39D0(void *arg0, s32 arg1)
+{
+    return &((PoolData *)arg0)->data[arg1 * ((PoolData *)arg0)->size];
+}
+
+void func_800B39E8(Pool *arg0)
+{
+    s16 *head;
+    PoolElem *e;
+
+    arg0->unk6 = 0;
+    head = &arg0->head;
+    if (arg0->count != 0) {
+        *head = 1;
+        e = func_800B39D0(arg0, *head);
+        e->next = 0;
+        e->len = arg0->count - 1;
+    } else {
+        arg0->head = 0;
+    }
+}
+
+void func_800B3A40(void *arg0, PoolElem *arg1, s32 arg2, s32 arg3)
+{
+    PoolElem *e;
+    PoolElem *n;
+
+    e = func_800B39D0(arg0, arg2);
+    if (arg1->next == arg2 + arg3) {
+        n = func_800B39D0(arg0, arg1->next);
+        e->next = n->next;
+        e->len = n->len + arg3;
+    } else {
+        e->next = arg1->next;
+        e->len = arg3;
+    }
+    if (func_800B39D0(arg0, arg2 - arg1->len) == arg1) {
+        arg1->len += e->len;
+        arg1->next = e->next;
+    } else {
+        arg1->next = arg2;
+    }
+}
 
 void *func_800B39D0(void *, s32);
-void func_800B3A40(void *, void *, s32, s32);
+void func_800B3A40(void *, PoolElem *, s32, s32);
 
 void func_800B3B08(void *arg0, s32 arg1, s32 arg2)
 {
@@ -55,17 +111,112 @@ void *func_800B3BDC(void *arg0, s16 *arg1)
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3C40.s")
+PoolElem *func_800B3C40(Pool **arg0, s32 arg1, s32 arg2)
+{
+    Pool *p;
+    s32 old;
+    s32 new;
+    PoolElem *n;
+    PoolElem *e;
+
+    p = *arg0;
+    old = p->count;
+    new = old + arg2;
+    p = heap_realloc(p, p->size * new + 4);
+    p->count = new;
+    *arg0 = p;
+    e = func_800B39D0(p, arg1);
+    e->next = old;
+    n = func_800B39D0(p, e->next);
+    n->next = 0;
+    n->len = arg2;
+    return e;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3CDC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3EDC.s")
+void func_800B3EDC(Pool **arg0, s32 arg1)
+{
+    Pool *p;
+    PoolElem *e;
+    PoolElem *prev;
+    s32 idx;
+    s32 len;
+    s32 shrink;
+    s32 total;
+
+    p = *arg0;
+    idx = 0;
+    prev = NULL;
+    e = (PoolElem *)&p->head;
+    if (p->head != 0) {
+        do {
+            prev = e;
+            idx = e->next;
+            e = func_800B39D0(p, e->next);
+        } while (e->next != 0);
+    }
+    len = e->len;
+    if (len + idx == p->count && len >= arg1) {
+        shrink = (arg1 > 0) ? arg1 : len;
+        total = p->count - shrink;
+        if (arg1 == 0 || arg1 == len) {
+            prev->next = 0;
+        } else {
+            e->len = len - arg1;
+        }
+        p = heap_realloc(p, p->size * total + 4);
+        p->count = total;
+        *arg0 = p;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3FD0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B4134.s")
+s32 func_800B4134(Pool **arg0, PoolElem *arg1)
+{
+    Pool *p;
+    PoolElem *e;
+    PoolElem *prev;
+    s32 idx;
+    s32 len;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B422C.s")
+    p = *arg0;
+    prev = NULL;
+    idx = 0;
+    e = (PoolElem *)&p->head;
+    if (p->head != 0) {
+        do {
+            if (e->len + idx == arg1->next) {
+                prev->next = e->next;
+                len = e->len;
+                aligned4_memcpy(e, func_800B39D0(p, arg1->next), arg1->len * p->size);
+                arg1->next = idx;
+                func_800B3B08(p, arg1->next + arg1->len, len);
+                return 1;
+            }
+            prev = e;
+            idx = e->next;
+            e = func_800B39D0(p, e->next);
+        } while (e->next != 0);
+    }
+    return 0;
+}
+
+void func_800B422C(Pool **arg0, PoolElem *arg1)
+{
+    Pool *p;
+    s32 n;
+
+    p = *arg0;
+    n = arg1->next;
+    if (n != 0) {
+        func_800B3B08(p, n, arg1->len);
+        func_800B3EDC(arg0, 10);
+        arg1->len = 0;
+        arg1->next = arg1->len;
+    }
+}
 
 void func_800B4290(s16 *arg0)
 {
@@ -91,7 +242,17 @@ void func_800B42DC(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B42FC.s")
+Pool *func_800B42FC(s32 arg0, s32 arg1)
+{
+    Pool *p;
+
+    arg1++;
+    p = heap_alloc(arg0 * arg1 + 4);
+    p->size = arg0;
+    p->count = arg1;
+    func_800B39E8(p);
+    return p;
+}
 
 void func_800B4354(s32 arg0)
 {

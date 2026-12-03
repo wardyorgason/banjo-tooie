@@ -51,11 +51,52 @@ s32 func_80100480(s32 arg0, s32 arg1) {
 void func_8010052C(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100534.s")
+#else
+// NONMATCHING: the two addiu %lo instructions before the loop are scheduled in the other order
+void func_80100534(void) {
+    ImageAlloc* alloc;
+    s32 now;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801005B8.s")
+    now = func_8001211C();
+    alloc = D_801243A0;
+    do {
+        if (alloc->unk8 != 0) {
+            if (now - alloc->unk4 >= 0x1F) {
+                heap_free(alloc->unk8);
+                alloc->unk8 = NULL;
+                alloc->unk2 = 0;
+                alloc->unk4 = 0;
+            }
+        }
+        alloc++;
+    } while (alloc != (ImageAlloc*)&D_801243DC);
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100610.s")
+void func_801005B8(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (D_801243A0[i].unk8 != NULL) {
+            D_801243A0[i].unk8 = defrag(D_801243A0[i].unk8);
+        }
+    }
+}
+
+void func_80100610(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (D_801243A0[i].unk8 != NULL) {
+            heap_free(D_801243A0[i].unk8);
+            D_801243A0[i].unk8 = NULL;
+            D_801243A0[i].unk2 = 0;
+            D_801243A0[i].unk4 = 0;
+        }
+    }
+}
 
 void func_80100670()
 {
@@ -81,7 +122,17 @@ void* func_801006E0(s32* arg0) {
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_8010072C.s")
+#else
+// NONMATCHING: the && result is built in v1 and copied to v0 (extra moves, beqzl+move) where the original uses v0 directly
+s32 func_8010072C(s32* arg0, u8* arg1) {
+    if (arg0 != NULL) {
+        return (arg0[0] == arg1[0]) && (arg0[1] == arg1[1]) && (arg0[2] == arg1[2]);
+    }
+    return (arg1[0] == 0xFF) && (arg1[1] == 0xFF) && (arg1[2] == 0xFF);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801007B8.s")
 
@@ -102,11 +153,77 @@ void func_80100938(s32 arg0) {
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801009C4.s")
+#else
+// NONMATCHING: unk8 is loaded straight into a0 where the original loads it into v0 and copies it to a0 in the jal delay slot
+typedef struct {
+    void* unk0[2];
+    u8 unk8;
+    u8 unk9;
+} ImageSlot9C4;
 
+void func_801009C4(ImageSlot9C4* arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (arg0->unk0[i] != NULL) {
+            func_800B23E0(arg0->unk0[i]);
+        }
+    }
+    if (arg0->unk8 != 0) {
+        func_80100938(arg0->unk8);
+    }
+    arg0->unk9 = 0;
+    freelist_erase(D_80135A60, arg1);
+    if (freelist_used_count(D_80135A60) == 0) {
+        freelist_free(D_80135A60);
+        D_80135A60 = NULL;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100A74.s")
+#else
+// NONMATCHING: lw t7 (arg1 reload) and lw ra are scheduled in the other order around the beqz
+typedef struct {
+    s32 unk0[2];
+    u8 unk8;
+    u8 unk9;
+} ImageSlotA74;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100AC4.s")
+s32 func_80100A74(s16 arg0, s32 arg1) {
+    ImageSlotA74* img;
+    s32 ret;
+
+    img = (ImageSlotA74*)freelist_at(D_80135A60, arg0);
+    if (img->unk9 != 0) {
+        ret = img->unk0[arg1];
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
+
+s32 func_80100AC4(s16 arg0) {
+    ImageSlot* img;
+    ImageSlot* img2;
+    s32 ret;
+
+    img = (ImageSlot*)freelist_at(D_80135A60, arg0);
+    if (img->unk8 == 0) {
+        return 0;
+    }
+    img2 = (ImageSlot*)freelist_at(D_80135A64, img->unk8);
+    if (img2->unk8 != 0) {
+        ret = (s32)img2->unk0;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 void func_80100B3C(void) {
     D_80135A68 = 0x3667;
@@ -115,7 +232,19 @@ void func_80100B3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100B4C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100C74.s")
+void func_80100C74(void) {
+    ImageSlot* img;
+    s32 i;
+
+    for (i = 1; (D_80135A60 != NULL) && (i < freelist_capacity(D_80135A60)); i++) {
+        if (freelist_is_element_alive(D_80135A60, i)) {
+            img = (ImageSlot*)freelist_at(D_80135A60, i);
+            if ((img->unkA != 0) && (--img->unkA == 0)) {
+                func_801009C4(img, i);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100D24.s")
 
