@@ -149,7 +149,38 @@ void func_8080069C_chdoor(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800B14_chdoor.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800FC0_chdoor.s")
+#else
+// NONMATCHING: spill of entry at sp+0x18 instead of sp+0x1C (an extra local fixes it but grows the frame by 8)
+typedef struct {
+    u8 pad0[0x1E];
+    u16 unk1E;
+    u8 unk20;
+    u8 unk21;
+    u16 unk22_15 : 1;
+    u16 unk22_0 : 15;
+} ChDoorCutEntry;
+
+void func_80800FC0_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorCutEntry* entry;
+    ChDoorMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (((ChDoorCutEntry*)((u8*)mem + arg1 * 8))->unk22_15) {
+        entry = (ChDoorCutEntry*)((u8*)mem + arg1 * 8);
+        if ((mem->unk0 & 0x80) && entry->unk22_0 != 0) {
+            entry = (ChDoorCutEntry*)((u8*)mem + arg1 * 8);
+            if (func_800DA9E4(entry->unk22_0, 1) == 0) {
+                _capod_entrypoint_13(arg0->unk0, 0, entry->unk21, entry->unk1E);
+            }
+        } else {
+            _capod_entrypoint_13(arg0->unk0, 0, entry->unk21, entry->unk1E);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/chdoor_entrypoint_1.s")
 
