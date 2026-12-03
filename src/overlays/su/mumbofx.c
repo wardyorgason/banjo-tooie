@@ -7,7 +7,7 @@ typedef struct {
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
-    /* 0x18 */ u8 pad18[0x4];
+    /* 0x18 */ f32 unk18;
     /* 0x1C */ Vec3f unk1C;
     /* 0x28 */ Vec3f unk28;
     /* 0x34 */ f32 unk34;
@@ -98,7 +98,39 @@ void sumumbofx_entrypoint_4(Sumumbofx *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_808003E4_sumumbofx.s")
+#else
+// NONMATCHING: frame 8 too big, extra loop guard branch (while vs do-while)
+void func_8010D254(f32 *);
+void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_apply_scale(f32 *, f32);
+
+void func_808003E4_sumumbofx(Sumumbofx *arg0, f32 arg1, f32 arg2) {
+    f32 *ptr;
+    Vec3f sp28;
+    Vec3f sp34;
+    f32 f;
+
+    func_8010D254(sp28.f);
+    ml_vec3f_getVecFromYaw(sp34.f, arg0->unk0, arg2);
+    sp34.f[1] = arg0->unk4 * 0.75f;
+    if (arg1 < sp34.f[1]) {
+        f = sp34.f[1];
+        f -= arg1;
+        while (arg1 < f) {
+            f -= arg1;
+        }
+        sp34.f[1] = f;
+    }
+    ml_vec3f_add(sp34.f, sp28.f);
+    ml_vec3f_apply_scale(sp34.f, 1.0f - arg0->unk28.f[0]);
+    ptr = (f32 *)((u8 *)arg0 + 0x10);
+    ml_vec3f_apply_scale(ptr, arg0->unk28.f[0]);
+    ml_vec3f_add(ptr, sp34.f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_5.s")
 
