@@ -4,6 +4,8 @@
 #include "ca/pod.h"
 #include "core1/1E2F380.h"
 #include "core2/1EBAA10.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EE1510.h"
 
 extern ActorData D_80802748_chstatueboss;
 extern s16 D_80802624_chstatueboss[];
@@ -106,7 +108,14 @@ void func_80801E90_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801F74_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808020EC_chstatueboss.s")
+void func_808020EC_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    Actor* actor = func_801084B0(0x44F, &arg0);
+
+    func_80102FDC(actor, arg0->scale);
+    *(u32*)(mem + 0x8C) = (u32)actor->unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802144_chstatueboss.s")
 
