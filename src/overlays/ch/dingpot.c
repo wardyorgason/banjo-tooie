@@ -16,7 +16,76 @@ void func_8080000C_chdingpot(Actor* arg0)
     func_80102FDC(arg0, arg0->scale * 0.5f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dingpot/func_80800040_chdingpot.s")
+s32 func_80101DDC(Actor*);
+s32 func_80101E14(Actor*, f32);
+void func_80102424(Actor*, s32);
+void func_808002B4_chdingpot(Actor*, f32*);
+s32 func_80800350_chdingpot(Actor*);
+void func_80800388_chdingpot(Actor*);
+void func_800C3F48(u32);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_translateAngleDist(f32*, f32, f32);
+void func_800F4CC0(s32);
+void func_800F82D4(s32, s32);
+void func_800F7844(s32, f32*, f32, f32);
+void inventory_addValue(s32, s32);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+extern f32 D_80800548_chdingpot;
+extern f32 D_80800568_chdingpot;
+
+void func_80800040_chdingpot(Actor* arg0)
+{
+    f32 sp24[3];
+
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        func_808002B4_chdingpot(arg0, &D_80800548_chdingpot);
+        if (func_80800350_chdingpot(arg0) == 0)
+        {
+            func_80800388_chdingpot(arg0);
+        }
+        break;
+    case 2:
+        func_808002B4_chdingpot(arg0, &D_80800548_chdingpot);
+        break;
+    case 3:
+        func_808002B4_chdingpot(arg0, &D_80800568_chdingpot);
+        if (func_80101DDC(arg0) != 0)
+        {
+            func_80102424(arg0, 4);
+        }
+        break;
+    case 4:
+        if (func_80101E14(arg0, 0.596f) != 0)
+        {
+            func_800C3F48(0x6CBF441E);
+        }
+        if (func_80101E14(arg0, 0.63f) != 0)
+        {
+            ml_vec3f_copy(sp24, arg0->position);
+            ml_translateAngleDist(sp24, arg0->rotation[1], 400.0f);
+            func_800F4CC0(character_getActiveIndex());
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_800F7844(character_getActiveIndex(), sp24, 1620.0f, -4100.0f);
+            inventory_addValue(0x40, 9999);
+            inventory_addValue(0x41, 9999);
+            inventory_addValue(0x42, 9999);
+            inventory_addValue(0x43, 9999);
+            inventory_addValue(0x44, 9999);
+            inventory_addValue(0x46, 9999);
+            inventory_addValue(0x47, 9999);
+        }
+        if (func_80101DDC(arg0) != 0)
+        {
+            func_80102424(arg0, 1);
+            _subaddieDll_entrypoint_4(arg0, 0);
+        }
+        break;
+    default:
+        return;
+    }
+}
 
 void func_80102424(Actor*, s32);
 void _gcdialogcamera_entrypoint_3(f32*, f32);
@@ -67,9 +136,9 @@ void func_808002B4_chdingpot(Actor* arg0, f32* arg1)
     }
 }
 
-void func_80800350_chdingpot(Actor* arg0)
+s32 func_80800350_chdingpot(Actor* arg0)
 {
-    _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808005C8_chdingpot, (s32)&D_808004B0_chdingpot, 5);
+    return _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808005C8_chdingpot, (s32)&D_808004B0_chdingpot, 5);
 }
 
 #ifndef NONMATCHING
