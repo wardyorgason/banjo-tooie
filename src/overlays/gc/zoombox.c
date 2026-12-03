@@ -236,7 +236,26 @@ s32 gczoombox_entrypoint_6(ZoomboxStruct* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_7.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_8.s")
+#else
+// NONMATCHING: same calls/stores; original keeps arg1 in a3 and returns the call result
+// directly, mine uses a ret local (extra move v1/v0) and a branch-likely for the first test
+s32 gczoombox_entrypoint_8(ZoomboxStruct* arg0, s32 arg1)
+{
+    s32 sp1C;
+    s32 ret;
+
+    ret = 0;
+    if (!(arg0->unk177 & 4)) {
+        if (arg1 != 0) {
+            sp1C = arg1;
+            ret = gczoombox_entrypoint_7(arg0, 1, &sp1C);
+        }
+    }
+    return ret;
+}
+#endif
 
 void gczoombox_entrypoint_9(ZoomboxStruct* arg0) {
     arg0->unk177 = (u8)(arg0->unk177 | 1);
