@@ -80,7 +80,36 @@ void func_808001D4_gczoombox(char* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800228_gczoombox.s")
+typedef struct {
+    u8 pad0[0x1A4];
+    f32 unk1A4;
+    f32 unk1A8;
+    u8 pad1AC[0x4];
+    s16 unk1B0;
+    u8 pad1B2[0x32];
+    u32 unk1E4;
+} ZoomboxLocalA;
+
+void func_80800228_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxLocalA* p = (ZoomboxLocalA*)arg0;
+    u32 flag;
+    s32 v;
+
+    flag = (u32)(p->unk1E4 << 12) >> 31;
+    if (flag != 0) {
+        v = 0xF;
+    } else {
+        v = 0xC;
+    }
+    p->unk1A4 = p->unk1B0 - v / 2;
+    if (flag != 0) {
+        v = 0xF;
+    } else {
+        v = 0xC;
+    }
+    p->unk1A8 = (f32)v + p->unk1A4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800294_gczoombox.s")
 
