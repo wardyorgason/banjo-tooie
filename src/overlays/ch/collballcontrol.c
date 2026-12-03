@@ -165,7 +165,10 @@ void func_808020B0_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802264_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808022F0_chcollballcontrol.s")
+s32 func_808022F0_chcollballcontrol(Actor *arg0)
+{
+    return func_800BBCB8((f32 *)arg0, NULL, 1.0f, 2, (s32 *)D_80804E4C_chcollballcontrol);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802324_chcollballcontrol.s")
 
