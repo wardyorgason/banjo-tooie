@@ -43,10 +43,27 @@ void func_80800000_chcrusherboulder(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800100_chcrusherboulder.s")
+extern Vec3f D_80801388_chcrusherboulder;
+extern Vec3f D_80801394_chcrusherboulder;
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, Vec3f*, Vec3f*, Vec3f*);
+void _sumumbofx_entrypoint_14(void*);
+void _sumumbofx_entrypoint_11(void*, Vec3f*);
+
+void func_80800100_chcrusherboulder(void* arg0, Vec3f* arg1)
+{
+    Vec3f sp3C;
+    Vec3f sp30;
+
+    sp3C = D_80801388_chcrusherboulder;
+    sp30 = D_80801394_chcrusherboulder;
+    _sumumbofx_entrypoint_7(arg0, 225.0f, 0, 0x19, arg1, &sp30, &sp3C);
+    _sumumbofx_entrypoint_14(arg0);
+    arg1->f[1] += 300.0f;
+    _sumumbofx_entrypoint_11(arg0, arg1);
+    arg1->f[1] -= 300.0f;
+}
 
 void _sumumbofx_entrypoint_5(void*, f32);
-void func_80800100_chcrusherboulder(void*, void*);
 
 void func_808001CC_chcrusherboulder(Actor* arg0)
 {
