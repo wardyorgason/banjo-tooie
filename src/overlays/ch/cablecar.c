@@ -90,7 +90,16 @@ void func_80800B74_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800D14_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800DC8_chcablecar.s")
+void func_80800DC8_chcablecar(Actor* arg0)
+{
+    Actor* temp;
+
+    temp = func_801084B0(0x33F, &arg0);
+    func_80102FDC(temp, arg0->scale);
+    _subaddieDll_entrypoint_4(temp, arg0->unk7C);
+    temp->rotation[0] = arg0->rotation[0];
+    arg0->unk3C = temp->unk0;
+}
 
 void func_80800E30_chcablecar(Actor* arg0)
 {
