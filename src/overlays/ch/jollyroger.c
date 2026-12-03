@@ -50,7 +50,15 @@ void func_80800DB8_chjollyroger(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800DD8_chjollyroger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800E30_chjollyroger.s")
+void _capod_entrypoint_3(u32);
+
+void func_80800E30_chjollyroger(Actor *arg0)
+{
+    if (arg0->actorData[4]) {
+        _capod_entrypoint_3(0);
+        arg0->actorData[4] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800E6C_chjollyroger.s")
 
