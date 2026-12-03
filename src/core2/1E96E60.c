@@ -21,6 +21,7 @@ void func_800E9DF8(void);
 void func_800D2EE4(void);
 s32 func_800BE09C(s32*, s32*);
 void func_800BDBC4(s32*);
+void func_800E9CF4(s16*);
 
 void func_800BD570()
 {
@@ -102,7 +103,24 @@ s32 func_800BD97C(s32* arg0)
 	return sp30[0] + (sp30[1] * D_80128410[7]) + (sp30[2] * D_80128410[8]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDAD4.s")
+#else
+// NONMATCHING: instruction order of the two multiplies and the final adds
+s32* func_800BDAD4(s32* arg0)
+{
+    s32* p;
+
+    if ((arg0[0] < D_80128410[1]) || (arg0[1] < D_80128410[2]) || (arg0[2] < D_80128410[3]) || (D_80128410[4] < arg0[0]) || (D_80128410[5] < arg0[1]) || (D_80128410[6] < arg0[2]))
+    {
+        return D_80128444;
+    }
+    p = (s32*)(D_80128410[0] + (arg0[2] - D_80128410[3]) * D_80128410[8] * 8);
+    p = (s32*)((s32)p + (arg0[0] - D_80128410[1]) * 8);
+    p = (s32*)((s32)p + (arg0[1] - D_80128410[2]) * D_80128410[7] * 8);
+    return p;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDB9C.s")
@@ -196,7 +214,19 @@ s32* func_800BE3F8(f32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE444.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE4C4.s")
+void func_800BE4C4(void)
+{
+    s16* p;
+    s16* end;
+
+    p = (s16*)D_80128410[0];
+    end = (s16*)(D_80128410[0] + D_80128410[9] * 8);
+    for (; p < end; p += 4)
+    {
+        func_800E9CF4(p);
+    }
+    func_800E9CF4((s16*)D_80128444);
+}
 
 void func_800BE52C(s32* arg0, s32* arg1)
 {
