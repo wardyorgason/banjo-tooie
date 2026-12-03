@@ -156,10 +156,11 @@ void func_800E4CE8(void)
 typedef struct {
     u8 *unk0;
     s32 unk4;
-    u8 pad8[4];
+    u8 *unk8;
     u32 unkC;
     u32 unk10;
-    u8 pad14[0x1C];
+    u32 unk14;
+    u8 pad18[0x18];
     u32 unk30;
     u8 pad34[5];
     u8 unk39;
@@ -256,7 +257,41 @@ s32 func_800E659C(Struct800E4D28 *arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E6728.s")
+#define NEEDBITS_800E6728(n)     while (k < (n)) {         if (arg0->unk4 >= 0x1800) {             arg0->unk4 = 0;             func_8001311C(arg0->unk0, arg0->unk30);             arg0->unk30 += 0x1800;         }         b |= arg0->unk0[arg0->unk4++] << k;         k += 8;     }
+
+s32 func_800E6728(Struct800E4D28 *arg0)
+{
+    u32 b;
+    u32 k;
+    u32 w;
+    u32 n;
+    u8 *slide;
+
+    slide = arg0->unk8;
+    k = arg0->unk10;
+    b = arg0->unkC;
+    w = arg0->unk14;
+    n = k & 7;
+    b >>= n;
+    k -= n;
+    NEEDBITS_800E6728(16);
+    n = b & 0xFFFF;
+    b >>= 16;
+    k -= 16;
+    NEEDBITS_800E6728(16);
+    b >>= 16;
+    k -= 16;
+    while (n--) {
+        NEEDBITS_800E6728(8);
+        slide[w++] = b;
+        b >>= 8;
+        k -= 8;
+    }
+    arg0->unk14 = w;
+    arg0->unkC = b;
+    arg0->unk10 = k;
+    return 0;
+}
 
 void func_800E692C(void) {
     D_8012D570 = heap_alloc(0x40);
