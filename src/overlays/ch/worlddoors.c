@@ -8,6 +8,13 @@ void _subaddieaudioloop_entrypoint_2(Actor*);
 void func_8010A800(Actor*, s32);
 void actor_mark_delete(Actor*);
 void func_80800214_chworlddoors(Actor *, s32);
+f32 func_80103EAC(Actor*);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+void func_800DF830(s32);
+void *asset_load(s32 a0);
+void *func_800DE498(s32, f32*, f32*, f32, f32*, void *);
+void func_80101870(Actor* arg0, s32 arg1);
+void func_800B99CC(s32, s32, s32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800000_chworlddoors.s")
@@ -63,7 +70,35 @@ void func_80800750_chworlddoors(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800798_chworlddoors.s")
+extern s32 D_808009F8_chworlddoors[];
+
+void func_80800798_chworlddoors(Actor *arg0, s32 arg1)
+{
+    f32 sp44[3];
+    f32 sp40;
+    s32 sp3C;
+    s32 pad38;
+
+    ml_vec3f_copy(sp44, arg0->position);
+    ml_translateAngleDist_3D(arg0->position, arg0->rotation[0], arg0->rotation[1], func_80103EAC(arg0));
+    switch (arg0->unk70_10) {
+    case 3:
+        sp40 = ml_map_f(arg0->unk58, 0.8f, 0.0f, 0.0001f, 20.0f);
+        sp3C = ml_map_f(arg0->unk58, 0.8f, 0.0f, 0.0f, 255.0f);
+        func_800DF830(0);
+        func_800DE498(arg1, (f32 *)&arg0->actorData[4], arg0->rotation, sp40, NULL, asset_load(0x8CB));
+        func_80101870(arg0, arg1);
+        func_800B99CC(arg1, sp3C, D_808009F8_chworlddoors);
+        break;
+    case 2:
+        func_80101870(arg0, arg1);
+        break;
+    case 4:
+        func_800B99CC(arg1, ml_map_f(arg0->unk58, 2.0f, 0.0f, 255.0f, 0.0f), D_808009F8_chworlddoors);
+        break;
+    }
+    ml_vec3f_copy(arg0->position, sp44);
+}
 
 extern ActorData D_80800A04_chworlddoors;
 ActorData* chworlddoors_entrypoint_0()
