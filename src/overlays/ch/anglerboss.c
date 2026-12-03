@@ -18,7 +18,28 @@ ActorData* changlerboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800F14_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800FEC_changlerboss.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern Actor *func_80106790(Unk80132ED0 *);
+extern void func_80101870(Actor *, void *);
+extern void func_801018A4();
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+
+void func_80800FEC_changlerboss(Actor *arg0, void *arg1)
+{
+    u8 *mem;
+    Unk80132ED0 *a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s32 *)(mem + 0xA0) != 0) {
+        func_80101870(func_80106790(*(Unk80132ED0 **)(mem + 0xA0)), arg1);
+    }
+    func_801018A4(arg0, arg1);
+    a = *(Unk80132ED0 **)(mem + 0x9C);
+    if (a != 0) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 0xB,
+            (f32 *)((u8 *)func_80106790(a) + 4));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801070_changlerboss.s")
 
@@ -27,7 +48,6 @@ ActorData* changlerboss_entrypoint_1()
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808015F4_changlerboss.s")
 
 extern s32 rand_iBounded(s32, s32);
-extern void* actor_getAdditionalMem(Actor*, u32);
 
 void func_808016A8_changlerboss(Actor *arg0)
 {
@@ -142,8 +162,6 @@ void func_80802210_changlerboss(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 
 
-extern void* actor_getAdditionalMem(Actor*, u32);
-
 void func_80802288_changlerboss(Actor *arg0)
 {
     u8 *temp;
@@ -235,4 +253,25 @@ void func_80802844_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802888_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802A90_changlerboss.s")
+#else
+// NONMATCHING: only a dead `b` before `move v0,zero` on the false path is missing
+extern s32 _chlightfader_entrypoint_1(s32, f32, s32);
+extern void _subaddiefade_entrypoint_3(Actor *);
+extern void func_80101FDC(Actor *, u32);
+
+s32 func_80802A90_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x2C) {
+        if (arg0->unk54s != 0) {
+            arg0->unk54s = _chlightfader_entrypoint_1(arg0->unk54s, 1.0f, 3);
+        }
+        _subaddiefade_entrypoint_3(arg0);
+        func_80101FDC(arg0, 4);
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#endif
