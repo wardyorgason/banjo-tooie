@@ -20,7 +20,37 @@ ActorData* chminisubgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800A64_chminisubgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800AAC_chminisubgame.s")
+typedef struct {
+    f32 pos[60][3];
+    u8 flag[60];
+} MiniSubMem;
+
+void *actor_getAdditionalMem(Actor *, u32);
+void activePlayer_getCoords(f32 *);
+s32 rand_iBounded(s32, s32);
+f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
+
+s32 func_80800AAC_chminisubgame(Actor *arg0)
+{
+    MiniSubMem *mem;
+    f32 plyr[3];
+    s32 i;
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    activePlayer_getCoords(plyr);
+    for (i = 0; i < *(s32 *)((u8 *)arg0 + 0x30); i++) {
+        r = rand_iBounded(0, *(s32 *)((u8 *)arg0 + 0x30));
+        if (ml_vec3f_distance(mem->pos[r], plyr) > 1200.0f) {
+            if (mem->flag[r] == 2) {
+                mem->flag[r] = 0;
+            } else if (mem->flag[r] == 0) {
+                return r;
+            }
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800BA8_chminisubgame.s")
 
