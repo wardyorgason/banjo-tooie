@@ -113,7 +113,21 @@ void func_808007CC_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800808_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808008B4_chtiptup.s")
+void func_808008B4_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch ((s32)arg0->actorData[5]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x16, arg2);
+        /* fallthrough */
+    case 2:
+    case 3:
+        arg0->actorData[5] = 1;
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 void func_80800934_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 {

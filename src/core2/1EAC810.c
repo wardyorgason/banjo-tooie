@@ -6,7 +6,36 @@ s32 func_800D2F20(void) {
     return func_800BDC5C() * 4;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D2F44.s")
+#else
+// NONMATCHING: code identical; 1.4142135f comes from .rodata instead of the late_rodata label D_80125B00 (16-byte padded block, shifts core2 rodata)
+extern f32 func_800E42C0(void);
+extern s32 func_800E3D0C(f32 *, f32 *);
+
+s32 func_800D2F44(s32 *arg0, s32 *arg1, s32 arg2, f32 *arg3) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 d[3];
+    f32 lim;
+    s32 half;
+    s32 i;
+
+    lim = func_800E42C0() * 4.0f * (1.4142135f * arg2);
+    half = arg2 / 2;
+    d[0] = (f32)(arg1[0] * arg2 + half) - arg3[0];
+    d[1] = (f32)(arg1[1] * arg2 + half) - arg3[1];
+    d[2] = (f32)(arg1[2] * arg2 + half) - arg3[2];
+    if ((lim * lim) < (d[0] * d[0] + d[1] * d[1] + d[2] * d[2])) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        sp4C[i] = arg1[i] * arg2 - 150;
+        sp40[i] = sp4C[i] + (arg2 + 300);
+    }
+    return func_800E3D0C(sp4C, sp40);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3104.s")
 
@@ -62,7 +91,14 @@ s32 func_800D3524(s32 arg0) {
 
 extern u8 D_8011B562[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3574.s")
+#else
+// NONMATCHING: code identical; 0.8f comes from .rodata instead of the late_rodata label D_80125B10 (16-byte padded block, shifts core2 rodata)
+s32 func_800D3574(s32 arg0) {
+    return (s32)((f32)(u32)D_8011B562[arg0 * 8] * 0.8f);
+}
+#endif
 
 u8 func_800D35BC(s32 arg0) {
     return D_8011B562[arg0 * 8];

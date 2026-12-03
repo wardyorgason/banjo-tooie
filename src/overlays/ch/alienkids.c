@@ -81,7 +81,25 @@ void func_80800408_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800648_chalienkids.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800D58_chalienkids.s")
+#else
+// NONMATCHING: code identical (VERDICT IDENTICAL when linked); the asm label func_80800D68_chalienkids inside it is still referenced by func_808016D4
+void func_8010A764(s32, void*);
+
+void func_80800D58_chalienkids(Actor* arg0, void* arg1)
+{
+    void* mem;
+
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (*(s32*)((u8*)mem + 0x30) != 0) {
+            func_8010A764((s32)func_80106790(*(Unk80132ED0**)((u8*)mem + 0x30)), arg1);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800DB8_chalienkids.s")
 
@@ -136,6 +154,27 @@ void func_80801B08_chalienkids(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801B40_chalienkids.s")
+s32 _subaddieDll_entrypoint_5(Actor*, s32);
+void func_80103110(Actor*, u32);
+void func_80101FDC(Actor*, u32);
+void func_80801BC4_chalienkids(Actor*);
+
+s32 func_80801B40_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x40:
+        if (_subaddieDll_entrypoint_5(arg0, *(s32*)&arg2) != 0) {
+            func_80103110(arg0, 1);
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    case 0x90:
+        func_80801BC4_chalienkids(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801BC4_chalienkids.s")
