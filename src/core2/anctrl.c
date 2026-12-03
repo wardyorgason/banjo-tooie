@@ -387,7 +387,29 @@ s32 anctrl_isStopped(AnimCtrl *arg0) {
     return anctrl_getPlaybackType(arg0) == 3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_isAt.s")
+int anctrl_isAt(AnimCtrl *arg0, f32 arg1) {
+    f32 cur;
+    f32 prev;
+
+    cur = func_8008C0C8(arg0->unk1C);
+    prev = ((AnCtrlW *)arg0)->unk0;
+    if (cur == prev) {
+        return 0;
+    }
+    if (((AnCtrlB *)arg0)->unk1B_7 == 1) {
+        if (prev < cur) {
+            return (prev <= arg1) && (arg1 < cur);
+        } else {
+            return (prev <= arg1) || (arg1 < cur);
+        }
+    } else {
+        if (cur < prev) {
+            return (arg1 <= prev) && (cur < arg1);
+        } else {
+            return (arg1 <= prev) || (cur < arg1);
+        }
+    }
+}
 
 void func_8008B4A8(AnimCtrl *arg0, s32 arg1)
 {
