@@ -64,6 +64,7 @@ void _ncpod_entrypoint_21(s32, s32, s32);
 void _ncpod_entrypoint_25(s32, s32);
 void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
 void _gcdialogcamera_entrypoint_8(void);
+s32 func_8080110C_chdragonbrothers(s32, f32, f32, s32);
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -73,7 +74,9 @@ typedef struct {
 } UnkDragonCounter;
 
 typedef struct {
-    /* 0x0 */ u8 pad0[0x20];
+    /* 0x0 */ u8 pad0[0x18];
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ u8 pad1C[4];
     /* 0x20 */ s32 unk20;
     /* 0x24 */ f32 unk24[3];
     /* 0x30 */ f32 unk30[3];
@@ -347,7 +350,36 @@ s32 func_8080110C_chdragonbrothers(s32 arg0, f32 arg1, f32 arg2, s32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808011C0_chdragonbrothers.s")
+f32 func_808011C0_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    UnkDragonMem* p = actor_getAdditionalMem(arg0, 0);
+    f32 base = p->unk18;
+    f32 step = 1.0f;
+    f32 cand = step;
+    f32 b;
+    f32 d;
+    s32 i = 0;
+
+    if (arg1 != 0) {
+        b = base;
+    } else {
+        b = *(f32*)((u8*)arg0 + 0x48);
+    }
+    do {
+        if (arg1 == 0) {
+            d = b + cand;
+            if (func_8080110C_chdragonbrothers(arg0, d, base, arg1)) {
+                return d;
+            }
+        }
+        d = b - cand;
+        if (func_8080110C_chdragonbrothers(arg0, d, base, arg1)) {
+            return d;
+        }
+        cand = cand + step;
+    } while (i == 0);
+    return b;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808012B4_chdragonbrothers.s")
 
