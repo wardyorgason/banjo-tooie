@@ -135,7 +135,21 @@ s32 func_8080020C_cheel(Actor* arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_808002A0_cheel.s")
+s32 func_808002A0_cheel(Actor* arg0)
+{
+    f32 ang;
+    f32 dist;
+
+    dist = func_800F1DCC(arg0->rotation[1], arg0->unk54);
+    ang = dist;
+    if (dist < 0.0f) {
+        ang = -dist;
+    }
+    if ((ang < 30.0f) || position_isWithinRangeOf((f32*)((u8*)arg0 + 0x18), 200.0f, arg0->position)) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_8080031C_cheel.s")
 
