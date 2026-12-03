@@ -67,7 +67,18 @@ s16 ncpoducam_entrypoint_5(NcPodUCam *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_6.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808001F0_ncpoducam.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, a hoisted duplicate lhu and v1 vs v0 for the result
+s32 func_808001F0_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    if (arg1 != -1) {
+        return arg1 == ((u32)((NcPodUCamUnk *)arg0)->unk12 >> 1);
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_8080021C_ncpoducam.s")
 
