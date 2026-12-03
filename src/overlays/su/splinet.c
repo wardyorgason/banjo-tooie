@@ -47,7 +47,21 @@ s32 func_80800068_susplinet(SplineT *arg0, s32 arg1) {
     return p[arg1] & 2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_1.s")
+#else
+// NONMATCHING: byte pointer held in $v1 instead of $v0 (register choice only)
+u8 *susplinet_entrypoint_1(SplineT *arg0, s32 arg1, s32 arg2) {
+    u8 *p = (u8 *)arg0 + arg1 / 8;
+
+    if (arg2) {
+        p[0x50] |= 1 << (arg1 & 7);
+    } else {
+        p[0x50] &= ~(1 << (arg1 & 7));
+    }
+    return p + 0x50;
+}
+#endif
 
 
 s32 func_808000FC_susplinet(SplineT *arg0, s32 arg1) {
