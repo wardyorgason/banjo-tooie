@@ -348,7 +348,28 @@ void func_80802130_sucoaster(Actor *arg0, SuCoasterStepMem *arg1, s16 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808021A8_sucoaster.s")
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    u8 pad12[6];
+    u32 unk18_28 : 4;
+    u32 pad18_21 : 7;
+    u32 unk18_20 : 1;
+    u32 pad18_0 : 20;
+} SuCoaster21A8Mem;
+
+f32 func_808021A8_sucoaster(Actor *arg0, SuCoaster21A8Mem *arg1, u32 arg2)
+{
+    f32 f;
+
+    if ((arg2 & 0x1000) || arg1->unk18_20) {
+        return arg1->unk10;
+    }
+    f = (arg1->unkE / (f32)_sucoasterdata_entrypoint_4(arg1->unk18_28)) * (arg1->unkC * 0.00390625f) * arg1->unk10;
+    return ml_max_f(func_80103EAC(arg0) + 50.0f, f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802260_sucoaster.s")
 
