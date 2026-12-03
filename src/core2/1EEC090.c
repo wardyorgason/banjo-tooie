@@ -201,7 +201,17 @@ s32 func_8011349C(u8* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801134F0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801135D0.s")
+void func_801135D0(f32* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_getdiff_vec3f(sp34, arg3, arg2);
+    ml_getdiff_vec3f(sp28, arg1, arg0);
+    ml_getdiff_vec3f(sp1C, sp34, sp28);
+    ml_vec3f_translate_scale(arg3, arg4, -ml_vec3f_dot_product(arg4, sp1C));
+}
 
 void func_80113640(f32* arg0, f32* arg1, f32* arg2)
 {
