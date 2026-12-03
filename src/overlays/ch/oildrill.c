@@ -10,9 +10,12 @@
 #include "ch/switch.h"
 #include "su/baddieaudioloop.h"
 #include "su/baddieskeleton.h"
+#include "su/baddiedialog.h"
 #include "core2/1EA9160.h"
 #include "core2/1EC3810.h"
 #include "core2/1E97EF0.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EDA900.h"
 
 extern s32 D_808013DC_choildrill;
 extern u32 D_8080138C_choildrill;
@@ -23,7 +26,7 @@ extern void _choildrill_entrypoint_0();
 
 f32 func_800C6920(s32, f32, f32, s32);
 s32 func_800B53A4(s32);
-s32 func_800BEF00(f32*, f32*, f32*, s32);
+s32 func_800F6B94(s32);
 void func_808009F8_choildrill(Actor*, s32);
 
 void func_80800000_choildrill(Actor* arg0) {
@@ -122,7 +125,31 @@ void func_808010C0_choildrill(Actor* arg0) {
     arg0->unk64_20 = flag_getValue(0x351);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80801110_choildrill.s")
+#else
+// NONMATCHING: temp register allocation only (all temps one number off)
+s32 func_80801110_choildrill(Actor* arg0, s32 arg1, s32 arg2) {
+    if (arg1 != 7) {
+        if (arg1 == 0x91) {
+            if (func_800F6B94(character_getActiveIndex()) != 0) {
+                if (!arg0->unk74_29 && flag_getValue(0x351) == 0) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x12BE, 0xC, arg0->position, 0x6F);
+                    *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+                    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+                }
+            } else if (!arg0->unk74_30 && flag_getValue(0x351) == 0) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x12BD, 4, arg0->position, 0x6F);
+                *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+            }
+            return 0;
+        }
+    } else {
+        event_sendToActorsOfType(0x484, 0xA, 0);
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
+#endif
 
 extern ActorData D_808014F0_choildrill;
 ActorData* choildrill_entrypoint_2()
