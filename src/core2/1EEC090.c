@@ -170,7 +170,17 @@ void func_8011337C(u8* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113410.s")
+void func_80113410(u8* arg0)
+{
+    s32 i;
+
+    for (i = 0; i != 4; i++) {
+        if (*(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i) != 0) {
+            func_800E87E0(*(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i));
+            *(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i) = 0;
+        }
+    }
+}
 
 void func_8011347C(u8* arg0)
 {
