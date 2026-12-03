@@ -129,4 +129,45 @@ void func_80800980_chflowerbaddie(Actor* arg0, f32* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_808009F0_chflowerbaddie.s")
+typedef struct {
+    u8 pad0[6];
+    u16 unk6;
+    u8 pad8[4];
+    s32 unkC;
+} FlowerBaddieRoute;
+
+extern f32 time_getDelta(void);
+extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+extern void func_80102B2C(Actor*, f32);
+extern void func_8010C3A8(Actor*, u32, f32);
+extern f32 func_80102D78(Actor*, f32*);
+extern void _subaddierouteDll_entrypoint_7(Actor*, void*, f32, f32, f32, s32);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern void func_80102424(Actor*, s32);
+
+s32 func_808009F0_chflowerbaddie(Actor* arg0, FlowerBaddieRoute* arg1, f32 arg2)
+{
+    f32 delta;
+    f32 joy;
+
+    delta = time_getDelta();
+    if (arg0->unk64_29) {
+        joy = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+        func_80102B2C(arg0, delta * 120.0f);
+        func_8010C3A8(arg0, 0x205025, joy * arg2);
+    } else {
+        if (_subaddierouteDll_entrypoint_4(arg0)) {
+            arg0->unk54 = func_80102D78(arg0, (f32*)arg0->actorData);
+            _subaddierouteDll_entrypoint_7(arg0, arg1, arg0->rotation[1], arg0->unk54, 350.0f, 0x5000);
+            arg1->unkC = arg1->unk6;
+        }
+        func_80102B2C(arg0, delta * 120.0f);
+        func_8010C3A8(arg0, 0x5325, arg2);
+    }
+    if (func_808008D4_chflowerbaddie(arg0)) {
+        _subaddieaudioloop_entrypoint_2(arg0);
+        func_80102424(arg0, 4);
+        return 0;
+    }
+    return 1;
+}
