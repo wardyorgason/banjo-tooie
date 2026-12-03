@@ -17,7 +17,103 @@ void func_8080000C_chflowerbaddie(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_8080005C_chflowerbaddie.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_80800380_chflowerbaddie.s")
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} FlowerBaddieActor;
+
+extern void _chexploder_entrypoint_4(Actor*, void*, s32);
+extern void _chexploder_entrypoint_6(Actor*, f32, f32);
+extern void _chexploder_entrypoint_7(Actor*, f32, f32);
+extern void _chexploder_entrypoint_8(Actor*, f32, f32);
+extern void _chexploder_entrypoint_9(Actor*, s32, s32);
+extern void _chexploder_entrypoint_10(Actor*, void*);
+extern s32 _subaddieDll_entrypoint_3(Actor*);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern void _subaddierouteDll_entrypoint_1(Actor*);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern void func_80102424(Actor*, s32);
+extern void actor_mark_delete(Actor*);
+extern void func_80101010(f32*);
+extern void func_80101074(void*);
+extern void* func_80101080(void);
+extern Actor* func_80106790(Unk80132ED0 *);
+extern s32 func_80107070(Actor*, s32);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern void func_808006A0_chflowerbaddie(Actor*);
+extern s32 D_80800BCC_chflowerbaddie;
+extern s32 D_80800CC0_chflowerbaddie[];
+
+s32 func_80800380_chflowerbaddie(Actor* arg0, s32 arg1, f32 arg2)
+{
+    Actor* other;
+    s16 list[18];
+    Actor* exploder;
+    s32 i;
+    f32 vec[3];
+
+    switch (arg1) {
+    case 0x3E:
+        arg0->unk58 = 1.0f;
+        break;
+    case 0x3F:
+        if (arg0->unk70_10 != 5 && !((FlowerBaddieActor*)arg0)->unk78_2) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            func_80102424(arg0, 5);
+            arg0->unk58 = 1.0f;
+        }
+        break;
+    case 0x40:
+        other = *(Actor **)&arg2;
+        _chexploder_entrypoint_4(arg0, (u8 *)other->unk0 + 4, 4);
+        _subaddieaudioloop_entrypoint_2(arg0);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800CC0_chflowerbaddie);
+        break;
+    case 0x90:
+        exploder = func_80106790(func_80101080());
+        for (i = 0x44; i < 0x53; i++) {
+            list[i - 0x44] = i;
+        }
+        list[i++ - 0x44] = 0x5B;
+        list[i++ - 0x44] = 0x5C;
+        list[i - 0x44] = -1;
+        _chexploder_entrypoint_9(exploder, 2, 0);
+        _chexploder_entrypoint_9(exploder, 3, 0);
+        _chexploder_entrypoint_9(exploder, 4, 1);
+        _chexploder_entrypoint_9(exploder, 5, 2);
+        _chexploder_entrypoint_9(exploder, 6, 1);
+        _chexploder_entrypoint_10(exploder, list);
+        _chexploder_entrypoint_6(exploder, 600.0f, 800.0f);
+        _chexploder_entrypoint_7(exploder, -800.0f, -600.0f);
+        _chexploder_entrypoint_8(exploder, 80.0f, 160.0f);
+        func_808006A0_chflowerbaddie(arg0);
+        if (!func_80107070(arg0, 3)) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        break;
+    case 0x38:
+        func_80101074(&D_80800BCC_chflowerbaddie);
+        return 6;
+    case 0x97:
+        ml_vec3f_assign_value(vec, 0.0f, 300.0f, 0.0f);
+        func_80101010(vec);
+        break;
+    case 2:
+        if (!_subaddieDll_entrypoint_3(arg0)) {
+            func_80107070(arg0, 1);
+            arg0->unk64_20 = 0;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern void func_800DF744(s32, s32);
 extern void func_80101870(Actor*, void*);
