@@ -769,7 +769,11 @@ s32 func_80094510(PlayerState* arg0)
     return *(arg0->unk64[1] + D_80117E30[arg0->unk64[0]]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094538.s")
+void func_80094538(PlayerState* arg0)
+{
+    func_8009E9E4(func_80094510(arg0));
+    func_8009E9F0(_batimer_get(arg0, 0xD));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094574.s")
 
