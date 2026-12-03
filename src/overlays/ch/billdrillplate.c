@@ -68,6 +68,32 @@ void func_80800D5C_chbilldrillplate(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800F24_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800FCC_chbilldrillplate.s")
+extern PlateEntry D_808010A0_chbilldrillplate[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80801020_chbilldrillplate.s")
+PlateEntry* func_80800FCC_chbilldrillplate(void)
+{
+    s32 map;
+    s32 i;
+
+    map = map_getCurrent();
+    for (i = 0; i < 3; i++) {
+        if (D_808010A0_chbilldrillplate[i].unk0 == map) {
+            return &D_808010A0_chbilldrillplate[i];
+        }
+    }
+    return NULL;
+}
+
+PlateEntry* func_80801020_chbilldrillplate(void)
+{
+    s32 map;
+    s32 i;
+
+    map = map_getCurrent();
+    for (i = 0; i < 3; i++) {
+        if (D_808010A0_chbilldrillplate[i].unk2 == map) {
+            return &D_808010A0_chbilldrillplate[i];
+        }
+    }
+    return NULL;
+}
