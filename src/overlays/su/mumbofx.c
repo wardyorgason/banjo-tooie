@@ -117,6 +117,8 @@ f32 sumumbofx_entrypoint_26(Sumumbofx *arg0) {
     return 1.0f - arg0->unk10 / arg0->unk14;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_27.s")
+s32 sumumbofx_entrypoint_27(Sumumbofx *arg0) {
+    return sumumbofx_entrypoint_21(arg0) <= 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_28.s")
