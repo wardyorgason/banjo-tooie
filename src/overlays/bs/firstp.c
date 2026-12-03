@@ -1494,7 +1494,16 @@ void func_80808D80_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808E78_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808EF0_bsfirstp.s")
+void func_80808EF0_bsfirstp(PlayerState* self)
+{
+    f32 sp18[4];
+
+    if (bakey_pressed(self, BUTTON_A) != 0)
+    {
+        player_getCoords(self, sp18);
+        func_801013A8(sp18, 0x6F, self->unk184);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808F38_bsfirstp.s")
 
