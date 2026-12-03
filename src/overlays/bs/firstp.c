@@ -385,13 +385,41 @@ s32 func_80800900_bsfirstp(PlayerState* arg0, f32 arg1) {
 
 	return var_a0;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800978_bsfirstp.s")
+#else
+// NONMATCHING: float constants load from .rodata instead of late_rodata R_8080A3CC/R_8080A3D0 (earlier float users in this file are still pragma'd)
+void func_80800978_bsfirstp(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+	BsFirstP* temp_v0 = arg0->firstp;
+	f32 f0 = *(f32*)((u8*)temp_v0 + 0xC8) * 0.02712968f;
+	f32 f2 = *(f32*)((u8*)temp_v0 + 0xCC) * 0.01768659f;
+	f32 f12;
+
+	if (0.0f < f0) {
+		f12 = -arg1[0xD];
+	} else {
+		f12 = arg1[0xE];
+	}
+	f0 *= f12;
+	if (0.0f < f2) {
+		f12 = -arg1[0xF];
+	} else {
+		f12 = arg1[0x10];
+	}
+	f2 *= f12;
+	arg2[0] = arg1[0xC] * f0;
+	arg3[0] = arg1[0xC] * f2;
+	arg2[1] = f0 - arg2[0];
+	arg3[1] = f2 - arg3[0];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800A18_bsfirstp.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800B44_bsfirstp.s")
 
-void func_80800978_bsfirstp(s32, s32, f32*, f32*);
+void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800C88_bsfirstp.s")
