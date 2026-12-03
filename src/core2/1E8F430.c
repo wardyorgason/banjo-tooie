@@ -54,7 +54,7 @@ extern UNK80128180 D_80128180;
 /* prototypes for this file's not-yet-decompiled functions */
 void func_800B5C7C(s32);
 s32 func_800B5E74(s32);
-s32 func_800B5FE4(u8, f32*, s32, f32);
+s32 func_800B5FE4();
 void func_800B60C0(GraphicsBuffers*, f32*, f32*, f32);
 void func_800B7174(UNKTEXTSTRUCT*);
 void func_800B71F4(GraphicsBuffers*, UNKTEXTSTRUCT*);
@@ -167,7 +167,36 @@ void func_800B5E3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5E74.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5FE4.s")
+#else
+// NONMATCHING: unused arg2's home store is scheduled first and its a2 reused for the D_80128180 base (original: v1)
+s32 func_800B5FE4(arg0, arg1, arg2, arg3) u8 arg0; f32* arg1; s32 arg2; s32 arg3;
+{
+    s32 c;
+    s32 pad;
+
+    if (D_80128180.unk1C == 0) {
+        c = func_800D35D0(D_80128180.unk20, arg0);
+        if (c != -1) {
+            return c;
+        }
+        if (arg0 == 0x20) {
+            if (D_80128180.unk21 != 0) {
+                c = func_800D35BC(D_80128180.unk20);
+            } else {
+                c = func_800D3574(D_80128180.unk20);
+            }
+            *arg1 += (f32)c * *(f32*)&arg3;
+            return -1;
+        }
+    }
+    if (func_800B5E74(arg0)) {
+        return -1;
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B60C0.s")
 
