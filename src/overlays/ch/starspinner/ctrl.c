@@ -72,7 +72,42 @@ void func_80800018_chstarspinnerctrl(Actor *arg0) {
     _chpowerhut_entrypoint_0(arg0, &D_80800918_chstarspinnerctrl);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/func_8080003C_chstarspinnerctrl.s")
+#else
+// NONMATCHING: the unk70_10 halfword is loaded into v0 instead of v1
+void func_8080003C_chstarspinnerctrl(Actor *arg0) {
+    f32 sp34[3];
+    s32 state;
+    StarSpinnerCtrlMem *mem;
+
+    _chpowerhut_entrypoint_1(arg0, &D_80800918_chstarspinnerctrl);
+    state = arg0->unk70_10;
+    switch (state) {
+    case 1:
+        break;
+    case 3:
+        if (((StarSpinnerCtrlMem *)actor_getAdditionalMem(arg0, 0))->unkC == 2) {
+            func_800BF744(2, 0);
+            func_800BF744(1, 1);
+        }
+        if (((StarSpinnerCtrlMem *)actor_getAdditionalMem(arg0, 0))->unkC == 3) {
+            mem = actor_getAdditionalMem(arg0, 0);
+            mem->unk18 = ml_map_f(((StarSpinnerCtrlMem *)actor_getAdditionalMem(arg0, 0))->unk14, 0.0f, 1.0f, 0.3f, 1.0f);
+            func_800F3214(sp34, D_80800900_chstarspinnerctrl, D_8080090C_chstarspinnerctrl, ((StarSpinnerCtrlMem *)actor_getAdditionalMem(arg0, 0))->unk18);
+            func_800C8F08(sp34, 0);
+            func_808002B4_chstarspinnerctrl(arg0);
+        }
+        if (_chpowerhut_entrypoint_4(arg0, 10.75f, &D_80800918_chstarspinnerctrl)) {
+            flag_setValueTrue(0);
+        }
+        break;
+    default:
+        break;
+    }
+    func_8080069C_chstarspinnerctrl(arg0);
+}
+#endif
 
 s32 func_80800184_chstarspinnerctrl(Actor *arg0, s32 arg1, s32 arg2) {
     s32 done;
