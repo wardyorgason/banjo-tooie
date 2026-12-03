@@ -30,7 +30,15 @@ void func_800A70B0()
     func_800FFA88();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A70D0.s")
+Actor *func_80106790(Unk80132ED0 *);
+
+void func_800A70D0(s32 arg0, s32 arg1)
+{
+    Actor *temp_v0;
+
+    temp_v0 = func_80106790((Unk80132ED0 *)arg0);
+    temp_v0->unk74_7 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A7108.s")
 
