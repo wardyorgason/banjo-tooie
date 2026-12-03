@@ -43,6 +43,8 @@ s32 ncpoddialog_entrypoint_8(NcPodDialog*, s32);
 s32 func_80110024(s32);
 s32 _ncpod_entrypoint_4(s32);
 void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
+s32 func_80801058_ncpoddialog(NcPodDialog*, s32);
+s32 func_808015CC_ncpoddialog(NcPodDialog*, s32);
 /* ------------------------------------------------ */
 
 void func_80800000_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 *arg2)
@@ -97,7 +99,30 @@ void* ncpoddialog_entrypoint_0(s16 arg0)
     return func_8001B798(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_1.s")
+#else
+// NONMATCHING: register choice, scheduling of the a1 spill and one extra spill slot (v1 in 24(sp))
+s32 ncpoddialog_entrypoint_1(s32 arg0, s32 arg1)
+{
+    NcPodDialog *p;
+    s32 ret;
+    s32 v;
+
+    p = ncpoddialog_entrypoint_0(arg0);
+    ret = func_80801058_ncpoddialog(p, arg1);
+    if (ret == 4) {
+        return ret;
+    }
+    if (p->unk210 != 1 && p->unk210 == 2) {
+        v = func_808015CC_ncpoddialog(p, arg1);
+        if (v == 4) {
+            return v;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_2.s")
 
