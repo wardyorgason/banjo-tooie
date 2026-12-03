@@ -44,7 +44,16 @@ ActorData* chjiggytemple_entrypoint_2()
 {
     return &D_80800974_chjiggytemple;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_8080047C_chjiggytemple.s")
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern s32 D_808009BC_chjiggytemple;
+extern s32 D_808009D0_chjiggytemple;
+
+void func_8080047C_chjiggytemple(Actor* arg0)
+{
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32*)&D_808009BC_chjiggytemple);
+    *(u8*)((u8*)arg0 + 0x24) = (u8)_subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x24), arg0->position, 1, &D_808009D0_chjiggytemple, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_808004D8_chjiggytemple.s")
 
