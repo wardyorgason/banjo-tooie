@@ -2,7 +2,32 @@
 
 extern void *func_800B42A0(void *arg0, s16 *arg1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_0.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    u8 unk18[200];
+    s32 unkE0;
+} BoundDll;
+
+void gcboundDll_entrypoint_0(BoundDll *arg0)
+{
+    s32 i;
+
+    arg0->unk4 = 0;
+    arg0->unk0 = 0;
+    arg0->unkC = 0;
+    arg0->unk8 = 0;
+    arg0->unk14 = 0;
+    arg0->unk10 = 0;
+    for (i = 0; i < 200; i++) {
+        arg0->unk18[i] = 1;
+    }
+    arg0->unkE0 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_1.s")
 
