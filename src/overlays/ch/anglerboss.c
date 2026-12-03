@@ -26,8 +26,22 @@ ActorData* changlerboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808015F4_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808016A8_changlerboss.s")
+extern s32 rand_iBounded(s32, s32);
+extern void* actor_getAdditionalMem(Actor*, u32);
 
+void func_808016A8_changlerboss(Actor *arg0)
+{
+    s32 idx;
+    u8 *mem;
+    u8 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    do {
+        idx = rand_iBounded(0, 6);
+        p = mem + idx;
+    } while (p[0x1B] != 1);
+    func_808015F4_changlerboss(arg0, idx, 0);
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_8080170C_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808018E8_changlerboss.s")
