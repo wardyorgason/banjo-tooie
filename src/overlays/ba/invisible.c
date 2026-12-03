@@ -34,7 +34,10 @@ void bainvisible_entrypoint_1(PlayerState* self, f32 arg1, f32 arg2)
     ((BaInvisibleBlock*)((BaInvisiblePlayerState*)self)->unkA8)->unk18 = arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_2.s")
+f32 bainvisible_entrypoint_2(PlayerState* self, s32 arg1)
+{
+    return ((BaInvisibleBlock*)((BaInvisiblePlayerState*)self)->unkA8)[arg1].unk28;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_3.s")
 
