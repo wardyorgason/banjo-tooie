@@ -114,7 +114,16 @@ void sucoaster_entrypoint_20()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802400_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802550_sucoaster.s")
+s32 func_8080202C_sucoaster(void *, void *);
+s32 func_80802594_sucoaster(void *, void *);
+
+s32 func_80802550_sucoaster(void *arg0, void *arg1)
+{
+    if (func_8080202C_sucoaster(arg0, arg1)) {
+        return func_80802594_sucoaster(arg0, arg1) == 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802594_sucoaster.s")
 
