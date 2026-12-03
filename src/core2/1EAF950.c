@@ -140,7 +140,17 @@ void func_800D62E4(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6550.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D66AC.s")
+void func_800D66AC(void) {
+    s32 i;
+
+    for (i = 0; i < 136; i++) {
+        D_8012B800[i].unk0_1 = 0;
+        D_8012B800[i].id = 0x3FFF;
+        D_8012B800[i].unk4 = NULL;
+    }
+    D_8011B910 = -1;
+    D_8012BE62 = 0;
+}
 
 void* asset_load(s32 id) {
     s32 index; // sp34
