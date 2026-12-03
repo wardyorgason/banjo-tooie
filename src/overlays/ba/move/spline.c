@@ -5,7 +5,13 @@
 #include "core2/1EC8070.h"
 
 typedef struct {
-    u8 pad0[0x90];
+    u8 pad0[0x10];
+    f32 unk10[3];
+    f32 unk1C[3];
+    u8 pad28[0x3C - 0x28];
+    f32 unk3C;
+    f32 unk40;
+    u8 pad44[0x90 - 0x44];
     u8 unk90;
     u8 unk91;
     u8 unk92;
@@ -22,8 +28,28 @@ void func_80800374_bamovespline(PlayerState *);
 void func_8080057C_bamovespline(PlayerState *);
 void func_800C810C(void *, f32, f32 *, f32 *);
 f32 func_800C82CC(void *, f32 *);
+f32 func_800D8840(s32);
+void func_80800000_bamovespline(PlayerState *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_80800000_bamovespline.s")
+void func_80800000_bamovespline(PlayerState *self) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+
+    ml_vec3f_getVecFromYaw(((BaSpline *)self->unkC8)->unk1C, ((BaSpline *)self->unkC8)->unk40, ((BaSpline *)self->unkC8)->unk3C);
+    sp34[0] = ((BaSpline *)self->unkC8)->unk10[0];
+    sp34[1] = 0.0f;
+    sp34[2] = ((BaSpline *)self->unkC8)->unk10[2];
+    ml_vec3f_copy(sp28, ((BaSpline *)self->unkC8)->unk1C);
+    sp28[1] = 0.0f;
+    ml_getScaledVec3f(sp4C, sp28, func_800D8840(2));
+    ml_getScaledVec3f(sp40, sp34, func_800D8840(2));
+    ml_vec3f_subtract(sp4C, sp40);
+    ml_vec3f_apply_scale(sp4C, time_getDelta() * 30.0f);
+    ml_vec3f_add(((BaSpline *)self->unkC8)->unk10, sp4C);
+    func_800F2168(((BaSpline *)self->unkC8)->unk10, 0.0001f);
+}
 
 void func_808000F4_bamovespline(PlayerState *self, s32 arg1) {
     switch (arg1) {
