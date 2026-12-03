@@ -533,7 +533,25 @@ void func_80800A18_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800B44_bsfirstp.s")
+void func_80800B44_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
+{
+    s32 temp;
+    f32 sp54[2];
+    f32 sp4C[2];
+    f32 a;
+    f32 b;
+
+    temp = func_80802484_bsfirstp();
+    func_80800978_bsfirstp(arg0, temp, sp54, sp4C);
+    func_800E0AFC(arg1, ((u8*)temp)[0x2B], 1.0f, sp54[0], sp4C[0], 0.0f);
+    func_800E0AFC(arg1, ((u8*)temp)[0x2F], 1.0f, sp54[1], sp4C[1], 0.0f);
+    a = arg0->firstp->unk44[0] * 20.0f;
+    b = arg0->firstp->unk60 * -15.0f;
+    func_800E0AFC(arg1, 0x2B, 0.5f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2C, 0.5f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2D, 0.5f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2E, 0.5f, 0.0f, a, b);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800C88_bsfirstp.s")
