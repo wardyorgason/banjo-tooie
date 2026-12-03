@@ -118,7 +118,24 @@ void func_80800040_bsfirstp(PlayerState* self)
     _bastatemem_entrypoint_1(self);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_0.s")
+#else
+// NONMATCHING: add.s operand float regs swapped (f10/f16) and a0 reload scheduled late
+void bsfirstp_entrypoint_0(PlayerState* self, f32* arg1, f32* arg2)
+{
+    BsFirstP* temp = self->firstp;
+    f32* p = (f32*)func_80802484_bsfirstp();
+
+    arg2[0] = p[7];
+    arg2[1] = p[8];
+    arg2[2] = p[9];
+    arg1[0] = temp->unk18 + p[4];
+    arg1[1] = temp->unk1C + p[5];
+    arg1[2] = p[6];
+    func_8080800C_bsfirstp(self);
+}
+#endif
 
 void bsfirstp_entrypoint_1(PlayerState* self, s32 arg1)
 {
@@ -1140,7 +1157,24 @@ s32 bsfirstp_entrypoint_11(s32 arg0)
     return D_8080B494_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_12.s")
+extern s32 D_8080B4A4_bsfirstp[];
+s32 _ch1pfreeze_entrypoint_1(s32);
+
+void bsfirstp_entrypoint_12(s32 arg0)
+{
+    PlayerState* self = character_getPlayerState(arg0);
+    BsFirstP* temp;
+    f32 sp1C[3];
+
+    if (bs_getCurrentState(self) == 0xD9)
+    {
+        temp = self->firstp;
+        *(s32*)((u8*)temp + 0x114) = _ch1pfreeze_entrypoint_1(arg0);
+        player_getCoords(self, sp1C);
+        func_8010D930(7, -1, sp1C, D_8080B4A4_bsfirstp);
+        _batimer_set(self, 0, 5.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_13.s")
 
