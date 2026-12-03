@@ -17,6 +17,9 @@ void func_80101FDC(Actor*, u32);
 void _gcfrontend_entrypoint_10();
 s32 _chlightfader_entrypoint_1(s32, f32, s32);
 void func_80801DD8_chfactorytwinklies(Actor*, s32);
+void func_800CE8D8(s32, f32, s32);
+s32 flag_getValue(s32);
+void _subaddiemulti_entrypoint_4(s32);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -69,7 +72,21 @@ void func_8080064C_chfactorytwinklies(Actor* arg0)
     func_800FDC28(0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808006C0_chfactorytwinklies.s")
+void func_808006C0_chfactorytwinklies(Actor* arg0)
+{
+    f32 v;
+
+    _subaddiemulti_entrypoint_2();
+    func_80101FDC(arg0, 3);
+    v = 60.0f;
+    func_800CE8D8(0, v, v);
+    func_800CE88C(0, 1);
+    arg0->unk58 = 0.01f;
+    if (flag_getValue(0x6A7)) {
+        _subaddiemulti_entrypoint_4(0x17);
+    }
+    func_800FDC28(0xC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800748_chfactorytwinklies.s")
 
