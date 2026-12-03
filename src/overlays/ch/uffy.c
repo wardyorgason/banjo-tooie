@@ -203,7 +203,17 @@ void func_80801EAC_chchuffy(Actor* arg0)
     *(u8*)mem = _subaddieaudioloop_entrypoint_7(*(u8*)mem, (f32*)(mem + 0x20), 1, &D_80802690_chchuffy, arg0->unk70_0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801F04_chchuffy.s")
+void func_80801F04_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (mem[1] == 0) {
+        mem[1] = func_800C4350(0, (f32*)(mem + 0x20), (s16*)D_808023DC_chchuffy);
+    } else {
+        func_800C3058(mem[1], (s32)*(f32*)(mem + 4));
+        func_800C4350(mem[1], (f32*)(mem + 0x20), NULL);
+    }
+}
 
 void func_80801F84_chchuffy(Actor* arg0)
 {
