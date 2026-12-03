@@ -25,7 +25,20 @@ ActorData* chmonsterinterior_entrypoint_4()
 {
     return &D_80801FA0_chmonsterinterior;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080003C_chmonsterinterior.s")
+void _susubgame_entrypoint_11(s32);
+void func_8080003C_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (!func_800F6438(character_getActiveIndex())) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    *(s32 *)mem = 0;
+    _susubgame_entrypoint_0(arg0, mem + 0x10, 0);
+    _susubgame_entrypoint_11(0);
+    arg0->unk6C_0 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808000BC_chmonsterinterior.s")
 
@@ -41,7 +54,16 @@ ActorData* chmonsterinterior_entrypoint_4()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800A44_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800BC8_chmonsterinterior.s")
+extern u16 D_80801FE8_chmonsterinterior[];
+extern u16 D_80801FF0_chmonsterinterior[];
+void func_80800BC8_chmonsterinterior(Actor *arg0, s32 arg1)
+{
+    if (func_800D3948()) {
+        func_801032B0(arg0, D_80801FF0_chmonsterinterior[arg1], arg0->unk0->unk16);
+    } else {
+        func_801032B0(arg0, D_80801FE8_chmonsterinterior[arg1], arg0->unk0->unk16);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800C38_chmonsterinterior.s")
 
