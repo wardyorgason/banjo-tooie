@@ -39,6 +39,8 @@ void func_80802324_chcollballcontrol(Actor *arg0);
 void func_80800BF0_chcollballcontrol(Actor *arg0, f32 *arg1);
 void func_80801764_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80802A50_chcollballcontrol(Actor *arg0);
+void func_800F4F98(s32 arg0, s32 arg1);
+void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
 extern f32 D_80804C64_chcollballcontrol[];
 extern f32 D_80804C84_chcollballcontrol[];
 
@@ -399,7 +401,25 @@ void func_808029D8_chcollballcontrol(Actor *arg0, Actor *arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802A50_chcollballcontrol.s")
+void func_80802A50_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    Actor *a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_80106790(arg0->unk3C);
+    if (mem[0x20] == 0x7F) {
+        return;
+    }
+    if (_sukickball_entrypoint_6(a, mem[0x20])) {
+        func_800F4F98(mem[0x20], arg0->unk0);
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    } else {
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    }
+    mem[0x20] = 0x7F;
+    *(f32 *)mem = 10000000.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802AF8_chcollballcontrol.s")
 
