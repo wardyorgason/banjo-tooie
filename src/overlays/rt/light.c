@@ -55,7 +55,14 @@ void rtlight_entrypoint_0(void* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/rt/light/func_8080036C_rtlight.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/rt/light/func_80800544_rtlight.s")
+void func_80800544_rtlight(s32 arg0, s32 *arg1) {
+    f32 sp1C[3];
+
+    func_800C8800(arg0, sp1C);
+    arg1[0] = sp1C[0];
+    arg1[1] = sp1C[1];
+    arg1[2] = sp1C[2];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/rt/light/func_808005AC_rtlight.s")
 
