@@ -120,7 +120,52 @@ void func_808001D8_chfactoryprop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800214_chfactoryprop.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800324_chfactoryprop.s")
+#else
+// NONMATCHING: register allocation, operand order and .rodata slot for the float literals
+void func_80800324_chfactoryprop(Actor* arg0)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp38;
+    f32 delta;
+    s32 sp30;
+    s32 sp2C;
+
+    if (arg0->unk6C_9 != 0x3B2) {
+        return;
+    }
+    activePlayer_getCoords(sp40);
+    if (1700.0f < sp40[2] || sp40[2] < -1700.0f) {
+        return;
+    }
+    if (sp40[0] - arg0->position[0] <= -100.0f) {
+        sp38 = ml_map_f(sp40[0] - arg0->position[0], -500.0f, -100.0f, 0.0f, 800.0f);
+    } else {
+        sp38 = ml_map_f(sp40[0] - arg0->position[0], 800.0f, 4000.0f, 800.0f, 0.0f);
+    }
+    delta = time_getDelta();
+    *(f32 *)&arg0->actorData[5] = func_800F15F8(*(f32 *)&arg0->actorData[5], 0.0f, delta * 400.0f);
+    if (sp40[0] < 1300.0f && 0.0f < sp40[0] && sp40[1] < arg0->position[1]) {
+        *(f32 *)&arg0->actorData[5] = 600.0f;
+    }
+    func_80090794(sp4C);
+    ml_translateAngleDist(sp4C, 90.0f, (*(f32 *)&arg0->actorData[5] + sp38) * delta);
+    func_800907C0(sp4C);
+    sp30 = 0;
+    if (*(f32 *)&arg0->actorData[5] + sp38 > 240.0000153f) {
+        sp30 = 1;
+    }
+    if (sp30 != 0 || ((u8 *)arg0->actorData)[4] == 0) {
+        sp2C = (s32)ml_map_f(*(f32 *)&arg0->actorData[5] + sp38, 0.0f, 800.0f, 8000.0f, 22000.0f);
+        ((u8 *)arg0->actorData)[4] = _subaddieaudioloop_entrypoint_7(((u8 *)arg0->actorData)[4], sp40, sp30, D_80800CF8_chfactoryprop, arg0->unk70_0);
+        if (((u8 *)arg0->actorData)[4] != 0) {
+            func_800C3058(((u8 *)arg0->actorData)[4], sp2C);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/chfactoryprop_entrypoint_3.s")
