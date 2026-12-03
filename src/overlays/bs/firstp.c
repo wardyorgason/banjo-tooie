@@ -3484,7 +3484,51 @@ void func_80809DA0_bsfirstp(PlayerState* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809DD0_bsfirstp.s")
+#else
+// NONMATCHING: stack slots + order; 0.01f from .rodata instead of R_8080A5A8
+void func_80809DD0_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 f14;
+    f32 a;
+    f32 b;
+    s32 v;
+
+    if (*(s32*)((u8*)temp + 0xA0) == 1) {
+        f14 = *(f32*)((u8*)temp + 0xC4);
+    } else {
+        f14 = *(f32*)((u8*)temp + 0x180);
+    }
+    v = *(s32*)((u8*)temp + 0x10);
+    switch (v) {
+    case 0:
+        *(s32*)((u8*)temp + 0x254) = 0;
+        break;
+    case 1:
+        a = mlAbsF(*(f32*)((u8*)temp + 0x148));
+        b = mlAbsF(f14);
+        if (0.01f < b) {
+            if (0.5f < a) {
+                *(s32*)((u8*)temp + 0x258) = 1;
+            } else {
+                *(s32*)((u8*)temp + 0x258) = 0;
+            }
+            *(s32*)((u8*)temp + 0x254) = 0;
+        } else if (*(s32*)((u8*)temp + 0x254) == 0) {
+            if (*(s32*)((u8*)temp + 0x258) != 0) {
+                if (a < 0.25f) {
+                    *(s32*)((u8*)temp + 0x254) = 1;
+                }
+            } else if (0.75f < a) {
+                *(s32*)((u8*)temp + 0x254) = 1;
+            }
+        }
+        break;
+    }
+}
+#endif
 
 void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
 {
