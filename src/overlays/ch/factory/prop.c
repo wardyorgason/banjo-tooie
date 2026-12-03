@@ -122,7 +122,25 @@ void func_808001D8_chfactoryprop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800324_chfactoryprop.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/chfactoryprop_entrypoint_3.s")
+#else
+// NONMATCHING: 0.0f 4th arg via mfc1 a3,$f14 instead of li a3,0; one scheduling move
+void chfactoryprop_entrypoint_3(s32 arg0, s32 arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    f32 val;
+    u8* end;
+    u8 byte;
+
+    val = func_800F12D4(*(f32 *)&func_80106790(arg4)->actorData[4], 0.0f, 160.0f, 0.0f, 64.0f);
+    end = arg2 + arg3 * 0x10;
+    byte = (u8)(u32)val;
+    while (arg2 < end) {
+        arg2[0xF] = byte;
+        arg2 += 0x10;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800674_chfactoryprop.s")
 
