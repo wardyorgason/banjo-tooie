@@ -25,6 +25,11 @@ typedef struct {
     /* 0x63 */ u8 unk63;
 } Sumumbofx;
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ f32 unk28;
+} SumumbofxSub;
+
 void func_800C8CB8(s32, f32 *);
 void func_800C8B84(s32);
 void ml_vec3i_copy(s32 *, s32 *);
@@ -72,7 +77,26 @@ void sumumbofx_entrypoint_1(Actor *arg0, u32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_4.s")
+void sumumbofx_entrypoint_4(Sumumbofx *arg0) {
+    SumumbofxSub *p;
+    s32 i;
+
+    arg0->unk8 = 0.0f;
+    p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+    i = 0;
+    if (arg0->unk58 > 0) {
+        do {
+            p->unk28 = 1.0f;
+            arg0->unk8 = arg0->unk8 + 1.0f;
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < arg0->unk58);
+    }
+    if (arg0->unk4 != 1.0f) {
+        arg0->unk4 = 1.0f;
+        arg0->unk60_0 = 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_808003E4_sumumbofx.s")
 
