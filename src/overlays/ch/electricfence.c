@@ -10,6 +10,8 @@
 #include "ch/light/fader.h"
 #include "core2/1EC4CC0.h"
 #include "core2/1ECE0B0.h"
+#include "core2/1E8F430.h"
+#include "core2/1EC8070.h"
 
 extern ActorData D_808004C0_chelectricfence;
 ActorData* chelectricfence_entrypoint_0()
@@ -17,7 +19,7 @@ ActorData* chelectricfence_entrypoint_0()
     return &D_808004C0_chelectricfence;
 }
 void func_80104004(Actor *, f32 *, f32 *);
-void chelectricfence_entrypoint_2(Actor *, f32 *, f32 *);
+void chelectricfence_entrypoint_2(Actor *arg0, f32 *arg1, f32 *arg2);
 extern s32 D_80800508_chelectricfence;
 
 void func_8080000C_chelectricfence(Actor *arg0)
@@ -94,4 +96,34 @@ void chelectricfence_entrypoint_1(Actor *arg0, f32 *arg1)
     _chlightfader_entrypoint_1(light, 0.8f, 5);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/chelectricfence_entrypoint_2.s")
+extern s32 D_808005A4_chelectricfence[];
+
+void chelectricfence_entrypoint_2(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 start[3];
+    f32 end[3];
+    f32 diff[3];
+    f32 z;
+    s32 bolt;
+    f32 scale;
+
+    if (rand_percentChance(0.5f)) {
+        z = arg1[2];
+    } else {
+        z = arg2[2];
+    }
+    ml_vec3f_assign_value(start, rand_fBounded(arg1[0], arg2[0]), rand_fBounded(arg1[1], arg2[1]), z);
+    ml_vec3f_assign_value(end, rand_fBounded(arg1[0], arg2[0]), rand_fBounded(arg1[1], arg2[1]), z);
+    func_800EF934(start, start, arg0->rotation[1]);
+    ml_vec3f_add(start, arg0->position);
+    func_800EF934(end, end, arg0->rotation[1]);
+    ml_vec3f_add(end, arg0->position);
+    ml_getdiff_vec3f(diff, end, start);
+    ml_vec3f_set_length(diff, 400.0f);
+    scale = ml_vec3f_distance(end, start) / 500.0f;
+    bolt = func_800B5BE4(0x12);
+    func_800BABB8(bolt, start, NULL, 1.8f, D_808005A4_chelectricfence);
+    func_800BA930((unkStruct800BA198 *)bolt, diff[0], diff[1], diff[2], diff[0], diff[1], diff[2]);
+    func_800BA8F8((unkStruct800BA198 *)bolt, scale, scale);
+    func_800BA22C(bolt, 1);
+}
