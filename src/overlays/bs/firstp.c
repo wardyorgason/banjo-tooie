@@ -430,7 +430,14 @@ void func_80801AEC_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801B64_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801BDC_bsfirstp.s")
+void func_80801BDC_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    _baeggcursor_entrypoint_7(self, 1);
+    func_80801D70_bsfirstp(self);
+    *(s32*)((u8*)temp + 0xA8) = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801C18_bsfirstp.s")
 
