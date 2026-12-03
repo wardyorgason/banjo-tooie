@@ -16,6 +16,15 @@ extern f32 ml_remainder_f(f32, f32);
 extern f32 func_80013970(f32);
 extern f32 func_800138D0(f32);
 extern s32 _chbubble_entrypoint_0(s32, f32 *, f32 *, f32, f32);
+extern f32 time_getDelta(void);
+extern s32 func_8010B990(Actor *, s32);
+extern s32 character_getControllerIndex(s32);
+extern s32 func_80015E80(s32, s32 *);
+extern s32 timer_reachedZero(f32 *);
+extern s32 func_800F7B9C(s32, u32);
+extern s32 func_8010114C(Unk80132ED0 *, s32, s32);
+extern void func_80800334_changlerbossbubble(Actor *);
+extern void func_80800450_changlerbossbubble(Actor *);
 
 void func_8080000C_changlerbossbubble(Actor* arg0)
 {
@@ -26,7 +35,45 @@ void func_8080000C_changlerbossbubble(Actor* arg0)
     *(f32*)((u8*)arg0 + 0x34) = 0.75f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/bubble/func_80800054_changlerbossbubble.s")
+#else
+// NONMATCHING: register allocation, stack slots and frame size only
+void func_80800054_changlerbossbubble(Actor *arg0)
+{
+    s32 buf[2];
+    s32 ctrl;
+    s32 t;
+    u32 state;
+
+    arg0->unk58 += time_getDelta();
+    ml_vec3s_clear((s16 *)((u8 *)arg0->unk0 + 0x1E));
+    switch ((u32)(*(u16 *)((u8 *)arg0 + 0x72)) >> 10) {
+    case 1:
+        if (func_8010B990(arg0, 0x400007) & 0x20) {
+            func_80800334_changlerbossbubble(arg0);
+        }
+        break;
+    case 2:
+        ctrl = character_getControllerIndex(*(s32 *)((u8 *)arg0 + 0x6C) & 0x1FF);
+        func_80800450_changlerbossbubble(arg0);
+        func_80015E80(ctrl, buf);
+        if (buf[0] == 1 || buf[1] == 1) {
+            t = *(s32 *)((u8 *)arg0 + 0x1C) + 1;
+            *(s32 *)((u8 *)arg0 + 0x1C) = t;
+            if (t >= 0xA) {
+                func_800F7B9C(*(s32 *)((u8 *)arg0 + 0x6C) & 0x1FF, 0x70);
+                break;
+            }
+            func_800F7B9C(*(s32 *)((u8 *)arg0 + 0x6C) & 0x1FF, 0x7B);
+        }
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x18)) && arg0->unk3C != NULL) {
+            func_8010114C(arg0->unk3C, 0xA, 0);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/bubble/func_80800194_changlerbossbubble.s")
