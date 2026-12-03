@@ -51,7 +51,18 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080134C_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808013D0_chnicecavemen.s")
+s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void func_80801464_chnicecavemen(Actor *, s32, s32);
+
+s32 func_808013D0_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {
+        if (arg0->actorData[0] != 2) {
+            func_80801464_chnicecavemen(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
 
 void func_80801428_chnicecavemen(Actor *arg0) {
     if (arg0->actorData[0]) {
