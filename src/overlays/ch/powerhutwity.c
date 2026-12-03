@@ -13,6 +13,7 @@ Actor* func_80106790(Unk80132ED0*);
 void func_800F2FD0(s32*, s32*, f32);
 void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 void _chpowerhutwitchy_entrypoint_5();
+void _chpowerhutwitchy_entrypoint_4();
 s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
 void _chdoormake_entrypoint_6(Actor*, f32);
 void _chdoormake_entrypoint_8(Actor*, u32);
@@ -46,7 +47,20 @@ void func_80800030_chpowerhutwitchy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800168_chpowerhutwitchy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_8080024C_chpowerhutwitchy.s")
+void func_8080024C_chpowerhutwitchy(Actor* arg0)
+{
+    s32 temp;
+
+    temp = func_800BEA88(0);
+    _glid_entrypoint_0(temp, 1, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+    _glid_entrypoint_0(temp, 2, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+    _glid_entrypoint_0(temp, 3, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+    _glid_entrypoint_0(temp, 6, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+    temp = func_800BEA88(1);
+    _glid_entrypoint_0(temp, 1, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+    _glid_entrypoint_0(temp, 2, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+    _glid_entrypoint_0(temp, 6, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/chpowerhutwitchy_entrypoint_4.s")
 
