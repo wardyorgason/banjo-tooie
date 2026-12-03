@@ -13,7 +13,25 @@ void func_80800000_chpiranha(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080003C_chpiranha.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800218_chpiranha.s")
+#else
+// NONMATCHING: register numbering only
+void func_80101FDC(Actor *, u32);
+
+void func_80800218_chpiranha(Actor *arg0, s32 arg1)
+{
+    if (arg0->unk70_10 == 7)
+    {
+        ((u8 *)arg0)[0x65] |= 1;
+    }
+    func_80101FDC(arg0, arg1);
+    if (arg1 == 7)
+    {
+        ((u8 *)arg0)[0x65] &= ~1;
+    }
+}
+#endif
 
 void func_80800280_chpiranha(Actor *arg0)
 {
