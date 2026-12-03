@@ -10,6 +10,21 @@
 
 void func_80102780(Actor*, f32*);
 
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ u8 pad[0x10];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ f32 unk34;
+    /* 0x38 */ f32 unk38;
+} SpotMem;
+
 extern f32 D_80800990_chspotlight[];
 
 extern ActorData D_808009B0_chspotlight;
@@ -33,7 +48,19 @@ void func_80800518_chspotlight(Actor *arg0, s32 arg1)
     func_800DE448(arg0->position, sp2C, arg0->scale, NULL, func_8010347C(arg0->unk0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800580_chspotlight.s")
+void func_80800580_chspotlight(Actor *arg0)
+{
+    SpotMem *mem;
+    Actor *obj;
+    f32 dt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    obj = func_80106790(arg0->unk3C);
+    dt = time_getDelta();
+    mem->unk28 = mem->unk28 + (mem->unk2C * dt);
+    mem->unk30 = mem->unk30 + (mem->unk34 * dt);
+    mem->unk38 = *(f32 *)((u8 *)obj + 0x28) * 1500.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800600_chspotlight.s")
 
