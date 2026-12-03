@@ -14,6 +14,11 @@
 #include "core2/1EB2840.h"
 
 void func_80102780(Actor*, f32*);
+s32 func_808008A4_chspotlight(Actor*);
+void func_80800730_chspotlight(Actor*);
+void func_80800600_chspotlight(Actor*, s32);
+void func_808006B8_chspotlight(Actor*);
+void func_80800580_chspotlight(Actor*);
 
 typedef struct {
     /* 0x00 */ void *unk0;
@@ -106,7 +111,32 @@ void func_808006B8_chspotlight(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800730_chspotlight.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_808007F4_chspotlight.s")
+void func_808007F4_chspotlight(Actor *arg0, s32 arg1)
+{
+    SpotMem *mem;
+    s32 ret;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ret = func_808008A4_chspotlight(arg0);
+    if (ret == 0) {
+        Unk80132ED0 *obj;
+
+        func_80101FDC(arg0, 4);
+        arg0->unk50 = 0.0f;
+        arg0->unk54 = mem->unk1C;
+        mem->unk24 = 0;
+        mem->unk20 = 0.0f;
+        obj = mem->unk0;
+        if (obj != NULL) {
+            func_800C8FE0((s32)obj, 0);
+        }
+    } else {
+        func_80800580_chspotlight(arg0);
+        func_80800730_chspotlight(arg0);
+        func_80800600_chspotlight(arg0, arg1);
+        func_808006B8_chspotlight(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_808008A4_chspotlight.s")
 
