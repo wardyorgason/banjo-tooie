@@ -95,7 +95,26 @@ void func_80800168_cheel(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_8080020C_cheel.s")
+typedef struct {
+    /* 0x72 */ u16 pad0 : 6;
+    /* 0x72 */ u16 unk70_4 : 6;
+    /* 0x72 */ u16 pad2 : 4;
+} ChEelStateBits;
+
+s32 func_8080020C_cheel(Actor* arg0)
+{
+    f32 sp24[3];
+    s32 ret;
+
+    func_800EEC30(sp24, arg0->rotation[0], arg0->rotation[1], 200.0f);
+    ml_vec3f_add(sp24, arg0->position);
+    ret = func_800CC338(sp24, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (ret != -1) {
+        ((ChEelStateBits*)((u8*)arg0 + 0x72))->unk70_4 = ret + 1;
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_808002A0_cheel.s")
 
