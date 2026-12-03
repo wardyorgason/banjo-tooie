@@ -29,7 +29,7 @@ void _chintrotext_entrypoint_2(s32);
 s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
 s32 _subaddiemulti_entrypoint_2();
 void _subaddiemulti_entrypoint_1(s32, s32);
-void func_8080066C_chballoonburst(Actor*, s32, s32);
+s32 func_8080066C_chballoonburst(Actor*, s32, s32);
 void func_80800704_chballoonburst(Actor*, s32, s32);
 void func_80800790_chballoonburst(Actor*);
 void func_80800970_chballoonburst(Actor*, s32);
