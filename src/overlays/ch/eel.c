@@ -47,7 +47,26 @@ extern s32 D_808015F4_cheel[];
 extern s32 D_80801608_cheel[];
 extern s32 D_80801638_cheel[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800000_cheel.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4[6][9];
+} ChEelGrid;
+
+void func_80800000_cheel(Actor* arg0)
+{
+    ChEelGrid* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 9; i++) {
+        mem->unk4[1][i] = 0.0f;
+        mem->unk4[0][i] = 0.0f;
+        mem->unk4[4][i] = 0.0f;
+        mem->unk4[3][i] = 0.0f;
+        mem->unk4[2][i] = 0.0f;
+        mem->unk4[5][i] = 0.0f;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_808000B4_cheel.s")
