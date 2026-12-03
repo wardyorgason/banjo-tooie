@@ -69,7 +69,14 @@ void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2) {
     arg2[2] = m->unkA;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B21CC.s")
+void func_800B21CC(s16 *arg0, f32 *arg1, f32 *arg2) {
+    arg1[0] = arg0[0];
+    arg1[1] = arg0[1];
+    arg1[2] = arg0[2];
+    arg2[0] = arg0[3];
+    arg2[1] = arg0[4];
+    arg2[2] = arg0[5];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2248.s")
 
