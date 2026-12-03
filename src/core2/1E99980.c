@@ -95,6 +95,17 @@ typedef struct {
 
 #define D_801288B0_D ((Unk801288B0_D *)&D_801288B0)
 
+typedef struct {
+    /* 0x000 */ u8 pad0[0x104];
+    /* 0x104 */ void *unk104[2];
+    /* 0x10C */ u8 pad10C[0x14];
+    /* 0x120 */ void *unk120[2];
+    /* 0x128 */ u8 pad128[4];
+    /* 0x12C */ void *unk12C;
+} Unk801288B0_E;
+
+#define D_801288B0_E ((Unk801288B0_E *)&D_801288B0)
+
 /* prototypes for this unit */
 void _gcdialogexec_entrypoint_1(s32 *);
 void _gcdialogexec_entrypoint_10(s32 *);
@@ -307,7 +318,27 @@ void func_800C0710(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C075C.s")
+#else
+// NONMATCHING: register/frame/scheduling only (frame 32 vs 40, beqz vs beqzl, 0x12C base reloaded)
+void func_800C075C(void) {
+    Unk801288B0_E *p = D_801288B0_E;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (p->unk120[i] != NULL) {
+            p->unk120[i] = func_800C7150(p->unk120[i]);
+        }
+        if (p->unk12C != NULL) {
+            p->unk12C = func_800C7150(p->unk12C);
+        }
+        if (p->unk104[i] != NULL) {
+            p->unk104[i] = defrag(p->unk104[i]);
+        }
+    }
+}
+#endif
 
 s32 func_800C07F4(void) {
     return D_80128A0C.unk0_10;
