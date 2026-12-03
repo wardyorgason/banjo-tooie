@@ -253,10 +253,6 @@ void func_800A759C(s32 arg0, s32 arg1)
     }
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A76F4.s")
-#else
-// NONMATCHING: original keeps &D_80127630 in s0 (base+offset accesses); IDO folds every access to lui/%lo(D_80127630+off)
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -278,9 +274,10 @@ typedef struct {
     u8 unk1C;
 } D_80127630_flat;
 
+#define F76F4 ((D_80127630_flat *)&D_80127630)
+
 void func_800A76F4(s32 arg0)
 {
-    D_80127630_flat *p;
     s32 b16;
     s32 b15;
     s32 b14;
@@ -288,26 +285,25 @@ void func_800A76F4(s32 arg0)
     s32 b13;
     s32 s0;
 
-    p = (D_80127630_flat *)&D_80127630;
     func_800FB968();
-    _glintrosyncDll_entrypoint_0(p->unk10);
+    _glintrosyncDll_entrypoint_0(F76F4->unk10);
     func_8001A2B0();
-    b16 = p->unk16;
-    b15 = p->unk15;
-    b14 = p->unk14;
-    s10 = p->unk10;
-    b13 = p->unk13;
-    s0 = p->unk0;
-    p->unk16 = 0;
-    p->unk15 = 0;
-    p->unk14 = 0;
-    p->unk10 = 0;
-    p->unk13 = 0;
+    b16 = F76F4->unk16;
+    b15 = F76F4->unk15;
+    b14 = F76F4->unk14;
+    s10 = F76F4->unk10;
+    b13 = F76F4->unk13;
+    s0 = F76F4->unk0;
+    F76F4->unk16 = 0;
+    F76F4->unk15 = 0;
+    F76F4->unk14 = 0;
+    F76F4->unk10 = 0;
+    F76F4->unk13 = 0;
     func_800A759C(2, 0);
-    p->unk1C = arg0;
+    F76F4->unk1C = arg0;
     func_800A5CF0(0);
     if ((func_800DA9E4(0x647, 0) == 0) ||
-        (_gcsectionDll_entrypoint_4(p->unk10) == D_8012762C)) {
+        (_gcsectionDll_entrypoint_4(F76F4->unk10) == D_8012762C)) {
         if (flag_getValue(0x650) == 0) {
             _cosectionstor_entrypoint_3(map_getCurrent());
         }
@@ -318,12 +314,11 @@ void func_800A76F4(s32 arg0)
     func_800A5C94();
     func_80081724();
     _glintrosyncDll_entrypoint_1();
-    p->unk1C = 2;
-    p->unk0 = s0;
+    F76F4->unk0 = s0;
+    F76F4->unk1C = 2;
     func_800A759C(arg0, b14);
     func_80015768();
 }
-#endif
 
 void func_800A7840(s32 arg0)
 {
