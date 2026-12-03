@@ -46,6 +46,13 @@ void func_800A5144();
 void func_808005A4_chdragonbrothers(f32*, s32);
 void func_808006C8_chdragonbrothers(Actor*);
 extern f32 D_8080557C_chdragonbrothers[];
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32*);
+void func_8010D930(s32, s32, f32*, s32*);
+void _fxegg_entrypoint_0(s32, f32*, f32);
+extern s32 D_80805918_chdragonbrothers[];
+extern s32 D_80805960_chdragonbrothers[];
+extern s32 D_808059A8_chdragonbrothers[];
+extern s32 D_808059D8_chdragonbrothers[];
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -460,7 +467,25 @@ void func_808048A4_chdragonbrothers(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808048AC_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808049D4_chdragonbrothers.s")
+#else
+// NONMATCHING: only $s0/$s1 are swapped for the actor pointer and the position pointer
+void func_808049D4_chdragonbrothers(Actor* arg0)
+{
+    s32 t = arg0->unk79_4;
+    f32* pos = arg0->position;
+
+    if (t == 4) {
+        func_800BABB8(0, pos, NULL, arg0->scale, D_80805918_chdragonbrothers);
+        func_800BABB8(0, pos, NULL, arg0->scale, D_80805960_chdragonbrothers);
+        func_800BABB8(0, pos, NULL, arg0->scale, D_808059A8_chdragonbrothers);
+        func_8010D930(6, -1, pos, D_808059D8_chdragonbrothers);
+    } else {
+        _fxegg_entrypoint_0(t, pos, arg0->scale);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804AA4_chdragonbrothers.s")
 
