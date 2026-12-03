@@ -213,7 +213,24 @@ s32 func_80800C00_chquiz(Actor *arg0) {
     return ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unkD0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800C24_chquiz.s")
+typedef struct {
+    u8 pad0[0x9C];
+    u8 unk9C[0x1E];
+    u8 unkBA[0x11];
+} ChQuizMem9C;
+
+void func_80800C24_chquiz(Actor *arg0) {
+    ChQuizMem9C *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 0x1E; i++) {
+        mem->unk9C[i] = 0;
+    }
+    for (i = 0; i < 0x11; i++) {
+        mem->unkBA[i] = 0;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800C8C_chquiz.s")
