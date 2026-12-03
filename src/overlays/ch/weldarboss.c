@@ -4,6 +4,9 @@
 #include "su/baddieaudioloop.h"
 
 void func_808041C4_chweldarboss(void*, s32);
+void _subaddielink_entrypoint_3(void*);
+s32 func_800C8A98(void);
+void func_800C8FE0(s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0xC];
@@ -233,4 +236,14 @@ s32 func_808040F4_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808041C4_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80804230_chweldarboss.s")
+void func_80804230_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    s32 res;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddielink_entrypoint_3(mem);
+    res = func_800C8A98();
+    mem->unkC = res;
+    func_800C8FE0(res, 0);
+}
