@@ -45,7 +45,18 @@ ActorData* chmonsterinterior_entrypoint_4()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800C38_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800DA4_chmonsterinterior.s")
+void _sumultiscore_entrypoint_3(void*);
+void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
+void _subaddiemulti_entrypoint_3(s32);
+void func_80800DA4_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    _subaddiemulti_entrypoint_3(0xA);
+    arg0->unk6C_0 = 5;
+    _sumultiscore_entrypoint_3(mem + 0x28);
+    _sumultiscore_entrypoint_4(mem + 0x28, 8, 0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800E0C_chmonsterinterior.s")
 
@@ -57,7 +68,22 @@ void func_8080101C_chmonsterinterior(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801050_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801114_chmonsterinterior.s")
+void func_8080068C_chmonsterinterior(Actor *);
+void _subaddiemulti_entrypoint_2();
+void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+{
+    switch (arg1) {
+        case 0xCEC:
+            func_8080068C_chmonsterinterior(arg0);
+            break;
+        case 0x17F8:
+        case 0x17F9:
+            _subaddiemulti_entrypoint_2();
+            func_80101FDC(arg0, 6);
+            _gcfrontend_entrypoint_10();
+            break;
+    }
+}
 
 s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
 {
