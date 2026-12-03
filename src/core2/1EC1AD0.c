@@ -42,7 +42,26 @@ f32 func_800E81E0(s32 arg0, s32 arg1, f32 arg2, f32 arg3) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E829C.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Unk800E829C_E;
+
+typedef struct {
+    Unk800E829C_E e[5];
+} Unk800E829C_S;
+
+void func_800E829C(void) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 5; j++) {
+            ((Unk800E829C_S*)&D_8012D600)[i].e[j + 1].unk0 = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E82EC.s")
 
