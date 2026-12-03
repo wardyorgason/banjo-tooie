@@ -128,7 +128,21 @@ void func_80800CF8_chcollballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800D60_chcollballcontrol.s")
+#else
+// NONMATCHING: temporary register numbers only ($t7/$t8/$t9/$t0 vs $t8/$t9/$t0/$t1)
+void func_80800D60_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 != 0 || func_800D395C()) {
+        *(u8 *)((u8 *)arg0 + 0x65) |= 8;
+        _chintrotext_entrypoint_1(0x18B5, arg2 + 0xE, 0, 0);
+    } else {
+        *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFF7;
+        _chintrotext_entrypoint_2(1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800DD8_chcollballcontrol.s")
 
