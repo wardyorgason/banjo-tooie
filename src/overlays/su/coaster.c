@@ -162,7 +162,23 @@ s32 sucoaster_entrypoint_9(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_11.s")
+void sucoaster_entrypoint_11(Actor *arg0, f32 arg1)
+{
+    u8 *mem;
+    f32 r;
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = func_8010203C(arg0, arg0->unk70_10);
+    arg1 *= (f32)*(s16 *)(mem + 0xC) * 0.00390625f;
+    if (0.0f != *(s16 *)(mem + 0xE)) {
+        r = arg1 / *(s16 *)(mem + 0xE);
+        if (r < 0.4f) {
+            r = 0.4f;
+        }
+        func_80101CDC(arg0, v * r);
+    }
+}
 
 s32 _subaddierouteDll_entrypoint_4(Actor *);
 s32 _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
