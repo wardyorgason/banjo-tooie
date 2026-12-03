@@ -50,7 +50,25 @@ ActorData* chmricecube_entrypoint_0()
     return &D_80800928_chmricecube;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_8080000C_chmricecube.s")
+void func_8080000C_chmricecube(Actor* arg0)
+{
+    ChmricecubeActor* a = (ChmricecubeActor*)arg0;
+
+    ml_vec3f_copy(a->unk18, arg0->position);
+    a->unk2C = 0.0f;
+    a->unk54 = a->unk48;
+    actor_setCollision(arg0, flag_getValue(0x1C9));
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        a->unk48 -= 180.0f;
+        func_80102424(arg0, 6);
+        return;
+    }
+    if (flag_getValue(0x31B) != 0)
+    {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_808000AC_chmricecube.s")
 

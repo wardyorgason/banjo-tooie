@@ -15,6 +15,20 @@
 #include "su/baddieaudioquick.h"
 #include "su/baddiedialog.h"
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} CharmouredCavemanQuad;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} CharmouredCavemanPair;
+
 extern ActorData D_80800B20_charmouredcaveman;
 extern u32 D_80800C08_charmouredcaveman;
 extern u32 D_80800C14_charmouredcaveman;
@@ -22,6 +36,11 @@ extern s32 D_80800B78_charmouredcaveman;
 extern u32 D_80800BA4_charmouredcaveman;
 extern u32 D_80800BB0_charmouredcaveman;
 extern u32 D_80800BBC_charmouredcaveman;
+extern CharmouredCavemanQuad D_80800BCC_charmouredcaveman;
+extern CharmouredCavemanQuad D_80800BDC_charmouredcaveman;
+extern CharmouredCavemanPair D_80800BEC_charmouredcaveman;
+extern CharmouredCavemanPair D_80800BF4_charmouredcaveman;
+extern s16 D_80800BFC_charmouredcaveman[];
 extern u32 D_80800C20_charmouredcaveman;
 
 void func_8080092C_charmouredcaveman(Actor* arg0);
