@@ -1,4 +1,15 @@
 #include "common.h"
+#include "core2/1E9A960.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB3750.h"
+#include "core2/1EB5980.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EE1510.h"
+#include "core2/1EE4270.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
+#include "su/subgame.h"
 
 extern ActorData D_808018C0_chfishshootgame;
 ActorData* chfishshootgame_entrypoint_0()
@@ -7,12 +18,32 @@ ActorData* chfishshootgame_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_8080000C_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800178_chfishshootgame.s")
+extern s32 D_80801978_chfishshootgame[];
+s32 func_80102F18(Actor*);
 
+void func_80800178_chfishshootgame(Actor *arg0)
+{
+    void *sp1C;
+
+    sp1C = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_11(0);
+    if (func_800FCCD4(0x53))
+    {
+        func_800FCAE0(0x53, 0, 0xFA0);
+        func_800FCA90(0x53);
+    }
+    if (_susubgame_entrypoint_2(arg0, (u8 *)sp1C + 0xB0))
+    {
+        _susubgame_entrypoint_4(arg0, (u8 *)sp1C + 0xB0);
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808001F0_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808002E8_chfishshootgame.s")
-
+void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
+{
+    func_800C4B64(arg1);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801978_chfishshootgame);
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800320_chfishshootgame.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808003B0_chfishshootgame.s")
@@ -25,11 +56,32 @@ ActorData* chfishshootgame_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A90_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800AF0_chfishshootgame.s")
+void func_80800AF0_chfishshootgame(Actor *arg0)
+{
+    arg0->unk3C = func_80108528(0x1D0, arg0->position, 0, &arg0)->unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800B30_chfishshootgame.s")
 
+extern s16 D_808019A8_chfishshootgame[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800C24_chfishshootgame.s")
+#else
+// NONMATCHING: actor pointer reloaded into t7 instead of v1
+s32 func_80800C24_chfishshootgame(Actor *arg0)
+{
+    u8 var;
+
+    var = arg0->unk5F;
+    if (var == 0)
+    {
+        var = func_800C4350(0, 0, D_808019A8_chfishshootgame);
+        arg0->unk5F = var;
+    }
+    return func_800C4350(var, 0, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800C78_chfishshootgame.s")
 
@@ -52,7 +104,17 @@ ActorData* chfishshootgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808015DC_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801768_chfishshootgame.s")
+void func_80801424_chfishshootgame(Actor *arg0, s32 arg1);
+
+s32 func_80801768_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x40)
+    {
+        func_80801424_chfishshootgame(arg0, 4);
+        return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_80801A7C_chfishshootgame;
 ActorData* chfishshootgame_entrypoint_2()
