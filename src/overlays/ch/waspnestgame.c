@@ -18,12 +18,15 @@ f32 func_80102D78(Actor *, f32 *);
 void func_80102BF8(Actor *, f32, f32, f32);
 void *actor_getAdditionalMem(Actor *, u32);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
-void func_80800AF8_chwaspnestgame(Actor *, f32 *, f32 *, s32);
+Actor *func_80800AF8_chwaspnestgame(Actor *, f32 *, f32 *, s32);
 void func_808012C8_chwaspnestgame(s32 arg0);
 s32 _susubgame_entrypoint_2(Actor *, void *);
 void _susubgame_entrypoint_4(Actor *, void *);
 void _susubgame_entrypoint_11(s32);
 extern u32 func_800FDC28(u32);
+Actor *func_80108528(s32, f32[3], s32, Actor **);
+void func_80103140(Actor *, u32, u16);
+extern u16 D_80801F70_chwaspnestgame[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -63,7 +66,16 @@ void func_80800400_chwaspnestgame(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800724_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800AF8_chwaspnestgame.s")
+Actor *func_80800AF8_chwaspnestgame(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3) {
+    Actor *spawn;
+
+    spawn = func_80108528(0x1E4, arg1, 0, &arg0);
+    spawn->unk3C = arg0->unk0;
+    ml_vec3f_copy((f32 *)spawn->actorData, arg2);
+    spawn->unk6C_0 = arg3;
+    func_80103140(spawn, D_80801F70_chwaspnestgame[arg3], 0);
+    return spawn;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800B80_chwaspnestgame.s")
 
