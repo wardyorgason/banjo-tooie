@@ -23,7 +23,21 @@ void chpotogoldgame_entrypoint_0(Actor* arg0, Unk80132ED0* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808010A0_chpotogoldgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080111C_chpotogoldgame.s")
+extern Prop* _gccubesearch_entrypoint_1(s32, f32*);
+extern void _gspropctrl_entrypoint_11(Prop*, f32*);
+extern void collectable_spawnItem(s32, s32, f32*, s32, void*);
+extern void func_80802124_chpotogoldgame(Actor*, s32, s32);
+
+void func_8080111C_chpotogoldgame(Actor* arg0)
+{
+    f32 sp24[3];
+    Prop* prop;
+
+    prop = _gccubesearch_entrypoint_1(0x1F6, arg0->position);
+    _gspropctrl_entrypoint_11(prop, sp24);
+    collectable_spawnItem(0x49, 1, sp24, 1, NULL);
+    func_80802124_chpotogoldgame(arg0, 3, 0x10);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080117C_chpotogoldgame.s")
 
