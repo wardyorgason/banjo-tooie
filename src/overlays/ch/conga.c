@@ -29,7 +29,19 @@ s32 func_80800478_chconga(Actor* arg0, s32 arg1, s16 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_808004BC_chconga.s")
+s32 func_808004BC_chconga(Actor* arg0, s32 arg1)
+{
+    s32 ret;
+
+    if (ability_getValue(0x1B) && ability_getValue(0x2D)) {
+        ret = arg1;
+    } else if (ability_getValue(0x1B)) {
+        ret = 0x1112;
+    } else {
+        ret = (ability_getValue(0x2D) != 0) ? 0x10FF : 0x1113;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800538_chconga.s")
 
