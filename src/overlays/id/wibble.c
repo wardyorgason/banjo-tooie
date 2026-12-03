@@ -3,10 +3,15 @@
 #include "core2/1EB2840.h"
 
 /* --- prototypes and data used by this overlay --- */
+typedef struct {
+    u8 pad0[0xE];   /* 0x00 */
+    s16 unkE;       /* 0x0E */
+} IdWibbleEntry;
+
+extern IdWibbleEntry D_80800770_idwibble[];
+extern IdWibbleEntry D_80800780_idwibble[];
 extern s16 D_8080077E_idwibble;
 extern s16 D_8080078E_idwibble;
-extern u8 D_80800770_idwibble[];
-extern u8 D_80800780_idwibble[];
 
 typedef struct {
     u8 pad0[0xC];   /* 0x00 */
@@ -33,8 +38,9 @@ void idwibble_entrypoint_2(IdWibble*, s32, s32, s32, s32);
 void idwibble_entrypoint_3(IdWibble*, s32, s32);
 void idwibble_entrypoint_4(IdWibble*, s32, s32);
 void idwibble_entrypoint_5(IdWibble*, s16);
-IdWibble *func_80800324_idwibble(s32);
+IdWibbleEntry *func_80800324_idwibble(s32);
 f32 func_80800000_idwibble(IdWibble*, s16*, f32*);
+s32 func_800E3D0C(f32 *, f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/func_80800000_idwibble.s")
 
@@ -47,7 +53,20 @@ void idwibble_entrypoint_1(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/idwibble_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/idwibble_entrypoint_3.s")
+void idwibble_entrypoint_3(IdWibble *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    arg0->unk24 += time_getDelta() * arg0->unk2C;
+    ml_vec3f_copy(sp34, (f32 *)arg0);
+    ml_vec3f_copy(sp28, (f32 *)((u8 *)arg0 + 0xC));
+    sp34[1] += (f32)arg0->unk34;
+    sp28[1] += (f32)arg0->unk34;
+    if (arg0->unk37 != 0 || func_800E3D0C((f32 *)arg0, (f32 *)((u8 *)arg0 + 0xC))) {
+        _glid_entrypoint_0(arg1, arg2, _idwibble_entrypoint_0, (Unk80132ED0 *)arg0);
+    }
+}
 
 void idwibble_entrypoint_4(IdWibble *arg0, s32 arg1, s32 arg2)
 {
