@@ -152,4 +152,20 @@ s32 func_808009DC_chphlegm(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800A58_chphlegm.s")
+void func_80800A58_chphlegm(Actor* arg0) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    Actor* sp24;
+
+    _subaddieaudioquick_entrypoint_2(arg0, D_80800CD8_chphlegm, D_80800CC4_chphlegm);
+    activePlayer_getCoords(sp2C);
+    ml_vec3f_copy(sp38, sp2C);
+    ml_vec3f_copy(sp44, sp2C);
+    sp44[1] += 2500.0f;
+    sp24 = func_80108528(0x398, sp44, NULL, &arg0);
+    func_80102FDC(sp24, rand_fBounded(3.0f, 4.0f));
+    ml_getdiff_vec3f((f32*)&sp24->actorData[4], sp38, sp44);
+    ml_vec3f_set_length((f32*)&sp24->actorData[4], 3500.0f);
+    sp24->unk64_19 = 1;
+}
