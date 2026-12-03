@@ -1796,7 +1796,23 @@ void func_808077AC_bsfirstp(PlayerState* arg0)
     func_80807C8C_bsfirstp(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808077E0_bsfirstp.s")
+void func_808077E0_bsfirstp(PlayerState* self)
+{
+    func_80801B64_bsfirstp(self, 2);
+    func_80807BB8_bsfirstp(self);
+    _bsrest_entrypoint_16(self);
+    if (func_800A3404(self) != 0)
+    {
+        baanim_playForDuration_loopSmooth(self, 0x272, 2.0f);
+        self->unk15C.word = 0;
+    }
+    else
+    {
+        baanim_playForDuration_loop(self, 0x30D, 2.0f);
+        func_80800488_bsfirstp(self, 0x311, 2.0f);
+        self->unk15C.word = 0;
+    }
+}
 
 void func_80807F5C_bsfirstp(PlayerState*);
 
