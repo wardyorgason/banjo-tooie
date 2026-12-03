@@ -1,7 +1,5 @@
 #include "ch/cauldronentrydoor.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cauldronentrydoor/func_80800000_chcauldronentrydoor.s")
-
 s32 flag_getValue(s32);
 s32 func_800FC6B0(s32);
 f32 func_800EC75C(s32, f32 *);
@@ -16,6 +14,34 @@ void* actor_getAdditionalMem(Actor*, u32);
 void _chelectricfence_entrypoint_2(Actor*, void*, void*);
 void _chdoor_entrypoint_0(Actor*);
 extern u8 D_80800520_chcauldronentrydoor[];
+s32 _chdoormake_entrypoint_4(Actor*, s32, s32);
+void _chdoormake_entrypoint_5(Actor*, f32);
+void _chdoormake_entrypoint_6(Actor*, f32);
+void _chdoormake_entrypoint_8(Actor*, u32);
+void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+void func_8010A800(Actor*, s32);
+s32 func_80104004(Actor*, f32*, f32*);
+s32 _glcutDll_entrypoint_19(u32);
+void actor_mark_delete(Actor*);
+
+void func_80800000_chcauldronentrydoor(Actor* arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    if (_chdoormake_entrypoint_4(arg0, 1, 0x58E)) {
+        _chdoormake_entrypoint_5(arg0, 1.0f);
+        _chdoormake_entrypoint_6(arg0, 2.0f);
+        _chdoormake_entrypoint_8(arg0, 0xB);
+        _chdoormake_entrypoint_9(arg0, 0, 0x56, 0x14);
+    }
+    func_8010A800(arg0, 0);
+    func_80104004(arg0, (f32 *)mem, (f32 *)(mem + 0xC));
+    *(f32 *)(mem + 0x14) = *(f32 *)(mem + 8) + 40.0f;
+    if (_glcutDll_entrypoint_19(0x5B)) {
+        actor_mark_delete(arg0);
+    }
+}
 
 void func_808000C8_chcauldronentrydoor(Actor* arg0)
 {
