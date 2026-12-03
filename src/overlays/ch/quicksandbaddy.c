@@ -31,6 +31,15 @@ s32 _gccubesearch_entrypoint_9(s32, Prop **, s32);
 void _gspropctrl_entrypoint_11(Prop *, f32 *);
 s32 _subaddieDll_entrypoint_1(Actor *);
 f32 func_80800CC0_chquicksandbaddy(Actor *);
+s32 func_8010C500(Actor *);
+s32 func_800F55D0(s32);
+s32 func_800F6E00(s32);
+u32 character_getActiveIndex(void);
+s32 character_isStable(s32);
+void character_getCoords(s32, f32 *);
+s32 _subaddiefind_entrypoint_4(s32, Actor **, s32);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+s32 timer_reachedZero_dupe(f32 *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800000_chquicksandbaddy.s")
@@ -96,7 +105,42 @@ s32 func_80800CFC_chquicksandbaddy(Actor *arg0, f32 *arg1, f32 *arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800DBC_chquicksandbaddy.s")
+s32 func_80800DBC_chquicksandbaddy(Actor *arg0)
+{
+    f32 coords[3];
+    Actor *arr[0x14];
+    s32 count;
+    s32 i;
+    f32 d1;
+
+    if (!func_8010C500(arg0)) {
+        return 0;
+    }
+    if (func_800F55D0(character_getActiveIndex()) != 0) {
+        return 0;
+    }
+    if (!func_800F6E00(character_getActiveIndex())) {
+        return 0;
+    }
+    if (!character_isStable(character_getActiveIndex())) {
+        return 0;
+    }
+    count = _subaddiefind_entrypoint_4(0x1EF, arr, 0x14);
+    character_getCoords(character_getActiveIndex(), coords);
+    for (i = 0; i < count; i++) {
+        if (arg0 == arr[i]) {
+            continue;
+        }
+        if (arg0->unk70_25 != arr[i]->unk70_25) {
+            continue;
+        }
+        d1 = ml_vec3f_distance_sq(coords, arg0->position);
+        if (ml_vec3f_distance_sq(coords, arr[i]->position) < d1) {
+            return 0;
+        }
+    }
+    return (u32)timer_reachedZero_dupe(&arg0->unk58) < 1;
+}
 
 void chquicksandbaddy_entrypoint_0(Actor *arg0, s32 arg1)
 {
