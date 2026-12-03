@@ -36,7 +36,20 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080063C_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800680_chonearmbandit.s")
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80801354_chonearmbandit;
+
+void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
+    func_80102424(arg0, arg1);
+    if (arg1 == 5) {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801354_chonearmbandit);
+        if (arg0->unk64_29) {
+            arg0->unk58 = 0.36f;
+        } else {
+            arg0->unk58 = 1.2f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808006F8_chonearmbandit.s")
 
