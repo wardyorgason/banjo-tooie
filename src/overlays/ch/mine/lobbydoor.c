@@ -50,7 +50,37 @@ void func_808000A8_chminelobbydoor(s32 arg0)
     func_808000D0_chminelobbydoor();
     _chdoor_entrypoint_0(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/lobbydoor/func_808000D0_chminelobbydoor.s")
+#else
+// NONMATCHING: original shares one lui at for the stores to D_8080023C/D_8080023E and rematerialises 0xFA1; here each store gets its own lui
+extern s16 D_8080023E_chminelobbydoor;
+
+int func_808000D0_chminelobbydoor(arg0)
+    Actor *arg0;
+{
+    s32 var_v1;
+
+    var_v1 = ability_getValue(0x15) ? 1 : 0;
+    var_v1 += ability_getValue(0x1A) ? 2 : 0;
+    switch (var_v1)
+    {
+    case 0:
+        break;
+    case 1:
+        D_8080023C_chminelobbydoor.unk0 = 0xF9F;
+        D_8080023E_chminelobbydoor = 0xFA0;
+        break;
+    case 2:
+        break;
+    case 3:
+        D_8080023C_chminelobbydoor.unk0 = 0xFA1;
+        D_8080023E_chminelobbydoor = 0xFA1;
+        break;
+    }
+    _subaddiedialog_entrypoint_7(arg0, arg0->position, (s32 *)&D_80800238_chminelobbydoor);
+}
+#endif
 
 s32 func_8080018C_chminelobbydoor(Actor *arg0, s32 arg1, s32 arg2)
 {
