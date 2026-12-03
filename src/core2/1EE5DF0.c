@@ -36,6 +36,7 @@ s32 func_80090150();
 s32 func_8008FF6C();
 void func_8010D6E0(Actor *, f32 *, f32, f32);
 void func_8010C788(f32 *, f32, f32, f32);
+void func_8010CE28(Actor *, f32 *);
 
 s32 func_8010C500(Actor *arg0)
 {
@@ -238,7 +239,20 @@ f32 func_8010CD50(Actor *arg0, u32 arg1)
     return func_800F1DF4(arg0->position, sp1C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CD88.s")
+#else
+// NONMATCHING: result flag kept in $v1 and moved to $v0 at return; scheduling differs
+s32 func_8010CD88(Actor *arg0, f32 arg1, f32 arg2)
+{
+    f32 sp20[2];
+
+    func_8010CE28(arg0, sp20);
+    sp20[0] = mlAbsF(ml_absNormalizeAngle_f(arg0->rotation[0] - sp20[0]));
+    sp20[1] = mlAbsF(ml_absNormalizeAngle_f(arg0->rotation[1] - sp20[1]));
+    return (sp20[1] < arg2) && (sp20[0] < arg1);
+}
+#endif
 
 void func_8010CE28(Actor *arg0, f32 *arg1)
 {
