@@ -100,7 +100,15 @@ void func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802910_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808029AC_chinflatableboss.s")
+#include "core2/1EB3750.h"
+void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
+
+void func_808029AC_chinflatableboss(Actor *arg0)
+{
+    if (flag_getValue(1) && !flag_getValue(3)) {
+        func_800D2498(0xEC, func_80801CB4_chinflatableboss(arg0), 0);
+    }
+}
 
 void func_80802A2C_chinflatableboss(Actor *arg0, Unk80132ED0 *arg1, u32 arg2, u32 arg3);
 
