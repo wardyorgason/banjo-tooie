@@ -1,6 +1,20 @@
 #include "common.h"
+#include "fx/ripple.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800000_chlakemonster.s")
+void fxairbub_entrypoint_0(s32, s32);
+
+void func_80800000_chlakemonster(Actor* arg0)
+{
+    ml_vec3f_assign_value(arg0->position, 0.0f, -3050.0f, 0.0f);
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        func_80801494_chlakemonster(arg0, 7);
+    }
+    else
+    {
+        func_80801494_chlakemonster(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800064_chlakemonster.s")
 
