@@ -66,7 +66,34 @@ typedef struct {
     /* 0x8 */ f32 unk8;
 } Unk1ED4440_Vec;
 
+typedef struct {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ s32 unk8;
+} Unk1ED4440_B;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FACA0.s")
+#else
+// NONMATCHING: arg0 is kept in s0 (frame 0x48) instead of being reloaded from its home slot (frame 0x40)
+void func_800FACA0(Unk1ED4440_B *arg0, f32 arg1, s32 arg2) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp28, (f32 *)arg0);
+    ml_vec3f_copy(sp1C, (f32 *)arg0);
+    sp28[1] += 100.0f;
+    sp1C[1] -= 500.0f;
+    if (func_800C6A7C(sp28, sp1C, sp34, arg2) != 0) {
+        if (!(sp34[1] < 0.0f) || (arg0->unk8 << 15) < 0) {
+            if (arg0->unk4 < sp1C[1]) {
+                arg0->unk4 = sp1C[1];
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAD68.s")
 
