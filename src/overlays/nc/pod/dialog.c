@@ -53,7 +53,22 @@ s32 ncpoddialog_entrypoint_8(NcPodDialog*, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800D10_ncpoddialog.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801058_ncpoddialog.s")
+#else
+// NONMATCHING: only the epilogue delay slot differs (original reloads ra where ours loads the constant 3)
+s32 func_80801058_ncpoddialog(NcPodDialog *arg0, s32 arg1)
+{
+    s32 ret = 3;
+
+    if (arg0->unk212) {
+        arg0->unk212 = 0;
+        func_80800338_ncpoddialog(arg0, arg1, 2);
+        return ret;
+    }
+    return ret;
+}
+#endif
 
 void* ncpoddialog_entrypoint_0(s16 arg0)
 {
