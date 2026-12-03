@@ -105,7 +105,27 @@ void func_8080090C_chfpsgame(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800FF4_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080121C_chfpsgame.s")
+s32 _gcstatusDll_entrypoint_18(void);
+s32 func_80801ADC_chfpsgame(Actor* arg0);
+s32 _sumultiscore_entrypoint_8(void*, s32, s32);
+s32 func_8080121C_chfpsgame(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 v = _gcstatusDll_entrypoint_18();
+    s32 i;
+
+    if (func_80801ADC_chfpsgame(arg0)) {
+        return 1;
+    }
+    if (v != 0) {
+        for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+            if (_sumultiscore_entrypoint_8(mem + 0x14, i, 2) == v) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 _gcstatusDll_entrypoint_14(void);
 void* character_getPlayerState(s32 arg0);
