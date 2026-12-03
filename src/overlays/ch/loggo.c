@@ -183,4 +183,29 @@ void func_808004F8_chloggo(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_80800528_chloggo.s")
+extern void _chexploder_entrypoint_3(void*, void*, u32);
+extern void flag_setValueTrue(s32);
+extern void* func_80101080(void);
+extern Actor* func_80106790(void*);
+extern void _chexploder_entrypoint_13(s32, u32);
+
+s32 func_80800528_chloggo(Actor* arg0, s32 arg1, f32 arg2)
+{
+    f32 sp24[3];
+
+    switch (arg1)
+    {
+    case 0x40:
+        ml_vec3f_copy(sp24, arg0->position);
+        ml_translateAngleDist(sp24, arg0->rotation[1], -200.0f);
+        _chexploder_entrypoint_3(arg0, sp24, 0xF);
+        flag_setValueTrue(0x181);
+        break;
+    case 0x90:
+        _chexploder_entrypoint_13((s32)func_80106790(func_80101080()), 1);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
