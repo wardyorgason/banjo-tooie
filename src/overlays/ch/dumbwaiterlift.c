@@ -48,7 +48,12 @@ void func_8080035C_chdumbwaiterlift(Actor* arg0, GraphicsBuffers* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808003C4_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808004E8_chdumbwaiterlift.s")
+void func_808004E8_chdumbwaiterlift(Actor* arg0, OptionState* arg1)
+{
+    _gcnewoption_entrypoint_14(arg1, 0, 1, 4, 4.0f);
+    _gcnewoption_entrypoint_40(arg1, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_32(arg1, 0xA3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800560_chdumbwaiterlift.s")
 
