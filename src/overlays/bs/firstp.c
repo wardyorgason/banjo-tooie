@@ -743,7 +743,26 @@ void bsfirstp_entrypoint_5(PlayerState* self, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802A40_bsfirstp.s")
+typedef struct {
+    s16 anim;
+    s16 duration;
+    f32 speed;
+} FpAnimDur;
+
+extern FpAnimDur* D_8080B45C_bsfirstp[];
+
+s32 func_80802A40_bsfirstp(PlayerState* self, s32 arg1)
+{
+    FpAnimDur* e;
+
+    e = D_8080B45C_bsfirstp[func_800A3280(self)];
+    e += arg1;
+    if (e->duration == 0) {
+        return 0;
+    }
+    func_8009DF18(self, e->anim, e->speed, e->duration);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802AA8_bsfirstp.s")
 
