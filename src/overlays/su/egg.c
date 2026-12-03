@@ -372,7 +372,18 @@ s32 suegg_entrypoint_13(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_14.s")
+int suegg_entrypoint_14(Actor *arg0)
+{
+    SuEggMem *mem;
+    f32 f;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    f = func_800C5190(func_800A940C(mem->unk3A));
+    if (2.0f < f) {
+        f = 2.0f;
+    }
+    return (f + f < mem->unk30) || !flag_getValue(0x662);
+}
 
 void suegg_entrypoint_15(s32 arg0) 
 {
