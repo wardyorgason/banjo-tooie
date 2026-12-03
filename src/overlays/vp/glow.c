@@ -15,7 +15,32 @@ typedef struct {
 extern f32 time_getDelta(void);
 extern void* heap_alloc(s32 size);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/glow/vpglow_entrypoint_0.s")
+#else
+// NONMATCHING: instruction order (end/start computation after the divide) and 0.01f in .rodata, not R_80800410_vpglow
+void* vpglow_entrypoint_0(u8* arg0, u8* arg1)
+{
+    VpGlowData* ret;
+    u8* start;
+    u8* end;
+    u8* p;
+
+    ret = heap_alloc(*(s32*)(arg0 + 0x14) * 2 + 0xC);
+    ret->unk8 = 0;
+    ret->unk0 = 0.5f;
+    start = arg1 + 0x14;
+    end = arg1 + *(s32*)(arg0 + 0x14) * 4 + 0x14;
+    ret->unk4 = ((f32)(*(s32*)arg1 % 100) + 1.0f) * 0.01f;
+    for (p = start; p < end; p += 4) {
+        if (*(u16*)(p + 2) != 0) {
+            ret->unkC[ret->unk8] = (p - start) >> 2;
+            ret->unk8 = ret->unk8 + 1;
+        }
+    }
+    return ret;
+}
+#endif
 
 void vpglow_entrypoint_1(void* arg0) 
 {
