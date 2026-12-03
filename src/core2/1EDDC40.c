@@ -42,6 +42,7 @@ extern void func_801048E4(MyElement*, f32*);
 extern void func_80104D80(s32*, s32);
 extern void func_80104958(Actor*);
 extern void func_80104E24(s32*, s32*);
+extern void func_80105390(s32*, s32*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
