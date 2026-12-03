@@ -83,7 +83,17 @@ ActorData* chfishshootgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808015DC_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801768_chfishshootgame.s")
+void func_80801424_chfishshootgame(Actor *arg0, s32 arg1);
+
+s32 func_80801768_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x40)
+    {
+        func_80801424_chfishshootgame(arg0, 4);
+        return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_80801A7C_chfishshootgame;
 ActorData* chfishshootgame_entrypoint_2()
