@@ -46,7 +46,36 @@ void func_808000B0_chswappy(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800108_chswappy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800234_chswappy.s")
+typedef struct {
+    u8 pad0[0x1A];
+    u16 unk1A_15 : 11;
+    u16 unk1A_4 : 5;
+} LocalUnk80132ED0;
+
+extern s32 character_includedInTransformMask(s32, s32);
+extern s32 func_800F55D0(s32);
+extern s32 func_800F7CF4(s32, s32, f32*);
+
+void func_80800234_chswappy(Actor* arg0, Unk80132ED0* arg1)
+{
+    s32 idx;
+
+    if (arg1->unk24_22 == 0)
+    {
+        idx = ((LocalUnk80132ED0*)arg1)->unk1A_15;
+        if (character_includedInTransformMask(idx, 0x600))
+        {
+            if (arg0->unk74_7 != 0x32 || func_800F55D0(idx))
+            {
+                if (arg0->unk70_10 == 3 || func_800F7CF4(idx, 0x40, arg0->position) == 2)
+                {
+                    arg0->unk79_4 = idx;
+                    func_808000B0_chswappy(arg0, 2);
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800300_chswappy.s")
 
