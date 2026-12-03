@@ -149,7 +149,17 @@ s32 func_80801008_chonearmbandit(Actor* arg0, s32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801040_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808010AC_chonearmbandit.s")
+extern s32 D_808013A4_chonearmbandit;
+extern s32 D_808013DC_chonearmbandit;
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void func_800C4AF0(f32*, void*);
+
+void func_808010AC_chonearmbandit(Actor* arg0, s32 arg1) {
+    func_800BBCB8(arg0->position, arg0->position, arg0->scale, 6, &D_808013A4_chonearmbandit);
+    func_800C4AF0(arg0->position, &D_808013DC_chonearmbandit);
+    actor_disableCollision(arg0);
+    actor_mark_delete(arg0);
+}
 
 extern s32 D_808013E8_chonearmbandit;
 
