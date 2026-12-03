@@ -55,7 +55,31 @@ s32 func_808000FC_chclimbbase(void) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/climbbase/func_80800128_chclimbbase.s")
+#else
+// NONMATCHING: first table id test reads through the pointer register instead of its own lui %hi(D_808003B0); register numbers
+typedef struct {
+    s32 id;
+    f32 scale;
+} ClimbBaseEntry;
+
+extern ClimbBaseEntry D_808003B0_chclimbbase[];
+
+void func_80800128_chclimbbase(Actor* arg0) {
+    ClimbBaseEntry* p;
+
+    func_80800000_chclimbbase(arg0, (f32*)arg0->actorData);
+    if (arg0->scale == 1.0f) {
+        arg0->actorData[3] = func_808000FC_chclimbbase();
+    } else {
+        for (p = D_808003B0_chclimbbase; p->id != 4 && p->scale != arg0->scale; p++) {
+        }
+        arg0->actorData[3] = p->id;
+    }
+    arg0->unk7C = (s32)ml_vec3f_distance(arg0->position, (f32*)arg0->actorData) + 500;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/climbbase/func_80800200_chclimbbase.s")
 

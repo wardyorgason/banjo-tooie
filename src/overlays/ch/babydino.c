@@ -8,6 +8,7 @@
 #include "ca/pod.h"
 #include "su/baddieDll.h"
 #include "su/baddiedialog.h"
+#include "su/expression.h"
 
 void _capod_entrypoint_22(void);
 void _suexpression_entrypoint_8(Actor*, u32);
@@ -66,7 +67,40 @@ void func_8080028C_chbabydino(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_808002AC_chbabydino.s")
+#else
+// NONMATCHING: case 0xB8 loads arg2 into t6/t7 instead of v0 (register numbers only)
+s32 func_808002AC_chbabydino(Actor* arg0, s32 arg1, s32 arg2) {
+    s32 temp;
+
+    switch (arg1) {
+        case 0x2E:
+            func_808003BC_chbabydino(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+            break;
+        case 0x49:
+            return func_808005F0_chbabydino(arg0, arg2);
+        case 0x95:
+            _suexpression_entrypoint_7(arg0, 1, 0x39);
+            temp = _suexpression_entrypoint_20(arg0);
+            _suexpression_entrypoint_12((void*)temp, 50.0f, 20.0f);
+            _suexpression_entrypoint_17(temp, 1000);
+            break;
+        case 0x1F:
+            func_801015D0(arg0);
+            func_800DF744(3, 1);
+            break;
+        case 0xB8:
+            if ((arg2 & 0xFFFF) == 1) {
+                return flag_getValue(0x98) ? 0x107F : 0x107D;
+            }
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_808003BC_chbabydino(Actor* arg0, s32 arg1, s32 arg2) {
     s32 var1;
