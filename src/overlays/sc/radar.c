@@ -2,7 +2,12 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/func_80800000_scradar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/func_8080074C_scradar.s")
+void func_8080074C_scradar(void* arg0, u8 arg1, u8 arg2, u8 arg3)
+{
+    ((u8*)arg0)[0] = arg1;
+    ((u8*)arg0)[1] = arg2;
+    ((u8*)arg0)[2] = arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/func_80800768_scradar.s")
 
