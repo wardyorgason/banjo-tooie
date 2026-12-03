@@ -81,7 +81,29 @@ void func_8080000C_chflamer(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800434_chflamer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800594_chflamer.s")
+#else
+// NONMATCHING: result in v1 not v0, plain branch instead of branch-likely
+s32 func_80800594_chflamer(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChFlamerMem* mem;
+    s32 ret;
+
+    if (arg1 == 0x95) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        _subaddielink_entrypoint_3((s32*)((u8*)mem + 0x1B4));
+        if (func_800BF8E4() > 0) {
+            mem->unk0 = func_800C8A98();
+            mem->unk14 = 0;
+        }
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/chflamer_entrypoint_1.s")
 
