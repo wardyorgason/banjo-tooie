@@ -80,7 +80,25 @@ s32 func_80801174_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808013BC_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080145C_chfactorytwinklies.s")
+void func_8080145C_chfactorytwinklies(Actor* arg0)
+{
+    s32 v;
+
+    v = (u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7;
+    v -= 0x32;
+    *(s32*)((u8*)arg0 + 0x2C) = v;
+    switch (v) {
+    case 0:
+        *(s32*)((u8*)arg0 + 0x28) = 0x20000000;
+        break;
+    case 1:
+        *(s32*)((u8*)arg0 + 0x28) = 0x10000000;
+        break;
+    case 2:
+        *(s32*)((u8*)arg0 + 0x28) = 0x08000000;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808014B0_chfactorytwinklies.s")
 
