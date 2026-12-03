@@ -151,7 +151,31 @@ void func_808004C8_chtoxicroombits(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800630_chtoxicroombits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800960_chtoxicroombits.s")
+#else
+// NONMATCHING: register numbers and instruction order only (addiu a1,100 vs sh ordering)
+void func_80800960_chtoxicroombits(Actor* arg0, s32 arg1) {
+    s32 v;
+
+    if (_glcutDll_entrypoint_19(0x41)) {
+        v = arg0->unk6C_0;
+        if ((1 << v) & 0x410) {
+            arg1 += 0x64;
+        }
+        arg0->unk6C_0 = v + 1;
+    } else {
+        v = (*(u32*)((u8*)arg0 + 0x6C) - 1) & 0x1FF;
+        arg0->unk6C_0 = v;
+        if (v == 0) {
+            arg0->unk6C_0 = 8;
+            arg1 += 0x64;
+        }
+    }
+    func_80108B04(arg0, arg1);
+    arg0->unk79_4 = func_80800410_chtoxicroombits();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800A2C_chtoxicroombits.s")
 
