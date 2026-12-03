@@ -1,4 +1,33 @@
 #include "common.h"
+#include "vector.h"
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ u8 unk8[0xA0];
+} IdWorldMakeEntry;
+
+typedef struct {
+    /* 0x00 */ void (*unk0)(void *, s32, s32, s32, s32);
+    /* 0x04 */ void (*unk4)(void *);
+} IdWorldMakeDll;
+
+extern Vector *D_80127EF8;
+extern Vector *D_80127EF0[3];
+extern IdWorldMakeDll D_80800AB0_idworldmake[];
+
+s16 *_glidmake_entrypoint_1(s32);
+void func_80800000_idworldmake(s32, s32, s32, s32);
+void idworldmake_entrypoint_0(s32, s32);
+void idworldmake_entrypoint_1(s32, s32, s32, s32);
+void idworldmake_entrypoint_2(s32);
+void idworldmake_entrypoint_3(void);
+void idworldmake_entrypoint_4(void);
+void idworldmake_entrypoint_5(s32, s32);
+void idworldmake_entrypoint_6(s32, s32, s32);
+void idworldmake_entrypoint_7(s32, s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/func_80800000_idworldmake.s")
 
@@ -13,7 +42,17 @@
 void idworldmake_entrypoint_4(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_5.s")
+void idworldmake_entrypoint_5(s32 arg0, s32 arg1) {
+    IdWorldMakeEntry *p;
+    IdWorldMakeEntry *end;
+
+    end = vector_end(D_80127EF8);
+    for (p = vector_begin(D_80127EF8); p < end; p++) {
+        if (p->unk0 == arg0) {
+            p->unk7 = arg1;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_6.s")
 
