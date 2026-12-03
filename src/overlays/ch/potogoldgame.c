@@ -46,7 +46,15 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080219C_chpotogoldgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080227C_chpotogoldgame.s")
+extern void _capod_entrypoint_3(u32);
+
+void func_8080227C_chpotogoldgame(Actor* arg0)
+{
+    if (arg0->actorData[7] != 0) {
+        _capod_entrypoint_3(0);
+        arg0->actorData[7] = 0;
+    }
+}
 
 extern ActorData D_80802578_chpotogoldgame;
 ActorData* chpotogoldgame_entrypoint_4()
