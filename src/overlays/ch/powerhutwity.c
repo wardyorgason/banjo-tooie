@@ -1,6 +1,11 @@
 #include "common.h"
 
 extern ActorData D_80800B28_chpowerhutwitchy;
+extern s32 D_80800B00_chpowerhutwitchy;
+
+void _chpowerhut_entrypoint_0(Actor*, s32*);
+void* actor_getAdditionalMem(Actor*, u32);
+
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
     return &D_80800B28_chpowerhutwitchy;
@@ -20,7 +25,11 @@ ActorData* chpowerhutwitchy_entrypoint_3()
 {
     return &D_80800C00_chpowerhutwitchy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800030_chpowerhutwitchy.s")
+void func_80800030_chpowerhutwitchy(Actor* arg0)
+{
+    _chpowerhut_entrypoint_0(arg0, &D_80800B00_chpowerhutwitchy);
+    *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18) = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800068_chpowerhutwitchy.s")
 
