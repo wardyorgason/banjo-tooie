@@ -9,6 +9,8 @@ extern f32 D_800416A0;
 extern s32 D_80043384;
 extern s32 D_80045788;
 
+s32 func_80012520(s32 arg0);
+
 void func_80012030(s32 arg0) {
     bzero(&core1_BSS_START, (s32)&core1_BSS_END - (s32)&core1_BSS_START);
     osWritebackDCacheAll();
@@ -182,7 +184,9 @@ void func_800124EC(s32 param_0)
 
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E29B60/func_80012520.s")
+s32 func_80012520(s32 arg0) {
+    D_80043384 = arg0 + 1;
+}
 
 s32 func_80012530()
 {
