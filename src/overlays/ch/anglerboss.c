@@ -69,8 +69,19 @@ void func_808021E4_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802210_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802288_changlerboss.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _capod_entrypoint_14(void);
 
+void func_80802288_changlerboss(Actor *arg0)
+{
+    u8 *temp;
+
+    temp = actor_getAdditionalMem(arg0, 0);
+    if (temp[0x12B] != 0) {
+        _capod_entrypoint_14();
+        temp[0x12B] = 0;
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808022C4_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802340_changlerboss.s")
