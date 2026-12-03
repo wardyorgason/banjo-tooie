@@ -56,7 +56,54 @@ s32 func_808000AC_chdiggergroundgen(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern f32 func_8010CD28(Actor*);
+extern f32 rand_f(void);
+extern f32 rand_fBounded(f32, f32);
+extern f32 func_800F2094(f32, f32);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_translateAngleDist(f32*, f32, f32);
+extern s32 func_800CC338(f32*, s32, s32);
+extern s32 func_800BEF00(f32*, f32*, f32*, s32);
+extern void func_80108B04(Actor*, u32);
+extern void func_80101FDC(Actor*, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/groundgen/func_80800118_chdiggergroundgen.s")
+#else
+// NONMATCHING: s-register and callee-saved FPR assignment differ (arg0 s2 vs s3, constants vs locals in f22-f28)
+void func_80800118_chdiggergroundgen(Actor* arg0)
+{
+    f32 pos[3];
+    f32 yaw;
+    f32 top[3];
+    f32 bottom[3];
+    f32 hit[3];
+    f32 dist;
+    f32 angle;
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    yaw = func_8010CD28(arg0);
+    do {
+        do {
+            angle = rand_f() * 360.0f;
+        } while (func_800F2094(angle, yaw) < 30.0f);
+        dist = rand_fBounded(300.0f, 500.0f);
+        ml_vec3f_copy(pos, arg0->position);
+        ml_translateAngleDist(pos, angle, dist);
+    } while (func_800CC338(pos, arg0->unk70_25 - 1, 0) == -1);
+    ml_vec3f_copy(top, pos);
+    ml_vec3f_copy(bottom, pos);
+    top[1] += 200.0f;
+    bottom[1] -= 200.0f;
+    func_800BEF00(top, bottom, hit, arg0->unk14);
+    pos[1] = bottom[1];
+    ml_vec3f_copy((f32*)((u8*)mem + 8), pos);
+    func_80108B04(arg0, 0);
+    func_80101FDC(arg0, 2);
+    arg0->unk58 = 0.85f;
+}
+#endif
 
 extern void _subaddielink_entrypoint_1(s32*, s32);
 extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
