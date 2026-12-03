@@ -1210,7 +1210,14 @@ s32 bsfirstp_entrypoint_19(s32 arg0)
     return D_8080B500_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804D18_bsfirstp.s")
+void func_80804D18_bsfirstp(PlayerState* self)
+{
+    func_80807BB8_bsfirstp(self);
+    func_80807DD4_bsfirstp(self);
+    baanim_playForDuration_loopStartingAt(self, 0x30D, 2.0f, 0.5036f);
+    func_808002CC_bsfirstp(self, 0x311, 2.0f, 0.5036f);
+    func_80801A34_bsfirstp(self);
+}
 
 void func_80804D80_bsfirstp(PlayerState* self)
 {
