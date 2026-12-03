@@ -995,7 +995,17 @@ void func_80803760_bsfirstp(PlayerState* self)
     _batimer_set(self, 0, 5.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803784_bsfirstp.s")
+void func_80803784_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    if (*(Unk80132ED0**)((u8*)temp + 0x114) != NULL) {
+        func_8010114C(*(Unk80132ED0**)((u8*)temp + 0x114), 4, self->unk184);
+        *(s32*)((u8*)temp + 0x114) = 0;
+    }
+    func_800A38F0(self, 1, 1);
+    func_80807C8C_bsfirstp(self);
+}
 
 void func_808037E4_bsfirstp(PlayerState* self)
 {
