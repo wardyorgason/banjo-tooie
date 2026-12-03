@@ -172,7 +172,15 @@ void func_80801F30_chfactoryempspell(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801FE0_chfactoryempspell.s")
+void func_80801FE0_chfactoryempspell(Actor* arg0)
+{
+    _subaddieaudioloop_entrypoint_2(arg0);
+    *(u8*)((u8*)arg0 + 0x28) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x28));
+    func_80801AB4_chfactoryempspell(arg0);
+    if (*(s16*)((u8*)arg0 + 0x82) != 0) {
+        _sumumbofx_entrypoint_1(arg0, 0);
+    }
+}
 
 extern ActorData D_80802414_chfactoryempspell;
 ActorData* chfactoryempspell_entrypoint_1()
