@@ -41,6 +41,10 @@ void _fxsparkle_entrypoint_1(f32 *, u32);
 s32 actor_disableCollision(Actor *);
 void func_808000C4_chhoney(Actor *, s32);
 
+s32 _subaddiefind_entrypoint_6(void *, Actor **, s32);
+void func_800FFA88(Unk80132ED0 *);
+extern u8 D_80801020_chhoney[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808000C4_chhoney.s")
@@ -129,7 +133,54 @@ void func_80800634_chhoney(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800688_chhoney.s")
+#else
+// NONMATCHING: frame 8 bytes large and $s0/$s1 swapped (same ops)
+void func_80800688_chhoney(Actor *arg0)
+{
+    Actor *sp48[0xE];
+    Actor *found;
+    Unk80132ED0 *target;
+    Actor **p;
+    Actor **end;
+    s32 best;
+    s32 n;
+
+    target = 0;
+    best = func_8001211C();
+    n = _subaddiefind_entrypoint_6(&D_80801020_chhoney, sp48, 0xE);
+    found = 0;
+    if (n > 0)
+    {
+        p = sp48;
+        end = &sp48[n];
+        do
+        {
+            if (*p != arg0)
+            {
+                if (best >= ((*p)->unk54s))
+                {
+                    if (((ChHoneyLocal *)(*p))->unk64_0 != 0)
+                    {
+                        target = (*p)->unk0;
+                        best = (*p)->unk54s;
+                        found = *p;
+                    }
+                }
+            }
+            p++;
+        } while (p < end);
+    }
+    if (found == 0)
+    {
+        target = sp48[0]->unk0;
+        found = sp48[0];
+    }
+    _fxsparkle_entrypoint_1(found->position, 0);
+    func_800FFA88(target);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800754_chhoney.s")
 
