@@ -21,7 +21,22 @@ void *func_8001BDAC(s32 *out, s32 n) {
     return GET_BLOCK_CONTENTS(block);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BE94.s")
+struct HeapHeader *func_8001BE94(s32 size) {
+    struct HeapHeader *block = LAST_BLOCK()->header.prev;
+
+    size = func_8001BD30(size > 0 ? size : 1);
+    while ((!BLOCK_CAN_HOLD(block, size) || block->state != HEAP_BLOCK_STATE_EMPTY)
+           && block->prev != &FIRST_BLOCK()->header) {
+        block = block->prev;
+    }
+    if (block->state != HEAP_BLOCK_STATE_EMPTY) {
+        return NULL;
+    }
+    if (!BLOCK_CAN_HOLD(block, size)) {
+        return NULL;
+    }
+    return block;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BF80.s")
 
