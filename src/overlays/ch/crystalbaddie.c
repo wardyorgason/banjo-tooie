@@ -17,7 +17,33 @@ void func_8080000C_chcrystalbaddie(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_80800054_chcrystalbaddie.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_808002E0_chcrystalbaddie.s")
+s32 _subaddieDll_entrypoint_3(Actor *);
+s32 func_80107070(Actor *, s32);
+void _subaddierouteDll_entrypoint_1(Actor *);
+void func_8080052C_chcrystalbaddie(Actor *);
+void func_808004D4_chcrystalbaddie(Actor *, s32);
+
+s32 func_808002E0_chcrystalbaddie(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x90:
+        func_8080052C_chcrystalbaddie(arg0);
+        break;
+    case 0x40:
+        func_808004D4_chcrystalbaddie(arg0, *(s32 *)&arg2);
+        break;
+    case 2:
+        if (!_subaddieDll_entrypoint_3(arg0)) {
+            func_80107070(arg0, 1);
+        }
+        break;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800384_chcrystalbaddie(s32 arg0) 
 {
@@ -31,7 +57,20 @@ void func_8080038C_chcrystalbaddie(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_808003C4_chcrystalbaddie.s")
+void func_80102424(Actor *, s32);
+f32 rand_fBounded(f32, f32);
+
+void func_808003C4_chcrystalbaddie(Actor *arg0, s32 arg1) {
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        break;
+    case 3:
+        *(f32 *)&arg0->actorData[5] = rand_fBounded(400.0f, 450.0f);
+        *(f32 *)&arg0->actorData[3] = 0.0f;
+        break;
+    }
+}
 
 extern s32 _subaddierouteDll_entrypoint_4(Actor*);
 extern s32 func_8010C9B0(f32[3], u32);

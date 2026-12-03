@@ -10,9 +10,30 @@ void func_80800000_chdinoroargrill(Actor *arg0)
     func_8010A800(arg0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/roargrill/func_80800028_chdinoroargrill.s")
-
 extern u8 D_80800250_chdinoroargrill[];
+void _chdoor_entrypoint_0(Actor *);
+s32 func_80102F44(Actor *);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+s32 _chdoormake_entrypoint_3(Actor *, f32, f32, f32, s32, s32);
+void _chdoormake_entrypoint_8(Actor *, u32);
+s32 func_8010C710(Actor *);
+
+void func_80800028_chdinoroargrill(Actor *arg0) {
+    if (D_80800250_chdinoroargrill[(s32)((f32 *)arg0->actorData)[4]] == 0) {
+        if (func_80102F44(arg0) == 0) {
+            func_80101FDC(arg0, 3);
+            arg0->unk58 = 1.9f;
+            _capod_entrypoint_13(arg0->unk0, arg0->unk0, 0x4C, 0x810);
+            if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, arg0->scale * 170.0f, 0, -1) != 0) {
+                _chdoormake_entrypoint_8(arg0, 0xE);
+            }
+        }
+        _chdoor_entrypoint_0(arg0);
+    } else if (func_8010C710(arg0) >= 0xC5C11) {
+        ((f32 *)arg0->actorData)[4] = 0.0f;
+    }
+}
+
 
 s32 func_80800124_chdinoroargrill(Actor *arg0, s32 arg1, s32 arg2)
 {

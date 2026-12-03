@@ -66,7 +66,18 @@ void func_80800068_changlerbossflare(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/flare/func_80800154_changlerbossflare.s")
+void func_80800190_changlerbossflare(Actor *);
+
+s32 func_80800154_changlerbossflare(Actor *arg0, s32 arg1, f32 arg2) {
+    switch (arg1) {
+    case 0x40:
+        func_80800190_changlerbossflare(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800190_changlerbossflare(Actor* arg0)
 {
