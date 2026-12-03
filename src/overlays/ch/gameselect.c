@@ -1,4 +1,8 @@
+/* the header declares _gczoombox_entrypoint_2 with one parameter; func_80806FAC passes two */
+#define _gczoombox_entrypoint_2 _gczoombox_entrypoint_2_proto
 #include "ch/gameselect.h"
+#undef _gczoombox_entrypoint_2
+s32 _gczoombox_entrypoint_2();
 
 extern s32 D_8011A3F0;
 
@@ -754,7 +758,30 @@ void func_80802620_chgameselect(Actor* arg0)
     _gczoombox_entrypoint_0(arg0->actorData[4]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802640_chgameselect.s")
+#else
+// NONMATCHING: arg home stores in the other order (a2 before a1) and one redundant re-store of a1 to its home slot
+void func_80802640_chgameselect(s32 arg0, s32 arg1, s32 arg2)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (arg1 == actor->actorData[0]) {
+        return;
+    }
+    if (actor->actorData[6] != 0) {
+        _gldbstring_entrypoint_2(actor->actorData[0]);
+        actor->actorData[6] = 0;
+    }
+    actor->actorData[0] = arg1;
+    if (arg1) {
+        actor->actorData[6] = (u32)_gldbstring_entrypoint_0((u32*)actor->actorData[6], arg1);
+    }
+    actor->actorData[1] = -1;
+    _gczoombox_entrypoint_32(actor->actorData[4]);
+}
+#endif
 
 typedef struct {
     u8 pad0[0x1C];
@@ -1025,9 +1052,9 @@ void func_808036D8_chgameselect()
     _glsavegame_entrypoint_1();
 }
 
-void func_808036F8_chgameselect()
+s32 func_808036F8_chgameselect()
 {
-    _glsavegame_entrypoint_2();
+    return _glsavegame_entrypoint_2();
 }
 
 s32 func_80803718_chgameselect()
@@ -1035,7 +1062,27 @@ s32 func_80803718_chgameselect()
     return _glsavegame_entrypoint_3();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803738_chgameselect.s")
+#else
+// NONMATCHING: the final 1 is built with `li v0,1` in the delay slot; original sets `li v1,1` early and does `move v0,v1`
+s32 func_80803738_chgameselect(s32 arg0, s32* arg1, s32* arg2)
+{
+    u8* temp;
+
+    if (func_808036F8_chgameselect()) {
+        temp = _glsavegame_entrypoint_4(arg0);
+        *arg1 = func_800DB7C0(temp);
+        *arg2 = func_800D04A0((s32)temp, 1);
+        if (*arg1 < 0) {
+            return 0;
+        } else {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808037C0_chgameselect.s")
 
@@ -1104,7 +1151,25 @@ void func_80803A88_chgameselect(void)
     _gcstatusDll_entrypoint_7(3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803AB0_chgameselect.s")
+void func_80803AB0_chgameselect(void)
+{
+    s32 i;
+
+    switch (_gcstatusDll_entrypoint_14()) {
+    case 4:
+        break;
+    case 5:
+        for (i = 0; i < 4; i++) {
+            _gcstatusDll_entrypoint_6(i, (_gcstatusDll_entrypoint_15() == i) ? 5 : 4);
+        }
+        break;
+    case 6:
+        return;
+    default:
+        func_80803940_chgameselect();
+        break;
+    }
+}
 
 void func_800AA1A0(void);
 
@@ -1255,7 +1320,20 @@ s32 func_80803E40_chgameselect(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803E94_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803F90_chgameselect.s")
+void func_80803F90_chgameselect(char* arg0, s32 arg1, GameSelectPair* arg2)
+{
+    s32 i;
+    u32* text;
+
+    string_setNull(arg0);
+    for (i = 0; i < arg1; i++) {
+        text = _gldbstring_entrypoint_0(0, arg2[i].unk0);
+        if (text != 0) {
+            string_concat(arg0, _gldbstring_entrypoint_1(text, arg2[i].unk2));
+        }
+        _gldbstring_entrypoint_2(arg2[i].unk0);
+    }
+}
 
 extern u32 D_808083C8_chgameselect;
 
@@ -1900,7 +1978,16 @@ ActorData* chgameselect_entrypoint_6()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806D98_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806FAC_chgameselect.s")
+void func_80806FAC_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32* data;
+    s32 i;
+
+    data = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < arg0->unk6C_0; i++) {
+        _gczoombox_entrypoint_2(data[i], arg1);
+    }
+}
 
 void func_80807030_chgameselect(Actor* arg0)
 {

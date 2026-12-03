@@ -10,7 +10,10 @@ typedef struct {
     s16 mapValue;
     u8 unk12;
     s8 entranceIndex;
-    s32 unk14;
+    u8 unk14;
+    u8 unk15;
+    u8 unk16;
+    u8 unk17;
     s8 unk18;
     s8 unk19;
     u8 unk1A;
@@ -201,9 +204,121 @@ void func_800A7584(s32 arg0, s32 arg1)
     D_80127630.unk1B = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A759C.s")
+extern s16 D_80127632;
+extern u8 D_80127647;
+extern f32 D_8012763C;
+void func_800C9B84(void);
+void func_800C0920(void);
+void func_800A9AF8(void);
+void func_800EA148(s32);
+void func_800C08F8(void);
+void func_800A9998(void);
+void func_800C9598(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A76F4.s")
+void func_800A759C(s32 arg0, s32 arg1)
+{
+    s32 prev;
+
+    prev = D_80127632;
+    if ((D_80127632 == 3 && arg0 != 4) || (D_80127632 == 4 && arg0 != 3)) {
+        func_800C9B84();
+    }
+    if (D_80127632 == 4 && arg0 != 4) {
+        func_800C0920();
+    }
+    if (D_80127632 == 5) {
+        func_800A9AF8();
+    }
+    D_80127632 = arg0;
+    switch (D_80127632) {
+    case 2:
+        func_800EA148(3);
+        break;
+    case 5:
+        func_800A9998();
+    case 3:
+        if (prev != 4) {
+            func_800EA148(2);
+        }
+        if (arg1 != 0 && D_80127647 == 0) {
+            func_800C9598();
+        }
+        D_8012763C = 0.0f;
+        break;
+    case 4:
+        func_800EA334(0);
+        func_8001608C();
+        func_800C08F8();
+        break;
+    }
+}
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+    f32 unkC;
+    s16 unk10;
+    u8 unk12;
+    u8 unk13;
+    u8 unk14;
+    u8 unk15;
+    u8 unk16;
+    u8 unk17;
+    u8 unk18;
+    u8 unk19;
+    u8 unk1A;
+    u8 unk1B;
+    u8 unk1C;
+} D_80127630_flat;
+
+#define F76F4 ((D_80127630_flat *)&D_80127630)
+
+void func_800A76F4(s32 arg0)
+{
+    s32 b16;
+    s32 b15;
+    s32 b14;
+    s32 s10;
+    s32 b13;
+    s32 s0;
+
+    func_800FB968();
+    _glintrosyncDll_entrypoint_0(F76F4->unk10);
+    func_8001A2B0();
+    b16 = F76F4->unk16;
+    b15 = F76F4->unk15;
+    b14 = F76F4->unk14;
+    s10 = F76F4->unk10;
+    b13 = F76F4->unk13;
+    s0 = F76F4->unk0;
+    F76F4->unk16 = 0;
+    F76F4->unk15 = 0;
+    F76F4->unk14 = 0;
+    F76F4->unk10 = 0;
+    F76F4->unk13 = 0;
+    func_800A759C(2, 0);
+    F76F4->unk1C = arg0;
+    func_800A5CF0(0);
+    if ((func_800DA9E4(0x647, 0) == 0) ||
+        (_gcsectionDll_entrypoint_4(F76F4->unk10) == D_8012762C)) {
+        if (flag_getValue(0x650) == 0) {
+            _cosectionstor_entrypoint_3(map_getCurrent());
+        }
+    }
+    func_800A7380(1);
+    func_800A72A4(s10, b13, b15, b16);
+    func_800A5CF0(1);
+    func_800A5C94();
+    func_80081724();
+    _glintrosyncDll_entrypoint_1();
+    F76F4->unk0 = s0;
+    F76F4->unk1C = 2;
+    func_800A759C(arg0, b14);
+    func_80015768();
+}
 
 void func_800A7840(s32 arg0)
 {
@@ -352,7 +467,75 @@ void func_800A7B24(void)
     _glcutDll_entrypoint_2();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7BB8.s")
+#else
+// NONMATCHING: only the order of the first two stores differs (original sb unk12 before sh mapValue)
+void func_800DA238(void);
+void func_800DA268(void);
+void _glglobaldata_entrypoint_0(void);
+void _glglobalsettings_entrypoint_1(void);
+void _glgamedata_entrypoint_0(void);
+void func_800D3970(void);
+void func_800E4278(void);
+void func_800A861C(void);
+void func_800C2A08(void);
+void func_800FB808(void);
+void _glcutDll_entrypoint_3(void);
+void func_800CA098(void);
+void func_800D34A0(void);
+void func_800B5DD4(void);
+void func_800133A0(void);
+void func_800DF38C(void);
+void func_8008B610(void);
+void func_8001A290(void);
+void func_800D8F84(void);
+void _gsattract_entrypoint_4(void);
+void func_800D8FA0(s32);
+
+void func_800A7BB8(s32 arg0)
+{
+    func_800A5CF0(1);
+    D_80127630.mapValue = D_80127630.unk14 = D_80127630.unk17 = D_80127630.unk15 = D_80127630.unk16 = D_80127630.unk12 = 0;
+    D_80127630.entranceIndex = 0;
+    D_80127630.unk1A = 0;
+    D_80127630.unk1B = 0;
+    D_80127630.unk4 = 0;
+    func_800A8240();
+    func_800DA238();
+    func_800DA268();
+    _glglobaldata_entrypoint_0();
+    _glglobalsettings_entrypoint_1();
+    _glgamedata_entrypoint_0();
+    func_800D3970();
+    func_800E4278();
+    func_800A861C();
+    func_800C2A08();
+    func_800FB808();
+    _glcutDll_entrypoint_3();
+    func_800CA098();
+    func_800D34A0();
+    func_800B5DD4();
+    func_800133A0();
+    func_800DF38C();
+    func_8008B610();
+    rand_setInitSeed();
+    func_8001A290();
+    func_800D8F84();
+    _gsattract_entrypoint_4();
+    func_800EBB5C();
+    _gcgame_entrypoint_0(0);
+    D_80127630.unk2 = 2;
+    D_80127630.unk8 = 0.0f;
+    func_800D8FA0(0);
+    _gclevel_entrypoint_0(arg0, 0);
+    _gcsectionDll_entrypoint_0(arg0, 0);
+    func_800A71E0();
+    func_800A72A4(arg0, 0, 0, 0);
+    D_80127630.unk0 = 0;
+    func_800A759C(3, 1);
+}
+#endif
 
 void func_800D8FA0(s32);
 s32 func_80014F4C(void);
@@ -604,7 +787,38 @@ int func_800A8264(void) {
     return D_80127630.unk12 != 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8278.s")
+extern s32 D_8011A3F8[];
+extern s32 D_8011A418;
+void func_80015E80(s32, s32*);
+void func_80015F28(s32, s32*);
+void func_80015FFC(s32, s32*);
+s32 func_80015F84(s32);
+
+void func_800A8278(void)
+{
+    s32 idx;
+    s32 i;
+    s32 buf[14];
+
+    D_8011A3F4--;
+    func_80015E80(0, buf);
+    func_80015F28(0, &buf[6]);
+    func_80015FFC(0, &buf[9]);
+    buf[13] = func_80015F84(0);
+    idx = D_8011A3F8[D_8011A418];
+    if (buf[idx] == 1) {
+        D_8011A418++;
+    }
+    for (i = 0; i < 14; i++) {
+        if (i != idx && buf[i] == 1) {
+            D_8011A418 = 0;
+            break;
+        }
+    }
+    if (D_8011A3F8[D_8011A418] == -1) {
+        D_8011A3F0 = 1;
+    }
+}
 
 extern s32 D_80127670;
 
@@ -928,7 +1142,30 @@ void func_800A8BA8(Gfx** arg0, s32 arg1)
     func_800E7E70(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8BD4.s")
+#define P8BD4 ((D_80127670_s *)&D_80127670)
+
+void func_800C5668(s32, s32);
+
+s32 func_800A8BD4(s32 arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 >= 0) {
+        P8BD4->unk4 = arg1 - 1;
+    }
+    if (P8BD4->unk4 >= 0 && D_80127688[P8BD4->unk4].unk4 != NULL) {
+        func_800C5668(P8BD4->unk4, arg0);
+    }
+    for (P8BD4->unk4++; P8BD4->unk4 < 4; P8BD4->unk4++) {
+        if (D_80127688[P8BD4->unk4].unk0 != 0) {
+            break;
+        }
+    }
+    if (P8BD4->unk4 >= 4) {
+        return 0;
+    }
+    func_800A89BC(P8BD4->unk4);
+    func_800A8B24(arg0, arg2);
+    return 1;
+}
 
 void func_800A8CCC(s32 arg0, s32 arg1)
 {
