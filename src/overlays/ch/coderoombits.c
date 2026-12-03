@@ -32,7 +32,34 @@ void func_8080000C_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080091C_chcoderoombits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800998_chcoderoombits.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 pad8[2];
+    u8 unkA;
+    u8 padB;
+    s32 unkC;
+} ChCodeRoomBitsNode;
+
+extern ChCodeRoomBitsNode D_808011F4_chcoderoombits;
+
+void func_80800998_chcoderoombits(Actor *arg0)
+{
+    ChCodeRoomBitsNode *p;
+    s16 *a0;
+
+    a0 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    p = &D_808011F4_chcoderoombits;
+    if (p->unk0) {
+        do {
+            if (!p->unkA) {
+                *a0 = 0;
+            }
+            p = (ChCodeRoomBitsNode *)((u8 *)p + 0xC);
+            a0++;
+        } while (p->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_1.s")
 
