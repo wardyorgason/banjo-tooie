@@ -1,7 +1,28 @@
 #include "common.h"
 #include "core2/1EC3810.h"
+#include "core2/1EB3750.h"
+#include "core2/1EA78C0.h"
+#include "core2/1ED4E30.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EE5DF0.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waterfall/grill/func_80800000_chwaterfallgrill.s")
+void _chdoor_entrypoint_0(Actor*);
+
+void func_80800000_chwaterfallgrill(Actor* arg0)
+{
+    _chdoor_entrypoint_0(arg0);
+    if (arg0->unk70_10 == 4)
+    {
+        if (func_8010CB0C((f32*)((u8*)arg0 + 0x18), 0xB4, 0xC8, -0x15E) != 0)
+        {
+            flag_setValueTrue(0x503);
+            func_800CE928(0, 0, 0);
+            func_800CE88C(0, 0);
+            func_800FC660(0x10);
+            func_80103110(arg0, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waterfall/grill/func_8080008C_chwaterfallgrill.s")
 
