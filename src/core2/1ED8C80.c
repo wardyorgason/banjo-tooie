@@ -51,7 +51,41 @@ void func_800FF44C(void)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FF4A4.s")
+void func_8010381C(Actor*);
+void func_80103938(Actor*);
+void* func_80105494(Actor*);
+void func_80105634(Actor*);
+void func_80104328(Actor*);
+void func_80104504(Actor*);
+void func_80106EE0(Actor*);
+void func_800D8808(s32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+
+void func_800FF4A4(Actor* arg0)
+{
+	Unk80132ED0* temp_s0;
+	void* temp_v0;
+	s32 i;
+
+	temp_s0 = arg0->unk0;
+	func_8010381C(arg0);
+	func_80103938(arg0);
+	if (*(u32*)((u8*)arg0 + 0x7C) & 0xFFF)
+	{
+		temp_v0 = func_80105494(arg0);
+		func_800D8808(((u32)*(s32*)((u8*)temp_v0 + 0x24) << 23) >> 29);
+		func_80105634(arg0);
+	}
+	*(u16*)((u8*)temp_s0 + 0x24) = *(u16*)((u8*)temp_s0 + 0x24) & 0x3F;
+	func_80104328(arg0);
+	_subaddieaudioloop_entrypoint_2(arg0);
+	func_80104504(arg0);
+	func_80106EE0(arg0);
+	for (i = 0; i != 3; i++)
+	{
+		func_80100074(arg0, i, 0);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FF564.s")
 
@@ -199,10 +233,32 @@ void actor_mark_delete(Actor* actor)
 	actor->unk74_24 = actor->unk7A_2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFB74.s")
+void func_800FFA3C(Actor*);
+
+void func_800FFB74(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	if (D_80135A50 > 0)
+	{
+		actor = actorList_getLast(&actorIterator);
+		while (actor != NULL)
+		{
+			if (actor->unk64_17)
+			{
+				func_800FFA3C(actor);
+			}
+			actor = actorList_getNext(&actorIterator);
+		}
+		D_80135A50 = 0;
+	}
+}
 
 void func_800FFBE4(void) {
 }
+
+void func_800FFC3C(void);
 
 void func_800FFBEC()
 {
@@ -218,13 +274,127 @@ void func_800FFC14()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFC3C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFC90.s")
+typedef struct {
+    u8 pad[0x71];
+    u8 unk71_7 : 1;
+    u8 unk71_6 : 1;
+    u8 unk71_5 : 1;
+    u8 unk71_4 : 1;
+    u8 unk71_3 : 1;
+    u8 unk71_2 : 1;
+    u8 unk71_1 : 1;
+    u8 unk71_0 : 1;
+} ActorByte71;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFD10.s")
+void func_800FFC90(void)
+{
+	Actor* actor;
+	s32 actorIterator;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFDBC.s")
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		if (actor->unk7C_12 && ((*(u8*)((u8*)actor + 0x70) & 1) != 0))
+		{
+			((ActorByte71*)actor)->unk71_7 ^= 1;
+		}
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFE08.s")
+extern s32 D_80124390;
+void func_8010381C(Actor*);
+s32 func_80103AC0(Actor*);
+Actor* func_80106920(s32*);
+
+void func_800FFD10(s32 arg0)
+{
+	s32 count;
+	Actor* actor;
+
+	if (arg0 == 1)
+	{
+		count = 10;
+	}
+	else
+	{
+		count = actorList_getSize();
+	}
+	actor = func_801068A8(&D_80124390);
+	if (actor != NULL && count > 0)
+	{
+		do
+		{
+			if (actor->unk70_3)
+			{
+				if (func_80103AC0(actor) == 0)
+				{
+					func_8010381C(actor);
+				}
+			}
+			actor = func_80106920(&D_80124390);
+			count--;
+		} while (actor != NULL && count > 0);
+	}
+}
+
+void func_800FFDBC(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		func_8010381C(actor);
+		actor = actorList_getNext(&actorIterator);
+	}
+}
+
+extern s32 D_80124394;
+void func_801043A0(void);
+void func_8010545C(void);
+void func_80105CD0(void);
+void func_80106A60(void);
+void func_80106E50(void);
+void func_80107C10(void);
+
+void func_800FFE08(void)
+{
+	s32 i;
+	Unk80132ED0* temp_s0;
+	s32 limit;
+	Actor* actor;
+
+	i = 0;
+	actor = func_801068A8(&D_80124394);
+	limit = 8;
+	if (actor != NULL)
+	{
+		do
+		{
+			temp_s0 = actor->unk0;
+			if (temp_s0->unk4 != 0)
+			{
+				temp_s0->unk4 = (u32)func_800DC060((UNKfunc_800DBEB0_ARG0*)temp_s0->unk4);
+			}
+			actor = func_80106920(&D_80124394);
+			i++;
+			if (actor == NULL)
+			{
+				break;
+			}
+		} while (i != limit);
+	}
+	actorList_defrag();
+	func_801041C8();
+	func_801043A0();
+	func_8010545C();
+	func_80105CD0();
+	func_80106A60();
+	func_80106E50();
+	func_80107C10();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFECC.s")
 
@@ -243,11 +413,33 @@ void* actor_getAdditionalMem(Actor* actor, u32 arg1)
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801000D8.s")
+s32 func_801000D8(Actor* a0, s32 a1, s32 a2)
+{
+    if (actor_getAdditionalMem(a0, a1) == 0)
+    {
+        func_80100074(a0, a1, a2);
+    }
+    return (s32)actor_getAdditionalMem(a0, a1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100120.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801001D8.s")
+void func_800FFB74(void);
+
+void func_801001D8(void)
+{
+	s32 actorIterator;
+	Actor* actor;
+
+	func_8010D1E8();
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		func_80100120(actor);
+		actor = actorList_getNext(&actorIterator);
+	}
+	func_800FFB74();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100230.s")
 
