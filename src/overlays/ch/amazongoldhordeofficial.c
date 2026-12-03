@@ -64,7 +64,38 @@ s32 func_80800C60_chamazongoldhordeofficial(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800CD8_chamazongoldhordeofficial.s")
+void _susubgame_entrypoint_4(Actor *, void *);
+void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+void flag_setValueTrue(GameFlag);
+void _glcutDll_entrypoint_6(u32, u32);
+void func_80800E18_chamazongoldhordeofficial(Actor *);
+
+void func_80800CD8_chamazongoldhordeofficial(Actor *arg0, s32 arg1, s32 arg2)
+{
+    void *p;
+
+    switch (arg1) {
+    case 0xF2D:
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, (u8 *)p + 0x6C);
+        collectable_spawnItem(5, 1, NULL, 1, NULL);
+        _capod_entrypoint_13(arg0->unk0, NULL, 4, 0x2830);
+        break;
+    case 0xF0D:
+    case 0xF59:
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, (u8 *)p + 0x6C);
+        flag_setValueTrue(0x59C);
+        _glcutDll_entrypoint_6(0xB8, 0xD);
+        break;
+    case 0xF2E:
+        break;
+    default:
+        func_80800E18_chamazongoldhordeofficial(arg0);
+        break;
+    }
+}
 
 s32 rand_iBounded(s32, s32);
 void *actor_getAdditionalMem(Actor *, u32);
