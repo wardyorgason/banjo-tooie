@@ -18,6 +18,7 @@ void func_808024BC_chinflatableboss(Actor *arg0);
 void func_80802A9C_chinflatableboss(Actor *arg0);
 void func_80802A00_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2);
 void func_80801EA0_chinflatableboss(Actor *arg0);
+void _subaddieDll_entrypoint_12(u8 *, s16 *);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -62,7 +63,29 @@ void func_80800408_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801554_chinflatableboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080183C_chinflatableboss.s")
+#else
+// NONMATCHING: register names only (mem in a2 vs v1), same instructions otherwise
+void func_8080183C_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    s16 sp28[2];
+    u8 t;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    t = mem[0x494] ^ 1;
+    mem[0x494] = t;
+    _subaddieDll_entrypoint_12(t ? mem : mem + 8, sp28);
+    *(f32 *)(mem + 0x10) = sp28[0];
+    *(f32 *)(mem + 0x14) = arg0->position[1];
+    *(f32 *)(mem + 0x18) = sp28[1];
+    *(f32 *)((u8 *)arg0 + 0x18) = rand_fBounded(0.0f, 1000.0f);
+    *(f32 *)((u8 *)arg0 + 0x1C) = arg0->position[1];
+    *(f32 *)((u8 *)arg0 + 0x20) = rand_fBounded(0.0f, 1000.0f);
+    mem[0x497] = 1;
+}
+#endif
 
 void *actor_getAdditionalMem(Actor *, u32);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
