@@ -182,7 +182,22 @@ void cheggsplode_entrypoint_2(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_808006F0_cheggsplode.s")
+#else
+// NONMATCHING: register choice, order and one stack slot differ; same operations
+void func_808006F0_cheggsplode(Actor* arg0)
+{
+    s32 id;
+    s32 type;
+
+    id = func_800B53A4(6);
+    type = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    func_800BA670((unkStruct800BA198*)id, (type == 3) ? 0x875 : 0x9B1);
+    func_800BABB8(id, (f32*)((u8*)arg0 + 4), (f32*)((u8*)arg0 + 4), 0.25f, D_808009E8_cheggsplode);
+    func_800BA22C(id, 6);
+}
+#endif
 
 void func_80800778_cheggsplode(Actor* arg0, s32 arg1)
 {
