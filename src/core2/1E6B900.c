@@ -869,7 +869,25 @@ void func_80094370(PlayerState* arg0)
     func_800946C4(arg0,0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094390.s")
+void func_80094390(PlayerState* arg0)
+{
+    if (func_800C954C() == 0)
+    {
+        if (func_800F6774(arg0->unk184) != 0)
+        {
+            if (_batimer_decrement(arg0, 0xD) != 0)
+            {
+                func_8009E9F0(0.0f);
+                func_80094430(arg0, 0.0f);
+                event_sendToActorsOfType(0x1CD, 0x76, 0);
+            }
+        }
+    }
+    if (func_800C0638() == 0)
+    {
+        func_800D2498(0x105, (s32)_batimer_get(arg0, 0xD), 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094430.s")
 
