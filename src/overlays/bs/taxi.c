@@ -1,11 +1,39 @@
 #include "bs/taxi.h"
 #include "ba/anim.h"
+#include "ba/backpack.h"
+#include "ba/input.h"
+#include "ba/key.h"
+#include "ba/move/hover.h"
+#include "ba/packctrl.h"
 #include "ba/physics.h"
 #include "ba/roll.h"
 #include "ba/stick.h"
+#include "ba/yaw.h"
 #include "core2/1E75710.h"
+#include "core2/1E75920.h"
+#include "core2/1E76CC0.h"
+#include "core2/1E77A20.h"
 #include "core2/1E78BF0.h"
+#include "core2/1E79FD0.h"
 #include "core2/1ECA640.h"
+#include "core2/1EC8070.h"
+
+void _bapackctrl_entrypoint_4(PlayerState* self, f32* arg1);
+void func_800CB598(s32 arg0, s32 arg1, s32 arg2);
+void func_800909CC(PlayerState* self);
+
+void func_80800064_bstaxi(PlayerState* self, s32 arg1);
+void func_80800420_bstaxi(PlayerState* self);
+void func_80800524_bstaxi(PlayerState* self);
+void func_80800A18_bstaxi(PlayerState* self, s32 arg1);
+void func_80801600_bstaxi(PlayerState* self, s32 arg1);
+void bstaxi_entrypoint_0(PlayerState* self);
+void bstaxi_entrypoint_1(PlayerState* self);
+void bstaxi_entrypoint_3(PlayerState* self);
+void bstaxi_entrypoint_8(PlayerState* self);
+void bstaxi_entrypoint_20(PlayerState* self);
+void bstaxi_entrypoint_28(PlayerState* self);
+void bstaxi_entrypoint_33(PlayerState* self);
 
 void func_80800000_bstaxi(PlayerState* self)
 {
@@ -22,7 +50,15 @@ void func_80800000_bstaxi(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_1.s")
+void bstaxi_entrypoint_1(PlayerState* self)
+{
+    if (func_8009E77C(self, 0xE) == 0) {
+        bastick_pushZone(self);
+        bastick_setZoneMax(self, 0, 0.12f);
+        bastick_setZoneMax(self, 1, 1.0f);
+        func_8009E4AC(self);
+    }
+}
 
 void bstaxi_entrypoint_2(PlayerState* self)
 {
