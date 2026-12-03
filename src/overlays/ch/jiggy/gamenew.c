@@ -31,7 +31,42 @@ s32 func_8080000C_chjiggygamenew(Unk80132ED0 *arg0)
     return func_80106790(arg0)->actorData[2];
 }
 
+void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800030_chjiggygamenew.s")
+#else
+// NONMATCHING: extra addu of the item pointer, spill at sp+0x18 not sp+0x1C, 0x208 folded into 0x1F4 in the second half
+s32 func_80800030_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
+{
+    Actor *actor;
+    u8 *mem;
+    s8 *p;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (arg1 < 0x14) {
+        p = (s8 *)mem + arg1;
+        if (*(u16 *)(mem + p[0x1F4] * 24 + 4) == 0x6B54 || *(u16 *)(mem + p[0x1F4] * 24 + 4) == 0xC) {
+            *(f32 *)(mem + p[0x1F4] * 24 + 8) = 0.0f;
+            func_808007E4_chjiggygamenew((ChJiggyGameNewEntry *)mem, 0x78, p[0x1F4]);
+            actor->actorData[3] = p[0x1F4];
+            p[0x1F4] = -1;
+            return 1;
+        }
+        return 0;
+    }
+    p = (s8 *)mem + (arg1 - 0x14);
+    if (p[0x208] == -1) {
+        return 0;
+    }
+    *(f32 *)(mem + p[0x208] * 24 + 8) = 0.0f;
+    func_808007E4_chjiggygamenew((ChJiggyGameNewEntry *)mem, 0xF54, p[0x208]);
+    actor->actorData[3] = p[0x208];
+    p[0x208] = -1;
+    return 2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800158_chjiggygamenew.s")
 
