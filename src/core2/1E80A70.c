@@ -53,7 +53,19 @@ GraphicsBuffers* graphics_getGraphicsBuffer()
     return &D_80127658;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A718C.s")
+void func_800E3BFC(f32, f32, f32);
+void func_800E3C58(f32, f32, f32);
+void func_800E3900(f32);
+void func_800E3CE8(void);
+extern f32 D_801255F0;
+
+void func_800A718C(void)
+{
+    func_800E3BFC(0.0f, 0.0f, 0.0f);
+    func_800E3C58(-30.0f, 30.0f, 0.0f);
+    func_800E3900(D_801255F0);
+    func_800E3CE8();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A71E0.s")
 
@@ -120,7 +132,14 @@ void func_800A7A5C(void)
 {
     D_80127630.unk18 = 1;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7A6C.s")
+void func_800A7A6C(s32 arg0, s32 arg1)
+{
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk16 = 0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk15 = ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk18;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk10 = arg0;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk13 = arg1;
+    ((D_80127630_local *)((u8 *)&D_80127630 + 0x10))->unk18 = 0;
+}
 
 void func_800A7A90(s32 arg0)
 {
@@ -410,9 +429,76 @@ int func_800A8264(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8278.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8380.s")
+extern s32 D_80127670;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8424.s")
+s32 func_800A8380(s32 arg0)
+{
+    s32 var_v1;
+
+    if ((&D_80127670)[2] == 0)
+    {
+        var_v1 = 1;
+    }
+    else
+    {
+        var_v1 = 7;
+    }
+    switch ((&D_80127670)[0])
+    {
+    case 2:
+        return var_v1 + arg0;
+    case 3:
+        if (var_v1 == 1)
+        {
+            return (arg0 != 0) ? arg0 + 4 : var_v1;
+        }
+        return (arg0 != 0) ? (arg0 << 1) + 2 : var_v1;
+    case 4:
+        return arg0 + 3;
+    }
+    return 0;
+}
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} unk_D_8011A420;
+extern unk_D_8011A420 D_8011A420[];
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    u32 unkC;
+    u32 unk10;
+} D_80127670_s;
+
+void func_800A8424(s32 arg0, s32* arg1, s32* arg2, s32* arg3, s32* arg4)
+{
+    unk_D_8011A420* tbl = &D_8011A420[arg0];
+
+    *arg1 = tbl->unk0 * ((D_80127670_s*)&D_80127670)->unkC;
+    if (tbl->unk0 == 1)
+    {
+        *arg1 += 1;
+    }
+    *arg2 = tbl->unk2 * ((D_80127670_s*)&D_80127670)->unk10;
+    if (tbl->unk2 != 0)
+    {
+        *arg2 += 1;
+    }
+    *arg3 = tbl->unk4 * ((D_80127670_s*)&D_80127670)->unkC;
+    if (tbl->unk4 == 1)
+    {
+        *arg3 -= 1;
+    }
+    *arg4 = tbl->unk6 * ((D_80127670_s*)&D_80127670)->unk10;
+    if (tbl->unk6 == 1)
+    {
+        *arg4 -= 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A84EC.s")
 

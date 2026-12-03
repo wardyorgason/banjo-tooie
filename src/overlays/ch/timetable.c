@@ -29,7 +29,12 @@ extern TimetableEntry D_8080080C_chtimetable[];
 s32 func_808000B0_chtimetable(s32);
 void func_80800000_chtimetable(Actor*, s32, f32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800000_chtimetable.s")
+void func_80800000_chtimetable(Actor* arg0, s32 arg1, f32* arg2)
+{
+    _gspropctrl_entrypoint_11(_gccubesearch_entrypoint_1(arg1 + 0x51F, arg0->position), arg2);
+    arg2[2] = -1100.0f;
+    arg2[1] = -50.0f;
+}
 
 void func_80800058_chtimetable(Actor* arg0)
 {
@@ -38,8 +43,46 @@ void func_80800058_chtimetable(Actor* arg0)
     func_80800000_chtimetable(arg0, 1, (f32*)((u8*)arg0 + 0x18));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_808000B0_chtimetable.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_8080016C_chtimetable.s")
+s32 func_808000B0_chtimetable(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; i < 11; i++)
+    {
+        if (arg0 == D_80800730_chtimetable[i].unk0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+s32 func_8080016C_chtimetable(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 idx;
+
+    if (!flag_getValue(0x86))
+    {
+        return 0;
+    }
+    if (arg2 == 0x12A && !flag_getValue(0x171))
+    {
+        return 0;
+    }
+    idx = func_808000B0_chtimetable(arg2);
+    if (D_80800730_chtimetable[idx].unk10 != -1)
+    {
+        if (!flag_getValue(D_80800730_chtimetable[idx].unk10))
+        {
+            return 0;
+        }
+    }
+    if (flag_getValue(D_80800730_chtimetable[idx].unk4))
+    {
+        return 0;
+    }
+    return 1;
+}
 
 void _glcutDll_entrypoint_22(u32 arg0);
 
@@ -59,9 +102,53 @@ s32 func_808002D4_chtimetable(s32 arg0)
     return D_80800738_chtimetable[func_808000B0_chtimetable(arg0)].unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800308_chtimetable.s")
+s32 func_80800308_chtimetable(void)
+{
+    s32 i;
 
+    for (i = 0; i < 11; i++)
+    {
+        if (flag_getValue(D_80800730_chtimetable[i].unk4))
+        {
+            return D_80800730_chtimetable[i].unk0;
+        }
+    }
+    return -1;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800364_chtimetable.s")
+#else
+// NONMATCHING: bne operands swapped (bne v0,a0 instead of bne a0,v0) in the map_getCurrent compare
+s32 func_80800364_chtimetable(Actor* arg0, s32 arg1, u32 arg2)
+{
+    s32 idx;
+
+    arg2 |= 6;
+    if (arg1 == 0)
+    {
+        if (flag_getValue(0x95))
+        {
+            idx = func_80800308_chtimetable();
+            if (idx == (s32)map_getCurrent())
+            {
+                arg1 = 0xCF4;
+            }
+            else
+            {
+                arg1 = func_808002D4_chtimetable(idx);
+            }
+        }
+        else
+        {
+            arg1 = 0xCF3;
+        }
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x42);
+    arg0->unk74_30 = 1;
+    return 1;
+}
+#endif
 
 void func_80800404_chtimetable(Actor* arg0)
 {

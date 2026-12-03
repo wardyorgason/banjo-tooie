@@ -87,7 +87,44 @@ void func_800FF4A4(Actor* arg0)
 	}
 }
 
+extern s32 D_80127194;
+void func_80101238(s32, s32);
+void func_800EBFF4(Unk80132ED0*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FF564.s")
+#else
+// NONMATCHING: scheduling only, sw zero,0(s0) goes before move a0,s1 instead of into the getNext delay slot
+void func_800FF564(void)
+{
+	s32 actorIterator;
+	Actor* actor;
+
+	func_80101238(0x93, 0);
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		func_800FF3EC(actor);
+		func_800FF4A4(actor);
+		if (actor->unk0 != NULL)
+		{
+			func_800EBFF4(actor->unk0);
+		}
+		actor->unk0 = NULL;
+		actor = actorList_getNext(&actorIterator);
+	}
+	D_80135A50 = 0;
+	D_80127194 = 0;
+	func_801041A0();
+	func_80104378();
+	func_80105438();
+	func_80105C48();
+	actorList_free();
+	func_80106A28();
+	func_80106E18();
+	func_8010DF98();
+}
+#endif
 
 void func_800FF62C(void)
 {
@@ -272,7 +309,18 @@ void func_800FFC14()
     func_8010DEFC();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFC3C.s")
+void func_800FFC3C(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		actor->unk7C_12 = 0;
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
 typedef struct {
     u8 pad[0x71];
@@ -422,7 +470,35 @@ s32 func_801000D8(Actor* a0, s32 a1, s32 a2)
     return (s32)actor_getAdditionalMem(a0, a1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100120.s")
+void func_80100120(Actor* arg0)
+{
+	void (*fn)(Actor*);
+	ActorData* data;
+
+	if (arg0->unk74_21)
+	{
+		return;
+	}
+	data = actor_getActorData(arg0);
+	fn = data->unk34_func;
+	if (fn != NULL)
+	{
+		if (arg0->unk70_3)
+		{
+			if (func_80102F74(arg0, 0x80080000) != 0)
+			{
+				func_8010381C(arg0);
+			}
+		}
+		fn(arg0);
+		if (arg0->unk64_17)
+		{
+			arg0->unk7C_15 = 1;
+			arg0->unk7C_14 = 0;
+		}
+	}
+	arg0->unk74_21 = 1;
+}
 
 void func_800FFB74(void);
 
@@ -441,9 +517,44 @@ void func_801001D8(void)
 	func_800FFB74();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100230.s")
+s32 func_80100230(Actor* actor, f32* arg1)
+{
+	if (!actor->unk7C_14)
+	{
+		return 0;
+	}
+	if (!actor->unk7C)
+	{
+		return 1;
+	}
+	return ml_vec3f_distance_sq(arg1, actor->position) > (f32)(actor->unk7C * actor->unk7C);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801002C0.s")
+void _suautobaddies_entrypoint_1(void);
+
+void func_801002C0(void)
+{
+	s32 actorIterator;
+	Actor* actor;
+	f32 sp2C[3];
+
+	func_801001D8();
+	_suautobaddies_entrypoint_1();
+	func_800FFB74();
+	character_getCoords(character_getActiveIndex(), sp2C);
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		if (func_80100230(actor, sp2C) != 0)
+		{
+			if (func_80081D34(actor->pointerToSyscallEntry) != 0)
+			{
+				func_800819B4((Syscall*)actor->pointerToSyscallEntry);
+			}
+		}
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
 ActorData* actor_getActorData(Actor* arg0)
 {

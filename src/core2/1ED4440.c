@@ -66,13 +66,77 @@ typedef struct {
     /* 0x8 */ f32 unk8;
 } Unk1ED4440_Vec;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FACA0.s")
+typedef struct {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ s32 unk8;
+} Unk1ED4440_B;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAD68.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FACA0.s")
+#else
+// NONMATCHING: arg0 is kept in s0 (frame 0x48) instead of being reloaded from its home slot (frame 0x40)
+void func_800FACA0(Unk1ED4440_B *arg0, f32 arg1, s32 arg2) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp28, (f32 *)arg0);
+    ml_vec3f_copy(sp1C, (f32 *)arg0);
+    sp28[1] += 100.0f;
+    sp1C[1] -= 500.0f;
+    if (func_800C6A7C(sp28, sp1C, sp34, arg2) != 0) {
+        if (!(sp34[1] < 0.0f) || (arg0->unk8 << 15) < 0) {
+            if (arg0->unk4 < sp1C[1]) {
+                arg0->unk4 = sp1C[1];
+            }
+        }
+    }
+}
+#endif
+
+void func_800FACA0(Unk1ED4440_B *arg0, f32 arg1, s32 arg2);
+
+void func_800FAD68(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 ret;
+    f32 scale;
+
+    ml_vec3f_assign_value(sp28, arg0[0], arg0[1] + arg2, arg0[2]);
+    ret = func_800C6C94(sp28, arg1, sp34, arg4);
+    if (ret != 0) {
+        scale = 1.3f;
+        arg0[0] += scale * sp34[0];
+        arg0[1] += scale * sp34[1];
+        arg0[2] += scale * sp34[2];
+        if (arg3 != 0) {
+            func_800FACA0((Unk1ED4440_B *)arg0, arg2 + arg1, arg4);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAE44.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAF78.s")
+f32 ml_vec3f_dot_product(f32 *a, f32 *b);
+
+void func_800FAF78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 scale;
+
+    ml_getdiff_vec3f(sp3C, arg1, arg0);
+    ml_getdiff_vec3f(sp30, arg3, arg2);
+    ml_getdiff_vec3f(sp24, sp3C, sp30);
+    scale = -ml_vec3f_dot_product(arg4, sp24);
+    if (scale < 5.0f) {
+        scale = 5.0f;
+    }
+    arg1[0] += scale * arg4[0];
+    arg1[1] += scale * arg4[1];
+    arg1[2] += scale * arg4[2];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB040.s")
 
@@ -149,7 +213,20 @@ s32 func_800FB3C0(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     return func_800C6B78(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB434.s")
+s32 func_800FB434(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    s32 ret;
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 pad;
+
+    ml_vec3f_assign_value(sp30, arg0[0], arg0[1] + arg2, arg0[2]);
+    ml_vec3f_assign_value(sp24, arg1[0], arg1[1] + arg2, arg1[2]);
+    ret = func_800C6B78(sp30, sp24, arg3, arg4, arg5, arg6);
+    if (ret != 0) {
+        ml_vec3f_assign_value(arg1, sp24[0], sp24[1] - arg2, sp24[2]);
+    }
+    return ret;
+}
 
 void func_800FB508(Unk1ED4440_A *arg0, Unk1ED4440_A *arg1) {
     arg0->unk0 = arg1->unk0;
