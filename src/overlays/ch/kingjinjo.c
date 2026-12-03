@@ -63,7 +63,35 @@ void func_808009D0_chkingjinjo(Actor *arg0)
     _suexpression_entrypoint_8(arg0, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_808009FC_chkingjinjo.s")
+void func_80800CFC_chkingjinjo(Actor *, s32, s32);
+void flag_setValueTrue(s32);
+void _glcutDll_entrypoint_6(s32, s32);
+
+void func_808009FC_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x14FD:
+        flag_setValueTrue(0x1A5);
+        func_80800CFC_chkingjinjo(arg0, 1, 0x30);
+        func_80102424(arg0, 5);
+        arg0->unk58 = 0.4f;
+        break;
+    case 0x1535:
+        func_80800C18_chkingjinjo(arg0);
+        func_80102424(arg0, 2);
+        _glcutDll_entrypoint_6(0x143, 0x65);
+        break;
+    default:
+        if (flag_getValue(0x360) != 0) {
+            return;
+        }
+        if (arg0->unk6C_0 != 0) {
+            func_80800C18_chkingjinjo(arg0);
+        }
+        func_80102424(arg0, flag_getValue(0x3B) ? 9 : 3);
+        break;
+    }
+}
 
 void func_80800AE4_chkingjinjo(Actor *arg0, s32 arg1)
 {
