@@ -50,7 +50,13 @@ void func_808001A0_chlagoonufoint(Actor* arg0)
     _susubgame_entrypoint_11(0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800240_chlagoonufoint.s")
+void func_80800240_chlagoonufoint(Actor* arg0)
+{
+    if (_susubgame_entrypoint_2(arg0, actor_getAdditionalMem(arg0, 0)) != 0) {
+        _susubgame_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+    }
+    _susubgame_entrypoint_11(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800294_chlagoonufoint.s")
 
