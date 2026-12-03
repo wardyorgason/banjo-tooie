@@ -127,7 +127,23 @@ void func_80801B9C_chaliendad(Actor* arg0)
     _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80802824_chaliendad, (s32)&D_808025C0_chaliendad, 3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801BD4_chaliendad.s")
+#else
+// NONMATCHING: temporary registers differ (t6/t7 and t8/t9 swapped)
+void func_80801BD4_chaliendad(Actor* arg0)
+{
+    Actor* found;
+
+    *(u8*)((u8*)arg0 + 0x65) |= 0x1;
+    _subaddieDll_entrypoint_4(arg0, 1);
+    func_80102424(arg0, 2);
+    _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B3, 0x44, arg0->position, 0x62);
+    func_80801D40_chaliendad(arg0, 0x22, 0x30, 0);
+    found = _subaddiefind_entrypoint_2(0x45B, 0);
+    *(u8*)((u8*)found + 0x65) &= ~0x1;
+}
+#endif
 
 void func_80801C60_chaliendad(Actor* arg0)
 {
