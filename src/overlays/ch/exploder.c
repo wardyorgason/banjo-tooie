@@ -90,4 +90,16 @@ void chexploder_entrypoint_15(Actor* arg0, s32 arg1, f32 arg2)
     *(f32*)(mem + 0x58) = arg2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_16.s")
+#else
+// NONMATCHING: same instructions, register choice only (t6 vs v1)
+void chexploder_entrypoint_16(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    u16 temp = *(u16*)(mem + 0x16);
+
+    *(s16*)(mem + 0x14) = arg1;
+    func_80103140(arg0, arg1 & 0xFFFF, temp);
+}
+#endif
