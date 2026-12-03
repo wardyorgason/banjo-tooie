@@ -250,7 +250,17 @@ void func_80802E30_chstoneballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802EA0_chstoneballcontrol.s")
+void func_80802EA0_chstoneballcontrol(Actor *arg0, Actor *arg1)
+{
+    Actor *a = func_80106790(arg0->unk3C);
+
+    if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 2) {
+        return;
+    }
+    if (_sukickball_entrypoint_12(a, func_80801320_chstoneballcontrol(arg1))) {
+        _sukickball_entrypoint_13(arg1->position, arg0->position, 60.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802F14_chstoneballcontrol.s")
 
