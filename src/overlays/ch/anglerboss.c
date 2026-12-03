@@ -330,9 +330,41 @@ Actor *func_80801DA0_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801F54_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802108_changlerboss.s")
-
 extern void func_80802210_changlerboss(Actor *, s32, s32, s32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802108_changlerboss.s")
+#else
+// NONMATCHING: arg0 kept in s0 vs spilled; `li a3,1080` and a trailing `lw a0` scheduled differently
+
+void func_80802108_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    Actor *a;
+    Unk80132ED0 *unk0;
+    f32 buf[3];
+    f32 *ptr;
+    Unk80132ED0 *obj;
+
+    a = arg0;
+    mem = actor_getAdditionalMem(a, 0);
+    unk0 = a->unk0;
+    ptr = NULL;
+    func_800FFA88(*(Unk80132ED0 **)(mem + 0xA0));
+    *(Unk80132ED0 **)(mem + 0xA0) = NULL;
+    func_8010114C(*(Unk80132ED0 **)(mem + 0x9C), 0x2C, 0);
+    *(Unk80132ED0 **)(mem + 0x9C) = NULL;
+    if (_subaddieskeleton_entrypoint_2(a->unk0, 0xB, buf) != 0) {
+        ptr = buf;
+    }
+    obj = func_800D10D4(0x25, 1, ptr, 0, NULL);
+    a = func_80106790(unk0);
+    if (obj != NULL) {
+        *(u8 *)((u8 *)func_80106790(obj) + 0x73) |= 1;
+        func_80802210_changlerboss(a, (s32)obj, 0x19, 0x438);
+    }
+}
+#endif
 
 void func_808021E4_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
 {
