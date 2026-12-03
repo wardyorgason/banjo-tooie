@@ -1,7 +1,13 @@
 #include "common.h"
+#include "core2/1E691A0.h"
+#include "core2/1EB3750.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EC8070.h"
+#include "core2/1ED68A0.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EE27C0.h"
+#include "ch/switch.h"
 #include "fx/ripple.h"
-
-void fxairbub_entrypoint_0(s32, s32);
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -16,7 +22,11 @@ void func_80800000_chlakemonster(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800064_chlakemonster.s")
+void func_80800064_chlakemonster(Actor* arg0)
+{
+    func_80100074(arg0, 0, 0);
+    func_800FDC28(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800090_chlakemonster.s")
 
@@ -62,7 +72,10 @@ ActorData* chlakemonster_entrypoint_0()
 void func_808018AC_chlakemonster(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/chlakemonster_entrypoint_1.s")
+void chlakemonster_entrypoint_1(s32 arg0, s32 arg1)
+{
+    _fxripple_entrypoint_0(0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/chlakemonster_entrypoint_2.s")
 
@@ -70,14 +83,37 @@ void func_808018AC_chlakemonster(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801A60_chlakemonster.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801E60_chlakemonster.s")
+#else
+// NONMATCHING: compiler gives li v1,1 / move v0,v1; original uses b/li v0,1 tail
+void func_80801790_chlakemonster(Actor*, s32);
+
+s32 func_80801E60_chlakemonster(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret = 0;
+    if (arg1 == 7)
+    {
+        func_80801790_chlakemonster(arg0, 2);
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 extern ActorData D_808022E0_chlakemonster;
 ActorData* chlakemonster_entrypoint_4()
 {
     return &D_808022E0_chlakemonster;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801EA8_chlakemonster.s")
+void func_80801EA8_chlakemonster(Actor* arg0)
+{
+    _chswitch_entrypoint_14(arg0, 0x187);
+    if (flag_getValue(0x187) != 0)
+    {
+        actor_disableCollision(arg0);
+    }
+}
 
 void func_80801EE4_chlakemonster(s32 arg0) 
 {
