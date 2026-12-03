@@ -1,5 +1,20 @@
 #include "common.h"
 
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u16 unk4;
+    u8 pad6[6];
+    u16 unkC;
+    u16 unkE;
+    u16 unk10;
+    u8 pad12;
+    u8 unk13;
+} PlateEntry;
+
+PlateEntry* func_80800FCC_chbilldrillplate(void);
+PlateEntry* func_80801020_chbilldrillplate(void);
+
 extern ActorData D_808010DC_chbilldrillplate;
 ActorData* chbilldrillplate_entrypoint_0()
 {
@@ -15,34 +30,239 @@ ActorData* chbilldrillplate_entrypoint_2()
 {
     return &D_8080116C_chbilldrillplate;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800024_chbilldrillplate.s")
+void actor_mark_delete(Actor*);
+int rand_percentChance(f32);
+
+void func_80800024_chbilldrillplate(Actor* arg0)
+{
+    if (flag_getValue(func_80800FCC_chbilldrillplate()->unkC)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    _subaddiefade_entrypoint_14(arg0);
+    *(f32*)((u8*)arg0 + 0x28) = (rand_percentChance(0.5f) ? -1.0f : 1.0f) * 200.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808000B0_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800240_chbilldrillplate.s")
+s32 func_80800240_chbilldrillplate(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3F:
+        if (_subaddieDll_entrypoint_5(arg0, *(s32*)&arg2) != 0) {
+            func_80103110(arg0, 1);
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808002A0_chbilldrillplate.s")
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800358_chbilldrillplate.s")
+void func_808002A0_chbilldrillplate(Actor* arg0)
+{
+    Actor* arr[4];
+    s32 n;
+    s32 i;
+    s32 count;
+    PlateEntry* e;
+
+    n = _subaddiefind_entrypoint_4(0x3DC, arr, 4);
+    count = n;
+    for (i = 0; i < n; i++) {
+        if ((s32)arr[i]->unk70_10 >= 3) {
+            count--;
+        }
+    }
+    if (count == 3 || count == 0) {
+        e = func_80800FCC_chbilldrillplate();
+        if (count == 0) {
+            flag_setValueTrue(e->unkC);
+        }
+        _glcutDll_entrypoint_6(e->unk2, e->unkE);
+    }
+}
+
+void func_80800358_chbilldrillplate(Actor* arg0)
+{
+    PlateEntry* e;
+    f32* mem;
+
+    e = func_80801020_chbilldrillplate();
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32*)((u8*)arg0 + 0x34) = 600.0f;
+    *(f32*)((u8*)arg0 + 0x28) = arg0->position[1];
+    arg0->position[1] = arg0->position[1] + (f32)(u32)e->unk4;
+    _subaddielink_entrypoint_0((s32*)mem);
+    _subaddiefade_entrypoint_14(arg0);
+    if (e->unk10) {
+        mem[2] = 25.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800408_chbilldrillplate.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800738_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800924_chbilldrillplate.s")
+void func_80800924_chbilldrillplate(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, func_80801020_chbilldrillplate()->unk13 ? 0 : *(s32*)((u8*)arg0 + 0x2C));
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800978_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800B9C_chbilldrillplate.s")
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_80101010(f32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80801220_chbilldrillplate[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800C98_chbilldrillplate.s")
+void func_80800B9C_chbilldrillplate(Actor* arg0)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800D5C_chbilldrillplate.s")
+    switch (map_getCurrent()) {
+    case 0x101:
+        ml_vec3f_assign_value(sp2C, 180.0f, 680.0f, 180.0f);
+        ml_vec3f_add(sp2C, arg0->position);
+        func_80101010(sp2C);
+        event_sendToActorsOfType(0x473, 5, 0);
+        _subaddieaudioquick_entrypoint_2(arg0, sp2C, D_80801220_chbilldrillplate);
+        break;
+    case 0x107:
+        ml_vec3f_assign_value(sp20, 130.0f, 220.0f, 130.0f);
+        ml_vec3f_add(sp20, arg0->position);
+        func_80101010(sp20);
+        event_sendToActorsOfType(0x473, 5, 0);
+        _subaddieaudioquick_entrypoint_2(arg0, sp20, D_80801220_chbilldrillplate);
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800DA4_chbilldrillplate.s")
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+void func_8010A624(Actor*);
+void func_8010A63C(Actor*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800F24_chbilldrillplate.s")
+s32 func_80800C98_chbilldrillplate(Actor* arg0, f32* arg1, f32 arg2)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800FCC_chbilldrillplate.s")
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_vec3f_copy(sp30, arg0->position);
+    sp3C[1] += 20.0f + arg2;
+    sp30[1] -= 20.0f;
+    func_8010A624(arg0);
+    if (func_800C6A7C(sp3C, sp30, sp24, 0x20020)) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    func_8010A63C(arg0);
+    if (ret) {
+        *arg1 = sp30[1];
+    }
+    return ret;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80801020_chbilldrillplate.s")
+void actor_mark_delete(Actor*);
+
+void func_80800D5C_chbilldrillplate(Actor* arg0)
+{
+    if (flag_getValue(func_80800FCC_chbilldrillplate()->unkC)) {
+        actor_mark_delete(arg0);
+    } else {
+        _subaddiefade_entrypoint_14(arg0);
+    }
+}
+
+s32 timer_reachedZero(f32*);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+f32 rand_fBounded(f32, f32);
+void ml_translateAngleDist(f32*, f32, f32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+extern s32 D_80801234_chbilldrillplate[];
+extern s32 D_80801244_chbilldrillplate[];
+
+void func_80800DA4_chbilldrillplate(Actor* arg0)
+{
+    f32 sp7C[3];
+    f32 sp70[3];
+    s32 i;
+    s32 handle;
+
+    if (arg0->unk70_10 == 2) {
+        if (timer_reachedZero(&arg0->unk58)) {
+            ml_vec3f_copy(sp7C, arg0->position);
+            sp7C[1] -= 150.0f;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801234_chbilldrillplate);
+            handle = func_800B53A4(5);
+            for (i = 0; i < 5; i++) {
+                ml_vec3f_copy(sp70, arg0->position);
+                ml_translateAngleDist(sp70, i * 72.0f, rand_fBounded(100.0f, 120.0f));
+                func_800BABB8(handle, sp70, sp7C, 1.4f, D_80801244_chbilldrillplate);
+            }
+            _chexploder_entrypoint_3(arg0, sp7C, 8);
+        }
+    }
+}
+
+void _chexploder_entrypoint_6(Actor*, f32, f32);
+
+s32 func_80800F24_chbilldrillplate(Actor* arg0, s32 arg1, f32 arg2)
+{
+    switch (arg1) {
+    case 0x95:
+        if (flag_getValue(func_80800FCC_chbilldrillplate()->unkC)) {
+            func_80101FDC(arg0, 2);
+            arg0->unk58 = 0.16f;
+            func_80103110(arg0, 1);
+        }
+        break;
+    case 0x90:
+        _chexploder_entrypoint_6(func_80106790(func_80101080()), 500.0f, 600.0f);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+extern PlateEntry D_808010A0_chbilldrillplate[];
+
+PlateEntry* func_80800FCC_chbilldrillplate(void)
+{
+    s32 map;
+    s32 i;
+
+    map = map_getCurrent();
+    for (i = 0; i < 3; i++) {
+        if (D_808010A0_chbilldrillplate[i].unk0 == map) {
+            return &D_808010A0_chbilldrillplate[i];
+        }
+    }
+    return NULL;
+}
+
+PlateEntry* func_80801020_chbilldrillplate(void)
+{
+    s32 map;
+    s32 i;
+
+    map = map_getCurrent();
+    for (i = 0; i < 3; i++) {
+        if (D_808010A0_chbilldrillplate[i].unk2 == map) {
+            return &D_808010A0_chbilldrillplate[i];
+        }
+    }
+    return NULL;
+}
