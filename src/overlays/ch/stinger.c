@@ -11,7 +11,13 @@ void func_80800000_chstinger(Actor *);
 void func_80101FDC(Actor *, u32);
 s32 func_80800264_chstinger(Actor *, f32 *);
 void func_80800420_chstinger(Actor *);
-s32 chstinger_entrypoint_0(f32 *, Actor *, f32 *, f32 *, s32);
+Unk80132ED0 *chstinger_entrypoint_0(f32 *, f32 *, f32 *, f32, s32);
+void _sumissilehome_entrypoint_0(Actor *, void *);
+void _sumissilehome_entrypoint_1(Actor *, void *, s32);
+void _sumissilehome_entrypoint_3(Actor *, void *, s32);
+void _sumissilehome_entrypoint_4(Actor *, void *, s32);
+void _sumissilehome_entrypoint_5(Actor *, void *, f32, f32);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
 s32 func_800CD820(Unk80132ED0 *, f32 *, f32 *, f32);
 s32 func_800F7A7C(s32, s32, s32, s32, f32 *);
@@ -120,7 +126,45 @@ s32 func_808003B0_chstinger(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800420_chstinger.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/chstinger_entrypoint_0.s")
+#else
+// NONMATCHING: only stack slot offsets differ (sp+40/34/24 vs sp+44/38/2C); frame size matches
+Unk80132ED0 *chstinger_entrypoint_0(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3, s32 arg4) {
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp24[3];
+    Actor *actor;
+    u8 *mem;
+
+    func_800EFA98(sp40, arg2, 30.0f);
+    ml_vec3f_add(arg0, sp40);
+    if (func_800C6A7C(arg1, arg0, sp34, 0x20020) != 0) {
+        ml_getdiff_vec3f(sp24, arg1, arg0);
+        ml_vec3f_set_length(sp24, 1.0f);
+        ml_vec3f_add(arg0, sp24);
+    }
+    actor = func_80108474(0x16F, arg0, 0);
+    mem = actor_getAdditionalMem(actor, 0);
+    *(f32 *)&actor->actorData[7] = 0.0f;
+    ml_vec3f_copy((f32 *)&actor->actorData[4], arg2);
+    func_80800218_chstinger(actor);
+    *(f32 *)(mem + 0x24) = 0.0f;
+    ml_vec3f_copy((f32 *)(mem + 0x18), arg0);
+    *(f32 *)(mem + 0x14) = 0.0f;
+    actor_disableCollision(actor);
+    _sumissilehome_entrypoint_0(actor, mem);
+    _sumissilehome_entrypoint_3(actor, mem, arg4);
+    if (func_800EA068(0x20)) {
+        _sumissilehome_entrypoint_4(actor, mem, 1);
+    } else {
+        _sumissilehome_entrypoint_1(actor, mem, -1);
+    }
+    _sumissilehome_entrypoint_5(actor, mem, 4500.0f, 1200.0f);
+    func_8080015C_chstinger(actor, 2);
+    return actor->unk0;
+}
+#endif
 
 s32 func_80800774_chstinger(Actor *arg0, s32 arg1, f32 arg2) {
     switch (arg1) {
