@@ -14,7 +14,10 @@ extern void func_800E3C30(f32 *);
 extern void func_800E3CE8(void);
 
 typedef struct {
-    u8 pad0[4];
+    s8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
     u16 unk4;
     u16 pad6;
     f32 unk8;
@@ -32,6 +35,7 @@ s32 func_8080000C_chjiggygamenew(Unk80132ED0 *arg0)
 }
 
 void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *, s32, s32);
+void func_808035C4_chjiggygamenew(Unk80132ED0 *, f32 *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800030_chjiggygamenew.s")
@@ -70,7 +74,39 @@ s32 func_80800030_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800158_chjiggygamenew.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080020C_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 56 not 40 (actor spilled), arg1 in s1 not s3, beq+b vs bnel, 0x18 multiply expanded
+s32 func_8080020C_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
+{
+    ChJiggyGameNewEntry *mem;
+    Actor *actor;
+    s32 idx;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (((s8 *)mem)[arg1 + 0x208] != -1) {
+        return -1;
+    }
+    idx = actor->actorData[3];
+    if (arg1 == idx && mem[idx].unk0 == 0) {
+        mem[idx].unk8 = 0.0f;
+        func_808007E4_chjiggygamenew(mem, 0x2E4, idx);
+        func_808035C4_chjiggygamenew(actor->unk3C, (f32 *)((u8 *)mem + idx * 0x18 + 0xC));
+        return 1;
+    }
+    if (mem[arg1].unk4 == 0x18 || ((s8 *)mem)[arg1 + 0x208] != -1) {
+        return -1;
+    }
+    mem[idx].unk8 = 0.0f;
+    func_808007E4_chjiggygamenew(mem, 0x194, idx);
+    func_808035C4_chjiggygamenew(actor->unk3C, (f32 *)((u8 *)mem + idx * 0x18 + 0xC));
+    mem[idx].unk3 = arg1;
+    ((s8 *)mem)[arg1 + 0x208] = idx;
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800368_chjiggygamenew.s")
 
