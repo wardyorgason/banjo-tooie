@@ -80,7 +80,35 @@ void func_801150F8(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEE770/func_80115118.s")
+Unk80124A50* func_80115118(void* arg0)
+{
+    Unk80124A50* s0;
+    s16* v1;
+    s16 map;
+
+    s0 = heap_alloc(0x14);
+    s0->unk0 = arg0;
+    s0->unk4 = func_80114E80(map_getCurrent());
+    s0->unkC = 0;
+    s0->unkD = 0;
+    s0->unkE = 1;
+    s0->unk10 = 0.0f;
+    map = (s16)map_getCurrent();
+    v1 = D_80124A58;
+    if (*v1 != 0)
+    {
+        do
+        {
+            if (map == *v1)
+            {
+                s0->unkE = 0;
+                break;
+            }
+            v1++;
+        } while (*v1 != 0);
+    }
+    return s0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEE770/func_801151C4.s")
 
