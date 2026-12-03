@@ -139,6 +139,22 @@ void func_80803F24_chintrochar(Actor* arg0, void* arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80804054_chintrochar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80804238_chintrochar.s")
+#else
+// NONMATCHING: only register choice and instruction order differ
+void func_80804238_chintrochar(Actor* arg0)
+{
+    void* mem;
+    void* cb;
+
+    mem = (void*)func_801065A4(arg0);
+    if (mem != NULL) {
+        cb = &_chintrochar_entrypoint_1;
+        _glid_entrypoint_0((s32)mem, 1, cb, arg0->unk0);
+        _glid_entrypoint_0((s32)mem, 2, cb, arg0->unk0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/chintrochar_entrypoint_1.s")
