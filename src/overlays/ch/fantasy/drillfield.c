@@ -5,8 +5,8 @@ typedef struct {
     s32 unk4;
 } DrillFieldSlot;
 
-extern DrillFieldSlot B_80800A10_chfantasydrillfield[];
-extern DrillFieldSlot B_80800A18_chfantasydrillfield[7];
+extern DrillFieldSlot B_80800A10_chfantasydrillfield[8];
+extern DrillFieldSlot B_80800A18_chfantasydrillfield[8];
 extern s32 D_808008B0_chfantasydrillfield[];
 extern f32 D_808008D0_chfantasydrillfield[];
 extern f32 D_80800950_chfantasydrillfield[];
@@ -31,7 +31,34 @@ extern void func_8080048C_chfantasydrillfield(Actor*);
 extern void func_808004E8_chfantasydrillfield(Actor*);
 extern s32 func_8080054C_chfantasydrillfield(Actor*, s32, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_80800000_chfantasydrillfield.s")
+#else
+// NONMATCHING: frame 8 bytes too big (array at sp+0x30 vs sp+0x28) and temp register picks differ
+void func_80800000_chfantasydrillfield(Actor* arg0)
+{
+    Actor* sp28[8];
+    Actor** p;
+    s32 i;
+    s32 count;
+
+    i = _subaddiefind_entrypoint_4(0x40A, sp28, 8) - 1;
+    count = 0;
+    if (i >= 0) {
+        p = &sp28[i];
+        do {
+            if ((u32)arg0->unk6C_21 > (u32)(*p)->unk6C_21) {
+                count++;
+            }
+            p--;
+        } while (p >= sp28);
+    }
+    ml_vec3f_assign_value(arg0->position, D_808008D0_chfantasydrillfield[count * 4],
+        D_808008D0_chfantasydrillfield[count * 4 + 1], D_808008D0_chfantasydrillfield[count * 4 + 2]);
+    arg0->rotation[0] = D_808008D0_chfantasydrillfield[count * 4 + 3];
+    func_80103014(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_808000C4_chfantasydrillfield.s")
 
