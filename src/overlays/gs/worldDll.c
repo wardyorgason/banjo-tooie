@@ -294,4 +294,6 @@ void gsworldDll_entrypoint_3(GsWorld *arg0, s32 arg1) {
 void func_8080054C_gsworldDll(s32 arg0, s32 arg1, s32 arg2) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_4.s")
+void gsworldDll_entrypoint_4(GsWorld *arg0) {
+    func_8080054C_gsworldDll(1, arg0->unk2, (s32)"world.gs");
+}
