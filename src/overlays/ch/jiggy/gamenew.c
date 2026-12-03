@@ -110,7 +110,39 @@ s32 func_8080020C_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800368_chjiggygamenew.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800424_chjiggygamenew.s")
+#else
+// NONMATCHING: actor spill at sp+0x18 not sp+0x1C, constants hoisted before move a3,v0, 0x800 block as bnel instead of beq
+void func_80800424_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    Actor *actor;
+    s32 idx;
+    s32 v;
+    s8 *p;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    idx = actor->actorData[3];
+    p = (s8 *)mem + idx * 0x18;
+    if (*(u16 *)(p + 4) == 0x800) {
+        p[0] = p[0] + 1;
+    } else if (*(u16 *)(p + 4) == 0x1FFF) {
+        p[0] = p[0] - 1;
+    }
+    v = p[0];
+    if (v < 0) {
+        p[0] = v + 4;
+        v = p[0];
+    }
+    if (v >= 4) {
+        p[0] = v - 4;
+    }
+    *(f32 *)(p + 8) = 0.0f;
+    func_808007E4_chjiggygamenew(mem, 0x7F4, idx);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808004E0_chjiggygamenew.s")
 
