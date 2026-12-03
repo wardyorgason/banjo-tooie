@@ -126,7 +126,15 @@ ActorData* chtntmineshoot_entrypoint_2()
 void func_80802140_chtntmineshoot(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80802148_chtntmineshoot.s")
+void func_800DF5D8(u32, u32, u32, s32);
+void func_80101870(Actor *, void *);
+void func_80802320_chtntmineshoot(Actor *);
+void func_80802148_chtntmineshoot(Actor *arg0, void *arg1)
+{
+    func_800DF5D8(arg0->unk98, arg0->unk99, arg0->unk9A, arg0->alpha);
+    func_80101870(arg0, arg1);
+    func_80802320_chtntmineshoot(arg0);
+}
 
 s32 func_808021C4_chtntmineshoot(Actor *);
 void func_808022A8_chtntmineshoot(Actor *, s32);
