@@ -165,7 +165,52 @@ void func_80800998_chcoderoombits(Actor *arg0)
     }
 }
 
+extern u8 D_808011B8_chcoderoombits[];
+Actor *_subaddiefind_entrypoint_2(s32, s32);
+void func_800EC398(Unk80132ED0 *, f32 *);
+s32 func_8080052C_chcoderoombits(Actor *, u8 *);
+
+typedef struct {
+    u8 cell[12];
+} ChCodeRoomBitsRow;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_1.s")
+#else
+// NONMATCHING: frame 0x48 not 0x50, 425.0f/0.005882353f load from .rodata not R_8080114C/R_80801150
+void chcoderoombits_entrypoint_1(Actor *arg0, Unk80132ED0 *arg1)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    Actor *actor;
+    s32 i;
+    s32 j;
+
+    actor = _subaddiefind_entrypoint_2(0x3CE, 0);
+    if (actor->unk70_10 != 4) {
+        return;
+    }
+    func_800DBEFC((void *)func_800BEC10(), 4, sp44);
+    sp44[0] -= 510.0f;
+    sp44[1] -= 425.0f;
+    func_800EC398(arg1, sp38);
+    i = (s32)((sp38[0] - sp44[0]) * 0.005882353f);
+    j = (s32)((sp38[1] - sp44[1]) * 0.005882353f);
+    if (i < 0 || i >= 6) {
+        return;
+    }
+    if (j < 0 || j >= 5) {
+        return;
+    }
+    if (((ChCodeRoomBitsRow *)D_808011B8_chcoderoombits)[j].cell[i * 2] == 0xFF) {
+        return;
+    }
+    if (func_8080052C_chcoderoombits(actor, &((ChCodeRoomBitsRow *)D_808011B8_chcoderoombits)[j].cell[i * 2])) {
+        func_80101FDC(actor, 5);
+        func_808004B8_chcoderoombits(actor);
+    }
+}
+#endif
 
 s32 func_800D3E14(s32);
 s32 func_800D3E6C(s32);
