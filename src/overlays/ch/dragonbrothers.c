@@ -97,7 +97,23 @@ void func_808005A4_chdragonbrothers(f32* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080063C_chdragonbrothers.s")
+#else
+// NONMATCHING: frame 8 bytes small, stack slots and float registers
+f32 func_8080063C_chdragonbrothers(Actor* arg0)
+{
+    f32 sp28[3];
+    f32 sp38;
+    f32 sp3C;
+
+    sp3C = *(f32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18);
+    sp38 = func_800F1DCC(sp3C, *(f32*)((u8*)arg0 + 0x18)) * 20.0f;
+    func_8008FFBC(sp28);
+    sp28[1] = ml_vec2f_magnitude_sq(sp28);
+    return sp3C + sp38 * ml_map_f(sp28[1], 0.0f, 5000.0f, 0.0f, 1.0f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808006C8_chdragonbrothers.s")
 
