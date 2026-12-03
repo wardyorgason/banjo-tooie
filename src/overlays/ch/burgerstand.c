@@ -14,13 +14,18 @@
 #include "su/expression.h"
 #include "core2/1EC3810.h"
 #include "ch/doormake.h"
+#include "ca/pod.h"
+#include "core2/1EDFED0.h"
+#include "core2/1EDB4D0.h"
+
+void func_8008FC9C(s32);
 
 s32 _chswitch_entrypoint_10(Actor*, s32);
 
 void func_808000C4_chburgerstand(Actor* arg0);
 void func_808004DC_chburgerstand(Actor* arg0);
 void func_808005AC_chburgerstand(Actor* arg0);
-void func_808007A0_chburgerstand(Actor* arg0);
+void func_808007A0_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
 void func_8080087C_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
 void func_808009CC_chburgerstand(Actor* arg0);
 
@@ -131,7 +136,32 @@ void func_80800754_chburgerstand(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808007A0_chburgerstand.s")
+void func_808007A0_chburgerstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+        case 0x10DF:
+            _capod_entrypoint_14();
+            func_80102424(arg0, 1);
+            break;
+        case 0x10FE:
+            func_8008FC9C(0);
+            func_80102424(arg0, 1);
+            break;
+        default:
+            if (arg0->unk3C != NULL && _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80800BC0_chburgerstand, 5) == 2)
+            {
+                func_80102424(arg0, 3);
+                func_80102424(func_80106790(arg0->unk3C), 2);
+            }
+            else
+            {
+                func_80102424(arg0, 1);
+                func_80090708(0);
+            }
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_8080087C_chburgerstand.s")
