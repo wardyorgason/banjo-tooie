@@ -178,7 +178,21 @@ void func_800ABC0C(s32 *arg0, Unk8012798C **arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABC58.s")
+void func_800ABC58(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 *arg4) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (arg0[i] < arg1[i]) {
+            arg3[i] = arg0[i];
+            arg4[i] = arg1[i];
+        } else {
+            arg3[i] = arg1[i];
+            arg4[i] = arg0[i];
+        }
+        arg3[i] = arg3[i] - arg2;
+        arg4[i] = arg4[i] + arg2;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABCE0.s")
 
