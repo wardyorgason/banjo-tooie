@@ -46,9 +46,13 @@ void chbounce_entrypoint_4(s32 arg0, s32* arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800190_chbounce.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_5.s")
-
 extern void func_80800190_chbounce(s32, f32*, s32);
+extern f32 D_80801000_chbounce[][9];
+
+void chbounce_entrypoint_5(s32 arg0, s32 arg1) {
+    D_80801000_chbounce[arg0][0] = *(f32*)(arg1 + 0x48);
+    func_80800190_chbounce(arg0, (f32*)(arg1 + 4), arg1);
+}
 
 void chbounce_entrypoint_6(s32 arg0, f32* arg1) {
     func_80800190_chbounce(arg0, arg1, 0);
