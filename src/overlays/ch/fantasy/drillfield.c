@@ -28,7 +28,7 @@ extern void func_808000C4_chfantasydrillfield(Actor*);
 extern s32 func_80800360_chfantasydrillfield(void);
 extern s32 func_808003C8_chfantasydrillfield(s32);
 extern void func_8080048C_chfantasydrillfield(Actor*);
-extern s32 func_808004E8_chfantasydrillfield(Actor*);
+extern void func_808004E8_chfantasydrillfield(Actor*);
 extern s32 func_8080054C_chfantasydrillfield(Actor*, s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_80800000_chfantasydrillfield.s")
@@ -52,7 +52,19 @@ void func_8080048C_chfantasydrillfield(Actor* arg0)
     arg0->actorData[7] = func_808003C8_chfantasydrillfield(arg0->unk6C_21);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_808004E8_chfantasydrillfield.s")
+void func_808004E8_chfantasydrillfield(Actor* arg0)
+{
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        func_80103110(arg0, 0);
+        break;
+    case 2:
+        if (_subaddieDll_entrypoint_6(arg0, 0xB) != 0) {
+            func_80108B04(arg0, 1);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_8080054C_chfantasydrillfield.s")
 
