@@ -72,4 +72,21 @@ void vpflicker_entrypoint_2(VpFlicker *arg0, VpFlickerArg2 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/flicker/vpflicker_entrypoint_3.s")
+#else
+// NONMATCHING: only the FCSR restore (ctc1) is scheduled one instruction later than the original
+void vpflicker_entrypoint_3(f32 *arg0, s32 arg1, u8 *arg2, s32 arg3) {
+    u8 *end;
+    f32 scale;
+
+    scale = *arg0;
+    end = arg2 + arg3 * 16;
+    while (arg2 < end) {
+        arg2[0xC] = (u8)((f32)arg2[0xC] * scale);
+        arg2[0xD] = (u8)((f32)arg2[0xD] * scale);
+        arg2[0xE] = (u8)((f32)arg2[0xE] * scale);
+        arg2 += 16;
+    }
+}
+#endif
