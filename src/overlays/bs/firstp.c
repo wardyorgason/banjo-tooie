@@ -118,7 +118,24 @@ void func_80800040_bsfirstp(PlayerState* self)
     _bastatemem_entrypoint_1(self);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_0.s")
+#else
+// NONMATCHING: add.s operand float regs swapped (f10/f16) and a0 reload scheduled late
+void bsfirstp_entrypoint_0(PlayerState* self, f32* arg1, f32* arg2)
+{
+    BsFirstP* temp = self->firstp;
+    f32* p = (f32*)func_80802484_bsfirstp();
+
+    arg2[0] = p[7];
+    arg2[1] = p[8];
+    arg2[2] = p[9];
+    arg1[0] = temp->unk18 + p[4];
+    arg1[1] = temp->unk1C + p[5];
+    arg1[2] = p[6];
+    func_8080800C_bsfirstp(self);
+}
+#endif
 
 void bsfirstp_entrypoint_1(PlayerState* self, s32 arg1)
 {
@@ -380,7 +397,16 @@ s32 func_80800900_bsfirstp(PlayerState* arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801000_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808015C0_bsfirstp.s")
+void func_808015C0_bsfirstp(PlayerState* self, f32* arg1, f32* arg2)
+{
+    f32* temp = (f32*)func_80802484_bsfirstp();
+
+    player_getCoords(self, arg1);
+    arg1[1] += temp[2];
+    arg2[0] = 0.0f;
+    arg2[1] = yaw_get(self) + 180.0f;
+    arg2[2] = 0.0f;
+}
 
 f32 func_80801640_bsfirstp(PlayerState* self)
 {
@@ -750,7 +776,24 @@ u8* func_808027A8_bsfirstp(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_4.s")
+typedef struct {
+    u8 a;
+    u8 b;
+} FirstpBytePair;
+
+void _badeathmatch_entrypoint_10(PlayerState*, s32, s32, s32);
+
+void bsfirstp_entrypoint_4(PlayerState* self, s32 arg1)
+{
+    s32 i;
+
+    for (i = 1; i < 8; i++)
+    {
+        _badeathmatch_entrypoint_10(self, i,
+            ((FirstpBytePair (*)[7])D_8080AC94_bsfirstp)[arg1][i - 1].a,
+            ((FirstpBytePair (*)[7])D_8080AC94_bsfirstp)[arg1][i - 1].b);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_5.s")
@@ -1114,11 +1157,41 @@ s32 bsfirstp_entrypoint_11(s32 arg0)
     return D_8080B494_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_12.s")
+extern s32 D_8080B4A4_bsfirstp[];
+s32 _ch1pfreeze_entrypoint_1(s32);
+
+void bsfirstp_entrypoint_12(s32 arg0)
+{
+    PlayerState* self = character_getPlayerState(arg0);
+    BsFirstP* temp;
+    f32 sp1C[3];
+
+    if (bs_getCurrentState(self) == 0xD9)
+    {
+        temp = self->firstp;
+        *(s32*)((u8*)temp + 0x114) = _ch1pfreeze_entrypoint_1(arg0);
+        player_getCoords(self, sp1C);
+        func_8010D930(7, -1, sp1C, D_8080B4A4_bsfirstp);
+        _batimer_set(self, 0, 5.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_13.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803A84_bsfirstp.s")
+void _bsfirstp_entrypoint_13(PlayerState*, s32, s32);
+void func_80803B58_bsfirstp(PlayerState*, f32);
+
+void func_80803A84_bsfirstp(PlayerState* self)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++)
+    {
+        func_8009E4E0(self, i, _bsfirstp_entrypoint_13);
+    }
+    func_8009E4E0(self, 2, NULL);
+    func_80803B58_bsfirstp(self, 0.0f);
+}
 
 void func_80803B04_bsfirstp(PlayerState* self)
 {
@@ -1365,7 +1438,19 @@ s32 bsfirstp_entrypoint_23(s32 arg0)
     return D_8080B540_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080511C_bsfirstp.s")
+void func_8080511C_bsfirstp(PlayerState* self)
+{
+    _bsdrone_entrypoint_0(self);
+    func_80807BB8_bsfirstp(self);
+    if (func_800A3404(self) != 0)
+    {
+        func_80807F24_bsfirstp(self);
+    }
+    baanim_playForDuration_loop(self, 0x30E, 1.5f);
+    func_8008C990(self, 0.5f);
+    func_80800488_bsfirstp(self, 0x312, 1.5f);
+    func_80800264_bsfirstp(self, 0.5f);
+}
 
 void func_8080519C_bsfirstp(PlayerState* self)
 {
@@ -1713,7 +1798,26 @@ void func_808077AC_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808077E0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807864_bsfirstp.s")
+void func_80807F5C_bsfirstp(PlayerState*);
+
+void func_80807864_bsfirstp(PlayerState* self)
+{
+    if (func_8009CC68(self) == 0)
+    {
+        self->unk15C.word = 1;
+    }
+    switch (self->unk15C.word)
+    {
+        case 0:
+            _bsrest_entrypoint_20(self);
+            yaw_update(self);
+            func_80807328_bsfirstp(self);
+            break;
+        case 1:
+            func_80807F5C_bsfirstp(self);
+            break;
+    }
+}
 
 s32 bsfirstp_entrypoint_33(s32 arg0)
 {
@@ -1797,7 +1901,19 @@ void func_80807FBC_bsfirstp(PlayerState* self)
     func_808080B4_bsfirstp(self, (s16*)((u8*)temp + 0x6C), *(u8*)((u8*)temp + 0x72));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080800C_bsfirstp.s")
+void func_8080800C_bsfirstp(PlayerState* self)
+{
+    s16 sp28[3];
+    s32 i;
+    BsFirstP* temp = self->firstp;
+
+    func_80808100_bsfirstp(self, (s32)sp28);
+    for (i = 0; i < 3; i++)
+    {
+        ((s16*)((u8*)temp + 0x6C))[i] = (((s16*)((u8*)temp + 0x6C))[i] * 3 + sp28[i]) >> 2;
+    }
+    func_808080B4_bsfirstp(self, (s16*)((u8*)temp + 0x6C), *(u8*)((u8*)temp + 0x72));
+}
 
 void func_80808084_bsfirstp(PlayerState* self)
 {
@@ -1979,7 +2095,24 @@ void func_80808D80_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808DB0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808E78_bsfirstp.s")
+void func_80802F20_bsfirstp(PlayerState*);
+void func_80808EF0_bsfirstp(PlayerState*);
+
+void func_80808E78_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    func_80804848_bsfirstp(self, *(s32*)((u8*)temp + 0xC));
+    func_80801928_bsfirstp(self);
+    func_80801DC0_bsfirstp(self);
+    func_80808DB0_bsfirstp(self);
+    func_80809D24_bsfirstp(self);
+    func_8080682C_bsfirstp(self);
+    func_808099B4_bsfirstp(self);
+    func_80800830_bsfirstp(self);
+    func_80808EF0_bsfirstp(self);
+    func_80802F20_bsfirstp(self);
+}
 
 void func_80808EF0_bsfirstp(PlayerState* self)
 {
@@ -2004,7 +2137,21 @@ void func_808090D8_bsfirstp(PlayerState* self)
     func_800F7F98(self->unk184, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080911C_bsfirstp.s")
+void func_8080911C_bsfirstp(PlayerState* self, s32 arg1)
+{
+    BsFirstP* temp = self->firstp;
+
+    switch (arg1)
+    {
+        case 0:
+            func_8009FFD8(self, 1, 1, 2, 3);
+            break;
+        case 1:
+            func_8009FFD8(self, 1, 0, 0, 0x10);
+            break;
+    }
+    *(s32*)((u8*)temp + 0x108) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809198_bsfirstp.s")
 
@@ -2141,7 +2288,19 @@ void func_80809A10_bsfirstp(PlayerState* self)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809A7C_bsfirstp.s")
+f32 func_800F122C(f32, f32, f32);
+void func_80809AF8_bsfirstp(PlayerState*, f32, f32, f32);
+
+void func_80809A7C_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 r;
+
+    r = func_800F122C(-*(f32*)((u8*)temp + 0xC0), 5.0f, *(f32*)((u8*)temp + 0x234));
+    func_80809AF8_bsfirstp(self, r,
+        (*(f32*)((u8*)temp + 0xC0) != 0.0f) ? *(f32*)((u8*)temp + 0x23C) : *(f32*)((u8*)temp + 0x244),
+        *(f32*)((u8*)temp + 0x234));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809AF8_bsfirstp.s")
 
@@ -2247,7 +2406,16 @@ void func_80809DA0_bsfirstp(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809DD0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809EF8_bsfirstp.s")
+void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
+{
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp1C, arg0);
+    sp1C[1] += 300.0f;
+    ml_vec3f_copy(arg1, arg0);
+    arg1[1] += -300.0f;
+    func_800BEF00(sp1C, arg1, arg2, 0x8020020);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809F74_bsfirstp.s")
 
