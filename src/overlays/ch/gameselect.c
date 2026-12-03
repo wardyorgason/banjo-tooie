@@ -604,7 +604,13 @@ ActorData* chgameselect_entrypoint_4()
 {
     return &D_808082E0_chgameselect;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808021E4_chgameselect.s")
+void func_808021E4_chgameselect(GameSelectBoxData* arg0)
+{
+    arg0->unk28 = _gczoombox_entrypoint_5(0xC8, 0xC, 2, 0, 0);
+    _gczoombox_entrypoint_19(arg0->unk28);
+    arg0->unk24 = (s32)heap_alloc(0x40);
+    arg0->unk34 = (s32)heap_alloc(0x40);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802248_chgameselect.s")
 
