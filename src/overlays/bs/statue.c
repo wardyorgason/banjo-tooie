@@ -76,9 +76,9 @@ s32 func_80800078_bsstatue(s32 arg0)
     return func_800CEAD0(0x2);
 }
 
-void func_8080009C_bsstatue(s32 arg0)
+s32 func_8080009C_bsstatue(s32 arg0)
 {
-    func_800CEAA8(0x2);
+    return func_800CEAA8(0x2);
 }
 
 void func_808000C0_bsstatue(PlayerState *self, f32 arg1)
@@ -125,7 +125,41 @@ void func_80800130_bsstatue(self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808001FC_bsstatue.s")
+s32 func_8009E77C(PlayerState *, s32);
+void func_8009E4AC(PlayerState *);
+void bastick_pushZone(PlayerState *self);
+void bastick_setZoneMax(PlayerState *self, s32 zone_id, f32 value);
+void func_800959C8(PlayerState *, f32, f32);
+f32 func_8009EA7C(void);
+
+void func_808001FC_bsstatue(PlayerState *self)
+{
+    if (!func_8009E77C(self, 7))
+    {
+        baflag_clear(self, 0x40);
+        func_8009E4AC(self);
+        func_8009E55C(self, 0, 150.0f);
+        func_8009E53C(self, 0, 80.0f);
+        func_8009E55C(self, 1, 160.0f);
+        func_8009E53C(self, 1, -90.0f);
+        func_800A4D6C(self, 1.5f, 1.0f);
+        bastick_pushZone(self);
+        bastick_setZoneMax(self, 0, 0.12f);
+        bastick_setZoneMax(self, 1, 1.0f);
+        func_800959C8(self, 200.0f, 110.0f);
+        func_8009590C(self, 200.0f);
+        func_80092864(self, 3.5999908447265625f);
+        if (!func_8080009C_bsstatue(self))
+        {
+            func_808000C0_bsstatue(self, func_8009EA7C());
+        }
+        func_80095964(self, 1);
+        func_800A25DC(self, 0);
+        func_800A2018(self, 0);
+        func_800947EC(self, 1, 1);
+        self->unk168.word = func_8001211C() - 1;
+    }
+}
 
 void bsstatue_entrypoint_0(PlayerState *self)
 {
@@ -241,7 +275,41 @@ void func_80800A24_bsstatue(PlayerState *self)
     baphysics_set_target_horizontal_velocity(self, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800AA8_bsstatue.s")
+void func_8009DBB0(PlayerState*, s32, f32, f32, s32);
+int baanim_isStopped(PlayerState *self);
+
+void func_80800AA8_bsstatue(PlayerState *self)
+{
+    s32 next;
+
+    next = 0;
+    bsstatue_entrypoint_0(self);
+    if (baanim_isAt(self, 0.05f))
+    {
+        func_8009DBB0(self, 0x4A1, 0.88f, 0.92f, 7000);
+    }
+    if (baanim_isAt(self, 0.4f))
+    {
+        func_8009DBB0(self, 0x632, 0.6f, 0.65f, 12000);
+    }
+    if (baanim_isAt(self, 0.85f))
+    {
+        func_8009DBB0(self, 0x4A1, 0.94f, 0.98f, 6000);
+    }
+    if (baanim_isAt(self, 0.5f))
+    {
+        baflag_clear(self, 0x2B);
+    }
+    if (baanim_isAt(self, 0.3597f))
+    {
+        baflag_set(self, 0x2B);
+    }
+    if (baanim_isStopped(self))
+    {
+        next = 0xF9;
+    }
+    bs_setState(self, next);
+}
 
 s32 bsstatue_entrypoint_4(s32 arg0)
 {
