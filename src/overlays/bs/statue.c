@@ -1,4 +1,6 @@
 #include "bs/statue.h"
+#include "ba/anim.h"
+#include "ba/yaw.h"
 
 void func_80800130_bsstatue();
 void func_8080054C_bsstatue();
@@ -18,6 +20,8 @@ void func_808001FC_bsstatue(PlayerState*);
 void func_8008E944(PlayerState*);
 s32 _badialog_entrypoint_4(PlayerState*, s32, s32, s32);
 void func_80800DB8_bsstatue(PlayerState*, s32);
+void func_8009FFD8(PlayerState*, s32, s32, s32, s32);
+void yaw_setVelocityBounded(PlayerState*, f32, f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800000_bsstatue.s")
 
@@ -152,7 +156,14 @@ void func_808010B4_bsstatue()
     func_80800130_bsstatue();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808010D4_bsstatue.s")
+void func_808010D4_bsstatue(PlayerState* self)
+{
+    func_808001FC_bsstatue(self);
+    baanim_playForDuration_loopSmooth(self, 0x1EE, 6.5f);
+    func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_3_BOUNDED, 1, BA_PHYSICS_2_NORMAL);
+    yaw_setVelocityBounded(self, 300.0f, 3.5f);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80801144_bsstatue.s")
 
