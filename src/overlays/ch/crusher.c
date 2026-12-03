@@ -33,7 +33,33 @@ void func_80800394_chcrusher(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808003E4_chcrusher.s")
 
+void func_8010D254(f32*);
+void func_8008FA94(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800508_chcrusher.s")
+#else
+// NONMATCHING: registers and the order of the second half's loads/ADDs differ
+void func_80800508_chcrusher(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp2C;
+    f32 sp28;
+    f32 sp1C[3];
+
+    sp2C = arg0->position[0] - *(f32*)((u8*)arg0 + 0x18);
+    sp28 = (*(f32*)((u8*)arg0 + 0x20) - arg0->position[2]) + 25.0f;
+    func_8010D254(sp1C);
+    sp3C[0] = arg0->position[0] - sp2C;
+    sp30[0] = arg0->position[0] + sp2C;
+    sp3C[1] = *(f32*)((u8*)arg0 + 0x1C);
+    sp30[1] = *(f32*)((u8*)arg0 + 0x1C) + 1000.0f;
+    sp3C[2] = arg0->position[2] - sp28;
+    sp30[2] = arg0->position[2] + sp28;
+    func_8008FA94((s32)sp3C, (s32)sp30);
+}
+#endif
 
 void func_808005C0_chcrusher(s32 arg0) 
 {
