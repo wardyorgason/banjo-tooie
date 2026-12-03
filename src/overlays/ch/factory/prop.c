@@ -128,4 +128,15 @@ void func_808001D8_chfactoryprop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800988_chfactoryprop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800B44_chfactoryprop.s")
+s32 func_80800B44_chfactoryprop(Actor* arg0)
+{
+    func_8010A63C(arg0);
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 200.0f, 0x20, 0x18C)) {
+        _chdoormake_entrypoint_6(arg0, 2.25f);
+        _chdoormake_entrypoint_12(arg0, 0, 0x45);
+        _chdoormake_entrypoint_8(arg0, 0xC);
+    }
+    if (flag_getValue(0x18C) != 0 && _glcutDll_entrypoint_19(0x45) == 0) {
+        actor_mark_delete(arg0);
+    }
+}
