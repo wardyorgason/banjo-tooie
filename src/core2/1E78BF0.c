@@ -96,7 +96,22 @@ void func_8009FE78(PlayerState *self)
     ((PlayerState12C *)self)->unk12C[0] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/bs_getTypeOfJump.s")
+BanjoStateId bs_getTypeOfJump(PlayerState *self)
+{
+    if (bakey_held(self, 1) && player_canFlapFlip((s32)self))
+    {
+        return BS_STATE_12_FLAP_FLIP;
+    }
+    if (baflag_isTrue(self, 2))
+    {
+        return BS_STATE_5_JUMP;
+    }
+    if (player_canFly(self))
+    {
+        return BS_STATE_23_FLIGHT_LAUNCH;
+    }
+    return BS_STATE_5_JUMP;
+}
 
 void func_8009FF00(PlayerState *self)
 {
