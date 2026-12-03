@@ -28,6 +28,7 @@ typedef struct {
 
 #define D_801285B0_s (*(Struct_801285B0 *)&D_801285B0)
 #define D_801285B0_u8(off) (((u8 *)&D_801285B0)[off])
+#define D_801285B0_s32(off) (*(s32 *)((u8 *)&D_801285B0 + (off)))
 
 extern Struct1E97EF0_2C D_801285B4[];
 extern Struct1E97EF0_2C D_801285BC[];
@@ -58,7 +59,7 @@ void _idworldmake_entrypoint_7(s32, s32, s32);
 void _vpmodule_entrypoint_4(s32, s32, s32, s32);
 void func_800C6A28(void *, void *, void *, void *);
 s32 func_800BF0E0(void);
-s32 func_800BF228(void);
+s32 func_800BF228(s32, s32, s32, s32);
 s32 func_800BEB4C(void);
 void func_800BE7F8(s32, s32);
 void ml_vec3i_copy(s32 dst[3], s32 src[3]);
@@ -84,6 +85,14 @@ void ml_vec3f_clear(f32[3]);
 s32 func_800AD2C8(s32, s32, s32, s32, f32 *, s32, s32, f32);
 s32 _gcmapsects_entrypoint_20(void *, s32, s32, s32, s32, f32);
 s32 func_800BED70(s32, s32, s32, s32, f32);
+s32 _gcmapsects_entrypoint_26(void *, s32, s32, s32, s32);
+s32 func_800AC978(s32, s32, s32, s32, s32, s32);
+s32 func_800F9F90(void *, void *);
+s32 func_800EE5D8(s32);
+void *defrag(void *);
+s32 func_800DC060(s32);
+void _rtlight_entrypoint_2(s32, s32, s32, s32);
+void _vpmodule_entrypoint_2(s32, s32);
 
 f32 func_800BE600(f32 arg0[3], u32 arg1) {
     s32 phi_s2;
@@ -293,7 +302,38 @@ s32 func_800BEE40(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF0E0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF228.s")
+#else
+// NONMATCHING: addu operand order swapped (addu t1,s0,t0 vs addu t1,t0,s0) x2
+s32 func_800BF228(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 ret;
+    s32 r;
+
+    ret = 0;
+    D_801285B0_s32(0x1B0) = 0;
+    if (D_801285B0_u8(0x77)) {
+        ret = _gcmapsects_entrypoint_26(&D_801285B0, arg0, arg1, arg2, arg3);
+    }
+    if (ret == 0) {
+        if (D_801285B0_u8(0x2A)) {
+            ret = func_800AC978(D_801285B0_s32(0), D_801285B0_s32(0x10 + D_801285B0_u8(0x29) * 4), arg0, arg1, arg2, arg3);
+        }
+    }
+    if (ret != 0) {
+        D_801285B0_s32(0x1B0) = D_801285B0_s32(0xC);
+    }
+    if (D_801285B0_u8(0x56) == 0) {
+        return ret;
+    }
+    r = func_800AC978(D_801285B0_s32(0x2C), D_801285B0_s32(0x3C + D_801285B0_u8(0x55) * 4), arg0, arg1, arg2, arg3);
+    if (r != 0) {
+        D_801285B0_s32(0x1B0) = D_801285B0_s32(0x38);
+        return r;
+    }
+    return ret;
+}
+#endif
 
 void ml_vec3f_copy(f32 *, f32 *);
 void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
