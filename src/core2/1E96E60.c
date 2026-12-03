@@ -21,6 +21,7 @@ void func_800E9DF8(void);
 void func_800D2EE4(void);
 s32 func_800BE09C(s32*, s32*);
 void func_800BDBC4(s32*);
+void func_800E9CF4(s16*);
 
 void func_800BD570()
 {
@@ -196,7 +197,19 @@ s32* func_800BE3F8(f32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE444.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE4C4.s")
+void func_800BE4C4(void)
+{
+    s16* p;
+    s16* end;
+
+    p = (s16*)D_80128410[0];
+    end = (s16*)(D_80128410[0] + D_80128410[9] * 8);
+    for (; p < end; p += 4)
+    {
+        func_800E9CF4(p);
+    }
+    func_800E9CF4((s16*)D_80128444);
+}
 
 void func_800BE52C(s32* arg0, s32* arg1)
 {
