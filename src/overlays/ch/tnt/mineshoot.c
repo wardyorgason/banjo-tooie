@@ -97,7 +97,21 @@ void func_80800E10_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_8080146C_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801604_chtntmineshoot.s")
+s32 func_800D284C(s32);
+s32 func_800C2FDC(u8);
+void func_80801604_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_11(0);
+    func_800D284C(0x102);
+    if (p[0xC] != 0)
+    {
+        func_800C2FDC(p[0xC]);
+        p[0xC] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801658_chtntmineshoot.s")
 
