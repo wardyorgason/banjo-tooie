@@ -9,7 +9,23 @@
 #include "su/baddierouteDll.h"
 #include "core2/1E9A960.h"
 #include "core2/1EE5DF0.h"
-#include "core2/1EE4270.h"
+/* core2/1EE4270.h declares func_8010C3A8 as void; this file uses its return value. */
+#include "core1/1E2B200.h"
+#include "core2/1E97EF0.h"
+#include "core2/1EA0210.h"
+#include "core2/1EAD6C0.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECB0F0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDDC40.h"
+#include "core2/1EDFED0.h"
+#include "core2/1EE27C0.h"
+void func_8010AA54(f32[3]);
+void func_8010AA78(f32[3]);
+void func_8010AA9C(f32[3]);
+s32 func_8010B990(Actor*, s32);
+s32 func_8010C3A8(Actor*, u32, f32);
 #include "core2/1EDC070.h"
 #include "core2/1ECD170.h"
 #include "core2/1E93440.h"
@@ -200,7 +216,30 @@ s32 func_80800930_chnewshovel(Actor* arg0)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800A50_chnewshovel.s")
+s32 func_80800A50_chnewshovel(Actor* arg0)
+{
+    s32 ret;
+    void* mem;
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_29)
+    {
+        v = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+        func_80102BF8(arg0, 0.12f, 5.0f, 180.0f);
+        ret = func_8010C3A8(arg0, 0x200025, v);
+        ret |= func_8010B990(arg0, 0x4004);
+    }
+    else
+    {
+        arg0->unk54 = func_80102D78(arg0, (f32*)arg0->actorData);
+        _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, 200.0f, 0x5000);
+        func_80102BF8(arg0, 0.12f, 5.0f, 180.0f);
+        ret = func_8010B990(arg0, 0x325);
+        ret |= func_8010B990(arg0, 0x4004);
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800B5C_chnewshovel.s")
 
