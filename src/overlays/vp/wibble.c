@@ -37,6 +37,11 @@ typedef struct {
     /* 0x14 */ s32 unk14;
 } VpWibbleArg;
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ s32 unk1C;
+} VpWibbleArg2;
+
 extern VpWibbleEntry D_80800700_vpwibble[];
 extern VpWibbleEntry D_80800710_vpwibble[];
 extern s16 D_8080070E_vpwibble;
@@ -85,7 +90,20 @@ void vpwibble_entrypoint_1(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/vpwibble_entrypoint_2.s")
+void vpwibble_entrypoint_2(VpWibble *arg0, VpWibbleArg2 *arg1) {
+    f32 d;
+    s32 i;
+    u8 *p;
+    s16 *q;
+
+    d = time_getDelta();
+    arg0->unk24 = arg0->unk24 + d * arg0->unk2C;
+    p = (u8 *)arg1 + arg1->unk1C;
+    q = arg0->unk38;
+    for (i = 0; i < arg0->unk34; i++) {
+        p[q[i] * 0x14 + 3] = 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/func_808003F0_vpwibble.s")
 
