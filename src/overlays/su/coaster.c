@@ -55,6 +55,10 @@ void func_800C4104(s32, f32, s32, f32 *, f32, f32);
 f32 ml_vec3f_distance_sq(f32[3], f32[3]);
 void _subaddierouteDll_entrypoint_6(Actor *, void *, u16, u32, f32, s32, s32);
 s32 sucoaster_entrypoint_9(Actor *, s32, s32);
+f32 func_800F57F0(s32, f32 *);
+f32 func_800EFC7C(f32 *, f32 *);
+f32 time_getDelta(void);
+f32 func_800F15F8(f32, f32, f32);
 
 typedef struct {
     u8 pad0[0x18];
@@ -507,7 +511,32 @@ s32 func_80802384_sucoaster(Actor *arg0, void *arg1, f32 arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802400_sucoaster.s")
+#else
+// NONMATCHING: temp block 4 bytes high (sp+0x54/0x58 vs sp+0x50/0x54) and mul.s operand order
+s32 func_80802400_sucoaster(CoasterC68Actor *arg0, void *arg1)
+{
+    u8 *d;
+    f32 sp54[3];
+    f32 sp50;
+    f32 f24;
+    f32 f20;
+    f32 f26;
+
+    d = (u8 *)_sucoasterdata_entrypoint_1(*(u32 *)((u8 *)arg1 + 0x18) >> 28);
+    sp50 = func_800F57F0(func_80802760_sucoaster((Actor *)arg1), sp54);
+    f24 = (f32)*(s16 *)((u8 *)arg1 + 0xC) * 0.00390625f * (f32)*(u16 *)(d + 0x4A);
+    f20 = arg0->unk24;
+    f26 = time_getDelta();
+    while (0.0f < f20) {
+        f24 += f26 * f20;
+        f20 = func_800F15F8(f20, 0.0f, func_80107C00() * 30.0f);
+    }
+    f24 += sp50;
+    return func_800EFC7C(((Actor *)arg0)->position, sp54) < f24 * f24;
+}
+#endif
 
 s32 func_8080202C_sucoaster(void *, void *);
 s32 func_80802594_sucoaster(void *, void *);
