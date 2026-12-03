@@ -40,6 +40,19 @@ typedef struct {
 } Struct80123E84;
 
 extern Struct80123E84 D_80123E84[];
+extern u8 D_80135A00;
+extern u8 *D_80135A04;
+extern u8 D_80124010;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Struct80124224;
+
+extern Struct80124224 D_80124224[];
+
+void func_800FCFB0(s32, s32, void*, s32, f32);
+void func_800FDBB8(s32);
 
 s32 func_800FEC28(s32);
 void func_800FE6F8(u32);
@@ -52,7 +65,20 @@ void func_800FEF94(s32, s32, s32, s32*, s16*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FD2A0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FDBB8.s")
+#else
+// NONMATCHING: id spills to sp+0x24 instead of sp+0x20
+void func_800FDBB8(s32 arg0) {
+    s32 id;
+
+    id = D_80124224[D_80135A00].unk0;
+    if (id != -1) {
+        func_800FCFB0(id, D_80124224[D_80135A00].unk4, D_80123E84, arg0, 0.0f);
+        D_80135A04 = &D_80124010;
+    }
+}
+#endif
 
 u32 func_800FDC28(u32 arg0) {
     if (arg0 != D_801359C0.unk40) {
