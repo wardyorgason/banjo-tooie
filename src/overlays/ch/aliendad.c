@@ -217,7 +217,26 @@ void func_80801E80_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802058_chaliendad.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802188_chaliendad.s")
+#else
+// NONMATCHING: stack spill slots allocated in a different order (48/40 vs 44/48)
+void func_80802188_chaliendad(Actor* arg0, s32 arg1)
+{
+    f32 sp34[3];
+    f32* p;
+    void* mem;
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80101970(arg0);
+    ml_vec3f_assign_value(sp34, arg0->rotation[0], *(f32*)((u8*)mem + 8), arg0->rotation[2]);
+    func_800DF47C(func_801015D0, arg0);
+    p = func_801018D8(arg0);
+    r = func_8010347C(arg0->unk0);
+    func_800DE448(arg0->position, sp34, arg0->scale, p, r);
+}
+#endif
 
 void func_80802218_chaliendad(Actor* arg0)
 {
