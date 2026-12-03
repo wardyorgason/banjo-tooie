@@ -1925,7 +1925,28 @@ void func_80807030_chgameselect(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808070C0_chgameselect.s")
+#else
+// NONMATCHING: two spill slots 4 bytes low; result lands in v1 with tail move v0,v1
+s32 func_808070C0_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32* data;
+    s32 ret;
+
+    if (arg1 == 0x22) {
+        data = actor_getAdditionalMem(arg0, 0);
+        _gczoombox_entrypoint_18(data[arg2]);
+        _gczoombox_entrypoint_16(data[arg2]);
+        _gczoombox_entrypoint_9(data[arg2]);
+        _gczoombox_entrypoint_11(data[arg2]);
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080714C_chgameselect.s")
 
