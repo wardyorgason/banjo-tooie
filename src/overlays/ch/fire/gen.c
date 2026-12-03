@@ -9,8 +9,33 @@ extern s32 func_80800824_chfiregen(Actor*);
 extern s32 func_80800890_chfiregen(Actor*);
 s32 flag_getValue(GameFlag);
 void flag_setValue(GameFlag, s32);
+extern u8 func_800D731C(u16);
+extern s32 func_801015D0(Actor*);
+extern void func_800DBE60(u8, s32, s32);
+extern void func_80800978_chfiregen(Actor*, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
+#else
+// NONMATCHING: delay-slot fill, arg home slot and v0/v1 choice in the tail differ
+s32 func_80800000_chfiregen(Actor* arg0, s32 arg1, s32 arg2) {
+    u8 b;
+
+    switch (arg1) {
+    case 0x1F:
+        b = func_800D731C(arg0->unk0->unk14);
+        func_801015D0(arg0);
+        if (b != 0) {
+            func_800DBE60(b, 0, (u32)(*(u8*)((u8*)arg0 + 0x79)) >> 4);
+        }
+        return 1;
+    case 0x40:
+        func_80800978_chfiregen(arg0, arg2);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808015B4_chfiregen;
 ActorData* chfiregen_entrypoint_0()
