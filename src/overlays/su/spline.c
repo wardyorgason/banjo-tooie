@@ -1,22 +1,57 @@
 #include "common.h"
 
+extern void ml_vec3f_copy(f32 *, f32 *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_80800074_suspline.s")
+#else
+// NONMATCHING: shift/andi setup hoisted above the /8 sign fixup; 2-exit return order
+s32 func_80800074_suspline(void *arg0, s32 arg1) {
+    s32 ret = 0;
+    if (*(u8 *)((u8 *)arg0 + arg1 / 8 + 0x7E) & (1 << (arg1 & 7))) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_808000B4_suspline.s")
+#else
+// NONMATCHING: shift/andi setup hoisted above the /8 sign fixup; 2-exit return order
+s32 func_808000B4_suspline(void *arg0, s32 arg1) {
+    s32 ret = 0;
+    if (*(u8 *)((u8 *)arg0 + arg1 / 8 + 0x87) & (1 << (arg1 & 7))) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_2.s")
+s32 suspline_entrypoint_2(void *arg0, f32 arg1) {
+    if (*(f32 *)((u8 *)arg0 + 0x5C) <= arg1 && arg1 < *(f32 *)((u8 *)arg0 + 0x58)) {
+        return 1;
+    }
+    return 0;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_3.s")
+#else
+// NONMATCHING: arg0 spilled/reloaded instead of kept in $a3; temp registers shifted by one
+void suspline_entrypoint_3(void *arg0, s32 arg1, f32 *arg2) {
+    arg1 = (arg1 * 4 - arg1) * 4;
+    ml_vec3f_copy(arg2, (f32 *)((u8 *)arg0 + arg1));
+}
+#endif
 
 f32 suspline_entrypoint_4(void *arg0, s32 arg1) {
     return *(f32 *)((u8 *)arg0 + (arg1 << 2) + 0x30);
 }
-
-extern void ml_vec3f_copy(f32 *, f32 *);
 
 void suspline_entrypoint_5(f32 *arg0, f32 *arg1) {
     ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x3C), arg1);
@@ -64,7 +99,16 @@ void suspline_entrypoint_12(void *arg0, s8 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_80800C8C_suspline.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_18.s")
+#else
+// NONMATCHING: register choice in the (arg1*4-arg1)*4 temp chain (~t6 vs t7/t8/t9)
+u32 suspline_entrypoint_18(s32 arg0, s32 arg1, s32 arg2) {
+    s32 t = (arg1 * 4) - arg1;
+    t = (t * 4) + (arg2 * 4);
+    return arg0 * t + 0x8C;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_19.s")
 
