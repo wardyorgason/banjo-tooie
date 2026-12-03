@@ -1,5 +1,7 @@
 #include "gc/lightsDll.h"
 
+void gclightsDll_entrypoint_1();
+
 void func_80800000_gclightsDll(Vector* arg0)
 {
     gclightsDll_entrypoint_1();
@@ -7,7 +9,10 @@ void func_80800000_gclightsDll(Vector* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_1.s")
+void gclightsDll_entrypoint_1(Vector** arg0)
+{
+    vector_free(arg0[0]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_2.s")
 
