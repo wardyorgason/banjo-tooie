@@ -5,7 +5,7 @@
 #include "core2/1EC3810.h"
 
 void *func_8010410C(void);
-void func_800CB6B4(s32, f32 *, f32, s32);
+void func_800CB6B4(s32, f32 *, s32, s32);
 void func_800DFF64(Actor *, s32, f32 *);
 void func_801078DC(Actor *, void *);
 
@@ -20,6 +20,13 @@ typedef struct {
     u8 pad0[0x34];
     f32 unk34;
 } Unk80800AC4_subaddietaxi;
+
+typedef struct {
+    u8 pad0[0x20];
+    s16 unk20;
+    u8 pad22[0x26];
+    s32 unk48;
+} Unk80800C00_subaddietaxi;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_0.s")
 
@@ -42,7 +49,12 @@ void subaddietaxi_entrypoint_3(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_9.s")
+void subaddietaxi_entrypoint_9(Actor *arg0, s32 arg1) {
+    if (arg0->unk64_17) {
+        return;
+    }
+    func_800CB6B4(arg1, arg0->position, ((Unk80800C00_subaddietaxi *)arg0)->unk48, map_getCurrent());
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_10.s")
 
