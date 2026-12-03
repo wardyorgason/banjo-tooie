@@ -48,6 +48,9 @@ void *func_800B2720(u8 *);
 s32 func_800B2840(void *);
 s32 func_800AD894(s32, s32, s32, s32, s32, f32 *, f32);
 s32 func_800AD2C8(s32, s32, s32, s32, f32 *, s32, s32, f32);
+void *func_800B27FC(void *);
+s32 _dbtex_entrypoint_0(void *);
+s32 func_800D6CEC(s32);
 
 typedef struct {
     u8 pad0[0xC];
@@ -59,7 +62,7 @@ typedef struct {
     u8 unk38[4];
     u8 unk3C[4];
     u16 unk40;
-    u8 pad42[2];
+    u16 unk42;
     u8 *unk44;
     u8 *unk48;
     u32 unk4C;
@@ -82,7 +85,36 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800250_gcmapsects.s")
+#else
+// NONMATCHING: register numbers, stack slots (32(sp) vs 36(sp)) and delay-slot nop only
+void func_80800250_gcmapsects(u8 *arg0, s32 arg1) {
+    s32 off;
+    void *asset;
+
+    off = (((arg1 << 2) - arg1) << 2) - arg1;
+    off *= 8;
+    if (*(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x44) == NULL) {
+        if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40) != 0) {
+            asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+            if (func_800B27FC(asset) != NULL) {
+                *(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x44) = (u8 *)_dbtex_entrypoint_0(func_800B27FC(asset));
+            }
+            func_800D6CEC(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+        }
+    }
+    if (*(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x48) == NULL) {
+        if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+            asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+            if (func_800B27FC(asset) != NULL) {
+                *(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x48) = (u8 *)_dbtex_entrypoint_0(func_800B27FC(asset));
+            }
+            func_800D6CEC(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_8080035C_gcmapsects.s")
