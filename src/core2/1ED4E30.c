@@ -354,7 +354,34 @@ s32 func_800FC4B0(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
     return func_800FC3D8(arg0, arg1, arg2, arg3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC508.s")
+void func_800FC508(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    Struct800FB5F8* p;
+
+    if (arg1 == -1) {
+        arg1 = func_80017764(arg0);
+    }
+    if (arg3 == -1) {
+        arg3 = arg1;
+    }
+    p = func_800FB5F8(arg0);
+    if (p == NULL) {
+        return;
+    }
+    if (p->unk28 < 0 || arg2 != 0) {
+        func_800FB6E0(p, arg2);
+        p->unk28 = arg0;
+        p->unk2A = 0;
+        p->unk31 = 0;
+        p->unk4 = 0.0f;
+        func_800FB6C0((s32)p, arg3);
+        func_800172D4(p - D_801357D0, arg0);
+    }
+    if (p->unk34 == 0) {
+        func_80017404(p - D_801357D0, (s16)arg1);
+    }
+    p->unk20 = arg1;
+    func_800FB540((unkStruct800FB540*)p);
+}
 
 void func_800FC618(s32 arg0, s32 arg1) {
     func_800FC508(arg0, arg1, 0, -1);
