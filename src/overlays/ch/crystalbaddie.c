@@ -9,7 +9,33 @@ ActorData* chcrystalbaddie_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_80800054_chcrystalbaddie.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_808002E0_chcrystalbaddie.s")
+s32 _subaddieDll_entrypoint_3(Actor *);
+s32 func_80107070(Actor *, s32);
+void _subaddierouteDll_entrypoint_1(Actor *);
+void func_8080052C_chcrystalbaddie(Actor *);
+void func_808004D4_chcrystalbaddie(Actor *, s32);
+
+s32 func_808002E0_chcrystalbaddie(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x90:
+        func_8080052C_chcrystalbaddie(arg0);
+        break;
+    case 0x40:
+        func_808004D4_chcrystalbaddie(arg0, *(s32 *)&arg2);
+        break;
+    case 2:
+        if (!_subaddieDll_entrypoint_3(arg0)) {
+            func_80107070(arg0, 1);
+        }
+        break;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800384_chcrystalbaddie(s32 arg0) 
 {
