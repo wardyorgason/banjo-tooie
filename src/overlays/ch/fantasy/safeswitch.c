@@ -1,8 +1,13 @@
 #include "common.h"
+#include "core2/1EDC7B0.h"
 
 extern ActorData D_80800288_chfantasysafeswitch;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/safeswitch/func_80800000_chfantasysafeswitch.s")
+void func_80800000_chfantasysafeswitch(Actor* arg0)
+{
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    func_80103110(arg0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/safeswitch/func_8080002C_chfantasysafeswitch.s")
 
