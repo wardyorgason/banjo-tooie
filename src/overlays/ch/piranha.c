@@ -139,6 +139,10 @@ void func_80801420_chpiranha(Actor *arg0)
 
 s32 func_8010C500(Actor *);
 s32 func_8010C9B0(f32 *, u32);
+s32 rand_iBounded(s32, s32);
+void *actor_getAdditionalMem(Actor *, u32);
+f32 func_80800CAC_chpiranha(void);
+void func_80800EFC_chpiranha(Actor *, f32 *, f32);
 
 void func_80801508_chpiranha(Actor *arg0)
 {
@@ -151,7 +155,36 @@ void func_80801508_chpiranha(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080154C_chpiranha.s")
+void func_8080154C_chpiranha(Actor *arg0)
+{
+    s32 s1;
+
+    s1 = 0;
+    if (func_8010C500(arg0) == 0)
+    {
+        s1 = 1;
+    }
+    if (arg0->unk0->unk24_22 != 0x2C2)
+    {
+        if (func_8010C9B0(arg0->position, 0x384) == 0)
+        {
+            s1 = 1;
+        }
+    }
+    else if (func_80800CAC_chpiranha() < 2500.0f)
+    {
+        if ((f32)rand_iBounded(0x19, 0x4B) < arg0->unk58)
+        {
+            s1 = 1;
+            arg0->unk58 = 0.0f;
+        }
+    }
+    if (s1)
+    {
+        func_80800218_chpiranha(arg0, 5);
+        func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 4), 100.0f);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801638_chpiranha.s")
