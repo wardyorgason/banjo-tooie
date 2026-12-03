@@ -1,16 +1,44 @@
 #include "common.h"
+#include "core2/1EC3810.h"
+#include "gc/cubesearch.h"
+#include "gs/propctrl.h"
+#include "ch/baddiesetup.h"
+#include "su/baddietaxi.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/chdinofamilysick_entrypoint_0.s")
+s32 _gspropctrl_entrypoint_12(Prop *);
+
+extern ActorData D_80800E60_chdinofamilysick;
+ActorData* chdinofamilysick_entrypoint_0()
+{
+    return &D_80800E60_chdinofamilysick;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_8080000C_chdinofamilysick.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_808001FC_chdinofamilysick.s")
+f32 func_808001FC_chdinofamilysick(Actor *arg0, f32 *arg1)
+{
+    Prop *prop;
+
+    _gccubesearch_entrypoint_9(0x52D, &prop, 1);
+    _gspropctrl_entrypoint_11(prop, arg1);
+    return _gspropctrl_entrypoint_12(prop);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800244_chdinofamilysick.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_8080030C_chdinofamilysick.s")
+void func_8080030C_chdinofamilysick(Actor *arg0, s32 *arg1, s32 arg2, s32 arg3)
+{
+    _chbaddiesetup_entrypoint_6(_subaddietaxi_entrypoint_16, *(s32 *)&arg0, (*(s32 **)&arg1)[0], (*(s32 **)&arg1)[1], (*(s32 **)&arg1)[2], *(s32 *)&arg2, (Unk80132ED0 *)*(s32 *)&arg3);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800368_chdinofamilysick.s")
+s32 func_80800368_chdinofamilysick(Actor *arg0, s32 arg1, f32 *arg2)
+{
+    if (map_getCurrent() == 0x121) {
+        func_808001FC_chdinofamilysick(arg0, arg2);
+        return 2;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_808003B0_chdinofamilysick.s")
 
