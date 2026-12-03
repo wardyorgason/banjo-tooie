@@ -109,6 +109,17 @@ s32 func_80809D6C_bsfirstp(PlayerState*);
 void func_808023A0_bsfirstp(PlayerState*);
 extern f32 func_800A8AF0(s32);
 
+typedef struct {
+    s16 asset;
+    s16 pad2;
+    f32 speed;
+} FpAnimEntry;
+
+void func_8080261C_bsfirstp(PlayerState*, s32*, s32*);
+void func_80802670_bsfirstp(PlayerState*, s32*);
+void _baeggsetup_entrypoint_7(PlayerState*, void*);
+void _bsfirstp_entrypoint_10();
+
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
 	BsFirstP* temp_a0;
@@ -1133,7 +1144,22 @@ void func_80803124_bsfirstp(PlayerState* self, s32 arg1)
     temp->unkE0 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803134_bsfirstp.s")
+void func_80803134_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    FpAnimEntry* e1;
+    FpAnimEntry* e2;
+
+    func_80807BB8_bsfirstp(self);
+    func_80808DB0_bsfirstp(self);
+    *(s32*)((u8*)self + 0x15C) = 0;
+    func_8080261C_bsfirstp(self, (s32*)&e1, (s32*)&e2);
+    func_80800424_bsfirstp(self, e1->asset, e1->speed);
+    baanim_playForDuration_onceSmooth(self, e2->asset, e2->speed);
+    _baeggsetup_entrypoint_7(self, _bsfirstp_entrypoint_10);
+    temp->unkE0 = 3;
+    func_800A0D94(self, 1);
+}
 
 void func_808031D0_bsfirstp(PlayerState* arg0)
 {
@@ -1149,16 +1175,6 @@ s32 bsfirstp_entrypoint_8(s32 arg0)
 {
     return D_8080B474_bsfirstp[arg0];
 }
-
-typedef struct {
-    s16 asset;
-    s16 pad2;
-    f32 speed;
-} FpAnimEntry;
-
-void func_80802670_bsfirstp(PlayerState*, s32*);
-void _baeggsetup_entrypoint_7(PlayerState*, void*);
-void _bsfirstp_entrypoint_10();
 
 void func_808032C0_bsfirstp(PlayerState* self)
 {
