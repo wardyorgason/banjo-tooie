@@ -52,7 +52,15 @@ void chskeletonexplode_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
     *(f32*)&arg0->actorData[0] = arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_3.s")
+void chskeletonexplode_entrypoint_3(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32* mem = actor_getAdditionalMem(arg0, 1);
+
+    mem[arg1 + 1] = arg2;
+    if (mem[1] < arg1) {
+        mem[1] = arg1;
+    }
+}
 
 void chskeletonexplode_entrypoint_4(Actor* arg0, s32 arg1)
 {
