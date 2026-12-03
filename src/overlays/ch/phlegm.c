@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core2/1EC8070.h"
+#include "su/baddieaudioquick.h"
 
 extern s32 func_800B53A4(s32);
 extern void func_800BA3FC(s32, s32);
@@ -12,6 +14,8 @@ extern f32 rand_fBounded(f32, f32);
 extern int rand_percentChance(f32);
 extern s32 actor_disableCollision(Actor*);
 extern s32 D_80800C98_chphlegm[];
+extern s32 D_80800C5C_chphlegm[];
+extern s32 D_80800C88_chphlegm[];
 
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
