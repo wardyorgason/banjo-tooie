@@ -95,6 +95,9 @@ s32 func_800DA9E4(s32, s32);
 void func_800F49D4(s32, void*, s32);
 extern void _bsfirstp_entrypoint_18();
 void func_8080100C_chclinker(Actor*, s32);
+void _capod_entrypoint_14(void);
+s32 func_80800BDC_chclinker(Actor*, s32);
+s32 func_808011A8_chclinker(Actor*, s32, s32);
 
 void func_808003A8_chclinker(Actor* arg0);
 
@@ -445,7 +448,37 @@ void func_8080112C_chclinker(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808011A8_chclinker.s")
+s32 func_808011A8_chclinker(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x49:
+            func_8080100C_chclinker(arg0, arg2);
+            return 1;
+        case 0xB:
+            if (((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) == 4) {
+                func_800F7F98(character_getActiveIndex(), 0);
+                func_800F7B9C(character_getActiveIndex(), 0x73);
+                func_80101FDC(arg0, 1);
+                if (!collectable_isSpawned(0x35, 1)) {
+                    func_80800BDC_chclinker(arg0, 0x1373);
+                }
+            }
+            return 3;
+        case 0x2E:
+            func_800F7F98(character_getActiveIndex(), 0);
+            return 1;
+        case 0x77:
+            if (((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) == 2) {
+                func_800F7B9C(arg2, 0x73);
+                func_80101FDC(arg0, 1);
+                _capod_entrypoint_14();
+                func_800F7B9C(character_getActiveIndex(), 0x99);
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
 
 extern ActorData D_80801598_chclinker;
 ActorData* chclinker_entrypoint_2()
