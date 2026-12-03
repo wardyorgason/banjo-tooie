@@ -248,7 +248,53 @@ void func_808007C8_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800914_chcablecar.s")
+#else
+// NONMATCHING: temp register numbers and the float reloc spelling (.rodata+0x40 == R_80800EA0)
+void func_80800914_chcablecar(Actor* arg0)
+{
+    cablecarMemory* mem;
+    s32 index;
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    index = character_getActiveIndex();
+    switch (arg0->actorData[4]) {
+    case 3:
+        if (mem->unkC > 0.15f) {
+            if (!arg0->unk64_19) {
+                func_8080070C_chcablecar(arg0, 0.85f);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+                _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2E, 0x12010, 0);
+                ml_vec3f_assign_value(sp54, -80.0f, -425.0f, 0.0f);
+                ml_vec3f_add(sp54, arg0->position);
+                func_800F8294(index, sp54);
+                ml_vec3f_assign_value(sp48, 0.0f, 270.0f, 0.0f);
+                func_800F8444(index, sp48);
+            }
+        }
+        break;
+    case 4:
+        if (mem->unkC < 0.85f) {
+            if (!arg0->unk64_19) {
+                func_8080070C_chcablecar(arg0, 0.15f);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+                _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2F, 0x12010, 0);
+                ml_vec3f_assign_value(sp3C, 60.0f, -425.0f, 0.0f);
+                ml_vec3f_add(sp3C, arg0->position);
+                func_800F8294(index, sp3C);
+                ml_vec3f_assign_value(sp30, 0.0f, 90.0f, 0.0f);
+                func_800F8444(index, sp30);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 s32 func_80103D70(Actor*);
 
