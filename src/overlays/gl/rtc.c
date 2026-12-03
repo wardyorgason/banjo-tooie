@@ -7,7 +7,50 @@ void func_8080031C_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
 void func_80800474_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
 void func_808005B0_glrtc();
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/glrtc_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation/scheduling only (temp numbers, arg0[2] outer test via s6 not s2, n built in s1 via t7)
+void glrtc_entrypoint_0(u8 *arg0, u8 *arg1)
+{
+    u8 *hdr;
+    u8 *data;
+    s32 w;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 idx;
+    s32 off;
+    s32 pad1;
+    s32 pad2;
+
+    hdr = arg0;
+    data = arg0 + 3;
+    w = arg0[1];
+    n = w * 4;
+    for (i = 0; i < arg0[2]; i++) {
+        for (j = 0; j < hdr[1]; j++) {
+            switch (hdr[0]) {
+            case 0:
+                idx = i * 4;
+                off = idx * n;
+                func_80800170_glrtc(&data, off * 2 + arg1 + j * 8, n);
+                break;
+            case 1:
+                idx = i * 4;
+                off = idx * n;
+                func_8080031C_glrtc(&data, off * 4 + arg1 + j * 16, n);
+                break;
+            case 2:
+                idx = i * 4;
+                off = idx * n;
+                func_80800474_glrtc(&data, off * 4 + arg1 + j * 16, n);
+                break;
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_80800170_glrtc.s")
