@@ -62,6 +62,7 @@ void func_800B7A98(void);
 
 /* prototypes for the functions and data this file calls */
 extern u8 D_801281B0[];
+extern u8 D_801281A4[];
 s32 func_800D35D0(s32, s32);
 s32 func_800D3574(s32);
 u8 func_800D35BC(s32);
@@ -183,7 +184,27 @@ void func_800B798C(s32 coordX, s32 coordY, char* text)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7A98.s")
+#else
+// NONMATCHING: registers only (v0 vs v1 base register)
+void func_800B7A98(void)
+{
+    u8* base;
+
+    base = (u8*)&D_80128180;
+    base[0xF] = 0xFF;
+    base[0xE] = 0xFF;
+    base[0xD] = 0xFF;
+    base[0xC] = 0xFF;
+    base[0x13] = 0;
+    base[0x10] = 0;
+    base[0x12] = 0;
+    base[0x11] = 0;
+    *(s16*)(base + 0x14) = -0x7FFF;
+    *(f32*)(base + 0x18) = 1.0f;
+}
+#endif
 
 void func_800B7ADC(s32 arg0) {
     D_80128180.unkF = arg0;
