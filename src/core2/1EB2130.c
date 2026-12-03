@@ -3,9 +3,25 @@
 extern FreeList* D_8012C020;
 extern s16 D_8012C030[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8840.s")
+typedef struct {
+    u8 unk0;
+    u8 pad1[7];
+} Struct_8011B961;
+extern Struct_8011B961 D_8011B961[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8854.s")
+typedef struct {
+    f32 unk0;
+    u32 unk4;
+} Struct_8011B964;
+extern Struct_8011B964 D_8011B964[];
+
+f32 func_800D8840(s32 arg0) {
+    return D_8011B964[arg0].unk0;
+}
+
+s32 func_800D8854(s32 arg0) {
+    return D_8011B961[arg0].unk0 & 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8870.s")
 
