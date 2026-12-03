@@ -12,7 +12,15 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808003D4_chtoothyfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800470_chtoothyfish.s")
+extern void func_808000E8_chtoothyfish(Actor*, s32);
+
+void func_80800470_chtoothyfish(Actor* arg0)
+{
+    if (arg0->unk70_10 == 6) {
+        func_808000E8_chtoothyfish(arg0, 5);
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808004A4_chtoothyfish.s")
 
