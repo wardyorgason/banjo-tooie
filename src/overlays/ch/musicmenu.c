@@ -15,6 +15,30 @@ void _capod_entrypoint_22(void);
 void _capod_entrypoint_21(s32, s32, s32, s32);
 s32 func_80101238(s32, s32);
 
+/* dh1 prototypes for this unit */
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+} MusicMenuOption; // size 4
+
+typedef struct {
+    /* 0x00 */ MusicMenuOption* unk0;
+    /* 0x04 */ u32 unk4;
+} MusicMenuEntry; // size 8
+
+typedef struct {
+    /* 0x00 */ MusicMenuOption* unk0;
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 unk5;
+    /* 0x06 */ u8 pad6[2];
+} Dh1MusicMenuEntryBytes;
+
+extern MusicMenuEntry D_808014F4_chmusicmenu[];
+
+void func_80800930_chmusicmenu(Actor* arg0, s32 arg1);
+extern s16 D_808012A0_chmusicmenu[];
+
 void func_80800000_chmusicmenu(Actor* arg0)
 {
     if (!flag_getValue(0xC0)) {
@@ -43,7 +67,38 @@ s32 func_808000B4_chmusicmenu(s32 arg0)
     return arg0 + 0x1860;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_808000D0_chmusicmenu.s")
+#else
+// NONMATCHING: register allocation and instruction order only (s1/s3 swap on D_808014F4 base)
+void func_808000D0_chmusicmenu(Actor* arg0, OptionState* arg1)
+{
+    Dh1MusicMenuEntryBytes* e;
+    s32 i;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+        _gcnewoption_entrypoint_32(arg1, 0x6F);
+        e = (Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu;
+        for (i = 0; i < 12; i++) {
+            if (e->unk5 == 0x50 && rand_percentChance(0.5f)) {
+                _gcnewoption_entrypoint_31(arg1, i, 0x51);
+            } else {
+                _gcnewoption_entrypoint_31(arg1, i, e->unk5);
+            }
+            e++;
+        }
+        break;
+    case 2:
+        _gcnewoption_entrypoint_32(arg1, 0x6F);
+        _gcnewoption_entrypoint_33(arg1);
+        for (i = 0; i < ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[*(u32*)((u8*)arg0 + 0x30)].unk4; i++) {
+            _gcnewoption_entrypoint_31(arg1, i, ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[*(u32*)((u8*)arg0 + 0x30)].unk5);
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_8080021C_chmusicmenu.s")
 
@@ -54,19 +109,6 @@ void func_80800400_chmusicmenu(Actor* arg0);
 void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2);
 void func_800FC660(s32);
 void func_800FCAE0(u32, u32, u32);
-
-typedef struct {
-    /* 0x00 */ s16 unk0;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-} MusicMenuOption; // size 4
-
-typedef struct {
-    /* 0x00 */ MusicMenuOption* unk0;
-    /* 0x04 */ u32 unk4;
-} MusicMenuEntry; // size 8
-
-extern MusicMenuEntry D_808014F4_chmusicmenu[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800560_chmusicmenu.s")
