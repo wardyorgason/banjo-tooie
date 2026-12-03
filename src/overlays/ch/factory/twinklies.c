@@ -48,6 +48,15 @@ void func_800F5A2C(s32, s32, f32[3]);
 void func_80102FDC(Actor*, f32);
 s32 map_getCurrent(void);
 Actor* _subaddiefind_entrypoint_2(s32, s32);
+void _susubgame_entrypoint_0(Actor*, void*, s32);
+void _susubgame_entrypoint_11(s32);
+s32 character_getTransform(s32);
+Actor* func_80106790(Unk80132ED0*);
+s32 func_800CEAD0(s32);
+s32 character_isStable(s32);
+s32 func_800F55FC(s32);
+void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
+void func_80108B04(Actor*, u32);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -301,7 +310,42 @@ void func_8080145C_chfactorytwinklies(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808014B0_chfactorytwinklies.s")
+#else
+// NONMATCHING: register allocation and i*12 address instruction selection
+void func_808014B0_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    f32 sp44[3];
+    s32 i;
+    u32 amt;
+    s32* base;
+    s32* p;
+
+    mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    if (!func_800CEAA8(0)) {
+        return;
+    }
+    if (func_800CEAD0(0)) {
+        return;
+    }
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (character_isStable(i) && (*(s32*)((u8*)arg0 + 0x28) & func_800F55FC(i))) {
+            base = (s32*)mem + i * 3;
+            p = base + *(s32*)((u8*)arg0 + 0x2C);
+            if (*p > 0) {
+                amt = (u32)(3 - *(s32*)((u8*)arg0 + 0x2C)) * *p;
+                ((s32*)mem)[i] += amt;
+                *p = 0;
+                func_800F5A2C(i, 5, sp44);
+                _chscorepoints_entrypoint_2(amt, i, sp44, 1);
+                func_80108B04(arg0, i);
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801608_chfactorytwinklies.s")
