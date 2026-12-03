@@ -20,6 +20,7 @@ typedef struct {
 } Struct_80136F50;
 
 extern Struct_80136F50 D_80136F50;
+extern f32 D_80136F54;
 extern s16 D_80136F5C;
 extern s16 D_80136F5E;
 extern s32 D_80136F8C;
@@ -59,7 +60,21 @@ s32 func_8010C550(Actor *arg0, u32 arg1)
     return func_800CC338(sp1C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C5C0.s")
+#else
+// NONMATCHING: flags word kept in $v0 (original $v1) and bool in $v1 (original $v0), adding one move
+s32 func_8010C5C0(Actor *arg0, f32 arg1)
+{
+    if (arg0->unk70_25 == 0)
+    {
+        return 1;
+    }
+    return (D_80136F54 < arg0->position[1] + arg1) &&
+           (arg0->position[1] - arg1 < D_80136F54) &&
+           (func_800CC338(D_80136F50.pos, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C668.s")
 
