@@ -7,6 +7,10 @@
 #include "core2/1EB3750.h"
 #include "core2/1E97EF0.h"
 #include "core2/1EDC7B0.h"
+#include "core2/1EBCFC0.h"
+#include "core1/1E2B200.h"
+
+s32 func_800F1884(f32*, f32*);
 
 extern ActorData D_80800B88_chcablespark;
 s32 func_80800828_chcablespark(Actor* arg0);
@@ -47,7 +51,28 @@ void func_808002BC_chcablespark(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080040C_chcablespark.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800590_chcablespark.s")
+void func_80800590_chcablespark(Actor* arg0, f32* arg1)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp24;
+
+    sp24 = 0.0f;
+    func_800E3980(sp4C);
+    ml_getdiff_vec3f(sp40, arg0->position, sp4C);
+    func_800EEC30(sp34, *(f32*)((u8*)arg0 + 0x2C), *(f32*)((u8*)arg0 + 0x28), 100.0f);
+    if (arg0->position[1] < sp4C[1]) {
+        ml_vec3f_cross_product(sp28, sp34, sp40);
+    } else {
+        ml_vec3f_cross_product(sp28, sp40, sp34);
+    }
+    func_800F1884(sp28, &sp24);
+    arg1[0] = *(f32*)((u8*)arg0 + 0x2C);
+    arg1[1] = *(f32*)((u8*)arg0 + 0x28);
+    arg1[2] = ml_normalizeAngle_f(sp24 - 90.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800668_chcablespark.s")
 
