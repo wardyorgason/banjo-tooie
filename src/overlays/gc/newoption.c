@@ -67,7 +67,15 @@ s32 gcnewoption_entrypoint_3(OptionState* arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_4.s")
+void gcnewoption_entrypoint_5(OptionState*, void*, s32, s32, s32);
+
+void gcnewoption_entrypoint_4(Actor* arg0, s16 arg1, u32* arg2, u32 arg3, s32 arg4) {
+	OptionState* state;
+
+	func_80100074(arg0, *(s16*)&arg1, 0x260);
+	state = actor_getAdditionalMem(arg0, *(s16*)&arg1);
+	gcnewoption_entrypoint_5(state, arg2, arg3, arg4, arg0->unk0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_5.s")
 
