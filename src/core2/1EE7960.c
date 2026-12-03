@@ -73,7 +73,23 @@ void func_8010E070(void)
     func_800B37B8((s32)D_80137060.unk14, &D_80137064);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E204.s")
+void func_8010E204(s32 arg0, s32 arg1, s32 arg2)
+{
+    f32 sp24[3];
+    f32 sp20;
+    f32 sp1C;
+
+    func_800B388C(D_80137074, (arg1 < 0) ? -arg1 : arg1);
+    func_800B237C(func_800DF8B4((s32*)arg0), sp24, &sp20);
+    sp1C = func_800DF8C4((f32*)arg0);
+    func_80019224(sp24, sp24);
+    sp20 = sp20 * sp1C;
+    func_800B3494(D_80137074, sp24, sp20);
+    if (arg1 < 0) {
+        func_800B3748(D_80137074);
+    }
+    func_800B38C8(D_80137074);
+}
 
 void func_8010E2C4(void* arg0, s32 arg1, s32 arg2, s32 arg3)
 {
