@@ -89,6 +89,10 @@ void _gczoombox_entrypoint_19(s32);
 extern u32 D_808083D8_chgameselect;
 extern u32* func_80100074(Actor*, u32, u32);
 void _gcfrontend_entrypoint_8();
+void _gczoombox_entrypoint_32(s32);
+void _gczoombox_entrypoint_8(s32, s32);
+s32 _gcstatusDll_entrypoint_14(void);
+s32 _gcstatusDll_entrypoint_19(void);
 
 typedef struct {
     s16 unk0;
@@ -686,7 +690,31 @@ void func_80802620_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802640_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808026C8_chgameselect.s")
+typedef struct {
+    u8 pad0[0x1C];
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    s32 unk28;
+    u8 pad2C[0x4];
+    u32* unk30;
+} GameSelectActorState;
+
+void func_808026C8_chgameselect(s32 arg0, s32 arg1)
+{
+    Actor* actor;
+    s32 temp;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (((GameSelectActorState*)actor)->unk1C == arg1) {
+        return;
+    }
+    ((GameSelectActorState*)actor)->unk1C = arg1;
+    _gczoombox_entrypoint_32(((GameSelectActorState*)actor)->unk28);
+    temp = _gldbstring_entrypoint_1(((GameSelectActorState*)actor)->unk30, *(s16*)((u8*)actor + 0x1E));
+    _gczoombox_entrypoint_8(((GameSelectActorState*)actor)->unk28, temp);
+    ((GameSelectActorState*)actor)->unk20 = -1;
+}
 
 void func_80802730_chgameselect(Unk80132ED0* arg0, s32 arg1)
 {
@@ -1332,7 +1360,19 @@ void func_80805BA0_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805CD8_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805ECC_chgameselect.s")
+s32 func_80805ECC_chgameselect(OptionState* arg0, s32 arg1)
+{
+    switch (arg1)
+    {
+    case 1:
+        return ((GameSelectActorState*)arg0)->unk20;
+    case 2:
+        return _gcstatusDll_entrypoint_14() - 1;
+    case 3:
+        return _gcstatusDll_entrypoint_19() - 2;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805F30_chgameselect.s")
 
