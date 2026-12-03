@@ -1241,7 +1241,20 @@ void func_808068AC_chgameselect(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808069C8_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806A30_chgameselect.s")
+s32 _gcstatusDll_entrypoint_15(void);
+
+s32 func_80806A30_chgameselect(void)
+{
+    s32 ret;
+
+    ret = _gcstatusDll_entrypoint_15();
+    if (ret < 0) {
+        ret = 0;
+    } else if (ret >= _gcstatusDll_entrypoint_10()) {
+        ret = _gcstatusDll_entrypoint_10() - 1;
+    }
+    return ret;
+}
 
 void func_80806A88_chgameselect()
 {
