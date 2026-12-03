@@ -4,7 +4,8 @@ typedef struct {
     s16 unk0;
     s16 unk2;
     s32 unk4;
-    s8 pad8[0x8];
+    s32 unk8;
+    s32 unkC;
     s32 unk10;
     s32 unk14;
     f32 unk18;
@@ -14,7 +15,7 @@ typedef struct {
     s8 unk20;
     s8 unk21;
     s8 unk22;
-    s8 unk23;
+    u8 unk23;
     s32 unk24;
     f32 unk28;
     f32 unk2C;
@@ -29,6 +30,31 @@ typedef struct {
 
 extern D_8012D470UNK D_8012D470;
 
+void func_800E1DF4(Gfx**, ImageStruct*);
+void func_800E204C(Gfx**, ImageStruct*);
+void func_800E2180(Gfx**, ImageStruct*, s32);
+void func_800E2260(Gfx**, ImageStruct*);
+void func_800E23A4(void);
+void func_800E2630(Gfx**, ImageStruct*, s32);
+void func_800E2A3C(Gfx**, ImageStruct*, s32);
+typedef struct {
+    Gfx* unk0;
+    Mtx* unk4;
+} GfxCtxPair_800E3220;
+
+extern ImageStruct* D_8012D4F0;
+extern ImageStruct* D_8012D4F4;
+
+void func_800E3220(Gfx**, ImageStruct*);
+void func_800E32CC(Gfx**, ImageStruct*, s32, s32);
+void func_800E35E0(Gfx**, ImageStruct*, s32*);
+void func_800E8078(Gfx**);
+void func_800E42F0(GfxCtxPair_800E3220*, s32);
+void* func_800AF5D8(ImageStruct*);
+void* func_800AF5E4(ImageStruct*);
+void* func_800AF5F0(ImageStruct*);
+f32 func_800A8AF0(s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1C00.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1DF4.s")
@@ -37,7 +63,14 @@ extern D_8012D470UNK D_8012D470;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2180.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2260.s")
+void func_800E2260(Gfx** arg0, ImageStruct* arg1) {
+    if (((arg1->unk4 == D_8012D470.unk0) || (D_8012D470.unk0 == 0)) &&
+        ((arg1->unk6 == D_8012D470.unk2) || (D_8012D470.unk2 == 0)) &&
+        (D_8012D470.unk2C == 1.0f) && (D_8012D470.unk30 == 1.0f)) {
+        return;
+    }
+    gSPPopMatrix((*arg0)++, G_MTX_MODELVIEW);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E22F0.s")
 
@@ -130,13 +163,29 @@ void func_800E2A14(s32 arg0) {
     D_8012D470.unk80 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2A3C.s")
+void func_800E2A3C(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
+    func_800E1DF4(arg0, arg1);
+    func_800E204C(arg0, arg1);
+    func_800E2180(arg0, arg1, arg2);
+    func_800E2260(arg0, arg1);
+    func_800E22F0(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2AA4.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2C54.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2DF0.s")
+f32 func_800E2DF0(void) {
+    f32 scale;
+    f32 ratio;
+
+    scale = D_8012D470.unk2C;
+    if (D_8012D470.unk23 != 0) {
+        ratio = 1.3333334f / func_800A8AF0(func_800A89F8());
+        scale = scale * ratio;
+    }
+    return scale;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2E48.s")
 
