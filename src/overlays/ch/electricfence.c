@@ -8,6 +8,8 @@
 #include "core2/1E93440.h"
 #include "core2/1EA1DA0.h"
 #include "ch/light/fader.h"
+#include "core2/1EC4CC0.h"
+#include "core2/1ECE0B0.h"
 
 extern ActorData D_808004C0_chelectricfence;
 ActorData* chelectricfence_entrypoint_0()
@@ -40,7 +42,38 @@ void func_80800060_chelectricfence(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/func_8080010C_chelectricfence.s")
+typedef struct {
+    u8 pad0[0x24];
+    u32 unk24_22 : 10;
+    u32 pad24 : 22;
+} ChElectricFenceMarker;
+
+void chelectricfence_entrypoint_1(Actor *arg0, f32 *arg1);
+
+s32 func_8080010C_chelectricfence(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 pos[3];
+    ChElectricFenceMarker *marker;
+
+    switch (arg1) {
+        case 0x3F:
+            marker = *(ChElectricFenceMarker **)&arg2;
+            func_800EC75C((s32)marker, pos);
+            chelectricfence_entrypoint_1(arg0, pos);
+            arg0->unk58 = 0.2f;
+            actor_disableCollision(arg0);
+            if (!marker->unk24_22) {
+                return 1;
+            }
+            break;
+        case 0x95:
+            actor_setCollision(arg0, func_800F6438(character_getActiveIndex()) && !character_includedInTransformMask(character_getActiveIndex(), 0x8000));
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 extern s32 D_8080051C_chelectricfence;
 extern s32 D_80800558_chelectricfence;
