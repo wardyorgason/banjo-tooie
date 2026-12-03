@@ -57,7 +57,29 @@ void func_80800310_chdinofoot(Actor* arg0, s32 arg1)
     _subaddiefade_entrypoint_1(arg0, v);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_8080035C_chdinofoot.s")
+s32 character_getActiveIndex(void);
+s32 func_800F7B9C(s32, u32);
+s32 func_800F79DC(s32, s32, Unk80132ED0*);
+s32 actor_disableCollision(Actor*);
+f32 func_80101F24(Actor*);
+
+void func_8080035C_chdinofoot(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 f;
+
+    if (arg1->unk24_22 == 0) {
+        if (arg0->unk70_10 == 4) {
+            f = func_80101F24(arg0);
+            if (f < 0.4f) {
+                func_800F7B9C(character_getActiveIndex(), 0x5A);
+                actor_disableCollision(arg0);
+                return;
+            }
+        }
+        func_800F79DC(character_getActiveIndex(), 0xA, arg0->unk0);
+        actor_disableCollision(arg0);
+    }
+}
 
 s32 func_8010D248();
 void func_8010D254(f32*);
@@ -91,4 +113,30 @@ s32 func_8080055C_chdinofoot(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808005C4_chdinofoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808006BC_chdinofoot.s")
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+void _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 func_80101E14(Actor*, f32);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+s32 func_800E15CC(s32, f32, f32);
+void func_80018820(s32, f32, f32);
+extern u32 D_80800880_chdinofoot[];
+extern u32 D_80800890_chdinofoot[];
+extern u32 D_808008A0_chdinofoot[];
+
+s32 func_808006BC_chdinofoot(Actor* arg0)
+{
+    f32* pos = arg0->position;
+
+    _subaddieaudioquick_entrypoint_3(arg0, pos, D_80800880_chdinofoot, 0.0f);
+    if (func_80101F24(arg0) < 0.4f) {
+        func_808005C4_chdinofoot(arg0);
+    }
+    if (func_80101E14(arg0, 0.4f) != 0) {
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800890_chdinofoot);
+        func_800BBCB8(pos, pos, 1.0f, 6, D_808008A0_chdinofoot);
+        func_800E15CC(0, 40.0f, 0.8f);
+        func_80018820(0, 3.0f, 0.25f);
+        return 1;
+    }
+    return 0;
+}
