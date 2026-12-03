@@ -41,6 +41,7 @@ void _chbaddiesetup_entrypoint_2(s32*, Unk80132ED0*, s32);
 s32 func_8010114C(Unk80132ED0*, s32, s32);
 extern s32 D_80800B68_chflamer;
 extern s32 D_80800B7C_chflamer[];
+void func_808008C0_chflamer(Actor*, f32*);
 
 /* ---- flamer additional memory ---- */
 typedef struct {
@@ -171,7 +172,38 @@ void func_80800738_chflamer(Actor* arg0)
     *(u8*)((u8*)arg0 + 0x72) = (*(u8*)((u8*)arg0 + 0x72) & 0xFF03) | 0xC;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808007A8_chflamer.s")
+#else
+// NONMATCHING: local buffer sits at sp+0x64, original has it at sp+0x68 (one more 4-byte local below it)
+s32 func_808007A8_chflamer(Actor* arg0, Actor* arg1)
+{
+    ChFlamerMem* mem;
+    f32 sp68[0x14][3];
+    s32 count;
+    s32 i;
+    s32 n;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    if (mem->count >= mem->limit) {
+        return 1;
+    }
+    while (mem->count < mem->limit) {
+        n = _subaddievolume_entrypoint_0(arg1, sp68[0], 2, ml_min_i(0x14, mem->limit - mem->count), &mem->unk1AC);
+        if (n >= 0) {
+            count++;
+        }
+        if (n <= 0) {
+            break;
+        }
+        for (i = 0; i < n; i++) {
+            func_808008C0_chflamer(arg0, sp68[i]);
+        }
+    }
+    return count;
+}
+#endif
 
 typedef struct {
     /* 0x00 */ f32 unk0;
