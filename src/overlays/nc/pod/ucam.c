@@ -25,7 +25,16 @@ typedef struct {
     /* 0x65 */ u8 unk65;
 } NcPodUCam;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800000_ncpoducam.s")
+void func_80800000_ncpoducam(NcPodUCam *arg0)
+{
+    ml_vec3f_clear(arg0->unk4);
+    ml_vec3f_clear(arg0->unk10);
+    ml_vec3f_clear(arg0->unk24);
+    ml_vec3f_clear(arg0->unk30);
+    arg0->unk63 = 0;
+    arg0->unk50 = 40.0f;
+    arg0->unk54 = 1.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_0.s")
 
