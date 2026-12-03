@@ -91,7 +91,7 @@ void func_800BBD60(unkStruct800BA198*, s32);
 void func_800BBED8(unkStruct800BA198*, s32, f32*);
 void func_800BBFDC(unkStruct800BA198*, s32);
 void func_800BC358(unkStruct800BA198*, s32, s32);
-void func_800BC474(Gfx**, s32, s32, s32, s32, u8, u8, u8);
+void func_800BC474(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 void func_800BC5B0(Gfx**, s32, s32, s32, s32);
 void func_800E7FCC(s32*);
 
@@ -137,10 +137,26 @@ void func_800BC410(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_800BC474(arg0, sp28[0], sp28[1], sp28[2], sp28[3], arg1, arg2, arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95650/func_800BC474.s")
+#else
+// NONMATCHING: colour temp goes to t0 instead of t1 (or/ori), all else identical
+void func_800BC474(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+    u32 color;
+
+    gSPDisplayList((*arg0)++, OS_K0_TO_PHYSICAL(D_8011A730));
+    color = GPACK_RGBA5551(arg5, arg6, arg7, 1);
+    gDPSetFillColor((*arg0)++, (color << 16) | color);
+    gDPScisFillRectangle((*arg0)++, arg1, arg2, arg1 + arg3 - 1, arg2 + arg4 - 1);
+}
+#endif
 
 void func_800BC580(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_800BC474(arg0, arg1, arg2, arg3, arg4, 0, 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95650/func_800BC5B0.s")
+void func_800BC5B0(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    gSPDisplayList((*arg0)++, OS_K0_TO_PHYSICAL(D_8011A730));
+    gDPSetFillColor((*arg0)++, 0xFFFCFFFC);
+    gDPScisFillRectangle((*arg0)++, arg1, arg2, arg1 + arg3 - 1, arg2 + arg4 - 1);
+}
