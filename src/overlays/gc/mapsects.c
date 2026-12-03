@@ -18,6 +18,7 @@ void func_8080035C_gcmapsects(void *, s32);
 
 void gcmapsects_entrypoint_1(s32, s32);
 void gcmapsects_entrypoint_2(s32, s32);
+void gcmapsects_entrypoint_3(s16, s16);
 void gcmapsects_entrypoint_8(u8 *);
 void gcmapsects_entrypoint_10(u32);
 void gcmapsects_entrypoint_11(s32, s32);
@@ -126,7 +127,32 @@ void gcmapsects_entrypoint_2(s32 arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_3.s")
+#else
+// NONMATCHING: register allocation only (counter $a0 vs $v1, ptr $v1 vs $a0)
+void gcmapsects_entrypoint_3(s16 arg0, s16 arg1) {
+    u8 *base;
+    u8 *p;
+    s32 i;
+
+    base = func_800BF704();
+    p = ((Mapsects *)base)->unk68 + (((((arg0 << 2) - arg0) << 2) - arg0) * 8);
+    for (i = 0; i < 4; i++) {
+        if (p[i + 0x38] == 0xFF) {
+            p[i + 0x38] = arg1;
+            break;
+        }
+    }
+    p = ((Mapsects *)base)->unk68 + (((((arg1 << 2) - arg1) << 2) - arg1) * 8);
+    for (i = 0; i < 4; i++) {
+        if (p[i + 0x38] == 0xFF) {
+            p[i + 0x38] = arg0;
+            break;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800A08_gcmapsects.s")
 
