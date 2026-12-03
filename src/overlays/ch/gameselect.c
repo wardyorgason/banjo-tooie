@@ -970,7 +970,27 @@ void func_80803CE0_chgameselect()
     func_800FC660(0x97);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803D00_chgameselect.s")
+s32 func_800A5800(s32);
+void _cadbfunc_entrypoint_0(s32*);
+void _cadbfunc_entrypoint_2(s32*);
+void func_800E39D8(s32*, s32*);
+
+void func_80803D00_chgameselect(s32 arg0, s32 arg1)
+{
+    GameSelectPair pair;
+    s32 sp28[3];
+    s32 sp1C[3];
+
+    pair.unk0 = arg1;
+    pair.unk2 = arg0;
+    if (event_sendToActorsOfType(0x4B9, 0x21, *(s32*)&pair) != 0) {
+        return;
+    }
+    func_800A5800(arg0);
+    _cadbfunc_entrypoint_0(sp28);
+    _cadbfunc_entrypoint_2(sp1C);
+    func_800E39D8(sp28, sp1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803D60_chgameselect.s")
 
