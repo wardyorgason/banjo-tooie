@@ -10,6 +10,7 @@ f32 func_80103F38(Actor*, f32*);
 /* prototypes for this file's unit functions */
 s32 func_800CC338(f32*, s32, s32);
 s32 func_8010B800(Actor*, f32*, s32, s32);
+s32 func_8010C2D8(Actor*, f32*, f32, Actor*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
 
@@ -260,7 +261,31 @@ s32 func_8010BF4C(Actor* arg0, void* arg1, f32 arg2, s32 arg3, s32 arg4)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C100.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C2D8.s")
+#else
+// NONMATCHING: frame 72 vs 64 (one local too many), f4/f18 swapped, bc1fl instead of bc1f+nop, result in v1
+s32 func_8010C2D8(Actor* arg0, f32* arg1, f32 arg2, Actor* arg3) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 temp1;
+    f32 temp2;
+    f32 mag;
+    s32 ret;
+
+    temp1 = func_80103F38(arg3, sp34);
+    temp2 = func_8010A40C(arg3) * temp1;
+    ml_getdiff_vec3f(sp28, arg1, sp34);
+    mag = ml_vec3f_magnitude_sq(sp28);
+    ret = 0;
+    if (mag < (temp2 + arg2) * (temp2 + arg2)) {
+        ml_vec3f_set_length(sp28, temp2 + 4.0f - sqrtf(mag));
+        ml_vec3f_add(arg0->position, sp28);
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_8010C3A8(Actor* arg0, u32 arg1, f32 arg2)
 {
