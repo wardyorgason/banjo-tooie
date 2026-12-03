@@ -72,7 +72,16 @@ s32 func_808000F0_chfactorytoxiccloud(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808001B8_chfactorytoxiccloud.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800A34_chfactorytoxiccloud.s")
+void func_80800A34_chfactorytoxiccloud(Actor* arg0, void* arg1)
+{
+    f32* p = arg1;
+
+    p[0] = rand_fBounded(0.5f, 1.0f);
+    p[1] = 0.0f;
+    p[3] = rand_fBounded(0.4f, 0.5f) + 0.2f;
+    p[4] = rand_fBounded(0.7f, 0.9f) + 0.2f;
+    ((s32*)arg1)[2] = rand_iBounded(0, 0x10);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800AD8_chfactorytoxiccloud.s")
 
