@@ -33,6 +33,7 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_80800058_chlaundry.s")
 
+extern f32 time_getDelta(void);
 extern void func_80800058_chlaundry(Actor*, f32);
 extern void actor_mark_delete(Actor*);
 void func_808003A0_chlaundry(Actor*);
