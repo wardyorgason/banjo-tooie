@@ -54,8 +54,12 @@ ActorData* changlerboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802108_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808021E4_changlerboss.s")
+extern void func_80802210_changlerboss(Actor *, s32, s32, s32);
 
+void func_808021E4_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    func_80802210_changlerboss(arg0, arg0->unk0, arg1, arg2);
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802210_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802288_changlerboss.s")
