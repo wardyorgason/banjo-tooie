@@ -2,10 +2,22 @@
 #include "core2/1E691A0.h"
 #include "core2/1EDA900.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EE1510.h"
+#include "core2/1EC8070.h"
+#include "gl/cutDll.h"
+#include "su/baddiefind.h"
+#include "su/baddiefade.h"
 #include "su/baddiedialog.h"
 #include "su/expression.h"
 
 s32 _chswitch_entrypoint_10(Actor*, s32);
+
+typedef struct {
+    u8 pad0[0x18];
+    f32 unk18[3];
+} BurgerStandVec;
 
 extern f32 D_80800E14_chburgerstand[];
 extern f32 D_80800BC0_chburgerstand[];
@@ -30,7 +42,26 @@ ActorData* chburgerstand_entrypoint_3()
 {
     return &D_80800D00_chburgerstand;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_80800030_chburgerstand.s")
+void func_80800030_chburgerstand(Actor* arg0)
+{
+    Actor* actor;
+
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        func_80102424(arg0, 4);
+    }
+    else
+    {
+        arg0->unk64_16 = flag_getValue(FLAG_09F_UNK);
+    }
+    func_80103110(arg0, arg0->unk64_16);
+    actor = _subaddiefind_entrypoint_2(0x32F, 0);
+    if (actor != NULL)
+    {
+        ml_vec3f_copy(((BurgerStandVec*)arg0)->unk18, actor->position);
+        ((BurgerStandVec*)arg0)->unk18[1] = arg0->position[1];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808000C4_chburgerstand.s")
 
@@ -74,7 +105,18 @@ void func_80800754_chburgerstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_8080087C_chburgerstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_80800940_chburgerstand.s")
+void func_80800940_chburgerstand(Actor* arg0)
+{
+    Actor* actor;
+    f32 sp20[3];
+
+    actor = func_801084B0(0x32C, &arg0);
+    func_80102FDC(actor, arg0->scale);
+    _subaddiefade_entrypoint_9(arg0, (s32*)sp20);
+    _subaddiefade_entrypoint_11(actor, (s32*)sp20);
+    arg0->unk3C = actor->unk0;
+    actor->unk64_16 = arg0->unk64_16;
+}
 
 void func_808009C4_chburgerstand(s32 arg0) 
 {
