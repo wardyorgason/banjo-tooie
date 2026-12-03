@@ -1,4 +1,21 @@
 #include "common.h"
+#include "ca/pod.h"
+#include "core2/1EB3750.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC3810.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDC070.h"
+#include "core2/1EE1510.h"
+#include "gl/cutDll.h"
+#include "su/baddieDll.h"
+#include "su/baddiedialog.h"
+
+void func_80102B6C(Actor*, f32);
+void func_800C31DC(u8, f32);
+u8 func_800C4350(u8, f32*, s16*);
+void func_8080000C_chflysaucercrate(Actor*, s32);
+
+extern s16 D_80800DD0_chflysaucercrate[];
 
 extern ActorData D_80800D78_chflysaucercrate;
 ActorData* chflysaucercrate_entrypoint_0()
@@ -9,14 +26,79 @@ ActorData* chflysaucercrate_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_808000E4_chflysaucercrate.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_8080028C_chflysaucercrate.s")
+#else
+// NONMATCHING: only register numbers differ in the trailing flag update
+void func_8080028C_chflysaucercrate(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8 flags;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_808002D8_chflysaucercrate.s")
+    arg2 |= 4;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x41);
+    flags = *(u8*)((u8*)arg0 + 0x74);
+    *(u8*)((u8*)arg0 + 0x74) = flags | 0x40;
+}
+#endif
+
+void func_808002D8_chflysaucercrate(Actor* arg0, f32 arg1)
+{
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = func_800C4350(0, arg0->position, D_80800DD0_chflysaucercrate);
+    } else {
+        func_800C31DC(arg0->unk5F, arg1);
+        func_800C4350(arg0->unk5F, arg0->position, NULL);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800348_chflysaucercrate.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800904_chflysaucercrate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800A2C_chflysaucercrate.s")
+void func_80800A2C_chflysaucercrate(Actor* arg0)
+{
+    func_80102B2C(arg0, 4.0f);
+    func_80102B6C(arg0, 4.0f);
+    if (*(f32*)((u8*)arg0 + 0x4C) != 0.0f) {
+        *(f32*)((u8*)arg0 + 0x4C) = *(f32*)((u8*)arg0 + 0x4C) * 0.8f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800A88_chflysaucercrate.s")
+void func_80800A88_chflysaucercrate(Actor* arg0)
+{
+    arg0->scale = 1.25f;
+    switch (map_getCurrent()) {
+    case 0xCA:
+        if (flag_getValue(0x93) != 0) {
+            actor_mark_delete(arg0);
+        } else if (flag_getValue(0x91) != 0) {
+            arg0->position[0] = 4750.0f;
+            arg0->position[1] = 525.0f;
+            if (flag_getValue(0xB3) != 0) {
+                func_8080000C_chflysaucercrate(arg0, 5);
+            } else {
+                func_8080000C_chflysaucercrate(arg0, 4);
+            }
+        }
+        break;
+    case 0xD6:
+        if (flag_getValue(0x94) != 0) {
+            actor_mark_delete(arg0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        } else if (_glcutDll_entrypoint_19(0x23) || flag_getValue(0x93)) {
+            arg0->position[0] = -7800.0f;
+            arg0->position[1] = 1600.0f;
+            arg0->position[2] = -4500.0f;
+            _subaddieDll_entrypoint_4(arg0, 1);
+            func_8080000C_chflysaucercrate(arg0, 6);
+            if (_glcutDll_entrypoint_19(0x23)) {
+                _capod_entrypoint_13(arg0->unk0, 0, 0xC, 0x2810);
+            } else {
+                _capod_entrypoint_13(arg0->unk0, 0, 0xC, 0x2010);
+            }
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
