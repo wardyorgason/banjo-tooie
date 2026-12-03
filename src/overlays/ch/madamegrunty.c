@@ -171,7 +171,18 @@ s32 func_80800898_chmadamegrunty(f32 arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808008D4_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808009AC_chmadamegrunty.s")
+extern s16 D_80800C4C_chmadamegrunty[];
+
+void func_808009AC_chmadamegrunty(Actor* arg0, s32 arg1, f32 arg2)
+{
+    u8 id;
+
+    id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+    func_800C4350(id, arg0->position, D_80800C4C_chmadamegrunty);
+    func_800C301C(id, arg1);
+    func_800C31DC(id, rand_fBounded(-0.05f, 0.05f) + arg2);
+    func_800C3BDC(id);
+}
 
 void _chdoormake_entrypoint_7(Actor*, f32);
 
