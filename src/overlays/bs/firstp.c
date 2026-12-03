@@ -47,6 +47,8 @@ s32 func_80802C90_bsfirstp(PlayerState*);
 s32 func_80802D14_bsfirstp(PlayerState*);
 s32 func_80802D50_bsfirstp(PlayerState*, BanjoStateId*);
 s32 func_80802E7C_bsfirstp(BsFirstP*);
+void func_80808CAC_bsfirstp(PlayerState*, s32);
+void func_80808D80_bsfirstp(PlayerState*);
 void func_80803760_bsfirstp(PlayerState*);
 s32 func_80803CD4_bsfirstp(PlayerState*, s32, s32, s32, f32*);
 f32 func_80806170_bsfirstp(PlayerState*, f32);
@@ -1783,7 +1785,18 @@ s32 bsfirstp_entrypoint_34(s32 arg0)
     return D_8080B5B0_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808A24_bsfirstp.s")
+void func_80808A24_bsfirstp(PlayerState* self)
+{
+	BsFirstP* firstp = self->firstp;
+
+	func_80807BB8_bsfirstp(self);
+	*(s32*)((u8*)firstp + 0x8) = -1;
+	func_80808DB0_bsfirstp(self);
+	self->unk160.word = 0;
+	func_80808CAC_bsfirstp(self, 1);
+	func_80800858_bsfirstp(self, 1);
+	func_80808D80_bsfirstp(self);
+}
 
 void func_80808A8C_bsfirstp(PlayerState* self)
 {
