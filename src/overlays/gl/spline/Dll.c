@@ -17,7 +17,8 @@ typedef struct {
     s16 unk184;
     s16 unk186;
     s32 unk188;
-    u8 pad18C[0x10];
+    u8 pad18C[0xC];
+    s32 unk198;
     s32 unk19C;
     s32 unk1A0;
     s32 unk1A4;
@@ -56,6 +57,34 @@ s32 func_80800000_glsplineDll(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3,
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/func_80800C70_glsplineDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/glsplineDll_entrypoint_1.s")
+#else
+// NONMATCHING: one spill slot only: the saved p0 sits at sp+0x2C instead of sp+0x28
+void glsplineDll_entrypoint_1(GlSplineFindUnk *arg0) {
+    s16 *p0;
+    s16 *p1;
+    s32 i;
+
+    p0 = func_8001B798(arg0->unk184);
+    p1 = func_8001B798(arg0->unk186);
+    for (i = 0; i < arg0->unk188; i++) {
+        func_8001B754(*(s16 *)((u8 *)func_8001B798(p0[i]) + 0x10));
+        func_8001B754(p0[i]);
+        func_8001B754(p1[i]);
+    }
+    func_8001B754(arg0->unk184);
+    func_8001B754(arg0->unk186);
+    arg0->unk184 = 0;
+    arg0->unk186 = 0;
+    heap_free((void *)arg0->unk1A4);
+    arg0->unk188 = 0;
+    arg0->unk1A4 = 0;
+    arg0->unk198 = 0;
+    heap_free((void *)arg0->unk19C);
+    arg0->unk19C = 0;
+    arg0->unk1A0 = 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/glsplineDll_entrypoint_2.s")
