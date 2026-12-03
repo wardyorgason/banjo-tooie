@@ -95,7 +95,20 @@ void func_800AB980(void) {
     D_8012798C->unk8 = 0x40000000;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB9D0.s")
+void func_800AB9D0(void) {
+    Unk8012798C *p;
+    Unk8012798C *next;
+
+    p = D_8012798C;
+    if (p != NULL) {
+        do {
+            next = p->unk4;
+            heap_free(p);
+            p = next;
+        } while (p != NULL);
+    }
+    D_8012798C = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABA20.s")
 
