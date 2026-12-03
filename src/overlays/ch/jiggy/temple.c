@@ -14,6 +14,7 @@ void func_8080000C_chjiggytemple(Actor* arg0)
 }
 
 extern void func_8010C908(Actor*, f32*);
+extern void func_80101FDC(Actor*, u32);
 extern s32 func_800DB9B0(void);
 extern s32 func_800D035C(s16);
 extern void func_800D2498(s32, s32, s32);
@@ -44,7 +45,46 @@ ActorData* chjiggytemple_entrypoint_1()
 {
     return &D_8080092C_chjiggytemple;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_80800320_chjiggytemple.s")
+extern s32 func_800EA090(void);
+extern s32 _sujiggy_entrypoint_17(void);
+extern f32 func_80103EF4(Actor*);
+extern s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+extern void _chdoormake_entrypoint_5(Actor*, f32);
+extern void _chdoormake_entrypoint_6(Actor*, f32);
+extern void _chdoormake_entrypoint_7(Actor*, f32);
+extern void _chdoormake_entrypoint_8(Actor*, u32);
+extern void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+extern s32 _glcutDll_entrypoint_18(void);
+extern s32 event_sendToActor(Actor*, ActorEventId, s32);
+
+void func_80800320_chjiggytemple(Actor* arg0)
+{
+    s32 temp2C;
+    s32 temp28;
+
+    temp2C = func_800EA090();
+    if (flag_getValue(0x532) != 0)
+    {
+        if ((temp2C == 1) || (_sujiggy_entrypoint_17() != 0))
+        {
+            func_80101FDC(arg0, 4);
+        }
+    }
+    _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, func_80103EF4(arg0), 2, -1);
+    _chdoormake_entrypoint_5(arg0, 1.0f);
+    _chdoormake_entrypoint_6(arg0, 0.5f);
+    _chdoormake_entrypoint_7(arg0, 0.5f);
+    _chdoormake_entrypoint_8(arg0, 5);
+    _chdoormake_entrypoint_9(arg0, 1, 0x12, 0x10);
+    if (flag_getValue(0x532) != 0)
+    {
+        temp28 = _glcutDll_entrypoint_18();
+        if ((_sujiggy_entrypoint_17() == 0) && (temp28 != 0x67) && (temp28 != 0x7A))
+        {
+            event_sendToActor(arg0, 8, 0);
+        }
+    }
+}
 
 extern void _chdoor_entrypoint_1(Actor*, s32, s32);
 
@@ -117,7 +157,6 @@ void func_80800784_chjiggytemple(Actor* arg0)
     }
 }
 
-extern void func_80101FDC(Actor*, u32);
 extern s32 _glcutDll_entrypoint_19(u32);
 extern void actor_mark_delete(Actor*);
 extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
