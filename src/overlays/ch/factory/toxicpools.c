@@ -1,7 +1,11 @@
 #include "common.h"
+#include "ca/pod.h"
 #include "ch/switch.h"
 #include "core2/1E97EF0.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECE0B0.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EDC7B0.h"
 #include "core2/1EDDC40.h"
 #include "core2/1EE27C0.h"
 #include "id/wibble.h"
@@ -72,7 +76,25 @@ void func_808002B8_chfactorytoxicpools(Actor* arg0)
     func_80105010(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800338_chfactorytoxicpools.s")
+void func_80800338_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    switch (p->unk2) {
+    case 0:
+        _chswitch_entrypoint_13(arg0);
+        break;
+    case 1:
+        if (timer_reachedZero(&p->unk4)) {
+            func_80103110(arg0, 0);
+            p->unk2 = 2;
+            func_800F82D4(character_getActiveIndex(), 0);
+            _capod_entrypoint_13(arg0->unk0, 0, 0x12, 0x2030);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808003DC_chfactorytoxicpools.s")
 
