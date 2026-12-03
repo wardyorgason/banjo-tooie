@@ -187,9 +187,30 @@ s32 func_800D6C34(s32 arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
-
 s32 func_800D6408(unkD_8012B800 *);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
+#else
+// NONMATCHING: original materialises D_8012B800 in two registers (t7 for the pointer, s1 for the loop bound); ours reuses s1
+void func_800D6C64(void)
+{
+    s32 i;
+    unkD_8012B800 *p;
+
+    i = D_8012BE62 - 1;
+    if (i < 0) {
+        return;
+    }
+    p = &D_8012B800[i];
+    do {
+        if ((s32)p->id < 0x1DDD || (s32)p->id >= 0x1ED8) {
+            func_800D6408(p);
+        }
+        p--;
+    } while (p >= D_8012B800);
+}
+#endif
 
 s32 func_800D6CEC(s32 arg0)
 {
