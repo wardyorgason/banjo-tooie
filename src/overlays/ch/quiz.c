@@ -90,6 +90,11 @@ s32 func_80101E14(Actor *, f32);
 f32 func_80103EF4(Actor *);
 void _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
 void _ncpod_entrypoint_13(s32);
+void func_80800DA8_chquiz(s32, ChQuiz *);
+s32 func_80800944_chquiz(Actor *, s32);
+void func_808009D8_chquiz(Actor *, s32);
+void func_80800BD4_chquiz(Actor *, s32);
+s32 rand_iBounded(s32, s32);
 
 void *actor_getAdditionalMem(Actor *, u32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
@@ -318,7 +323,42 @@ void func_808009D8_chquiz(Actor *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800A70_chquiz.s")
+#else
+// NONMATCHING: order of two delay-slot moves only (move s1,v0 before/after move a0,s2)
+s32 func_80800A70_chquiz(Actor *arg0) {
+    ChQuizE44Mem *mem;
+    s32 lo;
+    s32 hi;
+    s32 pick;
+    s32 count;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80800DA8_chquiz((s32)arg0, (ChQuiz *)mem);
+    if (_suquiz_entrypoint_12() != 0) {
+        lo = 0x1A00;
+        hi = 0x1A88;
+    } else {
+        lo = 0x1910;
+        hi = 0x19FF;
+    }
+    count = hi - lo;
+    pick = rand_iBounded(lo, hi + 1);
+    if (func_80800944_chquiz(arg0, pick) != 0) {
+        do {
+            if (--count == 0) {
+                func_80800C24_chquiz(arg0);
+            }
+            pick = rand_iBounded(lo, hi + 1);
+        } while (func_80800944_chquiz(arg0, pick) != 0);
+    }
+    func_808009D8_chquiz(arg0, pick);
+    func_80800BD4_chquiz(arg0, -1);
+    mem->unkCC = pick;
+    return pick;
+}
+#endif
 
 s32 func_80800B6C_chquiz(Actor *arg0) {
     return ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unkCC;
