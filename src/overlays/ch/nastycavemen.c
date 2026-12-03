@@ -32,7 +32,25 @@ s32 func_80800060_chnastycavemen(void)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808000AC_chnastycavemen.s")
+s32 func_808000AC_chnastycavemen(s32 arg0, s32* arg1, s32* arg2)
+{
+    switch (arg0) {
+    case 1:
+    default:
+        *arg1 = 0xC5;
+        *arg2 = 3;
+        break;
+    case 2:
+        *arg1 = 0x112;
+        *arg2 = 5;
+        break;
+    case 5:
+        *arg1 = 0x112;
+        *arg2 = 0xD;
+        break;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080010C_chnastycavemen.s")
 
