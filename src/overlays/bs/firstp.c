@@ -570,9 +570,39 @@ u8* func_80802594_bsfirstp(void)
     return &D_8080B080_bsfirstp[func_800A3280() * 12];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808025C8_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B1B8_bsfirstp[];
+extern u8 D_8080B1E0_bsfirstp[];
 
+void func_808025C8_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B1B8_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B1E0_bsfirstp + idx * 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080261C_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B208_bsfirstp[];
+extern u8 D_8080B230_bsfirstp[];
+
+void func_8080261C_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B208_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B230_bsfirstp + idx * 8);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802670_bsfirstp.s")
@@ -584,11 +614,56 @@ void func_80802670_bsfirstp(PlayerState* self, s32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808026AC_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B0C8_bsfirstp[];
+extern u8 D_8080B0F0_bsfirstp[];
 
+void func_808026AC_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B0C8_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B0F0_bsfirstp + idx * 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802700_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B118_bsfirstp[];
+extern u8 D_8080B140_bsfirstp[];
 
+void func_80802700_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B118_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B140_bsfirstp + idx * 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802754_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B168_bsfirstp[];
+extern u8 D_8080B190_bsfirstp[];
+
+void func_80802754_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B168_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B190_bsfirstp + idx * 8);
+}
+#endif
 
 u8* func_808027A8_bsfirstp(s32 arg0)
 {
