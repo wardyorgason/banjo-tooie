@@ -309,7 +309,22 @@ void func_808034A0_chweldarboss(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803528_chweldarboss.s")
+void func_80803528_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk65 == 0) {
+        if (arg0->position[1] < 300.0f) {
+            if (func_800EFC7C(arg1, arg0->position) < 40000.0f) {
+                if (func_80803B48_chweldarboss(mem->unk78) != 0) {
+                    mem->unk65 = 1;
+                    func_800F82D4(mem->unk78, 2);
+                }
+            }
+        }
+    }
+}
 
 void func_808035D0_chweldarboss(Actor* arg0)
 {
