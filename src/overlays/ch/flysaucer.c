@@ -50,7 +50,12 @@ void func_808004F0_chflysaucer(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800FF0_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801034_chflysaucer.s")
+void func_80801034_chflysaucer(f32 *arg0)
+{
+    arg0[1] = -7800.0f;
+    arg0[2] = 1700.0f;
+    arg0[3] = -2900.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080105C_chflysaucer.s")
 
