@@ -42,7 +42,28 @@ void gclightsDll_entrypoint_1(Vector** arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_4.s")
+s32 gclightsDll_entrypoint_4(void)
+{
+    Vector** vecp;
+    LightEntry* begin;
+    LightEntry* end;
+    s32 idx;
+
+    vecp = func_800C911C();
+    begin = vector_begin(vecp[0]);
+    end = vector_end(vecp[0]);
+    for (; begin < end; begin++) {
+        if (begin->unk14 == 0) {
+            begin->unk15 = 0;
+        }
+    }
+    idx = func_800C8A98();
+    begin = vector_at(vecp[0], idx - 1);
+    begin->unk14 = 1;
+    begin->unk15 = 0xD;
+    return idx;
+}
+
 
 void gclightsDll_entrypoint_5(s32* arg0)
 {
