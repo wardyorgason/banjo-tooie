@@ -1,12 +1,24 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800000_chpiranha.s")
+void func_80800218_chpiranha(Actor *, s32);
+u32* func_80100074(Actor *, u32, u32);
+void flag_setValue(s32, s32);
+
+void func_80800000_chpiranha(Actor *arg0)
+{
+    func_80100074(arg0, 0, 0);
+    arg0->unk3C = 0;
+    flag_setValue(0x6A8, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080003C_chpiranha.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800218_chpiranha.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800280_chpiranha.s")
+void func_80800280_chpiranha(Actor *arg0)
+{
+    arg0->unk6C_0 = arg0->unk74_7;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_808002A0_chpiranha.s")
 
