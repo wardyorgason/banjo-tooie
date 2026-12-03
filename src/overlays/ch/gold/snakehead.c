@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ch/doormake.h"
 
 extern ActorData D_80800508_chgoldsnakehead;
 ActorData* chgoldsnakehead_entrypoint_0()
@@ -23,8 +24,32 @@ ActorData* chgoldsnakehead_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800324_chgoldsnakehead.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_808003A8_chgoldsnakehead.s")
+void func_80800324_chgoldsnakehead(Actor*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_808003E0_chgoldsnakehead.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_808003A8_chgoldsnakehead.s")
+#else
+// NONMATCHING: original spills $a2 to home slot in the bne delay slot; ours drops the dead store
+s32 func_808003A8_chgoldsnakehead(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x40)
+    {
+        func_80800324_chgoldsnakehead(arg0, arg2);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+
+void func_808003E0_chgoldsnakehead(Actor* arg0)
+{
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 200.0f, 0x41, 0x18B))
+    {
+        _chdoormake_entrypoint_8(arg0, 5);
+        _chdoormake_entrypoint_9(arg0, 0, 6, 0x10);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800440_chgoldsnakehead.s")
