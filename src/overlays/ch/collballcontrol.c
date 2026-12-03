@@ -325,7 +325,21 @@ ActorData* chcollballcontrol_entrypoint_4()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808032CC_chcollballcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803420_chcollballcontrol.s")
+#else
+// NONMATCHING: bnel vs plain bne (delay slot move v0,zero) and the trailing b/move
+s32 func_80803420_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    void *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (arg1 == 1) {
+        func_800BD268(*(unkfunc_800BCE84 **)mem, (*(u32 *)((u8 *)arg0 + 0x64) << 3) >> 30);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803484_chcollballcontrol.s")
 
