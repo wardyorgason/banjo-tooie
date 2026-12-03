@@ -28,7 +28,13 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } ChFactoryLightMem;
 
-extern void func_80800778_chfactorylight(Actor*, f32*);
+typedef struct {
+    /* 0x00 */ s32 unk0[2];
+    /* 0x08 */ f32 unk8[2];
+    /* 0x10 */ s32 unk10[3];
+} ChFactoryLightMem2;
+
+extern void func_80800778_chfactorylight(Actor*, s32*);
 extern void func_80800830_chfactorylight(Actor*);
 extern void func_808008E4_chfactorylight(Actor*);
 extern s32 func_800F3214(s32*, s32*, s32*, f32);
@@ -142,7 +148,7 @@ void func_808006B8_chfactorylight(Actor* arg0, s32 arg1)
     mem = actor_getAdditionalMem(arg0, 0);
     state = arg0->unk70_10;
     if ((state == 1) || (state == 3)) {
-        func_800DF5D8((s32)(mem->unk10 * arg0->unk54), (s32)(mem->unk14 * arg0->unk54), (s32)(mem->unk18 * arg0->unk54), 0xFF);
+        func_800DF5D8((s32)(((ChFactoryLightMem2*)mem)->unk10[0] * arg0->unk54), (s32)(((ChFactoryLightMem2*)mem)->unk10[1] * arg0->unk54), (s32)(((ChFactoryLightMem2*)mem)->unk10[2] * arg0->unk54), 0xFF);
     }
     func_80101970(arg0);
     func_80101808(arg0, func_801015D0);
@@ -167,4 +173,50 @@ void func_80800830_chfactorylight(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_808008E4_chfactorylight.s")
+#else
+// NONMATCHING: one stack slot and the rodata label of 1.3f only
+void func_808008E4_chfactorylight(Actor* arg0)
+{
+    ChFactoryLightMem2* mem;
+    s32 idx;
+    s32 i;
+    f32 sp84[4];
+    f32 ang;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = (s32)(arg0->unk74_7) - 0x32;
+    if (idx < 0 || idx >= 8) {
+        idx = 0;
+    }
+    arg0->unk6C_0 = idx;
+    ((f32*)arg0->actorData)[7] = (f32)rand_iBounded(200, 300);
+    func_80800778_chfactorylight(arg0, mem->unk10);
+    i = 0;
+    do {
+        mem->unk0[i] = func_800C8A98();
+        ang = (f32)i * 180.0f;
+        mem->unk8[i] = ang;
+        func_800C8E84(mem->unk0[i], (u32*)mem->unk10);
+        func_800EEC30(sp84, ang, arg0->rotation[1] + 90.0f, arg0->scale * 500.0f);
+        ml_vec3f_add(sp84, arg0->position);
+        ml_translateAngleDist(sp84, arg0->rotation[1], arg0->scale * 300.0f);
+        func_800C8CB8(mem->unk0[i], sp84);
+        func_800C8E54(mem->unk0[i], arg0->scale * 350.0f, arg0->scale * 800.0f);
+        i++;
+    } while (i != 2);
+    if (map_getCurrent() == 0x10D) {
+        if (flag_getValue(0x1BD)) {
+            func_80101FDC(arg0, 1);
+            func_800C8FE0(mem->unk0[0], 1);
+            func_800C8FE0(mem->unk0[1], 1);
+            ((f32*)arg0->actorData)[3] = 1.3f;
+        } else {
+            func_80101FDC(arg0, 2);
+            func_800C8FE0(mem->unk0[0], 0);
+            func_800C8FE0(mem->unk0[1], 0);
+        }
+    }
+}
+#endif
