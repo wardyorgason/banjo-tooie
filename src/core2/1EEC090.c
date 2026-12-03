@@ -138,7 +138,24 @@ s32 func_8011329C(u8* arg0)
     return (u32)ml_vec3f_is_equal(sp34, sp28) < 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113320.s")
+#else
+// NONMATCHING: stack slots 4 bytes low and frame 8 bytes small
+s32 func_80113320(u8* arg0, f32* arg1)
+{
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp20, arg1);
+    func_800F5B64(func_80110840(arg0), sp38);
+    if (func_800C6A7C(sp38, sp20, sp2C, 0x860020) != 0) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011337C.s")
 
