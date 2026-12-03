@@ -12,8 +12,11 @@
 #include "gc/goto.h"
 #include "fx/ripple.h"
 #include "su/baddiedialog.h"
+#include "su/baddieaudioquick.h"
 
 void func_8008F9C4(s32, f32);
+
+extern s32 D_80802044_chlakemonster;
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -50,7 +53,17 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808008E8_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800968_chlakemonster.s")
+void func_80800968_chlakemonster(Actor* arg0)
+{
+    f32* temp_v0;
+
+    temp_v0 = actor_getAdditionalMem(arg0, 0);
+    if (temp_v0[10] <= 0.0f)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_80802044_chlakemonster);
+        temp_v0[10] = 1.5f;
+    }
+}
 
 void func_808009CC_chlakemonster(void)
 {
