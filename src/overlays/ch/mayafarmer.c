@@ -4,7 +4,15 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808000B0_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800138_chmayafarmer.s")
+extern void _capod_entrypoint_3(u32);
+
+void func_80800138_chmayafarmer(Actor* arg0)
+{
+    if (arg0->unk6C_0 != 0) {
+        _capod_entrypoint_3(0);
+        arg0->unk6C_0 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800180_chmayafarmer.s")
 
