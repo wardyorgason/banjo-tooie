@@ -55,6 +55,18 @@ void actor_mark_delete(Actor *);
 u32 character_getActiveIndex(void);
 void func_808003F0_chtntbox(Actor *, f32 *);
 void func_80800824_chtntbox(f32 *, f32);
+void func_808007B0_chtntbox(Actor *);
+
+typedef struct {
+    u8 pad0[0x4];
+    f32 pos[3];      /* 0x04 */
+    u8 pad10[0x8];   /* 0x10 */
+    f32 unk18[3];    /* 0x18 */
+    u8 pad24[0x4];   /* 0x24 */
+    f32 unk28[3];    /* 0x28 */
+    u8 pad34[0x14];  /* 0x34 */
+    f32 unk48;       /* 0x48 */
+} TntBoxActor;
 
 extern s32 D_80800A80_chtntbox[];
 extern s32 D_80800A3C_chtntbox[];
@@ -176,7 +188,41 @@ void func_80800358_chtntbox(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_808004F8_chtntbox.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800624_chtntbox.s")
+#else
+// NONMATCHING: the saved position pointer spills to sp+0x28 instead of sp+0x2C
+void func_80800624_chtntbox(Actor *arg0)
+{
+    f32 delta;
+    f32 sp30[3];
+    f32 *pos;
+
+    delta = time_getDelta();
+    arg0->rotation[0] += 750.0f * delta;
+    arg0->rotation[2] += 40.0f * delta;
+    func_808007B0_chtntbox(arg0);
+    if (func_8010B990(arg0, 0x400007) & 0x20) {
+        pos = arg0->position;
+        ml_vec3f_copy(sp30, pos);
+        sp30[1] += 80.0f;
+        func_800BBCB8(sp30, NULL, arg0->scale, 4, D_808008D0_chtntbox);
+        func_800BBCB8(sp30, sp30, arg0->scale, 0x10, D_808008F4_chtntbox);
+        func_80800824_chtntbox(sp30, 1.0f);
+        _subaddieaudioquick_entrypoint_2(arg0, sp30, D_80800938_chtntbox);
+        func_800E1610(0, 20.0f, 0.9f, pos);
+        func_80018820(0, 2.0f, 0.25f);
+        if (func_8010CEF8(arg0, 0xA0)) {
+            func_80090494(5, (s32)pos);
+        }
+        actor_mark_delete(arg0);
+    } else if (!func_800BFA1C(arg0->position)) {
+        actor_mark_delete(arg0);
+    } else {
+        *(f32 *)((u8 *)arg0 + 0x2C) += -3800.0f * delta;
+    }
+}
+#endif
 
 void func_808007B0_chtntbox(Actor *arg0)
 {
