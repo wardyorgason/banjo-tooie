@@ -128,7 +128,34 @@ void func_80801D38_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801DE0_chinflatableboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801EA0_chinflatableboss.s")
+#else
+// NONMATCHING: s0/s1 register roles swapped (i vs the data pointer), one scheduling nop
+void _chappearfx_entrypoint_2(Actor *, s32, s32, f32);
+Actor *func_80108474(u32, f32 *, s32);
+
+void func_80801EA0_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    u8 *a;
+    s32 i;
+    u8 *b;
+    Actor *r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    a = mem;
+    b = mem + 0x70;
+    while (i < *(s32 *)(mem + 0x6C)) {
+        r = func_80108474(0x234, (f32 *)b, (s32)*(f32 *)(a + 0x80));
+        _chappearfx_entrypoint_2(r, 0x20, 2, 1.0f);
+        i++;
+        a += 0x18;
+        b += 0x18;
+    }
+}
+#endif
 
 Unk80132ED0 *func_800D10D4(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, Unk80132ED0 *arg4);
 Actor *func_80106790(Unk80132ED0 *);
