@@ -1466,7 +1466,34 @@ s32 bsfirstp_entrypoint_9(s32 arg0)
     return D_8080B484_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_10.s")
+void _baeggsetup_entrypoint_3(PlayerState*, s32, f32*, f32*, f32*);
+void func_808035EC_bsfirstp(PlayerState*, f32*, f32*);
+
+void bsfirstp_entrypoint_10(PlayerState* arg0)
+{
+    PlayerState* self;
+    BsFirstP* temp_s2;
+    u8* temp_v0;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+
+    self = character_getPlayerState(arg0);
+    temp_s2 = self->firstp;
+    temp_v0 = func_808027A8_bsfirstp(*(s16*)((u8*)temp_s2 + 0xE8));
+    func_808035EC_bsfirstp(self, sp50, sp38);
+    ml_vec3f_set_length(sp38, 90.0f);
+    ml_vec3f_sum(sp44, sp50, sp38);
+    ml_vec3f_set_length(sp38, *(f32*)(temp_v0 + 4));
+    ml_translateAngleDist(sp38, yaw_get(self) - 90.0f, *(f32*)((u8*)temp_s2 + 0x1D4) * 0.33f);
+    func_8009E0AC(self, 0);
+    func_80802A40_bsfirstp(self, *(s16*)((u8*)temp_s2 + 0xE8));
+    func_8009E0AC(self, 1);
+    _baeggcursor_entrypoint_8(self);
+    _bainvisible_entrypoint_7(self, 3, 1.0f, 1.0f, 0.25f);
+    _baeggsetup_entrypoint_3(arg0, *(s16*)((u8*)temp_s2 + 0xE8), sp50, sp44, sp38);
+    func_80802CD8_bsfirstp(self, *(s16*)((u8*)temp_s2 + 0xE8));
+}
 
 void func_808035EC_bsfirstp(PlayerState* self, f32* arg1, f32* arg2)
 {
