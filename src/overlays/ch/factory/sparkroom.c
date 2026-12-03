@@ -1,5 +1,22 @@
 #include "common.h"
 
+/* prototypes for this unit */
+void _subaddiefade_entrypoint_14(Actor*);
+void func_8010A63C(Actor*);
+s32 _chswitch_entrypoint_7(Actor*, s32);
+void* actor_getAdditionalMem(Actor*, u32);
+void ml_vec3f_copy(f32*, f32*);
+s32 func_800C8A98(void);
+void func_800C8B84(s32);
+void func_800C8CB8(s32, f32*);
+void func_800C8D4C(s32, f32*);
+void func_800C8E84(s32, u32*);
+void func_800C8F64(s32, s32);
+void func_800C8FE0(s32, s32);
+f32 rand_fBounded(f32, f32);
+s8 _subaddieaudioloop_entrypoint_3(u8);
+void func_80800DC8_chfactorysparkroom(Actor*);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800000_chfactorysparkroom.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_8080013C_chfactorysparkroom.s")
@@ -27,7 +44,12 @@ ActorData* chfactorysparkroom_entrypoint_0()
 {
     return &D_80801108_chfactorysparkroom;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800E94_chfactorysparkroom.s")
+void func_80800E94_chfactorysparkroom(Actor* arg0)
+{
+    _subaddiefade_entrypoint_14(arg0);
+    func_8010A63C(arg0);
+    _chswitch_entrypoint_7(arg0, 0xA2F);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800EC8_chfactorysparkroom.s")
 
