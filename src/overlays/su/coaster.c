@@ -371,7 +371,17 @@ f32 func_808021A8_sucoaster(Actor *arg0, SuCoaster21A8Mem *arg1, u32 arg2)
     return ml_max_f(func_80103EAC(arg0) + 50.0f, f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802260_sucoaster.s")
+void func_80802260_sucoaster(Actor *arg0, void *arg1)
+{
+    actor_disableCollision(arg0);
+    arg0->unk64_24 = 0;
+    arg0->unk70_4 = 0;
+    arg0->unk70_25 = arg0->unk70_4;
+    arg0->unk64_30 = 0;
+    arg0->unk64_31 = arg0->unk64_30;
+    arg0->unk14 &= ~0x80000;
+    arg0->unk74_0 = 2;
+}
 
 f32 func_80102D78(Actor *, f32 *);
 f32 func_800F1DCC(f32, f32);
