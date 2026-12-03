@@ -7,6 +7,7 @@
 #include "su/baddieaudioquick.h"
 #include "su/baddiejoy.h"
 #include "su/baddierouteDll.h"
+#include "core2/1E9A960.h"
 
 typedef struct {
     s16 unk0;
@@ -19,6 +20,10 @@ typedef struct {
     s16 unkE;
     s16 unk10;
 } NewShovelMem;
+
+extern s32 D_808010B0_chnewshovel;
+extern s32 D_80801064_chnewshovel;
+s32 func_80107B70(Actor*, f32*);
 
 extern ActorData D_80800FB4_chnewshovel;
 ActorData* chnewshovel_entrypoint_0()
@@ -61,12 +66,15 @@ void func_80800310_chnewshovel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800C58_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800CC4_chnewshovel.s")
+void func_80800CC4_chnewshovel(Actor* arg0)
+{
+    func_800C4B7C(rand_percentChance(0.5f) ? 0x517 : 0x518);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801064_chnewshovel);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800D18_chnewshovel.s")
 
 void func_80101074(void*);
-extern s32 D_808010B0_chnewshovel;
 s32 func_80800DC8_chnewshovel(Actor* arg0)
 {
     func_80101074(&D_808010B0_chnewshovel);
