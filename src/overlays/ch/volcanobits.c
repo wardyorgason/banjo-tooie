@@ -4,6 +4,9 @@ extern void* actor_getAdditionalMem(Actor*, u32);
 extern void ml_vec3f_copy(f32*, f32*);
 extern void func_800C8B84(s32);
 extern void func_800CF494();
+extern s32 func_800BEA88(s32);
+extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern void _chvolcanobits_entrypoint_4();
 
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
@@ -75,7 +78,14 @@ void func_80800AEC_chvolcanobits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800EF0_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80801040_chvolcanobits.s")
+void func_80801040_chvolcanobits(Actor* arg0)
+{
+    Unk80132ED0* v0 = (Unk80132ED0*)func_800BEA88(0);
+
+    if (v0 != NULL) {
+        _glid_entrypoint_0((s32)v0, ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x31, _chvolcanobits_entrypoint_4, arg0->unk0);
+    }
+}
 
 u8 D_8080110C_chvolcanobits[];
 
