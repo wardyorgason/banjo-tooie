@@ -143,7 +143,23 @@ void set_widescreen(s32 enabled) {
     widescreen_enabled = enabled;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800157EC.s")
+typedef struct {
+    u32 w0;
+    u32 w1;
+    u32 w2;
+    u32 w3;
+} Unk16;
+
+extern Unk16 D_800797B8[];
+
+void func_800157EC(s32 *arg0, Gfx **arg1) {
+    Gfx *gfx;
+
+    gfx = *arg1;
+    (*arg1)++;
+    gfx->words.w0 = 0xDC080008;
+    gfx->words.w1 = 0x80000000 + (s32)(&D_800797B8[*arg0]);
+}
 
 extern s16 D_80079778[];
 
