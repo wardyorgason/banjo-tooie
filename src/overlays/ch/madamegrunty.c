@@ -16,7 +16,8 @@
 s32 func_80800898_chmadamegrunty(f32, f32, f32);
 void func_8080082C_chmadamegrunty(Actor*, s32);
 void func_80800460_chmadamegrunty(Actor*);
-void func_80800784_chmadamegrunty(Actor*, s16, s16);
+s32 func_80800564_chmadamegrunty(Actor*);
+void func_80800784_chmadamegrunty(Actor*, s32, s32);
 
 extern ActorData D_80800B50_chmadamegrunty;
 ActorData* chmadamegrunty_entrypoint_0()
@@ -55,7 +56,31 @@ s32 func_80800198_chmadamegrunty(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800200_chmadamegrunty.s")
+void func_80800200_chmadamegrunty(Actor* arg0)
+{
+    s32 idx;
+
+    idx = character_getActiveIndex();
+    if (func_800F6438(idx) == 0)
+    {
+        return;
+    }
+    if (func_800F6478(idx) == 0)
+    {
+        return;
+    }
+    if (func_8010C500(arg0) != 0)
+    {
+        if (character_includedInTransformMask(idx, 0x10000) == 0)
+        {
+            func_800F497C(idx);
+            func_800F49D4(idx, func_8010D5DC, arg0->unk0);
+            func_800F4AC0(idx, arg0->position, 170.0f);
+            func_8080082C_chmadamegrunty(arg0, 2);
+            _capod_entrypoint_13(arg0->unk0, NULL, 0xAE, 0x20);
+        }
+    }
+}
 
 void func_808002BC_chmadamegrunty(Actor* arg0)
 {
@@ -76,7 +101,19 @@ void func_808002BC_chmadamegrunty(Actor* arg0)
     _capod_entrypoint_14();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808003B0_chmadamegrunty.s")
+void func_808003B0_chmadamegrunty(Actor* arg0)
+{
+    func_800F82D4(character_getActiveIndex(), 0);
+    func_800F7C0C(character_getActiveIndex(), 0x44, arg0->rotation[1]);
+    func_8080082C_chmadamegrunty(arg0, 6);
+    arg0->unk58 = 1.5f;
+    arg0->unk64_20 = rand_percentChance(0.25f);
+    if (arg0->unk64_20 != 0)
+    {
+        event_sendToActorsOfType(0x3D4, 8, 0);
+    }
+    _capod_entrypoint_14();
+}
 
 void func_80800460_chmadamegrunty(Actor* arg0)
 {
@@ -148,7 +185,28 @@ void func_80800670_chmadamegrunty(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800784_chmadamegrunty.s")
+void func_80800784_chmadamegrunty(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x109F:
+        _subaddiedialog_entrypoint_11(arg0->unk0, func_80800564_chmadamegrunty(arg0), 0xE, NULL, 0x43);
+        break;
+    case 0x10A9:
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 0x10A0:
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 0x10CA:
+        break;
+    case 0x10CB:
+        break;
+    default:
+        func_80800670_chmadamegrunty(arg0);
+        break;
+    }
+}
 
 void func_8080082C_chmadamegrunty(Actor* arg0, s32 arg1)
 {
