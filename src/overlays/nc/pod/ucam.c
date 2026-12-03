@@ -1,5 +1,30 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ f32 unk4[3];
+    /* 0x10 */ f32 unk10[3];
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ f32 unk24[3];
+    /* 0x30 */ f32 unk30[3];
+    /* 0x3C */ f32 unk3C[3];
+    /* 0x48 */ s16 unk48;
+    /* 0x4A */ u8 pad4A[2];
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ f32 unk50;
+    /* 0x54 */ f32 unk54;
+    /* 0x58 */ s16 unk58;
+    /* 0x5A */ u8 pad5A[2];
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 pad61[2];
+    /* 0x63 */ u8 unk63;
+    /* 0x64 */ u8 pad64;
+    /* 0x65 */ u8 unk65;
+} NcPodUCam;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800000_ncpoducam.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_0.s")
@@ -8,11 +33,26 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_3.s")
+typedef struct {
+    /* 0x00 */ u8 pad0[0x12];
+    /* 0x12 */ u16 unk12;
+} NcPodUCamUnk;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_4.s")
+void ncpoducam_entrypoint_3(NcPodUCam *arg0, NcPodUCamUnk *arg1)
+{
+    arg0->unk1C = (s32)arg1;
+    arg0->unk20 = (u32)arg1->unk12 >> 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_5.s")
+void ncpoducam_entrypoint_4(NcPodUCam *arg0, s32 arg1)
+{
+    arg0->unk48 = arg1;
+}
+
+s16 ncpoducam_entrypoint_5(NcPodUCam *arg0)
+{
+    return arg0->unk48;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800160_ncpoducam.s")
 
