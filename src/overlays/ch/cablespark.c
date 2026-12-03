@@ -82,9 +82,38 @@ void func_80800590_chcablespark(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800668_chcablespark.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808007B8_chcablespark.s")
+s32 func_808007B8_chcablespark(Actor* arg0)
+{
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800828_chcablespark.s")
+    if (arg0->unk74_7 == 0x35) {
+        return 0;
+    }
+    func_8010D254(sp1C);
+    return 1000000.0f < ml_vec3f_distance_sq(arg0->position, sp1C);
+}
+
+s32 func_80800828_chcablespark(Actor* arg0)
+{
+    switch (arg0->unk74_7 - 0x32) {
+    case 1:
+        if (!flag_getValue(0xEB)) {
+            return 0;
+        }
+        break;
+    case 2:
+        if (!flag_getValue(0xEC)) {
+            return 0;
+        }
+        break;
+    case 3:
+        if (!flag_getValue(0x18C)) {
+            return 0;
+        }
+        break;
+    }
+    return 1;
+}
 
 void func_808008BC_chcablespark(Actor* arg0)
 {

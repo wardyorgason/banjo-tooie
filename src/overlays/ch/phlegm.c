@@ -61,7 +61,30 @@ void func_80800024_chphlegm(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808000C4_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_8080026C_chphlegm.s")
+s32 func_8080026C_chphlegm(Actor* arg0, s32 arg1, ActorData* arg2) {
+    s32 pad;
+    ActorData* data;
+
+    switch (arg1) {
+        case 0x3D:
+            func_80102FDC(func_801084B0(0x399, &arg0), arg0->scale);
+            break;
+        case 0x40:
+            data = *(ActorData**)&arg2;
+            actor_disableCollision(arg0);
+            func_80800748_chphlegm(arg0, 0.0f, 0x95D);
+            if ((u32)data->unk24w >> 22) {
+                actor_mark_delete(arg0);
+            }
+            break;
+        case 0x95:
+            func_80103140(arg0, (u16)(arg0->unk64_20 ? 0x6DC : 0x876), 0);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_80800354_chphlegm(Actor* arg0) {
     f32 temp = func_8010CD28(arg0);
@@ -82,7 +105,17 @@ void func_80800704_chphlegm(Actor* arg0, void* arg1) {
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800748_chphlegm.s")
+void func_80800748_chphlegm(Actor* arg0, f32 arg1, s32 arg2) {
+    f32 sp2C[3];
+    s32 sp28;
+
+    ml_vec3f_copy(sp2C, arg0->position);
+    sp2C[1] += arg0->scale * arg1;
+    sp28 = func_800B53A4(0xA);
+    func_800BA3FC(sp28, arg2);
+    func_800BABB8(sp28, arg0->position, sp2C, arg0->scale, D_80800C5C_chphlegm);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800C88_chphlegm);
+}
 
 void func_808007EC_chphlegm(Actor* arg0, s32 arg1) {
     s32 sp24;
@@ -119,4 +152,20 @@ s32 func_808009DC_chphlegm(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800A58_chphlegm.s")
+void func_80800A58_chphlegm(Actor* arg0) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    Actor* sp24;
+
+    _subaddieaudioquick_entrypoint_2(arg0, D_80800CD8_chphlegm, D_80800CC4_chphlegm);
+    activePlayer_getCoords(sp2C);
+    ml_vec3f_copy(sp38, sp2C);
+    ml_vec3f_copy(sp44, sp2C);
+    sp44[1] += 2500.0f;
+    sp24 = func_80108528(0x398, sp44, NULL, &arg0);
+    func_80102FDC(sp24, rand_fBounded(3.0f, 4.0f));
+    ml_getdiff_vec3f((f32*)&sp24->actorData[4], sp38, sp44);
+    ml_vec3f_set_length((f32*)&sp24->actorData[4], 3500.0f);
+    sp24->unk64_19 = 1;
+}
