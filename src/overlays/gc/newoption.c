@@ -137,7 +137,20 @@ s32 func_80801114_gcnewoption(OptionState* arg0) {
 	return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801190_gcnewoption.s")
+s32 func_80801190_gcnewoption(OptionState* arg0) {
+	if (arg0->unk6 >= arg0->unk4 - 1) {
+		return 0;
+	}
+	arg0->unk6++;
+	if (func_80800038_gcnewoption(arg0, arg0->unk6) == -1) {
+		arg0->unk8++;
+		arg0->unkB++;
+		if (arg0->unkB >= arg0->unk2) {
+			arg0->unkB = 0;
+		}
+	}
+	return 1;
+}
 
 void gcnewoption_entrypoint_12(OptionState* arg0, u32 optionIndex, s16 textIndex) {
 	s16* p = (s16*)((u8*)arg0 + 0xEC + optionIndex * 2);
