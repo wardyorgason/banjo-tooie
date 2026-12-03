@@ -33,6 +33,27 @@ s32 func_80801EC4_chevilspirit(Actor *arg0);
 s32 func_8080104C_chevilspirit(Actor *arg0, s32 arg1);
 s32 func_80801988_chevilspirit(Actor *arg0, s32 arg1, s32 arg2);
 
+/* unit prototypes */
+void func_8080000C_chevilspirit(Actor *arg0);
+void func_80800718_chevilspirit(Actor *arg0, s32 arg1);
+s32 func_80800F8C_chevilspirit(Actor *arg0);
+void func_80801344_chevilspirit(Actor *arg0);
+s32 func_80801840_chevilspirit(Actor *arg0);
+s32 func_808018DC_chevilspirit(Actor *arg0);
+s32 func_80801A6C_chevilspirit(Actor *arg0, s32 arg1);
+void func_80801E18_chevilspirit(Actor *arg0);
+u8 _subaddieaudioquick_entrypoint_1(Actor *, f32 *);
+void _subaddieDll_entrypoint_0(Actor *);
+s32 _subaddielink_entrypoint_2(s32 *);
+s32 func_800BDC5C(void);
+void func_800F3214(f32 *, f32 *, f32 *, f32);
+void func_8010105C(f32);
+void func_808007B4_chevilspirit(Actor *arg0, s32 arg1);
+extern u8 D_808021E0_chevilspirit[];
+extern f32 D_80802320_chevilspirit[];
+extern f32 D_8080232C_chevilspirit[];
+extern s32 D_80802338_chevilspirit[];
+
 extern ActorData D_80802270_chevilspirit;
 ActorData* chevilspirit_entrypoint_0()
 {
@@ -184,7 +205,19 @@ void func_80802024_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80802090_chevilspirit.s")
+void func_80802090_chevilspirit(Actor *arg0, void *arg1) {
+    u8 id;
+
+    if (arg0->unk5F == 0) {
+        id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+        arg0->unk5F = id;
+        func_800C330C(arg0->unk5F, 3);
+    }
+    func_800C3058(arg0->unk5F, 0x55F0);
+    func_800C31DC(arg0->unk5F, 1.0f);
+    func_800C4350(arg0->unk5F, arg0->position, arg1);
+    func_800C3BDC(arg0->unk5F);
+}
 
 void func_80802118_chevilspirit(Actor *arg0) {
     if (arg0->unk5F != 0) {
