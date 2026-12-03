@@ -7,13 +7,14 @@ extern s32 D_80802630_chchuffy;
 extern s32 D_808025E4_chchuffy;
 extern s32 D_80802690_chchuffy;
 typedef struct {
-    s32 unk0;
+    s16 unk0;
+    s16 unk2;
     s16 unk4;
     s16 unk6;
 } Uffy8080247C;
 extern Uffy8080247C D_8080247C_chchuffy[];
 extern s32 func_80800110_chchuffy(s32);
-extern void func_8080000C_chchuffy(s32);
+extern s32 func_8080000C_chchuffy(s32);
 extern void func_808001DC_chchuffy(void);
 extern s32 func_80800264_chchuffy(void);
 extern void func_80800410_chchuffy(Actor*, s32);
@@ -52,7 +53,21 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800110_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808001DC_chchuffy.s")
+void func_808001DC_chchuffy(void)
+{
+    s32 map = map_getCurrent();
+    Uffy8080247C* p = D_8080247C_chchuffy;
+    s32 i;
+
+    for (i = 0; i < 7; i++, p++) {
+        if (func_8080000C_chchuffy(i) == map) {
+            flag_setValueTrue(p->unk0);
+            flag_setValueFalse(p->unk2);
+        } else {
+            flag_setValueFalse(p->unk0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800264_chchuffy.s")
 
