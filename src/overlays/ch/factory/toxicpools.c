@@ -49,7 +49,31 @@ ActorData* chfactorytoxicpools_entrypoint_2()
 {
     return &D_808009D0_chfactorytoxicpools;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800024_chfactorytoxicpools.s")
+void func_80800024_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+    s32 f;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    f = flag_getValue(0x18E);
+    if (_chswitch_entrypoint_7(arg0, 0x18E)) {
+        func_80103110(arg0, 0);
+    }
+    p->unk4 = 8.0f;
+    if (f) {
+        p->unk0 = 0x384;
+    } else {
+        p->unk0 = 0;
+    }
+    if (f) {
+        p->unk2 = 2;
+    } else {
+        p->unk2 = 0;
+    }
+    if (f) {
+        actor_disableCollision(arg0);
+    }
+}
 
 void func_808000D0_chfactorytoxicpools(Actor* arg0)
 {
