@@ -65,6 +65,11 @@ typedef struct {
 void *func_80105494(Actor *);
 
 s32 func_800D6254(s32);
+s32 func_800D8070(s32, s32, s32, s32);
+void _glsplinecs_entrypoint_1(void *, s32);
+s32 func_800D5950(s32);
+s32 func_800D5EB4(s32, ModelBin *, s32);
+s32 func_8001211C(void);
 void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
 f32 _glintrosyncDll_entrypoint_5(void);
@@ -377,7 +382,30 @@ s32 func_800D721C(s32 arg0, s32 arg1)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D725C.s")
+#else
+// NONMATCHING: only the frame size (48 vs 40) and stack slot offsets differ
+void *func_800D725C(s32 arg0)
+{
+    s32 idx;
+    unkD_8012B800 *p;
+    s32 t;
+
+    idx = func_800D6254(arg0);
+    if (idx == -1) {
+        return asset_load(arg0);
+    }
+    D_8011B910 = idx;
+    p = &D_8012B800[idx];
+    p->unk0_5 = func_8001211C();
+    t = func_800D5950(arg0);
+    if (func_800D5EB4(arg0, p->unk4, t) != 0) {
+        return p->unk4;
+    }
+    return NULL;
+}
+#endif
 
 u8 func_800D731C(s32 arg0)
 {
