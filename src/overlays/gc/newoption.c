@@ -112,7 +112,25 @@ void gcnewoption_entrypoint_11(OptionState* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800D28_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_8080103C_gcnewoption.s")
+void func_8080103C_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 p;
+
+	for (i = 0; i < arg0->unk2; i++) {
+		p = *(s32*)((u8*)arg0 + 0x3C + i * 4);
+		if (p != 0) {
+			_gczoombox_entrypoint_0(p);
+			*(s32*)((u8*)arg0 + 0x3C + i * 4) = 0;
+			*(s8*)((u8*)arg0 + 0x94 + i) = -1;
+		}
+	}
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		_gczoombox_entrypoint_0(p);
+		*(s32*)((u8*)arg0 + 0x20) = 0;
+		arg0->unk24 = 0xFF;
+	}
+}
 
 void _gczoomboxdata_entrypoint_0(s32);
 
@@ -122,9 +140,35 @@ void func_808010E0_gcnewoption(OptionState* arg0, s32 arg1) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801114_gcnewoption.s")
+s32 func_80801114_gcnewoption(OptionState* arg0) {
+	if (arg0->unk6 <= 0) {
+		return 0;
+	}
+	arg0->unk6--;
+	if (func_80800038_gcnewoption(arg0, arg0->unk6) == -1) {
+		arg0->unk8--;
+		arg0->unkB--;
+		if (arg0->unkB < 0) {
+			arg0->unkB = arg0->unk2 - 1;
+		}
+	}
+	return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801190_gcnewoption.s")
+s32 func_80801190_gcnewoption(OptionState* arg0) {
+	if (arg0->unk6 >= arg0->unk4 - 1) {
+		return 0;
+	}
+	arg0->unk6++;
+	if (func_80800038_gcnewoption(arg0, arg0->unk6) == -1) {
+		arg0->unk8++;
+		arg0->unkB++;
+		if (arg0->unkB >= arg0->unk2) {
+			arg0->unkB = 0;
+		}
+	}
+	return 1;
+}
 
 void gcnewoption_entrypoint_12(OptionState* arg0, u32 optionIndex, s16 textIndex) {
 	s16* p = (s16*)((u8*)arg0 + 0xEC + optionIndex * 2);
@@ -176,7 +220,32 @@ void func_808012C8_gcnewoption(s32 arg0) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_15.s")
+typedef struct {
+	u8 pad[0x248];
+	void (*unk248)(s32);
+	s32 unk24C;
+} OptionCallbacks;
+
+void gcnewoption_entrypoint_15(OptionState* arg0, OptionCallbacks* arg1, s32 arg2, s32 arg3) {
+	if (arg3 == 1) {
+		switch (*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2)) {
+		case 0:
+			*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2) = 1;
+			arg1->unk248(arg1->unk24C);
+			break;
+		case 1:
+			*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2) = 0;
+			arg1->unk248(arg1->unk24C);
+			break;
+		case -1:
+			arg1->unk248(arg1->unk24C);
+			break;
+		}
+		func_808012C8_gcnewoption(*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2));
+	} else {
+		arg1->unk248(arg1->unk24C);
+	}
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_16.s")
@@ -240,9 +309,58 @@ void gcnewoption_entrypoint_25(OptionState* arg0, s32 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
+void _gczoombox_entrypoint_40(ZoomboxStruct*, s32);
+void _gczoombox_entrypoint_23(ZoomboxStruct*, s32);
+void _gczoombox_entrypoint_41(ZoomboxStruct*, f32);
+void _gczoombox_entrypoint_44(ZoomboxStruct*, s32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
+#else
+// NONMATCHING: $s0/$s1 swapped, spill order and the arg1!=0 test order differ
+void gcnewoption_entrypoint_26(OptionState* arg0, s32 arg1) {
+	s32 i;
+	s32 idx;
+	s32 p;
+	s32 flag;
+
+	if (arg1 != 0) {
+		((u8*)arg0)[0x1D] &= ~0x80;
+	} else {
+		((u8*)arg0)[0x1D] |= 0x80;
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		idx = func_80800000_gcnewoption(arg0, i);
+		p = *(s32*)((u8*)arg0 + 0x3C + idx * 4);
+		if (p != 0) {
+			flag = 0;
+			if (arg1 != 0) {
+				flag = 1;
+			}
+			_gczoombox_entrypoint_44((ZoomboxStruct*)p, flag);
+		}
+	}
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_27.s")
+#else
+// NONMATCHING: sel spills to sp+0x24 instead of sp+0x20 (same frame size)
+void gcnewoption_entrypoint_27(OptionState* arg0, s32 arg1, s32 arg2) {
+	s32 sel;
+
+	*(u8*)((u8*)arg0 + 0x218 + arg1) = arg2;
+	sel = func_80800038_gcnewoption(arg0, arg1);
+	func_80800000_gcnewoption(arg0, sel);
+	if (sel != -1) {
+		sel = func_80800000_gcnewoption(arg0, sel);
+		if (*(void**)((u8*)arg0 + 0x3C + sel * 4) != NULL) {
+			_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + sel * 4), arg2);
+		}
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_28.s")
 
@@ -268,7 +386,17 @@ void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_33.s")
+void gcnewoption_entrypoint_33(OptionState* arg0) {
+	s32 i;
+
+	*(s16*)((u8*)arg0 + 0x238) = 1;
+	if (*(void**)((u8*)arg0 + 0x20) != NULL) {
+		_gczoombox_entrypoint_23(*(ZoomboxStruct**)((u8*)arg0 + 0x20), 0);
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		_gczoombox_entrypoint_23(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + i * 4), 0);
+	}
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_34.s")
@@ -362,9 +490,34 @@ u32 gcnewoption_entrypoint_37(OptionState* arg0, u32 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_38.s")
+s32 gcnewoption_entrypoint_38(OptionState* arg0, s32 arg1) {
+	s32 idx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_39.s")
+	if (arg0->unk0 == 5 || arg0->unk0 == 0xA) {
+		idx = func_80800000_gcnewoption(arg0, func_80800038_gcnewoption(arg0, arg0->unk6));
+		func_80802A9C_gcnewoption(arg0);
+		arg0->unk0 = 9;
+		func_80802B24_gcnewoption(arg0, 1);
+		if (arg1 != 0) {
+			_gczoombox_entrypoint_41(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4), 1000.0f);
+		}
+		return 1;
+	}
+	return 0;
+}
+
+s32 gcnewoption_entrypoint_39(OptionState* arg0) {
+	s32 idx;
+
+	if (arg0->unk0 == 5 || arg0->unk0 == 9) {
+		idx = func_80800000_gcnewoption(arg0, func_80800038_gcnewoption(arg0, arg0->unk6));
+		func_80802A9C_gcnewoption(arg0);
+		arg0->unk0 = 0xA;
+		_gczoombox_entrypoint_41(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4), 45.0f);
+		return 1;
+	}
+	return 0;
+}
 
 void gcnewoption_entrypoint_40(OptionState* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5) {
 	arg0->unk254 = arg1;
@@ -374,7 +527,18 @@ void gcnewoption_entrypoint_40(OptionState* arg0, s32 arg1, s32 arg2, s32 arg3, 
 	arg0->unk25C = arg5;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_41.s")
+void gcnewoption_entrypoint_41(OptionState* arg0, s32 arg1) {
+	arg0->unk6 = arg1;
+	arg0->unkB = 0;
+	arg0->unk8 = arg1 - (arg0->unk2 - 1) / 2;
+	if (arg0->unk8 < 0) {
+		arg0->unk8 = 0;
+	}
+	if (arg0->unk4 - arg0->unk2 < arg0->unk8) {
+		arg0->unk8 = arg0->unk4 - arg0->unk2;
+	}
+	func_808010E0_gcnewoption(arg0, arg1);
+}
 
 void gcnewoption_entrypoint_42(OptionState* arg0, f32 arg1) {
 	arg0->unk18 = arg1;
