@@ -11,11 +11,29 @@ typedef struct {
 } TStruct80800734;
 
 extern TStruct80800734 D_80800734_cothemedll[];
+extern TStruct80800734 D_80800732_cothemedll[];
 s32 func_80800000_cothemedll();
+u8 func_800FE890(void);
+void func_80016DA0(s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800000_cothemedll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_0.s")
+void cothemedll_entrypoint_0(void* arg0)
+{
+    s32 idx;
+    s32 val;
+
+    if (func_800FE890() != 0)
+    {
+        return;
+    }
+    idx = func_80800000_cothemedll(arg0);
+    val = D_80800732_cothemedll[idx].unk0 >> 2;
+    if (val != -1)
+    {
+        func_80016DA0(val, 1);
+    }
+}
 
 s32 cothemedll_entrypoint_1(void)
 {
