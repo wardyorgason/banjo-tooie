@@ -22,7 +22,31 @@ s32 func_8001BD50(f32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BE94.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BF80.s")
+#else
+// NONMATCHING: only the result register in the tail differs (v1 vs a0)
+struct EmptyHeapBlock* func_8001BF80(s32 size) {
+    struct EmptyHeapBlock* cur_block;
+    struct EmptyHeapBlock* ret;
+    u32 aligned;
+
+    cur_block = FIRST_BLOCK()->next_free;
+    aligned = func_8001BD30(size > 0 ? size : 1);
+
+    while (!BLOCK_CAN_HOLD(&cur_block->header, aligned) &&
+           cur_block->next_free != LAST_BLOCK()) {
+        cur_block = cur_block->next_free;
+    }
+
+    if (!BLOCK_CAN_HOLD(&cur_block->header, aligned)) {
+        ret = NULL;
+    } else {
+        ret = cur_block;
+    }
+    return ret;
+}
+#endif
 
 struct EmptyHeapBlock* func_8001BF80(s32 size);
 
