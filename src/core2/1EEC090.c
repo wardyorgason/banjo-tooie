@@ -69,7 +69,19 @@ void func_80112D08(u8* arg0, s32 arg1, f32 arg2, f32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D90.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112E50.s")
+void func_80112E50(u8* arg0, f32 arg1, s32 arg2)
+{
+    u8* temp_v0;
+
+    temp_v0 = *(u8**)(arg0 + 0x60);
+    if (*(s16*)(temp_v0 + 0xC) == 0) {
+        return;
+    }
+    if (arg2 != *(s16*)(temp_v0 + 0xE)) {
+        return;
+    }
+    *(f32*)(temp_v0 + 0x10) = *(f32*)(temp_v0 + 0x14) + arg1;
+}
 
 s32 func_80112E84(u8* arg0)
 {
