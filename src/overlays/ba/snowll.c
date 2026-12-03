@@ -98,7 +98,16 @@ void basnowball_entrypoint_7(PlayerState* arg0)
     ((BaSnowballPlayer*)arg0)->unk110->unk2C = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_8.s")
+void func_80800150_basnowball(PlayerState*, s32);
+
+void basnowball_entrypoint_8(PlayerState* arg0, s32 arg1)
+{
+    if (arg1 != 0) {
+        func_80800150_basnowball(arg0, 2);
+    } else {
+        func_80800150_basnowball(arg0, 1);
+    }
+}
 
 void basnowball_entrypoint_9(PlayerState* arg0, f32 arg1)
 {
