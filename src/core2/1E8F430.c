@@ -23,7 +23,7 @@ typedef struct {
     Vector* unk0;
     s16 unk4;
     s16 unk6;
-    f32 unk8;
+    s32 unk8;
     u8 unkC;
     u8 unkD;
     u8 unkE;
@@ -33,9 +33,47 @@ typedef struct {
     u8 unk12;
     u8 unk13;
     s16 unk14;
+    u8 pad16[2];
     f32 unk18;
+    u8 unk1C;
+    u8 unk1D;
+    u8 unk1E;
+    u8 unk1F;
+    u8 unk20;
+    u8 unk21;
+    s16 unk22;
+    u8 unk24;
+    u8 unk25;
+    u8 unk26;
+    u8 unk27;
+    s16 unk28;
+    s16 unk2A;
 } UNK80128180;
 extern UNK80128180 D_80128180;
+
+/* prototypes for this file's not-yet-decompiled functions */
+void func_800B5C7C(s32);
+s32 func_800B5E74(s32);
+s32 func_800B5FE4(u8, f32*, s32, f32);
+void func_800B60C0(GraphicsBuffers*, f32*, f32*, f32);
+void func_800B7174(UNKTEXTSTRUCT*);
+void func_800B71F4(GraphicsBuffers*, UNKTEXTSTRUCT*);
+void func_800B7A98(void);
+
+/* prototypes for the functions and data this file calls */
+extern u8 D_801281B0[];
+extern u8 D_801281A4[];
+s32 func_800D35D0(s32, s32);
+s32 func_800D3574(s32);
+u8 func_800D35BC(s32);
+void func_800E76A4(Gfx**, s32);
+void func_800E7778(Gfx**, u32);
+void func_800E7828(Gfx**, u8*);
+void func_800E78C8(Gfx**, u32);
+void func_800E7928(Gfx**, u32);
+void func_800E7988(Gfx**, u32);
+void func_800E7A2C(Gfx**);
+void func_800F2EBC(u8*, u8*);
 
 extern s32 D_80127128;
 extern s32 D_801282B0[2];
@@ -91,7 +129,13 @@ void func_800B5DF4(void) {
 void func_800B5DFC(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5E04.s")
+void func_800B5E04(void)
+{
+    if (D_80128180.unk0 != NULL) {
+        vector_free(D_80128180.unk0);
+        D_80128180.unk0 = NULL;
+    }
+}
 
 void func_800B5E3C(void) {
     if (D_80128180.unk0 != 0) {
@@ -107,9 +151,94 @@ void func_800B5E3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B62CC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7174.s")
+#else
+// NONMATCHING: register allocation only
+typedef struct {
+    /* 0x0 */ s16 coordX;
+    /* 0x2 */ s16 coordY;
+    /* 0x4 */ u32 pad4 : 20;
+    /* 0x4 */ u32 bit11 : 1;
+    /* 0x4 */ u32 bit10 : 1;
+    /* 0x4 */ u32 bit9 : 1;
+    /* 0x4 */ u32 pad5 : 9;
+    /* 0x8 */ u8 pad8[8];
+    /* 0x10 */ u8 color[4];
+} UNKBTEXTPARAMS;
 
+void func_800B7174(UNKTEXTSTRUCT* arg0)
+{
+    u8* base;
+    UNKBTEXTPARAMS* p;
+
+    base = (u8*)arg0;
+    p = (UNKBTEXTPARAMS*)arg0;
+    D_80128180.unk1D = 0;
+    D_80128180.unk1C = 0;
+    D_80128180.unk1F = 0;
+    D_80128180.unk20 = (u32)*(u16*)(base + 0x6) >> 12;
+    D_80128180.unk22 = *(s16*)(base + 0x4);
+    D_80128180.unk21 = p->bit11;
+    D_80128180.unk2A = 0;
+    D_80128180.unk1E = p->bit9;
+    D_80128180.unk28 = D_80128180.unk2A;
+    func_800F2EBC(D_801281A4, p->color);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B71F4.s")
+#else
+// NONMATCHING: registers, spill slots and instruction scheduling only
+void func_800B71F4(GraphicsBuffers* arg0, UNKTEXTSTRUCT* arg1)
+{
+    Gfx** gfx;
+    s32 mode;
+    s32 tex;
+    s32 tex2;
+
+    gfx = (Gfx**)arg0;
+    mode = 0;
+    if ((u32)*(u16*)((u8*)arg1 + 0x6) >> 12 == 1) {
+        mode = 0x2000;
+    }
+    func_800E78C8(gfx, mode);
+    if (*(s16*)((u8*)arg1 + 0x4) != -0x7FFF) {
+        func_800E7778(gfx, 0x100000);
+        func_800E76A4(gfx, 1);
+    } else {
+        func_800E7778(gfx, 0);
+        func_800E76A4(gfx, 0);
+    }
+    func_800E7828(gfx, (u8*)arg1 + 0x10);
+    tex = func_800D3524((u32)*(u16*)((u8*)arg1 + 0x6) >> 12);
+    mode = func_800B0D58((unkStruct800B0D58*)tex);
+    if (mode & 5) {
+        tex2 = func_800B0D60((unkStruct800B0D58*)tex);
+        func_800E7928(gfx, 0x8000);
+        if (mode & 1) {
+            gDPSetTextureImage((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, tex2);
+            gDPTileSync((*gfx)++);
+            gDPSetTile((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_4b, 0, 0x100, G_TX_LOADTILE,
+                0, 0, 0, 0, 0, 0, 0);
+            gDPLoadSync((*gfx)++);
+            gDPLoadTLUTCmd((*gfx)++, G_TX_LOADTILE, 15);
+            gDPPipeSync((*gfx)++);
+        } else {
+            gDPSetTextureImage((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, tex2);
+            gDPTileSync((*gfx)++);
+            gDPSetTile((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_4b, 0, 0x100, G_TX_LOADTILE,
+                0, 0, 0, 0, 0, 0, 0);
+            gDPLoadSync((*gfx)++);
+            gDPLoadTLUTCmd((*gfx)++, G_TX_LOADTILE, 255);
+            gDPPipeSync((*gfx)++);
+        }
+    } else {
+        func_800E7928(gfx, 0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7448.s")
 
@@ -140,7 +269,27 @@ void func_800B798C(s32 coordX, s32 coordY, char* text)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7A98.s")
+#else
+// NONMATCHING: registers only (v0 vs v1 base register)
+void func_800B7A98(void)
+{
+    u8* base;
+
+    base = (u8*)&D_80128180;
+    base[0xF] = 0xFF;
+    base[0xE] = 0xFF;
+    base[0xD] = 0xFF;
+    base[0xC] = 0xFF;
+    base[0x13] = 0;
+    base[0x10] = 0;
+    base[0x12] = 0;
+    base[0x11] = 0;
+    *(s16*)(base + 0x14) = -0x7FFF;
+    *(f32*)(base + 0x18) = 1.0f;
+}
+#endif
 
 void func_800B7ADC(s32 arg0) {
     D_80128180.unkF = arg0;
