@@ -82,7 +82,24 @@ s32 func_80801254_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808012AC_chaliendad.s")
+void func_808012AC_chaliendad(Actor* arg0)
+{
+    s16 state;
+
+    state = *(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18);
+    switch (state)
+    {
+    case 0:
+        func_8080142C_chaliendad(arg0);
+        break;
+    case 1:
+        func_8080152C_chaliendad(arg0);
+        break;
+    case 3:
+        func_80801868_chaliendad(arg0);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801324_chaliendad.s")
 
