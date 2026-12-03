@@ -9,19 +9,26 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ s16 unk2;
-    /* 0x04 */ u8 pad4[4];
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ u8 pad6[2];
     /* 0x08 */ NcPodUnk8 *unk8;
     /* 0x0C */ s32 unkC;
     /* 0x10 */ s32 unk10;
-    /* 0x14 */ u8 pad14[0x1C];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ f32 unk18[3];
+    /* 0x24 */ f32 unk24[3];
     /* 0x30 */ f32 unk30;
     /* 0x34 */ f32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s16 unk3C;
-    /* 0x3E */ u8 pad3E[3];
+    /* 0x3E */ u8 unk3E;
+    /* 0x3F */ u8 pad3F;
+    /* 0x40 */ u8 unk40;
     /* 0x41 */ u8 unk41;
     /* 0x42 */ u8 unk42;
     /* 0x43 */ u8 unk43;
+    /* 0x44 */ f32 unk44;
+    /* 0x48 */ f32 unk48;
 } NcPod;
 
 NcPod *func_80110024();
@@ -71,13 +78,56 @@ void func_808000AC_ncpod(NcPod *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_0.s")
+#else
+// NONMATCHING: load of arg0 spill scheduled before the two zero stores
+s16 func_8001B668(s32, s32);
+void *ncpod_entrypoint_2(s16);
+s32 func_800A940C(s32);
+void ml_vec3f_clear(f32 *);
+s32 func_80015184(void);
+f32 func_800C517C(s32);
+f32 func_800C5190(s32);
+
+s16 ncpod_entrypoint_0(s32 arg0)
+{
+    s16 id;
+    NcPod *pod;
+    s32 unk14;
+
+    id = func_8001B668(0, 0x4C);
+    pod = (NcPod *)ncpod_entrypoint_2(id);
+    unk14 = func_800A940C(arg0);
+    pod->unk0 = 0;
+    pod->unk2 = 0;
+    pod->unk4 = 0;
+    pod->unk8 = NULL;
+    pod->unkC = -1;
+    ml_vec3f_clear(pod->unk18);
+    ml_vec3f_clear(pod->unk24);
+    pod->unk34 = 1.0f;
+    pod->unk30 = 40.0f;
+    pod->unk14 = func_80015184();
+    pod->unk3E = 0;
+    pod->unk42 = 0;
+    pod->unk40 = 0;
+    pod->unk43 = 0;
+    pod->unk3C = 0;
+    pod->unk10 = 0;
+    pod->unk41 = 0;
+    pod->unk38 = arg0;
+    pod->unk44 = func_800C517C(unk14);
+    pod->unk48 = func_800C5190(unk14);
+    return id;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_1.s")
 
-void ncpod_entrypoint_2(s16 arg0)
+void *ncpod_entrypoint_2(s16 arg0)
 {
-    func_8001B798(arg0);
+    return func_8001B798(arg0);
 }
 
 void ncpod_entrypoint_3(NcPod *arg0, s32 arg1)
@@ -152,9 +202,44 @@ u8 ncpod_entrypoint_13(NcPod *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808007D8_ncpod.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_15.s")
+s32 func_800A940C(s32);
+void func_800C52F4(s32, s32);
+void func_800C53EC(s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_16.s")
+void ncpod_entrypoint_15(NcPod *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == arg0->unk3E) {
+        return;
+    }
+    if (arg1 != 0) {
+        func_800C52F4(func_800A940C(arg0->unk38), (arg2 != 0) ? 2 : 0);
+    } else {
+        func_800C53EC(func_800A940C(arg0->unk38), (arg2 != 0) ? 2 : 0);
+    }
+    arg0->unk3E = arg1;
+}
+
+s32 func_8010FAE4(s32);
+void func_8010F9C0(s32, s32);
+void ncpod_entrypoint_19(NcPod *, s32);
+
+s32 ncpod_entrypoint_16(s32 arg0, NcPodUnk8 *arg1, s32 arg2, s32 arg3)
+{
+    NcPod *pod;
+
+    if (func_8010FAE4(arg0) == 8) {
+        return 0;
+    }
+    func_8010F9C0(arg0, 8);
+    pod = func_80110024(arg0);
+    ncpod_entrypoint_3(pod, arg2);
+    if (arg1 != NULL) {
+        ncpod_entrypoint_7(pod, arg1);
+    }
+    ncpod_entrypoint_19(pod, arg3);
+    func_8080006C_ncpod(pod);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_17.s")
 
@@ -175,7 +260,34 @@ void ncpod_entrypoint_19(NcPod *arg0, s32 arg1)
     arg0->unk10 = arg1;
 }
 
+void ncpod_entrypoint_12(NcPod *, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_20.s")
+#else
+// NONMATCHING: arg1 load uses t7 where the original uses a1
+s32 _ncpoducam_entrypoint_2(void *, s32, s32);
+void _ncpoducam_entrypoint_3(void *);
+void _ncpoducam_entrypoint_4(void *, s32);
+s32 func_8010FD88(s32);
+
+s32 ncpod_entrypoint_20(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    NcPod *pod;
+    void *cam;
+
+    pod = func_80110024();
+    ncpod_entrypoint_12(pod, 2);
+    cam = (void *)_ncpoducam_entrypoint_1(*(s16 *)((u8 *)pod + 2));
+    _ncpoducam_entrypoint_4(cam, arg3);
+    ncpod_entrypoint_19(pod, arg3);
+    if (arg1 != 0) {
+        _ncpoducam_entrypoint_3(cam);
+    }
+    _ncpoducam_entrypoint_2(cam, arg0, arg2);
+    func_8010FD88(arg0);
+    return 4;
+}
+#endif
 
 void ncpod_entrypoint_21(NcPod *arg0, s32 arg1, s32 arg2)
 {
@@ -238,6 +350,53 @@ void ncpod_entrypoint_31(s32 arg0, s32 arg1)
     _ncpoducam_entrypoint_11(_ncpoducam_entrypoint_1(func_80110024(arg0)->unk2), arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_32.s")
+void ncpod_entrypoint_12(NcPod *, s32);
+void *_ncpodfixpos_entrypoint_2(s16);
+void _ncpodfixpos_entrypoint_3(void *, s32, s32);
+void _ncpodfixpos_entrypoint_4(void *, s32);
+void _ncpodfixpos_entrypoint_5(void *, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_33.s")
+s32 ncpod_entrypoint_32(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    NcPod *pod;
+    void *fix;
+
+    pod = func_80110024();
+    ncpod_entrypoint_12(pod, 3);
+    fix = _ncpodfixpos_entrypoint_2(*(s16 *)((u8 *)pod + 4));
+    _ncpodfixpos_entrypoint_5(fix, arg3);
+    if (arg1 != 0) {
+        _ncpodfixpos_entrypoint_4(fix, arg1);
+    }
+    _ncpodfixpos_entrypoint_3(fix, arg0, arg2);
+    return 4;
+}
+
+s32 ncpod_entrypoint_16(s32, NcPodUnk8 *, s32, s32);
+void ncpod_entrypoint_7(NcPod *, NcPodUnk8 *);
+s32 func_8010FD88(s32);
+
+s32 ncpod_entrypoint_33(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    NcPod *pod;
+    void *fix;
+
+    if (!ncpod_entrypoint_16(arg0, NULL, 0xB, arg4)) {
+        return 0;
+    }
+    pod = func_80110024(arg0);
+    ncpod_entrypoint_12(pod, 3);
+    if (arg2 != 0) {
+        ncpod_entrypoint_7(pod, (NcPodUnk8 *)arg2);
+    } else if (arg1 != 0) {
+        ncpod_entrypoint_7(pod, (NcPodUnk8 *)arg1);
+    }
+    fix = _ncpodfixpos_entrypoint_2(*(s16 *)((u8 *)pod + 4));
+    _ncpodfixpos_entrypoint_5(fix, arg4);
+    if (arg1 != 0) {
+        _ncpodfixpos_entrypoint_4(fix, arg1);
+    }
+    _ncpodfixpos_entrypoint_3(fix, arg0, arg3);
+    func_8010FD88(arg0);
+    return 1;
+}
