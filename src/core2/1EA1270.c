@@ -19,6 +19,10 @@ extern f32 _glintrosyncDll_entrypoint_5(void);
 extern f32 time_getDelta(void);
 extern f32 func_800C7E28(Unk800C7A68*);
 extern f32 func_800C7FD4(Unk800C7A68*, f32, f32);
+extern f32 D_80125920;
+extern f32 ml_max_f(f32, f32);
+extern f32 ml_min_f(f32, f32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
 
 s32 func_800C7980(Unk800C7A68*);
 s32 func_800C79EC(Unk800C7A68*);
@@ -162,7 +166,41 @@ void func_800C810C(Unk800C7A68* arg0, f32 arg1, f32* arg2, f32* arg3) {
     ml_vec3f_normalizeMagnitude(arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8198.s")
+#else
+// NONMATCHING: one extra saved register (s4) / frame 8 bytes bigger, and the
+// float registers for the sum-of-squares are assigned differently
+f32 func_800C8198(Unk800C7A68* arg0, f32* arg1, f32 arg2, f32 arg3, f32 arg4) {
+    s32 p[3];
+    f32 pos[3];
+    f32 u;
+    f32 i;
+    f32 best;
+    f32 ret;
+
+    ret = ml_max_f(0.0f, arg2);
+    u = ml_min_f(1.0f, arg3);
+    i = ret;
+    best = D_80125920;
+    while (1) {
+        func_800C7A68(arg0, i, p);
+        ml_getdiff_vec3f(pos, arg1, (f32 *)p);
+        if (pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2] < best) {
+            best = pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2];
+            ret = i;
+        }
+        if (i == u) {
+            break;
+        }
+        i += arg4;
+        if (i > u) {
+            i = u;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C82CC.s")
 
