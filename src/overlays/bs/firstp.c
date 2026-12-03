@@ -380,7 +380,16 @@ s32 func_80800900_bsfirstp(PlayerState* arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801000_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808015C0_bsfirstp.s")
+void func_808015C0_bsfirstp(PlayerState* self, f32* arg1, f32* arg2)
+{
+    f32* temp = (f32*)func_80802484_bsfirstp();
+
+    player_getCoords(self, arg1);
+    arg1[1] += temp[2];
+    arg2[0] = 0.0f;
+    arg2[1] = yaw_get(self) + 180.0f;
+    arg2[2] = 0.0f;
+}
 
 f32 func_80801640_bsfirstp(PlayerState* self)
 {
