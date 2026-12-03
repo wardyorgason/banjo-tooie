@@ -199,7 +199,27 @@ void actor_mark_delete(Actor* actor)
 	actor->unk74_24 = actor->unk7A_2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFB74.s")
+void func_800FFA3C(Actor*);
+
+void func_800FFB74(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	if (D_80135A50 > 0)
+	{
+		actor = actorList_getLast(&actorIterator);
+		while (actor != NULL)
+		{
+			if (actor->unk64_17)
+			{
+				func_800FFA3C(actor);
+			}
+			actor = actorList_getNext(&actorIterator);
+		}
+		D_80135A50 = 0;
+	}
+}
 
 void func_800FFBE4(void) {
 }
