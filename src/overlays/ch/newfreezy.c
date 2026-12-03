@@ -5,6 +5,14 @@ extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddielink_entrypoint_4(s32*);
 extern u32 func_8010A828(Actor*, u32);
 extern f32 ml_vec3f_distance(f32*, f32*);
+extern void func_80800068_chnewfreezy(Actor*);
+extern void func_808000D4_chnewfreezy(Actor*);
+extern void func_808000AC_chnewfreezy(s32);
+extern void _sufreezy_entrypoint_5(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_6(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_7(Unk80132ED0*, s32);
+extern s32 _subaddielink_entrypoint_3(void*);
+extern void actor_mark_delete(Actor*);
 
 void func_80800000_chnewfreezy()
 {
@@ -103,7 +111,46 @@ f32 func_808012F8_chnewfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808016B4_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808017FC_chnewfreezy.s")
+#else
+// NONMATCHING: extra move a0,s0 before c.lt.s; arg2 spilled late instead of at entry
+s32 func_808017FC_chnewfreezy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v = arg2;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        if (0.75f < arg0->unk50)
+        {
+            func_80800068_chnewfreezy(arg0);
+            _sufreezy_entrypoint_5(arg0->unk0, v);
+            func_808000D4_chnewfreezy(arg0);
+            func_808000AC_chnewfreezy((s32)arg0);
+        }
+        break;
+    case 0x3F:
+        _sufreezy_entrypoint_6(arg0->unk0, v);
+        break;
+    case 0x40:
+        func_80800068_chnewfreezy(arg0);
+        _sufreezy_entrypoint_7(arg0->unk0, v);
+        func_808000D4_chnewfreezy(arg0);
+        func_808000AC_chnewfreezy((s32)arg0);
+        break;
+    case 0x95:
+        if (_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 1)) == 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_80801978_chnewfreezy;
 ActorData* chnewfreezy_entrypoint_1()
