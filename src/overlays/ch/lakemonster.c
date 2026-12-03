@@ -6,9 +6,14 @@
 #include "core2/1ED68A0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EE27C0.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EDA900.h"
 #include "ch/switch.h"
 #include "gc/goto.h"
 #include "fx/ripple.h"
+#include "su/baddiedialog.h"
+
+void func_8008F9C4(s32, f32);
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -58,14 +63,29 @@ void func_808009CC_chlakemonster(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800C88_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808013E8_chlakemonster.s")
+extern f32 D_808020D4_chlakemonster[];
 
+void func_808013E8_chlakemonster(Actor* arg0)
+{
+    func_8008F8B0();
+    func_8008F964(D_808020D4_chlakemonster);
+    func_8008F8D8(0);
+    func_8008F938(1);
+    func_8008F904(func_8010D5DC, arg0->unk0);
+    func_8008F9C4((s32)&D_808020D4_chlakemonster, 0.75f);
+}
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801448_chlakemonster.s")
+#else
+// NONMATCHING: only temporary register names differ (t9/t0 here, t0/t1 original)
 void func_80801448_chlakemonster(Actor* arg0, u32 arg1, u32 arg2)
 {
     arg2 |= 7;
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xB3);
     *(u8*)((u8*)arg0 + 0x74) |= 0x40;
 }
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801494_chlakemonster.s")
 
