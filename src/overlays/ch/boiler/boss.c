@@ -1,5 +1,9 @@
 #include "common.h"
 
+extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
+extern s32 flag_getValue(s32);
+extern void actor_mark_delete(Actor*);
+
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
 {
@@ -34,7 +38,10 @@ void func_80800304_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800D50_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800E64_chboilerboss.s")
+void func_80800E64_chboilerboss(Actor* arg0)
+{
+    func_800D2498(0xC7, arg0->unk5C[2], 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800E90_chboilerboss.s")
 
