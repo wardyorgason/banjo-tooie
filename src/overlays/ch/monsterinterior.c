@@ -153,9 +153,32 @@ void func_808017E8_chmonsterinterior(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801930_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801ADC_chmonsterinterior.s")
+f32 rand_fBounded(f32, f32);
+f32 func_80801ADC_chmonsterinterior(s32 arg0, f32 *arg1)
+{
+    switch (arg0) {
+        case 0:
+            return rand_fBounded(500.0f, *arg1 = 600.0f);
+        case 1:
+            return rand_fBounded(350.0f, *arg1 = 450.0f);
+        case 2:
+            return rand_fBounded(200.0f, *arg1 = 300.0f);
+    }
+    return -1.0f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801B7C_chmonsterinterior.s")
+f32 func_80801B7C_chmonsterinterior(s32 arg0)
+{
+    switch (arg0) {
+        case 0:
+            return rand_fBounded(2.5f, 3.0f);
+        case 1:
+            return rand_fBounded(3.0f, 3.5f);
+        case 2:
+            return rand_fBounded(3.5f, 4.5f);
+    }
+    return -1.0f;
+}
 
 typedef struct {
     u8 pad0[8];
