@@ -1,5 +1,44 @@
 #include "common.h"
 
+/* ---- prototypes and structs for this unit ---- */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    u16 unk12;
+    u16 unk14;
+    u16 unk16;
+} Ds7Model;
+
+typedef struct {
+    u8 pad0[0xB];
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+    u8 padE[2];
+} Ds7Entry;
+
+extern void *defrag(void *mem);
+extern void aligned4_memcpy(void *dst, void *src, int length);
+extern void osWritebackDCache(void *addr, s32 len);
+
+u8 *func_800B2190(void *arg0);
+void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2);
+void func_800B21CC(s16 *arg0, f32 *arg1, f32 *arg2);
+void func_800B2324(void *arg0, u8 **arg1, u8 **arg2);
+s32 func_800B2344(s32 arg0);
+f32 func_800B2354(s32 arg0);
+void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2);
+void *func_800B2400(s32 arg0, s32 arg1);
+void func_800B2540(void *arg0, s32 *arg1);
+void func_800B26C8(void *arg0);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0D80.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0ECC.s")
@@ -16,32 +55,91 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1F8C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2190.s")
+u8 *func_800B2190(void *arg0) {
+    return (u8 *)arg0 + 0x18;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2198.s")
+void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2) {
+    Ds7Model *m = (Ds7Model *)arg0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B21CC.s")
+    arg1[0] = m->unk0;
+    arg1[1] = m->unk2;
+    arg1[2] = m->unk4;
+    arg2[0] = m->unk6;
+    arg2[1] = m->unk8;
+    arg2[2] = m->unkA;
+}
+
+void func_800B21CC(s16 *arg0, f32 *arg1, f32 *arg2) {
+    arg1[0] = arg0[0];
+    arg1[1] = arg0[1];
+    arg1[2] = arg0[2];
+    arg2[0] = arg0[3];
+    arg2[1] = arg0[4];
+    arg2[2] = arg0[5];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2248.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2324.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2344.s")
+s32 func_800B2344(s32 arg0) {
+    return (u32)((Ds7Model *)arg0)->unk16 >> 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2354.s")
+f32 func_800B2354(s32 arg0) {
+    return (f32)(u32)((Ds7Model *)arg0)->unk14;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B237C.s")
+void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2) {
+    Ds7Model *m = (Ds7Model *)arg0;
+
+    arg1[0] = m->unkC;
+    arg1[1] = m->unkE;
+    arg1[2] = m->unk10;
+    arg2[0] = (f32)(u32)m->unk12;
+}
 
 void func_800B23E0(void* arg0) 
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2400.s")
+void *func_800B2400(s32 arg0, s32 arg1) {
+    void *ret;
+    s32 size;
+    s32 side;
+
+    size = ((u32)((Ds7Model *)arg0)->unk16 >> 1) * 0x10 + 0x18;
+    if (arg1) {
+        side = 1;
+    } else {
+        side = 2;
+    }
+    ret = heap_alloc_sided(size, side);
+    aligned4_memcpy(ret, (void *)arg0, size);
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2464.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2540.s")
+void func_800B2540(void *arg0, s32 *arg1) {
+    Ds7Entry *start;
+    Ds7Entry *end;
+    Ds7Entry *p;
+    s32 i;
+
+    start = (Ds7Entry *)((u8 *)arg0 + 0x18);
+    end = start + ((u32)((Ds7Model *)arg0)->unk16 >> 1);
+    for (p = start; p < end; p++) {
+        for (i = 0; i < 3; i++) {
+            ((u8 *)p)[0xC + i] = arg1[i];
+        }
+    }
+    osWritebackDCache(start, (end - start) * 16);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B25D8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B26C8.s")
+void func_800B26C8(void *arg0) {
+    defrag(arg0);
+}
