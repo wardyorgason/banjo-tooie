@@ -154,7 +154,124 @@ void func_8010E3C4(f32* arg0, s32* arg1, f32* arg2)
     }
 }
 
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u8 unk6;
+    u8 unk7;
+    u8 unk8;
+    u8 pad9;
+} Unk1EE7960Vert;
+
+typedef struct {
+    s16 ob[3];
+    u16 flag;
+    s16 tc[2];
+    u8 cn[4];
+} Unk1EE7960Vtx;
+
+typedef struct {
+    u8 pad0[0x18];
+    Unk1EE7960Vtx vtx[1];
+} Unk1EE7960VtxBuf;
+
+typedef struct {
+    s8 x;
+    s8 y;
+    s8 z;
+    s8 pad3;
+} Unk1EE7960Norm;
+
+s32 func_800DF8BC(s32);
+s32 func_800DF8CC(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E4C4.s")
+#else
+// NONMATCHING: IDO spills vert/end/v/n around func_8010E3C4 instead of s3-s8 (orig 0xB0 frame); clamp ternary order
+void func_8010E4C4(f32* arg0, s32* arg1, s32 arg2)
+{
+    Unk1EE7960Vtx* col;
+    Unk1EE7960Norm* norm;
+    Unk1EE7960Vert* vert;
+    Unk1EE7960Vert* end;
+    Unk1EE7960Vert* v;
+    Unk1EE7960Norm* n;
+    Unk800B3310Elem* elem;
+    s32 sp64[3];
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 c0;
+    s32 c1;
+    s32 c2;
+    s32 dot;
+    s32 t;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+
+    col = *arg1 + ((Unk1EE7960VtxBuf*)func_800DF8B4((s32*)D_80137060.unk0))->vtx;
+    norm = (Unk1EE7960Norm*)func_800DF8CC(D_80137060.unk0) + *arg1;
+    vert = (Unk1EE7960Vert*)func_800DF8BC(D_80137060.unk0) + *arg1;
+    *arg1 += arg2;
+    end = vert + arg2;
+    if (D_80137060.unk11 != 0) {
+        dx = D_80137060.unk4;
+        dy = D_80137060.unk8;
+        dz = D_80137060.unkC;
+        for (v = vert; v < end; v++) {
+            v->x = dx;
+            v->y = dy;
+            v->z = dz;
+        }
+        for (elem = (Unk800B3310Elem*)D_80137060.unk18; elem < (Unk800B3310Elem*)D_80137060.unk1C; elem++) {
+            if (D_80137060.unk10 != 0) {
+                func_8010E3C4(arg0, sp64, elem->unk0);
+                x = sp64[0];
+                y = sp64[1];
+                z = sp64[2];
+            } else {
+                x = (s32)elem->unk0[0];
+                y = (s32)elem->unk0[1];
+                z = (s32)elem->unk0[2];
+            }
+            c0 = elem->unkC[0];
+            c1 = elem->unkC[1];
+            c2 = elem->unkC[2];
+            for (v = vert, n = norm; v < end; v++, n++) {
+                dot = n->z * z + x * n->x + y * n->y;
+                if (dot > 0) {
+                    v->x += (dot * c0) >> 15;
+                    v->y += (dot * c1) >> 15;
+                    v->z += (dot * c2) >> 15;
+                }
+            }
+        }
+        for (; vert < end; vert++, col++) {
+            t = (vert->unk6 * vert->x) >> 8;
+            dot = (t < 0x100) ? t : 0xFF;
+            col->cn[0] = dot;
+            t = (vert->unk7 * vert->y) >> 8;
+            dot = (t < 0x100) ? t : 0xFF;
+            col->cn[1] = dot;
+            t = (vert->unk8 * vert->z) >> 8;
+            dot = (t < 0x100) ? t : 0xFF;
+            col->cn[2] = dot;
+        }
+    } else {
+        dx = D_80137060.unk4;
+        dy = D_80137060.unk8;
+        dz = D_80137060.unkC;
+        for (; vert < end; vert++, col++) {
+            col->cn[0] = (vert->unk6 * dx) >> 8;
+            col->cn[1] = (vert->unk7 * dy) >> 8;
+            col->cn[2] = (vert->unk8 * dz) >> 8;
+        }
+    }
+}
+#endif
 
 void func_8010E7F4(void)
 {
