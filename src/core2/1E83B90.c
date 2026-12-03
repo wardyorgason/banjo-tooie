@@ -138,7 +138,23 @@ void func_800ABA20(void) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABA9C.s")
+void func_800ABA9C(void) {
+    Unk8012798C *p;
+    Unk8012798C *next;
+    s32 t;
+
+    t = func_8001211C() - 0x28;
+    for (p = D_8012798C->unk4; p != NULL && t < p->unk8; p = p->unk4) {
+    }
+    if (p != NULL) {
+        p->unk0->unk4 = NULL;
+        while (p != NULL) {
+            next = p->unk4;
+            heap_free(p);
+            p = next;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABB34.s")
 
