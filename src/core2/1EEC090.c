@@ -224,7 +224,21 @@ void func_80113640(f32* arg0, f32* arg1, f32* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801137E4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138A0.s")
+s32 func_801138A0(u8* arg0)
+{
+    u8* p;
+
+    p = *(u8**)(arg0 + 0x28);
+    if (*(u8*)(p + 0x14) != 0) {
+        return 0;
+    }
+    if (*(s16*)(p + 0xC) >= 4) {
+        *(s16*)(p + 0xE) = *(s16*)(p + 0xE) + 1;
+    } else {
+        *(s16*)(p + 0xE) = 0;
+    }
+    return *(s16*)(*(u8**)(arg0 + 0x28) + 0xE) >= 5;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138F4.s")
 
