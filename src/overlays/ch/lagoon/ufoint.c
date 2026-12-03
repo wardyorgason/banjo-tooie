@@ -79,7 +79,17 @@ ActorData* chlagoonufoint_entrypoint_3()
 {
     return &D_80801A90_chlagoonufoint;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800744_chlagoonufoint.s")
+void func_80800744_chlagoonufoint(Actor* arg0)
+{
+    s32* p;
+
+    if (flag_getValue(0x9F0) != 0) {
+        p = &D_80801AF4_chlagoonufoint;
+    } else {
+        p = &D_80801AD8_chlagoonufoint;
+    }
+    _subaddiedialog_entrypoint_7(arg0, (s32)((u8*)arg0 + 4), p);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080078C_chlagoonufoint.s")
 
