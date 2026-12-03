@@ -5,27 +5,173 @@ ActorData* chcoderoombits_entrypoint_0()
 {
     return &D_80801170_chcoderoombits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080000C_chcoderoombits.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 pad8[2];
+    u8 unkA;
+    u8 padB;
+    s32 unkC;
+} ChCodeRoomBitsNode;
+
+void _susubgame_entrypoint_0(Actor *, void *, s32);
+void _susubgame_entrypoint_12(s32, s32 *);
+extern s32 D_80801308_chcoderoombits;
+extern ChCodeRoomBitsNode D_808011F4_chcoderoombits;
+void func_80800E28_chcoderoombits(Actor *);
+
+void func_8080000C_chcoderoombits(Actor *arg0)
+{
+    u32 *p;
+
+    p = func_80100074(arg0, 0, 0x182);
+    _susubgame_entrypoint_0(arg0, p, 1);
+    _susubgame_entrypoint_12((s32)p, &D_80801308_chcoderoombits);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800058_chcoderoombits.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080033C_chcoderoombits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080040C_chcoderoombits.s")
+void _susubgame_entrypoint_4(Actor *, void *);
+void func_800F7F98(u32, s32);
+void func_80101FDC(Actor *, u32);
 
+void func_8080040C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    void *p;
+
+    switch (arg1) {
+    case 0x1140:
+    case 0x115C:
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, p);
+        break;
+    case 0x1141:
+        func_800F7F98(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 4);
+        break;
+    case 0x115B:
+        break;
+    default:
+        func_800F7F98(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 4);
+        break;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_808004B8_chcoderoombits.s")
+#else
+// NONMATCHING: n lands in a2 not a1, extra move v1,a1, the loop store comes out at 2(v1)
+void func_808004B8_chcoderoombits(Actor *arg0)
+{
+    u8 *p;
+    s16 *v1;
+    ChCodeRoomBitsNode *n;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    v1 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    n = &D_808011F4_chcoderoombits;
+    if (n->unk0) {
+        *v1 = 0;
+        do {
+            n = (ChCodeRoomBitsNode *)((u8 *)n + 0xC);
+            v1++;
+            *v1 = 0;
+        } while (n->unk0);
+    }
+    p[0x19] = 0;
+    func_80800E28_chcoderoombits(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080052C_chcoderoombits.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080077C_chcoderoombits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080091C_chcoderoombits.s")
+#else
+// NONMATCHING: a2 spills to 0x1C instead of 0x18; the unkA test is bnezl instead of beqzl
+void func_8080091C_chcoderoombits(Actor *arg0)
+{
+    s16 *a2;
+    u8 *v0;
+    ChCodeRoomBitsNode *p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800998_chcoderoombits.s")
+    a2 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    v0 = actor_getAdditionalMem(arg0, 0);
+    *a2 = 0;
+    v0[0x19] = 0;
+    p = &D_808011F4_chcoderoombits;
+    if (p->unk0) {
+        do {
+            if (!p->unkA) {
+                *a2 = 0;
+            }
+            p = (ChCodeRoomBitsNode *)((u8 *)p + 0xC);
+            a2++;
+        } while (p->unk0);
+    }
+}
+#endif
+
+void func_80800998_chcoderoombits(Actor *arg0)
+{
+    ChCodeRoomBitsNode *p;
+    s16 *a0;
+
+    a0 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    p = &D_808011F4_chcoderoombits;
+    if (p->unk0) {
+        do {
+            if (!p->unkA) {
+                *a0 = 0;
+            }
+            p = (ChCodeRoomBitsNode *)((u8 *)p + 0xC);
+            a0++;
+        } while (p->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_1.s")
 
+s32 func_800D3E14(s32);
+s32 func_800D3E6C(s32);
+s32 func_800D3EC8(s32);
+s32 _gcfrontend_entrypoint_3(s32);
+s32 flag_getValue(GameFlag);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u8 pad8[2];
+    u8 unkA;
+} ChCodeRoomBitsData;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800B40_chcoderoombits.s")
+#else
+// NONMATCHING: switch value in v1 not v0, extra jump to a shared tail, bottom tests are beqz where the original has beqzl/bnezl
+s32 func_80800B40_chcoderoombits(Actor *arg0, ChCodeRoomBitsData *arg1)
+{
+    switch (arg1->unk4) {
+    case 1:
+        if (arg1->unkA) {
+            return func_800D3EC8(arg1->unk6) ? 0 : 1;
+        }
+        return func_800D3E6C(arg1->unk6) ? 0 : 1;
+    case 2:
+        return _gcfrontend_entrypoint_3(arg1->unk6) ? 1 : 0;
+    case 3:
+        return flag_getValue(0xC0C) ? 1 : 0;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800BF4_chcoderoombits.s")
 
@@ -33,9 +179,49 @@ ActorData* chcoderoombits_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800E28_chcoderoombits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_2.s")
+extern s32 D_80801318_chcoderoombits;
+Actor *func_80106790(Unk80132ED0 *);
+void func_800F3320(void *, void *, void *, s32);
+void func_800F2EA0(u8 *, u8 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800FDC_chcoderoombits.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_2.s")
+#else
+// NONMATCHING: frame 0x48 instead of 0x38 (arg home area allocated), buffer at sp+0x2C not sp+0x28
+void chcoderoombits_entrypoint_2(s32 arg0, u8 *arg1, u8 *arg2, s32 arg3, Unk80132ED0 *arg4)
+{
+    Actor *actor;
+    u8 *p;
+    u8 *end;
+    u8 buf[0x10];
+
+    actor = func_80106790(arg4);
+    p = actor_getAdditionalMem(actor, 0);
+    func_800F3320(buf, arg1 + 0xC, &D_80801318_chcoderoombits, *(s32 *)(p + arg0 * 12 + 0x10));
+    end = arg1 + arg3 * 0x10;
+    while (arg1 < end) {
+        func_800F2EA0(arg2 + 0xC, buf);
+        arg1 += 0x10;
+        arg2 += 0x10;
+    }
+}
+#endif
+
+s32 func_800D3E14(s32);
+
+s32 func_80800FDC_chcoderoombits(void)
+{
+    s32 count;
+    s32 i;
+
+    count = 0;
+    for (i = 1; i != 0xD; i++) {
+        if (func_800D3E14(i)) {
+            count++;
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/R_80801040_chcoderoombits.s")
 
