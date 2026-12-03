@@ -1316,7 +1316,16 @@ s32 func_808041C8_chgameselect(Actor* arg0)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804220_chgameselect.s")
+void func_80804220_chgameselect(Actor* arg0)
+{
+    func_8080218C_chgameselect(arg0->actorData[1], func_80803D60_chgameselect(arg0->actorData[1]));
+    func_8080218C_chgameselect(arg0->actorData[2], func_80803D60_chgameselect(arg0->actorData[2]));
+    func_80801758_chgameselect(arg0->actorData[4], -1);
+    func_80801658_chgameselect(arg0->actorData[4], 0);
+    func_808015DC_chgameselect(arg0->actorData[4], 0);
+    func_808016A0_chgameselect(arg0->actorData[4], 0);
+    func_808016E8_chgameselect(arg0->actorData[4], 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808042A8_chgameselect.s")
 
