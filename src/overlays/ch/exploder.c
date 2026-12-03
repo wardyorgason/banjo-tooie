@@ -46,7 +46,15 @@ void func_8080000C_chexploder(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_4.s")
+void chexploder_entrypoint_3(Actor*, f32*, u32);
+
+void chexploder_entrypoint_4(Actor* arg0, s16* arg1, s32 arg2)
+{
+    f32 sp1C[3];
+
+    ml_vec3s_to_vec3f(sp1C, arg1);
+    chexploder_entrypoint_3(arg0, sp1C, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_5.s")
 
