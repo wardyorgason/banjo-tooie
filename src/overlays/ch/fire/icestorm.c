@@ -7,6 +7,10 @@ void func_80101FDC(Actor*, u32);
 void func_80108B04(Actor*, u32);
 s32 func_800A9C98();
 f32 rand_fBounded(f32, f32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+s32 func_800E1610(s32, f32, f32, f32*);
+void func_80018820(s32, f32, f32);
+void func_8010D930(s32, s32, f32*, s32*);
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -109,7 +113,31 @@ void func_80800A40_chfireicestorm(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800BA4_chfireicestorm.s")
 
+extern s32 D_80800F68_chfireicestorm;
+extern s32 D_80800F7C_chfireicestorm;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800D0C_chfireicestorm.s")
+#else
+// NONMATCHING: only the stack slot of the saved position pointer differs (36 vs 32)
+void func_80800D0C_chfireicestorm(Actor* arg0)
+{
+    s32 n;
+    f32* pos;
+
+    n = 0x14;
+    if (!arg0->unk64_19) {
+        n = 0x1C;
+    }
+    pos = arg0->position;
+    _chexploder_entrypoint_3(arg0, pos, n);
+    func_800E1610(2, 150.0f, 0.85f, pos);
+    func_80018820(0, 2.0f, 0.3f);
+    func_8010D930(4, arg0->unk70_0, pos,
+                  arg0->unk64_20 ? &D_80800F68_chfireicestorm : &D_80800F7C_chfireicestorm);
+    func_80101FDC(arg0, 2);
+}
+#endif
 
 extern s32 D_80800F94_chfireicestorm;
 
