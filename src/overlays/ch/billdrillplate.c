@@ -184,7 +184,37 @@ void func_80800D5C_chbilldrillplate(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800DA4_chbilldrillplate.s")
+s32 timer_reachedZero(f32*);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+f32 rand_fBounded(f32, f32);
+void ml_translateAngleDist(f32*, f32, f32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+extern s32 D_80801234_chbilldrillplate[];
+extern s32 D_80801244_chbilldrillplate[];
+
+void func_80800DA4_chbilldrillplate(Actor* arg0)
+{
+    f32 sp7C[3];
+    f32 sp70[3];
+    s32 i;
+    s32 handle;
+
+    if (arg0->unk70_10 == 2) {
+        if (timer_reachedZero(&arg0->unk58)) {
+            ml_vec3f_copy(sp7C, arg0->position);
+            sp7C[1] -= 150.0f;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801234_chbilldrillplate);
+            handle = func_800B53A4(5);
+            for (i = 0; i < 5; i++) {
+                ml_vec3f_copy(sp70, arg0->position);
+                ml_translateAngleDist(sp70, i * 72.0f, rand_fBounded(100.0f, 120.0f));
+                func_800BABB8(handle, sp70, sp7C, 1.4f, D_80801244_chbilldrillplate);
+            }
+            _chexploder_entrypoint_3(arg0, sp7C, 8);
+        }
+    }
+}
 
 void _chexploder_entrypoint_6(Actor*, f32, f32);
 
