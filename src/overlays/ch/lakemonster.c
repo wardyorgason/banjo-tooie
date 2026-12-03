@@ -24,6 +24,7 @@ void func_80801EA8_chlakemonster(Actor* arg0);
 
 extern s32 D_80802044_chlakemonster;
 extern s32 D_80802030_chlakemonster;
+extern s32 D_8080229C_chlakemonster;
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -156,7 +157,21 @@ void chlakemonster_entrypoint_1(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/chlakemonster_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/chlakemonster_entrypoint_3.s")
+#else
+// NONMATCHING: arg0/arg1 swap between a1 and v1; a1 reload ordered before a0
+void chlakemonster_entrypoint_3(f32* arg0, f32* arg1, s32 arg2, s32 arg3)
+{
+    s32 s;
+
+    s = func_800B53A4(3);
+    arg0[1] += 200.0f;
+    arg1[1] += 200.0f;
+    func_800BABB8(s, arg0, NULL, 1.0f, &D_8080229C_chlakemonster);
+    func_800BA1D0(s, arg0, arg1, 3);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801A60_chlakemonster.s")
 
