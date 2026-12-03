@@ -7,6 +7,7 @@ s16* gccubesearch_entrypoint_14(s32, s32*);
 void func_800EB880(s32*, s32, u32);
 void func_800EB8C0(s32);
 void func_800EBB30(s32*, s32*);
+s16** func_800BDD24(s32*);
 
 Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
 {
@@ -77,9 +78,46 @@ void gccubesearch_entrypoint_6(s32 arg0,s32 arg1)
     gccubesearch_entrypoint_4(arg0,arg1,0x1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_7.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38; start/end locals 4 bytes higher, otherwise identical
+s32 gccubesearch_entrypoint_7(s32* arg0, s32* arg1, s32 arg2)
+{
+    s32* start;
+    s32* end;
+    s32 i;
 
+    i = 0;
+    func_800BE52C(&start, &end);
+    while (start < end) {
+        i += _gspropmarker_entrypoint_1((s16*)start, arg0, arg1 + i, arg2 - i);
+        start += 2;
+    }
+    return i;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_8.s")
+#else
+// NONMATCHING: local array at sp+0x44 vs sp+0x3C and p++/i+= scheduling, otherwise identical
+s32 gccubesearch_entrypoint_8(s32* arg0, s32* arg1, s32 arg2, s32* arg3)
+{
+    s32 sp1C[3];
+    s16** p;
+    s32 i;
+
+    i = 0;
+    ml_vec3f_to_vec3i(sp1C, arg3);
+    p = func_800BDD24(sp1C);
+    while (*p != NULL) {
+        i += _gspropmarker_entrypoint_1(*p, arg0, arg1 + i, arg2 - i);
+        p++;
+    }
+    return i;
+}
+#endif
 
 s32 gccubesearch_entrypoint_9(s32 arg0, s32 arg1, s32 arg2)
 {
@@ -109,7 +147,25 @@ s32 gccubesearch_entrypoint_10(s32 arg0, s32 arg1)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_11.s")
+#else
+// NONMATCHING: start/end locals 4 bytes higher (frame 0x40 same), otherwise identical
+s32 gccubesearch_entrypoint_11(s32* arg0, f32 (*arg1)[3], s32 arg2)
+{
+    s16* start;
+    s16* end;
+    s32 i;
+
+    i = 0;
+    func_800BE52C(&start, &end);
+    while (start < end) {
+        i += _gspropmarker_entrypoint_2(start, arg0, arg1 + i, arg2 - i);
+        start += 4;
+    }
+    return i;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/func_80800590_gccubesearch.s")
 
