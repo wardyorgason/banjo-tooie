@@ -32,7 +32,20 @@ void func_80800000_chfloorbubbles(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/floorbubbles/func_8080010C_chfloorbubbles.s")
+void func_8080010C_chfloorbubbles(Actor* arg0) {
+    f32 (*mem)[3];
+    s32 i;
+    f32 ang;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 10; i++) {
+        ang = rand_fBounded(0.0f, 359.0f);
+        ml_vec3f_getVecFromYaw(mem[i], ang, rand_fBounded(0.0f, (s32)(arg0->unk74_7 * 10)));
+        ml_vec3f_add(mem[i], arg0->position);
+        _subaddie3d_entrypoint_0(mem[i], 100.0f, -100.0f, &mem[i][1]);
+    }
+    _subaddie3d_entrypoint_1(arg0->position, 500.0f, 0.0f, (f32*)&arg0->actorData[1]);
+}
 
 void func_80800244_chfloorbubbles(s32 arg0) 
 {
