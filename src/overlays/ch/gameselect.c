@@ -1014,7 +1014,19 @@ s32 func_80803E40_chgameselect(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803F90_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080401C_chgameselect.s")
+extern u32 D_808083C8_chgameselect;
+
+void func_8080401C_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    if (_gcnewoption_entrypoint_19(arg0, arg1) != 0) {
+        return;
+    }
+    _gcnewoption_entrypoint_23(arg0, arg1);
+    _gcnewoption_entrypoint_13(arg0, arg1, &D_808083C8_chgameselect);
+    if (arg2 != 0) {
+        func_80803CE0_chgameselect();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080407C_chgameselect.s")
 
@@ -1243,9 +1255,7 @@ void func_80805474_chgameselect(s32 arg0,s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805AC0_chgameselect.s")
 
-void func_8080401C_chgameselect(s32, s32, s32);
-
-void func_80805BA0_chgameselect(s32 arg0, s32 arg1, s32 arg2)
+void func_80805BA0_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
 {
     if (func_80803E40_chgameselect() >= arg1 + 2) {
         func_8080407C_chgameselect(arg0, arg1, arg2);
