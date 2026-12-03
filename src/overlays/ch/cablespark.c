@@ -21,6 +21,32 @@ s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
 extern ActorData D_80800B88_chcablespark;
 s32 func_80800828_chcablespark(Actor* arg0);
 void func_808008BC_chcablespark(Actor* arg0);
+void func_80800A48_chcablespark(Actor* arg0);
+void func_80101010(f32*);
+void func_800DF830(s32);
+void func_800DF744(s32, s32);
+void* asset_load(s32);
+void* func_800DE448();
+s32 func_800DF350(void);
+void func_800DF47C(s32 (*)(Actor*), Actor*);
+s32 func_8010347C(Unk80132ED0*);
+s32 func_800E88E4(u8);
+void func_800E3A58(Vec3f*);
+s32 func_801015D0(Actor*);
+s32 rand_iBounded(s32, s32);
+void func_80800590_chcablespark(Actor* arg0, f32* arg1);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32[3]);
+void func_800C8D4C(s32, f32*);
+void func_800C8F64(s32, s32);
+extern f32 D_80800B70_chcablespark[];
+
+typedef struct {
+    f32 x;
+    f32 y;
+} ChCablesparkPair;
+
+extern ChCablesparkPair D_80800BDC_chcablespark;
 
 ActorData* chcablespark_entrypoint_0()
 {
@@ -53,7 +79,40 @@ void func_808002BC_chcablespark(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808002E8_chcablespark.s")
+#else
+// NONMATCHING: register numbers only (t6/t7/t8/t9/t1/t3 vs t7/t8/t9/t0/t2/t4)
+s32 func_808002E8_chcablespark(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp24[3];
+    f32 inv;
+
+    switch (arg1) {
+    case 10:
+        *(u8*)((u8*)arg0 + 0x64) = (*(u8*)((u8*)arg0 + 0x64) & 0xFFFE) | (func_80800828_chcablespark(arg0) & 1);
+        if (arg0->unk74_7 == 0x35) {
+            *(u8*)((u8*)arg0 + 0x64) &= 0xFE;
+            if (func_80800828_chcablespark(arg0)) {
+                _subaddieDll_entrypoint_4(arg0, 1);
+            }
+        }
+        break;
+    case 0x95:
+        func_80800A48_chcablespark(arg0);
+        return 1;
+    case 0x97:
+        inv = 1.0f / arg0->scale;
+        ml_vec3f_getVecFromYaw(sp24, arg0->rotation[1], 150.0f * inv);
+        sp24[1] += 175.0f * inv;
+        func_80101010(sp24);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080040C_chcablespark.s")
 
@@ -80,7 +139,39 @@ void func_80800590_chcablespark(Actor* arg0, f32* arg1)
     arg1[2] = ml_normalizeAngle_f(sp24 - 90.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800668_chcablespark.s")
+#else
+// NONMATCHING: param spilled to sp+0x38 vs kept in s0 (frame 0x38 vs 0x40), stack slot offsets and float temp order only
+void func_80800668_chcablespark(Actor* arg0)
+{
+    f32 sp2C[3];
+    f32 sp24[3];
+    f32 yaw;
+    f32 pitch;
+
+    func_800E3980(sp2C);
+    func_800F18FC(arg0->position, sp2C, sp24);
+    sp24[1] = func_800F1DCC(arg0->rotation[1], sp24[1]);
+    sp24[0] = -sp24[0];
+    if (mlAbsF(sp24[1]) > 45.0f) {
+        yaw = 0.0f;
+    } else if (sp24[1] > 0.0f) {
+        yaw = 15.0f;
+    } else {
+        yaw = -15.0f;
+    }
+    if (mlAbsF(sp24[0]) > 45.0f) {
+        pitch = 0.0f;
+    } else if (sp24[0] < 0.0f) {
+        pitch = 15.0f;
+    } else {
+        pitch = -15.0f;
+    }
+    *(f32*)((u8*)arg0 + 0x28) = ml_normalizeAngle_f(arg0->rotation[1] + yaw);
+    *(f32*)((u8*)arg0 + 0x2C) = ml_normalizeAngle_f(pitch);
+}
+#endif
 
 s32 func_808007B8_chcablespark(Actor* arg0)
 {
@@ -159,4 +250,28 @@ s32 func_80800970_chcablespark(Actor* arg0)
     return 0;
 }
 #endif
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800A48_chcablespark.s")
+#else
+// NONMATCHING: register numbers only in the final flag update (t4/t8/t3/t5/t9/t6/t0 vs t5/t6/t4/t9/t8/t7/t1)
+void func_80800A48_chcablespark(Actor* arg0)
+{
+    f32 sp28[2];
+
+    *(ChCablesparkPair*)sp28 = D_80800BDC_chcablespark;
+    sp28[0] *= arg0->scale;
+    sp28[1] *= arg0->scale;
+    *(s32*)((u8*)arg0 + 0x30) = func_800C8A98();
+    func_800C8E84(*(s32*)((u8*)arg0 + 0x30), (u32*)D_80800B70_chcablespark);
+    func_800C8CB8(*(s32*)((u8*)arg0 + 0x30), arg0->position);
+    func_800C8F64(*(s32*)((u8*)arg0 + 0x30), 0xB);
+    func_800C8D4C(*(s32*)((u8*)arg0 + 0x30), sp28);
+    func_800C8FE0(*(s32*)((u8*)arg0 + 0x30), ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 3);
+    *(u8*)((u8*)arg0 + 0x18) = func_800E8714(1);
+    func_800E8830(*(u8*)((u8*)arg0 + 0x18), arg0->position);
+    *(u8*)((u8*)arg0 + 0x64) = (*(u8*)((u8*)arg0 + 0x64) & 0xFFFE) | (func_80800828_chcablespark(arg0) & 1);
+    if (arg0->unk74_7 == 0x35) {
+        *(u8*)((u8*)arg0 + 0x64) &= 0xFE;
+    }
+}
+#endif
