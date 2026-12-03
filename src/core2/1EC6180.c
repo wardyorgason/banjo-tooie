@@ -1,5 +1,12 @@
 #include "common.h"
+#ifdef NONMATCHING
+/* func_800ED964 is defined K&R below; the header prototype (f32, f32) does not fit its pointer argument */
+#define func_800ED964 func_800ED964_hdr
+#endif
 #include "core2/1EC6180.h"
+#ifdef NONMATCHING
+#undef func_800ED964
+#endif
 
 extern s16 D_80123580[];
 
@@ -153,7 +160,28 @@ void func_800ED79C(s32 arg0, unkStruct800ECD60_var1 *arg1, u8 *arg2, s32 arg3, u
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED7F8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED964.s")
+#else
+// NONMATCHING: same code; 1e-05f literal relocates against .rodata, not late_rodata D_80125E60
+typedef struct {
+    u8 pad0[0xC];
+    void (*unkC)(void *);
+    u8 pad10[0x48 - 0x10];
+    f32 unk48;
+} unkStruct800ED964;
+
+f32 func_800ED964(arg0)
+unkStruct800ED964 *arg0;
+{
+    if (arg0->unk48 == 0.0f) {
+        arg0->unk48 = 9.999999747e-06f;
+    }
+    if (arg0->unkC != NULL) {
+        arg0->unkC(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED9B4.s")
 
