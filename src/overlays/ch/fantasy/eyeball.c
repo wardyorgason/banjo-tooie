@@ -1,6 +1,56 @@
 #include "common.h"
 
+extern u32 character_getActiveIndex(void);
+extern void func_800F82D4(s32, s32);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern s32 func_800F7B9C(s32, u32);
+extern void func_800A50B0(s32);
+extern s32 func_8010C754(Actor*);
+extern s32 func_8010D248();
+extern void func_80800950_chfantasyeyeball();
+extern void _subaddielink_entrypoint_5();
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _subaddieskeleton_entrypoint_1();
+extern void ml_vec3f_copy(f32[], f32[]);
+extern s32 collectable_isCollected(s32, s32);
+extern void* _subaddielink_entrypoint_4();
+extern void func_80801740_chfantasyeyeball(Actor*, f32*);
+extern void func_8010C964();
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+extern void func_800EEC30(f32[], f32, f32, f32);
+extern void ml_vec3f_add(f32[], f32[]);
+extern void ml_vec3f_assign_value(f32[], f32, f32, f32);
+extern void func_800A516C(f32[], f32[], f32[]);
+extern void func_800E39D8();
+extern void func_808010B0_chfantasyeyeball();
+extern void actor_mark_delete(Actor*);
+extern void _subaddielink_entrypoint_0();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
+#else
+// NONMATCHING: temp register numbers only (t6..t8 vs v0/t6..); same instructions
+void func_80800000_chfantasyeyeball(Actor* arg0)
+{
+    s32 idx;
+
+    if (collectable_isCollected(0x4C, 1)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    idx = (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x32;
+    if ((idx == 0) && (collectable_isCollected(0x4C, 1) == 0)) {
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+    } else {
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    }
+    func_808010B0_chfantasyeyeball(arg0, (f32*)((u8*)arg0 + 0x20), (f32*)((u8*)arg0 + 0x28));
+    func_808010B0_chfantasyeyeball(arg0, (f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 0x1C));
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+    _subaddielink_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+    *(f32*)((u8*)arg0 + 0x30) = 0.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808000D8_chfantasyeyeball.s")
 
@@ -8,27 +58,128 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800B68_chfantasyeyeball.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800F78_chfantasyeyeball.s")
+#else
+// NONMATCHING: register numbering and one stack slot (sp+0x18 vs sp+0x1C)
+void func_80800F78_chfantasyeyeball(Actor* arg0, Actor* arg1)
+{
+    void* temp;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800FEC_chfantasyeyeball.s")
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    *(u8*)((u8*)arg1 + 0x65) |= 0x10;
+    func_80800950_chfantasyeyeball(arg1, 6);
+    temp = actor_getAdditionalMem(arg0, 0);
+    _subaddielink_entrypoint_5(temp, actor_getAdditionalMem(arg1, 0));
+}
+#endif
+
+s32 func_80800FEC_chfantasyeyeball(Actor* arg0)
+{
+    Actor* sp3C[15];
+    s32 count;
+    s32 best;
+    s32 idx;
+    s32 i;
+    s32 v;
+
+    count = _subaddiefind_entrypoint_4(0x482, sp3C, 0xF);
+    idx = -1;
+    best = 0xFF;
+    i = 0;
+    if (count > 0) {
+        do {
+            if ((s32)((u32)*(u16*)((u8*)sp3C[i] + 0x72) >> 10) < 7) {
+                if (arg0 != sp3C[i]) {
+                    v = (s32)((u32)*(u16*)((u8*)sp3C[i] + 0x76) >> 7);
+                    if (v < best) {
+                        idx = i;
+                        best = v;
+                    }
+                }
+            }
+            i++;
+        } while (i < count);
+    }
+    if (idx == -1) {
+        *(s32*)((u8*)arg0 + 0x34) = 0;
+        return 0;
+    }
+    *(s32*)((u8*)arg0 + 0x34) = (s32)sp3C[idx]->unk0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808010B0_chfantasyeyeball.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808011D0_chfantasyeyeball.s")
+#else
+// NONMATCHING: constant 500.0f and the spilled arg3 land in f4/f6 the other way round
+void func_808011D0_chfantasyeyeball(Actor* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    func_800EEC30(sp30, arg1, arg2, arg3 * 500.0f + 2000.0f);
+    ml_vec3f_add(sp30, arg0->position);
+    ml_vec3f_assign_value(sp24, arg0->position[0], arg0->position[1] + arg0->scale * 224.0f, arg0->position[2]);
+    func_800A516C(sp3C, sp24, sp30);
+    func_800E39D8(sp30, sp3C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801290_chfantasyeyeball.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801314_chfantasyeyeball.s")
+void func_80801314_chfantasyeyeball(Actor* arg0)
+{
+    func_800F82D4(character_getActiveIndex(), 0);
+    _subaddieDll_entrypoint_4(arg0, 0);
+    func_800F7B9C(character_getActiveIndex(), 0x6C);
+    func_800A50B0(2);
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801378_chfantasyeyeball.s")
+void func_80801378_chfantasyeyeball(Actor* arg0)
+{
+    void* temp;
+
+    if (collectable_isCollected(0x4C, 1) == 0) {
+        if (arg0->unk7C_12) {
+            temp = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+            if (temp != NULL) {
+                func_80801740_chfantasyeyeball(arg0, (f32*)temp + 1);
+                ((f32*)temp)[2] -= 48.0f;
+                func_8010C964(temp);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808013F8_chfantasyeyeball.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808016B4_chfantasyeyeball.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801740_chfantasyeyeball.s")
+void func_80801740_chfantasyeyeball(Actor* arg0, f32* arg1)
+{
+    if (arg0->unk7C_12) {
+        _subaddieskeleton_entrypoint_1(arg0, 4, arg1);
+    } else {
+        ml_vec3f_copy(arg1, (f32*)arg0 + 1);
+        arg1[1] += arg0->scale * 224.0f;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808017B4_chfantasyeyeball.s")
+s32 func_808017B4_chfantasyeyeball(Actor* arg0)
+{
+    f32 f;
+
+    f = func_8010C754(arg0);
+    if ((5000.0f < f) || (f < 500.0f)) {
+        return 0;
+    }
+    return func_8010D248();
+}
 
 extern ActorData D_80801F28_chfantasyeyeball;
 ActorData* chfantasyeyeball_entrypoint_0()
