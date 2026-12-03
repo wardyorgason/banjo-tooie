@@ -24,7 +24,25 @@ void func_808002DC_chtoothyfish(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800350_chtoothyfish.s")
+#else
+// NONMATCHING: register allocation (t9/t0 vs t0/t1) and the lui a2 hoisted above the branch
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, u32*, s32);
+extern void func_80108B04(Actor*, s32);
+extern u32 D_808017AC_chtoothyfish[];
+
+void func_80800350_chtoothyfish(Actor* arg0, u8* arg1, s32 arg2)
+{
+    if (arg1[arg2 + 0x39] >= 0x1E) {
+        func_80108B04(arg0, arg2);
+        *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+    } else {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 4), D_808017AC_chtoothyfish, arg2);
+        *(f32*)(arg1 + arg2 * 4 + 0x18) = 1.0f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808003D4_chtoothyfish.s")
 
