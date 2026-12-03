@@ -220,7 +220,32 @@ void func_808012C8_gcnewoption(s32 arg0) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_15.s")
+typedef struct {
+	u8 pad[0x248];
+	void (*unk248)(s32);
+	s32 unk24C;
+} OptionCallbacks;
+
+void gcnewoption_entrypoint_15(OptionState* arg0, OptionCallbacks* arg1, s32 arg2, s32 arg3) {
+	if (arg3 == 1) {
+		switch (*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2)) {
+		case 0:
+			*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2) = 1;
+			arg1->unk248(arg1->unk24C);
+			break;
+		case 1:
+			*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2) = 0;
+			arg1->unk248(arg1->unk24C);
+			break;
+		case -1:
+			arg1->unk248(arg1->unk24C);
+			break;
+		}
+		func_808012C8_gcnewoption(*(s16*)((u8*)arg1 + 0xB0 + arg2 * 2));
+	} else {
+		arg1->unk248(arg1->unk24C);
+	}
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_16.s")
