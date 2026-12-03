@@ -33,7 +33,9 @@ typedef struct {
     /* 0x74 */ u8 pad74[0x2];
     /* 0x76 */ s16 unk76;
     /* 0x78 */ s16 unk78;
-    /* 0x7A */ u8 pad7A[0xE];
+    /* 0x7A */ u8 pad7A[0x6];
+    /* 0x80 */ f32 unk80;
+    /* 0x84 */ s32 unk84;
     /* 0x88 */ u8 unk88;
     /* 0x89 */ u8 pad89[0x1F];
     /* 0xA8 */ f32 unkA8;
@@ -456,7 +458,31 @@ void chweldarboss_entrypoint_2(s32 arg0, s32 arg1, u32 arg2, u32 arg3, Unk80132E
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803C18_chweldarboss.s")
+#else
+// NONMATCHING: only a stack slot offset differs (time_getDelta result at sp+44 not sp+48)
+void func_80803C18_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    WeldarbossMem* m2;
+    s32 linked;
+    s32 a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    linked = _subaddielink_entrypoint_4(&mem->unk30);
+    mem->unk80 += time_getDelta() * 22.0f;
+    if (linked != 0) {
+        m2 = actor_getAdditionalMem((Actor*)linked, 0);
+        if (((u32)*(u16*)((u8*)linked + 0x72) >> 10) == 1) {
+            mem->unk84 = 5;
+            return;
+        }
+        a = (s32)ml_map_f(m2->unk8, 0.0f, 1.0f, 4.0f, 0.0f);
+        mem->unk84 = a + (s32)ml_remainder_f(mem->unk80, 2.0f);
+    }
+}
+#endif
 
 void func_80803CF0_chweldarboss(Actor* arg0, s32 arg1, u32 arg2)
 {
