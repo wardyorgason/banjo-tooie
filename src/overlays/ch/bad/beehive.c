@@ -19,6 +19,23 @@ void* actor_getAdditionalMem(Actor*, u32);
 void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
 void ml_vec3f_copy(f32*, f32*);
 f32 func_8080000C_chbadbeehive(void);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+s32 func_801022E4(Actor*);
+s32 func_80101E14(Actor*, f32);
+s32 func_80101E4C(Actor*, f32*);
+f32 func_80101F24(Actor*);
+void func_800C3CE8(s32);
+void func_800C301C(s32, s32);
+void func_800C3058(s32, s32);
+void func_800C31DC(s32, f32);
+void func_800C330C(s32, s32);
+void func_800C3584(s32, f32, f32);
+void func_800C35E8(s32, s32);
+void func_800C3BDC(s32);
+
+extern f32 D_80800AEC_chbadbeehive[];
+extern f32 D_80800B64_chbadbeehive[];
+extern f32 D_80800B74_chbadbeehive[];
 
 ActorData* chbadbeehive_entrypoint_0()
 {
@@ -47,7 +64,37 @@ void func_808000EC_chbadbeehive(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_80800158_chbadbeehive.s")
+void func_80800158_chbadbeehive(Actor* arg0)
+{
+    s32 flag;
+
+    flag = 0;
+    switch (func_801022E4(arg0)) {
+        case 0x1C7:
+            if (func_80101E14(arg0, 0.48f) || func_80101E14(arg0, 0.98f)) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800AEC_chbadbeehive);
+            }
+            if (func_80101E4C(arg0, D_80800B74_chbadbeehive)) {
+                flag = 1;
+            }
+            break;
+        case 0x54:
+            if (func_80101E4C(arg0, D_80800B64_chbadbeehive)) {
+                flag = 1;
+            }
+            break;
+    }
+    if (flag) {
+        func_800C3CE8(arg0->unk5F);
+        func_800C301C(arg0->unk5F, 0x447);
+        func_800C3058(arg0->unk5F, 0x2EE0);
+        func_800C31DC(arg0->unk5F, func_80101F24(arg0) + 0.5f);
+        func_800C35E8(arg0->unk5F, (s32)arg0->position);
+        func_800C3584(arg0->unk5F, 300.0f, 1500.0f);
+        func_800C330C(arg0->unk5F, 3);
+        func_800C3BDC(arg0->unk5F);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_80800298_chbadbeehive.s")
 
