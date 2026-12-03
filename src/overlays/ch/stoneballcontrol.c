@@ -148,7 +148,19 @@ s32 func_80801320_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801734_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808017AC_chstoneballcontrol.s")
+void func_808017AC_chstoneballcontrol(Unk80132ED0 *arg0, s32 arg1)
+{
+    Actor *a = func_80106790(arg0);
+
+    switch (arg1) {
+        case 0:
+            func_80800B4C_chstoneballcontrol(a, 2);
+            break;
+        case 1:
+            func_80800B4C_chstoneballcontrol(a, 0xB);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801808_chstoneballcontrol.s")
 
