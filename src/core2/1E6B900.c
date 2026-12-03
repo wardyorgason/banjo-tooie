@@ -818,7 +818,17 @@ void func_800947EC(PlayerState* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094824.s")
+void func_80094D04(PlayerState*);
+
+void func_80094824(PlayerState* arg0)
+{
+    if (bainput_func_80097C7C(arg0) != 0)
+    {
+        func_80094A10(arg0);
+        func_80094C88(arg0);
+    }
+    func_80094D04(arg0);
+}
 
 void func_80094864(PlayerState* arg0)
 {
