@@ -2,12 +2,16 @@
 #include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EB3750.h"
+#include "core2/1EB2840.h"
+#include "core2/1EDED00.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EE27C0.h"
 #include "su/expression.h"
 #include "su/baddiedialog.h"
 #include "su/baddieDll.h"
 #include "su/baddierouteDll.h"
+#include "su/baddieaudioquick.h"
+#include "su/deflect.h"
 #include "gl/splinefind.h"
 #include "ch/boggy/kids.h"
 #include "gameflags.h"
@@ -16,14 +20,30 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x6];
     /* 0x06 */ s16 unk6;
     /* 0x08 */ u8 unk8[0xC];
-    /* 0x14 */ s16 unk14;
-    /* 0x16 */ u8 unk16_7 : 1;
-    /* 0x16 */ u8 unk16_6 : 1;
-    /* 0x16 */ u8 unk16_5 : 1;
-    /* 0x16 */ u8 unk16_0 : 5;
-    /* 0x17 */ u8 pad17[0x9];
+    /* 0x14 */ union {
+        struct {
+            /* 0x14 */ s16 unk14;
+            /* 0x16 */ s16 unk16;
+        };
+        struct {
+            /* 0x14 */ u8 padB[2];
+            /* 0x16 */ u8 unk16_7 : 1;
+            /* 0x16 */ u8 unk16_6 : 1;
+            /* 0x16 */ u8 unk16_5 : 1;
+            /* 0x16 */ u8 unk16_0 : 5;
+            /* 0x17 */ u8 pad17;
+        };
+    };
+    /* 0x18 */ u8 pad18[0x8];
     /* 0x20 */ f32 unk20;
 } BoggyBoyExtra;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ u32 unk14_31_14 : 18;
+    /* 0x14 */ u32 unk14_13 : 1;
+    /* 0x14 */ u32 unk14_0 : 13;
+} BoggyBoyFlags;
 
 extern void _subaddiefx_entrypoint_1(Actor*, void*);
 extern s32 D_80800C00_chboggyboy;
@@ -86,7 +106,32 @@ void func_8080082C_chboggyboy(Actor* arg0)
     ml_vec3f_to_vec3s((s16*)mem, sp18);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_8080086C_chboggyboy.s")
+void func_8080086C_chboggyboy(Actor* arg0)
+{
+    BoggyBoyExtra* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk16_7 && func_800D9154(&mem->unk20, 1.6f)) {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800C18_chboggyboy);
+    }
+    if (arg0->unk70_10 == 0x10) {
+        if (!((BoggyBoyFlags*)mem)->unk14_13) {
+            actor_mark_delete(arg0);
+        }
+        return;
+    }
+    func_80105834(arg0);
+    _sudeflect_entrypoint_0(arg0->position, 100.0f, 50.0f, 10);
+    func_80105230(arg0, 0);
+    if (func_80105A5C(arg0)) {
+        if (((BoggyBoyFlags*)mem)->unk14_13) {
+            func_80102424(arg0, 0x10);
+            arg0->unk64_16 = 0;
+        } else {
+            actor_mark_delete(arg0);
+        }
+    }
+}
 
 void func_80800978_chboggyboy(Actor* arg0, s32 arg1)
 {
