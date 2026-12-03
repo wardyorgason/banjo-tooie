@@ -17,10 +17,11 @@ typedef struct {
     /* 0x00 */ s16 next_free;
     /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 pad4[0x12];
+    /* 0x04 */ s16 vec[3][3];
     /* 0x16 */ s16 unk16;
-    /* 0x18 */ u8 pad18[0xC];
+    /* 0x18 */ u8 col[3][4];
     /* 0x24 */ s32 unk24;
+    /* 0x28 */ u8 unk28;
 } MyElement;
 
 /* Prototypes for this file's functions and their callees. */
@@ -75,7 +76,30 @@ void* func_80104410(Actor* arg0) {
     return freelist_at(D_80136E80, arg0->unk8E);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104460.s")
+#else
+// NONMATCHING: arg in s1 not s0 (element ptr in s0), frame 8 bytes small
+void func_80104460(Actor* arg0) {
+    MyElement* p;
+    s32 i;
+    s32 idx;
+
+    idx = 0;
+    p = freelist_next(&D_80136E80, &idx);
+    arg0->unk8E = idx;
+    p->unk3 = 0;
+    p->unk24 = 0;
+    p->unk28 = 0;
+    for (i = 0; i < 3; i++) {
+        ml_vec3s_clear(p->vec[i]);
+        p->col[i][0] = 0xFF;
+        p->col[i][1] = 0xFF;
+        p->col[i][2] = 0xFF;
+        p->col[i][3] = 0xFF;
+    }
+}
+#endif
 
 void func_80104504(Actor* arg0) {
     if (arg0->unk8E != 0) {
