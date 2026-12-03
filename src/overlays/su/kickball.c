@@ -103,7 +103,18 @@ s32 sukickball_entrypoint_12(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_13.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_14.s")
+f32 sukickball_entrypoint_15(s32 arg0);
+
+void sukickball_entrypoint_14(Actor* arg0)
+{
+    arg0->unk54 = func_80102D78(arg0, (f32*)((u8*)arg0 + 0x18));
+    if (arg0->unk70_10 == 3) {
+        arg0->unk54 = sukickball_entrypoint_15(arg0->unk6C_0);
+    }
+    if (!func_80102CF4(arg0, 8.0f)) {
+        func_80102B2C(arg0, 8.0f);
+    }
+}
 
 f32 sukickball_entrypoint_15(s32 arg0)
 {
