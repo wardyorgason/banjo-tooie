@@ -1120,12 +1120,12 @@ void func_808067B0_bsfirstp(PlayerState* arg0)
 void func_808067E8_bsfirstp(PlayerState* self)
 {
     BsFirstP* temp = self->firstp;
-    u8* tbl = (u8*)func_80802458_bsfirstp();
 
-    bcopy(tbl + 0x54, (u8*)temp + 0x1E8, 0x20);
+    bcopy((u8*)func_80802458_bsfirstp() + 0x54, (u8*)temp + 0x1E8, 0x20);
     func_808067B0_bsfirstp(self);
 }
 #endif
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080682C_bsfirstp.s")
 
@@ -1143,7 +1143,22 @@ void func_808068E8_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806928_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069BC_bsfirstp.s")
+#else
+// NONMATCHING: registers only (f2/f4 vs originals f4/f6); plain 6.0f would shift .rodata
+f32 func_808069BC_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 value;
+    f32 prev;
+
+    value = func_80809D94_bsfirstp(self);
+    prev = *(f32*)((u8*)temp + 0x20C);
+    *(f32*)((u8*)temp + 0x208) = value;
+    return ml_absNormalizeAngle_f(value - prev) / 6.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069FC_bsfirstp.s")
 
