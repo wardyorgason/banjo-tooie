@@ -5,6 +5,8 @@ extern s32 D_80800DC4_chswitch;
 extern s32 D_80800DD8_chswitch;
 
 s32 func_8080093C_chswitch(Actor*);
+s32 func_8008FCC8(Actor*);
+s32 func_8008FCF4(Actor*);
 
 s32* chswitch_entrypoint_0(void)
 {
@@ -21,7 +23,28 @@ s32* chswitch_entrypoint_2(void)
     return &D_80800DD8_chswitch;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800024_chswitch.s")
+#else
+// NONMATCHING: only temp register numbering differs in the unk64_20 toggle block
+void func_80800024_chswitch(Actor* arg0, s32 arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (actor->unk58 > 0.0f)
+    {
+        return;
+    }
+    if (func_8008FCC8(arg0) != 2)
+    {
+        return;
+    }
+    actor->unk64_20 = actor->unk64_20 ^ 1;
+    actor->unk58 = 2.0f;
+    func_80103110(actor, 1U);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_808000B8_chswitch.s")
@@ -41,9 +64,6 @@ void func_808000B8_chswitch(Actor* arg0, s32 arg1)
     func_80103110(actor, 1U);
 }
 #endif
-
-s32 func_8008FCC8(Actor*);
-s32 func_8008FCF4(Actor*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080012C_chswitch.s")
