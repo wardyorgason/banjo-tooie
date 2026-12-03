@@ -1147,7 +1147,25 @@ void func_80803A88_chgameselect(void)
     _gcstatusDll_entrypoint_7(3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803AB0_chgameselect.s")
+void func_80803AB0_chgameselect(void)
+{
+    s32 i;
+
+    switch (_gcstatusDll_entrypoint_14()) {
+    case 4:
+        break;
+    case 5:
+        for (i = 0; i < 4; i++) {
+            _gcstatusDll_entrypoint_6(i, (_gcstatusDll_entrypoint_15() == i) ? 5 : 4);
+        }
+        break;
+    case 6:
+        return;
+    default:
+        func_80803940_chgameselect();
+        break;
+    }
+}
 
 void func_800AA1A0(void);
 
