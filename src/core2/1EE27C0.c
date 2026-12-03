@@ -3,6 +3,15 @@
 extern s32 D_801245D0;
 extern s32 D_801245E4;
 extern s32 D_801245F8;
+extern s32 D_8012464C;
+extern s32 D_8012461C;
+
+typedef struct {
+    s16 unk0;
+    u8 pad[14];
+} Unk801245A0;
+
+extern Unk801245A0 D_801245A0[];
 
 void* func_80108ED0(void)
 {
@@ -19,21 +28,35 @@ void* func_80108EE8(void)
     return &D_801245F8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80108EF4.s")
+void func_80109538(Actor*, f32*, Unk80132ED0*, s32);
+
+s32 func_80108EF4(Prop* arg0, s32 arg1)
+{
+    return arg0->PropID == 0x23A;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80108F08.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801094E0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109518.s")
+void* func_80109518(void)
+{
+    return &D_8012464C;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109524.s")
+s16 func_80109524(s32 arg0)
+{
+    return D_801245A0[arg0].unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109538.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109600.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010963C.s")
+void func_8010963C(Actor* arg0, f32* arg1, Unk80132ED0* arg2)
+{
+    func_80109538(arg0, arg1, arg2, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010965C.s")
 
