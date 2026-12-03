@@ -3,12 +3,16 @@
 #include "core2/1E75920.h"
 #include "core2/1EAF950.h"
 #include "core2/1EC8070.h"
+#include "ba/stick.h"
+#include "ba/physics.h"
 
 typedef struct {
-    u8 pad0[0x10];
+    u8 pad0[4];
+    f32 unk4[3];
     f32 unk10[3];
     f32 unk1C[3];
-    u8 pad28[0x3C - 0x28];
+    f32 unk28[3];
+    u8 pad34[0x3C - 0x34];
     f32 unk3C;
     f32 unk40;
     u8 pad44[0x90 - 0x44];
@@ -29,6 +33,7 @@ void func_8080057C_bamovespline(PlayerState *);
 void func_800C810C(void *, f32, f32 *, f32 *);
 f32 func_800C82CC(void *, f32 *);
 f32 func_800D8840(s32);
+f32 func_800C7FD4(void *, f32, f32);
 void func_80800000_bamovespline(PlayerState *);
 
 void func_80800000_bamovespline(PlayerState *self) {
@@ -133,7 +138,42 @@ void bamovespline_entrypoint_9(PlayerState *self, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_80800374_bamovespline.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_8080057C_bamovespline.s")
+#else
+// NONMATCHING: 0.0f constant CSE'd into one register instead of three ($f8/$f18/$f4); register numbers only
+void func_8080057C_bamovespline(PlayerState *self) {
+    f32 f;
+    f32 sp30[3];
+    void *p;
+    s32 r;
+
+    if (bastick_distance(self) != 0.0f) {
+        baphysics_set_target_yaw(self, bastick_getAngle(self));
+    }
+    func_80800000_bamovespline(self);
+    p = func_800D7520(((BaSpline *)self->unkC8)->unk94);
+    func_800C7A68(p, ((BaSpline *)self->unkC8)->unk98, (s32)sp30);
+    f = ml_vec2f_magnitude(((BaSpline *)self->unkC8)->unk10);
+    if (180.0f < func_8009BB18(self)) {
+        f = -f;
+    }
+    ((BaSpline *)self->unkC8)->unk98 = func_800C7FD4(p, ((BaSpline *)self->unkC8)->unk98, f);
+    ((BaSpline *)self->unkC8)->unkA8 = f;
+    r = 0.0f < f;
+    if (r) {
+        r = ((BaSpline *)self->unkC8)->unk98 == 1.0f;
+    }
+    ((BaSpline *)self->unkC8)->unk91 = r;
+    r = f < 0.0f;
+    if (r) {
+        r = ((BaSpline *)self->unkC8)->unk98 == 0.0f;
+    }
+    ((BaSpline *)self->unkC8)->unk92 = r;
+    func_800C7A68(p, ((BaSpline *)self->unkC8)->unk98, (s32)((BaSpline *)self->unkC8)->unk4);
+    ml_getdiff_vec3f(((BaSpline *)self->unkC8)->unk28, ((BaSpline *)self->unkC8)->unk4, sp30);
+}
+#endif
 
 void bamovespline_entrypoint_10(PlayerState *self) {
     f32 sp2C[3];
