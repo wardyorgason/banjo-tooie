@@ -133,7 +133,44 @@ void func_80800998_chboggyfatboy(Actor *arg0) {
     ml_vec3f_to_vec3s((s16 *)mem, (f32 *)((u8 *)p + 0x18));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_808009E0_chboggyfatboy.s")
+typedef struct {
+    u8 pad78[0x78];
+    u32 unk78_26 : 26;
+    u32 unk78_5 : 1;
+    u32 unk78_0 : 5;
+} ActorUnk78;
+s32 _chboggyfatboy_entrypoint_0();
+
+void func_808009E0_chboggyfatboy(Actor *arg0)
+{
+    Actor *a;
+
+    if (func_80800018_chboggyfatboy(arg0) == 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (_subaddietaxi_entrypoint_13(arg0, 1, (s32*)_chboggyfatboy_entrypoint_0, 7) != 0) {
+        func_80800078_chboggyfatboy(arg0);
+        func_80102FDC(arg0, 1.0f);
+    } else {
+        if (((ActorUnk78*)arg0)->unk78_5) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        func_80800078_chboggyfatboy(arg0);
+        func_80102FDC(arg0, 1.0f);
+    }
+
+    a = _subaddiefind_entrypoint_2(0x13F, 0);
+    arg0->unk3C = a ? a->unk0 : NULL;
+
+    if (func_80800FE0_chboggyfatboy((Actor*)0x3CA)) {
+        if (flag_getValue(0xBB) == 0) {
+            flag_setValueFalse(0xBA);
+        }
+    }
+    func_801088A8(arg0, 0x10002000, 0, 0);
+}
 
 void func_80800AF0_chboggyfatboy(Actor *arg0, s32 arg1) {
     if (flag_getValue(0xBB) != 0) {
