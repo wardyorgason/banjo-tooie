@@ -153,7 +153,62 @@ void func_808011DC_chpotogoldgame(Actor* arg0)
     }
 }
 
+typedef struct {
+    /* 0x00 */ f32 unk0[3];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 pad15[3];
+} PotoGoldEntry;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801244_chpotogoldgame.s")
+#else
+// NONMATCHING: register numbers, stack slots (frame 0x90 vs 0x88) and instruction order only
+void func_80801244_chpotogoldgame(Actor* arg0)
+{
+    s32 sp50;
+    s32 sp54;
+    s32 sp58;
+    PotoGoldEntry* mem;
+    Actor* sp60[10];
+    PotoGoldEntry* e;
+    s32* p;
+    s32 i;
+    s32 n;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    i = 0;
+    e = mem;
+    p = &mem->unkC;
+    while (i < 0xF0 && e->unk14 != 0) {
+        if (_subaddielink_entrypoint_4(p) == 0) {
+            if (func_808016E8_chpotogoldgame(e, &sp58, &sp54, &sp50)) {
+                func_808013BC_chpotogoldgame(arg0, sp54, sp58, sp50, 1, e);
+            }
+        }
+        i += 0x18;
+        e++;
+        p += 6;
+    }
+    n = _subaddiefind_entrypoint_4(0x15F, (s32*)sp60, 0xA);
+    i = 0;
+    if (n > 0) {
+        p = &mem->unkC;
+        for (i = 0; i < n; i++) {
+            ml_vec3f_copy(mem[i].unk0, sp60[i]->position);
+            _subaddielink_entrypoint_1(p, sp60[i]->unk0);
+            mem[i].unk14 = 1;
+            p += 6;
+        }
+    }
+    if (i < 0xA) {
+        for (; i < 0xA; i++) {
+            mem[i].unk14 = 0;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808013BC_chpotogoldgame.s")
 
