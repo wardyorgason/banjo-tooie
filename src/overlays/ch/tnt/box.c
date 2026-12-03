@@ -184,7 +184,24 @@ void func_80800358_chtntbox(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_808003F0_chtntbox.s")
+#else
+// NONMATCHING: temp vector base is sp+0x5C instead of sp+0x60 (one slot low)
+void func_808003F0_chtntbox(Actor *arg0, f32 *arg1)
+{
+    s32 handle;
+    s32 i;
+    f32 sp60[3];
+
+    handle = func_800B53A4(8);
+    for (i = 0; i < 8; i++) {
+        ml_vec3f_getVecFromYaw(sp60, i * 45.0f, rand_fBounded(60.0f, 80.0f));
+        ml_vec3f_add(sp60, arg1);
+        func_800BABB8(handle, sp60, arg1, 0.6f, D_80800A3C_chtntbox);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_808004F8_chtntbox.s")
 
