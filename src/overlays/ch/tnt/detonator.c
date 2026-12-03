@@ -98,7 +98,23 @@ void func_80800148_chtntdetonator(Actor *arg0, void *arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_8080021C_chtntdetonator.s")
+void func_8080021C_chtntdetonator(Actor *arg0)
+{
+    f32 sp1C[3];
+
+    if (func_8010D278() == 0xF) {
+        if (!ml_vec3f_is_zero((f32 *)arg0->actorData)) {
+            func_8010D254(sp1C);
+            if (func_800EFC7C((f32 *)arg0->actorData, sp1C) < 4900.0f) {
+                if (sp1C[1] < ((DetonatorActor *)arg0)->unk1C + 140.0f) {
+                    if (((DetonatorActor *)arg0)->unk1C + -50.0f < sp1C[1]) {
+                        func_800904F4(0x42, arg0->unk0);
+                    }
+                }
+            }
+        }
+    }
+}
 
 void func_808002D8_chtntdetonator(Actor *arg0)
 {
