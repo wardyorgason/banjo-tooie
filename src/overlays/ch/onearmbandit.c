@@ -34,7 +34,14 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800520_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080063C_chonearmbandit.s")
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+
+void func_8080063C_chonearmbandit(Actor* arg0, void* arg1) {
+    func_800DF744(3, 1);
+    func_800DF744(4, 0);
+    func_80101870(arg0, arg1);
+}
 
 extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 extern s32 D_80801354_chonearmbandit;
