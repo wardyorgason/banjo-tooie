@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ca/pod.h"
 #include "su/baddielink.h"
+#include "su/baddieaudioloop.h"
 
 void func_808041C4_chweldarboss(void*, s32);
 
@@ -46,7 +47,15 @@ ActorData* chweldarboss_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80800018_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808002BC_chweldarboss.s")
+void func_808002BC_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unkB0 = _subaddieaudioloop_entrypoint_3(mem->unkB0);
+    mem->unkB1 = _subaddieaudioloop_entrypoint_3(mem->unkB1);
+    mem->unkB2 = _subaddieaudioloop_entrypoint_3(mem->unkB2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080030C_chweldarboss.s")
 
