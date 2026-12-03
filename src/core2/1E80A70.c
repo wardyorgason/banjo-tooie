@@ -556,7 +556,38 @@ void func_800A8424(s32 arg0, s32* arg1, s32* arg2, s32* arg3, s32* arg4)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A84EC.s")
+#else
+// NONMATCHING: frame 8 bytes too big, stack slots off by 8, tail scheduled differently (beqzl vs beqz)
+void func_800158E4(s32);
+s32 func_8001592C(s32, s32, s32, s32);
+void func_80015CE8(s32, s32);
+void func_800C54CC(s32, f32, f32);
+
+void func_800A84EC(s32 arg0, s32 arg1)
+{
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 *v1;
+    s32 temp;
+
+    v1 = &D_80127688[arg0].unk0;
+    if (*v1 != 0) {
+        func_800158E4(*v1);
+    }
+    func_800A8424(arg1, &x, &y, &w, &h);
+    *v1 = func_8001592C(x, y, w, h);
+    temp = (s32)D_80127688[arg0].unk4;
+    D_80127688[arg0].unk8 = 40.0f;
+    if (temp != 0) {
+        func_80015CE8(*v1, temp);
+    }
+    func_800C54CC(arg0, 40.0f, 1.0f);
+}
+#endif
 
 void func_800A84EC(s32, s32);
 
