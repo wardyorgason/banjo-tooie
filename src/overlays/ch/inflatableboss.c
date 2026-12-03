@@ -31,11 +31,23 @@ ActorData* chinflatableboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801958_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801AD8_chinflatableboss.s")
+void func_80108B04(Actor*, u32);
+
+void func_80801AD8_chinflatableboss(Actor *arg0, s32 arg1, f32 arg2)
+{
+    if (arg1 == 0x1085) {
+        func_80108B04(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801B04_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801C7C_chinflatableboss.s")
+s32 func_80801CB4_chinflatableboss(Actor *arg0);
+
+s32 func_80801C7C_chinflatableboss(Actor *arg0)
+{
+    return (12 - func_80801CB4_chinflatableboss(arg0)) / 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801CB4_chinflatableboss.s")
 
@@ -47,9 +59,19 @@ ActorData* chinflatableboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801F4C_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801FC0_chinflatableboss.s")
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern s32 D_80802F90_chinflatableboss[];
+extern s32 D_80802FC4_chinflatableboss[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080200C_chinflatableboss.s")
+void func_80801FC0_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802F90_chinflatableboss);
+}
+
+void func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802FC4_chinflatableboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802058_chinflatableboss.s")
 
@@ -71,7 +93,12 @@ ActorData* chinflatableboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808029AC_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802A00_chinflatableboss.s")
+void func_80802A2C_chinflatableboss(Actor *arg0, Unk80132ED0 *arg1, u32 arg2, u32 arg3);
+
+void func_80802A00_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    func_80802A2C_chinflatableboss(arg0, arg0->unk0, arg1, arg2);
+}
 
 #include "ca/pod.h"
 #include "core2/1ED8C80.h"
@@ -89,6 +116,15 @@ void func_80802A2C_chinflatableboss(Actor *arg0, Unk80132ED0 *arg1, u32 arg2, u3
     mem[0x49D] = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802A9C_chinflatableboss.s")
+void func_80802A9C_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem[0x49D] != 0) {
+        _capod_entrypoint_14();
+        mem[0x49D] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802AD8_chinflatableboss.s")
