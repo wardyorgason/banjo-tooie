@@ -1623,7 +1623,23 @@ void func_808061A8_chgameselect(Actor* arg0)
     func_80100074(arg0, 1, 0x14);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806218_chgameselect.s")
+#else
+// NONMATCHING: temp pointer spills to 0x18(sp) instead of 0x1C(sp)
+void func_80806218_chgameselect(OptionState* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    u8* temp;
+
+    _gcnewoption_entrypoint_24(arg0);
+    _gcnewoption_entrypoint_12(arg0, arg1, (s16)(arg1 * 10 + arg2));
+    temp = &D_8080841C_chgameselect[arg2];
+    _gcnewoption_entrypoint_31(arg0, arg1, temp[0]);
+    if (arg3 != 0) {
+        _gczoomboxdata_entrypoint_0(temp[0]);
+    }
+}
+#endif
 
 s32 func_808062A8_chgameselect(void)
 {
