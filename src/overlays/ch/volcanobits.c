@@ -21,6 +21,10 @@ extern void func_800C8E84(s32, u32*);
 extern void func_800F2F60(s32*, s32*, f32);
 extern f32 rand_fBounded(f32, f32);
 extern f32 D_80801100_chvolcanobits[];
+extern s32 D_808012EC_chvolcanobits;
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern void _subaddieaudioloop_entrypoint_1(Actor*, s32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
 
 void* func_8080108C_chvolcanobits(s32* arg0);
 
@@ -125,7 +129,16 @@ void func_80800AEC_chvolcanobits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800C5C_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800D6C_chvolcanobits.s")
+void func_80800D6C_chvolcanobits(Actor* arg0)
+{
+    f32* v0;
+
+    if (_subaddieaudioloop_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0), 1, &D_808012EC_chvolcanobits) == 0) {
+        return;
+    }
+    v0 = func_8080108C_chvolcanobits((s32*)arg0);
+    _subaddieaudioloop_entrypoint_1(arg0, (s32)func_800F12D4(arg0->unk58, 0.0f, v0[0] * 0.6f, 32767.0f, 22000.0f));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/chvolcanobits_entrypoint_4.s")
 
