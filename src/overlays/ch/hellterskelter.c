@@ -1,4 +1,6 @@
 #include "ch/hellterskelter.h"
+#include "core2/1E93440.h"
+#include "core2/1EB5980.h"
 
 extern ActorData D_808007C8_chhellterskelter;
 ActorData* chhellterskelter_entrypoint_0()
@@ -39,7 +41,26 @@ void func_808002E8_chhellterskelter(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_808002F0_chhellterskelter.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_808004D0_chhellterskelter.s")
+typedef struct {
+    u8 pad0[0xC];
+    f32 unkC;
+} ChHellTerskelterUnk;
+
+void *func_80105494(Actor *);
+extern s32 D_808008C0_chhellterskelter;
+
+void func_808004D0_chhellterskelter(Actor *arg0)
+{
+    ChHellTerskelterUnk *p;
+
+    p = func_80105494(arg0);
+    if (0.9f < p->unkC) {
+        return;
+    }
+    if (rand_percentChance(0.1f)) {
+        func_800BBCB8((f32 *)((u8 *)arg0 + 4), NULL, 1.0f, 1, &D_808008C0_chhellterskelter);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800540_chhellterskelter.s")
 
