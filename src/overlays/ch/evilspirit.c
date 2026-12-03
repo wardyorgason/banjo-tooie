@@ -266,7 +266,32 @@ s32 func_808018DC_chevilspirit(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801988_chevilspirit.s")
+#else
+// NONMATCHING: $s0/$s1 swapped (arg0 in $s1 not $s0); registers only
+s32 func_80801988_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
+    Actor *link;
+
+    link = func_80106790((Unk80132ED0 *)arg1);
+    if (arg1 == *(s32 *)actor_getAdditionalMem(arg0, 0)) {
+        return 1;
+    }
+    if (!func_80801A6C_chevilspirit(arg0, 2)) {
+        return 0;
+    }
+    _subaddielink_entrypoint_1((s32 *)actor_getAdditionalMem(arg0, 0), arg1);
+    *(s32 *)((u8 *)arg0 + 0x30) = 0;
+    *(f32 *)((u8 *)arg0 + 0x2C) = 0.0f;
+    *(u8 *)((u8 *)link + 0x64) |= 0x20;
+    *(u8 *)((u8 *)link + 0x64) = (*(u8 *)((u8 *)link + 0x64) & 0xE7) | 0x8;
+    if (arg2 == 0) {
+        func_80802090_chevilspirit(link, D_808021E0_chevilspirit);
+    }
+    event_sendToActor(link, 1, 0);
+    return 1;
+}
+#endif
 
 s32 func_80801A6C_chevilspirit(Actor *arg0, s32 arg1) {
     Actor *link;
