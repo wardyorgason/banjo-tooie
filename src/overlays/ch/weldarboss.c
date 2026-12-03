@@ -174,7 +174,17 @@ f32 func_80802C9C_chweldarboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802D2C_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802E80_chweldarboss.s")
+void func_80802E80_chweldarboss(Actor* arg0)
+{
+    f32 sp24[3];
+
+    func_80802F14_chweldarboss(arg0, 1);
+    ml_vec3f_copy(sp24, arg0->position);
+    ml_translateAngleDist(sp24, arg0->rotation[1], 250.0f);
+    _sudeflect_entrypoint_1(sp24, 500.0f, -100.0f, 300.0f, 2);
+    ml_translateAngleDist(sp24, arg0->rotation[1], 300.0f);
+    _sudeflect_entrypoint_1(sp24, 500.0f, -100.0f, 200.0f, 2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802F14_chweldarboss.s")
 
