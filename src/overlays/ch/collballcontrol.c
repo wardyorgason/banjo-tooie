@@ -364,7 +364,14 @@ void func_808044F4_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080486C_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80804A48_chcollballcontrol.s")
+void func_80804A48_chcollballcontrol(Actor *arg0)
+{
+    if (((CollBall_80801920 *)arg0)->unk24 < func_80800040_chcollballcontrol(arg0)) {
+        ((CollBall_80801920 *)arg0)->unk24 += func_808000C8_chcollballcontrol(arg0);
+    } else {
+        ((CollBall_80801920 *)arg0)->unk24 = func_80800040_chcollballcontrol(arg0);
+    }
+}
 
 void func_80804AA8_chcollballcontrol(Actor *arg0)
 {
