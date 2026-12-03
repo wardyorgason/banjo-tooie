@@ -137,7 +137,22 @@ void func_80800690_chtransparentfish(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_8080078C_chtransparentfish.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800AC4_chtransparentfish.s")
+#else
+// NONMATCHING: register choice and instruction order / delay-slot filling only
+void func_80800AC4_chtransparentfish(Actor* arg0, s32 arg1, s32 arg2) {
+    s32* s;
+
+    s = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+    if (s != NULL) {
+        if (arg1 != 0) {
+            ml_vec3f_copy((f32*)(s + 1), (f32*)arg1);
+        }
+        *(u8*)((u8*)s + 0x65) = (arg2 & 1) | (*(u8*)((u8*)s + 0x65) & 0xFFFE);
+    }
+}
+#endif
 
 void func_80800B30_chtransparentfish(s32 arg0)
 {
