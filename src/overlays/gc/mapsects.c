@@ -58,6 +58,20 @@ typedef struct {
     u8 pad50[8];
 } MapsectsSectFull;
 
+typedef struct {
+    u8 pad0[0x4C];
+    u32 unk4C_31 : 1;
+    u32 unk4C_30 : 1;
+    u32 unk4C_29_0 : 30;
+    u8 pad50[8];
+} MapsectsSectBits;
+
+typedef struct {
+    u8 pad0[0x4C];
+    u8 unk4C;
+    u8 pad4D[0xB];
+} MapsectsSectByte;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800250_gcmapsects.s")
@@ -141,7 +155,22 @@ s32 gcmapsects_entrypoint_5(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801320_gcmapsects.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_808013C0_gcmapsects.s")
+void func_808013C0_gcmapsects(u8 *arg0, s32 arg1) {
+    u8 idx;
+    s32 i;
+
+    if (((MapsectsSectBits *)((Mapsects *)arg0)->unk68)[arg1].unk4C_30 != 0) {
+        i = 0;
+        do {
+            idx = ((MapsectsSectFull *)((Mapsects *)arg0)->unk68)[arg1].unk3C[i];
+            if (idx == 0xFF) {
+                break;
+            }
+            ((MapsectsSectByte *)((Mapsects *)arg0)->unk68)[idx].unk4C &= 0xFF7F;
+            i++;
+        } while (i != 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_7.s")
 
