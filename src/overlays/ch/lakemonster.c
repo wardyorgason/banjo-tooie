@@ -16,6 +16,12 @@
 
 void func_8008F9C4(s32, f32);
 
+void func_80801494_chlakemonster(Actor* arg0, s32 arg1);
+void func_80801790_chlakemonster(Actor* arg0, s32 arg1);
+s32 func_80801E60_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
+s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
+void func_80801EA8_chlakemonster(Actor* arg0);
+
 extern s32 D_80802044_chlakemonster;
 
 void func_80800000_chlakemonster(Actor* arg0)
@@ -111,7 +117,19 @@ ActorData* chlakemonster_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801790_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801834_chlakemonster.s")
+void func_80801834_chlakemonster(Actor* arg0)
+{
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+    ml_vec3f_assign_value(arg0->position, 0.0f, 0.0f, 0.0f);
+    if (flag_getValue(0x187) != 0)
+    {
+        func_80801790_chlakemonster(arg0, 3);
+    }
+    else
+    {
+        func_80801790_chlakemonster(arg0, 1);
+    }
+}
 
 void func_808018AC_chlakemonster(s32 arg0) 
 {
