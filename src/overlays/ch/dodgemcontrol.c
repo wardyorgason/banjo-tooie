@@ -53,6 +53,11 @@ extern f32 func_800F1DCC(f32, f32);
 extern Actor *func_801084B0(s32, Actor **);
 extern s32 func_8080040C_chdodgemcontrol(Actor *, f32 *, s32);
 extern void func_8010D930(s32, s32, f32 *, s32 *);
+extern s32 flag_getValue(s32);
+extern void _capod_entrypoint_14(void);
+extern void func_800A54F8(s32);
+extern void func_800BF744(s32, s32);
+extern void func_8080061C_chdodgemcontrol(Actor *, s32, s32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern s32 D_80804E78_chdodgemcontrol[];
