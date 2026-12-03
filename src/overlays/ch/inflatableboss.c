@@ -1,5 +1,11 @@
 #include "common.h"
 
+/* Prototypes for the functions in this file. */
+void *actor_getAdditionalMem(Actor *, u32);
+s32 func_800BA2C4(void *);
+void _suexpression_entrypoint_8(Actor *, u32);
+void func_80800408_chinflatableboss(Actor *arg0);
+
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
 {
@@ -7,7 +13,25 @@ ActorData* chinflatableboss_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080000C_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80800408_chinflatableboss.s")
+void func_80800408_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    s32 v;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _suexpression_entrypoint_8(arg0, 1);
+    for (i = 0; i < 12; i++) {
+        v = *(s32 *)(mem + i * 4 + 0x43C);
+        if (v != 0) {
+            *(s32 *)(mem + i * 4 + 0x43C) = func_800BA2C4((void *)v);
+        }
+    }
+    v = *(s32 *)(mem + 0x434);
+    if (v != 0) {
+        *(s32 *)(mem + 0x434) = func_800BA2C4((void *)v);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808004A0_chinflatableboss.s")
 
