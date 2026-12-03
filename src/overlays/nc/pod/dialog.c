@@ -107,7 +107,19 @@ void ncpoddialog_entrypoint_3(s16 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_7.s")
+void ncpoddialog_entrypoint_7(NcPodDialog *arg0, s32 arg1)
+{
+    if (arg1 >= 0) {
+        arg0->unk215 = 1;
+        if (arg1 == 0) {
+            arg0->unk214 = 0;
+        } else {
+            arg0->unk214 = 1;
+        }
+    } else {
+        arg0->unk215 = 0;
+    }
+}
 
 s32 ncpoddialog_entrypoint_8(NcPodDialog *arg0, s32 arg1)
 {
