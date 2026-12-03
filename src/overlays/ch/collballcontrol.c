@@ -22,7 +22,9 @@ void _baattach_entrypoint_6(PlayerState *arg0, s32 arg1, s32 arg2, s32 arg3);
 void _chintrotext_entrypoint_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 void _chintrotext_entrypoint_2(s32 arg0);
 s32 _sukickball_entrypoint_12(Actor *arg0, s32 arg1);
-void _sukickball_entrypoint_13(f32 *arg0, f32 *arg1, f32 arg2);
+s32 _sukickball_entrypoint_13(f32 *arg0, f32 *arg1, f32 arg2);
+s32 _sukickball_entrypoint_6(Actor *, s32);
+Actor *_sukickball_entrypoint_8(Actor *, s32);
 
 f32 func_80800040_chcollballcontrol(Actor *);
 f32 func_80800070_chcollballcontrol(Actor *);
@@ -34,6 +36,19 @@ void func_80801920_chcollballcontrol(Actor *arg0);
 void func_808020B0_chcollballcontrol(Actor *arg0);
 s32 func_808022F0_chcollballcontrol(Actor *arg0);
 void func_80802324_chcollballcontrol(Actor *arg0);
+void func_80800BF0_chcollballcontrol(Actor *arg0, f32 *arg1);
+void func_80801764_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80802A50_chcollballcontrol(Actor *arg0);
+extern f32 D_80804C64_chcollballcontrol[];
+extern f32 D_80804C84_chcollballcontrol[];
+
+typedef struct {
+    f32 zero;
+    f32 pad[8];
+    /* 0x24 */ f32 unk24;
+    f32 pad28[3];
+    /* 0x34 */ f32 unk34;
+} CollBallSpin;
 s32 func_8080237C_chcollballcontrol(Actor *arg0);
 void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80804AA8_chcollballcontrol(Actor *arg0);
@@ -111,7 +126,24 @@ void func_8080014C_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808008FC_chcollballcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800B5C_chcollballcontrol.s")
+#else
+// NONMATCHING: only the two float-constant relocations (R_80804B88/R_80804B8C vs .rodata) and two temp registers
+void func_80800B5C_chcollballcontrol(Actor *arg0)
+{
+    f32 v;
+
+    ((CollBallSpin *)arg0)->unk24 = func_8080009C_chcollballcontrol(arg0);
+    v = rand_fBounded(0.9f, 1.1f);
+    ((CollBallSpin *)arg0)->unk34 = v * 45.0f;
+    if (rand_f() < 0.5f) {
+        ((CollBallSpin *)arg0)->unk34 = -((CollBallSpin *)arg0)->unk34;
+    }
+    func_8080324C_chcollballcontrol(arg0, 9);
+    *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800BF0_chcollballcontrol.s")
 
@@ -146,7 +178,23 @@ void func_80800D60_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800DD8_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801038_chcollballcontrol.s")
+void func_80801038_chcollballcontrol(Actor *arg0)
+{
+    u8 *p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (p[0x3C] != 0) {
+        flag_setValue(0x65A, 0);
+        if (p[0x39] == 4) {
+            for (i = 0; i != 8; i++) {
+                if (func_800F6438(i)) {
+                    func_800F4CC0(i);
+                }
+            }
+        }
+    }
+}
 
 void func_808010B8_chcollballcontrol(Actor *arg0, s32 arg1)
 {
@@ -240,9 +288,39 @@ void func_808020B0_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808020F4_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808021D4_chcollballcontrol.s")
+void func_808021D4_chcollballcontrol(Actor *arg0)
+{
+    Actor *a;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802264_chcollballcontrol.s")
+    a = func_80106790(arg0->unk3C);
+    if (arg0->unk0->unk24_22 == 0x42) {
+        func_80802324_chcollballcontrol((Actor *)((u8 *)arg0 + 4));
+        func_80802A50_chcollballcontrol(arg0);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32 *)((u8 *)arg0 + 4), D_80804C64_chcollballcontrol);
+        _subaddiefade_entrypoint_3(arg0);
+        func_80801764_chcollballcontrol(arg0, 4);
+        func_80800BF0_chcollballcontrol(a, (f32 *)((u8 *)arg0 + 4));
+    }
+}
+
+extern s32 D_80804E08_chcollballcontrol[];
+extern s32 D_80804C74_chcollballcontrol[];
+
+void func_80802264_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    s32 h;
+    s32 flag;
+
+    h = func_800BABB8(0, arg0->position, NULL, 1.0f, D_80804E08_chcollballcontrol);
+    if (arg1 == 1) {
+        flag = 0x679;
+    } else {
+        flag = 0x67A;
+    }
+    func_800BA670((unkStruct800BA198 *)h, flag);
+    func_800BA22C(h, 0xA);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804C74_chcollballcontrol);
+}
 
 s32 func_808022F0_chcollballcontrol(Actor *arg0)
 {
@@ -255,13 +333,43 @@ void func_80802324_chcollballcontrol(Actor *arg0)
     func_800BBCB8((f32 *)arg0, NULL, 1.0f, 5, (s32 *)D_80804EE4_chcollballcontrol);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080237C_chcollballcontrol.s")
+s32 func_8080237C_chcollballcontrol(Actor *arg0)
+{
+    f32 x;
+
+    x = arg0->position[0];
+    if (x < -675.0f) {
+        return 2;
+    }
+    if (675.0f < x) {
+        return 0;
+    }
+    x = arg0->position[2];
+    if (x < -675.0f) {
+        return 3;
+    }
+    if (675.0f < x) {
+        return 1;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808023FC_chcollballcontrol.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802764_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808028D0_chcollballcontrol.s")
+void func_808028D0_chcollballcontrol(Actor *arg0, Actor *arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (_sukickball_entrypoint_13((f32 *)((u8 *)arg0 + 4), (f32 *)((u8 *)arg1 + 4), 60.0f)) {
+        if (*(f32 *)(p + 0x1C) <= 0.0f) {
+            _subaddieaudioquick_entrypoint_2(arg0, (f32 *)((u8 *)arg0 + 4), D_80804C84_chcollballcontrol);
+            *(f32 *)(p + 0x1C) = 0.75f;
+        }
+    }
+}
 
 void func_80802964_chcollballcontrol(Actor *arg0, s32 arg1)
 {
@@ -321,7 +429,21 @@ ActorData* chcollballcontrol_entrypoint_4()
 {
     return &D_80804FE8_chcollballcontrol;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080324C_chcollballcontrol.s")
+void func_8080324C_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    switch (((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10) {
+        case 2:
+            if (arg0->unk64_29) {
+                *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x28;
+                arg0->unk58 = 0.0f;
+            }
+            break;
+        case 8:
+            arg0->unk50 = 0.0f;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808032CC_chcollballcontrol.s")
 
@@ -347,7 +469,19 @@ s32 func_80803420_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803E18_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803EF4_chcollballcontrol.s")
+void func_80803EF4_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *a;
+    Actor *b;
+
+    a = func_80106790(arg0->unk3C);
+    if (_sukickball_entrypoint_6(a, arg1)) {
+        character_getCoords(arg1, (f32 *)((u8 *)arg0 + 0x18));
+    } else {
+        b = func_80106790(_sukickball_entrypoint_8(a, arg1));
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), b->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803F70_chcollballcontrol.s")
 
