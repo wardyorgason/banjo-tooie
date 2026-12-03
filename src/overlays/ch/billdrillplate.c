@@ -27,7 +27,18 @@ ActorData* chbilldrillplate_entrypoint_2()
 {
     return &D_8080116C_chbilldrillplate;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800024_chbilldrillplate.s")
+void actor_mark_delete(Actor*);
+int rand_percentChance(f32);
+
+void func_80800024_chbilldrillplate(Actor* arg0)
+{
+    if (flag_getValue(func_80800FCC_chbilldrillplate()->unkC)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    _subaddiefade_entrypoint_14(arg0);
+    *(f32*)((u8*)arg0 + 0x28) = (rand_percentChance(0.5f) ? -1.0f : 1.0f) * 200.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808000B0_chbilldrillplate.s")
 
