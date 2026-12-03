@@ -26,6 +26,13 @@ void func_800F5DC8(s32, f32 *);
 void _gcdialogcamera_entrypoint_7(s32, f32 *);
 s32 func_80110024(s32);
 f32 func_8010CD50(Actor *, u32);
+void func_800F497C(s32);
+void func_800F49A8(s32, s32);
+void func_800F4A58(s32, s32, f32);
+void func_800F608C(s32, s32);
+void func_800F8294(s32, f32 *);
+void func_800F832C(s32, f32 *);
+s32 _subaddiemarker_entrypoint_0(void *, s32, f32 *, s32);
 
 typedef struct {
     u8 unk0;
@@ -253,7 +260,41 @@ s32 susubgame_entrypoint_9(void)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_10.s")
+#else
+// NONMATCHING: both vector locals sit 4 bytes higher than the original (sp+0x3C/sp+0x2C vs sp+0x38/sp+0x24)
+s32 susubgame_entrypoint_10(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    f32 sp48;
+    f32 pad44;
+    f32 sp38[3];
+    s32 sp34;
+    s32 pad30;
+    f32 sp24[3];
+    s32 s0;
+
+    sp34 = (u32)func_800DA9E4(arg3, 1) < 1;
+    s0 = character_getActiveIndex();
+    if (!_subaddiemarker_entrypoint_0((void *)arg0, arg2, sp38, 1)) {
+        return 0;
+    }
+    if (sp34) {
+        func_800F608C(s0, arg1);
+        func_800F497C(s0);
+        func_800F49A8(s0, 1);
+        func_800F49D4(s0, func_8010D5DC, *(s32 *)arg0);
+        func_800F4A58(s0, sp38, 200.0f);
+    } else {
+        ml_vec3f_assign_value(sp24, 0.0f, sp48, 0.0f);
+        func_800F608C(s0, arg1);
+        func_800F8294(s0, sp38);
+        func_800F832C(s0, sp24);
+        func_800F497C(s0);
+    }
+    return sp34;
+}
+#endif
 
 void susubgame_entrypoint_11(s32 arg0)
 {
