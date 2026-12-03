@@ -1582,7 +1582,18 @@ s32 bsfirstp_entrypoint_20(s32 arg0)
     return D_8080B510_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804E1C_bsfirstp.s")
+void func_80804E1C_bsfirstp(PlayerState* self)
+{
+    if (func_800A3404(self) != 0 || _glcutDll_entrypoint_1() != 0) {
+        func_80807BB8_bsfirstp(self);
+        func_80807F5C_bsfirstp(self);
+    } else {
+        func_80807BB8_bsfirstp(self);
+        func_80807DD4_bsfirstp(self);
+        baanim_playForDuration_loopStartingAt(self, 0x30D, 2.0f, 0.5036f);
+        func_808002CC_bsfirstp(self, 0x311, 2.0f, 0.5036f);
+    }
+}
 
 void func_80804EB4_bsfirstp(PlayerState* self)
 {
