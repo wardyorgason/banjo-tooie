@@ -83,7 +83,20 @@ void func_808018E8_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801AF0_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801BC8_changlerboss.s")
+extern f32 time_getDelta(void);
+
+void func_80801BC8_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->position[1] < *(f32 *)(mem + 0xF0)) {
+        arg0->position[1] += time_getDelta() * 120.0f;
+        if (*(f32 *)(mem + 0xF0) < arg0->position[1]) {
+            arg0->position[1] = *(f32 *)(mem + 0xF0);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801C50_changlerboss.s")
