@@ -7,6 +7,9 @@ s32 actor_disableCollision(Actor*);
 void func_80101CDC(Actor*, f32);
 s32 func_80107070(Actor*, s32);
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+void* func_800CC63C(s32, s32);
+f32 func_80102D78(Actor*, f32*);
+void func_80102924(Actor*, f32);
 void func_80800274_chpufferfish(Actor*, s32);
 void func_8080086C_chpufferfish(Actor*, s32);
 
