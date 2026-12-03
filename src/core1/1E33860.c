@@ -14,6 +14,17 @@ s32 func_8001BD30(s32 size) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BF80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001C070.s")
+struct EmptyHeapBlock* func_8001BF80(s32 size);
+
+s32 func_8001C070(s32 arg0) {
+    s32 ret;
+
+    if (func_8001BF80(arg0) != NULL) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001C0A0.s")
