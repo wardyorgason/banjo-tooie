@@ -116,7 +116,46 @@ void func_80091104(PlayerState* self, s32 arg1)
     ((BaSwim*)self->unk30)->unkF = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_80091110.s")
+extern f32 D_80124D20;
+extern f32 D_80124D24;
+
+s32 timer_reachedZero(f32*);
+s32 func_800F40EC(PlayerState*);
+f32 time_getDelta(void);
+
+void func_80091110(PlayerState* self)
+{
+    f32 delta;
+
+    timer_reachedZero((f32*)self->unk30);
+    if (func_800F40EC(self) == 2 && ((BaSwim*)self->unk30)->unkE != 4) {
+        delta = time_getDelta();
+        if (((BaSwim*)self->unk30)->unkC != 0) {
+            ((BaSwim*)self->unk30)->unk8 -= delta;
+            if (((BaSwim*)self->unk30)->unk8 < 0.0f) {
+                ((BaSwim*)self->unk30)->unk8 = rand_fBounded(D_80124D20, D_80124D24);
+                ((BaSwim*)self->unk30)->unkC--;
+                func_80090E48(self);
+            }
+        }
+        ((BaSwim*)self->unk30)->unk4 -= delta;
+        if (0.0f < ((BaSwim*)self->unk30)->unk4) {
+            return;
+        }
+        if (((BaSwim*)self->unk30)->unkE == 3) {
+            func_80091030(self);
+        } else {
+            func_80090F38(self);
+        }
+        if (((BaSwim*)self->unk30)->unkE == 2) {
+            ((BaSwim*)self->unk30)->unkD = 1;
+        } else if (0.5f <= rand_f()) {
+            ((BaSwim*)self->unk30)->unkD = 0;
+        } else {
+            ((BaSwim*)self->unk30)->unkD = 1;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_80091290.s")
 
