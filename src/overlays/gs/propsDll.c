@@ -26,6 +26,13 @@ typedef struct {
     u32 unk8_0 : 1;
 } GsPropFlags8;
 
+typedef struct {
+    s16 pos[2];
+    u32 unk4_0 : 1;
+    u32 unk4_1 : 6;
+    u32 unk4_2 : 25;
+} GsPropType;
+
 s16 *func_800BDBC4(s32 *);
 GsPropList *func_800E9A24(s16 *);
 GsPropHandle *func_800E98C0(s16 *);
@@ -33,7 +40,21 @@ Prop *func_800E9BF4(s16 *, s32);
 void *func_800BE5C4(s16 *);
 void func_80800524_gspropsDll(s16 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_0.s")
+void gspropsDll_entrypoint_0(s16 *arg0, s32 *arg1, s32 *arg2) {
+    Prop *p;
+    Prop *end;
+
+    if (arg0 != NULL && arg0[1] != 0) {
+        p = func_800E9D68(arg0);
+        end = (Prop *)func_800E9D90(arg0);
+        for (; p < end; p++) {
+            if (p->unk6_1 == 6) {
+                arg1[*arg2] = (s32)p;
+                (*arg2)++;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_1.s")
 
