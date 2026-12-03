@@ -204,9 +204,34 @@ void func_800C7618(s32 arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0AA0/func_800C76E8.s")
+#else
+// NONMATCHING: register allocation only (original keeps &D_8012760C in a1, unk1 in v1)
+void func_800C76E8(void) {
+    if (D_8012760C.unk1 == 0 && D_8012760C.unk0 != 0 && D_8012760C.unk0 != 1) {
+        func_800C7618(func_800C75A0(D_8012760C.unk0), 1);
+        func_800FECB8(10);
+    }
+    D_8012760C.unk1++;
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0AA0/func_800C775C.s")
+#else
+// NONMATCHING: register allocation only (original keeps &D_8012760C in a2, unk1 in v1; beql a0,a1 operand order)
+void func_800C775C(void) {
+    if (D_8012760C.unk1 == 1 && D_8012760C.unk0 != 0 && D_8012760C.unk0 != 1) {
+        func_800C7618(func_800C75A0(D_8012760C.unk0), -1);
+        func_800FEC60(10);
+    }
+    D_8012760C.unk1--;
+    if (D_8012760C.unk1 < 0) {
+        D_8012760C.unk1 = 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0AA0/func_800C77DC.s")
 
