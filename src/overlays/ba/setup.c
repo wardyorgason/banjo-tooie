@@ -2,6 +2,9 @@
 
 s32 _gemarkersDll_entrypoint_1();
 s32 _gccubesearch_entrypoint_14(s32, s32);
+s32 func_800A9C98();
+void ml_vec3f_copy(f32 *, f32 *);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 
 s32 basetup_entrypoint_0() 
 {
@@ -12,7 +15,15 @@ s32 basetup_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800080_basetup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800140_basetup.s")
+void func_80800140_basetup(f32 *arg0)
+{
+    f32 sp24[3];
+    f32 sp18[3];
+
+    ml_vec3f_copy(sp18, arg0);
+    arg0[1] -= 1000.0f;
+    func_800C6A7C(sp18, arg0, sp24, 0x420025);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800194_basetup.s")
 
