@@ -41,7 +41,7 @@ void func_80800970_chballoonburst(Actor*, s32);
 void func_80800A7C_chballoonburst(Actor*, s32);
 void func_80800BE8_chballoonburst(Actor*, s32);
 s32 func_8080110C_chballoonburst(Actor*, s32, Unk8080110C);
-void func_808011A8_chballoonburst(Actor*, s16, s16);
+void func_808011A8_chballoonburst(Actor*, s32, s32);
 s32 func_80801254_chballoonburst(Actor*, s32, s32);
 void func_80801290_chballoonburst(Actor*);
 void func_8080154C_chballoonburst(Actor*);
@@ -146,7 +146,25 @@ void func_808010D8_chballoonburst(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_8080110C_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808011A8_chballoonburst.s")
+void func_808011A8_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 i;
+
+    switch (arg1) {
+    case 0xCEC:
+        func_80800970_chballoonburst(arg0, 1);
+        break;
+    case 0x10CF:
+    case 0x10D0:
+        for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+            func_800F7C58(i, 0x5D, 1);
+        }
+        _subaddiemulti_entrypoint_2();
+        func_80101FDC(arg0, 6);
+        _gcfrontend_entrypoint_10();
+        break;
+    }
+}
 
 s32 func_80801254_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
 {
