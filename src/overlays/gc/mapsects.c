@@ -51,6 +51,10 @@ s32 func_800AD2C8(s32, s32, s32, s32, f32 *, s32, s32, f32);
 void *func_800B27FC(void *);
 s32 _dbtex_entrypoint_0(void *);
 s32 func_800D6CEC(s32);
+s32 func_800D73CC(s32);
+void func_800D5B24(void);
+s32 func_800D70F8(s32, s32);
+s32 func_800DB9B0(void);
 
 typedef struct {
     u8 pad0[0xC];
@@ -193,7 +197,41 @@ void gcmapsects_entrypoint_3(s16 arg0, s16 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800A08_gcmapsects.s")
+#else
+// NONMATCHING: register numbers and instruction order only (s2 init moved across blez)
+void func_80800A08_gcmapsects(u8 *arg0, s32 arg1) {
+    s32 i;
+    s32 off;
+
+    i = 0;
+    off = 0;
+    for (; i < arg0[0x77]; i++, off += 0x58) {
+        if ((s32)(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 2) < 0 || arg1 != 0) {
+            if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40) != 0) {
+                if (func_800D73CC(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40)) == 0) {
+                    func_800D5B24();
+                    asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+                    func_800D70F8(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40), 1);
+                    *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) |= 0x10;
+                }
+            }
+            if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+                if (func_800D73CC(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42)) == 0) {
+                    func_800D5B24();
+                    asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                    func_800D70F8(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42), 1);
+                }
+            }
+        }
+        func_80800250_gcmapsects(arg0, i);
+    }
+    if (func_800DB9B0() == 0) {
+        arg0[0x78] = 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800B58_gcmapsects.s")
 
