@@ -53,7 +53,13 @@ void func_808010D8_chballoonburst(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808011A8_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801254_chballoonburst.s")
+s32 func_80801254_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x10CF) {
+        return *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 8) + 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801290_chballoonburst.s")
 
