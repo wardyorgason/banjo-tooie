@@ -76,7 +76,21 @@ s32 func_8010C5C0(Actor *arg0, f32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C668.s")
+#else
+// NONMATCHING: flags word kept in $v0 (original $v1) and bool in $v1 (original $v0), adding one move
+s32 func_8010C668(Actor *arg0, f32 *arg1, f32 arg2, f32 arg3)
+{
+    if (arg0->unk70_25 == 0)
+    {
+        return 1;
+    }
+    return (D_80136F50.pos[1] < arg1[1] + arg2) &&
+           (arg1[1] + arg3 < D_80136F50.pos[1]) &&
+           (func_800CC338(D_80136F50.pos, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1);
+}
+#endif
 
 s32 func_8010C710(Actor *arg0)
 {
