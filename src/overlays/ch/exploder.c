@@ -44,7 +44,18 @@ void func_80800078_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808010E0_chexploder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80801188_chexploder.s")
+#else
+// NONMATCHING: register numbers only (t6/t7/t8/t9 vs t7/t8/t9/t0)
+void func_80801188_chexploder(Actor* arg0, u8* arg1, s32 arg2)
+{
+    if (func_800B26F0(arg1) != 0) {
+        *(u8*)((u8*)arg0 + 0x70) |= 1;
+        *(u8*)((u8*)arg0 + 0x71) &= ~0x20;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_1.s")
 
