@@ -78,7 +78,7 @@ s32 func_80802534_bsfirstp(void);
 void func_80807DD4_bsfirstp(PlayerState*);
 u8 func_800A3404(PlayerState*);
 void func_800A3544(PlayerState*, s32);
-extern s32 D_8080B258_bsfirstp[];
+extern u8 D_8080B258_bsfirstp[][8];
 extern void _baeggcursor_entrypoint_7(PlayerState*, s32);
 extern void func_8010FD60(void*, s32);
 extern s32 func_800A4C88(PlayerState*);
@@ -510,7 +510,15 @@ u8* func_80802594_bsfirstp(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080261C_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802670_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+void func_80802670_bsfirstp(PlayerState* self, s32* arg1)
+{
+    *arg1 = (s32)&D_8080B258_bsfirstp[func_800A3280(self) - 1];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808026AC_bsfirstp.s")
 
