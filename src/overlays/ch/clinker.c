@@ -77,6 +77,11 @@ void func_808008E0_chclinker(Actor*, s32);
 void func_808006A4_chclinker(Actor*);
 s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
 Actor* func_801085CC(s32, s16*, u32);
+s32 func_80101E14(Actor*, f32);
+void func_8010D930(s32, s32, f32*, s32*);
+extern s32 D_8080151C_chclinker;
+extern s32 D_80801534_chclinker;
+extern s32 D_8080154C_chclinker;
 extern s32 D_80801408_chclinker;
 extern s32 D_80801418_chclinker;
 extern s32 D_80801444_chclinker;
@@ -266,7 +271,24 @@ void func_808005BC_chclinker(Unk80132ED0* arg0, Actor* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808006A4_chclinker.s")
+void func_808006A4_chclinker(Actor* arg0)
+{
+    ClinkerMem2* mem;
+    s32 i;
+    Actor* actor;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < mem->unk18; i++) {
+        actor = func_80106790(mem->unk8[i]);
+        if (func_80101E14(actor, 0.25f)) {
+            func_8010D930(((u8*)&D_8080154C_chclinker)[i], 0, actor->position, (s32*)&D_8080151C_chclinker);
+        }
+        if (func_80101E14(actor, 0.8f)) {
+            func_8010D930(((u8*)&D_8080154C_chclinker)[i], 0, actor->position, (s32*)&D_80801534_chclinker);
+        }
+    }
+    mem->unk18 = 0;
+}
 
 void func_808007BC_chclinker(Actor* arg0)
 {
