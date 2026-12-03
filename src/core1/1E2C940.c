@@ -133,7 +133,25 @@ void func_8001559C(s32 arg0) {
     osViBlack(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800155BC.s")
+void func_800155BC(void) {
+    void *p;
+
+    p = (void *)D_80078F80;
+    if (p) {
+        aligned8_memset(p, 0x10001, 0x21D80);
+        osWritebackDCache((void *)D_80078F80, 0x21D80);
+    }
+    p = (void *)D_80078F84;
+    if (p) {
+        aligned8_memset(p, 0x10001, 0x21D80);
+        osWritebackDCache((void *)D_80078F84, 0x21D80);
+    }
+    p = (void *)D_80078F88;
+    if (p) {
+        aligned8_memset(p, 0x10001, 0x10EC0);
+        osWritebackDCache((void *)D_80078F88, 0x10EC0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015670.s")
 
