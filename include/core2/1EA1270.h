@@ -6,11 +6,12 @@
 typedef struct Unk800C7A68 {
     s16 unk0;
     u8 unk2;
-    u8 pad3[0x14 - 0x3];
+    u8 unk3;
+    u8 pad4[0x14 - 0x4];
     s32 unk14;
 } Unk800C7A68;
 
-void (*func_800C79EC(Unk800C7A68 *))(f32, u8, s32*, s32);
+s32 func_800C79EC(Unk800C7A68 *);
 void func_800C7A68(Unk800C7A68*, f32, s32);
 f32 func_800C7B7C(Unk800C7A68 *, f32, f32, f32);
 
