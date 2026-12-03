@@ -29,7 +29,7 @@ void func_80800EB4_chrainbow(Actor*, void*);
 void func_80800CD4_chrainbow(Actor*);
 void func_80800D88_chrainbow(Actor*, s32, s32);
 void func_80800440_chrainbow(Actor*);
-void chrainbow_entrypoint_0(Actor*, RainbowCol*, RainbowCol*, s32, s32);
+void chrainbow_entrypoint_0(Actor*, RainbowCol*, RainbowCol*, s32, Unk80132ED0*);
 void func_8080063C_chrainbow(Actor*, f32, s32);
 
 extern s32 D_80800FD0_chrainbow[];
@@ -88,7 +88,35 @@ void func_808005E0_chrainbow(f32* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800838_chrainbow.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/chrainbow_entrypoint_0.s")
+void chrainbow_entrypoint_0(Actor* arg0, RainbowCol* src, RainbowCol* dst, s32 count, Unk80132ED0* arg4)
+{
+    Actor* v;
+    f32 a;
+    f32 b;
+    RainbowCol* end;
+    f32 x;
+
+    v = func_80106790(arg4);
+    b = ml_map_f(v->unk58, 13.5f, 18.0f, -3200.0f, 3200.0f);
+    a = ml_map_f(v->unk58, 14.0f, 18.5f, -3200.0f, 3200.0f);
+    end = dst + count;
+    for (; dst < end; dst++, src++)
+    {
+        x = (f32)src->unk0;
+        if (x < a)
+        {
+            dst->unkF = src->unkF;
+        }
+        else if (x < b)
+        {
+            dst->unkF = ml_map_f(x, a, b, (f32)src->unkF, 0.0f);
+        }
+        else
+        {
+            dst->unkF = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800CD4_chrainbow.s")
 
