@@ -1,5 +1,38 @@
 #include "common.h"
 
+s32 func_80800624_chjollyroger(Actor*, s32, s32);
+s32 func_80800DD8_chjollyroger(Actor*, s32, s32);
+void func_80800E30_chjollyroger(Actor*);
+void func_80800E6C_chjollyroger(Actor *, s32, s32);
+void func_80800F3C_chjollyroger(Actor*, s32, s32);
+void func_80800CC4_chjollyroger(Actor*);
+void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+u32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+void flag_setValueFalse(s32);
+void flag_setValueTrue(s32);
+void func_800F7F98(u32, s32);
+s32 _suexpression_entrypoint_7(Actor*, u32, s16);
+void _suexpression_entrypoint_12(void*, f32, f32);
+void _suexpression_entrypoint_17(s32, s32);
+void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+s32 _suexpression_entrypoint_20();
+void _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_translateAngleDist(f32*, f32, f32);
+s32 func_8010CA74(f32*, s32);
+void func_80105230(Actor*, s32);
+void func_80105854(Actor*);
+void func_8008F8B0();
+void func_8008F8D8(s32);
+void func_8008F904(void*, s32);
+void func_8008F990(s32, f32);
+s32 func_8010D5DC(s32, s32);
+extern f32 D_808012A8_chjollyroger;
+extern f32 D_80801458_chjollyroger;
+extern f32 D_80801270_chjollyroger;
+
 extern ActorData D_80801358_chjollyroger;
 ActorData* chjollyroger_entrypoint_0()
 {
@@ -69,16 +102,52 @@ s32 func_8080059C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800624_chjollyroger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800930_chjollyroger.s")
+void func_80800930_chjollyroger(Actor* arg0)
+{
+    f32 sp34[3];
+    s32 idx;
+
+    _sudeflect_entrypoint_1(arg0->position, 230.0f, 0.0f, 100.0f, 0xA);
+    _suexpression_entrypoint_10((u32*)_suexpression_entrypoint_20(arg0), arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        idx = character_getActiveIndex();
+        if (character_includedInTransformMask(idx, 0x201)) {
+            if (func_8010CA74(arg0->position, 0x4B0)) {
+                func_80102424(arg0, 2);
+                func_80800F3C_chjollyroger(arg0, 1, 0x220);
+                ml_vec3f_copy(sp34, arg0->position);
+                ml_translateAngleDist(sp34, arg0->rotation[1] + 20.0f, 250.0f);
+                func_8008F8B0();
+                func_8008F8D8(1);
+                func_8008F904((void*)func_8010D5DC, arg0->unk0);
+                func_8008F990((s32)sp34, 250.0f);
+            }
+        }
+        break;
+    case 2:
+        if (arg0->unk64_20) {
+            func_80800CC4_chjollyroger(arg0);
+        }
+        break;
+    case 4:
+        func_80105230(arg0, 0);
+        func_80105854(arg0);
+        if (func_80105A5C(arg0)) {
+            flag_setValueTrue(0xC0);
+            flag_setValueFalse(0xC3);
+            func_80800E30_chjollyroger(arg0);
+        }
+        break;
+    case 5:
+        _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80801458_chjollyroger, (s32)&D_80801270_chjollyroger, 7);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800AEC_chjollyroger.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800BA0_chjollyroger.s")
-
-u32 character_getActiveIndex(void);
-s32 character_includedInTransformMask(s32, s32);
-s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
-void func_80102424(Actor*, s32);
 
 void func_80800CC4_chjollyroger(Actor *arg0)
 {
@@ -174,7 +243,6 @@ void func_8080103C_chjollyroger(Actor *arg0)
 void* func_80101080(void);
 Actor* func_80106790(Unk80132ED0*);
 void _chexploder_entrypoint_12(Actor*, s32);
-void flag_setValueTrue(GameFlag);
 
 void func_80801194_chjollyroger(Actor *arg0)
 {
