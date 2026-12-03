@@ -1,13 +1,48 @@
 #include "core2/1E78BF0.h"
 
+typedef struct {
+    /* 0x0 */ u8 unk0[0x12C];
+    /* 0x12C */ s32 *unk12C;
+} PlayerState12C;
+
+extern void func_800FC240(s32, s32);
+extern s32 func_800966E0(PlayerState *);
+extern void func_800A0064(PlayerState *, f32 *);
+
 s32 func_8009F300(void) 
 {
     return 0x4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F308.s")
+f32 func_8009F308(PlayerState *self)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+    f32 sp1C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F354.s")
+    player_getCoords(self, sp2C);
+    func_800CA7E4((s32)func_800A4C48(self), sp20);
+    func_800F1E6C(sp2C, sp20, &sp1C);
+    return sp1C;
+}
+
+s32 func_8009F354(PlayerState *self)
+{
+    s32 temp;
+
+    if (baflag_isTrue(self, BA_FLAG_F) != 0)
+    {
+        return 0;
+    }
+
+    baflag_set(self, BA_FLAG_F);
+    temp = _badata_entrypoint_24(self);
+    if (bs_getCurrentState(self) != temp)
+    {
+        return temp;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F3BC.s")
 
@@ -19,11 +54,32 @@ s32 func_8009F300(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FA20.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FBB0.s")
+s32 func_8009FBB0(PlayerState *self, f32 *arg1, f32 arg2)
+{
+    f32 temp;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FBE8.s")
+    temp = player_getWaterHeight(self);
+    return _fxairbub_entrypoint_1(arg1, arg2, temp, 1.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FC34.s")
+void func_8009FBE8(PlayerState *self, f32 *arg1)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    player_getCoords(self, sp2C);
+    func_800CA7E4((s32)func_800A4C48(self), sp20);
+    ml_getdiff_vec3f(arg1, sp20, sp2C);
+}
+
+void func_8009FC34(PlayerState *self, s32 arg1)
+{
+    f32 sp1C[3];
+
+    player_getCoords(self, sp1C);
+    sp1C[1] = player_getWaterHeight(self);
+    _fxripple_entrypoint_1(arg1, sp1C, func_800966E0(self));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FC80.s")
 
@@ -34,25 +90,86 @@ void func_8009FE58(PlayerState* arg0)
     func_800A2E18(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FE78.s")
+void func_8009FE78(PlayerState *self)
+{
+    ((PlayerState12C *)self)->unk12C[0] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/bs_getTypeOfJump.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FF00.s")
+void func_8009FF00(PlayerState *self)
+{
+    s32 (*fn)(PlayerState *, f32);
+
+    fn = (s32 (*)(PlayerState *, f32))_badata_entrypoint_28(self);
+    if (fn != 0)
+    {
+        fn(self, baphysics_get_horizontal_velocity(self));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FF44.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FFD8.s")
+void func_8009FFD8(PlayerState *self, BaAnimUpdateType anim_update_type, YawType yaw_state, s32 arg2, BaPhysicsType arg3)
+{
+    func_8008CA4C(self, anim_update_type);
+    yaw_setUpdateType(self, yaw_state);
+    func_8009D2D8(self, arg2);
+    baphysics_set_type(self, arg3);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A0024.s")
+void func_800A0024(PlayerState *self)
+{
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A0064.s")
+    if (func_8009CC68(self) == 0)
+    {
+        return;
+    }
+    if (func_8009CC18(self, sp1C) == 0)
+    {
+        return;
+    }
+    func_800A0064(self, sp1C);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A00CC.s")
+void func_800A0064(PlayerState *self, f32 *arg1)
+{
+    f32 sp24[3];
+    f32 sp18[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A0110.s")
+    player_getCoords(self, sp24);
+    func_800F18FC(sp24, arg1, sp18);
+    func_8009BF5C(self, -sp18[0]);
+    yaw_setIdeal(self, sp18[1]);
+    baroll_setIdeal(self, 0.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A0150.s")
+s32 func_800A00CC(PlayerState *self, f32 *arg1)
+{
+    f32 sp24[3];
+    f32 sp18[3];
+
+    player_getCoords(self, sp24);
+    func_800F18FC(sp24, arg1, sp18);
+    yaw_setIdeal(self, sp18[1]);
+}
+
+void func_800A0110(PlayerState *self, AnimCtrl *arg1)
+{
+    f32 sp1C;
+    s32 sp18;
+
+    _badata_entrypoint_3(self, (AssetId *)&sp18, &sp1C);
+    anctrl_setIndex(arg1, sp18);
+    anctrl_setDuration(arg1, sp1C);
+}
+
+void func_800A0150(PlayerState *self)
+{
+    func_800FC240(0, 0xFA0);
+    func_800FC660((s32)self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A0180.s")
 
@@ -60,7 +177,13 @@ void func_8009FE58(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A02DC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A042C.s")
+void func_800A042C(PlayerState *self)
+{
+    func_8009BF5C(self, 0.0f);
+    func_8009BFBC(self);
+    baroll_setIdeal(self, 0.0f);
+    baroll_applyIdeal(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A046C.s")
 
