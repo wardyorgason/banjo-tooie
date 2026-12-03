@@ -379,7 +379,71 @@ void bstaxi_entrypoint_15(PlayerState* self)
     self->unk15C.bytes[0] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_16.s")
+void bstaxi_entrypoint_16(PlayerState* self)
+{
+    s32 ret;
+    AnimCtrl* anim;
+    f32 sp2C[3];
+
+    ret = 0;
+    anim = baanim_getAnimCtrlPtr(self);
+    func_80800000_bstaxi(self);
+    func_8009BB24(self, sp2C);
+    if (bakey_released(self, 8) && 0.0f < sp2C[1]) {
+        baphysics_reset_gravity(self);
+    }
+    switch (self->unk15C.bytes[0]) {
+    case 0:
+        if (func_8008DF8C(self, 0x82)) {
+            baanim_setEndAndDuration(self, 1.0f, 0.7f);
+            self->unk15C.bytes[0] = 2;
+        } else if (anctrl_isStopped(anim)) {
+            baanim_setEndAndDuration(self, 0.472f, 3.0f);
+            self->unk15C.bytes[0] = 1;
+        }
+        break;
+    case 1:
+        if (func_8008DF8C(self, 0x82)) {
+            baanim_setEndAndDuration(self, 1.0f, 0.5f + 0.5f);
+            self->unk15C.bytes[0] = 2;
+        }
+        break;
+    case 2:
+        func_8009D3A8(self, 0);
+        if (player_isStable(self)) {
+            func_8009FE58(self);
+            baanim_setEndAndDuration(self, 0.5f + 0.5f, 1.0f);
+            self->unk15C.bytes[0] = 3;
+        }
+        break;
+    case 3:
+        baphysics_set_target_horizontal_velocity(self, baphysics_get_horizontal_velocity(self) * 0.25f);
+        func_8009D2D8(self, 3);
+        func_8009D3A8(self, 0);
+        if (baphysics_get_horizontal_velocity(self) > 0.0f) {
+            ret = 0x123;
+        } else if (anctrl_isStopped(anim)) {
+            ret = 0x125;
+        }
+        if (bakey_pressed(self, 9)) {
+            ret = 0x124;
+        }
+        break;
+    }
+    if (baphysics_get_vertical_velocity(self) < 0.0f && player_inWater(self)) {
+        ret = 0x4C;
+    }
+    if (player_isStable(self) && bakey_pressed(self, 8)) {
+        ret = 0x126;
+    }
+    if (func_8008E148(self)) {
+        ret = 1;
+    }
+    if (func_8008E260(self)) {
+        ret = 0x3D;
+    }
+    bs_setState(self, ret);
+}
 
 void bstaxi_entrypoint_17(PlayerState* self)
 {
