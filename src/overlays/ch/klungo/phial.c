@@ -183,4 +183,31 @@ void func_80800820_chklungophial(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808009BC_chklungophial.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800AEC_chklungophial.s")
+#else
+// NONMATCHING: addu operands swapped (s0,s1,t8 vs s0,t8,s1); float literals in .rodata not late_rodata R_ labels
+s32 func_80800AEC_chklungophial(s32 arg0, f32 *arg1, f32 arg2)
+{
+    u8 *mem;
+    u8 *base;
+
+    mem = actor_getAdditionalMem((Actor *)arg0, 0);
+    if (*(u32 *)mem == 0x32) {
+        return 0;
+    }
+    base = mem + *(u32 *)mem * 0x24;
+    base += 4;
+    bzero(base, 0x24);
+    ml_vec3f_copy((f32 *)base, arg1);
+    *(f32 *)(base + 0xC) = rand_fBounded(0.55f, 1.25f);
+    *(f32 *)(base + 0x10) = 0.0f;
+    *(f32 *)(base + 0x14) = arg2;
+    *(f32 *)(base + 0x18) = rand_fBounded(0.85f, 1.15f);
+    *(f32 *)(base + 0x1C) = rand_fBounded(40.0f, 80.0f);
+    *(f32 *)(base + 0x20) = rand_fBounded(0.0f, 359.0f);
+    *(u32 *)mem = *(u32 *)mem + 1;
+    return 1;
+}
+
+#endif
