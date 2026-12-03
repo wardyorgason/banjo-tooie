@@ -113,4 +113,100 @@ void glidmake_entrypoint_4(void* arg0)
 {
     heap_free(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/idmake/glidmake_entrypoint_5.s")
+#else
+// NONMATCHING: frame 16 too big, spill slots shifted, temp registers rotated
+typedef struct {
+    /* 0x00 */ s16 id;
+    /* 0x02 */ s16 count;
+    /* 0x04 */ s32 size;
+} MakeEntry;
+
+s32 _dbid_entrypoint_0(s16 *arg0, s32 arg1);
+s32 _dbid_entrypoint_1(s16 *arg0);
+s32 func_800B2840(void *arg0);
+void ml_vec3f_copy(f32 *dst, f32 *src);
+void ml_vec3f_clear(f32 *dst);
+void aligned4_memcpy(void *dst, void *src, s32 len);
+
+s32 glidmake_entrypoint_5(s32 arg0, f32 *arg1)
+{
+    void *asset;
+    s16 *db;
+    u8 *model;
+    u8 *out;
+    MakeEntry *e;
+    s16 *p;
+    s16 *q;
+    u8 *dst;
+    u16 *run;
+    s32 size;
+    s32 i;
+    s32 j;
+    s32 start;
+    s32 nruns;
+
+    asset = asset_load(arg0);
+    db = func_800B274C(asset);
+    if (db == NULL) {
+        return 0;
+    }
+    model = func_800B2840(asset);
+    size = _dbid_entrypoint_1(db) * 16 + db[0] * 8 + 0x1C;
+    p = db + 1;
+    i = 0;
+    while (i < db[0]) {
+        size += _dbid_entrypoint_0(db, p[0]) * 4;
+        p += p[1];
+        p += 2;
+        i++;
+    }
+    out = heap_alloc(size);
+    *(s32 *)out = arg0;
+    *(s32 *)(out + 4) = *(s16 *)db;
+    if (arg1 != NULL) {
+        ml_vec3f_copy((f32 *)(out + 8), arg1);
+    } else {
+        ml_vec3f_clear((f32 *)(out + 8));
+    }
+    *(u8 **)(out + 0x14) = model;
+    *(s32 *)(out + 0x18) = 0;
+    if (*(s16 *)db <= 0) {
+        return out;
+    }
+    p = db + 1;
+    e = (MakeEntry *)(out + 0x1C);
+    for (i = 0; i < db[0]; i++) {
+        e->id = p[0];
+        e->count = _dbid_entrypoint_0(db, p[0]);
+        start = p[2];
+        run = (u16 *)(e + 1);
+        dst = (u8 *)run + e->count * 4;
+        aligned4_memcpy(dst, model + 0x18 + start * 16, 0x10);
+        dst += 0x10;
+        nruns = 1;
+        q = p + 1;
+        for (j = 1; j < p[1]; j++) {
+            if (q[2] != q[1] + 1) {
+                run[0] = start;
+                run[1] = nruns;
+                run += 2;
+                nruns = 0;
+                start = q[2];
+            }
+            aligned4_memcpy(dst, model + 0x18 + q[2] * 16, 0x10);
+            nruns++;
+            q++;
+            dst += 0x10;
+        }
+        run[0] = start;
+        run[1] = nruns;
+        e->size = dst - (u8 *)e;
+        e = (MakeEntry *)dst;
+        p += p[1];
+        p += 2;
+    }
+    return out;
+}
+#endif
