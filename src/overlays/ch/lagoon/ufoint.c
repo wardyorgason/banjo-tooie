@@ -1,5 +1,33 @@
 #include "common.h"
 
+void ml_vec3f_clear(f32*);
+s32 flag_getValue(s32);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 _glcutDll_entrypoint_20();
+void _susubgame_entrypoint_0(Actor*, void*, s32);
+void _susubgame_entrypoint_11(s32);
+s32 _susubgame_entrypoint_2(Actor*, void*);
+void _susubgame_entrypoint_4(Actor*, void*);
+s32 _subaddiedialog_entrypoint_7(Actor*, s32, s32*);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void func_80102424(Actor*, s32);
+void func_80101EE4(Actor*, f32);
+f32 rand_f(void);
+u8 func_800C4350(u8, f32*, s16*);
+void func_800C4104(s32, f32, s32, f32*, f32, f32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32*);
+void func_8080000C_chlagoonufoint(Actor*, s32);
+s32 func_8080078C_chlagoonufoint(void);
+void func_80800E80_chlagoonufoint(Actor*, s32);
+void func_808012A4_chlagoonufoint(Actor*);
+
+extern s32 D_80801AF4_chlagoonufoint;
+extern s32 D_80801AD8_chlagoonufoint;
+extern s16 D_80801B10_chlagoonufoint;
+extern f32 D_80801B58_chlagoonufoint;
+
 extern ActorData D_80801948_chlagoonufoint;
 ActorData* chlagoonufoint_entrypoint_0()
 {
@@ -7,9 +35,27 @@ ActorData* chlagoonufoint_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080000C_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808001A0_chlagoonufoint.s")
+void func_808001A0_chlagoonufoint(Actor* arg0)
+{
+    ((f32*)&arg0->actorData[4])[-1] = 0.0f;
+    ml_vec3f_clear((f32*)&arg0->actorData[4]);
+    if ((flag_getValue(0x9F0) != 0) || (_glcutDll_entrypoint_20() != 0)) {
+        arg0->unk79_4 = 4;
+        ((f32*)&arg0->actorData[4])[-1] = 1.0f;
+    } else {
+        func_8080000C_chlagoonufoint(arg0, 1);
+    }
+    _susubgame_entrypoint_0(arg0, actor_getAdditionalMem(arg0, 0), 0);
+    _susubgame_entrypoint_11(0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800240_chlagoonufoint.s")
+void func_80800240_chlagoonufoint(Actor* arg0)
+{
+    if (_susubgame_entrypoint_2(arg0, actor_getAdditionalMem(arg0, 0)) != 0) {
+        _susubgame_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+    }
+    _susubgame_entrypoint_11(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800294_chlagoonufoint.s")
 
@@ -32,15 +78,55 @@ ActorData* chlagoonufoint_entrypoint_3()
 {
     return &D_80801A90_chlagoonufoint;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800744_chlagoonufoint.s")
+void func_80800744_chlagoonufoint(Actor* arg0)
+{
+    s32* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080078C_chlagoonufoint.s")
+    if (flag_getValue(0x9F0) != 0) {
+        p = &D_80801AF4_chlagoonufoint;
+    } else {
+        p = &D_80801AD8_chlagoonufoint;
+    }
+    _subaddiedialog_entrypoint_7(arg0, (s32)((u8*)arg0 + 4), p);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808007B4_chlagoonufoint.s")
+s32 func_8080078C_chlagoonufoint(void)
+{
+    return *(s32*)_subaddiefind_entrypoint_2(0x1C5, 0);
+}
 
+void func_808007B4_chlagoonufoint(Actor* arg0)
+{
+    *(s32*)((u8*)arg0 + 0x3C) = func_8080078C_chlagoonufoint();
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(arg0, 3);
+    }
+    if (arg0->unk6C_9 == 0x1C7) {
+        func_80101EE4(arg0, rand_f());
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800820_chlagoonufoint.s")
+#else
+// NONMATCHING: pointer reload after first call uses $t7 instead of $v1
+s32 func_80800820_chlagoonufoint(Actor* arg0, f32* arg1)
+{
+    u8 t;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800878_chlagoonufoint.s")
+    t = arg0->unk5F;
+    if (t == 0) {
+        t = func_800C4350(0, arg1, &D_80801B10_chlagoonufoint);
+        arg0->unk5F = t;
+    }
+    return func_800C4350(t, arg1, 0);
+}
+#endif
+
+void func_80800878_chlagoonufoint(Actor* arg0, f32* arg1)
+{
+    func_800C4104(arg1, 1.0f, 0x55F0, (f32*)((u8*)arg0 + 4), 500.0f, 1000.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808008C8_chlagoonufoint.s")
 
@@ -55,7 +141,22 @@ ActorData* chlagoonufoint_entrypoint_4()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800E80_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800F48_chlagoonufoint.s")
+void func_80800F48_chlagoonufoint(Actor* arg0)
+{
+    void* p;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    *(s32*)((u8*)arg0 + 0x3C) = func_8080078C_chlagoonufoint();
+    *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+    ml_vec3f_clear((f32*)arg0->actorData);
+    v = func_800C8A98();
+    *(s32*)p = v;
+    func_800C8CB8(v, (f32*)((u8*)arg0 + 4));
+    if ((flag_getValue(0x9F0) != 0) || (_glcutDll_entrypoint_20() != 0)) {
+        func_80800E80_chlagoonufoint(arg0, 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800FD4_chlagoonufoint.s")
 
