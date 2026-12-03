@@ -34,6 +34,9 @@ f32 ml_normalizeAngle_f(f32);
 void _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 void _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
 s32 _gccubesearch_entrypoint_9(s32, void *, s32);
+void func_80102424(Actor *, s32);
+s32 actor_disableCollision(Actor *);
+void func_80800830_chtntmineshoot(Actor *, s32);
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
 void func_800C4AF0(f32 *, void *);
@@ -139,7 +142,32 @@ void func_80800440_chtntmineshoot(Actor *arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808004BC_chtntmineshoot.s")
+s32 func_808004BC_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 2:
+        func_80102424(arg0, arg1);
+        func_80800830_chtntmineshoot(arg0, 1);
+        break;
+    case 4:
+        func_80102424(arg0, 4);
+        func_80800830_chtntmineshoot(arg0, 2);
+        actor_disableCollision(arg0);
+        func_80800440_chtntmineshoot(arg0, 2);
+        break;
+    case 5:
+        func_80102424(arg0, 5);
+        func_80800830_chtntmineshoot(arg0, 2);
+        actor_disableCollision(arg0);
+        func_80800440_chtntmineshoot(arg0, 2);
+        func_800187B4(0, 0.5f, 2.0f, 0.75f);
+        /* fallthrough */
+    default:
+        func_80102424(arg0, arg1);
+        break;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808005AC_chtntmineshoot.s")
 
