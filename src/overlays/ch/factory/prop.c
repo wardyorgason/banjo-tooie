@@ -76,7 +76,11 @@ void func_80800024_chfactoryprop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800070_chfactoryprop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_808001D8_chfactoryprop.s")
+void func_808001D8_chfactoryprop(Actor* arg0)
+{
+    ((u8 *)arg0->actorData)[0] = _subaddieaudioloop_entrypoint_3(((u8 *)arg0->actorData)[0]);
+    ((u8 *)arg0->actorData)[4] = _subaddieaudioloop_entrypoint_3(((u8 *)arg0->actorData)[4]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800214_chfactoryprop.s")
 
