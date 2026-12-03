@@ -980,7 +980,23 @@ s32 func_80094C64(PlayerState* arg0, s32 eggCycleIndex)
     return D_80117E30[arg0->unk64[0]][eggCycleIndex];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094C88.s")
+void func_80094C88(PlayerState* arg0)
+{
+    s32 var_s0;
+    s32 i;
+
+    i = 0;
+    var_s0 = func_80094C64(arg0, 0);
+    while (var_s0 != 0)
+    {
+        if (_gcegg_entrypoint_6(var_s0) != 0)
+        {
+            inventory_showValue(_gcegg_entrypoint_5(var_s0));
+        }
+        i++;
+        var_s0 = func_80094C64(arg0, i);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094D04.s")
 
