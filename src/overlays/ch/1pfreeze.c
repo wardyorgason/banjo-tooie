@@ -115,4 +115,19 @@ s32 func_80800294_ch1pfreeze(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/1pfreeze/func_808002D0_ch1pfreeze.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/1pfreeze/ch1pfreeze_entrypoint_1.s")
+extern void character_getCoords(s32, f32[3]);
+extern Actor* func_80108474(u32, f32*, s32);
+extern f32 func_800F5F24(u32);
+
+u32 ch1pfreeze_entrypoint_1(s32 arg0)
+{
+    Actor* actor;
+    f32 sp20[3];
+
+    character_getCoords(arg0, sp20);
+    actor = func_80108474(0x2C5, sp20, 0);
+    *(s32*)actor_getAdditionalMem(actor, 0) = arg0;
+    actor->rotation[1] = func_800F5F24(arg0);
+    func_808002D0_ch1pfreeze(actor, 2);
+    return actor->unk0;
+}
