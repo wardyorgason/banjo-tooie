@@ -61,6 +61,7 @@ extern void func_80802164_chchuffy(Actor*);
 extern void func_80801DDC_chchuffy(Actor*);
 extern void func_80801B8C_chchuffy(Actor*);
 extern s32 func_80801FA4_chchuffy(Actor*, s32, s32);
+extern s32 chchuffy_entrypoint_1(Unk80132ED0*, f32*, f32*);
 extern void _gcsectionskip_entrypoint_1(s32, s32, s32, s32, s32);
 extern void func_800F7F00(f32*, f32*, f32*);
 extern void func_8008FA94(f32*, f32*);
@@ -425,7 +426,41 @@ void func_80801F84_chchuffy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801FA4_chchuffy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80802060_chchuffy.s")
+#else
+// NONMATCHING: only local stack-slot offsets differ (sp1C/sp2C/sp38/ch at 28/44/56/40 vs 60/44/32/56)
+void func_80802060_chchuffy(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 sp1C[3];
+    s32 ch;
+    f32 sp2C[3];
+    f32 sp38[3];
+    s16* prop;
+
+    ch = (u32)*(u16*)((u8*)arg1 + 0x1A) >> 5;
+    if (!character_isStable(ch)) {
+        return;
+    }
+    if ((u32)func_800F55D0(ch) != (u32)arg0->unk0) {
+        return;
+    }
+    character_getCoords(ch, sp38);
+    prop = _gccubesearch_entrypoint_6(D_808026A4_chchuffy, (s32)sp38);
+    if (prop != NULL) {
+        _gspropctrl_entrypoint_11((Prop*)prop, sp2C);
+    } else {
+        chchuffy_entrypoint_1(arg0->unk3C, sp2C, sp1C);
+        if (sp38[2] < sp2C[2]) {
+            ml_translateAngleDist(sp2C, arg0->rotation[1] - 180.0f, 500.0f);
+        } else {
+            ml_translateAngleDist(sp2C, arg0->rotation[1], 500.0f);
+        }
+        sp2C[0] = sp38[0];
+    }
+    func_800F77E8(ch, sp2C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80802164_chchuffy.s")
 
