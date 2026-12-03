@@ -26,6 +26,12 @@ extern void func_80101CDC(Actor *, f32);
 extern void *func_80104248(Actor *);
 extern void anctrl_setIndex(void *, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern void ml_vec3f_add(f32[3], f32[3]);
+extern void func_800EF934(f32[3], f32[3], f32);
+extern void func_800906B0(f32[3]);
+extern void func_800906DC(f32[3]);
+extern f32 rand_f(void);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
@@ -41,7 +47,18 @@ void func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
     func_80106790(((Unk80132ED0 **)actor_getAdditionalMem(arg0, 0))[arg1]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800044_chdodgemcontrol.s")
+void func_80800044_chdodgemcontrol(Actor *arg0)
+{
+    f32 sp24[3];
+    f32 sp18[3];
+
+    ml_vec3f_assign_value(sp24, 0.0f, 20.0f, 5.0f);
+    func_800EF934(sp24, sp24, arg0->rotation[1]);
+    ml_vec3f_add(sp24, arg0->position);
+    ml_vec3f_copy(sp18, arg0->rotation);
+    func_800906B0(sp24);
+    func_800906DC(sp18);
+}
 
 void func_808000B8_chdodgemcontrol(s32 arg0)
 {
