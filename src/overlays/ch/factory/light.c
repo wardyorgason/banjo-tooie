@@ -49,7 +49,27 @@ void func_8080000C_chfactorylight(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_80800038_chfactorylight.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_80800408_chfactorylight.s")
+#else
+// NONMATCHING: instruction order of the loop prologue only
+void func_80800408_chfactorylight(Actor* arg0)
+{
+    s32* ptr;
+    s32 i;
+
+    ptr = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    do {
+        if (*ptr != 0) {
+            func_800C8B84(*ptr);
+            *ptr = 0;
+        }
+        i += 4;
+        ptr++;
+    } while (i != 8);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/chfactorylight_entrypoint_1.s")
 
