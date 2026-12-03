@@ -40,6 +40,12 @@ extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 extern s32 D_80802B20_chboilerboss;
 extern s32 func_800E1610(s32, f32, f32, f32*);
 extern void func_80018820(s32, f32, f32);
+extern void func_800EC398(Unk80132ED0*, f32*);
+extern void func_800F18FC(f32*, f32*, f32*);
+extern void func_800EEBF0(f32*, f32*, f32);
+extern void ml_vec3f_add(f32[3], f32[3]);
+extern s32 D_80802E44_chboilerboss;
+extern s32 D_80802E6C_chboilerboss;
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -149,7 +155,19 @@ void func_80801B44_chboilerboss(Actor* arg0, f32* arg1)
     func_800BBCB8(arg1, NULL, arg0->scale, 8, &D_80802E00_chboilerboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801B88_chboilerboss.s")
+void func_80801B88_chboilerboss(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp20[2];
+
+    func_800EC398(arg1, sp34);
+    func_800F18FC(sp34, arg0->position, sp20);
+    func_800EEBF0(sp28, sp20, 40.0f);
+    ml_vec3f_add(sp28, sp34);
+    func_800BBCB8(sp34, sp28, 0.7f, 6, &D_80802E44_chboilerboss);
+    func_800BBCB8(sp34, sp28, 1.0f, 3, &D_80802E6C_chboilerboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801C24_chboilerboss.s")
 
