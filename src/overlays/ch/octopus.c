@@ -32,7 +32,13 @@ ActorData* choctopus_entrypoint_1()
     return &D_80800998_choctopus;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800790_choctopus.s")
+void func_80800790_choctopus(Actor* arg0)
+{
+    if (!actor_getAdditionalMem(arg0, 1)) {
+        _suexpression_entrypoint_7(arg0, 1, 0xB6);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 80.0f, 30.0f);
+    }
+}
 
 void func_808007E4_choctopus(Actor* arg0)
 {
