@@ -25,7 +25,18 @@ void func_80800344_chfactorymaindoor(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/maindoor/func_808003A8_chfactorymaindoor.s")
+extern void func_80103140(Actor*, s32, u32);
+extern s32 _chswitch_entrypoint_10(Actor*, s32, s32);
+
+void func_808003A8_chfactorymaindoor(Actor* arg0, s32 arg1, u32 arg2)
+{
+    if (arg1 == 0x95) {
+        if (arg0->unk74_7 == 0x32) {
+            func_80103140(arg0, 0x7B8, arg0->unk0->unk16);
+        }
+    }
+    _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
 
 extern ActorData D_8080051C_chfactorymaindoor;
 ActorData* chfactorymaindoor_entrypoint_1()
