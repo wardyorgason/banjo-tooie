@@ -1,4 +1,36 @@
 #include "common.h"
+#include "ba/playerstate.h"
+
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_800CEAA8(s32);
+void func_800CE88C(s32, s32);
+void func_80101FDC(Actor*, u32);
+void func_8010D930(s32, s32, f32*, s32*);
+s32 func_800B53A4(s32);
+void func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA3FC(s32, s32);
+void func_800BA22C(s32, s32);
+void func_800BF744(s32, s32);
+void func_800BF544(s32);
+f32 rand_fBounded(f32, f32);
+s32 rand_percentChance(f32);
+u32 character_getActiveIndex(void);
+PlayerState* character_getPlayerState(s32);
+void func_800946C4(PlayerState*, s32);
+void flag_setValueFalse(s32);
+void func_80800094_chhoopswoop(Actor*);
+void func_808006A0_chhoopswoop(Actor*);
+void func_80801A10_chhoopswoop();
+void func_80801D8C_chhoopswoop(Actor*);
+void _susubgame_entrypoint_11(s32);
+void _sumultiscore_entrypoint_12(void*, s32, s32);
+void _subaddiemulti_entrypoint_1(s32, s32);
+s32 _subaddiemulti_entrypoint_2();
+void _subaddiefade_entrypoint_5();
+void _gcfrontend_entrypoint_10();
+extern s32 D_80801F98_chhoopswoop;
+extern s32 D_80801FB0_chhoopswoop;
+extern s32 D_80801FDC_chhoopswoop;
 
 extern ActorData D_80801EC0_chhoopswoop;
 ActorData* chhoopswoop_entrypoint_0()
@@ -15,7 +47,20 @@ ActorData* chhoopswoop_entrypoint_2()
 {
     return &D_80801F50_chhoopswoop;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800024_chhoopswoop.s")
+void func_80800024_chhoopswoop(Actor* arg0)
+{
+    PlayerState* ps;
+
+    ps = character_getPlayerState(character_getActiveIndex());
+    func_800946C4(ps, 1);
+    flag_setValueFalse(0);
+    flag_setValueFalse(3);
+    flag_setValueFalse(2);
+    flag_setValueFalse(1);
+    *(u16*)((u8*)arg0 + 0x6E) &= 0xFE00;
+    func_80800094_chhoopswoop(arg0);
+    _susubgame_entrypoint_11(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800094_chhoopswoop.s")
 
@@ -61,6 +106,7 @@ ActorData* chhoopswoop_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801A10_chhoopswoop.s")
 
+void func_80101870();
 void func_80801A94_chhoopswoop()
 {
     func_80101870();
