@@ -6,27 +6,58 @@
 #include "core2/1EE27C0.h"
 #include "su/expression.h"
 #include "su/baddiedialog.h"
+#include "su/baddieDll.h"
+#include "su/baddierouteDll.h"
 #include "gl/splinefind.h"
+#include "ch/boggy/kids.h"
 #include "gameflags.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x6];
     /* 0x06 */ s16 unk6;
-    /* 0x08 */ u8 pad8[0xE];
+    /* 0x08 */ u8 unk8[0xC];
+    /* 0x14 */ s16 unk14;
     /* 0x16 */ u8 unk16_7 : 1;
     /* 0x16 */ u8 unk16_6 : 1;
     /* 0x16 */ u8 unk16_5 : 1;
     /* 0x16 */ u8 unk16_0 : 5;
+    /* 0x17 */ u8 pad17[0x9];
+    /* 0x20 */ f32 unk20;
 } BoggyBoyExtra;
 
 extern void _subaddiefx_entrypoint_1(Actor*, void*);
+extern s32 D_80800C00_chboggyboy;
+extern s32 D_80800C18_chboggyboy;
+extern void func_80105230(Actor*, s32);
+extern void func_80102924(Actor*, f32);
+extern void func_808009F4_chboggyboy(Actor*);
+extern void func_8080082C_chboggyboy(Actor*);
 
 extern ActorData D_80800CB8_chboggyboy;
 ActorData* chboggyboy_entrypoint_0()
 {
     return &D_80800CB8_chboggyboy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_8080000C_chboggyboy.s")
+void func_8080000C_chboggyboy(Actor* arg0)
+{
+    BoggyBoyExtra* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (_chboggykids_entrypoint_0(arg0) == 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    *(f32*)&arg0->actorData[3] = 300.0f;
+    if (flag_getValue(FLAG_0B8_FTT_WW_MOGGY) == 0) {
+        actor_disableCollision(arg0);
+    } else {
+        mem->unk16_6 = 1;
+    }
+    _subaddieDll_entrypoint_1(arg0);
+    _subaddierouteDll_entrypoint_3(arg0, mem->unk8, arg0->position);
+    mem->unk14 = 0;
+    func_8080082C_chboggyboy(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_808000B8_chboggyboy.s")
 
