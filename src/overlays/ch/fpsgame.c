@@ -532,7 +532,28 @@ void func_80801D40_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801DF0_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801F34_chfpsgame.s")
+void func_80801F34_chfpsgame(Actor* arg0, s32 arg1)
+{
+    FpsGameMem2* mem = actor_getAdditionalMem(arg0, 0);
+    FpsGameGroup* g = &mem->groups[arg1];
+    s32* p;
+    u32 best;
+    s32 idx;
+    s32 i;
+
+    best = func_8001211C();
+    for (i = 0; i < g->count; i++) {
+        if (g->items[i].unk4 < best) {
+            best = g->items[i].unk4;
+            idx = i;
+        }
+    }
+    p = (s32*)((u8*)g + idx * 8);
+    func_8010114C((void*)p[1], 0x4F, 0);
+    g->count--;
+    p[1] = ((s32*)((u8*)g + g->count * 8))[1];
+    p[2] = ((s32*)((u8*)g + g->count * 8))[2];
+}
 
 void func_80802020_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
 {
