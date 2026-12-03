@@ -39,6 +39,65 @@ typedef struct {
     u8 unk5C;
 } ChQuiz5C;
 
+typedef struct {
+    u8 pad0[0x60];
+    s8 unk60[4];
+    u8 pad64[0x68];
+    s32 unkCC;
+} ChQuizE44Mem;
+
+s32 func_80800E44_chquiz(ChQuizE44Mem *);
+void func_8080154C_chquiz(s32);
+void func_80800CE8_chquiz(Actor *, s32 *, s32 *);
+s32 func_80801600_chquiz(ChQuiz *);
+s32 func_80800A70_chquiz(Actor *);
+void func_80802004_chquiz(Actor *);
+void func_80803368_chquiz(Actor *, s32);
+void func_80803470_chquiz(Actor *);
+void *func_808000FC_chquiz(Actor *, s32);
+
+u32 *_gldbstring_entrypoint_0(u32 *, u32);
+void _gldbstring_entrypoint_2(s32);
+void *heap_alloc(s32);
+s32 _gcnewoption_entrypoint_2(void);
+u32 _gcnewoption_entrypoint_35();
+void _gcnewoption_entrypoint_5(void *, void *, u32, s32, s32);
+void _gcnewoption_entrypoint_8(void *, u32);
+void _gcnewoption_entrypoint_9(void *, u32);
+void _gcnewoption_entrypoint_10(void *, u32);
+void _gcnewoption_entrypoint_11(void *);
+void _gcnewoption_entrypoint_14(void *, u32, u32, u32, f32);
+void _gcnewoption_entrypoint_25(void *, u32);
+void _gcnewoption_entrypoint_26(void *, u32);
+void _gcnewoption_entrypoint_28(void *);
+void _gcnewoption_entrypoint_32(void *, u32);
+void _gcnewoption_entrypoint_40(void *, s32, s32, s32, f32, f32);
+s32 func_800D3948(void);
+s32 _gcstatusDll_entrypoint_17(void);
+s32 _gcstatusDll_entrypoint_18(void);
+s32 _suquiz_entrypoint_12(void);
+s32 _suquiz_entrypoint_16(void);
+f32 func_800D9004(void);
+f32 ml_remainder_f(f32, f32);
+void func_800C3FC0(s32, f32, s32);
+void func_800D2498(s32, s32, s32);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+s32 _suquiz_entrypoint_28(s32, s32, s32);
+s32 func_80101DDC(Actor *);
+s32 func_80101E14(Actor *, f32);
+f32 func_80103EF4(Actor *);
+void _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+void _ncpod_entrypoint_13(s32);
+void func_80800DA8_chquiz(s32, ChQuiz *);
+s32 func_80800944_chquiz(Actor *, s32);
+void func_808009D8_chquiz(Actor *, s32);
+void func_80800BD4_chquiz(Actor *, s32);
+s32 func_80800B6C_chquiz(Actor *);
+s32 func_80800C8C_chquiz(u8 *, s32 *);
+s32 rand_iBounded(s32, s32);
+
 void *actor_getAdditionalMem(Actor *, u32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 
@@ -136,7 +195,25 @@ f32 func_808000E0_chquiz(s32 arg0) {
     return D_80807014_chquiz[arg0].v.f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808000FC_chquiz.s")
+void *func_808000FC_chquiz(Actor *arg0, s32 arg1) {
+    void *m;
+
+    m = heap_alloc(_gcnewoption_entrypoint_2());
+    bzero(m, _gcnewoption_entrypoint_2());
+    _gcnewoption_entrypoint_5(m, _gcnewoption_entrypoint_35, 0, arg1, (s32)arg0->unk0);
+    ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94 = (s32)m;
+    _gcnewoption_entrypoint_40(m, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_8(m, 3);
+    _gcnewoption_entrypoint_9(m, 3);
+    _gcnewoption_entrypoint_10(m, 2);
+    _gcnewoption_entrypoint_32(m, 0x4D);
+    _gcnewoption_entrypoint_14(m, 0, 0, 0, 0.0f);
+    _gcnewoption_entrypoint_28(m);
+    _gcnewoption_entrypoint_25(m, 0);
+    _gcnewoption_entrypoint_26(m, 0);
+    _gcnewoption_entrypoint_11(m);
+    return m;
+}
 
 void _gcnewoption_entrypoint_30(s32, s32 *);
 void _gcnewoption_entrypoint_12(s32, s32, s16);
@@ -248,7 +325,42 @@ void func_808009D8_chquiz(Actor *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800A70_chquiz.s")
+#else
+// NONMATCHING: order of two delay-slot moves only (move s1,v0 before/after move a0,s2)
+s32 func_80800A70_chquiz(Actor *arg0) {
+    ChQuizE44Mem *mem;
+    s32 lo;
+    s32 hi;
+    s32 pick;
+    s32 count;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80800DA8_chquiz((s32)arg0, (ChQuiz *)mem);
+    if (_suquiz_entrypoint_12() != 0) {
+        lo = 0x1A00;
+        hi = 0x1A88;
+    } else {
+        lo = 0x1910;
+        hi = 0x19FF;
+    }
+    count = hi - lo;
+    pick = rand_iBounded(lo, hi + 1);
+    if (func_80800944_chquiz(arg0, pick) != 0) {
+        do {
+            if (--count == 0) {
+                func_80800C24_chquiz(arg0);
+            }
+            pick = rand_iBounded(lo, hi + 1);
+        } while (func_80800944_chquiz(arg0, pick) != 0);
+    }
+    func_808009D8_chquiz(arg0, pick);
+    func_80800BD4_chquiz(arg0, -1);
+    mem->unkCC = pick;
+    return pick;
+}
+#endif
 
 s32 func_80800B6C_chquiz(Actor *arg0) {
     return ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unkCC;
@@ -310,7 +422,33 @@ s16 func_80800C8C_chquiz(u8 *arg0, s32 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800CE8_chquiz.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x28, stack slots and register choice only
+void func_80800CE8_chquiz(Actor *arg0, s32 *arg1, s32 *arg2) {
+    s32 text;
+    s32 idx;
+    u8 *base;
+    u8 *p;
+
+    text = func_80800B6C_chquiz(arg0);
+    base = _gldbstring_entrypoint_0(NULL, text);
+    idx = 3;
+    p = base + idx;
+    if (base[3] != 0x8E) {
+        do {
+            idx = idx + p[1] + 2;
+            p = base + idx;
+        } while (p[0] != 0x8E);
+    }
+    idx += 3;
+    *arg1 = func_80800C8C_chquiz(base, &idx);
+    idx++;
+    *arg2 = func_80800C8C_chquiz(base, &idx);
+    _gldbstring_entrypoint_2(text);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800DA8_chquiz.s")
