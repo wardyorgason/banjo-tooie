@@ -92,7 +92,47 @@ void chfactorylight_entrypoint_1(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk8013
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_8080057C_chfactorylight.s")
+#else
+// NONMATCHING: register allocation, delay-slot filling and rodata label of 1.3f
+s32 func_8080057C_chfactorylight(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChFactoryLightMem* mem;
+    s32* ptr;
+    s32 i;
+    s32 s3;
+
+    switch (arg1) {
+    case 10:
+        s3 = arg2 ? 1 : 0;
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (arg0->unk7E >= 0) {
+            func_808008E4_chfactorylight(arg0);
+            *(u8*)((u8*)arg0 + 0x7E) |= 0x80;
+        }
+        if (map_getCurrent() == 0x10D) {
+            func_80101FDC(arg0, s3 ? 3 : 2);
+            arg0->unk58 = 5.0f;
+            ((f32*)arg0->actorData)[3] = 1.3f;
+        } else {
+            func_80101FDC(arg0, s3 ? 1 : 2);
+        }
+        ptr = (s32*)mem;
+        i = 0;
+        do {
+            func_800C8FE0(*ptr, s3);
+            i += 4;
+            ptr++;
+        } while (i != 8);
+        return 1;
+    case 0x95:
+        func_808008E4_chfactorylight(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_808006B8_chfactorylight(Actor* arg0, s32 arg1)
 {
