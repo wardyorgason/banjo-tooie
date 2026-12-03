@@ -1,6 +1,43 @@
 #include "common.h"
 
+/* prototypes for this unit */
+s32 flag_getValue(s32);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+f32 func_800F1F0C(f32*, f32*, f32);
+void func_80103140(Actor*, u32, u16);
+void func_80102424(Actor*, s32);
+s32 actor_enableCollision(Actor*);
+s32 rand_iBounded(s32, s32);
+s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_80101870(Actor*, void*);
+Actor* func_80106790(Unk80132ED0*);
+void func_800DF410(s32);
+void func_800DF830(s32);
+void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
+s32 func_800C8A98(void);
+void func_800C8B84(s32);
+void func_800C8CB8(s32, f32[3]);
+void func_800C8E54(s32, f32, f32);
+void func_800C8F64(s32, s32);
+void func_800C8FB0(s32, u32, u32, u32);
+void func_800C8FE0(s32, s32);
+void func_80800FB4_chlavahand(Actor*, void*);
+extern s32 D_808013A0_chlavahand[];
+extern s32 D_80801330_chlavahand;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800000_chlavahand.s")
+#else
+// NONMATCHING: register numbers only (each temp one register lower)
+void func_80800000_chlavahand(Actor* arg0)
+{
+    *(u8*)((u8*)arg0 + 0x64) |= 1;
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+    arg0->unk54 = arg0->scale;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800024_chlavahand.s")
 
