@@ -18,7 +18,14 @@ ActorData* chseaweedbaddy_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800554_chseaweedbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_8080065C_chseaweedbaddy.s")
+extern f32 rand_f(void);
+extern void func_80101EE4(Actor*, f32);
+extern void func_80102FDC(Actor*, f32);
+void func_8080065C_chseaweedbaddy(Actor* arg0)
+{
+    func_80102FDC(arg0, arg0->scale * 0.7f);
+    func_80101EE4(arg0, rand_f());
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_808006A8_chseaweedbaddy.s")
 
