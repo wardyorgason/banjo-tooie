@@ -1,5 +1,12 @@
 #include "bs/statue.h"
 
+void func_80800130_bsstatue();
+void func_8080054C_bsstatue();
+s32 bs_getNextState(PlayerState*);
+void baphysics_set_target_horizontal_velocity(PlayerState*, f32);
+s32 func_800CEAA8(s32);
+s32 func_800CEAD0(s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800000_bsstatue.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800050_bsstatue.s")
@@ -40,7 +47,14 @@ void func_8080009C_bsstatue(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800790_bsstatue.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808007D4_bsstatue.s")
+void func_808007D4_bsstatue(PlayerState* self)
+{
+    func_80800130_bsstatue(self);
+    func_8080054C_bsstatue(self, 0);
+    if (bs_getNextState(self) == 0xF9) {
+        baphysics_set_target_horizontal_velocity(self, 0.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_8080081C_bsstatue.s")
 
