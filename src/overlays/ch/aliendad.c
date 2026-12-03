@@ -4,6 +4,7 @@
 #include "core2/1EDCA30.h"
 #include "su/baddiedialog.h"
 #include "ca/pod.h"
+#include "core2/1ED8C80.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
@@ -12,6 +13,8 @@ extern s32 D_8080281C_chaliendad;
 extern s32 D_80802834_chaliendad;
 extern s32 D_80802824_chaliendad;
 extern s32 D_808025C0_chaliendad;
+
+void func_80801E80_chaliendad(Actor*);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -28,7 +31,15 @@ ActorData* chaliendad_entrypoint_2(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808000AC_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808008C8_chaliendad.s")
+void func_808008C8_chaliendad(Actor* arg0)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[0x38] = _subaddieaudioloop_entrypoint_3(mem[0x38]);
+    mem[0x39] = _subaddieaudioloop_entrypoint_3(mem[0x39]);
+    func_80801E80_chaliendad(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800918_chaliendad.s")
 
