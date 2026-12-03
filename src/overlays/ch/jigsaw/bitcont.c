@@ -20,12 +20,61 @@ void func_80800000_chjigsawbitcont(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800084_chjigsawbitcont.s")
-
 typedef struct {
     u8 pad0[0x24];
     s16 unk24;
 } BitContMem;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+    f32 unk8;
+    s16 unkC;
+    s16 unkE;
+} BitContRangeEntry;
+
+extern BitContRangeEntry D_808009A8_chjigsawbitcont[];
+void *actor_getAdditionalMem(Actor *, u32);
+void _chjigsawcollect_entrypoint_1(Actor **, s32, s32);
+void func_80100120(Actor *);
+void func_80800890_chjigsawbitcont(Actor *, s32, s32);
+
+s32 func_80800084_chjigsawbitcont(Actor *arg0, s32 arg1, s32 arg2)
+{
+    BitContMem *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x3D:
+            if (arg2 == -1) {
+                _chjigsawcollect_entrypoint_1(&arg0, D_808009A8_chjigsawbitcont[arg0->unk74_7].unk0, 0);
+            } else {
+                for (i = 0; i < D_808009A8_chjigsawbitcont[arg0->unk74_7].unk2; i++) {
+                    if (!flag_getValue(D_808009A8_chjigsawbitcont[arg0->unk74_7].unkE + i)) {
+                        func_80800890_chjigsawbitcont(arg0, i, arg2);
+                    } else {
+                        mem->unk24++;
+                    }
+                }
+            }
+            break;
+        case 0xA:
+            if (!arg0->unk74_21) {
+                func_80100120(arg0);
+            }
+            if (arg0->unk74_7 == arg2) {
+                if (!flag_getValue(D_808009A8_chjigsawbitcont[arg0->unk74_7].unkC)) {
+                    func_80800000_chjigsawbitcont(arg0, 2);
+                }
+            }
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 typedef struct {
     f32 unk0[3];
@@ -65,15 +114,6 @@ void func_80800214_chjigsawbitcont(Actor *arg0)
 }
 #endif
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    f32 unk4;
-    f32 unk8;
-    u8 padC[4];
-} BitContRangeEntry;
-
-extern BitContRangeEntry D_808009A8_chjigsawbitcont[];
 s32 collectable_isCollected(s32, s32);
 s32 _gccubesearch_entrypoint_9(s32, Prop **, s32);
 void ml_vec3s_to_vec3f(f32 dst[3], s16 src[3]);
