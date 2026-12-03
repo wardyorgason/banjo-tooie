@@ -57,7 +57,26 @@ void idtwinkle_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2, Twinkle *arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/func_80800478_idtwinkle.s")
+void func_80800478_idtwinkle(Twinkle *arg0, s32 arg1, s32 arg2)
+{
+    s32 i;
+    s32 r;
+
+    r = rand2_iBounded(0, arg0->unkC);
+    arg0->unk26 = r;
+    arg0->unk24 = 0;
+    _glid_entrypoint_2(arg1, arg2, _idtwinkle_entrypoint_1, arg0);
+    r = rand2_iBounded(arg0->unk18, arg0->unk1A);
+    arg0->unk28 = 0;
+    arg0->unk14 = (u32)r * (u32)r;
+    _glid_entrypoint_2(arg1, arg2, _idtwinkle_entrypoint_0, arg0);
+    for (i = 0; i < arg0->unk28; i++) {
+        arg0->unk2C[i].unk0 = 0.0f;
+        arg0->unk2C[i].unkF = 10;
+        arg0->unk2C[i].unkE = 0;
+        arg0->unk2C[i].unk4 = rand2_fBounded(0.0f, 1.0f);
+    }
+}
 
 void idtwinkle_entrypoint_3(Twinkle *arg0)
 {
