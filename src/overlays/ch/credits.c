@@ -1,9 +1,19 @@
 #include "common.h"
 #include "gl/cutDll.h"
+#include "ca/pod.h"
+#include "gc/frontend.h"
+#include "core2/1E7EE40.h"
+#include "core2/1EAD060.h"
+
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+} CreditsSub;
 
 typedef struct {
     /* 0x00 */ u8 pad0[3];
-    /* 0x03 */ u8 unk3[2];
+    /* 0x03 */ CreditsSub unk3;
+    /* 0x05 */ u8 pad5[2];
 } CreditsState;
 
 typedef struct {
@@ -19,7 +29,7 @@ extern CreditsTableEntry D_808012BA_chcredits[];
 
 s32 func_80800000_chcredits(s32 arg0)
 {
-    if (D_8012760D.unk3[1] == 2)
+    if (D_8012760D.unk3.unk1 == 2)
     {
         return D_808012C0_chcredits[arg0].unk0;
     }
@@ -28,7 +38,7 @@ s32 func_80800000_chcredits(s32 arg0)
 
 s32 func_8080003C_chcredits(s32 arg0)
 {
-    if (D_8012760D.unk3[1] == 2)
+    if (D_8012760D.unk3.unk1 == 2)
     {
         return D_808012BA_chcredits[arg0].unk0;
     }
@@ -38,25 +48,25 @@ s32 func_8080003C_chcredits(s32 arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800078_chcredits.s")
 #else
-// NONMATCHING: base address folded as D_8012760D+3 in the original, plain symbol + 3 offset here
+// NONMATCHING: base address folded as D_8012760D+3 in the original (offsets 0/1), and sltiu vs slti
 s32 func_80800078_chcredits(void)
 {
-    if (D_8012760D.unk3[1] == 2)
+    if (D_8012760D.unk3.unk1 == 2)
     {
-        return D_8012760D.unk3[0] > 0x50;
+        return D_8012760D.unk3.unk0 > 0x50;
     }
-    return D_8012760D.unk3[0] > 0x15;
+    return D_8012760D.unk3.unk0 > 0x15;
 }
 #endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_808000B4_chcredits.s")
 #else
-// NONMATCHING: base address folded as D_8012760D+3 in the original, plain symbol + 3 offset here
+// NONMATCHING: base address folded as D_8012760D+3 in the original (offsets 0/1)
 void func_808000B4_chcredits(u8 arg0)
 {
-    D_8012760D.unk3[0] = 0;
-    D_8012760D.unk3[1] = arg0;
+    D_8012760D.unk3.unk0 = 0;
+    D_8012760D.unk3.unk1 = arg0;
 }
 #endif
 
@@ -67,17 +77,126 @@ void func_808000C8_chcredits()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_808000E8_chcredits.s")
 
+extern void func_808000E8_chcredits(void);
+extern void _glcutDll_entrypoint_22(u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/chcredits_entrypoint_0.s")
+#else
+// NONMATCHING: base address folded as D_8012760D+3 in the original; also store order/offsets
+void chcredits_entrypoint_0(u8 arg0)
+{
+    D_8012760D.pad5[0] = arg0;
+    D_8012760D.unk3.unk1 = 0;
+    func_808000E8_chcredits();
+    flag_setValueTrue(FLAG2_650_UNK);
+    _glcutDll_entrypoint_0();
+    _glcutDll_entrypoint_7(func_80800000_chcredits(-1));
+    _glcutDll_entrypoint_22(0x8C);
+    _glcutDll_entrypoint_16();
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/chcredits_entrypoint_1.s")
+#else
+// NONMATCHING: base address folded as D_8012760D+3 in the original
+s32 chcredits_entrypoint_1(void)
+{
+    if (D_8012760D.unk3.unk1 == 2)
+    {
+        return func_8080003C_chcredits(D_8012760D.unk3.unk0);
+    }
+    return -1;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_808002A4_chcredits.s")
+extern s32 func_80800710_chcredits(s32, s32);
+extern void func_808003E8_chcredits(s32 *, s32);
+extern void _capod_entrypoint_21(s32, s32, s32, s32);
 
+void func_808002A4_chcredits(s32 *arg0)
+{
+    if (D_8012760D.unk3.unk0 == 0)
+    {
+        func_80800710_chcredits((s32)arg0, 2);
+    }
+    else
+    {
+        func_80800710_chcredits((s32)arg0, 3);
+    }
+    func_808003E8_chcredits(arg0, func_8080003C_chcredits(D_8012760D.unk3.unk0));
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800300_chcredits.s")
+#else
+// NONMATCHING: base address folded as D_8012760D+3 in the original
+void func_80800300_chcredits(s32 *arg0)
+{
+    s32 t;
+    s32 m;
 
+    if (func_80800078_chcredits() != 0)
+    {
+        func_808000E8_chcredits();
+        return;
+    }
+    t = func_80800000_chcredits(D_8012760D.unk3.unk0);
+    D_8012760D.unk3.unk0 = D_8012760D.unk3.unk0 + 1;
+    m = map_getCurrent();
+    if (m != t)
+    {
+        _glcutDll_entrypoint_24(t, -1, -1);
+    }
+    else
+    {
+        _capod_entrypoint_14();
+        func_808002A4_chcredits(arg0);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_8080038C_chcredits.s")
+#else
+// NONMATCHING: branch sense inverted and a duplicate li a0,0x194 where the original has a nop
+void func_8080038C_chcredits(void)
+{
+    MapId map;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_808003E8_chcredits.s")
+    map = map_getCurrent();
+    if (map == 0x19C || map == 0x19D)
+    {
+        if (func_800D395C() == 0)
+        {
+            _gcgoto_entrypoint_1(0x194, 0);
+        }
+        else
+        {
+            _gcfrontend_entrypoint_10(0x194);
+        }
+    }
+}
+#endif
+
+void func_808003E8_chcredits(s32 *arg0, s32 arg1)
+{
+    s32 t;
+
+    t = func_800A5854(arg1);
+    switch (t)
+    {
+    case 5:
+    case 6:
+    case 8:
+        _capod_entrypoint_13((Unk80132ED0 *)*arg0, NULL, arg1, 0x834);
+        break;
+    case 2:
+        _capod_entrypoint_21(*arg0, 0, arg1, 0x814);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800464_chcredits.s")
 
