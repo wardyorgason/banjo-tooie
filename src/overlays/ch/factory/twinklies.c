@@ -22,6 +22,11 @@ s32 flag_getValue(s32);
 void _subaddiemulti_entrypoint_4(s32);
 s16 func_800D211C(s32);
 s32 character_getActiveIndex(void);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+void func_800CD08C(s32, f32*);
+s32 rand_iBounded(s32, s32);
+void ml_vec3f_copy(f32*, f32*);
+void func_80800A84_chfactorytwinklies(Actor*, s32);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -109,7 +114,35 @@ s32 func_808009EC_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800A84_chfactorytwinklies.s")
+#else
+// NONMATCHING: frame 56 vs 64, mem/actor spill slots, store order of unk3C vs actorData[5]
+void func_80800A84_chfactorytwinklies(Actor* arg0, s32 arg1)
+{
+    f32 sp2C[3];
+    Actor* actor;
+    void* mem;
+
+    switch (arg1) {
+    case 0:
+    case 1:
+    case 2:
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (_susubgame_entrypoint_2(arg0, (u8*)mem + 0xAC)) {
+            ml_vec3f_copy(sp2C, arg0->position);
+        } else {
+            func_800CD08C(arg0->unk70_25 - 1, sp2C);
+        }
+        sp2C[1] = 0.0f;
+        actor = func_80108528(arg1 + 0x443, sp2C, rand_iBounded(0, 0x167), &arg0);
+        actor->actorData[5] = arg1;
+        actor->unk3C = arg0->unk0;
+        ((u8*)actor->unk0)[0x2A] = (((u8*)actor->unk0)[0x2A] & 0xDF) | ((_susubgame_entrypoint_2(arg0, (u8*)mem + 0xAC) << 5) & 0x20);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800B80_chfactorytwinklies.s")
 
