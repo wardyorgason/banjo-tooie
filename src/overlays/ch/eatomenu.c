@@ -5,6 +5,9 @@
 
 void func_80101870(Actor*, void*);
 
+s32 ml_min_i(s32, s32);
+s32 func_80800800_chcheatomenu(void);
+
 extern ActorData D_8080089C_chcheatomenu;
 ActorData* chcheatomenu_entrypoint_0()
 {
@@ -25,7 +28,18 @@ void func_80800150_chcheatomenu(Actor *arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800194_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800364_chcheatomenu.s")
+void func_80800364_chcheatomenu(Actor *arg0, OptionState *arg1) {
+    s32 var_s2;
+    s32 i;
+
+    var_s2 = ml_min_i(5, func_80800800_chcheatomenu());
+    _gcnewoption_entrypoint_14(arg1, 0, 1, 3, 4.0f);
+    _gcnewoption_entrypoint_40(arg1, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_32(arg1, 0x37);
+    for (i = 0; i < var_s2; i++) {
+        _gcnewoption_entrypoint_31(arg1, i, 0x37);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800428_chcheatomenu.s")
 
@@ -52,8 +66,6 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080058C_chcheatomenu.s")
 
 void _gcnewoption_entrypoint_15(void);
-s32 ml_min_i(s32, s32);
-s32 func_80800800_chcheatomenu(void);
 void func_80101FDC(Actor*, u32);
 void func_80090708(s32);
 
