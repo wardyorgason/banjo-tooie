@@ -44,6 +44,29 @@ typedef struct {
     /* 0x0E */ s16 unkE;
 } ToxicCloudGround;
 
+typedef struct {
+    /* 0x00 */ u8 pad[0x78];
+    /* 0x78 */ u32 pad78_31_6 : 26;
+    /* 0x78 */ u32 unk78_5 : 1;
+    /* 0x78 */ u32 unk78_4 : 1;
+    /* 0x78 */ u32 unk78_3 : 1;
+    /* 0x78 */ u32 unk78_2 : 1;
+    /* 0x78 */ u32 unk78_1 : 1;
+    /* 0x78 */ u32 unk78_0 : 1;
+} ToxicCloudFlags;
+
+typedef struct {
+    /* 0x00 */ u8 pad[0x64];
+    /* 0x64 */ u8 pad64_7 : 7;
+    /* 0x64 */ u8 unk64_0 : 1;
+} ToxicCloudByte64;
+
+typedef struct {
+    /* 0x00 */ u8 pad[0x65];
+    /* 0x65 */ u8 pad65_7 : 7;
+    /* 0x65 */ u8 unk65_0 : 1;
+} ToxicCloudByte65;
+
 void func_80800A34_chfactorytoxiccloud(Actor*, void*);
 void func_80800FCC_chfactorytoxiccloud(Actor*, f32*);
 s32 func_80800BF8_chfactorytoxiccloud(Actor*, f32*);
@@ -52,7 +75,38 @@ extern u32 D_80801434_chfactorytoxiccloud;
 extern f32 D_8080155C_chfactorytoxiccloud;
 extern s32 D_80801518_chfactorytoxiccloud;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800000_chfactorytoxiccloud.s")
+#else
+// NONMATCHING: loop counter/pointer in $s0/$s1 swapped
+void func_80800000_chfactorytoxiccloud(Actor* arg0)
+{
+    u8* base;
+    s32 i;
+    u8* p;
+
+    base = actor_getAdditionalMem(arg0, 0);
+    if (((ToxicCloudFlags*)arg0)->unk78_5) {
+        arg0->scale = 1.0f;
+        _subaddiefade_entrypoint_1(arg0, 0xFF);
+        *(f32*)&arg0->actorData[3] = 600.0f;
+    } else {
+        func_80102424(arg0, 1);
+        arg0->unk58 = 0.0f;
+        _subaddiefade_entrypoint_1(arg0, 0);
+        ((ToxicCloudByte65*)arg0)->unk65_0 = 0;
+        arg0->scale = 0.0f;
+        actor_disableCollision(arg0);
+    }
+    ((ToxicCloudByte64*)arg0)->unk64_0 = 1;
+    func_80800FCC_chfactorytoxiccloud(arg0, (f32*)1);
+    p = base;
+    for (i = 0; i < 0x144; i += 0x24) {
+        func_80800A34_chfactorytoxiccloud(arg0, p);
+        p += 0x24;
+    }
+}
+#endif
 
 s32 func_808000F0_chfactorytoxiccloud(Actor* arg0, f32* arg1)
 {
