@@ -8,7 +8,18 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800A94_chpotogoldgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_0.s")
+extern s32 func_800D395C();
+extern Actor* func_80106790(Unk80132ED0*);
+extern void func_80800434_chpotogoldgame(Actor*, s32);
+
+void chpotogoldgame_entrypoint_0(Actor* arg0, Unk80132ED0* arg1)
+{
+    if (func_800D395C()) {
+        func_80800434_chpotogoldgame(func_80106790(arg1), 0xE);
+    } else {
+        func_80800434_chpotogoldgame(func_80106790(arg1), 8);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808010A0_chpotogoldgame.s")
 
