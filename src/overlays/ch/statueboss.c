@@ -165,7 +165,20 @@ void func_80801E90_chstatueboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801ECC_chstatueboss.s")
+void func_80801ECC_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    Actor* actor;
+
+    actor = func_80108528(0x448, (f32*)(mem + 0x90), (s32)*(f32*)(mem + 0x9C), &arg0);
+    *(f32*)((u8*)actor + 0x48) = *(f32*)(mem + 0x9C);
+    if (!flag_getValue(0x682)) {
+        *(f32*)((u8*)actor + 0x24) = D_8080264C_chstatueboss[*(s16*)(mem + 0x84)];
+    } else {
+        *(f32*)((u8*)actor + 0x24) = 10000.0f;
+    }
+    _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x90), D_80802668_chstatueboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801F74_chstatueboss.s")
 
