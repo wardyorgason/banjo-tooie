@@ -749,7 +749,24 @@ s32 func_80093F30(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800941C8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800942D0.s")
+typedef struct {
+    u8 pad[0x110];
+    s32 unk110;
+} Ds7Ba50b;
+
+extern Ds7Unk4x4 D_80117DD4[];
+
+s32 func_800942D0(PlayerState* arg0, s32 arg1)
+{
+    s32 sp1C;
+
+    func_8001BDAC(&sp1C, 1);
+    if (((Ds7Ba50b*)arg0->unk50)->unk110 != 0)
+    {
+        sp1C += D_80117DD4[arg1].unk0;
+    }
+    return sp1C >= 0x32001;
+}
 
 s32 func_80094340(void)
 {
