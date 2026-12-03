@@ -82,7 +82,29 @@ void func_808005E0_chcablecar(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_8080069C_chcablecar.s")
+#else
+// NONMATCHING: only a dead `b` to the next instruction (before `move a2,zero`) is missing
+void func_8080069C_chcablecar(Actor* arg0)
+{
+    s32 cond;
+
+    cond = 1;
+    switch (arg0->unk70_10) {
+    case 4:
+    case 5:
+    case 6:
+        break;
+    default:
+        cond = 0;
+        break;
+    }
+    if (cond || (!cond && arg0->unk5F)) {
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, cond, D_80800F68_chcablecar);
+    }
+}
+#endif
 
 s32 func_8080070C_chcablecar(Actor* arg0, f32 arg1)
 {
