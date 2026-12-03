@@ -150,7 +150,26 @@ void func_808018D0_chdinoboss(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801900_chdinoboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801A44_chdinoboss.s")
+#else
+// NONMATCHING: one stack slot (+0x28 vs +0x2C) for the sp28 vec
+void func_80801A44_chdinoboss(Actor* arg0, f32* arg1) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    func_8010D09C(character_getActiveIndex(), sp28, 1.0f);
+    ml_vec3f_copy(sp34, sp28);
+    sp34[1] += 400.0f;
+    sp28[0] -= 350.0f;
+    if (func_800C6A7C(sp34, sp28, sp1C, arg0->unk14)) {
+        ml_vec3f_copy(arg1, sp28);
+    } else {
+        func_8010D254(arg1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801AE4_chdinoboss.s")
 
