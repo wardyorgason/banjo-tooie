@@ -76,7 +76,21 @@ s32 func_80800000_vpmodule(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_1.s")
+#else
+// NONMATCHING: one commutative addu's operands are swapped (addu s1,a0,t8 vs addu s1,t8,a0)
+void vpmodule_entrypoint_1(VpModule *arg0, VpModule *arg1) {
+    VpModuleEntry *e;
+    VpModuleEntry *end;
+
+    end = (VpModuleEntry *)((u8 *)arg0 + (arg1->unk2C << 3) + 8);
+    for (e = (VpModuleEntry *)((u8 *)arg0 + 8); e < end; e++) {
+        D_808008C0_vpmodule[e->unk0].unk8(e->unk4);
+    }
+    heap_free(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_2.s")
 
