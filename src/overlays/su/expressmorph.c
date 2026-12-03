@@ -64,7 +64,38 @@ s32 suexpressmorph_entrypoint_0(s16 arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808000EC_suexpressmorph.s")
+f32 time_getDelta(void);
+
+void func_808000EC_suexpressmorph(f32 *arg0, SuExpressMorph *arg1) {
+    SuExpressMorphData *d;
+    f32 *val;
+    f32 *tgt;
+    s32 i;
+
+    tgt = arg1->unk8;
+    d = &D_80801320_suexpressmorph[arg1->unk2];
+    val = d->unk7 + arg1->unk8;
+    for (i = 0; i < d->unk7; i++) {
+        if (*val <= 0) {
+            arg0[i] = ((f32 (*)[9])d->unk0)[arg1->unk5][i + 1];
+        } else {
+            *val -= time_getDelta();
+        }
+        if (arg0[i] < tgt[i]) {
+            tgt[i] += (arg0[i] - tgt[i]) * 0.2f;
+            if (tgt[i] < 0.0f) {
+                tgt[i] = 0.0f;
+            }
+        } else if (tgt[i] < arg0[i]) {
+            tgt[i] += (arg0[i] - tgt[i]) * 0.2f;
+            if (1.0f < tgt[i]) {
+                tgt[i] = 1.0f;
+            }
+        }
+        val++;
+        d = &D_80801320_suexpressmorph[arg1->unk2];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808002BC_suexpressmorph.s")
 
