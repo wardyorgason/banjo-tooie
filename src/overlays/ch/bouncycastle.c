@@ -1,6 +1,9 @@
 #include "common.h"
 #include "core2/1EA5180.h"
 #include "core2/1EB3750.h"
+#include "gl/cutDll.h"
+#include "ca/pod.h"
+#include "core2/1EA9160.h"
 
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
@@ -51,7 +54,6 @@ void func_80800148_chbouncycastle(Actor* arg0) {
 
 void func_80101FDC(Actor*, u32);
 s32 timer_reachedZero(f32*);
-void collectable_spawnItem(s32, s32, f32*, s32, void*);
 
 void func_80800670_chbouncycastle(Actor* arg0) {
     arg0->actorData[4] = func_800CBDD4(arg0->position, 0x64, 1);
@@ -77,7 +79,23 @@ void func_808006C4_chbouncycastle(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800774_chbouncycastle.s")
+s32 func_80800774_chbouncycastle(Actor* arg0, s32 arg1, f32 arg2) {
+    if (arg1 == 0x49) {
+        if (_glcutDll_entrypoint_19(0x22) != 0) {
+            _capod_entrypoint_13(arg0->unk0, 0, 0xF, 0x2910);
+            func_80101FDC(arg0, 2);
+            arg0->unk58 = 0.15f;
+            return 1;
+        }
+        if (_glcutDll_entrypoint_19(0x21) != 0) {
+            _capod_entrypoint_13(arg0->unk0, 0, 0xC, 0x2910);
+            func_80101FDC(arg0, 3);
+            arg0->unk58 = 0.15f;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_80800828_chbouncycastle(s32 arg0) 
 {
