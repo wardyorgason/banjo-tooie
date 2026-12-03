@@ -1,5 +1,34 @@
 #include "common.h"
 #include "ca/pod.h"
+#include "su/baddielink.h"
+
+void func_808041C4_chweldarboss(void*, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u8 pad10[0x20];
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x2E];
+    /* 0x62 */ u8 unk62;
+    /* 0x63 */ u8 pad63;
+    /* 0x64 */ u8 unk64;
+    /* 0x65 */ u8 pad65[0xA];
+    /* 0x6F */ u8 unk6F;
+    /* 0x70 */ u8 pad70[0x2];
+    /* 0x72 */ s16 unk72;
+    /* 0x74 */ u8 pad74[0x4];
+    /* 0x78 */ s16 unk78;
+    /* 0x7A */ u8 pad7A[0x2E];
+    /* 0xA8 */ f32 unkA8;
+    /* 0xAC */ s16 unkAC;
+    /* 0xAE */ u8 padAE[0x2];
+    /* 0xB0 */ u8 unkB0;
+    /* 0xB1 */ u8 unkB1;
+    /* 0xB2 */ u8 unkB2;
+} WeldarbossMem;
+
+void* actor_getAdditionalMem(Actor*, u32);
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -31,7 +60,17 @@ ActorData* chweldarboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080227C_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808023BC_chweldarboss.s")
+void func_808023BC_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    s32 res;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    res = _subaddielink_entrypoint_4(&mem->unk30);
+    if (res != 0) {
+        func_808041C4_chweldarboss((void*)res, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808023F8_chweldarboss.s")
 
@@ -62,32 +101,6 @@ ActorData* chweldarboss_entrypoint_1()
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808032A8_chweldarboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803378_chweldarboss.s")
-
-typedef struct {
-    /* 0x00 */ u8 pad0[0xC];
-    /* 0x0C */ s32 unkC;
-    /* 0x10 */ u8 pad10[0x20];
-    /* 0x30 */ s32 unk30;
-    /* 0x34 */ u8 pad34[0x2E];
-    /* 0x62 */ u8 unk62;
-    /* 0x63 */ u8 pad63;
-    /* 0x64 */ u8 unk64;
-    /* 0x65 */ u8 pad65[0xA];
-    /* 0x6F */ u8 unk6F;
-    /* 0x70 */ u8 pad70[0x2];
-    /* 0x72 */ s16 unk72;
-    /* 0x74 */ u8 pad74[0x4];
-    /* 0x78 */ s16 unk78;
-    /* 0x7A */ u8 pad7A[0x2E];
-    /* 0xA8 */ f32 unkA8;
-    /* 0xAC */ s16 unkAC;
-    /* 0xAE */ u8 padAE[0x2];
-    /* 0xB0 */ u8 unkB0;
-    /* 0xB1 */ u8 unkB1;
-    /* 0xB2 */ u8 unkB2;
-} WeldarbossMem;
-
-void* actor_getAdditionalMem(Actor*, u32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808033D8_chweldarboss.s")
