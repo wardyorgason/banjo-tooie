@@ -229,7 +229,42 @@ void func_800DD024(Gfx **gfx, Struct_800DD024 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD07C.s")
+#else
+// NONMATCHING: register allocation only (s8/s7 base regs, frame 0x40 vs 0x38, one pointer recomputed)
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA[1];
+} Struct_800DD07C;
+
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x10];
+    Struct_8012C960 *unk18;
+} Struct_8012C948_800DD07C;
+
+void func_800DD07C(GfxCtx_800DCF48 *arg0, Struct_800DD07C *arg1) {
+    Gfx *gfx;
+    s16 *p;
+
+    gfx = arg0->gfx;
+    gSPDisplayList(gfx++, osVirtualToPhysical(&((Struct_8012C948_800DD07C *)&D_8012C948)->unk18->dl[arg1->unk8]));
+    mlMtxApply(arg0->mtx);
+    if (arg1->unkA[0] != 0) {
+        p = arg1->unkA;
+        do {
+            gSPMatrix(gfx++, arg0->mtx, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(gfx++, osVirtualToPhysical(&((Struct_8012C948_800DD07C *)&D_8012C948)->unk18->dl[*p]));
+            p++;
+        } while (*p != 0);
+    }
+    arg0->gfx = gfx;
+    arg0->mtx++;
+}
+#endif
 
 typedef struct {
     u8 pad0[8];
