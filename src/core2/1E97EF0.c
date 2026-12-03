@@ -300,7 +300,20 @@ void func_800BF68C(void) {
     D_80128634 = -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF6B8.s")
+#else
+// NONMATCHING: global address folded into lui/lbu instead of lui+addiu base register
+s32 func_800BF6B8(void) {
+    if (D_801285B0_u8(0x77)) {
+        if (_gcmapsects_entrypoint_24()) {
+            return 2;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 u8 *func_800BF704(void) {
     return (u8 *)&D_801285B0;
@@ -319,7 +332,23 @@ void func_800BF744(s32 arg0, s32 arg1) {
     }
 }
 
+void func_800DF744(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF774.s")
+#else
+// NONMATCHING: $s1 spill and D_801285B4 address load scheduled before the loop test
+void func_800BF774(void) {
+    u8 *p;
+    s32 i;
+
+    p = (u8 *)&D_801285B4;
+    for (i = 1; i <= D_801285B0_s.unk88[0]; i++) {
+        func_800DF744(i, *(s32 *)(p + 0x88));
+        p += 4;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF7E0.s")
 
