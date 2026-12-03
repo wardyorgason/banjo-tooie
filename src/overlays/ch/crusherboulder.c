@@ -2,12 +2,68 @@
 #include "gameflags.h"
 #include "core2/1EB3750.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800000_chcrusherboulder.s")
+void func_800DF5D8(u32, u32, u32, s32);
+void func_800EF5A0(f32*, f32*, f32, f32, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_80101870(Actor*, void*);
+s32 _sumumbofx_entrypoint_10(void*);
+void _sumumbofx_entrypoint_9(void*, s32);
+void _sumumbofx_entrypoint_8(void*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800100_chcrusherboulder.s")
+void func_80800000_chcrusherboulder(Actor* arg0, s32 arg1)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    void* temp;
+    s32 v;
+
+    temp = actor_getAdditionalMem(arg0, 1);
+    sp40[0] = -arg0->rotation[0];
+    sp40[1] = arg0->rotation[1];
+    sp40[2] = arg0->rotation[2];
+    if (temp != NULL)
+    {
+        v = _sumumbofx_entrypoint_10(temp);
+        func_800DF5D8(v, 0xFF, v, 0xFF);
+    }
+    ml_vec3f_copy(sp4C, arg0->position);
+    func_800EF5A0(arg0->position, sp40, 0.0f, 150.0f, 0.0f);
+    ml_vec3f_add(arg0->position, sp4C);
+    arg0->position[1] -= 150.0f;
+    if (temp != NULL)
+    {
+        _sumumbofx_entrypoint_9(temp, arg1);
+    }
+    func_80101870(arg0, arg1);
+    ml_vec3f_copy(arg0->position, sp4C);
+    if (temp != NULL)
+    {
+        _sumumbofx_entrypoint_8(temp, arg1);
+    }
+}
+
+extern Vec3f D_80801388_chcrusherboulder;
+extern Vec3f D_80801394_chcrusherboulder;
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, Vec3f*, Vec3f*, Vec3f*);
+void _sumumbofx_entrypoint_14(void*);
+void _sumumbofx_entrypoint_11(void*, Vec3f*);
+
+void func_80800100_chcrusherboulder(void* arg0, Vec3f* arg1)
+{
+    Vec3f sp3C;
+    Vec3f sp30;
+
+    sp3C = D_80801388_chcrusherboulder;
+    sp30 = D_80801394_chcrusherboulder;
+    _sumumbofx_entrypoint_7(arg0, 225.0f, 0, 0x19, arg1, &sp30, &sp3C);
+    _sumumbofx_entrypoint_14(arg0);
+    arg1->f[1] += 300.0f;
+    _sumumbofx_entrypoint_11(arg0, arg1);
+    arg1->f[1] -= 300.0f;
+}
 
 void _sumumbofx_entrypoint_5(void*, f32);
-void func_80800100_chcrusherboulder(void*, void*);
 
 void func_808001CC_chcrusherboulder(Actor* arg0)
 {
@@ -65,20 +121,29 @@ void func_80800ED0_chcrusherboulder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800F38_chcrusherboulder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80801064_chcrusherboulder.s")
-
 void func_800BBCB8(f32*, f32*, f32, s32, s32*);
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
-
+extern f32 D_808013FC_chcrusherboulder[];
+extern f32 D_8080143C_chcrusherboulder[];
+extern f32 D_80801450_chcrusherboulder[];
 extern f32 D_80801464_chcrusherboulder[3];
 extern s32 D_80801470_chcrusherboulder[];
+extern s32 D_808014BC_chcrusherboulder[];
+
+void func_80801064_chcrusherboulder(f32* arg0, f32* arg1)
+{
+    s32 temp;
+    f32* p;
+
+    temp = func_800BABB8(0, arg0, NULL, 1.0f, (s32*)D_808013FC_chcrusherboulder);
+    p = (arg0[2] < -325.0f) ? D_8080143C_chcrusherboulder : D_80801450_chcrusherboulder;
+    func_800BABB8(temp, arg0, NULL, 1.0f, (s32*)p);
+}
 
 void func_808010EC_chcrusherboulder(void)
 {
     func_800BBCB8(D_80801464_chcrusherboulder, NULL, 1.0f, 3, D_80801470_chcrusherboulder);
 }
-
-extern s32 D_808014BC_chcrusherboulder[];
 
 void func_80801128_chcrusherboulder(s32 arg0, s32 arg1)
 {
