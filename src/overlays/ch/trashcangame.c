@@ -1,12 +1,96 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800000_chtrashcangame.s")
+typedef struct {
+    s32 unk0;
+    s32 pad4[3];
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+} ChTrashCanGameLocal;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800014_chtrashcangame.s")
+#define LOCAL(a) ((ChTrashCanGameLocal *)&(a)->actorData)
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800098_chtrashcangame.s")
+s32 func_80800014_chtrashcangame(Actor *arg0, s32 arg1);
+void func_80800098_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2);
+void _capod_entrypoint_3(u32);
+s32 func_800D3948();
+s32 _subaddiefind_entrypoint_5(s32, Actor **, s32, Actor *, f32, f32 (*)(f32 *, f32 *));
+f32 func_800EFC7C(f32 *, f32 *);
+s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+void _chdoormake_entrypoint_5(Actor*, f32);
+void _chdoormake_entrypoint_8(Actor*, u32);
+f32 func_80103EF4(Actor*);
+void _subaddiemulti_entrypoint_3(s32);
+s32 _gcstatusDll_entrypoint_11(void);
+void *character_getPlayerState(s32 arg0);
+void func_800946C4(void *, s32);
+u32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+f32 func_800C6920(f32[3], f32, f32, s32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void func_80102424(Actor*, s32);
+void character_getCoords(s32, f32[3]);
+f32 func_800F1DF4(f32[3], f32[3]);
+void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
+void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
+void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
+void _gcdialogcamera_entrypoint_8(void);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800144_chtrashcangame.s")
+void func_80800000_chtrashcangame(Actor *arg0) {
+    LOCAL(arg0)->unk0 = 0;
+    LOCAL(arg0)->unk18 = 0;
+    LOCAL(arg0)->unk14 = 0;
+    LOCAL(arg0)->unk10 = 0;
+}
+
+s32 func_80800014_chtrashcangame(Actor *arg0, s32 arg1) {
+    if (func_800D3948()) {
+        switch (arg1) {
+            case 0:
+                return LOCAL(arg0)->unk10;
+            case 1:
+                return LOCAL(arg0)->unk14;
+            case 2:
+                return LOCAL(arg0)->unk18;
+            case 3:
+                return LOCAL(arg0)->unk0;
+        }
+        return 0;
+    }
+    return LOCAL(arg0)->unk10;
+}
+
+void func_80800098_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    if (func_800D3948()) {
+        if ((s32)arg0->unk70_10 == 3) {
+            switch (arg1) {
+                case 0:
+                    LOCAL(arg0)->unk10 = arg2;
+                    break;
+                case 1:
+                    LOCAL(arg0)->unk14 = arg2;
+                    break;
+                case 2:
+                    LOCAL(arg0)->unk18 = arg2;
+                    break;
+                case 3:
+                    LOCAL(arg0)->unk0 = arg2;
+                    break;
+            }
+        }
+    } else if (arg0->unk70_10 == 8) {
+        LOCAL(arg0)->unk10 = arg2;
+    }
+}
+
+void func_80800144_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    func_80800098_chtrashcangame(arg0, arg1, func_80800014_chtrashcangame(arg0, arg1) + arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800180_chtrashcangame.s")
 
@@ -16,7 +100,12 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080093C_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800B64_chtrashcangame.s")
+s32 func_80800B64_chtrashcangame(Actor *arg0) {
+    Actor *sp28[50];
+    s32 pad;
+
+    return _subaddiefind_entrypoint_5(0x476, sp28, 0x32, arg0, 300.0f, func_800EFC7C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800BA8_chtrashcangame.s")
 
@@ -24,13 +113,40 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801558_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808016B4_chtrashcangame.s")
+void func_808016B4_chtrashcangame(Actor *arg0, Unk80132ED0 *arg1, s32 arg2, s32 arg3) {
+    switch (arg0->unk74_7) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x2A, 0x10);
+        case 1:
+            arg0->unk74_7 = 2;
+        case 2:
+            _capod_entrypoint_6(arg1, arg2, arg3);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801740_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808017F0_chtrashcangame.s")
+void func_808017F0_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->unk74_7) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x2A, 0x10);
+        case 2:
+            _capod_entrypoint_8(1);
+            arg0->unk74_7 = 1;
+            _gcdialogcamera_entrypoint_6(arg0->unk0);
+            _gcdialogcamera_entrypoint_8();
+            _capod_entrypoint_7(2, 1);
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x6A);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080189C_chtrashcangame.s")
+void func_8080189C_chtrashcangame(Actor *arg0) {
+    if (arg0->unk74_7) {
+        _capod_entrypoint_3(0);
+        arg0->unk74_7 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808018E4_chtrashcangame.s")
 
@@ -41,7 +157,14 @@ ActorData* chtrashcangame_entrypoint_0()
 {
     return &D_808031B4_chtrashcangame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801CF0_chtrashcangame.s")
+void func_80801CF0_chtrashcangame(Actor *arg0) {
+    s32 i;
+
+    _subaddiemulti_entrypoint_3(1);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        func_800946C4(character_getPlayerState(i), 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801D54_chtrashcangame.s")
 
@@ -54,7 +177,16 @@ ActorData* chtrashcangame_entrypoint_1()
 {
     return &D_808031FC_chtrashcangame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808021BC_chtrashcangame.s")
+void func_808021BC_chtrashcangame(Actor *arg0) {
+    f32 sp2C[3];
+
+    arg0->position[1] = func_800C6920(arg0->position, 1000.0f, -1000.0f, 0);
+    ml_vec3f_copy((f32 *)arg0->actorData, arg0->position);
+    func_80102424(arg0, 1);
+    arg0->unk58 = 0.0f;
+    character_getCoords(character_getActiveIndex(), sp2C);
+    arg0->rotation[1] = func_800F1DF4(arg0->position, sp2C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080223C_chtrashcangame.s")
 
@@ -65,14 +197,26 @@ ActorData* chtrashcangame_entrypoint_2()
 {
     return &D_808033A0_chtrashcangame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80802C40_chtrashcangame.s")
+void func_80802C40_chtrashcangame(Actor *arg0) {
+    f32 sp1C[3];
+
+    if (character_includedInTransformMask(character_getActiveIndex(), 0x400)) {
+        ml_vec3f_assign_value(sp1C, arg0->position[0], 1300.0f, arg0->position[2]);
+        sp1C[1] += 150.0f;
+        _sudeflect_entrypoint_0(sp1C, 0.0f, 200.0f, 2);
+    }
+}
 
 extern ActorData D_808033E8_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_3()
 {
     return &D_808033E8_chtrashcangame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80802CC0_chtrashcangame.s")
+void func_80802CC0_chtrashcangame(Actor *arg0) {
+    _chdoormake_entrypoint_3(arg0, arg0->rotation[1], 90.0f, func_80103EF4(arg0), 0x802, 0);
+    _chdoormake_entrypoint_8(arg0, 2);
+    _chdoormake_entrypoint_5(arg0, 2.0f);
+}
 
 extern ActorData D_80803430_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_4()
