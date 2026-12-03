@@ -36,7 +36,6 @@ s32 _suchase_entrypoint_1(Actor*);
 s32 _subaddiejoy_entrypoint_7(Actor*, s32);
 s16 func_80800BC0_chnewshovel(Actor*);
 s32 func_80800A50_chnewshovel(Actor*);
-s32 func_80800A50_chnewshovel(Actor*);
 void func_800F2EA0(u8*, u8*);
 void func_800BAB60(s32, void*);
 extern ActorData D_80801074_chnewshovel;
