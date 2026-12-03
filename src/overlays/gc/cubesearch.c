@@ -1,12 +1,64 @@
 #include "gc/cubesearch.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_0.s")
+s32 func_80800590_gccubesearch(f32*, s32, s32, f32 (*)(f32*, f32*));
+s32 gccubesearch_entrypoint_7(s32*, s32*, s32);
+s32 gccubesearch_entrypoint_2(s32, s32*);
+s16* gccubesearch_entrypoint_14(s32, s32*);
+void func_800EB880(s32*, s32, u32);
+void func_800EB8C0(s32);
+void func_800EBB30(s32*, s32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_1.s")
+Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
+{
+    s32 sp1C[3];
 
+    if (arg1 != NULL) {
+        sp1C[0] = arg1->position[0];
+        sp1C[1] = arg1->position[1];
+        sp1C[2] = arg1->position[2];
+    }
+    return (Prop*)gccubesearch_entrypoint_14(arg0, (arg1 == NULL) ? NULL : sp1C);
+}
+
+s16* gccubesearch_entrypoint_1(s32 arg0, f32* arg1)
+{
+    s32 sp1C[3];
+
+    sp1C[0] = arg1[0];
+    sp1C[1] = arg1[1];
+    sp1C[2] = arg1[2];
+    return gccubesearch_entrypoint_14(arg0, sp1C);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_2.s")
+#else
+// NONMATCHING: return block order swapped and pointer copied to $v1 (register/order only)
+s32 gccubesearch_entrypoint_2(s32 arg0, s32* arg1)
+{
+    s16* v0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_3.s")
+    v0 = gccubesearch_entrypoint_14(arg0, 0);
+    if (v0 == NULL) {
+        return 0;
+    }
+    arg1[0] = v0[0];
+    arg1[1] = v0[1];
+    arg1[2] = v0[2];
+    return 1;
+}
+#endif
+
+s32 gccubesearch_entrypoint_3(s32 arg0, f32* arg1)
+{
+    s32 sp1C[3];
+
+    if (gccubesearch_entrypoint_2(arg0, sp1C) == 0) {
+        return 0;
+    }
+    ml_vec3i_to_vec3f(arg1, sp1C);
+    return 1;
+}
 
 s32 func_80800160_gccubesearch(s32 arg0, s32 arg1, s32 arg2)
 {
@@ -15,7 +67,10 @@ s32 func_80800160_gccubesearch(s32 arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_5.s")
+void gccubesearch_entrypoint_5(s32 arg0, s32 arg1)
+{
+    gccubesearch_entrypoint_4(arg0, arg1, 0);
+}
 
 void gccubesearch_entrypoint_6(s32 arg0,s32 arg1)
 {
@@ -26,23 +81,64 @@ void gccubesearch_entrypoint_6(s32 arg0,s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_9.s")
+s32 gccubesearch_entrypoint_9(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 sp18[2];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_10.s")
+    sp18[0] = arg0;
+    sp18[1] = -1;
+    return gccubesearch_entrypoint_7(sp18, arg1, arg2);
+}
+
+extern Prop* B_80800EB0_gccubesearch[0x28];
+
+s32 gccubesearch_entrypoint_10(s32 arg0, s32 arg1)
+{
+    s32 i;
+    s32 ret;
+    Prop** props;
+
+    props = B_80800EB0_gccubesearch;
+    i = gccubesearch_entrypoint_9(arg0, (s32*)props, 0x28) - 1;
+    ret = 0;
+    for (; i >= 0; i--) {
+        if (((*(u32*)((u8*)props[i] + 0x10)) >> 21) < arg1) {
+            ret++;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_11.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/func_80800590_gccubesearch.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_12.s")
+s32 gccubesearch_entrypoint_12(f32* arg0, s32 arg1, s32 arg2)
+{
+    return func_80800590_gccubesearch(arg0, arg1, arg2, ml_vec3f_distance_sq);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_13.s")
+s32 gccubesearch_entrypoint_13(f32* arg0, s32 arg1, s32 arg2)
+{
+    return func_80800590_gccubesearch(arg0, arg1, arg2, func_800EFC7C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_14.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_16.s")
+void gccubesearch_entrypoint_16(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    s16* start;
+    s16* end;
+
+    func_800EB880((s32*)arg0, arg3, arg4);
+    func_800BE52C((s32*)&start, (s32*)&end);
+    for (; start < end; start += 4) {
+        func_800EB8C0((s32*)start);
+    }
+    func_800EBB30((s32*)arg1, (s32*)arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_17.s")
 
