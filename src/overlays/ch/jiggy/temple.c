@@ -1,5 +1,18 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x1C];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 pad25[3];
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x3E];
+    /* 0x72 */ u16 unk72;
+} TempleData;
+
 extern ActorData D_808008C8_chjiggytemple;
 ActorData* chjiggytemple_entrypoint_0()
 {
@@ -114,7 +127,90 @@ void func_8080047C_chjiggytemple(Actor* arg0)
     *(u8*)((u8*)arg0 + 0x24) = (u8)_subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x24), arg0->position, 1, &D_808009D0_chjiggytemple, 0);
 }
 
+extern f32 time_getDelta(void);
+extern void ml_vec3f_sum(f32*, f32*, f32*);
+extern s32 func_800B53A4(s32);
+extern void func_800B5534(s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern void func_800BA22C(s32, s32);
+extern s32 func_800E15CC(s32, f32, f32);
+extern void func_800E13F0(s32, f32);
+extern f32 func_800F3780(f32, s32*, s32);
+extern void func_80018820(s32, f32, f32);
+extern void _capod_entrypoint_14(void);
+extern s32 _sujiggy_entrypoint_0();
+extern void _sujiggy_entrypoint_15(s32, s32);
+extern s32 D_808009E0_chjiggytemple;
+extern s32 D_80800A24_chjiggytemple;
+extern s32 D_80800A30_chjiggytemple;
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void actor_mark_delete(Actor*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_808004D8_chjiggytemple.s")
+#else
+// NONMATCHING: frame 8 bytes too big / stack slot offsets differ; all instructions identical
+void func_808004D8_chjiggytemple(Actor* arg0)
+{
+    TempleData* data;
+    s32 sp40;
+    f32 sp34[3];
+    s32 var_a0;
+    f32 delta;
+
+    data = (TempleData*)arg0;
+    delta = time_getDelta();
+    sp40 = 0;
+    if (data->unk20 < 1.0f)
+    {
+        data->unk20 = data->unk20 + delta * data->unk28;
+        if (data->unk20 >= 1.0f)
+        {
+            data->unk20 = 1.0f;
+            sp40 = 1;
+        }
+    }
+    var_a0 = data->unk2C;
+    if (var_a0 == 0)
+    {
+        ml_vec3f_sum(sp34, arg0->position, &D_80800A24_chjiggytemple);
+        data->unk2C = func_800B53A4(0x32);
+        func_800B5534(data->unk2C);
+        data->unk2C = func_800BABB8(data->unk2C, arg0->position, sp34, 1.0f, &D_808009E0_chjiggytemple);
+        var_a0 = data->unk2C;
+    }
+    func_800BA22C(var_a0, 4);
+    if (_glcutDll_entrypoint_19(0x67) != 0)
+    {
+        if (data->unk30 == 0)
+        {
+            data->unk30 = func_800E15CC(0, 0, 1.0f) + 1;
+        }
+        func_800E13F0(data->unk30 - 1, 10.0f);
+    }
+    switch (((u32)data->unk72 >> 10))
+    {
+    case 1:
+        if (_glcutDll_entrypoint_19(0x67) != 0)
+        {
+            func_80018820(0, 0.75f, 0.5f);
+            func_8080047C_chjiggytemple(arg0);
+            return;
+        }
+        return;
+    case 2:
+        data->unk1C = func_800F3780(data->unk20, &D_80800A30_chjiggytemple, 4);
+        if (sp40 != 0)
+        {
+            _capod_entrypoint_14();
+            _sujiggy_entrypoint_15(_sujiggy_entrypoint_0() - 1, 0);
+        }
+        func_8080047C_chjiggytemple(arg0);
+        break;
+    }
+}
+#endif
 
 extern void func_800E3A58(Vec3f*);
 extern void func_800E3980(f32*);
@@ -156,14 +252,6 @@ extern void func_800B5450(s32);
 extern void func_800E1720(s32);
 extern s8 _subaddieaudioloop_entrypoint_3(u8);
 
-typedef struct {
-    /* 0x00 */ u8 pad0[0x24];
-    /* 0x24 */ u8 unk24;
-    /* 0x25 */ u8 pad25[7];
-    /* 0x2C */ s32 unk2C;
-    /* 0x30 */ s32 unk30;
-} TempleData;
-
 void func_80800784_chjiggytemple(Actor* arg0)
 {
     TempleData* data;
@@ -190,10 +278,6 @@ void func_80800784_chjiggytemple(Actor* arg0)
         data->unk24 = _subaddieaudioloop_entrypoint_3(temp_a0);
     }
 }
-
-extern s32 _glcutDll_entrypoint_19(u32);
-extern void actor_mark_delete(Actor*);
-extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 
 s32 func_808007F4_chjiggytemple(Actor* arg0, s32 arg1, s32 arg2)
 {
