@@ -1,4 +1,67 @@
 #include "common.h"
+#include "ba/assets.h"
+
+/* prototypes for the functions and data symbols this file needs */
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
+s32 func_8001211C(void);
+void func_800BA3FC(s32, AssetId);
+void func_800BA22C(s32, s32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32 *);
+void func_800C8E84(s32, u32 *);
+void func_800C8E54(s32, f32, f32);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+void func_80101870(Actor *, void *);
+void func_80101970(Actor *);
+f32 *func_801027F4(Actor *);
+s32 _subaddiefade_entrypoint_0(Actor *);
+void func_800DF830(s32);
+void func_800DF410(s32);
+void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
+void *asset_load(s32);
+s32 func_800B53A4(s32);
+f32 rand_fBounded(f32, f32);
+void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
+f32 time_getDelta(void);
+s32 _subaddiejoy_entrypoint_6(Actor *, s32);
+s32 func_8010C9B0(f32 *, u32);
+void func_80102424(Actor *, s32);
+s32 func_80101E14(Actor *, f32);
+s32 func_80101DDC(Actor *);
+void func_80108B04(Actor *, u32);
+Actor *func_801084B0(s32, Actor **);
+void func_8010D254(f32 *);
+f32 func_80103EAC(Actor *);
+f32 func_800EFB8C(f32 *, f32 *);
+f32 ml_max_f(f32, f32);
+f32 func_80102D78(Actor *, f32 *);
+f32 sqrtf(f32);
+void func_800EEC30(f32 *, f32, f32, f32);
+void _subaddiefade_entrypoint_9(Actor *, s32 *);
+void _subaddiefade_entrypoint_11(Actor *, s32 *);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+s32 func_8010B990(Actor *, s32);
+s32 func_800E1610(s32, f32, f32, f32 *);
+void func_80018820(s32, f32, f32);
+s32 func_8010CEF8(f32 *, s32);
+void func_80090494(s32, s32);
+s32 func_800BFA1C(f32 *);
+void func_800F7A7C(s32, s32, s32, s32, f32 *);
+s32 func_80107070(Actor *, s32);
+void actor_mark_delete(Actor *);
+u32 character_getActiveIndex(void);
+
+extern s32 D_80800A80_chtntbox[];
+extern s32 D_80800A3C_chtntbox[];
+extern s32 D_808008D0_chtntbox[];
+extern s32 D_808008F4_chtntbox[];
+extern s32 D_80800A18_chtntbox[];
+extern s32 D_80800938_chtntbox[];
+extern s32 D_80800A78_chtntbox[];
+extern s32 D_80800AC8_chtntbox[];
 
 extern ActorData D_80800988_chtntbox;
 ActorData* chtntbox_entrypoint_0()
@@ -46,6 +109,15 @@ s32 func_808002FC_chtntbox(Actor *arg0, s32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800624_chtntbox.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_808007B0_chtntbox.s")
+void func_808007B0_chtntbox(Actor *arg0)
+{
+    s32 handle;
+    s32 sound;
+
+    handle = func_800BABB8(0, arg0->position, NULL, 1.4f, D_80800A80_chtntbox);
+    sound = (func_8001211C() & 1) ? 0x9E3 : 0x9E2;
+    func_800BA3FC(handle, sound);
+    func_800BA22C(handle, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800824_chtntbox.s")
