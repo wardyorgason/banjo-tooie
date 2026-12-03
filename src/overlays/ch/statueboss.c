@@ -300,7 +300,44 @@ void func_808020EC_chstatueboss(Actor* arg0)
     *(u32*)(mem + 0x8C) = (u32)actor->unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802144_chstatueboss.s")
+void func_80100120(Actor*);
+void _sucoaster_entrypoint_4(Actor*);
+
+typedef struct {
+    f32 pos[3];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+} Unk80802144_chstatueboss;
+
+void func_80802144_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 n;
+    s32 i;
+    Actor* actor;
+
+    n = 1;
+    switch (arg0->unk70_10) {
+    case 0xD:
+        n = 2;
+        break;
+    case 0x11:
+        n = 3;
+        break;
+    case 0x15:
+        n = 4;
+        break;
+    }
+    for (i = 0; i < n; i++) {
+        actor = func_80108528(0x112, ((Unk80802144_chstatueboss*)(mem + 0x10C))[i].pos,
+                              (s32)((Unk80802144_chstatueboss*)(mem + 0x10C))[i].unk10, &arg0);
+        _chappearfx_entrypoint_1(actor, 0x2A, 0, 0.6f);
+        func_80100120(actor);
+        _sucoaster_entrypoint_4(actor);
+        actor->unk74_17 = 0;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802268_chstatueboss.s")
