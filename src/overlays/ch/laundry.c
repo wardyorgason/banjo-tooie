@@ -31,7 +31,64 @@ typedef struct {
     /* 0x18 */ f32 unk18;
 } ChLaundryMem;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_80800058_chlaundry.s")
+#else
+// NONMATCHING: the hit test branches on the flag (v1) instead of hit (v0); flag in t0, temp numbering
+typedef struct {
+    /* 0x00 */ u8 pad0[0xA];
+    /* 0x0A */ u8 unkA_3 : 5;
+    /* 0x0A */ u8 unkA_0 : 3;
+} ChLaundryUnk;
+
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern s32 func_800B5BE4(s32);
+extern f32 time_getDelta(void);
+extern s32 func_800EC3E8(Unk80132ED0*);
+extern s32 func_800AF5A0(s32);
+extern f32 ml_remainder_f(f32, f32);
+extern s32 func_800CD820(Unk80132ED0*, f32*, f32*, f32);
+extern s32 actor_enableCollision(Actor*);
+extern s32 actor_disableCollision(Actor*);
+extern void _glhittableDll_entrypoint_1(Unk80132ED0*, s32);
+extern s32 func_8010B990(Actor*, s32);
+extern void func_8010AA78(f32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern s32 D_80800488_chlaundry;
+
+void func_80800058_chlaundry(Actor* arg0, f32 arg1)
+{
+    f32 t;
+    s32 hit;
+    s32 flag;
+    s32 r;
+    ChLaundryMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk4 < 2.5f) {
+        func_800BABB8(func_800B5BE4(0x19), arg0->position, 0, 1.0f, &D_80800488_chlaundry);
+    }
+    t = time_getDelta() * 24.0f + mem->unk18;
+    mem->unk18 = ml_remainder_f(t, (f32)func_800AF5A0(func_800EC3E8(arg0->unk0)));
+    ((ChLaundryUnk*)arg0->unk0->unk0)->unkA_3 = (s32)mem->unk18;
+    *(s16*)&arg0->unk0->unk20 = 0;
+    actor_enableCollision(arg0);
+    hit = func_800CD820(arg0->unk0, mem->unkC, arg0->position, 40.0f);
+    flag = 0 != hit;
+    if (hit != 0) {
+        _glhittableDll_entrypoint_1(arg0->unk0, hit);
+    }
+    actor_disableCollision(arg0);
+    ml_vec3f_copy(mem->unkC, arg0->position);
+    r = func_8010B990(arg0, 0x100004);
+    if (r == 0x20) {
+        func_8010AA78(arg0->position);
+    }
+    if (flag || r == 0x20 || func_8080000C_chlaundry(arg0) * 4.0f < mem->unk4) {
+        mem->unk1 = 1;
+    }
+}
+#endif
 
 extern f32 time_getDelta(void);
 extern void func_80800058_chlaundry(Actor*, f32);
