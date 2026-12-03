@@ -46,7 +46,14 @@ void func_80800000_chrainbow(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800440_chrainbow.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_808005E0_chrainbow.s")
+void func_808005E0_chrainbow(f32* arg0, s32 arg1)
+{
+    s32 handle;
+
+    handle = func_800B53A4(1);
+    func_800BA3FC(handle, arg1 + 0x9DF);
+    func_800BABB8(handle, arg0, NULL, 1.0f, D_80800FD0_chrainbow);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_8080063C_chrainbow.s")
 
