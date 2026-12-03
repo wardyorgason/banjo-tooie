@@ -16,7 +16,7 @@ extern s16 func_800B4374(void *arg0);
 extern void func_808000AC_gcboundDll(void *arg0, void *arg1, void *arg2);
 extern void func_80800280_gcboundDll(void *arg0, void *arg1, void *arg2);
 extern void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2);
-extern void *func_80800CA8_gcboundDll(s32 arg0, void *arg1, s32 arg2, s32 *arg3);
+extern void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3);
 extern void func_80800D40_gcboundDll(void *arg0);
 extern void func_80800EBC_gcboundDll(void *arg0, void *arg1);
 
@@ -146,7 +146,38 @@ void gcboundDll_entrypoint_7(void *arg0)
     func_80800F6C_gcboundDll(arg0, (u8 *)arg0 + 0x10, (u8 *)arg0 + 0x14);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800CA8_gcboundDll.s")
+#else
+// NONMATCHING: register allocation only (a1 vs t0 for the loop pointer) and two branch-likely forms
+void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3)
+{
+    u8 *ret;
+    s32 v;
+    u8 *end;
+    u8 *p;
+
+    ret = NULL;
+    if (arg1 == NULL || arg2 == *arg3) {
+        return NULL;
+    }
+    end = arg1 + arg0 * 0x1C;
+    for (p = arg1; p < end; p += 0x1C) {
+        v = *(s16 *)(p + 0x18);
+        if (v < arg2) {
+            continue;
+        }
+        if (*arg3 == 0 || v < *arg3) {
+            *arg3 = v;
+            ret = p;
+        }
+        if (arg2 == *(s16 *)(p + 0x18)) {
+            return p;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800D40_gcboundDll.s")
 
