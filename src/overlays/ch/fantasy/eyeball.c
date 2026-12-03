@@ -16,6 +16,12 @@ extern s32 collectable_isCollected(s32, s32);
 extern void* _subaddielink_entrypoint_4();
 extern void func_80801740_chfantasyeyeball(Actor*, f32*);
 extern void func_8010C964();
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+extern void func_800EEC30(f32[], f32, f32, f32);
+extern void ml_vec3f_add(f32[], f32[]);
+extern void ml_vec3f_assign_value(f32[], f32, f32, f32);
+extern void func_800A516C(f32[], f32[], f32[]);
+extern void func_800E39D8();
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
 
@@ -45,7 +51,23 @@ void func_80800F78_chfantasyeyeball(Actor* arg0, Actor* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808010B0_chfantasyeyeball.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808011D0_chfantasyeyeball.s")
+#else
+// NONMATCHING: constant 500.0f and the spilled arg3 land in f4/f6 the other way round
+void func_808011D0_chfantasyeyeball(Actor* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    func_800EEC30(sp30, arg1, arg2, arg3 * 500.0f + 2000.0f);
+    ml_vec3f_add(sp30, arg0->position);
+    ml_vec3f_assign_value(sp24, arg0->position[0], arg0->position[1] + arg0->scale * 224.0f, arg0->position[2]);
+    func_800A516C(sp3C, sp24, sp30);
+    func_800E39D8(sp30, sp3C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801290_chfantasyeyeball.s")
 
