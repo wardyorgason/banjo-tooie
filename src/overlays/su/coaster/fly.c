@@ -142,7 +142,37 @@ void func_8080181C_sucoasterfly(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808018BC_sucoasterfly.s")
 
+f32 func_80801E5C_sucoasterfly(Actor *);
+void func_808018BC_sucoasterfly(Actor *);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+f32 ml_clamp_f(f32, f32, f32);
+s32 func_8010B990(Actor *, s32);
+void func_80102924(Actor *, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808019A0_sucoasterfly.s")
+#else
+// NONMATCHING: only the two constant loads' schedule differs (lui/ori pairs swapped around sll)
+void func_808019A0_sucoasterfly(Actor *arg0)
+{
+    f32 sp24;
+    s32 sp20;
+
+    sp24 = func_80801E5C_sucoasterfly(arg0);
+    if (arg0->unk64_29) {
+        sp20 = 0x404027;
+    } else {
+        sp20 = 0x504327;
+    }
+    func_808018BC_sucoasterfly(arg0);
+    ml_vec3f_getVecFromYaw((f32 *)((u8 *)arg0 + 0x28), *(f32 *)((u8 *)arg0 + 0x48), *(f32 *)((u8 *)arg0 + 0x24));
+    *(f32 *)((u8 *)arg0 + 0x2C) = ml_clamp_f(sp24 - arg0->position[1], -300.0f, 300.0f);
+    if ((func_8010B990(arg0, sp20) & 0x24) && !arg0->unk64_29) {
+        func_80102924(arg0, arg0->rotation[1] + 180.0f);
+        func_808014AC_sucoasterfly(arg0, 2);
+    }
+}
+#endif
 
 void func_80801A80_sucoasterfly(Actor *arg0)
 {
