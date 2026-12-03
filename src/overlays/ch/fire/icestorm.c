@@ -5,6 +5,8 @@ s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 void func_80101FDC(Actor*, u32);
 void func_80108B04(Actor*, u32);
+s32 func_800A9C98();
+f32 rand_fBounded(f32, f32);
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -29,7 +31,33 @@ void func_80800360_chfireicestorm(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_8080048C_chfireicestorm.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800558_chfireicestorm.s")
+#else
+// NONMATCHING: only instruction scheduling differs around the rand_fBounded call
+void func_80800558_chfireicestorm(Actor* arg0, s32 arg1)
+{
+    s32 sp24;
+
+    sp24 = 0;
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+        case 3:
+            if (func_800A9C98()) {
+                arg0->unk58 = 5.0f;
+            } else {
+                arg0->unk58 = 30.0f;
+            }
+            break;
+        case 4:
+            arg0->unk58 = 15.0f;
+            sp24 = 1;
+            *(f32 *)&arg0->actorData[3] = rand_fBounded(3.0f, 4.0f);
+            break;
+    }
+    flag_setValue(0x9FB, sp24);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800608_chfireicestorm.s")
 
