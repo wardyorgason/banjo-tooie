@@ -104,7 +104,25 @@ s32 func_800BD97C(s32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDAD4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDB9C.s")
+#else
+// NONMATCHING: t6/t7 swapped between the base pointer load and the index shift
+s32 func_800BDB9C(s32 arg0)
+{
+    Cube_1E96E60* ret;
+
+    if (arg0 < 0)
+    {
+        ret = (Cube_1E96E60*)D_80128444;
+    }
+    else
+    {
+        ret = &((Cube_1E96E60*)D_80128410[0])[arg0];
+    }
+    return (s32)ret;
+}
+#endif
 
 void func_800BDBC4(s32* arg0)
 {
@@ -198,4 +216,11 @@ void func_800BE58C(s32* arg0, s32* arg1)
     ml_vec3i_copy(arg1, D_8012842C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE5C4.s")
+void* func_800BE5C4(Cube_1E96E60* arg0)
+{
+    if (arg0 == (Cube_1E96E60*)(D_80128410 + 0xD))
+    {
+        return &D_8012844E;
+    }
+    return &((u8*)D_80128410[17])[arg0 - (Cube_1E96E60*)D_80128410[0]];
+}
