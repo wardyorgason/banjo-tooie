@@ -1,11 +1,108 @@
 #include "common.h"
 
 extern ActorData D_808008D8_chanemone;
+extern ActorData D_80800964_chanemone;
+extern u8 D_80800920_chanemone[];
+extern u8 D_80800934_chanemone[];
+extern u8 D_80800944_chanemone[];
+extern u8 D_80800954_chanemone[];
+
 ActorData* chanemone_entrypoint_0()
 {
     return &D_808008D8_chanemone;
 }
+
+void func_8080000C_chanemone(Actor*);
+void func_80800260_chanemone(Actor*);
+s32 func_808002E8_chanemone(Actor*, s32, s32);
+void func_808003A8_chanemone(Actor*);
+void func_808005A0_chanemone(Actor*, s32);
+void func_80800648_chanemone(Actor*);
+ActorData* chanemone_entrypoint_1(void);
+
+s32 func_8010D23C();
+void func_8010D254(f32*);
+u32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+void _sudeflect_entrypoint_1(f32*, f32, f32, f32, s32);
+void _subaddieaudioloop_entrypoint_5(Actor*, s32, s32, s32, s32*);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 func_80101DDC(Actor*);
+void func_80102424(Actor*, s32);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+s32 actor_enableCollision(Actor*);
+s32 actor_disableCollision(Actor*);
+void func_80102FDC(Actor*, f32);
+f32 time_getDelta(void);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+void ml_vec3f_copy(f32*, f32*);
+void ml_translateAngleDist(f32*, f32, f32);
+void func_800F18FC(f32*, f32*, f32*);
+s32 timer_reachedZero(f32*);
+f32 ml_absNormalizeAngle_f(f32);
+f32 ml_clamp_f(f32, f32, f32);
+f32 func_800F1FF0(f32, f32, f32, f32, f32);
+f32 rand_fBounded(f32, f32);
+s32 _subaddiesect_entrypoint_1(Actor*);
+void _subaddiesect_entrypoint_2(Actor*, s32, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+void _subaddiecustomhits_entrypoint_0(Actor*, void*);
+s32 func_8010262C(Unk80132ED0*, s32);
+void func_800E0AFC(void*, u8, f32, f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_8080000C_chanemone.s")
+#else
+// NONMATCHING: frame 8 too large / locals 4 bytes off, float in .rodata not R_808008A0_chanemone
+void func_8080000C_chanemone(Actor* arg0) {
+    f32* pos;
+    s32 sp34;
+    s32 sp30;
+
+    sp34 = 4;
+    sp30 = ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 3;
+    func_808003A8_chanemone(arg0);
+    if (func_8010D23C()) {
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 1) {
+            sp34 = 0x1E;
+        }
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x400)) {
+            sp34 |= 2;
+        }
+    }
+    pos = arg0->position;
+    if (sp30) {
+        _sudeflect_entrypoint_1(pos, arg0->scale * 850.0f, 0.0f, arg0->scale * 600.0f, sp34);
+        _sudeflect_entrypoint_0(pos, arg0->scale * 800.0f, arg0->scale * 600.0f, sp34);
+    } else {
+        _sudeflect_entrypoint_0(pos, arg0->scale * 250.0f, arg0->scale * 700.0f, sp34);
+    }
+    _subaddieaudioloop_entrypoint_5(arg0, (s32)pos, ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 1, 0x7D0, (s32*)D_80800920_chanemone);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+        case 2:
+            _subaddieaudioquick_entrypoint_3(arg0, pos, (u32*)D_80800934_chanemone, 0.2f);
+            if (func_80101DDC(arg0)) {
+                func_80102424(arg0, 3);
+                arg0->unk58 = 6.0f;
+            }
+            break;
+        case 3:
+            if (timer_reachedZero(&arg0->unk58)) {
+                func_80102424(arg0, 4);
+            }
+            break;
+        case 4:
+            _subaddieaudioquick_entrypoint_3(arg0, pos, (u32*)D_80800944_chanemone, 0.6f);
+            if (func_80101DDC(arg0)) {
+                func_80102424(arg0, 1);
+                _subaddieDll_entrypoint_4(arg0, 0);
+                actor_enableCollision(arg0);
+            }
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_80800260_chanemone.s")
 
