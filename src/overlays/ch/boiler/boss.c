@@ -46,6 +46,8 @@ extern void func_800EEBF0(f32*, f32*, f32);
 extern void ml_vec3f_add(f32[3], f32[3]);
 extern s32 D_80802E44_chboilerboss;
 extern s32 D_80802E6C_chboilerboss;
+extern s32 func_800C0638();
+extern void func_8080238C_chboilerboss(Actor*, s32, u32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -94,7 +96,26 @@ void func_80800E64_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808012C8_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808013C4_chboilerboss.s")
+void func_808013C4_chboilerboss(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (p[0x55] == 3) {
+        return;
+    }
+    if (*(f32*)(p + 0x48) != 0.0f) {
+        return;
+    }
+    if (func_800C0638() != 0) {
+        return;
+    }
+    func_80800F34_chboilerboss(arg0, 10);
+    if (p[0x54] != 0) {
+        return;
+    }
+    func_8080238C_chboilerboss(arg0, 0xF9C, 0);
+    p[0x54]++;
+}
 
 void func_80801464_chboilerboss(Actor* arg0, f32* arg1, f32 arg2)
 {
