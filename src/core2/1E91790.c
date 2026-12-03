@@ -7,6 +7,8 @@ extern u8 D_801282C6;
 extern s32 D_801282D0;
 
 s32 func_800D35D0(s32, s32);
+s32 func_800D3574(s32);
+s32 func_800D35BC(s32);
 
 typedef struct {
 	/* 0x0 */ void* ptr;
@@ -171,7 +173,42 @@ void graphics_drawChar(GraphicsBuffers* arg0, s32 coordX, s32 coordY, char charT
 
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8E28.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40 and stack slots 0x38/0x3C; register numbering; my zero-init of the two width locals adds 2 `move sN,zero`
+void func_800B8E28(GraphicsBuffers* arg0, s32 arg1, s32 arg2, char* arg3)
+{
+	s32 sp38 = 0;
+	s32 sp3C = 0;
+	s32 ret;
+
+	if (D_801282C0.unkC == 0) {
+		return;
+	}
+	if (D_801282C0.unk7 != 0) {
+		sp3C = (s32)(func_800D3574(D_801282C0.font) * D_801282C0.size);
+		D_801282C0.unk8 = 0;
+	} else {
+		sp38 = (s32)(func_800D35BC(D_801282C0.font) * D_801282C0.size);
+		D_801282C0.unk8 = 0;
+	}
+	while (*arg3 != 0) {
+		ret = func_800B81CC(arg0, arg1, arg2, *arg3);
+		arg3++;
+		if (D_801282C0.unk7 != 0 && D_801282C0.unk8 == 0) {
+			arg1 += ret / 2;
+			D_801282C0.unk8 = 1;
+		} else if (D_801282C0.unk7 == 0) {
+			arg1 += sp38;
+		} else if (ret != 0) {
+			arg1 += ret;
+		} else {
+			arg1 += sp3C;
+		}
+	}
+}
+#endif
 
 void func_800B8F88(GraphicsBuffers* arg0, s32 arg1, char* arg2)
 {
