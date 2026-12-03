@@ -1775,7 +1775,18 @@ BanjoStateId func_80808B24_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808B8C_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808C48_bsfirstp.s")
+void func_80808CAC_bsfirstp(PlayerState*, s32);
+void func_80808D80_bsfirstp(PlayerState*);
+
+void func_80808C48_bsfirstp(PlayerState* self)
+{
+    self->unk160.word = 0;
+    self->unk16C = 5.0f;
+    func_80808CAC_bsfirstp(self, 0);
+    func_80808D80_bsfirstp(self);
+    func_8008B304(baanim_getAnimCtrlPtr(self));
+    func_8008B304(func_8008D04C(self));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808CAC_bsfirstp.s")
 
