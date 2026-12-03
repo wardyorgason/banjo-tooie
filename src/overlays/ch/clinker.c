@@ -62,7 +62,18 @@ s32 func_808002B0_chclinker(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800304_chclinker.s")
+void func_80800304_chclinker(Actor* arg0, s32 arg1)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == 2) {
+        actor_disableCollision(arg0);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        mem->unk8 = 0;
+    }
+    func_80101FDC(arg0, arg1);
+}
 
 void func_80800368_chclinker(Actor* arg0, void* arg1)
 {
