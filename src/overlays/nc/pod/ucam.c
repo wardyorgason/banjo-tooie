@@ -129,7 +129,21 @@ s32 func_808001F0_ncpoducam(NcPodUCam *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800B74_ncpoducam.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800CB8_ncpoducam.s")
+s32 func_800A5800(s32);
+void _cadbfunc_entrypoint_16(s16 *);
+
+s32 func_80800CB8_ncpoducam(s16 arg0, s32 arg1)
+{
+    s32 count;
+
+    count = 0;
+    while (arg0 != -1) {
+        func_800A5800(arg0);
+        _cadbfunc_entrypoint_16(&arg0);
+        count++;
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800D28_ncpoducam.s")
 
