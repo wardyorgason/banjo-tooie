@@ -241,7 +241,16 @@ s32 func_80800A50_chnewshovel(Actor* arg0)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800B5C_chnewshovel.s")
+s32 func_80800B5C_chnewshovel(Actor* arg0)
+{
+    f32 sp1C[3];
+
+    if (func_80107B70(arg0, sp1C))
+    {
+        return ml_vec3f_distance_sq(arg0->position, sp1C) < 10000.0f;
+    }
+    return 0;
+}
 
 s16 func_80800BC0_chnewshovel(Actor* arg0)
 {
