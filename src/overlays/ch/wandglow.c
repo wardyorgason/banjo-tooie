@@ -46,7 +46,33 @@ void func_808000E8_chwandglow(Actor* arg0)
     ((void (*)(Unk80132ED0*, s32))arg0->actorData[6])(arg0->unk0, arg0->unk6C_0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_8080011C_chwandglow.s")
+void func_8080011C_chwandglow(Actor* arg0, s32 arg1)
+{
+    f32 f;
+
+    switch (arg1) {
+    case 2:
+        ((ChWandGlow*)arg0)->unk28 = 0.4f;
+        ((ChWandGlow*)arg0)->unk2C = 0.0f;
+        break;
+    case 3:
+        ((ChWandGlow*)arg0)->unk2C = 1.0f;
+        ((ChWandGlow*)arg0)->unk38 = 1.0f;
+        break;
+    case 4:
+        ((ChWandGlow*)arg0)->unk38 = 1.0f;
+        f = ml_map_f(((ChWandGlow*)arg0)->unk2C, 0.0f, 1.0f, 0.0f, 0.3f);
+        ((ChWandGlow*)arg0)->unk28 = f;
+        if (f == 0.0f) {
+            ((ChWandGlow*)arg0)->unk28 += 0.01f;
+        }
+        break;
+    case 5:
+        ((ChWandGlow*)arg0)->unk2C = 0.0f;
+        break;
+    }
+    arg0->unk70_10 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_80800218_chwandglow.s")
 
