@@ -330,4 +330,33 @@ void func_808006EC_scinfobar(GraphicsBuffers *gfx, InfoBar *this, s32 arg2, s32 
     _fxdialog_entrypoint_3(gfx, this->unk14 * this->unk8, this->unk1, 0xFF);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_24.s")
+typedef struct {
+    void (*fn)(GraphicsBuffers *, InfoBar *, s32, s32);
+    u8 pad4[8];
+} InfoBarUnkD54;
+
+extern InfoBarUnkD54 D_80800D54_scinfobar[];
+
+void scinfobar_entrypoint_24(GraphicsBuffers *gfx, InfoBar *this, s32 arg2, s32 arg3)
+{
+    s32 alpha;
+    void (*fn)(GraphicsBuffers *, InfoBar *, s32, s32);
+
+    func_808006EC_scinfobar(gfx, this, arg2, arg3);
+    if (this->unk0 != 0x64) {
+        fn = D_80800D54_scinfobar[this->unk1C].fn;
+        if (fn) {
+            fn(gfx, this, arg2, arg3);
+        }
+    }
+    if (this->unk2 && this->unk2 == this->unk0) {
+        alpha = this->unk14 * 255.0f;
+        if (this->unk2 == 0x65) {
+            alpha = 0xFF - alpha;
+        }
+        func_80800608_scinfobar(gfx, this->unk4, arg2, arg3, alpha, this->unk32);
+        func_80800608_scinfobar(gfx, this->unk6, arg2, arg3, 0xFF - alpha, 0);
+    } else {
+        func_80800608_scinfobar(gfx, this->unk4, arg2, arg3, 0xFF, this->unk32);
+    }
+}
