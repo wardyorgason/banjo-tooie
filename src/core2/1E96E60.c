@@ -58,7 +58,25 @@ void func_800BD600(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD860.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD948.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Cube_1E96E60;
+
+s32 func_800BD948(Cube_1E96E60* arg0)
+{
+    s32 ret;
+
+    if (arg0 == (Cube_1E96E60*)(D_80128410 + 0xD))
+    {
+        ret = -1;
+    }
+    else
+    {
+        ret = arg0 - (Cube_1E96E60*)D_80128410[0];
+    }
+    return ret;
+}
 
 s32 func_800BD97C(s32* arg0)
 {
