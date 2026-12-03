@@ -33,7 +33,54 @@ void cadbmgrDll_entrypoint_1(void *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808000F4_cadbmgrDll.s")
 
+/*
+ * Result of the best free slot: s32 (it is loaded from an s32 table when no
+ * slot is found, and no sign/zero extension follows the call).
+ */
+s32 func_808004C4_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2);
+s32 func_808003D8_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2);
+void func_80800528_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2);
+void func_808000F4_cadbmgrDll(s32 arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/cadbmgrDll_entrypoint_2.s")
+#else
+// NONMATCHING: frame 64 vs 48 and register choice (s0/s1 vs a3/s0); same loads/stores/constants
+s32 cadbmgrDll_entrypoint_2(u8 *arg0, s32 arg1, s32 arg2)
+{
+    s32 best;
+    s32 n;
+    s32 i;
+
+    if (arg0[arg2 * 2 + 0x3C] != 0) {
+        return 0;
+    }
+    best = func_808004C4_cadbmgrDll(arg0, arg1, arg2);
+    n = *(s32 *)(arg0 + 0x38);
+    i = 0;
+    if (n > 0) {
+        do {
+            i++;
+            if (arg1 == arg0[i * 2 + 0x3A]) {
+                u8 v = arg0[i * 2 + 0x3B];
+
+                if (v >= best) {
+                    arg0[i * 2 + 0x3B] = v + 1;
+                    n = *(s32 *)(arg0 + 0x38);
+                }
+            }
+        } while (i < n);
+    }
+    arg0[arg2 * 2 + 0x3C] = arg1;
+    arg0[arg2 * 2 + 0x3D] = best;
+    func_808003D8_cadbmgrDll(arg0, arg1, ((s32 *)arg0)[arg1 - 1] + 1);
+    if (best < ((s32 *)arg0)[arg1 - 1] - 1) {
+        func_80800528_cadbmgrDll(arg0, arg1, best);
+    }
+    func_808000F4_cadbmgrDll(arg2);
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808003D8_cadbmgrDll.s")
