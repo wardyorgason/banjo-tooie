@@ -23,7 +23,15 @@ void func_800D9624(f32 dst[4], f32 src[4]) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D965C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D97E8.s")
+#else
+// NONMATCHING: result accumulator in $v1 instead of $v0, plus a trailing move v0,v1
+s32 func_800D97E8(f32 arg0[4], f32 arg1[4]) {
+    return (arg0[0] == arg1[0]) && (arg0[1] == arg1[1]) && (arg0[2] == arg1[2])
+        && (arg0[3] == arg1[3]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D9888.s")
 
