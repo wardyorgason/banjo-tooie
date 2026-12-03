@@ -127,7 +127,7 @@ void func_80807F5C_bsfirstp(PlayerState*);
 void func_80807D70_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
-f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
+f32 func_808057C8_bsfirstp(f32*, f32, f32, f32, f32);
 void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
@@ -3166,7 +3166,34 @@ void func_80809A7C_bsfirstp(PlayerState* self)
         *(f32*)((u8*)temp + 0x234));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809AF8_bsfirstp.s")
+#else
+// NONMATCHING: stack slots + scheduling + 0.033333335f from .rodata instead of R_8080A5A0
+void func_80809AF8_bsfirstp(PlayerState* self, f32 arg1, f32 arg2, f32 arg3)
+{
+    u8* p;
+    f32 d;
+    f32* q;
+    f32 r;
+    f32 s;
+    f32 v;
+
+    p = (u8*)self->firstp;
+    d = func_800D9004() - 0.033333335f;
+    q = (f32*)(p + 0x24C);
+    r = func_808057C8_bsfirstp(q, arg1, arg3, 0.033333335f, arg2);
+    if (d != 0.0f) {
+        s = func_808057C8_bsfirstp(q, arg1, arg3, d, arg2);
+    } else {
+        s = 0.0f;
+    }
+    func_808052A4_bsfirstp(&s, (f32*)(p + 0x250));
+    v = ml_normalizeAngle_f(yaw_get(self) + (r + s));
+    yaw_setIdeal(self, v);
+    yaw_set(self, v);
+}
+#endif
 
 void bsfirstp_entrypoint_37(PlayerState* self)
 {
