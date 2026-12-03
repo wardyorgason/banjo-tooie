@@ -42,7 +42,47 @@ void chbounce_entrypoint_4(s32 arg0, s32* arg1) {
     chbounce_entrypoint_6(arg0, sp1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800078_chbounce.s")
+extern f32 rand_f(void);
+extern u32 _gclevel_entrypoint_3(u32);
+extern s32 cheat_isActive(u32);
+extern s32 func_800EA068(s32);
+extern s32 func_800DA9E4(s32, s32);
+
+s32 func_80800078_chbounce(void) {
+    f32 f;
+    u32 a;
+    u32 b;
+
+    f = rand_f();
+    a = _gclevel_entrypoint_3(0x10);
+    b = _gclevel_entrypoint_3(0x12);
+    if (cheat_isActive(9)) {
+        return 0x229;
+    }
+    if (func_800EA068(0x8000)) {
+        return 0x229;
+    }
+    if (a == 0 && b == 0) {
+        return 0x229;
+    }
+    if (a != 0) {
+        if (func_800DA9E4(0x31, 1) == 0) {
+            return 0x197;
+        }
+        if (f < 0.04998779297f) {
+            return 0x197;
+        }
+    }
+    if (b != 0) {
+        if (func_800DA9E4(0x30, 1) == 0) {
+            return 0x196;
+        }
+        if (f < 0.04998779297f) {
+            return 0x196;
+        }
+    }
+    return 0x229;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800190_chbounce.s")
 
