@@ -130,7 +130,38 @@ s32 func_80800610_chnewshovel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808006B0_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808007F8_chnewshovel.s")
+s32 func_808007F8_chnewshovel(Actor* arg0, s32 arg1)
+{
+    NewShovelMem* mem;
+    f32 temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1)
+    {
+        case 0:
+            ((NewShovelActor*)arg0)->unk24 = 0.0f;
+            ((NewShovelActor*)arg0)->unk2C = 0.0f;
+            break;
+        case 1:
+            temp = ((NewShovelActor*)arg0)->scale * 450.0f;
+            ml_vec3f_assign_value(&((NewShovelActor*)arg0)->unk28, 0, temp, 0);
+            ((NewShovelActor*)arg0)->unk34 = (-temp - temp) / 0.6f;
+            break;
+        case 2:
+            func_80800D18_chnewshovel(arg0);
+            func_80800CC4_chnewshovel(arg0);
+            ((NewShovelActor*)arg0)->unk24 = 0.0f;
+            ((NewShovelActor*)arg0)->unk2C = 0.0f;
+            break;
+        case 3:
+            temp = ((NewShovelActor*)arg0)->scale * 550.0f;
+            ml_vec3f_assign_value(&((NewShovelActor*)arg0)->unk28, 0, temp, 0);
+            ((NewShovelActor*)arg0)->unk34 = (-temp - temp) / 0.765f;
+            break;
+    }
+    mem->unkC = arg1;
+    return 1;
+}
 
 s32 func_80800930_chnewshovel(Actor* arg0)
 {
