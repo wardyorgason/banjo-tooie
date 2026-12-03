@@ -8,7 +8,32 @@ typedef struct {
     u8* unk44;
 } GcCubeDll;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_0.s")
+#else
+// NONMATCHING: frame 0x810 vs 0x808 (count at 0x34 vs 0x2C), addu operand order
+void _gspropsDll_entrypoint_0(s16*, s32*, s32*);
+void _gspropsDll_entrypoint_1(s32*, s32);
+
+void gccubeDll_entrypoint_0(GcCubeDll* arg0)
+{
+    s32 list[500];
+    s32 count;
+    s32 i;
+    u8* p;
+
+    for (i = 0; i < 500; i++) {
+        list[i] = 0;
+    }
+    count = 0;
+    p = arg0->unk0;
+    while (p < arg0->unk0 + arg0->unk24 * 8) {
+        _gspropsDll_entrypoint_0((s16*)p, list, &count);
+        p += 8;
+    }
+    _gspropsDll_entrypoint_1(list, count);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_808000B8_gccubeDll.s")
 
@@ -45,7 +70,16 @@ void gccubeDll_entrypoint_2(GcCubeDll* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_4.s")
+void func_80800230_gccubeDll(s32*, s32);
+void _gsmaker_entrypoint_16(void*, s32);
+void func_80800868_gccubeDll(s32, s32);
+
+void gccubeDll_entrypoint_4(s32 arg0, s32 arg1)
+{
+    func_80800230_gccubeDll((s32*)arg1, 0);
+    _gsmaker_entrypoint_16((void*)arg1, 1);
+    func_80800868_gccubeDll(arg0, arg1);
+}
 
 void func_800CE308();
 
