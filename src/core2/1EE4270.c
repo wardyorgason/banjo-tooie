@@ -18,6 +18,8 @@ s32 func_8010B330(Actor*, s32, s32, s32);
 f32 func_800EC708(Unk80132ED0*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 s32 func_8010AD4C(Actor*, f32*, s32, s32);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+s32 func_8010B71C(Actor*, s32, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
@@ -248,7 +250,30 @@ s32 func_8010B69C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
     return y == arg0->position[1];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B71C.s")
+s32 func_8010B71C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 sp34[3];
+    f32 y;
+    f32 dt;
+    s32 res;
+
+    y = func_8010C460(arg0);
+    dt = time_getDelta();
+    sp34[0] = arg0->position[0];
+    sp34[1] = arg0->position[1] + y;
+    sp34[2] = arg0->position[2];
+    arg0->position[1] += ((f32*)arg0->actorData)[5] * dt;
+    res = func_800BEF00(sp34, arg0->position, D_80136F40, arg0->unk14);
+    if (res != 0) {
+        ((f32*)arg0->actorData)[5] = 0.0f;
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, arg0->position, *(s32*)((u8*)res + 8));
+        }
+        return 1;
+    }
+    ((f32*)arg0->actorData)[5] -= ((f32*)arg0->actorData)[7] * dt;
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B800.s")
