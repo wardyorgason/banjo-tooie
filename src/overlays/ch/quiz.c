@@ -340,7 +340,16 @@ s32 func_80801784_chquiz(ChQuiz *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801B7C_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801C08_chquiz.s")
+s32 func_80801C08_chquiz(ChQuiz *arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 3; i != 7; i++) {
+        if (func_80801784_chquiz(arg0, i) >= arg1) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 Unk80132ED0 *func_80801C7C_chquiz(s32 arg0) {
     Actor *actor;
