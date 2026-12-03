@@ -13,7 +13,14 @@ ActorData* chbadshad_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080028C_chbadshad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_1.s")
+extern Actor* func_80800664_chbadshad(Actor*, f32*, f32);
+void chbadshad_entrypoint_1(Actor* arg0, f32* arg1, f32 arg2)
+{
+    Actor* a = func_80800664_chbadshad(arg0, arg1, arg2);
+    if (a != NULL) {
+        a->scale = arg2;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_2.s")
 
