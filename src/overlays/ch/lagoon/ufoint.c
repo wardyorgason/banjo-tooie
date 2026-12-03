@@ -19,7 +19,7 @@ void func_800C4104(s32, f32, s32, f32*, f32, f32);
 s32 func_800C8A98(void);
 void func_800C8CB8(s32, f32*);
 void func_8080000C_chlagoonufoint(Actor*, s32);
-s32 func_8080078C_chlagoonufoint(Actor*);
+s32 func_8080078C_chlagoonufoint(void);
 void func_80800E80_chlagoonufoint(Actor*, s32);
 void func_808012A4_chlagoonufoint(Actor*);
 
@@ -91,7 +91,10 @@ void func_80800744_chlagoonufoint(Actor* arg0)
     _subaddiedialog_entrypoint_7(arg0, (s32)((u8*)arg0 + 4), p);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080078C_chlagoonufoint.s")
+s32 func_8080078C_chlagoonufoint(void)
+{
+    return *(s32*)_subaddiefind_entrypoint_2(0x1C5, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808007B4_chlagoonufoint.s")
 
