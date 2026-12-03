@@ -154,7 +154,33 @@ void func_80802288_changlerboss(Actor *arg0)
         temp[0x12B] = 0;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808022C4_changlerboss.s")
+extern s32 func_80801C50_changlerboss(Actor *);
+extern void func_800D2498(s32, s32, s32);
+
+void func_808022C4_changlerboss(Actor *arg0)
+{
+    s32 state;
+    u8 *mem;
+    s32 val;
+
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    if (state == 0xB || state == 0xC) {
+        return;
+    }
+    if (state < 5) {
+        return;
+    }
+    if (state >= 0x19) {
+        return;
+    }
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s16 *)(mem + 0x92) == 0) {
+        val = func_80801C50_changlerboss(arg0);
+    } else {
+        val = *(s16 *)(mem + 0x96);
+    }
+    func_800D2498(0xFE, val, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802340_changlerboss.s")
 
