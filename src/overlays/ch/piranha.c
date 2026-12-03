@@ -61,7 +61,19 @@ void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801420_chpiranha.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801508_chpiranha.s")
+s32 func_8010C500(Actor *);
+s32 func_8010C9B0(f32 *, u32);
+
+void func_80801508_chpiranha(Actor *arg0)
+{
+    if (func_8010C500(arg0) != 0)
+    {
+        if (func_8010C9B0(arg0->position, 0x384) != 0)
+        {
+            func_80800218_chpiranha(arg0, 3);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080154C_chpiranha.s")
 
