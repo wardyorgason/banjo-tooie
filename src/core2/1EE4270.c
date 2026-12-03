@@ -28,7 +28,7 @@ s32 func_8010B990(Actor*, s32);
 s32 func_8010BB5C(Actor*, f32*, s32, s32);
 s32 func_8010BCC8(Actor*, f32*, s32, s32);
 s32 func_8010BDB0(Actor*, f32*, s32, s32);
-s32 func_8010BFA4(Actor*, f32*, s32, s32);
+s32 func_8010BFA4(Actor*, f32*, f32*, f32);
 s32 func_8010C100(Actor*, f32*, s32, s32);
 s32 func_800BF0E0(f32*, f32*, f32, f32*, s32, s32);
 
@@ -452,7 +452,34 @@ s32 func_8010BF4C(Actor* arg0, void* arg1, f32 arg2, s32 arg3, s32 arg4)
     func_8010B990(arg0, arg4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BFA4.s")
+#else
+// NONMATCHING: frame 88 vs 80 (one local too many), all slots +12, add.s operand order
+s32 func_8010BFA4(Actor* arg0, f32* arg1, f32* arg2, f32 arg3) {
+    f32 mag;
+    f32 tmp;
+    f32 sp34[3];
+    f32 sp40[3];
+    f32 ang;
+
+    ml_getdiff_vec3f(sp34, arg0, arg1);
+    if (func_800F1EA4(sp34, sp40) == 0) {
+        ml_vec3f_copy(arg0, arg1);
+        return 0;
+    }
+    tmp = arg1[1];
+    ang = func_800F1DF4(arg1, arg2);
+    sp40[1] = func_800F1DCC(sp40[0], ang);
+    ml_vec3f_copy(arg0, arg2);
+    ml_translateAngleDist(arg0, ang + 180.0f, arg3 + 2.0f);
+    ang = ml_normalizeAngle_f(ang + ((0.0f < sp40[1]) ? 90.0f : -90.0f));
+    mag = ml_vec3f_magnitude(sp34);
+    ml_translateAngleDist(arg0, ang, func_800138D0(func_800F1DCC(sp40[0], ang)) * mag);
+    ((f32*)arg0)[1] = tmp;
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C100.s")
 
