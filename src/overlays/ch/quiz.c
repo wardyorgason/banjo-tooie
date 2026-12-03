@@ -509,7 +509,21 @@ void func_808053BC_chquiz(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80805404_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80805878_chquiz.s")
+s32 _suquiz_entrypoint_17();
+void _suquiz_entrypoint_2();
+
+void func_80805878_chquiz(Actor *arg0) {
+    if (arg0->unk74_21) {
+        func_80800FBC_chquiz(arg0);
+        func_808008D4_chquiz(arg0);
+        if (actor_getAdditionalMem(arg0, 1)) {
+            _suexpression_entrypoint_8(arg0, 1);
+        }
+        if (_suquiz_entrypoint_17() == 0) {
+            _suquiz_entrypoint_2();
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808058F0_chquiz.s")
 
