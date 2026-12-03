@@ -211,7 +211,34 @@ void ncpod_entrypoint_19(NcPod *arg0, s32 arg1)
     arg0->unk10 = arg1;
 }
 
+void ncpod_entrypoint_12(NcPod *, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_20.s")
+#else
+// NONMATCHING: arg1 load uses t7 where the original uses a1
+s32 _ncpoducam_entrypoint_2(void *, s32, s32);
+void _ncpoducam_entrypoint_3(void *);
+void _ncpoducam_entrypoint_4(void *, s32);
+s32 func_8010FD88(s32);
+
+s32 ncpod_entrypoint_20(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    NcPod *pod;
+    void *cam;
+
+    pod = func_80110024();
+    ncpod_entrypoint_12(pod, 2);
+    cam = (void *)_ncpoducam_entrypoint_1(*(s16 *)((u8 *)pod + 2));
+    _ncpoducam_entrypoint_4(cam, arg3);
+    ncpod_entrypoint_19(pod, arg3);
+    if (arg1 != 0) {
+        _ncpoducam_entrypoint_3(cam);
+    }
+    _ncpoducam_entrypoint_2(cam, arg0, arg2);
+    func_8010FD88(arg0);
+    return 4;
+}
+#endif
 
 void ncpod_entrypoint_21(NcPod *arg0, s32 arg1, s32 arg2)
 {
