@@ -50,9 +50,14 @@ typedef struct {
 } Struct80124224;
 
 extern Struct80124224 D_80124224[];
+extern s16 D_801359C8;
+extern s32 D_80135A40;
+extern u8 D_80135A3C[];
+extern s32 D_80135A20[];
 
 void func_800FCFB0(s32, s32, void*, s32, f32);
 void func_800FDBB8(s32);
+s32 func_800FE7A8(s32);
 
 s32 func_800FEC28(s32);
 void func_800FE6F8(u32);
@@ -123,7 +128,23 @@ void func_800FE740(void) {
     D_801359E2 = _cothemedll_entrypoint_1(map);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE7A8.s")
+s32 func_800FE7A8(s32 arg0) {
+    s32 i;
+
+    if (arg0 == D_801359C8) {
+        return 1;
+    }
+    if (D_80135A40 > 0) {
+        for (i = 0; i != 3; i++) {
+            if (D_80135A3C[i] != 0) {
+                if (arg0 == D_80135A20[i]) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 void func_800FE820(f32 arg0) {
     D_801359C0.unk10 = 0xFF;
