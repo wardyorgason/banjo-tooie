@@ -1,6 +1,28 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800000_chmayafarmer.s")
+extern f32 D_8080124C_chmayafarmer[];
+extern void _gcdialogcamera_entrypoint_3(f32*, f32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern void _gcdialogcamera_entrypoint_5(f32*);
+extern void _gcdialogcamera_entrypoint_8(void);
+
+void func_80800000_chmayafarmer(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->unk6C_0) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 8, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->unk6C_0 = 2;
+        _gcdialogcamera_entrypoint_3(D_8080124C_chmayafarmer, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_808000B0_chmayafarmer(Actor* arg0, s32 arg1, s32 arg2, Unk80132ED0* arg3)
 {
