@@ -56,7 +56,41 @@ void func_80106A60()
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE0310/func_80106A98.s")
+#else
+// NONMATCHING: temp register numbering only (original skips t7 after the first srl, so every later temp is one higher)
+void func_80106A98(Actor *arg0, void *arg1) {
+    s32 sp24;
+
+    if (((LocalActor1EE0310 *)arg0)->unk78_6) {
+        if (((LocalActor1EE0310 *)arg0)->unk96 < 0) {
+            func_800DF660(3, ((LocalActor1EE0310 *)arg0)->unk78_6, 0, ((LocalActor1EE0310 *)arg0)->unk9B);
+            func_800DF720(func_80100AC4(((LocalActor1EE0310 *)arg0)->unk60));
+            return;
+        }
+        if (arg0->unk74_25) {
+            func_800DF660(2, ((LocalActor1EE0310 *)arg0)->unk78_6, 0, ((LocalActor1EE0310 *)arg0)->unk9B);
+            func_800DF720(func_80100AC4(((LocalActor1EE0310 *)arg0)->unk60));
+            return;
+        }
+        sp24 = func_80106C4C(arg0);
+        if (!func_800B27A0(arg1)) {
+            ((LocalActor1EE0310 *)arg0)->unk78_6 = 0;
+            arg0->unk74_6 = 0;
+            return;
+        }
+        if (sp24) {
+            func_800DF660(1, 0, sp24, ((LocalActor1EE0310 *)arg0)->unk9B);
+        } else {
+            func_800DF660(1, arg0->unk74_6 ? -((LocalActor1EE0310 *)arg0)->unk78_6 : ((LocalActor1EE0310 *)arg0)->unk78_6, 0, ((LocalActor1EE0310 *)arg0)->unk9B);
+        }
+        func_800DF720(func_80100AC4(((LocalActor1EE0310 *)arg0)->unk60));
+    } else if (((LocalActor1EE0310 *)arg0)->unk78_1) {
+        func_800DF5D8(((LocalActor1EE0310 *)arg0)->unk98, ((LocalActor1EE0310 *)arg0)->unk99, ((LocalActor1EE0310 *)arg0)->unk9A, ((LocalActor1EE0310 *)arg0)->unk9B);
+    }
+}
+#endif
 
 s32 func_80106C08(void) {
     if (D_80136EF0 == 0) {

@@ -67,7 +67,23 @@ s32 func_80114E80(s32 arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEE770/func_80114EEC.s")
+void func_800C4B90(s32, f32, f32);
+
+void func_80114EEC(Unk80124A50* arg0, s32 arg1)
+{
+    s32 pad;
+    f32 sp28;
+    f32 sp24;
+
+    sp24 = func_80013970(arg0->unk10) * 1.5f;
+    sp28 = func_80013970(arg0->unk10 * 1.5f) * 1.5f;
+    if (func_800EA068(0x20) == 0)
+    {
+        func_800C4B90(func_800A940C(func_80110840((s32)func_80110014((s32)arg0->unk0))), sp24, sp28);
+        arg0->unkD = 1;
+        arg0->unk10 = arg0->unk10 + 2.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEE770/func_80114FA4.s")
 
