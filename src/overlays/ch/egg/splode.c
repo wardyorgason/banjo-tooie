@@ -11,7 +11,35 @@ typedef struct {
 } EggSplodeData;
 
 f32 func_80800548_cheggsplode(s32);
+void func_80800778_cheggsplode(Actor*, s32);
+s32 func_808007D4_cheggsplode(s32, s32);
+void func_808006F0_cheggsplode(Actor*);
+void func_8080035C_cheggsplode(Actor*);
+void func_8080041C_cheggsplode(void*);
 extern u32 D_808009DC_cheggsplode[3];
+extern s32 D_80800820_cheggsplode[];
+extern s32 D_80800868_cheggsplode[];
+extern s32 D_808008E0_cheggsplode[];
+extern s32 D_808008B0_cheggsplode[];
+extern s32 D_80800980_cheggsplode[];
+extern s32 D_808009E8_cheggsplode[];
+extern s32 func_8010CC10(f32*, f32);
+extern s32 func_8010CCE0(s32);
+extern s32 func_8010CCEC(void);
+extern void func_800F7A7C(s32, s32, s32, s32, f32*);
+extern s32 character_getControllerIndex(s32);
+extern void func_8010D930(s32, s32, f32*, s32*);
+extern s32 _gcegg_entrypoint_7(s32);
+extern void func_80109C4C(f32*, f32, s32, void*, s32, Unk80132ED0*, s32);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800CB840(s32, s32);
+extern void func_800CB870();
+extern f32 time_getDelta(void);
+extern s32 _chlightfader_entrypoint_1(s32, f32, s32);
+extern s32 func_800B53A4(s32);
+extern void func_800BA670(unkStruct800BA198*, s32);
+extern void func_800BA22C(s32, s32);
+extern u32 character_getActiveIndex(void);
 
 extern ActorData D_80800994_cheggsplode;
 ActorData* cheggsplode_entrypoint_0()
@@ -52,11 +80,65 @@ s32 func_808002A8_cheggsplode(Actor* arg0, s32 arg1, s32 arg2)
 
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_8080035C_cheggsplode.s")
+void func_8080035C_cheggsplode(Actor* arg0)
+{
+    EggSplodeData* data;
+    s32 state;
+
+    data = (EggSplodeData*)actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10)
+    {
+    case 2:
+    case 3:
+    {
+        func_8080000C_cheggsplode(arg0, 0x26F);
+        break;
+    }
+    case 4:
+    {
+        func_8080000C_cheggsplode(arg0, 0x270);
+        break;
+    }
+    case 5:
+    {
+        if (data->unk10 != 0)
+        {
+            data->unk10 = _chlightfader_entrypoint_1(data->unk10, 1.0f, 2);
+        }
+        actor_mark_delete(arg0);
+        break;
+    }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_8080041C_cheggsplode.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_80800548_cheggsplode.s")
+#else
+// NONMATCHING: 250.0f/190.0f materialised into $f0 instead of $f2 + mov.s
+f32 func_80800548_cheggsplode(s32 arg0)
+{
+    f32 ret;
+
+    if (character_existsAtIndex(arg0) != 0)
+    {
+        if (func_800F693C(arg0) != 0)
+        {
+            ret = 250.0f;
+        }
+        else
+        {
+            ret = 190.0f;
+        }
+    }
+    else
+    {
+        ret = 190.0f;
+    }
+    return ret;
+}
+#endif
 
 void cheggsplode_entrypoint_1(s32 arg0, s32 arg1, s32 arg2)
 {
@@ -83,7 +165,7 @@ void cheggsplode_entrypoint_1(s32 arg0, s32 arg1, s32 arg2)
     }
 }
 
-void cheggsplode_entrypoint_2(f32 arg0[3], f32 arg1, s32 arg2, s32 arg3, s32 arg4)
+void cheggsplode_entrypoint_2(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
     Actor* sp1C;
     EggSplodeData* temp_v0_2;
@@ -102,7 +184,21 @@ void cheggsplode_entrypoint_2(f32 arg0[3], f32 arg1, s32 arg2, s32 arg3, s32 arg
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_808006F0_cheggsplode.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_80800778_cheggsplode.s")
+void func_80800778_cheggsplode(Actor* arg0, s32 arg1)
+{
+    if (func_800D3948() != 0)
+    {
+        return;
+    }
+    if (character_existsAtIndex(arg1) == 0)
+    {
+        return;
+    }
+    if (func_800F6CC8(arg1) != 0)
+    {
+        ((EggSplodeData*)actor_getAdditionalMem(arg0, 0))->unk6 = 1;
+    }
+}
 
 s32 func_808007D4_cheggsplode(s32 arg0, s32 arg1)
 {
