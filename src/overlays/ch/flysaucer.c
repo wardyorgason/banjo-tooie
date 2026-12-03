@@ -239,7 +239,22 @@ ActorData* chflysaucer_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808039B8_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803AF0_chflysaucer.s")
+#else
+// NONMATCHING: arg0->unk0 spills to sp+0x24 instead of sp+0x20
+void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, f32 arg2, f32 arg3)
+{
+    Unk80132ED0 *unk0;
+    f32 sp34[3];
+    f32 sp28[3];
+
+    unk0 = arg0->unk0;
+    func_80800DAC_chflysaucer(arg0, sp34, sp28, 1000.0f);
+    sp28[0] = -sp28[0];
+    func_808039B8_chflysaucer(unk0, sp34, sp28, D_808046C4_chflysaucer, arg1, arg3);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803B60_chflysaucer.s")
 
