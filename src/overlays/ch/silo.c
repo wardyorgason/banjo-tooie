@@ -104,7 +104,19 @@ void func_80800210_chsilo(s32 arg0, void *arg1) {
     _gcnewoption_entrypoint_32(arg1, 0x6F);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800238_chsilo.s")
+void func_80800238_chsilo(Actor *arg0, void *arg1) {
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 1; i < 8; i++) {
+        if (func_8080015C_chsilo(arg0, i)) {
+            _gcnewoption_entrypoint_12(arg1, count, (s16)(i + 9));
+            _gcnewoption_entrypoint_31(arg1, count, D_808012EC_chsilo[i - 1].unk6);
+            count++;
+        }
+    }
+}
 
 void func_808002E8_chsilo(Actor *arg0, s32 arg1) {
     s32 i;
