@@ -97,7 +97,14 @@ void func_80801E90_chdinoboss(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_8080248C_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802500_chdinoboss.s")
+void func_80802500_chdinoboss(Actor* arg0) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (p[0x12B] != 0) {
+        _capod_entrypoint_14();
+    }
+    p[0x12B] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802540_chdinoboss.s")
 
