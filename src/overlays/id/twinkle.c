@@ -58,4 +58,8 @@ void idtwinkle_entrypoint_3(Twinkle *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_6.s")
+void idtwinkle_entrypoint_6(Twinkle *arg0, TwinkleElem **arg1, TwinkleElem **arg2)
+{
+    *arg1 = arg0->unk2C;
+    *arg2 = &arg0->unk2C[arg0->unk28];
+}
