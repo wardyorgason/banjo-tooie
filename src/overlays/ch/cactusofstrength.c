@@ -93,7 +93,15 @@ void func_80800718_chcactusofstrength(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800A44_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800B24_chcactusofstrength.s")
+void func_80800B24_chcactusofstrength(Actor *arg0)
+{
+    if (collectable_isSpawned(0x1E, 1)) {
+        actor_mark_delete(arg0);
+    } else {
+        ml_vec3f_copy((f32 *)arg0->actorData, arg0->position);
+        arg0->position[1] += 225.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800B90_chcactusofstrength.s")
 
