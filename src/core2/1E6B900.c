@@ -6,6 +6,17 @@ extern u8 D_80117E3C[][2];
 
 extern f32 D_80124D40;
 
+void func_8009359C(PlayerState*, s32);
+void func_800941C8(PlayerState*, s32);
+s32 func_800A5090(PlayerState*);
+void func_800ADFE0(s16);
+void func_800A70B0();
+void func_800AE598(s32, void*);
+void func_8008C200(s16, s32, void*);
+s32 func_800D27C8(s32);
+void func_800FAA34(s32);
+void func_800E44FC(GraphicsBuffers*);
+
 s32 func_80092010(void)
 {
 	return 0x118;
@@ -245,7 +256,21 @@ void func_80092898(PlayerState* arg0)
     func_80092864(arg0, 1.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092A1C.s")
+void func_80092A1C(PlayerState* arg0)
+{
+    func_80092EC8(arg0, 0);
+    func_8009359C(arg0, 0);
+    func_800ADFE0(arg0->unk50->unk0);
+    arg0->unk50->unk0 = 0;
+    func_800DBFD8(arg0->unk50->unk4);
+    arg0->unk50->unk4 = 0;
+    if (arg0->unk50->unk84 != 0)
+    {
+        func_800A70B0(arg0->unk50->unk84);
+    }
+    arg0->unk50->unk84 = 0;
+    _babackpack_entrypoint_8(arg0);
+}
 
 void func_80092AA4(PlayerState* arg0)
 {
