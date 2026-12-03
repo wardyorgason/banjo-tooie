@@ -130,7 +130,35 @@ s32 subaddiefind_entrypoint_4(s32 propId, Actor** out, s32 max)
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_5.s")
+s32 subaddiefind_entrypoint_5(s32 arg0, Actor** arg1, s32 arg2, s32 arg3, f32 arg4, f32 (*arg5)(s32, f32*))
+{
+    Actor* var_v0;
+    s32 sp48;
+    s32 count;
+    f32 temp_f0;
+
+    count = 0;
+    arg4 = arg4 * arg4;
+    var_v0 = actorList_getLast(&sp48);
+    while (var_v0 != NULL)
+    {
+        if ((arg0 == var_v0->unk6C_9) && !(var_v0->unk64_17))
+        {
+            temp_f0 = arg5(arg3, var_v0->position);
+            if (temp_f0 < arg4)
+            {
+                count++;
+                *arg1++ = var_v0;
+                if (count == arg2)
+                {
+                    return count;
+                }
+            }
+        }
+        var_v0 = actorList_getNext(&sp48);
+    }
+    return count;
+}
 
 s32 subaddiefind_entrypoint_6(s16* propIds, Actor** out, s32 max)
 {
