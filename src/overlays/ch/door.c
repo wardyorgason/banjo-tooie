@@ -104,7 +104,26 @@ void func_808005E4_chdoor(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_8080069C_chdoor.s")
+void func_8080069C_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk42 != 0) {
+        if (arg1 == 0 || mem->unk3E == 0) {
+            if (arg1 != 0) {
+                return;
+            }
+            if (mem->unk40 == 0) {
+                return;
+            }
+        }
+        func_800C4B7C(mem->unk42);
+        func_800C4B70(mem->unk44);
+        func_800C4B64(mem->unk46 * 0.00390625f);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 4), (s32*)&D_808015B0_chdoor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800754_chdoor.s")
 
