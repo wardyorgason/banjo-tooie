@@ -2,7 +2,46 @@
 #include "gameflags.h"
 #include "core2/1EB3750.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800000_chcrusherboulder.s")
+void func_800DF5D8(u32, u32, u32, s32);
+void func_800EF5A0(f32*, f32*, f32, f32, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_80101870(Actor*, void*);
+s32 _sumumbofx_entrypoint_10(void*);
+void _sumumbofx_entrypoint_9(void*, s32);
+void _sumumbofx_entrypoint_8(void*, s32);
+
+void func_80800000_chcrusherboulder(Actor* arg0, s32 arg1)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    void* temp;
+    s32 v;
+
+    temp = actor_getAdditionalMem(arg0, 1);
+    sp40[0] = -arg0->rotation[0];
+    sp40[1] = arg0->rotation[1];
+    sp40[2] = arg0->rotation[2];
+    if (temp != NULL)
+    {
+        v = _sumumbofx_entrypoint_10(temp);
+        func_800DF5D8(v, 0xFF, v, 0xFF);
+    }
+    ml_vec3f_copy(sp4C, arg0->position);
+    func_800EF5A0(arg0->position, sp40, 0.0f, 150.0f, 0.0f);
+    ml_vec3f_add(arg0->position, sp4C);
+    arg0->position[1] -= 150.0f;
+    if (temp != NULL)
+    {
+        _sumumbofx_entrypoint_9(temp, arg1);
+    }
+    func_80101870(arg0, arg1);
+    ml_vec3f_copy(arg0->position, sp4C);
+    if (temp != NULL)
+    {
+        _sumumbofx_entrypoint_8(temp, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800100_chcrusherboulder.s")
 
