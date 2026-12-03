@@ -358,7 +358,21 @@ ActorData* chcollballcontrol_entrypoint_4()
 {
     return &D_80804FE8_chcollballcontrol;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080324C_chcollballcontrol.s")
+void func_8080324C_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    switch (((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10) {
+        case 2:
+            if (arg0->unk64_29) {
+                *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x28;
+                arg0->unk58 = 0.0f;
+            }
+            break;
+        case 8:
+            arg0->unk50 = 0.0f;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808032CC_chcollballcontrol.s")
 
