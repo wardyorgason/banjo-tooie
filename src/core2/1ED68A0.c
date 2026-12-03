@@ -130,7 +130,10 @@ s16 func_800FED90(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEF94.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FF000.s")
+void func_800FF000(s32 arg0) {
+    D_801359C0.unk13 = arg0;
+    D_801359C0.unk0 = 0.2f;
+}
 
 void func_800FF01C(f32 arg0) {
     D_801359C0.unk13 = 1;
