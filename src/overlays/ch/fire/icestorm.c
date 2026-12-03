@@ -2,6 +2,7 @@
 
 void func_800C3FF0(s32, f32, s32);
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -38,7 +39,17 @@ void func_80800940_chfireicestorm(s32 arg0)
     func_800C3FF0(0x604, 1.0f, 0x7FFF);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800980_chfireicestorm.s")
+void func_80800980_chfireicestorm(Actor* arg0, u32 arg1, u32 arg2)
+{
+    s32 sp10;
+
+    if (arg0->unk64_20) {
+        sp10 = 0x75;
+    } else {
+        sp10 = 0x76;
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, NULL, sp10);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808009C8_chfireicestorm.s")
 
