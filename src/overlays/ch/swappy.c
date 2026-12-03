@@ -7,6 +7,16 @@ extern void func_80103110(Actor*, u32);
 extern s32 actor_enableCollision(Actor*);
 extern s32 actor_disableCollision(Actor*);
 void func_808000B0_chswappy(Actor* arg0, s32 arg1);
+void chswappy_entrypoint_0(Actor*, s32);
+void character_getCoords(s32, f32[3]);
+s32 _character_findCharOfTransform(s32);
+s32 position_isWithinRangeOf(f32*, f32, f32[3]);
+void _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+s32 character_existsAtIndex(s32);
+s32 func_800F7B9C(s32, u32);
+void func_80800234_chswappy(Actor* arg0, Unk80132ED0* arg1);
+void _subaddiefade_entrypoint_2(Actor*);
+void _subaddiefade_entrypoint_5(Actor*);
 
 void func_80800000_chswappy(Actor* arg0)
 {
@@ -44,7 +54,49 @@ void func_808000B0_chswappy(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800108_chswappy.s")
+#else
+// NONMATCHING: registers, stack slots, and the (state == 2) bool computed at the call site
+void func_80800108_chswappy(Actor* arg0)
+{
+    s32 sp44;
+    s32 idx;
+    s32 state;
+    f32 sp38[3];
+
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    sp44 = (state == 2);
+    switch (state)
+    {
+        case 1:
+            idx = _character_findCharOfTransform(0xA);
+            if (idx != -1)
+            {
+                character_getCoords(idx, sp38);
+                if (position_isWithinRangeOf(arg0->position, 100.0f, sp38))
+                {
+                    _sudeflect_entrypoint_1(sp38, 125.0f, 0.0f, 40.0f, 0x1C);
+                }
+            }
+            break;
+        case 2:
+            func_808000B0_chswappy(arg0, 3);
+            break;
+        case 3:
+            if (character_existsAtIndex(arg0->unk79_4) == 0 || func_800F7B9C(arg0->unk79_4, 0x41) == 2)
+            {
+                func_808000B0_chswappy(arg0, 1);
+            }
+            break;
+    }
+    if (bs_getSplitStatus() == 2)
+    {
+        chswappy_entrypoint_0(arg0, sp44);
+    }
+    *(u8*)((u8*)arg0 + 0x7E) &= ~0x40;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x1A];
@@ -77,7 +129,36 @@ void func_80800234_chswappy(Actor* arg0, Unk80132ED0* arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800300_chswappy.s")
+#else
+// NONMATCHING: same switch chain; registers and scheduling only (a2 vs lw a1,40(sp))
+s32 func_80800300_chswappy(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    switch (arg1)
+    {
+        case 0x16:
+            func_808000B0_chswappy(arg0, 1);
+            func_80103110(arg0, 1);
+            actor_enableCollision(arg0);
+            _subaddiefade_entrypoint_2(arg0);
+            return 1;
+        case 0x17:
+            func_808000B0_chswappy(arg0, 1);
+            func_80103110(arg0, 0);
+            actor_disableCollision(arg0);
+            _subaddiefade_entrypoint_5(arg0);
+            return 1;
+        case 0x3E:
+            func_80800234_chswappy(arg0, arg2);
+            return 1;
+        case 0x95:
+            func_808000B0_chswappy(arg0, 1);
+            return 1;
+    }
+    return 0;
+}
+#endif
 
 extern s32 func_800E3E8C(f32*, f32);
 extern void func_8010A73C(Actor*, s32);
