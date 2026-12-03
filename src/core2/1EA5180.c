@@ -28,6 +28,12 @@ extern Unk84a *D_8012AE84;
 extern void *D_8012AF60;
 extern void *func_800B42A0(void *arg0, s16 *arg1);
 
+void _gcboundDll_entrypoint_4(void *, s32, s32, s32, s32, s32);
+void _gcboundDll_entrypoint_5(void *, s32, s32, s32, s32, s32, s32);
+s32 func_800CBC3C(s32);
+s32 func_800CC4D4(s32, s32);
+void func_800CD08C(s32, f32 *);
+
 void *func_800CB890(void *arg0)
 {
     return func_800B42A0(D_8012AF60, (s16 *)((u8 *)arg0 + 0x18));
@@ -61,9 +67,9 @@ void *func_800CB910(void *arg0)
 }
 #endif
 
-void func_800CB948()
+void *func_800CB948(void *arg0)
 {
-    func_800CB910();
+    return func_800CB910(arg0);
 }
 
 void func_800CB968()
@@ -106,16 +112,42 @@ void func_800CBA44()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBA68.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBAC8.s")
+void func_800CBAC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    _gcboundDll_entrypoint_4(&D_8012AE80, arg0, arg1, arg2, arg3, arg4);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBB18.s")
+void func_800CBB18(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    _gcboundDll_entrypoint_5(&D_8012AE80, arg0, arg1, arg2, arg3, arg4, arg5);
+}
 
 void func_800CBB70(s32 arg0, s32 arg1)
 {
     D_8012AE98[arg0] = arg1;
 }
 
+typedef struct {
+    u8 pad0[2];
+    u8 unk2;
+} Unk800CBB80;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBB80.s")
+#else
+// NONMATCHING: temporary register numbers only (t8/t9/t0/t1 vs t9/t0/t1/t2)
+void func_800CBB80(s32 arg0, s32 arg1)
+{
+    Unk800CBB80 *p;
+
+    p = (Unk800CBB80 *)&D_8012AE8C[arg0];
+    if (!arg1) {
+        p->unk2 &= 0xFFFE;
+        return;
+    }
+    p->unk2 |= 1;
+}
+#endif
 
 s32 func_800CBBC0(s32 arg0)
 {
@@ -140,7 +172,24 @@ s32 func_800CBC00(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBC3C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBD84.s")
+#else
+// NONMATCHING: frame 0x20 vs 0x18; arg0 spilled / first result kept in a1 instead of a stack slot
+s32 func_800CBD84(s32 arg0)
+{
+    s32 ret;
+
+    ret = func_800CBC3C(arg0);
+    if (ret != -1) {
+        ret = func_800CC4D4(arg0, ret);
+        if (ret != -1) {
+            ret = -1;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBDD4.s")
 
@@ -181,11 +230,23 @@ u8 func_800CC61C(s32 arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC63C.s")
+void *func_800CC63C(arg0, arg1)
+s32 arg0;
+s32 arg1;
+{
+    Unk84a *p = &D_8012AE84[arg0];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC684.s")
+    return (u8 *)func_800CB8F0(p) + arg1 * 24;
+}
 
-extern void *func_800CC63C();
+void *func_800CC684(arg0, arg1)
+s32 arg0;
+s32 arg1;
+{
+    Unk84a *p = &D_8012AE84[arg0];
+
+    return (u8 *)func_800CB948(p) + arg1 * 24;
+}
 
 s32 func_800CC6CC(s32 arg0)
 {
@@ -204,4 +265,12 @@ s32 func_800CC6CC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD08C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD1E0.s")
+void func_800CD1E0(s32 arg0, u32 *arg1, f32 arg2)
+{
+    f32 *p = (f32 *)arg1;
+
+    func_800CD08C(arg0, p);
+    if (p[1] < arg2) {
+        p[1] = arg2;
+    }
+}
