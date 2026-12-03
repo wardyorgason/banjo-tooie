@@ -18,7 +18,24 @@ void func_8080000C_chcheatomenu(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800014_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_808000D4_chcheatomenu.s")
+void func_80101FDC(Actor*, u32);
+void func_808007B8_chcheatomenu(Actor *);
+void func_8080052C_chcheatomenu(Actor *, void *, s32, s32);
+
+s32 func_808000D4_chcheatomenu(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x2E:
+        func_80101FDC(arg0, 1);
+        func_808007B8_chcheatomenu(arg0);
+        break;
+    case 0x20:
+        func_8080052C_chcheatomenu(arg0, func_80101080(), ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800150_chcheatomenu(Actor *arg0, void *arg1) {
     if (arg0->unk70_10 == 4) {

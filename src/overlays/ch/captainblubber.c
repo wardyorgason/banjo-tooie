@@ -6,6 +6,10 @@
 #include "core2/1EE5DF0.h"
 #include "su/baddieitem.h"
 #include "su/baddieskeleton.h"
+#include "core2/1EE1510.h"
+#include "gc/cubesearch.h"
+#include "gl/cutDll.h"
+#include "gs/propctrl.h"
 
 extern u8 D_808016C0_chcaptainblubber[];
 
@@ -31,7 +35,37 @@ void func_80800078_chcaptainblubber(Actor* arg0)
     func_80102424(arg0, 5);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_808000CC_chcaptainblubber.s")
+extern f32 D_808016CC_chcaptainblubber[];
+s32 _gspropctrl_entrypoint_12(Prop*);
+
+void func_808000CC_chcaptainblubber(Actor* arg0)
+{
+    Prop* prop;
+
+    if (_glcutDll_entrypoint_20() != 0) {
+        ml_vec3f_copy(arg0->position, D_808016CC_chcaptainblubber);
+        func_80102424(arg0, 0xB);
+    } else {
+        prop = _gccubesearch_entrypoint_1(0x299, arg0->position);
+        if (prop == NULL) {
+            func_800FFA88(arg0->unk0);
+        } else {
+            _gspropctrl_entrypoint_11(prop, (f32*)arg0->actorData);
+            arg0->unk54 = (f32)_gspropctrl_entrypoint_12(prop);
+            arg0->unk79_4 = 0;
+            if (ml_vec3f_distance(arg0->position, (f32*)arg0->actorData) > 1000000.0f) {
+                func_800FFA88(arg0->unk0);
+            } else {
+                ((f32*)arg0->actorData)[7] = 0.0f;
+                arg0->position[0] += 175.0f;
+                arg0->position[2] += -33.0f;
+                if (flag_getValue(0xE0) != 0) {
+                    func_80108B04(arg0, 1);
+                }
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_808001F0_chcaptainblubber.s")
 

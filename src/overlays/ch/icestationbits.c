@@ -21,7 +21,35 @@ void func_80800018_chicestationbits(Actor* arg0)
     _chswitch_entrypoint_8(arg0, 2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icestationbits/func_80800050_chicestationbits.s")
+#else
+// NONMATCHING: ret is allocated to v1 instead of v0 (li v1 / move v1,zero, plus a final move v0,v1)
+extern s32 _chswitch_entrypoint_10(Actor*, s32, s32);
+extern void _glcutDll_entrypoint_6(u32, u32);
+extern u32 character_getActiveIndex(void);
+extern s32 func_800F6B94(s32);
+
+s32 func_80800050_chicestationbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    switch (arg1) {
+    case 7:
+        _glcutDll_entrypoint_6(0x12A, 0x48);
+        ret = 1;
+        break;
+    case 0x91:
+        if (func_800F6B94(character_getActiveIndex()) == 0) {
+            ret = 0;
+            break;
+        }
+    default:
+        return _chswitch_entrypoint_10(arg0, arg1, arg2);
+    }
+    return ret;
+}
+#endif
 
 extern void ml_vec3f_clear(f32*);
 extern void func_80103014(Actor*);
