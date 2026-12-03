@@ -39,7 +39,67 @@ void func_80800054_charea51gate(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/area51gate/func_808000A0_charea51gate.s")
+typedef struct {
+    u8 pad0[0x1A];
+    u16 unk1A_15 : 11;
+    u16 unk1A_4 : 5;
+} LocalUnk80132ED0;
+
+void func_800EC398(Unk80132ED0 *, f32 *);
+void _chexploder_entrypoint_4(Actor*, s16*, s32);
+
+s32 func_808000A0_charea51gate(Actor *arg0, s32 arg1, Unk80132ED0 *arg2)
+{
+    Unk80132ED0 *p;
+    f32 sp30[3];
+    s32 sp2C;
+    s32 pad;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        sp2C = 1;
+        p = *(Unk80132ED0 **)&arg2;
+        func_800EC398(p, sp30);
+        if (p->unk24_22 == 0)
+        {
+            if (!character_includedInTransformMask(((LocalUnk80132ED0 *)p)->unk1A_15, 0x8000))
+            {
+                func_800F79DC(((LocalUnk80132ED0 *)p)->unk1A_15, 5, arg0->unk0);
+            }
+            else
+            {
+                sp2C = func_8001210C(3) == 0;
+            }
+        }
+        if (sp2C)
+        {
+            _chelectricfence_entrypoint_1(arg0, sp30);
+        }
+        return 1;
+    case 0x40:
+        _chexploder_entrypoint_4(arg0, &arg2->unk0->unk4, 2);
+        return 1;
+    case 0x90:
+        func_80800228_charea51gate(arg0);
+        return 1;
+    case 0x95:
+        sp2C = func_800F6438(character_getActiveIndex()) != 0 &&
+               character_includedInTransformMask(character_getActiveIndex(), 0x8000) == 0;
+        if (sp2C)
+        {
+            func_80109EF4(arg0, 1);
+        }
+        else
+        {
+            func_80109F08(arg0, 1);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800228_charea51gate(Actor *arg0)
 {
