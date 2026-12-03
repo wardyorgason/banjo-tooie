@@ -13,6 +13,9 @@ Actor* func_80106790(Unk80132ED0*);
 void func_800F2FD0(s32*, s32*, f32);
 void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 void _chpowerhutwitchy_entrypoint_5();
+s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+void _chdoormake_entrypoint_6(Actor*, f32);
+void _chdoormake_entrypoint_8(Actor*, u32);
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -84,4 +87,24 @@ void func_808009FC_chpowerhutwitchy(Actor* arg0)
     *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x19) = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800A58_chpowerhutwitchy.s")
+void func_80800A58_chpowerhutwitchy(Actor* arg0)
+{
+    f32 ang;
+    s32 flag;
+
+    ang = -90.0f;
+    flag = 0;
+    if (arg0->unk6C_9 == 0x39E)
+    {
+        ang = 90.0f;
+        flag = 1;
+    }
+    if (_chdoormake_entrypoint_3(arg0, ang, 0.0f, 100.0f, 1, 0xEC) != 0)
+    {
+        _chdoormake_entrypoint_6(arg0, 0.75f);
+        if (flag != 0)
+        {
+            _chdoormake_entrypoint_8(arg0, 0x10);
+        }
+    }
+}
