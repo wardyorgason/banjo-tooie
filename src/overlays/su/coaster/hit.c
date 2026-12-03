@@ -1,5 +1,6 @@
 #include "common.h"
 #include "core2/1EDFED0.h"
+#include "core2/1ECA640.h"
 
 s32 _sucoaster_entrypoint_9(Actor *, s32, s32);
 
