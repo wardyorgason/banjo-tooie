@@ -45,7 +45,16 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/func_80800220_subaddietaxi.s")
+s32 func_80800220_subaddietaxi(Actor *arg0, f32 arg1) {
+    f32 sp24[3];
+    f32 yaw;
+    f32 temp;
+
+    func_8010D254(sp24);
+    temp = func_800F1DF4(sp24, arg0->position);
+    yaw = func_80090010();
+    return mlAbsF(func_800F1DCC(yaw, temp)) < arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_2.s")
 
@@ -56,7 +65,21 @@ void subaddietaxi_entrypoint_3(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_5.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_6.s")
+#else
+// NONMATCHING: the float read back from the home slot lands in $f12 instead of $f0
+typedef struct {
+    f32 v;
+} SubaddietaxiF32Arg;
+
+void subaddietaxi_entrypoint_6(Actor *arg0, SubaddietaxiF32Arg arg1) {
+    f32 sp1C[3];
+
+    ml_vec3f_assign_value(sp1C, arg1.v, arg1.v, arg1.v);
+    func_800DFF64(arg0, 0x12, sp1C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_7.s")
 

@@ -111,7 +111,25 @@ void func_80800280_chprisonbits()
     flag_getValue();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_808002A0_chprisonbits.s")
+s32 func_808002A0_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 7:
+        event_sendToActorsOfType(0x11F, 0xA, 0);
+        break;
+    case 0xA:
+        func_80800344_chprisonbits(arg0);
+        break;
+    case 0x91:
+        if (flag_getValue(0xD5)) {
+            return 0;
+        }
+        /* fallthrough */
+    default:
+        return _chswitch_entrypoint_10(arg0, arg1, arg2);
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800344_chprisonbits.s")
 
@@ -225,7 +243,10 @@ void func_80800DAC_chprisonbits(Actor* arg0)
     ((f32*)p)[1] = arg0->position[1];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800DFC_chprisonbits.s")
+int func_80800DFC_chprisonbits(Actor* arg0)
+{
+    return !flag_getValue(0x5B) && func_80090128() && func_8010C500(arg0);
+}
 
 void chprisonbits_entrypoint_5(Actor* arg0, s32 arg1)
 {
