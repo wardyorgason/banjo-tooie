@@ -1,4 +1,6 @@
 #include "common.h"
+#include "gameflags.h"
+#include "core2/1EB3750.h"
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800000_chcrusherboulder.s")
 
@@ -43,7 +45,23 @@ void func_808009C0_chcrusherboulder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800D3C_chcrusherboulder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800ED0_chcrusherboulder.s")
+void _sumumbofx_entrypoint_1(void*, s32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+s8 _subaddieaudioloop_entrypoint_3(u8);
+
+void func_80800ED0_chcrusherboulder(Actor* arg0)
+{
+    u8 v;
+
+    if (actor_getAdditionalMem(arg0, 1))
+    {
+        _sumumbofx_entrypoint_1(arg0, 1);
+    }
+    _subaddieaudioloop_entrypoint_2(arg0);
+    v = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x24));
+    *(f32*)((u8*)arg0 + 0x24) = *(f32*)&v;
+    flag_setValueFalse(FLAG0_000_STATE_CANARY_MARY_CAGE_TRIGGER_DIALOG);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800F38_chcrusherboulder.s")
 
