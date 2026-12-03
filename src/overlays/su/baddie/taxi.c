@@ -69,6 +69,9 @@ void subaddietaxi_entrypoint_0(Actor *arg0, s32 arg1, f32 *arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
 
+s32 func_8008FCC8(s32);
+s32 func_800905C4(s32, s32);
+
 s32 func_80800220_subaddietaxi(Actor *arg0, f32 arg1) {
     f32 sp24[3];
     f32 yaw;
