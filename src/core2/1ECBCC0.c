@@ -285,7 +285,28 @@ void func_800F32D4(s32* arg0, s32* arg1, s32* arg2, f32 arg3, f32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3320.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F35AC.s")
+void func_800F35AC(u8* arg0, s32* arg1) {
+    s32 v;
+
+    if (arg1[0] < 0) {
+        arg0[0] = 0;
+    } else {
+        v = (arg1[0] >= 0x100) ? 0xFF : arg1[0];
+        arg0[0] = v;
+    }
+    if (arg1[1] < 0) {
+        arg0[1] = 0;
+    } else {
+        v = (arg1[1] >= 0x100) ? 0xFF : arg1[1];
+        arg0[1] = v;
+    }
+    if (arg1[2] < 0) {
+        arg0[2] = 0;
+    } else {
+        v = (arg1[2] >= 0x100) ? 0xFF : arg1[2];
+        arg0[2] = v;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F362C.s")
 
