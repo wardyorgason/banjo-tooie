@@ -1,6 +1,38 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swampplatform/func_80800000_chswampplatform.s")
+/* prototypes for this unit */
+s32 flag_getValue(s32);
+s32 _gccubesearch_entrypoint_10(s32, s32);
+void func_80101FDC(Actor*, u32);
+void func_80103110(Actor*, u32);
+void* actor_getAdditionalMem(Actor*, u32);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+f32 func_80103EF4(Actor*);
+void func_80103DFC(Actor*, f32*);
+s32 _subaddiefind_entrypoint_4(s32, void*, s32);
+void _sumumbofx_entrypoint_9(void*, void*);
+void _sumumbofx_entrypoint_8(void*, void*);
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, f32*, s32, s32);
+void func_80101870(Actor*, void*);
+void func_800DF500(f32, f32, f32);
+
+void func_80800000_chswampplatform(Actor* arg0)
+{
+    if (flag_getValue(0x160) == 0) {
+        if (_gccubesearch_entrypoint_10(0x28E, arg0->unk6C_21) == 0) {
+            func_80101FDC(arg0, 0);
+        }
+        arg0->scale = 2.0f;
+    } else {
+        arg0->scale = 7.0f;
+    }
+    ml_vec3f_copy((f32*)&arg0->actorData[0], arg0->position);
+    ml_vec3f_assign_value((f32*)&arg0->actorData[4], 1.0f, 1.0f, 1.0f);
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    *(u8*)((u8*)arg0 + 0x65) &= 0xF7;
+    *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swampplatform/func_808000BC_chswampplatform.s")
 
