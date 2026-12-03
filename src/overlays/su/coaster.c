@@ -40,7 +40,44 @@ void character_getCoords(s32, f32[3]);
 void sucoaster_entrypoint_17(Actor *, s32);
 s32 func_80802760_sucoaster(Actor *);
 
+u32 *func_80100074(Actor *, u32, u32);
+s32 _subaddiesect_entrypoint_1(Actor *);
+void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
+void func_80802130_sucoaster(Actor *, void *, s16);
+s32 _suchase_entrypoint_1(Actor *);
+s32 func_808015F8_sucoaster(Actor *, void *);
+s32 func_8080202C_sucoaster(void *, void *);
+s32 func_80802594_sucoaster(void *, void *);
+f32 rand_fBounded(f32, f32);
+s32 func_800D9058(f32);
+
+typedef struct {
+    u8 pad0[0x18];
+    u8 unk18_4 : 4;
+    u8 unk18_0 : 4;
+    u8 unk19;
+} SuCoasterEntry0Mem;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_0.s")
+#else
+// NONMATCHING: temp register numbers only (t3/t6/t7/t8 vs t2/t4/t5/t7)
+s32 sucoaster_entrypoint_0(Actor *arg0, void *arg1)
+{
+    SuCoasterEntry0Mem *mem;
+
+    mem = (SuCoasterEntry0Mem *)func_80100074(arg0, 0, (u32)((u8 *)arg1 + 0x1C));
+    mem->unk18_4 = _sucoasterdata_entrypoint_0(arg0);
+    *(u8 *)((u8 *)mem + 0x17) = _subaddiesect_entrypoint_1(arg0);
+    _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+    func_80802130_sucoaster(arg0, mem, 0x190);
+    mem->unk19 |= 0x80;
+    mem->unk19 |= 0x40;
+    *(s16 *)((u8 *)mem + 0xC) = arg0->scale * 256.0f;
+    func_80107200(arg0);
+    return 1;
+}
+#endif
 
 void sucoaster_entrypoint_1(Actor *arg0)
 {
@@ -222,7 +259,23 @@ s32 func_808015F8_sucoaster(Actor *arg0, void *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_13.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_14.s")
+s32 sucoaster_entrypoint_14(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80802594_sucoaster(arg0, mem)) {
+        mem[0x12] = func_800D9058(rand_fBounded(5.0f, 8.0f));
+        return 1;
+    }
+    if (func_8080202C_sucoaster(arg0, mem)) {
+        if (func_808015F8_sucoaster(arg0, mem) && _suchase_entrypoint_1(arg0)) {
+            return 0;
+        }
+    }
+    mem[0x12] = func_800D9058(rand_fBounded(5.0f, 8.0f));
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_15.s")
 
@@ -421,8 +474,6 @@ f32 func_8080230C_sucoaster(Actor *arg0, void *arg1)
     return ml_normalizeAngle_f(a + ang);
 }
 #endif
-
-f32 rand_fBounded(f32, f32);
 
 s32 func_80802384_sucoaster(Actor *arg0, void *arg1, f32 arg2) {
     f32 ang;
