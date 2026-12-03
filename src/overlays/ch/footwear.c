@@ -1,8 +1,21 @@
 #include "common.h"
 
-void func_80800424_chfootwear(Actor*, s32);
-void func_8080050C_chfootwear(s32, s32, s32);
+s32 func_80800424_chfootwear(Actor*, s32);
+s32 func_8080050C_chfootwear(s32, s32, s32);
 s32 flag_getValue(GameFlag);
+
+s32 func_80800364_chfootwear(Actor*, s32, Actor*);
+s32 func_80800664_chfootwear(s32, s32);
+s32 func_800F6D24(s32);
+s32 func_800F65D0(s32);
+s32 ability_getValue(AbilityId);
+s32 character_includedInTransformMask(s32, s32);
+s32 func_800F7C0C(s32, s32, f32);
+void _sudialog_entrypoint_0(s32, s32);
+extern s16 D_808006E0_chfootwear[];
+extern s16 D_808006E2_chfootwear[];
+extern s16 D_808006E6_chfootwear[];
+extern s16 D_808006E8_chfootwear[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800000_chfootwear.s")
@@ -39,9 +52,35 @@ void func_80800000_chfootwear(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_808000B8_chfootwear.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800364_chfootwear.s")
+#else
+// NONMATCHING: only frame size, arg spill slots, register names and sb/call order differ
+typedef struct {
+    u8 pad0[0x16];
+    u16 unk16;
+    u8 pad18[0xC];
+    u32 unk24;
+} ChFootwearActorLocal;
 
-extern s16 D_808006E6_chfootwear[];
+s32 func_80800364_chfootwear(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    if (arg1 == 0x3E) {
+        if (!(((ChFootwearActorLocal*)arg2)->unk24 >> 22)) {
+            if (flag_getValue(0x64F) != 0) {
+                if (func_80800664_chfootwear((s32)arg0, (u32)((ChFootwearActorLocal*)arg2)->unk16 >> 5) != 0) {
+                    *(u8*)((u8*)arg0 + 0x79) = ((u32)((ChFootwearActorLocal*)arg2)->unk16 >> 5) << 4 | (*(u8*)((u8*)arg0 + 0x79) & 0xF0F);
+                    func_80800424_chfootwear(arg0, 2);
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
+
 void _subaddieDll_entrypoint_4(Actor*, u32);
 void _fxsparkle_entrypoint_1(f32*, u32);
 s32 actor_disableCollision(Actor*);
@@ -94,9 +133,9 @@ void func_80800644_chfootwear(s32 arg0, s32 arg1)
     func_8080050C_chfootwear(arg0, arg1, 0);
 }
 
-void func_80800664_chfootwear(s32 arg0,s32 arg1)
+s32 func_80800664_chfootwear(s32 arg0,s32 arg1)
 {
-    func_8080050C_chfootwear(arg0,arg1,0x1);
+    return func_8080050C_chfootwear(arg0,arg1,0x1);
 }
 
 extern ActorData D_80800788_chfootwear;
