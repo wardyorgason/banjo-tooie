@@ -722,7 +722,24 @@ s32 func_80093DF4(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093ECC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093F30.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} Ds7Unk4x4;
+
+extern Ds7Unk4x4 D_80117DDC[];
+extern Ds7Unk4x4 D_80117DD8[];
+
+s32 func_80093F30(PlayerState* arg0)
+{
+    if (bs_getDragonKazooieState() != 0)
+    {
+        return D_80117DDC[(s32)arg0].unk0;
+    }
+    return D_80117DD8[(s32)arg0].unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093F7C.s")
 
