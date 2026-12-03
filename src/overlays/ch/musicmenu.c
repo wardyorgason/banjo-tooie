@@ -1,8 +1,47 @@
 #include "common.h"
+#include "gc/newoption.h"
+#include "core2/1EB3750.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EC4CC0.h"
+#include "core2/1ED4E30.h"
+#include "core2/1ED68A0.h"
+#include "core2/1ED8C80.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800000_chmusicmenu.s")
+void func_80800714_chmusicmenu(Actor* arg0);
+void func_800FE8AC(void);
+void func_80101870(Actor*, void*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_808000B4_chmusicmenu.s")
+void _capod_entrypoint_22(void);
+void _capod_entrypoint_21(s32, s32, s32, s32);
+void func_80101238(s32, s32);
+
+void func_80800000_chmusicmenu(Actor* arg0)
+{
+    if (!flag_getValue(0xC0)) {
+        return;
+    }
+    if (*(s32*)((u8*)arg0 + 0x28) != 0) {
+        arg0->unk58 = 10.0f;
+        _capod_entrypoint_22();
+        _capod_entrypoint_21((s32)arg0->unk0, (s32)arg0->unk0, 0x11, 4);
+        *(s32*)((u8*)arg0 + 0x28) = 0;
+        func_80101238(0x6E, 0);
+    } else {
+        arg0->unk58 = 15.0f;
+        _capod_entrypoint_22();
+        _capod_entrypoint_21((s32)arg0->unk0, (s32)arg0->unk0, 0x12, 4);
+        *(s32*)((u8*)arg0 + 0x28) = 1;
+        func_80101238(0x6E, 1);
+    }
+}
+
+s32 func_808000B4_chmusicmenu(s32 arg0)
+{
+    if (arg0 < 9) {
+        return arg0 + 0x1851;
+    }
+    return arg0 + 0x1860;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_808000D0_chmusicmenu.s")
 
@@ -10,11 +49,60 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800400_chmusicmenu.s")
 
+void func_80800610_chmusicmenu(Actor* arg0);
+void func_80800400_chmusicmenu(Actor* arg0);
+void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2);
+void func_800FC660(s32);
+void func_800FCAE0(u32, u32, u32);
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+} MusicMenuOption; // size 4
+
+typedef struct {
+    /* 0x00 */ MusicMenuOption* unk0;
+    /* 0x04 */ u32 unk4;
+} MusicMenuEntry; // size 8
+
+extern MusicMenuEntry D_808014F4_chmusicmenu[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800560_chmusicmenu.s")
+#else
+// NONMATCHING: $f4/$f6 swapped on the arg2 == 0.0f compare
+void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
+{
+    MusicMenuOption* opt;
+
+    opt = D_808014F4_chmusicmenu[*(u32*)((u8*)arg0 + 0x30)].unk0;
+    if (*(f32*)&arg2 == 0.0f) {
+        func_800FC660(opt[arg0->actorData[0]].unk0);
+    } else {
+        func_800FCAE0((u32)opt[arg0->actorData[0]].unk0, -1, 0x14D);
+    }
+    *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+    *(u8*)((u8*)arg0 + 0x74) &= 0xDF;
+    *(f32*)((u8*)arg0 + 0x24) = *(f32*)&arg2;
+    func_80800400_chmusicmenu(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800610_chmusicmenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800714_chmusicmenu.s")
+void func_80800714_chmusicmenu(Actor* arg0)
+{
+    if (arg0->unk64_20) {
+        func_800FECB8(5);
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+        func_800FE8AC();
+        func_800FCAE0(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7, 0, 0x14D);
+        func_800FCA90(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7);
+        *(u16*)((u8*)arg0 + 0x76) &= 0x7F;
+        flag_setValueFalse(0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_8080079C_chmusicmenu.s")
 
@@ -24,9 +112,45 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800DA4_chmusicmenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800F50_chmusicmenu.s")
+void func_80800F50_chmusicmenu(Actor* arg0)
+{
+    func_80800714_chmusicmenu(arg0);
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 1 || ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 2) {
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 1);
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800F98_chmusicmenu.s")
+#else
+// NONMATCHING: register numbers only (lhu/srl pair lands in v0/t7 vs t7/t8)
+void func_80800F98_chmusicmenu(Actor* arg0, GraphicsBuffers* arg1)
+{
+    s32 state;
+    OptionState* tmp;
+
+    if (func_800EB854() == 0) {
+        state = ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10);
+        if (state < 6) {
+            func_800DF744(1, 0);
+            func_800DF744(2, 1);
+        } else {
+            func_800DF744(1, 1);
+            func_800DF744(2, 0);
+        }
+        func_80101870(arg0, arg1);
+    } else {
+        tmp = actor_getAdditionalMem(arg0, 1);
+        if (tmp != NULL) {
+            _gcnewoption_entrypoint_1(tmp, arg1);
+        }
+    }
+}
+#endif
+
+void func_8080079C_chmusicmenu(Actor* arg0, void* arg1, s32 arg2, s32 arg3);
+void func_80800930_chmusicmenu(Actor* arg0, s32 arg1);
+void* func_80101080(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80801040_chmusicmenu.s")
 
