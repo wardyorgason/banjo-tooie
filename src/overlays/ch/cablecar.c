@@ -19,6 +19,14 @@ void _mlwave_entrypoint_1(void*);
 f32 _mlwave_entrypoint_5(void*, f32, f32);
 void ml_vec3s_assign_value(s16*, s16, s16, s16);
 s32 func_8080070C_chcablecar(Actor*, f32);
+void func_808004EC_chcablecar(Actor*);
+void func_80800B74_chcablecar();
+void func_80800DC8_chcablecar(Actor*);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} cablecarEventArgs;
 
 typedef struct {
     s16 unk0[3];
@@ -72,7 +80,36 @@ void func_808002E0_chcablecar(Actor* arg0)
     _mlwave_entrypoint_0((u8*)mem + 0x10, 100.0f, 15.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800424_chcablecar.s")
+#else
+// NONMATCHING: only temp register numbers differ in the 0x91 case (t6/t7 vs t7/t8)
+s32 func_80800424_chcablecar(Actor* arg0, s32 arg1, cablecarEventArgs arg2)
+{
+    switch (arg1) {
+    case 0x3D:
+        func_80800DC8_chcablecar(arg0);
+        return 1;
+    case 0x2E:
+        func_80800B74_chcablecar(arg0, arg2.unk0, arg2.unk2);
+        return 1;
+    case 0x1F:
+        func_808004EC_chcablecar(arg0);
+        return 1;
+    case 0x95:
+        if (map_getCurrent() == MAP_D6_WW_WITCHYWORLD) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    case 0x91:
+        *(u8*)((u8*)arg0->unk0 + 0x2A) |= 0x10;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_808004EC_chcablecar(Actor* arg0)
 {
