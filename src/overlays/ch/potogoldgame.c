@@ -233,7 +233,23 @@ void func_808013BC_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2, s32 arg3, s32
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801494_chpotogoldgame.s")
+void func_80801494_chpotogoldgame(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 4; j++) {
+            for (k = 0; k < 5; k++) {
+                *(u8*)(mem + i * 0x14 + j * 5 + k) = arg1;
+                func_80801870_chpotogoldgame(j, i, k, arg1);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801558_chpotogoldgame.s")
 
