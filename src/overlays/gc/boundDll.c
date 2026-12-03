@@ -240,7 +240,31 @@ void func_80800E6C_gcboundDll(void *arg0, void *arg1)
     rare_memcpy(arg1, sp, 0x18);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800EBC_gcboundDll.s")
+#else
+// NONMATCHING: frame 8 bytes too small (sp-32 vs sp-40), stack slot offsets and some registers
+void func_80800EBC_gcboundDll(void *arg0, void *arg1)
+{
+    s32 count;
+    s32 base;
+    u8 *end;
+    u8 *p;
+
+    count = 0;
+    base = (s32)func_80800630_gcboundDll(arg0, arg1);
+    end = (u8 *)func_80800654_gcboundDll(arg0, arg1) - 0x18;
+    p = end;
+    while (p >= (u8 *)base && (s32)(*(u32 *)(p + 0x14) << 11) < 0) {
+        count++;
+        p -= 0x18;
+    }
+    *(u8 *)((u8 *)arg1 + 3) = count;
+    count = (*(s16 *)((u8 *)arg1 + 0x1A) - count) & 0x7FFFFF;
+    count = ((count ^ (*(u32 *)arg1 >> 9)) << 9) ^ *(u32 *)arg1;
+    *(u32 *)arg1 = count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800F6C_gcboundDll.s")
 
