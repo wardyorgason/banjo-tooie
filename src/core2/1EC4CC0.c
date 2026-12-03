@@ -219,7 +219,24 @@ void func_800EBE24(Unk80132ED0* arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE74.s")
+typedef struct {
+	u8 pad0[0x10];
+	s32 unk10;
+} UnkEBE74;
+
+s32 func_800BDC44();
+s32 func_800BDBC4();
+
+void func_800EBE74(s32 arg0, UnkEBE74* arg1, s32 arg2) {
+	s32 m;
+
+	if (arg1->unk10 & 1) {
+		m = func_800BDC44();
+	} else {
+		m = func_800BDBC4(arg0);
+	}
+	func_800EBC0C(m, arg0, arg1, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBED4.s")
 
