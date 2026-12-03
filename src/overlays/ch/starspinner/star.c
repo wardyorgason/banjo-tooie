@@ -30,7 +30,20 @@ ActorData* chstarspinnerstar_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/star/func_80800454_chstarspinnerstar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/star/func_808005F8_chstarspinnerstar.s")
+void func_808005F8_chstarspinnerstar(Actor *arg0, s32 arg1)
+{
+    u8 var_v0;
+
+    func_801015D0(arg0);
+    var_v0 = func_800D731C(arg0->unk0->unk14);
+    if (var_v0 != 0) {
+        if (flag_getValue(0xEA) == 0) {
+            if (_glcutDll_entrypoint_20() == 0) {
+                func_800DBE60(var_v0, 0, 0);
+            }
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/star/func_80800660_chstarspinnerstar.s")
