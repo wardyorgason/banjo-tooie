@@ -1,6 +1,39 @@
 #include "common.h"
 
+/* prototypes for this unit */
 void *actor_getAdditionalMem(Actor *, u32);
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
+s32 func_800E1610(s32, f32, f32, f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_vec3f_apply_scale(f32 *, f32);
+f32 time_getDelta(void);
+s32 func_800F1EA4(f32 *, f32 *);
+void _subaddiefade_entrypoint_3(Actor *);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+void func_800CEA60(f32 *, s32);
+void func_800FE820(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void character_getCoords(s32, f32 *);
+u32 character_getActiveIndex(void);
+f32 func_800F5F24(u32);
+void func_800F7F98(u32, s32);
+void ml_translateAngleDist(f32 *, f32, f32);
+void collectable_spawnItem(u32, s32, f32 *, u32, void *);
+s32 collectable_isSpawned(s32, s32);
+void func_80101FDC(Actor *, u32);
+s32 timer_reachedZero(f32 *);
+f32 rand_f(void);
+s32 rand_i(void);
+s32 func_800D395C();
+void func_801085CC(Actor *, s32);
+void func_80106790(Unk80132ED0 *);
+void func_80102BF8(Actor *, f32, f32, f32);
+s32 func_8010B990(Actor *, s32);
+f32 func_8010CD28(Actor *);
+f32 ml_normalizeAngle_f(f32);
+void _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+s32 _gccubesearch_entrypoint_9(s32, void *, s32);
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
 void func_800C4AF0(f32 *, void *);
@@ -147,7 +180,21 @@ ActorData* chtntmineshoot_entrypoint_1()
 {
     return &D_808026D8_chtntmineshoot;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801BA0_chtntmineshoot.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Unk80802720;
+extern Unk80802720 D_80802720_chtntmineshoot;
+extern s32 D_8080272C_chtntmineshoot;
+void func_80801BA0_chtntmineshoot(void)
+{
+    Unk80802720 sp24;
+
+    sp24 = D_80802720_chtntmineshoot;
+    func_800BBCB8((f32 *)&sp24, 0, 1.0f, 2, &D_8080272C_chtntmineshoot);
+    func_800E1610(0, 20.0f, 0.9f, (f32 *)&sp24);
+}
 
 void func_80801C10_chtntmineshoot(s32 arg0) 
 {
