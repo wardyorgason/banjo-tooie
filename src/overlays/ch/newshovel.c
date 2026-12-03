@@ -1,11 +1,76 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiejoy.h"
+#include "su/baddierouteDll.h"
+#include "core2/1E9A960.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EE4270.h"
+#include "core2/1EDC070.h"
+#include "core2/1ECD170.h"
+#include "core2/1E93440.h"
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+} NewShovelMem;
+
+extern s32 D_808010B0_chnewshovel;
+extern s32 D_80801064_chnewshovel;
+s32 func_80107B70(Actor*, f32*);
+extern u32 D_80801008_chnewshovel;
+extern u32 D_80801018_chnewshovel;
+extern u32 D_80801024_chnewshovel;
+s32 _suchase_entrypoint_1(Actor*);
+s32 _subaddiejoy_entrypoint_7(Actor*, s32);
+s16 func_80800BC0_chnewshovel(Actor*);
+s32 func_80800A50_chnewshovel(Actor*);
+void func_800F2EA0(u8*, u8*);
+void func_800BAB60(s32, void*);
+extern ActorData D_80801074_chnewshovel;
+extern s32 D_80801034_chnewshovel[];
+extern s32 D_8080104C_chnewshovel[];
+void func_80800D18_chnewshovel(Actor*);
+void func_80800CC4_chnewshovel(Actor*);
+void func_808006B0_chnewshovel(Actor*, s32);
 
 extern ActorData D_80800FB4_chnewshovel;
 ActorData* chnewshovel_entrypoint_0()
 {
     return &D_80800FB4_chnewshovel;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_8080000C_chnewshovel.s")
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+    f32 unk30;
+    f32 unk34;
+    f32 scale;
+    u8 pad3C[0x5C];
+    f32 unk98;
+} NewShovelActor;
+
+s32 func_808007F8_chnewshovel(Actor*, s32);
+void func_8080000C_chnewshovel(Actor* arg0)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+    func_808007F8_chnewshovel(arg0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_8080004C_chnewshovel.s")
 
@@ -23,18 +88,100 @@ void func_80800310_chnewshovel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808007F8_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800930_chnewshovel.s")
+s32 func_80800930_chnewshovel(Actor* arg0)
+{
+    u8* mem;
+    s32 ret;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ret = 0;
+    state = ((NewShovelMem*)mem)->unkC;
+    switch (state)
+    {
+        case 0:
+            break;
+        case 1:
+            ((NewShovelActor*)arg0)->unk24 =
+                func_800F3780(func_80101F24(arg0), D_80801034_chnewshovel, 3) * 550.0f;
+            ret = func_80800A50_chnewshovel(arg0);
+            if (func_80101DDC(arg0) && (ret & 8))
+            {
+                func_808007F8_chnewshovel(arg0, 2);
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            ((NewShovelActor*)arg0)->unk24 =
+                func_800F3780(func_80101F24(arg0), D_8080104C_chnewshovel, 3) * 600.0f;
+            ret = func_80800A50_chnewshovel(arg0);
+            if (func_80101DDC(arg0) && (ret & 8))
+            {
+                func_808007F8_chnewshovel(arg0, 2);
+            }
+            break;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800A50_chnewshovel.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800B5C_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800BC0_chnewshovel.s")
+s16 func_80800BC0_chnewshovel(Actor* arg0)
+{
+    NewShovelMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!arg0->unk64_29)
+    {
+        return 0;
+    }
+    if ((_subaddiejoy_entrypoint_6(arg0, 0) == 1)
+        || (_subaddiejoy_entrypoint_6(arg0, 1) == 1)
+        || (_subaddiejoy_entrypoint_7(arg0, 0) == 1))
+    {
+        mem->unk10 = 1;
+    }
+    return mem->unk10;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800C58_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800CC4_chnewshovel.s")
+void func_80800CC4_chnewshovel(Actor* arg0)
+{
+    func_800C4B7C(rand_percentChance(0.5f) ? 0x517 : 0x518);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801064_chnewshovel);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800D18_chnewshovel.s")
+typedef struct {
+    u8 unk0[4];
+    f32 unk4[3];
+} NewShovelD18;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800DC8_chnewshovel.s")
+void func_80800D18_chnewshovel(Actor* arg0)
+{
+    NewShovelD18 sp28;
+    s32 obj;
+
+    if (arg0->unk7C_12)
+    {
+        func_800F2EA0(sp28.unk0, (u8*)arg0 + 0x98);
+        sp28.unk0[3] = 0xFF;
+        ml_vec3f_copy(sp28.unk4, arg0->position);
+        sp28.unk4[1] -= 20.0f;
+        obj = func_800B53A4(3);
+        func_800BABB8(obj, arg0->position, sp28.unk4, 0.8f, (s32*)&D_80801074_chnewshovel);
+        func_800BAB60(obj, sp28.unk0);
+        func_800BA22C(obj, 3);
+    }
+}
+
+void func_80101074(void*);
+extern s32 D_808010B0_chnewshovel;
+s32 func_80800DC8_chnewshovel(Actor* arg0)
+{
+    func_80101074(&D_808010B0_chnewshovel);
+    return 2;
+}
