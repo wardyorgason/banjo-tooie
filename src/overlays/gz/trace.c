@@ -38,7 +38,25 @@ s32 func_808000B8_gztrace(char *str) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808000E8_gztrace.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_80800290_gztrace.s")
+char *func_80800290_gztrace(u32 value, s32 n, char *buf) {
+    s32 i;
+    char *p = buf;
+    u8 *bytes = (u8 *)&value;
+
+    for (i = 4 - n; i < 4; i++) {
+        *p = (bytes[i] >> 4) + '0';
+        if (*p > '9') {
+            *p += 0x27;
+        }
+        p++;
+        *p = (bytes[i] & 0xF) + '0';
+        if (*p > '9') {
+            *p += 0x27;
+        }
+        p++;
+    }
+    return p;
+}
 
 typedef struct {
     s16 unk0;
