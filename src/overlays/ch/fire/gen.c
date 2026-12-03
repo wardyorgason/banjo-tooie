@@ -118,7 +118,28 @@ void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800978_chfiregen.s")
+typedef struct {
+    u8 pad0[0x2C];
+    f32 unk2C;
+} ChFireLocal2C;
+
+void func_80800978_chfiregen(Actor* arg0, ActorData* arg1) {
+    if (((ChFireLocal4*)arg1)->unk24w >> 22 == 0x26D) {
+        if ((s32)((ChFireLocal2C*)arg0)->unk2C == 0) {
+            arg0->unk6C_0 = 0;
+        }
+        if ((s32)((ChFireLocal2C*)arg0)->unk2C < 2) {
+            ((ChFireLocal2C*)arg0)->unk2C = ((ChFireLocal2C*)arg0)->unk2C + 1.0f;
+            arg0->unk58 = (s32)(arg0->unk74_7 - 0x32);
+        } else if ((s32)((ChFireLocal2C*)arg0)->unk2C == 2) {
+            ((ChFireLocal2C*)arg0)->unk2C = ((ChFireLocal2C*)arg0)->unk2C + 1.0f;
+            if (arg0->unk6C_0 < 0x28) {
+                func_800FC63C(0xE, 0x7FBC);
+                arg0->unk58 = (s32)(arg0->unk74_7 - 0x32) * 1.5f;
+            }
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800A78_chfiregen.s")

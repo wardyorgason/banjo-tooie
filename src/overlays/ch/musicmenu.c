@@ -152,7 +152,19 @@ void func_8080079C_chmusicmenu(Actor* arg0, void* arg1, s32 arg2, s32 arg3);
 void func_80800930_chmusicmenu(Actor* arg0, s32 arg1);
 void* func_80101080(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80801040_chmusicmenu.s")
+s32 func_80801040_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x20:
+        func_8080079C_chmusicmenu(arg0, func_80101080(), ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x32:
+        func_80800930_chmusicmenu(arg0, 1);
+        return 1;
+    default:
+        return 0;
+    }
+}
 
 extern ActorData D_8080157C_chmusicmenu;
 ActorData* chmusicmenu_entrypoint_0()

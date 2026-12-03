@@ -35,7 +35,50 @@ void func_80800360_chfireicestorm(s32 arg0)
     flag_setValueFalse(FLAG3_9FB_UNK);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800384_chfireicestorm.s")
+#else
+// NONMATCHING: the inner s16 switch value is loaded into v1 instead of v0 (register only)
+void func_80800558_chfireicestorm(Actor*, s32);
+void func_80800608_chfireicestorm(Actor*);
+void func_808007EC_chfireicestorm(Actor*);
+void func_8080048C_chfireicestorm(Actor*);
+
+s32 func_80800384_chfireicestorm(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x2E:
+            switch (*(s16 *)&arg2) {
+                case 0x12CF:
+                    flag_setValueTrue(0x43F);
+                    break;
+                case 0x12D0:
+                    flag_setValueTrue(0x43E);
+                    break;
+            }
+            func_80800558_chfireicestorm(arg0, 4);
+            break;
+        case 0x3D:
+            switch (*(s32 *)&arg2) {
+                case 0:
+                    if (!flag_getValue(0x6CD)) {
+                        func_80800608_chfireicestorm(arg0);
+                    }
+                    break;
+                case 1:
+                    func_808007EC_chfireicestorm(arg0);
+                    break;
+            }
+            break;
+        case 0x95:
+            func_8080048C_chfireicestorm(arg0);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_8080048C_chfireicestorm.s")
