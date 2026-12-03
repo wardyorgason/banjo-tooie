@@ -4,6 +4,9 @@ s32 func_80800590_gccubesearch(f32*, s32, s32, f32 (*)(f32*, f32*));
 s32 gccubesearch_entrypoint_7(s32*, s32*, s32);
 s32 gccubesearch_entrypoint_2(s32, s32*);
 s16* gccubesearch_entrypoint_14(s32, s32*);
+void func_800EB880(s32*, s32, u32);
+void func_800EB8C0(s32);
+void func_800EBB30(s32*, s32*);
 
 Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
 {
@@ -107,7 +110,18 @@ s32 gccubesearch_entrypoint_13(f32* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_16.s")
+void gccubesearch_entrypoint_16(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    s16* start;
+    s16* end;
+
+    func_800EB880((s32*)arg0, arg3, arg4);
+    func_800BE52C((s32*)&start, (s32*)&end);
+    for (; start < end; start += 4) {
+        func_800EB8C0((s32*)start);
+    }
+    func_800EBB30((s32*)arg1, (s32*)arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_17.s")
 
