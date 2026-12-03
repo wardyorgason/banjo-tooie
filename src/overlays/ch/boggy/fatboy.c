@@ -19,9 +19,21 @@
 
 extern ActorData D_80801120_chboggyfatboy;
 extern ActorData D_808011DC_chboggyfatboy;
+extern s16 D_808012A0_chboggyfatboy[];
+extern s32 D_808012AC_chboggyfatboy[];
+extern s32 D_808012BC_chboggyfatboy[];
+extern s32 D_808012CC_chboggyfatboy[];
+extern s32 D_808012E8_chboggyfatboy[];
+extern s32 D_80801250_chboggyfatboy[];
+extern s32 D_8080125C_chboggyfatboy[];
+extern s32 D_80801264_chboggyfatboy[];
+extern s32 D_80801290_chboggyfatboy[];
 
 void func_80105230(Actor *, s32);
 s32 func_800F640C(s32, s32);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 
 ActorData *chboggyfatboy_entrypoint_0(void) {
     return &D_80801120_chboggyfatboy;
@@ -110,11 +122,85 @@ s32 func_80800BA0_chboggyfatboy(s32 arg0, f32 *arg1, f32 *arg2) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800C5C_chboggyfatboy.s")
+#else
+// NONMATCHING: register numbers only (t7/t8 vs t8/t9 in the unk5F set)
+void func_80800C5C_chboggyfatboy(Actor *arg0, s32 arg1)
+{
+    f32 sp2C[3];
+    Actor *a;
+    s32 kind;
 
+    func_80102FDC(arg0, 1.0f);
+    kind = func_800CB3E0(arg1);
+    switch (kind) {
+    case 1:
+        func_80102424(arg0, 1);
+        actor_enableCollision(arg0);
+        break;
+    case 3:
+        _subaddietaxi_entrypoint_10(arg0, arg1, 0xB);
+        break;
+    case 4:
+        a = _subaddiefind_entrypoint_2(0x13F, 0);
+        ml_vec3f_copy(sp2C, a->position);
+        ml_translateAngleDist(sp2C, a->rotation[1] - 45.0f, 180.0f);
+        actor_disableCollision(arg0);
+        _subaddietaxi_entrypoint_0(arg0, arg1, sp2C, 0xA);
+        break;
+    case 6:
+        _subaddiefind_entrypoint_2(0x13F, 0);
+        func_80102424(arg0, 0xC);
+        actor_disableCollision(arg0);
+        ((u8*)arg0)[0x65] = ((u8*)arg0)[0x65] | 0x10;
+        break;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800D84_chboggyfatboy.s")
+#else
+// NONMATCHING: register numbers only (t6/t7/t8 vs t7/t8/t9)
+void func_80800D84_chboggyfatboy(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp38[3];
+    f32 sp2C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800E80_chboggyfatboy.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80101E14(arg0, 0.8f)) {
+        mem[8] |= 0x80;
+    }
+    if (_subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32*)D_80801250_chboggyfatboy, (u32*)D_80801290_chboggyfatboy) == 0) {
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_8080125C_chboggyfatboy, 0.64f) == 0) {
+            return;
+        }
+    }
+    ml_vec3f_copy(sp38, arg0->position);
+    sp38[1] += 120.0f;
+    ml_vec3f_copy(sp2C, sp38);
+    sp2C[1] -= 30.0f;
+    func_800BBCB8(sp38, sp2C, 1.0f, 8, D_80801264_chboggyfatboy);
+}
+#endif
+
+void func_80800E80_chboggyfatboy(Actor *arg0)
+{
+    if (func_801022E4(arg0) == 0x246) {
+        if (func_80101E14(arg0, 0.0f)) {
+            func_800C4B7C(D_808012A0_chboggyfatboy[rand_iBounded(0, 5)]);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012BC_chboggyfatboy);
+        }
+        if (func_80101E14(arg0, 0.5f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012CC_chboggyfatboy);
+        }
+        if (func_80101E4C(arg0, D_808012AC_chboggyfatboy)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012E8_chboggyfatboy);
+        }
+    }
+}
 
 void func_80800F40_chboggyfatboy(Actor *arg0) {
     if (actor_getAdditionalMem(arg0, 1) == 0) {
