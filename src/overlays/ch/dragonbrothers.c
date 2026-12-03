@@ -247,7 +247,29 @@ void func_808018BC_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801A4C_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801C44_chdragonbrothers.s")
+#else
+// NONMATCHING: zero temp at sp+0x2C not sp+0x24, two tail instructions reordered
+void func_80801C44_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    f32 sp24;
+    f32 sp28;
+    f32 sum;
+    u8* p;
+
+    sp24 = 0.0f;
+    p = actor_getAdditionalMem(arg0, 0);
+    sp28 = *(f32*)(p + 0x18) + (f32)arg1;
+    if (arg1 == 0) {
+        sp24 = func_800F1DCC(sp28, *(f32*)((u8*)arg0 + 0x18)) * 10.0f;
+    }
+    sum = sp28 + sp24;
+    *(f32*)(p + 0x1C) = sum;
+    func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(sum, arg0->rotation[1]));
+    arg0->unk54 = sp28;
+}
+#endif
 
 void func_80801CEC_chdragonbrothers(Actor* arg0)
 {
