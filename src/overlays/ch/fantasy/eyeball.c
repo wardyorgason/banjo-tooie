@@ -1,5 +1,13 @@
 #include "common.h"
 
+extern u32 character_getActiveIndex(void);
+extern void func_800F82D4(s32, s32);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern s32 func_800F7B9C(s32, u32);
+extern void func_800A50B0(s32);
+extern s32 func_8010C754();
+extern s32 func_8010D248();
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808000D8_chfantasyeyeball.s")
@@ -18,7 +26,14 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801290_chfantasyeyeball.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801314_chfantasyeyeball.s")
+void func_80801314_chfantasyeyeball(Actor* arg0)
+{
+    func_800F82D4(character_getActiveIndex(), 0);
+    _subaddieDll_entrypoint_4(arg0, 0);
+    func_800F7B9C(character_getActiveIndex(), 0x6C);
+    func_800A50B0(2);
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801378_chfantasyeyeball.s")
 
