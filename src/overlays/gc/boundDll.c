@@ -40,12 +40,21 @@ void *arg1;
 }
 #endif
 
-void func_80800688_gcboundDll()
+void *func_80800688_gcboundDll()
 {
-    func_80800630_gcboundDll();
+    return func_80800630_gcboundDll();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808006A8_gcboundDll.s")
+typedef struct {
+    u8 pad[24];
+} BoundEntry24;
+
+BoundEntry24 *func_808006A8_gcboundDll(arg0, arg1)
+void *arg0;
+void *arg1;
+{
+    return (BoundEntry24 *)((*(u32 *)arg1 >> 9) * 24 + (u8 *)func_80800688_gcboundDll(arg0, arg1));
+}
 
 void func_808006E0_gcboundDll()
 {
