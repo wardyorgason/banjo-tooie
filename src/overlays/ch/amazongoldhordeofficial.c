@@ -45,7 +45,24 @@ void func_80800690_chamazongoldhordeofficial(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800C18_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800C60_chamazongoldhordeofficial.s")
+s32 func_800F56AC(s32);
+s32 flag_getValue(GameFlag);
+s32 _subaddiedialog_entrypoint_7(Actor *, f32 *, s32 *);
+
+extern s32 D_80801340_chamazongoldhordeofficial[];
+extern s32 D_80801324_chamazongoldhordeofficial[];
+
+s32 func_80800C60_chamazongoldhordeofficial(Actor *arg0)
+{
+    if (func_800F56AC(character_getActiveIndex()) == 0x12) {
+        return 0;
+    }
+    if (flag_getValue(0x5A)) {
+        _subaddiedialog_entrypoint_7(arg0, arg0->position, D_80801340_chamazongoldhordeofficial);
+    } else {
+        _subaddiedialog_entrypoint_7(arg0, arg0->position, D_80801324_chamazongoldhordeofficial);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800CD8_chamazongoldhordeofficial.s")
 
