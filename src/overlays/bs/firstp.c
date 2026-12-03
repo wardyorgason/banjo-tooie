@@ -623,7 +623,20 @@ void func_80802BD8_bsfirstp(PlayerState* self)
 void func_80802BE0_bsfirstp(PlayerState* self)
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802BE8_bsfirstp.s")
+void func_80094430(PlayerState*, f32);
+void _badeathmatch_entrypoint_8(PlayerState*, f32);
+
+void func_80802BE8_bsfirstp(PlayerState* self, f32 arg1)
+{
+    if (self->deathmatch == NULL)
+    {
+        func_80094430(self, arg1);
+    }
+    else
+    {
+        _badeathmatch_entrypoint_8(self, arg1);
+    }
+}
 
 s32 func_80802C30_bsfirstp(PlayerState* self)
 {
