@@ -38,7 +38,70 @@ void func_8080003C_chfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800190_chfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/chfreezy_entrypoint_1.s")
+#else
+// NONMATCHING: v0/v1 and t6/t7/t8 swapped between the flag temp and the byte read
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78_3 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} FreezyActor;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} FreezyArg;
+
+extern s32 D_80800748_chfreezy[];
+extern void _chfreezy_entrypoint_2();
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+extern void func_80102190(Actor*, s32);
+extern s32 actor_disableCollision(Actor*);
+extern s32 event_sendToActor(Actor*, s32, s32);
+extern void _sufreezy_entrypoint_3(Actor*);
+
+void chfreezy_entrypoint_1(Actor* arg0, FreezyArg* arg1)
+{
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    u8 b;
+    u32 v;
+
+    v = *(u32*)((u8*)arg0 + 0x64) << 14 >> 31;
+    if (v != 0)
+    {
+        return;
+    }
+    b = *(u8*)((u8*)arg0 + 0x74);
+    if (b & 1)
+    {
+        *(u8*)((u8*)arg0 + 0x74) = b & 0xFFFE;
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800748_chfreezy);
+        return;
+    }
+    if (v != 0)
+    {
+        return;
+    }
+    if (!((FreezyActor*)arg0)->unk78_2)
+    {
+        sp34 = arg1->unk0;
+        sp30 = arg1->unk2;
+        sp2C = arg1->unk4;
+        *(u8*)((u8*)arg0 + 0x7B) |= 4;
+        func_80102190(arg0, 1);
+        actor_disableCollision(arg0);
+        event_sendToActor(arg0, 3, 0);
+        _sufreezy_entrypoint_3(arg0);
+        _chbaddiesetup_entrypoint_5((s32)_chfreezy_entrypoint_2, (s32)arg0->unk0, 0, sp34, sp30, sp2C);
+    }
+}
+#endif
 
 extern Actor* func_80106790(Unk80132ED0*);
 extern Actor* func_801084B0(s32, Actor**);
