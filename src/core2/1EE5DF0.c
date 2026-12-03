@@ -322,7 +322,24 @@ void func_8010D09C(s32 arg0, f32 *arg1, f32 arg2)
     ml_vec3f_sum(arg1, sp28, sp1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D12C.s")
+void func_8010D12C(s32 arg0, f32 *arg1, f32 arg2, s32 arg3)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
+    f32 sp1C;
+
+    sp1C = 1.0f / time_getDelta();
+    character_getCoords(arg0, sp38);
+    func_800F5A2C(arg0, 8, sp44);
+    func_800F5A2C(arg0, arg3, sp20);
+    ml_vec3f_subtract(sp20, sp38);
+    ml_getdiff_vec3f(sp2C, sp38, sp44);
+    ml_vec3f_apply_scale(sp2C, arg2 * sp1C);
+    ml_vec3f_sum(arg1, sp38, sp2C);
+    ml_vec3f_add(arg1, sp20);
+}
 
 void func_8010D1E8()
 {
