@@ -35,6 +35,7 @@ extern u8 D_801359B0;
 
 Struct800FB5F8* func_800FB5F8(s32 arg0);
 void func_800FBF9C(Struct800FB5F8*, s32*, s32*, s32*);
+void func_800FBEC8(Struct800FB5F8*, s32*, s32*);
 void func_800FC508(s32, s32, s32, s32);
 void func_800FCB54(s32, s32, s32, f32);
 void func_800FCB9C(s32, s32, s32, f32, s32*);
@@ -247,7 +248,52 @@ void func_800FBEC8(Struct800FB5F8* arg0, s32* arg1, s32* arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FBF9C.s")
+#else
+// NONMATCHING: frame 56 vs 64 (one saved-arg slot pair) and the order of the leading loads/moves only
+void func_800FBF9C(Struct800FB5F8* arg0, s32* arg1, s32* arg2, s32* arg3) {
+    s32 sp34;
+    s32 v;
+    s32* e;
+
+    sp34 = *arg2;
+    v = *arg1;
+    if (*arg3 != 0 && !freelist_is_element_alive(arg0->unk38, *arg3)) {
+        *arg3 = 0;
+    }
+    if (v < 0) {
+        e = freelist_at(arg0->unk38, 1);
+        if (e[0] < func_80017764(arg0->unk28)) {
+            v = func_80017764(arg0->unk28);
+        } else {
+            v = e[0];
+        }
+        if (*arg3 != 0) {
+            e = freelist_at(arg0->unk38, *arg3);
+            *arg2 = e[1];
+            freelist_erase(arg0->unk38, *arg3);
+            *arg3 = 0;
+            func_800FBEC8(arg0, arg1, &sp34);
+            return;
+        }
+    }
+    if (*arg3 == 0) {
+        e = freelist_at(arg0->unk38, 1);
+        if (v > e[0] || (v == e[0] && sp34 >= e[1])) {
+            func_800FB650((s32)arg0, v, sp34);
+        } else {
+            freelist_next(&arg0->unk38, arg3);
+        }
+    }
+    if (*arg3 != 0) {
+        e = freelist_at(arg0->unk38, *arg3);
+        e[0] = v;
+        e[1] = sp34;
+    }
+    func_800FBEC8(arg0, arg1, arg2);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC124.s")
