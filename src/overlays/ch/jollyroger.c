@@ -17,7 +17,23 @@ ActorData* chjollyroger_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800024_chjollyroger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_808002E8_chjollyroger.s")
+s32 _glcutDll_entrypoint_20();
+void func_80102424(Actor*, s32);
+void* actor_getAdditionalMem(Actor*, u32);
+void _subaddieitem_entrypoint_0(s32, u32, s32, s32);
+void _subaddieitem_entrypoint_1(void*, s32);
+s32 flag_getValue(GameFlag);
+
+void func_808002E8_chjollyroger(Actor *arg0)
+{
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 9);
+    } else if (flag_getValue(0xC0)) {
+        func_80102424(arg0, 4);
+    }
+    _subaddieitem_entrypoint_0(actor_getAdditionalMem(arg0, 0), 0x4E4, -1, 3);
+    _subaddieitem_entrypoint_1(actor_getAdditionalMem(arg0, 0), 2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800370_chjollyroger.s")
 
