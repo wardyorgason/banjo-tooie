@@ -260,7 +260,35 @@ ActorData* chjiggygamenew_entrypoint_3()
 {
     return &D_80803E50_chjiggygamenew;
 }
+extern u16 *func_800169A8();
+extern void _subaddiefade_entrypoint_1(Actor *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802E80_chjiggygamenew.s")
+#else
+// NONMATCHING: 0.18f loads from .rodata not the function's late_rodata label (earlier float functions still pragma'd); scheduling of the tail group
+void func_80802E80_chjiggygamenew(Actor *arg0)
+{
+    u16 *pad;
+    f32 *p;
+
+    pad = func_800169A8();
+    p = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(p, arg0->position);
+    arg0->scale = 0.18f;
+    arg0->rotation[0] = 59.0f;
+    arg0->rotation[2] = 63.0f;
+    arg0->rotation[1] = -6.0f;
+    p[0xC] = 1.0f;
+    p[0xD] = 1.0f;
+    *(s32 *)(p + 0xA) = -1;
+    *(s32 *)(p + 0xB) = -1;
+    p[0xF] = 0.0f;
+    p[0x10] = 0.0f;
+    *(u32 *)(p + 0xE) = *pad;
+    _subaddiefade_entrypoint_1(arg0, 0xB9);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802F3C_chjiggygamenew.s")
 
