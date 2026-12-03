@@ -220,7 +220,28 @@ void chexploder_entrypoint_10(Actor* arg0, s16* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_11.s")
+#else
+// NONMATCHING: one base register only (`lh v1,0(s0)` vs `lh v1,0(v0)`)
+void chexploder_entrypoint_11(Actor* arg0, s16* arg1)
+{
+    u8* mem0 = actor_getAdditionalMem(arg0, 0);
+    ExploderEntry* entry = actor_getAdditionalMem(arg0, 1);
+    s16* p;
+    s32 i;
+
+    for (i = 0; i < *(s16*)(mem0 + 0xE); i++) {
+        for (p = arg1; *p != -1; p++) {
+            if (entry->unk39 == *p) {
+                entry->unk36 &= 0xFFBF;
+                break;
+            }
+        }
+        entry++;
+    }
+}
+#endif
 
 void chexploder_entrypoint_12(Actor* arg0, s32 arg1)
 {
