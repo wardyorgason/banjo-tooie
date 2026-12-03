@@ -45,10 +45,13 @@ extern s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
 extern void func_800BA3FC(s32, s32);
 extern void func_800BA22C(s32, s32);
 extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+extern s32 func_801015D0(Actor *);
+extern void func_800DF744(s32, s32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern s32 D_80804E78_chdodgemcontrol[];
 extern s32 D_80804EA4_chdodgemcontrol[];
+extern s32 D_80804F64_chdodgemcontrol[];
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
 extern DodgemF32x12 D_80804E28_chdodgemcontrol;
 extern DodgemF32x4 D_80804E18_chdodgemcontrol;
