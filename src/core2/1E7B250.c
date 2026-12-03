@@ -26,13 +26,22 @@ s32 func_800A1960()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A1968.s")
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A1F0C.s")
+#else
+// NONMATCHING: argument home-slot reload missing; prologue order (ra save) differs
 void func_800A1F0C(PlayerState* arg0, s32* arg1)
 {
     Unk80108* p = UNK108(arg0);
 
     ml_vec3i_assign_value(arg1, (s32)(p->unk4 + 0.5f), (s32)(p->unk8 + 0.5f), (s32)(p->unkC + 0.5f));
 }
+#endif
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A1F78.s")
+#else
+// NONMATCHING: loop test at top vs bottom; register allocation and store order differ
 void func_800A1F78(PlayerState* arg0)
 {
     Unk80108* p;
@@ -62,6 +71,7 @@ void func_800A1F78(PlayerState* arg0)
     }
     UNK108(arg0)->unk1 = UNK108(arg0)->unk0;
 }
+#endif
 
 void func_800A2018(PlayerState* self, s32 arg1)
 {
