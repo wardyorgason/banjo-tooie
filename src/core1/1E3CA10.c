@@ -20,13 +20,24 @@ typedef struct {
     /* 0x158 */ s32 unk158[32];
 } Struct1E3CA10;
 
+typedef struct {
+    /* 0x000 */ u32 unk0;
+    /* 0x004 */ s32 unk4;
+    /* 0x008 */ s32 unk8;
+    /* 0x00C */ u8 *unkC[32];
+    /* 0x08C */ u8 *unk8C[32];
+    /* 0x10C */ u8 unk10C[32];
+    /* 0x12C */ u8 unk12C[32];
+    /* 0x14C */ s32 unk14C[32];
+} Struct1E3CA10_2;
+
 void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1);
-void func_80025084(Struct1E3CA10 *arg0, s32 arg1, void *arg2, s32 arg3);
+void func_80025084(Struct1E3CA10 *arg0, void *arg1, s32 arg2);
 s32 func_80025224(Struct1E3CA10 *arg0, s32 arg1, void *arg2, s32 arg3);
 s32 func_80025668(void *arg0);
-void func_80025680(Struct1E3CA10 *arg0, Struct1E3CA10 *arg1);
-void func_80025750(Struct1E3CA10 *arg0, Struct1E3CA10 *arg1);
-void func_80025820(Struct1E3CA10 *arg0, void *arg1, s32 arg2);
+void func_80025680(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
+void func_80025750(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
+void func_80025820(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, u32 arg2);
 void func_8002597C(Struct1E3CA10 *arg0, void *arg1, void *arg2, s32 arg3);
 u8 func_80025BF0(Struct1E3CA10 *arg0, s32 arg1);
 s32 func_80025DE4(Struct1E3CA10 *arg0, s32 arg1);
