@@ -23,6 +23,15 @@ typedef struct {
 } unk12u16;
 
 extern u8 D_8012B80A[];
+extern s16 D_8012BFF4;
+extern s16 D_8012BFF6;
+
+typedef struct {
+    u8 pad0[0x24];
+    s32 unk24;
+} unkD7DE8;
+
+void *func_80105494(Actor *);
 
 s32 func_800D6254(s32);
 void func_800D7050(s32, s32);
@@ -194,7 +203,15 @@ s32 func_800D7138(s32 arg0)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7184.s")
+void func_800D7184(s32 arg0, s32 arg1)
+{
+    if (arg1 != 0) {
+        D_8012B800[arg0].unk8_8++;
+    }
+    else {
+        D_8012B800[arg0].unk8_8--;
+    }
+}
 
 void func_800D71F4(s32 arg0)
 {
@@ -268,9 +285,42 @@ void func_800D7460()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7488.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7520.s")
+void *func_800D7520(s32 arg0)
+{
+    void *ret;
+    s32 idx;
 
+    if (arg0 == -1) {
+        return NULL;
+    }
+    idx = arg0;
+    ret = func_8001B798(D_8012BFF4);
+    return func_8001B798(*(s16 *)((u8 *)ret + idx * 2));
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7570.s")
+#else
+// NONMATCHING: register choice and branch direction for the final select
+void *func_800D7570(s32 arg0)
+{
+    void *ret;
+    s16 *tbl;
+    u8 *p;
+    s32 idx;
+
+    idx = arg0;
+    tbl = func_8001B798(D_8012BFF6);
+    if (idx == -1) {
+        ret = NULL;
+    }
+    else {
+        p = func_8001B798(tbl[idx]);
+        ret = (*(s32 *)p != 0) ? p + 4 : NULL;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D75DC.s")
 
@@ -292,7 +342,22 @@ void func_800D7908(f32 *arg0, f32 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7948.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7DE8.s")
+#else
+// NONMATCHING: first select's constant is emitted before the bgez instead of in its delay slot
+s32 func_800D7DE8(Actor *arg0)
+{
+    unkD7DE8 *p;
+    s32 a;
+    s32 b;
+
+    p = func_80105494(arg0);
+    a = (*(s16 *)((u8 *)p + 0x26) < 0) ? 0x800 : 0x100;
+    b = ((p->unk24 << 17) < 0) ? 0x1000 : 0x200;
+    return a + b;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7E38.s")
 
@@ -307,7 +372,15 @@ void func_800D8648(s32 arg0, f32 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8674.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D86F0.s")
+void func_800D86F0(s32 arg0, f32 arg1, f32 *arg2)
+{
+    s16 *tbl;
+    s32 idx;
+
+    idx = arg0;
+    tbl = func_8001B798(D_8012BFF4);
+    func_800C7A68(func_8001B798(tbl[idx]), arg1, (s32)arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8744.s")
 
