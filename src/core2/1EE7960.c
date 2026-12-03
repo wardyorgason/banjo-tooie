@@ -16,12 +16,26 @@ extern s32 D_80137074;
 
 s32 func_800B3310(s32);
 void func_800B3370(s32);
+s32 func_800DF8D4(void*);
+void func_800B37E4(void*, void*);
+void func_8010E204(void*, s32, s32);
+void func_8010E070(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E070.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E204.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E2C4.s")
+void func_8010E2C4(void* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    D_80137060.unk0 = (s32)arg0;
+    D_80137060.unk10 = (u8)func_800DF8D4(arg0);
+    if (arg2 != 0) {
+        func_800B37E4((void*)D_80137060.unk14, (void*)arg2);
+    } else {
+        func_8010E204(arg0, arg1, arg3);
+    }
+    func_8010E070();
+}
 
 void func_8010E334(void)
 {
