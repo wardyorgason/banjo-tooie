@@ -36,6 +36,23 @@ s32 func_800D04A0(s32, s32);
 s32 func_808037C0_chgameselect(s32);
 extern u8 D_8080841C_chgameselect[];
 
+/* ds4 unit prototypes */
+extern u8 D_80807DD0_chgameselect[];
+s32 _gczoombox_entrypoint_3(s32);
+s32 _gcstatusDll_entrypoint_10(void);
+void func_808062CC_chgameselect(s32, s32);
+void func_80802BE8_chgameselect(Unk80132ED0*);
+void func_80803604_chgameselect(s32, s32, s32, s32);
+void func_8080401C_chgameselect(OptionState*, s32, s32);
+void func_80807790_chgameselect(Actor*, s32);
+void func_80806370_chgameselect(Actor*, s32);
+void func_80803420_chgameselect(Actor*, s32);
+void func_80803048_chgameselect(Actor*, s32);
+void func_80805F30_chgameselect(s32, s32);
+void func_80805FCC_chgameselect(s32, s32);
+s32 func_80800CA0_chgameselect(Unk80132ED0*);
+void func_8080145C_chgameselect(f32*, f32, f32, f32*);
+
 
 
 typedef struct {
@@ -71,7 +88,7 @@ void func_80801658_chgameselect(s32, s32);
 void func_808026C8_chgameselect(s32, s32);
 s32 func_80800D3C_chgameselect(Unk80132ED0*);
 void func_80801338_chgameselect(Actor*, s32);
-s32 func_808013C8_chgameselect(Actor*, s32);
+void func_808013C8_chgameselect(Actor*, s32);
 s32 func_808014F0_chgameselect(Actor*, u8*);
 void func_808016E8_chgameselect();
 void func_80803638_chgameselect();
@@ -535,7 +552,16 @@ void func_80801338_chgameselect(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808013C8_chgameselect.s")
+void func_808013C8_chgameselect(Actor* arg0, s32 arg1)
+{
+    if (!arg0->unk64_20 || (arg1 < 3)) {
+        arg0->unk79_4 = arg1;
+        func_80101238(0xA, arg0->unk79_4);
+        arg0->unk6C_0 = 1;
+        func_80102424(arg0, 1);
+        arg0->unk58 = 0.5f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080145C_chgameselect.s")
 
