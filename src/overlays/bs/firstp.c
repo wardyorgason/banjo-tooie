@@ -1083,9 +1083,26 @@ void func_80807D48_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807DD4_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807EEC_bsfirstp.s")
+u8 func_800A3404(PlayerState*);
+void func_800A3544(PlayerState*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807F24_bsfirstp.s")
+void func_80807EEC_bsfirstp(PlayerState* self)
+{
+    if (func_800A3404(self) == 0)
+    {
+        func_800A3544(self, 1);
+        func_80807DD4_bsfirstp(self);
+    }
+}
+
+void func_80807F24_bsfirstp(PlayerState* self)
+{
+    if (func_800A3404(self) != 0)
+    {
+        func_800A3544(self, 0);
+        func_80807DD4_bsfirstp(self);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807F5C_bsfirstp.s")
 
