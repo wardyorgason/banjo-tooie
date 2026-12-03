@@ -13,7 +13,7 @@ extern s32 func_800B4134(void **arg0, void *arg1);
 extern void func_800B4354(void **arg0);
 extern s16 func_800B4374(void *arg0);
 
-extern void func_808000AC_gcboundDll(void *arg0, void *arg1, void *arg2);
+extern void func_808000AC_gcboundDll(void *arg0, s32 *arg1, s32 *arg2);
 extern void func_80800280_gcboundDll(void *arg0, void *arg1, void *arg2);
 extern void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2);
 extern void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3);
@@ -55,11 +55,33 @@ void gcboundDll_entrypoint_1(BoundDll *arg0)
     arg0->unkE0 = (s32)func_800B42FC(0x18, 0xA);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808000AC_gcboundDll.s")
+#else
+// NONMATCHING: register allocation only (array base in a3 in the original, v1 in mine)
+void func_808000AC_gcboundDll(void *arg0, s32 *arg1, s32 *arg2)
+{
+    u8 *p;
+    u8 *end;
+    s32 n;
+
+    n = *arg2;
+    if (n == 0) {
+        return;
+    }
+    end = (u8 *)(n + *arg1 * 0x1C);
+    for (p = (u8 *)n; p < end; p += 0x1C) {
+        func_800B422C((void **)((u8 *)arg0 + 0xE0), (s16 *)(p + 0x18));
+    }
+    heap_free((void *)*arg2);
+    *arg2 = 0;
+    *arg1 = 0;
+}
+#endif
 
 void gcboundDll_entrypoint_2(BoundDll *arg0)
 {
-    func_808000AC_gcboundDll(arg0, arg0, &arg0->unk4);
+    func_808000AC_gcboundDll(arg0, (s32 *)arg0, &arg0->unk4);
     func_808000AC_gcboundDll(arg0, &arg0->unk8, &arg0->unkC);
     func_808000AC_gcboundDll(arg0, &arg0->unk10, &arg0->unk14);
     func_800B42DC((void *)arg0->unkE0);
