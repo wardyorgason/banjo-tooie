@@ -367,7 +367,45 @@ void func_808010D4_bsstatue(PlayerState* self)
     baphysics_set_target_horizontal_velocity(self, 0.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80801144_bsstatue.s")
+int bainput_should_enter_first_person(PlayerState *self);
+s32 _badrone_entrypoint_24(PlayerState *self);
+int bakey_pressed(PlayerState *self, s32 id);
+
+void func_80801144_bsstatue(PlayerState *self)
+{
+    s32 next;
+
+    next = 0;
+    bsstatue_entrypoint_0(self);
+    if (bainput_should_enter_first_person(self))
+    {
+        next = _badrone_entrypoint_24(self);
+    }
+    if (bastick_getZone(self) == 1)
+    {
+        next = 0xFA;
+    }
+    if (bakey_pressed(self, 9))
+    {
+        if (func_80800104_bsstatue(self))
+        {
+            next = 0xF8;
+        }
+        else
+        {
+            next = 0xFC;
+        }
+    }
+    if (bakey_pressed(self, 8))
+    {
+        next = 0xFB;
+    }
+    if (func_80800078_bsstatue(self))
+    {
+        next = 0xFD;
+    }
+    bs_setState(self, next);
+}
 
 s32 bsstatue_entrypoint_8(s32 arg0)
 {
@@ -379,7 +417,17 @@ void func_80801218_bsstatue()
     func_80800130_bsstatue();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80801238_bsstatue.s")
+void func_80801238_bsstatue(PlayerState *self)
+{
+    func_808001FC_bsstatue(self);
+    baanim_playForDuration_loopSmooth(self, 0x1E5, 1.38f);
+    func_8009FFD8(self, 2, 3, 1, 2);
+    yaw_setVelocityBounded(self, 300.0f, 3.5f);
+    baanim_setDurationRange(self, 0.3f, 4.0f);
+    func_8008C9F0(self, 100.0f, 650.0f, 2.0f, 0.9f);
+    func_8008CA30(self, 1.0f);
+    self->unk160.word = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808012E8_bsstatue.s")
 
