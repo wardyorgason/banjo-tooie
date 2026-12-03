@@ -6,6 +6,7 @@ extern ActorData D_8080216C_chalienkids;
 extern ActorData D_808021B4_chalienkids;
 
 void func_80800FA4_chalienkids(Actor* arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80800D58_chalienkids(Actor* arg0, void* arg1);
 void _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
 void func_80109F08(Actor*, s32);
 void func_800DF744(s32, s32);
@@ -50,7 +51,23 @@ void func_8080017C_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808001D0_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800370_chalienkids.s")
+void func_80800370_chalienkids(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    s32 sp30[3];
+    s32 sp24[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s32*)((u8*)mem + 0x2C) != 0) {
+        _subaddiefade_entrypoint_9(arg0, sp24);
+        _chlifeforcespell_entrypoint_2(arg0, *(Unk80132ED0**)((u8*)mem + 0x2C), sp30);
+        _subaddiefade_entrypoint_11(arg0, sp30);
+        func_80800D58_chalienkids(arg0, (void*)arg1);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+    } else {
+        func_80800D58_chalienkids(arg0, (void*)arg1);
+    }
+}
 
 void func_80800408_chalienkids(Actor* arg0)
 {
