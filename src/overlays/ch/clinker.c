@@ -15,6 +15,14 @@ typedef struct {
     /* 0x04 */ f32 unk4;
 } ClinkerMemF;
 
+typedef struct {
+    /* 0x00 */ void* unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ void* unk8[2];
+    /* 0x10 */ f32 unk10[2];
+    /* 0x18 */ s32 unk18;
+} ClinkerMem2;
+
 void* actor_getAdditionalMem(Actor*, u32);
 void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
@@ -24,7 +32,7 @@ s32 actor_disableCollision(Actor*);
 void _subaddieDll_entrypoint_4(Actor*, u32);
 void func_80101FDC(Actor*, u32);
 void _susubgame_entrypoint_11(s32);
-void func_808005BC_chclinker();
+void func_808005BC_chclinker(Unk80132ED0*, Actor*);
 void func_808000F4_chclinker(Actor*);
 void ml_vec3f_copy(f32*, f32*);
 void ml_translateAngleDist(f32*, f32, f32);
@@ -41,6 +49,19 @@ s32 func_800D211C(s32);
 s32 func_800D395C();
 u32 collectable_isSpawned(s32, s32);
 void func_80103110(Actor*, u32);
+
+/* prototypes for ds2 unit */
+void func_800C4AF0(f32*, void*);
+Actor* func_80106790(Unk80132ED0*);
+s32 func_8010C710(Actor*);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void func_800BA994(void*, s16, s16, s16, s16, s16, s16);
+void func_800BA22C(s32, s32);
+extern s32 D_80801408_chclinker;
+extern s32 D_80801418_chclinker;
+extern s32 D_80801444_chclinker;
+extern s32 D_8080148C_chclinker;
 
 void func_808003A8_chclinker(Actor* arg0);
 
@@ -78,7 +99,41 @@ void func_80800088_chclinker(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808000F4_chclinker.s")
+#else
+// NONMATCHING: frame 72 vs 64 and every spill slot +4/+8; instructions identical
+void func_808000F4_chclinker(Actor* arg0)
+{
+    ClinkerMem* mem;
+    s32 obj;
+    f32 rot;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem->unk8) {
+        case 0:
+            func_800C4AF0(arg0->position, &D_80801408_chclinker);
+            obj = func_800BBCB8(arg0->position, NULL, 1.0f, 1, &D_80801418_chclinker);
+            obj = func_800BABB8(0, arg0->position, NULL, 1.0f, &D_80801444_chclinker);
+            rot = arg0->rotation[1];
+            func_800BA994(obj, -0x1E, (s16)(rot - 45.0f), 0x1C2, 0x1E, (s16)(rot + 45.0f), 0x258);
+            func_800BA22C(obj, 8);
+            obj = func_800BABB8(0, arg0->position, NULL, 1.0f, &D_8080148C_chclinker);
+            rot = arg0->rotation[1];
+            func_800BA994(obj, -0x1E, (s16)(rot - 45.0f), 0x64, 0x1E, (s16)(rot + 45.0f), 0xC8);
+            func_800BA22C(obj, 4);
+            arg0->unk58 = 0.1f;
+            mem->unk8 = 1;
+            break;
+        case 1:
+            if (timer_reachedZero(&arg0->unk58)) {
+                mem->unk4 = 0;
+                func_80103110(arg0, 0);
+            }
+            break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808002B0_chclinker.s")
@@ -160,7 +215,37 @@ void func_80800598_chclinker(Actor* arg0)
     mem->unk18 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808005BC_chclinker.s")
+void func_808005BC_chclinker(Unk80132ED0* arg0, Actor* arg1)
+{
+    Actor* actor;
+    ClinkerMem2* mem;
+    s32 i;
+    s32 idx;
+    s32 val;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    val = func_8010C710(arg1);
+    idx = 0;
+    for (i = 0; i < mem->unk18; i++) {
+        if (mem->unk10[i] < (f32)val) {
+            idx = i + 1;
+        }
+    }
+    switch (idx) {
+        case 0:
+            mem->unk8[1] = mem->unk8[0];
+            mem->unk10[1] = mem->unk10[0];
+            /* fallthrough */
+        case 1:
+            mem->unk8[idx] = arg1->unk0;
+            mem->unk10[idx] = (f32)val;
+            if (++mem->unk18 >= 3) {
+                mem->unk18 = 2;
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808006A4_chclinker.s")
 
