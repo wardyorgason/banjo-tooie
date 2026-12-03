@@ -845,7 +845,24 @@ void func_80802D04_chgameselect(Unk80132ED0* arg0, s32 arg1)
     actor->unk64_20 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802D40_chgameselect.s")
+#else
+// NONMATCHING: arg1 reloaded after the spill instead of before
+void func_80802D40_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2)
+{
+    Actor* actor;
+    Actor* temp_v0;
+
+    actor = func_80106790(arg0);
+    actor->actorData[5] = 0;
+    actor->actorData[4] = arg1;
+    temp_v0 = func_80106790((Unk80132ED0*)actor->unk3C);
+    func_80802640_chgameselect(temp_v0->actorData[3], arg2, 0);
+    func_80100074(actor, 1, actor->actorData[4] * 6);
+    func_80101FDC(actor, 2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802DB4_chgameselect.s")
 
