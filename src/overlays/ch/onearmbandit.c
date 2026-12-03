@@ -75,7 +75,26 @@ void func_808006F8_chonearmbandit(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808008E0_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800A14_chonearmbandit.s")
+extern u32 D_808011F0_chonearmbandit;
+extern s32 D_80801364_chonearmbandit;
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern s32 _subaddiejoy_entrypoint_10(Actor*, f32, f32);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+
+void func_80800A14_chonearmbandit(Actor* arg0, f32 arg1) {
+    f32 sp2C[3];
+
+    if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808011F0_chonearmbandit, arg1)) {
+        if (_subaddieskeleton_entrypoint_2(arg0->unk0, 5, sp2C)) {
+            if (arg0->position[1] < sp2C[1]) {
+                sp2C[1] = arg0->position[1];
+            }
+            func_800BBCB8(sp2C, sp2C, 0.7f, 6, &D_80801364_chonearmbandit);
+        }
+        _subaddiejoy_entrypoint_10(arg0, 1.4f, 0.3f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800AB8_chonearmbandit.s")
 
