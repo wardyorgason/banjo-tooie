@@ -18,7 +18,7 @@
 #include "core2/1ED8C80.h"
 
 GraphicsBuffers* graphics_getGraphicsBuffer(void);
-void func_800A759C(s32, u8);
+void func_800A759C(s32, s32);
 void func_800A76F4(s16);
 void func_800A7840(s32);
 void func_800A791C(s32, s32, s32);
