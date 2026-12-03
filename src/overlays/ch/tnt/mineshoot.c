@@ -28,7 +28,15 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800AD0_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800BCC_chtntmineshoot.s")
+void *actor_getAdditionalMem(Actor *, u32);
+void func_80800BCC_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    p[1] = 0;
+    p[4] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800BF4_chtntmineshoot.s")
 
