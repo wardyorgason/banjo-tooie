@@ -243,7 +243,19 @@ void func_80800EE4_chtoothyfish(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800F6C_chtoothyfish.s")
+void func_80800F6C_chtoothyfish(f32* arg0, f32 arg1, f32 arg2)
+{
+    s32 idx;
+    s32 h;
+
+    idx = rand_iBounded(0, 5);
+    h = func_800B53A4(idx);
+    func_800BABB8(h, arg0, NULL, 1.0f, D_808018B8_chtoothyfish);
+    func_800BA568(h, (s16)(s32)(arg0[1] + arg1));
+    func_800BA7C4(h, 0.08f * arg2, 0.15f * arg2);
+    func_800BA7FC(h, 0.09f * arg2, 0.18f * arg2);
+    func_800BA22C(h, idx);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080106C_chtoothyfish.s")
 
