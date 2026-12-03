@@ -19,7 +19,7 @@ s32 actor_disableCollision(Actor*);
 void _subaddieDll_entrypoint_4(Actor*, u32);
 void func_80101FDC(Actor*, u32);
 void _susubgame_entrypoint_11(s32);
-void func_808005BC_chclinker(void*);
+void func_808005BC_chclinker();
 void func_808000F4_chclinker(Actor*);
 void ml_vec3f_copy(f32*, f32*);
 void ml_translateAngleDist(f32*, f32, f32);
@@ -39,7 +39,20 @@ void func_80103110(Actor*, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800000_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800088_chclinker.s")
+void func_80800088_chclinker(Actor* arg0)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 1:
+            func_808005BC_chclinker((void*)mem->unk0, arg0);
+            break;
+        case 2:
+            func_808000F4_chclinker(arg0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808000F4_chclinker.s")
 
