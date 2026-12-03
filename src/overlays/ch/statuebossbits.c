@@ -85,6 +85,9 @@ s32 timer_reachedZero(f32*);
 f32 func_800F12D4(f32, f32, f32, f32, f32);
 void func_800EFE50(f32*, f32*, f32*, f32);
 void func_80103110(Actor*, u32);
+void func_800EC398(s32 arg0, f32* arg1);
+void func_80800604_chstatuebossbits(s32 arg0, s32 arg1);
+s32 func_808004D8_chstatuebossbits(Actor*, s32, s32*);
 
 void func_80800360_chstatuebossbits(Actor* arg0) {
     s32 reached;
@@ -122,10 +125,54 @@ void func_8080040C_chstatuebossbits(Actor* arg0, void* arg1) {
     func_80101870(arg0, arg1);
 }
 
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+void _chexploder_entrypoint_3(Actor*, f32*, s32);
+void _chexploder_entrypoint_9(Actor*, s32, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_8080085C_chstatuebossbits;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_808004D8_chstatuebossbits.s")
+#else
+// NONMATCHING: branch direction (beqz vs bnez), result in v1 vs v0, sw a2 hoisted
+s32 func_808004D8_chstatuebossbits(Actor* arg0, s32 arg1, s32* arg2) {
+    Actor* ex;
+    s32 ret;
+
+    ret = 0;
+    switch (arg1) {
+    case 0x40:
+        arg0->unk54s++;
+        func_80800604_chstatuebossbits((s32)arg0, (s32)arg2);
+        if (arg0->unk54s < 3) {
+            ret = 1;
+            break;
+        }
+        func_800EC398((s32)arg2, (f32*)arg0->actorData);
+        *(f32*)(arg0->actorData + 1) = *(f32*)((u8*)arg0 + 8);
+        _chexploder_entrypoint_3(arg0, (f32*)arg0->actorData, 0xC);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080085C_chstatuebossbits);
+        ret = 1;
+        break;
+    case 0x7:
+        func_80101FDC(arg0, 3);
+        func_80103110(arg0, 1);
+        arg0->unk58 = 3.0f;
+        ret = 1;
+        break;
+    case 0x90:
+        ex = func_80106790(func_80101080());
+        _chexploder_entrypoint_9(ex, 2, 0);
+        _chexploder_entrypoint_9(ex, 5, 1);
+        ret = 1;
+        break;
+    }
+    return ret;
+}
+#endif
 
 extern s32 D_80800864_chstatuebossbits;
-void func_800EC398(s32 arg0, f32* arg1);
 
 void func_80800604_chstatuebossbits(s32 arg0, s32 arg1) {
     f32 sp[3];
