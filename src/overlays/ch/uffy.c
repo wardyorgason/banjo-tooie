@@ -69,7 +69,14 @@ void func_80800EF4_chchuffy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800F54_chchuffy.s")
+void func_80800F54_chchuffy(Actor* arg0)
+{
+    s32 v = func_80800110_chchuffy(4);
+    if (D_8080247C_chchuffy[v].unk6 != -1) {
+        _capod_entrypoint_13(arg0->unk0, 0, D_8080247C_chchuffy[v].unk6, 0x2830);
+        _chintrotext_entrypoint_2(1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800FBC_chchuffy.s")
 
