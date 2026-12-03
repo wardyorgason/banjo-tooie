@@ -308,7 +308,39 @@ f32 func_800CAA1C(s32 arg0) {
     return FOFF(arg0, 0x1C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAA24.s")
+#else
+// NONMATCHING: zero constant spills to the frame ($f20) and other float temp registers; same operations
+s32 func_800CAA24(f32 *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 *p;
+    f32 x;
+    f32 y;
+    f32 z;
+    s32 i;
+
+    p = arg0;
+    i = 0;
+    do {
+        x = p[9];
+        y = p[10];
+        z = p[11];
+        if (p[12] + (x * (x >= 0.0f ? arg1[0] : arg2[0]) + y * (y >= 0.0f ? arg1[1] : arg2[1]) + z * (z >= 0.0f ? arg1[2] : arg2[2])) >= 0.0f) {
+            return 0;
+        }
+        x = p[13];
+        y = p[14];
+        z = p[15];
+        if (p[16] + (x * (x >= 0.0f ? arg1[0] : arg2[0]) + y * (y >= 0.0f ? arg1[1] : arg2[1]) + z * (z >= 0.0f ? arg1[2] : arg2[2])) >= 0.0f) {
+            return 0;
+        }
+        i += 0x20;
+        p += 8;
+    } while (i != 0x40);
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAB70.s")
 
