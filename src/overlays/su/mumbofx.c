@@ -1,39 +1,169 @@
 #include "common.h"
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
+    /* 0x00 */ s32 unk0;
     /* 0x04 */ f32 unk4;
-    /* 0x08 */ u8 pad8[0x4];
+    /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
-    /* 0x18 */ u8 pad18[0x30];
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ Vec3f unk1C;
+    /* 0x28 */ Vec3f unk28;
+    /* 0x34 */ f32 unk34;
+    /* 0x38 */ f32 unk38;
+    /* 0x3C */ f32 unk3C[3];
     /* 0x48 */ s32 unk48[3];
     /* 0x54 */ s32 unk54;
-    /* 0x58 */ u8 pad58[0x6];
+    /* 0x58 */ s16 unk58;
+    /* 0x5A */ u8 pad5A[0x4];
     /* 0x5E */ s16 unk5E;
     /* 0x60 */ u8 unk60_1 : 7;
     /* 0x60 */ u8 unk60_0 : 1;
     /* 0x61 */ u8 unk61;
     /* 0x62 */ u8 unk62;
+    /* 0x63 */ u8 unk63;
 } Sumumbofx;
+
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ f32 unk24;
+    /* 0x28 */ f32 unk28;
+} SumumbofxSub;
 
 void func_800C8CB8(s32, f32 *);
 void func_800C8B84(s32);
 void ml_vec3i_copy(s32 *, s32 *);
+void ml_vec3f_copy(f32 *, f32 *);
 void sumumbofx_entrypoint_20(Sumumbofx *, f32);
+f32 rand_fBounded(f32, f32);
+void sumumbofx_entrypoint_13(Sumumbofx *);
+void func_800F3214(f32 *, f32 *, f32 *, f32);
+void func_800C8E84(s32, u32 *);
+u32 *func_80100074(Actor *, u32, u32);
+void *actor_getAdditionalMem(Actor *, u32);
+s32 func_800C8A98(void);
+void func_800C8D4C(s32, f32 *);
+extern Vec3f D_808014DC_sumumbofx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_0.s")
+void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
+    Sumumbofx *mem;
+    func_80100074(arg0, arg1, arg2 * 0x2C + 0x64);
+    mem = actor_getAdditionalMem(arg0, arg1);
+    mem->unk0 = arg3;
+    mem->unk58 = arg2;
+    ml_vec3f_copy(mem->unk1C.f, arg0->position);
+    mem->unk63 = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_1.s")
+void func_800FCA90(u32);
+void func_800FCAE0(u32, u32, u32);
+
+void sumumbofx_entrypoint_1(Actor *arg0, u32 arg1) {
+    Sumumbofx *mem = actor_getAdditionalMem(arg0, arg1);
+    if (mem->unk5E != 0) {
+        sumumbofx_entrypoint_13(mem);
+    }
+    switch (mem->unk62) {
+    case 1:
+        break;
+    case 2:
+        func_800FCAE0(0x1C, 0, 0x4E20);
+        func_800FCA90(0x1C);
+        break;
+    }
+    func_80100074(arg0, arg1, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_3.s")
+#else
+// NONMATCHING: 0.4f/0.8f/359.0f load from .rodata instead of late_rodata R_8080147C/80/84_sumumbofx
+void sumumbofx_entrypoint_3(Sumumbofx *arg0, f32 arg1) {
+    SumumbofxSub *p;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_4.s")
+    p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+    i = 0;
+    if (arg0->unk58 > 0) {
+        do {
+            p->unk24 = rand_fBounded(0.4f, 0.8f);
+            p->unk20 = rand_fBounded(0.0f, p->unk24);
+            p->unk0 = rand_fBounded(0.0f, 359.0f);
+            p->unk4 = rand_fBounded(0.0f, arg1);
+            p->unkC = rand_fBounded(8.0f, 16.0f);
+            p->unk8 = rand_fBounded(8.0f, 16.0f);
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < arg0->unk58);
+    }
+}
+#endif
 
+void sumumbofx_entrypoint_4(Sumumbofx *arg0) {
+    SumumbofxSub *p;
+    s32 i;
+
+    arg0->unk8 = 0.0f;
+    p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+    i = 0;
+    if (arg0->unk58 > 0) {
+        do {
+            p->unk28 = 1.0f;
+            arg0->unk8 = arg0->unk8 + 1.0f;
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < arg0->unk58);
+    }
+    if (arg0->unk4 != 1.0f) {
+        arg0->unk4 = 1.0f;
+        arg0->unk60_0 = 1;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_808003E4_sumumbofx.s")
+#else
+// NONMATCHING: frame 8 too big, extra loop guard branch (while vs do-while)
+void func_8010D254(f32 *);
+void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_apply_scale(f32 *, f32);
+
+void func_808003E4_sumumbofx(Sumumbofx *arg0, f32 arg1, f32 arg2) {
+    f32 *ptr;
+    Vec3f sp28;
+    Vec3f sp34;
+    f32 f;
+
+    func_8010D254(sp28.f);
+    ml_vec3f_getVecFromYaw(sp34.f, arg0->unk0, arg2);
+    sp34.f[1] = arg0->unk4 * 0.75f;
+    if (arg1 < sp34.f[1]) {
+        f = sp34.f[1];
+        f -= arg1;
+        while (arg1 < f) {
+            f -= arg1;
+        }
+        sp34.f[1] = f;
+    }
+    ml_vec3f_add(sp34.f, sp28.f);
+    ml_vec3f_apply_scale(sp34.f, 1.0f - arg0->unk28.f[0]);
+    ptr = (f32 *)((u8 *)arg0 + 0x10);
+    ml_vec3f_apply_scale(ptr, arg0->unk28.f[0]);
+    ml_vec3f_add(ptr, sp34.f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_5.s")
 
@@ -47,15 +177,29 @@ void sumumbofx_entrypoint_20(Sumumbofx *, f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_10.s")
+s32 sumumbofx_entrypoint_10(Sumumbofx *arg0) {
+    return 255.0f - arg0->unk4 * (arg0->unk8 / arg0->unk58) * 255.0f;
+}
 
 void sumumbofx_entrypoint_11(Sumumbofx *arg0, f32 *arg1) {
     func_800C8CB8(arg0->unk5E, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_80800F8C_sumumbofx.s")
+void func_80800F8C_sumumbofx(Sumumbofx *arg0) {
+    Vec3f sp24;
+    Vec3f sp18;
+    sp18 = D_808014DC_sumumbofx;
+    func_800F3214(sp24.f, sp18.f, arg0->unk3C, arg0->unk4);
+    func_800C8E84(arg0->unk5E, (u32 *)sp24.f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_12.s")
+void sumumbofx_entrypoint_12(Sumumbofx *arg0, f32 *arg1, f32 *arg2, s32 *arg3) {
+    ml_vec3i_copy(arg0->unk3C, arg3);
+    arg0->unk5E = func_800C8A98();
+    func_80800F8C_sumumbofx(arg0);
+    sumumbofx_entrypoint_11(arg0, arg1);
+    func_800C8D4C(arg0->unk5E, arg2);
+}
 
 void sumumbofx_entrypoint_13(Sumumbofx *arg0) {
     func_800C8B84(arg0->unk5E);
@@ -117,6 +261,13 @@ f32 sumumbofx_entrypoint_26(Sumumbofx *arg0) {
     return 1.0f - arg0->unk10 / arg0->unk14;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_27.s")
+s32 sumumbofx_entrypoint_27(Sumumbofx *arg0) {
+    return sumumbofx_entrypoint_21(arg0) <= 0.0f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_28.s")
+void sumumbofx_entrypoint_28(Sumumbofx *arg0, f32 *arg1, f32 arg2, f32 arg3) {
+    arg0->unk63 = 1;
+    ml_vec3f_copy(arg0->unk28.f, arg1);
+    arg0->unk34 = arg2 * arg2;
+    arg0->unk38 = arg3 * arg3;
+}
