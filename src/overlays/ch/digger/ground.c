@@ -18,7 +18,7 @@ extern s32 D_80800450_chdiggerground[];
 s32 _sucoaster_entrypoint_0(Actor*, s32);
 void _sucoaster_entrypoint_2(Actor*);
 void _sucoaster_entrypoint_10(Actor*, s32);
-void _sucoaster_entrypoint_20(void);
+void _sucoaster_entrypoint_20(Actor*, s32);
 void func_808000C4_chdiggerground(Actor*);
 void func_80800214_chdiggerground(Actor*);
 
@@ -80,6 +80,13 @@ s32 func_80800168_chdiggerground(Actor* arg0, s32 arg1, s32 arg2)
     return _sucoaster_entrypoint_21(arg0, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/ground/func_808001C8_chdiggerground.s")
+void func_808001C8_chdiggerground(Actor* arg0, s32 arg1)
+{
+    if (actor_getAdditionalMem(arg0, 0) == 0) {
+        func_80101870(arg0, (void*)arg1);
+    } else {
+        _sucoaster_entrypoint_20(arg0, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/ground/func_80800214_chdiggerground.s")
