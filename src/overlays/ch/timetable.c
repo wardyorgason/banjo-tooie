@@ -116,7 +116,39 @@ s32 func_80800308_chtimetable(void)
     return -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800364_chtimetable.s")
+#else
+// NONMATCHING: bne operands swapped (bne v0,a0 instead of bne a0,v0) in the map_getCurrent compare
+s32 func_80800364_chtimetable(Actor* arg0, s32 arg1, u32 arg2)
+{
+    s32 idx;
+
+    arg2 |= 6;
+    if (arg1 == 0)
+    {
+        if (flag_getValue(0x95))
+        {
+            idx = func_80800308_chtimetable();
+            if (idx == (s32)map_getCurrent())
+            {
+                arg1 = 0xCF4;
+            }
+            else
+            {
+                arg1 = func_808002D4_chtimetable(idx);
+            }
+        }
+        else
+        {
+            arg1 = 0xCF3;
+        }
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x42);
+    arg0->unk74_30 = 1;
+    return 1;
+}
+#endif
 
 void func_80800404_chtimetable(Actor* arg0)
 {
