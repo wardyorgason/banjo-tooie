@@ -5,7 +5,25 @@ typedef struct {
     Unk80132ED0* unk4;
 } SuchaseState;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/chase/suchase_entrypoint_0.s")
+extern SuchaseState D_808001D0_suchase;
+
+s32 func_8001211C(void);
+void func_8010D254(f32*);
+void func_808000A8_suchase(SuchaseState* arg0, f32* arg1);
+
+Unk80132ED0* suchase_entrypoint_0(void) {
+    s32 id;
+    f32 pos[3];
+
+    id = func_8001211C();
+    if (id != D_808001D0_suchase.unk0) {
+        func_8010D254(pos);
+        D_808001D0_suchase.unk4 = NULL;
+        D_808001D0_suchase.unk0 = id;
+        func_808000A8_suchase(&D_808001D0_suchase, pos);
+    }
+    return D_808001D0_suchase.unk4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/chase/suchase_entrypoint_1.s")
 
