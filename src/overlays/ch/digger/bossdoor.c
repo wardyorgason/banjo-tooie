@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern void _capod_entrypoint_22(void);
+
 extern ActorData D_80800430_chdiggerbossdoor;
 ActorData* chdiggerbossdoor_entrypoint_0()
 {
@@ -9,7 +11,13 @@ ActorData* chdiggerbossdoor_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808000B0_chdiggerbossdoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808002A8_chdiggerbossdoor.s")
+void func_808002A8_chdiggerbossdoor(Actor *arg0)
+{
+    if (arg0->unk6C_0) {
+        _capod_entrypoint_22();
+        arg0->unk6C_0 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808002E8_chdiggerbossdoor.s")
 
