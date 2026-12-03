@@ -7,15 +7,74 @@ typedef struct {
     u8 pad[0x12];
 } DinoSwitchEntry;
 
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    s32 unk4;
+    u8 pad[0xC];
+} DinoSwitchEntryA;
+
+typedef struct {
+    u16 unk0;
+    u8 pad2[0x8];
+    s16 unkA;
+    u8 padC[0x2];
+    u16 unkE;
+    u16 unk10;
+    u16 unk12;
+} DinoSwitchEntryB;
+
 extern DinoSwitchEntry D_80800B28_chdinoswitches[];
 extern DinoSwitchEntry D_80800B2C_chdinoswitches[];
 extern DinoSwitchEntry D_80800B22_chdinoswitches[];
+extern DinoSwitchEntryA D_80800B20_chdinoswitches[];
+extern DinoSwitchEntryB D_80800B70_chdinoswitches[];
+extern u16 D_80800B34_chdinoswitches;
+extern u16 D_80800B44_chdinoswitches;
+extern u16 D_80800B48_chdinoswitches;
+extern u16 D_80800B58_chdinoswitches;
+extern u16 D_80800B5C_chdinoswitches;
+extern u16 D_80800B6C_chdinoswitches;
+extern u8 D_8011A248[];
+extern u8 D_8011A270[];
+
 s32 func_80800108_chdinoswitches(Actor*);
 s32 flag_getValue(s32);
+void flag_setValueTrue(s32);
+void flag_setValueFalse(s32);
 void func_80102424(Actor*, s32);
 void func_80101EE4(Actor*, f32);
+s32 func_80101E14(Actor*, f32);
 s32 actor_disableCollision(Actor*);
 void func_80109EEC(Actor*, s32);
+void func_80103110(Actor*, u32);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+s32 collectable_isCollected(s32, s32);
+s32 map_getCurrent(void);
+s32 character_includedInTransformMask(s32, s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void func_800CE928(s32, s32, s32);
+s32 func_800CEAA8(s32);
+s32 func_800CE95C(s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 event_sendToActor(Actor*, s32, s32);
+Actor* _subaddiefind_entrypoint_11(s32, s32);
+s32 _subaddiefind_entrypoint_10(Actor*, s32, s32);
+s32 _chswitch_entrypoint_7(Actor*, s32);
+void _chswitch_entrypoint_8(Actor*, s32);
+void _chswitch_entrypoint_9(Actor*);
+s32 _chswitch_entrypoint_10(Actor*, s32, s32);
+void _glcutDll_entrypoint_6(u32, u32);
+u32 _gcaudiolist_entrypoint_0(u32);
+s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+void _chdoormake_entrypoint_5(Actor*, f32);
+void _chdoormake_entrypoint_8(Actor*, u32);
+void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+void _chdoormake_entrypoint_10(Actor*, s32, s32);
+void _chdoormake_entrypoint_12(Actor*, s32, s32);
+void func_8010A800(Actor*, s32);
+void func_80101074(void*);
 
 extern ActorData D_80800C30_chdinoswitches;
 ActorData* chdinoswitches_entrypoint_0()
@@ -37,7 +96,27 @@ ActorData* chdinoswitches_entrypoint_3()
 {
     return &D_80800D08_chdinoswitches;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800030_chdinoswitches.s")
+void func_80800030_chdinoswitches(Actor* arg0)
+{
+    s32 idx;
+
+    idx = func_80800108_chdinoswitches(arg0);
+    arg0->actorData[0] = idx;
+    if (idx == 4) {
+        if (flag_getValue(0x676) || collectable_isCollected(0x18, 0)) {
+            flag_setValueTrue(0xA10);
+        }
+    }
+    _chswitch_entrypoint_7(arg0, D_80800B20_chdinoswitches[idx].unk2);
+    _chswitch_entrypoint_8(arg0, D_80800B20_chdinoswitches[idx].unk4);
+    if (arg0->actorData[0] == 4) {
+        if (flag_getValue(D_80800B20_chdinoswitches[idx].unk2)) {
+            func_80103110(arg0, 0);
+        }
+    } else {
+        _chswitch_entrypoint_9(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800108_chdinoswitches.s")
 
