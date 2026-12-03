@@ -3,16 +3,10 @@
 s32 _gcnewoption_entrypoint_32();
 s32 func_800903D0(f32 *);
 s32 func_8080015C_chsilo(Actor *, s32);
-void func_80800398_chsilo(Actor *, s32);
 void *actor_getAdditionalMem(Actor *, u32);
-void _gcnewoption_entrypoint_6(Actor *, u32);
 s32 func_800EB854();
 void func_801018A4(Actor *, void *);
 void _gcnewoption_entrypoint_1(void *, void *);
-u32 character_getActiveIndex(void);
-void func_800F4CEC(s32, u32);
-void func_800F4CC0(s32);
-s32 func_800F7B9C(u32, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
 
