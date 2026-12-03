@@ -173,7 +173,20 @@ void func_808015A4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801988_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801A6C_chevilspirit.s")
+s32 func_80801A6C_chevilspirit(Actor *arg0, s32 arg1) {
+    Actor *link;
+
+    if (func_80801840_chevilspirit(arg0)) {
+        link = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+        if (event_sendToActor(link, 0x46, arg1) > 0) {
+            return 0;
+        }
+        *(u8 *)((u8 *)link + 0x64) &= 0xFFDF;
+        event_sendToActor(link, 2, 0);
+        _subaddielink_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801B00_chevilspirit.s")
 
