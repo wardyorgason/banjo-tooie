@@ -100,7 +100,10 @@ void func_80800620_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808011DC_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808013C4_chhoopswoop.s")
+void func_808013C4_chhoopswoop(Actor* arg0, s32 arg1)
+{
+    _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x4DC, arg1, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808013F8_chhoopswoop.s")
 
