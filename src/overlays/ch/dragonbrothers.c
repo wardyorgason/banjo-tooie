@@ -6,6 +6,8 @@ void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
 s32 func_80090248();
 s32 func_8008FA2C(s32, s32);
+f32 func_800F1DCC(f32, f32);
+void func_80801A4C_chdragonbrothers(Actor*, f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
 
@@ -59,7 +61,11 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801C44_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801CEC_chdragonbrothers.s")
+void func_80801CEC_chdragonbrothers(Actor* arg0)
+{
+    func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(arg0->unk54, arg0->rotation[1]));
+    func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(arg0->unk54, arg0->rotation[1]));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801D40_chdragonbrothers.s")
 
