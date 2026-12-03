@@ -247,7 +247,15 @@ void func_80801E90_chdinoboss(s32 arg0, s32 arg1)
     func_8010FFB0(func_800F5EF8(character_getActiveIndex()), arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801ECC_chdinoboss.s")
+void func_80801ECC_chdinoboss(s32 arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (func_800F6438(i) != 0) {
+            func_8010FE14(func_800F5EF8(i), arg0, arg1);
+        }
+    }
+}
 
 void func_80801F44_chdinoboss(s32 arg0) {
     s32 i;
