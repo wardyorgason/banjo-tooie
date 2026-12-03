@@ -1,17 +1,81 @@
 #include "common.h"
+#include "core1/1E29B60.h"
 #include "core2/1E93440.h"
+#include "core2/1EB2840.h"
 #include "core2/1EB5980.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EE06E0.h"
 #include "core2/1EE27C0.h"
+#include "su/baddiefind.h"
+#include "su/baddiejoy.h"
 #include "su/baddierouteDll.h"
 
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+s32 func_800CC338(f32*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_80800000_chfactorydrums.s")
+#else
+// NONMATCHING: register allocation and the loop base address reload (`addiu s0,sp,72` in the original).
+s32 func_80800000_chfactorydrums(Actor *arg0)
+{
+    Actor *sp48[10];
+    s32 count;
+    Actor **end;
+    Actor **p;
+    s32 n;
+
+    count = 0;
+    n = _subaddiefind_entrypoint_4(0x3FF, sp48, 10);
+    if (n > 0) {
+        p = sp48;
+        end = &sp48[n];
+        do {
+            if (func_800CC338(&(*p)->position[0], arg0->unk70_25 - 1, arg0->unk70_4 - 1)) {
+                count++;
+            }
+            p++;
+        } while (p < end);
+    }
+    n = _subaddiefind_entrypoint_4(0x3F0, sp48, 10);
+    if (n > 0) {
+        p = sp48;
+        end = &sp48[n];
+        do {
+            if ((*p)->unk70_10 == 5 && func_800CC338(&(*p)->position[0], arg0->unk70_25 - 1, arg0->unk70_4 - 1)) {
+                count++;
+            }
+            p++;
+        } while (p < end);
+    }
+    return count < (s32)arg0->unk74_7 - 0x32;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_80800130_chfactorydrums.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_808002B8_chfactorydrums.s")
+void func_808002B8_chfactorydrums(Actor *arg0)
+{
+    if (arg0->unk64_29) {
+        if (!func_8001210C(7) || arg0->unk74_7 == 0x32) {
+            return;
+        }
+        if (func_80800000_chfactorydrums(arg0) && _subaddiejoy_entrypoint_6(arg0, 1)) {
+            func_80102424(arg0, 5);
+        }
+    } else {
+        if (!timer_reachedZero_dupe(&arg0->unk58) || !func_8001210C(7)) {
+            return;
+        }
+        if (arg0->unk74_7 != 0x32) {
+            if (func_80800000_chfactorydrums(arg0)) {
+                func_80102424(arg0, 5);
+            }
+        }
+        arg0->unk58 = rand_fBounded(3.0f, 5.0f);
+    }
+}
 
 void func_808003A8_chfactorydrums(Actor *arg0)
 {
