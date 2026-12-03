@@ -89,7 +89,21 @@ void func_80800A18_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800F74_chexploder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808010E0_chexploder.s")
+void func_808010E0_chexploder(Actor* arg0, Actor* arg1, s32 arg2)
+{
+    if (arg2 & 2) {
+        func_800E1610(0, 30.0f, 0.9f, arg0->position);
+    }
+    if (arg2 & 1) {
+        func_80018820(0, 3.0f, 0.25f);
+    }
+    if (arg1 != NULL && (arg2 & 8)) {
+        actor_mark_delete(arg1);
+    }
+    if (arg2 & 0x40) {
+        *(u8*)((u8*)arg0 + 0x65) &= ~1;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80801188_chexploder.s")
