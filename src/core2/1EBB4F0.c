@@ -61,7 +61,31 @@ f32 func_800A8AF0(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E204C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2180.s")
+#else
+// NONMATCHING: only frame size (0x38 vs 0x30), stack slots, register choice and
+// the order of the third Gfx word build vs the temp reload differ
+void func_800E2180(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
+    Gfx* temp_v1;
+    Gfx* temp_v1_2;
+    Gfx* temp_v1_3;
+    s16* temp_t2;
+    void* temp_v0;
+
+    temp_v1 = (*arg0)++;
+    temp_v1->words.w0 = 0xDB060008;
+    temp_v1->words.w1 = osVirtualToPhysical(func_800AF5D8(arg1));
+    temp_v1_2 = (*arg0)++;
+    temp_v1_2->words.w0 = 0xDB060004;
+    temp_v1_2->words.w1 = osVirtualToPhysical(func_800AF5E4(arg1));
+    temp_t2 = func_800AF5FC(arg1, arg2);
+    temp_v0 = func_800AF5F0(arg1);
+    temp_v1_3 = (*arg0)++;
+    temp_v1_3->words.w0 = 0xDE000000;
+    temp_v1_3->words.w1 = osVirtualToPhysical((u8*)temp_v0 + (temp_t2[2] * 8));
+}
+#endif
 
 void func_800E2260(Gfx** arg0, ImageStruct* arg1) {
     if (((arg1->unk4 == D_8012D470.unk0) || (D_8012D470.unk0 == 0)) &&
