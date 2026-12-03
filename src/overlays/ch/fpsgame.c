@@ -2,6 +2,10 @@
 
 void* actor_getAdditionalMem();
 void _sumultiscore_entrypoint_6();
+void func_808015EC_chfpsgame();
+void func_80800FF4_chfpsgame();
+void func_80801758_chfpsgame();
+void func_808018E0_chfpsgame();
 extern ActorData D_808021A0_chfpsgame;
 ActorData* chfpsgame_entrypoint_0()
 {
@@ -29,7 +33,13 @@ ActorData* chfpsgame_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080075C_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808008D4_chfpsgame.s")
+void func_808008D4_chfpsgame(Actor* arg0)
+{
+    func_808015EC_chfpsgame(arg0);
+    func_80800FF4_chfpsgame(arg0);
+    func_80801758_chfpsgame(arg0);
+    func_808018E0_chfpsgame(arg0);
+}
 
 void func_8080090C_chfpsgame(s32 arg0) 
 {
