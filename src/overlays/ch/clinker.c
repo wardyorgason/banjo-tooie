@@ -58,6 +58,13 @@ s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 void func_800BA994(void*, s16, s16, s16, s16, s16, s16);
 void func_800BA22C(s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+void func_800D2498(s32, s32, s32);
+s32 func_800CEAD0(s32);
+f32 time_getDelta(void);
+f32 ml_min_f(f32, f32);
+void func_808008E0_chclinker(Actor*, s32);
+void func_808006A4_chclinker(Actor*);
 extern s32 D_80801408_chclinker;
 extern s32 D_80801418_chclinker;
 extern s32 D_80801444_chclinker;
@@ -249,7 +256,33 @@ void func_808005BC_chclinker(Unk80132ED0* arg0, Actor* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808006A4_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808007BC_chclinker.s")
+void func_808007BC_chclinker(Actor* arg0)
+{
+    ClinkerMemF* mem;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_808006A4_chclinker(arg0);
+    state = (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    switch (state) {
+        case 2:
+            func_800D24E8(0x103, (s32)mem->unk0, 0);
+            if (func_800CEAD0(0)) {
+                func_808008E0_chclinker(arg0, 3);
+            }
+            break;
+        case 3:
+            func_800D24E8(0x103, (s32)mem->unk0, 0);
+            break;
+        case 6:
+            mem->unk4 = ml_min_f(time_getDelta() + mem->unk4, 999.0f);
+            func_800D24E8(0x103, (s32)mem->unk0, 0);
+            func_800D2498(0xCC, (s32)mem->unk4, 0);
+            break;
+        case 7:
+            break;
+    }
+}
 
 void func_808008C0_chclinker(s32 arg0)
 {
