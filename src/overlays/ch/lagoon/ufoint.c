@@ -124,7 +124,10 @@ s32 func_80800820_chlagoonufoint(Actor* arg0, f32* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800878_chlagoonufoint.s")
+void func_80800878_chlagoonufoint(Actor* arg0, f32* arg1)
+{
+    func_800C4104(arg1, 1.0f, 0x55F0, (f32*)((u8*)arg0 + 4), 500.0f, 1000.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808008C8_chlagoonufoint.s")
 
