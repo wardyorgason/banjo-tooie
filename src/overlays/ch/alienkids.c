@@ -23,6 +23,11 @@ s32 _suexpression_entrypoint_7(Actor*, u32, s16);
 void _suexpression_entrypoint_12(void*, f32, f32);
 void _suexpression_entrypoint_17(s32, s32);
 void _suexpression_entrypoint_8(Actor*, u32);
+void _subaddiefade_entrypoint_2(Actor*);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+void func_8010A3E8(Actor*, f32);
+void func_80102424(Actor*, s32);
+void func_808014B0_chalienkids(Actor*, s32);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -121,7 +126,15 @@ void func_80801138_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808014B0_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801520_chalienkids.s")
+void func_80801520_chalienkids(Actor* arg0, s32 arg1)
+{
+    arg0->unk58 = 2.0f;
+    _subaddiefade_entrypoint_2(arg0);
+    _subaddieDll_entrypoint_4(arg0, 1);
+    func_8010A3E8(arg0, 0.6f);
+    func_80102424(arg0, 0xD);
+    func_808014B0_chalienkids(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_8080158C_chalienkids.s")
 
