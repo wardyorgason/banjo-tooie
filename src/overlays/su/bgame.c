@@ -88,7 +88,29 @@ void susubgame_entrypoint_11(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_8080078C_susubgame.s")
+void func_800F5DC8(s32, f32 *);
+s32 func_80110024(s32);
+void _ncpod_entrypoint_22(s32, s32, f32 *);
+void _ncpod_entrypoint_23(s32, s32, f32 *);
+void _ncpod_entrypoint_24(s32, s32, f32 *);
+void _gcdialogcamera_entrypoint_7(s32, f32 *);
+
+void func_8080078C_susubgame(s32 arg0, s32 arg1)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 pad;
+    f32 sp20[3];
+    s32 temp;
+
+    temp = func_80110024(func_800A93E4(arg1));
+    character_getCoords(arg1, sp3C);
+    func_800F5DC8(arg1, sp30);
+    _ncpod_entrypoint_23(temp, 1, sp3C);
+    _ncpod_entrypoint_24(temp, 1, sp30);
+    _gcdialogcamera_entrypoint_7(arg1, sp20);
+    _ncpod_entrypoint_22(temp, 1, sp20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_80800814_susubgame.s")
 
