@@ -39,7 +39,20 @@ ActorData*chaliendad_entrypoint_1(void) {
 ActorData* chaliendad_entrypoint_2(void) {
     return &D_80802704_chaliendad;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800024_chaliendad.s")
+void func_80800024_chaliendad(Actor* arg0)
+{
+    s16* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_to_vec3s(mem, arg0->position);
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+    mem[3] = (s16)(*(f32*)((u8*)arg0 + 0x48));
+    func_80801324_chaliendad(arg0, 0);
+    if (func_80801DD0_chaliendad() == 3)
+    {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808000AC_chaliendad.s")
 
