@@ -20,6 +20,7 @@ extern void func_800DF830(s32);
 extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
 extern s32 func_801039E4(Unk80132ED0*);
 extern void func_800FFA88();
+extern s32 timer_reachedZero(f32*);
 
 extern void func_8080011C_chwandglow(Actor*, s32);
 
