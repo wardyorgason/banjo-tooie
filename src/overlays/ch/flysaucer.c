@@ -4,6 +4,7 @@
 void func_801042D8(s16 *);
 #include "core2/1EB3750.h"
 #include "ca/pod.h"
+#include "su/splinet.h"
 
 /* prototypes for the ds5 unit */
 void func_8010A800(Actor*, s32);
@@ -18,7 +19,7 @@ void func_800BA3FC(s32, AssetId);
 void func_800BA22C(s32, s32);
 void func_80108B04(Actor*, u32);
 s32 func_80800080_chflysaucer(Actor*, s32*);
-void func_80800DAC_chflysaucer(Actor*, f32*, f32*, f32);
+s32 func_80800DAC_chflysaucer(Actor*, f32*, f32*, f32);
 void func_808009DC_chflysaucer(Actor*, s32);
 void func_808012A4_chflysaucer(Actor*, s32);
 void func_808021C0_chflysaucer(Actor*, void*, s32);
@@ -29,8 +30,7 @@ extern s32 D_808046DC_chflysaucer[];
 /* prototypes for the dl1 unit */
 void func_80800388_chflysaucer(Actor *, s32, s32);
 void func_80800424_chflysaucer(Actor *, s32, s32, Unk80132ED0 *);
-void func_80800DAC_chflysaucer(Actor *, f32 *, f32 *, f32);
-void func_808017D0_chflysaucer(void);
+s32 func_80800DAC_chflysaucer(Actor *, f32 *, f32 *, f32);
 s32 func_80802044_chflysaucer(Actor *);
 s32 func_80802114_chflysaucer(Actor *);
 void func_80803224_chflysaucer(Actor *);
@@ -38,6 +38,11 @@ s32 func_80803844_chflysaucer(void);
 void func_80803B60_chflysaucer(Actor *, f32 *, f32 *, s32, f32);
 void func_80803C3C_chflysaucer(Actor *);
 s32 func_800AE630(s32, void *, s32, void *);
+void _suspline_entrypoint_3(void *, s32, f32 *);
+f32 _suspline_entrypoint_6(void *);
+void _suspline_entrypoint_8(void *, f32);
+void _suspline_entrypoint_15(void *, f32);
+void _suspline_entrypoint_17(void *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -177,7 +182,20 @@ s32 func_80800758_chflysaucer(s16 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800C3C_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800DAC_chflysaucer.s")
+s32 func_80800DAC_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, f32 arg3)
+{
+    SplineMemory *s = actor_getAdditionalMem(arg0, 1);
+    f32 unk20;
+
+    unk20 = _suspline_entrypoint_6(s);
+    _suspline_entrypoint_15(s, arg3);
+    _suspline_entrypoint_17(s);
+    _suspline_entrypoint_3(s, 0, arg1);
+    _suspline_entrypoint_3(s, 1, arg2);
+    arg2[1] += 180.0f;
+    _suspline_entrypoint_8(s, unk20);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800E48_chflysaucer.s")
 
