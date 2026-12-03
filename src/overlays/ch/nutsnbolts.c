@@ -15,7 +15,19 @@ ActorData* chnutsnbolts_entrypoint_2()
 {
     return &D_80800EB8_chnutsnbolts;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800024_chnutsnbolts.s")
+extern void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+void func_8080092C_chnutsnbolts(Actor*, s32);
+
+void func_80800024_chnutsnbolts(Actor* arg0)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddierouteDll_entrypoint_3(arg0, (u8*)mem + 8, arg0->position);
+    func_8080092C_chnutsnbolts(arg0, 2);
+    *(f32*)((u8*)mem + 0x1C) = 0.0f;
+    *(f32*)&arg0->actorData[3] = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800080_chnutsnbolts.s")
 
