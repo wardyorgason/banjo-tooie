@@ -455,7 +455,20 @@ void func_8080216C_chquiz(ChQuiz24 *arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808021C8_chquiz.s")
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+
+void func_808021C8_chquiz(void *arg0, s32 arg1, s32 arg2) {
+    f32 v[3];
+
+    if (arg1 < _gcstatusDll_entrypoint_11()) {
+        if (func_800F6438(arg1)) {
+            func_800F8294(arg1, (f32 *)arg2);
+            ml_vec3f_assign_value(v, 0.0f, *(f32 *)((u8 *)arg0 + 0x48), 0.0f);
+            func_800F832C(arg1, v);
+            func_800F4CEC(arg1, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802250_chquiz.s")
 
