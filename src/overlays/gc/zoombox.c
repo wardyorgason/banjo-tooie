@@ -1,4 +1,8 @@
+#define _fxdialog_entrypoint_4 _fxdialog_entrypoint_4_header_proto
 #include "gc/zoombox.h"
+#undef _fxdialog_entrypoint_4
+
+void _fxdialog_entrypoint_4(GraphicsBuffers*, s32, s32, f32, f32, s32, s32);
 
 void func_80800228_gczoombox(ZoomboxStruct*);
 void func_80802BF4_gczoombox(ZoomboxStruct*);
@@ -382,7 +386,15 @@ void func_80801424_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx)
     _fxdialog_entrypoint_3(gfx, p->unk1EC * (216.0f * p->unk1DC), a2, p->unk1BC);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808014A8_gczoombox.s")
+void func_808014A8_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx, s32 arg2, s32 arg3, s32 arg4, f32 arg5)
+{
+    ZoomboxLocalD* p = (ZoomboxLocalD*)arg0;
+
+    if (arg0->unk172 != 0x44) {
+        _fxdialog_entrypoint_4(gfx, arg4, *(s8*)((u8*)arg0 + 0x1CF), (f32)arg2 * p->unk1DC, (f32)arg3 * p->unk1DC,
+            (s32)((f32)(arg0->unk1AC * arg0->unk1BC) * arg5 / 255.0f), p->unk1E4 & 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080156C_gczoombox.s")
 
