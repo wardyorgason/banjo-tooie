@@ -94,7 +94,29 @@ void scinfobar_entrypoint_1(InfoBar *this)
     heap_free(this);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_2.s")
+void scinfobar_entrypoint_2(InfoBar *this)
+{
+    f32 delta = time_getDelta();
+
+    switch (this->unk0) {
+    case 0x65:
+        this->unk14 += delta * this->unk18;
+        if (this->unk14 > 1.0f) {
+            func_80800144_scinfobar(this, 0x66);
+        }
+        break;
+    case 0x67:
+        this->unk14 -= delta * this->unk18;
+        if (this->unk14 < 0.0f) {
+            func_80800144_scinfobar(this, 0x64);
+        }
+        break;
+    case 0x64:
+    case 0x66:
+        break;
+    }
+    this->unkA = 0;
+}
 
 void scinfobar_entrypoint_3(InfoBar *this, s32 arg1)
 {
