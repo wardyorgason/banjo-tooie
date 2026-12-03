@@ -1,9 +1,19 @@
 #include "common.h"
+#include "ch/switch.h"
 #include "core2/1E97EF0.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDDC40.h"
+#include "core2/1EE27C0.h"
 #include "id/wibble.h"
 #include "id/world.h"
 #include "id/worldmake.h"
 #include "gl/id.h"
+
+typedef struct {
+    u8 pad0[2];
+    s16 unk2;
+    u8 pad4[12];
+} ToxicEntry;
 
 extern void _chfactorytoxicpools_entrypoint_3();
 
@@ -36,7 +46,31 @@ void func_80800270_chfactorytoxicpools(Actor* arg0)
     _idwibble_entrypoint_5(_idworld_entrypoint_4(func_800BEA88(1), 1), p[0]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808002B8_chfactorytoxicpools.s")
+typedef struct {
+    u8 pad0[2];
+    s16 unk2;
+    f32 unk4;
+} ToxMem;
+
+void func_808002B8_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+    s32 f;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    f = flag_getValue(0x166);
+    _chswitch_entrypoint_14(arg0, 0x166);
+    p->unk4 = 1.0f;
+    if (f) {
+        p->unk2 = 2;
+    } else {
+        p->unk2 = 0;
+    }
+    if (f) {
+        actor_disableCollision(arg0);
+    }
+    func_80105010(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800338_chfactorytoxicpools.s")
 
