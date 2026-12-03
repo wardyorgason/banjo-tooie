@@ -122,7 +122,26 @@ void func_80800260_chanemone(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_808003A8_chanemone.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_808005A0_chanemone.s")
+void func_808005A0_chanemone(Actor* arg0, s32 arg1) {
+    s32 state;
+
+    if ((*(u32*)((u8*)arg0 + 0x6C) & 0x1FF) != 1) {
+        return;
+    }
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    switch (state) {
+        case 1:
+        case 4:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)D_80800954_chanemone);
+            func_80102424(arg0, 2);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            actor_disableCollision(arg0);
+            break;
+        case 3:
+            arg0->unk58 = 6.0f;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_80800648_chanemone.s")
 
