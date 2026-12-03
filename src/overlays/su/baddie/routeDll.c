@@ -41,6 +41,42 @@ typedef struct {
     RouteDllUnk0 *unk0;
 } RouteDllActor;
 
+typedef struct {
+    u8 pad0[0xC];
+    u32 unkC;
+} RouteDllElem;
+
+typedef struct {
+    u8 pad0[0x18];
+    u16 unk18;
+    u8 pad1[0xA];
+    u32 unk24;
+} RouteDllFlags;
+
+/* prototypes for the functions and data this unit needs */
+void subaddierouteDll_entrypoint_0(void);
+s32 func_8080011C_subaddierouteDll(s32, s16 *);
+void func_8080024C_subaddierouteDll(u8 *, s32, s32);
+void subaddierouteDll_entrypoint_1(Actor *);
+s32 func_808006D0_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
+s32 func_80800828_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
+s32 func_80800A74_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
+s32 func_80800F34_subaddierouteDll(Actor *, s32, s32, s16 *);
+s32 func_8080160C_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
+s32 func_808016F0_subaddierouteDll(Unk80132ED0 **, Unk80132ED0 *, s32);
+s32 func_80801784_subaddierouteDll(Unk80132ED0 **, Unk80132ED0 *, s32, f32 *);
+
+s32 func_800CC5F4(s32);
+void *func_800CC63C(s32, s32);
+u8 func_800CC61C(s32);
+void *func_800CC684(s32, s32);
+s32 func_800CC6CC(s32, s32);
+f32 func_8008FE3C(f32 *);
+f32 func_800EC708(Unk80132ED0 *);
+RouteDllElem *func_80106F30(Actor *);
+s32 func_800F05F8(f32 *, f32 *, void *, f32, f32 *);
+void ml_vec3f_add_3s(f32 *, s16 *);
+
 void func_80800000_subaddierouteDll(void)
 {
     s32 size;
@@ -58,11 +94,85 @@ void func_80800000_subaddierouteDll(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_0.s")
+void subaddierouteDll_entrypoint_0(void)
+{
+    RouteDllGlobal *g;
+    RouteDllGlobal *e;
+    s32 i;
 
+    g = (RouteDllGlobal *)func_801015B0();
+    if (g->unk0) {
+        for (i = 0; i < g->unk2; i++) {
+            e = (RouteDllGlobal *)func_8001B798(g->unk0);
+            if (e[i].unk0) {
+                func_8001B754(e[i].unk0);
+            }
+        }
+        func_8001B754(g->unk0);
+        g->unk0 = 0;
+    }
+    g->unk2 = 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080011C_subaddierouteDll.s")
+#else
+// NONMATCHING: register allocation (s7/s8) and the order of two lh loads only
+s32 func_8080011C_subaddierouteDll(s32 arg0, s16 *arg1)
+{
+    s16 *p;
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 cnt;
+    s32 total;
+    void *node;
+    void *m;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080024C_subaddierouteDll.s")
+    p = arg1;
+    cnt = func_800CC5F4(arg0);
+    total = (cnt * 2 + 3) & ~3;
+    for (i = 0; i < cnt; i++) {
+        *p = total;
+        node = func_800CC63C(arg0, i);
+        n = 1;
+        for (j = 0; j < cnt; j++) {
+            if (i != j) {
+                m = func_800CC63C(arg0, j);
+                if (func_800EFC7C(node, m) < (f32)(s32)((*(s16 *)((u8 *)node + 0xC) + *(s16 *)((u8 *)m + 0xC)) * (*(s16 *)((u8 *)node + 0xC) + *(s16 *)((u8 *)m + 0xC)))) {
+                    n++;
+                }
+            }
+        }
+        p++;
+        total += (n + 3) & ~3;
+    }
+    return total;
+}
+#endif
+
+void func_8080024C_subaddierouteDll(u8 *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p;
+    void *node;
+    void *n;
+    s32 i;
+    s32 count;
+
+    p = arg0 + 1;
+    count = func_800CC5F4(arg1);
+    node = func_800CC63C(arg1, arg2);
+    for (i = 0; i < count; i++) {
+        if (arg2 != i) {
+            n = func_800CC63C(arg1, i);
+            if (func_800EFC7C(node, n) < (f32)(s32)((*(s16 *)((u8 *)n + 0xC) + *(s16 *)((u8 *)node + 0xC)) * (*(s16 *)((u8 *)n + 0xC) + *(s16 *)((u8 *)node + 0xC)))) {
+                *p = i;
+                p++;
+            }
+        }
+    }
+    *arg0 = p - arg0 - 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_1.s")
 
@@ -130,11 +240,67 @@ s32 subaddierouteDll_entrypoint_6(Actor *arg0, f32 arg1, s32 arg2, s32 arg3, f32
     return func_80102D98(arg0, arg3, 0, arg4, arg5, arg6);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_808006D0_subaddierouteDll.s")
+s32 func_808006D0_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 vec[3];
+    f32 out[2];
+    void *node;
+    s32 idx;
+    s32 cnt;
+    s32 i;
+
+    idx = arg0->unk70_25 - 1;
+    cnt = func_800CC61C(idx);
+    if (!cnt) {
+        return 1;
+    }
+    ml_vec3f_getVecFromYaw(vec, arg2, arg3);
+    for (i = cnt - 1; i >= 0; i--) {
+        node = func_800CC684(idx, i);
+        if (func_800F05F8(arg0->position, vec, node, (f32)*(s16 *)((u8 *)node + 0xC), out) == 2) {
+            if (0.0f <= out[0] && 0.0f <= out[1] && ml_min_f(out[0], out[1]) < 1.0f) {
+                *(u16 *)((u8 *)arg1 + 6) |= 2;
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800828_subaddierouteDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800A74_subaddierouteDll.s")
+#else
+// NONMATCHING: one stack slot (24 vs 28), .rodata float label, and li v0,8 scheduled one slot early
+s32 func_80800A74_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 vec2[3];
+    f32 vec1[3];
+    f32 vec3[3];
+    f32 d;
+    s32 flag;
+
+    if (!(arg4 & 0x2000)) {
+        if (!func_800CC6CC(arg0->unk70_25 - 1, arg0->unk70_4 - 1)) {
+            return 1;
+        }
+    }
+    ml_vec3f_copy(vec1, arg0->position);
+    ml_vec3f_copy(vec2, arg0->position);
+    ml_translateAngleDist(vec2, arg2, arg3);
+    vec1[1] += 0.6f * func_800EC708(arg0->unk0);
+    vec2[1] = vec1[1];
+    if (func_800BEF00(vec1, vec2, vec3, arg0->unk14)) {
+        if (func_800F1EA4(vec3, &d)) {
+            flag = (0.0f < func_800F1DCC(arg2 + 180.0f, d)) ? 0x10 : 8;
+            *(u16 *)((u8 *)arg1 + 6) |= flag;
+        }
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_7.s")
 
@@ -146,11 +312,83 @@ s32 subaddierouteDll_entrypoint_6(Actor *arg0, f32 arg1, s32 arg2, s32 arg3, f32
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080160C_subaddierouteDll.s")
+s32 func_8080160C_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    if (!(arg4 & 0x200)) {
+        if (!func_808006D0_subaddierouteDll(arg0, arg1, arg2, arg3, arg4)) {
+            return 0;
+        }
+    }
+    if (!(arg4 & 0x100)) {
+        if (!func_80800828_subaddierouteDll(arg0, arg1, arg2, arg3, arg4)) {
+            return 0;
+        }
+    }
+    if (!(arg4 & 0x400)) {
+        if (!func_80800A74_subaddierouteDll(arg0, arg1, arg2 + (f32)rand_iBounded(-20, 20), arg3, arg4)) {
+            return 0;
+        }
+    }
+    arg0->unk54 = arg2;
+    return 1;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_808016F0_subaddierouteDll.s")
+#else
+// NONMATCHING: register choice and instruction order only (li v1,4 vs li v0,4; beqz vs bnez on the same target)
+s32 func_808016F0_subaddierouteDll(Unk80132ED0 **arg0, Unk80132ED0 *arg1, s32 arg2)
+{
+    RouteDllFlags *f;
+    s32 ret;
 
+    f = (RouteDllFlags *)arg1;
+    if (arg1 == *arg0) {
+        return 2;
+    }
+    if (arg2 & 2) {
+        if (f->unk18 & 1) {
+            ret = 4;
+            if (func_80106790(arg1)->unk64_31) {
+                return 0;
+            }
+            return ret;
+        }
+    }
+    if (arg2 & 1) {
+        if (f->unk24 >> 22) {
+            return 3;
+        }
+        return 1;
+    }
+    return 3;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80801784_subaddierouteDll.s")
+#else
+// NONMATCHING: stack slot of the saved Actor* (36 vs 32) and .rodata float label (earlier float users still pragma'd)
+s32 func_80801784_subaddierouteDll(Unk80132ED0 **arg0, Unk80132ED0 *arg1, s32 arg2, f32 *arg3)
+{
+    Actor *a;
+    s32 r;
+
+    r = func_808016F0_subaddierouteDll(arg0, arg1, arg2);
+    switch (r) {
+    case 0:
+        a = func_80106790(arg1);
+        arg3[3] = func_800EC708(*arg0) * 0.7f;
+        ml_vec3f_copy(arg3, a->position);
+        ml_vec3f_add_3s(arg3, &arg1->unk1E);
+        return 1;
+    case 1:
+        arg3[3] = func_8008FE3C(arg3) * 4.0f;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 f32 func_8080183C_subaddierouteDll(Actor *arg0, f32 arg1)
 {
