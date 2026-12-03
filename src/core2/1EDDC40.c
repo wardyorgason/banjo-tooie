@@ -151,7 +151,25 @@ void func_801045AC(Actor* arg0, f32* arg1, f32* arg2, s32 arg3) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104668.s")
+s32 func_80104668(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4) {
+    MyElement* p;
+    f32 sp18[3];
+
+    if (func_80104544(arg0) == 0) {
+        return 0;
+    }
+    p = func_801043D8(arg0);
+    if (p->unk24 & 0x8000) {
+        return 0;
+    }
+    ml_vec3f_copy(arg2, arg1);
+    arg2[1] = (f32)p->unk16;
+    arg4[0] = ml_max_f(0.0f, arg1[1] - arg2[1]);
+    func_801048E4(p, sp18);
+    func_800F1988(sp18, arg3, arg3 + 1);
+    arg3[2] = 0.0f;
+    return 1;
+}
 
 f32 func_8010473C(Actor* arg0, s32 arg1) {
     MyElement* p = func_801043D8(arg0);
