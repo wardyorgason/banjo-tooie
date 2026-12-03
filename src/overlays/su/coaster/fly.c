@@ -65,7 +65,30 @@ void *sucoasterfly_entrypoint_0(void)
     return D_80802280_sucoasterfly;
 }
 
+u32 *func_80100074(Actor *, u32, u32);
+s32 _sucoasterflydata_entrypoint_0(Actor *);
+void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
+s32 func_80801FE4_sucoasterfly(Actor *, f32 *, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_1.s")
+#else
+// NONMATCHING: local float slot only (sp+0x24 vs sp+0x20)
+s32 sucoasterfly_entrypoint_1(Actor *arg0, s32 arg1)
+{
+    f32 sp20;
+    u8 *mem;
+
+    mem = (u8 *)func_80100074(arg0, 0, arg1 + 0x1C);
+    ((FlyMem *)mem)->unk11_4 = _sucoasterflydata_entrypoint_0(arg0);
+    _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+    *(f32 *)(mem + 0xC) = 0.0f;
+    sp20 = arg0->position[1] - 400.0f;
+    func_80801FE4_sucoasterfly(arg0, &sp20, 50.0f, -1500.0f);
+    *(s16 *)(mem + 0x18) = (s16)(s32)(arg0->position[1] - sp20);
+    return 1;
+}
+#endif
 
 void sucoasterfly_entrypoint_2(Actor* arg0)
 {
@@ -117,16 +140,107 @@ void func_8080181C_sucoasterfly(Actor *arg0)
     ((FlyActor *)arg0)->unk24 = func_800F15F8(((FlyActor *)arg0)->unk24, mem->unkC, func_80107C00() * temp);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808018BC_sucoasterfly.s")
+f32 _subaddiejoy_entrypoint_9(Actor *, f32 *, s32);
 
+void func_808018BC_sucoasterfly(Actor *arg0)
+{
+    FlyMem *mem;
+    f32 sp28;
+    f32 sp24;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_29) {
+        sp24 = _subaddiejoy_entrypoint_9(arg0, NULL, 0);
+    } else {
+        sp24 = 1.0f;
+    }
+    sp28 = (mem->unkC < ((FlyActor *)arg0)->unk24 ? ml_max_f(((FlyActor *)arg0)->unk24, 10.0f) : mem->unkC) * 0.1f;
+    ((FlyActor *)arg0)->unk24 = func_800F15F8(((FlyActor *)arg0)->unk24, mem->unkC * sp24, func_80107C00() * sp28);
+}
+
+f32 func_80801E5C_sucoasterfly(Actor *);
+void func_808018BC_sucoasterfly(Actor *);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+f32 ml_clamp_f(f32, f32, f32);
+s32 func_8010B990(Actor *, s32);
+void func_80102924(Actor *, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808019A0_sucoasterfly.s")
+#else
+// NONMATCHING: only the two constant loads' schedule differs (lui/ori pairs swapped around sll)
+void func_808019A0_sucoasterfly(Actor *arg0)
+{
+    f32 sp24;
+    s32 sp20;
+
+    sp24 = func_80801E5C_sucoasterfly(arg0);
+    if (arg0->unk64_29) {
+        sp20 = 0x404027;
+    } else {
+        sp20 = 0x504327;
+    }
+    func_808018BC_sucoasterfly(arg0);
+    ml_vec3f_getVecFromYaw((f32 *)((u8 *)arg0 + 0x28), *(f32 *)((u8 *)arg0 + 0x48), *(f32 *)((u8 *)arg0 + 0x24));
+    *(f32 *)((u8 *)arg0 + 0x2C) = ml_clamp_f(sp24 - arg0->position[1], -300.0f, 300.0f);
+    if ((func_8010B990(arg0, sp20) & 0x24) && !arg0->unk64_29) {
+        func_80102924(arg0, arg0->rotation[1] + 180.0f);
+        func_808014AC_sucoasterfly(arg0, 2);
+    }
+}
+#endif
 
 void func_80801A80_sucoasterfly(Actor *arg0)
 {
     func_800F5BF0(character_getActiveIndex(), (f32 *)arg0->actorData);
 }
 
+s32 func_801072A8(Actor *);
+s32 _subaddierouteDll_entrypoint_4(Actor *);
+s32 func_8010C9B0(f32 *, u32);
+s32 func_8010C500(Actor *);
+s32 _suchase_entrypoint_1(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801AB0_sucoasterfly.s")
+#else
+// NONMATCHING: only branch-likely vs plain branch and delay-slot filling around the 0x78 test
+typedef struct {
+    u32 pad0 : 28;
+    u32 unk3 : 1;
+    u32 pad4 : 3;
+} FlyByte78;
+
+s32 func_80801AB0_sucoasterfly(Actor *arg0)
+{
+    if (!arg0->unk64_30) {
+        return 0;
+    }
+    if (arg0->unk64_29) {
+        return 1;
+    }
+    if (func_801072A8(arg0)) {
+        return 0;
+    }
+    if (((FlyByte78 *)((u8 *)arg0 + 0x78))->unk3) {
+        return 0;
+    }
+    if (!_subaddierouteDll_entrypoint_4(arg0)) {
+        return 0;
+    }
+    if (!func_8010C9B0(arg0->position, 0x578)) {
+        return 0;
+    }
+    if (!func_8010C500(arg0)) {
+        return 0;
+    }
+    if (!_suchase_entrypoint_1(arg0)) {
+        return 0;
+    }
+    func_808014AC_sucoasterfly(arg0, 4);
+    return 1;
+}
+#endif
 
 s32 func_80801B90_sucoasterfly(Actor *arg0)
 {
