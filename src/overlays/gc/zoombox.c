@@ -80,11 +80,87 @@ void func_808001D4_gczoombox(char* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800228_gczoombox.s")
+typedef struct {
+    u8 pad0[0x1A4];
+    f32 unk1A4;
+    f32 unk1A8;
+    u8 pad1AC[0x4];
+    s16 unk1B0;
+    u8 pad1B2[0x32];
+    u32 unk1E4;
+} ZoomboxLocalA;
+
+void func_80800228_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxLocalA* p = (ZoomboxLocalA*)arg0;
+    u32 flag;
+    s32 v;
+
+    flag = (u32)(p->unk1E4 << 12) >> 31;
+    if (flag != 0) {
+        v = 0xF;
+    } else {
+        v = 0xC;
+    }
+    p->unk1A4 = p->unk1B0 - v / 2;
+    if (flag != 0) {
+        v = 0xF;
+    } else {
+        v = 0xC;
+    }
+    p->unk1A8 = (f32)v + p->unk1A4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800294_gczoombox.s")
 
+typedef struct {
+    u8 pad0[0x171];
+    u8 unk171;
+    u8 pad172[0x2A];
+    u8 unk19C;
+    u8 unk19D;
+    u8 unk19E;
+    u8 pad19F[0x25];
+    f32 unk1C4;
+    u8 pad1C8[0x4];
+    u8 unk1CC;
+    u8 pad1CD[0x17];
+    u32 unk1E4_31 : 1;
+    u32 unk1E4_30 : 1;
+    u32 unk1E4_29 : 1;
+    u32 unk1E4_28 : 1;
+    u32 unk1E4_27 : 1;
+    u32 unk1E4_26 : 1;
+    u32 unk1E4_25 : 1;
+    u32 unk1E4_24 : 1;
+    u32 unk1E4_23_3 : 21;
+    u32 unk1E4_2 : 1;
+    u32 unk1E4_1 : 1;
+    u32 unk1E4_0 : 1;
+    u8 pad1E8[0x4];
+    f32 unk1EC;
+    f32 unk1F0;
+} ZoomboxLocalB;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808002E4_gczoombox.s")
+#else
+// NONMATCHING: same instructions/offsets/constants; scratch registers one number lower (t6.. vs t7..)
+// and the two tail `lbu`s are coloured differently (t2/t3 swapped)
+void func_808002E4_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxLocalB* p = (ZoomboxLocalB*)arg0;
+
+    if (p->unk1E4_26 || p->unk1E4_31) {
+        p->unk171 = 3;
+        p->unk1C4 = (f32)p->unk1CC / 60.0f;
+    } else {
+        p->unk171 = 4;
+    }
+    *((u8*)p + 0x1E5) &= 0x7F;
+    p->unk19E = p->unk19C;
+}
+#endif
 
 void func_80800358_gczoombox(ZoomboxStruct* arg0, f32 arg1) {
     arg0->unk1F0 = arg1;
@@ -139,7 +215,21 @@ s32 func_808006B4_gczoombox(ZoomboxStruct* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808006E0_gczoombox.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808008F4_gczoombox.s")
+u8 func_800C429C(s32, s32);
+void func_800C34CC(u8, s32);
+
+u8 func_808008F4_gczoombox(ZoomboxStruct* arg0, s32 arg1, s32 arg2)
+{
+    u8 id;
+
+    id = func_800C429C(arg1, arg2);
+    func_800C3418(id, 0);
+    func_800C34CC(id, 0);
+    if (arg0->unk172 == 0x80 || arg0->unk172 == 0xBB) {
+        func_800C32C4(id, 0x40);
+    }
+    return id;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800964_gczoombox.s")
 
@@ -392,7 +482,51 @@ void gczoombox_entrypoint_25(ZoomboxStruct* arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    u8 pad0[0x1AE];
+    s16 unk1AE;
+    s16 unk1B0;
+    s16 unk1B2;
+    u8 pad1B4[0x28];
+    f32 unk1DC;
+    f32 unk1E0;
+    u8 unk1E4;
+    u8 unk1E5;
+    u8 unk1E6;
+    u8 unk1E7;
+    f32 unk1E8;
+    f32 unk1EC;
+    f32 unk1F0;
+    f32 unk1F4;
+} ZoomboxLocalC;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_26.s")
+#else
+// NONMATCHING: same loads/stores/arith; only scratch-register colouring (t6/t4/t5 vs t7/t5/t6)
+// and the clear is spelled `andi 0xFF7F` by the original, `andi 0x7F` by mine (same result on a byte)
+void gczoombox_entrypoint_26(ZoomboxStruct* arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    ZoomboxLocalC* p = (ZoomboxLocalC*)arg0;
+
+    if (arg0 != NULL) {
+        if ((p->unk1E4 & 1) != 0) {
+            p->unk1B2 = 0x130 - arg1;
+            p->unk1AE = 0x1BC - arg1;
+        } else {
+            p->unk1B2 = arg1;
+            p->unk1AE = arg1 - 0x8C;
+        }
+        p->unk1DC = arg2;
+        p->unk1F4 = arg3;
+        if (arg4 != 0) {
+            p->unk1E6 |= 0x80;
+        } else {
+            p->unk1E6 &= 0x7F;
+        }
+    }
+}
+#endif
 
 void gczoombox_entrypoint_27(ZoomboxStruct* arg0, s16* arg1)
 {
