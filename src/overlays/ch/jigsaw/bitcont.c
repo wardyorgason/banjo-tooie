@@ -105,13 +105,50 @@ void func_808002E4_chjigsawbitcont(Actor *arg0)
     }
 }
 
+extern BitContFlagEntry D_808009B6_chjigsawbitcont[];
+Actor *func_80106790(Unk80132ED0 *);
+void collectable_collectItem(s32, s32);
+void func_800FC660(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_8080040C_chjigsawbitcont.s")
+#else
+// NONMATCHING: table entry pointer and count in a2/v1, original v1/v0
+void func_8080040C_chjigsawbitcont(Actor *arg0)
+{
+    Actor *ctrl;
+    BitContMem *mem;
+    f32 ratio;
+
+    ctrl = func_80106790(arg0->unk3C);
+    mem = actor_getAdditionalMem(ctrl, 0);
+    mem->unk24++;
+    flag_setValueTrue(D_808009B6_chjigsawbitcont[ctrl->unk74_7].unk0 + arg0->unk6C_0);
+    if (D_808009A8_chjigsawbitcont[ctrl->unk74_7].unk2 == mem->unk24) {
+        collectable_collectItem(D_808009A8_chjigsawbitcont[ctrl->unk74_7].unk0, 1);
+        func_800FC660(5);
+        func_80108B04(ctrl, -1);
+    } else {
+        if (!ctrl->unk64_20) {
+            ratio = (f32)mem->unk24 / (f32)D_808009A8_chjigsawbitcont[ctrl->unk74_7].unk2;
+            ((BitContLocal214 *)&ctrl->actorData)->unk10 = 1.75f * ratio;
+            func_800FC660(5);
+        } else {
+            ratio = 1.0f / (f32)D_808009A8_chjigsawbitcont[ctrl->unk74_7].unk2;
+            ((BitContLocal214 *)&ctrl->actorData)->unk10 += 1.75f * ratio;
+            func_800FCAE0(5, 0x7FFF, 8000);
+        }
+        ctrl->unk64_20 = 1;
+    }
+}
+#endif
 
 extern ActorData D_808009B8_chjigsawbitcont;
 ActorData* chjigsawbitcont_entrypoint_0()
 {
     return &D_808009B8_chjigsawbitcont;
 }
+
 typedef struct {
     f32 unk0[3];
     f32 unkC;
