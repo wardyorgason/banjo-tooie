@@ -1,5 +1,7 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
+#include "core2/1E9A960.h"
+#include "core2/1EDB4D0.h"
 
 extern ActorData D_80801288_chbadjinjo;
 extern s16 D_80801384_chbadjinjo[];
@@ -37,7 +39,14 @@ s16 func_80800DF8_chbadjinjo(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800F7C_chbadjinjo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80801054_chbadjinjo.s")
+void func_80801090_chbadjinjo(Actor *arg0, s16 *arg1);
+
+void func_80801054_chbadjinjo(Actor *arg0, s16 *arg1, f32 arg2)
+{
+    if (func_80101E14(arg0, arg2) != 0) {
+        func_80801090_chbadjinjo(arg0, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80801090_chbadjinjo.s")
 
