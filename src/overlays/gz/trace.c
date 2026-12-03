@@ -36,7 +36,35 @@ s32 func_808000B8_gztrace(char *str) {
     return n;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808000E8_gztrace.s")
+#else
+// NONMATCHING: stack slots only (len/total spilled around the strcpy call at 0x3C/0x38 instead of 0x34/0x30)
+void func_808000E8_gztrace(char *dst, char *src, s32 pos, char sep, s32 width) {
+    s32 len;
+    s32 total;
+    s32 i;
+    s32 j;
+
+    len = func_808000B8_gztrace(src);
+    total = pos + width + 1;
+    if (total >= len) {
+        func_80800038_gztrace(dst, src);
+        for (i = len; i < total; i++) {
+            dst[i] = ' ';
+        }
+    } else {
+        for (i = 0; i < pos; i++) {
+            dst[i] = src[i];
+        }
+        dst[i++] = sep;
+        for (j = len - width; i < total; i++, j++) {
+            dst[i] = *(j + src);
+        }
+    }
+    dst[total] = 0;
+}
+#endif
 
 char *func_80800290_gztrace(u32 value, s32 n, char *buf) {
     s32 i;
