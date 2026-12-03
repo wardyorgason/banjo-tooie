@@ -106,6 +106,20 @@ f32 func_808069BC_bsfirstp(PlayerState*);
 s32 func_80802C30_bsfirstp(PlayerState*);
 s32 func_80809D6C_bsfirstp(PlayerState*);
 
+void func_808023A0_bsfirstp(PlayerState*);
+extern f32 func_800A8AF0(s32);
+
+typedef struct {
+    s16 asset;
+    s16 pad2;
+    f32 speed;
+} FpAnimEntry;
+
+void func_8080261C_bsfirstp(PlayerState*, s32*, s32*);
+void func_80802670_bsfirstp(PlayerState*, s32*);
+void _baeggsetup_entrypoint_7(PlayerState*, void*);
+void _bsfirstp_entrypoint_10();
+
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
 	BsFirstP* temp_a0;
@@ -385,13 +399,41 @@ s32 func_80800900_bsfirstp(PlayerState* arg0, f32 arg1) {
 
 	return var_a0;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800978_bsfirstp.s")
+#else
+// NONMATCHING: float constants load from .rodata instead of late_rodata R_8080A3CC/R_8080A3D0 (earlier float users in this file are still pragma'd)
+void func_80800978_bsfirstp(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+	BsFirstP* temp_v0 = arg0->firstp;
+	f32 f0 = *(f32*)((u8*)temp_v0 + 0xC8) * 0.02712968f;
+	f32 f2 = *(f32*)((u8*)temp_v0 + 0xCC) * 0.01768659f;
+	f32 f12;
+
+	if (0.0f < f0) {
+		f12 = -arg1[0xD];
+	} else {
+		f12 = arg1[0xE];
+	}
+	f0 *= f12;
+	if (0.0f < f2) {
+		f12 = -arg1[0xF];
+	} else {
+		f12 = arg1[0x10];
+	}
+	f2 *= f12;
+	arg2[0] = arg1[0xC] * f0;
+	arg3[0] = arg1[0xC] * f2;
+	arg2[1] = f0 - arg2[0];
+	arg3[1] = f2 - arg3[0];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800A18_bsfirstp.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800B44_bsfirstp.s")
 
-void func_80800978_bsfirstp(s32, s32, f32*, f32*);
+void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800C88_bsfirstp.s")
@@ -667,7 +709,24 @@ void func_80801DC0_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802304_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808023A0_bsfirstp.s")
+#else
+// NONMATCHING: instruction order (multiply before subtract), f14/f18 register choice, pointer spill 4 bytes high
+void func_808023A0_bsfirstp(PlayerState* arg0)
+{
+	BsFirstP* p = arg0->firstp;
+	f32* pos = (f32*)((u8*)p + 0xB8);
+	f32 scale;
+	f32 ang;
+
+	scale = func_800A8AF0(func_800A4C68(arg0)) * 0.75f;
+	ang = 152.0f - pos[0];
+	*(f32*)((u8*)p + 0xCC) = ml_absNormalizeAngle_f(func_80013B7C(ang, scale));
+	ang = 114.0f - pos[1];
+	*(f32*)((u8*)p + 0xC8) = ml_absNormalizeAngle_f(func_80013B7C(ang, 114.0f));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802438_bsfirstp.s")
 
@@ -1085,7 +1144,22 @@ void func_80803124_bsfirstp(PlayerState* self, s32 arg1)
     temp->unkE0 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803134_bsfirstp.s")
+void func_80803134_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    FpAnimEntry* e1;
+    FpAnimEntry* e2;
+
+    func_80807BB8_bsfirstp(self);
+    func_80808DB0_bsfirstp(self);
+    *(s32*)((u8*)self + 0x15C) = 0;
+    func_8080261C_bsfirstp(self, (s32*)&e1, (s32*)&e2);
+    func_80800424_bsfirstp(self, e1->asset, e1->speed);
+    baanim_playForDuration_onceSmooth(self, e2->asset, e2->speed);
+    _baeggsetup_entrypoint_7(self, _bsfirstp_entrypoint_10);
+    temp->unkE0 = 3;
+    func_800A0D94(self, 1);
+}
 
 void func_808031D0_bsfirstp(PlayerState* arg0)
 {
@@ -1095,22 +1169,33 @@ void func_808031D0_bsfirstp(PlayerState* arg0)
     func_80807C8C_bsfirstp(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803204_bsfirstp.s")
+void func_80803204_bsfirstp(PlayerState* self)
+{
+    s32 v;
+
+    func_80807D48_bsfirstp(self);
+    func_80808E78_bsfirstp(self);
+    func_8080633C_bsfirstp(self, 1.0f);
+    v = *(s32*)((u8*)self + 0x15C);
+    switch (v) {
+    case 0:
+        if (anctrl_isAt(func_8008D04C(self), 0.6f)) {
+            func_80803124_bsfirstp(self, 0);
+            *(s32*)((u8*)self + 0x15C) = 1;
+        }
+        break;
+    case 1:
+        if (func_80800228_bsfirstp(self)) {
+            bs_setState(self, 0xCA);
+        }
+        break;
+    }
+}
 
 s32 bsfirstp_entrypoint_8(s32 arg0)
 {
     return D_8080B474_bsfirstp[arg0];
 }
-
-typedef struct {
-    s16 asset;
-    s16 pad2;
-    f32 speed;
-} FpAnimEntry;
-
-void func_80802670_bsfirstp(PlayerState*, s32*);
-void _baeggsetup_entrypoint_7(PlayerState*, void*);
-void _bsfirstp_entrypoint_10();
 
 void func_808032C0_bsfirstp(PlayerState* self)
 {
