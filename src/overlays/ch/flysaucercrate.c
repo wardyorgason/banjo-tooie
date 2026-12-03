@@ -1,4 +1,5 @@
 #include "common.h"
+#include "su/baddiedialog.h"
 
 extern ActorData D_80800D78_chflysaucercrate;
 ActorData* chflysaucercrate_entrypoint_0()
@@ -9,7 +10,20 @@ ActorData* chflysaucercrate_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_808000E4_chflysaucercrate.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_8080028C_chflysaucercrate.s")
+#else
+// NONMATCHING: only register numbers differ in the trailing flag update
+void func_8080028C_chflysaucercrate(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8 flags;
+
+    arg2 |= 4;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x41);
+    flags = *(u8*)((u8*)arg0 + 0x74);
+    *(u8*)((u8*)arg0 + 0x74) = flags | 0x40;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_808002D8_chflysaucercrate.s")
 
