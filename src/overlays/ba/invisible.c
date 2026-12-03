@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ba/playerstate.h"
+#include "ba/statetimer.h"
 
 typedef struct BaInvisibleBlock {
     u8 pad0[0x10];
@@ -41,11 +42,38 @@ f32 bainvisible_entrypoint_2(PlayerState* self, s32 arg1)
     return ((BaInvisibleBlock*)((BaInvisiblePlayerState*)self)->unkA8)[arg1].unk28;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_3.s")
+void bainvisible_entrypoint_3(PlayerState* self)
+{
+    u8* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_4.s")
+    p = (u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x1C;
+    func_80800000_bainvisible(self, p, 1);
+    p += 0x30;
+    func_80800000_bainvisible(self, p, 1);
+    bastatetimer_clear(self, 9);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_5.s")
+void bainvisible_entrypoint_4(PlayerState* self)
+{
+    u8* p;
+
+    p = (u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x1C;
+    func_80800000_bainvisible(self, p, 0);
+    p += 0x30;
+    func_80800000_bainvisible(self, p, 0);
+    bastatetimer_clear(self, 9);
+}
+
+void bainvisible_entrypoint_5(PlayerState* self, f32 arg1)
+{
+    u8* p;
+
+    p = (u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x1C;
+    func_80800000_bainvisible(self, p, 2);
+    p += 0x30;
+    func_80800000_bainvisible(self, p, 2);
+    bastatetimer_set(self, 9, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_6.s")
 
