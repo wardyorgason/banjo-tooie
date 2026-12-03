@@ -113,7 +113,40 @@ s32 func_80800294_ch1pfreeze(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
+extern void func_80103110(Actor*, u32);
+extern void _sufreezy_entrypoint_4(s32);
+extern void func_80101FDC(Actor*, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/1pfreeze/func_808002D0_ch1pfreeze.s")
+#else
+// NONMATCHING: case-4 test is beql with lw a0 in the delay slot; original has beq with a dead li a1,8
+void func_808002D0_ch1pfreeze(Actor* arg0, s32 arg1)
+{
+    ch1pfreeze_local* v1 = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 2:
+        ml_vec3i_assign_value(v1->vec, 0x80, 0xC0, 0xFF);
+        v1->unk10 = 0;
+        v1->unk14 = 0.25f;
+        v1->unk18 = 0.25f;
+        v1->unk1C = 0.0f;
+        break;
+    case 3:
+        func_80103110(arg0, 0);
+        break;
+    case 4:
+        _sufreezy_entrypoint_4(arg0->unk0);
+        v1->unk14 = 0.25f;
+        v1->unk18 = 0.25f;
+        func_80103110(arg0, 1);
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 extern void character_getCoords(s32, f32[3]);
 extern Actor* func_80108474(u32, f32*, s32);
