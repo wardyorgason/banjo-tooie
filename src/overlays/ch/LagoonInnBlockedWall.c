@@ -1,6 +1,43 @@
 #include "common.h"
 
+s32 timer_reachedZero(f32*);
+void ml_vec3f_copy(f32*, f32*);
+void ml_translateAngleDist(f32*, f32, f32);
+u32 character_getActiveIndex(void);
+void func_800F82D4(s32, s32);
+void _glcutDll_entrypoint_6(u32, u32);
+void actor_mark_delete(Actor*);
+void _chexploder_entrypoint_3(void*, void*, u32);
+void flag_setValueTrue(GameFlag);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/LagoonInnBlockedWall/func_80800000_chLagoonInnBlockedWall.s")
+#else
+// NONMATCHING: frame 8 bytes too big (0x38 vs 0x30) and position buffer spilled to sp+0x28 vs sp+0x24
+void func_80800000_chLagoonInnBlockedWall(Actor* arg0)
+{
+    s32 state;
+    f32 sp24[3];
+
+    state = (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    if (state != 2) {
+        if (state == 3) {
+            if (timer_reachedZero(&arg0->unk58)) {
+                ml_vec3f_copy(sp24, arg0->position);
+                ml_translateAngleDist(sp24, *(f32*)((u8*)arg0 + 0x48), -100.0f);
+                _chexploder_entrypoint_3(arg0, sp24, 3);
+                flag_setValueTrue(0x3A9);
+            }
+        }
+        return;
+    }
+    if (timer_reachedZero(&arg0->unk58)) {
+        func_800F82D4(character_getActiveIndex(), 0);
+        _glcutDll_entrypoint_6(0x1A7, 0x32);
+        actor_mark_delete(arg0);
+    }
+}
+#endif
 
 void func_808000C0_chLagoonInnBlockedWall()
 {
