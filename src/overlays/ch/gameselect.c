@@ -555,7 +555,23 @@ ActorData* chgameselect_entrypoint_4()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802248_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802480_chgameselect.s")
+extern void func_80802620_chgameselect(Actor*);
+
+void func_80802480_chgameselect(Actor* arg0)
+{
+    Actor* p;
+    s32 temp;
+
+    p = arg0;
+    temp = p->actorData[3];
+    if (temp != 0) {
+        heap_free((void*)temp);
+    }
+    if (*(void**)((u8*)p + 0x34) != NULL) {
+        heap_free(*(void**)((u8*)p + 0x34));
+    }
+    func_80802620_chgameselect(p);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808024D4_chgameselect.s")
 
