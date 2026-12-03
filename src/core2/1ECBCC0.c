@@ -63,7 +63,16 @@ void func_800F2704(MtxF* arg0, f32 arg1, f32 arg2, f32 arg3) {
     arg0->m[3][2] = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F274C.s")
+void func_800F274C(MtxF* arg0) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            arg0->m[i][j] = (i == j) ? 1.0f : 0.0f;
+        }
+    }
+}
 
 //guMtxCatF
 void func_800F27D4(f32 lmf[4][4], f32 rmf[4][4], f32 dst[4][4]) {
