@@ -210,7 +210,41 @@ void func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808011A0_chfactorytoxiccloud.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808012C4_chfactorytoxiccloud.s")
+#else
+// NONMATCHING: register choice, one stack slot, guard branch layout
+s32 func_808012C4_chfactorytoxiccloud(Actor* arg0)
+{
+    Actor* sp68[10];
+    f32 sp4C[3];
+    f32 dist;
+    s32 n;
+    s32 i;
+    s32 ret;
+
+    n = _subaddiefind_entrypoint_4(0x3FF, sp68, 0xA);
+    if (n < 2) {
+        return 1;
+    }
+    ret = 1;
+    character_getCoords(character_getActiveIndex(), sp4C);
+    dist = ml_vec3f_distance_sq(arg0->position, sp4C);
+    for (i = 0; i < n; i++) {
+        if (((ToxicCloudFlags*)sp68[i])->unk78_2) {
+            continue;
+        }
+        if (sp68[i] == arg0) {
+            continue;
+        }
+        ret &= dist < ml_vec3f_distance_sq(sp68[i]->position, sp4C);
+        if (!ret) {
+            return 0;
+        }
+    }
+    return ret;
+}
+#endif
 
 extern ActorData D_80801568_chfactorytoxiccloud;
 ActorData* chfactorytoxiccloud_entrypoint_0()
