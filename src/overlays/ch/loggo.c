@@ -40,7 +40,19 @@ void func_80800018_chloggo(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_80800398_chloggo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/loggo/func_80800460_chloggo.s")
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern u32 D_808006F8_chloggo;
+extern u32 D_80800710_chloggo;
+extern u32 D_80800728_chloggo;
+extern u32 D_80800740_chloggo;
+
+void func_80800460_chloggo(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808006F8_chloggo, 0.09f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800740_chloggo, 0.16f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800710_chloggo, 0.22f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800728_chloggo, 0.6f);
+}
 
 extern void actor_mark_delete(Actor*);
 
