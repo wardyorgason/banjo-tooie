@@ -14,8 +14,20 @@ extern s16 D_80800F4C_chcablecar[];
 extern s16 D_80800F58_chcablecar[];
 extern u32 D_80800F68_chcablecar[];
 
+void _mlwave_entrypoint_0(void*, f32, f32);
 void _mlwave_entrypoint_1(void*);
 f32 _mlwave_entrypoint_5(void*, f32, f32);
+void ml_vec3s_assign_value(s16*, s16, s16, s16);
+s32 func_8080070C_chcablecar(Actor*, f32);
+void func_808004EC_chcablecar(Actor*);
+void func_80800B74_chcablecar();
+void func_80800DC8_chcablecar(Actor*);
+void _susubgame_entrypoint_8(Actor*, void*, s32, s32, s32);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} cablecarEventArgs;
 
 typedef struct {
     s16 unk0[3];
@@ -36,9 +48,69 @@ ActorData* chcablecar_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800018_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808002E0_chcablecar.s")
+void func_808002E0_chcablecar(Actor* arg0)
+{
+    cablecarMemory* mem;
+    s32 sp20;
+    s32 sp24;
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_0(arg0, (u8*)mem + 0x2C, 0);
+    if (map_getCurrent() == MAP_124_WW_SAUCER_OF_PERIL) {
+        func_8010A624(arg0);
+        *(u8*)((u8*)arg0 + 0x7E) &= ~0x40;
+    }
+    ml_vec3f_to_vec3s(mem->unk0, arg0->position);
+    ml_vec3s_assign_value(mem->unk6, -0x206C, 0xA73, 0);
+    arg0->actorData[4] = 0;
+    sp20 = flag_getValue(FLAG2_67E_UNK);
+    sp24 = flag_getValue(0xD4);
+    if (sp20 == 0 && sp24 != 0) {
+        mem->unkC = 0.0f;
+        func_8080070C_chcablecar(arg0, mem->unkC);
+        func_80101FDC(arg0, 2);
+    } else if (sp20) {
+        mem->unkC = 1.0f;
+        func_8080070C_chcablecar(arg0, mem->unkC);
+        func_80101FDC(arg0, 3);
+        _subaddieDll_entrypoint_4(arg0, 1);
+    } else {
+        mem->unkC = 0.1f;
+        func_8080070C_chcablecar(arg0, mem->unkC);
+    }
+    _mlwave_entrypoint_0((u8*)mem + 0x10, 100.0f, 15.0f);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800424_chcablecar.s")
+#else
+// NONMATCHING: only temp register numbers differ in the 0x91 case (t6/t7 vs t7/t8)
+s32 func_80800424_chcablecar(Actor* arg0, s32 arg1, cablecarEventArgs arg2)
+{
+    switch (arg1) {
+    case 0x3D:
+        func_80800DC8_chcablecar(arg0);
+        return 1;
+    case 0x2E:
+        func_80800B74_chcablecar(arg0, arg2.unk0, arg2.unk2);
+        return 1;
+    case 0x1F:
+        func_808004EC_chcablecar(arg0);
+        return 1;
+    case 0x95:
+        if (map_getCurrent() == MAP_D6_WW_WITCHYWORLD) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    case 0x91:
+        *(u8*)((u8*)arg0->unk0 + 0x2A) |= 0x10;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_808004EC_chcablecar(Actor* arg0)
 {
@@ -133,9 +205,96 @@ s32 func_8080070C_chcablecar(Actor* arg0, f32 arg1)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808007C8_chcablecar.s")
+#else
+// NONMATCHING: state kept in $s1 instead of the 0x34($sp) slot; branch-likely/scheduling only
+void func_808007C8_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
+{
+    cablecarMemory* mem;
+    s32 code;
+    s32 state;
 
+    state = arg1;
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddieDll_entrypoint_4(arg0, 1);
+    func_801039E4(arg0->unk0);
+    func_80103D48(arg0);
+    if (state == 2) {
+        if (func_800DA9E4(0xBF, 1)) {
+            state = 3;
+        }
+    }
+    switch (state) {
+    case 3:
+        _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2F, 0x10010, 0);
+        break;
+    case 4:
+        _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2E, 0x10010, 0);
+        break;
+    default:
+        if (state == 1) {
+            code = 0x1D;
+        } else {
+            code = 0x21;
+        }
+        func_80015178(3);
+        *(u8*)((u8*)arg0->unk0 + 0x2A) |= 0x20;
+        _susubgame_entrypoint_6(arg0, (u8*)mem + 0x2C, code, 0x10070, 0);
+        break;
+    }
+    arg0->actorData[4] = state;
+    func_80101FDC(arg0, arg2);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800914_chcablecar.s")
+#else
+// NONMATCHING: temp register numbers and the float reloc spelling (.rodata+0x40 == R_80800EA0)
+void func_80800914_chcablecar(Actor* arg0)
+{
+    cablecarMemory* mem;
+    s32 index;
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    index = character_getActiveIndex();
+    switch (arg0->actorData[4]) {
+    case 3:
+        if (mem->unkC > 0.15f) {
+            if (!arg0->unk64_19) {
+                func_8080070C_chcablecar(arg0, 0.85f);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+                _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2E, 0x12010, 0);
+                ml_vec3f_assign_value(sp54, -80.0f, -425.0f, 0.0f);
+                ml_vec3f_add(sp54, arg0->position);
+                func_800F8294(index, sp54);
+                ml_vec3f_assign_value(sp48, 0.0f, 270.0f, 0.0f);
+                func_800F8444(index, sp48);
+            }
+        }
+        break;
+    case 4:
+        if (mem->unkC < 0.85f) {
+            if (!arg0->unk64_19) {
+                func_8080070C_chcablecar(arg0, 0.15f);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+                _susubgame_entrypoint_8(arg0, (u8*)mem + 0x2C, 0x2F, 0x12010, 0);
+                ml_vec3f_assign_value(sp3C, 60.0f, -425.0f, 0.0f);
+                ml_vec3f_add(sp3C, arg0->position);
+                func_800F8294(index, sp3C);
+                ml_vec3f_assign_value(sp30, 0.0f, 90.0f, 0.0f);
+                func_800F8444(index, sp30);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 s32 func_80103D70(Actor*);
 
