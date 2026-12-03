@@ -4,7 +4,12 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x28];
     /* 0x28 */ f32 unk28[2][3];
     /* 0x40 */ f32 unk40[2][3];
-    /* 0x58 */ u8 pad58[0x210 - 0x58];
+    /* 0x58 */ u8 pad58[0x158 - 0x58];
+    /* 0x158 */ f32 unk158[3];
+    /* 0x164 */ f32 unk164[3];
+    /* 0x170 */ u8 pad170[0x200 - 0x170];
+    /* 0x200 */ f32 unk200[3];
+    /* 0x20C */ u8 pad20C[0x210 - 0x20C];
     /* 0x210 */ u8 unk210;
     /* 0x211 */ u8 unk211;
     /* 0x212 */ u8 unk212;
@@ -29,6 +34,9 @@ s32 _plcamera_entrypoint_14(s32, f32*, f32*);
 void func_80800338_ncpoddialog(NcPodDialog*, s32, s32);
 s32 ncpoddialog_entrypoint_11(s32, s32, s32);
 s32 ncpoddialog_entrypoint_8(NcPodDialog*, s32);
+s32 func_80110024(s32);
+s32 _ncpod_entrypoint_4(s32);
+void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
 /* ------------------------------------------------ */
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800000_ncpoddialog.s")
@@ -88,7 +96,17 @@ void func_808012A0_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801310_ncpoddialog.s")
+void func_80801310_ncpoddialog(NcPodDialog *arg0, s32 arg1)
+{
+    f32 sp2C[3];
+    s32 sp;
+
+    sp = _ncpod_entrypoint_4(func_80110024(arg1));
+    func_808012A0_ncpoddialog(sp, arg0->unk158, arg0->unk164);
+    ml_vec3f_copy(arg0->unk200, arg0->unk158);
+    ml_vec3f_copy(sp2C, arg0->unk164);
+    ml_translateAngleDist_3D(arg0->unk200, -sp2C[0], sp2C[1], -500.0f);
+}
 
 void ncpoddialog_entrypoint_3(s16 arg0)
 {
