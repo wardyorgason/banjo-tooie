@@ -99,7 +99,21 @@ void func_80800224_chblackeye(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800314_chblackeye.s")
+void func_80800314_chblackeye(Actor* arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    switch (arg1)
+    {
+        case 1:
+            ml_vec3f_copy((f32*)arg0->actorData, arg0->position);
+            ml_translateAngleDist((f32*)arg0->actorData, arg0->rotation[1] + 180.0f, arg0->scale * 350.0f);
+            break;
+        case 2:
+        case 3:
+            func_80800224_chblackeye(arg0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_808003C0_chblackeye.s")
 
