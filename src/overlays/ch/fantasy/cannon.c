@@ -47,7 +47,48 @@ void func_808000A4_chfantasycannon(void)
     func_800BABB8(id, sp2C, NULL, 1.0f, D_80800CF8_chfantasycannon);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_8080010C_chfantasycannon.s")
+#else
+// NONMATCHING: only the found-flag stack slot differs (sp+0x34 vs sp+0x3C)
+extern s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+extern s32 _subaddieDll_entrypoint_1(Actor*);
+extern void func_800FFA88(Unk80132ED0*);
+extern s32 _gspropctrl_entrypoint_8(Prop*);
+extern void _gspropctrl_entrypoint_11(Prop*, f32[3]);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern void ml_translateAngleDist(f32*, f32, f32);
+
+void func_8080010C_chfantasycannon(Actor* arg0)
+{
+    Prop* props[20];
+    s32 count;
+    s32 i;
+    s32 found;
+
+    found = 0;
+    count = _gccubesearch_entrypoint_9(0x47E, props, 0x14);
+    if (_subaddieDll_entrypoint_1(arg0) == 0) {
+        func_800FFA88(arg0->unk0);
+        return;
+    }
+    for (i = 0; i < count; i++) {
+        if (_gspropctrl_entrypoint_8(props[i]) == arg0->unk74_7) {
+            _gspropctrl_entrypoint_11(props[i], (f32*)arg0->actorData);
+            ml_translateAngleDist((f32*)arg0->actorData, func_800F1DF4((f32*)arg0->actorData, arg0->position), -70.0f);
+            ((f32*)arg0->actorData)[1] += 60.0f;
+            found = 1;
+            break;
+        }
+    }
+    if (!found) {
+        func_800FFA88(arg0->unk0);
+        return;
+    }
+    func_808009B8_chfantasycannon(arg0);
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800228_chfantasycannon.s")
 
