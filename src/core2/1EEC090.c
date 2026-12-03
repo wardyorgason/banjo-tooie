@@ -16,6 +16,7 @@ void func_800E87E0(s32 arg0);
 void func_800CB0E8(void* arg0, f32* arg1, s32 arg2);
 void func_800CA740(f32* arg0, f32* arg1);
 void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
+f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
 
 s32 func_801127A0() 
 {
@@ -27,7 +28,26 @@ void func_801127A8(PlayerState* arg0, f32* arg1)
     func_80112550(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801127C8.s")
+void func_801127C8(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3)
+{
+    f32 diff;
+    f32 absDiff;
+    f32 mag;
+
+    diff = func_800F1DCC(arg0, *arg1);
+    absDiff = mlAbsF(diff);
+    if (0.1f < absDiff) {
+        mag = func_800FF060(diff, arg2, 1000.0f, -560.0f, 75.0f, time_getDelta());
+        if ((absDiff < mlAbsF(mag)) && (0.0f < *arg2 * diff)) {
+            mag = diff;
+            *arg2 = 0.0f;
+        }
+        *arg1 = ml_normalizeAngle_f(*arg1 + mag);
+    } else {
+        *arg2 = 0.0f;
+        *arg1 = arg0;
+    }
+}
 
 void func_801128D4(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 phi_f0;
