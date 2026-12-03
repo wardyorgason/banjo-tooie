@@ -27,6 +27,10 @@ void func_800CD08C(s32, f32*);
 s32 rand_iBounded(s32, s32);
 void ml_vec3f_copy(f32*, f32*);
 void func_80800A84_chfactorytwinklies(Actor*, s32);
+s32 _gcstatusDll_entrypoint_11(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800F849C(s32, f32);
+void func_80800D00_chfactorytwinklies(Actor*);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -146,7 +150,35 @@ void func_80800A84_chfactorytwinklies(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800B80_chfactorytwinklies.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800D00_chfactorytwinklies.s")
+#else
+// NONMATCHING: 0.6f in .rodata not R_80802184_chfactorytwinklies; field load order
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} TwinklieEntry;
+
+void func_80800D00_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    TwinklieEntry* e;
+    s32 i;
+    s32 sum;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            e = &((TwinklieEntry*)((u8*)mem + 0x40))[i];
+            sum = e->unk0 + e->unk4 + e->unk8;
+            func_800F849C(i, ml_map_f(sum, 0.0f, 10.0f, 1.0f, 0.6f));
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800DE0_chfactorytwinklies.s")
 
