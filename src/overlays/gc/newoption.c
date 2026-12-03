@@ -253,9 +253,31 @@ void gcnewoption_entrypoint_25(OptionState* arg0, s32 arg1) {
 }
 #endif
 
+void _gczoombox_entrypoint_40(ZoomboxStruct*, s32);
+void _gczoombox_entrypoint_23(ZoomboxStruct*, s32);
+void _gczoombox_entrypoint_41(ZoomboxStruct*, f32);
+void _gczoombox_entrypoint_44(ZoomboxStruct*, s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_27.s")
+#else
+// NONMATCHING: sel spills to sp+0x24 instead of sp+0x20 (same frame size)
+void gcnewoption_entrypoint_27(OptionState* arg0, s32 arg1, s32 arg2) {
+	s32 sel;
+
+	*(u8*)((u8*)arg0 + 0x218 + arg1) = arg2;
+	sel = func_80800038_gcnewoption(arg0, arg1);
+	func_80800000_gcnewoption(arg0, sel);
+	if (sel != -1) {
+		sel = func_80800000_gcnewoption(arg0, sel);
+		if (*(void**)((u8*)arg0 + 0x3C + sel * 4) != NULL) {
+			_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + sel * 4), arg2);
+		}
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_28.s")
 
