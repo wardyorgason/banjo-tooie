@@ -35,7 +35,10 @@ void func_80800360_chfireicestorm(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808009C8_chfireicestorm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800A40_chfireicestorm.s")
+void func_80800A40_chfireicestorm(Actor* arg0)
+{
+    arg0->unk58 = 8.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800A50_chfireicestorm.s")
 
