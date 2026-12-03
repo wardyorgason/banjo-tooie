@@ -3,8 +3,8 @@
 #include "su/baddielink.h"
 #include "su/baddieaudioloop.h"
 #include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
 
-void func_800E15CC(s32, f32, f32);
 void func_80018820(s32, f32, f32);
 
 void func_808041C4_chweldarboss(void*, s32);
@@ -79,7 +79,15 @@ void func_808002BC_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802100_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802214_chweldarboss.s")
+void func_80802214_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x1359) {
+        if (func_800C064C() == 0x1358) {
+            func_800C067C(0x1358);
+        }
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xB5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080227C_chweldarboss.s")
 
