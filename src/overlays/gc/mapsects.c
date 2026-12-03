@@ -44,13 +44,12 @@ void heap_free(void *);
 typedef struct {
     u8 pad0[0xC];
     f32 unkC[3];
-    u8 pad18[0xC];
     f32 unk18[3];
-    u8 pad24[0xC];
+    f32 unk24[3];
     f32 unk30;
     f32 unk34;
     u8 unk38[4];
-    u8 pad3C[4];
+    u8 unk3C[4];
     u16 unk40;
     u8 pad42[2];
     u8 *unk44;
@@ -114,7 +113,25 @@ void func_80800C54_gcmapsects(u8 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_5.s")
+#else
+// NONMATCHING: register allocation only (base kept in $a1 instead of $v1)
+s32 gcmapsects_entrypoint_5(s32 arg0) {
+    u8 *base;
+    MapsectsSectFull *sect;
+
+    if (arg0 == -1) {
+        return 1;
+    }
+    base = func_800BF704();
+    if (base[0x77] == 0) {
+        return 1;
+    }
+    sect = &((MapsectsSectFull *)((Mapsects *)base)->unk68)[arg0];
+    return (sect->unk4C << 1) >> 31;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800DC8_gcmapsects.s")
 
