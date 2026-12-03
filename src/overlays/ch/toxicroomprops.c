@@ -118,7 +118,40 @@ s32 func_8080030C_chtoxicroomprops(Actor* arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroomprops/func_80800390_chtoxicroomprops.s")
+#else
+// NONMATCHING: frame size, register allocation and float-constant load scheduling
+void func_80800390_chtoxicroomprops(Actor* arg0, f32 arg1) {
+    f32 d;
+    f32 a;
+    f32 b;
+    f32* p;
+    s32 i;
+    s32 j;
+
+    *(f32*)((u8*)arg0 + 0x24) += arg1;
+    if (*(f32*)((u8*)arg0 + 0x24) > 450.0f) {
+        *(f32*)((u8*)arg0 + 0x24) = 450.0f;
+    }
+    *(f32*)((u8*)arg0 + 0x54) = *(f32*)((u8*)arg0 + 0x4C);
+    *(f32*)((u8*)arg0 + 0x4C) = ml_normalizeAngle_f(time_getDelta() * *(f32*)((u8*)arg0 + 0x24) + *(f32*)((u8*)arg0 + 0x4C));
+    if (45.0f < *(f32*)((u8*)arg0 + 0x24)) {
+        d = ml_remainder_f(*(f32*)((u8*)arg0 + 0x54), 45.0f);
+        if (ml_remainder_f(*(f32*)((u8*)arg0 + 0x4C), 45.0f) < d) {
+            a = ml_map_f(*(f32*)((u8*)arg0 + 0x24), 45.0f, 450.0f, 18000.0f, 24000.0f);
+            b = ml_map_f(*(f32*)((u8*)arg0 + 0x24), 45.0f, 450.0f, 0.3f, 0.6f);
+            i = (s32)((rand_fBounded(-0.02f, 0.02f) + b) * 1023.0f);
+            j = (s32)((f32)(s32)a * 0.5f);
+            func_800C4140(((i << 21) + (((j >> 5) & 0x3FF) << 11)) + 0x3FF, arg0->position, 0xBB800C8);
+        }
+        p = arg0->position;
+        _subaddieaudioloop_entrypoint_0(arg0, ml_map_f(*(f32*)((u8*)arg0 + 0x24), 45.0f, 450.0f, 0.2f, 0.5f));
+        _subaddieaudioloop_entrypoint_1(arg0, (s32)ml_map_f(*(f32*)((u8*)arg0 + 0x24), 45.0f, 450.0f, 18000.0f, 24000.0f));
+        _subaddieaudioloop_entrypoint_4(arg0, p, 1, D_808009E0_chtoxicroomprops);
+    }
+}
+#endif
 
 extern ActorData D_808009E8_chtoxicroomprops;
 ActorData* chtoxicroomprops_entrypoint_0()
@@ -160,7 +193,46 @@ void func_80800700_chtoxicroomprops(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroomprops/func_80800758_chtoxicroomprops.s")
+#else
+// NONMATCHING: register allocation, one stack slot, delay-slot order, float-literal reloc name
+void func_80800758_chtoxicroomprops(Actor* arg0) {
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        if (flag_getValue(0xA04) == 0 && flag_getValue(0x1BD) == 0) {
+            func_80101FDC(arg0, 2);
+            *(f32*)((u8*)arg0 + 0x28) = 8.0f;
+        }
+        arg0->position[1] = *(f32*)((u8*)arg0 + 0x30);
+        break;
+    case 2:
+        if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x28))) {
+            func_80101FDC(arg0, 3);
+        }
+        arg0->position[1] = *(f32*)((u8*)arg0 + 0x30) +
+            ml_map_f(*(f32*)((u8*)arg0 + 0x28), 8.0f, 0.0f, 0.0f, func_80103EF4(arg0) * 0.9f);
+        break;
+    case 3:
+        if (flag_getValue(0x1BD) != 0 && flag_getValue(0xA04) == 0) {
+            func_80101FDC(arg0, 4);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800A78_chtoxicroomprops);
+            *(f32*)((u8*)arg0 + 0x28) = 0.5f;
+        }
+        arg0->position[1] = *(f32*)((u8*)arg0 + 0x30) + func_80103EF4(arg0) * 0.9f;
+        break;
+    case 4:
+        if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x28))) {
+            func_800E148C(func_800E1610(2, 200.0f, 0.85f, arg0->position), 1000.0f, 4000.0f);
+            func_80101FDC(arg0, 1);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800A78_chtoxicroomprops);
+        }
+        arg0->position[1] = *(f32*)((u8*)arg0 + 0x30) +
+            ml_map_f(*(f32*)((u8*)arg0 + 0x28), 0.5f, 0.0f, func_80103EF4(arg0) * 0.9f, 0.0f);
+        break;
+    }
+}
+#endif
 
 extern ActorData D_80800A84_chtoxicroomprops;
 ActorData* chtoxicroomprops_entrypoint_2()
