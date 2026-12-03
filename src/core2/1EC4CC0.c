@@ -246,7 +246,38 @@ void func_800EBB94(void)
 void func_800EBC04(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBC0C.s")
+typedef struct {
+	Unk80132ED0* unk0;
+	s16 unk4;
+	s16 unk6;
+	s16 unk8;
+	u16 unkA_11 : 5;
+	u16 unkA_6 : 5;
+	u16 unkA_5 : 1;
+	u16 unkA_2 : 3;
+	u16 unkA_1 : 1;
+	u16 unkA_0 : 1;
+} UnkEBC0C;
+
+UnkEBC0C* func_800E99E0();
+s16 func_800BD948();
+
+void func_800EBC0C(s32 arg0, s32* arg1, Unk80132ED0* arg2, s32 arg3)
+{
+	UnkEBC0C* r;
+
+	r = func_800E99E0(arg0);
+	r->unk4 = arg1[0];
+	r->unk6 = arg1[1];
+	r->unk8 = arg1[2];
+	r->unk0 = arg2;
+	r->unkA_1 = arg3;
+	r->unkA_11 = 0;
+	r->unkA_5 = 0;
+	r->unkA_6 = rand2_iBounded(0, 0x20);
+	arg2->unk0 = (Unk80132ED0_2*)r;
+	arg2->unk1C = func_800BD948(arg0);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBCD0.s")
