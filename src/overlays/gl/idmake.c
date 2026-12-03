@@ -17,7 +17,18 @@ void *func_80800000_glidmake(u8 *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/idmake/glidmake_entrypoint_0.s")
+void glidmake_entrypoint_2(void *arg0, s32 arg1, s16 *arg2, s16 *arg3);
+
+void glidmake_entrypoint_0(void *arg0, s32 arg1, s16 *arg2)
+{
+    s16 max[3];
+    s16 min[3];
+
+    glidmake_entrypoint_2(arg0, arg1, max, min);
+    arg2[0] = (max[0] + min[0]) / 2;
+    arg2[1] = (max[1] + min[1]) / 2;
+    arg2[2] = (max[2] + min[2]) / 2;
+}
 
 void *asset_load(s32 a0);
 void *func_800B274C(u8 *arg0);
