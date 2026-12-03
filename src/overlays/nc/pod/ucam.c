@@ -105,4 +105,7 @@ s16 ncpoducam_entrypoint_5(NcPodUCam *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_11.s")
+void ncpoducam_entrypoint_11(NcPodUCam *arg0, f32 *arg1)
+{
+    ml_vec3f_copy(arg0->unk3C, arg1);
+}
