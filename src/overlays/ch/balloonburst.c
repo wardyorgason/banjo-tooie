@@ -4,6 +4,9 @@
 #include "core2/1E93440.h"
 
 void _sumultiscore_entrypoint_12(void*, s32, s32);
+void _sumultiscore_entrypoint_3(void*);
+void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
+void _subaddiemulti_entrypoint_3(s32);
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern s32 D_80801D28_chballoonburst;
 extern s32 D_80801D5C_chballoonburst;
@@ -46,7 +49,16 @@ ActorData* chballoonburst_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800BE8_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800EDC_chballoonburst.s")
+void func_80800EDC_chballoonburst(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 5;
+    *(s32*)(mem + 0xC) = 1;
+    _subaddiemulti_entrypoint_3(0xA);
+    _sumultiscore_entrypoint_3(mem + 0x30);
+    _sumultiscore_entrypoint_4(mem + 0x30, 6, 0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800F4C_chballoonburst.s")
 
