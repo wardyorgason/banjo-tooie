@@ -63,4 +63,39 @@ void idflame_entrypoint_2(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_4.s")
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 padB;
+    /* 0x0C */ s16 unkC[8];
+    /* 0x1C */ f32 unk1C[8];
+    /* 0x3C */ f32 unk3C[8];
+    /* 0x5C */ f32 unk5C[8];
+    /* 0x7C */ f32 unk7C[8];
+} IdFlame;
+
+f32 time_getDelta(void);
+void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
+void _idflame_entrypoint_0();
+
+void idflame_entrypoint_4(IdFlame *arg0, s32 arg1, s32 arg2)
+{
+    f32 dt;
+    s32 i;
+    s32 idx;
+
+    dt = time_getDelta();
+    arg0->unk0 += arg0->unk4 * 64.0f * dt;
+    idx = (s32)arg0->unk0;
+    if (idx >= 0x2001) {
+        arg0->unk0 -= 8192.0f;
+        idx = (s32)arg0->unk0;
+    }
+    arg0->unk8 = idx;
+    for (i = 0; i <= arg0->unkA; i++) {
+        arg0->unk1C[i] += arg0->unk5C[i] * dt;
+    }
+    _glid_entrypoint_0(arg1, arg2, _idflame_entrypoint_0, (Unk80132ED0 *)arg0);
+}
