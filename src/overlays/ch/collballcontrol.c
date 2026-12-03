@@ -115,7 +115,18 @@ void func_8080014C_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800BF0_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800CF8_chcollballcontrol.s")
+void func_80800CF8_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    switch (arg1) {
+        case 0:
+            func_800F82D4(arg0, 0);
+            break;
+        case 1:
+            func_800F82D4(arg0, 2);
+            _baattach_entrypoint_6(character_getPlayerState(arg0), 3, 0, 0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800D60_chcollballcontrol.s")
 
