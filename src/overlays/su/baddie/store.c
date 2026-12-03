@@ -29,7 +29,27 @@ extern s32 func_80801054_subaddiestore(s32*, Actor*, Actor**);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800260_subaddiestore.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800330_subaddiestore.s")
+#else
+// NONMATCHING: iterator stack slot 4 bytes off (sp+0x2C vs sp+0x28)
+s32 func_80800330_subaddiestore(Actor *arg0) {
+    s32 iter;
+    Actor *a;
+    u32 id;
+
+    id = *(u32 *)((u8 *)arg0 + 0x6C) >> 21;
+    if (id == 0) {
+        return 1;
+    }
+    for (a = actorList_getLast(&iter); a != NULL; a = actorList_getNext(&iter)) {
+        if (id == *(u32 *)((u8 *)a + 0x6C) >> 21) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808003AC_subaddiestore.s")
 
