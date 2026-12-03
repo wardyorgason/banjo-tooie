@@ -340,7 +340,42 @@ f32 func_80114444(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011490C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114BD4.s")
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    u8 unk8;
+    u8 pad9[3];
+} Unk80114BD4Elem;
+
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 pad5[3];
+    f32 unk8;
+    u8 padC[0x3C];
+    Unk80114BD4Elem unk48[7];
+} Unk80114BD4;
+
+Unk80114BD4 *func_80114BD4(void)
+{
+    Unk80114BD4 *s;
+    s32 i;
+
+    s = heap_alloc(0x9C);
+    s->unk2 = 0;
+    s->unk0 = 0;
+    s->unk3 = 0;
+    s->unk4 = 0;
+    s->unk8 = 0.0f;
+    for (i = 0; i < 7; i++) {
+        s->unk48[i].unk0 = 0;
+        s->unk48[i].unk4 = -1.0f;
+        s->unk48[i].unk8 = 0;
+    }
+    return s;
+}
 
 void func_80114C7C(void* arg0) 
 {
