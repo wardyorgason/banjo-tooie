@@ -115,7 +115,39 @@ void func_80800590_chcablespark(Actor* arg0, f32* arg1)
     arg1[2] = ml_normalizeAngle_f(sp24 - 90.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800668_chcablespark.s")
+#else
+// NONMATCHING: param spilled to sp+0x38 vs kept in s0 (frame 0x38 vs 0x40), stack slot offsets and float temp order only
+void func_80800668_chcablespark(Actor* arg0)
+{
+    f32 sp2C[3];
+    f32 sp24[3];
+    f32 yaw;
+    f32 pitch;
+
+    func_800E3980(sp2C);
+    func_800F18FC(arg0->position, sp2C, sp24);
+    sp24[1] = func_800F1DCC(arg0->rotation[1], sp24[1]);
+    sp24[0] = -sp24[0];
+    if (mlAbsF(sp24[1]) > 45.0f) {
+        yaw = 0.0f;
+    } else if (sp24[1] > 0.0f) {
+        yaw = 15.0f;
+    } else {
+        yaw = -15.0f;
+    }
+    if (mlAbsF(sp24[0]) > 45.0f) {
+        pitch = 0.0f;
+    } else if (sp24[0] < 0.0f) {
+        pitch = 15.0f;
+    } else {
+        pitch = -15.0f;
+    }
+    *(f32*)((u8*)arg0 + 0x28) = ml_normalizeAngle_f(arg0->rotation[1] + yaw);
+    *(f32*)((u8*)arg0 + 0x2C) = ml_normalizeAngle_f(pitch);
+}
+#endif
 
 s32 func_808007B8_chcablespark(Actor* arg0)
 {
