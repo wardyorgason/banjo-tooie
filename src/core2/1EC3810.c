@@ -39,6 +39,7 @@ void func_800EA3A0(void);
 void func_80103328(Actor*);
 s32 func_800AAEF4(f32*, f32, s32, s32);
 void func_800D8B80(s16, s32, f32*, f32*, f32, s32, s32, s32, f32*);
+s32 func_800D89C8(s16, s32, f32*, f32*, f32, f32*, s32, f32*, f32*);
 
 typedef struct {
     s32 unk0;
@@ -269,7 +270,34 @@ void func_800EA45C(void)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA51C.s")
+#else
+// NONMATCHING: coords stack slot 4 bytes off, a0 vs s0 register differ
+void func_800EA51C(void)
+{
+    f32 coords[3];
+    s32 i;
+    Actor *actor;
+    s32 unk;
+
+    for (i = 0; i < 8; i++) {
+        actor = (Actor *)D_80132DD0[i + 1].unk0;
+        if (actor != NULL) {
+            actor = func_80106790((Unk80132ED0 *)actor);
+            character_getCoords(i, coords);
+            unk = func_80103C94(actor);
+            if (func_800D89C8(actor->pad80, i, actor->position,
+                              actor->rotation, actor->scale, NULL, unk,
+                              coords, coords)) {
+                coords[1] -= 10.0f;
+                func_800F8418(i, coords);
+            }
+            D_80132DD0[i + 1].unk0 = 0;
+        }
+    }
+}
+#endif
 
 void func_800EA600(s32 arg0, s32 arg1) {
     D_80132DD0[0].unk0 = arg0;
