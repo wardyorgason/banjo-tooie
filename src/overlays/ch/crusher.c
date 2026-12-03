@@ -64,7 +64,31 @@ void func_80800508_chcrusher(Actor* arg0)
 void func_808005C0_chcrusher(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808005C8_chcrusher.s")
+void func_80101FDC(Actor*, u32);
+void func_80101EE4(Actor*, f32);
+
+void func_808005C8_chcrusher(Actor* arg0)
+{
+    switch (arg0->unk74_7) {
+    case 0x32:
+        *(u16*)((u8*)arg0 + 0x6E) &= 0xFE00;
+        break;
+    case 0x33:
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 1;
+        break;
+    case 0x34:
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 2;
+        break;
+    default:
+        *(u16*)((u8*)arg0 + 0x6E) &= 0xFE00;
+        break;
+    }
+    *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+    *(f32*)((u8*)arg0 + 0x0C) = -365.0f;
+    *(f32*)((u8*)arg0 + 0x08) = 10.0f;
+    func_80101FDC(arg0, 1);
+    func_80101EE4(arg0, 0.48f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800684_chcrusher.s")
 
