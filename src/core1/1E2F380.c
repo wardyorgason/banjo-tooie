@@ -92,7 +92,17 @@ void func_80017FC0(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018028.s")
+void func_80018028(s32 arg0)
+{
+    MotorEntry* e;
+
+    e = &D_8007B2D0[arg0];
+    if (e->unk4 != 0) {
+        func_80016934(4);
+        e->unk4 = (u32)__osMotorAccess(&e->unk1C, 0) < 1;
+        func_80016934(0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018090.s")
 
