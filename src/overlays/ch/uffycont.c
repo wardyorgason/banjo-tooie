@@ -30,12 +30,54 @@ void func_80800494_chchuffycont(Actor*, OptionState*);
 void func_80800540_chchuffycont(Actor*, s32);
 void func_80800620_chchuffycont(Actor*, s32);
 s32 func_808006A4_chchuffycont(s32);
+s32 func_8080070C_chchuffycont(Actor*);
+void func_80800A7C_chchuffycont(Actor*);
+void _gcnewoption_entrypoint_0(OptionState*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800000_chchuffycont.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808001F8_chchuffycont.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808002C4_chchuffycont.s")
+#else
+// NONMATCHING: instruction order of the two if-chain tails and temp registers
+void func_808002C4_chchuffycont(Actor* arg0)
+{
+    func_80800A7C_chchuffycont(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(0x66D) == 0) {
+            if (flag_getValue(0x86) == 0) {
+                if (func_8010CAC0(arg0->position, 0xFA)) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0xFAC, 0xE, (f32*)0, 0x42);
+                    flag_setValueTrue(0x66D);
+                }
+            }
+        }
+        if (arg0->unk64_19 != 0) {
+            if (_subaddiedialog_entrypoint_4(arg0->position, 0x64, 0) != 0) {
+                if (flag_getValue(0x86) == 0) {
+                    *(u8*)((u8*)arg0 + 0x74) &= ~0x40;
+                    func_80800000_chchuffycont(arg0, 2);
+                } else if (func_8080070C_chchuffycont(arg0) > 0) {
+                    func_80800000_chchuffycont(arg0, 5);
+                } else {
+                    *(u8*)((u8*)arg0 + 0x74) &= ~0x40;
+                    func_80800000_chchuffycont(arg0, 3);
+                }
+            }
+        }
+        break;
+    case 5:
+        _gcnewoption_entrypoint_0(actor_getAdditionalMem(arg0, 1));
+        break;
+    }
+    if (arg0->unk64_19 != 0) {
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x8;
+    }
+}
+#endif
 
 void func_80800440_chchuffycont(Actor* arg0)
 {
