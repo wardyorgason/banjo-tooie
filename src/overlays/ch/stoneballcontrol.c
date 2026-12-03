@@ -114,7 +114,16 @@ void func_80800EBC_chstoneballcontrol(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080120C_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080128C_chstoneballcontrol.s")
+void func_8080128C_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 0; i < mem[0x3A]; i++) {
+        mem[i + 0x34] = 0;
+        ((s32 *)mem)[i + 4] = 0;
+    }
+}
 
 void func_808012E0_chstoneballcontrol(Actor *arg0, s32 arg1)
 {
