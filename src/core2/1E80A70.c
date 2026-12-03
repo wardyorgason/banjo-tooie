@@ -1142,7 +1142,30 @@ void func_800A8BA8(Gfx** arg0, s32 arg1)
     func_800E7E70(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8BD4.s")
+#define P8BD4 ((D_80127670_s *)&D_80127670)
+
+void func_800C5668(s32, s32);
+
+s32 func_800A8BD4(s32 arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 >= 0) {
+        P8BD4->unk4 = arg1 - 1;
+    }
+    if (P8BD4->unk4 >= 0 && D_80127688[P8BD4->unk4].unk4 != NULL) {
+        func_800C5668(P8BD4->unk4, arg0);
+    }
+    for (P8BD4->unk4++; P8BD4->unk4 < 4; P8BD4->unk4++) {
+        if (D_80127688[P8BD4->unk4].unk0 != 0) {
+            break;
+        }
+    }
+    if (P8BD4->unk4 >= 4) {
+        return 0;
+    }
+    func_800A89BC(P8BD4->unk4);
+    func_800A8B24(arg0, arg2);
+    return 1;
+}
 
 void func_800A8CCC(s32 arg0, s32 arg1)
 {
