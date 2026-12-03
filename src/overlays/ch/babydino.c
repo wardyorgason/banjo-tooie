@@ -3,6 +3,11 @@
 #include "core2/1EDED00.h"
 #include "core2/1EB3750.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EC3810.h"
+#include "gl/cutDll.h"
+#include "ca/pod.h"
+#include "su/baddieDll.h"
+#include "su/baddiedialog.h"
 
 void _capod_entrypoint_22(void);
 
@@ -51,4 +56,25 @@ s32 func_808005A0_chbabydino(Actor* arg0, s32 arg1) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_808005F0_chbabydino.s")
+s32 func_808005F0_chbabydino(Actor* arg0, s32 arg1) {
+    switch (map_getCurrent()) {
+        case MAP_EA_WW_CAVE_OF_HORRORS:
+            if (_glcutDll_entrypoint_19(0x1F) != 0) {
+                func_80102424(arg0, 3);
+                _subaddieDll_entrypoint_4(arg0, 1);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1080, 0xC, 0, 0x39);
+                _capod_entrypoint_13(arg0->unk0, 0, 3, 0x2821);
+                return 1;
+            }
+            break;
+        case MAP_EC_WW_TRAIN_STATION:
+            if (_glcutDll_entrypoint_19(0x1F) != 0) {
+                func_80102424(arg0, 4);
+                _subaddieDll_entrypoint_4(arg0, 1);
+                _capod_entrypoint_13(arg0->unk0, 0, 7, 0x2821);
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
