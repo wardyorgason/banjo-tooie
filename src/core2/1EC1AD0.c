@@ -22,7 +22,18 @@ void func_800E86DC(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8714.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E87E0.s")
+#else
+// NONMATCHING: the u8 mask of arg0 lands in a1 after the D_8012D600 load (mine spills a0/moves a2)
+void func_800E87E0(s32 arg0) {
+    freelist_erase(D_8012D600, (u8)arg0);
+    if (freelist_used_count(D_8012D600) == 0) {
+        freelist_free(D_8012D600);
+        D_8012D600 = NULL;
+    }
+}
+#endif
 
 void func_800E8830(u8 arg0, f32* arg1) {
     ml_vec3f_copy(freelist_at(D_8012D600, arg0), arg1);
