@@ -11,7 +11,29 @@ void func_80800714_chmusicmenu(Actor* arg0);
 void func_800FE8AC(void);
 void func_80101870(Actor*, void*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800000_chmusicmenu.s")
+void _capod_entrypoint_22(void);
+void _capod_entrypoint_21(s32, s32, s32, s32);
+void func_80101238(s32, s32);
+
+void func_80800000_chmusicmenu(Actor* arg0)
+{
+    if (!flag_getValue(0xC0)) {
+        return;
+    }
+    if (*(s32*)((u8*)arg0 + 0x28) != 0) {
+        arg0->unk58 = 10.0f;
+        _capod_entrypoint_22();
+        _capod_entrypoint_21((s32)arg0->unk0, (s32)arg0->unk0, 0x11, 4);
+        *(s32*)((u8*)arg0 + 0x28) = 0;
+        func_80101238(0x6E, 0);
+    } else {
+        arg0->unk58 = 15.0f;
+        _capod_entrypoint_22();
+        _capod_entrypoint_21((s32)arg0->unk0, (s32)arg0->unk0, 0x12, 4);
+        *(s32*)((u8*)arg0 + 0x28) = 1;
+        func_80101238(0x6E, 1);
+    }
+}
 
 s32 func_808000B4_chmusicmenu(s32 arg0)
 {
