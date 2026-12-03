@@ -180,7 +180,21 @@ void func_808013DC_chevilspirit(Actor *arg0) {
     func_80102BF8(arg0, 0.2f, 15.0f, 1200.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801458_chevilspirit.s")
+void func_80801458_chevilspirit(Actor *arg0) {
+    Actor *link;
+
+    link = (Actor *)_subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+    func_8010105C(func_8010CD28(arg0));
+    if (event_sendToActor(link, 0x97, 0) <= 0) {
+        ml_vec3f_copy(LOCAL(arg0)->unk0, link->position);
+        LOCAL(arg0)->unk0[1] += link->scale * (f32)*(u16 *)((u8 *)link + 0x6A) + *(f32 *)((u8 *)arg0 + 0x2C);
+    } else {
+        func_80101038(LOCAL(arg0)->unk0);
+        ml_vec3f_apply_scale(LOCAL(arg0)->unk0, link->scale);
+        ml_vec3f_add(LOCAL(arg0)->unk0, link->position);
+    }
+    arg0->unk54 = func_80101068();
+}
 
 void func_80801534_chevilspirit(Actor *arg0) {
     func_8008FE94(5, LOCAL(arg0)->unk0);
