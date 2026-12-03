@@ -4,6 +4,11 @@
 extern void _idworld_entrypoint_3(s32);
 extern void ml_vec3f_to_vec3i(s32*, f32*);
 extern void func_800C8E84(s32, u32*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern s32 func_80800824_chfiregen(Actor*);
+extern s32 func_80800890_chfiregen(Actor*);
+s32 flag_getValue(GameFlag);
+void flag_setValue(GameFlag, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
 
@@ -43,7 +48,22 @@ ActorData* chfiregen_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800890_chfiregen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808008F4_chfiregen.s")
+void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
+    s32 sp1C;
+
+    flag_setValue(func_80800824_chfiregen(arg0), arg1);
+    if (arg1 != 0) {
+        if (flag_getValue(0x678) != 0) {
+            return;
+        }
+        sp1C = func_80800890_chfiregen(arg0);
+        if (sp1C == -1) {
+            return;
+        }
+        flag_setValue(0x678, 1);
+        _capod_entrypoint_13(arg0->unk0, NULL, sp1C, 0x10);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800978_chfiregen.s")
 
