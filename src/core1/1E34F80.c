@@ -82,11 +82,64 @@ void func_8001D9CC(u16 arg0, u16 arg1) {
 void func_8001DA58(void) {
 }
 
+extern s32 D_8007D810;
+extern s32 D_8007D80C;
+extern s32 D_8007D170[];
+extern s32 func_80014ED4(void);
+extern void osInvalDCache(void *addr, s32 len);
+extern void osWritebackDCache(void *addr, s32 len);
+extern void func_8001D6C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DA60.s")
+#else
+// NONMATCHING: only the registers of the hoisted 0x38/0x20 constants differ
+void func_8001DA60(s32 arg0) {
+    s32 i;
+    s32 idx;
+    s32 sel;
+    s32 j;
+    u8 *row;
+    u8 *p;
+    s32 v;
+    s32 n;
+
+    if (D_8007D810 != 0) {
+        return;
+    }
+    if (arg0 == 0) {
+        arg0 = func_80014ED4();
+    }
+    n = func_80014EC8();
+    osInvalDCache((void *)arg0, n);
+    row = (u8 *)D_8007D170;
+    for (i = 0; i != 0x1E; i++) {
+        idx = (i + D_8007D80C) % 0x1E;
+        sel = 1;
+        for (j = 0, p = row; j != 0x38; j++, p++) {
+            v = *p;
+            if (sel != 0) {
+                if (v == 0) {
+                    continue;
+                }
+                if (v == 0x20) {
+                    continue;
+                }
+                sel = 0;
+            }
+            if (v != 0) {
+                func_8001D6C0(arg0, j, idx, v & 0xFF);
+            }
+        }
+        row += 0x38;
+    }
+    n = func_80014EC8();
+    osWritebackDCache((void *)arg0, n);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DB90.s")
 
-extern s32 D_8007D170[];
 void func_8001DC6C(void) {
     if (D_8007D170[0x1A8] != 0) {
         D_8007D170[0x1A8] = 0;
