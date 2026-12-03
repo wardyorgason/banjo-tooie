@@ -1,6 +1,16 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93280/func_800B9990.s")
+extern void func_800D2CC4();
+extern s8 D_8011A6E0;
+
+void func_800B9990(GraphicsBuffers *arg0) {
+    Gfx *temp_v1;
+
+    temp_v1 = arg0->gfx;
+    arg0->gfx++;
+    temp_v1->words.w0 = 0xDE000000; temp_v1->words.w1 = (u32)(&D_8011A6E0 - 0x80000000);
+    func_800D2CC4();
+}
 
 extern void func_800E7FCC(s32 *);
 extern void func_800B9A24(s32, s32, s32, s32, s32, s32, s32);
