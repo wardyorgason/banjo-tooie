@@ -3,6 +3,8 @@
 void func_800C3FF0(s32, f32, s32);
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void func_80101FDC(Actor*, u32);
+void func_80108B04(Actor*, u32);
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -51,7 +53,24 @@ void func_80800980_chfireicestorm(Actor* arg0, u32 arg1, u32 arg2)
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, NULL, sp10);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808009C8_chfireicestorm.s")
+#else
+// NONMATCHING: only register names differ (v1/t0 vs t0/t1) in the final byte-flag update
+s32 func_808009C8_chfireicestorm(Actor* arg0)
+{
+    if (arg0->unk64_19) {
+        return 0;
+    }
+    if (flag_getValue(0xA24)) {
+        func_80101FDC(arg0, 5);
+        func_80108B04(arg0, 1);
+        *(u8 *)((u8 *)arg0 + 0x65) |= 8;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800A40_chfireicestorm(Actor* arg0)
 {
