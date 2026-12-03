@@ -74,7 +74,24 @@ void func_80800770_chdumbwaiterlift(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800804_chdumbwaiterlift.s")
+extern void _gcnewoption_entrypoint_16();
+extern void func_80101FDC(Actor*, u32);
+
+void func_80800804_chdumbwaiterlift(Actor* arg0)
+{
+    OptionState* opt;
+
+    _gcnewoption_entrypoint_4(arg0, 0, (u32*)_gcnewoption_entrypoint_16, (u32)_gcnewoption_entrypoint_35, 0x184E);
+    opt = (OptionState*)actor_getAdditionalMem(arg0, 0);
+    _gcnewoption_entrypoint_8(opt, 4);
+    _gcnewoption_entrypoint_9(opt, 4);
+    _gcnewoption_entrypoint_10(opt, 0);
+    func_808004E8_chdumbwaiterlift(arg0, opt);
+    _gcnewoption_entrypoint_11(opt);
+    func_80101FDC(arg0, 4);
+    func_80800A8C_chdumbwaiterlift(arg0);
+    func_8010A828(arg0, 0xA);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808008B4_chdumbwaiterlift.s")
 
