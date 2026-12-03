@@ -137,7 +137,41 @@ void func_80800998_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_1.s")
 
+s32 func_800D3E14(s32);
+s32 func_800D3E6C(s32);
+s32 func_800D3EC8(s32);
+s32 _gcfrontend_entrypoint_3(s32);
+s32 flag_getValue(GameFlag);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u16 unk4;
+    u16 unk6;
+    u8 pad8[2];
+    u8 unkA;
+} ChCodeRoomBitsData;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800B40_chcoderoombits.s")
+#else
+// NONMATCHING: switch value in v1 not v0, extra jump to a shared tail, bottom tests are beqz where the original has beqzl/bnezl
+s32 func_80800B40_chcoderoombits(Actor *arg0, ChCodeRoomBitsData *arg1)
+{
+    switch (arg1->unk4) {
+    case 1:
+        if (arg1->unkA) {
+            return func_800D3EC8(arg1->unk6) ? 0 : 1;
+        }
+        return func_800D3E6C(arg1->unk6) ? 0 : 1;
+    case 2:
+        return _gcfrontend_entrypoint_3(arg1->unk6) ? 1 : 0;
+    case 3:
+        return flag_getValue(0xC0C) ? 1 : 0;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800BF4_chcoderoombits.s")
 
