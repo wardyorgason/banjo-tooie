@@ -41,6 +41,7 @@ extern void func_8010486C(MyElement*, f32*);
 extern void func_801048E4(MyElement*, f32*);
 extern void func_80104D80(s32*, s32);
 extern void func_80104958(Actor*);
+extern void func_80104E24(s32*, s32*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
@@ -124,7 +125,31 @@ void func_80104580(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801045AC.s")
+#else
+// NONMATCHING: stores p->unk3 before the loads; mfc1 target t8 not t7
+void func_801045AC(Actor* arg0, f32* arg1, f32* arg2, s32 arg3) {
+    MyElement* p;
+    s32 sp30[3];
+    s32 sp24[3];
+
+    p = func_80104410(arg0);
+    func_80104958(p);
+    func_800AAAE0((u8*)p + 0x18);
+    func_8010486C(p, arg1);
+    p->unk3 = 1;
+    p->unk16 = (s16)arg2[1];
+    p->unk24 = arg3;
+    if (!p->unk28) {
+        func_801049B4(p, arg2, sp30);
+        func_80104D80(sp30, 0x28);
+        func_80104E24(sp30, sp24);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+        p->unk28 = 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104668.s")
 
