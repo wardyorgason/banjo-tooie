@@ -4,6 +4,7 @@
 #include "gl/cutDll.h"
 #include "ca/pod.h"
 #include "core2/1EA9160.h"
+#include "maps.h"
 
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
@@ -48,7 +49,28 @@ void func_80800148_chbouncycastle(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800308_chbouncycastle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080045C_chbouncycastle.s")
+void func_80101EE4(Actor*, f32);
+void func_80108A30(s32, s32*, f32, s32);
+void func_8010A624(Actor*);
+s32 _subaddiemarker_entrypoint_0(void*, s32, f32*, s32);
+
+void func_8080045C_chbouncycastle(Actor* arg0) {
+    s32* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddiemarker_entrypoint_0(arg0, 0x154, (f32*)(mem + 1), 1);
+    if (flag_getValue(0xB2) == 0) {
+        func_80102424(arg0, 1);
+        func_80101EE4(arg0, 0.21590909f);
+    } else {
+        func_80108A30(0x210, mem + 1, *(f32*)(mem + 5), mem[4]);
+        func_80102424(arg0, 3);
+    }
+    arg0->unk79_4 = 3;
+    if (map_getCurrent() != MAP_E1_WW_CRAZY_CASTLE_STOCKADE) {
+        func_8010A624(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080051C_chbouncycastle.s")
 
