@@ -37,7 +37,21 @@ extern UNKD_80123880 D_80123880[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA660.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA6B8.s")
+#else
+// NONMATCHING: the slot pointer is spilled to sp+0x18 instead of sp+0x1C
+void _scinfobar_entrypoint_3(s32, u32);
+void _scinfobar_entrypoint_8(s32, u32);
+
+void func_800FA6B8(s32 arg0, u32 arg1, u32 arg2) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    _scinfobar_entrypoint_3(slot->unk18, arg1);
+    _scinfobar_entrypoint_8(slot->unk18, arg2);
+}
+#endif
 
 s32 func_800FA708(u32 amount, s32 positionSlot, s32 icon, u32 style)
 {
@@ -88,7 +102,13 @@ void func_800FA9A8(s32 arg0) {
     D_801357B0 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA9B4.s")
+void _scinfobar_entrypoint_9(s32, u32);
+
+void func_800FA9B4(s32 arg0, u32 arg1) {
+    if (D_80123880[arg0].unk18 != 0) {
+        _scinfobar_entrypoint_9(D_80123880[arg0].unk18, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA9F4.s")
 
