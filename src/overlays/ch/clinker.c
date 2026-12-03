@@ -42,7 +42,26 @@ s32 func_800D395C();
 u32 collectable_isSpawned(s32, s32);
 void func_80103110(Actor*, u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800000_chclinker.s")
+void func_808003A8_chclinker(Actor* arg0);
+
+void func_80800000_chclinker(Actor* arg0)
+{
+    ClinkerMem* mem;
+    s32 spawned;
+    s32 notSpawned;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_808003A8_chclinker(arg0);
+    spawned = func_800D395C();
+    notSpawned = collectable_isSpawned(0x35, 1) == 0;
+    if (spawned || notSpawned) {
+        mem->unk4 = 1;
+    } else {
+        mem->unk4 = 0;
+        actor_disableCollision(arg0);
+        func_80103110(arg0, 0);
+    }
+}
 
 void func_80800088_chclinker(Actor* arg0)
 {
@@ -154,7 +173,34 @@ void func_808008C0_chclinker(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808008E0_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800BDC_chclinker.s")
+s32 func_80800BDC_chclinker(Actor* arg0, s32 arg1)
+{
+    s32 a2;
+
+    switch (arg1) {
+    case 0x1372:
+    default:
+        a2 = 0x22;
+        func_800F7F98(character_getActiveIndex(), 1);
+        break;
+    case 0x1371:
+        a2 = 0x23;
+        break;
+    case 0x1373:
+        a2 = 7;
+        break;
+    case 0xCEC:
+    case 0x137C:
+        a2 = 0x23;
+        break;
+    case 0xCEB:
+        a2 = 0x144;
+        break;
+    }
+    _chmrtannoy_entrypoint_0();
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, a2, arg0->position, 0xA3);
+    return 1;
+}
 
 s32 func_80800C9C_chclinker(Actor* arg0, s32 arg1, s32 arg2)
 {
