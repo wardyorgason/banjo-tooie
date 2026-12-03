@@ -30,7 +30,10 @@ ActorData* chpotogoldbits_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800618_chpotogoldbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/chpotogoldbits_entrypoint_1.s")
+void chpotogoldbits_entrypoint_1(Actor* arg0, s32 arg1)
+{
+    event_sendToActorsOfType(0x408, 8, 0);
+}
 
 extern ActorData D_80800988_chpotogoldbits;
 ActorData* chpotogoldbits_entrypoint_2()
