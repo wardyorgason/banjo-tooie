@@ -6,6 +6,9 @@ void func_808015EC_chfpsgame();
 void func_80800FF4_chfpsgame();
 void func_80801758_chfpsgame();
 void func_808018E0_chfpsgame();
+s32 character_getMaxCharacters();
+s32 character_existsAtIndex();
+void func_800F7F98();
 extern ActorData D_808021A0_chfpsgame;
 ActorData* chfpsgame_entrypoint_0()
 {
@@ -27,7 +30,16 @@ s32 func_80800074_chfpsgame(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808000BC_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800138_chfpsgame.s")
+void func_80800138_chfpsgame(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; i < character_getMaxCharacters(); i++) {
+        if (character_existsAtIndex(i)) {
+            func_800F7F98(i, arg0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080019C_chfpsgame.s")
 
