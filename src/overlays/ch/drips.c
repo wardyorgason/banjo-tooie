@@ -43,8 +43,16 @@ void chdrips_entrypoint_1(s32 arg0, f32* arg1)
     _fxripple_entrypoint_0(0, arg1);
 }
 #endif
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/chdrips_entrypoint_2.s")
+void chdrips_entrypoint_2(s32 arg0, f32* arg1)
+{
+    s32 obj;
 
+    obj = func_800B53A4(5);
+    func_800BA6B0(obj, -0x32, 0, -0x32, 0x32, 0, 0x32);
+    func_800BA4D0(obj, (s16)(s32)arg1[1]);
+    func_800BABB8(obj, arg1, 0, 1.0f, &D_80800658_chdrips);
+    func_800C4140((((u16)(rand_fBounded(1.0f, 1.4f) * 1023.0f)) << 21) + 0xBBD52, arg1, 0x5DC012C);
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_80800260_chdrips.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_80800394_chdrips.s")
