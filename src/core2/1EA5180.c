@@ -265,4 +265,12 @@ s32 func_800CC6CC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD08C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD1E0.s")
+void func_800CD1E0(s32 arg0, u32 *arg1, f32 arg2)
+{
+    f32 *p = (f32 *)arg1;
+
+    func_800CD08C(arg0, p);
+    if (p[1] < arg2) {
+        p[1] = arg2;
+    }
+}
