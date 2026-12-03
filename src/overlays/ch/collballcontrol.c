@@ -180,7 +180,20 @@ void func_80801500_chcollballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801578_chcollballcontrol.s")
+void func_80801578_chcollballcontrol(Unk80132ED0 *arg0, s32 arg1)
+{
+    Actor *a;
+
+    a = func_80106790(arg0);
+    switch (arg1) {
+        case 0:
+            func_8080324C_chcollballcontrol(a, 2);
+            break;
+        case 1:
+            func_8080324C_chcollballcontrol(a, 0xB);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808015D4_chcollballcontrol.s")
 
