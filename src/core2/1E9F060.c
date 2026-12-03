@@ -5,7 +5,30 @@ extern f32 D_801258AC;
 void func_800C5770(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5778.s")
+#else
+// NONMATCHING: only the base register ($v0 vs $v1) and the 0xFF register are swapped
+extern u8 D_8012AA20[];
+void func_800C5778(void)
+{
+	u8 v = 0xFF;
+	u8* p = D_8012AA20;
+
+	p[0x11] = 0;
+	p[0x10] = v;
+	*(f32*)&p[4] = 0.0f;
+	*(f32*)&p[0] = *(f32*)&p[4];
+	p[0xF] = v;
+	p[0xE] = v;
+	p[0xD] = v;
+	p[0xC] = v;
+	p[0xB] = v;
+	p[0xA] = v;
+	p[0x9] = v;
+	p[0x8] = v;
+}
+#endif
 
 extern u8 D_8012AA20[];
 extern s32 D_8011A890;
