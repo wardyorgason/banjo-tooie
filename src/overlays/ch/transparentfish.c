@@ -14,7 +14,17 @@ void func_80102BAC(Actor*, f32, f32, f32);
 s32 func_8010BA80(Actor*, s32, s32);
 s32 _subaddiesect_entrypoint_1(Actor*);
 s32 func_80800EE0_chtransparentfish(s32);
+s32 func_80800E10_chtransparentfish(s32);
 void func_80800B60_chtransparentfish(void);
+s32 func_8080078C_chtransparentfish(Actor*, s32, s32);
+s32 _subaddielink_entrypoint_3(s32*);
+s32 collectable_isCollected(s32, s32);
+Unk80132ED0* func_800D10D4(s32, s32, f32*, s32, Unk80132ED0*);
+Actor* func_80106790(Unk80132ED0*);
+void func_80102424(Actor*, s32);
+s32 func_80107070(Actor*, s32);
+Actor* func_80108474(u32, f32*, s32);
+void func_80108B04(Actor*, u32);
 s32 _subaddiesect_entrypoint_0(Actor*, s32, u32);
 u32 character_getActiveIndex(void);
 s32 func_800F52B8(s32, s32);
@@ -48,6 +58,7 @@ typedef struct {
 } TransparentFishTbl;
 extern TransparentFishTbl D_80800FB4_chtransparentfish[];
 extern TransparentFishTbl D_80800FB8_chtransparentfish[];
+extern TransparentFishTbl D_80800FBC_chtransparentfish[];
 typedef struct {
     f32 unk0;
     f32 unk4;
@@ -137,7 +148,22 @@ void func_80800690_chtransparentfish(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_8080078C_chtransparentfish.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800AC4_chtransparentfish.s")
+#else
+// NONMATCHING: register choice and instruction order / delay-slot filling only
+void func_80800AC4_chtransparentfish(Actor* arg0, s32 arg1, s32 arg2) {
+    s32* s;
+
+    s = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+    if (s != NULL) {
+        if (arg1 != 0) {
+            ml_vec3f_copy((f32*)(s + 1), (f32*)arg1);
+        }
+        *(u8*)((u8*)s + 0x65) = (arg2 & 1) | (*(u8*)((u8*)s + 0x65) & 0xFFFE);
+    }
+}
+#endif
 
 void func_80800B30_chtransparentfish(s32 arg0)
 {
@@ -149,8 +175,42 @@ ActorData* chtransparentfish_entrypoint_0()
 {
     return &D_80801098_chtransparentfish;
 }
+
+typedef struct {
+    s32 key;
+    s32 unk4;
+    s32 val;
+} TransparentFishPair;
+
+typedef struct {
+    TransparentFishPair pairs[4];
+} TransparentFishEntry;
+
+extern TransparentFishEntry B_808010E0_chtransparentfish[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800B60_chtransparentfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800E10_chtransparentfish.s")
+s32 func_80800E10_chtransparentfish(s32 arg0) {
+    s32 ret;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800EE0_chtransparentfish.s")
+    ret = 1;
+    for (i = 0; i < arg0; i++) {
+        ret &= ((TransparentFishPair*)B_808010E0_chtransparentfish)[i].val != -1;
+    }
+    return ret;
+}
+
+s32 func_80800EE0_chtransparentfish(s32 arg0) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 4; j++) {
+            if (arg0 == B_808010E0_chtransparentfish[i].pairs[j].key) {
+                return B_808010E0_chtransparentfish[i].pairs[j].val;
+            }
+        }
+    }
+    return 0;
+}
