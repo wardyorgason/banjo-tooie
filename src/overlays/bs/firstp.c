@@ -849,7 +849,26 @@ s32 func_80802D50_bsfirstp(PlayerState* arg0, BanjoStateId* arg1)
 	return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802E7C_bsfirstp.s")
+#else
+// NONMATCHING: register numbers only (t7/t6 vs t6/v1); same instructions otherwise
+s32 func_80802E7C_bsfirstp(BsFirstP* arg0)
+{
+    s16 t;
+    u8* temp_v0;
+
+    temp_v0 = func_808027A8_bsfirstp(arg0->unkE8);
+    t = arg0->unkE2;
+    arg0->unkE0 = 2;
+    arg0->unkE2 = 0;
+    arg0->unkE6 = 0;
+    arg0->unkE4 = t;
+    *(f32*)((u8*)arg0 + 0xD8) = *(f32*)(temp_v0 + 8);
+    *(f32*)((u8*)arg0 + 0xDC) = *(f32*)(temp_v0 + 0xC);
+    return *(s32*)(temp_v0 + 0);
+}
+#endif
 
 void func_80802ED4_bsfirstp(PlayerState* arg0)
 {
