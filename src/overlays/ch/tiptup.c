@@ -51,6 +51,10 @@ extern void _gcdialogcamera_entrypoint_8(void);
 extern s32 func_801022E4(Actor*);
 extern s32 func_80101E4C(Actor*, f32*);
 extern u8 func_800C4350(u8, f32*, s16*);
+extern s32 flag_getValue(GameFlag);
+extern s32 actor_enableCollision(Actor*);
+extern void func_80103110(Actor*, u32);
+extern void func_80105BAC(Actor*);
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -260,7 +264,36 @@ void func_80800934_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808009B4_chtiptup.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800C70_chtiptup.s")
+#else
+// NONMATCHING: last lbu/ori/sb use t4/t5 where the original uses t5/t6
+void func_80800C70_chtiptup(Actor* arg0)
+{
+    if (flag_getValue(0xBE)) {
+        if (!_glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+    _subaddiesect_entrypoint_2(arg0, arg0->unk6C_0, 0);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 6);
+    } else {
+        if (flag_getValue(0xBD)) {
+            func_80102424(arg0, 3);
+            actor_enableCollision(arg0);
+        } else {
+            func_80102424(arg0, 1);
+            func_80103110(arg0, 0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        }
+    }
+    func_80105BAC(arg0);
+    *(u8*)((u8*)arg0 + 0x95) |= 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800D78_chtiptup.s")
 
