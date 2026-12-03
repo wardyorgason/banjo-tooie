@@ -9,9 +9,35 @@ ActorData* chamazongoldhordeofficial_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800150_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800630_chamazongoldhordeofficial.s")
+void _suexpression_entrypoint_8(Actor *, u32);
+s32 _susubgame_entrypoint_2(Actor *, void *);
+void _susubgame_entrypoint_4(Actor *, void *);
+void *actor_getAdditionalMem(Actor *, u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800690_chamazongoldhordeofficial.s")
+void func_80800630_chamazongoldhordeofficial(Actor *arg0)
+{
+    void *p;
+
+    _suexpression_entrypoint_8(arg0, 1);
+    p = actor_getAdditionalMem(arg0, 0);
+    if (_susubgame_entrypoint_2(arg0, (u8 *)p + 0x6C)) {
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, (u8 *)p + 0x6C);
+    }
+}
+
+s16 *_gccubesearch_entrypoint_15(s32, s32, f32 *);
+void _gspropctrl_entrypoint_11(Prop *, f32[3]);
+s32 _gspropctrl_entrypoint_12(Prop *);
+
+void func_80800690_chamazongoldhordeofficial(Actor *arg0)
+{
+    Prop *prop;
+
+    prop = (Prop *)_gccubesearch_entrypoint_15(arg0->unk6C_9, arg0->unk6C_21, arg0->position);
+    _gspropctrl_entrypoint_11(prop, arg0->position);
+    arg0->rotation[1] = _gspropctrl_entrypoint_12(prop);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_808006F8_chamazongoldhordeofficial.s")
 
@@ -19,18 +45,127 @@ ActorData* chamazongoldhordeofficial_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800C18_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800C60_chamazongoldhordeofficial.s")
+s32 func_800F56AC(s32);
+s32 flag_getValue(GameFlag);
+s32 _subaddiedialog_entrypoint_7(Actor *, f32 *, s32 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800CD8_chamazongoldhordeofficial.s")
+extern s32 D_80801340_chamazongoldhordeofficial[];
+extern s32 D_80801324_chamazongoldhordeofficial[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800DB4_chamazongoldhordeofficial.s")
+s32 func_80800C60_chamazongoldhordeofficial(Actor *arg0)
+{
+    if (func_800F56AC(character_getActiveIndex()) == 0x12) {
+        return 0;
+    }
+    if (flag_getValue(0x5A)) {
+        _subaddiedialog_entrypoint_7(arg0, arg0->position, D_80801340_chamazongoldhordeofficial);
+    } else {
+        _subaddiedialog_entrypoint_7(arg0, arg0->position, D_80801324_chamazongoldhordeofficial);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E18_chamazongoldhordeofficial.s")
+void _susubgame_entrypoint_4(Actor *, void *);
+void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+void flag_setValueTrue(GameFlag);
+void _glcutDll_entrypoint_6(u32, u32);
+void func_80800E18_chamazongoldhordeofficial(Actor *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E64_chamazongoldhordeofficial.s")
+void func_80800CD8_chamazongoldhordeofficial(Actor *arg0, s32 arg1, s32 arg2)
+{
+    void *p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E94_chamazongoldhordeofficial.s")
+    switch (arg1) {
+    case 0xF2D:
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, (u8 *)p + 0x6C);
+        collectable_spawnItem(5, 1, NULL, 1, NULL);
+        _capod_entrypoint_13(arg0->unk0, NULL, 4, 0x2830);
+        break;
+    case 0xF0D:
+    case 0xF59:
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, (u8 *)p + 0x6C);
+        flag_setValueTrue(0x59C);
+        _glcutDll_entrypoint_6(0xB8, 0xD);
+        break;
+    case 0xF2E:
+        break;
+    default:
+        func_80800E18_chamazongoldhordeofficial(arg0);
+        break;
+    }
+}
+
+s32 rand_iBounded(s32, s32);
+void *actor_getAdditionalMem(Actor *, u32);
+void func_80102424(Actor *, s32);
+
+void func_80800DB4_chamazongoldhordeofficial(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    do {
+        p[0x67] = rand_iBounded(0, p[0x48] - 1);
+    } while (arg1 == p[0x67]);
+    *(f32 *)((u8 *)arg0 + 0x24) = 700.0f;
+}
+
+void func_80800E18_chamazongoldhordeofficial(Actor *arg0)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_80800DB4_chamazongoldhordeofficial(arg0, p[0x67]);
+    func_80102424(arg0, 2);
+    *(s16 *)(p + 8) = -0x3E7;
+}
+
+extern u32 D_808011D0_chamazongoldhordeofficial[];
+extern u32 D_8080135C_chamazongoldhordeofficial[];
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+
+void func_80800E64_chamazongoldhordeofficial(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808011D0_chamazongoldhordeofficial, D_8080135C_chamazongoldhordeofficial);
+}
+
+extern u32 D_80801368_chamazongoldhordeofficial[];
+extern s32 D_80801380_chamazongoldhordeofficial[];
+s32 func_80101E14(Actor *, f32);
+
+void func_80800E94_chamazongoldhordeofficial(Actor *arg0)
+{
+    u8 *p;
+    s32 ret;
+
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808011D0_chamazongoldhordeofficial, D_80801368_chamazongoldhordeofficial);
+    if (func_80101E14(arg0, 0.5f)) {
+        p = actor_getAdditionalMem(arg0, 0);
+        p[0x68]++;
+        ret = _glcutDll_entrypoint_20() ? 1 : 5;
+        if (ret < p[0x68]) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801380_chamazongoldhordeofficial);
+            p[0x68] = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800F40_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80801060_chamazongoldhordeofficial.s")
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+Actor *func_80108528(s32, f32[3], s32, Actor **);
+f32 func_800F1DCC(f32, f32);
+
+void func_80801060_chamazongoldhordeofficial(Actor *arg0)
+{
+    f32 sp1C[3];
+    Actor *sp18;
+
+    ml_vec3f_getVecFromYaw(sp1C, arg0->rotation[1], 200.0f);
+    ml_vec3f_add(sp1C, arg0->position);
+    sp18 = func_80108528(0x1D9, sp1C, 0, &arg0);
+    sp18->rotation[1] = func_800F1DCC(arg0->rotation[1], 180.0f);
+}
