@@ -104,7 +104,19 @@ void func_8080000C_chanemone(Actor* arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_80800260_chanemone.s")
+void func_80800260_chanemone(Actor* arg0) {
+    s32 sect;
+
+    func_80102FDC(arg0, arg0->scale * 0.5f);
+    arg0->unk54 = 0.0f;
+    *(f32*)((u8*)arg0 + 0x28) = 0.0f;
+    arg0->unk50 = 0.0f;
+    *(f32*)((u8*)arg0 + 0x2C) = 0.0f;
+    *(f32*)((u8*)arg0 + 0x34) = rand_fBounded(0.5f, 2.0f);
+    sect = _subaddiesect_entrypoint_1(arg0);
+    arg0->actorData[6] = sect;
+    _subaddiesect_entrypoint_2(arg0, sect, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_808002E8_chanemone.s")
 
