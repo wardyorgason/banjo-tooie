@@ -16,12 +16,9 @@ typedef struct {
 
 typedef struct {
     u16 unk0;
-    u8 pad2[0x8];
-    s16 unkA;
-    u8 padC[0x2];
-    u16 unkE;
+    u8 pad2[0xE];
     u16 unk10;
-    u16 unk12;
+    u8 pad12[0x2];
 } DinoSwitchEntryB;
 
 extern DinoSwitchEntry D_80800B28_chdinoswitches[];
@@ -118,7 +115,45 @@ void func_80800030_chdinoswitches(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800108_chdinoswitches.s")
+#else
+// NONMATCHING: register allocation and instruction order only
+s32 func_80800108_chdinoswitches(Actor* arg0)
+{
+    s32 cur;
+    s32 i;
+    DinoSwitchEntryB* p;
+
+    cur = map_getCurrent();
+    if (cur == D_80800B44_chdinoswitches && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == D_80800B34_chdinoswitches) {
+        return 1;
+    }
+    if (cur == D_80800B58_chdinoswitches && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == D_80800B48_chdinoswitches) {
+        return 2;
+    }
+    if (cur == D_80800B6C_chdinoswitches && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == D_80800B5C_chdinoswitches) {
+        return 3;
+    }
+    p = D_80800B70_chdinoswitches;
+    for (i = 4; i < 12; i += 4) {
+        if (cur == p[0].unk10 && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == p[0].unk0) {
+            return i;
+        }
+        if (cur == p[1].unk10 && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == p[1].unk0) {
+            return i + 1;
+        }
+        if (cur == p[2].unk10 && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == p[2].unk0) {
+            return i + 2;
+        }
+        if (cur == p[3].unk10 && ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) == p[3].unk0) {
+            return i + 3;
+        }
+        p = p + 4;
+    }
+    return 0;
+}
+#endif
 
 void func_80800270_chdinoswitches(Actor* arg0)
 {
