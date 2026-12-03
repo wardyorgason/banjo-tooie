@@ -6,7 +6,7 @@
 
 /* prototypes and data for this worker's functions */
 void func_8080014C_chcollballcontrol(Actor *arg0);
-void func_80800CF8_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80800CF8_chcollballcontrol(s32 arg0, s32 arg1);
 void func_80800D60_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2);
 void func_80801500_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80801578_chcollballcontrol(Unk80132ED0 *arg0, s32 arg1);
@@ -115,7 +115,7 @@ void func_8080014C_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800BF0_chcollballcontrol.s")
 
-void func_80800CF8_chcollballcontrol(Actor *arg0, s32 arg1)
+void func_80800CF8_chcollballcontrol(s32 arg0, s32 arg1)
 {
     switch (arg1) {
         case 0:
