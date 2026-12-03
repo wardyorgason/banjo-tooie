@@ -8,7 +8,19 @@ ActorData* chnastycavemen_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080000C_chnastycavemen.s")
 
+extern s32 func_8008FE14(void);
+extern u32 character_getActiveIndex(void);
+extern s32 func_800F640C(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800060_chnastycavemen.s")
+#else
+// NONMATCHING: register choice (v1/a0 vs t6/v0/t7) and one instruction order differ
+s32 func_80800060_chnastycavemen(void)
+{
+    return func_8008FE14() == 0x1D9 || func_800F640C(character_getActiveIndex(), 0x1D9);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808000AC_chnastycavemen.s")
 
