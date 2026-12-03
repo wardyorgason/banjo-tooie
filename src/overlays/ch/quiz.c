@@ -138,7 +138,19 @@ f32 func_808000E0_chquiz(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808000FC_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800218_chquiz.s")
+void _gcnewoption_entrypoint_30(s32, s32 *);
+void _gcnewoption_entrypoint_12(s32, s32, s16);
+s32 func_80800E38_chquiz(ChQuiz *, s32);
+extern s32 D_808070A8_chquiz[];
+
+void func_80800218_chquiz(s32 arg0, s32 arg1) {
+    s32 i;
+
+    _gcnewoption_entrypoint_30(arg0, D_808070A8_chquiz);
+    for (i = 0; i < 3; i++) {
+        _gcnewoption_entrypoint_12(arg0, i, func_80800E38_chquiz((ChQuiz *)arg1, i) + 0xA);
+    }
+}
 
 void func_80800298_chquiz(Actor *arg0) {
     s32 option;
