@@ -10,6 +10,40 @@ ActorData* changlerboss_entrypoint_1()
 {
     return &D_80802EFC_changlerboss;
 }
+
+extern Actor *func_801084B0(s32, Actor **);
+extern void _subaddieDll_entrypoint_0(Actor *);
+extern void func_8010A800(Actor *, s32);
+extern s32 actor_disableCollision(Actor *);
+extern void func_80102FDC(Actor *, f32);
+extern s32 _glcutDll_entrypoint_20();
+extern void func_80102424(Actor *, s32);
+extern s32 flag_getValue(s32);
+extern s16 D_80802F8C_changlerboss[];
+extern s16 D_80803054_changlerboss[];
+extern u32 D_80802FF8_changlerboss[];
+extern void func_800DF744(s32, s32);
+extern s32 func_801015D0(Actor *);
+extern void func_800DF660(s32, s32, s32, s32);
+extern s32 func_80100AC4(s32);
+extern void func_800DF720(s32);
+extern f32 func_800F15F8(f32, f32, f32);
+extern s32 func_8010B990(Actor *, s32);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern void character_getCoords(s32, f32 *);
+extern void func_800F18FC(f32 *, f32 *, f32 *);
+extern f32 func_800F1FF0(f32, f32, f32, f32, f32);
+extern s32 func_80102CF4(Actor *, f32);
+extern void func_800FFA88(Unk80132ED0 *);
+extern s32 func_8010114C(Unk80132ED0 *, s32, s32);
+extern Unk80132ED0 *func_800D10D4(s32, s32, f32 *, s32, Unk80132ED0 *);
+extern s32 func_801022E4(Actor *);
+extern s32 func_80102320(Actor *, f32, f32);
+extern int rand_percentChance(f32);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+extern s32 func_80101E14(Actor *, f32);
+extern void func_808015F4_changlerboss(Actor *, s32, s32);
+extern void func_80802430_changlerboss(Actor *);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800018_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808002E0_changlerboss.s")
@@ -142,7 +176,21 @@ void func_80801CD8_changlerboss(Actor *arg0)
         func_80108B04(arg0, 2);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801D0C_changlerboss.s")
+void func_80801D0C_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    Actor *spawn;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    spawn = func_801084B0(0x298, &arg0);
+    spawn->unk3C = arg0->unk0;
+    *(Unk80132ED0 **)(mem + 0xA0) = spawn->unk0;
+    _subaddieDll_entrypoint_0(spawn);
+    func_8010A800(spawn, 2);
+    actor_disableCollision(spawn);
+    *(u8 *)((u8 *)spawn + 0x65) &= 0xFFFE;
+    _subaddieskeleton_entrypoint_2(arg0->unk0, 0xB, (f32 *)((u8 *)spawn + 4));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801DA0_changlerboss.s")
 
