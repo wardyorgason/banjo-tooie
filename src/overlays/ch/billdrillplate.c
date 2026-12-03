@@ -115,7 +115,34 @@ void func_80800924_chbilldrillplate(Actor* arg0, void* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800978_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800B9C_chbilldrillplate.s")
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_80101010(f32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80801220_chbilldrillplate[];
+
+void func_80800B9C_chbilldrillplate(Actor* arg0)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    switch (map_getCurrent()) {
+    case 0x101:
+        ml_vec3f_assign_value(sp2C, 180.0f, 680.0f, 180.0f);
+        ml_vec3f_add(sp2C, arg0->position);
+        func_80101010(sp2C);
+        event_sendToActorsOfType(0x473, 5, 0);
+        _subaddieaudioquick_entrypoint_2(arg0, sp2C, D_80801220_chbilldrillplate);
+        break;
+    case 0x107:
+        ml_vec3f_assign_value(sp20, 130.0f, 220.0f, 130.0f);
+        ml_vec3f_add(sp20, arg0->position);
+        func_80101010(sp20);
+        event_sendToActorsOfType(0x473, 5, 0);
+        _subaddieaudioquick_entrypoint_2(arg0, sp20, D_80801220_chbilldrillplate);
+        break;
+    }
+}
 
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 s32 func_800C6A7C(f32*, f32*, f32*, s32);
