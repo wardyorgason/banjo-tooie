@@ -211,7 +211,14 @@ void func_80800430_chminisubgame(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800484_chminisubgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800A64_chminisubgame.s")
+void func_80800A64_chminisubgame(Actor* arg0, s32 arg1)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->actorData[5] = arg0->actorData[5] - 1;
+    *(u8*)((u8*)mem + arg1 + 0x2D0) = 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800AAC_chminisubgame.s")
 
