@@ -1,4 +1,9 @@
+#define func_800D731C func_800D731C_header_proto
 #include "core2/1EAF950.h"
+#undef func_800D731C
+
+/* The header declares a u16 parameter; the original passes $a0 through unextended. */
+u8 func_800D731C(s32);
 
 extern s32 D_8012BE70;
 extern s16 D_8011B910;
@@ -167,7 +172,21 @@ s32 func_800D6C34(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6CEC.s")
+s32 func_800D6408(unkD_8012B800 *);
+
+s32 func_800D6CEC(s32 arg0)
+{
+    s32 i;
+
+    i = func_800D6254(arg0);
+    if (i != -1) {
+        if (D_8012B800[i].unk8_12) {
+            return 1;
+        }
+        return func_800D6408(&D_8012B800[i]);
+    }
+    return 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6D68.s")
 
@@ -232,7 +251,16 @@ s32 func_800D721C(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D725C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D731C.s")
+u8 func_800D731C(s32 arg0)
+{
+    s32 i;
+
+    i = func_800D6254(arg0);
+    if (i != -1 && D_8012B800[i].unk0_1 == 2) {
+        return D_8012B800[i].unk8_0;
+    }
+    return 0;
+}
 
 s32 func_800D738C(s32 arg0)
 {
@@ -324,7 +352,12 @@ void *func_800D7570(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D75DC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7708.s")
+f32 func_800C7AE4(void *, f32, f32);
+
+f32 func_800D7708(s32 arg0, f32 arg1, s32 arg2)
+{
+    return func_800C7AE4(func_800D7520(arg0), arg1, 1.0f) / ((f32)arg2 / 4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7754.s")
 

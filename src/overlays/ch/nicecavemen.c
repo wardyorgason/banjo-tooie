@@ -3,7 +3,7 @@
 
 /* Prototypes */
 void* actor_getAdditionalMem(Actor*, u32);
-s32 func_80800BF8_chnicecavemen(Actor *arg0);
+int func_80800BF8_chnicecavemen(Actor *arg0);
 void func_80102424(Actor *, s32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 s32 _subaddieskeleton_entrypoint_3(Unk80132ED0 *, s32, f32 *);
@@ -58,7 +58,17 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800AB8_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800BF8_chnicecavemen.s")
+int func_80800BF8_chnicecavemen(Actor *arg0) {
+    s32 b;
+    s32 c;
+
+    if (!collectable_isSpawned(0x2D, 1)) {
+        b = func_800DA980(0x16C, 3) == 3;
+        c = func_800DA980(0x324, 3) == 3;
+        return b && c;
+    }
+    return 0;
+}
 
 s32 func_80800C6C_chnicecavemen(Actor *arg0) {
     if (func_80800BF8_chnicecavemen(arg0)) {
@@ -139,7 +149,17 @@ void func_80801428_chnicecavemen(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801464_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801508_chnicecavemen.s")
+void func_80801508_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->actorData[0]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x13, *(s32 *)&arg2);
+    case 2:
+        arg0->actorData[0] = 1;
+    case 1:
+        _capod_entrypoint_6(arg0->unk0, arg1, *(s32 *)&arg2);
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801580_chnicecavemen.s")

@@ -1,7 +1,22 @@
 #include "ch/crusher.h"
 #include "core2/1EC8070.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800000_chcrusher.s")
+s32 func_80800000_chcrusher(Actor* arg0, s32 arg1, f32 arg2)
+{
+    f32 sp1C[3];
+
+    switch (arg1) {
+    case 0x49:
+        sp1C[0] = arg0->position[0];
+        sp1C[2] = arg0->position[2];
+        sp1C[1] = 0.0f;
+        func_80108474(0x386, sp1C, -0x5A);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern ActorData D_80800B98_chcrusher;
 ActorData* chcrusher_entrypoint_0()
@@ -90,7 +105,25 @@ void func_808005C8_chcrusher(Actor* arg0)
     func_80101EE4(arg0, 0.48f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800684_chcrusher.s")
+void func_80090494(s32, s32);
+
+s32 func_80800684_chcrusher(Actor* arg0, s32 arg1, f32 arg2)
+{
+    switch (arg1) {
+    case 0x3E:
+        if (arg0->unk70_10 == 2) {
+            func_8010D254((f32*)arg0->actorData);
+            if (((f32*)arg0->actorData)[2] < -50.0f) {
+                ((f32*)arg0->actorData)[0] -= 50.0f;
+                func_80090494(6, (s32)arg0->actorData);
+            }
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern ActorData D_80800C40_chcrusher;
 ActorData* chcrusher_entrypoint_1()
@@ -99,7 +132,26 @@ ActorData* chcrusher_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800734_chcrusher.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800838_chcrusher.s")
+f32 time_getDelta(void);
+
+void func_80800838_chcrusher(Actor* arg0)
+{
+    f32 d;
+
+    if (arg0->unk74_7 != 0x32) {
+        d = time_getDelta();
+        arg0->unk54 = d * -240.0f;
+        arg0->position[1] = 350.0f;
+        arg0->rotation[2] = arg0->rotation[2] + 22.5f;
+        arg0->position[2] = -635.0f;
+    } else {
+        d = time_getDelta();
+        arg0->unk54 = d * 240.0f;
+        arg0->position[1] = 100.0f;
+        arg0->position[2] = -660.0f;
+    }
+    arg0->position[0] = -2350.0f;
+}
 
 extern ActorData D_80800CC8_chcrusher;
 ActorData* chcrusher_entrypoint_2()

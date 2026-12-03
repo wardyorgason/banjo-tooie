@@ -32,7 +32,50 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080007C_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800520_chonearmbandit.s")
+void func_808006F8_chonearmbandit(Actor*, s32);
+void func_80800AB8_chonearmbandit(Actor*);
+void func_80800D00_chonearmbandit(Actor*);
+s32 func_801072A8(Actor*);
+s32 func_80107070(Actor*, s32);
+s32 _subaddieDll_entrypoint_3(Actor*);
+void func_80101074(void*);
+s32 _chexploder_entrypoint_4(Actor*, s32*, s32);
+extern s32 D_80801280_chonearmbandit;
+
+s32 func_80800520_chonearmbandit(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x3F:
+        func_808006F8_chonearmbandit(arg0, *(s32 *)&arg2);
+        break;
+    case 0x40:
+        _chexploder_entrypoint_4(arg0, (s32 *)(**(s32 **)&arg2 + 4), 4);
+        break;
+    case 0x3D:
+        if (!func_801072A8(arg0)) {
+            func_80800AB8_chonearmbandit(arg0);
+        }
+        break;
+    case 0x90:
+        func_80800D00_chonearmbandit(arg0);
+        break;
+    case 2:
+        if ((s32)arg0->unk70_10 > 0) {
+            if (!_subaddieDll_entrypoint_3(arg0)) {
+                func_80107070(arg0, 1);
+            }
+        }
+        break;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        break;
+    case 0x38:
+        func_80101074(&D_80801280_chonearmbandit);
+        return 5;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern void func_800DF744(s32, s32);
 extern void func_80101870(Actor*, void*);
