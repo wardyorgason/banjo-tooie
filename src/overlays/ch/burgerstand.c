@@ -17,10 +17,13 @@
 #include "ca/pod.h"
 #include "core2/1E93440.h"
 #include "core2/1EDFED0.h"
-#include "core2/1EDB4D0.h"
+#include "core2/1EAAD80.h"
+#include "core2/1ED4E30.h"
+#include "core2/1ECE0B0.h"
 
 void func_8008FC9C(s32);
 s32 _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
 
 s32 _chswitch_entrypoint_10(Actor*, s32);
 
@@ -30,6 +33,7 @@ void func_808005AC_chburgerstand(Actor* arg0);
 void func_808007A0_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
 void func_8080087C_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
 void func_808009CC_chburgerstand(Actor* arg0);
+void func_80800754_chburgerstand(Actor* arg0);
 
 typedef struct {
     u8 pad0[0x18];
@@ -49,6 +53,7 @@ extern u32 D_80800DB8_chburgerstand;
 extern u32 D_80800DCC_chburgerstand;
 extern f32 D_80800DDC_chburgerstand;
 extern s32 D_80800DEC_chburgerstand;
+extern u32 D_80800D48_chburgerstand;
 
 extern ActorData D_80800C28_chburgerstand;
 ActorData* chburgerstand_entrypoint_0()
@@ -91,7 +96,51 @@ void func_80800030_chburgerstand(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808000C4_chburgerstand.s")
+#else
+// NONMATCHING: switch value loaded into $v0 instead of $v1; all else identical
+void func_808000C4_chburgerstand(Actor* arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1) != 0)
+    {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        if (func_801022E4(arg0) != 0xDC || func_80102320(arg0, 0.32f, 0.95f) == 0)
+        {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+    }
+    func_800F4EC8(character_getActiveIndex(), ((BurgerStandVec*)arg0)->unk18, 300.0f, -10.0f, 260.0f);
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            func_808004DC_chburgerstand(arg0);
+            func_808005AC_chburgerstand(arg0);
+            func_80800754_chburgerstand(arg0);
+            break;
+        case 2:
+            func_808004DC_chburgerstand(arg0);
+            func_808005AC_chburgerstand(arg0);
+            break;
+        case 3:
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800D48_chburgerstand, 0.7f);
+            if (func_80101DDC(arg0) != 0)
+            {
+                inventory_addValue(0x4B, 5 - inventory_getValue(0x4B));
+                func_800FC660(0xE);
+                func_80102424(arg0, 1);
+                func_800FFA88(arg0->unk3C);
+                arg0->unk3C = NULL;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x10FE, 6, arg0->position, 0x51);
+            }
+            break;
+        case 4:
+            func_808004DC_chburgerstand(arg0);
+            func_808005AC_chburgerstand(arg0);
+            break;
+    }
+}
+#endif
 
 void func_80800284_chburgerstand(Actor* arg0)
 {
