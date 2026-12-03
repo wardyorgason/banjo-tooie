@@ -150,7 +150,35 @@ void func_800E14F8(s32 arg0, void* arg1, s32 arg2)
     rare_memcpy(obj->unk34, arg1, 8 * num);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBAA10/func_800E1540.s")
+#else
+// NONMATCHING: pointer and counter are in swapped registers ($a1/$v1); final three stores scheduled before the epilogue
+s32 func_800E1540(s32 arg0)
+{
+    UNKD_8012CF90* obj;
+    s32 i;
+
+    obj = D_8012CF90;
+    for (i = 0; i < 0xA; i++)
+    {
+        if (obj->unk74 == 1)
+        {
+            break;
+        }
+        obj++;
+    }
+    if (i == 0xA)
+    {
+        i = rand_iBounded(0, 0xA);
+        obj = &D_8012CF90[i];
+    }
+    obj->unk74 = 2;
+    obj->unk77 = 0;
+    obj->unk75 = arg0;
+    return i;
+}
+#endif
 
 s32 func_800E15CC(s32 arg0, f32 arg1, f32 arg2)
 {
