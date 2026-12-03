@@ -6,6 +6,9 @@ extern s32 D_80800B14_chpowerhutwitchy;
 
 void _chpowerhut_entrypoint_0(Actor*, s32*);
 void* actor_getAdditionalMem(Actor*, u32);
+s32 map_getCurrent(void);
+s32 func_800BEA88(s32);
+void _idworldmake_entrypoint_1(s32, s32, s32, s32);
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -55,6 +58,16 @@ void func_808005C8_chpowerhutwitchy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/chpowerhutwitchy_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_808009FC_chpowerhutwitchy.s")
+void func_808009FC_chpowerhutwitchy(Actor* arg0)
+{
+    s32 temp;
+
+    if (map_getCurrent() == 0xD6)
+    {
+        temp = func_800BEA88(0);
+        _idworldmake_entrypoint_1(temp, 0x89D, 4, 1);
+    }
+    *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x19) = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800A58_chpowerhutwitchy.s")
