@@ -57,7 +57,29 @@ void func_80800310_chdinofoot(Actor* arg0, s32 arg1)
     _subaddiefade_entrypoint_1(arg0, v);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_8080035C_chdinofoot.s")
+s32 character_getActiveIndex(void);
+s32 func_800F7B9C(s32, u32);
+s32 func_800F79DC(s32, s32, Unk80132ED0*);
+s32 actor_disableCollision(Actor*);
+f32 func_80101F24(Actor*);
+
+void func_8080035C_chdinofoot(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 f;
+
+    if (arg1->unk24_22 == 0) {
+        if (arg0->unk70_10 == 4) {
+            f = func_80101F24(arg0);
+            if (f < 0.4f) {
+                func_800F7B9C(character_getActiveIndex(), 0x5A);
+                actor_disableCollision(arg0);
+                return;
+            }
+        }
+        func_800F79DC(character_getActiveIndex(), 0xA, arg0->unk0);
+        actor_disableCollision(arg0);
+    }
+}
 
 s32 func_8010D248();
 void func_8010D254(f32*);
