@@ -57,7 +57,22 @@ void func_80800B74_chstatueboss(Actor* arg0, void* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800BE0_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800D30_chstatueboss.s")
+#else
+// NONMATCHING: register allocation only (idx/pointer/value/constants in v1/a0/a1/a2/a3 vs a1/v1/a0/a1/a2)
+void func_80800D30_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s16 idx;
+
+    idx = *(s16*)(mem + 0x84);
+    for (i = 0; D_808025C0_chstatueboss[idx].unk0[i] != -1; i++) {
+        mem[D_808025C0_chstatueboss[idx].unk0[i]] = 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800DA8_chstatueboss.s")
 
@@ -128,7 +143,26 @@ void func_8080124C_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801320_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801448_chstatueboss.s")
+#else
+// NONMATCHING: only the operand order of one addu (mem + off * 4) differs
+void func_80801448_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s16 idx;
+    s32 off;
+
+    idx = *(s16*)(mem + 0x84);
+    for (i = 0; D_808025C0_chstatueboss[idx].unk0[i] != -1; i++) {
+        off = D_808025C0_chstatueboss[idx].unk0[i];
+        if (mem[off] == 2 && timer_reachedZero((f32*)(off * 4 + mem + 0x18))) {
+            mem[off] = 1;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801518_chstatueboss.s")
 
@@ -148,7 +182,24 @@ u8* chstatueboss_entrypoint_1()
     return D_808027E8_chstatueboss;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801694_chstatueboss.s")
+s32 func_80801694_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s16 idx;
+    s32 off;
+    s32 ret;
+
+    idx = *(s16*)(mem + 0x84);
+    ret = 0;
+    for (i = 0; D_808025C0_chstatueboss[idx].unk0[i] != -1; i++) {
+        off = D_808025C0_chstatueboss[idx].unk0[i];
+        if (mem[off] == 1) {
+            ret |= 1 << (off + 0x1F);
+        }
+    }
+    return -1 ^ ret;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801724_chstatueboss.s")
