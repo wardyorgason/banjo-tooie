@@ -1,7 +1,117 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800000_chtoxicroombits.s")
+/* prototypes for this unit */
+s32 func_80800000_chtoxicroombits(Actor*, s32, s32);
+u8 func_80800410_chtoxicroombits(void);
+f32 func_80800458_chtoxicroombits(void);
+void func_808004C8_chtoxicroombits(s32);
+s32 func_808004F0_chtoxicroombits(void);
+void func_80800540_chtoxicroombits(Actor*);
+void func_80800960_chtoxicroombits(Actor*, s32);
+void func_80800A2C_chtoxicroombits(Actor*, GraphicsBuffers*);
+s32 func_80800BE4_chtoxicroombits(Actor*);
+s32 func_80800CB0_chtoxicroombits(Actor*, s32, s32);
+void flag_setMultipleValue(s32, s32, s32);
+s32 flag_getMultipleValue(s32, s32);
+s32 flag_getValue(s32);
+void flag_setValueTrue(s32);
+s32 collectable_isSpawned(s32, s32);
+void collectable_spawnItem(s32, s32, f32*, s32, void*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+s32 _glcutDll_entrypoint_19(s32);
+void _chskeletonexplode_entrypoint_7(Actor*, f32*);
+void func_800FC6B0(s32);
+void func_800FFA88(Unk80132ED0*);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+void func_80108B04(Actor*, s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+Actor* func_80108474(s32, f32*, s32);
+int func_800DB9B0(void);
+void func_80101870(Actor*, void*);
+void func_800E3980(f32*);
+void func_800E2588(u32);
+void* asset_load(s32);
+void func_800DF830(s32);
+void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
+f32 func_800138D0(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 mlAbsF(f32);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+void ml_vec3f_copy(f32*, f32*);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32*);
+s32 character_isStable(s32);
+void func_800F48BC(s32, f32*);
+void actor_mark_delete(Actor*);
+void timer_countUp(f32*);
+s32 timer_reachedZero_dupe(f32*);
+f32 time_getDelta(void);
+void _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+Actor* func_80106790(Unk80132ED0*);
+void func_80109F08(Actor*, s32);
+void func_80103140(Actor*, u32, u16);
+f32 func_80103EF4(Actor*);
+f32 func_80103EAC(Actor*);
+void _sudeflect_entrypoint_1(f32*, f32, f32, f32, s32);
+s32 _subaddiefind_entrypoint_4(s32, f32*, s32);
+void _subaddieaudioloop_entrypoint_0(Actor*, f32);
+void _subaddieaudioloop_entrypoint_1(Actor*, s32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _chmrtannoy_entrypoint_0();
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void _capod_entrypoint_19(f32*);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern Vec3f D_80800F00_chtoxicroombits;
+extern s32 D_80800F0C_chtoxicroombits[];
+extern s32 D_80800F54_chtoxicroombits[];
+extern s32 D_80800FA0_chtoxicroombits[];
+extern u8 D_80801004_chtoxicroombits[];
+extern u8 D_80801005_chtoxicroombits[];
+extern Vec3f D_80801010_chtoxicroombits;
+extern Vec3f D_8080101C_chtoxicroombits;
+extern f32 D_80801028_chtoxicroombits[];
 
+s32 func_80800000_chtoxicroombits(Actor* arg0, s32 arg1, s32 arg2) {
+    Vec3f sp2C;
+    f32* pos;
+
+    pos = arg0->position;
+    switch (arg1) {
+    case 0x40:
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800FA0_chtoxicroombits);
+        if (arg0->unk0->unk14 == 0x884) {
+            func_800BBCB8(pos, NULL, 1.0f, 5, D_80800F54_chtoxicroombits);
+            if (flag_getValue(0x1BD) == 0) {
+                flag_setValueTrue(0x1BD);
+                func_80108B04(arg0, 0);
+                event_sendToActorsOfType(0x3A7, 0xA, 1);
+                event_sendToActorsOfType(0x3EB, 0x34, 0);
+            }
+        } else {
+            func_800BBCB8(pos, NULL, 1.0f, 5, D_80800F0C_chtoxicroombits);
+            if (collectable_isSpawned(0x38, 1) == 0) {
+                func_808004C8_chtoxicroombits(func_808004F0_chtoxicroombits() - 1);
+                if (func_808004F0_chtoxicroombits() == 0) {
+                    func_800FC6B0(0x10);
+                    collectable_spawnItem(0x38, 1, pos, 5, NULL);
+                    event_sendToActorsOfType(0x3EB, 0x34, 1);
+                } else {
+                    func_800FC6B0(0xE);
+                }
+            }
+        }
+        _chskeletonexplode_entrypoint_7(arg0, pos);
+        return 1;
+    case 0xF:
+        func_800FFA88(arg0->unk0);
+        return 1;
+    case 0x3D:
+        sp2C = D_80800F00_chtoxicroombits;
+        *(f32*)((u8*)func_80108474(0x178, sp2C.f, 0) + 0x34) = 8.0f;
+        return 1;
+    }
+    return 0;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808001D4_chtoxicroombits.s")
 
 extern ActorData D_80800FB0_chtoxicroombits;
@@ -9,11 +119,31 @@ ActorData* chtoxicroombits_entrypoint_0()
 {
     return &D_80800FB0_chtoxicroombits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800410_chtoxicroombits.s")
+u8 func_80800410_chtoxicroombits(void) {
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800458_chtoxicroombits.s")
+    if (func_808004F0_chtoxicroombits()) {
+        i = func_808004F0_chtoxicroombits();
+    } else {
+        i = 6;
+    }
+    return D_80801004_chtoxicroombits[-(i * 2)];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004C8_chtoxicroombits.s")
+f32 func_80800458_chtoxicroombits(void) {
+    s32 i;
+
+    if (func_808004F0_chtoxicroombits()) {
+        i = func_808004F0_chtoxicroombits();
+    } else {
+        i = 6;
+    }
+    return D_80801005_chtoxicroombits[-(i * 2)] / 10.0f;
+}
+
+void func_808004C8_chtoxicroombits(s32 arg0) {
+    flag_setMultipleValue(0x6DF, arg0, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004F0_chtoxicroombits.s")
 
@@ -21,7 +151,31 @@ ActorData* chtoxicroombits_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800630_chtoxicroombits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800960_chtoxicroombits.s")
+#else
+// NONMATCHING: register numbers and instruction order only (addiu a1,100 vs sh ordering)
+void func_80800960_chtoxicroombits(Actor* arg0, s32 arg1) {
+    s32 v;
+
+    if (_glcutDll_entrypoint_19(0x41)) {
+        v = arg0->unk6C_0;
+        if ((1 << v) & 0x410) {
+            arg1 += 0x64;
+        }
+        arg0->unk6C_0 = v + 1;
+    } else {
+        v = (*(u32*)((u8*)arg0 + 0x6C) - 1) & 0x1FF;
+        arg0->unk6C_0 = v;
+        if (v == 0) {
+            arg0->unk6C_0 = 8;
+            arg1 += 0x64;
+        }
+    }
+    func_80108B04(arg0, arg1);
+    arg0->unk79_4 = func_80800410_chtoxicroombits();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800A2C_chtoxicroombits.s")
 
