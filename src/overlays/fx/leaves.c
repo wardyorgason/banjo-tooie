@@ -3,6 +3,10 @@
 #include "core1/heap.h"
 #include "core2/1EAF950.h"
 #include "core2/1EB5E70.h"
+#include "core2/1E691A0.h"
+#include "core2/1E9A960.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -26,8 +30,54 @@ typedef struct {
 } FxLeaves;
 
 s32 func_800DF350(void);
+void func_800E3958(f32*);
+s32 func_800E3F8C(f32, f32, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/leaves/func_80800000_fxleaves.s")
+void func_80800000_fxleaves(FxLeaves* arg0)
+{
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 dist;
+    s32 i;
+    FxLeavesParticle* part;
+    f32 sp44[3];
+
+    if (vector_size(arg0->unk1C) < arg0->unk20)
+    {
+        activePlayer_getCoords(sp74);
+        func_800E3958(sp68);
+        func_800E3A58((Vec3f*)sp5C);
+        part = vector_push_back(&arg0->unk1C);
+        dist = rand_fBounded(50.0f, 1200.0f);
+        ml_vec3f_assign_value(sp44, 0.0f, rand_fBounded(200.0f, 500.0f), -dist);
+        if (ml_vec3f_magnitude_sq(arg0->unkC) < 25.0f)
+        {
+            func_800EF934(sp44, sp44, rand_fBounded(0.0f, 360.0f));
+        }
+        else
+        {
+            func_800EF934(sp44, sp44, sp5C[1] + rand_fBounded(-70.0f, 70.0f));
+        }
+        ml_vec3f_sum(sp44, sp74, sp44);
+        if (dist < 600.0f)
+        {
+            for (i = 0; i < 10 && func_800E3F8C(sp44[0], sp44[1] - 10.0f, sp44[2]) != 0; i++)
+            {
+                sp44[1] += 100.0f;
+            }
+        }
+        ml_vec3f_copy(part->unk4, sp44);
+        ml_vec3f_assign_value(part->unk10, 0.0f, -100.0f, 0.0f);
+        ml_vec3f_clear(part->unk1C);
+        ml_vec3f_assign_value(part->unk28, rand_fBounded(-300.0f, 300.0f), rand_fBounded(-300.0f, 300.0f), rand_fBounded(-300.0f, 300.0f));
+        if (++arg0->unk34 >= 4)
+        {
+            arg0->unk34 = 0;
+        }
+        part->unk0 = arg0->unk24[arg0->unk34];
+    }
+}
 
 void func_80800288_fxleaves(FxLeaves* arg0, s32 arg1)
 {
