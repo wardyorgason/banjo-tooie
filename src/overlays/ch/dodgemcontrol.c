@@ -12,7 +12,18 @@ void func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800044_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808000B8_chdodgemcontrol.s")
+typedef struct {
+    s32 v[4];
+} DodgemS32x4;
+
+extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
+
+void func_808000B8_chdodgemcontrol(s32 arg0)
+{
+    DodgemS32x4 sp18 = D_80804DFC_chdodgemcontrol;
+
+    func_800904C8(sp18.v[arg0]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080010C_chdodgemcontrol.s")
 
@@ -24,7 +35,20 @@ void func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808004E4_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808005CC_chdodgemcontrol.s")
+s32 func_808005CC_chdodgemcontrol(s32 arg0)
+{
+    switch (arg0) {
+    case 0:
+        return 0x2D;
+    case 1:
+        return 0x2D;
+    case 2:
+        return 0x2D;
+    case 3:
+        return 0x3C;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080061C_chdodgemcontrol.s")
 
@@ -86,7 +110,16 @@ f32 func_80801214_chdodgemcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808019C4_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A3C_chdodgemcontrol.s")
+void func_808042A4_chdodgemcontrol(Actor *, s32);
+
+void func_80801A3C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor **mem = (Actor **)actor_getAdditionalMem(arg0, 0);
+
+    if (mem[arg1] != NULL) {
+        func_808042A4_chdodgemcontrol(mem[arg1], arg2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A8C_chdodgemcontrol.s")
 
@@ -129,7 +162,12 @@ ActorData* chdodgemcontrol_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808026D0_chdodgemcontrol.s")
+void func_808026D0_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setPlaybackType(func_80104248(arg0), 1);
+    func_8008B188(func_80104248(arg0), 1);
+    anctrl_start(func_80104248(arg0));
+}
 
 void func_808026D0_chdodgemcontrol(Actor *arg0);
 void func_80101CDC(Actor *, f32);
