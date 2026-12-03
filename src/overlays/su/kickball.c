@@ -1,15 +1,79 @@
 #include "common.h"
+#include "maps.h"
 
+/* prototypes for functions and data used below */
 void* actor_getAdditionalMem(Actor*, u32);
 extern f32 D_80801234_sukickball[];
+extern Vec3f D_80801200_sukickball;
+extern s32 D_80801218_sukickball[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/func_80800000_sukickball.s")
+void func_800DF830(s32);
+void func_800DF744(s32, s32);
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
+s32 func_801039E4(Unk80132ED0*);
+void func_80101870(Actor*, void*);
+f32 func_80102D78(Actor*, f32*);
+s32 func_80102CF4(Actor*, f32);
+void func_80102B2C(Actor*, f32);
+s32 func_801022E4(Actor*);
+void* func_80104248(Actor*);
+void anctrl_setIndex(void*, s32);
+void anctrl_start(void*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_80101CDC(Actor*, f32);
+s32 func_80101E14(Actor*, f32);
+void func_800C4140(u32, f32*, u32);
+s32 map_getCurrent(void);
+void func_800F8294(s32, f32*);
+void func_800D2748(s32, s32);
+void func_800D2770(s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+void func_800D28A0(s32);
+
+void func_80800000_sukickball(Unk80132ED0* arg0, s32 arg1, f32* arg2, f32 arg3)
+{
+    Vec3f v;
+
+    v = D_80801200_sukickball;
+    func_800DF830(3);
+    func_800DE448(arg2, v.f, arg3, 0, func_801039E4(arg0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_1.s")
+void sukickball_entrypoint_1(Actor* arg0, s32 arg1)
+{
+    func_800DF744(1, D_80801218_sukickball[arg0->unk6C_0]);
+    func_80101870(arg0, (void*)arg1);
+    if (arg0->unk7C_12) {
+        func_80800000_sukickball(arg0->unk3C, arg1, arg0->position, 0.5f);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_2.s")
+void sukickball_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(f32*)((u8*)arg0 + 0x24) > 0.5f) {
+        if (func_801022E4(arg0) == 0x63) {
+            anctrl_setIndex(func_80104248(arg0), 0x1D7);
+            anctrl_start(func_80104248(arg0));
+        }
+        func_80101CDC(arg0, ml_map_f(*(f32*)((u8*)arg0 + 0x24), arg1, arg2, 1.0f, 0.5f));
+    } else {
+        if (func_801022E4(arg0) != 0x63) {
+            anctrl_setIndex(func_80104248(arg0), 0x63);
+            func_80101CDC(arg0, 8.0f);
+            anctrl_start(func_80104248(arg0));
+        }
+    }
+    if (*(f32*)(mem + 4) <= 0.0f) {
+        if (func_80101E14(arg0, 0.5f) != 0 || func_80101E14(arg0, 0.0f) != 0) {
+            func_800C4140(0xE627D4AE, arg0->position, 0x3E800640);
+            *(f32*)(mem + 4) = 1.0f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_3.s")
 
@@ -40,7 +104,12 @@ s32 sukickball_entrypoint_8(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_10.s")
+void sukickball_entrypoint_10(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p = (u8*)actor_getAdditionalMem(arg0, 0) + arg1;
+
+    *(u8*)(p + 0x34) = arg2;
+}
 
 void sukickball_entrypoint_11(Actor* arg0, s32 arg1)
 {
@@ -58,17 +127,104 @@ s32 sukickball_entrypoint_12(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_13.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_14.s")
+f32 sukickball_entrypoint_15(s32 arg0);
+
+void sukickball_entrypoint_14(Actor* arg0)
+{
+    arg0->unk54 = func_80102D78(arg0, (f32*)((u8*)arg0 + 0x18));
+    if (arg0->unk70_10 == 3) {
+        arg0->unk54 = sukickball_entrypoint_15(arg0->unk6C_0);
+    }
+    if (!func_80102CF4(arg0, 8.0f)) {
+        func_80102B2C(arg0, 8.0f);
+    }
+}
 
 f32 sukickball_entrypoint_15(s32 arg0)
 {
     return D_80801234_sukickball[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_16.s")
+void sukickball_entrypoint_16(s32 arg0, f32* arg1)
+{
+    switch (arg0) {
+    case 0:
+        arg1[1] = 0.0f;
+        arg1[2] = 0.0f;
+        arg1[0] = 720.0f;
+        break;
+    case 2:
+        arg1[0] = 0.0f;
+        arg1[1] = 0.0f;
+        arg1[2] = 720.0f;
+        break;
+    case 1:
+        arg1[1] = 0.0f;
+        arg1[2] = 0.0f;
+        arg1[0] = -720.0f;
+        break;
+    case 3:
+        arg1[0] = 0.0f;
+        arg1[1] = 0.0f;
+        arg1[2] = -720.0f;
+        break;
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_17.s")
+#else
+// NONMATCHING: local float array is 4 bytes off (s1 = sp+0x30, original sp+0x2C)
+void sukickball_entrypoint_17(Actor* arg0)
+{
+    s32 i;
+    f32 vec[4];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_18.s")
+    if (*(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x39) == 3) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if (sukickball_entrypoint_6(arg0, i)) {
+            sukickball_entrypoint_16(i, vec);
+            func_800F8294(i, vec);
+        }
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_19.s")
+void sukickball_entrypoint_18(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (mem[0x39]) {
+    case 0:
+    case 1:
+    case 2:
+        func_800D2748(0xC3, 0x2D);
+        break;
+    case 4:
+        func_800D2748(0xC3, 0x1F);
+        break;
+    }
+    func_800D2748(0xC4, 0x20);
+    func_800D2748(0xC5, 0x21);
+    func_800D2748(0xC6, 0x22);
+}
+
+void sukickball_entrypoint_19(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 0; i < arg2; i++) {
+        if (mem[0x38] == 0) {
+            func_800D2770(i + 0xC3, 0);
+        } else {
+            func_800D24E8(i + 0xC3, *(s32*)(mem + 0x20 + i * 4), 0);
+        }
+        if (arg1 != 0 && *(u8*)(mem + i + 0x30) != 0) {
+            func_800D28A0(i + 0xC3);
+        }
+    }
+    mem[0x38] = 1;
+}
