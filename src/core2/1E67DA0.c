@@ -1,8 +1,14 @@
+#define func_8008E9B8 func_8008E9B8_hdr
 #include "core2/1E67DA0.h"
+#undef func_8008E9B8
+
+s32 *func_8008ED70(void);
 
 extern s32 D_80117CAC;
 extern s32 D_80126CE0[][3];
 extern f32 D_80126D08[];
+extern f32 D_80124B70;
+extern f32 D_80124B74;
 
 s32 func_8008E4B0(void) {
     return sizeof(BaUnknownC);
@@ -33,9 +39,22 @@ void func_8008E530(PlayerState* self, Unk80132ED0* arg1)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E618.s")
+void func_8008E618(PlayerState *self) {
+    f32 sp24[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E6BC.s")
+    player_getCoords(self, sp24);
+    self->unkC->unk0 = (Unk80132ED0 *)func_800EBFD4(sp24, 1, 0);
+    self->unkC->unk0->unk28_10 = 1;
+    self->unkC->unk0->unk8 = (void *)func_8008ED70;
+    self->unkC->unk0->unk18_5 = self->unk184;
+    baflag_clear(self, BA_FLAG_8);
+    self->unkC->unk18 = -1;
+}
+
+void func_8008E6BC(PlayerState *self) {
+    func_800EBFF4(self->unkC->unk0);
+    self->unkC->unk0 = NULL;
+}
 
 void func_8008E6F0(PlayerState* self)
 {
@@ -155,7 +174,16 @@ void func_8008E95C(PlayerState* arg0)
 	arg0->unkC->unk0->unk28_9 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E974.s")
+s32 func_8008E974(PlayerState *self) {
+    s32 ret;
+
+    if (self->unkC->unk0->unk28_9) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 void func_8008E9A0(PlayerState* arg0, s32 arg1)
 {
@@ -166,9 +194,80 @@ s32 func_8008E9AC(PlayerState* arg0) {
 	return arg0->unkC->unk4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E9B8.s")
+s32 func_8008E9B8(PlayerState *self, s32 *arg1) {
+    *arg1 = (s32)func_8008E4B8(self);
+    return 3;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E67DA0/func_8008E9E4.s")
+void func_8008E9E4(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2) {
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    u32 sp28;
+    Actor *sp24;
+    PlayerState *sp20;
+    s32 sp1C;
+    s32 temp_v0;
+
+    sp1C = (!func_800D3948() || func_800F6774(character_getActiveIndex())) && !func_800F9184();
+    sp30 = _glhittableDll_entrypoint_8(arg2);
+    sp2C = 0;
+    sp24 = func_80106790(arg1);
+    sp28 = arg0->unk18_5;
+    sp20 = character_getPlayerState(sp28);
+    if (_glhittableDll_entrypoint_9(arg2) != 0) {
+        baflag_set(sp20, BA_FLAG_8);
+    }
+    if (((func_8009BD44(sp20) != 3) && (func_800F6C1C(sp28) != 0)) || (sp30 == 0)) {
+        sp34 = _glhittableDll_entrypoint_5(arg2);
+        if ((sp34 > 0) && (sp34 < 6)) {
+            sp2C = 2;
+            sp30 = (sp30 - 1 < 0) ? 0 : sp30 - 1;
+        }
+        if ((sp34 >= 7) && (sp34 < 0xC) && ((_glhittableDll_entrypoint_9(arg2) < 2) || ((_glhittableDll_entrypoint_6(arg2) != -1) && (sp24->unk5C[_glhittableDll_entrypoint_6(arg2)] != 0)))) {
+            sp2C = 1;
+        }
+        if ((sp30 != 0) && (sp1C != 0)) {
+            if (_glhittableDll_entrypoint_8(arg2) == 3) {
+                player_affectCurrentHealth(sp20, -0x3E7);
+            } else {
+                player_affectCurrentHealth(sp20, -sp30);
+            }
+        }
+        if (player_getCurrentHealth(sp20) == 0) {
+            sp2C = 2;
+        }
+        if ((sp2C != 2) || (sp1C != 0)) {
+            switch (sp2C) {
+            case 0:
+                func_8009AD14(sp20, arg1);
+                func_8009E7C8(sp20, 0x72);
+                break;
+            case 1:
+                sp34 = ml_clamp_i(sp34, 7, 0xB) - 7;
+                temp_v0 = event_sendToActor(sp24, 0x50, (sp34 << 0x10) | (sp28 & 0xFFFF));
+                if (temp_v0 > 0) {
+                    sp34 = ml_clamp_i(temp_v0 - 1, 0, 4);
+                }
+                func_800F76B0(sp28, sp34 + 8, arg1);
+                _bamotor_entrypoint_1(sp20, 0.8f, (f32) sp34 + D_80124B70, 0.3f);
+                break;
+            case 2:
+                sp34 = ml_clamp_i(sp34, 1, 5) - 1;
+                temp_v0 = event_sendToActor(sp24, 0x50, (sp34 << 0x10) | (sp28 & 0xFFFF));
+                if (temp_v0 > 0) {
+                    sp34 = ml_clamp_i(temp_v0 - 1, 0, 4);
+                }
+                func_800F79DC(sp28, sp34 + 3, arg1);
+                _bamotor_entrypoint_1(sp20, 1.0f, (f32) sp34 + D_80124B74, 0.5f);
+                if (actor_getActorData(sp24)->unk24w & 0x03000000) {
+                    func_801096C8(sp24, sp20->unkC->unk0);
+                }
+                break;
+            }
+        }
+    }
+}
 
 s32* func_8008ED70(void) {
 	return &D_80117CAC;
