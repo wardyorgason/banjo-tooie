@@ -1,6 +1,23 @@
 #include "core1/1E34F80.h"
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D450.s")
+#else
+// NONMATCHING: register choice and blue-channel andi hoisted to the top
+u16 func_8001D450(u16 arg0) {
+    s32 x;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    x = arg0;
+    r = ((x & 0xF800) / 2) & 0xF800;
+    g = ((x & 0x7C0) / 2) & 0x7C0;
+    r |= g;
+    b = ((x & 0x3E) / 2) & 0x3E;
+    return (r | b) | 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D4C4.s")
 
