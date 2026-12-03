@@ -91,7 +91,46 @@ void func_80800484_chintrochar(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800540_chintrochar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800648_chintrochar.s")
+#else
+// NONMATCHING: only register choice differs (same instructions, same order)
+void func_80800648_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    u32 flags;
+    s32 idx;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    idx = (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+    flags = func_80804158_chintrochar[idx * 8];
+    if (flags & 0x20) {
+        v = arg0->unk0->unk10;
+        if (v != 0) {
+            func_800ADFE0(v);
+            arg0->unk0->unk10 = 0;
+        }
+    }
+    _chanim_entrypoint_6(arg0);
+    v = *(s16*)(mem + 0xC0);
+    if (v != 0) {
+        _anseq_entrypoint_5(v);
+    }
+    v = *(s16*)(mem + 0xC2);
+    if (v != 0) {
+        _chblink_entrypoint_3(v);
+    }
+    v = *(s16*)(mem + 0xC4);
+    if (v != 0) {
+        _chblink_entrypoint_3(v);
+    }
+    v = *(s16*)(mem + 0xC6);
+    if (v != 0) {
+        func_8001B754(v);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080071C_chintrochar.s")
 
