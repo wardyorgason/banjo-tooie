@@ -310,7 +310,24 @@ void func_80801C9C_chfpsgame(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801D40_chfpsgame.s")
+void func_80801DF0_chfpsgame(Actor*, s32, s32);
+void func_80801F34_chfpsgame(Actor*, s32);
+s32 func_8001211C(void);
+void func_80801D40_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    FpsGameMem2* mem = actor_getAdditionalMem(arg0, 0);
+    FpsGameGroup* g = &mem->groups[arg1];
+    FpsGameItem* it;
+
+    func_80801DF0_chfpsgame(arg0, arg1, arg2);
+    if (g->count >= 10) {
+        func_80801F34_chfpsgame(arg0, arg1);
+    }
+    it = &g->items[g->count];
+    it->unk0 = arg2;
+    it->unk4 = func_8001211C();
+    g->count++;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801DF0_chfpsgame.s")
 
