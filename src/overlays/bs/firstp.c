@@ -1634,7 +1634,15 @@ void func_80808678_bsfirstp(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808086B0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808848_bsfirstp.s")
+extern void _bainvisible_entrypoint_7(PlayerState*, s32, f32, f32, f32);
+
+void func_80808848_bsfirstp(PlayerState* self)
+{
+    func_80807BB8_bsfirstp(self);
+    func_80808DB0_bsfirstp(self);
+    _bainvisible_entrypoint_7(self, 3, 1.0f, 1.0f, 0.4f);
+    func_808086B0_bsfirstp(self, 1);
+}
 
 void func_808088A4_bsfirstp(PlayerState* self)
 {
