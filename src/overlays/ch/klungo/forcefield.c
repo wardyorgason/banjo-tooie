@@ -31,6 +31,22 @@ void func_808001D4_chklungoforcefield(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/forcefield/func_80800228_chklungoforcefield.s")
+extern s32 _chlightfader_entrypoint_1(s32, f32, s32);
+extern void _subaddiefade_entrypoint_3(Actor*);
+
+s32 func_80800228_chklungoforcefield(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+
+    if (arg1 == 0x2C) {
+        temp = arg0->actorData[0];
+        if (temp != 0) {
+            arg0->actorData[0] = _chlightfader_entrypoint_1(temp, 2.4f, 2);
+        }
+        _subaddiefade_entrypoint_3(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/forcefield/func_80800288_chklungoforcefield.s")
