@@ -12,7 +12,17 @@ extern f32 D_80804FFC_chstoneballcontrol[];
 extern s32 D_80805038_chstoneballcontrol[][4];
 extern s32 D_80805088_chstoneballcontrol[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800000_chstoneballcontrol.s")
+typedef struct {
+    /* 0x00 */ Unk80132ED0 *unk0;
+    /* 0x04 */ f32 unk4[3];
+} ChStoneBallControlDialog;
+
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+
+void func_80800000_chstoneballcontrol(ChStoneBallControlDialog *arg0, u32 arg1, u32 arg2)
+{
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2 | 0xE, arg0->unk4, 0x33);
+}
 
 f32 func_80800040_chstoneballcontrol(Actor *arg0)
 {
@@ -78,7 +88,15 @@ s32 func_80800130_chstoneballcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080128C_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808012E0_chstoneballcontrol.s")
+void func_808012E0_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    arg0->unk6C_0 = arg1;
+    if (arg1 == 2) {
+        arg0->unk64_24 = 1;
+    } else {
+        arg0->unk64_24 = 0;
+    }
+}
 
 s32 func_80801320_chstoneballcontrol(Actor *arg0)
 {
@@ -106,7 +124,22 @@ ActorData* chstoneballcontrol_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801944_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801B00_chstoneballcontrol.s")
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ u8 pad8[0x18];
+    /* 0x20 */ u8 unk20;
+} ChStoneBallControlMem20;
+
+void func_80801B00_chstoneballcontrol(Actor *arg0)
+{
+    ChStoneBallControlMem20 *mem = actor_getAdditionalMem(arg0, 0);
+
+    mem->unk20 = 0x7F;
+    mem->unk4 = 0.0f;
+    mem->unk0 = 0;
+    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801B44_chstoneballcontrol.s")
 
@@ -120,7 +153,13 @@ ActorData* chstoneballcontrol_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802588_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802614_chstoneballcontrol.s")
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern s32 D_80805178_chstoneballcontrol[];
+
+void func_80802614_chstoneballcontrol(f32 *arg0)
+{
+    func_800BBCB8(arg0, NULL, 1.0f, 2, D_80805178_chstoneballcontrol);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802648_chstoneballcontrol.s")
 
