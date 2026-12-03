@@ -34,4 +34,29 @@ void func_80800370_chdiggerbossdoor(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/chdiggerbossdoor_entrypoint_1.s")
+#else
+// NONMATCHING: arg2 pointer bumped after the store instead of before (delay-slot fill)
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 pad4[0xC];
+} Unk808003B4;
+
+extern Actor *func_80106790(Unk80132ED0 *);
+
+void chdiggerbossdoor_entrypoint_1(Actor *arg0, Unk808003B4 *arg1, Unk808003B4 *arg2, s32 arg3, Unk80132ED0 *arg4)
+{
+    Unk808003B4 *end;
+    s16 v;
+
+    v = (s16)(s32)*(f32 *)&func_80106790(arg4)->actorData[4];
+    end = arg1 + arg3;
+    while (arg1 < end) {
+        arg2->unk2 = arg1->unk2 + v;
+        arg1++;
+        arg2++;
+    }
+}
+#endif
