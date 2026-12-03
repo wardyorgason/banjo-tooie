@@ -1,5 +1,13 @@
 #include "common.h"
 
+typedef struct {
+    u8* unk0;
+    u8 unk4[0x20];
+    s32 unk24;
+    u8 unk28[0x1C];
+    u8* unk44;
+} GcCubeDll;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/func_808000B8_gccubeDll.s")
@@ -10,7 +18,30 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_1.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_2.s")
+#else
+// NONMATCHING: register allocation only (t-regs vs v0, t1 vs t8)
+void func_800E9C44();
+void heap_free();
+
+void gccubeDll_entrypoint_2(GcCubeDll* arg0)
+{
+    u8* p = arg0->unk0;
+    u8* end = arg0->unk0 + arg0->unk24 * 8;
+
+    while (p < end) {
+        func_800E9C44(p);
+        end = arg0->unk0 + arg0->unk24 * 8;
+        p += 8;
+    }
+    func_800E9C44((u8*)arg0 + 0x34);
+    heap_free(arg0->unk0);
+    arg0->unk0 = NULL;
+    heap_free(arg0->unk44);
+    arg0->unk44 = NULL;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_3.s")
 
@@ -23,8 +54,50 @@ void func_80800868_gccubeDll(s32 arg0, s32 arg1)
     func_800CE308();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_5.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x20, register allocation, blez vs blezl
+void _gccollectDll_entrypoint_8(s16*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_6.s")
+void gccubeDll_entrypoint_5(GcCubeDll* arg0)
+{
+    s32 i;
+    u8* base;
+
+    base = arg0->unk0;
+    for (i = 0; i < arg0->unk24; i++) {
+        _gccollectDll_entrypoint_8((s16*)(base + i * 8));
+        base = arg0->unk0;
+    }
+}
+#endif
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} GcCubeEntry;
+
+void func_800CBA20();
+void func_800CB9FC();
+void func_800CBA44();
+void _gspropsDll_entrypoint_2(GcCubeEntry*, s32);
+
+void gccubeDll_entrypoint_6(GcCubeDll* arg0)
+{
+    s32 i;
+
+    for (i = 0; i < arg0->unk24; i++) {
+        _gspropsDll_entrypoint_2(&((GcCubeEntry*)arg0->unk0)[i], 0);
+    }
+    func_800CBA20();
+    for (i = 0; i < arg0->unk24; i++) {
+        _gspropsDll_entrypoint_2(&((GcCubeEntry*)arg0->unk0)[i], 1);
+    }
+    func_800CB9FC();
+    func_800CBA44();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_7.s")
