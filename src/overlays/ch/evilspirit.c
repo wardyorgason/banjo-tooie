@@ -56,7 +56,12 @@ void func_808005B4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801344_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801398_chevilspirit.s")
+void func_80801398_chevilspirit(Actor *arg0) {
+    if (_subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0))) {
+        func_80801458_chevilspirit(arg0);
+        func_808013DC_chevilspirit(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808013DC_chevilspirit.s")
 
@@ -64,7 +69,12 @@ void func_808005B4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801534_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808015A4_chevilspirit.s")
+void func_808015A4_chevilspirit(Actor *arg0) {
+    func_80801458_chevilspirit(arg0);
+    if (func_808015E0_chevilspirit(arg0, 100.0f)) {
+        func_80102424(arg0, 6);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808015E0_chevilspirit.s")
 
@@ -92,4 +102,11 @@ void func_808005B4_chevilspirit(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80802090_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80802118_chevilspirit.s")
+void func_80802118_chevilspirit(Actor *arg0) {
+    if (arg0->unk5F != 0) {
+        if (!func_800C3D78(arg0->unk5F)) {
+            func_800C2FDC(arg0->unk5F);
+            arg0->unk5F = 0;
+        }
+    }
+}
