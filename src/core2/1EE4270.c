@@ -12,6 +12,9 @@ s32 func_800CC338(f32*, s32, s32);
 s32 func_8010B800(Actor*, f32*, s32, s32);
 s32 func_8010C2D8(Actor*, f32*, f32, Actor*);
 s32 func_8010A980(Actor*, f32*, s32, s32);
+f32 func_8010C460(Actor*);
+void func_801045AC(Actor*, f32*, f32*, s32);
+s32 func_8010B330(Actor*, s32, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
@@ -172,7 +175,35 @@ s32 arg3;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B1F4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B330.s")
+#else
+// NONMATCHING: a1 spill at 32(sp) vs 36(sp), beqz vs beqzl, res in t0 vs v1, trailing move v0,v1
+s32 func_8010B330(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 y;
+    s32 res;
+    s32 ret;
+
+    y = func_8010C460(arg0);
+    ml_vec3f_copy(sp3C, arg0->position);
+    sp3C[1] += y;
+    ml_vec3f_copy(sp30, arg0->position);
+    sp30[1] -= 100.0f;
+    res = func_800C6A7C(sp3C, sp30, D_80136F40, arg0->unk14);
+    ret = 0;
+    if (res != 0) {
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        ml_vec3f_copy(arg0->position, sp30);
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, sp30, *(s32*)((u8*)res + 8));
+        }
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B410.s")
 
