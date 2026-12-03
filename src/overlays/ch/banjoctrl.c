@@ -251,7 +251,20 @@ void func_80800D04_chbanjoctrl(ChBanjoCtrl* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800D50_chbanjoctrl.s")
+s32 timer_reachedZero_dupe(f32*);
+s32 func_800F56AC(s32);
+s32 character_isStable(s32);
+
+void func_80800D50_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    if (timer_reachedZero_dupe(&((Actor*)arg0)->unk58) &&
+        func_800F56AC(character_getActiveIndex()) == 0x19 &&
+        !func_800F6DA0(character_getActiveIndex()) &&
+        character_isStable(character_getActiveIndex()) &&
+        func_800F7B9C(character_getActiveIndex(), 0x51) == 2) {
+        ((Actor*)arg0)->unk58 = 3.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800DF8_chbanjoctrl.s")
 
