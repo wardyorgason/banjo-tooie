@@ -61,7 +61,30 @@ void func_80800024_chphlegm(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808000C4_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_8080026C_chphlegm.s")
+s32 func_8080026C_chphlegm(Actor* arg0, s32 arg1, ActorData* arg2) {
+    s32 pad;
+    ActorData* data;
+
+    switch (arg1) {
+        case 0x3D:
+            func_80102FDC(func_801084B0(0x399, &arg0), arg0->scale);
+            break;
+        case 0x40:
+            data = *(ActorData**)&arg2;
+            actor_disableCollision(arg0);
+            func_80800748_chphlegm(arg0, 0.0f, 0x95D);
+            if ((u32)data->unk24w >> 22) {
+                actor_mark_delete(arg0);
+            }
+            break;
+        case 0x95:
+            func_80103140(arg0, (u16)(arg0->unk64_20 ? 0x6DC : 0x876), 0);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_80800354_chphlegm(Actor* arg0) {
     f32 temp = func_8010CD28(arg0);
