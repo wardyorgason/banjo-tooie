@@ -1,4 +1,5 @@
 #include "common.h"
+#include "maps.h"
 
 /* prototypes for functions and data used below */
 void* actor_getAdditionalMem(Actor*, u32);
