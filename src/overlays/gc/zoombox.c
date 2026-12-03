@@ -69,7 +69,14 @@ void gczoombox_entrypoint_0(ZoomboxStruct* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080014C_gczoombox.s")
+void func_8080014C_gczoombox(u8* arg0, u8* arg1, s32 arg2, s32 arg3)
+{
+    s32 i;
+
+    for (i = arg2; i < arg3; i++) {
+        arg1[i - arg2] = arg0[i];
+    }
+}
 
 void func_808001D4_gczoombox(char* arg0, s32 arg1)
 {
