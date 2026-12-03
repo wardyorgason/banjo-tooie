@@ -15,6 +15,9 @@
 #include "id/worldmake.h"
 #include "gl/cutDll.h"
 #include "gl/id.h"
+#include "core2/1EC8070.h"
+#include "core2/1EA5180.h"
+#include "gc/cubesearch.h"
 
 typedef struct {
     u8 pad0[2];
@@ -221,7 +224,37 @@ void chfactorytoxicpools_entrypoint_3(s32 arg0, ToxicEntry* arg1, ToxicEntry* ar
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_8080057C_chfactorytoxicpools.s")
+typedef struct {
+    s16 unk0;
+    u8 pad2[2];
+    f32 unk4[3];
+    f32 unk10[3];
+} ToxSlot;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    ToxSlot slots[1];
+} ToxPoolMem;
+
+void func_8080057C_chfactorytoxicpools(Actor* arg0)
+{
+    s32 i;
+    Prop* props[8];
+    ToxPoolMem* p;
+    f32 vec[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    p->unk2 = _gccubesearch_entrypoint_9(0x154, props, 8);
+    for (i = 0; i < p->unk2; i++) {
+        ml_vec3s_to_vec3f(vec, (s16*)props[i]);
+        p->slots[i].unk0 = func_800CBC3C(vec);
+        ml_vec3f_clear(p->slots[i].unk10);
+        ml_vec3f_copy(p->slots[i].unk4, vec);
+    }
+    p->unk0 = -1;
+    arg0->unk58 = 1.2f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800670_chfactorytoxicpools.s")
 
