@@ -37,7 +37,46 @@ void func_800A61D4(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6EF4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6FF0.s")
+#else
+// NONMATCHING: only t-register numbers and the placement of the two `sb` stores differ
+typedef struct {
+    u8 pad0[0x65];
+    u8 unk65_0 : 3;
+    u8 unk65_4 : 1;
+} ActorBytes65;
+
+typedef struct {
+    u8 pad0[0x74];
+    u8 unk74_7 : 1;
+    u8 unk74_6 : 1;
+} ActorBytes74;
+
+typedef struct {
+    u8 pad0[0x74];
+    u32 unk74_31 : 1;
+    u32 unk74_30 : 1;
+    u32 unk74_29 : 1;
+} ActorBit74;
+
+void character_getCoords(s32, f32 *);
+f32 character_getGroundHeight(s32);
+s32 func_800F8874(s32);
+
+void func_800A6FF0(Actor *arg0)
+{
+    f32 temp_f0;
+    s32 idx;
+
+    character_getCoords(arg0->unk74_7, arg0->position);
+    temp_f0 = character_getGroundHeight(arg0->unk74_7);
+    idx = arg0->unk74_7;
+    *(f32 *)((u8 *)arg0 + 0x24) = temp_f0;
+    ((ActorBytes65 *)arg0)->unk65_4 = ((ActorBit74 *)arg0)->unk74_29;
+    ((ActorBytes74 *)arg0)->unk74_6 = func_800F8874(idx);
+}
+#endif
 
 void func_800F7364(s32);
 
