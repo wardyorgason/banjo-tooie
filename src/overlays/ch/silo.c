@@ -24,6 +24,14 @@ void func_80800238_chsilo(Actor *, void *);
 void func_8080087C_chsilo(Actor *);
 void func_80800A40_chsilo(Actor *);
 s32 func_80801080_chsilo(Actor *, s32, s32);
+Prop *_gccubesearch_entrypoint_1(s32, f32 *);
+void _gspropctrl_entrypoint_11(Prop *, f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_translateAngleDist(f32 *, f32, f32);
+u32 func_8010A828(Actor *, u32);
+s32 func_800DA9E4(s32, s32);
+s32 func_8010CB0C(f32 *, s32, s32, s32);
+void func_808004C0_chsilo(Actor *, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
@@ -171,7 +179,37 @@ s32 func_80800420_chsilo(Actor *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808004C0_chsilo.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080087C_chsilo.s")
+#else
+// NONMATCHING: two spilled pointers 4 bytes low (36/32 sp vs 40/36), register choices differ
+void func_8080087C_chsilo(Actor *arg0) {
+    Prop *prop;
+    s32 val;
+
+    prop = _gccubesearch_entrypoint_1(0x309, arg0->position);
+    val = ((u32)*(u16 *)((u8 *)arg0 + 0x76) >> 7) - 0x32;
+    *(u16 *)((u8 *)arg0 + 0x6E) = (*(u16 *)((u8 *)arg0 + 0x6E) & 0xFE00) | (val & 0x1FF);
+    arg0->scale = 1.0f;
+    if (prop == NULL) {
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), arg0->position);
+        ml_translateAngleDist((f32 *)((u8 *)arg0 + 0x18), arg0->rotation[1] - 90.0f, 200.0f);
+    } else {
+        _gspropctrl_entrypoint_11(prop, (f32 *)((u8 *)arg0 + 0x18));
+    }
+    func_8010A828(arg0, 2);
+    if (flag_getValue(arg0->unk6C_0 + 0x32C)) {
+        arg0->unk64_20 = 1;
+        if (func_800DA9E4(0x6BF, 0) != 0 && func_8010CB0C(arg0->position, (s32)(arg0->scale * 55.0f), (s32)(arg0->scale * 500.0f), (s32)(arg0->scale * -50.0f)) != 0) {
+            func_808004C0_chsilo(arg0, 8);
+        } else {
+            func_808004C0_chsilo(arg0, 1);
+        }
+    } else {
+        func_808004C0_chsilo(arg0, 1);
+    }
+}
+#endif
 
 void func_808009E8_chsilo(Actor *arg0) {
     if (actor_getAdditionalMem(arg0, 0) != NULL) {
