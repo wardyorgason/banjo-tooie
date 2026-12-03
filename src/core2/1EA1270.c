@@ -8,6 +8,17 @@ extern u8 _mlspline_entrypoint_6[];
 extern u8 _mlspline_entrypoint_7[];
 extern u8 _mlspline_entrypoint_8[];
 extern u8 _mlspline_entrypoint_10[];
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+} Unk800C7A68Loc;
+
+extern f32 _glintrosyncDll_entrypoint_5(void);
+extern f32 time_getDelta(void);
+extern f32 func_800C7E28(Unk800C7A68*);
+
 s32 func_800C7980(Unk800C7A68*);
 s32 func_800C79EC(Unk800C7A68*);
 f32 _mlspline_entrypoint_11(u8, s32*, f32, f32, s32);
@@ -99,7 +110,26 @@ f32 func_800C7B7C(Unk800C7A68* arg0, f32 arg1, f32 arg2, f32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7E28.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7FD4.s")
+#else
+// NONMATCHING: two spilled floats swapped stack slots (44/48 vs 52/44)
+f32 func_800C7FD4(Unk800C7A68* arg0, f32 arg1, f32 arg2) {
+    f32 delta;
+    f32 pad;
+    f32 r;
+    s32 idx;
+
+    if (((Unk800C7A68Loc*)arg0)->unk4) {
+        delta = _glintrosyncDll_entrypoint_5();
+    } else {
+        delta = time_getDelta();
+    }
+    r = func_800C7E28(arg0);
+    idx = func_800C7980(arg0);
+    return _mlspline_entrypoint_13(arg0->unk2, &arg0->unk14, arg1, delta * arg2, r, idx);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8070.s")
 
