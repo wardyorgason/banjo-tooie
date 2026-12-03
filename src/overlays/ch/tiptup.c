@@ -45,7 +45,19 @@ void func_80800534_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800694_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800774_chtiptup.s")
+extern s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void func_80800808_chtiptup(Actor*, s32, s32);
+
+s32 func_80800774_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {
+        if (arg0->actorData[5] != 2) {
+            func_80800808_chtiptup(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
 
 extern void _capod_entrypoint_3(u32);
 
