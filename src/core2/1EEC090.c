@@ -139,7 +139,11 @@ void func_80114C7C(void* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114C9C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114CB0.s")
+void func_80114CB0(u8* arg0, f32 arg1)
+{
+    arg0[4] = 0;
+    *(f32*)(arg0 + 8) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114CC0.s")
 
