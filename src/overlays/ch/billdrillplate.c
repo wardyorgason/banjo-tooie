@@ -31,7 +31,20 @@ ActorData* chbilldrillplate_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808000B0_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800240_chbilldrillplate.s")
+s32 func_80800240_chbilldrillplate(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3F:
+        if (_subaddieDll_entrypoint_5(arg0, *(s32*)&arg2) != 0) {
+            func_80103110(arg0, 1);
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808002A0_chbilldrillplate.s")
 
