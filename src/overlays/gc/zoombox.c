@@ -313,9 +313,41 @@ void gczoombox_entrypoint_23(ZoomboxStruct* arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_24.s")
+#else
+// NONMATCHING: identical instructions, scratch registers one number lower (t6/t7/t8/t9 vs t7/t8/t9/t0)
+void gczoombox_entrypoint_24(ZoomboxStruct* arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
+        *(u8*)((u8*)arg0 + 0x1E6) |= 1;
+    }
+    else
+    {
+        *(u8*)((u8*)arg0 + 0x1E6) &= ~1;
+    }
+    func_80802BF4_gczoombox(arg0);
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_25.s")
+#else
+// NONMATCHING: identical instructions, scratch registers one number lower (t6/t7/t8/t9 vs t7/t8/t9/t0)
+void gczoombox_entrypoint_25(ZoomboxStruct* arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
+        *(u8*)((u8*)arg0 + 0x1E7) |= 1;
+    }
+    else
+    {
+        *(u8*)((u8*)arg0 + 0x1E7) &= ~1;
+    }
+    func_80802BF4_gczoombox(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_26.s")
 
