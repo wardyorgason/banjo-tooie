@@ -65,7 +65,21 @@ void subaddietaxi_entrypoint_3(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_5.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_6.s")
+#else
+// NONMATCHING: the float read back from the home slot lands in $f12 instead of $f0
+typedef struct {
+    f32 v;
+} SubaddietaxiF32Arg;
+
+void subaddietaxi_entrypoint_6(Actor *arg0, SubaddietaxiF32Arg arg1) {
+    f32 sp1C[3];
+
+    ml_vec3f_assign_value(sp1C, arg1.v, arg1.v, arg1.v);
+    func_800DFF64(arg0, 0x12, sp1C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_7.s")
 
