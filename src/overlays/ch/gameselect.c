@@ -23,6 +23,9 @@ s32 func_80803D60_chgameselect(s32);
 void func_808065F4_chgameselect(Actor*);
 void func_808065C0_chgameselect(Actor*);
 void func_80805310_chgameselect(Actor*);
+void func_80806AF4_chgameselect(s32, s32, s32);
+s32 func_808068E8_chgameselect(void);
+s32 func_80806A30_chgameselect(void);
 extern f32 B_80808578_chgameselect;
 
 /* prototypes for this unit */
@@ -1956,7 +1959,38 @@ void func_80805474_chgameselect(s32 arg0,s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080595C_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805AC0_chgameselect.s")
+#else
+// NONMATCHING: arg0 spills to the stack instead of staying in $s0; frame 0x18 vs 0x20; branch-likely
+void func_80805AC0_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v;
+    s32 ret;
+
+    v = arg0->actorData[0];
+    if (v == 0) {
+        func_80802C7C_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+        return;
+    }
+    if (v != 6) {
+        return;
+    }
+    if (arg0->actorData[1] == -1 || arg2 != arg0->actorData[1]) {
+        func_80802C7C_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+        return;
+    }
+    func_80802C48_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+    func_808026C8_chgameselect(arg0->actorData[5], 9);
+    arg0->actorData[1] = -1;
+    if (arg2 == 3) {
+        ret = func_808068E8_chgameselect();
+    } else {
+        ret = func_80806A30_chgameselect();
+    }
+    func_80806AF4_chgameselect(arg1, arg2, ret);
+}
+#endif
 
 void func_80805BA0_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
 {
