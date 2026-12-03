@@ -1,5 +1,12 @@
 #include "gc/newoption.h"
 
+void func_8080103C_gcnewoption(OptionState*);
+void func_80802A9C_gcnewoption(OptionState*);
+void _gczoombox_entrypoint_8(s32, s32);
+void _gczoombox_entrypoint_21(s32, s32);
+void _gczoombox_entrypoint_32(s32);
+void _gczoombox_entrypoint_37(s32);
+
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
 
@@ -44,7 +51,12 @@ int gcnewoption_entrypoint_2(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_7.s")
+void gcnewoption_entrypoint_7(OptionState* arg0) {
+	if (arg0->unk0 != 0xD || *(s32*)((u8*)arg0 + 0x20) != 0) {
+		func_8080103C_gcnewoption(arg0);
+	}
+	_gldbstring_entrypoint_2(*(s16*)((u8*)arg0 + 0x240));
+}
 
 void gcnewoption_entrypoint_8(OptionState* arg0, s32 arg1) {
 	arg0->unk2 = arg1;
