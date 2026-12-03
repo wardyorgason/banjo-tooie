@@ -160,7 +160,16 @@ void func_808007F4_chspotlight(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_808008A4_chspotlight.s")
+s32 func_808008A4_chspotlight(Actor *arg0)
+{
+    if (arg0->unk3C == NULL) {
+        return 0;
+    }
+    if (flag_getValue(3)) {
+        return 0;
+    }
+    return 1;
+}
 
 Actor* func_808008EC_chspotlight(Actor *arg0)
 {
@@ -173,4 +182,11 @@ Actor* func_808008EC_chspotlight(Actor *arg0)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800934_chspotlight.s")
+s32 func_80800934_chspotlight(Actor *arg0, s32 arg1, f32 arg2)
+{
+    if (arg1 == 0x1F) {
+        func_8080047C_chspotlight(arg0);
+        return 1;
+    }
+    return 0;
+}
