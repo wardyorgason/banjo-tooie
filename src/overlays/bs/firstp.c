@@ -133,6 +133,7 @@ extern f32 D_8080A660_bsfirstp[][5];
 /* ds7 unit prototypes */
 void _bainvisible_entrypoint_7(PlayerState*, s32, f32, f32, f32);
 f32 func_808052C8_bsfirstp(f32*, f32, f32, f32);
+void func_800E0050(void*, f32, s32, f32*);
 
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
@@ -2933,7 +2934,36 @@ void func_80809198_bsfirstp(PlayerState* self)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809250_bsfirstp.s")
+#else
+// NONMATCHING: local stack slots (sp54 at 44 vs 84, sp2C 92 vs 44, sp38 80 vs 56, p 108 vs 40),
+// p's call loses the `move a0,s0` delay slot, and neg.s/add.s operand order differs
+void func_80809250_bsfirstp(PlayerState* self)
+{
+    AnimCtrl* anim;
+    f32 timer;
+    f32* p;
+    void* cam;
+    f32 sp2C[3];
+    f32 sp38[3];
+    f32 sp54[9];
+
+    anim = baanim_getAnimCtrlPtr(self);
+    timer = anctrl_getAnimTimer(anim);
+    func_800E0050(asset_load(anctrl_getIndex(anim)), timer, 3, sp54);
+    p = (f32*)func_80802484_bsfirstp();
+    player_getCoords(self, sp2C);
+    sp38[0] = -sp54[0];
+    sp2C[1] += p[2];
+    sp38[1] = yaw_get(self) + sp54[1] + 180.0f;
+    sp38[2] = sp54[2];
+    cam = func_800A4CA8(self);
+    _ncba1p_entrypoint_6(cam, sp2C);
+    cam = func_800A4CA8(self);
+    _ncba1p_entrypoint_7(cam, sp38);
+}
+#endif
 
 void func_80809684_bsfirstp(PlayerState*, s32);
 void func_80809900_bsfirstp(PlayerState*);
