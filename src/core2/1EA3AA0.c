@@ -41,7 +41,26 @@ void func_800CA218(void *arg0, f32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA2A8.s")
+#else
+// NONMATCHING: frame 0x20 not 0x18, cos() runs before the sin stores; everything else identical
+void func_800CA2A8(void *arg0, f32 arg1)
+{
+    f32 s;
+    f32 c;
+
+    FOFF(arg0, 0x110) = 0.0f;
+    s = ml_sin2f(arg1);
+    c = ml_cos2f();
+    FOFF(arg0, 0x120) = s;
+    FOFF(arg0, 0x114) = -s;
+    FOFF(arg0, 0x124) = -c;
+    FOFF(arg0, 0x118) = -c;
+    FOFF(arg0, 0x11C) = s * FOFF(arg0, 0xE8);
+    ml_vec3f_normalizeMagnitude((f32 *)((u8 *)arg0 + 0x11C));
+}
+#endif
 
 void func_800CA314(void* arg0, void* arg1)
 {
