@@ -1,11 +1,32 @@
 #define func_800D731C func_800D731C_header_proto
+#define func_800D62E4 func_800D62E4_header_proto
 #include "core2/1EAF950.h"
 #undef func_800D731C
+#undef func_800D62E4
 
 /* The header declares a u16 parameter; the original passes $a0 through unextended. */
 u8 func_800D731C(s32);
 
-extern s32 D_8012BE70;
+/* Old-style definition: the original only uses $a0 (no argument home slots). */
+void func_800D62E4();
+
+typedef struct {
+    u8 pad0[0x184];
+    s16 unk184;
+    s16 unk186;
+    s32 unk188;
+    s32 unk18C;
+    f32 unk190;
+    f32 unk194;
+    s32 unk198;
+    s32 unk19C;
+    s32 unk1A0;
+    s32 unk1A4;
+    u8 unk1A8;
+} GlSplineState;
+
+extern GlSplineState D_8012BE70;
+extern f32 D_8012C000;
 extern s16 D_8011B910;
 extern s16 D_8012BE64;
 extern s32 D_8012BFFC;
@@ -41,14 +62,77 @@ void *func_80105494(Actor *);
 s32 func_800D6254(s32);
 void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
+f32 _glintrosyncDll_entrypoint_5(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6060.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D61B4.s")
+#else
+// NONMATCHING: identical instructions; the lhu comes after lw ra and addiu sp before jr ra (scheduling only)
+void func_800D61B4(unkD_8012B800 *arg0)
+{
+    unkD_8012B800 *p;
+    s32 count;
 
+    count = (D_8012BE62 - (arg0 - D_8012B800)) - 1;
+    if (count > 0) {
+        aligned4_memmove(arg0, arg0 + 1, count * 12);
+    }
+    D_8012BE62--;
+    p = &D_8012B800[D_8012BE62];
+    *(u8 *)((u8 *)p + 3) &= 0xFFE1;
+    *(u16 *)((u8 *)p + 8) |= 0xFFFC;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6254.s")
+#else
+// NONMATCHING: only the lo/hi register assignment differs ($v0 and $v1 swapped throughout)
+s32 func_800D6254(s32 arg0)
+{
+    s32 lo;
+    s32 hi;
+    s32 mid;
+    s32 id;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D62E4.s")
+    lo = 0;
+    hi = D_8012BE62 - 1;
+    if (hi >= 0) {
+        do {
+            mid = (hi + lo) >> 1;
+            id = D_8012B800[mid].id;
+            if (id < arg0) {
+                lo = mid + 1;
+            }
+            else if (arg0 < id) {
+                hi = mid - 1;
+            }
+            else {
+                return mid;
+            }
+        } while (hi >= lo);
+    }
+    return -1;
+}
+#endif
+
+void func_800D62E4(s32 arg0)
+{
+    s32 idx;
+    unkD_8012B800 *p;
+
+    if (D_8012BE64 == 0) {
+        return;
+    }
+    idx = func_800D6254(arg0);
+    p = &D_8012B800[idx];
+    if (p->unk0_1 == 2 && p->unk8_17 && !p->unk8_16) {
+        p->unk8_17 = 0;
+    }
+    D_8012BE64 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6378.s")
 
@@ -170,9 +254,30 @@ s32 func_800D6C34(s32 arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
-
 s32 func_800D6408(unkD_8012B800 *);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
+#else
+// NONMATCHING: original materialises D_8012B800 in two registers (t7 for the pointer, s1 for the loop bound); ours reuses s1
+void func_800D6C64(void)
+{
+    s32 i;
+    unkD_8012B800 *p;
+
+    i = D_8012BE62 - 1;
+    if (i < 0) {
+        return;
+    }
+    p = &D_8012B800[i];
+    do {
+        if ((s32)p->id < 0x1DDD || (s32)p->id >= 0x1ED8) {
+            func_800D6408(p);
+        }
+        p--;
+    } while (p >= D_8012B800);
+}
+#endif
 
 s32 func_800D6CEC(s32 arg0)
 {
@@ -192,7 +297,15 @@ s32 func_800D6CEC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7050.s")
+void func_800D7050(s32 arg0, s32 arg1)
+{
+    if (arg1 != 0) {
+        D_8012B800[arg0].unk8_12++;
+    }
+    else {
+        D_8012B800[arg0].unk8_12--;
+    }
+}
 
 void func_800D70D0(s32 arg0)
 {
@@ -415,7 +528,24 @@ void func_800D86F0(s32 arg0, f32 arg1, f32 *arg2)
     func_800C7A68(func_8001B798(tbl[idx]), arg1, (s32)arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8744.s")
+#else
+// NONMATCHING: same instructions and order; only the float register numbers differ ($f6/$f8/$f10 rotate)
+void func_800D8744(void)
+{
+    f32 delta;
+
+    D_8012BE70.unk194 = D_8012BE70.unk190;
+    if (D_8012BE70.unk1A8 != 0) {
+        delta = _glintrosyncDll_entrypoint_5();
+    }
+    else {
+        delta = time_getDelta();
+    }
+    D_8012C000 = D_8012BE70.unk190 + delta * 60.0f;
+}
+#endif
 
 void func_800D87B0()
 {
