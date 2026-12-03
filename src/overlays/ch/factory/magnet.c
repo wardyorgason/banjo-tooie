@@ -57,7 +57,9 @@ f32 rand_fBounded(f32, f32);
 typedef struct {
     u8 pad0[0x1C];
     f32 unk1C;
-    u8 pad20[0x58 - 0x20];
+    u8 pad20[0x24 - 0x20];
+    s32 unk24;
+    u8 pad28[0x58 - 0x28];
     f32 unk58;
     u8 pad5C[0x82 - 0x5C];
     s16 unk82;
@@ -132,7 +134,14 @@ ActorData* chfactorymagnet_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808025B4_chfactorymagnet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_8080281C_chfactorymagnet.s")
+void func_800C8B84(s32);
+void func_8080281C_chfactorymagnet(MagnetActor* arg0)
+{
+    if (arg0->unk24 != 0)
+    {
+        func_800C8B84(arg0->unk24);
+    }
+}
 
 extern ActorData D_80802B68_chfactorymagnet;
 ActorData* chfactorymagnet_entrypoint_4()
