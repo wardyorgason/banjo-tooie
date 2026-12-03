@@ -93,7 +93,86 @@ void func_808000BC_chfantasyonion(Actor* arg0)
     func_80101EE4(arg0, rand_f());
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_80800254_chfantasyonion.s")
+#else
+// NONMATCHING: frame 8 bytes too big; every local's stack slot is +8. All loads, stores, constants, calls and arithmetic are identical.
+void func_80800254_chfantasyonion(Actor* arg0)
+{
+    s32 id;
+    f32 sp60[3];
+    f32 sp5C;
+    f32 sp58;
+    f32 sp4C[3];
+    s32 sp48;
+    f32 sp44;
+    f32 sp38[3];
+    f32* p;
+
+    id = _plsu_entrypoint_3(arg0->unk0);
+    if (id != -1) {
+        if (*(f32*)((u8*)arg0 + 0x2C) == -1.0f && *(f32*)((u8*)arg0 + 0x30) == 0.0f) {
+            arg0->unk79_4 = func_80015184();
+            func_80015178(4);
+            *(f32*)((u8*)arg0 + 0x30) = 3.0f;
+        }
+    }
+    if (func_800F5C94(id) != 12) {
+        func_800F79DC(id, 4, arg0->unk0);
+        id = -1;
+    }
+    if (id != -1) {
+        character_getCoords(character_getActiveIndex(), sp60);
+        ml_vec3f_subtract(sp60, arg0->position);
+        sp5C = *(f32*)((u8*)arg0 + 0x48);
+    } else if (*(f32*)((u8*)arg0 + 0x2C) != -1.0f) {
+        func_80015178(arg0->unk79_4);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        sp48 = arg0->unk64_20;
+        p = arg0->position;
+        ml_vec3f_copy(sp4C, p);
+        if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x24))) {
+            if (!arg0->unk64_19) {
+                arg0->unk64_20 = !arg0->unk64_20;
+            }
+            *(f32*)((u8*)arg0 + 0x24) = (f32)((s32)arg0->unk74_7 / 10);
+        }
+        if (arg0->unk64_20) {
+            sp58 = ml_map_f(*(f32*)((u8*)arg0 + 0x24), 0.0f, (f32)((s32)arg0->unk74_7 / 10), 0.0f, 1.0f);
+        } else {
+            sp58 = ml_map_f(*(f32*)((u8*)arg0 + 0x24), 0.0f, (f32)((s32)arg0->unk74_7 / 10), 1.0f, 0.0f);
+        }
+        func_800C7A68(func_800D7520((s32)*(f32*)((u8*)arg0 + 0x34)), sp58, (Unk800C7A68*)p);
+        if (sp48 != 0) {
+            *(f32*)((u8*)arg0 + 0x54) = func_800F1DF4(sp4C, p);
+        } else {
+            *(f32*)((u8*)arg0 + 0x54) = func_800F1DF4(p, sp4C);
+        }
+        func_80102BAC(arg0, 0.05f, 0.01f, 4.0f);
+        break;
+    }
+    if (!timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x30))) {
+        sp44 = ml_map_f(*(f32*)((u8*)arg0 + 0x30), 3.0f, 0.0f, 1.0f, 0.0f);
+        *(f32*)((u8*)arg0 + 0x8) += func_80013970(sp44 * 2160.0f) * (20.0f * sp44);
+    }
+    if (id != -1) {
+        p = arg0->position;
+        sp5C -= *(f32*)((u8*)arg0 + 0x48);
+        func_800F5B38(character_getActiveIndex(), sp38);
+        sp38[1] -= sp5C;
+        func_800F832C(character_getActiveIndex(), sp38);
+        func_800EF934(sp60, sp60, -sp5C);
+        ml_vec3f_add(sp60, p);
+        func_800F8418(character_getActiveIndex(), sp60);
+    }
+    *(f32*)((u8*)arg0 + 0x2C) = (f32)id;
+    *(f32*)((u8*)arg0 + 0x28) = func_80800000_chfantasyonion(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_80800624_chfantasyonion.s")
