@@ -2,6 +2,7 @@
 #include "ca/pod.h"
 #include "ch/switch.h"
 #include "core2/1E97EF0.h"
+#include "core2/1E9A960.h"
 #include "core2/1EB2840.h"
 #include "core2/1ECA640.h"
 #include "core2/1ECE0B0.h"
@@ -30,6 +31,8 @@ typedef struct {
 void func_80800270_chfactorytoxicpools(Actor*);
 void func_808004A4_chfactorytoxicpools(Actor*);
 extern void _chfactorytoxicpools_entrypoint_3();
+
+extern f32 D_80800A18_chfactorytoxicpools[];
 
 extern ActorData D_80800940_chfactorytoxicpools;
 ActorData* chfactorytoxicpools_entrypoint_0()
@@ -70,7 +73,31 @@ void func_808000D0_chfactorytoxicpools(Actor* arg0)
     func_80800270_chfactorytoxicpools(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800190_chfactorytoxicpools.s")
+#else
+// NONMATCHING: only the epilogue differs (original reloads $ra twice with a branch between; ours shares one epilogue)
+s32 func_80800190_chfactorytoxicpools(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ToxMem* p;
+
+    switch (arg1) {
+    case 7:
+        p = actor_getAdditionalMem(arg0, 1);
+        func_80103110(arg0, 1);
+        actor_disableCollision(arg0);
+        p->unk2 = 1;
+        _capod_entrypoint_13(arg0->unk0, 0, 0, 0x10);
+        func_800C4AF0(arg0->position, D_80800A18_chfactorytoxicpools);
+        return 1;
+    case 0x95:
+        _idworldmake_entrypoint_1(func_800BEA88(1), 0x659, 1, 1);
+        func_80800270_chfactorytoxicpools(arg0);
+        break;
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
+#endif
 
 void func_80800270_chfactorytoxicpools(Actor* arg0)
 {
