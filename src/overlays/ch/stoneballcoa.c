@@ -37,23 +37,13 @@ s32 func_80800000_chstoneballcoach(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcoa/func_80800090_chstoneballcoach.s")
-#else
-// NONMATCHING: only the register numbers of the 0x74 load/or differ (t1/t2 vs t2/t3)
 void func_80800090_chstoneballcoach(Actor* arg0, s32 arg1, s32 arg2) {
-    u8 b;
-    u8 a;
-
     if (arg1 != 0) {
         func_800C05B8(arg1, arg2, arg0->position, arg0->unk0, 0, 0, 0x34);
-        a = *(u8*)((u8*)arg0 + 0x72);
-        b = *(u8*)((u8*)arg0 + 0x74);
-        *(u8*)((u8*)arg0 + 0x72) = (a & 0xFF03) | 8;
-        *(u8*)((u8*)arg0 + 0x74) = b | 0x40;
+        arg0->unk70_10 = 2;
+        arg0->unk74_30 = 1;
     }
 }
-#endif
 
 void func_80800100_chstoneballcoach(Actor* arg0) {
     arg0->unk54 = func_8010CD28(arg0);
