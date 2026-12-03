@@ -151,7 +151,41 @@ void func_800B5E3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B62CC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7174.s")
+#else
+// NONMATCHING: register allocation only
+typedef struct {
+    /* 0x0 */ s16 coordX;
+    /* 0x2 */ s16 coordY;
+    /* 0x4 */ u32 pad4 : 20;
+    /* 0x4 */ u32 bit11 : 1;
+    /* 0x4 */ u32 bit10 : 1;
+    /* 0x4 */ u32 bit9 : 1;
+    /* 0x4 */ u32 pad5 : 9;
+    /* 0x8 */ u8 pad8[8];
+    /* 0x10 */ u8 color[4];
+} UNKBTEXTPARAMS;
+
+void func_800B7174(UNKTEXTSTRUCT* arg0)
+{
+    u8* base;
+    UNKBTEXTPARAMS* p;
+
+    base = (u8*)arg0;
+    p = (UNKBTEXTPARAMS*)arg0;
+    D_80128180.unk1D = 0;
+    D_80128180.unk1C = 0;
+    D_80128180.unk1F = 0;
+    D_80128180.unk20 = (u32)*(u16*)(base + 0x6) >> 12;
+    D_80128180.unk22 = *(s16*)(base + 0x4);
+    D_80128180.unk21 = p->bit11;
+    D_80128180.unk2A = 0;
+    D_80128180.unk1E = p->bit9;
+    D_80128180.unk28 = D_80128180.unk2A;
+    func_800F2EBC(D_801281A4, p->color);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B71F4.s")
 
