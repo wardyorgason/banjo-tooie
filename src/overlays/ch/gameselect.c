@@ -521,7 +521,20 @@ ActorData* chgameselect_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801D74_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802070_chgameselect.s")
+void func_80102424(Actor*, s32);
+
+void func_80802070_chgameselect(Actor* arg0, s32 arg1)
+{
+    if (arg1) {
+        if (arg0->unk70_10 != 3) {
+            func_80102424(arg0, 3);
+        }
+    } else {
+        if (arg0->unk70_10 == 3) {
+            func_80102424(arg0, 4);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808020CC_chgameselect.s")
 
