@@ -20,7 +20,65 @@ void suflamefx_entrypoint_1(void *arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_2.s")
 
+extern s32 func_800E3E8C(void *, f32);
+extern s32 asset_load(s16);
+extern void func_800E2588(s32);
+extern void func_800E2594(void *, s32);
+extern void func_800E2720(void *, u8, s32, void *, f32 *, s32);
+extern void func_800E2A14(void *);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+
+typedef struct {
+    u8 pad0[0x18];
+    f32 unk18[3];
+    u8 pad24[4];
+    f32 unk28;
+    u8 unk2C;
+    u8 pad2D[3];
+} FlameParticle;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    s16 unkC;
+    s16 unkE;
+    f32 unk10;
+    f32 unk14;
+    s16 unk18;
+    u8 unk1A;
+    u8 unk1B;
+    u8 unk1C;
+    u8 unk1D;
+    u8 pad1E[2];
+    FlameParticle particles[1];
+} FlameState;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_3.s")
+#else
+// NONMATCHING: loop bound loaded into v0 instead of v1; 0.05f literal shifts the overlay rodata
+void suflamefx_entrypoint_3(FlameState *arg0, void *arg1) {
+    f32 sp54[3];
+    FlameParticle *particle;
+    s32 i;
+
+    particle = arg0->particles;
+    if (func_800E3E8C((u8 *)arg0 + 0x38, 250.0f) != 0) {
+        i = asset_load(arg0->unk18);
+        func_800E2588(1);
+        func_800E2594(arg1, i);
+        for (i = 0; i < arg0->unk1B; i++) {
+            if (0.05f < particle->unk28) {
+                ml_vec3f_assign_value(sp54, particle->unk28, particle->unk28, particle->unk28);
+                func_800E2720(arg1, particle->unk2C, 0, particle->unk18, sp54, 0xFF);
+            }
+            particle++;
+        }
+        func_800E2A14(arg1);
+    }
+}
+#endif
 
 void suflamefx_entrypoint_4(void *arg0) {
     *((u8 *)arg0 + 0x1C) = 1;
@@ -35,7 +93,40 @@ void suflamefx_entrypoint_6(void *arg0, f32 arg1) {
     *(f32 *)((u8 *)arg0 + 0x14) = arg1;
 }
 
+extern s32 func_800AF5A0(s32);
+extern f32 rand_fBounded(f32, f32);
+void func_80800428_suflamefx(void *arg0, void *arg1, f32 *arg2);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_7.s")
+#else
+// NONMATCHING: store/lui scheduling order differs; -0.03f literal shifts the overlay rodata
+void suflamefx_entrypoint_7(FlameState *arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, f32 arg6) {
+    FlameParticle *particle;
+    s32 i;
+
+    arg0->unk8 = arg2;
+    arg0->unk4 = arg3;
+    arg0->unk0 = arg4;
+    arg0->unk1A = arg5;
+    arg0->unkC = 100;
+    arg0->unkE = 200;
+    arg0->unk10 = arg6;
+    arg0->unk1C = 0;
+    arg0->unk14 = -0.03f;
+    if (arg0->unk1A == 0xFF) {
+        arg0->unk1D = func_800AF5A0(asset_load(arg0->unk18)) - 1;
+    } else {
+        arg0->unk1D = 0xFF;
+    }
+    particle = arg0->particles;
+    for (i = 0; i < arg0->unk1B; i++) {
+        func_80800428_suflamefx(arg0, particle, arg1);
+        particle->unk28 = rand_fBounded(0.0f, arg0->unk4);
+        particle++;
+    }
+}
+#endif
 
 extern void func_800E3980(f32 *);
 extern void func_800EFCD8(f32 *, f32, f32);
