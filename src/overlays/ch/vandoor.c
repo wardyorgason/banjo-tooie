@@ -61,7 +61,48 @@ void func_8080000C_chvandoor(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800104_chvandoor.s")
+#else
+// NONMATCHING: spill slots shifted (frame size correct, same instructions)
+void func_80800104_chvandoor(Actor* arg0)
+{
+    f32* dst;
+    s32 ret;
+    s32 arg2v;
+
+    dst = (f32*)((u8*)arg0 + 0x04);
+    arg2v = 0;
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        break;
+    case 2:
+        ret = timer_reachedZero((f32*)((u8*)arg0 + 0x58));
+        func_800EFE50(dst, (f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 0x28),
+            ml_map_f(*(f32*)((u8*)arg0 + 0x58), 0.0f, 2.0f, 1.0f, 0.0f));
+        if (ret) {
+            func_80800388_chvandoor(arg0, 3);
+        }
+        arg2v = (u32)ret < 1;
+        break;
+    case 3:
+        if (func_8080044C_chvandoor(arg0)) {
+            event_sendToActorsOfType(0x3CC, 8, (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7));
+        }
+        break;
+    case 4:
+        ret = timer_reachedZero((f32*)((u8*)arg0 + 0x58));
+        func_800EFE50(dst, (f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 0x28),
+            ml_map_f(*(f32*)((u8*)arg0 + 0x58), 0.0f, 2.0f, 0.0f, 1.0f));
+        if (ret) {
+            func_80800388_chvandoor(arg0, 1);
+        }
+        arg2v = (u32)ret < 1;
+        break;
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, dst, arg2v, &D_80800688_chvandoor);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800280_chvandoor.s")
