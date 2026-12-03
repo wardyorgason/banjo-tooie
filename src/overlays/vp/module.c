@@ -51,7 +51,7 @@ s32 func_80800000_vpmodule(s32);
 VpModuleBlock *vpmodule_entrypoint_0(VpModule *, void *, void *);
 void vpmodule_entrypoint_1(VpModule *, VpModule *);
 void vpmodule_entrypoint_2(VpModuleBlock *, VpModule *);
-void vpmodule_entrypoint_3(VpModuleBlock *, VpModule *, void *);
+void vpmodule_entrypoint_3(VpModuleBlock *, VpModule *, u8 *);
 s32 vpmodule_entrypoint_4(u8 *, VpModule *, s32, s32);
 void func_808005C4_vpmodule(VpModuleBlock *, VpModule *, void *);
 
