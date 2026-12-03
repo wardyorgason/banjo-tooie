@@ -8,6 +8,7 @@ typedef struct {
 extern void func_800FC240(s32, s32);
 extern s32 func_800966E0(PlayerState *);
 extern void func_800A0064(PlayerState *, f32 *);
+void func_800A0150(PlayerState *self);
 
 s32 func_8009F300(void) 
 {
@@ -171,7 +172,25 @@ void func_800A0150(PlayerState *self)
     func_800FC660((s32)self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A0180.s")
+void func_800A0180(PlayerState *self)
+{
+    s32 sp1C;
+
+    sp1C = _badata_entrypoint_16();
+    if (func_800D395C())
+    {
+        if (func_800FCCD4(sp1C) == 0)
+        {
+            func_800A0150((PlayerState *)sp1C);
+        }
+    }
+    else if (baflag_isTrue(self, 0x41) == 0)
+    {
+        baflag_set(self, 0x41);
+        func_800A0150((PlayerState *)sp1C);
+        func_800FE4E4();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A01F8.s")
 
