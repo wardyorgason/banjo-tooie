@@ -4,6 +4,12 @@
 #include "core2/1EDCA30.h"
 #include "su/baddiefade.h"
 
+void func_80800000_chjamjarsdummy(Actor* arg0, s32 arg1);
+void _chswappy_entrypoint_0(Actor*, s32);
+f32 time_getDelta(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void actor_mark_delete(Actor*);
+
 void func_80800000_chjamjarsdummy(Actor* arg0, s32 arg1)
 {
     arg0->unk79_4 = arg1;
@@ -35,7 +41,49 @@ void func_80800000_chjamjarsdummy(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jamjarsdummy/func_808000E0_chjamjarsdummy.s")
+void func_808000E0_chjamjarsdummy(Actor* arg0)
+{
+    s32 amt1;
+    s32 amt2;
+
+    *(f32*)&arg0->actorData[4] += time_getDelta();
+
+    if (arg0->unk6C_0 == 2)
+    {
+        _chswappy_entrypoint_0(arg0, 0);
+    }
+
+    switch (((u32)*(u8*)((u8*)arg0 + 0x79)) >> 4)
+    {
+    case 0:
+        amt1 = (s32)ml_map_f(*(f32*)&arg0->actorData[4], 0.0f, arg0->unk58, 0.0f, 255.0f);
+        _subaddiefade_entrypoint_8(arg0, amt1);
+        if (amt1 >= 0xFF)
+        {
+            func_80800000_chjamjarsdummy(arg0, 1);
+        }
+        break;
+    case 1:
+        if (func_800DA9E4(FLAG3_9F1_UNK, 0) != 0)
+        {
+            actor_mark_delete(arg0);
+        }
+
+        if (arg0->unk58 < *(f32*)&arg0->actorData[4])
+        {
+            func_80800000_chjamjarsdummy(arg0, 2);
+        }
+        break;
+    case 2:
+        amt2 = (s32)ml_map_f(*(f32*)&arg0->actorData[4], 0.0f, arg0->unk58, 255.0f, 0.0f);
+        _subaddiefade_entrypoint_8(arg0, amt2);
+        if (amt2 <= 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
 
 void func_80800238_chjamjarsdummy(s32 arg0) 
 {
