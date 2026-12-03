@@ -8,7 +8,8 @@ void* func_800B26F0(void*);
 
 s32 func_808002FC_chexploder(Actor*);
 void func_80800154_chexploder(Actor*, s32);
-void func_808000C0_chexploder(Actor*, s32, s32);
+s32 func_808000C0_chexploder(Actor*, s32, s32);
+void chexploder_entrypoint_9(Actor*, s32, s32);
 void func_80800A18_chexploder(Actor*);
 void func_808010E0_chexploder(Actor*, Actor*, s32);
 void _chexploder_entrypoint_1();
@@ -57,7 +58,30 @@ void func_80800078_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800834_chexploder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800A18_chexploder.s")
+#else
+// NONMATCHING: instruction order only (sb/li t4 stores vs float setup); same instructions
+void func_80800A18_chexploder(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(s16*)(mem + 0x0) = 0x320;
+    *(s16*)(mem + 0x2) = 0x3E8;
+    *(s16*)(mem + 0x4) = 0xC8;
+    *(s16*)(mem + 0x6) = 0x12C;
+    *(s16*)(mem + 0x8) = -0x41A;
+    *(s16*)(mem + 0xA) = -0x3B6;
+    *(s16*)(mem + 0x10) = 4;
+    *(u8*)(mem + 0x18) = 0;
+    *(u8*)(mem + 0x12) = 0;
+    *(u8*)(mem + 0x13) = 0;
+    *(s16*)(mem + 0xC) = arg0->scale * 30.0f;
+    *(f32*)(mem + 0x58) = 1.0f;
+    chexploder_entrypoint_9(arg0, 1, 0);
+    chexploder_entrypoint_9(arg0, 2, 1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800AC8_chexploder.s")
 
