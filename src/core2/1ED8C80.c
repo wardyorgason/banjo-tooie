@@ -243,7 +243,14 @@ void* actor_getAdditionalMem(Actor* actor, u32 arg1)
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801000D8.s")
+s32 func_801000D8(Actor* a0, s32 a1, s32 a2)
+{
+    if (actor_getAdditionalMem(a0, a1) == 0)
+    {
+        func_80100074(a0, a1, a2);
+    }
+    return (s32)actor_getAdditionalMem(a0, a1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100120.s")
 
