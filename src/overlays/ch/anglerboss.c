@@ -192,7 +192,23 @@ void func_80801D0C_changlerboss(Actor *arg0)
     _subaddieskeleton_entrypoint_2(arg0->unk0, 0xB, (f32 *)((u8 *)spawn + 4));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801DA0_changlerboss.s")
+Actor *func_80801DA0_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    Actor *spawn;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    spawn = func_801084B0(0x45E, &arg0);
+    func_80102FDC(spawn, arg0->scale);
+    spawn->unk3C = arg0->unk0;
+    *(Unk80132ED0 **)(mem + 0x9C) = spawn->unk0;
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(spawn, 2);
+    } else if (flag_getValue(0x1AF) != 0) {
+        func_80102424(spawn, 3);
+    }
+    return arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801E3C_changlerboss.s")
 
