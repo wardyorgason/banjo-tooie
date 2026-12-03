@@ -1,5 +1,40 @@
 #include "common.h"
 
+/* ---- prototypes and structs for this unit ---- */
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    u16 unk12;
+    u16 unk14;
+    u16 unk16;
+} Ds7Model;
+
+typedef struct {
+    u8 pad0[0xB];
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+    u8 padE;
+} Ds7Entry;
+
+u8 *func_800B2190(void *arg0);
+void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2);
+void func_800B21CC(s16 *arg0, f32 *arg1, f32 *arg2);
+void func_800B2324(void *arg0, u8 **arg1, u8 **arg2);
+s32 func_800B2344(s32 arg0);
+f32 func_800B2354(s32 arg0);
+void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2);
+void *func_800B2400(s32 arg0, s32 arg1);
+void func_800B2540(void *arg0, s32 *arg1);
+void func_800B26C8(void *arg0);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0D80.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0ECC.s")
@@ -16,7 +51,9 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1F8C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2190.s")
+u8 *func_800B2190(void *arg0) {
+    return (u8 *)arg0 + 0x18;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2198.s")
 
