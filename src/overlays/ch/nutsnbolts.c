@@ -32,8 +32,28 @@ void func_808008FC_chnutsnbolts(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800A88_chnutsnbolts.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800B80_chnutsnbolts.s")
+extern u32 D_80800CC0_chnutsnbolts[];
+extern u32 D_80800F2C_chnutsnbolts[];
+extern u32 D_80800F3C_chnutsnbolts[];
+extern u32 D_80800F48_chnutsnbolts[];
+extern u32 D_80800F58_chnutsnbolts[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800BD4_chnutsnbolts.s")
+extern void _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern void _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800C04_chnutsnbolts.s")
+void func_80800B80_chnutsnbolts(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80800CC0_chnutsnbolts, D_80800F3C_chnutsnbolts);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800F2C_chnutsnbolts, 0.2f);
+}
+
+void func_80800BD4_chnutsnbolts(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800CC0_chnutsnbolts, 0.65f);
+}
+
+void func_80800C04_chnutsnbolts(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800F48_chnutsnbolts, 0.7f);
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80800CC0_chnutsnbolts, D_80800F58_chnutsnbolts);
+}
