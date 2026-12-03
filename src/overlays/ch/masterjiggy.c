@@ -269,7 +269,29 @@ void func_8080095C_chmasterjiggy(Actor* actor)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801030_chmasterjiggy.s")
 
+extern f32 D_808017E0_chmasterjiggy[3];
+extern s32 D_8080179C_chmasterjiggy[];
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_808010E4_chmasterjiggy.s")
+#else
+// NONMATCHING: register choice ($v1 vs $a0), one instruction hoisted before a branch, one extra move
+void func_808010E4_chmasterjiggy(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    if (((f32*)&arg0->actorData)[0] > 0.0f) {
+        if (arg0->unk64_20) {
+            if (arg0->actorData[5] == 0) {
+                ml_vec3f_sum(sp2C, arg0->position, D_808017E0_chmasterjiggy);
+                arg0->actorData[5] = func_800B53A4(0x32);
+                func_800B5534(arg0->actorData[5]);
+                arg0->actorData[5] = func_800BABB8(arg0->actorData[5], arg0->position, sp2C, 1.0f, D_8080179C_chmasterjiggy);
+            }
+            func_800BA22C(arg0->actorData[5], 4);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/chmasterjiggy_entrypoint_2.s")
 
