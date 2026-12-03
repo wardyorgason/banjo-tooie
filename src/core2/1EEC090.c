@@ -104,7 +104,10 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138F4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011396C.s")
+void func_8011396C(u8* arg0, s32 arg1)
+{
+    *(u8*)(*(u8**)(arg0 + 0x28) + 0x14) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113978.s")
 
