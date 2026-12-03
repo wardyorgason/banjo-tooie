@@ -53,6 +53,8 @@ s32 func_800D9058(f32);
 void func_8010D640(f32 *);
 void func_800C4104(s32, f32, s32, f32 *, f32, f32);
 f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+void _subaddierouteDll_entrypoint_6(Actor *, void *, u16, u32, f32, s32, s32);
+s32 sucoaster_entrypoint_9(Actor *, s32, s32);
 
 typedef struct {
     u8 pad0[0x18];
@@ -280,7 +282,23 @@ s32 sucoaster_entrypoint_14(Actor *arg0)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_15.s")
+void sucoaster_entrypoint_15(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80802594_sucoaster(arg0, mem)) {
+        sucoaster_entrypoint_9(arg0, 10, 0);
+    } else if (arg0->unk70_10 == 8) {
+        sucoaster_entrypoint_9(arg0, 4, 0);
+        arg0->unk58 = rand_fBounded(2.0f, 4.0f);
+    } else {
+        sucoaster_entrypoint_9(arg0, 3, 0);
+    }
+    mem[0x12] = func_800D9058(rand_fBounded(5.0f, 8.0f));
+    arg0->unk6C_0 = func_800D9058(2.0f);
+    _subaddierouteDll_entrypoint_6(arg0, mem, *(u8 *)(mem + 0x16), 0, 1.0f, 0x28, 0x3C);
+}
 
 s32 sucoaster_entrypoint_16(Actor *arg0, s32 arg1)
 {
