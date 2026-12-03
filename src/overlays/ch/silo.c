@@ -3,6 +3,12 @@
 s32 _gcnewoption_entrypoint_32();
 s32 func_800903D0(f32 *);
 s32 func_8080015C_chsilo(Actor *, s32);
+void func_80800398_chsilo(Actor *, s32);
+void *actor_getAdditionalMem(Actor *, u32);
+void _gcnewoption_entrypoint_6(Actor *, u32);
+s32 func_800EB854();
+void func_801018A4(Actor *, void *);
+void _gcnewoption_entrypoint_1(void *, void *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
 
@@ -51,7 +57,18 @@ void func_80800378_chsilo(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80801080_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808011C8_chsilo.s")
+void func_808011C8_chsilo(Actor *arg0, void *arg1) {
+    void *p;
+
+    if (func_800EB854() == 3) {
+        p = actor_getAdditionalMem(arg0, 0);
+        if (p != NULL) {
+            _gcnewoption_entrypoint_1(p, arg1);
+        }
+    } else {
+        func_801018A4(arg0, arg1);
+    }
+}
 
 extern ActorData D_80801384_chsilo;
 ActorData* chsilo_entrypoint_0()
