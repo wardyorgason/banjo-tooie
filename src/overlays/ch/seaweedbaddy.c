@@ -11,6 +11,8 @@
 #include "ch/exploder.h"
 #include "su/baddieaudioquick.h"
 #include "core2/1EDCA30.h"
+#include "core2/1ECA640.h"
+#include "core1/1E2B200.h"
 
 extern ActorData D_80800EB4_chseaweedbaddy;
 ActorData* chseaweedbaddy_entrypoint_0()
@@ -171,4 +173,30 @@ void func_80800BCC_chseaweedbaddy(Actor* arg0)
     }
 }
 
+extern f32 D_80800FAC_chseaweedbaddy[];
+extern f32 D_80800FB4_chseaweedbaddy[];
+extern void func_800C4B64(f32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800CE0_chseaweedbaddy.s")
+#else
+// NONMATCHING: register numbers swapped (s1/s2) and 1.15f lands in .rodata instead of R_80800E30 (func_808009BC above still a pragma)
+void func_80800CE0_chseaweedbaddy(Actor* arg0, f32 arg1)
+{
+    f32* p;
+    s32 flag;
+
+    flag = 0;
+    for (p = D_80800FAC_chseaweedbaddy; p != D_80800FB4_chseaweedbaddy; p++) {
+        if (ml_absNormalizeAngle_f(arg1) <= *p) {
+            if (*p < ml_absNormalizeAngle_f(arg0->rotation[1])) {
+                flag = 1;
+                break;
+            }
+        }
+    }
+    if (flag && 100.0f < arg0->unk50) {
+        func_800C4B64(ml_map_f(arg0->unk50, 100.0f, 700.0f, 1.0f, 1.15f));
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)D_80800FB4_chseaweedbaddy);
+    }
+}
+#endif
