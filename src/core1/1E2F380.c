@@ -164,7 +164,35 @@ void func_800183D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 void func_8001862C(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018634.s")
+#else
+// NONMATCHING: register allocation (s1/s2 swap) and instruction order only
+void func_80018634(void)
+{
+    s32 i;
+    MotorEntry* e;
+    s32 j;
+    s32 r;
+
+    for (i = 0; i < 4; i++) {
+        e = &D_8007B2D0[i];
+        if (e->unk4 != 0) {
+            j = 0;
+            func_80016934(4);
+            e->unk4 = (u32)osMotorInit(D_8007AF0C, &e->unk1C, i) < 1;
+            if (e->unk4 != 0) {
+                do {
+                    r = (u32)__osMotorAccess(&e->unk1C, 0) < 1;
+                    e->unk4 = r;
+                    j++;
+                } while (j < 3 && r != 0);
+            }
+            func_80016934(0);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018704.s")
 
