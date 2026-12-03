@@ -1,4 +1,22 @@
 #include "common.h"
+#include "core2/1EB3750.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EB5980.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EC8070.h"
+#include "core2/1E9A960.h"
+#include "core2/1EDA900.h"
+#include "core2/1EE5DF0.h"
+#include "ca/pod.h"
+#include "ch/doormake.h"
+#include "su/baddieDll.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
+
+s32 func_80800898_chmadamegrunty(f32, f32, f32);
+void func_8080082C_chmadamegrunty(Actor*, s32);
+void func_80800460_chmadamegrunty(Actor*);
+void func_80800784_chmadamegrunty(Actor*, s16, s16);
 
 extern ActorData D_80800B50_chmadamegrunty;
 ActorData* chmadamegrunty_entrypoint_0()
@@ -10,7 +28,14 @@ ActorData* chmadamegrunty_entrypoint_1()
 {
     return &D_80800B98_chmadamegrunty;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800018_chmadamegrunty.s")
+void func_80800018_chmadamegrunty(Actor* arg0)
+{
+    if (flag_getValue(0xA02) != 0)
+    {
+        func_80101FDC(arg0, 7);
+        arg0->unk58 = 20.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_8080005C_chmadamegrunty.s")
 
@@ -18,7 +43,24 @@ ActorData* chmadamegrunty_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800200_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808002BC_chmadamegrunty.s")
+void func_808002BC_chmadamegrunty(Actor* arg0)
+{
+    f32 sp24[3];
+
+    ml_vec3f_getVecFromYaw(sp24, arg0->rotation[1], 400.0f);
+    ml_vec3f_add(sp24, arg0->position);
+    func_800F82D4(character_getActiveIndex(), 0);
+    func_800F497C(character_getActiveIndex());
+    func_800F49D4(character_getActiveIndex(), func_8010D5DC, arg0->unk0);
+    func_800F4AC0(character_getActiveIndex(), sp24, 170.0f);
+    func_8080082C_chmadamegrunty(arg0, 4);
+    arg0->unk64_20 = rand_percentChance(0.25f);
+    if (arg0->unk64_20 != 0)
+    {
+        event_sendToActorsOfType(0x3D4, 8, 0);
+    }
+    _capod_entrypoint_14();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808003B0_chmadamegrunty.s")
 
@@ -30,12 +72,36 @@ ActorData* chmadamegrunty_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800784_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_8080082C_chmadamegrunty.s")
+void func_8080082C_chmadamegrunty(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    if (arg1 == 7)
+    {
+        _subaddieDll_entrypoint_4(arg0, 1);
+        arg0->unk58 = 60.0f;
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10CA, 4, NULL, 0x43);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800898_chmadamegrunty.s")
+s32 func_80800898_chmadamegrunty(f32 arg0, f32 arg1, f32 arg2)
+{
+    if ((arg0 <= arg2) && (arg2 < arg1)) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808008D4_chmadamegrunty.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808009AC_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800A30_chmadamegrunty.s")
+void _chdoormake_entrypoint_7(Actor*, f32);
+
+void func_80800A30_chmadamegrunty(Actor* arg0)
+{
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, arg0->scale * 200.0f, 0x2812, 0xA02) != 0)
+    {
+        _chdoormake_entrypoint_5(arg0, 1.0f);
+        _chdoormake_entrypoint_7(arg0, 1.0f);
+    }
+}
