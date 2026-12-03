@@ -74,7 +74,26 @@ void func_808001CC_chcrusherboulder(Actor* arg0)
     func_80800100_chcrusherboulder(temp, &arg0->position);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800210_chcrusherboulder.s")
+void func_80105A9C(Actor*, f32);
+void func_80105834(Actor*);
+f32 rand_fBounded(f32, f32);
+
+void func_80800210_chcrusherboulder(Actor *arg0)
+{
+    f32 sp5C[3];
+    s32 i;
+
+    if (arg0->unk58 < 20.0f) {
+        ml_vec3f_copy(sp5C, arg0->rotation);
+        func_80105A9C(arg0, 80.0f);
+        func_80105834(arg0);
+        ml_vec3f_copy(arg0->rotation, sp5C);
+    }
+    for (i = 0; i < 3; i++) {
+        arg0->rotation[i] += rand_fBounded(-0.25f, 0.25f);
+        arg0->rotation[i] = (arg0->rotation[i] < -10.0f) ? -10.0f : ((arg0->rotation[i] > 10.0f) ? 10.0f : arg0->rotation[i]);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800338_chcrusherboulder.s")
 
