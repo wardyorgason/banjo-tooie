@@ -19,6 +19,37 @@ typedef struct {
 } Struct_8012C948;
 
 typedef struct {
+    void *unk0;
+    void *unk4;
+    void *unk8;
+    void *unkC;
+} Struct_8012C9A8;
+extern Struct_8012C9A8 D_8012C9A8;
+
+typedef struct {
+    s32 unk0[4];
+    s32 unk10[4];
+} Struct_8012C988;
+extern Struct_8012C988 D_8012C988;
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+} Struct_8012CA18;
+extern Struct_8012CA18 D_8012CA18;
+
+extern f32 D_8012C82C;
+extern f32 D_8012C830;
+extern s32 D_8012C828;
+extern s32 D_8012C834;
+extern s32 D_8012C838;
+extern s32 D_8012C83C;
+extern s32 D_8012C9B8;
+extern s32 D_8012CA28;
+extern s32 D_80123198[];
+
+typedef struct {
     u8 pad0[8];
     s16 unk8;
     s16 unkA;
@@ -33,6 +64,7 @@ typedef struct {
     s16 unk10;
 } Cmd800DE2A4;
 void func_800DE2A4(s32, Cmd800DE2A4 *);
+void func_800DE318(void);
 extern u32 D_8012C820;
 extern s32 D_8012C968;
 typedef struct {
@@ -163,7 +195,25 @@ void func_800DC740(GfxCtx_800DCF48 *arg0, Struct_800DC634 *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC84C.s")
+void func_800DC84C(GfxCtx_800DCF48 *arg0, Struct_800DC634 *arg1) {
+    f32 sp28[4];
+
+    if (arg1->unk8) {
+        func_800DC5BC(sp28, &arg1->unkC);
+        mlMtx_push_translation(sp28[0], sp28[1], sp28[2]);
+        mlMtxRotYaw(D_8012CEAC);
+        if (!arg1->unkA) {
+            mlMtxRotPitch(D_8012CEA8);
+        }
+        mlMtxScale(D_8012C948);
+        mlMtxTranslate(-arg1->unkC, -arg1->unk10, -arg1->unk14);
+        mlMtxApply(arg0->mtx);
+        gSPMatrix(arg0->gfx++, arg0->mtx++, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk8));
+        mlMtxPop();
+        gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC958.s")
 
@@ -211,7 +261,42 @@ void func_800DD024(Gfx **gfx, Struct_800DD024 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD07C.s")
+#else
+// NONMATCHING: register allocation only (s8/s7 base regs, frame 0x40 vs 0x38, one pointer recomputed)
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA[1];
+} Struct_800DD07C;
+
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x10];
+    Struct_8012C960 *unk18;
+} Struct_8012C948_800DD07C;
+
+void func_800DD07C(GfxCtx_800DCF48 *arg0, Struct_800DD07C *arg1) {
+    Gfx *gfx;
+    s16 *p;
+
+    gfx = arg0->gfx;
+    gSPDisplayList(gfx++, osVirtualToPhysical(&((Struct_8012C948_800DD07C *)&D_8012C948)->unk18->dl[arg1->unk8]));
+    mlMtxApply(arg0->mtx);
+    if (arg1->unkA[0] != 0) {
+        p = arg1->unkA;
+        do {
+            gSPMatrix(gfx++, arg0->mtx, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(gfx++, osVirtualToPhysical(&((Struct_8012C948_800DD07C *)&D_8012C948)->unk18->dl[*p]));
+            p++;
+        } while (*p != 0);
+    }
+    arg0->gfx = gfx;
+    arg0->mtx++;
+}
+#endif
 
 typedef struct {
     u8 pad0[8];
@@ -490,7 +575,45 @@ void func_800DE03C(s32 arg0, Struct_800DE03C *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE0D8.s")
+#else
+// NONMATCHING: s-register allocation, spill slot 76 vs 72, base-setup order
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Cmd800DE0D8;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA;
+    Cmd800DE0D8 unkC[1];
+} Struct_800DE0D8;
+
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x18];
+    s32 unk20;
+} Struct_8012C948_800DE0D8;
+
+void func_800DE0D8(s32 arg0, Struct_800DE0D8 *arg1) {
+    s32 sp48;
+    s32 *p;
+    s32 i;
+
+    sp48 = arg1->unkA;
+    p = &sp48;
+    if (D_8012CEC4) {
+        for (i = 0; i < arg1->unk8; i++) {
+            func_80019AA0(D_8012CE58, func_800ADE2C(((Struct_8012C948_800DE0D8 *)&D_8012C948)->unk20, arg1->unkC[i].unk0));
+            D_8012CEC4(mlMtx_get_stack_pointer(), p, arg1->unkC[i].unk2);
+            mlMtxPop();
+        }
+    }
+}
+#endif
 
 void func_800DE1C4(Gfx **gfx, Struct_800DD65C *arg1) {
     s32 pad[1];
@@ -533,7 +656,69 @@ void func_800DE2A4(s32 arg0, Cmd800DE2A4 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE318.s")
+#else
+// NONMATCHING: 30000.0f loads from .rodata not late_rodata D_80125D50; one register choice (t9 vs v1)
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x0C];
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    u8 unk24;
+    u8 pad25[3];
+    s32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+} Struct_8012C948_800DE318;
+
+void func_800DE318(void) {
+    Struct_8012C948_800DE318 *p = (Struct_8012C948_800DE318 *)&D_8012C948;
+
+    D_8012C824 = 0;
+    D_8012C82C = 30000.0f;
+    D_8012C828 = 1;
+    D_8012C830 = 1.0f;
+    D_8012C834 = 0;
+    D_8012C838 = 0;
+    D_8012C83C = 0;
+    D_8012C844 = NULL;
+    D_8012C848 = 0;
+    p->unk18 = 0;
+    p->unk20 = 0;
+    p->unk14 = 0;
+    p->unk24 = 0;
+    p->unk1C = 0;
+    p->unk28 = 0;
+    p->unk30 = 0;
+    p->unk34 = 0;
+    p->unk2C = 0;
+    p->unk38 = 0;
+    D_8012C9A8.unk0 = NULL;
+    D_8012C9A8.unk8 = NULL;
+    D_8012C9B8 = 0;
+    D_8012CA18.unk0 = 0;
+    D_8012CA28 = 0;
+    D_8012CA38.unk2 = 0;
+    D_8012CA38.unk0 = D_8012CA38.unk2;
+    D_8012CF8C = D_80123198[0];
+    func_800DF744(1, 1);
+    func_800DF744(2, 0);
+    D_8012C988.unk0[3] = 0;
+    D_8012C988.unk0[2] = 0;
+    D_8012C988.unk0[1] = 0;
+    D_8012C988.unk0[0] = 0;
+    D_8012C988.unk10[3] = 0xFF;
+    D_8012C988.unk10[2] = 0xFF;
+    D_8012C988.unk10[1] = 0xFF;
+    D_8012C988.unk10[0] = 0xFF;
+}
+#endif
 
 // modelRender_draw?
 void* func_800DE448(f32* position, f32* arg1, f32 scale, f32* arg3, s32 arg4) {
@@ -619,14 +804,6 @@ void func_800DF470(s32 arg0) {
     D_8012C834 = arg0;
 }
 
-typedef struct {
-    void *unk0;
-    void *unk4;
-    void *unk8;
-    void *unkC;
-} Struct_8012C9A8;
-extern Struct_8012C9A8 D_8012C9A8;
-
 void func_800DF47C(s32 (*arg0)(Actor *), Actor *arg1) {
     D_8012C9A8.unk0 = arg0;
     D_8012C9A8.unk4 = arg1;
@@ -671,11 +848,6 @@ void func_800DF574(s32 arg0) {
 }
 
 extern s32 D_8012C83C;
-typedef struct {
-    s32 unk0[4];
-    s32 unk10[4];
-} Struct_8012C988;
-extern Struct_8012C988 D_8012C988;
 
 void func_800DF580(s32 *arg0, s32 *arg1) {
     D_8012C83C = 1;
@@ -756,7 +928,32 @@ void func_800DF744(s32 arg0, s32 arg1) {
     D_8012C850[arg0] = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF758.s")
+#else
+// NONMATCHING: register choice and instruction scheduling only (base reg vs offset, store order)
+extern s32 D_8012C854;
+extern s32 D_8012C858;
+extern s32 D_8012C85C;
+extern s32 D_8012C860[];
+
+void func_800DF758(s32 *arg0) {
+    s32 *src;
+    s32 *dst;
+
+    D_8012C854 = arg0[1];
+    D_8012C858 = arg0[2];
+    D_8012C85C = arg0[3];
+    src = arg0 + 4;
+    dst = D_8012C860;
+    do {
+        *dst++ = *src++;
+        *dst++ = *src++;
+        *dst++ = *src++;
+        *dst++ = *src++;
+    } while (dst != &D_8012C940);
+}
+#endif
 
 extern s32 D_8012C850[];
 
@@ -775,13 +972,6 @@ extern u8 D_8012C96C;
 void func_800DF7E8(u8 arg0) {
     D_8012C96C = arg0;
 }
-
-typedef struct {
-    s32 unk0;
-    f32 unk4;
-    f32 unk8;
-} Struct_8012CA18;
-extern Struct_8012CA18 D_8012CA18;
 
 void func_800DF7F8(s32 arg0, f32 arg1, f32 arg2) {
     D_8012CA18.unk0 = arg0;
@@ -846,7 +1036,14 @@ s32 func_800DF8CC(s32 *arg0) {
     return arg0[12];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF8D4.s")
+#else
+// NONMATCHING: register choice only (v1 where the original uses v0) plus one trailing move
+s32 func_800DF8D4(u32 *arg0) {
+    return arg0[8] != 0 && arg0[13] < 1;
+}
+#endif
 
 s32 func_800DF8F8(s32 *arg0) {
     return arg0[1];
