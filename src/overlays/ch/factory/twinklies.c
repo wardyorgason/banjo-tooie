@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ba/playerstate.h"
 
 /* prototypes */
 void* actor_getAdditionalMem(Actor*, u32);
@@ -17,6 +18,32 @@ void func_80101FDC(Actor*, u32);
 void _gcfrontend_entrypoint_10();
 s32 _chlightfader_entrypoint_1(s32, f32, s32);
 void func_80801DD8_chfactorytwinklies(Actor*, s32);
+void func_800CE8D8(s32, f32, s32);
+s32 flag_getValue(s32);
+void _subaddiemulti_entrypoint_4(s32);
+s16 func_800D211C(s32);
+s32 character_getActiveIndex(void);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+void func_800CD08C(s32, f32*);
+s32 rand_iBounded(s32, s32);
+void ml_vec3f_copy(f32*, f32*);
+void func_80800A84_chfactorytwinklies(Actor*, s32);
+s32 _gcstatusDll_entrypoint_11(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800F849C(s32, f32);
+void func_80800D00_chfactorytwinklies(Actor*);
+void func_800946C4(PlayerState*, s32);
+void func_800D2748(s32, s32);
+PlayerState* character_getPlayerState(s32);
+void _subaddiemulti_entrypoint_3(s32);
+void func_80800DE0_chfactorytwinklies(Actor*);
+void func_80801108_chfactorytwinklies(Actor*, s32, s32);
+s32 func_80801174_chfactorytwinklies(Actor*, s32, s32);
+void _subaddiemulti_entrypoint_1(s32, s32);
+s32 func_8080105C_chfactorytwinklies(Actor*, s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+s32 func_800D28A0(s32);
+void func_808013BC_chfactorytwinklies(Actor*, s32);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -69,23 +96,130 @@ void func_8080064C_chfactorytwinklies(Actor* arg0)
     func_800FDC28(0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808006C0_chfactorytwinklies.s")
+void func_808006C0_chfactorytwinklies(Actor* arg0)
+{
+    f32 v;
+
+    _subaddiemulti_entrypoint_2();
+    func_80101FDC(arg0, 3);
+    v = 60.0f;
+    func_800CE8D8(0, v, v);
+    func_800CE88C(0, 1);
+    arg0->unk58 = 0.01f;
+    if (flag_getValue(0x6A7)) {
+        _subaddiemulti_entrypoint_4(0x17);
+    }
+    func_800FDC28(0xC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800748_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808009EC_chfactorytwinklies.s")
+s32 func_808009EC_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    void* mem;
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x1347:
+        return ((s32*)mem)[character_getActiveIndex()];
+    case 0x1345:
+        return 0x28;
+    case 0x1375:
+    case 0x1385:
+        return func_800D211C(0x83);
+    }
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800A84_chfactorytwinklies.s")
+#else
+// NONMATCHING: frame 56 vs 64, mem/actor spill slots, store order of unk3C vs actorData[5]
+void func_80800A84_chfactorytwinklies(Actor* arg0, s32 arg1)
+{
+    f32 sp2C[3];
+    Actor* actor;
+    void* mem;
+
+    switch (arg1) {
+    case 0:
+    case 1:
+    case 2:
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (_susubgame_entrypoint_2(arg0, (u8*)mem + 0xAC)) {
+            ml_vec3f_copy(sp2C, arg0->position);
+        } else {
+            func_800CD08C(arg0->unk70_25 - 1, sp2C);
+        }
+        sp2C[1] = 0.0f;
+        actor = func_80108528(arg1 + 0x443, sp2C, rand_iBounded(0, 0x167), &arg0);
+        actor->actorData[5] = arg1;
+        actor->unk3C = arg0->unk0;
+        ((u8*)actor->unk0)[0x2A] = (((u8*)actor->unk0)[0x2A] & 0xDF) | ((_susubgame_entrypoint_2(arg0, (u8*)mem + 0xAC) << 5) & 0x20);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800B80_chfactorytwinklies.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800D00_chfactorytwinklies.s")
+#else
+// NONMATCHING: 0.6f in .rodata not R_80802184_chfactorytwinklies; field load order
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} TwinklieEntry;
+
+void func_80800D00_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    TwinklieEntry* e;
+    s32 i;
+    s32 sum;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            e = &((TwinklieEntry*)((u8*)mem + 0x40))[i];
+            sum = e->unk0 + e->unk4 + e->unk8;
+            func_800F849C(i, ml_map_f(sum, 0.0f, 10.0f, 1.0f, 0.6f));
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800DE0_chfactorytwinklies.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800E9C_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080105C_chfactorytwinklies.s")
+s32 func_8080105C_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s16* p;
+
+    p = (s16*)&arg2;
+    switch (arg1) {
+    case 0x2E:
+        func_80801108_chfactorytwinklies(arg0, p[0], p[1]);
+        break;
+    case 0x30:
+        return func_80801174_chfactorytwinklies(arg0, p[0], p[1]);
+    case 0x3D:
+        func_80800A84_chfactorytwinklies(arg0, arg2);
+        break;
+    case 0x95:
+        _subaddiemulti_entrypoint_1(0, 0);
+        _subaddiemulti_entrypoint_4(0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80801108_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
 {
@@ -117,7 +251,31 @@ s32 func_80801174_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808011B0_chfactorytwinklies.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808013BC_chfactorytwinklies.s")
+#else
+// NONMATCHING: loop pointer setup folded away (move s1,s0 vs sll/addu), t6 vs t7
+void func_808013BC_chfactorytwinklies(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    s32* p;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        p = (s32*)((u8*)mem + i * 4);
+        do {
+            func_800D24E8(i + 0xC3, *p, 0);
+            if (arg1 && p[8]) {
+                func_800D28A0(i + 0xC3);
+            }
+            i++;
+            p++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+}
+#endif
 
 void func_8080145C_chfactorytwinklies(Actor* arg0)
 {

@@ -145,4 +145,6 @@ void func_808005A0_chanemone(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_80800648_chanemone.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/chanemone_entrypoint_1.s")
+ActorData* chanemone_entrypoint_1(void) {
+    return &D_80800964_chanemone;
+}
