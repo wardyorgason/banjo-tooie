@@ -73,7 +73,21 @@ void func_80800998_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800FDC_chcoderoombits.s")
+s32 func_800D3E14(s32);
+
+s32 func_80800FDC_chcoderoombits(void)
+{
+    s32 count;
+    s32 i;
+
+    count = 0;
+    for (i = 1; i != 0xD; i++) {
+        if (func_800D3E14(i)) {
+            count++;
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/R_80801040_chcoderoombits.s")
 
