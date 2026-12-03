@@ -101,7 +101,25 @@ s32 func_808002FC_chtntbox(Actor *arg0, s32 arg1, f32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800358_chtntbox.s")
+#else
+// NONMATCHING: one temp stack slot differs (sp+0x28 vs sp+0x2C)
+void func_80800358_chtntbox(Actor *arg0, s32 arg1)
+{
+    f32 *rot;
+
+    func_80101870(arg0, (void *)arg1);
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    func_80101970(arg0);
+    func_800DF830(3);
+    func_800DF410(_subaddiefade_entrypoint_0(arg0));
+    rot = func_801027F4(arg0);
+    func_800DE448(arg0->position, rot, arg0->scale * 0.25f, NULL, asset_load(0x6AC));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_808003F0_chtntbox.s")
 
