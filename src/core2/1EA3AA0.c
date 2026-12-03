@@ -342,7 +342,39 @@ s32 func_800CAA24(f32 *arg0, f32 *arg1, f32 *arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAB70.s")
+#else
+// NONMATCHING: plane pointer in $v0 and 0.0f in $f14 instead of $a3/$f18; same operations
+s32 func_800CAB70(f32 *arg0, s16 *arg1, s16 *arg2)
+{
+    f32 *p;
+    f32 x;
+    f32 y;
+    f32 z;
+    s32 i;
+
+    p = arg0;
+    i = 0;
+    do {
+        x = p[9];
+        y = p[10];
+        z = p[11];
+        if (p[12] + (x * (f32)(x >= 0.0f ? arg1[0] : arg2[0]) + y * (f32)(y >= 0.0f ? arg1[1] : arg2[1]) + z * (f32)(z >= 0.0f ? arg1[2] : arg2[2])) >= 0.0f) {
+            return 0;
+        }
+        x = p[13];
+        y = p[14];
+        z = p[15];
+        if (p[16] + (x * (f32)(x >= 0.0f ? arg1[0] : arg2[0]) + y * (f32)(y >= 0.0f ? arg1[1] : arg2[1]) + z * (f32)(z >= 0.0f ? arg1[2] : arg2[2])) >= 0.0f) {
+            return 0;
+        }
+        i += 0x20;
+        p += 8;
+    } while (i != 0x40);
+    return 1;
+}
+#endif
 
 s32 func_800CACEC(f32 *arg0, f32 *arg1, f32 arg2)
 {
