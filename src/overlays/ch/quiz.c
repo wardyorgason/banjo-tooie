@@ -254,7 +254,28 @@ s16 func_80800C8C_chquiz(u8 *arg0, s32 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800CE8_chquiz.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800DA8_chquiz.s")
+#else
+// NONMATCHING: register choice only (loads land in a0/a1 instead of t6/a0)
+void func_80800DA8_chquiz(s32 arg0, ChQuiz *arg1) {
+    s32 i;
+    s32 r;
+    s8 t;
+    s8 u;
+
+    for (i = 0; i < 3; i++) {
+        *(s8 *)((u8 *)arg1 + 0x60 + i) = i;
+    }
+    for (i = 0; i < 3; i++) {
+        r = rand_iBounded(0, 3);
+        t = *(s8 *)((u8 *)arg1 + 0x60 + r);
+        u = *(s8 *)((u8 *)arg1 + 0x60 + i);
+        *(s8 *)((u8 *)arg1 + 0x60 + i) = t;
+        *(s8 *)((u8 *)arg1 + 0x60 + r) = u;
+    }
+}
+#endif
 
 s32 func_80800E38_chquiz(ChQuiz *arg0, s32 arg1) {
     return arg0->unk60[arg1];
