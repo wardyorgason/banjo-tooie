@@ -257,7 +257,10 @@ void func_80092AB0(PlayerState* arg0)
     func_800E0ACC(func_80092AD8(arg0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092AD8.s")
+Unkfunc_800E0960_1 *func_80092AD8(PlayerState* arg0)
+{
+    return (Unkfunc_800E0960_1 *)func_800AE6BC(func_800AE080(arg0->unk50->unk0));
+}
 
 void* func_80092B04(PlayerState* arg0, s32 arg1)
 {
@@ -720,11 +723,57 @@ s32 func_80093DF4(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093E18.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093ECC.s")
+f32 func_80093ECC(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+    func_8009216C(arg0, arg1, arg2);
+    ml_vec3f_copy(arg3, arg0->unk50->unk2C);
+    ml_vec3f_add(arg1, arg0->unk50->unk44);
+    ml_vec3f_add(arg3, arg0->unk50->unk44);
+    return arg0->unk50->unk1C;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093F30.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} Ds7Unk4x4;
 
+extern Ds7Unk4x4 D_80117DDC[];
+extern Ds7Unk4x4 D_80117DD8[];
+
+s32 func_80093F30(PlayerState* arg0)
+{
+    if (bs_getDragonKazooieState() != 0)
+    {
+        return D_80117DDC[(s32)arg0].unk0;
+    }
+    return D_80117DD8[(s32)arg0].unk0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093F7C.s")
+#else
+// NONMATCHING: only register allocation / stack slots differ ($a0 kept live across the
+// call vs copied to $a2 and spilled). Needs the 2-arg prototype in core2/1E6B900.h:
+//     PlayerState* func_80093F7C(PlayerState*, s32);
+typedef struct {
+    u8 pad[0x10C];
+    s32 unk10C;
+} Ds7Ba50;
+
+PlayerState* func_80093F7C(PlayerState* arg0, s32 arg1)
+{
+    PlayerState* temp_v0;
+
+    temp_v0 = asset_load(((Ds7Ba50*)arg0->unk50)->unk10C);
+    if (arg1 == 0)
+    {
+        func_800D62E4(((Ds7Ba50*)arg0->unk50)->unk10C, arg1, arg0);
+    }
+    return temp_v0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093FD4.s")
 
@@ -732,7 +781,24 @@ s32 func_80093DF4(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800941C8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800942D0.s")
+typedef struct {
+    u8 pad[0x110];
+    s32 unk110;
+} Ds7Ba50b;
+
+extern Ds7Unk4x4 D_80117DD4[];
+
+s32 func_800942D0(PlayerState* arg0, s32 arg1)
+{
+    s32 sp1C;
+
+    func_8001BDAC(&sp1C, 1);
+    if (((Ds7Ba50b*)arg0->unk50)->unk110 != 0)
+    {
+        sp1C += D_80117DD4[arg1].unk0;
+    }
+    return sp1C >= 0x32001;
+}
 
 s32 func_80094340(void)
 {
@@ -769,7 +835,11 @@ s32 func_80094510(PlayerState* arg0)
     return *(arg0->unk64[1] + D_80117E30[arg0->unk64[0]]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094538.s")
+void func_80094538(PlayerState* arg0)
+{
+    func_8009E9E4(func_80094510(arg0));
+    func_8009E9F0(_batimer_get(arg0, 0xD));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094574.s")
 
@@ -814,7 +884,17 @@ void func_800947EC(PlayerState* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094824.s")
+void func_80094D04(PlayerState*);
+
+void func_80094824(PlayerState* arg0)
+{
+    if (bainput_func_80097C7C(arg0) != 0)
+    {
+        func_80094A10(arg0);
+        func_80094C88(arg0);
+    }
+    func_80094D04(arg0);
+}
 
 void func_80094864(PlayerState* arg0)
 {
@@ -923,9 +1003,25 @@ void func_80094AB4(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094B14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094BC0.s")
+s32 func_80094BC0(PlayerState* arg0)
+{
+    if (func_80094348(arg0, 4) != 0)
+    {
+        return 1;
+    }
+    return inventory_getValue(_gcegg_entrypoint_5(func_80094510(arg0)));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094C0C.s")
+void func_80094C0C(PlayerState* arg0, s32 arg1)
+{
+    if (func_80094348(arg0, 4) == 0)
+    {
+        if (arg1 != 2 || bs_getDragonKazooieState() == 0)
+        {
+            inventory_decrementValue(_gcegg_entrypoint_5(arg1));
+        }
+    }
+}
 
 //Get the egg type at the given index
 s32 func_80094C64(PlayerState* arg0, s32 eggCycleIndex)
@@ -933,7 +1029,23 @@ s32 func_80094C64(PlayerState* arg0, s32 eggCycleIndex)
     return D_80117E30[arg0->unk64[0]][eggCycleIndex];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094C88.s")
+void func_80094C88(PlayerState* arg0)
+{
+    s32 var_s0;
+    s32 i;
+
+    i = 0;
+    var_s0 = func_80094C64(arg0, 0);
+    while (var_s0 != 0)
+    {
+        if (_gcegg_entrypoint_6(var_s0) != 0)
+        {
+            inventory_showValue(_gcegg_entrypoint_5(var_s0));
+        }
+        i++;
+        var_s0 = func_80094C64(arg0, i);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094D04.s")
 
