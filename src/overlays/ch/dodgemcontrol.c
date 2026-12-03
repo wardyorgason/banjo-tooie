@@ -35,6 +35,9 @@ extern f32 rand_f(void);
 extern f32 rand_fBounded(f32, f32);
 extern void func_80101FDC(Actor *, u32);
 extern void anctrl_setPlaybackType(void *, s32);
+extern s32 func_800D395C();
+extern void _chintrotext_entrypoint_1(s32, s32, s32, s32);
+extern void _chintrotext_entrypoint_2(s32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
@@ -155,7 +158,21 @@ void func_80801258_chdodgemcontrol(s32 arg0, f32 *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808012C8_chdodgemcontrol.s")
+#else
+// NONMATCHING: temporary register numbers only, same instructions and order
+void func_808012C8_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    if (arg1 != 0 || func_800D395C() != 0) {
+        *(u8 *)((u8 *)arg0 + 0x65) |= 8;
+        _chintrotext_entrypoint_1(0x18B1, ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) + 0x12, 0, 0);
+    } else {
+        *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFF7;
+        _chintrotext_entrypoint_2(1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801344_chdodgemcontrol.s")
 
