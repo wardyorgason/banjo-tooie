@@ -969,7 +969,37 @@ void func_80094538(PlayerState* arg0)
     func_8009E9F0(_batimer_get(arg0, 0xD));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094574.s")
+void func_80094574(PlayerState* arg0, s32 arg1)
+{
+    s32 egg;
+
+    arg0->unk64[1] = 0;
+    egg = func_80094510(arg0);
+    while (egg != 0)
+    {
+        if (_gcegg_entrypoint_6(egg) != 0)
+        {
+            if (egg == arg1)
+            {
+                return;
+            }
+        }
+        arg0->unk64[1]++;
+        egg = func_80094510(arg0);
+    }
+    arg0->unk64[1] = 0;
+    egg = func_80094510(arg0);
+    while (egg != 0)
+    {
+        if (_gcegg_entrypoint_6(egg) != 0)
+        {
+            return;
+        }
+        arg0->unk64[1]++;
+        egg = func_80094510(arg0);
+    }
+    arg0->unk64[1] = 0;
+}
 
 void func_80094644(PlayerState* arg0)
 {
