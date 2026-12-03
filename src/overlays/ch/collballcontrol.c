@@ -1,21 +1,56 @@
 #include "common.h"
+#include "core2/1E93440.h"
 #include "core2/1E965B0.h"
 #include "core2/1ED8C80.h"
+#include "su/baddiedialog.h"
 
+/* prototypes and data for this worker's functions */
 f32 func_80800040_chcollballcontrol(Actor *);
+f32 func_80800070_chcollballcontrol(Actor *);
+f32 func_8080009C_chcollballcontrol(Actor *arg0);
+f32 func_808000C8_chcollballcontrol();
+void func_808000F4_chcollballcontrol(void);
+void func_808010B8_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80801920_chcollballcontrol(Actor *arg0);
+void func_808020B0_chcollballcontrol(Actor *arg0);
+s32 func_808022F0_chcollballcontrol(Actor *arg0);
+void func_80802324_chcollballcontrol(Actor *arg0);
+s32 func_8080237C_chcollballcontrol(Actor *arg0);
+void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80804AA8_chcollballcontrol(Actor *arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800000_chcollballcontrol.s")
+extern f32 D_80804CB4_chcollballcontrol[];
+extern f32 D_80804E4C_chcollballcontrol[];
+extern f32 D_80804E94_chcollballcontrol[];
+extern f32 D_80804EE4_chcollballcontrol[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800040_chcollballcontrol.s")
+void func_80800000_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 new_var;
+
+    new_var = arg2 | 0xE;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, new_var, arg0->position, 0x33);
+}
+
+f32 func_80800040_chcollballcontrol(Actor *arg0)
+{
+    return D_80804CB4_chcollballcontrol[*(u8 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x14)];
+}
 
 f32 func_80800070_chcollballcontrol(Actor *arg0)
 {
     return func_80800040_chcollballcontrol(arg0) * 0.75f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080009C_chcollballcontrol.s")
+f32 func_8080009C_chcollballcontrol(Actor *arg0)
+{
+    return func_80800040_chcollballcontrol(arg0) * 0.33f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808000C8_chcollballcontrol.s")
+f32 func_808000C8_chcollballcontrol(arg0) Actor *arg0;
+{
+    return func_80800040_chcollballcontrol(arg0) * 0.05f;
+}
 
 void func_808000F4_chcollballcontrol()
 {
