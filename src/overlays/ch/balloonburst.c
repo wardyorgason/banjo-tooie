@@ -8,6 +8,11 @@
 #include "su/subgame.h"
 #include "core2/1EA78C0.h"
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Unk8080110C;
+
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _sumultiscore_entrypoint_3(void*);
 void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
@@ -35,8 +40,9 @@ void func_80800790_chballoonburst(Actor*);
 void func_80800970_chballoonburst(Actor*, s32);
 void func_80800A7C_chballoonburst(Actor*, s32);
 void func_80800BE8_chballoonburst(Actor*, s32);
-s32 func_8080110C_chballoonburst(Actor*, s32, s32);
+s32 func_8080110C_chballoonburst(Actor*, s32, Unk8080110C);
 void func_808011A8_chballoonburst(Actor*, s16, s16);
+s32 func_80801254_chballoonburst(Actor*, s32, s32);
 void func_80801290_chballoonburst(Actor*);
 void func_8080154C_chballoonburst(Actor*);
 void func_80801948_chballoonburst(Actor*);
