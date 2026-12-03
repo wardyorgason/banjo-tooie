@@ -1201,7 +1201,7 @@ void bsfirstp_entrypoint_18(PlayerState* self, s32 arg1)
     temp->unk15C.word = 1;
 }
 
-void func_80804A34_bsfirstp(PlayerState* self)
+void func_80804A34_bsfirstp(s32 arg0)
 {
 }
 void func_80804A3C_bsfirstp(PlayerState* self)
@@ -1211,7 +1211,17 @@ void func_80804A3C_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804A64_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804B10_bsfirstp.s")
+void func_80804B10_bsfirstp(PlayerState* self)
+{
+    func_80807BB8_bsfirstp(self);
+    player_setTransformation(self, 9);
+    func_80807DD4_bsfirstp(self);
+    func_800936E8(self, 0);
+    baanim_playForDuration_onceSmooth(self, 0x30C, 2.0f);
+    func_808003B4_bsfirstp(self, 0x310, 2.0f);
+    func_80804A34_bsfirstp(1);
+    self->unk15C.word = 0;
+}
 
 void func_80804B84_bsfirstp(PlayerState* self)
 {
