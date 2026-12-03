@@ -461,4 +461,37 @@ void func_80802330_chaliendad(Actor* arg0)
     arg0->unk58 = 0.85f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802340_chaliendad.s")
+#else
+// NONMATCHING: only the 0.08f/0.2f float literals resolve to .rodata instead of R_808025A8/AC/B0 (earlier float users in this file are still pragmas)
+void func_80802340_chaliendad(Actor* arg0)
+{
+    s32 r;
+
+    _subaddieskeleton_entrypoint_2(arg0->unk3C, 4, arg0->position);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 1:
+        r = timer_reachedZero(&arg0->unk58);
+        func_80102FDC(arg0, func_800F12D4(arg0->unk58, 0.0f, 0.85f, 0.2f, 0.08f));
+        if (r)
+        {
+            func_80102424(arg0, 2);
+            arg0->unk58 = 2.5f;
+        }
+        break;
+    case 2:
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 800.0f;
+        func_80102FDC(arg0, func_800138D0(*(f32*)((u8*)arg0 + 0x24)) * 0.08f + 0.2f);
+        if (timer_reachedZero(&arg0->unk58))
+        {
+            func_80102424(arg0, 3);
+            _subaddiefade_entrypoint_3(arg0);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
+#endif
