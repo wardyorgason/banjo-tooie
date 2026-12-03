@@ -48,7 +48,40 @@ void glid_entrypoint_0(GlId *arg0, s32 arg1, void (*arg2)(s32, u8 *, u8 *, s32, 
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/id/glid_entrypoint_1.s")
+#else
+// NONMATCHING: temp register numbering rotated by one and addu operand order swapped; all else identical
+void glid_entrypoint_1(GlId *arg0, s32 arg1, void (*arg2)(u8 *, u8 *, u8 *, s32, s32), s32 arg3) {
+    GlIdEntry *e;
+    s16 *p;
+    s16 *end;
+    s32 i;
+    u8 *vtx1;
+    u8 *vtx2;
+    u8 *ptr;
+    s32 off;
+
+    vtx1 = func_800B2190(arg0->unk14);
+    vtx2 = func_800B2190(arg0->unk18);
+    e = arg0->unk1C;
+    for (i = 0; i < arg0->unk4; i++) {
+        if (arg1 == e->unk0) {
+            p = (s16 *)(e + 1);
+            end = p + e->unk2 * 2;
+            ptr = (u8 *)end;
+            while (p < end) {
+                off = p[0] * 16;
+                arg2(ptr, vtx1 + off, vtx2 + off, p[1], arg3);
+                ptr += p[1] * 16;
+                p += 2;
+            }
+            break;
+        }
+        e = (GlIdEntry *)((u8 *)e + e->unk4);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/id/glid_entrypoint_2.s")
