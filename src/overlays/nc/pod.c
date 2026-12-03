@@ -18,7 +18,8 @@ typedef struct {
     /* 0x34 */ f32 unk34;
     /* 0x38 */ s32 unk38;
     /* 0x3C */ s16 unk3C;
-    /* 0x3E */ u8 pad3E[3];
+    /* 0x3E */ u8 unk3E;
+    /* 0x3F */ u8 pad3F[2];
     /* 0x41 */ u8 unk41;
     /* 0x42 */ u8 unk42;
     /* 0x43 */ u8 unk43;
@@ -152,7 +153,22 @@ u8 ncpod_entrypoint_13(NcPod *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808007D8_ncpod.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_15.s")
+s32 func_800A940C(s32);
+void func_800C52F4(s32, s32);
+void func_800C53EC(s32, s32);
+
+void ncpod_entrypoint_15(NcPod *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == arg0->unk3E) {
+        return;
+    }
+    if (arg1 != 0) {
+        func_800C52F4(func_800A940C(arg0->unk38), (arg2 != 0) ? 2 : 0);
+    } else {
+        func_800C53EC(func_800A940C(arg0->unk38), (arg2 != 0) ? 2 : 0);
+    }
+    arg0->unk3E = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_16.s")
 
