@@ -46,6 +46,7 @@ s32 func_808006A4_sudeflect(f32*, f32, f32);
 s32 func_808007F4_sudeflect(f32*, f32, f32, f32);
 s32 func_80800940_sudeflect(f32*, f32, f32);
 s32 func_80800A98_sudeflect(f32*, f32, f32, f32);
+s32 func_80800E44_sudeflect(f32*, f32, f32, f32, f32*, f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_0.s")
@@ -277,7 +278,59 @@ s32 func_808006A4_sudeflect(f32* arg0, f32 arg1, f32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_808007F4_sudeflect.s")
+#else
+// NONMATCHING: FP register numbering only (original uses $f20/$f22/$f24 for args and $f26 for 38.0f; IDO assigns $f22/$f24/$f26 and $f20)
+s32 func_808007F4_sudeflect(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32* list;
+    s32 next;
+    Unk800E9E88* start;
+    Unk800E9E88* end;
+    Unk80132ED0* cur;
+    Actor* actor;
+    s32 count;
+
+    list = (s32*)B_80801020_sudeflect.unk0;
+    count = 0;
+    next = *list;
+    if (next != 0)
+    {
+        do
+        {
+            start = func_800E9E88(next);
+            end = func_800E9EB4(*list);
+            if (start < end)
+            {
+                do
+                {
+                    if (start->unk8_0)
+                    {
+                        cur = (Unk80132ED0*)start->unk0;
+                        if (_sueggmisc_entrypoint_0(cur))
+                        {
+                            actor = func_80106790(cur);
+                            if (!(actor->unk64_17))
+                            {
+                                if (func_80800E44_sudeflect(arg0, arg1, arg2, arg3, actor->position, 38.0f))
+                                {
+                                    count++;
+                                    event_sendToActor(actor, 5, 0);
+                                }
+                            }
+                        }
+                    }
+                    start++;
+                } while (start < end);
+            }
+            next = list[1];
+            list++;
+        } while (next != 0);
+    }
+    return count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800940_sudeflect.s")
 
