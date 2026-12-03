@@ -229,7 +229,28 @@ s32 func_80801840_chevilspirit(Actor *arg0) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808018DC_chevilspirit.s")
+#else
+// NONMATCHING: frame 8 bytes too big (sp-56 vs sp-48) and every spill slot shifted by 8
+s32 func_808018DC_chevilspirit(Actor *arg0) {
+    u8 *link;
+    f32 pos[3];
+    s32 a;
+    s32 b;
+    f32 dist;
+
+    link = (u8 *)_subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+    func_8010D254(pos);
+    dist = ml_vec3f_distance_sq(pos, (f32 *)(link + 4));
+    a = func_800BDC5C();
+    b = func_800BDC5C();
+    if (((f32)b + 300.0f) * ((f32)a + 300.0f) < dist) {
+        return func_80801A6C_chevilspirit(arg0, 1);
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801988_chevilspirit.s")
 
