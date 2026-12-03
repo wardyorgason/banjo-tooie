@@ -1,6 +1,13 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/beanstalkseed/func_80800000_chbeanstalkseed.s")
+s32 flag_getValue(s32);
+void func_800FFA88(Unk80132ED0 *);
+
+void func_80800000_chbeanstalkseed(Actor *arg0) {
+    if (flag_getValue(arg0->unk74_7 + 0x33D)) {
+        func_800FFA88(arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/beanstalkseed/func_8080003C_chbeanstalkseed.s")
 
