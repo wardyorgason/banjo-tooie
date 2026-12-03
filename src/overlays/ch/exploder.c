@@ -137,7 +137,15 @@ void chexploder_entrypoint_8(Actor* arg0, f32 arg1, f32 arg2)
     *(s16*)(mem + 0x6) = arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_9.s")
+void chexploder_entrypoint_9(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(u8*)(mem + arg1 + 0x18) = arg2;
+    if (*(u8*)(mem + 0x18) < arg1) {
+        *(u8*)(mem + 0x18) = arg1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_10.s")
 
