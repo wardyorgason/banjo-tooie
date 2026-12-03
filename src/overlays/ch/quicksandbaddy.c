@@ -1,20 +1,116 @@
 #include "common.h"
 
+f32 func_800C6920(s32, f32, f32, s32);
+s32 map_getCurrent(void);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+f32 mlAbsF(f32);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, void *, void *, f32, void *);
+void func_800BAB80(s32, void *);
+void func_800BA714(s32, s32, s32);
+void func_800BA4D0(s32, s32);
+void func_800BA544(s32, s32);
+void func_800BA22C(s32, s32);
+f32 rand_f(void);
+s32 func_8001210C(s32);
+extern u8 D_808013D4_chquicksandbaddy[];
+extern s32 D_80801394_chquicksandbaddy[];
+extern f32 D_80801370_chquicksandbaddy[];
+extern u8 D_80801390_chquicksandbaddy[];
+void _chquicksandbaddy_entrypoint_0(void);
+s32 func_808010A0_chquicksandbaddy(u8 *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800000_chquicksandbaddy.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800140_chquicksandbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800CC0_chquicksandbaddy.s")
+f32 func_80800CC0_chquicksandbaddy(Actor *arg0)
+{
+    f32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800CFC_chquicksandbaddy.s")
+    ret = func_800C6920((s32)arg0->position, 500.0f, -500.0f, 0) + arg0->unk54;
+    return ret;
+}
+
+s32 func_80800CFC_chquicksandbaddy(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 sp1C[3];
+
+    if (!arg0->unk64_20) {
+        return 0;
+    }
+    if (4000000.0f < ml_vec3f_distance_sq(arg1, arg2)) {
+        return 0;
+    }
+    if (500.0f < mlAbsF(arg2[1] - arg1[1])) {
+        return 0;
+    }
+    if (func_800C6A7C(arg1, arg2, sp1C, 0)) {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800DBC_chquicksandbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/chquicksandbaddy_entrypoint_0.s")
+void chquicksandbaddy_entrypoint_0(Actor *arg0, s32 arg1)
+{
+    void *sp24;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800FC8_chquicksandbaddy.s")
+    if (rand_f() < 0.75f) {
+        if (func_808010A0_chquicksandbaddy(D_80801390_chquicksandbaddy)) {
+            if (func_8001210C(3)) {
+                sp24 = (void *)func_800B53A4(1);
+                func_800BABB8((s32)sp24, (void *)arg1, NULL, 2.0f, D_80801370_chquicksandbaddy);
+                func_800BAB80((s32)sp24, D_80801390_chquicksandbaddy);
+                func_800BA22C((s32)sp24, 1);
+            }
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_808010A0_chquicksandbaddy.s")
+void func_80800FC8_chquicksandbaddy(Actor *arg0, f32 arg1, s32 arg2)
+{
+    s32 temp;
+
+    if (func_808010A0_chquicksandbaddy(D_808013D4_chquicksandbaddy)) {
+        temp = func_800B53A4(arg2);
+        func_800BABB8(temp, arg0, arg0, 1.0f, D_80801394_chquicksandbaddy);
+        if (arg2 >= 2) {
+            func_800BA714(temp, 0x32, 0x64);
+        }
+        func_800BAB80(temp, D_808013D4_chquicksandbaddy);
+        func_800BA4D0(temp, (s16)(s32)arg1);
+        func_800BA544(temp, (s32)&_chquicksandbaddy_entrypoint_0);
+        func_800BA22C(temp, arg2);
+    }
+}
+
+s32 func_808010A0_chquicksandbaddy(u8 *arg0)
+{
+    switch (map_getCurrent()) {
+    case 0xB9:
+    case 0xC4:
+        arg0[0] = 0xC8;
+        arg0[1] = 0xA0;
+        arg0[2] = 0x32;
+        return 1;
+    case 0x100:
+    case 0x10F:
+    case 0x15C:
+        arg0[0] = 0xB4;
+        arg0[1] = 0xB4;
+        arg0[2] = 0xB4;
+        return 1;
+    case 0x106:
+        arg0[0] = 0x32;
+        arg0[1] = 0xA0;
+        arg0[2] = 0x32;
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80801154_chquicksandbaddy.s")
 
