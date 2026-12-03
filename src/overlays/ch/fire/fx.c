@@ -72,7 +72,14 @@ s32 chfirefx_entrypoint_5(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_6.s")
+void chfirefx_entrypoint_6(Actor *arg0, s32 arg1, s32 arg2)
+{
+    ChFireFxMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s16 *)((u8 *)mem + 0x14) = *((s16 *)&arg1 + 1);
+    *(s16 *)((u8 *)mem + 0x16) = *((s16 *)&arg2 + 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800884_chfirefx.s")
 
