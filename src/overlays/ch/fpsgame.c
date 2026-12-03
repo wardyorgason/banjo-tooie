@@ -109,7 +109,24 @@ void func_8080090C_chfpsgame(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808012CC_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080135C_chfpsgame.s")
+s32 _gcstatusDll_entrypoint_14(void);
+s32 _gcstatusDll_entrypoint_15(void);
+f32 time_getDelta(void);
+int ml_timer_update(f32* timer, f32 delta);
+void func_800FC660(s32);
+void func_80800BCC_chfpsgame(Actor*, s32, s32);
+void func_8080135C_chfpsgame(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    if (_gcstatusDll_entrypoint_14() == 5) {
+        if (ml_timer_update((f32*)(mem + 0xC), time_getDelta())) {
+            func_800FC660(0xE);
+            *(f32*)(mem + 0xC) = *(f32*)(mem + 0x10);
+            func_80800BCC_chfpsgame(arg0, _gcstatusDll_entrypoint_15(), -1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808013DC_chfpsgame.s")
 
