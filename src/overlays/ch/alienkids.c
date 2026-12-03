@@ -28,6 +28,10 @@ void _subaddieDll_entrypoint_4(Actor*, u32);
 void func_8010A3E8(Actor*, f32);
 void func_80102424(Actor*, s32);
 void func_808014B0_chalienkids(Actor*, s32);
+void ml_vec3f_copy(f32*, f32*);
+void func_80103014(Actor*);
+void func_80104E78(Actor*);
+void flag_setValueTrue(s32);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -124,7 +128,23 @@ void func_80801138_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801158_chalienkids.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808014B0_chalienkids.s")
+#else
+// NONMATCHING: register numbers only for the lbu/ori/sb on 0x77 (t7/t8 vs t8/t9)
+void func_808014B0_chalienkids(Actor* arg0, s32 arg1)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(arg0->position, (f32*)mem);
+    arg0->rotation[1] = *(f32*)((u8*)mem + 0x10);
+    *(u8*)((u8*)arg0 + 0x77) |= 0x20;
+    func_80103014(arg0);
+    func_80104E78(arg0);
+    flag_setValueTrue(arg1);
+}
+#endif
 
 void func_80801520_chalienkids(Actor* arg0, s32 arg1)
 {
