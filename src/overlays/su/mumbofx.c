@@ -26,7 +26,16 @@ typedef struct {
 } Sumumbofx;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x28];
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ f32 unk24;
     /* 0x28 */ f32 unk28;
 } SumumbofxSub;
 
@@ -35,6 +44,7 @@ void func_800C8B84(s32);
 void ml_vec3i_copy(s32 *, s32 *);
 void ml_vec3f_copy(f32 *, f32 *);
 void sumumbofx_entrypoint_20(Sumumbofx *, f32);
+f32 rand_fBounded(f32, f32);
 void sumumbofx_entrypoint_13(Sumumbofx *);
 void func_800F3214(f32 *, f32 *, f32 *, f32);
 void func_800C8E84(s32, u32 *);
@@ -75,7 +85,30 @@ void sumumbofx_entrypoint_1(Actor *arg0, u32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_3.s")
+#else
+// NONMATCHING: 0.4f/0.8f/359.0f load from .rodata instead of late_rodata R_8080147C/80/84_sumumbofx
+void sumumbofx_entrypoint_3(Sumumbofx *arg0, f32 arg1) {
+    SumumbofxSub *p;
+    s32 i;
+
+    p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+    i = 0;
+    if (arg0->unk58 > 0) {
+        do {
+            p->unk24 = rand_fBounded(0.4f, 0.8f);
+            p->unk20 = rand_fBounded(0.0f, p->unk24);
+            p->unk0 = rand_fBounded(0.0f, 359.0f);
+            p->unk4 = rand_fBounded(0.0f, arg1);
+            p->unkC = rand_fBounded(8.0f, 16.0f);
+            p->unk8 = rand_fBounded(8.0f, 16.0f);
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < arg0->unk58);
+    }
+}
+#endif
 
 void sumumbofx_entrypoint_4(Sumumbofx *arg0) {
     SumumbofxSub *p;
