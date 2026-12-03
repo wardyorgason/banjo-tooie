@@ -472,7 +472,20 @@ ActorData* chquiz_entrypoint_2()
 {
     return &D_80807480_chquiz;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80803954_chquiz.s")
+void func_80803954_chquiz(Actor *arg0) {
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80103110(arg0, 0);
+        break;
+    case 2:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_800C8B84(arg0->actorData[7]);
+            arg0->actorData[7] = 0;
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808039D4_chquiz.s")
 
