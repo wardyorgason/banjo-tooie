@@ -21,6 +21,19 @@ extern void func_800BA22C(s32, s32);
 extern void func_800BA994(unkStruct800BA198 *, s16, s16, s16, s16, s16, s16);
 extern void func_8080000C_chbadjinjo(s32, f32 *, s32);
 extern void func_80801090_chbadjinjo(Actor *, s16 *);
+extern s16 D_808012E8_chbadjinjo[];
+extern s16 D_8080124C_chbadjinjo[];
+extern Vec3f D_80801330_chbadjinjo;
+extern Vec3f D_8080133C_chbadjinjo;
+extern s16 D_808012DC_chbadjinjo[];
+extern f32 func_800F2094(f32, f32);
+extern s32 func_80107070(Actor *, s32);
+extern s32 func_801015D0(Actor *);
+extern void func_800DF744(s32, s32);
+extern void func_80101074(void *);
+extern s32 func_8001210C(s32);
+extern void func_808001B0_chbadjinjo(Actor *, f32 *, f32, s32);
+extern void func_80800E28_chbadjinjo(Actor *, s32);
 ActorData* chbadjinjo_entrypoint_0()
 {
     return &D_80801288_chbadjinjo;
@@ -80,7 +93,47 @@ void func_80800358_chbadjinjo(Actor *arg0)
     ((f32 *)arg0->actorData)[6] = func_80800278_chbadjinjo();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_808003EC_chbadjinjo.s")
+#else
+// NONMATCHING: register choice, stack slots and frame size only (sp-80 vs sp-72)
+void func_808003EC_chbadjinjo(Actor *arg0)
+{
+    u8 *p;
+    Vec3f sp3C;
+    Vec3f sp2C;
+    f32 temp_f0;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (0.0f < *(f32 *)(p + 0x1C)) {
+        *(f32 *)(p + 0x1C) -= time_getDelta();
+        return;
+    }
+    *(f32 *)(p + 0x1C) = 0.5f;
+    temp_f0 = func_8010CD28(arg0);
+    if (120.0f < func_800F2094(arg0->rotation[1], temp_f0)) {
+        return;
+    }
+    if (func_8010C9B0(arg0->position, 0xFA) != 0) {
+        p = actor_getAdditionalMem(arg0, 0);
+        sp3C = D_80801330_chbadjinjo;
+        ml_vec3f_add(sp3C.f, arg0->position);
+        func_8080010C_chbadjinjo((Actor *)sp3C.f, func_8010CD28(arg0), p[0x24]);
+        func_80801090_chbadjinjo(arg0, D_808012D0_chbadjinjo);
+        arg0->unk58 = 0.5f;
+        *(f32 *)(p + 0x20) = 0.5f;
+        func_80800E28_chbadjinjo(arg0, 6);
+    } else {
+        p = actor_getAdditionalMem(arg0, 0);
+        sp2C = D_8080133C_chbadjinjo;
+        ml_vec3f_add(sp2C.f, arg0->position);
+        func_808001B0_chbadjinjo(arg0, sp2C.f, arg0->rotation[1], p[0x24]);
+        if (func_8001210C(7) != 0) {
+            func_80801090_chbadjinjo(arg0, D_808012DC_chbadjinjo);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_8080059C_chbadjinjo.s")
 
