@@ -31,7 +31,17 @@ void func_8080065C_chseaweedbaddy(Actor* arg0)
     func_80101EE4(arg0, rand_f());
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_808006A8_chseaweedbaddy.s")
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+void func_808006A8_chseaweedbaddy(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, 0);
+    func_800DF744(2, 0);
+    func_800DF744(3, 1);
+    func_800DF744(4, 0);
+    func_800DF744(5, 1);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800710_chseaweedbaddy.s")
 
