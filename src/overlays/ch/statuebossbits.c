@@ -37,6 +37,15 @@ void func_80800030_chstatuebossbits(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_808004D8_chstatuebossbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800604_chstatuebossbits.s")
+extern s32 D_80800864_chstatuebossbits;
+void func_800EC398(s32 arg0, f32* arg1);
+void func_800BBCB8(f32* arg0, f32* arg1, f32 arg2, s32 arg3, s32* arg4);
+
+void func_80800604_chstatuebossbits(s32 arg0, s32 arg1) {
+    f32 sp[3];
+
+    func_800EC398(arg1, sp);
+    func_800BBCB8(sp, sp, 1.0f, 4, &D_80800864_chstatuebossbits);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_8080064C_chstatuebossbits.s")
