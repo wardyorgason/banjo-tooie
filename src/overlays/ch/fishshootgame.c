@@ -328,82 +328,7 @@ void func_80800C78_chfishshootgame(Actor *arg0, void *arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800D48_chfishshootgame.s")
 
-#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801110_chfishshootgame.s")
-#else
-// NONMATCHING: attempt below
-s32 func_80801110_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
-{
-    FishMem8080000C_chfishshootgame *mem;
-    Actor *a;
-    f32 sp30[3];
-
-    mem = actor_getAdditionalMem(arg0, 0);
-    switch (arg1)
-    {
-        case 0x0B:
-            if (arg2 == 0)
-            {
-                _susubgame_entrypoint_5(arg0, &mem->unkB0, 3, 1, 0);
-                _subaddiedialog_entrypoint_11(arg0->unk0, 0xFF0, 0x0E, arg0->position, 0x63);
-                return 4;
-            }
-            return 3;
-        case 0x0E:
-            if (arg2 == 0)
-            {
-                mem = actor_getAdditionalMem(arg0, 0);
-                a = func_80106790(func_800D0634(0x21, 1));
-                if (a != 0)
-                {
-                    ml_vec3f_copy(sp30, a->position);
-                    if (sp30[1] < mem->unk2C)
-                    {
-                        mem->unk2C = sp30[1];
-                    }
-                    sp30[1] = mem->unk2C;
-                }
-                else
-                {
-                    ml_vec3f_copy(sp30, arg0->position);
-                }
-            }
-            else
-            {
-                func_80800A90_chfishshootgame(arg0, sp30);
-            }
-            _capod_entrypoint_19(sp30);
-            return 3;
-        case 0x2E:
-            func_8080076C_chfishshootgame(arg0, (s16)arg2, (s16)(arg2 >> 16));
-            return 1;
-        case 0x3D:
-            if (arg2 == 0)
-            {
-                func_80800B30_chfishshootgame(arg0);
-            }
-            else if (arg2 == 1)
-            {
-                func_80800AF0_chfishshootgame(arg0);
-            }
-            return 1;
-        case 0x52:
-            _gcdialogcamera_entrypoint_3((f32 *)D_808018B0_chfishshootgame, arg0->scale);
-            return 1;
-        case 0x57:
-            _susubgame_entrypoint_3(arg0, &mem->unkB0, arg2 & 0xFFFF, arg2 >> 16);
-            return 1;
-        case 0x95:
-            func_8080000C_chfishshootgame(arg0);
-            if (_glcutDll_entrypoint_20())
-            {
-                func_80102424(arg0, 8);
-            }
-            return 1;
-    }
-    return 0;
-}
-#endif
 
 extern ActorData D_80801A00_chfishshootgame;
 ActorData* chfishshootgame_entrypoint_1()
@@ -430,42 +355,7 @@ void func_808013B8_chfishshootgame(Actor *arg0)
     }
 }
 
-#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801424_chfishshootgame.s")
-#else
-// NONMATCHING: attempt below
-void func_80801424_chfishshootgame(Actor *arg0, s32 arg1)
-{
-    s32 flag;
-
-    flag = 0;
-    if (arg1 == (arg0->unk72 >> 10))
-    {
-        return;
-    }
-    switch (arg1)
-    {
-        case 1:
-            func_800BABB8(_fxairbub_entrypoint_1(arg0->position, 40.0f, arg0->unk50, 4.0f), arg0->position, 0, 1.0f, D_80801A48_chfishshootgame);
-            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801A64_chfishshootgame);
-            break;
-        case 4:
-            func_800BABB8(_fxairbub_entrypoint_1(arg0->position, 30.0f, arg0->unk50, 4.0f), arg0->position, 0, 1.0f, D_80801A48_chfishshootgame);
-            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801A6C_chfishshootgame);
-            flag = 1;
-            break;
-        case 5:
-            flag = 1;
-            _subaddiefade_entrypoint_3(arg0);
-            break;
-    }
-    func_80102424(arg0, arg1);
-    if (flag)
-    {
-        actor_disableCollision(arg0);
-    }
-}
-#endif
 
 void func_80801568_chfishshootgame(Actor *arg0)
 {
