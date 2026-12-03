@@ -51,6 +51,7 @@ extern unkD_80807DFC_GAMESELECT D_80807DE4_chgameselect[];
 extern unkD_80807DFC_GAMESELECT D_80807DE8_chgameselect[];
 
 void func_80801658_chgameselect(s32, s32);
+void func_808026C8_chgameselect(s32, s32);
 s32 func_80800D3C_chgameselect(Unk80132ED0*);
 void func_80801338_chgameselect(Actor*, s32);
 s32 func_808013C8_chgameselect(Actor*, s32);
@@ -280,7 +281,32 @@ void func_80800440_chgameselect(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080086C_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808008D0_chgameselect.s")
+#else
+// NONMATCHING: result kept in a1 instead of a3; arg0 spilled late
+typedef struct {
+    void (*unk0)(void);
+    u8 pad[0x30];
+} GameSelectTable1C;
+
+extern GameSelectTable1C D_80807DE0_chgameselect[];
+
+void func_808008D0_chgameselect(Actor* arg0)
+{
+    s32 (*fn)(void);
+    s32 ret;
+
+    ret = -1;
+    fn = D_80807DE0_chgameselect[(u32)*(u16*)((u8*)arg0 + 0x72) >> 10].unk0;
+    if (fn != NULL) {
+        ret = fn();
+    }
+    if (ret != -1) {
+        func_808026C8_chgameselect(arg0->actorData[5], ret);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800944_chgameselect.s")
