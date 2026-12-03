@@ -49,13 +49,23 @@ ActorData* chmonsterinterior_entrypoint_4()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800E0C_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080101C_chmonsterinterior.s")
+void _sumultiscore_entrypoint_12(void*, s32, s32);
+void func_8080101C_chmonsterinterior(Actor *arg0, s32 arg1)
+{
+    _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x28, arg1, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801050_chmonsterinterior.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801114_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801180_chmonsterinterior.s")
+s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+{
+    if (arg1 == 0x17F8) {
+        return ((s32 *)actor_getAdditionalMem(arg0, 0))[1] + 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808011BC_chmonsterinterior.s")
 
@@ -74,6 +84,26 @@ void func_808017E8_chmonsterinterior(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801B7C_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801C1C_chmonsterinterior.s")
+typedef struct {
+    u8 pad0[8];
+    f32 unk8;
+    u8 padC[0x1C];
+    f32 unk28;
+} MonsterInteriorTimer;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801C78_chmonsterinterior.s")
+s32 timer_reachedZero(f32*);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+
+s32 func_80801C1C_chmonsterinterior(MonsterInteriorTimer *arg0)
+{
+    s32 ret = timer_reachedZero(&arg0->unk28);
+    arg0->unk8 = func_800F12D4(arg0->unk28, 0.0f, 0.6f, 0.0f, -250.0f);
+    return ret;
+}
+
+s32 func_80801C78_chmonsterinterior(MonsterInteriorTimer *arg0)
+{
+    s32 ret = timer_reachedZero(&arg0->unk28);
+    arg0->unk8 = func_800F12D4(arg0->unk28, 0.0f, 0.6f, -250.0f, 0.0f);
+    return ret;
+}
