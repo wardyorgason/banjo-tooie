@@ -51,6 +51,8 @@ void func_800EF8BC(f32*, f32*, f32);
 void func_800EF934(f32[3], f32[3], f32);
 void ml_vec3f_add(f32[3], f32[3]);
 f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_800F1DCC(f32, f32);
+f32 func_800F1DF4(f32[3], f32[3]);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -69,7 +71,27 @@ void func_80800000_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 *arg2)
     arg2[1] += 0.5f * (p->unk0 - p->unkC);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_8080008C_ncpoddialog.s")
+#else
+// NONMATCHING: branch-likely (bc1tl) and delay-slot scheduling of the neg only
+void func_8080008C_ncpoddialog(NcPodDialog *arg0)
+{
+    f32 v;
+
+    v = func_800F1DCC(func_800F1DF4(arg0->unk28[0], arg0->unk28[1]), arg0->unk40[0][1]);
+    if (v < -90.0f) {
+        v = -v;
+    } else if (v > 90.0f) {
+        v = -v;
+    }
+    if (v > 0.0f) {
+        arg0->unk214 = 1;
+    } else {
+        arg0->unk214 = 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800128_ncpoddialog.s")
 
