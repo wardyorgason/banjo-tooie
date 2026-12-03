@@ -1,6 +1,31 @@
 #include "common.h"
 
+s32 _gccubesearch_entrypoint_13(f32*, s32);
+Prop* _gccubesearch_entrypoint_1(s32, f32[3]);
+s32 _gspropctrl_entrypoint_12(Prop*);
+s32 _gspropctrl_entrypoint_13(Prop*);
+f32 func_800EFB8C(f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800000_chstonedartgunhead.s")
+#else
+// NONMATCHING: original spills the position pointer to sp+0x24 and reloads it; ours recomputes addiu s0+4. Stack slots shifted.
+void func_80800000_chstonedartgunhead(Actor* arg0)
+{
+    f32 sp28[3];
+    Prop* prop;
+    f32* pos;
+
+    pos = arg0->position;
+    _gccubesearch_entrypoint_13(sp28, 0x122);
+    (f32)arg0->actorData[0] = func_800EFB8C(pos, sp28);
+    prop = _gccubesearch_entrypoint_1(0x122, sp28);
+    (f32)arg0->actorData[1] = (f32)_gspropctrl_entrypoint_12(prop) + 1.0f;
+    (f32)arg0->actorData[4] = (f32)_gspropctrl_entrypoint_13(prop);
+    *(u8*)((u8*)arg0 + 0x64) |= 1;
+    *(u8*)((u8*)arg0->unk0 + 0x2A) |= 0x20;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_808000A8_chstonedartgunhead.s")
 
