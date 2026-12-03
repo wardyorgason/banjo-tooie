@@ -205,7 +205,14 @@ void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802998_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802A9C_gcnewoption.s")
+void func_80802A9C_gcnewoption(OptionState* arg0) {
+	s32 i;
+
+	for (i = 0; i < arg0->unk2; i++) {
+		*(s8*)((u8*)arg0 + 0x94 + i) = -1;
+	}
+	arg0->unk24 = 0xFF;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_35.s")
 
