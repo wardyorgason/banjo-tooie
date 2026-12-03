@@ -132,6 +132,7 @@ extern f32 D_8080A660_bsfirstp[][5];
 
 /* ds7 unit prototypes */
 void _bainvisible_entrypoint_7(PlayerState*, s32, f32, f32, f32);
+f32 func_808052C8_bsfirstp(f32*, f32, f32, f32);
 
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
@@ -2004,7 +2005,36 @@ f32 func_80806170_bsfirstp(PlayerState* self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080633C_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080649C_bsfirstp.s")
+#else
+// NONMATCHING: p=temp+0x1CC is folded into the addressing (one addiu fewer, no spill of p) and
+// 0.033333335f comes from .rodata instead of R_8080A550_bsfirstp (earlier float users still pragma)
+void func_8080649C_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    f32* p;
+    f32* q;
+    f32 d;
+    f32 sp4C;
+    f32 sp48;
+    f32 sp30[3];
+    f32 sp24[3];
+
+    temp = self->firstp;
+    d = func_800D9004() - 0.033333335f;
+    p = (f32*)((u8*)temp + 0x1CC);
+    q = p + 2;
+    sp4C = func_808052C8_bsfirstp(q, p[0], p[1], 0.033333335f);
+    sp48 = func_808052C8_bsfirstp(q, p[0], p[1], d);
+    func_808052A4_bsfirstp(&sp48, q + 1);
+    func_800EFCD8(sp30, yaw_get(self) - 90.0f, sp4C + sp48);
+    sp30[1] = 0.0f;
+    func_8009BC08(self, sp24);
+    ml_vec3f_add(sp24, sp30);
+    func_8009B98C(self, sp24);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806588_bsfirstp.s")
 
