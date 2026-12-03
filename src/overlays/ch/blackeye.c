@@ -1,6 +1,23 @@
 #include "common.h"
 #include "core2/1EB3750.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5980.h"
+#include "core2/1E9A960.h"
+#include "core2/1EA9160.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EC8070.h"
+#include "core2/1E8DFA0.h"
+#include "core2/1E93440.h"
+#include "core2/1EB57A0.h"
+#include "core2/1EAAD80.h"
+#include "core2/1EB5E70.h"
+#include "core2/1ED4E30.h"
+#include "core2/1EDAEA0.h"
+#include "core2/1ED8C80.h"
 #include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
+#include "su/expression.h"
+#include "gc/dialogcamera.h"
 
 extern s32 D_80800E10_chblackeye[];
 extern s32 D_80800E20_chblackeye[];
@@ -25,7 +42,25 @@ void func_80800000_chblackeye(Actor* arg0, s32* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080003C_chblackeye.s")
+void func_8080003C_chblackeye(Actor* arg0)
+{
+    f32 delta;
+
+    delta = time_getDelta();
+    if (0.0f < *(f32*)&arg0->actorData[3]) {
+        *(f32*)&arg0->actorData[3] -= delta;
+    } else {
+        func_800C4B7C(D_80800EA0_chblackeye[rand_iBounded(0, 5)]);
+        func_80800000_chblackeye(arg0, D_80800E68_chblackeye);
+        *(f32*)&arg0->actorData[3] = rand_fBounded(2.5f, 5.0f);
+    }
+    if (0.0f < *(f32*)&arg0->actorData[7]) {
+        *(f32*)&arg0->actorData[7] -= delta;
+    } else {
+        func_80800000_chblackeye(arg0, D_80800E80_chblackeye);
+        *(f32*)&arg0->actorData[7] = rand_fBounded(2.5f, 5.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800128_chblackeye.s")
 
