@@ -6,6 +6,21 @@
 void func_800ADFE0(s16);
 void* func_800B26F0(void*);
 
+s32 func_808002FC_chexploder(Actor*);
+void func_80800154_chexploder(Actor*, s32);
+s32 func_808000C0_chexploder(Actor*, s32, s32);
+void chexploder_entrypoint_9(Actor*, s32, s32);
+void func_80800A18_chexploder(Actor*);
+void func_808010E0_chexploder(Actor*, Actor*, s32);
+void _chexploder_entrypoint_1();
+void _chexploder_entrypoint_2();
+void func_80101FDC(Actor*, u32);
+void func_801018A4();
+s32 func_800E1610(s32, f32, f32, f32*);
+s32 actor_disableCollision(Actor*);
+void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+void _chbaddiesetup_entrypoint_6(s32*, s32, s32, s32, s32, u32, Unk80132ED0*);
+
 extern ActorData D_80801AE0_chexploder;
 ActorData* chexploder_entrypoint_0()
 {
@@ -14,7 +29,16 @@ ActorData* chexploder_entrypoint_0()
 void func_8080000C_chexploder(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800014_chexploder.s")
+void func_80800014_chexploder(Actor* arg0)
+{
+    if (arg0->unk70_10 == 1) {
+        if (func_808002FC_chexploder(arg0) == 0) {
+            func_80101FDC(arg0, 2);
+            _subaddiefade_entrypoint_3(arg0);
+            func_8010A800(arg0, 2);
+        }
+    }
+}
 
 void func_80800078_chexploder(Actor* arg0)
 {
@@ -34,7 +58,30 @@ void func_80800078_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800834_chexploder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800A18_chexploder.s")
+#else
+// NONMATCHING: instruction order only (sb/li t4 stores vs float setup); same instructions
+void func_80800A18_chexploder(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(s16*)(mem + 0x0) = 0x320;
+    *(s16*)(mem + 0x2) = 0x3E8;
+    *(s16*)(mem + 0x4) = 0xC8;
+    *(s16*)(mem + 0x6) = 0x12C;
+    *(s16*)(mem + 0x8) = -0x41A;
+    *(s16*)(mem + 0xA) = -0x3B6;
+    *(s16*)(mem + 0x10) = 4;
+    *(u8*)(mem + 0x18) = 0;
+    *(u8*)(mem + 0x12) = 0;
+    *(u8*)(mem + 0x13) = 0;
+    *(s16*)(mem + 0xC) = arg0->scale * 30.0f;
+    *(f32*)(mem + 0x58) = 1.0f;
+    chexploder_entrypoint_9(arg0, 1, 0);
+    chexploder_entrypoint_9(arg0, 2, 1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800AC8_chexploder.s")
 
@@ -42,7 +89,21 @@ void func_80800078_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800F74_chexploder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808010E0_chexploder.s")
+void func_808010E0_chexploder(Actor* arg0, Actor* arg1, s32 arg2)
+{
+    if (arg2 & 2) {
+        func_800E1610(0, 30.0f, 0.9f, arg0->position);
+    }
+    if (arg2 & 1) {
+        func_80018820(0, 3.0f, 0.25f);
+    }
+    if (arg1 != NULL && (arg2 & 8)) {
+        actor_mark_delete(arg1);
+    }
+    if (arg2 & 0x40) {
+        *(u8*)((u8*)arg0 + 0x65) &= ~1;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80801188_chexploder.s")
@@ -61,7 +122,22 @@ void func_80801188_chexploder(Actor* arg0, u8* arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_3.s")
+void chexploder_entrypoint_3(Actor* arg0, f32* arg1, u32 arg2)
+{
+    f32 sp24[3];
+
+    if (arg1 != NULL) {
+        ml_vec3f_copy(sp24, arg1);
+    } else {
+        func_80103DFC(arg0, sp24);
+    }
+    if (arg2 & 4) {
+        actor_disableCollision(arg0);
+    }
+    _chbaddiesetup_entrypoint_5((s32)_chexploder_entrypoint_1, (s32)arg0->unk0,
+                                *(s32*)&sp24[0], *(s32*)&sp24[1],
+                                *(s32*)&sp24[2], arg2);
+}
 
 void chexploder_entrypoint_3(Actor*, f32*, u32);
 
@@ -99,13 +175,80 @@ void chexploder_entrypoint_8(Actor* arg0, f32 arg1, f32 arg2)
     *(s16*)(mem + 0x6) = arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_9.s")
+void chexploder_entrypoint_9(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
 
+    *(u8*)(mem + arg1 + 0x18) = arg2;
+    if (*(u8*)(mem + 0x18) < arg1) {
+        *(u8*)(mem + 0x18) = arg1;
+    }
+}
+
+typedef struct {
+    /* 0x00 */ u8 pad00[0x36];
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 pad37[2];
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 pad3A[2];
+} ExploderEntry; /* size 0x3C */
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_10.s")
+#else
+// NONMATCHING: register names and one base register only (s0 vs v0 at `lh v1,0(s0)`)
+void chexploder_entrypoint_10(Actor* arg0, s16* arg1)
+{
+    u8* mem0 = actor_getAdditionalMem(arg0, 0);
+    ExploderEntry* entry = actor_getAdditionalMem(arg0, 1);
+    s16* p;
+    s32 i;
+    s32 found;
 
+    for (i = 0; i < *(s16*)(mem0 + 0xE); i++) {
+        found = 0;
+        p = arg1;
+        for (; *p != -1; p++) {
+            if (entry->unk39 == *p) {
+                found = 1;
+                break;
+            }
+        }
+        entry->unk36 = ((found << 6) & 0x40) | (entry->unk36 & 0xFFBF);
+        entry++;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_11.s")
+#else
+// NONMATCHING: one base register only (`lh v1,0(s0)` vs `lh v1,0(v0)`)
+void chexploder_entrypoint_11(Actor* arg0, s16* arg1)
+{
+    u8* mem0 = actor_getAdditionalMem(arg0, 0);
+    ExploderEntry* entry = actor_getAdditionalMem(arg0, 1);
+    s16* p;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_12.s")
+    for (i = 0; i < *(s16*)(mem0 + 0xE); i++) {
+        for (p = arg1; *p != -1; p++) {
+            if (entry->unk39 == *p) {
+                entry->unk36 &= 0xFFBF;
+                break;
+            }
+        }
+        entry++;
+    }
+}
+#endif
+
+void chexploder_entrypoint_12(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    *(s16*)(mem + 0xC) = arg0->scale * (f32)arg1;
+}
 
 void chexploder_entrypoint_13(Actor* arg0, s32 arg1)
 {
