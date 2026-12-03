@@ -138,7 +138,34 @@ s32 func_8080055C_chdinofoot(Actor* arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808005C4_chdinofoot.s")
+void func_800EFE50(f32 *, f32 *, f32 *, f32);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+f32 time_getDelta(void);
+void ml_vec3f_set_length(f32 *, f32);
+
+void func_808005C4_chdinofoot(Actor *arg0)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    if (arg0->unk64_20) {
+        return;
+    }
+    if (_glcutDll_entrypoint_20()) {
+        return;
+    }
+    character_getCoords(character_getActiveIndex(), sp38);
+    sp38[1] = -200.0f;
+    func_800EFE50(sp2C, (f32 *)&arg0->actorData, sp38, 0.5f);
+    if (ml_vec3f_distance_sq(arg0->position, sp2C) > 10000.0f) {
+        ml_getdiff_vec3f(sp44, sp2C, arg0->position);
+        ml_vec3f_set_length(sp44, time_getDelta() * 500.0f);
+        arg0->position[0] += sp44[0];
+        arg0->position[2] += sp44[2];
+    }
+}
 
 void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 void _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
