@@ -58,7 +58,14 @@ s32 func_808004AC_chgoldfish(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_808005F0_chgoldfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800924_chgoldfish.s")
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+extern s32 D_80800D4C_chgoldfish;
+
+void func_80800924_chgoldfish(Actor* arg0)
+{
+	func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800D4C_chgoldfish);
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800964_chgoldfish.s")
 
