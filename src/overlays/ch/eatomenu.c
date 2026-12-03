@@ -14,6 +14,14 @@ void func_808007B8_chcheatomenu(Actor*);
 void func_80101FDC(Actor*, u32);
 void func_80090708(s32);
 s32 _subaddiedialog_entrypoint_2(f32*, u32, u32, u32);
+void func_80800428_chcheatomenu(Actor*, OptionState*);
+void func_80800194_chcheatomenu(Actor*, void*, s32, s32);
+s32 func_800D3DD0(s32);
+s32 func_800D3E14(s32);
+u16 func_800D3FC0(s32);
+s32 cheat_isActive(u32);
+void _gcnewoption_entrypoint_22(OptionState*, s32);
+void func_8080052C_chcheatomenu(Actor*, void*, s32, s32);
 
 extern ActorData D_8080089C_chcheatomenu;
 ActorData* chcheatomenu_entrypoint_0()
@@ -84,13 +92,28 @@ void func_80800364_chcheatomenu(Actor *arg0, OptionState *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800428_chcheatomenu.s")
+void func_80800428_chcheatomenu(Actor *arg0, OptionState *arg1) {
+    s32 var_s0;
+    s32 i;
 
-void func_80800428_chcheatomenu(Actor *);
-void func_80800194_chcheatomenu(Actor *, void *, s32, s32);
-void func_80101FDC(Actor*, u32);
-s32 func_800D3DD0(s32);
-s32 func_800D3E14(s32);
+    var_s0 = 0;
+    for (i = 1; i < 0xD; i++) {
+        _gcnewoption_entrypoint_31(arg1, var_s0, func_800D3FC0(i));
+        if (func_800D3E14(i) != 0) {
+            if (cheat_isActive(i) != 0) {
+                _gcnewoption_entrypoint_21(arg1, var_s0);
+            } else {
+                _gcnewoption_entrypoint_22(arg1, var_s0);
+            }
+            func_80800194_chcheatomenu(arg0, arg1, var_s0, 0);
+            var_s0++;
+        } else if (func_800D3DD0(i) != 0) {
+            _gcnewoption_entrypoint_23(arg1, var_s0);
+            func_80800194_chcheatomenu(arg0, arg1, var_s0, 0);
+            var_s0++;
+        }
+    }
+}
 
 void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
     switch (arg3) {
@@ -98,7 +121,7 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
             func_80800194_chcheatomenu(arg0, arg1, arg2, 1);
             break;
         case 0:
-            func_80800428_chcheatomenu(arg0);
+            func_80800428_chcheatomenu(arg0, (OptionState*)arg1);
             break;
         case 2:
             func_80101FDC(arg0, 5);
