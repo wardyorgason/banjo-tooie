@@ -3,6 +3,8 @@
 #include "core2/1E93440.h"
 #include "core2/1EB2840.h"
 #include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECE0B0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EE06E0.h"
@@ -53,7 +55,43 @@ s32 func_80800000_chfactorydrums(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_80800130_chfactorydrums.s")
+#else
+// NONMATCHING: register allocation only (s6/s7/s8 and the sp+88/100/112 base regs differ).
+s32 func_80800130_chfactorydrums(Actor *arg0)
+{
+    Actor *sp88[10];
+    f32 sp70[3];
+    f32 sp64[3];
+    f32 sp58[3];
+    s32 n;
+    s32 i;
+    s32 ret;
+
+    ret = 1;
+    n = _subaddiefind_entrypoint_4(0x3F0, sp88, 10);
+    for (i = 0; i < n; i++) {
+        if (sp88[i]->unk70_10 == 3 || sp88[i]->unk70_10 == 5) {
+            if (arg0 == sp88[i]) {
+                continue;
+            }
+            character_getCoords(character_getActiveIndex(), sp70);
+            ml_vec3f_copy(sp58, sp88[i]->position);
+            ml_vec3f_copy(sp64, arg0->position);
+            ml_vec3f_subtract(sp58, sp70);
+            ml_vec3f_subtract(sp64, sp70);
+            ml_vec3f_normalizeMagnitude(sp58);
+            ml_vec3f_normalizeMagnitude(sp64);
+            ret = ret && (sp58[0] * sp64[0] + sp58[1] * sp64[1] + sp58[2] * sp64[2]) <= 0.0f;
+            if (!ret) {
+                return 0;
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 void func_808002B8_chfactorydrums(Actor *arg0)
 {
