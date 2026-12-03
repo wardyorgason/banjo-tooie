@@ -10,16 +10,77 @@ ActorData* changlerboss_entrypoint_1()
 {
     return &D_80802EFC_changlerboss;
 }
+
+extern Actor *func_801084B0(s32, Actor **);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern Actor *func_80106790(Unk80132ED0 *);
+extern void _subaddieDll_entrypoint_0(Actor *);
+extern void func_8010A800(Actor *, s32);
+extern s32 actor_disableCollision(Actor *);
+extern void func_80102FDC(Actor *, f32);
+extern s32 _glcutDll_entrypoint_20();
+extern void func_80102424(Actor *, s32);
+extern s32 flag_getValue(s32);
+extern s16 D_80802F8C_changlerboss[];
+extern s16 D_80803054_changlerboss[];
+extern u32 D_80802FF8_changlerboss[];
+extern void func_800DF744(s32, s32);
+extern s32 func_801015D0(Actor *);
+extern void func_800DF660(s32, s32, s32, s32);
+extern s32 func_80100AC4(s32);
+extern void func_800DF720(s32);
+extern f32 func_800F15F8(f32, f32, f32);
+extern f32 time_getDelta(void);
+extern s32 func_8010B990(Actor *, s32);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern void character_getCoords(s32, f32 *);
+extern void func_800F18FC(f32 *, f32 *, f32 *);
+extern f32 func_800F1FF0(f32, f32, f32, f32, f32);
+extern s32 func_80102CF4(Actor *, f32);
+extern void func_800FFA88(Unk80132ED0 *);
+extern s32 func_8010114C(Unk80132ED0 *, s32, s32);
+extern Unk80132ED0 *func_800D10D4(s32, s32, f32 *, s32, Unk80132ED0 *);
+extern s32 func_801022E4(Actor *);
+extern s32 func_80102320(Actor *, f32, f32);
+extern int rand_percentChance(f32);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+extern s32 func_80101E14(Actor *, f32);
+extern void func_808015F4_changlerboss(Actor *, s32, s32);
+extern void func_80802430_changlerboss(Actor *);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800018_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808002E0_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800B7C_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800F14_changlerboss.s")
+#else
+// NONMATCHING: only stack slots differ (val at 40(sp) vs 44(sp), mem at 52(sp) vs 48(sp)); same frame and instructions
+void func_80800F14_changlerboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    u8 *p;
+    s32 i;
+    s32 val;
 
-extern void* actor_getAdditionalMem(Actor*, u32);
-extern Actor *func_80106790(Unk80132ED0 *);
+    mem = actor_getAdditionalMem(arg0, 0);
+    val = 0;
+    for (i = 1; i < 0x1B; i++) {
+        func_800DF744(i, mem[i]);
+    }
+    func_801015D0(arg0);
+    if (*(Unk80132ED0 **)(mem + 0x9C) != 0) {
+        p = (u8 *)func_80106790(*(Unk80132ED0 **)(mem + 0x9C));
+        if (*(u16 *)(p + 0x64) & 1) {
+            val = *(s32 *)(p + 0x54);
+        }
+    }
+    func_800DF660(4, (val & 0xFFFF) | 0x30000, 0, *(u8 *)((u8 *)arg0 + 0x9B));
+    func_800DF720(func_80100AC4(*(s16 *)((u8 *)arg0 + 0x60)));
+}
+#endif
+
 extern void func_80101870(Actor *, void *);
 extern void func_801018A4();
 extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
@@ -77,13 +138,36 @@ void func_808018E8_changlerboss(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801948_changlerboss.s")
+#else
+// NONMATCHING: 160000.0f loads from .rodata not R_80802D5C, ret in $v1 not $v0, bc1tl/bc1fl vs bc1f
+s32 func_80801948_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 dist;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32 *)((u8 *)arg0 + 0x24) = func_800F15F8(*(f32 *)((u8 *)arg0 + 0x24),
+        *(f32 *)(mem + 0x98), time_getDelta() * 600.0f);
+    func_8010B990(arg0, 6);
+    idx = *(s16 *)(mem + 0x90);
+    dist = ml_vec3f_distance_sq(arg0->position, (f32 *)(mem + 0xA4 + idx * 24));
+    if (!(dist < 160000.0f)) {
+        return 0;
+    }
+    if (mem[0x12F] != 0) {
+        mem[0x12F] = 0;
+        *(f32 *)(mem + 0x98) = 400.0f;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801A10_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801AF0_changlerboss.s")
-
-extern f32 time_getDelta(void);
 
 void func_80801BC8_changlerboss(Actor *arg0)
 {
@@ -142,9 +226,39 @@ void func_80801CD8_changlerboss(Actor *arg0)
         func_80108B04(arg0, 2);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801D0C_changlerboss.s")
+void func_80801D0C_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    Actor *spawn;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801DA0_changlerboss.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    spawn = func_801084B0(0x298, &arg0);
+    spawn->unk3C = arg0->unk0;
+    *(Unk80132ED0 **)(mem + 0xA0) = spawn->unk0;
+    _subaddieDll_entrypoint_0(spawn);
+    func_8010A800(spawn, 2);
+    actor_disableCollision(spawn);
+    *(u8 *)((u8 *)spawn + 0x65) &= 0xFFFE;
+    _subaddieskeleton_entrypoint_2(arg0->unk0, 0xB, (f32 *)((u8 *)spawn + 4));
+}
+
+Actor *func_80801DA0_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    Actor *spawn;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    spawn = func_801084B0(0x45E, &arg0);
+    func_80102FDC(spawn, arg0->scale);
+    spawn->unk3C = arg0->unk0;
+    *(Unk80132ED0 **)(mem + 0x9C) = spawn->unk0;
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(spawn, 2);
+    } else if (flag_getValue(0x1AF) != 0) {
+        func_80102424(spawn, 3);
+    }
+    return arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801E3C_changlerboss.s")
 
@@ -230,7 +344,23 @@ s32 func_808025AC_changlerboss(Actor *arg0)
     }
     return ret;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808025EC_changlerboss.s")
+#else
+// NONMATCHING: only the spill slot of `mem` differs (52(sp) vs 48(sp)); same frame size and instructions
+void func_808025EC_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 6; i++) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, D_80803054_changlerboss[i],
+            (f32 *)(mem + 0x3C + i * 12));
+    }
+    _subaddieskeleton_entrypoint_2(arg0->unk0, 0xC, (f32 *)(mem + 0x84));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802680_changlerboss.s")
 
