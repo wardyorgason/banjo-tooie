@@ -293,7 +293,26 @@ f32 func_800CAA1C(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAB70.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CACEC.s")
+s32 func_800CACEC(f32 *arg0, f32 *arg1, f32 arg2)
+{
+    f32 sp3C[3];
+    f32 *p;
+    s32 i;
+
+    sp3C[0] = arg1[0] - arg0[0];
+    sp3C[1] = arg1[1] - arg0[1];
+    sp3C[2] = arg1[2] - arg0[2];
+    i = 0;
+    p = arg0 + 9;
+    do {
+        if (arg2 <= ml_vec3f_dot_product(sp3C, p)) {
+            return 0;
+        }
+        i += 0x10;
+        p += 4;
+    } while (i != 0x40);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAD9C.s")
 
