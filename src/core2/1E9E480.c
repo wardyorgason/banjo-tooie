@@ -24,7 +24,37 @@ void func_800C5094(s32, f32);
 void func_800C54CC(s32, f32, f32);
 void func_800C524C(s32, s32);
 
+extern f32 D_80125890;
+
+f32* func_800A8984(s32);
+s32 func_800A89A0(s32);
+s32 func_800A8AD4(s32);
+f32 func_80015D14(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4B90.s")
+#else
+// NONMATCHING: spill slot/frame 8 bytes smaller, $f0 vs spilled temp, operand order
+void func_800C4B90(s32 arg0, f32 arg1, f32 arg2)
+{
+    f32* p = func_800A8984(arg0);
+    f32 r;
+    s32 t;
+
+    if (func_800A89A0(arg0) == 0)
+    {
+        return;
+    }
+    if (p == 0)
+    {
+        return;
+    }
+    t = func_800A8AD4(arg0);
+    r = func_80015D14(t);
+    D_8012A9A0.unk7C += arg1 * r / 40.0f;
+    D_8012A9A0.unk78 += arg2 * r / D_80125890;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4C34.s")
 
