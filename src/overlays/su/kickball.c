@@ -147,7 +147,26 @@ void sukickball_entrypoint_16(s32 arg0, f32* arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_17.s")
+#else
+// NONMATCHING: local float array is 4 bytes off (s1 = sp+0x30, original sp+0x2C)
+void sukickball_entrypoint_17(Actor* arg0)
+{
+    s32 i;
+    f32 vec[4];
+
+    if (*(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x39) == 3) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if (sukickball_entrypoint_6(arg0, i)) {
+            sukickball_entrypoint_16(i, vec);
+            func_800F8294(i, vec);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_18.s")
 
