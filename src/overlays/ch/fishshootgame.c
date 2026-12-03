@@ -63,7 +63,25 @@ void func_80800AF0_chfishshootgame(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800B30_chfishshootgame.s")
 
+extern s16 D_808019A8_chfishshootgame[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800C24_chfishshootgame.s")
+#else
+// NONMATCHING: actor pointer reloaded into t7 instead of v1
+s32 func_80800C24_chfishshootgame(Actor *arg0)
+{
+    u8 var;
+
+    var = arg0->unk5F;
+    if (var == 0)
+    {
+        var = func_800C4350(0, 0, D_808019A8_chfishshootgame);
+        arg0->unk5F = var;
+    }
+    return func_800C4350(var, 0, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800C78_chfishshootgame.s")
 
