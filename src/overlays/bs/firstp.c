@@ -2736,7 +2736,40 @@ void func_80808C48_bsfirstp(PlayerState* self)
     func_8008B304(func_8008D04C(self));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808CAC_bsfirstp.s")
+#else
+// NONMATCHING: register names, beqzl vs beqz, and load/li scheduling only
+void func_80808CAC_bsfirstp(PlayerState* self, s32 arg1)
+{
+    u8* base;
+    FpAnimEntry* entry;
+    s32 idx;
+
+    base = (u8*)func_808024DC_bsfirstp();
+    idx = self->unk160.word;
+    self->unk160.word = idx + 1;
+    entry = (FpAnimEntry*)(base + idx * 8);
+    if (arg1 != 0) {
+        func_80800424_bsfirstp(self, entry->asset, entry->speed);
+    } else {
+        func_808003B4_bsfirstp(self, entry->asset, entry->speed);
+    }
+    self->unk15C.word = 2;
+    if (entry->pad2 & 1) {
+        func_808001FC_bsfirstp(self);
+        self->unk15C.word = 0;
+    }
+    if (entry->pad2 & 2) {
+        self->unk15C.word = 1;
+        self->unk16C = entry->speed;
+    }
+    entry++;
+    if (entry->asset == 0) {
+        self->unk160.word = entry->pad2;
+    }
+}
+#endif
 
 void func_80808D80_bsfirstp(PlayerState* arg0)
 {
