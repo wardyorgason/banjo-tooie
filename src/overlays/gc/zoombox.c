@@ -482,7 +482,51 @@ void gczoombox_entrypoint_25(ZoomboxStruct* arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    u8 pad0[0x1AE];
+    s16 unk1AE;
+    s16 unk1B0;
+    s16 unk1B2;
+    u8 pad1B4[0x28];
+    f32 unk1DC;
+    f32 unk1E0;
+    u8 unk1E4;
+    u8 unk1E5;
+    u8 unk1E6;
+    u8 unk1E7;
+    f32 unk1E8;
+    f32 unk1EC;
+    f32 unk1F0;
+    f32 unk1F4;
+} ZoomboxLocalC;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_26.s")
+#else
+// NONMATCHING: same loads/stores/arith; only scratch-register colouring (t6/t4/t5 vs t7/t5/t6)
+// and the clear is spelled `andi 0xFF7F` by the original, `andi 0x7F` by mine (same result on a byte)
+void gczoombox_entrypoint_26(ZoomboxStruct* arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    ZoomboxLocalC* p = (ZoomboxLocalC*)arg0;
+
+    if (arg0 != NULL) {
+        if ((p->unk1E4 & 1) != 0) {
+            p->unk1B2 = 0x130 - arg1;
+            p->unk1AE = 0x1BC - arg1;
+        } else {
+            p->unk1B2 = arg1;
+            p->unk1AE = arg1 - 0x8C;
+        }
+        p->unk1DC = arg2;
+        p->unk1F4 = arg3;
+        if (arg4 != 0) {
+            p->unk1E6 |= 0x80;
+        } else {
+            p->unk1E6 &= 0x7F;
+        }
+    }
+}
+#endif
 
 void gczoombox_entrypoint_27(ZoomboxStruct* arg0, s16* arg1)
 {
