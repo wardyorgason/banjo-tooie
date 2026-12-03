@@ -19,6 +19,7 @@ extern s32 D_80802834_chaliendad;
 extern s32 D_80802824_chaliendad;
 extern s32 D_808025C0_chaliendad;
 extern s32 D_808025E4_chaliendad;
+extern s32 D_808025D8_chaliendad;
 
 void func_80801E80_chaliendad(Actor*);
 void func_80801C9C_chaliendad(Actor*, s32, s32);
@@ -321,7 +322,44 @@ void func_80801F98_chaliendad(Actor* arg0)
     func_80802284_chaliendad(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802058_chaliendad.s")
+#else
+// NONMATCHING: frame size 56 vs 48 and the two timer spill slots 8 bytes lower (52/44 vs 44/40)
+void func_80802058_chaliendad(Actor* arg0)
+{
+    s32 r5;
+    s32 r7;
+
+    func_80802218_chaliendad(arg0);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 5:
+        r5 = timer_reachedZero(&arg0->unk58);
+        func_800EFE50(arg0->position, (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x18),
+            func_800F12D4(arg0->unk58, 0.0f, 6.0f, 1.0f, 0.0f));
+        if (r5)
+        {
+            event_sendToActorsOfType(0x45A, 0x31, (*(u32*)((u8*)arg0 + 0x6C) << 11) >> 20);
+            func_80102424(arg0, 6);
+        }
+        break;
+    case 6:
+        break;
+    case 7:
+        r7 = timer_reachedZero(&arg0->unk58);
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 300.0f;
+        *(f32*)((u8*)arg0 + 8) += *(f32*)((u8*)arg0 + 0x24) * time_getDelta();
+        if (r7)
+        {
+            event_sendToActorsOfType(0x45A, 0x2C, 0);
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    func_80802284_chaliendad(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802188_chaliendad.s")
