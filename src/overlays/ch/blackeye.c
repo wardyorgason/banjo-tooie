@@ -115,7 +115,17 @@ void func_80800314_chblackeye(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_808003C0_chblackeye.s")
+void func_808003C0_chblackeye(Actor* arg0)
+{
+    arg0->unk64_20 = 1;
+    arg0->unk64_19 = collectable_isCollected(0x19, 7);
+    if (arg0->unk64_19 == 0)
+    {
+        func_80800314_chblackeye(arg0, 1);
+        return;
+    }
+    func_80800314_chblackeye(arg0, 3);
+}
 
 void func_80800444_chblackeye(Actor* arg0) 
 {
