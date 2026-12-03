@@ -34,7 +34,24 @@ void chbadshad_entrypoint_1(Actor* arg0, f32* arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_3.s")
+extern void chbadshad_entrypoint_1(Actor*, f32*, f32);
+extern void chbadshad_entrypoint_2(Actor*, s32, f32, f32*);
+void chbadshad_entrypoint_3(Actor* arg0, f32* arg1, s32 arg2, f32 arg3, s16* arg4)
+{
+    s32 state;
+
+    if (*arg4 != -1) {
+        state = arg0->unk70_10;
+        do {
+            if (state == *arg4) {
+                chbadshad_entrypoint_2(arg0, arg2, arg3, NULL);
+                return;
+            }
+            arg4++;
+        } while (*arg4 != -1);
+    }
+    chbadshad_entrypoint_1(arg0, arg1, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_4.s")
 
