@@ -124,7 +124,32 @@ void func_800ECEEC(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED424.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED79C.s")
+typedef struct {
+    u8 pad00[0x84];
+    f32 unk84;
+    u8 pad88[0xC];
+    f32 unk94;
+    f32 unk98;
+    f32 unk9C;
+} unkStruct800ED79C;
+
+void func_800ED79C(s32 arg0, unkStruct800ECD60_var1 *arg1, u8 *arg2, s32 arg3, unkStruct800ED79C *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 r;
+    s32 val;
+
+    r = arg4->unk98 / arg4->unk9C;
+    val = (arg4->unk94 - arg4->unk84) * r + arg4->unk84;
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+
+    if (arg1 < end) {
+        do {
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2 += 0x10;
+            arg2[-1] = val;
+        } while (arg1 < end);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED7F8.s")
 
