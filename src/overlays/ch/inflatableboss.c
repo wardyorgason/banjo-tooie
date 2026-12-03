@@ -21,6 +21,9 @@ void func_80801EA0_chinflatableboss(Actor *arg0);
 void _subaddieDll_entrypoint_12(u8 *, s16 *);
 extern s16 D_80802D80_chinflatableboss[];
 void func_80800F84_chinflatableboss(Actor *arg0, s32 arg1);
+s32 func_800AE0B8(void *);
+s32 func_800B0D80(void *, s32, f32 *, f32 *, f32, s32, s32, f32 *, f32 *);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -299,7 +302,29 @@ void func_808024BC_chinflatableboss(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802590_chinflatableboss.s")
+#else
+// NONMATCHING: stack slot offsets only (frame size and instruction order match)
+s32 func_80802590_chinflatableboss(Actor *arg0, f32 *arg1, s32 arg2)
+{
+    void *b;
+    f32 sp48;
+    f32 sp4C[3];
+
+    if (func_800AE0B8(func_801040A8(arg0)) == 0) {
+        ml_vec3f_copy(arg1, arg0->position);
+        return 0;
+    }
+    b = func_801039E4(arg0->unk0);
+    ml_vec3f_assign_value(sp4C, 0.0f, *(f32 *)((u8 *)arg0 + 0x48), 0.0f);
+    if (func_800B0D80(func_800B2824(b), arg2, arg0->position, sp4C, *(f32 *)((u8 *)arg0 + 0x38), 0, func_801040A8(arg0), arg1, &sp48) == 0) {
+        ml_vec3f_copy(arg1, arg0->position);
+        return 0;
+    }
+    return (s32)sp48;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080267C_chinflatableboss.s")
 
