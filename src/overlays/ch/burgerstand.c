@@ -10,6 +10,7 @@
 #include "su/baddiefind.h"
 #include "su/baddiefade.h"
 #include "su/baddiedialog.h"
+#include "su/baddieaudioquick.h"
 #include "su/expression.h"
 #include "core2/1EC3810.h"
 #include "ch/doormake.h"
@@ -30,6 +31,15 @@ typedef struct {
 
 extern f32 D_80800E14_chburgerstand[];
 extern f32 D_80800BC0_chburgerstand[];
+extern u32 D_80800D7C_chburgerstand;
+extern u32 D_80800D88_chburgerstand;
+extern u32 D_80800D94_chburgerstand;
+extern u32 D_80800D60_chburgerstand;
+extern u32 D_80800D6C_chburgerstand;
+extern u32 D_80800DA0_chburgerstand;
+extern u32 D_80800DAC_chburgerstand;
+extern u32 D_80800DB8_chburgerstand;
+extern u32 D_80800DCC_chburgerstand;
 
 extern ActorData D_80800C28_chburgerstand;
 ActorData* chburgerstand_entrypoint_0()
@@ -81,7 +91,18 @@ void func_80800284_chburgerstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808002A4_chburgerstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808004DC_chburgerstand.s")
+void func_808004DC_chburgerstand(Actor* arg0)
+{
+    f32* pos;
+
+    pos = arg0->position;
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800D7C_chburgerstand, 0.02f);
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800D88_chburgerstand, 0.04f);
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800D94_chburgerstand, 0.11f);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800D60_chburgerstand, &D_80800DAC_chburgerstand);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800D6C_chburgerstand, &D_80800DB8_chburgerstand);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800DA0_chburgerstand, &D_80800DCC_chburgerstand);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808005AC_chburgerstand.s")
 
