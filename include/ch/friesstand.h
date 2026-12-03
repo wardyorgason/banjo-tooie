@@ -6,6 +6,8 @@
 #include "su/baddieaudioquick.h"
 #include "su/baddiedialog.h"
 #include "core2/1E691A0.h"
+#include "core2/1ED8C80.h"
+#include "su/expression.h"
 
 void func_80800970_chfriesstand(Actor* arg0);
 

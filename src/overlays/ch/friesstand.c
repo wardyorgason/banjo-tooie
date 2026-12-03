@@ -43,7 +43,18 @@ void func_808005F0_chfriesstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808006D4_chfriesstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800904_chfriesstand.s")
+void func_80800904_chfriesstand(Actor* arg0)
+{
+    void* mem;
+
+    if (actor_getAdditionalMem(arg0, 1) == 0) {
+        _suexpression_entrypoint_7(arg0, 1, 0x51);
+        mem = actor_getAdditionalMem(arg0, 1);
+        _suexpression_entrypoint_12(mem, 50.0f, 20.0f);
+        mem = actor_getAdditionalMem(arg0, 1);
+        _suexpression_entrypoint_17(mem, 0x3E8);
+    }
+}
 
 void func_80800970_chfriesstand(Actor* arg0) 
 {
