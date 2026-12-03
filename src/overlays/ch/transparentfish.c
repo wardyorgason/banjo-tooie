@@ -14,6 +14,7 @@ void func_80102BAC(Actor*, f32, f32, f32);
 s32 func_8010BA80(Actor*, s32, s32);
 s32 _subaddiesect_entrypoint_1(Actor*);
 s32 func_80800EE0_chtransparentfish(s32);
+s32 func_80800E10_chtransparentfish(s32);
 void func_80800B60_chtransparentfish(void);
 s32 _subaddiesect_entrypoint_0(Actor*, s32, u32);
 u32 character_getActiveIndex(void);
@@ -164,7 +165,6 @@ ActorData* chtransparentfish_entrypoint_0()
 {
     return &D_80801098_chtransparentfish;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800B60_chtransparentfish.s")
 
 typedef struct {
     s32 key;
@@ -177,6 +177,8 @@ typedef struct {
 } TransparentFishEntry;
 
 extern TransparentFishEntry B_808010E0_chtransparentfish[];
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800B60_chtransparentfish.s")
 
 s32 func_80800E10_chtransparentfish(s32 arg0) {
     s32 ret;
