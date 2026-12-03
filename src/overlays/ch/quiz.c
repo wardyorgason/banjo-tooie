@@ -94,6 +94,8 @@ void func_80800DA8_chquiz(s32, ChQuiz *);
 s32 func_80800944_chquiz(Actor *, s32);
 void func_808009D8_chquiz(Actor *, s32);
 void func_80800BD4_chquiz(Actor *, s32);
+s32 func_80800B6C_chquiz(Actor *);
+s32 func_80800C8C_chquiz(u8 *, s32 *);
 s32 rand_iBounded(s32, s32);
 
 void *actor_getAdditionalMem(Actor *, u32);
@@ -420,7 +422,33 @@ s16 func_80800C8C_chquiz(u8 *arg0, s32 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800CE8_chquiz.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x28, stack slots and register choice only
+void func_80800CE8_chquiz(Actor *arg0, s32 *arg1, s32 *arg2) {
+    s32 text;
+    s32 idx;
+    u8 *base;
+    u8 *p;
+
+    text = func_80800B6C_chquiz(arg0);
+    base = _gldbstring_entrypoint_0(NULL, text);
+    idx = 3;
+    p = base + idx;
+    if (base[3] != 0x8E) {
+        do {
+            idx = idx + p[1] + 2;
+            p = base + idx;
+        } while (p[0] != 0x8E);
+    }
+    idx += 3;
+    *arg1 = func_80800C8C_chquiz(base, &idx);
+    idx++;
+    *arg2 = func_80800C8C_chquiz(base, &idx);
+    _gldbstring_entrypoint_2(text);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800DA8_chquiz.s")
