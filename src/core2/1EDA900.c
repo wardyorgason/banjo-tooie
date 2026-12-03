@@ -4,6 +4,9 @@ extern f32 D_80135A70[3];
 extern f32 D_80135A7C;
 extern void* D_80135A80;
 
+f32 ml_vec3f_distance_sq(f32*, f32*);
+s32 func_801012D0(f32*, f32, s32, s32);
+
 void func_80101010(f32* arg0)
 {
     ml_vec3f_copy(D_80135A70, arg0);
@@ -116,6 +119,29 @@ s32 func_80101238(s32 arg0, s32 arg1)
     return var_s0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDA900/func_801012D0.s")
+s32 func_801012D0(f32* arg0, f32 arg1, s32 arg2, s32 arg3)
+{
+    Actor* actorToCheck;
+    s32 LastIndex;
+    s32 temp_v0;
+    s32 var_s0;
+
+    arg1 = arg1 * arg1;
+    var_s0 = 0;
+    actorToCheck = actorList_getLast(&LastIndex);
+    while (actorToCheck != NULL)
+    {
+        if (!(actorToCheck->unk64_17) && (ml_vec3f_distance_sq(actorToCheck->position, arg0) < arg1))
+        {
+            temp_v0 = event_sendToActor(actorToCheck, arg2, arg3);
+            if ((temp_v0 > 0) && (var_s0 == 0))
+            {
+                var_s0 = temp_v0;
+            }
+        }
+        actorToCheck = actorList_getNext(&LastIndex);
+    }
+    return var_s0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDA900/func_801013A8.s")
