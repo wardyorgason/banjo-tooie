@@ -40,6 +40,25 @@ s32 func_80081D28(void);
 s32 func_80015828(void);
 void func_80015860(s32);
 
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+} ViWindow;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} TexCoord16;
+
 s32 func_80014E10(s32 arg0, s32 arg1) {
     s32 alloc;
     s32 ret;
@@ -305,7 +324,24 @@ void func_800158E4(Unk12 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001592C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015A70.s")
+void func_80015A70(s32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+    s32 idx;
+    TexCoord16 *coords;
+
+    func_80015860(*arg0);
+    idx = func_80015828();
+    *arg0 = idx;
+    coords = (TexCoord16 *)&D_800797B8[idx];
+    coords->unk0 = (s32)(arg1 * 4.0f);
+    coords->unk2 = (s32)(arg2 * 4.0f);
+    coords->unk4 = 0x1FF;
+    coords->unk6 = 0;
+    coords->unk8 = (s32)(arg3 * 4.0f);
+    coords->unkA = (s32)(arg4 * 4.0f);
+    coords->unkC = 0x1FF;
+    coords->unkE = 0;
+    osWritebackDCache(coords, 0x200);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015B34.s")
 
