@@ -5,7 +5,14 @@ typedef struct {
     f32 unk28;
     f32 unk2C;
     f32 unk30;
-    u8 pad34[0x78 - 0x34];
+    u8 pad34[0x64 - 0x34];
+    u16 pad64_15 : 15;
+    u16 unk64_0 : 1;
+    u8 pad66[0x74 - 0x66];
+    u16 pad74_11 : 11;
+    u16 pad74_4 : 4;
+    u16 unk74_0 : 1;
+    u8 pad76[0x78 - 0x76];
     u32 pad78_26 : 26;
     u32 unk78_5 : 1;
     u32 pad78_0 : 5;
@@ -23,6 +30,16 @@ void _subaddieDll_entrypoint_4(Actor *, u32);
 s32 flag_getValue(GameFlag);
 s32 actor_setCollision(Actor *, s32);
 f32 func_80800000_chhoney(Actor *);
+
+void _sudialog_entrypoint_0(s32, s32);
+s32 func_800F4B4C(s32);
+void func_800C9E20(f32, u32 *, u32, u32);
+void activePlayer_incrementCurrentHealth();
+void func_800FC660(s32);
+s32 func_800DA9E4(GameFlag, s32);
+void _fxsparkle_entrypoint_1(f32 *, u32);
+s32 actor_disableCollision(Actor *);
+void func_808000C4_chhoney(Actor *, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
@@ -56,7 +73,47 @@ void func_80800244_chhoney(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800328_chhoney.s")
+void func_80800328_chhoney(Actor *arg0, Actor *arg1)
+{
+    if (func_800F4B4C((u32)((ActorData *)arg1)->unk1A >> 5) != 0)
+    {
+        switch (arg0->unk79_4)
+        {
+        case 0:
+            func_800C9E20(0.75f, (u32 *)_sudialog_entrypoint_0, 0x2F, 0);
+            activePlayer_incrementCurrentHealth();
+            func_800FC660(8);
+            actor_mark_delete(arg0);
+            break;
+        case 2:
+            func_800FC660(0x81);
+            if (func_800DA9E4(0x40E, 1) == 0)
+            {
+                func_808000C4_chhoney(arg0, 8);
+            }
+            else
+            {
+                func_808000C4_chhoney(arg0, 3);
+            }
+            break;
+        case 1:
+            func_800FC660(0x80);
+            if (func_800DA9E4(0x40D, 1) == 0)
+            {
+                func_808000C4_chhoney(arg0, 7);
+            }
+            else
+            {
+                func_808000C4_chhoney(arg0, 2);
+            }
+            break;
+        }
+        _fxsparkle_entrypoint_1(arg0->position, 1);
+        actor_disableCollision(arg0);
+        *(u8 *)((u8 *)arg0 + 0x65) = *(u8 *)((u8 *)arg0 + 0x65) & 0xFFFE;
+        *(u8 *)((u8 *)arg0 + 0x75) = *(u8 *)((u8 *)arg0 + 0x75) & 0xFFEF;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_8080046C_chhoney.s")
 
