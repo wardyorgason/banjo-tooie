@@ -43,7 +43,24 @@ void func_80103110(Actor*, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808000F4_chclinker.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808002B0_chclinker.s")
+#else
+// NONMATCHING: result kept in v1 then moved to v0 (original uses v0 plus an extra b)
+s32 func_808002B0_chclinker(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    if (arg1 != 0x40) {
+        ret = 0;
+    } else {
+        event_sendToActorsOfType(0x2BF, 0x4F, 0);
+        func_80800304_chclinker(arg0, 2);
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800304_chclinker.s")
 
