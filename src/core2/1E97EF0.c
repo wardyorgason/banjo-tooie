@@ -41,6 +41,7 @@ extern s32 D_8012873C[3];
 extern s32 D_80128748[3];
 extern s32 D_80128754[3];
 extern u8 D_801285B3;
+extern u8 D_80128608;
 
 void _gcmapsects_entrypoint_17(void *);
 void _gcmapsects_entrypoint_8(void *);
@@ -386,7 +387,33 @@ void func_800BF8BC(s32 arg0) {
     _gcmapDll_entrypoint_6(&D_801285B0, arg0);
 }
 
+s32 _dbvpl_entrypoint_0(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF8E4.s")
+#else
+// NONMATCHING: register allocation/scheduling only (bases CSEd, 1/2 swapped between s2/s3, dead move a1,zero)
+s32 func_800BF8E4(void) {
+    u8 *p;
+    s32 t;
+
+    if (D_801285B0_s.unk84 == -1) {
+        D_801285B0_s.unk84 = 0;
+        for (p = (u8 *)&D_801285B0; p != &D_80128608; p += 0x2C) {
+            t = *(s32 *)(p + 0x8);
+            if (t != 0) {
+                D_801285B0_s.unk84 = 1;
+            }
+            if (*(s32 *)(p + 0x1C) != 0) {
+                if (_dbvpl_entrypoint_0(*(s32 *)(p + 0x18)) != 0) {
+                    D_801285B0_s.unk84 = 2;
+                }
+            }
+        }
+    }
+    return D_80128634;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF99C.s")
