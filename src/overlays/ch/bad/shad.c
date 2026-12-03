@@ -212,4 +212,47 @@ void func_8080082C_chbadshad(Actor* arg0)
     actor_mark_delete(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080086C_chbadshad.s")
+u32 func_8010A654(Actor*, s32);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+f32 ml_max_f(f32, f32);
+void func_8010279C(Actor*, f32*);
+void func_800F1988(f32*, f32*, f32*);
+void func_801045AC(Actor*, f32*, f32*, s32);
+
+s32 func_8080086C_chbadshad(Actor* arg0, Actor* arg1, f32* arg2, f32* arg3)
+{
+    f32 a[3];
+    f32 b[3];
+    f32 c[3];
+    f32 rot[3];
+    u32 idx;
+    s32* p;
+
+    idx = func_8010A654(arg1, 0);
+    ml_vec3f_copy(a, arg3);
+    ml_vec3f_copy(b, arg3);
+    a[1] += 80.0f;
+    b[1] -= 100.0f;
+    p = (s32*)func_800C6A7C(a, b, c, arg0->unk14);
+    if (p == NULL) {
+        b[1] = arg3[1] - 2000.0f;
+        p = (s32*)func_800C6A7C(a, b, c, arg0->unk14);
+        if (p == NULL) {
+            *arg2 = 0.0f;
+            func_8010A654(arg1, idx);
+            arg0->actorData[1] = 0;
+            return 0;
+        }
+    }
+    arg0->actorData[1] = p[2];
+    func_8010A654(arg1, idx);
+    ml_vec3f_copy(arg0->position, b);
+    *arg2 = ml_max_f(0.0f, arg3[1] - arg0->position[1]);
+    func_800F1988(c, &rot[0], &rot[1]);
+    rot[2] = 0.0f;
+    func_8010279C(arg0, rot);
+    if (arg1->unk8E != 0) {
+        func_801045AC(arg1, c, arg0->position, p[2]);
+    }
+    return 1;
+}
