@@ -1,4 +1,38 @@
 #include "common.h"
+#include "ca/pod.h"
+#include "ch/switch.h"
+#include "core2/1E97EF0.h"
+#include "core2/1E9A960.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDDC40.h"
+#include "core2/1EE27C0.h"
+#include "id/wibble.h"
+#include "id/world.h"
+#include "id/worldmake.h"
+#include "gl/cutDll.h"
+#include "gl/id.h"
+
+typedef struct {
+    u8 pad0[2];
+    s16 unk2;
+    u8 pad4[12];
+} ToxicEntry;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+} ToxMem;
+
+void func_80800270_chfactorytoxicpools(Actor*);
+void func_808004A4_chfactorytoxicpools(Actor*);
+extern void _chfactorytoxicpools_entrypoint_3();
+
+extern f32 D_80800A18_chfactorytoxicpools[];
 
 extern ActorData D_80800940_chfactorytoxicpools;
 ActorData* chfactorytoxicpools_entrypoint_0()
@@ -17,19 +51,140 @@ ActorData* chfactorytoxicpools_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800024_chfactorytoxicpools.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808000D0_chfactorytoxicpools.s")
+void func_808000D0_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+    s32 r;
 
+    p = actor_getAdditionalMem(arg0, 1);
+    switch (p->unk2) {
+    case 0:
+        _chswitch_entrypoint_6(arg0);
+        break;
+    case 1:
+        r = timer_reachedZero(&p->unk4);
+        p->unk0 = func_800F12D4(p->unk4, 0.0f, 8.0f, 900.0f, 0.0f);
+        if (r) {
+            p->unk2 = 2;
+            func_80103110(arg0, 0);
+        }
+        break;
+    }
+    func_80800270_chfactorytoxicpools(arg0);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800190_chfactorytoxicpools.s")
+#else
+// NONMATCHING: only the epilogue differs (original reloads $ra twice with a branch between; ours shares one epilogue)
+s32 func_80800190_chfactorytoxicpools(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ToxMem* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800270_chfactorytoxicpools.s")
+    switch (arg1) {
+    case 7:
+        p = actor_getAdditionalMem(arg0, 1);
+        func_80103110(arg0, 1);
+        actor_disableCollision(arg0);
+        p->unk2 = 1;
+        _capod_entrypoint_13(arg0->unk0, 0, 0, 0x10);
+        func_800C4AF0(arg0->position, D_80800A18_chfactorytoxicpools);
+        return 1;
+    case 0x95:
+        _idworldmake_entrypoint_1(func_800BEA88(1), 0x659, 1, 1);
+        func_80800270_chfactorytoxicpools(arg0);
+        break;
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808002B8_chfactorytoxicpools.s")
+void func_80800270_chfactorytoxicpools(Actor* arg0)
+{
+    s16* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800338_chfactorytoxicpools.s")
+    p = actor_getAdditionalMem(arg0, 1);
+    _idwibble_entrypoint_5(_idworld_entrypoint_4(func_800BEA88(1), 1), p[0]);
+}
 
+void func_808002B8_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+    s32 f;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    f = flag_getValue(0x166);
+    _chswitch_entrypoint_14(arg0, 0x166);
+    p->unk4 = 1.0f;
+    if (f) {
+        p->unk2 = 2;
+    } else {
+        p->unk2 = 0;
+    }
+    if (f) {
+        actor_disableCollision(arg0);
+    }
+    func_80105010(arg0);
+}
+
+void func_80800338_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    switch (p->unk2) {
+    case 0:
+        _chswitch_entrypoint_13(arg0);
+        break;
+    case 1:
+        if (timer_reachedZero(&p->unk4)) {
+            func_80103110(arg0, 0);
+            p->unk2 = 2;
+            func_800F82D4(character_getActiveIndex(), 0);
+            _capod_entrypoint_13(arg0->unk0, 0, 0x12, 0x2030);
+        }
+        break;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808003DC_chfactorytoxicpools.s")
+#else
+// NONMATCHING: arg0 kept in $s0 by the original (frame 40, move a0,s0) vs our stack slot (frame 32, lw a0)
+s32 func_808003DC_chfactorytoxicpools(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ToxMem* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808004A4_chfactorytoxicpools.s")
+    switch (arg1) {
+    case 0x95:
+        func_808004A4_chfactorytoxicpools();
+        return 1;
+    case 7:
+        p = actor_getAdditionalMem(arg0, 1);
+        func_80103110(arg0, 1);
+        actor_disableCollision(arg0);
+        p->unk2 = 1;
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        return 1;
+    case 0xB:
+        _capod_entrypoint_14();
+        _glcutDll_entrypoint_6(0x1A7, 0x2A);
+        return 4;
+    }
+    return 0;
+}
+#endif
+
+void func_808004A4_chfactorytoxicpools(Actor* arg0)
+{
+    s32 t;
+
+    t = func_800BEA88(1);
+    if (t) {
+        _idworldmake_entrypoint_1(t, 0x7D, 2, 1);
+        _glid_entrypoint_0(t, 2, _chfactorytoxicpools_entrypoint_3, arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/chfactorytoxicpools_entrypoint_3.s")
 
