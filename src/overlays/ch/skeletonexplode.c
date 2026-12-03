@@ -64,7 +64,23 @@ void chskeletonexplode_entrypoint_5(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800E88_chskeletonexplode.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_8080100C_chskeletonexplode.s")
+#else
+// NONMATCHING: one extra unconditional branch after `li v0,1` in the true arm
+void func_80800E88_chskeletonexplode(Actor* arg0);
+
+s32 func_8080100C_chskeletonexplode(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x1F:
+        func_80800E88_chskeletonexplode(arg0);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 extern ActorData D_80801138_chskeletonexplode;
 ActorData* chskeletonexplode_entrypoint_9()
