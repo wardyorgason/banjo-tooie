@@ -128,6 +128,7 @@ void func_80807D70_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
 f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
+void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
 /* ds7 unit prototypes */
@@ -445,11 +446,33 @@ void func_80800978_bsfirstp(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800A18_bsfirstp.s")
+#else
+// NONMATCHING: stack slots only (temp spill 0x44 vs 0x28, mul-result pair 0x2C/0x28 vs 0x30/0x2C)
+void func_80800A18_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
+{
+    s32 temp;
+    f32 sp3C[2];
+    f32 sp34[2];
+    f32 a;
+    f32 b;
+    u8* t;
+
+    temp = func_80802484_bsfirstp();
+    t = (u8*)temp;
+    func_80800978_bsfirstp(arg0, temp, sp3C, sp34);
+    func_800E0AFC(arg1, t[0x2B], 1.0f, sp3C[0], sp34[0], 0.0f);
+    func_800E0AFC(arg1, t[0x2F], 1.0f, 0.0f, sp34[1], -sp3C[1]);
+    a = arg0->firstp->unk44[0] * 20.0f;
+    b = arg0->firstp->unk60 * -15.0f;
+    func_800E0AFC(arg1, 0x2D, 1.0f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2E, 1.0f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2F, 1.0f, 0.0f, a, b);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800B44_bsfirstp.s")
-
-void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800C88_bsfirstp.s")
