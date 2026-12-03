@@ -65,7 +65,33 @@ void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800E78_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800EBC_chonearmbandit.s")
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero_dupe(f32*);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern s32 func_8001210C(s32);
+extern s32 actor_disableCollision(Actor*);
+void func_80801114_chonearmbandit(Actor* arg0);
+s32 func_80801154_chonearmbandit(Actor* arg0);
+
+void func_80800EBC_chonearmbandit(Actor* arg0) {
+    f32 dt;
+
+    dt = time_getDelta();
+    if (timer_reachedZero_dupe(&arg0->unk58)) {
+        if (!arg0->unk7C_12 && !arg0->unk64_20) {
+            actor_disableCollision(arg0);
+            _subaddiefade_entrypoint_3(arg0);
+            arg0->unk64_20 = 1;
+        }
+    }
+    arg0->unk54 += dt * ((f32 *)arg0->actorData)[4];
+    if (func_8001210C(1)) {
+        func_80801114_chonearmbandit(arg0);
+    }
+    if (arg0->unk70_10 == 1) {
+        func_80801154_chonearmbandit(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800F80_chonearmbandit.s")
 
