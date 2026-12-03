@@ -10,21 +10,143 @@ extern s32 D_8003CC64;
 extern s16 D_8006A1CC;
 extern s32 D_8003CA40;
 extern OSThread D_800459F8;
-extern s32 D_80046A78;
 extern s32 D_80069488;
 extern s32 D_80069568;
 extern s32 D_80045BB8;
 extern s32 D_8007695C;
 extern s32 D_80076940;
 
+/* ---- prototypes and data for this unit ---- */
+typedef struct {
+    void* unk0;
+    void* unk4;
+    s32 unk8;
+    s32 unkC;
+} Struct80046A78;
+
+typedef struct {
+    u8 unk0;
+    u8 pad1[3];
+    s32 unk4;
+    s32 unk8;
+} Struct80069A30;
+
+extern u8 D_80046A88[];
+extern s32 osViClock;
+extern Struct80046A78 D_80046A78;
+extern Struct80069A30 D_80069A30;
+extern u8 D_80069A40[];
+extern u8 D_80069580[];
+extern s32 D_8006A148;
+extern s32 D_8006A14C;
+extern s32 D_8006A150;
+extern s32 D_80076938;
+extern s32 D_8003CC5C;
+extern s32 D_8003CC60;
+extern u8 D_80045BF0[];
+extern void* D_800459E0[];
+extern void* D_800769CC[];
+extern void* D_800769D0[];
+
+void func_8001268C(void);
+void func_80012B74(s32 arg0);
+s32 func_800129FC(void*, void*);
+void func_80013224();
+void func_800132BC(void);
+void func_8001334C(void);
+void func_80020E74(void*);
+void func_80020E40(void*, void*);
+s32 func_80021574(void*, s32*, u32, s32);
+void func_8001A148(void*, void*, void*, void*);
+void func_800E96B0(s32);
+void rom_dma_read(void*, u32, s32);
+void func_80012D84(void);
+void func_80012F0C(s32);
+void func_80012F34(s32, s32);
+void func_80012EA0(void);
+void func_800DC380(void);
+void func_80016C00(void);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800125B0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_8001268C.s")
 
 // audio_thread_entry
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800128C0.s")
+#else
+// NONMATCHING: only which callee-saved register holds which global (s4/s5/s6 swap)
+void func_800128C0(s32 arg0) {
+    s32 first;
+    s32 idx;
 
+    first = 1;
+    while (1) {
+        osRecvMesg((OSMesgQueue*)&D_80045BB8, NULL, 1);
+        idx = D_8006A148 % 3;
+        if (func_800129FC(D_800459E0[idx + 2], (void*)D_8003CC60) != 0) {
+            if (first == 0) {
+                osRecvMesg((OSMesgQueue*)&D_80045BF0, (OSMesg*)&D_8003CC5C, 1);
+                func_80012B74(*(s32*)((u8*)D_8003CC5C + 4));
+                D_8003CC60 = *(s32*)((u8*)D_8003CC5C + 4);
+            } else {
+                first--;
+            }
+        }
+        func_800E96B0(1);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800129FC.s")
+#else
+// NONMATCHING: stack slots (status sp+0x2C vs 0x24, out sp+0x28 vs 0x2C), registers, and D_80076938 addressed through a base register instead of lui/%lo
+s32 func_800129FC(void* arg0, void* arg1) {
+    s32 status;
+    s32 aiLen;
+    s32 out;
+    s32 ret;
+    s32 phys;
+
+    status = 0;
+    phys = osVirtualToPhysical(*(void**)arg0);
+    func_80012D84();
+    aiLen = osAiGetLength() >> 2;
+    if (arg1 != NULL) {
+        status = osAiSetNextBuffer(*(void**)arg1, *(s16*)((u8*)arg1 + 4) << 2);
+    }
+    if (status == -1) {
+        return 0;
+    }
+    if (aiLen < 0x5C) {
+        if (D_80076938 == 0) {
+            *(s16*)((u8*)arg0 + 4) = 0x398;
+            D_80076938 = 2;
+            goto after;
+        }
+    }
+    if (aiLen >= 0x115) {
+        if (D_80076938 == 0) {
+            *(s16*)((u8*)arg0 + 4) = 0x228;
+            D_80076938 = 2;
+            goto after;
+        }
+    }
+    *(s16*)((u8*)arg0 + 4) = 0x2E0;
+    if (D_80076938 != 0) {
+        D_80076938--;
+    }
+after:
+    ret = func_80021574(D_800459E0[D_8006A150], &out, phys, *(s16*)((u8*)arg0 + 4));
+    if (out == 0) {
+        return 0;
+    }
+    func_8001A148(D_800459E0[D_8006A150], (void*)ret, (void*)D_80045BF0, (u8*)arg0 + 8);
+    D_8006A150 ^= 1;
+    return 1;
+}
+#endif
 
 void func_80012B74(s32 arg0) {
     int new_var;
@@ -38,7 +160,54 @@ void func_80012B74(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012D4C.s")
 
+typedef struct struct_80069A30_node {
+    struct struct_80069A30_node* next;
+    struct struct_80069A30_node* unk4;
+    s32 unk8;
+    u32 unkC;
+    s32 unk10;
+} struct_80069A30_node;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012D84.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x38 (msg slot sp+0x40 vs sp+0x38), registers, and beqzl/bnez vs beqz around the pool link branch
+void func_80012D84(void) {
+    struct_80069A30_node* node;
+    struct_80069A30_node* next;
+    s32 i;
+    OSMesg msg;
+
+    i = 0;
+    msg = NULL;
+    while ((u32)i < (u32)D_8006A14C) {
+        osRecvMesg((OSMesgQueue*)&D_80069488, &msg, 0);
+        i++;
+    }
+    node = (struct_80069A30_node*)D_80069A30.unk4;
+    if (node != NULL) {
+        do {
+            next = node->next;
+            if (node->unkC + 1 < (u32)D_8006A148) {
+                if (node == (struct_80069A30_node*)D_80069A30.unk4) {
+                    D_80069A30.unk4 = (s32)next;
+                }
+                func_80020E74(node);
+                if (D_80069A30.unk8 == 0) {
+                    D_80069A30.unk8 = (s32)node;
+                    node->next = NULL;
+                    node->unk4 = NULL;
+                } else {
+                    func_80020E40(node, (void*)D_80069A30.unk8);
+                }
+            }
+            node = next;
+        } while (next != NULL);
+    }
+    D_8006A14C = 0;
+    D_8006A148++;
+}
+#endif
 
 void func_80012EA0(void) {
     if (D_8003CA40 == 0) {
