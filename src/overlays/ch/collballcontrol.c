@@ -260,7 +260,24 @@ void func_808020B0_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808021D4_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802264_chcollballcontrol.s")
+extern s32 D_80804E08_chcollballcontrol[];
+extern s32 D_80804C74_chcollballcontrol[];
+
+void func_80802264_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    s32 h;
+    s32 flag;
+
+    h = func_800BABB8(0, arg0->position, NULL, 1.0f, D_80804E08_chcollballcontrol);
+    if (arg1 == 1) {
+        flag = 0x679;
+    } else {
+        flag = 0x67A;
+    }
+    func_800BA670((unkStruct800BA198 *)h, flag);
+    func_800BA22C(h, 0xA);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804C74_chcollballcontrol);
+}
 
 s32 func_808022F0_chcollballcontrol(Actor *arg0)
 {
