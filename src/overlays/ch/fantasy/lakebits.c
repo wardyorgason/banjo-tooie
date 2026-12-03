@@ -94,7 +94,12 @@ ActorData* chfantasylakebits_entrypoint_1()
 {
     return &D_80800A30_chfantasylakebits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_808006F4_chfantasylakebits.s")
+void func_808006F4_chfantasylakebits(Actor *arg0)
+{
+    if (flag_getValue(0x327) != 0 || flag_getValue(0x9FC) != 0) {
+        func_800FFA88(arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_8080073C_chfantasylakebits.s")
 
