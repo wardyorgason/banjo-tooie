@@ -181,7 +181,17 @@ void func_800DCF48(GfxCtx_800DCF48 *arg0, Struct_800DCF48 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD024.s")
+#else
+// NONMATCHING: only the osVirtualToPhysical result spill slot differs (24(sp) vs 28(sp))
+void func_800DD024(Gfx **gfx, Struct_800DD024 *arg1) {
+    s32 pad[2];
+    void *dl = &D_8012C960->dl[arg1->unk8];
+
+    gSPDisplayList((*gfx)++, osVirtualToPhysical(dl));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD07C.s")
 
