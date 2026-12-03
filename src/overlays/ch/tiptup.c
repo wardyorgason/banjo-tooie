@@ -1,5 +1,6 @@
 #include "common.h"
 #include "collectableTypes.h"
+#include "ca/pod.h"
 #include "su/baddieaudioquick.h"
 
 void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
@@ -96,7 +97,21 @@ void func_808007CC_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808008B4_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800934_chtiptup.s")
+void func_80800934_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[5]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x16, arg2);
+        /* fallthrough */
+    case 1:
+    case 2:
+        arg0->actorData[5] = 3;
+        /* fallthrough */
+    case 3:
+        _capod_entrypoint_20(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808009B4_chtiptup.s")
 
