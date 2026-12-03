@@ -42,7 +42,9 @@ void chbounce_entrypoint_6(s32 arg0, f32* arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_9.s")
+void* chbounce_entrypoint_9(Actor* arg0) {
+    return (u8*)actor_getAdditionalMem(arg0, 2) + 0xC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_10.s")
 
