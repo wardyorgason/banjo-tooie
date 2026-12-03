@@ -2005,7 +2005,27 @@ void func_80806C58_bsfirstp(PlayerState* self)
     func_800A16BC(1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806CC0_bsfirstp.s")
+extern void _bababykaz_entrypoint_9(PlayerState*);
+
+void func_80806CC0_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    s32 v = *(s32*)((u8*)temp + 0x64);
+
+    if (v >= 0) {
+        func_800F7B9C(v, 0x4F);
+        *(s32*)((u8*)temp + 0x64) = -1;
+    }
+    func_8080175C_bsfirstp(self);
+    func_800936E8(self, 1);
+    func_8009337C(self, 0);
+    func_80801B64_bsfirstp(self, 3);
+    *(s32*)((u8*)temp + 8) = -1;
+    func_80808DB0_bsfirstp(self);
+    func_80807C8C_bsfirstp(self);
+    func_800A16BC(0);
+    _bababykaz_entrypoint_9(self);
+}
 
 void func_80806D64_bsfirstp(PlayerState* arg0)
 {
@@ -2078,7 +2098,6 @@ void func_808071D8_bsfirstp(PlayerState* self)
 
 extern void _bsbabykaz_entrypoint_4(PlayerState*);
 extern void _bsbabykaz_entrypoint_0(PlayerState*);
-extern void _bababykaz_entrypoint_9(PlayerState*);
 extern void func_80091E48(PlayerState*, s32);
 
 void func_80807208_bsfirstp(PlayerState* self)
