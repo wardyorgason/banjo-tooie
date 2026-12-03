@@ -7,6 +7,8 @@
 #include "core2/1E9A960.h"
 #include "core2/1EB5980.h"
 #include "core2/1EC8070.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -146,4 +148,60 @@ void fxleaves_entrypoint_6(s32 arg0)
     func_80800288_fxleaves(arg0,0x2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/leaves/fxleaves_entrypoint_7.s")
+void fxleaves_entrypoint_7(FxLeaves* arg0)
+{
+    f32 sp64[3];
+    s32 i;
+    FxLeavesParticle* p;
+    f32 dt;
+
+    dt = time_getDelta();
+    activePlayer_getCoords(sp64);
+    ml_getdiff_vec3f(arg0->unkC, sp64, arg0->unk0);
+    ml_vec3f_copy(arg0->unk0, sp64);
+    if (func_800A5490())
+    {
+        vector_clear(arg0->unk1C);
+    }
+    for (i = 0; i < vector_size(arg0->unk1C); i++)
+    {
+        p = vector_at(arg0->unk1C, i);
+        p->unk4[0] += p->unk10[0] * dt;
+        p->unk4[1] += p->unk10[1] * dt;
+        p->unk4[2] += p->unk10[2] * dt;
+        p->unk10[0] += rand_fBounded(-400.0f, 400.0f) * dt;
+        p->unk10[2] += rand_fBounded(-400.0f, 400.0f) * dt;
+        p->unk1C[0] += p->unk28[0] * dt;
+        p->unk1C[1] += p->unk28[1] * dt;
+        p->unk1C[2] += p->unk28[2] * dt;
+        p->unk28[0] += rand_fBounded(-300.0f, 300.0f) * dt;
+        p->unk28[1] += rand_fBounded(-300.0f, 300.0f) * dt;
+        p->unk28[2] += rand_fBounded(-300.0f, 300.0f) * dt;
+        if (p->unk4[1] < sp64[1] - 500.0f && p->unk34 == 0)
+        {
+            vector_erase(arg0->unk1C, i);
+            i--;
+        }
+    }
+    arg0->unk18++;
+    if (arg0->unk18 < vector_size(arg0->unk1C))
+    {
+        p = vector_at(arg0->unk1C, arg0->unk18);
+        if (ml_vec3f_distance(p->unk4, sp64) > 1320.0f)
+        {
+            vector_erase(arg0->unk1C, arg0->unk18);
+        }
+    }
+    else
+    {
+        arg0->unk18 = 0;
+    }
+    if (ml_timer_update(&arg0->unk38, dt))
+    {
+        if (arg0->unk22 == 1 && !func_800A5490())
+        {
+            func_80800000_fxleaves(arg0);
+        }
+        arg0->unk38 = 0.1f;
+    }
+}
