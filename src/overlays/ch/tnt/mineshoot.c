@@ -60,7 +60,23 @@ void func_80800150_chtntmineshoot(Actor *arg0)
     arg0->unk5F = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800188_chtntmineshoot.s")
+extern s32 D_808025F8_chtntmineshoot;
+extern s32 D_80802644_chtntmineshoot;
+void func_80800188_chtntmineshoot(f32 *arg0)
+{
+    f32 sp2C[3];
+    s32 idx;
+
+    if (arg0) {
+        ml_vec3f_copy(sp2C, arg0);
+    } else {
+        idx = character_getActiveIndex();
+        character_getCoords(idx, sp2C);
+        ml_translateAngleDist(sp2C, func_800F5F24(idx), 200.0f);
+    }
+    func_800BBCB8(sp2C, 0, 1.0f, 1, &D_808025F8_chtntmineshoot);
+    func_800BBCB8(sp2C, 0, 1.0f, 1, &D_80802644_chtntmineshoot);
+}
 
 void func_80800BCC_chtntmineshoot(Actor *);
 void func_80800440_chtntmineshoot(Actor *, s32);
