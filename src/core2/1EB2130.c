@@ -23,9 +23,14 @@ s32 func_800D8854(s32 arg0) {
     return D_8011B961[arg0].unk0 & 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8870.s")
+void func_800D8870(void) {
+    D_8012C020 = freelist_new(0x70, 0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8898.s")
+void func_800D8898(void) {
+    freelist_free(D_8012C020);
+    D_8012C020 = NULL;
+}
 
 void func_800D88C0(void) {
     if (D_8012C020 != 0) {
