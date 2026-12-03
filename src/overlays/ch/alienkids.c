@@ -52,6 +52,10 @@ s32 timer_reachedZero(f32*);
 void func_8010A800(Actor*, s32);
 s32 actor_enableCollision(Actor*);
 extern s32 D_8080227C_chalienkids;
+extern f32 func_80800D68_chalienkids[];
+s32 func_80101DDC(Actor*);
+f32 time_getDelta(void);
+extern s32 D_80802260_chalienkids;
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -195,7 +199,52 @@ void func_8080158C_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801628_chalienkids.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808016D4_chalienkids.s")
+#else
+// NONMATCHING: register numbers, stack slot and load order in case 0x15 only
+void func_808016D4_chalienkids(Actor* arg0)
+{
+    s32 flag;
+    f32 delta;
+
+    switch (arg0->unk70_10) {
+    case 0x12:
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80102424(arg0, 0x13);
+        }
+        break;
+    case 0x13:
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 0x14);
+            arg0->unk58 = func_80800D68_chalienkids[arg0->unk6C_9];
+        }
+        break;
+    case 0x14:
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80102424(arg0, 0x15);
+            *(f32*)((u8*)arg0 + 0x34) = 50.0f;
+            arg0->unk58 = 4.0f;
+            *(f32*)((u8*)arg0 + 0x28) = 0.5f;
+        }
+        break;
+    case 0x15:
+        flag = timer_reachedZero(&arg0->unk58);
+        delta = time_getDelta();
+        *(f32*)((u8*)arg0 + 0x34) += delta * 100.0f;
+        delta = time_getDelta();
+        *(f32*)((u8*)arg0 + 0x8) += delta * *(f32*)((u8*)arg0 + 0x34);
+        if (timer_reachedZero((f32*)((u8*)arg0 + 0x28))) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802260_chalienkids);
+        }
+        if (flag != 0) {
+            func_8010114C(arg0->unk3C, 0x4F, 0);
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 void func_8080184C_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
 {
