@@ -48,6 +48,7 @@ extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
 extern s32 func_801015D0(Actor *);
 extern void func_800DF744(s32, s32);
 extern void func_800D2748(s32, s32);
+extern Actor *func_80106790(Unk80132ED0 *);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern s32 D_80804E78_chdodgemcontrol[];
@@ -225,7 +226,35 @@ void func_808017F0_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801844_chdodgemcontrol.s")
 
+typedef struct {
+    u8 pad0[0x48];
+    f32 unk48;
+    u8 pad4C[0x54 - 0x4C];
+    f32 unk54;
+    u8 pad58[0x6E - 0x58];
+    u16 unk6E;
+} DodgemObj;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801928_chdodgemcontrol.s")
+#else
+// NONMATCHING: temp spilled at sp+0x20 where the original uses sp+0x24, plus temporary register numbers
+void func_80801928_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    DodgemCtl *mem = (DodgemCtl *)actor_getAdditionalMem(arg0, 0);
+    DodgemObj *obj;
+    f32 f;
+
+    obj = (DodgemObj *)func_80106790((Unk80132ED0 *)mem->v[arg1]);
+    func_80801258_chdodgemcontrol(arg1, (f32 *)((u8 *)obj + 4));
+    f = func_80801214_chdodgemcontrol(arg1);
+    obj->unk48 = f;
+    obj->unk54 = f;
+    obj->unk6E = (obj->unk6E & 0xFE00) | (arg1 & 0x1FF);
+    mem->v[arg1 + 4] = 0;
+    mem->b[arg1] = 1;
+}
+#endif
 
 void func_808019C4_chdodgemcontrol(Actor *arg0, s32 arg1)
 {
