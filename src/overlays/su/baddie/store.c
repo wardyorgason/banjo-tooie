@@ -1,5 +1,28 @@
 #include "su/baddiestore.h"
 
+extern void* func_8010556C(Actor*);
+extern void func_80106EE0(Actor*);
+extern void* func_801042B8(Actor*);
+extern void func_80104328(Actor*);
+extern void* func_80105494(Actor*);
+extern void* func_80106F30(Actor*);
+extern void func_8008B2DC(AnimCtrl*, f32);
+extern void func_8008B238(AnimCtrl*, f32*, f32*);
+extern s32 func_8008B29C(AnimCtrl*);
+extern f32 func_8008B2AC(AnimCtrl*);
+extern f32 func_8008B2D4(AnimCtrl*);
+extern s32 _glcutDll_entrypoint_8(void);
+
+extern s32 func_80800260_subaddiestore(Actor*);
+extern s32 func_80800330_subaddiestore(Actor*);
+extern s32 func_808003AC_subaddiestore(s32*, s32*);
+extern u8* func_808004FC_subaddiestore(Actor*, u8*);
+extern u8* func_80800AD8_subaddiestore(Actor*, u8*);
+extern void func_80800B24_subaddiestore(u8*, Actor*);
+extern s32 func_80800F98_subaddiestore(Actor*);
+extern u8* func_80800FD0_subaddiestore(Actor*);
+extern s32 func_80801054_subaddiestore(s32*, Actor*, Actor**);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_1.s")
@@ -12,11 +35,37 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808004FC_subaddiestore.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800AD8_subaddiestore.s")
+u8 *func_80800AD8_subaddiestore(Actor *arg0, u8 *arg1) {
+    u8 *ret;
+
+    if (func_80800260_subaddiestore(arg0) != 2) {
+        return arg1;
+    }
+    ret = arg1 + 4;
+    *(u32 *)arg1 = *(u32 *)((u8 *)arg0 + 0x6C) >> 21;
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800B24_subaddiestore.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800F98_subaddiestore.s")
+#else
+// NONMATCHING: register allocation only (counter/pointer/limit in v1/a1/v0)
+s32 func_80800F98_subaddiestore(Actor *arg0) {
+    s32 i = 0;
+    Actor *p = arg0;
+
+    do {
+        if (p->unk82[0] != 0) {
+            return 1;
+        }
+        i += 2;
+        p = (Actor *)((u8 *)p + 2);
+    } while (i != 6);
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800FD0_subaddiestore.s")
 
