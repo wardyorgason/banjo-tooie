@@ -25,7 +25,23 @@ void func_80800DC8_chfactorysparkroom(Actor*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808007E0_chfactorysparkroom.s")
+#else
+// NONMATCHING: only the order of two register copies (p=... / i=0) differs
+void func_808007E0_chfactorysparkroom(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 4; i++) {
+        func_800C8B84(*(s32*)(p + 0x200));
+        p += 4;
+        *(s32*)(p + 0x1FC) = 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800838_chfactorysparkroom.s")
 
