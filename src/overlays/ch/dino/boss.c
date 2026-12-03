@@ -220,7 +220,27 @@ void func_80801D08_chdinoboss(Actor* arg0, s32 arg1) {
     func_80102BF8(arg0, 0.1f, 0.05f, 120.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801DC8_chdinoboss.s")
+void func_80801DC8_chdinoboss(Actor* arg0) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    f32 sp30[3];
+    f32 sp24[3];
+
+    switch (*(s16*)(p + 0x138)) {
+    case 0:
+        break;
+    case 1:
+        activePlayer_getCoords(sp30);
+        func_800EEC30(sp24, 60.0f, *(f32*)(p + 0x160), 2800.0f);
+        func_800EF934(sp24, sp24, arg0->rotation[1]);
+        ml_vec3f_add(sp24, arg0->position);
+        func_8080232C_chdinoboss(arg0, sp24, sp30);
+        break;
+    case 2:
+    case 3:
+        func_8080232C_chdinoboss(arg0, (f32*)(p + 0x16C), arg0->position);
+        break;
+    }
+}
 
 void func_80801E90_chdinoboss(s32 arg0, s32 arg1)
 {
