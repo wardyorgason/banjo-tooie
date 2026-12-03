@@ -117,4 +117,32 @@ void func_80800784_chjiggytemple(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_808007F4_chjiggytemple.s")
+extern void func_80101FDC(Actor*, u32);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void actor_mark_delete(Actor*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+
+s32 func_808007F4_chjiggytemple(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x95:
+        if ((_glcutDll_entrypoint_19(0x67) == 0) && (_glcutDll_entrypoint_19(0x7A) == 0))
+        {
+            actor_mark_delete(arg0);
+        }
+        else
+        {
+            _capod_entrypoint_13(arg0->unk0, 0, 0x14, 0x2820);
+        }
+        break;
+    case 0xB:
+        func_80101FDC(arg0, 2);
+        *(f32*)((u8*)arg0 + 0x20) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x28) = 2.0f;
+        return 3;
+    default:
+        return 0;
+    }
+    return 1;
+}
