@@ -17,6 +17,8 @@ typedef struct BaInvisiblePlayerState {
     BaInvisibleBlock* unkA8;
 } BaInvisiblePlayerState;
 
+void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_80800000_bainvisible.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_808001BC_bainvisible.s")
@@ -49,7 +51,12 @@ f32 bainvisible_entrypoint_2(PlayerState* self, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_808007CC_bainvisible.s")
+void func_808007CC_bainvisible(PlayerState* self, void* arg1, f32 arg2, f32 arg3)
+{
+    func_80800000_bainvisible(self, arg1, 4);
+    *(f32*)((u8*)arg1 + 0x20) = arg2;
+    *(f32*)((u8*)arg1 + 0x2C) = arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_8.s")
 
