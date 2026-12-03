@@ -67,9 +67,9 @@ Actor *arg0;
     return func_80800040_chstoneballcontrol(arg0) * 0.05f;
 }
 
-void func_808000F4_chstoneballcontrol()
+f32 func_808000F4_chstoneballcontrol()
 {
-    func_808000C8_chstoneballcontrol();
+    return func_808000C8_chstoneballcontrol();
 }
 
 s32 func_80800114_chstoneballcontrol(s32 arg0, s32 arg1)
@@ -347,7 +347,14 @@ void func_80804D40_chstoneballcontrol(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804DA0_chstoneballcontrol.s")
+void func_80804DA0_chstoneballcontrol(Actor *arg0)
+{
+    ChStoneBallControlMem24 *s = (ChStoneBallControlMem24 *)arg0;
+
+    if (func_8080009C_chstoneballcontrol(arg0) < s->unk24) {
+        s->unk24 -= func_808000F4_chstoneballcontrol(arg0);
+    }
+}
 
 extern ActorData D_80805434_chstoneballcontrol;
 ActorData* chstoneballcontrol_entrypoint_5()
