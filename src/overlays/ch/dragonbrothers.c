@@ -121,7 +121,23 @@ f32 func_8080063C_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080098C_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800A80_chdragonbrothers.s")
+void func_80800A80_chdragonbrothers(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    switch (p[0x5F]) {
+        case 0:
+            func_80800438_chdragonbrothers(arg0);
+            _ncpod_entrypoint_16(func_800F5EF8(*(s32*)(p + 0x20)), arg0->unk0, 3, 0);
+            /* fallthrough */
+        case 2:
+            p[0x5F] = 1;
+            /* fallthrough */
+        case 1:
+            _ncpod_entrypoint_20(func_800F5EF8(*(s32*)(p + 0x20)), arg3, arg1, arg2);
+            break;
+    }
+}
 
 void func_80800B34_chdragonbrothers(Actor* arg0, s32 arg1)
 {
