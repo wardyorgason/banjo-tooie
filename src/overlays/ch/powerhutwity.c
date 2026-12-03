@@ -73,7 +73,41 @@ void func_80800890_chpowerhutwitchy(Actor* arg0)
     _glid_entrypoint_0(temp, 5, &_chpowerhutwitchy_entrypoint_5, arg0->unk0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/chpowerhutwitchy_entrypoint_5.s")
+void chpowerhutwitchy_entrypoint_5(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    f32 sc;
+
+    sc = *(f32*)((u8*)func_80106790(arg4) + 0x28);
+    switch (arg0)
+    {
+        case 4:
+            if (arg3 <= 0)
+            {
+                return;
+            }
+            do
+            {
+                func_800F2FD0((s32*)(arg2 + 0xC), (s32*)(arg1 + 0xC), sc);
+                arg3--;
+                arg1 += 0x10;
+                arg2 += 0x10;
+            } while (arg3 > 0);
+            break;
+        case 5:
+            if (arg3 <= 0)
+            {
+                return;
+            }
+            do
+            {
+                func_800F2FD0((s32*)(arg2 + 0xC), (s32*)(arg1 + 0xC), sc);
+                arg3--;
+                arg1 += 0x10;
+                arg2 += 0x10;
+            } while (arg3 > 0);
+            break;
+    }
+}
 
 void func_808009FC_chpowerhutwitchy(Actor* arg0)
 {
