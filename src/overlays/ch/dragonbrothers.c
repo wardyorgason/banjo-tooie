@@ -1,5 +1,6 @@
 #include "common.h"
 #include "su/baddiedraw25d.h"
+#include "su/baddieaudioquick.h"
 
 void func_800E24D8(s32);
 void func_800DF744(s32, s32);
@@ -8,6 +9,10 @@ s32 func_80090248();
 s32 func_8008FA2C(s32, s32);
 f32 func_800F1DCC(f32, f32);
 void func_80801A4C_chdragonbrothers(Actor*, f32);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_800F5EF8(s32);
+s32 _ncpod_entrypoint_17(s32, s32);
+void func_808008C8_chdragonbrothers(Actor*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
 
@@ -35,7 +40,19 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800A80_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800B34_chdragonbrothers.s")
+void func_80800B34_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (p[0x5F] != 0) {
+        s32 v = func_800F5EF8(*(s32*)(p + 0x20));
+        _ncpod_entrypoint_17(v, 0);
+        p[0x5F] = 0;
+        if (arg1 != 0) {
+            func_808008C8_chdragonbrothers(arg0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800B9C_chdragonbrothers.s")
 
