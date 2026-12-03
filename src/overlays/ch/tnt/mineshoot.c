@@ -1,6 +1,13 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800000_chtntmineshoot.s")
+extern s32 D_80802590_chtntmineshoot;
+extern s32 D_8080259C_chtntmineshoot;
+void func_800C4AF0(f32 *, void *);
+void func_80800000_chtntmineshoot(Actor *arg0)
+{
+    func_800C4AF0(arg0->position, &D_80802590_chtntmineshoot);
+    func_800C4AF0(arg0->position, &D_8080259C_chtntmineshoot);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_8080003C_chtntmineshoot.s")
 
