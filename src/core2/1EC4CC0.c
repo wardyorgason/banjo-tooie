@@ -407,7 +407,19 @@ void* func_800EC428(Unk80132ED0* arg0)
 	return asset_load(arg0->unk14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC48C.s")
+s32 func_800B0CFC(ImageStruct*);
+
+f32 func_800EC48C(Unk80132ED0* arg0)
+{
+	f32 r;
+
+	if ((arg0->unk14 == 0) || (arg0->unk14 == 0xFFFF)) {
+		return 0.0f;
+	}
+	r = func_800B0CFC(func_800EC3E8(arg0)) * 0.5f;
+	*(s16*)((u8*)arg0 + 0x20) = r;
+	return r;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC504.s")
 
