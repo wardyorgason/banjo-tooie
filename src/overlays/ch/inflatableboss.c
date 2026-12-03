@@ -7,6 +7,7 @@
 #include "core2/1EE27C0.h"
 #include "gc/frontend.h"
 #include "su/expression.h"
+#include "su/baddiedialog.h"
 
 /* Prototypes for the functions in this file. */
 s32 func_800BA2C4(void *);
