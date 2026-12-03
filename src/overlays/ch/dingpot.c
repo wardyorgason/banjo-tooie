@@ -40,7 +40,31 @@ s32 func_8080021C_chdingpot(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dingpot/func_808002B4_chdingpot.s")
+s32 func_80101E4C(Actor*, f32*);
+s32 rand_iBounded(s32, s32);
+u8 _subaddieaudioquick_entrypoint_1(Actor*, f32*);
+void func_800C301C(u8, s32);
+void func_800C3BDC(u8);
+u8 func_800C4350(u8, f32*, s16*);
+extern s32 D_808005B4_chdingpot;
+extern s16 D_808005B8_chdingpot;
+
+void func_808002B4_chdingpot(Actor* arg0, f32* arg1)
+{
+    s32 sp2C;
+
+    sp2C = D_808005B4_chdingpot;
+    if (func_80101E4C(arg0, arg1) != 0)
+    {
+        if (arg0->unk5F == 0)
+        {
+            arg0->unk5F = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+        }
+        func_800C301C(arg0->unk5F, ((s16*)&sp2C)[rand_iBounded(0, 2)]);
+        func_800C4350(arg0->unk5F, arg0->position, &D_808005B8_chdingpot);
+        func_800C3BDC(arg0->unk5F);
+    }
+}
 
 void func_80800350_chdingpot(Actor* arg0)
 {
