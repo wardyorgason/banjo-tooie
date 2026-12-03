@@ -1,4 +1,32 @@
 #include "common.h"
+#include "core2/1EC8070.h"
+#include "su/baddieaudioquick.h"
+
+extern s32 func_800B53A4(s32);
+extern void func_800BA3FC(s32, s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32[]);
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+extern void func_80101FDC(Actor*, u32);
+void func_80800A58_chphlegm(Actor*);
+extern void activePlayer_getCoords(f32*);
+extern Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern void func_80102FDC(Actor*, f32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_set_length(f32*, f32);
+extern Actor* func_801084B0(s32, Actor**);
+extern void func_80103140(Actor*, u32, u16);
+extern void actor_mark_delete(Actor*);
+void func_80800748_chphlegm(Actor*, f32, s32);
+extern f32 func_8010CD28(Actor*);
+extern f32 rand_fBounded(f32, f32);
+extern int rand_percentChance(f32);
+extern s32 actor_disableCollision(Actor*);
+extern s32 D_80800C98_chphlegm[];
+extern s32 D_80800C5C_chphlegm[];
+extern s32 D_80800C88_chphlegm[];
+extern s32 D_80800CD8_chphlegm[];
+extern s32 D_80800CC4_chphlegm[];
 
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
@@ -15,29 +43,80 @@ ActorData* chphlegm_entrypoint_2()
 {
     return &D_80800BE8_chphlegm;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800024_chphlegm.s")
+void func_80800024_chphlegm(Actor* arg0) {
+    if (rand_percentChance(0.5f)) {
+        arg0->unk50 = 600.0f;
+    } else {
+        arg0->unk50 = -600.0f;
+    }
+    if (rand_percentChance(0.5f)) {
+        arg0->unk54 = 50.0f;
+    } else {
+        arg0->unk54 = -50.0f;
+    }
+    if (arg0->unk64_20) {
+        actor_disableCollision(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808000C4_chphlegm.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_8080026C_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800354_chphlegm.s")
+void func_80800354_chphlegm(Actor* arg0) {
+    f32 temp = func_8010CD28(arg0);
+
+    arg0->unk54 = temp;
+    arg0->rotation[1] = temp;
+    *(f32*)&arg0->actorData[3] = arg0->scale * 150.0f;
+    arg0->unk58 = rand_fBounded(0.8f, 1.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808003B4_chphlegm.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808005E4_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800704_chphlegm.s")
+void func_80800704_chphlegm(Actor* arg0, void* arg1) {
+    func_800DF744(3, 1);
+    func_800DF744(4, 0);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800748_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808007EC_chphlegm.s")
+void func_808007EC_chphlegm(Actor* arg0, s32 arg1) {
+    s32 sp24;
+
+    sp24 = func_800B53A4(2);
+    func_800BA3FC(sp24, arg1);
+    func_800BABB8(sp24, arg0->position, NULL, arg0->scale, D_80800C98_chphlegm);
+}
 
 void func_80800848_chphlegm(s32 arg0) 
 {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800850_chphlegm.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808009DC_chphlegm.s")
+#else
+// NONMATCHING: the 0x3D and 0x2E case bodies are emitted in the other order
+s32 func_808009DC_chphlegm(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 0x2E:
+            func_80101FDC(arg0, 2);
+            break;
+        case 0x3D:
+            func_80800A58_chphlegm(arg0);
+            break;
+        case 0x95:
+            func_80101FDC(arg0, 1);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800A58_chphlegm.s")
