@@ -46,7 +46,27 @@ void sucoaster_entrypoint_5(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80800C68_sucoaster.s")
 
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    s16 unkE;
+} SuCoasterScaleMem;
+
+f32 func_80107C00(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_6.s")
+#else
+// NONMATCHING: second mul.s has its source registers swapped
+void sucoaster_entrypoint_6(Actor *arg0, f32 arg1)
+{
+    SuCoasterScaleMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 f;
+
+    f = func_80107C00();
+    mem->unkE = f * (mem->unkC * 0.00390625f) * arg1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_7.s")
 
