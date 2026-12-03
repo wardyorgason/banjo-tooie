@@ -179,7 +179,52 @@ void func_80801A80_sucoasterfly(Actor *arg0)
     func_800F5BF0(character_getActiveIndex(), (f32 *)arg0->actorData);
 }
 
+s32 func_801072A8(Actor *);
+s32 _subaddierouteDll_entrypoint_4(Actor *);
+s32 func_8010C9B0(f32 *, u32);
+s32 func_8010C500(Actor *);
+s32 _suchase_entrypoint_1(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801AB0_sucoasterfly.s")
+#else
+// NONMATCHING: only branch-likely vs plain branch and delay-slot filling around the 0x78 test
+typedef struct {
+    u32 pad0 : 28;
+    u32 unk3 : 1;
+    u32 pad4 : 3;
+} FlyByte78;
+
+s32 func_80801AB0_sucoasterfly(Actor *arg0)
+{
+    if (!arg0->unk64_30) {
+        return 0;
+    }
+    if (arg0->unk64_29) {
+        return 1;
+    }
+    if (func_801072A8(arg0)) {
+        return 0;
+    }
+    if (((FlyByte78 *)((u8 *)arg0 + 0x78))->unk3) {
+        return 0;
+    }
+    if (!_subaddierouteDll_entrypoint_4(arg0)) {
+        return 0;
+    }
+    if (!func_8010C9B0(arg0->position, 0x578)) {
+        return 0;
+    }
+    if (!func_8010C500(arg0)) {
+        return 0;
+    }
+    if (!_suchase_entrypoint_1(arg0)) {
+        return 0;
+    }
+    func_808014AC_sucoasterfly(arg0, 4);
+    return 1;
+}
+#endif
 
 s32 func_80801B90_sucoasterfly(Actor *arg0)
 {
