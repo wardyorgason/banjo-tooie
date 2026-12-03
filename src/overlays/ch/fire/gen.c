@@ -13,6 +13,13 @@ extern u8 func_800D731C(u16);
 extern s32 func_801015D0(Actor*);
 extern void func_800DBE60(u8, s32, s32);
 extern void func_80800978_chfiregen(Actor*, s32);
+extern void func_800DBEFC(void*, s32, f32*);
+extern s32 func_800B53A4(s32);
+extern int rand_percentChance(f32);
+extern void func_800BA3FC(s32, s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern void func_800BA22C(s32, s32);
+extern s32 D_80801784_chfiregen[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
@@ -94,7 +101,30 @@ void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800A78_chfiregen.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800B4C_chfiregen.s")
+#else
+// NONMATCHING: 0.7f lands in .rodata instead of the late_rodata label (shifts the section)
+void func_80800B4C_chfiregen(Actor* arg0, s32 arg1) {
+    f32 sp28[3];
+    s32 sp34;
+    s32 id;
+
+    if (arg0->unk7C_12 == 0) {
+        return;
+    }
+    func_800DBEFC(arg0->unk0->unk4, 4, sp28);
+    sp28[1] -= 100.0f;
+    sp34 = func_800B53A4(arg1);
+    id = 0x9CA;
+    if (rand_percentChance(0.7f)) {
+        id = 0x9DC;
+    }
+    func_800BA3FC(sp34, id);
+    func_800BABB8(sp34, sp28, NULL, 1.0f, D_80801784_chfiregen);
+    func_800BA22C(sp34, arg1);
+}
+#endif
 
 extern ActorData D_808017BC_chfiregen;
 ActorData* chfiregen_entrypoint_6()
