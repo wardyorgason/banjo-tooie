@@ -10,7 +10,13 @@ void _gcnewoption_entrypoint_1(void *, void *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800104_chsilo.s")
+void func_80800104_chsilo(Actor *arg0, s32 arg1, s32 arg2) {
+    if (!arg0->unk74_30) {
+        arg2 |= 6;
+        _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x6F);
+        arg0->unk74_30 = 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080015C_chsilo.s")
 
