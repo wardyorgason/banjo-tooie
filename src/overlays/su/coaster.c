@@ -80,7 +80,24 @@ void sucoaster_entrypoint_5(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80800C68_sucoaster.s")
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} CoasterC68Actor;
+
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+} CoasterC68Mem;
+
+void func_80800C68_sucoaster(CoasterC68Actor *arg0, CoasterC68Mem *arg1, f32 arg2)
+{
+    if (arg0->unk24 > 0.6f * arg1->unkE && !func_800F20BC(((Actor *)arg0)->rotation[1], ((Actor *)arg0)->unk54, 60.0f)) {
+        arg0->unk24 *= 0.95f;
+    } else {
+        arg0->unk24 = func_800F15F8(arg0->unk24, arg1->unkE, func_80107C00() * arg2);
+    }
+}
 
 typedef struct {
     u8 pad0[0xC];
