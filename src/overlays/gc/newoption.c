@@ -262,7 +262,21 @@ void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_33.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_34.s")
+#else
+// NONMATCHING: the lbu/ori/sb bitfield scratch registers are t6/t7 vs t7/t8
+void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
+	if (*(s32*)((u8*)arg0 + 0x20) == 0) {
+		return;
+	}
+	_gczoombox_entrypoint_32(*(s32*)((u8*)arg0 + 0x20));
+	_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+	                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), arg1));
+	((u8*)arg0)[0x1D] |= 0x4;
+	arg0->unk30 = arg0->unk2C;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808019D0_gcnewoption.s")
 
@@ -309,7 +323,24 @@ void func_80802B24_gcnewoption(OptionState* arg0, s32 arg1)
 	arg0->unk1C_3 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_37.s")
+#else
+// NONMATCHING: lbu/ori/sb and li/sh scratch registers are one number lower than the original
+u32 gcnewoption_entrypoint_37(OptionState* arg0, u32 arg1) {
+	if (arg0->unk0 == 5 || arg0->unk0 == 4) {
+		if (arg1 != 0) {
+			((u8*)arg0)[0x1C] |= 0x20;
+		} else {
+			((u8*)arg0)[0x1C] &= ~0x20;
+		}
+		func_80802A9C_gcnewoption(arg0);
+		arg0->unk0 = 6;
+		return 1;
+	}
+	return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_38.s")
 
