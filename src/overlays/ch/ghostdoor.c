@@ -47,7 +47,17 @@ void func_80800018_chghostdoor(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ghostdoor/func_808000F4_chghostdoor.s")
+s32 func_808000F4_chghostdoor(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x95:
+        func_80103140(arg0, (u16)((arg0->unk74_7 == 0x32) ? 0x782 : 0x783), arg0->unk0->unk16);
+        break;
+    case 0x9D:
+        actor_mark_delete(arg0);
+        return 1;
+    }
+    return _chdoor_entrypoint_1(arg0, arg1, arg2);
+}
 
 void func_80800190_chghostdoor(s32 arg0)
 {
