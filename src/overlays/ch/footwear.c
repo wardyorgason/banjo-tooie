@@ -1,16 +1,98 @@
 #include "common.h"
 
+void func_80800424_chfootwear(Actor*, s32);
+void func_8080050C_chfootwear(s32, s32, s32);
+s32 flag_getValue(GameFlag);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800000_chfootwear.s")
+#else
+// NONMATCHING: only the f4/f6 register names in the tail differ (same loads/stores/calls/order)
+void func_80800000_chfootwear(Actor* arg0)
+{
+    s32 val;
+
+    val = (arg0->unk6C_9);
+    switch (val) {
+        case 0x21A:
+            *(s32*)((u8*)arg0 + 0x2C) = 0;
+            break;
+        case 0x22E:
+            *(s32*)((u8*)arg0 + 0x2C) = 1;
+            break;
+        case 0x3DB:
+            *(s32*)((u8*)arg0 + 0x2C) = 2;
+            break;
+        case 0x16A:
+            *(s32*)((u8*)arg0 + 0x2C) = 3;
+            break;
+        case 0x471:
+            *(s32*)((u8*)arg0 + 0x2C) = 4;
+            break;
+    }
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+    *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+    arg0->unk50 = arg0->rotation[1];
+    func_80800424_chfootwear(arg0, 1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_808000B8_chfootwear.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800364_chfootwear.s")
 
+extern s16 D_808006E6_chfootwear[];
+void _subaddieDll_entrypoint_4(Actor*, u32);
+void _fxsparkle_entrypoint_1(f32*, u32);
+s32 actor_disableCollision(Actor*);
+s32 actor_enableCollision(Actor*);
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+    u8 pad28[0x4];
+    u32 unk2C;
+    s32 unk30;
+} ChFootwearLocal;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800424_chfootwear.s")
+#else
+// NONMATCHING: only temporary register names differ (t6/t7 vs t7/t8, etc.)
+void func_80800424_chfootwear(Actor* arg0, s32 arg1)
+{
+    ChFootwearLocal* self = (ChFootwearLocal*)arg0;
+
+    switch (arg1) {
+        case 1:
+            _subaddieDll_entrypoint_4(arg0, 0);
+            *(u8*)((u8*)arg0 + 0x65) |= 1;
+            actor_enableCollision(arg0);
+            break;
+        case 2:
+            actor_disableCollision(arg0);
+            _fxsparkle_entrypoint_1(arg0->position, *(s16*)((u8*)D_808006E6_chfootwear + (self->unk2C * 10)));
+            _subaddieDll_entrypoint_4(arg0, 1);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFE;
+            self->unk24 = 1.0f;
+            break;
+        case 3:
+            break;
+        case 4:
+            arg0->alpha = 0;
+            self->unk24 = 1.0f;
+            break;
+    }
+    self->unk30 = arg1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_8080050C_chfootwear.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800644_chfootwear.s")
+void func_80800644_chfootwear(s32 arg0, s32 arg1)
+{
+    func_8080050C_chfootwear(arg0, arg1, 0);
+}
 
 void func_80800664_chfootwear(s32 arg0,s32 arg1)
 {
