@@ -72,7 +72,41 @@ f32 func_8009F3BC(PlayerState *self, f32 y, f32 floor, f32 vel, f32 gravity)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F860.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FA20.s")
+void func_800A3200(PlayerState *, f32 *, f32 *);
+
+s32 func_8009FA20(PlayerState *self, f32 *arg1, f32 arg2, f32 arg3, f32 arg4)
+{
+    f32 maxDist;
+    f32 dist;
+    s32 pad;
+    f32 len;
+    f32 radius;
+    f32 height;
+    f32 pos[3];
+    f32 diff[3];
+    f32 target[3];
+
+    ml_vec3f_assign_value(target, arg1[0], arg1[1] + arg2, arg1[2]);
+    func_800A3200(self, &radius, &height);
+    func_800F4200(self, pos);
+    ml_vec3f_assign_value(diff, pos[0] - target[0], (pos[1] + height) - target[1], pos[2] - target[2]);
+    dist = diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2];
+    maxDist = arg3 + radius;
+    if (maxDist * maxDist < dist)
+    {
+        return 0;
+    }
+    dist = sqrtf(dist);
+    len = ml_min_f(time_getDelta() * arg4, maxDist - dist);
+    if (dist == 0.0f)
+    {
+        ml_vec3f_assign_value(diff, rand_f(), rand_f(), rand_f());
+    }
+    ml_vec3f_set_length(diff, len);
+    ml_vec3f_add(pos, diff);
+    func_800F4648(self, pos);
+    return 1;
+}
 
 s32 func_8009FBB0(PlayerState *self, f32 *arg1, f32 arg2)
 {
