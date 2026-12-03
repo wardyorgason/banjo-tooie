@@ -138,7 +138,19 @@ void func_80800444_chblackeye(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080061C_chblackeye.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800774_chblackeye.s")
+void func_80800774_chblackeye(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    ml_vec3f_assign_value(sp2C, 0.0f, 40.0f, -800.0f);
+    ml_vec3f_apply_scale(sp2C, arg0->scale);
+    func_800EF934(sp2C, sp2C, arg0->rotation[1]);
+    ml_vec3f_add(sp2C, arg0->position);
+    func_800BBCB8(sp2C, sp2C, 1.0f, 3, D_80800F18_chblackeye);
+    func_800BBCB8(sp2C, sp2C, 1.0f, 1, D_80800F6C_chblackeye);
+    func_80800000_chblackeye(arg0, D_80800E20_chblackeye);
+    arg0->unk64_20 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800838_chblackeye.s")
 
