@@ -1,6 +1,39 @@
 #include "common.h"
 
+/* prototypes for this unit */
 void *actor_getAdditionalMem(Actor *, u32);
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
+s32 func_800E1610(s32, f32, f32, f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_vec3f_apply_scale(f32 *, f32);
+f32 time_getDelta(void);
+s32 func_800F1EA4(f32 *, f32 *);
+void _subaddiefade_entrypoint_3(Actor *);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+f32 func_800CEA60(s32);
+void func_800FE820(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void character_getCoords(s32, f32 *);
+u32 character_getActiveIndex(void);
+f32 func_800F5F24(u32);
+void func_800F7F98(u32, s32);
+void ml_translateAngleDist(f32 *, f32, f32);
+void collectable_spawnItem(u32, s32, f32 *, u32, void *);
+s32 collectable_isSpawned(s32, s32);
+void func_80101FDC(Actor *, u32);
+s32 timer_reachedZero(f32 *);
+f32 rand_f(void);
+s32 rand_i(void);
+s32 func_800D395C();
+void func_801085CC(s32, void *, s32);
+void *func_80106790(Unk80132ED0 *);
+void func_80102BF8(Actor *, f32, f32, f32);
+s32 func_8010B990(Actor *, s32);
+f32 func_8010CD28(Actor *);
+f32 ml_normalizeAngle_f(f32);
+void _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+s32 _gccubesearch_entrypoint_9(s32, void *, s32);
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
 void func_800C4AF0(f32 *, void *);
@@ -27,7 +60,23 @@ void func_80800150_chtntmineshoot(Actor *arg0)
     arg0->unk5F = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800188_chtntmineshoot.s")
+extern s32 D_808025F8_chtntmineshoot;
+extern s32 D_80802644_chtntmineshoot;
+void func_80800188_chtntmineshoot(f32 *arg0)
+{
+    f32 sp2C[3];
+    s32 idx;
+
+    if (arg0) {
+        ml_vec3f_copy(sp2C, arg0);
+    } else {
+        idx = character_getActiveIndex();
+        character_getCoords(idx, sp2C);
+        ml_translateAngleDist(sp2C, func_800F5F24(idx), 200.0f);
+    }
+    func_800BBCB8(sp2C, 0, 1.0f, 1, &D_808025F8_chtntmineshoot);
+    func_800BBCB8(sp2C, 0, 1.0f, 1, &D_80802644_chtntmineshoot);
+}
 
 void func_80800BCC_chtntmineshoot(Actor *);
 void func_80800440_chtntmineshoot(Actor *, s32);
@@ -44,7 +93,29 @@ void func_80800228_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800280_chtntmineshoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800440_chtntmineshoot.s")
+#else
+// NONMATCHING: bnel vs beq+nop+b, and order of the two case bodies
+void func_80800440_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (p[0] != 2) {
+        switch (arg1) {
+        case 0:
+            _subaddieDll_entrypoint_4(arg0, 0);
+            break;
+        case 1:
+        case 2:
+            _subaddieDll_entrypoint_4(arg0, 1);
+            break;
+        }
+        p[0] = arg1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808004BC_chtntmineshoot.s")
 
@@ -54,7 +125,23 @@ void func_80800228_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800830_chtntmineshoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800A1C_chtntmineshoot.s")
+#else
+// NONMATCHING: result of the first func_8010B990 stays in $v0 instead of $v1
+s32 func_80800A1C_chtntmineshoot(Actor *arg0)
+{
+    s32 r;
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    arg0->unk54 = ml_normalizeAngle_f(func_8010CD28(arg0) + 180.0f);
+    _subaddierouteDll_entrypoint_7(arg0, p + 0x18, arg0->rotation[1], arg0->unk54, 200.0f, 0x4000);
+    func_80102BF8(arg0, 0.1f, 4.0f, 100.0f);
+    r = func_8010B990(arg0, 0x325);
+    return r | func_8010B990(arg0, 0x4004);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800AD0_chtntmineshoot.s")
 
@@ -67,7 +154,25 @@ void func_80800BCC_chtntmineshoot(Actor *arg0)
     p[4] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800BF4_chtntmineshoot.s")
+void func_80800BF4_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    p[1] = arg1;
+    switch (arg1) {
+    case 0:
+        p[4] = 0;
+        break;
+    case 1:
+        p[4] = (rand_i() & 1) ? 1 : 2;
+        *(f32 *)(p + 8) = rand_f();
+        break;
+    case 2:
+        p[4] = 3;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800C90_chtntmineshoot.s")
 
@@ -100,7 +205,19 @@ void func_80800E10_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800E64_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801128_chtntmineshoot.s")
+void func_80801128_chtntmineshoot(Actor *arg0)
+{
+    f32 v;
+    f32 r;
+
+    r = func_800CEA60(0);
+    if (10.0f < r) {
+        v = ml_map_f(r, arg0->unk74_7, 0.0f, 1.0f, 1.4f);
+    } else {
+        v = ml_map_f(r, 10.0f, 0.0f, 1.4f, 1.55f);
+    }
+    func_800FE820(v);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808011D4_chtntmineshoot.s")
 
@@ -124,11 +241,56 @@ void func_80801604_chtntmineshoot(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801658_chtntmineshoot.s")
+#else
+// NONMATCHING: frame 8 bytes short, stack slots and $t registers differ
+s32 func_80801658_chtntmineshoot(Actor *arg0)
+{
+    s32 count;
+    s32 i;
+    Unk80132ED0_2 *p;
+    void *sp38[20];
+
+    p = arg0->unk0->unk0;
+    count = 0;
+    if (!collectable_isSpawned(0xF, 1) || func_800D395C()) {
+        count = _gccubesearch_entrypoint_9(0x2BA, sp38, 0x14);
+    }
+    for (i = 0; i < count; i++) {
+        func_801085CC(0x2BE, sp38[i], ((u32 *)sp38[i])[3] >> 23);
+    }
+    arg0->unk0 = (Unk80132ED0 *)func_80106790((Unk80132ED0 *)p);
+    return count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801714_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801974_chtntmineshoot.s")
+s32 func_80801974_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    s32 msg;
+
+    msg = 7;
+    switch (arg1) {
+    case 0xFA2:
+    case 0xFA3:
+    default:
+        func_800F7F98(character_getActiveIndex(), 1);
+        break;
+    case 0xCEC:
+    case 0xFB3:
+        msg = 0x23;
+        break;
+    case 0xCEB:
+        msg = 0x144;
+        break;
+    case 0xFA4:
+        break;
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, msg, 0, 0x3F);
+    return 1;
+}
 
 s16 func_800D211C(s32);
 s32 func_80801A18_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
@@ -147,7 +309,21 @@ ActorData* chtntmineshoot_entrypoint_1()
 {
     return &D_808026D8_chtntmineshoot;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801BA0_chtntmineshoot.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Unk80802720;
+extern Unk80802720 D_80802720_chtntmineshoot;
+extern s32 D_8080272C_chtntmineshoot;
+void func_80801BA0_chtntmineshoot(void)
+{
+    Unk80802720 sp24;
+
+    sp24 = D_80802720_chtntmineshoot;
+    func_800BBCB8((f32 *)&sp24, 0, 1.0f, 2, &D_8080272C_chtntmineshoot);
+    func_800E1610(0, 20.0f, 0.9f, (f32 *)&sp24);
+}
 
 void func_80801C10_chtntmineshoot(s32 arg0) 
 {
@@ -157,7 +333,23 @@ void func_80801C18_chtntmineshoot(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801C20_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801D6C_chtntmineshoot.s")
+void func_80801C20_chtntmineshoot(Actor *);
+void func_80801D6C_chtntmineshoot(Actor *arg0)
+{
+    func_80801C20_chtntmineshoot(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        break;
+    case 3:
+        if (timer_reachedZero((f32 *)&arg0->unk58)) {
+            collectable_spawnItem(0xF, 1, 0, 1, 0);
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    case 4:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801DEC_chtntmineshoot.s")
 
@@ -190,7 +382,19 @@ void func_80802198_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808021C4_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808022A8_chtntmineshoot.s")
+void func_808022A8_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    f32 sp2C;
+
+    if (arg1 != 0) {
+        if (func_800F1EA4((f32 *)&arg0->actorData[4], &sp2C) != 0) {
+            arg0->rotation[1] = sp2C;
+        }
+        ml_vec3f_apply_scale((f32 *)&arg0->actorData[4], 0.8f);
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    arg0->rotation[0] += arg0->unk50 * time_getDelta();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80802320_chtntmineshoot.s")
 
