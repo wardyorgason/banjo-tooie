@@ -222,7 +222,11 @@ void func_80802614_chstoneballcontrol(f32 *arg0)
     func_800BBCB8(arg0, NULL, 1.0f, 2, D_80805178_chstoneballcontrol);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802648_chstoneballcontrol.s")
+void func_80802648_chstoneballcontrol(f32 *arg0)
+{
+    func_800BBCB8(arg0, NULL, 1.0f, 10, (s32 *)D_808051C0_chstoneballcontrol);
+    func_800BBCB8(arg0, NULL, 1.0f, 5, (s32 *)D_80805210_chstoneballcontrol);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808026A0_chstoneballcontrol.s")
 
