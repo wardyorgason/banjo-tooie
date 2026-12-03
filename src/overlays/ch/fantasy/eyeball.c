@@ -47,7 +47,40 @@ void func_80800F78_chfantasyeyeball(Actor* arg0, Actor* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800FEC_chfantasyeyeball.s")
+s32 func_80800FEC_chfantasyeyeball(Actor* arg0)
+{
+    Actor* sp3C[15];
+    s32 count;
+    s32 best;
+    s32 idx;
+    s32 i;
+    s32 v;
+
+    count = _subaddiefind_entrypoint_4(0x482, sp3C, 0xF);
+    idx = -1;
+    best = 0xFF;
+    i = 0;
+    if (count > 0) {
+        do {
+            if ((s32)((u32)*(u16*)((u8*)sp3C[i] + 0x72) >> 10) < 7) {
+                if (arg0 != sp3C[i]) {
+                    v = (s32)((u32)*(u16*)((u8*)sp3C[i] + 0x76) >> 7);
+                    if (v < best) {
+                        idx = i;
+                        best = v;
+                    }
+                }
+            }
+            i++;
+        } while (i < count);
+    }
+    if (idx == -1) {
+        *(s32*)((u8*)arg0 + 0x34) = 0;
+        return 0;
+    }
+    *(s32*)((u8*)arg0 + 0x34) = (s32)sp3C[idx]->unk0;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808010B0_chfantasyeyeball.s")
 
