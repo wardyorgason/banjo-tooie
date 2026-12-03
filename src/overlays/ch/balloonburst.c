@@ -3,17 +3,22 @@
 #include "core2/1E8DFA0.h"
 #include "core2/1E93440.h"
 #include "core2/1EE7080.h"
+#include "core2/1EB3750.h"
+#include "core2/1EDB4D0.h"
+#include "su/subgame.h"
 
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _sumultiscore_entrypoint_3(void*);
 void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
 void _subaddiemulti_entrypoint_3(s32);
+void _susubgame_entrypoint_11(s32);
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern s32 D_80801D28_chballoonburst;
 extern s32 D_80801D5C_chballoonburst;
 extern s32 D_80801D98_chballoonburst;
 extern s32 D_80801DBC_chballoonburst;
 extern s32 D_80801DF0_chballoonburst;
+extern s32 D_80801DFC_chballoonburst;
 
 extern ActorData D_80801C40_chballoonburst;
 ActorData* chballoonburst_entrypoint_0()
@@ -30,7 +35,19 @@ ActorData* chballoonburst_entrypoint_2()
 {
     return &D_80801CD0_chballoonburst;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800024_chballoonburst.s")
+void func_80800024_chballoonburst(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    flag_setValueFalse(0);
+    flag_setValueFalse(3);
+    flag_setValueFalse(2);
+    flag_setValueFalse(1);
+    *(u16*)((u8*)arg0 + 0x6E) &= 0xFE00;
+    *(s32*)(mem + 0xC) = 0;
+    _susubgame_entrypoint_0(arg0, mem + 0x18, 0);
+    _susubgame_entrypoint_11(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800098_chballoonburst.s")
 
@@ -120,4 +137,11 @@ void func_80801AFC_chballoonburst(Actor* arg0)
     func_8010D930(4, arg0->unk70_0, arg0->position, &D_80801DF0_chballoonburst);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801B6C_chballoonburst.s")
+void func_80801B6C_chballoonburst(Actor* arg0)
+{
+    if (arg0->unk70_10 != 5) {
+        arg0->unk58 = 1.4f;
+        func_80102424(arg0, 5);
+        func_8010D930(5, arg0->unk70_0, arg0->position, &D_80801DFC_chballoonburst);
+    }
+}
