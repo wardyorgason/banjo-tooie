@@ -75,7 +75,18 @@ void _gclevel_entrypoint_0(s32, s32);
 void _gclevel_entrypoint_1(void);
 void _gcgame_entrypoint_0(s32);
 void _gcgame_entrypoint_1(void);
+void func_8001A4B8(void**);
+void func_80015410(void);
+s32 func_8001BD50(f32);
+void func_8001A270(s32, s32);
+void func_80015878(void);
+void func_800E4628(void);
+void func_800E82EC(void);
+void func_800A73F4(s32, s32);
 extern u8 D_8012762C;
+extern s16 D_80127634;
+extern f32 D_801255F4;
+extern s32 D_80127650;
 
 GraphicsBuffers* graphics_getGraphicsBuffer()
 {
@@ -186,7 +197,33 @@ void func_800A7584(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A76F4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7840.s")
+void func_800A7840(s32 arg0)
+{
+    void* sp1C;
+    void* sp18;
+
+    func_8001A4B8((void**)&D_80127658);
+    if (D_80127634 != 0) {
+        func_8001A4B8((void**)&D_80127658);
+    }
+    sp1C = D_80127658.gfx;
+    func_800A73F4(func_80014F58(), arg0);
+    if (D_80127634 == 0) {
+        sp18 = D_80127658.gfx;
+        func_80015410();
+        if (D_80127650 == 0) {
+            if (func_8001BD50(D_801255F4) != 0) {
+                func_800A7FD4();
+            }
+        }
+        func_800E82EC();
+        func_8001A270(sp1C, sp18);
+    }
+    func_80015878();
+    func_800E4628();
+    D_80127634 = 0;
+    D_80127650 = 0;
+}
 
 void func_800A791C(s32 arg0, s32 arg1, s32 arg2)
 {
