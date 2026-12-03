@@ -41,7 +41,6 @@ extern void func_8010486C(MyElement*, f32*);
 extern void func_801048E4(MyElement*, f32*);
 extern void func_80104D80(s32*, s32);
 extern void func_80104958(Actor*);
-extern void func_80104E78(Actor*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
@@ -199,7 +198,24 @@ void func_80104E24(s32* arg0, s32* arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104E78.s")
+s32 func_80104E78(Actor* arg0) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 ret;
+
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_vec3f_copy(sp30, arg0->position);
+    sp3C[1] -= 300.0f;
+    sp30[1] += 100.0f;
+    ret = func_800BEF00(sp30, sp3C, sp24, arg0->unk14);
+    if (ret != 0) {
+        func_801045AC(arg0, sp24, sp3C, *(s32*)((u8*)ret + 8));
+        return 1;
+    }
+    _subaddiefade_entrypoint_12(arg0, 0xFF, 0xFF, 0xFF);
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104F2C.s")
 
