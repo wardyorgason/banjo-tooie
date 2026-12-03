@@ -1,5 +1,55 @@
 #include "common.h"
 
+extern void _subaddiefade_entrypoint_14(Actor*);
+extern void func_8010A63C(Actor*);
+extern s8 _subaddieaudioloop_entrypoint_3(u8);
+extern s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern u8 _subaddieaudioquick_entrypoint_1(Actor*, f32*);
+extern f32 time_getDelta(void);
+extern f32 ml_normalizeAngle_f(f32);
+extern f32 func_800F15F8(f32, f32, f32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 rand_fBounded(f32, f32);
+extern void func_80101FDC(Actor*, u32);
+extern s32 func_801065A4();
+extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern s32 _glcutDll_entrypoint_20();
+extern s32 flag_getValue(GameFlag);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern void activePlayer_getCoords(f32*);
+extern void func_80090794(f32*);
+extern void func_800907C0(f32[3]);
+extern void ml_translateAngleDist(f32*, f32, f32);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern void func_800C3058(u8, s32);
+extern u8 func_800C4350(u8, f32*, s16*);
+extern void func_800C31DC(u8, f32);
+extern void func_800C4B70(s32);
+extern void func_800C4B64(f32);
+extern s32 func_800DB9B0(void);
+extern u32 character_getActiveIndex(void);
+extern s32 func_800F55FC(s32);
+extern void func_800E3980(f32*);
+extern s32 func_800D9154(f32*, f32);
+extern s32 map_getCurrent(void);
+extern s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+extern void _chdoormake_entrypoint_6(Actor*, f32);
+extern void _chdoormake_entrypoint_8(Actor*, u32);
+extern void _chdoormake_entrypoint_12(Actor*, s32, s32);
+extern void actor_mark_delete(Actor*);
+extern Actor* func_80106790(Unk80132ED0*);
+extern s16 D_80800D08_chfactoryprop[];
+extern s16 D_80800D14_chfactoryprop[];
+extern s16 D_80800D24_chfactoryprop[];
+extern s32 D_80800CF8_chfactoryprop[];
+
+void func_80800674_chfactoryprop(Actor*);
+void func_80800988_chfactoryprop(Actor*);
+void func_80800324_chfactoryprop(Actor*);
+
 extern ActorData D_80800C20_chfactoryprop;
 ActorData* chfactoryprop_entrypoint_0()
 {
@@ -15,7 +65,14 @@ ActorData* chfactoryprop_entrypoint_2()
 {
     return &D_80800CB0_chfactoryprop;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800024_chfactoryprop.s")
+void func_80800024_chfactoryprop(Actor* arg0)
+{
+    *(f32 *)&arg0->actorData[7] = 1.0f;
+    *(f32 *)&arg0->actorData[3] = 1.0f;
+    _subaddiefade_entrypoint_14(arg0);
+    func_8010A63C(arg0);
+    arg0->rotation[0] = 30.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800070_chfactoryprop.s")
 
