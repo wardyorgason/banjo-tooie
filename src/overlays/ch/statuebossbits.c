@@ -25,11 +25,53 @@ void func_80800030_chstatuebossbits(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800038_chstatuebossbits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800224_chstatuebossbits.s")
+#else
+// NONMATCHING: only register/slot/order differs (arg2 spill, v1 vs v0 tail)
+s32 func_80800224_chstatuebossbits(s32* arg0, s32 arg1, s32 arg2) {
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800270_chstatuebossbits.s")
+    ret = 0;
+    if (arg1 == 0x40) {
+        func_80800270_chstatuebossbits(arg0, arg1, arg2);
+        func_800FFA88((Unk80132ED0*)arg0[0]);
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_808002CC_chstatuebossbits.s")
+extern f32 D_80800810_chstatuebossbits[];
+extern f32 D_8080084C_chstatuebossbits[];
+void func_8010D930(s32 arg0, s32 arg1, s32 arg2, f32* arg3);
+s32 func_800BBCB8(f32* arg0, f32* arg1, f32 arg2, s32 arg3, s32* arg4);
+
+void func_80800270_chstatuebossbits(u8* arg0) {
+    func_800BBCB8((f32*)(arg0 + 4), NULL, *(f32*)(arg0 + 0x38), 2, (s32*)D_80800810_chstatuebossbits);
+    func_8010D930(4, -1, (s32)(arg0 + 4), D_8080084C_chstatuebossbits);
+}
+
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+s32 flag_getValue(s32 flag);
+void func_80101FDC(Actor* arg0, u32 arg1);
+s32 actor_enableCollision(Actor* arg0);
+
+void func_808002CC_chstatuebossbits(u8* arg0) {
+    s32 idx;
+
+    idx = flag_getValue(0x88);
+    ml_vec3f_copy((f32*)(arg0 + 0x18), (f32*)(arg0 + 4));
+    ml_vec3f_copy((f32*)(arg0 + 0x28), (f32*)(arg0 + 4));
+    *(s32*)(arg0 + 0x54) = 0;
+    *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x2C) - 180.0f;
+    if (idx != 0) {
+        func_80101FDC((Actor*)arg0, 1);
+        actor_enableCollision((Actor*)arg0);
+    } else {
+        *(f32*)(arg0 + 8) = *(f32*)(arg0 + 0x2C);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800360_chstatuebossbits.s")
 
@@ -37,6 +79,14 @@ void func_80800030_chstatuebossbits(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_808004D8_chstatuebossbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800604_chstatuebossbits.s")
+extern s32 D_80800864_chstatuebossbits;
+void func_800EC398(s32 arg0, f32* arg1);
+
+void func_80800604_chstatuebossbits(s32 arg0, s32 arg1) {
+    f32 sp[3];
+
+    func_800EC398(arg1, sp);
+    func_800BBCB8(sp, sp, 1.0f, 4, &D_80800864_chstatuebossbits);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_8080064C_chstatuebossbits.s")
