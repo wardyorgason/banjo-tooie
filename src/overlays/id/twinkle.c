@@ -13,7 +13,9 @@ typedef struct {
 typedef struct {
     u8 pad0[0xC];
     s16 unkC;
-    u8 padE[6];
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
     u32 unk14;
     s16 unk18;
     s16 unk1A;
@@ -43,7 +45,15 @@ void heap_free(void *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_1.s")
+void idtwinkle_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2, Twinkle *arg3)
+{
+    if (arg3->unk24 == arg3->unk26) {
+        arg3->unkE = arg1[0];
+        arg3->unk10 = arg1[1];
+        arg3->unk12 = arg1[2];
+    }
+    arg3->unk24 = arg3->unk24 + 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_2.s")
 
