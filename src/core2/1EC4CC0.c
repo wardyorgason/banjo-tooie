@@ -1,6 +1,7 @@
 #ifndef __CORE2_1EC4CC0_H__
 #define __CORE2_1EC4CC0_H__
 
+#define func_800D62E4 func_800D62E4_hdr
 #include "common.h"
 #include "ba/playerstate.h"
 #include "core1/1E2B200.h"
@@ -16,6 +17,7 @@
 #include "core2/1EE4020.h"
 #include "memory.h"
 #include "vector.h"
+#undef func_800D62E4
 
 s32 func_800EB854();
 void func_800EBB5C();
@@ -33,7 +35,7 @@ void func_800EC360(Unk80132ED0*, s32);
 void func_800EC368(Unk80132ED0*, s32);
 void func_800EC370(Unk80132ED0*, s16[3]);
 CallbackTable* func_800EC3C4(Unk80132ED0*);
-f32 func_800EC75C(s32, f32*);
+f32 func_800EC75C(Unk80132ED0*, f32*);
 void func_800EC7D4(Unk80132ED0*, GraphicsBuffers*);
 int func_800EC800(Unk80132ED0*);
 void func_800EC828();
@@ -56,11 +58,155 @@ extern UNKD_80132EA0 D_80132EA0;
 
 extern s32 D_8013546C;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB3D0.s")
+#else
+// NONMATCHING: arg2 is homed once instead of spilled around each call; search loop laid out with an extra test copy
+typedef struct {
+	s32 unk0;
+	s16 unk4;
+	s16 unk6;
+	s16 unk8;
+} UnkEB3D0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB51C.s")
+typedef struct {
+	UnkEB3D0* unk0;
+	s32 unk4;
+} UnkEB3D0_Entry;
 
+void func_800EB3D0(UnkEB3D0* arg0, s32 arg1, s16* arg2)
+{
+	s32 dist;
+	UnkEB3D0_Entry* last;
+	UnkEB3D0_Entry* end;
+	UnkEB3D0_Entry* p;
+	UnkEB3D0_Entry* begin;
+	Vector** slot;
+	Vector* v;
+
+	slot = &D_80132E80[arg1];
+	if (*slot == NULL) {
+		*slot = vector_new(8, 5);
+	}
+	vector_push_back(slot);
+	v = *slot;
+	dist = (arg0->unk6 - arg2[1]) * (arg0->unk6 - arg2[1])
+		+ (arg0->unk8 - arg2[2]) * (arg0->unk8 - arg2[2])
+		+ (arg0->unk4 - arg2[0]) * (arg0->unk4 - arg2[0]);
+	begin = vector_begin(v);
+	end = vector_end(v);
+	last = end - 1;
+	for (p = end - 2; p >= begin && p->unk4 <= dist; p--) {
+	}
+	p++;
+	if (p < last) {
+		aligned4_memmove(p + 1, p, (last - p) * sizeof(UnkEB3D0_Entry));
+	}
+	p->unk4 = dist;
+	p->unk0 = arg0;
+}
+#endif
+
+typedef struct {
+	Unk80132ED0* unk0;
+	s32 unk4;
+	s32 unk8;
+} UnkEB51C_Item;
+
+typedef struct {
+	UnkEB51C_Item* unk0;
+	s32 unk4;
+} UnkEB51C;
+
+void func_800EC7D4(Unk80132ED0*, GraphicsBuffers*);
+void _gspropprop_entrypoint_3(UnkEB51C_Item*, GraphicsBuffers*);
+
+void func_800EB51C(s32 arg0, GraphicsBuffers* arg1)
+{
+	UnkEB51C* p;
+	UnkEB51C* end;
+	UnkEB51C* begin;
+	s32 pad;
+
+	p = (UnkEB51C*)D_80132E80[arg0];
+	if (p == NULL) {
+		return;
+	}
+	begin = vector_begin((Vector*)p);
+	end = vector_end((Vector*)p);
+	if (end == begin) {
+		return;
+	}
+	D_80132E9C = arg0;
+	for (p = begin; p < end; p++) {
+		if (p->unk0->unk8 & 1) {
+			func_800EC7D4(p->unk0->unk0, arg1);
+		} else {
+			_gspropprop_entrypoint_3(p->unk0, arg1);
+		}
+	}
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB5E0.s")
+#else
+// NONMATCHING: frame 0x58 instead of 0x50 (array at sp+0x48, not sp+0x40); code otherwise identical
+typedef struct {
+	u8 pad0[0x28];
+	u32 pad28_9 : 23;
+	u32 unk28_1 : 8;
+	u32 unk28_0 : 1;
+} UnkEB5E0_Obj;
+
+typedef struct {
+	UnkEB5E0_Obj* unk0;
+	s32 unk4;
+	u32 pad8_5 : 27;
+	u32 unk8_4 : 1;
+	u32 unk8_3 : 1;
+	u32 unk8_2 : 1;
+	u32 unk8_1 : 1;
+	u32 unk8_0 : 1;
+} UnkEB5E0_Item;
+
+void func_800E3A30(void*);
+UnkEB5E0_Item* func_800E9E88(s16*);
+UnkEB5E0_Item* func_800E9EB4(s16*);
+void _gspropprop_entrypoint_2(UnkEB5E0_Item*);
+void func_800EB3D0();
+
+void func_800EB5E0(s16* arg0, s32 arg1)
+{
+	s32 sp40[4];
+	UnkEB5E0_Item* p;
+	UnkEB5E0_Item* end;
+	UnkEB5E0_Obj* obj;
+	s32 i;
+
+	func_800E3A30(sp40);
+	p = func_800E9E88(arg0);
+	end = func_800E9EB4(arg0);
+	for (; p < end; p++) {
+		if (p->unk8_4) {
+			if (!p->unk8_1) {
+				_gspropprop_entrypoint_2(p);
+			}
+			if (p->unk8_0) {
+				obj = p->unk0;
+				if (func_800EC800((Unk80132ED0*)obj)) {
+					for (i = 0; i < 7; i++) {
+						if (obj->unk28_1 & (1 << i)) {
+							func_800EB3D0(p, i, sp40);
+						}
+					}
+				}
+			} else {
+				func_800EB3D0(p, p->unk8_3 ? 1 : 0, sp40);
+			}
+		}
+	}
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB70C.s")
@@ -186,12 +332,58 @@ s32 func_800EBB74(void) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBB94.s")
+typedef struct {
+	Unk80132ED0 e[200];
+	u8 bits[0x19];
+} UnkED0Pool;
+
+void func_800EBB94(void)
+{
+	s32 i;
+
+	for (i = 0; i < 0x19; i++) {
+		((UnkED0Pool*)D_80132ED0)->bits[i] = 0;
+	}
+	for (i = 0; i < 200; i++) {
+		((UnkED0Pool*)D_80132ED0)->e[i].unk12_1 = 0;
+	}
+}
 
 void func_800EBC04(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBC0C.s")
+typedef struct {
+	Unk80132ED0* unk0;
+	s16 unk4;
+	s16 unk6;
+	s16 unk8;
+	u16 unkA_11 : 5;
+	u16 unkA_6 : 5;
+	u16 unkA_5 : 1;
+	u16 unkA_2 : 3;
+	u16 unkA_1 : 1;
+	u16 unkA_0 : 1;
+} UnkEBC0C;
+
+UnkEBC0C* func_800E99E0();
+s16 func_800BD948();
+
+void func_800EBC0C(s32 arg0, s32* arg1, Unk80132ED0* arg2, s32 arg3)
+{
+	UnkEBC0C* r;
+
+	r = func_800E99E0(arg0);
+	r->unk4 = arg1[0];
+	r->unk6 = arg1[1];
+	r->unk8 = arg1[2];
+	r->unk0 = arg2;
+	r->unkA_1 = arg3;
+	r->unkA_11 = 0;
+	r->unkA_5 = 0;
+	r->unkA_6 = rand2_iBounded(0, 0x20);
+	arg2->unk0 = (Unk80132ED0_2*)r;
+	arg2->unk1C = func_800BD948(arg0);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBCD0.s")
@@ -235,7 +427,33 @@ void func_800EBD2C(Unk80132ED0* arg0, s32* arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD78.s")
+typedef struct {
+	Unk80132ED0 e[25][8];
+	u8 bits[0x19];
+} UnkED0Pool2;
+
+Unk80132ED0* func_800EBD78(void)
+{
+	s32 i;
+	s32 j;
+	s32 mask;
+	s32 b;
+
+	for (i = 0; i < 0x19 && ((UnkED0Pool2*)D_80132ED0)->bits[i] == 0xFF; i++) {
+	}
+	if (i == 0x19) {
+		return NULL;
+	}
+	b = ((UnkED0Pool2*)D_80132ED0)->bits[i];
+	mask = 0x80;
+	j = 0;
+	while (b & mask) {
+		mask >>= 1;
+		j++;
+	}
+	((UnkED0Pool2*)D_80132ED0)->bits[i] = b | mask;
+	return &((UnkED0Pool2*)D_80132ED0)->e[i][j];
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE24.s")
@@ -277,7 +495,22 @@ void func_800EBE74(s32 arg0, UnkEBE74* arg1, s32 arg2) {
 	func_800EBC0C(m, arg0, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBED4.s")
+s32 func_800EC854(void);
+
+Unk80132ED0* func_800EBED4(s32* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+	Unk80132ED0* p;
+
+	p = func_800EBD78();
+	bzero(p, 0x30);
+	p->unk12_1 = func_800EC854();
+	p->unk24_22 = arg2;
+	p->unk12_0 = arg3;
+	p->unk8 = (CallbackTable* (*)(void))func_800EBB50;
+	p->unk28_9 = 1;
+	func_800EBE74((s32)arg0, (UnkEBE74*)p, arg1);
+	return p;
+}
 
 void func_800EBF8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 	s32 sp1C[3];
@@ -381,13 +614,86 @@ ImageStruct* func_800EC3E8(Unk80132ED0* arg0)
 	return asset_load((s32)arg0->unk14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC428.s")
+void* func_800EC428(Unk80132ED0* arg0)
+{
+	if (arg0->unk18_16) {
+		return (void*)func_801039E4(arg0);
+	}
+	if ((arg0->unk14 == 0) || (arg0->unk14 == 0xFFFF)) {
+		return NULL;
+	}
+	return asset_load(arg0->unk14);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC48C.s")
+s32 func_800B0CFC(ImageStruct*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC504.s")
+f32 func_800EC48C(Unk80132ED0* arg0)
+{
+	f32 r;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC5C0.s")
+	if ((arg0->unk14 == 0) || (arg0->unk14 == 0xFFFF)) {
+		return 0.0f;
+	}
+	r = func_800B0CFC(func_800EC3E8(arg0)) * 0.5f;
+	*(s16*)((u8*)arg0 + 0x20) = r;
+	return r;
+}
+
+s32 func_800D73CC(s32);
+void func_800D62E4(s32, void*);
+void func_800B237C(s32, f32*, f32*);
+
+f32 func_800EC504(Unk80132ED0* arg0)
+{
+	f32 sp3C;
+	f32 sp30[3];
+	void* asset;
+	s32 sp28;
+
+	if ((arg0->unk14 == 0) || (arg0->unk14 == 0xFFFF)) {
+		return 1.0f;
+	}
+	sp28 = func_800D73CC(arg0->unk14);
+	asset = asset_load(arg0->unk14);
+	if (asset == NULL) {
+		return 1.0f;
+	}
+	func_800D62E4(arg0->unk14, asset);
+	func_800B237C(func_800B2840(asset), sp30, &sp3C);
+	ml_vec3f_to_vec3s(&arg0->unk1E, sp30);
+	if (sp28 == 0) {
+		func_800D6CEC(arg0->unk14);
+	}
+	return sp3C;
+}
+
+typedef struct {
+	u8 pad0[0x18];
+	u32 unk18_21 : 11;
+	u32 unk18_17 : 4;
+	u32 unk18_16 : 1;
+	u32 unk18_0 : 16;
+} UnkEC5C0_Obj;
+
+typedef struct {
+	UnkEC5C0_Obj* unk0;
+} UnkEC5C0;
+
+f32 func_800EC5C0(UnkEC5C0* arg0, f32 (*arg1)(UnkEC5C0_Obj*))
+{
+	UnkEC5C0_Obj* o;
+	f32 f;
+
+	o = arg0->unk0;
+	f = o->unk18_21;
+	if (f == 0.0f) {
+		f = o->unk18_21 = arg1(o);
+	}
+	if (o->unk18_16) {
+		f *= func_80106790((Unk80132ED0*)o)->scale;
+	}
+	return f;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC708.s")
@@ -398,23 +704,37 @@ typedef struct {
 	s32 unk8;
 } UnkEC708;
 
-void func_800EC5C0();
-void func_800EC504();
-void func_800EC48C();
+f32 func_800EC5C0();
+f32 func_800EC504();
 
-void func_800EC708(Unk80132ED0* arg0) {
+f32 func_800EC708(Unk80132ED0* arg0) {
 	UnkEC708* p;
 
 	p = (UnkEC708*)arg0->unk0;
 	if ((p->unk8 << 30) < 0) {
-		func_800EC5C0(p, func_800EC504);
+		return func_800EC5C0(p, func_800EC504);
 	} else {
-		func_800EC5C0(p, func_800EC48C);
+		return func_800EC5C0(p, func_800EC48C);
 	}
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC75C.s")
+f32 func_800EC708(Unk80132ED0*);
+
+f32 func_800EC75C(Unk80132ED0* arg0, f32* arg1)
+{
+	f32 r;
+	f32 sp28[3];
+
+	r = func_800EC708(arg0);
+	ml_vec3s_to_vec3f(arg1, &arg0->unk1E);
+	if (arg0->unk18_16) {
+		ml_vec3f_apply_scale(arg1, func_80106790(arg0)->scale);
+	}
+	func_800EC398(arg0, sp28);
+	ml_vec3f_add(arg1, sp28);
+	return r;
+}
 
 void func_800EC7D4(Unk80132ED0* arg0, GraphicsBuffers* arg1)
 {
