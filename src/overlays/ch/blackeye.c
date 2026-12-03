@@ -136,7 +136,29 @@ void func_80800444_chblackeye(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800478_chblackeye.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080061C_chblackeye.s")
+#else
+// NONMATCHING: only t-register numbers, and the float labels are .rodata here vs R_80800DCC/DD0/DD4 (earlier float function in this file is still a pragma)
+void func_8080061C_chblackeye(Actor* arg0)
+{
+    f32 sp3C[3];
+    s32 obj;
+    s16 a;
+    s16 b;
+
+    obj = func_800B53A4(0xA);
+    a = arg0->scale * -30.0f;
+    b = arg0->scale * 30.0f;
+    func_800BA6B0(obj, a, 0, a, b, 0, b);
+    func_800BA4D0((unkStruct800BA198*)obj, (s16)(arg0->scale * 350.0f));
+    func_800BA7C4((unkStruct800BA198*)obj, arg0->scale * 0.06f, arg0->scale * 0.1f);
+    func_800BA7FC((unkStruct800BA198*)obj, arg0->scale * 0.03f, arg0->scale * 0.03f);
+    func_800DBEFC((UNKfunc_800DBEB0_ARG0*)arg0->unk0->unk4, 4, sp3C);
+    func_800BABB8(obj, sp3C, 0, 1.0f, D_80800EE0_chblackeye);
+    func_80800000_chblackeye(arg0, D_80800E10_chblackeye);
+}
+#endif
 
 void func_80800774_chblackeye(Actor* arg0)
 {
