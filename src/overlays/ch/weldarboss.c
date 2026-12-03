@@ -7,7 +7,7 @@
 
 void func_80018820(s32, f32, f32);
 
-void func_808041C4_chweldarboss(void*, s32);
+void func_808041C4_chweldarboss(Actor*, s32);
 void _subaddielink_entrypoint_3(void*);
 s32 func_800C8A98(void);
 void func_800C8FE0(s32, s32);
@@ -342,7 +342,27 @@ s32 func_808040F4_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080412C_chweldarboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808041C4_chweldarboss.s")
+#else
+// NONMATCHING: case 2 uses beql+b vs the original's bne+nop+b, and the lw ra/b order differs
+void func_808041C4_chweldarboss(Actor* arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 2:
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 3) {
+            break;
+        }
+        return;
+    case 4:
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 1) {
+            break;
+        }
+        return;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
 
 void func_80804230_chweldarboss(Actor* arg0)
 {
