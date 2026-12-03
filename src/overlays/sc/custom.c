@@ -88,7 +88,62 @@ void func_80800000_sccustom(GraphicsBuffers *arg0, s32 arg1, s32 arg2, s32 arg3,
     func_800B811C(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom/func_80800264_sccustom.s")
+void func_80800264_sccustom(GraphicsBuffers *arg0, s32 arg1, s32 arg2, s32 arg3, char *arg4) {
+    f32 scale;
+    f32 width;
+    f32 pos;
+    f32 f2;
+    s32 color;
+    s32 mode;
+    s32 alpha;
+    s32 len;
+    s32 i;
+    s32 c;
+    u8 cc;
+    char ch;
+
+    color = _scinfobar_entrypoint_11(arg1);
+    scale = _scinfobar_entrypoint_18(arg1);
+    mode = _scinfobar_entrypoint_15(arg1);
+    graphics_resetTextParams();
+    switch (_scinfobar_entrypoint_17(arg1)) {
+    case 0:
+        break;
+    case 1:
+        graphics_setTextColors(0x80, 0x80, 0x80);
+        break;
+    case 2:
+        c = func_8001211C() << 5;
+        c &= 0x1FF;
+        if (c >= 0x100) {
+            c = 0x200 - c;
+        }
+        c = c * 0.5f;
+        cc = c + 0x7F;
+        graphics_setTextColors(cc, cc, cc);
+        break;
+    }
+    width = color;
+    alpha = (width < (24.0f * scale + 4.0f)) ? (s32)((1.0f - ((24.0f * scale + 4.0f) - width) / (24.0f * scale + 4.0f)) * 255.0f) : 0xFF;
+    len = string_length(arg4) - 1;
+    graphics_setTextAlpha(alpha);
+    func_800B7F14(arg0);
+    pos = arg2;
+    for (i = len; i >= 0; i--) {
+        f2 = (24.0f * scale + 4.0f) + 10.0f * i;
+        if (width < f2) {
+            f2 = width;
+        }
+        if (mode == 2) {
+            f2 = -f2;
+            ch = arg4[len - i];
+        } else {
+            ch = arg4[i];
+        }
+        graphics_drawChar(arg0, pos + f2, arg3, ch);
+    }
+    func_800B811C(arg0);
+}
 
 char *func_808004C8_sccustom(s32 arg0) {
     string_setNull(B_80800930_sccustom);
