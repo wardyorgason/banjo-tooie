@@ -159,7 +159,16 @@ void func_8001253C(s32 arg0) {
     D_800459CC = arg0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E29B60/func_80012548.s")
+#else
+// NONMATCHING: IDO reuses a0 for the 6th argument; the original builds &D_80045788 a second time in t6 (stack end = thread)
+extern u8 D_80045938[];
+
+void func_80012548(void) {
+    func_8001DD28((OSThread *)&D_80045788, (__OSThreadOddFpStorage *)D_80045938, 6, func_800124EC, NULL, &D_80045788, 0x14);
+}
+#endif
 
 s32* func_80012598(void) { //matched by Zenpock
     return &D_80045788;
