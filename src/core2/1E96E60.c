@@ -118,9 +118,15 @@ s32 func_800BDC5C(void)
     return D_8012844C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDC68.s")
+void func_800BDC68(s32 arg0)
+{
+    _gccubeDll_entrypoint_3(&D_80128410, arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDC90.s")
+void func_800BDC90(s32 arg0)
+{
+    _gccubeDll_entrypoint_4(&D_80128410, arg0);
+}
 
 void func_800BDCB8()
 {
