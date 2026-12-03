@@ -19,7 +19,18 @@ f32 func_800EC708(Unk80132ED0*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 s32 func_8010AD4C(Actor*, f32*, s32, s32);
 s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
-s32 func_8010B71C(Actor*, s32, s32, s32);
+s32 func_8010AAC0(Actor*, s32, s32, s32);
+s32 func_8010AE9C(Actor*, f32*, s32, s32);
+s32 func_8010B1F4(Actor*, f32*, s32, s32);
+s32 func_8010B410(Actor*, f32*, s32, s32);
+s32 func_8010B514(Actor*, f32*, s32, s32);
+s32 func_8010B990(Actor*, s32);
+s32 func_8010BB5C(Actor*, f32*, f32*, f32, f32, f32);
+s32 func_8010BCC8(Actor*, f32*, s32, s32);
+s32 func_8010BDB0(Actor*, f32*, s32, s32);
+s32 func_8010BFA4(Actor*, f32*, f32*, f32);
+s32 func_8010C100(Actor*, f32*, s32, s32);
+s32 func_800BF0E0(f32*, f32*, f32, f32*, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
@@ -66,7 +77,6 @@ void func_8010AA9C(f32* arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AAC0.s")
 
 s32 func_800CC6CC(u32, u32);
-s32 func_8010AAC0(Actor*, s32, s32, s32);
 
 s32 func_8010ACE0(arg0, arg1, arg2, arg3)
 Actor* arg0;
@@ -122,9 +132,31 @@ s32 arg3;
     return func_8010AD4C(arg0, arg1, arg2, arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AE9C.s")
+#else
+// NONMATCHING: 0.666f loads from .rodata not late_rodata D_8012651C (earlier float fn still pragma); d/dist spill slots swapped; tail beqzl
+s32 func_8010AE9C(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 dist;
+    f32 d;
+    s32 res;
+    s32 ret;
 
-s32 func_8010AE9C(Actor*, s32, s32, s32);
+    d = func_800EC708(arg0->unk0);
+    dist = func_8010A40C(arg0) * (d * 0.666f);
+    arg1[1] += dist;
+    arg0->position[1] += dist;
+    res = func_800BF0E0(arg1, arg0->position, dist, D_80136F30, 3, arg0->unk14);
+    ml_vec3f_copy(D_80136F20, arg0->position);
+    arg1[1] -= dist;
+    arg0->position[1] -= dist;
+    ret = 0;
+    if (res != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8010AF8C(arg0, arg1, arg2, arg3)
 Actor* arg0;
@@ -200,7 +232,35 @@ s32 arg3;
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B1F4.s")
+s32 func_8010B1F4(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 y;
+    f32 dt;
+    s32 res;
+
+    y = func_8010C460(arg0);
+    dt = time_getDelta();
+    ml_vec3f_copy(sp44, arg0->position);
+    sp44[1] += y;
+    ml_vec3f_copy(sp38, arg0->position);
+    sp38[1] += ml_min_f(((f32*)arg0->actorData)[7] * dt, -200.0f);
+    res = func_800BEF00(sp44, sp38, D_80136F40, arg0->unk14);
+    if (res != 0) {
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        ml_vec3f_copy(arg0->position, sp38);
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, sp38, *(s32*)((u8*)res + 8));
+        }
+        return 1;
+    }
+    ((f32*)arg0->actorData)[7] -= 1200.0f * dt;
+    arg0->position[1] += ((f32*)arg0->actorData)[7];
+    if (func_8010C3E8(arg0) != 0) {
+        return -1;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B330.s")
@@ -232,7 +292,32 @@ s32 func_8010B330(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B410.s")
+s32 func_8010B410(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 y;
+    s32 res;
+
+    y = func_8010C460(arg0);
+    ml_vec3f_copy(sp3C, arg0->position);
+    sp3C[1] += y;
+    ml_vec3f_copy(sp30, arg0->position);
+    sp30[1] -= 200.0f;
+    res = func_800BEF00(sp3C, sp30, D_80136F40, arg0->unk14);
+    if (res != 0) {
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, sp30, *(s32*)((u8*)res + 8));
+        }
+        if (arg0->position[1] < sp30[1]) {
+            arg0->position[1] = sp30[1] + 1.0f;
+            return 1;
+        }
+    }
+    if (func_8010C3E8(arg0) != 0) {
+        return -1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B514.s")
 
@@ -352,7 +437,36 @@ s32 func_8010BAEC(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BB5C.s")
+#else
+// NONMATCHING: only two spill slots swapped: arg5 at 88 vs 92(sp), dist at 48 vs 52(sp)
+s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5) {
+    f32 sp3C[3];
+    f32 mag2;
+    f32 dist;
+
+    if (arg1[1] < arg2[1] + arg5) {
+        return 0;
+    }
+    if (arg2[1] + arg3 < arg1[1]) {
+        return 0;
+    }
+    ml_vec3f_assign_value(sp3C, arg1[0] - arg2[0], 0.0f, arg1[2] - arg2[2]);
+    mag2 = sp3C[0] * sp3C[0] + sp3C[1] * sp3C[1] + sp3C[2] * sp3C[2];
+    if (arg4 * arg4 < mag2) {
+        return 0;
+    }
+    mag2 = sqrtf(mag2);
+    dist = ml_min_f(time_getDelta() * 400.0f, arg4 - mag2);
+    if (mag2 == 0.0f) {
+        ml_vec3f_assign_value(sp3C, rand_f(), 0.0f, rand_f());
+    }
+    ml_vec3f_set_length(sp3C, dist);
+    ml_vec3f_add(arg1, sp3C);
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BCC8.s")
 
@@ -367,7 +481,34 @@ s32 func_8010BF4C(Actor* arg0, void* arg1, f32 arg2, s32 arg3, s32 arg4)
     func_8010B990(arg0, arg4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BFA4.s")
+#else
+// NONMATCHING: frame 88 vs 80 (one local too many), all slots +12, add.s operand order
+s32 func_8010BFA4(Actor* arg0, f32* arg1, f32* arg2, f32 arg3) {
+    f32 mag;
+    f32 tmp;
+    f32 sp34[3];
+    f32 sp40[3];
+    f32 ang;
+
+    ml_getdiff_vec3f(sp34, arg0, arg1);
+    if (func_800F1EA4(sp34, sp40) == 0) {
+        ml_vec3f_copy(arg0, arg1);
+        return 0;
+    }
+    tmp = arg1[1];
+    ang = func_800F1DF4(arg1, arg2);
+    sp40[1] = func_800F1DCC(sp40[0], ang);
+    ml_vec3f_copy(arg0, arg2);
+    ml_translateAngleDist(arg0, ang + 180.0f, arg3 + 2.0f);
+    ang = ml_normalizeAngle_f(ang + ((0.0f < sp40[1]) ? 90.0f : -90.0f));
+    mag = ml_vec3f_magnitude(sp34);
+    ml_translateAngleDist(arg0, ang, func_800138D0(func_800F1DCC(sp40[0], ang)) * mag);
+    ((f32*)arg0)[1] = tmp;
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C100.s")
 
