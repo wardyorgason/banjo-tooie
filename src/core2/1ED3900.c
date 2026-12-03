@@ -1,4 +1,16 @@
-#include "core2/1ED3900.h"
+/* core2/1ED3900.h declares func_800FA9F4(s32, f32); the original passes the second argument on as raw bits. */
+#define __CORE2_1ED3900_H__
+#include "common.h"
+#include "sc/infobar.h"
+
+void func_800FA240(s32, s32);
+void func_800FA6B8(s32, u32, u32);
+s32 func_800FA708(u32 amount, s32 positionSlot, s32 icon, u32 style);
+s32 func_800FA818(s32, s32);
+s32 func_800FA8E8(s32, s32);
+s32 func_800FA934(s32, s32);
+void func_800FA9B4(s32, u32);
+void func_800FAAB4(s32,s32);
 
 typedef struct {
     s16 unk0;
@@ -110,10 +122,26 @@ void func_800FA9B4(s32 arg0, u32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA9F4.s")
+void _scinfobar_entrypoint_4(s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FAA34.s")
+void func_800FA9F4(s32 arg0, s32 arg1) {
+    if (D_80123880[arg0].unk18 != 0) {
+        _scinfobar_entrypoint_4(D_80123880[arg0].unk18, arg1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FAA74.s")
+void _scinfobar_entrypoint_5(s32, s32);
+
+void func_800FAA34(s32 arg0) {
+    if (D_80123880[arg0].unk18 != 0) {
+        _scinfobar_entrypoint_5(D_80123880[arg0].unk18, 1);
+    }
+}
+
+void func_800FAA74(s32 arg0) {
+    if (D_80123880[arg0].unk18 != 0) {
+        _scinfobar_entrypoint_5(D_80123880[arg0].unk18, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FAAB4.s")
