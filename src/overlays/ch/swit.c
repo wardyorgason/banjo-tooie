@@ -23,7 +23,24 @@ s32* chswitch_entrypoint_2(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800024_chswitch.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_808000B8_chswitch.s")
+#else
+// NONMATCHING: temp register names swapped and lbu 0x65 scheduled early; identical ops otherwise
+void func_808000B8_chswitch(Actor* arg0, s32 arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (actor->unk58 > 0.0f)
+    {
+        return;
+    }
+    actor->unk64_20 = actor->unk64_20 ^ 1;
+    actor->unk58 = 2.0f;
+    func_80103110(actor, 1U);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080012C_chswitch.s")
 
