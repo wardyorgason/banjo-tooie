@@ -4,7 +4,37 @@ extern s32 D_8012D560[];
 extern void* D_8012D570;
 extern u8 D_801275E0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E4730.s")
+typedef struct {
+    void *unk0;
+    u8 pad4[0x24];
+    void *unk28;
+    u8 pad2C[8];
+    void *unk34;
+    u8 pad38[2];
+    s16 unk3A;
+} Struct8012D560;
+
+extern Struct8012D560 *D_8012D564;
+extern Struct8012D560 *D_8012D568;
+extern Struct8012D560 *D_8012D56C;
+
+s32 func_800E4730(arg0)
+    s32 arg0;
+{
+    if (D_8012D560[0] && ((Struct8012D560 *)D_8012D560[0])->unk3A == arg0) {
+        return 0;
+    }
+    if (D_8012D564 && D_8012D564->unk3A == arg0) {
+        return 1;
+    }
+    if (D_8012D568 && D_8012D568->unk3A == arg0) {
+        return 2;
+    }
+    if (D_8012D56C && D_8012D56C->unk3A == arg0) {
+        return 3;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E47CC.s")
 
@@ -19,7 +49,24 @@ s32 func_800E4AF0(void)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E4B1C.s")
+void func_800E4B1C(s32 arg0)
+{
+#define P (((Struct8012D560 **)D_8012D560)[arg0])
+    if (P) {
+        if (P->unk34) {
+            heap_free(P->unk34);
+        }
+        if (P->unk0) {
+            heap_free(P->unk0);
+        }
+        if (P->unk28) {
+            heap_free(P->unk28);
+        }
+        heap_free(P);
+        P = NULL;
+    }
+#undef P
+}
 
 s32 func_800E4BB8(void)
 {
