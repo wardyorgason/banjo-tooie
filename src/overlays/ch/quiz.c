@@ -321,7 +321,16 @@ void func_80801408_chquiz(void *arg0, ChQuiz5C *arg1, s32 arg2, s32 arg3) {
     arg1->unk5C = 4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801470_chquiz.s")
+void func_80801470_chquiz(s32 arg0, ChQuiz5C *arg1) {
+    s32 v;
+
+    if (arg1->unk5C == 4) {
+        v = func_800F5EF8(character_getActiveIndex());
+        func_8010FFB0(v, (s32)((u8 *)arg1 + 0x38), (s32)((u8 *)arg1 + 0x44));
+        arg1->unk5C = 3;
+        _ncpod_entrypoint_12(func_80110024(func_800F5EF8(func_800A9478(func_800A89F8()))), 0);
+    }
+}
 
 void func_808014F8_chquiz(s32 arg0, s32 arg1) {
     _ncpod_entrypoint_15(func_80110024(func_800F5EF8(func_800A9478(func_800A89F8()))), arg0, arg1);
