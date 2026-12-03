@@ -93,7 +93,22 @@ void func_80800EBC_chonearmbandit(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800F80_chonearmbandit.s")
+extern int rand_percentChance(f32);
+extern f32 rand_fBounded(f32, f32);
+
+void func_80800F80_chonearmbandit(Actor* arg0) {
+    f32 s;
+    f32 f;
+
+    if (rand_percentChance(0.5f)) {
+        s = -1.0f;
+    } else {
+        s = 1.0f;
+    }
+    ((f32 *)arg0->actorData)[4] = rand_fBounded(600.0f, 800.0f) * s;
+    arg0->unk58 = 4.0f;
+    ((f32 *)arg0->actorData)[3] = 1000.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801008_chonearmbandit.s")
 
