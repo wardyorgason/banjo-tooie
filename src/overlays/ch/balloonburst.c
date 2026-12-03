@@ -20,6 +20,30 @@ extern s32 D_80801D98_chballoonburst;
 extern s32 D_80801DBC_chballoonburst;
 extern s32 D_80801DF0_chballoonburst;
 extern s32 D_80801DFC_chballoonburst;
+extern s32 D_80801D18_chballoonburst;
+void func_8010A800(Actor*, s32);
+s16 func_800D211C(s32);
+void func_800D2054(s32, s32, s32);
+void func_800BF544(s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
+s32 _subaddiemulti_entrypoint_2();
+void _subaddiemulti_entrypoint_1(s32, s32);
+void func_8080066C_chballoonburst(Actor*, s32, s32);
+void func_80800704_chballoonburst(Actor*, s32, s32);
+void func_80800790_chballoonburst(Actor*);
+void func_80800970_chballoonburst(Actor*, s32);
+void func_80800A7C_chballoonburst(Actor*, s32);
+void func_80800BE8_chballoonburst(Actor*, s32);
+s32 func_8080110C_chballoonburst(Actor*, s32, s32);
+void func_808011A8_chballoonburst(Actor*, s16, s16);
+void func_80801290_chballoonburst(Actor*);
+void func_8080154C_chballoonburst(Actor*);
+void func_80801948_chballoonburst(Actor*);
+void func_80801A10_chballoonburst(Actor*);
+void func_80801A50_chballoonburst(Actor*, s32, s32);
+void func_80801ABC_chballoonburst(Actor*);
+void func_80801AFC_chballoonburst(Actor*);
 
 extern ActorData D_80801C40_chballoonburst;
 ActorData* chballoonburst_entrypoint_0()
@@ -114,7 +138,20 @@ s32 func_80801254_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801338_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_8080154C_chballoonburst.s")
+void func_8080154C_chballoonburst(Actor* arg0)
+{
+    f32 f;
+
+    if (rand_percentChance(0.5f)) {
+        f = 1.0f;
+    } else {
+        f = -1.0f;
+    }
+    arg0->unk50 = rand_fBounded(100.0f, 200.0f) * f;
+    _subaddiefade_entrypoint_2(arg0);
+    func_8010A800(arg0, 2);
+    func_80801AFC_chballoonburst(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808015D4_chballoonburst.s")
 
