@@ -12,6 +12,7 @@
 #include "id/wibble.h"
 #include "id/world.h"
 #include "id/worldmake.h"
+#include "gl/cutDll.h"
 #include "gl/id.h"
 
 typedef struct {
@@ -27,6 +28,7 @@ typedef struct {
 } ToxMem;
 
 void func_80800270_chfactorytoxicpools(Actor*);
+void func_808004A4_chfactorytoxicpools(void);
 
 extern void _chfactorytoxicpools_entrypoint_3();
 
@@ -119,7 +121,33 @@ void func_80800338_chfactorytoxicpools(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808003DC_chfactorytoxicpools.s")
+#else
+// NONMATCHING: arg0 kept in $s0 by the original (frame 40, move a0,s0) vs our stack slot (frame 32, lw a0)
+s32 func_808003DC_chfactorytoxicpools(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ToxMem* p;
+
+    switch (arg1) {
+    case 0x95:
+        func_808004A4_chfactorytoxicpools();
+        return 1;
+    case 7:
+        p = actor_getAdditionalMem(arg0, 1);
+        func_80103110(arg0, 1);
+        actor_disableCollision(arg0);
+        p->unk2 = 1;
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        return 1;
+    case 0xB:
+        _capod_entrypoint_14();
+        _glcutDll_entrypoint_6(0x1A7, 0x2A);
+        return 4;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808004A4_chfactorytoxicpools.s")
 
