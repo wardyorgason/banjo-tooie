@@ -24,13 +24,18 @@ ActorData* chscorepoints_entrypoint_0()
 }
 
 typedef struct {
-    u8 pad0[0x28];
+    u8 pad0[0x8];
+    f32 posY;
+    u8 padC[0x1C];
     s32 unk28;
     s32 unk2C;
-    u8 pad30[0x20];
+    f32 unk30;
+    u8 pad34[0x1C];
     s32 unk50;
     s32 unk54;
     f32 unk58;
+    u8 pad5C[0x16];
+    u16 unk72;
 } ScorePointsActor;
 
 void func_8080000C_chscorepoints(ScorePointsActor* a)
@@ -57,7 +62,41 @@ void func_8080000C_chscorepoints(ScorePointsActor* a)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/func_808000BC_chscorepoints.s")
+#else
+// NONMATCHING: mul.s/add.s use $f16/$f10/$f18 the other way round (register choice only)
+extern s32 timer_reachedZero(f32*);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern f32 func_80013970(f32);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern void func_80101FDC(Actor*, u32);
+extern f32 time_getDelta(void);
+
+void func_808000BC_chscorepoints(ScorePointsActor* arg0)
+{
+    s32 temp_v0;
+    u32 state;
+
+    state = (u32)arg0->unk72 >> 10;
+    switch (state)
+    {
+    case 1:
+        temp_v0 = timer_reachedZero(&arg0->unk58);
+        arg0->unk30 = func_80013970(func_800F12D4(arg0->unk58, 0.0f, 0.8f, 0.0f, 720.0f)) * 50.0f;
+        if (temp_v0 != 0)
+        {
+            _subaddiefade_entrypoint_3((Actor*)arg0);
+            func_80101FDC((Actor*)arg0, 2);
+        }
+        break;
+    case 2:
+        arg0->unk30 = 0.0f;
+        arg0->posY = time_getDelta() * 120.0f + arg0->posY;
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/func_8080019C_chscorepoints.s")
 
