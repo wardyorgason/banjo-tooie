@@ -88,8 +88,19 @@ void func_80802288_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802430_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808025AC_changlerboss.s")
+extern s32 func_8010D290(s32);
+extern u32 character_getActiveIndex(void);
 
+s32 func_808025AC_changlerboss(Actor *arg0)
+{
+    s32 ret;
+
+    ret = func_8010D290(0x400);
+    if (ret == -1) {
+        ret = character_getActiveIndex();
+    }
+    return ret;
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808025EC_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802680_changlerboss.s")
