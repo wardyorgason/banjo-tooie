@@ -19,6 +19,8 @@ extern ActorData D_808018C0_chfishshootgame;
 s32 func_8008C27C(s32);
 void func_800DFC20(s32, s32, f32 *);
 void func_80801424_chfishshootgame(Actor *, s32);
+void func_808003B0_chfishshootgame(Actor *, void *);
+s32 func_80800C24_chfishshootgame(Actor *);
 ActorData* chfishshootgame_entrypoint_0()
 {
     return &D_808018C0_chfishshootgame;
@@ -122,7 +124,45 @@ s32 func_80800C24_chfishshootgame(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800C78_chfishshootgame.s")
+#else
+// NONMATCHING: last add.s has operand order reversed ($f0,$f10 vs $f10,$f0)
+typedef struct
+{
+    u8 pad0[4];
+    f32 unk4;
+    u8 pad8[8];
+    f32 unk10;
+    u8 pad14[4];
+    f32 unk18;
+    f32 unk1C;
+} FishShootMem_chfishshootgame;
+
+void func_80800C78_chfishshootgame(Actor *arg0, void *arg1, f32 arg2)
+{
+    FishShootMem_chfishshootgame *mem;
+    f32 var;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk18 += mem->unk1C * time_getDelta();
+    if (arg2 < mem->unk18)
+    {
+        mem->unk18 = arg2;
+        func_808003B0_chfishshootgame(arg0, arg1);
+    }
+    if (mem->unk18 > 0.5f)
+    {
+        var = 1.0f - mem->unk18;
+    }
+    else
+    {
+        var = mem->unk18;
+    }
+    arg0->position[1] = mem->unk4 + (mem->unk10 - mem->unk4) * (var + var);
+    func_80800C24_chfishshootgame(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800D48_chfishshootgame.s")
 
