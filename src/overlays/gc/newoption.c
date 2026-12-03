@@ -43,13 +43,41 @@ int gcnewoption_entrypoint_2(void)
 	return 0x260;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_3.s")
+#else
+// NONMATCHING: base/index live in $v1/$a1 instead of $a1/$v1; instructions otherwise identical
+s32 gcnewoption_entrypoint_3(OptionState* arg0) {
+	s32 idx;
+	u8* base;
+	u8* p;
+	u8* q;
+
+	base = *(u8**)((u8*)arg0 + 0x23C);
+	idx = 3;
+	p = base + 3;
+	q = base + 3;
+	if (p[0] != 0x8D) {
+		do {
+			idx += q[1] + 2;
+			q = base + idx;
+		} while (q[0] != 0x8D);
+	}
+	return base[idx + 2] - 0x31;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_4.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_6.s")
+void gcnewoption_entrypoint_6(Actor* arg0, s16 arg1) {
+	OptionState* state;
+
+	state = actor_getAdditionalMem(arg0, *(s16*)&arg1);
+	gcnewoption_entrypoint_7(state);
+	func_80100074(arg0, *(s16*)&arg1, 0);
+}
 
 void gcnewoption_entrypoint_7(OptionState* arg0) {
 	if (arg0->unk0 != 0xD || *(s32*)((u8*)arg0 + 0x20) != 0) {
