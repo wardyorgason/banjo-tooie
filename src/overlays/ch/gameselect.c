@@ -40,6 +40,8 @@ extern u8 D_8080841C_chgameselect[];
 void func_80803678_chgameselect(void);
 void func_808036B8_chgameselect(void);
 s32 func_80803DCC_chgameselect(s32);
+void _subaddiefade_entrypoint_4(Actor*);
+void _subaddiefade_entrypoint_5(Actor*);
 
 /* ds4 unit prototypes */
 typedef struct {
@@ -745,7 +747,22 @@ void func_80802070_chgameselect(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808020CC_chgameselect.s")
+void func_808020CC_chgameselect(Actor* arg0, s32 arg1)
+{
+    if (arg1 == arg0->unk64_19) {
+        return;
+    }
+    if (arg1 != 0) {
+        if (arg0->unk79_4 != 0 && arg0->unk79_4 != 1 && arg0->unk79_4 != 2) {
+            _subaddiefade_entrypoint_4(arg0);
+        }
+    } else {
+        if (arg0->unk79_4 != 0 && arg0->unk79_4 != 1 && arg0->unk79_4 != 2) {
+            _subaddiefade_entrypoint_5(arg0);
+        }
+    }
+    arg0->unk64_19 = arg1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080218C_chgameselect.s")
