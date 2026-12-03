@@ -402,7 +402,51 @@ void func_80802198_chtntmineshoot(Actor *arg0)
     func_808022A8_chtntmineshoot(arg0, func_808021C4_chtntmineshoot(arg0));
 }
 
+s32 func_800FAB50(f32 *, f32 *, f32 *, s32, f32);
+void ml_getScaledVec3f(f32 *, f32 *, f32);
+void ml_vec3f_sum(f32 *, f32 *, f32 *);
+void func_800F059C(f32 *, f32 *, f32 *);
+
+typedef struct {
+    u8 pad0[0x10];
+    f32 unk28[3];
+    f32 unk34;
+} MineShootMine;
+
+#define MINE(a) ((MineShootMine *)(a)->actorData)
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808021C4_chtntmineshoot.s")
+#else
+// NONMATCHING: stack slot offsets and final ret instruction order only
+s32 func_808021C4_chtntmineshoot(Actor *arg0)
+{
+    f32 sp2C[3];
+    f32 sp38[3];
+    f32 sp48[3];
+    f32 dt;
+    s32 hit;
+    s32 ret;
+
+    dt = time_getDelta();
+    MINE(arg0)->unk28[1] += MINE(arg0)->unk34 * dt;
+    if (MINE(arg0)->unk28[1] < arg0->unk54) {
+        MINE(arg0)->unk28[1] = arg0->unk54;
+    }
+    ml_getScaledVec3f(sp38, MINE(arg0)->unk28, dt);
+    ml_vec3f_sum(sp48, arg0->position, sp38);
+    hit = func_800FAB50(arg0->position, sp48, sp2C, 0x24200A1, 15.0f);
+    if (hit != 0) {
+        func_800F059C(MINE(arg0)->unk28, MINE(arg0)->unk28, sp2C);
+    }
+    ml_vec3f_copy(arg0->position, sp48);
+    ret = 0;
+    if (hit != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_808022A8_chtntmineshoot(Actor *arg0, s32 arg1)
 {
