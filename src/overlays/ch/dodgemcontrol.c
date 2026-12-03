@@ -300,7 +300,34 @@ void func_808017F0_chdodgemcontrol(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801844_chdodgemcontrol.s")
+#else
+// NONMATCHING: mode-shift setup instruction order and register numbers only
+extern void func_80801744_chdodgemcontrol(Actor *, Actor *);
+extern void func_80801928_chdodgemcontrol(Actor *, s32);
+extern void func_80108944(Actor *, Actor *);
+
+Actor *func_80801844_chdodgemcontrol(Actor *arg0)
+{
+    s32 mode = (u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4;
+    Actor **mem = (Actor **)actor_getAdditionalMem(arg0, 0);
+    s32 count = *(u8 *)((u8 *)mem + 0xC2);
+    s32 i;
+    Actor *spawn;
+
+    for (i = 0; i < count; i++) {
+        spawn = func_801084B0(0x305, &arg0);
+        spawn->unk3C = arg0->unk0;
+        mem[i] = spawn->unk0;
+        *(u8 *)((u8 *)spawn + 0x79) = (*(u8 *)((u8 *)spawn + 0x79) & 0xFF0F) | ((mode << 4) & 0xF0);
+        func_80801928_chdodgemcontrol(arg0, i);
+        func_80108944(spawn, arg0);
+        func_80801744_chdodgemcontrol(arg0, spawn);
+    }
+    return arg0;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x48];
