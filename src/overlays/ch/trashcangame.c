@@ -13,6 +13,9 @@ typedef struct {
 s32 func_80800014_chtrashcangame(Actor *arg0, s32 arg1);
 void func_80800098_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2);
 void _capod_entrypoint_3(u32);
+s32 func_800D3948();
+s32 _subaddiefind_entrypoint_5(s32, Actor **, s32, Actor *, f32, f32 (*)(f32 *, f32 *));
+f32 func_800EFC7C(f32 *, f32 *);
 
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
@@ -21,9 +24,45 @@ void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk10 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800014_chtrashcangame.s")
+s32 func_80800014_chtrashcangame(Actor *arg0, s32 arg1) {
+    if (func_800D3948()) {
+        switch (arg1) {
+            case 0:
+                return LOCAL(arg0)->unk10;
+            case 1:
+                return LOCAL(arg0)->unk14;
+            case 2:
+                return LOCAL(arg0)->unk18;
+            case 3:
+                return LOCAL(arg0)->unk0;
+        }
+        return 0;
+    }
+    return LOCAL(arg0)->unk10;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800098_chtrashcangame.s")
+void func_80800098_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    if (func_800D3948()) {
+        if ((s32)arg0->unk70_10 == 3) {
+            switch (arg1) {
+                case 0:
+                    LOCAL(arg0)->unk10 = arg2;
+                    break;
+                case 1:
+                    LOCAL(arg0)->unk14 = arg2;
+                    break;
+                case 2:
+                    LOCAL(arg0)->unk18 = arg2;
+                    break;
+                case 3:
+                    LOCAL(arg0)->unk0 = arg2;
+                    break;
+            }
+        }
+    } else if (arg0->unk70_10 == 8) {
+        LOCAL(arg0)->unk10 = arg2;
+    }
+}
 
 void func_80800144_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
     func_80800098_chtrashcangame(arg0, arg1, func_80800014_chtrashcangame(arg0, arg1) + arg2);
@@ -37,7 +76,12 @@ void func_80800144_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080093C_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800B64_chtrashcangame.s")
+s32 func_80800B64_chtrashcangame(Actor *arg0) {
+    Actor *sp28[50];
+    s32 pad;
+
+    return _subaddiefind_entrypoint_5(0x476, sp28, 0x32, arg0, 300.0f, func_800EFC7C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800BA8_chtrashcangame.s")
 
