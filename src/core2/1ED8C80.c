@@ -204,6 +204,8 @@ void actor_mark_delete(Actor* actor)
 void func_800FFBE4(void) {
 }
 
+void func_800FFC3C(void);
+
 void func_800FFBEC()
 {
     func_800FFC3C();
@@ -222,7 +224,20 @@ void func_800FFC14()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFD10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFDBC.s")
+void func_8010381C(Actor*);
+
+void func_800FFDBC(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		func_8010381C(actor);
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFE08.s")
 
