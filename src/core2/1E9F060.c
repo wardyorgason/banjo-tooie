@@ -2,6 +2,18 @@
 
 extern f32 D_801258AC;
 
+/* prototypes and data for this unit */
+extern u8 D_8012AA20[];
+extern u8 D_8012AA23[];
+extern s32 D_8011A890;
+void func_800C57C0(void);
+void func_800BF48C(s32, s32, s32);
+void func_800C5968(s32, s32, s32, f32);
+void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s32, f32*, s32, void*);
+void func_800AAD28(void*);
+void func_800AAAE0(void*);
+void func_800FB508(void*, void*);
+
 void func_800C5770(void) {
 }
 
@@ -30,19 +42,36 @@ void func_800C5778(void)
 }
 #endif
 
-extern u8 D_8012AA20[];
-extern s32 D_8011A890;
-
-void func_800BF48C(s32, s32, s32);
-void func_800C5968(s32, s32, s32, f32);
-void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s32, f32*, s32, void*);
-
 void func_800C57C0(void)
 {
 	func_800BF48C(D_8012AA20[8], D_8012AA20[9], D_8012AA20[0xA]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C57F0.s")
+#else
+// NONMATCHING: only register choice ($f12/$f14, $s0 base) and two instruction orders differ
+void func_800C57F0(void)
+{
+	f32 delta;
+	u8* p;
+
+	if (D_8012AA20[0x11] != 0) {
+		delta = time_getDelta();
+		*(f32*)&D_8012AA20[0] = ml_max_f(*(f32*)&D_8012AA20[0] - delta, 0.0f);
+		p = D_8012AA20;
+		do {
+			p[8] = ml_map_f(*(f32*)&D_8012AA20[0], *(f32*)&D_8012AA20[4], 0.0f,
+			                (f32)p[0xE], (f32)p[0xB]);
+			p++;
+		} while (p != D_8012AA23);
+		func_800C57C0();
+		if (*(f32*)&D_8012AA20[0] == 0.0f) {
+			D_8012AA20[0x11] = 0;
+		}
+	}
+}
+#endif
 
 typedef struct {
 	f32 unk0;
