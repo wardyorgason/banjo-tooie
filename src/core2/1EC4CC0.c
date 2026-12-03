@@ -33,7 +33,7 @@ void func_800EC360(Unk80132ED0*, s32);
 void func_800EC368(Unk80132ED0*, s32);
 void func_800EC370(Unk80132ED0*, s16[3]);
 CallbackTable* func_800EC3C4(Unk80132ED0*);
-f32 func_800EC75C(s32, f32*);
+f32 func_800EC75C(Unk80132ED0*, f32*);
 void func_800EC7D4(Unk80132ED0*, GraphicsBuffers*);
 int func_800EC800(Unk80132ED0*);
 void func_800EC828();
@@ -434,23 +434,37 @@ typedef struct {
 	s32 unk8;
 } UnkEC708;
 
-void func_800EC5C0();
-void func_800EC504();
-void func_800EC48C();
+f32 func_800EC5C0();
+f32 func_800EC504();
 
-void func_800EC708(Unk80132ED0* arg0) {
+f32 func_800EC708(Unk80132ED0* arg0) {
 	UnkEC708* p;
 
 	p = (UnkEC708*)arg0->unk0;
 	if ((p->unk8 << 30) < 0) {
-		func_800EC5C0(p, func_800EC504);
+		return func_800EC5C0(p, func_800EC504);
 	} else {
-		func_800EC5C0(p, func_800EC48C);
+		return func_800EC5C0(p, func_800EC48C);
 	}
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC75C.s")
+f32 func_800EC708(Unk80132ED0*);
+
+f32 func_800EC75C(Unk80132ED0* arg0, f32* arg1)
+{
+	f32 r;
+	f32 sp28[3];
+
+	r = func_800EC708(arg0);
+	ml_vec3s_to_vec3f(arg1, &arg0->unk1E);
+	if (arg0->unk18_16) {
+		ml_vec3f_apply_scale(arg1, func_80106790(arg0)->scale);
+	}
+	func_800EC398(arg0, sp28);
+	ml_vec3f_add(arg1, sp28);
+	return r;
+}
 
 void func_800EC7D4(Unk80132ED0* arg0, GraphicsBuffers* arg1)
 {
