@@ -48,6 +48,7 @@ extern f32 D_80804274_chflysaucer[];
 extern s16 D_80804624_chflysaucer[];
 extern s16 D_80804634_chflysaucer[];
 s32 _suspline_entrypoint_2(void *, f32);
+f32 rand_f(void);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -428,7 +429,21 @@ ActorData* chflysaucer_entrypoint_1()
 {
     return &D_80804668_chflysaucer;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803844_chflysaucer.s")
+s32 func_80803844_chflysaucer(void)
+{
+    f32 r = rand_f();
+
+    if (flag_getValue(0x6E9)) {
+        return 2;
+    }
+    if (r < 0.5f) {
+        return 0;
+    }
+    if (r < 0.8333333f) {
+        return 1;
+    }
+    return 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808038C4_chflysaucer.s")
 
