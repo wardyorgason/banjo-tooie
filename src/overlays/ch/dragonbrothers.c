@@ -29,6 +29,31 @@ s32 actor_enableCollision(Actor*);
 s32 _ncpod_entrypoint_16(s32, s32, s32, s32);
 s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
 s32 func_80800438_chdragonbrothers(Actor*);
+f32 time_getDelta(void);
+f32 ml_remainder_f(f32, f32);
+void func_800F5A2C(s32, s32, f32[3]);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_apply_scale(f32[3], f32);
+void func_800A516C(f32[3], f32[3], f32[3]);
+void character_getCoords(s32, f32[3]);
+s32 func_800F1EA4(f32[3], f32*);
+void func_800EEC30(f32[3], f32, f32, f32);
+void func_800A5240(f32*);
+void func_800A526C(f32*);
+void func_800A51C0();
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} UnkDragonCounter;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0xA];
+    /* 0xA */ u8 unkA_5 : 5;
+    /* 0xA */ u8 unkA_0 : 3;
+} UnkDragonFlags;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
@@ -74,7 +99,33 @@ s32 func_80800438_chdragonbrothers(Actor* arg0)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808004A4_chdragonbrothers.s")
+void func_808004A4_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    if (arg1 != 0) {
+        func_800F5A2C(*(s32*)(p + 0x20), 5, sp20);
+        ml_vec3f_copy(sp38, sp20);
+        ml_vec3f_apply_scale(sp38, 1.25f);
+        sp38[1] = sp38[1] + 375.0f;
+        func_800A516C(sp2C, sp20, sp38);
+    } else {
+        character_getCoords(*(s32*)(p + 0x20), sp38);
+        func_800F1EA4(sp38, &sp2C[1]);
+        sp2C[2] = 0.0f;
+        sp2C[0] = 0.0f;
+        func_800EEC30(sp38, 0.0f, sp2C[1], 4500.0f);
+        sp2C[1] = -sp2C[1];
+    }
+    func_800A5240(sp38);
+    func_800A526C(sp2C);
+    func_800A51C0();
+    func_800A5240(sp38);
+    func_800A526C(sp2C);
+}
 
 void func_808005A4_chdragonbrothers(f32* arg0, s32 arg1)
 {
