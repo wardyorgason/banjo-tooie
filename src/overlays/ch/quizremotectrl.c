@@ -67,7 +67,50 @@ void func_8080012C_chquizremotectrl(Actor *arg0)
     func_80800000_chquizremotectrl(arg0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_808001BC_chquizremotectrl.s")
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+    u8 pad28[0xC];
+    f32 unk34;
+} QuizRemoteCtrlLocal;
+
+void func_80102424(Actor*, s32);
+void func_800FC660(s32);
+void func_800FC74C(u32);
+s32 _glglobalsettings_entrypoint_3(void);
+f32 _suquiz_entrypoint_8(s32);
+void _suquiz_entrypoint_25(void);
+
+void func_808001BC_chquizremotectrl(Actor *arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+        case 1:
+            if (_glglobalsettings_entrypoint_3()) {
+                ((QuizRemoteCtrlLocal *)arg0)->unk24 = -300.0f;
+            } else {
+                ((QuizRemoteCtrlLocal *)arg0)->unk24 = -500.0f;
+            }
+            func_800FC660(0x1E);
+            ((QuizRemoteCtrlLocal *)arg0)->unk34 = 1.0f;
+            func_8080012C_chquizremotectrl(arg0);
+            break;
+        case 2:
+            func_800FC74C(0x1E);
+            arg0->unk58 = _suquiz_entrypoint_8(0);
+            func_80800000_chquizremotectrl(arg0, 1);
+            break;
+        case 3:
+            func_800FC660(0x1D);
+            ((QuizRemoteCtrlLocal *)arg0)->unk34 = 1.0f;
+            func_80800000_chquizremotectrl(arg0, 3);
+            break;
+        case 5:
+            func_800FC74C(0x1D);
+            _suquiz_entrypoint_25();
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_808002C8_chquizremotectrl.s")
 
