@@ -29,6 +29,10 @@ extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
 extern u32 D_80802EB0_chboilerboss;
 extern u32 D_80802EC4_chboilerboss;
 extern u32 D_80802ED0_chboilerboss;
+extern s32 D_80802D88_chboilerboss;
+extern s32 D_80802DA4_chboilerboss;
+extern s32 D_80802DB0_chboilerboss;
+extern void func_800BA22C(s32, s32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -101,7 +105,16 @@ void func_80801A08_chboilerboss(s32 arg0, f32* arg1)
     func_800BABB8(id, arg1, NULL, 1.0f, (s32*)&D_80802D68_chboilerboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801A74_chboilerboss.s")
+void func_80801A74_chboilerboss(Actor* arg0, f32* arg1, f32* arg2, s32 arg3)
+{
+    s32 id;
+    s32* p;
+
+    id = func_800BABB8(0, arg1, arg2, arg0->scale, &D_80802D88_chboilerboss);
+    p = arg3 ? &D_80802DA4_chboilerboss : &D_80802DB0_chboilerboss;
+    func_800BABB8(id, arg1, arg2, arg0->scale, p);
+    func_800BA22C(id, 0x10);
+}
 
 void func_80801B00_chboilerboss(Actor* arg0, f32* arg1)
 {
