@@ -7,6 +7,11 @@
 #include "core2/1EA1DA0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDFED0.h"
+#include "core2/1EC8070.h"
+#include "core2/1EB2C90.h"
+#include "core2/1EB93C0.h"
+#include "core2/1EDD9C0.h"
+#include "core2/1EB2840.h"
 
 void func_80102780(Actor*, f32*);
 
@@ -36,7 +41,22 @@ ActorData* chspotlight_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800210_chspotlight.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_8080047C_chspotlight.s")
+void func_8080047C_chspotlight(Actor *arg0)
+{
+    SpotMem *mem;
+    s32 g;
+    f32 sp2C[3];
+    f32 sp1C[4];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    g = func_801040D0();
+    func_801015D0(arg0);
+    func_800DF41C(g);
+    ml_vec3f_assign_value(sp2C, arg0->rotation[0] + 90.0f, 0.0f, 0.0f);
+    func_800D93A0(sp1C, sp2C);
+    func_800DFF2C(g, 1, sp1C);
+    func_800DF744(1, mem->unk24);
+}
 
 void func_80800518_chspotlight(Actor *arg0, s32 arg1)
 {
