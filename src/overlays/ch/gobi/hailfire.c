@@ -18,6 +18,21 @@ void func_8010573C(Actor*, f32);
 s32 flag_getValue(s32);
 void func_80105A9C(Actor*, f32);
 void func_80102FDC(Actor*, f32);
+s32 func_8008FCC8(Unk80132ED0*);
+void func_80090658(s32);
+void _capod_entrypoint_13(Unk80132ED0*, s32, s32, s32);
+s32 func_800C064C(void);
+void func_800C067C(s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void func_80108B04(Actor*, s32);
+s32 actor_disableCollision(Actor*);
+s32 actor_enableCollision(Actor*);
+void flag_setValueTrue(s32);
+Actor* func_801084B0(s32, Actor**);
+void func_80101EE4(Actor*, f32);
+s32 func_80800538_chgobihailfire(Actor*, s32);
+extern s32 D_80800818_chgobihailfire;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gobi/hailfire/func_80800018_chgobihailfire.s")
