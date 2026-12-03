@@ -28,6 +28,7 @@ extern void func_800DF660(s32, s32, s32, s32);
 extern s32 func_80100AC4(s32);
 extern void func_800DF720(s32);
 extern f32 func_800F15F8(f32, f32, f32);
+extern f32 time_getDelta(void);
 extern s32 func_8010B990(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern void character_getCoords(s32, f32 *);
@@ -111,13 +112,36 @@ void func_808018E8_changlerboss(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801948_changlerboss.s")
+#else
+// NONMATCHING: 160000.0f loads from .rodata not R_80802D5C, ret in $v1 not $v0, bc1tl/bc1fl vs bc1f
+s32 func_80801948_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 dist;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32 *)((u8 *)arg0 + 0x24) = func_800F15F8(*(f32 *)((u8 *)arg0 + 0x24),
+        *(f32 *)(mem + 0x98), time_getDelta() * 600.0f);
+    func_8010B990(arg0, 6);
+    idx = *(s16 *)(mem + 0x90);
+    dist = ml_vec3f_distance_sq(arg0->position, (f32 *)(mem + 0xA4 + idx * 24));
+    if (!(dist < 160000.0f)) {
+        return 0;
+    }
+    if (mem[0x12F] != 0) {
+        mem[0x12F] = 0;
+        *(f32 *)(mem + 0x98) = 400.0f;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801A10_changlerboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801AF0_changlerboss.s")
-
-extern f32 time_getDelta(void);
 
 void func_80801BC8_changlerboss(Actor *arg0)
 {
