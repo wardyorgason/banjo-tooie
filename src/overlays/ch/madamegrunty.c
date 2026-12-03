@@ -16,7 +16,8 @@
 s32 func_80800898_chmadamegrunty(f32, f32, f32);
 void func_8080082C_chmadamegrunty(Actor*, s32);
 void func_80800460_chmadamegrunty(Actor*);
-void func_80800784_chmadamegrunty(Actor*, s16, s16);
+s32 func_80800564_chmadamegrunty(Actor*);
+void func_80800784_chmadamegrunty(Actor*, s32, s32);
 
 extern ActorData D_80800B50_chmadamegrunty;
 ActorData* chmadamegrunty_entrypoint_0()
@@ -148,7 +149,28 @@ void func_80800670_chmadamegrunty(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800784_chmadamegrunty.s")
+void func_80800784_chmadamegrunty(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x109F:
+        _subaddiedialog_entrypoint_11(arg0->unk0, func_80800564_chmadamegrunty(arg0), 0xE, NULL, 0x43);
+        break;
+    case 0x10A9:
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 0x10A0:
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 0x10CA:
+        break;
+    case 0x10CB:
+        break;
+    default:
+        func_80800670_chmadamegrunty(arg0);
+        break;
+    }
+}
 
 void func_8080082C_chmadamegrunty(Actor* arg0, s32 arg1)
 {
