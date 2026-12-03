@@ -74,4 +74,26 @@ void func_808011DC_chminisubgame(Actor *arg0, s32 arg1, s32 arg2)
     func_800BA22C(v, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80801248_chminisubgame.s")
+s32 func_80090270(void);
+s32 flag_getValue(s32);
+s32 func_800CEAD0(s32);
+s32 func_800E1610(s32, f32, f32, f32 *);
+void func_800C4AF0(f32 *, void *);
+extern s32 D_80801578_chminisubgame[];
+extern s32 D_808014F0_chminisubgame[];
+extern s32 D_80801534_chminisubgame[];
+
+void func_80801248_chminisubgame(Actor *arg0)
+{
+    if (!func_80090270()) {
+        if (flag_getValue(0) || !func_800CEAD0(0)) {
+            func_800E1610(0, 20.0f, 0.6f, arg0->position);
+            func_800C4AF0(arg0->position, D_80801578_chminisubgame);
+        }
+    }
+    func_808011DC_chminisubgame(arg0, arg0->unk6C_0 * 3 + 0x9A4, 2);
+    func_808011DC_chminisubgame(arg0, arg0->unk6C_0 * 3 + 0x9A5, 6);
+    func_808011DC_chminisubgame(arg0, arg0->unk6C_0 * 3 + 0x9A6, 4);
+    func_800BABB8(0, arg0->position, NULL, 1.0f, D_808014F0_chminisubgame);
+    func_800BABB8(0, arg0->position, NULL, 1.0f, D_80801534_chminisubgame);
+}
