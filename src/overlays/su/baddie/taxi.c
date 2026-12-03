@@ -41,7 +41,28 @@ typedef struct {
     u16 unk76;
 } Unk80800C00_subaddietaxi;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_0.s")
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18;
+    f32 unk1C;
+} Unk80800000_subaddietaxi;
+
+void func_80102424(Actor *, s32);
+
+void subaddietaxi_entrypoint_0(Actor *arg0, s32 arg1, f32 *arg2, s32 arg3) {
+    Unk80800000_subaddietaxi *p;
+
+    p = func_8010410C();
+    if (arg3 >= 0) {
+        func_80102424(arg0, arg3);
+    }
+    ml_vec3f_copy(p->unk0, arg0->position);
+    ml_vec3f_copy(p->unkC, arg2);
+    p->unk18 = arg0->scale;
+    arg0->scale = 0.05f;
+    p->unk1C = 0.5f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
 
@@ -81,7 +102,35 @@ void subaddietaxi_entrypoint_6(Actor *arg0, SubaddietaxiF32Arg arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_7.s")
+typedef struct {
+    f32 unk0[3];
+    u8 padC[0xC];
+    f32 unk18;
+} Unk8080057C_subaddietaxi;
+
+Actor *func_80106790(Unk80132ED0 *);
+AnimCtrl *func_80104248(Actor *);
+void func_8008AEE4(AnimCtrl *, s32);
+void func_8008AF04(AnimCtrl *, s32);
+void _subaddiefade_entrypoint_1(Actor *, s32);
+extern void _subaddietaxi_entrypoint_6();
+
+void subaddietaxi_entrypoint_7(Unk80132ED0 *arg0) {
+    Actor *self;
+    Unk8080057C_subaddietaxi *p;
+    AnimCtrl *anim;
+    f32 one;
+
+    self = func_80106790(arg0);
+    p = func_8010410C();
+    anim = func_80104248(self);
+    ml_vec3f_copy(p->unk0, self->position);
+    p->unk18 = self->scale;
+    func_8008AEE4(anim, (s32)_subaddietaxi_entrypoint_6);
+    one = 1.0f;
+    func_8008AF04(anim, *(s32 *)&one);
+    _subaddiefade_entrypoint_1(self, 0xFF);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_8.s")
 
@@ -132,6 +181,40 @@ void func_80800C00_subaddietaxi(Actor *arg0) {
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800D50_subaddietaxi);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_16.s")
+#else
+// NONMATCHING: missing the home store of a0 (sw a0,56(sp)); everything else matches
+s16 func_80800CF0_subaddietaxi(s32);
+Actor *func_80108474(u32, f32 *, s32);
+
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} Unk80800C54_Vec;
+
+typedef struct {
+    s32 val;
+    s32 id;
+    f32 yaw;
+    f32 pos[3];
+} Unk80800C54_subaddietaxi;
+
+void subaddietaxi_entrypoint_16(s32 arg0, Unk80800C54_Vec arg1, f32 arg4, s32 arg5) {
+    Actor *actor;
+    Unk80800C54_subaddietaxi s;
+
+    s.id = arg0;
+    s.pos[0] = arg1.x;
+    s.pos[1] = arg1.y;
+    s.pos[2] = arg1.z;
+    s.yaw = arg4;
+    s.val = arg5;
+    actor = func_80108474(func_80800CF0_subaddietaxi(arg0), s.pos, (s32)s.yaw);
+    actor->unk74_7 = s.val;
+    event_sendToActor(actor, 0x44, s.id);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/func_80800CF0_subaddietaxi.s")
