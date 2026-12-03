@@ -12,7 +12,7 @@ void flag_setValue(GameFlag, s32);
 extern u8 func_800D731C(u16);
 extern s32 func_801015D0(Actor*);
 extern void func_800DBE60(u8, s32, s32);
-extern void func_80800978_chfiregen(Actor*, s32);
+extern void func_80800978_chfiregen(Actor*, ActorData*);
 extern void func_800DBEFC(void*, s32, f32*);
 extern s32 func_800B53A4(s32);
 extern int rand_percentChance(f32);
@@ -21,13 +21,26 @@ extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 extern void func_800BA22C(s32, s32);
 extern s32 D_80801784_chfiregen[];
 extern f32 rand_fBounded(f32, f32);
+extern void func_800FC63C(u32, u32);
 
 /* file-local view of the Actor bytes this file needs */
 typedef struct {
-    u8 pad0[0x72];
+    u8 pad0[0x58];
+    f32 unk58;
+    u8 pad5C[0x16];
     u8 unk72_2 : 6;   /* 0x72 bits 7..2; value 2 -> 0x72 & 0x03 | 0x08 */
     u8 pad72_0 : 2;
 } ChFireLocal;
+
+typedef struct {
+    u8 pad0[0x24];
+    u32 unk24w;
+} ChFireLocal4;
+
+typedef struct {
+    u8 pad0[0x6E];
+    u16 unk6E;
+} ChFireLocal2;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
