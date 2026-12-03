@@ -4,6 +4,9 @@
 #include "core2/1ED8C80.h"
 #include "core2/1E9A960.h"
 #include "core2/1E93440.h"
+#include "core2/1EDCA30.h"
+#include "core2/1EE27C0.h"
+
 
 void func_808001B0_chlagoonlockerdoorhits(void);
 void func_8080022C_chlagoonlockerdoorhits(Actor* arg0);
@@ -13,6 +16,7 @@ extern s32 D_808003A0_chlagoonlockerdoorhits[];
 
 extern s16 D_808003F8_chlagoonlockerdoorhits[];
 void func_80103014(Actor *);
+
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/lockerdoorhits/func_80800000_chlagoonlockerdoorhits.s")
@@ -81,7 +85,45 @@ void func_808001B0_chlagoonlockerdoorhits(void)
 #endif
 
 
+extern s16 D_808003E4_chlagoonlockerdoorhits[];
+extern u8 D_80800430_chlagoonlockerdoorhits[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/lockerdoorhits/func_8080022C_chlagoonlockerdoorhits.s")
+#else
+// NONMATCHING: loop counter registers s1/s2 swapped and the saved idx at sp+0x28 (original sp+0x2C); temps t1/t2/t3 rotated
+void func_8080022C_chlagoonlockerdoorhits(Actor* arg0)
+{
+    s32 val;
+    s32 idx;
+    u8* p;
+    s32 i;
+    s32 j;
+
+    idx = arg0->unk74_7 - 0x33;
+    val = flag_getMultipleValue(FLAG_3A4_RANDOMISER_JRL_DAVY_LOCKER_1, 4);
+    if (val == 0) {
+        while (val == 0 || val >= 0xA) {
+            val = rand_i() & 0xF;
+            flag_setMultipleValue(FLAG_39F_RANDOMISER_JRL_LOCKER_NAMEPLATES_1, rand_i() & 0x1F, 5);
+        }
+        flag_setMultipleValue(FLAG_3A4_RANDOMISER_JRL_DAVY_LOCKER_1, val, 4);
+    }
+    p = D_80800430_chlagoonlockerdoorhits + flag_getMultipleValue(FLAG_39F_RANDOMISER_JRL_LOCKER_NAMEPLATES_1, 5);
+    i = 0xB;
+    for (j = 0xC; j != 0x1E; j += 2) {
+        func_800BF744(i, 1);
+        func_800BF744(j, *p);
+        i += 2;
+        p++;
+    }
+    func_808001B0_chlagoonlockerdoorhits();
+    if (arg0->unk74_7 == flag_getMultipleValue(FLAG_3A4_RANDOMISER_JRL_DAVY_LOCKER_1, 4) + 0x32) {
+        actor_enableCollision(arg0);
+    }
+    func_80103140(arg0, (u16)D_808003E4_chlagoonlockerdoorhits[idx], 0);
+}
+#endif
 
 extern ActorData D_8080045C_chlagoonlockerdoorhits;
 ActorData* chlagoonlockerdoorhits_entrypoint_0()

@@ -1448,7 +1448,27 @@ s32 bsfirstp_entrypoint_15(s32 arg0)
     return D_8080B4D0_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804104_bsfirstp.s")
+void func_80804104_bsfirstp(PlayerState* self, s32 arg1, s32 arg2)
+{
+    if (((FpAnimEntry*)arg1)->asset != 0) {
+        func_80800424_bsfirstp(self, ((FpAnimEntry*)arg1)->asset, ((FpAnimEntry*)arg1)->speed);
+    }
+    baanim_playForDuration_onceSmooth(self, ((FpAnimEntry*)arg2)->asset, ((FpAnimEntry*)arg2)->speed);
+    func_800FC660(0xB);
+    if (func_80802A40_bsfirstp(self, 0xB) == 0) {
+        func_8009D89C(self, 1.0f);
+    }
+    _bainvisible_entrypoint_3(self);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    self->unk15C.word = 0;
+    func_80808F38_bsfirstp(self);
+    if (func_800D3948() == 0) {
+        _basudie_entrypoint_1(self);
+    }
+    if (func_800EA068(8) == 0) {
+        func_800F7E64(self->unk184, 1);
+    }
+}
 
 void func_808041D0_bsfirstp(PlayerState* self)
 {
@@ -1988,7 +2008,36 @@ f32 func_808069BC_bsfirstp(PlayerState* self)
 }
 #endif
 
+f32 func_80806AD0_bsfirstp(PlayerState*, f32, f32);
+f32 func_800F122C(f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069FC_bsfirstp.s")
+#else
+// NONMATCHING: base pointer for the 0x18C/0x188 block not formed (v1=v0+0x180); bc1tl vs bc1fl + b
+f32 func_808069FC_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    f32* p;
+    f32 a;
+    f32 b;
+
+    temp = self->firstp;
+    if (*(s32*)((u8*)temp + 0xA8) == 0) {
+        b = func_800F122C(-*(f32*)((u8*)temp + 0x180), 0.0f, *(f32*)((u8*)temp + 0x1F0));
+        p = (f32*)((u8*)temp + 0x180);
+        if (*(s32*)(p + 3) != 0) {
+            a = *(f32*)((u8*)temp + 0x1F8) / (1.0f + p[2]);
+        } else {
+            a = *(f32*)((u8*)temp + 0x200);
+        }
+    } else {
+        b = func_800F122C(-*(f32*)((u8*)temp + 0xC4), 0.0f, *(f32*)((u8*)temp + 0x1F4));
+        a = (*(f32*)((u8*)temp + 0xC4) == 0.0f) ? *(f32*)((u8*)temp + 0x204) : *(f32*)((u8*)temp + 0x1FC);
+    }
+    return func_80806AD0_bsfirstp(self, b, a);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806AD0_bsfirstp.s")
