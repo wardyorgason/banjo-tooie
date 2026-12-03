@@ -395,6 +395,21 @@ void func_80800FE8_chtiptup(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808010CC_chtiptup.s")
+extern void func_8010A63C(Actor*);
+
+void func_808010CC_chtiptup(Actor* arg0)
+{
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+    _subaddiesect_entrypoint_2(arg0, arg0->unk6C_0, 0);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 4);
+    } else if (flag_getValue(0xBD)) {
+        actor_disableCollision(arg0);
+        func_80102424(arg0, 3);
+    } else {
+        func_8010A63C(arg0);
+        func_80102424(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80801180_chtiptup.s")
