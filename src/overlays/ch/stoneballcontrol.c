@@ -340,7 +340,21 @@ void func_808024F8_chstoneballcontrol(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802588_chstoneballcontrol.s")
+void func_80802588_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    s32 handle;
+    s32 arg2;
+
+    handle = func_800BABB8(0, arg0->position, NULL, 1.0f, D_80805134_chstoneballcontrol);
+    if (arg1 == 1) {
+        arg2 = 0x679;
+    } else {
+        arg2 = 0x67A;
+    }
+    func_800BA670((void *)handle, arg2);
+    func_800BA22C(handle, 0xA);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)D_80804FE8_chstoneballcontrol);
+}
 
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern s32 D_80805178_chstoneballcontrol[];
