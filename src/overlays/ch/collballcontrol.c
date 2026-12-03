@@ -148,7 +148,16 @@ void func_80801920_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801A20_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808020B0_chcollballcontrol.s")
+void func_808020B0_chcollballcontrol(Actor *arg0)
+{
+    s32 temp_v0;
+
+    temp_v0 = func_8080237C_chcollballcontrol(arg0);
+    arg0->position[1] = 30.0f;
+    if (temp_v0 != -1) {
+        func_808023FC_chcollballcontrol(arg0, temp_v0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808020F4_chcollballcontrol.s")
 
