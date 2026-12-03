@@ -15,7 +15,7 @@ void func_80800778_cheggsplode(Actor*, s32);
 s32 func_808007D4_cheggsplode(s32, s32);
 void func_808006F0_cheggsplode(Actor*);
 void func_8080035C_cheggsplode(Actor*);
-void func_8080041C_cheggsplode(void*);
+void func_8080041C_cheggsplode(Actor*);
 extern u32 D_808009DC_cheggsplode[3];
 extern s32 D_80800820_cheggsplode[];
 extern s32 D_80800868_cheggsplode[];
@@ -175,7 +175,33 @@ void func_8080035C_cheggsplode(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_8080041C_cheggsplode.s")
+void func_8080041C_cheggsplode(Actor* arg0)
+{
+    EggSplodeData* data;
+    s32 idx;
+
+    data = (EggSplodeData*)actor_getAdditionalMem(arg0, 0);
+    idx = data->unk0;
+    if (character_existsAtIndex(idx) == 0)
+    {
+        idx = character_getActiveIndex();
+    }
+    data->unk8 = 0.0f;
+    func_800E1610(0, 20.0f, 0.6f, arg0->position);
+    func_800187B4(character_getControllerIndex(idx), 0.85f, 0.45f, 0.6f);
+    arg0->position[1] += 60.0f;
+    func_800BABB8(0, arg0->position, NULL, 1.0f, D_808008B0_cheggsplode);
+    if (data->unk4 != 5)
+    {
+        func_808006F0_cheggsplode(arg0);
+    }
+    func_8010D930(6, -1, arg0->position, D_80800980_cheggsplode);
+    data->unk10 = 0;
+    if (character_existsAtIndex(idx) != 0)
+    {
+        func_80800778_cheggsplode(arg0, idx);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_80800548_cheggsplode.s")
