@@ -798,7 +798,15 @@ void func_80803718_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803888_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808038EC_chgameselect.s")
+void func_800C9E20(f32 timerLength, u32* callback, u32 callbackArg0, u32 callbackArg1);
+void _gcfrontend_entrypoint_7();
+
+void func_808038EC_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    func_80016BDC(1);
+    func_800C9E20(1.5f, (u32*)&_gcfrontend_entrypoint_7, arg1, arg2);
+    func_80800478_chgameselect(arg0, 8);
+}
 
 void func_80803940_chgameselect(void)
 {
