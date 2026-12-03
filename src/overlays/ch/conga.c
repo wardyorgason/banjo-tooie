@@ -17,11 +17,45 @@ void _suexpression_entrypoint_12(void*, u32, u32);
 void _gcdialogcamera_entrypoint_3(f32*, f32);
 /* float passed as raw 32-bit value in the original */
 void func_80105A9C(Actor*, u32);
+s32 func_800D395C(void);
+s32 _glcutDll_entrypoint_20(void);
+void _subaddieitem_entrypoint_0(s32, u32, s32, s32);
+void _subaddieitem_entrypoint_1(void*, s32);
+void _subaddieitem_entrypoint_2(s32);
 ActorData* chconga_entrypoint_0()
 {
     return &D_808006A0_chconga;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_8080000C_chconga.s")
+void func_8080000C_chconga(Actor* arg0)
+{
+    s32 flag;
+    s32 included;
+    s32 v;
+
+    flag = flag_getValue(0x17F);
+    included = character_includedInTransformMask(character_getActiveIndex(), 1);
+    v = func_800D395C();
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(arg0, 5);
+        goto tail;
+    }
+    if (flag_getValue(0x9C) != 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if ((v != 0) && (flag == 0)) {
+        func_80102424(arg0, 4);
+        func_80105A9C(arg0, 0x43C80000);
+        goto tail;
+    }
+    if ((flag != 0) && (included != 0)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+tail:
+    _subaddieitem_entrypoint_0((s32)actor_getAdditionalMem(arg0, 0), 0x4E2, -1, 3);
+    _subaddieitem_entrypoint_1(actor_getAdditionalMem(arg0, 0), 4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800118_chconga.s")
 
