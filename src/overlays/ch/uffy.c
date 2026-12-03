@@ -60,7 +60,7 @@ extern void func_80800864_chchuffy(Actor*, s32, s32);
 extern void func_80802164_chchuffy(Actor*);
 extern void func_80801DDC_chchuffy(Actor*);
 extern void func_80801B8C_chchuffy(Actor*);
-extern void func_80801FA4_chchuffy(Actor*, s32, s32);
+extern s32 func_80801FA4_chchuffy(Actor*, s32, s32);
 extern void _gcsectionskip_entrypoint_1(s32, s32, s32, s32, s32);
 extern void func_800F7F00(f32*, f32*, f32*);
 extern void func_8008FA94(f32*, f32*);
@@ -291,7 +291,47 @@ void func_8080167C_chchuffy(s32* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808016D0_chchuffy.s")
+#else
+// NONMATCHING: only branch-likely vs plain branch (beqzl/bnezl) and the trailing return layout differ
+s32 func_808016D0_chchuffy(Actor* arg0)
+{
+    s32 map = map_getCurrent();
+
+    switch (map) {
+    case 0xEC:
+        if (!flag_getValue(0x98)) {
+            return 0;
+        }
+        if (flag_getValue(0x588)) {
+            return 0;
+        }
+        if (flag_getValue(0x8A)) {
+            return 0;
+        }
+        func_8080167C_chchuffy(&map);
+        _glcutDll_entrypoint_24(0xEA, map, 0x1F);
+        return 1;
+    case 0x114:
+        if (flag_getValue(0x588)) {
+            func_8080167C_chchuffy(&map);
+            _glcutDll_entrypoint_24(0x114, -1, 0x35);
+            return 1;
+        }
+        if (!flag_getValue(0x189)) {
+            return 0;
+        }
+        if (!flag_getValue(0x15E)) {
+            return 0;
+        }
+        func_8080167C_chchuffy(&map);
+        _glcutDll_entrypoint_24(0x114, -1, 0x38);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808017D4_chchuffy.s")
 
