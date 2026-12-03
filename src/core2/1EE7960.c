@@ -2,7 +2,9 @@
 
 typedef struct {
     s32 unk0;
-    u8 pad4[0xC];
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
     u8 unk10;
     u8 unk11;
     u8 pad12[2];
