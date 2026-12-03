@@ -86,7 +86,42 @@ void func_808000C4_scinfobar(InfoBar *this)
     func_808000B0_scinfobar(this);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_80800144_scinfobar.s")
+typedef struct {
+    s32 (*fn)(void);
+    f32 unk4;
+    u8 pad8[4];
+} InfoBarUnkD58;
+
+extern InfoBarUnkD58 D_80800D58_scinfobar[];
+
+void func_80800144_scinfobar(InfoBar *this, s32 arg1)
+{
+    s32 (*fn)(void);
+
+    if (arg1 == this->unk0) {
+        return;
+    }
+    if (this->unk2 && this->unk2 == this->unk0) {
+        func_808000C4_scinfobar(this);
+    }
+    this->unk0 = arg1;
+    switch (arg1) {
+    case 0x65:
+        fn = D_80800D58_scinfobar[this->unk2 ? this->unk30 : this->unk1C].fn;
+        if (fn) {
+            scinfobar_entrypoint_10(this, fn());
+        }
+        break;
+    case 0x66:
+        this->unk14 = 1.0f;
+        break;
+    case 0x64:
+        this->unk14 = 0.0f;
+        break;
+    case 0x67:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_0.s")
 
