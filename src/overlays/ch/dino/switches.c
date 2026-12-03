@@ -163,11 +163,65 @@ void func_80800270_chdinoswitches(Actor* arg0)
     func_801032B0(arg0, D_80800B28_chdinoswitches[idx].unk0, *(u16*)((u8*)arg0->unk0 + 0x16));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_808002B0_chdinoswitches.s")
+#else
+// NONMATCHING: register allocation, one spill slot, instruction order
+s32 func_808002B0_chdinoswitches(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 idx;
+    u16 flag;
+
+    switch (arg1) {
+    case 7:
+        if (arg0->unk3C != 0) {
+            func_8010114C(arg0->unk3C, arg1, 0);
+        }
+        return 1;
+    case 0x95:
+        _subaddiefind_entrypoint_10(arg0, 0x364, ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7));
+        func_80800270_chdinoswitches(arg0);
+        return _chswitch_entrypoint_10(arg0, arg1, arg2);
+    case 0x99:
+        if (arg0->unk74_21) {
+            idx = arg0->actorData[0];
+        } else {
+            idx = func_80800108_chdinoswitches(arg0);
+        }
+        flag = D_80800B28_chdinoswitches[idx].unk0;
+        if (flag == 0x7B8 || flag == 0x7B9 || flag == 0x942) {
+            func_80101074(D_8011A270);
+        } else {
+            func_80101074(D_8011A248);
+        }
+        return 1;
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_808003E8_chdinoswitches.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/chdinoswitches_entrypoint_4.s")
+void chdinoswitches_entrypoint_4(Actor* arg0, s32 arg1)
+{
+    Actor* a;
+    Actor* b;
+
+    if (map_getCurrent() == 0x112) {
+        a = _subaddiefind_entrypoint_11(0x364, 0x35);
+        b = _subaddiefind_entrypoint_11(0x433, 0x35);
+        event_sendToActorsOfType(0x433, 8, 0);
+        event_sendToActor(a, 8, 0);
+        func_80103110(b, 1);
+        return;
+    }
+    if (flag_getValue(0xA3A) == 0) {
+        _glcutDll_entrypoint_6(0x112, 0x37);
+        return;
+    }
+    flag_setValueFalse(0xA10);
+    flag_setValueFalse(0x676);
+}
 
 void func_80800714_chdinoswitches(Actor* arg0)
 {
