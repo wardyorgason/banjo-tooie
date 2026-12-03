@@ -71,21 +71,33 @@ void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_16.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_17.s")
+s32 gcnewoption_entrypoint_17(OptionState* arg0, s32 arg1) {
+	return (u32)(&arg0->unkB0)[arg1] < 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_18.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_19.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_20.s")
+s32 gcnewoption_entrypoint_20(OptionState* arg0, s32 arg1) {
+	return *(s16*)((u8*)arg0 + 0xB0 + arg1 * 2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_21.s")
+void gcnewoption_entrypoint_21(OptionState* arg0, s32 arg1) {
+	*(s16*)((u8*)arg0 + 0xB0 + arg1 * 2) = 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_22.s")
+void gcnewoption_entrypoint_22(OptionState* arg0, s32 arg1) {
+	*(s16*)((u8*)arg0 + 0xB0 + arg1 * 2) = 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_23.s")
+void gcnewoption_entrypoint_23(OptionState* arg0, s32 arg1) {
+	*(s16*)((u8*)arg0 + 0xB0 + arg1 * 2) = -1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_24.s")
+void gcnewoption_entrypoint_24(OptionState* arg0, s32 arg1, s32 arg2) {
+	(&arg0->unkB0)[arg1] = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_25.s")
 
@@ -101,7 +113,9 @@ void gcnewoption_entrypoint_29(OptionState* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_30.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_31.s")
+void gcnewoption_entrypoint_31(OptionState* arg0, s32 arg1, s16 arg2) {
+	*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2) = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_32.s")
 
