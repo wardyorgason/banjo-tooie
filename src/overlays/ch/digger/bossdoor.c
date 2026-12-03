@@ -29,7 +29,77 @@ void func_8080000C_chdiggerbossdoor(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808000B0_chdiggerbossdoor.s")
+#else
+// NONMATCHING: only the stack slot `pos` is spilled to differs (0x28 vs 0x2C)
+extern s32 func_800F55FC(s32);
+extern s32 func_80016B30(s32, s32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern s32 func_800F4BB8(u32, u32, s32);
+extern s32 timer_reachedZero(f32 *);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern u32 _gcgoto_entrypoint_1(u32, u32);
+extern s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+extern s32 D_80800478_chdiggerbossdoor;
+
+void func_808000B0_chdiggerbossdoor(Actor *arg0)
+{
+    s32 var_s1;
+    s32 charIdx;
+    f32 sp34[3];
+    f32 *pos;
+
+    var_s1 = 0;
+    charIdx = character_getActiveIndex();
+    switch (arg0->unk70_10) {
+    case 2:
+        if (timer_reachedZero(&arg0->unk58)) {
+            if (flag_getValue(0x43)) {
+                _capod_entrypoint_22();
+                arg0->unk6C_0 = 0;
+            }
+            func_80101FDC(arg0, 3);
+        } else {
+            var_s1 = 1;
+        }
+        *(f32 *)&arg0->actorData[4] = func_800F12D4(arg0->unk58, 0.0f, 6.0f, 0.0f, -500.0f);
+        pos = arg0->position;
+        ml_vec3f_copy(sp34, arg0->position);
+        sp34[1] += *(f32 *)&arg0->actorData[4];
+        func_800F8294(charIdx, sp34);
+        break;
+    case 4:
+        if (timer_reachedZero(&arg0->unk58)) {
+            _gcgoto_entrypoint_1(0x15D, 5);
+            func_80101FDC(arg0, 1);
+        } else {
+            var_s1 = 1;
+        }
+        *(f32 *)&arg0->actorData[4] = func_800F12D4(arg0->unk58, 0.0f, 6.0f, -500.0f, 0.0f);
+        pos = arg0->position;
+        break;
+    case 3:
+        if (func_800F55FC(charIdx) & 0x10000000) {
+            if (func_80016B30(0, 1) == 1) {
+                if (func_800F4BB8(charIdx, -1, 0)) {
+                    _capod_entrypoint_21((s32)arg0->unk0, 0, 0x54, 0x10);
+                    func_80101FDC(arg0, 4);
+                    arg0->unk6C_0 = 1;
+                    arg0->unk58 = 6.0f;
+                }
+            }
+        }
+        pos = arg0->position;
+        break;
+    default:
+        pos = arg0->position;
+        break;
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, pos, var_s1, &D_80800478_chdiggerbossdoor);
+    func_80800370_chdiggerbossdoor(arg0);
+}
+#endif
 
 void func_808002A8_chdiggerbossdoor(Actor *arg0)
 {
