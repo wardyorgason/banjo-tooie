@@ -6,10 +6,18 @@ extern s32 D_808025A0_chchuffy;
 extern s32 D_80802630_chchuffy;
 extern s32 D_808025E4_chchuffy;
 extern s32 D_80802690_chchuffy;
+typedef struct {
+    s32 unk0;
+    s16 unk4;
+    s16 unk6;
+} Uffy8080247C;
+extern Uffy8080247C D_8080247C_chchuffy[];
+extern s32 func_80800110_chchuffy(s32);
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 extern s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 extern void _glcutDll_entrypoint_21(void);
 extern s32 _glcutDll_entrypoint_19(u32);
 extern void _capod_entrypoint_14(void);
@@ -53,7 +61,13 @@ void func_80800818_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808009CC_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800EF4_chchuffy.s")
+void func_80800EF4_chchuffy(Actor* arg0)
+{
+    s32 v = func_80800110_chchuffy(4);
+    if (D_8080247C_chchuffy[v].unk4 != -1) {
+        _capod_entrypoint_13(arg0->unk0, 0, D_8080247C_chchuffy[v].unk4, 0x2830);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800F54_chchuffy.s")
 
