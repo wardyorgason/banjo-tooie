@@ -5,6 +5,72 @@
 
 void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
 
+/* prototypes for this unit's functions and data */
+void func_80800200_chtiptup(Actor*);
+s32 func_808002F4_chtiptup(Actor*, s32, s32);
+void func_80800694_chtiptup(Actor*);
+void func_80800808_chtiptup(Actor*, s32, s32);
+void func_80800C70_chtiptup(Actor*);
+s32 func_80800D78_chtiptup(Actor*, s32, s32);
+void func_80800E9C_chtiptup(Actor*);
+void func_80800FE8_chtiptup(Actor*);
+void func_808010CC_chtiptup(Actor*);
+s32 func_80801180_chtiptup(Actor*, s32, s32);
+void func_80800534_chtiptup(Actor*, s32, s32);
+void func_80800578_chtiptup(Actor*, s32, s32);
+void func_80800614_chtiptup(f32*, f32*, s32, s32, s32*);
+s32 func_80800774_chtiptup(Actor*, s32, s32);
+void func_808007CC_chtiptup(Actor*);
+void func_808008B4_chtiptup(Actor*, s32, s32);
+void func_80800934_chtiptup(Actor*, s32, s32);
+
+extern s32 D_80801398_chtiptup;
+extern s32 D_80801580_chtiptup[];
+extern s32 D_808015B0_chtiptup[];
+extern s32 D_808015C0_chtiptup[];
+extern s32 D_808015CC_chtiptup[];
+extern s32 D_808015DC_chtiptup[];
+extern s32 D_808015EC_chtiptup[];
+extern s32 D_80801600_chtiptup[];
+extern s32 D_80801690_chtiptup[];
+extern s32 D_808016A0_chtiptup[];
+extern s32 D_808016AC_chtiptup[];
+
+extern s32 collectable_isSpawned(s32, CollectableId);
+extern s32 _glcutDll_entrypoint_20(void);
+extern s32 _subaddiesect_entrypoint_1(Actor*);
+extern void _subaddiesect_entrypoint_2(Actor*, s32, s32);
+extern Actor* _subaddiefind_entrypoint_2(s32, s32);
+extern void actor_mark_delete(Actor*);
+extern void func_80105A9C(Actor*, f32);
+extern void func_80102424(Actor*, s32);
+extern void _gcdialogcamera_entrypoint_3(f32*, f32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern void _gcdialogcamera_entrypoint_5(f32*);
+extern void _gcdialogcamera_entrypoint_8(void);
+extern s32 func_801022E4(Actor*);
+extern s32 func_80101E4C(Actor*, f32*);
+extern u8 func_800C4350(u8, f32*, s16*);
+extern s32 flag_getValue(GameFlag);
+extern s32 actor_enableCollision(Actor*);
+extern void func_80103110(Actor*, u32);
+extern void func_80105BAC(Actor*);
+extern u32 character_getActiveIndex(void);
+extern void func_800F8300(s32, s32, f32*);
+extern void actor_disableCollision(Actor*);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern void func_800FC660(s32);
+extern s32 func_800D9154(f32*, f32);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern void ml_translateAngleDist(f32*, f32, f32);
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+extern s32 _plsu_entrypoint_3(Unk80132ED0*);
+extern void func_800F7BC8(s32, s32, Unk80132ED0*);
+extern s32 func_80101DDC(Actor*);
+extern void flag_setValueTrue(GameFlag);
+extern void func_800F4F34(s32, f32*, f32, f32);
+
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
 {
@@ -22,7 +88,27 @@ ActorData* chtiptup_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800024_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800200_chtiptup.s")
+void func_80800200_chtiptup(Actor* arg0)
+{
+    Actor* temp;
+
+    if (collectable_isSpawned(0x20, TYPE_1_JIGGY)) {
+        if (!_glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+    _subaddiesect_entrypoint_2(arg0, arg0->unk6C_0, 0);
+    temp = _subaddiefind_entrypoint_2(0x359, 0);
+    if (temp != NULL) {
+        arg0->unk3C = temp->unk0;
+    }
+    func_80105A9C(arg0, 400.0f);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 6);
+    }
+}
 
 extern s8 _subaddieaudioloop_entrypoint_3(u8);
 
@@ -85,7 +171,34 @@ void func_80800614_chtiptup(Actor* arg0, f32* arg1, s32 arg2, s32 arg3, s32* arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800694_chtiptup.s")
+#else
+// NONMATCHING: frame 8 bytes too big (sp-48 vs sp-40) and andi/sb swapped
+void func_80800694_chtiptup(Actor* arg0)
+{
+    u8 r;
+
+    switch (func_801022E4(arg0)) {
+    case 0x18A:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_808015B0_chtiptup, 0.7f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_808015C0_chtiptup, 0.35f);
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32*)D_808015CC_chtiptup, (u32*)D_808015DC_chtiptup);
+        break;
+    case 0x189:
+        if (func_80101E4C(arg0, (f32*)D_80801600_chtiptup) == 0) {
+            break;
+        }
+        r = *(u8*)((u8*)arg0 + 0x28);
+        if (r == 0) {
+            r = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+            *(u8*)((u8*)arg0 + 0x28) = r;
+        }
+        func_800C4350(r, arg0->position, (s16*)D_808015EC_chtiptup);
+        break;
+    }
+}
+#endif
 
 extern s32 _gcdialogcamera_entrypoint_0(s32, s32);
 void func_80800808_chtiptup(Actor*, s32, s32);
@@ -111,7 +224,26 @@ void func_808007CC_chtiptup(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800808_chtiptup.s")
+void func_80800808_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[5]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x16, 0);
+        /* fallthrough */
+    case 1:
+    case 3:
+        _capod_entrypoint_8(1);
+        arg0->actorData[5] = 2;
+        _gcdialogcamera_entrypoint_3((f32*)&D_80801398_chtiptup, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        /* fallthrough */
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_808008B4_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 {
@@ -147,7 +279,36 @@ void func_80800934_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808009B4_chtiptup.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800C70_chtiptup.s")
+#else
+// NONMATCHING: last lbu/ori/sb use t4/t5 where the original uses t5/t6
+void func_80800C70_chtiptup(Actor* arg0)
+{
+    if (flag_getValue(0xBE)) {
+        if (!_glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+    _subaddiesect_entrypoint_2(arg0, arg0->unk6C_0, 0);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 6);
+    } else {
+        if (flag_getValue(0xBD)) {
+            func_80102424(arg0, 3);
+            actor_enableCollision(arg0);
+        } else {
+            func_80102424(arg0, 1);
+            func_80103110(arg0, 0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        }
+    }
+    func_80105BAC(arg0);
+    *(u8*)((u8*)arg0 + 0x95) |= 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800D78_chtiptup.s")
 
@@ -165,7 +326,31 @@ void func_80800E2C_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E9C_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800FE8_chtiptup.s")
+void func_80800FE8_chtiptup(Actor* arg0)
+{
+    s32 idx;
+
+    if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, (f32*)arg0->actorData)) {
+        _chbadshad_entrypoint_1(arg0, (f32*)arg0->actorData, 1.0f);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        idx = _plsu_entrypoint_3(arg0->unk0);
+        if (idx != -1) {
+            func_800F7BC8(idx, 0x53, arg0->unk0);
+        }
+        break;
+    case 2:
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+            flag_setValueTrue(0xBD);
+        }
+        break;
+    case 3:
+        func_800F4F34(character_getActiveIndex(), (f32*)arg0->actorData, 30.0f, 80.0f);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808010CC_chtiptup.s")
 
