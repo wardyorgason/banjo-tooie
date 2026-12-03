@@ -160,4 +160,40 @@ s32 func_808004B0_gztrace(u32 **arg0, u32 **arg1, u32 *arg2, u32 **arg3, u32 *ra
 void gztrace_entrypoint_0(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/gztrace_entrypoint_1.s")
+typedef struct {
+    u8 pad0[0xF0];
+    u64 sp;
+    u8 padF8[0x100 - 0xF8];
+    u64 ra;
+    u8 pad108[0x11C - 0x108];
+    u32 pc;
+} GzTraceThread;
+
+void func_8001D37C(const char *fmt, ...);
+void func_808005C4_gztrace(u32 *pc, u32 *sp, u32 *ra, s32 arg3, s32 arg4);
+
+void gztrace_entrypoint_1(GzTraceThread *thread, s32 skip, s32 arg2, s32 arg3) {
+    u32 *ra;
+    u32 *pc;
+    u32 *sp;
+    u32 *unk40;
+    u32 *unk3C;
+
+    pc = (u32 *)thread->pc;
+    sp = (u32 *)(u32)thread->sp;
+    ra = (u32 *)(u32)thread->ra;
+    func_8001D37C("Stack trace: %s\n\nSP = %08X, PC = %08X, RA = %08X\n\n", arg2 == 0 ? "Work-Station" : "N64", sp, pc, ra);
+    if (!func_80800000_gztrace((u32)pc)) {
+        pc = ra;
+        ra = NULL;
+        if (!func_80800000_gztrace((u32)pc)) {
+            func_8001D37C("Unable to trace, invalid PC,RA!\n");
+            return;
+        }
+    }
+    while (skip--) {
+        func_808004B0_gztrace(&sp, &pc, (u32 *)&unk40, &unk3C, ra);
+        ra = NULL;
+    }
+    func_808005C4_gztrace(pc, sp, ra, arg2, arg3);
+}
