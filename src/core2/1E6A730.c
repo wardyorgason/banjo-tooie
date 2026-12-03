@@ -1,7 +1,7 @@
 #include "core2/1E6A730.h"
 
 typedef struct ba_swim_s {
-    s32 unk0;
+    f32 unk0;
     f32 unk4;
     f32 unk8;
     u8 unkC;
@@ -20,7 +20,35 @@ s32 func_80090E40(void)
 	return 0x18;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_80090E48.s")
+extern f32 D_80124D00;
+extern f32 D_80124D04;
+extern s32 D_80117DB0[];
+
+s32 activePlayer_getTransformation(void);
+void func_80092DE4(PlayerState*, f32*);
+void func_80092E5C(PlayerState*, f32*);
+s32 func_8009FBB0(PlayerState*, f32*, f32);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void func_8009DF94(PlayerState*, s32, f32, s32);
+f32 rand_fBounded(f32, f32);
+
+void func_80090E48(PlayerState* self)
+{
+    f32 sp34[3];
+    BaSwim* swim;
+
+    if (((BaSwim*)self->unk30)->unkD == 0 || activePlayer_getTransformation() != 1) {
+        func_80092E5C(self, sp34);
+    } else {
+        func_80092DE4(self, sp34);
+    }
+    func_800BABB8(func_8009FBB0(self, sp34, 0.0f), NULL, NULL, 1.0f, D_80117DB0);
+    swim = (BaSwim*)self->unk30;
+    if (swim->unkF != 0 && swim->unk0 == 0.0f) {
+        swim->unk0 = D_80124D00;
+        func_8009DF94(self, 0x3ED, rand_fBounded(0.5f, D_80124D04), 0x1770);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_80090F38.s")
 
