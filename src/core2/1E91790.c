@@ -3,6 +3,10 @@
 
 extern s8 D_8011A668;
 extern s8 D_801282C5;
+extern u8 D_801282C6;
+extern s32 D_801282D0;
+
+s32 func_800D35D0(s32, s32);
 
 typedef struct {
 	/* 0x0 */ void* ptr;
@@ -59,7 +63,23 @@ void func_800B811C(GraphicsBuffers* arg0) {
 	D_801282C0.unk5 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8148.s")
+s32 func_800B8148(u8* arg0)
+{
+	s32 idx;
+	void* tex;
+
+	idx = func_800D35D0(D_801282C6, arg0[0]);
+	if (idx == -1) {
+		return 0;
+	}
+	tex = (void*)func_800D3524(D_801282C6);
+	if (tex == 0) {
+		return 0;
+	}
+	D_801282D0 = func_800B0D58(tex);
+	arg0[0] = idx;
+	return tex;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B81CC.s")
 
