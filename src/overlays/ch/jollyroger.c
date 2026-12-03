@@ -19,6 +19,12 @@ extern u8 D_808012B8_chjollyroger[];
 void func_80105A9C(Actor*, f32);
 void func_80105BAC(Actor*);
 void func_800F82D4(s32, s32);
+void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
+void _gcdialogcamera_entrypoint_4(f32*);
+void _gcdialogcamera_entrypoint_5(f32*);
+void _gcdialogcamera_entrypoint_8(void);
 s32 func_80800DD8_chjollyroger(Actor*, s32, s32);
 void func_80800E30_chjollyroger(Actor*);
 void func_80800E6C_chjollyroger(Actor *, s32, s32);
@@ -299,7 +305,36 @@ void func_80800E30_chjollyroger(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800E6C_chjollyroger.s")
+#else
+// NONMATCHING: switch value kept in $v0 not $a3; cam pointer in $a0 not $a3
+void func_80800E6C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32* camData;
+
+    switch (arg0->actorData[4]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x10, 0);
+    case 1:
+    case 3:
+        _capod_entrypoint_8(1);
+        arg0->actorData[4] = 2;
+        if (arg0->unk6C_9 == 0x360) {
+            camData = &D_808012A8_chjollyroger;
+        } else {
+            camData = (f32*)D_808012B8_chjollyroger;
+        }
+        _gcdialogcamera_entrypoint_3(camData, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
+#endif
 
 void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
 void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
