@@ -17,7 +17,19 @@ ActorData* chbilldrillboulder_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillboulder/func_80800024_chbilldrillboulder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillboulder/func_8080026C_chbilldrillboulder.s")
+extern s32 _subaddieDll_entrypoint_6(Actor*, s32);
+extern s32 actor_disableCollision(Actor*);
+extern void _chexploder_entrypoint_3(void*, void*, u32);
+
+void func_8080026C_chbilldrillboulder(Actor* arg0)
+{
+    if (arg0->unk70_10 == 2) {
+        if (_subaddieDll_entrypoint_6(arg0, 0xB) != 0) {
+            actor_disableCollision(arg0);
+            _chexploder_entrypoint_3(arg0, (u8*)arg0 + 4, 2);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillboulder/func_808002C4_chbilldrillboulder.s")
 
