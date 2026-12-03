@@ -103,7 +103,34 @@ void func_808009A4_chfriesstand(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808009F0_chfriesstand.s")
+void func_808009F0_chfriesstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+        case 0x10E0:
+            _capod_entrypoint_14();
+            arg0->unk6C_0 = 0;
+            func_80102424(arg0, 1);
+            break;
+        case 0x10FD:
+        case 0x110B:
+            func_8008FC9C(0);
+            func_80102424(arg0, 1);
+            break;
+        default:
+            if (arg0->unk3C != 0) {
+                if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80800E50_chfriesstand, 5) == 2) {
+                    func_80102424(arg0, 4);
+                    func_80102424(func_80106790(arg0->unk3C), 2);
+                    break;
+                }
+            }
+            arg0->unk6C_0 = 0;
+            func_80102424(arg0, 1);
+            func_80090708(0);
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800AEC_chfriesstand.s")

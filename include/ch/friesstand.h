@@ -19,6 +19,10 @@
 #include "core2/1EE27C0.h"
 #include "ch/doormake.h"
 #include "core2/1EE5DF0.h"
+#include "ca/pod.h"
+#include "core2/1EDFED0.h"
+
+void func_8008FC9C(s32);
 
 void func_80800970_chfriesstand(Actor* arg0);
 
