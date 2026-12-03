@@ -21,8 +21,6 @@ f32 func_8080000C_chlaundry(Actor* arg0)
     return f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_80800058_chlaundry.s")
-
 typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
@@ -33,7 +31,8 @@ typedef struct {
     /* 0x18 */ f32 unk18;
 } ChLaundryMem;
 
-extern f32 time_getDelta(void);
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/laundry/func_80800058_chlaundry.s")
+
 extern void func_80800058_chlaundry(Actor*, f32);
 extern void actor_mark_delete(Actor*);
 void func_808003A0_chlaundry(Actor*);
