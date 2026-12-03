@@ -3,6 +3,11 @@
 s32 _gleeprom_entrypoint_0();
 s32 _glreflight_entrypoint_0();
 void flag_setValueTrue(s32);
+OSMesgQueue *func_80016928(void);
+void func_80016934(s32 arg0);
+void cic_send_challenge(u8 *, OSMesgQueue *);
+void cic_read_response(OSMesgQueue *);
+void func_8001E170(u8 *);
 s32 func_800D5DB8(s32);
 u8 *func_800D5A6C(s32);
 void rom_dma_read(u8 *, u8 *, u32);
@@ -11,7 +16,31 @@ void heap_free(void *mem);
 s32 func_8001C2AC(u8 *, u8 *);
 void func_808000E8_gldbDll(u8 *, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/dbDll/func_80800000_gldbDll.s")
+void func_80800000_gldbDll(u8 *arg0, s32 arg1) {
+    OSMesgQueue *mq;
+    u8 buf[16];
+    s32 i;
+    u16 t;
+
+    mq = func_80016928();
+    for (i = 0; i < 14; i += 2) {
+        t = (arg1 >> i) | (arg1 << (16 - i));
+        buf[i] = t;
+        buf[i + 1] = t & 0xFF00;
+    }
+    buf[14] = 0;
+    buf[15] = 2;
+    for (i = 0; i < 16; i++) {
+        arg0[i] = 0;
+    }
+    func_80016934(5);
+    cic_send_challenge(buf, mq);
+    osRecvMesg(mq, NULL, OS_MESG_BLOCK);
+    cic_read_response(mq);
+    osRecvMesg(mq, NULL, OS_MESG_BLOCK);
+    func_8001E170(arg0);
+    func_80016934(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/dbDll/func_808000E8_gldbDll.s")
 
