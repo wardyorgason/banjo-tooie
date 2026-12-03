@@ -69,7 +69,26 @@ void func_80800320_chfishshootgame(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_8080076C_chfishshootgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808009C0_chfishshootgame.s")
+#else
+// NONMATCHING: original re-materialises %hi(D_808019A0) per access (lui+lhu, lui at+sh); IDO here keeps a lui/addiu base
+extern u16 D_808019A0_chfishshootgame;
+extern s32 D_8080198C_chfishshootgame[];
+
+void func_808009C0_chfishshootgame(Actor *arg0)
+{
+    if (flag_getValue(0x449))
+    {
+        D_808019A0_chfishshootgame |= 0x42;
+    }
+    else
+    {
+        D_808019A0_chfishshootgame &= ~0x40;
+    }
+    _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, D_8080198C_chfishshootgame);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A28_chfishshootgame.s")
