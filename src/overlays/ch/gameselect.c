@@ -1233,7 +1233,34 @@ s32 func_80803738_chgameselect(s32 arg0, s32* arg1, s32* arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808037C0_chgameselect.s")
+s32 func_808037C0_chgameselect(s32 arg0)
+{
+    u8* save;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 ret;
+
+    if (func_808036F8_chgameselect()) {
+        save = _glsavegame_entrypoint_4(arg0);
+        a = func_800DAC78(save, 0x441);
+        b = func_800D046C((s32)save, 0x5A, 1);
+        c = func_800DAC78(save, 0x360);
+        if (a == 0 && b != 0 && c == 0) {
+            return 0xA4;
+        }
+        if (a != 0 && c != 0) {
+            return 0xA5;
+        }
+        if (func_800DB83C(save, 0x1A) > 0) {
+            ret = 0xA3;
+        } else {
+            ret = 0xA2;
+        }
+        return ret;
+    }
+    return 0xA1;
+}
 
 void func_80803888_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
 {
