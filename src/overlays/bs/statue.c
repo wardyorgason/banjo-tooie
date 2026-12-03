@@ -14,6 +14,10 @@ s16 func_8009E6EC(PlayerState*);
 s32 func_80099A58(PlayerState*);
 void func_8009E830(PlayerState*, s32);
 void func_808003B4_bsstatue(PlayerState*);
+void func_808001FC_bsstatue(PlayerState*);
+void func_8008E944(PlayerState*);
+s32 _badialog_entrypoint_4(PlayerState*, s32, s32, s32);
+void func_80800DB8_bsstatue(PlayerState*, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800000_bsstatue.s")
 
@@ -117,7 +121,16 @@ void func_80800EAC_bsstatue(s32 arg0)
     func_80800130_bsstatue(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800ED4_bsstatue.s")
+void func_80800ED4_bsstatue(PlayerState* self)
+{
+    func_808001FC_bsstatue(self);
+    func_8008E944(self);
+    if (_badialog_entrypoint_4(self, 0x11E8, 4, 0x51) != 0) {
+        func_80800DB8_bsstatue(self, 1);
+    } else {
+        func_80800DB8_bsstatue(self, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800F3C_bsstatue.s")
 
