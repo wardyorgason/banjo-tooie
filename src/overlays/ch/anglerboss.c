@@ -105,9 +105,35 @@ s32 func_808025AC_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802680_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808027F8_changlerboss.s")
+extern void ml_vec3f_clear(f32 *);
+extern f32 func_80102D78(Actor *, f32 *);
 
+void func_808027F8_changlerboss(Actor *arg0)
+{
+    f32 sp1C[3];
+    f32 tmp;
+
+    ml_vec3f_clear(sp1C);
+    tmp = func_80102D78(arg0, sp1C);
+    arg0->unk54 = tmp;
+    arg0->rotation[1] = tmp;
+    arg0->unk50 = 0.0f;
+    arg0->rotation[0] = 0.0f;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802844_changlerboss.s")
+#else
+// NONMATCHING: 0.4f loads from .rodata instead of late_rodata R_80802D88_changlerboss
+extern s32 func_800C8A98(void);
+
+void func_80802844_changlerboss(Actor *arg0)
+{
+    *(u8 *)((u8 *)arg0 + 0x7A) = (*(u8 *)((u8 *)arg0 + 0x7A) & 0xFF3F) | 0x80;
+    arg0->unk58 = 0.4f;
+    arg0->unk54s = func_800C8A98();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802888_changlerboss.s")
 
