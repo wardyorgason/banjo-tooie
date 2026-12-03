@@ -156,7 +156,25 @@ void func_80801C60_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C9C_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801D40_chaliendad.s")
+void func_80801D40_chaliendad(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    if (arg3 == 0)
+    {
+        arg3 = arg0->unk0;
+    }
+    switch (arg0->actorData[1])
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xD, arg2);
+        /* fallthrough */
+    case 2:
+        arg0->actorData[1] = 1;
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_6(arg3, arg1, arg2);
+        break;
+    }
+}
 
 s32 func_80801DD0_chaliendad(void)
 {
