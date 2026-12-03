@@ -6,7 +6,17 @@ s32 func_8001BD30(s32 size) {
     return(misalign) ? (size - misalign + 0x10) : size;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BD50.s")
+#else
+// NONMATCHING: only register allocation / scheduling differs (f4/f6/f8 vs mine)
+s32 func_8001BD50(f32 arg0) {
+    s32 largest;
+
+    heap_largest_free(&largest);
+    return (f32)largest < (f32)heap_bytes_free() * arg0 ? 1 : 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001BDAC.s")
 
