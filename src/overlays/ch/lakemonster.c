@@ -22,6 +22,8 @@ s32 func_80801E60_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 void func_80801EA8_chlakemonster(Actor* arg0);
 void func_80800724_chlakemonster(Actor* arg0);
+s32 func_80800838_chlakemonster(Actor* arg0);
+s32 func_808016B0_chlakemonster();
 s32 func_800B2768(s32 arg0);
 s32 func_800AE0E8(s16 arg0);
 s32 func_800AE080(s16 arg0);
