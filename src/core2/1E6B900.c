@@ -963,7 +963,16 @@ s32 func_80094BC0(PlayerState* arg0)
     return inventory_getValue(_gcegg_entrypoint_5(func_80094510(arg0)));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094C0C.s")
+void func_80094C0C(PlayerState* arg0, s32 arg1)
+{
+    if (func_80094348(arg0, 4) == 0)
+    {
+        if (arg1 != 2 || bs_getDragonKazooieState() == 0)
+        {
+            inventory_decrementValue(_gcegg_entrypoint_5(arg1));
+        }
+    }
+}
 
 //Get the egg type at the given index
 s32 func_80094C64(PlayerState* arg0, s32 eggCycleIndex)
