@@ -241,7 +241,20 @@ void draw_2D_Image(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32* arg3
     func_800E2E48(arg0, arg1, arg2, coords);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E3220.s")
+void func_800E3220(Gfx** arg0, ImageStruct* arg1) {
+    Gfx* temp_v1;
+    Gfx* temp_v1_2;
+
+    func_800E1DF4(arg0, arg1);
+    temp_v1 = (*arg0)++;
+    temp_v1->words.w0 = 0xDB060008;
+    temp_v1->words.w1 = osVirtualToPhysical(func_800AF5D8(arg1));
+    temp_v1_2 = (*arg0)++;
+    temp_v1_2->words.w0 = 0xDB060004;
+    temp_v1_2->words.w1 = osVirtualToPhysical(func_800AF5E4(arg1));
+    D_8012D4F4 = arg1;
+    func_800E42F0((GfxCtxPair_800E3220*)arg0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E32CC.s")
 
