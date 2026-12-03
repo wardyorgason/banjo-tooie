@@ -61,7 +61,35 @@ s32 cothemedll_entrypoint_1(void)
     return D_80800734_cothemedll[func_80800000_cothemedll()].unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_2.s")
+void func_800FEDC4(s32, s32, f32, f32);
+void func_80016DF8(s32);
+
+void cothemedll_entrypoint_2(void *arg0, s32 arg1)
+{
+    s32 val;
+    s32 i;
+
+    if (func_800FE890() != 0) {
+        goto skip;
+    }
+    val = D_80800732_cothemedll[func_80800000_cothemedll(arg1)].unk0 >> 2;
+    if (val != -1) {
+        if (func_800FCCD4(val) != 0) {
+            func_800FC74C(val);
+        }
+        func_80016DF8(val);
+    }
+skip:
+    if (func_800DA9E4(0x674, 0) == 0) {
+        func_800FDC28(0);
+    }
+    if (func_800DA9E4(0x675, 0) == 0) {
+        for (i = 0; i < 2; i++) {
+            func_800FEDC4(i, 0, 1.0f, 0.0f);
+        }
+    }
+    *(u8 *)((u8 *)arg0 + 0x41) = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_3.s")
 
