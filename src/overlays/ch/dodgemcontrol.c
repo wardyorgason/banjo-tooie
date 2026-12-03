@@ -33,6 +33,8 @@ extern void func_800906B0(f32[3]);
 extern void func_800906DC(f32[3]);
 extern f32 rand_f(void);
 extern f32 rand_fBounded(f32, f32);
+extern void func_80101FDC(Actor *, u32);
+extern void anctrl_setPlaybackType(void *, s32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
@@ -313,7 +315,15 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808039B8_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080422C_chdodgemcontrol.s")
+void func_8080422C_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    if ((arg1 == 5) || (arg1 == 6) || (arg1 == 7)) {
+        anctrl_setPlaybackType(func_80104248(arg0), 2);
+    } else {
+        anctrl_setPlaybackType(func_80104248(arg0), 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808042A4_chdodgemcontrol.s")
 
