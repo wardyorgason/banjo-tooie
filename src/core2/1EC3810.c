@@ -36,6 +36,8 @@ void func_800BF8BC(s32);
 void func_800C0064(s32);
 void _gsworldDll_entrypoint_2(s16*, s32, s32, s32);
 void func_800EA3A0(void);
+void func_80103328(Actor*);
+s32 func_800AAEF4(f32*, f32, s32, s32);
 
 typedef struct {
     s32 unk0;
@@ -342,4 +344,18 @@ void func_800EB2DC(Unk80132ED0 *arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EB350.s")
+#else
+// NONMATCHING: instruction order, float reg and .rodata vs R_ label differ
+s32 func_800EB350(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 *pos;
+    f32 scale;
+
+    func_80103328(arg0);
+    pos = arg0->position;
+    scale = (f32)*(u16 *)((u8 *)arg0 + 0x6A) * arg0->scale * 1.1f;
+    return func_800AAEF4(pos, scale, arg1, arg2) == 0;
+}
+#endif
