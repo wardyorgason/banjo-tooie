@@ -21,6 +21,8 @@ extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
 extern s32 func_801039E4(Unk80132ED0*);
 extern void func_800FFA88();
 
+extern void func_8080011C_chwandglow(Actor*, s32);
+
 void func_80800000_chwandglow(Actor* arg0, s32 arg1)
 {
     f32 sp4C[3];
@@ -38,7 +40,10 @@ void func_80800000_chwandglow(Actor* arg0, s32 arg1)
     func_800DE448(arg0->position, sp40, arg0->scale, NULL, func_801039E4(arg0->unk0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_808000E8_chwandglow.s")
+void func_808000E8_chwandglow(Actor* arg0)
+{
+    ((void (*)(Unk80132ED0*, s32))arg0->actorData[6])(arg0->unk0, arg0->unk6C_0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_8080011C_chwandglow.s")
 
@@ -51,8 +56,12 @@ void chwandglow_entrypoint_1()
     func_800FFA88();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/chwandglow_entrypoint_2.s")
+extern Actor* func_80106790(Unk80132ED0*);
 
+void chwandglow_entrypoint_2(Unk80132ED0* arg0)
+{
+    func_8080011C_chwandglow(func_80106790(arg0), 4);
+}
 extern ActorData D_80800410_chwandglow;
 ActorData* chwandglow_entrypoint_3()
 {
