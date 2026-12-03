@@ -8,6 +8,9 @@ typedef struct {
 } GcMapEntry;
 
 extern GcMapEntry D_80800F10_gcmapDll[];
+extern s16 D_80801BE8_gcmapDll[];
+
+s32 map_getCurrent(void);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_80800000_gcmapDll.s")
@@ -86,6 +89,27 @@ void func_80800668_gcmapDll(s32 arg0, s16 *arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_5.s")
+#else
+// NONMATCHING: only temporary register numbers differ ($t8/$t9/$t0 vs $t9/$t0)
+s16 gcmapDll_entrypoint_5(void)
+{
+    s32 cur;
+    s32 i;
+
+    cur = map_getCurrent();
+    i = 0;
+    if (D_80801BE8_gcmapDll[0] != -1) {
+        do {
+            if (D_80801BE8_gcmapDll[i * 2] == cur) {
+                break;
+            }
+            i++;
+        } while (D_80801BE8_gcmapDll[i * 2] != -1);
+    }
+    return D_80801BE8_gcmapDll[i * 2 + 1];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_6.s")
