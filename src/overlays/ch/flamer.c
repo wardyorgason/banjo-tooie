@@ -263,4 +263,29 @@ void func_8080098C_chflamer(Actor* arg0)
     _subaddieaudioloop_entrypoint_5(arg0, (s32)(arg0->position), 1, -1, &D_80800B68_chflamer);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808009C0_chflamer.s")
+void func_808009C0_chflamer(Actor* arg0, Actor* arg1)
+{
+    ChFlamerMem* mem;
+    f32 sp40[3];
+    f32 dist;
+    s32 pad38;
+    f32 sp2C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 != NULL) {
+        dist = func_80103F38(arg1, sp40) * 0.75f;
+        mem->unk4 = dist;
+    } else {
+        dist = mem->unk4;
+        ml_vec3f_copy(sp40, (f32*)((u8*)mem + 8));
+    }
+    if (!mem->unk14 || func_800E3E8C((s32)((u8*)arg0 + 4), 3.0f * dist) ||
+        func_800E3E8C((s32)((u8*)mem + 8), 3.0f * dist)) {
+        func_800F2F60((s32*)sp2C, D_80800B7C_chflamer, rand_fBounded(0.8f, 1.0f));
+        ml_vec3f_copy((f32*)((u8*)mem + 8), sp40);
+        func_800C8CB8(mem->unk0, sp40);
+        func_800C8E84(mem->unk0, (u32*)sp2C);
+        func_800C8E54(mem->unk0, dist, 3.0f * dist);
+    }
+    mem->unk14 = 1;
+}
