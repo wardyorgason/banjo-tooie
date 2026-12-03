@@ -2,13 +2,44 @@
 
 #define FOFF(p, off) (*(f32 *)((u8 *)(p) + (off)))
 
+/* prototypes for this unit's functions and the symbols they call */
+extern void func_800CA218(void *, f32);
+extern void func_800CA2A8(void *, f32);
+extern void func_800CA440(void *);
+extern void func_800CA934(f32 *, s16 *);
+extern s32 func_800CAA24(f32 *, f32 *, f32 *);
+extern s32 func_800CAB70(f32 *, s16 *, s16 *);
+extern s32 func_800CACEC(f32 *, f32 *, f32);
+extern s32 func_800CAD9C(f32 *, f32, f32, f32);
+extern void func_800CAF34(f32 *);
+extern void func_800D9624(f32[4], f32[4]);
+extern void func_800D965C(f32[4], f32[4]);
+extern void func_80019224(f32 *, f32 *);
+extern void func_80019480(f32 *, f32, f32, f32);
+extern f32 func_800139F8(f32);
+
 void func_800CA1B0(void *arg0)
 {
     ml_vec3f_assign_value(&FOFF(arg0, 0xF8), -1.0f, 0.0f, 0.0f);
     func_800EF934(&FOFF(arg0, 0xF8), &FOFF(arg0, 0xF8), FOFF(arg0, 0xE8) * (FOFF(arg0, 0xE4) * 0.5f));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA218.s")
+#else
+// NONMATCHING: spilled pointer at sp+0x18 instead of sp+0x1C (frame and all else identical)
+void func_800CA218(void *arg0, f32 arg1)
+{
+    f32 *ptr;
+
+    ptr = (f32 *)((u8 *)arg0 + 0x104);
+    ml_vec3f_assign_value(ptr, 0.0f, 1.0f, 0.0f);
+    func_800EF8BC(ptr, ptr, arg1);
+    ptr = (f32 *)((u8 *)arg0 + 0xF8);
+    ml_vec3f_assign_value(ptr, -1.0f, 0.0f, 0.0f);
+    func_800EF934(ptr, ptr, FOFF(arg0, 0xE8) * arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA2A8.s")
 
