@@ -308,7 +308,19 @@ void func_80013224(arg0, arg1, arg2) void* arg0; void* arg1; void* arg2; {
     osPiStartDma((OSIoMesg*)&D_80076940, 0, 0, (u32)arg0, arg1, (u32)arg2, (OSMesgQueue*)&D_8007695C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800132BC.s")
+#else
+// NONMATCHING: registers (v0/v1, t6/t7), load order of the two table entries and delay-slot fill
+void func_800132BC(void) {
+    s32 idx;
+
+    osRecvMesg((OSMesgQueue*)&D_8007695C, NULL, 1);
+    idx = D_8003CC70;
+    osInvalDCache(D_800769CC[idx], (u32)D_800769D0[idx]);
+    D_8003CC70--;
+}
+#endif
 
 void func_80013324()
 {
