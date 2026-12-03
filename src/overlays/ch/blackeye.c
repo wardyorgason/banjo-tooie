@@ -1,16 +1,131 @@
 #include "common.h"
+#include "core2/1EB3750.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5980.h"
+#include "core2/1E9A960.h"
+#include "core2/1EA9160.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EC8070.h"
+#include "core2/1E8DFA0.h"
+#include "core2/1E93440.h"
+#include "core2/1EB57A0.h"
+#include "core2/1EAAD80.h"
+#include "core2/1EB5E70.h"
+#include "core2/1ED4E30.h"
+#include "core2/1EDAEA0.h"
+#include "core2/1ED8C80.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
+#include "su/expression.h"
+#include "gc/dialogcamera.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800000_chblackeye.s")
+extern s32 D_80800E10_chblackeye[];
+extern s32 D_80800E20_chblackeye[];
+extern s32 D_80800E68_chblackeye[];
+extern s32 D_80800E80_chblackeye[];
+extern s32 D_80800EAC_chblackeye[];
+extern s32 D_80800EB8_chblackeye[];
+extern s32 D_80800EE0_chblackeye[];
+extern s32 D_80800F18_chblackeye[];
+extern s32 D_80800F6C_chblackeye[];
+extern s16 D_80800EA0_chblackeye[];
+extern s32 D_8080102C_chblackeye[];
+extern s32 D_8080103C_chblackeye[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080003C_chblackeye.s")
+void func_80800000_chblackeye(Actor* arg0, s32* arg1);
+
+void func_80800000_chblackeye(Actor* arg0, s32* arg1)
+{
+    if (flag_getValue(0) == 0)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, arg1);
+    }
+}
+
+void func_8080003C_chblackeye(Actor* arg0)
+{
+    f32 delta;
+
+    delta = time_getDelta();
+    if (0.0f < *(f32*)&arg0->actorData[3]) {
+        *(f32*)&arg0->actorData[3] -= delta;
+    } else {
+        func_800C4B7C(D_80800EA0_chblackeye[rand_iBounded(0, 5)]);
+        func_80800000_chblackeye(arg0, D_80800E68_chblackeye);
+        *(f32*)&arg0->actorData[3] = rand_fBounded(2.5f, 5.0f);
+    }
+    if (0.0f < *(f32*)&arg0->actorData[7]) {
+        *(f32*)&arg0->actorData[7] -= delta;
+    } else {
+        func_80800000_chblackeye(arg0, D_80800E80_chblackeye);
+        *(f32*)&arg0->actorData[7] = rand_fBounded(2.5f, 5.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800128_chblackeye.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800224_chblackeye.s")
+#else
+// NONMATCHING: only f-register numbers, one spill slot (40 vs 44) and frame size 72 vs 64 differ
+void func_80800224_chblackeye(Actor* arg0)
+{
+    f32* p1;
+    f32* p2;
+    f32 a;
+    f32 b;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800314_chblackeye.s")
+    p1 = (f32*)arg0->actorData;
+    p2 = (f32*)&arg0->actorData[4];
+    ml_vec3f_assign_value(p1, -250.0f, 0.0f, -200.0f);
+    ml_vec3f_assign_value(p2, 250.0f, 450.0f, -950.0f);
+    ml_vec3f_apply_scale(p1, arg0->scale);
+    ml_vec3f_apply_scale(p2, arg0->scale);
+    func_800EF934(p1, p1, arg0->rotation[1]);
+    func_800EF934(p2, p2, arg0->rotation[1]);
+    ml_vec3f_add(p2, arg0->position);
+    ml_vec3f_add(p1, arg0->position);
+    for (i = 0; i < 3; i++)
+    {
+        a = ((f32*)arg0->actorData)[i];
+        b = ((f32*)arg0->actorData)[4 + i];
+        if (a < b)
+        {
+            ((f32*)arg0->actorData)[4 + i] = a;
+            ((f32*)arg0->actorData)[i] = b;
+        }
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_808003C0_chblackeye.s")
+void func_80800314_chblackeye(Actor* arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    switch (arg1)
+    {
+        case 1:
+            ml_vec3f_copy((f32*)arg0->actorData, arg0->position);
+            ml_translateAngleDist((f32*)arg0->actorData, arg0->rotation[1] + 180.0f, arg0->scale * 350.0f);
+            break;
+        case 2:
+        case 3:
+            func_80800224_chblackeye(arg0);
+            break;
+    }
+}
+
+void func_808003C0_chblackeye(Actor* arg0)
+{
+    arg0->unk64_20 = 1;
+    arg0->unk64_19 = collectable_isCollected(0x19, 7);
+    if (arg0->unk64_19 == 0)
+    {
+        func_80800314_chblackeye(arg0, 1);
+        return;
+    }
+    func_80800314_chblackeye(arg0, 3);
+}
 
 void func_80800444_chblackeye(Actor* arg0) 
 {
@@ -21,9 +136,43 @@ void func_80800444_chblackeye(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800478_chblackeye.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080061C_chblackeye.s")
+#else
+// NONMATCHING: only t-register numbers, and the float labels are .rodata here vs R_80800DCC/DD0/DD4 (earlier float function in this file is still a pragma)
+void func_8080061C_chblackeye(Actor* arg0)
+{
+    f32 sp3C[3];
+    s32 obj;
+    s16 a;
+    s16 b;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800774_chblackeye.s")
+    obj = func_800B53A4(0xA);
+    a = arg0->scale * -30.0f;
+    b = arg0->scale * 30.0f;
+    func_800BA6B0(obj, a, 0, a, b, 0, b);
+    func_800BA4D0((unkStruct800BA198*)obj, (s16)(arg0->scale * 350.0f));
+    func_800BA7C4((unkStruct800BA198*)obj, arg0->scale * 0.06f, arg0->scale * 0.1f);
+    func_800BA7FC((unkStruct800BA198*)obj, arg0->scale * 0.03f, arg0->scale * 0.03f);
+    func_800DBEFC((UNKfunc_800DBEB0_ARG0*)arg0->unk0->unk4, 4, sp3C);
+    func_800BABB8(obj, sp3C, 0, 1.0f, D_80800EE0_chblackeye);
+    func_80800000_chblackeye(arg0, D_80800E10_chblackeye);
+}
+#endif
+
+void func_80800774_chblackeye(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    ml_vec3f_assign_value(sp2C, 0.0f, 40.0f, -800.0f);
+    ml_vec3f_apply_scale(sp2C, arg0->scale);
+    func_800EF934(sp2C, sp2C, arg0->rotation[1]);
+    ml_vec3f_add(sp2C, arg0->position);
+    func_800BBCB8(sp2C, sp2C, 1.0f, 3, D_80800F18_chblackeye);
+    func_800BBCB8(sp2C, sp2C, 1.0f, 1, D_80800F6C_chblackeye);
+    func_80800000_chblackeye(arg0, D_80800E20_chblackeye);
+    arg0->unk64_20 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800838_chblackeye.s")
 
