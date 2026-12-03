@@ -1,5 +1,15 @@
 #include "common.h"
 
+s32 func_800BEC10(void);
+void func_800DBEFC(void *, s32, f32 *);
+u32 character_getActiveIndex(void);
+void *character_getPlayerState(s32);
+void func_800946C4(void *, s32);
+void func_800F7CF4(s32, s32, f32 *);
+void func_808004B8_chcoderoombits(Actor *);
+void func_8080040C_chcoderoombits(Actor *, s32, s32);
+void func_80101FDC(Actor *, u32);
+
 extern ActorData D_80801170_chcoderoombits;
 ActorData* chcoderoombits_entrypoint_0()
 {
@@ -31,11 +41,31 @@ void func_8080000C_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800058_chcoderoombits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080033C_chcoderoombits.s")
+s32 func_8080033C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp24[3];
+
+    switch (arg1) {
+    case 0x2E:
+        func_8080040C_chcoderoombits(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        break;
+    case 0x32:
+        func_800DBEFC((void *)func_800BEC10(), 4, sp24);
+        func_800F7CF4(character_getActiveIndex(), 0x39, sp24);
+        func_800946C4(character_getPlayerState(character_getActiveIndex()), 1);
+        break;
+    case 0x95:
+        func_808004B8_chcoderoombits(arg0);
+        func_80101FDC(arg0, 1);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void _susubgame_entrypoint_4(Actor *, void *);
 void func_800F7F98(u32, s32);
-void func_80101FDC(Actor *, u32);
 
 void func_8080040C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
 {
