@@ -27,14 +27,35 @@ extern Unk84a *D_8012AE84;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB890.s")
 
+extern void *func_800CB890();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB8BC.s")
+#else
+// NONMATCHING: addu operand order is swapped (addu v0,v0,t8 vs addu v0,t8,v0)
+void *func_800CB8BC(arg0)
+void *arg0;
+{
+    return (u8 *)func_800CB890(arg0) + *(s16 *)((u8 *)arg0 + 0x1A) * 24;
+}
+#endif
 
 void func_800CB8F0()
 {
     func_800CB890();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB910.s")
+#else
+// NONMATCHING: register allocation / addu operand order only (addu v0,v0,t9 vs addu v0,t9,v0)
+extern void func_800CB8F0(void);
+
+void *func_800CB910(void *arg0)
+{
+    return (u8 *)func_800CB8F0(arg0) + (*(u32 *)arg0 >> 9) * 24;
+}
+#endif
 
 void func_800CB948()
 {
