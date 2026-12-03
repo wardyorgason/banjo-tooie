@@ -83,8 +83,16 @@ void func_80800700_gcboundDll()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808013D4_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_8080141C_gcboundDll.s")
+extern void func_80801370_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801450_gcboundDll.s")
+void func_8080141C_gcboundDll(void *arg0, void *arg1, void *arg2)
+{
+    func_80801370_gcboundDll(*(void **)((u8 *)arg0 + 8), *(void **)((u8 *)arg0 + 0xC), arg2, arg1, NULL);
+}
+
+void func_80801450_gcboundDll(void *arg0, void *arg1, void *arg2)
+{
+    func_80801370_gcboundDll(*(void **)((u8 *)arg0 + 0x10), *(void **)((u8 *)arg0 + 0x14), arg2, arg1, NULL);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801484_gcboundDll.s")
