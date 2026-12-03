@@ -1396,7 +1396,17 @@ void func_80808100_bsfirstp(PlayerState* self, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808085A8_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808630_bsfirstp.s")
+s32 func_80808630_bsfirstp(PlayerState* self)
+{
+    if (ability_getValue(ABILITY_1A_BEAK_BAYONET) != 0)
+    {
+        if (bakey_pressed(self, BUTTON_B) != 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_80808678_bsfirstp(PlayerState* arg0, s32 arg1)
 {
