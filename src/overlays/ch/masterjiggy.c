@@ -278,4 +278,27 @@ void func_80801448_chmasterjiggy(Actor* arg0)
     _glid_entrypoint_0(func_800BEA88(0), 1, &_chmasterjiggy_entrypoint_2, arg0->unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801488_chmasterjiggy.s")
+#else
+// NONMATCHING: register choice ($a2/$v0 vs $v1) and one instruction hoist only
+void func_80801488_chmasterjiggy(Actor* arg0)
+{
+    f32 temp_f0;
+    s32 temp_v1;
+
+    temp_f0 = ((f32*)&arg0->actorData)[0];
+    if (0.0f < temp_f0) {
+        temp_v1 = arg0->actorData[6];
+        if (temp_v1 == 0) {
+            arg0->actorData[6] = func_800E15CC(0, 0.0f, 1.0f) + 1;
+            temp_f0 = ((f32*)&arg0->actorData)[0];
+            temp_v1 = arg0->actorData[6];
+        }
+        func_800E13F0(temp_v1 - 1, temp_f0 * 10.0f);
+    } else if (arg0->actorData[6] != 0) {
+        func_800E1720(arg0->actorData[6] - 1);
+        arg0->actorData[6] = 0;
+    }
+}
+#endif
