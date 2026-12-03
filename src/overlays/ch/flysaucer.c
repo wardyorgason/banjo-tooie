@@ -5,6 +5,27 @@ void func_801042D8(s16 *);
 #include "core2/1EB3750.h"
 #include "ca/pod.h"
 
+/* prototypes for the ds5 unit */
+void func_8010A800(Actor*, s32);
+AnimCtrl* func_80104200(s16);
+s32 func_800A5800(s32);
+u8 func_800D731C(u16);
+void func_800DBE60(u8, s32, s32);
+void _cadbfunc_entrypoint_16(s32*);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA3FC(s32, AssetId);
+void func_800BA22C(s32, s32);
+void func_80108B04(Actor*, u32);
+s32 func_80800080_chflysaucer(Actor*, s32*);
+void func_80800DAC_chflysaucer(Actor*, f32*, f32*, f32);
+void func_808009DC_chflysaucer(Actor*, s32);
+void func_808012A4_chflysaucer(Actor*, s32);
+void func_808021C0_chflysaucer(Actor*, void*, s32);
+void func_808039B8_chflysaucer(Unk80132ED0*, f32*, f32*, s32*, s32, f32);
+extern s32 D_808046C4_chflysaucer[];
+extern s32 D_808046DC_chflysaucer[];
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 #else
@@ -27,7 +48,30 @@ void func_8080003C_chflysaucer(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800080_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080013C_chflysaucer.s")
+#else
+// NONMATCHING: the address and shift temps are swapped (t7/t8)
+void func_8080013C_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    u8 *p;
+    s32 n;
+    s16 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    p = NULL;
+    n = func_80800080_chflysaucer(arg0, (s32 *)&p);
+    if (n != 0) {
+        idx = *(s16 *)(mem + 0x2A);
+        if (idx < n) {
+            if (*(u16 *)(p + (idx << 3)) < arg1) {
+                func_80108B04(arg0, arg1);
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808001B4_chflysaucer.s")
 
@@ -69,7 +113,17 @@ s32 func_80800728_chflysaucer(Actor *arg0)
     return D_808045DA_chflysaucer[mem[0x26]];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800758_chflysaucer.s")
+s32 func_80800758_chflysaucer(s16 arg0)
+{
+    s32 count = 0;
+
+    while (arg0 != -1) {
+        func_800A5800(arg0);
+        _cadbfunc_entrypoint_16((s32 *)&arg0);
+        count++;
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808007C4_chflysaucer.s")
 
@@ -115,9 +169,31 @@ void func_80801034_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808012A4_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808013B4_chflysaucer.s")
+void func_808013B4_chflysaucer(Actor *arg0)
+{
+    AnimCtrl *anim;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801428_chflysaucer.s")
+    anim = func_80104200(*(s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 2));
+    anctrl_reset(anim);
+    anctrl_setPlaybackType(anim, 3);
+    anctrl_setIndex(anim, 0x481);
+    anctrl_setDuration(anim, 1.0f);
+    func_8008B188(anim, 1);
+    anctrl_start(anim);
+}
+
+void func_80801428_chflysaucer(Actor *arg0)
+{
+    AnimCtrl *anim;
+
+    anim = func_80104200(*(s16 *)actor_getAdditionalMem(arg0, 0));
+    anctrl_reset(anim);
+    anctrl_setPlaybackType(anim, 3);
+    anctrl_setIndex(anim, 0x486);
+    anctrl_setDuration(anim, 1.0f);
+    func_8008B188(anim, 1);
+    anctrl_start(anim);
+}
 
 void func_8080149C_chflysaucer(Actor *arg0)
 {
@@ -128,7 +204,21 @@ void func_8080149C_chflysaucer(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/chflysaucer_entrypoint_0.s")
+void chflysaucer_entrypoint_0(Unk80132ED0 *arg0, f32 arg1)
+{
+    Actor *actor;
+    void *mem;
+    AnimCtrl *anim;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (*(s16 *)mem != 0) {
+        anim = func_80104200(*(s16 *)mem);
+        if (anctrl_getIndex(anim) == 0x486) {
+            func_8008B10C(anim, arg1);
+        }
+    }
+}
 
 void func_80801534_chflysaucer(Actor *arg0)
 {
@@ -166,9 +256,31 @@ void func_80802014_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802ED8_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803150_chflysaucer.s")
+void func_80803150_chflysaucer(Actor *arg0)
+{
+    void *mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808031C8_chflysaucer.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8080149C_chflysaucer(arg0);
+    func_80801534_chflysaucer(arg0);
+    if (!(arg0->unk64_19)) {
+        func_808009DC_chflysaucer(arg0, 0);
+    }
+    func_808012A4_chflysaucer(arg0, 0);
+    func_808021C0_chflysaucer(arg0, mem, 3);
+}
+
+void func_808031C8_chflysaucer(Actor *arg0)
+{
+    u8 b;
+
+    b = func_800D731C(arg0->unk0->unk14);
+    if (b != 0) {
+        func_800DBE60(b, 0, 0);
+        func_800DBE60(b, 1, 4);
+        func_800DBE60(b, 2, 8);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803224_chflysaucer.s")
 
@@ -187,18 +299,48 @@ ActorData* chflysaucer_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808039B8_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803AF0_chflysaucer.s")
+#else
+// NONMATCHING: arg0->unk0 spills to sp+0x24 instead of sp+0x20
+void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, f32 arg2, f32 arg3)
+{
+    Unk80132ED0 *unk0;
+    f32 sp34[3];
+    f32 sp28[3];
+
+    unk0 = arg0->unk0;
+    func_80800DAC_chflysaucer(arg0, sp34, sp28, 1000.0f);
+    sp28[0] = -sp28[0];
+    func_808039B8_chflysaucer(unk0, sp34, sp28, D_808046C4_chflysaucer, arg1, arg3);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803B60_chflysaucer.s")
 
 void func_80803BE8_chflysaucer(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803BF0_chflysaucer.s")
+void func_80803BF0_chflysaucer(Actor *arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    if (arg0->unk70_10 == 2) {
+        _subaddiefade_entrypoint_3(arg0);
+        func_8010A800(arg0, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803C3C_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803CC4_chflysaucer.s")
+void func_80803CC4_chflysaucer(f32 *arg0, AssetId arg1)
+{
+    s32 id;
+
+    id = func_800B53A4(6);
+    func_800BABB8(id, arg0 + 1, arg0 + 1, 1.4f, D_808046DC_chflysaucer);
+    func_800BA3FC(id, arg1);
+    func_800BA22C(id, 6);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803D30_chflysaucer.s")
 
