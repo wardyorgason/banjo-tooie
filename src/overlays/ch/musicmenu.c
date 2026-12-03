@@ -27,7 +27,45 @@ s32 func_808000B4_chmusicmenu(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800400_chmusicmenu.s")
 
+void func_80800610_chmusicmenu(Actor* arg0);
+void func_80800400_chmusicmenu(Actor* arg0);
+void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2);
+void func_800FC660(s32);
+void func_800FCAE0(u32, u32, u32);
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+} MusicMenuOption; // size 4
+
+typedef struct {
+    /* 0x00 */ MusicMenuOption* unk0;
+    /* 0x04 */ u32 unk4;
+} MusicMenuEntry; // size 8
+
+extern MusicMenuEntry D_808014F4_chmusicmenu[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800560_chmusicmenu.s")
+#else
+// NONMATCHING: $f4/$f6 swapped on the arg2 == 0.0f compare
+void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
+{
+    MusicMenuOption* opt;
+
+    opt = D_808014F4_chmusicmenu[*(u32*)((u8*)arg0 + 0x30)].unk0;
+    if (*(f32*)&arg2 == 0.0f) {
+        func_800FC660(opt[arg0->actorData[0]].unk0);
+    } else {
+        func_800FCAE0((u32)opt[arg0->actorData[0]].unk0, -1, 0x14D);
+    }
+    *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+    *(u8*)((u8*)arg0 + 0x74) &= 0xDF;
+    *(f32*)((u8*)arg0 + 0x24) = *(f32*)&arg2;
+    func_80800400_chmusicmenu(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800610_chmusicmenu.s")
 
