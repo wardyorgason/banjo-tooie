@@ -12,6 +12,7 @@ s32 func_800C7980(Unk800C7A68*);
 s32 func_800C79EC(Unk800C7A68*);
 f32 _mlspline_entrypoint_11(u8, s32*, f32, f32, s32);
 f32 _mlspline_entrypoint_13(u8, s32*, f32, f32, f32, s32);
+f32 _mlspline_entrypoint_12(u8, s32*, f32, f32, s32, s32);
 
 s32 func_800C7980(Unk800C7A68* arg0) {
     s32 t;
@@ -78,7 +79,14 @@ f32 func_800C7AE4(Unk800C7A68* arg0, f32 arg1, f32 arg2) {
     return _mlspline_entrypoint_11(arg0->unk2, &arg0->unk14, arg1, arg2, sp10);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7B28.s")
+f32 func_800C7B28(Unk800C7A68* arg0, f32 arg1, f32 arg2, s32 arg3) {
+    s32 sp10;
+    s32 sp14;
+
+    sp10 = arg3 * 2;
+    sp14 = func_800C7980(arg0);
+    return _mlspline_entrypoint_12(arg0->unk2, &arg0->unk14, arg1, arg2, sp10, sp14);
+}
 
 f32 func_800C7B7C(Unk800C7A68* arg0, f32 arg1, f32 arg2, f32 arg3) {
     s32 sp14;
