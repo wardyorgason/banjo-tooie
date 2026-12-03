@@ -75,7 +75,39 @@ void func_80800000_chchuffycont(Actor* arg0, s32 arg1)
     func_8010A828(arg0, 0xA);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808001F8_chchuffycont.s")
+void* func_80101080(void);
+
+s32 func_808001F8_chchuffycont(Actor* arg0, s32 arg1, s32 arg2)
+{
+    OptionState* state;
+
+    switch (arg1) {
+    case 0x91:
+        arg0->unk64_19 = 1;
+        break;
+    case 0x20:
+        state = func_80101080();
+        switch (((s16*)&arg2)[1]) {
+        case 3:
+            func_80800620_chchuffycont(arg0, ((s16*)&arg2)[0]);
+            func_80800000_chchuffycont(arg0, 1);
+            return 1;
+        case 0:
+            func_80800494_chchuffycont(arg0, state);
+            return 1;
+        case 2:
+            func_80800000_chchuffycont(arg0, 1);
+            return 1;
+        }
+        break;
+    case 0x2E:
+        func_80800000_chchuffycont(arg0, 1);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808002C4_chchuffycont.s")
