@@ -78,7 +78,16 @@ s32 bashoessuck_entrypoint_0(PlayerState *arg0, f32 *arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoessuck/bashoessuck_entrypoint_1.s")
+void bashoessuck_entrypoint_1(PlayerState *arg0, f32 *arg1)
+{
+    Prop *p;
+
+    player_getCoords(arg0, arg1);
+    p = _gccubesearch_entrypoint_1(0x16D, arg1);
+    if (p != NULL) {
+        _gspropctrl_entrypoint_11(p, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoessuck/bashoessuck_entrypoint_2.s")
 
