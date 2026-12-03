@@ -31,6 +31,13 @@ void func_800D5B24(void);
 void *asset_load(s32);
 void *func_800B27FC(void *);
 s32 _dbtex_entrypoint_0(void *);
+void _dbtex_entrypoint_1(s32);
+void func_800DBFD8(s32);
+void _glidmake_entrypoint_4(s32);
+void func_800B23E0(s32);
+s32 func_800D70F8(s32, s32);
+s32 func_800D721C(s32, s32);
+s32 func_800D6CEC(s32);
 
 SkyInfo *func_80800000_gcskyDll(s32 map)
 {
@@ -44,7 +51,38 @@ SkyInfo *func_80800000_gcskyDll(s32 map)
     return p;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/skyDll/gcskyDll_entrypoint_0.s")
+void gcskyDll_entrypoint_0(SkyDll *arg0)
+{
+    SkyInfo *info;
+    s32 i;
+
+    info = func_80800000_gcskyDll(map_getCurrent());
+    for (i = 0; i < 2; i++) {
+        if (arg0->unk0[i] != 0) {
+            func_800DBFD8(arg0->unk0[i]);
+            arg0->unk0[i] = 0;
+        }
+        if (arg0->unk8[i] != 0) {
+            _glidmake_entrypoint_4(arg0->unk8[i]);
+            arg0->unk8[i] = 0;
+        }
+        if (arg0->unk18[i] != 0) {
+            _dbtex_entrypoint_1(arg0->unk18[i]);
+            arg0->unk18[i] = 0;
+        }
+        if (arg0->unk20[i].unk4 != 0) {
+            func_800B23E0(arg0->unk20[i].unk4);
+            arg0->unk20[i].unk4 = 0;
+        }
+        arg0->unk20[i].unk0 = 0;
+        if (arg0->unk10[i] != 0) {
+            func_800D70F8(info->models[i].unk0, 0);
+            func_800D721C(info->models[i].unk0, 0);
+            func_800D6CEC(info->models[i].unk0);
+            arg0->unk10[i] = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/skyDll/gcskyDll_entrypoint_1.s")
 
