@@ -33,13 +33,11 @@ void _ncpoducam_entrypoint_9(s32, s32);
 void _ncpoducam_entrypoint_10(s32);
 void func_808007D8_ncpod(NcPod *);
 s32 func_808002E8_ncpod(s32, s32);
-s32 ncpod_entrypoint_17(s32, s32);
 s32 _ncpoddialog_entrypoint_4(s32, s32, s32);
 s32 _ncpoddialog_entrypoint_5(s32, s32, s32);
 s32 _ncpoddialog_entrypoint_6(s32, s32, s32);
 s32 _ncpoddialog_entrypoint_9(s32, s32, s32, s32);
 s32 _ncpoducam_entrypoint_11(s32, s32);
-void func_8010F9C0(s32, s32);
 
 void func_80800000_ncpod(NcPod *arg0)
 {
