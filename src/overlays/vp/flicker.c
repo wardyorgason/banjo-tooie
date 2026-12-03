@@ -48,6 +48,28 @@ void vpflicker_entrypoint_1(void* arg0)
 {
     heap_free(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/flicker/vpflicker_entrypoint_2.s")
+#else
+// NONMATCHING: float constants from .rodata not R_ labels; add.s operand order; bc1fl vs bc1f; register choice
+void vpflicker_entrypoint_2(VpFlicker *arg0, VpFlickerArg2 *arg1) {
+    s32 i;
+    u8 *p;
+    s16 *q;
+
+    arg0->unk0 = arg0->unk0 + rand2_fBounded(-0.04f, 0.04f);
+    if (arg0->unk0 > 1.0f) {
+        arg0->unk0 = 1.0f;
+    }
+    if (arg0->unk0 < 0.8f) {
+        arg0->unk0 = 0.8f;
+    }
+    p = (u8 *)arg1 + arg1->unk1C;
+    q = arg0->unk8;
+    for (i = 0; i < arg0->unk4; i++) {
+        p[q[i] * 0x14 + 3] = 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/flicker/vpflicker_entrypoint_3.s")
