@@ -31,7 +31,38 @@ ActorData* chjigsawbitcont_entrypoint_0()
 {
     return &D_808009B8_chjigsawbitcont;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800570_chjigsawbitcont.s")
+typedef struct {
+    f32 unk0[3];
+    f32 unkC;
+} BitContLocal;
+
+#define BITCONT_LOCAL(a) ((BitContLocal *)&(a)->actorData)
+
+f32 rand_fBounded(f32, f32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void _subaddiebounce_entrypoint_0(Actor *);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+
+void func_80800570_chjigsawbitcont(Actor *arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    switch (arg0->unk70_10) {
+        case 2:
+            arg0->unk79_4 = 3;
+            BITCONT_LOCAL(arg0)->unkC = rand_fBounded(0.0f, 250.0f);
+            _subaddiebounce_entrypoint_0(arg0);
+            arg0->unk64_16 = 1;
+            break;
+        case 3:
+            ml_vec3f_copy(arg0->position, BITCONT_LOCAL(arg0)->unk0);
+            _subaddieDll_entrypoint_4(arg0, 0);
+            break;
+        case 4:
+            ml_vec3f_copy(arg0->position, BITCONT_LOCAL(arg0)->unk0);
+            arg0->unk64_16 = 1;
+            break;
+    }
+}
 
 extern s32 D_80800A00_chjigsawbitcont[];
 void func_8080040C_chjigsawbitcont(Actor *);
