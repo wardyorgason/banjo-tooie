@@ -143,7 +143,28 @@ void func_80800C54_gcmapsects(u8 *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_4.s")
+#else
+// NONMATCHING: instruction order only (i=0 move hoisted out of the blez delay slot)
+s32 gcmapsects_entrypoint_4(u8 *arg0) {
+    u8 *base;
+    s32 i;
+    s32 off;
+
+    base = func_800BF704();
+    if (base[0x77] == 0) {
+        return -1;
+    }
+    for (i = 0, off = 0; i < base[0x77]; i++, off += 0x58) {
+        if (func_800EFED0((f32 *)(((Mapsects *)base)->unk68 + off + 0xC),
+                (f32 *)(((Mapsects *)base)->unk68 + off + 0x18), (f32 *)arg0) != 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_5.s")
