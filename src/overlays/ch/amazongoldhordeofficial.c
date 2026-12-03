@@ -23,9 +23,30 @@ ActorData* chamazongoldhordeofficial_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800CD8_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800DB4_chamazongoldhordeofficial.s")
+s32 rand_iBounded(s32, s32);
+void *actor_getAdditionalMem(Actor *, u32);
+void func_80102424(Actor *, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E18_chamazongoldhordeofficial.s")
+void func_80800DB4_chamazongoldhordeofficial(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    do {
+        p[0x67] = rand_iBounded(0, p[0x48] - 1);
+    } while (arg1 == p[0x67]);
+    *(f32 *)((u8 *)arg0 + 0x24) = 700.0f;
+}
+
+void func_80800E18_chamazongoldhordeofficial(Actor *arg0)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_80800DB4_chamazongoldhordeofficial(arg0, p[0x67]);
+    func_80102424(arg0, 2);
+    *(s16 *)(p + 8) = -0x3E7;
+}
 
 extern u32 D_808011D0_chamazongoldhordeofficial[];
 extern u32 D_8080135C_chamazongoldhordeofficial[];
