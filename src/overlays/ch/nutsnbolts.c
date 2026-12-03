@@ -21,7 +21,12 @@ ActorData* chnutsnbolts_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_808005D0_chnutsnbolts.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_808008FC_chnutsnbolts.s")
+extern void _subaddiefx_entrypoint_1(Actor*, void*);
+
+void func_808008FC_chnutsnbolts(Actor* arg0)
+{
+    _subaddiefx_entrypoint_1(arg0, actor_getAdditionalMem(arg0, 0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_8080092C_chnutsnbolts.s")
 
