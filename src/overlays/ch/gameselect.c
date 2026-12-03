@@ -26,6 +26,12 @@ void func_80805310_chgameselect(Actor*);
 void func_80806AF4_chgameselect(s32, s32, s32);
 s32 func_808068E8_chgameselect(void);
 s32 func_80806A30_chgameselect(void);
+s32 _gcfrontend_entrypoint_3(s32);
+s32 _gcfrontend_entrypoint_4(s32);
+s32 _gcfrontend_entrypoint_5(s32);
+s32 _gcfrontend_entrypoint_14(s32);
+s32 func_800AA274(s32);
+void func_808032CC_chgameselect(Unk80132ED0*, s32, s32, s32);
 extern f32 B_80808578_chgameselect;
 
 /* prototypes for this unit */
@@ -1193,7 +1199,12 @@ void func_808031F4_chgameselect(Unk80132ED0* arg0, s32 arg1)
     func_80101FDC(temp_v0, 3);
 }
 
-void func_80803248_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+void func_80803248_chgameselect(arg0, arg1, arg2, arg3, arg4)
+Unk80132ED0* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+s32 arg4;
 {
     Actor* actor;
     GameSelectEntry6* p;
@@ -2136,7 +2147,32 @@ void func_80806370_chgameselect(Actor* arg0, s32 arg1)
     func_80100074(arg0, 1, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806408_chgameselect.s")
+#else
+// NONMATCHING: `x = base` move is scheduled before the blez instead of after its delay slot
+void func_80806408_chgameselect(Actor* arg0)
+{
+    s32 total;
+    s32 base;
+    s32 i;
+    s32 x;
+
+    total = _gcfrontend_entrypoint_4(3);
+    base = _gcfrontend_entrypoint_5(3);
+    func_808031F4_chgameselect((Unk80132ED0*)arg0->actorData[6], total);
+    x = base;
+    for (i = 0; i < total; i++) {
+        if (_gcfrontend_entrypoint_3(x) != 0) {
+            func_80803248_chgameselect((Unk80132ED0*)arg0->actorData[6], x, i, func_800AA274(x), _gcfrontend_entrypoint_14(x));
+        }
+        x++;
+    }
+    func_808032CC_chgameselect((Unk80132ED0*)arg0->actorData[6], 0x18E4, 0, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], 5);
+    arg0->actorData[0] = 8;
+}
+#endif
 
 void func_800AA054(s32);
 void func_800AA074(void);
