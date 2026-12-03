@@ -5,6 +5,8 @@ void chfirefx_entrypoint_2(Actor*, f32, f32, s32, s32);
 void func_8080116C_chfirefx(Actor*, Actor*);
 void func_80800AA8_chfirefx(Actor*);
 s32 _subaddielink_entrypoint_4(s32*);
+void _subaddielink_entrypoint_1(s32*, s32);
+void func_80103110(Actor*, u32);
 void* actor_getAdditionalMem(Actor*, u32);
 
 /* chfirefx memory block layout (guess: see notes) */
@@ -72,4 +74,21 @@ void func_80800E9C_chfirefx(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800F7C_chfirefx.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_8080116C_chfirefx.s")
+#else
+// NONMATCHING: register numbers only ($t6/$t7/$t8 in the index arithmetic)
+void func_8080116C_chfirefx(Actor *arg0, Actor *arg1)
+{
+    ChFireFxMem *mem;
+    s32 idx;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = mem->unk4;
+    val = arg1->unk0;
+    mem->unk4 = idx + 1;
+    _subaddielink_entrypoint_1((s32 *)((u8 *)mem + 8 + idx * 8), val);
+    func_80103110(arg0, 1);
+}
+#endif
