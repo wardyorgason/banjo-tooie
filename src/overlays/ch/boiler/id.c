@@ -43,7 +43,19 @@ void func_80800468_chboilerid(Actor* arg0)
     _mlwave_entrypoint_1((u8*)actor_getAdditionalMem(arg0, 0) + 0x3C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_1.s")
+void func_80800700_chboilerid(u8*, u8*, u8*);
+
+void chboilerid_entrypoint_1(s32 arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
+{
+    u8* end;
+    u8* mem;
+
+    mem = actor_getAdditionalMem(func_80106790(arg4), 0);
+    end = arg2 + arg3 * 16;
+    for (; arg2 < end; arg2 += 16, arg1 += 16) {
+        func_80800700_chboilerid(arg1, arg2, mem);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_2.s")
 
