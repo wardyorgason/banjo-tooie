@@ -4,6 +4,9 @@ void ml_vec3f_copy(f32*, f32*);
 u32 character_getActiveIndex(void);
 void func_800F4EC8(s32, f32*, f32, f32, f32);
 Actor* _subaddiefind_entrypoint_2(s32, s32);
+s32 activePlayer_includedInTransformMask(s32);
+void character_getCoords(s32, f32[3]);
+f32 func_800EFC7C(f32*, f32*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -27,7 +30,26 @@ void func_8080083C_chfactorymagnet(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800FE8_chfactorymagnet.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808012E4_chfactorymagnet.s")
+#else
+// NONMATCHING: stack slot offsets for the local vec3f/spilled index, and where the return zero is set
+s32 func_808012E4_chfactorymagnet(Actor* arg0, f32 arg1)
+{
+    Actor* a;
+    f32 sp24[3];
+
+    if (activePlayer_includedInTransformMask(0x40))
+    {
+        a = _subaddiefind_entrypoint_2(0x3FC, 0);
+        character_getCoords(character_getActiveIndex(), sp24);
+        if (func_800EFC7C(sp24, a->position) < arg1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801368_chfactorymagnet.s")
 
