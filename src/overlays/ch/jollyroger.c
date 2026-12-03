@@ -1,6 +1,17 @@
 #include "common.h"
 
-s32 func_80800624_chjollyroger(Actor*, s32, s32);
+void func_80800624_chjollyroger(Actor*, s32, s32);
+void func_80800FBC_chjollyroger(Actor*, s32, s32);
+s32 _subaddiedialog_entrypoint_9(Actor*, s32, s32, s32);
+void _subaddieitem_entrypoint_2(s32);
+s32 collectable_isSpawned(s32, s32);
+void collectable_spawnItem(s32, s32, f32*, s32, s32);
+s32 inventory_getValue(s32);
+void func_800C01A8(s16, s32);
+void func_800C0850();
+s32 event_sendToActorsOfType(s32, s32, s32);
+extern u32 D_80801200_chjollyroger[];
+extern u32 D_80801238_chjollyroger[];
 s32 func_80800DD8_chjollyroger(Actor*, s32, s32);
 void func_80800E30_chjollyroger(Actor*);
 void func_80800E6C_chjollyroger(Actor *, s32, s32);
@@ -100,7 +111,71 @@ s32 func_8080059C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800624_chjollyroger.s")
+void func_80800624_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    switch (arg1) {
+    case 0x1002:
+        if (arg2 > 0) {
+            if (inventory_getValue(0x4E) < 2) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1005, 0xE, arg0->position, 0x55);
+            } else if (character_includedInTransformMask(character_getActiveIndex(), 0x201)) {
+                func_80800FBC_chjollyroger(arg0, 0xD, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1041, 0xE, arg0->position, 0x55);
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1225, 0xE, arg0->position, 0x55);
+            }
+        } else {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1003, 0xE, arg0->position, 0x55);
+        }
+        break;
+    case 0x1041:
+        _subaddieitem_entrypoint_2(actor_getAdditionalMem(arg0, 0));
+        func_80102424(arg0, flag_getValue(0xC0) ? 8 : 7);
+        break;
+    case 0x1004:
+        event_sendToActorsOfType(0x36A, 7, 0);
+        func_80800F3C_chjollyroger(arg0, 3, 0x10);
+        break;
+    default:
+        if (flag_getValue(0xC0)) {
+            ret = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801238_chjollyroger, 7);
+            switch (ret) {
+            case 1:
+                if (!collectable_isSpawned(0x24, 1)) {
+                    func_800F7F98(character_getActiveIndex(), 1);
+                    func_80800F3C_chjollyroger(arg0, 1, 0x20);
+                    collectable_spawnItem(0x24, 1, NULL, 1, NULL);
+                    return;
+                }
+            case 2:
+                if (!flag_getValue(0xC2) && !flag_getValue(0x41)) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1002, 0x4E, arg0->position, 0x55);
+                    return;
+                }
+                func_800C01A8(0x64, 0);
+                func_800C0850();
+                break;
+            }
+            func_80800E30_chjollyroger(arg0);
+            func_80102424(arg0, 3);
+        } else {
+            ret = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801200_chjollyroger, 7);
+            if (ret == 1 || ret == 2) {
+                if (!flag_getValue(0xC2) && !flag_getValue(0x41)) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1002, 0x4E, arg0->position, 0x55);
+                    return;
+                }
+                func_800C01A8(0x64, 0);
+                func_800C0850();
+            }
+            func_80800E30_chjollyroger(arg0);
+            func_80102424(arg0, 1);
+        }
+        break;
+    }
+}
 
 void func_80800930_chjollyroger(Actor* arg0)
 {
