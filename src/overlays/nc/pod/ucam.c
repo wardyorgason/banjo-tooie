@@ -141,7 +141,19 @@ s32 func_808001F0_ncpoducam(NcPodUCam *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_8.s")
+s32 _susplinet_entrypoint_4(void *, s32);
+
+s32 ncpoducam_entrypoint_8(NcPodUCam *arg0, s32 arg1)
+{
+    switch (arg0->unk60) {
+        case 5:
+        case 6:
+            break;
+        case 8:
+            return _susplinet_entrypoint_4(func_8001B798((*(NcPodUCam **)&arg0)->unk2), arg1);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_9.s")
 
