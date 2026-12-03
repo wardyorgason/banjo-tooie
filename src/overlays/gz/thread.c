@@ -1,6 +1,14 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/thread/gzthread_entrypoint_0.s")
+extern u8* D_80800380_gzthread[];
+
+void gzthread_entrypoint_0(s32 arg0, u8* arg1)
+{
+    u8* src = D_80800380_gzthread[arg0];
+
+    while ((*arg1++ = *src++) != 0)
+        ;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/thread/R_808002B0_gzthread.s")
 
