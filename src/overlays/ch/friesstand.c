@@ -1,4 +1,5 @@
 #include "ch/friesstand.h"
+#include "core2/1EDA900.h"
 
 extern ActorData D_80800EC8_chfriesstand;
 ActorData* chfriesstand_entrypoint_0()
@@ -77,4 +78,23 @@ void func_80800CF0_chfriesstand(s32 arg0)
     _chswitch_entrypoint_9(arg0);
 }
 
+s32 _chswitch_entrypoint_10(Actor*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800D1C_chfriesstand.s")
+#else
+// NONMATCHING: return value kept in $v1 with a move at the end, and a final b/lw epilogue swap
+s32 func_80800D1C_chfriesstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    if (arg1 == 7) {
+        event_sendToActorsOfType(0x331, 7, 0);
+        event_sendToActorsOfType(0x32D, 0xA, 0);
+        ret = 1;
+    } else {
+        ret = _chswitch_entrypoint_10(arg0, arg1, arg2);
+    }
+    return ret;
+}
+#endif
