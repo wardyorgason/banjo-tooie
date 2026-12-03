@@ -232,7 +232,19 @@ void func_80100B3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100B4C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100C74.s")
+void func_80100C74(void) {
+    ImageSlot* img;
+    s32 i;
+
+    for (i = 1; (D_80135A60 != NULL) && (i < freelist_capacity(D_80135A60)); i++) {
+        if (freelist_is_element_alive(D_80135A60, i)) {
+            img = (ImageSlot*)freelist_at(D_80135A60, i);
+            if ((img->unkA != 0) && (--img->unkA == 0)) {
+                func_801009C4(img, i);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100D24.s")
 
