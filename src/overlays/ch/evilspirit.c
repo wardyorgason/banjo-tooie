@@ -92,6 +92,12 @@ void func_808005B4_chevilspirit(Actor *arg0) {
     }
 }
 
+extern s32 D_808021D0_chevilspirit[];
+extern void _gcdialogcamera_entrypoint_3(f32 *, f32);
+extern void func_80801F1C_chevilspirit(Actor *, s32, s32);
+extern void func_80801C04_chevilspirit(Actor *);
+extern void func_80802024_chevilspirit(Actor *, s32, s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808005EC_chevilspirit.s")
 
 typedef struct {
