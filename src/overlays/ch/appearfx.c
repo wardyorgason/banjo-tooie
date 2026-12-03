@@ -31,7 +31,8 @@ typedef struct {
     u8 unkC;
     u8 unkD;
     s16 unkE;
-    u8 pad10[4];
+    s16 unk10;
+    s16 unk12;
     u8 unk14[8];
     AppearFxEntry entries[1];
 } AppearFxMem;
@@ -40,7 +41,7 @@ void *actor_getAdditionalMem(Actor *, u32);
 void func_800FCA90(u32);
 void func_800FCAE0(u32, u32, u32);
 void _subaddielink_entrypoint_3(void *);
-void chappearfx_entrypoint_3();
+void chappearfx_entrypoint_3(Unk80132ED0 *, s32, s32, s32);
 void _chappearfx_entrypoint_3();
 void _chbaddiesetup_entrypoint_4(void *, s32, s32, s32, s32);
 
@@ -67,7 +68,7 @@ s32 func_80800360_chappearfx(Actor *arg0, s32 arg1, f32 arg2)
 
 typedef struct {
     s32 unk0;
-    s32 unk4;
+    f32 unk4;
 } AppearFxModel;
 
 extern AppearFxModel D_80800970_chappearfx[];
@@ -151,4 +152,68 @@ void chappearfx_entrypoint_2(Actor *arg0, s32 arg1, s32 arg2, f32 arg3)
     chappearfx_entrypoint_3(arg0->unk0, arg1, arg2, *(s32 *)&arg3);
 }
 
+Actor *func_80106790(Unk80132ED0 *);
+Actor *func_80108528(s32, f32 *, s32, Actor **);
+f32 func_80103EAC(Actor *);
+f32 ml_max_f(f32, f32);
+f32 ml_min_f(f32, f32);
+void *func_80100074(Actor *, u32, u32);
+void func_80102FDC(Actor *, f32);
+void _subaddielink_entrypoint_0(void *);
+void _subaddielink_entrypoint_1(void *, s32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+void func_800FC660(s32);
+void _subaddiefade_entrypoint_2(Actor *);
+extern s32 D_808009D8_chappearfx[];
+extern struct { f32 unk0; s32 unk4; } D_80800974_chappearfx[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/chappearfx_entrypoint_3.s")
+#else
+// NONMATCHING: scheduling only (sh zero to mem->unk0 placed earlier)
+void chappearfx_entrypoint_3(Unk80132ED0 *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    Actor *actor;
+    Actor *self;
+    s32 sp3C;
+    s32 sp38;
+    s32 sp34;
+    s32 sp30;
+    f32 sp2C;
+    AppearFxMem *mem;
+
+    sp2C = *(f32 *)&arg3;
+    actor = func_80106790(arg0);
+    self = func_80108528(0x3D9, actor->position, 0, &actor);
+    sp3C = (func_80103EAC(actor) + 20.0f) * sp2C;
+    sp38 = ml_max_f(50.0f, *(s16 *)((u8 *)actor + 0x8A) * actor->scale);
+    sp34 = ml_min_f(0.0f, *(s16 *)((u8 *)actor + 0x88) * actor->scale);
+    sp30 = ml_map_f(sp38 - sp34, 0.0f, 500.0f, 15.0f, 40.0f);
+    mem = func_80100074(self, 0, sp30 * 0x14 + 0x1C);
+    self->unk58 = 3.0f;
+    mem->unk0 = 0;
+    mem->unk2 = sp30;
+    mem->unk12 = sp3C + 400;
+    mem->unk6 = sp3C;
+    mem->unk10 = sp3C;
+    mem->unk8 = sp38;
+    mem->unkA = sp34;
+    mem->unkC = 0xFF;
+    mem->unk4 = arg1;
+    _subaddielink_entrypoint_0(mem->unk14);
+    mem->unkE = arg2;
+    func_80102FDC(self, D_80800974_chappearfx[arg2].unk0);
+    if (arg1 & 2) {
+        _subaddieaudioquick_entrypoint_2(self, self->position, D_808009D8_chappearfx);
+    }
+    if (arg1 & 4) {
+        func_800FC660(0x10);
+    }
+    if (arg1 & 8) {
+        _subaddielink_entrypoint_1(mem->unk14, (s32)actor->unk0);
+    }
+    if (arg1 & 0x20) {
+        _subaddiefade_entrypoint_2(actor);
+    }
+}
+#endif
