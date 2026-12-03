@@ -2,6 +2,7 @@
 
 extern s32 _chswitch_entrypoint_7(Actor*, s32);
 extern void _chswitch_entrypoint_8(Actor*, s32);
+extern s32 _chswitch_entrypoint_10(Actor*, s32, s32);
 
 void func_80800000_chpotogoldbits(Actor* arg0)
 {
@@ -9,7 +10,14 @@ void func_80800000_chpotogoldbits(Actor* arg0)
     _chswitch_entrypoint_8(arg0, 0x601);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800030_chpotogoldbits.s")
+s32 func_80800030_chpotogoldbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 7) {
+        event_sendToActorsOfType(0x408, 7, 0);
+        return 1;
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
 
 extern ActorData D_80800920_chpotogoldbits;
 ActorData* chpotogoldbits_entrypoint_0()
