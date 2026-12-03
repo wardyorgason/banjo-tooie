@@ -258,7 +258,39 @@ void func_808002F0_chquiz(Actor *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808005C0_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800728_chquiz.s")
+typedef struct {
+    s32 v[3];
+} ChQuizPick3;
+
+extern ChQuizPick3 D_808070B8_chquiz;
+s32 _suquiz_entrypoint_15(s32);
+void _gcnewoption_entrypoint_41(s32, s32);
+s32 func_80800C00_chquiz(Actor *);
+
+void func_80800728_chquiz(Actor *arg0, s32 arg1) {
+    s32 option;
+    s32 val;
+    ChQuizPick3 arr;
+    s32 pick;
+
+    option = ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94;
+    val = func_80800E44_chquiz((ChQuizE44Mem *)actor_getAdditionalMem(arg0, 0));
+    arr = D_808070B8_chquiz;
+    if (_suquiz_entrypoint_15(arg1) == 0) {
+        pick = rand_iBounded(0, 3);
+        arr.v[val] = -1;
+        if (func_80800C00_chquiz(arg0) != -1) {
+            arr.v[func_80800C00_chquiz(arg0)] = -1;
+        }
+        while (arr.v[pick] != 0) {
+            pick = rand_iBounded(0, 3);
+        }
+        _gcnewoption_entrypoint_41(option, pick);
+    } else {
+        _gcnewoption_entrypoint_41(option, val);
+    }
+    _gcnewoption_entrypoint_26((void *)option, 1);
+}
 
 void func_8080085C_chquiz(Actor *arg0) {
     if (((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk98) {
