@@ -46,7 +46,27 @@ void sucoaster_entrypoint_5(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80800C68_sucoaster.s")
 
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    s16 unkE;
+} SuCoasterScaleMem;
+
+f32 func_80107C00(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_6.s")
+#else
+// NONMATCHING: second mul.s has its source registers swapped
+void sucoaster_entrypoint_6(Actor *arg0, f32 arg1)
+{
+    SuCoasterScaleMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 f;
+
+    f = func_80107C00();
+    mem->unkE = f * (mem->unkC * 0.00390625f) * arg1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_7.s")
 
@@ -57,13 +77,58 @@ void sucoaster_entrypoint_8(s32 arg0)
     func_8010BA80(arg0, 0x505410, 0x20);
 }
 
+void sucoaster_entrypoint_10(Actor *, s32);
+s32 event_sendToActor(Actor *, s32, s32);
+
+typedef union {
+    struct {
+        s16 unk0;
+        s8 unk2;
+        u8 pad3;
+    } s;
+    s32 w;
+} SuCoasterArgs;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_9.s")
+#else
+// NONMATCHING: argument local at sp+0x1C instead of sp+0x18 (store order sh/sb swapped)
+s32 sucoaster_entrypoint_9(Actor *arg0, s32 arg1, s32 arg2)
+{
+    SuCoasterArgs args;
+
+    args.s.unk0 = arg1;
+    args.s.unk2 = arg2;
+    if (event_sendToActor(arg0, 0x42, args.w) > 0) {
+        sucoaster_entrypoint_10(arg0, arg1);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_10.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_11.s")
 
+s32 _subaddierouteDll_entrypoint_4(Actor *);
+s32 _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_12.s")
+#else
+// NONMATCHING: temp register numbers only
+s32 sucoaster_entrypoint_12(Actor *arg0)
+{
+    void *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(s8 *)((u8 *)mem + 0x19) >= 0 && !_subaddierouteDll_entrypoint_4(arg0)) {
+        return 0;
+    }
+    return _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->rotation[1],
+                                          (f32)*(s16 *)((u8 *)mem + 0x10), 0x102);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808015F8_sucoaster.s")
 
@@ -100,25 +165,115 @@ void sucoaster_entrypoint_20()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080202C_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808020B8_sucoaster.s")
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18;
+} SuCoasterRaceArgs;
 
+typedef struct {
+    u8 pad0[0x4C];
+    f32 unk4C;
+    s16 unk50;
+    s16 unk52;
+} SuCoasterRace;
+
+SuCoasterRace *_sucoasterdata_entrypoint_1(s32);
+void func_80102BF8(Actor *, f32, f32, f32);
+
+void func_808020B8_sucoaster(Actor *arg0, SuCoasterRaceArgs *arg1, f32 arg2)
+{
+    SuCoasterRace *e = _sucoasterdata_entrypoint_1(arg1->unk18 >> 28);
+
+    func_80102BF8(arg0, e->unk4C * arg2, (f32)e->unk50 * arg2, (f32)e->unk52 * arg2);
+}
+
+typedef struct {
+    u8 pad0[0x10];
+    s16 unk10;
+    u8 pad12[7];
+    u8 unk19;
+} SuCoasterStepMem;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802130_sucoaster.s")
+#else
+// NONMATCHING: temp registers and placement of the bit-0x10 clear block
+void func_80802130_sucoaster(Actor *arg0, SuCoasterStepMem *arg1, s16 arg2)
+{
+    u32 x;
+
+    if ((*(s32 *)((u8 *)arg0 + 0x78) << 26) < 0) {
+        x = arg0->unk74_7;
+        if (x != 0x32) {
+            arg1->unk10 = x;
+            arg1->unk19 |= 0x10;
+            return;
+        }
+    }
+    arg1->unk19 &= ~0x10;
+    arg1->unk10 = arg0->scale * (f32)arg2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808021A8_sucoaster.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802260_sucoaster.s")
 
+f32 func_80102D78(Actor *, f32 *);
+f32 func_800F1DCC(f32, f32);
+f32 ml_normalizeAngle_f(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080230C_sucoaster.s")
+#else
+// NONMATCHING: lui/lwc1 pair emitted in the opposite order
+f32 func_8080230C_sucoaster(Actor *arg0, void *arg1)
+{
+    f32 a;
+    f32 ang;
+
+    ang = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+    if (0.0f < func_800F1DCC(arg0->rotation[1], ang)) {
+        a = 110.0f;
+    } else {
+        a = -110.0f;
+    }
+    return ml_normalizeAngle_f(a + ang);
+}
+#endif
+
+f32 rand_fBounded(f32, f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802384_sucoaster.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802400_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802550_sucoaster.s")
+s32 func_8080202C_sucoaster(void *, void *);
+s32 func_80802594_sucoaster(void *, void *);
+
+s32 func_80802550_sucoaster(void *arg0, void *arg1)
+{
+    if (func_8080202C_sucoaster(arg0, arg1)) {
+        return func_80802594_sucoaster(arg0, arg1) == 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802594_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080264C_sucoaster.s")
+s32 func_80802760_sucoaster(Actor *);
+f32 func_8010CD50(Actor *, u32);
+
+f32 func_8080264C_sucoaster(Actor *arg0, void *arg1)
+{
+    s32 idx;
+
+    idx = func_80802760_sucoaster(arg1);
+    if (idx == -1) {
+        return arg0->rotation[1];
+    }
+    return func_8010CD50(arg0, idx);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802690_sucoaster.s")
 
@@ -129,4 +284,23 @@ void func_80802728_sucoaster(Actor *arg0, void *arg1)
     }
 }
 
+typedef struct {
+    u8 pad0[0x3C];
+    s32 unk3C;
+} SuCoasterDataEntry;
+
+s32 func_8010D290(s32);
+u32 character_getActiveIndex(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802760_sucoaster.s")
+#else
+// NONMATCHING: temp register for (actorData[0] << 12) is $t6, original $t7
+s32 func_80802760_sucoaster(Actor *arg0)
+{
+    if (arg0->actorData[0] << 12 < 0) {
+        return character_getActiveIndex();
+    }
+    return func_8010D290(_sucoasterdata_entrypoint_1(arg0->actorData[0] >> 28)->unk3C);
+}
+#endif
