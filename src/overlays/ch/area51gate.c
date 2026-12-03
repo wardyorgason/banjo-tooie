@@ -6,12 +6,14 @@
 #include "core2/1EDFED0.h"
 #include "core2/1EE4020.h"
 #include "ch/exploder.h"
+#include "ch/electricfence.h"
 #include "su/baddieaudioquick.h"
 
 extern ActorData D_80800290_charea51gate;
 
 void func_80104004(Actor *, f32 *, f32 *);
 void _chelectricfence_entrypoint_2(Actor *, f32 *, f32 *);
+void func_80800228_charea51gate(Actor *);
 
 extern s32 D_808002D8_charea51gate;
 
