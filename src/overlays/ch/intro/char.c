@@ -34,6 +34,13 @@ s16 _anseq_entrypoint_6(void);
 s16 _chblink_entrypoint_1(s32);
 void func_80105BE0(Actor*, s32);
 void func_80108B04(Actor*, u32);
+void func_80103D48(Actor*);
+void func_80103D70(Actor*);
+s32 func_801015D0(Actor*);
+void func_800DF830(s32);
+void _chblink_entrypoint_4(s32);
+void _chanim_entrypoint_8(Actor*);
+void _suexpression_entrypoint_11(void*, Actor*);
 
 void func_80800000_chintrochar(Actor*);
 void func_808000FC_chintrochar(Actor*);
@@ -308,7 +315,39 @@ void func_80803418_chintrochar(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080374C_chintrochar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803888_chintrochar.s")
+#else
+// NONMATCHING: only register choice differs (same instructions, same order)
+void func_80803888_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    s32 flags;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    flags = func_80804160_chintrochar[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8];
+    func_80103D48(arg0);
+    _chanim_entrypoint_8(arg0);
+    if (*(s16*)(mem + 0xC2) != 0) {
+        _chblink_entrypoint_4(*(s16*)(mem + 0xC2));
+    }
+    if (*(s16*)(mem + 0xC4) != 0) {
+        _chblink_entrypoint_4(*(s16*)(mem + 0xC4));
+    }
+    func_801015D0(arg0);
+    if (*(s16*)(mem + 0xC6) != 0) {
+        _suexpression_entrypoint_11(func_8001B798(*(s16*)(mem + 0xC6)), arg0);
+    }
+    if (flags & 0x10) {
+        func_800DF830(2);
+    } else if (flags & 8) {
+        func_800DF830(0);
+    } else if (flags & 0x20) {
+        func_800DF830(3);
+    }
+    func_80103D70(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803990_chintrochar.s")
 
