@@ -3,9 +3,13 @@
 void func_80800294_gczoombox(ZoomboxStruct* arg0, s32 arg1);
 void func_80800228_gczoombox(ZoomboxStruct*);
 void func_80802BF4_gczoombox(ZoomboxStruct*);
+void func_808004D0_gczoombox(ZoomboxStruct*);
 s32 gczoombox_entrypoint_7(ZoomboxStruct*, s32, s32*);
+u16 _gczoomboxdata_entrypoint_1(s32);
+s32 func_800AF5A0(s32);
 
 void gczoombox_entrypoint_16(ZoomboxStruct*);
+void gczoombox_entrypoint_15(ZoomboxStruct*);
 
 extern s16 D_80803E80_gczoombox[];
 
@@ -191,7 +195,17 @@ void func_80800E44_gczoombox(ZoomboxStruct* arg0, char* dst, char* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80801B30_gczoombox.s")
+void func_80801B30_gczoombox(ZoomboxStruct* arg0)
+{
+    arg0->unk171 = 8;
+    gczoombox_entrypoint_15(arg0);
+    arg0->unk1E0 = 0.0f;
+    if (*(u8*)((u8*)arg0 + 0x1E4) & 1) {
+        arg0->unk1AE = arg0->unk1B2 + 0x8C;
+    } else {
+        arg0->unk1AE = arg0->unk1B2 - 0x8C;
+    }
+}
 
 void func_80801B90_gczoombox(ZoomboxStruct* arg0)
 {
