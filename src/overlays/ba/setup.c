@@ -10,6 +10,8 @@ s32 func_800EA090(void);
 int func_800DB9B0(void);
 s32 flag_getValue(s32);
 void func_800A0FF0(PlayerState *);
+s32 player_getTransformation(PlayerState *);
+void func_80800140_basetup(f32 *);
 
 s32 basetup_entrypoint_0() 
 {
@@ -44,7 +46,24 @@ void func_80800140_basetup(f32 *arg0)
     func_800C6A7C(sp18, arg0, sp24, 0x420025);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800194_basetup.s")
+void func_80800194_basetup(PlayerState *arg0, f32 *arg1, f32 *arg2)
+{
+    s32 transform;
+    s32 map;
+    s32 unk;
+
+    transform = player_getTransformation(arg0);
+    map = map_getCurrent();
+    unk = func_800EA090();
+    if (func_800DB9B0() == 0) {
+        if ((map == 0x112 && unk == 0xF) || (map == 0x116 && unk == 2)) {
+            if (transform == 0x12) {
+                func_80800140_basetup(arg1);
+                func_80800140_basetup(arg2);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/basetup_entrypoint_1.s")
 
