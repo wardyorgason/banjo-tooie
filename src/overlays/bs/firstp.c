@@ -2105,7 +2105,44 @@ void bsfirstp_entrypoint_27(PlayerState* self)
     func_80806000_bsfirstp(self);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806000_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x50 and all spill slots; self not kept in $s1
+void func_80806000_bsfirstp(PlayerState* arg0)
+{
+    PlayerState* self = arg0;
+    u8* temp = (u8*)self->firstp;
+    f32* s0;
+    s32 t;
+    f32 mag;
+    f32 f0;
+    f32 f2;
+
+    t = func_80802458_bsfirstp();
+    *(f32*)(temp + 0x1BC) = 0.0f;
+    *(f32*)(temp + 0x1B8) = *(f32*)(temp + 0x1D4);
+    s0 = (f32*)(temp + 0x1B8);
+    s0[2] = baphysics_get_target_horizontal_velocity(self);
+    mag = func_8009BB18(self);
+    f0 = ml_absNormalizeAngle_f(mag - yaw_get(self));
+    func_800EF934(s0, s0, -f0);
+    mag = ml_vec2f_magnitude(s0);
+    f0 = ml_max_f(*(f32*)((u8*)t + 0x2C), mag);
+    f2 = 1.0f / f0;
+    s0[0] = s0[0] * f2;
+    s0[2] = s0[2] * f2;
+    s0[3] = mag * f2;
+    f0 = mlAbsF(s0[0]);
+    f2 = mlAbsF(s0[2]);
+    f0 = func_80013B7C(f0, f2);
+    if (s0[0] < 0.0f) {
+        s0[4] = f0;
+    } else {
+        s0[4] = -f0;
+    }
+}
+#endif
 
 f32 func_80806130_bsfirstp(PlayerState* self)
 {
