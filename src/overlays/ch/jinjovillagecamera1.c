@@ -6,6 +6,13 @@ void _glcutDll_entrypoint_17();
 extern void func_80101FDC(Actor*, u32);
 void _chjinjo_entrypoint_1(s32, s32);
 extern s32 timer_reachedZero(f32*);
+void func_808002BC_chjinjovillagecamera1(s32);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern u32 map_getCurrent(void);
+extern s32 collectable_getNumJinjoCollectedColor(s32);
+extern s32 func_800D129C(u32);
+extern s32 event_sendToActorsOfType(s32, s32, s32);
+extern s32 func_800FDC28(u32);
 
 void func_80800000_chjinjovillagecamera1(Actor* arg0, s32 arg1, s32 arg2)
 {
@@ -35,7 +42,33 @@ void func_808002BC_chjinjovillagecamera1(s32 arg0)
     func_800BF744(D_80800488_chjinjovillagecamera1[idx], 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jinjovillagecamera1/func_80800310_chjinjovillagecamera1.s")
+void func_80800310_chjinjovillagecamera1(s32 arg0)
+{
+    s32 jinjo;
+    s32 num;
+    s32 unk;
+    s32 same;
+
+    func_808002BC_chjinjovillagecamera1(arg0);
+    if (map_getCurrent() == 0x142) {
+        return;
+    }
+    jinjo = _chjinjo_entrypoint_2(-1);
+    num = collectable_getNumJinjoCollectedColor(jinjo);
+    unk = func_800D129C(jinjo);
+    same = (num == unk);
+    if (_glcutDll_entrypoint_19(0x84)) {
+        if (same && unk != 1) {
+            return;
+        }
+        event_sendToActorsOfType(0x48F, 0x7E, 0);
+    } else {
+        if (!same) {
+            return;
+        }
+        func_800FDC28(0x12);
+    }
+}
 
 void func_808003C0_chjinjovillagecamera1(Actor* arg0)
 {
