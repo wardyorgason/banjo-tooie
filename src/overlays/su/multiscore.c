@@ -95,7 +95,31 @@ void func_80800D64_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2) {
     arg2->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), idx);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800DD0_sumultiscore.s")
+typedef struct {
+    u8 pad0[5];
+    u8 unk5;
+    u8 unk6;
+    u8 pad7[0xD];
+    f32 unk14;
+} MsFade;
+
+void func_80800DD0_sumultiscore(s32 arg0, s32 arg1, MsFade *arg2) {
+    if (arg2->unk14 != 0.0f) {
+        ml_timer_update(&arg2->unk14, time_getDelta());
+        if (arg2->unk6 == 0) {
+            arg2->unk6 = 1;
+            arg2->unk5 = 0;
+        } else {
+            arg2->unk5 = ml_min_i(arg2->unk5 + 0x20, 0xFF);
+        }
+    } else if (arg2->unk6) {
+        if (arg2->unk5 > 0x20) {
+            arg2->unk5 -= 0x20;
+        } else {
+            arg2->unk6 = 0;
+        }
+    }
+}
 
 void func_80800E84_sumultiscore(s32 arg0, s32 arg1, s32 arg2) {
 }
