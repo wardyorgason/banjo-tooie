@@ -85,7 +85,28 @@ void func_800FB5BC(unkStruct800FB540* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB5F8.s")
+#else
+// NONMATCHING: only the order of the two address-setup addiu (LO16 relocs) differs
+Struct800FB5F8* func_800FB5F8(s32 arg0) {
+    Struct800FB5F8* ret;
+    Struct800FB5F8* p;
+
+    ret = NULL;
+    p = D_801357D0;
+    do {
+        if (arg0 == p->unk28) {
+            return p;
+        }
+        if (ret == NULL && p->unk28 < 0) {
+            ret = p;
+        }
+        p++;
+    } while (p < D_801359B0);
+    return ret;
+}
+#endif
 
 s32 func_800FB650(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp24;
