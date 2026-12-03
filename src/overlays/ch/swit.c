@@ -257,9 +257,36 @@ void chswitch_entrypoint_9(Actor* arg0)
     arg0->actorData[6] = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800694_chswitch.s")
-
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/chswitch_entrypoint_10.s")
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800694_chswitch.s")
+#else
+// NONMATCHING: frame 8 bytes small (out-param at sp+0x24 vs +0x2C); bnez+nop vs bnezl
+void func_80800694_chswitch(Actor* arg0)
+{
+    f32 sp2C[3];
+    s32 temp;
+
+    if (flag_getValue(arg0->actorData[7]) != 0)
+    {
+        temp = _plsu_entrypoint_0(sp2C, arg0->position);
+        func_80103110(arg0, (u32)arg0->actorData[6] < 1U);
+        if (arg0->unk6C_0 == 0)
+        {
+            func_80102424(arg0, 3);
+            if (arg0->actorData[6] == 0 && temp != -1)
+            {
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+                (s32)arg0->unk50 = character_getTransform(temp);
+                arg0->unk6C_0 = 1;
+                return;
+            }
+        }
+        (s32)arg0->unk50 = character_getTransform(temp);
+    }
+}
+#endif
 
 s32 func_800CB854(s32*);
 void func_80102204(Actor*);
