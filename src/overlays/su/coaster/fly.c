@@ -1,6 +1,15 @@
 #include "su/coasterfly.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_0.s")
+extern u8 D_80802280_sucoasterfly[];
+void *actor_getAdditionalMem(Actor *, u32);
+u32 character_getActiveIndex(void);
+f32 func_800F5BF0(s32, f32 *);
+void _suexpression_entrypoint_18(s32, s32);
+
+void *sucoasterfly_entrypoint_0(void)
+{
+    return D_80802280_sucoasterfly;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_1.s")
 
@@ -29,7 +38,10 @@ void sucoasterfly_entrypoint_2(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808019A0_sucoasterfly.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801A80_sucoasterfly.s")
+void func_80801A80_sucoasterfly(Actor *arg0)
+{
+    func_800F5BF0(character_getActiveIndex(), (f32 *)arg0->actorData);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801AB0_sucoasterfly.s")
 
@@ -54,9 +66,18 @@ void func_80802128_sucoasterfly(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_8080215C_sucoasterfly.s")
+void func_8080215C_sucoasterfly(Actor *arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1) != NULL)
+    {
+        _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_5.s")
+f32 *sucoasterfly_entrypoint_5(Actor *arg0)
+{
+    return (f32 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x1C);
+}
 
 void sucoasterfly_entrypoint_6()
 {
