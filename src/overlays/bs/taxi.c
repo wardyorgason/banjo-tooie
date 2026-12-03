@@ -285,7 +285,40 @@ void bstaxi_entrypoint_8(PlayerState* self)
     bainput_enable(self, 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_9.s")
+void bstaxi_entrypoint_9(PlayerState* self)
+{
+    s32 ret;
+    f32 timer;
+
+    ret = 0;
+    bainput_enable(self, 0, 1);
+    if (baanim_isAt(self, 0.3f)) {
+        func_8009DEC0(self, 0x588, 0.95f, 1.05f, 0x4E20, 0x55F0);
+    }
+    func_8009D3A8(self, 0);
+    if (baanim_isAt(self, 0.084f)) {
+        _babackpack_set_state(self, 3);
+        func_800A0CD0(self, 0);
+    }
+    if (baanim_isStopped(self)) {
+        ret = 0x125;
+    }
+    timer = baanim_getTimer(self);
+    if (timer > 0.6723f) {
+        if (bastick_getZone(self) > 0) {
+            ret = 0x123;
+        }
+        if (bakey_released(self, 1)) {
+            ret = 0x127;
+        }
+    }
+    if (timer > 0.2f) {
+        if (bakey_pressed(self, 9)) {
+            ret = 0x124;
+        }
+    }
+    bs_setState(self, ret);
+}
 
 extern s32 D_80802198_bstaxi[];
 
