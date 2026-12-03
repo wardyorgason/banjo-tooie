@@ -22,8 +22,35 @@ extern void ml_vec3f_add(f32[], f32[]);
 extern void ml_vec3f_assign_value(f32[], f32, f32, f32);
 extern void func_800A516C(f32[], f32[], f32[]);
 extern void func_800E39D8();
+extern void func_808010B0_chfantasyeyeball();
+extern void actor_mark_delete(Actor*);
+extern void _subaddielink_entrypoint_0();
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
+#else
+// NONMATCHING: temp register numbers only (t6..t8 vs v0/t6..); same instructions
+void func_80800000_chfantasyeyeball(Actor* arg0)
+{
+    s32 idx;
+
+    if (collectable_isCollected(0x4C, 1)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    idx = (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x32;
+    if ((idx == 0) && (collectable_isCollected(0x4C, 1) == 0)) {
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+    } else {
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+    }
+    func_808010B0_chfantasyeyeball(arg0, (f32*)((u8*)arg0 + 0x20), (f32*)((u8*)arg0 + 0x28));
+    func_808010B0_chfantasyeyeball(arg0, (f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 0x1C));
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+    _subaddielink_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+    *(f32*)((u8*)arg0 + 0x30) = 0.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808000D8_chfantasyeyeball.s")
 
