@@ -2,6 +2,9 @@
 
 extern void *actor_getAdditionalMem(void *, void *);
 extern void func_80100074(void *, void *, s32);
+extern f32 time_getDelta(void);
+extern void ml_vec3f_sum(f32 *dst, f32 *a, f32 *b);
+void func_80800428_suflamefx(void *arg0, void *arg1, f32 *arg2);
 
 void suflamefx_entrypoint_0(void *arg0, void *arg1, s32 arg2, s16 arg3) {
     void *temp_v0;
@@ -18,20 +21,13 @@ void suflamefx_entrypoint_1(void *arg0, void *arg1) {
     func_80100074(arg0, arg1, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_2.s")
-
-extern s32 func_800E3E8C(void *, f32);
-extern s32 asset_load(s16);
-extern void func_800E2588(s32);
-extern void func_800E2594(void *, s32);
-extern void func_800E2720(void *, u8, s32, void *, f32 *, s32);
-extern void func_800E2A14(void *);
-extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
-
 typedef struct {
-    u8 pad0[0x18];
+    f32 unk0[3];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
     f32 unk18[3];
-    u8 pad24[4];
+    f32 unk24;
     f32 unk28;
     u8 unk2C;
     u8 pad2D[3];
@@ -53,6 +49,45 @@ typedef struct {
     u8 pad1E[2];
     FlameParticle particles[1];
 } FlameState;
+
+void suflamefx_entrypoint_2(FlameState *arg0, void *arg1)
+{
+    FlameParticle *particle;
+    s32 i;
+    f32 delta;
+
+    delta = time_getDelta();
+    particle = arg0->particles;
+    for (i = 0; i < arg0->unk1B; i++) {
+        if (0.05f < particle->unk28) {
+            particle->unk10 += particle->unk24 * delta;
+            particle->unkC = particle->unkC * arg0->unk10;
+            particle->unk14 = particle->unk14 * arg0->unk10;
+            particle->unk28 = particle->unk28 + arg0->unk14;
+        } else if (arg0->unk1C == 1) {
+            particle->unk28 = 0.0f;
+        } else {
+            func_80800428_suflamefx(arg0, particle, arg1);
+        }
+        if (arg0->unk1A == 0xFF) {
+            if (particle->unk2C >= arg0->unk1D) {
+                particle->unk2C = 0;
+            } else {
+                particle->unk2C = particle->unk2C + 1;
+            }
+        }
+        ml_vec3f_sum(particle->unk18, particle->unk0, &particle->unkC);
+        particle++;
+    }
+}
+
+extern s32 func_800E3E8C(void *, f32);
+extern s32 asset_load(s16);
+extern void func_800E2588(s32);
+extern void func_800E2594(void *, s32);
+extern void func_800E2720(void *, u8, s32, void *, f32 *, s32);
+extern void func_800E2A14(void *);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/flamefx/suflamefx_entrypoint_3.s")

@@ -52,7 +52,6 @@ s32 func_808007BC_chjiggygamenew(Unk80132ED0 *arg0)
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808007E4_chjiggygamenew.s")
-void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *arg0, s32 arg1, s32 arg2);
 #else
 // NONMATCHING: temp registers numbered one lower (t6.. vs t7..), otherwise identical
 void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *arg0, s32 arg1, s32 arg2)
@@ -95,7 +94,28 @@ int func_80801CB0_chjiggygamenew(s32 arg0, s32 arg1, ChJiggyGameNewEntry *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801CE8_chjiggygamenew.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801E4C_chjiggygamenew.s")
+extern void func_800CE8D8(s32, f32, s32);
+extern void func_800CE88C(s32, s32);
+extern void flag_setValueTrue(GameFlag);
+extern u32 osGetCount(void);
+extern f32 _sujiggy_entrypoint_3(s32);
+
+void func_80801E4C_chjiggygamenew(Actor *arg0, s32 arg1)
+{
+    f32 v;
+
+    flag_setValueTrue(0xD49);
+    if (arg1 == 0) {
+        v = _sujiggy_entrypoint_3(arg0->actorData[5]);
+        *(f32 *)&arg0->actorData[0] = v;
+        *(f32 *)&arg0->actorData[6] = v;
+        func_800CE8D8(4, v, (s32)v);
+        func_800CE88C(4, 1);
+        arg0->actorData[1] = osGetCount();
+    }
+    arg0->actorData[4] = 5;
+    arg0->unk64_20 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801EE8_chjiggygamenew.s")
 
