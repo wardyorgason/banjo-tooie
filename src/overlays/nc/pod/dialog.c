@@ -34,7 +34,8 @@ typedef struct {
 
 typedef struct {
     /* 0x0 */ f32 unk0;
-    /* 0x4 */ u8 pad4[8];
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ f32 unk8;
     /* 0xC */ f32 unkC;
 } NcPodDialogUnk0;
 
@@ -68,6 +69,7 @@ void func_808023B4_ncpoddialog(NcPodDialog*, s32);
 f32 ml_normalizeAngle_f(f32);
 f32 func_800F1828(f32*, f32*);
 void func_80802048_ncpoddialog(NcPodDialog*, f32*, f32*, f32*, f32);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -250,7 +252,30 @@ void func_80801A30_ncpoddialog(NcPodDialogUnk *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801B98_ncpoddialog.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801DB8_ncpoddialog.s")
+#else
+// NONMATCHING: register choice (t7/t8/t9) and one stack slot 4 bytes off (36(sp) vs 40(sp)); frame size same
+void func_80801DB8_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 arg2)
+{
+    NcPodDialogUnk0 *p;
+    f32 v;
+
+    func_80800000_ncpoddialog(arg0, arg1, arg0->unk148);
+    p = (NcPodDialogUnk0 *)((u8 *)arg0 + arg1 * 16);
+    arg2 += ((f32 *)((u8 *)arg0 + 0x44))[arg1 * 3];
+    v = p->unk0 - p->unkC;
+    if (v < p->unk4) {
+        v = p->unk4;
+    }
+    if (v < p->unk8) {
+        v = p->unk8;
+    }
+    ml_vec3f_getVecFromYaw(arg0->unkC4, arg2, v);
+    ml_vec3f_add(arg0->unkC4, arg0->unk148);
+    arg0->unkC4[1] = arg0->unk148[1];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801E78_ncpoddialog.s")
 
