@@ -47,6 +47,7 @@ s32 func_808007F4_sudeflect(f32*, f32, f32, f32);
 s32 func_80800940_sudeflect(f32*, f32, f32);
 s32 func_80800A98_sudeflect(f32*, f32, f32, f32);
 s32 func_80800E44_sudeflect(f32*, f32, f32, f32, f32*, f32);
+s32 func_80800ECC_sudeflect(void*, void*, f32*, f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_0.s")
@@ -438,7 +439,54 @@ s32 func_80800A98_sudeflect(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800BEC_sudeflect.s")
+s32 func_80800BEC_sudeflect(void* arg0, void* arg1)
+{
+    s32* list;
+    s32 next;
+    Unk800E9E88* start;
+    Unk800E9E88* end;
+    Unk80132ED0* cur;
+    Actor* actor;
+    s32 count;
+
+    list = (s32*)B_80801020_sudeflect.unk0;
+    count = 0;
+    next = *list;
+    if (next != 0)
+    {
+        do
+        {
+            start = func_800E9E88(next);
+            end = func_800E9EB4(*list);
+            if (start < end)
+            {
+                do
+                {
+                    if (start->unk8_0)
+                    {
+                        cur = (Unk80132ED0*)start->unk0;
+                        if (_sueggmisc_entrypoint_0(cur))
+                        {
+                            actor = func_80106790(cur);
+                            if (!(actor->unk64_17))
+                            {
+                                if (func_80800ECC_sudeflect(arg0, arg1, actor->position, 38.0f))
+                                {
+                                    count++;
+                                    event_sendToActor(actor, 5, 0);
+                                }
+                            }
+                        }
+                    }
+                    start++;
+                } while (start < end);
+            }
+            next = list[1];
+            list++;
+        } while (next != 0);
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800D14_sudeflect.s")
 
