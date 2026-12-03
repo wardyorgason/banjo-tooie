@@ -3,6 +3,8 @@
 #include "core2/1E9A960.h"
 #include "core1/heap.h"
 #include "core2/1EC8070.h"
+#include "core2/1EAF950.h"
+#include "core2/1EB5E70.h"
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -34,7 +36,38 @@ void fxrain_entrypoint_0(FxRain* arg0)
     vector_clear(arg0->unk20);
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x18];
+    /* 0x18 */ u8 unk18;
+    /* 0x19 */ u8 pad19[3];
+} FxRainEntry;
+
+void func_800DF830(s32);
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
+s32 func_800DF350(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_1.s")
+#else
+// NONMATCHING: arg0 in $s2 not $s0, 56-byte frame not 64, vector_begin not spilled
+void fxrain_entrypoint_1(FxRain* arg0)
+{
+    FxRainEntry* begin;
+    FxRainEntry* end;
+    void* asset;
+
+    asset = asset_load(0x9EC);
+    begin = vector_begin(arg0->unk20);
+    end = vector_end(arg0->unk20);
+    while (begin < end)
+    {
+        func_800DF830(2);
+        func_800DE448((f32*)begin, NULL, 1.0f, NULL, asset);
+        begin->unk18 = func_800DF350();
+        begin++;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_2.s")
