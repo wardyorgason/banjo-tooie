@@ -4,11 +4,20 @@ extern s32 D_80800468_chdinocoaster;
 extern ActorData D_808004E0_chdinocoaster;
 extern f32 D_80800544_chdinocoaster[];
 
+void _sucoaster_entrypoint_0(Actor*, s32);
+void func_80102FDC(Actor*, f32);
+
 ActorData* chdinocoaster_entrypoint_0()
 {
     return &D_808004E0_chdinocoaster;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/coaster/func_8080000C_chdinocoaster.s")
+void func_8080000C_chdinocoaster(Actor* arg0)
+{
+    _sucoaster_entrypoint_0(arg0, 0);
+    func_80102FDC(arg0, arg0->scale * 1.25f);
+    arg0->unk50 = 0.0f;
+    *(f32*)((u8*)arg0 + 0x28) = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/coaster/func_80800064_chdinocoaster.s")
 
