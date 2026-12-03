@@ -115,7 +115,13 @@ f32 func_8010473C(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104780.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010486C.s")
+void func_8010486C(MyElement* arg0, f32* arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        ((s8*)arg0)[i] = arg1[i] * 127.0f;
+    }
+}
 
 void func_801048E4(MyElement* arg0, f32* arg1) {
     s32 i;
