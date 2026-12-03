@@ -27,6 +27,12 @@ extern u32 func_800FDC28(u32);
 Actor *func_80108528(s32, f32[3], s32, Actor **);
 void func_80103140(Actor *, u32, u16);
 extern u16 D_80801F70_chwaspnestgame[];
+void activePlayer_getCoords(f32 *);
+f32 func_80090010(void);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void ml_vec3f_set_length(f32[3], f32);
+f32 rand_fBounded(f32, f32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -77,9 +83,26 @@ Actor *func_80800AF8_chwaspnestgame(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3)
     return spawn;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800B80_chwaspnestgame.s")
+void func_80800B80_chwaspnestgame(Actor *arg0) {
+    f32 pos[3];
+    f32 dir[3];
+    Actor *spawn;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800C00_chwaspnestgame.s")
+    activePlayer_getCoords(pos);
+    ml_vec3f_getVecFromYaw(dir, func_80090010(), 300.0f);
+    dir[1] = 100.0f;
+    ml_vec3f_add(pos, dir);
+    spawn = func_80800AF8_chwaspnestgame(arg0, arg0->position, arg0->position, 0);
+    arg0->unk3C = spawn->unk0;
+    spawn->unk74_20 = 0;
+}
+
+void func_80800C00_chwaspnestgame(f32 *arg0, f32 arg1) {
+    arg0[0] = rand_fBounded(-100.0f, 100.0f);
+    arg0[1] = rand_fBounded(-100.0f, 100.0f);
+    arg0[2] = rand_fBounded(-100.0f, 100.0f);
+    ml_vec3f_set_length(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800C7C_chwaspnestgame.s")
 
