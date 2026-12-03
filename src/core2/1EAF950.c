@@ -1,8 +1,13 @@
 #define func_800D731C func_800D731C_header_proto
 #define func_800D62E4 func_800D62E4_header_proto
+#define func_8001B710 func_8001B710_header_proto
 #include "core2/1EAF950.h"
 #undef func_800D731C
 #undef func_800D62E4
+#undef func_8001B710
+
+/* The header declares this void; the original's result is used (realloc). */
+void *func_8001B710(s16, s32);
 
 /* The header declares a u16 parameter; the original passes $a0 through unextended. */
 u8 func_800D731C(s32);
@@ -434,7 +439,18 @@ void func_800D7460()
     func_800D7418();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7488.s")
+s32 func_800D7488(s16 arg0, s16 arg1)
+{
+    s16 *p0;
+    s16 *p1;
+
+    D_8012BE70.unk188++;
+    p0 = func_8001B710(D_8012BE70.unk184, D_8012BE70.unk188 * 2);
+    p1 = func_8001B710(D_8012BE70.unk186, D_8012BE70.unk188 * 2);
+    p0[D_8012BE70.unk188 - 1] = arg0;
+    p1[D_8012BE70.unk188 - 1] = arg1;
+    return D_8012BE70.unk188 - 1;
+}
 
 void *func_800D7520(s32 arg0)
 {
