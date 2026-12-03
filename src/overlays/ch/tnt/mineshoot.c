@@ -217,7 +217,30 @@ void func_80801604_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801714_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801974_chtntmineshoot.s")
+s32 func_80801974_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    s32 msg;
+
+    msg = 7;
+    switch (arg1) {
+    case 0xFA2:
+    case 0xFA3:
+    default:
+        func_800F7F98(character_getActiveIndex(), 1);
+        break;
+    case 0xCEC:
+    case 0xFB3:
+        msg = 0x23;
+        break;
+    case 0xCEB:
+        msg = 0x144;
+        break;
+    case 0xFA4:
+        break;
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, msg, 0, 0x3F);
+    return 1;
+}
 
 s16 func_800D211C(s32);
 s32 func_80801A18_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
