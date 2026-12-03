@@ -1,5 +1,8 @@
 #include "common.h"
 
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void ml_vec3f_copy(f32*, f32*);
+
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
 {
@@ -43,7 +46,10 @@ void func_8080065C_chvolcanobits(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800A04_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800AEC_chvolcanobits.s")
+void func_80800AEC_chvolcanobits(Actor* arg0)
+{
+    ml_vec3f_copy(actor_getAdditionalMem(arg0, 0), arg0->position);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800B20_chvolcanobits.s")
 
