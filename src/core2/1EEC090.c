@@ -123,7 +123,20 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011309C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011329C.s")
+s32 func_8011329C(u8* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (func_8010FFD0((u8*)func_80110898(arg0)) != 0) {
+        return 0;
+    }
+    func_801107F0(arg0, sp28);
+    ml_vec3f_copy(sp34, sp28);
+    func_80113688(arg0, *(u8**)(arg0 + 0x28), sp28);
+    func_80110770(arg0, sp28);
+    return (u32)ml_vec3f_is_equal(sp34, sp28) < 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113320.s")
 
