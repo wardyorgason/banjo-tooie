@@ -1,6 +1,8 @@
 #include "core2/1E9F060.h"
 
 extern f32 D_801258AC;
+extern f32 D_801258A0;
+extern f32 D_801258A4;
 
 /* prototypes and data for this unit */
 extern u8 D_8012AA20[];
@@ -128,7 +130,56 @@ s32 func_800C5A10(UNKfunc_800C68A0_ARG0* arg0, s32 arg1)
 	arg0->unk94 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5A38.s")
+#else
+// NONMATCHING: only register allocation differs (all loads/stores/offsets/constants identical)
+UNKfunc_800C68A0_ARG0* func_800C5A38(void)
+{
+	UNKfunc_800C68A0_ARG0* obj;
+	s32 i;
+
+	obj = heap_alloc(0xA0);
+	ml_vec3f_clear(obj->unk4C);
+	ml_vec3f_clear(obj->unk58);
+	for (i = 0; i < 3; i++) {
+		ml_vec3f_clear(obj->unk1C[i]);
+	}
+	for (i = 0; i < 3; i++) {
+		obj->unk40[i][1] = 0xFF;
+		obj->unk40[i][2] = 0xFF;
+		obj->unk40[i][3] = 0xFF;
+		obj->unk40[i][0] = 0xFF;
+	}
+	for (i = 0; i < 3; i++) {
+		*(s16*)((u8*)obj + (i * 2) + 4) = 0;
+		*(s16*)((u8*)obj + (i * 2) + 0x10) = 0;
+	}
+	*(s16*)((u8*)obj + 0x16) = 0;
+	*(s16*)((u8*)obj + 0xA) = *(s16*)((u8*)obj + 0x16);
+	obj->unk18 = 0;
+	obj->unkC = 0;
+	ml_vec3f_assign_value(obj->unk64, 0.0f, 1.0f, 0.0f);
+	obj->unk70 = D_801258A0;
+	obj->unk7C = 0;
+	*(s16*)((u8*)obj + 0x8C) = 0;
+	obj->unk74 = D_801258A4;
+	obj->unk80 = 0;
+	obj->unk8E = 0;
+	obj->unk90 = 0;
+	obj->unk8F = 0;
+	obj->unk91 = 0;
+	obj->unk84 = 0;
+	obj->unk0 = 0;
+	obj->unk88 = 0x1F00;
+	obj->unk95 = 0;
+	*(u8*)((u8*)obj + 0x9C) = 0;
+	obj->unk94 = 0;
+	obj->unk78 = 100.0f;
+	func_800C5A10(obj, 1);
+	return obj;
+}
+#endif
 
 void func_800C5B84(UNKfunc_800C68A0_ARG0* arg0)
 {
