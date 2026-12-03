@@ -46,8 +46,8 @@ extern ImageStruct* D_8012D4F0;
 extern ImageStruct* D_8012D4F4;
 
 void func_800E3220(Gfx**, ImageStruct*);
-void func_800E32CC(Gfx**, ImageStruct*, s32, s32);
-void func_800E35E0(Gfx**, ImageStruct*, s32*);
+void func_800E32CC(Gfx**, ImageStruct*, s32*, s32*);
+void func_800E35E0(Gfx**, ImageStruct*, s32*, s32*);
 void func_800E8078(Gfx**);
 void func_800E42F0(GfxCtxPair_800E3220*, s32);
 void* func_800AF5D8(ImageStruct*);
