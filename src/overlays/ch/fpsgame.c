@@ -260,7 +260,35 @@ void func_80801C5C_chfpsgame(Actor* arg0)
     *(s32*)(mem + 0x56C) = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801C9C_chfpsgame.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} FpsGameItem;
+
+typedef struct {
+    s32 count;
+    FpsGameItem items[10];
+} FpsGameGroup;
+
+typedef struct {
+    u8 pad0[0x568];
+    FpsGameGroup groups[4];
+} FpsGameMem2;
+
+s32 func_8010114C(void*, s32, s32);
+void func_80801C9C_chfpsgame(Actor* arg0)
+{
+    FpsGameMem2* mem = actor_getAdditionalMem(arg0, 0);
+    FpsGameGroup* g;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        g = &mem->groups[i];
+        while (g->count != 0) {
+            func_8010114C((void*)g->items[--g->count].unk0, 0x45, 0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801D40_chfpsgame.s")
 
