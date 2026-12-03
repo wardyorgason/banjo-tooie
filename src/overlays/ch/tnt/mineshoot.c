@@ -6,7 +6,13 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800078_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800150_chtntmineshoot.s")
+void _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+extern u32 D_808025DC_chtntmineshoot;
+void func_80800150_chtntmineshoot(Actor *arg0)
+{
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_808025DC_chtntmineshoot);
+    arg0->unk5F = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800188_chtntmineshoot.s")
 
