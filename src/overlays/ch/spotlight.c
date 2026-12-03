@@ -36,6 +36,8 @@ typedef struct {
 } SpotMem;
 
 extern f32 D_80800990_chspotlight[];
+extern f32 D_80800998_chspotlight[];
+extern f32 D_808009A4_chspotlight[];
 
 extern ActorData D_808009B0_chspotlight;
 ActorData* chspotlight_entrypoint_0()
@@ -87,7 +89,27 @@ void func_80800580_chspotlight(Actor *arg0)
     mem->unk38 = *(f32 *)((u8 *)obj + 0x28) * 1500.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800600_chspotlight.s")
+#else
+// NONMATCHING: only the stack slots of two saved temporaries differ
+void func_80800600_chspotlight(Actor *arg0, s32 arg1)
+{
+    f32 sp30[4];
+    SpotMem *mem;
+    f32 dist;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dist = ml_vec3f_distance(arg0->position, (f32 *)((u8 *)mem + 4));
+    func_800EEC30((f32 *)((u8 *)mem + 0x10), -arg0->rotation[0], arg0->rotation[1], dist);
+    ml_vec3f_add((f32 *)((u8 *)mem + 0x10), arg0->position);
+    if (mem->unk0 != NULL) {
+        func_800F3214(sp30, D_80800998_chspotlight, D_808009A4_chspotlight, arg1);
+        func_800C8E84((s32)mem->unk0, (u32 *)sp30);
+        func_800C8CB8((s32)mem->unk0, (f32 *)((u8 *)mem + 0x10));
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_808006B8_chspotlight.s")
