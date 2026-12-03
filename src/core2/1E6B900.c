@@ -751,7 +751,29 @@ s32 func_80093F30(PlayerState* arg0)
     return D_80117DD8[(s32)arg0].unk0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093F7C.s")
+#else
+// NONMATCHING: only register allocation / stack slots differ ($a0 kept live across the
+// call vs copied to $a2 and spilled). Needs the 2-arg prototype in core2/1E6B900.h:
+//     PlayerState* func_80093F7C(PlayerState*, s32);
+typedef struct {
+    u8 pad[0x10C];
+    s32 unk10C;
+} Ds7Ba50;
+
+PlayerState* func_80093F7C(PlayerState* arg0, s32 arg1)
+{
+    PlayerState* temp_v0;
+
+    temp_v0 = asset_load(((Ds7Ba50*)arg0->unk50)->unk10C);
+    if (arg1 == 0)
+    {
+        func_800D62E4(((Ds7Ba50*)arg0->unk50)->unk10C, arg1, arg0);
+    }
+    return temp_v0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093FD4.s")
 
