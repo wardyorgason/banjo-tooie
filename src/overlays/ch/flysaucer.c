@@ -143,9 +143,31 @@ void func_80801034_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808012A4_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808013B4_chflysaucer.s")
+void func_808013B4_chflysaucer(Actor *arg0)
+{
+    AnimCtrl *anim;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801428_chflysaucer.s")
+    anim = func_80104200(*(s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 2));
+    anctrl_reset(anim);
+    anctrl_setPlaybackType(anim, 3);
+    anctrl_setIndex(anim, 0x481);
+    anctrl_setDuration(anim, 1.0f);
+    func_8008B188(anim, 1);
+    anctrl_start(anim);
+}
+
+void func_80801428_chflysaucer(Actor *arg0)
+{
+    AnimCtrl *anim;
+
+    anim = func_80104200(*(s16 *)actor_getAdditionalMem(arg0, 0));
+    anctrl_reset(anim);
+    anctrl_setPlaybackType(anim, 3);
+    anctrl_setIndex(anim, 0x486);
+    anctrl_setDuration(anim, 1.0f);
+    func_8008B188(anim, 1);
+    anctrl_start(anim);
+}
 
 void func_8080149C_chflysaucer(Actor *arg0)
 {
