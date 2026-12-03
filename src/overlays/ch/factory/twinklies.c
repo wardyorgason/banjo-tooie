@@ -1,5 +1,23 @@
 #include "common.h"
 
+/* prototypes */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 timer_reachedZero(f32*);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+f32 rand_fBounded(f32, f32);
+void func_808006C0_chfactorytwinklies(Actor*);
+void func_800A16BC(s32);
+s32 func_800CEAA8(s32);
+void func_800CE88C(s32, s32);
+s32 _susubgame_entrypoint_2(Actor*, void*);
+void _susubgame_entrypoint_4(Actor*, void*);
+u32 func_800FDC28(u32);
+s32 _subaddiemulti_entrypoint_2(void);
+void func_80101FDC(Actor*, u32);
+void _gcfrontend_entrypoint_10();
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+void func_80801DD8_chfactorytwinklies(Actor*, s32);
+
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
 {
@@ -36,7 +54,20 @@ ActorData* chfactorytwinklies_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080040C_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080064C_chfactorytwinklies.s")
+void func_8080064C_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800A16BC(0);
+    if (func_800CEAA8(0)) {
+        func_800CE88C(0, 0);
+    }
+    if (_susubgame_entrypoint_2(arg0, (u8*)mem + 0xAC)) {
+        _susubgame_entrypoint_4(arg0, (u8*)mem + 0xAC);
+    }
+    func_800FDC28(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808006C0_chfactorytwinklies.s")
 
@@ -56,15 +87,57 @@ ActorData* chfactorytwinklies_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080105C_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801108_chfactorytwinklies.s")
+void func_80801108_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0xCEC:
+        func_808006C0_chfactorytwinklies(arg0);
+        break;
+    case 0x1348:
+    case 0x1349:
+        _subaddiemulti_entrypoint_2();
+        func_80101FDC(arg0, 6);
+        _gcfrontend_entrypoint_10();
+        break;
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801174_chfactorytwinklies.s")
+#else
+// NONMATCHING: zero-return block placed differently (beq+b vs bne)
+s32 func_80801174_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 != 0x1348) {
+        return 0;
+    }
+    return *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xA0) + 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808011B0_chfactorytwinklies.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808013BC_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080145C_chfactorytwinklies.s")
+void func_8080145C_chfactorytwinklies(Actor* arg0)
+{
+    s32 v;
+
+    v = (u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7;
+    v -= 0x32;
+    *(s32*)((u8*)arg0 + 0x2C) = v;
+    switch (v) {
+    case 0:
+        *(s32*)((u8*)arg0 + 0x28) = 0x20000000;
+        break;
+    case 1:
+        *(s32*)((u8*)arg0 + 0x28) = 0x10000000;
+        break;
+    case 2:
+        *(s32*)((u8*)arg0 + 0x28) = 0x08000000;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808014B0_chfactorytwinklies.s")
 
@@ -74,18 +147,70 @@ ActorData* chfactorytwinklies_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808018A0_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801D58_chfactorytwinklies.s")
+void func_80801D58_chfactorytwinklies(Actor* arg0)
+{
+    s32 h;
 
+    h = *(s32*)((u8*)arg0 + 0x50);
+    if (h != 0) {
+        *(s32*)((u8*)arg0 + 0x50) = _chlightfader_entrypoint_1(h, 1.0f, 2);
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801D94_chfactorytwinklies.s")
+#else
+// NONMATCHING: arg2 not spilled to 32(sp); ra saved after the bne; t6 vs t7
+s32 func_80801D94_chfactorytwinklies(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    if (arg1 == 0x3E) {
+        func_80801DD8_chfactorytwinklies(arg0, (u32)(*(u16*)((u8*)arg2 + 0x1A)) >> 5);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801DD8_chfactorytwinklies.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801ED0_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801F5C_chfactorytwinklies.s")
+f32 func_80801F5C_chfactorytwinklies(Actor* arg0)
+{
+    switch (*(s32*)((u8*)arg0 + 0x2C)) {
+    case 0:
+        return 900.0f;
+    case 1:
+        return 700.0f;
+    }
+    return 500.0f;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801FAC_chfactorytwinklies.s")
+f32 func_80801FAC_chfactorytwinklies(Actor* arg0)
+{
+    switch (*(s32*)((u8*)arg0 + 0x2C)) {
+    case 0:
+        return rand_fBounded(4.0f, 4.0f);
+    case 1:
+        return rand_fBounded(4.0f, 4.0f);
+    }
+    return rand_fBounded(4.0f, 4.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80802020_chfactorytwinklies.s")
+s32 func_80802020_chfactorytwinklies(Actor* arg0)
+{
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080207C_chfactorytwinklies.s")
+    ret = timer_reachedZero((f32*)&arg0->actorData[4]);
+    arg0->position[1] = func_800F12D4(*(f32*)&arg0->actorData[4], 0.0f, 0.6f, 0.0f, -250.0f);
+    return ret;
+}
+
+s32 func_8080207C_chfactorytwinklies(Actor* arg0)
+{
+    s32 ret;
+
+    ret = timer_reachedZero((f32*)&arg0->actorData[4]);
+    arg0->position[1] = func_800F12D4(*(f32*)&arg0->actorData[4], 0.0f, 0.6f, -250.0f, 0.0f);
+    return ret;
+}
