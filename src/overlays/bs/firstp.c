@@ -67,6 +67,8 @@ s32 func_80809540_bsfirstp(PlayerState*, s32);
 f32 func_80809938_bsfirstp(PlayerState*);
 void func_80801B64_bsfirstp(PlayerState*, s32);
 void func_80801928_bsfirstp(PlayerState*);
+void func_808016A0_bsfirstp(PlayerState*);
+void func_808019B0_bsfirstp(PlayerState* self);
 void func_80807C8C_bsfirstp(PlayerState*);
 void func_808090D8_bsfirstp(PlayerState*);
 void func_80803124_bsfirstp(PlayerState*, s32);
@@ -461,7 +463,28 @@ void func_808018E0_bsfirstp(PlayerState* self)
     func_800A5044(self);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801928_bsfirstp.s")
+#else
+// NONMATCHING: stack slot offsets only (firstp spill slot and f32[3] array padding)
+void func_80801928_bsfirstp(PlayerState* self)
+{
+    f32 sp30[3];
+    f32 sp24[3];
+    BsFirstP* temp;
+
+    if (func_800A5090(self) != 0)
+    {
+        temp = self->firstp;
+        func_808015C0_bsfirstp(self, sp30, sp24);
+        sp24[1] = temp->unk20C;
+        _ncba1p_entrypoint_6(func_800A4CA8(self), sp30);
+        _ncba1p_entrypoint_7(func_800A4CA8(self), sp24);
+        func_808019B0_bsfirstp(self);
+    }
+    func_808016A0_bsfirstp(self);
+}
+#endif
 
 void func_808019B0_bsfirstp(PlayerState* self)
 {
