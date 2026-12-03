@@ -9,6 +9,8 @@ extern void func_80101FDC(Actor*, u32);
 void func_80800A58_chphlegm(Actor*);
 extern f32 func_8010CD28(Actor*);
 extern f32 rand_fBounded(f32, f32);
+extern int rand_percentChance(f32);
+extern s32 actor_disableCollision(Actor*);
 extern s32 D_80800C98_chphlegm[];
 
 extern ActorData D_80800B58_chphlegm;
@@ -26,7 +28,21 @@ ActorData* chphlegm_entrypoint_2()
 {
     return &D_80800BE8_chphlegm;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800024_chphlegm.s")
+void func_80800024_chphlegm(Actor* arg0) {
+    if (rand_percentChance(0.5f)) {
+        arg0->unk50 = 600.0f;
+    } else {
+        arg0->unk50 = -600.0f;
+    }
+    if (rand_percentChance(0.5f)) {
+        arg0->unk54 = 50.0f;
+    } else {
+        arg0->unk54 = -50.0f;
+    }
+    if (arg0->unk64_20) {
+        actor_disableCollision(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808000C4_chphlegm.s")
 
