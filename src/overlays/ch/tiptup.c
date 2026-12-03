@@ -1,5 +1,6 @@
 #include "common.h"
 #include "core2/1EA9160.h"
+#include "su/baddieaudioquick.h"
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -81,7 +82,17 @@ void func_808007CC_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800D78_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E2C_chtiptup.s")
+extern u32 D_8080165C_chtiptup[];
+extern u32 D_80801668_chtiptup[];
+extern u32 D_80801674_chtiptup[];
+extern u32 D_8080167C_chtiptup[];
+
+void func_80800E2C_chtiptup(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, (f32 *)arg0->actorData, D_8080165C_chtiptup, 0.02f);
+    _subaddieaudioquick_entrypoint_3(arg0, (f32 *)arg0->actorData, D_80801668_chtiptup, 0.14f);
+    _subaddieaudioquick_entrypoint_4(arg0, (f32 *)arg0->actorData, D_80801674_chtiptup, D_8080167C_chtiptup);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E9C_chtiptup.s")
 
