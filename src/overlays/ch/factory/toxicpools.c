@@ -3,6 +3,7 @@
 #include "ch/switch.h"
 #include "core2/1E97EF0.h"
 #include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
 #include "core2/1ECE0B0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDC7B0.h"
@@ -18,6 +19,14 @@ typedef struct {
     s16 unk2;
     u8 pad4[12];
 } ToxicEntry;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+} ToxMem;
+
+void func_80800270_chfactorytoxicpools(Actor*);
 
 extern void _chfactorytoxicpools_entrypoint_3();
 
@@ -38,7 +47,27 @@ ActorData* chfactorytoxicpools_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800024_chfactorytoxicpools.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808000D0_chfactorytoxicpools.s")
+void func_808000D0_chfactorytoxicpools(Actor* arg0)
+{
+    ToxMem* p;
+    s32 r;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    switch (p->unk2) {
+    case 0:
+        _chswitch_entrypoint_6(arg0);
+        break;
+    case 1:
+        r = timer_reachedZero(&p->unk4);
+        p->unk0 = func_800F12D4(p->unk4, 0.0f, 8.0f, 900.0f, 0.0f);
+        if (r) {
+            p->unk2 = 2;
+            func_80103110(arg0, 0);
+        }
+        break;
+    }
+    func_80800270_chfactorytoxicpools(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800190_chfactorytoxicpools.s")
 
@@ -49,12 +78,6 @@ void func_80800270_chfactorytoxicpools(Actor* arg0)
     p = actor_getAdditionalMem(arg0, 1);
     _idwibble_entrypoint_5(_idworld_entrypoint_4(func_800BEA88(1), 1), p[0]);
 }
-
-typedef struct {
-    u8 pad0[2];
-    s16 unk2;
-    f32 unk4;
-} ToxMem;
 
 void func_808002B8_chfactorytoxicpools(Actor* arg0)
 {
