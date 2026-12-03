@@ -16,7 +16,13 @@ void func_8080000C_chexploder(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800014_chexploder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800078_chexploder.s")
+void func_80800078_chexploder(Actor* arg0)
+{
+    if (arg0->unk0->unk10) {
+        func_800ADFE0(arg0->unk0->unk10);
+        arg0->unk0->unk10 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808000C0_chexploder.s")
 
