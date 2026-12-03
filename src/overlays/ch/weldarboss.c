@@ -30,6 +30,8 @@ typedef struct {
 
 void* actor_getAdditionalMem(Actor*, u32);
 void func_800F4B20(s32);
+s32 func_8010D290(s32);
+u32 character_getActiveIndex(void);
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -179,7 +181,16 @@ void func_80803D64_chweldarboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803D98_chweldarboss.s")
+u32 func_80803D98_chweldarboss(Actor* arg0)
+{
+    s32 idx;
+
+    idx = func_8010D290(0x10000);
+    if (idx == -1) {
+        idx = character_getActiveIndex();
+    }
+    return idx;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803DD8_chweldarboss.s")
 
