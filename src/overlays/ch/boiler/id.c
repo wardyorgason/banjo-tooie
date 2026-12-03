@@ -258,7 +258,34 @@ void func_80800918_chboilerid(s16* arg0, s16* arg1, u8* arg2)
 void func_80800998_chboilerid(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_5.s")
+#else
+// NONMATCHING: temp index spilled to 0x20(sp) instead of 0x24(sp) only
+void chboilerid_entrypoint_5(Actor* arg0)
+{
+    u8* mem;
+    s32 idx;
+    u32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    if (state == 1) {
+        return;
+    }
+    if (state == 4) {
+        return;
+    }
+    idx = func_80800CB0_chboilerid((Actor*)mem);
+    _mlwave_entrypoint_3(mem, (f32)D_80800D00_chboilerid[idx].unk0, (f32)D_80800D00_chboilerid[idx].unk2);
+    _mlwave_entrypoint_3(mem + 0x3C, (f32)D_80800D00_chboilerid[idx].unk8, (f32)D_80800D00_chboilerid[idx].unkA);
+    _mlwave_entrypoint_3(mem + 0x20, (f32)D_80800D00_chboilerid[idx].unk10, (f32)D_80800D00_chboilerid[idx].unk12);
+    *(s16*)(mem + 0x58) = D_80800D00_chboilerid[idx].unk1A;
+    *(s16*)(mem + 0x5A) = D_80800D00_chboilerid[idx].unk18;
+    *(s16*)(mem + 0x5C) = D_80800D00_chboilerid[idx].unk1C;
+    func_80101FDC(arg0, 4);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_6.s")
 
