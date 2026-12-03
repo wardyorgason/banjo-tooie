@@ -21,7 +21,36 @@ void func_8080000C_chsquits(Actor* arg0)
     arg0->unk6C_0 = 1;
     a->unk2C = rand_fBounded(5.0f, 8.0f);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_80800054_chsquits.s")
+
+extern s32 func_8010CAC0(f32*, u32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+extern void func_80101FDC(Actor*, u32);
+void func_80800358_chsquits(Actor*);
+s32 func_808001A4_chsquits(Actor*);
+
+void func_80800054_chsquits(Actor* arg0)
+{
+    f32* pos;
+    s32 temp;
+
+    if (arg0->unk70_10 == 1)
+    {
+        if (timer_reachedZero_dupe(&arg0->unk58) != 0)
+        {
+            pos = arg0->position;
+            if (func_8010CAC0(pos, 0x190) != 0)
+            {
+                temp = func_808001A4_chsquits(arg0);
+                if (_subaddiedialog_entrypoint_11(arg0->unk0, temp, 0, pos, 0x8F) != 0)
+                {
+                    func_80101FDC(arg0, 2);
+                }
+                arg0->unk58 = rand_fBounded(5.0f, 8.0f);
+            }
+        }
+    }
+    func_80800358_chsquits(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_80800108_chsquits.s")
 
