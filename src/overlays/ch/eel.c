@@ -1,8 +1,69 @@
 #include "common.h"
 
+/* ---- prototypes needed by this unit ---- */
+void* actor_getAdditionalMem(Actor*, u32);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_add(f32*, f32*);
+f32 ml_vec3f_distance_sq(f32*, f32*);
+void func_800EEC30(f32*, f32, f32, f32);
+f32 func_800F1DCC(f32, f32);
+int position_isWithinRangeOf(f32*, f32, f32[3]);
+s32 func_800CC338(f32*, s32, s32);
+void* func_800CC63C(s32, s32);
+void func_800C8B84(s32);
+void func_800C8CB8(s32, f32*);
+s32 func_800C8A98(void);
+void func_800C8E54(s32, f32, f32);
+void func_800C8FB0(s32, u32, u32, u32);
+void func_80102B6C(Actor*, f32);
+void func_80102B2C(Actor*, f32);
+s32 func_8010B990(Actor*, s32);
+void func_800DF744(s32, s32);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_80101010(f32*);
+s32 func_801015D0(Actor*);
+s32 activePlayer_getTransformation(void);
+void func_800904C8(s32);
+void func_80090460(s32, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+s32 _subaddiejoy_entrypoint_6(Actor*, s32);
+f32 rand_f(void);
+f32 rand_fBounded(f32, f32);
+f32 time_getDelta(void);
+s32 actor_disableCollision(Actor*);
+s32 actor_enableCollision(Actor*);
+u32 actor_getCollision(Actor*);
+s32 func_800B53A4(s32);
+void func_800DBEFC(s32, s32, f32*);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void func_800BA3FC(s32, s32);
+void func_800BA1D0(s32, f32*, f32*, s32);
+void func_80800000_cheel(Actor*);
+void func_80801200_cheel(Actor*, s32);
+
+extern s32 D_808015DC_cheel[];
+extern s32 D_808015F4_cheel[];
+extern s32 D_80801608_cheel[];
+extern s32 D_80801638_cheel[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800000_cheel.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_808000B4_cheel.s")
+#else
+// NONMATCHING: only difference is which temp registers hold the two flag bytes (t7/t0 vs t6/t8)
+void func_808000B4_cheel(Actor* arg0)
+{
+    func_80800000_cheel(arg0);
+    *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+    func_80801200_cheel(arg0, 1);
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+    *(f32*)((u8*)arg0 + 0x24) = arg0->scale * 1000.0f;
+    *(u8*)((u8*)arg0 + 0x73) |= 1;
+    *(u8*)((u8*)arg0 + 0x64) |= 2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800128_cheel.s")
 
