@@ -66,7 +66,44 @@ void func_808002C8_chgoldstatue(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/statue/func_8080032C_chgoldstatue.s")
+extern Vec3f D_80800910_chgoldstatue;
+extern Vec3f D_8080091C_chgoldstatue;
+extern Vec3f D_80800928_chgoldstatue;
+extern Vec3f D_80800934_chgoldstatue;
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+s32 _sumumbofx_entrypoint_5(void*, f32);
+void _sumumbofx_entrypoint_6(void*, f32, f32, s32, s32, Vec3f*, Vec3f*, Vec3f*);
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, Vec3f*, Vec3f*, Vec3f*);
+void _sumumbofx_entrypoint_14(void*);
+void _sumumbofx_entrypoint_17(void*, f32);
+f32 _sumumbofx_entrypoint_21(void*);
+
+void func_8080032C_chgoldstatue(Actor *arg0)
+{
+    Vec3f sp64 = D_80800910_chgoldstatue;
+    Vec3f sp58;
+    Vec3f sp4C = D_8080091C_chgoldstatue;
+    Vec3f sp40 = D_80800928_chgoldstatue;
+    Vec3f sp34 = D_80800934_chgoldstatue;
+    void *mem;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    if (arg0->unk7C_12) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 2, sp58.f);
+        _sumumbofx_entrypoint_7(mem, 175.0f, 0, 0x14, &sp40, &sp58, &sp64);
+        _sumumbofx_entrypoint_6(mem, 150.0f, 150.0f, 0x15, 0x23, &sp34, &sp58, &sp64);
+        _sumumbofx_entrypoint_6(mem, 150.0f, 100.0f, 0x24, 0x2D, &sp4C, &sp58, &sp64);
+        _sumumbofx_entrypoint_14(mem);
+        if (arg0->unk70_10 == 2 && _sumumbofx_entrypoint_21(mem) == 0.0f && _sumumbofx_entrypoint_5(mem, 2.0f)) {
+            _sumumbofx_entrypoint_17(mem, 1.0f);
+            if (!flag_getValue(0x57C)) {
+                func_80800150_chgoldstatue(arg0, 3);
+            } else {
+                func_80800150_chgoldstatue(arg0, 4);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/statue/func_80800528_chgoldstatue.s")
 
