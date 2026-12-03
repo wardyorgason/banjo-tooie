@@ -5,11 +5,25 @@ ActorData* chdodgemcontrol_entrypoint_0()
 {
     return &D_80804DB4_chdodgemcontrol;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080000C_chdodgemcontrol.s")
+void func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    func_80106790(((Unk80132ED0 **)actor_getAdditionalMem(arg0, 0))[arg1]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800044_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808000B8_chdodgemcontrol.s")
+typedef struct {
+    s32 v[4];
+} DodgemS32x4;
+
+extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
+
+void func_808000B8_chdodgemcontrol(s32 arg0)
+{
+    DodgemS32x4 sp18 = D_80804DFC_chdodgemcontrol;
+
+    func_800904C8(sp18.v[arg0]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080010C_chdodgemcontrol.s")
 
@@ -21,13 +35,37 @@ ActorData* chdodgemcontrol_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808004E4_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808005CC_chdodgemcontrol.s")
+s32 func_808005CC_chdodgemcontrol(s32 arg0)
+{
+    switch (arg0) {
+    case 0:
+        return 0x2D;
+    case 1:
+        return 0x2D;
+    case 2:
+        return 0x2D;
+    case 3:
+        return 0x3C;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080061C_chdodgemcontrol.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808006CC_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808008EC_chdodgemcontrol.s")
+s32 func_808008EC_chdodgemcontrol(Actor *arg0)
+{
+    switch (arg0->unk79_4) {
+    case 0:
+        return 0x3C;
+    case 1:
+        return 0x32;
+    case 2:
+        return 0x28;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800938_chdodgemcontrol.s")
 
@@ -37,7 +75,18 @@ ActorData* chdodgemcontrol_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801084_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801214_chdodgemcontrol.s")
+typedef struct {
+    f32 v[4];
+} DodgemF32x4;
+
+extern DodgemF32x4 D_80804E18_chdodgemcontrol;
+
+f32 func_80801214_chdodgemcontrol(s32 arg0)
+{
+    DodgemF32x4 sp0 = D_80804E18_chdodgemcontrol;
+
+    return sp0.v[arg0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801258_chdodgemcontrol.s")
 
@@ -61,17 +110,44 @@ ActorData* chdodgemcontrol_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808019C4_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A3C_chdodgemcontrol.s")
+void func_808042A4_chdodgemcontrol(Actor *, s32);
+
+void func_80801A3C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor **mem = (Actor **)actor_getAdditionalMem(arg0, 0);
+
+    if (mem[arg1] != NULL) {
+        func_808042A4_chdodgemcontrol(mem[arg1], arg2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A8C_chdodgemcontrol.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801B94_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801C18_chdodgemcontrol.s")
+void _subaddiefade_entrypoint_5(Actor *);
+
+void func_80801C18_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    func_80102424(arg0, arg2);
+    if (arg0->unk70_10 == 3) {
+        _subaddiefade_entrypoint_5(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801C60_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801F00_chdodgemcontrol.s")
+typedef struct {
+    u8 pad0[0x50];
+    s32 unk50;
+} DodgemLocal50;
+
+void func_80801F00_chdodgemcontrol(DodgemLocal50 *arg0)
+{
+    if (arg0->unk50 != 0) {
+        func_800C8B84(arg0->unk50);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801F2C_chdodgemcontrol.s")
 
@@ -86,9 +162,22 @@ ActorData* chdodgemcontrol_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808026D0_chdodgemcontrol.s")
+void func_808026D0_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setPlaybackType(func_80104248(arg0), 1);
+    func_8008B188(func_80104248(arg0), 1);
+    anctrl_start(func_80104248(arg0));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802720_chdodgemcontrol.s")
+void func_808026D0_chdodgemcontrol(Actor *arg0);
+void func_80101CDC(Actor *, f32);
+
+void func_80802720_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setIndex(func_80104248(arg0), 0x105);
+    func_80101CDC(arg0, 10000000);
+    func_808026D0_chdodgemcontrol(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802764_chdodgemcontrol.s")
 
@@ -118,7 +207,12 @@ ActorData* chdodgemcontrol_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080440C_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080455C_chdodgemcontrol.s")
+void func_8080455C_chdodgemcontrol(Actor *arg0)
+{
+    if (arg0->unk64_20) {
+        func_800904C8(0x28);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080458C_chdodgemcontrol.s")
 
