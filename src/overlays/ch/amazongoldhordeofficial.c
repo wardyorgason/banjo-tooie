@@ -91,7 +91,17 @@ void func_80800690_chamazongoldhordeofficial(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800A84_chamazongoldhordeofficial.s")
 
+s32 func_800F640C(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800C18_chamazongoldhordeofficial.s")
+#else
+// NONMATCHING: the || result is kept in a0 (then moved to v0) instead of v0; epilogue scheduled differently
+s32 func_80800C18_chamazongoldhordeofficial(void)
+{
+    return func_800F640C(character_getActiveIndex(), 0x1D9) || func_8008FE14() == 0x1D9;
+}
+#endif
 
 s32 func_800F56AC(s32);
 s32 flag_getValue(GameFlag);
@@ -200,7 +210,41 @@ void func_80800E94_chamazongoldhordeofficial(Actor *arg0)
     }
 }
 
+s32 func_800F0064(f32 *, f32, f32 *);
+f32 time_getDelta(void);
+void func_80102924(Actor *, f32);
+f32 func_80102D78(Actor *, f32 *);
+void func_80102B2C(Actor *, f32);
+s32 func_8010B990(Actor *, s32);
+s32 func_80102CF4(Actor *, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800F40_chamazongoldhordeofficial.s")
+#else
+// NONMATCHING: 630.0f lands in .rodata not late_rodata, position-pointer spill 4 bytes low, && result in a0 not v0
+s32 func_80800F40_chamazongoldhordeofficial(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    f32 speed;
+    s32 found;
+
+    sp34[0] = arg1;
+    sp34[1] = arg0->position[1];
+    sp34[2] = arg2;
+    if (func_800F0064(arg0->position, 200.0f, sp34)) {
+        speed = time_getDelta() * 630.0f;
+    } else {
+        speed = time_getDelta() * 180.0f;
+    }
+    func_80102924(arg0, func_80102D78(arg0, sp34));
+    func_80102B2C(arg0, speed);
+    found = func_800F0064(arg0->position, 80.0f, sp34);
+    if (!found) {
+        func_8010B990(arg0, 0x201005);
+    }
+    return func_80102CF4(arg0, 10.0f) && found;
+}
+#endif
 
 void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 void ml_vec3f_add(f32[3], f32[3]);
