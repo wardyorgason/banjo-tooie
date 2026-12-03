@@ -24,9 +24,16 @@ extern s32 D_808012AC_chboggyfatboy[];
 extern s32 D_808012BC_chboggyfatboy[];
 extern s32 D_808012CC_chboggyfatboy[];
 extern s32 D_808012E8_chboggyfatboy[];
+extern s32 D_80801250_chboggyfatboy[];
+extern s32 D_8080125C_chboggyfatboy[];
+extern s32 D_80801264_chboggyfatboy[];
+extern s32 D_80801290_chboggyfatboy[];
 
 void func_80105230(Actor *, s32);
 s32 func_800F640C(s32, s32);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 
 ActorData *chboggyfatboy_entrypoint_0(void) {
     return &D_80801120_chboggyfatboy;
@@ -117,7 +124,32 @@ s32 func_80800BA0_chboggyfatboy(s32 arg0, f32 *arg1, f32 *arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800C5C_chboggyfatboy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800D84_chboggyfatboy.s")
+#else
+// NONMATCHING: register numbers only (t6/t7/t8 vs t7/t8/t9)
+void func_80800D84_chboggyfatboy(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80101E14(arg0, 0.8f)) {
+        mem[8] |= 0x80;
+    }
+    if (_subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32*)D_80801250_chboggyfatboy, (u32*)D_80801290_chboggyfatboy) == 0) {
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_8080125C_chboggyfatboy, 0.64f) == 0) {
+            return;
+        }
+    }
+    ml_vec3f_copy(sp38, arg0->position);
+    sp38[1] += 120.0f;
+    ml_vec3f_copy(sp2C, sp38);
+    sp2C[1] -= 30.0f;
+    func_800BBCB8(sp38, sp2C, 1.0f, 8, D_80801264_chboggyfatboy);
+}
+#endif
 
 void func_80800E80_chboggyfatboy(Actor *arg0)
 {
