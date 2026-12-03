@@ -1,4 +1,7 @@
 #include "common.h"
+#include "su/baddiedraw25d.h"
+
+void func_800E24D8(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
 
@@ -118,9 +121,19 @@ void func_808048A4_chdragonbrothers(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804AA4_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804C6C_chdragonbrothers.s")
+s32 func_80804C6C_chdragonbrothers(s32 arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 != 0xF) {
+        return 0;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804C90_chdragonbrothers.s")
+void func_80804C90_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    func_800E24D8(1);
+    _subaddiedraw25d_entrypoint_2(arg0, arg1);
+}
 
 extern ActorData D_80805A08_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_3()
