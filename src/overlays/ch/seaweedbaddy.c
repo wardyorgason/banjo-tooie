@@ -8,6 +8,11 @@
 #include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EE06E0.h"
+#include "ch/exploder.h"
+#include "su/baddieaudioquick.h"
+#include "core2/1EDCA30.h"
+#include "core2/1ECA640.h"
+#include "core1/1E2B200.h"
 
 extern ActorData D_80800EB4_chseaweedbaddy;
 ActorData* chseaweedbaddy_entrypoint_0()
@@ -140,6 +145,58 @@ s32 func_80800910_chseaweedbaddy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_808009BC_chseaweedbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800BCC_chseaweedbaddy.s")
+extern void _chexploder_entrypoint_10(Actor*, void*);
+extern void _chexploder_entrypoint_14(Actor*, s32);
+extern s32 D_80800F9C_chseaweedbaddy[];
+extern s32 D_80800F5C_chseaweedbaddy[];
+extern s32 D_80800F90_chseaweedbaddy[];
+extern s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+void func_80800BCC_chseaweedbaddy(Actor* arg0)
+{
+    f32 sp30[4];
+    Actor* a;
 
+    a = func_80106790((Unk80132ED0*)func_80101080());
+    _chexploder_entrypoint_9(a, 1, 0);
+    _chexploder_entrypoint_9(a, 2, 0);
+    _chexploder_entrypoint_9(a, 3, 0);
+    _chexploder_entrypoint_9(a, 4, 1);
+    _chexploder_entrypoint_9(a, 5, 0);
+    _chexploder_entrypoint_10(a, D_80800F9C_chseaweedbaddy);
+    _chexploder_entrypoint_6(a, 500.0f, 600.0f);
+    _chexploder_entrypoint_14(a, 3);
+    func_80103DFC(arg0, sp30);
+    func_800BBCB8(sp30, sp30, arg0->scale, 4, D_80800F5C_chseaweedbaddy);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800F90_chseaweedbaddy);
+    if (!func_80107070(arg0, 3)) {
+        actor_mark_delete(arg0);
+    }
+}
+
+extern f32 D_80800FAC_chseaweedbaddy[];
+extern f32 D_80800FB4_chseaweedbaddy[];
+extern void func_800C4B64(f32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800CE0_chseaweedbaddy.s")
+#else
+// NONMATCHING: register numbers swapped (s1/s2) and 1.15f lands in .rodata instead of R_80800E30 (func_808009BC above still a pragma)
+void func_80800CE0_chseaweedbaddy(Actor* arg0, f32 arg1)
+{
+    f32* p;
+    s32 flag;
+
+    flag = 0;
+    for (p = D_80800FAC_chseaweedbaddy; p != D_80800FB4_chseaweedbaddy; p++) {
+        if (ml_absNormalizeAngle_f(arg1) <= *p) {
+            if (*p < ml_absNormalizeAngle_f(arg0->rotation[1])) {
+                flag = 1;
+                break;
+            }
+        }
+    }
+    if (flag && 100.0f < arg0->unk50) {
+        func_800C4B64(ml_map_f(arg0->unk50, 100.0f, 700.0f, 1.0f, 1.15f));
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)D_80800FB4_chseaweedbaddy);
+    }
+}
+#endif
