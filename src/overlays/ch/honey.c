@@ -250,7 +250,24 @@ void func_808009BC_chhoney(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800A5C_chhoney.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800EB0_chhoney.s")
+s32 func_800EA068(s32);
+s32 timer_reachedZero(f32 *);
+void _subaddiefade_entrypoint_3(Actor *);
+
+s32 func_80800EB0_chhoney(Actor *arg0)
+{
+    if (((ChHoneyLocal *)arg0)->unk78_5 || arg0->unk64_17) {
+        return 0;
+    }
+    if (func_800EA068(2)) {
+        return 0;
+    }
+    if (timer_reachedZero(&((ChHoneyLocal *)arg0)->unk28) && arg0->unk64_16) {
+        _subaddiefade_entrypoint_3(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_80801048_chhoney;
 ActorData* chhoney_entrypoint_0()
