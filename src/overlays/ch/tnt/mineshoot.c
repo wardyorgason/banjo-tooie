@@ -50,7 +50,29 @@ void func_8080003C_chtntmineshoot(Actor *arg0)
     func_800BBCB8(arg0->position, 0, 1.0f, 4, &D_808025A8_chtntmineshoot);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800078_chtntmineshoot.s")
+void func_800187B4(s32, f32, f32, f32);
+extern s32 D_808025CC_chtntmineshoot;
+void func_80800078_chtntmineshoot(Actor *arg0, f32 arg1)
+{
+    f32 sp1C[3];
+
+    if (arg0) {
+        func_800C4AF0((f32 *)arg0, &D_808025CC_chtntmineshoot);
+        if (arg1 != 0.0f) {
+            func_800E1610(0, 50.0f, arg1, (f32 *)arg0);
+        }
+    } else {
+        s32 idx;
+
+        idx = character_getActiveIndex();
+        character_getCoords(idx, sp1C);
+        func_800C4AF0(sp1C, &D_808025CC_chtntmineshoot);
+        if (arg1 != 0.0f) {
+            func_800E1610(0, 50.0f, arg1, sp1C);
+        }
+    }
+    func_800187B4(0, 0.5f, 2.0f, 0.5f);
+}
 
 void _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
 extern u32 D_808025DC_chtntmineshoot;
