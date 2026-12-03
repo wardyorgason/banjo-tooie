@@ -42,6 +42,11 @@ s32 func_8010114C(Unk80132ED0*, s32, s32);
 void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 void actor_mark_delete(Actor*);
 extern s32 D_80802284_chalienkids;
+f32 func_80103EAC(Actor*);
+f32 func_8010A40C(Actor*);
+u32 func_8010A698(Actor*);
+s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
+s32 func_8008FB58(f32[3], f32, f32);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -166,7 +171,22 @@ void func_80801520_chalienkids(Actor* arg0, s32 arg1)
     func_808014B0_chalienkids(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_8080158C_chalienkids.s")
+void func_8080158C_chalienkids(Actor* arg0)
+{
+    f32 sp2C[3];
+    f32 sp28;
+    f32 sp24;
+
+    sp24 = func_80103EAC(arg0);
+    sp28 = func_8010A40C(arg0) * sp24;
+    if ((*(u16*)((u8*)arg0 + 0x64) & 1) != 0) {
+        if (func_8010A698(arg0) == 0) {
+            if (_subaddieskeleton_entrypoint_0(arg0, 3, sp2C) != 0) {
+                func_8008FB58(sp2C, 0.5f * sp28, sp28);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801628_chalienkids.s")
 
