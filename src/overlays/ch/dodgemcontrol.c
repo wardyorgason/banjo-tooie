@@ -110,7 +110,27 @@ void func_808003B0_chdodgemcontrol(f32 arg0[3])
     arg0[2] = rand_fBounded(-645.0f, 645.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080040C_chdodgemcontrol.s")
+#else
+// NONMATCHING: float constant comes from .rodata (earlier float functions still pragma'd) and one addu operand order
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+
+s32 func_8080040C_chdodgemcontrol(Actor *arg0, f32 *arg1, s32 arg2)
+{
+    u8 *mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 0; i < mem[0xC5]; i++) {
+        if (i != arg2 && mem[0xAC + i] == 1) {
+            if (ml_vec3f_distance_sq((f32 *)(mem + 0x34 + i * 12), arg1) < 40000.0f) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808004E4_chdodgemcontrol.s")
 
