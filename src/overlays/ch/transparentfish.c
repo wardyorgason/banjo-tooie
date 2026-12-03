@@ -1,14 +1,139 @@
 #include "ch/transparentfish.h"
 
+/* ---- prototypes needed by this unit ---- */
+void* func_800CC63C(s32, s32);
+void func_80102924(Actor*, f32);
+void func_80102950(Actor*, f32);
+s32 func_80102CCC(Actor*);
+f32 func_80102D78(Actor*, f32*);
+f32 rand_fBounded(f32, f32);
+f32 time_getDelta(void);
+s32 _subaddieDll_entrypoint_11(Actor*, s32, s32);
+f32 _subaddiejoy_entrypoint_3(Actor*);
+void func_80102BAC(Actor*, f32, f32, f32);
+s32 func_8010BA80(Actor*, s32, s32);
+s32 _subaddiesect_entrypoint_1(Actor*);
+s32 func_80800EE0_chtransparentfish(s32);
+void func_80800B60_chtransparentfish(void);
+s32 _subaddiesect_entrypoint_0(Actor*, s32, u32);
+u32 character_getActiveIndex(void);
+s32 func_800F52B8(s32, s32);
+s32 func_800F690C(s32);
+f32 func_80103EAC(Actor*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+s32 func_80101E14(Actor*, f32);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
+void func_800BA22C(s32, s32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_80101CDC(Actor*, f32);
+void func_80102C58(Actor*, f32, f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+f32 func_800F1DCC(f32, f32);
+f32 func_800F0DC0(f32, f32);
+f32 func_800F1FF0(f32, f32, f32, f32, f32);
+void func_80800AC4_chtransparentfish(Actor*, s32, s32);
+void func_80800000_chtransparentfish(Actor*);
+void func_80800204_chtransparentfish(Actor*);
+extern s32 D_80801050_chtransparentfish[];
+void func_80101870(Actor*);
+s32 func_80104130();
+void func_800DBEFC(void*, s32, f32*);
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} TransparentFishTbl;
+extern TransparentFishTbl D_80800FB4_chtransparentfish[];
+extern TransparentFishTbl D_80800FB8_chtransparentfish[];
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} TransparentFishNode;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800000_chtransparentfish.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800204_chtransparentfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_808002B8_chtransparentfish.s")
+void func_808002B8_chtransparentfish(Actor* arg0) {
+    if (!flag_getValue(FLAG3_9F4_UNK)) {
+        flag_setValueTrue(FLAG3_9F4_UNK);
+        func_80800B60_chtransparentfish();
+    }
+    arg0->unk6C_0 = func_80800EE0_chtransparentfish(arg0->unk6C_21);
+    *(f32*)((u8*)arg0 + 0x24) = 150.0f;
+    *(f32*)((u8*)arg0 + 0x34) = 150.0f;
+    *(f32*)((u8*)arg0 + 0x2C) = (f32)_subaddiesect_entrypoint_1(arg0);
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800348_chtransparentfish.s")
+#else
+// NONMATCHING: frame 0x50 vs 0x58 (one 8-byte local short), spill slots 8 low, a few
+// register swaps, and R_80800F6C/70/74 land in .rodata because func_80800000/204 above
+// are still pragmas (they own the earlier float slots).
+void func_80800348_chtransparentfish(Actor* arg0) {
+    s32 temp;
+    f32 sp48[3];
+    f32 f;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800690_chtransparentfish.s")
+    _subaddiesect_entrypoint_0(arg0, (s32)*(f32*)((u8*)arg0 + 0x2C), 0xB);
+    func_80800AC4_chtransparentfish(arg0, 0, arg0->unk7C_12);
+    if (func_800F52B8(character_getActiveIndex(), (s32)arg0->unk0) != 0x14) {
+        temp = func_800F690C(character_getActiveIndex());
+        f = func_80103EAC(arg0);
+        ml_vec3f_assign_value(sp48, arg0->position[0], arg0->position[1] + (temp ? 0.5f : 0.25f) * f, arg0->position[2]);
+        _sudeflect_entrypoint_0(sp48, 0.0f, (temp ? 0.75f : 0.5f) * f, 0x1E);
+    }
+    if (func_80101E14(arg0, 0.01f) && func_80102CCC(arg0)) {
+        temp = func_800B53A4(0xA);
+        func_800BABB8(temp, arg0->actorData, NULL, arg0->scale, D_80801050_chtransparentfish);
+        func_800BA994(temp, (s16)*(f32*)((u8*)arg0 + 0x44), (s16)(*(f32*)((u8*)arg0 + 0x48) - 35.0f),
+                      (s16)(*(f32*)((u8*)arg0 + 0x24) * 1.1f), (s16)*(f32*)((u8*)arg0 + 0x44),
+                      (s16)(*(f32*)((u8*)arg0 + 0x48) + 35.0f), (s16)(*(f32*)((u8*)arg0 + 0x24) + *(f32*)((u8*)arg0 + 0x24)));
+        func_800BA22C(temp, 0xA);
+    }
+    if (arg0->unk70_10 == 1) {
+        if ((s32)arg0->unk64_29) {
+            func_80800204_chtransparentfish(arg0);
+            func_80101CDC(arg0, ml_map_f(*(f32*)((u8*)arg0 + 0x24), 0.0f, 300.0f, 3.0f, 1.5f));
+        } else {
+            func_80800000_chtransparentfish(arg0);
+            func_80102BAC(arg0, 0.05f, 0.05f, 4.0f);
+            func_80102C58(arg0, 0.05f, 0.01f, 0.5f);
+            *(f32*)((u8*)arg0 + 0x24) = func_800F15F8(*(f32*)((u8*)arg0 + 0x24), *(f32*)((u8*)arg0 + 0x34), 2.0f);
+            if (func_8010BA80(arg0, 0x26, 0x10)) {
+                *(f32*)((u8*)arg0 + 0x54) = *(f32*)((u8*)arg0 + 0x54) + 10.0f;
+            }
+        }
+        *(f32*)((u8*)arg0 + 0x28) = func_800F0DC0(func_800F1DCC(*(f32*)((u8*)arg0 + 0x48), *(f32*)((u8*)arg0 + 0x54)) * 0.5f, 15.0f);
+        *(f32*)((u8*)arg0 + 0x4C) = func_800F1FF0(*(f32*)((u8*)arg0 + 0x4C), *(f32*)((u8*)arg0 + 0x28), 0.01f, 0.005f, 0.1f);
+    }
+}
+#endif
+
+void func_80800690_chtransparentfish(Actor* arg0) {
+    f32 sp2C[3];
+    s32 v;
+
+    func_80101870(arg0);
+    if (arg0->unk7C_12) {
+        func_800DBEFC((void*)func_80104130(), 5, (f32*)arg0->actorData);
+        v = (arg0->unk6C_0 != 0 && arg0->unk6C_0 < 0xD) ? D_80800FB4_chtransparentfish[arg0->unk6C_0].unk0 : 0;
+        if (v != 0) {
+            func_800DBEFC((void*)func_80104130(), 4, sp2C);
+            v = (arg0->unk6C_0 != 0 && arg0->unk6C_0 < 0xD) ? D_80800FB8_chtransparentfish[arg0->unk6C_0].unk0 : 0;
+            sp2C[1] += (f32)v;
+            func_80800AC4_chtransparentfish(arg0, (s32)sp2C, 1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_8080078C_chtransparentfish.s")
 
