@@ -17,16 +17,16 @@ typedef struct {
     s16 unk2;
     u8 unk4;
     u8 unk5;
-    u16 unk6;
+    s16 unk6;
     s16 unk8;
     s8 unkA;
     s8 unkB;
-    s8 unkC;
+    u8 unkC;
     s8 unkD;
     s8 unkE;
     s8 unkF;
     s8 unk10;
-    s8 unk11;
+    u8 unk11;
     u8 unk12;
     s8 unk13;
     f32 unk14;
@@ -37,9 +37,49 @@ extern UNKD_80123880 D_80123880[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA010.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA130.s")
+#else
+// NONMATCHING: frame 8 bytes too big (sp+0x1C vs sp+0x18), two loads reordered
+s32 _scinfobar_entrypoint_0(s32, s32, s32);
+void _scinfobar_entrypoint_1(s32);
+void _scinfobar_entrypoint_6(s32, s32);
 
-void func_800FA130(s32, s32);
+void func_800FA130(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (arg1 == slot->unkC) {
+        return;
+    }
+    slot->unkC = arg1;
+    switch (arg1) {
+    case 1:
+        if (slot->unk18 == 0) {
+            slot->unk18 = _scinfobar_entrypoint_0(slot->unkE, slot->unk5, slot->unk12);
+        }
+        break;
+    case 2:
+        if (slot->unk6 != slot->unk0 || slot->unk8 != slot->unk2) {
+            slot->unk6 = slot->unk0;
+            slot->unk8 = slot->unk2;
+        }
+        if (slot->unk11 == 0) {
+            _scinfobar_entrypoint_6(slot->unk18, 1);
+        }
+        break;
+    case 3:
+        _scinfobar_entrypoint_6(slot->unk18, 0);
+        break;
+    case 0:
+        if (slot->unk18 != 0) {
+            _scinfobar_entrypoint_1(slot->unk18);
+            slot->unk18 = 0;
+        }
+        break;
+    }
+}
+#endif
 
 void func_800FA240(s32 arg0, s32 arg1) {
     UNKD_80123880 *slot;
