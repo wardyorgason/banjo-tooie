@@ -7,12 +7,32 @@ extern s32 D_80802630_chchuffy;
 extern s32 D_808025E4_chchuffy;
 extern s32 D_80802690_chchuffy;
 typedef struct {
-    s32 unk0;
+    s16 unk0;
+    s16 unk2;
     s16 unk4;
     s16 unk6;
 } Uffy8080247C;
 extern Uffy8080247C D_8080247C_chchuffy[];
 extern s32 func_80800110_chchuffy(s32);
+extern s32 func_8080000C_chchuffy(s32);
+extern void func_808001DC_chchuffy(void);
+extern s32 func_80800264_chchuffy(void);
+extern void func_80800410_chchuffy(Actor*, s32);
+extern void func_808017D4_chchuffy(Actor*, s32);
+extern s32 func_808018F8_chchuffy(Actor*);
+extern s32 flag_getValue(s32);
+extern void flag_setValueTrue(s32);
+extern void flag_setValueFalse(s32);
+extern s32 map_getCurrent(void);
+extern s32 func_800C2FDC(u8);
+extern void func_800C3058(u8, s32);
+extern u8 func_800C4350(u8, f32*, s16*);
+extern void _sumumbofx_entrypoint_1(void*, s32);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern void actor_mark_delete(Actor*);
+extern s32 D_808023DC_chchuffy[];
+extern s16 D_8080247E_chchuffy[];
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
@@ -33,7 +53,21 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800110_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808001DC_chchuffy.s")
+void func_808001DC_chchuffy(void)
+{
+    s32 map = map_getCurrent();
+    Uffy8080247C* p = D_8080247C_chchuffy;
+    s32 i;
+
+    for (i = 0; i < 7; i++, p++) {
+        if (func_8080000C_chchuffy(i) == map) {
+            flag_setValueTrue(p->unk0);
+            flag_setValueFalse(p->unk2);
+        } else {
+            flag_setValueFalse(p->unk0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800264_chchuffy.s")
 
@@ -54,7 +88,21 @@ void func_80800398_chchuffy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800410_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800524_chchuffy.s")
+void func_80800524_chchuffy(Actor* arg0)
+{
+    void* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s32*)((u8*)mem + 0x2A8) = 0x9DD;
+    for (i = 0; i < 10; i++) {
+        func_80800410_chchuffy(arg0, i);
+    }
+    {
+        u8* p = (u8*)arg0->unk0->unk0;
+        *(u8*)(p + 0xA) = (*(u8*)(p + 0xA) & 0xFF07) | 0x18;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080059C_chchuffy.s")
 
@@ -120,7 +168,22 @@ void func_8080167C_chchuffy(s32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801B8C_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801C78_chchuffy.s")
+void func_80801C78_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (mem[0] != 0) {
+        func_800C2FDC(mem[0]);
+        mem[0] = 0;
+    }
+    if (mem[1] != 0) {
+        func_800C2FDC(mem[1]);
+        mem[1] = 0;
+    }
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _sumumbofx_entrypoint_1(arg0, 1);
+    }
+}
 
 void func_80801CF8_chchuffy(Actor* arg0, s32 arg1)
 {
@@ -155,7 +218,17 @@ void func_80801EAC_chchuffy(Actor* arg0)
     *(u8*)mem = _subaddieaudioloop_entrypoint_7(*(u8*)mem, (f32*)(mem + 0x20), 1, &D_80802690_chchuffy, arg0->unk70_0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801F04_chchuffy.s")
+void func_80801F04_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (mem[1] == 0) {
+        mem[1] = func_800C4350(0, (f32*)(mem + 0x20), (s16*)D_808023DC_chchuffy);
+    } else {
+        func_800C3058(mem[1], (s32)*(f32*)(mem + 4));
+        func_800C4350(mem[1], (f32*)(mem + 0x20), NULL);
+    }
+}
 
 void func_80801F84_chchuffy(Actor* arg0)
 {
