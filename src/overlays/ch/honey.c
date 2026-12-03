@@ -1,5 +1,22 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x2C];
+    f32 unk2C;
+    f32 unk30;
+    u8 pad34[0x78 - 0x34];
+    u32 pad78_26 : 26;
+    u32 unk78_5 : 1;
+    u32 pad78_0 : 5;
+} ChHoneyLocal;
+
+f32 time_getDelta(void);
+s32 activePlayer_getCurrentHealth();
+s32 activePlayer_getMaxHealth();
+void func_8008FC70(s32);
+s32 rand_iBounded(s32, s32);
+void func_80800870_chhoney(Actor *, s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808000C4_chhoney.s")
@@ -28,7 +45,33 @@ void func_80800634_chhoney(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800870_chhoney.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808008F8_chhoney.s")
+void func_808008F8_chhoney(Actor *arg0, s32 arg1)
+{
+    f32 delta;
+    s32 max;
+    s32 cur;
+    s32 r;
+
+    delta = time_getDelta();
+    arg0->unk58 -= delta;
+    ((ChHoneyLocal *)arg0)->unk30 -= delta;
+    if (arg0->unk58 <= 0.0f)
+    {
+        max = activePlayer_getMaxHealth() + 1;
+        cur = activePlayer_getCurrentHealth();
+        r = rand_iBounded(1, max);
+        if (r == cur)
+        {
+            do
+            {
+                r = rand_iBounded(1, max);
+            } while (r == cur);
+        }
+        func_8008FC70(r);
+        func_80800870_chhoney(arg0, r);
+        arg0->unk58 = ((ChHoneyLocal *)arg0)->unk2C;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808009BC_chhoney.s")
 
