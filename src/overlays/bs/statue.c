@@ -1,4 +1,29 @@
 #include "bs/statue.h"
+#include "ba/anim.h"
+#include "ba/yaw.h"
+
+void func_80800130_bsstatue();
+void func_8080054C_bsstatue();
+s32 bs_getNextState(PlayerState*);
+void baphysics_set_target_horizontal_velocity(PlayerState*, f32);
+s32 func_800CEAA8(s32);
+s32 func_800CEAD0(s32);
+void func_8009E53C(PlayerState*, s32, f32);
+void func_8009E5A4(PlayerState*, s32, s32);
+void func_8009E55C(PlayerState*, s32, f32);
+void baflag_clear(PlayerState*, s32);
+s16 func_8009E6EC(PlayerState*);
+s32 func_80099A58(PlayerState*);
+void func_8009E830(PlayerState*, s32);
+void func_808003B4_bsstatue(PlayerState*);
+void func_808001FC_bsstatue(PlayerState*);
+void func_8008E944(PlayerState*);
+s32 _badialog_entrypoint_4(PlayerState*, s32, s32, s32);
+void func_80800DB8_bsstatue(PlayerState*, s32);
+void func_8009FFD8(PlayerState*, s32, s32, s32, s32);
+void yaw_setVelocityBounded(PlayerState*, f32, f32);
+void func_8009BA9C(PlayerState*, f32*);
+void func_800FC660(s32);
 
 int baanim_isAt(PlayerState *self, f32 timer);
 s32 _badrone_entrypoint_31(PlayerState *self);
@@ -131,7 +156,14 @@ void func_80800790_bsstatue(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808007D4_bsstatue.s")
+void func_808007D4_bsstatue(PlayerState* self)
+{
+    func_80800130_bsstatue(self);
+    func_8080054C_bsstatue(self, 0);
+    if (bs_getNextState(self) == 0xF9) {
+        baphysics_set_target_horizontal_velocity(self, 0.0f);
+    }
+}
 
 void func_8080081C_bsstatue(PlayerState *self)
 {
@@ -147,7 +179,14 @@ s32 bsstatue_entrypoint_3(s32 arg0)
     return D_808015B0_bsstatue[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808009C0_bsstatue.s")
+void func_808009C0_bsstatue(PlayerState* self)
+{
+    func_8009E53C(self, 2, 0.0f);
+    func_8009E5A4(self, 2, 3);
+    func_8009E55C(self, 2, 0.0f);
+    baflag_clear(self, 0x2B);
+    func_80800130_bsstatue(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800A24_bsstatue.s")
 
@@ -191,7 +230,17 @@ s32 bsstatue_entrypoint_5(s32 arg0)
     return D_808015D0_bsstatue[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800D20_bsstatue.s")
+void func_80800D20_bsstatue(PlayerState* self)
+{
+    if (func_8009E6EC(self) == 0x81) {
+        if (func_80099A58(self) == 0x11E8) {
+            self->unk164.word++;
+        }
+        func_8009E830(self, 2);
+    } else {
+        func_808003B4_bsstatue(self);
+    }
+}
 
 void func_80800D84_bsstatue(PlayerState *self)
 {
@@ -208,7 +257,16 @@ void func_80800EAC_bsstatue(s32 arg0)
     func_80800130_bsstatue(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800ED4_bsstatue.s")
+void func_80800ED4_bsstatue(PlayerState* self)
+{
+    func_808001FC_bsstatue(self);
+    func_8008E944(self);
+    if (_badialog_entrypoint_4(self, 0x11E8, 4, 0x51) != 0) {
+        func_80800DB8_bsstatue(self, 1);
+    } else {
+        func_80800DB8_bsstatue(self, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800F3C_bsstatue.s")
 
@@ -222,7 +280,15 @@ void func_80800FCC_bsstatue()
     func_80800130_bsstatue();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800FEC_bsstatue.s")
+void func_80800FEC_bsstatue(PlayerState* self)
+{
+    func_808001FC_bsstatue(self);
+    baanim_playForDuration_onceSmooth(self, 0x1F1, 2.0f);
+    func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 2, BA_PHYSICS_2_NORMAL);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    func_8009BA9C(self, NULL);
+    func_800FC660(0x17);
+}
 
 void func_80801060_bsstatue(PlayerState *self)
 {
@@ -243,7 +309,14 @@ void func_808010B4_bsstatue()
     func_80800130_bsstatue();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808010D4_bsstatue.s")
+void func_808010D4_bsstatue(PlayerState* self)
+{
+    func_808001FC_bsstatue(self);
+    baanim_playForDuration_loopSmooth(self, 0x1EE, 6.5f);
+    func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_3_BOUNDED, 1, BA_PHYSICS_2_NORMAL);
+    yaw_setVelocityBounded(self, 300.0f, 3.5f);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80801144_bsstatue.s")
 
