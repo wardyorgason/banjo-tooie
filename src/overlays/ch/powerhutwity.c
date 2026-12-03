@@ -22,6 +22,9 @@ void func_800BF744(s32, s32);
 s32 flag_getValue(s32);
 s32 _glcutDll_entrypoint_20();
 void _chpowerhut_entrypoint_3(Actor*, s32, s32, s32*);
+void func_80800890_chpowerhutwitchy(Actor*);
+void func_808009FC_chpowerhutwitchy(Actor*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -137,7 +140,36 @@ void func_808005C8_chpowerhutwitchy(Actor* arg0)
     *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x19) = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800610_chpowerhutwitchy.s")
+void func_80800610_chpowerhutwitchy(Actor* arg0)
+{
+    f32 f;
+    s32 state;
+
+    _chpowerhut_entrypoint_1(arg0, &D_80800B14_chpowerhutwitchy);
+    state = arg0->unk70_10;
+    if ((state == 3) || (state == 4))
+    {
+        if (*(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xC) == 2)
+        {
+            func_800BF744(5, 0);
+            func_800BF744(6, 1);
+            *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18) = 1;
+        }
+        if (*(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x19) == 0)
+        {
+            f = *(f32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x14);
+            if (*(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xC) == 4)
+            {
+                func_808009FC_chpowerhutwitchy(arg0);
+            }
+            if (*(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xC) == 3)
+            {
+                *(f32*)((u8*)arg0 + 0x28) = ml_map_f(f, 0.0f, 1.0f, 0.3f, 1.0f);
+                func_80800890_chpowerhutwitchy(arg0);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_8080073C_chpowerhutwitchy.s")
 
