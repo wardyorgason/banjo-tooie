@@ -198,7 +198,16 @@ void func_808000C8_chminisubgame(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800430_chminisubgame.s")
+void func_80800430_chminisubgame(Actor* arg0)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_11(0);
+    if (_susubgame_entrypoint_2(arg0, (u8*)mem + 0x30C) != 0) {
+        _susubgame_entrypoint_4(arg0, (u8*)mem + 0x30C);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800484_chminisubgame.s")
 
