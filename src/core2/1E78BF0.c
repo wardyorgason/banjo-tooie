@@ -114,7 +114,32 @@ void func_8009FC80(PlayerState *self)
     func_800BBCB8(sp24, NULL, 1.0f, 1, &D_80119220);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FD24.s")
+void func_8009FD24(PlayerState *self, s32 arg1)
+{
+    f32 pos[3];
+    f32 yaw;
+    unkStruct800BA198 *p;
+
+    if (!func_80096544(self))
+    {
+        return;
+    }
+    if (arg1)
+    {
+        func_80092C24(self, pos);
+    }
+    else
+    {
+        func_80092C00(self, pos);
+    }
+    pos[1] = player_getWaterHeight(self);
+    yaw = yaw_get(self);
+    p = (unkStruct800BA198 *)_fxsplash_entrypoint_2(pos, 8.0f);
+    func_800BA994(p, -0x8C, (s16)(yaw - 35.0f), 0xC8, -0x78, (s16)(yaw + 35.0f), 0xFA);
+    func_800BA22C((s32)p, 3);
+    func_800BA994(p, -0x64, (s16)(yaw - 35.0f), 0x12C, -0x5A, (s16)(yaw + 35.0f), 0x190);
+    func_800BA22C((s32)p, 2);
+}
 
 void func_8009FE58(PlayerState* arg0)
 {
