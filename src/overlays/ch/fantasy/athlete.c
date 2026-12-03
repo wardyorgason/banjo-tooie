@@ -1,4 +1,7 @@
 #include "common.h"
+#include "gl/cutDll.h"
+
+void func_80800314_chfantasyathlete(void *arg0);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80800000_chfantasyathlete.s")
 
@@ -36,7 +39,11 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802D74_chfantasyathlete.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802DA8_chfantasyathlete.s")
+void func_80802DA8_chfantasyathlete(void *arg0) {
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80800314_chfantasyathlete(arg0);
+    }
+}
 
 extern ActorData D_808031B4_chfantasyathlete;
 ActorData* chfantasyathlete_entrypoint_0()
