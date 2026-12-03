@@ -27,7 +27,14 @@ ActorData* chamazongoldhordeofficial_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E18_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E64_chamazongoldhordeofficial.s")
+extern u32 D_808011D0_chamazongoldhordeofficial[];
+extern u32 D_8080135C_chamazongoldhordeofficial[];
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+
+void func_80800E64_chamazongoldhordeofficial(Actor *arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808011D0_chamazongoldhordeofficial, D_8080135C_chamazongoldhordeofficial);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E94_chamazongoldhordeofficial.s")
 
