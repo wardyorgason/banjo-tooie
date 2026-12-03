@@ -33,7 +33,18 @@ void func_80800268_chdumbwaiterlift(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808002C0_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_8080035C_chdumbwaiterlift.s")
+extern void func_80101870(Actor*, void*);
+
+void func_8080035C_chdumbwaiterlift(Actor* arg0, GraphicsBuffers* arg1)
+{
+    if (func_800EB854() == 3) {
+        if (arg0->unk70_10 == 4) {
+            _gcnewoption_entrypoint_1((OptionState*)actor_getAdditionalMem(arg0, 0), arg1);
+        }
+    } else {
+        func_80101870(arg0, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808003C4_chdumbwaiterlift.s")
 
