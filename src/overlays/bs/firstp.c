@@ -1504,7 +1504,18 @@ s32 bsfirstp_entrypoint_31(s32 arg0)
     return D_8080B580_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808072C8_bsfirstp.s")
+void func_808072C8_bsfirstp(PlayerState* self)
+{
+    s32 val;
+
+    if (func_800A3404(self) && func_800DB9B0()) {
+        val = 0;
+    } else {
+        val = 1;
+    }
+    func_8009337C(self, 1);
+    func_800936E8(self, val);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807328_bsfirstp.s")
 
