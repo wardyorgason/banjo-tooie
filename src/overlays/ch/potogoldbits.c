@@ -59,7 +59,69 @@ void func_8080007C_chpotogoldbits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800188_chpotogoldbits.s")
 
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, void*);
+extern void _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, void*);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern s32 func_80103110(Actor*, u32);
+extern s32 timer_reachedZero_dupe(f32*);
+extern s32 timer_reachedValueInc(f32*, f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern f32 func_80013970(f32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern void func_800FFA88(Unk80132ED0*);
+extern f32 D_80800968_chpotogoldbits;
+extern s32 D_80800978_chpotogoldbits;
+extern void _chpotogoldbits_entrypoint_1(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800618_chpotogoldbits.s")
+#else
+// NONMATCHING: frame 8 bytes large, branch-likely lost, float via .rodata not R_ labels
+s32 func_80800618_chpotogoldbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 b;
+
+    switch (arg1) {
+    case 7:
+        if (arg0->unk70_10 != 4) {
+            *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+            _capod_entrypoint_13(arg0->unk0, 0, 3, 0x810);
+            func_80103110(arg0, 1);
+            *(f32*)&arg0->actorData[7] = 0.3f;
+            func_80101FDC(arg0, 2);
+        }
+        return 1;
+    case 8:
+        if (arg0->unk70_10 == 4) {
+            *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+            _capod_entrypoint_13(arg0->unk0, 0, 5, 0x810);
+            func_80103110(arg0, 1);
+            *(f32*)&arg0->actorData[7] = 0.3f;
+            func_80101FDC(arg0, 5);
+        }
+        return 1;
+    case 0x91:
+        if (arg0->unk70_10 == 7) {
+            func_80103110(arg0, 1);
+            *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+            *(f32*)&arg0->actorData[7] = 0.3f;
+            func_80101FDC(arg0, 8);
+        }
+        return 1;
+    case 0xB:
+        if (arg2 == 3) {
+            b = arg0->unk74_7;
+            func_800CE8D8(0, (f32)b, b);
+            func_800CE928(0, (s32)_chpotogoldbits_entrypoint_1, 0);
+            func_800CE88C(0, 1);
+        }
+        return 3;
+    }
+    return 0;
+}
+#endif
 
 void chpotogoldbits_entrypoint_1(Actor* arg0, s32 arg1)
 {
