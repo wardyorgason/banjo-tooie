@@ -45,7 +45,26 @@ s32 func_8009F354(PlayerState *self)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F3BC.s")
+#else
+// NONMATCHING: D_801253A0 (1/60, this file's late_rodata in the unsplit rodata blob) address gets hoisted out of the loop; regs differ
+extern f32 D_801253A0;
+
+f32 func_8009F3BC(PlayerState *self, f32 y, f32 floor, f32 vel, f32 gravity)
+{
+    f32 t;
+
+    t = 0.0f;
+    while (0.0f < vel || floor < y)
+    {
+        t += D_801253A0;
+        y += vel * D_801253A0;
+        vel += gravity * D_801253A0;
+    }
+    return t;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F440.s")
 
@@ -219,7 +238,22 @@ void func_800A042C(PlayerState *self)
     baroll_applyIdeal(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A046C.s")
+void _bsjig_entrypoint_4(PlayerState *);
+
+void func_800A046C(PlayerState *self)
+{
+    if (baflag_isFalse(self, 7))
+    {
+        return;
+    }
+    if (baflag_isTrue(self, 0xF) && baflag_isFalse(self, 6) && baflag_isFalse(self, 0x14))
+    {
+        baflag_clear(self, 0xF);
+    }
+    baflag_clear(self, 7);
+    _bsjig_entrypoint_4(self);
+    func_800FC660(5);
+}
 
 BanjoStateId func_800A04F4(PlayerState *arg0, BanjoStateId arg1)
 {
