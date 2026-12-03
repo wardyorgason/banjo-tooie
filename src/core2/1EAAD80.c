@@ -12,6 +12,11 @@ extern UNKD_8012B250 D_8012B250;
 extern s16 D_8011AE50[][2];
 extern s16 D_8011AF50[][2];
 
+s32 _glgamedata_entrypoint_3(u8*, s32, s32*, u32*);
+void func_800D1C78(u8*, u32);
+void func_800D1DFC(u8*);
+s32 func_800D1F34(u8*, s32);
+
 //Make the code for inventory_getValue the starting values for the inventory
 void inventory_init()
 {
@@ -244,8 +249,67 @@ s32 func_800D1C70()
     return 0x2A;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAAD80/func_800D1C78.s")
+#else
+// NONMATCHING: register allocation only (same instructions, offsets and constants)
+void func_800D1C78(u8* arg0, u32 arg1)
+{
+    s32 i;
+    s32 count;
 
+    inventory_init();
+    count = arg1 >> 1;
+    if (count >= 0x16)
+    {
+        count = 0x15;
+    }
+    for (i = 0; i < count; i++)
+    {
+        D_8012B250.inventory->unk0[i] = ((s16*)&inventory_getValue)[i * 4] ^ ((arg0[i * 2] << 8) | arg0[i * 2 + 1]);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAAD80/func_800D1DFC.s")
+#else
+// NONMATCHING: register allocation only (base/index/dest in $v0/$a1/$a2, original $a2/$v1/$a1)
+void func_800D1DFC(u8* arg0)
+{
+    s32 i;
 
+    arg0[0] = (((s16*)&inventory_getValue)[0] ^ D_8012B250.inventory->unk0[0]) >> 8;
+    arg0[1] = ((s16*)&inventory_getValue)[0] ^ D_8012B250.inventory->unk0[0];
+    for (i = 1; i < 0x15; i++)
+    {
+        arg0[i * 2] = (((s16*)&inventory_getValue)[i * 4] ^ D_8012B250.inventory->unk0[i]) >> 8;
+        arg0[i * 2 + 1] = ((s16*)&inventory_getValue)[i * 4] ^ D_8012B250.inventory->unk0[i];
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAAD80/func_800D1F34.s")
+#else
+// NONMATCHING: index kept in $a0, original keeps it in $a1
+s32 func_800D1F34(u8* arg0, s32 arg1)
+{
+    s32 off;
+    u32 len;
+    u8* p;
+
+    if (_glgamedata_entrypoint_3(arg0, 4, &off, &len) != 0)
+    {
+        arg1 -= 0x40;
+        if (arg1 > (s32)(len >> 1))
+        {
+            return -1;
+        }
+        p = arg0 + off + arg1 * 2;
+        return (p[0] << 8) | p[1];
+    }
+    return -1;
+}
+#endif
+
