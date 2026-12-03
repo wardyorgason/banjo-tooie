@@ -40,7 +40,7 @@ void func_800FCB9C(s32, s32, s32, f32, s32*);
 void func_800174C0(u8, s32);
 void func_80017244(void);
 void func_80016E7C(void);
-s32 func_800FC3D8(s32, s32, s32, s32);
+s32 func_800FC3D8(s32, s32, s32, f32);
 extern u8 D_80123E40;
 s32 func_800FE7A8(s32);
 void func_800FCB00(s32, s32, s32, s32);
@@ -175,11 +175,61 @@ void func_800FB908(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB968.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FBEC8.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, register choice and order only
+void func_800FBEC8(Struct800FB5F8* arg0, s32* arg1, s32* arg2) {
+    s32 best;
+    s32 best2;
+    s32 i;
+    s32 cap;
+    s32* e;
+
+    cap = freelist_capacity(arg0->unk38);
+    best = 0x7FFF;
+    best2 = 0x40000000;
+    for (i = 1; i < cap; i++) {
+        if (freelist_is_element_alive(arg0->unk38, i)) {
+            e = freelist_at(arg0->unk38, i);
+            if (e[0] < best) {
+                best = e[0];
+                best2 = e[1];
+            } else if (e[0] == best) {
+                if (e[1] < best2) {
+                    best = e[0];
+                    best2 = e[1];
+                }
+            }
+        }
+    }
+    *arg1 = best;
+    *arg2 = best2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FBF9C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC124.s")
+#else
+// NONMATCHING: the a1 argument move comes after the a0 %lo addiu (instruction order only)
+void func_800FC124(u32 arg0) {
+    s32 v;
+
+    if (arg0 == D_80135988) {
+        return;
+    }
+    func_800FB6E0((Struct800FB5F8*)&D_80135960, 0);
+    func_800172D4(5, arg0);
+    D_80135988 = arg0;
+    v = func_80017764(arg0);
+    D_80135980 = v;
+    D_8013598A = 0;
+    D_80135964 = 0.0f;
+    func_800FB6C0((s32)&D_80135960, v);
+}
+#endif
 
 void func_800FC1A8()
 {
@@ -226,7 +276,38 @@ void func_800FC348(u32 arg0, u32 arg1, u32 arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC3D8.s")
+#else
+// NONMATCHING: scratch registers swapped (v0/v1) and branch-likely vs plain
+s32 func_800FC3D8(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+    s32 v;
+    s32 ret;
+
+    if (arg3 == 0.0f) {
+        return 0x7FFF;
+    }
+    if (arg2 == -1) {
+        arg2 = func_80017764(arg0);
+    }
+    if (arg1 == arg2) {
+        return 1;
+    }
+    if (arg3 == 0.0f) {
+        ret = arg1 - arg2;
+    } else {
+        v = (s32)((f32)(arg1 - arg2) / (arg3 * 30.0f) + 1.0f);
+        if (v < 0) {
+            v = -v;
+        }
+        if (v == 0) {
+            v = 1;
+        }
+        ret = v;
+    }
+    return ret;
+}
+#endif
 
 s32 func_800FC4B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Struct800FB5F8* p;
@@ -259,7 +340,30 @@ void func_800FC688(s32 arg0, s32 arg1) {
     func_800FC508(arg0, 1, 1, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC6B0.s")
+#else
+// NONMATCHING: order of `move a1,v0` / `sw v0,32(s0)` / `move a0,s0` differs
+void func_800FC6B0(u32 arg0) {
+    Struct800FB5F8* p;
+    s32 v;
+
+    p = func_800FB5F8(arg0);
+    if (p != NULL) {
+        if (p->unk28 < 0) {
+            func_800FB6E0(p, 0);
+            p->unk2A = 0;
+            p->unk28 = arg0;
+            p->unk4 = 0.0f;
+            func_800172D4(p - D_801357D0, arg0);
+            v = func_80017764(arg0);
+            p->unk20 = v;
+            func_800FB6C0((s32)p, v);
+        }
+        func_800FB540((unkStruct800FB540*)p);
+    }
+}
+#endif
 
 void func_800FC74C(u32 arg0) {
     Struct800FB5F8* p;
