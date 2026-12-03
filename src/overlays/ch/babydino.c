@@ -10,13 +10,45 @@
 #include "su/baddiedialog.h"
 
 void _capod_entrypoint_22(void);
+s32 func_80105494(Actor*);
+void func_80105A9C(Actor*, f32);
 
 extern ActorData D_80800770_chbabydino;
 ActorData* chbabydino_entrypoint_0()
 {
     return &D_80800770_chbabydino;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_8080000C_chbabydino.s")
+void func_8080000C_chbabydino(Actor* arg0) {
+    MapId map = map_getCurrent();
+
+    if (func_80105494(arg0)) {
+        func_80105A9C(arg0, 500.0f);
+    }
+    switch (map) {
+        case MAP_EA_WW_CAVE_OF_HORRORS:
+            if (flag_getValue(0x98)) {
+                arg0->unk64_20 = 1;
+            }
+            if (flag_getValue(0x8A) || flag_getValue(0x588)) {
+                actor_mark_delete(arg0);
+            } else {
+                func_80102424(arg0, 2);
+            }
+            break;
+        case MAP_EC_WW_TRAIN_STATION:
+            if (_glcutDll_entrypoint_19(0x1F) == 0) {
+                actor_mark_delete(arg0);
+            }
+            break;
+        case MAP_121_INSIDE_CHUFFY_WAGON:
+            if (flag_getValue(0x588)) {
+                func_80102424(arg0, 5);
+            } else {
+                actor_mark_delete(arg0);
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_8080011C_chbabydino.s")
 
