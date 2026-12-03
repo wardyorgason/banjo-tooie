@@ -168,4 +168,28 @@ void suexpressmorph_entrypoint_4(SuExpressMorph *arg0, s32 arg1) {
     arg0->unk6 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_5.s")
+#else
+// NONMATCHING: register allocation only (table base in a3 / d in a1 vs a1 / temps)
+void suexpressmorph_entrypoint_5(SuExpressMorph *arg0, s16 arg1) {
+    SuExpressMorphData *d;
+    f32 *val;
+    f32 *tgt;
+    s32 i;
+
+    suexpressmorph_entrypoint_3(arg0, arg1);
+    tgt = arg0->unk8;
+    d = &D_80801320_suexpressmorph[arg0->unk2];
+    arg0->unk5 = 0;
+    arg0->unk6 = 1;
+    val = d->unk7 + arg0->unk8;
+    for (i = 0; i < d->unk7; i++) {
+        *tgt = 0.0f;
+        *val = 0.0f;
+        tgt++;
+        val++;
+        d = &D_80801320_suexpressmorph[arg0->unk2];
+    }
+}
+#endif
