@@ -750,7 +750,24 @@ u8* func_808027A8_bsfirstp(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_4.s")
+typedef struct {
+    u8 a;
+    u8 b;
+} FirstpBytePair;
+
+void _badeathmatch_entrypoint_10(PlayerState*, s32, s32, s32);
+
+void bsfirstp_entrypoint_4(PlayerState* self, s32 arg1)
+{
+    s32 i;
+
+    for (i = 1; i < 8; i++)
+    {
+        _badeathmatch_entrypoint_10(self, i,
+            ((FirstpBytePair (*)[7])D_8080AC94_bsfirstp)[arg1][i - 1].a,
+            ((FirstpBytePair (*)[7])D_8080AC94_bsfirstp)[arg1][i - 1].b);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_5.s")
