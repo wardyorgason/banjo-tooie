@@ -86,7 +86,22 @@ void func_80800E30_chjollyroger(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800E6C_chjollyroger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800F3C_chjollyroger.s")
+void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
+
+void func_80800F3C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[4]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x10, arg2);
+    case 2:
+    case 3:
+        arg0->actorData[4] = 1;
+    case 1:
+        _capod_entrypoint_6(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800FBC_chjollyroger.s")
 
