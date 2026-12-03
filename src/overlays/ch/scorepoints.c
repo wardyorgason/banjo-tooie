@@ -9,18 +9,79 @@ typedef struct {
 extern void _chbaddiesetup_entrypoint_6(s32*, s32, s32, s32, s32, s32, s32);
 extern void _chscorepoints_entrypoint_1(void);
 
+extern void string_setNull(char*);
+extern void string_IToA(char*, s32);
+extern s32 string_length(char*);
+extern u32* func_80100074(Actor*, u32, u32);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void rare_memcpy(void*, void*, int);
+extern void func_800FC660(s32);
+
 extern ActorData D_808003C0_chscorepoints;
 ActorData* chscorepoints_entrypoint_0()
 {
     return &D_808003C0_chscorepoints;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/func_8080000C_chscorepoints.s")
+
+typedef struct {
+    u8 pad0[0x28];
+    s32 unk28;
+    s32 unk2C;
+    u8 pad30[0x20];
+    s32 unk50;
+    s32 unk54;
+    f32 unk58;
+} ScorePointsActor;
+
+void func_8080000C_chscorepoints(ScorePointsActor* a)
+{
+    char sp28[0x20];
+    s32 len;
+
+    string_setNull(sp28);
+    string_IToA(sp28, a->unk28);
+    len = string_length(sp28);
+    func_80100074((Actor*)a, 0, len + 1);
+    rare_memcpy(actor_getAdditionalMem((Actor*)a, 0), sp28, len + 1);
+    a->unk58 = 0.8f;
+    if (a->unk2C & 1)
+    {
+        if (a->unk28 < 0)
+        {
+            func_800FC660(0xF);
+        }
+        else
+        {
+            func_800FC660(0xE);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/func_808000BC_chscorepoints.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/func_8080019C_chscorepoints.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/chscorepoints_entrypoint_1.s")
+#else
+// NONMATCHING: after the func_80108474 call, the two stores sw a0,84(v0) / sw t9,40(v0) are emitted in the other order
+extern s32 func_800D3DA4(s32);
+extern Actor* func_80108474(u32, f32*, s32);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+
+void chscorepoints_entrypoint_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    f32 sp1C[3];
+    ScorePointsActor* temp_v0;
+
+    ml_vec3f_assign_value(sp1C, arg2, arg3, arg4);
+    temp_v0 = (ScorePointsActor*)func_80108474(0x14E, sp1C, 0);
+    temp_v0->unk54 = arg1;
+    temp_v0->unk28 = arg0;
+    temp_v0->unk2C = arg5;
+    temp_v0->unk50 = func_800D3DA4(arg1) + 0xC29;
+}
+#endif
 
 void chscorepoints_entrypoint_2(s32 arg0, s32 arg1, ScorePointsVecF* arg2, s32 arg3)
 {
