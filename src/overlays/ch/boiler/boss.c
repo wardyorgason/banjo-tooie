@@ -79,6 +79,13 @@ extern s32 _plcamera_entrypoint_9(u32, f32[3], f32);
 extern s32 func_800F5EF8(s32);
 extern void* func_80110014(s32);
 extern void func_80116088(void*, f32*);
+extern void _capod_entrypoint_7(s32, s32);
+extern void _capod_entrypoint_8(s32);
+extern void _gcdialogcamera_entrypoint_3(f32*, f32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern void _gcdialogcamera_entrypoint_5(f32*);
+extern void _gcdialogcamera_entrypoint_8(void);
+extern f32 D_80802AA0_chboilerboss[];
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -446,7 +453,28 @@ void func_808026F0_chboilerboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802730_chboilerboss.s")
+void func_80802730_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (*(u8*)(p + 0x59)) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x14, 0);
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_8(1);
+        *(u8*)(p + 0x59) = 2;
+        _gcdialogcamera_entrypoint_3(D_80802AA0_chboilerboss, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        /* fallthrough */
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_808027E4_chboilerboss(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
 {
