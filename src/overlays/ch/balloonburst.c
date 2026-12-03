@@ -6,6 +6,7 @@
 #include "core2/1EB3750.h"
 #include "core2/1EDB4D0.h"
 #include "su/subgame.h"
+#include "core2/1EA78C0.h"
 
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _sumultiscore_entrypoint_3(void*);
@@ -61,7 +62,17 @@ void func_80800024_chballoonburst(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800790_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808008F0_chballoonburst.s")
+void func_808008F0_chballoonburst(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    if (func_800CEAA8(arg0->unk6C_0)) {
+        func_800CE88C(arg0->unk6C_0, 0);
+    }
+    if (_susubgame_entrypoint_2(arg0, mem + 0x18)) {
+        _susubgame_entrypoint_4(arg0, mem + 0x18);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800970_chballoonburst.s")
 
