@@ -46,13 +46,15 @@ void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
 s32 func_8010B990(Actor *, s32);
 s32 func_800E1610(s32, f32, f32, f32 *);
 void func_80018820(s32, f32, f32);
-s32 func_8010CEF8(f32 *, s32);
+s32 func_8010CEF8(Actor *, s32);
 void func_80090494(s32, s32);
 s32 func_800BFA1C(f32 *);
 void func_800F7A7C(s32, s32, s32, s32, f32 *);
 s32 func_80107070(Actor *, s32);
 void actor_mark_delete(Actor *);
 u32 character_getActiveIndex(void);
+void func_808003F0_chtntbox(Actor *, f32 *);
+void func_80800824_chtntbox(f32 *, f32);
 
 extern s32 D_80800A80_chtntbox[];
 extern s32 D_80800A3C_chtntbox[];
@@ -110,7 +112,27 @@ void func_80800044_chtntbox(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_8080015C_chtntbox.s")
+void func_8080015C_chtntbox(Actor *arg0, s32 arg1)
+{
+    f32 sp34[3];
+
+    ml_vec3f_copy(sp34, arg0->position);
+    sp34[1] += 80.0f;
+    func_800BBCB8(sp34, 0, arg0->scale * 1.2f, 4, D_808008D0_chtntbox);
+    func_800BBCB8(sp34, sp34, arg0->scale * 1.2f, 0x10, D_808008F4_chtntbox);
+    func_800BBCB8(sp34, sp34, arg0->scale, 0xA, D_80800A18_chtntbox);
+    func_808003F0_chtntbox(arg0, sp34);
+    func_80800824_chtntbox(sp34, 1.2f);
+    _subaddieaudioquick_entrypoint_2(arg0, sp34, D_80800938_chtntbox);
+    func_800E1610(0, 20.0f, 0.9f, sp34);
+    func_80018820(0, 2.0f, 0.25f);
+    if (func_8010CEF8(arg0, (s32)(arg0->scale * 300.0f))) {
+        func_800F7A7C(character_getActiveIndex(), -1, 2, 5, arg0->position);
+    }
+    if (!func_80107070(arg0, 3)) {
+        actor_mark_delete(arg0);
+    }
+}
 
 void func_8080015C_chtntbox(Actor *, s32);
 void func_808004F8_chtntbox(Actor *);
