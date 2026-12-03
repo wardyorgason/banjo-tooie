@@ -2,6 +2,24 @@
 
 extern void *func_800B42A0(void *arg0, s16 *arg1);
 
+extern void *heap_alloc(s32 size);
+extern void heap_free(void *mem);
+extern void *heap_realloc(void *mem, s32 size);
+extern void func_800B422C(void **arg0, s16 *arg1);
+extern void func_800B4290(s16 *arg0);
+extern void func_800B42DC(void *arg0);
+extern void *func_800B42FC(s32 arg0, s32 arg1);
+extern s32 func_800B4134(void **arg0, void *arg1);
+extern void func_800B4354(void **arg0);
+extern s16 func_800B4374(void *arg0);
+
+extern void func_808000AC_gcboundDll(void *arg0, s32 *arg1, s32 *arg2);
+extern void *func_80800280_gcboundDll(s32 *arg0, u8 **arg1, s32 arg2);
+extern void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2);
+extern void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3);
+extern void func_80800D40_gcboundDll(void *arg0);
+extern void func_80800EBC_gcboundDll(void *arg0, void *arg1);
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -29,15 +47,70 @@ void gcboundDll_entrypoint_0(BoundDll *arg0)
     arg0->unkE0 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_1.s")
+void gcboundDll_entrypoint_1(BoundDll *arg0)
+{
+    arg0->unk4 = (s32)heap_alloc(0);
+    arg0->unkC = (s32)heap_alloc(0);
+    arg0->unk14 = (s32)heap_alloc(0);
+    arg0->unkE0 = (s32)func_800B42FC(0x18, 0xA);
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808000AC_gcboundDll.s")
+#else
+// NONMATCHING: register allocation only (array base in a3 in the original, v1 in mine)
+void func_808000AC_gcboundDll(void *arg0, s32 *arg1, s32 *arg2)
+{
+    u8 *p;
+    u8 *end;
+    s32 n;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_2.s")
+    n = *arg2;
+    if (n == 0) {
+        return;
+    }
+    end = (u8 *)(n + *arg1 * 0x1C);
+    for (p = (u8 *)n; p < end; p += 0x1C) {
+        func_800B422C((void **)((u8 *)arg0 + 0xE0), (s16 *)(p + 0x18));
+    }
+    heap_free((void *)*arg2);
+    *arg2 = 0;
+    *arg1 = 0;
+}
+#endif
+
+void gcboundDll_entrypoint_2(BoundDll *arg0)
+{
+    func_808000AC_gcboundDll(arg0, (s32 *)arg0, &arg0->unk4);
+    func_808000AC_gcboundDll(arg0, &arg0->unk8, &arg0->unkC);
+    func_808000AC_gcboundDll(arg0, &arg0->unk10, &arg0->unk14);
+    func_800B42DC((void *)arg0->unkE0);
+    arg0->unkE0 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808001A8_gcboundDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800280_gcboundDll.s")
+#else
+// NONMATCHING: register allocation and scheduling only (t8/t9 vs t6/t7 around the ori/sb and the arg2 reload)
+void *func_80800280_gcboundDll(s32 *arg0, u8 **arg1, s32 arg2)
+{
+    u8 *e;
+    u32 v;
+
+    *arg0 = *arg0 + 1;
+    *arg1 = heap_realloc(*arg1, *arg0 * 0x1C);
+    e = *arg1 + *arg0 * 0x1C - 0x1C;
+    v = *(u32 *)e;
+    *(u32 *)e = (v >> 9 << 9) ^ v;
+    e[3] = 0;
+    e[2] = e[2] | 1;
+    *(s32 *)(e + 0x14) = arg2;
+    func_800B4290((s16 *)(e + 0x18));
+    return e;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_3.s")
 
@@ -91,7 +164,16 @@ void func_80800700_gcboundDll()
     func_80800654_gcboundDll();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800720_gcboundDll.s")
+void func_80800720_gcboundDll(void *arg0, s32 arg1, u8 *arg2)
+{
+    u8 *end;
+    u8 *p;
+
+    end = arg2 + arg1 * 0x1C;
+    for (p = arg2; p < end; p += 0x1C) {
+        func_80800EBC_gcboundDll(arg0, p);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_6.s")
 
@@ -106,11 +188,87 @@ void gcboundDll_entrypoint_7(void *arg0)
     func_80800F6C_gcboundDll(arg0, (u8 *)arg0 + 0x10, (u8 *)arg0 + 0x14);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800CA8_gcboundDll.s")
+#else
+// NONMATCHING: register allocation only (a1 vs t0 for the loop pointer) and two branch-likely forms
+void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3)
+{
+    u8 *ret;
+    s32 v;
+    u8 *end;
+    u8 *p;
 
+    ret = NULL;
+    if (arg1 == NULL || arg2 == *arg3) {
+        return NULL;
+    }
+    end = arg1 + arg0 * 0x1C;
+    for (p = arg1; p < end; p += 0x1C) {
+        v = *(s16 *)(p + 0x18);
+        if (v < arg2) {
+            continue;
+        }
+        if (*arg3 == 0 || v < *arg3) {
+            *arg3 = v;
+            ret = p;
+        }
+        if (arg2 == *(s16 *)(p + 0x18)) {
+            return p;
+        }
+    }
+    return ret;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800D40_gcboundDll.s")
+#else
+// NONMATCHING: frame 8 bytes too large (sp-64 vs sp-56), two instruction orders and bnezl vs bnez
+void func_80800D40_gcboundDll(void *arg0v)
+{
+    BoundDll *arg0;
+    u8 *p;
+    u8 *r;
+    s32 n;
+    s32 best;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_8.s")
+    arg0 = (BoundDll *)arg0v;
+    n = func_800B4374((void *)arg0->unkE0);
+    if (n != 0) {
+        best = 0;
+        do {
+            p = NULL;
+            r = func_80800CA8_gcboundDll(arg0->unk0, (u8 *)arg0->unk4, n, &best);
+            if (r != NULL) {
+                p = r;
+            }
+            r = func_80800CA8_gcboundDll(arg0->unk8, (u8 *)arg0->unkC, n, &best);
+            if (r != NULL) {
+                p = r;
+            }
+            r = func_80800CA8_gcboundDll(arg0->unk10, (u8 *)arg0->unk14, n, &best);
+            if (r != NULL) {
+                p = r;
+            }
+            if (p != NULL) {
+                func_800B4134((void **)&arg0->unkE0, p + 0x18);
+                n = best + 1;
+            }
+            best = 0;
+        } while (p != NULL);
+    }
+    func_800B4354((void **)&arg0->unkE0);
+}
+#endif
+
+void gcboundDll_entrypoint_8(BoundDll *arg0)
+{
+    func_808008D8_gcboundDll(arg0, arg0->unk0, arg0->unk4);
+    func_808008D8_gcboundDll(arg0, arg0->unk8, arg0->unkC);
+    func_808008D8_gcboundDll(arg0, arg0->unk10, arg0->unk14);
+    func_80800D40_gcboundDll(arg0);
+}
 
 void func_80800E6C_gcboundDll(void *arg0, void *arg1)
 {
@@ -121,7 +279,31 @@ void func_80800E6C_gcboundDll(void *arg0, void *arg1)
     rare_memcpy(arg1, sp, 0x18);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800EBC_gcboundDll.s")
+#else
+// NONMATCHING: frame 8 bytes too small (sp-32 vs sp-40), stack slot offsets and some registers
+void func_80800EBC_gcboundDll(void *arg0, void *arg1)
+{
+    s32 count;
+    s32 base;
+    u8 *end;
+    u8 *p;
+
+    count = 0;
+    base = (s32)func_80800630_gcboundDll(arg0, arg1);
+    end = (u8 *)func_80800654_gcboundDll(arg0, arg1) - 0x18;
+    p = end;
+    while (p >= (u8 *)base && (s32)(*(u32 *)(p + 0x14) << 11) < 0) {
+        count++;
+        p -= 0x18;
+    }
+    *(u8 *)((u8 *)arg1 + 3) = count;
+    count = (*(s16 *)((u8 *)arg1 + 0x1A) - count) & 0x7FFFFF;
+    count = ((count ^ (*(u32 *)arg1 >> 9)) << 9) ^ *(u32 *)arg1;
+    *(u32 *)arg1 = count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800F6C_gcboundDll.s")
 
@@ -138,9 +320,23 @@ s32 func_8080132C_gcboundDll(s32 arg0)
     return 7;
 }
 
-extern void func_80801370_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
+extern void *func_80801370_gcboundDll(s32 arg0, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801370_gcboundDll.s")
+void *func_80801370_gcboundDll(s32 arg0, u8 *arg1, u8 *arg2, s32 arg3, s32 arg4)
+{
+    u8 *end;
+
+    end = arg1 + arg0 * 0x1C;
+    if (arg2 == NULL) {
+        arg2 = arg1 - 0x1C;
+    }
+    for (arg2 += 0x1C; arg2 < end; arg2 += 0x1C) {
+        if (arg3 == *(s32 *)(arg2 + 0x14) || arg4 != 0) {
+            return arg2;
+        }
+    }
+    return NULL;
+}
 
 void func_808013D4_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3)
 {
