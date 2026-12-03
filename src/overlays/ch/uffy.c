@@ -2,6 +2,9 @@
 #include "core2/1EC8070.h"
 
 extern ActorData D_80802434_chchuffy;
+extern s32 D_808025A0_chchuffy;
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void* actor_getAdditionalMem(Actor*, u32);
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -56,7 +59,11 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801C78_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801CF8_chchuffy.s")
+void func_80801CF8_chchuffy(Actor* arg0, s32 arg1)
+{
+    void* mem = actor_getAdditionalMem(arg0, 0);
+    func_800BBCB8((f32*)((u8*)mem + 0x2C), NULL, 1.0f, arg1, &D_808025A0_chchuffy);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801D3C_chchuffy.s")
 
