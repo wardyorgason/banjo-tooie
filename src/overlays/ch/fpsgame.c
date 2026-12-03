@@ -154,7 +154,27 @@ void func_80801758_chfpsgame(Actor* arg0)
     _sumultiscore_entrypoint_6((u8*)actor_getAdditionalMem(arg0, 0) + 0x14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801780_chfpsgame.s")
+s32 func_800EB854(void);
+void _sumultiscore_entrypoint_12(void*, s32, s32);
+void _scradar_entrypoint_0(void);
+void _scradar_entrypoint_1(s32);
+void func_80801B30_chfpsgame(Actor*, s32);
+void func_80801780_chfpsgame(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (func_800EB854()) {
+        case 3:
+            _sumultiscore_entrypoint_12(mem + 0x14, arg1, 1);
+            _scradar_entrypoint_0();
+            _scradar_entrypoint_1(arg1);
+            break;
+        case 4:
+            func_80801B30_chfpsgame(arg0, arg1);
+            _sumultiscore_entrypoint_12(mem + 0x14, arg1, 2);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801814_chfpsgame.s")
 
