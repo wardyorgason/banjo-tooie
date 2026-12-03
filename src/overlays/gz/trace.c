@@ -40,7 +40,66 @@ s32 func_808000B8_gztrace(char *str) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_80800290_gztrace.s")
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u8 unkE;
+    u8 padF[0x2C - 0xF];
+    s16 unk2C;
+    u8 pad2E[0x34 - 0x2E];
+    s32 unk34;
+    s32 unk38[1];
+} GzTraceHdr;
+
+typedef struct {
+    s32 unk0;
+    GzTraceHdr *unk4;
+    s32 *unk8;
+    s32 unkC;
+    u32 unk10;
+    u32 unk14;
+    s32 *unk18;
+    s32 *unk1C;
+    u32 unk20;
+    u32 unk24;
+    u32 unk28;
+    u32 unk2C;
+    u32 unk30;
+} GzTraceInfo;
+
+extern GzTraceInfo B_80800A70_gztrace;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808003D0_gztrace.s")
+#else
+// NONMATCHING: register allocation only (base in v0 instead of v1, mask in v1 instead of a1)
+void func_808003D0_gztrace(GzTraceHdr *arg0) {
+    GzTraceInfo *info = &B_80800A70_gztrace;
+
+    info->unk0 = arg0->unk2C;
+    info->unkC = arg0->unk8;
+    info->unk4 = arg0;
+    info->unk18 = &arg0->unk34;
+    info->unk8 = arg0->unk38;
+    info->unk1C = &arg0->unk38[arg0->unk8];
+    info->unk10 = ((u32)info->unk1C + arg0->unkE + 3) & ~3;
+    info->unk14 = arg0->unkA * 2 + info->unk10;
+    info->unk14 += 3;
+    info->unk14 &= ~3;
+    info->unk20 = arg0->unkC * 4 + info->unk14;
+    info->unk20 += 0xF;
+    info->unk20 &= ~0xF;
+    info->unk24 = arg0->unk0 * 16 + info->unk20;
+    info->unk28 = arg0->unk2 * 16 + info->unk24;
+    info->unk2C = arg0->unk4 * 16 + info->unk28;
+    info->unk30 = arg0->unk6 * 16 + info->unk2C;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808004B0_gztrace.s")
 
