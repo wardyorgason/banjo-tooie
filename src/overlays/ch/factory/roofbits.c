@@ -6,6 +6,8 @@
 #include "ch/switch.h"
 #include "ch/doormake.h"
 #include "gl/cutDll.h"
+#include "core2/1EE1510.h"
+#include "su/baddiefind.h"
 
 s32 func_808001C0_chfactoryroofbits(s32, void*, f32*, f32*);
 extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
@@ -98,7 +100,33 @@ void func_808006E8_chfactoryroofbits(s32 arg0)
     _chswitch_entrypoint_7(arg0,FLAG3_A08_UNK);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800708_chfactoryroofbits.s")
+typedef struct
+{
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+} V3;
+
+extern V3 D_80800A98_chfactoryroofbits;
+s32 func_80800708_chfactoryroofbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    V3 sp1C;
+
+    switch (arg1)
+    {
+    case 0x3D:
+        sp1C = D_80800A98_chfactoryroofbits;
+        func_80108528(0x3F3, (f32*)&sp1C, 0x10E, &arg0);
+        break;
+    case 0x95:
+        if (_subaddiefind_entrypoint_2(0x3F3, 0) == NULL)
+        {
+            func_80108B04(arg0, 0);
+        }
+        break;
+    }
+    return _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
 
 extern ActorData D_80800AA4_chfactoryroofbits;
 ActorData* chfactoryroofbits_entrypoint_3()
