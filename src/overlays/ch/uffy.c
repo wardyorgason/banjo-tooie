@@ -13,6 +13,25 @@ typedef struct {
 } Uffy8080247C;
 extern Uffy8080247C D_8080247C_chchuffy[];
 extern s32 func_80800110_chchuffy(s32);
+extern void func_8080000C_chchuffy(s32);
+extern void func_808001DC_chchuffy(void);
+extern s32 func_80800264_chchuffy(void);
+extern void func_80800410_chchuffy(Actor*, s32);
+extern void func_808017D4_chchuffy(Actor*, s32);
+extern s32 func_808018F8_chchuffy(Actor*);
+extern s32 flag_getValue(s32);
+extern void flag_setValueTrue(s32);
+extern void flag_setValueFalse(s32);
+extern s32 map_getCurrent(void);
+extern s32 func_800C2FDC(u8);
+extern void func_800C3058(u8, s32);
+extern u8 func_800C4350(u8, f32*, s16*);
+extern void _sumumbofx_entrypoint_1(void*, s32);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern void actor_mark_delete(Actor*);
+extern s32 D_808023DC_chchuffy[];
+extern s16 D_8080247E_chchuffy[];
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
@@ -54,7 +73,21 @@ void func_80800398_chchuffy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800410_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800524_chchuffy.s")
+void func_80800524_chchuffy(Actor* arg0)
+{
+    void* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s32*)((u8*)mem + 0x2A8) = 0x9DD;
+    for (i = 0; i < 10; i++) {
+        func_80800410_chchuffy(arg0, i);
+    }
+    {
+        u8* p = (u8*)arg0->unk0->unk0;
+        *(u8*)(p + 0xA) = (*(u8*)(p + 0xA) & 0xFF07) | 0x18;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080059C_chchuffy.s")
 
