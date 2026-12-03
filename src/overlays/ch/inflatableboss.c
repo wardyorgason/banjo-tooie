@@ -148,9 +148,31 @@ void func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802264_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808023B0_chinflatableboss.s")
+f32 func_808023B0_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 r;
+    s32 i;
 
-f32 func_808023B0_chinflatableboss(Actor *arg0);
+    mem = actor_getAdditionalMem(arg0, 0);
+    r = 1.4f;
+    for (i = 0; i < 12; i += 4) {
+        if (mem[0x487 + i] == 2) {
+            r *= 0.85f;
+        }
+        if (mem[0x488 + i] == 2) {
+            r *= 0.85f;
+        }
+        if (mem[0x489 + i] == 2) {
+            r *= 0.85f;
+        }
+        if (mem[0x48A + i] == 2) {
+            r *= 0.85f;
+        }
+    }
+    return r;
+}
+
 f32 func_80101F24(Actor *);
 void func_80102FDC(Actor *, f32);
 
