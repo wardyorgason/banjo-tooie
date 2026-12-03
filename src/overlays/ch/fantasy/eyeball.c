@@ -5,7 +5,7 @@ extern void func_800F82D4(s32, s32);
 extern void _subaddieDll_entrypoint_4(Actor*, u32);
 extern s32 func_800F7B9C(s32, u32);
 extern void func_800A50B0(s32);
-extern s32 func_8010C754();
+extern s32 func_8010C754(Actor*);
 extern s32 func_8010D248();
 extern void func_80800950_chfantasyeyeball();
 extern void _subaddielink_entrypoint_5();
@@ -170,7 +170,16 @@ void func_80801740_chfantasyeyeball(Actor* arg0, f32* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808017B4_chfantasyeyeball.s")
+s32 func_808017B4_chfantasyeyeball(Actor* arg0)
+{
+    f32 f;
+
+    f = func_8010C754(arg0);
+    if ((5000.0f < f) || (f < 500.0f)) {
+        return 0;
+    }
+    return func_8010D248();
+}
 
 extern ActorData D_80801F28_chfantasyeyeball;
 ActorData* chfantasyeyeball_entrypoint_0()
