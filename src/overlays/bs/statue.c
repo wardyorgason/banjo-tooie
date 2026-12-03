@@ -57,7 +57,14 @@ extern s32 D_80801610_bsstatue[];
 s32 func_800CEA84(s32);
 void func_808000C0_bsstatue(PlayerState *self, f32 arg1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800000_bsstatue.s")
+void func_80800000_bsstatue(PlayerState* self, s32 arg1)
+{
+    s32 v = func_800CEAA8(2);
+
+    if ((v && !arg1) || (!v && arg1)) {
+        func_800CE88C(2, arg1);
+    }
+}
 
 f32 func_80800050_bsstatue(PlayerState *self)
 {

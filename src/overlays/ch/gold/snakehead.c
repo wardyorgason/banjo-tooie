@@ -38,7 +38,45 @@ ActorData* chgoldsnakehead_entrypoint_2()
 {
     return &D_80800598_chgoldsnakehead;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800024_chgoldsnakehead.s")
+void func_80800024_chgoldsnakehead(Actor* arg0)
+{
+    Actor* other;
+    f32 sp28[3];
+    s32 sp20[2];
+
+    other = (Actor*)_gccubesearch_entrypoint_1(0x1EA, arg0->position);
+    if (flag_getValue(0x18B))
+    {
+        actor_mark_delete(arg0);
+        return;
+    }
+    _gspropctrl_entrypoint_11((Prop*)other, sp28);
+    if (sp28[2] <= arg0->position[2])
+    {
+        other = _subaddiefind_entrypoint_2(0x10D, (s32)sp20);
+        while (other != NULL)
+        {
+            if (other->unk74_7 == arg0->unk74_7 && other != arg0)
+            {
+                break;
+            }
+            other = _subaddiefind_entrypoint_3(0x10D, sp20);
+        }
+        arg0->position[0] = other->position[0];
+        arg0->position[1] = other->position[1];
+        arg0->position[2] = sp28[2] + sp28[2] - other->position[2];
+    }
+    if ((s32)arg0->unk74_7 >= 0x33)
+    {
+        arg0->unk0->unk28_13 = 1;
+    }
+    else
+    {
+        arg0->unk0->unk28_13 = 0;
+    }
+    func_80103014(arg0);
+    flag_setMultipleValue(6, 0, 3);
+}
 
 extern s32 D_808004F0_chgoldsnakehead[];
 

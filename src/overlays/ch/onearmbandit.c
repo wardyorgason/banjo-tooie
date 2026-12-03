@@ -36,7 +36,20 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080063C_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800680_chonearmbandit.s")
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80801354_chonearmbandit;
+
+void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
+    func_80102424(arg0, arg1);
+    if (arg1 == 5) {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801354_chonearmbandit);
+        if (arg0->unk64_29) {
+            arg0->unk58 = 0.36f;
+        } else {
+            arg0->unk58 = 1.2f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808006F8_chonearmbandit.s")
 
@@ -52,11 +65,60 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800E78_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800EBC_chonearmbandit.s")
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero_dupe(f32*);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern s32 func_8001210C(s32);
+extern s32 actor_disableCollision(Actor*);
+void func_80801114_chonearmbandit(Actor* arg0);
+s32 func_80801154_chonearmbandit(Actor* arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800F80_chonearmbandit.s")
+void func_80800EBC_chonearmbandit(Actor* arg0) {
+    f32 dt;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801008_chonearmbandit.s")
+    dt = time_getDelta();
+    if (timer_reachedZero_dupe(&arg0->unk58)) {
+        if (!arg0->unk7C_12 && !arg0->unk64_20) {
+            actor_disableCollision(arg0);
+            _subaddiefade_entrypoint_3(arg0);
+            arg0->unk64_20 = 1;
+        }
+    }
+    arg0->unk54 += dt * ((f32 *)arg0->actorData)[4];
+    if (func_8001210C(1)) {
+        func_80801114_chonearmbandit(arg0);
+    }
+    if (arg0->unk70_10 == 1) {
+        func_80801154_chonearmbandit(arg0);
+    }
+}
+
+extern int rand_percentChance(f32);
+extern f32 rand_fBounded(f32, f32);
+
+void func_80800F80_chonearmbandit(Actor* arg0) {
+    f32 s;
+    f32 f;
+
+    if (rand_percentChance(0.5f)) {
+        s = -1.0f;
+    } else {
+        s = 1.0f;
+    }
+    ((f32 *)arg0->actorData)[4] = rand_fBounded(600.0f, 800.0f) * s;
+    arg0->unk58 = 4.0f;
+    ((f32 *)arg0->actorData)[3] = 1000.0f;
+}
+
+void func_808010AC_chonearmbandit(Actor* arg0, s32 arg1);
+
+s32 func_80801008_chonearmbandit(Actor* arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 0x40) {
+        func_808010AC_chonearmbandit(arg0, *(s32 *)&arg2);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801040_chonearmbandit.s")
 
