@@ -122,7 +122,33 @@ s32 func_8080020C_cheel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800D60_cheel.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801120_cheel.s")
+#else
+// NONMATCHING: bc1tl (store in delay slot) vs bc1fl+extra b; flag temp in v0 vs t8
+void func_80801120_cheel(Actor* arg0)
+{
+    f32* node;
+    f32 dist;
+    s32 b;
+
+    node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (node[1] + (f32)(s16)*((u16*)((u8*)node + 0xE)) <= arg0->position[1]) {
+        *(f32*)((u8*)arg0 + 0x1C) = node[1];
+    } else if (arg0->position[1] <= node[1] - (f32)(s16)*((u16*)((u8*)node + 0xE))) {
+        *(f32*)((u8*)arg0 + 0x1C) = node[1];
+    }
+    dist = ml_vec3f_distance_sq(arg0->position, node);
+    b = 0;
+    if (dist == 0.0f) {
+        b = 1;
+    }
+    if ((f32)b < *(f32*)((u8*)node + 0x10)) {
+        *(f32*)((u8*)arg0 + 0x18) = node[0];
+        *(f32*)((u8*)arg0 + 0x20) = node[2];
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801200_cheel.s")
 
