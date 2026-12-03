@@ -175,7 +175,30 @@ void func_8080079C_chboilerid(u8* arg0, u8* arg1, u8* arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080084C_chboilerid.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38 (vec/mag slot offsets 8 too high), float regs
+void func_8080084C_chboilerid(u8* arg0, s16* arg1, f32* arg2)
+{
+    f32 vec[3];
+    f32 mag;
+    f32 z;
+    f32 q;
+
+    ml_vec3s_to_vec3f(vec, arg1);
+    mag = ml_vec3f_magnitude(vec);
+    z = func_800138BC(func_800136D0(*(f32*)(arg0 + 0x24) * (mag - *(f32*)(arg0 + 0x20)))) * (f32)*(s16*)(arg0 + 0x5A) * *(f32*)(arg0 + 0x24);
+    if (mag != 0.0f) {
+        q = z / mag;
+        arg2[0] = vec[0] * q;
+        arg2[1] = vec[2] * q;
+    } else {
+        arg2[0] = vec[0] * z;
+        arg2[1] = vec[2] * z;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800918_chboilerid.s")
