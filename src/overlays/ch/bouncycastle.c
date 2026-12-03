@@ -1,4 +1,10 @@
 #include "common.h"
+#include "core2/1EA5180.h"
+#include "core2/1EB3750.h"
+#include "gl/cutDll.h"
+#include "ca/pod.h"
+#include "core2/1EA9160.h"
+#include "maps.h"
 
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
@@ -22,7 +28,20 @@ ActorData* chbouncycastle_entrypoint_3()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/chbouncycastle_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800148_chbouncycastle.s")
+void _glidmake_entrypoint_4(s32);
+s32 _glidmake_entrypoint_5(s32, s32);
+s32 func_801065A4(Actor*);
+void func_8010647C(Actor*, s32);
+
+void func_80800148_chbouncycastle(Actor* arg0) {
+    s32 tmp;
+
+    tmp = func_801065A4(arg0);
+    if (tmp != 0) {
+        _glidmake_entrypoint_4(tmp);
+    }
+    func_8010647C(arg0, _glidmake_entrypoint_5(arg0->unk0->unk14, 0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800198_chbouncycastle.s")
 
@@ -30,15 +49,75 @@ ActorData* chbouncycastle_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800308_chbouncycastle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080045C_chbouncycastle.s")
+void func_80101EE4(Actor*, f32);
+void func_80108A30(s32, s32*, f32, s32);
+void func_8010A624(Actor*);
+s32 _subaddiemarker_entrypoint_0(void*, s32, f32*, s32);
+
+void func_8080045C_chbouncycastle(Actor* arg0) {
+    s32* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddiemarker_entrypoint_0(arg0, 0x154, (f32*)(mem + 1), 1);
+    if (flag_getValue(0xB2) == 0) {
+        func_80102424(arg0, 1);
+        func_80101EE4(arg0, 0.21590909f);
+    } else {
+        func_80108A30(0x210, mem + 1, *(f32*)(mem + 5), mem[4]);
+        func_80102424(arg0, 3);
+    }
+    arg0->unk79_4 = 3;
+    if (map_getCurrent() != MAP_E1_WW_CRAZY_CASTLE_STOCKADE) {
+        func_8010A624(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080051C_chbouncycastle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800670_chbouncycastle.s")
+void func_80101FDC(Actor*, u32);
+s32 timer_reachedZero(f32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_808006C4_chbouncycastle.s")
+void func_80800670_chbouncycastle(Actor* arg0) {
+    arg0->actorData[4] = func_800CBDD4(arg0->position, 0x64, 1);
+    if ((s32)arg0->actorData[4] != -1) {
+        func_800CBB80(arg0->actorData[4], flag_getValue(0xB2));
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800774_chbouncycastle.s")
+void func_808006C4_chbouncycastle(Actor* arg0) {
+    switch (arg0->unk70_10) {
+        case 2:
+            if (timer_reachedZero(&arg0->unk58)) {
+                collectable_spawnItem(0x19, 1, 0, 1, 0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+        case 3:
+            if (timer_reachedZero(&arg0->unk58)) {
+                collectable_spawnItem(0x15, 1, 0, 1, 0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+    }
+}
+
+s32 func_80800774_chbouncycastle(Actor* arg0, s32 arg1, f32 arg2) {
+    if (arg1 == 0x49) {
+        if (_glcutDll_entrypoint_19(0x22) != 0) {
+            _capod_entrypoint_13(arg0->unk0, 0, 0xF, 0x2910);
+            func_80101FDC(arg0, 2);
+            arg0->unk58 = 0.15f;
+            return 1;
+        }
+        if (_glcutDll_entrypoint_19(0x21) != 0) {
+            _capod_entrypoint_13(arg0->unk0, 0, 0xC, 0x2910);
+            func_80101FDC(arg0, 3);
+            arg0->unk58 = 0.15f;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void func_80800828_chbouncycastle(s32 arg0) 
 {
