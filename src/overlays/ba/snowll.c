@@ -3,6 +3,9 @@
 /* called with no arguments in this overlay */
 s32 player_getCurrentHealth();
 
+/* raw bit patterns of the two f32 arguments (no prototype in this file, so pass words) */
+void func_800A4D6C(PlayerState*, s32, s32);
+
 /* snowball-specific state, reached through PlayerState offset 0x110 (padding in playerstate.h) */
 typedef struct ba_snowball_s {
     u8 pad0[0x8];
@@ -33,11 +36,37 @@ f32 func_80800084_basnowball(s32 arg0)
     return D_80801020_basnowball[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800098_basnowball.s")
+typedef struct ba_snowball_pair_s {
+    f32 unk0;
+    f32 unk4;
+} BaSnowballPair;
+
+extern BaSnowballPair D_80801038_basnowball[];
+
+void func_80800098_basnowball(PlayerState* arg0, s32 arg1, f32* arg2, f32* arg3)
+{
+    BaSnowballPair* p = &D_80801038_basnowball[arg1];
+
+    *arg2 = p->unk0;
+    *arg3 = p->unk4;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808000C0_basnowball.s")
 
+extern s32 D_80801068_basnowball[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800110_basnowball.s")
+#else
+// NONMATCHING: register allocation only (lui t8 / sll t7 vs original lui t7 / sll t6)
+void func_80800110_basnowball(PlayerState* arg0)
+{
+    s32 health = player_getCurrentHealth();
+
+    func_800A4D6C(arg0, D_80801068_basnowball[health * 2], D_80801068_basnowball[health * 2 + 1]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800150_basnowball.s")
 
