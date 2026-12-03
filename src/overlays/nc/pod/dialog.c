@@ -1,5 +1,36 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ f32 unk28[2][3];
+    /* 0x40 */ f32 unk40[2][3];
+    /* 0x58 */ u8 pad58[0x210 - 0x58];
+    /* 0x210 */ u8 unk210;
+    /* 0x211 */ u8 unk211;
+    /* 0x212 */ u8 unk212;
+    /* 0x213 */ u8 unk213;
+    /* 0x214 */ u8 unk214;
+    /* 0x215 */ u8 unk215;
+    /* 0x216 */ u8 unk216;
+    /* 0x217 */ u8 unk217;
+    /* 0x218 */ u8 unk218;
+} NcPodDialog;
+
+/* ---- prototypes for symbols this unit needs ---- */
+void* func_8001B798(s16);
+void func_8001B754(s16);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+int ml_vec3f_is_within_range(f32* arg0, f32* arg1, f32 arg2);
+s32 func_800F690C();
+s32 func_800F693C(s32);
+s32 func_800F5EF8(s32);
+void func_8010FFB0(s32, s32, s32);
+s32 _plcamera_entrypoint_14(s32, f32*, f32*);
+void func_80800338_ncpoddialog(NcPodDialog*, s32, s32);
+s32 ncpoddialog_entrypoint_11(s32, s32, s32);
+s32 ncpoddialog_entrypoint_8(NcPodDialog*, s32);
+/* ------------------------------------------------ */
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800000_ncpoddialog.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_8080008C_ncpoddialog.s")
@@ -22,19 +53,47 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800D10_ncpoddialog.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801058_ncpoddialog.s")
+#else
+// NONMATCHING: only the epilogue delay slot differs (original reloads ra where ours loads the constant 3)
+s32 func_80801058_ncpoddialog(NcPodDialog *arg0, s32 arg1)
+{
+    s32 ret = 3;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_0.s")
+    if (arg0->unk212) {
+        arg0->unk212 = 0;
+        func_80800338_ncpoddialog(arg0, arg1, 2);
+        return ret;
+    }
+    return ret;
+}
+#endif
+
+void* ncpoddialog_entrypoint_0(s16 arg0)
+{
+    return func_8001B798(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_1.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808012A0_ncpoddialog.s")
+void func_808012A0_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2)
+{
+    if (func_800F690C(arg0) != 0 || func_800F693C(arg0) != 0) {
+        _plcamera_entrypoint_14(arg0, arg1, arg2);
+    } else {
+        func_8010FFB0(func_800F5EF8(arg0), (s32)arg1, (s32)arg2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801310_ncpoddialog.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_3.s")
+void ncpoddialog_entrypoint_3(s16 arg0)
+{
+    func_8001B754(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808013C0_ncpoddialog.s")
 
@@ -66,16 +125,44 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_5.s")
+void ncpoddialog_entrypoint_5(NcPodDialog *arg0, s32 arg1, f32 *arg2)
+{
+    if (!ml_vec3f_is_within_range(arg0->unk28[arg1], arg2, 10.0f)) {
+        ml_vec3f_copy(arg0->unk28[arg1], arg2);
+        arg0->unk216 = 1;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_6.s")
+void ncpoddialog_entrypoint_6(NcPodDialog *arg0, s32 arg1, f32 *arg2)
+{
+    ml_vec3f_copy(arg0->unk40[arg1], arg2);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_7.s")
+void ncpoddialog_entrypoint_7(NcPodDialog *arg0, s32 arg1)
+{
+    if (arg1 >= 0) {
+        arg0->unk215 = 1;
+        if (arg1 == 0) {
+            arg0->unk214 = 0;
+        } else {
+            arg0->unk214 = 1;
+        }
+    } else {
+        arg0->unk215 = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_8.s")
+s32 ncpoddialog_entrypoint_8(NcPodDialog *arg0, s32 arg1)
+{
+    arg0->unk218 = arg1;
+    return 5;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_10.s")
+s32 ncpoddialog_entrypoint_10(s32 arg0)
+{
+    return ncpoddialog_entrypoint_11(arg0 & 0xFFFF, (u32)(arg0 & 0xFFFF0000) >> 16, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_11.s")
