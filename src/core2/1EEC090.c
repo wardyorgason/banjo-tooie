@@ -187,7 +187,17 @@ void func_8011347C(u8* arg0)
     func_801107F0(arg0, *(u8**)(arg0 + 0x28));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011349C.s")
+s32 func_8011349C(u8* arg0, f32* arg1)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp2C, arg1);
+    if (func_800FAB50((f32*)arg0, sp2C, sp20, 0x820020, 50.0f) != 0) {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801134F0.s")
 
