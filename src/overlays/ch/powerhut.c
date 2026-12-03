@@ -130,7 +130,50 @@ void chpowerhut_entrypoint_2(Actor *arg0, s32 arg1) {
     func_800DE448((f32 *)((u8 *)arg0 + 0x18), (f32 *)&D_80800988_chpowerhut, 2.5f, NULL, asset_load(0x742));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_3.s")
+typedef struct {
+    u16 unk0;    /* 0x0 */
+    u16 unk2;    /* 0x2 */
+    u16 unk4;    /* 0x4 */
+} ChPowerhutSpawn3;
+
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32[3]);
+void func_800C8D4C(s32, f32*);
+void func_800C8E84(s32, u32[3]);
+void func_80103110(Actor*, u32);
+void func_80800400_chpowerhut(Actor *);
+extern s32 D_80800950_chpowerhut;
+extern s32 D_80800958_chpowerhut;
+extern s32 D_80800964_chpowerhut;
+
+s32 chpowerhut_entrypoint_3(Actor *arg0, s32 arg1, s32 arg2, ChPowerhutSpawn3 *arg3) {
+    switch (arg1) {
+        case 0xA:
+            if (flag_getValue(arg3->unk0) != 0 || _glcutDll_entrypoint_20() != 0) {
+                return 0;
+            }
+            func_80101FDC(arg0, 2);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            func_80103110(arg0, 1);
+            func_80800400_chpowerhut(arg0);
+            _capod_entrypoint_13(arg0->unk0, NULL, arg3->unk2, arg3->unk4);
+            break;
+        case 0x95:
+            ((ChPowerhutMem *)actor_getAdditionalMem(arg0, 0))->unkE = 0;
+            arg0->actorData[4] = (u32)func_800C8A98();
+            func_800C8D4C((s32)arg0->actorData[4], (f32 *)&D_80800950_chpowerhut);
+            func_800C8CB8((s32)arg0->actorData[4], (f32 *)((u8 *)arg0 + 0x18));
+            func_800C8E84((s32)arg0->actorData[4],
+                (u32 *)((flag_getValue(arg3->unk0) != 0 || _glcutDll_entrypoint_20() != 0)
+                    ? &D_80800964_chpowerhut : &D_80800958_chpowerhut));
+            func_80103110(arg0, flag_getValue(arg3->unk0));
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_80800400_chpowerhut(Actor *arg0) {
     void *mem;
