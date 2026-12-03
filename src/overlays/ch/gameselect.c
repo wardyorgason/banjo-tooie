@@ -757,7 +757,14 @@ void func_80803A88_chgameselect(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803AB0_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803B3C_chgameselect.s")
+void func_800AA1A0(void);
+
+void func_80803B3C_chgameselect(Actor* arg0)
+{
+    func_80016BDC(_gcstatusDll_entrypoint_10());
+    func_800C9DAC(1.5f, (u32*)func_800AA1A0);
+    func_80800478_chgameselect(arg0, 8);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803B84_chgameselect.s")
 
