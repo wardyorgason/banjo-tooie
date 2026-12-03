@@ -22,6 +22,11 @@ void func_80801200_cheel(Actor*);
 extern s32 D_80800A50_chbouncycastle;
 extern s32 D_80800A5C_chbouncycastle;
 
+extern s32 func_80101E14(Actor*, f32);
+extern void func_800C3868(u8, f32, f32, f32, f32);
+extern u8 func_800C4350(u8, f32*, s16*);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
 {
@@ -112,7 +117,7 @@ void func_80800198_chbouncycastle(Actor* arg0, s32 arg1) {
     }
 }
 
-void func_8080051C_chbouncycastle(void);
+void func_8080051C_chbouncycastle();
 s32 func_80101DDC(Actor*);
 void func_80102424(Actor*, s32);
 
