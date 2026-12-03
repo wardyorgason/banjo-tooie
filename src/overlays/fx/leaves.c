@@ -52,7 +52,25 @@ void fxleaves_entrypoint_3(FxLeaves* arg0)
     heap_free(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/leaves/fxleaves_entrypoint_4.s")
+FxLeaves* fxleaves_entrypoint_4(s32 arg0)
+{
+    FxLeaves* self;
+
+    self = heap_alloc(0x3C);
+    self->unk18 = 0;
+    self->unk0[0] = self->unk0[1] = self->unk0[2] = 0.0f;
+    self->unkC[0] = self->unkC[1] = self->unkC[2] = 0.0f;
+    self->unk1C = vector_new(0x38, arg0);
+    self->unk20 = arg0;
+    self->unk22 = 0;
+    self->unk24[0] = 0x9ED;
+    self->unk24[1] = 0x9EE;
+    self->unk24[2] = 0x9EF;
+    self->unk24[3] = 0x9F0;
+    self->unk34 = 0;
+    self->unk38 = 0.1f;
+    return self;
+}
 
 void fxleaves_entrypoint_5(s32 arg0)
 {
