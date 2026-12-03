@@ -39,6 +39,7 @@ s32 character_includedInTransformMask(s32, s32);
 
 void func_80800A34_chfactorytoxiccloud(Actor*, void*);
 void func_80800FCC_chfactorytoxiccloud(Actor*, f32*);
+s32 func_80800BF8_chfactorytoxiccloud(Actor*, f32*);
 
 extern u32 D_80801434_chfactorytoxiccloud;
 extern f32 D_8080155C_chfactorytoxiccloud;
@@ -46,7 +47,28 @@ extern s32 D_80801518_chfactorytoxiccloud;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800000_chfactorytoxiccloud.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808000F0_chfactorytoxiccloud.s")
+s32 func_808000F0_chfactorytoxiccloud(Actor* arg0, f32* arg1)
+{
+    s32 sp2C;
+
+    if (func_800CC338(arg1, arg0->unk70_25 - 1, arg0->unk70_4 - 1) == -1) {
+        return 0;
+    }
+    if (!func_80800BF8_chfactorytoxiccloud(arg0, arg1)) {
+        return 0;
+    }
+    sp2C = arg0->unk70_10;
+    if (sp2C == 5) {
+        return 0;
+    }
+    if (sp2C == 1) {
+        return 0;
+    }
+    if (!character_includedInTransformMask(character_getActiveIndex(), 0x1601)) {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808001B8_chfactorytoxiccloud.s")
 
