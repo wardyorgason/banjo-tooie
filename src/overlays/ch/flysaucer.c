@@ -17,7 +17,13 @@ u8 func_80800000_chflysaucer(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080003C_chflysaucer.s")
+void func_8080003C_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    flag_setMultipleValue(0xA34, arg1, 3);
+    mem[0x26] = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800080_chflysaucer.s")
 
