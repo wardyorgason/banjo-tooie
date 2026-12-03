@@ -429,7 +429,46 @@ f32 func_800CAF00(f32 *arg0, f32 arg1)
     return ml_normalizeAngle_f(arg0[7] + arg1 + 90.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CAF34.s")
+#else
+// NONMATCHING: frame 0x60 not 0x50, temp arrays 0x10 higher, one pointer spill missing
+void func_800CAF34(f32 *arg0)
+{
+    f32 *p2C;
+    f32 *p28;
+    f32 *p24;
+    f32 *p20;
+    f32 sp30[4];
+    f32 sp40[4];
+
+    func_800D93A0(sp40, arg0 + 6);
+    p2C = arg0 + 25;
+    func_800D965C(sp40, arg0 + 25);
+    func_800D9624(sp30, sp40);
+    func_800D965C(sp30, arg0 + 41);
+    mlMtxSet((MtxF *)p2C);
+    p2C = arg0 + 3;
+    ml_vec3f_assign_value(p2C, 0.0f, 0.0f, -1.0f);
+    func_80019224(p2C, p2C);
+    func_80019224(arg0 + 9, arg0 + 62);
+    p28 = arg0 + 13;
+    func_80019480(p28, -arg0[62], arg0[63], arg0[64]);
+    p24 = arg0 + 17;
+    func_80019224(p24, arg0 + 65);
+    p20 = arg0 + 21;
+    func_80019480(p20, arg0[65], -arg0[66], arg0[67]);
+    arg0[12] = -ml_vec3f_dot_product(arg0, p2C);
+    arg0[16] = -ml_vec3f_dot_product(arg0, p28);
+    arg0[20] = -ml_vec3f_dot_product(arg0, p24);
+    arg0[24] = -ml_vec3f_dot_product(arg0, p20);
+    func_80019480(arg0 + 74, -arg0[71], -arg0[72], arg0[73]);
+    func_80019224(arg0 + 77, arg0 + 71);
+    func_80019224(arg0 + 80, arg0 + 68);
+    func_80019480(arg0 + 83, -arg0[71], arg0[72], arg0[73]);
+    func_80019480(arg0 + 86, arg0[71], -arg0[72], arg0[73]);
+}
+#endif
 
 void func_800CB0E8(void *arg0, f32 *arg1, s32 arg2)
 {
