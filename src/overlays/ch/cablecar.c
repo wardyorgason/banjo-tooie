@@ -2,6 +2,7 @@
 #include "ch/switch.h"
 #include "core2/1EB5980.h"
 #include "core2/1ED8C80.h"
+#include "su/baddieDll.h"
 #include "su/baddieaudioquick.h"
 
 extern f32 D_80800F40_chcablecar[3];
@@ -75,7 +76,15 @@ void func_808005E0_chcablecar(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800AF4_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800B74_chcablecar.s")
+void func_80800B74_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (!flag_getValue(FLAG2_67E_UNK)) {
+        func_80101FDC(arg0, 2);
+    } else {
+        func_80101FDC(arg0, 3);
+        _subaddieDll_entrypoint_4(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800BD0_chcablecar.s")
 
