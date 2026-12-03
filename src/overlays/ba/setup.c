@@ -5,13 +5,32 @@ s32 _gccubesearch_entrypoint_14(s32, s32);
 s32 func_800A9C98();
 void ml_vec3f_copy(f32 *, f32 *);
 s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
+s32 map_getCurrent(void);
+s32 func_800EA090(void);
+int func_800DB9B0(void);
+s32 flag_getValue(s32);
+void func_800A0FF0(PlayerState *);
 
 s32 basetup_entrypoint_0() 
 {
     return 0x4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800008_basetup.s")
+void func_80800008_basetup(PlayerState* arg0)
+{
+    s32 map;
+    s32 unk;
+
+    map = map_getCurrent();
+    unk = func_800EA090();
+    if (func_800DB9B0() == 0) {
+        if ((map == 0x13A && unk == 0xE) || (map == 0x136 && unk == 0x1B)) {
+            if (flag_getValue(0x327) != 0) {
+                func_800A0FF0(arg0);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800080_basetup.s")
 
