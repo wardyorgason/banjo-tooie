@@ -170,7 +170,27 @@ void ncpod_entrypoint_15(NcPod *arg0, s32 arg1, s32 arg2)
     arg0->unk3E = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_16.s")
+s32 func_8010FAE4(s32);
+void func_8010F9C0(s32, s32);
+void ncpod_entrypoint_19(NcPod *, s32);
+
+s32 ncpod_entrypoint_16(s32 arg0, NcPodUnk8 *arg1, s32 arg2, s32 arg3)
+{
+    NcPod *pod;
+
+    if (func_8010FAE4(arg0) == 8) {
+        return 0;
+    }
+    func_8010F9C0(arg0, 8);
+    pod = func_80110024(arg0);
+    ncpod_entrypoint_3(pod, arg2);
+    if (arg1 != NULL) {
+        ncpod_entrypoint_7(pod, arg1);
+    }
+    ncpod_entrypoint_19(pod, arg3);
+    func_8080006C_ncpod(pod);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_17.s")
 
