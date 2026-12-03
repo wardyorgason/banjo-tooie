@@ -100,7 +100,42 @@ void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801250_chpiranha.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801420_chpiranha.s")
+#else
+// NONMATCHING: "move s2,zero" and "addiu s0,v0,28" scheduled in the other order; 2500.0f literal goes to .rodata, not late_rodata
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18[3];
+    f32 unk24[2];
+    s32 unk2C;
+} PiranhaFish;
+
+typedef struct {
+    u8 pad0[0x1C];
+    PiranhaFish fish[1];
+} PiranhaMem;
+
+void func_80801250_chpiranha(f32 *, f32 *, f32 *, s32, f32, f32 *, f32 *);
+void func_80800DD0_chpiranha(Actor *, PiranhaFish *);
+
+void func_80801420_chpiranha(Actor *arg0)
+{
+    s32 i;
+    PiranhaFish *p;
+    f32 tmp[4];
+
+    p = ((PiranhaMem *)actor_getAdditionalMem(arg0, 0))->fish;
+    for (i = 0; i < arg0->unk6C_0; i++) {
+        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, p->unk2C, 150.0f, p->unk24, tmp);
+        if (func_800EFC7C(p->unk0, p->unk18) < 2500.0f) {
+            func_80800DD0_chpiranha(arg0, p);
+        }
+        p++;
+    }
+}
+#endif
 
 s32 func_8010C500(Actor *);
 s32 func_8010C9B0(f32 *, u32);
