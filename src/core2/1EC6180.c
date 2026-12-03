@@ -253,7 +253,54 @@ s32 func_800EDA24(unkStruct800EE100* arg0) {
     return arg0->unk4C;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDA2C.s")
+#else
+// NONMATCHING: same code; result register is v1 instead of v0 (plus final move v0,v1)
+typedef struct {
+    u8 pad00[0x14];
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+} unkStruct800EDA2C;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+} unkStruct800EDA2C_vec;
+
+s32 func_800EDA2C(unkStruct800EDA2C *arg0, unkStruct800EDA2C_vec *arg1) {
+    s32 r;
+
+    r = 0;
+    if ((f32)arg0->unk14 <= arg1->unk0) {
+        r = 1;
+    }
+    if (r != 0) {
+        r = 0;
+        if (arg1->unk0 < (f32)arg0->unk1A) {
+            r = 1;
+        }
+        if (r != 0) {
+            r = 0;
+            if ((f32)arg0->unk18 <= arg1->unk8) {
+                r = 1;
+            }
+            if (r != 0) {
+                r = 0;
+                if (arg1->unk8 < (f32)arg0->unk1E) {
+                    r = 1;
+                }
+            }
+        }
+    }
+    return r;
+}
+#endif
 
 void func_800EDAF4(unkStruct800EE040* arg0) {
     u8 v = arg0->unk0;
