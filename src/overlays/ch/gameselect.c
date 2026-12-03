@@ -880,7 +880,28 @@ void func_80802D40_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802DB4_chgameselect.s")
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    s8 unk2;
+    u8 unk3;
+    s16 unk4;
+} GameSelectEntry6;
+
+void func_80802DB4_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    Actor* actor;
+    GameSelectEntry6* p;
+
+    actor = func_80106790(arg0);
+    p = &((GameSelectEntry6*)actor_getAdditionalMem(actor, 1))[actor->actorData[5]];
+    p->unk0 = arg1;
+    p->unk1 = arg2;
+    p->unk2 = arg3;
+    p->unk3 = arg4;
+    p->unk4 = arg5;
+    actor->actorData[5]++;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802E38_chgameselect.s")
 
@@ -928,7 +949,20 @@ void func_808031F4_chgameselect(Unk80132ED0* arg0, s32 arg1)
     func_80101FDC(temp_v0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803248_chgameselect.s")
+void func_80803248_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    Actor* actor;
+    GameSelectEntry6* p;
+
+    actor = func_80106790(arg0);
+    p = &((GameSelectEntry6*)actor_getAdditionalMem(actor, 1))[actor->actorData[5]];
+    p->unk0 = arg1;
+    p->unk1 = arg2;
+    p->unk2 = -1;
+    p->unk3 = arg3;
+    p->unk4 = arg4;
+    actor->actorData[5]++;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808032CC_chgameselect.s")
 
