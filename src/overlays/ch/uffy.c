@@ -15,11 +15,13 @@ typedef struct {
 extern Uffy8080247C D_8080247C_chchuffy[];
 extern s32 func_80800110_chchuffy(s32);
 extern s32 func_8080000C_chchuffy(s32);
+void rom_read_word(u32, u32 *);
+extern u32 D_808024B4_chchuffy[];
 extern void func_808001DC_chchuffy(void);
 extern s32 func_80800264_chchuffy(void);
 extern void func_80800410_chchuffy(Actor*, s32);
 extern void func_808017D4_chchuffy(Actor*, s32);
-extern s32 func_808018F8_chchuffy(Actor*);
+extern void func_808018F8_chchuffy(Actor*);
 extern s32 flag_getValue(s32);
 extern void flag_setValueTrue(s32);
 extern void flag_setValueFalse(s32);
@@ -49,7 +51,49 @@ ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080000C_chchuffy.s")
+#else
+// NONMATCHING: frame 8 too big, one value spilled to s0, stack slots and register names differ
+s32 func_8080000C_chchuffy(s32 arg0)
+{
+    u32 sp2C;
+    u32 temp_a2;
+    u32 temp_t6;
+
+    arg0 = D_808024B4_chchuffy[arg0];
+    temp_a2 = (arg0 & 0xFFFF) + 0xB0000000;
+    temp_t6 = ((arg0 & 0xFFFF0000) >> 0x10);
+    if (temp_a2 & 2)
+    {
+        temp_a2 = (temp_a2 >> 2) << 2;
+        rom_read_word(temp_a2, &sp2C);
+        arg0 = (sp2C & 0xFFFF0000) >> 0x10;
+    }
+    else
+    {
+        rom_read_word(temp_a2, &sp2C);
+        arg0 = sp2C & 0xFFFF;
+    }
+
+    if (temp_t6 != 0)
+    {
+        temp_t6 += 0xB0000000;
+        if (temp_t6 & 2)
+        {
+            temp_t6 = (temp_t6 >> 2) << 2;
+            rom_read_word(temp_t6, &sp2C);
+            arg0 += (sp2C & 0xFFFF0000) >> 0x10;
+        }
+        else
+        {
+            rom_read_word(temp_t6, &sp2C);
+            arg0 += sp2C & 0xFFFF;
+        }
+    }
+    return arg0 + 0xA0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800110_chchuffy.s")
 
@@ -71,7 +115,26 @@ void func_808001DC_chchuffy(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800264_chchuffy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/chchuffy_entrypoint_1.s")
+#else
+// NONMATCHING: frame 8 too big, outgoing spill slots shifted, v0/v1 choice for result
+s32 chchuffy_entrypoint_1(Unk80132ED0* arg0, f32* arg1, f32* arg2)
+{
+    Actor* actor;
+    u8* mem;
+    s32 mode;
+
+    actor = func_80106790(arg0);
+    mem = (u8*)actor_getAdditionalMem(actor, 0);
+    ml_vec3f_copy(arg1, (f32*)(mem + 0x4C));
+    arg2[0] = 90.0f - func_800F1828((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    arg2[1] = func_800F1DF4((f32*)(mem + 0x4C), (f32*)(mem + 0x58));
+    arg2[2] = 0.0f;
+    mode = (u32)(*(u16*)((u8*)actor + 0x72)) >> 10;
+    return (mode < 4) ? 1 : 0;
+}
+#endif
 
 void func_808013E8_chchuffy(Actor*, f32*, f32*);
 
@@ -162,7 +225,22 @@ void func_8080167C_chchuffy(s32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808017D4_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808018F8_chchuffy.s")
+void func_808018F8_chchuffy(Actor* arg0)
+{
+    s32 idx = func_80800110_chchuffy(4);
+
+    if (flag_getValue(D_8080247C_chchuffy[idx].unk0)) {
+        if (func_80800264_chchuffy()) {
+            func_808017D4_chchuffy(arg0, 6);
+        } else {
+            func_808017D4_chchuffy(arg0, 5);
+        }
+    } else if (flag_getValue(*(s16*)((u8*)D_8080247E_chchuffy + idx * 8))) {
+        func_808017D4_chchuffy(arg0, 8);
+    } else {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808019A4_chchuffy.s")
 
