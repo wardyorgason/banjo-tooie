@@ -257,7 +257,15 @@ void func_80803BF0_chflysaucer(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803C3C_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803CC4_chflysaucer.s")
+void func_80803CC4_chflysaucer(f32 *arg0, AssetId arg1)
+{
+    s32 id;
+
+    id = func_800B53A4(6);
+    func_800BABB8(id, arg0 + 1, arg0 + 1, 1.4f, D_808046DC_chflysaucer);
+    func_800BA3FC(id, arg1);
+    func_800BA22C(id, 6);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803D30_chflysaucer.s")
 
