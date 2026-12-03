@@ -15,13 +15,15 @@ typedef struct {
     /* 0x04 */ s16 unk4;
     /* 0x06 */ u8 unk6;
     /* 0x07 */ u8 unk7;
-    /* 0x08 */ u8 pad8[4];
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 pad9[3];
 } SuExpressMorphData;
 
 extern SuExpressMorphData D_80801320_suexpressmorph[];
 extern SuExpressMorphData D_8080132C_suexpressmorph[];
 extern s16 D_80801324_suexpressmorph;
 extern u8 D_80801327_suexpressmorph[];
+extern u8 D_80801328_suexpressmorph[];
 
 void func_808000EC_suexpressmorph(f32 *, SuExpressMorph *);
 void func_808002BC_suexpressmorph(f32 *, SuExpressMorph *);
@@ -68,7 +70,51 @@ s32 suexpressmorph_entrypoint_0(s16 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_1.s")
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s16 unk10;
+} SuExpressMorphActor;
+
+typedef struct {
+    /* 0x00 */ SuExpressMorphActor *unk0;
+} SuExpressMorphArg;
+
+s32 func_80103AA0(void *);
+s32 func_80103CDC(SuExpressMorphArg *, s32);
+s32 func_800B2840(void *);
+s32 func_800B2768(void *);
+s32 func_800AE080(s16);
+void _dbmorph_entrypoint_3(s32, s32, s32, s32, f32 *);
+void _dbmorph_entrypoint_4(s32, s32, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_2.s")
+#else
+// NONMATCHING: frame is 0x38 instead of 0x40 and temps are one register lower
+void suexpressmorph_entrypoint_2(SuExpressMorph *arg0, SuExpressMorphArg *arg1) {
+    s32 x;
+    s32 model;
+    s32 m;
+    s32 y;
+
+    x = func_80103AA0(arg1->unk0);
+    if (x == 0) {
+        return;
+    }
+    m = func_80103CDC(arg1, x);
+    if (m == 0) {
+        return;
+    }
+    model = func_800B2840((void *)x);
+    y = func_800B2768((void *)x);
+    _dbmorph_entrypoint_3(y, m, model, arg0->unk6, arg0->unk8);
+    if (D_80801328_suexpressmorph[arg0->unk2 * 12] & 1) {
+        *(u8 *)(m + 0x17) |= 1;
+        _dbmorph_entrypoint_4(y, m, model, arg0->unk6,
+                              func_800AE080(arg1->unk0->unk10));
+    }
+}
+#endif
 
 void suexpressmorph_entrypoint_3(SuExpressMorph *arg0, s16 arg1) {
     arg0->unk0 = arg1;
