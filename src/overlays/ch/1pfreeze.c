@@ -18,7 +18,44 @@ void func_80800014_ch1pfreeze(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/1pfreeze/func_80800054_ch1pfreeze.s")
+typedef struct {
+    s32 unk0;
+    s32 vec[3];
+    s32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+} ch1pfreeze_local;
+
+extern void func_808002D0_ch1pfreeze(Actor*, s32);
+extern f32 time_getDelta(void);
+extern int ml_timer_update(f32*, f32);
+extern void actor_mark_delete(Actor*);
+extern f32 ml_mapNormal_f(f32, f32, f32);
+
+void func_80800054_ch1pfreeze(Actor* arg0)
+{
+    ch1pfreeze_local* s0 = actor_getAdditionalMem(arg0, 0);
+    s32 tmp = arg0->unk70_10;
+    f32 zero = 0.0f;
+
+    switch (tmp) {
+    case 2:
+        if (ml_timer_update(&s0->unk14, time_getDelta()) != 0) {
+            func_808002D0_ch1pfreeze(arg0, 3);
+        }
+        s0->unk1C = 1.0f - s0->unk14 / s0->unk18;
+        break;
+    case 4:
+        if (ml_timer_update(&s0->unk14, time_getDelta()) != 0) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        s0->unk1C = s0->unk14 / s0->unk18;
+        break;
+    }
+    s0->unk10 = ml_mapNormal_f(s0->unk1C, zero, 128.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/1pfreeze/func_8080014C_ch1pfreeze.s")
 
