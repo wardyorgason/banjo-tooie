@@ -429,7 +429,35 @@ int func_800A8264(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8278.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8380.s")
+extern s32 D_80127670;
+
+s32 func_800A8380(s32 arg0)
+{
+    s32 var_v1;
+
+    if ((&D_80127670)[2] == 0)
+    {
+        var_v1 = 1;
+    }
+    else
+    {
+        var_v1 = 7;
+    }
+    switch ((&D_80127670)[0])
+    {
+    case 2:
+        return var_v1 + arg0;
+    case 3:
+        if (var_v1 == 1)
+        {
+            return (arg0 != 0) ? arg0 + 4 : var_v1;
+        }
+        return (arg0 != 0) ? (arg0 << 1) + 2 : var_v1;
+    case 4:
+        return arg0 + 3;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8424.s")
 
