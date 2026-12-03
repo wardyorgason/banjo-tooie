@@ -1,12 +1,17 @@
 #include "common.h"
 
 #include "core2/1EB3750.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5980.h"
 #include "core2/1E93440.h"
+#include "core2/1EC8070.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EE27C0.h"
 #include "ch/switch.h"
 
 extern s32 D_808013DC_choildrill;
+
+f32 func_800C6920(f32*, f32, f32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800000_choildrill.s")
 
@@ -20,7 +25,16 @@ void choildrill_entrypoint_0(s32 arg0, f32* arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808008AC_choildrill.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_8080097C_choildrill.s")
+void func_8080097C_choildrill(Actor* arg0) {
+    f32 sp1C[3];
+
+    if (timer_reachedZero_dupe(&arg0->unk58)) {
+        ml_vec3f_copy(sp1C, arg0->position);
+        sp1C[1] = func_800C6920((s32)sp1C, 200.0f, -200.0f, 0) + 5.0f;
+        choildrill_entrypoint_0(0, sp1C);
+        arg0->unk58 = rand_f() * 2.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808009F8_choildrill.s")
 
