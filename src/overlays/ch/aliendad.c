@@ -28,6 +28,9 @@ void func_8080152C_chaliendad(Actor*);
 void func_80801868_chaliendad(Actor*);
 s32 func_80801DD0_chaliendad(void);
 void func_80801D40_chaliendad(Actor*, s32, s32, s32);
+void func_80802218_chaliendad(Actor*);
+void func_80802284_chaliendad(Actor*);
+void func_80801BD4_chaliendad(Actor*);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -233,7 +236,31 @@ void func_80801E80_chaliendad(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801EB4_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801F98_chaliendad.s")
+void func_80801F98_chaliendad(Actor* arg0)
+{
+    func_80802218_chaliendad(arg0);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 2:
+        func_80105834(arg0);
+        if (func_80105998(arg0, 0.8f))
+        {
+            func_80102424(arg0, 3);
+            func_80801BD4_chaliendad(_subaddiefind_entrypoint_2(0x45A, 0));
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        func_80105834(arg0);
+        if (func_80105A5C(arg0))
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    func_80802284_chaliendad(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802058_chaliendad.s")
 
