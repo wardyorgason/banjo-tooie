@@ -375,7 +375,33 @@ s32 func_8010D284()
     return D_80136F64;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D290.s")
+s32 func_8010D290(s32 arg0)
+{
+    s32 active;
+    s32 i;
+
+    active = character_getActiveIndex();
+    if (active == -1)
+    {
+        return -1;
+    }
+    if (func_800F6438(active) && !character_includedInTransformMask(active, arg0))
+    {
+        return active;
+    }
+    for (i = 0; i != 8; i++)
+    {
+        if (i == active)
+        {
+            continue;
+        }
+        if (func_800F6438(i) && !character_includedInTransformMask(i, arg0))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D350.s")
 
