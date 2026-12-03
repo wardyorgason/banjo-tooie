@@ -41,6 +41,10 @@ void func_80801764_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80802A50_chcollballcontrol(Actor *arg0);
 void func_800F4F98(s32 arg0, s32 arg1);
 void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
+s32 actor_enableCollision(Actor *arg0);
+f32 rand_fBounded(f32, f32);
+s32 rand_iBounded(s32, s32);
+int rand_percentChance(f32);
 extern f32 D_80804C64_chcollballcontrol[];
 extern f32 D_80804C84_chcollballcontrol[];
 
@@ -485,7 +489,33 @@ s32 func_80803420_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803484_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803D54_chcollballcontrol.s")
+s32 func_80803D54_chcollballcontrol(s32 arg0, s32 arg1)
+{
+    s32 ret;
+
+    ret = arg0;
+    switch (arg1) {
+        case 0:
+            if (rand_percentChance(0.1999969482f)) {
+                return 0;
+            }
+            break;
+        case 1:
+            if (rand_percentChance(0.2249908447f)) {
+                return 0;
+            }
+            break;
+        case 2:
+            if (rand_percentChance(0.3299865723f)) {
+                return 0;
+            }
+            break;
+    }
+    while (ret == arg0) {
+        ret = rand_iBounded(1, 4);
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803E18_chcollballcontrol.s")
 
