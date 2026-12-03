@@ -527,7 +527,19 @@ void func_800A8424(s32 arg0, s32* arg1, s32* arg2, s32* arg3, s32* arg4)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A84EC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A85A8.s")
+void func_800A84EC(s32, s32);
+
+void func_800A85A8(void)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (D_80127688[i].unk0 != 0) {
+            func_800A84EC(i, func_800A8380(i));
+        }
+    }
+    func_800A84EC(4, 0);
+}
 
 void func_800A84EC(s32, s32);
 void func_800C5464(void);
