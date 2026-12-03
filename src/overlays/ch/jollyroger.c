@@ -82,4 +82,13 @@ void func_80800E30_chjollyroger(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_808010A0_chjollyroger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80801194_chjollyroger.s")
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+void _chexploder_entrypoint_12(Actor*, s32);
+void flag_setValueTrue(GameFlag);
+
+void func_80801194_chjollyroger(Actor *arg0)
+{
+    _chexploder_entrypoint_12(func_80106790(func_80101080()), 0x3C);
+    flag_setValueTrue(0x41);
+}
