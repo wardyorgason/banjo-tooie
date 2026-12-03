@@ -82,6 +82,67 @@ void func_80800260_chdrips(Actor* arg0)
         arg0->unk6C_0 = rand_iBounded(0, arg0->unk74_7);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_80800394_chdrips.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    u8 unk10;
+    u8 pad11[3];
+} ChDripsPoint;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_808005CC_chdrips.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    s16 unkC;
+    u8 padE[2];
+} ChDripsNode;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_80800394_chdrips.s")
+#else
+// NONMATCHING: float literals in .rodata vs R_ labels; sp78 stack slot sp+0x7C vs original sp+0x78
+void func_80800394_chdrips(Actor* arg0)
+{
+    ChDripsPoint* mem;
+    ChDripsNode* node;
+    f32 sp78;
+    s32 count;
+    s32 i;
+
+    if (arg0->unk70_25 == 0) {
+        func_800FFA88(arg0->unk0);
+        return;
+    }
+    if ((s32)arg0->unk74_7 < 0x33) {
+        arg0->unk74_7 = 0x3C;
+    }
+    arg0->unk74_7 = arg0->unk74_7 - 0x32;
+    func_80100074(arg0, 0, arg0->unk74_7 * 20);
+    mem = actor_getAdditionalMem(arg0, 0);
+    count = func_800CC5F4(arg0->unk70_25 - 1);
+    for (i = 0; i < (s32)arg0->unk74_7; i++) {
+        node = func_800CC63C(arg0->unk70_25 - 1, rand_iBounded(0, count));
+        ml_vec3f_getVecFromYaw((f32*)mem, rand_fBounded(0.0f, 359.0f), rand_fBounded(0.0f, (f32)node->unkC));
+        ml_vec3f_add((f32*)mem, (f32*)node);
+        if (!_subaddie3d_entrypoint_0((f32*)mem, 0.0f, -5000.0f, &mem->unkC)) {
+            mem->unkC = node->unk4;
+        }
+        if (!_subaddie3d_entrypoint_1((f32*)mem, 0.0f, -5000.0f, &sp78)) {
+            sp78 = mem->unkC - 50.0f;
+        }
+        if (mem->unkC < sp78) {
+            mem->unkC = sp78;
+            mem->unk10 = 1;
+        } else {
+            mem->unk10 = 0;
+        }
+        mem++;
+    }
+}
+#endif
+void func_808005CC_chdrips(Actor* arg0)
+{
+    func_80100074(arg0, 0, 0);
+}
