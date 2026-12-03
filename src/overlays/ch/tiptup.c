@@ -5,6 +5,50 @@
 
 void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
 
+/* prototypes for this unit's functions and data */
+void func_80800200_chtiptup(Actor*);
+s32 func_808002F4_chtiptup(Actor*, s32, s32);
+s32 func_80800694_chtiptup(Actor*);
+void func_80800808_chtiptup(Actor*, s32, s32);
+s32 func_80800C70_chtiptup(Actor*);
+s32 func_80800D78_chtiptup(Actor*, s32, s32);
+void func_80800E9C_chtiptup(Actor*);
+void func_80800FE8_chtiptup(Actor*);
+void func_808010CC_chtiptup(Actor*);
+s32 func_80801180_chtiptup(Actor*, s32, s32);
+void func_80800534_chtiptup(Actor*, s32, s32);
+void func_80800578_chtiptup(Actor*, s32, s32);
+void func_80800614_chtiptup(Actor*, f32*, s32, s32, s32*);
+s32 func_80800774_chtiptup(Actor*, s32, s32);
+void func_808007CC_chtiptup(Actor*);
+void func_808008B4_chtiptup(Actor*, s32, s32);
+void func_80800934_chtiptup(Actor*, s32, s32);
+
+extern s32 D_80801398_chtiptup;
+extern s32 D_80801580_chtiptup[];
+extern s32 D_808015B0_chtiptup[];
+extern s32 D_808015C0_chtiptup[];
+extern s32 D_808015CC_chtiptup[];
+extern s32 D_808015DC_chtiptup[];
+extern s32 D_808015EC_chtiptup[];
+extern s32 D_80801600_chtiptup[];
+extern s32 D_80801690_chtiptup[];
+extern s32 D_808016A0_chtiptup[];
+extern s32 D_808016AC_chtiptup[];
+
+extern s32 collectable_isSpawned(s32, CollectableId);
+extern s32 _glcutDll_entrypoint_20(void);
+extern s32 _subaddiesect_entrypoint_1(Actor*);
+extern void _subaddiesect_entrypoint_2(Actor*, s32, s32);
+extern Actor* _subaddiefind_entrypoint_2(s32, s32);
+extern void actor_mark_delete(Actor*);
+extern void func_80105A9C(Actor*, f32);
+extern void func_80102424(Actor*, s32);
+extern void _gcdialogcamera_entrypoint_3(f32*, f32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern void _gcdialogcamera_entrypoint_5(f32*);
+extern void _gcdialogcamera_entrypoint_8(void);
+
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
 {
@@ -22,7 +66,27 @@ ActorData* chtiptup_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800024_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800200_chtiptup.s")
+void func_80800200_chtiptup(Actor* arg0)
+{
+    Actor* temp;
+
+    if (collectable_isSpawned(0x20, TYPE_1_JIGGY)) {
+        if (!_glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+    _subaddiesect_entrypoint_2(arg0, arg0->unk6C_0, 0);
+    temp = _subaddiefind_entrypoint_2(0x359, 0);
+    if (temp != NULL) {
+        arg0->unk3C = temp->unk0;
+    }
+    func_80105A9C(arg0, 400.0f);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 6);
+    }
+}
 
 extern s8 _subaddieaudioloop_entrypoint_3(u8);
 
