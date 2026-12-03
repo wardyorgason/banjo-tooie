@@ -40,6 +40,7 @@ s32 func_800D3524(s32 arg0) {
 #endif
 
 extern u8 D_8011B562[];
+extern s8 D_8012B370[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3574.s")
 
@@ -47,7 +48,46 @@ u8 func_800D35BC(s32 arg0) {
     return D_8011B562[arg0 * 8];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D35D0.s")
+#else
+// NONMATCHING: branch-likely vs plain branches, `li v1,-1` hoisted, epilogue order
+s32 func_800D35D0(s32 arg0, s32 arg1) {
+    s32 ret = -1;
+
+    if ((arg0 != 2) && (arg0 != 0) && (arg1 >= 0x61) && (arg1 < 0x7B)) {
+        arg1 -= 0x20;
+    }
+    switch (arg0) {
+        case 0:
+            if ((arg1 >= 0x21) && (arg1 < 0x7B)) {
+                ret = arg1 - 0x21;
+            }
+            break;
+        case 1:
+            if (arg1 < 0x80) {
+                ret = D_8012B370[arg1];
+                if (ret < 0) {
+                    ret = -1;
+                }
+            }
+            break;
+        case 2:
+            if ((arg1 > 0) && (arg1 < 0xFD)) {
+                ret = arg1;
+            }
+            break;
+        case 3:
+            if ((arg1 >= 0x30) && (arg1 < 0x3B)) {
+                ret = arg1 - 0x30;
+            } else {
+                ret = 0xB;
+            }
+            break;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D36A8.s")
 
