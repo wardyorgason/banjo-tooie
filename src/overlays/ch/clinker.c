@@ -1,18 +1,124 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ void* unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+} ClinkerMem;
+
+typedef struct {
+    /* 0x00 */ void* unk0;
+    /* 0x04 */ f32 unk4;
+} ClinkerMemF;
+
+void* actor_getAdditionalMem(Actor*, u32);
+void func_800DF744(s32, s32);
+void func_80101870(Actor*, void*);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void func_80800304_chclinker(Actor*, s32);
+s32 actor_disableCollision(Actor*);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+void func_80101FDC(Actor*, u32);
+void _susubgame_entrypoint_11(s32);
+void func_808005BC_chclinker();
+void func_808000F4_chclinker(Actor*);
+void ml_vec3f_copy(f32*, f32*);
+void ml_translateAngleDist(f32*, f32, f32);
+s32 func_800BEF00(f32*, f32*, f32*, s32);
+void func_80103014(Actor*);
+void _subaddiezone_entrypoint_0(Actor*);
+s32 timer_reachedZero(f32*);
+void collectable_spawnItem(s32, s32, f32*, s32, void*);
+u32 character_getActiveIndex(void);
+void func_800F7F98(u32, s32);
+void _chmrtannoy_entrypoint_0(void);
+void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, s32, f32*, u32);
+s32 func_800D211C(s32);
+s32 func_800D395C();
+u32 collectable_isSpawned(s32, s32);
+void func_80103110(Actor*, u32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800000_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800088_chclinker.s")
+void func_80800088_chclinker(Actor* arg0)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 1:
+            func_808005BC_chclinker((void*)mem->unk0, arg0);
+            break;
+        case 2:
+            func_808000F4_chclinker(arg0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808000F4_chclinker.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808002B0_chclinker.s")
+#else
+// NONMATCHING: result kept in v1 then moved to v0 (original uses v0 plus an extra b)
+s32 func_808002B0_chclinker(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800304_chclinker.s")
+    if (arg1 != 0x40) {
+        ret = 0;
+    } else {
+        event_sendToActorsOfType(0x2BF, 0x4F, 0);
+        func_80800304_chclinker(arg0, 2);
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800368_chclinker.s")
+void func_80800304_chclinker(Actor* arg0, s32 arg1)
+{
+    ClinkerMem* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808003A8_chclinker.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == 2) {
+        actor_disableCollision(arg0);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        mem->unk8 = 0;
+    }
+    func_80101FDC(arg0, arg1);
+}
+
+void func_80800368_chclinker(Actor* arg0, void* arg1)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DF744(3, mem->unk4);
+    func_80101870(arg0, arg1);
+}
+
+void func_808003A8_chclinker(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_translateAngleDist(sp3C, arg0->rotation[1], 100.0f);
+    ml_vec3f_copy(sp30, arg0->position);
+    ml_translateAngleDist(sp30, arg0->rotation[1], -200.0f);
+    if (func_800BEF00(sp3C, sp30, sp24, arg0->unk14)) {
+        ml_vec3f_copy(arg0->position, sp30);
+        ml_translateAngleDist(arg0->position, arg0->rotation[1], 5.0f);
+        func_80103014(arg0);
+        _subaddiezone_entrypoint_0(arg0);
+    }
+}
 
 extern ActorData D_808014D4_chclinker;
 ActorData* chclinker_entrypoint_0()
@@ -21,9 +127,19 @@ ActorData* chclinker_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080045C_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800574_chclinker.s")
+void func_80800574_chclinker(s32 arg0)
+{
+    arg0 = 0;
+    _susubgame_entrypoint_11(arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800598_chclinker.s")
+void func_80800598_chclinker(Actor* arg0)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk18 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808005BC_chclinker.s")
 
@@ -40,7 +156,21 @@ void func_808008C0_chclinker(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800BDC_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800C9C_chclinker.s")
+s32 func_80800C9C_chclinker(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ClinkerMemF* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x137C:
+            return func_800D211C(0x94);
+        case 0x137D:
+        case 0x137E:
+        case 0x137F:
+            return (s32)mem->unk4;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800D24_chclinker.s")
 
@@ -59,7 +189,20 @@ void func_80801004_chclinker(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080100C_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080112C_chclinker.s")
+void func_8080112C_chclinker(Actor* arg0)
+{
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 3:
+            if (timer_reachedZero((f32*)((u8*)arg0 + 0x58))) {
+                collectable_spawnItem(0x35, 1, 0, 1, 0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+        case 2:
+        case 4:
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808011A8_chclinker.s")
 
