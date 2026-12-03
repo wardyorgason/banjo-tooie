@@ -12,6 +12,20 @@ void _gcdialogcamera_entrypoint_4(f32*);
 void _gcdialogcamera_entrypoint_3(f32*, f32);
 s32 func_801015D0(Actor*);
 s32 func_800DF744(s32, s32);
+void* actor_getAdditionalMem(Actor*, u32);
+void _sumumbofx_entrypoint_9(void*, void*);
+void _sumumbofx_entrypoint_8(void*, void*);
+void ml_vec3f_copy(f32*, f32*);
+void func_800DF500(f32, f32, f32);
+void func_800DF410(s32);
+void func_800DF830(s32);
+void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
+void* asset_load(s32);
+void func_801018A4(Actor*, void*);
+
+extern f32 B_80800F70_chdinofamilysmall[];
+extern f32 B_80800F94_chdinofamilysmall[];
+extern f32 B_80800FA0_chdinofamilysmall[];
 
 void func_80800000_chdinofamilysmall(Actor* arg0)
 {
@@ -69,7 +83,47 @@ s32 func_80800AF4_chdinofamilysmall(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysmall/func_80800C10_chdinofamilysmall.s")
+#else
+// NONMATCHING: only the order of the two `lui`/`addiu` address setups for B_80800F94 / B_80800FA0 differs
+void func_80800C10_chdinofamilysmall(Actor* arg0, void* arg1)
+{
+    f32* dst;
+    f32* src;
+    s32 i;
+
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _sumumbofx_entrypoint_9(actor_getAdditionalMem(arg0, 1), arg1);
+    }
+    if (arg0->unk70_10 == 6) {
+        func_801015D0(arg0);
+        src = B_80800F94_chdinofamilysmall;
+        dst = B_80800FA0_chdinofamilysmall;
+        for (i = 4; i != 0; i--) {
+            ml_vec3f_copy(dst, src);
+            if (dst[0] != 0.0f && dst[1] != 0.0f && dst[2] != 0.0f) {
+                func_800DF744(3, 1);
+                func_800DF500(dst[0], dst[1], dst[2]);
+                func_800DF410(0xA0 - i * 30);
+                func_800DF830(2);
+                func_800DE498(arg1, arg0->position, arg0->rotation, arg0->scale, 0, asset_load(arg0->unk0->unk14));
+            }
+            dst -= 3;
+            src -= 3;
+        }
+        ml_vec3f_copy(B_80800F70_chdinofamilysmall, (f32*)&arg0->actorData[4]);
+        if (*(f32*)&arg0->actorData[4] != 0.0f && *(f32*)&arg0->actorData[5] != 0.0f
+            && *(f32*)&arg0->actorData[6] != 0.0f) {
+            func_800DF500(*(f32*)&arg0->actorData[4], *(f32*)&arg0->actorData[5], *(f32*)&arg0->actorData[6]);
+        }
+    }
+    func_801018A4(arg0, arg1);
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 1), arg1);
+    }
+}
+#endif
 
 extern ActorData D_80800F20_chdinofamilysmall;
 ActorData* chdinofamilysmall_entrypoint_0()
