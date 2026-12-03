@@ -1,6 +1,8 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
 #include "su/expression.h"
+#include "core2/1EDC7B0.h"
+#include "su/baddiesect.h"
 
 void func_808007E4_choctopus();
 
@@ -9,7 +11,11 @@ ActorData* choctopus_entrypoint_0()
 {
     return &D_808008F4_choctopus;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_8080000C_choctopus.s")
+void func_8080000C_choctopus(Actor* arg0)
+{
+    func_80102FDC(arg0, arg0->scale * 0.8f);
+    *(s32 *)((u8 *)arg0 + 0x30) = _subaddiesect_entrypoint_1(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800054_choctopus.s")
 
