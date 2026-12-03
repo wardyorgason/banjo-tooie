@@ -43,7 +43,28 @@ void func_808015D8_chfantasyathlete(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801718_chfantasyathlete.s")
 
+void *func_800D7520(s32);
+void func_801058C4(Actor *, s32, f32, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_808018B8_chfantasyathlete.s")
+#else
+// NONMATCHING: frame 8 bytes too big (spill offsets) and temp register picks
+void func_808018B8_chfantasyathlete(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3) {
+    s32 s;
+    s32 flag;
+
+    s = arg3 & 0xFF;
+    flag = s & 2;
+    if (flag != 0) {
+        func_800C7A68(func_800D7520(*(s32 *)(arg1 + arg2 * 4 + 0x78)), 0.0f, (s32 *)((u8 *)arg0 + 4));
+    }
+    func_801058C4(arg0, *(s32 *)(arg1 + arg2 * 4 + 0x78), 0.0f, flag ? 0 : 1);
+    if ((s & 8) != 0) {
+        arg0->rotation[1] = *(f32 *)(arg1 + arg2 * 4 + 0x94);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801974_chfantasyathlete.s")
 
