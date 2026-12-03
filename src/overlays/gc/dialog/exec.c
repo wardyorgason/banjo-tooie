@@ -79,26 +79,7 @@ void func_8080002C_gcdialogexec(GcDialogExec* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808001DC_gcdialogexec.s")
 
-#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808002E4_gcdialogexec.s")
-#else
-// NONMATCHING: counter spills to a different slot and the char is not reloaded; registers differ
-s32 func_808002E4_gcdialogexec(u8* arg0)
-{
-    s32 count = 0;
-    s32 v = _gldialog_entrypoint_1();
-    s32 c;
-
-    while (*arg0 != 0) {
-        c = (v != 0) ? 0xAE : 0x7E;
-        if (*arg0 == c) {
-            count++;
-        }
-        arg0++;
-    }
-    return count;
-}
-#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800350_gcdialogexec.s")
 
