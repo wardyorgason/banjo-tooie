@@ -1730,7 +1730,26 @@ void func_808077AC_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808077E0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807864_bsfirstp.s")
+void func_80807F5C_bsfirstp(PlayerState*);
+
+void func_80807864_bsfirstp(PlayerState* self)
+{
+    if (func_8009CC68(self) == 0)
+    {
+        self->unk15C.word = 1;
+    }
+    switch (self->unk15C.word)
+    {
+        case 0:
+            _bsrest_entrypoint_20(self);
+            yaw_update(self);
+            func_80807328_bsfirstp(self);
+            break;
+        case 1:
+            func_80807F5C_bsfirstp(self);
+            break;
+    }
+}
 
 s32 bsfirstp_entrypoint_33(s32 arg0)
 {
