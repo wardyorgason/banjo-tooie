@@ -313,4 +313,17 @@ void func_80802684_chdinoboss(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808026D0_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802864_chdinoboss.s")
+void func_80802864_chdinoboss(Actor* arg0, s32 arg1) {
+    Actor* actor;
+
+    if (arg1 != 0) {
+        return;
+    }
+    actor = func_80108528(0x234, D_80802CA8_chdinoboss, 0x5A, &arg0);
+    func_80102FDC(actor, 0.8f);
+    if (_glcutDll_entrypoint_19(0x33) != 0) {
+        _chappearfx_entrypoint_1(actor, 0x22, 2, 1.0f);
+    } else {
+        actor_mark_delete(arg0);
+    }
+}
