@@ -18,6 +18,8 @@ extern s32 D_8080281C_chaliendad;
 extern s32 D_80802834_chaliendad;
 extern s32 D_80802824_chaliendad;
 extern s32 D_808025C0_chaliendad;
+extern s32 D_808025E4_chaliendad;
+extern s32 D_808025D8_chaliendad;
 
 void func_80801E80_chaliendad(Actor*);
 void func_80801C9C_chaliendad(Actor*, s32, s32);
@@ -27,6 +29,17 @@ void func_8080152C_chaliendad(Actor*);
 void func_80801868_chaliendad(Actor*);
 s32 func_80801DD0_chaliendad(void);
 void func_80801D40_chaliendad(Actor*, s32, s32, s32);
+void func_80802218_chaliendad(Actor*);
+void func_80802284_chaliendad(Actor*);
+void func_80801BD4_chaliendad(Actor*);
+void* func_80105494(Actor*);
+void func_800E39A8(s32, s32);
+void func_800DF744(s32, s32);
+void ml_translateAngleDist_3D(f32*, f32, f32, f32);
+void _subaddiefade_entrypoint_9(Actor*, s32*);
+void _subaddiefade_entrypoint_11(Actor*, s32*);
+void _chlifeforcespell_entrypoint_2(Actor*, Unk80132ED0*, s32*);
+void func_80101870(Actor*, void*);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -66,7 +79,41 @@ void func_808008C8_chaliendad(Actor* arg0)
     func_80801E80_chaliendad(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800918_chaliendad.s")
+void func_80800918_chaliendad(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 == 2)
+    {
+        func_800E39A8((s32)arg0->position, (s32)sp40);
+        ml_translateAngleDist_3D((f32*)arg0->position, sp40[0], sp40[1], -1000.0f);
+        *(f32*)((u8*)arg0 + 0x48) = sp40[1];
+        *(f32*)((u8*)arg0 + 0x44) = sp40[0] + 15.0f;
+        func_800DF744(3, 1);
+    }
+    else
+    {
+        func_800DF744(3, 0);
+    }
+    func_800DF744(1, ((*(u32*)((u8*)arg0 + 0x78) << 20) >> 29) + 1);
+    func_800DF744(2, ((*(u32*)((u8*)arg0 + 0x78) << 20) >> 29) + 1);
+    if (*(s32*)((u8*)mem + 0x34))
+    {
+        _subaddiefade_entrypoint_9(arg0, sp28);
+        _chlifeforcespell_entrypoint_2(arg0, *(Unk80132ED0**)((u8*)mem + 0x34), (s32*)sp34);
+        _subaddiefade_entrypoint_11(arg0, (s32*)sp34);
+        func_80101870(arg0, (void*)arg1);
+        _subaddiefade_entrypoint_11(arg0, sp28);
+    }
+    else
+    {
+        func_80101870(arg0, (void*)arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800A54_chaliendad.s")
 
@@ -114,7 +161,39 @@ void func_808012AC_chaliendad(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801324_chaliendad.s")
+void func_80801324_chaliendad(Actor* arg0, s32 arg1)
+{
+    f32* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s16*)((u8*)mem + 0x18) = arg1;
+    switch (arg1)
+    {
+    case 0:
+        *(u8*)((u8*)arg0 + 0x7A) &= ~0x30;
+        *(u8*)((u8*)arg0 + 0x7A) &= 0xF1;
+        break;
+    case 1:
+        *(u8*)((u8*)arg0 + 0x7A) &= ~0x30;
+        *(u8*)((u8*)arg0 + 0x7A) &= 0xF1;
+        mem[8] = 0.8f;
+        mem[9] = 0.8f;
+        mem[7] = 6.0f;
+        break;
+    case 2:
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & ~0xE) | 6;
+        mem[8] = 0.4f;
+        mem[9] = 0.4f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & ~0x30) | 0x20;
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xF1) | 6;
+        mem[8] = 0.3f;
+        mem[9] = 0.3f;
+        mem[7] = 5.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_8080142C_chaliendad.s")
 
@@ -154,7 +233,26 @@ void func_80801C60_chaliendad(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C9C_chaliendad.s")
+void func_80801C9C_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[1])
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xD, 0);
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->actorData[1] = 2;
+        _gcdialogcamera_entrypoint_3((f32*)&D_808025E4_chaliendad, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        /* fallthrough */
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_80801D40_chaliendad(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
 {
@@ -211,11 +309,98 @@ void func_80801E80_chaliendad(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801EB4_chaliendad.s")
+void func_80801EB4_chaliendad(Actor* arg0)
+{
+    f32* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801F98_chaliendad.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[2] = *(f32*)((u8*)arg0 + 0x48);
+    if (func_80105494(arg0))
+    {
+        mem[0] = 100.0f;
+        mem[1] = 100.0f;
+        func_80105A9C(arg0, 1200.0f);
+        if (func_80801DD0_chaliendad() == 3)
+        {
+            actor_mark_delete(arg0);
+        }
+    }
+    else
+    {
+        mem[1] = 100.0f;
+        mem[0] = 10.0f;
+        ml_vec3f_copy(arg0->position + 9, arg0->position);
+        ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+        *(f32*)((u8*)arg0 + 0x1C) = 1000.0f;
+        func_80101FDC(arg0, 5);
+        arg0->unk58 = 6.0f;
+    }
+}
 
+void func_80801F98_chaliendad(Actor* arg0)
+{
+    func_80802218_chaliendad(arg0);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 2:
+        func_80105834(arg0);
+        if (func_80105998(arg0, 0.8f))
+        {
+            func_80102424(arg0, 3);
+            func_80801BD4_chaliendad(_subaddiefind_entrypoint_2(0x45A, 0));
+        }
+        break;
+    case 3:
+        break;
+    case 4:
+        func_80105834(arg0);
+        if (func_80105A5C(arg0))
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    func_80802284_chaliendad(arg0);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802058_chaliendad.s")
+#else
+// NONMATCHING: frame size 56 vs 48 and the two timer spill slots 8 bytes lower (52/44 vs 44/40)
+void func_80802058_chaliendad(Actor* arg0)
+{
+    s32 r5;
+    s32 r7;
+
+    func_80802218_chaliendad(arg0);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 5:
+        r5 = timer_reachedZero(&arg0->unk58);
+        func_800EFE50(arg0->position, (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x18),
+            func_800F12D4(arg0->unk58, 0.0f, 6.0f, 1.0f, 0.0f));
+        if (r5)
+        {
+            event_sendToActorsOfType(0x45A, 0x31, (*(u32*)((u8*)arg0 + 0x6C) << 11) >> 20);
+            func_80102424(arg0, 6);
+        }
+        break;
+    case 6:
+        break;
+    case 7:
+        r7 = timer_reachedZero(&arg0->unk58);
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 300.0f;
+        *(f32*)((u8*)arg0 + 8) += *(f32*)((u8*)arg0 + 0x24) * time_getDelta();
+        if (r7)
+        {
+            event_sendToActorsOfType(0x45A, 0x2C, 0);
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    func_80802284_chaliendad(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802188_chaliendad.s")
@@ -276,4 +461,37 @@ void func_80802330_chaliendad(Actor* arg0)
     arg0->unk58 = 0.85f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802340_chaliendad.s")
+#else
+// NONMATCHING: only the 0.08f/0.2f float literals resolve to .rodata instead of R_808025A8/AC/B0 (earlier float users in this file are still pragmas)
+void func_80802340_chaliendad(Actor* arg0)
+{
+    s32 r;
+
+    _subaddieskeleton_entrypoint_2(arg0->unk3C, 4, arg0->position);
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 1:
+        r = timer_reachedZero(&arg0->unk58);
+        func_80102FDC(arg0, func_800F12D4(arg0->unk58, 0.0f, 0.85f, 0.2f, 0.08f));
+        if (r)
+        {
+            func_80102424(arg0, 2);
+            arg0->unk58 = 2.5f;
+        }
+        break;
+    case 2:
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 800.0f;
+        func_80102FDC(arg0, func_800138D0(*(f32*)((u8*)arg0 + 0x24)) * 0.08f + 0.2f);
+        if (timer_reachedZero(&arg0->unk58))
+        {
+            func_80102424(arg0, 3);
+            _subaddiefade_entrypoint_3(arg0);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
+#endif
