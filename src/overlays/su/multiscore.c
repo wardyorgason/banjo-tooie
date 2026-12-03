@@ -1,6 +1,8 @@
+#define _fxdialog_entrypoint_4 _fxdialog_entrypoint_4_header_proto
 #include "common.h"
 #include "ba/deathmatch.h"
 #include "core2/1ECE0B0.h"
+#undef _fxdialog_entrypoint_4
 
 typedef struct {
     u8 pad0[7];
@@ -31,9 +33,39 @@ extern s32 D_808014B0_sumultiscore[];
 
 void sumultiscore_entrypoint_9(MsData *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_0.s")
+void sumultiscore_entrypoint_0(s32 *arg0, s32 *arg1, s32 arg2) {
+    s32 i;
+    s32 j;
+    s32 tmp;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_1.s")
+    for (i = 1; i < arg2; i++) {
+        for (j = i; j > 0 && arg0[j - 1] < arg0[j]; j--) {
+            tmp = arg0[j];
+            arg0[j] = arg0[j - 1];
+            arg0[j - 1] = tmp;
+            tmp = arg1[j];
+            arg1[j] = arg1[j - 1];
+            arg1[j - 1] = tmp;
+        }
+    }
+}
+
+void sumultiscore_entrypoint_1(s32 *arg0, s32 *arg1, s32 arg2) {
+    s32 i;
+    s32 j;
+    s32 tmp;
+
+    for (i = 1; i < arg2; i++) {
+        for (j = i; j > 0 && arg0[j] < arg0[j - 1]; j--) {
+            tmp = arg0[j];
+            arg0[j] = arg0[j - 1];
+            arg0[j - 1] = tmp;
+            tmp = arg1[j];
+            arg1[j] = arg1[j - 1];
+            arg1[j - 1] = tmp;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800140_sumultiscore.s")
 
@@ -111,7 +143,41 @@ void sumultiscore_entrypoint_11(MsData *arg0, s32 arg1, s32 arg2, f32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_12.s")
 
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+    u8 unk4;
+    u8 unk5;
+    u8 pad6[6];
+    s8 unkC;
+    s8 unkD;
+    u8 padE[2];
+    f32 unk10;
+} MsText;
+
+typedef struct {
+    u16 x;
+    u16 y;
+} MsPos;
+
+void _fxdialog_entrypoint_4(s32, s32, s32, f32, f32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80801160_sumultiscore.s")
+#else
+// NONMATCHING: register numbers of the unkC/unkD/x/y loads (t8/t9 and t0/t1 swapped)
+void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2) {
+    s32 x;
+    s32 y;
+
+    x = arg1->unkC + arg0[arg1->unk1].x;
+    y = arg1->unkD + arg0[arg1->unk1].y;
+    _fxdialog_entrypoint_1(x, y);
+    _fxdialog_entrypoint_2(arg1->unk10);
+    _fxdialog_entrypoint_4(arg2, arg1->unk2, arg1->unk4, 0.0f, 0.0f, arg1->unk5, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_808011E0_sumultiscore.s")
 
