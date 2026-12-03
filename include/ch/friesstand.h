@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "core2/1EB3750.h"
+#include "su/baddieaudioquick.h"
 
 void func_80800970_chfriesstand(Actor* arg0);
 

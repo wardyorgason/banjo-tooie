@@ -31,7 +31,12 @@ void func_80800398_chfriesstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808003B8_chfriesstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808005F0_chfriesstand.s")
+extern u32 D_80801000_chfriesstand;
+extern u32 D_8080100C_chfriesstand;
+void func_808005F0_chfriesstand(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80801000_chfriesstand, &D_8080100C_chfriesstand);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800620_chfriesstand.s")
 
