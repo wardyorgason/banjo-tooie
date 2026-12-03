@@ -1022,7 +1022,17 @@ s32 bsfirstp_entrypoint_9(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808035EC_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808036F0_bsfirstp.s")
+void _bsfirstp_entrypoint_12();
+
+void func_808036F0_bsfirstp(PlayerState* self)
+{
+    func_80807BB8_bsfirstp(self);
+    func_800A38F0(self, 0, 1);
+    func_808061AC_bsfirstp(self, 0);
+    anctrl_setPlaybackType(baanim_getAnimCtrlPtr(self), 3);
+    func_808001FC_bsfirstp(self);
+    _chbaddiesetup_entrypoint_1(_bsfirstp_entrypoint_12, self->unk184);
+}
 
 void func_80803760_bsfirstp(PlayerState* self)
 {
@@ -2032,7 +2042,30 @@ void func_808099B4_bsfirstp(PlayerState* self)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809A10_bsfirstp.s")
+#else
+// NONMATCHING: constant/field loaded into swapped float regs (f8/f10) and in opposite order
+void func_80809AF8_bsfirstp(PlayerState*, f32, f32, f32);
+
+void func_80809A10_bsfirstp(PlayerState* self)
+{
+    u8* f = (u8*)self->firstp;
+    f32 a = *(f32*)(f + 0x230);
+    f32 b;
+    f32 c;
+
+    b = -a;
+    b *= *(f32*)(f + 0x168);
+
+    if (*(s32*)(f + 0x170)) {
+        c = (*(f32*)(f + 0x238) / (*(f32*)(f + 0x16C) + 1.0f));
+    } else {
+        c = *(f32*)(f + 0x240);
+    }
+    func_80809AF8_bsfirstp(self, b, c, a);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809A7C_bsfirstp.s")
 
