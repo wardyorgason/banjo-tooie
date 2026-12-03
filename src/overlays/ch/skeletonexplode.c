@@ -85,9 +85,36 @@ void chskeletonexplode_entrypoint_6(Actor* arg0, f32* arg1, s32 arg2, s32 arg3)
                                 sp2C[0], sp2C[1], sp2C[2], arg2, (Unk80132ED0*)arg3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_7.s")
+void chskeletonexplode_entrypoint_7(Actor* arg0, f32* arg1)
+{
+    s32 sp[5];
 
+    sp[1] = arg0->unk0->unk14;
+    sp[0] = arg0->unk0->unk16;
+    ml_vec3f_to_vec3i(&sp[2], arg1);
+    _chbaddiesetup_entrypoint_6((s32*)_chskeletonexplode_entrypoint_0, (s32)arg0->unk0,
+                                sp[2], sp[3], sp[4], sp[1], (Unk80132ED0*)sp[0]);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_8.s")
+#else
+// NONMATCHING: frame 8 bytes small; unk14/unk16 stay in registers, original spills them
+void chskeletonexplode_entrypoint_8(Actor* arg0, s16* arg1)
+{
+    s32 sp34[3];
+    s32 a;
+    s32 b;
+
+    a = arg0->unk0->unk14;
+    b = arg0->unk0->unk16;
+    sp34[0] = arg1[0];
+    sp34[1] = arg1[1];
+    sp34[2] = arg1[2];
+    _chbaddiesetup_entrypoint_6((s32*)_chskeletonexplode_entrypoint_0, (s32)arg0->unk0,
+                                sp34[0], sp34[1], sp34[2], a, (Unk80132ED0*)b);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800E88_chskeletonexplode.s")
 
