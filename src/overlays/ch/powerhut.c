@@ -188,7 +188,23 @@ void func_80800400_chpowerhut(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_8080047C_chpowerhut.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_808005F4_chpowerhut.s")
+s32 func_808005F4_chpowerhut(Actor *arg0) {
+    u16 *mem;
+
+    if (_sumumbofx_entrypoint_22(actor_getAdditionalMem(arg0, 1)) < 0.05f) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (*mem != 0) {
+            *mem -= 1;
+            return 0;
+        }
+        _sumumbofx_entrypoint_1(arg0, 1);
+        func_80101FDC(arg0, 5);
+        flag_setValueFalse(0x9DE);
+        flag_setValueTrue(0x9DF);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_80800698_chpowerhut.s")
 
