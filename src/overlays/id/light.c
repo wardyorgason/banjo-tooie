@@ -4,7 +4,18 @@
 f32 rand2_fBounded(f32, f32);
 void _idlight_entrypoint_0();
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/light/idlight_entrypoint_0.s")
+void idlight_entrypoint_0(s32 arg0, Vtx *src, Vtx *dst, s32 count, f32 *arg4)
+{
+    Vtx *end;
+    f32 scale;
+
+    scale = *arg4;
+    for (end = src + count; src < end; src++, dst++) {
+        dst->v.cn[0] = src->v.cn[0] * scale;
+        dst->v.cn[1] = src->v.cn[1] * scale;
+        dst->v.cn[2] = src->v.cn[2] * scale;
+    }
+}
 
 void idlight_entrypoint_1(s32 arg0) 
 {
