@@ -10,6 +10,11 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } ClinkerMem;
 
+typedef struct {
+    /* 0x00 */ void* unk0;
+    /* 0x04 */ f32 unk4;
+} ClinkerMemF;
+
 void* actor_getAdditionalMem(Actor*, u32);
 void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
@@ -135,7 +140,21 @@ void func_808008C0_chclinker(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800BDC_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800C9C_chclinker.s")
+s32 func_80800C9C_chclinker(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ClinkerMemF* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x137C:
+            return func_800D211C(0x94);
+        case 0x137D:
+        case 0x137E:
+        case 0x137F:
+            return (s32)mem->unk4;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800D24_chclinker.s")
 
