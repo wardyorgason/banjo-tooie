@@ -123,7 +123,17 @@ void func_80801460_chfactorymagnet(Actor* arg0, void* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808016A4_chfactorymagnet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808019F4_chfactorymagnet.s")
+void ml_vec3f_sum(f32*, f32*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+void func_808019F4_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
+{
+    f32 sp1C[3];
+
+    ml_vec3f_assign_value(sp1C, arg0->scale * -195.0f, arg0->scale * 60.0f, arg0->scale * 390.0f);
+    ml_vec3f_sum(arg1, arg0->position, sp1C);
+    sp1C[0] = arg0->scale * 205.0f;
+    ml_vec3f_sum(arg2, arg0->position, sp1C);
+}
 
 void func_80801A9C_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
 {
