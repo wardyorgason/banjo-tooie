@@ -116,7 +116,22 @@ void func_80109C20(f32* arg0, f32 arg1, s32 arg2, s32 arg3)
     func_801099D0(arg0, arg1, arg2, arg3, 0, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C4C.s")
+#else
+// NONMATCHING: register numbers and one spill slot (hi at 40(sp) vs 44(sp))
+void func_801099D0(f32*, f32, s32, s32, s32, s32);
+
+void func_80109C4C(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, Unk80132ED0* arg5, s32 arg6)
+{
+    u32 hi;
+
+    hi = *(u32*)((u8*)arg5 + 0x24) >> 22;
+    *(u16*)((u8*)arg5 + 0x24) = (arg6 << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
+    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
+    *(u16*)((u8*)arg5 + 0x24) = (hi << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109CC4.s")
 
