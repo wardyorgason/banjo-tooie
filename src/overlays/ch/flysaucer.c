@@ -28,7 +28,7 @@ extern s32 D_808046DC_chflysaucer[];
 
 /* prototypes for the dl1 unit */
 void func_80800388_chflysaucer(Actor *, s32, s32);
-s32 func_80800424_chflysaucer(Actor *);
+void func_80800424_chflysaucer(Actor *, s32, s32, Unk80132ED0 *);
 void func_80800DAC_chflysaucer(Actor *, f32 *, f32 *, f32);
 void func_808017D0_chflysaucer(void);
 s32 func_80802044_chflysaucer(Actor *);
@@ -108,7 +108,22 @@ void func_80800388_chflysaucer(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800424_chflysaucer.s")
+void func_80800424_chflysaucer(Actor *arg0, s32 arg1, s32 arg2, Unk80132ED0 *arg3)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (mem[0x28]) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 5, arg2);
+            /* fallthrough */
+        case 1:
+            mem[0x28] = 2;
+            /* fallthrough */
+        case 2:
+            _capod_entrypoint_6(arg3, arg1, arg2);
+            break;
+    }
+}
 
 void func_808004B0_chflysaucer(Actor *arg0)
 {
