@@ -333,7 +333,49 @@ void func_8080135C_chfpsgame(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808013DC_chfpsgame.s")
 
+typedef struct {
+    /* 0x000 */ u8 pad0[0x530];
+    /* 0x530 */ s32 unk530;
+    /* 0x534 */ f32 unk534;
+} FpsGamePlayer;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808015EC_chfpsgame.s")
+#else
+// NONMATCHING: register colouring (s2/s3 swap) and delay-slot/branch-likely filling only
+void func_808015EC_chfpsgame(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    u8* s;
+    void* player;
+    s32 i;
+
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        player = character_getPlayerState(i);
+        s = mem + i * 8;
+        switch (*(s32*)(s + 0x530)) {
+            case 1:
+                if (func_800C96CC(func_800A4C68())) {
+                    func_808013DC_chfpsgame(arg0, i, 2);
+                }
+                break;
+            case 2:
+                if (!func_80800074_chfpsgame(arg0, 0)) {
+                    if (ml_timer_update((f32*)(s + 0x534), time_getDelta())
+                        || func_80016BBC(character_getControllerIndex(i), 0xD000)) {
+                        func_808013DC_chfpsgame(arg0, i, 3);
+                    }
+                }
+                break;
+            case 3:
+                if (func_800C9714(func_800A4C68())) {
+                    func_808013DC_chfpsgame(arg0, i, 0);
+                }
+                break;
+        }
+    }
+}
+#endif
 
 void func_80801758_chfpsgame(Actor* arg0)
 {
