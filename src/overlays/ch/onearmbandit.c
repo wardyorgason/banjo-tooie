@@ -110,7 +110,15 @@ void func_80800F80_chonearmbandit(Actor* arg0) {
     ((f32 *)arg0->actorData)[3] = 1000.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801008_chonearmbandit.s")
+void func_808010AC_chonearmbandit(Actor* arg0, s32 arg1);
+
+s32 func_80801008_chonearmbandit(Actor* arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 0x40) {
+        func_808010AC_chonearmbandit(arg0, *(s32 *)&arg2);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801040_chonearmbandit.s")
 
