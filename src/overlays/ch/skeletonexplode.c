@@ -1,6 +1,13 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800000_chskeletonexplode.s")
+void func_80800000_chskeletonexplode(Actor* arg0)
+{
+    void* mem = actor_getAdditionalMem(arg0, 1);
+
+    arg0->unk58 = 0.0f;
+    *(f32*)mem = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800034_chskeletonexplode.s")
 
@@ -10,7 +17,14 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808004DC_chskeletonexplode.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800594_chskeletonexplode.s")
+void func_80800594_chskeletonexplode(Actor* arg0)
+{
+    *(f32*)&arg0->actorData[6] = 15.0f;
+    *(f32*)&arg0->actorData[0] = 15.0f;
+    *(f32*)&arg0->actorData[4] = 800.0f;
+    *(f32*)&arg0->actorData[5] = 1000.0f;
+    *(f32*)&arg0->actorData[7] = -2000.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808005CC_chskeletonexplode.s")
 
@@ -32,9 +46,15 @@ void chskeletonexplode_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_4.s")
+void chskeletonexplode_entrypoint_4(Actor* arg0, s32 arg1)
+{
+    *(u8*)((u8*)actor_getAdditionalMem(arg0, 1) + 0xF4) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_5.s")
+void chskeletonexplode_entrypoint_5(Actor* arg0, s32 arg1)
+{
+    *(u8*)((u8*)actor_getAdditionalMem(arg0, 1) + 0xF5) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_6.s")
 
