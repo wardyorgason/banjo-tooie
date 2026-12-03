@@ -173,7 +173,35 @@ void func_800B3EDC(Pool **arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3FD0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B4134.s")
+s32 func_800B4134(Pool **arg0, PoolElem *arg1)
+{
+    Pool *p;
+    PoolElem *e;
+    PoolElem *prev;
+    s32 idx;
+    s32 len;
+
+    p = *arg0;
+    prev = NULL;
+    idx = 0;
+    e = (PoolElem *)&p->head;
+    if (p->head != 0) {
+        do {
+            if (e->len + idx == arg1->next) {
+                prev->next = e->next;
+                len = e->len;
+                aligned4_memcpy(e, func_800B39D0(p, arg1->next), arg1->len * p->size);
+                arg1->next = idx;
+                func_800B3B08(p, arg1->next + arg1->len, len);
+                return 1;
+            }
+            prev = e;
+            idx = e->next;
+            e = func_800B39D0(p, e->next);
+        } while (e->next != 0);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B422C.s")
 
