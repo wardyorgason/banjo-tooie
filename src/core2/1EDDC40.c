@@ -260,7 +260,40 @@ s32 func_80104E78(Actor* arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104F2C.s")
+#else
+// NONMATCHING: sp24 buffer at sp+0x28 instead of sp+0x24 (4-byte stack slot)
+void func_80104F2C(Actor* arg0, s32 arg1, s32 arg2) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp24[3];
+    void* res;
+
+    if (arg1 == 0 && arg2 == 0) {
+        return;
+    }
+    ml_vec3f_copy(sp4C, arg0->position);
+    ml_vec3f_copy(sp40, arg0->position);
+    sp4C[1] -= 300.0f;
+    sp40[1] += 100.0f;
+    res = (void*)func_800BEF00(sp40, sp4C, sp34, arg0->unk14);
+    if (res == NULL) {
+        return;
+    }
+    if (arg1 != 0) {
+        func_801045AC(arg0, sp34, sp4C, *(s32*)((u8*)res + 8));
+    }
+    if (arg2 != 0) {
+        arg0->position[1] = sp4C[1];
+        if (func_800F1B78(sp24, sp34, arg0->rotation[1], 1.0f) != 0) {
+            arg0->rotation[0] = sp24[0];
+            arg0->rotation[2] = sp24[2];
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105010.s")
 
