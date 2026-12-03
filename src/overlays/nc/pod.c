@@ -238,6 +238,26 @@ void ncpod_entrypoint_31(s32 arg0, s32 arg1)
     _ncpoducam_entrypoint_11(_ncpoducam_entrypoint_1(func_80110024(arg0)->unk2), arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_32.s")
+void ncpod_entrypoint_12(NcPod *, s32);
+void *_ncpodfixpos_entrypoint_2(s16);
+void _ncpodfixpos_entrypoint_3(void *, s32, s32);
+void _ncpodfixpos_entrypoint_4(void *, s32);
+void _ncpodfixpos_entrypoint_5(void *, s32);
+
+s32 ncpod_entrypoint_32(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    NcPod *pod;
+    void *fix;
+
+    pod = func_80110024();
+    ncpod_entrypoint_12(pod, 3);
+    fix = _ncpodfixpos_entrypoint_2(*(s16 *)((u8 *)pod + 4));
+    _ncpodfixpos_entrypoint_5(fix, arg3);
+    if (arg1 != 0) {
+        _ncpodfixpos_entrypoint_4(fix, arg1);
+    }
+    _ncpodfixpos_entrypoint_3(fix, arg0, arg2);
+    return 4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_33.s")
