@@ -45,9 +45,47 @@ extern UNKD_80123880 D_80123880[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA508.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA608.s")
+extern UNKD_80123880 D_80123DC0[];
+void *defrag(void *);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA608.s")
+#else
+// NONMATCHING: $a0 vs $v0 in the loop load/call, addiu order
+void func_800FA608(void) {
+    UNKD_80123880 *slot;
+
+    slot = D_80123880;
+    do {
+        if (slot->unk18 != 0) {
+            slot->unk18 = (s32)defrag(slot->unk18);
+        }
+        slot++;
+    } while (slot != D_80123DC0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA660.s")
+#else
+// NONMATCHING: the two addiu address materialisations are ordered differently
+void _scinfobar_entrypoint_1(s32);
+
+void func_800FA660(void) {
+    UNKD_80123880 *slot;
+    UNKD_80123880 *end;
+
+    slot = D_80123880;
+    end = D_80123DC0;
+    do {
+        if (slot->unk18 != 0) {
+            _scinfobar_entrypoint_1(slot->unk18);
+            slot->unk18 = 0;
+        }
+        slot++;
+    } while (slot != end);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA6B8.s")
@@ -93,7 +131,16 @@ s32 func_800FA708(u32 amount, s32 positionSlot, s32 icon, u32 style)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA818.s")
+s32 func_800FA818(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (slot->unk18 == 0 || arg1 != slot->unkE) {
+        return 0;
+    }
+    func_800FA240(arg0, 0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA874.s")
 
