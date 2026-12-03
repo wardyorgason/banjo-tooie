@@ -23,7 +23,35 @@ extern s32 func_80800F98_subaddiestore(Actor*);
 extern u8* func_80800FD0_subaddiestore(Actor*);
 extern s32 func_80801054_subaddiestore(s32*, Actor*, Actor**);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation, stack slots/frame size (-64 vs -80) and order only
+void *subaddiestore_entrypoint_0(void *arg0, s32 arg1) {
+    Actor *actor;
+    u8 *p;
+    s32 iter;
+    s32 size;
+    s32 ofs;
+    s32 a;
+    s32 b;
+
+    size = func_808003AC_subaddiestore(&a, &b);
+    ofs = arg1 - (s32)arg0;
+    arg0 = heap_realloc(arg0, ofs + size);
+    p = (u8 *)arg0 + ofs;
+    *(s16 *)p = a;
+    *(s16 *)(p + 2) = b;
+    p += 4;
+    for (actor = actorList_getLast(&iter); actor != NULL; actor = actorList_getNext(&iter)) {
+        p = func_808004FC_subaddiestore(actor, p);
+    }
+    for (actor = actorList_getLast(&iter); actor != NULL; actor = actorList_getNext(&iter)) {
+        p = func_80800AD8_subaddiestore(actor, p);
+    }
+    return arg0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_1.s")
 
