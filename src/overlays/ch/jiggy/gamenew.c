@@ -182,7 +182,39 @@ void func_80800AF8_chjiggygamenew(Actor *arg0)
     }
 }
 
+extern f32 D_80803AE0_chjiggygamenew[][3];
+extern f32 D_80803BD0_chjiggygamenew[][3];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800B88_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 48 not 40, spills 4-8 bytes high, cursor in a0 not v1, 0x1FFF as bnel not beq
+void func_80800B88_chjiggygamenew(Actor *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    ChJiggyGameNewEntry *p;
+    s32 i;
+    s32 off;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0, off = 0; i < 0x14; i++, off += 0x18) {
+        p = (ChJiggyGameNewEntry *)((u8 *)mem + off);
+        if (p->unk4 == 0x18 || p->unk4 == 0x2A1) {
+            continue;
+        }
+        if (p->unk4 == 0 || p->unk4 == 0x800 || p->unk4 == 0x1FFF) {
+            func_808035C4_chjiggygamenew(arg0->unk3C, (f32 *)((u8 *)p + 0xC));
+        } else if (p->unk4 == 0xA000) {
+            ml_vec3f_copy((f32 *)((u8 *)p + 0xC), D_80803AE0_chjiggygamenew[p->unk3]);
+        } else {
+            ml_vec3f_copy((f32 *)((u8 *)p + 0xC), D_80803BD0_chjiggygamenew[p->unk1]);
+        }
+        func_808007E4_chjiggygamenew(mem, 0x9EC, i);
+        p->unk8 = 1.5f;
+        return;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800CC0_chjiggygamenew.s")
 
