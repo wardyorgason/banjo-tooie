@@ -11,6 +11,8 @@ void _subaddielink_entrypoint_3(void*);
 void func_80800C18_chfirefx(Actor*);
 s32 chfirefx_entrypoint_5(Actor*, s32, s32);
 void func_80103110(Actor*, u32);
+void func_8010D254(f32*);
+f32 ml_vec3f_distance_sq(f32*, f32*);
 void* actor_getAdditionalMem(Actor*, u32);
 
 /* chfirefx memory block layout (guess: see notes) */
