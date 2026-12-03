@@ -415,7 +415,30 @@ void func_800FC97C(s32 arg0, f32 arg1, f32 arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC9B4.s")
+#else
+// NONMATCHING: instruction order only (two addiu setups and the loads/stores)
+void func_800FC9B4(s32 arg0, f32 arg1) {
+    Struct800FB5F8* p;
+
+    if (arg0) {
+        D_801359B4 = arg1;
+        D_801359B8 = 1.0f;
+    } else {
+        D_801359B4 = 0.0f;
+        D_801359B8 = 1.0f;
+    }
+    p = D_801357D0;
+    do {
+        if (!(p->unk28 < 0 || func_800FE7A8(p->unk28) || p->unk30_0)) {
+            p->unk8 = D_801359B4;
+            p->unkC = D_801359B8;
+        }
+        p++;
+    } while (p != (Struct800FB5F8*)&D_80135960);
+}
+#endif
 
 void func_800FCA90(u32 arg0) {
     Struct800FB5F8* p;
