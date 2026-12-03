@@ -107,7 +107,13 @@ void func_80800104_chcrate(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/chcrate_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/func_80800380_chcrate.s")
+s32 func_80800380_chcrate(Actor *arg0) {
+    if ((s32)arg0->unk74_7 < 0x32) {
+        arg0 = (Actor *)(0x31 - arg0->unk74_7);
+        return (s32)arg0 + 0xA40;
+    }
+    return 0;
+}
 
 extern s16 D_8080053C_chcrate[];
 s32 func_808003AC_chcrate(s32 arg0) {
