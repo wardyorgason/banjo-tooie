@@ -123,9 +123,73 @@ void func_800ECEEC(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED064.s")
+#else
+// NONMATCHING: same ops; float regs, loop store order and delay slot differ
+typedef struct {
+    u8 pad00[4];
+    f32 unk4;
+    f32 unk8;
+    u8 pad0C[0x44 - 0xC];
+    f32 unk44;
+    f32 unk48;
+} unkStruct800ED064;
 
+void func_800ED064(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ED064 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 r;
+    s16 val;
+    s16 t;
+
+    r = arg4->unk44 / arg4->unk48;
+    val = (s16)((arg4->unk8 - arg4->unk4) * r + arg4->unk4);
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+
+    if (arg1 < end) {
+        do {
+            t = arg1->unk2;
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
+            arg2->unk2 = t + val;
+        } while (arg1 < end);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED0D4.s")
+#else
+// NONMATCHING: same ops; float regs, loop store order and delay slot differ
+typedef struct {
+    u8 pad00[4];
+    f32 unk4;
+    f32 unk8;
+    u8 pad0C[0x44 - 0xC];
+    f32 unk44;
+    f32 unk48;
+} unkStruct800ED0D4;
+
+void func_800ED0D4(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ED0D4 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 r;
+    s16 val;
+    s16 t;
+
+    r = arg4->unk44 / arg4->unk48;
+    val = (s16)((arg4->unk8 - arg4->unk4) * r + arg4->unk4);
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+
+    if (arg1 < end) {
+        do {
+            t = arg1->unk4;
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
+            arg2->unk4 = t + val;
+        } while (arg1 < end);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED144.s")
 
@@ -189,7 +253,54 @@ s32 func_800EDA24(unkStruct800EE100* arg0) {
     return arg0->unk4C;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDA2C.s")
+#else
+// NONMATCHING: same code; result register is v1 instead of v0 (plus final move v0,v1)
+typedef struct {
+    u8 pad00[0x14];
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+} unkStruct800EDA2C;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+} unkStruct800EDA2C_vec;
+
+s32 func_800EDA2C(unkStruct800EDA2C *arg0, unkStruct800EDA2C_vec *arg1) {
+    s32 r;
+
+    r = 0;
+    if ((f32)arg0->unk14 <= arg1->unk0) {
+        r = 1;
+    }
+    if (r != 0) {
+        r = 0;
+        if (arg1->unk0 < (f32)arg0->unk1A) {
+            r = 1;
+        }
+        if (r != 0) {
+            r = 0;
+            if ((f32)arg0->unk18 <= arg1->unk8) {
+                r = 1;
+            }
+            if (r != 0) {
+                r = 0;
+                if (arg1->unk8 < (f32)arg0->unk1E) {
+                    r = 1;
+                }
+            }
+        }
+    }
+    return r;
+}
+#endif
 
 void func_800EDAF4(unkStruct800EE040* arg0) {
     u8 v = arg0->unk0;
@@ -199,7 +310,54 @@ void func_800EDAF4(unkStruct800EE040* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDB20.s")
+#else
+// NONMATCHING: same ops; the two zero constants land in f0/f4 instead of one f2
+typedef struct {
+    u8 unk0;
+    u8 pad1[0xB];
+    s32 unkC;
+    s32 unk10;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+    u8 pad20[0x28 - 0x20];
+    u8 unk28;
+    u8 unk29;
+    u8 pad2A[0x44 - 0x2A];
+    f32 unk44;
+    f32 unk48;
+    s16 unk4C;
+    s16 unk4E;
+    u8 pad50[0x70 - 0x50];
+    f32 unk70;
+    f32 unk74;
+    u8 pad78[0x98 - 0x78];
+    f32 unk98;
+    f32 unk9C;
+} unkStruct800EDB20;
+
+void func_800EDB20(unkStruct800EDB20 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0->unk0 = 0;
+    arg0->unkC = 0;
+    arg0->unk10 = 0;
+    arg0->unk29 = 0;
+    arg0->unk28 = 0;
+    arg0->unk4C = 0;
+    arg0->unk4E = 0;
+    arg0->unk70 = 0.0f;
+    arg0->unk74 = 0.0f;
+    arg0->unk9C = 0.0f;
+    arg0->unk98 = 0.0f;
+    arg0->unk44 = 0.0f;
+    arg0->unk48 = 0;
+    _glidmake_entrypoint_2(arg2, arg3, &arg0->unk14, &arg0->unk1A);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDBA0.s")
 
@@ -242,9 +400,66 @@ void func_800EDD20(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     func_800EDC10(arg0, arg1, arg2, arg3, arg4);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDD68.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} unkStruct800EDD68_vec;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDDDC.s")
+typedef struct {
+    u8 pad00[0x28];
+    u8 unk28;
+    s8 unk29;
+    u8 pad2A[0x50 - 0x2A];
+    f32 unk50;
+    f32 unk54;
+    f32 unk58;
+    f32 unk5C;
+    f32 unk60;
+    f32 unk64;
+    f32 unk68;
+    f32 unk6C;
+    f32 unk70;
+    f32 unk74;
+} unkStruct800EDD68;
+
+void func_800EDD68(unkStruct800EDD68 *arg0, unkStruct800EDD68_vec *arg1, unkStruct800EDD68_vec *arg2, f32 arg3) {
+    arg0->unk50 = arg1->unk0;
+    arg0->unk54 = arg1->unk4;
+    arg0->unk58 = arg1->unk8;
+    arg0->unk5C = arg1->unkC;
+    arg0->unk60 = arg2->unk0;
+    arg0->unk64 = arg2->unk4;
+    arg0->unk68 = arg2->unk8;
+    arg0->unk6C = arg2->unkC;
+    arg0->unk28 = 0;
+    arg0->unk70 = 0.0f;
+    if (arg3 > 0.0f) {
+        arg0->unk74 = arg3;
+    } else {
+        arg0->unk74 = 0.001000000047f;
+    }
+}
+
+void func_800EDDDC(unkStruct800EDD68 *arg0, unkStruct800EDD68_vec *arg1, unkStruct800EDD68_vec *arg2, f32 arg3) {
+    arg0->unk50 = arg1->unk0;
+    arg0->unk54 = arg1->unk4;
+    arg0->unk58 = arg1->unk8;
+    arg0->unk5C = arg1->unkC;
+    arg0->unk60 = arg2->unk0;
+    arg0->unk64 = arg2->unk4;
+    arg0->unk68 = arg2->unk8;
+    arg0->unk6C = arg2->unkC;
+    arg0->unk28 = 0;
+    arg0->unk70 = 0.0f;
+    if (arg3 > 0.0f) {
+        arg0->unk74 = arg3;
+    } else {
+        arg0->unk74 = 0.001000000047f;
+    }
+    arg0->unk29 = 6;
+}
 
 void func_800EDE54(unkStruct800EDE54_arg0* arg0, unkStruct800EDE54_arg1* arg1, unkStruct800EDE54_arg2* arg2, f32 arg3) {
     arg0->unk78 = arg1->unk0;
