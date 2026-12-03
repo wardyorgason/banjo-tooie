@@ -788,7 +788,29 @@ void func_80801DC0_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801FD0_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080222C_bsfirstp.s")
+#else
+// NONMATCHING: .rodata vs R_ labels, mov.s ordering, spill slot 72 vs 76 (frame same)
+f32 func_8080222C_bsfirstp(f32 arg0, f32 arg1, f32 arg2)
+{
+    s32 i;
+    f32 val;
+
+    i = 0;
+    if (func_800D8FEC() * 5 > 0) {
+        do {
+            val = func_800F0DC0((arg1 - arg0) * 0.04f, arg2);
+            i++;
+            arg0 += val;
+        } while (i < func_800D8FEC() * 5);
+    }
+    if (mlAbsF(val) < 0.02f) {
+        arg0 = arg1;
+    }
+    return arg0;
+}
+#endif
 
 f32 func_80802304_bsfirstp(f32 arg0, f32 arg1, f32 arg2)
 {
