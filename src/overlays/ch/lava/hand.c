@@ -60,7 +60,15 @@ ActorData* chlavahand_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800FB4_chlavahand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_808011BC_chlavahand.s")
+void func_808011BC_chlavahand(Actor* arg0, GraphicsBuffers* arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5)
+{
+    f32 sp24[3];
+
+    _subaddieskeleton_entrypoint_0(arg0, arg3, sp24);
+    func_800DF410(arg5);
+    func_800DF830(2);
+    func_800DE498(arg1, sp24, 0, arg4, 0, arg2);
+}
 
 extern ActorData D_80801418_chlavahand;
 ActorData* chlavahand_entrypoint_1()
