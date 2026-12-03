@@ -34,6 +34,8 @@ void func_80109748(f32*, s32, s32, s32, f32, s32, s32, s32);
 s32 _subaddiecustomhits_entrypoint_4(Actor*, f32*, s32);
 s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
 void func_80103DFC(Actor*, f32*);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 
 s32 func_80108EF4(Prop* arg0, s32 arg1)
 {
@@ -72,7 +74,18 @@ void func_8010963C(Actor* arg0, f32* arg1, Unk80132ED0* arg2)
     func_80109538(arg0, arg1, arg2, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010965C.s")
+void func_8010965C(Actor* arg0)
+{
+    f32 sp2C[3];
+    s32 r;
+
+    if (_subaddiecustomhits_entrypoint_4(arg0, sp2C, 0) != 0)
+    {
+        r = func_800B53A4(0xA);
+        func_800BA3FC(r, func_80109524(2));
+        func_800BABB8(r, sp2C, sp2C, 1.0f, (s32*)func_80109518());
+    }
+}
 
 void func_801096C8(Actor* arg0, Unk80132ED0* arg1)
 {
