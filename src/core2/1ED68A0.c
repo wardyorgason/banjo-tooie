@@ -8,9 +8,14 @@ typedef struct {
     u8 pad11[2];
     u8 unk13;
     u8 unk14;
-    u8 pad15[3];
+    u8 pad15[1];
+    u8 unk16;
+    u8 unk17;
     u8 unk18;
-    u8 pad19[0x27];
+    u8 pad19[0x1B];
+    u8 unk34[2];
+    u16 unk36[2];
+    u8 pad3A[6];
     u8 unk40;
 } Struct801359C0;
 
@@ -100,7 +105,33 @@ u32 func_800FDC28(u32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE4E4.s")
 
+extern f32 D_80135A30[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE614.s")
+#else
+// NONMATCHING: the two peeled D_80135A10 stores get a second `lui at` (original shares one); same stores otherwise
+void func_800FE614(void) {
+    s32 i;
+
+    D_801359C0.unk16 = 1;
+    D_801359C0.unk17 = 0;
+    D_80135A40 = -1;
+    for (i = 0; i < 2; i++) {
+        D_801359C0.unk34[i] = 0;
+        D_801359C0.unk36[i] = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        D_80135A20[i] = 0;
+        D_80135A30[i] = 0.0f;
+        D_80135A3C[i] = 0;
+    }
+    for (i = 0; i < 14; i++) {
+        D_80135A10[i] = 0;
+    }
+    func_800FDC28(0);
+}
+#endif
 
 void func_800FE6F8(u32 arg0) {
     if (arg0 == 0) {
