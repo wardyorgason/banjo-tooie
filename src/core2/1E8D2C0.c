@@ -111,7 +111,27 @@ void *func_800B3BDC(void *arg0, s16 *arg1)
     return result;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3C40.s")
+PoolElem *func_800B3C40(Pool **arg0, s32 arg1, s32 arg2)
+{
+    Pool *p;
+    s32 old;
+    s32 new;
+    PoolElem *n;
+    PoolElem *e;
+
+    p = *arg0;
+    old = p->count;
+    new = old + arg2;
+    p = heap_realloc(p, p->size * new + 4);
+    p->count = new;
+    *arg0 = p;
+    e = func_800B39D0(p, arg1);
+    e->next = old;
+    n = func_800B39D0(p, e->next);
+    n->next = 0;
+    n->len = arg2;
+    return e;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3CDC.s")
 
