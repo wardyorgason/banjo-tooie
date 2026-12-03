@@ -417,7 +417,19 @@ void func_80800E24_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808011B4_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808012E4_chgameselect.s")
+extern void _subaddiefade_entrypoint_8(Actor*, s32);
+extern void func_80101870(Actor*, void*);
+
+void func_808012E4_chgameselect(Actor* arg0, void* arg1)
+{
+    s32 temp;
+
+    temp = (s32)(*(f32*)((u8*)arg0 + 0x34) * 255.0f);
+    if (temp != 0) {
+        _subaddiefade_entrypoint_8(arg0, temp);
+        func_80101870(arg0, arg1);
+    }
+}
 
 void func_80801338_chgameselect(Actor *arg0, s32 arg1)
 {
