@@ -1,6 +1,17 @@
 #include "common.h"
 #include "core2/1EB3750.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EB5980.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EC8070.h"
+#include "core2/1E9A960.h"
+#include "core2/1EDA900.h"
+#include "core2/1EE5DF0.h"
+#include "ca/pod.h"
+#include "ch/doormake.h"
+#include "su/baddieDll.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
 
 s32 func_80800898_chmadamegrunty(f32, f32, f32);
 void func_8080082C_chmadamegrunty(Actor*, s32);
@@ -44,7 +55,16 @@ void func_80800018_chmadamegrunty(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800784_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_8080082C_chmadamegrunty.s")
+void func_8080082C_chmadamegrunty(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    if (arg1 == 7)
+    {
+        _subaddieDll_entrypoint_4(arg0, 1);
+        arg0->unk58 = 60.0f;
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10CA, 4, NULL, 0x43);
+    }
+}
 
 s32 func_80800898_chmadamegrunty(f32 arg0, f32 arg1, f32 arg2)
 {
