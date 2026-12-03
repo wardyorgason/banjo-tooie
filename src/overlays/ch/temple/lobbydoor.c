@@ -3,6 +3,7 @@
 #include "su/baddiedialog.h"
 #include "core2/1E78170.h"
 #include "core2/1EA9160.h"
+#include "core2/1EB3750.h"
 #include "core2/1EC3810.h"
 #include "core2/1ECE0B0.h"
 #include "core2/1EDA900.h"
@@ -41,6 +42,42 @@ void func_808000BC_chtemplelobbydoor(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/temple/lobbydoor/func_808000E4_chtemplelobbydoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/temple/lobbydoor/func_80800134_chtemplelobbydoor.s")
+extern void _bsfirstp_entrypoint_18();
+extern u32 character_getActiveIndex(void);
+extern void func_800F49D4(s32, void*, s32);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void func_800C9CD0(f32, Unk80132ED0*, u32, u32, f32*, s16);
+
+void func_80800134_chtemplelobbydoor(Actor *arg0, s32 arg1)
+{
+    u8 *temp;
+
+    temp = actor_getAdditionalMem(arg0, 0);
+    *temp = 0;
+    switch (func_800EA090()) {
+    case 1:
+        if (!ability_getValue(ABILITY_15_BREEGULL_BLASTER)) {
+            break;
+        }
+        if (func_8009E958() != 1) {
+            break;
+        }
+        if (func_800DA9E4(0x6B8, 1)) {
+            break;
+        }
+        *temp = 1;
+        _capod_entrypoint_13(arg0->unk0, 0, 3, 0x2020);
+        func_800F49D4(character_getActiveIndex(), _bsfirstp_entrypoint_18, 0);
+        break;
+    case 2:
+        if (flag_getValue(0x36F)) {
+            break;
+        }
+        func_800C9CD0(0.8f, arg0->unk0, 0xF50, 2, 0, 0xB2);
+        _capod_entrypoint_13(arg0->unk0, 0, 1, 0x2020);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/temple/lobbydoor/func_80800248_chtemplelobbydoor.s")
