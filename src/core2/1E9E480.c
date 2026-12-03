@@ -147,7 +147,37 @@ void func_800C524C(s32 arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C52F4.s")
+s32 func_800C52F4(s32 arg0, s32 arg1)
+{
+    Unk1E9E480_Entry* e = &D_8012A9A0.unk0[arg0];
+    s32 sp38;
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    s32 a;
+
+    if (e->unkC == 1 || e->unkC == 2)
+    {
+        return 0;
+    }
+    e->unkC = 1;
+    e->unk0 = 0;
+    e->unk4 = arg1;
+    func_800A8A44(arg0, &sp38, &sp34, &sp30, &sp2C);
+    a = (s32)((f32)sp30 * 0.5625f);
+    if (a & 1)
+    {
+        a++;
+    }
+    e->unk8 = (sp2C - a) / 2;
+    if (arg1 == 0)
+    {
+        e->unk0 = e->unk8;
+        e->unkC = 2;
+        func_800C524C(arg0, e->unk8);
+    }
+    return 1;
+}
 
 s32 func_800C53EC(s32 arg0, s32 arg1)
 {
