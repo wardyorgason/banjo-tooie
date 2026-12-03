@@ -8,6 +8,9 @@
 #include "core2/1EDC7B0.h"
 #include "core2/1EE27C0.h"
 #include "gl/cutDll.h"
+#include "gc/cubesearch.h"
+#include "gs/propctrl.h"
+#include "su/baddiefind.h"
 
 void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
 void _chdoormake_entrypoint_12(Actor*, s32, s32);
