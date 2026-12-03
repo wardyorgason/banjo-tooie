@@ -268,9 +268,41 @@ void func_800FFC90(void)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFD10.s")
-
+extern s32 D_80124390;
 void func_8010381C(Actor*);
+s32 func_80103AC0(Actor*);
+Actor* func_80106920(s32*);
+
+void func_800FFD10(s32 arg0)
+{
+	s32 count;
+	Actor* actor;
+
+	if (arg0 == 1)
+	{
+		count = 10;
+	}
+	else
+	{
+		count = actorList_getSize();
+	}
+	actor = func_801068A8(&D_80124390);
+	if (actor != NULL && count > 0)
+	{
+		do
+		{
+			if (actor->unk70_3)
+			{
+				if (func_80103AC0(actor) == 0)
+				{
+					func_8010381C(actor);
+				}
+			}
+			actor = func_80106920(&D_80124390);
+			count--;
+		} while (actor != NULL && count > 0);
+	}
+}
 
 void func_800FFDBC(void)
 {
