@@ -116,7 +116,41 @@ void func_8080047C_chjiggytemple(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_808004D8_chjiggytemple.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_80800688_chjiggytemple.s")
+extern void func_800E3A58(Vec3f*);
+extern void func_800E3980(f32*);
+extern void func_80101870(Actor*, void*);
+extern s32 func_800F1E6C(f32*, f32*, f32*);
+extern f32 func_800F1DCC(f32, f32);
+extern f32 mlAbsF(f32);
+extern s32 _sufade_entrypoint_0(s32, void*);
+extern s32 D_80800A50_chjiggytemple;
+
+void func_80800688_chjiggytemple(Actor* arg0, s32 arg1)
+{
+    Vec3f sp34;
+    f32 sp30;
+    f32 sp24[3];
+    f32 temp_f0;
+    f32 temp_f2;
+
+    func_800E3A58(&sp34);
+    arg0->rotation[1] = sp34.f[1];
+    func_80101870(arg0, (void*)arg1);
+    temp_f0 = *(f32*)((u8*)arg0 + 0x1C);
+    if (temp_f0 > 0.0f)
+    {
+        _sufade_entrypoint_0((s32)(temp_f0 * 255.0f), &D_80800A50_chjiggytemple);
+    }
+    func_800E3980(sp24);
+    if (func_800F1E6C(arg0->position, sp24, &sp30) != 0)
+    {
+        temp_f2 = mlAbsF(func_800F1DCC(sp30, sp34.f[1])) / 25.0f;
+        if (temp_f2 < 1.0f)
+        {
+            _sufade_entrypoint_0((s32)((1.0f - temp_f2) * 100.0f), &D_80800A50_chjiggytemple);
+        }
+    }
+}
 
 extern void func_800B5450(s32);
 extern void func_800E1720(s32);
