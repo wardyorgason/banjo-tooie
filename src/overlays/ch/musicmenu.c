@@ -19,7 +19,7 @@ s32 func_80101238(s32, s32);
 typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
+    /* 0x03 */ s8 unk3;
 } MusicMenuOption; // size 4
 
 typedef struct {
@@ -47,6 +47,9 @@ extern Dh1SixByte D_80801554_chmusicmenu;
 extern Dh1SixByte D_8080155C_chmusicmenu;
 void _gcnewoption_entrypoint_27(OptionState*, s32, s32);
 s32 func_800FCF50(s32);
+void func_800FEF94(s32, s32, s32, s32*, s16*);
+s32 func_800FCDE0(u32, s32, s32);
+s32 func_800FCED0(s32, s32, s32);
 
 void func_80800000_chmusicmenu(Actor* arg0)
 {
