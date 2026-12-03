@@ -2,6 +2,7 @@
 #include "core2/1ED8C80.h"
 #include "core2/1E9A960.h"
 #include "core2/1EDB4D0.h"
+#include "su/baddieaudioquick.h"
 
 extern ActorData D_80801288_chbadjinjo;
 extern s16 D_80801384_chbadjinjo[];
@@ -48,7 +49,17 @@ void func_80801054_chbadjinjo(Actor *arg0, s16 *arg1, f32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80801090_chbadjinjo.s")
+void func_80801090_chbadjinjo(Actor *arg0, s16 *arg1)
+{
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+        func_800C330C(arg0->unk5F, 3);
+    }
+    func_800C3058(arg0->unk5F, 0x55F0);
+    func_800C31DC(arg0->unk5F, 1.0f);
+    func_800C4350(arg0->unk5F, arg0->position, arg1);
+    func_800C3BDC(arg0->unk5F);
+}
 
 void func_80801118_chbadjinjo(Actor *arg0)
 {
