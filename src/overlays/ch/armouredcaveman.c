@@ -111,7 +111,34 @@ void func_80800640_charmouredcaveman(Actor* arg0)
     func_800BBCB8(sp38, sp2C, 1.0f, 8, &D_80800B78_charmouredcaveman);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_8080072C_charmouredcaveman.s")
+void func_8080072C_charmouredcaveman(Actor* arg0)
+{
+    CharmouredCavemanQuad sp60;
+    CharmouredCavemanQuad sp50;
+    CharmouredCavemanPair sp48;
+    CharmouredCavemanPair sp40;
+    s32 i;
+
+    sp60 = D_80800BCC_charmouredcaveman;
+    sp50 = D_80800BDC_charmouredcaveman;
+    sp48 = D_80800BEC_charmouredcaveman;
+    sp40 = D_80800BF4_charmouredcaveman;
+    if (!arg0->unk5F)
+    {
+        arg0->unk5F = func_800C4350(0, arg0->position, D_80800BFC_charmouredcaveman);
+    }
+    for (i = 0; i < 4; i++)
+    {
+        if (func_80101E14(arg0, ((f32*)&sp60)[i]))
+        {
+            func_800C301C(arg0->unk5F, ((s16*)&sp48)[i]);
+            func_800C31DC(arg0->unk5F, ((f32*)&sp50)[i] + rand_fBounded(-0.02f, 0.02f));
+            func_800C3058(arg0->unk5F, ((s16*)&sp40)[i]);
+            func_800C3BDC(arg0->unk5F);
+            break;
+        }
+    }
+}
 
 void func_808008B0_charmouredcaveman(Actor* arg0)
 {
