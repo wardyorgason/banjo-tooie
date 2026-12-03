@@ -103,7 +103,18 @@ f32 func_800C7B7C(Unk800C7A68* arg0, f32 arg1, f32 arg2, f32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8070.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C810C.s")
+void func_800F1A88(f32*, f32*);
+f32 ml_normalizeAngle_f(f32);
+void ml_vec3f_normalizeMagnitude(f32[3]);
+
+void func_800C810C(Unk800C7A68* arg0, f32 arg1, f32* arg2, f32* arg3) {
+    ((void (*)(f32, u8, s32*, f32*))func_800C7980(arg0))(arg1, arg0->unk2, &arg0->unk14, arg2);
+    func_800F1A88(arg2, arg3);
+    arg3[0] = ml_normalizeAngle_f(arg3[0]);
+    arg3[1] = ml_normalizeAngle_f(arg3[1] + 180.0f);
+    arg3[2] = 0.0f;
+    ml_vec3f_normalizeMagnitude(arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8198.s")
 
