@@ -54,7 +54,19 @@ void func_800EB874(void) {
 	D_80132EA0.unk20 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB880.s")
+void func_800EB880(s32* arg0, s32 arg1, u32 arg2) {
+	s32* p;
+
+	p = (s32*)&D_80132EA0;
+	p[0] = arg0[0];
+	p[1] = arg0[1];
+	p[2] = arg0[2];
+	p[3] = arg2 * arg2;
+	p[4] = arg1;
+	p[5] = 0;
+	p[6] = 0;
+	p[7] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB8C0.s")
 
@@ -73,7 +85,19 @@ void func_800EBB5C(void) {
 void func_800EBB6C(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBB74.s")
+#else
+// NONMATCHING: return value register ($v0) instead of the original's $v1 then move
+s32 func_800EBB74(void) {
+	s32 ret = 0;
+
+	if (&D_80132ED0) {
+		return 1;
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBB94.s")
 
