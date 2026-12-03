@@ -43,7 +43,7 @@ void func_808000B8_chswitch(Actor* arg0, s32 arg1)
 #endif
 
 s32 func_8008FCC8(Actor*);
-void func_8008FCF4(Actor*);
+s32 func_8008FCF4(Actor*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080012C_chswitch.s")
@@ -89,7 +89,23 @@ void chswitch_entrypoint_4(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_808002B4_chswitch.s")
+s32 actor_disableCollision(Actor*);
+
+void func_808002B4_chswitch(Actor* arg0, u16* arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (func_8008FCF4(arg0) == 1)
+    {
+        _gcaudiolist_entrypoint_0(0);
+        func_80102424(actor, 2);
+        actor_disableCollision(actor);
+        func_80103110(actor, 1U);
+        actor->actorData[4] = (u32)((u16*)arg1)[0xD] >> 5;
+        func_800F7F98(actor->actorData[4], 1);
+    }
+}
 
 s32 chswitch_entrypoint_5(Actor* arg0, s32 arg1, u32 arg2)
 {
