@@ -140,7 +140,23 @@ void func_8080181C_sucoasterfly(Actor *arg0)
     ((FlyActor *)arg0)->unk24 = func_800F15F8(((FlyActor *)arg0)->unk24, mem->unkC, func_80107C00() * temp);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808018BC_sucoasterfly.s")
+f32 _subaddiejoy_entrypoint_9(Actor *, f32 *, s32);
+
+void func_808018BC_sucoasterfly(Actor *arg0)
+{
+    FlyMem *mem;
+    f32 sp28;
+    f32 sp24;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_29) {
+        sp24 = _subaddiejoy_entrypoint_9(arg0, NULL, 0);
+    } else {
+        sp24 = 1.0f;
+    }
+    sp28 = (mem->unkC < ((FlyActor *)arg0)->unk24 ? ml_max_f(((FlyActor *)arg0)->unk24, 10.0f) : mem->unkC) * 0.1f;
+    ((FlyActor *)arg0)->unk24 = func_800F15F8(((FlyActor *)arg0)->unk24, mem->unkC * sp24, func_80107C00() * sp28);
+}
 
 f32 func_80801E5C_sucoasterfly(Actor *);
 void func_808018BC_sucoasterfly(Actor *);
