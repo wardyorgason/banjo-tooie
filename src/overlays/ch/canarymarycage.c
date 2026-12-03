@@ -11,7 +11,42 @@ extern void func_80800000_chcanarymarycage(Actor*, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800000_chcanarymarycage.s")
 
+extern void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+extern void ml_vec3f_add(f32[3], f32[3]);
+extern void func_8008FB10(f32*, f32, f32, f32);
+extern void func_8008FAC8(f32*, f32, f32, f32);
+extern void func_80800000_chcanarymarycage(Actor*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_8080018C_chcanarymarycage.s")
+#else
+// NONMATCHING: frame size only (8 bytes too big); instruction stream identical
+void func_8080018C_chcanarymarycage(Actor* arg0)
+{
+    u32 state;
+    f32* sp18;
+
+    state = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    switch (state)
+    {
+    case 1:
+        sp18 = (f32*)((u8*)arg0 + 0x18);
+        ml_vec3f_getVecFromYaw(sp18, arg0->rotation[1] + 180.0f, 60.0f);
+        ml_vec3f_add(sp18, arg0->position);
+        func_8008FB10(sp18, 440.0f, 0.0f, 280.0f);
+        ml_vec3f_getVecFromYaw(sp18, arg0->rotation[1], 145.0f);
+        ml_vec3f_add(sp18, arg0->position);
+        *(f32*)&arg0->actorData[1] += 150.0f;
+        func_8008FAC8(sp18, 150.0f, 300.0f, 50.0f);
+        break;
+    case 2:
+        func_80800000_chcanarymarycage(arg0, 3);
+        break;
+    case 4:
+        break;
+    }
+}
+#endif
 
 void func_80800284_chcanarymarycage(Actor* arg0)
 {
