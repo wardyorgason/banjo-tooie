@@ -54,7 +54,13 @@ extern s32 D_80801518_chfactorytoxiccloud;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800AD8_chfactorytoxiccloud.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800BF8_chfactorytoxiccloud.s")
+s32 func_80800BF8_chfactorytoxiccloud(Actor* arg0, f32* arg1)
+{
+    f32 limit;
+
+    limit = (arg0->unk64_29 ? 6.0f : 2.0f) * 25.0f;
+    return ml_vec3f_distance_sq(arg1, (f32*)arg0->actorData) < limit * limit;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800C7C_chfactorytoxiccloud.s")
 
