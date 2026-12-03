@@ -39,7 +39,28 @@ void func_80800000_chlavahand(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800024_chlavahand.s")
+void func_80800024_chlavahand(Actor* arg0)
+{
+    f32 sp2C[3];
+    f32 f;
+
+    *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xFF3F) | 0x40;
+    character_getCoords(character_getActiveIndex(), sp2C);
+    f = func_800F1F0C(arg0->position, sp2C, *(f32*)((u8*)arg0 + 0x48));
+    if (f >= -90.0f) {
+        if (f <= 0.0f) {
+            func_80103140(arg0, 0x925, arg0->unk0->unk16);
+            func_80102424(arg0, 2);
+            goto done;
+        }
+    }
+    if (f <= 90.0f && f > 0.0f) {
+        func_80103140(arg0, 0x92C, arg0->unk0->unk16);
+        func_80102424(arg0, 3);
+    }
+done:
+    actor_enableCollision(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800124_chlavahand.s")
 
