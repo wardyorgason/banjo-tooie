@@ -23,7 +23,22 @@ void func_8010AA9C(f32* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AAC0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010ACE0.s")
+s32 func_800CC6CC(u32, u32);
+s32 func_8010AAC0(Actor*, s32, s32, s32);
+
+s32 func_8010ACE0(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    if (arg0->unk70_25 != 0) {
+        if (func_800CC6CC(arg0->unk70_25 - 1, arg0->unk70_4 - 1) == 0) {
+            return 0;
+        }
+    }
+    return func_8010AAC0(arg0, arg1, arg2, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AD4C.s")
 
