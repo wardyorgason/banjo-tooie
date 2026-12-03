@@ -328,7 +328,15 @@ void func_800D8648(s32 arg0, f32 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8674.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D86F0.s")
+void func_800D86F0(s32 arg0, f32 arg1, f32 *arg2)
+{
+    s16 *tbl;
+    s32 idx;
+
+    idx = arg0;
+    tbl = func_8001B798(D_8012BFF4);
+    func_800C7A68(func_8001B798(tbl[idx]), arg1, (s32)arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8744.s")
 
