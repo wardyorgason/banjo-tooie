@@ -64,6 +64,15 @@ extern void func_80102FDC(Actor*, f32);
 extern void func_80105A9C(Actor*, f32);
 extern f32 D_80802B4C_chboilerboss[4];
 
+extern void func_800A51C0();
+extern void func_80109FE8(Actor*, s32);
+extern void flag_setValueTrue(GameFlag);
+extern void _gcfrontend_entrypoint_9(s32);
+extern s32 actor_enableCollision(Actor*);
+extern u32 func_800FDC28(u32);
+extern void func_808026F0_chboilerboss(Actor*);
+extern f32 D_80802B5C_chboilerboss;
+
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
 {
@@ -332,7 +341,23 @@ s32 func_808023C8_chboilerboss(Actor* arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802414_chboilerboss.s")
+void func_80802414_chboilerboss(Actor* arg0)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_808026F0_chboilerboss(arg0);
+    func_800A51C0();
+    func_80800F34_chboilerboss(arg0, 5);
+    func_80109FE8(arg0, 1);
+    p[0x55] = 1;
+    *(f32*)(p + 0x48) = D_80802B5C_chboilerboss * 0.5f;
+    *(s32*)(p + 0x60) = 2;
+    flag_setValueTrue(0x179);
+    _gcfrontend_entrypoint_9(0x24);
+    actor_enableCollision(arg0);
+    func_800FDC28(3);
+}
 
 void func_808024B8_chboilerboss(s32 arg0)
 {
