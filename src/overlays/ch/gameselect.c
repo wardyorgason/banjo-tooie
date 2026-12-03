@@ -1076,7 +1076,27 @@ Actor* arg0;
     func_80803B3C_chgameselect(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803BE8_chgameselect.s")
+extern ChGameSelectEntry D_808083A0_chgameselect[];
+void func_80803B3C_chgameselect(Actor*);
+void func_800AA054(s32);
+void func_800AA074(void);
+
+void func_80803BE8_chgameselect(Actor* arg0)
+{
+    s32 ret;
+    s32 i;
+
+    func_800AA074();
+    func_800AA054(arg0->unk54s);
+    ret = func_800AA120();
+    for (i = 0; i < 5; i++) {
+        if (D_808083A0_chgameselect[i].id == ret) {
+            D_808083A0_chgameselect[i].fn();
+            break;
+        }
+    }
+    func_80803B3C_chgameselect(arg0);
+}
 
 void func_80803C60_chgameselect()
 {
