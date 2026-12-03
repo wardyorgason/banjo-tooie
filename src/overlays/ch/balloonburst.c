@@ -211,7 +211,21 @@ void func_8080154C_chballoonburst(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808017A4_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801948_chballoonburst.s")
+void func_80801948_chballoonburst(Actor* arg0)
+{
+    func_8010D930(1, arg0->unk70_0, arg0->position, &D_80801D18_chballoonburst);
+    if (arg0->unk64_20) {
+        func_80801A50_chballoonburst(arg0, 0x771, 2);
+        func_80801A50_chballoonburst(arg0, 0x772, 3);
+        func_80801A50_chballoonburst(arg0, 0x773, 4);
+        func_80801ABC_chballoonburst(arg0);
+        func_80801A10_chballoonburst(arg0);
+    } else {
+        func_80801A50_chballoonburst(arg0, 0x771, 2);
+        func_80801A50_chballoonburst(arg0, 0x772, 2);
+        func_80801A50_chballoonburst(arg0, 0x773, 2);
+    }
+}
 
 void func_80801A10_chballoonburst(Actor* arg0)
 {
