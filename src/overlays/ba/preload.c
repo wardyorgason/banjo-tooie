@@ -33,4 +33,30 @@ void bapreload_entrypoint_0(PlayerState* arg0, enum transform_e arg1, s16* arg2,
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/preload/bapreload_entrypoint_1.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} BaPreloadEntry;
+
+extern BaPreloadEntry D_808002A2_bapreload[];
+
+s32 bapreload_entrypoint_1(s32 arg0, s32* arg1) {
+    s32 v1;
+
+    v1 = D_808002A2_bapreload[arg0].unk0;
+    *arg1 = 0;
+    switch (arg0) {
+    case TRANSFORM_B_KAZOOIE:
+        if (bs_getDragonKazooieState() != 0) {
+            v1 = 0x62E;
+        }
+        break;
+    case TRANSFORM_1_BK:
+    case TRANSFORM_A_BANJO:
+        if (bs_getDragonKazooieState() != 0) {
+            *arg1 = 1;
+        }
+        break;
+    }
+    return v1;
+}

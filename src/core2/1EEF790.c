@@ -104,7 +104,26 @@ void func_801163A0(PlayerState *self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_801163B0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_8011649C.s")
+#else
+// NONMATCHING: FP register choice and scheduling only (original reuses f6/f8/f10 in place, looks hand-scheduled)
+void func_8011649C(f32 *arg0, f32 *arg1, s32 arg2)
+{
+    f32 x;
+    f32 y;
+    f32 z;
+
+    x = arg0[0];
+    y = arg0[1];
+    z = arg0[2];
+    do {
+        arg1[0] = arg1[0] * x + arg1[1] * y + arg1[2] * z;
+        arg1 += 3;
+        arg2--;
+    } while (arg2 > 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_801164E0.s")
 

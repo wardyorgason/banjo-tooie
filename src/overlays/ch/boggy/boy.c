@@ -13,7 +13,10 @@ typedef struct {
     /* 0x00 */ u8 pad0[0x6];
     /* 0x06 */ s16 unk6;
     /* 0x08 */ u8 pad8[0xE];
-    /* 0x16 */ u8 unk16;
+    /* 0x16 */ u8 unk16_7 : 1;
+    /* 0x16 */ u8 unk16_6 : 1;
+    /* 0x16 */ u8 unk16_5 : 1;
+    /* 0x16 */ u8 unk16_0 : 5;
 } BoggyBoyExtra;
 
 extern void _subaddiefx_entrypoint_1(Actor*, void*);
@@ -54,9 +57,26 @@ void func_8080082C_chboggyboy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_8080086C_chboggyboy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_80800978_chboggyboy.s")
+void func_80800978_chboggyboy(Actor* arg0, s32 arg1)
+{
+    BoggyBoyExtra* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_808009F4_chboggyboy.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddiedialog_entrypoint_11(arg0->unk0, 0x108A, 0xE, arg0->position, 0x3B);
+    func_80102424(arg0, 0xE);
+    actor_disableCollision(arg0);
+    mem->unk16_7 = 1;
+    mem->unk16_6 = 0;
+}
+
+void func_808009F4_chboggyboy(Actor* arg0)
+{
+    s32 arg1;
+
+    arg1 = (func_800DA980(FLAG_08C_PROGRESS_WW_MOGGY_RETURNED, 3) == 3) ? 0x1099 : 0x1098;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, 0xF, arg0->position, 0x3B);
+    ((BoggyBoyExtra*)actor_getAdditionalMem(arg0, 0))->unk16_5 = 1;
+}
 
 void func_80800A64_chboggyboy(Actor* arg0)
 {

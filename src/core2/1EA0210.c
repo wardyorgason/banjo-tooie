@@ -76,7 +76,38 @@ void func_800C6A68(void)
     D_8012AA40.unk84 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0210/func_800C6A7C.s")
+#else
+// NONMATCHING: register allocation only (original keeps ret in s7 and a0-a3 in s3-s6; this gives ret s3, args s4-s7)
+s32 func_800C6A7C(s32 a0, s32 a1, s32 a2, s32 a3)
+{
+    Ds2Entry *p;
+    s32 res;
+    s32 ret;
+
+    ret = 0;
+    D_8012AA40.unk84 = 0;
+    for (p = D_8012AA40.entries; p < D_8012AA40.unk80; p++) {
+        if (p->unk0 == 0) {
+            continue;
+        }
+        res = ((s32 (*)(s32, s32, s32, s32))p->unk0)(a0, a1, a2, a3);
+        if (res != 0) {
+            if (p->unkC != 0) {
+                D_8012AA40.unk84 = ((s32 (*)(void))p->unkC)();
+            } else {
+                D_8012AA40.unk84 = 0;
+            }
+        }
+        if (res != 0) {
+            ret = res;
+            continue;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0210/func_800C6B78.s")
 

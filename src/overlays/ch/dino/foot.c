@@ -26,7 +26,27 @@ void func_8080000C_chdinofoot(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800084_chdinofoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808002A8_chdinofoot.s")
+#else
+// NONMATCHING: original homes arg2 (sw a2,0x20(sp)) and keeps a separate `b end; move v0,zero` default block
+s32 func_8080035C_chdinofoot(Actor*, s32);
+
+s32 func_808002A8_chdinofoot(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3F:
+        func_8080035C_chdinofoot(arg0, arg2);
+        return 1;
+    case 0xB:
+        arg0->unk64_20 = 0;
+        func_800FDC28(0);
+        return 3;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_80800310_chdinofoot(Actor* arg0, s32 arg1)
 {
@@ -58,7 +78,16 @@ s32 func_80800408_chdinofoot(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800480_chdinofoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_8080055C_chdinofoot.s")
+s32 func_8080055C_chdinofoot(Actor* arg0)
+{
+    if (func_80800408_chdinofoot(arg0)) {
+        arg0->position[0] = ((f32 *)arg0->actorData)[0];
+        arg0->position[2] = ((f32 *)arg0->actorData)[2];
+        arg0->rotation[1] = ml_normalizeAngle_f(func_8010CD28(arg0) + 180.0f);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808005C4_chdinofoot.s")
 

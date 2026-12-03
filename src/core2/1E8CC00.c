@@ -209,4 +209,20 @@ void func_800B38C8()
     func_800C87B8();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8CC00/func_800B38E8.s")
+Unk800B3310 *func_800B38E8(Unk800B3310 *arg0)
+{
+    s32 sp1C;
+    s32 sp18;
+    Unk800B3310 *temp_v0;
+
+    sp1C = arg0->unk10 - arg0->unk18;
+    sp18 = arg0->unk14 - arg0->unk18;
+    temp_v0 = (Unk800B3310 *)defrag(arg0);
+    if (temp_v0 != arg0)
+    {
+        arg0 = temp_v0;
+        arg0->unk10 = sp1C + arg0->unk18;
+        arg0->unk14 = sp18 + arg0->unk18;
+    }
+    return arg0;
+}
