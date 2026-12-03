@@ -1,6 +1,65 @@
 #include "common.h"
 
 extern ActorData D_80800B20_chflamer;
+
+/* ---- prototypes needed by this unit ---- */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_800BF8E4();
+void _subaddielink_entrypoint_3(s32*);
+s32 _subaddielink_entrypoint_4(s32*);
+void _subaddielink_entrypoint_0(s32*);
+void _subaddielink_entrypoint_1(s32*, s32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32*);
+void func_800C8E84(s32, u32*);
+void func_800C8E54(s32, f32, f32);
+s32 event_sendToActor(Actor*, s32, s32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+int rand_percentChance(f32);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_add(f32*, f32*);
+void ml_vec3f_subtract(f32*, f32*);
+void ml_vec3s_to_vec3f(f32*, s16*);
+void ml_vec3f_to_vec3s(s16*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 ml_min_i(s32, s32);
+s32 _subaddievolume_entrypoint_0(Actor*, f32*, s32, s32, s32*);
+void _subaddieaudioloop_entrypoint_5(Actor*, s32, s32, s32, s32*);
+f32 func_80103F38(Actor*, f32*);
+s32 func_800E3E8C(s32, f32);
+void func_800F2F60(s32*, s32*, f32);
+void* asset_load(s32);
+void func_800E2588(u32);
+void func_800E2594(u32, void*);
+void func_800E2720(s32, s32, s32, s16*, f32*, s32);
+void func_800E2A14(s32);
+Actor* func_80106790(Unk80132ED0*);
+Actor* func_801084B0(s32, Actor**);
+void _chbaddiesetup_entrypoint_2(s32*, Unk80132ED0*, s32);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+extern s32 D_80800B68_chflamer;
+extern s32 D_80800B7C_chflamer[];
+
+/* ---- flamer additional memory ---- */
+typedef struct {
+    /* 0x00 */ s32 unk0;   /* light handle */
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 pos[3];
+    /* 0x0E */ u8 padE[6];
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 pad15;
+    /* 0x16 */ s16 count;
+    /* 0x18 */ s16 limit;
+    /* 0x1A */ u8 pad1A[2];
+    /* 0x1C */ u8 pad1C[0x1AC - 0x1C];
+    /* 0x1AC */ s32 unk1AC;
+    /* 0x1B0 */ f32 unk1B0;
+    /* 0x1B4 */ s32 unk1B4[8];
+} ChFlamerMem;
+
 ActorData* chflamer_entrypoint_0()
 {
     return &D_80800B20_chflamer;
@@ -23,6 +82,9 @@ ActorData* chflamer_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808008C0_chflamer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_8080098C_chflamer.s")
+void func_8080098C_chflamer(Actor* arg0)
+{
+    _subaddieaudioloop_entrypoint_5(arg0, (s32)(arg0->position), 1, -1, &D_80800B68_chflamer);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808009C0_chflamer.s")
