@@ -7,6 +7,11 @@ extern void func_800CF494();
 extern s32 func_800BEA88(s32);
 extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 extern void _chvolcanobits_entrypoint_4();
+extern s32 _subaddiefind_entrypoint_10(Actor*, s32, s32);
+extern s32 _chswitch_entrypoint_7(Actor*, s32);
+extern void _chswitch_entrypoint_9(Actor*);
+
+void* func_8080108C_chvolcanobits(s32* arg0);
 
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
@@ -59,7 +64,14 @@ void func_8080086C_chvolcanobits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800914_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_808009A8_chvolcanobits.s")
+void func_808009A8_chvolcanobits(Actor* arg0)
+{
+    void* p = func_8080108C_chvolcanobits((s32*)arg0);
+
+    _subaddiefind_entrypoint_10(arg0, 0x42A, ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7);
+    _chswitch_entrypoint_7(arg0, *(s16*)((u8*)p + 6));
+    _chswitch_entrypoint_9(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800A04_chvolcanobits.s")
 
