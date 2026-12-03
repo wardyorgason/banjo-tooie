@@ -42,7 +42,27 @@ void func_808000B8_chswitch(Actor* arg0, s32 arg1)
 }
 #endif
 
+s32 func_8008FCC8(Actor*);
+void func_8008FCF4(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080012C_chswitch.s")
+#else
+// NONMATCHING: actor spilled to stack instead of kept in s0; const 1 in at instead of v1; one extra move
+void func_8080012C_chswitch(Actor* arg0, u16* arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (func_8008FCC8(arg0) == 1 && actor->unk70_10 == 1)
+    {
+        _gcaudiolist_entrypoint_0(0);
+        func_80102424(actor, 2);
+        actor->actorData[4] = (u32)((u16*)arg1)[0xD] >> 5;
+        func_800F7F98(actor->actorData[4], 1);
+    }
+}
+#endif
 
 s32 chswitch_entrypoint_3(Actor* arg0, enum flag_e arg1)
 {
