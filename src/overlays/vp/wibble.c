@@ -42,6 +42,19 @@ typedef struct {
     /* 0x1C */ s32 unk1C;
 } VpWibbleArg2;
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 padF;
+} VpWibbleOut;
+
 extern VpWibbleEntry D_80800700_vpwibble[];
 extern VpWibbleEntry D_80800710_vpwibble[];
 extern s16 D_8080070E_vpwibble;
@@ -55,6 +68,7 @@ extern f32 ml_cos2f(f32);
 extern f32 func_800136D0(f32);
 extern f32 func_800137D4(f32);
 extern void func_808000B0_vpwibble(VpWibble *, s32);
+extern f32 func_808003F0_vpwibble(VpWibble *, s16 *, f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/func_80800000_vpwibble.s")
 
@@ -136,4 +150,35 @@ f32 func_808003F0_vpwibble(VpWibble *arg0, s16 *arg1, f32 *arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/vpwibble_entrypoint_3.s")
+#else
+// NONMATCHING: the returned angle spills to the stack (frame 0x50 not 0x48), vec[] at 0x3C not 0x38
+void vpwibble_entrypoint_3(VpWibble *arg0, s32 arg1, VpWibbleOut *arg2, s32 arg3) {
+    VpWibbleOut *end;
+    VpWibbleOut *p;
+    f32 ang;
+    f32 sp38[2];
+
+    end = arg2 + arg3;
+    for (p = arg2; p < end; p++) {
+        ang = func_808003F0_vpwibble(arg0, (s16 *)p, sp38);
+        if (arg0->unk31 == 1) {
+            p->unk2 = (s16)((f32)arg0->unk18 + ang);
+        } else if (arg0->unk31 == 2) {
+            p->unk2 = (s16)((f32)p->unk2 + ang);
+        }
+        if (arg0->unk32 != 0) {
+            s32 s = (s32)((f32)arg0->unk30 + ang * arg0->unk20);
+
+            p->unkC = (p->unkC * s) >> 8;
+            p->unkD = (p->unkD * s) >> 8;
+            p->unkE = (p->unkE * s) >> 8;
+        }
+        if (arg0->unk33 != 0) {
+            p->unk8 = (s16)(sp38[0] * arg0->unk1C + (f32)p->unk8);
+            p->unkA = (s16)(sp38[1] * arg0->unk1C + (f32)p->unkA);
+        }
+    }
+}
+#endif
