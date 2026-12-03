@@ -40,16 +40,16 @@ void *arg0;
 }
 #endif
 
-void func_800CB8F0()
+void *func_800CB8F0(void *arg0)
 {
-    func_800CB890();
+    return func_800CB890(arg0);
 }
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB910.s")
 #else
 // NONMATCHING: register allocation / addu operand order only (addu v0,v0,t9 vs addu v0,t9,v0)
-extern void func_800CB8F0(void);
+extern void *func_800CB8F0();
 
 void *func_800CB910(void *arg0)
 {
@@ -129,7 +129,10 @@ s32 func_800CBBE0(s32 arg0)
     return p->unk14;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBC00.s")
+s32 func_800CBC00(s32 arg0)
+{
+    return *(u16 *)((u8 *)func_800CB8F0(&D_8012AE94[arg0]) + 0x14) & 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBC3C.s")
 
