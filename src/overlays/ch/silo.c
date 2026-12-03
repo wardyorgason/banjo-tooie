@@ -102,7 +102,16 @@ s32 func_80800420_chsilo(Actor *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080087C_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808009E8_chsilo.s")
+void func_808009E8_chsilo(Actor *arg0) {
+    if (actor_getAdditionalMem(arg0, 0) != NULL) {
+        _gcnewoption_entrypoint_6(arg0, 0);
+    }
+    switch (arg0->unk70_10) {
+        case 10:
+            func_80800398_chsilo(arg0, 0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800A40_chsilo.s")
 
