@@ -2,9 +2,39 @@
 #include "core1/mlmtx.h"
 #include "core2/1ECBCC0.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F23D0.s")
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_vec3f_normalizeMagnitude(f32 vec[3]);
+f32 ml_sin2f(f32);
+f32 ml_cos2f(f32);
+f32 mlAbsF(f32);
+f32 func_80013AAC(f32);
+f32 func_80013A7C(f32);
+void func_800F274C(MtxF* arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2454.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F23D0.s")
+#else
+// NONMATCHING: local array at sp+0x24 not sp+0x20; two loads/add.s ordered differently
+void func_800F23D0(MtxF* arg0, s32 arg1, s32 arg2) {
+    f32 sp20[3];
+    s32 i;
+
+    ml_vec3f_copy(sp20, (f32*)arg2);
+    for (i = 0; i < 3; i++) {
+        ((f32*)arg1)[i] = arg0->m[3][i] + (sp20[0] * arg0->m[0][i] + sp20[1] * arg0->m[1][i] + sp20[2] * arg0->m[2][i]);
+    }
+}
+#endif
+
+void func_800F2454(MtxF* arg0, f32* arg1, f32* arg2) {
+    s32 i;
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp20, arg2);
+    for (i = 0; i < 3; i++) {
+        arg1[i] = sp20[0] * arg0->m[0][i] + sp20[1] * arg0->m[1][i] + sp20[2] * arg0->m[2][i];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F24D0.s")
 
