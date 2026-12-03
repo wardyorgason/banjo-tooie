@@ -184,7 +184,20 @@ void func_80800688_chhoney(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800754_chhoney.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800870_chhoney.s")
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800C4B64(f32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+extern s32 D_80801028_chhoney;
+
+void func_80800870_chhoney(Actor *arg0, s32 arg1)
+{
+    if (((ChHoneyLocal *)arg0)->unk30 <= 0.0f)
+    {
+        func_800C4B64(ml_map_f(arg1, 1.0f, 10.0f, 0.8f, 1.5f));
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801028_chhoney);
+        ((ChHoneyLocal *)arg0)->unk30 = 0.1f;
+    }
+}
 
 void func_808008F8_chhoney(Actor *arg0, s32 arg1)
 {
