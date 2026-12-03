@@ -111,7 +111,15 @@ void func_80801CEC_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801D40_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802534_chdragonbrothers.s")
+#else
+// NONMATCHING: register choice and one trailing move v0
+s32 func_80802534_chdragonbrothers(s32 arg0)
+{
+    return func_80090248() != 0 && func_8008FA2C(-1, 0) != 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802574_chdragonbrothers.s")
 
