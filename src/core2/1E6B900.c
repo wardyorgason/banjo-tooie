@@ -16,6 +16,8 @@ void func_8008C200(s16, s32, void*);
 s32 func_800D27C8(s32);
 void func_800FAA34(s32);
 void func_800E44FC(GraphicsBuffers*);
+void func_80094574(PlayerState*, s32);
+void func_80094430(PlayerState*, f32);
 
 s32 func_80092010(void)
 {
@@ -868,7 +870,20 @@ void func_80094538(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094574.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094644.s")
+void func_80094644(PlayerState* arg0)
+{
+    s32 v;
+
+    arg0->unk64[2] = 0;
+    func_80094370(arg0);
+    func_80094574(arg0, func_8009E964());
+    v = func_8009E970();
+    if (v != 0)
+    {
+        func_80094430(arg0, (f32)v);
+    }
+    arg0->unk64[3] = 0;
+}
 
 void func_800946C4(PlayerState* arg0, s32 arg1)
 {
