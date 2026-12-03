@@ -64,11 +64,54 @@ s32 suexpressmorph_entrypoint_0(s16 arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808000EC_suexpressmorph.s")
+f32 time_getDelta(void);
+
+void func_808000EC_suexpressmorph(f32 *arg0, SuExpressMorph *arg1) {
+    SuExpressMorphData *d;
+    f32 *val;
+    f32 *tgt;
+    s32 i;
+
+    tgt = arg1->unk8;
+    d = &D_80801320_suexpressmorph[arg1->unk2];
+    val = d->unk7 + arg1->unk8;
+    for (i = 0; i < d->unk7; i++) {
+        if (*val <= 0) {
+            arg0[i] = ((f32 (*)[9])d->unk0)[arg1->unk5][i + 1];
+        } else {
+            *val -= time_getDelta();
+        }
+        if (arg0[i] < tgt[i]) {
+            tgt[i] += (arg0[i] - tgt[i]) * 0.2f;
+            if (tgt[i] < 0.0f) {
+                tgt[i] = 0.0f;
+            }
+        } else if (tgt[i] < arg0[i]) {
+            tgt[i] += (arg0[i] - tgt[i]) * 0.2f;
+            if (1.0f < tgt[i]) {
+                tgt[i] = 1.0f;
+            }
+        }
+        val++;
+        d = &D_80801320_suexpressmorph[arg1->unk2];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808002BC_suexpressmorph.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_1.s")
+void suexpressmorph_entrypoint_1(SuExpressMorph *arg0) {
+    f32 sp28[4];
+    SuExpressMorphData *d;
+    s32 i;
+
+    d = &D_80801320_suexpressmorph[arg0->unk2];
+    for (i = 0; i < d->unk7; i++) {
+        sp28[i] = ((f32 (*)[9])d->unk0)[arg0->unk5][i + 1];
+        d = &D_80801320_suexpressmorph[arg0->unk2];
+    }
+    func_808002BC_suexpressmorph(sp28, arg0);
+    func_808000EC_suexpressmorph(sp28, arg0);
+}
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
@@ -125,4 +168,28 @@ void suexpressmorph_entrypoint_4(SuExpressMorph *arg0, s32 arg1) {
     arg0->unk6 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_5.s")
+#else
+// NONMATCHING: register allocation only (table base in a3 / d in a1 vs a1 / temps)
+void suexpressmorph_entrypoint_5(SuExpressMorph *arg0, s16 arg1) {
+    SuExpressMorphData *d;
+    f32 *val;
+    f32 *tgt;
+    s32 i;
+
+    suexpressmorph_entrypoint_3(arg0, arg1);
+    tgt = arg0->unk8;
+    d = &D_80801320_suexpressmorph[arg0->unk2];
+    arg0->unk5 = 0;
+    arg0->unk6 = 1;
+    val = d->unk7 + arg0->unk8;
+    for (i = 0; i < d->unk7; i++) {
+        *tgt = 0.0f;
+        *val = 0.0f;
+        tgt++;
+        val++;
+        d = &D_80801320_suexpressmorph[arg0->unk2];
+    }
+}
+#endif

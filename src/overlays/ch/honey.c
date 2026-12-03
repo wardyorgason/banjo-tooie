@@ -184,7 +184,20 @@ void func_80800688_chhoney(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800754_chhoney.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800870_chhoney.s")
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800C4B64(f32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+extern s32 D_80801028_chhoney;
+
+void func_80800870_chhoney(Actor *arg0, s32 arg1)
+{
+    if (((ChHoneyLocal *)arg0)->unk30 <= 0.0f)
+    {
+        func_800C4B64(ml_map_f(arg1, 1.0f, 10.0f, 0.8f, 1.5f));
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801028_chhoney);
+        ((ChHoneyLocal *)arg0)->unk30 = 0.1f;
+    }
+}
 
 void func_808008F8_chhoney(Actor *arg0, s32 arg1)
 {
@@ -237,7 +250,24 @@ void func_808009BC_chhoney(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800A5C_chhoney.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800EB0_chhoney.s")
+s32 func_800EA068(s32);
+s32 timer_reachedZero(f32 *);
+void _subaddiefade_entrypoint_3(Actor *);
+
+s32 func_80800EB0_chhoney(Actor *arg0)
+{
+    if (((ChHoneyLocal *)arg0)->unk78_5 || arg0->unk64_17) {
+        return 0;
+    }
+    if (func_800EA068(2)) {
+        return 0;
+    }
+    if (timer_reachedZero(&((ChHoneyLocal *)arg0)->unk28) && arg0->unk64_16) {
+        _subaddiefade_entrypoint_3(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_80801048_chhoney;
 ActorData* chhoney_entrypoint_0()

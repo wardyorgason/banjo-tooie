@@ -96,9 +96,61 @@ s16 func_80800DF8_chbadjinjo(Actor *arg0)
     return D_80801384_chbadjinjo[p[0x24]];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800E28_chbadjinjo.s")
+extern s16 D_808012F8_chbadjinjo[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800F7C_chbadjinjo.s")
+void func_80800E28_chbadjinjo(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        break;
+    case 5:
+        if (func_800DA9E4(0x57, 1) == 0) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCE8, 3, arg0->position, func_80800DF8_chbadjinjo(arg0));
+        }
+        func_80801090_chbadjinjo(arg0, D_808012F8_chbadjinjo);
+        ((f32 *)arg0->actorData)[5] = ((f32 *)arg0->actorData)[6];
+        break;
+    case 6:
+        ml_vec3f_copy((f32 *)arg0->actorData, (f32 *)(mem + 0x10));
+        ((f32 *)arg0->actorData)[5] *= 0.5f;
+        break;
+    case 7:
+        arg0->unk70_4 = 0;
+        arg0->unk70_25 = arg0->unk70_4;
+        arg0->unk64_30 = 0;
+        arg0->unk64_31 = arg0->unk64_30;
+        actor_disableCollision(arg0);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        break;
+    }
+}
+
+extern f32 _subaddiejoy_entrypoint_9(Actor *, f32 *, s32);
+extern s32 _suchase_entrypoint_1(Actor *);
+extern s32 func_8010C9B0(f32[3], u32);
+extern s32 func_8010C500(Actor *);
+
+s32 func_80800F7C_chbadjinjo(Actor *arg0)
+{
+    if (arg0->unk58 > 0.0f) {
+        return 0;
+    }
+    if (arg0->unk64_29) {
+        if (_subaddiejoy_entrypoint_9(arg0, NULL, 0) > 0.1f) {
+            return 1;
+        }
+        return 0;
+    }
+    if (_subaddierouteDll_entrypoint_4(arg0) && func_8010C9B0(arg0->position, 1000) &&
+        _suchase_entrypoint_1(arg0) && func_8010C500(arg0)) {
+        return 1;
+    }
+    return 0;
+}
 
 void func_80801054_chbadjinjo(Actor *arg0, s16 *arg1, f32 arg2)
 {
