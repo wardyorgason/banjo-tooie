@@ -304,7 +304,53 @@ BanjoStateId func_800A01F8(PlayerState *self, BanjoStateId arg1)
     return arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A02DC.s")
+BanjoStateId func_800A02DC(PlayerState *self, BanjoStateId arg1)
+{
+    s32 xform;
+
+    xform = player_getTransformation(self);
+    if (!player_isStable(self))
+    {
+        return arg1;
+    }
+    if (baflag_isTrue(self, 0x19))
+    {
+        arg1 = _badrone_entrypoint_28(self);
+    }
+    if (baflag_isTrue(self, 0x1A))
+    {
+        arg1 = 0x34;
+    }
+    if (baflag_isTrue(self, 0xE))
+    {
+        if (xform == 0xB)
+        {
+            arg1 = 0x47;
+        }
+        else
+        {
+            arg1 = 0x25;
+        }
+    }
+    if ((baflag_isTrue(self, 0x10) || baflag_isTrue(self, 0x37) || baflag_isTrue(self, 0x38)) && xform != 0xB && !func_8009E674(self, 0x40))
+    {
+        arg1 = 0x14;
+    }
+    if (baflag_isTrue(self, 6))
+    {
+        arg1 = 0x53;
+    }
+    if (baflag_isTrue(self, 7))
+    {
+        arg1 = 0x44;
+    }
+    if (baflag_isTrue(self, 0x14))
+    {
+        arg1 = 0x53;
+    }
+    baflag_clear(self, 0xF);
+    return arg1;
+}
 
 void func_800A042C(PlayerState *self)
 {
