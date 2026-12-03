@@ -177,7 +177,43 @@ void func_80800780_chcactusofstrength(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800824_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_8080094C_chcactusofstrength.s")
+extern u32 D_80800E08_chcactusofstrength[];
+void _subaddieaudioloop_entrypoint_2(Actor *);
+s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+f32 mlAbsF(f32);
+f32 ml_min_f(f32, f32);
+f32 ml_max_f(f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800C31DC(u8, f32);
+void func_800C3BDC(u8);
+u8 func_800C4350(u8, f32 *, s16 *);
+
+void func_8080094C_chcactusofstrength(Actor *arg0)
+{
+    s32 pad;
+    f32 pitch;
+
+    switch (arg0->unk70_10) {
+    case 2:
+    case 3:
+        if (!arg0->unk5F) {
+            _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80800E08_chcactusofstrength);
+        }
+        if (arg0->unk5F) {
+            pitch = mlAbsF(((f32 *)arg0->actorData)[3]);
+            pitch = ml_min_f(pitch, 20.0f);
+            pitch = ml_max_f(5.0f, pitch);
+            pitch = ml_map_f(pitch, 5.0f, 20.0f, 1.1f, 1.4f);
+            func_800C4350(arg0->unk5F, arg0->position, NULL);
+            func_800C31DC(arg0->unk5F, pitch);
+            func_800C3BDC(arg0->unk5F);
+        }
+        break;
+    default:
+        _subaddieaudioloop_entrypoint_2(arg0);
+        break;
+    }
+}
 
 extern s32 D_80800E18_chcactusofstrength[];
 void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
