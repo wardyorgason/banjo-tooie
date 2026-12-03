@@ -31,7 +31,28 @@ void func_80800268_chdumbwaiterlift(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808002C0_chdumbwaiterlift.s")
+void func_80800B40_chdumbwaiterlift(Actor* arg0);
+void func_808003C4_chdumbwaiterlift(Actor* arg0);
+void func_80800608_chdumbwaiterlift(Actor* arg0, OptionState* arg1, s32 arg2, s32 arg3);
+
+s32 func_808002C0_chdumbwaiterlift(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_80800B40_chdumbwaiterlift(arg0);
+        func_80101FDC(arg0, 1);
+        break;
+    case 0x95:
+        func_808003C4_chdumbwaiterlift(arg0);
+        break;
+    case 0x20:
+        func_80800608_chdumbwaiterlift(arg0, (OptionState*)func_80101080(), ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 extern void func_80101870(Actor*, void*);
 
@@ -206,7 +227,19 @@ void func_80800804_chdumbwaiterlift(Actor* arg0)
     func_8010A828(arg0, 0xA);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808008B4_chdumbwaiterlift.s")
+s32 func_808008B4_chdumbwaiterlift(void)
+{
+    MapId map;
+    s32 i;
+
+    map = map_getCurrent();
+    for (i = 0; i < 5; i++) {
+        if (map == D_80800BC0_chdumbwaiterlift[i].unk0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 s32 func_8080094C_chdumbwaiterlift(void)
 {
@@ -223,7 +256,24 @@ s32 func_8080094C_chdumbwaiterlift(void)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808009B8_chdumbwaiterlift.s")
+s32 func_808009B8_chdumbwaiterlift(s32 arg0)
+{
+    MapId map;
+    s32 n;
+    s32 i;
+
+    map = map_getCurrent();
+    n = 0;
+    for (i = 0; i < 5; i++) {
+        if (map != D_80800BC0_chdumbwaiterlift[i].unk0) {
+            if (arg0 == n) {
+                return i;
+            }
+            n++;
+        }
+    }
+    return -1;
+}
 
 void func_80800A8C_chdumbwaiterlift(Actor* arg0)
 {
