@@ -11,14 +11,24 @@
 typedef struct {
     s16 unk0;
     s16 unk2;
-    u8 pad[6];
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
 } ChchuffycontEntry;
 
 extern ChchuffycontEntry D_80800B20_chchuffycont[];
 extern ChchuffycontEntry D_80800B66_chchuffycont[];
 extern s32 D_80800B68_chchuffycont;
 extern s32 D_80800B78_chchuffycont;
+extern u8 D_8012762C;
+extern void _glcutDll_entrypoint_22(u32);
 
+void func_80800000_chchuffycont(Actor*, s32);
+s32 func_808001F8_chchuffycont(Actor*, s32, s32);
+void func_808002C4_chchuffycont(Actor*);
+void func_80800494_chchuffycont(Actor*, OptionState*);
+void func_80800540_chchuffycont(Actor*, s32);
+void func_80800620_chchuffycont(Actor*, s32);
 s32 func_808006A4_chchuffycont(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800000_chchuffycont.s")
@@ -44,7 +54,17 @@ void func_8080046C_chchuffycont(Actor* arg0, OptionState* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800620_chchuffycont.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808006A4_chchuffycont.s")
+#else
+// NONMATCHING: register choice, frame size (40 vs 32) and final move v0 placement
+s32 func_808006A4_chchuffycont(s32 arg0)
+{
+    ChchuffycontEntry* p = &D_80800B20_chchuffycont[arg0];
+
+    return (p->unk6 == -1 || flag_getValue(p->unk6) != 0) && (flag_getValue(p->unk2) == 0);
+}
+#endif
 
 s32 func_8080070C_chchuffycont(Actor* arg0)
 {
