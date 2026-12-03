@@ -161,6 +161,10 @@ void func_80015CC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32 *)arg4 = *(s16 *)(arg0 + 0xA);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015CE8.s")
+extern void func_800CA510(void *, f32);
+
+void func_80015CE8(s32 arg0, s32 arg1) {
+    func_800CA510((void *)arg1, func_80015D14(arg0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015D14.s")
