@@ -5,6 +5,8 @@ extern s32 D_80800DC4_chswitch;
 extern s32 D_80800DD8_chswitch;
 
 s32 func_8080093C_chswitch(Actor*);
+s32 func_8008FCC8(Actor*);
+s32 func_8008FCF4(Actor*);
 
 s32* chswitch_entrypoint_0(void)
 {
@@ -21,11 +23,66 @@ s32* chswitch_entrypoint_2(void)
     return &D_80800DD8_chswitch;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800024_chswitch.s")
+#else
+// NONMATCHING: only temp register numbering differs in the unk64_20 toggle block
+void func_80800024_chswitch(Actor* arg0, s32 arg1)
+{
+    Actor* actor;
 
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (actor->unk58 > 0.0f)
+    {
+        return;
+    }
+    if (func_8008FCC8(arg0) != 2)
+    {
+        return;
+    }
+    actor->unk64_20 = actor->unk64_20 ^ 1;
+    actor->unk58 = 2.0f;
+    func_80103110(actor, 1U);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_808000B8_chswitch.s")
+#else
+// NONMATCHING: temp register names swapped and lbu 0x65 scheduled early; identical ops otherwise
+void func_808000B8_chswitch(Actor* arg0, s32 arg1)
+{
+    Actor* actor;
 
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (actor->unk58 > 0.0f)
+    {
+        return;
+    }
+    actor->unk64_20 = actor->unk64_20 ^ 1;
+    actor->unk58 = 2.0f;
+    func_80103110(actor, 1U);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080012C_chswitch.s")
+#else
+// NONMATCHING: actor spilled to stack instead of kept in s0; const 1 in at instead of v1; one extra move
+void func_8080012C_chswitch(Actor* arg0, u16* arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (func_8008FCC8(arg0) == 1 && actor->unk70_10 == 1)
+    {
+        _gcaudiolist_entrypoint_0(0);
+        func_80102424(actor, 2);
+        actor->actorData[4] = (u32)((u16*)arg1)[0xD] >> 5;
+        func_800F7F98(actor->actorData[4], 1);
+    }
+}
+#endif
 
 s32 chswitch_entrypoint_3(Actor* arg0, enum flag_e arg1)
 {
@@ -52,7 +109,23 @@ void chswitch_entrypoint_4(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_808002B4_chswitch.s")
+s32 actor_disableCollision(Actor*);
+
+void func_808002B4_chswitch(Actor* arg0, u16* arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (func_8008FCF4(arg0) == 1)
+    {
+        _gcaudiolist_entrypoint_0(0);
+        func_80102424(actor, 2);
+        actor_disableCollision(actor);
+        func_80103110(actor, 1U);
+        actor->actorData[4] = (u32)((u16*)arg1)[0xD] >> 5;
+        func_800F7F98(actor->actorData[4], 1);
+    }
+}
 
 s32 chswitch_entrypoint_5(Actor* arg0, s32 arg1, u32 arg2)
 {
@@ -184,11 +257,65 @@ void chswitch_entrypoint_9(Actor* arg0)
     arg0->actorData[6] = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800694_chswitch.s")
+#else
+// NONMATCHING: frame 8 bytes small (out-param at sp+0x24 vs +0x2C); bnez+nop vs bnezl
+void func_80800694_chswitch(Actor* arg0)
+{
+    f32 sp2C[3];
+    s32 temp;
+
+    if (flag_getValue(arg0->actorData[7]) != 0)
+    {
+        temp = _plsu_entrypoint_0(sp2C, arg0->position);
+        func_80103110(arg0, (u32)arg0->actorData[6] < 1U);
+        if (arg0->unk6C_0 == 0)
+        {
+            func_80102424(arg0, 3);
+            if (arg0->actorData[6] == 0 && temp != -1)
+            {
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+                (s32)arg0->unk50 = character_getTransform(temp);
+                arg0->unk6C_0 = 1;
+                return;
+            }
+        }
+        (s32)arg0->unk50 = character_getTransform(temp);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/chswitch_entrypoint_10.s")
 
+s32 func_800CB854(s32*);
+void func_80102204(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080093C_chswitch.s")
+#else
+// NONMATCHING: only temp register numbering differs in the flag-store block
+s32 func_8080093C_chswitch(Actor* arg0)
+{
+    s32 sp24;
+
+    if (func_800CB854(&sp24) == 1)
+    {
+        func_80100120(arg0);
+        if (!arg0->unk64_17)
+        {
+            if (flag_getValue(arg0->actorData[7]) != 0)
+            {
+                func_80102424(arg0, 3);
+                func_80102204(arg0);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+                arg0->unk6C_0 = 1;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 void chswitch_entrypoint_11(Actor* arg0)
 {
