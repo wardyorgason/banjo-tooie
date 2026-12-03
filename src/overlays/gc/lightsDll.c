@@ -22,13 +22,24 @@ typedef struct {
 
 void gclightsDll_entrypoint_1();
 void gclightsDll_entrypoint_5(s32* arg0);
+void gclightsDll_entrypoint_2(Vector* arg0, void* arg1);
+s32 gclightsDll_entrypoint_4(void);
 s32** func_800C911C(void);
 void ml_vec3i_copy(s32* dst, s32* src);
 void ml_vec3s_to_vec3f(f32* dst, s16* src);
 f32 ml_vec3f_distance(f32* a, f32* b);
+s32 _gsmaker_entrypoint_16(void* arg0, s32 arg1);
+s32 _gsmaker_entrypoint_17(void* arg0, s32 arg1, u8* arg2);
+s32 _gsmaker_entrypoint_20(void* arg0, s32 arg1, f32* arg2, s32 arg3);
+s32 _gsmaker_entrypoint_22(void* arg0, s32 arg1, s32* arg2, s32 arg3);
 void func_800C8C90(s32* arg0);
 void func_800C8F08(s32* arg0, f32* arg1);
 s32 func_800C8A98(void);
+void func_800C8CB8(s32 arg0, f32* arg1);
+void func_800C8D4C(s32 arg0, f32* arg1);
+void func_800C8E84(s32 arg0, s32* arg1);
+void func_800C8F64(s32 arg0, s32 arg1);
+void func_800C8B84(s32 arg0);
 
 extern s32 D_80800560_gclightsDll[];
 extern s32 D_8080056C_gclightsDll[];
@@ -53,7 +64,68 @@ void gclightsDll_entrypoint_1(Vector** arg0)
     vector_free(arg0[0]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_2.s")
+#else
+// NONMATCHING: local stack slots are 8-20 bytes off and s2/s3/s4 register assignment differs
+void gclightsDll_entrypoint_2(Vector* arg0, void* arg1)
+{
+    Vector* files;
+    f32 spA0[3];
+    s32 sp98[2];
+    s32 sp8C[3];
+    u8 b;
+    s32 sp78[3];
+    s32 sp6C[3];
+    s32 sp58[3];
+    f32 sp4C[3];
+    s32 sp40[3];
+    s32 v;
+
+    files = vector_new(4, 0x10);
+    func_80800000_gclightsDll(arg0);
+    while (_gsmaker_entrypoint_16(arg1, 0) == 0) {
+        if (_gsmaker_entrypoint_16(arg1, 1) &&
+            _gsmaker_entrypoint_20(arg1, 2, spA0, 3) &&
+            _gsmaker_entrypoint_20(arg1, 3, sp98, 2) &&
+            _gsmaker_entrypoint_22(arg1, 4, sp8C, 3)) {
+            v = gclightsDll_entrypoint_4();
+            func_800C8CB8(v, spA0);
+            func_800C8D4C(v, sp98);
+            func_800C8E84(v, sp8C);
+            if (_gsmaker_entrypoint_17(arg1, 7, &b)) {
+                func_800C8F64(v, b);
+            }
+        } else if (_gsmaker_entrypoint_16(arg1, 5) &&
+                   _gsmaker_entrypoint_22(arg1, 4, sp78, 3)) {
+            func_800C8C90(sp78);
+        } else if (_gsmaker_entrypoint_16(arg1, 6) &&
+                   _gsmaker_entrypoint_22(arg1, 4, sp6C, 3)) {
+            gclightsDll_entrypoint_5(sp6C);
+        } else if (_gsmaker_entrypoint_16(arg1, 8)) {
+            v = gclightsDll_entrypoint_4();
+            *(s32*)vector_push_back(&files) = v;
+        } else if (_gsmaker_entrypoint_16(arg1, 9) &&
+                   _gsmaker_entrypoint_20(arg1, 2, sp4C, 3) &&
+                   _gsmaker_entrypoint_22(arg1, 4, sp58, 3)) {
+            func_800C8F08(sp58, sp4C);
+        } else if (_gsmaker_entrypoint_16(arg1, 0xA) &&
+                   _gsmaker_entrypoint_22(arg1, 4, sp40, 3)) {
+        }
+    }
+    {
+        s32* end;
+        s32* p;
+
+        end = vector_end(files);
+        for (p = vector_begin(files); p < end; p++) {
+            func_800C8B84(*p);
+        }
+    }
+    vector_free(files);
+}
+#endif
+
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/lightsDll/gclightsDll_entrypoint_3.s")
