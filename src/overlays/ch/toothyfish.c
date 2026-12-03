@@ -94,7 +94,22 @@ void func_80800EE4_chtoothyfish(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080106C_chtoothyfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80801588_chtoothyfish.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern Actor* func_801084B0(s32, Actor**);
+extern void flag_setValueTrue(GameFlag);
+
+void func_80801588_chtoothyfish(Actor* arg0, s32 arg1)
+{
+    Actor* newActor;
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    newActor = func_801084B0(0x310, &arg0);
+    flag_setValueTrue(arg1 + 0x4F6);
+    ((u8*)mem)[arg1 + 0x34] = 1;
+    newActor->unk3C = arg0->unk0;
+    newActor->unk6C_0 = arg1;
+}
 
 extern ActorData D_80801914_chtoothyfish;
 ActorData* chtoothyfish_entrypoint_1()
