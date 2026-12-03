@@ -330,7 +330,35 @@ s32 func_80801A6C_chevilspirit(Actor *arg0, s32 arg1) {
     return 1;
 }
 
+extern s32 D_808022F4_chevilspirit[];
+extern s32 _subaddievolume_entrypoint_0(Unk80132ED0 *, f32 *, s32, s32, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801B00_chevilspirit.s")
+#else
+// NONMATCHING: registers only, plus the unk12_1 mask computed before the call in the original
+void func_80801B00_chevilspirit(Actor *arg0, Actor *arg1, s32 arg2) {
+    f32 vec[15][3];
+    s32 count;
+    s32 handle;
+    s32 i;
+
+    if (func_8001210C(3) != (arg1->unk0->unk12_1 & 3)) {
+        return;
+    }
+    count = _subaddievolume_entrypoint_0(arg1, vec[0], 1, 0xF, (s32 *)((u8 *)arg0 + 0x30));
+    if (count <= 0) {
+        return;
+    }
+    handle = func_800B53A4(count);
+    func_800BA3FC(handle, arg2);
+    func_800BABB8(handle, NULL, NULL, 1.0f, D_808022F4_chevilspirit);
+    for (i = 0; i < count; i++) {
+        func_800BABB8(handle, vec[i], NULL, 1.0f, NULL);
+        func_800BA22C(handle, 1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801C04_chevilspirit.s")
 
