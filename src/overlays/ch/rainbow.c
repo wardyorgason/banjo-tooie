@@ -149,7 +149,28 @@ void chrainbow_entrypoint_0(Actor* arg0, RainbowCol* src, RainbowCol* dst, s32 c
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800CD4_chrainbow.s")
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+
+void func_80800CD4_chrainbow(Actor* arg0)
+{
+    Actor* arr[3];
+    s32 found;
+    s32 i;
+
+    i = _subaddiefind_entrypoint_4(0x480, arr, 3);
+    found = 0;
+    for (i--; i >= 0; i--) {
+        if (func_8010114C(arr[i]->unk0, 0x4B, 0)) {
+            found = 1;
+            break;
+        }
+    }
+    if (found) {
+        func_80800270_chrainbow(arg0, 0xB);
+    } else {
+        func_80800270_chrainbow(arg0, 0xC);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800D88_chrainbow.s")
 
