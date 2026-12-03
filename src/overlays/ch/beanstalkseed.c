@@ -9,7 +9,32 @@ void func_80800000_chbeanstalkseed(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/beanstalkseed/func_8080003C_chbeanstalkseed.s")
+typedef struct {
+    f32 v[5];
+} BeanstalkArr5;
+
+typedef struct {
+    f32 v[3];
+} BeanstalkArr3;
+
+s32 func_80101E4C(Actor *, f32 *);
+f32 rand_fBounded(f32, f32);
+void func_800C4140(u32, f32 *, u32);
+extern BeanstalkArr5 D_80800BE0_chbeanstalkseed;
+extern BeanstalkArr3 D_80800BF4_chbeanstalkseed;
+
+void func_8080003C_chbeanstalkseed(Actor *arg0) {
+    BeanstalkArr5 a;
+    BeanstalkArr3 b;
+
+    a = D_80800BE0_chbeanstalkseed;
+    b = D_80800BF4_chbeanstalkseed;
+    if (func_80101E4C(arg0, a.v)) {
+        func_800C4140((((u16)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0xDABF0, arg0->position, 0x3E800FA);
+    } else if (func_80101E4C(arg0, b.v)) {
+        func_800C4140((((u16)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0xDACD5, arg0->position, 0x3E800FA);
+    }
+}
 
 void flag_setValueTrue(s32);
 void func_800FC6B0(u32);
