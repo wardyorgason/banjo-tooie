@@ -92,7 +92,36 @@ void func_80800924_chgoldfish(Actor* arg0)
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800964_chgoldfish.s")
+f32 func_800BED50(f32*);
+void func_800C4140(u32, f32*, u32);
+s32 _fxsplash_entrypoint_2(f32*, f32);
+void _fxripple_entrypoint_0(s32, f32*);
+void _fxsplash25d_entrypoint_0(f32*);
+s32 _fxairbub_entrypoint_1(f32[3], f32, f32, f32);
+
+void func_80800964_chgoldfish(f32* arg0)
+{
+	f32 sp3C[3];
+	f32 y;
+	s32 s;
+
+	y = func_800BED50(arg0);
+	sp3C[0] = arg0[0];
+	sp3C[1] = y;
+	sp3C[2] = arg0[2];
+	func_800C4140(0x7FFB5C09, arg0, 0x4B000FA);
+	s = _fxsplash_entrypoint_2(sp3C, 35.0f);
+	_fxripple_entrypoint_0(3, sp3C);
+	func_800BA930((unkStruct800BA198*)s, -0x15E, 0x12C, -0x15E, 0x15E, 0x1F4, 0x15E);
+	func_800BA22C(s, 0xA);
+	func_800BA930((unkStruct800BA198*)s, -0x96, 0x1F4, -0x96, 0x96, 0x320, 0x96);
+	func_800BA22C(s, 0xA);
+	_fxsplash25d_entrypoint_0(sp3C);
+	sp3C[1] -= 30.0f;
+	s = _fxairbub_entrypoint_1(sp3C, 20.0f, y, 1.0f);
+	func_800BA930((unkStruct800BA198*)s, -0x3C, -0xFA, -0x3C, 0x3C, -0x96, 0x3C);
+	func_800BA22C(s, 8);
+}
 
 f32 func_80800AB4_chgoldfish(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32 arg4, f32 arg5)
 {
