@@ -40,6 +40,14 @@ void func_808004B4_chcrystalbaddie(s32 arg0)
     func_80105230(arg0,0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_808004D4_chcrystalbaddie.s")
+extern void _subaddiejoy_entrypoint_10(Actor*, f32, f32);
+extern void _chexploder_entrypoint_4(Actor*, void*, s32);
+
+void func_808004D4_chcrystalbaddie(Actor* arg0, Actor* arg1)
+{
+    _subaddiejoy_entrypoint_10(arg0, 1.0f, 0.3f);
+    _chexploder_entrypoint_4(arg0, (u8 *)arg1->unk0 + 4, 4);
+    arg0->unk64_24 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_8080052C_chcrystalbaddie.s")
