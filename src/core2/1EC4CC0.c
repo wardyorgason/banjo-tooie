@@ -186,7 +186,22 @@ s32 func_800EBB74(void) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBB94.s")
+typedef struct {
+	Unk80132ED0 e[200];
+	u8 bits[0x19];
+} UnkED0Pool;
+
+void func_800EBB94(void)
+{
+	s32 i;
+
+	for (i = 0; i < 0x19; i++) {
+		((UnkED0Pool*)D_80132ED0)->bits[i] = 0;
+	}
+	for (i = 0; i < 200; i++) {
+		((UnkED0Pool*)D_80132ED0)->e[i].unk12_1 = 0;
+	}
+}
 
 void func_800EBC04(void) {
 }
