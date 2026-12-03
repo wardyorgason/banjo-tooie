@@ -28,7 +28,17 @@ void *arg1;
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800654_gcboundDll.s")
+#else
+// NONMATCHING: addu operand order is swapped (addu v0,t8,v0 vs addu v0,v0,t8)
+void *func_80800654_gcboundDll(arg0, arg1)
+void *arg0;
+void *arg1;
+{
+    return (u8 *)func_80800630_gcboundDll(arg0, arg1) + *(s16 *)((u8 *)arg1 + 0x1A) * 24;
+}
+#endif
 
 void func_80800688_gcboundDll()
 {
