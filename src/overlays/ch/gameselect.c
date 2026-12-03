@@ -1432,7 +1432,16 @@ s32 func_80805ECC_chgameselect(OptionState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806068_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808061A8_chgameselect.s")
+void func_808061A8_chgameselect(Actor* arg0)
+{
+    s32 temp = _gcstatusDll_entrypoint_10();
+
+    func_80802AD4_chgameselect(arg0->actorData[6], 0x18EF, temp, 0, 0);
+    func_80802D04_chgameselect((Unk80132ED0*)arg0->actorData[6], 1);
+    func_808026C8_chgameselect(arg0->actorData[5], 7);
+    arg0->actorData[0] = 4;
+    func_80100074(arg0, 1, 0x14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806218_chgameselect.s")
 
