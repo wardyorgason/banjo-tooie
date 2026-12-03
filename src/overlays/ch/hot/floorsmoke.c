@@ -78,4 +78,32 @@ end:
     ;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/floorsmoke/func_808001E8_chhotfloorsmoke.s")
+extern s32 func_800E3E8C(s32, f32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern void func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+extern s32 D_80800318_chhotfloorsmoke;
+extern s32 D_80800350_chhotfloorsmoke;
+extern s32 D_80800388_chhotfloorsmoke;
+
+void func_808001E8_chhotfloorsmoke(Actor *arg0, f32 *arg1)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 *tbl;
+
+    if (func_800E3E8C((s32)arg1, 500.0f)) {
+        ml_vec3f_copy(sp34, arg1);
+        sp34[1] -= 400.0f;
+        ml_vec3f_copy(sp28, arg1);
+        sp28[1] -= 20.0f;
+        tbl = (arg0->unk6C_0 == 2) ? &D_80800350_chhotfloorsmoke : &D_80800318_chhotfloorsmoke;
+        func_800BABB8(0, sp28, sp34, 1.0f, tbl);
+    }
+    if (arg0->unk64_20) {
+        if (!flag_getValue(0x66F)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg1, &D_80800388_chhotfloorsmoke);
+        }
+    }
+}
+
