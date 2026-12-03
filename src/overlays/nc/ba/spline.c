@@ -60,6 +60,8 @@ s32 _glsplinefind_entrypoint_3(f32 *);
 f32 func_800FB1EC(void *, f32, f32 *, s32);
 void func_801106A8(PlayerState *, s32);
 void func_800F7E9C(s32, s32);
+f32 func_800C7FD4(void *, f32, f32);
+f32 mlAbsF(f32);
 
 s32 ncbaspline_entrypoint_0() 
 {
@@ -137,7 +139,58 @@ f32 func_8080017C_ncbaspline(PlayerState *arg0, void *arg1, f32 *arg2, f32 *arg3
     return func_800C7B28(arg1, SPLINE(arg0)->unk8, t, 15);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_80800318_ncbaspline.s")
+s32 func_80800318_ncbaspline(PlayerState *arg0, f32 *arg1) {
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 dist1;
+    f32 dist2;
+    f32 t1;
+    f32 t2;
+    f32 v;
+    f32 sign;
+    f32 d;
+    void *spl;
+
+    spl = func_80800008_ncbaspline(arg0);
+    func_80800130_ncbaspline(arg0, sp54);
+    d = func_8080017C_ncbaspline(arg0, spl, sp54, arg1);
+    t1 = func_800C7FD4(spl, SPLINE(arg0)->unk8, 1000.0f);
+    t2 = func_800C7FD4(spl, SPLINE(arg0)->unk8, -1000.0f);
+    func_800C7A68(spl, t1, sp6C);
+    func_800C7A68(spl, t2, sp60);
+    dist1 = ml_vec3f_distance(sp54, sp6C);
+    dist2 = ml_vec3f_distance(sp54, sp60);
+    v = 0.0f;
+    if (3.0f < mlAbsF(dist1 - dist2)) {
+        if (dist1 < dist2) {
+            sign = 1.0f;
+        } else {
+            sign = -1.0f;
+        }
+        if (550.0f < d) {
+            v = ml_map_f(d, 550.0f, 650.0f, 0.0f, 1500.0f) * sign;
+        } else if (d < 500.0f) {
+            v = ml_map_f(d, 400.0f, 500.0f, 1500.0f, 0.0f) * -sign;
+        }
+        if (mlAbsF(SPLINE(arg0)->unk4) < mlAbsF(v)) {
+            SPLINE(arg0)->unk4 = SPLINE(arg0)->unk4 + (v - SPLINE(arg0)->unk4) * 0.08f;
+        } else {
+            SPLINE(arg0)->unk4 = v;
+        }
+        SPLINE(arg0)->unk8 = func_800C7FD4(spl, SPLINE(arg0)->unk8, SPLINE(arg0)->unk4);
+        if ((0.0f < v && 1.0f == SPLINE(arg0)->unk8 && !SPLINE(arg0)->unk2F)
+            || (v < 0.0f && 0.0f == SPLINE(arg0)->unk8 && !SPLINE(arg0)->unk2E)) {
+            return 0;
+        }
+    } else {
+        return 1;
+    }
+    if (v != 0) {
+        return 1;
+    }
+    return 2;
+}
 
 void ncbaspline_entrypoint_4(PlayerState *arg0) {
     f32 sp5C[3];
