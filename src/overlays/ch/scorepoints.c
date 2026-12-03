@@ -24,9 +24,9 @@ ActorData* chscorepoints_entrypoint_0()
 }
 
 typedef struct {
-    u8 pad0[0x8];
-    f32 posY;
-    u8 padC[0x1C];
+    u8 pad0[4];
+    f32 position[3];
+    u8 pad10[0x18];
     s32 unk28;
     s32 unk2C;
     f32 unk30;
@@ -92,13 +92,53 @@ void func_808000BC_chscorepoints(ScorePointsActor* arg0)
         break;
     case 2:
         arg0->unk30 = 0.0f;
-        arg0->posY = time_getDelta() * 120.0f + arg0->posY;
+        arg0->position[1] = time_getDelta() * 120.0f + arg0->position[1];
         break;
     }
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/func_8080019C_chscorepoints.s")
+extern s32 func_800A89F8(void);
+extern void graphics_resetTextParams(void);
+extern void graphics_setTextAlpha(s32);
+extern void graphics_setTextFont(s32);
+extern void graphics_setTextPattern(s32);
+extern s32 _subaddiefade_entrypoint_0(Actor*);
+extern void func_800B7F14(GraphicsBuffers*);
+extern void func_800B811C(GraphicsBuffers*);
+extern s32 func_800A940C(s32);
+extern s32 func_800C4C34(s32, f32*, f32*, s32*);
+extern void func_800B8E28(GraphicsBuffers*, s32, s32, void*);
+extern void ml_vec3f_copy(f32*, f32*);
+
+void func_8080019C_chscorepoints(ScorePointsActor* arg0, GraphicsBuffers* arg1)
+{
+    s32 sp4C;
+    s32 sp48;
+    f32 sp40[2];
+    f32 sp34[3];
+    s32 sp2C[2];
+    s32 temp_v0;
+
+    sp4C = arg0->unk54;
+    sp48 = func_800A89F8();
+    graphics_resetTextParams();
+    graphics_setTextAlpha(_subaddiefade_entrypoint_0((Actor*)arg0));
+    graphics_setTextFont(1);
+    graphics_setTextPattern(arg0->unk50);
+    func_800B7F14(arg1);
+    if (sp4C == -1 || func_800A940C(sp4C) == sp48)
+    {
+        ml_vec3f_copy(sp34, arg0->position);
+        sp34[1] = sp34[1] + arg0->unk30;
+        temp_v0 = func_800C4C34(sp48, sp34, sp40, sp2C);
+        if (sp2C[0] != 0 && temp_v0 != 0)
+        {
+            func_800B8E28(arg1, (s32)sp40[0], (s32)sp40[1], actor_getAdditionalMem((Actor*)arg0, 0));
+        }
+    }
+    func_800B811C(arg1);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/scorepoints/chscorepoints_entrypoint_1.s")
