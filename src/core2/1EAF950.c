@@ -66,7 +66,25 @@ f32 _glintrosyncDll_entrypoint_5(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6060.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D61B4.s")
+#else
+// NONMATCHING: identical instructions; the lhu comes after lw ra and addiu sp before jr ra (scheduling only)
+void func_800D61B4(unkD_8012B800 *arg0)
+{
+    unkD_8012B800 *p;
+    s32 count;
+
+    count = (D_8012BE62 - (arg0 - D_8012B800)) - 1;
+    if (count > 0) {
+        aligned4_memmove(arg0, arg0 + 1, count * 12);
+    }
+    D_8012BE62--;
+    p = &D_8012B800[D_8012BE62];
+    *(u8 *)((u8 *)p + 3) &= 0xFFE1;
+    *(u16 *)((u8 *)p + 8) |= 0xFFFC;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6254.s")
