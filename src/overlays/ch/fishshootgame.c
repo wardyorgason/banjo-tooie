@@ -3,8 +3,12 @@
 #include "core2/1EB2840.h"
 #include "core2/1EB3750.h"
 #include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECB0F0.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EDFED0.h"
+#include "core2/anctrl.h"
 #include "core2/1EE1510.h"
 #include "core2/1EE4270.h"
 #include "su/baddieaudioquick.h"
@@ -12,6 +16,11 @@
 #include "su/subgame.h"
 
 extern ActorData D_808018C0_chfishshootgame;
+s32 func_8008C27C(s32);
+void func_800DFC20(s32, s32, f32 *);
+void func_80801424_chfishshootgame(Actor *, s32);
+void func_808003B0_chfishshootgame(Actor *, void *);
+s32 func_80800C24_chfishshootgame(Actor *);
 ActorData* chfishshootgame_entrypoint_0()
 {
     return &D_808018C0_chfishshootgame;
@@ -44,7 +53,17 @@ void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
     func_800C4B64(arg1);
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801978_chfishshootgame);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800320_chfishshootgame.s")
+void func_80800320_chfishshootgame(Actor *arg0)
+{
+    void *mem;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(sp28, arg0->position);
+    sp28[1] -= 100.0f;
+    collectable_spawnItem(0x21, 1, arg0->position, 4, arg0->unk0);
+    _susubgame_entrypoint_6(arg0, (u8 *)mem + 0xB0, 0, 0x2090, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808003B0_chfishshootgame.s")
 
@@ -52,9 +71,31 @@ void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808009C0_chfishshootgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A28_chfishshootgame.s")
+#else
+// NONMATCHING: stack slots / order of the two lwc1 differ
+void func_80800A28_chfishshootgame(Actor *arg0)
+{
+    void *mem;
+    f32 sp20[3];
+    s32 x;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A90_chfishshootgame.s")
+    x = func_8008C27C(func_8008AEDC(func_80104248(arg0)));
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DFC20(x, 0x5D, sp20);
+    *(f32 *)((u8 *)mem + 0x24) = sp20[1] * *(f32 *)((u8 *)mem + 0x28);
+}
+#endif
+
+void func_80800A90_chfishshootgame(Actor *arg0, f32 *arg1)
+{
+    void *sp1C;
+
+    sp1C = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(arg1, arg0->position);
+    arg1[1] += *(f32 *)((u8 *)sp1C + 0x24) + 60.0f;
+}
 
 void func_80800AF0_chfishshootgame(Actor *arg0)
 {
@@ -83,7 +124,45 @@ s32 func_80800C24_chfishshootgame(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800C78_chfishshootgame.s")
+#else
+// NONMATCHING: last add.s has operand order reversed ($f0,$f10 vs $f10,$f0)
+typedef struct
+{
+    u8 pad0[4];
+    f32 unk4;
+    u8 pad8[8];
+    f32 unk10;
+    u8 pad14[4];
+    f32 unk18;
+    f32 unk1C;
+} FishShootMem_chfishshootgame;
+
+void func_80800C78_chfishshootgame(Actor *arg0, void *arg1, f32 arg2)
+{
+    FishShootMem_chfishshootgame *mem;
+    f32 var;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk18 += mem->unk1C * time_getDelta();
+    if (arg2 < mem->unk18)
+    {
+        mem->unk18 = arg2;
+        func_808003B0_chfishshootgame(arg0, arg1);
+    }
+    if (mem->unk18 > 0.5f)
+    {
+        var = 1.0f - mem->unk18;
+    }
+    else
+    {
+        var = mem->unk18;
+    }
+    arg0->position[1] = mem->unk4 + (mem->unk10 - mem->unk4) * (var + var);
+    func_80800C24_chfishshootgame(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800D48_chfishshootgame.s")
 
@@ -94,17 +173,41 @@ ActorData* chfishshootgame_entrypoint_1()
 {
     return &D_80801A00_chfishshootgame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801358_chfishshootgame.s")
+void func_80801358_chfishshootgame(Actor *arg0)
+{
+    f32 sp28[2];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808013B8_chfishshootgame.s")
+    func_80800A90_chfishshootgame(func_80106790(arg0->unk3C), (f32 *)((u8 *)arg0 + 0x18));
+    func_800F18FC(arg0->position, (f32 *)((u8 *)arg0 + 0x18), sp28);
+    arg0->rotation[1] = sp28[1];
+    arg0->rotation[0] = -sp28[0];
+}
+
+void func_808013B8_chfishshootgame(Actor *arg0)
+{
+    *(f32 *)((u8 *)arg0 + 0x24) = time_getDelta() * arg0->unk58;
+    func_8010B990(arg0, 0x100008);
+    if (arg0->unk50 < arg0->position[1] + 40.0f)
+    {
+        arg0->position[1] = arg0->unk50 - 40.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801424_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801568_chfishshootgame.s")
+void func_80801568_chfishshootgame(Actor *arg0)
+{
+    arg0->scale = 0.3f;
+    if (arg0->unk58 < 100.0f)
+    {
+        arg0->unk58 = rand_fBounded(100.0f, 200.0f);
+    }
+    func_80801358_chfishshootgame(arg0);
+    *(u8 *)((u8 *)arg0 + 0x72) &= 0xFF03;
+    func_80801424_chfishshootgame(arg0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808015DC_chfishshootgame.s")
-
-void func_80801424_chfishshootgame(Actor *arg0, s32 arg1);
 
 s32 func_80801768_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
 {
