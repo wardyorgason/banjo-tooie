@@ -58,7 +58,39 @@ void *func_8010E810(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010E81C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010E924.s")
+void *func_8010E924(s32 arg0, f32 *arg1, f32 arg2, f32 arg3) {
+    SpawnSlot *obj;
+    f32 dist;
+    f32 diff[3];
+    f32 pos[3];
+    f32 norm[2];
+
+    func_800C8800(arg0, pos);
+    func_800C883C(arg0, norm);
+    diff[0] = pos[0] - arg1[0];
+    diff[1] = pos[1] - arg1[1];
+    diff[2] = pos[2] - arg1[2];
+    dist = sqrtf(diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2]);
+    if (norm[1] + arg2 <= dist) {
+        return NULL;
+    }
+    obj = func_8010E81C(dist);
+    if (obj == NULL) {
+        return NULL;
+    }
+    obj->unk24 = dist;
+    func_800193C4(diff, pos);
+    obj->unk0 = (s32)diff[0];
+    obj->unk4 = (s32)diff[1];
+    obj->unk8 = (s32)diff[2];
+    norm[0] /= arg3;
+    norm[1] /= arg3;
+    obj->unkC = (s32)(norm[0] * 256.0f);
+    obj->unk10 = (s32)(norm[1] * norm[1]);
+    obj->unk14 = (s32)(16384.0f / (norm[1] - norm[0]));
+    func_800C8900(arg0, obj->unk18);
+    return obj;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010EACC.s")
