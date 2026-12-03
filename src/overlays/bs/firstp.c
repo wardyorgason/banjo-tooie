@@ -80,7 +80,7 @@ void func_8080187C_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_2(PlayerState*);
 s32 func_80802484_bsfirstp(void);
 void func_808086B0_bsfirstp(PlayerState*, s32);
-s32 func_80802458_bsfirstp(void);
+s32 func_80802458_bsfirstp();
 s32 func_80802534_bsfirstp(void);
 void func_80807DD4_bsfirstp(PlayerState*);
 u8 func_800A3404(PlayerState*);
@@ -609,7 +609,7 @@ s32 func_80802444_bsfirstp(PlayerState* self)
     return *(s32*)((u8*)temp + 0xA0) == 1;
 }
 
-s32 func_80802458_bsfirstp(void)
+s32 func_80802458_bsfirstp()
 {
     return D_8080ABF0_bsfirstp[func_800A3280()];
 }
@@ -791,7 +791,17 @@ s32 func_80802A40_bsfirstp(PlayerState* self, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802AA8_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_6.s")
+void bsfirstp_entrypoint_6(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+    u8* temp = (u8*)func_80802458_bsfirstp(arg0);
+
+    *arg1 = *(f32*)(temp + 0x14);
+    *arg3 = *(f32*)(temp + 0x18);
+    *arg2 = *(f32*)(temp + 0x1C);
+    if (func_800D3948() == 0) {
+        *arg1 *= 0.67f;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_7.s")
@@ -1407,7 +1417,30 @@ void func_80805F68_bsfirstp(PlayerState* self)
     func_8009B4FC(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_27.s")
+void func_8080649C_bsfirstp(PlayerState*);
+void func_80806588_bsfirstp(PlayerState*);
+void func_80806000_bsfirstp(PlayerState*);
+void func_80806774_bsfirstp(PlayerState*);
+
+void bsfirstp_entrypoint_27(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    switch (*(s32*)((u8*)temp + 0x19C)) {
+    default:
+        func_80806774_bsfirstp(self);
+        break;
+    case 2:
+        func_8080649C_bsfirstp(self);
+        break;
+    case 3:
+        func_80806588_bsfirstp(self);
+        break;
+    case 1:
+        break;
+    }
+    func_80806000_bsfirstp(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806000_bsfirstp.s")
 

@@ -118,7 +118,30 @@ void func_808009A8_chvolcanobits(Actor* arg0)
     _chswitch_entrypoint_9(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800A04_chvolcanobits.s")
+s32 func_80800A04_chvolcanobits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 i;
+    s32 idx;
+
+    switch (arg1) {
+    case 7:
+        if (arg0->unk74_7 == 0x37) {
+            collectable_spawnItem(0x3E, 1, 0, 1, 0);
+        }
+        func_8010114C(arg0->unk3C, 0xA, 0);
+        break;
+    case 0x1F:
+        idx = arg0->unk74_7 - 0x32;
+        func_801015D0(arg0);
+        for (i = 0; i < 6; i++) {
+            func_800DF744(i + 1, idx == i);
+        }
+        break;
+    default:
+        return _chswitch_entrypoint_10(arg0, arg1, arg2);
+    }
+    return 1;
+}
 
 void func_80800AEC_chvolcanobits(Actor* arg0)
 {
