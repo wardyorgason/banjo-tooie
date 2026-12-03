@@ -118,7 +118,25 @@ void func_800FAD68(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAE44.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAF78.s")
+f32 ml_vec3f_dot_product(f32 *a, f32 *b);
+
+void func_800FAF78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 scale;
+
+    ml_getdiff_vec3f(sp3C, arg1, arg0);
+    ml_getdiff_vec3f(sp30, arg3, arg2);
+    ml_getdiff_vec3f(sp24, sp3C, sp30);
+    scale = -ml_vec3f_dot_product(arg4, sp24);
+    if (scale < 5.0f) {
+        scale = 5.0f;
+    }
+    arg1[0] += scale * arg4[0];
+    arg1[1] += scale * arg4[1];
+    arg1[2] += scale * arg4[2];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB040.s")
 
