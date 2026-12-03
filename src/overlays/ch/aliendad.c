@@ -165,7 +165,19 @@ void func_80802284_chaliendad(Actor* arg0)
     _subaddieaudioloop_entrypoint_4(arg0, sp1C, (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 != 1, &D_80802834_chaliendad);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808022CC_chaliendad.s")
+void func_808022CC_chaliendad(Actor* arg0)
+{
+    f32* mem;
+    f32 c;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, 7);
+    c = 100.0f;
+    *(f32*)((u8*)arg0 + 0x24) = c;
+    arg0->unk58 = 5.0f;
+    mem[0] = c;
+    mem[1] = 10.0f;
+}
 
 void func_80802330_chaliendad(Actor* arg0)
 {
