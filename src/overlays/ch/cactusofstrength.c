@@ -3,6 +3,8 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EA78C0.h"
 #include "core2/1EDB4D0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDFED0.h"
 
 extern ActorData D_80800D00_chcactusofstrength;
 ActorData* chcactusofstrength_entrypoint_0()
@@ -58,7 +60,18 @@ void func_808006BC_chcactusofstrength(Actor *arg0)
     func_80101FDC(arg0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800718_chcactusofstrength.s")
+void _mlwave_entrypoint_0(void *, f32, f32);
+
+void func_80800718_chcactusofstrength(Actor *arg0)
+{
+    Actor *a;
+
+    a = func_80106790(arg0->unk3C);
+    func_80101FDC(a, 2);
+    func_80103110(a, 1);
+    a->unk58 = 2.5f;
+    _mlwave_entrypoint_0(func_80100074(a, 1, 0x1C), 100.0f, 80.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800780_chcactusofstrength.s")
 
