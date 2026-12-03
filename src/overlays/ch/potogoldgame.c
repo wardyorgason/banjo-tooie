@@ -21,7 +21,23 @@ void chpotogoldgame_entrypoint_0(Actor* arg0, Unk80132ED0* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808010A0_chpotogoldgame.s")
+extern s32 func_8080206C_chpotogoldgame(Actor*);
+extern s16 func_800D211C(s32);
+extern void func_800D2054(s32, s32, s32);
+
+void func_808010A0_chpotogoldgame(Actor* arg0)
+{
+    s32 ret = func_8080206C_chpotogoldgame(arg0);
+
+    if (func_800D211C(0x84) == 0x64) {
+        func_800D2054(1, 0x89, arg0->actorData[2]);
+    } else {
+        if (ret == 0x64) {
+            func_800D2054(1, 0x89, arg0->actorData[2]);
+        }
+        func_800D2054(0, 0x84, ret);
+    }
+}
 
 extern Prop* _gccubesearch_entrypoint_1(s32, f32*);
 extern void _gspropctrl_entrypoint_11(Prop*, f32*);
