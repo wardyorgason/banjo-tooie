@@ -1,25 +1,93 @@
 #include "core2/1EC1AD0.h"
+#include "core2/1E80A70.h"
+#include "core2/1EC8070.h"
+#include "freelist.h"
+#include "core2/1ECB9F0.h"
 
+extern FreeList* D_8012D600;
+
+void func_800E8918(u8, s32, s32, s32);
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} D_801234C0Elem;
+
+extern D_801234C0Elem D_801234C0[];
+extern u16 func_8001A0C0(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E81E0.s")
+#else
+// NONMATCHING: register choice for the shift/add pair (a1/a2 vs t3/t4) and one float load reordered
+f32 func_800E81E0(s32 arg0, s32 arg1, f32 arg2, f32 arg3) {
+    s32 v;
+    s32 sh;
+    s32 q;
+    f32 d;
+    f32 a;
+    f32 ret;
+
+    v = func_8001A0C0(arg0, arg1);
+    sh = ((v >> 2) & 0x7FF) << D_801234C0[(v >> 13) & 7].unk0;
+    q = (D_801234C0[(v >> 13) & 7].unk4 + sh) / 256;
+    a = (f32)(q - 0x1FF) / 511.0f;
+    d = a - arg2;
+    if (mlAbsF(d) < 9.999999975e-07f) {
+        ret = 0.0f;
+    } else {
+        ret = arg3 / d;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E829C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E82EC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E86DC.s")
+void func_800E86DC(void) {
+    if (D_8012D600 != NULL) {
+        freelist_free(D_8012D600);
+        D_8012D600 = NULL;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8714.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E87E0.s")
+#else
+// NONMATCHING: the u8 mask of arg0 lands in a1 after the D_8012D600 load (mine spills a0/moves a2)
+void func_800E87E0(s32 arg0) {
+    freelist_erase(D_8012D600, (u8)arg0);
+    if (freelist_used_count(D_8012D600) == 0) {
+        freelist_free(D_8012D600);
+        D_8012D600 = NULL;
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8830.s")
+void func_800E8830(u8 arg0, f32* arg1) {
+    ml_vec3f_copy(freelist_at(D_8012D600, arg0), arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8870.s")
+void func_800E8870(u8 arg0, f32 arg1) {
+    *(f32*)((u8*)freelist_at(D_8012D600, arg0) + 0xC) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E88AC.s")
+void func_800E88AC(u8 arg0, s32 arg1) {
+    func_800E8918(arg0, func_800A89F8(), 0, arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E88E4.s")
+void func_800E88E4(u8 arg0) {
+    func_800E8918(arg0, func_800A89F8(), 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8918.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8A20.s")
+void func_800E8A20(void) {
+    if (D_8012D600 != NULL) {
+        D_8012D600 = freelist_defrag(D_8012D600);
+    }
+}
