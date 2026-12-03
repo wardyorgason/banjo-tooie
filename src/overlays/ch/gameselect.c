@@ -479,7 +479,22 @@ ActorData* chgameselect_entrypoint_1()
 {
     return &D_80808038_chgameselect;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800D74_chgameselect.s")
+void func_80800D74_chgameselect(Actor* arg0)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_clear(arg0->position);
+    arg0->rotation[0] = 45.0f;
+    arg0->rotation[2] = 45.0f;
+    arg0->rotation[1] = 60.0f;
+    func_808015DC_chgameselect(arg0->unk0, 0);
+    arg0->unk64_20 = 0;
+    *(f32*)((u8*)arg0 + 0x34) = 1.0f;
+    ml_vec3f_assign_value((f32*)(mem + 0xC8), 0.0f, 0.0f, 1.0f);
+    ml_vec3f_normalizeMagnitude((f32*)(mem + 0xC8));
+    *(f32*)(mem + 0xD4) = 200.0f;
+}
 
 void func_80800E24_chgameselect(Actor* arg0)
 {
