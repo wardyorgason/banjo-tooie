@@ -37,6 +37,13 @@ void character_getCoords(s32, f32*);
 s32 character_getTransform(s32);
 s32 character_includedInTransformMask(s32, s32);
 
+typedef struct {
+    /* 0x00 */ u8 pad[0x04];
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ u8 pad8[0x06];
+    /* 0x0E */ s16 unkE;
+} ToxicCloudGround;
+
 void func_80800A34_chfactorytoxiccloud(Actor*, void*);
 void func_80800FCC_chfactorytoxiccloud(Actor*, f32*);
 s32 func_80800BF8_chfactorytoxiccloud(Actor*, f32*);
@@ -95,7 +102,33 @@ s32 func_80800BF8_chfactorytoxiccloud(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800C7C_chfactorytoxiccloud.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800FCC_chfactorytoxiccloud.s")
+#else
+// NONMATCHING: every stack slot 4 bytes high (one extra 4-byte local slot)
+void func_80800FCC_chfactorytoxiccloud(Actor* arg0, f32* arg1)
+{
+    f32 sp44[3];
+    f32 sp34[3];
+    f32 sp28[3];
+    ToxicCloudGround* g;
+
+    if (func_8001210C(3) && arg1 == NULL) {
+        return;
+    }
+    ml_vec3f_copy(sp44, arg0->position);
+    sp44[1] += 400.0f;
+    ml_vec3f_copy(sp34, arg0->position);
+    sp34[1] -= 1000.0f;
+    if (func_800BEF00(sp44, sp34, sp28, 0)) {
+        *(f32*)&arg0->actorData[7] = sp34[1];
+    } else {
+        *(f32*)&arg0->actorData[7] = arg0->position[1];
+    }
+    g = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    *(f32*)&arg0->actorData[4] = g->unk4 + (f32)g->unkE - 25.0f;
+}
+#endif
 
 void func_808010B8_chfactorytoxiccloud(Actor* arg0)
 {
