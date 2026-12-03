@@ -106,7 +106,31 @@ void func_80800704_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800790_chballoonburst.s")
+void func_80800790_chballoonburst(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx = character_getActiveIndex();
+
+    func_800BF744(1, 1);
+    func_800BF744(2, 0);
+    func_800F4CEC(idx, 0x77);
+    if (arg0->unk70_10 == 1) {
+        if (_susubgame_entrypoint_10(arg0, 2, 0x320, 0x1AE)) {
+            _chintrotext_entrypoint_2(1);
+            _susubgame_entrypoint_6(arg0, mem + 0x18, 0, 0x20, 0);
+        } else {
+            _susubgame_entrypoint_5(arg0, mem + 0x18, 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 5, NULL, 0x22);
+            func_800F82D4(idx, 2);
+        }
+        func_800F7C58(idx, 0x5D, 1);
+        func_80101FDC(arg0, 2);
+    } else {
+        func_800F8300(idx, 2, NULL);
+        _susubgame_entrypoint_5(arg0, mem + 0x18, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+    }
+}
 
 void func_808008F0_chballoonburst(Actor* arg0)
 {
