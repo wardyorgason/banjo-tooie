@@ -44,7 +44,36 @@ void func_80800000_chrainbow(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800270_chrainbow.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800440_chrainbow.s")
+#else
+// NONMATCHING: stack slot offsets and frame size only (8 bytes smaller)
+void func_80800440_chrainbow(Actor* arg0)
+{
+    u8* seg;
+    f32* p8;
+    f32* p14;
+    s32 i;
+    f32 sp84[3];
+    f32 sp78[3];
+
+    seg = (u8*)func_80100074(arg0, 0, 0xC0);
+    p8 = (f32*)(seg + 8);
+    p14 = (f32*)(seg + 0x14);
+    for (i = 0; i < 6; i++, seg += 0x20, p8 += 8, p14 += 8)
+    {
+        seg[0] = 1;
+        ml_vec3f_clear(p8);
+        *(f32*)(seg + 4) = 0.0f;
+        func_800EEC70(sp84, arg0->rotation[0], arg0->rotation[1] - 90.0f, func_80103EAC(arg0));
+        sp78[0] = sp84[0] + arg0->position[0];
+        sp78[1] = arg0->position[1] - func_80103EF4(arg0);
+        sp78[2] = sp84[2] + arg0->position[2];
+        func_800EEC70(sp84, arg0->rotation[0], arg0->rotation[1] - 180.0f, arg0->scale * 800.0f * ((f32)i / 5.0f));
+        ml_vec3f_sum(p14, sp78, sp84);
+    }
+}
+#endif
 
 void func_808005E0_chrainbow(f32* arg0, s32 arg1)
 {
