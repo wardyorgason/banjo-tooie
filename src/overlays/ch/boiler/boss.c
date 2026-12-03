@@ -163,7 +163,41 @@ void func_80800E90_chboilerboss(Actor* arg0, Unk80132ED0* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808010F4_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808012C8_chboilerboss.s")
+#else
+// NONMATCHING: register choice only ($v0/$v1 swapped)
+void func_808012C8_chboilerboss(Actor* arg0)
+{
+    s32 v;
+
+    if ((s32)arg0->unk70_10 >= 0xB) {
+        return;
+    }
+    if ((s32)arg0->unk70_10 >= 5) {
+        func_80800E64_chboilerboss(arg0);
+    }
+    if (arg0->unk70_10 == 7 || arg0->unk70_10 == 8 || arg0->unk70_10 == 9) {
+        return;
+    }
+    v = arg0->unk5C[2];
+    if ((s32)arg0->actorData[5] <= v) {
+        return;
+    }
+    arg0->actorData[5] = v;
+    if (arg0->unk0->unk28_13 && v < 0x29) {
+        func_80800F34_chboilerboss(arg0, 7);
+        return;
+    }
+    if (arg0->unk0->unk28_12 && (s32)arg0->actorData[5] < 0x1F) {
+        func_80800F34_chboilerboss(arg0, 8);
+        return;
+    }
+    if (arg0->unk0->unk28_11 && (s32)arg0->actorData[5] < 0x10) {
+        func_80800F34_chboilerboss(arg0, 9);
+    }
+}
+#endif
 
 void func_808013C4_chboilerboss(Actor* arg0)
 {
