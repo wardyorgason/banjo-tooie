@@ -391,7 +391,26 @@ s32 func_80800900_bsfirstp(PlayerState* arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800B44_bsfirstp.s")
 
+void func_80800978_bsfirstp(s32, s32, f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800C88_bsfirstp.s")
+#else
+// NONMATCHING: stack slots only (firstp pointer spill slot and f32 pair offsets)
+void func_80800C88_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
+{
+    f32 sp2C[2];
+    f32 sp24[2];
+    s32 temp;
+    u8* t;
+
+    temp = func_80802484_bsfirstp();
+    t = (u8*)temp;
+    func_80800978_bsfirstp(arg0, temp, sp2C, sp24);
+    func_800E0AFC(arg1, t[0x2B], 1.0f, sp2C[0], sp24[0], 0.0f);
+    func_800E0AFC(arg1, t[0x2F], 1.0f, 0.0f, sp24[1], -sp2C[1]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800D18_bsfirstp.s")
 
