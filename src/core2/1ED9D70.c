@@ -24,9 +24,11 @@ extern s32 D_801243DC;
 typedef struct {
     FreeList* unk0;
     FreeList* unk4;
+    s32 unk8;
 } ImageLists;
 
 extern ImageLists D_80135A60;
+extern FreeList* D_80135A64;
 extern s32 D_80135A68;
 
 extern s32 func_8001211C(void);
@@ -293,6 +295,8 @@ typedef struct {
 extern s32 func_800B2840(void*);
 extern void* func_800B2400(s32, s32);
 extern s8 func_801007B8(void*, s32, s32, s32);
+extern u32 _glpackvtx_entrypoint_0(s32, s32, s32);
+extern void* asset_load(s32);
 
 s16 func_80100D24(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     ImageSlotD24* slot;
@@ -346,4 +350,34 @@ void func_80100E54(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100F0C.s")
+#else
+// NONMATCHING: local passed to func_801006E0 sits at sp+0x2C instead of sp+0x24
+void func_80100F0C(s16 arg0, s32 arg1) {
+    ImageSlot* slot;
+    ImageSlot* slot2;
+    s32 idx;
+    s32 size;
+
+    slot = (ImageSlot*)freelist_at(D_80135A60.unk0, arg0);
+    if (slot->unk8 != 0) {
+        slot2 = (ImageSlot*)freelist_at(D_80135A64, slot->unk8);
+        if (slot2->unk8 != 0) {
+            size = slot2->unk4;
+            if (slot2->unk6 < 0x3666) {
+                func_80100938(slot->unk8);
+                slot2 = (ImageSlot*)func_801006E0(&idx);
+                slot->unk8 = idx;
+            } else {
+                _glpackvtx_entrypoint_1(slot2->unk0);
+            }
+            slot2->unk0 = _glpackvtx_entrypoint_0(func_800B2840(asset_load(size)), arg1, 0);
+            slot2->unk4 = size;
+            slot2->unk6 = D_80135A60.unk8;
+            D_80135A60.unk8++;
+            slot2->unk8 = 1;
+        }
+    }
+}
+#endif
