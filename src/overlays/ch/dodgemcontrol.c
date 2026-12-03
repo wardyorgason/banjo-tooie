@@ -21,6 +21,10 @@ typedef struct {
 extern void *actor_getAdditionalMem(Actor *, u32);
 extern void func_80801A3C_chdodgemcontrol(Actor *, s32, s32);
 extern void func_808000B8_chdodgemcontrol(s32);
+extern void func_808026D0_chdodgemcontrol(Actor *);
+extern void func_80101CDC(Actor *, f32);
+extern void *func_80104248(Actor *);
+extern void anctrl_setIndex(void *, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
@@ -221,13 +225,45 @@ void func_80802720_chdodgemcontrol(Actor *arg0)
     func_808026D0_chdodgemcontrol(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802764_chdodgemcontrol.s")
+void func_80802764_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setIndex(func_80104248(arg0), 0x10B);
+    func_80101CDC(arg0, 0.9f);
+    func_808026D0_chdodgemcontrol(arg0);
+    if (arg0->unk64_20) {
+        func_808000B8_chdodgemcontrol(0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808027C4_chdodgemcontrol.s")
+void func_808027C4_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setIndex(func_80104248(arg0), 0x108);
+    func_80101CDC(arg0, 0.9f);
+    func_808026D0_chdodgemcontrol(arg0);
+    if (arg0->unk64_20) {
+        func_808000B8_chdodgemcontrol(1);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802824_chdodgemcontrol.s")
+void func_80802824_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setIndex(func_80104248(arg0), 0x109);
+    func_80101CDC(arg0, 0.9f);
+    func_808026D0_chdodgemcontrol(arg0);
+    if (arg0->unk64_20) {
+        func_808000B8_chdodgemcontrol(2);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802884_chdodgemcontrol.s")
+void func_80802884_chdodgemcontrol(Actor *arg0)
+{
+    anctrl_setIndex(func_80104248(arg0), 0x10A);
+    func_80101CDC(arg0, 0.9f);
+    func_808026D0_chdodgemcontrol(arg0);
+    if (arg0->unk64_20) {
+        func_808000B8_chdodgemcontrol(3);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808028E4_chdodgemcontrol.s")
 
