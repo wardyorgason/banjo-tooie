@@ -3710,7 +3710,7 @@ void func_80809DD0_bsfirstp(PlayerState* self)
 }
 #endif
 
-void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
+s32 func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
 {
     f32 sp1C[3];
 
@@ -3718,7 +3718,7 @@ void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
     sp1C[1] += 300.0f;
     ml_vec3f_copy(arg1, arg0);
     arg1[1] += -300.0f;
-    func_800BEF00(sp1C, arg1, arg2, 0x8020020);
+    return func_800BEF00(sp1C, arg1, arg2, 0x8020020);
 }
 
 #ifndef NONMATCHING
@@ -3764,7 +3764,53 @@ void func_80809F74_bsfirstp(PlayerState* self)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A03C_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x68 vs 0x70 and local vector spill offsets; scale load scheduled later
+s32 func_80809EF8_bsfirstp(f32*, f32*, f32*);
+f32 ml_vec2f_magnitude_sq(f32*);
+
+void func_8080A03C_bsfirstp(PlayerState* arg0)
+{
+    u8* p;
+    s32 res;
+    f32 sp38[3];
+    f32 sp50[3];
+    f32 sp5C[3];
+    s32 flags;
+
+    p = (u8*)arg0->firstp;
+    player_getCoords_Dupe(arg0, sp5C);
+    sp50[0] = ml_sin2f(yaw_get(arg0));
+    sp50[1] = 0.0f;
+    sp50[2] = ml_cos2f();
+    ml_vec3f_scaled_sum((f32*)(p + 0x274), sp5C, sp50, *(f32*)(p + 0x29C));
+    res = func_80809EF8_bsfirstp((f32*)(p + 0x274), (f32*)(p + 0x280), (f32*)(p + 0x28C));
+    if (res != 0) {
+        flags = *(s32*)((u8*)res + 8) & 0x10000000;
+        *(s32*)(p + 0x268) = 1;
+        if (0.01f < ml_vec2f_magnitude_sq((f32*)(p + 0x28C))) {
+            if (flags != 0) {
+                *(s32*)(p + 0x2A4) = 3;
+            } else {
+                *(s32*)(p + 0x2A4) = 1;
+            }
+        } else {
+            if (flags != 0) {
+                *(s32*)(p + 0x2A4) = 2;
+            } else {
+                *(s32*)(p + 0x2A4) = 0;
+            }
+        }
+    } else {
+        *(s32*)(p + 0x268) = 0;
+        *(s32*)(p + 0x2A4) = 0;
+    }
+    ml_getdiff_vec3f(sp38, (f32*)(p + 0x280), sp5C);
+    *(f32*)(p + 0x298) = func_800F0DC0(ml_absNormalizeAngle_f(func_80013B7C(sp38[1], ml_vec2f_magnitude(sp38))), 30.0f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A194_bsfirstp.s")
 
