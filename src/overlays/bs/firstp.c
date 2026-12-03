@@ -2338,7 +2338,16 @@ void func_80809DA0_bsfirstp(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809DD0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809EF8_bsfirstp.s")
+void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
+{
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp1C, arg0);
+    sp1C[1] += 300.0f;
+    ml_vec3f_copy(arg1, arg0);
+    arg1[1] += -300.0f;
+    func_800BEF00(sp1C, arg1, arg2, 0x8020020);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809F74_bsfirstp.s")
 
