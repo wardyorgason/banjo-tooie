@@ -32,6 +32,7 @@ void func_800C330C(s32, s32);
 void func_800C3584(s32, f32, f32);
 void func_800C35E8(s32, s32);
 void func_800C3BDC(s32);
+void func_80102424(Actor*, s32);
 s32 _subaddierouteDll_entrypoint_4(Actor*);
 s32 func_8010C9B0(f32*, u32);
 s32 func_8010C500(Actor*);
@@ -107,7 +108,24 @@ void func_80800158_chbadbeehive(Actor* arg0)
 void func_808008F0_chbadbeehive(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_808008F8_chbadbeehive.s")
+void func_808008F8_chbadbeehive(Actor* arg0, s32 arg1)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+        case 1:
+            break;
+        case 2:
+            ((chbadbeehive_actor*)arg0)->unk2C = ((chbadbeehive_actor*)arg0)->unk30;
+            break;
+        case 3:
+            ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), (f32*)((u8*)mem + 0x10));
+            ((chbadbeehive_actor*)arg0)->unk2C = ((chbadbeehive_actor*)arg0)->unk2C * 0.5f;
+            break;
+    }
+}
 
 s32 func_80800990_chbadbeehive(Actor* arg0)
 {
