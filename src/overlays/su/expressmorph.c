@@ -99,7 +99,19 @@ void func_808000EC_suexpressmorph(f32 *arg0, SuExpressMorph *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808002BC_suexpressmorph.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_1.s")
+void suexpressmorph_entrypoint_1(SuExpressMorph *arg0) {
+    f32 sp28[4];
+    SuExpressMorphData *d;
+    s32 i;
+
+    d = &D_80801320_suexpressmorph[arg0->unk2];
+    for (i = 0; i < d->unk7; i++) {
+        sp28[i] = ((f32 (*)[9])d->unk0)[arg0->unk5][i + 1];
+        d = &D_80801320_suexpressmorph[arg0->unk2];
+    }
+    func_808002BC_suexpressmorph(sp28, arg0);
+    func_808000EC_suexpressmorph(sp28, arg0);
+}
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x10];
