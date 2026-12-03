@@ -3,6 +3,10 @@
 #include "core2/1EB5980.h"
 #include "core2/1EC8070.h"
 #include "su/baddieDll.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EB3750.h"
+#include "core2/1E97EF0.h"
+#include "core2/1EDC7B0.h"
 
 extern ActorData D_80800B88_chcablespark;
 s32 func_80800828_chcablespark(Actor* arg0);
@@ -51,7 +55,22 @@ void func_808002BC_chcablespark(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800828_chcablespark.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808008BC_chcablespark.s")
+void func_808008BC_chcablespark(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_translateAngleDist(sp3C, arg0->rotation[1], 100.0f);
+    ml_vec3f_copy(sp30, arg0->position);
+    ml_translateAngleDist(sp30, arg0->rotation[1], -50.0f);
+    if (func_800BEF00(sp3C, sp30, sp24, arg0->unk14) != 0) {
+        ml_vec3f_copy(arg0->position, sp30);
+        ml_translateAngleDist(arg0->position, arg0->rotation[1], arg0->scale * 5.0f);
+        func_80103014(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800970_chcablespark.s")
 
