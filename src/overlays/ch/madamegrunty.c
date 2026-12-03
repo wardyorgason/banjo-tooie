@@ -104,7 +104,49 @@ void func_80800460_chmadamegrunty(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800564_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800670_chmadamegrunty.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+} MadameGruntyItem;
+
+extern MadameGruntyItem D_80800AF0_chmadamegrunty[];
+
+void func_80800670_chmadamegrunty(Actor* arg0)
+{
+    f32 sp34[3];
+    s32 state;
+
+    state = *(s32*)&arg0->unk50;
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_translateAngleDist(sp34, arg0->rotation[1], 400.0f);
+    switch (state)
+    {
+    case 0:
+        func_800D3EF4(6);
+        func_800FC660(0xE);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10A9, 0xE, NULL, 0x43);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+        inventory_addValue(D_80800AF0_chmadamegrunty[state].unk0, D_80800AF0_chmadamegrunty[state].unk4);
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 6:
+        character_affectCurrentHealth(character_getActiveIndex(), 1);
+        func_808002BC_chmadamegrunty(arg0);
+        break;
+    case 7:
+        func_80101FDC(arg0, 5);
+        arg0->unk58 = 4.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800784_chmadamegrunty.s")
 
