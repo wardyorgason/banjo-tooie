@@ -42,6 +42,7 @@ extern s32 D_80800468_chiciclebits;
 extern s32 D_808004A8_chiciclebits;
 extern s32 D_808004B8_chiciclebits;
 extern s32 D_808004C8_chiciclebits;
+extern u16 D_808003EE_chiciclebits[];
 
 extern IcicleProp D_808003F0_chiciclebits[];
 
@@ -81,7 +82,49 @@ void func_8080000C_chiciclebits(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/iciclebits/func_808000D0_chiciclebits.s")
+#else
+// NONMATCHING: bc1fl vs bc1f, one spill slot 4 bytes off, registers, and 2500.0f in .rodata
+void func_808000D0_chiciclebits(Actor* arg0)
+{
+    IcicleActor* self = (IcicleActor*)arg0;
+    f32 delta;
+
+    switch ((((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10))
+    {
+    case 1:
+        break;
+    case 2:
+        _subaddieDll_entrypoint_7(arg0, 8);
+        if (timer_reachedZero(&arg0->unk58) != 0)
+        {
+            func_800BBCB8(arg0->position, arg0->position, 1.0f, 6, &D_80800430_chiciclebits);
+            func_800BBCB8(arg0->position, arg0->position, 1.0f, 8, &D_80800468_chiciclebits);
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 3:
+        delta = time_getDelta();
+        arg0->position[1] -= self->unk34 * delta;
+        if (arg0->position[1] < self->unk2C)
+        {
+            self->unk34 += 2500.0f * delta;
+        }
+        else
+        {
+            arg0->position[1] = self->unk2C;
+            self->unk34 = 600.0f;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808004A8_chiciclebits);
+            func_80101FDC(arg0, 4);
+            func_80103110(arg0, 0);
+            flag_setValueTrue(D_808003EE_chiciclebits[self->unk28]);
+            func_80018820(0, 5.0f, 0.4f);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/iciclebits/func_80800240_chiciclebits.s")
