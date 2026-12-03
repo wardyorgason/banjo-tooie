@@ -127,7 +127,27 @@ void func_800CBB70(s32 arg0, s32 arg1)
     D_8012AE98[arg0] = arg1;
 }
 
+typedef struct {
+    u8 pad0[2];
+    u8 unk2;
+} Unk800CBB80;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBB80.s")
+#else
+// NONMATCHING: temporary register numbers only (t8/t9/t0/t1 vs t9/t0/t1/t2)
+void func_800CBB80(s32 arg0, s32 arg1)
+{
+    Unk800CBB80 *p;
+
+    p = (Unk800CBB80 *)&D_8012AE8C[arg0];
+    if (!arg1) {
+        p->unk2 &= 0xFFFE;
+        return;
+    }
+    p->unk2 |= 1;
+}
+#endif
 
 s32 func_800CBBC0(s32 arg0)
 {
