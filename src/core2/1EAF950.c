@@ -1,9 +1,14 @@
 #define func_800D731C func_800D731C_header_proto
+#define func_800D62E4 func_800D62E4_header_proto
 #include "core2/1EAF950.h"
 #undef func_800D731C
+#undef func_800D62E4
 
 /* The header declares a u16 parameter; the original passes $a0 through unextended. */
 u8 func_800D731C(s32);
+
+/* Old-style definition: the original only uses $a0 (no argument home slots). */
+void func_800D62E4();
 
 typedef struct {
     u8 pad0[0x184];
@@ -95,7 +100,21 @@ s32 func_800D6254(s32 arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D62E4.s")
+void func_800D62E4(s32 arg0)
+{
+    s32 idx;
+    unkD_8012B800 *p;
+
+    if (D_8012BE64 == 0) {
+        return;
+    }
+    idx = func_800D6254(arg0);
+    p = &D_8012B800[idx];
+    if (p->unk0_1 == 2 && p->unk8_17 && !p->unk8_16) {
+        p->unk8_17 = 0;
+    }
+    D_8012BE64 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6378.s")
 
