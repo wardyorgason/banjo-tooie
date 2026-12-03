@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1E9A960.h"
 #include "core2/1EB3750.h"
 #include "core2/1EB57A0.h"
 #include "core2/1ECE0B0.h"
@@ -10,6 +11,9 @@
 
 extern s32 D_80800790_chboggy[];
 extern s32 D_808007C8_chboggy[];
+extern s16 D_80800830_chboggy[];
+void* _idworld_entrypoint_0(s32);
+f32 _idglowa_entrypoint_1(void*);
 
 void func_80800000_chboggy(Actor* arg0)
 {
@@ -51,7 +55,30 @@ void func_80800504_chboggy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/func_80800554_chboggy.s")
+void func_80800554_chboggy(Actor* arg0)
+{
+    s32 v;
+    void* w;
+    u8 id;
+
+    w = _idworld_entrypoint_0(0x35C);
+    if (w != NULL)
+    {
+        v = _idglowa_entrypoint_1(w) * 32.0f;
+        if (v == 0x13)
+        {
+            flag_setValueTrue(0xA2E);
+        }
+        if (v == 0x12 && flag_getValue(0xA2E))
+        {
+            id = func_800C4350(0, NULL, D_80800830_chboggy);
+            func_800C36F4(id, 1);
+            func_800C3A40(id, 1.0f, 1.4f, 1.0f);
+            func_800C3BDC(id);
+            flag_setValueFalse(0xA2E);
+        }
+    }
+}
 
 extern ActorData D_80800840_chboggy;
 ActorData* chboggy_entrypoint_0()
