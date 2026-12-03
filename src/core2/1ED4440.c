@@ -95,7 +95,26 @@ void func_800FACA0(Unk1ED4440_B *arg0, f32 arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAD68.s")
+void func_800FACA0(Unk1ED4440_B *arg0, f32 arg1, s32 arg2);
+
+void func_800FAD68(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 ret;
+    f32 scale;
+
+    ml_vec3f_assign_value(sp28, arg0[0], arg0[1] + arg2, arg0[2]);
+    ret = func_800C6C94(sp28, arg1, sp34, arg4);
+    if (ret != 0) {
+        scale = 1.3f;
+        arg0[0] += scale * sp34[0];
+        arg0[1] += scale * sp34[1];
+        arg0[2] += scale * sp34[2];
+        if (arg3 != 0) {
+            func_800FACA0((Unk1ED4440_B *)arg0, arg2 + arg1, arg4);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAE44.s")
 
