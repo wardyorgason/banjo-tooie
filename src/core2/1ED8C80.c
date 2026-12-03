@@ -269,7 +269,22 @@ s32 func_801000D8(Actor* a0, s32 a1, s32 a2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100120.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801001D8.s")
+void func_800FFB74(void);
+
+void func_801001D8(void)
+{
+	s32 actorIterator;
+	Actor* actor;
+
+	func_8010D1E8();
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		func_80100120(actor);
+		actor = actorList_getNext(&actorIterator);
+	}
+	func_800FFB74();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100230.s")
 
