@@ -7,6 +7,11 @@ extern s32 D_80802630_chchuffy;
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+extern void _glcutDll_entrypoint_21(void);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _capod_entrypoint_14(void);
+extern void func_800D9290();
+extern void _chintrotext_entrypoint_2(s32);
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -57,7 +62,16 @@ void func_80800818_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808013E8_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080167C_chchuffy.s")
+void func_8080167C_chchuffy(s32* arg0)
+{
+    if (_glcutDll_entrypoint_19(0x72) != 0) {
+        _capod_entrypoint_14();
+        func_800D9290();
+        _glcutDll_entrypoint_21();
+    } else {
+        *arg0 = 0xD0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808016D0_chchuffy.s")
 
