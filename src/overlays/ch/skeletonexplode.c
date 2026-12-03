@@ -18,9 +18,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_1.s")
+void chskeletonexplode_entrypoint_1(Actor* arg0, f32 arg1, f32 arg2)
+{
+    *(f32*)&arg0->actorData[4] = arg1;
+    *(f32*)&arg0->actorData[5] = arg2;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_2.s")
+void chskeletonexplode_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
+{
+    *(f32*)&arg0->actorData[6] = arg1;
+    *(f32*)&arg0->actorData[0] = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_3.s")
 
