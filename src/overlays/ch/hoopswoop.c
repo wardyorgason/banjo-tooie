@@ -142,7 +142,18 @@ void func_8080153C_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808015A4_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808017C4_chhoopswoop.s")
+void func_808017C4_chhoopswoop(Actor* arg0)
+{
+    f32 s;
+
+    if (rand_percentChance(0.5f)) {
+        s = 1.0f;
+    } else {
+        s = -1.0f;
+    }
+    arg0->unk50 = rand_fBounded(50.0f, 100.0f) * s;
+    func_80801D8C_chhoopswoop(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801838_chhoopswoop.s")
 
