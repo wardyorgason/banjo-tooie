@@ -23,6 +23,16 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } ClinkerMem2;
 
+typedef struct {
+    /* 0x00 */ s16 position[3];
+    /* 0x06 */ u16 unk6_7 : 9;
+    /* 0x06 */ u16 unk6_1 : 6;
+    /* 0x06 */ u16 unk6_0 : 1;
+    /* 0x08 */ u16 PropID;
+    /* 0x0A */ u16 unkA;
+    /* 0x0C */ u32 flags;
+} PropC;
+
 void* actor_getAdditionalMem(Actor*, u32);
 void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
@@ -65,6 +75,8 @@ f32 time_getDelta(void);
 f32 ml_min_f(f32, f32);
 void func_808008E0_chclinker(Actor*, s32);
 void func_808006A4_chclinker(Actor*);
+s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+Actor* func_801085CC(s32, s16*, u32);
 extern s32 D_80801408_chclinker;
 extern s32 D_80801418_chclinker;
 extern s32 D_80801444_chclinker;
