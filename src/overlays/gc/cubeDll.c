@@ -29,6 +29,8 @@ void func_800C6A08(s32, s32, s32);
 void func_800CE2DC(void);
 void func_800E9708(void);
 void func_808000B8_gccubeDll(void*, s32);
+void func_80800868_gccubeDll(s32, s32);
+void func_808003A0_gccubeDll(void*, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_0.s")
@@ -103,7 +105,29 @@ void gccubeDll_entrypoint_2(GcCubeDll* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_3.s")
+#else
+// NONMATCHING: local stack slot offsets only (bounds at sp+0x30..0x38, v0 at sp+0x3C..0x44)
+void gccubeDll_entrypoint_3(s32 arg0, void* arg1)
+{
+    s32 v1[3];
+    s32 v0[3];
+    s32 idx[3];
+
+    _gsmaker_entrypoint_22(arg1, 1, v0, 3);
+    _gsmaker_entrypoint_12(arg1, v1, 3);
+    for (idx[0] = v0[0]; idx[0] <= v1[0]; idx[0]++) {
+        for (idx[1] = v0[1]; idx[1] <= v1[1]; idx[1]++) {
+            for (idx[2] = v0[2]; idx[2] <= v1[2]; idx[2]++) {
+                func_808003A0_gccubeDll(arg1, 0);
+            }
+        }
+    }
+    _gsmaker_entrypoint_16(arg1, 0);
+    func_80800868_gccubeDll(arg0, (s32)arg1);
+}
+#endif
 
 void func_80800230_gccubeDll(s32*, s32);
 void func_80800868_gccubeDll(s32, s32);
