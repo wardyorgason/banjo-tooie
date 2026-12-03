@@ -1,14 +1,85 @@
 #include "common.h"
 
+typedef struct {
+    Unk80132ED0* unk0;
+    s32 unk4;
+    u32 unk8;
+} SuDeflectNode;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4[8];
+    s32 unk24;
+} SuDeflectState;
+
+extern SuDeflectState B_80801020_sudeflect;
+
+s32 func_800F6438(u32);
+s32 func_80800630_sudeflect(s32);
+s32 func_800F4E5C(s32, f32*, f32*, s32*, s32*);
+s32 character_getTransform(s32);
+s32 func_800F6720();
+s32 func_800F7700(u32, s32, f32*);
+s32 func_800F52B8(s32, s32);
+SuDeflectNode* func_800E9E88(s32);
+SuDeflectNode* func_800E9EB4(s32);
+Actor* func_80106790(Unk80132ED0*);
+s32 event_sendToActor(Actor*, s32, s32);
+void ml_vec3f_copy(f32*, f32*);
+s32 func_800F0008(f32*, f32, f32*, f32);
+s32 func_800F0064(f32*, f32, f32*);
+s32 _sueggmisc_entrypoint_0(Unk80132ED0*);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_1.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_3.s")
+#else
+// NONMATCHING: only register allocation and instruction order differ (t8/t9/t0 vs t9/t0/t1); the address of B_80801020_sudeflect is computed later than the original's prologue
+s32 sudeflect_entrypoint_3(f32* arg0, f32* arg1, f32* arg2, s32* arg3, s32 arg4)
+{
+    s32 i;
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_4.s")
+    ret = 0;
+    if (arg4 & 2)
+    {
+        B_80801020_sudeflect.unk24 = 0;
+        for (i = 0; i < 8; i++)
+        {
+            if (func_800F6438(i))
+            {
+                if (func_800F4E5C(i, arg0, arg1, arg2, arg3))
+                {
+                    ret |= 2;
+                    B_80801020_sudeflect.unk4[B_80801020_sudeflect.unk24] = i;
+                    B_80801020_sudeflect.unk24++;
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
+
+void sudeflect_entrypoint_4(f32* arg0, f32* arg1)
+{
+    s32 i;
+    s32 chr;
+
+    for (i = 0; i < B_80801020_sudeflect.unk24; i++)
+    {
+        chr = B_80801020_sudeflect.unk4[i];
+        if (func_80800630_sudeflect(chr))
+        {
+            func_800F7700(chr, (s32)arg0, arg1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800630_sudeflect.s")
 
