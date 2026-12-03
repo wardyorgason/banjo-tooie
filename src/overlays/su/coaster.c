@@ -57,7 +57,35 @@ void sucoaster_entrypoint_8(s32 arg0)
     func_8010BA80(arg0, 0x505410, 0x20);
 }
 
+void sucoaster_entrypoint_10(Actor *, s32);
+s32 event_sendToActor(Actor *, s32, s32);
+
+typedef union {
+    struct {
+        s16 unk0;
+        s8 unk2;
+        u8 pad3;
+    } s;
+    s32 w;
+} SuCoasterArgs;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_9.s")
+#else
+// NONMATCHING: argument local at sp+0x1C instead of sp+0x18 (store order sh/sb swapped)
+s32 sucoaster_entrypoint_9(Actor *arg0, s32 arg1, s32 arg2)
+{
+    SuCoasterArgs args;
+
+    args.s.unk0 = arg1;
+    args.s.unk2 = arg2;
+    if (event_sendToActor(arg0, 0x42, args.w) > 0) {
+        sucoaster_entrypoint_10(arg0, arg1);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_10.s")
 
