@@ -1,4 +1,8 @@
+/* the header declares _gczoombox_entrypoint_2 with one parameter; func_80806FAC passes two */
+#define _gczoombox_entrypoint_2 _gczoombox_entrypoint_2_proto
 #include "ch/gameselect.h"
+#undef _gczoombox_entrypoint_2
+s32 _gczoombox_entrypoint_2();
 
 extern s32 D_8011A3F0;
 
@@ -1974,7 +1978,16 @@ ActorData* chgameselect_entrypoint_6()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806D98_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806FAC_chgameselect.s")
+void func_80806FAC_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32* data;
+    s32 i;
+
+    data = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < arg0->unk6C_0; i++) {
+        _gczoombox_entrypoint_2(data[i], arg1);
+    }
+}
 
 void func_80807030_chgameselect(Actor* arg0)
 {
