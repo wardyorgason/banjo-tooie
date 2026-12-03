@@ -982,7 +982,23 @@ void func_808048F8_chgameselect(Actor* arg0, s32* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804948_chgameselect.s")
+void _glglobalsettings_entrypoint_3();
+void _glglobalsettings_entrypoint_7();
+
+s32 func_80804948_chgameselect(s32 arg0)
+{
+    switch (arg0)
+    {
+    case 1:
+        _glglobalsettings_entrypoint_3();
+        break;
+    case 2:
+        _glglobalsettings_entrypoint_7();
+        break;
+    default:
+        return 0;
+    }
+}
 
 void func_8080499C_chgameselect(s32 arg0, s32 arg1)
 {
