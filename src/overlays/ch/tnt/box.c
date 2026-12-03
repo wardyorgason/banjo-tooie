@@ -79,7 +79,36 @@ void func_80800018_chtntbox(Actor *arg0)
     arg0->unk94_16 = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800044_chtntbox.s")
+void func_80800044_chtntbox(Actor *arg0)
+{
+    s32 done;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        if (arg0->unk58 > 0.0f) {
+            arg0->unk58 -= time_getDelta();
+        } else {
+            if (arg0->unk64_29) {
+                done = _subaddiejoy_entrypoint_6(arg0, 1) == 1;
+            } else {
+                done = func_8010C9B0(arg0->position, arg0->unk74_7 * 10);
+            }
+            if (done) {
+                func_80102424(arg0, 2);
+            }
+        }
+        break;
+    case 2:
+        if (func_80101E14(arg0, 0.3f)) {
+            func_80108B04(arg0, 0);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 1);
+            arg0->unk58 = 0.8f;
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_8080015C_chtntbox.s")
 
