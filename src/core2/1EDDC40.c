@@ -296,7 +296,43 @@ void func_80104F2C(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105010.s")
+#else
+// NONMATCHING: stack slots 4/8 bytes high, unk3 store moved before the loads
+s32 func_80105010(Actor* arg0) {
+    MyElement* p;
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    s32 sp30[3];
+    s32 sp24[3];
+    void* res;
+
+    p = func_80104410(arg0);
+    ml_vec3f_copy(sp58, arg0->position);
+    ml_vec3f_copy(sp4C, arg0->position);
+    ml_translateAngleDist(sp58, arg0->rotation[1], 80.0f);
+    ml_translateAngleDist(sp4C, arg0->rotation[1], -80.0f);
+    res = (void*)func_800BEF00(sp58, sp4C, sp40, arg0->unk14);
+    if (res != NULL) {
+        func_80104958(p);
+        func_800AAAE0((u8*)p + 0x18);
+        func_8010486C(p, sp40);
+        p->unk3 = 1;
+        p->unk16 = (s16)sp4C[1];
+        func_801049B4(p, sp4C, sp30);
+        p->unk24 = *(s32*)((u8*)res + 8);
+        func_80104D80(sp30, 0x28);
+        func_80104E24(sp30, sp24);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+        p->unk28 = 1;
+        return 1;
+    }
+    _subaddiefade_entrypoint_12(arg0, 0xFF, 0xFF, 0xFF);
+    return 0;
+}
+#endif
 
 s32 func_80105138(Actor* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4) {
     f32* a0;
