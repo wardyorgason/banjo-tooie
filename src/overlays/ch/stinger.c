@@ -4,7 +4,29 @@ extern ActorData D_80800870_chstinger;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800000_chstinger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_8080015C_chstinger.s")
+void func_80109BEC(f32 *, f32, s32, s32, s32, Unk80132ED0 *);
+void func_80800000_chstinger(Actor *);
+void func_80101FDC(Actor *, u32);
+
+void func_8080015C_chstinger(Actor *self, s32 arg1) {
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(self, 0);
+    if (arg1 != self->unk70_10) {
+        func_80101FDC(self, arg1);
+        switch (self->unk70_10) {
+        case 2:
+            mem[0x28] = 1;
+            break;
+        case 3:
+            func_800CB840(4, self);
+            func_80109BEC(self->position, 120.0f, 2, 0, 0, self->unk0);
+            func_800CB870();
+            func_80800000_chstinger(self);
+            break;
+        }
+    }
+}
 
 void func_80800218_chstinger(Actor *arg0) {
     f32 sp18[2];
