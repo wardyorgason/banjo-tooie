@@ -110,7 +110,53 @@ s32 func_800A9010(void)
 	return -1;
 }
 
+extern void* func_8010FB34(f32*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E82660/func_800A907C.s")
+#else
+// NONMATCHING: register allocation, frame size and a spill of $a2 differ
+s32 func_800A907C(s32 arg0, s32 arg1, s32 arg2)
+{
+	s32 var_s0;
+	s32 var_a3;
+
+	var_s0 = arg2;
+	var_a3 = arg1;
+	if (var_a3 == -1)
+	{
+		var_a3 = func_800A9010();
+	}
+	if (var_a3 == -1)
+	{
+		return -1;
+	}
+	if (D_801276D0.unk38[arg0] != NULL)
+	{
+		return D_801276D0.unk8[arg0];
+	}
+	if (var_s0 == -1)
+	{
+		var_s0 = var_a3;
+	}
+	if (var_s0 >= D_801276D0.unk2)
+	{
+		var_s0 = D_801276D0.unk2 - 1;
+	}
+	D_801276D0.unk0 += 1;
+	D_801276D0.unk8[arg0] = var_a3;
+	D_801276D0.unk4[var_a3] += 1;
+	D_801276D0.unk38[arg0] = (f32*)func_800CA334(&D_801276D0);
+	D_801276D0.unk58[arg0] = (s32)func_8010FB34(D_801276D0.unk38[arg0], arg0);
+	D_801276D0.unk18[arg0] = var_s0;
+	if (D_801276D0.unk4[var_a3] == 1)
+	{
+		func_800A88C4(var_s0, D_801276D0.unk38[arg0], (s32)&D_801276D0 + var_a3);
+	}
+	return var_a3;
+}
+#endif
+
 
 void func_800A91A8(s32 charIndex)
 {
