@@ -34,6 +34,13 @@ typedef struct {
 void func_80800270_chfactorytoxicpools(Actor*);
 void func_808004A4_chfactorytoxicpools(Actor*);
 extern void _chfactorytoxicpools_entrypoint_3();
+void func_80800898_chfactorytoxicpools(Actor*);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80800A38_chfactorytoxicpools[];
+extern s32 D_80800A74_chfactorytoxicpools[];
+extern s32 D_80800AB0_chfactorytoxicpools[];
+extern f32 D_80800AC8_chfactorytoxicpools[];
 
 extern f32 D_80800A18_chfactorytoxicpools[];
 
@@ -258,4 +265,14 @@ void func_8080057C_chfactorytoxicpools(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800670_chfactorytoxicpools.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800898_chfactorytoxicpools.s")
+void func_80800898_chfactorytoxicpools(Actor* arg0)
+{
+    f32 sum[3];
+    f32 vec[3];
+
+    character_getCoords(character_getActiveIndex(), vec);
+    func_800BBCB8(vec, NULL, 1.0f, 8, D_80800A38_chfactorytoxicpools);
+    ml_vec3f_sum(sum, vec, D_80800AC8_chfactorytoxicpools);
+    func_800BBCB8(vec, sum, 1.0f, 4, D_80800A74_chfactorytoxicpools);
+    _subaddieaudioquick_entrypoint_2(arg0, vec, D_80800AB0_chfactorytoxicpools);
+}
