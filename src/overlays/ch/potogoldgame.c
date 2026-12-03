@@ -50,7 +50,20 @@ void func_8080117C_chpotogoldgame(Actor* arg0)
     func_80802124_chpotogoldgame(arg0, 5, 0x10);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808011DC_chpotogoldgame.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _subaddielink_entrypoint_0(s32*);
+
+void func_808011DC_chpotogoldgame(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < 0xF0; i += 0x18) {
+        *(u8*)((u8*)p + i + 0x14) = 0;
+        _subaddielink_entrypoint_0((s32*)((u8*)p + i + 0xC));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801244_chpotogoldgame.s")
 
