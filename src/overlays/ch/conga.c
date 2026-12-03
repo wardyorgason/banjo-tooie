@@ -1,6 +1,8 @@
 #include "ch/conga.h"
 
 extern ActorData D_808006A0_chconga;
+extern u32 D_80800714_chconga;
+extern u32 D_80800724_chconga;
 ActorData* chconga_entrypoint_0()
 {
     return &D_808006A0_chconga;
@@ -23,4 +25,7 @@ void func_80800280_chconga(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800538_chconga.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800618_chconga.s")
+void func_80800618_chconga(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32 *)&D_80800714_chconga, (u32 *)&D_80800724_chconga);
+}
