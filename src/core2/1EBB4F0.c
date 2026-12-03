@@ -156,7 +156,13 @@ void func_800E2A14(s32 arg0) {
     D_8012D470.unk80 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2A3C.s")
+void func_800E2A3C(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
+    func_800E1DF4(arg0, arg1);
+    func_800E204C(arg0, arg1);
+    func_800E2180(arg0, arg1, arg2);
+    func_800E2260(arg0, arg1);
+    func_800E22F0(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2AA4.s")
 
