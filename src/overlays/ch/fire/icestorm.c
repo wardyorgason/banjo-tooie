@@ -71,4 +71,11 @@ void func_80800DC8_chfireicestorm(Actor* arg0)
     func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800F94_chfireicestorm);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800E08_chfireicestorm.s")
+extern s32 D_80800FCC_chfireicestorm;
+extern s32 D_80800FFC_chfireicestorm;
+
+void func_80800E08_chfireicestorm(Actor* arg0)
+{
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800FCC_chfireicestorm);
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 2, &D_80800FFC_chfireicestorm);
+}
