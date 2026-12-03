@@ -53,7 +53,26 @@ void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808000FC_chintrochar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808002FC_chintrochar.s")
+typedef struct {
+    u32 flags;
+    u32 pad[7];
+} ChIntroCharEntry;
+
+void func_808002FC_chintrochar(Actor* arg0)
+{
+    u32 flags;
+
+    flags = ((ChIntroCharEntry*)func_80804158_chintrochar)[arg0->unk74_7].flags & 0x3FFFFFFF;
+    if (flags & 0x40) {
+        arg0->unk0->unk4 = (u32*)func_800DBFF8();
+    }
+    if (flags & 0x1000) {
+        func_80105DFC(arg0);
+    }
+    if (flags & 0x20) {
+        arg0->unk0->unk10 = (s16)func_800AE020();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800398_chintrochar.s")
 
