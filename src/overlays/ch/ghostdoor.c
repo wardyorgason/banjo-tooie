@@ -65,4 +65,12 @@ void func_80800190_chghostdoor(s32 arg0)
     _chswitch_entrypoint_9(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ghostdoor/func_808001BC_chghostdoor.s")
+s32 func_808001BC_chghostdoor(Actor *arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 7) {
+        _capod_entrypoint_13(arg0->unk0, 0, 5, 0x10);
+        event_sendToActorsOfType(0x344, 7, 0);
+    } else {
+        return _chswitch_entrypoint_10(arg0, arg1, arg2);
+    }
+    return 1;
+}
