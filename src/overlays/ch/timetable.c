@@ -102,7 +102,19 @@ s32 func_808002D4_chtimetable(s32 arg0)
     return D_80800738_chtimetable[func_808000B0_chtimetable(arg0)].unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800308_chtimetable.s")
+s32 func_80800308_chtimetable(void)
+{
+    s32 i;
+
+    for (i = 0; i < 11; i++)
+    {
+        if (flag_getValue(D_80800730_chtimetable[i].unk4))
+        {
+            return D_80800730_chtimetable[i].unk0;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800364_chtimetable.s")
 
