@@ -228,7 +228,32 @@ void func_8010754C(Actor *arg0, void *arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801075E4.s")
+void func_801075E4(Actor *arg0, void *arg1) {
+    ActorData *data;
+
+    data = actor_getActorData(arg0);
+    func_8010754C(arg0, arg1);
+    if (!func_801073F8(arg0, 3, 4)) {
+        _subaddiefade_entrypoint_2(arg0);
+        arg0->unk64_16 = 1;
+        if (data->unk1C != 0.0f) {
+            arg0->unk74_20 = 1;
+        } else {
+            arg0->unk74_20 = 0;
+        }
+        *(f32 *)arg1 = 0;
+    } else {
+        *(f32 *)arg1 = 1.8f;
+    }
+    arg0->unk64_31 = func_80102FA0(data, 0x80000004);
+    arg0->unk64_30 = func_80102FA0(data, 0x80000008);
+    arg0->unk14 |= 0x80000;
+    arg0->unk70_16 = func_80102FA0(data, 0x80001000);
+    *(s16 *)((u8 *)arg1 + 0x14) = 0;
+    if (!func_801073F8(arg0, 4, 2)) {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_801244FC);
+    }
+}
 
 void func_80107750(Actor *arg0, s32 arg1) {
     _subaddiefade_entrypoint_5(arg0);
