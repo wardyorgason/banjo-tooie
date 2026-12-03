@@ -53,7 +53,22 @@ s32 fxrain_entrypoint_2(FxRain* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_3.s")
+s32 fxrain_entrypoint_3(FxRain* arg0)
+{
+    if (arg0->unk28 != 1)
+    {
+        return 0;
+    }
+    switch (arg0->unk30)
+    {
+        case 1:
+        case 2:
+            return 1;
+        case 3:
+            return arg0->unk34 < arg0->unk44 * 0.9f;
+    }
+    return 0;
+}
 
 void fxrain_entrypoint_4(FxRain* arg0)
 {
