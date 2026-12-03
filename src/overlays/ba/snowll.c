@@ -1,5 +1,8 @@
 #include "ba/snowll.h"
 
+/* called with no arguments in this overlay */
+s32 player_getCurrentHealth();
+
 /* snowball-specific state, reached through PlayerState offset 0x110 (padding in playerstate.h) */
 typedef struct ba_snowball_s {
     u8 pad0[0x8];
@@ -56,7 +59,10 @@ f32 basnowball_entrypoint_4(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_6.s")
+s32 basnowball_entrypoint_6()
+{
+    return player_getCurrentHealth() >= 5;
+}
 
 void basnowball_entrypoint_7(PlayerState* arg0)
 {
