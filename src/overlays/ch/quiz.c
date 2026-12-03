@@ -468,7 +468,20 @@ void func_80803B54_chquiz(Actor *arg0, s32 arg1, s32 arg2) {
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x4D);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80803B88_chquiz.s")
+extern s32 D_8080755C_chquiz[];
+extern s32 D_80807564_chquiz[];
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+
+void func_80803B88_chquiz(f32 *arg0) {
+    s32 handle;
+
+    handle = func_800C8A98();
+    func_800C8CB8(handle, arg0);
+    func_800C8F64(handle, 0xF);
+    func_800C8D4C(handle, &D_8080755C_chquiz);
+    func_800C8E84(handle, &D_80807564_chquiz);
+    _chlightfader_entrypoint_1(handle, 2.0f, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80803BFC_chquiz.s")
 
