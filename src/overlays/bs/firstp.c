@@ -23,6 +23,7 @@ extern s32 D_8080B5A0_bsfirstp[];
 extern s32 D_8080B5B0_bsfirstp[];
 extern s32 D_8080B5D0_bsfirstp[];
 extern u8 D_8080AC24_bsfirstp[];
+extern u8 D_8080AC94_bsfirstp[];
 extern s32 D_8080ABF0_bsfirstp[];
 extern u8 D_8080AFFC_bsfirstp[];
 extern s32 D_8080AFB4_bsfirstp[];
@@ -582,7 +583,21 @@ u8* func_808027A8_bsfirstp(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_5.s")
+#else
+// NONMATCHING: frame 0x18 not 0x28 (a0 spill slot differs); all instructions otherwise identical
+void func_800A18C8(PlayerState*);
+void player_setCurrentHealth(PlayerState*, s32);
+
+void bsfirstp_entrypoint_5(PlayerState* self, s32 arg1, s32 arg2)
+{
+    arg1 = D_8080AC94_bsfirstp[arg2 * 5 + arg1 - 0x92];
+
+    func_800A18C8(self);
+    player_setCurrentHealth(self, arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802A40_bsfirstp.s")
 
