@@ -78,7 +78,14 @@ void gcboundDll_entrypoint_7(void *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800E6C_gcboundDll.s")
+void func_80800E6C_gcboundDll(void *arg0, void *arg1)
+{
+    u8 sp[0x18];
+
+    rare_memcpy(sp, arg0, 0x18);
+    rare_memcpy(arg0, arg1, 0x18);
+    rare_memcpy(arg1, sp, 0x18);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800EBC_gcboundDll.s")
 
