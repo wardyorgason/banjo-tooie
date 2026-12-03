@@ -24,7 +24,28 @@ ActorData* cheggproximity_entrypoint_0()
 {
     return &D_80800CE0_cheggproximity;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/cheggproximity_entrypoint_1.s")
+void _sueggmove_entrypoint_10(s32);
+void _sueggmove_entrypoint_5(Actor*, s32);
+void _sueggmove_entrypoint_6(Actor*, f32, f32);
+void _sueggmove_entrypoint_7(Actor*, s32);
+Actor* _suegg_entrypoint_11(s32, s32, s32);
+void _suegg_entrypoint_1(Actor*, f32);
+f32 func_80013B7C(f32, f32);
+
+Actor* cheggproximity_entrypoint_1(s32 arg0, s32 arg1, f32* arg2, s32 arg3)
+{
+    Actor* a;
+
+    _sueggmove_entrypoint_10(arg0);
+    a = _suegg_entrypoint_11(0x160, arg1, arg3);
+    a->scale = 0.25f;
+    a->rotation[1] = func_80013B7C(arg2[0], arg2[2]);
+    _sueggmove_entrypoint_5(a, 0);
+    _sueggmove_entrypoint_6(a, 0.0f, -22000.0f);
+    _sueggmove_entrypoint_7(a, (s32)arg2);
+    _suegg_entrypoint_1(a, 30.0f);
+    return a;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808000A8_cheggproximity.s")
 
