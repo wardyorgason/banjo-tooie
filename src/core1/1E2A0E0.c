@@ -300,7 +300,13 @@ void func_800131C0(void) {
     osCreatePiManager(0x96, &D_800769B8, &D_80076978, 0x10);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80013224.s")
+void func_80013224(arg0, arg1, arg2) void* arg0; void* arg1; void* arg2; {
+    D_8003CC70++;
+    D_800769CC[D_8003CC70] = arg1;
+    D_800769D0[D_8003CC70] = arg2;
+    osWritebackDCache(arg1, (s32)arg2);
+    osPiStartDma((OSIoMesg*)&D_80076940, 0, 0, (u32)arg0, arg1, (u32)arg2, (OSMesgQueue*)&D_8007695C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800132BC.s")
 
