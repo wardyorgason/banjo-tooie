@@ -12,7 +12,7 @@ void func_800F7F98();
 extern ActorData D_808021A0_chfpsgame;
 
 s32 _gcstatusDll_entrypoint_19(void);
-s32 _gcstatusDll_entrypoint_16(void);
+s32 _gcstatusDll_entrypoint_16(s32);
 s32 _gcstatusDll_entrypoint_17(void);
 s32 _gcstatusDll_entrypoint_18(void);
 s32 _gcstatusDll_entrypoint_14(void);
@@ -209,7 +209,32 @@ void func_8080090C_chfpsgame(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800914_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800BCC_chfpsgame.s")
+void func_80800BCC_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32* mem = actor_getAdditionalMem(arg0, 0);
+    s32 v;
+    s32 d;
+    s32 i;
+
+    v = _gcstatusDll_entrypoint_16(arg1);
+    d = 1;
+    if (arg2 >= 0) {
+        if (_gcstatusDll_entrypoint_16(arg2) == v) {
+            d = -1;
+        }
+    }
+    if (v < 4) {
+        _sumultiscore_entrypoint_7((u8*)mem + 0x14, arg1, 2, d);
+        _sumultiscore_entrypoint_11((u8*)mem + 0x14, arg1, 2, 0.75f);
+    } else {
+        for (i = 0; i < *mem; i++) {
+            if (_gcstatusDll_entrypoint_16(i) == v) {
+                _sumultiscore_entrypoint_7((u8*)mem + 0x14, i, 2, d);
+                _sumultiscore_entrypoint_11((u8*)mem + 0x14, i, 2, 0.75f);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800CF8_chfpsgame.s")
 
