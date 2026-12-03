@@ -114,7 +114,42 @@ void subaddierouteDll_entrypoint_0(void)
     g->unk2 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080011C_subaddierouteDll.s")
+#else
+// NONMATCHING: register allocation (s7/s8) and the order of two lh loads only
+s32 func_8080011C_subaddierouteDll(s32 arg0, s16 *arg1)
+{
+    s16 *p;
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 cnt;
+    s32 total;
+    void *node;
+    void *m;
+
+    p = arg1;
+    cnt = func_800CC5F4(arg0);
+    total = (cnt * 2 + 3) & ~3;
+    for (i = 0; i < cnt; i++) {
+        *p = total;
+        node = func_800CC63C(arg0, i);
+        n = 1;
+        for (j = 0; j < cnt; j++) {
+            if (i != j) {
+                m = func_800CC63C(arg0, j);
+                if (func_800EFC7C(node, m) < (f32)(s32)((*(s16 *)((u8 *)node + 0xC) + *(s16 *)((u8 *)m + 0xC)) * (*(s16 *)((u8 *)node + 0xC) + *(s16 *)((u8 *)m + 0xC)))) {
+                    n++;
+                }
+            }
+        }
+        p++;
+        total += (n + 3) & ~3;
+    }
+    return total;
+}
+#endif
 
 void func_8080024C_subaddierouteDll(u8 *arg0, s32 arg1, s32 arg2)
 {
