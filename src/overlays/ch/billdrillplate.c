@@ -117,7 +117,34 @@ void func_80800924_chbilldrillplate(Actor* arg0, void* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800B9C_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800C98_chbilldrillplate.s")
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+void func_8010A624(Actor*);
+void func_8010A63C(Actor*);
+
+s32 func_80800C98_chbilldrillplate(Actor* arg0, f32* arg1, f32 arg2)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 ret;
+
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_vec3f_copy(sp30, arg0->position);
+    sp3C[1] += 20.0f + arg2;
+    sp30[1] -= 20.0f;
+    func_8010A624(arg0);
+    if (func_800C6A7C(sp3C, sp30, sp24, 0x20020)) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    func_8010A63C(arg0);
+    if (ret) {
+        *arg1 = sp30[1];
+    }
+    return ret;
+}
 
 void actor_mark_delete(Actor*);
 
