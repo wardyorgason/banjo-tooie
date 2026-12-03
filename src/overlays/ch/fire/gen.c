@@ -20,6 +20,14 @@ extern void func_800BA3FC(s32, s32);
 extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 extern void func_800BA22C(s32, s32);
 extern s32 D_80801784_chfiregen[];
+extern f32 rand_fBounded(f32, f32);
+
+/* file-local view of the Actor bytes this file needs */
+typedef struct {
+    u8 pad0[0x72];
+    u8 unk72_2 : 6;   /* 0x72 bits 7..2; value 2 -> 0x72 & 0x03 | 0x08 */
+    u8 pad72_0 : 2;
+} ChFireLocal;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
@@ -99,7 +107,26 @@ void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800978_chfiregen.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800A78_chfiregen.s")
+#else
+// NONMATCHING: only register numbers and the order of two independent instructions differ
+void func_80800A78_chfiregen(Actor* arg0) {
+    s32 t;
+
+    arg0->unk64_20 = 0;
+    arg0->scale = 3.0f;
+    arg0->unk50 = -1.0f;
+    *(f32*)((u8*)arg0 + 0x24) = rand_fBounded(0.0f, 0.25f);
+    *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(0.0f, 1.0f);
+    arg0->unk64_19 = rand_percentChance(0.5f);
+    if (flag_getValue(func_80800824_chfiregen(arg0)) != 0) {
+        t = arg0->unk74_7;
+        ((ChFireLocal*)arg0)->unk72_2 = 2;
+        arg0->unk58 = (f32)(t - 0x32);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800B4C_chfiregen.s")
