@@ -1,5 +1,7 @@
 #include "common.h"
 
+void actor_mark_delete(Actor *);
+
 typedef struct {
     s16 unk0;
     u8 pad2[0xE];
@@ -63,7 +65,45 @@ void func_80800214_chjigsawbitcont(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_808002E4_chjigsawbitcont.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+    f32 unk8;
+    u8 padC[4];
+} BitContRangeEntry;
+
+extern BitContRangeEntry D_808009A8_chjigsawbitcont[];
+s32 collectable_isCollected(s32, s32);
+s32 _gccubesearch_entrypoint_9(s32, Prop **, s32);
+void ml_vec3s_to_vec3f(f32 dst[3], s16 src[3]);
+
+void func_808002E4_chjigsawbitcont(Actor *arg0)
+{
+    Prop *props[3];
+    f32 (*mem)[3];
+    s32 n;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->unk74_7 = arg0->unk74_7 - 0x32;
+    if (arg0->unk74_7 != 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (collectable_isCollected(D_808009A8_chjigsawbitcont[arg0->unk74_7].unk0, 1)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    ((BitContMem *)mem)->unk24 = 0;
+    n = _gccubesearch_entrypoint_9(0x312, props, 3);
+    for (i = 0; i < n; i++) {
+        ml_vec3s_to_vec3f(mem[i], props[i]->position);
+    }
+    if (flag_getValue(D_808009B4_chjigsawbitcont[arg0->unk74_7].unk0)) {
+        func_80108B04(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_8080040C_chjigsawbitcont.s")
 
@@ -144,15 +184,6 @@ void func_80800868_chjigsawbitcont(BitContUnk868 *arg0)
     arg0->unk24 = 840.0f;
 }
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    f32 unk4;
-    f32 unk8;
-    u8 padC[4];
-} BitContRangeEntry;
-
-extern BitContRangeEntry D_808009A8_chjigsawbitcont[];
 Actor *func_801084B0(s32, Actor **);
 
 void func_80800890_chjigsawbitcont(Actor *arg0, s32 arg1, s32 arg2)
