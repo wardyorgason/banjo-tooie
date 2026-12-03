@@ -3,6 +3,7 @@
 #include "core2/1E691A0.h"
 void func_801042D8(s16 *);
 #include "core2/1EB3750.h"
+#include "ca/pod.h"
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -28,7 +29,15 @@ u8 func_80800000_chflysaucer(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800424_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808004B0_chflysaucer.s")
+void func_808004B0_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (mem[0x28] != 0) {
+        _capod_entrypoint_3(0);
+        mem[0x28] = 0;
+    }
+}
 
 typedef struct {
     u8 pad[0x434];
