@@ -37,7 +37,33 @@ void _sukickball_entrypoint_13(f32 *, f32 *, f32);
 extern f32 D_808051C0_chstoneballcontrol[];
 extern f32 D_80805210_chstoneballcontrol[];
 
-void func_80800B4C_chstoneballcontrol(Actor *, s32);
+void func_80102424(Actor *, s32);
+s32 func_800D395C();
+void _chintrotext_entrypoint_1(s32, s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+s32 func_800F6438(u32);
+void func_800F4CC0(s32);
+void flag_setValue(GameFlag, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void _subaddiefade_entrypoint_3(Actor*);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA670(void *, s32);
+void func_800BA22C(s32, s32);
+f32 rand_f(void);
+f32 rand_fBounded(f32, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+s32 _sukickball_entrypoint_6(Actor *, s32);
+Actor *_sukickball_entrypoint_8(Actor *, s32);
+void func_80802F14_chstoneballcontrol(Actor *);
+void func_80801944_chstoneballcontrol(Actor *, s32);
+void func_80800DB4_chstoneballcontrol(Actor *, s32);
+void func_80801808_chstoneballcontrol(Actor *, s32, s32);
+void func_80802648_chstoneballcontrol(f32 *);
+extern f32 D_80804FD4_chstoneballcontrol[];
+extern f32 D_80805134_chstoneballcontrol[];
+extern f32 D_80804FE8_chstoneballcontrol[];
+
+void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1);
 s32 func_808026A0_chstoneballcontrol(Actor *);
 void func_8080282C_chstoneballcontrol(Actor *, s32);
 
@@ -92,11 +118,38 @@ s32 func_80800130_chstoneballcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800908_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800B4C_chstoneballcontrol.s")
+void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    s32 state;
+
+    func_80102424(arg0, arg1);
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    switch (state) {
+    case 2:
+        if (arg0->unk64_29 == 0) {
+            break;
+        }
+        *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x28;
+        arg0->unk58 = 0.0f;
+        break;
+    case 8:
+        arg0->unk50 = 0.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800BCC_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800D20_chstoneballcontrol.s")
+void func_80800D20_chstoneballcontrol(Actor *arg0)
+{
+    *(f32 *)((u8 *)arg0 + 0x24) = func_8080009C_chstoneballcontrol(arg0);
+    *(f32 *)((u8 *)arg0 + 0x34) = rand_fBounded(0.9f, 1.1f) * 45.0f;
+    if (rand_f() < 0.5f) {
+        *(f32 *)((u8 *)arg0 + 0x34) = -*(f32 *)((u8 *)arg0 + 0x34);
+    }
+    func_80800B4C_chstoneballcontrol(arg0, 9);
+    arg0->unk64_20 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800DB4_chstoneballcontrol.s")
 
@@ -113,11 +166,41 @@ void func_80800EBC_chstoneballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800F24_chstoneballcontrol.s")
+#else
+// NONMATCHING: temporary register numbers only (t7/t8/t9/t0 vs t8/t9/t0/t1)
+void func_80800F24_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 != 0 || func_800D395C() != 0) {
+        *(u8 *)((u8 *)arg0 + 0x65) |= 8;
+        _chintrotext_entrypoint_1(0x18AF, arg2 + 0xF, 0, 0);
+    } else {
+        *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFF7;
+        _chintrotext_entrypoint_2(1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800F9C_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080120C_chstoneballcontrol.s")
+void func_8080120C_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    if (mem[0x3C] == 0) {
+        return;
+    }
+    flag_setValue(0x65A, 0);
+    if (mem[0x39] == 4) {
+        for (i = 0; i != 8; i++) {
+            if (func_800F6438(i)) {
+                func_800F4CC0(i);
+            }
+        }
+    }
+}
 
 void func_8080128C_chstoneballcontrol(Actor *arg0)
 {
@@ -151,7 +234,15 @@ s32 func_80801320_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801638_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801734_chstoneballcontrol.s")
+void func_80801734_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 0; i < mem[0x3A]; i++) {
+        func_80801808_chstoneballcontrol(arg0, i, arg1);
+    }
+}
 
 void func_808017AC_chstoneballcontrol(Unk80132ED0 *arg0, s32 arg1)
 {
@@ -167,7 +258,27 @@ void func_808017AC_chstoneballcontrol(Unk80132ED0 *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801808_chstoneballcontrol.s")
+void func_80801808_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    u8 *p;
+    u8 *q;
+
+    p = mem;
+    p += arg1;
+    switch (p[0xA]) {
+    case 0:
+        break;
+    case 2:
+        func_80800EBC_chstoneballcontrol((Actor *)arg1, arg2);
+        break;
+    case 1:
+        q = mem;
+        q += arg1 * 4;
+        func_808017AC_chstoneballcontrol(*(Unk80132ED0 **)(q + 0x10), arg2);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801884_chstoneballcontrol.s")
 
@@ -215,9 +326,35 @@ void func_808023AC_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802418_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808024F8_chstoneballcontrol.s")
+void func_808024F8_chstoneballcontrol(Actor *arg0)
+{
+    Actor *a = func_80106790(arg0->unk3C);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802588_chstoneballcontrol.s")
+    if (arg0->unk0->unk24_22 == 0x253) {
+        func_80802648_chstoneballcontrol(arg0->position);
+        func_80802F14_chstoneballcontrol(arg0);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)D_80804FD4_chstoneballcontrol);
+        _subaddiefade_entrypoint_3(arg0);
+        func_80801944_chstoneballcontrol(arg0, 4);
+        func_80800DB4_chstoneballcontrol(a, (s32)arg0->position);
+    }
+}
+
+void func_80802588_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    s32 handle;
+    s32 arg2;
+
+    handle = func_800BABB8(0, arg0->position, NULL, 1.0f, D_80805134_chstoneballcontrol);
+    if (arg1 == 1) {
+        arg2 = 0x679;
+    } else {
+        arg2 = 0x67A;
+    }
+    func_800BA670((void *)handle, arg2);
+    func_800BA22C(handle, 0xA);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)D_80804FE8_chstoneballcontrol);
+}
 
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern s32 D_80805178_chstoneballcontrol[];
@@ -319,7 +456,18 @@ s32 func_808036C0_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808040B8_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080419C_chstoneballcontrol.s")
+void func_8080419C_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *a = func_80106790(arg0->unk3C);
+    Actor *b;
+
+    if (_sukickball_entrypoint_6(a, arg1)) {
+        character_getCoords(arg1, (f32 *)((u8 *)arg0 + 0x18));
+    } else {
+        b = func_80106790(_sukickball_entrypoint_8(a, arg1));
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), b->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804218_chstoneballcontrol.s")
 

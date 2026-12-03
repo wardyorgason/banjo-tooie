@@ -6,6 +6,15 @@ extern f32 D_80117CC0;
 extern f32 D_80117CFC;
 extern f32 D_80117D80;
 
+void func_800950FC(PlayerState *, s32, f32);
+
+typedef struct ba_unknown_20_seq_s {
+    f32 unk0;
+    u8 unk4;
+    u8 pad5[3];
+    f32 unk8;
+} BaUnknown20Seq;
+
 s32 func_800908A0(void) {
     return sizeof(BaUnknown20);
 }
@@ -67,4 +76,32 @@ void func_80090A2C(PlayerState *self) {
     func_800908F0(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A190/func_80090A4C.s")
+void func_80090A4C(PlayerState *self) {
+    f32 delta;
+    BaUnknown20Seq *entry;
+    BaUnknown20Seq *base;
+
+    delta = time_getDelta();
+    while (delta > 0.0f) {
+        self->unk20->unk4 -= delta;
+        if (self->unk20->unk4 > 0.0f) {
+            break;
+        }
+        delta = mlAbsF(self->unk20->unk4);
+        base = (BaUnknown20Seq *)func_800908A8(self->unk20->unk0);
+        entry = (BaUnknown20Seq *)((u8 *)base + self->unk20->unk8 * 12);
+        func_800950FC(self, entry->unk4, entry->unk8);
+        entry++;
+        if (entry->unk4 == 4) {
+            if (entry->unk0 == 0.0f) {
+                func_800908F0(self, 1);
+                return;
+            }
+            entry = (BaUnknown20Seq *)func_800908A8(self->unk20->unk0);
+            self->unk20->unk8 = 0;
+        } else {
+            self->unk20->unk8++;
+        }
+        self->unk20->unk4 = entry->unk0;
+    }
+}
