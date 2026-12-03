@@ -48,6 +48,10 @@ u32 func_8010A698(Actor*);
 s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
 s32 func_8008FB58(f32[3], f32, f32);
 void _chbadshad_entrypoint_2(Actor*, s32, f32, s32);
+s32 timer_reachedZero(f32*);
+void func_8010A800(Actor*, s32);
+s32 actor_enableCollision(Actor*);
+extern s32 D_8080227C_chalienkids;
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -198,7 +202,33 @@ void func_8080184C_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
     _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_8080226C_chalienkids, arg1, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801884_chalienkids.s")
+#else
+// NONMATCHING: register numbers only (byte RMW on 0x65, child pointer)
+void func_80801884_chalienkids(Actor* arg0)
+{
+    void* mem;
+    s32 p;
+    Actor* child;
+
+    if (timer_reachedZero(&arg0->unk58)) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_80102424(arg0, 3);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080227C_chalienkids);
+        *(u8*)((u8*)arg0 + 0x65) |= 1;
+        arg0->unk58 = 2.0f;
+        _subaddiefade_entrypoint_2(arg0);
+        func_8010A800(arg0, 0);
+        p = *(s32*)((u8*)mem + 0x30);
+        if (p != 0) {
+            child = func_80106790((Unk80132ED0*)p);
+            *(u8*)((u8*)child + 0x65) &= 0xFFFE;
+            actor_enableCollision(child);
+        }
+    }
+}
+#endif
 
 void func_8080193C_chalienkids(Actor* arg0)
 {
