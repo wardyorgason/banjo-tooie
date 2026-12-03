@@ -2271,7 +2271,32 @@ void func_80807A70_bsfirstp(PlayerState* self)
     temp->unk0 = -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807AF8_bsfirstp.s")
+#else
+// NONMATCHING: the 0x28(sp) reload is scheduled after the -1 stores instead of before
+void func_80807AF8_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    s32 v = 1;
+
+    if (func_800D3948() != 0) {
+        if (func_800EA068(0x4000) != 0) {
+            v = _gcstatusDll_entrypoint_13(self->unk184);
+        } else {
+            _gcstatusDll_entrypoint_3(self->unk184, 1);
+        }
+    }
+    func_800A34A0(self, v);
+    *(s32*)((u8*)temp + 0x64) = -1;
+    *(s32*)((u8*)temp + 0x68) = -1;
+    *(s32*)((u8*)temp + 0x8) = -1;
+    *(s32*)((u8*)temp + 0x0) = v;
+    func_8009B7C0(self);
+    func_8009FFD8(self, 1, 0, 0, 0x10);
+    bainput_enable(self, 3, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807BB8_bsfirstp.s")
 
