@@ -242,7 +242,17 @@ void func_800B42DC(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B42FC.s")
+Pool *func_800B42FC(s32 arg0, s32 arg1)
+{
+    Pool *p;
+
+    arg1++;
+    p = heap_alloc(arg0 * arg1 + 4);
+    p->size = arg0;
+    p->count = arg1;
+    func_800B39E8(p);
+    return p;
+}
 
 void func_800B4354(s32 arg0)
 {
