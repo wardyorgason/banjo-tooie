@@ -67,7 +67,19 @@ void func_80800378_chsilo(Actor *arg0) {
     func_800903D0((f32 *)((u8 *)arg0 + 0x18));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800398_chsilo.s")
+void func_80800398_chsilo(Actor *arg0, s32 arg1) {
+    if (arg1) {
+        if (!arg0->unk74_29) {
+            func_800F4CEC(character_getActiveIndex(), 0x33);
+            arg0->unk74_29 = 1;
+        }
+    } else {
+        if (arg0->unk74_29) {
+            func_800F4CC0(character_getActiveIndex());
+            arg0->unk74_29 = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800420_chsilo.s")
 
