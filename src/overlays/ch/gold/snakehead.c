@@ -1,7 +1,12 @@
 #include "common.h"
 #include "ch/doormake.h"
+#include "core2/1EB3750.h"
 #include "core2/1EB5E70.h"
+#include "core2/1EDA900.h"
 #include "core2/1EDAEA0.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EE27C0.h"
 
 extern ActorData D_80800508_chgoldsnakehead;
 ActorData* chgoldsnakehead_entrypoint_0()
@@ -29,9 +34,21 @@ void func_808002B4_chgoldsnakehead(Actor* arg0, s32 arg1)
     func_80101870(arg0, (void*)arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800324_chgoldsnakehead.s")
+void func_80800324_chgoldsnakehead(Actor* arg0, s32 arg1)
+{
+    s32 val;
 
-void func_80800324_chgoldsnakehead(Actor*, s32);
+    actor_disableCollision(arg0);
+    func_80101FDC(arg0, 2);
+    func_80102FE8(arg0, 0);
+    func_80103110(arg0, 1);
+    val = flag_getMultipleValue(6, 3) + 1;
+    flag_setMultipleValue(6, val, 3);
+    if (val == 6)
+    {
+        event_sendToActorsOfType(0x10E, 7, 0);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_808003A8_chgoldsnakehead.s")
