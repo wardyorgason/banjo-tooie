@@ -10,13 +10,26 @@ typedef struct {
     /* 0x010 */ u32 unk10[0x200];
 } SuBaddiePalette;
 
-void subaddiepalette_entrypoint_0(Actor *, SuBaddiePalette *, s32);
+void subaddiepalette_entrypoint_0(Actor *, SuBaddiePalette *, u16);
 void subaddiepalette_entrypoint_1(Actor *, SuBaddiePalette *);
 s32 subaddiepalette_entrypoint_2(Actor *, SuBaddiePalette *, u16, f32);
 void subaddiepalette_entrypoint_3(Actor *, SuBaddiePalette *, s32);
 void subaddiepalette_entrypoint_4(Actor *, SuBaddiePalette *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_0.s")
+void *asset_load(s32);
+s32 func_800D6CEC(s32);
+void rare_memcpy(void *, void *, s32);
+void func_801032B0(Actor *, s32, u16);
+
+void subaddiepalette_entrypoint_0(Actor *arg0, SuBaddiePalette *arg1, u16 arg2)
+{
+    rare_memcpy(arg1->unk10, asset_load(arg2), 0x800);
+    func_800D6CEC(arg2);
+    arg1->unk0 = arg2;
+    arg1->unk4 = 0;
+    subaddiepalette_entrypoint_4(arg0, arg1);
+    func_801032B0(arg0, arg0->unk0->unk14, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/palette/subaddiepalette_entrypoint_1.s")
 
