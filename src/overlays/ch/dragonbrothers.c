@@ -13,7 +13,10 @@ void* actor_getAdditionalMem(Actor*, u32);
 s32 func_800F5EF8(s32);
 s32 _ncpod_entrypoint_17(s32, s32);
 void func_808008C8_chdragonbrothers(Actor*);
+extern f32 D_80805A50_chdragonbrothers[];
+extern s32 D_80805488_chdragonbrothers[];
 void func_808012B4_chdragonbrothers(Actor*, s32);
+void func_80101FDC(Actor*, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
 
@@ -202,7 +205,25 @@ ActorData* chdragonbrothers_entrypoint_3()
 void func_80804DB0_chdragonbrothers(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804DB8_chdragonbrothers.s")
+#else
+// NONMATCHING: address materialisation order around the jump-table chain
+void func_80804DB8_chdragonbrothers(Actor* arg0, u32 arg1)
+{
+    s32 state = arg0->unk70_10;
+
+    switch (state) {
+        case 1:
+            break;
+        case 2:
+        case 4:
+            _subaddieaudioquick_entrypoint_2(arg0, D_80805A50_chdragonbrothers, &D_80805488_chdragonbrothers);
+            break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804E1C_chdragonbrothers.s")
 
