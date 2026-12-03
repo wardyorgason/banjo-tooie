@@ -1,4 +1,8 @@
+#define _fxdialog_entrypoint_4 _fxdialog_entrypoint_4_hdr
 #include "sc/infobar.h"
+#undef _fxdialog_entrypoint_4
+
+void _fxdialog_entrypoint_4(GraphicsBuffers *, s32, s32, f32, f32, s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -253,7 +257,35 @@ s32 scinfobar_entrypoint_23(InfoBar *this)
     return this->unk0 == 0x65;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/func_80800608_scinfobar.s")
+typedef struct {
+    s16 unk0;
+    s8 unk2;
+    s8 unk3;
+    s16 unk4;
+    u16 unk6_15 : 1;
+    u16 pad6 : 15;
+    void *unk8;
+} InfoBarDialog;
+
+void func_80800608_scinfobar(GraphicsBuffers *gfx, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    InfoBarDialog *p;
+    s32 res;
+
+    if (arg1 < 0 || arg1 >= 100 || arg1 == 0) {
+        return;
+    }
+    p = &((InfoBarDialog *)D_808008B0_scinfobar)[arg1];
+    if (p->unk4) {
+        _fxdialog_entrypoint_2(p->unk4 / 256.0f);
+    }
+    if (arg5) {
+        res = func_800E8C58(arg5);
+    } else {
+        res = 0;
+    }
+    _fxdialog_entrypoint_4(gfx, p->unk0, res, p->unk2, p->unk3, arg4, p->unk6_15);
+}
 
 void func_808006EC_scinfobar(GraphicsBuffers *gfx, InfoBar *this, s32 arg2, s32 arg3)
 {
