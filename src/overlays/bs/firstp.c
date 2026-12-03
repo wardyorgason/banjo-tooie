@@ -2527,7 +2527,48 @@ void func_808074D0_bsfirstp(PlayerState* arg0)
     func_80807C8C_bsfirstp(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807504_bsfirstp.s")
+#else
+// NONMATCHING: switch value loaded to $v1 instead of $v0 (register choice only)
+void func_80807504_bsfirstp(PlayerState* self)
+{
+	if (func_800A3404(self) != 0) {
+		if (func_800DB9B0() != 0) {
+			self->unk15C.word = 2;
+		} else {
+			self->unk15C.word = 0;
+		}
+	} else {
+		if (bs_getPreviousState(self) == 0xC8) {
+			self->unk15C.word = 3;
+		} else {
+			self->unk15C.word = 1;
+		}
+	}
+	func_808061AC_bsfirstp(self, 0);
+	switch (self->unk15C.word) {
+	case 2:
+		_bsrest_entrypoint_16(self);
+		func_80807BB8_bsfirstp(self);
+		baanim_playForDuration_loop(self, 0x272, 2.0f);
+		func_800936E8(self, 0);
+		func_8009337C(self, 1);
+		break;
+	case 0:
+		_bsrest_entrypoint_16(self);
+		func_80807BB8_bsfirstp(self);
+		baanim_playForDuration_loop(self, 0x272, 2.0f);
+		break;
+	case 1:
+		_bsrest_entrypoint_16(self);
+		func_80807BB8_bsfirstp(self);
+		break;
+	case 3:
+		break;
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080762C_bsfirstp.s")
 
