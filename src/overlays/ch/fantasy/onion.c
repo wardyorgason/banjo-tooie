@@ -95,7 +95,26 @@ void func_808000BC_chfantasyonion(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_80800254_chfantasyonion.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_80800624_chfantasyonion.s")
+#else
+// NONMATCHING: only sp28's stack slot differs (0x28 vs 0x2C; 4-byte hole after it)
+void func_80800624_chfantasyonion(Actor* arg0, void* arg1)
+{
+    f32 sp34[3];
+    f32 sp30;
+    f32 sp28;
+
+    if (func_800E88E4(*(u8*)((u8*)arg0 + 0x1B)) != 0) {
+        sp30 = *(f32*)((u8*)arg0 + 0x28);
+        ml_vec3f_assign_value(sp34, arg0->position[0], sp30, arg0->position[2]);
+        func_800DF830(0);
+        sp28 = ml_map_f(arg0->position[1] - sp30, 1400.0f, 0.0f, 0.25f, 1.0f);
+        func_800DE498(arg1, sp34, D_80800748_chfantasyonion, sp28, 0, asset_load(0x637));
+    }
+    func_80101870(arg0, arg1);
+}
+#endif
 
 void func_808006E0_chfantasyonion(Actor* arg0)
 {
