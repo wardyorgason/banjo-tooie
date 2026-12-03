@@ -35,7 +35,6 @@ ActorData* chlagoonufoint_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080000C_chlagoonufoint.s")
 
-void _susubgame_entrypoint_11(s32);
 void func_808001A0_chlagoonufoint(Actor* arg0)
 {
     ((f32*)&arg0->actorData[4])[-1] = 0.0f;
