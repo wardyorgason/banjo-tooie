@@ -27,7 +27,16 @@ ActorData* chinflatableboss_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080183C_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801904_chinflatableboss.s")
+void *actor_getAdditionalMem(Actor *, u32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+
+void func_80801904_chinflatableboss(Actor *arg0, s32 arg1, f32 *arg2)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(arg2, (f32 *)((arg1 >= 3 && arg1 < 6) ? mem + 0x34 : mem + 0x28));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801958_chinflatableboss.s")
 
