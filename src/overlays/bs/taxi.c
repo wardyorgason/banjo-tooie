@@ -352,7 +352,32 @@ s32 bstaxi_entrypoint_14(s32 arg0)
     return D_808021A8_bstaxi[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_15.s")
+void bstaxi_entrypoint_15(PlayerState* self)
+{
+    AnimCtrl* anim;
+
+    bstaxi_entrypoint_1(self);
+    anim = baanim_getAnimCtrlPtr(self);
+    anctrl_reset(anim);
+    anctrl_setSmoothTransition(anim, 0);
+    anctrl_setIndex(anim, 0x125);
+    anctrl_setStart(anim, 0.1522f);
+    anctrl_setSubrange(anim, 0.0f, 0.3824f);
+    anctrl_setDuration(anim, 1.0f);
+    anctrl_setPlaybackType(anim, 1);
+    anctrl_start(anim);
+    func_8009FFD8(self, 1, 1, 3, 6);
+    if (bastick_distance(self) != 0.0f) {
+        yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+    }
+    baphysics_set_target_yaw(self, yaw_getIdeal(self));
+    func_80800000_bstaxi(self);
+    baphysics_set_horizontal_velocity(self, yaw_getIdeal(self), baphysics_get_target_horizontal_velocity(self));
+    baphysics_set_vertical_velocity(self, 500.0f);
+    baphysics_set_gravity(self, -1900.0f);
+    func_8009D7A4(self, 0.91f, 1.09f);
+    self->unk15C.bytes[0] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_16.s")
 
