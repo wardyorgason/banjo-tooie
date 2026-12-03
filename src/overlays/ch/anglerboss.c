@@ -102,7 +102,73 @@ void func_80800FEC_changlerboss(Actor *arg0, void *arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801070_changlerboss.s")
+#else
+// NONMATCHING: `addu t3,v1,a3` operand order and `a3` spill slot (44 vs 40)
+extern void _subaddiedialog_entrypoint_11(Unk80132ED0 *, s32, s32, f32 *, s32);
+extern void _subaddieaudioquick_entrypoint_2();
+extern void func_808012E0_changlerboss(Actor *, s32);
+extern void func_808027F8_changlerboss(Actor *);
+extern void func_808021E4_changlerboss(Actor *, s32, s32);
+extern s32 func_80801C50_changlerboss(Actor *);
+extern void func_80109FE8(Actor *, s32);
+extern s32 rand_iBounded(s32, s32);
+extern s32 D_80802DAC_changlerboss;
+extern s32 D_80802F70_changlerboss;
+
+void func_80801070_changlerboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 idx;
+    s32 state;
+    s16 tmp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = (*(u32 *)((u8 *)arg0->unk0 + 0x18) << 11) >> 28;
+    if (flag_getValue(0x377) != 0) {
+        if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 0x1A) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, rand_iBounded(0, 3) + 0x103B, 0x144,
+                arg0->position, 0xB4);
+            func_808012E0_changlerboss(arg0, 0x1B);
+        }
+    } else if (*(s16 *)(mem + 0x92) == 0) {
+        state = idx - 1;
+        if ((state >= 0) && (state < 6) && (mem[state + 0x1B] == 0)) {
+            func_808015F4_changlerboss(arg0, state, 2);
+            func_808012E0_changlerboss(arg0, 9);
+            *(f32 *)(mem + 0x24 + state * 4) = 2.0f;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802DAC_changlerboss, state);
+            _subaddieaudioquick_entrypoint_2(arg0, (f32 *)(mem + 0x3C + state * 12),
+                &D_80802F70_changlerboss, state);
+            if (func_80801C50_changlerboss(arg0) == 5) {
+                func_80109FE8(arg0, 0);
+                func_808027F8_changlerboss(arg0);
+                func_808021E4_changlerboss(arg0, 0x1E, 0x30);
+            }
+        }
+    } else if (idx == 8) {
+        *(s16 *)(mem + 0x96) = *(s16 *)(mem + 0x96) - 1;
+        tmp = *(s16 *)(mem + 0x96);
+        if (tmp == 0) {
+            func_80109FE8(arg0, 0);
+            func_808012E0_changlerboss(arg0, 0x18);
+        } else if (tmp == 5) {
+            func_80109FE8(arg0, 0);
+            func_808027F8_changlerboss(arg0);
+            func_808021E4_changlerboss(arg0, 0x1E, 0x30);
+            func_808012E0_changlerboss(arg0, 0x16);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802DAC_changlerboss);
+        } else if (tmp == 3) {
+            func_808012E0_changlerboss(arg0, 0x14);
+            *(s16 *)(mem + 0x94) = 3;
+        } else {
+            func_808012E0_changlerboss(arg0, 0x16);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802DAC_changlerboss);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808012E0_changlerboss.s")
 
