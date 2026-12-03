@@ -123,7 +123,39 @@ void func_800ECEEC(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED064.s")
+#else
+// NONMATCHING: same ops; float regs, loop store order and delay slot differ
+typedef struct {
+    u8 pad00[4];
+    f32 unk4;
+    f32 unk8;
+    u8 pad0C[0x44 - 0xC];
+    f32 unk44;
+    f32 unk48;
+} unkStruct800ED064;
+
+void func_800ED064(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ED064 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 r;
+    s16 val;
+    s16 t;
+
+    r = arg4->unk44 / arg4->unk48;
+    val = (s16)((arg4->unk8 - arg4->unk4) * r + arg4->unk4);
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+
+    if (arg1 < end) {
+        do {
+            t = arg1->unk2;
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
+            arg2->unk2 = t + val;
+        } while (arg1 < end);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED0D4.s")
 
