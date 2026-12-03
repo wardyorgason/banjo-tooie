@@ -98,7 +98,35 @@ void func_80800570_chnewshovel(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800610_chnewshovel.s")
+s32 func_8010C550(Actor *, u32);
+
+s32 func_80800610_chnewshovel(Actor* arg0)
+{
+    s32 temp;
+
+    if (arg0->unk64_29)
+    {
+        return TRUE;
+    }
+    temp = func_8010D290(0x10000);
+    if (temp == -1)
+    {
+        return FALSE;
+    }
+    if (!func_800F6478(temp))
+    {
+        return FALSE;
+    }
+    if (!func_8010C550(arg0, temp))
+    {
+        return FALSE;
+    }
+    if (!_suchase_entrypoint_1(arg0))
+    {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808006B0_chnewshovel.s")
 
