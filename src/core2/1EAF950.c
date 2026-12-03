@@ -64,6 +64,9 @@ typedef struct {
 
 void *func_80105494(Actor *);
 
+s32 func_800D6550(unkD_8012B800 *);
+extern s16 D_8012BE60;
+
 s32 func_800D6254(s32);
 s32 func_800D8070(s32, s32, s32, s32);
 void _glsplinecs_entrypoint_1(void *, s32);
@@ -313,7 +316,27 @@ s32 func_800D6CEC(s32 arg0)
     return 2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6D68.s")
+void func_800D6D68(void)
+{
+    s32 i;
+    s32 count;
+    unkD_8012B800 *p;
+
+    i = 0;
+    count = 0;
+    do {
+        p = &D_8012B800[D_8012BE60];
+        if ((s32)p->id != 0x3FFF && (*(u8 *)((u8 *)p + 0xA) & 0xF) == 0) {
+            func_800D6550(p);
+            count++;
+        }
+        D_8012BE60++;
+        if (D_8012BE60 >= D_8012BE62) {
+            D_8012BE60 = 0;
+        }
+        i++;
+    } while (i < 32 && count < 8);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")
 
