@@ -122,7 +122,25 @@ void func_80800BCC_chtntmineshoot(Actor *arg0)
     p[4] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800BF4_chtntmineshoot.s")
+void func_80800BF4_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    p[1] = arg1;
+    switch (arg1) {
+    case 0:
+        p[4] = 0;
+        break;
+    case 1:
+        p[4] = (rand_i() & 1) ? 1 : 2;
+        *(f32 *)(p + 8) = rand_f();
+        break;
+    case 2:
+        p[4] = 3;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800C90_chtntmineshoot.s")
 
