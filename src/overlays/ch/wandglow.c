@@ -74,7 +74,33 @@ void func_8080011C_chwandglow(Actor* arg0, s32 arg1)
     arg0->unk70_10 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_80800218_chwandglow.s")
+void func_80800218_chwandglow(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 2:
+        ((ChWandGlow*)arg0)->unk2C = ml_map_f(((ChWandGlow*)arg0)->unk28, 0.0f, 0.4f, 1, 0.0f);
+        if (timer_reachedZero(&((ChWandGlow*)arg0)->unk28)) {
+            func_8080011C_chwandglow(arg0, 3);
+        }
+        break;
+    case 3:
+        if (((ChWandGlow*)arg0)->unk38 == 1.0f) {
+            ((ChWandGlow*)arg0)->unk38 = 0.75f;
+        } else {
+            ((ChWandGlow*)arg0)->unk38 = 1.0f;
+        }
+        break;
+    case 4:
+        ((ChWandGlow*)arg0)->unk2C = ml_map_f(((ChWandGlow*)arg0)->unk28, 0.0f, 0.3f, 0.0f, 1);
+        if (timer_reachedZero(&((ChWandGlow*)arg0)->unk28)) {
+            func_8080011C_chwandglow(arg0, 5);
+        }
+        break;
+    case 5:
+        func_800FFA88(arg0->unk0);
+        break;
+    }
+}
 
 extern Actor* func_80108474(u32, f32*, s32);
 
