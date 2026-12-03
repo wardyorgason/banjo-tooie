@@ -7,6 +7,9 @@
 #include "core2/1EE5DF0.h"
 
 void _chdoor_entrypoint_0(Actor*);
+s32 _chdoor_entrypoint_1(Actor*, s32, s32);
+s32 func_800CE95C(s32);
+extern s32 _chwaterfallgrill_entrypoint_0;
 
 void func_80800000_chwaterfallgrill(Actor* arg0)
 {
@@ -26,7 +29,30 @@ void func_80800000_chwaterfallgrill(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waterfall/grill/func_8080008C_chwaterfallgrill.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waterfall/grill/func_808001E0_chwaterfallgrill.s")
+s32 func_808001E0_chwaterfallgrill(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 7:
+        if (flag_getValue(0x503) != 0) {
+            return 0;
+        }
+        if (func_800CEAA8(0) != 0) {
+            func_800CE8D8(0, 35.0f, 0x23);
+            func_800CE928(0, (s32)&_chwaterfallgrill_entrypoint_0, 0);
+        }
+        func_80103110(arg0, 1);
+        break;
+    case 0x9D:
+        func_800CE8D8(0, 35.0f, 0x23);
+        func_800CE928(0, (s32)&_chwaterfallgrill_entrypoint_0, 0);
+        func_800CE88C(0, 1);
+        break;
+    case 0x9E:
+        func_80103110(arg0, 0);
+        break;
+    }
+    return _chdoor_entrypoint_1(arg0, arg1, arg2);
+}
 
 void chwaterfallgrill_entrypoint_0(Actor* arg0, s32 arg1)
 {
