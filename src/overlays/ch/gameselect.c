@@ -524,7 +524,23 @@ void func_80801338_chgameselect(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808014F0_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808015DC_chgameselect.s")
+void func_808015DC_chgameselect(s32 arg0, s32 arg1)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    switch (arg1) {
+    case 1:
+        _subaddiefade_entrypoint_12(actor, 0xFF, 0, 0);
+        break;
+    case 2:
+        _subaddiefade_entrypoint_12(actor, 0, 0xFF, 0);
+        break;
+    default:
+        _subaddiefade_entrypoint_12(actor, 0xFF, 0xFF, 0xFF);
+        break;
+    }
+}
 
 void func_80801658_chgameselect(s32 arg0, s32 arg1)
 {
