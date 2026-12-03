@@ -29,6 +29,72 @@ s32 actor_enableCollision(Actor*);
 s32 _ncpod_entrypoint_16(s32, s32, s32, s32);
 s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
 s32 func_80800438_chdragonbrothers(Actor*);
+f32 time_getDelta(void);
+f32 ml_remainder_f(f32, f32);
+void func_800F5A2C(s32, s32, f32[3]);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_apply_scale(f32[3], f32);
+void func_800A516C(f32[3], f32[3], f32[3]);
+void character_getCoords(s32, f32[3]);
+s32 func_800F1EA4(f32[3], f32*);
+void func_800EEC30(f32[3], f32, f32, f32);
+void func_800A5240(f32*);
+void func_800A526C(f32*);
+void func_800A51C0();
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_800A5144();
+void func_808005A4_chdragonbrothers(f32*, s32);
+void func_808006C8_chdragonbrothers(Actor*);
+extern f32 D_8080557C_chdragonbrothers[];
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32*);
+void func_8010D930(s32, s32, f32*, s32*);
+void _fxegg_entrypoint_0(s32, f32*, f32);
+extern s32 D_80805918_chdragonbrothers[];
+extern s32 D_80805960_chdragonbrothers[];
+extern s32 D_808059A8_chdragonbrothers[];
+extern s32 D_808059D8_chdragonbrothers[];
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 map_getCurrent(void);
+s32 flag_getValue(s32);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void func_80103110(Actor*, u32);
+s32 func_80110024(s32);
+void _ncpod_entrypoint_12(s32, s32);
+void _ncpod_entrypoint_21(s32, s32, s32);
+void _ncpod_entrypoint_25(s32, s32);
+void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
+void _gcdialogcamera_entrypoint_8(void);
+s32 func_8080110C_chdragonbrothers(s32, f32, f32, s32);
+
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} UnkDragonCounter;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0x18];
+    /* 0x18 */ f32 unk18;
+    /* 0x1C */ u8 pad1C[4];
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ f32 unk24[3];
+    /* 0x30 */ f32 unk30[3];
+    /* 0x3C */ f32 unk3C;
+    /* 0x40 */ f32 unk40;
+    /* 0x44 */ f32 unk44;
+    /* 0x48 */ f32 unk48;
+    /* 0x4C */ u8 pad4C[9];
+    /* 0x55 */ u8 unk55;
+    /* 0x56 */ u8 pad56[9];
+    /* 0x5F */ u8 unk5F;
+} UnkDragonMem;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0xA];
+    /* 0xA */ u8 unkA_5 : 5;
+    /* 0xA */ u8 unkA_0 : 3;
+} UnkDragonFlags;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
@@ -74,7 +140,33 @@ s32 func_80800438_chdragonbrothers(Actor* arg0)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808004A4_chdragonbrothers.s")
+void func_808004A4_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    if (arg1 != 0) {
+        func_800F5A2C(*(s32*)(p + 0x20), 5, sp20);
+        ml_vec3f_copy(sp38, sp20);
+        ml_vec3f_apply_scale(sp38, 1.25f);
+        sp38[1] = sp38[1] + 375.0f;
+        func_800A516C(sp2C, sp20, sp38);
+    } else {
+        character_getCoords(*(s32*)(p + 0x20), sp38);
+        func_800F1EA4(sp38, &sp2C[1]);
+        sp2C[2] = 0.0f;
+        sp2C[0] = 0.0f;
+        func_800EEC30(sp38, 0.0f, sp2C[1], 4500.0f);
+        sp2C[1] = -sp2C[1];
+    }
+    func_800A5240(sp38);
+    func_800A526C(sp2C);
+    func_800A51C0();
+    func_800A5240(sp38);
+    func_800A526C(sp2C);
+}
 
 void func_808005A4_chdragonbrothers(f32* arg0, s32 arg1)
 {
@@ -117,9 +209,55 @@ f32 func_8080063C_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808006C8_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808008C8_chdragonbrothers.s")
+#else
+// NONMATCHING: only the temp registers (t9/t0 vs t0/t1) of the final |= 0x20 differ
+void func_808008C8_chdragonbrothers(Actor* arg0)
+{
+    UnkDragonMem* p = actor_getAdditionalMem(arg0, 0);
+    f32 sp28[3];
+    f32 f;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080098C_chdragonbrothers.s")
+    if (arg0->unk74_29) {
+        return;
+    }
+    character_getCoords(p->unk20, sp28);
+    f = func_800F1DF4(D_8080557C_chdragonbrothers, sp28);
+    p->unk40 = f;
+    p->unk3C = f;
+    p->unk44 = 0.0f;
+    p->unk48 = 0.0f;
+    func_808005A4_chdragonbrothers(p->unk24, p->unk55);
+    func_808005A4_chdragonbrothers(p->unk30, p->unk55);
+    _ncpod_entrypoint_16(func_800F5EF8(p->unk20), arg0->unk0, 3, 0x804);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+    func_808006C8_chdragonbrothers(arg0);
+    func_800A5144();
+}
+#endif
+
+void func_8080098C_chdragonbrothers(Actor* arg0, s32 arg1, s32 arg2)
+{
+    UnkDragonMem* p = actor_getAdditionalMem(arg0, 0);
+
+    switch (p->unk5F) {
+        case 0:
+            func_80800438_chdragonbrothers(arg0);
+            _ncpod_entrypoint_16(func_800F5EF8(p->unk20), arg0->unk0, 3, 0);
+            /* fallthrough */
+        case 1:
+            _ncpod_entrypoint_12(func_80110024(func_800F5EF8(p->unk20)), 1);
+            p->unk5F = 2;
+            _gcdialogcamera_entrypoint_6(arg0->unk0);
+            _gcdialogcamera_entrypoint_8();
+            _ncpod_entrypoint_25(func_80110024(func_800F5EF8(p->unk20)), 0);
+            /* fallthrough */
+        case 2:
+            _ncpod_entrypoint_21(func_800F5EF8(p->unk20), arg1, arg2);
+            break;
+    }
+}
 
 void func_80800A80_chdragonbrothers(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
 {
@@ -212,7 +350,36 @@ s32 func_8080110C_chdragonbrothers(s32 arg0, f32 arg1, f32 arg2, s32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808011C0_chdragonbrothers.s")
+f32 func_808011C0_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    UnkDragonMem* p = actor_getAdditionalMem(arg0, 0);
+    f32 base = p->unk18;
+    f32 step = 1.0f;
+    f32 cand = step;
+    f32 b;
+    f32 d;
+    s32 i = 0;
+
+    if (arg1 != 0) {
+        b = base;
+    } else {
+        b = *(f32*)((u8*)arg0 + 0x48);
+    }
+    do {
+        if (arg1 == 0) {
+            d = b + cand;
+            if (func_8080110C_chdragonbrothers(arg0, d, base, arg1)) {
+                return d;
+            }
+        }
+        d = b - cand;
+        if (func_8080110C_chdragonbrothers(arg0, d, base, arg1)) {
+            return d;
+        }
+        cand = cand + step;
+    } while (i == 0);
+    return b;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808012B4_chdragonbrothers.s")
 
@@ -365,7 +532,25 @@ void func_808048A4_chdragonbrothers(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808048AC_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808049D4_chdragonbrothers.s")
+#else
+// NONMATCHING: only $s0/$s1 are swapped for the actor pointer and the position pointer
+void func_808049D4_chdragonbrothers(Actor* arg0)
+{
+    s32 t = arg0->unk79_4;
+    f32* pos = arg0->position;
+
+    if (t == 4) {
+        func_800BABB8(0, pos, NULL, arg0->scale, D_80805918_chdragonbrothers);
+        func_800BABB8(0, pos, NULL, arg0->scale, D_80805960_chdragonbrothers);
+        func_800BABB8(0, pos, NULL, arg0->scale, D_808059A8_chdragonbrothers);
+        func_8010D930(6, -1, pos, D_808059D8_chdragonbrothers);
+    } else {
+        _fxegg_entrypoint_0(t, pos, arg0->scale);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804AA4_chdragonbrothers.s")
 
