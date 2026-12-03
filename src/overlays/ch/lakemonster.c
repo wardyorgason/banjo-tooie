@@ -23,6 +23,7 @@ s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 void func_80801EA8_chlakemonster(Actor* arg0);
 
 extern s32 D_80802044_chlakemonster;
+extern s32 D_80802030_chlakemonster;
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -57,7 +58,21 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800838_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808008E8_chlakemonster.s")
+void func_808008E8_chlakemonster(Actor* arg0)
+{
+    f32* temp_v0;
+
+    temp_v0 = actor_getAdditionalMem(arg0, 0);
+    if (temp_v0[9] <= 0.0f)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_80802030_chlakemonster);
+        temp_v0[9] = 2.5f;
+    }
+    else
+    {
+        temp_v0[9] -= time_getDelta();
+    }
+}
 
 void func_80800968_chlakemonster(Actor* arg0)
 {
