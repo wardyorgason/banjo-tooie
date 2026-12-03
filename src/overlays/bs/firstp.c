@@ -1531,7 +1531,34 @@ void func_80804210_bsfirstp(PlayerState* self)
     func_808090D8_bsfirstp(self);
     func_80807C8C_bsfirstp(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804238_bsfirstp.s")
+void func_80809250_bsfirstp(PlayerState*);
+void func_80809198_bsfirstp(PlayerState*);
+
+void func_80804238_bsfirstp(PlayerState* self)
+{
+    switch (self->unk15C.word) {
+    case 0:
+        if (anctrl_isStopped(baanim_getAnimCtrlPtr(self))) {
+            _batimer_set(self, 0, 3.0f);
+            func_800A38F0(self, 0, 1);
+            self->unk15C.word = 1;
+        }
+        break;
+    case 1:
+        if (_batimer_decrement(self, 0)) {
+            if (func_800D3948()) {
+                event_sendToActorsOfType(0x2C4, 0x71, self->unk184);
+            } else {
+                _basudie_entrypoint_0(self);
+            }
+            self->unk15C.word = 2;
+        }
+        break;
+    }
+    func_80809198_bsfirstp(self);
+    func_80807D48_bsfirstp(self);
+    func_80809250_bsfirstp(self);
+}
 
 s32 bsfirstp_entrypoint_16(s32 arg0)
 {
