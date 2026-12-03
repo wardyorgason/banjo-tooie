@@ -168,7 +168,21 @@ s32 func_808006B4_gczoombox(ZoomboxStruct* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808006E0_gczoombox.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808008F4_gczoombox.s")
+u8 func_800C429C(s32, s32);
+void func_800C34CC(u8, s32);
+
+u8 func_808008F4_gczoombox(ZoomboxStruct* arg0, s32 arg1, s32 arg2)
+{
+    u8 id;
+
+    id = func_800C429C(arg1, arg2);
+    func_800C3418(id, 0);
+    func_800C34CC(id, 0);
+    if (arg0->unk172 == 0x80 || arg0->unk172 == 0xBB) {
+        func_800C32C4(id, 0x40);
+    }
+    return id;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800964_gczoombox.s")
 
