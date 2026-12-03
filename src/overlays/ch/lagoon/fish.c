@@ -4,7 +4,12 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_808001A0_chlagoonfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800240_chlagoonfish.s")
+extern u32* func_80100074(Actor*, u32, u32);
+
+void func_80800240_chlagoonfish(arg0) Actor* arg0;
+{
+    func_80100074(arg0, 0, 0);
+}
 
 void func_80800264_chlagoonfish()
 {
