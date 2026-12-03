@@ -22,11 +22,21 @@ s32 _subaddiefind_entrypoint_7(Actor *, s32, s32);
 s32* _fxgenlist_entrypoint_2(void);
 void func_80800380_chtntdetonator(Actor *);
 void func_808003C0_chtntdetonator(Actor *);
+void func_800E24D8(s32);
+void func_800E2AA4(s32, void *, f32, s32, f32 *, f32 *);
+void func_80800588_chtntdetonator(Actor *);
+void func_8080021C_chtntdetonator(Actor *);
+void func_808002D8_chtntdetonator(Actor *);
 
 typedef struct {
     u8 pad0[0x1C];
     f32 unk1C;
 } DetonatorActor;
+
+typedef struct {
+    u8 pad0[0x7C];
+    u32 unk7C;
+} DetonatorFlags;
 
 ActorData* chtntdetonator_entrypoint_0()
 {
@@ -40,7 +50,35 @@ void func_8080000C_chtntdetonator(Actor *arg0)
     func_8010A63C(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800054_chtntdetonator.s")
+void func_80800054_chtntdetonator(Actor *arg0)
+{
+    Actor *target;
+
+    func_80800588_chtntdetonator(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        func_8080021C_chtntdetonator(arg0);
+        break;
+    case 2:
+        arg0->unk50 += time_getDelta() * 40.0f;
+        if (arg0->unk50 >= 14.0f) {
+            arg0->unk50 = 0.0f;
+        }
+        if (func_80101DDC(arg0)) {
+            func_808002D8_chtntdetonator(arg0);
+            if (arg0->unk3C != NULL) {
+                target = func_80106790(arg0->unk3C);
+            } else {
+                target = NULL;
+            }
+            if (target != NULL) {
+                event_sendToActor(target, 5, 0);
+            }
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800148_chtntdetonator.s")
 
