@@ -14,7 +14,14 @@ ActorData* chcrystalbaddie_entrypoint_0()
 void func_80800384_chcrystalbaddie(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_8080038C_chcrystalbaddie.s")
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+
+void func_8080038C_chcrystalbaddie(Actor* arg0, void* arg1)
+{
+    func_800DF744(3, 1);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_808003C4_chcrystalbaddie.s")
 
