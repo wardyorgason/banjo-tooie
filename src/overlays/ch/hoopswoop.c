@@ -122,7 +122,13 @@ void func_80801494_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801500_chhoopswoop.s")
+s32 func_80801500_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x10CD) {
+        return *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 8) + 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_8080153C_chhoopswoop.s")
 
