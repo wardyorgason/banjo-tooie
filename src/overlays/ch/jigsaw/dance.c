@@ -1,10 +1,64 @@
 #include "common.h"
+#include "core2/anctrl.h"
+#include "core2/1E691A0.h"
+#include "core2/1EA1DA0.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EE5DF0.h"
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/dance/func_80800000_chjigsawdance.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/dance/func_808000AC_chjigsawdance.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/dance/func_808000F0_chjigsawdance.s")
+AnimCtrl *func_8008FD20(void);
+
+void func_808000F0_chjigsawdance(Actor *arg0) {
+    AnimCtrl *sp3C;
+    AnimCtrl *anim;
+    f32 sp2C[3];
+
+    if (arg0->unk6C_0 != 0) {
+        if (func_80101F24(arg0) > 0.85f) {
+            func_800C8B84(arg0->unk6C_0);
+            arg0->unk6C_0 = 0;
+        } else {
+            func_8008FE94(7, sp2C);
+            func_800C8CB8(arg0->unk6C_0, sp2C);
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        func_8010D254(arg0->position);
+        arg0->rotation[1] = func_80090010();
+        sp3C = func_8008FD20();
+        anim = func_80104248(arg0);
+        anctrl_setSmoothTransition(anim, 0);
+        anctrl_setIndex(anim, anctrl_getIndex(sp3C));
+        anctrl_setStart(anim, anctrl_getAnimTimer(sp3C));
+        anctrl_setDuration(anim, 1000.0f);
+        anctrl_start(anim);
+        break;
+    case 3:
+        sp3C = func_8008FD20();
+        anim = func_80104248(arg0);
+        anctrl_setSmoothTransition(anim, 0);
+        anctrl_setStart(anim, anctrl_getAnimTimer(sp3C));
+        anctrl_setDuration(anim, 1000.0f);
+        anctrl_start(anim);
+        break;
+    case 4:
+        func_8010D254(arg0->position);
+        arg0->rotation[1] = func_80090010();
+        sp3C = func_8008FD20();
+        anim = func_80104248(arg0);
+        anctrl_setSmoothTransition(anim, 0);
+        anctrl_setStart(anim, anctrl_getAnimTimer(sp3C));
+        anctrl_setDuration(anim, 1000.0f);
+        anctrl_start(anim);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/dance/chjigsawdance_entrypoint_0.s")
 
