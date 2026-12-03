@@ -68,7 +68,7 @@ void func_808008A0_chdoor(Actor*);
 void func_808009F4_chdoor(Actor*);
 void func_80800B14_chdoor(Actor*, s32);
 void func_80800FC0_chdoor(Actor*, s32);
-s32 func_80801330_chdoor(Actor*, s32);
+void func_80801330_chdoor(Actor*, s32);
 s32 func_808013C0_chdoor(Actor*, s32);
 s32 chdoor_entrypoint_1(Actor*, s32, s32);
 
@@ -139,4 +139,43 @@ void func_8080069C_chdoor(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80801330_chdoor.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808013C0_chdoor.s")
+#else
+// NONMATCHING: same instructions, stack slot offsets differ (arrays 4-8 bytes higher)
+s32 func_808013C0_chdoor(Actor* arg0, s32 arg1)
+{
+    f32 sp58[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+    ChDoorMem* mem;
+    f32 sp2C;
+    f32 sinv;
+    f32 y;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    character_getCoords(arg1, sp58);
+    if (((u32)mem->unk8 >> 26) == 2) {
+        y = (f32)mem->unk12;
+    } else {
+        y = arg0->position[1];
+    }
+    if (mlAbsF(sp58[1] - y) > 100.0f) {
+        return 0;
+    }
+    sp2C = ml_cosf(arg0->rotation[1]) * 100.0f;
+    sinv = ml_sinf() * 100.0f;
+    sp48[0] = arg0->position[0] - sp2C;
+    sp48[2] = arg0->position[2] - sinv;
+    sp3C[0] = arg0->position[0] + sp2C;
+    sp3C[2] = arg0->position[2] + sinv;
+    ml_vec3f_getVecFromYaw(sp30, func_800F5F24(arg1), 200.0f);
+    ml_vec3f_add(sp30, sp58);
+    if (func_800F0AA4(sp48, sp3C, sp58, sp30) == 0) {
+        return 0;
+    }
+    func_808009F4_chdoor(arg0);
+    return 1;
+}
+#endif
