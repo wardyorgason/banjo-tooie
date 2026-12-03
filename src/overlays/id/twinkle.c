@@ -85,7 +85,37 @@ void idtwinkle_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2, Twinkle *arg3)
     arg3->unk24 = arg3->unk24 + 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_2.s")
+#else
+// NONMATCHING: register numbers only (2nd/3rd colour byte in a2, original a3/t0; untried: three separate u8 locals)
+void idtwinkle_entrypoint_2(s32 arg0, Vtx *arg1, Vtx *arg2, s32 arg3, Twinkle *arg4)
+{
+    Vtx *end;
+    f32 t;
+    s32 i;
+    u8 a;
+
+    end = arg1 + arg3;
+    for (; arg1 < end; arg1++, arg2++) {
+        for (i = 0; i < arg4->unk28; i++) {
+            if (arg1->v.ob[0] == arg4->unk2C[i].unk8 && arg1->v.ob[1] == arg4->unk2C[i].unkA &&
+                arg1->v.ob[2] == arg4->unk2C[i].unkC) {
+                break;
+            }
+        }
+        if (i != arg4->unk28) {
+            t = arg4->unk2C[i].unk0;
+            a = arg1->v.cn[0];
+            arg2->v.cn[0] = (0xFF - a) * t + a;
+            a = arg1->v.cn[1];
+            arg2->v.cn[1] = (0xFF - a) * t + a;
+            a = arg1->v.cn[2];
+            arg2->v.cn[2] = (0xFF - a) * t + a;
+        }
+    }
+}
+#endif
 
 void func_80800478_idtwinkle(Twinkle *arg0, s32 arg1, s32 arg2)
 {
