@@ -130,7 +130,7 @@ extern void _glhittableDll_entrypoint_0(void);
 extern s32 _gcstatusDll_entrypoint_11(void);
 extern void _chbounce_entrypoint_0(void);
 extern void _glcutDll_entrypoint_4(void);
-extern void _gccollectDll_entrypoint_5(void);
+extern void _gccollectDll_entrypoint_5(s32);
 extern File* _gsmaker_entrypoint_2(s32);
 extern void _gsmaker_entrypoint_0(File*);
 extern s32 _gsmaker_entrypoint_16(File*, s32);
@@ -138,11 +138,62 @@ extern void _cadbio_entrypoint_0(File*);
 
 /* same-overlay calls */
 extern void gsworldDll_entrypoint_0(GsWorld *);
+extern void gsworldDll_entrypoint_1(GsWorld *);
 extern void func_8080054C_gsworldDll(s32, s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_1.s")
+void gsworldDll_entrypoint_1(GsWorld *arg0) {
+    _gccollectDll_entrypoint_5((s32)arg0);
+    func_800EA148(3);
+    func_800C00E0();
+    _sufade_entrypoint_2();
+    _subaddierouteDll_entrypoint_0();
+    func_800C7500();
+    func_800D8800();
+    func_800D743C();
+    func_800A5CC4();
+    func_800D8898();
+    _glcutDll_entrypoint_5();
+    func_800F732C();
+    func_800B5E04();
+    func_800FA660();
+    _chbounce_entrypoint_1();
+    func_800E1748();
+    func_800A5630();
+    func_800B5AD4();
+    func_800B5824();
+    func_800B5054();
+    func_800B7CC4();
+    _gcgoto_entrypoint_12();
+    func_800BD5DC();
+    func_800CB9AC();
+    func_800C5770();
+    func_800BF420();
+    func_800BFCB4();
+    func_800C90D0();
+    func_800BFF28();
+    _idworldmake_entrypoint_3();
+    func_80100610();
+    func_80100B4C();
+    _sulights_entrypoint_8();
+    func_800C7A60();
+    func_800AB9D0();
+    func_800FFDBC();
+    func_8010D89C();
+    func_800E4CE8();
+    func_800E9774();
+    func_800C6A60();
+    func_800D2E4C();
+    func_800EBC04();
+    _gldialog_entrypoint_3();
+    func_800FF038(arg0->unk2);
+    func_800DBB24();
+    func_800E8B04();
+    func_800D2970();
+    func_800E86DC();
+    func_800BC8A0();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_2.s")
 
