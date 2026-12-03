@@ -30,4 +30,24 @@ void func_8080003C_chfactorygoblin(Actor* arg0, s32 arg1, s32 arg2)
     _sucoaster_entrypoint_21(arg0, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/goblin/func_8080007C_chfactorygoblin.s")
+void func_8080007C_chfactorygoblin(Actor* arg0)
+{
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    s32 count;
+    s32 obj;
+    s32 i;
+
+    count = rand_iBounded(6, 8);
+    ml_vec3f_copy(sp84, arg0->position);
+    ml_translateAngleDist(sp84, arg0->rotation[1], arg0->scale * 200.0f);
+    ml_vec3f_copy(sp78, sp84);
+    sp78[1] -= 5.0f;
+    obj = func_800B53A4(count);
+    for (i = 0; i < count; i++) {
+        ml_vec3f_getVecFromYaw(sp6C, (f32)i * (360.0f / (f32)count), 20.0f);
+        ml_vec3f_add(sp6C, sp84);
+        func_800BABB8(obj, sp6C, sp78, arg0->scale * 0.5f, &D_808002E0_chfactorygoblin);
+    }
+}
