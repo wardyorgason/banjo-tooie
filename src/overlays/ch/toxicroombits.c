@@ -2,7 +2,7 @@
 
 /* prototypes for this unit */
 s32 func_80800000_chtoxicroombits(Actor*, s32, s32);
-s32 func_80800410_chtoxicroombits(void);
+u8 func_80800410_chtoxicroombits(void);
 f32 func_80800458_chtoxicroombits(void);
 void func_808004C8_chtoxicroombits(s32);
 s32 func_808004F0_chtoxicroombits(void);
@@ -118,7 +118,16 @@ ActorData* chtoxicroombits_entrypoint_0()
 {
     return &D_80800FB0_chtoxicroombits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800410_chtoxicroombits.s")
+u8 func_80800410_chtoxicroombits(void) {
+    s32 i;
+
+    if (func_808004F0_chtoxicroombits()) {
+        i = func_808004F0_chtoxicroombits();
+    } else {
+        i = 6;
+    }
+    return D_80801004_chtoxicroombits[-(i * 2)];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800458_chtoxicroombits.s")
 
