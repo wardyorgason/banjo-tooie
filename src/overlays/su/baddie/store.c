@@ -1,4 +1,9 @@
+#define func_8001B7B8 func_8001B7B8_header_proto
 #include "su/baddiestore.h"
+#undef func_8001B7B8
+
+/* The header declares this void; the original adds its result. */
+s32 func_8001B7B8(s16);
 
 extern void* func_8010556C(Actor*);
 extern void func_80106EE0(Actor*);
@@ -55,7 +60,32 @@ void *subaddiestore_entrypoint_0(void *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_1.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800260_subaddiestore.s")
+#else
+// NONMATCHING: original hoists li a1,0x80 above the unk70 test, homes a0 in the last jal delay slot, and uses beqzl with a dead move a0,zero
+s32 func_80800260_subaddiestore(Actor *arg0) {
+    s32 b;
+
+    if (arg0->unk0 == NULL) {
+        return 0;
+    }
+    if (!arg0->unk74_17 || arg0->unk64_17) {
+        return 0;
+    }
+    if (arg0->unk70_17) {
+        b = func_800DB9B0() && _glcutDll_entrypoint_8() != map_getCurrent();
+        if (b) {
+            return 1;
+        }
+        return b;
+    }
+    if (func_80102F74(arg0, 0x80)) {
+        return 2;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800330_subaddiestore.s")
@@ -79,7 +109,52 @@ s32 func_80800330_subaddiestore(Actor *arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808003AC_subaddiestore.s")
+s32 func_808003AC_subaddiestore(s32 *arg0, s32 *arg1) {
+    Actor *a;
+    s32 size;
+    s32 n1;
+    s32 n2;
+    s32 i;
+    s32 iter;
+    s32 j;
+
+    n1 = 0;
+    n2 = 0;
+    size = 4;
+    for (a = actorList_getLast(&iter); a != NULL; a = actorList_getNext(&iter)) {
+        j = 0;
+        switch (func_80800260_subaddiestore(a)) {
+        case 0:
+            break;
+        case 1:
+            size += 0xB0;
+            if ((*(u32 *)((u8 *)a + 0x7C) & 0xFFF) != 0) {
+                size += 0x48;
+            }
+            if (((*(u32 *)((u8 *)a + 0x94) << 2) >> 22) != 0) {
+                size += 0x18;
+            }
+            for (i = 0; i < 3; i++) {
+                if (((s16 *)((u8 *)a + 0x82))[i] != 0) {
+                    j = 1;
+                    size += func_8001B7B8(((s16 *)((u8 *)a + 0x82))[i]);
+                }
+            }
+            if (j) {
+                size += 0xC;
+            }
+            n1++;
+            break;
+        case 2:
+            size += 4;
+            n2++;
+            break;
+        }
+    }
+    *arg0 = n1;
+    *arg1 = n2;
+    return size;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808004FC_subaddiestore.s")
 
