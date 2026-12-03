@@ -14,9 +14,11 @@ s32 func_800D2F20(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3524.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3574.s")
-
 extern u8 D_8011B562[];
+
+s32 func_800D3574(s32 arg0) {
+    return (s32)((f32)(u32)D_8011B562[arg0 * 8] * 0.8f);
+}
 
 u8 func_800D35BC(s32 arg0) {
     return D_8011B562[arg0 * 8];
