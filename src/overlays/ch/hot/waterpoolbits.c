@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ca/pod.h"
+#include "ch/doormake.h"
 #include "ch/switch.h"
 #include "core2/1EB3750.h"
 #include "core2/1EC8070.h"
@@ -42,7 +43,17 @@ void func_80800030_chhotwaterpoolbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800078_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800124_chhotwaterpoolbits.s")
+extern void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+
+void func_80800124_chhotwaterpoolbits(Actor *arg0)
+{
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 300.0f, 0x60, 0x167)) {
+        _chdoormake_entrypoint_5(arg0, 2.0f);
+        _chdoormake_entrypoint_6(arg0, 0.15f);
+        _chdoormake_entrypoint_9(arg0, 0, 0xD, 0x10);
+        _chdoormake_entrypoint_8(arg0, 0xD);
+    }
+}
 
 extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
 
