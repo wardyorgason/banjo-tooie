@@ -345,7 +345,34 @@ void func_80801088_chbanjoctrl(ChBanjoCtrl* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808010FC_chbanjoctrl.s")
+void activePlayer_getCoords(f32*);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+void func_800FC6B0(u32);
+s32 func_800FCCD4(s32);
+void func_800FEC60(u32);
+void func_800FEC1C(f32);
+
+void func_808010FC_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    f32 pos[3];
+    f32 t;
+
+    activePlayer_getCoords(pos);
+    if (arg0->unk8 < pos[1]) {
+        if (!((Actor*)arg0)->unk64_20) {
+            func_800FEC60(3);
+            ((Actor*)arg0)->unk64_20 = 1;
+        }
+        t = ml_map_f(pos[1] - arg0->unk8, 0.0f, 2000.0f, 1.0f, 0.0f);
+        func_800FEC1C(t);
+        if (!func_800FCCD4(0x4A)) {
+            func_800FC6B0(0x4A);
+        }
+        func_800FCAE0(0x4A, (1.0f - t) * 20000.0f, 0x7D0);
+    } else {
+        func_8080102C_chbanjoctrl(arg0);
+    }
+}
 
 void func_808011F4_chbanjoctrl(ChBanjoCtrl* arg0)
 {
