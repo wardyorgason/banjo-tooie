@@ -244,7 +244,24 @@ void func_80113640(f32* arg0, f32* arg1, f32* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113688.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801137E4.s")
+s32 func_801137E4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+    f32 d;
+
+    if (func_800C6A7C(arg1, arg3, sp2C, 0x860020) != 0) {
+        ml_getdiff_vec3f(sp20, arg3, arg2);
+        ml_vec3f_normalizeMagnitude(sp20);
+        d = ml_vec3f_dot_product(sp20, sp2C);
+        if (d < 0.0f) {
+            return 0;
+        }
+        *arg4 = (90.0f - func_80013A7C(d)) + 5.0f;
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_801138A0(u8* arg0)
 {
