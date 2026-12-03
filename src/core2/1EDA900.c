@@ -92,7 +92,29 @@ s32 event_sendToActorsOfType(s32 propId, ActorEventId eventId, s32 arg2)
     return var_s0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDA900/func_80101238.s")
+s32 func_80101238(s32 arg0, s32 arg1)
+{
+    Actor* actorToCheck;
+    s32 LastIndex;
+    s32 temp_v0;
+    s32 var_s0;
+
+    var_s0 = 0;
+    actorToCheck = actorList_getLast(&LastIndex);
+    while (actorToCheck != NULL)
+    {
+        if (!(actorToCheck->unk64_17))
+        {
+            temp_v0 = event_sendToActor(actorToCheck, arg0, arg1);
+            if ((temp_v0 > 0) && (var_s0 == 0))
+            {
+                var_s0 = temp_v0;
+            }
+        }
+        actorToCheck = actorList_getNext(&LastIndex);
+    }
+    return var_s0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDA900/func_801012D0.s")
 

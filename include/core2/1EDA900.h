@@ -24,6 +24,6 @@ s32 func_8010114C(Unk80132ED0*, ActorEventId, s32);
 
 //Send an event to items of type
 s32 event_sendToActorsOfType(s32 propId, ActorEventId eventId, s32);
-void func_80101238(s32, s32);
+s32 func_80101238(s32, s32);
 void func_801013A8(f32*, s32, s32);
 #endif // __CORE2_1EDA900_H__

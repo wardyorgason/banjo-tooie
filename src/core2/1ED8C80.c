@@ -88,7 +88,7 @@ void func_800FF4A4(Actor* arg0)
 }
 
 extern s32 D_80127194;
-void func_80101238(s32, s32);
+s32 func_80101238(s32, s32);
 void func_800EBFF4(Unk80132ED0*);
 
 #ifndef NONMATCHING

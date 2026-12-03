@@ -13,7 +13,7 @@ void func_80101870(Actor*, void*);
 
 void _capod_entrypoint_22(void);
 void _capod_entrypoint_21(s32, s32, s32, s32);
-void func_80101238(s32, s32);
+s32 func_80101238(s32, s32);
 
 void func_80800000_chmusicmenu(Actor* arg0)
 {
