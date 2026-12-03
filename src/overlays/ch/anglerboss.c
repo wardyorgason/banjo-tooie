@@ -65,7 +65,40 @@ void func_808018E8_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801BC8_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801C50_changlerboss.s")
+#else
+// NONMATCHING: sequence/register choice only: original `addu a0,v0,a1` in a delay slot + plain beq, ours addiu a0,v0,2 early + beql
+s32 func_80801C50_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    u8 *p;
+    s32 count;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    if (mem[0x1B] != 2) {
+        count++;
+    }
+    p = mem + 2;
+    if (mem[0x1C] != 2) {
+        count++;
+    }
+    if (p[0x1B] != 2) {
+        count++;
+    }
+    if (p[0x1C] != 2) {
+        count++;
+    }
+    if (p[0x1D] != 2) {
+        count++;
+    }
+    if (p[0x1E] != 2) {
+        count++;
+    }
+    return count;
+}
+#endif
 
 extern s32 func_8001210C(s32);
 extern void func_80108B04(Actor*, u32);
