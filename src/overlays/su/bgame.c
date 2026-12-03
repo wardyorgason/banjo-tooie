@@ -114,7 +114,18 @@ void func_8080078C_susubgame(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_80800814_susubgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_808008DC_susubgame.s")
+#else
+// NONMATCHING: && result kept in a0 instead of t6/t7 (the delay-slot move to v0 is dropped)
+s32 func_808008DC_susubgame(s32 arg0)
+{
+    if (func_800D3948()) {
+        return func_800F6438(arg0) && func_800A9420(arg0);
+    }
+    return character_getActiveIndex() == arg0;
+}
+#endif
 
 void susubgame_entrypoint_12(SubGameState *arg0, f32 *arg1)
 {
