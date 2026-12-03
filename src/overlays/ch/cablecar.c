@@ -35,7 +35,22 @@ ActorData* chcablecar_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800424_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808004EC_chcablecar.s")
+void func_808004EC_chcablecar(Actor* arg0)
+{
+    cablecarMemory* mem;
+    s32 alpha;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unkC < 0.4f) {
+        alpha = 0;
+    } else if (mem->unkC > 0.6f) {
+        alpha = 0xFF;
+    } else {
+        alpha = ml_map_f(mem->unkC, 0.4f, 0.6f, 0.0f, 255.0f);
+    }
+    func_801015D0(arg0);
+    func_800DF6BC(alpha, 0xFF);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800598_chcablecar.s")
