@@ -221,7 +221,46 @@ void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800D40_gcboundDll.s")
+#else
+// NONMATCHING: frame 8 bytes too large (sp-64 vs sp-56), two instruction orders and bnezl vs bnez
+void func_80800D40_gcboundDll(void *arg0v)
+{
+    BoundDll *arg0;
+    u8 *p;
+    u8 *r;
+    s32 n;
+    s32 best;
+
+    arg0 = (BoundDll *)arg0v;
+    n = func_800B4374((void *)arg0->unkE0);
+    if (n != 0) {
+        best = 0;
+        do {
+            p = NULL;
+            r = func_80800CA8_gcboundDll(arg0->unk0, (u8 *)arg0->unk4, n, &best);
+            if (r != NULL) {
+                p = r;
+            }
+            r = func_80800CA8_gcboundDll(arg0->unk8, (u8 *)arg0->unkC, n, &best);
+            if (r != NULL) {
+                p = r;
+            }
+            r = func_80800CA8_gcboundDll(arg0->unk10, (u8 *)arg0->unk14, n, &best);
+            if (r != NULL) {
+                p = r;
+            }
+            if (p != NULL) {
+                func_800B4134((void **)&arg0->unkE0, p + 0x18);
+                n = best + 1;
+            }
+            best = 0;
+        } while (p != NULL);
+    }
+    func_800B4354((void **)&arg0->unkE0);
+}
+#endif
 
 void gcboundDll_entrypoint_8(BoundDll *arg0)
 {
