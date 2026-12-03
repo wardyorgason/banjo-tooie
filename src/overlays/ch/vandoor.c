@@ -63,7 +63,40 @@ void func_8080000C_chvandoor(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800104_chvandoor.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800280_chvandoor.s")
+#else
+// NONMATCHING: actor pointer in a3 (orig) vs a0 (mine); branch-likely differs
+s32 func_80800280_chvandoor(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp1C[3];
+    s32 idx;
+
+    if (arg1 == 7) {
+        idx = (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+        if (arg2 != idx) {
+            return 0;
+        }
+        func_80800388_chvandoor(arg0, 2);
+    } else if (arg1 == 8) {
+        idx = (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+        if (arg2 != idx) {
+            return 0;
+        }
+        func_80800388_chvandoor(arg0, 4);
+    } else if (arg1 == 0x19) {
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 1) {
+            character_getCoords(arg2, sp1C);
+            if (ml_vec3f_distance_sq(sp1C, arg0->position) < 250000.0f) {
+                event_sendToActorsOfType(0x3CC, 7, (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7));
+            }
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800388_chvandoor(Actor* arg0, s32 arg1)
 {
