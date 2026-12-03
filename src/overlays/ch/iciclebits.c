@@ -31,12 +31,19 @@ typedef struct {
     f32 unk34;
 } IcicleActor;
 
+typedef struct {
+    u16 unk0;
+    u16 pad2[4];
+} IcicleProp;
+
 extern IcicleEntry D_808003E8_chiciclebits[];
 extern s32 D_80800430_chiciclebits;
 extern s32 D_80800468_chiciclebits;
 extern s32 D_808004A8_chiciclebits;
 extern s32 D_808004B8_chiciclebits;
 extern s32 D_808004C8_chiciclebits;
+
+extern IcicleProp D_808003F0_chiciclebits[];
 
 void func_8080000C_chiciclebits(Actor*);
 void func_808000D0_chiciclebits(Actor*);
@@ -76,4 +83,43 @@ void func_8080000C_chiciclebits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/iciclebits/func_808000D0_chiciclebits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/iciclebits/func_80800240_chiciclebits.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, register choice, and 1.4f in .rodata (func_808000D0's float still unclaimed)
+s32 func_80800240_chiciclebits(Actor* arg0, s32 arg1, u32 arg2)
+{
+    s32 notFound;
+
+    switch (arg1)
+    {
+    case 0x40:
+        notFound = event_sendToActorsOfType(0x41C, 0x43, 0) == 0;
+        _subaddieaudioquick_entrypoint_2(arg0, NULL, &D_808004B8_chiciclebits);
+        _subaddieaudioquick_entrypoint_2(arg0, NULL, &D_808004C8_chiciclebits);
+        actor_disableCollision(arg0);
+        func_80101FDC(arg0, 2);
+        func_80103110(arg0, 1);
+        func_80018820(0, 3.0f, 0.5f);
+        arg0->unk58 = 1.4f;
+        if (notFound)
+        {
+            _capod_entrypoint_13(arg0->unk0, NULL, 0, 0x11);
+        }
+        return 1;
+    case 0x43:
+        if ((((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) == 1)
+        {
+            return 0;
+        }
+        break;
+    case 0x95:
+        func_80103140(arg0, D_808003F0_chiciclebits[((IcicleActor*)arg0)->unk28].unk0, arg0->unk0->unk16);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
+
