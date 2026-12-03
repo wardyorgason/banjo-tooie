@@ -15,7 +15,9 @@ typedef struct {
     u8 pad76[0x78 - 0x76];
     u32 pad78_26 : 26;
     u32 unk78_5 : 1;
-    u32 pad78_0 : 5;
+    u32 pad78_4 : 1;
+    u32 unk78_3 : 1;
+    u32 pad78_0 : 3;
     u8 unk79;
 } ChHoneyLocal;
 
@@ -49,6 +51,12 @@ f32 rand_fBounded(f32, f32);
 void ml_translateAngleDist_3D(f32 *, f32, f32, f32);
 s32 _subaddieskeleton_entrypoint_0(Actor *, s32, f32 *);
 void _fxtwinkle_entrypoint_0(f32 *);
+void func_8010DD20(Actor *, s32, s32);
+void func_800DF744(s32, s32);
+void func_80109EEC(Actor *, s32);
+void func_80800328_chhoney(Actor *, Actor *);
+void func_80800688_chhoney(Actor *);
+extern s32 D_80127194;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
@@ -124,7 +132,72 @@ void func_80800328_chhoney(Actor *arg0, Actor *arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_8080046C_chhoney.s")
+#else
+// NONMATCHING: instruction scheduling and one spill slot (same calls and constants)
+s32 func_8080046C_chhoney(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 a1;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        *(u8 *)((u8 *)arg0 + 0x79) = *(u8 *)((u8 *)arg0 + 0x79) & 0xFFFC;
+        func_80800328_chhoney(arg0, (Actor *)arg2);
+        return 1;
+    case 0x2E:
+        switch ((s16)arg2)
+        {
+        case 0xCE6:
+            func_808000C4_chhoney(arg0, 2);
+            return 1;
+        case 0xCE7:
+            func_808000C4_chhoney(arg0, 3);
+            return 1;
+        }
+        return 1;
+    case 0x1F:
+        if (((ChHoneyLocal *)arg0)->unk78_3)
+        {
+            a1 = 2;
+        }
+        else
+        {
+            a1 = 3;
+        }
+        func_8010DD20(arg0, a1, arg2);
+        if (arg0->unk0->unk24_22 == 0x55)
+        {
+            return 1;
+        }
+        func_800DF744(3, (*(u8 *)((u8 *)arg0 + 0x79) >> 4) & 0xF);
+        return 1;
+    case 0x95:
+        {
+            u8 f = *(u8 *)((u8 *)arg0 + 0x65) & 0xF7;
+
+            f = (f & 0xEF) | ((1 - ((ChHoneyLocal *)arg0)->unk78_3) << 4);
+            *(u8 *)((u8 *)arg0 + 0x65) = f;
+        }
+        func_80109EEC(arg0, 0x44);
+        if (arg0->unk0->unk24_22 == 0x55 || arg0->unk0->unk24_22 == 0x22B || arg0->unk0->unk24_22 == 0x22C)
+        {
+            if (((ChHoneyLocal *)arg0)->unk78_5)
+            {
+                return 1;
+            }
+            if (++D_80127194 >= 0xB)
+            {
+                func_80800688_chhoney(arg0);
+                return 1;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern s32 D_80127194;
 void func_8010DCB4(s32);
