@@ -13,6 +13,16 @@ s32 func_80101E14(Actor *, f32);
 f32 func_8010CD28(Actor *);
 s32 _subaddiejoy_entrypoint_6(Actor *, s32);
 void func_80801CD0_sucoasterfly(Actor *, s32);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+f32 ml_max_f(f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+f32 func_80107C00(void);
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} FlyActor;
 
 typedef struct {
     s16 unk0;
@@ -24,7 +34,9 @@ typedef struct {
 FlyDataEntry *_sucoasterflydata_entrypoint_1(s32);
 
 typedef struct {
-    u8 pad0[0x11];
+    u8 pad0[0xC];
+    f32 unkC;
+    u8 pad10;
     u8 unk11_4 : 4;
     u8 unk11_0 : 4;
 } FlyMem;
@@ -82,7 +94,15 @@ void func_80800F44_sucoasterfly(Unk80132ED0 *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808014AC_sucoasterfly.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_8080181C_sucoasterfly.s")
+void func_8080181C_sucoasterfly(Actor *arg0)
+{
+    FlyMem *mem;
+    f32 temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    temp = ((mem->unkC < ((FlyActor *)arg0)->unk24) ? ml_max_f(((FlyActor *)arg0)->unk24, 10.0f) : mem->unkC) * 0.1f;
+    ((FlyActor *)arg0)->unk24 = func_800F15F8(((FlyActor *)arg0)->unk24, mem->unkC, func_80107C00() * temp);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808018BC_sucoasterfly.s")
 
@@ -132,7 +152,23 @@ s32 func_80801DD0_sucoasterfly(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801E5C_sucoasterfly.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801FE4_sucoasterfly.s")
+s32 func_80801FE4_sucoasterfly(Actor *arg0, f32 *arg1, f32 arg2, f32 arg3)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_vec3f_copy(sp28, arg0->position);
+    sp34[1] += arg2;
+    sp28[1] += arg3;
+    if (func_800BEF00(sp34, sp28, sp1C, arg0->unk14))
+    {
+        *arg1 = sp28[1];
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80802080_sucoasterfly.s")
 
