@@ -38,6 +38,14 @@ void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 void ml_vec3f_set_length(f32 vec[3], f32 target_length);
 void ml_vec3f_sum(f32 dst[3], f32 a[3], f32 b[3]);
 f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
+void ml_vec3f_apply_scale(f32 vec[3], f32 scale);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+f32 time_getDelta(void);
+void func_801107F0(PlayerState *, f32 *);
+void func_80110770(PlayerState *, f32 *);
+void func_80110A68(PlayerState *, f32 *, f32 *);
+void func_80110790(PlayerState *, f32 *);
+s32 func_80800318_ncbaspline(PlayerState *, f32 *);
 
 s32 ncbaspline_entrypoint_0() 
 {
@@ -117,7 +125,39 @@ f32 func_8080017C_ncbaspline(PlayerState *arg0, void *arg1, f32 *arg2, f32 *arg3
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_80800318_ncbaspline.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_4.s")
+void ncbaspline_entrypoint_4(PlayerState *arg0) {
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 m;
+    f32 sp40[3];
+    f32 sp34[3];
+
+    if (SPLINE(arg0)->unk0 == -1) {
+        return;
+    }
+    if (SPLINE(arg0)->unk2C == 1) {
+        SPLINE(arg0)->unk2C = 2;
+    }
+    func_801107F0(arg0, sp40);
+    if (SPLINE(arg0)->unk28 == -1 || !func_80800318_ncbaspline(arg0, sp40)) {
+        SPLINE(arg0)->unk28 = 0;
+        return;
+    }
+    func_800C7A68(func_80800008_ncbaspline(arg0), SPLINE(arg0)->unk8, sp40);
+    if (SPLINE(arg0)->unk18 < 1.0f) {
+        m = ml_map_f(SPLINE(arg0)->unk18, 0.5f, 1.0f, 0.05f, 0.01f);
+        SPLINE(arg0)->unk18 += 30.0f * time_getDelta() * m;
+        if (SPLINE(arg0)->unk18 < 1.0f) {
+            ml_getdiff_vec3f(sp50, sp40, SPLINE(arg0)->unkC);
+            ml_vec3f_apply_scale(sp50, SPLINE(arg0)->unk18);
+            ml_vec3f_sum(sp40, SPLINE(arg0)->unkC, sp50);
+        }
+    }
+    func_80110770(arg0, sp40);
+    func_80112524(arg0, sp5C);
+    func_80110A68(arg0, sp34, sp5C);
+    func_80110790(arg0, sp34);
+}
 
 void ncbaspline_entrypoint_5(PlayerState *arg0, s32 arg1, s32 arg2) {
     if (SPLINE(arg0)->unk28) {
