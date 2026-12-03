@@ -80,4 +80,30 @@ void vpglow_entrypoint_2(VpGlowData* arg0, VpGlowActor* arg1)
 }
 #endif
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 unkF;
+} VpGlowColor;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/glow/vpglow_entrypoint_3.s")
+#else
+// NONMATCHING: only instruction order (ctc1 $t4 scheduled after sltu instead of before)
+void vpglow_entrypoint_3(f32* arg0, u8* arg1, VpGlowColor* arg2, s32 arg3)
+{
+    VpGlowColor* end;
+    f32 scale;
+
+    end = arg2 + arg3;
+    scale = arg0[0];
+    while (arg2 < end) {
+        arg2->unkC = arg2->unkC * scale;
+        arg2->unkD = arg2->unkD * scale;
+        arg2->unkE = arg2->unkE * scale;
+        arg2++;
+    }
+}
+#endif
