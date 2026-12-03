@@ -1,6 +1,7 @@
 #include "common.h"
 
 s32 _gcnewoption_entrypoint_32();
+s32 func_800903D0(f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
 
@@ -18,7 +19,9 @@ void func_80800210_chsilo(s32 arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808002E8_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800378_chsilo.s")
+void func_80800378_chsilo(Actor *arg0) {
+    func_800903D0((f32 *)((u8 *)arg0 + 0x18));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800398_chsilo.s")
 
