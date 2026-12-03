@@ -180,7 +180,30 @@ void func_80800C4C_chfloaty(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/floaty/func_80800CA0_chfloaty.s")
+void func_80800CA0_chfloaty(Actor* arg0)
+{
+    f32 val;
+
+    val = func_8010C710(arg0);
+    if (val > 250000.0f)
+    {
+        if (arg0->unk64_19)
+        {
+            func_800FCAE0(0x1C, 0, 0x7D0);
+            func_800FCA90(0x1C);
+            arg0->unk64_19 = 0;
+        }
+    }
+    else if (arg0->unk64_19)
+    {
+        func_800FCAE0(0x1C, (s32)ml_map_f(val, 0.0f, 250000.0f, 22000.0f, 0), 0x7D0);
+    }
+    else if (!arg0->unk64_19)
+    {
+        func_800FC618(0x1C, (s32)ml_map_f(val, 0.0f, 250000.0f, 22000.0f, 0.0f));
+        arg0->unk64_19 = 1;
+    }
+}
 
 extern ActorData D_80800EF0_chfloaty;
 ActorData* chfloaty_entrypoint_1()
