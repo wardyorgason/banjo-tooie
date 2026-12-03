@@ -1,6 +1,11 @@
 #include "ch/burgerstand.h"
+#include "core2/1E691A0.h"
 #include "core2/1ED8C80.h"
+#include "su/baddiedialog.h"
 #include "su/expression.h"
+
+extern f32 D_80800E14_chburgerstand[];
+extern f32 D_80800BC0_chburgerstand[];
 
 extern ActorData D_80800C28_chburgerstand;
 ActorData* chburgerstand_entrypoint_0()
@@ -54,7 +59,13 @@ void func_80800720_chburgerstand(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_80800754_chburgerstand.s")
+void func_80800754_chburgerstand(Actor* arg0)
+{
+    if (_subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)D_80800E14_chburgerstand, (s32)D_80800BC0_chburgerstand, 5) != 0)
+    {
+        func_80090734(1, arg0->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808007A0_chburgerstand.s")
 
