@@ -289,7 +289,34 @@ void _gczoombox_entrypoint_23(ZoomboxStruct*, s32);
 void _gczoombox_entrypoint_41(ZoomboxStruct*, f32);
 void _gczoombox_entrypoint_44(ZoomboxStruct*, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
+#else
+// NONMATCHING: $s0/$s1 swapped, spill order and the arg1!=0 test order differ
+void gcnewoption_entrypoint_26(OptionState* arg0, s32 arg1) {
+	s32 i;
+	s32 idx;
+	s32 p;
+	s32 flag;
+
+	if (arg1 != 0) {
+		((u8*)arg0)[0x1D] &= ~0x80;
+	} else {
+		((u8*)arg0)[0x1D] |= 0x80;
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		idx = func_80800000_gcnewoption(arg0, i);
+		p = *(s32*)((u8*)arg0 + 0x3C + idx * 4);
+		if (p != 0) {
+			flag = 0;
+			if (arg1 != 0) {
+				flag = 1;
+			}
+			_gczoombox_entrypoint_44((ZoomboxStruct*)p, flag);
+		}
+	}
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_27.s")
