@@ -1120,7 +1120,29 @@ void func_80804A38_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804A8C_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804AF0_chgameselect.s")
+s32 _gcnewoption_entrypoint_20(OptionState*, s32);
+
+typedef struct {
+    u8 pad0[0x18];
+    s32 unk18;
+} GameSelectOptCount;
+
+void func_808049E8_chgameselect(OptionState*, s32, s32);
+
+void func_80804AF0_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+
+    if (((GameSelectOptCount*)arg0)->unk18 > 0)
+    {
+        temp = _gcnewoption_entrypoint_20(arg1, arg2) - 1;
+        if (temp < 0)
+        {
+            temp = ((GameSelectOptCount*)arg0)->unk18 - 1;
+        }
+        func_808049E8_chgameselect(arg1, arg2, temp);
+    }
+}
 
 s32 func_80804B4C_chgameselect(Actor* arg0)
 {
