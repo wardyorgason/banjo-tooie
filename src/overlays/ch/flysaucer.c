@@ -186,7 +186,17 @@ void func_80802014_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803150_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808031C8_chflysaucer.s")
+void func_808031C8_chflysaucer(Actor *arg0)
+{
+    u8 b;
+
+    b = func_800D731C(arg0->unk0->unk14);
+    if (b != 0) {
+        func_800DBE60(b, 0, 0);
+        func_800DBE60(b, 1, 4);
+        func_800DBE60(b, 2, 8);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803224_chflysaucer.s")
 
