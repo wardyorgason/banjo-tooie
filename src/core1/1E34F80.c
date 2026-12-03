@@ -53,9 +53,104 @@ extern void osInvalDCache(void *addr, s32 len);
 extern void osWritebackDCache(void *addr, s32 len);
 extern u16 D_8003F778[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D6C0.s")
+#else
+// NONMATCHING: frame 0x68 vs 0x58; the tile table address is strength-reduced to a pointer IV (s7 += 952) instead of an element IV plus a spilled col*2
+void func_8001D6C0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+    u16 *dst;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 col;
+    u16 *row;
+    u16 pix;
 
+    arg1 += 2;
+    arg2 += 1;
+    dst = (u16 *)arg0 + (arg2 * 0x850 + arg1 * 5 + 0x260);
+    col = arg3 * 5 - 0xA0;
+    for (i = 0, j = 0; i != 0x850; i += 0x130, j += 0x1DC) {
+        row = &dst[i];
+        osInvalDCache(row, 5);
+        for (k = 0; k != 5; k++) {
+            pix = D_8003F778[j + col + k];
+            if (pix != 0x11) {
+                row[k] = pix;
+            } else {
+                row[k] = func_8001D450(row[k]);
+            }
+        }
+        osWritebackDCache(row, 5);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D800.s")
+#else
+// NONMATCHING: IDO folds each field access into lui + %lo(D_8007D170+off); the original keeps &D_8007D170 in a2 as a base register
+typedef struct {
+    u8 buf[0x1E][0x38];
+    s32 col;
+    s32 row;
+    s32 wrap;
+    s32 top;
+} Console8001D800;
+
+void func_8001D800(u8 arg0) {
+    extern s32 D_8007D170[];
+    Console8001D800 *c = (Console8001D800 *)D_8007D170;
+    s32 ch = arg0;
+
+    while (1) {
+        switch (ch) {
+            case 9:
+                c->col = (c->col + 7) & ~7;
+                if (c->col < 0x38) {
+                    return;
+                }
+                ch = 0xA;
+                continue;
+            case 10:
+                c->col = 0;
+                c->row++;
+                if (c->row >= 0x1E) {
+                    c->row -= 0x1E;
+                    c->wrap = 1;
+                }
+                if (c->wrap) {
+                    c->top--;
+                    if (c->top < 0) {
+                        c->top += 0x1E;
+                    }
+                    bzero(c->buf[c->row], 0x38);
+                }
+                return;
+            case 12:
+                bzero(c, 0x690);
+            case 13:
+                c->col = 0;
+                c->row = 0;
+                c->top = 0;
+                c->wrap = 0;
+                return;
+        }
+        if (ch < 0x20) {
+            return;
+        }
+        if (ch >= 0x7F) {
+            return;
+        }
+        c->buf[c->row][c->col] = ch;
+        c->col++;
+        if (c->col < 0x38) {
+            return;
+        }
+        ch = 0xA;
+    }
+}
+#endif
 
 void func_8001D96C()
 {
@@ -81,7 +176,14 @@ void func_8001D9CC(u16 arg0, u16 arg1) {
     func_8001D9AC(arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DA00.s")
+extern s32 D_8007D810;
+
+s32 func_8001DA00(s32 arg0, s32 arg1) {
+    D_8007D810 = 0;
+    while (arg1--) {
+        func_8001D800(*(u8 *)arg0++);
+    }
+}
 
 void func_8001DA58(void) {
 }
@@ -92,7 +194,7 @@ extern s32 D_8007D170[];
 extern s32 func_80014ED4(void);
 extern void osInvalDCache(void *addr, s32 len);
 extern void osWritebackDCache(void *addr, s32 len);
-extern void func_8001D6C0(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+extern void func_8001D6C0(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DA60.s")
