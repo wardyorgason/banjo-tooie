@@ -67,9 +67,9 @@ void *func_800CB910(void *arg0)
 }
 #endif
 
-void func_800CB948()
+void *func_800CB948(void *arg0)
 {
-    func_800CB910();
+    return func_800CB910(arg0);
 }
 
 void func_800CB968()
@@ -239,7 +239,14 @@ s32 arg1;
     return (u8 *)func_800CB8F0(p) + arg1 * 24;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC684.s")
+void *func_800CC684(arg0, arg1)
+s32 arg0;
+s32 arg1;
+{
+    Unk84a *p = &D_8012AE84[arg0];
+
+    return (u8 *)func_800CB948(p) + arg1 * 24;
+}
 
 s32 func_800CC6CC(s32 arg0)
 {
