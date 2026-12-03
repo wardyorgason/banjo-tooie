@@ -118,7 +118,11 @@ void func_80802500_chdinoboss(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808025E8_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802684_chdinoboss.s")
+void func_80802684_chdinoboss(Actor* arg0) {
+    if (timer_reachedZero(&arg0->unk58) && *(s32*)((u8*)arg0 + 0x28) == 0x1D) {
+        func_80108B04(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808026D0_chdinoboss.s")
 
