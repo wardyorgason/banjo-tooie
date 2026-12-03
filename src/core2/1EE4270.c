@@ -176,7 +176,7 @@ void func_8010C3A8(Actor* arg0, u32 arg1, f32 arg2)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C460.s")
 #else
-// NONMATCHING: clamp is right; only branch form, register choice and delay-slot fill differ
+// NONMATCHING: floor clamp; only branch form (c.lt.s/c.le.s), register choice and order differ
 f32 func_8010C460(Actor* arg0) {
     f32 temp = func_80103F38(arg0, NULL) * 0.666f;
     return (temp < 60.0f) ? 60.0f : temp;
