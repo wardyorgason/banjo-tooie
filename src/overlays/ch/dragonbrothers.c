@@ -53,6 +53,11 @@ extern s32 D_80805918_chdragonbrothers[];
 extern s32 D_80805960_chdragonbrothers[];
 extern s32 D_808059A8_chdragonbrothers[];
 extern s32 D_808059D8_chdragonbrothers[];
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 map_getCurrent(void);
+s32 flag_getValue(s32);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void func_80103110(Actor*, u32);
 
 typedef struct {
     /* 0x0 */ s32 unk0;
