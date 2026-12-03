@@ -176,7 +176,22 @@ void func_800183D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     func_800187B4(arg0, (f32)arg1 / 524288.0f, (f32)arg2 / 524288.0f, (f32)arg3 / 524288.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018444.s")
+void func_80018444(void)
+{
+    f32 dt;
+    s32 i;
+
+    dt = time_getDelta();
+    for (i = 0; i < 4; i++) {
+        if (D_8007B2D0[i].unk0 != 0) {
+            if (D_8007B2D0[i].unkC < D_8007B2D0[i].unk10 + dt) {
+                D_8007B2D0[i].unk10 = D_8007B2D0[i].unkC;
+            } else {
+                D_8007B2D0[i].unk10 += dt;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800184E8.s")
 
