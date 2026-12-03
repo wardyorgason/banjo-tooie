@@ -27,7 +27,7 @@ void func_80800270_chrainbow(Actor*, s32);
 void func_808005E0_chrainbow(f32*, s32);
 void func_80800EB4_chrainbow(Actor*, void*);
 void func_80800CD4_chrainbow(Actor*);
-void func_80800D88_chrainbow(Actor*, s32, s32);
+s32 func_80800D88_chrainbow(Actor*, s32, s32);
 void func_80800440_chrainbow(Actor*);
 void chrainbow_entrypoint_0(Actor*, RainbowCol*, RainbowCol*, s32, Unk80132ED0*);
 void func_8080063C_chrainbow(Actor*, f32, s32);
@@ -172,8 +172,45 @@ void func_80800CD4_chrainbow(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800D88_chrainbow.s")
+s32 func_80800D88_chrainbow(Actor* arg0, s32 event, s32 arg2)
+{
+    Actor* v;
 
+    switch (event) {
+    case 0xB:
+        _capod_entrypoint_14();
+        if (arg2 == 9) {
+            if (flag_getValue(FLAG_1E1_PHYSICAL_CCL_RainbowSpawned)) {
+                func_80800CD4_chrainbow(arg0);
+                return 4;
+            }
+            func_80800270_chrainbow(arg0, 8);
+            return 4;
+        }
+        if (arg2 == 0xC) {
+            func_80800CD4_chrainbow(arg0);
+        }
+        return 4;
+    case 0x4B:
+        if (arg2 == 0xC) {
+            func_80800270_chrainbow(arg0, 2);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            func_80103110(arg0, 1);
+            return 1;
+        }
+        return 0;
+    case 0x4C:
+        func_80800CD4_chrainbow(arg0);
+        return 1;
+    case 0x95:
+        v = _subaddiefind_entrypoint_2(0x2B0, 0);
+        if (v) {
+            arg0->unk3C = v->unk0;
+        }
+        return 1;
+    }
+    return 0;
+}
 void func_80800EB4_chrainbow(Actor* arg0, void* arg1)
 {
     Vec3f v;
