@@ -90,6 +90,59 @@ void func_80800190_changlerbossflare(Actor* arg0)
     actor_mark_delete(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/flare/func_8080021C_changlerbossflare.s")
+#else
+// NONMATCHING: register allocation (s6/s7, f24/f26) and constant CSE/scheduling only
+void func_8080021C_changlerbossflare(Actor* arg0)
+{
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 sp7C[3];
+    f32 f26;
+    f32 f20;
+    s32 s5;
+    s32 i;
 
+    func_800F1A88(arg0->position, sp94);
+    sp94[0] += 90.0f;
+    sp94[2] = 0.0f;
+    if (func_8001210C(1)) {
+        return;
+    }
+    f26 = func_80103EAC(arg0) * 0.35f;
+    s5 = func_800B53A4(4);
+    func_800BA3FC(s5, 0x9E2);
+    f20 = 0.0f;
+    for (i = 0; i < 4; i++) {
+        ml_vec3f_getVecFromYaw(sp7C, *(f32*)((u8*)arg0 + 0x18) + f20, f26);
+        func_800EF5A0(sp7C, sp94, sp7C[0], sp7C[1], sp7C[2]);
+        ml_vec3f_sum(sp88, arg0->position, sp7C);
+        func_800BABB8(s5, sp88, 0, 1.0f, &D_80800550_changlerbossflare);
+        f20 += 90.0f;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/flare/func_808003A4_changlerbossflare.s")
+#else
+// NONMATCHING: frame 64 vs 72 and stack slot offsets; temp spill scheduling
+void func_808003A4_changlerbossflare(Actor* arg0)
+{
+    f32 sp34[3];
+    f32 sp2C[3];
+    f32 mag;
+
+    if (arg0->unk64_20 && func_800F6438(arg0->unk6C_0)) {
+        character_getCoords(arg0->unk6C_0, sp34);
+        if (ml_vec3f_distance_sq(arg0->position, sp34) < 1440000.0f) {
+            arg0->unk64_20 = 0;
+        } else {
+            func_800F18FC(arg0->rotation, sp34, sp2C);
+            mag = ml_vec3f_magnitude(arg0->rotation);
+            func_800EEBF0(arg0->position, sp2C, mag);
+        }
+    }
+}
+#endif
