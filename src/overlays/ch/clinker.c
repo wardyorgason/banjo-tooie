@@ -1,5 +1,42 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ void* unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+} ClinkerMem;
+
+void* actor_getAdditionalMem(Actor*, u32);
+void func_800DF744(s32, s32);
+void func_80101870(Actor*, void*);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void func_80800304_chclinker(Actor*, s32);
+s32 actor_disableCollision(Actor*);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+void func_80101FDC(Actor*, u32);
+void _susubgame_entrypoint_11(s32);
+void func_808005BC_chclinker(void*);
+void func_808000F4_chclinker(Actor*);
+void ml_vec3f_copy(f32*, f32*);
+void ml_translateAngleDist(f32*, f32, f32);
+s32 func_800BEF00(f32*, f32*, f32*, s32);
+void func_80103014(Actor*);
+void _subaddiezone_entrypoint_0(Actor*);
+s32 timer_reachedZero(f32*);
+void collectable_spawnItem(s32, s32, f32*, s32, void*);
+u32 character_getActiveIndex(void);
+void func_800F7F98(u32, s32);
+void _chmrtannoy_entrypoint_0(void);
+void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, s32, f32*, u32);
+s32 func_800D211C(s32);
+s32 func_800D395C();
+u32 collectable_isSpawned(s32, s32);
+void func_80103110(Actor*, u32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800000_chclinker.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800088_chclinker.s")
@@ -21,9 +58,19 @@ ActorData* chclinker_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080045C_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800574_chclinker.s")
+void func_80800574_chclinker(s32 arg0)
+{
+    arg0 = 0;
+    _susubgame_entrypoint_11(arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800598_chclinker.s")
+void func_80800598_chclinker(Actor* arg0)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk18 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808005BC_chclinker.s")
 
