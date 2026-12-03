@@ -47,4 +47,26 @@ void func_80800870_chpowerhut(s32 *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_4.s")
+#else
+// NONMATCHING: ret kept in $v1 and mem in $v0 (original the reverse), so an extra
+// `move v0,v1` and sub.s moved after `move v1,zero`.
+s32 chpowerhut_entrypoint_4(s32 arg0, f32 arg1, f32 *arg2) {
+    s32 ret;
+    void *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ret = 0;
+    if (arg1 < arg2[2] - ((f32 *)mem)[1]) {
+        ret = 1;
+    }
+    if (ret) {
+        ret = 0;
+        if (((f32 *)mem)[2] <= arg1) {
+            ret = 1;
+        }
+    }
+    return ret;
+}
+#endif
