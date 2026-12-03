@@ -39,7 +39,12 @@ ActorData* chmayafarmer_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80801040_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808010DC_chmayafarmer.s")
+extern u32 D_808012E8_chmayafarmer;
+
+void func_808010DC_chmayafarmer(Actor* arg0)
+{
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_808012E8_chmayafarmer);
+}
 
 extern ActorData D_808012FC_chmayafarmer;
 ActorData* chmayafarmer_entrypoint_1()
