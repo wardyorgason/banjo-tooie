@@ -186,7 +186,16 @@ void func_808004A4_chfactorytoxicpools(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/chfactorytoxicpools_entrypoint_3.s")
+void chfactorytoxicpools_entrypoint_3(s32 arg0, ToxicEntry* arg1, ToxicEntry* arg2, s32 arg3)
+{
+    s32 v;
+    ToxicEntry* end;
+
+    v = flag_getValue(0x166) ? -300 : 0;
+    for (end = arg1 + arg3; arg1 < end; arg1++, arg2++) {
+        arg2->unk2 = arg1->unk2 + v;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_8080057C_chfactorytoxicpools.s")
 
