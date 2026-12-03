@@ -30,6 +30,7 @@ typedef struct {
 } MsScore;
 
 extern s32 D_808014B0_sumultiscore[];
+s32 _gcstatusDll_entrypoint_13();
 
 void sumultiscore_entrypoint_9(MsData *arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -188,7 +189,9 @@ typedef struct {
     u16 unk2;
     u8 unk4;
     u8 unk5;
-    u8 pad6[6];
+    u8 pad6[4];
+    s8 unkA;
+    u8 padB;
     s8 unkC;
     s8 unkD;
     u8 padE[2];
@@ -220,4 +223,37 @@ void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_808011E0_sumultiscore.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80801340_sumultiscore.s")
+#else
+// NONMATCHING: float constants resolve to .rodata+92/96/100/104 instead of the R_ labels; lui/lwc1 scheduled after addiu/sb
+void func_80801340_sumultiscore(MsText *arg0, s32 arg1) {
+    switch (_gcstatusDll_entrypoint_13(arg1)) {
+        case 2:
+            arg0->unk2 = 0xBD9;
+            arg0->unkC -= 5;
+            arg0->unk10 = 0.6f;
+            break;
+        case 3:
+            arg0->unk2 = 0xBD0;
+            arg0->unkC -= 5;
+            arg0->unk10 = 0.6f;
+            break;
+        case 4:
+            arg0->unk2 = 0xBAB;
+            arg0->unkC -= 7;
+            arg0->unk10 = 0.7f;
+            break;
+        case 5:
+            arg0->unk2 = 0xBA2;
+            arg0->unkC -= 6;
+            arg0->unk10 = 0.6f;
+            break;
+        default:
+            arg0->unk2 = 0xB50;
+            arg0->unkA += 10;
+            arg0->unk10 = 0.5f;
+            break;
+    }
+}
+#endif
