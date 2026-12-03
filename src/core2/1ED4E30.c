@@ -40,7 +40,7 @@ void func_800FCB9C(s32, s32, s32, f32, s32*);
 void func_800174C0(u8, s32);
 void func_80017244(void);
 void func_80016E7C(void);
-s32 func_800FC3D8(s32, s32, s32, f32);
+s32 func_800FC3D8(s32, s32, s32, s32);
 extern u8 D_80123E40;
 s32 func_800FE7A8(s32);
 void func_800FCB00(s32, s32, s32, s32);
@@ -276,38 +276,7 @@ void func_800FC348(u32 arg0, u32 arg1, u32 arg2) {
     }
 }
 
-#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC3D8.s")
-#else
-// NONMATCHING: scratch registers swapped (v0/v1) and branch-likely vs plain
-s32 func_800FC3D8(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
-    s32 v;
-    s32 ret;
-
-    if (arg3 == 0.0f) {
-        return 0x7FFF;
-    }
-    if (arg2 == -1) {
-        arg2 = func_80017764(arg0);
-    }
-    if (arg1 == arg2) {
-        return 1;
-    }
-    if (arg3 == 0.0f) {
-        ret = arg1 - arg2;
-    } else {
-        v = (s32)((f32)(arg1 - arg2) / (arg3 * 30.0f) + 1.0f);
-        if (v < 0) {
-            v = -v;
-        }
-        if (v == 0) {
-            v = 1;
-        }
-        ret = v;
-    }
-    return ret;
-}
-#endif
 
 s32 func_800FC4B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Struct800FB5F8* p;
