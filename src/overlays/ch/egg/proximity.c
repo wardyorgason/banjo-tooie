@@ -19,6 +19,11 @@ void _sueggmisc_entrypoint_2(s32, s32);
 s32 event_sendToActorsOfType(s32, s32, s32);
 void func_800F7664(u32, s32, s32);
 void actor_mark_delete(Actor*);
+f32 time_getDelta(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void _suegg_entrypoint_20(Actor*, s32*);
+void ml_vec3f_copy(f32*, f32*);
+void _fxegg_entrypoint_5(f32*, f32*, f32);
 
 typedef struct {
     /* 0x00 */ s32 unk0[16];
@@ -67,7 +72,28 @@ void func_80800164_cheggproximity(Actor* arg0)
     arg0->unk79_0 = v;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808001CC_cheggproximity.s")
+#else
+// NONMATCHING: registers f20/f22 swapped, both local arrays 8 bytes higher on the stack, float literal in .rodata instead of R_80800CA0_cheggproximity
+void func_808001CC_cheggproximity(Actor* arg0)
+{
+    f32 pos[3];
+    f32 tmp[3];
+    f32 t;
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32*)(mem + 0x28) -= time_getDelta();
+    t = ml_map_f(*(f32*)(mem + 0x30), 0.0f, 2.0f, 0.0333f, 0.1f);
+    _suegg_entrypoint_20(arg0, (s32*)tmp);
+    while (*(f32*)(mem + 0x28) <= 0.0f) {
+        *(f32*)(mem + 0x28) += t;
+        ml_vec3f_copy(pos, arg0->position);
+        _fxegg_entrypoint_5(arg0->position, tmp, arg0->scale);
+    }
+}
+#endif
 
 void cheggproximity_entrypoint_2(Unk80132ED0* arg0)
 {
