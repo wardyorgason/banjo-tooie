@@ -22,6 +22,7 @@ extern f32 D_8012A9F0[];
 extern f32 D_8012AA04[];
 
 void func_800C5094(s32, f32);
+void func_800C54CC(s32, f32, f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4B90.s")
 
@@ -67,7 +68,15 @@ f32 func_800C5190(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C53EC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C5464.s")
+void func_800C5464(void)
+{
+    s32 i;
+
+    for (i = 0; i < 5; i++)
+    {
+        func_800C54CC(i, 40.0f, 1.0f);
+    }
+}
 
 void func_800C54CC(s32 arg0, f32 arg1, f32 arg2)
 {
