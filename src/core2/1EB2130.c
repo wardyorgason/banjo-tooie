@@ -1,4 +1,6 @@
 #include "core2/1EB2130.h"
+#include "core2/1EC8070.h"
+#include "core1/mlmtx.h"
 
 extern FreeList* D_8012C020;
 extern s16 D_8012C030[];
@@ -39,9 +41,21 @@ void func_800D88C0(void) {
 }
 
 typedef struct {
-    u8 pad0[0x1A];
+    f32 unk0;
+    f32 unk4;
+    f32 unk8[3];
+    s16 unk14[3];
     u8 unk1A;
 } Struct_800D8988;
+
+typedef struct {
+    u8 pad0[0x18];
+    s16 unk18[3];
+} Struct_800D8A44;
+
+typedef struct {
+    s32 pad0[4];
+} Elem_800D8A44;
 
 void *func_800D8988(s16 arg0, s32 arg1);
 
@@ -65,7 +79,46 @@ void *func_800D8988(s16 arg0, s32 arg1) {
     return (u8 *)freelist_at(D_8012C020, arg0) + arg1 * 0x1C;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D89C8.s")
+#else
+// NONMATCHING: registers/stack slots and one .rodata reloc name differ
+s32 func_800D89C8(s16 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, Elem_800D8A44 *arg6, f32 *arg7, f32 *arg8) {
+    Struct_800D8988 *temp;
+    f32 m[3][3];
+    f32 d2[3];
+    f32 d1[3];
+    s16 *ip;
+    f32 *mp;
+    s32 j;
+    Struct_800D8A44 *elem;
+
+    temp = func_800D8988(arg0, arg1);
+    if (temp->unk1A == 0) {
+        return 0;
+    }
+    temp->unk1A = 0;
+    if (ml_vec3f_distance(arg7, temp->unk8) > 0.1f) {
+        return 0;
+    }
+    for (ip = temp->unk14, mp = m[0]; mp != m[3]; mp += 3, ip++) {
+        elem = (Struct_800D8A44 *)(arg6 + *ip);
+        for (j = 0; j < 3; j++) {
+            mp[j] = elem->unk18[j];
+        }
+    }
+    ml_getdiff_vec3f(d1, m[1], m[0]);
+    ml_getdiff_vec3f(d2, m[2], m[0]);
+    ml_vec3f_assign_value(arg8,
+        temp->unk0 * d1[0] + m[0][0] + temp->unk4 * d2[0],
+        temp->unk0 * d1[1] + m[0][1] + temp->unk4 * d2[1],
+        temp->unk0 * d1[2] + m[0][2] + temp->unk4 * d2[2]);
+    func_80019CD4();
+    func_80019750(arg2, arg3, arg4, arg5);
+    func_80019224(arg8, arg8);
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8B80.s")
 
