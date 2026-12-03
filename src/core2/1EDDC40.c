@@ -67,7 +67,15 @@ void func_80104504(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104544.s")
+#else
+// NONMATCHING: result kept in a0 instead of v0 (p in v1), epilogue duplicated into the branch
+s32 func_80104544(Actor* arg0) {
+    MyElement* p = func_801043D8(arg0);
+    return p != NULL && p->unk3 != 0;
+}
+#endif
 
 void func_80104580(Actor* arg0) {
     MyElement* p = func_801043D8(arg0);
@@ -94,13 +102,38 @@ f32 func_8010473C(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801048E4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104958.s")
+typedef struct {
+    s32 unk0;
+    s16 unk4[3][3];
+} Struct_80104958;
+
+void func_80104958(Actor* arg0) {
+    f32 sp34[3][3];
+    s32 i;
+
+    func_800AAD28(sp34[0]);
+    for (i = 0; i < 3; i++) {
+        ml_vec3f_to_vec3s(((Struct_80104958*)arg0)->unk4[i], sp34[i]);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801049B4.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104D80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104E24.s")
+void func_80104E24(s32* arg0, s32* arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (arg0[i] < 0) {
+            arg1[i] = 0;
+        } else if (arg0[i] >= 0x100) {
+            arg1[i] = 0xFF;
+        } else {
+            arg1[i] = arg0[i];
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104E78.s")
 

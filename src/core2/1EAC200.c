@@ -72,11 +72,50 @@ void func_800D2970(void)
     b[0x0] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D298C.s")
+void func_800D298C(void)
+{
+    Struct_8011B530 *p;
+    s32 cur;
+
+    p = D_8011B530;
+    cur = map_getCurrent();
+    D_8012B320.unk1 = D_8012B320.unk0 = 0;
+    D_8012B320.unk4 = D_8012B320.unk18 = 0;
+    for (; p->unk0 != -1; p++)
+    {
+        if (p->unk0 == cur)
+        {
+            if (p->unk2 & 1)
+            {
+                func_800D2910(0, (u8 *)p);
+            }
+            if (p->unk2 & 2)
+            {
+                func_800D2910(1, (u8 *)p);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2A44.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2C54.s")
+#else
+// NONMATCHING: temp register numbers in the colour packing differ by one (maybe `(r & 0xFF) << 24`)
+void func_800D2C54(Gfx **arg0)
+{
+    Gfx *gfx;
+
+    if (D_8012B320.unk1 == 0)
+    {
+        gfx = (*arg0)++;
+        gfx->words.w0 = 0xF8000000;
+        gfx->words.w1 = (D_8012B320.a & 0xFF) | (D_8012B320.r << 24) | ((D_8012B320.g & 0xFF) << 16) | ((D_8012B320.b & 0xFF) << 8);
+        D_8012B320.unk1 = 1;
+    }
+}
+#endif
 
 void func_800D2CC4(void)
 {
@@ -95,7 +134,14 @@ void func_800D2E4C(void)
     D_8012B360.unk4 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2E90.s")
+s32 func_800D2E90(s32 arg0)
+{
+    if (arg0 < 0 || arg0 >= D_8012B360.unk4)
+    {
+        return 0;
+    }
+    return D_8012B360.unk0[arg0] ? 1 : 0;
+}
 
 void func_800D2EE4(void)
 {
