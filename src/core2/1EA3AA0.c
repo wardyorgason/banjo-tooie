@@ -2,7 +2,11 @@
 
 #define FOFF(p, off) (*(f32 *)((u8 *)(p) + (off)))
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA1B0.s")
+void func_800CA1B0(void *arg0)
+{
+    ml_vec3f_assign_value(&FOFF(arg0, 0xF8), -1.0f, 0.0f, 0.0f);
+    func_800EF934(&FOFF(arg0, 0xF8), &FOFF(arg0, 0xF8), FOFF(arg0, 0xE8) * (FOFF(arg0, 0xE4) * 0.5f));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA218.s")
 
