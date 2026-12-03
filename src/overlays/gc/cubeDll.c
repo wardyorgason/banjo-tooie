@@ -134,4 +134,39 @@ void gccubeDll_entrypoint_6(GcCubeDll* arg0)
     func_800CBA44();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubeDll/gccubeDll_entrypoint_7.s")
+#else
+// NONMATCHING: start/end spill at sp+0x34/0x30 vs sp+0x30/0x2C
+typedef struct {
+    u8 pad0[0x10];
+    u32 unk10_21 : 11;
+    u32 pad21 : 21;
+} LocalGcCubeProp;
+
+void func_800BE52C(s16**, s16**);
+Prop* func_800E9D68(s16*);
+u32 func_800E9D90(s16*);
+
+s32 gccubeDll_entrypoint_7(void)
+{
+    s16* start;
+    s16* end;
+    Prop* p;
+    u32 pend;
+    s32 max;
+
+    max = 0;
+    func_800BE52C(&start, &end);
+    for (; start < end; start += 4) {
+        p = func_800E9D68(start);
+        pend = func_800E9D90(start);
+        for (; (u32)p < pend; p++) {
+            if (max < ((LocalGcCubeProp*)p)->unk10_21) {
+                max = ((LocalGcCubeProp*)p)->unk10_21;
+            }
+        }
+    }
+    return max;
+}
+#endif
