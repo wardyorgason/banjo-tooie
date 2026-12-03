@@ -59,6 +59,8 @@ typedef struct {
     f32 unk1C;
     u8 pad20[0x58 - 0x20];
     f32 unk58;
+    u8 pad5C[0x82 - 0x5C];
+    s16 unk82;
 } MagnetActor;
 void func_80801368_chfactorymagnet(MagnetActor* arg0)
 {
@@ -96,7 +98,14 @@ void func_80801368_chfactorymagnet(MagnetActor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801CD8_chfactorymagnet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801E84_chfactorymagnet.s")
+void _sumumbofx_entrypoint_1(void*, s32);
+void func_80801E84_chfactorymagnet(MagnetActor* arg0)
+{
+    if (arg0->unk82 != 0)
+    {
+        _sumumbofx_entrypoint_1(arg0, 0);
+    }
+}
 
 extern ActorData D_80802A04_chfactorymagnet;
 ActorData* chfactorymagnet_entrypoint_1()
