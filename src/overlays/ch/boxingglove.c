@@ -1,4 +1,19 @@
 #include "common.h"
+#include "core2/1E97EF0.h"
+#include "core2/1EC9740.h"
+#include "core2/1EC8070.h"
+#include "su/baddiefind.h"
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} ChBoxingGloveMem;
+
+extern u32 D_80800798_chboxingglove;
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+void func_80800630_chboxingglove(Actor* arg0);
 
 extern ActorData D_80800708_chboxingglove;
 ActorData* chboxingglove_entrypoint_0()
@@ -11,10 +26,6 @@ ActorData* chboxingglove_entrypoint_1()
     return &D_80800750_chboxingglove;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_80800018_chboxingglove.s")
-
-#include "su/baddiefind.h"
-
-void func_80800630_chboxingglove(Actor* arg0);
 
 void func_80800168_chboxingglove(Actor* arg0)
 {
@@ -33,8 +44,6 @@ void func_80800168_chboxingglove(Actor* arg0)
 #include "core2/1EB2840.h"
 #include "core2/1ECA640.h"
 #include "su/baddieaudioloop.h"
-
-extern u32 D_80800798_chboxingglove;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808001CC_chboxingglove.s")
@@ -90,18 +99,36 @@ s32 func_808004F8_chboxingglove(Actor* arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_80800544_chboxingglove.s")
+#else
+// NONMATCHING: frame 16 bytes too small; local array stack slots and the loop ret are register-only diffs
+s32 func_80800544_chboxingglove(Actor* arg0, f32* arg1)
+{
+    ChBoxingGloveMem* mem = actor_getAdditionalMem(arg0, 0);
+    s32 off;
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    s32 ret;
 
-#include "core2/1EC8070.h"
-
-typedef struct {
-    f32 unk0;
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
-} ChBoxingGloveMem;
-
-extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+    for (off = 0; off != 0x40; off += 0x10) {
+        if (func_800F0064(arg1, mem->unkC, &mem->unk0)) {
+            return 0;
+        }
+        mem++;
+    }
+    ml_vec3f_copy(sp5C, arg1);
+    ml_vec3f_copy(sp50, arg1);
+    sp5C[1] = *(f32*)((u8*)arg0 + 0x28) + 200.0f;
+    sp50[1] = *(f32*)((u8*)arg0 + 0x28) - 50.0f;
+    ret = 0;
+    if (func_800BEF00(sp5C, sp50, sp44, *(s32*)((u8*)arg0 + 0x14)) != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_80800630_chboxingglove.s")
