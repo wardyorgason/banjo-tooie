@@ -77,4 +77,21 @@ void func_8010DF3C(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE73D0/func_8010DF98.s")
+void func_8010DF98(void)
+{
+    s32 i;
+    Struct_80136D88 *p;
+
+    for (i = 0; i < 0xB; i++) {
+        p = func_80104148(i);
+        if ((p->unk4 != 0) || (p->unk2 != 0) || (p->unk8 != 0)) {
+            p->unk4 = 0;
+            p->unk2 = 0;
+            p->unk8 = 0;
+        }
+        if (p->unk0 != 0) {
+            func_800ADFE0(p->unk0);
+            p->unk0 = 0;
+        }
+    }
+}
