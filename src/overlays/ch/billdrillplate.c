@@ -1,5 +1,17 @@
 #include "common.h"
 
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u8 pad4[8];
+    u16 unkC;
+    u8 padE[5];
+    u8 unk13;
+} PlateEntry;
+
+PlateEntry* func_80800FCC_chbilldrillplate(void);
+PlateEntry* func_80801020_chbilldrillplate(void);
+
 extern ActorData D_808010DC_chbilldrillplate;
 ActorData* chbilldrillplate_entrypoint_0()
 {
@@ -29,7 +41,11 @@ ActorData* chbilldrillplate_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800738_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800924_chbilldrillplate.s")
+void func_80800924_chbilldrillplate(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, func_80801020_chbilldrillplate()->unk13 ? 0 : *(s32*)((u8*)arg0 + 0x2C));
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800978_chbilldrillplate.s")
 
@@ -37,16 +53,6 @@ ActorData* chbilldrillplate_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800C98_chbilldrillplate.s")
 
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-    u8 pad4[8];
-    u16 unkC;
-    u8 padE[5];
-    u8 unk13;
-} PlateEntry;
-
-PlateEntry* func_80800FCC_chbilldrillplate(void);
 void actor_mark_delete(Actor*);
 
 void func_80800D5C_chbilldrillplate(Actor* arg0)
