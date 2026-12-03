@@ -125,7 +125,23 @@ void func_80800440_chtntmineshoot(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800830_chtntmineshoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800A1C_chtntmineshoot.s")
+#else
+// NONMATCHING: result of the first func_8010B990 stays in $v0 instead of $v1
+s32 func_80800A1C_chtntmineshoot(Actor *arg0)
+{
+    s32 r;
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    arg0->unk54 = ml_normalizeAngle_f(func_8010CD28(arg0) + 180.0f);
+    _subaddierouteDll_entrypoint_7(arg0, p + 0x18, arg0->rotation[1], arg0->unk54, 200.0f, 0x4000);
+    func_80102BF8(arg0, 0.1f, 4.0f, 100.0f);
+    r = func_8010B990(arg0, 0x325);
+    return r | func_8010B990(arg0, 0x4004);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800AD0_chtntmineshoot.s")
 
