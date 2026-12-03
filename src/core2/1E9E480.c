@@ -35,6 +35,8 @@ f32 func_80013B7C(f32, f32);
 void func_800A8A44(s32, s32*, s32*, s32*, s32*);
 void func_800A8A04(s32, s32*, s32*, s32*, s32*);
 void func_800A8A88(s32, f32);
+void func_80015B34(s32, s32, s32, s32, s32);
+void func_80015CE8(s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4B90.s")
@@ -123,7 +125,27 @@ void func_800C51A4(s32 arg0, f32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C524C.s")
+#else
+// NONMATCHING: frame 8 bytes too small, out-param/spill slot offsets shifted
+void func_800C524C(s32 arg0, s32 arg1)
+{
+    s32 sp44;
+    s32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    s32 a;
+    f32* b;
+
+    a = func_800A89A0(arg0);
+    b = func_800A8984(arg0);
+    func_800A8A44(arg0, &sp44, &sp40, &sp3C, &sp38);
+    func_80015B34(a, sp44, sp40 + arg1, sp3C, sp38 - 2 * arg1);
+    func_80015CE8(a, (s32)b);
+    func_800C5148(arg0, D_8012A9F0[arg0]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C52F4.s")
 
