@@ -23,7 +23,7 @@ typedef struct {
     Vector* unk0;
     s16 unk4;
     s16 unk6;
-    f32 unk8;
+    s32 unk8;
     u8 unkC;
     u8 unkD;
     u8 unkE;
@@ -33,9 +33,46 @@ typedef struct {
     u8 unk12;
     u8 unk13;
     s16 unk14;
+    u8 pad16[2];
     f32 unk18;
+    u8 unk1C;
+    u8 unk1D;
+    u8 unk1E;
+    u8 unk1F;
+    u8 unk20;
+    u8 unk21;
+    s16 unk22;
+    u8 unk24;
+    u8 unk25;
+    u8 unk26;
+    u8 unk27;
+    s16 unk28;
+    s16 unk2A;
 } UNK80128180;
 extern UNK80128180 D_80128180;
+
+/* prototypes for this file's not-yet-decompiled functions */
+void func_800B5C7C(s32);
+s32 func_800B5E74(s32);
+s32 func_800B5FE4(u8, f32*, s32, s32);
+void func_800B60C0(GraphicsBuffers*, void*, void*, f32);
+void func_800B7174(UNKTEXTSTRUCT*);
+void func_800B71F4(GraphicsBuffers*, UNKTEXTSTRUCT*);
+void func_800B7A98(void);
+
+/* prototypes for the functions and data this file calls */
+extern u8 D_801281B0[];
+s32 func_800D35D0(s32, s32);
+s32 func_800D3574(s32);
+u8 func_800D35BC(s32);
+void func_800E76A4(Gfx**, s32);
+void func_800E7778(Gfx**, u32);
+void func_800E7828(Gfx**, u8*);
+void func_800E78C8(Gfx**, u32);
+void func_800E7928(Gfx**, u32);
+void func_800E7988(Gfx**, u32);
+void func_800E7A2C(Gfx**);
+void func_800F2EBC(u8*, u8*);
 
 extern s32 D_80127128;
 extern s32 D_801282B0[2];
@@ -91,7 +128,13 @@ void func_800B5DF4(void) {
 void func_800B5DFC(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5E04.s")
+void func_800B5E04(void)
+{
+    if (D_80128180.unk0 != NULL) {
+        vector_free(D_80128180.unk0);
+        D_80128180.unk0 = NULL;
+    }
+}
 
 void func_800B5E3C(void) {
     if (D_80128180.unk0 != 0) {
