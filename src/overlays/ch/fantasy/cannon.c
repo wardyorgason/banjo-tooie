@@ -123,7 +123,45 @@ void func_808008B0_chfantasycannon(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_808009B8_chfantasycannon.s")
+#else
+// NONMATCHING: only stack slots differ; local block sits 4 bytes high (mem at sp+0x78 vs sp+0x74)
+extern f32 rand_f(void);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern void func_800EEC30(f32[3], f32, f32, f32);
+extern void ml_vec3f_sum(f32[3], f32[3], f32[3]);
+extern s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+extern void ml_vec3f_apply_scale(f32[3], f32);
+
+void func_808009B8_chfantasycannon(Actor* arg0)
+{
+    f32 sp88[3];
+    f32 sp7C[3];
+    f32 angle;
+    u8* mem;
+    u8* memP;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    angle = func_800F1DF4(arg0->position, (f32*)arg0->actorData) - 180.0f;
+    memP = mem + 0x18;
+    for (i = 5; i >= 0; i++) {
+        func_800EEC30(sp88, rand_f() * 10.0f + 25.0f, (f32)(i * 12) + angle, 2000.0f);
+        ml_vec3f_sum((f32*)memP, (f32*)arg0->actorData, sp88);
+        if (!func_800BEF00(arg0->position, (f32*)memP, sp7C, 0)) {
+            break;
+        }
+        func_800EEC30(sp88, rand_f() * 10.0f + 25.0f, (f32)(i * -12) + angle, 2000.0f);
+        ml_vec3f_sum((f32*)memP, (f32*)arg0->actorData, sp88);
+        if (!func_800BEF00(arg0->position, (f32*)memP, sp7C, 0)) {
+            break;
+        }
+    }
+    ml_vec3f_sum((f32*)mem, (f32*)memP, arg0->position);
+    ml_vec3f_apply_scale((f32*)mem, 0.5f);
+}
+#endif
 
 extern ActorData D_80800D30_chfantasycannon;
 ActorData* chfantasycannon_entrypoint_0()
