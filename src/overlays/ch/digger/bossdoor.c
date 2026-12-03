@@ -21,6 +21,17 @@ void func_808002A8_chdiggerbossdoor(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808002E8_chdiggerbossdoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_80800370_chdiggerbossdoor.s")
+extern s32 _chdiggerbossdoor_entrypoint_1;
+extern s32 func_800BEA88(s32);
+extern void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
+
+void func_80800370_chdiggerbossdoor(Actor *arg0)
+{
+    s32 temp_v0 = func_800BEA88(0);
+
+    if (temp_v0 != 0) {
+        _glid_entrypoint_0(temp_v0, 1, &_chdiggerbossdoor_entrypoint_1, arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/chdiggerbossdoor_entrypoint_1.s")
