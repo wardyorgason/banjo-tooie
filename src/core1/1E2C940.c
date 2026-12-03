@@ -217,4 +217,13 @@ void func_80015CE8(s32 arg0, s32 arg1) {
     func_800CA510((void *)arg1, func_80015D14(arg0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015D14.s")
+extern f32 D_80041710;
+
+f32 func_80015D14(s32 arg0) {
+    f32 r = *(s16 *)(arg0 + 8) / (f32)*(s16 *)(arg0 + 0xA);
+
+    if (widescreen_enabled) {
+        r *= D_80041710;
+    }
+    return r;
+}
