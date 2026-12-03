@@ -25,9 +25,13 @@ typedef struct {
 
 extern Unk84a *D_8012AE84;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB890.s")
+extern void *D_8012AF60;
+extern void *func_800B42A0(void *arg0, s16 *arg1);
 
-extern void *func_800CB890();
+void *func_800CB890(void *arg0)
+{
+    return func_800B42A0(D_8012AF60, (s16 *)((u8 *)arg0 + 0x18));
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CB8BC.s")
