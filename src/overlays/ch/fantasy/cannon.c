@@ -75,7 +75,21 @@ void func_80800BA4_chfantasycannon(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800BDC_chfantasycannon.s")
+void func_80800BDC_chfantasycannon(Actor* arg0)
+{
+    u32 ret;
+
+    ret = _plsu_entrypoint_3(arg0->unk0);
+    if (ret == 0) {
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            if (!arg0->unk64_20) {
+                func_800C3F48(0x731C5699);
+                arg0->unk58 = 0.5f;
+            }
+        }
+    }
+    arg0->unk64_20 = (ret < 1);
+}
 
 extern ActorData D_80800D78_chfantasycannon;
 ActorData* chfantasycannon_entrypoint_1()
