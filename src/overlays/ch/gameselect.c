@@ -66,6 +66,9 @@ void func_808040DC_chgameselect();
 void func_808036D8_chgameselect();
 void func_80803C80_chgameselect();
 s32 func_80803E40_chgameselect();
+void func_80802640_chgameselect(s32, s32, s32);
+void func_80804C30_chgameselect(Actor*, s32);
+void _glglobalsettings_entrypoint_2();
 
 ActorData* chgameselect_entrypoint_0(void)
 {
@@ -520,7 +523,12 @@ s32 func_80802C48_chgameselect(Unk80132ED0* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802CC0_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802D04_chgameselect.s")
+void func_80802D04_chgameselect(Unk80132ED0* arg0, s32 arg1)
+{
+    Actor* actor = func_80106790(arg0);
+
+    actor->unk64_20 = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802D40_chgameselect.s")
 
@@ -698,7 +706,12 @@ void func_80803CE0_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080462C_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804694_chgameselect.s")
+void func_80804694_chgameselect(Actor* arg0)
+{
+    func_80801658_chgameselect(arg0->actorData[4], 0);
+    func_80802BE8_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+    _glglobalsettings_entrypoint_2();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808046D0_chgameselect.s")
 
@@ -729,7 +742,14 @@ void func_80804B90_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804BB4_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804BF4_chgameselect.s")
+void func_80804BF4_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg2 < 3) {
+        func_80800478_chgameselect(arg0, 1);
+    } else {
+        func_80804C30_chgameselect(arg0, arg0->actorData[0]);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804C30_chgameselect.s")
 
@@ -823,7 +843,11 @@ void func_80806800_chgameselect(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806834_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808068AC_chgameselect.s")
+void func_808068AC_chgameselect(Actor* arg0, s32 arg1)
+{
+    func_80802BE8_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+    func_80802640_chgameselect(arg0->actorData[3], 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808068E8_chgameselect.s")
 
