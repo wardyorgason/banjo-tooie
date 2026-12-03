@@ -183,7 +183,20 @@ void func_80015860(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015878.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800158E4.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Unk12;
+
+extern Unk12 D_80079718[];
+
+extern s8 D_80079710[];
+
+void func_800158E4(Unk12 *arg0) {
+    func_80015860(arg0->unk0);
+    D_80079710[arg0 - D_80079718] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001592C.s")
 
