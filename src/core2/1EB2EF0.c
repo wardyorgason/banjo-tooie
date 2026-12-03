@@ -12,7 +12,14 @@ void func_800D9600(f32 dst[4], f32 src[4]) {
     dst[3] = src[3];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D9624.s")
+void func_800D9624(f32 dst[4], f32 src[4]) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        dst[i] = -src[i];
+    }
+    dst[3] = src[3];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D965C.s")
 
