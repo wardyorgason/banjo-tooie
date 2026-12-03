@@ -11,10 +11,28 @@ extern OSMesgQueue D_80078FD0;
 extern OSMesgQueue D_80079030;
 extern volatile s32 D_80079138;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014E10.s")
+extern void *heap_alloc_sided(s32, s32);
+extern s32 D_80078F70[];
+
+s32 func_80014E10(s32 arg0, s32 arg1) {
+    s32 alloc;
+    s32 ret;
+
+    alloc = (s32)heap_alloc_sided(arg1 + 0x40, 1);
+    D_80078F70[arg0] = alloc;
+    ret = alloc;
+    if (alloc & 0x3F) {
+        do {
+            ret++;
+        } while (ret & 0x3F);
+    }
+    return ret;
+}
 
 extern s32 D_80078F80;
 extern s32 D_80078F84;
+
+s32 func_80014F38(void);
 
 void func_80014E6C(void) {
     D_80078F80 = func_80014E10(0, 0x21D80);
@@ -28,9 +46,17 @@ u32 func_80014EC8() {
     return FRAMEBUFFER_SIZE_BYTES;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014ED4.s")
+s32 func_80014ED4(void) {
+    return (&D_80078F80)[func_80014F38()];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014F00.s")
+extern s16 D_80078F62;
+
+s16 func_80014F58(void);
+
+s32 func_80014F00(void) {
+    return (&D_80078F80)[func_80014F58() ^ D_80078F62];
+}
 
 extern s16 D_80078F60;
 
@@ -96,7 +122,10 @@ void func_80015410()
     func_800151BC(0x1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015430.s")
+void func_80015430(s32 arg0) {
+    D_80078F60 = arg0;
+    osViSwapBuffer((&D_80078F80)[D_80078F60]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001546C.s")
 
@@ -104,7 +133,25 @@ void func_8001559C(s32 arg0) {
     osViBlack(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800155BC.s")
+void func_800155BC(void) {
+    void *p;
+
+    p = (void *)D_80078F80;
+    if (p) {
+        aligned8_memset(p, 0x10001, 0x21D80);
+        osWritebackDCache((void *)D_80078F80, 0x21D80);
+    }
+    p = (void *)D_80078F84;
+    if (p) {
+        aligned8_memset(p, 0x10001, 0x21D80);
+        osWritebackDCache((void *)D_80078F84, 0x21D80);
+    }
+    p = (void *)D_80078F88;
+    if (p) {
+        aligned8_memset(p, 0x10001, 0x10EC0);
+        osWritebackDCache((void *)D_80078F88, 0x10EC0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015670.s")
 
@@ -130,9 +177,37 @@ void set_widescreen(s32 enabled) {
     widescreen_enabled = enabled;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800157EC.s")
+typedef struct {
+    u32 w0;
+    u32 w1;
+    u32 w2;
+    u32 w3;
+} Unk16;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015828.s")
+extern Unk16 D_800797B8[];
+
+void func_800157EC(s32 *arg0, Gfx **arg1) {
+    Gfx *gfx;
+
+    gfx = *arg1;
+    (*arg1)++;
+    gfx->words.w0 = 0xDC080008;
+    gfx->words.w1 = 0x80000000 + (s32)(&D_800797B8[*arg0]);
+}
+
+extern s16 D_80079778[];
+
+s32 func_80015828(void) {
+    s32 i;
+
+    for (i = 0; i < 0x20; i++) {
+        if (D_80079778[i] == 0) {
+            break;
+        }
+    }
+    D_80079778[i] = -1;
+    return i;
+}
 
 extern s16 D_80079778[];
 
@@ -142,7 +217,20 @@ void func_80015860(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015878.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800158E4.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} Unk12;
+
+extern Unk12 D_80079718[];
+
+extern s8 D_80079710[];
+
+void func_800158E4(Unk12 *arg0) {
+    func_80015860(arg0->unk0);
+    D_80079710[arg0 - D_80079718] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001592C.s")
 
@@ -157,6 +245,19 @@ void func_80015CC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32 *)arg4 = *(s16 *)(arg0 + 0xA);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015CE8.s")
+extern void func_800CA510(void *, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015D14.s")
+void func_80015CE8(s32 arg0, s32 arg1) {
+    func_800CA510((void *)arg1, func_80015D14(arg0));
+}
+
+extern f32 D_80041710;
+
+f32 func_80015D14(s32 arg0) {
+    f32 r = *(s16 *)(arg0 + 8) / (f32)*(s16 *)(arg0 + 0xA);
+
+    if (widescreen_enabled) {
+        r *= D_80041710;
+    }
+    return r;
+}
