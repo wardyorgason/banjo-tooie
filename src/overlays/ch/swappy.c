@@ -1,6 +1,31 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800000_chswappy.s")
+extern void func_80102FDC(Actor*, f32);
+extern s32 bs_getSplitStatus(void);
+extern void _subaddiefade_entrypoint_1(Actor*, s32);
+extern void func_80103110(Actor*, u32);
+extern s32 actor_enableCollision(Actor*);
+extern s32 actor_disableCollision(Actor*);
+void func_808000B0_chswappy(Actor* arg0, s32 arg1);
+
+void func_80800000_chswappy(Actor* arg0)
+{
+    func_80102FDC(arg0, arg0->scale * 0.6f);
+    if (bs_getSplitStatus() == 2)
+    {
+        _subaddiefade_entrypoint_1(arg0, 0xFF);
+        func_80103110(arg0, 1);
+        actor_enableCollision(arg0);
+        func_808000B0_chswappy(arg0, 1);
+    }
+    else
+    {
+        _subaddiefade_entrypoint_1(arg0, 0);
+        func_80103110(arg0, 0);
+        actor_disableCollision(arg0);
+        func_808000B0_chswappy(arg0, 1);
+    }
+}
 
 extern void func_80101FDC(Actor*, u32);
 extern void _subaddieDll_entrypoint_4(Actor*, u32);
