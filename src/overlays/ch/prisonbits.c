@@ -1,6 +1,7 @@
 #include "common.h"
 
 void func_8080003C_chprisonbits();
+s32 func_80800280_chprisonbits(s32 arg0);
 void func_80800344_chprisonbits(Actor* arg0);
 void func_80800DAC_chprisonbits(Actor* arg0);
 
@@ -106,9 +107,9 @@ void func_80800224_chprisonbits(Actor* arg0)
     }
 }
 
-void func_80800280_chprisonbits()
+s32 func_80800280_chprisonbits(s32 arg0)
 {
-    flag_getValue();
+    return flag_getValue(arg0);
 }
 
 s32 func_808002A0_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
@@ -131,7 +132,47 @@ s32 func_808002A0_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800344_chprisonbits.s")
+#else
+// NONMATCHING: register choice for the u8 index temp, the original's andi mask before the second use, branch-likely vs plain
+void func_80800344_chprisonbits(Actor* arg0)
+{
+    u8* p;
+    s32 idx;
+    s32 ret;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    idx = p[6];
+    if (p[idx] != 0) {
+        ret = func_80800280_chprisonbits(p[idx] - 1);
+        if (ret == 0) {
+            ret = func_80800280_chprisonbits(p[0] - 1);
+            if (ret != 0) {
+                p[6] = 0;
+            }
+        }
+        if (ret != 0) {
+            if (flag_getValue(0xD5) != 0) {
+                p[6] = 0;
+            } else {
+                idx = p[6] + 1;
+                p[6] = idx;
+                if (p[idx] == 0) {
+                    flag_setValueTrue(0xD5);
+                    event_sendToActorsOfType(0x11E, 7, 0);
+                }
+            }
+        } else if (func_80800280_chprisonbits(0) != 0) {
+            p[6] = 0;
+        } else if (func_80800280_chprisonbits(1) != 0) {
+            p[6] = 0;
+        } else if (func_80800280_chprisonbits(2) != 0) {
+            p[6] = 0;
+        }
+    }
+}
+#endif
 
 void func_8080044C_chprisonbits(Actor* arg0)
 {
