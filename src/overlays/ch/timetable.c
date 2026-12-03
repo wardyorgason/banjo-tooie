@@ -29,7 +29,12 @@ extern TimetableEntry D_8080080C_chtimetable[];
 s32 func_808000B0_chtimetable(s32);
 void func_80800000_chtimetable(Actor*, s32, f32*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800000_chtimetable.s")
+void func_80800000_chtimetable(Actor* arg0, s32 arg1, f32* arg2)
+{
+    _gspropctrl_entrypoint_11(_gccubesearch_entrypoint_1(arg1 + 0x51F, arg0->position), arg2);
+    arg2[2] = -1100.0f;
+    arg2[1] = -50.0f;
+}
 
 void func_80800058_chtimetable(Actor* arg0)
 {
