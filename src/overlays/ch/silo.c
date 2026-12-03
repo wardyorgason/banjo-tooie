@@ -47,7 +47,21 @@ void func_80800210_chsilo(s32 arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800238_chsilo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_808002E8_chsilo.s")
+void func_808002E8_chsilo(Actor *arg0, s32 arg1) {
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 1; i < 8; i++) {
+        if (func_8080015C_chsilo(arg0, i)) {
+            if (count == arg1) {
+                arg0->unk58 = i;
+                return;
+            }
+            count++;
+        }
+    }
+}
 
 void func_80800378_chsilo(Actor *arg0) {
     func_800903D0((f32 *)((u8 *)arg0 + 0x18));
