@@ -14,6 +14,13 @@ extern void* func_80101080(void);
 extern Actor* func_80106790(Unk80132ED0*);
 extern void _chexploder_entrypoint_6(Actor*, f32, f32);
 extern void _subaddiefade_entrypoint_3(Actor*);
+extern s32 func_800C8A98(void);
+extern void func_800C8CB8(s32, f32*);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8E84(s32, u32*);
+extern void func_800F2F60(s32*, s32*, f32);
+extern f32 rand_fBounded(f32, f32);
+extern f32 D_80801100_chvolcanobits[];
 
 void* func_8080108C_chvolcanobits(s32* arg0);
 
@@ -81,7 +88,22 @@ s32 func_808008A4_chvolcanobits(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800914_chvolcanobits.s")
+void func_80800914_chvolcanobits(Actor* arg0)
+{
+    u32 buf[3];
+    s32 tmp;
+
+    tmp = *(s32*)((u8*)arg0 + 0x18);
+    if (tmp == 0) {
+        tmp = func_800C8A98();
+        *(s32*)((u8*)arg0 + 0x18) = tmp;
+        func_800C8E54(tmp, 200.0f, 800.0f);
+        tmp = *(s32*)((u8*)arg0 + 0x18);
+    }
+    func_800C8CB8(tmp, arg0->position);
+    func_800F2F60((s32*)buf, (s32*)D_80801100_chvolcanobits, rand_fBounded(0.8f, 1.0f));
+    func_800C8E84(*(s32*)((u8*)arg0 + 0x18), buf);
+}
 
 void func_808009A8_chvolcanobits(Actor* arg0)
 {
