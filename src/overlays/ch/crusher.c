@@ -1,4 +1,5 @@
 #include "ch/crusher.h"
+#include "core2/1EC8070.h"
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800000_chcrusher.s")
 
@@ -40,7 +41,10 @@ ActorData* chcrusher_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808008FC_chcrusher.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800A98_chcrusher.s")
+void func_80800A98_chcrusher(Actor* arg0)
+{
+    ml_vec3f_assign_value(arg0->position, 0.0f, -10.0f, 0.0f);
+}
 
 void func_80800ACC_chcrusher(s32 arg0) 
 {
