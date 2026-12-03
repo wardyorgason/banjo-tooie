@@ -180,7 +180,14 @@ void func_80801A94_chhoopswoop()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801AB4_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801D20_chhoopswoop.s")
+void func_80801D20_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 handle = func_800B53A4(arg2);
+
+    func_800BABB8(handle, arg0->position, arg0->position, 1.0f, &D_80801FB0_chhoopswoop);
+    func_800BA3FC(handle, arg1);
+    func_800BA22C(handle, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801D8C_chhoopswoop.s")
 
