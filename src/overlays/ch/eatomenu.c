@@ -7,6 +7,21 @@ void func_80101870(Actor*, void*);
 
 s32 ml_min_i(s32, s32);
 s32 func_80800800_chcheatomenu(void);
+void func_8080058C_chcheatomenu(Actor*);
+void func_80800668_chcheatomenu(Actor*);
+void func_80800720_chcheatomenu(Actor*);
+void func_808007B8_chcheatomenu(Actor*);
+void func_80101FDC(Actor*, u32);
+void func_80090708(s32);
+s32 _subaddiedialog_entrypoint_2(f32*, u32, u32, u32);
+void func_80800428_chcheatomenu(Actor*, OptionState*);
+void func_80800194_chcheatomenu(Actor*, void*, s32, s32);
+s32 func_800D3DD0(s32);
+s32 func_800D3E14(s32);
+u16 func_800D3FC0(s32);
+s32 cheat_isActive(u32);
+void _gcnewoption_entrypoint_22(OptionState*, s32);
+void func_8080052C_chcheatomenu(Actor*, void*, s32, s32);
 
 extern ActorData D_8080089C_chcheatomenu;
 ActorData* chcheatomenu_entrypoint_0()
@@ -16,7 +31,26 @@ ActorData* chcheatomenu_entrypoint_0()
 void func_8080000C_chcheatomenu(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800014_chcheatomenu.s")
+void func_80800014_chcheatomenu(Actor *arg0) {
+    switch (arg0->unk70_10) {
+    case 1:
+        func_8080058C_chcheatomenu(arg0);
+        break;
+    case 3:
+        func_80800668_chcheatomenu(arg0);
+        func_80800720_chcheatomenu(arg0);
+        break;
+    case 4:
+        _gcnewoption_entrypoint_0(actor_getAdditionalMem(arg0, 0U));
+        break;
+    case 5:
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 0U);
+        func_808007B8_chcheatomenu(arg0);
+        func_80090708(0);
+        func_80101FDC(arg0, 1);
+        break;
+    }
+}
 
 void func_80101FDC(Actor*, u32);
 void func_808007B8_chcheatomenu(Actor *);
@@ -58,13 +92,28 @@ void func_80800364_chcheatomenu(Actor *arg0, OptionState *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800428_chcheatomenu.s")
+void func_80800428_chcheatomenu(Actor *arg0, OptionState *arg1) {
+    s32 var_s0;
+    s32 i;
 
-void func_80800428_chcheatomenu(Actor *);
-void func_80800194_chcheatomenu(Actor *, void *, s32, s32);
-void func_80101FDC(Actor*, u32);
-s32 func_800D3DD0(s32);
-s32 func_800D3E14(s32);
+    var_s0 = 0;
+    for (i = 1; i < 0xD; i++) {
+        _gcnewoption_entrypoint_31(arg1, var_s0, func_800D3FC0(i));
+        if (func_800D3E14(i) != 0) {
+            if (cheat_isActive(i) != 0) {
+                _gcnewoption_entrypoint_21(arg1, var_s0);
+            } else {
+                _gcnewoption_entrypoint_22(arg1, var_s0);
+            }
+            func_80800194_chcheatomenu(arg0, arg1, var_s0, 0);
+            var_s0++;
+        } else if (func_800D3DD0(i) != 0) {
+            _gcnewoption_entrypoint_23(arg1, var_s0);
+            func_80800194_chcheatomenu(arg0, arg1, var_s0, 0);
+            var_s0++;
+        }
+    }
+}
 
 void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
     switch (arg3) {
@@ -72,7 +121,7 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
             func_80800194_chcheatomenu(arg0, arg1, arg2, 1);
             break;
         case 0:
-            func_80800428_chcheatomenu(arg0);
+            func_80800428_chcheatomenu(arg0, (OptionState*)arg1);
             break;
         case 2:
             func_80101FDC(arg0, 5);
@@ -80,7 +129,29 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080058C_chcheatomenu.s")
+void func_8080058C_chcheatomenu(Actor *arg0) {
+    s32 ret;
+
+    if (activePlayer_includedInTransformMask(0xFFFEFFFF) == 0) {
+        return;
+    }
+    if (flag_getValue(0xD3) == 0) {
+        ret = _subaddiedialog_entrypoint_2(arg0->position, 0xC8, 0x32, 0);
+    } else {
+        ret = _subaddiedialog_entrypoint_5(arg0->position, 0xC8, 0x32, 0);
+    }
+    if (ret == 0) {
+        return;
+    }
+    flag_setValueTrue(0xD3);
+    if (func_80800800_chcheatomenu() == 0) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1149, 0xF, arg0->position, 0x37);
+        func_80101FDC(arg0, 2);
+        func_80800720_chcheatomenu(arg0);
+    } else {
+        func_80101FDC(arg0, 3);
+    }
+}
 
 void _gcnewoption_entrypoint_15(void);
 void func_80101FDC(Actor*, u32);
