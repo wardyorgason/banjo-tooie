@@ -55,7 +55,25 @@ u16 func_800AADE4(void *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABB34.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABC0C.s")
+#else
+// NONMATCHING: register allocation only (IDO picks $v0 for the incremented pointer)
+void func_800ABC0C(s32 *arg0, Unk8012798C **arg1) {
+    Unk8012798C *v0;
+    Unk8012798C *next;
+    s32 t;
+
+    t = *arg0 + 0x4C;
+    *arg0 = t;
+    v0 = *arg1;
+    if ((t - (s32)v0 - 0x10) / 0x4C >= v0->unkC) {
+        next = v0->unk4;
+        *arg1 = next;
+        *arg0 = (s32)next + 0x10;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABC58.s")
 
