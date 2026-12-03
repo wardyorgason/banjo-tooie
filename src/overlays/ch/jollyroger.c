@@ -40,7 +40,19 @@ void func_8080056C_chjollyroger(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800BA0_chjollyroger.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800CC4_chjollyroger.s")
+u32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void func_80102424(Actor*, s32);
+
+void func_80800CC4_chjollyroger(Actor *arg0)
+{
+    s32 charIdx;
+
+    charIdx = character_getActiveIndex();
+    _subaddiedialog_entrypoint_11(arg0->unk0, character_includedInTransformMask(charIdx, 0x200) ? 0x1054 : 0xFFB, 6, arg0->position, 0x56);
+    func_80102424(arg0, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800D28_chjollyroger.s")
 
