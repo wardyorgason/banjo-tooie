@@ -366,7 +366,24 @@ void func_800BF8BC(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF8E4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF99C.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x20, stack slots shifted 8 (one local too many)
+void func_800BF99C(s32 arg0, s32 arg1, s32 arg2) {
+    Struct1E97EF0_2C *p;
+    s32 t;
+
+    p = &D_801285B0_s.unk0[arg0];
+    t = p->unk10[3];
+    if (t != 0) {
+        _vpmodule_entrypoint_4(t, p->unk10[2], arg1, arg2);
+    }
+    if (p->unk4 != 0) {
+        _idworldmake_entrypoint_7(p->unk4, arg1, arg2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BFA1C.s")
 
