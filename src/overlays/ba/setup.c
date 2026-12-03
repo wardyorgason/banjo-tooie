@@ -22,6 +22,14 @@ void bs_setState(PlayerState *, s32);
 s32 _bashoes_entrypoint_1(PlayerState *);
 void _bashoes_entrypoint_6(PlayerState *, s32);
 s32 func_800F40EC(PlayerState *);
+f32 func_8009E97C(void);
+f32 func_8009E988(void);
+void bastatetimer_set(PlayerState *, s32, f32);
+s32 func_8009EA64(void);
+u8 func_8009EA20(void);
+s32 _badata_entrypoint_33(PlayerState *);
+void func_80800008_basetup(PlayerState *);
+void func_80800080_basetup(PlayerState *);
 
 s32 basetup_entrypoint_0() 
 {
@@ -130,7 +138,20 @@ void basetup_entrypoint_1(s32 arg0, s32 arg1)
     bs_setState(state, var_s0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_808002D4_basetup.s")
+void func_808002D4_basetup(PlayerState *arg0)
+{
+    bastatetimer_set(arg0, 2, func_8009E97C());
+    bastatetimer_set(arg0, 3, func_8009E988());
+    if (func_8009EA64() != 0) {
+        bs_setState(arg0, _badata_entrypoint_33(arg0));
+    } else if (func_8009EA20() != 0) {
+        bs_setState(arg0, 0x11E);
+    } else {
+        func_80800008_basetup(arg0);
+        bs_setState(arg0, _badata_entrypoint_35(arg0));
+    }
+    func_80800080_basetup(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800394_basetup.s")
 
