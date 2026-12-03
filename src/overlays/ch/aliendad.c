@@ -33,6 +33,13 @@ void func_80802218_chaliendad(Actor*);
 void func_80802284_chaliendad(Actor*);
 void func_80801BD4_chaliendad(Actor*);
 void* func_80105494(Actor*);
+void func_800E39A8(s32, s32);
+void func_800DF744(s32, s32);
+void ml_translateAngleDist_3D(f32*, f32, f32, f32);
+void _subaddiefade_entrypoint_9(Actor*, s32*);
+void _subaddiefade_entrypoint_11(Actor*, s32*);
+void _chlifeforcespell_entrypoint_2(Actor*, Unk80132ED0*, s32*);
+void func_80101870(Actor*, void*);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -72,7 +79,41 @@ void func_808008C8_chaliendad(Actor* arg0)
     func_80801E80_chaliendad(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800918_chaliendad.s")
+void func_80800918_chaliendad(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 == 2)
+    {
+        func_800E39A8((s32)arg0->position, (s32)sp40);
+        ml_translateAngleDist_3D((f32*)arg0->position, sp40[0], sp40[1], -1000.0f);
+        *(f32*)((u8*)arg0 + 0x48) = sp40[1];
+        *(f32*)((u8*)arg0 + 0x44) = sp40[0] + 15.0f;
+        func_800DF744(3, 1);
+    }
+    else
+    {
+        func_800DF744(3, 0);
+    }
+    func_800DF744(1, ((*(u32*)((u8*)arg0 + 0x78) << 20) >> 29) + 1);
+    func_800DF744(2, ((*(u32*)((u8*)arg0 + 0x78) << 20) >> 29) + 1);
+    if (*(s32*)((u8*)mem + 0x34))
+    {
+        _subaddiefade_entrypoint_9(arg0, sp28);
+        _chlifeforcespell_entrypoint_2(arg0, *(Unk80132ED0**)((u8*)mem + 0x34), (s32*)sp34);
+        _subaddiefade_entrypoint_11(arg0, (s32*)sp34);
+        func_80101870(arg0, (void*)arg1);
+        _subaddiefade_entrypoint_11(arg0, sp28);
+    }
+    else
+    {
+        func_80101870(arg0, (void*)arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800A54_chaliendad.s")
 
