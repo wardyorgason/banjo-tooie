@@ -233,7 +233,36 @@ void func_808005F0_bstaxi(PlayerState* self)
     _bamovehover_entrypoint_3(self, coords);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_808006F4_bstaxi.s")
+void func_808006F4_bstaxi(PlayerState* self)
+{
+    s32 ret;
+    s32 flag;
+    s32 handle;
+    f32 coords[3];
+
+    ret = 0;
+    flag = 0;
+    _batimer_decrement(self, 0);
+    func_800D2498(0x100, (s32)_batimer_get(self, 0), 0);
+    func_80800524_bstaxi(self);
+    if (func_8001210C(1)) {
+        handle = func_800B5BE4(0x1C);
+        player_getCoords_Dupe(self, coords);
+        func_800BABB8(handle, coords, coords, 1.0f, &D_80802140_bstaxi);
+        func_800BA22C(handle, 1);
+    }
+    if (_batimer_isZero(self, 0)) {
+        flag = 1;
+        ret = 0x2F;
+    } else if (bakey_pressed(self, 9)) {
+        flag = 1;
+        ret = 0x2F;
+    }
+    if (flag) {
+        func_80800420_bstaxi(self);
+    }
+    bs_setState(self, ret);
+}
 
 extern s32 D_80802188_bstaxi[];
 
