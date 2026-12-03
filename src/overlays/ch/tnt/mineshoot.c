@@ -57,6 +57,13 @@ void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
 extern void _bsfirstp_entrypoint_18();
 void func_80801BA0_chtntmineshoot(void);
 void func_80801F90_chtntmineshoot(Actor **, s32);
+f32 rand_fBounded(f32, f32);
+s32 func_800C35E8(u8);
+void func_800C301C(u8, s32);
+void func_800C3058(u8, s32);
+void func_800C3BDC(u8);
+void func_800C3CE8(u8);
+s32 func_80801974_chtntmineshoot(Actor *, s32);
 
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
@@ -325,6 +332,7 @@ void func_80801128_chtntmineshoot(Actor *arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808011D4_chtntmineshoot.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801318_chtntmineshoot.s")
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_8080146C_chtntmineshoot.s")
 
