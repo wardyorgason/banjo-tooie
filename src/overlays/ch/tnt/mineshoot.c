@@ -37,6 +37,8 @@ s32 _gccubesearch_entrypoint_9(s32, void *, s32);
 void func_80102424(Actor *, s32);
 s32 actor_disableCollision(Actor *);
 void func_80800830_chtntmineshoot(Actor *, s32);
+s32 func_80800A1C_chtntmineshoot(Actor *);
+s32 func_80101DDC(Actor *);
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
 void func_800C4AF0(f32 *, void *);
@@ -193,7 +195,39 @@ s32 func_80800A1C_chtntmineshoot(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800AD0_chtntmineshoot.s")
+s32 func_80800AD0_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    v = 0;
+    switch (p[0x14]) {
+    case 1:
+        v = func_80800A1C_chtntmineshoot(arg0);
+        if (v & 8) {
+            func_80800830_chtntmineshoot(arg0, 3);
+        }
+        break;
+    case 2:
+        ((f32 *)arg0->actorData)[3] *= 0.5f;
+        v = func_80800A1C_chtntmineshoot(arg0);
+        if (v & 8) {
+            func_80800830_chtntmineshoot(arg0, 4);
+        }
+        break;
+    case 3:
+        ((f32 *)arg0->actorData)[3] *= 0.5f;
+        v = func_80800A1C_chtntmineshoot(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80800830_chtntmineshoot(arg0, 4);
+        }
+        break;
+    case 4:
+        break;
+    }
+    return v;
+}
 
 void func_80800BCC_chtntmineshoot(Actor *arg0)
 {
