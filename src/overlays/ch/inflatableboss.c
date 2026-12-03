@@ -144,4 +144,17 @@ void func_80802A9C_chinflatableboss(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802AD8_chinflatableboss.s")
+void func_80802AD8_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[arg1 + 0x487] = arg2;
+    if (arg1 >= 9) {
+        arg1 += arg1 - 9;
+        mem[arg1 + 0x478] = arg2;
+        mem[arg1 + 0x479] = arg2;
+    } else {
+        mem[arg1 + 0x478] = arg2;
+    }
+}
