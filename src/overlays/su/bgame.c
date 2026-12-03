@@ -6,6 +6,34 @@
 #include "gc/dialogcamera.h"
 #include "gl/cutDll.h"
 
+/* prototypes for this unit's functions and the helpers they need */
+void susubgame_entrypoint_5(s32, void *, s32, s32, s32);
+s32 susubgame_entrypoint_6(s32, u8 *, s32, s32, s32);
+void susubgame_entrypoint_7(s32, void *, void *, s32, s32);
+void susubgame_entrypoint_8(s32, void *, s32, s32, s32);
+s32 susubgame_entrypoint_10(s32, s32, s32, s32);
+void func_80800814_susubgame(s32, void *, s32);
+void _ncpod_entrypoint_12(s32, s32);
+void _ncpod_entrypoint_16(s32, s32, s32, s32);
+s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
+void _ncpod_entrypoint_21(s32, s32, s32);
+void _ncpod_entrypoint_22(s32, s32, f32 *);
+void _ncpod_entrypoint_23(s32, s32, f32 *);
+void _ncpod_entrypoint_24(s32, s32, f32 *);
+void _ncpod_entrypoint_32(s32, s32, s32, s32);
+void func_8080078C_susubgame(s32, s32);
+void func_800F5DC8(s32, f32 *);
+void _gcdialogcamera_entrypoint_7(s32, f32 *);
+s32 func_80110024(s32);
+f32 func_8010CD50(Actor *, u32);
+void func_800F497C(s32);
+void func_800F49A8(s32, s32);
+void func_800F4A58(s32, s32, f32);
+void func_800F608C(s32, s32);
+void func_800F8294(s32, f32 *);
+void func_800F832C(s32, f32 *);
+s32 _subaddiemarker_entrypoint_0(void *, s32, f32 *, s32);
+
 typedef struct {
     u8 unk0;
     u8 unk1;
@@ -75,13 +103,148 @@ s32 susubgame_entrypoint_4(s32 arg0, u8 *arg1)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_5.s")
+#else
+// NONMATCHING: the two stack vectors sit 0xC higher than the original's (sp+0x68/sp+0x5C vs sp+0x5C/sp+0x50)
+void susubgame_entrypoint_5(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    f32 sp5C[4];
+    f32 sp50[3];
+    s32 s3;
+    s32 s0;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_6.s")
+    if (func_800D3948() != 0) {
+        arg4 |= 4;
+    }
+    switch (*(u8 *)arg1) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg4);
+        /* fallthrough */
+    case 1:
+    case 3:
+        for (i = 0; i < 4; i++) {
+            sp5C[i] = ((f32 *)arg1)[i + 2] * ((Actor *)arg0)->scale;
+        }
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                s3 = func_800A93E4(i);
+                s0 = func_80110024(func_800A93E4(i));
+                _ncpod_entrypoint_12(s0, 1);
+                _ncpod_entrypoint_22(s0, 0, sp5C);
+                _ncpod_entrypoint_23(s0, 0, ((Actor *)arg0)->position);
+                if (*(s16 *)((u8 *)arg1 + 2) & 1) {
+                    ml_vec3f_assign_value(sp50, 0.0f, func_8010CD50((Actor *)arg0, i), 0.0f);
+                    _ncpod_entrypoint_24(s0, 0, sp50);
+                } else {
+                    _ncpod_entrypoint_24(s0, 0, ((Actor *)arg0)->rotation);
+                }
+                func_8080078C_susubgame(s3, i);
+            }
+            i++;
+        } while (i != 8);
+        *(u8 *)arg1 = 2;
+        /* fallthrough */
+    case 2:
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                _ncpod_entrypoint_21(func_800A93E4(i), arg2, arg3);
+            }
+            i++;
+        } while (i != 8);
+        break;
+    }
+}
 
+#endif
+
+s32 susubgame_entrypoint_6(s32 arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    if (arg4 == 0) {
+        arg4 = *(s32 *)arg0;
+    }
+    switch (arg1[0]) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg3);
+        /* fallthrough */
+    case 2:
+    case 3:
+        arg1[0] = 1;
+        /* fallthrough */
+    case 1:
+        return _ncpod_entrypoint_20(func_800A93E4(character_getActiveIndex()), arg4, arg2, arg3 | 0x800);
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_7.s")
+#else
+// NONMATCHING: pointer temp gets s2 and the flag gets s1 (original the other way round)
+void susubgame_entrypoint_7(s32 arg0, void *arg1, void *arg2, s32 arg3, s32 arg4)
+{
+    u8 *p;
+    s32 i;
+    s32 sp;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_8.s")
+    if (arg4 == 0) {
+        arg4 = *(s32 *)arg0;
+    }
+    p = arg1;
+    switch (p[0]) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg3);
+        /* fallthrough */
+    case 2:
+    case 3:
+        p[0] = 1;
+        /* fallthrough */
+    case 1:
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                sp = arg3 | 0x800;
+                _ncpod_entrypoint_20(func_800A93E4(i), arg4, ((s32 *)arg2)[i], sp);
+            }
+            i++;
+        } while (i < 8);
+        break;
+    }
+}
+#endif
+
+void susubgame_entrypoint_8(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    u8 *p;
+    s32 i;
+    s32 sp;
+
+    if (arg4 == 0) {
+        arg4 = *(s32 *)arg0;
+    }
+    p = arg1;
+    switch (p[0]) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg3);
+        /* fallthrough */
+    case 1:
+    case 2:
+        p[0] = 3;
+        /* fallthrough */
+    case 3:
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                sp = arg3 | 0x800;
+                _ncpod_entrypoint_32(func_800A93E4(i), arg4, arg2, sp);
+            }
+            i++;
+        } while (i < 8);
+        break;
+    }
+}
 
 s32 susubgame_entrypoint_9(void)
 {
@@ -97,7 +260,41 @@ s32 susubgame_entrypoint_9(void)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_10.s")
+#else
+// NONMATCHING: both vector locals sit 4 bytes higher than the original (sp+0x3C/sp+0x2C vs sp+0x38/sp+0x24)
+s32 susubgame_entrypoint_10(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    f32 sp48;
+    f32 pad44;
+    f32 sp38[3];
+    s32 sp34;
+    s32 pad30;
+    f32 sp24[3];
+    s32 s0;
+
+    sp34 = (u32)func_800DA9E4(arg3, 1) < 1;
+    s0 = character_getActiveIndex();
+    if (!_subaddiemarker_entrypoint_0((void *)arg0, arg2, sp38, 1)) {
+        return 0;
+    }
+    if (sp34) {
+        func_800F608C(s0, arg1);
+        func_800F497C(s0);
+        func_800F49A8(s0, 1);
+        func_800F49D4(s0, func_8010D5DC, *(s32 *)arg0);
+        func_800F4A58(s0, sp38, 200.0f);
+    } else {
+        ml_vec3f_assign_value(sp24, 0.0f, sp48, 0.0f);
+        func_800F608C(s0, arg1);
+        func_800F8294(s0, sp38);
+        func_800F832C(s0, sp24);
+        func_800F497C(s0);
+    }
+    return sp34;
+}
+#endif
 
 void susubgame_entrypoint_11(s32 arg0)
 {
@@ -105,13 +302,6 @@ void susubgame_entrypoint_11(s32 arg0)
         func_800CE88C(arg0, 0);
     }
 }
-
-void func_800F5DC8(s32, f32 *);
-s32 func_80110024(s32);
-void _ncpod_entrypoint_22(s32, s32, f32 *);
-void _ncpod_entrypoint_23(s32, s32, f32 *);
-void _ncpod_entrypoint_24(s32, s32, f32 *);
-void _gcdialogcamera_entrypoint_7(s32, f32 *);
 
 void func_8080078C_susubgame(s32 arg0, s32 arg1)
 {
@@ -130,7 +320,26 @@ void func_8080078C_susubgame(s32 arg0, s32 arg1)
     _ncpod_entrypoint_22(temp, 1, sp20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_80800814_susubgame.s")
+void func_80800814_susubgame(s32 arg0, void *arg1, s32 arg2)
+{
+    s32 i;
+    u8 *p;
+
+    p = arg1;
+    for (i = 0; i < 8; i++) {
+        if (func_808008DC_susubgame(i)) {
+            _ncpod_entrypoint_16(func_800A93E4(i), *(s32 *)arg0, *(s16 *)(p + 4), arg2 | 0x800);
+        }
+    }
+    if (arg2 & 0x800) {
+        p[1] = 0;
+    } else {
+        p[1] = 1;
+    }
+    if (p[1]) {
+        _glcutDll_entrypoint_6(map_getCurrent(), 0x79);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_808008DC_susubgame.s")
