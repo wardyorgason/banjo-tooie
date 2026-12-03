@@ -40,6 +40,7 @@ extern s32 D_80128734;
 extern s32 D_8012873C[3];
 extern s32 D_80128748[3];
 extern s32 D_80128754[3];
+extern u8 D_801285B3;
 
 void _gcmapsects_entrypoint_17(void *);
 void _gcmapsects_entrypoint_8(void *);
@@ -192,6 +193,9 @@ s32 func_800BEC1C()
 s32 func_800BEC28(s32 arg0) {
     return D_801285D0[arg0].unk0;
 }
+
+void func_800E37E8(s32 *, s32 *, s32);
+void func_800BECE0(s32 *, s32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BEC4C.s")
 
