@@ -303,7 +303,28 @@ void func_8010CEAC(Actor *arg0)
     func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CEF8.s")
+s32 func_800F57C0(s32);
+f32 func_800F5794(s32, f32 *, s32);
+s32 func_800F0008(f32 *, f32, f32 *, f32);
+
+s32 func_8010CEF8(f32 *arg0, s32 arg1)
+{
+    f32 sp54[3];
+    s32 active;
+    s32 count;
+    s32 i;
+
+    active = character_getActiveIndex();
+    count = func_800F57C0(active);
+    for (i = 0; i < count; i++)
+    {
+        if (func_800F0008(arg0 + 1, (f32)arg1, sp54, func_800F5794(active, sp54, i)))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CFBC.s")
 
