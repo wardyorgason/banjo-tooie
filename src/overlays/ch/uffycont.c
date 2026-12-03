@@ -52,7 +52,21 @@ void func_8080046C_chchuffycont(Actor* arg0, OptionState* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800540_chchuffycont.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800620_chchuffycont.s")
+void func_80800620_chchuffycont(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    s32 idx = 0;
+
+    for (i = 0; i != 7; i++) {
+        if (func_808006A4_chchuffycont(i)) {
+            if (idx == arg1) {
+                func_80800540_chchuffycont(arg0, i);
+                break;
+            }
+            idx++;
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808006A4_chchuffycont.s")
