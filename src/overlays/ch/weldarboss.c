@@ -18,7 +18,9 @@ typedef struct {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ u8 pad10[0x20];
     /* 0x30 */ s32 unk30;
-    /* 0x34 */ u8 pad34[0x2E];
+    /* 0x34 */ u8 pad34[0x2C];
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 pad61;
     /* 0x62 */ u8 unk62;
     /* 0x63 */ u8 pad63;
     /* 0x64 */ u8 unk64;
@@ -28,9 +30,12 @@ typedef struct {
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 pad70[0x2];
     /* 0x72 */ s16 unk72;
-    /* 0x74 */ u8 pad74[0x4];
+    /* 0x74 */ u8 pad74[0x2];
+    /* 0x76 */ s16 unk76;
     /* 0x78 */ s16 unk78;
-    /* 0x7A */ u8 pad7A[0xE];
+    /* 0x7A */ u8 pad7A[0x6];
+    /* 0x80 */ f32 unk80;
+    /* 0x84 */ s32 unk84;
     /* 0x88 */ u8 unk88;
     /* 0x89 */ u8 pad89[0x1F];
     /* 0xA8 */ f32 unkA8;
@@ -65,6 +70,22 @@ void func_80803CF0_chweldarboss(Actor*, s32, u32);
 extern s32 D_80804A4C_chweldarboss[];
 extern s32 D_80804A64_chweldarboss[];
 extern s32 D_80804A7C_chweldarboss[];
+void func_800F8294(s32, f32*);
+s32 func_80101E14(Actor*, f32);
+void func_800F7CF4(s32, s32, f32*);
+void func_800F8150(s32, s32);
+extern s32 D_80804AA4_chweldarboss;
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern s32 D_808049B4_chweldarboss;
+extern s32 D_808049DC_chweldarboss;
+s32 func_800F6590(s32);
+f32 ml_vec3f_distance(f32*, f32*);
+void character_getCoords(s32, f32[3]);
+void func_800F5D9C(s32, f32*);
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_800F8418(s32, f32*);
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -144,7 +165,21 @@ void func_808023F8_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808026BC_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808029D8_chweldarboss.s")
+void func_808029D8_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32 sp30[3];
+    f32 r;
+    f32 s;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    r = rand_fBounded(300.0f, 1000.0f);
+    s = ml_map_f(r, 300.0f, 1000.0f, 1.0f, 1.5f);
+    ml_vec3f_getVecFromYaw(sp30, arg0->rotation[1], r);
+    ml_vec3f_add(sp30, (f32*)((u8*)mem + 0x44));
+    func_800BBCB8(sp30, (f32*)((u8*)mem + 0x44), s, 1, &D_808049B4_chweldarboss);
+    mem->unkB2 = _subaddieaudioloop_entrypoint_7(mem->unkB2, (f32*)((u8*)mem + 0x44), 1, &D_808049DC_chweldarboss, arg0->unk70_0);
+}
 
 extern u32 D_808049EC_chweldarboss;
 
@@ -229,11 +264,57 @@ void func_80802FE4_chweldarboss(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803080_chweldarboss.s")
+void func_80803080_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 d;
+    f32 sp30;
+    f32 sp2C;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_800F6478(arg1) == 0) {
+        return;
+    }
+    if (func_800F6590(arg1) != 0) {
+        return;
+    }
+    character_getCoords(arg1, sp38);
+    ml_vec3f_copy(sp50, (f32*)((u8*)mem + 0x44));
+    ml_translateAngleDist(sp50, arg0->rotation[1], -600.0f);
+    d = ml_vec3f_distance(sp38, (f32*)((u8*)mem + 0x44));
+    sp30 = ml_map_f(d, 100.0f, 3000.0f, 550.0f, 350.0f);
+    func_800F5D9C(arg1, sp44);
+    sp2C = func_800F1DF4((f32*)((u8*)mem + 0x44), sp38);
+    ml_translateAngleDist(sp44, sp2C, -(time_getDelta() * sp30));
+    func_800F8418(arg1, sp44);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803184_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808032A8_chweldarboss.s")
+void func_808032A8_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32 sp30[3];
+    f32 sp24[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk60 != 0) {
+        ml_vec3f_copy(sp30, (f32*)((u8*)mem + 0x44));
+        sp30[1] -= 200.0f;
+        func_800F8294(mem->unk76, sp30);
+        if (func_80101E14(arg0, 0.7f) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, sp30, &D_80804AA4_chweldarboss);
+            ml_vec3f_copy(sp24, arg0->position);
+            ml_translateAngleDist(sp24, arg0->rotation[1], 700.0f);
+            func_800F7CF4(mem->unk76, 0x92, sp24);
+            func_800F8150(mem->unk76, 1);
+            mem->unk60 = 0;
+        }
+    }
+}
 
 f32 ml_map_f(f32, f32, f32, f32, f32);
 
@@ -428,7 +509,31 @@ void chweldarboss_entrypoint_2(s32 arg0, s32 arg1, u32 arg2, u32 arg3, Unk80132E
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803C18_chweldarboss.s")
+#else
+// NONMATCHING: only a stack slot offset differs (time_getDelta result at sp+44 not sp+48)
+void func_80803C18_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    WeldarbossMem* m2;
+    s32 linked;
+    s32 a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    linked = _subaddielink_entrypoint_4(&mem->unk30);
+    mem->unk80 += time_getDelta() * 22.0f;
+    if (linked != 0) {
+        m2 = actor_getAdditionalMem((Actor*)linked, 0);
+        if (((u32)*(u16*)((u8*)linked + 0x72) >> 10) == 1) {
+            mem->unk84 = 5;
+            return;
+        }
+        a = (s32)ml_map_f(m2->unk8, 0.0f, 1.0f, 4.0f, 0.0f);
+        mem->unk84 = a + (s32)ml_remainder_f(mem->unk80, 2.0f);
+    }
+}
+#endif
 
 void func_80803CF0_chweldarboss(Actor* arg0, s32 arg1, u32 arg2)
 {

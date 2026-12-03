@@ -10,11 +10,12 @@ ActorData* chkingjinjo_entrypoint_1()
 {
     return &D_808011F0_chkingjinjo;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800018_chkingjinjo.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800194_chkingjinjo.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800634_chkingjinjo.s")
+typedef struct {
+    /* 0x00 */ u8 pad0[0x48];
+    /* 0x48 */ f32 unk48;
+    /* 0x4C */ u8 pad4C[0xC];
+    /* 0x58 */ f32 unk58;
+} KingjinjoActor;
 
 void func_80800C18_chkingjinjo(Actor *);
 void func_80800C60_chkingjinjo(Actor *, s32, s32);
@@ -22,6 +23,7 @@ void func_80800D80_chkingjinjo(Actor *);
 void func_80800E58_chkingjinjo(Actor *);
 void func_80800F74_chkingjinjo(Actor *, void *);
 void func_80800B28_chkingjinjo(Actor *);
+void func_80800CFC_chkingjinjo(Actor *, s32, s32);
 void _suexpression_entrypoint_8(Actor *, u32);
 void _capod_entrypoint_2(void *, s32, s32);
 void _capod_entrypoint_3(u32);
@@ -47,6 +49,16 @@ void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 void ml_vec3f_apply_scale(f32 *, f32);
 void ml_vec3f_add(f32 *, f32 *);
 void _sudeflect_entrypoint_2(f32 *, f32 *, s32);
+void* actor_getAdditionalMem(Actor *, u32);
+s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+f32 rand_fBounded(f32, f32);
+s32 _subaddieDll_entrypoint_1(Actor *);
+void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
+s32 actor_enableCollision(Actor *);
+s32 func_80104E78(Actor *);
+void actor_mark_delete(Actor *);
+void flag_setValueTrue(s32);
+void _glcutDll_entrypoint_6(s32, s32);
 
 extern f32 D_808012A0_chkingjinjo[];
 extern f32 D_808012B0_chkingjinjo[];
@@ -57,15 +69,60 @@ extern f32 D_808012E8_chkingjinjo[];
 extern f32 D_808012F8_chkingjinjo[];
 extern f32 D_80801304_chkingjinjo[];
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800018_chkingjinjo.s")
+#else
+// NONMATCHING: frame 8 bytes small, float temp slot sp+4, branch-likely vs beqz, register allocation
+void func_80800018_chkingjinjo(Actor* arg0)
+{
+    void* mem;
+    f32 sp2C[3];
+    f32* pos;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(arg0, 0xB);
+        *(u8*)((u8*)arg0 + 0x75) &= ~0x10;
+        return;
+    }
+    if (flag_getValue(0x360) != 0) {
+        _subaddiemarker_entrypoint_1(arg0, 0x154, 0x32, sp2C, 1);
+        pos = arg0->position;
+        ml_vec3f_copy(pos, sp2C);
+        ((KingjinjoActor*)arg0)->unk48 = rand_fBounded(0.0f, 360.0f);
+        _subaddieDll_entrypoint_1(arg0);
+        _subaddierouteDll_entrypoint_3(arg0, mem, pos);
+        func_80102424(arg0, 6);
+        actor_enableCollision(arg0);
+        func_80104E78(arg0);
+        *(u8*)((u8*)arg0 + 0x75) |= 0x10;
+        arg0->unk58 = rand_fBounded(8.0f, 12.0f);
+        ((f32*)mem)[3] = rand_fBounded(4.0f, 6.0f);
+        *(u8*)((u8*)arg0 + 0x7B) |= 2;
+        return;
+    }
+    if (flag_getValue(0x3B) == 0) {
+        *(u8*)((u8*)arg0 + 0x75) &= ~0x10;
+        return;
+    }
+    if (flag_getValue(0x43) == 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    func_80102424(arg0, 9);
+    *(u8*)((u8*)arg0 + 0x75) &= ~0x10;
+}
+#endif
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800194_chkingjinjo.s")
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjo/func_80800634_chkingjinjo.s")
+
 void func_808009D0_chkingjinjo(Actor *arg0)
 {
     func_80800C18_chkingjinjo(arg0);
     _suexpression_entrypoint_8(arg0, 1);
 }
-
-void func_80800CFC_chkingjinjo(Actor *, s32, s32);
-void flag_setValueTrue(s32);
-void _glcutDll_entrypoint_6(s32, s32);
 
 void func_808009FC_chkingjinjo(Actor *arg0, s32 arg1, s32 arg2)
 {
