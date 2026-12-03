@@ -12,11 +12,17 @@
 #include "core2/1EB5980.h"
 #include "core2/1EB5E70.h"
 #include "core2/1EAF950.h"
+#include "su/baddieaudioloop.h"
+#include "su/baddieDll.h"
 
 extern s32 D_808009C0_chpowerhut;
 extern s32 D_80800988_chpowerhut;
+extern s32 D_80800970_chpowerhut;
 
 s32 _chmumbopad_entrypoint_0(s32);
+void func_8080047C_chpowerhut(Actor *, void *);
+s32 func_808005F4_chpowerhut(Actor *);
+void func_80800698_chpowerhut(Actor *, void *);
 void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
 void _sumumbofx_entrypoint_1(void*, s32);
 void _sumumbofx_entrypoint_2(void*);
@@ -71,7 +77,38 @@ s32 chpowerhut_entrypoint_0(Actor *arg0, ChPowerhutSpawn *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_1.s")
+#else
+// NONMATCHING: state value read into $v0 instead of $a2, plus one extra `b` before the
+// final `move v0,zero`.
+s32 chpowerhut_entrypoint_1(Actor *arg0, ChPowerhutSpawn *arg1) {
+    s32 v;
+
+    v = (flag_getValue(arg1->unk0) != 0);
+    if (!v) {
+        v = (_glcutDll_entrypoint_20() != 0);
+    }
+    _subaddieaudioloop_entrypoint_5(arg0, (s32 *)&arg0->position, v, 0x708, &D_80800970_chpowerhut);
+    switch (arg0->unk70_10) {
+        case 2:
+            func_8080047C_chpowerhut(arg0, arg1);
+            return 0;
+        case 3:
+            func_8080047C_chpowerhut(arg0, arg1);
+            func_80800698_chpowerhut(arg0, arg1);
+            return 0;
+        case 4:
+            func_8080047C_chpowerhut(arg0, arg1);
+            if (func_808005F4_chpowerhut(arg0) != 0) {
+                _subaddieDll_entrypoint_4(arg0, 0);
+                return 1;
+            }
+            return 0;
+    }
+    return 0;
+}
+#endif
 
 void chpowerhut_entrypoint_2(Actor *arg0, s32 arg1) {
     ChPowerhutMem *mem;
