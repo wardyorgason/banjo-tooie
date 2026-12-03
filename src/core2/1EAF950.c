@@ -570,7 +570,22 @@ void func_800D8648(s32 arg0, f32 *arg1)
     ml_vec3f_copy(((f32 *)func_800D7520(arg0)) + 5, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8674.s")
+void func_800D8674(void)
+{
+    s32 p;
+    s32 i;
+
+    p = D_8012BE70.unk1A4;
+    if (p != 0) {
+        D_8012BE70.unk1A4 = (s32)defrag((void *)p);
+    }
+    for (i = 0; i < D_8012BE70.unk188; i++) {
+    }
+    p = D_8012BE70.unk19C;
+    if (p != 0) {
+        D_8012BE70.unk19C = (s32)defrag((void *)p);
+    }
+}
 
 void func_800D86F0(s32 arg0, f32 arg1, f32 *arg2)
 {
