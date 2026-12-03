@@ -4,6 +4,7 @@
 extern ActorData D_80802434_chchuffy;
 extern s32 D_808025A0_chchuffy;
 extern s32 D_80802630_chchuffy;
+extern s32 D_808025E4_chchuffy;
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
@@ -91,7 +92,13 @@ void func_80801CF8_chchuffy(Actor* arg0, s32 arg1)
     func_800BBCB8((f32*)((u8*)mem + 0x2C), NULL, 1.0f, arg1, &D_808025A0_chchuffy);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801D3C_chchuffy.s")
+void func_80801D3C_chchuffy(Actor* arg0, s32 arg1)
+{
+    f32* mem = (f32*)actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk7C_12) {
+        func_800BBCB8(mem + 2, NULL, 1.0f, arg1, &D_808025E4_chchuffy);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801D94_chchuffy.s")
