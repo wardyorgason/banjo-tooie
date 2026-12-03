@@ -212,7 +212,49 @@ u32 func_800E4D28(Struct800E4D28 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E5EC0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E659C.s")
+extern u16 D_80123204[];
+extern u16 D_80123244[];
+extern u16 D_80123264[];
+extern u16 D_801232A0[];
+
+s32 func_800E589C(s32 *, s32, s32, u16 *, u16 *, void **, s32 *, Struct800E4D28 *);
+s32 func_800E5390(Struct800E4D28 *);
+
+s32 func_800E659C(Struct800E4D28 *arg0)
+{
+    s32 i;
+    void *tl;
+    void *td;
+    s32 bl;
+    s32 bd;
+    s32 l[288];
+
+    for (i = 0; i < 144; i++) {
+        l[i] = 8;
+    }
+    for (; i < 256; i++) {
+        l[i] = 9;
+    }
+    for (; i < 280; i++) {
+        l[i] = 7;
+    }
+    for (; i < 288; i++) {
+        l[i] = 8;
+    }
+    bl = 7;
+    func_800E589C(l, 288, 257, D_80123204, D_80123244, &tl, &bl, arg0);
+    for (i = 0; i < 30; i++) {
+        l[i] = 5;
+    }
+    bd = 5;
+    func_800E589C(l, 30, 0, D_80123264, D_801232A0, &td, &bd, arg0);
+    ((s32 *)arg0)[8] = bl;
+    ((s32 *)arg0)[9] = bd;
+    ((void **)arg0)[6] = tl;
+    ((void **)arg0)[7] = td;
+    func_800E5390(arg0);
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E6728.s")
 
