@@ -74,6 +74,11 @@ extern void func_808026F0_chboilerboss(Actor*);
 extern f32 D_80802B5C_chboilerboss;
 extern void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
 extern void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
+extern s32 _plcamera_entrypoint_10(s32);
+extern s32 _plcamera_entrypoint_9(u32, f32[3], f32);
+extern s32 func_800F5EF8(s32);
+extern void* func_80110014(s32);
+extern void func_80116088(void*, f32*);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -394,7 +399,24 @@ void func_80802594_chboilerboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808025DC_chboilerboss.s")
+void func_808025DC_chboilerboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp28[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (*(u8*)(p + 0x57) == 0) {
+        return;
+    }
+    if (_plcamera_entrypoint_10(character_getActiveIndex()) != 0x14) {
+        *(u8*)(p + 0x57) = 0;
+        return;
+    }
+    ml_vec3f_copy(sp28, arg0->position);
+    sp28[1] += 400.0f;
+    _plcamera_entrypoint_9(character_getActiveIndex(), sp28, 0);
+    func_80116088(func_80110014(func_800F5EF8(character_getActiveIndex())), sp28);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802690_chboilerboss.s")
