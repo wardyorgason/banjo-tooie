@@ -120,7 +120,84 @@ s32 func_8080020C_cheel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_8080031C_cheel.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800D60_cheel.s")
+#else
+// NONMATCHING: 0x28/0x2C/0x38/0x3C/0x40 stack-slot placement and temp registers differ; float literals land in .rodata not at R_80801518..20
+void func_80800D60_cheel(Actor* arg0)
+{
+    ChEelMem* mem;
+    f32* pos;
+    f32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    s32 sp2C;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (actor_getCollision(arg0) != 0) {
+        pos = arg0->position;
+        _subaddieaudioloop_entrypoint_4(arg0, pos, 1, (u32*)D_808015DC_cheel);
+        if (arg0->unk64_29 == 0) {
+            if ((rand_f() < 0.5f) && (arg0->unk70_10 != 3)) {
+                actor_disableCollision(arg0);
+                *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+            }
+        } else if (_subaddiejoy_entrypoint_6(arg0, 1) == 0) {
+            actor_disableCollision(arg0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+        }
+        if (actor_getCollision(arg0) == 0) {
+            if (mem->unkDC != 0) {
+                func_800C8B84(mem->unkDC);
+                mem->unkDC = 0;
+            }
+        } else {
+            if (rand_f() < 0.5f) {
+                *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & 0xFFF7) | ((arg0->unk64_19 ^ 1) << 3);
+            }
+            if (arg0->unk58 > -0.15f) {
+                arg0->unk58 -= time_getDelta();
+            } else {
+                arg0->unk58 = rand_fBounded(0.15f, 0.5f);
+                if (arg0->unk7C_12) {
+                    sp3C = func_800B53A4(4);
+                    sp38 = func_800B53A4(4);
+                    func_800DBEFC((s32)arg0->unk0->unk4, 4, &sp40);
+                    sp2C = (s32)&arg0->actorData[4];
+                    func_800DBEFC((s32)arg0->unk0->unk4, 5, (f32*)&arg0->actorData[4]);
+                    func_800BABB8(sp3C, pos, NULL, 1.0f, D_80801608_cheel);
+                    func_800BA3FC(sp3C, 0x9E7);
+                    func_800BA1D0(sp3C, pos, (f32*)&arg0->actorData[4], 4);
+                    func_800BABB8(sp38, (f32*)sp2C, NULL, 1.0f, D_80801608_cheel);
+                    func_800BA3FC(sp38, 0x9E7);
+                    func_800BA1D0(sp38, (f32*)sp2C, &sp40, 4);
+                }
+            }
+            if (mem->unkDC != 0) {
+                if (arg0->unk64_19) {
+                    func_800C8FB0(mem->unkDC, 0x60, 0x60, 0x80);
+                } else {
+                    func_800C8FB0(mem->unkDC, 0x40, 0x40, 0x60);
+                }
+                func_800C8CB8(mem->unkDC, (f32*)&arg0->actorData[4]);
+            }
+        }
+    } else {
+        if (arg0->unk64_29) {
+            if (_subaddiejoy_entrypoint_6(arg0, 1) != 0) {
+                actor_enableCollision(arg0);
+            }
+        } else if ((rand_f() < 0.5f) || ((arg0->unk70_10 == 3) && (rand_f() < 0.2f))) {
+            actor_enableCollision(arg0);
+        }
+        if ((actor_getCollision(arg0) != 0) && (mem->unkDC == 0)) {
+            mem->unkDC = func_800C8A98();
+            func_800C8E54(mem->unkDC, 200.0f, 500.0f);
+            func_800C8CB8(mem->unkDC, (f32*)&arg0->actorData[4]);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801120_cheel.s")
