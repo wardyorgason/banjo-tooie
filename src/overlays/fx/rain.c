@@ -5,6 +5,8 @@
 #include "core2/1EC8070.h"
 #include "core2/1EAF950.h"
 #include "core2/1EB5E70.h"
+#include "core2/1EB5980.h"
+#include "core2/1EBCFC0.h"
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -24,7 +26,62 @@ typedef struct {
     /* 0x48 */ f32 unk48;
 } FxRain;
 
+typedef struct {
+    /* 0x00 */ f32 unk0[3];
+    /* 0x0C */ f32 unkC[3];
+} FxRainParticle;
+
+s32 func_800E3F8C(f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/func_80800000_fxrain.s")
+#else
+// NONMATCHING: stack slots differ (sp+0x34..0x64 vs sp+0x34..0x4C region), add.s operand order, scheduling
+void func_80800000_fxrain(FxRain* arg0)
+{
+    FxRainParticle* part;
+    s32 i;
+    f32 f20;
+    f32 sp64[3];
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp34[3];
+
+    if (vector_size(arg0->unk20) < arg0->unk24)
+    {
+        func_800E3980(sp64);
+        func_800E3958(sp58);
+        func_800E3A58((Vec3f*)sp4C);
+        part = vector_push_back(&arg0->unk20);
+        f20 = rand_fBounded(50.0f, 2000.0f);
+        ml_vec3f_assign_value(sp34, 0.0f, rand_fBounded(200.0f, 300.0f), -f20);
+        if (ml_vec3f_magnitude_sq(arg0->unk10) < 25.0f)
+        {
+            func_800EF934(sp34, sp34, rand_fBounded(0.0f, 360.0f));
+        }
+        else
+        {
+            func_800EF934(sp34, sp34, rand_fBounded(-70.0f, 70.0f) + sp4C[1]);
+        }
+        ml_vec3f_add(sp34, sp64);
+        if (f20 < 1000.0f)
+        {
+            i = 0;
+            while (func_800E3F8C(sp34[0], sp34[1] - 10.0f, sp34[2]) != 0)
+            {
+                i++;
+                if (i >= 10)
+                {
+                    break;
+                }
+                sp34[1] += 100.0f;
+            }
+        }
+        ml_vec3f_copy(part, sp34);
+        ml_vec3f_assign_value(part->unkC, 0.0f, rand_fBounded(-1600.0f, -1500.0f), 0.0f);
+    }
+}
+#endif
 
 void func_808001E8_fxrain(FxRain* arg0, s32 arg1)
 {
