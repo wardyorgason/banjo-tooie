@@ -289,7 +289,22 @@ void func_80800998_chgameselect(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808009EC_chgameselect.s")
+extern unkD_80807DFC_GAMESELECT D_80807DEC_chgameselect[];
+
+void func_808009EC_chgameselect(Actor* arg0)
+{
+    void (*temp_v0)();
+
+    temp_v0 = D_80807DEC_chgameselect[arg0->unk70_10].unk0;
+    if (temp_v0 != NULL)
+    {
+        temp_v0();
+    }
+    else
+    {
+        func_80800478_chgameselect(arg0, 1);
+    }
+}
 
 void func_80800A4C_chgameselect(Actor* arg0)
 {
