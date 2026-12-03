@@ -5,18 +5,23 @@ extern u32 func_80804160_chintrochar[];
 extern u32 D_80804790_chintrochar[];
 extern u32 D_808052F8_chintrochar[];
 extern u32 D_80805374_chintrochar[];
+extern u32 D_8080537C_chintrochar[];
+extern u32 D_80805388_chintrochar[];
+extern u32 _chintrochar_entrypoint_1;
 
 void func_80800000_chintrochar(Actor*);
 void func_808000FC_chintrochar(Actor*);
 void func_808002FC_chintrochar(Actor*);
 void func_80800398_chintrochar(Actor*);
 void func_80800484_chintrochar(Actor*);
+void func_80800648_chintrochar(Actor*);
 void func_80803388_chintrochar(Actor*, u8*);
 void func_80803418_chintrochar(Actor*, s32);
 void func_80803E98_chintrochar(Actor*);
 void func_80803F24_chintrochar(Actor*, void*, s32);
+void func_80803F7C_chintrochar(Actor*);
+void func_80804054_chintrochar(Actor*, s32, f32, u32*, f32*, f32*);
 void func_80804238_chintrochar(Actor*);
-s32 _chintrochar_entrypoint_1();
 
 s32 func_800DBFF8(void);
 void func_80105DFC(Actor*);
@@ -35,6 +40,13 @@ void func_800C4B70(s32);
 void func_800C4B7C(s32);
 void func_8010D930(s32, s32, f32*, s32*);
 s32 _fxstep_entrypoint_15(s32, s32, void*, void*, void*);
+f32 func_800F1DF4(f32*, f32*);
+s32 func_80106790(s32);
+s32 func_800ADFE0(s32);
+void func_8001B754(s32);
+void _chanim_entrypoint_6(Actor*);
+void _anseq_entrypoint_5(s32);
+void _chblink_entrypoint_3(s32);
 void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800000_chintrochar.s")
@@ -92,7 +104,13 @@ ActorData* chintrochar_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803E98_chintrochar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803F24_chintrochar.s")
+void func_80803F24_chintrochar(Actor* arg0, void* arg1, s32 arg2)
+{
+    if (arg0->unk7C_12) {
+        func_800DBEFC(arg0->unk0->unk4, D_80805374_chintrochar[arg2], (f32*)((u8*)arg1 + 4));
+    }
+    func_80103014((Actor*)arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803F7C_chintrochar.s")
 
