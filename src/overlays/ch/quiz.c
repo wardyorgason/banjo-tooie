@@ -240,7 +240,13 @@ void func_8080100C_chquiz(s32 arg0, s32 arg1, u8 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808013E0_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801408_chquiz.s")
+void func_80801408_chquiz(void *arg0, ChQuiz5C *arg1, s32 arg2, s32 arg3) {
+    s32 v;
+
+    v = func_800F5EF8(func_800A9478(func_800A89F8()));
+    _ncpod_entrypoint_20(v, *(s32 *)arg0, arg2, arg3 | 0x20);
+    arg1->unk5C = 4;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801470_chquiz.s")
 
