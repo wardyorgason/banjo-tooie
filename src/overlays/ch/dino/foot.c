@@ -98,7 +98,34 @@ s32 func_80800408_chdinofoot(Actor* arg0)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800480_chdinofoot.s")
+s32 func_800F6438(s32);
+s32 func_800F6478(s32);
+void character_getCoords(s32, f32 *);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, s32, s32);
+
+s32 func_80800480_chdinofoot(Actor *arg0)
+{
+    s32 idx;
+    f32 sp20[3];
+
+    idx = character_getActiveIndex();
+    if (func_800F6438(idx) == 0 || func_800F6478(idx) == 0) {
+        return 1;
+    }
+    if (flag_getValue(0xC5) == 0) {
+        character_getCoords(idx, sp20);
+        if (sp20[2] < 4500.0f) {
+            flag_setValueTrue(0xC5);
+            arg0->unk64_20 = 1;
+            func_80102424(arg0, 2);
+            arg0->unk58 = 21.5f;
+            _capod_entrypoint_13(arg0->unk0, 0, 1, 0x10);
+            func_800FDC28(1);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_8080055C_chdinofoot(Actor* arg0)
 {
