@@ -7,13 +7,21 @@
 #include "core2/1EDB4D0.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EE27C0.h"
+#include "core2/1ED4E30.h"
+#include "core2/1EDC070.h"
+#include "core2/1EB2840.h"
+#include "core2/1EC8070.h"
+#include "core2/1EB5980.h"
 #include "gl/cutDll.h"
 #include "gc/cubesearch.h"
 #include "gs/propctrl.h"
 #include "su/baddiefind.h"
+#include "su/baddiefade.h"
+#include "su/baddieaudioquick.h"
 
 void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
 void _chdoormake_entrypoint_12(Actor*, s32, s32);
+void func_80102B6C(Actor*, f32);
 
 extern ActorData D_80800508_chgoldsnakehead;
 ActorData* chgoldsnakehead_entrypoint_0()
@@ -32,7 +40,42 @@ ActorData* chgoldsnakehead_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800024_chgoldsnakehead.s")
 
+extern s32 D_808004F0_chgoldsnakehead[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_8080015C_chgoldsnakehead.s")
+#else
+// NONMATCHING: frame 8 bytes too big, every stack slot 4 off (sp+32 vs sp+36)
+void func_8080015C_chgoldsnakehead(Actor* arg0)
+{
+    f32* pos;
+
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        break;
+    case 2:
+        func_800FC63C(0xE, 0x7FBC);
+        pos = arg0->position;
+        ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), pos);
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_808004F0_chgoldsnakehead);
+        func_80101FDC(arg0, 3);
+        /* fallthrough */
+    case 3:
+        arg0->unk50 = rand_fBounded(-10.0f, 10.0f);
+        arg0->unk54 = rand_fBounded(-15.0f, 15.0f);
+        func_80102B2C(arg0, 5.0f);
+        func_80102B6C(arg0, 5.0f);
+        ml_translateAngleDist_3D(arg0->position, arg0->rotation[0], arg0->rotation[1] + 90.0f,
+                                 rand_fBounded(50.0f, 250.0f) * time_getDelta());
+        if (((f32*)arg0->actorData)[0] + 125.0f < arg0->position[0])
+        {
+            _subaddiefade_entrypoint_3(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 void func_808002B4_chgoldsnakehead(Actor* arg0, s32 arg1)
 {
