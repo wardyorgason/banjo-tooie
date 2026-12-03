@@ -132,7 +132,26 @@ ActorData* chcrusher_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800734_chcrusher.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800838_chcrusher.s")
+f32 time_getDelta(void);
+
+void func_80800838_chcrusher(Actor* arg0)
+{
+    f32 d;
+
+    if (arg0->unk74_7 != 0x32) {
+        d = time_getDelta();
+        arg0->unk54 = d * -240.0f;
+        arg0->position[1] = 350.0f;
+        arg0->rotation[2] = arg0->rotation[2] + 22.5f;
+        arg0->position[2] = -635.0f;
+    } else {
+        d = time_getDelta();
+        arg0->unk54 = d * 240.0f;
+        arg0->position[1] = 100.0f;
+        arg0->position[2] = -660.0f;
+    }
+    arg0->position[0] = -2350.0f;
+}
 
 extern ActorData D_80800CC8_chcrusher;
 ActorData* chcrusher_entrypoint_2()
