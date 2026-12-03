@@ -1,7 +1,23 @@
 #include "ba/snowll.h"
+#include "ba/flag.h"
+
 
 /* called with no arguments in this overlay */
 s32 player_getCurrentHealth();
+void func_800FC74C(u32);
+void func_800FC660(s32);
+void func_800959C8(PlayerState*, f32, f32);
+void func_8009590C(PlayerState*, f32);
+f32 ml_max_f(f32, f32);
+
+typedef struct ba_snowball_state_s {
+    u8 pad0[0xC];
+    f32 unkC;
+    f32 unk10;
+    u8 unk14;
+    u8 pad15[0x18];
+    u8 unk2D;
+} BaSnowballState;
 
 /* raw bit patterns of the two f32 arguments (no prototype in this file, so pass words) */
 void func_800A4D6C(PlayerState*, s32, s32);
@@ -29,7 +45,21 @@ s32 basnowball_entrypoint_0()
     return 0x30;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800008_basnowball.s")
+void func_80800008_basnowball(PlayerState* arg0, s32 arg1)
+{
+    BaSnowballState* s = (BaSnowballState*)((BaSnowballPlayer*)arg0)->unk110;
+
+    if (s->unk2D == 2) {
+        baflag_clear(arg0, 0x3C);
+        func_800FC74C(0x1C);
+        s = (BaSnowballState*)((BaSnowballPlayer*)arg0)->unk110;
+    }
+    s->unk2D = arg1;
+    if (arg1 == 2) {
+        baflag_set(arg0, 0x3C);
+        func_800FC660(0x1C);
+    }
+}
 
 f32 func_80800084_basnowball(s32 arg0)
 {
@@ -52,7 +82,15 @@ void func_80800098_basnowball(PlayerState* arg0, s32 arg1, f32* arg2, f32* arg3)
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808000C0_basnowball.s")
+void func_808000C0_basnowball(PlayerState* arg0)
+{
+    f32 sp24;
+    f32 sp20;
+
+    func_80800098_basnowball(arg0, player_getCurrentHealth(), &sp24, &sp20);
+    func_800959C8(arg0, sp24, sp20);
+    func_8009590C(arg0, sp24);
+}
 
 extern s32 D_80801068_basnowball[];
 
@@ -68,7 +106,27 @@ void func_80800110_basnowball(PlayerState* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800150_basnowball.s")
+#else
+// NONMATCHING: state pointer in $v1 instead of $v0 (register choice only)
+void func_80800150_basnowball(PlayerState* arg0, s32 arg1)
+{
+    BaSnowballState* s = (BaSnowballState*)((BaSnowballPlayer*)arg0)->unk110;
+
+    if (arg1 == s->unk14) {
+        return;
+    }
+    switch (arg1) {
+    case 1:
+        break;
+    case 2:
+        ((BaSnowballState*)((BaSnowballPlayer*)arg0)->unk110)->unk10 = ml_max_f(s->unkC, 300.0f);
+        break;
+    }
+    ((BaSnowballState*)((BaSnowballPlayer*)arg0)->unk110)->unk14 = arg1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808001B8_basnowball.s")
 
