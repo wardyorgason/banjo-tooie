@@ -19,6 +19,19 @@ s32 func_80803D60_chgameselect(s32);
 void func_808065F4_chgameselect(Actor*);
 extern f32 B_80808578_chgameselect;
 
+/* prototypes for this unit */
+void func_80806218_chgameselect(OptionState*, s32, s32, s32);
+void _gcnewoption_entrypoint_24(OptionState*);
+void _gczoomboxdata_entrypoint_0(s32);
+void _gczoombox_entrypoint_16(s32);
+void _gczoombox_entrypoint_18(s32);
+s32 _gcstatusDll_entrypoint_15(void);
+u8* _glsavegame_entrypoint_4(s32);
+s32 func_800DB7C0(u8*);
+s32 func_800D04A0(s32, s32);
+s32 func_808037C0_chgameselect(s32);
+extern u8 D_8080841C_chgameselect[];
+
 
 
 typedef struct {
@@ -1622,7 +1635,23 @@ void func_808062CC_chgameselect(s32 arg0, s32 arg1)
     _gcstatusDll_entrypoint_3(arg0, arg1 + 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808062EC_chgameselect.s")
+void func_808062EC_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+
+    temp = _gcnewoption_entrypoint_20(arg0, arg1) + arg2;
+    if (temp == 2) {
+        if (flag_getValue(GFLAG_C0B_JINJO_IN_MULTIPLAYER) == 0) {
+            temp += arg2;
+        }
+    }
+    if (temp >= 5) {
+        temp = 0;
+    } else if (temp < 0) {
+        temp = 4;
+    }
+    func_80806218_chgameselect(arg0, arg1, temp, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806370_chgameselect.s")
 
