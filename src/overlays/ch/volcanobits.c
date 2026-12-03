@@ -140,7 +140,23 @@ void func_80800D6C_chvolcanobits(Actor* arg0)
     _subaddieaudioloop_entrypoint_1(arg0, (s32)func_800F12D4(arg0->unk58, 0.0f, v0[0] * 0.6f, 32767.0f, 22000.0f));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/chvolcanobits_entrypoint_4.s")
+#else
+// NONMATCHING: only addu operand order differs (addu t0,s0,t7 vs addu t0,t7,s0)
+void chvolcanobits_entrypoint_4(Actor* arg0, s16* arg1, s16* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a = func_80106790(arg4);
+    s16* end = (s16*)((u8*)arg2 + (arg3 << 4));
+    s32 i;
+
+    for (; arg2 < end; arg2 += 8, arg1 += 8) {
+        for (i = 0; i < 3; i++) {
+            arg2[i] = (s16)((f32)arg1[i] + a->position[i]);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800EF0_chvolcanobits.s")
 
