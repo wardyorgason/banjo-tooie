@@ -161,4 +161,6 @@ void func_80800388_chvandoor(Actor* arg0, s32 arg1)
     }
 }
 
+s32 func_8080044C_chvandoor(Actor* arg0);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_8080044C_chvandoor.s")
+
