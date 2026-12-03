@@ -52,7 +52,54 @@ void func_80800000_chdodgemdoors(ChDodgemDoors* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemdoors/func_808000A0_chdodgemdoors.s")
+s32 func_808000A0_chdodgemdoors(ChDodgemDoors* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x49:
+        if (flag_getValue(0xA5) && flag_getValue(((u32)arg0->unk76 >> 7) + 0xA8)) {
+            if (flag_getValue(((u32)arg0->unk76 >> 7) + 0xAB) == 0) {
+                func_80101FDC(arg0, 2);
+                _capod_entrypoint_13(arg0->unk0, 0, (((u32)arg0->unk76 >> 7) << 1) + 3, 0x2010);
+                flag_setValueTrue(((u32)arg0->unk76 >> 7) + 0xAB);
+                switch ((u32)arg0->unk76 >> 7) {
+                case 0:
+                    _gcfrontend_entrypoint_9(0x64);
+                    break;
+                case 1:
+                    _gcfrontend_entrypoint_9(0x65);
+                    break;
+                case 2:
+                    _gcfrontend_entrypoint_9(0x66);
+                    break;
+                }
+            }
+        }
+        if (((u32)arg0->unk76 >> 7) != 2) {
+            break;
+        }
+        if (flag_getValue(0xB0) == 0) {
+            break;
+        }
+        if (collectable_isSpawned(0x16, 1) != 0) {
+            break;
+        }
+        func_800D10D4(0x16, 1, NULL, 1, NULL);
+        _capod_entrypoint_13(arg0->unk0, 0, 1, 0x10);
+        break;
+    case 0xA:
+        if (((u32)arg0->unk76 >> 7) != 0) {
+            break;
+        }
+        flag_setValueTrue(((u32)arg0->unk76 >> 7) + 0xAB);
+        func_80101FDC(arg0, 2);
+        _capod_entrypoint_13(arg0->unk0, 0, (((u32)arg0->unk76 >> 7) << 1) + 3, 0x2010);
+        _gcfrontend_entrypoint_9(0x64);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemdoors/func_8080026C_chdodgemdoors.s")
