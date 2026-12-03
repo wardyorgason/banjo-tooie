@@ -47,9 +47,71 @@ void func_808003BC_chintroticker(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808003C4_chintroticker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808004A8_chintroticker.s")
+void _glcutDll_entrypoint_14();
+void func_808003C4_chintroticker(Actor* actor);
 
+void func_808004A8_chintroticker(Actor* arg0, s32 arg1)
+{
+    if (func_800A8264() == 0)
+    {
+        if (arg1 >= 0)
+        {
+            if (arg0->unk64_20)
+            {
+                _glcutDll_entrypoint_14(1);
+                _glcutDll_entrypoint_24(arg1, -1, -1);
+                return;
+            }
+            func_800A7990(arg1, 0, 1);
+            return;
+        }
+        func_808003C4_chintroticker(arg0);
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_80800530_chintroticker.s")
+#else
+// NONMATCHING: only the order of `li a0,28` and `move v0,zero` differs
+typedef struct {
+    s16 unk0;
+    s16 unk1;
+} CtickerIntroEntry;
+
+extern CtickerIntroEntry D_808008C4_chintroticker[];
+
+void func_808004A8_chintroticker(Actor* actor, s32 arg1);
+
+void func_80800530_chintroticker(Actor* arg0, s32 arg1)
+{
+    CtickerIntroEntry* p;
+    u32 i;
+    s16 v;
+
+    p = D_808008C4_chintroticker;
+    i = 0;
+    while (i != 0x1C)
+    {
+        if (arg1 == p->unk0)
+        {
+            break;
+        }
+        i++;
+        p++;
+    }
+    while (i < 0x1C)
+    {
+        v = p->unk1;
+        i++;
+        if (v < 0)
+        {
+            func_808004A8_chintroticker(arg0, v);
+            break;
+        }
+        p++;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808005AC_chintroticker.s")
 
