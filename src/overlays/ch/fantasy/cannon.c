@@ -1,12 +1,51 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800000_chfantasycannon.s")
+extern s32 flag_getValue(s32);
+extern void flag_setValueTrue(s32);
+extern void actor_mark_delete(Actor*);
+extern s32 func_8010C500(Actor*);
+extern u32 character_getActiveIndex(void);
+extern s32 func_800F64DC(u32);
+extern s32 func_800B5BE4(s32);
+extern void character_getCoords(s32, f32[3]);
+extern s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern s32 _plsu_entrypoint_3(Unk80132ED0*);
+extern s32 timer_reachedZero_dupe(f32*);
+extern void func_800C3F48(u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800028_chfantasycannon.s")
+extern s32 D_80800CF8_chfantasycannon[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800050_chfantasycannon.s")
+s32 func_80800000_chfantasycannon(Actor* arg0)
+{
+    return flag_getValue(arg0->unk74_7 + 0x55D);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_808000A4_chfantasycannon.s")
+void func_80800028_chfantasycannon(Actor* arg0)
+{
+    flag_setValueTrue(arg0->unk74_7 + 0x55D);
+}
+
+s32 func_80800050_chfantasycannon(Actor* arg0)
+{
+    if (func_8010C500(arg0) == 0) {
+        return 0;
+    }
+    if (func_800F64DC(character_getActiveIndex()) == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+void func_808000A4_chfantasycannon(void)
+{
+    f32 sp2C[3];
+    s32 id;
+
+    id = func_800B5BE4(0x1A);
+    character_getCoords(character_getActiveIndex(), sp2C);
+    sp2C[1] += 60.0f;
+    func_800BABB8(id, sp2C, NULL, 1.0f, D_80800CF8_chfantasycannon);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_8080010C_chfantasycannon.s")
 
@@ -28,9 +67,29 @@ void func_80800B84_chfantasycannon()
     func_80101870();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800BA4_chfantasycannon.s")
+void func_80800BA4_chfantasycannon(Actor* arg0)
+{
+    arg0->rotation[1] = 0.0f;
+    if (arg0->unk74_7 == 0x38) {
+        actor_mark_delete(arg0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800BDC_chfantasycannon.s")
+void func_80800BDC_chfantasycannon(Actor* arg0)
+{
+    u32 ret;
+
+    ret = _plsu_entrypoint_3(arg0->unk0);
+    if (ret == 0) {
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            if (!arg0->unk64_20) {
+                func_800C3F48(0x731C5699);
+                arg0->unk58 = 0.5f;
+            }
+        }
+    }
+    arg0->unk64_20 = (ret < 1);
+}
 
 extern ActorData D_80800D78_chfantasycannon;
 ActorData* chfantasycannon_entrypoint_1()
