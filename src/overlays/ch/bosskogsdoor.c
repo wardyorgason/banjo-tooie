@@ -47,7 +47,37 @@ void func_808004F4_chbosskogsdoor(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bosskogsdoor/func_80800544_chbosskogsdoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bosskogsdoor/func_80800714_chbosskogsdoor.s")
+s32 func_80800714_chbosskogsdoor(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x91:
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x40)) {
+            if (flag_getValue(0xA06) && arg0->unk70_10 == 1) {
+                arg0->unk64_20 = 1;
+                func_80103110(arg0, 1);
+                _capod_entrypoint_13(arg0->unk0, 0, 0x18, 0x810);
+                return 1;
+            }
+        } else if (!arg0->unk74_30) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1354, 6, arg0->position, 0);
+            arg0->unk74_30 = 1;
+        }
+        return 1;
+    case 0x95:
+        func_80102424(arg0, arg0->unk70_10);
+        func_80102204(arg0);
+        return 1;
+    case 0xB:
+        if (arg2 == 0x18) {
+            _capod_entrypoint_14();
+            func_80102424(arg0, 4);
+            _glcutDll_entrypoint_6(0x10F, 0x40);
+            return 4;
+        }
+        return 3;
+    }
+    return 0;
+}
 
 extern ActorData D_808009EC_chbosskogsdoor;
 ActorData* chbosskogsdoor_entrypoint_1()
