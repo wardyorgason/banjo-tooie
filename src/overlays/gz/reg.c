@@ -1,5 +1,18 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ u32 mask;
+    /* 0x04 */ u32 value;
+    /* 0x08 */ char* name;
+} GzRegEntry;
+
+void func_8001D37C(const char* fmt, ...);
+void gzreg_entrypoint_0(void*);
+void gzreg_entrypoint_1(void);
+s32 gzreg_entrypoint_2(void*);
+void func_80800000_gzreg(u32, char*, GzRegEntry*);
+void func_808000CC_gzreg(char*, f32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/R_808005A0_gzreg.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/R_808005BC_gzreg.s")
@@ -228,4 +241,7 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/gzreg_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/gzreg_entrypoint_2.s")
+s32 gzreg_entrypoint_2(void* arg0)
+{
+    return *(s32*)((u8*)arg0 + 0x11C);
+}
