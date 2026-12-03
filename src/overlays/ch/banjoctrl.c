@@ -314,7 +314,65 @@ void func_808008D8_chbanjoctrl(ChBanjoCtrl* arg0, f32 arg1, f32 arg2)
     ml_vec3f_assign_value((f32*)arg0, arg0->unk0 + arg1, arg0->unk4, arg0->unk8 + arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_8080091C_chbanjoctrl.s")
+typedef struct {
+    u8 pad0[0x18];
+    f32 pos[3];
+} ChBanjoCtrlPos;
+
+int ml_vec3f_is_not_zero(f32[3]);
+void ml_vec3f_set_length(f32 vec[3], f32 target_length);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void ml_vec3f_clear(f32 vec[3]);
+s32 func_800F7700(u32, s32, f32*);
+void func_800F586C(s32, f32*, f32*);
+void func_800F8418(s32, f32*);
+
+void func_8080091C_chbanjoctrl(ChBanjoCtrl* arg0, s32 arg1)
+{
+    f32 vec[3];
+    f32 lo[3];
+    f32 hi[3];
+    s32 flag;
+    f32 diff[3];
+
+    flag = 0;
+    ml_vec3f_clear(vec);
+    func_800F586C(character_getActiveIndex(), lo, hi);
+    lo[0] += 1200.0f;
+    hi[0] -= 1200.0f;
+    hi[1] -= 1200.0f;
+    lo[2] += 1200.0f;
+    hi[2] -= 1200.0f;
+    if (hi[1] < ((ChBanjoCtrlPos*)arg0)->pos[1]) {
+        ((ChBanjoCtrlPos*)arg0)->pos[1] = hi[1];
+        flag = 1;
+    }
+    if (((ChBanjoCtrlPos*)arg0)->pos[0] < lo[0]) {
+        ((ChBanjoCtrlPos*)arg0)->pos[0] = lo[0];
+        func_808008D8_chbanjoctrl((ChBanjoCtrl*)vec, 1.0f, 0.0f);
+    } else if (hi[0] < ((ChBanjoCtrlPos*)arg0)->pos[0]) {
+        ((ChBanjoCtrlPos*)arg0)->pos[0] = hi[0];
+        func_808008D8_chbanjoctrl((ChBanjoCtrl*)vec, -1.0f, 0.0f);
+    }
+    if (((ChBanjoCtrlPos*)arg0)->pos[2] < lo[2]) {
+        ((ChBanjoCtrlPos*)arg0)->pos[2] = lo[2];
+        func_808008D8_chbanjoctrl((ChBanjoCtrl*)vec, 0.0f, 1.0f);
+    } else if (hi[2] < ((ChBanjoCtrlPos*)arg0)->pos[2]) {
+        ((ChBanjoCtrlPos*)arg0)->pos[2] = hi[2];
+        func_808008D8_chbanjoctrl((ChBanjoCtrl*)vec, 0.0f, -1.0f);
+    }
+    if (ml_vec3f_is_not_zero(vec)) {
+        flag = 1;
+        if (func_800F6720(arg1)) {
+            ml_vec3f_set_length(vec, 100.0f);
+            ml_getdiff_vec3f(diff, ((ChBanjoCtrlPos*)arg0)->pos, vec);
+            func_800F7700(arg1, 0xA, diff);
+        }
+    }
+    if (flag) {
+        func_800F8418(arg1, ((ChBanjoCtrlPos*)arg0)->pos);
+    }
+}
 
 void func_80800ADC_chbanjoctrl(ChBanjoCtrl* arg0)
 {
