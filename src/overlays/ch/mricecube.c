@@ -16,14 +16,16 @@
 typedef struct {
     u8 pad0[0x18];
     f32 unk18[3];
-    u8 pad24[0x8];
+    u8 pad24[0x4];
+    f32 unk28;
     f32 unk2C;
     f32 unk30;
     u8 pad34[0x4];
     f32 unk38;
     u8 pad3C[0xC];
     f32 unk48;
-    u8 pad4C[0x8];
+    u8 pad4C[0x4];
+    f32 unk50;
     f32 unk54;
 } ChmricecubeActor;
 
@@ -84,7 +86,27 @@ void func_80800778_chmricecube(Actor* arg0)
     _subaddiedialog_entrypoint_8(arg0, arg0->position, &D_808009B8_chmricecube, &D_808008B0_chmricecube, 5);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_808007B0_chmricecube.s")
+#else
+// NONMATCHING: stack slot offsets 4 bytes higher, and the two float constants come from .rodata instead of R_808008A8/R_808008AC
+void func_808007B0_chmricecube(Actor* arg0)
+{
+    ChmricecubeActor* a = (ChmricecubeActor*)arg0;
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (timer_reachedZero_dupe(&a->unk28) != 0)
+    {
+        ml_vec3f_copy(sp34, arg0->position);
+        sp34[1] = 200.0f;
+        ml_vec3f_copy(sp28, arg0->position);
+        sp28[1] = 600.0f;
+        func_800BBCB8(sp28, sp34, arg0->scale, 5, &D_808009C8_chmricecube);
+        a->unk28 = rand_fBounded(0.1f, 0.15f);
+    }
+}
+#endif
 
 void func_80800850_chmricecube(Actor* arg0)
 {
