@@ -27,6 +27,18 @@ extern void func_800F49D4(s32, void*, s32);
 extern void func_800F4AC0(s32, s32*, f32);
 extern s32 func_8010D5DC(s32, s32);
 extern s32 actor_disableCollision(Actor*);
+extern void func_801015D0(Actor*);
+extern void func_800DF744(s32, s32);
+extern s32 func_80090270(void);
+extern void* func_80101080(void);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void func_801018A4();
+extern s32 func_8010114C(Unk80132ED0*, s32, s32);
+extern void _chexploder_entrypoint_6(Actor*, f32, f32);
+extern void _chexploder_entrypoint_9(Actor*, s32, s32);
+extern void _subaddielink_entrypoint_1(s32*, s32);
+extern s32* _subaddielink_entrypoint_4(s32*);
+extern void func_80800338_chcanarymarycage(Actor*, s32**);
 
 extern s32 D_80800610_chcanarymarycage;
 extern s32 D_8080061C_chcanarymarycage;
@@ -150,7 +162,70 @@ void func_80800338_chcanarymarycage(Actor* arg0, s32** arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800410_chcanarymarycage.s")
+#else
+// NONMATCHING: register choice, instruction order and branch-likely vs plain branch
+s32 func_80800410_chcanarymarycage(Actor* arg0, s32 arg1, s32** arg2)
+{
+    s32* sp24;
+    Actor* sp20;
+    s32* sp1C;
+    void* mem;
+    s32 v;
+
+    v = arg1;
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (v)
+    {
+    case 0x90:
+        sp24 = (s32*)mem;
+        sp20 = func_80106790((Unk80132ED0*)func_80101080());
+        _chexploder_entrypoint_9(sp20, 1, 0);
+        _chexploder_entrypoint_9(sp20, 2, 1);
+        _chexploder_entrypoint_9(sp20, 3, 0);
+        _chexploder_entrypoint_6(sp20, 200.0f, 300.0f);
+        _subaddielink_entrypoint_1(sp24, *(s32*)sp20);
+        return 1;
+    case 0xAB:
+        sp1C = _subaddielink_entrypoint_4((s32*)mem);
+        func_801018A4(arg0, func_80101080());
+        if (sp1C != NULL)
+        {
+            func_8010114C(*(Unk80132ED0**)sp1C, 0xAB, 0);
+        }
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        if ((((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) == 1)
+        {
+            func_800DF744(1, 1);
+            func_800DF744(2, 0);
+        }
+        else
+        {
+            func_800DF744(1, 2);
+            func_800DF744(2, 0);
+        }
+        func_800DF744(3, 1);
+        return 1;
+    case 0x32:
+        arg0->unk79_4--;
+        if (arg0->unk79_4 == 0)
+        {
+            func_80800000_chcanarymarycage(arg0, 4);
+        }
+        return 1;
+    case 0x40:
+        if (func_80090270() == 0)
+        {
+            func_80800338_chcanarymarycage(arg0, arg2);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80800674_chcanarymarycage;
 ActorData* chcanarymarycage_entrypoint_0()
