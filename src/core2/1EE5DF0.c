@@ -24,6 +24,7 @@ extern f32 D_80136F54;
 extern s16 D_80136F5C;
 extern s16 D_80136F5E;
 extern s32 D_80136F8C;
+extern s32 D_80136F68[];
 
 f32 sqrtf(f32);
 s32 func_8010C710(Actor *);
@@ -235,7 +236,27 @@ f32 func_8010CBD0(u32 arg0, f32 *arg1)
     return 90.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CC10.s")
+#else
+// NONMATCHING: char coord array sits at sp+0x38 (original sp+0x34) and add.s operands are swapped
+s32 func_8010CC10(f32 *arg0, f32 arg1)
+{
+    s32 i;
+    f32 sp34[3];
+
+    D_80136F68[8] = 0;
+    D_80136F68[9] = 0;
+    for (i = 0; i < character_getMaxCharacters(); i++)
+    {
+        if (func_800F6438(i) && position_isWithinRangeOf(arg0, arg1 + func_8010CBD0(i, sp34), sp34))
+        {
+            D_80136F68[D_80136F68[8]++] = i;
+        }
+    }
+    return D_80136F68[8];
+}
+#endif
 
 void func_8010CCE0(void)
 {
