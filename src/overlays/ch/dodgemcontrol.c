@@ -50,6 +50,9 @@ extern void func_800DF744(s32, s32);
 extern void func_800D2748(s32, s32);
 extern Actor *func_80106790(Unk80132ED0 *);
 extern f32 func_800F1DCC(f32, f32);
+extern Actor *func_801084B0(s32, Actor **);
+extern s32 func_8080040C_chdodgemcontrol(Actor *, f32 *, s32);
+extern void func_8010D930(s32, s32, f32 *, s32 *);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern s32 D_80804E78_chdodgemcontrol[];
@@ -58,6 +61,8 @@ extern s32 D_80804F64_chdodgemcontrol[];
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
 extern DodgemF32x12 D_80804E28_chdodgemcontrol;
 extern DodgemF32x4 D_80804E18_chdodgemcontrol;
+extern s32 D_80804D20_chdodgemcontrol[];
+extern s32 D_80804D34_chdodgemcontrol[];
 
 ActorData* chdodgemcontrol_entrypoint_0()
 {
@@ -170,7 +175,31 @@ s32 func_808008EC_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800CA0_chdodgemcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800FC4_chdodgemcontrol.s")
+void func_80800FC4_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 *mem = (s32 *)actor_getAdditionalMem(arg0, 0);
+
+    if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) != 3) {
+        return;
+    }
+    if (arg2 < 0) {
+        if (mem[arg1 + 4] < -arg2) {
+            return;
+        }
+    }
+    mem[arg1 + 4] += arg2;
+    if (arg2 > 0) {
+        if (arg1 != 0) {
+            return;
+        }
+        func_8010D930(4, 0, arg0->position, D_80804D34_chdodgemcontrol);
+    } else {
+        if (arg1 != 0) {
+            return;
+        }
+        func_8010D930(5, 0, arg0->position, D_80804D20_chdodgemcontrol);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801084_chdodgemcontrol.s")
 
