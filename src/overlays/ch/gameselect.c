@@ -586,7 +586,24 @@ void func_80802480_chgameselect(Actor* arg0)
     func_80802620_chgameselect(p);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808024D4_chgameselect.s")
+typedef struct {
+    u8 pad0[0x1C];
+    s32 unk1C;
+    u8 pad20[0x8];
+    s32 unk28;
+} GameSelectZoom;
+
+s32 _gczoombox_entrypoint_5(s32, s32, s32, s32, s32);
+void _gczoombox_entrypoint_9(s32);
+void _gczoombox_entrypoint_11(s32);
+
+void func_808024D4_chgameselect(GameSelectZoom* arg0)
+{
+    arg0->unk28 = _gczoombox_entrypoint_5(0x1C, 0xD, 2, 1, 0);
+    _gczoombox_entrypoint_9(arg0->unk28);
+    _gczoombox_entrypoint_11(arg0->unk28);
+    arg0->unk1C = -1;
+}
 
 s32 _gczoombox_entrypoint_3(s32);
 void _gczoombox_entrypoint_4(s32);
