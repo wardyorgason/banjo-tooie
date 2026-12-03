@@ -1,5 +1,6 @@
 #include "common.h"
 
+void *actor_getAdditionalMem(Actor *, u32);
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
 void func_800C4AF0(f32 *, void *);
@@ -28,7 +29,18 @@ void func_80800150_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800188_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800228_chtntmineshoot.s")
+void func_80800BCC_chtntmineshoot(Actor *);
+void func_80800440_chtntmineshoot(Actor *, s32);
+void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
+void func_80800228_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_80800BCC_chtntmineshoot(arg0);
+    func_80800440_chtntmineshoot(arg0, 0);
+    _subaddierouteDll_entrypoint_3(arg0, p + 0x18, arg0->position);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800280_chtntmineshoot.s")
 
@@ -46,7 +58,6 @@ void func_80800150_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800AD0_chtntmineshoot.s")
 
-void *actor_getAdditionalMem(Actor *, u32);
 void func_80800BCC_chtntmineshoot(Actor *arg0)
 {
     u8 *p;
