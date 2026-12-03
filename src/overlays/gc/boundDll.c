@@ -14,7 +14,7 @@ extern void func_800B4354(void **arg0);
 extern s16 func_800B4374(void *arg0);
 
 extern void func_808000AC_gcboundDll(void *arg0, s32 *arg1, s32 *arg2);
-extern void func_80800280_gcboundDll(void *arg0, void *arg1, void *arg2);
+extern void *func_80800280_gcboundDll(s32 *arg0, u8 **arg1, s32 arg2);
 extern void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2);
 extern void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3);
 extern void func_80800D40_gcboundDll(void *arg0);
@@ -90,7 +90,27 @@ void gcboundDll_entrypoint_2(BoundDll *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808001A8_gcboundDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800280_gcboundDll.s")
+#else
+// NONMATCHING: register allocation and scheduling only (t8/t9 vs t6/t7 around the ori/sb and the arg2 reload)
+void *func_80800280_gcboundDll(s32 *arg0, u8 **arg1, s32 arg2)
+{
+    u8 *e;
+    u32 v;
+
+    *arg0 = *arg0 + 1;
+    *arg1 = heap_realloc(*arg1, *arg0 * 0x1C);
+    e = *arg1 + *arg0 * 0x1C - 0x1C;
+    v = *(u32 *)e;
+    *(u32 *)e = (v >> 9 << 9) ^ v;
+    e[3] = 0;
+    e[2] = e[2] | 1;
+    *(s32 *)(e + 0x14) = arg2;
+    func_800B4290((s16 *)(e + 0x18));
+    return e;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_3.s")
 
