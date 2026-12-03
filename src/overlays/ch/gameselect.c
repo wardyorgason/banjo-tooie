@@ -35,6 +35,7 @@ void func_808032CC_chgameselect(Unk80132ED0*, s32, s32, s32);
 s32 _gcstatusDll_entrypoint_10(void);
 s32 _gcstatusDll_entrypoint_16(s32);
 s32 func_80806AA8_chgameselect(void);
+void func_80802E38_chgameselect(Unk80132ED0*, s16, s32, s32);
 extern f32 B_80808578_chgameselect;
 
 /* prototypes for this unit */
@@ -1960,7 +1961,47 @@ void func_80805310_chgameselect(Actor* arg0)
     arg0->actorData[0] = 0;
 }
 
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    s8 unk3;
+    s16 unk4;
+    s16 unk6;
+    u8* unk8;
+} GameSelectMenuEntry;
+
+extern GameSelectMenuEntry D_80808424_chgameselect[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080537C_chgameselect.s")
+#else
+// NONMATCHING: constants -1/0x9D hoisted before the bltz; s1/s2/s3 register swap; one extra sw
+void func_8080537C_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 i;
+    GameSelectMenuEntry* e;
+    s32 t0;
+    s32 v1;
+
+    e = &D_80808424_chgameselect[arg1];
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], e->unk0, e->unk6);
+    for (i = 0; i < e->unk0; i++) {
+        t0 = -1;
+        if (e->unk3 >= 0) {
+            t0 = e->unk3 + i;
+        }
+        v1 = 0x9D;
+        if (e->unk8 != NULL) {
+            v1 = e->unk8[i];
+        }
+        func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], i, e->unk1 + i, -1, t0, v1);
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], e->unk4, arg2, 4);
+    func_808026C8_chgameselect(arg0->actorData[5], e->unk2);
+    arg0->actorData[0] = arg1;
+}
+#endif
 
 void func_80805474_chgameselect(s32 arg0,s32 arg1)
 {
