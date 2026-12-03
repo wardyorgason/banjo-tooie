@@ -19,6 +19,9 @@ u8 func_8009E958(void);
 s32 ability_getValue(s32);
 void func_800A3544(PlayerState *, s32);
 void bs_setState(PlayerState *, s32);
+s32 _bashoes_entrypoint_1(PlayerState *);
+void _bashoes_entrypoint_6(PlayerState *, s32);
+s32 func_800F40EC(PlayerState *);
 
 s32 basetup_entrypoint_0() 
 {
@@ -41,7 +44,33 @@ void func_80800008_basetup(PlayerState* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800080_basetup.s")
+#else
+// NONMATCHING: order only - the 0xB transform test is scheduled after the first block
+void func_80800080_basetup(PlayerState *arg0)
+{
+    s32 shoe;
+    s32 transform;
+
+    shoe = _bashoes_entrypoint_1(arg0);
+    if (func_800F40EC(arg0) == 0) {
+        return;
+    }
+    transform = player_getTransformation(arg0);
+    if (transform == 1) {
+        if (shoe == 2 || shoe == 3 || shoe == 4 || shoe == 5) {
+            _bashoes_entrypoint_6(arg0, 1);
+        }
+        return;
+    }
+    if (transform == 0xB) {
+        if (shoe == 3 || shoe == 4 || shoe == 5) {
+            _bashoes_entrypoint_6(arg0, 2);
+        }
+    }
+}
+#endif
 
 void func_80800140_basetup(f32 *arg0)
 {
