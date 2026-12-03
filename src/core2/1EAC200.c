@@ -72,7 +72,30 @@ void func_800D2970(void)
     b[0x0] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D298C.s")
+void func_800D298C(void)
+{
+    Struct_8011B530 *p;
+    s32 cur;
+
+    p = D_8011B530;
+    cur = map_getCurrent();
+    D_8012B320.unk1 = D_8012B320.unk0 = 0;
+    D_8012B320.unk4 = D_8012B320.unk18 = 0;
+    for (; p->unk0 != -1; p++)
+    {
+        if (p->unk0 == cur)
+        {
+            if (p->unk2 & 1)
+            {
+                func_800D2910(0, (u8 *)p);
+            }
+            if (p->unk2 & 2)
+            {
+                func_800D2910(1, (u8 *)p);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2A44.s")
 
