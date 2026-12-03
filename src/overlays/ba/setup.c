@@ -30,6 +30,8 @@ u8 func_8009EA20(void);
 s32 _badata_entrypoint_33(PlayerState *);
 void func_80800008_basetup(PlayerState *);
 void func_80800080_basetup(PlayerState *);
+void func_8009EB18(s32);
+void func_8009E9D8(s32);
 
 s32 basetup_entrypoint_0() 
 {
@@ -177,7 +179,43 @@ s32 func_8080071C_basetup(s32 arg0)
     return _gccubesearch_entrypoint_14(a2, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800778_basetup.s")
+#else
+// NONMATCHING: register allocation/spill slot only ($s0 vs 28(sp)), same logic
+s32 func_80800778_basetup(PlayerState *arg0)
+{
+    s32 s0;
+
+    s0 = func_8009E958();
+    switch (s0) {
+    case 1:
+        if (func_800EA068(8) != 0) {
+            if (ability_getValue(0x15) != 0) {
+                s0 = 9;
+            }
+        }
+        break;
+    case 9:
+        if (map_getCurrent() == 0x116) {
+            func_8009EB18(0);
+            s0 = 1;
+        }
+        break;
+    }
+    if (func_800EA068(0x40) != 0) {
+        if (map_getCurrent() == 0x182) {
+            s0 = 0xC;
+        } else if (map_getCurrent() == 0x188) {
+            s0 = 6;
+        } else {
+            s0 = 9;
+        }
+        func_8009E9D8(s0);
+    }
+    return s0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/basetup_entrypoint_2.s")
 
