@@ -57,7 +57,16 @@ u8 *func_800B2190(void *arg0) {
     return (u8 *)arg0 + 0x18;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2198.s")
+void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2) {
+    Ds7Model *m = (Ds7Model *)arg0;
+
+    arg1[0] = m->unk0;
+    arg1[1] = m->unk2;
+    arg1[2] = m->unk4;
+    arg2[0] = m->unk6;
+    arg2[1] = m->unk8;
+    arg2[2] = m->unkA;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B21CC.s")
 
