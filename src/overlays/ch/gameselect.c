@@ -21,6 +21,8 @@ void func_808020CC_chgameselect(Actor*, s32);
 void func_80803D00_chgameselect(s32, s32);
 s32 func_80803D60_chgameselect(s32);
 void func_808065F4_chgameselect(Actor*);
+void func_808065C0_chgameselect(Actor*);
+void func_80805310_chgameselect(Actor*);
 extern f32 B_80808578_chgameselect;
 
 /* prototypes for this unit */
@@ -30,6 +32,8 @@ void _gczoomboxdata_entrypoint_0(s32);
 void _gczoombox_entrypoint_16(s32);
 void _gczoombox_entrypoint_18(s32);
 s32 _gcstatusDll_entrypoint_15(void);
+s32 _gcstatusDll_entrypoint_17(void);
+s32 _gcstatusDll_entrypoint_18(void);
 u8* _glsavegame_entrypoint_4(s32);
 s32 func_800DB7C0(u8*);
 s32 func_800D04A0(s32, s32);
@@ -1898,7 +1902,29 @@ void func_80804BF4_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804D30_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804E34_chgameselect.s")
+s32 func_80804E34_chgameselect(Actor* arg0)
+{
+    func_80801658_chgameselect(arg0->actorData[4], 1);
+    if (_gcstatusDll_entrypoint_18() == 0xA) {
+        arg0->actorData[2] = 0;
+    } else if (_gcstatusDll_entrypoint_18() == 0x14) {
+        arg0->actorData[2] = 1;
+    } else if (_gcstatusDll_entrypoint_17() == 5) {
+        arg0->actorData[2] = 2;
+    } else if (_gcstatusDll_entrypoint_17() == 0xA) {
+        arg0->actorData[2] = 3;
+    } else {
+        arg0->actorData[2] = 0;
+    }
+    arg0->unk64_20 = 0;
+    if (func_800AA0B8()) {
+        func_808065C0_chgameselect(arg0);
+    } else {
+        func_80805310_chgameselect(arg0);
+        func_80803D00_chgameselect(4, 1);
+    }
+    return -1;
+}
 
 void func_80804F14_chgameselect(Actor* arg0)
 {
