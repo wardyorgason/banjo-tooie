@@ -32,6 +32,9 @@ u32 func_8010A828(Actor *, u32);
 s32 func_800DA9E4(s32, s32);
 s32 func_8010CB0C(f32 *, s32, s32, s32);
 void func_808004C0_chsilo(Actor *, s32);
+s32 activePlayer_includedInTransformMask(s32);
+s32 func_8010CAC0(f32 *, u32);
+f32 time_getDelta(void);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
@@ -222,7 +225,30 @@ void func_808009E8_chsilo(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800A40_chsilo.s")
+#else
+// NONMATCHING: arg0 kept in $s0 (frame 40) instead of spilled $a3 (frame 32); arg-setup scheduling
+void func_80800A40_chsilo(Actor *arg0) {
+    s32 flag;
+
+    flag = activePlayer_includedInTransformMask(1);
+    if (func_8010CAC0(arg0->position, 0x1F4) && flag && *(f32 *)((u8 *)arg0 + 0x24) <= 0.0f) {
+        if (arg0->unk70_10 != 2 && arg0->unk70_10 != 3 && arg0->unk70_10 != 7) {
+            if (func_800DA9E4(0x334, 1) == 0) {
+                func_80800104_chsilo(arg0, 0xDA6, 8);
+            }
+            if (arg0->unk6C_0 != 0) {
+                func_808004C0_chsilo(arg0, 2);
+            }
+        }
+    } else if (*(f32 *)((u8 *)arg0 + 0x24) > 0.0f && flag) {
+        *(f32 *)((u8 *)arg0 + 0x24) -= time_getDelta();
+    } else if (arg0->unk70_10 != 1 && arg0->unk70_10 != 6) {
+        func_808004C0_chsilo(arg0, 6);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800B80_chsilo.s")
 
