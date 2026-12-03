@@ -86,7 +86,49 @@ void func_80800668_gcmapDll(s32 arg0, s16 *arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_80800A94_gcmapDll.s")
+typedef struct {
+    u8 pad0[0x4];
+    s32 unk4;
+    s32 unk8;
+    u8 padC[0x8];
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    u8 pad20[0x4];
+    s32 unk24;
+    u8 pad28[0x4];
+} GcMapThing;
+
+void _dbtex_entrypoint_1(s32);
+void func_800B23E0(s32);
+void _glidmake_entrypoint_4(s32);
+void _rtlight_entrypoint_0(s32);
+void _vpmodule_entrypoint_1(s32, s32);
+
+void func_80800A94_gcmapDll(u8 *arg0, s32 arg1)
+{
+    GcMapThing *p;
+
+    p = &((GcMapThing *)arg0)[arg1];
+    if (p->unk24 != 0) {
+        _dbtex_entrypoint_1(p->unk24);
+        p->unk24 = 0;
+    }
+    if (p->unk14 != 0) {
+        func_800B23E0(p->unk14);
+    }
+    if (p->unk4 != 0) {
+        _glidmake_entrypoint_4(p->unk4);
+    }
+    if (p->unk8 != 0) {
+        _rtlight_entrypoint_0(p->unk8);
+        p->unk8 = 0;
+    }
+    if (p->unk1C != 0) {
+        _vpmodule_entrypoint_1(p->unk1C, p->unk18);
+        p->unk1C = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_4.s")
 
