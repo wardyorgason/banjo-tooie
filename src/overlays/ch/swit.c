@@ -241,7 +241,34 @@ void chswitch_entrypoint_9(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/chswitch_entrypoint_10.s")
 
+s32 func_800CB854(s32*);
+void func_80102204(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_8080093C_chswitch.s")
+#else
+// NONMATCHING: only temp register numbering differs in the flag-store block
+s32 func_8080093C_chswitch(Actor* arg0)
+{
+    s32 sp24;
+
+    if (func_800CB854(&sp24) == 1)
+    {
+        func_80100120(arg0);
+        if (!arg0->unk64_17)
+        {
+            if (flag_getValue(arg0->actorData[7]) != 0)
+            {
+                func_80102424(arg0, 3);
+                func_80102204(arg0);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+                arg0->unk6C_0 = 1;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 void chswitch_entrypoint_11(Actor* arg0)
 {
