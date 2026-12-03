@@ -2,6 +2,10 @@
 #include "ca/pod.h"
 #include "su/baddielink.h"
 #include "su/baddieaudioloop.h"
+#include "su/baddieaudioquick.h"
+
+void func_800E15CC(s32, f32, f32);
+void func_80018820(s32, f32, f32);
 
 void func_808041C4_chweldarboss(void*, s32);
 void _subaddielink_entrypoint_3(void*);
@@ -99,7 +103,15 @@ void func_808023BC_chweldarboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808029D8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802ABC_chweldarboss.s")
+extern u32 D_808049EC_chweldarboss;
+
+void func_80802ABC_chweldarboss(Actor* arg0, f32 arg1)
+{
+    if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808049EC_chweldarboss, arg1)) {
+        func_800E15CC(0, 10.0f, 0.8f);
+        func_80018820(0, 0.8f, 0.3f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802B1C_chweldarboss.s")
 
