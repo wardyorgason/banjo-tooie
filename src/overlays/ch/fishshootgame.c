@@ -121,7 +121,44 @@ void func_80800AF0_chfishshootgame(Actor *arg0)
     arg0->unk3C = func_80108528(0x1D0, arg0->position, 0, &arg0)->unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800B30_chfishshootgame.s")
+typedef struct
+{
+    u8 pad0[4];
+    f32 unk4;
+    u8 pad8[8];
+    f32 unk10;
+    u8 pad14[4];
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    u8 pad24[0xE];
+    s16 unk32;
+    u8 pad34[2];
+    s16 unk36[1][3];
+} FishMemB30_chfishshootgame;
+
+void func_80800B30_chfishshootgame(Actor *arg0)
+{
+    f32 sp24[3];
+    Actor *a;
+    FishMemB30_chfishshootgame *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3s_to_vec3f(sp24, mem->unk36[mem->unk32]);
+    sp24[1] = arg0->position[1] + rand_fBounded(-200.0f, 0.0f);
+    if (sp24[1] < mem->unk10)
+    {
+        sp24[1] = mem->unk10;
+    }
+    else if (mem->unk4 < sp24[1])
+    {
+        sp24[1] = mem->unk4;
+    }
+    a = func_80108528(0x1BF, sp24, 0, &arg0);
+    a->unk3C = arg0->unk0;
+    a->unk58 = mem->unk18 * 100.0f + 100.0f;
+    a->unk50 = mem->unk20;
+}
 
 extern s16 D_808019A8_chfishshootgame[];
 
