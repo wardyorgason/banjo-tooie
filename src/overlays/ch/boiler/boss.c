@@ -58,6 +58,11 @@ extern void func_808027E4_chboilerboss(Actor*, s32, s32, s32);
 extern s32 actor_disableCollision(Actor*);
 extern void func_80801B88_chboilerboss(Actor*, Unk80132ED0*);
 extern void func_8080221C_chboilerboss(Actor*, s32, f32);
+extern Actor* func_801084B0(s32, Actor**);
+extern void func_80102424(Actor*, s32);
+extern void func_80102FDC(Actor*, f32);
+extern void func_80105A9C(Actor*, f32);
+extern f32 D_80802B4C_chboilerboss[4];
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -147,7 +152,23 @@ void func_808014F4_chboilerboss(Actor* arg0, f32* arg1, f32 arg2)
     arg1[1] -= 10.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801584_chboilerboss.s")
+#else
+// NONMATCHING: register allocation only (t0/t1 vs a0/t1, one extra a0 load)
+void func_80801584_chboilerboss(Actor* arg0, s32 arg1)
+{
+    Actor* a;
+    s32 idx;
+
+    a = func_801084B0(arg1, &arg0);
+    a->unk3C = arg0->unk0;
+    func_80102424(a, a->unk70_10);
+    func_80102FDC(a, arg0->scale);
+    idx = 3 - arg0->unk0->unk28_11 - arg0->unk0->unk28_12 - arg0->unk0->unk28_13;
+    func_80105A9C(a, D_80802B4C_chboilerboss[idx]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801628_chboilerboss.s")
 
