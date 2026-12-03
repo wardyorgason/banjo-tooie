@@ -1,4 +1,5 @@
 #include "common.h"
+#include "su/deflect.h"
 
 extern ActorData D_80800EB4_chseaweedbaddy;
 ActorData* chseaweedbaddy_entrypoint_0()
@@ -12,7 +13,10 @@ ActorData* chseaweedbaddy_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800018_chseaweedbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_8080043C_chseaweedbaddy.s")
+void func_8080043C_chseaweedbaddy(Actor* arg0)
+{
+    _sudeflect_entrypoint_1(arg0->position, arg0->scale * 120.0f, arg0->scale * 100.0f, 0.0f, 0xA);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800498_chseaweedbaddy.s")
 
