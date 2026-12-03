@@ -951,7 +951,23 @@ s32 func_80802A40_bsfirstp(PlayerState* self, s32 arg1)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802AA8_bsfirstp.s")
+typedef struct {
+    s16 a;
+    s16 b;
+} FirstpPair;
+
+extern s32 D_8080AE44_bsfirstp[][8];
+extern s16 D_8080ADF4_bsfirstp[][8];
+
+void func_80802AA8_bsfirstp(PlayerState* self, FirstpPair arg1, s16* arg2, s16* arg3)
+{
+    s32 i = func_800A3280(self) - 1;
+
+    arg2[0] = D_8080AE44_bsfirstp[i][arg1.b * 2];
+    arg2[1] = D_8080ADF4_bsfirstp[i][arg1.b * 2];
+    arg3[0] = D_8080AE44_bsfirstp[i][arg1.b * 2 + 1];
+    arg3[1] = D_8080ADF4_bsfirstp[i][arg1.b * 2 + 1];
+}
 
 void bsfirstp_entrypoint_6(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
 {
