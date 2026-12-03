@@ -16,6 +16,15 @@ s32 _subaddiesect_entrypoint_1(Actor*);
 s32 func_80800EE0_chtransparentfish(s32);
 s32 func_80800E10_chtransparentfish(s32);
 void func_80800B60_chtransparentfish(void);
+s32 func_8080078C_chtransparentfish(Actor*, s32, s32);
+s32 _subaddielink_entrypoint_3(s32*);
+s32 collectable_isCollected(s32, s32);
+Unk80132ED0* func_800D10D4(s32, s32, f32*, s32, Unk80132ED0*);
+Actor* func_80106790(Unk80132ED0*);
+void func_80102424(Actor*, s32);
+s32 func_80107070(Actor*, s32);
+Actor* func_80108474(u32, f32*, s32);
+void func_80108B04(Actor*, u32);
 s32 _subaddiesect_entrypoint_0(Actor*, s32, u32);
 u32 character_getActiveIndex(void);
 s32 func_800F52B8(s32, s32);
@@ -49,6 +58,7 @@ typedef struct {
 } TransparentFishTbl;
 extern TransparentFishTbl D_80800FB4_chtransparentfish[];
 extern TransparentFishTbl D_80800FB8_chtransparentfish[];
+extern TransparentFishTbl D_80800FBC_chtransparentfish[];
 typedef struct {
     f32 unk0;
     f32 unk4;
