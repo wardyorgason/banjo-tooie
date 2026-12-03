@@ -127,7 +127,9 @@ void func_80807F5C_bsfirstp(PlayerState*);
 void func_80807D70_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
-f32 func_808057C8_bsfirstp(f32*, f32, f32, f32, f32);
+f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
+f32 func_8080549C_bsfirstp(f32*, f32, s32, f32*, f32);
+f32 func_80805644_bsfirstp(f32*, f32, s32, f32*, f32);
 void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
@@ -1950,7 +1952,38 @@ void func_80805380_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805644_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808057C8_bsfirstp.s")
+#else
+// NONMATCHING: registers/stack slots/frame size only (p in $s0 vs spill, frame 0x48 vs 0x40)
+f32 func_808057C8_bsfirstp(f32* arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
+{
+    f32* p;
+    f32 ret;
+    f32 s;
+    f32 a;
+    f32 tmp;
+    f32 cur;
+
+    p = arg0;
+    cur = p[0];
+    ret = 0.0f;
+    if ((arg1 - cur) * cur < 0.0f) {
+        ret = func_8080549C_bsfirstp(p, arg1, arg2, &arg3, arg4);
+    }
+    if (arg3 != 0.0f) {
+        s = (0.0f <= arg1) ? 1.0f : -1.0f;
+        cur = p[0];
+        a = cur * s;
+        if (a < arg1 * s) {
+            tmp = s;
+            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, arg2, &arg3, arg4);
+            p[0] = tmp * a;
+        }
+    }
+    return ret + p[0] * arg3;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808058F0_bsfirstp.s")
