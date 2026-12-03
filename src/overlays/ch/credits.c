@@ -4,6 +4,31 @@
 #include "gc/frontend.h"
 #include "core2/1E7EE40.h"
 #include "core2/1EAD060.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
+
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 func_800B8CFC(char*);
+void func_800B80D0(GraphicsBuffers*);
+void func_800B8E28(GraphicsBuffers*, s32, s32, char*);
+s32 _glglobalsettings_entrypoint_3(void);
+void graphics_setTextAlpha(s32);
+void graphics_setTextScale(f32);
+void* actor_getAdditionalMem(Actor*, u32);
+void graphics_resetTextParams(void);
+void func_800B7F14(GraphicsBuffers*);
+void func_800B811C(GraphicsBuffers*);
+void func_800B8CB0(s32);
+s32 string_length(char*);
+void func_80800E4C_chcredits(char*, s32, GraphicsBuffers*, s32);
+void func_800E41CC(void);
+void func_800E3C8C(f32, f32);
+void func_800E39D8(s32*, s32*);
+void func_800E3CE8(void);
+void func_800E44FC(void*);
+void func_800E7C28(void*);
+void func_800E7CF4(void*);
+void func_800E4208(void);
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -26,6 +51,11 @@ extern CreditsTableEntry D_80801208_chcredits[];
 extern CreditsTableEntry D_80801202_chcredits[];
 extern CreditsTableEntry D_808012C0_chcredits[];
 extern CreditsTableEntry D_808012BA_chcredits[];
+extern f32 D_8080155C_chcredits;
+extern f32 D_80801578_chcredits[][3];
+extern f32 D_80801560_chcredits[][3];
+extern f32* D_80801548_chcredits;
+extern f32* D_80801554_chcredits;
 
 s32 func_80800000_chcredits(s32 arg0)
 {
@@ -207,13 +237,86 @@ void func_808003E8_chcredits(s32 *arg0, s32 arg1)
 void func_80800BCC_chcredits(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800BD4_chcredits.s")
+void func_80800BD4_chcredits(Actor* arg0)
+{
+    MapId map;
+
+    *(u8 *)((u8 *)arg0 + 0x7A) &= 0xFF3F;
+    ml_vec3f_assign_value(arg0->position, 0.0f, 0.0f, 0.0f);
+    map = map_getCurrent();
+    if (map == 0x19C || map == 0x19D)
+    {
+        if (func_800DA9E4(FLAG2_650_UNK, 0) != 0)
+        {
+            func_80800710_chcredits((s32)arg0, 6);
+        }
+        else
+        {
+            func_80800710_chcredits((s32)arg0, 7);
+        }
+        func_808003E8_chcredits((s32 *)arg0, 0);
+    }
+    else
+    {
+        func_808002A4_chcredits((s32 *)arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800C84_chcredits.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800E4C_chcredits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800F50_chcredits.s")
+#else
+// NONMATCHING: register allocation/frame size and one extra redundant branch
+void func_80800F50_chcredits(Actor* arg0, GraphicsBuffers* arg1)
+{
+    s32 i;
+    s32 x;
+    u8* mem;
+    s32 y;
+    char* p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    graphics_resetTextParams();
+    func_800B7F14(arg1);
+    func_800B8CB0(1);
+    x = 0x55;
+    y = 0x78;
+    if (D_8012760D.unk3.unk1 == 2)
+    {
+        x = 0xA0;
+        y = 0xAF;
+        if (string_length((char *)(mem + 0x80)) != 0)
+        {
+            x = 0x91;
+        }
+    }
+    if (string_length((char *)mem) != 0)
+    {
+        if (string_length((char *)(mem + 0x80)) != 0)
+        {
+            func_80800E4C_chcredits((char *)mem, (s32)(x - 7.5f), arg1, arg0->unk6C_0);
+            func_80800E4C_chcredits((char *)(mem + 0x80), (s32)(x + 7.5f), arg1, arg0->unk6C_0);
+        }
+        else
+        {
+            func_80800E4C_chcredits((char *)mem, x, arg1, arg0->unk6C_0);
+        }
+    }
+    p = (char *)(mem + 0x100);
+    for (i = 0; i < 3; i++)
+    {
+        if (string_length(p) != 0)
+        {
+            func_80800E4C_chcredits(p, y + i * 0xF, arg1, arg0->unk6C_0);
+        }
+        p += 0x80;
+    }
+    func_800B811C(arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80801108_chcredits.s")
 
