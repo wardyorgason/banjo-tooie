@@ -9,6 +9,7 @@
 #include "core2/1EDC7B0.h"
 #include "core2/1EE1510.h"
 #include "ch/appearfx.h"
+#include "su/deflect.h"
 
 extern ActorData D_80802748_chstatueboss;
 extern s16 D_80802624_chstatueboss[];
@@ -255,4 +256,21 @@ void func_80802268_chstatueboss(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080232C_chstatueboss.s")
+void func_8080232C_chstatueboss(Actor* arg0)
+{
+    f32 sp30[3];
+    f32 dist;
+
+    if (_subaddieskeleton_entrypoint_0(arg0, 0x1E, sp30)) {
+        dist = func_800F1DF4(arg0->position, sp30);
+        ml_translateAngleDist(sp30, dist, 80.0f);
+        sp30[1] = arg0->position[1];
+        _sudeflect_entrypoint_1(sp30, 300.0f, -50.0f, 250.0f, 2);
+    }
+    if (_subaddieskeleton_entrypoint_0(arg0, 0x10, sp30)) {
+        dist = func_800F1DF4(arg0->position, sp30);
+        ml_translateAngleDist(sp30, dist, 80.0f);
+        sp30[1] = arg0->position[1];
+        _sudeflect_entrypoint_1(sp30, 300.0f, -50.0f, 250.0f, 2);
+    }
+}
