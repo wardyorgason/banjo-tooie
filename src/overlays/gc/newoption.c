@@ -303,7 +303,17 @@ void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_33.s")
+void gcnewoption_entrypoint_33(OptionState* arg0) {
+	s32 i;
+
+	*(s16*)((u8*)arg0 + 0x238) = 1;
+	if (*(void**)((u8*)arg0 + 0x20) != NULL) {
+		_gczoombox_entrypoint_23(*(ZoomboxStruct**)((u8*)arg0 + 0x20), 0);
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		_gczoombox_entrypoint_23(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + i * 4), 0);
+	}
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_34.s")
