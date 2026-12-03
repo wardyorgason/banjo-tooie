@@ -1,6 +1,9 @@
+#define _fxdialog_entrypoint_4 _fxdialog_entrypoint_4_header_proto
 #include "gc/zoombox.h"
+#undef _fxdialog_entrypoint_4
 
-void func_80800294_gczoombox(ZoomboxStruct* arg0, s32 arg1);
+void _fxdialog_entrypoint_4(GraphicsBuffers*, s32, s32, f32, f32, s32, s32);
+
 void func_80800228_gczoombox(ZoomboxStruct*);
 void func_80802BF4_gczoombox(ZoomboxStruct*);
 void func_808004D0_gczoombox(ZoomboxStruct*);
@@ -10,6 +13,17 @@ s32 func_800AF5A0(s32);
 
 void gczoombox_entrypoint_16(ZoomboxStruct*);
 void gczoombox_entrypoint_15(ZoomboxStruct*);
+void gczoombox_entrypoint_18(ZoomboxStruct*);
+
+typedef struct {
+    u8 pad0[0x171];
+    u8 unk171;
+    u8 pad172[0x72];
+    u8 unk1E4;
+    u8 unk1E5;
+    u8 unk1E6;
+    u8 unk1E7;
+} ZoomboxBytes;
 
 extern s16 D_80803E80_gczoombox[];
 
@@ -69,7 +83,14 @@ void gczoombox_entrypoint_0(ZoomboxStruct* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080014C_gczoombox.s")
+void func_8080014C_gczoombox(u8* arg0, u8* arg1, s32 arg2, s32 arg3)
+{
+    s32 i;
+
+    for (i = arg2; i < arg3; i++) {
+        arg1[i - arg2] = arg0[i];
+    }
+}
 
 void func_808001D4_gczoombox(char* arg0, s32 arg1)
 {
@@ -111,7 +132,21 @@ void func_80800228_gczoombox(ZoomboxStruct* arg0)
     p->unk1A8 = (f32)v + p->unk1A4;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800294_gczoombox.s")
+#else
+// NONMATCHING: same instructions/offsets; scratch registers one number lower (t7/t8 vs t8/t9)
+void func_80800294_gczoombox(arg0) ZoomboxStruct* arg0;
+{
+    ZoomboxLocalA* p = (ZoomboxLocalA*)arg0;
+
+    if ((p->unk1E4 & 0x80000000) != 0 && (p->unk1E4 & 0x04000000) == 0) {
+        p->unk1A4 = (f32)p->unk1B0;
+    } else {
+        func_80800228_gczoombox(arg0);
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x171];
@@ -190,9 +225,56 @@ void func_80800470_gczoombox(ZoomboxStruct* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808004D0_gczoombox.s")
+#else
+// NONMATCHING: same instructions/calls/loop; scratch-register colouring, store scheduling,
+// and `andi 0xffbf`/`0xfffb` where mine uses the byte-equivalent `andi 0xbf`/`0xfb`
+void func_808004D0_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxBytes* p = (ZoomboxBytes*)arg0;
+    s32 i;
 
+    p->unk1E5 |= 1;
+    p->unk1E7 &= 0xFB;
+    p->unk171 = 6;
+    p->unk1E5 &= 0x7F;
+    func_808001D4_gczoombox((char*)arg0, 0x30);
+    func_808001D4_gczoombox((char*)arg0 + 0x30, 0x30);
+    p->unk1E4 &= 0xBF;
+    p->unk1E4 &= 0xDF;
+    p->unk1E4 &= 0xF7;
+    p->unk1E4 &= 0xFB;
+    p->unk1E4 &= 0x7F;
+    if (arg0->unk14C == -1.0f) {
+        if (func_800FCCD4(arg0->unk144[0]) != 0) {
+            func_800FC74C(arg0->unk144[0]);
+        }
+    } else if (arg0->unk178 != 0) {
+        for (i = 0; i < arg0->unk178; i++) {
+            if (func_800C3D78(arg0->unk144[i]) != 0) {
+                func_800C3CE8(arg0->unk144[i]);
+            }
+        }
+    }
+    arg0->unk170 = 0;
+    gczoombox_entrypoint_18(arg0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808005F0_gczoombox.s")
+#else
+// NONMATCHING: same compares/constants/order; scratch registers differ (v1/a1 vs v0) and
+// the last two branches come out branch-likely (bnezl) instead of bnez+nop
+s32 func_808005F0_gczoombox(u8 arg0, u8 arg1)
+{
+    if (arg1 == 0) {
+        return arg0 == 0x2E || arg0 == 0x21 || arg0 == 0x2C || arg0 == 0x2D || arg0 == 0x3F;
+    }
+    return arg0 == 1 || arg0 == 0x34 || arg0 == 0x40 || arg0 == 0x42;
+}
+#endif
 
 void gczoombox_entrypoint_1(char* arg0)
 {
@@ -277,9 +359,42 @@ void func_80800E44_gczoombox(ZoomboxStruct* arg0, char* dst, char* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800FE0_gczoombox.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80801424_gczoombox.s")
+typedef struct {
+    u8 pad0[0x1AE];
+    s16 unk1AE;
+    s16 unk1B0;
+    s16 unk1B2;
+    u8 pad1B4[0x8];
+    s16 unk1BC;
+    u8 pad1BE[0x1E];
+    f32 unk1DC;
+    u8 unk1E0[0x4];
+    u8 unk1E4;
+    u8 pad1E5[0x7];
+    f32 unk1EC;
+} ZoomboxLocalD;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808014A8_gczoombox.s")
+void func_80801424_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx)
+{
+    ZoomboxLocalD* p = (ZoomboxLocalD*)arg0;
+    s32 a2;
+
+    _fxdialog_entrypoint_0();
+    _fxdialog_entrypoint_1(p->unk1AE, p->unk1B0);
+    _fxdialog_entrypoint_2(p->unk1DC);
+    a2 = (p->unk1E4 & 1) ? 2 : 0;
+    _fxdialog_entrypoint_3(gfx, p->unk1EC * (216.0f * p->unk1DC), a2, p->unk1BC);
+}
+
+void func_808014A8_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx, s32 arg2, s32 arg3, s32 arg4, f32 arg5)
+{
+    ZoomboxLocalD* p = (ZoomboxLocalD*)arg0;
+
+    if (arg0->unk172 != 0x44) {
+        _fxdialog_entrypoint_4(gfx, arg4, *(s8*)((u8*)arg0 + 0x1CF), (f32)arg2 * p->unk1DC, (f32)arg3 * p->unk1DC,
+            (s32)((f32)(arg0->unk1AC * arg0->unk1BC) * arg5 / 255.0f), p->unk1E4 & 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080156C_gczoombox.s")
 
