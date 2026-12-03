@@ -7,7 +7,15 @@ s16* gccubesearch_entrypoint_14(s32, s32*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_1.s")
+s16* gccubesearch_entrypoint_1(s32 arg0, f32* arg1)
+{
+    s32 sp1C[3];
+
+    sp1C[0] = arg1[0];
+    sp1C[1] = arg1[1];
+    sp1C[2] = arg1[2];
+    return gccubesearch_entrypoint_14(arg0, sp1C);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_2.s")
