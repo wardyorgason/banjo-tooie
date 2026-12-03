@@ -166,8 +166,6 @@ ActorData* chtransparentfish_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800B60_chtransparentfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800E10_chtransparentfish.s")
-
 typedef struct {
     s32 key;
     s32 unk4;
@@ -179,6 +177,17 @@ typedef struct {
 } TransparentFishEntry;
 
 extern TransparentFishEntry B_808010E0_chtransparentfish[];
+
+s32 func_80800E10_chtransparentfish(s32 arg0) {
+    s32 ret;
+    s32 i;
+
+    ret = 1;
+    for (i = 0; i < arg0; i++) {
+        ret &= ((TransparentFishPair*)B_808010E0_chtransparentfish)[i].val != -1;
+    }
+    return ret;
+}
 
 s32 func_80800EE0_chtransparentfish(s32 arg0) {
     s32 i;
