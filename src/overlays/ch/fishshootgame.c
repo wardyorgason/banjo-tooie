@@ -3,6 +3,7 @@
 #include "core2/1EB2840.h"
 #include "core2/1EB3750.h"
 #include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDB4D0.h"
 #include "core2/1EE1510.h"
@@ -54,7 +55,14 @@ void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A28_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A90_chfishshootgame.s")
+void func_80800A90_chfishshootgame(Actor *arg0, f32 *arg1)
+{
+    void *sp1C;
+
+    sp1C = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(arg1, arg0->position);
+    arg1[1] += *(f32 *)((u8 *)sp1C + 0x24) + 60.0f;
+}
 
 void func_80800AF0_chfishshootgame(Actor *arg0)
 {
