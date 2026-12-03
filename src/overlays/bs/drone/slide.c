@@ -11,6 +11,10 @@
 #include "ba/key.h"
 #include "ba/yaw.h"
 #include "bs/state.h"
+#include "ba/stick.h"
+#include "core2/1E7D460.h"
+#include "core2/1EB2840.h"
+#include "core2/1ECB0F0.h"
 
 void func_800963C0(PlayerState *, f32 *);
 s32 func_800F1988(f32 *, f32 *, f32 *);
@@ -72,7 +76,27 @@ void bsdroneslide_entrypoint_0(PlayerState *arg0) {
     func_80800080_bsdroneslide(arg0, sp28);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/slide/func_808001F4_bsdroneslide.s")
+#else
+/* NONMATCHING: FP registers of delta/yaw in the final mul/add ($f12/$f2 instead of $f2/$f16) */
+void func_808001F4_bsdroneslide(PlayerState *arg0, f32 arg1) {
+    f32 dt;
+    f32 delta;
+    f32 yaw;
+
+    if (bastick_distance(arg0) != 0.0f) {
+        arg1 += func_800F0DC0(func_800F1DCC(bastick_getAngleRelativeToBanjo(arg0), arg1), 60.0f);
+    }
+    yaw = func_8009BB18(arg0);
+    delta = func_800F1DCC(arg1, yaw);
+    dt = time_getDelta();
+    delta *= dt;
+    yaw += delta;
+    baphysics_set_target_yaw(arg0, yaw);
+    func_800A4DA4(arg0, 8);
+}
+#endif
 
 void bsdroneslide_entrypoint_1(PlayerState *arg0) {
     s32 next_state;
