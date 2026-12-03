@@ -1,5 +1,7 @@
 #include "common.h"
 #include "vector.h"
+#include "core2/1E9A960.h"
+#include "core1/heap.h"
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -52,7 +54,16 @@ s32 fxrain_entrypoint_2(FxRain* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_4.s")
+void fxrain_entrypoint_4(FxRain* arg0)
+{
+    if (arg0->unk0 != 0)
+    {
+        func_800C2FDC(arg0->unk0);
+        arg0->unk0 = 0;
+    }
+    vector_free(arg0->unk20);
+    heap_free(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_5.s")
 
