@@ -74,6 +74,8 @@ void func_80804D30_chgameselect(Actor*, s32);
 void func_808038EC_chgameselect(Actor*, s32, s32);
 s32 func_80807A10_chgameselect(Actor*, s16, s16);
 void _glglobalsettings_entrypoint_2();
+void _glglobalsettings_entrypoint_4(s32);
+void _glglobalsettings_entrypoint_8(s32);
 void _gldbstring_entrypoint_2(s32);
 void func_80802620_chgameselect(Actor*);
 
@@ -864,7 +866,17 @@ void func_80804694_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804948_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080499C_chgameselect.s")
+void func_8080499C_chgameselect(s32 arg0, s32 arg1)
+{
+    switch (arg0) {
+    case 1:
+        _glglobalsettings_entrypoint_4(arg1);
+        break;
+    case 2:
+        _glglobalsettings_entrypoint_8(arg1);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808049E8_chgameselect.s")
 
