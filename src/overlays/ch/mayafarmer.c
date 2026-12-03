@@ -58,7 +58,22 @@ void func_80800520_chmayafarmer(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800540_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_8080085C_chmayafarmer.s")
+extern s32 collectable_isSpawned(s32, s32);
+extern s32 _glcutDll_entrypoint_20();
+
+void func_8080085C_chmayafarmer(Actor* arg0)
+{
+    arg0->scale = 0.375f;
+    if (collectable_isSpawned(4, 1)) {
+        arg0->unk74_7 = 0;
+        func_808001CC_chmayafarmer(arg0, 5);
+    }
+    if (_glcutDll_entrypoint_20()) {
+        arg0->unk74_7 = 0;
+        func_808001CC_chmayafarmer(arg0, 5);
+        arg0->unk64_19 = 1;
+    }
+}
 
 extern ActorData D_80801278_chmayafarmer;
 ActorData* chmayafarmer_entrypoint_0()
