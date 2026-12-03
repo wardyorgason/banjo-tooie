@@ -12,6 +12,10 @@ extern void _subaddielink_entrypoint_5();
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern void _subaddieskeleton_entrypoint_1();
 extern void ml_vec3f_copy(f32[], f32[]);
+extern s32 collectable_isCollected(s32, s32);
+extern void* _subaddielink_entrypoint_4();
+extern void func_80801740_chfantasyeyeball(Actor*, f32*);
+extern void func_8010C964();
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
 
@@ -54,7 +58,21 @@ void func_80801314_chfantasyeyeball(Actor* arg0)
     *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801378_chfantasyeyeball.s")
+void func_80801378_chfantasyeyeball(Actor* arg0)
+{
+    void* temp;
+
+    if (collectable_isCollected(0x4C, 1) == 0) {
+        if (arg0->unk7C_12) {
+            temp = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+            if (temp != NULL) {
+                func_80801740_chfantasyeyeball(arg0, (f32*)temp + 1);
+                ((f32*)temp)[2] -= 48.0f;
+                func_8010C964(temp);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808013F8_chfantasyeyeball.s")
 
