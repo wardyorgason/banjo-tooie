@@ -2,11 +2,51 @@
 #include "core1/mlmtx.h"
 #include "core2/1ECBCC0.h"
 
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void ml_vec3f_normalizeMagnitude(f32 vec[3]);
+f32 ml_sin2f(f32);
+f32 ml_cos2f(f32);
+f32 mlAbsF(f32);
+f32 func_80013AAC(f32);
+f32 func_80013A7C(f32);
+f32 func_800138D0(f32);
+void func_800F274C(MtxF* arg0);
+s32 func_800F3214(s32* arg0, s32* arg1, s32* arg2, f32 arg3);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F23D0.s")
+#else
+// NONMATCHING: local array at sp+0x24 not sp+0x20; two loads/add.s ordered differently
+void func_800F23D0(MtxF* arg0, s32 arg1, s32 arg2) {
+    f32 sp20[3];
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2454.s")
+    ml_vec3f_copy(sp20, (f32*)arg2);
+    for (i = 0; i < 3; i++) {
+        ((f32*)arg1)[i] = arg0->m[3][i] + (sp20[0] * arg0->m[0][i] + sp20[1] * arg0->m[1][i] + sp20[2] * arg0->m[2][i]);
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F24D0.s")
+void func_800F2454(MtxF* arg0, f32* arg1, f32* arg2) {
+    s32 i;
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp20, arg2);
+    for (i = 0; i < 3; i++) {
+        arg1[i] = sp20[0] * arg0->m[0][i] + sp20[1] * arg0->m[1][i] + sp20[2] * arg0->m[2][i];
+    }
+}
+
+void func_800F24D0(MtxF* arg0, f32* arg1, f32* arg2) {
+    s32 i;
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp20, arg2);
+    for (i = 0; i < 3; i++) {
+        arg1[i] = sp20[0] * arg0->m[i][0] + sp20[1] * arg0->m[i][1] + sp20[2] * arg0->m[i][2];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F254C.s")
 
@@ -25,7 +65,16 @@ void func_800F2704(MtxF* arg0, f32 arg1, f32 arg2, f32 arg3) {
     arg0->m[3][2] = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F274C.s")
+void func_800F274C(MtxF* arg0) {
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            arg0->m[i][j] = (i == j) ? 1.0f : 0.0f;
+        }
+    }
+}
 
 //guMtxCatF
 void func_800F27D4(f32 lmf[4][4], f32 rmf[4][4], f32 dst[4][4]) {
@@ -60,7 +109,31 @@ void func_800F293C(MtxF* arg0, f32 arg1[4][4]) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2984.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2C1C.s")
+void func_800F2C1C(MtxF* arg0, f32* arg1) {
+    f32 s;
+    f32 c;
+
+    c = mlAbsF(arg0->m[2][1]);
+    if (0.0000099999997f < 1.0f - c) {
+        arg1[0] = func_80013AAC(-arg0->m[2][1]);
+        s = func_800138D0(arg1[0]);
+    } else {
+        s = 0.0f;
+        if (arg0->m[2][1] < 0.0f) {
+            arg1[0] = 90.0f;
+        } else {
+            arg1[0] = -90.0f;
+        }
+    }
+    if (s != 0.0f) {
+        s = 1.0f / s;
+        arg1[1] = func_80013AAC(arg0->m[2][0] * s);
+        arg1[2] = func_80013AAC(arg0->m[0][1] * s);
+    } else {
+        arg1[1] = func_80013A7C(arg0->m[0][0]);
+        arg1[2] = 0.0f;
+    }
+}
 
 // Transforms a Vec4f by a MtxF.
 void func_800F2D34(MtxF* mat, f32 out[4], f32 in[4]) {
@@ -135,7 +208,11 @@ void func_800F2F60(s32* arg0, s32* arg1, f32 arg2) {
     arg0[2] = arg1[2] * arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2FD0.s")
+void func_800F2FD0(u8* arg0, u8* arg1, f32 arg2) {
+    arg0[0] = arg1[0] * arg2;
+    arg0[1] = arg1[1] * arg2;
+    arg0[2] = arg1[2] * arg2;
+}
 
 void func_800F31DC(s32* arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0[0] = arg1;
@@ -156,9 +233,17 @@ void func_800F31FC(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     arg0[3] = arg4;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3214.s")
-
-s32 func_800F3214(s32* arg0, s32* arg1, s32* arg2, f32 arg3);
+#else
+// NONMATCHING: register allocation / instruction scheduling only
+s32 func_800F3214(s32* arg0, s32* arg1, s32* arg2, f32 arg3) {
+    arg0[0] = (s32)((arg2[0] - arg1[0]) * arg3 + arg1[0]);
+    arg0[1] = (s32)((arg2[1] - arg1[1]) * arg3 + arg1[1]);
+    arg0[2] = (s32)((arg2[2] - arg1[2]) * arg3 + arg1[2]);
+    return arg3 == 1.0f;
+}
+#endif
 
 void func_800F32D4(s32* arg0, s32* arg1, s32* arg2, f32 arg3, f32 arg4) {
     f32 s;
