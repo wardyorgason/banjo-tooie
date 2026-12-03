@@ -26,8 +26,10 @@ void _cothemedll_entrypoint_4(void*, s32);
 void _cothemedll_entrypoint_5(void*, s32, s32);
 
 extern u8 D_8012762C;
+extern u8 D_801359D6;
 
 s32 func_800FEC28(s32);
+void func_800FE6F8(u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FCFB0.s")
 
@@ -52,7 +54,14 @@ u32 func_800FDC28(u32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE614.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE6F8.s")
+void func_800FE6F8(u32 arg0) {
+    if (arg0 == 0) {
+        if (D_801359D6 != 0) {
+            func_800FE4E4();
+        }
+    }
+    D_801359D6 = arg0;
+}
 
 void func_800FE734(u32 arg0) {
     D_801359D7 = arg0;
