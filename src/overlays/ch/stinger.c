@@ -1,12 +1,49 @@
 #include "ch/stinger.h"
 
 extern ActorData D_80800870_chstinger;
-
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800000_chstinger.s")
+extern f32 D_808007C0_chstinger[];
+extern f32 D_808007FC_chstinger[];
+extern f32 D_80800844_chstinger[];
 
 void func_80109BEC(f32 *, f32, s32, s32, s32, Unk80132ED0 *);
 void func_80800000_chstinger(Actor *);
 void func_80101FDC(Actor *, u32);
+s32 func_80800264_chstinger(Actor *, f32 *);
+void func_80800420_chstinger(Actor *);
+s32 chstinger_entrypoint_0(f32 *, Actor *, f32 *, f32 *, s32);
+s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
+s32 func_800CD820(Unk80132ED0 *, f32 *, f32 *, f32);
+s32 func_800F7A7C(s32, s32, s32, s32, f32 *);
+s32 func_800B5BE4(s32);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, f32 *);
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, f32 *);
+void func_800BA930(s32, s16, s16, s16, s16, s16, s16);
+void func_800BA22C(s32, s32);
+void func_800EFA98(f32 *, f32 *, f32);
+void ml_vec3f_sum(f32 *, f32 *, f32 *);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
+f32 ml_vec3f_distance(f32 *, f32 *);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_set_length(f32 *, f32);
+f32 ml_normalizeAngle_f(f32);
+f32 rand_fBounded(f32, f32);
+f32 time_getDelta(void);
+s32 character_getMaxCharacters(void);
+void character_getCoords(s32, f32 *);
+s32 func_800F6438(u32);
+void func_80103014(Actor *);
+Actor *func_80108474(u32, f32 *, s32);
+void func_8010AA78(f32 *);
+s32 func_8010B990(Actor *, s32);
+void func_800CB840(s32, s32);
+void func_800CB870(void);
+void actor_enableCollision(Actor *);
+s32 actor_disableCollision(Actor *);
+void actor_mark_delete(Actor *);
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800000_chstinger.s")
 
 void func_8080015C_chstinger(Actor *self, s32 arg1) {
     u8 *mem;
