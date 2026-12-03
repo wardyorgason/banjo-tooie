@@ -47,6 +47,7 @@ f32 func_8010A40C(Actor*);
 u32 func_8010A698(Actor*);
 s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
 s32 func_8008FB58(f32[3], f32, f32);
+void _chbadshad_entrypoint_2(Actor*, s32, f32, s32);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
