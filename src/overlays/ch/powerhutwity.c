@@ -28,6 +28,8 @@ f32 ml_map_f(f32, f32, f32, f32, f32);
 s32 event_sendToActorsOfType(s32, s32, s32);
 void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 void _capod_entrypoint_14(void);
+void func_800F3320(u8*, u8*, u8*, f32);
+extern u8 D_80800C48_chpowerhutwitchy;
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -134,7 +136,74 @@ void func_8080024C_chpowerhutwitchy(Actor* arg0)
     _glid_entrypoint_0(temp, 6, &_chpowerhutwitchy_entrypoint_4, arg0->unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/chpowerhutwitchy_entrypoint_4.s")
+#else
+// NONMATCHING: instruction scheduling only (loop body order), same instructions and registers
+void chpowerhutwitchy_entrypoint_4(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    f32 sc;
+    f32 f;
+
+    sc = *(f32*)((u8*)func_80106790(arg4) + 0x28);
+    switch (arg0)
+    {
+        case 1:
+            if (arg3 <= 0)
+            {
+                break;
+            }
+            do
+            {
+                func_800F2FD0((s32*)(arg2 + 0xC), (s32*)(arg1 + 0xC), sc);
+                arg3--;
+                arg1 += 0x10;
+                arg2 += 0x10;
+            } while (arg3 > 0);
+            break;
+        case 2:
+            if (arg3 <= 0)
+            {
+                break;
+            }
+            do
+            {
+                func_800F3320(arg2 + 0xC, &D_80800C48_chpowerhutwitchy, arg1 + 0xC, sc);
+                arg3--;
+                arg1 += 0x10;
+                arg2 += 0x10;
+            } while (arg3 > 0);
+            break;
+        case 3:
+            f = ml_map_f(sc, 0.0f, 1.0f, 0.3f, 1.0f);
+            if (arg3 <= 0)
+            {
+                break;
+            }
+            do
+            {
+                *(u8*)(arg2 + 0xF) = (u8)(*(u8*)(arg1 + 0xF) * f);
+                arg1 += 0x10;
+                arg2 += 0x10;
+                arg3--;
+            } while (arg3 > 0);
+            break;
+        case 6:
+            if (arg3 <= 0)
+            {
+                break;
+            }
+            do
+            {
+                *(u8*)(arg2 + 0xF) = (u8)(*(u8*)(arg1 + 0xF) * sc);
+                arg1 += 0x10;
+                arg2 += 0x10;
+                arg3--;
+            } while (arg3 > 0);
+            break;
+    }
+}
+#endif
 
 void func_808005C8_chpowerhutwitchy(Actor* arg0)
 {
