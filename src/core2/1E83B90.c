@@ -1,5 +1,22 @@
 #include "common.h"
 
+typedef struct Unk8012798C {
+    /* 0x0 */ struct Unk8012798C *unk0;
+    /* 0x4 */ struct Unk8012798C *unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} Unk8012798C;
+
+extern void *heap_alloc(s32 size);
+extern void heap_free(void *mem);
+extern void *defrag(void *mem);
+extern s32 func_8001211C(void);
+extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern f32 D_80127938[];
+extern f32 D_8012795C[];
+extern Unk8012798C *D_8012798C;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA2A0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA3B4.s")
@@ -14,7 +31,9 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AADE4.s")
+u16 func_800AADE4(void *arg0) {
+    return *(u16 *)((u8 *)arg0 + 0x14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AADEC.s")
 
