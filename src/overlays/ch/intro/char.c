@@ -16,6 +16,14 @@ void _suexpression_entrypoint_12(void*, f32, f32);
 void _suexpression_entrypoint_3(s32, s32*, s32*, s32*);
 void _suexpression_entrypoint_6(void*, s32, s32, s32, s32);
 void _suexpression_entrypoint_5(void*, s32);
+void graphics_resetTextParams(void);
+void graphics_setTextAlpha(s32);
+void graphics_setTextFont(s32);
+void func_800B8CB0(s32);
+void func_800B7F14(GraphicsBuffers*);
+void func_800B811C(GraphicsBuffers*);
+void func_800B8F88(GraphicsBuffers*, s32, char*);
+s32 _subaddiefade_entrypoint_0(Actor*);
 
 void func_80800000_chintrochar(Actor*);
 void func_808000FC_chintrochar(Actor*);
