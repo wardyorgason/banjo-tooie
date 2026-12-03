@@ -21,7 +21,7 @@ s32 _subaddieDll_entrypoint_3(Actor *);
 s32 func_80107070(Actor *, s32);
 void _subaddierouteDll_entrypoint_1(Actor *);
 void func_8080052C_chcrystalbaddie(Actor *);
-void func_808004D4_chcrystalbaddie(Actor *, s32);
+void func_808004D4_chcrystalbaddie(Actor *, Actor *);
 
 s32 func_808002E0_chcrystalbaddie(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
@@ -29,7 +29,7 @@ s32 func_808002E0_chcrystalbaddie(Actor *arg0, s32 arg1, s32 arg2) {
         func_8080052C_chcrystalbaddie(arg0);
         break;
     case 0x40:
-        func_808004D4_chcrystalbaddie(arg0, *(s32 *)&arg2);
+        func_808004D4_chcrystalbaddie(arg0, *(Actor **)&arg2);
         break;
     case 2:
         if (!_subaddieDll_entrypoint_3(arg0)) {

@@ -232,14 +232,12 @@ typedef struct {
     f32 unk7C;
 } Unk800C54F0_Struct;
 
-extern Unk800C54F0_Struct D_8012A9A0;
 extern f32 D_8012AA04[];
 extern f32 D_8012AA18;
 extern f32 D_8012AA1C;
 
 s32 func_800A89A0(s32);
 f32 *func_800A8984(s32);
-f32 func_800A8AD4(s32);
 void func_80015CE8(s32, s32);
 void func_800C524C(s32, s32);
 void func_800CA6F0(f32 *, f32);
@@ -255,7 +253,7 @@ void func_800CAF34(f32 *);
 void func_800C54F0(s32 arg0) {
     f32 *p;
     s32 count;
-    Unk800C54F0_Entry *e;
+    Unk1E9E480_Entry *e;
     s32 pad;
     f32 temp;
     f32 b;
@@ -284,7 +282,7 @@ void func_800C54F0(s32 arg0) {
     if (count != 0 && p != NULL) {
         func_80015CE8(count, (s32)p);
         func_800CA6F0(p, D_8012AA04[arg0]);
-        temp = func_800A8AD4(arg0);
+        temp = ((f32 (*)(s32))func_800A8AD4)(arg0);
         b = func_800CA6FC(p);
         a = temp + D_8012AA1C;
         b = b * temp + D_8012AA18;
