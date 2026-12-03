@@ -1438,7 +1438,20 @@ void func_808071D8_bsfirstp(PlayerState* self)
     func_80807C8C_bsfirstp(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807208_bsfirstp.s")
+extern void _bsbabykaz_entrypoint_4(PlayerState*);
+extern void _bsbabykaz_entrypoint_0(PlayerState*);
+extern void _bababykaz_entrypoint_9(PlayerState*);
+extern void func_80091E48(PlayerState*, s32);
+
+void func_80807208_bsfirstp(PlayerState* self)
+{
+    func_80807BB8_bsfirstp(self);
+    _bsbabykaz_entrypoint_4(self);
+    _bsbabykaz_entrypoint_0(self);
+    _bababykaz_entrypoint_9(self);
+    func_80091E48(self, 0x20);
+    _batimer_set(self, 0, 0.5f);
+}
 
 s32 _bababykaz_entrypoint_4(PlayerState*);
 void func_800F9AAC(s32, s32);
