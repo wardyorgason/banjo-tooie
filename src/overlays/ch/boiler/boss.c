@@ -72,6 +72,8 @@ extern s32 actor_enableCollision(Actor*);
 extern u32 func_800FDC28(u32);
 extern void func_808026F0_chboilerboss(Actor*);
 extern f32 D_80802B5C_chboilerboss;
+extern void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+extern void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -424,4 +426,25 @@ void func_808026F0_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802730_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808027E4_chboilerboss.s")
+void func_808027E4_chboilerboss(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg3 == 0) {
+        arg3 = (s32)arg0->unk0;
+    }
+    switch (*(u8*)(p + 0x59)) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x14, arg2);
+        /* fallthrough */
+    case 2:
+        *(u8*)(p + 0x59) = 1;
+        break;
+    case 1:
+        break;
+    default:
+        return;
+    }
+    _capod_entrypoint_6(arg3, arg1, arg2);
+}
