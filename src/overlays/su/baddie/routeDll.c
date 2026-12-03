@@ -1,4 +1,21 @@
 #include "common.h"
+#include "memory.h"
+#include "core1/1E29B60.h"
+
+typedef struct {
+    u8 pad0[6];
+    s16 unk6;
+    s32 unk8;
+} RouteDllMem;
+
+typedef struct {
+    u8 pad0[0x12];
+    u16 unk12;
+} RouteDllUnk0;
+
+typedef struct {
+    RouteDllUnk0 *unk0;
+} RouteDllActor;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800000_subaddierouteDll.s")
 
@@ -12,11 +29,27 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_3.s")
+void func_80800564_subaddierouteDll(s32 arg0, RouteDllMem *arg1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800564_subaddierouteDll.s")
+void subaddierouteDll_entrypoint_3(s32 arg0, RouteDllMem *arg1, f32 arg2)
+{
+    rare_memset(arg1, 0, 0xC);
+    func_80800564_subaddierouteDll(arg0, arg1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_4.s")
+void func_80800564_subaddierouteDll(s32 arg0, RouteDllMem *arg1)
+{
+    arg1->unk6 = 0;
+    arg1->unk8 = 0;
+}
+
+s32 subaddierouteDll_entrypoint_4(RouteDllActor *arg0)
+{
+    s32 kind;
+
+    kind = ((u32)arg0->unk0->unk12 >> 1) & 3;
+    return func_8001210C(3) == kind;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_808005B0_subaddierouteDll.s")
 
