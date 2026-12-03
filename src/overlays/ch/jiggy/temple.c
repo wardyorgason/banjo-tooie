@@ -59,6 +59,43 @@ void func_8080047C_chjiggytemple(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_80800688_chjiggytemple.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_80800784_chjiggytemple.s")
+extern void func_800B5450(s32);
+extern void func_800E1720(s32);
+extern s8 _subaddieaudioloop_entrypoint_3(u8);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 pad25[7];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+} TempleData;
+
+void func_80800784_chjiggytemple(Actor* arg0)
+{
+    TempleData* data;
+    s32 temp_a2;
+    s32 temp_v0;
+    u8 temp_a0;
+
+    data = (TempleData*)arg0;
+    temp_a2 = data->unk2C;
+    if (temp_a2 != 0)
+    {
+        func_800B5450(temp_a2);
+        data->unk2C = 0;
+    }
+    temp_v0 = data->unk30;
+    if (temp_v0 != 0)
+    {
+        func_800E1720(temp_v0 - 1);
+        data->unk30 = 0;
+    }
+    temp_a0 = data->unk24;
+    if (temp_a0 != 0)
+    {
+        data->unk24 = _subaddieaudioloop_entrypoint_3(temp_a0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_808007F4_chjiggytemple.s")
