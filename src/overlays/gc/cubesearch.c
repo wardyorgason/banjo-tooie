@@ -90,7 +90,24 @@ s32 gccubesearch_entrypoint_9(s32 arg0, s32 arg1, s32 arg2)
     return gccubesearch_entrypoint_7(sp18, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_10.s")
+extern Prop* B_80800EB0_gccubesearch[0x28];
+
+s32 gccubesearch_entrypoint_10(s32 arg0, s32 arg1)
+{
+    s32 i;
+    s32 ret;
+    Prop** props;
+
+    props = B_80800EB0_gccubesearch;
+    i = gccubesearch_entrypoint_9(arg0, (s32*)props, 0x28) - 1;
+    ret = 0;
+    for (; i >= 0; i--) {
+        if (((*(u32*)((u8*)props[i] + 0x10)) >> 21) < arg1) {
+            ret++;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_11.s")
 
