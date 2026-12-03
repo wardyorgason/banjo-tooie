@@ -187,4 +187,27 @@ void func_808006A4_cheggproximity(Actor* arg0, u8* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800AFC_cheggproximity.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800BF4_cheggproximity.s")
+void _sueggmisc_entrypoint_2(s32, s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void func_800F7664(u32, s32, s32);
+void actor_mark_delete(Actor*);
+
+s32 func_80800BF4_cheggproximity(Actor* arg0)
+{
+    u8* mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    idx = *(s32*)(mem + 0xA0);
+    if (idx >= 0 && *(s32*)(mem + 0x40 + idx * 4) == 2) {
+        mem = actor_getAdditionalMem(arg0, 1);
+        if (*(s32*)(mem + 0xA8) != 0) {
+            event_sendToActorsOfType(0x2C4, 0x74, *(s32*)arg0);
+        }
+        func_800F7664(idx, 0x45, 1);
+        _sueggmisc_entrypoint_2((s32)((u8*)arg0 + 4), 6);
+        actor_mark_delete(arg0);
+        return 1;
+    }
+    return 0;
+}
