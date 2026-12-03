@@ -12,6 +12,14 @@ typedef struct {
     s32 unk24;
 } SuDeflectState;
 
+typedef struct {
+    struct Unk800E9E88_s** unk0;
+    s32 unk4;
+    u32 pad8_2 : 30;
+    u32 unk8_1 : 1;
+    u32 unk8_0 : 1;
+} Unk800E9E88;
+
 extern SuDeflectState B_80801020_sudeflect;
 
 s32 func_800F6438(u32);
@@ -21,8 +29,8 @@ s32 character_getTransform(s32);
 s32 func_800F6720();
 s32 func_800F7700(u32, s32, f32*);
 s32 func_800F52B8(s32, s32);
-SuDeflectNode* func_800E9E88(s32);
-SuDeflectNode* func_800E9EB4(s32);
+Unk800E9E88* func_800E9E88(s32);
+Unk800E9E88* func_800E9EB4(s32);
 Actor* func_80106790(Unk80132ED0*);
 s32 event_sendToActor(Actor*, s32, s32);
 void ml_vec3f_copy(f32*, f32*);
@@ -212,7 +220,62 @@ s32 func_80800630_sudeflect(s32 arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_808006A4_sudeflect.s")
+#else
+// NONMATCHING: stack slots/frame size only (frame 104 vs 112; local Vec3f at sp+100 instead of sp+88)
+s32 func_808006A4_sudeflect(f32* arg0, f32 arg1, f32 arg2)
+{
+    f32 sp58[3];
+    s32* list;
+    s32 next;
+    Unk800E9E88* start;
+    Unk800E9E88* end;
+    Unk80132ED0* cur;
+    Actor* actor;
+    s32 count;
+
+    list = (s32*)B_80801020_sudeflect.unk0;
+    count = 0;
+    ml_vec3f_copy(sp58, arg0);
+    sp58[1] += arg1;
+    next = *list;
+    if (next != 0)
+    {
+        do
+        {
+            start = func_800E9E88(next);
+            end = func_800E9EB4(*list);
+            if (start < end)
+            {
+                do
+                {
+                    if (start->unk8_0)
+                    {
+                        cur = (Unk80132ED0*)start->unk0;
+                        if (_sueggmisc_entrypoint_0(cur))
+                        {
+                            actor = func_80106790(cur);
+                            if (!(actor->unk64_17))
+                            {
+                                if (func_800F0008(sp58, arg2, actor->position, 38.0f))
+                                {
+                                    count++;
+                                    event_sendToActor(actor, 5, 0);
+                                }
+                            }
+                        }
+                    }
+                    start++;
+                } while (start < end);
+            }
+            next = list[1];
+            list++;
+        } while (next != 0);
+    }
+    return count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_808007F4_sudeflect.s")
 
