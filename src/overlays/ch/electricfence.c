@@ -1,13 +1,40 @@
 #include "common.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC3810.h"
+#include "core2/1EE27C0.h"
+#include "su/baddieaudioloop.h"
 
 extern ActorData D_808004C0_chelectricfence;
 ActorData* chelectricfence_entrypoint_0()
 {
     return &D_808004C0_chelectricfence;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/func_8080000C_chelectricfence.s")
+void func_80104004(Actor *, f32 *, f32 *);
+void chelectricfence_entrypoint_2(Actor *, f32 *, f32 *);
+extern s32 D_80800508_chelectricfence;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/func_80800060_chelectricfence.s")
+void func_8080000C_chelectricfence(Actor *arg0)
+{
+    if (map_getCurrent() == 0x124) {
+        func_8010A624(arg0);
+        actor_disableCollision(arg0);
+    }
+    func_80104004(arg0, (f32 *)((u8 *)arg0 + 0x18), (f32 *)((u8 *)arg0 + 0x28));
+}
+
+void func_80800060_chelectricfence(Actor *arg0)
+{
+    if (timer_reachedZero(&arg0->unk58)) {
+        actor_enableCollision(arg0);
+    }
+    _subaddieaudioloop_entrypoint_5(arg0, (s32)arg0->position, arg0->unk70_10 == 1, -1, &D_80800508_chelectricfence);
+    if (arg0->unk70_10 == 1 && arg0->unk7C_12) {
+        if (rand_percentChance(0.2f)) {
+            chelectricfence_entrypoint_2(arg0, (f32 *)((u8 *)arg0 + 0x18), (f32 *)((u8 *)arg0 + 0x28));
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/func_8080010C_chelectricfence.s")
 
