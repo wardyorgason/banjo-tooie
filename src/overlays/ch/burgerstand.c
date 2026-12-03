@@ -1,4 +1,6 @@
 #include "ch/burgerstand.h"
+#include "core2/1ED8C80.h"
+#include "su/expression.h"
 
 extern ActorData D_80800C28_chburgerstand;
 ActorData* chburgerstand_entrypoint_0()
@@ -35,7 +37,15 @@ void func_80800284_chburgerstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808005AC_chburgerstand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808006B4_chburgerstand.s")
+void func_808006B4_chburgerstand(Actor* arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1) == 0)
+    {
+        _suexpression_entrypoint_7(arg0, 1, 0x50);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 50.0f, 20.0f);
+        _suexpression_entrypoint_17((s32)actor_getAdditionalMem(arg0, 1), 0x3E8);
+    }
+}
 
 void func_80800720_chburgerstand(Actor* arg0) 
 {
