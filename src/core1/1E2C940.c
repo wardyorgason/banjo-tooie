@@ -16,6 +16,8 @@ extern volatile s32 D_80079138;
 extern s32 D_80078F80;
 extern s32 D_80078F84;
 
+s32 func_80014F38(void);
+
 void func_80014E6C(void) {
     D_80078F80 = func_80014E10(0, 0x21D80);
     D_80078F84 = func_80014E10(1, 0x21D80);
@@ -28,7 +30,9 @@ u32 func_80014EC8() {
     return FRAMEBUFFER_SIZE_BYTES;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014ED4.s")
+s32 func_80014ED4(void) {
+    return (&D_80078F80)[func_80014F38()];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014F00.s")
 
