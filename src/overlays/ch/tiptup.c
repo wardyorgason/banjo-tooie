@@ -40,7 +40,15 @@ void func_808002C8_chtiptup(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800774_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808007CC_chtiptup.s")
+extern void _capod_entrypoint_3(u32);
+
+void func_808007CC_chtiptup(Actor* arg0)
+{
+    if (arg0->actorData[5] != 0) {
+        _capod_entrypoint_3(0);
+        arg0->actorData[5] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800808_chtiptup.s")
 
