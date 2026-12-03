@@ -20,6 +20,10 @@ void *actor_getAdditionalMem(Actor *, u32);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void func_80800AF8_chwaspnestgame(Actor *, f32 *, f32 *, s32);
 void func_808012C8_chwaspnestgame(s32 arg0);
+s32 _susubgame_entrypoint_2(Actor *, void *);
+void _susubgame_entrypoint_4(Actor *, void *);
+void _susubgame_entrypoint_11(s32);
+extern u32 func_800FDC28(u32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -40,7 +44,20 @@ ActorData* chwaspnestgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808002EC_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800400_chwaspnestgame.s")
+void func_80800400_chwaspnestgame(Actor *arg0) {
+    u8 *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 2; i++) {
+        mem[i + 0x20] = 0;
+    }
+    _susubgame_entrypoint_11(0);
+    if (_susubgame_entrypoint_2(arg0, mem + 0x24)) {
+        _susubgame_entrypoint_4(arg0, mem + 0x24);
+    }
+    func_800FDC28(0xC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_8080047C_chwaspnestgame.s")
 
