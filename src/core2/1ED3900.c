@@ -10,23 +10,23 @@ s32 func_800FA818(s32, s32);
 s32 func_800FA8E8(s32, s32);
 s32 func_800FA934(s32, s32);
 void func_800FA9B4(s32, u32);
-void func_800FAAB4(s32,s32);
+s32 func_800FAAB4(s32, s32);
 
 typedef struct {
     s16 unk0;
     s16 unk2;
     u8 unk4;
     u8 unk5;
-    u16 unk6;
+    s16 unk6;
     s16 unk8;
     s8 unkA;
     s8 unkB;
-    s8 unkC;
+    u8 unkC;
     s8 unkD;
     s8 unkE;
     s8 unkF;
     s8 unk10;
-    s8 unk11;
+    u8 unk11;
     u8 unk12;
     s8 unk13;
     f32 unk14;
@@ -37,17 +37,144 @@ extern UNKD_80123880 D_80123880[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA010.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA130.s")
+#else
+// NONMATCHING: frame 8 bytes too big (sp+0x1C vs sp+0x18), two loads reordered
+s32 _scinfobar_entrypoint_0(s32, s32, s32);
+void _scinfobar_entrypoint_1(s32);
+void _scinfobar_entrypoint_6(s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA240.s")
+void func_800FA130(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (arg1 == slot->unkC) {
+        return;
+    }
+    slot->unkC = arg1;
+    switch (arg1) {
+    case 1:
+        if (slot->unk18 == 0) {
+            slot->unk18 = _scinfobar_entrypoint_0(slot->unkE, slot->unk5, slot->unk12);
+        }
+        break;
+    case 2:
+        if (slot->unk6 != slot->unk0 || slot->unk8 != slot->unk2) {
+            slot->unk6 = slot->unk0;
+            slot->unk8 = slot->unk2;
+        }
+        if (slot->unk11 == 0) {
+            _scinfobar_entrypoint_6(slot->unk18, 1);
+        }
+        break;
+    case 3:
+        _scinfobar_entrypoint_6(slot->unk18, 0);
+        break;
+    case 0:
+        if (slot->unk18 != 0) {
+            _scinfobar_entrypoint_1(slot->unk18);
+            slot->unk18 = 0;
+        }
+        break;
+    }
+}
+#endif
+
+void func_800FA240(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    slot->unk10 = arg1;
+    switch (arg1) {
+    case 0:
+        if ((u8)slot->unkC != 0) {
+            func_800FA130(arg0, 3);
+        }
+        break;
+    case 1:
+        if ((u8)slot->unkC != 2) {
+            func_800FA130(arg0, 1);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA2C0.s")
 
+extern UNKD_80123880 D_801239B4[];
+extern UNKD_80123880 D_80123998[];
+extern UNKD_80123880 D_80123D6C[];
+extern UNKD_80123880 D_80123DC0[];
+extern u8 D_801357B0;
+void *defrag(void *);
+void _scinfobar_entrypoint_24(s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA508.s")
+#else
+// NONMATCHING: register choice and loop-body scheduling only
+void func_800FA508(s32 arg0) {
+    UNKD_80123880 *slot;
+    s32 cond;
+    s32 ok;
 
+    if (D_801357B0 == 0) {
+        return;
+    }
+    cond = func_800A9C98() != 0;
+    if (!cond) {
+        cond = func_800DB9B0() != 0;
+    }
+    slot = D_80123880;
+    do {
+        ok = slot != D_801239B4 && slot != D_80123998 && slot != D_80123D6C;
+        if (slot->unk18 != 0 && !(ok && cond)) {
+            _scinfobar_entrypoint_24(arg0, slot->unk6, slot->unk8);
+        }
+        slot++;
+    } while (slot != D_80123DC0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA608.s")
+#else
+// NONMATCHING: $a0 vs $v0 in the loop load/call, addiu order
+void func_800FA608(void) {
+    UNKD_80123880 *slot;
 
+    slot = D_80123880;
+    do {
+        if (slot->unk18 != 0) {
+            slot->unk18 = (s32)defrag(slot->unk18);
+        }
+        slot++;
+    } while (slot != D_80123DC0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA660.s")
+#else
+// NONMATCHING: the two addiu address materialisations are ordered differently
+void _scinfobar_entrypoint_1(s32);
+
+void func_800FA660(void) {
+    UNKD_80123880 *slot;
+    UNKD_80123880 *end;
+
+    slot = D_80123880;
+    end = D_80123DC0;
+    do {
+        if (slot->unk18 != 0) {
+            _scinfobar_entrypoint_1(slot->unk18);
+            slot->unk18 = 0;
+        }
+        slot++;
+    } while (slot != end);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA6B8.s")
@@ -93,7 +220,16 @@ s32 func_800FA708(u32 amount, s32 positionSlot, s32 icon, u32 style)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA818.s")
+s32 func_800FA818(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (slot->unk18 == 0 || arg1 != slot->unkE) {
+        return 0;
+    }
+    func_800FA240(arg0, 0);
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA874.s")
 
@@ -144,4 +280,22 @@ void func_800FAA74(s32 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FAAB4.s")
+void _scinfobar_entrypoint_6(s32, s32);
+
+s32 func_800FAAB4(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (slot->unk18 == 0) {
+        return 0;
+    }
+    slot->unkE = arg1;
+    func_800FA240(arg0, 1);
+    if (!_scinfobar_entrypoint_7(slot->unk18, arg1)) {
+        return 0;
+    }
+    slot->unk14 = 2.0f;
+    _scinfobar_entrypoint_6(slot->unk18, 0);
+    slot->unk11 = 1;
+    return 1;
+}
