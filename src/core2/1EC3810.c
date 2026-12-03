@@ -36,6 +36,22 @@ void func_800BF8BC(s32);
 void func_800C0064(s32);
 void _gsworldDll_entrypoint_2(s16*, s32, s32, s32);
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    f32 vec[3];
+} Unk80132DD0;
+
+extern Unk80132DD0 D_80132DD0[];
+
+typedef struct {
+    f32 vec[3];
+    s32 unkC;
+    s32 unk10;
+} Unk80132DD8;
+
+extern Unk80132DD8 D_80132DD8[];
+
 void func_800E9F20(s32 arg0, s32 arg1)
 {
     GraphicsBuffers *buf;
@@ -217,27 +233,25 @@ void func_800EA398(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA3A0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA400.s")
+void func_800EA400(s32 arg0, s32 arg1, f32 *arg2, s32 arg3)
+{
+    ml_vec3f_copy(D_80132DD0[arg0].vec, arg2);
+    D_80132DD0[arg0 + 1].unk0 = arg1;
+    D_80132DD0[arg0 + 1].unk4 = arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA45C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA51C.s")
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Unk80132DD0;
-
-extern Unk80132DD0 D_80132DD0;
-
 void func_800EA600(s32 arg0, s32 arg1) {
-    D_80132DD0.unk0 = arg0;
-    D_80132DD0.unk4 = arg1;
+    D_80132DD0[0].unk0 = arg0;
+    D_80132DD0[0].unk4 = arg1;
 }
 
 void func_800EA614(void) {
-    D_80132DD0.unk0 = 0;
-    D_80132DD0.unk4 = 0;
+    D_80132DD0[0].unk0 = 0;
+    D_80132DD0[0].unk4 = 0;
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA628.s")
