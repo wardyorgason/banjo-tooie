@@ -50,4 +50,36 @@ void baspin_entrypoint_1(PlayerState *self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/spin/baspin_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/spin/baspin_entrypoint_3.s")
+#else
+// NONMATCHING: stack slot offsets (52/48 vs 48/44), register choice, branch-likely, ret spilled
+s32 baspin_entrypoint_3(PlayerState *self) {
+    f32 sp30;
+    f32 sp2C;
+    s32 ret;
+    BaSpinState *p;
+
+    p = ((BaSpinLocal *)self)->unk118;
+    sp30 = p->unk4 + 360.0f * (f32)p->unk0 + 180.0f;
+    sp2C = ml_map_f(_batimer_get(self, 0xB), 0.0f, 1.5f, 1.0f, 0.0f) * 90.0f;
+    sp2C = func_80013970(sp2C) * sp30;
+    func_8009328C(self, sp2C);
+    p = ((BaSpinLocal *)self)->unk118;
+    if (p->unk1 == 1) {
+        if (_bafpctrl_entrypoint_4(self) == 3) {
+            yaw_setIdeal(self, sp2C);
+            yaw_applyIdeal(self);
+        }
+    }
+    _batimer_decrement(self, 0xB);
+    if (baanim_isAt(self, 0.5f)) {
+        func_800951B4(self);
+    }
+    ret = 1;
+    if (_batimer_get(self, 0xB) == 0.0f && baanim_isStopped(self)) {
+        ret = 2;
+    }
+    return ret;
+}
+#endif
