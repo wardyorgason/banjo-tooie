@@ -5,6 +5,18 @@ extern ActorData D_80802124_chalienkids;
 extern ActorData D_8080216C_chalienkids;
 extern ActorData D_808021B4_chalienkids;
 
+void func_80800FA4_chalienkids(Actor* arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80800D58_chalienkids(Actor* arg0, void* arg1);
+void _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
+void func_80109F08(Actor*, s32);
+void func_800DF744(s32, s32);
+void func_80101870(Actor*, void*);
+void func_8010A63C(Actor*);
+void func_8010A85C(Actor*, s32);
+s32 flag_getValue(s32);
+s32 _glcutDll_entrypoint_20();
+extern s32 D_8080226C_chalienkids;
+
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
 }
@@ -19,17 +31,51 @@ ActorData* chalienkids_entrypoint_2(void) {
 ActorData* chalienkids_entrypoint_3(void) {
     return &D_808021B4_chalienkids;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800030_chalienkids.s")
+
+void func_80800030_chalienkids(Actor* arg0)
+{
+    func_80800FA4_chalienkids(arg0, 0x32, 0x372, 4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800058_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_8080017C_chalienkids.s")
+void func_8080017C_chalienkids(Actor* arg0)
+{
+    func_80800FA4_chalienkids(arg0, 0x33, 0x373, 6);
+    if (flag_getValue(0x373) == 0) {
+        if (_glcutDll_entrypoint_20() == 0) {
+            func_8010A85C(arg0, 2);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808001D0_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800370_chalienkids.s")
+void func_80800370_chalienkids(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    s32 sp30[3];
+    s32 sp24[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800408_chalienkids.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s32*)((u8*)mem + 0x2C) != 0) {
+        _subaddiefade_entrypoint_9(arg0, sp24);
+        _chlifeforcespell_entrypoint_2(arg0, *(Unk80132ED0**)((u8*)mem + 0x2C), sp30);
+        _subaddiefade_entrypoint_11(arg0, sp30);
+        func_80800D58_chalienkids(arg0, (void*)arg1);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+    } else {
+        func_80800D58_chalienkids(arg0, (void*)arg1);
+    }
+}
+
+void func_80800408_chalienkids(Actor* arg0)
+{
+    func_80800FA4_chalienkids(arg0, 0x34, 0x374, 9);
+    if (arg0->unk70_10 == 9) {
+        func_8010A63C(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800454_chalienkids.s")
 
@@ -58,7 +104,10 @@ void func_80801138_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808016D4_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_8080184C_chalienkids.s")
+void func_8080184C_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
+{
+    _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_8080226C_chalienkids, arg1, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801884_chalienkids.s")
 
@@ -73,11 +122,19 @@ void func_80801994_chalienkids(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808019C8_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801A50_chalienkids.s")
+void func_80801A50_chalienkids(Actor* arg0)
+{
+    func_80109F08(arg0, 0x44);
+    *(u8 *)((u8 *)arg0 + 0x7A) = (*(u8 *)((u8 *)arg0 + 0x7A) & 0xFF3F) | 0x80;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801A88_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801B08_chalienkids.s")
+void func_80801B08_chalienkids(Actor* arg0, void* arg1)
+{
+    func_800DF744(3, 1);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801B40_chalienkids.s")
 
