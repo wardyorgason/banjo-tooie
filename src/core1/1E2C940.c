@@ -14,6 +14,32 @@ extern volatile s32 D_80079138;
 extern void *heap_alloc_sided(s32, s32);
 extern s32 D_80078F70[];
 
+/* --- unit ds2: data and helpers --- */
+extern OSViMode D_8003F4E0;
+extern OSViMode D_8003F530;
+extern OSViMode *D_80078F68;
+extern OSMesg D_80078FE8[];
+extern OSMesg D_80079028[];
+extern OSMesg D_80079048[];
+extern s32 D_80079700;
+extern s32 D_80079704;
+extern OSThread D_80079140;
+extern __OSThreadOddFpStorage D_800792F0;
+
+void func_800151BC(s32);
+void func_8001546C(void *);
+void func_8001DCB0(OSThread* t, __OSThreadOddFpStorage* fp_storage, s32 id, void (*entry)(void*), void* arg, void* sp, OSPri p);
+void func_80014A54(void);
+s32 func_8001E7C0(void);
+void func_8001E5DC(s32);
+void func_80013500(s32);
+void func_80013488(void);
+void func_800134C4(void);
+s32 func_80013474(void);
+s32 func_80081D28(void);
+s32 func_80015828(void);
+void func_80015860(s32);
+
 s32 func_80014E10(s32 arg0, s32 arg1) {
     s32 alloc;
     s32 ret;
@@ -127,7 +153,41 @@ void func_80015430(s32 arg0) {
     osViSwapBuffer((&D_80078F80)[D_80078F60]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001546C.s")
+#else
+// NONMATCHING: registers/frame size/instruction order only (s1 vs s4 base, 80 vs 88 frame)
+void func_8001546C(void *arg0) {
+    OSMesg msg;
+    ViEventHandler *p;
+    ViEventHandler *end;
+    s32 lim;
+
+    end = (ViEventHandler *)&D_80078FD0;
+    lim = 0x258;
+    for (;;) {
+        osRecvMesg(&D_80078FD0, &msg, OS_MESG_BLOCK);
+        func_80014A54();
+        D_80079138++;
+        if ((u32)(D_80079138 ^ lim) < 1) {
+            if ((u32)func_8001E7C0() < 1) {
+                if (D_8003F5D0 != 0) {
+                    func_8001E5DC(2);
+                    D_8003F5D0 = 0;
+                }
+            }
+        }
+        osSendMesg(&D_80079030, NULL, OS_MESG_NOBLOCK);
+        p = D_80078F90;
+        do {
+            if (p->queue != NULL) {
+                osSendMesg(p->queue, p->mesg, OS_MESG_NOBLOCK);
+            }
+            p++;
+        } while (p != end);
+    }
+}
+#endif
 
 void func_8001559C(s32 arg0) {
     osViBlack(arg0);
