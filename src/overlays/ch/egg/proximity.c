@@ -14,6 +14,12 @@ s32 _gcegg_entrypoint_0(u32);
 void _cheggsplode_entrypoint_1(Actor*, s32, s32);
 void _suegg_entrypoint_4(Actor*, s32);
 
+typedef struct {
+    /* 0x00 */ s32 unk0[16];
+    /* 0x40 */ s32 unk40[24];
+    /* 0xA0 */ s32 unkA0;
+} EggProxMem;
+
 ActorData* cheggproximity_entrypoint_0()
 {
     return &D_80800CE0_cheggproximity;
@@ -100,7 +106,24 @@ void func_80800650_cheggproximity(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808006A4_cheggproximity.s")
+#else
+// NONMATCHING: only the register numbers of the last three instructions differ (t2/t3 vs t3/t4)
+void func_808006A4_cheggproximity(Actor* arg0, u8* arg1)
+{
+    EggProxMem* mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    idx = mem->unkA0;
+    func_80800874_cheggproximity(arg0);
+    func_80800AFC_cheggproximity(arg0);
+    if (mem->unk40[idx] == 1) {
+        arg1[0x39] |= 0x80;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800718_cheggproximity.s")
 
