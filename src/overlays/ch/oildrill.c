@@ -1,8 +1,10 @@
 #include "common.h"
 
+#include "core2/1EB3750.h"
 #include "core2/1E93440.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EE27C0.h"
+#include "ch/switch.h"
 
 extern s32 D_808013DC_choildrill;
 
@@ -39,7 +41,12 @@ ActorData* choildrill_entrypoint_1()
 {
     return &D_808014A8_choildrill;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808010C0_choildrill.s")
+
+void func_808010C0_choildrill(Actor* arg0) {
+    _chswitch_entrypoint_7(arg0, 0x351);
+    _chswitch_entrypoint_9(arg0);
+    arg0->unk64_20 = flag_getValue(0x351);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80801110_choildrill.s")
 
