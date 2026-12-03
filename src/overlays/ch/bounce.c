@@ -73,4 +73,9 @@ s32 chbounce_entrypoint_10(Actor* arg0) {
     return ((chbounce_mem*)actor_getAdditionalMem(arg0, 2))->unk24 >> 31 == 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800F74_chbounce.s")
+extern void func_80100074(Actor*, s32, s32);
+
+void func_80800F74_chbounce(Actor* arg0) {
+    *(u8*)((u8*)arg0 + 0x7B) &= 0xFFF7;
+    func_80100074(arg0, 2, 0);
+}
