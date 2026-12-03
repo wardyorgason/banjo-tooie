@@ -720,7 +720,14 @@ s32 func_80093DF4(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093E18.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093ECC.s")
+f32 func_80093ECC(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+    func_8009216C(arg0, arg1, arg2);
+    ml_vec3f_copy(arg3, arg0->unk50->unk2C);
+    ml_vec3f_add(arg1, arg0->unk50->unk44);
+    ml_vec3f_add(arg3, arg0->unk50->unk44);
+    return arg0->unk50->unk1C;
+}
 
 typedef struct {
     s32 unk0;
