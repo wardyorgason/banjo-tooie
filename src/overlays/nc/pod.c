@@ -293,7 +293,35 @@ void ncpod_entrypoint_11(NcPod *arg0, f32 arg1)
     arg0->unk34 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_12.s")
+void ncpod_entrypoint_12(NcPod *arg0, s32 arg1)
+{
+    switch (arg0->unk41) {
+    case 1:
+        _ncpoddialog_entrypoint_3(arg0->unk0);
+        arg0->unk0 = 0;
+        break;
+    case 2:
+        _ncpoducam_entrypoint_6(arg0->unk2);
+        arg0->unk2 = 0;
+        break;
+    case 3:
+        _ncpodfixpos_entrypoint_1(arg0->unk4);
+        arg0->unk4 = 0;
+        break;
+    }
+    arg0->unk41 = arg1;
+    switch (arg0->unk41) {
+    case 1:
+        arg0->unk0 = _ncpoddialog_entrypoint_2();
+        break;
+    case 2:
+        arg0->unk2 = _ncpoducam_entrypoint_0();
+        break;
+    case 3:
+        arg0->unk4 = _ncpodfixpos_entrypoint_0();
+        break;
+    }
+}
 
 u8 ncpod_entrypoint_13(NcPod *arg0)
 {
