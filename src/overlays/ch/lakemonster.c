@@ -33,6 +33,8 @@ unkStruct80103CB8* func_80103CB8(Actor*, s32);
 extern s32 D_80802044_chlakemonster;
 extern s32 D_80802030_chlakemonster;
 extern s32 D_8080229C_chlakemonster;
+extern s32 D_80802174_chlakemonster[][2];
+extern s32 D_80802178_chlakemonster[][2];
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -61,7 +63,31 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800404_chlakemonster.s")
 
+void func_80800090_chlakemonster(Actor*, f32*, f32*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_8080064C_chlakemonster.s")
+#else
+// NONMATCHING: stack slots differ (idx at 56 vs 32; vectors at 32/44 vs 48/36) and addu operand order
+void func_8080064C_chlakemonster(Actor* arg0)
+{
+    u8* mem;
+    s32 idx;
+    f32 sp24[3];
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = rand_iBounded(4, 7);
+    func_800DBEFC(arg0->unk0->unk4, D_80802174_chlakemonster[idx][0], sp30);
+    func_800DBEFC(arg0->unk0->unk4, D_80802178_chlakemonster[idx][0], sp24);
+    if (mem[0x3F] != 0)
+    {
+        ml_vec3f_add(sp30, (f32*)(mem + 0xC));
+        ml_vec3f_add(sp24, (f32*)(mem + 0xC));
+    }
+    func_80800090_chlakemonster(arg0, sp30, sp24, rand_iBounded(1, 3) + mem[0x3E]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800724_chlakemonster.s")
 
