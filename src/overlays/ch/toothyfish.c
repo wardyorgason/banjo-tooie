@@ -44,9 +44,28 @@ void func_80800350_chtoothyfish(Actor* arg0, u8* arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808003D4_chtoothyfish.s")
-
 extern void func_808000E8_chtoothyfish(Actor*, s32);
+
+void func_808003D4_chtoothyfish(Actor* arg0, u8* arg1)
+{
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 0; i < 5; i++) {
+        if (arg1[i + 0x34] == 0) {
+            count++;
+        }
+    }
+    if (count != arg1[0x3E]) {
+        if (count != 0) {
+            func_808000E8_chtoothyfish(arg0, 2);
+        } else {
+            func_808000E8_chtoothyfish(arg0, 3);
+        }
+        arg1[0x3E] = count;
+    }
+}
 
 void func_80800470_chtoothyfish(Actor* arg0)
 {
