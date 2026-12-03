@@ -1,5 +1,29 @@
 #include "ba/snowll.h"
 
+/* called with no arguments in this overlay */
+s32 player_getCurrentHealth();
+
+/* raw bit patterns of the two f32 arguments (no prototype in this file, so pass words) */
+void func_800A4D6C(PlayerState*, s32, s32);
+
+/* snowball-specific state, reached through PlayerState offset 0x110 (padding in playerstate.h) */
+typedef struct ba_snowball_s {
+    u8 pad0[0x8];
+    f32 unk8;
+    f32 unkC;
+    u8 pad10[0xC];
+    f32 unk1C;
+    u8 pad20[0xC];
+    u8 unk2C;
+} BaSnowball;
+
+typedef struct ba_snowball_player_s {
+    u8 pad0[0x110];
+    BaSnowball* unk110;
+} BaSnowballPlayer;
+
+extern f32 D_80801020_basnowball[];
+
 s32 basnowball_entrypoint_0() 
 {
     return 0x30;
@@ -7,13 +31,42 @@ s32 basnowball_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800008_basnowball.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800084_basnowball.s")
+f32 func_80800084_basnowball(s32 arg0)
+{
+    return D_80801020_basnowball[arg0];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800098_basnowball.s")
+typedef struct ba_snowball_pair_s {
+    f32 unk0;
+    f32 unk4;
+} BaSnowballPair;
+
+extern BaSnowballPair D_80801038_basnowball[];
+
+void func_80800098_basnowball(PlayerState* arg0, s32 arg1, f32* arg2, f32* arg3)
+{
+    BaSnowballPair* p = &D_80801038_basnowball[arg1];
+
+    *arg2 = p->unk0;
+    *arg3 = p->unk4;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808000C0_basnowball.s")
 
+extern s32 D_80801068_basnowball[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800110_basnowball.s")
+#else
+// NONMATCHING: register allocation only (lui t8 / sll t7 vs original lui t7 / sll t6)
+void func_80800110_basnowball(PlayerState* arg0)
+{
+    s32 health = player_getCurrentHealth();
+
+    func_800A4D6C(arg0, D_80801068_basnowball[health * 2], D_80801068_basnowball[health * 2 + 1]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800150_basnowball.s")
 
@@ -23,19 +76,48 @@ s32 basnowball_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_3.s")
+f32 basnowball_entrypoint_3(PlayerState* arg0)
+{
+    return ((BaSnowballPlayer*)arg0)->unk110->unk8;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_4.s")
+f32 basnowball_entrypoint_4(PlayerState* arg0)
+{
+    return ((BaSnowballPlayer*)arg0)->unk110->unk1C;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_5.s")
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_6.s")
+f32 basnowball_entrypoint_5(void)
+{
+    return ml_map_f((f32)player_getCurrentHealth(), 1.0f, 5.0f, 0.0f, 1.0f);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_7.s")
+s32 basnowball_entrypoint_6()
+{
+    return player_getCurrentHealth() >= 5;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_8.s")
+void basnowball_entrypoint_7(PlayerState* arg0)
+{
+    ((BaSnowballPlayer*)arg0)->unk110->unk2C = 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_9.s")
+void func_80800150_basnowball(PlayerState*, s32);
+
+void basnowball_entrypoint_8(PlayerState* arg0, s32 arg1)
+{
+    if (arg1 != 0) {
+        func_80800150_basnowball(arg0, 2);
+    } else {
+        func_80800150_basnowball(arg0, 1);
+    }
+}
+
+void basnowball_entrypoint_9(PlayerState* arg0, f32 arg1)
+{
+    ((BaSnowballPlayer*)arg0)->unk110->unkC = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_10.s")
 
