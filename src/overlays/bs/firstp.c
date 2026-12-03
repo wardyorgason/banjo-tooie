@@ -134,6 +134,7 @@ extern f32 D_8080A660_bsfirstp[][5];
 void _bainvisible_entrypoint_7(PlayerState*, s32, f32, f32, f32);
 f32 func_808052C8_bsfirstp(f32*, f32, f32, f32);
 void func_800E0050(void*, f32, s32, f32*);
+s32 func_808094A4_bsfirstp(PlayerState*);
 
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
@@ -2981,7 +2982,39 @@ void func_80809384_bsfirstp(PlayerState* self)
 {
     func_80807C8C_bsfirstp(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808093A4_bsfirstp.s")
+void func_808093A4_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    s32 state;
+    s32 v;
+
+    func_80807D48_bsfirstp(self);
+    func_80808E78_bsfirstp(self);
+    func_8080633C_bsfirstp(self, 1.0f);
+    state = func_808094A4_bsfirstp(self);
+    if (state == 0) {
+        v = func_80809540_bsfirstp(self, *(u8*)((u8*)temp + 0x218));
+        switch (v) {
+        case 0:
+            state = 0xCA;
+            break;
+        case 1:
+            if (*(u8*)((u8*)temp + 0x218) != 1) {
+                func_80809684_bsfirstp(self, 1);
+            }
+            break;
+        case 2:
+            if (*(u8*)((u8*)temp + 0x218) != 2) {
+                func_80809684_bsfirstp(self, 2);
+            }
+            break;
+        }
+        func_80809740_bsfirstp(self);
+    }
+    if (state != 0) {
+        bs_setState(self, state);
+    }
+}
 
 s32 bsfirstp_entrypoint_36(s32 arg0)
 {
