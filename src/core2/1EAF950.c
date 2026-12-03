@@ -26,6 +26,13 @@ extern u8 D_8012B80A[];
 extern s16 D_8012BFF4;
 extern s16 D_8012BFF6;
 
+typedef struct {
+    u8 pad0[0x24];
+    s32 unk24;
+} unkD7DE8;
+
+void *func_80105494(Actor *);
+
 s32 func_800D6254(s32);
 void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
@@ -313,7 +320,22 @@ void func_800D7908(f32 *arg0, f32 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7948.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7DE8.s")
+#else
+// NONMATCHING: first select's constant is emitted before the bgez instead of in its delay slot
+s32 func_800D7DE8(Actor *arg0)
+{
+    unkD7DE8 *p;
+    s32 a;
+    s32 b;
+
+    p = func_80105494(arg0);
+    a = (*(s16 *)((u8 *)p + 0x26) < 0) ? 0x800 : 0x100;
+    b = ((p->unk24 << 17) < 0) ? 0x1000 : 0x200;
+    return a + b;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7E38.s")
 
