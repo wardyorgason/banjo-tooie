@@ -1190,7 +1190,22 @@ void func_808062CC_chgameselect(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806408_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808064E8_chgameselect.s")
+void func_800AA054(s32);
+void func_800AA074(void);
+
+void func_808064E8_chgameselect(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    switch (arg3) {
+    case 0xFD:
+        break;
+    case 0xFE:
+        func_800AA054(arg2);
+        break;
+    case 0xFC:
+        func_800AA074();
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806540_chgameselect.s")
 
