@@ -22,6 +22,18 @@ s32 func_8010CD88(Actor*, f32, f32);
 u32 character_getActiveIndex(void);
 s32 func_800F6478(s32);
 s32 func_8080064C_chlavagargoyle(Actor*);
+s32 func_800B53A4(s32);
+void func_800BA544(s32, s32);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void func_800BA22C(s32, s32);
+void func_800C4140(u32, f32*, u32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+void func_800FFA88(Unk80132ED0*);
+extern s32 D_80800E50_chlavagargoyle;
+extern s32 D_80800E98_chlavagargoyle;
+extern void _chlavagargoyle_entrypoint_1();
+void func_80800B8C_chlavagargoyle(Actor*, f32*, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800000_chlavagargoyle.s")
@@ -81,7 +93,21 @@ void func_8080099C_chlavagargoyle(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800A2C_chlavagargoyle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800B8C_chlavagargoyle.s")
+void func_80800B8C_chlavagargoyle(Actor* arg0, f32* arg1, s32 arg2)
+{
+    s32 obj;
+
+    obj = func_800B53A4(6);
+    func_800BA544(obj, (s32)&_chlavagargoyle_entrypoint_1);
+    func_800BABB8(obj, arg1, arg1, arg0->scale, &D_80800E50_chlavagargoyle);
+    func_800BA22C(obj, 6);
+    func_800BBCB8(arg1, arg1, arg0->scale, 2, &D_80800E98_chlavagargoyle);
+    func_800C4140(0x7FFB5C13, arg0->position, 0x4B000FA);
+    func_800C4140(0x7FFB5C17, arg0->position, 0x4B000FA);
+    _subaddieaudioloop_entrypoint_2(arg0);
+    _chlightfader_entrypoint_1(arg0->unk14, 1.5f, 5);
+    func_800FFA88(arg0->unk0);
+}
 
 void chlavagargoyle_entrypoint_1(s32 arg0, f32* arg1)
 {
