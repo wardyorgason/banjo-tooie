@@ -85,4 +85,38 @@ s32 func_80800228_chklungoforcefield(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/forcefield/func_80800288_chklungoforcefield.s")
+#else
+// NONMATCHING: the two lwc1 (68(sp) / 28(s0)) come in the other order and the sp2C temp lands at 48(sp) instead of 44(sp)
+extern s32 func_800E8C58(u8);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void func_800E3A58(Vec3f*);
+extern void func_80101970(Actor*);
+extern void func_800DF47C(s32 (*)(Actor*), Actor*);
+extern f32* func_801018D8(Actor*);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
+extern s32 func_8010347C(Unk80132ED0*);
+extern s32 func_801015D0(Actor*);
+
+void func_80800288_chklungoforcefield(Actor* arg0, void* arg1)
+{
+    Vec3f sp3C;
+    f32 sp38;
+    s32 sp34;
+    f32* sp2C;
+    u32 a;
+
+    sp34 = arg0->alpha;
+    sp38 = ml_map_f((f32)func_800E8C58(((u8*)arg0)[0x24]), 0.0f, 255.0f, 0.6f, 1.0f);
+    func_800E3A58(&sp3C);
+    func_80101970(arg0);
+    sp3C.f[2] = sp3C.f[2] + ((f32*)arg0)[7];
+    a = (u32)((f32)sp34 * sp38);
+    arg0->alpha = a;
+    func_800DF47C(func_801015D0, arg0);
+    sp2C = func_801018D8(arg0);
+    func_800DE448(arg0->position, sp3C.f, arg0->scale, sp2C, func_8010347C(arg0->unk0));
+    arg0->alpha = sp34;
+}
+#endif
