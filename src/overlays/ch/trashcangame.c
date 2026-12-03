@@ -16,6 +16,14 @@ void _capod_entrypoint_3(u32);
 s32 func_800D3948();
 s32 _subaddiefind_entrypoint_5(s32, Actor **, s32, Actor *, f32, f32 (*)(f32 *, f32 *));
 f32 func_800EFC7C(f32 *, f32 *);
+s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+void _chdoormake_entrypoint_5(Actor*, f32);
+void _chdoormake_entrypoint_8(Actor*, u32);
+f32 func_80103EF4(Actor*);
+void _subaddiemulti_entrypoint_3(s32);
+s32 _gcstatusDll_entrypoint_11(void);
+void *character_getPlayerState(s32 arg0);
+void func_800946C4(void *, s32);
 
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
@@ -111,7 +119,14 @@ ActorData* chtrashcangame_entrypoint_0()
 {
     return &D_808031B4_chtrashcangame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801CF0_chtrashcangame.s")
+void func_80801CF0_chtrashcangame(Actor *arg0) {
+    s32 i;
+
+    _subaddiemulti_entrypoint_3(1);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        func_800946C4(character_getPlayerState(i), 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801D54_chtrashcangame.s")
 
@@ -142,7 +157,11 @@ ActorData* chtrashcangame_entrypoint_3()
 {
     return &D_808033E8_chtrashcangame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80802CC0_chtrashcangame.s")
+void func_80802CC0_chtrashcangame(Actor *arg0) {
+    _chdoormake_entrypoint_3(arg0, arg0->rotation[1], 90.0f, func_80103EF4(arg0), 0x802, 0);
+    _chdoormake_entrypoint_8(arg0, 2);
+    _chdoormake_entrypoint_5(arg0, 2.0f);
+}
 
 extern ActorData D_80803430_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_4()
