@@ -1,5 +1,34 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 padB;
+    /* 0x0C */ s16 unkC[8];
+    /* 0x1C */ f32 unk1C[8];
+    /* 0x3C */ f32 unk3C[8];
+    /* 0x5C */ f32 unk5C[8];
+    /* 0x7C */ f32 unk7C[8];
+} IdFlame;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+} IdFlameVtx;
+
+f32 time_getDelta(void);
+f32 func_8001395C(f32);
+void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
+void _idflame_entrypoint_0();
+
 s32 func_80800000_idflame(u8 *arg0, s16 arg1)
 {
     s32 i;
@@ -12,7 +41,25 @@ s32 func_80800000_idflame(u8 *arg0, s16 arg1)
     return i;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_0.s")
+#else
+// NONMATCHING: $s4/$s5 roles swapped and one mul.s operand order only
+void idflame_entrypoint_0(s32 arg0, IdFlameVtx *arg1, IdFlameVtx *arg2, s32 arg3, IdFlame *arg4)
+{
+    IdFlameVtx *end;
+    s32 idx;
+    s16 base;
+
+    end = arg1 + arg3;
+    base = arg4->unk8;
+    for (; arg1 < end; arg1++, arg2++) {
+        arg2->unkA = arg1->unkA + base;
+        idx = func_80800000_idflame((u8 *)arg4, arg1->unk0);
+        arg2->unkA = (s16)(func_8001395C(arg4->unk3C[idx] * (arg4->unk1C[idx] - (f32)arg1->unk2)) + (f32)arg1->unk0 * arg4->unk7C[idx]);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_1.s")
@@ -62,23 +109,6 @@ void idflame_entrypoint_2(s32 arg0)
 {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_3.s")
-
-typedef struct {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ f32 unk4;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ u8 unkA;
-    /* 0x0B */ u8 padB;
-    /* 0x0C */ s16 unkC[8];
-    /* 0x1C */ f32 unk1C[8];
-    /* 0x3C */ f32 unk3C[8];
-    /* 0x5C */ f32 unk5C[8];
-    /* 0x7C */ f32 unk7C[8];
-} IdFlame;
-
-f32 time_getDelta(void);
-void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
-void _idflame_entrypoint_0();
 
 void idflame_entrypoint_4(IdFlame *arg0, s32 arg1, s32 arg2)
 {
