@@ -1,4 +1,11 @@
 #include "common.h"
+#include "core2/1E97EF0.h"
+#include "id/wibble.h"
+#include "id/world.h"
+#include "id/worldmake.h"
+#include "gl/id.h"
+
+extern void _chfactorytoxicpools_entrypoint_3();
 
 extern ActorData D_80800940_chfactorytoxicpools;
 ActorData* chfactorytoxicpools_entrypoint_0()
@@ -21,7 +28,13 @@ ActorData* chfactorytoxicpools_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800190_chfactorytoxicpools.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800270_chfactorytoxicpools.s")
+void func_80800270_chfactorytoxicpools(Actor* arg0)
+{
+    s16* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    _idwibble_entrypoint_5(_idworld_entrypoint_4(func_800BEA88(1), 1), p[0]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808002B8_chfactorytoxicpools.s")
 
