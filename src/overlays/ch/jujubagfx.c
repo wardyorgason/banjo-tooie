@@ -80,7 +80,49 @@ void func_80800174_chjujubagfx(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jujubagfx/func_808001A8_chjujubagfx.s")
+void func_808001A8_chjujubagfx(Actor *arg0) {
+    Vec3f sp4C;
+    Vec3f sp40;
+    void *addl;
+    s32 pad;
+
+    sp4C = D_808004B8_chjujubagfx;
+    sp40 = D_808004C4_chjujubagfx;
+    addl = actor_getAdditionalMem(arg0, 1);
+    if (flag_getValue(0x9F3)) {
+        func_8080000C_chjujubagfx(arg0, 4);
+    }
+    if (!(arg0->unk64_20)) {
+        if (func_8010D278() != 0xD) {
+            if (arg0->unk3C) {
+                _chnewmumbo_entrypoint_0(func_80106790(arg0->unk3C), arg0->position);
+            }
+        } else {
+            func_8008FE94(1, arg0->position);
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 2:
+        _sumumbofx_entrypoint_14(addl);
+        _sumumbofx_entrypoint_7(addl, 28.0f, 0, 0xA, arg0->position, &sp40, &sp4C);
+        if (_sumumbofx_entrypoint_21(addl) == 0.0f) {
+            _sumumbofx_entrypoint_17(addl, 10.0f);
+            func_8080000C_chjujubagfx(arg0, 3);
+        }
+        break;
+    case 3:
+        _sumumbofx_entrypoint_14(addl);
+        _sumumbofx_entrypoint_7(addl, 28.0f, 0, 0xA, arg0->position, &sp40, &sp4C);
+        break;
+    case 4:
+        _sumumbofx_entrypoint_14(addl);
+        _sumumbofx_entrypoint_7(addl, 28.0f, 0, 0xA, arg0->position, &sp40, &sp4C);
+        if (_sumumbofx_entrypoint_22(addl) < 0.05f) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
 
 void func_808003D4_chjujubagfx(Actor* arg0, s32 arg1) {
     _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 1), arg1);
