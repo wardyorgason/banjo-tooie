@@ -11,15 +11,20 @@ typedef struct {
 } SuExpressMorph;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[4];
+    /* 0x00 */ s32 *unk0;
     /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 unk8;
-    /* 0x0A */ s16 unkA;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ u8 pad8[4];
 } SuExpressMorphData;
 
+extern SuExpressMorphData D_80801320_suexpressmorph[];
 extern SuExpressMorphData D_8080132C_suexpressmorph[];
 extern s16 D_80801324_suexpressmorph;
+extern u8 D_80801327_suexpressmorph[];
+
+void func_808000EC_suexpressmorph(f32 *, SuExpressMorph *);
+void func_808002BC_suexpressmorph(f32 *, SuExpressMorph *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_80800000_suexpressmorph.s")
