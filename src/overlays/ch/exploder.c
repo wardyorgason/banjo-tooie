@@ -6,6 +6,20 @@
 void func_800ADFE0(s16);
 void* func_800B26F0(void*);
 
+s32 func_808002FC_chexploder(Actor*);
+void func_80800154_chexploder(Actor*, s32);
+void func_808000C0_chexploder(Actor*, s32, s32);
+void func_80800A18_chexploder(Actor*);
+void func_808010E0_chexploder(Actor*, Actor*, s32);
+void _chexploder_entrypoint_1();
+void _chexploder_entrypoint_2();
+void func_80101FDC(Actor*, u32);
+void func_801018A4();
+s32 func_800E1610(s32, f32, f32, f32*);
+s32 actor_disableCollision(Actor*);
+void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+void _chbaddiesetup_entrypoint_6(s32*, s32, s32, s32, s32, u32, Unk80132ED0*);
+
 extern ActorData D_80801AE0_chexploder;
 ActorData* chexploder_entrypoint_0()
 {
@@ -14,7 +28,16 @@ ActorData* chexploder_entrypoint_0()
 void func_8080000C_chexploder(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800014_chexploder.s")
+void func_80800014_chexploder(Actor* arg0)
+{
+    if (arg0->unk70_10 == 1) {
+        if (func_808002FC_chexploder(arg0) == 0) {
+            func_80101FDC(arg0, 2);
+            _subaddiefade_entrypoint_3(arg0);
+            func_8010A800(arg0, 2);
+        }
+    }
+}
 
 void func_80800078_chexploder(Actor* arg0)
 {
