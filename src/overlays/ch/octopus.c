@@ -6,10 +6,16 @@
 #include "core2/1ECA640.h"
 #include "core2/1EDAEA0.h"
 #include "core2/1EB5E70.h"
+#include "core2/1EDB4D0.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddieDll.h"
 
 extern s32 D_80800950_choctopus[];
 extern s32 D_80800980_choctopus[];
 void func_800F3214(f32*, f32*, f32*, f32);
+s32 func_800CB854(s32*);
+extern s32 D_808008C0_choctopus[];
+extern s32 D_8080098C_choctopus[];
 
 void func_808007E4_choctopus();
 
@@ -64,7 +70,35 @@ void func_80800230_choctopus(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800348_choctopus.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800428_choctopus.s")
+void func_80800428_choctopus(Actor* arg0, s32 arg1)
+{
+    s32 a;
+    s32 b;
+    void* mem;
+
+    a = arg0->unk6C_0 == 1;
+    b = func_800CB854(NULL) == 5;
+    if (a || b) {
+        mem = actor_getAdditionalMem(arg0, 1);
+        switch (arg0->unk70_10) {
+        case 1:
+            func_80102424(arg0, 2);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            arg0->unk58 = 1.25f;
+            if (mem) {
+                _suexpression_entrypoint_18(mem, 2);
+            }
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808008C0_choctopus);
+            if (!b) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_8080098C_choctopus);
+            }
+            break;
+        case 3:
+            arg0->unk58 = 8.0f;
+            break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800540_choctopus.s")
 
