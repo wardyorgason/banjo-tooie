@@ -1,9 +1,14 @@
 #include "ch/dino/boss.h"
 
 extern u32 D_80802A48_chdinoboss;
+extern u32 D_80802A2C_chdinoboss;
 extern ActorData D_80802B40_chdinoboss;
 extern ActorData D_80802B88_chdinoboss;
 extern u32 D_80802C40_chdinoboss;
+extern u32 D_80802C4C_chdinoboss;
+extern u32 D_80802C68_chdinoboss;
+extern u32 D_80802C78_chdinoboss;
+extern u32 D_80802C88_chdinoboss;
 extern u32 D_80802C98_chdinoboss;
 
 ActorData* chdinoboss_entrypoint_0(void)
@@ -22,11 +27,36 @@ ActorData*chdinoboss_entrypoint_1(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800C50_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800E2C_chdinoboss.s")
+s32 func_80800E2C_chdinoboss(void) {
+    s32 ret = 0;
+    s32 v = flag_getMultipleValue(0x175, 4);
+
+    if (v & 1) {
+        ret = 1;
+    }
+    if (v & 2) {
+        ret++;
+    }
+    if (v & 4) {
+        ret++;
+    }
+    if (v & 8) {
+        ret++;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800E88_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800F28_chdinoboss.s")
+void func_80800F70_chdinoboss(Actor* arg0, s32 arg1);
+void func_8080248C_chdinoboss(Actor* arg0, s32 arg1, s32 arg2);
+
+void func_80800F28_chdinoboss(Actor* arg0, s32 arg1) {
+    if (flag_getValue(0xE5) == 0) {
+        func_80800F70_chdinoboss(arg0, 0x17);
+        func_8080248C_chdinoboss(arg0, 0x2A, 0x438);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800F70_chdinoboss.s")
 
@@ -34,7 +64,11 @@ ActorData*chdinoboss_entrypoint_1(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808015AC_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801660_chdinoboss.s")
+void func_80801660_chdinoboss(Actor* arg0, f32 arg1, f32 arg2) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    func_800EEC30(arg0->position, *(f32*)(p + 0x12C) + arg1, *(f32*)(p + 0x130), *(f32*)(p + 0x134) + arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808016C0_chdinoboss.s")
 
@@ -42,7 +76,9 @@ void func_808017A0_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802A48_chdinoboss, &D_80802C40_chdinoboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808017D0_chdinoboss.s")
+void func_808017D0_chdinoboss(Actor* arg0) {
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802A48_chdinoboss, &D_80802C4C_chdinoboss);
+}
 
 void func_80801800_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A48_chdinoboss, 0.23f);
@@ -53,7 +89,11 @@ void func_80801830_chdinoboss(Actor* arg0)
     _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A48_chdinoboss, 0.28f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801860_chdinoboss.s")
+void func_80801860_chdinoboss(Actor* arg0) {
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A2C_chdinoboss, 0.8f);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802C68_chdinoboss, 0.65f);
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802C78_chdinoboss, &D_80802C88_chdinoboss);
+}
 
 
 void func_808018D0_chdinoboss(Actor* arg0) {
@@ -66,9 +106,27 @@ void func_808018D0_chdinoboss(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801AE4_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801C28_chdinoboss.s")
+s32 func_80801C28_chdinoboss(Actor* arg0) {
+    s32 v = *(u8*)((u8*)arg0 + 0x5E);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801C84_chdinoboss.s")
+    if (v < 7) {
+        return 6;
+    }
+    if (v < 0xD) {
+        return 5;
+    }
+    if (v < 0x13) {
+        return 4;
+    }
+    if (v < 0x19) {
+        return 3;
+    }
+    return 2;
+}
+
+f32 func_80801C84_chdinoboss(Actor* arg0) {
+    return ml_map_f(*(u8*)((u8*)arg0 + 0x5E), 0.0f, 30.0f, 0.3f, 1.8f);
+}
 
 void func_80801CDC_chdinoboss(Actor* arg0) 
 {
@@ -86,7 +144,15 @@ void func_80801E90_chdinoboss(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801ECC_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801F44_chdinoboss.s")
+void func_80801F44_chdinoboss(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (func_800F6438(i) != 0) {
+            func_8010F9C0((void*)func_800F5EF8(i), arg0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801FAC_chdinoboss.s")
 
@@ -94,13 +160,24 @@ void func_80801E90_chdinoboss(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_8080248C_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802500_chdinoboss.s")
+void func_80802500_chdinoboss(Actor* arg0) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (p[0x12B] != 0) {
+        _capod_entrypoint_14();
+    }
+    p[0x12B] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802540_chdinoboss.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808025E8_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802684_chdinoboss.s")
+void func_80802684_chdinoboss(Actor* arg0) {
+    if (timer_reachedZero(&arg0->unk58) && *(s32*)((u8*)arg0 + 0x28) == 0x1D) {
+        func_80108B04(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808026D0_chdinoboss.s")
 
