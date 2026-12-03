@@ -47,6 +47,8 @@ s32 _ncpoddialog_entrypoint_9(s32, s32, s32, s32);
 s32 _ncpoducam_entrypoint_11(s32, s32);
 
 /* ds3 unit: prototypes for the functions below */
+void *ncpod_entrypoint_2(s16);
+void ncpod_entrypoint_12(NcPod *, s32);
 void ncpod_entrypoint_15(NcPod *, s32, s32);
 void func_800C5148(s32, f32);
 void func_800C51A4(s32, f32);
@@ -150,7 +152,25 @@ s16 ncpod_entrypoint_0(s32 arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_1.s")
+void ncpod_entrypoint_1(s16 arg0)
+{
+    NcPod *pod;
+    s32 unk14;
+
+    pod = (NcPod *)ncpod_entrypoint_2(arg0);
+    unk14 = func_800A940C(pod->unk38);
+    ncpod_entrypoint_12(pod, 0);
+    if (pod->unk3E) {
+        ncpod_entrypoint_15(pod, 0, (pod->unk10 & 0x4000) ? 0 : 1);
+    }
+    if (!(pod->unk10 & 0x8000)) {
+        func_800C5148(unk14, (pod->unk10 & 0x80000) ? 40.0f : pod->unk44);
+        func_800C51A4(unk14, (pod->unk10 & 0x80000) ? 1.0f : pod->unk48);
+    }
+    func_80015178(pod->unk14);
+    func_808000AC_ncpod(pod);
+    func_8001B754(arg0);
+}
 
 void *ncpod_entrypoint_2(s16 arg0)
 {
