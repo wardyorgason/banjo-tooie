@@ -1,5 +1,6 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
+#include "core2/1E691A0.h"
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 
@@ -88,7 +89,10 @@ void func_80801034_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801E98_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802014_chflysaucer.s")
+void func_80802014_chflysaucer(f32 *arg0)
+{
+    func_8008FB10(arg0 + 1, 65.0f, 0.0f, 90.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802044_chflysaucer.s")
 
