@@ -404,9 +404,29 @@ void func_80801338_chgameselect(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808015DC_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801658_chgameselect.s")
+void func_80801658_chgameselect(s32 arg0, s32 arg1)
+{
+    Actor* temp_v0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808016A0_chgameselect.s")
+    temp_v0 = func_80106790((Unk80132ED0*)arg0);
+    if (arg1 != 0) {
+        temp_v0->unk64_19 = 1;
+    } else {
+        temp_v0->unk64_19 = 0;
+    }
+}
+
+void func_808016A0_chgameselect(s32 arg0, s32 arg1)
+{
+    Actor* temp_v0;
+
+    temp_v0 = func_80106790((Unk80132ED0*)arg0);
+    if (arg1 != 0) {
+        temp_v0->unk64_20 = 1;
+    } else {
+        temp_v0->unk64_20 = 0;
+    }
+}
 
 void func_808016E8_chgameselect(arg0, arg1)
 s32 arg0;
