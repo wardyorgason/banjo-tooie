@@ -185,7 +185,40 @@ void chexploder_entrypoint_9(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad00[0x36];
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 pad37[2];
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 pad3A[2];
+} ExploderEntry; /* size 0x3C */
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_10.s")
+#else
+// NONMATCHING: register names and one base register only (s0 vs v0 at `lh v1,0(s0)`)
+void chexploder_entrypoint_10(Actor* arg0, s16* arg1)
+{
+    u8* mem0 = actor_getAdditionalMem(arg0, 0);
+    ExploderEntry* entry = actor_getAdditionalMem(arg0, 1);
+    s16* p;
+    s32 i;
+    s32 found;
+
+    for (i = 0; i < *(s16*)(mem0 + 0xE); i++) {
+        found = 0;
+        p = arg1;
+        for (; *p != -1; p++) {
+            if (entry->unk39 == *p) {
+                found = 1;
+                break;
+            }
+        }
+        entry->unk36 = ((found << 6) & 0x40) | (entry->unk36 & 0xFFBF);
+        entry++;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_11.s")
 
