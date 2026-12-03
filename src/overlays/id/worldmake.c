@@ -37,7 +37,19 @@ void idworldmake_entrypoint_7(s32, s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_3.s")
+void idworldmake_entrypoint_3(void) {
+    IdWorldMakeEntry *p;
+    IdWorldMakeEntry *end;
+
+    if (D_80127EF8 != NULL) {
+        end = vector_end(D_80127EF8);
+        for (p = vector_begin(D_80127EF8); p < end; p++) {
+            D_80800AB0_idworldmake[p->unk6].unk4(p->unk8);
+        }
+        vector_free(D_80127EF8);
+        D_80127EF8 = NULL;
+    }
+}
 
 void idworldmake_entrypoint_4(void) {
 }
