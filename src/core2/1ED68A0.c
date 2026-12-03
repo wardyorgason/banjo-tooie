@@ -136,7 +136,16 @@ s32 func_800FEC28(s32 arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEC60.s")
+void func_800FEC60(u32 arg0) {
+    s32 idx;
+
+    idx = func_800FEC28(arg0);
+    D_80135A10[idx] += 1;
+    if (idx == 3) {
+        D_801359F0 = 1.0f;
+    }
+    D_80123E60 = 1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FECB8.s")
