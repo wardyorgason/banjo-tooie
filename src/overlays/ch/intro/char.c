@@ -28,6 +28,12 @@ u32* _gldbstring_entrypoint_0(u32*, u32);
 char* _gldbstring_entrypoint_1(u32*, s16);
 void _gldbstring_entrypoint_2(s32);
 void string_copy(char*, char*);
+void _chanim_entrypoint_7(Actor*, s32);
+u32* func_80100074(Actor*, u32, u32);
+s16 _anseq_entrypoint_6(void);
+s16 _chblink_entrypoint_1(s32);
+void func_80105BE0(Actor*, s32);
+void func_80108B04(Actor*, u32);
 
 void func_80800000_chintrochar(Actor*);
 void func_808000FC_chintrochar(Actor*);
@@ -178,7 +184,41 @@ void func_80800484_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800540_chintrochar.s")
+#else
+// NONMATCHING: only register choice, spill slot and frame size differ
+void func_80800540_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    u8* p;
+    s32 flags;
+
+    *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+    p = (u8*)D_80804790_chintrochar + (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 32);
+    flags = *(s32*)(p - 0x630);
+    _chanim_entrypoint_7(arg0, *(s16*)(p - 0x63C));
+    func_80100074(arg0, 2, 0x10C);
+    mem = (u8*)actor_getAdditionalMem(arg0, 2);
+    *(s16*)(mem + 0xC0) = _anseq_entrypoint_6();
+    *(s32*)(mem + 0xC8) = 0;
+    func_80800484_chintrochar(arg0);
+    func_80105BE0(arg0, 1);
+    if (flags & 1) {
+        *(s16*)(mem + 0xC2) = _chblink_entrypoint_1(0);
+    } else {
+        *(s16*)(mem + 0xC2) = 0;
+    }
+    if (flags & 0x400) {
+        *(s16*)(mem + 0xC4) = _chblink_entrypoint_1(1);
+    } else if (flags & 0x4000) {
+        *(s16*)(mem + 0xC4) = _chblink_entrypoint_1(2);
+    } else {
+        *(s16*)(mem + 0xC4) = 0;
+    }
+    func_80108B04(arg0, 0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800648_chintrochar.s")
