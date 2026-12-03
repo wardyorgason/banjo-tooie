@@ -1,9 +1,12 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
+#include "core2/1E8DFA0.h"
+#include "core2/1E93440.h"
 
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern s32 D_80801D28_chballoonburst;
+extern s32 D_80801D5C_chballoonburst;
 extern s32 D_80801D98_chballoonburst;
 
 extern ActorData D_80801C40_chballoonburst;
@@ -81,7 +84,13 @@ void func_80801A10_chballoonburst(Actor* arg0)
     func_800BBCB8(arg0->position, arg0->position, arg0->scale, 8, &D_80801D28_chballoonburst);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801A50_chballoonburst.s")
+void func_80801A50_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 handle = func_800B53A4(arg2);
+    func_800BA670((void*)handle, arg1);
+    func_800BABB8(handle, arg0->position, arg0->position, arg0->scale, &D_80801D5C_chballoonburst);
+    func_800BA22C(handle, arg2);
+}
 
 void func_80801ABC_chballoonburst(Actor* arg0)
 {
