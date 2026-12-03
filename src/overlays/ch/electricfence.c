@@ -4,6 +4,10 @@
 #include "core2/1EC3810.h"
 #include "core2/1EE27C0.h"
 #include "su/baddieaudioloop.h"
+#include "su/baddieaudioquick.h"
+#include "core2/1E93440.h"
+#include "core2/1EA1DA0.h"
+#include "ch/light/fader.h"
 
 extern ActorData D_808004C0_chelectricfence;
 ActorData* chelectricfence_entrypoint_0()
@@ -38,6 +42,23 @@ void func_80800060_chelectricfence(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/func_8080010C_chelectricfence.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/chelectricfence_entrypoint_1.s")
+extern s32 D_8080051C_chelectricfence;
+extern s32 D_80800558_chelectricfence;
+extern s32 D_8080058C_chelectricfence;
+extern u32 D_80800598_chelectricfence[3];
+
+void chelectricfence_entrypoint_1(Actor *arg0, f32 *arg1)
+{
+    s32 light;
+
+    func_800BBCB8(arg1, arg1, 1.0f, 3, &D_80800558_chelectricfence);
+    func_800BBCB8(arg1, arg1, 1.0f, 0xC, &D_8080051C_chelectricfence);
+    _subaddieaudioquick_entrypoint_2(arg0, arg1, &D_8080058C_chelectricfence);
+    light = func_800C8A98();
+    func_800C8CB8(light, arg1);
+    func_800C8E84(light, D_80800598_chelectricfence);
+    func_800C8E54(light, 300.0f, 600.0f);
+    _chlightfader_entrypoint_1(light, 0.8f, 5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/electricfence/chelectricfence_entrypoint_2.s")
