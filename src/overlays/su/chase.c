@@ -25,7 +25,17 @@ Unk80132ED0* suchase_entrypoint_0(void) {
     return D_808001D0_suchase.unk4;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/chase/suchase_entrypoint_1.s")
+#else
+// NONMATCHING: the || result is built in a0 (+ move v0,a0) where the original moves the target to v1 and builds it in v0
+s32 suchase_entrypoint_1(Unk80132ED0** arg0) {
+    Unk80132ED0* target;
+
+    target = suchase_entrypoint_0();
+    return target == NULL || target == *arg0;
+}
+#endif
 
 typedef struct {
     Unk80132ED0* unk0;
