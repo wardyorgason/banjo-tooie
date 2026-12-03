@@ -456,7 +456,18 @@ s32 func_808036C0_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808040B8_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080419C_chstoneballcontrol.s")
+void func_8080419C_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *a = func_80106790(arg0->unk3C);
+    Actor *b;
+
+    if (_sukickball_entrypoint_6(a, arg1)) {
+        character_getCoords(arg1, (f32 *)((u8 *)arg0 + 0x18));
+    } else {
+        b = func_80106790(_sukickball_entrypoint_8(a, arg1));
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), b->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804218_chstoneballcontrol.s")
 
