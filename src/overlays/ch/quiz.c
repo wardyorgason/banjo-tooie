@@ -320,7 +320,20 @@ ActorData* chquiz_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802004_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802108_chquiz.s")
+void func_80802108_chquiz(ChQuiz24 *arg0, s32 arg1) {
+    s32 i;
+    s32 off;
+
+    i = 0;
+    off = 0;
+    while (i != 8) {
+        if (*(s32 *)((u8 *)arg0 + off + 0x28)) {
+            func_800C8FE0(*(s32 *)((u8 *)arg0 + off + 0x28), arg1);
+        }
+        i += 4;
+        off += 4;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080216C_chquiz.s")
