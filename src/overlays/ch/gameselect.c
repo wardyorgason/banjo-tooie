@@ -881,7 +881,14 @@ void func_80804694_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804878_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808048F8_chgameselect.s")
+void func_808048F8_chgameselect(Actor* arg0, s32* arg1)
+{
+    if ((s32)arg0->actorData[0] < -1) {
+        func_80802C48_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+        arg0->actorData[0] = 0;
+        *arg1 = 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804948_chgameselect.s")
 
