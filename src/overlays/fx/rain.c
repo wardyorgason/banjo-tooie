@@ -33,7 +33,22 @@ void fxrain_entrypoint_0(FxRain* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_1.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_2.s")
+#else
+// NONMATCHING: first condition kept in $v0 (not $v1), final move in the delay slot
+s32 fxrain_entrypoint_2(FxRain* arg0)
+{
+    s32 temp;
+
+    temp = arg0->unk28 != 1;
+    if (temp != 0)
+    {
+        temp = (u32)vector_size(arg0->unk20) < 1;
+    }
+    return temp;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_3.s")
 
