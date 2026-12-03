@@ -1261,7 +1261,11 @@ s32 bsfirstp_entrypoint_36(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809740_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809900_bsfirstp.s")
+void func_80809900_bsfirstp(PlayerState* arg0)
+{
+    func_80800424_bsfirstp(arg0, func_80802534_bsfirstp(), 1.0f);
+    func_808001FC_bsfirstp(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809938_bsfirstp.s")
 
