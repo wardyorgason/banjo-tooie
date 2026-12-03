@@ -1,5 +1,49 @@
 #include "common.h"
 
+/* prototypes for this unit */
+s32 func_8010BA80(Actor*, s32, s32);
+s32 func_800CC338(f32*, s32, s32);
+void* func_800CC63C(s32, s32);
+s32 func_8001210C(s32);
+f32 _subaddiejoy_entrypoint_3(Actor*);
+void _subaddiefade_entrypoint_1(Actor*, s32);
+void _subaddiefade_entrypoint_3(Actor*);
+s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+void func_80102BAC(Actor*, f32, f32, f32);
+f32 ml_absNormalizeAngle_f(f32);
+f32 mlAbsF(f32);
+f32 ml_vec3f_distance_sq(f32*, f32*);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_add(f32*, f32*);
+void ml_vec3f_getVecFromYaw(f32*, f32, f32);
+void ml_translateAngleDist(f32*, f32, f32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+void* actor_getAdditionalMem(Actor*, u32);
+void actor_mark_delete(Actor*);
+s32 actor_disableCollision(Actor*);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+s32 func_800BEF00(f32*, f32*, f32*, s32);
+void func_800EFE50(f32*, f32*, f32*, f32);
+void func_800F5A2C(s32, s32, f32*);
+f32 func_800F5F24(u32);
+void func_80102424(Actor*, s32);
+s32 func_80107070(Actor*, s32);
+void func_80101010(f32*);
+void func_80101074(void*);
+void func_800CF494(void);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32*);
+s32 character_getTransform(s32);
+s32 character_includedInTransformMask(s32, s32);
+
+void func_80800A34_chfactorytoxiccloud(Actor*, void*);
+void func_80800FCC_chfactorytoxiccloud(Actor*, f32*);
+
+extern u32 D_80801434_chfactorytoxiccloud;
+extern f32 D_8080155C_chfactorytoxiccloud;
+extern s32 D_80801518_chfactorytoxiccloud;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800000_chfactorytoxiccloud.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808000F0_chfactorytoxiccloud.s")
@@ -18,7 +62,15 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808010B8_chfactorytoxiccloud.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80801164_chfactorytoxiccloud.s")
+void func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 temp;
+
+    temp = arg0->rotation[1];
+    arg0->rotation[1] = arg0->unk54;
+    func_8010BA80(arg0, arg1, arg2);
+    arg0->rotation[1] = temp;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808011A0_chfactorytoxiccloud.s")
 
