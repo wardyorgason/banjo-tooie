@@ -250,7 +250,34 @@ void func_800A0180(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A01F8.s")
+BanjoStateId func_800A01F8(PlayerState *self, BanjoStateId arg1)
+{
+    if (baflag_isTrue(self, 0xF))
+    {
+        return arg1;
+    }
+    if (bakey_pressed(self, 8))
+    {
+        arg1 = bs_getTypeOfJump(self);
+    }
+    if (bakey_pressed(self, 9))
+    {
+        arg1 = bs_getTypeOfGroundedAttack(self, arg1);
+    }
+    if (bakey_held(self, 1) && bainput_should_beak_barge(self))
+    {
+        arg1 = 0x13;
+    }
+    if (bainput_should_enter_first_person(self))
+    {
+        arg1 = _badrone_entrypoint_24(self);
+    }
+    if (func_8008E148(self))
+    {
+        arg1 = _badrone_entrypoint_25(self);
+    }
+    return arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A02DC.s")
 
