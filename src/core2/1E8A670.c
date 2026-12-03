@@ -25,6 +25,7 @@ typedef struct {
 } Ds7Entry;
 
 extern void *defrag(void *mem);
+extern void aligned4_memcpy(void *dst, void *src, int length);
 
 u8 *func_800B2190(void *arg0);
 void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2);
@@ -95,7 +96,21 @@ void func_800B23E0(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2400.s")
+void *func_800B2400(s32 arg0, s32 arg1) {
+    void *ret;
+    s32 size;
+    s32 side;
+
+    size = ((u32)((Ds7Model *)arg0)->unk16 >> 1) * 0x10 + 0x18;
+    if (arg1) {
+        side = 1;
+    } else {
+        side = 2;
+    }
+    ret = heap_alloc_sided(size, side);
+    aligned4_memcpy(ret, (void *)arg0, size);
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2464.s")
 
