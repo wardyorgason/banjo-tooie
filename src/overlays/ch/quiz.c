@@ -322,7 +322,28 @@ ActorData* chquiz_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802108_chquiz.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080216C_chquiz.s")
+#else
+// NONMATCHING: two `move`s at the top emitted in the opposite order
+void func_8080216C_chquiz(ChQuiz24 *arg0) {
+    s32 i;
+    s32 off;
+    s32 obj;
+
+    i = 0;
+    off = 0;
+    while (i != 8) {
+        obj = *(s32 *)((u8 *)arg0 + off + 0x28);
+        if (obj) {
+            func_800C8B84(obj);
+            *(s32 *)((u8 *)arg0 + off + 0x28) = 0;
+        }
+        i += 4;
+        off += 4;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808021C8_chquiz.s")
 
