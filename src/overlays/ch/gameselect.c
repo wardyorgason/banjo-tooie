@@ -552,7 +552,16 @@ void func_80802620_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808026C8_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802730_chgameselect.s")
+void func_80802730_chgameselect(Unk80132ED0* arg0, s32 arg1)
+{
+    Actor* temp_v0;
+
+    temp_v0 = func_80106790(arg0);
+    temp_v0->actorData[1] = 0xFFFFFFFF;
+    _gczoombox_entrypoint_32((s32)temp_v0->actorData[4]);
+    _gczoombox_entrypoint_8((s32)temp_v0->actorData[4], arg1);
+    temp_v0->actorData[2] = 0xFFFFFFFF;
+}
 
 void func_80802780_chgameselect(s32 arg0, s32 arg1)
 {
