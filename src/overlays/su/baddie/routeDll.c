@@ -240,7 +240,32 @@ s32 subaddierouteDll_entrypoint_6(Actor *arg0, f32 arg1, s32 arg2, s32 arg3, f32
     return func_80102D98(arg0, arg3, 0, arg4, arg5, arg6);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_808006D0_subaddierouteDll.s")
+s32 func_808006D0_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 vec[3];
+    f32 out[2];
+    void *node;
+    s32 idx;
+    s32 cnt;
+    s32 i;
+
+    idx = arg0->unk70_25 - 1;
+    cnt = func_800CC61C(idx);
+    if (!cnt) {
+        return 1;
+    }
+    ml_vec3f_getVecFromYaw(vec, arg2, arg3);
+    for (i = cnt - 1; i >= 0; i--) {
+        node = func_800CC684(idx, i);
+        if (func_800F05F8(arg0->position, vec, node, (f32)*(s16 *)((u8 *)node + 0xC), out) == 2) {
+            if (0.0f <= out[0] && 0.0f <= out[1] && ml_min_f(out[0], out[1]) < 1.0f) {
+                *(u16 *)((u8 *)arg1 + 6) |= 2;
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800828_subaddierouteDll.s")
 
