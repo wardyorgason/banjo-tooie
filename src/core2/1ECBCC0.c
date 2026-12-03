@@ -207,7 +207,11 @@ void func_800F2F60(s32* arg0, s32* arg1, f32 arg2) {
     arg0[2] = arg1[2] * arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2FD0.s")
+void func_800F2FD0(u8* arg0, u8* arg1, f32 arg2) {
+    arg0[0] = arg1[0] * arg2;
+    arg0[1] = arg1[1] * arg2;
+    arg0[2] = arg1[2] * arg2;
+}
 
 void func_800F31DC(s32* arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0[0] = arg1;
