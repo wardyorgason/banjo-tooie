@@ -87,6 +87,8 @@ typedef struct {
     /* 0x559 */ u8 unk559;
     /* 0x55A */ u8 unk55A[2];
     /* 0x55C */ f32 unk55C;
+    /* 0x560 */ f32 unk560;
+    /* 0x564 */ f32 unk564;
 } FpsGameMem;
 
 void func_808018B0_chfpsgame(Actor* arg0)
@@ -99,7 +101,17 @@ void func_808018B0_chfpsgame(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808018E0_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801A8C_chfpsgame.s")
+void func_80801A8C_chfpsgame(Actor* arg0, f32 arg1)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+
+    mem->unk564 = arg1;
+    if (arg1 != 0.0f) {
+        mem->unk558 = 1;
+    } else {
+        mem->unk558 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801ADC_chfpsgame.s")
 
