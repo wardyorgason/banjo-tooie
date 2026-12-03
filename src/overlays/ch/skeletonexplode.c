@@ -1,5 +1,12 @@
 #include "common.h"
+#include "core1/mlmtx.h"
 #include "core2/1ED8C80.h"
+
+void func_80103140(Actor*, u32, u16);
+void func_800ADD80(s16, void*);
+void func_800ADEC4(void*, void*, s32, MtxF*);
+void func_800DF758(void*);
+void* _dbskeleton_entrypoint_4(s32, s32);
 
 void func_80800000_chskeletonexplode(Actor* arg0)
 {
@@ -23,7 +30,43 @@ void func_80800034_chskeletonexplode(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808001BC_chskeletonexplode.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808004DC_chskeletonexplode.s")
+#else
+// NONMATCHING: same ops; only register numbers and hoisting of the 0x7A byte differ
+typedef struct {
+    u8 pad[0x74];
+    u32 pad74 : 28;
+    u32 s74_0 : 4;
+    u32 pad78 : 18;
+    u32 s78_12 : 2;
+    u32 s78_9 : 3;
+    u32 pad78b : 9;
+} SkelSrc;
+
+typedef struct {
+    u8 pad[0x77];
+    u8 b77_4 : 4;
+    u8 b77_0 : 4;
+    u8 pad78[2];
+    u8 b7A_6 : 2;
+    u8 b7A_4 : 2;
+    u8 b7A_1 : 3;
+    u8 b7A_0 : 1;
+} SkelDst;
+
+void func_808004DC_chskeletonexplode(Actor* arg0, Actor* arg1, u16 arg2, s32 arg3)
+{
+    arg0->rotation[0] = arg1->rotation[0];
+    arg0->rotation[2] = arg1->rotation[2];
+    arg0->rotation[1] = arg1->rotation[1];
+    arg0->scale = arg1->scale;
+    func_80103140(arg0, arg2, arg3);
+    ((SkelDst*)arg0)->b77_0 = ((SkelSrc*)arg1)->s74_0;
+    ((SkelDst*)arg0)->b7A_1 = ((SkelSrc*)arg1)->s78_9;
+    ((SkelDst*)arg0)->b7A_4 = ((SkelSrc*)arg1)->s78_12;
+}
+#endif
 
 void func_80800594_chskeletonexplode(Actor* arg0)
 {
@@ -116,7 +159,43 @@ void chskeletonexplode_entrypoint_8(Actor* arg0, s16* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800E88_chskeletonexplode.s")
+#else
+// NONMATCHING: mem spill slot 0x54 vs 0x94, $t numbers, tail beqzl vs beqz
+void func_80800E88_chskeletonexplode(Actor* arg0)
+{
+    MtxF sp4C;
+    void* mem = actor_getAdditionalMem(arg0, 1);
+    s32 model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    void* p = actor_getAdditionalMem(arg0, 0);
+    s32 obj = func_801015D0(arg0);
+    s32 i;
+
+    func_800ADD80(arg0->unk0->unk10, model);
+    obj = func_800AE080(arg0->unk0->unk10);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0) {
+        do {
+            s32 skel = _dbskeleton_entrypoint_4(model, i);
+            func_80019CD4();
+            mlMtxTranslate(((f32*)p)[3], ((f32*)p)[4], ((f32*)p)[5]);
+            mlMtxTranslate(((f32*)p)[0], ((f32*)p)[1], ((f32*)p)[2]);
+            mlMtxRotatePYR(((f32*)p)[6], ((f32*)p)[7], ((f32*)p)[8]);
+            mlMtxTranslate(-((f32*)p)[3], -((f32*)p)[4], -((f32*)p)[5]);
+            mlMtxGet(&sp4C);
+            func_800ADEC4((void*)obj, model, skel, &sp4C);
+            i++;
+            p = (u8*)p + 0x40;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+    func_800DF72C(obj);
+    func_800DF758((u8*)mem + 4);
+    if (*(u8*)((u8*)mem + 0xF5) != 0) {
+        func_800DF6BC(*(u8*)((u8*)mem + 0xF5), *(u8*)((u8*)arg0 + 0x9B));
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_8080100C_chskeletonexplode.s")
