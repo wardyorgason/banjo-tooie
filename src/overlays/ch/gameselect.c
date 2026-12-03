@@ -47,6 +47,8 @@ typedef struct {
 
 extern unkD_80807DFC_GAMESELECT D_80807DFC_chgameselect[];
 extern unkD_80807DFC_GAMESELECT D_80807E00_chgameselect[];
+extern unkD_80807DFC_GAMESELECT D_80807DE4_chgameselect[];
+extern unkD_80807DFC_GAMESELECT D_80807DE8_chgameselect[];
 
 void func_80801658_chgameselect(s32, s32);
 s32 func_80800D3C_chgameselect(Unk80132ED0*);
@@ -255,9 +257,37 @@ void func_80800440_chgameselect(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808008D0_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800944_chgameselect.s")
+#else
+// NONMATCHING: missing `move a3,a0` and the `sw a3,24(sp)` arg home store
+void func_80800944_chgameselect(Actor* arg0)
+{
+    void (*temp_v0)(Actor*);
 
+    temp_v0 = (void (*)(Actor*))D_80807DE4_chgameselect[arg0->unk70_10].unk0;
+    if (temp_v0 != NULL)
+    {
+        temp_v0(arg0);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800998_chgameselect.s")
+#else
+// NONMATCHING: missing `move a3,a0` and the `sw a3,24(sp)` arg home store
+void func_80800998_chgameselect(Actor* arg0)
+{
+    void (*temp_v0)(Actor*);
+
+    temp_v0 = (void (*)(Actor*))D_80807DE8_chgameselect[arg0->unk70_10].unk0;
+    if (temp_v0 != NULL)
+    {
+        temp_v0(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808009EC_chgameselect.s")
 
