@@ -5,26 +5,211 @@ ActorData* chbadshad_entrypoint_0()
 {
     return &D_80800A10_chbadshad;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080000C_chbadshad.s")
+#else
+// NONMATCHING: register numbers only in the 0x7A update
+extern void func_8010A800(Actor*, s32);
+extern s32 func_80102F74(Actor*, s32);
+void func_8080000C_chbadshad(Actor* arg0)
+{
+    Actor* a;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_80800090_chbadshad.s")
+    func_8010A800(arg0, 5);
+    a = (arg0->unk40 != NULL) ? func_80106790(arg0->unk40) : NULL;
+    if (a != NULL) {
+        if (func_80102F74(a, 0x82000000)) {
+            *(u8*)((u8*)arg0 + 0x7A) |= 0xC0;
+        } else {
+            *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xFF3F) | 0x80;
+        }
+    }
+}
+#endif
+
+extern s32 func_8001211C(void);
+extern void func_8080082C_chbadshad(Actor*);
+void func_80800090_chbadshad(Actor* arg0)
+{
+    if (arg0->unk64_17) {
+        return;
+    }
+    if (*(s32*)((u8*)arg0 + 0x18) < func_8001211C() - 1) {
+        func_8080082C_chbadshad(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_808000E0_chbadshad.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080028C_chbadshad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_1.s")
+extern Actor* func_80800664_chbadshad(Actor*, f32*, f32);
+void chbadshad_entrypoint_1(Actor* arg0, f32* arg1, f32 arg2)
+{
+    Actor* a = func_80800664_chbadshad(arg0, arg1, arg2);
+    if (a != NULL) {
+        a->scale = arg2;
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_2.s")
+#else
+// NONMATCHING: order of move s0,a3 / sw a2,64(sp) and temp vector slot (44 vs 40)
+extern s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
+s32 chbadshad_entrypoint_2(Actor* arg0, s32 arg1, f32 arg2, f32* arg3)
+{
+    f32 sp2C[3];
+    f32* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_3.s")
+    p = arg3;
+    if (arg3 == NULL) {
+        p = sp2C;
+    }
+    if (_subaddieskeleton_entrypoint_0(arg0, arg1, p)) {
+        chbadshad_entrypoint_1(arg0, p, arg2);
+        if (arg0->unk40 != NULL) {
+            ml_vec3f_copy(p, func_80106790(arg0->unk40)->position);
+        }
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#endif
 
+extern void chbadshad_entrypoint_1(Actor*, f32*, f32);
+extern s32 chbadshad_entrypoint_2(Actor*, s32, f32, f32*);
+void chbadshad_entrypoint_3(Actor* arg0, f32* arg1, s32 arg2, f32 arg3, s16* arg4)
+{
+    s32 state;
+
+    if (*arg4 != -1) {
+        state = arg0->unk70_10;
+        do {
+            if (state == *arg4) {
+                chbadshad_entrypoint_2(arg0, arg2, arg3, NULL);
+                return;
+            }
+            arg4++;
+        } while (*arg4 != -1);
+    }
+    chbadshad_entrypoint_1(arg0, arg1, arg3);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_4.s")
+#else
+// NONMATCHING: frame size and stack slots (56/0x24-base vs 48/0x18-base), bltz vs bltzl
+extern Actor* func_801084B0(s32, Actor**);
+extern f32 func_8080028C_chbadshad(Unk80132ED0*, Actor*, f32*);
+void chbadshad_entrypoint_4(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
+{
+    Actor* b;
+    f32 scale;
+    Actor* a;
+    Unk80132ED0* p;
+    f32 vec[3];
 
+    p = arg0;
+    scale = arg1;
+    a = func_80106790(p);
+    vec[0] = arg2;
+    vec[1] = arg3;
+    vec[2] = arg4;
+    if (a->unk64_17 == 0) {
+        b = func_801084B0(0x243, &a);
+        if (b != NULL) {
+            b->unk14 = a->unk14;
+            *(f32*)((u8*)b + 0x24) = func_8080028C_chbadshad(a, b, vec);
+            if (b->unk64_17 == 0) {
+                a->unk40 = b->unk0;
+                b->scale = scale;
+                b->unk40 = p;
+                b->actorData[0] = func_8001211C();
+            }
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_80800664_chbadshad.s")
+#else
+// NONMATCHING: register allocation (arg0/arg1/b in different saved regs) and frame size
+extern void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+extern void _chbadshad_entrypoint_4();
+extern f32 func_8080028C_chbadshad(Unk80132ED0*, Actor*, f32*);
+Actor* func_80800664_chbadshad(Actor* arg0, f32* arg1, f32 arg2)
+{
+    Actor* b;
 
+    if (arg0->unk64_17) {
+        if (arg0->unk40 != NULL) {
+            func_8080082C_chbadshad(func_80106790(arg0->unk40));
+        }
+        return NULL;
+    }
+    if (arg0->unk40 == NULL) {
+        _chbaddiesetup_entrypoint_5((s32)&_chbadshad_entrypoint_4, (s32)arg0->unk0, (s32)arg1,
+                                    ((s32*)arg1)[0], ((s32*)arg1)[1], ((s32*)arg1)[2]);
+        return NULL;
+    }
+    b = func_80106790(arg0->unk40);
+    if (b->unk64_17) {
+        return NULL;
+    }
+    if (func_8080078C_chbadshad(b, arg0)) {
+        *(f32*)((u8*)b + 0x24) = func_8080028C_chbadshad(arg0, b, arg1);
+    } else {
+        b->position[0] = arg1[0];
+        b->position[2] = arg1[2];
+    }
+    b->actorData[0] = func_8001211C();
+    b->scale = arg2;
+    return b;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080078C_chbadshad.s")
+#else
+// NONMATCHING: register numbers only (one extra temp live in the original)
+typedef struct {
+    u8 pad0[0x1A];
+    u16 unk1A;
+} ShadUnk80132ED0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080082C_chbadshad.s")
+extern s32 func_80104544(Actor*);
+extern int func_800DB9B0(void);
+s32 func_8080078C_chbadshad(Actor* arg0, Actor* arg1)
+{
+    if (arg0->unk7E >= 0) {
+        return 1;
+    }
+    if (func_80104544(arg1)) {
+        return 1;
+    }
+    if (func_800DB9B0()) {
+        return 1;
+    }
+    if (arg0->unk7A_14 == 3) {
+        return 1;
+    }
+    return ((func_8001211C() ^ ((u32)((ShadUnk80132ED0*)arg0->unk0)->unk1A >> 5)) & 3) == 0;
+}
+#endif
+
+extern void actor_mark_delete(Actor*);
+void func_8080082C_chbadshad(Actor* arg0)
+{
+    Actor* a;
+
+    if (arg0->unk40 != NULL) {
+        a = func_80106790(arg0->unk40);
+        a->unk40 = NULL;
+    }
+    actor_mark_delete(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080086C_chbadshad.s")
