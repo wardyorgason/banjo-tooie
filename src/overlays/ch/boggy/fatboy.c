@@ -19,6 +19,11 @@
 
 extern ActorData D_80801120_chboggyfatboy;
 extern ActorData D_808011DC_chboggyfatboy;
+extern s16 D_808012A0_chboggyfatboy[];
+extern s32 D_808012AC_chboggyfatboy[];
+extern s32 D_808012BC_chboggyfatboy[];
+extern s32 D_808012CC_chboggyfatboy[];
+extern s32 D_808012E8_chboggyfatboy[];
 
 void func_80105230(Actor *, s32);
 s32 func_800F640C(s32, s32);
@@ -114,7 +119,21 @@ s32 func_80800BA0_chboggyfatboy(s32 arg0, f32 *arg1, f32 *arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800D84_chboggyfatboy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800E80_chboggyfatboy.s")
+void func_80800E80_chboggyfatboy(Actor *arg0)
+{
+    if (func_801022E4(arg0) == 0x246) {
+        if (func_80101E14(arg0, 0.0f)) {
+            func_800C4B7C(D_808012A0_chboggyfatboy[rand_iBounded(0, 5)]);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012BC_chboggyfatboy);
+        }
+        if (func_80101E14(arg0, 0.5f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012CC_chboggyfatboy);
+        }
+        if (func_80101E4C(arg0, D_808012AC_chboggyfatboy)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012E8_chboggyfatboy);
+        }
+    }
+}
 
 void func_80800F40_chboggyfatboy(Actor *arg0) {
     if (actor_getAdditionalMem(arg0, 1) == 0) {
