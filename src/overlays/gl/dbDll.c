@@ -44,7 +44,15 @@ void func_80800000_gldbDll(u8 *arg0, s32 arg1) {
     func_80016934(0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/dbDll/func_808000E8_gldbDll.s")
+void func_808000E8_gldbDll(u8 *arg0, s32 arg1, s32 arg2) {
+    u8 key[16];
+    s32 i;
+
+    func_80800000_gldbDll(key, arg1);
+    for (i = 0; i < arg2; i++) {
+        arg0[i] = arg0[i] ^ key[i % 14];
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/dbDll/gldbDll_entrypoint_0.s")
