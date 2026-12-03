@@ -21,7 +21,51 @@ void func_800D9624(f32 dst[4], f32 src[4]) {
     dst[3] = src[3];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D965C.s")
+#else
+// NONMATCHING: the dead `b = x == 0 && y == 0` keeps only the x compare; the original also keeps the y compare (c.eq.s, no branch), shifting FPR numbers
+void func_800D965C(f32 arg0[4], f32 arg1[4][4]) {
+    f32 s;
+    f32 wx, wy, wz;
+    f32 xs, ys, zs;
+    f32 xx, xy, xz;
+    f32 yy, yz, zz;
+    s32 b;
+
+    b = arg0[0] == 0.0f && arg0[1] == 0.0f;
+    s = 2.0f / LENGTH_SQ_VEC4F(arg0);
+    xs = arg0[0] * s;
+    ys = arg0[1] * s;
+    zs = arg0[2] * s;
+    wx = arg0[3] * xs;
+    wy = arg0[3] * ys;
+    wz = arg0[3] * zs;
+    xx = arg0[0] * xs;
+    xy = arg0[0] * ys;
+    xz = arg0[0] * zs;
+    yy = arg0[1] * ys;
+    yz = arg0[1] * zs;
+    zz = arg0[2] * zs;
+
+    arg1[0][0] = 1.0f - (yy + zz);
+    arg1[0][1] = xy + wz;
+    arg1[0][2] = xz - wy;
+    arg1[0][3] = 0.0f;
+    arg1[1][0] = xy - wz;
+    arg1[1][1] = 1.0f - (xx + zz);
+    arg1[1][2] = yz + wx;
+    arg1[1][3] = 0.0f;
+    arg1[2][0] = xz + wy;
+    arg1[2][1] = yz - wx;
+    arg1[2][2] = 1.0f - (xx + yy);
+    arg1[2][3] = 0.0f;
+    arg1[3][0] = 0.0f;
+    arg1[3][1] = 0.0f;
+    arg1[3][2] = 0.0f;
+    arg1[3][3] = 1.0f;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D97E8.s")
@@ -122,4 +166,41 @@ int func_800D9C4C(f32 arg0[4]) {
         && (arg0[3] == 1.0f));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D9CE8.s")
+#else
+// NONMATCHING: the dead `b = x == 0 && y == 0` keeps only the x compare; the original also keeps the y compare (c.eq.s, no branch), shifting FPR numbers
+void func_800D9CE8(f32 arg0[4], f32 arg1[3][3]) {
+    f32 s;
+    f32 wx, wy, wz;
+    f32 xs, ys, zs;
+    f32 xx, xy, xz;
+    f32 yy, yz, zz;
+    s32 b;
+
+    b = arg0[0] == 0.0f && arg0[1] == 0.0f;
+    s = 2.0f / LENGTH_SQ_VEC4F(arg0);
+    xs = arg0[0] * s;
+    ys = arg0[1] * s;
+    zs = arg0[2] * s;
+    wx = arg0[3] * xs;
+    wy = arg0[3] * ys;
+    wz = arg0[3] * zs;
+    xx = arg0[0] * xs;
+    xy = arg0[0] * ys;
+    xz = arg0[0] * zs;
+    yy = arg0[1] * ys;
+    yz = arg0[1] * zs;
+    zz = arg0[2] * zs;
+
+    arg1[0][0] = 1.0f - (yy + zz);
+    arg1[0][1] = xy + wz;
+    arg1[0][2] = xz - wy;
+    arg1[1][0] = xy - wz;
+    arg1[1][1] = 1.0f - (xx + zz);
+    arg1[1][2] = yz + wx;
+    arg1[2][0] = xz + wy;
+    arg1[2][1] = yz - wx;
+    arg1[2][2] = 1.0f - (xx + yy);
+}
+#endif
