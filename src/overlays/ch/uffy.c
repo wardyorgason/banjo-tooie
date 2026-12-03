@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1EC8070.h"
 
 extern ActorData D_80802434_chchuffy;
 ActorData* chchuffy_entrypoint_0()
@@ -67,7 +68,10 @@ ActorData* chchuffy_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801F04_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801F84_chchuffy.s")
+void func_80801F84_chchuffy(Actor* arg0)
+{
+    ml_vec3f_clear(arg0->position);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801FA4_chchuffy.s")
 
