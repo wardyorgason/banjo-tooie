@@ -60,7 +60,11 @@ void func_80800F28_chdinoboss(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808015AC_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801660_chdinoboss.s")
+void func_80801660_chdinoboss(Actor* arg0, f32 arg1, f32 arg2) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    func_800EEC30(arg0->position, *(f32*)(p + 0x12C) + arg1, *(f32*)(p + 0x130), *(f32*)(p + 0x134) + arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808016C0_chdinoboss.s")
 
