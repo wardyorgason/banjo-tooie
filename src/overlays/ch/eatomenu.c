@@ -51,7 +51,29 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080058C_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800668_chcheatomenu.s")
+void _gcnewoption_entrypoint_15(void);
+s32 ml_min_i(s32, s32);
+void func_80800364_chcheatomenu(Actor*, OptionState*);
+void func_80101FDC(Actor*, u32);
+void func_80090708(s32);
+
+void func_80800668_chcheatomenu(Actor *arg0) {
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    OptionState *temp_s0;
+
+    sp2C = func_80800800_chcheatomenu();
+    _gcnewoption_entrypoint_4(arg0, 0, &_gcnewoption_entrypoint_15, (u32)&_gcnewoption_entrypoint_35, 0x1848);
+    temp_s0 = actor_getAdditionalMem(arg0, 0);
+    _gcnewoption_entrypoint_8(temp_s0, ml_min_i(5, sp2C));
+    _gcnewoption_entrypoint_9(temp_s0, (u32)sp2C);
+    _gcnewoption_entrypoint_10(temp_s0, 1);
+    func_80800364_chcheatomenu(arg0, temp_s0);
+    _gcnewoption_entrypoint_11(temp_s0);
+    func_80101FDC(arg0, 4);
+    func_80090708(2);
+}
 
 extern f32 D_80800880_chcheatomenu[];
 extern f32 D_80800890_chcheatomenu[];
