@@ -1,16 +1,33 @@
 #include "common.h"
 
+void _suexpression_entrypoint_8(Actor *, s32);
+void _suexpression_entrypoint_18(s32, s32);
+void func_80802728_sucoaster(Actor *, void *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_1.s")
+void sucoaster_entrypoint_1(Actor *arg0)
+{
+    void *mem = actor_getAdditionalMem(arg0, 0);
+    func_80802728_sucoaster(arg0, mem);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_2.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080027C_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_3.s")
+u8 *sucoaster_entrypoint_3(Actor *arg0)
+{
+    return (u8 *)actor_getAdditionalMem(arg0, 0) + 0x1C;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_4.s")
+void sucoaster_entrypoint_4(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    if (mem != NULL) {
+        mem[0x19] &= ~0x40;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_5.s")
 
@@ -20,7 +37,12 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_8.s")
+void func_8010BA80(void *, s32, s32);
+
+void sucoaster_entrypoint_8(s32 arg0)
+{
+    func_8010BA80(arg0, 0x505410, 0x20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_9.s")
 
@@ -47,7 +69,12 @@ void sucoaster_entrypoint_18(s32 arg0)
     func_80105230(arg0,0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_19.s")
+void sucoaster_entrypoint_19(Actor *arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _suexpression_entrypoint_18(actor_getAdditionalMem(arg0, 1), 1);
+    }
+}
 
 void sucoaster_entrypoint_20()
 {
@@ -82,6 +109,11 @@ void sucoaster_entrypoint_20()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802690_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802728_sucoaster.s")
+void func_80802728_sucoaster(Actor *arg0, void *arg1)
+{
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _suexpression_entrypoint_8(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802760_sucoaster.s")
