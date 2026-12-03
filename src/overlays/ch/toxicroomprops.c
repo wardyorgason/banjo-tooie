@@ -133,7 +133,18 @@ void func_80800650_chtoxicroomprops(Actor* arg0) {
     arg0->unk58 = 10.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroomprops/func_80800670_chtoxicroomprops.s")
+void func_80800670_chtoxicroomprops(Actor* arg0) {
+    if (timer_reachedZero_dupe(&arg0->unk58)) {
+        func_80800390_chtoxicroomprops(arg0, -2.0f);
+        if (*(f32*)((u8*)arg0 + 0x24) < 45.0f) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+            func_800FFA88(arg0->unk0);
+        }
+    } else {
+        func_80800390_chtoxicroomprops(arg0, 4.0f);
+    }
+}
 
 extern ActorData D_80800A30_chtoxicroomprops;
 ActorData* chtoxicroomprops_entrypoint_1()
