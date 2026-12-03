@@ -36,7 +36,34 @@ s32 func_800E4730(arg0)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E47CC.s")
+s32 func_800E47CC(void)
+{
+    if (D_8012D560[0] == 0) {
+        return 0;
+    }
+    if (((Struct8012D560 *)D_8012D560[0])->unk3A == -1) {
+        return 0;
+    }
+    if (D_8012D564 == NULL) {
+        return 1;
+    }
+    if (D_8012D564->unk3A == -1) {
+        return 1;
+    }
+    if (D_8012D568 == NULL) {
+        return 2;
+    }
+    if (D_8012D568->unk3A == -1) {
+        return 2;
+    }
+    if (D_8012D56C == NULL) {
+        return 3;
+    }
+    if (D_8012D56C->unk3A == -1) {
+        return 3;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E488C.s")
 
@@ -143,7 +170,40 @@ void func_800E4CE8(void)
 void func_800E692C(void) {
     D_8012D570 = heap_alloc(0x40);
 }
+s32 func_800D5A6C(s32);
+void rom_read_word(u32, void *);
+void func_800D5FDC(s32);
+s32 func_800D5950(s32);
+void func_80117248(s32, s32, void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E6950.s")
+#else
+// NONMATCHING: size spilled to the stack where the original keeps it in s1
+void *func_800E6950(s32 arg0, s32 arg1, void *arg2)
+{
+    void *dest;
+    s32 addr;
+    register s32 size;
+    u32 word;
+
+    addr = func_800D5A6C(arg0);
+    rom_read_word(addr, &word);
+    size = word = (word >> 16) << 4;
+    func_800D5FDC(size);
+    if (arg2 == NULL) {
+        dest = heap_alloc_sided(size, arg1);
+        if (dest == NULL) {
+            return NULL;
+        }
+    } else {
+        dest = arg2;
+    }
+    func_80117248(addr, func_800D5950(arg0), dest);
+    osWritebackDCache(dest, size);
+    return dest;
+}
+#endif
 
 s32 func_800E6A00(void) {
     return D_801275E0;
