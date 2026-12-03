@@ -263,7 +263,37 @@ void func_8080095C_chmasterjiggy(Actor* actor)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800A40_chmasterjiggy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800C08_chmasterjiggy.s")
+extern s32 _sufade_entrypoint_0(s32, void*);
+extern s32 D_80801790_chmasterjiggy;
+
+void func_80800C08_chmasterjiggy(Actor* arg0, s32 arg1)
+{
+    Vec3f sp3C;
+    f32 sp38;
+    f32 sp2C[3];
+    f32 temp_f0;
+    f32 temp_f2;
+
+    func_800E3A58(&sp3C);
+    arg0->rotation[1] = sp3C.f[1];
+    arg0->alpha = ((f32*)&arg0->actorData)[0] * 255.0f;
+    if (arg0->unk64_20) {
+        func_80101870(arg0, (void*)arg1);
+    }
+    temp_f0 = *(f32*)((u8*)arg0 + 0x1C);
+    if (temp_f0 > 0.0f) {
+        _sufade_entrypoint_0((s32)(temp_f0 * 255.0f), &D_80801790_chmasterjiggy);
+    }
+    if ((((f32*)&arg0->actorData)[0] > 0.0f) && arg0->unk64_20) {
+        func_800E3980(sp2C);
+        if (func_800F1E6C(arg0->position, sp2C, &sp38) != 0) {
+            temp_f2 = mlAbsF(func_800F1DCC(sp38, sp3C.f[1])) / 25.0f;
+            if (temp_f2 < 1.0f) {
+                _sufade_entrypoint_0((s32)(((f32*)&arg0->actorData)[0] * ((1.0f - temp_f2) * 100.0f)), &D_80801790_chmasterjiggy);
+            }
+        }
+    }
+}
 
 void func_80800DDC_chmasterjiggy(Actor* arg0)
 {
