@@ -27,7 +27,23 @@ extern Unk8012798C *D_8012798C;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAAE0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD28.s")
+#else
+// NONMATCHING: instruction scheduling only (%lo addiu order for the two symbols)
+void func_800AAD28(f32 *arg0) {
+    f32 *src;
+    f32 *dst;
+
+    src = D_80127938;
+    dst = arg0;
+    do {
+        ml_vec3f_copy(dst, src);
+        src += 3;
+        dst += 3;
+    } while (src != D_8012795C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD80.s")
 
