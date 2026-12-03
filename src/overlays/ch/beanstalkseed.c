@@ -134,7 +134,40 @@ void func_80800950_chbeanstalkseed(Actor *arg0, void *arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/beanstalkseed/func_80800A0C_chbeanstalkseed.s")
+void _capod_entrypoint_14(void);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+
+s32 func_80800A0C_chbeanstalkseed(Actor *arg0, s32 arg1, f32 arg2) {
+    switch (arg1) {
+        case 0xB:
+            _capod_entrypoint_14();
+            event_sendToActorsOfType(0x40E, 0x4C, 0);
+            return 4;
+        case 0x4B:
+            if (arg0->unk70_10 == 3) {
+                func_80800804_chbeanstalkseed(arg0, 4);
+                return 1;
+            }
+            return 0;
+        case 0x95:
+            ml_vec3f_copy((f32 *)&arg0->actorData[4], arg0->position);
+            ((f32 *)arg0->actorData)[5] += 2412.0f * arg0->scale * 0.8f;
+            if ((s32)arg0->unk74_7 >= 0x33 || (s32)arg0->unk74_7 < 0x35) {
+                if (flag_getValue(arg0->unk74_7 + 0x325)) {
+                    func_80800804_chbeanstalkseed(arg0, 5);
+                    return 1;
+                }
+                if (flag_getValue(arg0->unk74_7 + 0x323)) {
+                    func_80800804_chbeanstalkseed(arg0, 3);
+                    return 1;
+                }
+                func_80800804_chbeanstalkseed(arg0, 1);
+            }
+            return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_80800C54_chbeanstalkseed;
 ActorData* chbeanstalkseed_entrypoint_1()
