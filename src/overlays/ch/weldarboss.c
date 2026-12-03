@@ -32,6 +32,7 @@ void* actor_getAdditionalMem(Actor*, u32);
 void func_800F4B20(s32);
 s32 func_8010D290(s32);
 u32 character_getActiveIndex(void);
+void func_800D2498(s32, s32, s32);
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -145,7 +146,17 @@ void func_80803460_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803624_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080367C_chweldarboss.s")
+void func_8080367C_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    s32 state;
+
+    state = (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    if (state >= 7 && state < 0x2D) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_800D2498(0xFD, mem->unk6F, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808036C8_chweldarboss.s")
 
