@@ -91,7 +91,81 @@ skip:
     *(u8 *)((u8 *)arg0 + 0x41) = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_3.s")
+typedef struct {
+    u8 pad0[0x4];
+    f32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u8 padE[2];
+    u8 unk10;
+    u8 unk11;
+    u8 unk12;
+    u8 unk13;
+    u8 unk14;
+    u8 unk15;
+    u8 unk16;
+    u8 pad17[0x1C - 0x17];
+    s32 unk1C;
+    s16 unk20;
+    s16 unk22;
+    s16 unk24;
+    u8 pad26[2];
+    s32 unk28;
+    s32 unk2C;
+    u8 pad30[0x41 - 0x30];
+    u8 unk41;
+} ThemeDllState3;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} ThemeDllMapEntry;
+
+extern ThemeDllMapEntry D_80800CB4_cothemedll[];
+s32 func_80017764(s32);
+
+void cothemedll_entrypoint_3(ThemeDllState3 *arg0)
+{
+    s32 map;
+    s32 idx;
+    s32 i;
+
+    map = map_getCurrent();
+    idx = func_80800000_cothemedll(map);
+    arg0->unk41 = 0;
+    arg0->unk28 = -1;
+    arg0->unk2C = -1;
+    arg0->unk10 = 0xFF;
+    arg0->unk11 = 0xFF;
+    if (func_800FE890() == 2) {
+        return;
+    }
+    arg0->unk1C = 0;
+    arg0->unk22 = 0;
+    arg0->unk20 = 0;
+    arg0->unk12 = 0;
+    arg0->unk13 = 0;
+    arg0->unk14 = 1;
+    arg0->unk15 = 1;
+    arg0->unk4 = 1.0f;
+    if (arg0->unk16 == 0) {
+        return;
+    }
+    arg0->unkC = *(u16 *)&D_80800730_cothemedll[idx].unk2 & 3;
+    arg0->unk8 = D_80800730_cothemedll[idx].unk2 >> 2;
+    if (arg0->unk8 != -1) {
+        arg0->unkA = func_80017764(arg0->unk8);
+    } else {
+        arg0->unkA = 0x4E20;
+    }
+    arg0->unk24 = 0;
+    for (i = 0; D_80800CB4_cothemedll[i].unk0 != -1; i++) {
+        if (map == D_80800CB4_cothemedll[i].unk0) {
+            arg0->unk20 = D_80800CB4_cothemedll[i].unk2;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800388_cothemedll.s")
 
