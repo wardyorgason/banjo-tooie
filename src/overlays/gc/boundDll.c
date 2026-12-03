@@ -122,7 +122,16 @@ void func_80800700_gcboundDll()
     func_80800654_gcboundDll();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800720_gcboundDll.s")
+void func_80800720_gcboundDll(void *arg0, s32 arg1, u8 *arg2)
+{
+    u8 *end;
+    u8 *p;
+
+    end = arg2 + arg1 * 0x1C;
+    for (p = arg2; p < end; p += 0x1C) {
+        func_80800EBC_gcboundDll(arg0, p);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_6.s")
 
