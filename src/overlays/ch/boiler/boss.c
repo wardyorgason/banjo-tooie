@@ -103,7 +103,21 @@ void func_80800E64_chboilerboss(Actor* arg0)
     func_800D2498(0xC7, arg0->unk5C[2], 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800E90_chboilerboss.s")
+void func_80800E90_chboilerboss(Actor* arg0, Unk80132ED0* arg1)
+{
+    func_80801B88_chboilerboss(arg0, arg1);
+    if (func_800CEAA8(0)) {
+        func_800CE88C(0, 0);
+    }
+    ((u8*)actor_getAdditionalMem(arg0, 0))[0x55] = 0;
+    func_8080238C_chboilerboss(arg0, 0xF98, 2);
+    func_808027E4_chboilerboss(arg0, 0x1F, 0x430, 0);
+    func_80800F34_chboilerboss(arg0, 0xB);
+    actor_disableCollision(arg0);
+    arg0->unk5C[2] = 0;
+    func_80800E64_chboilerboss(arg0);
+    func_8080221C_chboilerboss(arg0, 0, 5.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800F34_chboilerboss.s")
 
