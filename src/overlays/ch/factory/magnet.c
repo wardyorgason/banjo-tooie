@@ -51,7 +51,32 @@ s32 func_808012E4_chfactorymagnet(Actor* arg0, f32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801368_chfactorymagnet.s")
+s32 timer_reachedValueDec(f32*, f32);
+s32 timer_reachedValueInc(f32*, f32);
+f32 rand_fBounded(f32, f32);
+typedef struct {
+    u8 pad0[0x1C];
+    f32 unk1C;
+    u8 pad20[0x58 - 0x20];
+    f32 unk58;
+} MagnetActor;
+void func_80801368_chfactorymagnet(MagnetActor* arg0)
+{
+    s32 r;
+
+    if (arg0->unk1C < arg0->unk58)
+    {
+        r = timer_reachedValueDec(&arg0->unk58, arg0->unk1C);
+    }
+    else
+    {
+        r = timer_reachedValueInc(&arg0->unk58, arg0->unk1C);
+    }
+    if (r)
+    {
+        arg0->unk1C = rand_fBounded(0.0f, 1.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/chfactorymagnet_entrypoint_0.s")
 
