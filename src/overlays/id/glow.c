@@ -9,7 +9,18 @@ typedef struct {
 f32 time_getDelta(void);
 void _idglow_entrypoint_0();
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/glow/idglow_entrypoint_0.s")
+void idglow_entrypoint_0(s32 arg0, Vtx *src, Vtx *dst, s32 count, IdGlow *arg4)
+{
+    Vtx *end;
+    f32 alpha;
+
+    alpha = arg4->unk0;
+    for (end = src + count; src < end; src++, dst++) {
+        dst->v.cn[0] = src->v.cn[0] * alpha;
+        dst->v.cn[1] = src->v.cn[1] * alpha;
+        dst->v.cn[2] = src->v.cn[2] * alpha;
+    }
+}
 
 void idglow_entrypoint_1(s32 arg0)
 {
