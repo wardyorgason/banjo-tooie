@@ -86,6 +86,15 @@ extern s32 D_80801408_chclinker;
 extern s32 D_80801418_chclinker;
 extern s32 D_80801444_chclinker;
 extern s32 D_8080148C_chclinker;
+s32 _glcutDll_entrypoint_19(u32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+s32 func_800EA090(void);
+s32 ability_getValue(s32);
+s32 character_getTransform(s32);
+s32 func_800DA9E4(s32, s32);
+void func_800F49D4(s32, void*, s32);
+extern void _bsfirstp_entrypoint_18();
+void func_8080100C_chclinker(Actor*, s32);
 
 void func_808003A8_chclinker(Actor* arg0);
 
@@ -385,7 +394,41 @@ void func_80800FFC_chclinker(s32 arg0)
 void func_80801004_chclinker(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080100C_chclinker.s")
+#else
+// NONMATCHING: arg0 kept in s0 instead of a stack slot; frame 32 vs 24; 0.15f at .rodata+244
+void func_8080100C_chclinker(Actor* arg0, s32 arg1)
+{
+    s32 state;
+
+    if (_glcutDll_entrypoint_19(0x87)) {
+        _capod_entrypoint_13(arg0->unk0, NULL, 1, 0x900);
+        func_80101FDC(arg0, 3);
+        arg0->unk58 = 0.15f;
+        return;
+    }
+    state = func_800EA090();
+    switch (state) {
+        case 1:
+            if (!ability_getValue(0x15)) {
+                return;
+            }
+            if (character_getTransform(0) == 1) {
+                if (func_800DA9E4(0x6BA, 1) == 0) {
+                    func_80101FDC(arg0, 2);
+                    _capod_entrypoint_13(arg0->unk0, NULL, 5, 0x2020);
+                    func_800F49D4(character_getActiveIndex(), _bsfirstp_entrypoint_18, 0);
+                }
+            }
+            break;
+        case 2:
+            func_80101FDC(arg0, 4);
+            _capod_entrypoint_13(arg0->unk0, NULL, 3, 0x2000);
+            break;
+    }
+}
+#endif
 
 void func_8080112C_chclinker(Actor* arg0)
 {
