@@ -21,10 +21,13 @@ void func_8080024C_chpowerhutwitchy(Actor*);
 void func_800BF744(s32, s32);
 s32 flag_getValue(s32);
 s32 _glcutDll_entrypoint_20();
-void _chpowerhut_entrypoint_3(Actor*, s32, s32, s32*);
+s32 _chpowerhut_entrypoint_3(Actor*, s32, s32, s32*);
 void func_80800890_chpowerhutwitchy(Actor*);
 void func_808009FC_chpowerhutwitchy(Actor*);
 f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void _capod_entrypoint_14(void);
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -171,7 +174,48 @@ void func_80800610_chpowerhutwitchy(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_8080073C_chpowerhutwitchy.s")
+#else
+// NONMATCHING: register allocation only (flag kept in $a1 by the original, spilled in mine)
+s32 func_8080073C_chpowerhutwitchy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 flag;
+
+    switch (arg1)
+    {
+        case 0xB:
+            if (arg2 == 0x31)
+            {
+                _capod_entrypoint_14();
+                _capod_entrypoint_13(arg0->unk0, 0, 0x35, 0x2010);
+                event_sendToActorsOfType(0x39E, 7, 0);
+                event_sendToActorsOfType(0x39F, 7, 0);
+                return 4;
+            }
+            return 3;
+        case 0x95:
+            flag = (flag_getValue(0xEC) != 0);
+            if (flag == 0)
+            {
+                flag = (_glcutDll_entrypoint_20() != 0);
+            }
+            func_800BF744(5, (flag == 0));
+            func_800BF744(6, flag);
+            *(f32*)((u8*)arg0 + 0x28) = ml_map_f(*(f32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x14), 0.0f, 1.0f, 0.3f, 1.0f);
+            if (flag == 0)
+            {
+                func_80800890_chpowerhutwitchy(arg0);
+            }
+            else
+            {
+                func_808009FC_chpowerhutwitchy(arg0);
+            }
+            break;
+    }
+    return _chpowerhut_entrypoint_3(arg0, arg1, arg2, &D_80800B14_chpowerhutwitchy);
+}
+#endif
 
 void func_80800890_chpowerhutwitchy(Actor* arg0)
 {
