@@ -291,7 +291,17 @@ void func_80802500_chdinoboss(Actor* arg0) {
     p[0x12B] = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80802540_chdinoboss.s")
+void func_80802540_chdinoboss(Actor* arg0) {
+    f32 sp1C[3];
+
+    func_800F4F34(character_getActiveIndex(), arg0->position, 500.0f, 500.0f);
+    if (_subaddieskeleton_entrypoint_0(arg0, 6, sp1C) != 0) {
+        func_800F4F34(character_getActiveIndex(), sp1C, 0.0f, 300.0f);
+    }
+    if (_subaddieskeleton_entrypoint_0(arg0, 0x14, sp1C) != 0) {
+        func_800F4F34(character_getActiveIndex(), sp1C, 0.0f, 300.0f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808025E8_chdinoboss.s")
 
