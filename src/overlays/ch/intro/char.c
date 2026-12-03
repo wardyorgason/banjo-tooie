@@ -171,7 +171,28 @@ void func_80803388_chintrochar(Actor* arg0, u8* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803418_chintrochar.s")
+void func_80803418_chintrochar(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    s32 sp30;
+    f32 sp2C;
+    s32 sp28;
+    s32 a1;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    func_80803388_chintrochar(arg0, mem);
+    if (arg1 == 0) {
+        a1 = 0;
+    } else {
+        a1 = 1;
+    }
+    if (_fxstep_entrypoint_15(*(s32*)(mem + 0xCC), a1, &sp30, &sp28, &sp2C) != 0) {
+        func_800C4B64(sp2C);
+        func_800C4B70(sp28);
+        func_800C4B7C(sp30);
+        func_8010D930(2, arg0->unk70_0, arg0->position, (s32*)D_808052F8_chintrochar);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808034C4_chintrochar.s")
 
