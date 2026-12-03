@@ -128,7 +128,17 @@ s32 func_80801DD0_chaliendad(void)
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801E28_chaliendad.s")
+void func_80801E28_chaliendad(Actor* arg0)
+{
+    s32 temp;
+
+    if (actor_getAdditionalMem(arg0, 1) == 0)
+    {
+        temp = _suexpression_entrypoint_7(arg0, 1, 0x62);
+        _suexpression_entrypoint_12((void*)temp, 60.0f, 15.0f);
+        _suexpression_entrypoint_17(temp, 1000);
+    }
+}
 
 void func_80801E80_chaliendad(Actor* arg0) 
 {
