@@ -144,7 +144,22 @@ void graphics_setTextScale(f32 size)
 	D_801282C0.size = size;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8CFC.s")
+s32 func_800B8CFC(char* arg0)
+{
+	s32 total;
+	s32 prev;
+	s32 i;
+	s32 w;
+
+	total = 0;
+	prev = 0;
+	for (i = 0; i < string_length(arg0); i++) {
+		w = func_800D36C4(D_801282C0.font, arg0[i]);
+		total = (s32)((f32)total + (f32)(w + prev) * 0.5f);
+		prev = w;
+	}
+	return (s32)((f32)total * D_801282C0.size);
+}
 
 void graphics_drawChar(GraphicsBuffers* arg0, s32 coordX, s32 coordY, char charToPrint)
 {
