@@ -25,7 +25,7 @@ s32 func_8010B1F4(Actor*, f32*, s32, s32);
 s32 func_8010B410(Actor*, f32*, s32, s32);
 s32 func_8010B514(Actor*, f32*, s32, s32);
 s32 func_8010B990(Actor*, s32);
-s32 func_8010BB5C(Actor*, f32*, s32, s32);
+s32 func_8010BB5C(Actor*, f32*, f32*, f32, f32, f32);
 s32 func_8010BCC8(Actor*, f32*, s32, s32);
 s32 func_8010BDB0(Actor*, f32*, s32, s32);
 s32 func_8010BFA4(Actor*, f32*, f32*, f32);
@@ -437,7 +437,36 @@ s32 func_8010BAEC(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BB5C.s")
+#else
+// NONMATCHING: only two spill slots swapped: arg5 at 88 vs 92(sp), dist at 48 vs 52(sp)
+s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5) {
+    f32 sp3C[3];
+    f32 mag2;
+    f32 dist;
+
+    if (arg1[1] < arg2[1] + arg5) {
+        return 0;
+    }
+    if (arg2[1] + arg3 < arg1[1]) {
+        return 0;
+    }
+    ml_vec3f_assign_value(sp3C, arg1[0] - arg2[0], 0.0f, arg1[2] - arg2[2]);
+    mag2 = sp3C[0] * sp3C[0] + sp3C[1] * sp3C[1] + sp3C[2] * sp3C[2];
+    if (arg4 * arg4 < mag2) {
+        return 0;
+    }
+    mag2 = sqrtf(mag2);
+    dist = ml_min_f(time_getDelta() * 400.0f, arg4 - mag2);
+    if (mag2 == 0.0f) {
+        ml_vec3f_assign_value(sp3C, rand_f(), 0.0f, rand_f());
+    }
+    ml_vec3f_set_length(sp3C, dist);
+    ml_vec3f_add(arg1, sp3C);
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BCC8.s")
 
