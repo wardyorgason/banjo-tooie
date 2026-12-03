@@ -39,7 +39,21 @@ void fxleaves_entrypoint_0(FxLeaves* arg0)
     vector_clear(arg0->unk1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/leaves/fxleaves_entrypoint_1.s")
+void fxleaves_entrypoint_1(FxLeaves* arg0)
+{
+    FxLeavesParticle* begin;
+    FxLeavesParticle* end;
+    FxLeavesParticle* it;
+
+    begin = vector_begin(arg0->unk1C);
+    end = vector_end(arg0->unk1C);
+    for (it = begin; it < end; it++)
+    {
+        func_800DF830(2);
+        func_800DE448(it->unk4, it->unk1C, 1.0f, NULL, asset_load(it->unk0));
+        it->unk34 = func_800DF350();
+    }
+}
 
 int fxleaves_entrypoint_2(FxLeaves* arg0)
 {
