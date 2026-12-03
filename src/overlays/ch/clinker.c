@@ -154,7 +154,20 @@ void func_80801004_chclinker(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080100C_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080112C_chclinker.s")
+void func_8080112C_chclinker(Actor* arg0)
+{
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 3:
+            if (timer_reachedZero((f32*)((u8*)arg0 + 0x58))) {
+                collectable_spawnItem(0x35, 1, 0, 1, 0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+        case 2:
+        case 4:
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808011A8_chclinker.s")
 
