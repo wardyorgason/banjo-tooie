@@ -78,7 +78,29 @@ void func_808002BC_chmadamegrunty(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808003B0_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800460_chmadamegrunty.s")
+void func_80800460_chmadamegrunty(Actor* arg0)
+{
+    switch (arg0->unk70_10)
+    {
+    case 2:
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x201) == 0)
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x10A0, 0xF, NULL, 0x43);
+            func_8080082C_chmadamegrunty(arg0, 3);
+        }
+        else
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x109F, 0xF, NULL, 0x43);
+            func_8080082C_chmadamegrunty(arg0, 3);
+        }
+        func_800F82D4(character_getActiveIndex(), 2);
+        break;
+    case 4:
+        func_8080082C_chmadamegrunty(arg0, (arg0->unk64_20 != 0) ? 7 : 1);
+        arg0->unk64_20 = 0;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800564_chmadamegrunty.s")
 
