@@ -15,6 +15,13 @@ typedef struct {
 u8 *_sucoasterdata_entrypoint_1(s32);
 void _subaddiejoy_entrypoint_10(Actor *, f32, f32);
 s32 func_801021BC(Actor *);
+s32 _subaddievolume_entrypoint_0(Actor *, f32 *, s32, s32, s32 *);
+f32 func_80103F38(Actor *, f32 *);
+s32 func_800B5BE4(s32);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+
+extern s32 D_80800CE8_sucoasterhit[];
+extern s32 D_80800D14_sucoasterhit[];
 
 s32 _sucoaster_entrypoint_9(Actor *, s32, s32);
 
@@ -98,7 +105,33 @@ void func_808001C8_sucoasterhit(Unk80132ED0 *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/sucoasterhit_entrypoint_1.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800AEC_sucoasterhit.s")
+#else
+// NONMATCHING: local stack slot offsets only (array placed at 0x54, original 0x60)
+s32 func_80800AEC_sucoasterhit(Actor *arg0, u8 *arg1) {
+    s32 sp44;
+    s32 sp48;
+    f32 sp54[3];
+    f32 sp60[20][3];
+    s32 count;
+    s32 i;
+
+    sp44 = arg1[0x14];
+    count = _subaddievolume_entrypoint_0(arg0, sp60[0], 1, 5, &sp44);
+    arg1[0x14] = sp44;
+    if (count > 0) {
+        func_80103F38(arg0, sp54);
+        sp48 = func_800B5BE4(0x12);
+        func_800BABB8(sp48, NULL, NULL, 1.0f, D_80800CE8_sucoasterhit);
+    }
+    for (i = 0; i < count; i++) {
+        func_800BABB8(sp48, sp60[i], sp54, 1.0f, D_80800D14_sucoasterhit);
+    }
+    return count >= 0;
+}
+#endif
+
 
 void sucoasterhit_entrypoint_2(Actor *arg0) {
     u8 *mem;
