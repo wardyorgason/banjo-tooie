@@ -2,7 +2,18 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800000_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808000B0_chmayafarmer.s")
+void func_808000B0_chmayafarmer(Actor* arg0, s32 arg1, s32 arg2, Unk80132ED0* arg3)
+{
+    switch (arg0->unk6C_0) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 8, arg2);
+    case 2:
+        arg0->unk6C_0 = 1;
+    case 1:
+        _capod_entrypoint_6(arg3, arg1, arg2);
+        break;
+    }
+}
 
 extern void _capod_entrypoint_3(u32);
 
