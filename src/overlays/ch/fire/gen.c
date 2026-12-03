@@ -1,5 +1,8 @@
 #include "common.h"
 
+/* prototypes */
+extern void _idworld_entrypoint_3(s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
 
 extern ActorData D_808015B4_chfiregen;
@@ -112,7 +115,19 @@ ActorData* chfiregen_entrypoint_17()
 {
     return &D_80801AD4_chfiregen;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_8080105C_chfiregen.s")
+void func_8080105C_chfiregen(Actor* arg0) {
+    s32 temp;
+
+    switch (arg0->unk6C_9) {
+    case 0x2AA:
+        temp = 0x1AD;
+        break;
+    case 0x2AB:
+        temp = 0x1AE;
+        break;
+    }
+    _idworld_entrypoint_3(temp);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808010B4_chfiregen.s")
 
