@@ -3,7 +3,32 @@
 void func_808005F0_chgoldfish(Actor*, s32);
 extern f32 D_80800D3C_chgoldfish[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800000_chgoldfish.s")
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+extern s32 D_80800D4C_chgoldfish;
+s32 func_80800BA8_chgoldfish(Actor*, f32*);
+
+void func_80800000_chgoldfish(Actor* arg0)
+{
+	if (flag_getValue(FLAG_1BF_PROGRESS_ROYSTEN_RESCUED) != 0)
+	{
+		func_800FFA88(arg0->unk0);
+		return;
+	}
+
+	if (flag_getValue(FLAG_1DA_PHYSICAL_IoH_RoystenBoulderBroken) != 0)
+	{
+		func_808005F0_chgoldfish(arg0, 6);
+	}
+	else if (flag_getValue(FLAG_51E_FTT_ROYSTEN_APPROACHED) != 0)
+	{
+		func_808005F0_chgoldfish(arg0, 3);
+	}
+
+	*(f32*)&arg0->actorData[3] = arg0->scale;
+	arg0->rotation[2] = 90.0f;
+	func_80800BA8_chgoldfish(arg0, arg0->position);
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_8080009C_chgoldfish.s")
 
