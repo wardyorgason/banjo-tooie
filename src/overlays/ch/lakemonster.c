@@ -21,6 +21,12 @@ void func_80801790_chlakemonster(Actor* arg0, s32 arg1);
 s32 func_80801E60_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 void func_80801EA8_chlakemonster(Actor* arg0);
+void func_80800724_chlakemonster(Actor* arg0);
+s32 func_800B2768(s32 arg0);
+s32 func_800AE0E8(s16 arg0);
+s32 func_800AE080(s16 arg0);
+void _dbmorph_entrypoint_4(s32, unkStruct80103CB8*, s32, s32, s32);
+unkStruct80103CB8* func_80103CB8(Actor*, s32);
 
 extern s32 D_80802044_chlakemonster;
 extern s32 D_80802030_chlakemonster;
@@ -57,7 +63,30 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800724_chlakemonster.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800838_chlakemonster.s")
+#else
+// NONMATCHING: only temporary register names differ (v1/t6/t7/t8 here, v0/t7/t8/t9 original)
+void func_80800838_chlakemonster(Actor* arg0)
+{
+    s32 a;
+    s32 b;
+    unkStruct80103CB8* c;
+    s32 d;
+
+    a = func_801039E4(arg0->unk0);
+    b = func_800B2768(a);
+    c = func_80103CB8(arg0, a);
+    d = func_800B2840(a);
+    func_80800724_chlakemonster(arg0);
+    func_801015D0(arg0);
+    *(u8*)((u8*)c + 0x17) |= 1;
+    if (func_800AE0E8(arg0->unk0->unk10) != 0)
+    {
+        _dbmorph_entrypoint_4(b, c, d, 1, func_800AE080(arg0->unk0->unk10));
+    }
+}
+#endif
 
 void func_808008E8_chlakemonster(Actor* arg0)
 {
