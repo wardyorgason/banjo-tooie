@@ -19,6 +19,23 @@ typedef struct {
 
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 
+/* prototypes for functions and data used below */
+Actor *func_80106790(Unk80132ED0 *);
+s32 map_getCurrent(void);
+void func_800F82D4(s32, s32);
+void *character_getPlayerState(s32);
+void _baattach_entrypoint_6(void *, s32, s32, s32);
+void character_getCoords(s32, f32[3]);
+void func_800BD268(void *, s32);
+s32 _sukickball_entrypoint_12(Actor *, s32);
+void _sukickball_entrypoint_13(f32 *, f32 *, f32);
+extern f32 D_808051C0_chstoneballcontrol[];
+extern f32 D_80805210_chstoneballcontrol[];
+
+void func_80800B4C_chstoneballcontrol(Actor *, s32);
+s32 func_808026A0_chstoneballcontrol(Actor *);
+void func_8080282C_chstoneballcontrol(Actor *, s32);
+
 void func_80800000_chstoneballcontrol(ChStoneBallControlDialog *arg0, u32 arg1, u32 arg2)
 {
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2 | 0xE, arg0->unk4, 0x33);
@@ -78,7 +95,18 @@ s32 func_80800130_chstoneballcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800DB4_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800EBC_chstoneballcontrol.s")
+void func_80800EBC_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    switch (arg1) {
+        case 0:
+            func_800F82D4(arg0, 0);
+            break;
+        case 1:
+            func_800F82D4(arg0, 2);
+            _baattach_entrypoint_6(character_getPlayerState(arg0), 3, 0, 0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800F24_chstoneballcontrol.s")
 
