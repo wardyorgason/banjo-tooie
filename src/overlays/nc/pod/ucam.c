@@ -63,9 +63,25 @@ s16 ncpoducam_entrypoint_5(NcPodUCam *arg0)
     return arg0->unk48;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800160_ncpoducam.s")
+#else
+// NONMATCHING: only register allocation differs (a1/a2 vs v0/a1 for the first arg and the saved pointer)
+void func_80800160_ncpoducam(NcPodUCam *arg0)
+{
+    s32 v;
 
-void func_80800160_ncpoducam(NcPodUCam *arg0);
+    v = arg0->unk0;
+    if (v) {
+        func_8001B754((s16)v);
+        arg0->unk0 = 0;
+    }
+    if (arg0->unk2) {
+        func_8001B754(arg0->unk2);
+        arg0->unk2 = 0;
+    }
+}
+#endif
 
 void ncpoducam_entrypoint_6(s16 arg0)
 {
