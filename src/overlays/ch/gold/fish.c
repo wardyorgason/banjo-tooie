@@ -137,7 +137,22 @@ f32 func_80800AB4_chgoldfish(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32 a
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800BA8_chgoldfish.s")
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+
+s32 func_80800BA8_chgoldfish(Actor* arg0, f32* arg1)
+{
+	f32 sp2C[3];
+	f32 sp20[3];
+
+	ml_vec3f_assign_value(sp2C, arg1[0], arg1[1] + 300.0f, arg1[2]);
+	arg1[1] -= 300.0f;
+	if (func_800BEF00(sp2C, arg1, sp20, 0) != 0)
+	{
+		arg1[1] += 20.0f;
+		return 1;
+	}
+	return 0;
+}
 
 extern ActorData D_80800D94_chgoldfish;
 ActorData* chgoldfish_entrypoint_0()
