@@ -204,7 +204,88 @@ ActorData* chnastycavemen_entrypoint_1()
 {
     return &D_808011BC_chnastycavemen;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800BE0_chnastycavemen.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x40, `dialog`/mem spill slots 8 bytes low, and two mul.s operand orders swapped
+extern void _sudeflect_entrypoint_1(f32*, f32, f32, f32, s32);
+extern s32 func_8010C9FC(f32*, s32, s32, s32);
+extern s32 activePlayer_includedInTransformMask(s32);
+extern s32 func_8008FF6C(void);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
+extern s32 _subaddiedialog_entrypoint_5(f32*, s32, s32, s32);
+extern f32 func_80101F24(Actor*);
+extern f32 func_800F3780(f32, s32*, s32);
+extern s32 D_80801204_chnastycavemen[];
+extern void func_80105A9C(Actor*, f32);
+extern void func_80105BAC(Actor*);
+extern void func_80105834(Actor*);
+extern void func_80105230(Actor*, s32);
+extern s32 func_80105A5C(Actor*);
+extern f32 func_800F1DCC(f32, f32);
+extern void func_80090708(s32);
+extern void func_80102424(Actor*, s32);
+void func_80800BE0_chnastycavemen(Actor* arg0)
+{
+    void* mem;
+    s32 dlg;
+    f32 anim;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    _sudeflect_entrypoint_1(arg0->position, arg0->scale * 300.0f, 0.0f, arg0->scale * 150.0f, 0xE);
+    _suexpression_entrypoint_10(mem, arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_8010C9FC(arg0->position, 0x190, 0x190, -0xC8)) {
+            if (activePlayer_includedInTransformMask(0x10000) == 0) {
+                if (func_80800060_chnastycavemen()) {
+                    dlg = 0x17EF;
+                } else if (func_8008FF6C() == 0xF) {
+                    dlg = 0x17F0;
+                } else {
+                    dlg = 0x17F1;
+                }
+                _subaddiedialog_entrypoint_11(arg0->unk0, dlg, 0xA, arg0->position, 0x96);
+                func_80102424(arg0, 2);
+            }
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        anim = func_80101F24(arg0);
+        anim = func_800F3780(anim, D_80801204_chnastycavemen, 5);
+        func_80105A9C(arg0, anim * (150.0f * arg0->scale));
+        func_80105BAC(arg0);
+        func_80105834(arg0);
+        func_80105230(arg0, 0);
+        arg0->rotation[1] = func_800F1DCC(arg0->rotation[1], 180.0f);
+        if (func_80105A5C(arg0)) {
+            func_80090708(0);
+            func_80102424(arg0, 4);
+        }
+        break;
+    case 4:
+        if (func_8010C9FC(arg0->position, 0x258, 0x190, -0xC8)) {
+            if (activePlayer_includedInTransformMask(0x10000) == 0) {
+                dlg = 0;
+                if (func_80800060_chnastycavemen()) {
+                    dlg = 0x17EF;
+                } else if (func_8008FF6C() == 0xF) {
+                    dlg = 0x17F0;
+                } else if (_subaddiedialog_entrypoint_5(arg0->position, 0x190, 0x2D, 0)) {
+                    dlg = 0x1804;
+                }
+                if (dlg != 0) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, dlg, 0xA, arg0->position, 0x96);
+                    func_80102424(arg0, 2);
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
 
 extern s32 func_801017D0(Actor*);
 extern void func_80101808(Actor*, s32 (*)(Actor*));
