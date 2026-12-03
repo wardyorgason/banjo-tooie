@@ -66,6 +66,7 @@ extern s32 D_80800F0C_chtoxicroombits[];
 extern s32 D_80800F54_chtoxicroombits[];
 extern s32 D_80800FA0_chtoxicroombits[];
 extern u8 D_80801004_chtoxicroombits[];
+extern u8 D_80801005_chtoxicroombits[];
 extern Vec3f D_80801010_chtoxicroombits;
 extern Vec3f D_8080101C_chtoxicroombits;
 extern f32 D_80801028_chtoxicroombits[];
@@ -129,7 +130,16 @@ u8 func_80800410_chtoxicroombits(void) {
     return D_80801004_chtoxicroombits[-(i * 2)];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800458_chtoxicroombits.s")
+f32 func_80800458_chtoxicroombits(void) {
+    s32 i;
+
+    if (func_808004F0_chtoxicroombits()) {
+        i = func_808004F0_chtoxicroombits();
+    } else {
+        i = 6;
+    }
+    return D_80801005_chtoxicroombits[-(i * 2)] / 10.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004C8_chtoxicroombits.s")
 
