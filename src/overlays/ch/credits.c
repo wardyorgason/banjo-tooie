@@ -5,6 +5,8 @@
 #include "core2/1E7EE40.h"
 #include "core2/1EAD060.h"
 
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+
 typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
@@ -207,7 +209,30 @@ void func_808003E8_chcredits(s32 *arg0, s32 arg1)
 void func_80800BCC_chcredits(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800BD4_chcredits.s")
+void func_80800BD4_chcredits(Actor* arg0)
+{
+    MapId map;
+
+    *(u8 *)((u8 *)arg0 + 0x7A) &= 0xFF3F;
+    ml_vec3f_assign_value(arg0->position, 0.0f, 0.0f, 0.0f);
+    map = map_getCurrent();
+    if (map == 0x19C || map == 0x19D)
+    {
+        if (func_800DA9E4(FLAG2_650_UNK, 0) != 0)
+        {
+            func_80800710_chcredits((s32)arg0, 6);
+        }
+        else
+        {
+            func_80800710_chcredits((s32)arg0, 7);
+        }
+        func_808003E8_chcredits((s32 *)arg0, 0);
+    }
+    else
+    {
+        func_808002A4_chcredits((s32 *)arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800C84_chcredits.s")
 
