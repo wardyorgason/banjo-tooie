@@ -54,7 +54,7 @@ extern UNK80128180 D_80128180;
 /* prototypes for this file's not-yet-decompiled functions */
 void func_800B5C7C(s32);
 s32 func_800B5E74(s32);
-s32 func_800B5FE4(u8, f32*, s32, f32);
+s32 func_800B5FE4();
 void func_800B60C0(GraphicsBuffers*, f32*, f32*, f32);
 void func_800B7174(UNKTEXTSTRUCT*);
 void func_800B71F4(GraphicsBuffers*, UNKTEXTSTRUCT*);
@@ -116,7 +116,29 @@ void* func_800B5C10(s32 arg0, s32 arg1, s32* arg2, s32* arg3)
     return sp18;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5C7C.s")
+#else
+// NONMATCHING: row pointer is a pointer IV (base hoisted) instead of offset IV + base re-added per row; register numbers
+void func_800B5C7C(s32 arg0)
+{
+    s32 i;
+    s32 j;
+    s32 val;
+    u8* p;
+
+    D_80128180.unk8 = arg0 - 1;
+    p = D_801281B0;
+    val = 0;
+    for (i = 0; i < arg0; i++) {
+        for (j = 0; j < 0x20; j++) {
+            p[i * 0x20 + j] = val / D_80128180.unk8;
+        }
+        val += 0xFF;
+    }
+    osWritebackDCache(D_801281B0, arg0 << 5);
+}
+#endif
 
 void func_800B5DD4()
 {
@@ -145,9 +167,79 @@ void func_800B5E3C(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5E74.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5FE4.s")
+#else
+// NONMATCHING: unused arg2's home store is scheduled first and its a2 reused for the D_80128180 base (original: v1)
+s32 func_800B5FE4(arg0, arg1, arg2, arg3) u8 arg0; f32* arg1; s32 arg2; s32 arg3;
+{
+    s32 c;
+    s32 pad;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B60C0.s")
+    if (D_80128180.unk1C == 0) {
+        c = func_800D35D0(D_80128180.unk20, arg0);
+        if (c != -1) {
+            return c;
+        }
+        if (arg0 == 0x20) {
+            if (D_80128180.unk21 != 0) {
+                c = func_800D35BC(D_80128180.unk20);
+            } else {
+                c = func_800D3574(D_80128180.unk20);
+            }
+            *arg1 += (f32)c * *(f32*)&arg3;
+            return -1;
+        }
+    }
+    if (func_800B5E74(arg0)) {
+        return -1;
+    }
+    return -1;
+}
+#endif
+
+void func_800AF5B0(ImageStruct*, s32*, s32*);
+
+void func_800B60C0(GraphicsBuffers* arg0, f32* arg1, f32* arg2, f32 arg3)
+{
+    f32 x;
+    f32 y;
+    s32 w4;
+    s32 h4;
+    s32 w;
+    s32 h;
+    ImageStruct* img;
+    s32 pts[2];
+
+    img = asset_load(D_80128180.unk28);
+    func_800AF5B0(img, &w, &h);
+    w4 = w / 4;
+    h4 = h / 4;
+    if (D_80128180.unk1F == 0) {
+        *arg1 -= ((f32)w4 * 0.5f) * arg3;
+        D_80128180.unk1F = 1;
+    }
+    x = *arg1;
+    y = *arg2;
+    if (D_80128180.unk1E != 0) {
+        x += rand_fBounded(-1.0f, 1.0f) * arg3;
+        y += rand_fBounded(-1.0f, 1.0f) * arg3;
+    }
+    y -= ((f32)h4 * 0.5f) * arg3;
+    pts[0] = x * 4.0f;
+    pts[1] = y * 4.0f;
+    func_800E257C(D_80128180.unk27);
+    func_800E24F8(D_80128180.unk24, D_80128180.unk25, D_80128180.unk26);
+    func_800E2568(w, h);
+    func_800E253C(arg3);
+    func_800E7988((Gfx**)arg0, 0x80000);
+    func_800E2E48(arg0, img, D_80128180.unk2A - 1, pts);
+    *arg1 += (f32)w4 * arg3;
+    func_800E7A2C((Gfx**)arg0);
+    func_800E7988((Gfx**)arg0, 0);
+    D_80128180.unk2A = 0;
+    D_80128180.unk28 = D_80128180.unk2A;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B62CC.s")
 

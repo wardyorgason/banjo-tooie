@@ -5,7 +5,7 @@
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void ml_vec3f_normalizeMagnitude(f32 vec[3]);
 f32 ml_sin2f(f32);
-f32 ml_cos2f(f32);
+f32 ml_cos2f();
 f32 mlAbsF(f32);
 f32 func_80013AAC(f32);
 f32 func_80013A7C(f32);
@@ -48,7 +48,35 @@ void func_800F24D0(MtxF* arg0, f32* arg1, f32* arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F254C.s")
+#else
+// NONMATCHING: register allocation only: cosT is reloaded from its spill slot per row instead of held in $f2
+void func_800F254C(MtxF* arg0, f32* arg1, f32 arg2) {
+    f32 sinT;
+    f32 cosT;
+    f32 xy_t;
+    f32 yz_t;
+    f32 xz_t;
+
+    ml_vec3f_normalizeMagnitude(arg1);
+    sinT = ml_sin2f(arg2);
+    cosT = ml_cos2f();
+    xy_t = arg1[0] * arg1[1] * (1.0f - cosT);
+    yz_t = arg1[1] * arg1[2] * (1.0f - cosT);
+    xz_t = arg1[2] * arg1[0] * (1.0f - cosT);
+    func_800F274C(arg0);
+    arg0->m[0][0] = arg1[0] * arg1[0] + (1.0f - arg1[0] * arg1[0]) * cosT;
+    arg0->m[2][1] = yz_t - arg1[0] * sinT;
+    arg0->m[1][2] = arg1[0] * sinT + yz_t;
+    arg0->m[1][1] = arg1[1] * arg1[1] + (1.0f - arg1[1] * arg1[1]) * cosT;
+    arg0->m[2][0] = arg1[1] * sinT + xz_t;
+    arg0->m[0][2] = xz_t - arg1[1] * sinT;
+    arg0->m[2][2] = arg1[2] * arg1[2] + (1.0f - arg1[2] * arg1[2]) * cosT;
+    arg0->m[1][0] = xy_t - arg1[2] * sinT;
+    arg0->m[0][1] = arg1[2] * sinT + xy_t;
+}
+#endif
 
 void func_800F26B0(MtxF* arg0, f32 arg1, f32 arg2, f32 arg3) {
     func_800F274C(arg0);
@@ -257,9 +285,57 @@ void func_800F32D4(s32* arg0, s32* arg1, s32* arg2, f32 arg3, f32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3320.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F35AC.s")
+void func_800F35AC(u8* arg0, s32* arg1) {
+    s32 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F362C.s")
+    if (arg1[0] < 0) {
+        arg0[0] = 0;
+    } else {
+        v = (arg1[0] >= 0x100) ? 0xFF : arg1[0];
+        arg0[0] = v;
+    }
+    if (arg1[1] < 0) {
+        arg0[1] = 0;
+    } else {
+        v = (arg1[1] >= 0x100) ? 0xFF : arg1[1];
+        arg0[1] = v;
+    }
+    if (arg1[2] < 0) {
+        arg0[2] = 0;
+    } else {
+        v = (arg1[2] >= 0x100) ? 0xFF : arg1[2];
+        arg0[2] = v;
+    }
+}
+
+void func_800F362C(u8* arg0, s32* arg1) {
+    s32 v;
+
+    if (arg1[0] < 0) {
+        arg0[0] = 0;
+    } else {
+        v = (arg1[0] >= 0x100) ? 0xFF : arg1[0];
+        arg0[0] = v;
+    }
+    if (arg1[1] < 0) {
+        arg0[1] = 0;
+    } else {
+        v = (arg1[1] >= 0x100) ? 0xFF : arg1[1];
+        arg0[1] = v;
+    }
+    if (arg1[2] < 0) {
+        arg0[2] = 0;
+    } else {
+        v = (arg1[2] >= 0x100) ? 0xFF : arg1[2];
+        arg0[2] = v;
+    }
+    if (arg1[3] < 0) {
+        arg0[3] = 0;
+    } else {
+        v = (arg1[3] >= 0x100) ? 0xFF : arg1[3];
+        arg0[3] = v;
+    }
+}
 
 int func_800F36D4(s32* arg0, s32* arg1) {
     return arg0[0] == arg1[0] && arg0[1] == arg1[1] && arg0[2] == arg1[2];

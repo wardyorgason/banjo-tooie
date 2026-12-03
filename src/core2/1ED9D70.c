@@ -21,8 +21,12 @@ typedef struct {
 
 extern ImageAlloc D_801243A0[];
 extern s32 D_801243DC;
-extern FreeList* D_80135A60;
-extern FreeList* D_80135A64;
+typedef struct {
+    FreeList* unk0;
+    FreeList* unk4;
+} ImageLists;
+
+extern ImageLists D_80135A60;
 extern s32 D_80135A68;
 
 extern s32 func_8001211C(void);
@@ -104,17 +108,17 @@ void func_80100670()
 }
 
 void* func_80100690(s32* arg0) {
-    if (D_80135A60 == NULL) {
-        D_80135A60 = freelist_new(0xC, 2);
+    if (D_80135A60.unk0 == NULL) {
+        D_80135A60.unk0 = freelist_new(0xC, 2);
     }
-    return freelist_next(&D_80135A60, arg0);
+    return freelist_next(&D_80135A60.unk0, arg0);
 }
 
 
 void* func_801006E0(s32* arg0) {
     s32* list;
 
-    list = &D_80135A64;
+    list = &D_80135A60.unk4;
     if (*list == NULL) {
         *list = (s32)freelist_new(0xC, 2);
     }
@@ -139,15 +143,15 @@ s32 func_8010072C(s32* arg0, u8* arg1) {
 void func_80100938(s32 arg0) {
     ImageSlot* img;
 
-    img = (ImageSlot*)freelist_at(D_80135A64, arg0);
+    img = (ImageSlot*)freelist_at(D_80135A60.unk4, arg0);
     if (--img->unk8 == 0) {
         _glpackvtx_entrypoint_1(img->unk0);
         img->unk0 = 0;
         img->unk4 = 0;
-        freelist_erase(D_80135A64, arg0);
-        if (freelist_used_count(D_80135A64) == 0) {
-            freelist_free(D_80135A64);
-            D_80135A64 = NULL;
+        freelist_erase(D_80135A60.unk4, arg0);
+        if (freelist_used_count(D_80135A60.unk4) == 0) {
+            freelist_free(D_80135A60.unk4);
+            D_80135A60.unk4 = NULL;
         }
     }
 }
@@ -175,10 +179,10 @@ void func_801009C4(ImageSlot9C4* arg0, s32 arg1) {
         func_80100938(arg0->unk8);
     }
     arg0->unk9 = 0;
-    freelist_erase(D_80135A60, arg1);
-    if (freelist_used_count(D_80135A60) == 0) {
-        freelist_free(D_80135A60);
-        D_80135A60 = NULL;
+    freelist_erase(D_80135A60.unk0, arg1);
+    if (freelist_used_count(D_80135A60.unk0) == 0) {
+        freelist_free(D_80135A60.unk0);
+        D_80135A60.unk0 = NULL;
     }
 }
 #endif
@@ -197,7 +201,7 @@ s32 func_80100A74(s16 arg0, s32 arg1) {
     ImageSlotA74* img;
     s32 ret;
 
-    img = (ImageSlotA74*)freelist_at(D_80135A60, arg0);
+    img = (ImageSlotA74*)freelist_at(D_80135A60.unk0, arg0);
     if (img->unk9 != 0) {
         ret = img->unk0[arg1];
     } else {
@@ -212,11 +216,11 @@ s32 func_80100AC4(s16 arg0) {
     ImageSlot* img2;
     s32 ret;
 
-    img = (ImageSlot*)freelist_at(D_80135A60, arg0);
+    img = (ImageSlot*)freelist_at(D_80135A60.unk0, arg0);
     if (img->unk8 == 0) {
         return 0;
     }
-    img2 = (ImageSlot*)freelist_at(D_80135A64, img->unk8);
+    img2 = (ImageSlot*)freelist_at(D_80135A60.unk4, img->unk8);
     if (img2->unk8 != 0) {
         ret = (s32)img2->unk0;
     } else {
@@ -230,15 +234,42 @@ void func_80100B3C(void) {
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100B4C.s")
+void func_80100C74(void);
+
+void func_80100B4C(void) {
+    ImageSlot* img;
+    s32 i;
+
+    func_80100C74();
+    func_80100C74();
+    for (i = 1; (D_80135A60.unk0 != NULL) && (i < freelist_capacity(D_80135A60.unk0)); i++) {
+        if (freelist_is_element_alive(D_80135A60.unk0, i)) {
+            func_801009C4((ImageSlot*)freelist_at(D_80135A60.unk0, i), i);
+        }
+    }
+    if (D_80135A60.unk0 != NULL) {
+        freelist_free(D_80135A60.unk0);
+        D_80135A60.unk0 = NULL;
+    }
+    if (D_80135A60.unk4 != NULL) {
+        for (i = 1; i < freelist_capacity(D_80135A60.unk4); i++) {
+            if (freelist_is_element_alive(D_80135A60.unk4, i)) {
+                img = (ImageSlot*)freelist_at(D_80135A60.unk4, i);
+                _glpackvtx_entrypoint_1(img->unk0);
+            }
+        }
+        freelist_free(D_80135A60.unk4);
+        D_80135A60.unk4 = NULL;
+    }
+}
 
 void func_80100C74(void) {
     ImageSlot* img;
     s32 i;
 
-    for (i = 1; (D_80135A60 != NULL) && (i < freelist_capacity(D_80135A60)); i++) {
-        if (freelist_is_element_alive(D_80135A60, i)) {
-            img = (ImageSlot*)freelist_at(D_80135A60, i);
+    for (i = 1; (D_80135A60.unk0 != NULL) && (i < freelist_capacity(D_80135A60.unk0)); i++) {
+        if (freelist_is_element_alive(D_80135A60.unk0, i)) {
+            img = (ImageSlot*)freelist_at(D_80135A60.unk0, i);
             if ((img->unkA != 0) && (--img->unkA == 0)) {
                 func_801009C4(img, i);
             }
@@ -246,16 +277,73 @@ void func_80100C74(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100D24.s")
+typedef struct {
+    void* unk0[2];
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+} ImageSlotD24;
+
+typedef struct {
+    u8 pad0[0x17];
+    u8 unk17_1 : 7;
+    u8 unk17_0 : 1;
+} TexFlagD24;
+
+extern s32 func_800B2840(void*);
+extern void* func_800B2400(s32, s32);
+extern s8 func_801007B8(void*, s32, s32, s32);
+
+s16 func_80100D24(void* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    ImageSlotD24* slot;
+    s32 idx;
+    s32 tex;
+    s32 i;
+
+    slot = (ImageSlotD24*)func_80100690(&idx);
+    tex = func_800B2840(arg0);
+    for (i = 0; i < 2; i++) {
+        if (i < arg2) {
+            slot->unk0[i] = func_800B2400(tex, 0);
+            ((TexFlagD24*)slot->unk0[i])->unk17_0 = 1;
+        } else {
+            slot->unk0[i] = NULL;
+        }
+    }
+    if (arg3 != 0) {
+        slot->unk8 = func_801007B8(arg0, arg1, arg4, arg5);
+    } else {
+        slot->unk8 = 0;
+    }
+    slot->unk9 = 1;
+    slot->unkA = 0;
+    return idx;
+}
 
 void func_80100E18(s16 arg0) {
     ImageSlot* img;
 
-    img = (ImageSlot*)freelist_at(D_80135A60, arg0);
+    img = (ImageSlot*)freelist_at(D_80135A60.unk0, arg0);
     img->unkA = 2;
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100E54.s")
+void func_80100E54(void) {
+    ImageSlot* img;
+    s32 i;
+
+    if (D_80135A60.unk0 != NULL) {
+        D_80135A60.unk0 = freelist_defrag(D_80135A60.unk0);
+    }
+    if (D_80135A60.unk4 != NULL) {
+        for (i = 1; i < freelist_capacity(D_80135A60.unk4); i++) {
+            if (freelist_is_element_alive(D_80135A60.unk4, i)) {
+                img = (ImageSlot*)freelist_at(D_80135A60.unk4, i);
+                img->unk0 = defrag(img->unk0);
+            }
+        }
+        D_80135A60.unk4 = freelist_defrag(D_80135A60.unk4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100F0C.s")

@@ -33,7 +33,7 @@ typedef struct {
 
 extern u8 D_80046A88[];
 extern s32 osViClock;
-extern Struct80046A78 D_80046A78;
+extern Struct80046A78 D_80046A78[];
 extern Struct80069A30 D_80069A30;
 extern u8 D_80069A40[];
 extern u8 D_80069580[];
@@ -67,7 +67,29 @@ void func_80012EA0(void);
 void func_800DC380(void);
 void func_80016C00(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800125B0.s")
+void func_800125B0(void) {
+    bzero(D_80046A88, 0x22A00);
+    D_80046A78[0].unk0 = D_80046A88;
+    D_80046A78[0].unk8 = 0x22A00;
+    D_80046A78[0].unk4 = D_80046A78[0].unk0;
+    D_80046A78[0].unkC = 0;
+    switch (osTvType) {
+    case 0:
+    case 1:
+        osViClock = 0x02E6D354;
+        break;
+    case 2:
+        osViClock = 0x02E6025C;
+        break;
+    }
+    func_8001268C();
+    func_800DC380();
+    func_80016C00();
+    func_80012F0C(4);
+    func_80012F34(0, 4);
+    func_80012F34(1, 4);
+    func_80012EA0();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_8001268C.s")
 
@@ -158,7 +180,17 @@ void func_80012B74(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012BB4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012D4C.s")
+void func_80012BB4(void);
+
+void (*func_80012D4C(Struct80069A30** arg0))(void) {
+    if (D_80069A30.unk0 == 0) {
+        D_80069A30.unk4 = 0;
+        D_80069A30.unk8 = (s32)D_80069A40;
+        D_80069A30.unk0 = 1;
+    }
+    *arg0 = &D_80069A30;
+    return func_80012BB4;
+}
 
 typedef struct struct_80069A30_node {
     struct struct_80069A30_node* next;
@@ -217,7 +249,7 @@ void func_80012EA0(void) {
 }
 
 s32* func_80012EDC(void) {
-    return &D_80046A78;
+    return D_80046A78;
 }
 
 s32* func_80012EE8(void) {
@@ -268,7 +300,13 @@ void func_800131C0(void) {
     osCreatePiManager(0x96, &D_800769B8, &D_80076978, 0x10);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80013224.s")
+void func_80013224(arg0, arg1, arg2) void* arg0; void* arg1; void* arg2; {
+    D_8003CC70++;
+    D_800769CC[D_8003CC70] = arg1;
+    D_800769D0[D_8003CC70] = arg2;
+    osWritebackDCache(arg1, (s32)arg2);
+    osPiStartDma((OSIoMesg*)&D_80076940, 0, 0, (u32)arg0, arg1, (u32)arg2, (OSMesgQueue*)&D_8007695C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_800132BC.s")
 
