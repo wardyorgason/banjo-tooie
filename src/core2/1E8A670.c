@@ -82,7 +82,14 @@ f32 func_800B2354(s32 arg0) {
     return (f32)(u32)((Ds7Model *)arg0)->unk14;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B237C.s")
+void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2) {
+    Ds7Model *m = (Ds7Model *)arg0;
+
+    arg1[0] = m->unkC;
+    arg1[1] = m->unkE;
+    arg1[2] = m->unk10;
+    arg2[0] = (f32)(u32)m->unk12;
+}
 
 void func_800B23E0(void* arg0) 
 {
