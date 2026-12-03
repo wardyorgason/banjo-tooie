@@ -9,7 +9,15 @@ void func_80800000_chskeletonexplode(Actor* arg0)
     *(f32*)mem = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800034_chskeletonexplode.s")
+void func_800ADFE0(s16);
+
+void func_80800034_chskeletonexplode(Actor* arg0)
+{
+    if (arg0->unk0->unk10) {
+        func_800ADFE0(arg0->unk0->unk10);
+        arg0->unk0->unk10 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_8080007C_chskeletonexplode.s")
 
