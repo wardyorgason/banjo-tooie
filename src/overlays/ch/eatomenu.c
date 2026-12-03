@@ -53,7 +53,7 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
 
 void _gcnewoption_entrypoint_15(void);
 s32 ml_min_i(s32, s32);
-void func_80800364_chcheatomenu(Actor*, OptionState*);
+s32 func_80800800_chcheatomenu(void);
 void func_80101FDC(Actor*, u32);
 void func_80090708(s32);
 
