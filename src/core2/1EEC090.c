@@ -1,7 +1,21 @@
 #include "core2/1EEC090.h"
 
 void func_801107F0(u8 *self, u8 *arg1);
-void func_800FAB50(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 arg4);
+s32 func_800FAB50(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 arg4);
+
+s32 func_80110898(u8* arg0);
+s32 func_8010FFD0(u8* arg0);
+void func_80110770(u8* arg0, f32* arg1);
+s32 func_80110840(u8* arg0);
+void func_80113688(u8* arg0, u8* arg1, f32* arg2);
+f32 func_800F5B64(s32 arg0, f32* arg1);
+s32 func_800C6A7C(f32* arg0, f32* arg1, f32* arg2, s32 arg3);
+s32 func_800E8714(s32 arg0);
+void func_800E8870(u8 arg0, f32 arg1);
+void func_800E87E0(s32 arg0);
+void func_800CB0E8(void* arg0, f32* arg1, s32 arg2);
+void func_800CA740(f32* arg0, f32* arg1);
+void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
 
 s32 func_801127A0() 
 {
@@ -66,7 +80,18 @@ void func_80112D08(u8* arg0, s32 arg1, f32 arg2, f32 arg3)
     *(f32*)(*(u8**)(arg0 + 0x60) + 4) = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D2C.s")
+void func_80112D2C(u8* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    func_801107F0(arg0, sp34);
+    func_801127A8((PlayerState*)arg0, sp1C);
+    ml_getdiff_vec3f(sp28, sp34, sp1C);
+    func_800F1EA4(sp28, (f32*)(*(u8**)(arg0 + 0x60) + 0x14));
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0x18) = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D90.s")
 
@@ -98,24 +123,95 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011309C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011329C.s")
+s32 func_8011329C(u8* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
 
+    if (func_8010FFD0((u8*)func_80110898(arg0)) != 0) {
+        return 0;
+    }
+    func_801107F0(arg0, sp28);
+    ml_vec3f_copy(sp34, sp28);
+    func_80113688(arg0, *(u8**)(arg0 + 0x28), sp28);
+    func_80110770(arg0, sp28);
+    return (u32)ml_vec3f_is_equal(sp34, sp28) < 1;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113320.s")
+#else
+// NONMATCHING: stack slots 4 bytes low and frame 8 bytes small
+s32 func_80113320(u8* arg0, f32* arg1)
+{
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011337C.s")
+    ml_vec3f_copy(sp20, arg1);
+    func_800F5B64(func_80110840(arg0), sp38);
+    if (func_800C6A7C(sp38, sp20, sp2C, 0x860020) != 0) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113410.s")
+void func_8011337C(u8* arg0)
+{
+    s32 i;
+
+    func_801107F0(arg0, *(u8**)(arg0 + 0x28));
+    *(s32*)(*(u8**)(arg0 + 0x28) + 0x10) = 0;
+    *(u8*)(*(u8**)(arg0 + 0x28) + 0x14) = 0;
+    for (i = 0; i != 4; i++) {
+        *(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i) = func_800E8714(1);
+        func_800E8870(*(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i), 10.0f);
+    }
+}
+
+void func_80113410(u8* arg0)
+{
+    s32 i;
+
+    for (i = 0; i != 4; i++) {
+        if (*(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i) != 0) {
+            func_800E87E0(*(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i));
+            *(u8*)(*(u8**)(arg0 + 0x28) + 0x34 + i) = 0;
+        }
+    }
+}
 
 void func_8011347C(u8* arg0)
 {
     func_801107F0(arg0, *(u8**)(arg0 + 0x28));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011349C.s")
+s32 func_8011349C(u8* arg0, f32* arg1)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    ml_vec3f_copy(sp2C, arg1);
+    if (func_800FAB50((f32*)arg0, sp2C, sp20, 0x820020, 50.0f) != 0) {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801134F0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801135D0.s")
+void func_801135D0(f32* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_getdiff_vec3f(sp34, arg3, arg2);
+    ml_getdiff_vec3f(sp28, arg1, arg0);
+    ml_getdiff_vec3f(sp1C, sp34, sp28);
+    ml_vec3f_translate_scale(arg3, arg4, -ml_vec3f_dot_product(arg4, sp1C));
+}
 
 void func_80113640(f32* arg0, f32* arg1, f32* arg2)
 {
@@ -128,9 +224,35 @@ void func_80113640(f32* arg0, f32* arg1, f32* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801137E4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138A0.s")
+s32 func_801138A0(u8* arg0)
+{
+    u8* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138F4.s")
+    p = *(u8**)(arg0 + 0x28);
+    if (*(u8*)(p + 0x14) != 0) {
+        return 0;
+    }
+    if (*(s16*)(p + 0xC) >= 4) {
+        *(s16*)(p + 0xE) = *(s16*)(p + 0xE) + 1;
+    } else {
+        *(s16*)(p + 0xE) = 0;
+    }
+    return *(s16*)(*(u8**)(arg0 + 0x28) + 0xE) >= 5;
+}
+
+void func_801138F4(u8* arg0)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+
+    func_80112550((PlayerState*)arg0, sp4C);
+    func_801107F0(arg0, sp40);
+    ml_getdiff_vec3f(sp34, sp4C, sp40);
+    ml_vec3f_getNormalized(sp28, sp34);
+    func_80112E98(arg0, sp4C, sp28, ml_vec3f_magnitude(sp34), 0, 0x20020);
+}
 
 void func_8011396C(u8* arg0, s32 arg1)
 {
@@ -143,7 +265,15 @@ void func_8011396C(u8* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113FF0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011413C.s")
+void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
+{
+    if (arg3 != 0) {
+        func_800CB0E8(arg0, arg1, arg3 - 1);
+    } else {
+        func_800CA740(arg0, arg1);
+    }
+    ml_vec3f_apply_scale(arg1, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114184.s")
 
