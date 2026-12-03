@@ -1,5 +1,21 @@
 #include "ch/fireicestorm.h"
 
+void func_800C3FF0(s32, f32, s32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void func_80101FDC(Actor*, u32);
+void func_80108B04(Actor*, u32);
+s32 func_800A9C98();
+f32 rand_fBounded(f32, f32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+s32 func_800E1610(s32, f32, f32, f32*);
+void func_80018820(s32, f32, f32);
+void func_8010D930(s32, s32, f32*, s32*);
+s32 func_800EA090(void);
+s32 func_800BEA88(s32);
+void _idworldmake_entrypoint_1(s32, s32, s32, s32);
+void actor_mark_delete(Actor*);
+
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
 {
@@ -21,28 +37,162 @@ void func_80800360_chfireicestorm(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800384_chfireicestorm.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_8080048C_chfireicestorm.s")
+#else
+// NONMATCHING: only frame size (0x30 vs 0x28) and spill slot offsets differ
+void func_8080048C_chfireicestorm(Actor* arg0)
+{
+    s32 sp2C;
+    s32 v;
+    s32 a;
+    s32 b;
+    s32 r;
 
+    sp2C = 0;
+    v = 0;
+    r = func_800EA090();
+    if (arg0->unk64_20) {
+        if (r == 6) {
+            sp2C = 1;
+        }
+        if (r == 10) {
+            sp2C = 1;
+            v = 1;
+        }
+    }
+    if (v) {
+        a = func_800BEA88(0);
+        b = func_800BEA88(1);
+        if (a) {
+            _idworldmake_entrypoint_1(a, 0x596, 1, 1);
+        }
+        if (b) {
+            _idworldmake_entrypoint_1(b, 0x65E, 2, 1);
+        }
+    }
+    if (sp2C) {
+        actor_mark_delete(arg0);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800558_chfireicestorm.s")
+#else
+// NONMATCHING: only instruction scheduling differs around the rand_fBounded call
+void func_80800558_chfireicestorm(Actor* arg0, s32 arg1)
+{
+    s32 sp24;
+
+    sp24 = 0;
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+        case 3:
+            if (func_800A9C98()) {
+                arg0->unk58 = 5.0f;
+            } else {
+                arg0->unk58 = 30.0f;
+            }
+            break;
+        case 4:
+            arg0->unk58 = 15.0f;
+            sp24 = 1;
+            *(f32 *)&arg0->actorData[3] = rand_fBounded(3.0f, 4.0f);
+            break;
+    }
+    flag_setValue(0x9FB, sp24);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800608_chfireicestorm.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808007EC_chfireicestorm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800940_chfireicestorm.s")
+void func_80800940_chfireicestorm(s32 arg0)
+{
+    func_800C3FF0(0x605, 0.8f, 0x7FFF);
+    func_800C3FF0(0x604, 1.0f, 0x7FFF);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800980_chfireicestorm.s")
+void func_80800980_chfireicestorm(Actor* arg0, u32 arg1, u32 arg2)
+{
+    s32 sp10;
 
+    if (arg0->unk64_20) {
+        sp10 = 0x75;
+    } else {
+        sp10 = 0x76;
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, NULL, sp10);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808009C8_chfireicestorm.s")
+#else
+// NONMATCHING: only register names differ (v1/t0 vs t0/t1) in the final byte-flag update
+s32 func_808009C8_chfireicestorm(Actor* arg0)
+{
+    if (arg0->unk64_19) {
+        return 0;
+    }
+    if (flag_getValue(0xA24)) {
+        func_80101FDC(arg0, 5);
+        func_80108B04(arg0, 1);
+        *(u8 *)((u8 *)arg0 + 0x65) |= 8;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800A40_chfireicestorm.s")
+void func_80800A40_chfireicestorm(Actor* arg0)
+{
+    arg0->unk58 = 8.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800A50_chfireicestorm.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800BA4_chfireicestorm.s")
 
+extern s32 D_80800F68_chfireicestorm;
+extern s32 D_80800F7C_chfireicestorm;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800D0C_chfireicestorm.s")
+#else
+// NONMATCHING: only the stack slot of the saved position pointer differs (36 vs 32)
+void func_80800D0C_chfireicestorm(Actor* arg0)
+{
+    s32 n;
+    f32* pos;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800DC8_chfireicestorm.s")
+    n = 0x14;
+    if (!arg0->unk64_19) {
+        n = 0x1C;
+    }
+    pos = arg0->position;
+    _chexploder_entrypoint_3(arg0, pos, n);
+    func_800E1610(2, 150.0f, 0.85f, pos);
+    func_80018820(0, 2.0f, 0.3f);
+    func_8010D930(4, arg0->unk70_0, pos,
+                  arg0->unk64_20 ? &D_80800F68_chfireicestorm : &D_80800F7C_chfireicestorm);
+    func_80101FDC(arg0, 2);
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800E08_chfireicestorm.s")
+extern s32 D_80800F94_chfireicestorm;
+
+void func_80800DC8_chfireicestorm(Actor* arg0)
+{
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800F94_chfireicestorm);
+}
+
+extern s32 D_80800FCC_chfireicestorm;
+extern s32 D_80800FFC_chfireicestorm;
+
+void func_80800E08_chfireicestorm(Actor* arg0)
+{
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800FCC_chfireicestorm);
+    func_800BBCB8(arg0->position, NULL, arg0->scale, 2, &D_80800FFC_chfireicestorm);
+}
