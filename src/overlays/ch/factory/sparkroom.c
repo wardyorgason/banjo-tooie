@@ -45,7 +45,24 @@ void func_808007E0_chfactorysparkroom(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800838_chfactorysparkroom.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800B60_chfactorysparkroom.s")
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ s32 pad[5];
+    /* 0x1C */ s32 unk1C;
+} SparkStruct; /* size 0x20 */
+
+void func_80800B60_chfactorysparkroom(Actor* arg0, s32 arg1)
+{
+    SparkStruct* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[arg1].unk0 = rand_fBounded(1.0f, 3.0f);
+    mem[arg1].unk4 = 0.0f;
+    func_800C8B84(mem[arg1].unk1C);
+    mem[arg1].unk1C = 0;
+    *(s32*)((u8*)arg0 + 0x34) -= 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800BE0_chfactorysparkroom.s")
 
