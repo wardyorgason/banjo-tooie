@@ -27,7 +27,41 @@ void idtwinklecolour_entrypoint_1(s32 arg0, s16* arg1, s32 arg2, IdTwinkleColour
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/func_80800574_idtwinklecolour.s")
+typedef struct
+{
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ u32 unk14;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ u8 pad22[2];
+    /* 0x24 */ void* unk24;
+} IdTwinkleColour2;
+
+void _idtwinklecolour_entrypoint_0();
+void _idtwinklecolour_entrypoint_1();
+void _glid_entrypoint_2(s32, s32, void*, void*);
+s32 rand2_iBounded(s32, s32);
+
+void func_80800574_idtwinklecolour(IdTwinkleColour2* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 r;
+
+    r = rand2_iBounded(0, arg0->unkC);
+    arg0->unk1E = r;
+    arg0->unk1C = 0;
+    arg0->unk20 = arg3;
+    _glid_entrypoint_2(arg1, arg2, _idtwinklecolour_entrypoint_1, arg0);
+    r = rand2_iBounded(arg0->unk18, arg0->unk1A);
+    arg0->unk14 = (u32)r * (u32)r;
+    _glid_entrypoint_2(arg1, arg2, _idtwinklecolour_entrypoint_0, arg0);
+}
 
 void idtwinklecolour_entrypoint_3(void* arg0)
 {
