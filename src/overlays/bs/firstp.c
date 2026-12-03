@@ -1881,7 +1881,29 @@ s32 bsfirstp_entrypoint_29(s32 arg0)
     return D_8080B560_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806E0C_bsfirstp.s")
+void func_80806BA0_bsfirstp(PlayerState*);
+void func_800A34A0(PlayerState*, s32);
+void func_800936CC(PlayerState*, s32);
+void func_800A34E4(PlayerState*, s32);
+extern void _bsbabykaz_entrypoint_4(PlayerState*);
+
+void func_80806E0C_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+
+    func_80807BB8_bsfirstp(self);
+    temp = self->firstp;
+    func_800A34E4(self, 0);
+    func_800A34A0(self, 0);
+    *(s32*)((u8*)temp + 0) = 0;
+    *(s32*)((u8*)temp + 4) = 0;
+    func_800936CC(self, 3);
+    func_808061AC_bsfirstp(self, 1);
+    *(u8*)((u8*)temp + 0x218) = 0xFF;
+    func_80806BA0_bsfirstp(self);
+    _bsbabykaz_entrypoint_4(self);
+    func_80801A34_bsfirstp(self);
+}
 
 void func_80806E9C_bsfirstp(PlayerState* self)
 {
