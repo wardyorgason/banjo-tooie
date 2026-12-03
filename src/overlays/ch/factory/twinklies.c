@@ -20,6 +20,8 @@ void func_80801DD8_chfactorytwinklies(Actor*, s32);
 void func_800CE8D8(s32, f32, s32);
 s32 flag_getValue(s32);
 void _subaddiemulti_entrypoint_4(s32);
+s16 func_800D211C(s32);
+s32 character_getActiveIndex(void);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -90,7 +92,22 @@ void func_808006C0_chfactorytwinklies(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800748_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808009EC_chfactorytwinklies.s")
+s32 func_808009EC_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x1347:
+        return ((s32*)mem)[character_getActiveIndex()];
+    case 0x1345:
+        return 0x28;
+    case 0x1375:
+    case 0x1385:
+        return func_800D211C(0x83);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800A84_chfactorytwinklies.s")
 
