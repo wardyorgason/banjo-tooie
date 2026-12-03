@@ -34,7 +34,14 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800520_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080063C_chonearmbandit.s")
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+
+void func_8080063C_chonearmbandit(Actor* arg0, void* arg1) {
+    func_800DF744(3, 1);
+    func_800DF744(4, 0);
+    func_80101870(arg0, arg1);
+}
 
 extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 extern s32 D_80801354_chonearmbandit;
@@ -51,19 +58,100 @@ void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808006F8_chonearmbandit.s")
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} OnearmbanditActor;
+
+void func_808006F8_chonearmbandit(Actor* arg0, s32 arg1) {
+    if (!((OnearmbanditActor*)arg0)->unk78_2 && arg0->unk70_10 != 7) {
+        func_80800680_chonearmbandit(arg0, 7);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800740_chonearmbandit.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808008E0_chonearmbandit.s")
+#else
+// NONMATCHING: two mul.s have their operands swapped (f * (scale*400) vs (scale*400) * f)
+extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+extern f32 func_80101F24(Actor*);
+extern f32 func_800F3780(f32, s32[], s32);
+extern s32 func_8010B990(Actor*, s32);
+extern s32 D_808011FC_chonearmbandit[];
+extern void func_80800740_chonearmbandit(Actor*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800A14_chonearmbandit.s")
+s32 func_808008E0_chonearmbandit(Actor* arg0, s32 arg1) {
+    s32 pad[2];
+    f32 sp2C;
+    f32 sp24;
+    f32 f;
+    s32 r;
+
+    sp2C = ((f32 *)arg0->actorData)[3];
+    if (arg0->unk64_29) {
+        sp24 = _subaddiejoy_entrypoint_9(arg0, NULL, 0);
+        f = func_80101F24(arg0);
+        f = func_800F3780(f, D_808011FC_chonearmbandit, 3);
+        ((f32 *)arg0->actorData)[3] = f * (arg0->scale * (sp24 * 400.0f));
+    } else {
+        f = func_80101F24(arg0);
+        f = func_800F3780(f, D_808011FC_chonearmbandit, 3);
+        ((f32 *)arg0->actorData)[3] = f * (arg0->scale * 400.0f);
+    }
+    func_80800740_chonearmbandit(arg0, arg1);
+    if (arg0->unk64_29) {
+        func_8010B990(arg0, 0x205025);
+    } else {
+        func_8010B990(arg0, 0x5425);
+    }
+    r = 0;
+    if (((f32 *)arg0->actorData)[3] > 0.0f) {
+        r = 1;
+    }
+    ((f32 *)arg0->actorData)[3] = sp2C;
+    return r;
+}
+#endif
+
+extern u32 D_808011F0_chonearmbandit;
+extern s32 D_80801364_chonearmbandit;
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern s32 _subaddiejoy_entrypoint_10(Actor*, f32, f32);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+
+void func_80800A14_chonearmbandit(Actor* arg0, f32 arg1) {
+    f32 sp2C[3];
+
+    if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808011F0_chonearmbandit, arg1)) {
+        if (_subaddieskeleton_entrypoint_2(arg0->unk0, 5, sp2C)) {
+            if (arg0->position[1] < sp2C[1]) {
+                sp2C[1] = arg0->position[1];
+            }
+            func_800BBCB8(sp2C, sp2C, 0.7f, 6, &D_80801364_chonearmbandit);
+        }
+        _subaddiejoy_entrypoint_10(arg0, 1.4f, 0.3f);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800AB8_chonearmbandit.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800D00_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800E78_chonearmbandit.s")
+extern s32 collectable_isSpawned(s32, s32);
+
+s32 func_80800E78_chonearmbandit(Actor* arg0) {
+    s32 temp = arg0->unk74_7 - 0x31;
+
+    if (collectable_isSpawned(temp, 8)) {
+        return 0;
+    }
+    return temp;
+}
 
 extern f32 time_getDelta(void);
 extern s32 timer_reachedZero_dupe(f32*);
@@ -120,9 +208,31 @@ s32 func_80801008_chonearmbandit(Actor* arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801040_chonearmbandit.s")
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern s32 func_801015D0(Actor*);
+extern void func_800DF47C(s32 (*)(Actor*), Actor*);
+extern s32 func_8010347C(Unk80132ED0*);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808010AC_chonearmbandit.s")
+void func_80801040_chonearmbandit(Actor* arg0, s32 arg1) {
+    f32 sp2C[3];
+
+    ml_vec3f_assign_value(sp2C, arg0->unk50, arg0->unk54, 0.0f);
+    func_800DF47C(func_801015D0, arg0);
+    func_800DE448(arg0->position, sp2C, arg0->scale, NULL, func_8010347C(arg0->unk0));
+}
+
+extern s32 D_808013A4_chonearmbandit;
+extern s32 D_808013DC_chonearmbandit;
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void func_800C4AF0(f32*, void*);
+
+void func_808010AC_chonearmbandit(Actor* arg0, s32 arg1) {
+    func_800BBCB8(arg0->position, arg0->position, arg0->scale, 6, &D_808013A4_chonearmbandit);
+    func_800C4AF0(arg0->position, &D_808013DC_chonearmbandit);
+    actor_disableCollision(arg0);
+    actor_mark_delete(arg0);
+}
 
 extern s32 D_808013E8_chonearmbandit;
 
@@ -130,4 +240,20 @@ void func_80801114_chonearmbandit(Actor* arg0) {
     func_800BBCB8((f32 *)((u8 *)arg0 + 4), NULL, arg0->scale, 1, &D_808013E8_chonearmbandit);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801154_chonearmbandit.s")
+extern s32 func_8010B990(Actor*, s32);
+extern void func_801096C8(Actor*, s32);
+
+s32 func_80801154_chonearmbandit(Actor* arg0) {
+    s32 a1;
+
+    a1 = 6;
+    if (!arg0->unk64_20) {
+        a1 = 0x100006;
+    }
+    if (func_8010B990(arg0, a1) & 0x30) {
+        func_801096C8(arg0, 0);
+        func_808010AC_chonearmbandit(arg0, 0);
+        return 1;
+    }
+    return 0;
+}
