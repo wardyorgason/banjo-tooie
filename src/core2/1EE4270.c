@@ -21,7 +21,7 @@ s32 func_8010AD4C(Actor*, f32*, s32, s32);
 s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
 s32 func_8010AAC0(Actor*, s32, s32, s32);
 s32 func_8010AE9C(Actor*, f32*, s32, s32);
-s32 func_8010B1F4(Actor*, s32, s32, s32);
+s32 func_8010B1F4(Actor*, f32*, s32, s32);
 s32 func_8010B410(Actor*, f32*, s32, s32);
 s32 func_8010B514(Actor*, f32*, s32, s32);
 s32 func_8010B990(Actor*, s32);
@@ -232,7 +232,35 @@ s32 arg3;
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B1F4.s")
+s32 func_8010B1F4(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 y;
+    f32 dt;
+    s32 res;
+
+    y = func_8010C460(arg0);
+    dt = time_getDelta();
+    ml_vec3f_copy(sp44, arg0->position);
+    sp44[1] += y;
+    ml_vec3f_copy(sp38, arg0->position);
+    sp38[1] += ml_min_f(((f32*)arg0->actorData)[7] * dt, -200.0f);
+    res = func_800BEF00(sp44, sp38, D_80136F40, arg0->unk14);
+    if (res != 0) {
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        ml_vec3f_copy(arg0->position, sp38);
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, sp38, *(s32*)((u8*)res + 8));
+        }
+        return 1;
+    }
+    ((f32*)arg0->actorData)[7] -= 1200.0f * dt;
+    arg0->position[1] += ((f32*)arg0->actorData)[7];
+    if (func_8010C3E8(arg0) != 0) {
+        return -1;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B330.s")
