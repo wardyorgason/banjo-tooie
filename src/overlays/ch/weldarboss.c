@@ -491,7 +491,18 @@ s32 func_808040F4_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080412C_chweldarboss.s")
+void func_8080412C_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    f32 a;
+    f32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_800F12D4(mem->unk8, 0.0f, 1.0f, 0.4f, 1.4f);
+    b = func_800F12D4(mem->unk8, 0.0f, 1.0f, 0.8f, 1.2f);
+    func_800DF500(b, a, b);
+    func_80101870(arg0, arg1);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808041C4_chweldarboss.s")
