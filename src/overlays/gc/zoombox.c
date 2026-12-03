@@ -125,8 +125,21 @@ typedef struct {
     u8 pad1C8[0x4];
     u8 unk1CC;
     u8 pad1CD[0x17];
-    u32 unk1E4;
-    u8 unk1E5;
+    u32 unk1E4_31 : 1;
+    u32 unk1E4_30 : 1;
+    u32 unk1E4_29 : 1;
+    u32 unk1E4_28 : 1;
+    u32 unk1E4_27 : 1;
+    u32 unk1E4_26 : 1;
+    u32 unk1E4_25 : 1;
+    u32 unk1E4_24 : 1;
+    u32 unk1E4_23_3 : 21;
+    u32 unk1E4_2 : 1;
+    u32 unk1E4_1 : 1;
+    u32 unk1E4_0 : 1;
+    u8 pad1E8[0x4];
+    f32 unk1EC;
+    f32 unk1F0;
 } ZoomboxLocalB;
 
 #ifndef NONMATCHING
@@ -137,16 +150,14 @@ typedef struct {
 void func_808002E4_gczoombox(ZoomboxStruct* arg0)
 {
     ZoomboxLocalB* p = (ZoomboxLocalB*)arg0;
-    u32 bits;
 
-    bits = p->unk1E4;
-    if ((bits & 0x04000000) || (bits >> 31)) {
+    if (p->unk1E4_26 || p->unk1E4_31) {
         p->unk171 = 3;
         p->unk1C4 = (f32)p->unk1CC / 60.0f;
     } else {
         p->unk171 = 4;
     }
-    p->unk1E5 &= 0x7F;
+    *((u8*)p + 0x1E5) &= 0x7F;
     p->unk19E = p->unk19C;
 }
 #endif
