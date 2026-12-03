@@ -137,11 +137,30 @@ extern s32 _gsmaker_entrypoint_16(File*, s32);
 extern void _cadbio_entrypoint_0(File*);
 
 /* same-overlay calls */
-extern void gsworldDll_entrypoint_0(GsWorld *);
+extern void gsworldDll_entrypoint_0(GsWorld *, s32);
 extern void gsworldDll_entrypoint_1(GsWorld *);
 extern void func_8080054C_gsworldDll(s32, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_0.s")
+void gsworldDll_entrypoint_0(GsWorld *arg0, s32 arg1) {
+    File *file;
+
+    func_8001A2B0();
+    file = _gsmaker_entrypoint_2((s32)arg0);
+    while (!_gsmaker_entrypoint_16(file, 0)) {
+        if (_gsmaker_entrypoint_16(file, 2)) {
+        } else if (_gsmaker_entrypoint_16(file, 1)) {
+            func_800BDC68((s32)file);
+        } else if (_gsmaker_entrypoint_16(file, 4)) {
+            func_800C90F4((s32)file);
+        } else if (_gsmaker_entrypoint_16(file, 5)) {
+        } else if (_gsmaker_entrypoint_16(file, 6)) {
+            _cadbio_entrypoint_0(file);
+        } else if (_gsmaker_entrypoint_16(file, 7)) {
+            func_800BDC90((s32)file);
+        }
+    }
+    _gsmaker_entrypoint_0(file);
+}
 
 void gsworldDll_entrypoint_1(GsWorld *arg0) {
     _gccollectDll_entrypoint_5((s32)arg0);
@@ -195,7 +214,72 @@ void gsworldDll_entrypoint_1(GsWorld *arg0) {
     func_800BC8A0();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_2.s")
+void gsworldDll_entrypoint_2(GsWorld *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0->unkE = arg0->unk2;
+    arg0->unk0 = 3;
+    arg0->unk2 = arg1;
+    arg0->unk4 = _gcsectionDll_entrypoint_2(arg1);
+    arg0->unk8 = arg2;
+    func_800A9EC0(arg1);
+    func_800D8800();
+    func_800BC690();
+    func_800E829C();
+    func_800E8A60();
+    func_800EA334(1);
+    func_800EA34C(1);
+    func_800D9FFC();
+    func_800A5320();
+    func_800D298C();
+    func_800A5AB0();
+    func_8010052C();
+    func_80100B3C();
+    func_800C6A68();
+    _idworldmake_entrypoint_4();
+    func_800C90AC();
+    func_800BF444();
+    _gcwater_entrypoint_0();
+    func_800C5778();
+    _gldialog_entrypoint_2();
+    func_800D8870();
+    func_800A5C04();
+    func_800EBB94();
+    func_800E9728();
+    _gcgoto_entrypoint_13();
+    func_800C7A58();
+    func_800A55E0();
+    func_800B5028();
+    func_800B5884();
+    func_800B5B04();
+    func_800B7D14();
+    func_800BFCBC();
+    func_800BFF4C();
+    func_800AB980();
+    func_800CB988();
+    func_800BD570();
+    func_800FA010();
+    if (arg3 != 0xF) {
+        gsworldDll_entrypoint_0((GsWorld *)arg1, arg3);
+    }
+    func_800BF68C();
+    func_800D2CD0();
+    func_800D5250();
+    func_800C00BC();
+    func_800DA048();
+    _glintrosyncDll_entrypoint_6(arg1);
+    func_800D7418();
+    _glhittableDll_entrypoint_0();
+    func_8010D790();
+    func_800A5C28();
+    func_800F73C4(_gcstatusDll_entrypoint_11());
+    func_800E1788();
+    func_800FE740();
+    func_800C73A4();
+    _chbounce_entrypoint_0();
+    func_800A5124(arg0->unk8);
+    func_800B5DFC();
+    func_800A5C94();
+    _glcutDll_entrypoint_4();
+}
 
 void gsworldDll_entrypoint_3(GsWorld *arg0, s32 arg1) {
     func_8001A2B0();
@@ -210,4 +294,6 @@ void gsworldDll_entrypoint_3(GsWorld *arg0, s32 arg1) {
 void func_8080054C_gsworldDll(s32 arg0, s32 arg1, s32 arg2) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_4.s")
+void gsworldDll_entrypoint_4(GsWorld *arg0) {
+    func_8080054C_gsworldDll(1, arg0->unk2, (s32)"world.gs");
+}

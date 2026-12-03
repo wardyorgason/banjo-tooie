@@ -34,9 +34,80 @@ s32 func_8080070C_chchuffycont(Actor*);
 void func_80800A7C_chchuffycont(Actor*);
 void func_8080046C_chchuffycont(Actor*, OptionState*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800000_chchuffycont.s")
+void func_80800000_chchuffycont(Actor* arg0, s32 arg1)
+{
+    s32 count;
+    OptionState* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808001F8_chchuffycont.s")
+    if (arg0->unk70_10 == 5) {
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 1);
+        func_80090708(0);
+        func_8010A828(arg0, 2);
+    }
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+    case 2:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xF96, 0xE, arg0->position, 0x42);
+        return;
+    case 3:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xD80, 0xE, arg0->position, 0x42);
+        return;
+    case 6:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x12C5, 0xE, arg0->position, 0x42);
+        return;
+    case 5:
+        break;
+    default:
+        return;
+    }
+    count = func_8080070C_chchuffycont(arg0);
+    _gcnewoption_entrypoint_4(arg0, 1, (u32*)_gcnewoption_entrypoint_35, 0, 0x184B);
+    mem = actor_getAdditionalMem(arg0, 1);
+    func_80090708(2);
+    _gcnewoption_entrypoint_8(mem, (count > 5) ? 5 : count);
+    _gcnewoption_entrypoint_9(mem, count);
+    _gcnewoption_entrypoint_10(mem, 0);
+    func_8080046C_chchuffycont(arg0, mem);
+    _gcnewoption_entrypoint_14(mem, 0, 1, 3, 4.0f);
+    _gcnewoption_entrypoint_40(mem, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_42(mem, 0.1f);
+    _gcnewoption_entrypoint_11(mem);
+    func_8010A828(arg0, 0xA);
+}
+
+void* func_80101080(void);
+
+s32 func_808001F8_chchuffycont(Actor* arg0, s32 arg1, s32 arg2)
+{
+    OptionState* state;
+
+    switch (arg1) {
+    case 0x91:
+        arg0->unk64_19 = 1;
+        break;
+    case 0x20:
+        state = func_80101080();
+        switch (((s16*)&arg2)[1]) {
+        case 3:
+            func_80800620_chchuffycont(arg0, ((s16*)&arg2)[0]);
+            func_80800000_chchuffycont(arg0, 1);
+            return 1;
+        case 0:
+            func_80800494_chchuffycont(arg0, state);
+            return 1;
+        case 2:
+            func_80800000_chchuffycont(arg0, 1);
+            return 1;
+        }
+        break;
+    case 0x2E:
+        func_80800000_chchuffycont(arg0, 1);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_808002C4_chchuffycont.s")
@@ -104,7 +175,36 @@ void func_80800494_chchuffycont(Actor* arg0, OptionState* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800540_chchuffycont.s")
+void _glcutDll_entrypoint_0(void);
+void _glcutDll_entrypoint_7(u32 arg0);
+void _glcutDll_entrypoint_10(u32 arg0);
+void _glcutDll_entrypoint_16(void);
+
+void func_80800540_chchuffycont(Actor* arg0, s32 arg1)
+{
+    ChchuffycontEntry* p;
+    s32 i;
+
+    p = &D_80800B20_chchuffycont[arg1];
+    if (p->unk0 == 0x12A && flag_getValue(0x171) == 0) {
+        func_80800000_chchuffycont(arg0, 6);
+        return;
+    }
+    flag_setValueTrue(p->unk4);
+    for (i = 0; i < 7; i++) {
+        if (flag_getValue(D_80800B20_chchuffycont[i].unk2) != 0) {
+            break;
+        }
+    }
+    if (D_80800B20_chchuffycont[i].unk0 == 0xEC) {
+        flag_setValueTrue(0x6E7);
+    }
+    _glcutDll_entrypoint_0();
+    _glcutDll_entrypoint_7(D_80800B20_chchuffycont[i].unk0);
+    _glcutDll_entrypoint_10(0xD0);
+    _glcutDll_entrypoint_22(0x6F);
+    _glcutDll_entrypoint_16();
+}
 
 void func_80800620_chchuffycont(Actor* arg0, s32 arg1)
 {

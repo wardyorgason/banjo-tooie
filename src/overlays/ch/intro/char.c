@@ -20,7 +20,7 @@ void func_80803418_chintrochar(Actor*, s32);
 void func_80803E98_chintrochar(Actor*);
 void func_80803F24_chintrochar(Actor*, void*, s32);
 void func_80803F7C_chintrochar(Actor*);
-void func_80804054_chintrochar(Actor*, s32, f32, u32*, f32*, f32*);
+void func_80804054_chintrochar(Actor*, s32, f32, u32*);
 void func_80804238_chintrochar(Actor*);
 
 s32 func_800DBFF8(void);
@@ -53,7 +53,26 @@ void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808000FC_chintrochar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808002FC_chintrochar.s")
+typedef struct {
+    u32 flags;
+    u32 pad[7];
+} ChIntroCharEntry;
+
+void func_808002FC_chintrochar(Actor* arg0)
+{
+    u32 flags;
+
+    flags = ((ChIntroCharEntry*)func_80804158_chintrochar)[arg0->unk74_7].flags & 0x3FFFFFFF;
+    if (flags & 0x40) {
+        arg0->unk0->unk4 = (u32*)func_800DBFF8();
+    }
+    if (flags & 0x1000) {
+        func_80105DFC(arg0);
+    }
+    if (flags & 0x20) {
+        arg0->unk0->unk10 = (s16)func_800AE020();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800398_chintrochar.s")
 
@@ -152,7 +171,28 @@ void func_80803388_chintrochar(Actor* arg0, u8* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803418_chintrochar.s")
+void func_80803418_chintrochar(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    s32 sp30;
+    f32 sp2C;
+    s32 sp28;
+    s32 a1;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    func_80803388_chintrochar(arg0, mem);
+    if (arg1 == 0) {
+        a1 = 0;
+    } else {
+        a1 = 1;
+    }
+    if (_fxstep_entrypoint_15(*(s32*)(mem + 0xCC), a1, &sp30, &sp28, &sp2C) != 0) {
+        func_800C4B64(sp2C);
+        func_800C4B70(sp28);
+        func_800C4B7C(sp30);
+        func_8010D930(2, arg0->unk70_0, arg0->position, (s32*)D_808052F8_chintrochar);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808034C4_chintrochar.s")
 
@@ -204,7 +244,23 @@ void func_80803F24_chintrochar(Actor* arg0, void* arg1, s32 arg2)
     func_80103014((Actor*)arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803F7C_chintrochar.s")
+void func_80803F7C_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    if (arg0->unk7C_12) {
+        func_800DBEFC(arg0->unk0->unk4, 7, (f32*)(mem + 0xE4));
+        func_800DBEFC(arg0->unk0->unk4, 8, sp28);
+        *(f32*)(mem + 0xF0) = func_800F1DF4(sp28, (f32*)(mem + 0xF4));
+    }
+    func_80804054_chintrochar(arg0, 0, -1.0f, D_80805388_chintrochar);
+    func_80804054_chintrochar(arg0, 1, 1.0f, D_8080537C_chintrochar);
+    func_80804238_chintrochar(arg0);
+    ml_vec3f_copy((f32*)(mem + 0xF4), (f32*)(mem + 0xE4));
+    *(f32*)(mem + 0x100) = *(f32*)(mem + 0xF0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80804054_chintrochar.s")
 

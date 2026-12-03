@@ -14,7 +14,26 @@ void func_80017850(s32 arg0) {
     D_8007AEE8[arg0] = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017864.s")
+#else
+// NONMATCHING: v0/v1 swapped in the fill loop; the two peeled stores of the 6-byte loop get one lui each (original shares one lui at) and are scheduled in the other order
+extern u8 D_8007AE80[];
+
+void func_80017864(void) {
+    u8 *p;
+    s32 i;
+
+    p = D_8007AE80;
+    do {
+        *p = 0xFF;
+        p++;
+    } while (p < (u8 *)D_8007AEA0);
+    for (i = 0; i < 6; i++) {
+        D_8007AEE8[i] = 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800178C4.s")
 
@@ -157,7 +176,22 @@ void func_800183D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     func_800187B4(arg0, (f32)arg1 / 524288.0f, (f32)arg2 / 524288.0f, (f32)arg3 / 524288.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018444.s")
+void func_80018444(void)
+{
+    f32 dt;
+    s32 i;
+
+    dt = time_getDelta();
+    for (i = 0; i < 4; i++) {
+        if (D_8007B2D0[i].unk0 != 0) {
+            if (D_8007B2D0[i].unkC < D_8007B2D0[i].unk10 + dt) {
+                D_8007B2D0[i].unk10 = D_8007B2D0[i].unkC;
+            } else {
+                D_8007B2D0[i].unk10 += dt;
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800184E8.s")
 
