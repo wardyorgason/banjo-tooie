@@ -62,6 +62,12 @@ s32 _ncpoducam_entrypoint_7(s16);
 s32 _ncpodfixpos_entrypoint_0(void);
 void _ncpodfixpos_entrypoint_1(s16);
 s32 _ncpodfixpos_entrypoint_6(s16);
+
+typedef struct {
+    u8 pad0[0x18];
+    u16 unk18;
+    u8 pad1A[2];
+} NcPodUnk8b;
 s32 ncpod_entrypoint_16(s32, NcPodUnk8 *, s32, s32);
 s32 _ncpoducam_entrypoint_2(void *, s32, s32);
 void _ncpoducam_entrypoint_3(void *);
@@ -194,13 +200,39 @@ s32 func_80800314_ncpod(NcPod *arg0, NcPod *arg1, s32 arg2, s32 arg3, s32 arg4)
     return -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_5.s")
+#else
+// NONMATCHING: result default -1 lands in v1 not v0; branch-likely and delay-slot filling differ
+s32 ncpod_entrypoint_5(NcPod *arg0, NcPod *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    s32 ret;
+    s32 v;
 
-typedef struct {
-    u8 pad0[0x18];
-    u16 unk18;
-    u8 pad1A[2];
-} NcPodUnk8b;
+    if (func_808002E8_ncpod((s32)arg1->unk8, arg1->unkC)) {
+        ret = -1;
+        if (((NcPodUnk8b *)arg1->unk8)->unk18 & 1) {
+            func_80101074(arg4);
+            v = func_8010114C((Unk80132ED0 *)arg1->unk8, arg2, arg3);
+            if (v == 4) {
+                ret = 4;
+            } else if (v == 5) {
+                ret = v;
+            } else {
+                v = func_80800314_ncpod(arg0, arg1, arg2, arg3, arg4);
+                if (v == 4) {
+                    ret = 4;
+                } else {
+                    ret = v;
+                }
+            }
+        }
+    } else {
+        ret = func_80800314_ncpod(arg0, arg1, arg2, arg3, arg4);
+    }
+    return ret;
+}
+#endif
 
 s32 ncpod_entrypoint_6(s32 arg0, NcPod *arg1, s32 arg2, s32 arg3, s32 arg4)
 {
