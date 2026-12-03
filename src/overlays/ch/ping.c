@@ -98,7 +98,27 @@ void func_808001B8_chping(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ping/chping_entrypoint_0.s")
+#else
+// NONMATCHING: one stack slot offset only (Vec3f at sp+0x1C vs sp+0x20)
+Unk80132ED0* chping_entrypoint_0(s32 arg0)
+{
+    Actor* actor;
+    ChPingExtra* extra;
+    Vec3f sp20;
+    s32 arg0v;
+
+    arg0v = arg0;
+    character_getCoords(arg0v, sp20.f);
+    actor = func_80108474(0x169, sp20.f, 0);
+    extra = actor_getAdditionalMem(actor, 0);
+    extra->unk4 = 0.0f;
+    extra->unk0 = (Actor*)arg0v;
+    actor_disableCollision(actor);
+    return actor->unk0;
+}
+#endif
 
 extern ActorData D_80800410_chping;
 ActorData* chping_entrypoint_1()
