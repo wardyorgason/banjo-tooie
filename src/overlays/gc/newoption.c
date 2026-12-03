@@ -315,7 +315,19 @@ void func_80802A9C_gcnewoption(OptionState* arg0) {
 	arg0->unk24 = 0xFF;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_35.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} GcNewOptionPair;
+
+void gcnewoption_entrypoint_35(OptionState* arg0, void* arg1, s32 arg2, s32 arg3) {
+	GcNewOptionPair pair;
+
+	pair.unk0 = arg2;
+	pair.unk2 = arg3;
+	func_80101074(arg1);
+	func_8010114C((Unk80132ED0*)arg0, 0x20, *(s32*)&pair);
+}
 
 void gcnewoption_entrypoint_36(OptionState* arg0) {
 	arg0->unk1C_4 = 1;
