@@ -142,7 +142,28 @@ s32 chbanjoctrl_entrypoint_1(ChBanjoCtrl* arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800544_chbanjoctrl.s")
+s32 character_getTransform(s32);
+void func_800C4AF0(f32*, void*);
+void func_800F7620(s32, f32, f32, f32);
+extern u8 D_808012C4_chbanjoctrl[];
+extern u8 D_808012D4_chbanjoctrl[];
+extern u8 D_808012E4_chbanjoctrl[];
+
+void func_80800544_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    switch (character_getTransform(character_getActiveIndex())) {
+        case 0xB:
+            func_800C4AF0(((Actor*)arg0)->position, D_808012C4_chbanjoctrl);
+            break;
+        case 0xD:
+            func_800C4AF0(((Actor*)arg0)->position, D_808012D4_chbanjoctrl);
+            break;
+        default:
+            func_800C4AF0(((Actor*)arg0)->position, D_808012E4_chbanjoctrl);
+            break;
+    }
+    func_800F7620(character_getActiveIndex(), 1.0f, 0.5f, 0.4f);
+}
 
 void func_80800544_chbanjoctrl(ChBanjoCtrl* arg0);
 s32 func_800F798C(s32 arg0, s32 arg1, s32 arg2);
