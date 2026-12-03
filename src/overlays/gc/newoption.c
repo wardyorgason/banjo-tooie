@@ -126,7 +126,20 @@ void gcnewoption_entrypoint_12(OptionState* arg0, u32 optionIndex, s16 textIndex
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_13.s")
+#else
+// NONMATCHING: base pointer in $v0/$v1 swapped and the compared s16 in $v1 vs $v0; otherwise identical
+void gcnewoption_entrypoint_13(OptionState* arg0, u32 arg1, s16* arg2) {
+	s16* p = (s16*)((u8*)arg0 + arg1 * 6);
+
+	if (arg2[0] != p[0x94] || arg2[1] != p[0x95] || arg2[2] != p[0x96]) {
+		p[0x94] = arg2[0];
+		p[0x95] = arg2[1];
+		p[0x96] = arg2[2];
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4) {
 	arg0->unk26 = arg1;
@@ -299,7 +312,17 @@ void gcnewoption_entrypoint_42(OptionState* arg0, f32 arg1) {
 	arg0->unk18 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_43.s")
+u32 gcnewoption_entrypoint_43(OptionState* arg0, u32 arg1, s32 arg2) {
+	s32 sel = func_80800038_gcnewoption(arg0, arg1);
+	s32 idx;
+
+	if (sel != -1) {
+		idx = func_80800000_gcnewoption(arg0, sel);
+		_gczoombox_entrypoint_21((s32)*(void**)((u8*)arg0 + 0x3C + idx * 4), arg2);
+		return 1;
+	}
+	return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_44.s")
 
