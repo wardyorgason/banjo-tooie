@@ -34,6 +34,7 @@ extern u32 D_80801018_chnewshovel;
 extern u32 D_80801024_chnewshovel;
 s32 _suchase_entrypoint_1(Actor*);
 s32 _subaddiejoy_entrypoint_7(Actor*, s32);
+s16 func_80800BC0_chnewshovel(Actor*);
 void func_800F2EA0(u8*, u8*);
 void func_800BAB60(s32, void*);
 extern ActorData D_80801074_chnewshovel;
@@ -78,7 +79,23 @@ void func_80800310_chnewshovel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800B5C_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800BC0_chnewshovel.s")
+s16 func_80800BC0_chnewshovel(Actor* arg0)
+{
+    NewShovelMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!arg0->unk64_29)
+    {
+        return 0;
+    }
+    if ((_subaddiejoy_entrypoint_6(arg0, 0) == 1)
+        || (_subaddiejoy_entrypoint_6(arg0, 1) == 1)
+        || (_subaddiejoy_entrypoint_7(arg0, 0) == 1))
+    {
+        mem->unk10 = 1;
+    }
+    return mem->unk10;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800C58_chnewshovel.s")
 
