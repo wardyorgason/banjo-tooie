@@ -1,6 +1,30 @@
 #include "common.h"
 
-s32 func_80800624_chjollyroger(Actor*, s32, s32);
+void func_80800624_chjollyroger(Actor*, s32, s32);
+void func_80800FBC_chjollyroger(Actor*, s32, s32);
+s32 _subaddiedialog_entrypoint_9(Actor*, s32, s32, s32);
+void _subaddieitem_entrypoint_2(s32);
+s32 collectable_isSpawned(s32, s32);
+void collectable_spawnItem(s32, s32, f32*, s32, s32);
+s32 inventory_getValue(s32);
+void func_800C01A8(s16, s32);
+void func_800C0850();
+s32 event_sendToActorsOfType(s32, s32, s32);
+extern u32 D_80801200_chjollyroger[];
+extern u32 D_80801238_chjollyroger[];
+s32 func_80800BA0_chjollyroger(Actor*, s32, s32);
+void func_80800D28_chjollyroger(Actor*, s32, s32);
+void func_800F8300(s32, s32, f32*);
+extern u8 D_808012B8_chjollyroger[];
+void func_80105A9C(Actor*, f32);
+void func_80105BAC(Actor*);
+void func_800F82D4(s32, s32);
+void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+void _capod_entrypoint_7(s32, s32);
+void _capod_entrypoint_8(s32);
+void _gcdialogcamera_entrypoint_4(f32*);
+void _gcdialogcamera_entrypoint_5(f32*);
+void _gcdialogcamera_entrypoint_8(void);
 s32 func_80800DD8_chjollyroger(Actor*, s32, s32);
 void func_80800E30_chjollyroger(Actor*);
 void func_80800E6C_chjollyroger(Actor *, s32, s32);
@@ -100,7 +124,71 @@ s32 func_8080059C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800624_chjollyroger.s")
+void func_80800624_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    switch (arg1) {
+    case 0x1002:
+        if (arg2 > 0) {
+            if (inventory_getValue(0x4E) < 2) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1005, 0xE, arg0->position, 0x55);
+            } else if (character_includedInTransformMask(character_getActiveIndex(), 0x201)) {
+                func_80800FBC_chjollyroger(arg0, 0xD, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1041, 0xE, arg0->position, 0x55);
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1225, 0xE, arg0->position, 0x55);
+            }
+        } else {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1003, 0xE, arg0->position, 0x55);
+        }
+        break;
+    case 0x1041:
+        _subaddieitem_entrypoint_2(actor_getAdditionalMem(arg0, 0));
+        func_80102424(arg0, flag_getValue(0xC0) ? 8 : 7);
+        break;
+    case 0x1004:
+        event_sendToActorsOfType(0x36A, 7, 0);
+        func_80800F3C_chjollyroger(arg0, 3, 0x10);
+        break;
+    default:
+        if (flag_getValue(0xC0)) {
+            ret = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801238_chjollyroger, 7);
+            switch (ret) {
+            case 1:
+                if (!collectable_isSpawned(0x24, 1)) {
+                    func_800F7F98(character_getActiveIndex(), 1);
+                    func_80800F3C_chjollyroger(arg0, 1, 0x20);
+                    collectable_spawnItem(0x24, 1, NULL, 1, NULL);
+                    return;
+                }
+            case 2:
+                if (!flag_getValue(0xC2) && !flag_getValue(0x41)) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1002, 0x4E, arg0->position, 0x55);
+                    return;
+                }
+                func_800C01A8(0x64, 0);
+                func_800C0850();
+                break;
+            }
+            func_80800E30_chjollyroger(arg0);
+            func_80102424(arg0, 3);
+        } else {
+            ret = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801200_chjollyroger, 7);
+            if (ret == 1 || ret == 2) {
+                if (!flag_getValue(0xC2) && !flag_getValue(0x41)) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1002, 0x4E, arg0->position, 0x55);
+                    return;
+                }
+                func_800C01A8(0x64, 0);
+                func_800C0850();
+            }
+            func_80800E30_chjollyroger(arg0);
+            func_80102424(arg0, 1);
+        }
+        break;
+    }
+}
 
 void func_80800930_chjollyroger(Actor* arg0)
 {
@@ -145,7 +233,26 @@ void func_80800930_chjollyroger(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800AEC_chjollyroger.s")
+void func_80800AEC_chjollyroger(Actor *arg0)
+{
+    u32 cond;
+
+    cond = (flag_getValue(0xC0) != 0) || (_glcutDll_entrypoint_20() != 0);
+    switch (map_getCurrent()) {
+    case 0xED:
+        if (!cond) {
+            actor_mark_delete(arg0);
+            break;
+        }
+        func_80102424(arg0, _glcutDll_entrypoint_20() ? 7 : 5);
+        break;
+    case 0xF8:
+        if (cond) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800BA0_chjollyroger.s")
 
@@ -158,7 +265,18 @@ void func_80800CC4_chjollyroger(Actor *arg0)
     func_80102424(arg0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800D28_chjollyroger.s")
+void func_80800D28_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xFFB || arg1 == 0x1054) {
+        func_80102424(arg0, 4);
+        func_80105A9C(arg0, 350.0f);
+        func_80105BAC(arg0);
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80800F3C_chjollyroger(arg0, 4, 0x30);
+    } else {
+        func_80102424(arg0, 5);
+    }
+}
 
 void func_80800DB8_chjollyroger(Actor* arg0) 
 {
@@ -187,7 +305,36 @@ void func_80800E30_chjollyroger(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800E6C_chjollyroger.s")
+#else
+// NONMATCHING: switch value kept in $v0 not $a3; cam pointer in $a0 not $a3
+void func_80800E6C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32* camData;
+
+    switch (arg0->actorData[4]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x10, 0);
+    case 1:
+    case 3:
+        _capod_entrypoint_8(1);
+        arg0->actorData[4] = 2;
+        if (arg0->unk6C_9 == 0x360) {
+            camData = &D_808012A8_chjollyroger;
+        } else {
+            camData = (f32*)D_808012B8_chjollyroger;
+        }
+        _gcdialogcamera_entrypoint_3(camData, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
+#endif
 
 void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
 void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
