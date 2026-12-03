@@ -75,7 +75,25 @@ s32 func_8010C754(Actor *arg0)
     return sqrtf(func_8010C710(arg0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C788.s")
+void func_800F4EC8(s32, f32 *, f32, f32, f32);
+
+void func_8010C788(f32 *arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32 idx;
+    s32 i;
+
+    idx = character_getActiveIndex();
+    arg3 -= 30.0f;
+    if (bs_getSplitStatus() == SPLIT_STATE_TALON_TORPEDO)
+    {
+        i = _character_findCharOfTransform(TRANSFORM_A_BANJO);
+        if (i >= 0)
+        {
+            func_800F4EC8(i, arg0, arg1, arg2, arg3);
+        }
+    }
+    func_800F4EC8(idx, arg0, arg1, arg2, arg3);
+}
 
 void func_8010C820(Actor *arg0, s32 arg1, s32 arg2)
 {
