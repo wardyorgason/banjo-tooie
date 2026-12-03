@@ -36,6 +36,14 @@ void func_8080079C_chboilerid(u8*, u8*, u8*);
 void func_80800918_chboilerid(s16*, s16*, u8*);
 s32 func_80800C48_chboilerid(Actor*);
 s32 func_80800CB0_chboilerid(Actor*);
+void func_80800998_chboilerid(s32);
+void func_80800418_chboilerid(Actor*);
+void func_80800440_chboilerid(Actor*);
+void func_80800468_chboilerid(Actor*);
+void _chboilerid_entrypoint_1(void);
+void _chboilerid_entrypoint_2(void);
+void _chboilerid_entrypoint_3(void);
+void _chboilerid_entrypoint_4(void);
 void _mlwave_entrypoint_0(void*, f32, f32);
 void _mlwave_entrypoint_3(void*, f32, f32);
 f32 _mlwave_entrypoint_4(void*, f32, f32, f32);
@@ -92,7 +100,76 @@ void func_8080000C_chboilerid(Actor* arg0)
     flag_setValueFalse(0x66F);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800128_chboilerid.s")
+#else
+// NONMATCHING: state!=1 temp in v0 vs a2 + extra move, stack slot 52 vs 56, scheduling
+void func_80800128_chboilerid(Actor* arg0)
+{
+    f32 sp44[3];
+    u8* mem;
+    f32 delta;
+    s32 charIdx;
+    u32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    delta = time_getDelta();
+    func_8010D254(sp44);
+    state = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    if (state != 1 || arg0->unk5F != 0) {
+        _subaddieaudioloop_entrypoint_4(arg0, NULL, state != 1, (u32*)&D_80800DA4_chboilerid);
+        state = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    }
+    switch (state) {
+    case 2:
+        *(f32*)(mem + 0x1C) += delta;
+        if (*(f32*)(mem + 0x1C) >= 1.5f) {
+            *(f32*)(mem + 0x1C) = 1.5f;
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 3:
+        charIdx = character_getActiveIndex();
+        if (timer_reachedZero((f32*)((u8*)arg0 + 0x58))) {
+            chboilerid_entrypoint_5(arg0);
+        }
+        if (!character_isStable(charIdx)) {
+            break;
+        }
+        if (func_800F6478(charIdx) == 0) {
+            break;
+        }
+        if (character_includedInTransformMask(charIdx, 0x601) == 0) {
+            break;
+        }
+        if (!(func_800F55FC(charIdx) & 0x8000000)) {
+            break;
+        }
+        if (func_800F7B9C(charIdx, 0x51) != 2) {
+            break;
+        }
+        func_800BBCB8(sp44, NULL, 1.0f, 1, &D_80800DB0_chboilerid);
+        func_800C4AF0(sp44, &D_80800DE8_chboilerid);
+        break;
+    case 4:
+        if (timer_reachedZero((f32*)((u8*)arg0 + 0x58))) {
+            *(f32*)(mem + 0x1C) = 0.0f;
+            func_80101FDC(arg0, 1);
+            flag_setValue(0x66F, 0);
+            func_800CF494();
+        }
+        break;
+    }
+    func_80800418_chboilerid(arg0);
+    func_80800440_chboilerid(arg0);
+    func_80800468_chboilerid(arg0);
+    func_80800998_chboilerid((s32)arg0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x3C, _chboilerid_entrypoint_1, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x3D, _chboilerid_entrypoint_2, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x3E, _chboilerid_entrypoint_3, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x3F, _chboilerid_entrypoint_4, arg0->unk0);
+}
+#endif
 
 void _subaddielink_entrypoint_3(s32*);
 
