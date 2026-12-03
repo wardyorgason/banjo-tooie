@@ -68,12 +68,35 @@ typedef struct {
 
 typedef struct {
     s16 q[12];
-    u8 pad2[0x124];
+    MsCell cells[7];
+    u8 padF8[0x40];
+    s32 slot; /* 0x138 */
 } MsRow; /* 0x13C */
+
+typedef struct {
+    u8 pad0[0x160];
+    s32 slot;         /* 0x160 */
+} MsSlot;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4[15];
+} MsHdr;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4[9];
+    MsRow rows[6];
+} MsBoard;
 
 void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_800A8A04(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
 s32 func_800A940C(s32);
+int ml_timer_update(f32 *, f32);
+f32 time_getDelta(void);
+f32 func_80013970(f32);
+f32 mlAbsF(f32);
+s32 _badeathmatch_entrypoint_9(PlayerState *, s32);
 
 s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
 
@@ -140,7 +163,32 @@ void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_6.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800BFC_sumultiscore.s")
+#else
+// NONMATCHING: frame 64 vs 56; arg2->unk1C loaded before the call and spilled; register numbers
+void func_80800BFC_sumultiscore(MsData *arg0, s32 arg1, MsCell *arg2) {
+    MsData *row;
+    MsSlot *ply;
+    s32 k;
+
+    if (arg2->unk6 != 0) {
+        row = &arg0[arg1];
+        ply = (MsSlot *)row;
+        if (ply->slot == 3) {
+            arg2->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), arg2->unk1C);
+        }
+        if (ml_timer_update(&arg2->unk14, time_getDelta())) {
+            k = arg0->unk4[ply->slot];
+            row->cells[k].unk6 = arg2->unk6;
+            ply->slot = 0;
+            arg2->unk6 = 0;
+        } else {
+            arg2->unk5 = (s32)(mlAbsF(func_80013970((arg2->unk14 - (s32)arg2->unk14) * 752.0f)) * 255.99f);
+        }
+    }
+}
+#endif
 
 void func_80800D24_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2) {
     arg2->unk8 = character_getCurrentHealth(arg1);
