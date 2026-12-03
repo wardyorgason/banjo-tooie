@@ -9,6 +9,10 @@
 #include "core2/1EE27C0.h"
 #include "ch/switch.h"
 #include "su/baddieaudioloop.h"
+#include "su/baddieskeleton.h"
+#include "core2/1EA9160.h"
+#include "core2/1EC3810.h"
+#include "core2/1E97EF0.h"
 
 extern s32 D_808013DC_choildrill;
 extern u32 D_8080138C_choildrill;
@@ -19,8 +23,34 @@ extern void _choildrill_entrypoint_0();
 
 f32 func_800C6920(s32, f32, f32, s32);
 s32 func_800B53A4(s32);
+s32 func_800BEF00(f32*, f32*, f32*, s32);
+void func_808009F8_choildrill(Actor*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800000_choildrill.s")
+void func_80800000_choildrill(Actor* arg0) {
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (map_getCurrent() == 0x111) {
+        if (collectable_isCollected(0x42, 1)) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (collectable_isSpawned(0x42, 1)) {
+            func_808009F8_choildrill(arg0, 8);
+            return;
+        }
+        func_808009F8_choildrill(arg0, 1);
+        return;
+    }
+    func_808009F8_choildrill(arg0, 2);
+    if (flag_getValue(0x351)) {
+        func_80103110(arg0, 0);
+        return;
+    }
+    _subaddieskeleton_entrypoint_0(arg0, 0x2B, sp34);
+    ml_vec3f_assign_value((f32*)arg0->actorData, sp34[0], sp34[1] - 5000.0f, sp34[2]);
+    func_800BEF00(sp34, (f32*)arg0->actorData, sp28, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800104_choildrill.s")
 
