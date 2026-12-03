@@ -5,6 +5,7 @@ extern f32 D_80136F30[3];
 extern f32 D_80136F40[3];
 
 f32 func_8010C4AC(Actor*);
+f32 func_80103F38(Actor*, f32*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
 
@@ -54,11 +55,35 @@ s32 arg3;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B088.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B0E0.s")
+s32 func_8010B0E0(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0) * time_getDelta());
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B13C.s")
+s32 func_8010B13C(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, -arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0));
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B190.s")
+s32 func_8010B190(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, -arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0) * time_getDelta());
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B1F4.s")
 
@@ -118,6 +143,14 @@ void func_8010C3A8(Actor* arg0, u32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C3E8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C460.s")
+#else
+// NONMATCHING: clamp is right; only branch form, register choice and delay-slot fill differ
+f32 func_8010C460(Actor* arg0) {
+    f32 temp = func_80103F38(arg0, NULL) * 0.666f;
+    return (temp < 60.0f) ? 60.0f : temp;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C4AC.s")
