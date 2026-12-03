@@ -175,7 +175,38 @@ s32 func_80800B40_chcoderoombits(Actor *arg0, ChCodeRoomBitsData *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800BF4_chcoderoombits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800D90_chcoderoombits.s")
+#else
+// NONMATCHING: the constant 1 (case test and stores) is kept in v0 instead of a1; 0.6f/0.2f literals go to .rodata, not late_rodata
+typedef struct {
+    u8 pad0[0x20];
+    f32 unk20;
+    s32 unk24;
+} ChCodeRoomBitsEntry;
+
+void func_80800D90_chcoderoombits(Actor *arg0, s32 arg1)
+{
+    ChCodeRoomBitsEntry *p;
+    f32 t;
+
+    p = (ChCodeRoomBitsEntry *)((u8 *)actor_getAdditionalMem(arg0, 0) + arg1 * 12);
+    switch (p->unk24) {
+    case 1:
+    case 2:
+        break;
+    case 3:
+        p->unk24 = 1;
+        t = (0.6f - p->unk20) / 0.6f;
+        p->unk20 = t * 0.2f;
+        break;
+    case 0:
+        p->unk24 = 1;
+        p->unk20 = 0.0f;
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800E28_chcoderoombits.s")
 
