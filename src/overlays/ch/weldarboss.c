@@ -245,7 +245,16 @@ u32 func_80803D98_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803DD8_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803E50_chweldarboss.s")
+void func_80803E50_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk8 = 0.0f;
+    func_808041C4_chweldarboss(arg0, 1);
+    _subaddielink_entrypoint_1((s32*)mem, (s32)arg0->unk3C);
+    arg0->unk3C = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803EA4_chweldarboss.s")
 
