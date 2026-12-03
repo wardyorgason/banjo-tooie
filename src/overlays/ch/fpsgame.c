@@ -61,7 +61,21 @@ void func_80801758_chfpsgame(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801814_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808018B0_chfpsgame.s")
+typedef struct {
+    /* 0x000 */ u8 unk0[0x558];
+    /* 0x558 */ u8 unk558;
+    /* 0x559 */ u8 unk559;
+    /* 0x55A */ u8 unk55A[2];
+    /* 0x55C */ f32 unk55C;
+} FpsGameMem;
+
+void func_808018B0_chfpsgame(Actor* arg0)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk558 = 0;
+    mem->unk559 = 0;
+    mem->unk55C = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808018E0_chfpsgame.s")
 
