@@ -22,7 +22,22 @@ void func_80800280_chpiranha(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_808002A0_chpiranha.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800CAC_chpiranha.s")
+#else
+// NONMATCHING: register choice only ($f2 vs $f16 for v[1])
+void func_8008FFBC(f32 *);
+
+f32 func_80800CAC_chpiranha(void)
+{
+    f32 v[3];
+    f32 ret;
+
+    func_8008FFBC(v);
+    ret = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800CEC_chpiranha.s")
 
