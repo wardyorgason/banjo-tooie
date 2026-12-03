@@ -40,10 +40,30 @@ void func_800B39E8(Pool *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3A40.s")
+void func_800B3A40(void *arg0, PoolElem *arg1, s32 arg2, s32 arg3)
+{
+    PoolElem *e;
+    PoolElem *n;
+
+    e = func_800B39D0(arg0, arg2);
+    if (arg1->next == arg2 + arg3) {
+        n = func_800B39D0(arg0, arg1->next);
+        e->next = n->next;
+        e->len = n->len + arg3;
+    } else {
+        e->next = arg1->next;
+        e->len = arg3;
+    }
+    if (func_800B39D0(arg0, arg2 - arg1->len) == arg1) {
+        arg1->len += e->len;
+        arg1->next = e->next;
+    } else {
+        arg1->next = arg2;
+    }
+}
 
 void *func_800B39D0(void *, s32);
-void func_800B3A40(void *, void *, s32, s32);
+void func_800B3A40(void *, PoolElem *, s32, s32);
 
 void func_800B3B08(void *arg0, s32 arg1, s32 arg2)
 {
