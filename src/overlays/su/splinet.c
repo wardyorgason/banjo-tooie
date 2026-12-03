@@ -26,6 +26,7 @@ f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
 s32 susplinet_entrypoint_3(SplineT *arg0);
 void func_80800D3C_susplinet(SplineT *arg0, f32 arg1);
 u32 func_808011B8_susplinet(s32 arg0, s32 arg1);
+u32 susplinet_entrypoint_18(s32 arg0, s32 arg1, s32 arg2);
 
 void susplinet_entrypoint_0(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 *p = (s16 *)((u8 *)arg0 + arg0->unk32);
@@ -240,7 +241,16 @@ u32 func_808011B8_susplinet(s32 arg0, s32 arg1) {
     return arg0 * 12 + arg1 * 4 + 6;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/susplinet_entrypoint_18.s")
+#else
+// NONMATCHING: mflo/addiu write $v0 instead of $v1 (register choice only)
+u32 susplinet_entrypoint_18(s32 arg0, s32 arg1, s32 arg2) {
+    u32 n = func_808011B8_susplinet(arg1, arg2);
+
+    return arg0 * n + 0x5C;
+}
+#endif
 
 void susplinet_entrypoint_19(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 *p;
