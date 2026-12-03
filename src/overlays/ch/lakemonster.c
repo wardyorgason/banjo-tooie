@@ -7,6 +7,7 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EE27C0.h"
 #include "ch/switch.h"
+#include "gc/goto.h"
 #include "fx/ripple.h"
 
 void func_80800000_chlakemonster(Actor* arg0)
@@ -46,7 +47,12 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800968_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808009CC_chlakemonster.s")
+void func_808009CC_chlakemonster(void)
+{
+    func_800F7C9C(character_getActiveIndex(), 0x95, 0x116, 0xA);
+    _gcgoto_entrypoint_1(0x123, 1);
+    flag_setValueTrue(0x6E8);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800A14_chlakemonster.s")
 
@@ -54,7 +60,12 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808013E8_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801448_chlakemonster.s")
+void func_80801448_chlakemonster(Actor* arg0, u32 arg1, u32 arg2)
+{
+    arg2 |= 7;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xB3);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801494_chlakemonster.s")
 
@@ -118,7 +129,19 @@ void func_80801EA8_chlakemonster(Actor* arg0)
 void func_80801EE4_chlakemonster(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801EEC_chlakemonster.s")
+s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 7)
+    {
+        event_sendToActorsOfType(0x301, 7, 0);
+        actor_disableCollision(arg0);
+    }
+    else
+    {
+        return 0;
+    }
+    return 1;
+}
 
 extern ActorData D_80802328_chlakemonster;
 ActorData* chlakemonster_entrypoint_5()
