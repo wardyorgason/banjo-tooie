@@ -87,7 +87,34 @@ s32 func_80800D90_chfactorysparkroom(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800DC8_chfactorysparkroom.s")
+#else
+// NONMATCHING: only register choice and the loop-end store's delay slot differ
+void func_80800DC8_chfactorysparkroom(Actor* arg0)
+{
+    SparkStruct* p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    *(s32*)((u8*)arg0 + 0x34) = 0;
+    *(f32*)((u8*)arg0 + 0x54) = 0.0f;
+    i = 0;
+    if (arg0->unk6C_0 != 0) {
+        *(s32*)((u8*)p + 0x1C) = 0;
+        do {
+            p[i].unk0 = rand_fBounded(0.0f, 3.0f);
+            p[i].unk4 = 0.0f;
+            i++;
+            p[i].unk1C = 0;
+        } while (i < arg0->unk6C_0);
+    }
+    *(s32*)((u8*)p + 0x204) = 0;
+    *(s32*)((u8*)p + 0x208) = 0;
+    *(s32*)((u8*)p + 0x20C) = 0;
+    *(s32*)((u8*)p + 0x200) = 0;
+}
+#endif
 
 extern ActorData D_80801108_chfactorysparkroom;
 ActorData* chfactorysparkroom_entrypoint_0()
