@@ -16,6 +16,9 @@ s32 func_80800BA0_chjollyroger(Actor*, s32, s32);
 void func_80800D28_chjollyroger(Actor*, s32, s32);
 void func_800F8300(s32, s32, f32*);
 extern u8 D_808012B8_chjollyroger[];
+void func_80105A9C(Actor*, f32);
+void func_80105BAC(Actor*);
+void func_800F82D4(s32, s32);
 s32 func_80800DD8_chjollyroger(Actor*, s32, s32);
 void func_80800E30_chjollyroger(Actor*);
 void func_80800E6C_chjollyroger(Actor *, s32, s32);
@@ -256,7 +259,18 @@ void func_80800CC4_chjollyroger(Actor *arg0)
     func_80102424(arg0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800D28_chjollyroger.s")
+void func_80800D28_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xFFB || arg1 == 0x1054) {
+        func_80102424(arg0, 4);
+        func_80105A9C(arg0, 350.0f);
+        func_80105BAC(arg0);
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80800F3C_chjollyroger(arg0, 4, 0x30);
+    } else {
+        func_80102424(arg0, 5);
+    }
+}
 
 void func_80800DB8_chjollyroger(Actor* arg0) 
 {
