@@ -121,20 +121,29 @@ void func_80800ED0_chcrusherboulder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800F38_chcrusherboulder.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80801064_chcrusherboulder.s")
-
 void func_800BBCB8(f32*, f32*, f32, s32, s32*);
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
-
+extern f32 D_808013FC_chcrusherboulder[];
+extern f32 D_8080143C_chcrusherboulder[];
+extern f32 D_80801450_chcrusherboulder[];
 extern f32 D_80801464_chcrusherboulder[3];
 extern s32 D_80801470_chcrusherboulder[];
+extern s32 D_808014BC_chcrusherboulder[];
+
+void func_80801064_chcrusherboulder(f32* arg0, f32* arg1)
+{
+    s32 temp;
+    f32* p;
+
+    temp = func_800BABB8(0, arg0, NULL, 1.0f, (s32*)D_808013FC_chcrusherboulder);
+    p = (arg0[2] < -325.0f) ? D_8080143C_chcrusherboulder : D_80801450_chcrusherboulder;
+    func_800BABB8(temp, arg0, NULL, 1.0f, (s32*)p);
+}
 
 void func_808010EC_chcrusherboulder(void)
 {
     func_800BBCB8(D_80801464_chcrusherboulder, NULL, 1.0f, 3, D_80801470_chcrusherboulder);
 }
-
-extern s32 D_808014BC_chcrusherboulder[];
 
 void func_80801128_chcrusherboulder(s32 arg0, s32 arg1)
 {
