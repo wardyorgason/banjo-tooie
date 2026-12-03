@@ -206,11 +206,8 @@ void func_80802024_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
 }
 
 void func_80802090_chevilspirit(Actor *arg0, void *arg1) {
-    u8 id;
-
     if (arg0->unk5F == 0) {
-        id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
-        arg0->unk5F = id;
+        arg0->unk5F = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
         func_800C330C(arg0->unk5F, 3);
     }
     func_800C3058(arg0->unk5F, 0x55F0);
