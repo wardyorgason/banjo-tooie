@@ -4,7 +4,28 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A5EC4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A61D4.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} Struct4_8011A380;
+
+extern Struct4_8011A380 D_8011A380;
+extern Struct4_8011A380 D_8011A390;
+void func_800DF580(s32 *, s32 *);
+void func_800DF830(s32);
+
+void func_800A61D4(void)
+{
+    Struct4_8011A380 sp28;
+    Struct4_8011A380 sp18;
+
+    sp28 = D_8011A380;
+    sp18 = D_8011A390;
+    func_800DF580((s32 *)&sp28, (s32 *)&sp18);
+    func_800DF830(3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6250.s")
 
