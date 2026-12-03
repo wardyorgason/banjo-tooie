@@ -244,7 +244,50 @@ void func_80800634_chjigsawbitcont(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_808006D8_chjigsawbitcont.s")
+extern s32 D_808009A0_chjigsawbitcont[];
+s32 _subaddiebounce_entrypoint_1(Actor *);
+s32 _subaddiebounce_entrypoint_2(Actor *);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+
+void func_808006D8_chjigsawbitcont(Actor *arg0)
+{
+    f32 delta;
+    f32 temp;
+
+    switch (arg0->unk70_10) {
+        case 1:
+            arg0->unk64_16 = 0;
+            if (0.0f < arg0->unk58) {
+                arg0->unk58 -= time_getDelta();
+            } else {
+                func_80800570_chjigsawbitcont(arg0, 2);
+            }
+            break;
+        case 2:
+            delta = time_getDelta();
+            func_80800634_chjigsawbitcont(arg0);
+            if (arg0->unk79_4 >= 3) {
+                if (_subaddiebounce_entrypoint_1(arg0)) {
+                    arg0->unk79_4 = 2;
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009A0_chjigsawbitcont);
+                }
+                temp = 360.0f * delta;
+                arg0->rotation[1] += temp;
+                arg0->rotation[0] += temp;
+            } else if (_subaddiebounce_entrypoint_2(arg0)) {
+                arg0->unk79_4--;
+                if (arg0->unk79_4 <= 0) {
+                    func_80800570_chjigsawbitcont(arg0, 3);
+                }
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009A0_chjigsawbitcont);
+            }
+            break;
+        case 3:
+        case 4:
+            func_80800634_chjigsawbitcont(arg0);
+            break;
+    }
+}
 
 typedef struct {
     u8 pad0[0x24];
