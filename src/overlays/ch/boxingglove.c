@@ -16,7 +16,15 @@ ActorData* chboxingglove_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808001CC_chboxingglove.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808002AC_chboxingglove.s")
+void func_808002AC_chboxingglove(Actor* arg0)
+{
+    f32 y = arg0->position[1];
+
+    *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+    arg0->position[1] = y - 70.0f;
+    *(f32*)((u8*)arg0 + 0x28) = y;
+    arg0->unk58 = 1.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808002E0_chboxingglove.s")
 
