@@ -16,7 +16,27 @@ void func_80800000_chfactoryroofbits(Actor* arg0)
     ml_vec3f_assign_value((f32*)((u8*)arg0 + 4), -1124.0f, 9002.0f, 1596.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_8080003C_chfactoryroofbits.s")
+void func_808000D4_chfactoryroofbits(Actor* arg0);
+
+s32 func_8080003C_chfactoryroofbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp1C[3];
+
+    if (arg1 == 0x40)
+    {
+        ml_vec3f_copy(sp1C, arg0->position);
+        ml_translateAngleDist(sp1C, *(f32*)((u8*)arg0 + 0x48), -150.0f);
+        sp1C[1] -= 50.0f;
+        _chexploder_entrypoint_3(arg0, sp1C, 0xC);
+        return 1;
+    }
+    if (arg1 == 0x90)
+    {
+        func_808000D4_chfactoryroofbits(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 extern void* func_80101080(void);
 extern Actor* func_80106790(Unk80132ED0*);
