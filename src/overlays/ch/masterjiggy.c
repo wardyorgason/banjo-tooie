@@ -339,7 +339,26 @@ void func_808010E4_chmasterjiggy(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/chmasterjiggy_entrypoint_2.s")
+#else
+// NONMATCHING: float-register allocation, one add.s operand order and loop-tail scheduling only
+void chmasterjiggy_entrypoint_2(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* actor;
+    u8* end;
+
+    actor = func_80106790(arg4);
+    end = arg1 + arg3 * 16;
+    while (arg1 < end) {
+        arg2[0xC] = arg1[0xC] + (255 - arg1[0xC]) * ((f32*)&actor->actorData)[0];
+        arg2[0xD] = arg1[0xC] + (255 - arg1[0xD]) * ((f32*)&actor->actorData)[0];
+        arg2[0xE] = arg1[0xC] + (255 - arg1[0xE]) * ((f32*)&actor->actorData)[0];
+        arg1 += 16;
+        arg2 += 16;
+    }
+}
+#endif
 
 void func_80801448_chmasterjiggy(Actor* arg0)
 {
