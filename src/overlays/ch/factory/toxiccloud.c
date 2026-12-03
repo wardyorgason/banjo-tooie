@@ -144,7 +144,31 @@ void func_80800A34_chfactorytoxiccloud(Actor* arg0, void* arg1)
     ((s32*)arg1)[2] = rand_iBounded(0, 0x10);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800AD8_chfactorytoxiccloud.s")
+#else
+// NONMATCHING: tail pointer reload uses $t6 where the original uses $v0
+void func_80800AD8_chfactorytoxiccloud(Actor* arg0, f32* arg1)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    s32 t;
+
+    t = character_getTransform(character_getActiveIndex());
+    if (t == 1 || t == 10 || t == 11) {
+        func_800F5A2C(character_getActiveIndex(), 5, sp34);
+        func_800F5A2C(character_getActiveIndex(), 2, sp28);
+        func_800EFE50(arg1, sp34, sp28, 0.5f);
+        ml_vec3f_getVecFromYaw(sp34, func_800F5F24(character_getActiveIndex()), 20.0f);
+        sp34[1] += 20.0f;
+        ml_vec3f_add(arg1, sp34);
+    } else {
+        character_getCoords(character_getActiveIndex(), arg1);
+        ml_translateAngleDist(arg1, func_800F5F24(character_getActiveIndex()), 30.0f);
+        arg1[1] += 140.0f;
+    }
+}
+#endif
 
 s32 func_80800BF8_chfactorytoxiccloud(Actor* arg0, f32* arg1)
 {
