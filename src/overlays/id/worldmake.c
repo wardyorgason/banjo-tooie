@@ -14,6 +14,12 @@ typedef struct {
     /* 0x04 */ void (*unk4)(void *);
 } IdWorldMakeDll;
 
+typedef struct {
+    /* 0x00 */ s16 id;
+    /* 0x02 */ s16 n;
+    /* 0x04 */ s16 data[1];
+} IdWorldMakeRec;
+
 extern Vector *D_80127EF8;
 extern Vector *D_80127EF0[3];
 extern IdWorldMakeDll D_80800AB0_idworldmake[];
@@ -48,7 +54,56 @@ void func_80800000_idworldmake(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_0.s")
+void idworldmake_entrypoint_0(s32 arg0, s32 arg1) {
+    s16 *hdr;
+    IdWorldMakeRec *p;
+    s32 i;
+    s16 id;
+
+    hdr = _glidmake_entrypoint_1(arg0);
+    p = (IdWorldMakeRec *)(hdr + 1);
+    for (i = 0; i < hdr[0]; i++) {
+        id = p->id;
+        if (id >= 0x65 && id < 0xC8) {
+            func_80800000_idworldmake(arg0, id, 1, id - 0x64, arg1);
+        } else if (id >= 0xC8 && id < 0x12C) {
+            func_80800000_idworldmake(arg0, id, 0, id - 0xC8, arg1);
+        } else if (id >= 0x12C && id < 0x190) {
+            func_80800000_idworldmake(arg0, id, 3, id - 0x12C, arg1);
+        } else if (id >= 0x190 && id < 0x1F4) {
+            func_80800000_idworldmake(arg0, id, 2, id - 0x190, arg1);
+        } else if (id >= 0x1F4 && id < 0x258) {
+            func_80800000_idworldmake(arg0, id, 4, id - 0x1F4, arg1);
+        } else if (id >= 0x258 && id < 0x2BC) {
+            func_80800000_idworldmake(arg0, id, 2, id - 0x258, arg1);
+        } else if (id >= 0x2BC && id < 0x320) {
+            func_80800000_idworldmake(arg0, id, 5, id - 0x2BC, arg1);
+        } else if (id >= 0x320 && id < 0x384) {
+            func_80800000_idworldmake(arg0, id, 6, id - 0x320, arg1);
+        } else if (id >= 0x384 && id < 0x3E8) {
+            func_80800000_idworldmake(arg0, id, 8, id - 0x384, arg1);
+        } else if (id >= 0x3E8 && id < 0x44C) {
+            func_80800000_idworldmake(arg0, id, 7, id - 0x3E8, arg1);
+        } else if (id >= 0x44C && id < 0x4B0) {
+            func_80800000_idworldmake(arg0, id, 9, id - 0x44C, arg1);
+        } else if (id >= 0x4B0 && id < 0x6A4) {
+            func_80800000_idworldmake(arg0, id, 0xA, id - 0x4B0, arg1);
+        } else if (id >= 0x6A4 && id < 0x708) {
+            func_80800000_idworldmake(arg0, id, 0xB, id - 0x6A4, arg1);
+        } else if (id >= 0x708 && id < 0x76C) {
+            func_80800000_idworldmake(arg0, id, 0xC, id - 0x708, arg1);
+        } else if (id >= 0x76C && id < 0x7D0) {
+            func_80800000_idworldmake(arg0, id, 0xD, id - 0x76C, arg1);
+        } else if (id >= 0x7D0 && id < 0x834) {
+            func_80800000_idworldmake(arg0, id, 0xE, id - 0x7D0, arg1);
+        } else if (id >= 0x834 && id < 0x898) {
+            func_80800000_idworldmake(arg0, id, 0xA, id - 0x4B0, arg1);
+        } else if (id >= 0x898 && id < 0x8FC) {
+            func_80800000_idworldmake(arg0, id, 0xF, id - 0x898, arg1);
+        }
+        p = (IdWorldMakeRec *)((s16 *)p + p->n + 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_1.s")
 
