@@ -106,11 +106,92 @@ Actor* subaddiefind_entrypoint_3(s32 propId, s32* arg1)
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_4.s")
+s32 subaddiefind_entrypoint_4(s32 propId, Actor** out, s32 max)
+{
+    Actor* var_v0;
+    s32 sp38;
+    s32 count;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_5.s")
+    count = 0;
+    var_v0 = actorList_getLast(&sp38);
+    while (var_v0 != NULL)
+    {
+        if ((propId == var_v0->unk6C_9) && !(var_v0->unk64_17))
+        {
+            count++;
+            *out++ = var_v0;
+            if (count == max)
+            {
+                return count;
+            }
+        }
+        var_v0 = actorList_getNext(&sp38);
+    }
+    return count;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_6.s")
+s32 subaddiefind_entrypoint_5(s32 arg0, Actor** arg1, s32 arg2, s32 arg3, f32 arg4, f32 (*arg5)(s32, f32*))
+{
+    Actor* var_v0;
+    s32 sp48;
+    s32 count;
+    f32 temp_f0;
+
+    count = 0;
+    arg4 = arg4 * arg4;
+    var_v0 = actorList_getLast(&sp48);
+    while (var_v0 != NULL)
+    {
+        if ((arg0 == var_v0->unk6C_9) && !(var_v0->unk64_17))
+        {
+            temp_f0 = arg5(arg3, var_v0->position);
+            if (temp_f0 < arg4)
+            {
+                count++;
+                *arg1++ = var_v0;
+                if (count == arg2)
+                {
+                    return count;
+                }
+            }
+        }
+        var_v0 = actorList_getNext(&sp48);
+    }
+    return count;
+}
+
+s32 subaddiefind_entrypoint_6(s16* propIds, Actor** out, s32 max)
+{
+    Actor* var_v0;
+    s16* p;
+    s32 sp3C;
+    s32 count;
+
+    count = 0;
+    var_v0 = actorList_getLast(&sp3C);
+    while (var_v0 != NULL)
+    {
+        if (!(var_v0->unk64_17))
+        {
+            p = propIds;
+            while (*p != -1)
+            {
+                if (*p == var_v0->unk6C_9)
+                {
+                    count++;
+                    *out++ = var_v0;
+                    if (count == max)
+                    {
+                        return count;
+                    }
+                }
+                p++;
+            }
+        }
+        var_v0 = actorList_getNext(&sp3C);
+    }
+    return count;
+}
 
 s32 subaddiefind_entrypoint_7(Actor* arg0, s32 propId, s32 arg2)
 {
@@ -173,7 +254,29 @@ s32 subaddiefind_entrypoint_10(Actor* arg0, s32 propId, s32 arg2)
     return arg0->unk3C != 0 ? 1 : 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_11.s")
+s32 subaddiefind_entrypoint_4(s32 propId, Actor** out, s32 max);
+
+typedef struct {
+    u8 pad0[0x76];
+    u16 unk76;
+} Unk80800808_baddiefind;
+
+Actor* subaddiefind_entrypoint_11(s32 arg0, s32 arg1)
+{
+    Actor* sp28[20];
+    s32 count;
+    s32 i;
+
+    count = subaddiefind_entrypoint_4(arg0, sp28, 0x14);
+    for (i = 0; i < count; i++)
+    {
+        if ((((u32)((Unk80800808_baddiefind*)sp28[i])->unk76) >> 7) == arg1)
+        {
+            return sp28[i];
+        }
+    }
+    return NULL;
+}
 
 Actor* subaddiefind_entrypoint_12(s32 arg0)
 {
@@ -192,4 +295,55 @@ Actor* subaddiefind_entrypoint_12(s32 arg0)
     return NULL;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_13.s")
+typedef struct {
+    Actor* unk0;
+    s32 unk4;
+    u32 pad8_2 : 30;
+    u32 unk8_1 : 1;
+    u32 unk8_0 : 1;
+} Unk800E9E88_find;
+
+typedef struct {
+    Unk800E9E88_find* unk0;
+    s32 unk4;
+} UnkD_80136D10;
+
+extern s32* func_8010413C(void);
+extern s32* func_800BE3F8(f32*);
+extern Unk800E9E88_find* func_800E9E88(s16*);
+extern Unk800E9E88_find* func_800E9EB4(s16*);
+
+Actor** subaddiefind_entrypoint_13(Actor* arg0)
+{
+    Actor** ret;
+    s32** cur;
+    Unk800E9E88_find* p;
+    Unk800E9E88_find* end;
+    Actor* actor;
+    s32 count;
+
+    ret = (Actor**)func_8010413C();
+    count = 0;
+    cur = (s32**)func_800BE3F8((f32*)arg0);
+    while (*cur != 0)
+    {
+        p = func_800E9E88((s16*)*cur);
+        end = func_800E9EB4((s16*)*cur);
+        while (p < end)
+        {
+            if (p->unk8_0 && (((u16*)p->unk0)[0xC] & 1))
+            {
+                actor = func_80106790(p->unk0);
+                if (!(actor->unk64_17))
+                {
+                    ret[count] = actor;
+                    count++;
+                }
+            }
+            p++;
+        }
+        cur++;
+    }
+    ret[count] = NULL;
+    return ret;
+}
