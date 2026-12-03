@@ -1,6 +1,27 @@
 #include "common.h"
 #include "ca/pod.h"
 
+/* Prototypes */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_80800BF8_chnicecavemen(Actor *arg0);
+void func_80102424(Actor *, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 _subaddieskeleton_entrypoint_3(Unk80132ED0 *, s32, f32 *);
+s32 _subaddieitem_entrypoint_3(Actor *, s32 *, void *);
+s32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+void func_800F8300(s32, s32, f32 *);
+s32 func_800F640C(s32, s32);
+void flag_setValueTrue(s32);
+s32 flag_getValue(s32);
+s32 _glcutDll_entrypoint_20();
+void _subaddiepalette_entrypoint_0(Actor*, void*, s32);
+s32 _subaddiedialog_entrypoint_8(Actor *, f32 *, s32, s32, s32);
+s32 _subaddiedialog_entrypoint_9(Actor *, s32, s32, s32);
+s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void func_80801464_chnicecavemen(Actor *, s32, s32);
+s32 func_8010CB84(f32 *, u32);
+
 extern ActorData D_80801A5C_chnicecavemen;
 ActorData* chnicecavemen_entrypoint_0()
 {
@@ -39,10 +60,6 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800BF8_chnicecavemen.s")
 
-s32 func_80800BF8_chnicecavemen(Actor *arg0);
-void func_80102424(Actor *, s32);
-s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
-
 s32 func_80800C6C_chnicecavemen(Actor *arg0) {
     if (func_80800BF8_chnicecavemen(arg0)) {
         func_80102424(arg0, 4);
@@ -54,12 +71,20 @@ s32 func_80800C6C_chnicecavemen(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800CC8_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801178_chnicecavemen.s")
+s32 func_80801178_chnicecavemen(Actor *arg0) {
+    void *p;
+    s32 sp28[3];
 
-void* actor_getAdditionalMem(Actor*, u32);
-s32 flag_getValue(s32);
-s32 _glcutDll_entrypoint_20();
-void _subaddiepalette_entrypoint_0(Actor*, void*, s32);
+    p = actor_getAdditionalMem(arg0, 0);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 4, (f32 *)sp28);
+    if (_subaddieitem_entrypoint_3(arg0, sp28, p)) {
+        *(s32 *)((u8 *)p + 0x824) = 1;
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        flag_setValueTrue(arg0->actorData[5]);
+        return 1;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801200_chnicecavemen.s")
@@ -81,11 +106,6 @@ void func_80801200_chnicecavemen(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080126C_chnicecavemen.s")
 
-s32 _subaddiedialog_entrypoint_8(Actor *, f32 *, s32, s32, s32);
-s32 _subaddiedialog_entrypoint_9(Actor *, s32, s32, s32);
-s32 _gcdialogcamera_entrypoint_0(s32, s32);
-void func_80801464_chnicecavemen(Actor *, s32, s32);
-
 s32 func_8080134C_chnicecavemen(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 ret;
 
@@ -99,9 +119,6 @@ s32 func_8080134C_chnicecavemen(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 a
     }
     return 1;
 }
-
-s32 _gcdialogcamera_entrypoint_0(s32, s32);
-void func_80801464_chnicecavemen(Actor *, s32, s32);
 
 s32 func_808013D0_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
     if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {
@@ -123,11 +140,6 @@ void func_80801428_chnicecavemen(Actor *arg0) {
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801464_chnicecavemen.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801508_chnicecavemen.s")
-
-s32 character_getActiveIndex(void);
-s32 character_includedInTransformMask(s32, s32);
-s32 func_8010CB84(f32 *, u32);
-s32 func_800F640C(s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801580_chnicecavemen.s")
