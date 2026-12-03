@@ -1,6 +1,19 @@
 #include "ch/egg/proximity.h"
 
 extern ActorData D_80800CE0_cheggproximity;
+
+void _subaddiedraw25d_entrypoint_1();
+void* actor_getAdditionalMem();
+s32 timer_reachedZero();
+void func_80800874_cheggproximity();
+void func_80800AFC_cheggproximity();
+void func_80800718_cheggproximity();
+s32 func_80800BF4_cheggproximity();
+Actor* func_80106790(Unk80132ED0*);
+s32 _gcegg_entrypoint_0(u32);
+void _cheggsplode_entrypoint_1(Actor*, s32, s32);
+void _suegg_entrypoint_4(Actor*, s32);
+
 ActorData* cheggproximity_entrypoint_0()
 {
     return &D_80800CE0_cheggproximity;
@@ -8,8 +21,6 @@ ActorData* cheggproximity_entrypoint_0()
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/cheggproximity_entrypoint_1.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808000A8_cheggproximity.s")
-
-void _subaddiedraw25d_entrypoint_1();
 
 void func_80800164_cheggproximity(Actor* arg0)
 {
@@ -25,20 +36,24 @@ void func_80800164_cheggproximity(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808001CC_cheggproximity.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/cheggproximity_entrypoint_2.s")
+void cheggproximity_entrypoint_2(Unk80132ED0* arg0)
+{
+    Actor* actor;
+    s32 egg;
+    s32 v;
+
+    actor = func_80106790(arg0);
+    v = *(s16*)((u8*)actor_getAdditionalMem(actor, 0) + 0x3A);
+    egg = _gcegg_entrypoint_0(arg0->unk24_22);
+    _cheggsplode_entrypoint_1((Actor*)&actor, v, egg);
+    _suegg_entrypoint_4(actor, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800330_cheggproximity.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_8080048C_cheggproximity.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800510_cheggproximity.s")
-
-void* actor_getAdditionalMem();
-s32 timer_reachedZero();
-void func_80800874_cheggproximity();
-void func_80800AFC_cheggproximity();
-void func_80800718_cheggproximity();
-s32 func_80800BF4_cheggproximity();
 
 void func_80800588_cheggproximity(Actor* arg0, u8* arg1)
 {
