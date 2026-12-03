@@ -49,6 +49,10 @@ void func_8001D5C4(u16 *arg0, u8 *arg1) {
 }
 #endif
 
+extern void osInvalDCache(void *addr, s32 len);
+extern void osWritebackDCache(void *addr, s32 len);
+extern u16 D_8003F778[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D6C0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D800.s")
