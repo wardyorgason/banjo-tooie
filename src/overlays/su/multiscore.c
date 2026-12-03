@@ -31,6 +31,12 @@ typedef struct {
 
 extern s32 D_808014B0_sumultiscore[];
 s32 _gcstatusDll_entrypoint_13();
+s32 _gcstatusDll_entrypoint_11(void);
+s32 func_800D3948();
+void func_800AA200(s32);
+void func_800AA20C(s32, s32);
+
+s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
 
 void sumultiscore_entrypoint_9(MsData *arg0, s32 arg1, s32 arg2, s32 arg3);
 
