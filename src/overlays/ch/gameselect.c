@@ -754,7 +754,30 @@ void func_80802620_chgameselect(Actor* arg0)
     _gczoombox_entrypoint_0(arg0->actorData[4]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802640_chgameselect.s")
+#else
+// NONMATCHING: arg home stores in the other order (a2 before a1) and one redundant re-store of a1 to its home slot
+void func_80802640_chgameselect(s32 arg0, s32 arg1, s32 arg2)
+{
+    Actor* actor;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    if (arg1 == actor->actorData[0]) {
+        return;
+    }
+    if (actor->actorData[6] != 0) {
+        _gldbstring_entrypoint_2(actor->actorData[0]);
+        actor->actorData[6] = 0;
+    }
+    actor->actorData[0] = arg1;
+    if (arg1) {
+        actor->actorData[6] = (u32)_gldbstring_entrypoint_0((u32*)actor->actorData[6], arg1);
+    }
+    actor->actorData[1] = -1;
+    _gczoombox_entrypoint_32(actor->actorData[4]);
+}
+#endif
 
 typedef struct {
     u8 pad0[0x1C];
