@@ -8,7 +8,29 @@ ActorData* chlifeforcespell_entrypoint_0()
 {
     return &D_80800460_chlifeforcespell;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lifeforcespell/func_8080000C_chlifeforcespell.s")
+extern Vec3f D_808004A8_chlifeforcespell;
+void _sumumbofx_entrypoint_0(void *, s32, s32, s16);
+void _sumumbofx_entrypoint_2(void *);
+void _sumumbofx_entrypoint_25(void *, s32, f32 *);
+void _sumumbofx_entrypoint_24(void *, s32);
+void _sumumbofx_entrypoint_15(void *, s32);
+void _sumumbofx_entrypoint_20(void *, s32);
+s16 _chmumbopad_entrypoint_0(s32);
+
+void func_8080000C_chlifeforcespell(Actor *arg0)
+{
+    Vec3f sp2C;
+    void *temp;
+
+    sp2C = D_808004A8_chlifeforcespell;
+    _sumumbofx_entrypoint_0(arg0, 1, 0x14, _chmumbopad_entrypoint_0(0xD));
+    temp = actor_getAdditionalMem(arg0, 1);
+    _sumumbofx_entrypoint_2(temp);
+    _sumumbofx_entrypoint_25(temp, 0x96, sp2C.f);
+    _sumumbofx_entrypoint_24(temp, 0x3F333333);
+    _sumumbofx_entrypoint_15(temp, 0x40000000);
+    _sumumbofx_entrypoint_20(temp, 0x40400000);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lifeforcespell/func_808000C8_chlifeforcespell.s")
 
