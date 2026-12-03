@@ -1,15 +1,35 @@
 #include "common.h"
+#include "gc/newoption.h"
+
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern u32 func_8010A828(Actor*, u32);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void func_800C53EC(s32, s32);
+extern void _capod_entrypoint_3(u32);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
 
 extern ActorData D_80800BE8_chdumbwaiterlift;
 ActorData* chdumbwaiterlift_entrypoint_0()
 {
     return &D_80800BE8_chdumbwaiterlift;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_8080000C_chdumbwaiterlift.s")
+void func_8080000C_chdumbwaiterlift(Actor* arg0)
+{
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+    func_8010A828(arg0, 2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800044_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800268_chdumbwaiterlift.s")
+void func_80800268_chdumbwaiterlift(Actor* arg0)
+{
+    if (arg0->unk70_10 == 6) {
+        func_800C53EC(0, 0);
+    }
+    if (actor_getAdditionalMem(arg0, 0) != NULL) {
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808002C0_chdumbwaiterlift.s")
 
@@ -35,4 +55,11 @@ ActorData* chdumbwaiterlift_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800A8C_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800B40_chdumbwaiterlift.s")
+void func_80800B40_chdumbwaiterlift(Actor* arg0)
+{
+    if (arg0->unk64_20) {
+        _capod_entrypoint_3(0);
+        _subaddieDll_entrypoint_4(arg0, 0);
+        arg0->unk64_20 = 0;
+    }
+}

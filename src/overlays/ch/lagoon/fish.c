@@ -1,27 +1,99 @@
 #include "common.h"
 
+extern u32* func_80100074(Actor*, u32, u32);
+extern void func_80102B6C(Actor*, f32);
+extern void func_80102B2C(Actor*, f32);
+extern s32 func_8010B990(Actor*, s32);
+extern void func_800EEC30(f32*, f32, f32, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern s32 func_800CC338(f32*, s32, s32);
+extern f32* func_800CC63C(s32, s32);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern f32 rand_fBounded(f32, f32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800000_chlagoonfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_808001A0_chlagoonfish.s")
+void func_80800A44_chlagoonfish(Actor*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800240_chlagoonfish.s")
+void func_808001A0_chlagoonfish(Actor* arg0)
+{
+    s32 idx;
+
+    idx = arg0->unk74_7;
+    if (idx < 0x33) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    arg0->unk6C_0 = idx - 0x32;
+    func_80800000_chlagoonfish(arg0);
+    func_80800A44_chlagoonfish(arg0, 1);
+    *(f32 *)((u8 *)arg0 + 0x24) = arg0->scale * 600.0f;
+    *(f32 *)((u8 *)arg0 + 0x34) = (f32)_subaddiesect_entrypoint_1(arg0);
+}
+
+
+void func_80800240_chlagoonfish(arg0) Actor* arg0;
+{
+    func_80100074(arg0, 0, 0);
+}
 
 void func_80800264_chlagoonfish()
 {
     func_80800240_chlagoonfish();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800284_chlagoonfish.s")
+void func_80800284_chlagoonfish(Actor* arg0)
+{
+    func_80102B6C(arg0, 2.0f);
+    func_80102B2C(arg0, 2.0f);
+    if (func_8010B990(arg0, 0x500106) & 0x24) {
+        if (arg0->unk70_10 != 2) {
+            func_80800A44_chlagoonfish(arg0, 2);
+        }
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_808002F8_chlagoonfish.s")
+s32 func_808002F8_chlagoonfish(Actor* arg0)
+{
+    f32 sp24[3];
+    s32 ret;
+
+    func_800EEC30(sp24, arg0->rotation[0], arg0->rotation[1], 200.0f);
+    ml_vec3f_add(sp24, arg0->position);
+    ret = func_800CC338(sp24, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (ret != -1) {
+        arg0->unk70_4 = ret + 1;
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_8080038C_chlagoonfish.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800908_chlagoonfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_808009FC_chlagoonfish.s")
+void func_808009FC_chlagoonfish(Actor* arg0)
+{
+    s32 set = arg0->unk70_25 - 1;
+    s32 idx = arg0->unk70_4 - 1;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800A44_chlagoonfish.s")
+    ml_vec3f_copy((f32*)arg0->actorData, func_800CC63C(set, idx));
+}
+
+
+void func_80800A44_chlagoonfish(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        arg0->unk54 = arg0->rotation[1] + rand_fBounded(-90.0f, 90.0f);
+        arg0->unk50 = arg0->rotation[0] + rand_fBounded(-90.0f, 90.0f);
+        break;
+    case 2:
+        func_808009FC_chlagoonfish(arg0);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800AE0_chlagoonfish.s")
 
