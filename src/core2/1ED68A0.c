@@ -29,9 +29,15 @@ extern u8 D_8012762C;
 extern u8 D_801359D6;
 extern u8 D_80135A10[];
 extern s32 D_80123E60;
+extern s32 D_80135A08;
+extern f32 D_80135A0C;
+extern s16 D_801359E2;
 
 s32 func_800FEC28(s32);
 void func_800FE6F8(u32);
+s32 map_getCurrent(void);
+void _cothemedll_entrypoint_3(void*);
+s32 _cothemedll_entrypoint_1(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FCFB0.s")
 
@@ -69,7 +75,18 @@ void func_800FE734(u32 arg0) {
     D_801359D7 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE740.s")
+void func_800FE740(void) {
+    s32 map;
+
+    map = map_getCurrent();
+    if (D_80135A10[6] != 0) {
+        D_80135A10[6] = 0;
+    }
+    D_80135A08 = 0;
+    D_80135A0C = 0.0f;
+    _cothemedll_entrypoint_3(&D_801359C0);
+    D_801359E2 = _cothemedll_entrypoint_1(map);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE7A8.s")
 
