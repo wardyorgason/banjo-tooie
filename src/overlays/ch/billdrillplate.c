@@ -37,7 +37,26 @@ ActorData* chbilldrillplate_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800C98_chbilldrillplate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800D5C_chbilldrillplate.s")
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    u8 pad4[8];
+    u16 unkC;
+    u8 padE[5];
+    u8 unk13;
+} PlateEntry;
+
+PlateEntry* func_80800FCC_chbilldrillplate(void);
+void actor_mark_delete(Actor*);
+
+void func_80800D5C_chbilldrillplate(Actor* arg0)
+{
+    if (flag_getValue(func_80800FCC_chbilldrillplate()->unkC)) {
+        actor_mark_delete(arg0);
+    } else {
+        _subaddiefade_entrypoint_14(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800DA4_chbilldrillplate.s")
 
