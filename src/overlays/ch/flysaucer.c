@@ -16,7 +16,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808004B0_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808004F0_chflysaucer.s")
+typedef struct {
+    u8 pad[0x434];
+    s16 unk434;
+} Unk80127194_chflysaucer;
+extern Unk80127194_chflysaucer D_80127194;
+void func_808017D0_chflysaucer(void);
+void func_808004F0_chflysaucer(void)
+{
+    D_80127194.unk434 = 0;
+    func_808017D0_chflysaucer();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800514_chflysaucer.s")
 
