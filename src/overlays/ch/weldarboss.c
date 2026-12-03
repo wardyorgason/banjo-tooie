@@ -184,7 +184,15 @@ void func_808035D0_chweldarboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803624_chweldarboss.s")
+extern s32 D_80804AB4_chweldarboss;
+
+void func_80803624_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unkB1 = _subaddieaudioloop_entrypoint_7(mem->unkB1, arg0->position, mem->unk6E, &D_80804AB4_chweldarboss, arg0->unk70_0);
+}
 
 void func_8080367C_chweldarboss(Actor* arg0)
 {
