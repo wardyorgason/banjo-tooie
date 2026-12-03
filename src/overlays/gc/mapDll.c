@@ -65,9 +65,36 @@ s32 gcmapDll_entrypoint_0(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_8080045C_gcmapDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_808005A8_gcmapDll.s")
+void func_8080045C_gcmapDll(s32, s32, s32 *, s32 *);
+void ml_vec3i_copy(s32 *, s32 *);
 
-void func_800BF744(s32, s32);
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_808005A8_gcmapDll.s")
+#else
+// NONMATCHING: same instructions and frame size; the two 3-word stack arrays sit 4 bytes higher
+void func_808005A8_gcmapDll(u8 *arg0)
+{
+    s32 sp40[3];
+    s32 sp34[3];
+    s32 i;
+
+    func_8080045C_gcmapDll((s32)arg0, 0, (s32 *)(arg0 + 0x180), (s32 *)(arg0 + 0x18C));
+    ml_vec3i_copy((s32 *)(arg0 + 0x198), (s32 *)(arg0 + 0x180));
+    ml_vec3i_copy((s32 *)(arg0 + 0x1A4), (s32 *)(arg0 + 0x18C));
+    if (*(s32 *)(arg0 + 0x38) != 0) {
+        func_8080045C_gcmapDll((s32)arg0, 1, sp40, sp34);
+        for (i = 0; i < 3; i++) {
+            if (sp40[i] < ((s32 *)(arg0 + 0x198))[i]) {
+                ((s32 *)(arg0 + 0x198))[i] = sp40[i];
+            }
+            if (((s32 *)(arg0 + 0x198))[i + 3] < sp34[i]) {
+                ((s32 *)(arg0 + 0x198))[i + 3] = sp34[i];
+            }
+        }
+    }
+}
+#endif
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_80800668_gcmapDll.s")
 #else
