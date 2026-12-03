@@ -13,6 +13,40 @@ ActorData* chchompaslunch_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080017C_chchompaslunch.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_80800250_chchompaslunch.s")
+extern s32 D_8080044C_chchompaslunch;
+extern s32 D_80800458_chchompaslunch;
+extern f32 D_80800468_chchompaslunch[];
+extern f32 D_80800478_chchompaslunch[];
+extern s16 D_80800488_chchompaslunch[];
+extern s16 D_80800490_chchompaslunch[];
+extern s16 D_80800498_chchompaslunch;
+extern u8 func_800C4350(u8, f32*, s16*);
+void func_800C301C(u8, s32);
+void func_800C3058(u8, s32);
+void func_800C31DC(u8, f32);
+void func_800C3BDC(u8);
+s32 func_80101E14(Actor*, f32);
+f32 rand_fBounded(f32, f32);
+void _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+
+void func_80800250_chchompaslunch(Actor* arg0) {
+    s32 i;
+
+    if (!arg0->unk5F) {
+        arg0->unk5F = func_800C4350(0, arg0->position, &D_80800498_chchompaslunch);
+    }
+    for (i = 0; i < 4; i++) {
+        if (func_80101E14(arg0, D_80800468_chchompaslunch[i])) {
+            func_800C301C(arg0->unk5F, D_80800488_chchompaslunch[i]);
+            func_800C31DC(arg0->unk5F, D_80800478_chchompaslunch[i] + rand_fBounded(-0.02f, 0.02f));
+            func_800C3058(arg0->unk5F, D_80800490_chchompaslunch[i]);
+            func_800C3BDC(arg0->unk5F);
+            break;
+        }
+    }
+    if (!arg0->unk6C_0) {
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32*)&D_8080044C_chchompaslunch, (u32*)&D_80800458_chchompaslunch);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080037C_chchompaslunch.s")

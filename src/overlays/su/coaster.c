@@ -29,7 +29,20 @@ void sucoaster_entrypoint_4(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_5.s")
+typedef struct {
+    u8 pad0[0x18];
+    u32 pad18 : 12;
+    u32 unk18_19 : 1;
+    u32 pad18_0 : 19;
+} SuCoasterMem;
+
+void sucoaster_entrypoint_5(Actor *arg0)
+{
+    SuCoasterMem *mem = actor_getAdditionalMem(arg0, 0);
+    if (mem != NULL) {
+        mem->unk18_19 = 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80800C68_sucoaster.s")
 

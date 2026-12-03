@@ -39,7 +39,7 @@ typedef struct {
 
 void *func_80800000_chdoormake(Actor *this, s32 arg1, s32 arg2, s32 arg3);
 void func_808000B8_chdoormake(Actor *this);
-s32 func_808008C4_chdoormake(Actor *this);
+int func_808008C4_chdoormake(Actor *this);
 void ml_translateAngleDist_3D(f32 *arg0, f32 pitchAngle, f32 yawAngle, f32 dist);
 void func_80103014(Actor *arg0);
 
@@ -240,7 +240,17 @@ void chdoormake_entrypoint_11(Actor *this, s32 arg1, f32 arg2) {
     mem->unk1E[arg1].unk6 = 256.0f * arg2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/doormake/func_808008C4_chdoormake.s")
+int func_808008C4_chdoormake(Actor *this) {
+    DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);
+
+    if (mem->unk4 == -1) {
+        return 0;
+    }
+    if (mem->unk0 & 0x10) {
+        return flag_getValue(mem->unk4) == 0;
+    }
+    return flag_getValue(mem->unk4) && flag_getValue(0x9CC);
+}
 
 void chdoormake_entrypoint_12(Actor *this, s32 arg1, u16 arg2) {
     DoorMakeMem *mem = (DoorMakeMem *)actor_getAdditionalMem(this, 0);

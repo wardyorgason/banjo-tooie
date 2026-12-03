@@ -53,7 +53,34 @@ void func_808000A4_chfantasycannon(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800544_chfantasycannon.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_808008B0_chfantasycannon.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _capod_entrypoint_1();
+extern void func_800A516C(f32[3], f32[3], f32[3]);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+
+void func_808008B0_chfantasycannon(Actor* arg0)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80800000_chfantasycannon(arg0)) {
+        if ((s32)arg0->unk70_10 < 4) {
+            _capod_entrypoint_1(mem, mem + 0xC);
+        } else {
+            func_800A516C(sp4C, (f32*)arg0->actorData, (f32*)(mem + 0x18));
+            _capod_entrypoint_1(mem + 0x18, sp4C);
+        }
+    } else {
+        character_getCoords(character_getActiveIndex(), sp34);
+        func_800EFE50(sp40, (f32*)(mem + 0x18), (f32*)mem, ml_vec3f_distance_sq(sp34, (f32*)arg0->actorData) / ml_vec3f_distance_sq(arg0->position, (f32*)arg0->actorData));
+        func_800A516C(sp4C, sp34, sp40);
+        _capod_entrypoint_1(sp40, sp4C);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_808009B8_chfantasycannon.s")
 

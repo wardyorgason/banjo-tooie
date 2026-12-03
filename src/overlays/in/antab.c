@@ -58,7 +58,32 @@ void inantab_entrypoint_2(s32 arg0,s32 arg1)
     func_8010114C(arg0,0x5A,arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/in/antab/inantab_entrypoint_3.s")
+#else
+// NONMATCHING: id kept in v0 (original a0 with a copy in a2), unk10 in t0; registers and scheduling only
+void inantab_entrypoint_3(s32 arg0, s32 arg1, s32 arg2)
+{
+    u8 id;
+    s32 v;
+
+    id = D_80806E30_inantab[arg1].unk15;
+    if (D_80806E30_inantab[arg1].unk10) {
+        func_800E1664(id, D_80806E30_inantab[arg1].unk0, D_80806E30_inantab[arg1].unk8, NULL, D_80806E30_inantab[arg1].unk10, D_80806E30_inantab[arg1].unk14);
+        return;
+    }
+    v = func_800E1540(id);
+    if (-1.0f != D_80806E30_inantab[arg1].unk0) {
+        func_800E13F0(v, D_80806E30_inantab[arg1].unk0);
+    }
+    if (-1.0f != D_80806E30_inantab[arg1].unk4) {
+        func_800E1410(v, D_80806E30_inantab[arg1].unk4, D_80806E30_inantab[arg1].unk8);
+    }
+    if (-1.0f != D_80806E30_inantab[arg1].unkC) {
+        func_800E144C(v, D_80806E30_inantab[arg1].unkC);
+    }
+}
+#endif
 
 
 

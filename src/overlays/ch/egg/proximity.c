@@ -83,7 +83,18 @@ s32 ml_vec3f_is_zero(f32*);
 void _suegg_entrypoint_16(Actor*);
 s32 _suegg_entrypoint_14(Actor*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_8080048C_cheggproximity.s")
+void func_8080048C_cheggproximity(Actor* arg0, u8* arg1)
+{
+    if (ml_vec3f_is_zero((f32*)((u8*)arg0 + 0x28))) {
+        func_80800718_cheggproximity(arg0, 3);
+        return;
+    }
+    func_808001CC_cheggproximity(arg0);
+    _suegg_entrypoint_16(arg0);
+    if (0.1999969482421875f < *(f32*)(arg1 + 0x30)) {
+        func_80800718_cheggproximity(arg0, 2);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800510_cheggproximity.s")

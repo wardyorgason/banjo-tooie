@@ -45,4 +45,24 @@ s32 sucoasterplayer_entrypoint_3(Actor *arg0) {
     return f != 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/player/func_8080076C_sucoasterplayer.s")
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18;
+} PlayerArg;
+
+typedef struct {
+    u8 pad0[0x4A];
+    u16 unk4A;
+} CoasterDataEntry;
+
+CoasterDataEntry *_sucoasterdata_entrypoint_1(s32 arg0);
+s32 _sucoaster_entrypoint_9(Actor *, s32, s32);
+s32 func_80016B30(s32, s32);
+
+s32 func_8080076C_sucoasterplayer(Actor *arg0, PlayerArg *arg1) {
+    if (_sucoasterdata_entrypoint_1(arg1->unk18 >> 28)->unk4A != 0
+        && func_80016B30((*(u32 *)((u8 *)arg0 + 0x64) << 3) >> 30, 1) == 1) {
+        return _sucoaster_entrypoint_9(arg0, 9, 6);
+    }
+    return 0;
+}

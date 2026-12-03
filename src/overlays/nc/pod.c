@@ -204,7 +204,19 @@ void ncpod_entrypoint_25(NcPod *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_26.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_27.s")
+s32 ncpod_entrypoint_17(s32, s32);
+void func_8010F9C0(s32, s32);
+
+s32 ncpod_entrypoint_27(s32 arg0, s32 arg1)
+{
+    s32 pad;
+    s32 ret;
+
+    func_80110024();
+    ret = ncpod_entrypoint_17(arg0, arg1);
+    func_8010F9C0(arg0, 2);
+    return ret;
+}
 
 void ncpod_entrypoint_28(s32 arg0, s32 arg1)
 {
