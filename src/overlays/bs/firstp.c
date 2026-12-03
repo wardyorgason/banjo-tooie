@@ -726,14 +726,12 @@ void func_80802F00_bsfirstp(PlayerState* self)
 void func_808030E0_bsfirstp(PlayerState* self, s32 arg1)
 {
     BsFirstP* temp = self->firstp;
-    s16 cur;
 
-    cur = *(s16*)((u8*)temp + 0xE2);
     *(s16*)((u8*)temp + 0xD4) = 0;
-    if (cur < arg1)
+    if (temp->unkE2 < arg1)
     {
-        *(s16*)((u8*)temp + 0xE2) = arg1;
-        *(s16*)((u8*)temp + 0xE8) = func_80802C30_bsfirstp(self);
+        temp->unkE2 = arg1;
+        temp->unkE8 = func_80802C30_bsfirstp(self);
     }
 }
 #endif
@@ -952,23 +950,15 @@ void func_80804EB4_bsfirstp(PlayerState* self)
 {
     func_80807C8C_bsfirstp(self);
 }
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804ED4_bsfirstp.s")
-#else
-// NONMATCHING: state kept in a stack slot (frame 32 vs 24); li 201 before the call, not after
 void func_80804ED4_bsfirstp(PlayerState* self)
 {
     s32 state;
 
     func_80807D48_bsfirstp(self);
-    state = 0xC9;
-    if (func_800EA068(8) != 0)
-    {
-        state = 0xCB;
-    }
+    state = func_800EA068(8) ? 0xCB : 0xC9;
     bs_setState(self, state);
 }
-#endif
+
 
 s32 bsfirstp_entrypoint_21(s32 arg0)
 {
