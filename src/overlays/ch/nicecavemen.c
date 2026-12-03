@@ -1,4 +1,26 @@
 #include "common.h"
+#include "ca/pod.h"
+
+/* Prototypes */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_80800BF8_chnicecavemen(Actor *arg0);
+void func_80102424(Actor *, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 _subaddieskeleton_entrypoint_3(Unk80132ED0 *, s32, f32 *);
+s32 _subaddieitem_entrypoint_3(Actor *, s32 *, void *);
+s32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+void func_800F8300(s32, s32, f32 *);
+s32 func_800F640C(s32, s32);
+void flag_setValueTrue(s32);
+s32 flag_getValue(s32);
+s32 _glcutDll_entrypoint_20();
+void _subaddiepalette_entrypoint_0(Actor*, void*, s32);
+s32 _subaddiedialog_entrypoint_8(Actor *, f32 *, s32, s32, s32);
+s32 _subaddiedialog_entrypoint_9(Actor *, s32, s32, s32);
+s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void func_80801464_chnicecavemen(Actor *, s32, s32);
+s32 func_8010CB84(f32 *, u32);
 
 extern ActorData D_80801A5C_chnicecavemen;
 ActorData* chnicecavemen_entrypoint_0()
@@ -38,27 +60,109 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800BF8_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800C6C_chnicecavemen.s")
+s32 func_80800C6C_chnicecavemen(Actor *arg0) {
+    if (func_80800BF8_chnicecavemen(arg0)) {
+        func_80102424(arg0, 4);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x17D8, 0xE, arg0->position, 0xA2);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800CC8_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801178_chnicecavemen.s")
+s32 func_80801178_chnicecavemen(Actor *arg0) {
+    void *p;
+    s32 sp28[3];
 
+    p = actor_getAdditionalMem(arg0, 0);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 4, (f32 *)sp28);
+    if (_subaddieitem_entrypoint_3(arg0, sp28, p)) {
+        *(s32 *)((u8 *)p + 0x824) = 1;
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        flag_setValueTrue(arg0->actorData[5]);
+        return 1;
+    }
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801200_chnicecavemen.s")
+#else
+// NONMATCHING: branch-likely vs plain branch and li order differ
+void func_80801200_chnicecavemen(Actor *arg0) {
+    void *p;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (flag_getValue(arg0->actorData[4]) == 0 && _glcutDll_entrypoint_20() == 0) {
+        v = 0x7E6;
+    } else {
+        v = 0x7E7;
+    }
+    _subaddiepalette_entrypoint_0(arg0, (u8 *)p + 0x14, (u16)v);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080126C_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080134C_chnicecavemen.s")
+s32 func_8080134C_chnicecavemen(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 ret;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808013D0_chnicecavemen.s")
+    arg1[0xE] = arg4;
+    ret = _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)arg1, arg2, arg3);
+    if (ret == 0) {
+        return 0;
+    }
+    if (_subaddiedialog_entrypoint_9(arg0, ret, arg2, arg3) != 3) {
+        func_80801464_chnicecavemen(arg0, 2, 0);
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801428_chnicecavemen.s")
+s32 func_808013D0_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {
+        if (arg0->actorData[0] != 2) {
+            func_80801464_chnicecavemen(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
+
+void func_80801428_chnicecavemen(Actor *arg0) {
+    if (arg0->actorData[0]) {
+        _capod_entrypoint_3(0);
+        arg0->actorData[0] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801464_chnicecavemen.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801508_chnicecavemen.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801580_chnicecavemen.s")
+#else
+// NONMATCHING: register choice (a0 vs t6/t7) and instruction order only
+s32 func_80801580_chnicecavemen(Actor *arg0) {
+    s32 idx;
+    s32 ret;
+
+    idx = character_getActiveIndex();
+    if (character_includedInTransformMask(idx, 0x201) == 0) {
+        return 0;
+    }
+    if (func_8010CB84(arg0->position, 0x12C) == 0) {
+        return 0;
+    }
+    ret = func_800F640C(idx, 0x3CA) > 0;
+    if (!ret) {
+        ret = func_800F640C(idx, 0x3CB) > 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801604_chnicecavemen.s")
 
