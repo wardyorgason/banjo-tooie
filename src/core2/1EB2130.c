@@ -38,11 +38,32 @@ void func_800D88C0(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D88F8.s")
+typedef struct {
+    u8 pad0[0x1A];
+    u8 unk1A;
+} Struct_800D8988;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8954.s")
+void *func_800D8988(s16 arg0, s32 arg1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D8988.s")
+s16 func_800D88F8(void) {
+    s32 idx;
+    s32 i;
+
+    idx = 0;
+    freelist_next(&D_8012C020, &idx);
+    for (i = 0; i < 4; i++) {
+        ((Struct_800D8988 *)func_800D8988(idx, i))->unk1A = 0;
+    }
+    return idx;
+}
+
+void func_800D8954(s16 arg0) {
+    freelist_erase(D_8012C020, arg0);
+}
+
+void *func_800D8988(s16 arg0, s32 arg1) {
+    return (u8 *)freelist_at(D_8012C020, arg0) + arg1 * 0x1C;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2130/func_800D89C8.s")
 
