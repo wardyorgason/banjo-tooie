@@ -59,7 +59,29 @@ ActorData* chevilspirit_entrypoint_0()
 {
     return &D_80802270_chevilspirit;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_8080000C_chevilspirit.s")
+void func_8080000C_chevilspirit(Actor *arg0) {
+    void *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_80800F8C_chevilspirit(arg0)) {
+        _subaddieDll_entrypoint_0(arg0);
+        func_8010A828(arg0, 9);
+    }
+    func_80801344_chevilspirit(arg0);
+    ml_vec3f_copy(arg0->position, LOCAL(arg0)->unk0);
+    arg0->unk58 = rand_fBounded(5.0f, 8.0f);
+    _subaddielink_entrypoint_0(mem);
+    LOCAL(arg0)->unkC = 0;
+    if (func_800EA068(0x10)) {
+        if (map_getCurrent() == 0x141 && !flag_getValue(0x38)) {
+            func_80102424(arg0, 2);
+            arg0->unk58 = 3.0f;
+        } else {
+            func_80102424(arg0, 3);
+            arg0->unk58 = 2.0f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800104_chevilspirit.s")
 
