@@ -142,7 +142,22 @@ ActorData* chlagoonufoint_entrypoint_4()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800E80_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800F48_chlagoonufoint.s")
+void func_80800F48_chlagoonufoint(Actor* arg0)
+{
+    void* p;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    *(s32*)((u8*)arg0 + 0x3C) = func_8080078C_chlagoonufoint();
+    *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+    ml_vec3f_clear((f32*)arg0->actorData);
+    v = func_800C8A98();
+    *(s32*)p = v;
+    func_800C8CB8(v, (f32*)((u8*)arg0 + 4));
+    if ((flag_getValue(0x9F0) != 0) || (_glcutDll_entrypoint_20() != 0)) {
+        func_80800E80_chlagoonufoint(arg0, 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800FD4_chlagoonufoint.s")
 
