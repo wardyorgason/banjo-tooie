@@ -7,7 +7,7 @@ typedef struct {
 } GlIdEntry;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
+    /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 pad8[0xC];
     /* 0x14 */ s32 unk14;
@@ -121,9 +121,89 @@ void glid_entrypoint_2(GlId *arg0, s32 arg1, void (*arg2)(s32, s32, u8 *, s32), 
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/id/glid_entrypoint_3.s")
+extern void *asset_load(s32);
+extern void *func_800B27A0(void *);
+extern s32 *_dbvtxnormal_entrypoint_0(void *);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/id/glid_entrypoint_3.s")
+#else
+// NONMATCHING: frame 0x10 too big and temp register numbering rotated; all else identical
+void glid_entrypoint_3(GlId *arg0, s32 arg1, void (*arg2)(u8 *, u8 *, s32, s32 *), s32 arg3) {
+    GlIdEntry *e;
+    s16 *p;
+    s16 *end;
+    s32 i;
+    u8 *vtx;
+    u8 *normals;
+    u8 *a;
+    u8 *b;
+    u8 *dst;
+    s32 *n;
+
+    vtx = func_800B2190(arg0->unk14);
+    normals = func_800B27A0(asset_load(arg0->unk0));
+    e = arg0->unk1C;
+    for (i = 0; i < arg0->unk4; i++) {
+        if (arg1 == e->unk0) {
+            p = (s16 *)(e + 1);
+            end = p + e->unk2 * 2;
+            dst = (u8 *)end;
+            while (p < end) {
+                a = vtx + p[0] * 16;
+                b = a + p[1] * 16;
+                n = _dbvtxnormal_entrypoint_0(normals);
+                while (a < b) {
+                    arg2(dst, a, arg3, n);
+                    a += 16;
+                    dst += 16;
+                    n++;
+                }
+                p += 2;
+            }
+            break;
+        }
+        e = (GlIdEntry *)((u8 *)e + e->unk4);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/id/glid_entrypoint_4.s")
+#else
+// NONMATCHING: frame 8 bytes too small and temp register numbering rotated by one; all else identical
+void glid_entrypoint_4(GlId *arg0, void (*arg1)(s32, u8 *, u8 *, s32), s32 arg2) {
+    GlIdEntry *e;
+    s16 *p;
+    s16 *end;
+    s32 i;
+    u8 *vtx;
+    u8 *a;
+    u8 *b;
+    u8 *dst;
+
+    vtx = func_800B2190(arg0->unk14);
+    e = arg0->unk1C;
+    i = 0;
+    while (i < arg0->unk4) {
+        p = (s16 *)(e + 1);
+        end = p + e->unk2 * 2;
+        dst = (u8 *)end;
+        while (p < end) {
+            a = vtx + p[0] * 16;
+            b = a + p[1] * 16;
+            while (a < b) {
+                arg1(e->unk0, dst, a, arg2);
+                a += 16;
+                dst += 16;
+            }
+            p += 2;
+        }
+        i++;
+        e = (GlIdEntry *)((u8 *)e + e->unk4);
+    }
+}
+#endif
 
 void glid_entrypoint_5(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)arg0 + 0x14) = arg1;
