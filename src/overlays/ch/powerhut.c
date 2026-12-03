@@ -2,8 +2,16 @@
 
 #include "core1/1E29B60.h"
 #include "core2/1E93440.h"
+#include "core2/1ED8C80.h"
 
 extern s32 D_808009C0_chpowerhut;
+
+s32 _chmumbopad_entrypoint_0(s32);
+void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
+void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_15(void*, f32);
+void _sumumbofx_entrypoint_20(void*, f32);
+void _sumumbofx_entrypoint_24(void*, f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_0.s")
 
@@ -13,7 +21,16 @@ extern s32 D_808009C0_chpowerhut;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_80800400_chpowerhut.s")
+void func_80800400_chpowerhut(Actor *arg0) {
+    void *mem;
+
+    _sumumbofx_entrypoint_0(arg0, 1, 0x14, (s16)_chmumbopad_entrypoint_0(3));
+    mem = actor_getAdditionalMem(arg0, 1);
+    _sumumbofx_entrypoint_2(mem);
+    _sumumbofx_entrypoint_24(mem, 2.25f);
+    _sumumbofx_entrypoint_15(mem, 3.0f);
+    _sumumbofx_entrypoint_20(mem, 3.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_8080047C_chpowerhut.s")
 
