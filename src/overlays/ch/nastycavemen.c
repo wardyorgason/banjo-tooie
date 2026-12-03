@@ -46,7 +46,21 @@ s32 func_80800060_chnastycavemen(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080067C_chnastycavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800968_chnastycavemen.s")
+typedef struct {
+    u8 pad[0x436];
+    s16 unk436;
+} Unk80127194_chnastycavemen;
+extern Unk80127194_chnastycavemen D_80127194;
+extern s32 func_800EA090(void);
+extern s32 activePlayer_includedInTransformMask(s32);
+void func_80800968_chnastycavemen(void)
+{
+    s32 val = func_800EA090();
+
+    if (D_80127194.unk436 == 0 || (val != 0 && activePlayer_includedInTransformMask(0x10000) == 0)) {
+        D_80127194.unk436 = val;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808009BC_chnastycavemen.s")
 
