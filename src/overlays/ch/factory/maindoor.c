@@ -1,6 +1,19 @@
 #include "ch/factory/maindoor.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/maindoor/func_80800000_chfactorymaindoor.s")
+extern void func_80101FDC(Actor*, u32);
+extern f32 func_80103EF4(Actor*);
+extern s32 flag_getValue(GameFlag);
+
+void func_80800000_chfactorymaindoor(Actor* arg0)
+{
+    if (flag_getValue(0x1AB)) {
+        func_80101FDC(arg0, 3);
+        arg0->position[1] += func_80103EF4(arg0) * 0.8f;
+    } else {
+        arg0->unk58 = 8.0f;
+    }
+    *(f32 *)&arg0->actorData[7] = arg0->position[1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/maindoor/func_80800078_chfactorymaindoor.s")
 
