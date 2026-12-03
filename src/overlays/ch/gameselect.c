@@ -904,7 +904,21 @@ void func_8080499C_chgameselect(s32 arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808049E8_chgameselect.s")
+#else
+// NONMATCHING: home-store order of a1/a2 and t6 vs t7 for the arg1*5
+void _gcnewoption_entrypoint_24(OptionState*);
+
+void func_808049E8_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+
+    _gcnewoption_entrypoint_24(arg0);
+    temp = (arg2 + 10) + arg1 * 5;
+    _gcnewoption_entrypoint_12(arg0, arg1, temp);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804A38_chgameselect.s")
 
