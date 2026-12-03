@@ -50,7 +50,30 @@ void sukickball_entrypoint_1(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_2.s")
+void sukickball_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(f32*)((u8*)arg0 + 0x24) > 0.5f) {
+        if (func_801022E4(arg0) == 0x63) {
+            anctrl_setIndex(func_80104248(arg0), 0x1D7);
+            anctrl_start(func_80104248(arg0));
+        }
+        func_80101CDC(arg0, ml_map_f(*(f32*)((u8*)arg0 + 0x24), arg1, arg2, 1.0f, 0.5f));
+    } else {
+        if (func_801022E4(arg0) != 0x63) {
+            anctrl_setIndex(func_80104248(arg0), 0x63);
+            func_80101CDC(arg0, 8.0f);
+            anctrl_start(func_80104248(arg0));
+        }
+    }
+    if (*(f32*)(mem + 4) <= 0.0f) {
+        if (func_80101E14(arg0, 0.5f) != 0 || func_80101E14(arg0, 0.0f) != 0) {
+            func_800C4140(0xE627D4AE, arg0->position, 0x3E800640);
+            *(f32*)(mem + 4) = 1.0f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_3.s")
 
