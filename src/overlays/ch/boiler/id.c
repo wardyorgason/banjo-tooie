@@ -11,7 +11,11 @@ ActorData* chboilerid_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_808003AC_chboilerid.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_808003EC_chboilerid.s")
+void func_808003EC_chboilerid(s32 arg0)
+{
+    flag_setValueFalse(0x66F);
+    func_800CF494();
+}
 
 void _mlwave_entrypoint_1(void*);
 
