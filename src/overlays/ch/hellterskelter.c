@@ -26,7 +26,13 @@ void func_80800274_chhellterskelter(s32 arg0)
     _chswitch_entrypoint_7(arg0,FLAG3_A4B_UNK);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800294_chhellterskelter.s")
+void func_80800294_chhellterskelter(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 7) {
+        event_sendToActorsOfType(0x339, 0xA, 0);
+    }
+    _chswitch_entrypoint_10(arg0, arg1, arg2);
+}
 
 void func_808002E8_chhellterskelter(s32 arg0) 
 {
