@@ -212,7 +212,33 @@ void func_80801344_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080160C_chdodgemcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801744_chdodgemcontrol.s")
+#else
+// NONMATCHING: register numbers only, identical instruction sequence
+void func_80801744_chdodgemcontrol(Actor *arg0, Actor *arg1)
+{
+    switch (arg0->unk79_4) {
+    case 0:
+    case 1:
+    case 2:
+        switch (arg1->unk6C_0) {
+        case 0:
+            *(u8 *)((u8 *)arg1 + 0x64) |= 0x20;
+            *(u8 *)((u8 *)arg1 + 0x64) &= 0xE7;
+            break;
+        case 1:
+            *(u8 *)((u8 *)arg1 + 0x64) |= 1;
+            break;
+        }
+        break;
+    case 3:
+        *(u8 *)((u8 *)arg1 + 0x64) &= 0xFFDF;
+        *(u8 *)((u8 *)arg1 + 0x64) = (*(u8 *)((u8 *)arg1 + 0x64) & 0xE7) | ((arg1->unk6C_0 << 3) & 0x18);
+        break;
+    }
+}
+#endif
 
 void func_808017F0_chdodgemcontrol(Actor *arg0)
 {
