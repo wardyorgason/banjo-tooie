@@ -93,6 +93,18 @@ void func_80800540_chhellterskelter(Actor *arg0)
     _subaddieaudioquick_entrypoint_2(arg0, (f32 *)((u8 *)arg0 + 4), &D_80800924_chhellterskelter);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_808005E0_chhellterskelter.s")
+extern s32 D_80800938_chhellterskelter;
+extern s32 D_80800974_chhellterskelter;
+
+void func_808005E0_chhellterskelter(Actor *arg0)
+{
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp24, arg0->position);
+    sp24[1] = sp24[1] - 100.0f;
+    ml_translateAngleDist(sp24, ((f32 *)((u8 *)arg0 + 0x48))[0] + 180.0f, 50.0f);
+    func_800BABB8(0, arg0->position, sp24, 1.0f, &D_80800938_chhellterskelter);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800974_chhellterskelter);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800680_chhellterskelter.s")
