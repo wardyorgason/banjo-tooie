@@ -60,7 +60,17 @@ s32 func_80800064_bstaxi(PlayerState* self, s32 anim_id)
     return anim_id;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_0.s")
+void bstaxi_entrypoint_0(PlayerState* self)
+{
+    if (func_8009E74C(self, 0xE) == 0) {
+        func_800A0CD0(self, 1);
+        _babackpack_set_state(self, 1);
+        func_8009BF5C(self, 0.0f);
+        baroll_setIdeal(self, 0.0f);
+        bastick_popZone(self);
+        func_8009E474(self);
+    }
+}
 
 void bstaxi_entrypoint_1(PlayerState* self)
 {
