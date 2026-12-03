@@ -1917,7 +1917,16 @@ void bsfirstp_entrypoint_37(PlayerState* self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809C30_bsfirstp.s")
+s32 func_800936F4(PlayerState*);
+u8 func_8009239C(PlayerState*);
+void func_80093E18(PlayerState*, GraphicsBuffers*);
+
+void func_80809C30_bsfirstp(PlayerState* self)
+{
+    if (func_80093DF4(self, 2) && func_800936F4(self) && func_8009239C(self)) {
+        func_80093E18(self, graphics_getGraphicsBuffer());
+    }
+}
 
 void func_80809C90_bsfirstp(PlayerState* self)
 {
