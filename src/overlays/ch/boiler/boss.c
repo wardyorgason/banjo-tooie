@@ -48,6 +48,10 @@ extern s32 D_80802E44_chboilerboss;
 extern s32 D_80802E6C_chboilerboss;
 extern s32 func_800C0638();
 extern void func_8080238C_chboilerboss(Actor*, s32, u32);
+extern Actor* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void _chboilerid_entrypoint_5(Actor*);
+extern void _chboilerid_entrypoint_6(Actor*, s32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -241,7 +245,30 @@ void func_80802098_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802114_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_8080221C_chboilerboss.s")
+#else
+// NONMATCHING: child pointer lives in $a3 instead of $a2 (register choice only)
+void func_8080221C_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* a;
+
+    if (arg0->unk3C == NULL) {
+        a = _subaddiefind_entrypoint_0(arg0->position, 0x321, -1, 0);
+        if (a == NULL) {
+            return;
+        }
+        arg0->unk3C = a->unk0;
+    }
+    a = func_80106790(arg0->unk3C);
+    if (arg1 != 0) {
+        _chboilerid_entrypoint_6(a, arg2);
+    } else {
+        _chboilerid_entrypoint_5(a);
+    }
+    ml_vec3f_copy((f32*)((u8*)a + 0x18), arg0->position);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808022BC_chboilerboss.s")
 
