@@ -111,7 +111,28 @@ f32 func_800C7B7C(Unk800C7A68* arg0, f32 arg1, f32 arg2, f32 arg3) {
     return _mlspline_entrypoint_13(arg0->unk2, &arg0->unk14, arg1, arg2, 0.0f, sp14);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7BCC.s")
+#else
+// NONMATCHING: temporary register numbering only (t6/t7/t8 vs t7/t8/t9)
+f32 func_800C7BCC(Unk800C7A68* arg0, f32* arg1) {
+    s32 w = (u8)((u8 *)arg0)[2];
+    f32 *p = &arg0->unk14;
+    s32 count;
+    f32 *last;
+
+    last = p + w * 3;
+    count = 0;
+    while (p != last) {
+        if (p[0] == arg1[0] && p[1] == arg1[1] && p[2] == arg1[2]) {
+            return (f32)count / (f32)(w - 1);
+        }
+        count++;
+        p += 3;
+    }
+    return -1.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7E28.s")
 
