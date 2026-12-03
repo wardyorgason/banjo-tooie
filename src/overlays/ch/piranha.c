@@ -67,7 +67,13 @@ void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801638_chpiranha.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801690_chpiranha.s")
+extern s32 D_80801B10_chpiranha;
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
+
+void func_80801690_chpiranha(Actor *arg0, f32 *arg1)
+{
+    func_800BBCB8(arg1, 0, 1.0f, 1, &D_80801B10_chpiranha);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_808016D0_chpiranha.s")
 
