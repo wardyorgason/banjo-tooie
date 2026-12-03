@@ -1,21 +1,81 @@
 #include "common.h"
 
+/* prototypes for this unit */
 extern int func_800DB9B0(void);
 extern s32 flag_getValue(s32);
-extern void flag_setValueTrue(s32);
 extern void flag_setValue(s32, s32);
+extern void flag_setValueTrue(s32);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _glcutDll_entrypoint_20(void);
 extern void _subaddielink_entrypoint_0(s32*);
 extern void func_80800000_chcanarymarycage(Actor*, s32);
-
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800000_chcanarymarycage.s")
-
 extern void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
 extern void ml_vec3f_add(f32[3], f32[3]);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void _chexploder_entrypoint_4(Actor*, s32*, s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 extern void func_8008FB10(f32*, f32, f32, f32);
 extern void func_8008FAC8(f32*, f32, f32, f32);
-extern void func_80800000_chcanarymarycage(Actor*, s32);
+extern void func_80101FDC(Actor*, u32);
+extern s32 func_800F6438(s32);
+extern void character_getCoords(s32, f32[3]);
+extern s32 position_isWithinRangeOf(f32*, f32, f32*);
+extern void func_800F497C(s32);
+extern void func_800F49A8(s32, s32);
+extern void func_800F4A00(s32, s32);
+extern void func_800F49D4(s32, void*, s32);
+extern void func_800F4AC0(s32, s32*, f32);
+extern s32 func_8010D5DC(s32, s32);
+extern s32 actor_disableCollision(Actor*);
+
+extern s32 D_80800610_chcanarymarycage;
+extern s32 D_8080061C_chcanarymarycage;
+extern s32 D_80800628_chcanarymarycage;
+extern s32 D_80800668_chcanarymarycage;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800000_chcanarymarycage.s")
+#else
+// NONMATCHING: register allocation (s4/s5/s6) and order of two lui/addiu pairs only
+void func_80800000_chcanarymarycage(Actor* arg0, s32 arg1)
+{
+    f32 sp54[3];
+    s32 i;
+
+    func_80101FDC(arg0, arg1);
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10)
+    {
+    case 2:
+        break;
+    case 3:
+        for (i = 0; i != 8; i++)
+        {
+            if (func_800F6438(i) != 0)
+            {
+                character_getCoords(i, sp54);
+                if (position_isWithinRangeOf(sp54, 420.0f, &D_80800610_chcanarymarycage) != 0)
+                {
+                    func_800F497C(i);
+                    func_800F49A8(i, 1);
+                    func_800F4A00(i, 1);
+                    func_800F49D4(i, func_8010D5DC, (s32)arg0->unk0);
+                    func_800F4AC0(i, &D_8080061C_chcanarymarycage, 200.0f);
+                    arg0->unk79_4++;
+                }
+            }
+        }
+        if (arg0->unk79_4 == 0)
+        {
+            func_80800000_chcanarymarycage(arg0, 4);
+        }
+        break;
+    case 4:
+        flag_setValue(0, 1);
+        actor_disableCollision(arg0);
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_8080018C_chcanarymarycage.s")
@@ -68,14 +128,6 @@ void func_808002E0_chcanarymarycage(u8 arg0)
         flag_setValueTrue(0x507);
     }
 }
-
-extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
-extern void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
-extern void ml_vec3f_add(f32[3], f32[3]);
-extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
-extern void _chexploder_entrypoint_4(Actor*, s32*, s32);
-extern s32 D_80800628_chcanarymarycage;
-extern s32 D_80800668_chcanarymarycage;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800338_chcanarymarycage.s")
