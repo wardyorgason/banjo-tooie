@@ -213,7 +213,20 @@ s32 func_800FB3C0(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5) 
     return func_800C6B78(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB434.s")
+s32 func_800FB434(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    s32 ret;
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 pad;
+
+    ml_vec3f_assign_value(sp30, arg0[0], arg0[1] + arg2, arg0[2]);
+    ml_vec3f_assign_value(sp24, arg1[0], arg1[1] + arg2, arg1[2]);
+    ret = func_800C6B78(sp30, sp24, arg3, arg4, arg5, arg6);
+    if (ret != 0) {
+        ml_vec3f_assign_value(arg1, sp24[0], sp24[1] - arg2, sp24[2]);
+    }
+    return ret;
+}
 
 void func_800FB508(Unk1ED4440_A *arg0, Unk1ED4440_A *arg1) {
     arg0->unk0 = arg1->unk0;
