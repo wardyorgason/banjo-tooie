@@ -70,7 +70,16 @@ void func_80800F8C_sumumbofx(Sumumbofx *arg0) {
     func_800C8E84(arg0->unk5E, (u32 *)sp24.f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_12.s")
+s32 func_800C8A98(void);
+void func_800C8D4C(s32, f32 *);
+
+void sumumbofx_entrypoint_12(Sumumbofx *arg0, f32 *arg1, f32 *arg2, s32 *arg3) {
+    ml_vec3i_copy(arg0->unk3C, arg3);
+    arg0->unk5E = func_800C8A98();
+    func_80800F8C_sumumbofx(arg0);
+    sumumbofx_entrypoint_11(arg0, arg1);
+    func_800C8D4C(arg0->unk5E, arg2);
+}
 
 void sumumbofx_entrypoint_13(Sumumbofx *arg0) {
     func_800C8B84(arg0->unk5E);
