@@ -28,8 +28,7 @@ typedef struct {
 } ToxMem;
 
 void func_80800270_chfactorytoxicpools(Actor*);
-void func_808004A4_chfactorytoxicpools(void);
-
+void func_808004A4_chfactorytoxicpools(Actor*);
 extern void _chfactorytoxicpools_entrypoint_3();
 
 extern ActorData D_80800940_chfactorytoxicpools;
@@ -149,7 +148,16 @@ s32 func_808003DC_chfactorytoxicpools(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_808004A4_chfactorytoxicpools.s")
+void func_808004A4_chfactorytoxicpools(Actor* arg0)
+{
+    s32 t;
+
+    t = func_800BEA88(1);
+    if (t) {
+        _idworldmake_entrypoint_1(t, 0x7D, 2, 1);
+        _glid_entrypoint_0(t, 2, _chfactorytoxicpools_entrypoint_3, arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/chfactorytoxicpools_entrypoint_3.s")
 
