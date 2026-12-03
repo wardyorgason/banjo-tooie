@@ -22,6 +22,15 @@ extern void func_800F82D4(s32, s32);
 extern void flag_setValueFalse(s32);
 extern s32 D_80800468_chgobiwitchy;
 extern s32 D_808003C0_chgobiwitchy;
+extern void _chgobicommon_entrypoint_0(Actor*);
+extern void _chbadshad_entrypoint_2(Actor*, s32, f32, s32);
+extern void func_8008FB10(f32*, f32, f32, f32);
+extern void func_80105834(Actor*);
+extern s32 func_80105A5C(Actor*);
+extern void _capod_entrypoint_14(void);
+extern u32 _gclevel_entrypoint_3(u32);
+extern void _glcutDll_entrypoint_6(u32, u32);
+void func_808002DC_chgobiwitchy(Actor*);
 
 extern ActorData D_80800410_chgobiwitchy;
 ActorData* chgobiwitchy_entrypoint_0()
