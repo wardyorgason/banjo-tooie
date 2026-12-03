@@ -190,7 +190,27 @@ void func_80800D20_chdragonbrothers(Actor* arg0, s16 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800D98_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080110C_chdragonbrothers.s")
+#else
+// NONMATCHING: tail branch-likely vs plain branch and one extra result move
+s32 func_8080110C_chdragonbrothers(s32 arg0, f32 arg1, f32 arg2, s32 arg3)
+{
+    s32 i;
+    s32 ret;
+
+    for (i = 0; i != 0x168; i += 0x5A) {
+        if (func_800F2094((f32)i, arg1) < 10.0f) {
+            return 0;
+        }
+    }
+    ret = 1;
+    if (func_800F2094(arg2, arg1) < 5.0f) {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808011C0_chdragonbrothers.s")
 
