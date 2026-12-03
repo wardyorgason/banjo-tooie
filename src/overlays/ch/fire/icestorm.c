@@ -15,6 +15,21 @@ s32 func_800EA090(void);
 s32 func_800BEA88(s32);
 void _idworldmake_entrypoint_1(s32, s32, s32, s32);
 void actor_mark_delete(Actor*);
+void _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
+void func_80800558_chfireicestorm(Actor*, s32);
+void func_80800608_chfireicestorm(Actor*);
+void func_808007EC_chfireicestorm(Actor*);
+void ml_vec3f_copy(f32[3], f32[3]);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+void func_80102FDC(Actor*, f32);
+s32 actor_disableCollision(Actor*);
+void _subaddieDll_entrypoint_0(Actor*);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void ml_vec3f_set_length(f32[3], f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void func_80103140(Actor*, u32, u16);
+void _capod_entrypoint_13(void*, s32, s32, s32);
+extern s32 D_80800E80_chfireicestorm;
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -26,7 +41,59 @@ ActorData* chfireicestorm_entrypoint_1()
 {
     return &D_80800EF0_chfireicestorm;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800018_chfireicestorm.s")
+#else
+// NONMATCHING: only frame size (0x50 vs 0x48), spill slot offsets and the order of two `li`s differ
+void func_80800018_chfireicestorm(Actor* arg0)
+{
+    s32 sp34;
+    s32 sp30;
+    f32 sp38[3];
+
+    flag_setValueFalse(FLAG3_9FB_UNK);
+    if (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) != 0x32)
+    {
+        arg0->unk64_20 = 1;
+    }
+    else
+    {
+        arg0->unk64_20 = 0;
+    }
+    sp34 = arg0->unk64_20 ? 0x1D5 : 0x1D6;
+    sp30 = arg0->unk64_20 ? 0x43F : 0x43E;
+    if (func_800A9C98())
+    {
+        flag_setValueFalse(sp34);
+        flag_setValueTrue(sp30);
+    }
+    if (flag_getValue(sp34))
+    {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (func_800A9C98())
+    {
+        arg0->unk58 = 5.0f;
+    }
+    else
+    {
+        arg0->unk58 = 30.0f;
+    }
+    if (flag_getValue(sp30))
+    {
+        func_80800558_chfireicestorm(arg0, 3);
+    }
+    arg0->unk64_19 = flag_getValue(0x49) || arg0->unk64_20;
+    if (!arg0->unk64_19)
+    {
+        _subaddiemarker_entrypoint_1(arg0, 0x320, 0x32, sp38, 1);
+        ml_vec3f_copy((f32*)arg0->actorData, sp38);
+        _subaddiemarker_entrypoint_1(arg0, 0x320, 0x33, sp38, 1);
+        ml_vec3f_copy((f32*)(arg0->actorData + 4), sp38);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808001CC_chfireicestorm.s")
 
