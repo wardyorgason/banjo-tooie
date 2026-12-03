@@ -187,7 +187,22 @@ void func_800A042C(PlayerState *self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A046C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A04F4.s")
+BanjoStateId func_800A04F4(PlayerState *arg0, BanjoStateId arg1)
+{
+    if (player_isSplitUp(arg0))
+    {
+        if (player_canPackWhack(arg0) != 0)
+        {
+            return BS_STATE_E4_PACK_WHACK;
+        }
+        return arg1;
+    }
+    if (player_canRoll(arg0) != 0)
+    {
+        return 0x31;
+    }
+    return arg1;
+}
 
 BanjoStateId bs_getTypeOfGroundedAttack(PlayerState* arg0, BanjoStateId arg1)
 {
