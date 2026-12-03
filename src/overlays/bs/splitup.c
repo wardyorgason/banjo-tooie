@@ -101,7 +101,14 @@ s32 bssplitup_entrypoint_11(s32 idx) {
     return D_80800720_bssplitup[idx];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/splitup/bssplitup_entrypoint_12.s")
+void bssplitup_entrypoint_12(PlayerState *self) {
+    baanim_playForDuration_once(self, 0x296, 0.8f);
+    func_8009FFD8(self, 1, 1, 3, 2);
+    func_8009B94C(self, NULL);
+    baphysics_set_horizontal_velocity(self, ml_normalizeAngle_f(yaw_get(self) + 180.0f), 800.0f);
+    func_800A0CF4(self, 1);
+    func_8009DF18(self, 0x3EA, 1.0f, 0x6D60);
+}
 
 void bssplitup_entrypoint_13(PlayerState *self) {
     s32 next_state = 0;
