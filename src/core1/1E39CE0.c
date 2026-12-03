@@ -3,8 +3,6 @@
 void func_800221B0(void *, void *);
 void func_80022E20(void *, s32);
 void func_80022ECC(void *, s32);
-void func_80024A5C(void *, void *);
-void func_80024C9C(void *, void *);
 void func_80024D90(void *, f32);
 void func_80024DD8(void *);
 
@@ -33,14 +31,6 @@ typedef struct {
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80023008.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80024A5C.s")
-
-typedef struct {
-    /* 0x00 */ u32 unk0;
-    /* 0x04 */ u32 unk4;
-    /* 0x08 */ s32 unk8;
-} Unk80024C9C;
-
-extern void func_80020E40(void *, void *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80024C9C.s")
 
