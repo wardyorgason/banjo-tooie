@@ -106,6 +106,9 @@ f32 func_808069BC_bsfirstp(PlayerState*);
 s32 func_80802C30_bsfirstp(PlayerState*);
 s32 func_80809D6C_bsfirstp(PlayerState*);
 
+void func_808023A0_bsfirstp(PlayerState*);
+extern f32 func_800A8AF0(s32);
+
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
 	BsFirstP* temp_a0;
@@ -695,7 +698,24 @@ void func_80801DC0_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802304_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808023A0_bsfirstp.s")
+#else
+// NONMATCHING: instruction order (multiply before subtract), f14/f18 register choice, pointer spill 4 bytes high
+void func_808023A0_bsfirstp(PlayerState* arg0)
+{
+	BsFirstP* p = arg0->firstp;
+	f32* pos = (f32*)((u8*)p + 0xB8);
+	f32 scale;
+	f32 ang;
+
+	scale = func_800A8AF0(func_800A4C68(arg0)) * 0.75f;
+	ang = 152.0f - pos[0];
+	*(f32*)((u8*)p + 0xCC) = ml_absNormalizeAngle_f(func_80013B7C(ang, scale));
+	ang = 114.0f - pos[1];
+	*(f32*)((u8*)p + 0xC8) = ml_absNormalizeAngle_f(func_80013B7C(ang, 114.0f));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802438_bsfirstp.s")
 
