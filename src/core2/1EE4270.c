@@ -4,6 +4,8 @@ extern f32 D_80136F20[3];
 extern f32 D_80136F30[3];
 extern f32 D_80136F40[3];
 
+f32 func_8010C4AC(Actor*);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
 
 void func_8010AA54(f32* arg0) {
@@ -30,9 +32,25 @@ void func_8010AA9C(f32* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AF8C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AFF8.s")
+s32 func_8010AFF8(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist_3D(arg0->position, arg0->rotation[0], arg0->rotation[1], func_8010C4AC(arg0));
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B040.s")
+s32 func_8010B040(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist(arg0->position, arg0->rotation[1], func_8010C4AC(arg0));
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B088.s")
 
