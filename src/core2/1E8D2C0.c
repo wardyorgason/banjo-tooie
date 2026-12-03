@@ -1,6 +1,27 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B39D0.s")
+typedef struct {
+    s16 size;
+    s16 count;
+    s16 head;
+    s16 unk6;
+} Pool;
+
+typedef struct {
+    s16 next;
+    s16 len;
+} PoolElem;
+
+typedef struct {
+    s16 size;
+    s16 count;
+    u8 data[1];
+} PoolData;
+
+void *func_800B39D0(void *arg0, s32 arg1)
+{
+    return &((PoolData *)arg0)->data[arg1 * ((PoolData *)arg0)->size];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B39E8.s")
 
