@@ -43,7 +43,24 @@ void func_80800018_chmadamegrunty(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800200_chmadamegrunty.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808002BC_chmadamegrunty.s")
+void func_808002BC_chmadamegrunty(Actor* arg0)
+{
+    f32 sp24[3];
+
+    ml_vec3f_getVecFromYaw(sp24, arg0->rotation[1], 400.0f);
+    ml_vec3f_add(sp24, arg0->position);
+    func_800F82D4(character_getActiveIndex(), 0);
+    func_800F497C(character_getActiveIndex());
+    func_800F49D4(character_getActiveIndex(), func_8010D5DC, arg0->unk0);
+    func_800F4AC0(character_getActiveIndex(), sp24, 170.0f);
+    func_8080082C_chmadamegrunty(arg0, 4);
+    arg0->unk64_20 = rand_percentChance(0.25f);
+    if (arg0->unk64_20 != 0)
+    {
+        event_sendToActorsOfType(0x3D4, 8, 0);
+    }
+    _capod_entrypoint_14();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808003B0_chmadamegrunty.s")
 
