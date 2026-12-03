@@ -72,7 +72,18 @@ void chskeletonexplode_entrypoint_5(Actor* arg0, s32 arg1)
     *(u8*)((u8*)actor_getAdditionalMem(arg0, 1) + 0xF5) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_6.s")
+void ml_vec3f_to_vec3i(s32 dst[3], f32 src[3]);
+void _chbaddiesetup_entrypoint_6(s32*, s32, s32, s32, s32, u32, Unk80132ED0*);
+void _chskeletonexplode_entrypoint_0();
+
+void chskeletonexplode_entrypoint_6(Actor* arg0, f32* arg1, s32 arg2, s32 arg3)
+{
+    s32 sp2C[3];
+
+    ml_vec3f_to_vec3i(sp2C, arg1);
+    _chbaddiesetup_entrypoint_6((s32*)_chskeletonexplode_entrypoint_0, (s32)arg0->unk0,
+                                sp2C[0], sp2C[1], sp2C[2], arg2, (Unk80132ED0*)arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_7.s")
 
