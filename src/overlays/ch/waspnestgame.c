@@ -1,5 +1,17 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ s32 pad0[3];
+    /* 0x0C */ s32 unk24;
+    /* 0x10 */ s32 pad10[3];
+    /* 0x1C */ s32 unk34;
+} WaspLocal;
+
+#define WASP_LOCAL(a) ((WaspLocal *)&(a)->actorData)
+
+Actor *func_80106790(Unk80132ED0 *);
+void func_8010DCB4(s32);
+
 extern ActorData D_80801F80_chwaspnestgame;
 ActorData* chwaspnestgame_entrypoint_0()
 {
@@ -36,9 +48,18 @@ ActorData* chwaspnestgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800F98_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801260_chwaspnestgame.s")
+void func_80801260_chwaspnestgame(Unk80132ED0 *arg0, s32 arg1) {
+    Actor *actor = func_80106790(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_8080129C_chwaspnestgame.s")
+    WASP_LOCAL(actor)->unk24 += arg1;
+    WASP_LOCAL(actor)->unk34--;
+}
+
+void func_8080129C_chwaspnestgame(Unk80132ED0 *arg0) {
+    Actor *actor = func_80106790(arg0);
+
+    WASP_LOCAL(actor)->unk34--;
+}
 
 void func_808012C8_chwaspnestgame(s32 arg0) 
 {
@@ -59,7 +80,11 @@ void func_808012C8_chwaspnestgame(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801954_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808019D4_chwaspnestgame.s")
+void func_808019D4_chwaspnestgame(Actor *arg0) {
+    if (arg0->unk70_10 == 2 || arg0->unk70_10 == 5) {
+        func_8010DCB4(10);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801A10_chwaspnestgame.s")
 
