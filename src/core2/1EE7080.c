@@ -98,4 +98,16 @@ void func_8010DA30(Unk1EE7080* arg0)
     arg0->unk4 = -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7080/func_8010DA70.s")
+Unk1EE7080* func_8010DA70(s32 arg0)
+{
+    Unk1EE7080* cur;
+    s32 i;
+
+    cur = &D_80136F90[arg0][0];
+    for (i = 1; i < D_80124730[arg0]; i++) {
+        if (D_80136F90[arg0][i].unk4 < cur->unk4) {
+            cur = &D_80136F90[arg0][i];
+        }
+    }
+    return cur;
+}
