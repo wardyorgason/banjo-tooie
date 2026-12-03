@@ -25,7 +25,19 @@ void func_80800000_chfantasyathlete(s32 arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_808011E4_chfantasyathlete.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_808015D8_chfantasyathlete.s")
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_normalizeMagnitude(f32 *);
+void ml_vec3f_sum(f32 *, f32 *, f32 *);
+void ml_vec3f_apply_scale(f32 *, f32);
+f32 ml_vec3f_distance(f32 *, f32 *);
+
+void func_808015D8_chfantasyathlete(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    ml_getdiff_vec3f(arg3, arg0, arg1);
+    ml_vec3f_normalizeMagnitude(arg3);
+    ml_vec3f_sum(arg2, arg1, arg0);
+    ml_vec3f_apply_scale(arg2, 0.5f);
+    *arg4 = ml_vec3f_distance(arg1, arg0) * 0.5f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801654_chfantasyathlete.s")
 
