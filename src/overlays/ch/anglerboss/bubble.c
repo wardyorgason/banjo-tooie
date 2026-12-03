@@ -7,6 +7,15 @@ ActorData* changlerbossbubble_entrypoint_0()
 }
 extern f32 func_800EC75C(s32, f32*);
 extern void ml_vec3s_clear(s16*);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern void func_800E3980(f32 *);
+extern void func_800F18FC(f32 *, f32 *, f32 *);
+extern void func_800EEBF0(f32 *, f32 *, f32);
+extern void ml_vec3f_add(f32 *, f32 *);
+extern f32 ml_remainder_f(f32, f32);
+extern f32 func_80013970(f32);
+extern f32 func_800138D0(f32);
+extern s32 _chbubble_entrypoint_0(s32, f32 *, f32 *, f32, f32);
 
 void func_8080000C_changlerbossbubble(Actor* arg0)
 {
@@ -87,4 +96,27 @@ void func_80800450_changlerbossbubble(Actor* arg0)
     func_800F5BF0(*(s32*)((u8*)arg0 + 0x6C) & 0x1FF, arg0->position);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/bubble/func_80800480_changlerbossbubble.s")
+#else
+// NONMATCHING: float literal rodata label and register choice in the tail
+void func_80800480_changlerbossbubble(Actor *arg0, s32 arg1)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp30_34[2];
+
+    ml_vec3f_copy(sp38, arg0->position);
+    func_800E3980(sp44);
+    func_800F18FC(sp38, sp44, sp30_34 + 0);
+    func_800EEBF0(sp44, sp30_34 + 0, 75.0f);
+    ml_vec3f_add(sp38, sp44);
+    sp30_34[0] = func_80013970(ml_remainder_f(arg0->unk58, *(f32 *)((u8 *)arg0 + 0x34)) /
+                               *(f32 *)((u8 *)arg0 + 0x34) * 360.0f) * 0.1f + 1.0f;
+    sp30_34[1] = func_800138D0(ml_remainder_f(arg0->unk58, *(f32 *)((u8 *)arg0 + 0x34)) /
+                               *(f32 *)((u8 *)arg0 + 0x34) * 360.0f) * 0.15f + 1.0f;
+    *(u8 *)((u8 *)arg0 + 0x7E) = ((_chbubble_entrypoint_0(arg1, sp38, sp30_34, arg0->scale, 0.0f) << 4) & 0x10) |
+                                 (*(u8 *)((u8 *)arg0 + 0x7E) & 0xFFEF);
+}
+#endif
+
