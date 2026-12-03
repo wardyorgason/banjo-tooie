@@ -18,6 +18,7 @@
 extern ActorData D_808018C0_chfishshootgame;
 s32 func_8008C27C(s32);
 void func_800DFC20(s32, s32, f32 *);
+void func_80801424_chfishshootgame(Actor *, s32);
 ActorData* chfishshootgame_entrypoint_0()
 {
     return &D_808018C0_chfishshootgame;
@@ -144,11 +145,19 @@ void func_808013B8_chfishshootgame(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801424_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801568_chfishshootgame.s")
+void func_80801568_chfishshootgame(Actor *arg0)
+{
+    arg0->scale = 0.3f;
+    if (arg0->unk58 < 100.0f)
+    {
+        arg0->unk58 = rand_fBounded(100.0f, 200.0f);
+    }
+    func_80801358_chfishshootgame(arg0);
+    *(u8 *)((u8 *)arg0 + 0x72) &= 0xFF03;
+    func_80801424_chfishshootgame(arg0, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808015DC_chfishshootgame.s")
-
-void func_80801424_chfishshootgame(Actor *arg0, s32 arg1);
 
 s32 func_80801768_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
 {
