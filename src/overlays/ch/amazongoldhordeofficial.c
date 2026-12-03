@@ -9,7 +9,22 @@ ActorData* chamazongoldhordeofficial_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800150_chamazongoldhordeofficial.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800630_chamazongoldhordeofficial.s")
+void _suexpression_entrypoint_8(Actor *, u32);
+s32 _susubgame_entrypoint_2(Actor *, void *);
+void _susubgame_entrypoint_4(Actor *, void *);
+void *actor_getAdditionalMem(Actor *, u32);
+
+void func_80800630_chamazongoldhordeofficial(Actor *arg0)
+{
+    void *p;
+
+    _suexpression_entrypoint_8(arg0, 1);
+    p = actor_getAdditionalMem(arg0, 0);
+    if (_susubgame_entrypoint_2(arg0, (u8 *)p + 0x6C)) {
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, (u8 *)p + 0x6C);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800690_chamazongoldhordeofficial.s")
 
