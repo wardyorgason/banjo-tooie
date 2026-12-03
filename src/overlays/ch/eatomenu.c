@@ -29,7 +29,25 @@ void func_80800150_chcheatomenu(Actor *arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800428_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080052C_chcheatomenu.s")
+void func_80800428_chcheatomenu(Actor *);
+void func_80800194_chcheatomenu(Actor *, void *, s32, s32);
+void func_80101FDC(Actor*, u32);
+s32 func_800D3DD0(s32);
+s32 func_800D3E14(s32);
+
+void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
+    switch (arg3) {
+        case 1:
+            func_80800194_chcheatomenu(arg0, arg1, arg2, 1);
+            break;
+        case 0:
+            func_80800428_chcheatomenu(arg0);
+            break;
+        case 2:
+            func_80101FDC(arg0, 5);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080058C_chcheatomenu.s")
 
@@ -44,4 +62,22 @@ void func_808007B8_chcheatomenu(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800800_chcheatomenu.s")
+#else
+// NONMATCHING: branch-likely (bnezl) vs plain branch on func_800D3DD0's result
+s32 func_80800800_chcheatomenu(void) {
+    s32 var_s0;
+    s32 var_s1;
+
+    var_s1 = 0;
+    for (var_s0 = 1; var_s0 < 0xD; var_s0++) {
+        if (func_800D3DD0(var_s0) != 0) {
+            var_s1++;
+        } else if (func_800D3E14(var_s0) != 0) {
+            var_s1++;
+        }
+    }
+    return var_s1;
+}
+#endif
