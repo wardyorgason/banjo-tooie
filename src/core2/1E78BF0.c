@@ -347,4 +347,52 @@ BanjoStateId bs_getTypeOfGroundedAttack(PlayerState* arg0, BanjoStateId arg1)
 	return arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_800A05DC.s")
+void func_800A9CDC(void);
+void func_800F8F3C(void);
+s32 func_800F8DA8(s32);
+s32 func_800F89E4(s32, f32 *);
+u8 func_800F8A80(s32);
+void func_800A794C(s32, s32, s32);
+
+void func_800A05DC(PlayerState *self)
+{
+    s16 map;
+    s16 exit;
+    s16 sp2A;
+    s16 sp28;
+    f32 sp1C[3];
+    s32 a;
+
+    map = 0;
+    exit = 0;
+    func_800F9110(1);
+    if (func_800A9C98())
+    {
+        func_800A9CDC();
+        return;
+    }
+    if (player_isSplitUp(self))
+    {
+        func_800F8F3C();
+        a = func_800F8DA8(10) ? 10 : 11;
+        map = func_800F89E4(a, sp1C);
+        if (map_getCurrent() != map)
+        {
+            exit = func_800F8A80(a);
+        }
+        else
+        {
+            exit = func_800EA090();
+        }
+    }
+    if (map)
+    {
+        func_8009EB24(map, exit);
+    }
+    func_8009EC08(&sp2A, &sp28);
+    if (map)
+    {
+        func_8009EBD0();
+    }
+    func_800A794C(sp2A, sp28, 1);
+}
