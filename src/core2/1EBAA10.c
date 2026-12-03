@@ -150,7 +150,35 @@ void func_800E14F8(s32 arg0, void* arg1, s32 arg2)
     rare_memcpy(obj->unk34, arg1, 8 * num);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBAA10/func_800E1540.s")
+#else
+// NONMATCHING: pointer and counter are in swapped registers ($a1/$v1); final three stores scheduled before the epilogue
+s32 func_800E1540(s32 arg0)
+{
+    UNKD_8012CF90* obj;
+    s32 i;
+
+    obj = D_8012CF90;
+    for (i = 0; i < 0xA; i++)
+    {
+        if (obj->unk74 == 1)
+        {
+            break;
+        }
+        obj++;
+    }
+    if (i == 0xA)
+    {
+        i = rand_iBounded(0, 0xA);
+        obj = &D_8012CF90[i];
+    }
+    obj->unk74 = 2;
+    obj->unk77 = 0;
+    obj->unk75 = arg0;
+    return i;
+}
+#endif
 
 s32 func_800E15CC(s32 arg0, f32 arg1, f32 arg2)
 {
@@ -226,6 +254,72 @@ void func_800E1788(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBAA10/func_800E1804.s")
+#else
+// NONMATCHING: register allocation and frame size (112 vs 104; one extra 1.0f register) and 0.001f pooled in .rodata instead of D_80125D80
+void func_800E1804(void)
+{
+    UNKD_8012CF90* obj;
+    f32 delta;
+    s32 i;
+
+    delta = time_getDelta();
+    for (i = 0, obj = D_8012CF90; i < 0xA; i++, obj++)
+    {
+        switch (obj->unk74)
+        {
+        case 2:
+            if (obj->unk28 >= 0.0f)
+            {
+                obj->unk2C = 1.0f;
+            }
+            else
+            {
+                obj->unk2C = -1.0f;
+            }
+            obj->unk74 = 3;
+            obj->unk77 = 0;
+            break;
+        case 3:
+            if (obj->unk30 != 0.0f)
+            {
+                obj->unk30 = ml_max_f(0.0f, obj->unk30 - delta);
+                if (obj->unk77 != 0)
+                {
+                    obj->unk28 = ml_map_f(obj->unk30, obj->unk18, obj->unk1C, 0.0f, obj->unk20);
+                }
+                else
+                {
+                    obj->unk28 = obj->unk1C * obj->unk1C * obj->unk28;
+                }
+            }
+            obj->unk77 ^= 1;
+            obj->unk2C = -obj->unk2C;
+            if (obj->unk1C == 1.0f)
+            {
+                break;
+            }
+            if (mlAbsF(obj->unk28) < 0.001f)
+            {
+                func_800E1720(i);
+            }
+            break;
+        case 4:
+            if (obj->unk30 < obj->unk18)
+            {
+                obj->unk30 = ml_min_f(obj->unk30 + delta, obj->unk18);
+                obj->unk28 = func_800F3780(obj->unk30 / obj->unk18, (s32*)&obj->unk34, obj->unk78) * obj->unk20;
+                obj->unk2C = -obj->unk2C;
+            }
+            else
+            {
+                func_800E1720(i);
+            }
+            break;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBAA10/func_800E1A58.s")

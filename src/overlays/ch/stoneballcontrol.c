@@ -67,6 +67,13 @@ void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1);
 s32 func_808026A0_chstoneballcontrol(Actor *);
 void func_8080282C_chstoneballcontrol(Actor *, s32);
 
+void _sukickball_entrypoint_17(Actor *);
+s32 flag_getValue(GameFlag);
+void _capod_entrypoint_14(void);
+void func_800A54F8(s32);
+void func_80108B04(Actor*, u32);
+s32 actor_enableCollision(Actor*);
+
 void func_80800000_chstoneballcontrol(ChStoneBallControlDialog *arg0, u32 arg1, u32 arg2)
 {
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2 | 0xE, arg0->unk4, 0x33);
@@ -108,7 +115,30 @@ s32 func_80800130_chstoneballcontrol(s32 arg0)
     return D_80805088_chstoneballcontrol[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800144_chstoneballcontrol.s")
+void func_80800144_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _sukickball_entrypoint_17(arg0);
+    if (flag_getValue(0x6AD) != 0) {
+        return;
+    }
+    if (arg0->unk79_4 == 1) {
+        return;
+    }
+    if (arg0->unk64_20 != 0) {
+        return;
+    }
+    if (arg0->unk79_4 == 2) {
+        _capod_entrypoint_14();
+    }
+    if (mem[0x39] == 0 || mem[0x39] == 1 || mem[0x39] == 2) {
+        func_800A54F8(0);
+    }
+    func_80800000_chstoneballcontrol((ChStoneBallControlDialog *)arg0, 0xF1C, 0);
+    *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800210_chstoneballcontrol.s")
 
@@ -280,7 +310,30 @@ void func_80801808_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801884_chstoneballcontrol.s")
+extern f32 D_80805010_chstoneballcontrol[][2];
+
+void func_80801884_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    f32 r;
+    s32 state;
+    f32 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    r = rand_f();
+    if (map_getCurrent() == 0xBB && arg0->unk70_10 == 1) {
+        return;
+    }
+    p = D_80805010_chstoneballcontrol[mem[0x39]];
+    if (r < p[0]) {
+        state = 1;
+    } else if (r < p[1]) {
+        state = 2;
+    } else {
+        state = 3;
+    }
+    func_80108B04(arg0, state);
+}
 
 extern ActorData D_808050D4_chstoneballcontrol;
 ActorData* chstoneballcontrol_entrypoint_0()
@@ -306,7 +359,20 @@ void func_80801B00_chstoneballcontrol(Actor *arg0)
     *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801B44_chstoneballcontrol.s")
+void func_80801B44_chstoneballcontrol(Actor *arg0)
+{
+    *(u8 *)((u8 *)arg0 + 0x75) &= 0xFFFD;
+    actor_enableCollision(arg0);
+    arg0->scale = 1.5f;
+    arg0->rotation[0] = rand_fBounded(0.0f, 45.0f);
+    arg0->rotation[2] = rand_fBounded(0.0f, 45.0f);
+    func_80801B00_chstoneballcontrol(arg0);
+    if (map_getCurrent() != 0xBB) {
+        arg0->position[1] = -75.0f;
+    } else {
+        arg0->position[1] = -425.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801BE0_chstoneballcontrol.s")
 
