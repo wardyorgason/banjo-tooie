@@ -80,7 +80,23 @@ void func_80800310_chnewshovel(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800330_chnewshovel.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800570_chnewshovel.s")
+void func_80800570_chnewshovel(Actor* arg0)
+{
+    switch (func_801022E4(arg0))
+    {
+        case 0x1BB:
+            _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80801008_chnewshovel, &D_80801018_chnewshovel);
+            if (func_80101E14(arg0, 0.7f))
+            {
+                func_80800CC4_chnewshovel(arg0);
+                func_80800D18_chnewshovel(arg0);
+            }
+            break;
+        case 0x1BA:
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80801024_chnewshovel, 0.4f);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800610_chnewshovel.s")
 
