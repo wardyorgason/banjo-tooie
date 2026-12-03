@@ -38,7 +38,16 @@ void func_80800AC4_chtransparentfish(Actor*, s32, s32);
 void func_80800000_chtransparentfish(Actor*);
 void func_80800204_chtransparentfish(Actor*);
 extern s32 D_80801050_chtransparentfish[];
-
+void func_80101870(Actor*);
+s32 func_80104130();
+void func_800DBEFC(void*, s32, f32*);
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} TransparentFishTbl;
+extern TransparentFishTbl D_80800FB4_chtransparentfish[];
+extern TransparentFishTbl D_80800FB8_chtransparentfish[];
 typedef struct {
     f32 unk0;
     f32 unk4;
@@ -109,7 +118,22 @@ void func_80800348_chtransparentfish(Actor* arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800690_chtransparentfish.s")
+void func_80800690_chtransparentfish(Actor* arg0) {
+    f32 sp2C[3];
+    s32 v;
+
+    func_80101870(arg0);
+    if (arg0->unk7C_12) {
+        func_800DBEFC((void*)func_80104130(), 5, (f32*)arg0->actorData);
+        v = (arg0->unk6C_0 != 0 && arg0->unk6C_0 < 0xD) ? D_80800FB4_chtransparentfish[arg0->unk6C_0].unk0 : 0;
+        if (v != 0) {
+            func_800DBEFC((void*)func_80104130(), 4, sp2C);
+            v = (arg0->unk6C_0 != 0 && arg0->unk6C_0 < 0xD) ? D_80800FB8_chtransparentfish[arg0->unk6C_0].unk0 : 0;
+            sp2C[1] += (f32)v;
+            func_80800AC4_chtransparentfish(arg0, (s32)sp2C, 1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_8080078C_chtransparentfish.s")
 
