@@ -66,7 +66,14 @@ void bstaxi_entrypoint_2(PlayerState* self)
     bstaxi_entrypoint_0(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_3.s")
+void bstaxi_entrypoint_3(PlayerState* self)
+{
+    bstaxi_entrypoint_1(self);
+    baanim_playForDuration_onceSmooth(self, 0x129, 5.0f);
+    func_8009FFD8(self, 1, 1, 3, 2);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    bainput_enable(self, 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_4.s")
 
@@ -106,7 +113,14 @@ void bstaxi_entrypoint_7(PlayerState* self)
     bstaxi_entrypoint_0(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_8.s")
+void bstaxi_entrypoint_8(PlayerState* self)
+{
+    bstaxi_entrypoint_1(self);
+    baanim_playForDuration_onceSmooth(self, 0xF3, 1.1f);
+    func_8009FFD8(self, 1, 1, 3, 2);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    bainput_enable(self, 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_9.s")
 
