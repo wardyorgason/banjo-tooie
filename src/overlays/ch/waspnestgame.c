@@ -2,9 +2,15 @@
 
 typedef struct {
     /* 0x00 */ s32 pad0[3];
-    /* 0x0C */ s32 unk24;
+    union {
+        /* 0x0C */ s32 unk24;
+        /* 0x0C */ f32 unk24f;
+    };
     /* 0x10 */ f32 vel[3];
-    /* 0x1C */ s32 unk34;
+    union {
+        /* 0x1C */ s32 unk34;
+        /* 0x1C */ f32 unk34f;
+    };
 } WaspLocal;
 
 #define WASP_LOCAL(a) ((WaspLocal *)&(a)->actorData)
@@ -222,7 +228,52 @@ void func_80801324_chwaspnestgame(f32 *arg0, f32 arg1, f32 arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801364_chwaspnestgame.s")
+#else
+// NONMATCHING: switch jump table lands in .rodata instead of late_rodata jtbl_80801EF0; case 1 vel stores scheduled in a different order with different f registers; case 4 uses $f8 instead of $f0 for the 0.0f.
+void func_80801364_chwaspnestgame(Actor *arg0, s32 arg1) {
+    f32 pos[3];
+
+    if (arg0->unk70_10 == 2 && arg1 != 5) {
+        func_8010DCB4(10);
+    }
+    switch (arg1) {
+    case 2:
+        func_8010DC50(10);
+        break;
+    case 1:
+        activePlayer_getCoords(pos);
+        WASP_LOCAL(arg0)->vel[1] = 0.0f;
+        WASP_LOCAL(arg0)->vel[0] = pos[2] - arg0->position[2];
+        WASP_LOCAL(arg0)->vel[2] = pos[0] - arg0->position[0];
+        ml_vec3f_normalizeMagnitude(WASP_LOCAL(arg0)->vel);
+        WASP_LOCAL(arg0)->unk24f = 0.0f;
+        WASP_LOCAL(arg0)->unk34f = 0.0f;
+        WASP_LOCAL(arg0)->vel[1] = 1.0f;
+        ml_vec3f_copy((f32 *)arg0->actorData, arg0->position);
+        break;
+    case 5:
+        actor_disableCollision(arg0);
+        break;
+    case 3:
+        func_800C4AF0(arg0->position, D_80802024_chwaspnestgame);
+        actor_disableCollision(arg0);
+        break;
+    case 4:
+        func_800C4AF0(arg0->position, D_80802038_chwaspnestgame);
+        arg0->rotation[0] = 0.0f;
+        break;
+    case 6:
+        ml_vec3f_clear(WASP_LOCAL(arg0)->vel);
+        break;
+    case 7:
+        _subaddiefade_entrypoint_3(arg0);
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
 
 void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
     f32 dt = time_getDelta();
