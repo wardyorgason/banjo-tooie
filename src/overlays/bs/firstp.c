@@ -120,6 +120,16 @@ void func_80802670_bsfirstp(PlayerState*, s32*);
 void _baeggsetup_entrypoint_7(PlayerState*, void*);
 void _bsfirstp_entrypoint_10();
 
+/* ds2 unit prototypes */
+f32 func_800F2108(f32);
+void func_800C5148(s32, f32);
+void func_80807F5C_bsfirstp(PlayerState*);
+void func_80807D70_bsfirstp(PlayerState*);
+void bsfirstp_entrypoint_26(PlayerState*);
+void func_80809740_bsfirstp(PlayerState*);
+f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
+extern f32 D_8080A660_bsfirstp[][5];
+
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
 	BsFirstP* temp_a0;
@@ -483,9 +493,32 @@ void func_80801668_bsfirstp(PlayerState* arg0, f32 arg1)
     *(f32*)((u8*)temp + 0x98) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808016A0_bsfirstp.s")
+void func_808016A0_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 a = *(f32*)((u8*)temp + 0x98);
+    f32 b = *(f32*)((u8*)temp + 0x9C);
+    f32 d;
+    f32 t;
+    f32 v;
 
-extern void func_800C5148(s32, f32);
+    if (a != b) {
+        d = a - b;
+        t = func_800F2108(d);
+        a = mlAbsF(d);
+        v = a * 0.5f;
+        if (v < 0.5f) {
+            if (a > 0.5f) {
+                v = 0.5f;
+            } else {
+                v = a;
+            }
+        }
+        b += v * t;
+        *(f32*)((u8*)temp + 0x9C) = b;
+        func_800C5148(func_800A4C68(self), b);
+    }
+}
 
 void func_8080175C_bsfirstp(PlayerState* self)
 {
