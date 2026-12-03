@@ -17,7 +17,17 @@ void func_80800018_chonearmbandit(Actor* arg0) {
     func_80800040_chonearmbandit(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800040_chonearmbandit.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+extern void _subaddierouteDll_entrypoint_1(Actor*);
+
+void func_80800040_chonearmbandit(Actor* arg0) {
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+    _subaddierouteDll_entrypoint_1(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080007C_chonearmbandit.s")
 
