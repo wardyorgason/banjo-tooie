@@ -82,7 +82,24 @@ void func_80801368_chfactorymagnet(MagnetActor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/chfactorymagnet_entrypoint_0.s")
+void flag_setValueFalse(GameFlag);
+s32 flag_getValue(GameFlag);
+s32 map_getCurrent(void);
+void _chmrtannoy_entrypoint_0(void);
+s32 func_800C05B8(s32, s32, f32*, void*, s32, s32, s32);
+void chfactorymagnet_entrypoint_0(s32 arg0, s32 arg1)
+{
+    flag_setValueFalse(0xA06);
+    if (map_getCurrent() != 0x107)
+    {
+        flag_setValueFalse(0x9DE);
+    }
+    if (flag_getValue(0x1B8) == 0)
+    {
+        _chmrtannoy_entrypoint_0();
+        func_800C05B8(0x1338, 4, NULL, NULL, 0, 0, 0xA3);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801460_chfactorymagnet.s")
 
