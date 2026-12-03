@@ -31,9 +31,64 @@ void func_80800610_chflowerbaddie(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_808006A0_chflowerbaddie.s")
+extern void func_80103DFC(Actor*, f32*);
+extern s32 func_800B53A4(s32);
+extern s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern void func_800BA22C(s32, s32);
+extern s32 D_80800CCC_chflowerbaddie[];
+extern s32 D_80800CF0_chflowerbaddie[];
+extern s32 D_80800D04_chflowerbaddie[];
+extern s32 D_80800D18_chflowerbaddie[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_808007F0_chflowerbaddie.s")
+void func_808006A0_chflowerbaddie(Actor* arg0)
+{
+    f32 pos[3];
+    s32 id;
+
+    func_80103DFC(arg0, pos);
+    id = func_800B53A4(1);
+    func_800BABB8(id, pos, pos, arg0->scale, D_80800CCC_chflowerbaddie);
+    func_800BABB8(id, pos, pos, arg0->scale, D_80800D18_chflowerbaddie);
+    func_800BA22C(id, 1);
+    id = func_800B53A4(2);
+    func_800BABB8(id, pos, pos, arg0->scale, D_80800CCC_chflowerbaddie);
+    func_800BABB8(id, pos, pos, arg0->scale, D_80800CF0_chflowerbaddie);
+    func_800BA22C(id, 2);
+    id = func_800B53A4(4);
+    func_800BABB8(id, pos, pos, arg0->scale, D_80800CCC_chflowerbaddie);
+    func_800BABB8(id, pos, pos, arg0->scale, D_80800D04_chflowerbaddie);
+    func_800BA22C(id, 4);
+    arg0->unk64_20 = 0;
+}
+
+extern s32 func_801072A8(Actor*);
+extern s32 _subaddierouteDll_entrypoint_4(Actor*);
+extern s32 func_8010C9FC(void*, s32, s32, s32);
+extern s32 func_8010C668(Actor*, f32*, f32, f32);
+extern Unk80132ED0* _suchase_entrypoint_0();
+
+s32 func_808007F0_chflowerbaddie(Actor* arg0)
+{
+    if (0.0f < arg0->unk58) {
+        return 0;
+    }
+    if (arg0->unk64_29) {
+        return 1;
+    }
+    if (func_801072A8(arg0)) {
+        return 0;
+    }
+    if (!_subaddierouteDll_entrypoint_4(arg0)) {
+        return 0;
+    }
+    if (!func_8010C9FC(arg0->position, 0x3E8, 0x1F4, -0x32)) {
+        return 0;
+    }
+    if (!func_8010C668(arg0, arg0->position, 1000.0f, -200.0f)) {
+        return 0;
+    }
+    return _suchase_entrypoint_0() == (Unk80132ED0*)arg0->unk0;
+}
 
 extern s32 _subaddierouteDll_entrypoint_4(Actor*);
 extern s32 func_8010C9FC(void*, s32, s32, s32);
