@@ -104,7 +104,34 @@ void* func_800C5CC0(f32* this, f32 arg1, f32 arg2, u32 arg3, void* arg4) {
     return phi_v1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5E14.s")
+#else
+// NONMATCHING: only the register holding unk8F differs ($v0 vs $v1)
+s32 func_800C5E14(UNKfunc_800C68A0_ARG0* arg0)
+{
+	u8 v = arg0->unk8F;
+	f32 diff;
+
+	if (v == 0) {
+		return 2;
+	}
+	if (v != 0 && arg0->unk8E == 0) {
+		return 4;
+	}
+	if (arg0->unk74 < arg0->unk4C[1]) {
+		return 2;
+	}
+	diff = arg0->unk74 - arg0->unk70;
+	if (diff < -20.0f) {
+		return 2;
+	}
+	if (diff > 100.0f) {
+		return 4;
+	}
+	return 3;
+}
+#endif
 
 void func_800FB508(void*, void*);
 void func_800AAD28(void*);
