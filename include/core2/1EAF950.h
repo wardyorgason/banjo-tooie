@@ -50,7 +50,7 @@ void func_800D62E4(s32, s32, PlayerState*);
 void func_800D66AC();
 //Load Asset
 void *asset_load(s32 a0);
-s32 func_800D6CEC(s16);
+s32 func_800D6CEC(s32);
 void func_800D70D0(s32);
 s32 func_800D70F8(s32, s32);
 void func_800D71F4(s32);

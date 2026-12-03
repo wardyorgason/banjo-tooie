@@ -167,7 +167,21 @@ s32 func_800D6C34(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6C64.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6CEC.s")
+s32 func_800D6408(unkD_8012B800 *);
+
+s32 func_800D6CEC(s32 arg0)
+{
+    s32 i;
+
+    i = func_800D6254(arg0);
+    if (i != -1) {
+        if (D_8012B800[i].unk8_12) {
+            return 1;
+        }
+        return func_800D6408(&D_8012B800[i]);
+    }
+    return 2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6D68.s")
 
