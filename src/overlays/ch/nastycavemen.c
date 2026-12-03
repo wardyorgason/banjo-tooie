@@ -1,4 +1,5 @@
 #include "common.h"
+#include "su/expression.h"
 
 extern ActorData D_808010E8_chnastycavemen;
 ActorData* chnastycavemen_entrypoint_0()
@@ -40,4 +41,7 @@ ActorData* chnastycavemen_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800E90_chnastycavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080103C_chnastycavemen.s")
+void func_8080103C_chnastycavemen(Actor* arg0)
+{
+    _suexpression_entrypoint_8(arg0, 1);
+}
