@@ -72,7 +72,46 @@ void func_80800620_chfriesstand(Actor* arg0)
     _subaddieaudioquick_entrypoint_4(arg0, pos, &D_8080101C_chfriesstand, &D_8080105C_chfriesstand);
 }
 
+extern s32 D_8080106C_chfriesstand[];
+s32 _subaddieskeleton_entrypoint_3(Unk80132ED0 *, s32, f32 *);
+s32 func_800B53A4(s32);
+void func_800BA22C(s32, s32);
+void func_800BA610(s32, s32, s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808006D4_chfriesstand.s")
+#else
+// NONMATCHING: only scheduling differs: `move s0,v0` (handle) lands one slot before `sw t6,16(sp)` in both blocks
+void func_808006D4_chfriesstand(Actor *arg0) {
+    f32 sp3C[3];
+    s32 handle;
+
+    if (func_80101E14(arg0, 0.345f)) {
+        if (!_subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp3C)) {
+            return;
+        }
+        ml_translateAngleDist(sp3C, arg0->rotation[1], 20.0f);
+        handle = func_800B53A4(0xC);
+        func_800BABB8(handle, sp3C, NULL, arg0->scale, D_8080106C_chfriesstand);
+        func_800BA610(handle, -0x64, -0x64);
+        func_800BA994((unkStruct800BA198 *)handle, 0xF, arg0->rotation[1] - 50.0f, arg0->scale * 300.0f,
+                      0x14, arg0->rotation[1] + 50.0f, arg0->scale * 450.0f);
+        func_800BA22C(handle, 0xC);
+    }
+    if (func_80101E14(arg0, 0.43f)) {
+        if (!_subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp3C)) {
+            return;
+        }
+        handle = func_800B53A4(5);
+        func_800BABB8(handle, sp3C, NULL, arg0->scale * 1.2f, D_8080106C_chfriesstand);
+        func_800BA610(handle, -0x320, -0x3E8);
+        func_800BA994((unkStruct800BA198 *)handle, -0x19, (arg0->rotation[1] + 90.0f) - 10.0f, arg0->scale * 200.0f,
+                      -0xF, (arg0->rotation[1] + 90.0f) + 10.0f, arg0->scale * 400.0f);
+        func_800BA22C(handle, 5);
+    }
+}
+#endif
 
 void func_80800904_chfriesstand(Actor* arg0)
 {
