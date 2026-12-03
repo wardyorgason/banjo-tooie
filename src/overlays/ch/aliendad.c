@@ -3,6 +3,7 @@
 #include "su/baddieaudioloop.h"
 #include "core2/1EDCA30.h"
 #include "su/baddiedialog.h"
+#include "ca/pod.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
@@ -64,7 +65,14 @@ void func_80801B9C_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801BD4_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C60_chaliendad.s")
+void func_80801C60_chaliendad(Actor* arg0)
+{
+    if (arg0->actorData[1] != 0)
+    {
+        _capod_entrypoint_3(0);
+        arg0->actorData[1] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C9C_chaliendad.s")
 
