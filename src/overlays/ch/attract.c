@@ -1,11 +1,16 @@
 #include "ch/attract.h"
 
 typedef struct {
-    /* 0x00 */ u8 pad0[3];
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 pad4[4];
+    /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
-    /* 0x0C */ u8 padC[0x10];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ u8 unk18;
 } ChAttractEntry;
 
 extern u8 D_8080046A_chattract[];
@@ -17,7 +22,7 @@ extern s32 B_80800540_chattract;
 void chattract_entrypoint_2(s32);
 void _subaddiefade_entrypoint_5(Actor*);
 void func_80800204_chattract(Actor*, GraphicsBuffers*);
-void func_808002AC_chattract(Actor*, s32, s32);
+s32 func_808002AC_chattract(Actor*, s32, s32);
 void func_800DF4CC(f32*);
 ActorData* chattract_entrypoint_0()
 {
@@ -48,7 +53,33 @@ void func_80800204_chattract(Actor* arg0, GraphicsBuffers* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/attract/func_808002AC_chattract.s")
+#else
+// NONMATCHING: register numbers and instruction order only (sb unk79_4 scheduled later)
+s32 func_808002AC_chattract(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChAttractEntry* e;
+
+    if (arg1 == 0x95) {
+        e = &D_80800468_chattract[((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7)];
+        func_80103140(arg0, e->unk0, 0);
+        func_80102424(arg0, ((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7));
+        arg0->unk58 = e->unk4;
+        arg0->scale = e->unkC;
+        *(u8*)((u8*)arg0 + 0x7A) = (e->unk18 << 6) | (*(u8*)((u8*)arg0 + 0x7A) & 0xFF3F);
+        if (e->unk2 != 0) {
+            _subaddiefade_entrypoint_2(arg0);
+        }
+        arg0->position[0] = (f32)e->unk10;
+        arg0->position[1] = (f32)e->unk12;
+        arg0->unk79_4 = 0;
+        arg0->unk54 = e->unk14;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void chattract_entrypoint_1(s32 arg0) {
     _chbaddiesetup_entrypoint_1(&_chattract_entrypoint_2, arg0);
