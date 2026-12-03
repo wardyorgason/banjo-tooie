@@ -15,10 +15,12 @@
 #include "core2/1EC3810.h"
 #include "ch/doormake.h"
 #include "ca/pod.h"
+#include "core2/1E93440.h"
 #include "core2/1EDFED0.h"
 #include "core2/1EDB4D0.h"
 
 void func_8008FC9C(s32);
+s32 _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
 
 s32 _chswitch_entrypoint_10(Actor*, s32);
 
@@ -45,6 +47,8 @@ extern u32 D_80800DA0_chburgerstand;
 extern u32 D_80800DAC_chburgerstand;
 extern u32 D_80800DB8_chburgerstand;
 extern u32 D_80800DCC_chburgerstand;
+extern f32 D_80800DDC_chburgerstand;
+extern s32 D_80800DEC_chburgerstand;
 
 extern ActorData D_80800C28_chburgerstand;
 ActorData* chburgerstand_entrypoint_0()
@@ -109,7 +113,22 @@ void func_808004DC_chburgerstand(Actor* arg0)
     _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80800DA0_chburgerstand, &D_80800DCC_chburgerstand);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808005AC_chburgerstand.s")
+void func_808005AC_chburgerstand(Actor* arg0)
+{
+    f32 sp34[3];
+    s32 sp30;
+
+    if (func_80101E4C(arg0, &D_80800DDC_chburgerstand) != 0)
+    {
+        if (_subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp34) != 0)
+        {
+            sp34[1] -= 30.0f;
+            sp30 = func_800BABB8(0, sp34, NULL, arg0->scale, &D_80800DEC_chburgerstand);
+            func_800BA994((unkStruct800BA198*)sp30, 0x2D, (s16)(s32)(arg0->rotation[1] - 50.0f), (s16)(s32)(arg0->scale * 10.0f), 0x3C, (s16)(s32)(arg0->rotation[1] + 50.0f), (s16)(s32)(arg0->scale * 20.0f));
+            func_800BA22C(sp30, 3);
+        }
+    }
+}
 
 void func_808006B4_chburgerstand(Actor* arg0)
 {
