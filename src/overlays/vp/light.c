@@ -70,9 +70,23 @@ void vplight_entrypoint_1(void* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/func_808004B0_vplight.s")
+void func_808004B0_vplight(s32 arg0, s32* arg1) {
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/func_80800518_vplight.s")
+    func_800C8800(arg0, sp1C);
+    arg1[0] = sp1C[0];
+    arg1[1] = sp1C[1];
+    arg1[2] = sp1C[2];
+}
+
+void func_80800518_vplight(s32 arg0, s32* arg1) {
+    f32 sp1C[3];
+
+    func_800C8898(arg0, sp1C);
+    arg1[0] = sp1C[0] * 256.0f;
+    arg1[1] = sp1C[1] * sp1C[1];
+    arg1[2] = sp1C[2] * 16384.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_3.s")
 
