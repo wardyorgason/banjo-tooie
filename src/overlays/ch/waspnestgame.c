@@ -11,6 +11,20 @@ typedef struct {
 
 Actor *func_80106790(Unk80132ED0 *);
 void func_8010DCB4(s32);
+void ml_vec3f_apply_scale(f32 vec[3], f32 scale);
+void func_800F1A88(f32 *, f32 *);
+void func_8010D600(f32 *);
+f32 func_80102D78(Actor *, f32 *);
+void func_80102BF8(Actor *, f32, f32, f32);
+void *actor_getAdditionalMem(Actor *, u32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+void func_80800AF8_chwaspnestgame(Actor *, f32 *, f32 *, s32);
+void func_808012C8_chwaspnestgame(s32 arg0);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ f32 unk30[1][3];
+} WaspMem;
 
 extern ActorData D_80801F80_chwaspnestgame;
 ActorData* chwaspnestgame_entrypoint_0()
@@ -40,7 +54,16 @@ ActorData* chwaspnestgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800C7C_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800D7C_chwaspnestgame.s")
+void func_80800D7C_chwaspnestgame(Actor *arg0, s32 arg1) {
+    WaspMem *mem;
+    f32 a[3];
+    f32 b[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(a, mem->unk30[arg1]);
+    ml_vec3f_copy(b, a);
+    func_80800AF8_chwaspnestgame(arg0, a, b, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800DE4_chwaspnestgame.s")
 
@@ -64,9 +87,20 @@ void func_8080129C_chwaspnestgame(Unk80132ED0 *arg0) {
 void func_808012C8_chwaspnestgame(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808012D0_chwaspnestgame.s")
+void func_808012D0_chwaspnestgame(Actor *arg0) {
+    f32 vec[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801324_chwaspnestgame.s")
+    func_8010D600(vec);
+    arg0->unk54 = func_80102D78(arg0, vec);
+    func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
+    func_808012C8_chwaspnestgame((s32)arg0);
+}
+
+void func_80801324_chwaspnestgame(f32 *arg0, f32 arg1, f32 arg2) {
+    if (arg1 != 0.0f) {
+        ml_vec3f_apply_scale(arg0, arg2 / arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801364_chwaspnestgame.s")
 
@@ -90,6 +124,12 @@ void func_808019D4_chwaspnestgame(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801B9C_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801CE4_chwaspnestgame.s")
+void func_80801CE4_chwaspnestgame(Actor *arg0) {
+    f32 rot[2];
+
+    func_800F1A88((f32 *)&arg0->actorData[4], rot);
+    arg0->rotation[0] = -rot[0];
+    arg0->rotation[1] = rot[1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801D28_chwaspnestgame.s")
