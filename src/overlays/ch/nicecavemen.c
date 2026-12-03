@@ -22,6 +22,36 @@ s32 _gcdialogcamera_entrypoint_0(s32, s32);
 void func_80801464_chnicecavemen(Actor *, s32, s32);
 s32 func_8010CB84(f32 *, u32);
 
+/* dl2 unit prototypes */
+s32 func_8010114C(Unk80132ED0 *, s32, s32);
+s32 actor_disableCollision(Actor *);
+void func_80101FDC(Actor *, u32);
+void func_800FC6B0(u32);
+void func_800FC660(s32);
+s32 _chfirefx_entrypoint_5(Actor *, s32, Unk80132ED0 *);
+void _chfirefx_entrypoint_2(Actor *, f32, f32, s32, s32);
+void func_80102FDC(Actor *, f32);
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+void _gcdialogcamera_entrypoint_4(f32 *);
+void _gcdialogcamera_entrypoint_5(f32 *);
+void _gcdialogcamera_entrypoint_8(void);
+void _subaddieitem_entrypoint_0(s32, u32, s32, s32);
+void _subaddieitem_entrypoint_2(s32);
+s32 _subaddiedialog_entrypoint_10(s32);
+void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
+void func_800C01A8(s16, s32);
+void func_800C0850(void);
+void func_80800AB8_chnicecavemen(Actor *, s32);
+s32 func_8080126C_chnicecavemen(Actor *);
+s32 func_80801580_chnicecavemen(Actor *);
+void func_80801428_chnicecavemen(Actor *);
+void func_80801508_chnicecavemen(Actor *, s32, s32);
+extern f32 D_808018D8_chnicecavemen[];
+extern u32 D_80801810_chnicecavemen[];
+extern u32 D_80801848_chnicecavemen[];
+extern u32 D_80801880_chnicecavemen[];
+extern u32 D_808018B8_chnicecavemen[];
+
 extern ActorData D_80801A5C_chnicecavemen;
 ActorData* chnicecavemen_entrypoint_0()
 {
@@ -89,7 +119,81 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800624_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080077C_chnicecavemen.s")
+void func_8080077C_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    void *mem;
+    s32 sp38;
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    s32 v;
+
+    switch (arg1) {
+    case 0x17D5:
+    case 0x1803:
+        if (arg2 > 0) {
+            mem = actor_getAdditionalMem(arg0, 0);
+            func_800FC660(0xE);
+            func_80800AB8_chnicecavemen(arg0, flag_getValue(arg0->actorData[4]) ? 6 : 5);
+            _subaddieitem_entrypoint_0((s32)mem, arg0->actorData[6], -1, 1);
+            _subaddieitem_entrypoint_2((s32)mem);
+        } else {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17D6, 0xF, arg0->position, 0xA2);
+        }
+        break;
+    case 0x17D7:
+        if (!func_80800BF8_chnicecavemen(arg0)) {
+            func_80801428_chnicecavemen(arg0);
+        }
+        func_80800AB8_chnicecavemen(arg0, flag_getValue(arg0->actorData[4]) ? 0xC : 9);
+        break;
+    case 0x17D8:
+        func_80801508_chnicecavemen(arg0, 1, 0x30);
+        collectable_spawnItem(0x2D, 1, NULL, 1, NULL);
+        break;
+    case 0x17FD:
+    case 0x1811:
+        func_80801428_chnicecavemen(arg0);
+        func_80800AB8_chnicecavemen(arg0, 0xC);
+        break;
+    default:
+        sp38 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801810_chnicecavemen, 7);
+        sp34 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801848_chnicecavemen, 7);
+        sp30 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80801880_chnicecavemen, 7);
+        sp2C = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_808018B8_chnicecavemen, 4);
+        if (_subaddiedialog_entrypoint_10(sp38) || _subaddiedialog_entrypoint_10(sp30)) {
+            if (func_80801580_chnicecavemen(arg0)) {
+                v = func_8080126C_chnicecavemen(arg0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, v, 0x4E, arg0->position, 0xA2);
+                break;
+            }
+            func_800C01A8(100, 0);
+            func_800C0850();
+            func_80801428_chnicecavemen(arg0);
+            func_80800AB8_chnicecavemen(arg0, flag_getValue(arg0->actorData[4]) ? 0xA : 1);
+            break;
+        }
+        if (_subaddiedialog_entrypoint_10(sp34)) {
+            func_80801428_chnicecavemen(arg0);
+            func_80800AB8_chnicecavemen(arg0, 9);
+            break;
+        }
+        if (_subaddiedialog_entrypoint_10(sp2C)) {
+            if (!func_80800BF8_chnicecavemen(arg0)) {
+                func_80801428_chnicecavemen(arg0);
+            }
+            func_80800AB8_chnicecavemen(arg0, 0xC);
+            break;
+        }
+        if (flag_getValue(arg0->actorData[4])) {
+            v = flag_getValue(arg0->actorData[5]) ? 0xC : 0xA;
+        } else {
+            v = flag_getValue(arg0->actorData[5]) ? 9 : 1;
+        }
+        func_80801428_chnicecavemen(arg0);
+        func_80800AB8_chnicecavemen(arg0, v);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800AB8_chnicecavemen.s")
 
@@ -182,7 +286,22 @@ void func_80801428_chnicecavemen(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801464_chnicecavemen.s")
+void func_80801464_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->actorData[0]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x13, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->actorData[0] = 2;
+        _gcdialogcamera_entrypoint_3(D_808018D8_chnicecavemen, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_80801508_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->actorData[0]) {
@@ -219,6 +338,40 @@ s32 func_80801580_chnicecavemen(Actor *arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801604_chnicecavemen.s")
+void func_80801604_chnicecavemen(Actor *arg0) {
+    switch ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) {
+    case 0x32:
+    case 0x33:
+        _chfirefx_entrypoint_2(arg0, 1.2f, 50.0f, 0xF, 0xD);
+        arg0->actorData[4] = ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) + 0x2F2;
+        break;
+    case 0x34:
+        _chfirefx_entrypoint_2(arg0, 1.5f, 100.0f, 0x14, 5);
+        arg0->actorData[4] = 0x326;
+        func_80102FDC(arg0, 1.0f);
+        break;
+    }
+    if (flag_getValue(arg0->actorData[4]) || _glcutDll_entrypoint_20()) {
+        actor_disableCollision(arg0);
+        func_80101FDC(arg0, 2);
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808016E8_chnicecavemen.s")
+#else
+// NONMATCHING: arg2 kept in a3 (move a3,a2 / move a2,a3) instead of its home slot sw/lw 32(sp)
+s32 func_808016E8_chnicecavemen(Actor *arg0, s32 arg1, Unk80132ED0 *arg2) {
+    if (arg1 == 0x40) {
+        if (arg2->unk18_16) {
+            func_8010114C(arg2, 0x92, 0);
+        }
+        actor_disableCollision(arg0);
+        func_80101FDC(arg0, 2);
+        flag_setValueTrue(arg0->actorData[4]);
+        func_800FC6B0(0xE);
+        return 1;
+    }
+    return _chfirefx_entrypoint_5(arg0, arg1, arg2);
+}
+#endif

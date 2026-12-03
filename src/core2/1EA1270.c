@@ -8,6 +8,22 @@ extern u8 _mlspline_entrypoint_6[];
 extern u8 _mlspline_entrypoint_7[];
 extern u8 _mlspline_entrypoint_8[];
 extern u8 _mlspline_entrypoint_10[];
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+} Unk800C7A68Loc;
+
+extern f32 _glintrosyncDll_entrypoint_5(void);
+extern f32 time_getDelta(void);
+extern f32 func_800C7E28(Unk800C7A68*);
+extern f32 func_800C7FD4(Unk800C7A68*, f32, f32);
+extern f32 D_80125920;
+extern f32 ml_max_f(f32, f32);
+extern f32 ml_min_f(f32, f32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+
 s32 func_800C7980(Unk800C7A68*);
 s32 func_800C79EC(Unk800C7A68*);
 f32 _mlspline_entrypoint_11(u8, s32*, f32, f32, s32);
@@ -95,13 +111,68 @@ f32 func_800C7B7C(Unk800C7A68* arg0, f32 arg1, f32 arg2, f32 arg3) {
     return _mlspline_entrypoint_13(arg0->unk2, &arg0->unk14, arg1, arg2, 0.0f, sp14);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7BCC.s")
+#else
+// NONMATCHING: temporary register numbering only (t6/t7/t8 vs t7/t8/t9)
+f32 func_800C7BCC(Unk800C7A68* arg0, f32* arg1) {
+    s32 w = (u8)((u8 *)arg0)[2];
+    f32 *p = &arg0->unk14;
+    s32 count;
+    f32 *last;
+
+    last = p + w * 3;
+    count = 0;
+    while (p != last) {
+        if (p[0] == arg1[0] && p[1] == arg1[1] && p[2] == arg1[2]) {
+            return (f32)count / (f32)(w - 1);
+        }
+        count++;
+        p += 3;
+    }
+    return -1.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7E28.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7FD4.s")
+#else
+// NONMATCHING: two spilled floats swapped stack slots (44/48 vs 52/44)
+f32 func_800C7FD4(Unk800C7A68* arg0, f32 arg1, f32 arg2) {
+    f32 delta;
+    f32 pad;
+    f32 r;
+    s32 idx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8070.s")
+    if (((Unk800C7A68Loc*)arg0)->unk4) {
+        delta = _glintrosyncDll_entrypoint_5();
+    } else {
+        delta = time_getDelta();
+    }
+    r = func_800C7E28(arg0);
+    idx = func_800C7980(arg0);
+    return _mlspline_entrypoint_13(arg0->unk2, &arg0->unk14, arg1, delta * arg2, r, idx);
+}
+#endif
+
+f32 func_800C8070(Unk800C7A68* arg0, f32 arg1, f32 arg2, s32* arg3) {
+    f32 ret;
+
+    ret = func_800C7FD4(arg0, arg1, arg2);
+    *arg3 = 0;
+    if (arg2 > 0.0f) {
+        if (ret < arg1) {
+            *arg3 = 1;
+        }
+    } else if (arg2 < 0.0f) {
+        if (arg1 < ret) {
+            *arg3 = 1;
+        }
+    }
+    return ret;
+}
 
 void func_800F1A88(f32*, f32*);
 f32 ml_normalizeAngle_f(f32);
@@ -116,7 +187,41 @@ void func_800C810C(Unk800C7A68* arg0, f32 arg1, f32* arg2, f32* arg3) {
     ml_vec3f_normalizeMagnitude(arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8198.s")
+#else
+// NONMATCHING: one extra saved register (s4) / frame 8 bytes bigger, and the
+// float registers for the sum-of-squares are assigned differently
+f32 func_800C8198(Unk800C7A68* arg0, f32* arg1, f32 arg2, f32 arg3, f32 arg4) {
+    s32 p[3];
+    f32 pos[3];
+    f32 u;
+    f32 i;
+    f32 best;
+    f32 ret;
+
+    ret = ml_max_f(0.0f, arg2);
+    u = ml_min_f(1.0f, arg3);
+    i = ret;
+    best = D_80125920;
+    while (1) {
+        func_800C7A68(arg0, i, p);
+        ml_getdiff_vec3f(pos, arg1, (f32 *)p);
+        if (pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2] < best) {
+            best = pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2];
+            ret = i;
+        }
+        if (i == u) {
+            break;
+        }
+        i += arg4;
+        if (i > u) {
+            i = u;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C82CC.s")
 
