@@ -186,7 +186,29 @@ void func_80802E80_chweldarboss(Actor* arg0)
     _sudeflect_entrypoint_1(sp24, 500.0f, -100.0f, 200.0f, 2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802F14_chweldarboss.s")
+#else
+// NONMATCHING: register allocation only (arg/limit in s1/s2/s3 swapped, same 56 instructions and branches)
+void func_80802F14_chweldarboss(Actor* arg0, s32 arg1)
+{
+    s32 i;
+
+    for (i = 0; i != 8; i++) {
+        if (func_800F6438(i) == 0) {
+            continue;
+        }
+        if (arg1 == 0) {
+            if (func_800F682C(i) != 0) {
+                if (func_800F6AA4(i) == 0) {
+                    continue;
+                }
+            }
+        }
+        func_800F4EC8(i, arg0->position, 600.0f, -100.0f, 300.0f);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802FE4_chweldarboss.s")
 
