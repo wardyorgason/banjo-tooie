@@ -1,6 +1,9 @@
 #include "gc/zoombox.h"
 
-void func_80800294_gczoombox(ZoomboxStruct*, s32);
+void func_80800294_gczoombox(ZoomboxStruct* arg0, s32 arg1);
+void func_80800228_gczoombox(ZoomboxStruct*);
+void func_80802BF4_gczoombox(ZoomboxStruct*);
+s32 gczoombox_entrypoint_7(ZoomboxStruct*, s32, s32*);
 
 void gczoombox_entrypoint_16(ZoomboxStruct*);
 
@@ -87,7 +90,25 @@ void func_80800358_gczoombox(ZoomboxStruct* arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808003D8_gczoombox.s")
 
+void gczoombox_entrypoint_17(ZoomboxStruct*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800470_gczoombox.s")
+#else
+// NONMATCHING: identical instruction sequence, only the scratch registers differ
+void func_80800470_gczoombox(ZoomboxStruct* arg0)
+{
+    *(u8*)((u8*)arg0 + 0x1E7) |= 4;
+    *(u8*)((u8*)arg0 + 0x1E5) |= 1;
+    arg0->unk171 = 5;
+    if (arg0->unk1E4_4)
+    {
+        func_80800358_gczoombox(arg0, 0.2f);
+    }
+    arg0->unk170 = 0;
+    gczoombox_entrypoint_17(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808004D0_gczoombox.s")
 
