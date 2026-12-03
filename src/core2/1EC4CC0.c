@@ -318,7 +318,22 @@ void func_800EBE74(s32 arg0, UnkEBE74* arg1, s32 arg2) {
 	func_800EBC0C(m, arg0, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBED4.s")
+s32 func_800EC854(void);
+
+Unk80132ED0* func_800EBED4(s32* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+	Unk80132ED0* p;
+
+	p = func_800EBD78();
+	bzero(p, 0x30);
+	p->unk12_1 = func_800EC854();
+	p->unk24_22 = arg2;
+	p->unk12_0 = arg3;
+	p->unk8 = (CallbackTable* (*)(void))func_800EBB50;
+	p->unk28_9 = 1;
+	func_800EBE74((s32)arg0, (UnkEBE74*)p, arg1);
+	return p;
+}
 
 void func_800EBF8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 	s32 sp1C[3];
