@@ -49,7 +49,20 @@ void func_808000E8_chwandglow(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_80800218_chwandglow.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/chwandglow_entrypoint_0.s")
+extern Actor* func_80108474(u32, f32*, s32);
+
+Unk80132ED0* chwandglow_entrypoint_0(s32 arg0, Unk80132ED0* arg1)
+{
+    Actor* a;
+    f32 sp18[3];
+
+    func_800F5A2C(arg0, 6, sp18);
+    a = func_80108474(0x164, sp18, 0);
+    a->unk6C_0 = arg0;
+    a->actorData[6] = (u32)arg1;
+    func_8080011C_chwandglow(a, 2);
+    return a->unk0;
+}
 
 void chwandglow_entrypoint_1()
 {
