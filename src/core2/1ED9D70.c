@@ -51,9 +51,39 @@ s32 func_80100480(s32 arg0, s32 arg1) {
 void func_8010052C(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100534.s")
+#else
+// NONMATCHING: the two addiu %lo instructions before the loop are scheduled in the other order
+void func_80100534(void) {
+    ImageAlloc* alloc;
+    s32 now;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_801005B8.s")
+    now = func_8001211C();
+    alloc = D_801243A0;
+    do {
+        if (alloc->unk8 != 0) {
+            if (now - alloc->unk4 >= 0x1F) {
+                heap_free(alloc->unk8);
+                alloc->unk8 = NULL;
+                alloc->unk2 = 0;
+                alloc->unk4 = 0;
+            }
+        }
+        alloc++;
+    } while (alloc != (ImageAlloc*)&D_801243DC);
+}
+#endif
+
+void func_801005B8(void) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        if (D_801243A0[i].unk8 != NULL) {
+            D_801243A0[i].unk8 = defrag(D_801243A0[i].unk8);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED9D70/func_80100610.s")
 
