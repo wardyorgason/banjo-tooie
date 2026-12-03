@@ -76,6 +76,22 @@ void _gczoombox_entrypoint_2(void *, s32);
 void func_800D6E54(s32);
 void func_800FFD10(s32);
 
+typedef struct {
+    /* 0x000 */ u8 pad0[0x120];
+    /* 0x120 */ void *unk120;
+    /* 0x124 */ void *unk124;
+    /* 0x128 */ s16 unk128;
+    /* 0x12A */ s16 unk12A;
+    /* 0x12C */ u8 pad12C[0x30];
+    /* 0x15C */ u32 pad15C_31 : 19;
+    /* 0x15C */ u32 unk15C_12 : 1;
+    /* 0x15C */ u32 pad15C_11 : 12;
+    /* 0x160 */ u8 pad160[6];
+    /* 0x166 */ s8 unk166;
+} Unk801288B0_D;
+
+#define D_801288B0_D ((Unk801288B0_D *)&D_801288B0)
+
 /* prototypes for this unit */
 void _gcdialogexec_entrypoint_1(s32 *);
 void _gcdialogexec_entrypoint_10(s32 *);
@@ -101,6 +117,7 @@ s32 func_800F6774(u32);
 s32 func_80015FA0(s32);
 s32 flag_getValue(s32);
 extern s32 D_8011A7D0;
+extern s8 D_8011A7C0[];
 extern u8 D_8012762C;
 extern void *D_801289DC;
 extern u8 D_80128A11;
@@ -190,7 +207,39 @@ void func_800C0284(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0308.s")
+void func_800C0308(void) {
+    s32 delta;
+
+    if (D_801288B0_D->unk15C_12) {
+        D_801288B0_D->unk166++;
+        delta = D_8011A7C0[D_801288B0_D->unk166];
+        if (D_801288B0_D->unk120 != NULL) {
+            D_801288B0_D->unk128 -= delta;
+            _gczoombox_entrypoint_38(D_801288B0_D->unk120, D_801288B0_D->unk128);
+        }
+        if (D_801288B0_D->unk124 != NULL) {
+            D_801288B0_D->unk12A += delta;
+            _gczoombox_entrypoint_38(D_801288B0_D->unk124, D_801288B0_D->unk12A);
+        }
+        if (D_801288B0_D->unk166 == 12) {
+            D_801288B0_A->unk15E_5 = 0;
+        }
+    } else {
+        D_801288B0_D->unk166--;
+        delta = D_8011A7C0[D_801288B0_D->unk166];
+        if (D_801288B0_D->unk120 != NULL) {
+            D_801288B0_D->unk128 += delta;
+            _gczoombox_entrypoint_38(D_801288B0_D->unk120, D_801288B0_D->unk128);
+        }
+        if (D_801288B0_D->unk124 != NULL) {
+            D_801288B0_D->unk12A -= delta;
+            _gczoombox_entrypoint_38(D_801288B0_D->unk124, D_801288B0_D->unk12A);
+        }
+        if (D_801288B0_D->unk166 == 0) {
+            D_801288B0_A->unk15E_5 = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0438.s")
 
