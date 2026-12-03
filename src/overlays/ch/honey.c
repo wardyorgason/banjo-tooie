@@ -44,6 +44,11 @@ void func_808000C4_chhoney(Actor *, s32);
 s32 _subaddiefind_entrypoint_6(void *, Actor **, s32);
 void func_800FFA88(Unk80132ED0 *);
 extern u8 D_80801020_chhoney[];
+s32 rand_percentChance(f32);
+f32 rand_fBounded(f32, f32);
+void ml_translateAngleDist_3D(f32 *, f32, f32, f32);
+s32 _subaddieskeleton_entrypoint_0(Actor *, s32, f32 *);
+void _fxtwinkle_entrypoint_0(f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
@@ -182,7 +187,37 @@ void func_80800688_chhoney(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800754_chhoney.s")
+#else
+// NONMATCHING: float constant relocation (.rodata vs R_80800FE8_chhoney) and one temp register
+void func_80800754_chhoney(Actor *arg0)
+{
+    f32 sp60[4];
+    s32 i;
+
+    switch (arg0->unk0->unk24_22)
+    {
+    case 0x55:
+        break;
+    case 0x22B:
+    case 0x22C:
+        if ((s32)(*(u32 *)((u8 *)arg0 + 0x7C) << 19) < 0)
+        {
+            for (i = 0; i < 4; i++)
+            {
+                if (rand_percentChance(0.03f))
+                {
+                    _subaddieskeleton_entrypoint_0(arg0, 1, sp60);
+                    ml_translateAngleDist_3D(sp60, rand_fBounded(0.0f, 360.0f), rand_fBounded(0.0f, 360.0f), 50.0f);
+                    _fxtwinkle_entrypoint_0(sp60);
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
 
 f32 ml_map_f(f32, f32, f32, f32, f32);
 void func_800C4B64(f32);
