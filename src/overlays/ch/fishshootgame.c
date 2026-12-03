@@ -51,7 +51,17 @@ void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
     func_800C4B64(arg1);
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801978_chfishshootgame);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800320_chfishshootgame.s")
+void func_80800320_chfishshootgame(Actor *arg0)
+{
+    void *mem;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(sp28, arg0->position);
+    sp28[1] -= 100.0f;
+    collectable_spawnItem(0x21, 1, arg0->position, 4, arg0->unk0);
+    _susubgame_entrypoint_6(arg0, (u8 *)mem + 0xB0, 0, 0x2090, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808003B0_chfishshootgame.s")
 
