@@ -50,4 +50,12 @@ void func_80801054_chbadjinjo(Actor *arg0, s16 *arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80801090_chbadjinjo.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80801118_chbadjinjo.s")
+void func_80801118_chbadjinjo(Actor *arg0)
+{
+    u8 a1 = arg0->unk5F;
+
+    if ((a1 != 0) && (func_800C3D78(a1) == 0)) {
+        func_800C2FDC(arg0->unk5F);
+        arg0->unk5F = 0;
+    }
+}
