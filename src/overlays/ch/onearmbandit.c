@@ -147,7 +147,19 @@ s32 func_80801008_chonearmbandit(Actor* arg0, s32 arg1, s32 arg2) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801040_chonearmbandit.s")
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern s32 func_801015D0(Actor*);
+extern void func_800DF47C(s32 (*)(Actor*), Actor*);
+extern s32 func_8010347C(Unk80132ED0*);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
+
+void func_80801040_chonearmbandit(Actor* arg0, s32 arg1) {
+    f32 sp2C[3];
+
+    ml_vec3f_assign_value(sp2C, arg0->unk50, arg0->unk54, 0.0f);
+    func_800DF47C(func_801015D0, arg0);
+    func_800DE448(arg0->position, sp2C, arg0->scale, NULL, func_8010347C(arg0->unk0));
+}
 
 extern s32 D_808013A4_chonearmbandit;
 extern s32 D_808013DC_chonearmbandit;
