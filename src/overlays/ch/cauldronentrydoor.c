@@ -139,7 +139,6 @@ void chcauldronentrydoor_entrypoint_0()
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cauldronentrydoor/func_80800398_chcauldronentrydoor.s")
-
 extern ActorData D_80800550_chcauldronentrydoor;
 ActorData* chcauldronentrydoor_entrypoint_1()
 {
