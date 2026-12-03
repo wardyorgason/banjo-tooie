@@ -45,7 +45,22 @@ void func_80800588_cheggproximity(Actor* arg0, u8* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808005EC_cheggproximity.s")
+void func_808005EC_cheggproximity(Actor* arg0, u8* arg1)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    if (*(s32*)(mem + 0xA4) != 0) {
+        return;
+    }
+    func_80800874_cheggproximity(arg0);
+    if (func_80800BF4_cheggproximity(arg0) != 0) {
+        return;
+    }
+    if (timer_reachedZero((f32*)(arg1 + 0x30)) != 0) {
+        func_80800718_cheggproximity(arg0, 5);
+    }
+}
 
 void func_80800650_cheggproximity(Actor* arg0, s32 arg1)
 {
