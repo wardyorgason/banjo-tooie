@@ -257,8 +257,6 @@ void chswitch_entrypoint_9(Actor* arg0)
     arg0->actorData[6] = 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/chswitch_entrypoint_10.s")
-
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/func_80800694_chswitch.s")
 #else
@@ -287,6 +285,8 @@ void func_80800694_chswitch(Actor* arg0)
     }
 }
 #endif
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/chswitch_entrypoint_10.s")
 
 s32 func_800CB854(s32*);
 void func_80102204(Actor*);
