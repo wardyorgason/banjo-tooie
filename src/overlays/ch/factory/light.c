@@ -75,7 +75,19 @@ void func_80800408_chfactorylight(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_8080057C_chfactorylight.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_808006B8_chfactorylight.s")
+void func_808006B8_chfactorylight(Actor* arg0, s32 arg1)
+{
+    ChFactoryLightMem* mem;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = arg0->unk70_10;
+    if ((state == 1) || (state == 3)) {
+        func_800DF5D8((s32)(mem->unk10 * arg0->unk54), (s32)(mem->unk14 * arg0->unk54), (s32)(mem->unk18 * arg0->unk54), 0xFF);
+    }
+    func_80101970(arg0);
+    func_80101808(arg0, func_801015D0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_80800778_chfactorylight.s")
 
