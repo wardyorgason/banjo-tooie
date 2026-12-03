@@ -35,6 +35,7 @@ void func_800DBB5C(void);
 void func_800BF8BC(s32);
 void func_800C0064(s32);
 void _gsworldDll_entrypoint_2(s16*, s32, s32, s32);
+void func_800EA3A0(void);
 
 typedef struct {
     s32 unk0;
@@ -46,8 +47,8 @@ extern Unk80132DD0 D_80132DD0[];
 
 typedef struct {
     f32 vec[3];
-    s32 unkC;
-    s32 unk10;
+    s32 pad0;
+    s32 pad1;
 } Unk80132DD8;
 
 extern Unk80132DD8 D_80132DD8[];
