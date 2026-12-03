@@ -1,14 +1,76 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800000_chmayafarmer.s")
+extern f32 D_8080124C_chmayafarmer[];
+extern void _gcdialogcamera_entrypoint_3(f32*, f32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern void _gcdialogcamera_entrypoint_5(f32*);
+extern void _gcdialogcamera_entrypoint_8(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808000B0_chmayafarmer.s")
+void func_80800000_chmayafarmer(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->unk6C_0) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 8, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->unk6C_0 = 2;
+        _gcdialogcamera_entrypoint_3(D_8080124C_chmayafarmer, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800138_chmayafarmer.s")
+void func_808000B0_chmayafarmer(Actor* arg0, s32 arg1, s32 arg2, Unk80132ED0* arg3)
+{
+    switch (arg0->unk6C_0) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 8, arg2);
+    case 2:
+        arg0->unk6C_0 = 1;
+    case 1:
+        _capod_entrypoint_6(arg3, arg1, arg2);
+        break;
+    }
+}
 
+extern void _capod_entrypoint_3(u32);
+
+void func_80800138_chmayafarmer(Actor* arg0)
+{
+    if (arg0->unk6C_0 != 0) {
+        _capod_entrypoint_3(0);
+        arg0->unk6C_0 = 0;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800180_chmayafarmer.s")
+#else
+// NONMATCHING: register choice and one spill slot differ; same loads/stores/call
+void func_80800180_chmayafarmer(Actor* arg0, u32 arg1, u32 arg2)
+{
+    u32 a2 = arg2 | 4;
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, a2, arg0->position, 0x2A);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808001CC_chmayafarmer.s")
+extern void func_80102424(Actor*, s32);
+extern void func_800FC660(s32);
+
+void func_808001CC_chmayafarmer(Actor* arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    if (arg0->unk70_10 == 4) {
+        func_800FC660(0x10);
+        func_80800180_chmayafarmer(arg0, 0xF07, 0xB);
+        arg0->unk58 = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800228_chmayafarmer.s")
 
@@ -18,14 +80,57 @@ void func_80800520_chmayafarmer(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800540_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_8080085C_chmayafarmer.s")
+extern s32 collectable_isSpawned(s32, s32);
+extern s32 _glcutDll_entrypoint_20();
+
+void func_8080085C_chmayafarmer(Actor* arg0)
+{
+    arg0->scale = 0.375f;
+    if (collectable_isSpawned(4, 1)) {
+        arg0->unk74_7 = 0;
+        func_808001CC_chmayafarmer(arg0, 5);
+    }
+    if (_glcutDll_entrypoint_20()) {
+        arg0->unk74_7 = 0;
+        func_808001CC_chmayafarmer(arg0, 5);
+        arg0->unk64_19 = 1;
+    }
+}
 
 extern ActorData D_80801278_chmayafarmer;
 ActorData* chmayafarmer_entrypoint_0()
 {
     return &D_80801278_chmayafarmer;
 }
+extern u32 D_80801230_chmayafarmer;
+extern void func_800EC398(Unk80132ED0*, f32*);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern void func_800EFCD8(f32[3], f32, f32);
+extern s32 func_8010114C(Unk80132ED0*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808008F8_chmayafarmer.s")
+#else
+// NONMATCHING: one stack slot is 32(sp) instead of 36(sp); all else identical
+s32 func_808008F8_chmayafarmer(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    f32 vec[3];
+    s32 ret;
+
+    if (arg1 == 0x40) {
+        func_800EC398(arg2, vec);
+        func_800EFCD8((f32*)&arg0->actorData[4], func_800F1DF4(vec, arg0->position), 25.0f);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801230_chmayafarmer);
+        func_80102424(arg0, 3);
+        actor_disableCollision(arg0);
+        func_8010114C(arg0->unk3C, arg1, (s32)arg2);
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808009A0_chmayafarmer.s")
 
@@ -33,13 +138,47 @@ ActorData* chmayafarmer_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800C58_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D18_chmayafarmer.s")
+extern f32* func_800CC63C(s32, s32);
+
+void func_80800D18_chmayafarmer(Actor* arg0)
+{
+    u32 f = *(u32*)((u8*)arg0 + 0x70);
+    ml_vec3f_copy((f32*)arg0->actorData, func_800CC63C((f >> 25) - 1, ((f << 22) >> 26) - 1));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D60_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80801040_chmayafarmer.s")
+extern s32 func_80102EC8(Actor*, f32*, f32*);
+extern s32 func_80102CF4(Actor*, f32);
+extern void func_80102B2C(Actor*, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808010DC_chmayafarmer.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80801040_chmayafarmer.s")
+#else
+// NONMATCHING: pointer temp kept in a3 where the original uses a2; same instructions otherwise
+void func_80801040_chmayafarmer(Actor* arg0)
+{
+    if (func_80102EC8(arg0, arg0->position, arg0->position) == 0) {
+        ((f32*)arg0->actorData)[4] = 0.0f;
+        ((f32*)arg0->actorData)[6] = 0.0f;
+    }
+    ml_vec3f_add(arg0->position, (f32*)&arg0->actorData[4]);
+    ((f32*)arg0->actorData)[5] -= 5.0f;
+    if (arg0->position[1] < arg0->unk58) {
+        arg0->position[1] = arg0->unk58;
+    }
+    if (func_80102CF4(arg0, 6.0f) == 0) {
+        func_80102B2C(arg0, 4.0f);
+    }
+}
+#endif
+
+extern u32 D_808012E8_chmayafarmer;
+
+void func_808010DC_chmayafarmer(Actor* arg0)
+{
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_808012E8_chmayafarmer);
+}
 
 extern ActorData D_808012FC_chmayafarmer;
 ActorData* chmayafarmer_entrypoint_1()
