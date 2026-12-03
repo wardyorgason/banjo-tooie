@@ -43,7 +43,20 @@ void func_80800058_chtimetable(Actor* arg0)
     func_80800000_chtimetable(arg0, 1, (f32*)((u8*)arg0 + 0x18));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_808000B0_chtimetable.s")
+s32 func_808000B0_chtimetable(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; i < 11; i++)
+    {
+        if (arg0 == D_80800730_chtimetable[i].unk0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_8080016C_chtimetable.s")
 
 void _glcutDll_entrypoint_22(u32 arg0);
