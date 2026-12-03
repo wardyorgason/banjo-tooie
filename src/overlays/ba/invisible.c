@@ -13,9 +13,14 @@ typedef struct BaInvisibleBlock {
     u8 pad2C[0x4];
 } BaInvisibleBlock; /* size 0x30 */
 
+typedef struct BaInvisibleBase {
+    u8 pad0[0x1C];
+    BaInvisibleBlock blk[2];
+} BaInvisibleBase;
+
 typedef struct BaInvisiblePlayerState {
     u8 pad0[0xA8];
-    BaInvisibleBlock* unkA8;
+    BaInvisibleBase* unkA8;
 } BaInvisiblePlayerState;
 
 void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2);
@@ -77,7 +82,35 @@ void bainvisible_entrypoint_5(PlayerState* self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_6.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_7.s")
+#else
+// NONMATCHING: extra b (with the li in its delay slot) instead of a straight li; addiu+swc1 vs swc1 48(...)
+void bainvisible_entrypoint_7(PlayerState* self, s32 arg1, f32 arg2, f32 arg3, f32 arg4)
+{
+    u8* base;
+    s32 ret;
+
+    ret = 0;
+    if (arg4 != 0.0f) {
+        ret = 1;
+    }
+    if (arg1 & 1) {
+        base = (u8*)((BaInvisiblePlayerState*)self)->unkA8;
+        *(u8*)(base + 0x38) = ret;
+        *(f32*)(base + 0x34) = arg4;
+        *(f32*)(base + 0x2C) = arg2;
+        *(f32*)(base + 0x30) = arg3;
+    }
+    if (arg1 & 2) {
+        base = (u8*)((BaInvisiblePlayerState*)self)->unkA8;
+        *(u8*)(base + 0x68) = ret;
+        *(f32*)(base + 0x64) = arg4;
+        *(f32*)(base + 0x5C) = arg2;
+        *(f32*)(base + 0x60) = arg3;
+    }
+}
+#endif
 
 void func_808007CC_bainvisible(PlayerState* self, void* arg1, f32 arg2, f32 arg3)
 {
