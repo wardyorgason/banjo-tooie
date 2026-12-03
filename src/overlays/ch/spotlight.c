@@ -4,8 +4,13 @@
 #include "core2/1EB5E70.h"
 #include "core2/1EDAEA0.h"
 #include "core2/1EDC070.h"
+#include "core2/1EA1DA0.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDFED0.h"
 
 void func_80102780(Actor*, f32*);
+
+extern f32 D_80800990_chspotlight[];
 
 extern ActorData D_808009B0_chspotlight;
 ActorData* chspotlight_entrypoint_0()
@@ -32,7 +37,25 @@ void func_80800518_chspotlight(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800600_chspotlight.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_808006B8_chspotlight.s")
+#else
+// NONMATCHING: only register numbers and the f32 temp's stack slot differ
+void func_808006B8_chspotlight(Actor *arg0)
+{
+    Unk80132ED0 *mem;
+    Actor *obj;
+    f32 sp1C[2];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk0 != NULL) {
+        obj = func_80106790(arg0->unk3C);
+        sp1C[0] = *(f32 *)((u8 *)obj + 0x28) * D_80800990_chspotlight[0];
+        sp1C[1] = *(f32 *)((u8 *)obj + 0x28) * D_80800990_chspotlight[1];
+        func_800C8D4C((s32)mem->unk0, sp1C);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800730_chspotlight.s")
 
