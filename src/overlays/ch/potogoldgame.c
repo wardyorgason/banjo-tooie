@@ -91,7 +91,18 @@ void func_808011DC_chpotogoldgame(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808016E8_chpotogoldgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801870_chpotogoldgame.s")
+extern s32 _chpotogoldgame_entrypoint_1;
+extern s32 func_800BEA88(s32);
+extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+
+void func_80801870_chpotogoldgame(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 temp;
+
+    arg1 = (arg3 & 1) << 4 | arg1;
+    temp = func_800BEA88(0);
+    _glid_entrypoint_0(temp, arg0 * 5 - arg2 + 5, &_chpotogoldgame_entrypoint_1, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_1.s")
 
