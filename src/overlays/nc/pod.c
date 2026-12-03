@@ -142,7 +142,36 @@ s32 ncpod_entrypoint_4(NcPod *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808002E8_ncpod.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_80800314_ncpod.s")
+s32 _ncpoducam_entrypoint_5(s32);
+s32 ncpod_entrypoint_17(s32, s32);
+s32 _gcdialogcamera_entrypoint_1(s32, s32, s32);
+
+s32 func_80800314_ncpod(NcPod *arg0, NcPod *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    s32 v;
+
+    switch (arg1->unk3C) {
+    case 0:
+        break;
+    case 1:
+        v = _ncpoducam_entrypoint_5(_ncpoducam_entrypoint_1(arg1->unk2));
+        if (arg2 == 0xB) {
+            if (v & 0x100) {
+                _glcutDll_entrypoint_17();
+            }
+            if (!(v & 0x20)) {
+                return ncpod_entrypoint_17((s32)arg0, 0);
+            }
+            return 3;
+        }
+        break;
+    case 6:
+        return _gcdialogcamera_entrypoint_1(arg2, arg3, arg4);
+    case 0xB:
+        break;
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_5.s")
 
