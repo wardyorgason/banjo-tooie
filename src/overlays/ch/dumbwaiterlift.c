@@ -60,7 +60,30 @@ void func_8080035C_chdumbwaiterlift(Actor* arg0, GraphicsBuffers* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808008B4_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_8080094C_chdumbwaiterlift.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 unk6;
+    u8 unk7;
+} ChDumbwaiterLiftEntry;
+
+extern ChDumbwaiterLiftEntry D_80800BC0_chdumbwaiterlift[5];
+
+s32 func_8080094C_chdumbwaiterlift(void)
+{
+    ChDumbwaiterLiftEntry* entry = D_80800BC0_chdumbwaiterlift;
+    s32 i;
+
+    i = 0;
+    for (i = 0; i < 5; i++, entry++) {
+        if (flag_getValue(entry->unk4) != 0) {
+            flag_setValueFalse(entry->unk4);
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808009B8_chdumbwaiterlift.s")
 
