@@ -75,9 +75,13 @@ s32 gcnewoption_entrypoint_17(OptionState* arg0, s32 arg1) {
 	return (u32)(&arg0->unkB0)[arg1] < 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_18.s")
+s32 gcnewoption_entrypoint_18(OptionState* arg0, s32 arg1) {
+	return (&arg0->unkB0)[arg1] == 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_19.s")
+s32 gcnewoption_entrypoint_19(OptionState* arg0, s32 arg1) {
+	return (&arg0->unkB0)[arg1] == -1;
+}
 
 s32 gcnewoption_entrypoint_20(OptionState* arg0, s32 arg1) {
 	return *(s16*)((u8*)arg0 + 0xB0 + arg1 * 2);
