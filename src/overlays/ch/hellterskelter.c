@@ -1,6 +1,9 @@
 #include "ch/hellterskelter.h"
 #include "core2/1E93440.h"
 #include "core2/1EB5980.h"
+#include "gc/cubesearch.h"
+#include "core2/1EC8070.h"
+#include "core2/1EE1510.h"
 
 extern ActorData D_808007C8_chhellterskelter;
 ActorData* chhellterskelter_entrypoint_0()
@@ -17,7 +20,20 @@ ActorData* chhellterskelter_entrypoint_2()
 {
     return &D_80800858_chhellterskelter;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800024_chhellterskelter.s")
+void func_80800024_chhellterskelter(Actor *arg0)
+{
+    Prop *sp24;
+    Prop *sp20;
+
+    sp24 = _gccubesearch_entrypoint_0(0x154, arg0);
+    sp20 = _gccubesearch_entrypoint_0(0x320, arg0);
+    ml_vec3s_to_vec3f((f32 *)((u8 *)arg0 + 0x18), sp24);
+    ml_vec3s_to_vec3f((f32 *)((u8 *)arg0 + 0x28), sp20);
+    if (flag_getValue(FLAG3_A4B_UNK)) {
+        arg0->unk64_20 = 0;
+        func_80108B04(arg0, 0x210);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_808000A8_chhellterskelter.s")
 
