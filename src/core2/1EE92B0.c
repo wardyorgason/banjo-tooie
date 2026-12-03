@@ -51,8 +51,68 @@ void func_801151C4(s32);
 s32 func_80115324(s32, Struct1EE92B0 *);
 void _ncfixposrot_entrypoint_6(s32, Struct1EE92B0 *);
 void _ncpod_entrypoint_14(s16, Struct1EE92B0 *);
+s32 _ncfixposrot_entrypoint_0(void);
+void _ncfixposrot_entrypoint_1(s32);
+s32 _ncpod_entrypoint_0(s32);
+void _ncpod_entrypoint_1(s32);
+void func_80110B68(PlayerState *, s32);
+void func_8010FD08();
+void func_8010FE14(Struct1EE92B0 *, s32 *, s32 *);
+void func_801108A0(PlayerState *);
+void func_80110928(PlayerState *);
+void func_80110970(PlayerState *, f32);
+void func_80110A24(PlayerState *, f32 *, f32 *);
+void func_800CA5B8(f32 *, f32 *);
+void func_800CA668(f32 *, f32 *);
+void func_800CAF34(f32 *);
+s32 _ncstart_entrypoint_0(s32, f32 *, f32 *);
+extern f32 D_80137320[];
+extern f32 D_80137330[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE92B0/func_8010F9C0.s")
+void func_8010F9C0(Struct1EE92B0 *arg0, s32 arg1) {
+    s32 v1;
+
+    if (arg1 == arg0->unk16) {
+        return;
+    }
+    v1 = arg0->unk16;
+    switch (v1) {
+        case 3:
+            _ncfixposrot_entrypoint_1(arg0->unk8);
+            arg0->unk8 = 0;
+            break;
+        case 8:
+            _ncpod_entrypoint_1(arg0->unk14);
+            arg0->unk14 = 0;
+            break;
+        case 2:
+            if (arg0->unk4) {
+                func_80110B68(arg0->unk4, 0);
+            }
+            break;
+        case 1:
+            break;
+    }
+    arg0->unk16 = arg1;
+    if (arg1 == 1) {
+        return;
+    }
+    switch (arg1) {
+        case 3:
+            arg0->unk8 = _ncfixposrot_entrypoint_0();
+            break;
+        case 2:
+            if (arg0->unk4) {
+                func_80110B68(arg0->unk4, 1);
+            } else {
+                arg0->unk4 = func_80110424(arg0, arg0->unk1C);
+            }
+            break;
+        case 8:
+            arg0->unk14 = _ncpod_entrypoint_0(arg0->unk1C);
+            break;
+    }
+}
 
 s32 func_8010FAE4(s32 arg0) {
     return ((Struct1EE92B0 *)arg0)->unk16;
@@ -172,7 +232,46 @@ void func_8010FE14(Struct1EE92B0 *arg0, s32 *arg1, s32 *arg2) {
     func_800CA628((f32 *)arg0->unk0, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE92B0/func_8010FE34.s")
+#define s ((Struct1EE92B0 *)arg0)
+void func_8010FE34(s32 arg0, s32 arg1) {
+    s32 v;
+
+    v = s->unk20;
+    if (v) {
+        s->unk20 = 0;
+        if (s->unk16 == 2) {
+            switch (v) {
+                case 0x28:
+                    func_8010FE14(s, (s32 *)s->unk24, (s32 *)s->unk30);
+                    func_801108A0(s->unk4);
+                    break;
+                case 0x29:
+                    func_80110970(s->unk4, s->unk3C);
+                    break;
+            }
+            func_8010FD08(arg0);
+            return;
+        }
+    }
+    if (_ncstart_entrypoint_0(arg1, D_80137320, D_80137330) == 0) {
+        if (s->unk16 == 2) {
+            func_80110928(s->unk4);
+        }
+        func_8010FD08(arg0);
+        return;
+    }
+    if (s->unk16 == 2) {
+        func_80110A24(s->unk4, D_80137330, D_80137320);
+    }
+    func_800CA5B8((f32 *)s->unk0, D_80137320);
+    func_800CA668((f32 *)s->unk0, D_80137330);
+    func_800CAF34((f32 *)s->unk0);
+    if (s->unk16 == 2) {
+        func_801108A0(s->unk4);
+        func_8010FD08(arg0);
+    }
+}
+#undef s
 
 s32 func_8010FF80(s32* arg0) {
     return *arg0;
