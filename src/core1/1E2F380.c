@@ -1,6 +1,14 @@
 #include "core1/1E2F380.h"
 
 extern u8 D_8007AEE8[];
+extern s32 D_8007AEA0[];
+extern s32 D_8007AEB8[];
+
+void* func_80017810(s32);
+s32 func_80017778(s32);
+s32 func_800260B0(void*, s32, s32*);
+void func_80026330(void*, s32, s32*);
+void func_80017EC0(s32);
 
 void func_80017850(s32 arg0) {
     D_8007AEE8[arg0] = 1;
@@ -12,19 +20,142 @@ void func_80017850(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017D74.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017EC0.s")
+#else
+// NONMATCHING: register allocation, stack slots (frame 0x38 vs 0x28) and branch-likely only
+void func_80017EC0(s32 arg0)
+{
+    void* sp24;
+    s32* state;
+    s32 res;
+    s32 val;
+    s32 limit;
+    s32 x;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017FC0.s")
+    sp24 = func_80017810(arg0);
+    if (sp24 != NULL && ((s32*)sp24)[6] != 0) {
+        state = &D_8007AEB8[arg0];
+        if (*state != 0 && func_80017778(arg0) == 0) {
+            val = func_800260B0(sp24, arg0 * 4, state);
+            limit = D_8007AEA0[arg0];
+            if (val == limit) {
+                *state = 0;
+                return;
+            }
+            res = *state;
+            x = res + val;
+            if (x < limit) {
+                if (limit < x) {
+                    res = limit;
+                } else {
+                    res = x;
+                }
+            } else {
+                x = val - res;
+                res = limit;
+                if (limit < x) {
+                    if (x < limit) {
+                        res = limit;
+                    } else {
+                        res = x;
+                    }
+                } else {
+                    *state = 0;
+                }
+            }
+            func_80026330(sp24, res, state);
+        }
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018028.s")
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 pad8[0x4];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ u8 pad14[0x8];
+    /* 0x1C */ OSPfs unk1C;
+} MotorEntry;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018090.s")
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 pad4[0x8];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ u8 pad14[0x70];
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ u8 pad88[0x8];
+    /* 0x90 */ f32 unk90;
+    /* 0x94 */ f32 unk94;
+    /* 0x98 */ u8 pad98[0x70];
+} MotorPair;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018108.s")
+extern MotorEntry D_8007B2D0[];
+extern u8 D_8007B4E0[];
+extern OSMesgQueue* D_8007AF0C;
+void func_80016934(s32);
+u8 func_80016800(s32);
+void func_800187B4(s32, f32, f32, f32);
+f32 time_getDelta(void);
+
+void func_80017FC0(s32 arg0)
+{
+    MotorEntry* e;
+
+    e = &D_8007B2D0[arg0];
+    if (e->unk4 != 0) {
+        func_80016934(4);
+        e->unk4 = (u32)__osMotorAccess(&e->unk1C, 1) < 1;
+        func_80016934(0);
+    }
+}
+
+void func_80018028(s32 arg0)
+{
+    MotorEntry* e;
+
+    e = &D_8007B2D0[arg0];
+    if (e->unk4 != 0) {
+        func_80016934(4);
+        e->unk4 = (u32)__osMotorAccess(&e->unk1C, 0) < 1;
+        func_80016934(0);
+    }
+}
+
+void func_80018090(s32 arg0)
+{
+    MotorEntry* e;
+
+    e = &D_8007B2D0[arg0];
+    if (e->unk4 == 0) {
+        func_80016934(4);
+        e->unk4 = (u32)osMotorInit(D_8007AF0C, &e->unk1C, arg0) < 1;
+        func_80016934(0);
+    }
+}
+
+void func_80018108(s32 arg0)
+{
+    MotorEntry* e;
+
+    if (func_80016800(arg0) == 0) {
+        return;
+    }
+    func_80016934(4);
+    e = &D_8007B2D0[arg0];
+    e->unk0 = (u32)osMotorInit(D_8007AF0C, &e->unk1C, arg0) < 1;
+    func_80016934(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_8001817C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800183D4.s")
+void func_800183D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    func_800187B4(arg0, (f32)arg1 / 524288.0f, (f32)arg2 / 524288.0f, (f32)arg3 / 524288.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018444.s")
 
@@ -33,7 +164,35 @@ void func_80017850(s32 arg0) {
 void func_8001862C(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018634.s")
+#else
+// NONMATCHING: register allocation (s1/s2 swap) and instruction order only
+void func_80018634(void)
+{
+    s32 i;
+    MotorEntry* e;
+    s32 j;
+    s32 r;
+
+    for (i = 0; i < 4; i++) {
+        e = &D_8007B2D0[i];
+        if (e->unk4 != 0) {
+            j = 0;
+            func_80016934(4);
+            e->unk4 = (u32)osMotorInit(D_8007AF0C, &e->unk1C, i) < 1;
+            if (e->unk4 != 0) {
+                do {
+                    r = (u32)__osMotorAccess(&e->unk1C, 0) < 1;
+                    e->unk4 = r;
+                    j++;
+                } while (j < 3 && r != 0);
+            }
+            func_80016934(0);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018704.s")
 
