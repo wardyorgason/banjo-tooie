@@ -24,7 +24,24 @@ ActorData* chseaweedbaddy_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800710_chseaweedbaddy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_808007E4_chseaweedbaddy.s")
+typedef struct {
+    u8 pad0[0x72];
+    u16 unk72;
+    u8 pad74[4];
+    u32 pad78 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} SeaweedActor;
+
+extern void func_80800710_chseaweedbaddy(Actor*, s32);
+void func_808007E4_chseaweedbaddy(Actor* arg0, s32 arg1)
+{
+    SeaweedActor* a = (SeaweedActor*)arg0;
+
+    if (!a->unk78_2 && ((u32)a->unk72 >> 10) != 4) {
+        func_80800710_chseaweedbaddy(arg0, 4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_8080082C_chseaweedbaddy.s")
 
