@@ -16,7 +16,25 @@
 
 void func_8008F9C4(s32, f32);
 
+void func_80801494_chlakemonster(Actor* arg0, s32 arg1);
+void func_80801790_chlakemonster(Actor* arg0, s32 arg1);
+s32 func_80801E60_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
+s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
+void func_80801EA8_chlakemonster(Actor* arg0);
+void func_80800724_chlakemonster(Actor* arg0);
+s32 func_80800838_chlakemonster(Actor* arg0);
+s32 func_808016B0_chlakemonster();
+s32 func_800B2768(s32 arg0);
+s32 func_800AE0E8(s16 arg0);
+s32 func_800AE080(s16 arg0);
+void _dbmorph_entrypoint_4(s32, unkStruct80103CB8*, s32, s32, s32);
+unkStruct80103CB8* func_80103CB8(Actor*, s32);
+
 extern s32 D_80802044_chlakemonster;
+extern s32 D_80802030_chlakemonster;
+extern s32 D_8080229C_chlakemonster;
+extern s32 D_80802174_chlakemonster[][2];
+extern s32 D_80802178_chlakemonster[][2];
 
 void func_80800000_chlakemonster(Actor* arg0)
 {
@@ -45,13 +63,74 @@ void func_80800064_chlakemonster(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800404_chlakemonster.s")
 
+void func_80800090_chlakemonster(Actor*, f32*, f32*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_8080064C_chlakemonster.s")
+#else
+// NONMATCHING: stack slots differ (idx at 56 vs 32; vectors at 32/44 vs 48/36) and addu operand order
+void func_8080064C_chlakemonster(Actor* arg0)
+{
+    u8* mem;
+    s32 idx;
+    f32 sp24[3];
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = rand_iBounded(4, 7);
+    func_800DBEFC(arg0->unk0->unk4, D_80802174_chlakemonster[idx][0], sp30);
+    func_800DBEFC(arg0->unk0->unk4, D_80802178_chlakemonster[idx][0], sp24);
+    if (mem[0x3F] != 0)
+    {
+        ml_vec3f_add(sp30, (f32*)(mem + 0xC));
+        ml_vec3f_add(sp24, (f32*)(mem + 0xC));
+    }
+    func_80800090_chlakemonster(arg0, sp30, sp24, rand_iBounded(1, 3) + mem[0x3E]);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800724_chlakemonster.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800838_chlakemonster.s")
+#else
+// NONMATCHING: only temporary register names differ (v1/t6/t7/t8 here, v0/t7/t8/t9 original)
+void func_80800838_chlakemonster(Actor* arg0)
+{
+    s32 a;
+    s32 b;
+    unkStruct80103CB8* c;
+    s32 d;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808008E8_chlakemonster.s")
+    a = func_801039E4(arg0->unk0);
+    b = func_800B2768(a);
+    c = func_80103CB8(arg0, a);
+    d = func_800B2840(a);
+    func_80800724_chlakemonster(arg0);
+    func_801015D0(arg0);
+    *(u8*)((u8*)c + 0x17) |= 1;
+    if (func_800AE0E8(arg0->unk0->unk10) != 0)
+    {
+        _dbmorph_entrypoint_4(b, c, d, 1, func_800AE080(arg0->unk0->unk10));
+    }
+}
+#endif
+
+void func_808008E8_chlakemonster(Actor* arg0)
+{
+    f32* temp_v0;
+
+    temp_v0 = actor_getAdditionalMem(arg0, 0);
+    if (temp_v0[9] <= 0.0f)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_80802030_chlakemonster);
+        temp_v0[9] = 2.5f;
+    }
+    else
+    {
+        temp_v0[9] -= time_getDelta();
+    }
+}
 
 void func_80800968_chlakemonster(Actor* arg0)
 {
@@ -109,9 +188,40 @@ ActorData* chlakemonster_entrypoint_0()
 {
     return &D_80802204_chlakemonster;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801790_chlakemonster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801834_chlakemonster.s")
+void func_80801790_chlakemonster(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)
+    {
+    case 1:
+        arg0->position[1] = -1000.0f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x7E) &= ~0x40;
+        arg0->position[1] = 0.0f;
+        break;
+    case 2:
+        _capod_entrypoint_13(arg0->unk0, NULL, 0, 0x10);
+        *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+        arg0->unk50 = 50.0f;
+        break;
+    }
+}
+
+void func_80801834_chlakemonster(Actor* arg0)
+{
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+    ml_vec3f_assign_value(arg0->position, 0.0f, 0.0f, 0.0f);
+    if (flag_getValue(0x187) != 0)
+    {
+        func_80801790_chlakemonster(arg0, 3);
+    }
+    else
+    {
+        func_80801790_chlakemonster(arg0, 1);
+    }
+}
 
 void func_808018AC_chlakemonster(s32 arg0) 
 {
@@ -123,7 +233,21 @@ void chlakemonster_entrypoint_1(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/chlakemonster_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/chlakemonster_entrypoint_3.s")
+#else
+// NONMATCHING: arg0/arg1 swap between a1 and v1; a1 reload ordered before a0
+void chlakemonster_entrypoint_3(f32* arg0, f32* arg1, s32 arg2, s32 arg3)
+{
+    s32 s;
+
+    s = func_800B53A4(3);
+    arg0[1] += 200.0f;
+    arg1[1] += 200.0f;
+    func_800BABB8(s, arg0, NULL, 1.0f, &D_8080229C_chlakemonster);
+    func_800BA1D0(s, arg0, arg1, 3);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801A60_chlakemonster.s")
 
