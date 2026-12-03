@@ -120,6 +120,16 @@ void func_80802670_bsfirstp(PlayerState*, s32*);
 void _baeggsetup_entrypoint_7(PlayerState*, void*);
 void _bsfirstp_entrypoint_10();
 
+/* ds2 unit prototypes */
+f32 func_800F2108(f32);
+void func_800C5148(s32, f32);
+void func_80807F5C_bsfirstp(PlayerState*);
+void func_80807D70_bsfirstp(PlayerState*);
+void bsfirstp_entrypoint_26(PlayerState*);
+void func_80809740_bsfirstp(PlayerState*);
+f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
+extern f32 D_8080A660_bsfirstp[][5];
+
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
 	BsFirstP* temp_a0;
@@ -483,9 +493,32 @@ void func_80801668_bsfirstp(PlayerState* arg0, f32 arg1)
     *(f32*)((u8*)temp + 0x98) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808016A0_bsfirstp.s")
+void func_808016A0_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 a = *(f32*)((u8*)temp + 0x98);
+    f32 b = *(f32*)((u8*)temp + 0x9C);
+    f32 d;
+    f32 t;
+    f32 v;
 
-extern void func_800C5148(s32, f32);
+    if (a != b) {
+        d = a - b;
+        t = func_800F2108(d);
+        a = mlAbsF(d);
+        v = a * 0.5f;
+        if (v < 0.5f) {
+            if (a > 0.5f) {
+                v = 0.5f;
+            } else {
+                v = a;
+            }
+        }
+        b += v * t;
+        *(f32*)((u8*)temp + 0x9C) = b;
+        func_800C5148(func_800A4C68(self), b);
+    }
+}
 
 void func_8080175C_bsfirstp(PlayerState* self)
 {
@@ -1474,7 +1507,26 @@ void func_80804A3C_bsfirstp(PlayerState* self)
     func_80101238(0x77, self->unk184);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804A64_bsfirstp.s")
+void func_80804A64_bsfirstp(PlayerState* self)
+{
+    s32 v = 1;
+
+    if (func_8009E6EC(self) == 0x62) {
+        if (func_800A3404(self) == 0) {
+            func_80807EEC_bsfirstp(self);
+            if (bs_getCurrentState(self) == 0xC8) {
+                func_80800888_bsfirstp(self, 1);
+            } else {
+                func_80800888_bsfirstp(self, 0);
+            }
+            v = 2;
+        }
+    } else {
+        bsfirstp_entrypoint_26(self);
+        return;
+    }
+    func_8009E830(self, v);
+}
 
 void func_80804B10_bsfirstp(PlayerState* self)
 {
@@ -1530,7 +1582,18 @@ s32 bsfirstp_entrypoint_20(s32 arg0)
     return D_8080B510_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804E1C_bsfirstp.s")
+void func_80804E1C_bsfirstp(PlayerState* self)
+{
+    if (func_800A3404(self) != 0 || _glcutDll_entrypoint_1() != 0) {
+        func_80807BB8_bsfirstp(self);
+        func_80807F5C_bsfirstp(self);
+    } else {
+        func_80807BB8_bsfirstp(self);
+        func_80807DD4_bsfirstp(self);
+        baanim_playForDuration_loopStartingAt(self, 0x30D, 2.0f, 0.5036f);
+        func_808002CC_bsfirstp(self, 0x311, 2.0f, 0.5036f);
+    }
+}
 
 void func_80804EB4_bsfirstp(PlayerState* self)
 {
@@ -1639,7 +1702,25 @@ s32 bsfirstp_entrypoint_24(s32 arg0)
     return D_8080B550_bsfirstp[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_25.s")
+#else
+// NONMATCHING: 0.75f loads from .rodata instead of late_rodata R_8080A46C (earlier float users still pragma'd); two stack slots 4 bytes high
+void bsfirstp_entrypoint_25(PlayerState* self, f32 arg1)
+{
+    f32 one = 1.0f;
+    f32 v;
+    f32 d;
+
+    v = mlAbsF(arg1) * 0.0033333334f;
+    if (v > one) {
+        v = one;
+    }
+    d = (0.75f - one) * v + one;
+    anctrl_setDuration(baanim_getAnimCtrlPtr(self), d);
+    anctrl_setDuration(func_8008D04C(self), d);
+}
+#endif
 
 void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
 {
@@ -1658,7 +1739,29 @@ void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808057C8_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808058F0_bsfirstp.s")
+#else
+// NONMATCHING: frame 8 bytes small and both spill slots 8 low (stack slots/order only)
+void func_808058F0_bsfirstp(PlayerState* self)
+{
+    s32 state = 0;
+    s32 v = 1;
+
+    if (func_8009E6EC(self) == 0x83) {
+        v = 2;
+        state = 0xCA;
+        func_8009BDAC(self, 1.5f);
+        func_80807D70_bsfirstp(self);
+        func_80801A5C_bsfirstp(self);
+        func_8009337C(self, 0);
+        func_800936E8(self, 1);
+        func_80093370(self, 1);
+    }
+    func_8009E830(self, v);
+    bs_setState(self, state);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_26.s")
 
@@ -1832,7 +1935,28 @@ f32 func_808069BC_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069FC_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806AD0_bsfirstp.s")
+#else
+// NONMATCHING: frame 8 bytes small (all slots 8 low); 0.033333335f from .rodata not R_8080A55C
+f32 func_80806AD0_bsfirstp(PlayerState* self, f32 arg1, f32 arg2)
+{
+    BsFirstP* temp = self->firstp;
+    f32* p = (f32*)((u8*)temp + 0x210);
+    f32 d = func_800D9004() - 0.033333335f;
+    f32 sp34;
+    f32 sp30;
+
+    sp34 = func_808057C8_bsfirstp(p, arg1, *(s32*)((u8*)temp + 0x1F0), 0.033333335f, arg2);
+    if (d != 0.0f) {
+        sp30 = func_808057C8_bsfirstp(p, arg1, *(s32*)((u8*)temp + 0x1F0), d, arg2);
+    } else {
+        sp30 = 0.0f;
+    }
+    func_808052A4_bsfirstp(&sp30, (f32*)((u8*)temp + 0x214));
+    return sp34 + sp30;
+}
+#endif
 
 void bsfirstp_entrypoint_28(PlayerState* self, PlayerState* arg1)
 {
