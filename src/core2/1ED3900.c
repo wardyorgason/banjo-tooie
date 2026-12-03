@@ -10,7 +10,7 @@ s32 func_800FA818(s32, s32);
 s32 func_800FA8E8(s32, s32);
 s32 func_800FA934(s32, s32);
 void func_800FA9B4(s32, u32);
-void func_800FAAB4(s32,s32);
+s32 func_800FAAB4(s32, s32);
 
 typedef struct {
     s16 unk0;
@@ -210,4 +210,22 @@ void func_800FAA74(s32 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FAAB4.s")
+void _scinfobar_entrypoint_6(s32, s32);
+
+s32 func_800FAAB4(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    if (slot->unk18 == 0) {
+        return 0;
+    }
+    slot->unkE = arg1;
+    func_800FA240(arg0, 1);
+    if (!_scinfobar_entrypoint_7(slot->unk18, arg1)) {
+        return 0;
+    }
+    slot->unk14 = 2.0f;
+    _scinfobar_entrypoint_6(slot->unk18, 0);
+    slot->unk11 = 1;
+    return 1;
+}
