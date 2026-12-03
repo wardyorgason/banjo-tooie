@@ -143,7 +143,41 @@ f32 func_80800360_chbanjoctrl(f32 arg0)
     return arg0;
 }
 
+extern u8 D_808012B8_chbanjoctrl[];
+s32 func_8010CB0C(void*, s32, s32, s32);
+s32 character_isStable(s32);
+s32 func_800F6478(s32);
+f32 func_8010CD28(ChBanjoCtrl*);
+void func_800EFCD8(f32*, f32, f32);
+s32 func_800F7D90(s32, s32, f32*, s32);
+void func_80800544_chbanjoctrl(ChBanjoCtrl* arg0);
+void _chhotwaterpoolbits_entrypoint_5(ChBanjoCtrl* arg0, f32 arg1);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808003F8_chbanjoctrl.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38 (stack slots 8 higher), code otherwise identical
+void func_808003F8_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 idx;
+    f32 sp28[3];
+
+    if (arg0->unk1C <= arg0->unk8 && func_8010CB0C(D_808012B8_chbanjoctrl, 0xC1C, -0x8C, -0xFA)) {
+        idx = character_getActiveIndex();
+        if (character_isStable(idx) && func_800F6478(idx)) {
+            func_800EFCD8(sp28, func_80800360_chbanjoctrl(func_8010CD28(arg0)), 3100.0f);
+            sp28[1] = 0.0f;
+            if (func_800F7D90(character_getActiveIndex(), 0x52, sp28, 1) == 2) {
+                if (((Actor*)arg0)->unk64_20) {
+                    func_80800544_chbanjoctrl(arg0);
+                } else {
+                    _chhotwaterpoolbits_entrypoint_5(arg0, 1.0f);
+                }
+            }
+        }
+    }
+}
+#endif
 
 void _chhotwaterpoolbits_entrypoint_5(ChBanjoCtrl* arg0, f32 arg1);
 s32 func_800F7B9C(s32 arg0, u32 arg1);
