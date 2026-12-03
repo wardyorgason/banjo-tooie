@@ -111,7 +111,24 @@ s32 sucoaster_entrypoint_9(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_11.s")
 
+s32 _subaddierouteDll_entrypoint_4(Actor *);
+s32 _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_12.s")
+#else
+// NONMATCHING: temp register numbers only
+s32 sucoaster_entrypoint_12(Actor *arg0)
+{
+    void *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(s8 *)((u8 *)mem + 0x19) >= 0 && !_subaddierouteDll_entrypoint_4(arg0)) {
+        return 0;
+    }
+    return _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->rotation[1],
+                                          (f32)*(s16 *)((u8 *)mem + 0x10), 0x102);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808015F8_sucoaster.s")
 
