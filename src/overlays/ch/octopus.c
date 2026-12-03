@@ -1,4 +1,8 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "su/expression.h"
+
+void func_808007E4_choctopus();
 
 extern ActorData D_808008F4_choctopus;
 ActorData* choctopus_entrypoint_0()
@@ -30,4 +34,9 @@ ActorData* choctopus_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800790_choctopus.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_808007E4_choctopus.s")
+void func_808007E4_choctopus(Actor* arg0)
+{
+    if (actor_getAdditionalMem(arg0, 1)) {
+        _suexpression_entrypoint_8(arg0, 1);
+    }
+}
