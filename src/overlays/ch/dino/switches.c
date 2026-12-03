@@ -85,4 +85,22 @@ void func_80800A48_chdinoswitches(Actor* arg0)
     func_80103140(arg0, D_80800B2C_chdinoswitches[idx].unk0, *(u16*)((u8*)arg0->unk0 + 0x16));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800A88_chdinoswitches.s")
+s32 _glcutDll_entrypoint_19(u32);
+void _glcutDll_entrypoint_17();
+s32 _chdoor_entrypoint_1(Actor*, s32, s32);
+
+s32 func_80800A88_chdinoswitches(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 0xB:
+            if (arg0->actorData[0] == 4 && arg2 == 0x23) {
+                if (_glcutDll_entrypoint_19(0x37)) {
+                    _glcutDll_entrypoint_17();
+                }
+            }
+            return 3;
+        case 0x95:
+            func_80800A48_chdinoswitches(arg0);
+            break;
+    }
+    return _chdoor_entrypoint_1(arg0, arg1, arg2);
+}
