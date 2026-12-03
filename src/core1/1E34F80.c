@@ -19,7 +19,12 @@ u16 func_8001D450(u16 arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D4C4.s")
+u8 func_8001D4C4(u8 arg0, u8 arg1, f32 arg2) {
+    f32 a = arg0;
+    f32 b = arg1;
+
+    return (u8)((b - a) * arg2 + a);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D5C4.s")
 
