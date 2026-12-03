@@ -48,6 +48,54 @@ typedef struct
 } unk_D_80127688;
 extern unk_D_80127688 D_80127688[];
 
+void func_800D58CC(void);
+void func_8001A570(void);
+void func_8001B840(void);
+void func_8001B518(s32);
+void func_800DF874(void);
+void _cosectionstor_entrypoint_2(void);
+void func_800C9484(void);
+void func_800B5E3C(void);
+void func_800D58AC(void);
+void func_800E4C7C(void);
+void func_800CA174(void);
+void func_800FCD5C(void);
+void func_800A9D00(void);
+void func_800B4380(void);
+void func_8008BA5C(void);
+void func_800DA1E0(void);
+void func_800E96E0(void);
+void func_801101C0(void);
+void func_800A8D70(s32, s32);
+void func_80081724(void);
+void func_800EA0CC(s32, s32, s32);
+void _gcsectionDll_entrypoint_0(s32, s32);
+void _gcsectionDll_entrypoint_1(s32);
+void _gclevel_entrypoint_0(s32, s32);
+void _gclevel_entrypoint_1(void);
+void _gcgame_entrypoint_0(s32);
+void _gcgame_entrypoint_1(void);
+void func_8001A4B8(void**);
+void func_80015410(void);
+s32 func_8001BD50(f32);
+void func_8001A270(s32, s32);
+void func_80015878(void);
+void func_800E4628(void);
+void func_800E82EC(void);
+void func_800A73F4(s32, s32);
+extern u8 D_8012762C;
+extern s16 D_80127634;
+extern f32 D_801255F4;
+extern s32 D_80127650;
+void _glintrosyncDll_entrypoint_0(s16);
+void _glintrosyncDll_entrypoint_1(void);
+void _cosectionstor_entrypoint_3(s32);
+void func_8001A2B0(void);
+void func_800A5CF0(s32);
+void func_800A5C94(void);
+void func_80015768(void);
+void func_800A7380(s32);
+
 GraphicsBuffers* graphics_getGraphicsBuffer()
 {
     return &D_80127658;
@@ -67,9 +115,56 @@ void func_800A718C(void)
     func_800E3CE8();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A71E0.s")
+void func_800A71E0(void)
+{
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A72A4.s")
+    func_800D58CC();
+    func_8001A570();
+    func_8001B840();
+    for (i = 0; i < 15; i++) {
+        func_8001B518(1);
+        func_800DF874();
+        _cosectionstor_entrypoint_2();
+        func_800C9484();
+        func_800B5E3C();
+        func_800D58AC();
+        func_800E4C7C();
+        func_800CA174();
+        func_800FCD5C();
+        func_800A9D00();
+        func_800C9484();
+        func_800B4380();
+        func_8008BA5C();
+        func_800DA1E0();
+        inventory_defrag();
+    }
+}
+
+void func_800A72A4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 sp1C;
+    s32 sp18;
+
+    sp1C = D_8012762C;
+    sp18 = _gcsectionDll_entrypoint_4(arg0);
+    func_800E96E0();
+    _gcsectionDll_entrypoint_1(1);
+    if (arg3 != 0 || arg2 != 0 || sp18 != sp1C) {
+        _gclevel_entrypoint_1();
+        if (arg3 != 0) {
+            _gcgame_entrypoint_1();
+            _gcgame_entrypoint_0(1);
+        }
+        _gclevel_entrypoint_0(arg0, arg1);
+    }
+    _gcsectionDll_entrypoint_0(arg0, arg1);
+    func_801101C0();
+    func_800A8D70(arg0, arg1);
+    func_80081724();
+    func_800EA0CC(arg0, arg1, 0);
+    func_800A718C();
+}
 
 void func_800EA0A8(s32);
 void func_800A8F68(void);
@@ -110,7 +205,33 @@ void func_800A7584(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A76F4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7840.s")
+void func_800A7840(s32 arg0)
+{
+    void* sp1C;
+    void* sp18;
+
+    func_8001A4B8((void**)&D_80127658);
+    if (D_80127634 != 0) {
+        func_8001A4B8((void**)&D_80127658);
+    }
+    sp1C = D_80127658.gfx;
+    func_800A73F4(func_80014F58(), arg0);
+    if (D_80127634 == 0) {
+        sp18 = D_80127658.gfx;
+        func_80015410();
+        if (D_80127650 == 0) {
+            if (func_8001BD50(D_801255F4) != 0) {
+                func_800A7FD4();
+            }
+        }
+        func_800E82EC();
+        func_8001A270(sp1C, sp18);
+    }
+    func_80015878();
+    func_800E4628();
+    D_80127634 = 0;
+    D_80127650 = 0;
+}
 
 void func_800A791C(s32 arg0, s32 arg1, s32 arg2)
 {
