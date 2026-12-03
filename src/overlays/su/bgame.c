@@ -6,6 +6,19 @@
 #include "gc/dialogcamera.h"
 #include "gl/cutDll.h"
 
+/* prototypes for this unit's functions and the helpers they need */
+void susubgame_entrypoint_5(s32, void *, s32, s32, s32);
+s32 susubgame_entrypoint_6(s32, u8 *, s32, s32, s32);
+void susubgame_entrypoint_7(s32, void *, void *, s32, s32, s32);
+void susubgame_entrypoint_8(s32, void *, void *, s32, s32, s32);
+s32 susubgame_entrypoint_10(s32, s32, s32, s32);
+void func_80800814_susubgame(s32, void *, s32);
+void _ncpod_entrypoint_12(s32, s32);
+void _ncpod_entrypoint_16(s32, s32, s32, s32);
+s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
+void _ncpod_entrypoint_21(s32, s32, s32);
+void _ncpod_entrypoint_32(s32, s32, s32, s32);
+
 typedef struct {
     u8 unk0;
     u8 unk1;
@@ -77,7 +90,23 @@ s32 susubgame_entrypoint_4(s32 arg0, u8 *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_6.s")
+s32 susubgame_entrypoint_6(s32 arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    if (arg4 == 0) {
+        arg4 = *(s32 *)arg0;
+    }
+    switch (arg1[0]) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg3);
+        /* fallthrough */
+    case 2:
+    case 3:
+        arg1[0] = 1;
+        /* fallthrough */
+    case 1:
+        return _ncpod_entrypoint_20(func_800A93E4(character_getActiveIndex()), arg4, arg2, arg3 | 0x800);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_7.s")
 
