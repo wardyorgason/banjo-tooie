@@ -136,7 +136,28 @@ void func_80800470_chtoothyfish(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808004A4_chtoothyfish.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800908_chtoothyfish.s")
+#else
+// NONMATCHING: switch value in v0 (original t6), so the last test is bnel instead of bne
+s32 func_80800908_chtoothyfish(s32 arg0) {
+    s32 t = arg0 & 0x78000000;
+
+    switch (t) {
+        case 0x28000000:
+            return 0;
+        case 0x08000000:
+            return 1;
+        case 0x10000000:
+            return 2;
+        case 0x18000000:
+            return 3;
+        case 0x20000000:
+            return 4;
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080096C_chtoothyfish.s")
 

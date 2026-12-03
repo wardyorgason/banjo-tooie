@@ -1,6 +1,15 @@
 #include "gc/newoption.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800000_gcnewoption.s")
+s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
+	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
+
+	if (v >= arg0->unk2) {
+		v -= arg0->unk2;
+	} else if (v < 0) {
+		v += arg0->unk2;
+	}
+	return v;
+}
 
 s32 func_80800038_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = arg1 - arg0->unk8;

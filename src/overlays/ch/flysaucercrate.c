@@ -53,7 +53,23 @@ void func_808002D8_chflysaucercrate(Actor* arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800348_chflysaucercrate.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800904_chflysaucercrate.s")
+void func_80800904_chflysaucercrate(Actor* arg0)
+{
+    if (rand_f() < 0.2f) {
+        arg0->unk50 = rand_fBounded(-10.0f, 10.0f);
+    }
+    func_80102B6C(arg0, 1.0f);
+    if (rand_f() < 0.2f) {
+        arg0->unk54 = rand_fBounded(-10.0f, 10.0f);
+    }
+    func_80102B2C(arg0, 1.0f);
+    if (*(f32*)((u8*)arg0 + 0x4C) < 10.0f) {
+        *(f32*)((u8*)arg0 + 0x4C) = rand_fBounded(0.0f, 2.0f) + *(f32*)((u8*)arg0 + 0x4C);
+    }
+    if (-10.0f < *(f32*)((u8*)arg0 + 0x4C)) {
+        *(f32*)((u8*)arg0 + 0x4C) = rand_fBounded(-2.0f, 0.0f) + *(f32*)((u8*)arg0 + 0x4C);
+    }
+}
 
 void func_80800A2C_chflysaucercrate(Actor* arg0)
 {

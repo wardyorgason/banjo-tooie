@@ -286,7 +286,73 @@ void func_80800694_chswitch(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swit/chswitch_entrypoint_10.s")
+#else
+// NONMATCHING: default `move v0,zero` not in the b delay slot, dead trailing `b; move v0,zero` missing, 0.15f from .rodata not R_80800DA4
+s32 func_800F55FC(s32);
+
+s32 chswitch_entrypoint_10(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 pad[4];
+    s32 found;
+    s32 mask;
+    s32 i;
+
+    switch (arg1)
+    {
+    case 0x29:
+        return func_8080093C_chswitch(arg0);
+    case 0x32:
+        (s32)arg0->unk50 = character_getTransform(arg2);
+        arg0->unk58 = 0.15f;
+        _gcaudiolist_entrypoint_0(0);
+        arg0->unk54 = 0.375f;
+        func_80102424(arg0, 2);
+        func_80103110(arg0, 1U);
+        func_800F7F98(arg2, 1);
+        return 1;
+    case 0x91:
+        mask = func_800F55FC(arg2) & 0x8000000;
+        arg0->unk6C_0 = flag_getValue(0x9D4);
+        (s32)arg0->unk50 = character_getTransform(arg2);
+        if (mask == 0 && arg0->unk70_10 == 1 && character_includedInTransformMask(arg2, arg0->actorData[5]) != 0 && flag_getValue(0x9D4) != 0 && character_getActiveIndex() == arg2)
+        {
+            found = 0;
+            for (i = 0; i < 8; i++)
+            {
+                if (func_800F6438(i) == 0)
+                {
+                    continue;
+                }
+                if (i == arg2)
+                {
+                    continue;
+                }
+                if (character_isStable(i) == 0)
+                {
+                    continue;
+                }
+                if (func_800F55D0(i) == arg0->unk0)
+                {
+                    found = 1;
+                    break;
+                }
+            }
+            if (found == 0)
+            {
+                func_800F7874(arg2, arg0->unk0, arg0->position);
+            }
+        }
+        return 1;
+    case 0x95:
+        func_80800694_chswitch(arg0);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 s32 func_800CB854(s32*);
 void func_80102204(Actor*);

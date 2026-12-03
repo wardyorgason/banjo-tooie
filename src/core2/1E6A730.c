@@ -1,4 +1,5 @@
 #include "core2/1E6A730.h"
+#include "core2/1E93440.h"
 
 typedef struct ba_swim_s {
     f32 unk0;
@@ -157,7 +158,49 @@ void func_80091110(PlayerState* self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_80091290.s")
+extern f32 D_80124D28;
+extern f32 D_80124D2C;
+extern f32 D_80124D30;
+extern f32 D_80124D34;
+
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_80092C90(PlayerState*, f32*, s32);
+
+void func_80091290(PlayerState* self, f32 arg1, s32 arg2, s32 arg3)
+{
+    f32 sp54;
+    f32 sp48[3];
+    s32 s2;
+    s32 handle;
+    f32 tmp;
+
+    sp54 = ml_map_f(arg1, 5.0f, 20.0f, 4.0f, D_80124D28);
+    func_80092C90(self, sp48, arg3);
+    ((BaSwim*)self->unk30)->unk10 += arg1 * time_getDelta();
+    s2 = (s32)((BaSwim*)self->unk30)->unk10;
+    ((BaSwim*)self->unk30)->unk10 -= (f32)s2;
+    handle = func_8009FBB0(self, sp48, 40.0f);
+    func_800BA930((unkStruct800BA198*)handle, -60, -50, -60, 60, 100, 60);
+    if (arg2 != 0) {
+        func_800BA6B0(handle, -50, -70, -50, 50, 70, 50);
+        tmp = D_80124D2C;
+        func_800BA7C4((unkStruct800BA198*)handle, tmp, 0.1f);
+        func_800BA7FC((unkStruct800BA198*)handle, 0.2f, 0.22f);
+    } else {
+        func_800BA7C4((unkStruct800BA198*)handle, D_80124D30, D_80124D30);
+        func_800BA7FC((unkStruct800BA198*)handle, D_80124D34, D_80124D34);
+    }
+    func_800BA8F8((unkStruct800BA198*)handle, sp54, sp54);
+    for (arg3 = 0; arg3 < s2; arg3++) {
+        func_800BA22C(handle, 1);
+    }
+    if (3.0f < arg1) {
+        arg1 = ml_map_f(arg1, 3.0f, 60.0f, 3.0f, 8.0f);
+    }
+    ((BaSwim*)self->unk30)->unk14 += arg1 * time_getDelta();
+    s2 = (s32)((BaSwim*)self->unk30)->unk14;
+    ((BaSwim*)self->unk30)->unk14 -= (f32)s2;
+}
 
 void func_800914FC(PlayerState* self, f32 arg1, s32 arg2)
 {

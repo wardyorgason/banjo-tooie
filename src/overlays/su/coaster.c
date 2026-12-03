@@ -244,7 +244,16 @@ f32 func_8080230C_sucoaster(Actor *arg0, void *arg1)
 
 f32 rand_fBounded(f32, f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802384_sucoaster.s")
+s32 func_80802384_sucoaster(Actor *arg0, void *arg1, f32 arg2) {
+    f32 ang;
+
+    ang = ml_normalizeAngle_f(rand_fBounded(-20.0f, 20.0f) + arg2);
+    if (!_subaddierouteDll_entrypoint_7(arg0, arg1, ang, ang, (f32)*(s16 *)((u8 *)arg1 + 0x10), 2)) {
+        return 0;
+    } else {
+        return 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802400_sucoaster.s")
 

@@ -97,7 +97,32 @@ void func_808001C8_sucoasterhit(Unk80132ED0 *arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800208_sucoasterhit.s")
+#else
+// NONMATCHING: register numbers, isZero sltiu sunk late, last test laid out bnez/b instead of beqzl
+s32 ml_max_i(s32, s32);
+
+s32 func_80800208_sucoasterhit(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2, s32 *arg3, s32 *arg4) {
+    s32 id;
+    s32 isZero;
+
+    id = arg1->unk24_22;
+    isZero = !id;
+    if (!(id ^ 0x27D)) {
+        *arg3 = *arg3 * 2;
+        return 7;
+    }
+    if (*arg4 == 0) {
+        if ((*arg3 == 0) && !isZero) {
+            *arg3 = 0;
+        } else {
+            *arg3 = ml_max_i(1, *arg3);
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800294_sucoasterhit.s")
 

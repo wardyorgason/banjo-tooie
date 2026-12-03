@@ -18,7 +18,17 @@ typedef struct {
 
 s32 func_8080010C_dbzone(DbZoneEntry *arg0, s16 *arg1);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/db/zone/dbzone_entrypoint_0.s")
+s32 dbzone_entrypoint_0(DbZone *arg0, u8 *arg1, s32 arg2) {
+    DbZoneEntry *e = arg0->entries;
+
+    for (; arg2 != 0; arg2--) {
+        if (e[*arg1].flag != 0) {
+            return 1;
+        }
+        arg1++;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/db/zone/func_8080010C_dbzone.s")
