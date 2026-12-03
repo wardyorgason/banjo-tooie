@@ -21,6 +21,9 @@ typedef struct {
 extern TimetableEntry D_80800730_chtimetable[];
 extern TimetableEntry D_80800738_chtimetable[];
 extern TimetableEntry D_8080073C_chtimetable[];
+extern TimetableEntry D_80800744_chtimetable[];
+extern TimetableEntry D_80800758_chtimetable[];
+extern TimetableEntry D_8080076C_chtimetable[];
 extern TimetableEntry D_8080080C_chtimetable[];
 
 s32 func_808000B0_chtimetable(s32);
@@ -36,7 +39,6 @@ void func_80800058_chtimetable(Actor* arg0)
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_808000B0_chtimetable.s")
-
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_8080016C_chtimetable.s")
 
 void _glcutDll_entrypoint_22(u32 arg0);
