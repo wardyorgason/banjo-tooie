@@ -15,6 +15,7 @@ extern s32 D_80800A5C_chhotwaterpoolbits[];
 extern s32 D_80800A68_chhotwaterpoolbits[];
 void func_80800528_chhotwaterpoolbits(Actor*);
 void chhotwaterpoolbits_entrypoint_5(Actor*, f32);
+extern void func_800F3214(s32*, s32*, s32*, f32);
 
 extern ActorData D_80800930_chhotwaterpoolbits;
 ActorData* chhotwaterpoolbits_entrypoint_0()
@@ -104,7 +105,45 @@ void func_80800204_chhotwaterpoolbits(Actor *arg0)
     ((f32*)arg0->actorData)[0] = 127.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_8080024C_chhotwaterpoolbits.s")
+#else
+// NONMATCHING: `mtc1 zero,$f14` placement in case 4 (instruction order only)
+void func_8080024C_chhotwaterpoolbits(Actor *arg0)
+{
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)) {
+    case 2:
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            func_80101FDC(arg0, 3);
+            func_80103110(arg0, 0);
+        }
+        func_800F3214((s32*)((u8*)arg0 + 0x28), &D_80800A50_chhotwaterpoolbits, D_80800A5C_chhotwaterpoolbits, ml_map_f(arg0->unk58, 0.0f, 4.0f, 1.0f, 0.0f));
+        ((f32*)arg0->actorData)[1] = 0.0f;
+        break;
+    case 3:
+        ml_vec3i_copy_dupe((s32*)((u8*)arg0 + 0x28), D_80800A5C_chhotwaterpoolbits);
+        ((f32*)arg0->actorData)[1] = 0.0f;
+        ((f32*)arg0->actorData)[0] = 100.0f;
+        break;
+    case 4:
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            func_80101FDC(arg0, 3);
+            func_80103110(arg0, 0);
+        }
+        ((f32*)arg0->actorData)[1] = func_800F12D4(arg0->unk58, 0.0f, 10.0f, -800.0f, 0.0f);
+        ((f32*)arg0->actorData)[0] = func_800F12D4(arg0->unk58, 0.0f, 10.0f, 100.0f, 127.0f);
+        ml_vec3i_copy_dupe((s32*)((u8*)arg0 + 0x28), D_80800A5C_chhotwaterpoolbits);
+        break;
+    case 5:
+        ml_vec3i_copy_dupe((s32*)((u8*)arg0 + 0x28), D_80800A5C_chhotwaterpoolbits);
+        ((f32*)arg0->actorData)[0] = 100.0f;
+        ((f32*)arg0->actorData)[1] = -800.0f;
+        actor_mark_delete(arg0);
+        break;
+    }
+    func_80800528_chhotwaterpoolbits(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808003E0_chhotwaterpoolbits.s")
