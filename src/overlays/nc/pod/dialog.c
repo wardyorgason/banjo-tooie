@@ -105,7 +105,10 @@ void ncpoddialog_entrypoint_3(s16 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_6.s")
+void ncpoddialog_entrypoint_6(NcPodDialog *arg0, s32 arg1, f32 *arg2)
+{
+    ml_vec3f_copy(arg0->unk40[arg1], arg2);
+}
 
 void ncpoddialog_entrypoint_7(NcPodDialog *arg0, s32 arg1)
 {
