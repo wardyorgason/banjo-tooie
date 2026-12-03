@@ -32,6 +32,7 @@ extern void func_800EF934(f32[3], f32[3], f32);
 extern void func_800906B0(f32[3]);
 extern void func_800906DC(f32[3]);
 extern f32 rand_f(void);
+extern f32 rand_fBounded(f32, f32);
 
 extern ActorData D_80804DB4_chdodgemcontrol;
 extern DodgemS32x4 D_80804DFC_chdodgemcontrol;
@@ -82,7 +83,12 @@ s32 func_80800350_chdodgemcontrol(void)
     return 2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808003B0_chdodgemcontrol.s")
+void func_808003B0_chdodgemcontrol(f32 arg0[3])
+{
+    arg0[0] = rand_fBounded(-645.0f, 645.0f);
+    arg0[1] = 0.0f;
+    arg0[2] = rand_fBounded(-645.0f, 645.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080040C_chdodgemcontrol.s")
 
