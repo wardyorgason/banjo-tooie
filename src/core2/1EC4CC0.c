@@ -23,7 +23,19 @@ extern s32 D_8013546C;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB5E0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB70C.s")
+#else
+// NONMATCHING: original shares one lui for the stores to +0 and +4 (relocs D_80132E84); IDO emits a second lui
+void func_800EB70C(void) {
+    s32 i;
+
+    *(s16 *)&D_80132E80[7] = -1;
+    for (i = 0; i < 7; i++) {
+        D_80132E80[i] = NULL;
+    }
+}
+#endif
 
 void func_800EB750(void)
 {
