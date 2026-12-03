@@ -116,7 +116,28 @@ void subaddierouteDll_entrypoint_0(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080011C_subaddierouteDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_8080024C_subaddierouteDll.s")
+void func_8080024C_subaddierouteDll(u8 *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p;
+    void *node;
+    void *n;
+    s32 i;
+    s32 count;
+
+    p = arg0 + 1;
+    count = func_800CC5F4(arg1);
+    node = func_800CC63C(arg1, arg2);
+    for (i = 0; i < count; i++) {
+        if (arg2 != i) {
+            n = func_800CC63C(arg1, i);
+            if (func_800EFC7C(node, n) < (f32)(s32)((*(s16 *)((u8 *)n + 0xC) + *(s16 *)((u8 *)node + 0xC)) * (*(s16 *)((u8 *)n + 0xC) + *(s16 *)((u8 *)node + 0xC)))) {
+                *p = i;
+                p++;
+            }
+        }
+    }
+    *arg0 = p - arg0 - 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_1.s")
 
