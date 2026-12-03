@@ -19,6 +19,9 @@ void _chdoormake_entrypoint_6(Actor*, f32);
 void _chdoormake_entrypoint_8(Actor*, u32);
 void func_8080024C_chpowerhutwitchy(Actor*);
 void func_800BF744(s32, s32);
+s32 flag_getValue(s32);
+s32 _glcutDll_entrypoint_20();
+void _chpowerhut_entrypoint_3(Actor*, s32, s32, s32*);
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -77,7 +80,38 @@ void func_80800068_chpowerhutwitchy(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800168_chpowerhutwitchy.s")
+#else
+// NONMATCHING: register allocation, frame size (48 vs 32) and stack slots only
+void func_80800168_chpowerhutwitchy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 flag;
+    s32 inv;
+
+    if (arg1 == 0x95)
+    {
+        flag = (flag_getValue(0xEB) != 0);
+        if (flag == 0)
+        {
+            flag = (_glcutDll_entrypoint_20() != 0);
+        }
+        inv = (flag == 0);
+        func_800BF744(1, inv);
+        func_800BF744(2, flag);
+        func_800BF744(3, inv);
+        func_800BF744(4, flag);
+        func_800BF744(7, inv);
+        func_800BF744(8, flag);
+        *(f32*)((u8*)arg0 + 0x28) = *(f32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x14);
+        if (flag == 0)
+        {
+            func_8080024C_chpowerhutwitchy(arg0);
+        }
+    }
+    _chpowerhut_entrypoint_3(arg0, arg1, arg2, &D_80800B00_chpowerhutwitchy);
+}
+#endif
 
 void func_8080024C_chpowerhutwitchy(Actor* arg0)
 {
