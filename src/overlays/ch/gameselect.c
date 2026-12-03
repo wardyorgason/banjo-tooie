@@ -1693,7 +1693,22 @@ void func_80806AF4_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806B5C_chgameselect.s")
+void func_80806B5C_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+    s32 ret;
+
+    temp = _gcnewoption_entrypoint_20(arg1, arg2) + 1;
+    if (arg2 == 3) {
+        ret = func_80806AA8_chgameselect();
+    } else {
+        ret = func_80806AD4_chgameselect();
+    }
+    if (temp >= ret) {
+        temp = 0;
+    }
+    func_80806AF4_chgameselect(arg1, arg2, temp);
+}
 
 void func_80806BD4_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
 {
