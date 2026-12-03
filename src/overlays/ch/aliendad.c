@@ -18,6 +18,7 @@ extern s32 D_8080281C_chaliendad;
 extern s32 D_80802834_chaliendad;
 extern s32 D_80802824_chaliendad;
 extern s32 D_808025C0_chaliendad;
+extern s32 D_808025E4_chaliendad;
 
 void func_80801E80_chaliendad(Actor*);
 void func_80801C9C_chaliendad(Actor*, s32, s32);
@@ -154,7 +155,26 @@ void func_80801C60_chaliendad(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C9C_chaliendad.s")
+void func_80801C9C_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[1])
+    {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0xD, 0);
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->actorData[1] = 2;
+        _gcdialogcamera_entrypoint_3((f32*)&D_808025E4_chaliendad, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        /* fallthrough */
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_80801D40_chaliendad(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
 {
