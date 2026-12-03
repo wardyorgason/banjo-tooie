@@ -94,7 +94,23 @@ void func_808018D0_chdinoboss(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801AE4_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801C28_chdinoboss.s")
+s32 func_80801C28_chdinoboss(Actor* arg0) {
+    s32 v = *(u8*)((u8*)arg0 + 0x5E);
+
+    if (v < 7) {
+        return 6;
+    }
+    if (v < 0xD) {
+        return 5;
+    }
+    if (v < 0x13) {
+        return 4;
+    }
+    if (v < 0x19) {
+        return 3;
+    }
+    return 2;
+}
 
 f32 func_80801C84_chdinoboss(Actor* arg0) {
     return ml_map_f(*(u8*)((u8*)arg0 + 0x5E), 0.0f, 30.0f, 0.3f, 1.8f);
