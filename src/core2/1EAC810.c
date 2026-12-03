@@ -10,7 +10,28 @@ s32 func_800D2F20(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3104.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D34A0.s")
+extern u8 D_8011B580[];
+extern s8 D_8012B370[];
+extern s32 string_length(char *);
+
+void func_800D34A0(void) {
+    s32 len;
+    s32 i;
+    s32 j;
+
+    len = string_length((char *)D_8011B580);
+    for (i = 0; i < 0x80; i++) {
+        for (j = 0; j < len; j++) {
+            if (D_8011B580[j] == i) {
+                D_8012B370[i] = j;
+                break;
+            }
+        }
+        if (j == len) {
+            D_8012B370[i] = -1;
+        }
+    }
+}
 
 typedef struct {
     /* 0x0 */ s16 unk0;
@@ -40,7 +61,6 @@ s32 func_800D3524(s32 arg0) {
 #endif
 
 extern u8 D_8011B562[];
-extern s8 D_8012B370[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3574.s")
 
