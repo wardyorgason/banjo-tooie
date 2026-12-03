@@ -18,6 +18,14 @@ s32 func_801072E4(Actor *);
 void func_8010D6E0(Actor *, f32 *, f32, f32);
 f32 func_80107C00(void);
 s32 _sucoasterdata_entrypoint_0(Actor *);
+void func_80102BF8(Actor *, f32, f32, f32);
+typedef struct {
+    u8 pad0[0x4C];
+    f32 unk4C;
+    s16 unk50;
+    s16 unk52;
+} SuCoasterRace;
+SuCoasterRace *_sucoasterdata_entrypoint_1(s32);
 s32 _sucoasterdata_entrypoint_4(s32);
 s32 _suexpression_entrypoint_1(s32);
 void _suexpression_entrypoint_7(Actor *, u32, s16);
@@ -185,7 +193,24 @@ s32 func_808015F8_sucoaster(Actor *arg0, void *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_16.s")
+s32 sucoaster_entrypoint_16(Actor *arg0, s32 arg1)
+{
+    u8 *d;
+    s32 off;
+    f32 f;
+
+    d = (u8 *)_sucoasterdata_entrypoint_1(*(u32 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x18) >> 28);
+    off = arg1 * 8;
+    if (*(s16 *)(d + off + 4) == 0) {
+        return 0;
+    }
+    f = (f32)*(s16 *)(d + off + 0xA) * 0.00390625f;
+    if (func_80101E14(arg0, f)) {
+        sucoaster_entrypoint_17(arg0, arg1);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_17.s")
 
@@ -251,16 +276,6 @@ typedef struct {
     u8 pad0[0x18];
     u32 unk18;
 } SuCoasterRaceArgs;
-
-typedef struct {
-    u8 pad0[0x4C];
-    f32 unk4C;
-    s16 unk50;
-    s16 unk52;
-} SuCoasterRace;
-
-SuCoasterRace *_sucoasterdata_entrypoint_1(s32);
-void func_80102BF8(Actor *, f32, f32, f32);
 
 void func_808020B8_sucoaster(Actor *arg0, SuCoasterRaceArgs *arg1, f32 arg2)
 {
