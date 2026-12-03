@@ -2,6 +2,10 @@
 #include "su/baddiedraw25d.h"
 
 void func_800E24D8(s32);
+void func_800DF744(s32, s32);
+void func_80101870(Actor*, void*);
+s32 func_80090248();
+s32 func_8008FA2C(s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
 
@@ -97,7 +101,11 @@ void func_808040A0_chdragonbrothers(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808040A8_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804318_chdragonbrothers.s")
+void func_80804318_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, 1);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804350_chdragonbrothers.s")
 
