@@ -65,7 +65,30 @@ void *sucoasterfly_entrypoint_0(void)
     return D_80802280_sucoasterfly;
 }
 
+u32 *func_80100074(Actor *, u32, u32);
+s32 _sucoasterflydata_entrypoint_0(Actor *);
+void _subaddierouteDll_entrypoint_3(Actor *, void *, f32 *);
+s32 func_80801FE4_sucoasterfly(Actor *, f32 *, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_1.s")
+#else
+// NONMATCHING: local float slot only (sp+0x24 vs sp+0x20)
+s32 sucoasterfly_entrypoint_1(Actor *arg0, s32 arg1)
+{
+    f32 sp20;
+    u8 *mem;
+
+    mem = (u8 *)func_80100074(arg0, 0, arg1 + 0x1C);
+    ((FlyMem *)mem)->unk11_4 = _sucoasterflydata_entrypoint_0(arg0);
+    _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+    *(f32 *)(mem + 0xC) = 0.0f;
+    sp20 = arg0->position[1] - 400.0f;
+    func_80801FE4_sucoasterfly(arg0, &sp20, 50.0f, -1500.0f);
+    *(s16 *)(mem + 0x18) = (s16)(s32)(arg0->position[1] - sp20);
+    return 1;
+}
+#endif
 
 void sucoasterfly_entrypoint_2(Actor* arg0)
 {
