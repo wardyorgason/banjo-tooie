@@ -7,7 +7,7 @@ typedef struct {
     s16 unkA;
     s16 unkC;
     u8 unkE;
-    u8 unkF;
+    s8 unkF;
 } TwinkleElem;
 
 typedef struct {
@@ -114,7 +114,48 @@ void idtwinkle_entrypoint_4(Twinkle *arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_5.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x20 (one more spilled local), stack slots and float temp registers rotated
+void idtwinkle_entrypoint_5(Twinkle *arg0, s32 arg1, s32 arg2)
+{
+    f32 delta;
+    s32 live;
+    s32 i;
+
+    delta = time_getDelta();
+    live = 0;
+    if (0.0f < arg0->unk1C) {
+        arg0->unk1C = arg0->unk1C - delta;
+        if (arg0->unk1C <= 0.0f) {
+            func_80800478_idtwinkle(arg0, arg1, arg2);
+            return;
+        }
+    } else {
+        for (i = 0; i < arg0->unk28; i++) {
+            if (0.0f < arg0->unk2C[i].unk4) {
+                arg0->unk2C[i].unk4 = arg0->unk2C[i].unk4 - delta;
+            } else if (arg0->unk2C[i].unkE == 0) {
+                arg0->unk2C[i].unk0 = arg0->unk2C[i].unk0 + (f32)arg0->unk2C[i].unkF * delta;
+                if (1.0f <= arg0->unk2C[i].unk0) {
+                    arg0->unk2C[i].unk0 = 1.0f;
+                    arg0->unk2C[i].unkF = -arg0->unk2C[i].unkF;
+                } else if (arg0->unk2C[i].unk0 < 0.0f) {
+                    arg0->unk2C[i].unk0 = 0.0f;
+                    arg0->unk2C[i].unkE = 1;
+                }
+            } else {
+                live++;
+            }
+        }
+        _glid_entrypoint_0(arg1, arg2, _idtwinkle_entrypoint_2, arg0);
+        if (live == arg0->unk28) {
+            arg0->unk1C = rand2_fBounded(0.0f, arg0->unk20);
+        }
+    }
+}
+#endif
 
 void idtwinkle_entrypoint_6(Twinkle *arg0, TwinkleElem **arg1, TwinkleElem **arg2)
 {
