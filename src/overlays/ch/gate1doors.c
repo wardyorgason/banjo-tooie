@@ -69,7 +69,39 @@ void func_808002B0_chgate1doors(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gate1doors/func_80800334_chgate1doors.s")
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_80102B2C(Actor*, f32);
+s32 func_80102CF4(Actor*, f32);
+void func_80109748(f32*, s32, s32, s32, f32, s32, s32, s32);
+
+void func_80800334_chgate1doors(Actor *arg0)
+{
+    f32 sp34[3];
+
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(0xB1)) {
+            ml_vec3f_getVecFromYaw(sp34, arg0->rotation[1], 400.0f);
+            ml_vec3f_add(sp34, arg0->position);
+            func_80109748(sp34, 8, -40, 100, 2.15f, 0xB4, 0x3C, 0x50);
+            func_80101FDC(arg0, 2);
+            func_80103110(arg0, 1);
+        }
+        break;
+    case 2:
+        arg0->unk54 = -90.0f;
+        if (func_80102CF4(arg0, 2.0f)) {
+            func_80101FDC(arg0, 3);
+            func_80103110(arg0, 0);
+        } else {
+            func_80102B2C(arg0, 1.0f);
+        }
+        break;
+    case 3:
+        break;
+    }
+}
 
 extern ActorData D_808004B8_chgate1doors;
 ActorData* chgate1doors_entrypoint_0()
