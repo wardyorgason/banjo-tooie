@@ -47,7 +47,30 @@ u8 bashoes_entrypoint_2(PlayerState *self)
     return SHOES(self)->unk10;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/func_80800020_bashoes.s")
+void func_80800020_bashoes(PlayerState *self)
+{
+    bastatetimer_set(self, 3, SHOES(self)->unk0);
+    if (func_800EA068(0x800) != 0)
+    {
+        if (SHOES(self)->unk4 == 3)
+        {
+            func_800FC660(0x2B);
+        }
+        return;
+    }
+    switch (SHOES(self)->unk4)
+    {
+    case 3:
+        func_800C77DC(3);
+        break;
+    case 4:
+        func_800C77DC(6);
+        break;
+    case 5:
+        func_800C77DC(5);
+        break;
+    }
+}
 
 void func_808000D4_bashoes(PlayerState *self, s32 arg1)
 {
