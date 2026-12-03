@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ca/pod.h"
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -144,7 +145,16 @@ void func_8080373C_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803CF0_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803D64_chweldarboss.s")
+void func_80803D64_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk72 != 0) {
+        mem->unk72 = 0;
+        _capod_entrypoint_14();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803D98_chweldarboss.s")
 
