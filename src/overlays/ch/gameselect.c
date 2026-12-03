@@ -1318,7 +1318,19 @@ void func_80804694_chgameselect(Actor* arg0)
     _glglobalsettings_entrypoint_2();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808046D0_chgameselect.s")
+extern s16 D_808083E0_chgameselect[];
+s32 func_80804948_chgameselect(s32);
+void func_808049E8_chgameselect(OptionState*, s32, s32);
+
+void func_808046D0_chgameselect(s32 arg0, OptionState* arg1)
+{
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        func_808049E8_chgameselect(arg1, i, func_80804948_chgameselect(i));
+        _gcnewoption_entrypoint_31(arg1, i, D_808083E0_chgameselect[i]);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804750_chgameselect.s")
 
