@@ -1,5 +1,7 @@
 #include "common.h"
 #include "ch/doormake.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
 
 extern ActorData D_80800508_chgoldsnakehead;
 ActorData* chgoldsnakehead_entrypoint_0()
@@ -20,7 +22,12 @@ ActorData* chgoldsnakehead_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_8080015C_chgoldsnakehead.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_808002B4_chgoldsnakehead.s")
+void func_808002B4_chgoldsnakehead(Actor* arg0, s32 arg1)
+{
+    func_800DF744(1, arg0->unk0->unk28_13 ? 0 : 1);
+    func_800DF744(2, arg0->unk0->unk28_13);
+    func_80101870(arg0, (void*)arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800324_chgoldsnakehead.s")
 
