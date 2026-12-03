@@ -10,7 +10,7 @@
 void susubgame_entrypoint_5(s32, void *, s32, s32, s32);
 s32 susubgame_entrypoint_6(s32, u8 *, s32, s32, s32);
 void susubgame_entrypoint_7(s32, void *, void *, s32, s32, s32);
-void susubgame_entrypoint_8(s32, void *, void *, s32, s32, s32);
+void susubgame_entrypoint_8(s32, void *, s32, s32, s32);
 s32 susubgame_entrypoint_10(s32, s32, s32, s32);
 void func_80800814_susubgame(s32, void *, s32);
 void _ncpod_entrypoint_12(s32, s32);
@@ -110,7 +110,36 @@ s32 susubgame_entrypoint_6(s32 arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_7.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_8.s")
+void susubgame_entrypoint_8(s32 arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    u8 *p;
+    s32 i;
+    s32 sp;
+
+    if (arg4 == 0) {
+        arg4 = *(s32 *)arg0;
+    }
+    p = arg1;
+    switch (p[0]) {
+    case 0:
+        func_80800814_susubgame(arg0, arg1, arg3);
+        /* fallthrough */
+    case 1:
+    case 2:
+        p[0] = 3;
+        /* fallthrough */
+    case 3:
+        i = 0;
+        do {
+            if (func_808008DC_susubgame(i)) {
+                sp = arg3 | 0x800;
+                _ncpod_entrypoint_32(func_800A93E4(i), arg4, arg2, sp);
+            }
+            i++;
+        } while (i < 8);
+        break;
+    }
+}
 
 s32 susubgame_entrypoint_9(void)
 {
