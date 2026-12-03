@@ -45,6 +45,14 @@ extern s32 D_8080112C_chprisonbits;
 extern s32 D_80801138_chprisonbits;
 extern s32 D_80801144_chprisonbits;
 extern s32 D_80801098_chprisonbits;
+typedef struct {
+    u8 b[0xE];
+} Unk808010F0;
+
+extern Unk808010F0 D_808010F0_chprisonbits[];
+s32 flag_getMultipleValue(s32, s32);
+void flag_setMultipleValue(s32, s32, s32);
+s32 rand_iBounded(s32, s32);
 
 extern ActorData D_80800F78_chprisonbits;
 ActorData* chprisonbits_entrypoint_0()
