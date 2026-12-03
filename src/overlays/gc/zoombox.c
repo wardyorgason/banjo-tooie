@@ -1,6 +1,5 @@
 #include "gc/zoombox.h"
 
-void func_80800294_gczoombox(ZoomboxStruct* arg0, s32 arg1);
 void func_80800228_gczoombox(ZoomboxStruct*);
 void func_80802BF4_gczoombox(ZoomboxStruct*);
 void func_808004D0_gczoombox(ZoomboxStruct*);
@@ -118,7 +117,21 @@ void func_80800228_gczoombox(ZoomboxStruct* arg0)
     p->unk1A8 = (f32)v + p->unk1A4;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800294_gczoombox.s")
+#else
+// NONMATCHING: same instructions/offsets; scratch registers one number lower (t7/t8 vs t8/t9)
+void func_80800294_gczoombox(arg0) ZoomboxStruct* arg0;
+{
+    ZoomboxLocalA* p = (ZoomboxLocalA*)arg0;
+
+    if ((p->unk1E4 & 0x80000000) != 0 && (p->unk1E4 & 0x04000000) == 0) {
+        p->unk1A4 = (f32)p->unk1B0;
+    } else {
+        func_80800228_gczoombox(arg0);
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x171];
