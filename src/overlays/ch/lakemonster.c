@@ -131,7 +131,26 @@ ActorData* chlakemonster_entrypoint_0()
 {
     return &D_80802204_chlakemonster;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801790_chlakemonster.s")
+
+void func_80801790_chlakemonster(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)
+    {
+    case 1:
+        arg0->position[1] = -1000.0f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x7E) &= ~0x40;
+        arg0->position[1] = 0.0f;
+        break;
+    case 2:
+        _capod_entrypoint_13(arg0->unk0, NULL, 0, 0x10);
+        *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+        arg0->unk50 = 50.0f;
+        break;
+    }
+}
 
 void func_80801834_chlakemonster(Actor* arg0)
 {
