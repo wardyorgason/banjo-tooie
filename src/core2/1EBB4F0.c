@@ -150,7 +150,19 @@ void func_800E2588(u32 arg0) {
     D_8012D470.unk1E = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2594.s")
+void func_800E2594(u32 arg0, void* arg1) {
+    Gfx* temp_v1;
+    Gfx* temp_v1_2;
+
+    func_800E1DF4((Gfx**)arg0, (ImageStruct*)arg1);
+    temp_v1 = (*((Gfx**)arg0))++;
+    temp_v1->words.w0 = 0xDB060008;
+    temp_v1->words.w1 = osVirtualToPhysical(func_800AF5D8((ImageStruct*)arg1));
+    temp_v1_2 = (*((Gfx**)arg0))++;
+    temp_v1_2->words.w0 = 0xDB060004;
+    temp_v1_2->words.w1 = osVirtualToPhysical(func_800AF5E4((ImageStruct*)arg1));
+    D_8012D4F0 = (ImageStruct*)arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2630.s")
 
