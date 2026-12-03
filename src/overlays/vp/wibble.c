@@ -72,7 +72,53 @@ extern f32 func_808003F0_vpwibble(VpWibble *, s16 *, f32 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/func_80800000_vpwibble.s")
 
+extern VpWibbleEntry *func_80800000_vpwibble(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/func_808000B0_vpwibble.s")
+#else
+// NONMATCHING: register choice, scheduling, branch-likely vs plain branch; 6.283185482f from .rodata
+void func_808000B0_vpwibble(VpWibble *arg0, s32 arg1) {
+    VpWibbleEntry *e;
+    f32 two;
+    s32 idx;
+
+    e = func_80800000_vpwibble(arg1);
+    idx = arg1 % 100;
+    two = 2.0f;
+    arg0->unk1C = (f32)(e->unkD << 6);
+    if (e->unkD != 0) {
+        arg0->unk33 = 1;
+    } else {
+        arg0->unk33 = 0;
+    }
+    arg0->unk18 = (s16)((arg0->unk10 + arg0->unk4) / two);
+    if (e->unk4 < 0.0f) {
+        arg0->unk31 = 2;
+        arg0->unk1A = -e->unk4;
+    } else if (e->unk4 > 0.0f) {
+        arg0->unk31 = 0;
+        arg0->unk1A = e->unk4;
+    } else {
+        arg0->unk31 = 1;
+        arg0->unk1A = (arg0->unk10 - arg0->unk4) * 0.5f;
+    }
+    arg0->unk20 = (f32)e->unkC / (f32)arg0->unk1A;
+    arg0->unk30 = 0xFF - e->unkC;
+    if (e->unkC != 0) {
+        arg0->unk32 = 1;
+    } else {
+        arg0->unk32 = 0;
+    }
+    arg0->unk24 = 0.0f;
+    arg0->unk28 = 6.283185482f / e->unk0;
+    if (e->unk8 < 0.0f) {
+        arg0->unk2C = -e->unk8;
+    } else {
+        arg0->unk2C = (f32)idx * e->unk8;
+    }
+}
+#endif
 
 VpWibble *vpwibble_entrypoint_0(VpWibbleArg *arg0, u8 *arg1) {
     VpWibble *v;
