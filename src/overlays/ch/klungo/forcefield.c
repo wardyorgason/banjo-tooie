@@ -43,7 +43,26 @@ void func_8080000C_chklungoforcefield(Actor* arg0)
     func_8010A828(arg0, 0x40);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/forcefield/func_808000F0_chklungoforcefield.s")
+extern u32 D_8080046C_chklungoforcefield[];
+extern f32 time_getDelta(void);
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern void _subaddieaudioloop_entrypoint_1(Actor*, s32);
+extern s32 _subaddiefade_entrypoint_0(Actor*);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern void func_800C8E54(s32, f32, f32);
+
+void func_808000F0_chklungoforcefield(Actor* arg0)
+{
+    f32 f;
+
+    *(f32*)((u8*)arg0 + 0x1C) = (*(f32*)((u8*)arg0 + 0x20) * time_getDelta()) + *(f32*)((u8*)arg0 + 0x1C);
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_8080046C_chklungoforcefield);
+    _subaddieaudioloop_entrypoint_1(arg0, (s32)func_800F12D4((f32)_subaddiefade_entrypoint_0(arg0), 0.0f, 255.0f, 8000.0f, 32767.0f));
+    if (arg0->actorData[0] != 0) {
+        f = func_800F12D4((f32)_subaddiefade_entrypoint_0(arg0), 0.0f, 255.0f, 300.0f, 800.0f);
+        func_800C8E54(arg0->actorData[0], f, f + f);
+    }
+}
 
 extern void func_800C8B84(s32);
 extern void func_800E8C08(u8);
