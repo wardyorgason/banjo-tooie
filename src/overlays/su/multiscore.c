@@ -5,13 +5,19 @@
 #undef _fxdialog_entrypoint_4
 
 typedef struct {
-    u8 pad0[7];
+    u8 unk0;
+    u8 unk1;
+    s16 unk2;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
     u8 unk7;
     s16 unk8;
-    u8 padA[0xA];
+    u8 padA[6];
+    f32 unk10;
     f32 unk14;
     f32 unk18;
-    u8 pad1C[4];
+    s32 unk1C;
 } MsCell; /* 0x20 */
 
 typedef struct {
@@ -22,6 +28,11 @@ typedef struct {
 } MsData; /* 0x13C */
 
 typedef struct {
+    u8 pad0[0x28];
+    MsCell cells[7];
+} MsPlayer; /* 0x120 */
+
+typedef struct {
     s16 unk0;
     s16 unk2;
     s16 unk4;
@@ -30,6 +41,64 @@ typedef struct {
 } MsScore;
 
 extern s32 D_808014B0_sumultiscore[];
+s32 _gcstatusDll_entrypoint_13();
+s32 _gcstatusDll_entrypoint_11(void);
+s32 func_800D3948();
+void func_800AA200(s32);
+void func_800AA20C(s32, s32);
+
+typedef struct {
+    s32 unk0;
+    u8 pad4[0x24];
+    s16 f0;
+    s16 f1;
+    s16 f2;
+    s16 f3;
+    s16 f4;
+    s16 f5;
+    s16 f6;
+    s16 f7;
+    s16 f8;
+    s16 f9;
+    s16 f10;
+    s16 f11;
+    u8 pad40[0x4D8];
+    s32 count; /* 0x518 */
+} MsSetup;
+
+typedef struct {
+    s16 q[12];
+    MsCell cells[7];
+    u8 padF8[0x40];
+    s32 slot; /* 0x138 */
+} MsRow; /* 0x13C */
+
+typedef struct {
+    u8 pad0[0x160];
+    s32 slot;         /* 0x160 */
+} MsSlot;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4[15];
+} MsHdr;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4[9];
+    MsRow rows[6];
+} MsBoard;
+
+void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_800A8A04(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
+s32 func_800A940C(s32);
+int ml_timer_update(f32 *, f32);
+f32 time_getDelta(void);
+f32 func_80013970(f32);
+f32 mlAbsF(f32);
+s32 _badeathmatch_entrypoint_9(PlayerState *, s32);
+
+s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
 
 void sumultiscore_entrypoint_9(MsData *arg0, s32 arg1, s32 arg2, s32 arg3);
 
@@ -94,7 +163,32 @@ void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_6.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800BFC_sumultiscore.s")
+#else
+// NONMATCHING: frame 64 vs 56; arg2->unk1C loaded before the call and spilled; register numbers
+void func_80800BFC_sumultiscore(MsData *arg0, s32 arg1, MsCell *arg2) {
+    MsData *row;
+    MsSlot *ply;
+    s32 k;
+
+    if (arg2->unk6 != 0) {
+        row = &arg0[arg1];
+        ply = (MsSlot *)row;
+        if (ply->slot == 3) {
+            arg2->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), arg2->unk1C);
+        }
+        if (ml_timer_update(&arg2->unk14, time_getDelta())) {
+            k = arg0->unk4[ply->slot];
+            row->cells[k].unk6 = arg2->unk6;
+            ply->slot = 0;
+            arg2->unk6 = 0;
+        } else {
+            arg2->unk5 = (s32)(mlAbsF(func_80013970((arg2->unk14 - (s32)arg2->unk14) * 752.0f)) * 255.99f);
+        }
+    }
+}
+#endif
 
 void func_80800D24_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2) {
     arg2->unk8 = character_getCurrentHealth(arg1);
@@ -188,7 +282,9 @@ typedef struct {
     u16 unk2;
     u8 unk4;
     u8 unk5;
-    u8 pad6[6];
+    u8 pad6[4];
+    s8 unkA;
+    u8 padB;
     s8 unkC;
     s8 unkD;
     u8 padE[2];
@@ -220,4 +316,37 @@ void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_808011E0_sumultiscore.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80801340_sumultiscore.s")
+#else
+// NONMATCHING: float constants resolve to .rodata+92/96/100/104 instead of the R_ labels; lui/lwc1 scheduled after addiu/sb
+void func_80801340_sumultiscore(MsText *arg0, s32 arg1) {
+    switch (_gcstatusDll_entrypoint_13(arg1)) {
+        case 2:
+            arg0->unk2 = 0xBD9;
+            arg0->unkC -= 5;
+            arg0->unk10 = 0.6f;
+            break;
+        case 3:
+            arg0->unk2 = 0xBD0;
+            arg0->unkC -= 5;
+            arg0->unk10 = 0.6f;
+            break;
+        case 4:
+            arg0->unk2 = 0xBAB;
+            arg0->unkC -= 7;
+            arg0->unk10 = 0.7f;
+            break;
+        case 5:
+            arg0->unk2 = 0xBA2;
+            arg0->unkC -= 6;
+            arg0->unk10 = 0.6f;
+            break;
+        default:
+            arg0->unk2 = 0xB50;
+            arg0->unkA += 10;
+            arg0->unk10 = 0.5f;
+            break;
+    }
+}
+#endif
