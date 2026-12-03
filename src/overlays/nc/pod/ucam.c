@@ -29,9 +29,9 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_0.s")
 
-void ncpoducam_entrypoint_1(s16 arg0)
+void* ncpoducam_entrypoint_1(s16 arg0)
 {
-    func_8001B798(arg0);
+    return func_8001B798(arg0);
 }
 
 void func_8080145C_ncpoducam(NcPodUCam *arg0, s32 arg1, s32 arg2);
@@ -65,7 +65,13 @@ s16 ncpoducam_entrypoint_5(NcPodUCam *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800160_ncpoducam.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_6.s")
+void func_80800160_ncpoducam(NcPodUCam *arg0);
+
+void ncpoducam_entrypoint_6(s16 arg0)
+{
+    func_80800160_ncpoducam(ncpoducam_entrypoint_1(arg0));
+    func_8001B754(arg0);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808001F0_ncpoducam.s")
