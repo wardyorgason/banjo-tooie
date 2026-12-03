@@ -470,7 +470,35 @@ s32 func_801000D8(Actor* a0, s32 a1, s32 a2)
     return (s32)actor_getAdditionalMem(a0, a1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100120.s")
+void func_80100120(Actor* arg0)
+{
+	void (*fn)(Actor*);
+	ActorData* data;
+
+	if (arg0->unk74_21)
+	{
+		return;
+	}
+	data = actor_getActorData(arg0);
+	fn = data->unk34_func;
+	if (fn != NULL)
+	{
+		if (arg0->unk70_3)
+		{
+			if (func_80102F74(arg0, 0x80080000) != 0)
+			{
+				func_8010381C(arg0);
+			}
+		}
+		fn(arg0);
+		if (arg0->unk64_17)
+		{
+			arg0->unk7C_15 = 1;
+			arg0->unk7C_14 = 0;
+		}
+	}
+	arg0->unk74_21 = 1;
+}
 
 void func_800FFB74(void);
 
