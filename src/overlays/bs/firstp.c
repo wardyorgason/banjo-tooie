@@ -1672,7 +1672,27 @@ void func_808068E8_bsfirstp(PlayerState* self)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806928_bsfirstp.s")
+#else
+// NONMATCHING: the negated pitch lands in $f2 where the original uses $f0 (registers only)
+f32 func_80806928_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 v = -*(f32*)((u8*)temp + 0x184);
+
+    if (v < 0.0f) {
+        v = *(f32*)((u8*)temp + 0x1E8) * v;
+    } else {
+        v = -*(f32*)((u8*)temp + 0x1EC) * v;
+    }
+    if (*(s32*)((u8*)temp + 0x10) != 0) {
+        v += func_80809D94_bsfirstp(self);
+    }
+    *(f32*)((u8*)temp + 0x208) = v;
+    return ml_absNormalizeAngle_f(v - *(f32*)((u8*)temp + 0x20C)) / 12.0f;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069BC_bsfirstp.s")
