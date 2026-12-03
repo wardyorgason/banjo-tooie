@@ -19,7 +19,7 @@ extern void func_808001DC_chchuffy(void);
 extern s32 func_80800264_chchuffy(void);
 extern void func_80800410_chchuffy(Actor*, s32);
 extern void func_808017D4_chchuffy(Actor*, s32);
-extern s32 func_808018F8_chchuffy(Actor*);
+extern void func_808018F8_chchuffy(Actor*);
 extern s32 flag_getValue(s32);
 extern void flag_setValueTrue(s32);
 extern void flag_setValueFalse(s32);
@@ -181,7 +181,22 @@ void func_8080167C_chchuffy(s32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808017D4_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808018F8_chchuffy.s")
+void func_808018F8_chchuffy(Actor* arg0)
+{
+    s32 idx = func_80800110_chchuffy(4);
+
+    if (flag_getValue(D_8080247C_chchuffy[idx].unk0)) {
+        if (func_80800264_chchuffy()) {
+            func_808017D4_chchuffy(arg0, 6);
+        } else {
+            func_808017D4_chchuffy(arg0, 5);
+        }
+    } else if (flag_getValue(*(s16*)((u8*)D_8080247E_chchuffy + idx * 8))) {
+        func_808017D4_chchuffy(arg0, 8);
+    } else {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808019A4_chchuffy.s")
 
