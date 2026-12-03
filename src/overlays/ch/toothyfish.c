@@ -18,7 +18,9 @@ extern Unk80132ED0* _sueggmove_entrypoint_1(Actor*);
 extern s32 _sueggmove_entrypoint_2(Actor*);
 extern void func_80108B04(Actor*, u32);
 extern void func_80800188_chtoothyfish(f32*, f32, f32, f32);
-extern void func_8080096C_chtoothyfish(Actor*, Actor*);
+extern void func_8080096C_chtoothyfish(Actor*, Unk80132ED0*);
+extern s32 func_80800908_chtoothyfish(s32);
+extern void func_80800350_chtoothyfish(Actor*, u8*, s32);
 extern void func_80800F6C_chtoothyfish(f32*, f32, f32);
 
 #ifndef NONMATCHING
