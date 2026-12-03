@@ -364,7 +364,28 @@ void func_80802124_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080219C_chpotogoldgame.s")
+void func_8080219C_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+
+    switch (arg0->actorData[7]) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x29, 0x10);
+        default:
+            _capod_entrypoint_8(1);
+            arg0->actorData[7] = 1;
+            _gcdialogcamera_entrypoint_6(arg0->unk0);
+            _gcdialogcamera_entrypoint_8();
+            _capod_entrypoint_7(5, 1);
+        case 1:
+            break;
+    }
+    character_getCoords(character_getActiveIndex(), sp3C);
+    ml_vec3f_getVecFromYaw(sp30, func_800F5F24(character_getActiveIndex()), 300.0f);
+    ml_vec3f_add(sp3C, sp30);
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, sp3C, 0x22);
+}
 
 extern void _capod_entrypoint_3(u32);
 
