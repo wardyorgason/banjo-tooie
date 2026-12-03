@@ -716,7 +716,21 @@ void func_80802D04_chgameselect(Unk80132ED0* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808030EC_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808031F4_chgameselect.s")
+extern u32* func_80100074(Actor*, u32, u32);
+extern void func_80101FDC(Actor*, u32);
+
+void func_808031F4_chgameselect(Unk80132ED0* arg0, s32 arg1)
+{
+    Actor* temp_v0;
+    s32 temp;
+
+    temp_v0 = func_80106790(arg0);
+    temp = arg1;
+    temp_v0->actorData[5] = 0;
+    temp_v0->actorData[4] = temp;
+    func_80100074(temp_v0, 1, temp * 6);
+    func_80101FDC(temp_v0, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803248_chgameselect.s")
 
