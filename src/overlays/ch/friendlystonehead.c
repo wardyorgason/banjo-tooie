@@ -167,7 +167,70 @@ void func_80800444_chfriendlystonehead(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800540_chfriendlystonehead.s")
+#else
+// NONMATCHING: val lives in a2 (original v1) and the 0xF30 path spills/reloads its copy differently
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+} FriendlyStoneHeadEntry;
+
+extern FriendlyStoneHeadEntry D_80800908_chfriendlystonehead[];
+extern s16 D_8080099C_chfriendlystonehead;
+extern s16 D_8080099E_chfriendlystonehead;
+extern s16 D_808009A4_chfriendlystonehead;
+extern s32 D_80800998_chfriendlystonehead;
+
+s32 map_getCurrent(void);
+u32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+s32 flag_getMultipleValue(s32, s32);
+void flag_setMultipleValue(s32, s32, s32);
+s32 rand_iBounded(s32, s32);
+s32 _subaddiedialog_entrypoint_7(Actor*, s32, s32*);
+void func_80800328_chfriendlystonehead(Actor*);
+void func_80800444_chfriendlystonehead(Actor*);
+
+s32 func_80800540_chfriendlystonehead(Actor* arg0)
+{
+    u16 val;
+    u16 unk;
+    s32 idx;
+
+    switch (map_getCurrent())
+    {
+    case 0xBB:
+        func_80800328_chfriendlystonehead(arg0);
+        return 1;
+    case 0x12D:
+        func_80800444_chfriendlystonehead(arg0);
+        return 1;
+    }
+    idx = arg0->unk74_7 - 1;
+    val = D_80800908_chfriendlystonehead[idx].unk2;
+    if (character_includedInTransformMask(character_getActiveIndex(), 0x1000))
+    {
+        unk = 0xF5A;
+    }
+    else
+    {
+        unk = D_80800908_chfriendlystonehead[idx].unk0;
+    }
+    if (val == 0xF30)
+    {
+        if (!flag_getMultipleValue(0x32B, 2))
+        {
+            flag_setMultipleValue(0x32B, rand_iBounded(0, 3) + 1, 2);
+        }
+        val = val + flag_getMultipleValue(0x32B, 2) - 1;
+    }
+    D_8080099C_chfriendlystonehead = val;
+    D_808009A4_chfriendlystonehead = unk;
+    D_8080099E_chfriendlystonehead = val;
+    return _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, &D_80800998_chfriendlystonehead);
+}
+#endif
 
 void func_80800680_chfriendlystonehead(Actor* arg0, s32 arg1)
 {
