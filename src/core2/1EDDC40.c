@@ -180,7 +180,39 @@ f32 func_8010473C(Actor* arg0, s32 arg1) {
     return p->unk16;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104780.s")
+typedef struct {
+    u8 pad0[0x78];
+    u32 unk78_2 : 30;
+    u32 unk78_1 : 1;
+    u32 unk78_0 : 1;
+} Actor78Bits;
+
+void func_80104780(Actor* arg0) {
+    MyElement* p;
+    s32 sp38[3];
+    s32 sp2C[3];
+    s32 i;
+
+    p = func_801043D8(arg0);
+    if (!((Actor78Bits*)arg0)->unk78_1) {
+        return;
+    }
+    if (arg0->unk74_5) {
+        return;
+    }
+    if (p->unk3 == 0) {
+        return;
+    }
+    func_801049B4(p, arg0->position, sp38);
+    func_80104D80(sp38, 0x28);
+    func_80104E24(sp38, sp2C);
+    if (arg0->unk70_2 && !(p->unk24 & 0x4200000)) {
+        func_80105390(sp2C, sp2C);
+    }
+    for (i = 0; i < 3; i++) {
+        ((u8*)arg0)[0x98 + i] = (((u8*)arg0)[0x98 + i] * 3 + sp2C[i]) >> 2;
+    }
+}
 
 void func_8010486C(MyElement* arg0, f32* arg1) {
     s32 i;
