@@ -1,5 +1,7 @@
 #include "core2/1EEC090.h"
 
+void func_801107F0(u8 *self, u8 *arg1);
+
 s32 func_801127A0() 
 {
     return 0x24;
@@ -86,7 +88,10 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113410.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011347C.s")
+void func_8011347C(u8* arg0)
+{
+    func_801107F0(arg0, *(u8**)(arg0 + 0x28));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011349C.s")
 
