@@ -1,13 +1,62 @@
 #include "common.h"
+#include "core1/mlmtx.h"
+
+extern void func_800ADFE0(s16);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern s32 _subaddielink_entrypoint_4(s32*);
+extern u32 func_8010A828(Actor*, u32);
+extern f32 ml_vec3f_distance(f32*, f32*);
+extern void func_80800068_chnewfreezy(Actor*);
+extern void func_808000D4_chnewfreezy(Actor*);
+extern void func_808000AC_chnewfreezy(s32);
+extern void _sufreezy_entrypoint_5(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_6(Unk80132ED0*, s32);
+extern void _sufreezy_entrypoint_7(Unk80132ED0*, s32);
+extern s32 _subaddielink_entrypoint_3(void*);
+extern void actor_mark_delete(Actor*);
+extern s32 func_800DF324(void);
+extern void func_800AE1E8(s16, s32, s32);
+extern s32 func_800AE080(s16);
+extern void* _dbskeleton_entrypoint_4(s32, s32);
+extern s32 func_800AE630(s32, s32, s32, void*);
+extern void ml_vec3f_apply_scale(f32*, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void func_800EF5A0(f32*, f32*, f32, f32, f32);
+extern void func_800AE290(s16, s32, s32);
+extern MtxF* func_800ADE50(void*, s32, s32);
+extern void mlMtxSet(MtxF*);
+extern void mlMtxRotatePYR(f32, f32, f32);
+extern void mlMtxGet(MtxF*);
+extern void func_800F2C1C(MtxF*, f32*);
 
 void func_80800000_chnewfreezy()
 {
     _sufreezy_entrypoint_1();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800020_chnewfreezy.s")
+void func_80800020_chnewfreezy(Actor* arg0)
+{
+    Actor* a;
+    s16 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800068_chnewfreezy.s")
+    a = arg0;
+    v = a->unk0->unk10;
+    if (v != 0)
+    {
+        func_800ADFE0(v);
+        a->unk0->unk10 = 0;
+    }
+}
+
+void func_80800068_chnewfreezy(Actor* arg0)
+{
+    Actor* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    p = (Actor*)_subaddielink_entrypoint_4((s32*)p);
+    func_8010A828(p, ((u32)*(u8*)((u8*)arg0 + 0x79)) >> 4);
+}
 
 void func_808000AC_chnewfreezy(s32 arg0)
 {
@@ -20,11 +69,93 @@ void func_808000AC_chnewfreezy(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800824_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800974_chnewfreezy.s")
+#else
+// NONMATCHING: frame 152 vs 168, mtx temp slot, $f20/$f22 pairing, temp regs
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 pad18[0x48];
+} NfVec;
+
+void func_80800974_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    MtxF mtx;
+    NfVec* p;
+    s32 model;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800AE290(arg0->unk0->unk10, arg1, func_800DF324());
+    model = func_800AE080(arg0->unk0->unk10);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            mlMtxSet(func_800ADE50((void*)model, arg1, (s32)_dbskeleton_entrypoint_4(arg1, i)));
+            mlMtxRotatePYR(arg0->rotation[0], arg0->rotation[1], arg0->rotation[2]);
+            mlMtxGet(&mtx);
+            func_800F2C1C(&mtx, &p->unkC);
+            p->unk14 = -p->unkC;
+            p->unkC = 0.0f;
+            p->unk10 -= 90.0f;
+            i++;
+            p++;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800AA4_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800BFC_chnewfreezy.s")
+#else
+// NONMATCHING: only $t-register numbers differ (t8/t9/t0/t1 vs t9/t0/t2/t3)
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    u8 padC[0x3C];
+    f32 unk48;
+    f32 unk4C;
+    u8 pad50[0xC];
+    s8 unk5C;
+    u8 pad5D[3];
+} NewfreezyEntry;
+
+void func_80800BFC_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    NewfreezyEntry* p;
+    s32 model;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800AE1E8(arg0->unk0->unk10, arg1, func_800DF324());
+    model = func_800AE080(arg0->unk0->unk10);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            func_800AE630(model, arg1, (s32)_dbskeleton_entrypoint_4(arg1, i), p);
+            ml_vec3f_apply_scale((f32*)p, *(f32*)((u8*)arg0 + 0x34));
+            func_800EF5A0((f32*)p, arg0->rotation, p->unk0, p->unk4, p->unk8);
+            ml_vec3f_add((f32*)p, arg0->position);
+            p->unk4C = 0.0f;
+            ml_vec3f_copy((f32*)((u8*)p + 0x24), (f32*)p);
+            i++;
+            p++;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800D28_chnewfreezy.s")
 
@@ -32,13 +163,92 @@ void func_808000AC_chnewfreezy(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808011A8_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808012F8_chnewfreezy.s")
+#else
+// NONMATCHING: only temp register numbers differ ($t6/$t7/$t9 vs $t7/$t8/$t1)
+typedef struct {
+    u8 pad0[0x48];
+    f32 unk48;
+    u8 pad4C[0x10];
+    s8 unk5C;
+    u8 pad5D[3];
+} NewfreezyEntry;
+
+f32 func_808012F8_chnewfreezy(Actor* arg0)
+{
+    NewfreezyEntry* e;
+    f32 ret;
+    f32 d;
+    u32 i;
+
+    e = actor_getAdditionalMem(arg0, 0);
+    ret = 0.0f;
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            if (e->unk5C != 3)
+            {
+                d = ml_vec3f_distance((f32*)((u8*)arg0 + 0x28), (f32*)e) + (25.0f * e->unk48);
+                if (ret < d)
+                {
+                    ret = d;
+                }
+            }
+            i++;
+            e++;
+        } while (i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/chnewfreezy_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808016B4_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808017FC_chnewfreezy.s")
+#else
+// NONMATCHING: extra move a0,s0 before c.lt.s; arg2 spilled late instead of at entry
+s32 func_808017FC_chnewfreezy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v = arg2;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        if (0.75f < arg0->unk50)
+        {
+            func_80800068_chnewfreezy(arg0);
+            _sufreezy_entrypoint_5(arg0->unk0, v);
+            func_808000D4_chnewfreezy(arg0);
+            func_808000AC_chnewfreezy((s32)arg0);
+        }
+        break;
+    case 0x3F:
+        _sufreezy_entrypoint_6(arg0->unk0, v);
+        break;
+    case 0x40:
+        func_80800068_chnewfreezy(arg0);
+        _sufreezy_entrypoint_7(arg0->unk0, v);
+        func_808000D4_chnewfreezy(arg0);
+        func_808000AC_chnewfreezy((s32)arg0);
+        break;
+    case 0x95:
+        if (_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 1)) == 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_80801978_chnewfreezy;
 ActorData* chnewfreezy_entrypoint_1()
