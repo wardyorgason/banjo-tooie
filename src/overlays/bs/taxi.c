@@ -232,7 +232,15 @@ void bstaxi_entrypoint_19(PlayerState* self)
     bstaxi_entrypoint_0(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_20.s")
+void bstaxi_entrypoint_20(PlayerState* self)
+{
+    bstaxi_entrypoint_1(self);
+    baanim_playForDuration_loopSmooth(self, 0xF4, 1.0f);
+    func_8009FFD8(self, 2, 1, 1, 2);
+    baanim_setDurationRange(self, 0.3f, 1.5f);
+    func_8008C9F0(self, 30.0f, 200.0f, 1.1f, 0.5299999714f);
+    func_8008CA30(self, 1.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_21.s")
 
