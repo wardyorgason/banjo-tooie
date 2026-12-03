@@ -12,6 +12,10 @@
 s32 func_808001C0_chfactoryroofbits(s32, void*, f32*, f32*);
 extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
 extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern f32 func_80103EF4(Actor*);
+extern s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
+extern void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+extern void _chdoormake_entrypoint_10(Actor*, s32, s32);
 
 void func_80800000_chfactoryroofbits(Actor* arg0)
 {
@@ -88,7 +92,17 @@ ActorData* chfactoryroofbits_entrypoint_1()
 {
     return &D_80800A08_chfactoryroofbits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800624_chfactoryroofbits.s")
+s32 func_80800624_chfactoryroofbits(Actor* arg0)
+{
+    _chdoormake_entrypoint_3(arg0, *(f32*)((u8*)arg0 + 0x48), 90.0f, func_80103EF4(arg0), 0x20AE, 0xA08);
+    _chdoormake_entrypoint_5(arg0, 3.0f);
+    _chdoormake_entrypoint_6(arg0, 7.0f);
+    _chdoormake_entrypoint_8(arg0, 4);
+    _chdoormake_entrypoint_9(arg0, 0, 1, 0x10);
+    _chdoormake_entrypoint_10(arg0, 0, 0x19C);
+    _chdoormake_entrypoint_9(arg0, 1, 0xB, 0x10);
+    _chdoormake_entrypoint_10(arg0, 1, 0x19D);
+}
 
 extern ActorData D_80800A50_chfactoryroofbits;
 ActorData* chfactoryroofbits_entrypoint_2()
