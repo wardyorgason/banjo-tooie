@@ -7,12 +7,18 @@ typedef struct {
     u8 unk0;
     u8 unk1;
     u8 pad2[2];
-    f32 unk4;
-    f32 unk8;
-    f32 unkC;
+    union {
+        struct {
+            f32 unk4;
+            f32 unk8;
+            f32 unkC;
+        };
+        f32 vec[3];
+    };
 } Unk80108;
 
 #define UNK108(self) (*(Unk80108**)((u8*)(self) + 0x108))
+#define UNK108V(self) (UNK108(self))
 
 extern s16 D_80119260[];
 extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
@@ -98,4 +104,50 @@ void func_800A2018(PlayerState* self, s32 arg1)
 void func_800A2058(PlayerState* self)
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A2060.s")
+
+void func_800A2060(PlayerState* self)
+{
+    s32 i;
+    f32 sp38[3];
+
+    switch (UNK108(self)->unk0)
+    {
+    case 0:
+        ml_vec3f_assign_value(sp38, 255.0f, 255.0f, 255.0f);
+        break;
+    case 3:
+        ml_vec3f_copy(sp38, &UNK108(self)->unk4);
+        break;
+    default:
+        if (func_800965C8(self) != 0)
+        {
+            func_800A1968(self, (s32*)sp38);
+        }
+        else
+        {
+            ml_vec3f_copy(sp38, &UNK108(self)->unk4);
+        }
+        break;
+    }
+
+    for (i = 0; i < 3; i++)
+    {
+        if (UNK108V(self)->vec[i] < sp38[i])
+        {
+            UNK108V(self)->vec[i] = UNK108V(self)->vec[i] + 40.0f;
+            if (sp38[i] < UNK108V(self)->vec[i])
+            {
+                UNK108V(self)->vec[i] = sp38[i];
+            }
+        }
+        else if (sp38[i] < UNK108V(self)->vec[i])
+        {
+            UNK108V(self)->vec[i] = UNK108V(self)->vec[i] - 40.0f;
+            if (UNK108V(self)->vec[i] < sp38[i])
+            {
+                UNK108V(self)->vec[i] = sp38[i];
+            }
+        }
+    }
+}
+
