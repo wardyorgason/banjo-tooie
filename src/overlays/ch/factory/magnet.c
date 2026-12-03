@@ -1,10 +1,21 @@
 #include "common.h"
 
+void ml_vec3f_copy(f32*, f32*);
+u32 character_getActiveIndex(void);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800224_chfactorymagnet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_8080083C_chfactorymagnet.s")
+void func_8080083C_chfactorymagnet(Actor* arg0)
+{
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp24, _subaddiefind_entrypoint_2(0x3FC, 0)->position);
+    func_800F4EC8(character_getActiveIndex(), sp24, 500.0f, 0.0f, 200.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800898_chfactorymagnet.s")
 
