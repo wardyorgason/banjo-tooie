@@ -59,7 +59,7 @@ void func_80106A60()
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE0310/func_80106A98.s")
 #else
-// NONMATCHING: temp register numbering only (original skips t7 after the first srl, so every later temp is one higher)
+// NONMATCHING: temp register numbering only (original skips t7 after the first srl, so every later temp is one higher); the negu/lbu block in the sp24==0 arm is scheduled after the trailing lbu
 void func_80106A98(Actor *arg0, void *arg1) {
     s32 sp24;
 
@@ -77,7 +77,7 @@ void func_80106A98(Actor *arg0, void *arg1) {
         sp24 = func_80106C4C(arg0);
         if (!func_800B27A0(arg1)) {
             ((LocalActor1EE0310 *)arg0)->unk78_6 = 0;
-            arg0->unk74_6 = 0;
+            *(u8 *)((u8 *)arg0 + 0x77) &= ~0x40;
             return;
         }
         if (sp24) {
