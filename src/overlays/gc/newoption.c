@@ -109,7 +109,18 @@ void gcnewoption_entrypoint_24(OptionState* arg0, s32 arg1, s32 arg2) {
 	(&arg0->unkB0)[arg1] = arg2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_25.s")
+#else
+// NONMATCHING: register allocation of the two lbu/ori temporaries differs (t8/t9/t0 vs t9/t0)
+void gcnewoption_entrypoint_25(OptionState* arg0, s32 arg1) {
+	if (arg1 != 0) {
+		((u8*)arg0)[0x1D] &= ~0x40;
+	} else {
+		((u8*)arg0)[0x1D] |= 0x40;
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
 
