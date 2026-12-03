@@ -32,6 +32,20 @@ void _capod_entrypoint_13(void*, s32, s32, s32);
 extern s32 D_80800E80_chfireicestorm;
 extern s32 D_80800E94_chfireicestorm;
 f32 func_800F5BF0(s32, f32*);
+void func_80800A50_chfireicestorm(Actor*);
+void ml_getScaledVec3f(f32*, f32*, f32);
+void ml_vec3f_sum(f32*, f32*, f32*);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+f32 time_getDelta(void);
+s32 timer_reachedZero(f32*);
+void _subaddieaudioloop_entrypoint_5(Actor*, f32*, s32, s32, s32*);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void _subaddiefade_entrypoint_3(Actor*);
+void ml_vec3f_add(f32*, f32*);
+void func_80800D0C_chfireicestorm(Actor*);
+void func_80800DC8_chfireicestorm(Actor*);
+void func_80800E08_chfireicestorm(Actor*);
+extern s32 D_80800F38_chfireicestorm;
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
