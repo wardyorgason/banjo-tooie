@@ -46,7 +46,26 @@ void func_8080056C_chjollyroger(Actor *arg0)
     _subaddieaudioquick_entrypoint_4(arg0, (f32 *)arg0->actorData, D_80801430_chjollyroger, D_8080143C_chjollyroger);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_8080059C_chjollyroger.s")
+extern u8 D_80801456_chjollyroger;
+extern u32 D_80801448_chjollyroger[];
+void func_80800E6C_chjollyroger(Actor *, s32, s32);
+s32 _subaddiedialog_entrypoint_8(Actor*, f32*, s32, s32, s32);
+s32 _subaddiedialog_entrypoint_9(Actor*, s32, s32, s32);
+
+s32 func_8080059C_chjollyroger(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 ret;
+
+    D_80801456_chjollyroger = arg3;
+    ret = _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)D_80801448_chjollyroger, arg1, arg2);
+    if (ret == 0) {
+        return 0;
+    }
+    if (_subaddiedialog_entrypoint_9(arg0, ret, arg1, arg2) != 3) {
+        func_80800E6C_chjollyroger(arg0, 3, 0);
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800624_chjollyroger.s")
 
@@ -76,7 +95,6 @@ void func_80800DB8_chjollyroger(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
-void func_80800E6C_chjollyroger(Actor *, s32, s32);
 s32 _gcdialogcamera_entrypoint_0(s32, s32);
 
 s32 func_80800DD8_chjollyroger(Actor *arg0, s32 arg1, s32 arg2)
