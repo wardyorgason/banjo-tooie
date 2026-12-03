@@ -287,7 +287,37 @@ void chboilerid_entrypoint_5(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_6.s")
+#else
+// NONMATCHING: temp table base spilled to 0x20(sp) instead of 0x24(sp) only
+void chboilerid_entrypoint_6(Actor* arg0, f32 arg1)
+{
+    u8* mem;
+    s32 idx;
+    u32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32*)((u8*)arg0 + 0x58) = arg1;
+    state = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    if (state == 3) {
+        return;
+    }
+    if (state == 2) {
+        return;
+    }
+    idx = func_80800CB0_chboilerid((Actor*)mem);
+    _mlwave_entrypoint_3(mem, (f32)D_80800D00_chboilerid[idx].unk4, (f32)D_80800D00_chboilerid[idx].unk6);
+    _mlwave_entrypoint_3(mem + 0x3C, (f32)D_80800D00_chboilerid[idx].unkC, (f32)D_80800D00_chboilerid[idx].unkE);
+    _mlwave_entrypoint_3(mem + 0x20, (f32)D_80800D00_chboilerid[idx].unk14, (f32)D_80800D00_chboilerid[idx].unk16);
+    *(s16*)(mem + 0x58) = D_80800D00_chboilerid[idx].unk1A;
+    *(s16*)(mem + 0x5A) = D_80800D00_chboilerid[idx].unk18;
+    *(s16*)(mem + 0x5C) = D_80800D00_chboilerid[idx].unk1C;
+    func_80101FDC(arg0, 2);
+    flag_setValue(0x66F, 1);
+    func_800CF2D4(3);
+}
+#endif
 
 s32* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
 
