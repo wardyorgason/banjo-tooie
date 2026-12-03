@@ -1,9 +1,42 @@
 #include "common.h"
 
+/* prototypes for functions and data used below */
 void* actor_getAdditionalMem(Actor*, u32);
 extern f32 D_80801234_sukickball[];
+extern Vec3f D_80801200_sukickball;
+extern s32 D_80801218_sukickball[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/func_80800000_sukickball.s")
+void func_800DF830(s32);
+void func_800DF744(s32, s32);
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
+s32 func_801039E4(Unk80132ED0*);
+void func_80101870(Actor*, void*);
+f32 func_80102D78(Actor*, f32*);
+s32 func_80102CF4(Actor*, f32);
+void func_80102B2C(Actor*, f32);
+s32 func_801022E4(Actor*);
+void* func_80104248(Actor*);
+void anctrl_setIndex(void*, s32);
+void anctrl_start(void*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_80101CDC(Actor*, f32);
+s32 func_80101E14(Actor*, f32);
+void func_800C4140(u32, f32*, u32);
+s32 map_getCurrent(void);
+void func_800F8294(s32, f32*);
+void func_800D2748(s32, s32);
+void func_800D2770(s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+void func_800D28A0(s32);
+
+void func_80800000_sukickball(Unk80132ED0* arg0, s32 arg1, f32* arg2, f32 arg3)
+{
+    Vec3f v;
+
+    v = D_80801200_sukickball;
+    func_800DF830(3);
+    func_800DE448(arg2, v.f, arg3, 0, func_801039E4(arg0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_0.s")
 
