@@ -100,7 +100,26 @@ void func_80800E64_chamazongoldhordeofficial(Actor *arg0)
     _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808011D0_chamazongoldhordeofficial, D_8080135C_chamazongoldhordeofficial);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800E94_chamazongoldhordeofficial.s")
+extern u32 D_80801368_chamazongoldhordeofficial[];
+extern s32 D_80801380_chamazongoldhordeofficial[];
+s32 func_80101E14(Actor *, f32);
+
+void func_80800E94_chamazongoldhordeofficial(Actor *arg0)
+{
+    u8 *p;
+    s32 ret;
+
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808011D0_chamazongoldhordeofficial, D_80801368_chamazongoldhordeofficial);
+    if (func_80101E14(arg0, 0.5f)) {
+        p = actor_getAdditionalMem(arg0, 0);
+        p[0x68]++;
+        ret = _glcutDll_entrypoint_20() ? 1 : 5;
+        if (ret < p[0x68]) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801380_chamazongoldhordeofficial);
+            p[0x68] = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800F40_chamazongoldhordeofficial.s")
 
