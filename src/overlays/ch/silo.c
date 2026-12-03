@@ -18,7 +18,15 @@ void func_80800104_chsilo(Actor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_8080015C_chsilo.s")
+s32 func_8080015C_chsilo(Actor *arg0, s32 arg1) {
+    if (arg1 == arg0->unk6C_0) {
+        return FALSE;
+    }
+    if (!flag_getValue(arg1 + 0x32C)) {
+        return FALSE;
+    }
+    return TRUE;
+}
 
 s32 func_808001A8_chsilo(Actor *arg0) {
     s32 count;
