@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ba/playerstate.h"
 #include "ba/statetimer.h"
+#include "core2/1EC8070.h"
 
 typedef struct BaInvisibleBlock {
     u8 pad0[0x10];
@@ -154,4 +155,26 @@ void bainvisible_entrypoint_8(PlayerState* self, s32 arg1, f32 arg2, f32 arg3)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_9.s")
+void bainvisible_entrypoint_9(PlayerState** arg0, s32 arg1, f32* arg2)
+{
+    f32 sp7C[3];
+    f32 sp5C[8];
+    s32 i;
+    s32 j;
+    PlayerState* cur;
+    f32 f;
+
+    for (i = 0; i < arg1; i++) {
+        func_8009BC08(arg0[i], sp7C);
+        f = func_800EFC7C(sp7C, arg2);
+        cur = arg0[i];
+        j = i;
+        while (j > 0 && sp5C[j - 1] < f) {
+            arg0[j] = arg0[j - 1];
+            sp5C[j] = sp5C[j - 1];
+            j--;
+        }
+        arg0[j] = cur;
+        sp5C[j] = f;
+    }
+}
