@@ -2,6 +2,8 @@
 
 /* prototypes */
 extern void _idworld_entrypoint_3(s32);
+extern void ml_vec3f_to_vec3i(s32*, f32*);
+extern void func_800C8E84(s32, u32*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800000_chfiregen.s")
 
@@ -81,7 +83,15 @@ ActorData* chfiregen_entrypoint_11()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800C44_chfiregen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800E54_chfiregen.s")
+void func_80800E54_chfiregen(Actor* arg0) {
+    s32 ivec[3];
+
+    if ((s32)arg0->unk50 == -1) {
+        return;
+    }
+    ml_vec3f_to_vec3i(ivec, (f32*)((u8*)arg0 + 0x18));
+    func_800C8E84((s32)arg0->unk50, ivec);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800EB8_chfiregen.s")
 
