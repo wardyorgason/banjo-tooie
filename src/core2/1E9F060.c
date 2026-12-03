@@ -125,7 +125,11 @@ void func_800C5EB8(UNKfunc_800C68A0_ARG0* arg0, f32 arg1, s32 arg2, s32 arg3, f3
 	ml_vec3f_copy(arg0->unk64, arg4);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5F40.s")
+void func_800C5F40(UNKfunc_800C68A0_ARG0* arg0, UNKfunc_800C68A0_ARG0* arg1, s32 arg2)
+{
+	func_800C5EB8(arg0, *(f32*)&arg1->unkC, arg1->unk10, *(s16*)((u8*)arg1 + 0x14),
+	              (f32*)arg1, arg1->unk18, (void*)arg2);
+}
 
 void func_800C5F8C(UNKfunc_800C68A0_ARG0* arg0)
 {
