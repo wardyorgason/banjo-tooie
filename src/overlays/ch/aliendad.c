@@ -5,6 +5,11 @@
 #include "su/baddiedialog.h"
 #include "ca/pod.h"
 #include "core2/1ED8C80.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
+#include "su/expression.h"
+#include "su/baddiefind.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
@@ -15,6 +20,13 @@ extern s32 D_80802824_chaliendad;
 extern s32 D_808025C0_chaliendad;
 
 void func_80801E80_chaliendad(Actor*);
+void func_80801C9C_chaliendad(Actor*, s32, s32);
+void func_80801324_chaliendad(Actor*, s32);
+void func_8080142C_chaliendad(Actor*);
+void func_8080152C_chaliendad(Actor*);
+void func_80801868_chaliendad(Actor*);
+s32 func_80801DD0_chaliendad(void);
+void func_80801D40_chaliendad(Actor*, s32, s32, s32);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -57,7 +69,18 @@ void func_80801220_chaliendad(Actor* arg0, s32 arg1, s32* arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801254_chaliendad.s")
+s32 func_80801254_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2))
+    {
+        if (arg0->actorData[1] != 2)
+        {
+            func_80801C9C_chaliendad(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808012AC_chaliendad.s")
 
