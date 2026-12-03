@@ -1,6 +1,8 @@
 #include "common.h"
-#include "core2/1EA9160.h"
+#include "collectableTypes.h"
 #include "su/baddieaudioquick.h"
+
+void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -42,7 +44,27 @@ void func_80800534_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800578_chtiptup.s")
 
+extern s32 D_80801580_chtiptup[];
+extern s32 func_800B53A4(s32);
+extern void func_800BABB8(s32, f32*, f32*, s32, s32*);
+extern void func_800BA22C(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800614_chtiptup.s")
+#else
+// NONMATCHING: arg4 is held in $v0 where the original uses $v1 (register choice only)
+void func_80800614_chtiptup(Actor* arg0, f32* arg1, s32 arg2, s32 arg3, s32* arg4)
+{
+    s32 tmp;
+
+    tmp = func_800B53A4(arg2);
+    func_800BABB8(tmp, arg0, arg1, arg3, D_80801580_chtiptup);
+    if (arg4 != 0) {
+        func_800BABB8(tmp, arg0, arg1, arg3, arg4);
+    }
+    func_800BA22C(tmp, arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800694_chtiptup.s")
 
