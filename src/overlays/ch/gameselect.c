@@ -44,7 +44,7 @@ void func_808062CC_chgameselect(s32, s32);
 void func_80802BE8_chgameselect(Unk80132ED0*);
 void func_80803604_chgameselect(s32, s32, s32, s32);
 void func_8080401C_chgameselect(OptionState*, s32, s32);
-void func_80807790_chgameselect(Actor*, s32);
+s32 func_80807790_chgameselect(Actor*, s32);
 void func_80806370_chgameselect(Actor*, s32);
 void func_80803420_chgameselect(Actor*, s32);
 void func_80803048_chgameselect(Actor*, s32);
@@ -2085,7 +2085,19 @@ s32 func_808070C0_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808075D0_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807790_chgameselect.s")
+s32 func_80807790_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    s32* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < arg0->unk6C_0; i++) {
+        if (_gczoombox_entrypoint_3(p[i]) != arg1) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807824_chgameselect.s")
 
