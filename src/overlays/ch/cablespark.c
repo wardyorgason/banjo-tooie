@@ -21,6 +21,8 @@ s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
 extern ActorData D_80800B88_chcablespark;
 s32 func_80800828_chcablespark(Actor* arg0);
 void func_808008BC_chcablespark(Actor* arg0);
+void func_80800A48_chcablespark(Actor* arg0);
+void func_80101010(f32*);
 
 ActorData* chcablespark_entrypoint_0()
 {
@@ -53,7 +55,40 @@ void func_808002BC_chcablespark(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808002E8_chcablespark.s")
+#else
+// NONMATCHING: register numbers only (t6/t7/t8/t9/t1/t3 vs t7/t8/t9/t0/t2/t4)
+s32 func_808002E8_chcablespark(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp24[3];
+    f32 inv;
+
+    switch (arg1) {
+    case 10:
+        *(u8*)((u8*)arg0 + 0x64) = (*(u8*)((u8*)arg0 + 0x64) & 0xFFFE) | (func_80800828_chcablespark(arg0) & 1);
+        if (arg0->unk74_7 == 0x35) {
+            *(u8*)((u8*)arg0 + 0x64) &= 0xFE;
+            if (func_80800828_chcablespark(arg0)) {
+                _subaddieDll_entrypoint_4(arg0, 1);
+            }
+        }
+        break;
+    case 0x95:
+        func_80800A48_chcablespark(arg0);
+        return 1;
+    case 0x97:
+        inv = 1.0f / arg0->scale;
+        ml_vec3f_getVecFromYaw(sp24, arg0->rotation[1], 150.0f * inv);
+        sp24[1] += 175.0f * inv;
+        func_80101010(sp24);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080040C_chcablespark.s")
 
