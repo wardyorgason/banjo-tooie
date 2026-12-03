@@ -1,5 +1,16 @@
 #include "common.h"
 
+extern u32* func_80100074(Actor*, u32, u32);
+extern void func_80102B6C(Actor*, f32);
+extern void func_80102B2C(Actor*, f32);
+extern s32 func_8010B990(Actor*, s32);
+extern void func_800EEC30(f32*, f32, f32, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern s32 func_800CC338(f32*, s32, s32);
+extern f32* func_800CC63C(s32, s32);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern f32 rand_fBounded(f32, f32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800000_chlagoonfish.s")
 
 void func_80800A44_chlagoonfish(Actor*, s32);
@@ -20,16 +31,6 @@ void func_808001A0_chlagoonfish(Actor* arg0)
     *(f32 *)((u8 *)arg0 + 0x34) = (f32)_subaddiesect_entrypoint_1(arg0);
 }
 
-extern u32* func_80100074(Actor*, u32, u32);
-extern void func_80102B6C(Actor*, f32);
-extern void func_80102B2C(Actor*, f32);
-extern s32 func_8010B990(Actor*, s32);
-extern void func_800EEC30(f32*, f32, f32, f32);
-extern void ml_vec3f_add(f32*, f32*);
-extern s32 func_800CC338(f32*, s32, s32);
-extern f32* func_800CC63C(s32, s32);
-extern void ml_vec3f_copy(f32[3], f32[3]);
-extern f32 rand_fBounded(f32, f32);
 
 void func_80800240_chlagoonfish(arg0) Actor* arg0;
 {
