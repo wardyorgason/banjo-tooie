@@ -113,8 +113,6 @@ s32 func_8080055C_chdinofoot(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808005C4_chdinofoot.s")
 
-s32 func_808005C4_chdinofoot(Actor*);
-
 void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 void _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 s32 func_80101E14(Actor*, f32);
