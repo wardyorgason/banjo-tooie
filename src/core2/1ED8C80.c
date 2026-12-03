@@ -51,7 +51,41 @@ void func_800FF44C(void)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FF4A4.s")
+void func_8010381C(Actor*);
+void func_80103938(Actor*);
+void* func_80105494(Actor*);
+void func_80105634(Actor*);
+void func_80104328(Actor*);
+void func_80104504(Actor*);
+void func_80106EE0(Actor*);
+void func_800D8808(s32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+
+void func_800FF4A4(Actor* arg0)
+{
+	Unk80132ED0* temp_s0;
+	void* temp_v0;
+	s32 i;
+
+	temp_s0 = arg0->unk0;
+	func_8010381C(arg0);
+	func_80103938(arg0);
+	if (*(u32*)((u8*)arg0 + 0x7C) & 0xFFF)
+	{
+		temp_v0 = func_80105494(arg0);
+		func_800D8808(((u32)*(s32*)((u8*)temp_v0 + 0x24) << 23) >> 29);
+		func_80105634(arg0);
+	}
+	*(u16*)((u8*)temp_s0 + 0x24) = *(u16*)((u8*)temp_s0 + 0x24) & 0x3F;
+	func_80104328(arg0);
+	_subaddieaudioloop_entrypoint_2(arg0);
+	func_80104504(arg0);
+	func_80106EE0(arg0);
+	for (i = 0; i != 3; i++)
+	{
+		func_80100074(arg0, i, 0);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FF564.s")
 
