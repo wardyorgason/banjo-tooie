@@ -11,7 +11,7 @@ void func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
 void func_800BA3FC(s32, s32);
 void func_800BA22C(s32, s32);
 void func_800BF744(s32, s32);
-void func_800BF544(s32);
+void func_800BF544(s32, s32, s32);
 f32 rand_fBounded(f32, f32);
 s32 rand_percentChance(f32);
 u32 character_getActiveIndex(void);
@@ -130,7 +130,15 @@ s32 func_80801500_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_8080153C_chhoopswoop.s")
+void func_8080153C_chhoopswoop(Actor* arg0)
+{
+    func_800BF744(1, 0);
+    func_800BF744(2, 1);
+    func_800BF544(0, 0, 0);
+    if (arg0->unk70_10 == 1) {
+        _subaddiemulti_entrypoint_1(0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808015A4_chhoopswoop.s")
 
