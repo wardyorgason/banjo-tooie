@@ -56,7 +56,31 @@ s32 func_80800198_chmadamegrunty(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_80800200_chmadamegrunty.s")
+void func_80800200_chmadamegrunty(Actor* arg0)
+{
+    s32 idx;
+
+    idx = character_getActiveIndex();
+    if (func_800F6438(idx) == 0)
+    {
+        return;
+    }
+    if (func_800F6478(idx) == 0)
+    {
+        return;
+    }
+    if (func_8010C500(arg0) != 0)
+    {
+        if (character_includedInTransformMask(idx, 0x10000) == 0)
+        {
+            func_800F497C(idx);
+            func_800F49D4(idx, func_8010D5DC, arg0->unk0);
+            func_800F4AC0(idx, arg0->position, 170.0f);
+            func_8080082C_chmadamegrunty(arg0, 2);
+            _capod_entrypoint_13(arg0->unk0, NULL, 0xAE, 0x20);
+        }
+    }
+}
 
 void func_808002BC_chmadamegrunty(Actor* arg0)
 {
