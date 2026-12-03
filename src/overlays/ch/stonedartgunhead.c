@@ -55,7 +55,32 @@ void func_80800BE8_chstonedartgunhead(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800C28_chstonedartgunhead.s")
 
+typedef struct {
+    u8 pad0[0x24];
+    u32 unk24;
+} Unk80800D50;
+
+void func_80102424(Actor*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800D50_chstonedartgunhead.s")
+#else
+// NONMATCHING: unused arg0 is spilled instead of arg2; bnez vs bnezl; result computed in v1 then moved
+s32 func_80800D50_chstonedartgunhead(Actor* arg0, s32 arg1, Unk80800D50* arg2)
+{
+    s32 ret;
+
+    if (arg1 == 0x40) {
+        if ((arg2->unk24 >> 22) == 0) {
+            func_80102424((Actor*)arg2, 9);
+        }
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 extern ActorData D_80800FB0_chstonedartgunhead;
 ActorData* chstonedartgunhead_entrypoint_1()
