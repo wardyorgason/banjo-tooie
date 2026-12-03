@@ -270,7 +270,48 @@ s32 func_801078AC(Actor *arg0, f32 *arg1) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801078DC.s")
+#else
+// NONMATCHING: frame size, stack slots, register choice and scheduling only (see notes/attempts)
+void func_801078DC(Actor *arg0, void *arg1) {
+    f32 sp90[0x14][3];
+    f32 sp84[3];
+    s32 sp78;
+    s32 sp74;
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 *var_s0;
+    s32 temp_s6;
+    s32 temp_v0;
+    s32 var_s2;
+
+    sp74 = *(s16 *)arg1;
+    temp_v0 = _subaddievolume_entrypoint_0(arg0, sp90[0], 3, 0x14, &sp74);
+    temp_s6 = temp_v0;
+    *(s16 *)arg1 = sp74;
+    if (temp_v0 > 0) {
+        func_80103F38(arg0, sp84);
+        sp78 = func_800B5BE4(0x11);
+        func_800BABB8(sp78, NULL, NULL, 1.0f, D_80124508);
+    }
+    if (temp_s6 > 0) {
+        var_s2 = 0;
+        var_s0 = sp90[0];
+        do {
+            ml_getdiff_vec3f(sp68, var_s0, sp84);
+            ml_vec3f_set_length(sp68, 40.0f);
+            ml_vec3f_add(var_s0, sp68);
+            ml_getdiff_vec3f(sp68, sp84, var_s0);
+            ml_vec3f_apply_scale(sp68, -1.0f);
+            ml_vec3f_sum(sp5C, var_s0, sp68);
+            func_800BABB8(sp78, var_s0, sp5C, 1.0f, D_80124538);
+            var_s2 += 1;
+            var_s0 += 3;
+        } while (var_s2 != temp_s6);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107A80.s")
 
