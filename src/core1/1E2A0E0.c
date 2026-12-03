@@ -316,4 +316,8 @@ void func_80013324()
     func_800132BC();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_8001334C.s")
+void func_8001334C(void) {
+    while (D_8003CC70 > 0) {
+        func_800132BC();
+    }
+}
