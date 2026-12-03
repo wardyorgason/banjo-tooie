@@ -237,7 +237,19 @@ void func_80802198_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808021C4_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808022A8_chtntmineshoot.s")
+void func_808022A8_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    f32 sp2C;
+
+    if (arg1 != 0) {
+        if (func_800F1EA4((f32 *)&arg0->actorData[4], &sp2C) != 0) {
+            arg0->rotation[1] = sp2C;
+        }
+        ml_vec3f_apply_scale((f32 *)&arg0->actorData[4], 0.8f);
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    arg0->rotation[0] += arg0->unk50 * time_getDelta();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80802320_chtntmineshoot.s")
 
