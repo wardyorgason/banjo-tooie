@@ -11,7 +11,30 @@ void func_8080022C_chlagoonlockerdoorhits(Actor* arg0);
 extern s32 D_808003CC_chlagoonlockerdoorhits[];
 extern s32 D_808003A0_chlagoonlockerdoorhits[];
 
+extern s16 D_808003F8_chlagoonlockerdoorhits[];
+void func_80103014(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/lockerdoorhits/func_80800000_chlagoonlockerdoorhits.s")
+#else
+// NONMATCHING: temp registers of the compare swapped (t9/t1); floats from .rodata, not the R_ late_rodata labels
+void func_80800000_chlagoonlockerdoorhits(Actor* arg0)
+{
+    s32 idx;
+
+    idx = arg0->unk74_7 - 0x33;
+    if (flag_getValue(FLAG_3A8_RANDOMISER_JRL_TO_HIDE_DAVY_JONES_LOCKER_DOOR) != 0) {
+        if (arg0->unk74_7 == flag_getMultipleValue(FLAG_3A4_RANDOMISER_JRL_DAVY_LOCKER_1, 4) + 0x32) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    arg0->position[0] = D_808003F8_chlagoonlockerdoorhits[idx * 3] * 100.0f + 8500.0f;
+    arg0->position[1] = D_808003F8_chlagoonlockerdoorhits[idx * 3 + 1] * 100.0f + -8000.0f;
+    arg0->position[2] = D_808003F8_chlagoonlockerdoorhits[idx * 3 + 2] * 100.0f + -8200.0f;
+    func_80103014(arg0);
+}
+#endif
 
 s32 func_8080010C_chlagoonlockerdoorhits(Actor* arg0, s32 arg1, s32 arg2)
 {

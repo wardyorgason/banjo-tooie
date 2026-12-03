@@ -29,7 +29,75 @@ void func_80800000_chjinjovillagecamera1(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jinjovillagecamera1/func_80800078_chjinjovillagecamera1.s")
+extern u8 D_80800470_chjinjovillagecamera1[];
+extern u8 D_8080047C_chjinjovillagecamera1[];
+s32 _chjinjo_entrypoint_0(s32);
+s32 _chjinjo_entrypoint_3(s32);
+extern s32 _glcutDll_entrypoint_9();
+extern void _glcutDll_entrypoint_24(u32, u32, u32);
+extern void _capod_entrypoint_13(Unk80132ED0*, s32, u32, u32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, void*, u32);
+extern s32 flag_getMultipleValue(s32, s32);
+extern void flag_setValueTrue(s32);
+extern s32 func_800DA9E4(s32, s32);
+
+s32 func_80800078_chjinjovillagecamera1(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 idxB;
+    s32 a;
+    s32 idx;
+    s32 pad;
+    s32 ev;
+
+    switch (arg1) {
+    case 0xB:
+        idxB = flag_getMultipleValue(0x6D0, 4);
+        if (map_getCurrent() == 0x142) {
+            a = _chjinjo_entrypoint_3(idxB);
+            _glcutDll_entrypoint_24(a, _glcutDll_entrypoint_9(), 0x84);
+            return 3;
+        }
+        if (arg2 == D_8080047C_chjinjovillagecamera1[idxB]) {
+            flag_setValueTrue(0x39E);
+        }
+        return 3;
+    case 0x49:
+        idx = flag_getMultipleValue(0x6D0, 4);
+        if (!_glcutDll_entrypoint_19(0x84)) {
+            return 0;
+        }
+        if (map_getCurrent() == 0x142) {
+            _capod_entrypoint_13(arg0->unk0, 0, D_80800470_chjinjovillagecamera1[idx], 0x810);
+            return 1;
+        }
+        _capod_entrypoint_13(arg0->unk0, 0, D_8080047C_chjinjovillagecamera1[idx], 0x2830);
+        if (func_800DA9E4(0x43C, 1) == 0) {
+            if (collectable_getNumJinjoCollectedColor(idx) == func_800D129C(idx)) {
+                flag_setValueTrue(0x43D);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1524, 4, 0, _chjinjo_entrypoint_0(idx));
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1522, 4, 0, _chjinjo_entrypoint_0(idx));
+            }
+            return 1;
+        }
+        if (func_800DA9E4(0x43D, 1) == 0) {
+            if (idx == 0) {
+                ev = 0x1565;
+            } else {
+                ev = 0x1523;
+            }
+            _subaddiedialog_entrypoint_11(arg0->unk0, ev, 4, 0, _chjinjo_entrypoint_0(idx));
+            return 1;
+        }
+        break;
+    case 0x2E:
+        func_80800000_chjinjovillagecamera1(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_808002BC_chjinjovillagecamera1(s32 arg0)
 {

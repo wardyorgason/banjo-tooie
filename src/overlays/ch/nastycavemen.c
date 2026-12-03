@@ -61,7 +61,28 @@ extern void func_800900D0(s32);
 extern void func_800904C8(s32);
 extern s32 activePlayer_getTransformation(void);
 extern u32 _gcgoto_entrypoint_1(u32, u32);
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080010C_chnastycavemen.s")
+s32 func_8080010C_chnastycavemen(Actor* arg0)
+{
+    s32 a;
+    s32 b;
+
+    if (func_80800060_chnastycavemen()) {
+        func_800900D0(0x1D9);
+    }
+    switch (activePlayer_getTransformation()) {
+    case 0xA:
+    case 0xB:
+        func_800904C8(0x97);
+        break;
+    case 0x11:
+        break;
+    default:
+        func_808000AC_chnastycavemen(D_80127194.unk436, &a, &b);
+        _gcgoto_entrypoint_1(a, b);
+        break;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800194_chnastycavemen.s")
 

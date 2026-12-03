@@ -23,7 +23,28 @@ s32 func_800B56D0(u8 arg0)
     return D_80127F28[arg0].unk4;
 }
 
+extern UNKD_80127F28 D_80127F34[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8EFC0/func_800B5758.s")
+#else
+// NONMATCHING: same bytes, but the base reloc names D_80127F28+12 instead of D_80127F34
+s32 func_800B5758(s32 arg0)
+{
+    int index;
+    for (index = 1; index < 0x2D; index++)
+    {
+        if (D_80127F28[index].unk8_31 == 0)
+        {
+            D_80127F28[index].unk8_31++;
+            D_80127F28[index].unk4 = 0;
+            D_80127F28[index].unk8_21 = arg0;
+            return (u8)index;
+        }
+    }
+    return 0;
+}
+#endif
 
 void func_800B5824(void)
 {

@@ -40,7 +40,27 @@ void func_808000BC_chtemplelobbydoor(s32 arg0)
     func_808000E4_chtemplelobbydoor();
     _chdoor_entrypoint_0(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/temple/lobbydoor/func_808000E4_chtemplelobbydoor.s")
+#else
+// NONMATCHING: lui v0/addiu base + one li for both stores; original shares one `lui at` and builds 0xF39 twice
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} ChtemplelobbydoorUnk808003EC;
+
+extern s32 D_808003E8_chtemplelobbydoor;
+extern ChtemplelobbydoorUnk808003EC D_808003EC_chtemplelobbydoor;
+
+void func_808000E4_chtemplelobbydoor(Actor *arg0)
+{
+    if (ability_getValue(0x15)) {
+        D_808003EC_chtemplelobbydoor.unk0 = 0xF39;
+        D_808003EC_chtemplelobbydoor.unk2 = 0xF39;
+    }
+    _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, &D_808003E8_chtemplelobbydoor);
+}
+#endif
 
 extern void _bsfirstp_entrypoint_18();
 extern u32 character_getActiveIndex(void);
