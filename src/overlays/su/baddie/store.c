@@ -87,6 +87,34 @@ s32 func_80800F98_subaddiestore(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800FD0_subaddiestore.s")
+#else
+// NONMATCHING: register allocation only (loop pointer/counter v0/v1 swapped)
+u8 *func_80800FD0_subaddiestore(Actor *arg0) {
+    u8 *p;
+    s32 i;
+    u8 *q;
+
+    p = (u8 *)arg0 + 0xB0;
+    if ((*(u32 *)((u8 *)arg0 + 0x7C) & 0xFFF) != 0) {
+        p += 0x48;
+    }
+    if (((*(u32 *)((u8 *)arg0 + 0x94) << 2) >> 22) != 0) {
+        p += 0x18;
+    }
+    if (func_80800F98_subaddiestore(arg0)) {
+        q = p;
+        p += 0xC;
+        i = 0;
+        do {
+            p = (u8 *)*(u32 *)q + (u32)p;
+            i++;
+            q += 4;
+        } while (i != 3);
+    }
+    return p;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80801054_subaddiestore.s")
