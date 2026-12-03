@@ -12,6 +12,11 @@ extern UNKD_8012B250 D_8012B250;
 extern s16 D_8011AE50[][2];
 extern s16 D_8011AF50[][2];
 
+s32 _glgamedata_entrypoint_3(u8*, s32, s32*, u32*);
+void func_800D1C78(u8*, s32);
+void func_800D1DFC(u8*);
+s32 func_800D1F34(u8*, s32);
+
 //Make the code for inventory_getValue the starting values for the inventory
 void inventory_init()
 {
@@ -248,4 +253,27 @@ s32 func_800D1C70()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAAD80/func_800D1DFC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAAD80/func_800D1F34.s")
+#else
+// NONMATCHING: index kept in $a0, original keeps it in $a1
+s32 func_800D1F34(u8* arg0, s32 arg1)
+{
+    s32 off;
+    u32 len;
+    u8* p;
+
+    if (_glgamedata_entrypoint_3(arg0, 4, &off, &len) != 0)
+    {
+        arg1 -= 0x40;
+        if (arg1 > (s32)(len >> 1))
+        {
+            return -1;
+        }
+        p = arg0 + off + arg1 * 2;
+        return (p[0] << 8) | p[1];
+    }
+    return -1;
+}
+#endif
+
