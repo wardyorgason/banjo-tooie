@@ -47,6 +47,60 @@ extern s32 _glcutDll_entrypoint_19(u32);
 extern void _capod_entrypoint_14(void);
 extern void func_800D9290();
 extern void _chintrotext_entrypoint_2(s32);
+extern f32 rand_fBounded(f32, f32);
+extern s32 rand_iBounded(s32, s32);
+extern f32 rand_f(void);
+extern void func_8080059C_chchuffy(Actor*);
+extern void func_80801CF8_chchuffy(Actor*, s32);
+extern void func_80801D94_chchuffy(Actor*, s32);
+extern void func_80802060_chchuffy(Actor*, Unk80132ED0*);
+extern s32 func_80800FBC_chchuffy(Actor*);
+extern s32 func_808016D0_chchuffy(Actor*);
+extern void func_80800864_chchuffy(Actor*, s32, s32);
+extern void func_80802164_chchuffy(Actor*);
+extern void func_80801DDC_chchuffy(Actor*);
+extern void func_80801B8C_chchuffy(Actor*);
+extern void func_80801FA4_chchuffy(Actor*, s32, s32);
+extern void _gcsectionskip_entrypoint_1(s32, s32, s32, s32, s32);
+extern void func_800F7F00(f32*, f32*, f32*);
+extern void func_8008FA94(f32*, f32*);
+extern void func_800DB9B0(void);
+extern u32 func_8010A654(Actor*, s32);
+extern void func_8010D254(f32*);
+extern int func_800F0064(f32*, f32, f32*);
+extern u32 character_getActiveIndex(void);
+extern s32 func_80800110_chchuffy(s32);
+extern void func_8080167C_chchuffy(s32*);
+extern void _glcutDll_entrypoint_24(u32, u32, u32);
+extern s32 actor_disableCollision(Actor*);
+extern s32 actor_enableCollision(Actor*);
+extern void func_80102424(Actor*, s32);
+extern s32 func_800DA9E4(s32, s32);
+extern void flag_setValue(s32, s32);
+extern void _glcutDll_entrypoint_6(u32, u32);
+extern void func_80108B04(Actor*, u32);
+extern s32 func_80102320(Actor*, f32, f32);
+extern s32 func_80101E4C(Actor*, f32*);
+extern s32 func_80101E14(Actor*, f32);
+extern void func_801084B0(s32, Actor**);
+extern s32 activePlayer_includedInTransformMask(s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 D_808024D0_chchuffy[];
+extern s32 D_808024E8_chchuffy[];
+extern s32 D_8080238C_chchuffy[];
+extern s32 D_808023A0_chchuffy[];
+extern s32 D_808023C8_chchuffy[];
+extern s32 D_8080267C_chchuffy[];
+extern s32 D_808026A4_chchuffy[];
+extern s32 D_808026AC_chchuffy[];
+extern f32 D_808026B0_chchuffy;
+extern f32 D_808026B8_chchuffy;
+extern f32 D_808026BC_chchuffy;
+extern s32 D_808026C4_chchuffy[];
+extern s32 D_808026D0_chchuffy[];
+extern s32 D_808026DC_chchuffy[];
+extern s32 D_808026E8_chchuffy[];
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -149,7 +203,23 @@ void func_80800398_chchuffy(Actor* arg0)
     func_808013E8_chchuffy(arg0, (f32*)(mem + 0x4C), sp20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800410_chchuffy.s")
+void func_80800410_chchuffy(Actor* arg0, s32 arg1)
+{
+    u8* base;
+    f32 f;
+
+    base = (u8*)actor_getAdditionalMem(arg0, 0);
+    f = rand_fBounded(-13.0f, 13.0f);
+    *(f32*)(base + arg1 * 12 + 0x154) = f;
+    *(f32*)(base + arg1 * 12 + 0x158) = rand_fBounded(10.0f, 20.0f);
+    *(f32*)(base + arg1 * 12 + 0x15C) = rand_fBounded(-13.0f, 13.0f);
+    *(f32*)(base + arg1 * 12 + 0x1D0) = rand_fBounded(250.0f, 450.0f);
+    ml_vec3f_copy((f32*)(base + arg1 * 12 + 0x64), (f32*)(base + 0x14));
+    *(f32*)(base + arg1 * 12 + 0x6C) += 25.0f;
+    *(f32*)(base + arg1 * 4 + 0x244) = rand_fBounded(0.2f, 0.4f);
+    *(s32*)(base + arg1 * 4 + 0x27C) = rand_iBounded(0xB9, 0xFA);
+    *(u8*)(base + arg1 + 0x26C) = rand_iBounded(0, 6);
+}
 
 void func_80800524_chchuffy(Actor* arg0)
 {
