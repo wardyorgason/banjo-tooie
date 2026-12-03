@@ -5,12 +5,58 @@ extern ActorData D_8080164C_chmasterjiggy;
 extern ActorData D_808016F8_chmasterjiggy;
 extern s32 B_808017F0_chmasterjiggy;
 extern s32 _chmasterjiggy_entrypoint_2;
+s32 _sujiggy_entrypoint_13(void);
+s32 _sujiggy_entrypoint_14(void);
+s32 _sujiggy_entrypoint_17(void);
+s32 func_808001D0_chmasterjiggy(Actor*, s32);
+void func_80800220_chmasterjiggy(Actor*, s32);
+void func_80800E58_chmasterjiggy(Actor*, s32);
+void _subaddieaudioloop_entrypoint_1(Actor*, s32);
 
 ActorData* chmasterjiggy_entrypoint_0()
 {
     return &D_8080164C_chmasterjiggy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_8080000C_chmasterjiggy.s")
+void func_8080000C_chmasterjiggy(Actor* arg0)
+{
+    Prop* temp_v0;
+
+    temp_v0 = _gccubesearch_entrypoint_0(3, arg0);
+    if (temp_v0 != NULL) {
+        _gspropctrl_entrypoint_11(temp_v0, (f32*)&arg0->actorData);
+    } else {
+        ml_vec3f_assign_value((f32*)&arg0->actorData, 1650.0f, 200.0f, 0.0f);
+    }
+    temp_v0 = _gccubesearch_entrypoint_0(4, arg0);
+    if (temp_v0 != NULL) {
+        _gspropctrl_entrypoint_11(temp_v0, (f32*)&arg0->actorData[4]);
+    } else {
+        ml_vec3f_assign_value((f32*)&arg0->actorData[4], 0.0f, 150.0f, 0.0f);
+    }
+    if ((_glcutDll_entrypoint_20() != 0) || (func_800A9C98() != 0)) {
+        func_80800220_chmasterjiggy(arg0, 9);
+    } else if (_sujiggy_entrypoint_13() != 0) {
+        switch (_sujiggy_entrypoint_14()) {
+        case 0:
+            func_808001D0_chmasterjiggy(arg0, 3);
+            break;
+        case 1:
+            func_80800220_chmasterjiggy(arg0, 5);
+            break;
+        case 2:
+            func_808001D0_chmasterjiggy(arg0, 9);
+            break;
+        case 3:
+            func_80800220_chmasterjiggy(arg0, 1);
+            break;
+        }
+    } else if (flag_getValue(FLAG_35B_FTT_CS_JIGGYWIGGY) == 0) {
+        func_80800220_chmasterjiggy(arg0, 2);
+    } else if (_sujiggy_entrypoint_17() == 0) {
+        func_80800220_chmasterjiggy(arg0, 8);
+    }
+    func_800FE734(0);
+}
 
 void func_808001A8_chmasterjiggy(s32 arg0) 
 {
@@ -217,21 +263,129 @@ void func_8080095C_chmasterjiggy(Actor* actor)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800A40_chmasterjiggy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800C08_chmasterjiggy.s")
+extern s32 _sufade_entrypoint_0(s32, void*);
+extern s32 D_80801790_chmasterjiggy;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800DDC_chmasterjiggy.s")
+void func_80800C08_chmasterjiggy(Actor* arg0, s32 arg1)
+{
+    Vec3f sp3C;
+    f32 sp38;
+    f32 sp2C[3];
+    f32 temp_f0;
+    f32 temp_f2;
+
+    func_800E3A58(&sp3C);
+    arg0->rotation[1] = sp3C.f[1];
+    arg0->alpha = ((f32*)&arg0->actorData)[0] * 255.0f;
+    if (arg0->unk64_20) {
+        func_80101870(arg0, (void*)arg1);
+    }
+    temp_f0 = *(f32*)((u8*)arg0 + 0x1C);
+    if (temp_f0 > 0.0f) {
+        _sufade_entrypoint_0((s32)(temp_f0 * 255.0f), &D_80801790_chmasterjiggy);
+    }
+    if ((((f32*)&arg0->actorData)[0] > 0.0f) && arg0->unk64_20) {
+        func_800E3980(sp2C);
+        if (func_800F1E6C(arg0->position, sp2C, &sp38) != 0) {
+            temp_f2 = mlAbsF(func_800F1DCC(sp38, sp3C.f[1])) / 25.0f;
+            if (temp_f2 < 1.0f) {
+                _sufade_entrypoint_0((s32)(((f32*)&arg0->actorData)[0] * ((1.0f - temp_f2) * 100.0f)), &D_80801790_chmasterjiggy);
+            }
+        }
+    }
+}
+
+void func_80800DDC_chmasterjiggy(Actor* arg0)
+{
+    if (arg0->actorData[5] != 0) {
+        func_800B5450(arg0->actorData[5]);
+        arg0->actorData[5] = 0;
+    }
+    if (arg0->actorData[6] != 0) {
+        func_800E1720(arg0->actorData[6] - 1);
+        arg0->actorData[6] = 0;
+    }
+    if (*(u8*)((u8*)arg0 + 0x24) != 0) {
+        *(u8*)((u8*)arg0 + 0x24) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x24));
+    }
+    arg0->unk54 = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800E58_chmasterjiggy.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801030_chmasterjiggy.s")
 
+extern f32 D_808017E0_chmasterjiggy[3];
+extern s32 D_8080179C_chmasterjiggy[];
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_808010E4_chmasterjiggy.s")
+#else
+// NONMATCHING: register choice ($v1 vs $a0), one instruction hoisted before a branch, one extra move
+void func_808010E4_chmasterjiggy(Actor* arg0)
+{
+    f32 sp2C[3];
 
+    if (((f32*)&arg0->actorData)[0] > 0.0f) {
+        if (arg0->unk64_20) {
+            if (arg0->actorData[5] == 0) {
+                ml_vec3f_sum(sp2C, arg0->position, D_808017E0_chmasterjiggy);
+                arg0->actorData[5] = func_800B53A4(0x32);
+                func_800B5534(arg0->actorData[5]);
+                arg0->actorData[5] = func_800BABB8(arg0->actorData[5], arg0->position, sp2C, 1.0f, D_8080179C_chmasterjiggy);
+            }
+            func_800BA22C(arg0->actorData[5], 4);
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/chmasterjiggy_entrypoint_2.s")
+#else
+// NONMATCHING: float-register allocation, one add.s operand order and loop-tail scheduling only
+void chmasterjiggy_entrypoint_2(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* actor;
+    u8* end;
+
+    actor = func_80106790(arg4);
+    end = arg1 + arg3 * 16;
+    while (arg1 < end) {
+        arg2[0xC] = arg1[0xC] + (255 - arg1[0xC]) * ((f32*)&actor->actorData)[0];
+        arg2[0xD] = arg1[0xC] + (255 - arg1[0xD]) * ((f32*)&actor->actorData)[0];
+        arg2[0xE] = arg1[0xC] + (255 - arg1[0xE]) * ((f32*)&actor->actorData)[0];
+        arg1 += 16;
+        arg2 += 16;
+    }
+}
+#endif
 
 void func_80801448_chmasterjiggy(Actor* arg0)
 {
     _glid_entrypoint_0(func_800BEA88(0), 1, &_chmasterjiggy_entrypoint_2, arg0->unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801488_chmasterjiggy.s")
+#else
+// NONMATCHING: register choice ($a2/$v0 vs $v1) and one instruction hoist only
+void func_80801488_chmasterjiggy(Actor* arg0)
+{
+    f32 temp_f0;
+    s32 temp_v1;
+
+    temp_f0 = ((f32*)&arg0->actorData)[0];
+    if (0.0f < temp_f0) {
+        temp_v1 = arg0->actorData[6];
+        if (temp_v1 == 0) {
+            arg0->actorData[6] = func_800E15CC(0, 0.0f, 1.0f) + 1;
+            temp_f0 = ((f32*)&arg0->actorData)[0];
+            temp_v1 = arg0->actorData[6];
+        }
+        func_800E13F0(temp_v1 - 1, temp_f0 * 10.0f);
+    } else if (arg0->actorData[6] != 0) {
+        func_800E1720(arg0->actorData[6] - 1);
+        arg0->actorData[6] = 0;
+    }
+}
+#endif
