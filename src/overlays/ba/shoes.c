@@ -96,7 +96,41 @@ void func_80800128_bashoes(PlayerState *self, s32 arg1, s32 arg2, s32 arg3)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/func_80800180_bashoes.s")
+void func_80800180_bashoes(PlayerState *self, s32 arg1)
+{
+    f32 prev;
+    f32 cur;
+    s32 id;
+
+    prev = bastatetimer_getPrevious(self, 3);
+    cur = bastatetimer_get(self, 3);
+    if (SHOES(self)->unk5 == 0)
+    {
+        _baalarm_entrypoint_3(self, prev, cur);
+        if (cur == 0.0f && prev != cur && baflag_isFalse(self, 0x14) != 0)
+        {
+            if (player_getTransformation(self) == 0xB)
+            {
+                id = 0x459D;
+            }
+            else
+            {
+                id = 0x3EB;
+            }
+            func_8009DE38(self, id, 1.0f);
+        }
+    }
+    if (baflag_isTrue(self, arg1) != 0)
+    {
+        baflag_clear(self, arg1);
+        func_80800020_bashoes(self);
+        bastatetimer_set(self, 3, SHOES(self)->unk0);
+    }
+    if (bastatetimer_isDone(self, 3) != 0 && SHOES(self)->unk5 == 0)
+    {
+        bashoes_entrypoint_6(self, 2);
+    }
+}
 
 void bashoes_entrypoint_3(PlayerState* self)
 {
