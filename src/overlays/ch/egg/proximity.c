@@ -59,7 +59,31 @@ void cheggproximity_entrypoint_2(Unk80132ED0* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_8080048C_cheggproximity.s")
 
+void func_808001CC_cheggproximity(Actor*);
+s32 ml_vec3f_is_zero(f32*);
+void _suegg_entrypoint_16(Actor*);
+s32 _suegg_entrypoint_14(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800510_cheggproximity.s")
+#else
+// NONMATCHING: only the register numbers of the last three instructions differ (t6/t7 vs t7/t8)
+void func_80800510_cheggproximity(Actor* arg0, u8* arg1)
+{
+    s32 v;
+
+    if (ml_vec3f_is_zero((f32*)((u8*)arg0 + 0x28))) {
+        func_80800718_cheggproximity(arg0, 3);
+        return;
+    }
+    func_808001CC_cheggproximity(arg0);
+    _suegg_entrypoint_16(arg0);
+    v = _suegg_entrypoint_14(arg0);
+    if (v != 0) {
+        arg1[0x39] |= 0x80;
+    }
+}
+#endif
 
 void func_80800588_cheggproximity(Actor* arg0, u8* arg1)
 {
