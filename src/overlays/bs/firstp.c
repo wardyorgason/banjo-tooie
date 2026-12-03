@@ -570,9 +570,39 @@ u8* func_80802594_bsfirstp(void)
     return &D_8080B080_bsfirstp[func_800A3280() * 12];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808025C8_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B1B8_bsfirstp[];
+extern u8 D_8080B1E0_bsfirstp[];
 
+void func_808025C8_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B1B8_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B1E0_bsfirstp + idx * 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080261C_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B208_bsfirstp[];
+extern u8 D_8080B230_bsfirstp[];
+
+void func_8080261C_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B208_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B230_bsfirstp + idx * 8);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802670_bsfirstp.s")
@@ -584,11 +614,56 @@ void func_80802670_bsfirstp(PlayerState* self, s32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808026AC_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B0C8_bsfirstp[];
+extern u8 D_8080B0F0_bsfirstp[];
 
+void func_808026AC_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B0C8_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B0F0_bsfirstp + idx * 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802700_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B118_bsfirstp[];
+extern u8 D_8080B140_bsfirstp[];
 
+void func_80802700_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B118_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B140_bsfirstp + idx * 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802754_bsfirstp.s")
+#else
+// NONMATCHING: original does addiu -1 then sll 3; C gives sll 3 then addiu -8
+extern u8 D_8080B168_bsfirstp[];
+extern u8 D_8080B190_bsfirstp[];
+
+void func_80802754_bsfirstp(PlayerState* self, s32* arg1, s32* arg2)
+{
+    s32 idx;
+
+    idx = func_800A3280(self) - 1;
+    *arg1 = (s32)(D_8080B168_bsfirstp + idx * 8);
+    *arg2 = (s32)(D_8080B190_bsfirstp + idx * 8);
+}
+#endif
 
 u8* func_808027A8_bsfirstp(s32 arg0)
 {
@@ -947,7 +1022,16 @@ s32 bsfirstp_entrypoint_17(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808045FC_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808047EC_bsfirstp.s")
+void func_80804848_bsfirstp(PlayerState*, s32);
+
+void func_808047EC_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    bzero((u8*)temp + 0x12C, 0x38);
+    bzero((u8*)temp + 0x164, 0x38);
+    func_80804848_bsfirstp(self, *(s32*)((u8*)temp + 0xC));
+}
 
 void func_8080483C_bsfirstp(PlayerState* self, s32 arg1)
 {
@@ -1277,7 +1361,16 @@ void func_808071D8_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807208_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807264_bsfirstp.s")
+s32 _bababykaz_entrypoint_4(PlayerState*);
+void func_800F9AAC(s32, s32);
+
+void func_80807264_bsfirstp(PlayerState* self)
+{
+    _batimer_decrement(self, 0);
+    if (_batimer_isZero(self, 0)) {
+        func_800F9AAC(self->unk184, _bababykaz_entrypoint_4(self));
+    }
+}
 
 s32 bsfirstp_entrypoint_31(s32 arg0)
 {
@@ -1367,12 +1460,25 @@ void func_80807F5C_bsfirstp(PlayerState* self)
     bs_setState(self, 0xCA);
 }
 
+void func_80807FBC_bsfirstp(PlayerState*);
+
 void func_80807F9C_bsfirstp(PlayerState* self)
 {
     func_80807FBC_bsfirstp(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807FBC_bsfirstp.s")
+void func_808080A4_bsfirstp(PlayerState*, u8);
+void func_808080B4_bsfirstp(PlayerState*, s16*, u8);
+void func_80808100_bsfirstp(PlayerState*, s32);
+
+void func_80807FBC_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    func_80808100_bsfirstp(self, (s32)((u8*)temp + 0x6C));
+    func_808080A4_bsfirstp(self, 0xFF);
+    func_808080B4_bsfirstp(self, (s16*)((u8*)temp + 0x6C), *(u8*)((u8*)temp + 0x72));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080800C_bsfirstp.s")
 
@@ -1543,7 +1649,17 @@ void func_808090D8_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809250_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809334_bsfirstp.s")
+void func_80809684_bsfirstp(PlayerState*, s32);
+void func_80809900_bsfirstp(PlayerState*);
+
+void func_80809334_bsfirstp(PlayerState* self)
+{
+    func_80807BB8_bsfirstp(self);
+    func_80808DB0_bsfirstp(self);
+    func_80809900_bsfirstp(self);
+    func_80800858_bsfirstp(self, 1);
+    func_80809684_bsfirstp(self, 0);
+}
 
 void func_80809384_bsfirstp(PlayerState* self)
 {
@@ -1556,7 +1672,18 @@ s32 bsfirstp_entrypoint_36(s32 arg0)
     return D_8080B5D0_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808094A4_bsfirstp.s")
+s32 func_808094A4_bsfirstp(PlayerState* self)
+{
+    s32 sp1C;
+
+    if (func_80802D50_bsfirstp(self, (BanjoStateId*)&sp1C)) {
+        return sp1C;
+    }
+    if (func_80808630_bsfirstp(self)) {
+        return 0xD2;
+    }
+    return 0;
+}
 
 BanjoStateId func_808094F4_bsfirstp(PlayerState* self)
 {
