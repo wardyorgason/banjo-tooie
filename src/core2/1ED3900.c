@@ -62,10 +62,40 @@ void func_800FA240(s32 arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA2C0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA508.s")
-
+extern UNKD_80123880 D_801239B4[];
+extern UNKD_80123880 D_80123998[];
+extern UNKD_80123880 D_80123D6C[];
 extern UNKD_80123880 D_80123DC0[];
+extern u8 D_801357B0;
 void *defrag(void *);
+void _scinfobar_entrypoint_24(s32, s32, s32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA508.s")
+#else
+// NONMATCHING: register choice and loop-body scheduling only
+void func_800FA508(s32 arg0) {
+    UNKD_80123880 *slot;
+    s32 cond;
+    s32 ok;
+
+    if (D_801357B0 == 0) {
+        return;
+    }
+    cond = func_800A9C98() != 0;
+    if (!cond) {
+        cond = func_800DB9B0() != 0;
+    }
+    slot = D_80123880;
+    do {
+        ok = slot != D_801239B4 && slot != D_80123998 && slot != D_80123D6C;
+        if (slot->unk18 != 0 && !(ok && cond)) {
+            _scinfobar_entrypoint_24(arg0, slot->unk6, slot->unk8);
+        }
+        slot++;
+    } while (slot != D_80123DC0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA608.s")
