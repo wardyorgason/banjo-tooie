@@ -10,10 +10,35 @@ typedef struct {
     /* 0x08 */ f32 unk8[1];
 } SuExpressMorph;
 
-s32 func_80800000_suexpressmorph(s16);
-extern u8 D_80801327_suexpressmorph[];
+typedef struct {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+} SuExpressMorphData;
 
+extern SuExpressMorphData D_8080132C_suexpressmorph[];
+extern s16 D_80801324_suexpressmorph;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_80800000_suexpressmorph.s")
+#else
+// NONMATCHING: loop counter increments only three of four unrolled returns
+s32 func_80800000_suexpressmorph(s32 arg0) {
+    s32 i;
+
+    if (arg0 == D_80801324_suexpressmorph) {
+        return 0;
+    }
+    for (i = 0; i < 0x10; i++) {
+        if (arg0 == D_8080132C_suexpressmorph[i].unk4) {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/suexpressmorph_entrypoint_0.s")
