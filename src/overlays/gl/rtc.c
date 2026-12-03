@@ -5,7 +5,7 @@ void func_80800170_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
 void func_808002C8_glrtc(u16 *arg0, u16 arg1);
 void func_8080031C_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
 void func_80800474_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
-void func_808005B0_glrtc(u8 *arg0, s32 arg1, s32 arg2, u8 *arg3, s32 arg4);
+void func_808005B0_glrtc();
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/glrtc_entrypoint_0.s")
 
@@ -133,4 +133,34 @@ void func_80800474_glrtc(u8 **arg0, u8 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_808005B0_glrtc.s")
+#else
+// NONMATCHING: register allocation only (idx in v0 not s2; original recomputes arg0+idx twice per row)
+void func_808005B0_glrtc(arg0, arg1, arg2, arg3, arg4)
+    u8 *arg0;
+    u8 arg1;
+    s32 arg2;
+    u8 *arg3;
+    u32 arg4;
+{
+    s32 idx;
+    s32 d;
+    s32 i;
+    s32 j;
+
+    idx = arg1;
+    if (arg4 != 0) {
+        d = (arg3[3] - arg3[0]) / 3;
+        arg3[1] = arg3[0] + d;
+        arg3[2] = arg3[3] - d;
+    }
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+            arg0[idx + j * 4] = arg3[arg4 & 3];
+            arg4 >>= 2;
+        }
+        arg0 += arg2 * 4;
+    }
+}
+#endif
