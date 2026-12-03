@@ -1,4 +1,9 @@
 #include "common.h"
+#include "collectableTypes.h"
+#include "ca/pod.h"
+#include "su/baddieaudioquick.h"
+
+void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -19,29 +24,112 @@ ActorData* chtiptup_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800200_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808002C8_chtiptup.s")
+extern s8 _subaddieaudioloop_entrypoint_3(u8);
+
+void func_808002C8_chtiptup(Actor* arg0)
+{
+    *(u8*)((u8*)arg0 + 0x28) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x28));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808002F4_chtiptup.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808004C4_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800534_chtiptup.s")
+void func_80800934_chtiptup(Actor*, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800578_chtiptup.s")
+void func_80800534_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    func_80800934_chtiptup(arg0, 0x40, 0);
+    collectable_spawnItem(0x20, 1, 0, 0, 0);
+}
 
+extern u32 character_getActiveIndex(void);
+extern void func_800F82D4(s32, s32);
+extern void func_80102424(Actor*, s32);
+void func_808007CC_chtiptup(Actor*);
+void func_808008B4_chtiptup(Actor*, s32, s32);
+
+void func_80800578_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xFFA) {
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80102424(arg0, 4);
+        func_808008B4_chtiptup(arg0, 4, 0x30);
+    } else {
+        if (arg0->actorData[5] != 0) {
+            func_808007CC_chtiptup(arg0);
+        }
+        func_80102424(arg0, flag_getValue(0xBE) ? 3 : 1);
+    }
+}
+
+extern s32 D_80801580_chtiptup[];
+extern s32 func_800B53A4(s32);
+extern void func_800BABB8(s32, f32*, f32*, s32, s32*);
+extern void func_800BA22C(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800614_chtiptup.s")
+#else
+// NONMATCHING: arg4 is held in $v0 where the original uses $v1 (register choice only)
+void func_80800614_chtiptup(Actor* arg0, f32* arg1, s32 arg2, s32 arg3, s32* arg4)
+{
+    s32 tmp;
+
+    tmp = func_800B53A4(arg2);
+    func_800BABB8(tmp, arg0, arg1, arg3, D_80801580_chtiptup);
+    if (arg4 != 0) {
+        func_800BABB8(tmp, arg0, arg1, arg3, arg4);
+    }
+    func_800BA22C(tmp, arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800694_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800774_chtiptup.s")
+extern s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void func_80800808_chtiptup(Actor*, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808007CC_chtiptup.s")
+s32 func_80800774_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {
+        if (arg0->actorData[5] != 2) {
+            func_80800808_chtiptup(arg0, 2, 1);
+        }
+        return 2;
+    }
+    return 1;
+}
+
+extern void _capod_entrypoint_3(u32);
+
+void func_808007CC_chtiptup(Actor* arg0)
+{
+    if (arg0->actorData[5] != 0) {
+        _capod_entrypoint_3(0);
+        arg0->actorData[5] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800808_chtiptup.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808008B4_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800934_chtiptup.s")
+void func_80800934_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[5]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x16, arg2);
+        /* fallthrough */
+    case 1:
+    case 2:
+        arg0->actorData[5] = 3;
+        /* fallthrough */
+    case 3:
+        _capod_entrypoint_20(arg0->unk0, arg1, arg2);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808009B4_chtiptup.s")
 
@@ -49,7 +137,17 @@ ActorData* chtiptup_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800D78_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E2C_chtiptup.s")
+extern u32 D_8080165C_chtiptup[];
+extern u32 D_80801668_chtiptup[];
+extern u32 D_80801674_chtiptup[];
+extern u32 D_8080167C_chtiptup[];
+
+void func_80800E2C_chtiptup(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, (f32 *)arg0->actorData, D_8080165C_chtiptup, 0.02f);
+    _subaddieaudioquick_entrypoint_3(arg0, (f32 *)arg0->actorData, D_80801668_chtiptup, 0.14f);
+    _subaddieaudioquick_entrypoint_4(arg0, (f32 *)arg0->actorData, D_80801674_chtiptup, D_8080167C_chtiptup);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800E9C_chtiptup.s")
 
