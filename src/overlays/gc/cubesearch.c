@@ -2,14 +2,42 @@
 
 s32 func_80800590_gccubesearch(f32*, s32, s32, f32 (*)(f32*, f32*));
 s32 gccubesearch_entrypoint_7(s32*, s32*, s32);
+s32 gccubesearch_entrypoint_2(s32, s32*);
+s16* gccubesearch_entrypoint_14(s32, s32*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_1.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_2.s")
+#else
+// NONMATCHING: return block order swapped and pointer copied to $v1 (register/order only)
+s32 gccubesearch_entrypoint_2(s32 arg0, s32* arg1)
+{
+    s16* v0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_3.s")
+    v0 = gccubesearch_entrypoint_14(arg0, 0);
+    if (v0 == NULL) {
+        return 0;
+    }
+    arg1[0] = v0[0];
+    arg1[1] = v0[1];
+    arg1[2] = v0[2];
+    return 1;
+}
+#endif
+
+s32 gccubesearch_entrypoint_3(s32 arg0, f32* arg1)
+{
+    s32 sp1C[3];
+
+    if (gccubesearch_entrypoint_2(arg0, sp1C) == 0) {
+        return 0;
+    }
+    ml_vec3i_to_vec3f(arg1, sp1C);
+    return 1;
+}
 
 s32 func_80800160_gccubesearch(s32 arg0, s32 arg1, s32 arg2)
 {
