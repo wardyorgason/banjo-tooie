@@ -217,7 +217,32 @@ void func_800E2594(u32 arg0, void* arg1) {
     D_8012D4F0 = (ImageStruct*)arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2630.s")
+#else
+// NONMATCHING: only frame size (0x30 vs 0x28), stack slots, register choice and
+// the order of the three colour-field loads differ
+void func_800E2630(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
+    Gfx* temp_v1;
+    s16* temp_t1;
+    void* temp_v0;
+
+    if (arg2 != D_8012D470.unk1C) {
+        D_8012D470.unk1C = arg2;
+        temp_v1 = (*arg0)++;
+        temp_v1->words.w0 = 0xFA000000;
+        temp_v1->words.w1 = (((*(u32*)&D_8012D470.unk18 & 0xFF) << 8) | (D_8012D470.unk10 << 24)) |
+                            ((D_8012D470.unk14 & 0xFF) << 16) | (D_8012D470.unk1C & 0xFF);
+    }
+    func_800E204C(arg0, (ImageStruct*)D_8012D470.unk80);
+    temp_t1 = func_800AF5FC((ImageStruct*)D_8012D470.unk80, arg1);
+    temp_v0 = func_800AF5F0((ImageStruct*)D_8012D470.unk80);
+    temp_v1 = (*arg0)++;
+    temp_v1->words.w0 = 0xDE000000;
+    temp_v1->words.w1 = osVirtualToPhysical((u8*)temp_v0 + (temp_t1[2] * 8));
+    func_800E2260(arg0, (ImageStruct*)D_8012D470.unk80);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2720.s")
 
