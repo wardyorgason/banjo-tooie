@@ -63,7 +63,37 @@ f32 _glintrosyncDll_entrypoint_5(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D61B4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6254.s")
+#else
+// NONMATCHING: only the lo/hi register assignment differs ($v0 and $v1 swapped throughout)
+s32 func_800D6254(s32 arg0)
+{
+    s32 lo;
+    s32 hi;
+    s32 mid;
+    s32 id;
+
+    lo = 0;
+    hi = D_8012BE62 - 1;
+    if (hi >= 0) {
+        do {
+            mid = (hi + lo) >> 1;
+            id = D_8012B800[mid].id;
+            if (id < arg0) {
+                lo = mid + 1;
+            }
+            else if (arg0 < id) {
+                hi = mid - 1;
+            }
+            else {
+                return mid;
+            }
+        } while (hi >= lo);
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D62E4.s")
 
