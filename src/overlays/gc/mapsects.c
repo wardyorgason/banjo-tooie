@@ -76,7 +76,25 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800250_gcmapsects.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_8080035C_gcmapsects.s")
+#else
+// NONMATCHING: registers and offset spill slot only (28(sp) vs 24(sp))
+void func_8080035C_gcmapsects(void *arg0, s32 arg1) {
+    s32 off;
+
+    off = (((arg1 << 2) - arg1) << 2) - arg1;
+    off *= 8;
+    if (*(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x44) != NULL) {
+        _dbtex_entrypoint_1(*(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x44));
+        *(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x44) = NULL;
+    }
+    if (*(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x48) != NULL) {
+        _dbtex_entrypoint_1(*(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x48));
+        *(u8 **)(((Mapsects *)arg0)->unk68 + off + 0x48) = NULL;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_808003F4_gcmapsects.s")
 
