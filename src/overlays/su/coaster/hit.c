@@ -41,6 +41,7 @@ void func_800C3BDC(u8);
 u8 func_800C4350(u8, f32 *, s16 *);
 s32 func_8001210C(s32);
 void _sucoaster_entrypoint_22(Actor *);
+s32 func_80800AEC_sucoasterhit(Actor *, u8 *);
 extern s16 D_80800CDC_sucoasterhit[];
 
 s32 *sucoasterhit_entrypoint_0(void) {
@@ -168,7 +169,47 @@ void func_80800870_sucoasterhit(Actor *arg0, Unk80132ED0 *arg1, s32 arg2, s32 ar
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/sucoasterhit_entrypoint_1.s")
+#else
+// NONMATCHING: frame 8 too small, one stack slot and scratch registers differ, 0.7f in .rodata
+s32 sucoasterhit_entrypoint_1(Actor *arg0) {
+    u8 *mem;
+    s32 flag;
+    u32 hi;
+    f32 f;
+    u8 t;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    hi = *(u32 *)(mem + 0x18) << 4;
+    hi >>= 31;
+    flag = (hi != 0);
+    if (!flag) {
+        flag = 0;
+        if (0.0f < arg0->unk58) {
+            flag = 1;
+        }
+    }
+    if (hi) {
+        arg0->unk58 = 0.7f;
+    }
+    t = *(u8 *)(mem + 0x18) & 0xFFF7;
+    *(u8 *)(mem + 0x18) = t;
+    func_80800870_sucoasterhit(arg0, mem, 4, flag);
+    if (!flag) {
+        func_80102190(arg0, 0);
+        _sucoaster_entrypoint_9(arg0, 3, 9);
+        return 1;
+    }
+    f = func_8001210C(1) ? -10.0f : 10.0f;
+    arg0->position[0] += f;
+    f = func_8001210C(1) ? 10.0f : -10.0f;
+    arg0->position[2] += f;
+    _sucoaster_entrypoint_22(arg0);
+    func_80800AEC_sucoasterhit(arg0, mem);
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800AEC_sucoasterhit.s")
