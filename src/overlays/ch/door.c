@@ -1,5 +1,77 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ u8 pad6[2];
+    union {
+        /* 0x08 */ u32 unk8;
+        struct {
+            /* 0x08 */ u16 pad8;
+            /* 0x0A */ s16 unkA;
+        };
+    };
+    /* 0x0C */ u8 padC[6];
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ u8 pad14[10];
+    /* 0x1E */ u16 unk1E;
+    /* 0x20 */ u8 unk20;
+    /* 0x21 */ u8 unk21;
+    /* 0x22 */ u16 unk22;
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ u8 pad26[2];
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ u8 unk29;
+    /* 0x2A */ u8 pad2A[2];
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 unk2E;
+    /* 0x30 */ s16 unk30;
+    /* 0x32 */ s16 unk32;
+    /* 0x34 */ s16 unk34;
+    /* 0x36 */ s16 unk36;
+    /* 0x38 */ s16 unk38;
+    /* 0x3A */ s16 unk3A;
+    /* 0x3C */ s16 unk3C;
+    /* 0x3E */ s16 unk3E;
+    /* 0x40 */ s16 unk40;
+    /* 0x42 */ s16 unk42;
+    /* 0x44 */ s16 unk44;
+    /* 0x46 */ s16 unk46;
+} ChDoorMem;
+
+extern u32 D_808015B0_chdoor;
+
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void func_800C4B7C(s32);
+extern void func_800C4B70(s32);
+extern void func_800C4B64(f32);
+extern s32 func_800DA9E4(s32, s32);
+extern void _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern s32 _capod_entrypoint_17(f32);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _chdoormake_entrypoint_5(Actor*, f32);
+extern void character_getCoords(s32, f32[3]);
+extern f32 mlAbsF(f32);
+extern f32 ml_cosf(f32);
+extern f32 ml_sinf();
+extern f32 func_800F5F24(u32);
+extern void ml_vec3f_getVecFromYaw(f32*, f32, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern s32 func_800F0AA4(f32*, f32*, f32*, f32*);
+void func_8080050C_chdoor(Actor*);
+void func_808005E4_chdoor(Actor*, s32);
+void func_8080069C_chdoor(Actor*, s32);
+void func_80800754_chdoor(Actor*);
+void func_808008A0_chdoor(Actor*);
+void func_808009F4_chdoor(Actor*);
+void func_80800B14_chdoor(Actor*, s32);
+void func_80800FC0_chdoor(Actor*, s32);
+void func_80801330_chdoor(Actor*, s32);
+s32 func_808013C0_chdoor(Actor*, s32);
+s32 chdoor_entrypoint_1(Actor*, s32, s32);
+
 void chdoor_entrypoint_0(s32 arg0)
 {
     func_80800028_chdoor();
@@ -11,9 +83,47 @@ void chdoor_entrypoint_0(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_8080050C_chdoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808005E4_chdoor.s")
+void func_808005E4_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorMem* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_8080069C_chdoor.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk38 != 0) {
+        if (arg1 == 0 || mem->unk34 == 0) {
+            if (arg1 != 0) {
+                return;
+            }
+            if (mem->unk36 == 0) {
+                return;
+            }
+        }
+        func_800C4B7C(mem->unk38);
+        func_800C4B70(mem->unk3A);
+        func_800C4B64(mem->unk3C * 0.00390625f);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 4), (s32*)&D_808015B0_chdoor);
+    }
+}
+
+void func_8080069C_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk42 != 0) {
+        if (arg1 == 0 || mem->unk3E == 0) {
+            if (arg1 != 0) {
+                return;
+            }
+            if (mem->unk40 == 0) {
+                return;
+            }
+        }
+        func_800C4B7C(mem->unk42);
+        func_800C4B70(mem->unk44);
+        func_800C4B64(mem->unk46 * 0.00390625f);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 4), (s32*)&D_808015B0_chdoor);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800754_chdoor.s")
 
@@ -29,4 +139,43 @@ void chdoor_entrypoint_0(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80801330_chdoor.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808013C0_chdoor.s")
+#else
+// NONMATCHING: same instructions, stack slot offsets differ (arrays 4-8 bytes higher)
+s32 func_808013C0_chdoor(Actor* arg0, s32 arg1)
+{
+    f32 sp58[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp30[3];
+    ChDoorMem* mem;
+    f32 sp2C;
+    f32 sinv;
+    f32 y;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    character_getCoords(arg1, sp58);
+    if (((u32)mem->unk8 >> 26) == 2) {
+        y = (f32)mem->unk12;
+    } else {
+        y = arg0->position[1];
+    }
+    if (mlAbsF(sp58[1] - y) > 100.0f) {
+        return 0;
+    }
+    sp2C = ml_cosf(arg0->rotation[1]) * 100.0f;
+    sinv = ml_sinf() * 100.0f;
+    sp48[0] = arg0->position[0] - sp2C;
+    sp48[2] = arg0->position[2] - sinv;
+    sp3C[0] = arg0->position[0] + sp2C;
+    sp3C[2] = arg0->position[2] + sinv;
+    ml_vec3f_getVecFromYaw(sp30, func_800F5F24(arg1), 200.0f);
+    ml_vec3f_add(sp30, sp58);
+    if (func_800F0AA4(sp48, sp3C, sp58, sp30) == 0) {
+        return 0;
+    }
+    func_808009F4_chdoor(arg0);
+    return 1;
+}
+#endif
