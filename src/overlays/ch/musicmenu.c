@@ -38,6 +38,8 @@ extern MusicMenuEntry D_808014F4_chmusicmenu[];
 
 void func_80800930_chmusicmenu(Actor* arg0, s32 arg1);
 extern s16 D_808012A0_chmusicmenu[];
+u32 func_8010A828(Actor*, u32);
+s32 cheat_isActive(u32);
 
 typedef struct {
     /* 0x00 */ u8 unk0[6];
@@ -162,7 +164,27 @@ void func_80800714_chmusicmenu(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800930_chmusicmenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800CBC_chmusicmenu.s")
+void func_80800CBC_chmusicmenu(Actor* arg0)
+{
+    s32 i;
+
+    *(s32*)((u8*)arg0 + 0x30) = -1;
+    *(u16*)((u8*)arg0 + 0x76) &= 0x7F;
+    *(s32*)((u8*)arg0 + 0x18) = -1;
+    i = 0;
+    func_8010A828(arg0, 9);
+    if (cheat_isActive(5)) {
+        func_80800930_chmusicmenu(arg0, 4);
+    } else if (flag_getValue(0x344)) {
+        func_80800930_chmusicmenu(arg0, 6);
+    } else {
+        func_80800930_chmusicmenu(arg0, 7);
+    }
+    while (D_808012A0_chmusicmenu[i] != 0x9A) {
+        i++;
+    }
+    flag_setValue(i + 0x53E, flag_getValue(0x43));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800DA4_chmusicmenu.s")
 
