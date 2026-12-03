@@ -76,7 +76,31 @@ void bashoes_entrypoint_3(PlayerState* self)
     bashoes_entrypoint_6(self,0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_4.s")
+void bashoes_entrypoint_4(PlayerState* self)
+{
+    s32 v;
+
+    SHOES(self)->unk10 = 0;
+    SHOES(self)->unk14 = 0.0f;
+    SHOES(self)->unk5 = 0;
+    SHOES(self)->unk8 = 0;
+    SHOES(self)->unk4 = 0;
+    if (func_8008DAA8(self) != 0)
+    {
+        if (func_8009EA4C() == 2)
+        {
+            v = func_8009EA70();
+            if (v != 0)
+            {
+                bashoes_entrypoint_6(self, v);
+                return;
+            }
+            bashoes_entrypoint_6(self, 1);
+            return;
+        }
+    }
+    bashoes_entrypoint_6(self, 1);
+}
 
 void bashoes_entrypoint_5(PlayerState *self, s32 arg1)
 {
