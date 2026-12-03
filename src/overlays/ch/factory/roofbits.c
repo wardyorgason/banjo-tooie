@@ -68,7 +68,23 @@ ActorData* chfactoryroofbits_entrypoint_0()
 {
     return &D_80800974_chfactoryroofbits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_8080015C_chfactoryroofbits.s")
+s32 func_8080015C_chfactoryroofbits(s32 arg0)
+{
+    switch (arg0)
+    {
+    case 0x4B:
+        return 0x197;
+    case 0x4C:
+        return 0x198;
+    case 0x4D:
+        return 0x199;
+    case 0x4E:
+        return 0x19A;
+    case 0xE:
+        return 0x19B;
+    }
+    return 0;
+}
 
 s32 func_808001C0_chfactoryroofbits(s32 arg0, f32* arg1, f32* arg2, f32* arg3)
 {
