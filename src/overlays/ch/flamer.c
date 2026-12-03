@@ -80,6 +80,15 @@ void func_8080000C_chflamer(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800050_chflamer.s")
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 pos[3];
+    /* 0x0E */ u8 padE[2];
+    /* 0x10 */ f32 unk10;
+} ChFlamerParticle;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800434_chflamer.s")
 
 #ifndef NONMATCHING
@@ -204,15 +213,6 @@ s32 func_808007A8_chflamer(Actor* arg0, Actor* arg1)
     return count;
 }
 #endif
-
-typedef struct {
-    /* 0x00 */ f32 unk0;
-    /* 0x04 */ s16 unk4;
-    /* 0x06 */ s16 unk6;
-    /* 0x08 */ s16 pos[3];
-    /* 0x0E */ u8 padE[2];
-    /* 0x10 */ f32 unk10;
-} ChFlamerParticle;
 
 void func_808008C0_chflamer(Actor* arg0, f32* arg1)
 {
