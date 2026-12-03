@@ -143,7 +143,20 @@ void func_8009FF00(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FF44.s")
+void func_8009FF44(PlayerState *self, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5)
+{
+    AnimCtrl *anim;
+
+    anim = baanim_getAnimCtrlPtr(self);
+    if (anctrl_getIndex(anim) != arg1)
+    {
+        anctrl_setIndex(anim, arg1);
+        anctrl_start(anim);
+    }
+    func_8008CA4C(self, 2);
+    baanim_setDurationRange(self, 0.2345f, 3.9876f);
+    func_8008C9F0(self, arg2, arg3, arg4, arg5);
+}
 
 void func_8009FFD8(PlayerState *self, BaAnimUpdateType anim_update_type, YawType yaw_state, s32 arg2, BaPhysicsType arg3)
 {
