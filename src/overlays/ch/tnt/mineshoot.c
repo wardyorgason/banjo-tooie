@@ -77,7 +77,29 @@ void func_80800228_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800280_chtntmineshoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800440_chtntmineshoot.s")
+#else
+// NONMATCHING: bnel vs beq+nop+b, and order of the two case bodies
+void func_80800440_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (p[0] != 2) {
+        switch (arg1) {
+        case 0:
+            _subaddieDll_entrypoint_4(arg0, 0);
+            break;
+        case 1:
+        case 2:
+            _subaddieDll_entrypoint_4(arg0, 1);
+            break;
+        }
+        p[0] = arg1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808004BC_chtntmineshoot.s")
 
