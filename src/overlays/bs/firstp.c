@@ -987,7 +987,20 @@ void func_80806148_bsfirstp(PlayerState* self, f32* arg1)
     ml_vec3f_copy(arg1, (f32*)(base + 0x1B8));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806170_bsfirstp.s")
+#else
+// NONMATCHING: arg kept in a1 then spilled, original moves it to $f12 at entry
+f32 func_80806170_bsfirstp(PlayerState* self, f32 arg1)
+{
+    f32 sp1C;
+    u8* temp;
+
+    sp1C = arg1;
+    temp = func_80802458_bsfirstp();
+    return func_800F0DC0(sp1C / *(f32*)(temp + 0x2C), 1.0f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808061AC_bsfirstp.s")
 
