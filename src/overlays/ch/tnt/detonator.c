@@ -12,6 +12,7 @@
 #include "fx/genlist.h"
 #include "su/baddiefade.h"
 #include "su/baddieDll.h"
+#include "su/baddieaudioloop.h"
 #include "ca/pod.h"
 #include "core2/1EDA900.h"
 #include "core2/1EDB4D0.h"
@@ -211,7 +212,15 @@ s32 func_80800400_chtntdetonator(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800588_chtntdetonator.s")
+void func_80800588_chtntdetonator(Actor *arg0)
+{
+    s32 a;
+
+    a = arg0->unk70_10 == 2;
+    if (a || (!a && arg0->unk5F)) {
+        _subaddieaudioloop_entrypoint_4(arg0, (f32 *)arg0->actorData, a, (u32 *)&D_80800798_chtntdetonator);
+    }
+}
 
 s32 chtntdetonator_entrypoint_1(Actor *arg0, s32 arg1)
 {
