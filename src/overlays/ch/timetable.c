@@ -4,6 +4,11 @@
 #include "core2/1EB3750.h"
 #include "core2/1EDC7B0.h"
 #include "gl/cutDll.h"
+#include "core2/1EC3810.h"
+#include "su/baddiedialog.h"
+#include "core2/1EC8070.h"
+#include "core2/1EC9740.h"
+#include "core2/1EE5DF0.h"
 
 typedef struct {
     /* 0x00 */ s32 unk0;
@@ -56,7 +61,53 @@ s32 func_808002D4_chtimetable(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800364_chtimetable.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_80800404_chtimetable.s")
+void func_80800404_chtimetable(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    if (!arg0->unk74_30)
+    {
+        func_8010D254(sp3C);
+        ml_vec3f_assign_value(sp30, -500.0f, 0.0f, -700.0f);
+        ml_vec3f_assign_value(sp24, 0.0f, 1500.0f, 700.0f);
+        ml_vec3f_add(sp30, (f32*)((u8*)arg0 + 0x28));
+        ml_vec3f_add(sp24, (f32*)((u8*)arg0 + 0x28));
+        if (func_800EFED0(sp30, sp24, sp3C))
+        {
+            if (!arg0->unk64_20)
+            {
+                func_80800364_chtimetable(arg0, 0xD07, 1);
+                arg0->unk64_20 = 1;
+            }
+        }
+        else
+        {
+            arg0->unk64_20 = 0;
+        }
+        ml_vec3f_assign_value(sp30, 0.0f, 0.0f, -700.0f);
+        ml_vec3f_assign_value(sp24, 500.0f, 1500.0f, 700.0f);
+        ml_vec3f_add(sp30, (f32*)((u8*)arg0 + 0x18));
+        ml_vec3f_add(sp24, (f32*)((u8*)arg0 + 0x18));
+        if (func_800EFED0(sp30, sp24, sp3C))
+        {
+            if (!arg0->unk64_19)
+            {
+                func_80800364_chtimetable(arg0, 0xD07, 1);
+                arg0->unk64_19 = 1;
+            }
+        }
+        else
+        {
+            arg0->unk64_19 = 0;
+        }
+    }
+    if (arg0->unk70_10 == 1 && _subaddiedialog_entrypoint_5(arg0->position, 0xFA, 0x3C, 0))
+    {
+        func_80800364_chtimetable(arg0, 0, 9);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_808005B8_chtimetable.s")
 
