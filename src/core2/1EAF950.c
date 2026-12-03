@@ -5,7 +5,23 @@
 /* The header declares a u16 parameter; the original passes $a0 through unextended. */
 u8 func_800D731C(s32);
 
-extern s32 D_8012BE70;
+typedef struct {
+    u8 pad0[0x184];
+    s16 unk184;
+    s16 unk186;
+    s32 unk188;
+    s32 unk18C;
+    f32 unk190;
+    f32 unk194;
+    s32 unk198;
+    s32 unk19C;
+    s32 unk1A0;
+    s32 unk1A4;
+    u8 unk1A8;
+} GlSplineState;
+
+extern GlSplineState D_8012BE70;
+extern f32 D_8012C000;
 extern s16 D_8011B910;
 extern s16 D_8012BE64;
 extern s32 D_8012BFFC;
@@ -41,6 +57,7 @@ void *func_80105494(Actor *);
 s32 func_800D6254(s32);
 void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
+f32 _glintrosyncDll_entrypoint_5(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6060.s")
 
@@ -415,7 +432,24 @@ void func_800D86F0(s32 arg0, f32 arg1, f32 *arg2)
     func_800C7A68(func_8001B798(tbl[idx]), arg1, (s32)arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8744.s")
+#else
+// NONMATCHING: same instructions and order; only the float register numbers differ ($f6/$f8/$f10 rotate)
+void func_800D8744(void)
+{
+    f32 delta;
+
+    D_8012BE70.unk194 = D_8012BE70.unk190;
+    if (D_8012BE70.unk1A8 != 0) {
+        delta = _glintrosyncDll_entrypoint_5();
+    }
+    else {
+        delta = time_getDelta();
+    }
+    D_8012C000 = D_8012BE70.unk190 + delta * 60.0f;
+}
+#endif
 
 void func_800D87B0()
 {
