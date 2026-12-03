@@ -1806,7 +1806,19 @@ void func_808062EC_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
     func_80806218_chgameselect(arg0, arg1, temp, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806370_chgameselect.s")
+void func_80806370_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    s32 count;
+
+    count = _gcstatusDll_entrypoint_10();
+    arg0->unk64_20 = 0;
+    for (i = 0; i < count; i++) {
+        func_808062CC_chgameselect(i, _gcnewoption_entrypoint_20(arg1, i));
+    }
+    func_80802BE8_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+    func_80100074(arg0, 1, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806408_chgameselect.s")
 
