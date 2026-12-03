@@ -1,6 +1,9 @@
 #include "core2/1EB2EF0.h"
 #define LENGTH_SQ_VEC4F(v) (v[0]*v[0] + v[1]*v[1] + v[2]*v[2] + v[3]*v[3])
 
+extern f32 func_80013970(f32);
+extern f32 func_80013A7C(f32);
+
 //vec4f_copy
 void func_800D9600(f32 dst[4], f32 src[4]) {
     dst[0] = src[0];
@@ -45,7 +48,12 @@ void func_800D9AD4(f32 arg0[4], f32 arg1[4], f32 arg2[4], f32 arg3) {
     func_800D9888(arg0, arg1, sp20, arg3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB2EF0/func_800D9C34.s")
+void func_800D9C34(s32 *arg0) {
+    arg0[0] = 0;
+    arg0[1] = 0;
+    arg0[2] = 0;
+    arg0[3] = 0x3F800000;
+}
 
 int func_800D9C4C(f32 arg0[4]) {
     return ((arg0[0] == 0.0f)
