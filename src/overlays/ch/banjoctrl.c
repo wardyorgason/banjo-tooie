@@ -382,7 +382,49 @@ void func_80800ADC_chbanjoctrl(ChBanjoCtrl* arg0)
     func_8080091C_chbanjoctrl(arg0, idx);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800B18_chbanjoctrl.s")
+f32 mlAbsF(f32);
+void func_800F7E3C(s32, s32);
+void func_800F7814(s32, f32*);
+
+#define BC_P(a) (((Actor*)(a))->position)
+#define BC_Q(a) (((ChBanjoCtrlPos*)(a))->pos)
+
+void func_80800B18_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    f32 r;
+    s32 idx;
+    f32 vec[3];
+    s32 pad;
+    f32 dx;
+    f32 dz;
+
+    r = ((Actor*)arg0)->unk74_7;
+    idx = character_getActiveIndex();
+    if (character_getTransform(idx) == 1) {
+        return;
+    }
+    if (BC_Q(arg0)[0] < BC_P(arg0)[0] - r || BC_P(arg0)[0] + r <= BC_Q(arg0)[0] ||
+        BC_Q(arg0)[1] < BC_P(arg0)[1] - r || BC_P(arg0)[1] + r - 100.0f <= BC_Q(arg0)[1] ||
+        BC_Q(arg0)[2] < BC_P(arg0)[2] - r || BC_P(arg0)[2] + r <= BC_Q(arg0)[2]) {
+        return;
+    }
+    func_800F7E3C(idx, 0);
+    ml_vec3f_assign_value(vec, BC_Q(arg0)[0], BC_P(arg0)[1] + r, BC_Q(arg0)[2]);
+    dx = BC_P(arg0)[0] + r - vec[0];
+    if (r < dx) {
+        dx -= r + r;
+    }
+    dz = BC_P(arg0)[2] + r - vec[2];
+    if (r < dz) {
+        dz -= r + r;
+    }
+    if (mlAbsF(dx) < mlAbsF(dz)) {
+        vec[0] += dx;
+    } else {
+        vec[2] += dz;
+    }
+    func_800F7814(idx, vec);
+}
 
 void func_800F8418(s32, f32*);
 
