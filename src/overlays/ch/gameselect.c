@@ -87,6 +87,8 @@ void _gcnewoption_entrypoint_22(OptionState*, s32);
 s32 _gczoombox_entrypoint_5(s32, s32, s32, s32, s32);
 void _gczoombox_entrypoint_19(s32);
 extern u32 D_808083D8_chgameselect;
+extern u32* func_80100074(Actor*, u32, u32);
+void _gcfrontend_entrypoint_8();
 
 typedef struct {
     s16 unk0;
@@ -798,7 +800,15 @@ s32 func_80802F8C_chgameselect(Unk80132ED0* arg0)
     return temp;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802FE4_chgameselect.s")
+void func_80802FE4_chgameselect(Actor* arg0)
+{
+    func_80100074(arg0, 1, 0);
+    arg0->actorData[5] = 0;
+    arg0->actorData[4] = 0;
+    arg0->unk64_20 = 0;
+    _gcnewoption_entrypoint_6((OptionState*)arg0, 0);
+    func_80802640_chgameselect(func_80106790(arg0->unk3C)->actorData[3], 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803048_chgameselect.s")
 
@@ -884,7 +894,12 @@ void func_80803718_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808037C0_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803888_chgameselect.s")
+void func_80803888_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    func_80016BDC((arg2 != 0) ? 2 : 1);
+    func_800C9E20(1.5f, (u32*)&_gcfrontend_entrypoint_8, arg1, arg2);
+    func_80800478_chgameselect(arg0, 8);
+}
 
 void func_800C9E20(f32 timerLength, u32* callback, u32 callbackArg0, u32 callbackArg1);
 void _gcfrontend_entrypoint_7();
