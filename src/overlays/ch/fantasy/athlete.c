@@ -39,7 +39,40 @@ void func_808015D8_chfantasyathlete(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, 
     *arg4 = ml_vec3f_distance(arg1, arg0) * 0.5f;
 }
 
+s32 _gspropctrl_entrypoint_8(Prop *);
+void _gspropctrl_entrypoint_11(Prop *, f32 *);
+s32 _gspropctrl_entrypoint_12(Prop *);
+s32 _glsplinefind_entrypoint_3(f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801654_chfantasyathlete.s")
+#else
+// NONMATCHING: frame 8 bytes short and saved-register/spill-slot picks differ
+void func_80801654_chfantasyathlete(Actor *arg0, u8 *arg1) {
+    Prop *props[10];
+    f32 vec[4];
+    Prop **end;
+    Prop **p;
+    u8 *e;
+    s32 i;
+    s32 n;
+
+    n = _gccubesearch_entrypoint_9(0x479, props, 10);
+    if (n <= 0) {
+        return;
+    }
+    end = props + n;
+    p = props;
+    do {
+        i = _gspropctrl_entrypoint_8(*p) - 0x32;
+        _gspropctrl_entrypoint_11(*p, vec);
+        e = arg1 + i * 4;
+        *(f32 *)(e + 0x94) = (f32)_gspropctrl_entrypoint_12(*p);
+        *(s32 *)(e + 0x78) = _glsplinefind_entrypoint_3(vec);
+        p++;
+    } while (p < end);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801718_chfantasyathlete.s")
 
