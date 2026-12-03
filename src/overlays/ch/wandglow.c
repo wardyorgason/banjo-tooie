@@ -1,6 +1,42 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_80800000_chwandglow.s")
+typedef struct {
+    u8 pad0[0x28];
+    f32 unk28;
+    f32 unk2C;
+    Unk80132ED0* unk30;
+    u8 pad34[4];
+    f32 unk38;
+} ChWandGlow;
+
+extern void character_getCoords(s32, f32[3]);
+extern void func_800F5A2C(s32, s32, f32[3]);
+extern int ml_vec3f_is_equal(f32*, f32*);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void func_800DF410(s32);
+extern void func_800DF830(s32);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
+extern s32 func_801039E4(Unk80132ED0*);
+extern void func_800FFA88();
+
+void func_80800000_chwandglow(Actor* arg0, s32 arg1)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+
+    character_getCoords(arg0->unk6C_0, sp4C);
+    func_800F5A2C(arg0->unk6C_0, 6, sp34);
+    if (ml_vec3f_is_equal(sp4C, sp34) == 0) {
+        ml_vec3f_copy(arg0->position, sp34);
+    }
+    ml_vec3f_assign_value(sp40, 0.0f, 0.0f, 0.0f);
+    func_800DF410((s32)ml_map_f(((ChWandGlow*)arg0)->unk2C, 0.0f, 1.0f, 0.0f, 255.0f));
+    func_800DF830(2);
+    func_800DE448(arg0->position, sp40, arg0->scale, NULL, func_801039E4(arg0->unk0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wandglow/func_808000E8_chwandglow.s")
 
