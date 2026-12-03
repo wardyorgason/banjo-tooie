@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core2/1EA9160.h"
+#include "core2/1ED8C80.h"
 
 extern ActorData D_80800D00_chcactusofstrength;
 ActorData* chcactusofstrength_entrypoint_0()
@@ -26,7 +28,15 @@ void func_80800108_chcactusofstrength(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800200_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808003EC_chcactusofstrength.s")
+void func_808003EC_chcactusofstrength(Actor *arg0)
+{
+    *(s32 *)&arg0->unk50 = 0;
+    ((f32 *)arg0->actorData)[4] = arg0->position[1];
+    ((f32 *)arg0->actorData)[5] = 1200.0f;
+    if (collectable_isSpawned(0x1E, 1)) {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800440_chcactusofstrength.s")
 
