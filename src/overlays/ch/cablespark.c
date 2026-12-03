@@ -1,21 +1,84 @@
 #include "common.h"
+#include "core2/1EC1AD0.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC8070.h"
+#include "su/baddieDll.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EB3750.h"
+#include "core1/1E2B200.h"
+#include "ch/electricfence.h"
+
+u32 character_getActiveIndex(void);
+s32 func_800F6478(s32);
+f32 func_800F57F0(s32, f32*);
+s32 func_800F7B9C(s32, u32);
+s32 func_800F1884(f32*, f32*);
+s32 func_800F0008(f32*, f32, f32*, f32);
+void func_80103014(Actor*);
+void func_800E3980(f32*);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
 
 extern ActorData D_80800B88_chcablespark;
+s32 func_80800828_chcablespark(Actor* arg0);
+void func_808008BC_chcablespark(Actor* arg0);
+
 ActorData* chcablespark_entrypoint_0()
 {
     return &D_80800B88_chcablespark;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080000C_chcablespark.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080024C_chcablespark.s")
+void func_8080024C_chcablespark(Actor* arg0)
+{
+    ((u8*)arg0)[0x18] = 0;
+    arg0->unk58 = rand_fBounded(0.0f, 2.0f);
+    if (arg0->unk74_7 == 0x35) {
+        if (func_80800828_chcablespark(arg0)) {
+            _subaddieDll_entrypoint_4(arg0, 1);
+        }
+    }
+    func_808008BC_chcablespark(arg0);
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808002BC_chcablespark.s")
+#else
+// NONMATCHING: the u8 is loaded into v0 instead of a1 (otherwise identical)
+void func_808002BC_chcablespark(Actor* arg0)
+{
+    u8 v = *(u8*)((u8*)arg0 + 0x18);
+    if (v != 0) {
+        func_800E87E0(v);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808002E8_chcablespark.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080040C_chcablespark.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800590_chcablespark.s")
+void func_80800590_chcablespark(Actor* arg0, f32* arg1)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp24;
+
+    sp24 = 0.0f;
+    func_800E3980(sp4C);
+    ml_getdiff_vec3f(sp40, arg0->position, sp4C);
+    func_800EEC30(sp34, *(f32*)((u8*)arg0 + 0x2C), *(f32*)((u8*)arg0 + 0x28), 100.0f);
+    if (arg0->position[1] < sp4C[1]) {
+        ml_vec3f_cross_product(sp28, sp34, sp40);
+    } else {
+        ml_vec3f_cross_product(sp28, sp40, sp34);
+    }
+    func_800F1884(sp28, &sp24);
+    arg1[0] = *(f32*)((u8*)arg0 + 0x2C);
+    arg1[1] = *(f32*)((u8*)arg0 + 0x28);
+    arg1[2] = ml_normalizeAngle_f(sp24 - 90.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800668_chcablespark.s")
 
@@ -23,8 +86,48 @@ ActorData* chcablespark_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800828_chcablespark.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_808008BC_chcablespark.s")
+void func_808008BC_chcablespark(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
 
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_translateAngleDist(sp3C, arg0->rotation[1], 100.0f);
+    ml_vec3f_copy(sp30, arg0->position);
+    ml_translateAngleDist(sp30, arg0->rotation[1], -50.0f);
+    if (func_800BEF00(sp3C, sp30, sp24, arg0->unk14) != 0) {
+        ml_vec3f_copy(arg0->position, sp30);
+        ml_translateAngleDist(arg0->position, arg0->rotation[1], arg0->scale * 5.0f);
+        func_80103014(arg0);
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800970_chcablespark.s")
+#else
+// NONMATCHING: stack slot offsets, frame size (0x40 vs 0x48), instruction order and register numbers only
+s32 func_80800970_chcablespark(Actor* arg0)
+{
+    u32 active;
+    f32 sp3C[3];
+    f32 sp2C[3];
+    f32 sp28;
 
+    active = character_getActiveIndex();
+    if (func_800F6478(active) == 0) {
+        return 0;
+    }
+    sp28 = func_800F57F0(active, sp2C);
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_translateAngleDist(sp3C, arg0->rotation[1], arg0->scale * 40.0f);
+    if (func_800F0008(sp3C, arg0->scale * 50.0f, sp2C, sp28) != 0) {
+        if (func_800F7B9C(active, 0x51) == 2) {
+            _chelectricfence_entrypoint_1(arg0, sp2C);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_80800A48_chcablespark.s")
