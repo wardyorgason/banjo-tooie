@@ -84,7 +84,22 @@ void func_80801188_chexploder(Actor* arg0, u8* arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_3.s")
+void chexploder_entrypoint_3(Actor* arg0, f32* arg1, u32 arg2)
+{
+    f32 sp24[3];
+
+    if (arg1 != NULL) {
+        ml_vec3f_copy(sp24, arg1);
+    } else {
+        func_80103DFC(arg0, sp24);
+    }
+    if (arg2 & 4) {
+        actor_disableCollision(arg0);
+    }
+    _chbaddiesetup_entrypoint_5((s32)_chexploder_entrypoint_1, (s32)arg0->unk0,
+                                *(s32*)&sp24[0], *(s32*)&sp24[1],
+                                *(s32*)&sp24[2], arg2);
+}
 
 void chexploder_entrypoint_3(Actor*, f32*, u32);
 
