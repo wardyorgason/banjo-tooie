@@ -1,4 +1,23 @@
 #include "core2/1E7B250.h"
+#include "core2/1EC3810.h"
+#include "core2/1EC8070.h"
+
+/* PlayerState+0x108 is padding in the shared header. */
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[2];
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} Unk80108;
+
+#define UNK108(self) (*(Unk80108**)((u8*)(self) + 0x108))
+
+extern s16 D_80119260[];
+extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
+extern s32 func_800965C8(PlayerState*);
+extern void func_800A1968(PlayerState*, s32*);
 
 s32 func_800A1960() 
 {
@@ -7,11 +26,64 @@ s32 func_800A1960()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A1968.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A1F0C.s")
+void func_800A1F0C(PlayerState* arg0, s32* arg1)
+{
+    Unk80108* p = UNK108(arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A1F78.s")
+    ml_vec3i_assign_value(arg1, (s32)(p->unk4 + 0.5f), (s32)(p->unk8 + 0.5f), (s32)(p->unkC + 0.5f));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7B250/func_800A2018.s")
+void func_800A1F78(PlayerState* arg0)
+{
+    Unk80108* p;
+    s16* v1;
+    s16 a0;
+
+    map_getCurrent();
+    p = UNK108(arg0);
+    p->unk4 = 255.0f;
+    p->unk8 = 255.0f;
+    p->unkC = 255.0f;
+    p->unk0 = 1;
+    v1 = D_80119260;
+    a0 = v1[0];
+    if (a0 != 0)
+    {
+        do
+        {
+            if ((s32)p == a0)
+            {
+                UNK108(arg0)->unk0 = 2;
+                break;
+            }
+            v1++;
+            a0 = v1[0];
+        } while (a0 != 0);
+    }
+    UNK108(arg0)->unk1 = UNK108(arg0)->unk0;
+}
+
+void func_800A2018(PlayerState* self, s32 arg1)
+{
+    Unk80108* p;
+    u8 v1;
+
+    if (arg1 == -1)
+    {
+        p = UNK108(self);
+        p->unk0 = p->unk1;
+    }
+    else
+    {
+        p = UNK108(self);
+        v1 = p->unk0;
+        if (arg1 != v1)
+        {
+            p->unk1 = v1;
+            UNK108(self)->unk0 = arg1;
+        }
+    }
+}
 
 void func_800A2058(PlayerState* self)
 {
