@@ -1030,9 +1030,9 @@ void func_808036F8_chgameselect()
     _glsavegame_entrypoint_2();
 }
 
-void func_80803718_chgameselect()
+s32 func_80803718_chgameselect()
 {
-    _glsavegame_entrypoint_3();
+    return _glsavegame_entrypoint_3();
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803738_chgameselect.s")
@@ -1297,7 +1297,15 @@ void func_808040DC_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080413C_chgameselect.s")
+s32 func_8080413C_chgameselect(Actor* arg0)
+{
+    func_8080218C_chgameselect(arg0->unk79_4, 1);
+    func_80801658_chgameselect(arg0->actorData[4], 1);
+    func_80803D00_chgameselect(arg0->unk79_4 + 8, 1);
+    flag_setValue(FLAG5_D69_UNK, func_80803718_chgameselect());
+    func_80803888_chgameselect(arg0, func_808037C0_chgameselect(arg0->unk79_4), 0);
+    return -1;
+}
 
 s32 func_808041C8_chgameselect(Actor* arg0)
 {
