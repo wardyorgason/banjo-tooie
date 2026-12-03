@@ -13,7 +13,26 @@ void func_8080000C_chjiggytemple(Actor* arg0)
     _subaddiedialog_entrypoint_7(arg0, arg0->position, &D_80800910_chjiggytemple);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/temple/func_80800034_chjiggytemple.s")
+extern void func_8010C908(Actor*, f32*);
+extern s32 func_800DB9B0(void);
+extern s32 func_800D035C(s16);
+extern void func_800D2498(s32, s32, s32);
+extern s32 _sujiggy_entrypoint_0();
+extern s32 _sujiggy_entrypoint_2(s32);
+
+void func_80800034_chjiggytemple(Actor* arg0)
+{
+    s32 temp;
+
+    func_8010C908(arg0, arg0->position);
+    func_8080000C_chjiggytemple(arg0);
+    if (func_800DB9B0() == 0)
+    {
+        func_800D2498(0x10E, func_800D035C(1), 0);
+        temp = _sujiggy_entrypoint_0();
+        func_800D2498(0x106, _sujiggy_entrypoint_2(temp), 0);
+    }
+}
 
 void func_808000A8_chjiggytemple(s32 arg0) 
 {
