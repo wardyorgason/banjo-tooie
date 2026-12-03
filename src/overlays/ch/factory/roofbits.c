@@ -8,6 +8,7 @@
 #include "gl/cutDll.h"
 #include "core2/1EE1510.h"
 #include "su/baddiefind.h"
+#include "core2/1E93440.h"
 
 s32 func_808001C0_chfactoryroofbits(s32, void*, f32*, f32*);
 extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
@@ -79,7 +80,56 @@ void func_808003C4_chfactoryroofbits(Actor* arg0)
     }
 }
 
+extern s32 D_808009BC_chfactoryroofbits[];
+extern s32 D_808009FC_chfactoryroofbits[];
+extern s32 func_800B53A4(s32);
+extern void func_800BA930(unkStruct800BA198*, s16, s16, s16, s16, s16, s16);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_80800414_chfactoryroofbits.s")
+#else
+// NONMATCHING: register numbers (t1..t6 vs t0..t5) and scheduling; original spills a2 to its home slot, same frame 0x38
+s32 func_80800414_chfactoryroofbits(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    s32 obj;
+    f32* pos;
+    Unk80132ED0* p2;
+
+    if (arg1 == 0x40)
+    {
+        p2 = arg2;
+        if (*(u16*)((u8*)p2 + 0x18) & 1)
+        {
+            if (func_80106790(p2)->unk6C_9 == 0x15D)
+            {
+                obj = func_800B53A4(0x20);
+                pos = arg0->position;
+                func_800BABB8(obj, pos, NULL, *(f32*)&arg0->actorData[6] * 0.5f, D_808009BC_chfactoryroofbits);
+                func_800BA930((unkStruct800BA198*)obj, -0xC8, 0x190, -0xC8, 0xC8, 0x320, 0xC8);
+                func_800BA22C(obj, 0x20);
+            }
+            else
+            {
+                obj = func_800B53A4(0x10);
+                pos = arg0->position;
+                func_800BABB8(obj, pos, NULL, *(f32*)&arg0->actorData[6], D_808009BC_chfactoryroofbits);
+                func_800BA22C(obj, 0x10);
+            }
+        }
+        else
+        {
+            obj = func_800B53A4(8);
+            pos = arg0->position;
+            func_800BABB8(obj, pos, NULL, *(f32*)&arg0->actorData[6] * 1.25f, D_808009BC_chfactoryroofbits);
+            func_800BA22C(obj, 8);
+        }
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_808009FC_chfactoryroofbits);
+        flag_setValueTrue(func_8080015C_chfactoryroofbits(arg0->unk6C_21));
+        actor_mark_delete(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_808005DC_chfactoryroofbits(Actor* arg0, void* arg1)
 {
