@@ -1448,7 +1448,27 @@ s32 bsfirstp_entrypoint_15(s32 arg0)
     return D_8080B4D0_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804104_bsfirstp.s")
+void func_80804104_bsfirstp(PlayerState* self, s32 arg1, s32 arg2)
+{
+    if (((FpAnimEntry*)arg1)->asset != 0) {
+        func_80800424_bsfirstp(self, ((FpAnimEntry*)arg1)->asset, ((FpAnimEntry*)arg1)->speed);
+    }
+    baanim_playForDuration_onceSmooth(self, ((FpAnimEntry*)arg2)->asset, ((FpAnimEntry*)arg2)->speed);
+    func_800FC660(0xB);
+    if (func_80802A40_bsfirstp(self, 0xB) == 0) {
+        func_8009D89C(self, 1.0f);
+    }
+    _bainvisible_entrypoint_3(self);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    self->unk15C.word = 0;
+    func_80808F38_bsfirstp(self);
+    if (func_800D3948() == 0) {
+        _basudie_entrypoint_1(self);
+    }
+    if (func_800EA068(8) == 0) {
+        func_800F7E64(self->unk184, 1);
+    }
+}
 
 void func_808041D0_bsfirstp(PlayerState* self)
 {
