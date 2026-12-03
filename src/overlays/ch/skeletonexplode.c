@@ -7,6 +7,11 @@ void func_800ADD80(s16, void*);
 void func_800ADEC4(void*, void*, s32, MtxF*);
 void func_800DF758(void*);
 void* _dbskeleton_entrypoint_4(s32, s32);
+s32 func_800AE020();
+Actor* func_801084B0(s32, Actor**);
+f32 rand_fBounded(f32, f32);
+void func_808005CC_chskeletonexplode(Actor*, Actor*, f32*);
+void func_80800894_chskeletonexplode(Actor*, Actor*, f32*);
 
 void func_80800000_chskeletonexplode(Actor* arg0)
 {
@@ -81,7 +86,58 @@ void func_80800594_chskeletonexplode(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800894_chskeletonexplode.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_0.s")
+#else
+// NONMATCHING: frame 0x50 vs 0x58 (arg home slot), s0/s1 swapped
+void chskeletonexplode_entrypoint_0(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3, Actor* arg4, s32 arg5)
+{
+    Actor* s1;
+    f32 sp38[3];
+    Actor* sp50;
+    void* s0;
+    s32 i;
+
+    sp38[0] = arg1;
+    sp38[1] = arg2;
+    sp38[2] = arg3;
+    sp50 = func_80106790(arg0);
+    s1 = func_801084B0(0x304, &sp50);
+    sp50 = func_80106790(arg0);
+    s0 = actor_getAdditionalMem(s1, 1);
+    func_808004DC_chskeletonexplode(s1, sp50, arg4, arg5);
+    if (s1->unk0->unk10 == 0) {
+        s1->unk0->unk10 = func_800AE020();
+    }
+    *(u8*)((u8*)sp50 + 0x65) &= ~1;
+    func_80800594_chskeletonexplode(s1);
+    if (func_80104248(sp50) != 0) {
+        func_808005CC_chskeletonexplode(s1, sp50, sp38);
+    } else {
+        func_80800894_chskeletonexplode(s1, sp50, sp38);
+    }
+    *(s32*)((u8*)s0 + 4) = 0;
+    *(u8*)((u8*)s0 + 0xF4) = 0;
+    *(u8*)((u8*)s0 + 0xF5) = 0;
+    if (arg0->unk18_0) {
+        func_80101074(s1->unk0);
+        func_8010114C(arg0, 0xF, 0);
+    }
+    s0 = actor_getAdditionalMem(s1, 0);
+    i = 0;
+    if ((s1->unk6C_0 & 0x1FF) != 0) {
+        do {
+            ml_vec3f_apply_scale((f32*)((u8*)s0 + 0x24),
+                                 rand_fBounded(*(f32*)((u8*)s1 + 0x28), *(f32*)((u8*)s1 + 0x2C)) / 1000.0f);
+            *(f32*)((u8*)s0 + 0x30) = rand_fBounded(*(f32*)((u8*)s1 + 0x30), *(f32*)((u8*)s1 + 0x18));
+            *(f32*)((u8*)s0 + 0x34) = rand_fBounded(*(f32*)((u8*)s1 + 0x30), *(f32*)((u8*)s1 + 0x18));
+            *(f32*)((u8*)s0 + 0x38) = rand_fBounded(*(f32*)((u8*)s1 + 0x30), *(f32*)((u8*)s1 + 0x18));
+            i++;
+            s0 = (u8*)s0 + 0x40;
+        } while ((u32)i < (u32)(s1->unk6C_0 & 0x1FF));
+    }
+}
+#endif
 
 void chskeletonexplode_entrypoint_1(Actor* arg0, f32 arg1, f32 arg2)
 {
