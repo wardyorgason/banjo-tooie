@@ -14,6 +14,8 @@ ActorData* chboxingglove_entrypoint_1()
 
 #include "su/baddiefind.h"
 
+void func_80800630_chboxingglove(Actor* arg0);
+
 void func_80800168_chboxingglove(Actor* arg0)
 {
     Actor* other;
@@ -57,4 +59,40 @@ s32 func_808004F8_chboxingglove(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_80800544_chboxingglove.s")
 
+#include "core2/1EC8070.h"
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} ChBoxingGloveMem;
+
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_80800630_chboxingglove.s")
+#else
+// NONMATCHING: frame 8 bytes too small; mem pointer kept in a register instead of spilled at 0x3C
+void func_80800630_chboxingglove(Actor* arg0)
+{
+    ChBoxingGloveMem* mem;
+    Actor* sp48[4];
+    Actor** p;
+    Actor** end;
+    s32 n;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = _subaddiefind_entrypoint_4(0x34D, sp48, 4);
+    if (n > 0) {
+        p = sp48;
+        end = &sp48[n];
+        do {
+            ml_vec3f_copy(&mem->unk0, &(*p)->position[0]);
+            mem->unkC = (*p)->scale * 150.0f;
+            mem++;
+            p++;
+        } while (p < end);
+    }
+}
+#endif
