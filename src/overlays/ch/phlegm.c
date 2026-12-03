@@ -51,6 +51,9 @@ void func_80108B04(Actor*, u32);
 void func_8010D254(f32*);
 s32 timer_reachedZero(f32*);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 func_8010B990(Actor*, s32);
+f32 time_getDelta(void);
+void func_808007EC_chphlegm(Actor*, s32);
 
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
@@ -83,7 +86,40 @@ void func_80800024_chphlegm(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808000C4_chphlegm.s")
+void func_808000C4_chphlegm(Actor* arg0) {
+    s32 sp2C;
+    f32 sp28;
+    s32 sp24;
+
+    switch (arg0->unk70_10) {
+        case 1:
+            sp2C = func_8010B990(arg0, 0x404007);
+            sp28 = time_getDelta();
+            sp24 = arg0->unk64_20 ? 0x95C : 0x95D;
+            func_808007EC_chphlegm(arg0, sp24);
+            arg0->rotation[0] = ml_normalizeAngle_f(arg0->rotation[0] + sp28 * arg0->unk50);
+            arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + sp28 * arg0->unk54);
+            if (sp2C & 0x28) {
+                func_80800748_chphlegm(arg0, -20.0f, sp24);
+                actor_disableCollision(arg0);
+                func_80101FDC(arg0, 2);
+                _subaddiefade_entrypoint_3(arg0);
+                if (arg0->unk64_20) {
+                    func_80108B04(arg0, 0);
+                }
+            }
+            if (arg0->unk64_19) {
+                return;
+            }
+            if (arg0->position[1] < -2000.0f || 20000.0f < ml_vec3f_magnitude(arg0->position)) {
+                actor_mark_delete(arg0);
+            }
+            break;
+        case 2:
+            arg0->position[1] -= arg0->scale * time_getDelta() * 25.0f;
+            break;
+    }
+}
 
 s32 func_8080026C_chphlegm(Actor* arg0, s32 arg1, ActorData* arg2) {
     s32 pad;
