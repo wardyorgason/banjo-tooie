@@ -47,7 +47,15 @@ f32 func_80800CAC_chpiranha(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080106C_chpiranha.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801210_chpiranha.s")
+void ml_vec3f_apply_scale(f32 *, f32);
+
+void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
+{
+    if (arg1 != 0.0f)
+    {
+        ml_vec3f_apply_scale(arg0, arg2 / arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801250_chpiranha.s")
 
