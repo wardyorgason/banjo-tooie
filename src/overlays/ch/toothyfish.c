@@ -1,6 +1,40 @@
 #include "common.h"
 
+extern void func_808000E8_chtoothyfish(Actor*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800000_chtoothyfish.s")
+#else
+// NONMATCHING: s0/s1 swapped (byte pointer vs loop counter) and two addiu in the loop tail ordered differently
+extern s32 flag_getValue(GameFlag);
+extern s32 _subaddiesect_entrypoint_1(Actor*);
+
+void func_80800000_chtoothyfish(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+    s32 count;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    for (i = 0; i < 5; i++) {
+        v = flag_getValue(i + 0x4F6);
+        p[i + 0x34] = v;
+        if ((u8)v == 0) {
+            count++;
+        }
+        p[i + 0x39] = 0;
+        *(f32*)(p + i * 4 + 0x18) = 0.0f;
+    }
+    if (count == 0) {
+        func_808000E8_chtoothyfish(arg0, 4);
+    }
+    *(s32*)(p + 0x2C) = 0;
+    *(f32*)(p + 0x30) = 1.0f;
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808000E8_chtoothyfish.s")
 
@@ -113,7 +147,6 @@ void func_80800EE4_chtoothyfish(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080106C_chtoothyfish.s")
 
-extern void* actor_getAdditionalMem(Actor*, u32);
 extern Actor* func_801084B0(s32, Actor**);
 extern void flag_setValueTrue(GameFlag);
 
