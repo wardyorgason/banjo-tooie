@@ -71,6 +71,7 @@ void _sukickball_entrypoint_17(Actor *);
 s32 flag_getValue(GameFlag);
 void _capod_entrypoint_14(void);
 void func_800A54F8(s32);
+void func_80108B04(Actor*, u32);
 
 void func_80800000_chstoneballcontrol(ChStoneBallControlDialog *arg0, u32 arg1, u32 arg2)
 {
@@ -308,7 +309,30 @@ void func_80801808_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801884_chstoneballcontrol.s")
+extern f32 D_80805010_chstoneballcontrol[][2];
+
+void func_80801884_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    f32 r;
+    s32 state;
+    f32 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    r = rand_f();
+    if (map_getCurrent() == 0xBB && arg0->unk70_10 == 1) {
+        return;
+    }
+    p = D_80805010_chstoneballcontrol[mem[0x39]];
+    if (r < p[0]) {
+        state = 1;
+    } else if (r < p[1]) {
+        state = 2;
+    } else {
+        state = 3;
+    }
+    func_80108B04(arg0, state);
+}
 
 extern ActorData D_808050D4_chstoneballcontrol;
 ActorData* chstoneballcontrol_entrypoint_0()
