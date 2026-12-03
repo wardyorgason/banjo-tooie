@@ -6,14 +6,20 @@ extern s8 D_801282C5;
 
 typedef struct {
 	/* 0x0 */ void* ptr;
-	/* 0x4 */ void* unk4;
+	/* 0x4 */ s32 unk4;
 } Unk80127128;
+
+typedef struct {
+	/* 0x00 */ s32 unk0[7];
+	/* 0x1C */ u8* entries;
+} Unk80127128Data;
 
 extern Unk80127128 D_80127128;
 extern s32 D_8012712C;
 
 s32 func_800B8CFC(char*);
 void func_800B8E28(GraphicsBuffers*, s32, s32, char*);
+void func_800B9108(s32);
 
 void func_800B7EA0(s32 arg0, s32 arg1)
 {
@@ -165,7 +171,23 @@ void func_800B90E8(void)
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9108.s")
+#else
+// NONMATCHING: only register numbering differs (a3/t6/t7/t9/t1/t2 vs t0/v1/v1/a3/t7/t8); same instructions
+void func_800B9108(s32 arg0)
+{
+	Unk80127128Data* data;
+	s32 tmp;
+
+	tmp = D_80127128.unk4 - 1;
+	D_80127128.unk4 = tmp;
+	if (arg0 < tmp) {
+		data = D_80127128.ptr;
+		aligned4_memcpy(&data->entries[arg0 * 0x18], &data->entries[tmp * 0x18], 0x18);
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9170.s")
 
