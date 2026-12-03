@@ -138,7 +138,13 @@ s32 func_800EDA24(unkStruct800EE100* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDA2C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDAF4.s")
+void func_800EDAF4(unkStruct800EE040* arg0) {
+    u8 v = arg0->unk0;
+
+    if (v != 0) {
+        func_800C2FDC(v);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDB20.s")
 
