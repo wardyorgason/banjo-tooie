@@ -1,28 +1,83 @@
 #include "common.h"
 #include "nc/ba/spline.h"
 
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC[3];
+    f32 unk18;
+    f32 unk1C[3];
+    s32 unk28;
+    u8 unk2C;
+    u8 unk2D;
+    u8 unk2E;
+    u8 unk2F;
+} SplineData;
+
+typedef struct {
+    u8 pad0[8];
+    u16 unk8;
+} SplineArg6;
+
+#define SPLINE(p) ((SplineData *)(p)->cough)
+
+void *func_800D7520(s32);
+void func_801124D0(PlayerState *arg0, s32 arg1);
+s32 func_80112518(PlayerState *);
+void func_80112524(PlayerState *, f32[3]);
+void func_80111B8C(PlayerState *, f32, f32);
+s32 func_800D5424(s32);
+void ml_vec3f_clear(f32 vec[3]);
+void ncbaspline_entrypoint_7(PlayerState *, s32);
+
 s32 ncbaspline_entrypoint_0() 
 {
     return 0x30;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_80800008_ncbaspline.s")
+void *func_80800008_ncbaspline(PlayerState *arg0) {
+    return func_800D7520(SPLINE(arg0)->unk0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_8080002C_ncbaspline.s")
+void func_8080002C_ncbaspline(arg0)
+    PlayerState *arg0;
+{
+    SPLINE(arg0)->unk0 = -1;
+    SPLINE(arg0)->unk4 = 0.0f;
+    SPLINE(arg0)->unk8 = 0.0f;
+    SPLINE(arg0)->unk28 = 0;
+    SPLINE(arg0)->unk2C = 0;
+    SPLINE(arg0)->unk2F = 0;
+    SPLINE(arg0)->unk2E = SPLINE(arg0)->unk2F;
+    ml_vec3f_clear(SPLINE(arg0)->unkC);
+    ml_vec3f_clear(SPLINE(arg0)->unk1C);
+    SPLINE(arg0)->unk18 = 0.0f;
+}
 
 void ncbaspline_entrypoint_1()
 {
     func_8080002C_ncbaspline();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_2.s")
+void ncbaspline_entrypoint_2(PlayerState *arg0) {
+    func_801124D0(arg0, 1);
+    func_80111B8C(arg0, 3.0f, 8.0f);
+}
 
 void ncbaspline_entrypoint_3()
 {
     func_8080002C_ncbaspline();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_80800130_ncbaspline.s")
+void func_80800130_ncbaspline(PlayerState *arg0, f32 arg1[3]) {
+    s32 sp1C;
+
+    sp1C = func_80112518(arg0);
+    func_801124D0(arg0, 1);
+    func_80112524(arg0, arg1);
+    func_801124D0(arg0, sp1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/func_8080017C_ncbaspline.s")
 
@@ -30,9 +85,15 @@ void ncbaspline_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_5.s")
+void ncbaspline_entrypoint_5(PlayerState *arg0, s32 arg1, s32 arg2) {
+    if (SPLINE(arg0)->unk28) {
+        SPLINE(arg0)->unk28 = -1;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_6.s")
+void ncbaspline_entrypoint_6(PlayerState *arg0, SplineArg6 *arg1, s32 arg2) {
+    ncbaspline_entrypoint_7(arg0, func_800D5424(arg1->unk8));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/spline/ncbaspline_entrypoint_7.s")
 
