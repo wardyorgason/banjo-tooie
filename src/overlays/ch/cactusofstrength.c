@@ -26,9 +26,34 @@ ActorData* chcactusofstrength_entrypoint_2()
 void func_80800108_chcactusofstrength(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800110_chcactusofstrength.s")
+s32 func_8008FCC8(Unk80132ED0 *);
+u32 _gcaudiolist_entrypoint_0(u32);
 
-void func_80800110_chcactusofstrength(Actor *, s32);
+void func_80800110_chcactusofstrength(Actor *arg0, s32 arg1)
+{
+    s32 v;
+
+    if (arg0->unk70_10 == 1) {
+        switch (func_8008FCC8(arg0->unk0)) {
+        case 1:
+            v = 1;
+            break;
+        case 0xB:
+            v = 2;
+            break;
+        default:
+            v = 4;
+            break;
+        }
+        if (v != -1) {
+            func_80102424(arg0, 2);
+            _gcaudiolist_entrypoint_0(0);
+            func_80103110(arg0, 1);
+            arg0->unk6C_0 = 8;
+            event_sendToActorsOfType(0x13B, 0xA, v);
+        }
+    }
+}
 
 s32 func_808001C4_chcactusofstrength(Actor *arg0, s32 arg1, s32 arg2)
 {
