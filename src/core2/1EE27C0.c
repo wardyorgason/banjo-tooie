@@ -3,6 +3,15 @@
 extern s32 D_801245D0;
 extern s32 D_801245E4;
 extern s32 D_801245F8;
+extern s32 D_8012464C;
+extern s32 D_8012461C;
+
+typedef struct {
+    s16 unk0;
+    u8 pad[14];
+} Unk801245A0;
+
+extern Unk801245A0 D_801245A0[];
 
 void* func_80108ED0(void)
 {
@@ -19,27 +28,112 @@ void* func_80108EE8(void)
     return &D_801245F8;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80108EF4.s")
+void func_80109538(Actor*, f32*, Unk80132ED0*, s32);
+void func_801099D0(f32*, f32, s32, s32, s32, s32);
+void func_80109748(f32*, s32, s32, s32, f32, s32, s32, s32);
+s32 _subaddiecustomhits_entrypoint_4(Actor*, f32*, s32);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+void func_80103DFC(Actor*, f32*);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void ml_vec3f_copy(f32*, f32*);
+
+s32 func_80108EF4(Prop* arg0, s32 arg1)
+{
+    return arg0->PropID == 0x23A;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80108F08.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801094E0.s")
+void func_801094E0(f32* arg0, f32 arg1)
+{
+    func_800BBCB8(arg0, arg0, arg1, 3, &D_8012461C);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109518.s")
+void* func_80109518(void)
+{
+    return &D_8012464C;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109524.s")
+s16 func_80109524(s32 arg0)
+{
+    return D_801245A0[arg0].unk0;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109538.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38 (stack slots) and flag-branch direction
+void func_80109538(Actor* arg0, f32* arg1, Unk80132ED0* arg2, s32 arg3)
+{
+    f32 sp2C[3];
+    s32 flag;
+    s32 r;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109600.s")
+    if (_subaddiecustomhits_entrypoint_4(arg0, sp2C, 0) == 0)
+    {
+        ml_vec3f_copy(sp2C, arg1);
+    }
+    flag = 0;
+    if (arg2 != 0)
+    {
+        if ((*(u32*)((u8*)arg2 + 0x24) >> 22) != 0)
+        {
+            flag = 1;
+        }
+        else
+        {
+            flag = 0;
+        }
+    }
+    if (arg3 != 0)
+    {
+        r = func_800B53A4(0xA);
+        func_800BA3FC(r, func_80109524(flag));
+        func_800BABB8(r, sp2C, sp2C, 1.0f, (s32*)func_80109518());
+    }
+    func_801094E0(sp2C, 1.0f);
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010963C.s")
+void func_80109600(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 sp1C[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010965C.s")
+    func_80103DFC(arg0, sp1C);
+    func_80109538(arg0, sp1C, arg1, 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801096C8.s")
+void func_8010963C(Actor* arg0, f32* arg1, Unk80132ED0* arg2)
+{
+    func_80109538(arg0, arg1, arg2, 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109704.s")
+void func_8010965C(Actor* arg0)
+{
+    f32 sp2C[3];
+    s32 r;
+
+    if (_subaddiecustomhits_entrypoint_4(arg0, sp2C, 0) != 0)
+    {
+        r = func_800B53A4(0xA);
+        func_800BA3FC(r, func_80109524(2));
+        func_800BABB8(r, sp2C, sp2C, 1.0f, (s32*)func_80109518());
+    }
+}
+
+void func_801096C8(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 sp1C[3];
+
+    func_80103DFC(arg0, sp1C);
+    func_80109538(arg0, sp1C, arg1, 0);
+}
+
+void func_80109704(f32* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7)
+{
+    func_80109748((f32*)((u8*)arg0 + 4), arg1, arg2, arg3, arg4, arg5, arg6, arg7);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109748.s")
 
@@ -47,11 +141,32 @@ void* func_80108EE8(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801099D0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109BEC.s")
+void func_80109BEC(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C20.s")
+void func_80109C20(f32* arg0, f32 arg1, s32 arg2, s32 arg3)
+{
+    func_801099D0(arg0, arg1, arg2, arg3, 0, 0);
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C4C.s")
+#else
+// NONMATCHING: register numbers and one spill slot (hi at 40(sp) vs 44(sp))
+void func_801099D0(f32*, f32, s32, s32, s32, s32);
+
+void func_80109C4C(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, Unk80132ED0* arg5, s32 arg6)
+{
+    u32 hi;
+
+    hi = *(u32*)((u8*)arg5 + 0x24) >> 22;
+    *(u16*)((u8*)arg5 + 0x24) = (arg6 << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
+    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
+    *(u16*)((u8*)arg5 + 0x24) = (hi << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109CC4.s")
 
@@ -105,7 +220,26 @@ void func_80109FB8(Unk80132ED0* arg0, Unk80132ED0* arg1)
     if (arg1) {}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109FE8.s")
+#else
+// NONMATCHING: register numbers only in the clear-bit path (t8/t9 vs t9/t0)
+void func_80109FE8(Actor* arg0, s32 arg1)
+{
+    u8* p;
+
+    if (arg1 != 0)
+    {
+        p = (u8*)arg0->unk0;
+        p[0x1B] &= ~1;
+    }
+    else
+    {
+        p = (u8*)arg0->unk0;
+        p[0x1B] |= 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A01C.s")
 
