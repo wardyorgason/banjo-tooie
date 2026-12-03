@@ -19,7 +19,12 @@ ActorData* chtiptup_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800200_chtiptup.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808002C8_chtiptup.s")
+extern s8 _subaddieaudioloop_entrypoint_3(u8);
+
+void func_808002C8_chtiptup(Actor* arg0)
+{
+    *(u8*)((u8*)arg0 + 0x28) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x28));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808002F4_chtiptup.s")
 
