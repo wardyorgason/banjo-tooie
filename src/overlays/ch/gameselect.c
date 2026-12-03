@@ -82,10 +82,24 @@ void _glglobalsettings_entrypoint_8(s32);
 void _gldbstring_entrypoint_2(s32);
 void func_80802620_chgameselect(Actor*);
 
+s32 _gcnewoption_entrypoint_18(OptionState*);
+void _gcnewoption_entrypoint_22(OptionState*, s32);
+s32 _gczoombox_entrypoint_5(s32, s32, s32, s32, s32);
+void _gczoombox_entrypoint_19(s32);
+extern u32 D_808083D8_chgameselect;
+
 typedef struct {
     s16 unk0;
     s16 unk2;
 } GameSelectPair;
+
+typedef struct {
+    u8 pad0[0x24];
+    s32 unk24;
+    s32 unk28;
+    u8 pad2C[0x8];
+    s32 unk34;
+} GameSelectBoxData;
 
 ActorData* chgameselect_entrypoint_0(void)
 {
@@ -1042,7 +1056,17 @@ void func_8080407C_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808040DC_chgameselect.s")
+void func_808040DC_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    if (_gcnewoption_entrypoint_18(arg0) != 0) {
+        return;
+    }
+    _gcnewoption_entrypoint_22(arg0, arg1);
+    _gcnewoption_entrypoint_13(arg0, arg1, &D_808083D8_chgameselect);
+    if (arg2 != 0) {
+        func_80803CE0_chgameselect();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080413C_chgameselect.s")
 
