@@ -108,7 +108,18 @@ f32 func_8010473C(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105010.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105138.s")
+s32 func_80105138(Actor* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4) {
+    f32* a0;
+    f32* out;
+
+    if (arg1 != NULL) {
+        a0 = arg1;
+    } else {
+        a0 = (f32*)((u8*)arg0 + 4);
+    }
+    out = arg4;
+    return func_800C696C(a0, arg2, arg3, arg0->unk14, out);
+}
 
 s32 func_8010518C(Actor* arg0) {
     if (func_80104544(arg0) == 0) {
