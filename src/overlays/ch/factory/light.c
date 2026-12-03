@@ -71,7 +71,26 @@ void func_80800408_chfactorylight(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/chfactorylight_entrypoint_1.s")
+#else
+// NONMATCHING: register allocation only
+void chfactorylight_entrypoint_1(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    u8* end;
+    Actor* actor;
+    u32 v;
+
+    actor = func_80106790(arg4);
+    end = arg2 + arg3 * 16;
+    while (arg2 < end) {
+        v = arg1[0xF];
+        arg1 += 16;
+        arg2[0xF] = (u32)((f32)v * actor->unk54);
+        arg2 += 16;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_8080057C_chfactorylight.s")
 
