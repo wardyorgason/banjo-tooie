@@ -2,6 +2,27 @@
 
 extern void func_808000E8_chtoothyfish(Actor*, s32);
 
+/* prototypes and data for this unit's functions */
+extern s32 rand_iBounded(s32, s32);
+extern s32 func_800B53A4(s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern void func_800BA568(s32, s16);
+extern void func_800BA7C4(s32, f32, f32);
+extern void func_800BA7FC(s32, f32, f32);
+extern void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
+extern void func_800BA22C(s32, s32);
+extern s32 D_80801814_chtoothyfish[];
+extern s32 D_808018B8_chtoothyfish[];
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern Unk80132ED0* _sueggmove_entrypoint_1(Actor*);
+extern s32 _sueggmove_entrypoint_2(Actor*);
+extern void func_80108B04(Actor*, u32);
+extern void func_80800188_chtoothyfish(f32*, f32, f32, f32);
+extern void func_8080096C_chtoothyfish(Actor*, Unk80132ED0*);
+extern s32 func_80800908_chtoothyfish(s32);
+extern void func_80800350_chtoothyfish(Actor*, u8*, s32);
+extern void func_80800F6C_chtoothyfish(f32*, f32, f32);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800000_chtoothyfish.s")
 #else
@@ -63,7 +84,20 @@ void func_808000E8_chtoothyfish(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800188_chtoothyfish.s")
+void func_80800188_chtoothyfish(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32 idx;
+    s32 h;
+
+    idx = rand_iBounded(0, 5);
+    h = func_800B53A4(idx);
+    func_800BABB8(h, arg0, NULL, 1.0f, D_80801814_chtoothyfish);
+    func_800BA568(h, (s16)(s32)(arg0[1] + arg1));
+    func_800BA7C4(h, 0.16f * arg2, 0.3f * arg2);
+    func_800BA7FC(h, 0.45f * arg2, 0.6f * arg2);
+    func_800BA994(h, -0x4B, (s16)(s32)(arg3 - 75.0f), 0x4B0, -0xF, (s16)(s32)(arg3 + 75.0f), 0x5DC);
+    func_800BA22C(h, idx);
+}
 
 extern void _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
 extern void _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
@@ -209,7 +243,19 @@ void func_80800EE4_chtoothyfish(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800F6C_chtoothyfish.s")
+void func_80800F6C_chtoothyfish(f32* arg0, f32 arg1, f32 arg2)
+{
+    s32 idx;
+    s32 h;
+
+    idx = rand_iBounded(0, 5);
+    h = func_800B53A4(idx);
+    func_800BABB8(h, arg0, NULL, 1.0f, D_808018B8_chtoothyfish);
+    func_800BA568(h, (s16)(s32)(arg0[1] + arg1));
+    func_800BA7C4(h, 0.08f * arg2, 0.15f * arg2);
+    func_800BA7FC(h, 0.09f * arg2, 0.18f * arg2);
+    func_800BA22C(h, idx);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080106C_chtoothyfish.s")
 
