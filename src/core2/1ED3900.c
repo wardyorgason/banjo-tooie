@@ -39,7 +39,26 @@ extern UNKD_80123880 D_80123880[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA130.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA240.s")
+void func_800FA130(s32, s32);
+
+void func_800FA240(s32 arg0, s32 arg1) {
+    UNKD_80123880 *slot;
+
+    slot = &D_80123880[arg0];
+    slot->unk10 = arg1;
+    switch (arg1) {
+    case 0:
+        if ((u8)slot->unkC != 0) {
+            func_800FA130(arg0, 3);
+        }
+        break;
+    case 1:
+        if ((u8)slot->unkC != 2) {
+            func_800FA130(arg0, 1);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA2C0.s")
 
