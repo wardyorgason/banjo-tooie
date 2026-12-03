@@ -84,7 +84,37 @@ void func_808005E0_chrainbow(f32* arg0, s32 arg1)
     func_800BABB8(handle, arg0, NULL, 1.0f, D_80800FD0_chrainbow);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_8080063C_chrainbow.s")
+#else
+// NONMATCHING: register choice, stack slot offsets and instruction scheduling only
+void func_8080063C_chrainbow(Actor* arg0, f32 arg1, s32 arg2)
+{
+    s32 i;
+    f32 f20;
+    s32 s1;
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 f22;
+    f32 f24;
+
+    for (i = 0; i < arg2; i++)
+    {
+        f20 = ml_mapNormal_f(rand_f(), arg1, 1.0f);
+        s1 = rand_iBounded(0, 6);
+        func_800EEC70(sp9C, arg0->rotation[0], arg0->rotation[1] - 90.0f, func_80103EAC(arg0));
+        sp90[0] = ml_mapNormal_f(f20, -sp9C[0], sp9C[0]) + arg0->position[0];
+        f24 = func_80103EF4(arg0);
+        f22 = func_800138D0(ml_mapNormal_f(f20, 90.0f, 270.0f));
+        sp90[1] = (-f24 * f22) + (arg0->position[1] - f24);
+        sp90[2] = ml_mapNormal_f(f20, -sp9C[2], sp9C[2]) + arg0->position[2];
+        func_800EEC70(sp84, arg0->rotation[0], arg0->rotation[1] - 180.0f, arg0->scale * 800.0f * ((f32)s1 / 5.0f));
+        ml_vec3f_add(sp84, sp90);
+        func_808005E0_chrainbow(sp84, s1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800838_chrainbow.s")
 
