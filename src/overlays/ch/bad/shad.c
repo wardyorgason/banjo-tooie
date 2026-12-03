@@ -7,7 +7,17 @@ ActorData* chbadshad_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080000C_chbadshad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_80800090_chbadshad.s")
+extern s32 func_8001211C(void);
+extern void func_8080082C_chbadshad(Actor*);
+void func_80800090_chbadshad(Actor* arg0)
+{
+    if (arg0->unk64_17) {
+        return;
+    }
+    if (*(s32*)((u8*)arg0 + 0x18) < func_8001211C() - 1) {
+        func_8080082C_chbadshad(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_808000E0_chbadshad.s")
 
