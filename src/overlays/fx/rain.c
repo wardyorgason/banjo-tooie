@@ -2,6 +2,7 @@
 #include "vector.h"
 #include "core2/1E9A960.h"
 #include "core1/heap.h"
+#include "core2/1EC8070.h"
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -65,7 +66,22 @@ void fxrain_entrypoint_4(FxRain* arg0)
     heap_free(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_5.s")
+FxRain* fxrain_entrypoint_5(s32 arg0)
+{
+    FxRain* temp_v0;
+
+    temp_v0 = heap_alloc(0x4C);
+    ml_vec3f_clear(temp_v0->unk4);
+    ml_vec3f_clear(temp_v0->unk10);
+    temp_v0->unk0 = 0;
+    temp_v0->unk1C = 0;
+    temp_v0->unk30 = 0;
+    temp_v0->unk20 = vector_new(0x1C, arg0);
+    temp_v0->unk24 = arg0;
+    temp_v0->unk28 = 0;
+    temp_v0->unk2C = 0.1f;
+    return temp_v0;
+}
 
 void fxrain_entrypoint_6(FxRain* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
 {
