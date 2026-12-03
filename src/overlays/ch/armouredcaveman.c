@@ -2,6 +2,7 @@
 #include "core2/1E93440.h"
 #include "core1/1E2F380.h"
 #include "core2/1EBAA10.h"
+#include "core2/1EE4270.h"
 #include "core2/1E9A960.h"
 #include "core2/1EA9160.h"
 #include "core2/1EB3750.h"
@@ -26,7 +27,39 @@ ActorData* charmouredcaveman_entrypoint_0()
 {
     return &D_80800B20_charmouredcaveman;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_8080000C_charmouredcaveman.s")
+void func_8080000C_charmouredcaveman(Actor* arg0)
+{
+    s32 idx;
+
+    idx = arg0->unk74_7 - 0x32;
+    arg0->actorData[5] = idx;
+    arg0->actorData[4] = idx + 0x17A;
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        func_80102424(arg0, 7);
+    }
+    else
+    {
+        if (flag_getValue(0x5D) != 0)
+        {
+            if (flag_getMultipleValue(0x17A, 5) == arg0->actorData[5])
+            {
+                if (collectable_isCollected(0x31, TYPE_1_JIGGY) == 0)
+                {
+                    collectable_spawnItem(0x31, TYPE_1_JIGGY, arg0->position, 3, 0);
+                }
+            }
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (flag_getValue(arg0->actorData[4]) != 0)
+        {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    func_8010B990(arg0, 0x1000);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_808000EC_charmouredcaveman.s")
 
