@@ -1835,7 +1835,25 @@ void func_808099A8_bsfirstp(PlayerState* self, s32 arg1)
     *(s16*)((u8*)temp + 0x248) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808099B4_bsfirstp.s")
+extern void func_80809A10_bsfirstp(PlayerState*);
+extern void func_80809A7C_bsfirstp(PlayerState*);
+
+void func_808099B4_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    s16 v = *(s16*)((u8*)temp + 0x248);
+
+    switch (v) {
+    case 0:
+        return;
+    case 1:
+        func_80809A10_bsfirstp(self);
+        break;
+    case 2:
+        func_80809A7C_bsfirstp(self);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809A10_bsfirstp.s")
 
