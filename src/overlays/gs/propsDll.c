@@ -33,6 +33,15 @@ typedef struct {
     u32 unk4_2 : 25;
 } GsPropType;
 
+typedef struct {
+    u8 pad0[0x76];
+    u16 unk76;
+} GsActorLocal;
+
+s32 func_80108DC0(s32, s32 *, s32, s32, s32, s32);
+void func_80102FDC(Actor *, f32);
+f32 _gspropmarker_entrypoint_3(s32 *);
+
 s16 *func_800BDBC4(s32 *);
 GsPropList *func_800E9A24(s16 *);
 GsPropHandle *func_800E98C0(s16 *);
@@ -56,7 +65,44 @@ void gspropsDll_entrypoint_0(s16 *arg0, s32 *arg1, s32 *arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_1.s")
+#else
+// NONMATCHING: position vector at sp+0x58 vs sp+0x60, t-registers shifted by one
+void gspropsDll_entrypoint_1(Prop **arg0, s32 arg1) {
+    s32 i;
+    s32 j;
+    Prop *tmp;
+    Prop *p;
+    Prop *actor;
+    s32 pos[3];
+
+    for (i = 0; i < arg1; i++) {
+        for (j = 0; j < i; j++) {
+            if ((u32)arg0[i]->PropID < (u32)arg0[j]->PropID) {
+                tmp = arg0[j];
+                arg0[j] = arg0[i];
+                arg0[i] = tmp;
+            }
+        }
+    }
+    for (i = 0; i < arg1; i++) {
+        p = arg0[i];
+        pos[0] = p->position[0];
+        pos[1] = p->position[1];
+        pos[2] = p->position[2];
+        actor = (Prop *)func_80108DC0(p->PropID, pos, p->FlagOrRotation,
+                                      (*(u32 *)((u8 *)p + 0x10)) >> 21,
+                                      (*(u32 *)((u8 *)p + 0x10) << 11) >> 21, (s32)p);
+        if (actor != NULL) {
+            ((GsActorLocal *)actor)->unk76 = (((u32)p->unk6_7) << 7) |
+                                             (((GsActorLocal *)actor)->unk76 & 0x7F);
+            *(u8 *)((u8 *)actor + 0x7B) |= 0x20;
+            func_80102FDC((Actor *)actor, _gspropmarker_entrypoint_3((s32 *)p));
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_2.s")
 
