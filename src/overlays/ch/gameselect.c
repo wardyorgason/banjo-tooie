@@ -1376,7 +1376,13 @@ void func_80804F14_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808051B4_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805310_chgameselect.s")
+void func_80805310_chgameselect(Actor* arg0)
+{
+    func_80802AD4_chgameselect(arg0->actorData[6], D_80807DB0_chgameselect[arg0->unk79_4].unk0, 3, 1, 0);
+    func_80802D04_chgameselect((Unk80132ED0*)arg0->actorData[6], 1);
+    func_808026C8_chgameselect(arg0->actorData[5], 2);
+    arg0->actorData[0] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080537C_chgameselect.s")
 
@@ -1536,7 +1542,23 @@ void func_80806AD4_chgameselect()
     _gcstatusDll_entrypoint_10();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806AF4_chgameselect.s")
+#else
+// NONMATCHING: original reloads arg2 from its home slot before the temp spill
+void func_80806AF4_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+
+    if (arg1 == 3) {
+        temp = 5;
+    } else {
+        temp = 0xF;
+    }
+    _gcnewoption_entrypoint_24(arg0);
+    _gcnewoption_entrypoint_12(arg0, arg1, temp + arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806B5C_chgameselect.s")
 
