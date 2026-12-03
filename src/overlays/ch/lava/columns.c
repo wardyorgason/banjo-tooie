@@ -11,7 +11,38 @@ void func_80800000_chlavacolumns(void *arg0) {
     func_80103014(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/columns/func_80800044_chlavacolumns.s")
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _subaddieDll_entrypoint_0(Actor *);
+extern s32 flag_getValue(s32);
+extern void func_80101FDC(Actor *, u32);
+extern void func_80102FE8(Actor *, s32);
+extern void func_80103110(Actor *, u32);
+extern void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+
+s32 func_80800044_chlavacolumns(Actor *arg0, s32 arg1, s32 arg2) {
+    if (arg1 == 0x95) {
+        if (_glcutDll_entrypoint_19(0x4E) != 0) {
+            arg0->unk64_16 = 1;
+            arg0->position[1] = -400.0f;
+            func_80103110(arg0, 1);
+            func_80102FE8(arg0, 0);
+            _subaddieDll_entrypoint_0(arg0);
+            func_80101FDC(arg0, 2);
+            func_80800200_chlavacolumns(arg0, -400.0f);
+            _capod_entrypoint_13(arg0->unk0, NULL, 0x1A, 0x910);
+        } else if (flag_getValue(0x390) != 0) {
+            arg0->position[1] = 0.0f;
+            func_80101FDC(arg0, 3);
+            func_80800200_chlavacolumns(arg0, 0.0f);
+        } else {
+            arg0->position[1] = -400.0f;
+            func_80800200_chlavacolumns(arg0, -400.0f);
+        }
+        func_80103014(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/columns/func_8080014C_chlavacolumns.s")
 
