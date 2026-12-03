@@ -2,9 +2,15 @@
 
 typedef struct {
     /* 0x00 */ s32 pad0[3];
-    /* 0x0C */ s32 unk24;
-    /* 0x10 */ s32 pad10[3];
-    /* 0x1C */ s32 unk34;
+    union {
+        /* 0x0C */ s32 unk24;
+        /* 0x0C */ f32 unk24f;
+    };
+    /* 0x10 */ f32 vel[3];
+    union {
+        /* 0x1C */ s32 unk34;
+        /* 0x1C */ f32 unk34f;
+    };
 } WaspLocal;
 
 #define WASP_LOCAL(a) ((WaspLocal *)&(a)->actorData)
@@ -18,8 +24,45 @@ f32 func_80102D78(Actor *, f32 *);
 void func_80102BF8(Actor *, f32, f32, f32);
 void *actor_getAdditionalMem(Actor *, u32);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
-void func_80800AF8_chwaspnestgame(Actor *, f32 *, f32 *, s32);
+Actor *func_80800AF8_chwaspnestgame(Actor *, f32 *, f32 *, s32);
 void func_808012C8_chwaspnestgame(s32 arg0);
+s32 _susubgame_entrypoint_2(Actor *, void *);
+void _susubgame_entrypoint_4(Actor *, void *);
+void _susubgame_entrypoint_11(s32);
+extern u32 func_800FDC28(u32);
+Actor *func_80108528(s32, f32[3], s32, Actor **);
+void func_80103140(Actor *, u32, u16);
+extern u16 D_80801F70_chwaspnestgame[];
+void activePlayer_getCoords(f32 *);
+f32 func_80090010(void);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void ml_vec3f_set_length(f32[3], f32);
+f32 rand_fBounded(f32, f32);
+void ml_vec3f_scaled_sum(f32[3], f32[3], f32[3], f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3f_subtract(f32[3], f32[3]);
+s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+s32 flag_getValue(GameFlag);
+s32 actor_disableCollision(Actor *);
+f32 time_getDelta(void);
+void func_80801364_chwaspnestgame(Actor *, s32);
+void func_808014BC_chwaspnestgame(Actor *, f32 *);
+void ml_vec3f_clear(f32[3]);
+void ml_vec3f_normalizeMagnitude(f32[3]);
+void ml_vec3f_copy(f32[3], f32[3]);
+void func_800C4AF0(f32 *, void *);
+void func_80102424(Actor *, s32);
+void func_8010DC50(s32);
+void func_8010DCB4(s32);
+void _subaddiefade_entrypoint_3(Actor *);
+void func_80800018_chwaspnestgame(Actor *, s32);
+void _susubgame_entrypoint_5(Actor *, void *, s32, s32, s32);
+s32 collectable_isSpawned(s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+extern f32 D_80802024_chwaspnestgame[];
+extern f32 D_80802038_chwaspnestgame[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -40,19 +83,84 @@ ActorData* chwaspnestgame_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808002EC_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800400_chwaspnestgame.s")
+void func_80800400_chwaspnestgame(Actor *arg0) {
+    u8 *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 2; i++) {
+        mem[i + 0x20] = 0;
+    }
+    _susubgame_entrypoint_11(0);
+    if (_susubgame_entrypoint_2(arg0, mem + 0x24)) {
+        _susubgame_entrypoint_4(arg0, mem + 0x24);
+    }
+    func_800FDC28(0xC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_8080047C_chwaspnestgame.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800724_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800AF8_chwaspnestgame.s")
+Actor *func_80800AF8_chwaspnestgame(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3) {
+    Actor *spawn;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800B80_chwaspnestgame.s")
+    spawn = func_80108528(0x1E4, arg1, 0, &arg0);
+    spawn->unk3C = arg0->unk0;
+    ml_vec3f_copy((f32 *)spawn->actorData, arg2);
+    spawn->unk6C_0 = arg3;
+    func_80103140(spawn, D_80801F70_chwaspnestgame[arg3], 0);
+    return spawn;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800C00_chwaspnestgame.s")
+void func_80800B80_chwaspnestgame(Actor *arg0) {
+    f32 pos[3];
+    f32 dir[3];
+    Actor *spawn;
 
+    activePlayer_getCoords(pos);
+    ml_vec3f_getVecFromYaw(dir, func_80090010(), 300.0f);
+    dir[1] = 100.0f;
+    ml_vec3f_add(pos, dir);
+    spawn = func_80800AF8_chwaspnestgame(arg0, arg0->position, arg0->position, 0);
+    arg0->unk3C = spawn->unk0;
+    spawn->unk74_20 = 0;
+}
+
+void func_80800C00_chwaspnestgame(f32 *arg0, f32 arg1) {
+    arg0[0] = rand_fBounded(-100.0f, 100.0f);
+    arg0[1] = rand_fBounded(-100.0f, 100.0f);
+    arg0[2] = rand_fBounded(-100.0f, 100.0f);
+    ml_vec3f_set_length(arg0, arg1);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800C7C_chwaspnestgame.s")
+#else
+// NONMATCHING: all local arrays sit 4 bytes higher on the stack; float constants are .rodata literals instead of R_80801E6C/R_80801E70 (earlier float functions in this file are still pragmas).
+void func_80800C7C_chwaspnestgame(Actor *arg0, s32 arg1) {
+    f32 sum2[3];
+    f32 sum1[3];
+    f32 p1[3];
+    f32 p2[3];
+    f32 a[3];
+    f32 b[3];
+    f32 out[3];
+
+    func_80800C00_chwaspnestgame(a, 500.0f);
+    a[1] += 1950.0f;
+    func_80800C00_chwaspnestgame(b, 100.0f);
+    ml_vec3f_scaled_sum(sum1, a, b, 100.0f);
+    ml_vec3f_scaled_sum(sum2, a, b, -100.0f);
+    ml_vec3f_assign_value(out, 0.0f, -600.0f, 0.0f);
+    if (func_800F0734(sum2, sum1, out, 4000.0f, 5100.0f, p1, p2)) {
+        ml_vec3f_subtract(p1, b);
+        ml_vec3f_add(p2, b);
+        func_80800AF8_chwaspnestgame(arg0, p1, p2, arg1);
+        arg0->unk14++;
+    }
+}
+#endif
 
 void func_80800D7C_chwaspnestgame(Actor *arg0, s32 arg1) {
     WaspMem *mem;
@@ -65,7 +173,25 @@ void func_80800D7C_chwaspnestgame(Actor *arg0, s32 arg1) {
     func_80800AF8_chwaspnestgame(arg0, a, b, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800DE4_chwaspnestgame.s")
+s32 func_80800DE4_chwaspnestgame(Actor *arg0, s32 arg1) {
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0:
+        if (!collectable_isSpawned(0x4B, 1) && WASP_LOCAL(arg0)->unk24 >= 0x32) {
+            _susubgame_entrypoint_5(arg0, mem + 0x24, 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x140B, 4, 0, 0x99);
+        } else {
+            func_80800018_chwaspnestgame(arg0, 5);
+        }
+        return 4;
+    case 4:
+        func_80800018_chwaspnestgame(arg0, 5);
+        return 4;
+    }
+    return 3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800EB8_chwaspnestgame.s")
 
@@ -102,9 +228,63 @@ void func_80801324_chwaspnestgame(f32 *arg0, f32 arg1, f32 arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801364_chwaspnestgame.s")
+#else
+// NONMATCHING: switch jump table lands in .rodata instead of late_rodata jtbl_80801EF0; case 1 vel stores scheduled in a different order with different f registers; case 4 uses $f8 instead of $f0 for the 0.0f.
+void func_80801364_chwaspnestgame(Actor *arg0, s32 arg1) {
+    f32 pos[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808014BC_chwaspnestgame.s")
+    if (arg0->unk70_10 == 2 && arg1 != 5) {
+        func_8010DCB4(10);
+    }
+    switch (arg1) {
+    case 2:
+        func_8010DC50(10);
+        break;
+    case 1:
+        activePlayer_getCoords(pos);
+        WASP_LOCAL(arg0)->vel[1] = 0.0f;
+        WASP_LOCAL(arg0)->vel[0] = pos[2] - arg0->position[2];
+        WASP_LOCAL(arg0)->vel[2] = pos[0] - arg0->position[0];
+        ml_vec3f_normalizeMagnitude(WASP_LOCAL(arg0)->vel);
+        WASP_LOCAL(arg0)->unk24f = 0.0f;
+        WASP_LOCAL(arg0)->unk34f = 0.0f;
+        WASP_LOCAL(arg0)->vel[1] = 1.0f;
+        ml_vec3f_copy((f32 *)arg0->actorData, arg0->position);
+        break;
+    case 5:
+        actor_disableCollision(arg0);
+        break;
+    case 3:
+        func_800C4AF0(arg0->position, D_80802024_chwaspnestgame);
+        actor_disableCollision(arg0);
+        break;
+    case 4:
+        func_800C4AF0(arg0->position, D_80802038_chwaspnestgame);
+        arg0->rotation[0] = 0.0f;
+        break;
+    case 6:
+        ml_vec3f_clear(WASP_LOCAL(arg0)->vel);
+        break;
+    case 7:
+        _subaddiefade_entrypoint_3(arg0);
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
+
+void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
+    f32 dt = time_getDelta();
+
+    arg0->position[0] += WASP_LOCAL(arg0)->vel[0] * dt + arg1[0] * dt * dt;
+    arg0->position[1] += WASP_LOCAL(arg0)->vel[1] * dt + arg1[1] * dt * dt;
+    arg0->position[2] += WASP_LOCAL(arg0)->vel[2] * dt + arg1[2] * dt * dt;
+    WASP_LOCAL(arg0)->vel[0] += arg1[0] * dt;
+    WASP_LOCAL(arg0)->vel[1] += arg1[1] * dt;
+    WASP_LOCAL(arg0)->vel[2] += arg1[2] * dt;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801590_chwaspnestgame.s")
 
