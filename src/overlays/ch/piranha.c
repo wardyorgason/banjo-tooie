@@ -57,7 +57,30 @@ f32 func_80800CAC_chpiranha(void)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800CEC_chpiranha.s")
+f32 rand_fBounded(f32, f32);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+f32 func_800EFC7C(f32 *, f32 *);
+
+void func_80800CEC_chpiranha(s32 arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 arg4, f32 arg5)
+{
+    f32 neg;
+    f32 x;
+    f32 y;
+    f32 z;
+    s32 i;
+
+    neg = -arg2;
+    i = 0;
+    do
+    {
+        x = rand_fBounded(neg, arg2);
+        y = rand_fBounded(neg, arg2);
+        z = rand_fBounded(neg, arg2);
+        ml_vec3f_assign_value(arg1, x, y, z);
+        i++;
+    } while (i < 10 && func_800EFC7C(arg0, arg1) < arg2 * arg2);
+    *arg3 = rand_fBounded(arg4, arg5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800DD0_chpiranha.s")
 
