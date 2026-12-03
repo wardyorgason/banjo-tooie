@@ -31,6 +31,7 @@ extern s32 D_808046DC_chflysaucer[];
 void func_80800388_chflysaucer(Actor *, s32, s32);
 void func_80800424_chflysaucer(Actor *, s32, s32, Unk80132ED0 *);
 s32 func_80800DAC_chflysaucer(Actor *, f32 *, f32 *, f32);
+void func_808017D0_chflysaucer();
 s32 func_80802044_chflysaucer(Actor *);
 s32 func_80802114_chflysaucer(Actor *);
 void func_80803224_chflysaucer(Actor *);
@@ -145,7 +146,8 @@ typedef struct {
     s16 unk434;
 } Unk80127194_chflysaucer;
 extern Unk80127194_chflysaucer D_80127194;
-void func_808017D0_chflysaucer(void);
+void func_80801568_chflysaucer(Actor *, s32);
+extern s16 D_808045E8_chflysaucer[];
 void func_808004F0_chflysaucer(void)
 {
     D_80127194.unk434 = 0;
@@ -295,7 +297,26 @@ void func_80801534_chflysaucer(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801568_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808017D0_chflysaucer.s")
+#else
+// NONMATCHING: table value kept in v0 and moved to a2; a3 load scheduling
+void func_808017D0_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx = mem[0x26];
+    s16 tbl;
+
+    func_80801568_chflysaucer(arg0, 5);
+    tbl = D_808045E8_chflysaucer[idx];
+    if (tbl != -1) {
+        _capod_entrypoint_13(arg0->unk0, NULL, tbl, 0x2C21);
+    } else {
+        func_808012A4_chflysaucer(arg0, 2);
+        func_808009DC_chflysaucer(arg0, 2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080185C_chflysaucer.s")
 
