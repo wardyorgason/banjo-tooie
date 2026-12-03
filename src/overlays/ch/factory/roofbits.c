@@ -10,7 +10,7 @@
 #include "su/baddiefind.h"
 #include "core2/1E93440.h"
 
-s32 func_808001C0_chfactoryroofbits(s32, void*, f32*, f32*);
+s32 func_8080015C_chfactoryroofbits(s32);
 extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
 extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 extern f32 func_80103EF4(Actor*);
@@ -70,11 +70,44 @@ ActorData* chfactoryroofbits_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_8080015C_chfactoryroofbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/roofbits/func_808001C0_chfactoryroofbits.s")
+s32 func_808001C0_chfactoryroofbits(s32 arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+    switch (arg0)
+    {
+    case 0x4B:
+        ml_vec3f_assign_value(arg1, -1397.0f, 8063.0f, -632.0f);
+        ml_vec3f_assign_value(arg2, 0.94f, 0.73f, 1.0f);
+        arg3[0] = 312.0f;
+        break;
+    case 0x4C:
+        ml_vec3f_assign_value(arg1, 174.0f, 8066.0f, -1017.0f);
+        ml_vec3f_assign_value(arg2, 0.94f, 0.73f, 1.0f);
+        arg3[0] = 312.0f;
+        break;
+    case 0x4D:
+        ml_vec3f_assign_value(arg1, -1138.0f, 2148.0f, 2300.0f);
+        ml_vec3f_assign_value(arg2, 1.8f, 1.8f, 1.8f);
+        arg3[0] = 0.0f;
+        break;
+    case 0x4E:
+        ml_vec3f_assign_value(arg1, 2303.0f, 2143.0f, -376.0f);
+        ml_vec3f_assign_value(arg2, 1.8f, 1.8f, 1.8f);
+        arg3[0] = 0.0f;
+        break;
+    case 0xE:
+        ml_vec3f_assign_value(arg1, 2645.0f, 1494.0f, 2645.0f);
+        ml_vec3f_assign_value(arg2, 1.14f, 1.0f, 1.0f);
+        arg3[0] = 0.0f;
+        break;
+    default:
+        return 1;
+    }
+    return flag_getValue(func_8080015C_chfactoryroofbits(arg0));
+}
 
 void func_808003C4_chfactoryroofbits(Actor* arg0)
 {
-    if (func_808001C0_chfactoryroofbits(arg0->unk6C_21, (void*)((u8*)arg0 + 4), (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x44)))
+    if (func_808001C0_chfactoryroofbits(arg0->unk6C_21, (f32*)((u8*)arg0 + 4), (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x44)))
     {
         func_800FFA88(arg0->unk0);
     }
