@@ -249,7 +249,26 @@ void func_8080373C_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808038F8_chweldarboss.s")
 
+s32 func_800F6478(s32);
+s32 character_isStable(s32);
+f32 character_getGroundHeight(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803B48_chweldarboss.s")
+#else
+// NONMATCHING: early exits use branch-likely (beqzl) where the original uses beqz+nop
+s32 func_80803B48_chweldarboss(Actor* arg0)
+{
+    if (func_800F6478((s32)arg0) != 0) {
+        if (character_isStable((s32)arg0) != 0) {
+            if (character_getGroundHeight((s32)arg0) < 50.0f) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/chweldarboss_entrypoint_2.s")
 
