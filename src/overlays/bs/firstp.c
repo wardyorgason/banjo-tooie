@@ -76,6 +76,8 @@ void func_808086B0_bsfirstp(PlayerState*, s32);
 s32 func_80802458_bsfirstp(void);
 s32 func_80802534_bsfirstp(void);
 void func_80807DD4_bsfirstp(PlayerState*);
+u8 func_800A3404(PlayerState*);
+void func_800A3544(PlayerState*, s32);
 extern s32 D_8080B258_bsfirstp[];
 extern void _baeggcursor_entrypoint_7(PlayerState*, s32);
 extern void func_8010FD60(void*, s32);
@@ -399,7 +401,13 @@ void func_80801A34_bsfirstp(PlayerState* self)
     func_8080187C_bsfirstp(self);
     bsfirstp_entrypoint_2(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801A5C_bsfirstp.s")
+void func_80801A5C_bsfirstp(PlayerState* self)
+{
+    func_8080187C_bsfirstp(self);
+    func_800A3544(self, 1);
+    bsfirstp_entrypoint_2(self);
+    func_8080175C_bsfirstp(self);
+}
 
 s32 func_80801A98_bsfirstp(PlayerState* self)
 {
@@ -1086,9 +1094,6 @@ void func_80807D48_bsfirstp(PlayerState* self)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807D70_bsfirstp.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807DD4_bsfirstp.s")
-
-u8 func_800A3404(PlayerState*);
-void func_800A3544(PlayerState*, s32);
 
 void func_80807EEC_bsfirstp(PlayerState* self)
 {
