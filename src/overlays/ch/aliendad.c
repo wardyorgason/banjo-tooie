@@ -119,7 +119,39 @@ void func_808012AC_chaliendad(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801324_chaliendad.s")
+void func_80801324_chaliendad(Actor* arg0, s32 arg1)
+{
+    f32* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s16*)((u8*)mem + 0x18) = arg1;
+    switch (arg1)
+    {
+    case 0:
+        *(u8*)((u8*)arg0 + 0x7A) &= ~0x30;
+        *(u8*)((u8*)arg0 + 0x7A) &= 0xF1;
+        break;
+    case 1:
+        *(u8*)((u8*)arg0 + 0x7A) &= ~0x30;
+        *(u8*)((u8*)arg0 + 0x7A) &= 0xF1;
+        mem[8] = 0.8f;
+        mem[9] = 0.8f;
+        mem[7] = 6.0f;
+        break;
+    case 2:
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & ~0xE) | 6;
+        mem[8] = 0.4f;
+        mem[9] = 0.4f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & ~0x30) | 0x20;
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xF1) | 6;
+        mem[8] = 0.3f;
+        mem[9] = 0.3f;
+        mem[7] = 5.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_8080142C_chaliendad.s")
 
