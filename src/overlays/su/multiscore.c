@@ -5,13 +5,19 @@
 #undef _fxdialog_entrypoint_4
 
 typedef struct {
-    u8 pad0[7];
+    u8 unk0;
+    u8 unk1;
+    s16 unk2;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
     u8 unk7;
     s16 unk8;
-    u8 padA[0xA];
+    u8 padA[6];
+    f32 unk10;
     f32 unk14;
     f32 unk18;
-    u8 pad1C[4];
+    s32 unk1C;
 } MsCell; /* 0x20 */
 
 typedef struct {
@@ -20,6 +26,11 @@ typedef struct {
     MsCell cells[7];
     u8 pad120[0x1C];
 } MsData; /* 0x13C */
+
+typedef struct {
+    u8 pad0[0x28];
+    MsCell cells[7];
+} MsPlayer; /* 0x120 */
 
 typedef struct {
     s16 unk0;
@@ -35,6 +46,34 @@ s32 _gcstatusDll_entrypoint_11(void);
 s32 func_800D3948();
 void func_800AA200(s32);
 void func_800AA20C(s32, s32);
+
+typedef struct {
+    s32 unk0;
+    u8 pad4[0x24];
+    s16 f0;
+    s16 f1;
+    s16 f2;
+    s16 f3;
+    s16 f4;
+    s16 f5;
+    s16 f6;
+    s16 f7;
+    s16 f8;
+    s16 f9;
+    s16 f10;
+    s16 f11;
+    u8 pad40[0x4D8];
+    s32 count; /* 0x518 */
+} MsSetup;
+
+typedef struct {
+    s16 q[12];
+    u8 pad2[0x124];
+} MsRow; /* 0x13C */
+
+void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_800A8A04(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
+s32 func_800A940C(s32);
 
 s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
 
