@@ -32,6 +32,18 @@ void func_80800008_basetup(PlayerState *);
 void func_80800080_basetup(PlayerState *);
 void func_8009EB18(s32);
 void func_8009E9D8(s32);
+s32 bs_getSplitStatus(void);
+s32 func_8008DAA8(PlayerState *);
+s32 bs_getCurrentState(PlayerState *);
+u32 character_getActiveIndex(void);
+s32 character_includedInTransformMask(s32, s32);
+s32 player_isSplitUp(PlayerState *);
+void func_800F457C(PlayerState *, s32);
+s32 _badrone_entrypoint_29(PlayerState *);
+s32 func_800F8DA8(s32);
+void func_800F8D50(s32, s32);
+void func_800F8128(s32);
+void func_808002D4_basetup(PlayerState *);
 
 s32 basetup_entrypoint_0() 
 {
@@ -155,7 +167,67 @@ void func_808002D4_basetup(PlayerState *arg0)
     func_80800080_basetup(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800394_basetup.s")
+#else
+// NONMATCHING: sltiu compare materialisation + spill slots only (same logic)
+void func_80800394_basetup(PlayerState *arg0)
+{
+    s32 split;
+    s32 unk30;
+    s32 transform;
+    s32 transform2;
+    s32 state;
+    s32 idx;
+    s32 ret;
+
+    split = (bs_getSplitStatus() == 3);
+    unk30 = func_8008DAA8(arg0);
+    transform = player_getTransformation(arg0);
+    state = bs_getCurrentState(arg0);
+    if (unk30 != 0) {
+        if (state == 0) {
+            func_808002D4_basetup(arg0);
+        }
+    } else {
+        if (state == 0) {
+            func_808002D4_basetup(arg0);
+        }
+    }
+    if (unk30 == 0) {
+        transform2 = player_getTransformation(arg0);
+        idx = character_getActiveIndex();
+        if (character_includedInTransformMask(idx, 0x10000)) {
+            if (player_isSplitUp(arg0) && transform2 == 0xA) {
+                func_800F457C(arg0, 2);
+            } else {
+                bs_setState(arg0, _badrone_entrypoint_29(arg0));
+            }
+        } else if (split) {
+            bs_setState(arg0, 0xED);
+        } else {
+            func_800F457C(arg0, 2);
+        }
+        if (func_800F8DA8(idx)) {
+            func_800F8D50(arg0->unk184, idx);
+        }
+    } else {
+        ret = 0;
+        if (transform == 0xB) {
+            if (split) {
+                ret = 1;
+            }
+        } else if (transform == 0xE) {
+            ret = 1;
+        } else if (transform == 0x11) {
+            ret = 1;
+        }
+        if (ret != 0) {
+            func_800F8128(arg0->unk184);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800534_basetup.s")
 
