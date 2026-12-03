@@ -20,9 +20,11 @@ typedef struct {
 } Struct_80136F50;
 
 extern Struct_80136F50 D_80136F50;
+extern f32 D_80136F54;
 extern s16 D_80136F5C;
 extern s16 D_80136F5E;
 extern s32 D_80136F8C;
+extern s32 D_80136F68[];
 
 f32 sqrtf(f32);
 s32 func_8010C710(Actor *);
@@ -36,6 +38,7 @@ s32 func_80090150();
 s32 func_8008FF6C();
 void func_8010D6E0(Actor *, f32 *, f32, f32);
 void func_8010C788(f32 *, f32, f32, f32);
+void func_8010CE28(Actor *, f32 *);
 
 s32 func_8010C500(Actor *arg0)
 {
@@ -58,9 +61,37 @@ s32 func_8010C550(Actor *arg0, u32 arg1)
     return func_800CC338(sp1C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C5C0.s")
+#else
+// NONMATCHING: flags word kept in $v0 (original $v1) and bool in $v1 (original $v0), adding one move
+s32 func_8010C5C0(Actor *arg0, f32 arg1)
+{
+    if (arg0->unk70_25 == 0)
+    {
+        return 1;
+    }
+    return (D_80136F54 < arg0->position[1] + arg1) &&
+           (arg0->position[1] - arg1 < D_80136F54) &&
+           (func_800CC338(D_80136F50.pos, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1);
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C668.s")
+#else
+// NONMATCHING: flags word kept in $v0 (original $v1) and bool in $v1 (original $v0), adding one move
+s32 func_8010C668(Actor *arg0, f32 *arg1, f32 arg2, f32 arg3)
+{
+    if (arg0->unk70_25 == 0)
+    {
+        return 1;
+    }
+    return (D_80136F50.pos[1] < arg1[1] + arg2) &&
+           (arg1[1] + arg3 < D_80136F50.pos[1]) &&
+           (func_800CC338(D_80136F50.pos, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1);
+}
+#endif
 
 s32 func_8010C710(Actor *arg0)
 {
@@ -75,7 +106,25 @@ s32 func_8010C754(Actor *arg0)
     return sqrtf(func_8010C710(arg0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010C788.s")
+void func_800F4EC8(s32, f32 *, f32, f32, f32);
+
+void func_8010C788(f32 *arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32 idx;
+    s32 i;
+
+    idx = character_getActiveIndex();
+    arg3 -= 30.0f;
+    if (bs_getSplitStatus() == SPLIT_STATE_TALON_TORPEDO)
+    {
+        i = _character_findCharOfTransform(TRANSFORM_A_BANJO);
+        if (i >= 0)
+        {
+            func_800F4EC8(i, arg0, arg1, arg2, arg3);
+        }
+    }
+    func_800F4EC8(idx, arg0, arg1, arg2, arg3);
+}
 
 void func_8010C820(Actor *arg0, s32 arg1, s32 arg2)
 {
@@ -187,7 +236,27 @@ f32 func_8010CBD0(u32 arg0, f32 *arg1)
     return 90.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CC10.s")
+#else
+// NONMATCHING: char coord array sits at sp+0x38 (original sp+0x34) and add.s operands are swapped
+s32 func_8010CC10(f32 *arg0, f32 arg1)
+{
+    s32 i;
+    f32 sp34[3];
+
+    D_80136F68[8] = 0;
+    D_80136F68[9] = 0;
+    for (i = 0; i < character_getMaxCharacters(); i++)
+    {
+        if (func_800F6438(i) && position_isWithinRangeOf(arg0, arg1 + func_8010CBD0(i, sp34), sp34))
+        {
+            D_80136F68[D_80136F68[8]++] = i;
+        }
+    }
+    return D_80136F68[8];
+}
+#endif
 
 void func_8010CCE0(void)
 {
@@ -220,7 +289,20 @@ f32 func_8010CD50(Actor *arg0, u32 arg1)
     return func_800F1DF4(arg0->position, sp1C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CD88.s")
+#else
+// NONMATCHING: result flag kept in $v1 and moved to $v0 at return; scheduling differs
+s32 func_8010CD88(Actor *arg0, f32 arg1, f32 arg2)
+{
+    f32 sp20[2];
+
+    func_8010CE28(arg0, sp20);
+    sp20[0] = mlAbsF(ml_absNormalizeAngle_f(arg0->rotation[0] - sp20[0]));
+    sp20[1] = mlAbsF(ml_absNormalizeAngle_f(arg0->rotation[1] - sp20[1]));
+    return (sp20[1] < arg2) && (sp20[0] < arg1);
+}
+#endif
 
 void func_8010CE28(Actor *arg0, f32 *arg1)
 {
@@ -242,9 +324,55 @@ void func_8010CEAC(Actor *arg0)
     func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CEF8.s")
+s32 func_800F57C0(s32);
+f32 func_800F5794(s32, f32 *, s32);
+s32 func_800F0008(f32 *, f32, f32 *, f32);
 
+s32 func_8010CEF8(f32 *arg0, s32 arg1)
+{
+    f32 sp54[3];
+    s32 active;
+    s32 count;
+    s32 i;
+
+    active = character_getActiveIndex();
+    count = func_800F57C0(active);
+    for (i = 0; i < count; i++)
+    {
+        if (func_800F0008(arg0 + 1, (f32)arg1, sp54, func_800F5794(active, sp54, i)))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010CFBC.s")
+#else
+// NONMATCHING: both coord arrays sit 0xC higher on the stack than the original (an extra 12-byte local)
+s32 func_8010CFBC(f32 *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp54[3];
+    f32 sp44[3];
+    s32 active;
+    s32 count;
+    s32 i;
+
+    active = character_getActiveIndex();
+    count = func_800F57C0(active);
+    ml_vec3f_copy(sp44, arg0);
+    sp44[1] += (f32)arg1;
+    for (i = 0; i < count; i++)
+    {
+        if (func_800F0008(sp44, (f32)arg2, sp54, func_800F5794(active, sp54, i)))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 void func_8010D09C(s32 arg0, f32 *arg1, f32 arg2)
 {
@@ -261,7 +389,24 @@ void func_8010D09C(s32 arg0, f32 *arg1, f32 arg2)
     ml_vec3f_sum(arg1, sp28, sp1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D12C.s")
+void func_8010D12C(s32 arg0, f32 *arg1, f32 arg2, s32 arg3)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
+    f32 sp1C;
+
+    sp1C = 1.0f / time_getDelta();
+    character_getCoords(arg0, sp38);
+    func_800F5A2C(arg0, 8, sp44);
+    func_800F5A2C(arg0, arg3, sp20);
+    ml_vec3f_subtract(sp20, sp38);
+    ml_getdiff_vec3f(sp2C, sp38, sp44);
+    ml_vec3f_apply_scale(sp2C, arg2 * sp1C);
+    ml_vec3f_sum(arg1, sp38, sp2C);
+    ml_vec3f_add(arg1, sp20);
+}
 
 void func_8010D1E8()
 {
@@ -297,7 +442,33 @@ s32 func_8010D284()
     return D_80136F64;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D290.s")
+s32 func_8010D290(s32 arg0)
+{
+    s32 active;
+    s32 i;
+
+    active = character_getActiveIndex();
+    if (active == -1)
+    {
+        return -1;
+    }
+    if (func_800F6438(active) && !character_includedInTransformMask(active, arg0))
+    {
+        return active;
+    }
+    for (i = 0; i != 8; i++)
+    {
+        if (i == active)
+        {
+            continue;
+        }
+        if (func_800F6438(i) && !character_includedInTransformMask(i, arg0))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D350.s")
 
@@ -339,4 +510,22 @@ void func_8010D690(Actor *arg0)
     func_8010D6E0(arg0, sp24, 0.0f, func_80103F38(arg0, sp24) * func_8010A40C(arg0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D6E0.s")
+s32 func_800F682C(s32);
+
+void func_8010D6E0(Actor *arg0, f32 *arg1, f32 arg2, f32 arg3)
+{
+    s32 i;
+
+    for (i = 0; i != 8; i++)
+    {
+        if (!func_800F6438(i))
+        {
+            continue;
+        }
+        if (func_800F682C(i) && !func_80109EE0(arg0, 1))
+        {
+            continue;
+        }
+        func_800F4F34(i, arg1, arg2, arg3);
+    }
+}
