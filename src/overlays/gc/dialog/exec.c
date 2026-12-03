@@ -118,7 +118,10 @@ s32 func_80801020_gcdialogexec(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_3.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_4.s")
+void gcdialogexec_entrypoint_4(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    func_808011A4_gcdialogexec(arg0, arg1, arg2, arg3, arg4, arg5);
+}
 
 void gcdialogexec_entrypoint_5()
 {
