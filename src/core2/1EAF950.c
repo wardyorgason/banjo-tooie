@@ -196,7 +196,15 @@ s32 func_800D7138(s32 arg0)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7184.s")
+void func_800D7184(s32 arg0, s32 arg1)
+{
+    if (arg1 != 0) {
+        D_8012B800[arg0].unk8_8++;
+    }
+    else {
+        D_8012B800[arg0].unk8_8--;
+    }
+}
 
 void func_800D71F4(s32 arg0)
 {
