@@ -161,4 +161,71 @@ void func_80800518_vplight(s32 arg0, s32* arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_3.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_4.s")
+#else
+// NONMATCHING: register choice, stack slots and hoisting/scheduling of constants only
+void vplight_entrypoint_4(u8* arg0, s32 arg1) {
+    s32 pos[3];
+    s32 scale[3];
+    s32 coord[3];
+    u8* end;
+    u8* p;
+    s32 id;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 dw;
+    s32 dh;
+    s32 dv;
+    s32 d2;
+    s32 amt;
+    s32 t;
+
+    end = arg0 + arg1 * 16;
+    for (p = arg0; p < end; p += 16) {
+        r = *(u8*)(p + 0xC);
+        g = *(u8*)(p + 0xD);
+        b = *(u8*)(p + 0xE);
+        id = func_800C8760(0, 4);
+        if (id != 0) {
+            do {
+                func_808004B0_vplight(id, pos);
+                func_80800518_vplight(id, scale);
+                func_800C8900(id, coord);
+                dw = pos[0] - *(s16*)(p + 0);
+                dh = pos[1] - *(s16*)(p + 2);
+                dv = pos[2] - *(s16*)(p + 4);
+                d2 = (u32)dw * dw + (u32)dh * dh + (u32)dv * dv;
+                if (d2 < scale[1]) {
+                    amt = d2;
+                    if (d2 != 0) {
+                        amt = (s32)(sqrtf((f32)d2) * 256.0f);
+                    }
+                    t = 0x10000;
+                    if (scale[0] < amt) {
+                        t = (0x4000 - ((s32)((u32)scale[2] * (amt - scale[0])) >> 8)) << 2;
+                    }
+                    r += (s32)((u32)coord[0] * t) >> 16;
+                    g += (s32)((u32)coord[1] * t) >> 16;
+                    b += (s32)((u32)coord[2] * t) >> 16;
+                }
+                id = func_800C878C(id, 0, 4);
+            } while (id != 0);
+        }
+        if (r >= 0x100) {
+            r = 0xFF;
+        }
+        if (g >= 0x100) {
+            g = 0xFF;
+        }
+        if (b >= 0x100) {
+            b = 0xFF;
+        }
+        *(u8*)(p + 0xC) = r;
+        *(u8*)(p + 0xD) = g;
+        *(u8*)(p + 0xE) = b;
+    }
+}
+#endif
+
