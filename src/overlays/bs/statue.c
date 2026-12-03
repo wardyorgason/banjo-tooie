@@ -10,6 +10,10 @@ void func_8009E53C(PlayerState*, s32, f32);
 void func_8009E5A4(PlayerState*, s32, s32);
 void func_8009E55C(PlayerState*, s32, f32);
 void baflag_clear(PlayerState*, s32);
+s16 func_8009E6EC(PlayerState*);
+s32 func_80099A58(PlayerState*);
+void func_8009E830(PlayerState*, s32);
+void func_808003B4_bsstatue(PlayerState*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800000_bsstatue.s")
 
@@ -91,7 +95,17 @@ void func_808009C0_bsstatue(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/bsstatue_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800D20_bsstatue.s")
+void func_80800D20_bsstatue(PlayerState* self)
+{
+    if (func_8009E6EC(self) == 0x81) {
+        if (func_80099A58(self) == 0x11E8) {
+            self->unk164.word++;
+        }
+        func_8009E830(self, 2);
+    } else {
+        func_808003B4_bsstatue(self);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800D84_bsstatue.s")
 
