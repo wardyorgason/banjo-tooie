@@ -430,7 +430,18 @@ void chweldarboss_entrypoint_2(s32 arg0, s32 arg1, u32 arg2, u32 arg3, Unk80132E
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803C18_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803CF0_chweldarboss.s")
+void func_80803CF0_chweldarboss(Actor* arg0, s32 arg1, u32 arg2)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk72 != 0) {
+        _capod_entrypoint_14();
+        arg2 |= 0x2000;
+    }
+    _capod_entrypoint_13(arg0->unk0, 0, arg1, arg2);
+    mem->unk72 = 1;
+}
 
 void func_80803D64_chweldarboss(Actor* arg0)
 {
