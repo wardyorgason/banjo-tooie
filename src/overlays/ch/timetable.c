@@ -57,7 +57,32 @@ s32 func_808000B0_chtimetable(s32 arg0)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_8080016C_chtimetable.s")
+s32 func_8080016C_chtimetable(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 idx;
+
+    if (!flag_getValue(0x86))
+    {
+        return 0;
+    }
+    if (arg2 == 0x12A && !flag_getValue(0x171))
+    {
+        return 0;
+    }
+    idx = func_808000B0_chtimetable(arg2);
+    if (D_80800730_chtimetable[idx].unk10 != -1)
+    {
+        if (!flag_getValue(D_80800730_chtimetable[idx].unk10))
+        {
+            return 0;
+        }
+    }
+    if (flag_getValue(D_80800730_chtimetable[idx].unk4))
+    {
+        return 0;
+    }
+    return 1;
+}
 
 void _glcutDll_entrypoint_22(u32 arg0);
 
