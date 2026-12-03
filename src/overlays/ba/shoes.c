@@ -187,7 +187,35 @@ void bashoes_entrypoint_14(PlayerState *self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_15.s")
+void bashoes_entrypoint_15(PlayerState *self)
+{
+    if (func_8009E6C4(self, 0x80) != 0)
+    {
+        return;
+    }
+    SHOES(self)->unk8 = 0;
+    SHOES(self)->unkC = 0;
+    if (bashoes_entrypoint_1(self) != 1)
+    {
+        return;
+    }
+    if (baflag_isTrue(self, 0x10) != 0)
+    {
+        bashoes_entrypoint_6(self, 3);
+    }
+    else if (baflag_isTrue(self, 0x37) != 0)
+    {
+        bashoes_entrypoint_6(self, 4);
+    }
+    else if (baflag_isTrue(self, 0x38) != 0)
+    {
+        bashoes_entrypoint_6(self, 5);
+    }
+    else
+    {
+        bashoes_entrypoint_6(self, 2);
+    }
+}
 
 void bashoes_entrypoint_16(PlayerState *self)
 {
