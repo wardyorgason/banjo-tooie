@@ -30,6 +30,8 @@ void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 void func_80103140(Actor*, u32, u16);
 void _capod_entrypoint_13(void*, s32, s32, s32);
 extern s32 D_80800E80_chfireicestorm;
+extern s32 D_80800E94_chfireicestorm;
+f32 func_800F5BF0(s32, f32*);
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -215,7 +217,34 @@ void func_80800558_chfireicestorm(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800608_chfireicestorm.s")
+#else
+// NONMATCHING: stack slots 4 bytes higher and float constants as .rodata instead of R_ labels
+void func_80800608_chfireicestorm(Actor* arg0)
+{
+    f32 sp40[3];
+    f32 sp34[3];
+    Actor* a;
+    f32 t;
+
+    func_800F5BF0(character_getActiveIndex(), sp40);
+    ml_vec3f_copy(sp34, sp40);
+    sp34[0] += rand_fBounded(-100.0f, 100.0f);
+    sp34[1] += 2500.0f;
+    sp34[2] += rand_fBounded(-100.0f, 100.0f);
+    a = func_80108528(0x4FD, sp34, 0, &arg0);
+    a->unk64_20 = arg0->unk64_20;
+    func_80102FDC(a, rand_fBounded(0.95f, 1.25f));
+    ml_getdiff_vec3f((f32*)(a->actorData + 4), sp40, sp34);
+    ml_vec3f_set_length((f32*)(a->actorData + 4), rand_fBounded(2750.0f, 3250.0f));
+    t = rand_fBounded(50.0f, 100.0f);
+    ml_vec3f_assign_value((f32*)a->actorData, t, 0.0f, rand_fBounded(5.0f, 10.0f));
+    func_80103140(a, arg0->unk64_20 ? 0x814 : 0x815, a->unk0->unk16);
+    func_8010D930(4, a->unk70_0 & 1, sp34,
+                  arg0->unk64_20 ? &D_80800E94_chfireicestorm : &D_80800E80_chfireicestorm);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808007EC_chfireicestorm.s")
 
