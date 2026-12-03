@@ -73,7 +73,49 @@ void func_808006F8_chonearmbandit(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800740_chonearmbandit.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808008E0_chonearmbandit.s")
+#else
+// NONMATCHING: two mul.s have their operands swapped (f * (scale*400) vs (scale*400) * f)
+extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+extern f32 func_80101F24(Actor*);
+extern f32 func_800F3780(f32, s32[], s32);
+extern s32 func_8010B990(Actor*, s32);
+extern s32 D_808011FC_chonearmbandit[];
+extern void func_80800740_chonearmbandit(Actor*, s32);
+
+s32 func_808008E0_chonearmbandit(Actor* arg0, s32 arg1) {
+    s32 pad[2];
+    f32 sp2C;
+    f32 sp24;
+    f32 f;
+    s32 r;
+
+    sp2C = ((f32 *)arg0->actorData)[3];
+    if (arg0->unk64_29) {
+        sp24 = _subaddiejoy_entrypoint_9(arg0, NULL, 0);
+        f = func_80101F24(arg0);
+        f = func_800F3780(f, D_808011FC_chonearmbandit, 3);
+        ((f32 *)arg0->actorData)[3] = f * (arg0->scale * (sp24 * 400.0f));
+    } else {
+        f = func_80101F24(arg0);
+        f = func_800F3780(f, D_808011FC_chonearmbandit, 3);
+        ((f32 *)arg0->actorData)[3] = f * (arg0->scale * 400.0f);
+    }
+    func_80800740_chonearmbandit(arg0, arg1);
+    if (arg0->unk64_29) {
+        func_8010B990(arg0, 0x205025);
+    } else {
+        func_8010B990(arg0, 0x5425);
+    }
+    r = 0;
+    if (((f32 *)arg0->actorData)[3] > 0.0f) {
+        r = 1;
+    }
+    ((f32 *)arg0->actorData)[3] = sp2C;
+    return r;
+}
+#endif
 
 extern u32 D_808011F0_chonearmbandit;
 extern s32 D_80801364_chonearmbandit;
