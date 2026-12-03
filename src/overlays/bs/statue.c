@@ -22,6 +22,8 @@ s32 _badialog_entrypoint_4(PlayerState*, s32, s32, s32);
 void func_80800DB8_bsstatue(PlayerState*, s32);
 void func_8009FFD8(PlayerState*, s32, s32, s32, s32);
 void yaw_setVelocityBounded(PlayerState*, f32, f32);
+void func_8009BA9C(PlayerState*, f32*);
+void func_800FC660(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800000_bsstatue.s")
 
@@ -145,7 +147,15 @@ void func_80800FCC_bsstatue()
     func_80800130_bsstatue();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800FEC_bsstatue.s")
+void func_80800FEC_bsstatue(PlayerState* self)
+{
+    func_808001FC_bsstatue(self);
+    baanim_playForDuration_onceSmooth(self, 0x1F1, 2.0f);
+    func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 2, BA_PHYSICS_2_NORMAL);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+    func_8009BA9C(self, NULL);
+    func_800FC660(0x17);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80801060_bsstatue.s")
 
