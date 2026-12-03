@@ -29,7 +29,14 @@ void *glidmake_entrypoint_1(void *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/idmake/glidmake_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/idmake/glidmake_entrypoint_3.s")
+s16 *_dbid_entrypoint_2(s16 *arg0, s32 arg1);
+
+s32 glidmake_entrypoint_3(void *arg0, s32 arg1)
+{
+    s16 *p = _dbid_entrypoint_2(func_800B274C(asset_load(*(s32 *)arg0)), arg1);
+
+    return (p != NULL) ? p[1] : 0;
+}
 
 void glidmake_entrypoint_4(void* arg0) 
 {
