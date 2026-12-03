@@ -29,10 +29,10 @@ s32 func_80107320(Actor *);
 s32 func_80107784(Actor *, Unk1EE06E0Arg *);
 s32 func_80107858(Actor *, Unk1EE06E0Arg *);
 s32 func_801078AC(Actor *, f32 *);
-void func_80107448(Actor *, void *);
+void func_80107448(Actor *, f32 *);
 void func_8010754C(Actor *, void *);
 void func_801075E4(Actor *, void *);
-void func_80107A80(void);
+f32 func_80107A80(void);
 f32 func_80103F38(Actor *, f32 *);
 s32 _subaddievolume_entrypoint_0(Actor *, f32 *, s32, s32, s32 *);
 void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
@@ -183,7 +183,35 @@ s32 func_801073F8(Actor *arg0, s32 arg1, s32 arg2) {
     return (func_80107388(arg0)[arg1].unk2 & arg2) ? 1 : 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107448.s")
+#else
+// NONMATCHING: register allocation only in the flag-clearing run (see notes/attempts)
+void func_80107448(Actor *arg0, f32 *arg1) {
+    s32 i;
+
+    if (!func_801073F8(arg0, 3, 4)) {
+        *(u8 *)((u8 *)arg0 + 0x75) &= 0xFFEF;
+        *(u8 *)((u8 *)arg0 + 0x65) = (*(u8 *)((u8 *)arg0 + 0x65) & 0xFFFE)
+            | (((*(u32 *)((u8 *)arg0 + 0x74) << 11) >> 31) & 1);
+        *(u8 *)((u8 *)arg0 + 0x7E) &= 0xFFEF;
+    }
+    *(u8 *)((u8 *)arg0 + 0x74) &= 0xFFFE;
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0xFFFE;
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0x7F;
+    *(u8 *)((u8 *)arg0 + 0x79) &= 0xFFFC;
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0xBF;
+    *(u8 *)((u8 *)arg0 + 0x71) &= 0xFFFE;
+    actor_disableCollision(arg0);
+    func_8010A624(arg0);
+    func_80104580(arg0);
+    func_8010754C(arg0, arg1);
+    for (i = 0; i < 3; i++) {
+        arg0->unk5C[i] = 0x63;
+    }
+    *arg1 = func_80107A80();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_8010754C.s")
 
