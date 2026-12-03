@@ -233,7 +233,26 @@ void sucoaster_entrypoint_20()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_21.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_22.s")
+void sucoaster_entrypoint_22(Actor *arg0)
+{
+    u8 *mem;
+    u8 *d;
+    f32 f;
+    f32 a;
+    f32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_801072A8(arg0)) {
+        if (func_801072E4(arg0) == 0) {
+            return;
+        }
+    }
+    d = (u8 *)_sucoasterdata_entrypoint_1(*(u32 *)(mem + 0x18) >> 28);
+    f = (f32)*(s16 *)(mem + 0xC) * 0.00390625f;
+    a = (f32)*(s16 *)(d + 0x54) * f;
+    b = (f32)*(s16 *)(d + 0x56) * f;
+    func_8010D6E0(arg0, arg0->position, b, a);
+}
 
 typedef struct {
     u8 pad0[0x18];
