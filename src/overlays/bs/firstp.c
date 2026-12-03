@@ -1991,7 +1991,24 @@ void func_80808D80_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808DB0_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808E78_bsfirstp.s")
+void func_80802F20_bsfirstp(PlayerState*);
+void func_80808EF0_bsfirstp(PlayerState*);
+
+void func_80808E78_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    func_80804848_bsfirstp(self, *(s32*)((u8*)temp + 0xC));
+    func_80801928_bsfirstp(self);
+    func_80801DC0_bsfirstp(self);
+    func_80808DB0_bsfirstp(self);
+    func_80809D24_bsfirstp(self);
+    func_8080682C_bsfirstp(self);
+    func_808099B4_bsfirstp(self);
+    func_80800830_bsfirstp(self);
+    func_80808EF0_bsfirstp(self);
+    func_80802F20_bsfirstp(self);
+}
 
 void func_80808EF0_bsfirstp(PlayerState* self)
 {
