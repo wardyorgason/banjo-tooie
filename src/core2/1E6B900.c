@@ -6,6 +6,24 @@ extern u8 D_80117E3C[][2];
 
 extern f32 D_80124D40;
 
+void func_8009359C(PlayerState*, s32);
+void func_800941C8(PlayerState*, s32);
+s32 func_800A5090(PlayerState*);
+void func_800ADFE0(s16);
+void func_800A70B0();
+void func_800AE598(s32, void*);
+void func_8008C200(s16, s32, void*);
+s32 func_800D27C8(s32);
+void func_800FAA34(s32);
+void func_800E44FC(GraphicsBuffers*);
+void func_80094574(PlayerState*, s32);
+void func_80094430(PlayerState*, f32);
+void func_8009375C(PlayerState*, void*, s32);
+void func_80093864(PlayerState*, void*, s32);
+void _bsfirstp_entrypoint_0(PlayerState*, void*, void*);
+void _bsfirstp_entrypoint_1(PlayerState*, s32);
+s32 func_800A88C4(s32, s32);
+
 s32 func_80092010(void)
 {
 	return 0x118;
@@ -245,7 +263,21 @@ void func_80092898(PlayerState* arg0)
     func_80092864(arg0, 1.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092A1C.s")
+void func_80092A1C(PlayerState* arg0)
+{
+    func_80092EC8(arg0, 0);
+    func_8009359C(arg0, 0);
+    func_800ADFE0(arg0->unk50->unk0);
+    arg0->unk50->unk0 = 0;
+    func_800DBFD8(arg0->unk50->unk4);
+    arg0->unk50->unk4 = 0;
+    if (arg0->unk50->unk84 != 0)
+    {
+        func_800A70B0(arg0->unk50->unk84);
+    }
+    arg0->unk50->unk84 = 0;
+    _babackpack_entrypoint_8(arg0);
+}
 
 void func_80092AA4(PlayerState* arg0)
 {
@@ -721,7 +753,37 @@ s32 func_80093DF4(PlayerState* arg0, s32 arg1)
     return arg1 == arg0->unk50->unkA2 ? 1 : 0;
 }
 
+typedef struct {
+    u8 pad[0xAC];
+    u8 unkAC[0xC];
+    u8 unkB8[0xC];
+} Ds7_93E18_50;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093E18.s")
+#else
+// NONMATCHING: frame 8 bytes smaller (0x28 vs 0x30), so the spilled arg1 and
+// the two saved results sit at 0x2C/0x24/0x20 instead of 0x34/0x24/0x28.
+void func_80093E18(PlayerState* arg0, GraphicsBuffers* arg1)
+{
+    s32 sp24;
+    s32 sp28;
+
+    sp24 = func_800A89F8();
+    sp28 = func_800A88C4(sp24, func_800A5090(arg0));
+    func_800E44FC(arg1);
+    if (arg0->unk50->unkA1 == 0)
+    {
+        _bsfirstp_entrypoint_1(arg0, 1);
+        _bsfirstp_entrypoint_0(arg0, ((Ds7_93E18_50*)arg0->unk50)->unkAC,
+                               ((Ds7_93E18_50*)arg0->unk50)->unkB8);
+        func_8009375C(arg0, arg1, 1);
+    }
+    func_80093864(arg0, arg1, 1);
+    func_800A88C4(sp24, sp28);
+    func_800E44FC(arg1);
+}
+#endif
 
 f32 func_80093ECC(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
 {
@@ -775,7 +837,35 @@ PlayerState* func_80093F7C(PlayerState* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093FD4.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} Ds7_80117DF0_ent;
+
+extern Ds7_80117DF0_ent D_80117DF0[];
+
+void func_80093FD4(PlayerState* arg0, s32 arg1)
+{
+    s32 i;
+    s32 id;
+
+    if (arg1 == 0x607)
+    {
+        id = map_getCurrent();
+        for (i = 0; D_80117DF0[i].unk0 != -1; i++)
+        {
+            if (D_80117DF0[i].unk0 == id)
+            {
+                break;
+            }
+        }
+        func_800941C8(arg0, func_80093F30(D_80117DF0[i].unk2));
+    }
+    else
+    {
+        func_800941C8(arg0, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094070.s")
 
@@ -814,9 +904,47 @@ void func_80094370(PlayerState* arg0)
     func_800946C4(arg0,0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094390.s")
+void func_80094390(PlayerState* arg0)
+{
+    if (func_800C954C() == 0)
+    {
+        if (func_800F6774(arg0->unk184) != 0)
+        {
+            if (_batimer_decrement(arg0, 0xD) != 0)
+            {
+                func_8009E9F0(0.0f);
+                func_80094430(arg0, 0.0f);
+                event_sendToActorsOfType(0x1CD, 0x76, 0);
+            }
+        }
+    }
+    if (func_800C0638() == 0)
+    {
+        func_800D2498(0x105, (s32)_batimer_get(arg0, 0xD), 0);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094430.s")
+void func_80094430(PlayerState* arg0, f32 arg1)
+{
+    if (arg1 != 0.0f)
+    {
+        func_800946C4(arg0, 2);
+    }
+    else
+    {
+        func_80094370(arg0);
+    }
+    if (arg1 > 0.0f)
+    {
+        func_800947EC(arg0, 0x10, 1);
+        _batimer_set(arg0, 0xD, arg1);
+    }
+    else
+    {
+        func_800947EC(arg0, 0x10, 0);
+        _batimer_set(arg0, 0xD, 0.0f);
+    }
+}
 
 s32 func_800944E0(PlayerState* arg0, s32 arg1)
 {
@@ -841,9 +969,52 @@ void func_80094538(PlayerState* arg0)
     func_8009E9F0(_batimer_get(arg0, 0xD));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094574.s")
+void func_80094574(PlayerState* arg0, s32 arg1)
+{
+    s32 egg;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094644.s")
+    arg0->unk64[1] = 0;
+    egg = func_80094510(arg0);
+    while (egg != 0)
+    {
+        if (_gcegg_entrypoint_6(egg) != 0)
+        {
+            if (egg == arg1)
+            {
+                return;
+            }
+        }
+        arg0->unk64[1]++;
+        egg = func_80094510(arg0);
+    }
+    arg0->unk64[1] = 0;
+    egg = func_80094510(arg0);
+    while (egg != 0)
+    {
+        if (_gcegg_entrypoint_6(egg) != 0)
+        {
+            return;
+        }
+        arg0->unk64[1]++;
+        egg = func_80094510(arg0);
+    }
+    arg0->unk64[1] = 0;
+}
+
+void func_80094644(PlayerState* arg0)
+{
+    s32 v;
+
+    arg0->unk64[2] = 0;
+    func_80094370(arg0);
+    func_80094574(arg0, func_8009E964());
+    v = func_8009E970();
+    if (v != 0)
+    {
+        func_80094430(arg0, (f32)v);
+    }
+    arg0->unk64[3] = 0;
+}
 
 void func_800946C4(PlayerState* arg0, s32 arg1)
 {
@@ -1047,7 +1218,31 @@ void func_80094C88(PlayerState* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094D04.s")
+void func_80094D04(PlayerState* arg0)
+{
+    s32 i;
+    s32 egg;
+    s32 v;
+
+    for (i = 0; (egg = func_80094C64(arg0, i)) != 0; i++)
+    {
+        if (i == arg0->unk64[1])
+        {
+            continue;
+        }
+        if (_gcegg_entrypoint_6(egg) == 0)
+        {
+            continue;
+        }
+        v = _gcegg_entrypoint_5(egg);
+        v = func_800D1C5C(v);
+        v = func_800D27C8(v);
+        if (v >= 0)
+        {
+            func_800FAA34(v);
+        }
+    }
+}
 
 s32 func_80094DA8(PlayerState* arg0)
 {
