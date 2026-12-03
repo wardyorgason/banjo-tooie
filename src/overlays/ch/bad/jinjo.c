@@ -5,6 +5,7 @@
 #include "su/baddieaudioquick.h"
 
 #include "core2/1EAD060.h"
+#include "core2/1E93440.h"
 #include "core2/1EB5980.h"
 #include "core2/1EC8070.h"
 #include "su/baddierouteDll.h"
@@ -12,11 +13,24 @@
 extern ActorData D_80801288_chbadjinjo;
 extern s16 D_80801384_chbadjinjo[];
 extern f32 func_80800278_chbadjinjo();
+extern void func_800BA594(unkStruct800BA198 *, f32, f32);
+extern void func_800BA834(unkStruct800BA198 *, s16, s16, s16, s16, s16, s16);
 ActorData* chbadjinjo_entrypoint_0()
 {
     return &D_80801288_chbadjinjo;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_8080000C_chbadjinjo.s")
+void func_8080000C_chbadjinjo(s32 arg0, f32 *arg1, s32 arg2)
+{
+    func_800BA3FC(arg0, 0x9EA);
+    func_800BA450(arg0, 0, -0xFA, 0, 0, -0xFA, 0);
+    func_800BA594((unkStruct800BA198 *)arg0, 0.4f, 0.8f);
+    func_800BA75C(arg0, arg1);
+    func_800BA7FC((unkStruct800BA198 *)arg0, 0.03f, 0.03f);
+    func_800BA834((unkStruct800BA198 *)arg0, 0, 0, 0xC8, 0, 0, 0xF0);
+    func_800BA8F8((unkStruct800BA198 *)arg0, 0.7f, 0.7f);
+    func_800BA5A8((s16 *)arg0, 0x1000);
+    func_800BA7C4((unkStruct800BA198 *)arg0, 0.5f, 0.5f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_8080010C_chbadjinjo.s")
 
