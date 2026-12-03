@@ -11,6 +11,7 @@ extern GcMapEntry D_80800F10_gcmapDll[];
 extern s16 D_80801BE8_gcmapDll[];
 
 s32 map_getCurrent(void);
+void *asset_load(s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_80800000_gcmapDll.s")
@@ -112,4 +113,21 @@ s16 gcmapDll_entrypoint_5(void)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_6.s")
+void func_800D5B24(void);
+void *func_800B27FC(void *);
+s32 _dbtex_entrypoint_0(void *);
+
+void gcmapDll_entrypoint_6(u8 *arg0, s32 arg1)
+{
+    GcMapEntry *entry;
+
+    entry = func_80800000_gcmapDll(arg1);
+    if (entry->unk2 != 0) {
+        func_800D5B24();
+        *(s32 *)(arg0 + 0x24) = _dbtex_entrypoint_0(func_800B27FC(asset_load(entry->unk2)));
+    }
+    if (entry->unk4 != 0) {
+        func_800D5B24();
+        *(s32 *)(arg0 + 0x50) = _dbtex_entrypoint_0(func_800B27FC(asset_load(entry->unk4)));
+    }
+}
