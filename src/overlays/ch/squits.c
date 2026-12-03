@@ -52,7 +52,32 @@ void func_80800054_chsquits(Actor* arg0)
     func_80800358_chsquits(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_80800108_chsquits.s")
+extern void func_800BF744(s32, s32);
+extern void actor_mark_delete(Actor*);
+
+s32 func_80800108_chsquits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+        case 0x2E:
+            func_80101FDC(arg0, 1);
+            break;
+        case 0x95:
+            if (!rand_percentChance(0.2f))
+            {
+                func_800BF744(1, 0);
+                actor_mark_delete(arg0);
+            }
+            else
+            {
+                func_800BF744(1, 1);
+            }
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_808001A4_chsquits.s")
 
