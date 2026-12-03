@@ -15,6 +15,9 @@ extern void func_80101CDC(Actor*, f32);
 extern f32 func_8010203C(Actor*, s32);
 extern f32 func_80105AC4(Actor*);
 extern void func_80800F34_chboilerboss(Actor*, s32);
+extern void func_808025DC_chboilerboss(Actor*);
+extern void func_80802538_chboilerboss(Actor*);
+extern void func_800F4AF4(s32, s32);
 extern void func_800F4B20(s32);
 extern u32 character_getActiveIndex(void);
 
@@ -157,9 +160,24 @@ void func_808024B8_chboilerboss(s32 arg0)
     func_800FDC28(0x1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808024DC_chboilerboss.s")
+void func_808024DC_chboilerboss(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    if (p[0x57] == 0 && p[0x58] != 0 && p[0x59] == 0) {
+        func_80802538_chboilerboss(arg0);
+        p[0x58] = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802538_chboilerboss.s")
+void func_80802538_chboilerboss(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    if (p[0x57] == 0) {
+        func_800F4AF4(character_getActiveIndex(), 0x14);
+        p[0x57] = 1;
+    }
+    func_808025DC_chboilerboss(arg0);
+}
 
 void func_80802594_chboilerboss(Actor* arg0)
 {
