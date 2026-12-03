@@ -6,6 +6,22 @@
 #include "core2/1EA9160.h"
 #include "maps.h"
 
+void _chbouncycastle_entrypoint_4(Actor*);
+void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
+u8 _subaddieaudioquick_entrypoint_1(Actor*, f32*);
+s32 func_800CC338(f32*, s32, s32);
+void func_800DF818(s32);
+void func_80102B6C(Actor*, f32);
+s32 func_80103AA0(Unk80132ED0*);
+s32 func_80103CDC(Actor*, s32);
+s32 func_80103D48(Actor*);
+s32 func_80103D70(Actor*);
+void func_8010B990(Actor*, s32);
+void func_80800000_cheel(Actor*);
+void func_80801200_cheel(Actor*);
+extern s32 D_80800A50_chbouncycastle;
+extern s32 D_80800A5C_chbouncycastle;
+
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
 {
@@ -26,7 +42,36 @@ ActorData* chbouncycastle_entrypoint_3()
 {
     return &D_80800A08_chbouncycastle;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/chbouncycastle_entrypoint_4.s")
+#else
+// NONMATCHING: stack spill slots 4 bytes higher than the original (frame size same)
+void chbouncycastle_entrypoint_4(Actor* arg0) {
+    s32* sp28;
+    s32* sp24;
+    AnimCtrl* anim;
+
+    sp28 = (s32*)func_801039E4(arg0->unk0);
+    sp24 = actor_getAdditionalMem(arg0, 0);
+    func_80103D48(arg0);
+    sp24[0] = sp28[10];
+    if (arg0->unk8C != 0 && (arg0->unk70_10 == 2 || arg0->unk79_4 != 0)) {
+        anim = func_80104248(arg0);
+        func_8008B304(anim);
+        func_800DF41C(func_8008B4D4(anim));
+    } else {
+        sp28[10] = 0;
+    }
+    if (arg0->unk79_4 != 1) {
+        if (arg0->unk70_24 || arg0->unk70_21) {
+            func_800DF818(func_80103CDC(arg0, (s32)sp28));
+        }
+    }
+    func_800DF830(1);
+    func_80103D70(arg0);
+    *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+}
+#endif
 
 void _glidmake_entrypoint_4(s32);
 s32 _glidmake_entrypoint_5(s32, s32);
@@ -43,7 +88,29 @@ void func_80800148_chbouncycastle(Actor* arg0) {
     func_8010647C(arg0, _glidmake_entrypoint_5(arg0->unk0->unk14, 0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800198_chbouncycastle.s")
+typedef struct {
+    s32 pad[10];
+    s32 unk28;
+} Unk80800198;
+
+void func_80800198_chbouncycastle(Actor* arg0, s32 arg1) {
+    s32* mem;
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DF47C(_chbouncycastle_entrypoint_4, arg0);
+    r = func_8010347C(arg0->unk0);
+    func_800DE448(NULL, NULL, arg0->scale, NULL, r);
+    if (arg0->unk7C_12) {
+        ((Unk80800198*)func_80103AA0(arg0->unk0))->unk28 = mem[0];
+        if (arg0->unk79_4 != 0) {
+            arg0->unk79_4--;
+            if (arg0->unk79_4 == 0) {
+                func_80800148_chbouncycastle(arg0);
+            }
+        }
+    }
+}
 
 void func_8080051C_chbouncycastle(void);
 s32 func_80101DDC(Actor*);
@@ -144,4 +211,28 @@ s32 func_80800774_chbouncycastle(Actor* arg0, s32 arg1, f32 arg2) {
 void func_80800828_chbouncycastle(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800830_chbouncycastle.s")
+#else
+// NONMATCHING: frame 8 bytes too large, arg spill slots shifted, compare operands swapped
+s32 func_80800830_chbouncycastle(Actor* arg0, s32 arg1, f32 arg2) {
+    s32 v;
+    s32 a;
+    s32 b;
+
+    if (arg1 == 0x95) {
+        v = arg0->unk6C_9;
+        a = (0x3C7 == v) ? 1 : 0xB;
+        b = (0x3C7 == v) ? 2 : 1;
+        if (func_8010D278() == a) {
+            func_800BF744(b, 0);
+            func_8010A624(arg0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+            return 1;
+        }
+        func_800BF744(b, 1);
+        return 1;
+    }
+    return 0;
+}
+#endif
