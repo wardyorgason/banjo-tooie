@@ -53,8 +53,35 @@ void chdrips_entrypoint_2(s32 arg0, f32* arg1)
     func_800BABB8(obj, arg1, 0, 1.0f, &D_80800658_chdrips);
     func_800C4140((((u16)(rand_fBounded(1.0f, 1.4f) * 1023.0f)) << 21) + 0xBBD52, arg1, 0x5DC012C);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_80800260_chdrips.s")
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    u8 unk10;
+    u8 pad11[3];
+} ChDripsMem;
 
+void func_80800260_chdrips(Actor* arg0)
+{
+    ChDripsMem* mem;
+    s32 obj;
+
+    if (rand_percentChance(arg0->rotation[1] * 0.333f * 0.0027777778f)) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        obj = func_800B53A4(1);
+        mem += arg0->unk6C_0;
+        if (mem->unk10) {
+            func_800BA544(obj, (s32)&_chdrips_entrypoint_1);
+        } else {
+            func_800BA544(obj, (s32)&_chdrips_entrypoint_2);
+        }
+        func_800BA4D0(obj, (s16)(s32)mem->unkC);
+        func_800BABB8(obj, (f32*)mem, 0, 1.0f, &D_80800698_chdrips);
+        func_800BA22C(obj, 1);
+        arg0->unk6C_0 = rand_iBounded(0, arg0->unk74_7);
+    }
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_80800394_chdrips.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/drips/func_808005CC_chdrips.s")
