@@ -42,7 +42,16 @@ s16 func_808011A0_chstatueboss(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801518_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801640_chstatueboss.s")
+#else
+// NONMATCHING: only the register numbers of the table-read temporaries differ
+void func_80801640_chstatueboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    mem[D_80802624_chstatueboss[arg1]] = arg2;
+}
+#endif
 
 u8* chstatueboss_entrypoint_1()
 {
