@@ -1,14 +1,21 @@
 #include "common.h"
+#include "ch/switch.h"
 #include "core2/1EB5980.h"
 #include "core2/1ED8C80.h"
+#include "su/baddieDll.h"
 #include "su/baddieaudioquick.h"
 
 extern f32 D_80800F40_chcablecar[3];
 extern s16 D_80800F4C_chcablecar[];
 extern s16 D_80800F58_chcablecar[];
+extern u32 D_80800F68_chcablecar[];
+
+void _mlwave_entrypoint_1(void*);
+f32 _mlwave_entrypoint_5(void*, f32, f32);
 
 typedef struct {
-    u8 pad0[0xC];
+    s16 unk0[3];
+    s16 unk6[3];
     f32 unkC;
     u8 unk10;
 } cablecarMemory;
@@ -29,9 +36,36 @@ ActorData* chcablecar_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800424_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808004EC_chcablecar.s")
+void func_808004EC_chcablecar(Actor* arg0)
+{
+    cablecarMemory* mem;
+    s32 alpha;
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unkC < 0.4f) {
+        alpha = 0;
+    } else if (mem->unkC > 0.6f) {
+        alpha = 0xFF;
+    } else {
+        alpha = ml_map_f(mem->unkC, 0.4f, 0.6f, 0.0f, 255.0f);
+    }
+    func_801015D0(arg0);
+    func_800DF6BC(alpha, 0xFF);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800598_chcablecar.s")
+#else
+// NONMATCHING: temp spill slot is 0x1C where the original has 0x18 (same frame size, same code)
+void func_80800598_chcablecar(Actor* arg0)
+{
+    void* temp;
+
+    temp = (u8*)actor_getAdditionalMem(arg0, 0) + 0x10;
+    _mlwave_entrypoint_1(temp);
+    arg0->rotation[0] = _mlwave_entrypoint_5(temp, -5.0f, 5.0f);
+}
+#endif
 
 void func_808005E0_chcablecar(Actor* arg0) {
     void* temp_a0;
@@ -50,20 +84,75 @@ void func_808005E0_chcablecar(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_8080069C_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_8080070C_chcablecar.s")
+s32 func_8080070C_chcablecar(Actor* arg0, f32 arg1)
+{
+    cablecarMemory* mem;
+    s32 ret;
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ret = 0;
+    if (arg1 < 0.0f) {
+        arg1 = 0.0f;
+        ret = 1;
+    } else if (arg1 > 1.0f) {
+        arg1 = 1.0f;
+        ret = 1;
+    }
+    ml_vec3s_to_vec3f(sp2C, mem->unk6);
+    ml_vec3s_to_vec3f(sp20, mem->unk0);
+    func_800EFE50(arg0->position, sp20, sp2C, arg1);
+    mem->unkC = arg1;
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808007C8_chcablecar.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800914_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800AF4_chcablecar.s")
+s32 func_80103D70(Actor*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800B74_chcablecar.s")
+void func_80800AF4_chcablecar(Actor* arg0, s32 arg1)
+{
+    _subaddieDll_entrypoint_4(arg0, 0);
+    func_80103D70(arg0);
+    func_80101FDC(arg0, arg1);
+    if (arg0->unk0->unk28_13) {
+        func_80015178(2);
+        *(u8*)((u8*)arg0->unk0 + 0x2A) &= ~0x20;
+    }
+    arg0->actorData[4] = 0;
+    arg0->unk64_19 = 0;
+}
+
+void func_80800B74_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (!flag_getValue(FLAG2_67E_UNK)) {
+        func_80101FDC(arg0, 2);
+    } else {
+        func_80101FDC(arg0, 3);
+        _subaddieDll_entrypoint_4(arg0, 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800BD0_chcablecar.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800D14_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800DC8_chcablecar.s")
+void func_80800DC8_chcablecar(Actor* arg0)
+{
+    Actor* temp;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800E30_chcablecar.s")
+    temp = func_801084B0(0x33F, &arg0);
+    func_80102FDC(temp, arg0->scale);
+    _subaddieDll_entrypoint_4(temp, arg0->unk7C);
+    temp->rotation[0] = arg0->rotation[0];
+    arg0->unk3C = temp->unk0;
+}
+
+void func_80800E30_chcablecar(Actor* arg0)
+{
+    _chswitch_entrypoint_7(arg0, 0xD4);
+    _chswitch_entrypoint_9(arg0);
+}
