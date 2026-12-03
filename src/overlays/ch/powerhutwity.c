@@ -9,6 +9,10 @@ void* actor_getAdditionalMem(Actor*, u32);
 s32 map_getCurrent(void);
 s32 func_800BEA88(s32);
 void _idworldmake_entrypoint_1(s32, s32, s32, s32);
+Actor* func_80106790(Unk80132ED0*);
+void func_800F2FD0(s32*, s32*, f32);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+void _chpowerhutwitchy_entrypoint_5();
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -54,7 +58,17 @@ void func_808005C8_chpowerhutwitchy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_8080073C_chpowerhutwitchy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800890_chpowerhutwitchy.s")
+void func_80800890_chpowerhutwitchy(Actor* arg0)
+{
+    s32 temp;
+
+    temp = func_800BEA88(0);
+    _glid_entrypoint_0(temp, 4, &_chpowerhutwitchy_entrypoint_5, arg0->unk0);
+    _glid_entrypoint_0(temp, 5, &_chpowerhutwitchy_entrypoint_5, arg0->unk0);
+    temp = func_800BEA88(1);
+    _glid_entrypoint_0(temp, 4, &_chpowerhutwitchy_entrypoint_5, arg0->unk0);
+    _glid_entrypoint_0(temp, 5, &_chpowerhutwitchy_entrypoint_5, arg0->unk0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/chpowerhutwitchy_entrypoint_5.s")
 
