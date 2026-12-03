@@ -1,8 +1,10 @@
 #include "ch/aliendad.h"
+#include "su/baddieaudioquick.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
 extern ActorData D_80802704_chaliendad;
+extern s32 D_8080281C_chaliendad;
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -29,7 +31,13 @@ ActorData* chaliendad_entrypoint_2(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801110_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801220_chaliendad.s")
+void func_80801220_chaliendad(Actor* arg0, s32 arg1, s32* arg2)
+{
+    if (arg1 == 0x12A0)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080281C_chaliendad);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801254_chaliendad.s")
 
