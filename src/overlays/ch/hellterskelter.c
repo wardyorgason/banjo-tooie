@@ -82,7 +82,40 @@ void func_808000A8_chhellterskelter(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800158_chhellterskelter.s")
+s32 _capod_entrypoint_17(f32);
+
+s32 func_80800158_chhellterskelter(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3D:
+        func_80800680_chhellterskelter(arg0, arg2);
+        break;
+    case 0xE:
+        if (arg2 == 1) {
+            if (_capod_entrypoint_17(0.9f)) {
+                arg0->unk64_20 = 1;
+                func_80108B04(arg0, 0x210);
+            }
+        }
+        return 3;
+    case 0xA:
+        if (!func_800DA9E4(FLAG2_6A1_UNK, 1)) {
+            _capod_entrypoint_13(arg0->unk0, NULL, 1, 0x10);
+        } else {
+            arg0->unk64_20 = 0;
+            func_80108B04(arg0, 0x210);
+        }
+        break;
+    case 0x95:
+        if (arg0->unk3C == NULL) {
+            _subaddiefind_entrypoint_10(arg0, 0x210, 0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800274_chhellterskelter(s32 arg0)
 {
@@ -210,4 +243,33 @@ void func_808005E0_chhellterskelter(Actor *arg0)
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800974_chhellterskelter);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800680_chhellterskelter.s")
+void func_80800680_chhellterskelter(Actor *arg0, s32 arg1)
+{
+    f32 sp28[2];
+    Actor *actor;
+    Unk80132ED0 *unk0;
+    Actor *eff;
+
+    switch (arg1) {
+    case 0x33A:
+        unk0 = arg0->unk0;
+        sp28[0] = 0.0f;
+        sp28[1] = *(f32 *)((u8 *)arg0 + 0x48);
+        actor = func_8010856C(arg1, (f32 *)((u8 *)arg0 + 0x18), sp28);
+        arg0 = func_80106790(unk0);
+        func_80102FDC(actor, arg0->scale);
+        func_80105A9C(actor, 700.0f);
+        break;
+    case 0x210:
+        eff = func_80108528(arg1, (f32 *)((u8 *)arg0 + 0x28), 0, &arg0);
+        func_80102FDC(eff, 0.7f);
+        if (arg0->unk64_20) {
+            _subaddiefade_entrypoint_2(eff);
+            _chappearfx_entrypoint_1(eff, 0x22, 1, 1.0f);
+        }
+        arg0->unk64_20 = 0;
+        arg0->unk64_19 = 1;
+        arg0->unk3C = eff->unk0;
+        break;
+    }
+}

@@ -74,7 +74,26 @@ void func_808001CC_chcrusherboulder(Actor* arg0)
     func_80800100_chcrusherboulder(temp, &arg0->position);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800210_chcrusherboulder.s")
+void func_80105A9C(Actor*, f32);
+void func_80105834(Actor*);
+f32 rand_fBounded(f32, f32);
+
+void func_80800210_chcrusherboulder(Actor *arg0)
+{
+    f32 sp5C[3];
+    s32 i;
+
+    if (arg0->unk58 < 20.0f) {
+        ml_vec3f_copy(sp5C, arg0->rotation);
+        func_80105A9C(arg0, 80.0f);
+        func_80105834(arg0);
+        ml_vec3f_copy(arg0->rotation, sp5C);
+    }
+    for (i = 0; i < 3; i++) {
+        arg0->rotation[i] += rand_fBounded(-0.25f, 0.25f);
+        arg0->rotation[i] = (arg0->rotation[i] < -10.0f) ? -10.0f : ((arg0->rotation[i] > 10.0f) ? 10.0f : arg0->rotation[i]);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800338_chcrusherboulder.s")
 
@@ -119,7 +138,36 @@ void func_80800ED0_chcrusherboulder(Actor* arg0)
     flag_setValueFalse(FLAG0_000_STATE_CANARY_MARY_CAGE_TRIGGER_DIALOG);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800F38_chcrusherboulder.s")
+extern Vec3f D_808013E0_chcrusherboulder;
+extern s32 D_808013EC_chcrusherboulder[];
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void func_80801064_chcrusherboulder(f32* arg0, f32* arg1);
+void func_80801128_chcrusherboulder(f32 *arg0, s32 arg1);
+f32 rand_f(void);
+
+void func_80800F38_chcrusherboulder(Actor* arg0)
+{
+    Vec3f sp24;
+
+    sp24 = D_808013E0_chcrusherboulder;
+    if ((func_8001211C() & 3) == 0) {
+        sp24.f[2] = *(f32 *)((u8 *)arg0 + 0x34) + -325.0f;
+        if (rand_f() < 0.6f) {
+            func_80801064_chcrusherboulder(sp24.f, *(f32 **)((u8 *)arg0 + 0x38));
+        }
+        sp24.f[2] += 25.0f;
+        rand_f();
+        func_80801128_chcrusherboulder(sp24.f, *(s32 *)((u8 *)arg0 + 0x38));
+        sp24.f[2] = -325.0f - *(f32 *)((u8 *)arg0 + 0x34);
+        if (rand_f() < 0.6f) {
+            func_80801064_chcrusherboulder(sp24.f, *(f32 **)((u8 *)arg0 + 0x38));
+        }
+        sp24.f[2] -= 25.0f;
+        rand_f();
+        func_80801128_chcrusherboulder(sp24.f, *(s32 *)((u8 *)arg0 + 0x38));
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32 *)D_808013EC_chcrusherboulder);
+}
 
 void func_800BBCB8(f32*, f32*, f32, s32, s32*);
 s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
@@ -145,11 +193,11 @@ void func_808010EC_chcrusherboulder(void)
     func_800BBCB8(D_80801464_chcrusherboulder, NULL, 1.0f, 3, D_80801470_chcrusherboulder);
 }
 
-void func_80801128_chcrusherboulder(s32 arg0, s32 arg1)
+void func_80801128_chcrusherboulder(f32 *arg0, s32 arg1)
 {
     s32 temp;
 
-    temp = func_800BABB8(0, (f32*)arg0, NULL, 1.0f, D_808014BC_chcrusherboulder);
+    temp = func_800BABB8(0, arg0, NULL, 1.0f, D_808014BC_chcrusherboulder);
     func_800BA3FC(temp, 0x9DD);
     func_800BA22C(temp, 1);
 }

@@ -20,7 +20,7 @@ void func_800C5B84(UNKfunc_800C68A0_ARG0*);
 void func_800C5BA4(UNKfunc_800C68A0_ARG0*);
 void* func_800C5BC4(UNKfunc_800C68A0_ARG0*);
 void* func_800C5BE4(f32*, f32, f32, u32, void*);
-void func_800C5FCC(UNKfunc_800C68A0_ARG0*, s32, f32*);
+void func_800C5FCC(UNKfunc_800C68A0_ARG0*, f32, f32*);
 void func_800C6060(UNKfunc_800C68A0_ARG0*);
 void func_800C6320(UNKfunc_800C68A0_ARG0*);
 void func_800C6420(UNKfunc_800C68A0_ARG0*);
