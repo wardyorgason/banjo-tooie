@@ -17,6 +17,8 @@ void func_800CB0E8(void* arg0, f32* arg1, s32 arg2);
 void func_800CA740(f32* arg0, f32* arg1);
 void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
 f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
+s32 func_800CACEC(f32 *, f32 *, f32);
+void func_800CA8F4(f32 *, f32 *, f32 *);
 
 s32 func_801127A0() 
 {
@@ -297,7 +299,30 @@ void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114184.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801143A4.s")
+#else
+// NONMATCHING: branch-likely/delay slot and one block order only
+s32 func_801143A4(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+    f32 d;
+
+    func_800CA8F4(arg0, sp34, sp28);
+    ml_getdiff_vec3f(sp1C, arg1, sp34);
+    d = ml_vec3f_dot_product(sp1C, sp28) - arg2;
+    if (d < *arg3) {
+        if (func_800CACEC(arg0, arg1, arg2) != 0) {
+            *arg3 = d;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 f32 func_80114444(s32 arg0)
 {
@@ -343,4 +368,21 @@ void* func_80114CD4(void* arg0)
 {
     return defrag(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114CF4.s")
+#else
+// NONMATCHING: instruction order only (arg2 load scheduled before the sb)
+void func_80114CF4(u8* arg0, f32* arg1, s32 arg2, f32* arg3)
+{
+    s32 i;
+
+    if (!(arg2 & 0x40000)) {
+        for (i = 0; i < 0x24; i += 12) {
+            ml_vec3f_copy((f32*)(arg0 + 0x14 + i), (f32*)((u8*)arg1 + i));
+        }
+        ml_vec3f_copy((f32*)(arg0 + 0x3C), arg3);
+        arg0[3] = 1;
+        *(s32*)(arg0 + 0x38) = arg2;
+    }
+}
+#endif
