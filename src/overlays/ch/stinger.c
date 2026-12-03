@@ -4,6 +4,7 @@ extern ActorData D_80800870_chstinger;
 extern f32 D_808007C0_chstinger[];
 extern f32 D_808007FC_chstinger[];
 extern f32 D_80800844_chstinger[];
+extern f32 D_808007D0_chstinger[];
 
 void func_80109BEC(f32 *, f32, s32, s32, s32, Unk80132ED0 *);
 void func_80800000_chstinger(Actor *);
@@ -43,7 +44,36 @@ void actor_enableCollision(Actor *);
 s32 actor_disableCollision(Actor *);
 void actor_mark_delete(Actor *);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800000_chstinger.s")
+#else
+// NONMATCHING: frame 8 bytes too big; one extra spill of $v0 and stack slot offsets shifted
+void func_80800000_chstinger(Actor *arg0) {
+    s32 handle;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 *pos;
+    f32 *rot;
+
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    pos = arg0->position;
+    handle = func_800B5BE4(0x1B);
+    func_800BABB8(handle, pos, pos, 1.0f, D_808007D0_chstinger);
+    rot = (f32 *)&arg0->actorData[4];
+    func_800EFA98(sp50, rot, rand_fBounded(-200.0f, -400.0f));
+    func_800BA930(handle, (s16)(s32)sp50[0], (s16)(s32)sp50[1], (s16)(s32)sp50[2],
+                  (s16)(s32)sp50[0], (s16)(s32)sp50[1], (s16)(s32)sp50[2]);
+    func_800BA22C(handle, 3);
+    func_800EFA98(sp50, rot, -25.0f);
+    ml_vec3f_sum(sp44, pos, sp50);
+    func_800BBCB8(sp44, 0, 1.0f, 1, D_80800844_chstinger);
+    ml_vec3f_add(sp44, sp50);
+    handle = func_800B5BE4(8);
+    func_800BABB8(handle, sp44, 0, 1.0f, D_808007FC_chstinger);
+}
+#endif
 
 void func_8080015C_chstinger(Actor *self, s32 arg1) {
     u8 *mem;
