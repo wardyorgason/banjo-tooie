@@ -51,7 +51,14 @@ void func_80800970_chfriesstand(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808009A4_chfriesstand.s")
+extern u32 D_80801088_chfriesstand;
+extern u32 D_80800E50_chfriesstand;
+void func_808009A4_chfriesstand(Actor* arg0)
+{
+    if (_subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80801088_chfriesstand, (s32)&D_80800E50_chfriesstand, 5) != 0) {
+        func_80090734(1, arg0->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808009F0_chfriesstand.s")
 
