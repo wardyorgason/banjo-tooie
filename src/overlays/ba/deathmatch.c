@@ -118,7 +118,33 @@ s32 badeathmatch_entrypoint_4(s32 arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/deathmatch/badeathmatch_entrypoint_5.s")
+#else
+// NONMATCHING: frame 48 vs 40, argument spill slots and register numbers differ
+s32 badeathmatch_entrypoint_5(PlayerState* self, s32 arg1, s32 arg2)
+{
+    s16 limit;
+    s32 addr;
+
+    limit = self->deathmatch->unk0[arg1];
+    if (limit < 0)
+    {
+        return 1;
+    }
+    self->deathmatch->unk0[arg1 + 8] = ml_clamp_i(self->deathmatch->unk0[arg1 + 8] + arg2, 0, limit);
+    if (arg2 > 0)
+    {
+        addr = self->unk184 + arg1 * 16;
+        if (self->deathmatch->unk0[self->deathmatch->unk20 + 8] == 0)
+        {
+            self->deathmatch->unk20 = arg1;
+        }
+        func_80101238(0x72, addr);
+    }
+    return self->deathmatch->unk0[arg1 + 8];
+}
+#endif
 
 int badeathmatch_entrypoint_6(PlayerState* self)
 {
