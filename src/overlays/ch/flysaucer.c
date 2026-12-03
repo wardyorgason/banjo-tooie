@@ -5,6 +5,24 @@ void func_801042D8(s16 *);
 #include "core2/1EB3750.h"
 #include "ca/pod.h"
 
+/* prototypes for the ds5 unit */
+void func_8010A800(Actor*, s32);
+AnimCtrl* func_80104200(s16);
+s32 func_800A5800(s32);
+u8 func_800D731C(u16);
+void func_800DBE60(u8, s32, s32);
+void _cadbfunc_entrypoint_16(s32*);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA3FC(s32, AssetId);
+void func_800BA22C(s32, s32);
+void func_80108B04(Actor*, u32);
+s32 func_80800080_chflysaucer(Actor*, s32*);
+void func_80800DAC_chflysaucer(Actor*, f32*, f32*, f32);
+void func_808039B8_chflysaucer(Unk80132ED0*, f32*, f32*, s32*, s32, f32);
+extern s32 D_808046C4_chflysaucer[];
+extern s32 D_808046DC_chflysaucer[];
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 #else
@@ -194,7 +212,14 @@ ActorData* chflysaucer_entrypoint_1()
 void func_80803BE8_chflysaucer(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803BF0_chflysaucer.s")
+void func_80803BF0_chflysaucer(Actor *arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    if (arg0->unk70_10 == 2) {
+        _subaddiefade_entrypoint_3(arg0);
+        func_8010A800(arg0, 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803C3C_chflysaucer.s")
 
