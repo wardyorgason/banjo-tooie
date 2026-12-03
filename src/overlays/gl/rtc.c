@@ -60,7 +60,38 @@ void func_808002C8_glrtc(u16 *arg0, u16 arg1)
     arg0[2] |= m1 - d;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_8080031C_glrtc.s")
+void func_8080031C_glrtc(u8 **arg0, u8 *arg1, s32 arg2)
+{
+    u16 pix[2];
+    u8 hdr[4][4];
+    u8 *p;
+    s32 val;
+    s32 i;
+
+    p = *arg0;
+    bcopy(p, pix, 4);
+    p += 4;
+    hdr[0][0] = (pix[0] & 0xF800) >> 8;
+    hdr[1][0] = (pix[0] & 0x7C0) >> 3;
+    hdr[2][0] = (pix[0] & 0x3E) << 2;
+    hdr[3][0] = 0xFF;
+    hdr[0][3] = (pix[1] & 0xF800) >> 8;
+    hdr[1][3] = (pix[1] & 0x7C0) >> 3;
+    hdr[2][3] = (pix[1] & 0x3E) << 2;
+    hdr[3][3] = 0xFF;
+    for (i = 0; i < 3; i++) {
+        if (hdr[i][0] == hdr[i][3]) {
+            val = 0;
+        } else {
+            bcopy(p, &val, 4);
+            p += 4;
+        }
+        func_808005B0_glrtc(arg1, i & 0xFF, arg2, hdr[i], val);
+    }
+    val = 0;
+    func_808005B0_glrtc(arg1, i & 0xFF, arg2, hdr[0], val);
+    *arg0 = p;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_80800474_glrtc.s")
 
