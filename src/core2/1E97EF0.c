@@ -87,9 +87,9 @@ s32 _gcmapsects_entrypoint_20(void *, s32, s32, s32, s32, f32);
 s32 func_800BED70(s32, s32, s32, s32, f32);
 s32 _gcmapsects_entrypoint_26(void *, s32, s32, s32, s32);
 s32 func_800AC978(s32, s32, s32, s32, s32, s32);
-s32 func_800F9F90(void *, void *);
+s32 func_800F9F90(s32, s32);
 s32 func_800EE5D8(s32);
-void *defrag(void *);
+s32 defrag(s32);
 s32 func_800DC060(s32);
 void _rtlight_entrypoint_2(s32, s32, s32, s32);
 void _vpmodule_entrypoint_2(s32, s32);
@@ -426,7 +426,35 @@ void func_800BF544(s32 arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF58C.s")
+void func_800BF58C(void) {
+    if (D_801285B0_s32(0x178)) {
+        D_801285B0_s32(0x178) = func_800DC060(D_801285B0_s32(0x178));
+    }
+    if (D_801285B0_s32(0x17C)) {
+        D_801285B0_s32(0x17C) = defrag(D_801285B0_s32(0x17C));
+    }
+    if (D_801285B0_s32(0x4)) {
+        D_801285B0_s32(0x4) = func_800EE5D8(D_801285B0_s32(0x4));
+    }
+    if (D_801285B0_s32(0x30)) {
+        D_801285B0_s32(0x30) = func_800EE5D8(D_801285B0_s32(0x30));
+    }
+    if (D_801285B0_s32(0x1C)) {
+        D_801285B0_s32(0x1C) = func_800F9F90(D_801285B0_s32(0x1C), D_801285B0_s32(0x18));
+    }
+    if (D_801285B0_s32(0x48)) {
+        D_801285B0_s32(0x48) = func_800F9F90(D_801285B0_s32(0x48), D_801285B0_s32(0x44));
+    }
+    if (D_801285B0_s32(0x8)) {
+        D_801285B0_s32(0x8) = defrag(D_801285B0_s32(0x8));
+    }
+    if (D_801285B0_s32(0x34)) {
+        D_801285B0_s32(0x34) = defrag(D_801285B0_s32(0x34));
+    }
+    if (D_801285B0_u8(0x77)) {
+        D_801285B0_s32(0x68) = defrag(D_801285B0_s32(0x68));
+    }
+}
 
 void func_800BF68C(void) {
     _gcmapDll_entrypoint_1(&D_801285B0);
