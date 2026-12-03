@@ -1,17 +1,54 @@
 #include "common.h"
 
+void* actor_getAdditionalMem();
+void _sumultiscore_entrypoint_6();
+void func_808015EC_chfpsgame();
+void func_80800FF4_chfpsgame();
+void func_80801758_chfpsgame();
+void func_808018E0_chfpsgame();
+s32 character_getMaxCharacters();
+s32 character_existsAtIndex();
+void func_800F7F98();
 extern ActorData D_808021A0_chfpsgame;
 ActorData* chfpsgame_entrypoint_0()
 {
     return &D_808021A0_chfpsgame;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080000C_chfpsgame.s")
+void func_8080000C_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800074_chfpsgame.s")
+    if (arg2 != 0) {
+        *(u32*)(mem + 0x4) |= 1 << arg1;
+    } else {
+        *(u32*)(mem + 0x4) &= ~(1 << arg1);
+    }
+}
+
+s32 func_80800074_chfpsgame(Actor* arg0, s32 arg1)
+{
+    s32 ret;
+
+    if ((*(u32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x4) & (1 << arg1)) != 0) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808000BC_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800138_chfpsgame.s")
+void func_80800138_chfpsgame(s32 arg0)
+{
+    s32 i;
+
+    for (i = 0; i < character_getMaxCharacters(); i++) {
+        if (character_existsAtIndex(i)) {
+            func_800F7F98(i, arg0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080019C_chfpsgame.s")
 
@@ -27,7 +64,13 @@ ActorData* chfpsgame_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080075C_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808008D4_chfpsgame.s")
+void func_808008D4_chfpsgame(Actor* arg0)
+{
+    func_808015EC_chfpsgame(arg0);
+    func_80800FF4_chfpsgame(arg0);
+    func_80801758_chfpsgame(arg0);
+    func_808018E0_chfpsgame(arg0);
+}
 
 void func_8080090C_chfpsgame(s32 arg0) 
 {
@@ -50,23 +93,79 @@ void func_8080090C_chfpsgame(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808015EC_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801758_chfpsgame.s")
+void func_80801758_chfpsgame(Actor* arg0)
+{
+    _sumultiscore_entrypoint_6((u8*)actor_getAdditionalMem(arg0, 0) + 0x14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801780_chfpsgame.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801814_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808018B0_chfpsgame.s")
+typedef struct {
+    /* 0x000 */ u8 unk0[0x558];
+    /* 0x558 */ u8 unk558;
+    /* 0x559 */ u8 unk559;
+    /* 0x55A */ u8 unk55A[2];
+    /* 0x55C */ f32 unk55C;
+    /* 0x560 */ f32 unk560;
+    /* 0x564 */ f32 unk564;
+} FpsGameMem;
+
+void func_808018B0_chfpsgame(Actor* arg0)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk558 = 0;
+    mem->unk559 = 0;
+    mem->unk55C = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808018E0_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801A8C_chfpsgame.s")
+void func_80801A8C_chfpsgame(Actor* arg0, f32 arg1)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
 
+    mem->unk564 = arg1;
+    if (arg1 != 0.0f) {
+        mem->unk558 = 1;
+    } else {
+        mem->unk558 = 0;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801ADC_chfpsgame.s")
+#else
+// NONMATCHING: move v1,zero / c.eq.s scheduled before the `addiu sp,sp,24` frame teardown
+s32 func_80801ADC_chfpsgame(Actor* arg0)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+    s32 ret;
+
+    if ((mem->unk55C != 0.0f) && (mem->unk560 == 0.0f)) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801B30_chfpsgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801C5C_chfpsgame.s")
+void func_80801C5C_chfpsgame(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    *(s32*)(mem + 0x5BC) = 0;
+    *(s32*)(mem + 0x5C0) = 0;
+    *(s32*)(mem + 0x610) = 0;
+    *(s32*)(mem + 0x614) = 0;
+    *(s32*)(mem + 0x664) = 0;
+    *(s32*)(mem + 0x668) = 0;
+    *(s32*)(mem + 0x568) = 0;
+    *(s32*)(mem + 0x56C) = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801C9C_chfpsgame.s")
 
