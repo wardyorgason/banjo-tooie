@@ -20,7 +20,7 @@ void func_808000C4_chburgerstand(Actor* arg0);
 void func_808004DC_chburgerstand(Actor* arg0);
 void func_808005AC_chburgerstand(Actor* arg0);
 void func_808007A0_chburgerstand(Actor* arg0);
-void func_8080087C_chburgerstand(Actor* arg0);
+void func_8080087C_chburgerstand(Actor* arg0, s32 arg1, s32 arg2);
 void func_808009CC_chburgerstand(Actor* arg0);
 
 typedef struct {
@@ -112,7 +112,30 @@ void func_80800754_chburgerstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808007A0_chburgerstand.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_8080087C_chburgerstand.s")
+#else
+// NONMATCHING: frame 8 bytes too small and both stack arrays 8 bytes low; rest identical
+void func_8080087C_chburgerstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (arg0->unk3C != NULL && _subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80800BC0_chburgerstand, 5) == 2)
+    {
+        func_8010D254(sp28);
+        ml_vec3f_copy(sp34, arg0->position);
+        ml_translateAngleDist(sp34, arg0->rotation[1], 340.0f);
+        if (ml_vec3f_distance(sp28, sp34) > 50.0f)
+        {
+            func_80090708(0);
+            func_8008F8B0();
+            func_8008F904(func_8010D5DC, arg0->unk0);
+            func_8008F990((s32)sp34, 170.0f);
+        }
+    }
+}
+#endif
 
 void func_80800940_chburgerstand(Actor* arg0)
 {
