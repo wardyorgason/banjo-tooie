@@ -4,6 +4,7 @@
 #include "gc/cubesearch.h"
 #include "core2/1EC8070.h"
 #include "core2/1EE1510.h"
+#include "su/baddieaudioquick.h"
 
 extern ActorData D_808007C8_chhellterskelter;
 ActorData* chhellterskelter_entrypoint_0()
@@ -78,7 +79,19 @@ void func_808004D0_chhellterskelter(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800540_chhellterskelter.s")
+extern s32 D_808008F4_chhellterskelter;
+extern s32 D_80800924_chhellterskelter;
+
+void func_80800540_chhellterskelter(Actor *arg0)
+{
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp24, (f32 *)((u8 *)arg0 + 4));
+    sp24[1] = sp24[1] - 100.0f;
+    ml_translateAngleDist(sp24, ((f32 *)((u8 *)arg0 + 0x48))[0] + 180.0f, 50.0f);
+    func_800BBCB8((f32 *)((u8 *)arg0 + 4), sp24, 1.0f, 0xA, &D_808008F4_chhellterskelter);
+    _subaddieaudioquick_entrypoint_2(arg0, (f32 *)((u8 *)arg0 + 4), &D_80800924_chhellterskelter);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_808005E0_chhellterskelter.s")
 
