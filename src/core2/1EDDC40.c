@@ -1,12 +1,37 @@
 #include "core2/1EDDC40.h"
 
 extern FreeList* D_80136E80;
+extern u8 D_80136E88;
+extern u8 D_80136E8B;
+extern s32 D_80136EAC;
+extern u8 D_80136EB0;
+
+extern void func_800AAD28(f32*);
+extern s32 func_800C84B0(s32);
+extern s32 func_800C696C(f32*, f32, f32, s32, f32*);
+extern void ml_vec3f_to_vec3s(s16*, f32*);
+extern void ml_vec3f_assign_value(f32*, f32, f32, f32);
+
+typedef struct {
+    /* 0x00 */ s16 next_free;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 pad4[0x12];
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ u8 pad18[0xC];
+    /* 0x24 */ s32 unk24;
+} MyElement;
+
+extern void func_801048E4(MyElement*, void*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104378.s")
+void func_80104378(void) {
+    freelist_free(D_80136E80);
+    D_80136E80 = NULL;
+}
 
 void func_801043A0()
 {
@@ -15,9 +40,22 @@ void func_801043A0()
        D_80136E80 = freelist_defrag(D_80136E80);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801043D8.s")
+MyElement* func_801043D8(Actor* arg0) {
+    if (arg0->unk8E == 0) {
+        return NULL;
+    }
+    return freelist_at(D_80136E80, arg0->unk8E);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104410.s")
+void* func_80104410(Actor* arg0) {
+    if (arg0->unk8E == 0) {
+        D_80136E8B = 0;
+        D_80136EAC = 0;
+        D_80136EB0 = 0;
+        return &D_80136E88;
+    }
+    return freelist_at(D_80136E80, arg0->unk8E);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104460.s")
 
