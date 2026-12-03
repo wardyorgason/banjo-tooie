@@ -25,6 +25,17 @@ extern void ml_vec3f_cross_product(f32*, f32*, f32*);
 extern void ml_vec3f_apply_scale(f32*, f32);
 extern void ml_vec3f_translate_scale(f32*, f32*, f32);
 extern f32 func_80013A7C(f32);
+extern void func_80800034_chbanjocurrent(u32*);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    u8 padC[4];
+} ChBanjocurrentEntry;
 
 void func_80800000_chbanjocurrent()
 {
@@ -52,7 +63,49 @@ void func_80800034_chbanjocurrent(u32* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjocurrent/func_80800050_chbanjocurrent.s")
+#else
+// NONMATCHING: register allocation, instruction order and delay-slot filling
+void func_80800050_chbanjocurrent(u16* arg0, f32* arg1, f32* arg2, s32* arg3)
+{
+    s32 i;
+    s32 x;
+    u8* base;
+    ChBanjocurrentEntry* e;
+    u16* p;
+    f32* v;
+    f32* h;
+    s32* idx;
+
+    x = func_800BEB28(1);
+    if (x == 0) {
+        x = func_800BEB28(0);
+    }
+    base = (u8*)func_800B2840((void*)x) + 0x18;
+    p = arg0;
+    v = arg1;
+    h = arg2;
+    idx = arg3;
+    for (i = 0; i < 3; i++) {
+        e = (ChBanjocurrentEntry*)(base + *p * 16);
+        ml_vec3s_to_vec3f(v, (s16*)e);
+        h[0] = (f32)e->unk8;
+        h[1] = (f32)e->unkA;
+        *idx = i;
+        p++;
+        v += 3;
+        h += 2;
+        idx++;
+    }
+    if (arg2[arg3[2] * 2] <= arg2[arg3[1] * 2]) {
+        func_80800034_chbanjocurrent((u32*)arg3);
+        if (arg2[arg3[2] * 2] <= arg2[arg3[1] * 2]) {
+            func_80800034_chbanjocurrent((u32*)arg3);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjocurrent/func_808001D0_chbanjocurrent.s")
 
