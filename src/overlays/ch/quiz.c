@@ -75,6 +75,7 @@ s32 _gcnewoption_entrypoint_45();
 void _gcnewoption_entrypoint_0();
 void _gcnewoption_entrypoint_1();
 void func_80801170_chquiz();
+s32 func_80800B90_chquiz(s32);
 
 typedef struct {
     s8 unk0;
@@ -186,9 +187,54 @@ void func_808008D4_chquiz(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800944_chquiz.s")
+typedef struct {
+    u8 pad0[0x9C];
+    u8 unk9C[0x1E];
+    u8 unkBA[0x11];
+} ChQuizBits;
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800944_chquiz.s")
+#else
+// NONMATCHING: register choice and the order of the two stack reloads only
+s32 func_80800944_chquiz(Actor *arg0, s32 arg1) {
+    ChQuizBits *mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (func_80800B90_chquiz(arg1)) {
+    case 0:
+        idx = arg1 - 0x1910;
+        return (1 << (idx & 7)) & mem->unk9C[idx >> 3];
+    case 1:
+        idx = arg1 - 0x1A00;
+        return (1 << (idx & 7)) & mem->unkBA[idx >> 3];
+    }
+    return 0;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808009D8_chquiz.s")
+#else
+// NONMATCHING: register choice and stack-reload order only
+void func_808009D8_chquiz(Actor *arg0, s32 arg1) {
+    ChQuizBits *mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (func_80800B90_chquiz(arg1)) {
+    case 0:
+        idx = arg1 - 0x1910;
+        mem->unk9C[idx >> 3] |= 1 << (idx & 7);
+        break;
+    case 1:
+        idx = arg1 - 0x1A00;
+        mem->unkBA[idx >> 3] |= 1 << (idx & 7);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800A70_chquiz.s")
 
