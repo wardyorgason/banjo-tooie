@@ -40,7 +40,7 @@ void func_800FCB9C(s32, s32, s32, f32, s32*);
 void func_800174C0(u8, s32);
 void func_80017244(void);
 void func_80016E7C(void);
-s32 func_800FC3D8(s32, s32, s32, s32);
+s32 func_800FC3D8(s32, s32, s32, f32);
 extern u8 D_80123E40;
 s32 func_800FE7A8(s32);
 void func_800FCB00(s32, s32, s32, s32);
@@ -165,7 +165,39 @@ void func_800FB774(Struct800FB5F8* arg0) {
     func_800172D4(arg0 - D_801357D0, -1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB808.s")
+#else
+// NONMATCHING: only the order of the two address-setup addiu (LO16 of D_801357D0 / D_801359B0) differs
+void func_800FB808(void) {
+    Struct800FB5F8* p;
+    s32 j;
+
+    if (D_80123E40) {
+        func_800FB908();
+    }
+    D_80123E40 = 1;
+    D_801359B4 = 0;
+    D_801359B8 = 1.0f;
+    p = D_801357D0;
+    do {
+        p->unk28 = -1;
+        p->unk20 = 0;
+        p->unk2A = 0;
+        p->unk24 = 0;
+        p->unk4 = 0.0f;
+        p->unk30_4 = 0;
+        p->unk38 = freelist_new(8, 4);
+        func_800FB6E0(p, 0);
+        for (j = 0; j < 5; j++) {
+            p->unk3C[j] = 0;
+        }
+        p++;
+    } while (p < D_801359B0);
+    func_800FE614();
+    func_80017864();
+}
+#endif
 
 void func_800FB908(void) {
     Struct800FB5F8* p;
@@ -282,9 +314,34 @@ void func_800FC348(u32 arg0, u32 arg1, u32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FC3D8.s")
+s32 func_800FC3D8(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+    s32 v;
+    s32 ret;
 
-s32 func_800FC4B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    if (arg3 == 0.0f) {
+        return 0x7FFF;
+    }
+    if (arg2 == -1) {
+        arg2 = func_80017764(arg0);
+    }
+    if (arg1 == arg2) {
+        return 1;
+    }
+    if (arg3 == 0.0f) {
+        ret = arg1 - arg2;
+    } else {
+        v = (s32)((f32)(arg1 - arg2) / (arg3 * 30.0f) + 1.0f);
+        ret = v;
+        if (v < 0) {
+            ret = -v;
+        } else if (v == 0) {
+            ret = 1;
+        }
+    }
+    return ret;
+}
+
+s32 func_800FC4B0(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
     Struct800FB5F8* p;
 
     if (arg1 == -1) {
