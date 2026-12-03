@@ -24,6 +24,10 @@ void func_800B7F14(GraphicsBuffers*);
 void func_800B811C(GraphicsBuffers*);
 void func_800B8F88(GraphicsBuffers*, s32, char*);
 s32 _subaddiefade_entrypoint_0(Actor*);
+u32* _gldbstring_entrypoint_0(u32*, u32);
+char* _gldbstring_entrypoint_1(u32*, s16);
+void _gldbstring_entrypoint_2(s32);
+void string_copy(char*, char*);
 
 void func_80800000_chintrochar(Actor*);
 void func_808000FC_chintrochar(Actor*);
@@ -119,7 +123,28 @@ void func_808002FC_chintrochar(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800398_chintrochar.s")
+void func_80800398_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    u32* text;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    text = _gldbstring_entrypoint_0(NULL, 0x186C);
+    v = ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x32;
+    switch (v) {
+    case 0xC:
+        string_copy((char*)mem, _gldbstring_entrypoint_1(text, 0));
+        string_copy((char*)(mem + 0x40), _gldbstring_entrypoint_1(text, 1));
+        break;
+    case 3:
+        string_copy((char*)mem, _gldbstring_entrypoint_1(text, 2));
+        string_copy((char*)(mem + 0x40), _gldbstring_entrypoint_1(text, 4));
+        string_copy((char*)(mem + 0x80), _gldbstring_entrypoint_1(text, 5));
+        break;
+    }
+    _gldbstring_entrypoint_2(0x186C);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800484_chintrochar.s")
