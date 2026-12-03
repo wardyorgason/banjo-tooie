@@ -102,7 +102,23 @@ void func_80800368_chclinker(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808003A8_chclinker.s")
+void func_808003A8_chclinker(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    ml_vec3f_copy(sp3C, arg0->position);
+    ml_translateAngleDist(sp3C, arg0->rotation[1], 100.0f);
+    ml_vec3f_copy(sp30, arg0->position);
+    ml_translateAngleDist(sp30, arg0->rotation[1], -200.0f);
+    if (func_800BEF00(sp3C, sp30, sp24, arg0->unk14)) {
+        ml_vec3f_copy(arg0->position, sp30);
+        ml_translateAngleDist(arg0->position, arg0->rotation[1], 5.0f);
+        func_80103014(arg0);
+        _subaddiezone_entrypoint_0(arg0);
+    }
+}
 
 extern ActorData D_808014D4_chclinker;
 ActorData* chclinker_entrypoint_0()
