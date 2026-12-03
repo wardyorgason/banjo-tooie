@@ -119,7 +119,15 @@ void func_800C01A8(s16 arg0, s32 arg1) {
     _gcdialogcamera_entrypoint_10(&D_801288B0, arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C01D8.s")
+#else
+// NONMATCHING: only the sw ra,20(sp) scheduling (before vs after lui a0)
+void _gcdialogexec_entrypoint_5();
+void func_800C01D8(s32 arg0, s32 arg1) {
+    _gcdialogexec_entrypoint_5(&D_801288B0, arg0, arg1);
+}
+#endif
 
 Unk80132ED0 *func_800C0208(void) {
     if (D_801288B0_A->unk168 == NULL) {
@@ -225,7 +233,10 @@ void func_800C0850(void) {
     _gcdialogexec_entrypoint_6(&D_801288B0, 6);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0890.s")
+void _gcdialogexec_entrypoint_9(s32*, s32, s32);
+void func_800C0890(s32 arg0, s32 arg1) {
+    _gcdialogexec_entrypoint_9(&D_801288B0, arg0, arg1);
+}
 
 void func_800C08C0(void) {
     if (D_80128AF0 != 0) {
