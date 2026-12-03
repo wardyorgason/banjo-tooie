@@ -1127,7 +1127,34 @@ void func_80803D00_chgameselect(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803D60_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803DCC_chgameselect.s")
+#else
+// NONMATCHING: result comes back in v1 with an extra move v0,v1
+s32 _gcfrontend_entrypoint_1(s32);
+s32 _gcfrontend_entrypoint_2(void);
+
+s32 func_80803DCC_chgameselect(s32 arg0)
+{
+    s32 ret;
+
+    switch (arg0) {
+    case 5:
+        if (_gcfrontend_entrypoint_1(3) != 0) {
+            return 1;
+        }
+        ret = 0;
+        return ret;
+    case 7:
+        if (_gcfrontend_entrypoint_2() != 0) {
+            return 1;
+        }
+        ret = 0;
+        return ret;
+    }
+    return 0;
+}
+#endif
 
 s32 func_80803E40_chgameselect(void)
 {
