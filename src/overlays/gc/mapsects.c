@@ -27,6 +27,38 @@ void gcmapsects_entrypoint_14(s32);
 s32 gcmapsects_entrypoint_24(void *);
 void func_80800C54_gcmapsects(u8 *);
 
+void func_80801640_gcmapsects(u8 *);
+void _dbtex_entrypoint_1(void *);
+void func_800BFF4C(void);
+void func_800BFF28(void);
+void func_800BF4DC(s32, s32);
+s32 func_800D6B0C(s32);
+void func_800D62E4();
+u32 character_getActiveIndex(void);
+void func_800F4CC0(s32);
+void func_800F4CEC(s32, u32);
+int position_isWithinRangeOf(f32 *, f32, f32 *);
+int func_800EFED0(f32 *, f32 *, f32 *);
+void heap_free(void *);
+
+typedef struct {
+    u8 pad0[0xC];
+    f32 unkC[3];
+    u8 pad18[0xC];
+    f32 unk18[3];
+    u8 pad24[0xC];
+    f32 unk30;
+    f32 unk34;
+    u8 unk38[4];
+    u8 pad3C[4];
+    u16 unk40;
+    u8 pad42[2];
+    u8 *unk44;
+    u8 *unk48;
+    u32 unk4C;
+    u8 pad50[8];
+} MapsectsSectFull;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800250_gcmapsects.s")
@@ -160,7 +192,18 @@ void gcmapsects_entrypoint_14(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_16.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_17.s")
+void gcmapsects_entrypoint_17(u8 *arg0) {
+    func_80801640_gcmapsects(arg0);
+    if (arg0[0x7A] != arg0[0x7B]) {
+        if (arg0[0x7B] != 0) {
+            func_800BFF4C();
+        } else {
+            func_800BFF28();
+        }
+        arg0[0x7A] = arg0[0x7B];
+    }
+    func_800BF4DC(1, arg0[0x7E]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_18.s")
 
