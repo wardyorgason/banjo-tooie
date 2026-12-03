@@ -1,8 +1,20 @@
 #include "ch/aliendad.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddieaudioloop.h"
+#include "core2/1EDCA30.h"
+#include "su/baddiedialog.h"
+#include "ca/pod.h"
+#include "core2/1ED8C80.h"
 
 extern ActorData D_80802674_chaliendad;
 extern ActorData D_808026BC_chaliendad;
 extern ActorData D_80802704_chaliendad;
+extern s32 D_8080281C_chaliendad;
+extern s32 D_80802834_chaliendad;
+extern s32 D_80802824_chaliendad;
+extern s32 D_808025C0_chaliendad;
+
+void func_80801E80_chaliendad(Actor*);
 
 ActorData* chaliendad_entrypoint_0(void) {
     return &D_80802674_chaliendad;
@@ -19,7 +31,15 @@ ActorData* chaliendad_entrypoint_2(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808000AC_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808008C8_chaliendad.s")
+void func_808008C8_chaliendad(Actor* arg0)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[0x38] = _subaddieaudioloop_entrypoint_3(mem[0x38]);
+    mem[0x39] = _subaddieaudioloop_entrypoint_3(mem[0x39]);
+    func_80801E80_chaliendad(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800918_chaliendad.s")
 
@@ -29,7 +49,13 @@ ActorData* chaliendad_entrypoint_2(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801110_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801220_chaliendad.s")
+void func_80801220_chaliendad(Actor* arg0, s32 arg1, s32* arg2)
+{
+    if (arg1 == 0x12A0)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080281C_chaliendad);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801254_chaliendad.s")
 
@@ -43,11 +69,21 @@ ActorData* chaliendad_entrypoint_2(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801868_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801B9C_chaliendad.s")
+void func_80801B9C_chaliendad(Actor* arg0)
+{
+    _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_80802824_chaliendad, (s32)&D_808025C0_chaliendad, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801BD4_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C60_chaliendad.s")
+void func_80801C60_chaliendad(Actor* arg0)
+{
+    if (arg0->actorData[1] != 0)
+    {
+        _capod_entrypoint_3(0);
+        arg0->actorData[1] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801C9C_chaliendad.s")
 
@@ -74,10 +110,19 @@ void func_80801E80_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802218_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802284_chaliendad.s")
+void func_80802284_chaliendad(Actor* arg0)
+{
+    f32 sp1C[3];
+
+    func_80103DFC(arg0, sp1C);
+    _subaddieaudioloop_entrypoint_4(arg0, sp1C, (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 != 1, &D_80802834_chaliendad);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808022CC_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802330_chaliendad.s")
+void func_80802330_chaliendad(Actor* arg0)
+{
+    arg0->unk58 = 0.85f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802340_chaliendad.s")
