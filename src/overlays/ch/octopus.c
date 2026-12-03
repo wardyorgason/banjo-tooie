@@ -3,6 +3,13 @@
 #include "su/expression.h"
 #include "core2/1EDC7B0.h"
 #include "su/baddiesect.h"
+#include "core2/1ECA640.h"
+#include "core2/1EDAEA0.h"
+#include "core2/1EB5E70.h"
+
+extern s32 D_80800950_choctopus[];
+extern s32 D_80800980_choctopus[];
+void func_800F3214(f32*, f32*, f32*, f32);
 
 void func_808007E4_choctopus();
 
@@ -24,7 +31,36 @@ void func_80800210_choctopus()
     func_808007E4_choctopus();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800230_choctopus.s")
+#else
+// NONMATCHING: register allocation and one stack slot (sp+44 vs sp+48)
+void func_80800230_choctopus(Actor* arg0, s32 arg1)
+{
+    s32 idx;
+    s32 val;
+    s32 sp30[3];
+
+    func_801015D0(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        val = ml_map_f(arg0->unk58, 0.0f, 1.25f, 255.0f, 0.0f);
+        break;
+    case 3:
+        val = 0xFF;
+        break;
+    case 4:
+        val = ml_map_f(arg0->unk58, 0.0f, 3.75f, 0, 255.0f);
+        break;
+    default:
+        val = 0;
+        break;
+    }
+    idx = arg0->unk74_7;
+    func_800F3214((f32*)sp30, (f32*)((u8*)D_80800950_choctopus + idx * 12 - 600), (f32*)D_80800980_choctopus, val / 255.0f);
+    func_800DF5D8(sp30[0], sp30[1], sp30[2], 0xFF);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800348_choctopus.s")
 
