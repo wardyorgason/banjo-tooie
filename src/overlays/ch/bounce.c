@@ -5,9 +5,22 @@
 void chbounce_entrypoint_1(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_2.s")
+typedef struct {
+    u8 pad[0x1C];
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+} chbounce_local;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_3.s")
+extern chbounce_local D_8012716C;
+
+void chbounce_entrypoint_2(f32 arg0) {
+    D_8012716C.unk1C = arg0;
+}
+
+void chbounce_entrypoint_3(f32 arg0) {
+    D_8012716C.unk24 = arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_4.s")
 
