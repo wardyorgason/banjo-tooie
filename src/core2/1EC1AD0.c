@@ -2,12 +2,45 @@
 #include "core2/1E80A70.h"
 #include "core2/1EC8070.h"
 #include "freelist.h"
+#include "core2/1ECB9F0.h"
 
 extern FreeList* D_8012D600;
 
 void func_800E8918(u8, s32, s32, s32);
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} D_801234C0Elem;
+
+extern D_801234C0Elem D_801234C0[];
+extern u16 func_8001A0C0(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E81E0.s")
+#else
+// NONMATCHING: register choice for the shift/add pair (a1/a2 vs t3/t4) and one float load reordered
+f32 func_800E81E0(s32 arg0, s32 arg1, f32 arg2, f32 arg3) {
+    s32 v;
+    s32 sh;
+    s32 q;
+    f32 d;
+    f32 a;
+    f32 ret;
+
+    v = func_8001A0C0(arg0, arg1);
+    sh = ((v >> 2) & 0x7FF) << D_801234C0[(v >> 13) & 7].unk0;
+    q = (D_801234C0[(v >> 13) & 7].unk4 + sh) / 256;
+    a = (f32)(q - 0x1FF) / 511.0f;
+    d = a - arg2;
+    if (mlAbsF(d) < 9.999999975e-07f) {
+        ret = 0.0f;
+    } else {
+        ret = arg3 / d;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E829C.s")
 
