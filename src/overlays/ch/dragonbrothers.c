@@ -1,4 +1,22 @@
 #include "common.h"
+#include "su/baddiedraw25d.h"
+#include "su/baddieaudioquick.h"
+
+void func_800E24D8(s32);
+void func_800DF744(s32, s32);
+void func_80101870(Actor*, void*);
+s32 func_80090248();
+s32 func_8008FA2C(s32, s32);
+f32 func_800F1DCC(f32, f32);
+void func_80801A4C_chdragonbrothers(Actor*, f32);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_800F5EF8(s32);
+s32 _ncpod_entrypoint_17(s32, s32);
+void func_808008C8_chdragonbrothers(Actor*);
+extern f32 D_80805A50_chdragonbrothers[];
+extern s32 D_80805488_chdragonbrothers[];
+void func_808012B4_chdragonbrothers(Actor*, s32);
+void func_80101FDC(Actor*, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
 
@@ -10,7 +28,17 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808003F8_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800438_chdragonbrothers.s")
+s32 func_80800438_chdragonbrothers(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (!arg0->unk74_29) {
+        return 0;
+    }
+    _ncpod_entrypoint_17(func_800F5EF8(*(s32*)(p + 0x20)), 0);
+    *(u8*)((u8*)arg0 + 0x74) &= ~0x20;
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808004A4_chdragonbrothers.s")
 
@@ -26,7 +54,19 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800A80_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800B34_chdragonbrothers.s")
+void func_80800B34_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (p[0x5F] != 0) {
+        s32 v = func_800F5EF8(*(s32*)(p + 0x20));
+        _ncpod_entrypoint_17(v, 0);
+        p[0x5F] = 0;
+        if (arg1 != 0) {
+            func_808008C8_chdragonbrothers(arg0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800B9C_chdragonbrothers.s")
 
@@ -44,7 +84,18 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080183C_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808018BC_chdragonbrothers.s")
+void func_808018BC_chdragonbrothers(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    *(s32*)(p + 0x14) = 0;
+    if (arg0->unk64_19) {
+        arg0->unk79_4 = 4;
+    } else {
+        arg0->unk79_4 = 2;
+    }
+    func_808012B4_chdragonbrothers(arg0, 0xE);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801924_chdragonbrothers.s")
 
@@ -52,11 +103,23 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801C44_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801CEC_chdragonbrothers.s")
+void func_80801CEC_chdragonbrothers(Actor* arg0)
+{
+    func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(arg0->unk54, arg0->rotation[1]));
+    func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(arg0->unk54, arg0->rotation[1]));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801D40_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802534_chdragonbrothers.s")
+#else
+// NONMATCHING: register choice and one trailing move v0
+s32 func_80802534_chdragonbrothers(s32 arg0)
+{
+    return func_80090248() != 0 && func_8008FA2C(-1, 0) != 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802574_chdragonbrothers.s")
 
@@ -80,7 +143,11 @@ void func_808036E4_chdragonbrothers(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803DC4_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803EFC_chdragonbrothers.s")
+void func_80803EFC_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, arg0->unk64_20);
+    func_80101870(arg0, arg1);
+}
 
 extern ActorData D_8080574C_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_1()
@@ -94,7 +161,11 @@ void func_808040A0_chdragonbrothers(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808040A8_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804318_chdragonbrothers.s")
+void func_80804318_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    func_800DF744(1, 1);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804350_chdragonbrothers.s")
 
@@ -118,9 +189,19 @@ void func_808048A4_chdragonbrothers(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804AA4_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804C6C_chdragonbrothers.s")
+s32 func_80804C6C_chdragonbrothers(s32 arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 != 0xF) {
+        return 0;
+    }
+    return 1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804C90_chdragonbrothers.s")
+void func_80804C90_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    func_800E24D8(1);
+    _subaddiedraw25d_entrypoint_2(arg0, arg1);
+}
 
 extern ActorData D_80805A08_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_3()
@@ -132,7 +213,25 @@ ActorData* chdragonbrothers_entrypoint_3()
 void func_80804DB0_chdragonbrothers(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804DB8_chdragonbrothers.s")
+#else
+// NONMATCHING: address materialisation order around the jump-table chain
+void func_80804DB8_chdragonbrothers(Actor* arg0, u32 arg1)
+{
+    s32 state = arg0->unk70_10;
+
+    switch (state) {
+        case 1:
+            break;
+        case 2:
+        case 4:
+            _subaddieaudioquick_entrypoint_2(arg0, D_80805A50_chdragonbrothers, &D_80805488_chdragonbrothers);
+            break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804E1C_chdragonbrothers.s")
 
