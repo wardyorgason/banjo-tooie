@@ -48,4 +48,8 @@ void func_8080003C_chfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800538_chfreezy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_808006C0_chfreezy.s")
+void func_808006C0_chfreezy(Actor* arg0)
+{
+    _sufreezy_entrypoint_2(arg0);
+    actor_mark_delete(arg0);
+}
