@@ -50,7 +50,9 @@ s32 func_808000B4_suspline(void *arg0, s32 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_1.s")
+s32 suspline_entrypoint_1(void *arg0) {
+    return 0.99f <= *(f32 *)((u8 *)arg0 + 0x58);
+}
 
 s32 suspline_entrypoint_2(void *arg0, f32 arg1) {
     if (*(f32 *)((u8 *)arg0 + 0x5C) <= arg1 && arg1 < *(f32 *)((u8 *)arg0 + 0x58)) {
