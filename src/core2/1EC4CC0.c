@@ -60,7 +60,45 @@ extern s32 D_8013546C;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB3D0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB51C.s")
+typedef struct {
+	Unk80132ED0* unk0;
+	s32 unk4;
+	s32 unk8;
+} UnkEB51C_Item;
+
+typedef struct {
+	UnkEB51C_Item* unk0;
+	s32 unk4;
+} UnkEB51C;
+
+void func_800EC7D4(Unk80132ED0*, GraphicsBuffers*);
+void _gspropprop_entrypoint_3(UnkEB51C_Item*, GraphicsBuffers*);
+
+void func_800EB51C(s32 arg0, GraphicsBuffers* arg1)
+{
+	UnkEB51C* p;
+	UnkEB51C* end;
+	UnkEB51C* begin;
+	s32 pad;
+
+	p = (UnkEB51C*)D_80132E80[arg0];
+	if (p == NULL) {
+		return;
+	}
+	begin = vector_begin((Vector*)p);
+	end = vector_end((Vector*)p);
+	if (end == begin) {
+		return;
+	}
+	D_80132E9C = arg0;
+	for (p = begin; p < end; p++) {
+		if (p->unk0->unk8 & 1) {
+			func_800EC7D4(p->unk0->unk0, arg1);
+		} else {
+			_gspropprop_entrypoint_3(p->unk0, arg1);
+		}
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB5E0.s")
 
