@@ -18,18 +18,43 @@ typedef struct BaInvisibleBase {
     BaInvisibleBlock blk[2];
 } BaInvisibleBase;
 
+typedef struct BaInvisibleEntry {
+    u8 unk0;
+    u8 pad1[3];
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    u8 unk1C;
+    u8 pad1D[3];
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+} BaInvisibleEntry; /* 0x30 */
+
 typedef struct BaInvisiblePlayerState {
     u8 pad0[0xA8];
     BaInvisibleBase* unkA8;
 } BaInvisiblePlayerState;
 
 void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2);
+f32 func_800F214C(f32 arg0, f32 arg1);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_80800000_bainvisible.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_808001BC_bainvisible.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_808003AC_bainvisible.s")
+s32 func_808003AC_bainvisible(BaInvisibleEntry* arg0)
+{
+    f32 temp;
+
+    temp = arg0->unk8 - arg0->unkC;
+    arg0->unkC += temp * 0.25f;
+    return func_800F214C(temp, 0.01f) == 0.0f;
+}
 
 s32 bainvisible_entrypoint_0() 
 {
