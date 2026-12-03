@@ -47,7 +47,13 @@ void gcboundDll_entrypoint_0(BoundDll *arg0)
     arg0->unkE0 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_1.s")
+void gcboundDll_entrypoint_1(BoundDll *arg0)
+{
+    arg0->unk4 = (s32)heap_alloc(0);
+    arg0->unkC = (s32)heap_alloc(0);
+    arg0->unk14 = (s32)heap_alloc(0);
+    arg0->unkE0 = (s32)func_800B42FC(0x18, 0xA);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808000AC_gcboundDll.s")
 
