@@ -1316,7 +1316,20 @@ s32 func_80803E40_chgameselect(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803E94_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803F90_chgameselect.s")
+void func_80803F90_chgameselect(char* arg0, s32 arg1, GameSelectPair* arg2)
+{
+    s32 i;
+    u32* text;
+
+    string_setNull(arg0);
+    for (i = 0; i < arg1; i++) {
+        text = _gldbstring_entrypoint_0(0, arg2[i].unk0);
+        if (text != 0) {
+            string_concat(arg0, _gldbstring_entrypoint_1(text, arg2[i].unk2));
+        }
+        _gldbstring_entrypoint_2(arg2[i].unk0);
+    }
+}
 
 extern u32 D_808083C8_chgameselect;
 
