@@ -1,28 +1,240 @@
 #include "common.h"
 
 extern ActorData D_80800B20_chflamer;
+
+/* ---- prototypes needed by this unit ---- */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_800BF8E4();
+void _subaddielink_entrypoint_3(s32*);
+s32 _subaddielink_entrypoint_4(s32*);
+void _subaddielink_entrypoint_0(s32*);
+void _subaddielink_entrypoint_1(s32*, s32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32*);
+void func_800C8E84(s32, u32*);
+void func_800C8E54(s32, f32, f32);
+s32 event_sendToActor(Actor*, s32, s32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+int rand_percentChance(f32);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_add(f32*, f32*);
+void ml_vec3f_subtract(f32*, f32*);
+void ml_vec3s_to_vec3f(f32*, s16*);
+void ml_vec3f_to_vec3s(s16*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 ml_min_i(s32, s32);
+s32 _subaddievolume_entrypoint_0(Actor*, f32*, s32, s32, s32*);
+void _subaddieaudioloop_entrypoint_5(Actor*, s32, s32, s32, s32*);
+f32 func_80103F38(Actor*, f32*);
+s32 func_800E3E8C(s32, f32);
+void func_800F2F60(s32*, s32*, f32);
+void* asset_load(s32);
+void func_800E2588(u32);
+void func_800E2594(u32, void*);
+void func_800E2720(s32, s32, s32, s16*, f32*, s32);
+void func_800E2A14(s32);
+Actor* func_80106790(Unk80132ED0*);
+Actor* func_801084B0(s32, Actor**);
+void _chbaddiesetup_entrypoint_2(s32*, Unk80132ED0*, s32);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+extern s32 D_80800B68_chflamer;
+extern s32 D_80800B7C_chflamer[];
+void func_808008C0_chflamer(Actor*, f32*);
+
+/* ---- flamer additional memory ---- */
+typedef struct {
+    /* 0x00 */ s32 unk0;   /* light handle */
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 pos[3];
+    /* 0x0E */ u8 padE[6];
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 pad15;
+    /* 0x16 */ s16 count;
+    /* 0x18 */ s16 limit;
+    /* 0x1A */ u8 pad1A[2];
+    /* 0x1C */ u8 pad1C[0x1AC - 0x1C];
+    /* 0x1AC */ s32 unk1AC;
+    /* 0x1B0 */ f32 unk1B0;
+    /* 0x1B4 */ s32 unk1B4[8];
+} ChFlamerMem;
+
 ActorData* chflamer_entrypoint_0()
 {
     return &D_80800B20_chflamer;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_8080000C_chflamer.s")
+void func_8080000C_chflamer(Actor* arg0)
+{
+    ChFlamerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->count = 0;
+    mem->limit = 0;
+    mem->unk1AC = 0;
+    if (func_800BF8E4() > 0) {
+        mem->unk4 = 0x190;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800050_chflamer.s")
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 pos[3];
+    /* 0x0E */ u8 padE[2];
+    /* 0x10 */ f32 unk10;
+} ChFlamerParticle;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800434_chflamer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800594_chflamer.s")
+#else
+// NONMATCHING: result in v1 not v0, plain branch instead of branch-likely
+s32 func_80800594_chflamer(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChFlamerMem* mem;
+    s32 ret;
 
+    if (arg1 == 0x95) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        _subaddielink_entrypoint_3((s32*)((u8*)mem + 0x1B4));
+        if (func_800BF8E4() > 0) {
+            mem->unk0 = func_800C8A98();
+            mem->unk14 = 0;
+        }
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/chflamer_entrypoint_1.s")
+#else
+// NONMATCHING: flag byte kept in v1 instead of v0
+void _chflamer_entrypoint_2(s32);
 
+void chflamer_entrypoint_1(Actor* arg0, Actor* arg1)
+{
+    u8 flag;
+
+    if (arg0->unk64_17) {
+        return;
+    }
+    flag = *(u8*)((u8*)arg0 + 0x74);
+    if (flag & 1) {
+        return;
+    }
+    if (arg1 != NULL && (*(u16*)((u8*)arg1 + 0x18) & 1)) {
+        func_8010114C((Unk80132ED0*)arg1, 0x92, 0);
+        flag = *(u8*)((u8*)arg0 + 0x74);
+    }
+    *(u8*)((u8*)arg0 + 0x74) = flag | 1;
+    event_sendToActor(arg0, 0x2B, 1);
+    _chbaddiesetup_entrypoint_2(&_chflamer_entrypoint_2, arg0->unk0, 0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/chflamer_entrypoint_2.s")
+#else
+// NONMATCHING: stack slots/register choice/scheduling in the spawn block
+void chflamer_entrypoint_2(Unk80132ED0* arg0, s32 arg1)
+{
+    Actor* actor;
+    Actor* spawn;
+    void* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800738_chflamer.s")
+    actor = func_80106790(arg0);
+    if (actor->unk64_17) {
+        return;
+    }
+    spawn = func_801084B0(0x3A2, &actor);
+    if (spawn != NULL) {
+        mem = actor_getAdditionalMem(spawn, 0);
+        _subaddielink_entrypoint_1((s32*)((u8*)mem + 0x1B4), (s32)arg0);
+        *(f32*)((u8*)mem + 0x58) = rand_fBounded(4.0f, 6.0f);
+        *(u8*)((u8*)mem + 0x72) = (*(u8*)((u8*)mem + 0x72) & 0xFF03) | 4;
+    }
+}
+#endif
 
+void func_80800738_chflamer(Actor* arg0)
+{
+    ChFlamerMem* mem;
+    Actor* link;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    link = (Actor*)_subaddielink_entrypoint_4((s32*)((u8*)mem + 0x1B4));
+    if (link != NULL) {
+        *(u8*)((u8*)link + 0x74) &= 0xFFFE;
+        event_sendToActor(link, 0x2B, 0);
+    }
+    _subaddielink_entrypoint_0((s32*)((u8*)mem + 0x1B4));
+    *(u8*)((u8*)arg0 + 0x72) = (*(u8*)((u8*)arg0 + 0x72) & 0xFF03) | 0xC;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808007A8_chflamer.s")
+#else
+// NONMATCHING: local buffer sits at sp+0x64, original has it at sp+0x68 (one more 4-byte local below it)
+s32 func_808007A8_chflamer(Actor* arg0, Actor* arg1)
+{
+    ChFlamerMem* mem;
+    f32 sp68[0x14][3];
+    s32 count;
+    s32 i;
+    s32 n;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808008C0_chflamer.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    if (mem->count >= mem->limit) {
+        return 1;
+    }
+    while (mem->count < mem->limit) {
+        n = _subaddievolume_entrypoint_0(arg1, sp68[0], 2, ml_min_i(0x14, mem->limit - mem->count), &mem->unk1AC);
+        if (n >= 0) {
+            count++;
+        }
+        if (n <= 0) {
+            break;
+        }
+        for (i = 0; i < n; i++) {
+            func_808008C0_chflamer(arg0, sp68[i]);
+        }
+    }
+    return count;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_8080098C_chflamer.s")
+void func_808008C0_chflamer(Actor* arg0, f32* arg1)
+{
+    ChFlamerMem* mem;
+    ChFlamerParticle* p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->count < mem->limit) {
+        p = (ChFlamerParticle*)((u8*)mem + 0x1C) + mem->count;
+        p->unk0 = 0.0f;
+        p->unk4 = rand_iBounded(0x1E, 0x28);
+        p->unk10 = rand_fBounded(0.8f, 1.2f);
+        p->unk6 = rand_percentChance(0.5f);
+        ml_vec3f_subtract(arg1, arg0->position);
+        ml_vec3f_to_vec3s(p->pos, arg1);
+        mem->count++;
+    }
+}
+
+void func_8080098C_chflamer(Actor* arg0)
+{
+    _subaddieaudioloop_entrypoint_5(arg0, (s32)(arg0->position), 1, -1, &D_80800B68_chflamer);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_808009C0_chflamer.s")
