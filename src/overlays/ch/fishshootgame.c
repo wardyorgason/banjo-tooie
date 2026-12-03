@@ -56,7 +56,10 @@ void func_808002E8_chfishshootgame(Actor *arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800A90_chfishshootgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800AF0_chfishshootgame.s")
+void func_80800AF0_chfishshootgame(Actor *arg0)
+{
+    arg0->unk3C = func_80108528(0x1D0, arg0->position, 0, &arg0)->unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800B30_chfishshootgame.s")
 
