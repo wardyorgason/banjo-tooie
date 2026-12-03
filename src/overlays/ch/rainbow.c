@@ -34,6 +34,7 @@ void func_8080063C_chrainbow(Actor*, f32, s32);
 
 extern s32 D_80800FD0_chrainbow[];
 extern Vec3f D_80801004_chrainbow;
+extern void func_800B99CC(void*, s32, Vec3f*);
 
 void func_80800000_chrainbow(Actor* arg0)
 {
@@ -152,7 +153,20 @@ void chrainbow_entrypoint_0(Actor* arg0, RainbowCol* src, RainbowCol* dst, s32 c
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800D88_chrainbow.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800EB4_chrainbow.s")
+void func_80800EB4_chrainbow(Actor* arg0, void* arg1)
+{
+    Vec3f v;
+    u32 state;
+
+    func_80101870(arg0, arg1);
+    state = *(u16*)((u8*)arg0 + 0x72);
+    state >>= 10;
+    if (state == 1 || state == 0xD)
+        return;
+
+    v = D_80801004_chrainbow;
+    func_800B99CC(arg1, (s32)ml_mapNormal_f(*(f32*)&arg0->actorData[7], 0.0f, 100.0f), &v);
+}
 
 extern ActorData D_80801010_chrainbow;
 ActorData* chrainbow_entrypoint_1()
