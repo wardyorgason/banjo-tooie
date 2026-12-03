@@ -138,7 +138,17 @@ void gcnewoption_entrypoint_31(OptionState* arg0, s32 arg1, s16 arg2) {
 	*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2) = arg2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_32.s")
+#else
+// NONMATCHING: the original spills $a1 and sign-extends before saving $ra; ours saves $ra first
+void _gczoombox_entrypoint_37(s32);
+
+void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
+	*(s16*)((u8*)arg0 + 0x236) = arg1;
+	_gczoombox_entrypoint_37(*(s32*)((u8*)arg0 + 0x20));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_33.s")
 
