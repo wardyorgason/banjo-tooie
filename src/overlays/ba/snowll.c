@@ -1,5 +1,23 @@
 #include "ba/snowll.h"
 
+/* snowball-specific state, reached through PlayerState offset 0x110 (padding in playerstate.h) */
+typedef struct ba_snowball_s {
+    u8 pad0[0x8];
+    f32 unk8;
+    f32 unkC;
+    u8 pad10[0xC];
+    f32 unk1C;
+    u8 pad20[0xC];
+    u8 unk2C;
+} BaSnowball;
+
+typedef struct ba_snowball_player_s {
+    u8 pad0[0x110];
+    BaSnowball* unk110;
+} BaSnowballPlayer;
+
+extern f32 D_80801020_basnowball[];
+
 s32 basnowball_entrypoint_0() 
 {
     return 0x30;
@@ -7,7 +25,10 @@ s32 basnowball_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800008_basnowball.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800084_basnowball.s")
+f32 func_80800084_basnowball(s32 arg0)
+{
+    return D_80801020_basnowball[arg0];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_80800098_basnowball.s")
 
@@ -23,19 +44,31 @@ s32 basnowball_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_3.s")
+f32 basnowball_entrypoint_3(PlayerState* arg0)
+{
+    return ((BaSnowballPlayer*)arg0)->unk110->unk8;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_4.s")
+f32 basnowball_entrypoint_4(PlayerState* arg0)
+{
+    return ((BaSnowballPlayer*)arg0)->unk110->unk1C;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_5.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_6.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_7.s")
+void basnowball_entrypoint_7(PlayerState* arg0)
+{
+    ((BaSnowballPlayer*)arg0)->unk110->unk2C = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_9.s")
+void basnowball_entrypoint_9(PlayerState* arg0, f32 arg1)
+{
+    ((BaSnowballPlayer*)arg0)->unk110->unkC = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_10.s")
 
