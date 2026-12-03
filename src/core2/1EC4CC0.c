@@ -1,6 +1,7 @@
 #ifndef __CORE2_1EC4CC0_H__
 #define __CORE2_1EC4CC0_H__
 
+#define func_800D62E4 func_800D62E4_hdr
 #include "common.h"
 #include "ba/playerstate.h"
 #include "core1/1E2B200.h"
@@ -16,6 +17,7 @@
 #include "core2/1EE4020.h"
 #include "memory.h"
 #include "vector.h"
+#undef func_800D62E4
 
 s32 func_800EB854();
 void func_800EBB5C();
@@ -462,7 +464,33 @@ f32 func_800EC48C(Unk80132ED0* arg0)
 	return r;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC504.s")
+s32 func_800D73CC(s32);
+void func_800D62E4(s32, void*);
+void func_800B237C(s32, f32*, f32*);
+
+f32 func_800EC504(Unk80132ED0* arg0)
+{
+	f32 sp3C;
+	f32 sp30[3];
+	void* asset;
+	s32 sp28;
+
+	if ((arg0->unk14 == 0) || (arg0->unk14 == 0xFFFF)) {
+		return 1.0f;
+	}
+	sp28 = func_800D73CC(arg0->unk14);
+	asset = asset_load(arg0->unk14);
+	if (asset == NULL) {
+		return 1.0f;
+	}
+	func_800D62E4(arg0->unk14, asset);
+	func_800B237C(func_800B2840(asset), sp30, &sp3C);
+	ml_vec3f_to_vec3s(&arg0->unk1E, sp30);
+	if (sp28 == 0) {
+		func_800D6CEC(arg0->unk14);
+	}
+	return sp3C;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC5C0.s")
 
