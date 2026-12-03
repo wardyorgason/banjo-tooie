@@ -1282,7 +1282,17 @@ void func_80804FB4_bsfirstp(PlayerState* self)
 {
     func_80807C8C_bsfirstp(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804FD4_bsfirstp.s")
+void func_80804FD4_bsfirstp(PlayerState* self)
+{
+    func_80807D48_bsfirstp(self);
+    if (baanim_isAt(self, 0.3f) != 0) {
+        func_8009DBF0(self, 0x45A5, 1.0f);
+    }
+    if (baanim_isStopped(self) != 0) {
+        player_setTransformation(self, 1);
+        bs_setState(self, 1);
+    }
+}
 
 s32 bsfirstp_entrypoint_22(s32 arg0)
 {
