@@ -37,6 +37,11 @@ void func_80800150_chcheatomenu(Actor *arg0, void *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800720_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_808007B8_chcheatomenu.s")
+void func_808007B8_chcheatomenu(Actor *arg0) {
+    if (arg0->unk6C_0) {
+        _capod_entrypoint_3(0);
+        arg0->unk6C_0 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800800_chcheatomenu.s")
