@@ -492,7 +492,27 @@ void func_80801BDC_bsfirstp(PlayerState* self)
     *(s32*)((u8*)temp + 0xA8) = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801C18_bsfirstp.s")
+#else
+// NONMATCHING: register numbers only (t6/t8 vs v1/t6); same instructions otherwise
+void func_80801C18_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    s32 v = *(s32*)((u8*)temp + 0xA8);
+
+    if (v != 0) {
+        if (v != 2) {
+            _baeggcursor_entrypoint_7(self, 1);
+            v = *(s32*)((u8*)temp + 0xA8);
+            *(s32*)((u8*)temp + 0xA4) = *(s32*)((u8*)temp + 0xA0);
+            *(s32*)((u8*)temp + 0xA8) = 2;
+            *(s32*)((u8*)temp + 0xA0) = 0;
+            *(s32*)((u8*)temp + 0xAC) = v;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801C74_bsfirstp.s")
 
