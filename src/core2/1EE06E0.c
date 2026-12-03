@@ -213,7 +213,20 @@ void func_80107448(Actor *arg0, f32 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_8010754C.s")
+#else
+// NONMATCHING: register numbers and one hoisted load (see notes/attempts)
+void func_8010754C(Actor *arg0, void *arg1) {
+    ml_vec3s_to_vec3f(arg0->position, (s16 *)((u8 *)arg1 + 4));
+    *(u16 *)((u8 *)arg0 + 0x72) = (u16)(((((*(u32 *)((u8 *)arg1 + 0xD) << 4) >> 20) << 4) & 0x3F0)
+        | (*(u16 *)((u8 *)arg0 + 0x72) & 0xFC0F));
+    *(u8 *)((u8 *)arg0 + 0x70) = (u8)(((*(u32 *)((u8 *)arg1 + 0xC) >> 20) << 1)
+        | (*(u8 *)((u8 *)arg0 + 0x70) & 0xFF01));
+    arg0->rotation[1] = (f32)*(s16 *)((u8 *)arg1 + 0x12);
+    func_80103014(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801075E4.s")
 
