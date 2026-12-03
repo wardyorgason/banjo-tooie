@@ -182,7 +182,85 @@ void func_80800FC0_chdoor(Actor* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/chdoor_entrypoint_1.s")
+typedef struct {
+    u32 unk0;
+    u32 unk4;
+    u32 unk8_26 : 6;
+    u32 unk8_25 : 1;
+    u32 unk8_0 : 25;
+} ChDoorBits;
+
+s32 chdoor_entrypoint_1(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChDoorMem* mem;
+    s32 a;
+    s32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 7:
+        if (arg2 != 0 && 0.0f == mem->unkA * 0.00390625f) {
+            _chdoormake_entrypoint_5(arg0, arg2);
+        }
+        switch (arg0->unk70_10) {
+        case 6:
+            ((ChDoorBits*)mem)->unk8_25 = 1;
+            break;
+        case 1:
+            func_80800754_chdoor(arg0);
+            break;
+        }
+        break;
+    case 8:
+        if (!(mem->unk0 & 2)) {
+            return 0;
+        }
+        switch (arg0->unk70_10) {
+        case 3:
+            ((ChDoorBits*)mem)->unk8_25 = 1;
+            break;
+        case 4:
+            func_808008A0_chdoor(arg0);
+            break;
+        }
+        break;
+    case 0x49:
+        a = mem->unk20;
+        b = mem->unk28;
+        if (a != -1 && _glcutDll_entrypoint_19(a)) {
+            func_80800754_chdoor(arg0);
+            return 1;
+        }
+        if (b != -1 && _glcutDll_entrypoint_19(b)) {
+            func_808008A0_chdoor(arg0);
+            return 1;
+        }
+        return 0;
+    case 0x6F:
+        if (!(mem->unk0 & 0x200)) {
+            return 0;
+        }
+        return func_808013C0_chdoor(arg0, arg2);
+    case 0xE:
+        if (!(mem->unk0 & 0x4000)) {
+            return 2;
+        }
+        if (arg2 == mem->unk21) {
+            if (_capod_entrypoint_17(mem->unk24 * 0.00390625f)) {
+                func_80800B14_chdoor(arg0, 3);
+                return 3;
+            }
+        } else if (arg2 == mem->unk29) {
+            if (_capod_entrypoint_17(mem->unk2C * 0.00390625f)) {
+                func_80800B14_chdoor(arg0, 6);
+            }
+        }
+        return 3;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80801330_chdoor.s")
 
