@@ -87,6 +87,14 @@ extern u8 D_8012762C;
 extern s16 D_80127634;
 extern f32 D_801255F4;
 extern s32 D_80127650;
+void _glintrosyncDll_entrypoint_0(s16);
+void _glintrosyncDll_entrypoint_1(void);
+void _cosectionstor_entrypoint_3(s32);
+void func_8001A2B0(void);
+void func_800A5CF0(s32);
+void func_800A5C94(void);
+void func_80015768(void);
+void func_800A7380(s32);
 
 GraphicsBuffers* graphics_getGraphicsBuffer()
 {
