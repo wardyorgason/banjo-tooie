@@ -81,7 +81,22 @@ void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_15.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_16.s")
+#else
+// NONMATCHING: one extra home-slot spill (sw a2,32(sp)) and the sw a0 spill sits before the branch
+typedef struct {
+	u8 pad[0x248];
+	void (*unk248)(s32);
+	s32 unk24C;
+} LocalOptionCallbacks;
+
+void gcnewoption_entrypoint_16(OptionState* arg0, LocalOptionCallbacks* arg1, s32 arg2, s32 arg3) {
+	if (arg3 != 1) {
+		arg1->unk248(arg1->unk24C);
+	}
+}
+#endif
 
 s32 gcnewoption_entrypoint_17(OptionState* arg0, s32 arg1) {
 	return (u32)(&arg0->unkB0)[arg1] < 1;
