@@ -107,7 +107,22 @@ void func_808007B4_chlagoonufoint(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800820_chlagoonufoint.s")
+#else
+// NONMATCHING: pointer reload after first call uses $t7 instead of $v1
+s32 func_80800820_chlagoonufoint(Actor* arg0, f32* arg1)
+{
+    u8 t;
+
+    t = arg0->unk5F;
+    if (t == 0) {
+        t = func_800C4350(0, arg1, &D_80801B10_chlagoonufoint);
+        arg0->unk5F = t;
+    }
+    return func_800C4350(t, arg1, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800878_chlagoonufoint.s")
 
