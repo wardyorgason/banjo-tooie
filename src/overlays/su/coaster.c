@@ -148,7 +148,27 @@ void sucoaster_entrypoint_20()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080202C_sucoaster.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808020B8_sucoaster.s")
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18;
+} SuCoasterRaceArgs;
+
+typedef struct {
+    u8 pad0[0x4C];
+    f32 unk4C;
+    s16 unk50;
+    s16 unk52;
+} SuCoasterRace;
+
+SuCoasterRace *_sucoasterdata_entrypoint_1(s32);
+void func_80102BF8(Actor *, f32, f32, f32);
+
+void func_808020B8_sucoaster(Actor *arg0, SuCoasterRaceArgs *arg1, f32 arg2)
+{
+    SuCoasterRace *e = _sucoasterdata_entrypoint_1(arg1->unk18 >> 28);
+
+    func_80102BF8(arg0, e->unk4C * arg2, (f32)e->unk50 * arg2, (f32)e->unk52 * arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802130_sucoaster.s")
 
@@ -203,7 +223,6 @@ typedef struct {
     s32 unk3C;
 } SuCoasterDataEntry;
 
-SuCoasterDataEntry *_sucoasterdata_entrypoint_1(s32);
 s32 func_8010D290(s32);
 u32 character_getActiveIndex(void);
 
