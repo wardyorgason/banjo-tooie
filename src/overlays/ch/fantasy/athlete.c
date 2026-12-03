@@ -42,7 +42,14 @@ void func_80802950_chfantasyathlete(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802C94_chfantasyathlete.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802D38_chfantasyathlete.s")
+void _capod_entrypoint_3(u32, Actor *);
+
+void func_80802D38_chfantasyathlete(Actor *arg0) {
+    if (arg0->actorData[0] != 0) {
+        _capod_entrypoint_3(0, arg0);
+        arg0->actorData[0] = 0;
+    }
+}
 
 void func_80802C94_chfantasyathlete(Actor *arg0, s32 arg1, s32 arg2);
 
