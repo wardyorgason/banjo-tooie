@@ -19,7 +19,12 @@ ActorData* chalienkids_entrypoint_2(void) {
 ActorData* chalienkids_entrypoint_3(void) {
     return &D_808021B4_chalienkids;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800030_chalienkids.s")
+void func_80800FA4_chalienkids(Actor* arg0, s32 arg1, s32 arg2, s32 arg3);
+
+void func_80800030_chalienkids(Actor* arg0)
+{
+    func_80800FA4_chalienkids(arg0, 0x32, 0x372, 4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800058_chalienkids.s")
 
