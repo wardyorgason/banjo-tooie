@@ -7,11 +7,18 @@
 #include "core2/1E75710.h"
 #include "core2/1E76CC0.h"
 #include "core2/1E78BF0.h"
+#include "core2/1ECA640.h"
+#include "ba/key.h"
+#include "ba/yaw.h"
+#include "bs/state.h"
 
 void func_800963C0(PlayerState *, f32 *);
 s32 func_800F1988(f32 *, f32 *, f32 *);
 void func_8009BF5C(PlayerState *, f32);
 void func_800A4E30(PlayerState *);
+void _badust_entrypoint_7(PlayerState *);
+int player_inWater(PlayerState *);
+void func_808001F4_bsdroneslide(PlayerState *, f32);
 
 void func_80800000_bsdroneslide(PlayerState *arg0, s32 arg1, f32 arg2) {
     baanim_playForDuration_loopSmooth(arg0, arg1, arg2);
@@ -39,11 +46,11 @@ void func_80800080_bsdroneslide(PlayerState *arg0, s32 arg1) {
     arg0->unk190.bytes[0] = arg1;
 }
 
-void func_80800110_bsdroneslide(PlayerState *arg0, f32 *arg1, f32 *arg2) {
+s32 func_80800110_bsdroneslide(PlayerState *arg0, f32 *arg1, f32 *arg2) {
     f32 sp1C[3];
 
     func_800963C0(arg0, sp1C);
-    func_800F1988(sp1C, arg1, arg2);
+    return func_800F1988(sp1C, arg1, arg2);
 }
 
 void bsdroneslide_entrypoint_0(PlayerState *arg0) {
@@ -67,7 +74,42 @@ void bsdroneslide_entrypoint_0(PlayerState *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/slide/func_808001F4_bsdroneslide.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/slide/bsdroneslide_entrypoint_1.s")
+void bsdroneslide_entrypoint_1(PlayerState *arg0) {
+    s32 next_state;
+    f32 sp30;
+    f32 sp2C;
+
+    next_state = 0;
+    func_8009D658(arg0);
+    _batimer_decrement(arg0, 10);
+    if (func_8008E148(arg0) != 0) {
+        if (func_80800110_bsdroneslide(arg0, &sp2C, &sp30) != 0) {
+            if (arg0->unk190.bytes[0] == 1) {
+                yaw_setIdeal(arg0, sp30 + 180.0f);
+                func_8009BF5C(arg0, -sp2C);
+            } else {
+                yaw_setIdeal(arg0, sp30);
+                func_8009BF5C(arg0, sp2C);
+            }
+            baphysics_set_target_horizontal_velocity(arg0, ml_map_f(sp2C, 20.0f, 60.0f, 550.0f, 700.0f));
+            func_808001F4_bsdroneslide(arg0, sp30);
+        } else {
+            baphysics_set_target_horizontal_velocity(arg0, 500.0f);
+        }
+        _badust_entrypoint_7(arg0);
+    } else {
+        next_state = _badata_entrypoint_24(arg0);
+    }
+    if (player_inWater(arg0) != 0) {
+        next_state = _badata_entrypoint_24(arg0);
+    }
+    if (_batimer_isZero(arg0, 10) != 0) {
+        if (bakey_pressed(arg0, 8) != 0) {
+            next_state = _badata_entrypoint_25(arg0);
+        }
+    }
+    bs_setState(arg0, next_state);
+}
 
 void bsdroneslide_entrypoint_2(PlayerState *arg0) {
     func_8009BF5C(arg0, 0.0f);
