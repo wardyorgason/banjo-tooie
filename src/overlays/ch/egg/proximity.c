@@ -57,12 +57,12 @@ void cheggproximity_entrypoint_2(Unk80132ED0* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800330_cheggproximity.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_8080048C_cheggproximity.s")
-
 void func_808001CC_cheggproximity(Actor*);
 s32 ml_vec3f_is_zero(f32*);
 void _suegg_entrypoint_16(Actor*);
 s32 _suegg_entrypoint_14(Actor*);
+
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_8080048C_cheggproximity.s")
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800510_cheggproximity.s")
