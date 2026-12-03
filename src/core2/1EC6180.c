@@ -316,7 +316,8 @@ typedef struct {
 typedef struct {
     u8 pad00[0x28];
     u8 unk28;
-    u8 pad29[0x50 - 0x29];
+    s8 unk29;
+    u8 pad2A[0x50 - 0x2A];
     f32 unk50;
     f32 unk54;
     f32 unk58;
@@ -347,7 +348,24 @@ void func_800EDD68(unkStruct800EDD68 *arg0, unkStruct800EDD68_vec *arg1, unkStru
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDDDC.s")
+void func_800EDDDC(unkStruct800EDD68 *arg0, unkStruct800EDD68_vec *arg1, unkStruct800EDD68_vec *arg2, f32 arg3) {
+    arg0->unk50 = arg1->unk0;
+    arg0->unk54 = arg1->unk4;
+    arg0->unk58 = arg1->unk8;
+    arg0->unk5C = arg1->unkC;
+    arg0->unk60 = arg2->unk0;
+    arg0->unk64 = arg2->unk4;
+    arg0->unk68 = arg2->unk8;
+    arg0->unk6C = arg2->unkC;
+    arg0->unk28 = 0;
+    arg0->unk70 = 0.0f;
+    if (arg3 > 0.0f) {
+        arg0->unk74 = arg3;
+    } else {
+        arg0->unk74 = 0.001000000047f;
+    }
+    arg0->unk29 = 6;
+}
 
 void func_800EDE54(unkStruct800EDE54_arg0* arg0, unkStruct800EDE54_arg1* arg1, unkStruct800EDE54_arg2* arg2, f32 arg3) {
     arg0->unk78 = arg1->unk0;
