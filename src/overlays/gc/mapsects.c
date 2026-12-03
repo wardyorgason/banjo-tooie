@@ -153,7 +153,23 @@ void gcmapsects_entrypoint_8(u8 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801640_gcmapsects.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801724_gcmapsects.s")
+#else
+// NONMATCHING: scheduling only (arg1 reloaded from spill, $sb$ delay slot placement)
+void func_80801724_gcmapsects(u8 *arg0, s32 arg1) {
+    u8 *p;
+
+    p = arg0;
+    if (p[0x7F] != 1 && p[0x7F] == 2) {
+        func_800F4CC0(character_getActiveIndex());
+    }
+    p[0x7F] = arg1;
+    if ((arg1 & 0xFF) != 1 && (arg1 & 0xFF) == 2) {
+        func_800F4CEC(character_getActiveIndex(), 0x77);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_9.s")
 
