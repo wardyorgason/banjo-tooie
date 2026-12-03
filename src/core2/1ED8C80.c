@@ -240,7 +240,33 @@ void func_800FFC14()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFC3C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFC90.s")
+typedef struct {
+    u8 pad[0x71];
+    u8 unk71_7 : 1;
+    u8 unk71_6 : 1;
+    u8 unk71_5 : 1;
+    u8 unk71_4 : 1;
+    u8 unk71_3 : 1;
+    u8 unk71_2 : 1;
+    u8 unk71_1 : 1;
+    u8 unk71_0 : 1;
+} ActorByte71;
+
+void func_800FFC90(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		if (actor->unk7C_12 && ((*(u8*)((u8*)actor + 0x70) & 1) != 0))
+		{
+			((ActorByte71*)actor)->unk71_7 ^= 1;
+		}
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFD10.s")
 
