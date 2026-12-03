@@ -6,6 +6,10 @@ extern f32 D_80800544_chdinocoaster[];
 
 void _sucoaster_entrypoint_0(Actor*, s32);
 void func_80102FDC(Actor*, f32);
+s32 func_801051C8(Actor*, f32*);
+s32 func_800F1B78(f32*, f32*, f32, f32);
+f32 func_800F1F38(f32, f32, f32);
+f32 time_getDelta(void);
 
 ActorData* chdinocoaster_entrypoint_0()
 {
@@ -51,4 +55,35 @@ s32 func_808001C8_chdinocoaster(Actor* arg0, s32 arg1, s32 arg2)
 	return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/coaster/func_808002CC_chdinocoaster.s")
+void func_808002CC_chdinocoaster(Actor* arg0)
+{
+    f32 out[3];
+    f32 vec[3];
+    f32 d;
+
+    func_801051C8(arg0, vec);
+    if (func_800F1B78(out, vec, arg0->rotation[1], 1.0f) != 0)
+    {
+        arg0->unk50 = out[0];
+        *(f32*)((u8*)arg0 + 0x28) = out[2];
+    }
+    else
+    {
+        arg0->unk50 = 0.0f;
+        *(f32*)((u8*)arg0 + 0x28) = 0.0f;
+    }
+
+    if (arg0->unk64_20 == 0)
+    {
+        arg0->unk64_20 = 1;
+        arg0->rotation[0] = arg0->unk50;
+        arg0->rotation[2] = *(f32*)((u8*)arg0 + 0x28);
+    }
+    else
+    {
+        d = time_getDelta();
+        arg0->rotation[0] = func_800F1F38(arg0->rotation[0], arg0->unk50, d * 30.0f);
+        arg0->rotation[2] = func_800F1F38(arg0->rotation[2], *(f32*)((u8*)arg0 + 0x28), d * 30.0f);
+    }
+}
+
