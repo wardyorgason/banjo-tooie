@@ -32,6 +32,17 @@ void chbadshad_entrypoint_1(Actor* arg0, f32* arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080078C_chbadshad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080082C_chbadshad.s")
+extern Actor* func_80106790(Unk80132ED0*);
+extern void actor_mark_delete(Actor*);
+void func_8080082C_chbadshad(Actor* arg0)
+{
+    Actor* a;
+
+    if (arg0->unk40 != NULL) {
+        a = func_80106790(arg0->unk40);
+        a->unk40 = NULL;
+    }
+    actor_mark_delete(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080086C_chbadshad.s")
