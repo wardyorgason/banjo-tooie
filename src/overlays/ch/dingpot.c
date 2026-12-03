@@ -1,4 +1,5 @@
 #include "common.h"
+#include "gameflags.h"
 
 void func_80102FDC(Actor*, f32);
 s32 _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
@@ -71,4 +72,56 @@ void func_80800350_chdingpot(Actor* arg0)
     _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808005C8_chdingpot, (s32)&D_808004B0_chdingpot, 5);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dingpot/func_80800388_chdingpot.s")
+#else
+// NONMATCHING: local f32 array spills to sp+0x2C instead of sp+0x28, and 10000.0f relocates to .rodata instead of R_808004A0
+s32 flag_getValue(GameFlag);
+s32 _plsu_entrypoint_3(Unk80132ED0*);
+s32 character_includedInTransformMask(s32, s32);
+void character_getCoords(s32, f32[3]);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+void func_800F82D4(s32, s32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void func_800F4CEC(s32, u32);
+void func_800C9C04(f32, u32, u32);
+extern s32 D_808005D8_chdingpot;
+
+void func_80800388_chdingpot(Actor* arg0)
+{
+    f32 sp28[3];
+    s32 idx;
+
+    if (flag_getValue(0x1AC) == 0)
+    {
+        return;
+    }
+    idx = _plsu_entrypoint_3(arg0->unk0);
+    if (character_getActiveIndex() != idx)
+    {
+        return;
+    }
+    if (idx == -1)
+    {
+        return;
+    }
+    if (character_includedInTransformMask(idx, 0xB) == 0)
+    {
+        return;
+    }
+    character_getCoords(idx, sp28);
+    if (ml_vec3f_distance_sq(arg0->position, sp28) < 10000.0f)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808005D8_chdingpot);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_80102424(arg0, 3);
+        func_800F82D4(idx, 2);
+        func_800F7F98(idx, 1);
+        _capod_entrypoint_13(arg0->unk0, 0, 2, 0x10);
+        func_800F4CEC(idx, 0x60);
+        func_800C9C04(0.5f, 0x15, 0x55F0);
+    }
+}
+#endif
