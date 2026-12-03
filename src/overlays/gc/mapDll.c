@@ -63,9 +63,55 @@ s32 gcmapDll_entrypoint_0(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/func_8080045C_gcmapDll.s")
+typedef struct {
+    u8 pad0[0x10];
+    s32 unk10;
+    u8 pad14[0x18];
+} GcMapSub;
 
-void func_8080045C_gcmapDll(s32, s32, s32 *, s32 *);
+void func_800B2198(s32, s32 *, s32 *);
+void func_8080045C_gcmapDll(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3)
+{
+    if (((GcMapSub *)arg0)[arg1].unk10 != 0) {
+        func_800B2198(((GcMapSub *)arg0)[arg1].unk10, arg2, arg3);
+        return;
+    }
+    switch (map_getCurrent()) {
+    case 0x1A7:
+        arg2[0] = -0x4650;
+        arg2[1] = -0x1770;
+        arg2[2] = -0x3E80;
+        arg3[0] = 0xBB8;
+        arg3[1] = 0x2EE0;
+        arg3[2] = 0x3A98;
+        break;
+    case 0x1A8:
+        arg2[0] = -0x4E20;
+        arg2[1] = -0x1F40;
+        arg2[2] = -0xBB8;
+        arg3[0] = 0x1B58;
+        arg3[1] = 0x7D0;
+        arg3[2] = 0x3A98;
+        break;
+    case 0x1A9:
+        arg2[0] = 0x3E8;
+        arg2[1] = -0x2EE0;
+        arg2[2] = -0x32C8;
+        arg3[0] = 0x4268;
+        arg3[1] = 0;
+        arg3[2] = 0x2EE0;
+        break;
+    case 0x159:
+        arg2[2] = -100;
+        arg2[1] = -100;
+        arg2[0] = -100;
+        arg3[0] = 100;
+        arg3[1] = 100;
+        arg3[2] = 100;
+        break;
+    }
+}
+
 void ml_vec3i_copy(s32 *, s32 *);
 
 #ifndef NONMATCHING
