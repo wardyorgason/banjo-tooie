@@ -349,7 +349,66 @@ void func_8080056C_bsfirstp(PlayerState* arg0)
 	temp_s0->unk44[2] += (temp - temp_s0->unk44[2]) * 0.2f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808006DC_bsfirstp.s")
+#else
+// NONMATCHING: registers/order/branch-likely + .rodata slot (earlier float users still pragma'd)
+void func_808006DC_bsfirstp(PlayerState* arg0)
+{
+	BsFirstP* temp_s0 = arg0->firstp;
+	f32 f14 = mlAbsF(temp_s0->unk44[0]);
+	f32 f2 = temp_s0->unk44[1];
+	f32 f0;
+	f32 f20;
+	f32 f6;
+	f32 f8;
+	f32 f10;
+	f32 f12;
+	f32 f18;
+
+	if (temp_s0->unk0 == 3) {
+		f12 = 1.332999945f;
+		f14 = f14 * f12;
+		f2 = f2 * f12;
+	}
+	f0 = f2 * 0.75f;
+	if (f0 < f14) {
+		f20 = f14;
+	} else {
+		f20 = f0;
+	}
+	if (f20 == 0.0f) {
+		temp_s0->unk54 = 0.0f;
+		temp_s0->unk58 = 0.0f;
+	} else {
+		f8 = 12.5f;
+		f6 = temp_s0->unk54;
+		f10 = f20 * f8;
+		f12 = ml_normalizeAngle_f(f6 + f10);
+		temp_s0->unk54 = f12;
+		f18 = func_80013970(f12) * f20;
+		temp_s0->unk58 = f18;
+	}
+	f0 = f14 * 0.75f;
+	if (f0 < f2) {
+		f20 = f2;
+	} else {
+		f20 = f0;
+	}
+	if (f20 == 0.0f) {
+		temp_s0->unk5C = 0.0f;
+		temp_s0->unk60 = 0.0f;
+	} else {
+		f6 = 25.0f;
+		f8 = temp_s0->unk5C;
+		f10 = f20 * f6;
+		f12 = ml_normalizeAngle_f(f8 + f10);
+		temp_s0->unk5C = f12;
+		f18 = func_80013970(f12) * f20;
+		temp_s0->unk60 = f18;
+	}
+}
+#endif
 
 void func_80800830_bsfirstp(PlayerState* self)
 {
