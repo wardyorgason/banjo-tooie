@@ -35,7 +35,7 @@ extern s32 D_8011A890;
 
 void func_800BF48C(s32, s32, s32);
 void func_800C5968(s32, s32, s32, f32);
-void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s16, f32*, s32, void*);
+void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s32, f32*, s32, void*);
 
 void func_800C57C0(void)
 {
@@ -106,7 +106,24 @@ void* func_800C5CC0(f32* this, f32 arg1, f32 arg2, u32 arg3, void* arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5E14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5EB8.s")
+void func_800FB508(void*, void*);
+void func_800AAD28(void*);
+void func_800AAAE0(void*);
+
+void func_800C5EB8(UNKfunc_800C68A0_ARG0* arg0, f32 arg1, s32 arg2, s32 arg3, f32* arg4, s32 arg5, void* arg6)
+{
+	if (arg6 != NULL) {
+		func_800AAD28(&arg0->unk1C);
+		func_800AAAE0(&arg0->unk40);
+		func_800FB508(&arg0->unk4, arg6);
+	}
+	arg0->unk8E = 1;
+	arg0->unk7C = arg2;
+	arg0->unk8C = arg3;
+	arg0->unk70 = arg1;
+	arg0->unk0 = arg5;
+	ml_vec3f_copy(arg0->unk64, arg4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5F40.s")
 
