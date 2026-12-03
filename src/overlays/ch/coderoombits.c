@@ -179,7 +179,33 @@ s32 func_80800B40_chcoderoombits(Actor *arg0, ChCodeRoomBitsData *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800E28_chcoderoombits.s")
 
+extern s32 D_80801318_chcoderoombits;
+Actor *func_80106790(Unk80132ED0 *);
+void func_800F3320(void *, void *, void *, s32);
+void func_800F2EA0(u8 *, u8 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_2.s")
+#else
+// NONMATCHING: frame 0x48 instead of 0x38 (arg home area allocated), buffer at sp+0x2C not sp+0x28
+void chcoderoombits_entrypoint_2(s32 arg0, u8 *arg1, u8 *arg2, s32 arg3, Unk80132ED0 *arg4)
+{
+    Actor *actor;
+    u8 *p;
+    u8 *end;
+    u8 buf[0x10];
+
+    actor = func_80106790(arg4);
+    p = actor_getAdditionalMem(actor, 0);
+    func_800F3320(buf, arg1 + 0xC, &D_80801318_chcoderoombits, *(s32 *)(p + arg0 * 12 + 0x10));
+    end = arg1 + arg3 * 0x10;
+    while (arg1 < end) {
+        func_800F2EA0(arg2 + 0xC, buf);
+        arg1 += 0x10;
+        arg2 += 0x10;
+    }
+}
+#endif
 
 s32 func_800D3E14(s32);
 
