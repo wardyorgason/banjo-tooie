@@ -128,6 +128,9 @@ void func_80807D70_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
 f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
+f32 func_8080549C_bsfirstp(f32*, f32, s32, f32*, f32);
+f32 func_80805644_bsfirstp(f32*, f32, s32, f32*, f32);
+void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
 /* ds7 unit prototypes */
@@ -445,11 +448,33 @@ void func_80800978_bsfirstp(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800A18_bsfirstp.s")
+#else
+// NONMATCHING: stack slots only (temp spill 0x44 vs 0x28, mul-result pair 0x2C/0x28 vs 0x30/0x2C)
+void func_80800A18_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
+{
+    s32 temp;
+    f32 sp3C[2];
+    f32 sp34[2];
+    f32 a;
+    f32 b;
+    u8* t;
+
+    temp = func_80802484_bsfirstp();
+    t = (u8*)temp;
+    func_80800978_bsfirstp(arg0, temp, sp3C, sp34);
+    func_800E0AFC(arg1, t[0x2B], 1.0f, sp3C[0], sp34[0], 0.0f);
+    func_800E0AFC(arg1, t[0x2F], 1.0f, 0.0f, sp34[1], -sp3C[1]);
+    a = arg0->firstp->unk44[0] * 20.0f;
+    b = arg0->firstp->unk60 * -15.0f;
+    func_800E0AFC(arg1, 0x2D, 1.0f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2E, 1.0f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x2F, 1.0f, 0.0f, a, b);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800B44_bsfirstp.s")
-
-void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800C88_bsfirstp.s")
@@ -1899,13 +1924,66 @@ void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808052C8_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805380_bsfirstp.s")
+void func_80805380_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    s32 i;
+    f32 v;
+    f32 d;
+
+    i = func_800D8FEC();
+    if (i != 0)
+    {
+        do
+        {
+            d = ml_absNormalizeAngle_f(arg1 - *arg0);
+            v = d * arg3;
+            if (v != 0.0f)
+            {
+                v = (v < 0.0f) ? ml_clamp_f(v, -arg2, -3.0f) : ml_clamp_f(v, 3.0f, arg2);
+            }
+            *arg0 += func_800F212C(v * 0.016666667f, d);
+            i--;
+        } while (i != 0);
+    }
+    *arg0 = ml_absNormalizeAngle_f(*arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080549C_bsfirstp.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805644_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808057C8_bsfirstp.s")
+#else
+// NONMATCHING: registers/stack slots/frame size only (p in $s0 vs spill, frame 0x48 vs 0x40)
+f32 func_808057C8_bsfirstp(f32* arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
+{
+    f32* p;
+    f32 ret;
+    f32 s;
+    f32 a;
+    f32 tmp;
+    f32 cur;
+
+    p = arg0;
+    cur = p[0];
+    ret = 0.0f;
+    if ((arg1 - cur) * cur < 0.0f) {
+        ret = func_8080549C_bsfirstp(p, arg1, arg2, &arg3, arg4);
+    }
+    if (arg3 != 0.0f) {
+        s = (0.0f <= arg1) ? 1.0f : -1.0f;
+        cur = p[0];
+        a = cur * s;
+        if (a < arg1 * s) {
+            tmp = s;
+            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, arg2, &arg3, arg4);
+            p[0] = tmp * a;
+        }
+    }
+    return ret + p[0] * arg3;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808058F0_bsfirstp.s")
@@ -2552,7 +2630,41 @@ void func_80807D70_bsfirstp(PlayerState* self)
     func_8009BD50(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807DD4_bsfirstp.s")
+void func_808078F4_bsfirstp(PlayerState*);
+void func_800936D8(PlayerState*, f32);
+void func_8009359C(PlayerState*, s32);
+
+void func_80807DD4_bsfirstp(PlayerState* self)
+{
+    s16 sp26;
+    s16 sp24;
+    s16 sp22;
+    s16 sp20;
+
+    if (func_800A3404(self) != 0)
+    {
+        func_808078F4_bsfirstp(self);
+        func_80807D70_bsfirstp(self);
+        func_8080053C_bsfirstp(self);
+        func_8009B4FC(self);
+        func_800936E8(self, 1);
+        func_8009337C(self, 0);
+        func_80093370(self, 1);
+        return;
+    }
+    _bapreload_entrypoint_0(self, 0xA, &sp26, &sp24);
+    _bapreload_entrypoint_0(self, 0xB, &sp22, &sp20);
+    func_800936CC(self, 1);
+    func_80092EC8(self, sp26);
+    func_80093230(self, 1.0f);
+    func_8009337C(self, 1);
+    func_8009359C(self, sp22);
+    func_800936D8(self, 1.0f);
+    func_800936E8(self, 1);
+    func_800A34E4(self, 1);
+    func_8008CF7C(self);
+    func_808003B4_bsfirstp(self, 0x310, 2.0f);
+}
 
 void func_80807EEC_bsfirstp(PlayerState* self)
 {
@@ -3143,7 +3255,34 @@ void func_80809A7C_bsfirstp(PlayerState* self)
         *(f32*)((u8*)temp + 0x234));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809AF8_bsfirstp.s")
+#else
+// NONMATCHING: stack slots + scheduling + 0.033333335f from .rodata instead of R_8080A5A0
+void func_80809AF8_bsfirstp(PlayerState* self, f32 arg1, f32 arg2, f32 arg3)
+{
+    u8* p;
+    f32 d;
+    f32* q;
+    f32 r;
+    f32 s;
+    f32 v;
+
+    p = (u8*)self->firstp;
+    d = func_800D9004() - 0.033333335f;
+    q = (f32*)(p + 0x24C);
+    r = func_808057C8_bsfirstp(q, arg1, arg3, 0.033333335f, arg2);
+    if (d != 0.0f) {
+        s = func_808057C8_bsfirstp(q, arg1, arg3, d, arg2);
+    } else {
+        s = 0.0f;
+    }
+    func_808052A4_bsfirstp(&s, (f32*)(p + 0x250));
+    v = ml_normalizeAngle_f(yaw_get(self) + (r + s));
+    yaw_setIdeal(self, v);
+    yaw_set(self, v);
+}
+#endif
 
 void bsfirstp_entrypoint_37(PlayerState* self)
 {
@@ -3258,7 +3397,48 @@ void func_80809EF8_bsfirstp(f32* arg0, f32* arg1, f32* arg2)
     func_800BEF00(sp1C, arg1, arg2, 0x8020020);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809F74_bsfirstp.s")
+#else
+// NONMATCHING: firstp held in $s0 vs stack slot 0x44; addressing 624(s0)/620(s0) vs 28(v0)/24(v0); branch directions
+void func_80809F74_bsfirstp(PlayerState* self)
+{
+    s32 flags;
+    f32 yaw;
+    f32 sp28[3];
+    f32 sp34[3];
+    BsFirstP* p;
+
+    p = self->firstp;
+    flags = func_80096628(self);
+    yaw = yaw_get(self);
+    func_800963C0(self, sp34);
+    if (func_800F1B78(sp28, sp34, yaw, 1.0f) != 0 && (flags & 0x08000000))
+    {
+        *(f32*)((u8*)p + 0x270) = -sp28[0];
+        if (flags & 0x10000000)
+        {
+            *(s32*)((u8*)p + 0x26C) = 3;
+        }
+        else
+        {
+            *(s32*)((u8*)p + 0x26C) = 1;
+        }
+    }
+    else
+    {
+        *(f32*)((u8*)p + 0x270) = 0.0f;
+        if (flags & 0x10000000)
+        {
+            *(s32*)((u8*)p + 0x26C) = 2;
+        }
+        else
+        {
+            *(s32*)((u8*)p + 0x26C) = 0;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A03C_bsfirstp.s")
 
