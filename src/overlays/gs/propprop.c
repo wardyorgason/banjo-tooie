@@ -19,7 +19,9 @@ void gspropprop_entrypoint_0(PropPos *arg0, s32 *arg1) {
     arg1[2] = arg0->pos[2];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propprop/func_8080001C_gspropprop.s")
+f32 func_8080001C_gspropprop(PropPos *arg0) {
+    return func_800B0CFC(func_800BFC94(_gsproplookup_entrypoint_1(arg0)));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propprop/func_80800050_gspropprop.s")
 
