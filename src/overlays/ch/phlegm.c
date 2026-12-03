@@ -27,7 +27,14 @@ ActorData* chphlegm_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808005E4_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800704_chphlegm.s")
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+
+void func_80800704_chphlegm(Actor* arg0, void* arg1) {
+    func_800DF744(3, 1);
+    func_800DF744(4, 0);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800748_chphlegm.s")
 
