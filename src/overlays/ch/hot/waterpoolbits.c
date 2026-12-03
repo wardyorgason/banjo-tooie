@@ -1,4 +1,16 @@
 #include "common.h"
+#include "ca/pod.h"
+#include "ch/doormake.h"
+#include "ch/switch.h"
+#include "core2/1E93440.h"
+#include "core2/1EB3750.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECBCC0.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1ED8C80.h"
+#include "gl/cutDll.h"
+
+extern s32 D_80800A50_chhotwaterpoolbits;
 
 extern ActorData D_80800930_chhotwaterpoolbits;
 ActorData* chhotwaterpoolbits_entrypoint_0()
@@ -20,26 +32,96 @@ ActorData* chhotwaterpoolbits_entrypoint_3()
 {
     return &D_80800A08_chhotwaterpoolbits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800030_chhotwaterpoolbits.s")
+void func_80800030_chhotwaterpoolbits(Actor *arg0)
+{
+    s32 temp;
+
+    temp = _chswitch_entrypoint_7(arg0, 0x167);
+    _chswitch_entrypoint_8(arg0, 0x200);
+    if (temp != 0) {
+        _chswitch_entrypoint_9(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800078_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800124_chhotwaterpoolbits.s")
+extern void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808001A8_chhotwaterpoolbits.s")
+void func_80800124_chhotwaterpoolbits(Actor *arg0)
+{
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 300.0f, 0x60, 0x167)) {
+        _chdoormake_entrypoint_5(arg0, 2.0f);
+        _chdoormake_entrypoint_6(arg0, 0.15f);
+        _chdoormake_entrypoint_9(arg0, 0, 0xD, 0x10);
+        _chdoormake_entrypoint_8(arg0, 0xD);
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800204_chhotwaterpoolbits.s")
+extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
+
+s32 func_808001A8_chhotwaterpoolbits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xB && arg2 == 0xD) {
+        _capod_entrypoint_14();
+        _glcutDll_entrypoint_6(0x1A7, 0x29);
+        actor_mark_delete(arg0);
+        return 4;
+    }
+    return _chdoor_entrypoint_1(arg0, arg1, arg2);
+}
+
+void func_80800204_chhotwaterpoolbits(Actor *arg0)
+{
+    ml_vec3i_copy_dupe((s32*)((u8*)arg0 + 0x28), &D_80800A50_chhotwaterpoolbits);
+    ((f32*)arg0->actorData)[1] = 0.0f;
+    ((f32*)arg0->actorData)[0] = 127.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_8080024C_chhotwaterpoolbits.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808003E0_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800528_chhotwaterpoolbits.s")
+extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern void _chhotwaterpoolbits_entrypoint_4();
+
+void func_80800528_chhotwaterpoolbits(Actor *arg0)
+{
+    s32 temp;
+
+    temp = func_800BEA88(1);
+    if (temp != 0) {
+        _glid_entrypoint_0(temp, 0xA, _chhotwaterpoolbits_entrypoint_4, arg0->unk0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/chhotwaterpoolbits_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808006BC_chhotwaterpoolbits.s")
+void func_808006BC_chhotwaterpoolbits(Actor *arg0)
+{
+    if (arg0->unk74_7 == 0x33 && flag_getValue(0x31B) != 0) {
+        actor_mark_delete(arg0);
+    } else {
+        ml_vec3f_copy((f32*)arg0->actorData, arg0->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800718_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/chhotwaterpoolbits_entrypoint_5.s")
+extern f32 D_80800A88_chhotwaterpoolbits[];
+extern s32 D_80800AC0_chhotwaterpoolbits[];
+extern f32 D_80800AD8_chhotwaterpoolbits[];
+void func_800F7620(s32, f32, f32, f32);
+
+void chhotwaterpoolbits_entrypoint_5(Actor *arg0, f32 arg1)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    u32 ch;
+
+    ch = character_getActiveIndex();
+    func_800F7620(ch, 1.0f, 0.5f, 0.4f);
+    character_getCoords(ch, sp28);
+    ml_vec3f_sum(sp34, sp28, D_80800AD8_chhotwaterpoolbits);
+    func_800BABB8(0, sp28, sp34, arg1, D_80800A88_chhotwaterpoolbits);
+    _subaddieaudioquick_entrypoint_2(arg0, sp28, D_80800AC0_chhotwaterpoolbits);
+}
