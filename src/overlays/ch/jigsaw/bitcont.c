@@ -20,7 +20,48 @@ void func_80800000_chjigsawbitcont(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800084_chjigsawbitcont.s")
 
+typedef struct {
+    u8 pad0[0x24];
+    s16 unk24;
+} BitContMem;
+
+typedef struct {
+    f32 unk0[3];
+    f32 unkC;
+    f32 unk10;
+} BitContLocal214;
+
+extern BitContFlagEntry D_808009AA_chjigsawbitcont[];
+void *actor_getAdditionalMem(Actor *, u32);
+f32 time_getDelta(void);
+void func_800FCA90(u32);
+void func_800FCAE0(u32, u32, u32);
+s32 func_800FCCD4(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800214_chjigsawbitcont.s")
+#else
+// NONMATCHING: mem lives in v1 (original a1) and temp registers numbered one lower
+void func_80800214_chjigsawbitcont(Actor *arg0)
+{
+    BitContMem *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_20) {
+        ((BitContLocal214 *)&arg0->actorData)->unk10 -= time_getDelta();
+        if (((BitContLocal214 *)&arg0->actorData)->unk10 < 0.0f) {
+            ((BitContLocal214 *)&arg0->actorData)->unk10 = 0.0f;
+            arg0->unk64_20 = 0;
+            if (mem->unk24 < D_808009AA_chjigsawbitcont[arg0->unk74_7].unk0) {
+                if (func_800FCCD4(5)) {
+                    func_800FCAE0(5, 0, 8000);
+                    func_800FCA90(5);
+                }
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_808002E4_chjigsawbitcont.s")
 
@@ -103,7 +144,37 @@ void func_80800868_chjigsawbitcont(BitContUnk868 *arg0)
     arg0->unk24 = 840.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800890_chjigsawbitcont.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+    f32 unk8;
+    u8 padC[4];
+} BitContRangeEntry;
+
+extern BitContRangeEntry D_808009A8_chjigsawbitcont[];
+Actor *func_801084B0(s32, Actor **);
+
+void func_80800890_chjigsawbitcont(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *actor;
+    f32 (*mem)[3];
+
+    actor = func_801084B0(0x17F, &arg0);
+    mem = actor_getAdditionalMem(arg0, 0);
+    actor->unk6C_0 = arg1;
+    ml_vec3f_copy(BITCONT_LOCAL(actor)->unk0, mem[actor->unk6C_0]);
+    actor->unk3C = arg0->unk0;
+    actor->unk58 = rand_fBounded(D_808009A8_chjigsawbitcont[arg0->unk74_7].unk4, D_808009A8_chjigsawbitcont[arg0->unk74_7].unk8);
+    switch (arg2) {
+        case 0:
+            _subaddieDll_entrypoint_4(actor, 1);
+            break;
+        case 1:
+            func_80800570_chjigsawbitcont(actor, 4);
+            break;
+    }
+}
 
 extern ActorData D_80800A28_chjigsawbitcont;
 ActorData* chjigsawbitcont_entrypoint_1()
