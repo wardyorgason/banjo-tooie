@@ -17,6 +17,8 @@ void _chpowerhutwitchy_entrypoint_4();
 s32 _chdoormake_entrypoint_3(Actor*, f32, f32, f32, s32, s32);
 void _chdoormake_entrypoint_6(Actor*, f32);
 void _chdoormake_entrypoint_8(Actor*, u32);
+void func_8080024C_chpowerhutwitchy(Actor*);
+void func_800BF744(s32, s32);
 
 ActorData* chpowerhutwitchy_entrypoint_0()
 {
@@ -43,7 +45,37 @@ void func_80800030_chpowerhutwitchy(Actor* arg0)
     *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18) = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800068_chpowerhutwitchy.s")
+#else
+// NONMATCHING: only branch-likely vs delay-slot fill for the state check, plus one register (a0 setup placement)
+void func_80800068_chpowerhutwitchy(Actor* arg0)
+{
+    s32 state;
+
+    _chpowerhut_entrypoint_1(arg0, &D_80800B00_chpowerhutwitchy);
+    state = arg0->unk70_10;
+    if ((state != 1) && (state != 2) && (state != 3))
+    {
+        return;
+    }
+    if (*(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xC) == 2)
+    {
+        func_800BF744(1, 0);
+        func_800BF744(2, 1);
+        func_800BF744(3, 0);
+        func_800BF744(4, 1);
+        func_800BF744(7, 0);
+        func_800BF744(8, 1);
+        *(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x18) = 1;
+    }
+    if (*(s16*)((u8*)actor_getAdditionalMem(arg0, 0) + 0xC) == 3)
+    {
+        *(f32*)((u8*)arg0 + 0x28) = *(f32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x14);
+        func_8080024C_chpowerhutwitchy(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhutwity/func_80800168_chpowerhutwitchy.s")
 
