@@ -36,6 +36,10 @@ void func_80801920_chcollballcontrol(Actor *arg0);
 void func_808020B0_chcollballcontrol(Actor *arg0);
 s32 func_808022F0_chcollballcontrol(Actor *arg0);
 void func_80802324_chcollballcontrol(Actor *arg0);
+void func_80800BF0_chcollballcontrol(Actor *arg0, f32 *arg1);
+void func_80801764_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80802A50_chcollballcontrol(Actor *arg0);
+extern f32 D_80804C64_chcollballcontrol[];
 s32 func_8080237C_chcollballcontrol(Actor *arg0);
 void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80804AA8_chcollballcontrol(Actor *arg0);
@@ -258,7 +262,20 @@ void func_808020B0_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808020F4_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808021D4_chcollballcontrol.s")
+void func_808021D4_chcollballcontrol(Actor *arg0)
+{
+    Actor *a;
+
+    a = func_80106790(arg0->unk3C);
+    if (arg0->unk0->unk24_22 == 0x42) {
+        func_80802324_chcollballcontrol((Actor *)((u8 *)arg0 + 4));
+        func_80802A50_chcollballcontrol(arg0);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32 *)((u8 *)arg0 + 4), D_80804C64_chcollballcontrol);
+        _subaddiefade_entrypoint_3(arg0);
+        func_80801764_chcollballcontrol(arg0, 4);
+        func_80800BF0_chcollballcontrol(a, (f32 *)((u8 *)arg0 + 4));
+    }
+}
 
 extern s32 D_80804E08_chcollballcontrol[];
 extern s32 D_80804C74_chcollballcontrol[];
