@@ -400,7 +400,24 @@ void func_808031C8_chflysaucer(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803224_chflysaucer.s")
+#else
+// NONMATCHING: s32 local spills to sp+0x20 instead of sp+0x1C
+void func_80803224_chflysaucer(Actor *arg0)
+{
+    void *a;
+    f32 sp30[3];
+    f32 sp24[3];
+    s32 b;
+
+    a = func_800B27E0((void *)func_801039E4(arg0->unk0));
+    b = func_800AE080(arg0->unk0->unk10);
+    func_800AE630(b, a, 0x2A, sp30);
+    func_800AE630(b, a, 0x2B, sp24);
+    func_800F1828(sp30, sp24);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080329C_chflysaucer.s")
 
