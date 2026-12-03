@@ -56,8 +56,10 @@ void func_808016E8_chgameselect();
 void func_80803638_chgameselect();
 void func_80800478_chgameselect(Actor*, s32);
 void _gcstatusDll_entrypoint_4(s32);
+void _gcstatusDll_entrypoint_6(s32, s32);
 void _gcstatusDll_entrypoint_7(s32);
 void _gcstatusDll_entrypoint_8(s32);
+void _gcstatusDll_entrypoint_9(s32);
 void func_80803940_chgameselect();
 void func_80803988_chgameselect();
 void func_80803B84_chgameselect();
@@ -540,7 +542,17 @@ void func_80802620_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802730_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802780_chgameselect.s")
+void func_80802780_chgameselect(s32 arg0, s32 arg1)
+{
+    Actor* temp_v0;
+
+    temp_v0 = func_80106790((Unk80132ED0*)arg0);
+    if (arg1 != 0) {
+        temp_v0->unk64_20 = 1;
+    } else {
+        temp_v0->unk64_20 = 0;
+    }
+}
 
 ActorData* chgameselect_entrypoint_5()
 {
@@ -695,11 +707,31 @@ void func_80803718_chgameselect()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808038EC_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803940_chgameselect.s")
+void func_80803940_chgameselect(void)
+{
+    _gcstatusDll_entrypoint_6(0, 0);
+    _gcstatusDll_entrypoint_6(1, 1);
+    _gcstatusDll_entrypoint_6(2, 2);
+    _gcstatusDll_entrypoint_6(3, 3);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803988_chgameselect.s")
+void func_80803988_chgameselect(void)
+{
+    _gcstatusDll_entrypoint_3(0, 1);
+    _gcstatusDll_entrypoint_3(1, 1);
+    _gcstatusDll_entrypoint_3(2, 1);
+    _gcstatusDll_entrypoint_3(3, 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808039D0_chgameselect.s")
+void func_808039D0_chgameselect(void)
+{
+    _gcstatusDll_entrypoint_4(2);
+    _gcstatusDll_entrypoint_8(0);
+    _gcstatusDll_entrypoint_7(2);
+    _gcstatusDll_entrypoint_9(2);
+    func_80803940_chgameselect();
+    func_80803988_chgameselect();
+}
 
 void func_80803A18_chgameselect(void)
 {
