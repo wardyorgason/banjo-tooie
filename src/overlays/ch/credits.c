@@ -4,6 +4,8 @@
 #include "gc/frontend.h"
 #include "core2/1E7EE40.h"
 #include "core2/1EAD060.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
 
 void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 s32 func_800B8CFC(char*);
@@ -19,6 +21,14 @@ void func_800B811C(GraphicsBuffers*);
 void func_800B8CB0(s32);
 s32 string_length(char*);
 void func_80800E4C_chcredits(char*, s32, GraphicsBuffers*, s32);
+void func_800E41CC(void);
+void func_800E3C8C(f32, f32);
+void func_800E39D8(s32*, s32*);
+void func_800E3CE8(void);
+void func_800E44FC(void*);
+void func_800E7C28(void*);
+void func_800E7CF4(void*);
+void func_800E4208(void);
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -41,6 +51,11 @@ extern CreditsTableEntry D_80801208_chcredits[];
 extern CreditsTableEntry D_80801202_chcredits[];
 extern CreditsTableEntry D_808012C0_chcredits[];
 extern CreditsTableEntry D_808012BA_chcredits[];
+extern f32 D_8080155C_chcredits;
+extern f32 D_80801578_chcredits[][3];
+extern f32 D_80801560_chcredits[][3];
+extern f32* D_80801548_chcredits;
+extern f32* D_80801554_chcredits;
 
 s32 func_80800000_chcredits(s32 arg0)
 {
