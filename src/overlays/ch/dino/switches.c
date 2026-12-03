@@ -9,6 +9,13 @@ typedef struct {
 
 extern DinoSwitchEntry D_80800B28_chdinoswitches[];
 extern DinoSwitchEntry D_80800B2C_chdinoswitches[];
+extern DinoSwitchEntry D_80800B22_chdinoswitches[];
+s32 func_80800108_chdinoswitches(Actor*);
+s32 flag_getValue(s32);
+void func_80102424(Actor*, s32);
+void func_80101EE4(Actor*, f32);
+s32 actor_disableCollision(Actor*);
+void func_80109EEC(Actor*, s32);
 
 extern ActorData D_80800C30_chdinoswitches;
 ActorData* chdinoswitches_entrypoint_0()
@@ -48,7 +55,21 @@ void func_80800270_chdinoswitches(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/chdinoswitches_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_80800714_chdinoswitches.s")
+void func_80800714_chdinoswitches(Actor* arg0)
+{
+    s32 idx;
+
+    idx = func_80800108_chdinoswitches(arg0);
+    arg0->actorData[0] = idx;
+    if (flag_getValue(D_80800B22_chdinoswitches[idx].unk0)) {
+        func_80102424(arg0, 3);
+        func_80101EE4(arg0, 0.3f);
+        actor_disableCollision(arg0);
+    }
+    if (arg0->actorData[0] == 3) {
+        func_80109EEC(arg0, 0x44);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_808007A0_chdinoswitches.s")
 
