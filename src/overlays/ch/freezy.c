@@ -42,7 +42,19 @@ void func_8080003C_chfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/chfreezy_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_8080044C_chfreezy.s")
+extern void ml_vec3f_copy(f32*, f32*);
+extern void func_80103DFC(Actor*, f32*);
+extern void func_808004B8_chfreezy(Actor*, Actor*, s32);
+
+void func_8080044C_chfreezy(Actor* arg0, Actor* arg1, s32 arg2)
+{
+    if (arg0->unk0->unk24_22 == 0x2F6)
+    {
+        ml_vec3f_copy(arg0->rotation, arg1->rotation);
+        func_80103DFC(arg1, arg0->position);
+        func_808004B8_chfreezy(arg0, arg1, arg2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_808004B8_chfreezy.s")
 
