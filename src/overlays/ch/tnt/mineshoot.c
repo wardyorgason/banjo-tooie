@@ -39,6 +39,15 @@ s32 actor_disableCollision(Actor *);
 void func_80800830_chtntmineshoot(Actor *, s32);
 s32 func_80800A1C_chtntmineshoot(Actor *);
 s32 func_80101DDC(Actor *);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+s32 func_8001211C(void);
+void func_800BA3FC(s32, s32);
+void func_800BA22C(s32, s32);
+void func_800BA4B0(s32, s32);
+extern s32 D_8080287C_chtntmineshoot;
+extern s32 D_808028C4_chtntmineshoot;
+
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
 void func_800C4AF0(f32 *, void *);
@@ -524,7 +533,40 @@ void func_808022A8_chtntmineshoot(Actor *arg0, s32 arg1)
     arg0->rotation[0] += arg0->unk50 * time_getDelta();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80802320_chtntmineshoot.s")
+#else
+// NONMATCHING: register choice of the switch value, frame 8 bytes larger
+void func_80802320_chtntmineshoot(Actor *arg0)
+{
+    f32 sp2C[3];
+    s32 handle;
+    s32 handle2;
+    s32 sound;
+
+    switch (arg0->unk70_10) {
+    case 5:
+        if (!(rand_i() & 3)) {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp2C)) {
+                handle = func_800BABB8(0, sp2C, 0, 1.0f, &D_8080287C_chtntmineshoot);
+                sound = (func_8001211C() & 1) ? 0x9E3 : 0x9E2;
+                func_800BA3FC(handle, sound);
+                func_800BA22C(handle, 1);
+            }
+        }
+        break;
+    case 3:
+        if ((u32)(rand_i() & 0xF) < 3) {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp2C)) {
+                handle2 = func_800BABB8(0, sp2C, 0, 1.0f, &D_808028C4_chtntmineshoot);
+                func_800BA4B0(handle2, arg0->alpha);
+                func_800BA22C(handle2, 1);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 extern ActorData D_808028E4_chtntmineshoot;
 ActorData* chtntmineshoot_entrypoint_3()
