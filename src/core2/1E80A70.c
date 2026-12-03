@@ -459,7 +459,46 @@ s32 func_800A8380(s32 arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8424.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} unk_D_8011A420;
+extern unk_D_8011A420 D_8011A420[];
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    u32 unkC;
+    u32 unk10;
+} D_80127670_s;
+
+void func_800A8424(s32 arg0, s32* arg1, s32* arg2, s32* arg3, s32* arg4)
+{
+    unk_D_8011A420* tbl = &D_8011A420[arg0];
+
+    *arg1 = tbl->unk0 * ((D_80127670_s*)&D_80127670)->unkC;
+    if (tbl->unk0 == 1)
+    {
+        *arg1 += 1;
+    }
+    *arg2 = tbl->unk2 * ((D_80127670_s*)&D_80127670)->unk10;
+    if (tbl->unk2 != 0)
+    {
+        *arg2 += 1;
+    }
+    *arg3 = tbl->unk4 * ((D_80127670_s*)&D_80127670)->unkC;
+    if (tbl->unk4 == 1)
+    {
+        *arg3 -= 1;
+    }
+    *arg4 = tbl->unk6 * ((D_80127670_s*)&D_80127670)->unk10;
+    if (tbl->unk6 == 1)
+    {
+        *arg4 -= 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A84EC.s")
 
