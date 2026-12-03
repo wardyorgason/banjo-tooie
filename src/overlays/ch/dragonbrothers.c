@@ -169,7 +169,24 @@ void func_80800B9C_chdragonbrothers(Actor* arg0, s32 arg1, f32* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800C08_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800D20_chdragonbrothers.s")
+#else
+// NONMATCHING: only the temp registers of the final |= 0x40 differ
+void func_80800D20_chdragonbrothers(Actor* arg0, s16 arg1, s32 arg2)
+{
+    s32 msg;
+
+    arg2 |= 6;
+    if ((*(u8*)((u8*)arg0 + 0x7A) & 1) != 0) {
+        msg = 0x75;
+    } else {
+        msg = 0x76;
+    }
+    func_800C05B8(arg1, arg2, arg0->position, arg0->unk0, 0, 0, msg);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800D98_chdragonbrothers.s")
 
