@@ -17,6 +17,13 @@ s32 flag_getValue(s32);
 s32 _glcutDll_entrypoint_20();
 extern s32 D_8080226C_chalienkids;
 
+/* prototypes for this unit */
+void* actor_getAdditionalMem(Actor*, u32);
+s32 _suexpression_entrypoint_7(Actor*, u32, s16);
+void _suexpression_entrypoint_12(void*, f32, f32);
+void _suexpression_entrypoint_17(s32, s32);
+void _suexpression_entrypoint_8(Actor*, u32);
+
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
 }
@@ -129,7 +136,16 @@ void func_8080184C_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801884_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_8080193C_chalienkids.s")
+void func_8080193C_chalienkids(Actor* arg0)
+{
+    s32 temp;
+
+    if (actor_getAdditionalMem(arg0, 1) == 0) {
+        temp = _suexpression_entrypoint_7(arg0, 1, 0xB7);
+        _suexpression_entrypoint_12((void*)temp, 60.0f, 15.0f);
+        _suexpression_entrypoint_17(temp, 1000);
+    }
+}
 
 void func_80801994_chalienkids(Actor* arg0) 
 {
