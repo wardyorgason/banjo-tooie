@@ -235,7 +235,24 @@ void func_8008B10C(AnimCtrl *arg0, f32 arg1) {
     func_8008C1C0(arg0->unk1C, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/anctrl_setPlaybackType.s")
+#else
+// NONMATCHING: temp registers one higher in the original (t7/t8, t0/t1)
+void anctrl_setPlaybackType(AnimCtrl *arg0, s32 arg1) {
+    ((AnCtrlW *)arg0)->unk18_8 = arg1;
+    switch (arg1) {
+        case 1:
+        case 3:
+            ((AnCtrlW *)arg0)->unk18_2 = 0;
+            break;
+        case 2:
+        case 4:
+            ((AnCtrlW *)arg0)->unk18_2 = 1;
+            break;
+    }
+}
+#endif
 
 void func_8008B188(AnimCtrl *arg0, s32 arg1)
 {
@@ -349,7 +366,27 @@ s32 func_8008B4F4(void) {
     return func_8008C0B8() + 0x1C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008B518.s")
+void func_8008C124(void *, s32);
+
+void func_8008B518(AnimCtrl *arg0, s32 arg1) {
+    func_8008C124(arg0->unk1C, 1);
+    ((AnCtrlB2 *)arg0)->unk1A = 0;
+    ((AnCtrlB2 *)arg0)->unk18 = 0;
+    ((AnCtrlB2 *)arg0)->unk1B_5 = TRUE;
+    ((AnCtrlW *)arg0)->unk0 = 0.0f;
+    ((AnCtrlW *)arg0)->unk14 = 0.0f;
+    if (func_800E6A00()) {
+        ((AnCtrlB2 *)arg0)->unk1B_3 = 2;
+    } else {
+        ((AnCtrlB2 *)arg0)->unk1B_3 = 0;
+    }
+    ((AnCtrlB2 *)arg0)->unk1B_2 = TRUE;
+    anctrl_setSubrange(arg0, 0.0f, 1.0f);
+    anctrl_setDuration(arg0, 2.1234f);
+    func_8008B1C8(arg0, 0.2f);
+    anctrl_setSmoothTransition(arg0, TRUE);
+    func_8008B188(arg0, TRUE);
+}
 
 void func_8008B5E8(AnimCtrl *arg0) {
     func_8008C0D8(arg0->unk1C);
