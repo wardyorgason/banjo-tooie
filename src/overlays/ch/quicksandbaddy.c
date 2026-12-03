@@ -23,8 +23,49 @@ s32 func_808010A0_chquicksandbaddy(u8 *);
 void* actor_getAdditionalMem(Actor*, u32);
 s32 ml_vec3f_is_not_zero(f32 *);
 void ml_vec3f_copy(f32 *, f32 *);
+void ml_vec3f_clear(f32 *);
+f32 rand_fBounded(f32, f32);
+void func_800FFA88(Unk80132ED0 *);
+u32 *func_80100074(Actor *, u32, u32);
+s32 _gccubesearch_entrypoint_9(s32, Prop **, s32);
+void _gspropctrl_entrypoint_11(Prop *, f32 *);
+s32 _subaddieDll_entrypoint_1(Actor *);
+f32 func_80800CC0_chquicksandbaddy(Actor *);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800000_chquicksandbaddy.s")
+#else
+// NONMATCHING: register allocation, frame size, delay slots, rodata label
+void func_80800000_chquicksandbaddy(Actor *arg0)
+{
+    Prop *props[3];
+    u32 *mem;
+    s32 count;
+    s32 i;
+
+    count = _gccubesearch_entrypoint_9(0x510, props, 3);
+    if (count != 0) {
+        mem = func_80100074(arg0, 1, 0x24);
+        for (i = 0; i < count; i++) {
+            _gspropctrl_entrypoint_11(props[i], (f32 *)mem + i * 3);
+        }
+        for (; i < 3; i++) {
+            ml_vec3f_clear((f32 *)mem + i * 3);
+        }
+    }
+    if (_subaddieDll_entrypoint_1(arg0) == 0) {
+        func_800FFA88(arg0->unk0);
+        return;
+    }
+    *(f32 *)((u8 *)arg0 + 0x34) = *(f32 *)((u8 *)arg0 + 8);
+    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+    arg0->unk54 = 0.0f;
+    arg0->unk58 = 0.2f;
+    arg0->unk54 = *(f32 *)((u8 *)arg0 + 8) - func_80800CC0_chquicksandbaddy(arg0);
+    *(f32 *)((u8 *)arg0 + 0x28) = rand_fBounded(20.0f, 30.0f);
+    *(u8 *)((u8 *)arg0 + 0x65) &= ~1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800140_chquicksandbaddy.s")
 
