@@ -1,12 +1,47 @@
 #include "common.h"
 
+typedef struct {
+    u8 pad0[0x1C];
+    f32 unk1C;
+    u8 pad20[0x24 - 0x20];
+    s32 unk24;
+    u8 pad28[0x58 - 0x28];
+    f32 unk58;
+    u8 pad5C[0x82 - 0x5C];
+    s16 unk82;
+} MagnetActor;
+
 void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_sum(f32*, f32*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
 u32 character_getActiveIndex(void);
-void func_800F4EC8(s32, f32*, f32, f32, f32);
-Actor* _subaddiefind_entrypoint_2(s32, s32);
-s32 activePlayer_includedInTransformMask(s32);
 void character_getCoords(s32, f32[3]);
 f32 func_800EFC7C(f32*, f32*);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_800EFE50(f32*, f32*, f32*, f32);
+f32 func_80103EAC(Actor*);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void _sumumbofx_entrypoint_1(void*, s32);
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, void*, s32, s32);
+s32 activePlayer_includedInTransformMask(s32);
+s32 timer_reachedValueDec(f32*, f32);
+s32 timer_reachedValueInc(f32*, f32);
+f32 rand_fBounded(f32, f32);
+void flag_setValueFalse(GameFlag);
+s32 flag_getValue(GameFlag);
+s32 map_getCurrent(void);
+void _chmrtannoy_entrypoint_0(void);
+s32 func_800C05B8(s32, s32, f32*, void*, s32, s32, s32);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 func_800C8A98(void);
+void func_800C8B84(s32);
+void func_800C8E54(s32, f32, f32);
+void func_800C8F64(s32, s32);
+void func_800C8FE0(s32, s32);
+void func_80801A9C_chfactorymagnet(Actor*, f32*, f32*);
+extern f32 D_8080298C_chfactorymagnet[];
+extern f32 D_80802998_chfactorymagnet[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -51,19 +86,6 @@ s32 func_808012E4_chfactorymagnet(Actor* arg0, f32 arg1)
 }
 #endif
 
-s32 timer_reachedValueDec(f32*, f32);
-s32 timer_reachedValueInc(f32*, f32);
-f32 rand_fBounded(f32, f32);
-typedef struct {
-    u8 pad0[0x1C];
-    f32 unk1C;
-    u8 pad20[0x24 - 0x20];
-    s32 unk24;
-    u8 pad28[0x58 - 0x28];
-    f32 unk58;
-    u8 pad5C[0x82 - 0x5C];
-    s16 unk82;
-} MagnetActor;
 void func_80801368_chfactorymagnet(MagnetActor* arg0)
 {
     s32 r;
@@ -82,11 +104,6 @@ void func_80801368_chfactorymagnet(MagnetActor* arg0)
     }
 }
 
-void flag_setValueFalse(GameFlag);
-s32 flag_getValue(GameFlag);
-s32 map_getCurrent(void);
-void _chmrtannoy_entrypoint_0(void);
-s32 func_800C05B8(s32, s32, f32*, void*, s32, s32, s32);
 void chfactorymagnet_entrypoint_0(s32 arg0, s32 arg1)
 {
     flag_setValueFalse(0xA06);
@@ -101,11 +118,6 @@ void chfactorymagnet_entrypoint_0(s32 arg0, s32 arg1)
     }
 }
 
-f32 func_800F12D4(f32, f32, f32, f32, f32);
-void func_800EFE50(f32*, f32*, f32*, f32);
-f32 func_80103EAC(Actor*);
-void _sumumbofx_entrypoint_7(void*, f32, s32, s32, void*, s32, s32);
-void func_80801A9C_chfactorymagnet(Actor*, f32*, f32*);
 void func_80801460_chfactorymagnet(Actor* arg0, void* arg1)
 {
     f32 sp4C[3];
@@ -123,8 +135,6 @@ void func_80801460_chfactorymagnet(Actor* arg0, void* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808016A4_chfactorymagnet.s")
 
-void ml_vec3f_sum(f32*, f32*, f32*);
-void ml_vec3f_assign_value(f32*, f32, f32, f32);
 void func_808019F4_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
 {
     f32 sp1C[3];
@@ -137,9 +147,6 @@ void func_808019F4_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
 
 void func_80801A9C_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
 {
-    extern f32 D_8080298C_chfactorymagnet[];
-    extern f32 D_80802998_chfactorymagnet[];
-
     if (arg1 != NULL)
     {
         ml_vec3f_copy(arg1, D_8080298C_chfactorymagnet);
@@ -150,11 +157,6 @@ void func_80801A9C_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
     }
 }
 
-void* actor_getAdditionalMem(Actor*, u32);
-s32 func_800C8A98(void);
-void func_800C8E54(s32, f32, f32);
-void func_800C8F64(s32, s32);
-void func_800C8FE0(s32, s32);
 void func_80801AE8_chfactorymagnet(Actor* arg0)
 {
     u8* m;
@@ -174,7 +176,6 @@ void func_80801AE8_chfactorymagnet(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801CD8_chfactorymagnet.s")
 
-void _sumumbofx_entrypoint_1(void*, s32);
 void func_80801E84_chfactorymagnet(MagnetActor* arg0)
 {
     if (arg0->unk82 != 0)
@@ -208,7 +209,6 @@ ActorData* chfactorymagnet_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808025B4_chfactorymagnet.s")
 
-void func_800C8B84(s32);
 void func_8080281C_chfactorymagnet(MagnetActor* arg0)
 {
     if (arg0->unk24 != 0)
