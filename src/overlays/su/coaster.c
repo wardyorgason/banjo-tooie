@@ -170,7 +170,33 @@ void func_808020B8_sucoaster(Actor *arg0, SuCoasterRaceArgs *arg1, f32 arg2)
     func_80102BF8(arg0, e->unk4C * arg2, (f32)e->unk50 * arg2, (f32)e->unk52 * arg2);
 }
 
+typedef struct {
+    u8 pad0[0x10];
+    s16 unk10;
+    u8 pad12[7];
+    u8 unk19;
+} SuCoasterStepMem;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802130_sucoaster.s")
+#else
+// NONMATCHING: temp registers and placement of the bit-0x10 clear block
+void func_80802130_sucoaster(Actor *arg0, SuCoasterStepMem *arg1, s16 arg2)
+{
+    u32 x;
+
+    if ((*(s32 *)((u8 *)arg0 + 0x78) << 26) < 0) {
+        x = arg0->unk74_7;
+        if (x != 0x32) {
+            arg1->unk10 = x;
+            arg1->unk19 |= 0x10;
+            return;
+        }
+    }
+    arg1->unk19 &= ~0x10;
+    arg1->unk10 = arg0->scale * (f32)arg2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808021A8_sucoaster.s")
 
