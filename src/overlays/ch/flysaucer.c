@@ -1,8 +1,29 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "core2/1E691A0.h"
+void func_801042D8(s16 *);
+#include "core2/1EB3750.h"
+#include "ca/pod.h"
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
+#else
+// NONMATCHING: andi/register scheduling around the store differs
+u8 func_80800000_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080003C_chflysaucer.s")
+    return mem[0x26] = flag_getMultipleValue(0xA34, 3);
+}
+#endif
+
+void func_8080003C_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    flag_setMultipleValue(0xA34, arg1, 3);
+    mem[0x26] = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800080_chflysaucer.s")
 
@@ -14,15 +35,39 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800424_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808004B0_chflysaucer.s")
+void func_808004B0_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808004F0_chflysaucer.s")
+    if (mem[0x28] != 0) {
+        _capod_entrypoint_3(0);
+        mem[0x28] = 0;
+    }
+}
+
+typedef struct {
+    u8 pad[0x434];
+    s16 unk434;
+} Unk80127194_chflysaucer;
+extern Unk80127194_chflysaucer D_80127194;
+void func_808017D0_chflysaucer(void);
+void func_808004F0_chflysaucer(void)
+{
+    D_80127194.unk434 = 0;
+    func_808017D0_chflysaucer();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800514_chflysaucer.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808005FC_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800728_chflysaucer.s")
+extern s16 D_808045DA_chflysaucer[];
+s32 func_80800728_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    return D_808045DA_chflysaucer[mem[0x26]];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800758_chflysaucer.s")
 
@@ -38,9 +83,31 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800F98_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800FF0_chflysaucer.s")
+#else
+// NONMATCHING: bnel vs bne, result in v1 not v0, stack adjust placement
+s32 func_80800FF0_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 ret;
+    u8 v = mem[0x24];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801034_chflysaucer.s")
+    if (v == 1 || v == 2 || v == 3) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
+
+void func_80801034_chflysaucer(f32 *arg0)
+{
+    arg0[1] = -7800.0f;
+    arg0[2] = 1700.0f;
+    arg0[3] = -2900.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080105C_chflysaucer.s")
 
@@ -52,11 +119,25 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801428_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080149C_chflysaucer.s")
+void func_8080149C_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(s16 *)mem != 0) {
+        func_801042D8((s16 *)mem);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/chflysaucer_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801534_chflysaucer.s")
+void func_80801534_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(s16 *)(mem + 2) != 0) {
+        func_801042D8(mem + 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801568_chflysaucer.s")
 
@@ -66,7 +147,10 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801E98_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802014_chflysaucer.s")
+void func_80802014_chflysaucer(f32 *arg0)
+{
+    func_8008FB10(arg0 + 1, 65.0f, 0.0f, 90.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802044_chflysaucer.s")
 
