@@ -207,7 +207,31 @@ void func_808005B8_bstaxi(PlayerState* self)
     bstaxi_entrypoint_0(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_808005F0_bstaxi.s")
+void func_808005F0_bstaxi(PlayerState* self)
+{
+    AnimCtrl* anim;
+    f32 coords[3];
+    f32 y;
+
+    bstaxi_entrypoint_1(self);
+    _batimer_set(self, 0, self->unk16C);
+    anim = baanim_getAnimCtrlPtr(self);
+    anctrl_reset(anim);
+    anctrl_setIndex(anim, 0x24A);
+    anctrl_setDuration(anim, 3.0f);
+    func_8008B1C8(anim, 0.6f);
+    anctrl_setPlaybackType(anim, 2);
+    anctrl_start(anim);
+    func_8009FFD8(self, 1, 3, 1, 0x13);
+    yaw_setVelocityBounded(self, 300.0f, 3.5f);
+    player_getCoords(self, coords);
+    y = player_getGroundHeight(self) + 200.0f;
+    if (y < coords[1]) {
+        y = coords[1] + 200.0f;
+    }
+    coords[1] = y;
+    _bamovehover_entrypoint_3(self, coords);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_808006F4_bstaxi.s")
 
