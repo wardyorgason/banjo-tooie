@@ -47,13 +47,19 @@ typedef struct {
 } ChQuizE44Mem;
 
 s32 func_80800E44_chquiz(ChQuizE44Mem *);
-void func_8080154C_chquiz(s32);
+s32 func_8080154C_chquiz(s32);
 void func_80800CE8_chquiz(Actor *, s32 *, s32 *);
 s32 func_80801600_chquiz(ChQuiz *);
 s32 func_80800A70_chquiz(Actor *);
-void func_80802004_chquiz(Actor *);
-void func_80803368_chquiz(Actor *, s32);
+void func_80802004_chquiz(Actor *, s32);
+void func_80803368_chquiz(Actor *);
 void func_80803470_chquiz(Actor *);
+s32 func_80801794_chquiz(Actor *);
+s32 func_80801784_chquiz(ChQuiz *, s32);
+void func_80801930_chquiz(Actor *);
+s32 func_80801A54_chquiz(Actor *);
+void func_80800728_chquiz(Actor *, s32);
+s32 func_808039D4_chquiz(Actor *, s32);
 void *func_808000FC_chquiz(Actor *, s32);
 
 u32 *_gldbstring_entrypoint_0(u32 *, u32);
@@ -557,9 +563,52 @@ s32 func_80801544_chquiz(s32 arg0) {
     return arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080154C_chquiz.s")
+s32 func_8080154C_chquiz(s32 arg0) {
+    s32 v;
+    s32 i;
+    s32 ret;
 
+    if (func_800D3948()) {
+        if (_gcstatusDll_entrypoint_17()) {
+            return _suquiz_entrypoint_16();
+        }
+        v = _gcstatusDll_entrypoint_18();
+        ret = 0;
+        for (i = 3; i != 7; i++) {
+            ret |= func_80801784_chquiz((ChQuiz *)arg0, i) >= v;
+        }
+        return ret;
+    }
+    return _suquiz_entrypoint_16();
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801600_chquiz.s")
+#else
+// NONMATCHING: register choice, spill slot and branch-likely/epilogue scheduling only
+s32 func_80801600_chquiz(ChQuiz *arg0) {
+    s32 ret;
+
+    if (arg0->unk90 == 0) {
+        return 0;
+    }
+    arg0->unk88 = arg0->unk84;
+    arg0->unk84 -= func_800D9004();
+    ret = 0;
+    if (arg0->unk84 <= 0.0f) {
+        ret = 1;
+    }
+    if (ret) {
+        func_800C3FC0(0x4D5, 1.0f, 0x2710);
+    } else {
+        if (ml_remainder_f(arg0->unk88, 1.0f) < ml_remainder_f(arg0->unk84, 1.0f)) {
+            func_800C3FC0(0x3E9, 1.2f, 0x7D00);
+        }
+    }
+    func_800D2498(0x116, (s32)arg0->unk84, 0);
+    return ret;
+}
+#endif
 
 void func_808016F8_chquiz(ChQuiz *arg0, s32 arg1, f32 arg2) {
     arg0->unk90 = arg1;
