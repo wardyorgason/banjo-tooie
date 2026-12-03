@@ -113,7 +113,23 @@ void func_80801A8C_chfpsgame(Actor* arg0, f32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801ADC_chfpsgame.s")
+#else
+// NONMATCHING: move v1,zero / c.eq.s scheduled before the `addiu sp,sp,24` frame teardown
+s32 func_80801ADC_chfpsgame(Actor* arg0)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+    s32 ret;
+
+    if ((mem->unk55C != 0.0f) && (mem->unk560 == 0.0f)) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801B30_chfpsgame.s")
 
