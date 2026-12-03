@@ -156,7 +156,36 @@ void func_80800780_chcactusofstrength(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_8080094C_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800A44_chcactusofstrength.s")
+extern s32 D_80800E18_chcactusofstrength[];
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+void _mlwave_entrypoint_1(void *);
+f32 _mlwave_entrypoint_5(void *, f32, f32);
+s32 _mlwave_entrypoint_8(void *, f32);
+void _chexploder_entrypoint_3(void *, void *, u32);
+s32 timer_reachedZero(f32 *);
+void ml_translateAngleDist(f32 *, f32, f32);
+
+void func_80800A44_chcactusofstrength(Actor *arg0)
+{
+    s32 pad;
+    void *mem;
+    f32 pos[3];
+
+    if (arg0->unk70_10 == 2) {
+        mem = actor_getAdditionalMem(arg0, 1);
+        _mlwave_entrypoint_1(mem);
+        arg0->rotation[2] = _mlwave_entrypoint_5(mem, -20.0f, 20.0f);
+        if (_mlwave_entrypoint_8(mem, 0.75f) || _mlwave_entrypoint_8(mem, 0.25f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800E18_chcactusofstrength);
+        }
+        if (timer_reachedZero(&arg0->unk58)) {
+            ml_vec3f_copy(pos, (f32 *)arg0->actorData);
+            ml_translateAngleDist(pos, arg0->rotation[1], -60.0f);
+            pos[1] -= 40.0f;
+            _chexploder_entrypoint_3(arg0, pos, 3);
+        }
+    }
+}
 
 void func_80800B24_chcactusofstrength(Actor *arg0)
 {
@@ -195,7 +224,6 @@ s32 func_80800B90_chcactusofstrength(Actor *arg0, s32 arg1, f32 arg2)
 extern s32 D_80800E24_chcactusofstrength[];
 extern s32 D_80800E64_chcactusofstrength[];
 s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
-void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
 
 void func_80800C18_chcactusofstrength(Actor *arg0)
 {
