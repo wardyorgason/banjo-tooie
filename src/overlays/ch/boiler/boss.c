@@ -3,6 +3,9 @@
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
 extern s32 flag_getValue(s32);
 extern void actor_mark_delete(Actor*);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+extern s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+extern s32 D_80802ACC_chboilerboss;
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -63,7 +66,10 @@ void func_80800E64_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808017F0_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808019C8_chboilerboss.s")
+void func_808019C8_chboilerboss(s32 arg0, f32* arg1)
+{
+    func_800BBCB8(arg1, NULL, 1.0f, 1, &D_80802ACC_chboilerboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801A08_chboilerboss.s")
 
@@ -100,7 +106,15 @@ void func_80801F10_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808022BC_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_8080238C_chboilerboss.s")
+#else
+// NONMATCHING: register choice for a0 copy / ori temp, extra a2 spill, two instruction swaps
+void func_8080238C_chboilerboss(Actor* arg0, s32 arg1, u32 arg2)
+{
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2 | 0x104, arg0->position, 0x42);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808023C8_chboilerboss.s")
 
