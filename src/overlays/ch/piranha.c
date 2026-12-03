@@ -77,7 +77,24 @@ void func_80801508_chpiranha(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080154C_chpiranha.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801638_chpiranha.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, register choice only
+void *actor_getAdditionalMem(Actor *, u32);
+
+s32 func_80801638_chpiranha(Actor *arg0)
+{
+    u32 ret = 1;
+
+    if (arg0->unk3C != NULL)
+    {
+        ret = arg0->unk3C->unk12_1 ^ ((u32 *)actor_getAdditionalMem(arg0, 0))[6];
+        ret = ret != 0;
+    }
+    return ret;
+}
+#endif
 
 extern s32 D_80801B10_chpiranha;
 s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
