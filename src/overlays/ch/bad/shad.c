@@ -97,11 +97,72 @@ void chbadshad_entrypoint_3(Actor* arg0, f32* arg1, s32 arg2, f32 arg3, s16* arg
     chbadshad_entrypoint_1(arg0, arg1, arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/chbadshad_entrypoint_4.s")
+#else
+// NONMATCHING: frame size and stack slots (56/0x24-base vs 48/0x18-base), bltz vs bltzl
+extern Actor* func_801084B0(s32, Actor**);
+extern f32 func_8080028C_chbadshad(Unk80132ED0*, Actor*, f32*);
+void chbadshad_entrypoint_4(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
+{
+    Actor* b;
+    f32 scale;
+    Actor* a;
+    Unk80132ED0* p;
+    f32 vec[3];
+
+    p = arg0;
+    scale = arg1;
+    a = func_80106790(p);
+    vec[0] = arg2;
+    vec[1] = arg3;
+    vec[2] = arg4;
+    if (a->unk64_17 == 0) {
+        b = func_801084B0(0x243, &a);
+        if (b != NULL) {
+            b->unk14 = a->unk14;
+            *(f32*)((u8*)b + 0x24) = func_8080028C_chbadshad(a, b, vec);
+            if (b->unk64_17 == 0) {
+                a->unk40 = b->unk0;
+                b->scale = scale;
+                b->unk40 = p;
+                b->actorData[0] = func_8001211C();
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_80800664_chbadshad.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080078C_chbadshad.s")
+#else
+// NONMATCHING: register numbers only (one extra temp live in the original)
+typedef struct {
+    u8 pad0[0x1A];
+    u16 unk1A;
+} ShadUnk80132ED0;
+
+extern s32 func_80104544(Actor*);
+extern int func_800DB9B0(void);
+s32 func_8080078C_chbadshad(Actor* arg0, Actor* arg1)
+{
+    if (arg0->unk7E >= 0) {
+        return 1;
+    }
+    if (func_80104544(arg1)) {
+        return 1;
+    }
+    if (func_800DB9B0()) {
+        return 1;
+    }
+    if (arg0->unk7A_14 == 3) {
+        return 1;
+    }
+    return ((func_8001211C() ^ ((u32)((ShadUnk80132ED0*)arg0->unk0)->unk1A >> 5)) & 3) == 0;
+}
+#endif
 
 extern void actor_mark_delete(Actor*);
 void func_8080082C_chbadshad(Actor* arg0)
