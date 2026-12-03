@@ -55,7 +55,25 @@ s32 susubgame_entrypoint_3(s32 arg0, u8 *arg1, s32 arg2, s32 arg3)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_4.s")
+s32 susubgame_entrypoint_4(s32 arg0, u8 *arg1)
+{
+    s32 i;
+
+    if (arg1[0] != 0) {
+        for (i = 0; i < 8; i++) {
+            if (func_808008DC_susubgame(i)) {
+                _ncpod_entrypoint_17(func_800A93E4(i), 0);
+            }
+        }
+        arg1[0] = 0;
+        if (arg1[1] != 0) {
+            arg1[1] = 0;
+            _glcutDll_entrypoint_17();
+        }
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/susubgame_entrypoint_5.s")
 
