@@ -122,7 +122,42 @@ s32 func_80800BA0_chboggyfatboy(s32 arg0, f32 *arg1, f32 *arg2) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800C5C_chboggyfatboy.s")
+#else
+// NONMATCHING: register numbers only (t7/t8 vs t8/t9 in the unk5F set)
+void func_80800C5C_chboggyfatboy(Actor *arg0, s32 arg1)
+{
+    f32 sp2C[3];
+    Actor *a;
+    s32 kind;
+
+    func_80102FDC(arg0, 1.0f);
+    kind = func_800CB3E0(arg1);
+    switch (kind) {
+    case 1:
+        func_80102424(arg0, 1);
+        actor_enableCollision(arg0);
+        break;
+    case 3:
+        _subaddietaxi_entrypoint_10(arg0, arg1, 0xB);
+        break;
+    case 4:
+        a = _subaddiefind_entrypoint_2(0x13F, 0);
+        ml_vec3f_copy(sp2C, a->position);
+        ml_translateAngleDist(sp2C, a->rotation[1] - 45.0f, 180.0f);
+        actor_disableCollision(arg0);
+        _subaddietaxi_entrypoint_0(arg0, arg1, sp2C, 0xA);
+        break;
+    case 6:
+        _subaddiefind_entrypoint_2(0x13F, 0);
+        func_80102424(arg0, 0xC);
+        actor_disableCollision(arg0);
+        ((u8*)arg0)[0x65] = ((u8*)arg0)[0x65] | 0x10;
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800D84_chboggyfatboy.s")
