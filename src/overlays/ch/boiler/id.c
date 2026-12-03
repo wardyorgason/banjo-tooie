@@ -1,7 +1,25 @@
 #include "common.h"
 
 extern ActorData D_80800D5C_chboilerid;
-extern s32 D_80800D00_chboilerid;
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+} BoilerIdParam;
+
+extern BoilerIdParam D_80800D00_chboilerid[];
 extern s32 D_80800DA4_chboilerid;
 extern s32 D_80800DB0_chboilerid;
 extern s32 D_80800DE8_chboilerid;
@@ -54,7 +72,25 @@ ActorData* chboilerid_entrypoint_0()
 {
     return &D_80800D5C_chboilerid;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080000C_chboilerid.s")
+void func_8080000C_chboilerid(Actor* arg0)
+{
+    u8* mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s16*)(mem + 0x5E) = map_getCurrent();
+    _subaddielink_entrypoint_0((s32*)(mem + 0x60));
+    func_80800C48_chboilerid(arg0);
+    *(f32*)(mem + 0x1C) = 0.0f;
+    idx = func_80800CB0_chboilerid((Actor*)mem);
+    _mlwave_entrypoint_0(mem, 500.0f, (f32)D_80800D00_chboilerid[idx].unk0);
+    _mlwave_entrypoint_0(mem + 0x3C, 200.0f, (f32)D_80800D00_chboilerid[idx].unk8);
+    _mlwave_entrypoint_0(mem + 0x20, 300.0f, (f32)D_80800D00_chboilerid[idx].unk10);
+    *(s16*)(mem + 0x58) = D_80800D00_chboilerid[idx].unk1A;
+    *(s16*)(mem + 0x5A) = D_80800D00_chboilerid[idx].unk18;
+    *(s16*)(mem + 0x5C) = D_80800D00_chboilerid[idx].unk1C;
+    flag_setValueFalse(0x66F);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800128_chboilerid.s")
 
