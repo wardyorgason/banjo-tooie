@@ -1,13 +1,37 @@
 #include "common.h"
 
+extern void func_800ADFE0(s16);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern s32 _subaddielink_entrypoint_4(s32*);
+extern u32 func_8010A828(Actor*, u32);
+
 void func_80800000_chnewfreezy()
 {
     _sufreezy_entrypoint_1();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800020_chnewfreezy.s")
+void func_80800020_chnewfreezy(Actor* arg0)
+{
+    Actor* a;
+    s16 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800068_chnewfreezy.s")
+    a = arg0;
+    v = a->unk0->unk10;
+    if (v != 0)
+    {
+        func_800ADFE0(v);
+        a->unk0->unk10 = 0;
+    }
+}
+
+void func_80800068_chnewfreezy(Actor* arg0)
+{
+    Actor* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    p = (Actor*)_subaddielink_entrypoint_4((s32*)p);
+    func_8010A828(p, ((u32)*(u8*)((u8*)arg0 + 0x79)) >> 4);
+}
 
 void func_808000AC_chnewfreezy(s32 arg0)
 {
