@@ -33,11 +33,36 @@ extern void func_800E3980(f32*);
 extern void func_800EF4E4(f32*, f32, f32, f32, f32);
 extern void func_800F18FC(f32*, f32*, f32*);
 
-extern f32 D_80800550_chchuffyglow[3];
-extern f32 D_8080055C_chchuffyglow[3];
-extern f32 D_80800568_chchuffyglow[17];
+extern Vec3f D_80800550_chchuffyglow;
+extern Vec3f D_8080055C_chchuffyglow;
+extern f32 D_80800568_chchuffyglow[15];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffyglow/func_80800000_chchuffyglow.s")
+void func_80800000_chchuffyglow(Actor* arg0, s32 arg1)
+{
+    Vec3f sp7C = D_80800550_chchuffyglow;
+    Vec3f sp70 = D_8080055C_chchuffyglow;
+    f32 sp60[4];
+    AnimCtrl* anim;
+    void* mem;
+    s32 animId;
+    s32 i;
+
+    anim = func_80104248(arg0);
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102780(arg0, sp70.f);
+    func_8008B304(anim);
+    animId = func_8008B4D4(anim);
+    func_800DFFA0(animId, 3, (f32*)mem);
+    for (i = 0; i < 5; i++) {
+        func_800DFFA0(animId, i + 0x2A, (f32*)((u8*)mem + 0xC + i * 0xC));
+        func_800D93A0(sp60, (f32*)((u8*)mem + 0x48 + i * 0x10));
+        func_800DFF2C(animId, i + 0x2A, sp60);
+    }
+    func_800DF830(2);
+    func_800DF410(_subaddiefade_entrypoint_0(arg0));
+    func_800DF41C(animId);
+    func_800DE448(sp7C.f, sp70.f, arg0->scale, NULL, func_8010347C(arg0->unk0));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffyglow/func_80800180_chchuffyglow.s")
 
