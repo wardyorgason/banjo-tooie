@@ -25,6 +25,10 @@ extern void func_80802538_chboilerboss(Actor*);
 extern void func_800F4AF4(s32, s32);
 extern void func_800F4B20(s32);
 extern u32 character_getActiveIndex(void);
+extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+extern u32 D_80802EB0_chboilerboss;
+extern u32 D_80802EC4_chboilerboss;
+extern u32 D_80802ED0_chboilerboss;
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -136,7 +140,18 @@ void func_80801F10_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801F44_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802098_chboilerboss.s")
+void func_80802098_chboilerboss(Actor* arg0)
+{
+    switch (arg0->unk6C_9) {
+    case 0x223:
+    case 0x224:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802EB0_chboilerboss, &D_80802EC4_chboilerboss);
+        break;
+    case 0x225:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802EB0_chboilerboss, &D_80802ED0_chboilerboss);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802114_chboilerboss.s")
 
