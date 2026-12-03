@@ -45,6 +45,8 @@ extern s32 D_808024FC_chpotogoldgame[];
 extern f32 D_80802540_chpotogoldgame[];
 extern f32 D_8080254C_chpotogoldgame[];
 extern f32 D_80802558_chpotogoldgame[];
+extern s32 func_80801998_chpotogoldgame(s16*);
+extern s32 _chpotogoldgame_entrypoint_3;
 
 void func_80800000_chpotogoldgame(Actor* arg0)
 {
@@ -268,7 +270,40 @@ void func_80801870_chpotogoldgame(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     _glid_entrypoint_0(temp, arg0 * 5 - arg2 + 5, &_chpotogoldgame_entrypoint_1, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_1.s")
+#else
+// NONMATCHING: register numbers and instruction order only (end/flag/val allocation)
+void chpotogoldgame_entrypoint_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    u32 end;
+    u32 p;
+    s32 flag;
+    s32 val;
+    s32 t;
+
+    end = arg2 + (arg3 << 4);
+    flag = arg4 & 0x10;
+    val = arg4 & 0xF;
+    p = arg2;
+    while (p < end) {
+        t = func_80801998_chpotogoldgame((s16*)arg1);
+        if (t == val) {
+            if (flag != 0) {
+                *(u8*)(p + 0xC) = 100;
+                *(u8*)(p + 0xD) = 100;
+                *(u8*)(p + 0xE) = 100;
+            } else {
+                *(u8*)(p + 0xC) = 255;
+                *(u8*)(p + 0xD) = 255;
+                *(u8*)(p + 0xE) = 255;
+            }
+        }
+        p += 0x10;
+        arg1 += 0x10;
+    }
+}
+#endif
 
 extern void ml_vec3s_to_vec3f(f32* dst, s16* src);
 extern s32 func_800F1EA4(f32* arg0, f32* arg1);
