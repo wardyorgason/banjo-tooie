@@ -42,9 +42,49 @@ ActorData* chbanjoctrl_entrypoint_0()
 {
     return &D_80801270_chbanjoctrl;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_8080000C_chbanjoctrl.s")
+s32 map_getCurrent(void);
+void func_80101FDC(Actor*, u32);
+void func_80800098_chbanjoctrl(ChBanjoCtrl* arg0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800098_chbanjoctrl.s")
+void func_8080000C_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 temp = ((Actor*)arg0)->rotation[1];
+
+    if (temp == 3) {
+        ((Actor*)arg0)->position[0] = 0.0f;
+        ((Actor*)arg0)->position[2] = 0.0f;
+        if (map_getCurrent() == 0x12B) {
+            ((Actor*)arg0)->unk64_20 = 0;
+        } else {
+            ((Actor*)arg0)->unk64_20 = 1;
+        }
+    }
+    func_80101FDC((Actor*)arg0, temp);
+    func_80800098_chbanjoctrl(arg0);
+}
+
+s32 _subaddieDll_entrypoint_1(Actor*);
+s32 func_800F69E8();
+s32 func_800F6968();
+s32 _chbanjoctrl_entrypoint_1();
+s32 _chbanjoctrl_entrypoint_2();
+void func_80800684_chbanjoctrl(ChBanjoCtrl* arg0, f32 arg1, s32 arg2, s32 arg3);
+
+void func_80800098_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    ((Actor*)arg0)->unk70_25 = 0;
+    switch (((Actor*)arg0)->unk70_10) {
+        case 2:
+            _subaddieDll_entrypoint_1((Actor*)arg0);
+            break;
+        case 4:
+            func_80800684_chbanjoctrl(arg0, 3.0f, (s32)func_800F69E8, (s32)_chbanjoctrl_entrypoint_1);
+            break;
+        case 5:
+            func_80800684_chbanjoctrl(arg0, 3.0f, (s32)func_800F6968, (s32)_chbanjoctrl_entrypoint_2);
+            break;
+    }
+}
 
 void func_8080012C_chbanjoctrl(ChBanjoCtrl* arg0)
 {
