@@ -9,6 +9,11 @@ extern void func_800DF744(s32, s32);
 extern void func_80101870(Actor*, void*);
 extern void func_80101FDC(Actor*, u32);
 void func_80800A58_chphlegm(Actor*);
+extern void activePlayer_getCoords(f32*);
+extern Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern void func_80102FDC(Actor*, f32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_set_length(f32*, f32);
 extern f32 func_8010CD28(Actor*);
 extern f32 rand_fBounded(f32, f32);
 extern int rand_percentChance(f32);
@@ -16,6 +21,8 @@ extern s32 actor_disableCollision(Actor*);
 extern s32 D_80800C98_chphlegm[];
 extern s32 D_80800C5C_chphlegm[];
 extern s32 D_80800C88_chphlegm[];
+extern s32 D_80800CD8_chphlegm[];
+extern s32 D_80800CC4_chphlegm[];
 
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
