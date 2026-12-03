@@ -5,6 +5,10 @@
 /* prototypes for this unit's functions and the symbols they call */
 extern void func_800CA218(void *, f32);
 extern void func_800CA2A8(void *, f32);
+extern void func_800CA5F8(f32 *, f32, f32, f32);
+extern void func_800CA688(void *, f32, f32, f32);
+extern void func_800CA6C0(void *, f32, f32);
+extern void func_800CA6F0(void *, f32);
 extern void func_800CA440(void *);
 extern void func_800CA934(f32 *, s16 *);
 extern s32 func_800CAA24(f32 *, f32 *, f32 *);
@@ -105,7 +109,22 @@ void func_800CA3F4(f32 *arg0, f32 *arg1, f32 arg2)
     ml_vec3f_add(arg1, sp1C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA440.s")
+void func_800CA440(void *arg0)
+{
+    f32 v;
+
+    func_800CA5F8(arg0, 0.0f, 0.0f, 0.0f);
+    func_800CA688(arg0, 0.0f, 0.0f, 0.0f);
+    func_800CA6C0(arg0, 1.0f, 10000.0f);
+    func_800CA6F0(arg0, 1.0f);
+    FOFF(arg0, 0xE4) = 40.0f;
+    v = FOFF(arg0, 0xE4) * 0.5f;
+    FOFF(arg0, 0xF4) = 1.0f / func_800139F8(v);
+    FOFF(arg0, 0xE8) = 1.3333334f;
+    func_800CA218(arg0, v);
+    func_800CA2A8(arg0, v);
+    func_800CAF34(arg0);
+}
 
 extern void func_800CA2A8(void *, f32);
 extern void func_800CA218(void *, f32);
