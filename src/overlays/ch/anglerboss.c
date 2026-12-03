@@ -18,7 +18,28 @@ ActorData* changlerboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800F14_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800FEC_changlerboss.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern Actor *func_80106790(Unk80132ED0 *);
+extern void func_80101870(Actor *, void *);
+extern void func_801018A4();
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+
+void func_80800FEC_changlerboss(Actor *arg0, void *arg1)
+{
+    u8 *mem;
+    Unk80132ED0 *a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s32 *)(mem + 0xA0) != 0) {
+        func_80101870(func_80106790(*(Unk80132ED0 **)(mem + 0xA0)), arg1);
+    }
+    func_801018A4(arg0, arg1);
+    a = *(Unk80132ED0 **)(mem + 0x9C);
+    if (a != 0) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 0xB,
+            (f32 *)((u8 *)func_80106790(a) + 4));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801070_changlerboss.s")
 
@@ -26,11 +47,35 @@ ActorData* changlerboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808015F4_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808016A8_changlerboss.s")
+extern s32 rand_iBounded(s32, s32);
 
+void func_808016A8_changlerboss(Actor *arg0)
+{
+    s32 idx;
+    u8 *mem;
+    u8 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    do {
+        idx = rand_iBounded(0, 6);
+        p = mem + idx;
+    } while (p[0x1B] != 1);
+    func_808015F4_changlerboss(arg0, idx, 0);
+}
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_8080170C_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808018E8_changlerboss.s")
+void func_808018E8_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(f32 *)((u8 *)arg0 + 0x24) = 10.0f;
+    if (mem[0x12F] != 0) {
+        *(f32 *)(mem + 0x98) = 900.0f;
+    } else {
+        *(f32 *)(mem + 0x98) = 400.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801948_changlerboss.s")
 
@@ -38,9 +83,55 @@ ActorData* changlerboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801AF0_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801BC8_changlerboss.s")
+extern f32 time_getDelta(void);
 
+void func_80801BC8_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->position[1] < *(f32 *)(mem + 0xF0)) {
+        arg0->position[1] += time_getDelta() * 120.0f;
+        if (*(f32 *)(mem + 0xF0) < arg0->position[1]) {
+            arg0->position[1] = *(f32 *)(mem + 0xF0);
+        }
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801C50_changlerboss.s")
+#else
+// NONMATCHING: sequence/register choice only: original `addu a0,v0,a1` in a delay slot + plain beq, ours addiu a0,v0,2 early + beql
+s32 func_80801C50_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    u8 *p;
+    s32 count;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    if (mem[0x1B] != 2) {
+        count++;
+    }
+    p = mem + 2;
+    if (mem[0x1C] != 2) {
+        count++;
+    }
+    if (p[0x1B] != 2) {
+        count++;
+    }
+    if (p[0x1C] != 2) {
+        count++;
+    }
+    if (p[0x1D] != 2) {
+        count++;
+    }
+    if (p[0x1E] != 2) {
+        count++;
+    }
+    return count;
+}
+#endif
 
 extern s32 func_8001210C(s32);
 extern void func_80108B04(Actor*, u32);
@@ -67,10 +158,22 @@ void func_808021E4_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
 {
     func_80802210_changlerboss(arg0, arg0->unk0, arg1, arg2);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802210_changlerboss.s")
-
-extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _capod_entrypoint_13(s32, Unk80132ED0 *, s32, s32);
 extern void _capod_entrypoint_14(void);
+
+void func_80802210_changlerboss(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem[0x12B] != 0) {
+        _capod_entrypoint_14();
+        arg3 |= 0x2000;
+    }
+    _capod_entrypoint_13(arg1, arg0->unk0, arg2, arg3);
+    mem[0x12B] = 1;
+}
+
 
 void func_80802288_changlerboss(Actor *arg0)
 {
@@ -82,7 +185,33 @@ void func_80802288_changlerboss(Actor *arg0)
         temp[0x12B] = 0;
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808022C4_changlerboss.s")
+extern s32 func_80801C50_changlerboss(Actor *);
+extern void func_800D2498(s32, s32, s32);
+
+void func_808022C4_changlerboss(Actor *arg0)
+{
+    s32 state;
+    u8 *mem;
+    s32 val;
+
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    if (state == 0xB || state == 0xC) {
+        return;
+    }
+    if (state < 5) {
+        return;
+    }
+    if (state >= 0x19) {
+        return;
+    }
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s16 *)(mem + 0x92) == 0) {
+        val = func_80801C50_changlerboss(arg0);
+    } else {
+        val = *(s16 *)(mem + 0x96);
+    }
+    func_800D2498(0xFE, val, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802340_changlerboss.s")
 
@@ -105,10 +234,57 @@ s32 func_808025AC_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802680_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808027F8_changlerboss.s")
+extern void ml_vec3f_clear(f32 *);
+extern f32 func_80102D78(Actor *, f32 *);
 
+void func_808027F8_changlerboss(Actor *arg0)
+{
+    f32 sp1C[3];
+    f32 tmp;
+
+    ml_vec3f_clear(sp1C);
+    tmp = func_80102D78(arg0, sp1C);
+    arg0->unk54 = tmp;
+    arg0->rotation[1] = tmp;
+    arg0->unk50 = 0.0f;
+    arg0->rotation[0] = 0.0f;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802844_changlerboss.s")
+#else
+// NONMATCHING: 0.4f loads from .rodata instead of late_rodata R_80802D88_changlerboss
+extern s32 func_800C8A98(void);
+
+void func_80802844_changlerboss(Actor *arg0)
+{
+    *(u8 *)((u8 *)arg0 + 0x7A) = (*(u8 *)((u8 *)arg0 + 0x7A) & 0xFF3F) | 0x80;
+    arg0->unk58 = 0.4f;
+    arg0->unk54s = func_800C8A98();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802888_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802A90_changlerboss.s")
+#else
+// NONMATCHING: only a dead `b` before `move v0,zero` on the false path is missing
+extern s32 _chlightfader_entrypoint_1(s32, f32, s32);
+extern void _subaddiefade_entrypoint_3(Actor *);
+extern void func_80101FDC(Actor *, u32);
+
+s32 func_80802A90_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x2C) {
+        if (arg0->unk54s != 0) {
+            arg0->unk54s = _chlightfader_entrypoint_1(arg0->unk54s, 1.0f, 3);
+        }
+        _subaddiefade_entrypoint_3(arg0);
+        func_80101FDC(arg0, 4);
+        return 1;
+    } else {
+        return 0;
+    }
+}
+#endif
