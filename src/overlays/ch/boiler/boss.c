@@ -10,7 +10,12 @@ extern void _capod_entrypoint_3(u32);
 extern s32 D_80802ACC_chboilerboss;
 extern s32 D_80802DBC_chboilerboss;
 extern s32 D_80802E00_chboilerboss;
+extern s32 D_80802D68_chboilerboss;
 extern f32 D_80802B58_chboilerboss;
+extern s32 _gcdialogcamera_entrypoint_0(s32, s32);
+extern s32 func_800B53A4(s32);
+extern s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern void func_80802730_chboilerboss(Actor*, s32, s32);
 extern void func_80101CDC(Actor*, f32);
 extern f32 func_8010203C(Actor*, s32);
 extern f32 func_80105AC4(Actor*);
@@ -85,7 +90,12 @@ void func_808019C8_chboilerboss(s32 arg0, f32* arg1)
     func_800BBCB8(arg1, NULL, 1.0f, 1, &D_80802ACC_chboilerboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801A08_chboilerboss.s")
+void func_80801A08_chboilerboss(s32 arg0, f32* arg1)
+{
+    s32 id = func_800B53A4(1);
+    func_800BABB8(id, arg1, NULL, 1.0f, (s32*)&D_80802ACC_chboilerboss);
+    func_800BABB8(id, arg1, NULL, 1.0f, (s32*)&D_80802D68_chboilerboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801A74_chboilerboss.s")
 
@@ -190,7 +200,24 @@ void func_80802594_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808025DC_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802690_chboilerboss.s")
+#else
+// NONMATCHING: branch polarity (beqz vs bnez) and order of the two result constants
+s32 func_80802690_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+    if (_gcdialogcamera_entrypoint_0(arg1, arg2) == 0) {
+        ret = 1;
+    } else {
+        if (*(u8*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x59) != 2) {
+            func_80802730_chboilerboss(arg0, 2, 1);
+        }
+        ret = 2;
+    }
+    return ret;
+}
+#endif
 
 void func_808026F0_chboilerboss(Actor* arg0)
 {
