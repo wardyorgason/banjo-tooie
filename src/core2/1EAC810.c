@@ -51,7 +51,22 @@ u8 func_800D35BC(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D36A8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D36C4.s")
+extern s32 func_800D35D0(s32, s32);
+extern s32 func_800D3524(s32);
+extern s32 func_800D3574(s32);
+extern s32 func_800B0D6C(void *, s32);
+
+s32 func_800D36C4(s32 arg0, s32 arg1) {
+    void *p;
+    s32 x;
+
+    x = func_800D35D0(arg0, arg1);
+    p = (void *)func_800D3524(arg0);
+    if ((x < 0) || (p == 0)) {
+        return func_800D3574(arg0);
+    }
+    return ((u8 *)func_800B0D6C(p, x))[2];
+}
 
 extern s32 func_800D6C34(s32);
 
