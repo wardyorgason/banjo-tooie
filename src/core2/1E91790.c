@@ -1,19 +1,42 @@
 #include "core2/1E91790.h"
 
 
+extern s8 D_8011A630;
 extern s8 D_8011A668;
 extern s8 D_801282C5;
+extern u8 D_801282C6;
+extern s32 D_801282D0;
+
+s32 func_800D35D0(s32, s32);
+s32 func_800D3574(s32);
+s32 func_800D35BC(s32);
+s32 func_800D3724(s32);
 
 typedef struct {
 	/* 0x0 */ void* ptr;
-	/* 0x4 */ void* unk4;
+	/* 0x4 */ s32 unk4;
+	/* 0x8 */ s32 unk8;
+	/* 0xC */ s32 unkC;
 } Unk80127128;
+
+typedef struct {
+	/* 0x00 */ f32 unk0;
+	/* 0x04 */ f32 unk4;
+	/* 0x08 */ f32 unk8;
+	/* 0x0C */ f32 unkC;
+	/* 0x10 */ f32 unk10;
+	/* 0x14 */ f32 unk14;
+	/* 0x18 */ u8 unk18;
+	/* 0x19 */ u8 pad19[3];
+	/* 0x1C */ void* unk1C;
+} Unk80127128Data;
 
 extern Unk80127128 D_80127128;
 extern s32 D_8012712C;
 
 s32 func_800B8CFC(char*);
 void func_800B8E28(GraphicsBuffers*, s32, s32, char*);
+void func_800B9108(s32);
 
 void func_800B7EA0(s32 arg0, s32 arg1)
 {
@@ -26,7 +49,53 @@ void func_800B7EA0(s32 arg0, s32 arg1)
 	D_801282C0.unkB = sp34;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B7F14.s")
+#else
+// NONMATCHING: identical instruction multiset; only instruction order (scheduling) and register allocation differ
+void func_800B7F14(GraphicsBuffers* arg0)
+{
+	Gfx* p;
+
+	p = arg0->gfx++;
+	p->words.w0 = 0xDE000000;
+	p->words.w1 = (u32)(&D_8011A630 - 0x80000000);
+	p = arg0->gfx++;
+	p->words.w0 = 0xE3001201;
+	if (D_801282C0.font == 1) {
+		p->words.w1 = 0x2000;
+	} else {
+		p->words.w1 = 0;
+	}
+	p = arg0->gfx++;
+	p->words.w0 = 0xFA000000;
+	p->words.w1 = (D_801282C0.red << 24) | (D_801282C0.green << 16) | (D_801282C0.blue << 8) | D_801282C0.alpha;
+	if (D_801282C0.pattern != 0) {
+		p = arg0->gfx++;
+		p->words.w1 = 0x100000;
+		p->words.w0 = 0xE3000A01;
+		p = arg0->gfx++;
+		p->words.w0 = 0xFC117E03;
+		p->words.w1 = 0xFF0FF3FF;
+		p = arg0->gfx++;
+		p->words.w0 = 0xE200001C;
+		p->words.w1 = 0x0C184A40;
+		func_800B7EA0((s32)arg0, D_801282C0.pattern + 0xC24);
+	} else {
+		p = arg0->gfx++;
+		p->words.w1 = 0;
+		p->words.w0 = 0xE3000A01;
+		p = arg0->gfx++;
+		p->words.w1 = 0xFF2FFFFF;
+		p->words.w0 = 0xFC119623;
+		p = arg0->gfx++;
+		p->words.w1 = 0x0504A40;
+		p->words.w0 = 0xE200001C;
+	}
+	D_801282C0.unk5 = 1;
+	D_801282C0.unkC = func_800D3724(D_801282C0.font);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B80D0.s")
@@ -53,7 +122,23 @@ void func_800B811C(GraphicsBuffers* arg0) {
 	D_801282C0.unk5 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8148.s")
+s32 func_800B8148(u8* arg0)
+{
+	s32 idx;
+	void* tex;
+
+	idx = func_800D35D0(D_801282C6, arg0[0]);
+	if (idx == -1) {
+		return 0;
+	}
+	tex = (void*)func_800D3524(D_801282C6);
+	if (tex == 0) {
+		return 0;
+	}
+	D_801282D0 = func_800B0D58(tex);
+	arg0[0] = idx;
+	return tex;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B81CC.s")
 
@@ -109,7 +194,22 @@ void graphics_setTextScale(f32 size)
 	D_801282C0.size = size;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8CFC.s")
+s32 func_800B8CFC(char* arg0)
+{
+	s32 total;
+	s32 prev;
+	s32 i;
+	s32 w;
+
+	total = 0;
+	prev = 0;
+	for (i = 0; i < string_length(arg0); i++) {
+		w = func_800D36C4(D_801282C0.font, arg0[i]);
+		total = (s32)((f32)total + (f32)(w + prev) * 0.5f);
+		prev = w;
+	}
+	return (s32)((f32)total * D_801282C0.size);
+}
 
 void graphics_drawChar(GraphicsBuffers* arg0, s32 coordX, s32 coordY, char charToPrint)
 {
@@ -121,7 +221,42 @@ void graphics_drawChar(GraphicsBuffers* arg0, s32 coordX, s32 coordY, char charT
 
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B8E28.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40 and stack slots 0x38/0x3C; register numbering; my zero-init of the two width locals adds 2 `move sN,zero`
+void func_800B8E28(GraphicsBuffers* arg0, s32 arg1, s32 arg2, char* arg3)
+{
+	s32 sp38 = 0;
+	s32 sp3C = 0;
+	s32 ret;
+
+	if (D_801282C0.unkC == 0) {
+		return;
+	}
+	if (D_801282C0.unk7 != 0) {
+		sp3C = (s32)(func_800D3574(D_801282C0.font) * D_801282C0.size);
+		D_801282C0.unk8 = 0;
+	} else {
+		sp38 = (s32)(func_800D35BC(D_801282C0.font) * D_801282C0.size);
+		D_801282C0.unk8 = 0;
+	}
+	while (*arg3 != 0) {
+		ret = func_800B81CC(arg0, arg1, arg2, *arg3);
+		arg3++;
+		if (D_801282C0.unk7 != 0 && D_801282C0.unk8 == 0) {
+			arg1 += ret / 2;
+			D_801282C0.unk8 = 1;
+		} else if (D_801282C0.unk7 == 0) {
+			arg1 += sp38;
+		} else if (ret != 0) {
+			arg1 += ret;
+		} else {
+			arg1 += sp3C;
+		}
+	}
+}
+#endif
 
 void func_800B8F88(GraphicsBuffers* arg0, s32 arg1, char* arg2)
 {
@@ -165,7 +300,23 @@ void func_800B90E8(void)
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9108.s")
+#else
+// NONMATCHING: only register numbering differs (a3/t6/t7/t9/t1/t2 vs t0/v1/v1/a3/t7/t8); same instructions
+void func_800B9108(s32 arg0)
+{
+	Unk80127128Data* data;
+	s32 tmp;
+
+	tmp = D_80127128.unk4 - 1;
+	D_80127128.unk4 = tmp;
+	if (arg0 < tmp) {
+		data = D_80127128.ptr;
+		aligned4_memcpy(&data->entries[arg0 * 0x18], &data->entries[tmp * 0x18], 0x18);
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9170.s")
 
