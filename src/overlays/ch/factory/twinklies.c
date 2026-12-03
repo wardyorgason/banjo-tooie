@@ -151,7 +151,14 @@ f32 func_80801F5C_chfactorytwinklies(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801FAC_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80802020_chfactorytwinklies.s")
+s32 func_80802020_chfactorytwinklies(Actor* arg0)
+{
+    s32 ret;
+
+    ret = timer_reachedZero((f32*)&arg0->actorData[4]);
+    arg0->position[1] = func_800F12D4(*(f32*)&arg0->actorData[4], 0.0f, 0.6f, 0.0f, -250.0f);
+    return ret;
+}
 
 s32 func_8080207C_chfactorytwinklies(Actor* arg0)
 {
