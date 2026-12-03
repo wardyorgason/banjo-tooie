@@ -93,6 +93,44 @@ void func_8080031C_glrtc(u8 **arg0, u8 *arg1, s32 arg2)
     *arg0 = p;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_80800474_glrtc.s")
+#else
+// NONMATCHING: register allocation only (loop values in v0/v1 + a0/a1 shifts vs a0/a1 + t6..t1)
+void func_80800474_glrtc(u8 **arg0, u8 *arg1, s32 arg2)
+{
+    u32 d[2];
+    s32 val;
+    u8 quad[4];
+    u8 *p;
+    s32 i;
+    s32 pad1;
+    s32 pad2;
+
+    p = *arg0;
+    ((u8 *)d)[3] = p[0];
+    ((u8 *)d)[2] = p[1];
+    ((u8 *)d)[1] = p[2] & 0xF;
+    ((u8 *)d)[7] = p[2];
+    ((u8 *)d)[6] = p[3];
+    ((u8 *)d)[5] = p[4];
+    p += 5;
+    d[1] >>= 4;
+    for (i = 0; i < 4; i++) {
+        quad[0] = d[0] << 3;
+        d[0] >>= 5;
+        quad[3] = d[1] << 3;
+        d[1] >>= 5;
+        if (quad[0] == quad[3]) {
+            val = 0;
+        } else {
+            bcopy(p, &val, 4);
+            p += 4;
+        }
+        func_808005B0_glrtc(arg1, i & 0xFF, arg2, quad, val);
+    }
+    *arg0 = p;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_808005B0_glrtc.s")
