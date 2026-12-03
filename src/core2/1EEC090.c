@@ -1,7 +1,21 @@
 #include "core2/1EEC090.h"
 
 void func_801107F0(u8 *self, u8 *arg1);
-void func_800FAB50(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 arg4);
+s32 func_800FAB50(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 arg4);
+
+s32 func_80110898(u8* arg0);
+s32 func_8010FFD0(u8* arg0);
+void func_80110770(u8* arg0, f32* arg1);
+s32 func_80110840(u8* arg0);
+void func_80113688(u8* arg0, u8* arg1, f32* arg2);
+f32 func_800F5B64(s32 arg0, f32* arg1);
+s32 func_800C6A7C(f32* arg0, f32* arg1, f32* arg2, s32 arg3);
+s32 func_800E8714(s32 arg0);
+void func_800E8870(u8 arg0, f32 arg1);
+void func_800E87E0(s32 arg0);
+void func_800CB0E8(void* arg0, f32* arg1, s32 arg2);
+void func_800CA740(f32* arg0, f32* arg1);
+void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
 
 s32 func_801127A0() 
 {
@@ -66,7 +80,18 @@ void func_80112D08(u8* arg0, s32 arg1, f32 arg2, f32 arg3)
     *(f32*)(*(u8**)(arg0 + 0x60) + 4) = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D2C.s")
+void func_80112D2C(u8* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    func_801107F0(arg0, sp34);
+    func_801127A8((PlayerState*)arg0, sp1C);
+    ml_getdiff_vec3f(sp28, sp34, sp1C);
+    func_800F1EA4(sp28, (f32*)(*(u8**)(arg0 + 0x60) + 0x14));
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0x18) = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D90.s")
 
