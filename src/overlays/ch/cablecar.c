@@ -74,7 +74,20 @@ void func_808005E0_chcablecar(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800914_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800AF4_chcablecar.s")
+s32 func_80103D70(Actor*);
+
+void func_80800AF4_chcablecar(Actor* arg0, s32 arg1)
+{
+    _subaddieDll_entrypoint_4(arg0, 0);
+    func_80103D70(arg0);
+    func_80101FDC(arg0, arg1);
+    if (arg0->unk0->unk28_13) {
+        func_80015178(2);
+        *(u8*)((u8*)arg0->unk0 + 0x2A) &= ~0x20;
+    }
+    arg0->actorData[4] = 0;
+    arg0->unk64_19 = 0;
+}
 
 void func_80800B74_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
 {
