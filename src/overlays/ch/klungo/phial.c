@@ -115,7 +115,48 @@ void func_80800018_chklungophial(Actor *arg0)
 
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800204_chklungophial.s")
+#else
+// NONMATCHING: delta/found swap two stack slots, float regs and add.s operands swapped; 0.6f from .rodata
+void func_80800204_chklungophial(Actor *arg0)
+{
+    f32 sp28[3];
+    Actor *found;
+    f32 delta;
+    void *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (timer_reachedZero((f32 *)((u8 *)mem + 0x10))) {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)&D_80800CCC_chklungophial);
+    }
+    if (arg0->unk70_10 == 1) {
+        delta = time_getDelta();
+        found = _subaddiefind_entrypoint_2(0x423, 0);
+        *(f32 *)((u8 *)arg0 + 0x48) = ml_normalizeAngle_f(*(f32 *)((u8 *)arg0 + 0x48) + delta * *(f32 *)((u8 *)arg0 + 0x50));
+        *(f32 *)((u8 *)arg0 + 0x44) = ml_normalizeAngle_f(*(f32 *)((u8 *)arg0 + 0x44) + delta * *(f32 *)((u8 *)arg0 + 0x54));
+        *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)arg0 + 0x2C) - 800.0f * delta;
+        if (func_8010B990(arg0, 0x400007) & 0x20) {
+            func_808003C8_chklungophial(arg0, 1);
+        }
+        if (rand_percentChance(0.6f) && found != NULL) {
+            _subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp28);
+            func_80800AEC_chklungophial((s32)found, sp28, 0.0f);
+        }
+    }
+    if (!func_800BFA1C(arg0->position)) {
+        actor_mark_delete(arg0);
+        if (*(s32 *)((u8 *)mem + 0xC) != 0) {
+            func_800C8B84(*(s32 *)((u8 *)mem + 0xC));
+            *(s32 *)((u8 *)mem + 0xC) = 0;
+        }
+    }
+    if (*(s32 *)((u8 *)mem + 0xC) != 0) {
+        func_800C8CB8(*(s32 *)((u8 *)mem + 0xC), arg0->position);
+    }
+}
+
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_8080038C_chklungophial.s")
 
