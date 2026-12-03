@@ -1,8 +1,15 @@
 #include "gc/zoombox.h"
 
-void func_80800294_gczoombox(ZoomboxStruct*, s32);
+void func_80800294_gczoombox(ZoomboxStruct* arg0, s32 arg1);
+void func_80800228_gczoombox(ZoomboxStruct*);
+void func_80802BF4_gczoombox(ZoomboxStruct*);
+void func_808004D0_gczoombox(ZoomboxStruct*);
+s32 gczoombox_entrypoint_7(ZoomboxStruct*, s32, s32*);
+u16 _gczoomboxdata_entrypoint_1(s32);
+s32 func_800AF5A0(s32);
 
 void gczoombox_entrypoint_16(ZoomboxStruct*);
+void gczoombox_entrypoint_15(ZoomboxStruct*);
 
 extern s16 D_80803E80_gczoombox[];
 
@@ -87,7 +94,25 @@ void func_80800358_gczoombox(ZoomboxStruct* arg0, f32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808003D8_gczoombox.s")
 
+void gczoombox_entrypoint_17(ZoomboxStruct*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800470_gczoombox.s")
+#else
+// NONMATCHING: identical instruction sequence, only the scratch registers differ
+void func_80800470_gczoombox(ZoomboxStruct* arg0)
+{
+    *(u8*)((u8*)arg0 + 0x1E7) |= 4;
+    *(u8*)((u8*)arg0 + 0x1E5) |= 1;
+    arg0->unk171 = 5;
+    if (arg0->unk1E4_4)
+    {
+        func_80800358_gczoombox(arg0, 0.2f);
+    }
+    arg0->unk170 = 0;
+    gczoombox_entrypoint_17(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808004D0_gczoombox.s")
 
@@ -170,7 +195,17 @@ void func_80800E44_gczoombox(ZoomboxStruct* arg0, char* dst, char* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80801B30_gczoombox.s")
+void func_80801B30_gczoombox(ZoomboxStruct* arg0)
+{
+    arg0->unk171 = 8;
+    gczoombox_entrypoint_15(arg0);
+    arg0->unk1E0 = 0.0f;
+    if (*(u8*)((u8*)arg0 + 0x1E4) & 1) {
+        arg0->unk1AE = arg0->unk1B2 + 0x8C;
+    } else {
+        arg0->unk1AE = arg0->unk1B2 - 0x8C;
+    }
+}
 
 void func_80801B90_gczoombox(ZoomboxStruct* arg0)
 {
@@ -201,7 +236,17 @@ void func_80801BD0_gczoombox(ZoomboxStruct* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802B94_gczoombox.s")
+void func_80802B94_gczoombox(ZoomboxStruct* arg0, s32 arg1)
+{
+    if (arg1 != 0x44) {
+        *(u16*)((u8*)arg0 + 0x140) = _gczoomboxdata_entrypoint_1(arg1);
+        *(u8*)((u8*)arg0 + 0x1D1) = func_800AF5A0(asset_load(*(u16*)((u8*)arg0 + 0x140)));
+        *(u8*)((u8*)arg0 + 0x1CF) = 0;
+    } else {
+        *(u16*)((u8*)arg0 + 0x140) = 0;
+        *(u8*)((u8*)arg0 + 0x1D1) = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802BF4_gczoombox.s")
 
@@ -215,7 +260,26 @@ s32 gczoombox_entrypoint_6(ZoomboxStruct* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_7.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_8.s")
+#else
+// NONMATCHING: same calls/stores; original keeps arg1 in a3 and returns the call result
+// directly, mine uses a ret local (extra move v1/v0) and a branch-likely for the first test
+s32 gczoombox_entrypoint_8(ZoomboxStruct* arg0, s32 arg1)
+{
+    s32 sp1C;
+    s32 ret;
+
+    ret = 0;
+    if (!(arg0->unk177 & 4)) {
+        if (arg1 != 0) {
+            sp1C = arg1;
+            ret = gczoombox_entrypoint_7(arg0, 1, &sp1C);
+        }
+    }
+    return ret;
+}
+#endif
 
 void gczoombox_entrypoint_9(ZoomboxStruct* arg0) {
     arg0->unk177 = (u8)(arg0->unk177 | 1);
@@ -292,9 +356,41 @@ void gczoombox_entrypoint_23(ZoomboxStruct* arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_24.s")
+#else
+// NONMATCHING: identical instructions, scratch registers one number lower (t6/t7/t8/t9 vs t7/t8/t9/t0)
+void gczoombox_entrypoint_24(ZoomboxStruct* arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
+        *(u8*)((u8*)arg0 + 0x1E6) |= 1;
+    }
+    else
+    {
+        *(u8*)((u8*)arg0 + 0x1E6) &= ~1;
+    }
+    func_80802BF4_gczoombox(arg0);
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_25.s")
+#else
+// NONMATCHING: identical instructions, scratch registers one number lower (t6/t7/t8/t9 vs t7/t8/t9/t0)
+void gczoombox_entrypoint_25(ZoomboxStruct* arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
+        *(u8*)((u8*)arg0 + 0x1E7) |= 1;
+    }
+    else
+    {
+        *(u8*)((u8*)arg0 + 0x1E7) &= ~1;
+    }
+    func_80802BF4_gczoombox(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_26.s")
 
@@ -335,7 +431,29 @@ void gczoombox_entrypoint_31(ZoomboxStruct* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_33.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_34.s")
+#else
+// NONMATCHING: same calls/constants; mine fills the delay slots with branch-likely (beqzl/beql)
+// and orders `sw ra` before `beqz a0`, original has plain branches and uses v1 for the result
+s32 gczoombox_entrypoint_34(ZoomboxStruct* arg0)
+{
+    s32 ret;
+    s32 st;
+
+    ret = 0;
+    if (arg0 != NULL) {
+        st = arg0->unk171;
+        if (st != 0 && st != 7 && st != 9) {
+            gczoombox_entrypoint_10(arg0);
+            gczoombox_entrypoint_13(arg0);
+            func_808004D0_gczoombox(arg0);
+            ret = 1;
+        }
+    }
+    return ret;
+}
+#endif
 
 void gczoombox_entrypoint_35(ZoomboxStruct* arg0, Unk80132ED0* arg1, s16 arg2, s32 arg3) {
     arg0->unk130 = arg1;
