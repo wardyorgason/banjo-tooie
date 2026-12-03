@@ -25,6 +25,23 @@ typedef struct {
 void func_801078DC(Actor *, void *);
 s32 func_80107320(Actor *);
 
+/* prototypes for the functions and data this unit needs */
+s32 func_80107784(Actor *, Unk1EE06E0Arg *);
+s32 func_80107858(Actor *, Unk1EE06E0Arg *);
+s32 func_801078AC(Actor *, f32 *);
+void func_80107448(Actor *, void *);
+void func_8010754C(Actor *, void *);
+void func_801075E4(Actor *, void *);
+void func_80107A80(void);
+f32 func_80103F38(Actor *, f32 *);
+s32 _subaddievolume_entrypoint_0(Actor *, f32 *, s32, s32, s32 *);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+s32 func_800B5BE4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern s32 D_801244FC[];
+extern s32 D_80124508[];
+extern s32 D_80124538[];
+
 typedef struct {
     f32 unk0;
     s16 unk4[3];
@@ -83,7 +100,36 @@ Unk1EE06E0Elem *func_80106F30(Actor *arg0) {
     return freelist_at(D_80136F00, arg0->unk94_20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106F70.s")
+void func_80106F70(Actor *arg0) {
+    Unk1EE06E0Elem *e = func_80106F30(arg0);
+    f32 sp28[3];
+
+    switch (e->unkA) {
+        case 1:
+            if (func_80107858(arg0, (Unk1EE06E0Arg *)e)) {
+                func_80107070(arg0, 4);
+            }
+            break;
+        case 2:
+            if (_subaddiefade_entrypoint_0(arg0) == 0) {
+                func_80107070(arg0, 3);
+            }
+            break;
+        case 3:
+            if (func_801078AC(arg0, (f32 *)e)) {
+                ml_vec3s_to_vec3f(sp28, e->unk4);
+                if (func_8010CAC0(sp28, 0xC8) == 0) {
+                    func_80107070(arg0, 4);
+                }
+            }
+            break;
+        case 4:
+            if (func_80107784(arg0, (Unk1EE06E0Arg *)e)) {
+                func_80107070(arg0, 0);
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107070.s")
 
