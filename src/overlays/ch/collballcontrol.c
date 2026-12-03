@@ -170,7 +170,11 @@ s32 func_808022F0_chcollballcontrol(Actor *arg0)
     return func_800BBCB8((f32 *)arg0, NULL, 1.0f, 2, (s32 *)D_80804E4C_chcollballcontrol);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802324_chcollballcontrol.s")
+void func_80802324_chcollballcontrol(Actor *arg0)
+{
+    func_800BBCB8((f32 *)arg0, NULL, 1.0f, 0xA, (s32 *)D_80804E94_chcollballcontrol);
+    func_800BBCB8((f32 *)arg0, NULL, 1.0f, 5, (s32 *)D_80804EE4_chcollballcontrol);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080237C_chcollballcontrol.s")
 
