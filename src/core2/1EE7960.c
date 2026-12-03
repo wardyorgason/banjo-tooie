@@ -11,7 +11,17 @@ typedef struct {
     void* unk1C;
 } Unk1EE7960;
 
+typedef struct {
+    f32 unk0[3];
+    s32 unkC[3];
+    f32 unk18;
+} Unk800B3310Elem;
+
 extern Unk1EE7960 D_80137060;
+
+extern s32 D_80137064;
+extern s32 D_80137078;
+extern s32 D_8013707C;
 extern s32 D_80137074;
 
 s32 func_800B3310(s32);
@@ -25,11 +35,41 @@ void func_800B3748(s32);
 void func_800B38C8(s32);
 void func_800B237C(s32, f32*, f32*);
 void func_80019224(f32*, f32*);
+void func_800192FC(f32*, f32*);
 void func_800B3494(s32, f32*, f32);
+s32 func_800B3784(s32);
+void func_800B37A4(s32, s32*, s32*);
+void func_800B37B8(s32, s32*);
+void ml_vec3f_set_length(f32*, f32);
 void func_8010E204(s32, s32, s32);
-void func_8010E070(void);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E070.s")
+void func_8010E070(void)
+{
+    Unk800B3310Elem* elem;
+    f32 scale;
+
+    D_80137060.unk11 = func_800B3784((s32)D_80137060.unk14);
+    func_800B37A4((s32)D_80137060.unk14, &D_80137078, &D_8013707C);
+    if (D_80137060.unk10 == 0) {
+        for (elem = (Unk800B3310Elem*)D_80137060.unk18; elem < (Unk800B3310Elem*)D_80137060.unk1C; elem++) {
+            func_800192FC(elem->unk0, elem->unk0);
+            ml_vec3f_set_length(elem->unk0, 256.0f);
+        }
+    }
+    if (D_80137060.unk11 >= 2) {
+        scale = 0.0f;
+        for (elem = (Unk800B3310Elem*)D_80137060.unk18; elem < (Unk800B3310Elem*)D_80137060.unk1C; elem++) {
+            scale += elem->unk18;
+        }
+        scale = 1.0f / scale;
+        for (elem = (Unk800B3310Elem*)D_80137060.unk18; elem < (Unk800B3310Elem*)D_80137060.unk1C; elem++) {
+            elem->unkC[0] = (s32)((f32)elem->unkC[0] * (1.0f - elem->unk18 * scale));
+            elem->unkC[1] = (s32)((f32)elem->unkC[1] * (1.0f - elem->unk18 * scale));
+            elem->unkC[2] = (s32)((f32)elem->unkC[2] * (1.0f - elem->unk18 * scale));
+        }
+    }
+    func_800B37B8((s32)D_80137060.unk14, &D_80137064);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE7960/func_8010E204.s")
 
