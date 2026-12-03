@@ -6,6 +6,12 @@ s32 timer_reachedZero(f32*);
 f32 func_800F12D4(f32, f32, f32, f32, f32);
 f32 rand_fBounded(f32, f32);
 void func_808006C0_chfactorytwinklies(Actor*);
+void func_800A16BC(s32);
+s32 func_800CEAA8(s32);
+void func_800CE88C(s32, s32);
+s32 _susubgame_entrypoint_2(Actor*, void*);
+void _susubgame_entrypoint_4(Actor*, void*);
+u32 func_800FDC28(u32);
 s32 _subaddiemulti_entrypoint_2(void);
 void func_80101FDC(Actor*, u32);
 void _gcfrontend_entrypoint_10();
@@ -48,7 +54,20 @@ ActorData* chfactorytwinklies_entrypoint_5()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080040C_chfactorytwinklies.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080064C_chfactorytwinklies.s")
+void func_8080064C_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800A16BC(0);
+    if (func_800CEAA8(0)) {
+        func_800CE88C(0, 0);
+    }
+    if (_susubgame_entrypoint_2(arg0, (u8*)mem + 0xAC)) {
+        _susubgame_entrypoint_4(arg0, (u8*)mem + 0xAC);
+    }
+    func_800FDC28(0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808006C0_chfactorytwinklies.s")
 
