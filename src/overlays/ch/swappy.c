@@ -25,7 +25,29 @@ void func_808000B0_chswappy(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_80800300_chswappy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/func_808003DC_chswappy.s")
+extern s32 func_800E3E8C(f32*, f32);
+extern void func_8010A73C(Actor*, s32);
+extern s32 bs_getSplitStatus(void);
+extern void func_800E3980(f32*);
+extern f32 ml_vec3f_distance_sq(f32*, f32*);
+
+void func_808003DC_chswappy(Actor* arg0, s32 arg1)
+{
+    s32 sp34;
+    f32 sp28[3];
+
+    sp34 = func_800E3E8C(arg0->position, 300.0f);
+    func_8010A73C(arg0, arg1);
+    if (sp34 && bs_getSplitStatus() == 2)
+    {
+        func_800E3980(sp28);
+        if (ml_vec3f_distance_sq(arg0->position, sp28) < 6250000.0f)
+        {
+            arg0->unk7C_12 = 1;
+        }
+        arg0->unk7C_14 = 1;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/chswappy_entrypoint_0.s")
 
