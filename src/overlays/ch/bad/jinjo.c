@@ -15,6 +15,10 @@ extern s16 D_80801384_chbadjinjo[];
 extern f32 func_80800278_chbadjinjo();
 extern void func_800BA594(unkStruct800BA198 *, f32, f32);
 extern void func_800BA834(unkStruct800BA198 *, s16, s16, s16, s16, s16, s16);
+extern s32 func_800B53A4(s32);
+extern void func_800BA22C(s32, s32);
+extern void func_800BA994(unkStruct800BA198 *, s16, s16, s16, s16, s16, s16);
+extern void func_8080000C_chbadjinjo(s32, f32 *, s32);
 ActorData* chbadjinjo_entrypoint_0()
 {
     return &D_80801288_chbadjinjo;
@@ -32,7 +36,15 @@ void func_8080000C_chbadjinjo(s32 arg0, f32 *arg1, s32 arg2)
     func_800BA7C4((unkStruct800BA198 *)arg0, 0.5f, 0.5f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_8080010C_chbadjinjo.s")
+void func_8080010C_chbadjinjo(Actor *arg0, f32 arg1, s32 arg2)
+{
+    s32 obj;
+
+    obj = func_800B53A4(0xA);
+    func_8080000C_chbadjinjo(obj, (f32 *)arg0, arg2);
+    func_800BA994((unkStruct800BA198 *)obj, -0xF, (s16)(-60.0f + arg1), 0x15E, -5, (s16)(60.0f + arg1), 0x1C2);
+    func_800BA22C(obj, 0xA);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_808001B0_chbadjinjo.s")
 
