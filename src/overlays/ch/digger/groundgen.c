@@ -56,6 +56,8 @@ s32 func_808000AC_chdiggergroundgen(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#endif
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/groundgen/func_80800118_chdiggergroundgen.s")
 
 extern void _subaddielink_entrypoint_1(s32*, s32);
@@ -84,4 +86,48 @@ void func_808002C4_chdiggergroundgen(Actor* arg0)
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800548_chdiggergroundgen);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/groundgen/func_8080035C_chdiggergroundgen.s")
+#else
+// NONMATCHING: float constants land in .rodata (R_808004EC/F0/F4/F8 in original late_rodata), shifting the section
+extern s32 timer_reachedZero(f32*);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern f32 func_8001395C(f32);
+extern void func_8008FB10(f32*, f32, f32, f32);
+extern void func_800B4470(f32*, s32, s32*, s32, f32, f32, s32, s32, s32);
+extern void func_800C4104(s32, f32, s32, f32*, f32, f32);
+extern void func_80101FDC(Actor*, u32);
+extern s32 D_80800554_chdiggergroundgen;
+
+typedef struct {
+    u8 pad0[8];
+    f32 unk8;
+    u8 padC[0x2C];
+    f32 unk38;
+    u8 pad3C[0x29];
+    u8 unk65;
+} GroundgenLink;
+
+void func_8080035C_chdiggergroundgen(Actor* arg0)
+{
+    void* temp;
+    s32 s0;
+    s32 timer;
+    f32 val;
+
+    temp = actor_getAdditionalMem(arg0, 0);
+    s0 = _subaddielink_entrypoint_4(temp);
+    timer = timer_reachedZero(&arg0->unk58);
+    val = ml_map_f(arg0->unk58, 0.0f, 0.85f, 1.0f, 0.0f);
+    func_800EFE50((f32*)(s0 + 4), arg0->position, (f32*)((u8*)temp + 8), val);
+    ((GroundgenLink*)s0)->unk8 += func_8001395C(val * 3.1415927f) * 250.0f;
+    func_8008FB10((f32*)(s0 + 4), 90.0f, arg0->position[1] - ((GroundgenLink*)s0)->unk8, ((GroundgenLink*)s0)->unk38 * 100.0f);
+    if (timer) {
+        func_800B4470((f32*)(s0 + 4), 0, &D_80800554_chdiggergroundgen, 1, 0.8f, 0.0f, 100, 150, 0);
+        func_800C4104(0x419, 1.0f, 0x6D60, (f32*)(s0 + 4), 1250.0f, 2500.0f);
+        ((GroundgenLink*)s0)->unk65 |= 0x10;
+        func_80101FDC(arg0, 1);
+    }
+}
+#endif
