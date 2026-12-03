@@ -202,7 +202,28 @@ void func_80802130_sucoaster(Actor *arg0, SuCoasterStepMem *arg1, s16 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802260_sucoaster.s")
 
+f32 func_80102D78(Actor *, f32 *);
+f32 func_800F1DCC(f32, f32);
+f32 ml_normalizeAngle_f(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080230C_sucoaster.s")
+#else
+// NONMATCHING: lui/lwc1 pair emitted in the opposite order
+f32 func_8080230C_sucoaster(Actor *arg0, void *arg1)
+{
+    f32 a;
+    f32 ang;
+
+    ang = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+    if (0.0f < func_800F1DCC(arg0->rotation[1], ang)) {
+        a = 110.0f;
+    } else {
+        a = -110.0f;
+    }
+    return ml_normalizeAngle_f(a + ang);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802384_sucoaster.s")
 
