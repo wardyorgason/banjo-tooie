@@ -32,7 +32,7 @@ void func_80800620_chchuffycont(Actor*, s32);
 s32 func_808006A4_chchuffycont(s32);
 s32 func_8080070C_chchuffycont(Actor*);
 void func_80800A7C_chchuffycont(Actor*);
-void _gcnewoption_entrypoint_0(OptionState*);
+void func_8080046C_chchuffycont(Actor*, OptionState*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/func_80800000_chchuffycont.s")
 
