@@ -707,7 +707,25 @@ void func_80801DC0_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080222C_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802304_bsfirstp.s")
+f32 func_80802304_bsfirstp(f32 arg0, f32 arg1, f32 arg2)
+{
+    f32 ret;
+    f32 t;
+    f32 inv;
+
+    ret = 0.0f;
+    if (arg2 != 0) {
+        t = arg1 - arg2;
+        inv = 1.0f / arg2;
+        if (t < arg0) {
+            ret = (arg0 - t) * inv;
+        } else if (arg0 < -t) {
+            ret = (arg0 + t) * inv;
+        }
+        ret = func_800F0DC0(ret, 1.0f);
+    }
+    return ret;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808023A0_bsfirstp.s")
