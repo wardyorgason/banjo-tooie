@@ -10,9 +10,11 @@ void ml_getdiff_vec3f(f32 *dst, f32 *a, f32 *b);
 s32 func_800BEF00(f32 *a, f32 *b, f32 *c, s32 d);
 f32 ml_vec3f_distance_sq(f32 *a, f32 *b);
 s32 func_800C6B78(f32 *a, f32 *b, f32 c, s32 d, s32 e, s32 f);
+s32 func_800C6C94(f32 *a, f32 b, f32 *c, s32 d);
 void ml_vec3f_set_length(f32 *vec, f32 len);
 void ml_vec3f_add(f32 *dst, f32 *src);
 void ml_vec3f_subtract(f32 *dst, f32 *src);
+void func_800C7A68(f32 *a, f32 b, f32 *c);
 
 typedef struct {
     /* 0x0 */ u16 unk0;
@@ -58,6 +60,12 @@ s32 func_800FABF4(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5) 
     return ret;
 }
 
+typedef struct {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ f32 unk8;
+} Unk1ED4440_Vec;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FACA0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAD68.s")
@@ -68,15 +76,31 @@ s32 func_800FABF4(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5) 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB040.s")
 
-void func_800FB1B0(f32 *arg0, f32 *arg1, s32 arg2) {
+s32 func_800FB1B0(f32 *arg0, f32 *arg1, s32 arg2) {
     f32 sp24[3];
     f32 sp18[3];
 
     ml_vec3f_copy(sp18, arg1);
-    func_800C6A7C(arg0, sp18, sp24, arg2);
+    return func_800C6A7C(arg0, sp18, sp24, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB1EC.s")
+f32 func_800FB1EC(f32 *arg0, f32 arg1, f32 *arg2, s32 arg3) {
+    Unk1ED4440_Vec sp24;
+
+    func_800C7A68(arg0, arg1, (f32 *)&sp24);
+    if (func_800FB1B0(arg2, (f32 *)&sp24, arg3) == 0) {
+        return arg1;
+    }
+    func_800C7A68(arg0, 1.0f, (f32 *)&sp24);
+    if (func_800FB1B0(arg2, (f32 *)&sp24, arg3) == 0) {
+        return 1.0f;
+    }
+    func_800C7A68(arg0, 0.0f, (f32 *)&sp24);
+    if (func_800FB1B0(arg2, (f32 *)&sp24, arg3) == 0) {
+        return 0.0f;
+    }
+    return arg1;
+}
 
 s32 func_800FB2AC(f32 *arg0, f32 arg1) {
     f32 sp44[3];
