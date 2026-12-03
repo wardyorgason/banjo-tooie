@@ -355,7 +355,32 @@ void func_80800E44_gczoombox(ZoomboxStruct* arg0, char* dst, char* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800FE0_gczoombox.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80801424_gczoombox.s")
+typedef struct {
+    u8 pad0[0x1AE];
+    s16 unk1AE;
+    s16 unk1B0;
+    s16 unk1B2;
+    u8 pad1B4[0x8];
+    s16 unk1BC;
+    u8 pad1BE[0x1E];
+    f32 unk1DC;
+    u8 unk1E0[0x4];
+    u8 unk1E4;
+    u8 pad1E5[0x7];
+    f32 unk1EC;
+} ZoomboxLocalD;
+
+void func_80801424_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx)
+{
+    ZoomboxLocalD* p = (ZoomboxLocalD*)arg0;
+    s32 a2;
+
+    _fxdialog_entrypoint_0();
+    _fxdialog_entrypoint_1(p->unk1AE, p->unk1B0);
+    _fxdialog_entrypoint_2(p->unk1DC);
+    a2 = (p->unk1E4 & 1) ? 2 : 0;
+    _fxdialog_entrypoint_3(gfx, p->unk1EC * (216.0f * p->unk1DC), a2, p->unk1BC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808014A8_gczoombox.s")
 
