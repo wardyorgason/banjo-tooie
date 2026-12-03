@@ -81,7 +81,25 @@ void sudeflect_entrypoint_4(f32* arg0, f32* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800630_sudeflect.s")
+s32 func_80800630_sudeflect(s32 arg0)
+{
+    s32 var;
+
+    if (func_800F6720())
+    {
+        return 1;
+    }
+    if (character_getTransform(arg0) == 0x11)
+    {
+        return 1;
+    }
+    var = func_800F52B8(arg0, 0);
+    if (var == 1 || var == 0xB)
+    {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_808006A4_sudeflect.s")
 
