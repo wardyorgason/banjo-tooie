@@ -517,7 +517,18 @@ void func_801001D8(void)
 	func_800FFB74();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_80100230.s")
+s32 func_80100230(Actor* actor, f32* arg1)
+{
+	if (!actor->unk7C_14)
+	{
+		return 0;
+	}
+	if (!actor->unk7C)
+	{
+		return 1;
+	}
+	return ml_vec3f_distance_sq(arg1, actor->position) > (f32)(actor->unk7C * actor->unk7C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_801002C0.s")
 
