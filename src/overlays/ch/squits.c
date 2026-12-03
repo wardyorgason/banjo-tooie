@@ -27,7 +27,27 @@ void func_8080000C_chsquits(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_808001A4_chsquits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_80800358_chsquits.s")
+void func_808003C4_chsquits(Actor*);
+void func_80800564_chsquits(Actor*);
+
+void func_80800358_chsquits(Actor* arg0)
+{
+    ChsquitsActor* a = (ChsquitsActor*)arg0;
+
+    switch (arg0->unk6C_0)
+    {
+        case 1:
+            if (timer_reachedZero_dupe(&a->unk2C) != 0)
+            {
+                arg0->unk6C_0 = 0;
+                func_80800564_chsquits(arg0);
+            }
+            break;
+        case 0:
+            func_808003C4_chsquits(arg0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/squits/func_808003C4_chsquits.s")
 
