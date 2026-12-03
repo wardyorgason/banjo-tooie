@@ -19,6 +19,8 @@ void func_80802A9C_chinflatableboss(Actor *arg0);
 void func_80802A00_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2);
 void func_80801EA0_chinflatableboss(Actor *arg0);
 void _subaddieDll_entrypoint_12(u8 *, s16 *);
+extern s16 D_80802D80_chinflatableboss[];
+void func_80800F84_chinflatableboss(Actor *arg0, s32 arg1);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -272,7 +274,30 @@ void func_80802450_chinflatableboss(Actor *arg0)
     func_80102FDC(arg0, *(f32 *)(mem + 0x44) - func_80101F24(arg0) * d);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808024BC_chinflatableboss.s")
+#else
+// NONMATCHING: instruction order (li a1,8 / move a0,s0) and one float reg
+void func_808024BC_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    s32 n;
+    s32 a1;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = func_80801C7C_chinflatableboss(arg0);
+    *(f32 *)(mem + 0x40) = D_80802D80_chinflatableboss[n];
+    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+    if (mem[0x497] != 0) {
+        a1 = 6;
+    } else {
+        a1 = 8;
+    }
+    func_80800F84_chinflatableboss(arg0, a1);
+    func_80101CDC(arg0, (f32)D_80802D80_chinflatableboss[0] / *(f32 *)(mem + 0x40) * 5.0f);
+    func_8008B1C8(func_80104248(arg0), 0.8f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802590_chinflatableboss.s")
 
