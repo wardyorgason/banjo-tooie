@@ -1935,7 +1935,28 @@ f32 func_808069BC_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808069FC_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806AD0_bsfirstp.s")
+#else
+// NONMATCHING: frame 8 bytes small (all slots 8 low); 0.033333335f from .rodata not R_8080A55C
+f32 func_80806AD0_bsfirstp(PlayerState* self, f32 arg1, f32 arg2)
+{
+    BsFirstP* temp = self->firstp;
+    f32* p = (f32*)((u8*)temp + 0x210);
+    f32 d = func_800D9004() - 0.033333335f;
+    f32 sp34;
+    f32 sp30;
+
+    sp34 = func_808057C8_bsfirstp(p, arg1, *(s32*)((u8*)temp + 0x1F0), 0.033333335f, arg2);
+    if (d != 0.0f) {
+        sp30 = func_808057C8_bsfirstp(p, arg1, *(s32*)((u8*)temp + 0x1F0), d, arg2);
+    } else {
+        sp30 = 0.0f;
+    }
+    func_808052A4_bsfirstp(&sp30, (f32*)((u8*)temp + 0x214));
+    return sp34 + sp30;
+}
+#endif
 
 void bsfirstp_entrypoint_28(PlayerState* self, PlayerState* arg1)
 {
