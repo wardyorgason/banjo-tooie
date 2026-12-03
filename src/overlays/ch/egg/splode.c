@@ -5,7 +5,7 @@ typedef struct {
     s32 unk0;
     s16 unk4;
     s16 unk6;
-    s32 unk8;
+    f32 unk8;
     f32 unkC;
     s32 unk10;
 } EggSplodeData;
@@ -24,7 +24,7 @@ extern s32 D_808008B0_cheggsplode[];
 extern s32 D_80800980_cheggsplode[];
 extern s32 D_808009E8_cheggsplode[];
 extern s32 func_8010CC10(f32*, f32);
-extern s32 func_8010CCE0(s32);
+extern void func_8010CCE0(void);
 extern s32 func_8010CCEC(void);
 extern void func_800F7A7C(s32, s32, s32, s32, f32*);
 extern s32 character_getControllerIndex(s32);
@@ -46,7 +46,71 @@ ActorData* cheggsplode_entrypoint_0()
 {
     return &D_80800994_cheggsplode;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/splode/func_8080000C_cheggsplode.s")
+void func_8080000C_cheggsplode(Actor* arg0, s32 arg1)
+{
+    f32 x;
+    f32 old;
+    f32 unk44;
+    EggSplodeData* data;
+    s32 idx;
+    s32 tmp;
+    s32 egg;
+
+    data = (EggSplodeData*)actor_getAdditionalMem(arg0, 0);
+    old = data->unk8;
+    data->unk8 += time_getDelta();
+    unk44 = data->unk8 * 2.2222223f;
+    if (0.12f < data->unk8)
+    {
+        if (old < 0.12f)
+        {
+            func_800BABB8(0, arg0->position, NULL, 1.0f, D_80800820_cheggsplode);
+            func_800BABB8(0, arg0->position, NULL, 1.0f, D_80800868_cheggsplode);
+            if (func_800D3948() == 0)
+            {
+                func_800BABB8(0, arg0->position, NULL, 1.0f, D_808008E0_cheggsplode);
+            }
+        }
+    }
+    if (1.0f < unk44)
+    {
+        unk44 = 1.0f;
+        arg0->unk70_10 = 5;
+    }
+    x = (data->unkC - 50.0f) * unk44 + 50.0f;
+    if (data->unk6 == 0)
+    {
+        if (character_existsAtIndex(data->unk0) != 0)
+        {
+            if (func_8010CC10(arg0->position, x) != 0)
+            {
+                tmp = data->unk0;
+                egg = _gcegg_entrypoint_7(data->unk4);
+                func_8010CCE0();
+                idx = func_8010CCEC();
+                while (idx != -1)
+                {
+                    if (func_808007D4_cheggsplode(*(s32 *)&arg0, idx) != 0)
+                    {
+                        func_800F7A7C(idx, tmp, egg, 5, arg0->position);
+                        func_80800778_cheggsplode(arg0, idx);
+                    }
+                    idx = func_8010CCEC();
+                }
+            }
+        }
+    }
+    if (data->unk6 == 0)
+    {
+        func_800CB840(7, *(s32 *)&arg0);
+        func_80109C4C(arg0->position, x, 2, NULL, 0, (Unk80132ED0*)arg0->unk0, arg1);
+        func_800CB870();
+    }
+    if (data->unk10 != 0)
+    {
+        func_800C8E54(data->unk10, 1.5f * x, 3.5f * x);
+    }
+}
 
 s32 func_808002A8_cheggsplode(Actor* arg0, s32 arg1, s32 arg2)
 {

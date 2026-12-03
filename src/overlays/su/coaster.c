@@ -80,7 +80,24 @@ void sucoaster_entrypoint_5(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80800C68_sucoaster.s")
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} CoasterC68Actor;
+
+typedef struct {
+    u8 pad0[0xE];
+    s16 unkE;
+} CoasterC68Mem;
+
+void func_80800C68_sucoaster(CoasterC68Actor *arg0, CoasterC68Mem *arg1, f32 arg2)
+{
+    if (arg0->unk24 > 0.6f * arg1->unkE && !func_800F20BC(((Actor *)arg0)->rotation[1], ((Actor *)arg0)->unk54, 60.0f)) {
+        arg0->unk24 *= 0.95f;
+    } else {
+        arg0->unk24 = func_800F15F8(arg0->unk24, arg1->unkE, func_80107C00() * arg2);
+    }
+}
 
 typedef struct {
     u8 pad0[0xC];
@@ -145,7 +162,23 @@ s32 sucoaster_entrypoint_9(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_11.s")
+void sucoaster_entrypoint_11(Actor *arg0, f32 arg1)
+{
+    u8 *mem;
+    f32 r;
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = func_8010203C(arg0, arg0->unk70_10);
+    arg1 *= (f32)*(s16 *)(mem + 0xC) * 0.00390625f;
+    if (0.0f != *(s16 *)(mem + 0xE)) {
+        r = arg1 / *(s16 *)(mem + 0xE);
+        if (r < 0.4f) {
+            r = 0.4f;
+        }
+        func_80101CDC(arg0, v * r);
+    }
+}
 
 s32 _subaddierouteDll_entrypoint_4(Actor *);
 s32 _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
@@ -331,9 +364,40 @@ void func_80802130_sucoaster(Actor *arg0, SuCoasterStepMem *arg1, s16 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_808021A8_sucoaster.s")
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+    u8 pad12[6];
+    u32 unk18_28 : 4;
+    u32 pad18_21 : 7;
+    u32 unk18_20 : 1;
+    u32 pad18_0 : 20;
+} SuCoaster21A8Mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802260_sucoaster.s")
+f32 func_808021A8_sucoaster(Actor *arg0, SuCoaster21A8Mem *arg1, u32 arg2)
+{
+    f32 f;
+
+    if ((arg2 & 0x1000) || arg1->unk18_20) {
+        return arg1->unk10;
+    }
+    f = (arg1->unkE / (f32)_sucoasterdata_entrypoint_4(arg1->unk18_28)) * (arg1->unkC * 0.00390625f) * arg1->unk10;
+    return ml_max_f(func_80103EAC(arg0) + 50.0f, f);
+}
+
+void func_80802260_sucoaster(Actor *arg0, void *arg1)
+{
+    actor_disableCollision(arg0);
+    arg0->unk64_24 = 0;
+    arg0->unk70_4 = 0;
+    arg0->unk70_25 = arg0->unk70_4;
+    arg0->unk64_30 = 0;
+    arg0->unk64_31 = arg0->unk64_30;
+    arg0->unk14 &= ~0x80000;
+    arg0->unk74_0 = 2;
+}
 
 f32 func_80102D78(Actor *, f32 *);
 f32 func_800F1DCC(f32, f32);
