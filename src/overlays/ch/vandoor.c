@@ -30,7 +30,36 @@ ActorData* chvandoor_entrypoint_0()
 {
     return &D_80800640_chvandoor;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_8080000C_chvandoor.s")
+#else
+// NONMATCHING: frame 8 bytes too big and stack slots shifted (same instructions)
+void func_8080000C_chvandoor(Actor* arg0)
+{
+    f32* pos;
+    s32 flag;
+
+    pos = arg0->position;
+    flag = (s32)(((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) + 0xA08);
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), pos);
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), pos);
+    *(f32*)((u8*)arg0 + 0x2C) = *(f32*)((u8*)arg0 + 0x38) * 300.0f + *(f32*)((u8*)arg0 + 0x2C);
+    *(s32*)((u8*)arg0 + 0x50) = flag;
+    if (!character_includedInTransformMask(character_getActiveIndex(), 0x8000)) {
+        flag_setValueFalse(flag);
+    }
+    if (flag_getValue(flag)) {
+        func_80800388_chvandoor(arg0, 3);
+        ml_vec3f_copy(pos, (f32*)((u8*)arg0 + 0x28));
+    } else {
+        func_80800388_chvandoor(arg0, 1);
+    }
+    func_8010A800(arg0, 0);
+    if (map_getCurrent() == 0xE7) {
+        _subaddieDll_entrypoint_0(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_80800104_chvandoor.s")
 
