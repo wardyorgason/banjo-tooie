@@ -262,7 +262,57 @@ void func_80801120_cheel(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801200_cheel.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801330_cheel.s")
+#else
+// NONMATCHING: arg0 kept in s0 (frame 0x20) where the original keeps it in a3 and spills it to its home slot around calls
+s32 func_80801330_cheel(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x97:
+        func_80101010((f32*)D_80801638_cheel);
+        break;
+    case 0x1F:
+        func_800DF744(3, arg0->unk64_19);
+        if (arg0->unk64_19) {
+            func_800DF5D8(0xFF, 0xFF, 0xFF, 0xFF);
+        } else {
+            func_800DF5D8(0x60, 0x60, 0x60, 0xFF);
+        }
+        func_801015D0(arg0);
+        break;
+    case 0x3F:
+        if (((Unk80132ED0*)arg2)->unk24_22 == 0x26E) {
+            func_80801200_cheel(arg0, 6);
+            *(f32*)((u8*)arg0 + 0x58) = 10.0f;
+        } else {
+            func_80801200_cheel(arg0, 8);
+        }
+        break;
+    case 0x3E:
+        if (((Unk80132ED0*)arg2)->unk24_22 == 0) {
+            if (activePlayer_getTransformation() == 0xC) {
+                func_800904C8(0x54);
+            } else {
+                func_80090460(0xF, (s32)arg0->unk0);
+            }
+        }
+        break;
+    case 0x40:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808015F4_cheel);
+        func_80801200_cheel(arg0, 9);
+        break;
+    case 0x8F:
+        if (arg2 == 4) {
+            func_80800000_cheel(arg0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_80801644_cheel;
 ActorData* cheel_entrypoint_0()
