@@ -39,6 +39,15 @@ extern MusicMenuEntry D_808014F4_chmusicmenu[];
 void func_80800930_chmusicmenu(Actor* arg0, s32 arg1);
 extern s16 D_808012A0_chmusicmenu[];
 
+typedef struct {
+    /* 0x00 */ u8 unk0[6];
+} Dh1SixByte;
+
+extern Dh1SixByte D_80801554_chmusicmenu;
+extern Dh1SixByte D_8080155C_chmusicmenu;
+void _gcnewoption_entrypoint_27(OptionState*, s32, s32);
+s32 func_800FCF50(s32);
+
 void func_80800000_chmusicmenu(Actor* arg0)
 {
     if (!flag_getValue(0xC0)) {
