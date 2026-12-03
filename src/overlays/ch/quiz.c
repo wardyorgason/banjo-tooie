@@ -74,6 +74,7 @@ void _ncpod_entrypoint_17();
 s32 _gcnewoption_entrypoint_45();
 void _gcnewoption_entrypoint_0();
 void _gcnewoption_entrypoint_1();
+void func_80801170_chquiz();
 
 typedef struct {
     s8 unk0;
@@ -267,7 +268,28 @@ void func_80800EF4_chquiz(s16 arg0, s32 arg1, s32 arg2) {
     _cadbfunc_entrypoint_2(arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800F34_chquiz.s")
+s32 _ncpod_entrypoint_16(s32, s32, s32, s32);
+void _ncpod_entrypoint_12(s32, s32);
+void func_8010FD88(s32);
+
+typedef struct {
+    u8 pad0[0x50];
+    s16 unk50;
+    u8 pad52[0xA];
+    u8 unk5C;
+} ChQuiz5CF;
+
+void func_80800F34_chquiz(s32 *arg0, ChQuiz5CF *arg1) {
+    s32 v;
+
+    v = func_800F5EF8(func_800A9478(func_800A89F8()));
+    arg1->unk5C = 3;
+    arg1->unk50 = 0;
+    _ncpod_entrypoint_16(v, *(s32 *)arg0, 0x2C, 0x804);
+    _ncpod_entrypoint_12(func_80110024(v), 0);
+    func_80801170_chquiz(arg0, arg1);
+    func_8010FD88(v);
+}
 
 void func_80800FBC_chquiz(s32 arg0) {
     s32 v;
