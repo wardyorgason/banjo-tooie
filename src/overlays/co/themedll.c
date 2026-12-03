@@ -1,4 +1,8 @@
 #include "common.h"
+#include "core2/1ED4E30.h"
+
+void func_800FC884(void);
+void func_800FE89C(void);
 
 typedef struct {
     s16 unk0;
@@ -26,6 +30,21 @@ s32 cothemedll_entrypoint_1(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800524_cothemedll.s")
+void func_80800524_cothemedll(void* arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
+        func_800FC884();
+    }
+    if (((s16*)arg0)[4] == -1)
+    {
+        return;
+    }
+    if (func_800FCCD4(((s16*)arg0)[4]) != 0)
+    {
+        return;
+    }
+    func_800FE89C();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_5.s")
