@@ -288,7 +288,26 @@ void func_80803460_chweldarboss(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808034A0_chweldarboss.s")
+#else
+// NONMATCHING: only the add.s destination float register differs ($f0 vs $f8)
+void func_808034A0_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32 sp28[3];
+    f32 y;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk64 != 0) {
+        ml_vec3f_copy(sp28, arg0->position);
+        y = sp28[1] + 700.0f;
+        sp28[1] = y;
+        _plcamera_entrypoint_9(mem->unk78, sp28, 0.0f);
+        func_80116088(func_80110014(func_800F5EF8(mem->unk78)), sp28);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803528_chweldarboss.s")
 
