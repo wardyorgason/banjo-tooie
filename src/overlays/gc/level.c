@@ -71,7 +71,37 @@ u32 gclevel_entrypoint_3(u32 a0) {
     return flag_getValue(e->flag);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/level/func_8080016C_gclevel.s")
+void func_8080016C_gclevel(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 a;
+    s16 b;
+
+    if (arg0 != arg1 && (func_8009E958() == 1 || func_800D395C())) {
+        switch (arg1) {
+            case 0xD:
+                return;
+            case 0x1A:
+                arg2 = 0x142;
+                arg3 = 3;
+                break;
+            case 0x19:
+                if (arg0 == 0xD) {
+                    return;
+                }
+                break;
+        }
+        func_8009EB8C(arg2, arg3);
+    }
+    if (!func_8009EC7C()) {
+        if (arg2 == 0x194) {
+            arg3 = 1;
+            a = 0x15D;
+        } else {
+            a = arg2;
+        }
+        b = arg3;
+        func_8009EB8C(a, b);
+    }
+}
 
 s32 gclevel_entrypoint_4(s32 arg0)
 {
