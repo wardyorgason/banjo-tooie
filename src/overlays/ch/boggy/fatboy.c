@@ -31,7 +31,17 @@ ActorData* chboggyfatboy_entrypoint_1()
 {
     return &D_808011DC_chboggyfatboy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/fatboy/func_80800018_chboggyfatboy.s")
+s32 func_80800018_chboggyfatboy(Actor *arg0) {
+    if (_chboggykids_entrypoint_0(arg0) == 0) {
+        actor_mark_delete(arg0);
+        return 0;
+    }
+    *(f32 *)&arg0->actorData[3] = 270.0f;
+    if (flag_getValue(0x8E)) {
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800078_chboggyfatboy(Actor *arg0) {
     void *mem = actor_getAdditionalMem(arg0, 0);
