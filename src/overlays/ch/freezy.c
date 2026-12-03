@@ -5,9 +5,34 @@ ActorData* chfreezy_entrypoint_0()
 {
     return &D_80800700_chfreezy;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_8080000C_chfreezy.s")
+extern void _sufreezy_entrypoint_1(void);
+extern void _sufreezy_entrypoint_2(Actor*);
+extern void actor_mark_delete(Actor*);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern s32 _subaddielink_entrypoint_4(s32*);
+extern u32 func_8010A828(Actor*, u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_8080003C_chfreezy.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_8080000C_chfreezy.s")
+#else
+// NONMATCHING: float load relocates to .rodata instead of R_808006F0_chfreezy
+void func_8080000C_chfreezy(Actor* arg0)
+{
+    _sufreezy_entrypoint_1();
+    arg0->scale = 0.2f;
+}
+#endif
+
+void func_8080003C_chfreezy(Actor* arg0)
+{
+    void* p;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    p = (void*)_subaddielink_entrypoint_4(p);
+    v = ((u32)*(u8*)((u8*)arg0 + 0x79)) >> 4;
+    func_8010A828(p, v);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800080_chfreezy.s")
 
