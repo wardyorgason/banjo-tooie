@@ -5,7 +5,18 @@ ActorData* chcoderoombits_entrypoint_0()
 {
     return &D_80801170_chcoderoombits;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080000C_chcoderoombits.s")
+void _susubgame_entrypoint_0(Actor *, void *, s32);
+void _susubgame_entrypoint_12(s32, s32 *);
+extern s32 D_80801308_chcoderoombits;
+
+void func_8080000C_chcoderoombits(Actor *arg0)
+{
+    u32 *p;
+
+    p = func_80100074(arg0, 0, 0x182);
+    _susubgame_entrypoint_0(arg0, p, 1);
+    _susubgame_entrypoint_12((s32)p, &D_80801308_chcoderoombits);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800058_chcoderoombits.s")
 
