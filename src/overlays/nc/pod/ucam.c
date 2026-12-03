@@ -1,24 +1,115 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800000_ncpoducam.s")
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ f32 unk4[3];
+    /* 0x10 */ f32 unk10[3];
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ f32 unk24[3];
+    /* 0x30 */ f32 unk30[3];
+    /* 0x3C */ f32 unk3C[3];
+    /* 0x48 */ s16 unk48;
+    /* 0x4A */ u8 pad4A[2];
+    /* 0x4C */ s32 unk4C;
+    /* 0x50 */ f32 unk50;
+    /* 0x54 */ f32 unk54;
+    /* 0x58 */ s16 unk58;
+    /* 0x5A */ u8 pad5A[2];
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 pad61[2];
+    /* 0x63 */ u8 unk63;
+    /* 0x64 */ u8 pad64;
+    /* 0x65 */ u8 unk65;
+} NcPodUCam;
+
+void func_80800000_ncpoducam(NcPodUCam *arg0)
+{
+    ml_vec3f_clear(arg0->unk4);
+    ml_vec3f_clear(arg0->unk10);
+    ml_vec3f_clear(arg0->unk24);
+    ml_vec3f_clear(arg0->unk30);
+    arg0->unk63 = 0;
+    arg0->unk50 = 40.0f;
+    arg0->unk54 = 1.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_1.s")
+void* ncpoducam_entrypoint_1(s16 arg0)
+{
+    return func_8001B798(arg0);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_2.s")
+void func_8080145C_ncpoducam(NcPodUCam *arg0, s32 arg1, s32 arg2);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_3.s")
+void ncpoducam_entrypoint_2(NcPodUCam *arg0, s32 arg1, s32 arg2)
+{
+    arg0->unk58 = arg2;
+    func_8080145C_ncpoducam(arg0, arg1, 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_4.s")
+typedef struct {
+    /* 0x00 */ u8 pad0[0x12];
+    /* 0x12 */ u16 unk12;
+} NcPodUCamUnk;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_5.s")
+void ncpoducam_entrypoint_3(NcPodUCam *arg0, NcPodUCamUnk *arg1)
+{
+    arg0->unk1C = (s32)arg1;
+    arg0->unk20 = (u32)arg1->unk12 >> 1;
+}
 
+void ncpoducam_entrypoint_4(NcPodUCam *arg0, s32 arg1)
+{
+    arg0->unk48 = arg1;
+}
+
+s16 ncpoducam_entrypoint_5(NcPodUCam *arg0)
+{
+    return arg0->unk48;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800160_ncpoducam.s")
+#else
+// NONMATCHING: only register allocation differs (a1/a2 vs v0/a1 for the first arg and the saved pointer)
+void func_80800160_ncpoducam(NcPodUCam *arg0)
+{
+    s32 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_6.s")
+    v = arg0->unk0;
+    if (v) {
+        func_8001B754((s16)v);
+        arg0->unk0 = 0;
+    }
+    if (arg0->unk2) {
+        func_8001B754(arg0->unk2);
+        arg0->unk2 = 0;
+    }
+}
+#endif
 
+void ncpoducam_entrypoint_6(s16 arg0)
+{
+    func_80800160_ncpoducam(ncpoducam_entrypoint_1(arg0));
+    func_8001B754(arg0);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808001F0_ncpoducam.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, a hoisted duplicate lhu and v1 vs v0 for the result
+s32 func_808001F0_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    if (arg1 != -1) {
+        return arg1 == ((u32)((NcPodUCamUnk *)arg0)->unk12 >> 1);
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_8080021C_ncpoducam.s")
 
@@ -56,4 +147,7 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_11.s")
+void ncpoducam_entrypoint_11(NcPodUCam *arg0, f32 *arg1)
+{
+    ml_vec3f_copy(arg0->unk3C, arg1);
+}
