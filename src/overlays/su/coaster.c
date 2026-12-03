@@ -163,7 +163,42 @@ void sucoaster_entrypoint_20()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_22.s")
 
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18;
+} SuCoasterFunc202CArgs;
+
+s32 func_80802760_sucoaster(Actor *);
+void character_getCoords(s32, f32[3]);
+int position_isWithinRangeOf(f32 *, f32, f32[3]);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080202C_sucoaster.s")
+#else
+// NONMATCHING: frame size (-40 vs -48), spill slot placement and one temp register
+s32 func_8080202C_sucoaster(void *arg0, void *arg1)
+{
+    SuCoasterFunc202CArgs *args = arg1;
+    s32 sp24;
+    f32 sp18[3];
+    s32 temp_v0;
+
+    temp_v0 = func_80802760_sucoaster((Actor *)arg1);
+    if (temp_v0 == -1) {
+        return 0;
+    }
+    sp24 = temp_v0;
+    if (func_800F6478(temp_v0) == 0) {
+        return 0;
+    }
+    if (!(args->unk18 & 0x400000)) {
+        return 1;
+    }
+    character_getCoords(temp_v0, sp18);
+    return position_isWithinRangeOf((f32 *)((u8 *)arg0 + 4), 1800.0f, sp18);
+}
+#endif
+
 
 typedef struct {
     u8 pad0[0x18];
