@@ -155,7 +155,16 @@ void func_80801E80_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802188_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802218_chaliendad.s")
+void func_80802218_chaliendad(Actor* arg0)
+{
+    f32* mem;
+    f32 dt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    mem[1] = func_800F15F8(mem[1], mem[0], dt * 15.0f);
+    mem[2] += mem[1] * dt;
+}
 
 void func_80802284_chaliendad(Actor* arg0)
 {
