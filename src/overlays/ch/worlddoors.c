@@ -15,6 +15,15 @@ void *asset_load(s32 a0);
 void *func_800DE498(s32, f32*, f32*, f32, f32*, void *);
 void func_80101870(Actor* arg0, s32 arg1);
 void func_800B99CC(s32, s32, s32*);
+s32 _sujiggy_entrypoint_22(s32);
+s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+s32 _gspropctrl_entrypoint_8(Prop*);
+void _gspropctrl_entrypoint_11(Prop*, f32[3]);
+s32 _gspropctrl_entrypoint_12(Prop*);
+s32 _gspropctrl_entrypoint_13(Prop*);
+void func_800F18FC(f32*, f32*, f32*);
+void func_800EEBF0(f32*, f32*, f32);
+void ml_vec3f_add(f32[3], f32[3]);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800000_chworlddoors.s")
@@ -33,7 +42,52 @@ void func_80800000_chworlddoors(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800068_chworlddoors.s")
+s32 func_80800068_chworlddoors(Actor *arg0)
+{
+    Prop *props[2];
+    f32 sp58[2];
+    s32 ret;
+    s32 i;
+    s32 n;
+    s32 id;
+    Prop **p;
+
+    id = _sujiggy_entrypoint_22(arg0->unk79_4);
+    n = _gccubesearch_entrypoint_9(0x4DC, props, 2);
+    i = 0;
+    if (n > 0) {
+        p = props;
+        do {
+            if (_gspropctrl_entrypoint_8(*p) == id + 0x32) {
+                _gspropctrl_entrypoint_11(*p, (f32 *)&arg0->actorData[0]);
+                ret = _gspropctrl_entrypoint_13(*p) - 1;
+                arg0->rotation[2] = _gspropctrl_entrypoint_12(*p);
+            }
+            i++;
+            p++;
+        } while (i != n);
+    }
+    n = _gccubesearch_entrypoint_9(0x4DD, props, 2);
+    i = 0;
+    if (n > 0) {
+        p = props;
+        do {
+            if (_gspropctrl_entrypoint_8(*p) == id + 0x32) {
+                _gspropctrl_entrypoint_11(*p, (f32 *)&arg0->actorData[4]);
+                arg0->unk54 = _gspropctrl_entrypoint_13(*p) / 10.0f;
+                arg0->unk50 = _gspropctrl_entrypoint_12(*p) / 10.0f;
+            }
+            i++;
+            p++;
+        } while (i != n);
+    }
+    func_800F18FC((f32 *)&arg0->actorData[4], (f32 *)&arg0->actorData[0], sp58);
+    arg0->rotation[0] = sp58[0];
+    arg0->rotation[1] = sp58[1];
+    func_800EEBF0((f32 *)&arg0->actorData[0], sp58, 4000.0f);
+    ml_vec3f_add((f32 *)&arg0->actorData[0], (f32 *)&arg0->actorData[4]);
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800214_chworlddoors.s")
 
