@@ -53,7 +53,13 @@ void gcnewoption_entrypoint_11(OptionState* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801190_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_12.s")
+void gcnewoption_entrypoint_12(OptionState* arg0, u32 optionIndex, s16 textIndex) {
+	s16* p = (s16*)((u8*)arg0 + 0xEC + optionIndex * 2);
+
+	if (*p != textIndex) {
+		*p = textIndex;
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_13.s")
 
