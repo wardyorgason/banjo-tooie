@@ -2,6 +2,8 @@
 
 extern f32 D_80125EB4;
 
+s32 func_800F0AA4(f32* arg0, f32* arg1, f32* arg2, f32* arg3);
+
 void func_800EFE50(f32* arg0, f32* arg1, f32* arg2, f32 arg3)
 {
     s32 i;
@@ -315,7 +317,39 @@ s32 func_800F0734(f32* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32* arg5
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC9740/func_800F0AA4.s")
+#else
+// NONMATCHING: register allocation and instruction scheduling differ
+s32 func_800F0AA4(f32* arg0, f32* arg1, f32* arg2, f32* arg3)
+{
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 d;
+    f32 e;
+
+    a = arg1[2] - arg0[2];
+    b = arg0[0] - arg1[0];
+    c = (arg1[0] * arg0[2]) - (arg0[0] * arg1[2]);
+    d = (a * arg2[0]) + (b * arg2[2]) + c;
+    e = (a * arg3[0]) + (b * arg3[2]) + c;
+    if ((d * e) > 0.0f)
+    {
+        return 0;
+    }
+    a = arg3[2] - arg2[2];
+    b = arg2[0] - arg3[0];
+    c = (arg3[0] * arg2[2]) - (arg3[2] * arg2[0]);
+    d = (a * arg0[0]) + (b * arg0[2]) + c;
+    e = (a * arg1[0]) + (b * arg1[2]) + c;
+    if ((d * e) > 0.0f)
+    {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 s32 func_800F0BD0(f32* arg0, f32* arg1, f32 arg2, f32 arg3)
 {

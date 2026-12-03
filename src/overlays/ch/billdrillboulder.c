@@ -1,6 +1,16 @@
 #include "common.h"
+#include "core2/1EA9160.h"
+#include "core2/1EB3750.h"
+#include "core2/1ED8C80.h"
+#include "gc/cubesearch.h"
+#include "props.h"
 
 extern ActorData D_80800540_chbilldrillboulder;
+
+void func_808002C4_chbilldrillboulder(Actor*);
+s32 func_808004D4_chbilldrillboulder(Actor*);
+s32 _gspropctrl_entrypoint_12(Prop*);
+
 ActorData* chbilldrillboulder_entrypoint_0()
 {
     return &D_80800540_chbilldrillboulder;
@@ -31,7 +41,51 @@ void func_8080026C_chbilldrillboulder(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillboulder/func_808002C4_chbilldrillboulder.s")
+#else
+// NONMATCHING: register allocation only (t0/t1/t2/t3/t4/t5 numbering in both cases)
+void func_808002C4_chbilldrillboulder(Actor* arg0)
+{
+    s32 temp;
+    s32 prop;
+    s32 type;
+
+    temp = func_808004D4_chbilldrillboulder(arg0);
+    if (temp != 0)
+    {
+        if (flag_getValue(temp) != 0)
+        {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    if (arg0->unk6C_9 != 0x3CF)
+    {
+        return;
+    }
+    type = (((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) - 0x32;
+    switch (type)
+    {
+    case 1:
+        prop = _gspropctrl_entrypoint_12(_gccubesearch_entrypoint_0(PROP_201_CHEATOPAGE_SPAWN, arg0));
+        *(u16*)((u8*)arg0 + 0x6E) = (prop & 0x1FF) | (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00);
+        if (collectable_isSpawned(arg0->unk6C_0, TYPE_4_CHEATO) != 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 6:
+        prop = _gspropctrl_entrypoint_12(_gccubesearch_entrypoint_0(PROP_1F7_HONEYCOMB_SPAWN, arg0));
+        *(u16*)((u8*)arg0 + 0x6E) = (prop & 0x1FF) | (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00);
+        if (collectable_isSpawned(arg0->unk6C_0, TYPE_2_EMPTY_HONEYCOMB) != 0)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 extern void func_80800024_chbilldrillboulder(Actor*);
 extern s32 _subaddieDll_entrypoint_5(Actor*, s32);
