@@ -19,7 +19,14 @@ void func_8001B4B0(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E32FE0/func_8001B4E8.s")
+void func_8001B4E8(void) {
+    s32 index;
+
+    for (index = 1; index < 0xFA; index++) {
+        if (D_8007BF10[index].unk0 != NULL) {
+        }
+    }
+}
 
 void func_8001B50C(void)
 {
