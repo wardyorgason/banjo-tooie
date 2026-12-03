@@ -11,12 +11,18 @@
 #include "core1/1E2F380.h"
 #include "fx/genlist.h"
 #include "su/baddiefade.h"
+#include "su/baddieDll.h"
+#include "ca/pod.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
 
 extern ActorData D_808006A8_chtntdetonator;
 extern s32 D_808006F0_chtntdetonator;
 extern s32 D_80800704_chtntdetonator;
 extern s32 D_80800754_chtntdetonator;
 extern s32 D_80800798_chtntdetonator;
+extern s16 D_80800790_chtntdetonator[];
+Actor *_subaddiefind_entrypoint_2(s32, s32);
 
 s32 _subaddiefind_entrypoint_7(Actor *, s32, s32);
 s32* _fxgenlist_entrypoint_2(void);
@@ -140,7 +146,70 @@ void func_808003C0_chtntdetonator(Actor *arg0)
     func_800BBCB8(arg0->position, 0, arg0->scale, 0xF, &D_80800754_chtntdetonator);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800400_chtntdetonator.s")
+#else
+/* NONMATCHING: register allocation (actor/propId/temp), frame 8 bytes bigger, one branch-likely/layout difference */
+s32 func_80800400_chtntdetonator(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *actor;
+    s32 propId;
+    s16 temp;
+    s32 idx;
+
+    switch (arg1) {
+    case 5:
+        actor = 0;
+        if (arg0->unk3C != 0) {
+            actor = func_80106790(arg0->unk3C);
+        }
+        propId = actor->unk6C_9;
+        temp = -1;
+        switch (propId) {
+        case 0x145:
+            idx = actor->unk74_7 - 0x32;
+            temp = D_80800790_chtntdetonator[idx];
+            break;
+        case 0x14B:
+            temp = 0;
+            break;
+        case 0x14A:
+            temp = 0x41;
+            break;
+        }
+        if (temp != -1) {
+            Unk80132ED0 *sp28;
+            Actor *found;
+
+            sp28 = 0;
+            if (propId == 0x145) {
+                idx = actor->unk74_7 - 0x32;
+                if (idx == 2) {
+                    found = _subaddiefind_entrypoint_2(0x2A3, 0);
+                    if (found != 0) {
+                        sp28 = found->unk0;
+                    }
+                }
+            }
+            _capod_entrypoint_13(arg0->unk0, sp28, temp, 0x10);
+        }
+        func_80102424(arg0, 2);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        break;
+    case 6:
+        {
+            f32 *v;
+
+            v = (f32 *)arg0->actorData;
+            func_80101010(ml_vec3f_is_zero(v) ? arg0->position : v);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800588_chtntdetonator.s")
 
