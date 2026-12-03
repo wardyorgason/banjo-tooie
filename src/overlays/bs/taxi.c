@@ -661,7 +661,27 @@ void bstaxi_entrypoint_33(PlayerState* self)
     func_800909CC(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_34.s")
+void bstaxi_entrypoint_34(PlayerState* self)
+{
+    s32 state;
+
+    state = 0;
+    func_8009D3A8(self, 0);
+    if (bastick_getZone(self) > 0) {
+        state = 0x123;
+    }
+    state = func_80800064_bstaxi(self, state);
+    if (func_8008E148(self)) {
+        state = 1;
+    }
+    if (func_8008E260(self)) {
+        state = 0x3D;
+    }
+    if (player_inWater(self)) {
+        state = 0x4C;
+    }
+    bs_setState(self, func_800A02DC(self, state));
+}
 
 extern s32 D_808021F8_bstaxi[];
 
