@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core2/1EA5180.h"
+#include "core2/1EB3750.h"
 
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
@@ -47,9 +49,33 @@ void func_80800148_chbouncycastle(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080051C_chbouncycastle.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800670_chbouncycastle.s")
+void func_80101FDC(Actor*, u32);
+s32 timer_reachedZero(f32*);
+void collectable_spawnItem(s32, s32, f32*, s32, void*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_808006C4_chbouncycastle.s")
+void func_80800670_chbouncycastle(Actor* arg0) {
+    arg0->actorData[4] = func_800CBDD4(arg0->position, 0x64, 1);
+    if ((s32)arg0->actorData[4] != -1) {
+        func_800CBB80(arg0->actorData[4], flag_getValue(0xB2));
+    }
+}
+
+void func_808006C4_chbouncycastle(Actor* arg0) {
+    switch (arg0->unk70_10) {
+        case 2:
+            if (timer_reachedZero(&arg0->unk58)) {
+                collectable_spawnItem(0x19, 1, 0, 1, 0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+        case 3:
+            if (timer_reachedZero(&arg0->unk58)) {
+                collectable_spawnItem(0x15, 1, 0, 1, 0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800774_chbouncycastle.s")
 
