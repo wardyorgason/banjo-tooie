@@ -298,7 +298,29 @@ void *func_800D7520(s32 arg0)
     return func_8001B798(*(s16 *)((u8 *)ret + idx * 2));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7570.s")
+#else
+// NONMATCHING: register choice and branch direction for the final select
+void *func_800D7570(s32 arg0)
+{
+    void *ret;
+    s16 *tbl;
+    u8 *p;
+    s32 idx;
+
+    idx = arg0;
+    tbl = func_8001B798(D_8012BFF6);
+    if (idx == -1) {
+        ret = NULL;
+    }
+    else {
+        p = func_8001B798(tbl[idx]);
+        ret = (*(s32 *)p != 0) ? p + 4 : NULL;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D75DC.s")
 
