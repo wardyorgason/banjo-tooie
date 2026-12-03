@@ -9,6 +9,9 @@
 #include "core2/1ECB0F0.h"
 #include "core2/1E691A0.h"
 #include "core2/1ECB9F0.h"
+#include "core2/1EC8070.h"
+#include "core2/1EDB4D0.h"
+#include "su/baddieDll.h"
 
 void *func_8010410C(void);
 void func_800CB6B4(s32, f32 *, s32, s32);
@@ -65,6 +68,9 @@ void subaddietaxi_entrypoint_0(Actor *arg0, s32 arg1, f32 *arg2, s32 arg3) {
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
+
+s32 func_8008FCC8(s32);
+s32 func_800905C4(s32, s32);
 
 s32 func_80800220_subaddietaxi(Actor *arg0, f32 arg1) {
     f32 sp24[3];
@@ -141,7 +147,36 @@ void subaddietaxi_entrypoint_9(Actor *arg0, s32 arg1) {
     func_800CB6B4(arg1, arg0->position, ((Unk80800C00_subaddietaxi *)arg0)->unk48, map_getCurrent());
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_10.s")
+typedef struct {
+    u8 pad0[0x18];
+    f32 unk18;
+    f32 unk1C;
+    u8 pad20[0x8];
+    f32 unk28[3];
+    f32 unk34;
+    f32 unk38;
+    u8 pad3C[0xC];
+    f32 unk48;
+} Unk8080075C_subaddietaxi;
+
+void subaddietaxi_entrypoint_10(Actor *arg0, s32 arg1, s32 arg2) {
+    void *p;
+    Unk8080075C_subaddietaxi *self;
+
+    self = (Unk8080075C_subaddietaxi *)arg0;
+    p = func_8010410C();
+    if (arg2 >= 0) {
+        func_80102424(arg0, arg2);
+    }
+    self->unk34 = -6800.0f;
+    ml_vec3f_getVecFromYaw(self->unk28, self->unk48, 300.0f);
+    self->unk28[1] = 1800.0f;
+    self->unk18 = 8.0f;
+    self->unk1C = self->unk38;
+    self->unk38 = 0.05f;
+    _subaddieDll_entrypoint_4(arg0, 1);
+    ((Unk80800B74_subaddietaxi *)p)->unk20 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_11.s")
 
