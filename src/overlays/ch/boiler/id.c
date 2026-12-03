@@ -9,7 +9,16 @@ ActorData* chboilerid_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800128_chboilerid.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_808003AC_chboilerid.s")
+void _subaddielink_entrypoint_3(s32*);
+
+s32 func_808003AC_chboilerid(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x95) {
+        _subaddielink_entrypoint_3((s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x60));
+        return TRUE;
+    }
+    return FALSE;
+}
 
 void func_808003EC_chboilerid(s32 arg0)
 {
