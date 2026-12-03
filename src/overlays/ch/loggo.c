@@ -74,7 +74,6 @@ extern void ml_vec3f_copy(f32*, f32*);
 extern void ml_translateAngleDist(f32*, f32, f32);
 extern void func_800F77E8(u32, f32*);
 extern s32 character_includedInTransformMask(s32, s32);
-extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
 extern void _capod_entrypoint_13(Unk80132ED0*, s32, s32, s32);
 
 #ifndef NONMATCHING
