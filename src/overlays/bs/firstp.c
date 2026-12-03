@@ -1360,7 +1360,26 @@ s32 bsfirstp_entrypoint_9(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_10.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808035EC_bsfirstp.s")
+void func_808035EC_bsfirstp(PlayerState* self, f32* arg1, f32* arg2)
+{
+    f32 sp58[2];
+    f32 sp50[2];
+    f32 sp44[3];
+    f32 sp38[3];
+    s32* p;
+
+    p = (s32*)func_80802484_bsfirstp();
+    _baeggcursor_entrypoint_3(self, sp58, sp58 + 1);
+    func_800C5008(func_800A4C68(self), sp58, sp50);
+    ml_vec3f_assign_value(sp38, sp50[0], sp50[1], 100.0f);
+    func_800C4E58(func_800A4C68(self), sp38, sp44);
+    func_800A4CE8(self, arg1);
+    ml_getdiff_vec3f(arg2, sp44, arg1);
+    func_8009C15C(self, arg1);
+    arg2[1] += (*(f32*)((u8*)p + 0x48) * 2.5f) / ml_vec3f_magnitude(arg2);
+    arg1[1] += *(f32*)((u8*)p + 0x48);
+    ml_vec3f_set_length(arg2, 1.0f);
+}
 
 void _bsfirstp_entrypoint_12();
 
