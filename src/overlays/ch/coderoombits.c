@@ -1,5 +1,15 @@
 #include "common.h"
 
+s32 func_800BEC10(void);
+void func_800DBEFC(void *, s32, f32 *);
+u32 character_getActiveIndex(void);
+void *character_getPlayerState(s32);
+void func_800946C4(void *, s32);
+void func_800F7CF4(s32, s32, f32 *);
+void func_808004B8_chcoderoombits(Actor *);
+void func_8080040C_chcoderoombits(Actor *, s32, s32);
+void func_80101FDC(Actor *, u32);
+
 extern ActorData D_80801170_chcoderoombits;
 ActorData* chcoderoombits_entrypoint_0()
 {
@@ -31,11 +41,31 @@ void func_8080000C_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800058_chcoderoombits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080033C_chcoderoombits.s")
+s32 func_8080033C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp24[3];
+
+    switch (arg1) {
+    case 0x2E:
+        func_8080040C_chcoderoombits(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        break;
+    case 0x32:
+        func_800DBEFC((void *)func_800BEC10(), 4, sp24);
+        func_800F7CF4(character_getActiveIndex(), 0x39, sp24);
+        func_800946C4(character_getPlayerState(character_getActiveIndex()), 1);
+        break;
+    case 0x95:
+        func_808004B8_chcoderoombits(arg0);
+        func_80101FDC(arg0, 1);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void _susubgame_entrypoint_4(Actor *, void *);
 void func_800F7F98(u32, s32);
-void func_80101FDC(Actor *, u32);
 
 void func_8080040C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
 {
@@ -135,7 +165,52 @@ void func_80800998_chcoderoombits(Actor *arg0)
     }
 }
 
+extern u8 D_808011B8_chcoderoombits[];
+Actor *_subaddiefind_entrypoint_2(s32, s32);
+void func_800EC398(Unk80132ED0 *, f32 *);
+s32 func_8080052C_chcoderoombits(Actor *, u8 *);
+
+typedef struct {
+    u8 cell[12];
+} ChCodeRoomBitsRow;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/chcoderoombits_entrypoint_1.s")
+#else
+// NONMATCHING: frame 0x48 not 0x50, 425.0f/0.005882353f load from .rodata not R_8080114C/R_80801150
+void chcoderoombits_entrypoint_1(Actor *arg0, Unk80132ED0 *arg1)
+{
+    f32 sp44[3];
+    f32 sp38[3];
+    Actor *actor;
+    s32 i;
+    s32 j;
+
+    actor = _subaddiefind_entrypoint_2(0x3CE, 0);
+    if (actor->unk70_10 != 4) {
+        return;
+    }
+    func_800DBEFC((void *)func_800BEC10(), 4, sp44);
+    sp44[0] -= 510.0f;
+    sp44[1] -= 425.0f;
+    func_800EC398(arg1, sp38);
+    i = (s32)((sp38[0] - sp44[0]) * 0.005882353f);
+    j = (s32)((sp38[1] - sp44[1]) * 0.005882353f);
+    if (i < 0 || i >= 6) {
+        return;
+    }
+    if (j < 0 || j >= 5) {
+        return;
+    }
+    if (((ChCodeRoomBitsRow *)D_808011B8_chcoderoombits)[j].cell[i * 2] == 0xFF) {
+        return;
+    }
+    if (func_8080052C_chcoderoombits(actor, &((ChCodeRoomBitsRow *)D_808011B8_chcoderoombits)[j].cell[i * 2])) {
+        func_80101FDC(actor, 5);
+        func_808004B8_chcoderoombits(actor);
+    }
+}
+#endif
 
 s32 func_800D3E14(s32);
 s32 func_800D3E6C(s32);
@@ -173,7 +248,61 @@ s32 func_80800B40_chcoderoombits(Actor *arg0, ChCodeRoomBitsData *arg1)
 }
 #endif
 
+s32 func_800BEA88(s32);
+s32 timer_reachedValueInc(f32 *, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
+void _chcoderoombits_entrypoint_2(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800BF4_chcoderoombits.s")
+#else
+// NONMATCHING: 0.2f/0.6f load from .rodata not R_80801154/R_80801158, constant registers swapped (f20/f24), actor ptr in s1 not s0
+void func_80800BF4_chcoderoombits(Actor *arg0)
+{
+    u8 *p;
+    Unk80132ED0 *owner;
+    s32 id;
+    s32 i;
+    f32 zero;
+    f32 one;
+    f32 c06;
+    f32 c02;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    owner = arg0->unk0;
+    id = func_800BEA88(0);
+    zero = 0.0f;
+    one = 1.0f;
+    c06 = 0.6f;
+    c02 = 0.2f;
+    for (i = 0; i != 0x1A; i++, p += 12) {
+        switch (*(s32 *)(p + 0x24)) {
+        case 0:
+            *(f32 *)(p + 0x1C) = zero;
+            break;
+        case 1:
+            if (timer_reachedValueInc((f32 *)(p + 0x20), c02)) {
+                *(s32 *)(p + 0x24) = 2;
+            }
+            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), c02, c02, zero, one);
+            break;
+        case 2:
+            *(f32 *)(p + 0x1C) = one;
+            break;
+        case 3:
+            if (timer_reachedValueInc((f32 *)(p + 0x20), c06)) {
+                *(s32 *)(p + 0x24) = 0;
+            }
+            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), c06, c06, one, zero);
+            break;
+        }
+        if (id) {
+            _glid_entrypoint_0(id, i + 1, (void *)_chcoderoombits_entrypoint_2, owner);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800D90_chcoderoombits.s")
