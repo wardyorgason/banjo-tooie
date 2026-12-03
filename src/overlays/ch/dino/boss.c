@@ -23,7 +23,24 @@ ActorData*chdinoboss_entrypoint_1(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800C50_chdinoboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800E2C_chdinoboss.s")
+s32 func_80800E2C_chdinoboss(void) {
+    s32 ret = 0;
+    s32 v = flag_getMultipleValue(0x175, 4);
+
+    if (v & 1) {
+        ret = 1;
+    }
+    if (v & 2) {
+        ret++;
+    }
+    if (v & 4) {
+        ret++;
+    }
+    if (v & 8) {
+        ret++;
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800E88_chdinoboss.s")
 
