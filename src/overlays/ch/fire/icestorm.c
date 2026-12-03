@@ -1,5 +1,7 @@
 #include "ch/fireicestorm.h"
 
+void func_800C3FF0(s32, f32, s32);
+
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
 {
@@ -29,7 +31,11 @@ void func_80800360_chfireicestorm(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808007EC_chfireicestorm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800940_chfireicestorm.s")
+void func_80800940_chfireicestorm(s32 arg0)
+{
+    func_800C3FF0(0x605, 0.8f, 0x7FFF);
+    func_800C3FF0(0x604, 1.0f, 0x7FFF);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800980_chfireicestorm.s")
 
