@@ -22,7 +22,7 @@ void _bapackctrl_entrypoint_4(PlayerState* self, f32* arg1);
 void func_800CB598(s32 arg0, s32 arg1, s32 arg2);
 void func_800909CC(PlayerState* self);
 
-void func_80800064_bstaxi(PlayerState* self, s32 arg1);
+s32 func_80800064_bstaxi(PlayerState* self, s32 arg1);
 void func_80800420_bstaxi(PlayerState* self);
 void func_80800524_bstaxi(PlayerState* self);
 void func_80800A18_bstaxi(PlayerState* self, s32 arg1);
@@ -46,7 +46,19 @@ void func_80800000_bstaxi(PlayerState* self)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_80800064_bstaxi.s")
+s32 func_80800064_bstaxi(PlayerState* self, s32 anim_id)
+{
+    if (bakey_released(self, 1)) {
+        anim_id = 0x127;
+    }
+    if (bakey_pressed(self, 9)) {
+        anim_id = 0x124;
+    }
+    if (bakey_pressed(self, 8)) {
+        anim_id = 0x126;
+    }
+    return anim_id;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_0.s")
 
