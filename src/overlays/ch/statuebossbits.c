@@ -1,5 +1,13 @@
 #include "common.h"
 
+/* prototypes for ch/statuebossbits */
+s32 flag_getValue(s32 flag);
+s32 _glcutDll_entrypoint_20(void);
+void func_80101FDC(Actor* arg0, u32 arg1);
+void _chdoormake_entrypoint_3(Actor* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5);
+void _chdoormake_entrypoint_5(s32 arg0, f32 arg1);
+void _chdoormake_entrypoint_8(s32 arg0, s32 arg1);
+
 extern ActorData D_808006F0_chstatuebossbits;
 ActorData* chstatuebossbits_entrypoint_0()
 {
@@ -89,4 +97,17 @@ void func_80800604_chstatuebossbits(s32 arg0, s32 arg1) {
     func_800BBCB8(sp, sp, 1.0f, 4, &D_80800864_chstatuebossbits);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_8080064C_chstatuebossbits.s")
+void func_8080064C_chstatuebossbits(Actor* arg0) {
+    s32 ret;
+
+    ret = flag_getValue(0x88) != 0;
+    if (!ret) {
+        ret = _glcutDll_entrypoint_20() != 0;
+    }
+    if (ret) {
+        func_80101FDC(arg0, 1);
+    }
+    _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 180.0f, 0x102, -1);
+    _chdoormake_entrypoint_5(arg0, 2.0f);
+    _chdoormake_entrypoint_8(arg0, 0xD);
+}
