@@ -29,8 +29,68 @@ void ml_vec3f_copy(f32*, f32*);
 s32 func_800F0008(f32*, f32, f32*, f32);
 s32 func_800F0064(f32*, f32, f32*);
 s32 _sueggmisc_entrypoint_0(Unk80132ED0*);
+s32* func_800BE3F8(f32*);
+s32 func_800F4F34(s32, f32*, f32, f32);
+void func_800A52E0(s32, f32, f32);
+s32 func_800F4EC8(s32, f32*, f32, f32, f32);
+void func_800A5298(s32, f32, f32, f32);
+s32 func_808006A4_sudeflect(f32*, f32, f32);
+s32 func_808007F4_sudeflect(f32*, f32, f32, f32);
+s32 func_80800940_sudeflect(f32*, f32, f32);
+s32 func_80800A98_sudeflect(f32*, f32, f32, f32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_0.s")
+#else
+// NONMATCHING: B_80801020_sudeflect base is hoisted into $s1 in the prologue; mine materialises it later (extra lui/addiu), plus t-register numbering and one beqz vs beqzl
+s32 sudeflect_entrypoint_0(f32* arg0, f32 arg1, f32 arg2, s32 arg3)
+{
+    s32 i;
+    s32 ret;
+
+    ret = 0;
+    if (arg3 & 0x18)
+    {
+        B_80801020_sudeflect.unk24 = 0;
+        B_80801020_sudeflect.unk0 = (Unk80132ED0*)func_800BE3F8(arg0);
+    }
+    if (arg3 & 2)
+    {
+        for (i = 0; i < 8; i++)
+        {
+            if (func_800F6438(i))
+            {
+                if (func_800F4F34(i, arg0, arg1, arg2))
+                {
+                    ret |= 2;
+                    B_80801020_sudeflect.unk4[B_80801020_sudeflect.unk24] = i;
+                    B_80801020_sudeflect.unk24++;
+                }
+            }
+        }
+    }
+    if (arg3 & 4)
+    {
+        func_800A52E0((s32)arg0, arg1, arg2);
+    }
+    if (arg3 & 8)
+    {
+        if (func_808006A4_sudeflect(arg0, arg1, arg2))
+        {
+            ret |= 8;
+        }
+    }
+    if (arg3 & 0x10)
+    {
+        if (func_80800940_sudeflect(arg0, arg1, arg2))
+        {
+            ret |= 0x10;
+        }
+    }
+    B_80801020_sudeflect.unk0 = NULL;
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_1.s")
 
