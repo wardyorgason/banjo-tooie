@@ -56,8 +56,6 @@ s32 func_808000AC_chdiggergroundgen(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#endif
-
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/groundgen/func_80800118_chdiggergroundgen.s")
 
 extern void _subaddielink_entrypoint_1(s32*, s32);
