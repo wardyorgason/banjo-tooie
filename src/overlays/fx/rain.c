@@ -1,10 +1,35 @@
 #include "common.h"
+#include "vector.h"
+
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x04 */ f32 unk4[3];
+    /* 0x10 */ f32 unk10[3];
+    /* 0x1C */ u8 unk1C;
+    /* 0x20 */ Vector* unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ u8 unk30;
+    /* 0x34 */ f32 unk34;
+    /* 0x38 */ f32 unk38;
+    /* 0x3C */ f32 unk3C;
+    /* 0x40 */ f32 unk40;
+    /* 0x44 */ f32 unk44;
+    /* 0x48 */ f32 unk48;
+} FxRain;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/func_80800000_fxrain.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/func_808001E8_fxrain.s")
+void func_808001E8_fxrain(FxRain* arg0, s32 arg1)
+{
+    arg0->unk28 = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_0.s")
+void fxrain_entrypoint_0(FxRain* arg0)
+{
+    vector_clear(arg0->unk20);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_1.s")
 
