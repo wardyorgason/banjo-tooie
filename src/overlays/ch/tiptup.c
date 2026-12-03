@@ -18,7 +18,7 @@ void func_808010CC_chtiptup(Actor*);
 s32 func_80801180_chtiptup(Actor*, s32, s32);
 void func_80800534_chtiptup(Actor*, s32, s32);
 void func_80800578_chtiptup(Actor*, s32, s32);
-void func_80800614_chtiptup(Actor*, f32*, s32, s32, s32*);
+void func_80800614_chtiptup(f32*, f32*, s32, s32, s32*);
 s32 func_80800774_chtiptup(Actor*, s32, s32);
 void func_808007CC_chtiptup(Actor*);
 void func_808008B4_chtiptup(Actor*, s32, s32);
@@ -55,6 +55,14 @@ extern s32 flag_getValue(GameFlag);
 extern s32 actor_enableCollision(Actor*);
 extern void func_80103110(Actor*, u32);
 extern void func_80105BAC(Actor*);
+extern u32 character_getActiveIndex(void);
+extern void func_800F8300(s32, s32, f32*);
+extern void actor_disableCollision(Actor*);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern void func_800FC660(s32);
+extern s32 func_800D9154(f32*, f32);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern void ml_translateAngleDist(f32*, f32, f32);
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
