@@ -7,6 +7,10 @@
 #include "core2/1EDB4D0.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EE27C0.h"
+#include "gl/cutDll.h"
+
+void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+void _chdoormake_entrypoint_12(Actor*, s32, s32);
 
 extern ActorData D_80800508_chgoldsnakehead;
 ActorData* chgoldsnakehead_entrypoint_0()
@@ -76,4 +80,17 @@ void func_808003E0_chgoldsnakehead(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/snakehead/func_80800440_chgoldsnakehead.s")
+void func_80800440_chgoldsnakehead(Actor* arg0)
+{
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, 200.0f, 0x60, 0x59C))
+    {
+        _chdoormake_entrypoint_6(arg0, 3.0f);
+        _chdoormake_entrypoint_8(arg0, 5);
+        _chdoormake_entrypoint_12(arg0, 0, 0xD);
+        _chdoormake_entrypoint_9(arg0, 0, 0x2B, 0x2900);
+    }
+    if (flag_getValue(0x59C) != 0 && _glcutDll_entrypoint_19(0xD) == 0)
+    {
+        actor_mark_delete(arg0);
+    }
+}
