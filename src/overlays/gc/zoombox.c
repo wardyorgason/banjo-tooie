@@ -113,7 +113,43 @@ void func_80800228_gczoombox(ZoomboxStruct* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800294_gczoombox.s")
 
+typedef struct {
+    u8 pad0[0x171];
+    u8 unk171;
+    u8 pad172[0x2A];
+    u8 unk19C;
+    u8 unk19D;
+    u8 unk19E;
+    u8 pad19F[0x25];
+    f32 unk1C4;
+    u8 pad1C8[0x4];
+    u8 unk1CC;
+    u8 pad1CD[0x17];
+    u32 unk1E4;
+    u8 unk1E5;
+} ZoomboxLocalB;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808002E4_gczoombox.s")
+#else
+// NONMATCHING: same instructions/offsets/constants; scratch registers one number lower (t6.. vs t7..)
+// and the two tail `lbu`s are coloured differently (t2/t3 swapped)
+void func_808002E4_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxLocalB* p = (ZoomboxLocalB*)arg0;
+    u32 bits;
+
+    bits = p->unk1E4;
+    if ((bits & 0x04000000) || (bits >> 31)) {
+        p->unk171 = 3;
+        p->unk1C4 = (f32)p->unk1CC / 60.0f;
+    } else {
+        p->unk171 = 4;
+    }
+    p->unk1E5 &= 0x7F;
+    p->unk19E = p->unk19C;
+}
+#endif
 
 void func_80800358_gczoombox(ZoomboxStruct* arg0, f32 arg1) {
     arg0->unk1F0 = arg1;
