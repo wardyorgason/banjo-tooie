@@ -25,6 +25,23 @@ typedef struct {
 void func_801078DC(Actor *, void *);
 s32 func_80107320(Actor *);
 
+/* prototypes for the functions and data this unit needs */
+s32 func_80107784(Actor *, Unk1EE06E0Arg *);
+s32 func_80107858(Actor *, Unk1EE06E0Arg *);
+s32 func_801078AC(Actor *, f32 *);
+void func_80107448(Actor *, f32 *);
+void func_8010754C(Actor *, void *);
+void func_801075E4(Actor *, void *);
+f32 func_80107A80(void);
+f32 func_80103F38(Actor *, f32 *);
+s32 _subaddievolume_entrypoint_0(Actor *, f32 *, s32, s32, s32 *);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+s32 func_800B5BE4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern s32 D_801244FC[];
+extern s32 D_80124508[];
+extern s32 D_80124538[];
+
 typedef struct {
     f32 unk0;
     s16 unk4[3];
@@ -83,7 +100,36 @@ Unk1EE06E0Elem *func_80106F30(Actor *arg0) {
     return freelist_at(D_80136F00, arg0->unk94_20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80106F70.s")
+void func_80106F70(Actor *arg0) {
+    Unk1EE06E0Elem *e = func_80106F30(arg0);
+    f32 sp28[3];
+
+    switch (e->unkA) {
+        case 1:
+            if (func_80107858(arg0, (Unk1EE06E0Arg *)e)) {
+                func_80107070(arg0, 4);
+            }
+            break;
+        case 2:
+            if (_subaddiefade_entrypoint_0(arg0) == 0) {
+                func_80107070(arg0, 3);
+            }
+            break;
+        case 3:
+            if (func_801078AC(arg0, (f32 *)e)) {
+                ml_vec3s_to_vec3f(sp28, e->unk4);
+                if (func_8010CAC0(sp28, 0xC8) == 0) {
+                    func_80107070(arg0, 4);
+                }
+            }
+            break;
+        case 4:
+            if (func_80107784(arg0, (Unk1EE06E0Arg *)e)) {
+                func_80107070(arg0, 0);
+            }
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107070.s")
 
@@ -137,9 +183,50 @@ s32 func_801073F8(Actor *arg0, s32 arg1, s32 arg2) {
     return (func_80107388(arg0)[arg1].unk2 & arg2) ? 1 : 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107448.s")
+#else
+// NONMATCHING: register allocation only in the flag-clearing run (see notes/attempts)
+void func_80107448(Actor *arg0, f32 *arg1) {
+    s32 i;
 
+    if (!func_801073F8(arg0, 3, 4)) {
+        *(u8 *)((u8 *)arg0 + 0x75) &= 0xFFEF;
+        *(u8 *)((u8 *)arg0 + 0x65) = (*(u8 *)((u8 *)arg0 + 0x65) & 0xFFFE)
+            | (((*(u32 *)((u8 *)arg0 + 0x74) << 11) >> 31) & 1);
+        *(u8 *)((u8 *)arg0 + 0x7E) &= 0xFFEF;
+    }
+    *(u8 *)((u8 *)arg0 + 0x74) &= 0xFFFE;
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0xFFFE;
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0x7F;
+    *(u8 *)((u8 *)arg0 + 0x79) &= 0xFFFC;
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0xBF;
+    *(u8 *)((u8 *)arg0 + 0x71) &= 0xFFFE;
+    actor_disableCollision(arg0);
+    func_8010A624(arg0);
+    func_80104580(arg0);
+    func_8010754C(arg0, arg1);
+    for (i = 0; i < 3; i++) {
+        arg0->unk5C[i] = 0x63;
+    }
+    *arg1 = func_80107A80();
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_8010754C.s")
+#else
+// NONMATCHING: register numbers and one hoisted load (see notes/attempts)
+void func_8010754C(Actor *arg0, void *arg1) {
+    ml_vec3s_to_vec3f(arg0->position, (s16 *)((u8 *)arg1 + 4));
+    *(u16 *)((u8 *)arg0 + 0x72) = (u16)(((((*(u32 *)((u8 *)arg1 + 0xD) << 4) >> 20) << 4) & 0x3F0)
+        | (*(u16 *)((u8 *)arg0 + 0x72) & 0xFC0F));
+    *(u8 *)((u8 *)arg0 + 0x70) = (u8)(((*(u32 *)((u8 *)arg1 + 0xC) >> 20) << 1)
+        | (*(u8 *)((u8 *)arg0 + 0x70) & 0xFF01));
+    arg0->rotation[1] = (f32)*(s16 *)((u8 *)arg1 + 0x12);
+    func_80103014(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801075E4.s")
 
@@ -183,7 +270,48 @@ s32 func_801078AC(Actor *arg0, f32 *arg1) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_801078DC.s")
+#else
+// NONMATCHING: frame size, stack slots, register choice and scheduling only (see notes/attempts)
+void func_801078DC(Actor *arg0, void *arg1) {
+    f32 sp90[0x14][3];
+    f32 sp84[3];
+    s32 sp78;
+    s32 sp74;
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 *var_s0;
+    s32 temp_s6;
+    s32 temp_v0;
+    s32 var_s2;
+
+    sp74 = *(s16 *)arg1;
+    temp_v0 = _subaddievolume_entrypoint_0(arg0, sp90[0], 3, 0x14, &sp74);
+    temp_s6 = temp_v0;
+    *(s16 *)arg1 = sp74;
+    if (temp_v0 > 0) {
+        func_80103F38(arg0, sp84);
+        sp78 = func_800B5BE4(0x11);
+        func_800BABB8(sp78, NULL, NULL, 1.0f, D_80124508);
+    }
+    if (temp_s6 > 0) {
+        var_s2 = 0;
+        var_s0 = sp90[0];
+        do {
+            ml_getdiff_vec3f(sp68, var_s0, sp84);
+            ml_vec3f_set_length(sp68, 40.0f);
+            ml_vec3f_add(var_s0, sp68);
+            ml_getdiff_vec3f(sp68, sp84, var_s0);
+            ml_vec3f_apply_scale(sp68, -1.0f);
+            ml_vec3f_sum(sp5C, var_s0, sp68);
+            func_800BABB8(sp78, var_s0, sp5C, 1.0f, D_80124538);
+            var_s2 += 1;
+            var_s0 += 3;
+        } while (var_s2 != temp_s6);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107A80.s")
 
