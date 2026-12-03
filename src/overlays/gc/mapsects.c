@@ -207,7 +207,21 @@ void gcmapsects_entrypoint_14(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_15.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_16.s")
+void gcmapsects_entrypoint_16(u8 *arg0) {
+    if (arg0[0x77] != 0 || arg0[0x76] != 0) {
+        func_80800C54_gcmapsects(arg0);
+        heap_free(((Mapsects *)arg0)->unk68);
+        ((Mapsects *)arg0)->unk68 = NULL;
+        arg0[0x77] = 0;
+        arg0[0x76] = 0;
+        arg0[0x78] = 0;
+        arg0[0x7B] = 1;
+        arg0[0x7E] = 1;
+        arg0[0x7C] = 0;
+        arg0[0x7F] = 3;
+        *(f32 *)(arg0 + 0x70) = 0.0f;
+    }
+}
 
 void gcmapsects_entrypoint_17(u8 *arg0) {
     func_80801640_gcmapsects(arg0);
