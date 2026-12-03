@@ -106,7 +106,27 @@ void func_8080025C_chbanjoctrl(ChBanjoCtrl* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808002A4_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800360_chbanjoctrl.s")
+s32 func_808002A4_chbanjoctrl(f32 arg0);
+
+f32 func_80800360_chbanjoctrl(f32 arg0)
+{
+    s32 done = 0;
+    f32 step = 1.0f;
+    f32 v;
+
+    while (!done) {
+        v = arg0 + step;
+        if (func_808002A4_chbanjoctrl(v)) {
+            return v;
+        }
+        v = arg0 - step;
+        if (func_808002A4_chbanjoctrl(v)) {
+            return v;
+        }
+        step += 2.0f;
+    }
+    return arg0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808003F8_chbanjoctrl.s")
 
