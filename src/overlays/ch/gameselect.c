@@ -46,6 +46,7 @@ typedef struct {
 }unkD_80807DFC_GAMESELECT;
 
 extern unkD_80807DFC_GAMESELECT D_80807DFC_chgameselect[];
+extern unkD_80807DFC_GAMESELECT D_80807E00_chgameselect[];
 
 void func_80801658_chgameselect(s32, s32);
 s32 func_80800D3C_chgameselect(Unk80132ED0*);
@@ -271,7 +272,16 @@ void func_80800A4C_chgameselect(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800A9C_chgameselect.s")
+void func_80800A9C_chgameselect(Actor* arg0)
+{
+    void (*temp_v0)();
+
+    temp_v0 = D_80807E00_chgameselect[arg0->unk70_10].unk0;
+    if (temp_v0 != NULL)
+    {
+        temp_v0();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800AEC_chgameselect.s")
 
