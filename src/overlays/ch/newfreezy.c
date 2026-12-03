@@ -4,6 +4,7 @@ extern void func_800ADFE0(s16);
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern s32 _subaddielink_entrypoint_4(s32*);
 extern u32 func_8010A828(Actor*, u32);
+extern f32 ml_vec3f_distance(f32*, f32*);
 
 void func_80800000_chnewfreezy()
 {
@@ -56,7 +57,47 @@ void func_808000AC_chnewfreezy(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808011A8_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808012F8_chnewfreezy.s")
+#else
+// NONMATCHING: only temp register numbers differ ($t6/$t7/$t9 vs $t7/$t8/$t1)
+typedef struct {
+    u8 pad0[0x48];
+    f32 unk48;
+    u8 pad4C[0x10];
+    s8 unk5C;
+    u8 pad5D[3];
+} NewfreezyEntry;
+
+f32 func_808012F8_chnewfreezy(Actor* arg0)
+{
+    NewfreezyEntry* e;
+    f32 ret;
+    f32 d;
+    u32 i;
+
+    e = actor_getAdditionalMem(arg0, 0);
+    ret = 0.0f;
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            if (e->unk5C != 3)
+            {
+                d = ml_vec3f_distance((f32*)((u8*)arg0 + 0x28), (f32*)e) + (25.0f * e->unk48);
+                if (ret < d)
+                {
+                    ret = d;
+                }
+            }
+            i++;
+            e++;
+        } while (i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/chnewfreezy_entrypoint_0.s")
 
