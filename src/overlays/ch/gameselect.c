@@ -1009,7 +1009,29 @@ void func_80803B3C_chgameselect(Actor* arg0)
     func_80800478_chgameselect(arg0, 8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803B84_chgameselect.s")
+typedef struct {
+    s32 id;
+    void (*fn)(void);
+} ChGameSelectEntry;
+
+extern ChGameSelectEntry D_80808370_chgameselect[];
+s32 func_800AA120(void);
+
+void func_80803B84_chgameselect(arg0)
+Actor* arg0;
+{
+    s32 ret;
+    s32 i;
+
+    ret = func_800AA120();
+    for (i = 0; i < 6; i++) {
+        if (D_80808370_chgameselect[i].id == ret) {
+            D_80808370_chgameselect[i].fn();
+            break;
+        }
+    }
+    func_80803B3C_chgameselect(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803BE8_chgameselect.s")
 
