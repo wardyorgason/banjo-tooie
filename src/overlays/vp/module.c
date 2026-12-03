@@ -48,7 +48,7 @@ extern s32 func_800E3DC0(s16 *, s16 *);
 extern void _dbvpl_entrypoint_1(void *, void *, void *, void *);
 
 s32 func_80800000_vpmodule(s32);
-void vpmodule_entrypoint_0(VpModule *, void *, void *);
+VpModuleBlock *vpmodule_entrypoint_0(VpModule *, void *, void *);
 void vpmodule_entrypoint_1(VpModule *, VpModule *);
 void vpmodule_entrypoint_2(VpModuleBlock *, VpModule *);
 void vpmodule_entrypoint_3(VpModuleBlock *, VpModule *, void *);
@@ -74,7 +74,54 @@ s32 func_80800000_vpmodule(s32 arg0) {
     return -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation and scheduling only (loop `sw v0,4(s0)` scheduled before the
+// `addiu s0`/`bne` instead of after; $t0/$v0 register choices differ; same ops, same offsets)
+VpModuleBlock *vpmodule_entrypoint_0(VpModule *arg0, void *arg1, void *arg2) {
+    VpModuleBlock *block;
+    VpModuleEntry *e;
+    u8 *p;
+    u8 *end;
+    s32 size;
+    s32 count;
+    s32 i;
+    s32 type;
+    s32 off;
+
+    count = arg0->unk2C;
+    if (count == 0) {
+        return NULL;
+    }
+    size = (count << 3) + 8;
+    while (size & 0xF) {
+        size++;
+    }
+    size += (arg0->unk20 << 4) + (arg0->unk22 << 4);
+    block = heap_alloc(size);
+    e = block->unk8;
+    for (i = 0; i < count; i++) {
+        off = arg0->unk30[i];
+        p = (u8 *)(off + (s32)arg0);
+        type = func_80800000_vpmodule(*(s32 *)p);
+        e->unk0 = type;
+        e->unk1 = 1;
+        e->unk2 = i;
+        e->unk4 = D_808008C0_vpmodule[type].unk0(arg0, p);
+        e++;
+    }
+    end = (u8 *)e;
+    while ((s32)end & 0xF) {
+        end++;
+    }
+    block->unk0 = end - (u8 *)block;
+    _dbvpl_entrypoint_1(arg0, end, arg1, arg2);
+    block->unk4 = block->unk0 + (arg0->unk20 << 4);
+    func_808005C4_vpmodule(block, arg0, arg1);
+    return block;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_1.s")
