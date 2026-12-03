@@ -25,6 +25,10 @@ void _cothemedll_entrypoint_2(void*, s32);
 void _cothemedll_entrypoint_4(void*, s32);
 void _cothemedll_entrypoint_5(void*, s32, s32);
 
+extern u8 D_8012762C;
+
+s32 func_800FEC28(s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FCFB0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FD2A0.s")
@@ -103,7 +107,23 @@ void func_800FEC1C(f32 arg0) {
     D_801359F0 = arg0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEC28.s")
+#else
+// NONMATCHING: 0-result kept in $v0 instead of $v1 (`move v0,zero` vs `move v0,v1`)
+s32 func_800FEC28(s32 arg0) {
+    s32 ret;
+
+    ret = 0;
+    if (arg0 == 0) {
+        if (D_8012762C == 0xD) {
+            return 7;
+        }
+        return ret;
+    }
+    return arg0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEC60.s")
 
