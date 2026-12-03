@@ -23,6 +23,8 @@ void func_8010A800(Actor*, s32);
 s32 func_80104004(Actor*, f32*, f32*);
 s32 _glcutDll_entrypoint_19(u32);
 void actor_mark_delete(Actor*);
+void flag_setValueTrue(s32);
+void _capod_entrypoint_13(void*, void*, u32, u32);
 
 void func_80800000_chcauldronentrydoor(Actor* arg0)
 {
@@ -97,7 +99,36 @@ void func_808001FC_chcauldronentrydoor(Actor* arg0)
     arg0->rotation[0] = *(f32 *)&arg0->actorData[1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cauldronentrydoor/func_80800274_chcauldronentrydoor.s")
+#else
+// NONMATCHING: only instruction scheduling and branch-likely differ
+s32 func_80800274_chcauldronentrydoor(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 temp;
+    s32 val;
+
+    if (arg1 == 0x95) {
+        arg0->rotation[0] = *(f32 *)&arg0->actorData[1];
+        return 1;
+    }
+    if (flag_getValue(0x436)) {
+        return 0;
+    }
+    if (arg1 < 0x68 || arg1 >= 0x6C) {
+        return 0;
+    }
+    temp = arg1 - 0x68;
+    val = (temp & 2) ? 2 : 1;
+    arg0->unk6C_0 = (arg0->unk6C_0 & (3 - val)) + (temp & 1) * val;
+    if (arg0->unk6C_0 == 3) {
+        flag_setValueTrue(0x436);
+        _capod_entrypoint_13(arg0->unk0, 0, 4, 0x10);
+        func_800FC6B0(0xE);
+    }
+    return 1;
+}
+#endif
 
 void func_80800370_chcauldronentrydoor(s32 arg0) 
 {
