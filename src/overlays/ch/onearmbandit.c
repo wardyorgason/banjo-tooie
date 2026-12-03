@@ -70,7 +70,16 @@ void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800D00_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800E78_chonearmbandit.s")
+extern s32 collectable_isSpawned(s32, s32);
+
+s32 func_80800E78_chonearmbandit(Actor* arg0) {
+    s32 temp = arg0->unk74_7 - 0x31;
+
+    if (collectable_isSpawned(temp, 8)) {
+        return 0;
+    }
+    return temp;
+}
 
 extern f32 time_getDelta(void);
 extern s32 timer_reachedZero_dupe(f32*);
