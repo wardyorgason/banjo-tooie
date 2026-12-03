@@ -33,7 +33,27 @@ ActorData* chjigsawbitcont_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800570_chjigsawbitcont.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_80800634_chjigsawbitcont.s")
+extern s32 D_80800A00_chjigsawbitcont[];
+void func_8080040C_chjigsawbitcont(Actor *);
+s32 func_800E3E8C(s32, f32);
+s32 func_8001211C(void);
+f32 rand_f(void);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 func_8010C9B0(f32[3], u32);
+void actor_mark_delete(Actor*);
+
+void func_80800634_chjigsawbitcont(Actor *arg0)
+{
+    if (func_800E3E8C((s32)arg0->position, 50.0f) && !(func_8001211C() & 3)) {
+        if (rand_f() < 0.1f) {
+            func_800BBCB8(arg0->position, NULL, 1.0f, 2, D_80800A00_chjigsawbitcont);
+        }
+    }
+    if (func_8010C9B0(arg0->position, 50)) {
+        func_8080040C_chjigsawbitcont(arg0);
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/bitcont/func_808006D8_chjigsawbitcont.s")
 
