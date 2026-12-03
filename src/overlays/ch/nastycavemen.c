@@ -88,7 +88,40 @@ s32 func_8080010C_chnastycavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800268_chnastycavemen.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808003FC_chnastycavemen.s")
+#else
+// NONMATCHING: frame size 0x30 vs 0x38 and stack slot offsets differ
+extern void ml_vec3f_copy(f32*, f32*);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void func_80105BAC(Actor*);
+extern void func_80105230(Actor*, s32);
+extern void func_80105834(Actor*);
+extern s32 func_80105A5C(Actor*);
+extern void func_80800268_chnastycavemen(Actor*, s32, s32);
+extern void _glcutDll_entrypoint_17();
+void func_808003FC_chnastycavemen(Actor* arg0)
+{
+    f32* mem;
+    f32* rot;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    rot = arg0->rotation;
+    ml_vec3f_copy(arg0->position, mem + 6);
+    ml_vec3f_copy(rot, mem + 9);
+    func_80105BAC(arg0);
+    func_80105230(arg0, 0);
+    func_80105834(arg0);
+    ml_vec3f_copy(mem + 6, arg0->position);
+    ml_vec3f_copy(mem + 9, rot);
+    ml_vec3f_copy(arg0->position, mem);
+    ml_vec3f_copy(rot, mem + 3);
+    if (func_80105A5C(arg0)) {
+        func_80800268_chnastycavemen(arg0, 6, 1);
+        _glcutDll_entrypoint_17();
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808004C4_chnastycavemen.s")
 
