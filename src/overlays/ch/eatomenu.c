@@ -1,4 +1,12 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
+#include "gc/newoption.h"
+#include "ca/pod.h"
+
+void func_80101870(Actor*, void*);
+
+s32 ml_min_i(s32, s32);
+s32 func_80800800_chcheatomenu(void);
 
 extern ActorData D_8080089C_chcheatomenu;
 ActorData* chcheatomenu_entrypoint_0()
@@ -12,22 +20,113 @@ void func_8080000C_chcheatomenu(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_808000D4_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800150_chcheatomenu.s")
+void func_80800150_chcheatomenu(Actor *arg0, void *arg1) {
+    if (arg0->unk70_10 == 4) {
+        _gcnewoption_entrypoint_1(actor_getAdditionalMem(arg0, 0), arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800194_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800364_chcheatomenu.s")
+void func_80800364_chcheatomenu(Actor *arg0, OptionState *arg1) {
+    s32 var_s2;
+    s32 i;
+
+    var_s2 = ml_min_i(5, func_80800800_chcheatomenu());
+    _gcnewoption_entrypoint_14(arg1, 0, 1, 3, 4.0f);
+    _gcnewoption_entrypoint_40(arg1, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_32(arg1, 0x37);
+    for (i = 0; i < var_s2; i++) {
+        _gcnewoption_entrypoint_31(arg1, i, 0x37);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800428_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080052C_chcheatomenu.s")
+void func_80800428_chcheatomenu(Actor *);
+void func_80800194_chcheatomenu(Actor *, void *, s32, s32);
+void func_80101FDC(Actor*, u32);
+s32 func_800D3DD0(s32);
+s32 func_800D3E14(s32);
+
+void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
+    switch (arg3) {
+        case 1:
+            func_80800194_chcheatomenu(arg0, arg1, arg2, 1);
+            break;
+        case 0:
+            func_80800428_chcheatomenu(arg0);
+            break;
+        case 2:
+            func_80101FDC(arg0, 5);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_8080058C_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800668_chcheatomenu.s")
+void _gcnewoption_entrypoint_15(void);
+void func_80101FDC(Actor*, u32);
+void func_80090708(s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800720_chcheatomenu.s")
+void func_80800668_chcheatomenu(Actor *arg0) {
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    OptionState *temp_s0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_808007B8_chcheatomenu.s")
+    sp2C = func_80800800_chcheatomenu();
+    _gcnewoption_entrypoint_4(arg0, 0, &_gcnewoption_entrypoint_15, (u32)&_gcnewoption_entrypoint_35, 0x1848);
+    temp_s0 = actor_getAdditionalMem(arg0, 0);
+    _gcnewoption_entrypoint_8(temp_s0, ml_min_i(5, sp2C));
+    _gcnewoption_entrypoint_9(temp_s0, (u32)sp2C);
+    _gcnewoption_entrypoint_10(temp_s0, 1);
+    func_80800364_chcheatomenu(arg0, temp_s0);
+    _gcnewoption_entrypoint_11(temp_s0);
+    func_80101FDC(arg0, 4);
+    func_80090708(2);
+}
 
+extern f32 D_80800880_chcheatomenu[];
+extern f32 D_80800890_chcheatomenu[];
+void _gcdialogcamera_entrypoint_8(void);
+
+void func_80800720_chcheatomenu(Actor *arg0) {
+    if (!arg0->unk6C_0) {
+        _capod_entrypoint_2(arg0->unk0, 0x19, 0);
+        _capod_entrypoint_8(1);
+        _capod_entrypoint_9(0, D_80800880_chcheatomenu);
+        _capod_entrypoint_10(0, D_80800890_chcheatomenu);
+        _capod_entrypoint_11(0, arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        _capod_entrypoint_7(3, 0);
+        arg0->unk6C_0 = 1;
+    }
+}
+
+void func_808007B8_chcheatomenu(Actor *arg0) {
+    if (arg0->unk6C_0) {
+        _capod_entrypoint_3(0);
+        arg0->unk6C_0 = 0;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800800_chcheatomenu.s")
+#else
+// NONMATCHING: branch-likely (bnezl) vs plain branch on func_800D3DD0's result
+s32 func_80800800_chcheatomenu(void) {
+    s32 var_s0;
+    s32 var_s1;
+
+    var_s1 = 0;
+    for (var_s0 = 1; var_s0 < 0xD; var_s0++) {
+        if (func_800D3DD0(var_s0) != 0) {
+            var_s1++;
+        } else if (func_800D3E14(var_s0) != 0) {
+            var_s1++;
+        }
+    }
+    return var_s1;
+}
+#endif
