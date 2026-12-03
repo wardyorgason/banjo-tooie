@@ -1,6 +1,11 @@
 #include "common.h"
 #include "core2/1E9A960.h"
 #include "core2/1EB3750.h"
+#include "core2/1E691A0.h"
+#include "core2/1EA9160.h"
+#include "core2/1EAAD80.h"
+#include "core2/1EE1510.h"
+#include "su/deflect.h"
 #include "core2/1EB5E70.h"
 #include "core2/1EDFED0.h"
 #include "su/baddieaudioquick.h"
@@ -19,6 +24,24 @@ void* _idworld_entrypoint_0(s32);
 Unk80132ED0* func_800D10D4(s32, s32, f32*, s32, Unk80132ED0*);
 f32* _chbounce_entrypoint_9(Actor*);
 extern s32 D_80800820_chboggy[];
+s32 func_800F640C(s32, s32);
+void func_80800554_chboggy(Actor* arg0);
+extern u32 D_808006A0_chboggy[];
+extern u32 D_808006B0_chboggy[];
+extern u32 D_808006B8_chboggy[];
+extern u32 D_808006C8_chboggy[];
+extern u32 D_808006D8_chboggy[];
+extern u32 D_808006E8_chboggy[];
+extern u32 D_808006F8_chboggy[];
+extern u32 D_80800704_chboggy[];
+extern u32 D_80800710_chboggy[];
+extern u32 D_80800720_chboggy[];
+extern u32 D_80800730_chboggy[];
+extern u32 D_80800740_chboggy[];
+extern u32 D_8080074C_chboggy[];
+extern u32 D_80800760_chboggy[];
+extern s32 D_80800800_chboggy[];
+extern s32 D_80800810_chboggy[];
 f32 _idglowa_entrypoint_1(void*);
 
 void func_80800000_chboggy(Actor* arg0)
@@ -77,7 +100,57 @@ s32 func_808000EC_chboggy(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/func_80800220_chboggy.s")
+void func_80800220_chboggy(Actor* arg0)
+{
+    _sudeflect_entrypoint_0(arg0->position, 175.0f, 175.0f, 0xE);
+    func_80800554_chboggy(arg0);
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            _subaddieaudioquick_entrypoint_3(arg0, (f32*)&arg0->actorData[4], D_808006A0_chboggy, 0.1298f);
+            _subaddieaudioquick_entrypoint_4(arg0, (f32*)&arg0->actorData[4], D_80800704_chboggy, D_80800740_chboggy);
+            _subaddieaudioquick_entrypoint_3(arg0, (f32*)&arg0->actorData[4], D_80800710_chboggy, 0.42f);
+            _subaddieaudioquick_entrypoint_3(arg0, (f32*)&arg0->actorData[4], D_808006F8_chboggy, 0.58f);
+            _subaddieaudioquick_entrypoint_4(arg0, (f32*)&arg0->actorData[4], D_808006C8_chboggy, D_8080074C_chboggy);
+            if (flag_getValue(0x447))
+            {
+                func_800902E4(arg0->position, 400.0f, 0x4D7, &arg0);
+                if (func_800F640C(character_getActiveIndex(), 0x4D7) || func_8008FE14() == 0x4D7)
+                {
+                    if (func_80090818())
+                    {
+                        func_80090768(arg0->actorData);
+                        inventory_showValue(0x51);
+                        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+                    }
+                }
+            }
+            if (flag_getValue(0x439))
+            {
+                flag_setValueTrue(0x437);
+            }
+            _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)D_80800800_chboggy, (s32)D_80800790_chboggy, 7);
+            break;
+        case 2:
+            _subaddieaudioquick_entrypoint_3(arg0, (f32*)&arg0->actorData[4], D_808006B0_chboggy, 0.05f);
+            _subaddieaudioquick_entrypoint_4(arg0, (f32*)&arg0->actorData[4], D_808006E8_chboggy, D_80800760_chboggy);
+            _subaddieaudioquick_entrypoint_4(arg0, (f32*)&arg0->actorData[4], D_808006B8_chboggy, D_80800730_chboggy);
+            if (func_80101E14(arg0, 0.6f) && !collectable_isCollected(0x40, 1) && !collectable_isSpawned(0x40, 1))
+            {
+                func_80108B04(arg0, 0x22B);
+            }
+            if (func_80101E14(arg0, 0.99f))
+            {
+                func_80101FDC(arg0, 3);
+            }
+            break;
+        case 3:
+            _subaddieaudioquick_entrypoint_3(arg0, (f32*)&arg0->actorData[4], D_808006D8_chboggy, 0.22f);
+            _subaddieaudioquick_entrypoint_4(arg0, (f32*)&arg0->actorData[4], D_808006B8_chboggy, D_80800720_chboggy);
+            _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)D_80800810_chboggy, (s32)D_808007C8_chboggy, 7);
+            break;
+    }
+}
 
 void func_80800504_chboggy(Actor* arg0)
 {
