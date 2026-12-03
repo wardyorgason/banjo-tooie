@@ -638,7 +638,21 @@ s32 func_800A87FC(s32 arg0)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A88C4.s")
+s32 func_800A88C4(s32 arg0, f32 *arg1)
+{
+    s32 temp;
+
+    if (D_80127688[arg0].unk0 == 0) {
+        return 0;
+    }
+    temp = (s32)D_80127688[arg0].unk4;
+    D_80127688[arg0].unk4 = arg1;
+    func_80015CE8(D_80127688[arg0].unk0, (s32)arg1);
+    if (arg0 == D_80127674) {
+        func_800E42B4(D_80127688[arg0].unk4);
+    }
+    return temp;
+}
 
 f32* func_800A8948(s32 arg0)
 {
