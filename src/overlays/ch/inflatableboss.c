@@ -9,6 +9,7 @@
 #include "su/expression.h"
 #include "su/baddiedialog.h"
 #include "ch/appearfx.h"
+#include "core2/1E93440.h"
 
 /* Prototypes for the functions in this file. */
 s32 func_800BA2C4(void *);
@@ -24,6 +25,12 @@ void func_80800F84_chinflatableboss(Actor *arg0, s32 arg1);
 s32 func_800AE0B8(void *);
 s32 func_800B0D80(void *, s32, f32 *, f32 *, f32, s32, s32, f32 *, f32 *);
 void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_set_length(f32[3], f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_80801904_chinflatableboss(Actor *arg0, s32 arg1, f32 *arg2);
+extern s16 D_80802F0E_chinflatableboss[];
+extern s32 D_80802F2C_chinflatableboss[];
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -62,7 +69,28 @@ void func_80800408_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801164_chinflatableboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808012EC_chinflatableboss.s")
+#else
+// NONMATCHING: frame 8 bytes too big (72 vs 64), all stack slots shifted with it
+void func_808012EC_chinflatableboss(Actor *arg0, f32 *arg1, s32 arg2)
+{
+    f32 sp28[3];
+    f32 sp34[3];
+    f32 t;
+    unkStruct800BA198 *r;
+
+    func_80801904_chinflatableboss(arg0, (s32)((*(u32 *)((u8 *)arg0->unk0 + 0x18) << 11) >> 28) - 3, sp28);
+    ml_getdiff_vec3f(sp34, arg1, sp28);
+    t = (f32)arg2;
+    ml_vec3f_set_length(sp34, t * 0.5f);
+    ml_vec3f_add(sp34, arg1);
+    r = (unkStruct800BA198 *)func_800BABB8(0, arg1, sp34, *(f32 *)((u8 *)arg0 + 0x38), D_80802F2C_chinflatableboss);
+    func_800BA714(r, (s16)(s32)(t * 0.4f), (s16)(s32)(t * 0.6f));
+    func_800BA670(r, D_80802F0E_chinflatableboss[(*(u32 *)((u8 *)arg0->unk0 + 0x18) << 11) >> 28]);
+    func_800BA22C((s32)r, 8);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801418_chinflatableboss.s")
 
