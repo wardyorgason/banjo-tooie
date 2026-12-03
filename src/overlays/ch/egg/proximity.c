@@ -9,7 +9,19 @@ ActorData* cheggproximity_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808000A8_cheggproximity.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800164_cheggproximity.s")
+void _subaddiedraw25d_entrypoint_1();
+
+void func_80800164_cheggproximity(Actor* arg0)
+{
+    s32 v;
+
+    v = *(u16*)((u8*)arg0 + 0x78) & 3;
+    if (arg0->alpha != 0xFF) {
+        arg0->unk79_0 = 1;
+    }
+    _subaddiedraw25d_entrypoint_1(arg0);
+    arg0->unk79_0 = v;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808001CC_cheggproximity.s")
 
