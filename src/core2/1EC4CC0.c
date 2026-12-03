@@ -1,4 +1,43 @@
-#include "core2/1EC4CC0.h"
+#ifndef __CORE2_1EC4CC0_H__
+#define __CORE2_1EC4CC0_H__
+
+#include "common.h"
+#include "ba/playerstate.h"
+#include "core1/1E2B200.h"
+#include "core2/1E8BFE0.h"
+#include "core2/1E96E60.h"
+#include "core2/1EA78C0.h"
+#include "core2/1EAF950.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC2FD0.h"
+#include "core2/1EC8070.h"
+#include "core2/1EDCA30.h"
+#include "core2/1EDFED0.h"
+#include "core2/1EE4020.h"
+#include "memory.h"
+#include "vector.h"
+
+s32 func_800EB854();
+void func_800EBB5C();
+void func_800EBD2C(Unk80132ED0*, s32*, s32);
+void func_800EBE24(Unk80132ED0*);
+/* local copy of core2/1EC4CC0.h: func_800EBED4 takes its third argument as a full s32 here */
+Unk80132ED0* func_800EBED4(s32*, s32, s32, s32);
+void func_800EBF8C(s32, s32, s32, s32);
+void func_800EBFF4(Unk80132ED0*);
+void func_800EC030(Unk80132ED0*, s32*);
+void func_800EC058(s32[3], Unk80132ED0*);
+void func_800EC0EC(f32[3], Unk80132ED0*);
+void func_800EC340(Unk80132ED0*, s32);
+void func_800EC360(Unk80132ED0*, s32);
+void func_800EC368(Unk80132ED0*, s32);
+void func_800EC370(Unk80132ED0*, s16[3]);
+CallbackTable* func_800EC3C4(Unk80132ED0*);
+f32 func_800EC75C(s32, f32*);
+void func_800EC7D4(Unk80132ED0*, GraphicsBuffers*);
+int func_800EC800(Unk80132ED0*);
+void func_800EC828();
+#endif
 
 extern s32 D_80123540;
 extern Vector* D_80132E80[];
@@ -240,7 +279,12 @@ void func_800EBE74(s32 arg0, UnkEBE74* arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBED4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBF8C.s")
+void func_800EBF8C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+	s32 sp1C[3];
+
+	ml_vec3f_to_vec3i(sp1C, (f32*)arg0);
+	func_800EBED4(sp1C, arg1, arg2, arg3);
+}
 
 void func_800EBFD4(s32 a0, s32 a1, s32 a2)
 {
