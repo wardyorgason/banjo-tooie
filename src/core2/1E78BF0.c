@@ -101,7 +101,18 @@ void func_8009FC34(PlayerState *self, s32 arg1)
     _fxripple_entrypoint_1(arg1, sp1C, func_800966E0(self));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FC80.s")
+extern s32 D_80119220;
+
+void func_8009FC80(PlayerState *self)
+{
+    f32 sp24[3];
+
+    player_getCoords(self, sp24);
+    sp24[0] += rand_fBounded(-30.0f, 30.0f);
+    sp24[1] += rand_fBounded(95.0f, 105.0f);
+    sp24[2] += rand_fBounded(-30.0f, 30.0f);
+    func_800BBCB8(sp24, NULL, 1.0f, 1, &D_80119220);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009FD24.s")
 
