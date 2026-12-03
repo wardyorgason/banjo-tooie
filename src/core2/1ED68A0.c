@@ -27,6 +27,8 @@ void _cothemedll_entrypoint_5(void*, s32, s32);
 
 extern u8 D_8012762C;
 extern u8 D_801359D6;
+extern u8 D_80135A10[];
+extern s32 D_80123E60;
 
 s32 func_800FEC28(s32);
 void func_800FE6F8(u32);
@@ -136,7 +138,23 @@ s32 func_800FEC28(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEC60.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FECB8.s")
+#else
+// NONMATCHING: pointer lands in $a0 (not $v1) and the loop counter in $v1/$v0 swapped
+void func_800FECB8(u32 arg0) {
+    u8 *p;
+    s32 i;
+
+    p = &D_80135A10[func_800FEC28(arg0)];
+    *p -= 1;
+    i = 2;
+    do {
+        i += 4;
+    } while (i != 0xE);
+    D_80123E60 = 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FED0C.s")
 
