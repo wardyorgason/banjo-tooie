@@ -53,7 +53,15 @@ s32 arg3;
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B088.s")
+s32 func_8010B088(arg0, arg1, arg2, arg3)
+Actor* arg0;
+s32 arg1;
+s32 arg2;
+s32 arg3;
+{
+    ml_translateAngleDist(arg0->position, arg0->rotation[1], func_8010C4AC(arg0) * time_getDelta());
+    return 0;
+}
 
 s32 func_8010B0E0(arg0, arg1, arg2, arg3)
 Actor* arg0;
