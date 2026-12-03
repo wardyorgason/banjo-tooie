@@ -101,7 +101,7 @@ extern void func_80802754_bsfirstp(PlayerState*, s32*, s32*);
 extern void func_80804104_bsfirstp(PlayerState*, s32, s32);
 extern void func_80808DB0_bsfirstp(PlayerState*);
 extern void func_80809C30_bsfirstp(PlayerState*);
-extern void func_808069FC_bsfirstp(PlayerState*);
+extern f32 func_808069FC_bsfirstp(PlayerState*);
 f32 func_808069BC_bsfirstp(PlayerState*);
 s32 func_80802C30_bsfirstp(PlayerState*);
 s32 func_80809D6C_bsfirstp(PlayerState*);
@@ -1906,17 +1906,46 @@ void func_808067E8_bsfirstp(PlayerState* self)
 #endif
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080682C_bsfirstp.s")
+f32 func_808068E8_bsfirstp(PlayerState*);
+f32 func_80806928_bsfirstp(PlayerState*);
 
-void func_808068E8_bsfirstp(PlayerState* self)
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080682C_bsfirstp.s")
+#else
+// NONMATCHING: switch result kept in $f14 instead of spilled to 0x20(sp); 0x1E8 bound loaded late
+void func_8080682C_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+    f32 d;
+
+    switch (*(s32*)((u8*)temp + 0xC)) {
+    case 0:
+        d = func_808068E8_bsfirstp(self);
+        break;
+    case 1:
+        d = func_80806928_bsfirstp(self);
+        break;
+    }
+    *(f32*)((u8*)temp + 0x20C) = ml_absNormalizeAngle_f(*(f32*)((u8*)temp + 0x20C) + d);
+    d = *(f32*)((u8*)temp + 0x1EC) + func_80809D94_bsfirstp(self);
+    if (*(f32*)((u8*)temp + 0x20C) < d) {
+        *(f32*)((u8*)temp + 0x20C) = d;
+    }
+    if (*(f32*)((u8*)temp + 0x1E8) < *(f32*)((u8*)temp + 0x20C)) {
+        *(f32*)((u8*)temp + 0x20C) = *(f32*)((u8*)temp + 0x1E8);
+    }
+}
+#endif
+
+f32 func_808068E8_bsfirstp(PlayerState* self)
 {
     if (func_80809D6C_bsfirstp(self) != 0)
     {
-        func_808069BC_bsfirstp(self);
+        return func_808069BC_bsfirstp(self);
     }
     else
     {
-        func_808069FC_bsfirstp(self);
+        return func_808069FC_bsfirstp(self);
     }
 }
 
