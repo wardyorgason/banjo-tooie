@@ -123,7 +123,54 @@ void func_80800300_chfantasylakebits(Actor *arg0, s16 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_80800344_chfantasylakebits.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_80800570_chfantasylakebits.s")
+#else
+// NONMATCHING: same instructions and registers; local f32[3] is at sp+0x20 instead of sp+0x24
+s32 func_80800570_chfantasylakebits(Actor *arg0, u32 arg1, s32 arg2)
+{
+    u32 state;
+    f32 sp24[3];
+
+    switch (arg1) {
+    case 0xB:
+        if (arg2 == 0x23) {
+            _capod_entrypoint_14();
+            func_80800344_chfantasylakebits(arg0, 5);
+            _glcutDll_entrypoint_6(0x112, 0x36);
+            return 4;
+        }
+        return 3;
+    case 0xC:
+        state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+        if (state == 2) {
+            func_80800344_chfantasylakebits(arg0, 3);
+        } else if (state == 3) {
+            func_80800344_chfantasylakebits(arg0, 4);
+        }
+        return 3;
+    case 0x36:
+        func_80800344_chfantasylakebits(arg0, 2);
+        return 1;
+    case 0x1F:
+        if (*(u16 *)((u8 *)arg0 + 0x64) & 1) {
+            func_801015D0(arg0);
+            func_800E3980(sp24);
+            arg0->rotation[1] = func_800F1DF4(arg0->position, sp24);
+            func_800DF500(arg0->unk54, 4.0f, arg0->unk54);
+        }
+        return 1;
+    case 0x95:
+        if (flag_getValue(0x327) != 0) {
+            func_80800344_chfantasylakebits(arg0, 5);
+        } else {
+            func_80800344_chfantasylakebits(arg0, 1);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80800A30_chfantasylakebits;
 ActorData* chfantasylakebits_entrypoint_1()
