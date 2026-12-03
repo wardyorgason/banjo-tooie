@@ -282,7 +282,16 @@ void func_800BF4DC(s32 arg0, s32 arg1)
     ((Struct_800BF4DC *)&D_801285B0)[arg0].unk2B = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF544.s")
+#else
+// NONMATCHING: temp register $a3 in original, $a1 in mine; everything else same
+void func_800BF544(s32 arg0) {
+    if (D_801285B4[arg0].unk0 != 0) {
+        _idworldmake_entrypoint_6(D_801285B4[arg0].unk0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF58C.s")
 
