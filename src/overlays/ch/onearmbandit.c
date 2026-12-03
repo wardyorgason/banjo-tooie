@@ -10,7 +10,12 @@ ActorData* chonearmbandit_entrypoint_1()
 {
     return &D_80801304_chonearmbandit;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800018_chonearmbandit.s")
+extern void func_80800040_chonearmbandit(Actor*);
+
+void func_80800018_chonearmbandit(Actor* arg0) {
+    *(f32 *)((u8 *)arg0 + 0x24) = 400.0f;
+    func_80800040_chonearmbandit(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800040_chonearmbandit.s")
 
