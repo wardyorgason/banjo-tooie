@@ -339,7 +339,50 @@ s32 func_80800848_chdinoswitches(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/switches/func_808008F0_chdinoswitches.s")
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+    s32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    u16 unkE;
+    u16 unk10;
+    u16 unk12;
+} DinoSwitchDoorEntry;
+
+void func_808008F0_chdinoswitches(Actor* arg0)
+{
+    DinoSwitchDoorEntry* e;
+    s32 idx;
+
+    idx = func_80800108_chdinoswitches(arg0);
+    arg0->actorData[0] = idx;
+    e = (DinoSwitchDoorEntry*)&D_80800B20_chdinoswitches[idx];
+    if (idx == 4) {
+        if (collectable_isCollected(0x18, 0)) {
+            flag_setValueTrue(e->unk12);
+        }
+    }
+    if (_chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, arg0->scale * 350.0f, e->unkE, e->unk12)) {
+        _chdoormake_entrypoint_5(arg0, 2.75f);
+        _chdoormake_entrypoint_8(arg0, 0xE);
+        if (e->unkA != -1) {
+            _chdoormake_entrypoint_9(arg0, 0, e->unkA, 0x10);
+        }
+    }
+    switch (arg0->actorData[0]) {
+    case 3:
+        func_8010A800(arg0, 0);
+        break;
+    case 4:
+        _chdoormake_entrypoint_9(arg0, 1, 0x23, 0x810);
+        _chdoormake_entrypoint_12(arg0, 1, 0x37);
+        _chdoormake_entrypoint_10(arg0, 1, 0xA3A);
+        _chdoormake_entrypoint_10(arg0, 0, 0xA23);
+        break;
+    }
+}
 
 void func_80800A48_chdinoswitches(Actor* arg0)
 {
