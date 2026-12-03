@@ -39,6 +39,8 @@ s32 func_8008FF6C();
 void func_8010D6E0(Actor *, f32 *, f32, f32);
 void func_8010C788(f32 *, f32, f32, f32);
 void func_8010CE28(Actor *, f32 *);
+s32 func_8010D350(f32 *, f32 *, f32, s32);
+s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
 
 s32 func_8010C500(Actor *arg0)
 {
@@ -470,7 +472,49 @@ s32 func_8010D290(s32 arg0)
     return -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D350.s")
+#else
+// NONMATCHING: frame 8 bytes too big (locals 8 higher on stack); $f20/$f22 swapped; 0x425c lui before 0x4000
+s32 func_8010D350(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3)
+{
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 f22;
+    f32 f20;
+    f32 f24;
+    f32 two;
+    s32 i;
+
+    ml_vec3f_copy(sp90, arg0);
+    ml_vec3f_copy(sp84, arg1);
+    f24 = 120.0f;
+    two = 2.0f;
+    for (i = 0; i < character_getMaxCharacters(); i++)
+    {
+        if (func_800F6438(i) == 0)
+        {
+            continue;
+        }
+        if (i == arg3)
+        {
+            continue;
+        }
+        f20 = arg2 * two;
+        f22 = 55.0f + arg2;
+        character_getCoords(i, sp9C);
+        f24 = f24 + f20;
+        sp9C[1] = sp9C[1] - arg2;
+        if (func_800F0734(sp90, sp84, sp9C, f22, f24, sp78, sp78))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE5DF0/func_8010D490.s")
 
