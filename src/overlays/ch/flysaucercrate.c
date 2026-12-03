@@ -1,8 +1,13 @@
 #include "common.h"
+#include "core2/1E9A960.h"
 #include "core2/1EDC070.h"
 #include "su/baddiedialog.h"
 
 void func_80102B6C(Actor*, f32);
+void func_800C31DC(u8, f32);
+u8 func_800C4350(u8, f32*, s16*);
+
+extern s16 D_80800DD0_chflysaucercrate[];
 
 extern ActorData D_80800D78_chflysaucercrate;
 ActorData* chflysaucercrate_entrypoint_0()
@@ -28,7 +33,15 @@ void func_8080028C_chflysaucercrate(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_808002D8_chflysaucercrate.s")
+void func_808002D8_chflysaucercrate(Actor* arg0, f32 arg1)
+{
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = func_800C4350(0, arg0->position, D_80800DD0_chflysaucercrate);
+    } else {
+        func_800C31DC(arg0->unk5F, arg1);
+        func_800C4350(arg0->unk5F, arg0->position, NULL);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_80800348_chflysaucercrate.s")
 
