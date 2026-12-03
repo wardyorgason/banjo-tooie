@@ -226,7 +226,23 @@ void func_80801C18_chtntmineshoot(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801C20_chtntmineshoot.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801D6C_chtntmineshoot.s")
+void func_80801C20_chtntmineshoot(Actor *);
+void func_80801D6C_chtntmineshoot(Actor *arg0)
+{
+    func_80801C20_chtntmineshoot(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        break;
+    case 3:
+        if (timer_reachedZero((f32 *)&arg0->unk58)) {
+            collectable_spawnItem(0xF, 1, 0, 1, 0);
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    case 4:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801DEC_chtntmineshoot.s")
 
