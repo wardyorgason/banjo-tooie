@@ -83,7 +83,36 @@ void idtwinkle_entrypoint_3(Twinkle *arg0)
     heap_free(arg0->unk2C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_4.s")
+#else
+// NONMATCHING: min/max array spill slots swapped and `sum` 4 bytes late; 0.1f still .rodata (earlier float user in this file is pragma)
+void idtwinkle_entrypoint_4(Twinkle *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s16 max[3];
+    s16 min[3];
+    s16 d[3];
+    s32 sum;
+    s32 i;
+    s32 v;
+
+    sum = 0;
+    _glidmake_entrypoint_2(arg2, arg3, max, min);
+    arg0->unkC = _glidmake_entrypoint_3(arg2, arg3);
+    for (i = 0; i < 3; i++) {
+        d[i] = min[i] - max[i];
+        v = d[i];
+        sum += (u32)v * (u32)v;
+    }
+    v = (s32)sqrtf((f32)sum);
+    arg0->unk1A = v * 0.25f;
+    arg0->unk18 = arg0->unk1A * 0.5f;
+    arg0->unk20 = (f32)arg1 * 0.1f + 1.0f;
+    arg0->unk1C = rand2_fBounded(0.0f, arg0->unk20);
+    arg0->unk2C = heap_alloc(0xA0);
+    arg0->unk28 = 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinkle/idtwinkle_entrypoint_5.s")
 
