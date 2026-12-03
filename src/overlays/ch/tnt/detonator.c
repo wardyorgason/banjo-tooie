@@ -23,7 +23,7 @@ s32* _fxgenlist_entrypoint_2(void);
 void func_80800380_chtntdetonator(Actor *);
 void func_808003C0_chtntdetonator(Actor *);
 void func_800E24D8(s32);
-void func_800E2AA4(s32, void *, f32, s32, f32 *, f32 *);
+void func_800E2AA4(s32, void *, s32, s32, f32 *, f32 *);
 void func_80800588_chtntdetonator(Actor *);
 void func_8080021C_chtntdetonator(Actor *);
 void func_808002D8_chtntdetonator(Actor *);
@@ -80,7 +80,23 @@ void func_80800054_chtntdetonator(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_80800148_chtntdetonator.s")
+void func_80800148_chtntdetonator(Actor *arg0, void *arg1)
+{
+    f32 sp34[3];
+    void *asset;
+
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)func_80104130(), 4, (f32 *)arg0->actorData);
+        if (arg0->unk70_10 == 2) {
+            asset = asset_load(0x9C6);
+            ml_vec3f_assign_value(sp34, 0.4f, 0.4f, 0.4f);
+            func_800E2588(1);
+            func_800E24D8(1);
+            func_800E2AA4((s32)arg1, asset, (s32)arg0->unk50, 0, (f32 *)arg0->actorData, sp34);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/detonator/func_8080021C_chtntdetonator.s")
 
