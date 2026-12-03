@@ -1,5 +1,42 @@
 #include "common.h"
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ u8 padC[0x10];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ u8 pad20[0x4];
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ u8 unk30;
+    /* 0x31 */ u8 pad31[0x1F];
+    /* 0x50 */ s32 unk50;
+    /* 0x54 */ u8 pad54[0x10];
+    /* 0x64 */ u32 unk64;
+    /* 0x68 */ u8 pad68[0x8];
+    /* 0x70 */ union {
+        u32 unk70;
+        struct {
+            u16 unk70lo;
+            u16 unk72;
+        };
+    };
+    /* 0x74 */ u16 unk74;
+    /* 0x76 */ u16 unk76;
+} ChBanjoCtrl;
+
+void func_8080025C_chbanjoctrl(ChBanjoCtrl* arg0);
+s32 func_808007D8_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800824_chbanjoctrl(ChBanjoCtrl* arg0, s32 arg1);
+void func_8080091C_chbanjoctrl(ChBanjoCtrl* arg0, s32 arg1);
+void func_8080102C_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_808011F4_chbanjoctrl(ChBanjoCtrl* arg0);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void func_800904C8(s32);
+u32 character_getActiveIndex(void);
+
 extern ActorData D_80801270_chbanjoctrl;
 ActorData* chbanjoctrl_entrypoint_0()
 {
@@ -9,11 +46,23 @@ ActorData* chbanjoctrl_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800098_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_8080012C_chbanjoctrl.s")
+void func_8080012C_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    if (((u32)arg0->unk72 >> 10) == 0xB) {
+        func_808011F4_chbanjoctrl(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800160_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_8080025C_chbanjoctrl.s")
+void func_8080025C_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    if (func_808007D8_chbanjoctrl(arg0) != 0) {
+        if (arg0->unk1C < arg0->unk8) {
+            func_800904C8(0x91);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808002A4_chbanjoctrl.s")
 
@@ -21,33 +70,95 @@ ActorData* chbanjoctrl_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808003F8_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/chbanjoctrl_entrypoint_1.s")
+void _chhotwaterpoolbits_entrypoint_5(ChBanjoCtrl* arg0, f32 arg1);
+s32 func_800F7B9C(s32 arg0, u32 arg1);
+
+s32 chbanjoctrl_entrypoint_1(ChBanjoCtrl* arg0)
+{
+    if (func_800F7B9C(character_getActiveIndex(), 0x51) == 2) {
+        _chhotwaterpoolbits_entrypoint_5(arg0, 1.0f);
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800544_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/chbanjoctrl_entrypoint_2.s")
+void func_80800544_chbanjoctrl(ChBanjoCtrl* arg0);
+s32 func_800F798C(s32 arg0, s32 arg1, s32 arg2);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800638_chbanjoctrl.s")
+s32 chbanjoctrl_entrypoint_2(ChBanjoCtrl* arg0)
+{
+    if (func_800F798C(character_getActiveIndex(), 0xD, 3) != 0) {
+        func_80800544_chbanjoctrl(arg0);
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800684_chbanjoctrl.s")
+void func_80800638_chbanjoctrl(ChBanjoCtrl* arg0, s32 arg1)
+{
+    if (arg1 == 2) {
+        if (((s32 (*)(ChBanjoCtrl*))arg0->unk24)(arg0) != 0) {
+            arg0->unk28 = arg0->unk2C;
+        }
+    }
+    arg0->unk30 = arg1;
+}
+
+void func_80800684_chbanjoctrl(ChBanjoCtrl* arg0, f32 arg1, s32 arg2, s32 arg3)
+{
+    arg0->unk24 = arg3;
+    arg0->unk50 = arg2;
+    arg0->unk30 = 1;
+    arg0->unk2C = arg1;
+    arg0->unk28 = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808006A8_chbanjoctrl.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800728_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808007D8_chbanjoctrl.s")
+s32 func_800CC338(f32*, s32, s32);
+
+s32 func_808007D8_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 temp = arg0->unk70 >> 25;
+
+    if (temp == 0) {
+        return 1;
+    }
+    return func_800CC338((f32*)((u8*)arg0 + 0x18), temp - 1, 0) != -1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800824_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808008D8_chbanjoctrl.s")
+void func_808008D8_chbanjoctrl(ChBanjoCtrl* arg0, f32 arg1, f32 arg2)
+{
+    ml_vec3f_assign_value((f32*)arg0, arg0->unk0 + arg1, arg0->unk4, arg0->unk8 + arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_8080091C_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800ADC_chbanjoctrl.s")
+void func_80800ADC_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 idx = character_getActiveIndex();
+
+    func_80800824_chbanjoctrl(arg0, idx);
+    func_8080091C_chbanjoctrl(arg0, idx);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800B18_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800D04_chbanjoctrl.s")
+void func_800F8418(s32, f32*);
+
+void func_80800D04_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    if (arg0->unk8 < arg0->unk1C) {
+        arg0->unk1C = arg0->unk8;
+        func_800F8418(character_getActiveIndex(), (f32*)((u8*)arg0 + 0x18));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800D50_chbanjoctrl.s")
 
@@ -55,8 +166,21 @@ ActorData* chbanjoctrl_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_8080102C_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80801088_chbanjoctrl.s")
+int func_800F6720();
+void func_800F4F34(s32, f32*, f32, f32);
+
+void func_80801088_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 idx = character_getActiveIndex();
+
+    if (func_800F6720(idx) != 0) {
+        func_800F4F34(idx, (f32*)((u8*)arg0 + 0x4), 0.0f, (f32)((u32)arg0->unk76 >> 7));
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808010FC_chbanjoctrl.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_808011F4_chbanjoctrl.s")
+void func_808011F4_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    func_8080102C_chbanjoctrl(arg0);
+}
