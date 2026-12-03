@@ -9,13 +9,18 @@
 #include "core2/1EC8070.h"
 #include "gc/cubesearch.h"
 #include "gl/cutDll.h"
+#include "core2/1EB5980.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EAF950.h"
 
 extern s32 D_808009C0_chpowerhut;
+extern s32 D_80800988_chpowerhut;
 
 s32 _chmumbopad_entrypoint_0(s32);
 void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
 void _sumumbofx_entrypoint_1(void*, s32);
 void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_8(void*, s32);
 void _sumumbofx_entrypoint_15(void*, f32);
 void _sumumbofx_entrypoint_20(void*, f32);
 f32 _sumumbofx_entrypoint_22(void*);
@@ -68,7 +73,25 @@ s32 chpowerhut_entrypoint_0(Actor *arg0, ChPowerhutSpawn *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_2.s")
+void chpowerhut_entrypoint_2(Actor *arg0, s32 arg1) {
+    ChPowerhutMem *mem;
+    s32 i;
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (actor_getAdditionalMem(arg0, 1) != 0) {
+        _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 1), arg1);
+    }
+    if (mem->unkC != 3) {
+        return;
+    }
+    r = rand_iBounded(0, 4);
+    for (i = 0; i != 4; i++) {
+        func_800DF744(i + 1, (r == i) ? 1 : 0);
+    }
+    func_800DF830(2);
+    func_800DE448((f32 *)((u8 *)arg0 + 0x18), (f32 *)&D_80800988_chpowerhut, 2.5f, NULL, asset_load(0x742));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_3.s")
 
