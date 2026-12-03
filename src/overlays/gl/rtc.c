@@ -2,7 +2,7 @@
 
 void glrtc_entrypoint_0(u8 *arg0, u8 *arg1);
 void func_80800170_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
-void func_808002C8_glrtc(u16 *arg0, s32 arg1);
+void func_808002C8_glrtc(u16 *arg0, u16 arg1);
 void func_8080031C_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
 void func_80800474_glrtc(u8 **arg0, u8 *arg1, s32 arg2);
 void func_808005B0_glrtc(u8 *arg0, s32 arg1, s32 arg2, u8 *arg3, s32 arg4);
@@ -47,7 +47,18 @@ void func_80800170_glrtc(u8 **arg0, u8 *arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_808002C8_glrtc.s")
+void func_808002C8_glrtc(u16 *arg0, u16 arg1)
+{
+    u16 m0;
+    u16 m1;
+    u16 d;
+
+    m0 = arg0[0] & arg1;
+    m1 = arg0[3] & arg1;
+    d = ((m1 - m0) / 3) & arg1;
+    arg0[1] |= m0 + d;
+    arg0[2] |= m1 - d;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/rtc/func_8080031C_glrtc.s")
 
