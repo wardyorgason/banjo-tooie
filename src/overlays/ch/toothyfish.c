@@ -1,18 +1,138 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800000_chtoothyfish.s")
+extern void func_808000E8_chtoothyfish(Actor*, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808000E8_chtoothyfish.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800000_chtoothyfish.s")
+#else
+// NONMATCHING: s0/s1 swapped (byte pointer vs loop counter) and two addiu in the loop tail ordered differently
+extern s32 flag_getValue(GameFlag);
+extern s32 _subaddiesect_entrypoint_1(Actor*);
+
+void func_80800000_chtoothyfish(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+    s32 count;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    for (i = 0; i < 5; i++) {
+        v = flag_getValue(i + 0x4F6);
+        p[i + 0x34] = v;
+        if ((u8)v == 0) {
+            count++;
+        }
+        p[i + 0x39] = 0;
+        *(f32*)(p + i * 4 + 0x18) = 0.0f;
+    }
+    if (count == 0) {
+        func_808000E8_chtoothyfish(arg0, 4);
+    }
+    *(s32*)(p + 0x2C) = 0;
+    *(f32*)(p + 0x30) = 1.0f;
+    arg0->unk6C_0 = _subaddiesect_entrypoint_1(arg0);
+}
+#endif
+
+extern void func_80102424(Actor*, s32);
+extern void func_800FC660(s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 D_80801760_chtoothyfish[];
+extern s32 D_80801778_chtoothyfish[];
+
+void func_808000E8_chtoothyfish(Actor* arg0, s32 arg1)
+{
+    if (arg1 != arg0->unk70_10) {
+        func_80102424(arg0, arg1);
+        switch (arg1) {
+        case 1:
+            break;
+        case 2:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801760_chtoothyfish);
+            func_800FC660(0xE);
+            break;
+        case 3:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801778_chtoothyfish);
+            func_800FC660(0x10);
+            break;
+        case 4:
+            break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800188_chtoothyfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808002DC_chtoothyfish.s")
+extern void _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern void _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+extern u32 D_8080178C_chtoothyfish[];
+extern u32 D_8080179C_chtoothyfish[];
+extern u32 D_80801858_chtoothyfish[];
+extern u32 D_80801864_chtoothyfish[];
 
+void func_808002DC_chtoothyfish(Actor* arg0)
+{
+    f32 sp1C[3];
+
+    if (arg0->unk7C_12) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 0xA, sp1C);
+        _subaddieaudioquick_entrypoint_4(arg0, sp1C, D_8080178C_chtoothyfish, D_80801858_chtoothyfish);
+        _subaddieaudioquick_entrypoint_4(arg0, sp1C, D_8080179C_chtoothyfish, D_80801864_chtoothyfish);
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800350_chtoothyfish.s")
+#else
+// NONMATCHING: register allocation (t9/t0 vs t0/t1) and the lui a2 hoisted above the branch
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, u32*, s32);
+extern void func_80108B04(Actor*, s32);
+extern u32 D_808017AC_chtoothyfish[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808003D4_chtoothyfish.s")
+void func_80800350_chtoothyfish(Actor* arg0, u8* arg1, s32 arg2)
+{
+    if (arg1[arg2 + 0x39] >= 0x1E) {
+        func_80108B04(arg0, arg2);
+        *(u8*)((u8*)arg0 + 0x74) |= 0x20;
+    } else {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 4), D_808017AC_chtoothyfish, arg2);
+        *(f32*)(arg1 + arg2 * 4 + 0x18) = 1.0f;
+    }
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800470_chtoothyfish.s")
+extern void func_808000E8_chtoothyfish(Actor*, s32);
+
+void func_808003D4_chtoothyfish(Actor* arg0, u8* arg1)
+{
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 0; i < 5; i++) {
+        if (arg1[i + 0x34] == 0) {
+            count++;
+        }
+    }
+    if (count != arg1[0x3E]) {
+        if (count != 0) {
+            func_808000E8_chtoothyfish(arg0, 2);
+        } else {
+            func_808000E8_chtoothyfish(arg0, 3);
+        }
+        arg1[0x3E] = count;
+    }
+}
+
+void func_80800470_chtoothyfish(Actor* arg0)
+{
+    if (arg0->unk70_10 == 6) {
+        func_808000E8_chtoothyfish(arg0, 5);
+    }
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808004A4_chtoothyfish.s")
 
@@ -27,18 +147,66 @@ ActorData* chtoothyfish_entrypoint_0()
 {
     return &D_80801870_chtoothyfish;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800E04_chtoothyfish.s")
+extern Actor* func_80106790(Unk80132ED0*);
+extern f32 func_800F1DF4(f32*, f32*);
+extern void func_800EFCD8(f32*, f32, f32);
+extern void func_80103140(Actor*, u32, u16);
+extern u32 D_808017C4_chtoothyfish[];
+
+void func_80800E04_chtoothyfish(Actor* arg0)
+{
+    Actor* a;
+
+    a = func_80106790(arg0->unk3C);
+    _subaddieskeleton_entrypoint_2(arg0->unk3C, arg0->unk6C_0 + 4, arg0->position);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808017C4_chtoothyfish);
+    arg0->scale = a->scale;
+    arg0->rotation[2] = a->rotation[2];
+    arg0->rotation[0] = a->rotation[0];
+    func_800EFCD8((f32*)(arg0->actorData + 4), func_800F1DF4(a->position, arg0->position), 3000.0f);
+    ((f32*)arg0->actorData)[5] = 200.0f;
+    ((f32*)arg0->actorData)[7] = -1000.0f;
+    func_80103140(arg0, (u16)(arg0->unk6C_0 + 0x73A), arg0->unk0->unk16);
+}
 
 void func_80800EDC_chtoothyfish(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800EE4_chtoothyfish.s")
+extern f32 rand_fBounded(f32, f32);
+extern void func_80101FDC(Actor*, u32);
+
+void func_80800EE4_chtoothyfish(Actor* arg0, s32 arg1)
+{
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+    case 2:
+        arg0->unk50 = rand_fBounded(165.0f, 195.0f);
+        break;
+    case 4:
+        arg0->unk50 = rand_fBounded(45.0f, 135.0f);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800F6C_chtoothyfish.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080106C_chtoothyfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80801588_chtoothyfish.s")
+extern Actor* func_801084B0(s32, Actor**);
+extern void flag_setValueTrue(GameFlag);
+
+void func_80801588_chtoothyfish(Actor* arg0, s32 arg1)
+{
+    Actor* newActor;
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    newActor = func_801084B0(0x310, &arg0);
+    flag_setValueTrue(arg1 + 0x4F6);
+    ((u8*)mem)[arg1 + 0x34] = 1;
+    newActor->unk3C = arg0->unk0;
+    newActor->unk6C_0 = arg1;
+}
 
 extern ActorData D_80801914_chtoothyfish;
 ActorData* chtoothyfish_entrypoint_1()
