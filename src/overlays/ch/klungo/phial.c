@@ -51,6 +51,23 @@ void func_80101FDC(Actor*, u32);
 void func_808003C8_chklungophial(Actor*, s32);
 s32 func_808006B4_chklungophial(Actor*, f32*, f32*);
 s32 func_80800AEC_chklungophial(s32, f32*, f32);
+void func_80800828_chklungophial(Actor*);
+
+typedef struct {
+    f32 pos[3];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+} KlungoPhialEntry;
+
+typedef struct {
+    s32 unk0;
+    KlungoPhialEntry entries[1];
+} KlungoPhialMem;
+
 extern u32 D_80800CC0_chklungophial;
 extern u32 D_80800CCC_chklungophial;
 extern u32 D_80800CDC_chklungophial;
@@ -177,10 +194,69 @@ s32 func_8080038C_chklungophial(Actor *arg0, s32 arg1, s32 arg2)
 void func_80800820_chklungophial(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800828_chklungophial.s")
+#else
+// NONMATCHING: loop-tail scheduling (lw count/addiu s0/addiu s2 order) and register choice
+void func_80800828_chklungophial(Actor *arg0)
+{
+    KlungoPhialMem *mem;
+    KlungoPhialEntry *e;
+    f32 delta;
+    s32 i;
+
+    delta = time_getDelta();
+    mem = actor_getAdditionalMem(arg0, 0);
+    e = mem->entries;
+    for (i = 0; i < mem->unk0; i++, e++) {
+        if (timer_reachedZero_dupe(&e->unk14)) {
+            if (timer_reachedZero_dupe(&e->unkC)) {
+                e->unk10 += delta * 15.0f;
+            }
+            if (e->unk10 > 11.0f) {
+                rare_memcpy(e, (u8 *)mem + mem->unk0 * 0x24 - 0x20, 0x24);
+                mem->unk0 -= 1;
+            } else {
+                e->pos[1] += delta * e->unk1C;
+            }
+        }
+    }
+    if (arg0->unk70_10 == 2 && mem->unk0 == 0) {
+        actor_mark_delete(arg0);
+    }
+}
+
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800980_chklungophial.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808009BC_chklungophial.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800AEC_chklungophial.s")
+#else
+// NONMATCHING: addu operands swapped (s0,s1,t8 vs s0,t8,s1); float literals in .rodata not late_rodata R_ labels
+s32 func_80800AEC_chklungophial(s32 arg0, f32 *arg1, f32 arg2)
+{
+    u8 *mem;
+    u8 *base;
+
+    mem = actor_getAdditionalMem((Actor *)arg0, 0);
+    if (*(u32 *)mem == 0x32) {
+        return 0;
+    }
+    base = mem + *(u32 *)mem * 0x24;
+    base += 4;
+    bzero(base, 0x24);
+    ml_vec3f_copy((f32 *)base, arg1);
+    *(f32 *)(base + 0xC) = rand_fBounded(0.55f, 1.25f);
+    *(f32 *)(base + 0x10) = 0.0f;
+    *(f32 *)(base + 0x14) = arg2;
+    *(f32 *)(base + 0x18) = rand_fBounded(0.85f, 1.15f);
+    *(f32 *)(base + 0x1C) = rand_fBounded(40.0f, 80.0f);
+    *(f32 *)(base + 0x20) = rand_fBounded(0.0f, 359.0f);
+    *(u32 *)mem = *(u32 *)mem + 1;
+    return 1;
+}
+
+#endif
