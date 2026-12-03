@@ -26,7 +26,28 @@ u8 func_8001D4C4(u8 arg0, u8 arg1, f32 arg2) {
     return (u8)((b - a) * arg2 + a);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D5C4.s")
+#else
+// NONMATCHING: register numbers and stack slot order only
+void func_8001D5C4(u16 *arg0, u8 *arg1) {
+    u16 green;
+    u16 blue;
+    u16 red;
+    f32 t;
+
+    green = (*arg0 >> 3) & 0xF8;
+    blue = (*arg0 << 2) & 0xF8;
+    red = (*arg0 >> 8) & 0xF8;
+    if (arg1[3] != 0) {
+        t = arg1[3] * (1.0f / 256.0f);
+        red = func_8001D4C4(red, arg1[0], t) & 0xF8;
+        green = func_8001D4C4(green, arg1[1], t) & 0xF8;
+        blue = func_8001D4C4(blue, arg1[2], t) & 0xF8;
+    }
+    *arg0 = (red << 8) | (green << 3) | (blue >> 2) | 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001D6C0.s")
 
