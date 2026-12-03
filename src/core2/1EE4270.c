@@ -130,7 +130,14 @@ s32 func_8010B94C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BDB0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BF4C.s")
+s32 func_80102844(Actor*, f32, s32, f32*);
+
+s32 func_8010BF4C(Actor* arg0, void* arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    ((f32*)arg0->actorData)[3] = arg2;
+    func_80102844(arg0, (f32)arg3, -1, arg1);
+    func_8010B990(arg0, arg4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BFA4.s")
 
