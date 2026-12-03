@@ -123,7 +123,48 @@ void func_808003FC_chnastycavemen(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808004C4_chnastycavemen.s")
+#else
+// NONMATCHING: vec[] stack slot 0x34 vs 0x38 (frame 0x48 vs 0x48) and float literals land in .rodata vs their R_ labels
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_apply_scale(f32*, f32);
+extern s32 func_8010262C(Unk80132ED0*, u32);
+extern void func_800E0C20(void*, u8, f32, f32, f32, f32);
+extern void func_800E0AFC(void*, u8, f32, f32, f32, f32);
+extern f32 func_800F1DCC(f32, f32);
+typedef struct {
+    f32 unk0[6];
+    f32 unk18[3];
+    f32 unk24[3];
+} LocalMem808004C4;
+void func_808004C4_chnastycavemen(Actor* arg0)
+{
+    LocalMem808004C4* mem;
+    void* anim;
+    f32 vec[3];
+
+    if ((s32)arg0->unk70_10 < 5) {
+        return;
+    }
+    if (arg0->unk0->unk10 == 0) {
+        return;
+    }
+    mem = actor_getAdditionalMem(arg0, 0);
+    anim = (void*)func_8010262C(arg0->unk0, 6);
+    ml_getdiff_vec3f(vec, mem->unk18, arg0->position);
+    ml_vec3f_apply_scale(vec, 0.1f);
+    func_800E0C20(anim, 3, 1.0f, vec[0], vec[1], vec[2]);
+    vec[0] = func_800F1DCC(mem->unk24[0], arg0->rotation[0]);
+    vec[1] = func_800F1DCC(mem->unk24[1], arg0->rotation[1]);
+    vec[2] = func_800F1DCC(mem->unk24[2], arg0->rotation[2]);
+    func_800E0AFC(anim, 3, 1.0f, vec[0], vec[1], vec[2]);
+    func_800E0C20(anim, 0x56, -1.0f, -1.65625f, 20.34375f, -7.125f);
+    func_800E0AFC(anim, 0x56, -1.0f, 10.59375f, 91.59375f, 0.0f);
+    func_800E0C20(anim, 0x5A, -1.0f, -3.90625f, -13.9375f, 27.56325f);
+    func_800E0AFC(anim, 0x5A, -1.0f, -91.203125f, -15.09375f, 13.09375f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080067C_chnastycavemen.s")
 
