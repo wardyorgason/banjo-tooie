@@ -1,6 +1,10 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EDED00.h"
+#include "core2/1EB3750.h"
+#include "core2/1EDB4D0.h"
+
+void _capod_entrypoint_22(void);
 
 extern ActorData D_80800770_chbabydino;
 ActorData* chbabydino_entrypoint_0()
@@ -17,7 +21,22 @@ void func_8080028C_chbabydino(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_808002AC_chbabydino.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_808003BC_chbabydino.s")
+void func_808003BC_chbabydino(Actor* arg0, s32 arg1, s32 arg2) {
+    s32 var1;
+
+    if (arg0->unk64_19) {
+        _capod_entrypoint_22();
+        arg0->unk64_19 = 0;
+    }
+    if (arg1 == 0x107E) {
+        return;
+    }
+    if (arg1 == 0x1080) {
+        return;
+    }
+    var1 = flag_getValue(0x588) ? 5 : 2;
+    func_80102424(arg0, var1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_80800448_chbabydino.s")
 
