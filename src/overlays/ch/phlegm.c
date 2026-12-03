@@ -5,6 +5,8 @@ extern void func_800BA3FC(s32, s32);
 extern s32 func_800BABB8(s32, f32*, f32*, f32, s32[]);
 extern void func_800DF744(s32, s32);
 extern void func_80101870(Actor*, void*);
+extern void func_80101FDC(Actor*, u32);
+void func_80800A58_chphlegm(Actor*);
 extern f32 func_8010CD28(Actor*);
 extern f32 rand_fBounded(f32, f32);
 extern s32 D_80800C98_chphlegm[];
@@ -64,6 +66,26 @@ void func_80800848_chphlegm(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800850_chphlegm.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808009DC_chphlegm.s")
+#else
+// NONMATCHING: the 0x3D and 0x2E case bodies are emitted in the other order
+s32 func_808009DC_chphlegm(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 0x2E:
+            func_80101FDC(arg0, 2);
+            break;
+        case 0x3D:
+            func_80800A58_chphlegm(arg0);
+            break;
+        case 0x95:
+            func_80101FDC(arg0, 1);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800A58_chphlegm.s")
