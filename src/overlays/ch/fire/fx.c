@@ -6,6 +6,7 @@ void func_8080116C_chfirefx(Actor*, Actor*);
 void func_80800AA8_chfirefx(Actor*);
 s32 _subaddielink_entrypoint_4(s32*);
 void _subaddielink_entrypoint_1(s32*, s32);
+void _subaddielink_entrypoint_0(s32*);
 void _subaddielink_entrypoint_3(void*);
 void func_80800C18_chfirefx(Actor*);
 s32 chfirefx_entrypoint_5(Actor*, s32, s32);
@@ -101,7 +102,18 @@ void func_80800E9C_chfirefx(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800F00_chfirefx.s")
+void func_80800F00_chfirefx(Actor *arg0)
+{
+    ChFireFxMem *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 0x80; i += 8) {
+        _subaddielink_entrypoint_0((u8 *)mem + 8 + i);
+    }
+    mem->unk4 = 0;
+    mem->unk0 = (s32)arg0->rotation[1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800F7C_chfirefx.s")
 
