@@ -18,6 +18,11 @@ void func_800FAA34(s32);
 void func_800E44FC(GraphicsBuffers*);
 void func_80094574(PlayerState*, s32);
 void func_80094430(PlayerState*, f32);
+void func_8009375C(PlayerState*, void*, s32);
+void func_80093864(PlayerState*, void*, s32);
+void _bsfirstp_entrypoint_0(PlayerState*, void*, void*);
+void _bsfirstp_entrypoint_1(PlayerState*, s32);
+s32 func_800A88C4(s32, s32);
 
 s32 func_80092010(void)
 {
@@ -748,7 +753,37 @@ s32 func_80093DF4(PlayerState* arg0, s32 arg1)
     return arg1 == arg0->unk50->unkA2 ? 1 : 0;
 }
 
+typedef struct {
+    u8 pad[0xAC];
+    u8 unkAC[0xC];
+    u8 unkB8[0xC];
+} Ds7_93E18_50;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093E18.s")
+#else
+// NONMATCHING: frame 8 bytes smaller (0x28 vs 0x30), so the spilled arg1 and
+// the two saved results sit at 0x2C/0x24/0x20 instead of 0x34/0x24/0x28.
+void func_80093E18(PlayerState* arg0, GraphicsBuffers* arg1)
+{
+    s32 sp24;
+    s32 sp28;
+
+    sp24 = func_800A89F8();
+    sp28 = func_800A88C4(sp24, func_800A5090(arg0));
+    func_800E44FC(arg1);
+    if (arg0->unk50->unkA1 == 0)
+    {
+        _bsfirstp_entrypoint_1(arg0, 1);
+        _bsfirstp_entrypoint_0(arg0, ((Ds7_93E18_50*)arg0->unk50)->unkAC,
+                               ((Ds7_93E18_50*)arg0->unk50)->unkB8);
+        func_8009375C(arg0, arg1, 1);
+    }
+    func_80093864(arg0, arg1, 1);
+    func_800A88C4(sp24, sp28);
+    func_800E44FC(arg1);
+}
+#endif
 
 f32 func_80093ECC(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
 {
