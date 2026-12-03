@@ -47,7 +47,7 @@ void _gcmapsects_entrypoint_9(void *);
 void _gcmapDll_entrypoint_1(void *);
 void _gcmapsects_entrypoint_18(void *, s32);
 void _gcmapsects_entrypoint_19(void *, s32);
-void _gcmapsects_entrypoint_6(void *, s32);
+s32 _gcmapsects_entrypoint_6(void *, s32, s32);
 s32 _gcmapsects_entrypoint_24(void);
 void _gcmapDll_entrypoint_3(void *);
 void _gcmapDll_entrypoint_6(void *, s32);
@@ -55,6 +55,9 @@ void _idworldmake_entrypoint_6(s32);
 void _idworldmake_entrypoint_7(s32, s32, s32);
 void _vpmodule_entrypoint_4(s32, s32, s32, s32);
 void func_800C6A28(void *, void *, void *, void *);
+s32 func_800BF0E0(void);
+s32 func_800BF228(void);
+s32 func_800BEB4C(void);
 void func_800BE7F8(s32, s32);
 void ml_vec3i_copy(s32 dst[3], s32 src[3]);
 s32 func_800B27A0(s32);
@@ -134,7 +137,14 @@ s32 func_800BEA88(s32 arg0) {
     return D_801285B4[arg0].unk0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BEAAC.s")
+s32 func_800BEAAC(s32 arg0, s32 arg1);
+
+s32 func_800BEAAC(s32 arg0, s32 arg1) {
+    if (D_80128627) {
+        return _gcmapsects_entrypoint_6(&D_801285B0, arg0, arg1);
+    }
+    return 0;
+}
 
 void func_800BEAF4(void) {
     if (D_801285B0_u8(0x77)) {
@@ -234,7 +244,10 @@ void func_800BF420()
     _gcmapDll_entrypoint_4(&D_801285B0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF444.s")
+void func_800BF444(void) {
+    _gcmapDll_entrypoint_3(&D_801285B0);
+    func_800C6A28(func_800BEF00, func_800BF0E0, func_800BF228, func_800BEB4C);
+}
 
 void func_800BF48C(s32 arg0, s32 arg1, s32 arg2) {
     D_801285B0_s.unk85 = arg0;
