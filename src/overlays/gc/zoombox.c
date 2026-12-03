@@ -9,6 +9,17 @@ s32 func_800AF5A0(s32);
 
 void gczoombox_entrypoint_16(ZoomboxStruct*);
 void gczoombox_entrypoint_15(ZoomboxStruct*);
+void gczoombox_entrypoint_18(ZoomboxStruct*);
+
+typedef struct {
+    u8 pad0[0x171];
+    u8 unk171;
+    u8 pad172[0x72];
+    u8 unk1E4;
+    u8 unk1E5;
+    u8 unk1E6;
+    u8 unk1E7;
+} ZoomboxBytes;
 
 extern s16 D_80803E80_gczoombox[];
 
@@ -210,7 +221,42 @@ void func_80800470_gczoombox(ZoomboxStruct* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808004D0_gczoombox.s")
+#else
+// NONMATCHING: same instructions/calls/loop; scratch-register colouring, store scheduling,
+// and `andi 0xffbf`/`0xfffb` where mine uses the byte-equivalent `andi 0xbf`/`0xfb`
+void func_808004D0_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxBytes* p = (ZoomboxBytes*)arg0;
+    s32 i;
+
+    p->unk1E5 |= 1;
+    p->unk1E7 &= 0xFB;
+    p->unk171 = 6;
+    p->unk1E5 &= 0x7F;
+    func_808001D4_gczoombox((char*)arg0, 0x30);
+    func_808001D4_gczoombox((char*)arg0 + 0x30, 0x30);
+    p->unk1E4 &= 0xBF;
+    p->unk1E4 &= 0xDF;
+    p->unk1E4 &= 0xF7;
+    p->unk1E4 &= 0xFB;
+    p->unk1E4 &= 0x7F;
+    if (arg0->unk14C == -1.0f) {
+        if (func_800FCCD4(arg0->unk144[0]) != 0) {
+            func_800FC74C(arg0->unk144[0]);
+        }
+    } else if (arg0->unk178 != 0) {
+        for (i = 0; i < arg0->unk178; i++) {
+            if (func_800C3D78(arg0->unk144[i]) != 0) {
+                func_800C3CE8(arg0->unk144[i]);
+            }
+        }
+    }
+    arg0->unk170 = 0;
+    gczoombox_entrypoint_18(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808005F0_gczoombox.s")
 
