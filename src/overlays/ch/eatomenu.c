@@ -53,7 +53,22 @@ void func_8080052C_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800668_chcheatomenu.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800720_chcheatomenu.s")
+extern f32 D_80800880_chcheatomenu[];
+extern f32 D_80800890_chcheatomenu[];
+void _gcdialogcamera_entrypoint_8(void);
+
+void func_80800720_chcheatomenu(Actor *arg0) {
+    if (!arg0->unk6C_0) {
+        _capod_entrypoint_2(arg0->unk0, 0x19, 0);
+        _capod_entrypoint_8(1);
+        _capod_entrypoint_9(0, D_80800880_chcheatomenu);
+        _capod_entrypoint_10(0, D_80800890_chcheatomenu);
+        _capod_entrypoint_11(0, arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        _capod_entrypoint_7(3, 0);
+        arg0->unk6C_0 = 1;
+    }
+}
 
 void func_808007B8_chcheatomenu(Actor *arg0) {
     if (arg0->unk6C_0) {
