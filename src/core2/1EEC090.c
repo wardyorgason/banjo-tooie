@@ -1,5 +1,8 @@
 #include "core2/1EEC090.h"
 
+void func_801107F0(u8 *self, u8 *arg1);
+void func_800FAB50(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3, f32 arg4);
+
 s32 func_801127A0() 
 {
     return 0x24;
@@ -56,15 +59,35 @@ void func_801128D4(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112C3C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D08.s")
+void func_80112D08(u8* arg0, s32 arg1, f32 arg2, f32 arg3)
+{
+    *(s32*)(*(u8**)(arg0 + 0x60) + 8) = arg1;
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0) = arg2;
+    *(f32*)(*(u8**)(arg0 + 0x60) + 4) = arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D2C.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D90.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112E50.s")
+void func_80112E50(u8* arg0, f32 arg1, s32 arg2)
+{
+    u8* temp_v0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112E84.s")
+    temp_v0 = *(u8**)(arg0 + 0x60);
+    if (*(s16*)(temp_v0 + 0xC) == 0) {
+        return;
+    }
+    if (arg2 != *(s16*)(temp_v0 + 0xE)) {
+        return;
+    }
+    *(f32*)(temp_v0 + 0x10) = *(f32*)(temp_v0 + 0x14) + arg1;
+}
+
+s32 func_80112E84(u8* arg0)
+{
+    return *(s16*)(*(u8**)(arg0 + 0x60) + 0xC);
+}
 
 s32 func_80112E90() 
 {
@@ -83,7 +106,10 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113410.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011347C.s")
+void func_8011347C(u8* arg0)
+{
+    func_801107F0(arg0, *(u8**)(arg0 + 0x28));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011349C.s")
 
@@ -91,7 +117,12 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801135D0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113640.s")
+void func_80113640(f32* arg0, f32* arg1, f32* arg2)
+{
+    f32 sp24[3];
+
+    func_800FAB50(arg1, arg2, sp24, 0x820020, 45.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113688.s")
 
@@ -101,7 +132,10 @@ s32 func_80112E90()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801138F4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011396C.s")
+void func_8011396C(u8* arg0, s32 arg1)
+{
+    *(u8*)(*(u8**)(arg0 + 0x28) + 0x14) = arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113978.s")
 
@@ -131,11 +165,23 @@ void func_80114C7C(void* arg0)
 {
     heap_free(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114C9C.s")
+void func_80114C9C(u8* arg0, f32* arg1, f32* arg2)
+{
+    *arg1 = *(f32*)(arg0 + 0xC);
+    *arg2 = *(f32*)(arg0 + 0x10);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114CB0.s")
+void func_80114CB0(u8* arg0, f32 arg1)
+{
+    arg0[4] = 0;
+    *(f32*)(arg0 + 8) = arg1;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114CC0.s")
+void func_80114CC0(u8* arg0, f32 arg1)
+{
+    arg0[4] = 1;
+    *(f32*)(arg0 + 8) = arg1;
+}
 
 void* func_80114CD4(void* arg0) 
 {
