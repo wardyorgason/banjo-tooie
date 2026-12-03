@@ -166,7 +166,61 @@ s32 chchuffycont_entrypoint_0(MapId* arg0, s32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffycont/chchuffycont_entrypoint_1.s")
+#else
+// NONMATCHING: register choice, frame size (40 vs 32), spill and branch-likely
+s32 chchuffycont_entrypoint_1(MapId* arg0, s32* arg1)
+{
+    s32 cur = map_getCurrent();
+    s32 ret = 0;
+    ChchuffycontEntry* p;
+
+    if (cur == 0x121) {
+        if (flag_getValue(0x95) == 0) {
+            *arg0 = 0xD7;
+            *arg1 = 3;
+        } else {
+            p = D_80800B20_chchuffycont;
+            do {
+                if (flag_getValue(p->unk2) != 0) {
+                    break;
+                }
+                p++;
+            } while (p != D_80800B66_chchuffycont);
+            *arg0 = p->unk0;
+            *arg1 = 3;
+        }
+        if (_gcsectionDll_entrypoint_4(*arg0) != _gcsectionDll_entrypoint_4(0x121)) {
+            func_800A8230();
+        }
+        ret = 1;
+    } else {
+        p = D_80800B20_chchuffycont;
+        do {
+            if (p->unk0 == cur) {
+                break;
+            }
+            p++;
+        } while (p != D_80800B66_chchuffycont);
+        if (flag_getValue(p->unk2) == 0) {
+            if (cur != 0xD7) {
+                return 0;
+            }
+            if (flag_getValue(0x95) != 0) {
+                return 0;
+            }
+        }
+        *arg0 = 0x121;
+        *arg1 = 1;
+        ret = 1;
+        if (_gcsectionDll_entrypoint_4(0x121) != D_8012762C) {
+            func_800A8230();
+        }
+    }
+    return ret;
+}
+#endif
 
 void func_80800A7C_chchuffycont(Actor* arg0)
 {
