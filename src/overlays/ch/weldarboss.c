@@ -18,7 +18,9 @@ typedef struct {
     /* 0x0C */ s32 unkC;
     /* 0x10 */ u8 pad10[0x20];
     /* 0x30 */ s32 unk30;
-    /* 0x34 */ u8 pad34[0x2E];
+    /* 0x34 */ u8 pad34[0x2C];
+    /* 0x60 */ u8 unk60;
+    /* 0x61 */ u8 pad61;
     /* 0x62 */ u8 unk62;
     /* 0x63 */ u8 pad63;
     /* 0x64 */ u8 unk64;
@@ -28,7 +30,8 @@ typedef struct {
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 pad70[0x2];
     /* 0x72 */ s16 unk72;
-    /* 0x74 */ u8 pad74[0x4];
+    /* 0x74 */ u8 pad74[0x2];
+    /* 0x76 */ s16 unk76;
     /* 0x78 */ s16 unk78;
     /* 0x7A */ u8 pad7A[0xE];
     /* 0x88 */ u8 unk88;
@@ -65,6 +68,11 @@ void func_80803CF0_chweldarboss(Actor*, s32, u32);
 extern s32 D_80804A4C_chweldarboss[];
 extern s32 D_80804A64_chweldarboss[];
 extern s32 D_80804A7C_chweldarboss[];
+void func_800F8294(s32, f32*);
+s32 func_80101E14(Actor*, f32);
+void func_800F7CF4(s32, s32, f32*);
+void func_800F8150(s32, s32);
+extern s32 D_80804AA4_chweldarboss;
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -233,7 +241,27 @@ void func_80802FE4_chweldarboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803184_chweldarboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808032A8_chweldarboss.s")
+void func_808032A8_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32 sp30[3];
+    f32 sp24[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk60 != 0) {
+        ml_vec3f_copy(sp30, (f32*)((u8*)mem + 0x44));
+        sp30[1] -= 200.0f;
+        func_800F8294(mem->unk76, sp30);
+        if (func_80101E14(arg0, 0.7f) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, sp30, &D_80804AA4_chweldarboss);
+            ml_vec3f_copy(sp24, arg0->position);
+            ml_translateAngleDist(sp24, arg0->rotation[1], 700.0f);
+            func_800F7CF4(mem->unk76, 0x92, sp24);
+            func_800F8150(mem->unk76, 1);
+            mem->unk60 = 0;
+        }
+    }
+}
 
 f32 ml_map_f(f32, f32, f32, f32, f32);
 
