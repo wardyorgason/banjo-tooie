@@ -365,7 +365,29 @@ s32 func_80802550_sucoaster(void *arg0, void *arg1)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802594_sucoaster.s")
+s32 func_80802594_sucoaster(void *arg0, void *arg1)
+{
+    void *d;
+    s32 idx;
+    s32 st;
+
+    d = _sucoasterdata_entrypoint_1(*(u32 *)((u8 *)arg1 + 0x18) >> 28);
+    idx = func_80802760_sucoaster((Actor *)arg1);
+    if (idx == -1) {
+        return 0;
+    }
+    if (character_includedInTransformMask(idx, *(u32 *)((u8 *)d + 0x40))) {
+        return 1;
+    }
+    if (func_800F5C94(idx) == 3) {
+        return 1;
+    }
+    st = func_800F52B8(idx, *(u32 *)arg0);
+    if (st == 0xF || st == 0x19) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_80802760_sucoaster(Actor *);
 f32 func_8010CD50(Actor *, u32);
