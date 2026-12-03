@@ -120,4 +120,13 @@ void func_808007B0_chtntbox(Actor *arg0)
     func_800BA22C(handle, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800824_chtntbox.s")
+void func_80800824_chtntbox(f32 *arg0, f32 arg1)
+{
+    s32 handle;
+
+    handle = func_800C8A98();
+    func_800C8CB8(handle, arg0);
+    func_800C8E84(handle, D_80800AC8_chtntbox);
+    func_800C8E54(handle, arg1 * 400.0f, arg1 * 800.0f);
+    _chlightfader_entrypoint_1(handle, 1.4f, 5);
+}
