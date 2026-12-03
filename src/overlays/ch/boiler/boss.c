@@ -86,6 +86,7 @@ extern void _gcdialogcamera_entrypoint_4(f32*);
 extern void _gcdialogcamera_entrypoint_5(f32*);
 extern void _gcdialogcamera_entrypoint_8(void);
 extern f32 D_80802AA0_chboilerboss[];
+extern f32 D_80802EA4_chboilerboss;
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
