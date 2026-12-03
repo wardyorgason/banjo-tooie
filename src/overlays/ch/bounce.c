@@ -32,7 +32,15 @@ void chbounce_entrypoint_3(f32 arg0) {
     D_8012716C.unk24 = arg0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_4.s")
+extern void ml_vec3i_to_vec3f(f32 dst[3], s32 src[3]);
+extern void chbounce_entrypoint_6(s32, f32*);
+
+void chbounce_entrypoint_4(s32 arg0, s32* arg1) {
+    f32 sp1C[3];
+
+    ml_vec3i_to_vec3f(sp1C, arg1);
+    chbounce_entrypoint_6(arg0, sp1C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800078_chbounce.s")
 
