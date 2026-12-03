@@ -206,7 +206,22 @@ void func_80801428_chnicecavemen(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801464_chnicecavemen.s")
+void func_80801464_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->actorData[0]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x13, 0);
+    case 1:
+        _capod_entrypoint_8(1);
+        arg0->actorData[0] = 2;
+        _gcdialogcamera_entrypoint_3(D_808018D8_chnicecavemen, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_80801508_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->actorData[0]) {
