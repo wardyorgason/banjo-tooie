@@ -37,7 +37,29 @@ s32 func_80800074_chfpsgame(Actor* arg0, s32 arg1)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808000BC_chfpsgame.s")
+s32 _gcstatusDll_entrypoint_11(void);
+s32 func_80016BBC(s32, u16);
+typedef struct {
+    u16 unk0;
+    u16 unk2;
+} FpsGameKey;
+
+s32 func_808000BC_chfpsgame(FpsGameKey arg0)
+{
+    s32 i;
+    s32 flags = 0;
+    s32 ret;
+
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        flags |= func_80016BBC(i, arg0.unk2);
+    }
+    if (flags) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 void func_80800138_chfpsgame(s32 arg0)
 {
