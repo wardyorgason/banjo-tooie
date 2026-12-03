@@ -351,7 +351,50 @@ void func_800FFDBC(void)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFE08.s")
+extern s32 D_80124394;
+void func_801043A0(void);
+void func_8010545C(void);
+void func_80105CD0(void);
+void func_80106A60(void);
+void func_80106E50(void);
+void func_80107C10(void);
+
+void func_800FFE08(void)
+{
+	s32 i;
+	Unk80132ED0* temp_s0;
+	s32 limit;
+	Actor* actor;
+
+	i = 0;
+	actor = func_801068A8(&D_80124394);
+	limit = 8;
+	if (actor != NULL)
+	{
+		do
+		{
+			temp_s0 = actor->unk0;
+			if (temp_s0->unk4 != 0)
+			{
+				temp_s0->unk4 = (u32)func_800DC060((UNKfunc_800DBEB0_ARG0*)temp_s0->unk4);
+			}
+			actor = func_80106920(&D_80124394);
+			i++;
+			if (actor == NULL)
+			{
+				break;
+			}
+		} while (i != limit);
+	}
+	actorList_defrag();
+	func_801041C8();
+	func_801043A0();
+	func_8010545C();
+	func_80105CD0();
+	func_80106A60();
+	func_80106E50();
+	func_80107C10();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFECC.s")
 
