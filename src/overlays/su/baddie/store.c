@@ -1,23 +1,172 @@
 #include "su/baddiestore.h"
 
+extern void* func_8010556C(Actor*);
+extern void func_80106EE0(Actor*);
+extern void* func_801042B8(Actor*);
+extern void func_80104328(Actor*);
+extern void* func_80105494(Actor*);
+extern void* func_80106F30(Actor*);
+extern void func_8008B2DC(AnimCtrl*, f32);
+extern void func_8008B238(AnimCtrl*, f32*, f32*);
+extern s32 func_8008B29C(AnimCtrl*);
+extern f32 func_8008B2AC(AnimCtrl*);
+extern f32 func_8008B2D4(AnimCtrl*);
+extern s32 _glcutDll_entrypoint_8(void);
+
+extern s32 func_80800260_subaddiestore(Actor*);
+extern s32 func_80800330_subaddiestore(Actor*);
+extern s32 func_808003AC_subaddiestore(s32*, s32*);
+extern u8* func_808004FC_subaddiestore(Actor*, u8*);
+extern u8* func_80800AD8_subaddiestore(Actor*, u8*);
+extern void func_80800B24_subaddiestore(u8*, Actor*);
+extern s32 func_80800F98_subaddiestore(Actor*);
+extern u8* func_80800FD0_subaddiestore(Actor*);
+extern s32 func_80801054_subaddiestore(s32*, Actor*, Actor**);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation, stack slots/frame size (-64 vs -80) and order only
+void *subaddiestore_entrypoint_0(void *arg0, s32 arg1) {
+    Actor *actor;
+    u8 *p;
+    s32 iter;
+    s32 size;
+    s32 ofs;
+    s32 a;
+    s32 b;
+
+    size = func_808003AC_subaddiestore(&a, &b);
+    ofs = arg1 - (s32)arg0;
+    arg0 = heap_realloc(arg0, ofs + size);
+    p = (u8 *)arg0 + ofs;
+    *(s16 *)p = a;
+    *(s16 *)(p + 2) = b;
+    p += 4;
+    for (actor = actorList_getLast(&iter); actor != NULL; actor = actorList_getNext(&iter)) {
+        p = func_808004FC_subaddiestore(actor, p);
+    }
+    for (actor = actorList_getLast(&iter); actor != NULL; actor = actorList_getNext(&iter)) {
+        p = func_80800AD8_subaddiestore(actor, p);
+    }
+    return arg0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_1.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800260_subaddiestore.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800330_subaddiestore.s")
+#else
+// NONMATCHING: iterator stack slot 4 bytes off (sp+0x2C vs sp+0x28)
+s32 func_80800330_subaddiestore(Actor *arg0) {
+    s32 iter;
+    Actor *a;
+    u32 id;
+
+    id = *(u32 *)((u8 *)arg0 + 0x6C) >> 21;
+    if (id == 0) {
+        return 1;
+    }
+    for (a = actorList_getLast(&iter); a != NULL; a = actorList_getNext(&iter)) {
+        if (id == *(u32 *)((u8 *)a + 0x6C) >> 21) {
+            return 0;
+        }
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808003AC_subaddiestore.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808004FC_subaddiestore.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800AD8_subaddiestore.s")
+u8 *func_80800AD8_subaddiestore(Actor *arg0, u8 *arg1) {
+    u8 *ret;
+
+    if (func_80800260_subaddiestore(arg0) != 2) {
+        return arg1;
+    }
+    ret = arg1 + 4;
+    *(u32 *)arg1 = *(u32 *)((u8 *)arg0 + 0x6C) >> 21;
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800B24_subaddiestore.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800F98_subaddiestore.s")
+#else
+// NONMATCHING: register allocation only (counter/pointer/limit in v1/a1/v0)
+s32 func_80800F98_subaddiestore(Actor *arg0) {
+    s32 i = 0;
+    Actor *p = arg0;
 
+    do {
+        if (p->unk82[0] != 0) {
+            return 1;
+        }
+        i += 2;
+        p = (Actor *)((u8 *)p + 2);
+    } while (i != 6);
+    return 0;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800FD0_subaddiestore.s")
+#else
+// NONMATCHING: register allocation only (loop pointer/counter v0/v1 swapped)
+u8 *func_80800FD0_subaddiestore(Actor *arg0) {
+    u8 *p;
+    s32 i;
+    u8 *q;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80801054_subaddiestore.s")
+    p = (u8 *)arg0 + 0xB0;
+    if ((*(u32 *)((u8 *)arg0 + 0x7C) & 0xFFF) != 0) {
+        p += 0x48;
+    }
+    if (((*(u32 *)((u8 *)arg0 + 0x94) << 2) >> 22) != 0) {
+        p += 0x18;
+    }
+    if (func_80800F98_subaddiestore(arg0)) {
+        q = p;
+        p += 0xC;
+        i = 0;
+        do {
+            p = (u8 *)*(u32 *)q + (u32)p;
+            i++;
+            q += 4;
+        } while (i != 3);
+    }
+    return p;
+}
+#endif
+
+s32 func_80801054_subaddiestore(s32 *arg0, Actor *arg1, Actor **arg2) {
+    u8 *p;
+    u32 *q;
+    u32 id;
+    s32 i;
+
+    id = *(u32 *)((u8 *)arg1 + 0x6C) >> 21;
+    p = (u8 *)arg0 + 4;
+    for (i = 0; i < *(s16 *)arg0; i++) {
+        if (id == *(u32 *)(p + 0x6C) >> 21) {
+            *arg2 = (Actor *)p;
+            return 1;
+        }
+        p = func_80800FD0_subaddiestore((Actor *)p);
+    }
+    q = (u32 *)p;
+    for (i = 0; i < *(s16 *)((u8 *)arg0 + 2); i++) {
+        if (id == *q) {
+            *arg2 = 0;
+            return 2;
+        }
+        q++;
+    }
+    return 0;
+}
