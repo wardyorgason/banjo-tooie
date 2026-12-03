@@ -106,7 +106,44 @@ void func_80801AB4_chfactoryempspell(Actor* arg0)
     }
 }
 
+extern s32 func_800C8A98(void);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8FB0(s32, u32, u32, u32);
+extern void func_800C8F64(s32, s32);
+extern void func_800C8CB8(s32, f32*);
+extern u32 character_getActiveIndex(void);
+extern void character_getCoords(s32, f32*);
+
+typedef struct {
+    /* 0x0 */ s32 unk0[15];
+    /* 0x3C */ s32 unk3C;
+} EmpSpell4;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801B2C_chfactoryempspell.s")
+#else
+// NONMATCHING: coord array at sp+0x3C not sp+0x44; two initial moves swapped
+void func_80801B2C_chfactoryempspell(Actor* arg0)
+{
+    EmpSpell4* s0;
+    s32 s1;
+    f32 sp44[3];
+
+    s0 = actor_getAdditionalMem(arg0, 1);
+    s1 = 0;
+    do
+    {
+        character_getCoords(character_getActiveIndex(), sp44);
+        s0->unk3C = func_800C8A98();
+        func_800C8E54(s0->unk3C, 300.0f, 400.0f);
+        func_800C8FB0(s0->unk3C, 0x50, 0xFF, 0xFF);
+        func_800C8F64(s0->unk3C, 1);
+        func_800C8CB8(s0->unk3C, sp44);
+        s1 += 4;
+        s0 = (EmpSpell4*)((u8*)s0 + 4);
+    } while (s1 != 0x10);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801C00_chfactoryempspell.s")
 
