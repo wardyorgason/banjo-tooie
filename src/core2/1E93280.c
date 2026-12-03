@@ -13,7 +13,7 @@ void func_800B9990(GraphicsBuffers *arg0) {
 }
 
 extern void func_800E7FCC(s32 *);
-extern void func_800B9A24(s32, s32, s32, s32, s32, s32, s32);
+extern void func_800B9A24(Gfx **, s32, s32 *, s32, s32, s32, s32);
 
 void func_800B99CC(s32 arg0, s32 arg1, s32 arg2) {
     s32 sp28[4];
@@ -22,4 +22,9 @@ void func_800B99CC(s32 arg0, s32 arg1, s32 arg2) {
     func_800B9A24(arg0, arg1, arg2, sp28[0], sp28[1], sp28[2], sp28[3]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93280/func_800B9A24.s")
+void func_800B9A24(Gfx **arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    gSPDisplayList((*arg0)++, OS_K0_TO_PHYSICAL(&D_8011A6E0));
+    gDPSetFogColor((*arg0)++, arg2[0], arg2[1], arg2[2], arg1);
+    gSPTextureRectangle((*arg0)++, arg3 * 4, arg4 * 4, (arg3 + arg5) * 4, (arg4 + arg6) * 4, 0, 0, 0, 0x100, 0x100);
+    func_800D2CC4();
+}
