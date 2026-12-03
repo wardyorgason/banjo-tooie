@@ -26,6 +26,19 @@ void func_808039B8_chflysaucer(Unk80132ED0*, f32*, f32*, s32*, s32, f32);
 extern s32 D_808046C4_chflysaucer[];
 extern s32 D_808046DC_chflysaucer[];
 
+/* prototypes for the dl1 unit */
+void func_80800388_chflysaucer(Actor *, s32, s32);
+s32 func_80800424_chflysaucer(Actor *);
+void func_80800DAC_chflysaucer(Actor *, f32 *, f32 *, f32);
+void func_808017D0_chflysaucer(void);
+s32 func_80802044_chflysaucer(Actor *);
+s32 func_80802114_chflysaucer(Actor *);
+void func_80803224_chflysaucer(Actor *);
+s32 func_80803844_chflysaucer(void);
+void func_80803B60_chflysaucer(Actor *, f32 *, f32 *, s32, f32);
+void func_80803C3C_chflysaucer(Actor *);
+s32 func_800AE630(s32, void *, s32, void *);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 #else
@@ -75,7 +88,25 @@ void func_8080013C_chflysaucer(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808001B4_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800388_chflysaucer.s")
+void func_80800388_chflysaucer(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (mem[0x28]) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 5, 0);
+            /* fallthrough */
+        case 2:
+            _capod_entrypoint_8(1);
+            mem[0x28] = 1;
+            _gcdialogcamera_entrypoint_6(arg0->unk0);
+            _gcdialogcamera_entrypoint_8();
+            /* fallthrough */
+        case 1:
+            _capod_entrypoint_7(arg1, arg2);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800424_chflysaucer.s")
 
