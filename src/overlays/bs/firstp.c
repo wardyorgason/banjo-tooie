@@ -2023,7 +2023,27 @@ void func_8080853C_bsfirstp(f32* arg0, f32 arg1)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808085A8_bsfirstp.s")
+void func_808085A8_bsfirstp(f32* arg0, s32 arg1)
+{
+    s16* out = (s16*)arg1;
+    s32 i;
+
+    for (i = 0; i < 3; i++)
+    {
+        if (arg0[i] < 0.0f)
+        {
+            out[i] = 0;
+        }
+        else if (arg0[i] > 255.0f)
+        {
+            out[i] = 0xFF;
+        }
+        else
+        {
+            out[i] = (s16)(arg0[i] + 0.5f);
+        }
+    }
+}
 
 s32 func_80808630_bsfirstp(PlayerState* self)
 {
