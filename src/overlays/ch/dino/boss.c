@@ -4,6 +4,7 @@ extern u32 D_80802A48_chdinoboss;
 extern ActorData D_80802B40_chdinoboss;
 extern ActorData D_80802B88_chdinoboss;
 extern u32 D_80802C40_chdinoboss;
+extern u32 D_80802C4C_chdinoboss;
 extern u32 D_80802C98_chdinoboss;
 
 ActorData* chdinoboss_entrypoint_0(void)
@@ -42,7 +43,9 @@ void func_808017A0_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802A48_chdinoboss, &D_80802C40_chdinoboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808017D0_chdinoboss.s")
+void func_808017D0_chdinoboss(Actor* arg0) {
+    _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802A48_chdinoboss, &D_80802C4C_chdinoboss);
+}
 
 void func_80801800_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A48_chdinoboss, 0.23f);
