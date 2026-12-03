@@ -12,6 +12,13 @@ s32 flag_getValue(s32);
 void func_800A0FF0(PlayerState *);
 s32 player_getTransformation(PlayerState *);
 void func_80800140_basetup(f32 *);
+PlayerState *character_getPlayerState(s32);
+s32 _badata_entrypoint_35(PlayerState *);
+s32 func_800EA068(s32);
+u8 func_8009E958(void);
+s32 ability_getValue(s32);
+void func_800A3544(PlayerState *, s32);
+void bs_setState(PlayerState *, s32);
 
 s32 basetup_entrypoint_0() 
 {
@@ -65,7 +72,34 @@ void func_80800194_basetup(PlayerState *arg0, f32 *arg1, f32 *arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/basetup_entrypoint_1.s")
+void basetup_entrypoint_1(s32 arg0, s32 arg1)
+{
+    PlayerState *state;
+    s32 var_s0;
+    s32 var_v1;
+
+    state = character_getPlayerState(arg1);
+    var_s0 = _badata_entrypoint_35(state);
+    var_v1 = func_800EA068(8);
+    switch (func_8009E958()) {
+    case 1:
+        if (var_v1 != 0) {
+            if (ability_getValue(0x15) != 0) {
+                var_s0 = 0xC8;
+            }
+        }
+        break;
+    case 9:
+        if (var_v1 != 0) {
+            var_s0 = 0xCB;
+        } else {
+            var_s0 = 0xC9;
+        }
+        break;
+    }
+    func_800A3544(state, 0);
+    bs_setState(state, var_s0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_808002D4_basetup.s")
 
