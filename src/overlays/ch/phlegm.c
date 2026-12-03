@@ -27,6 +27,30 @@ extern s32 D_80800C5C_chphlegm[];
 extern s32 D_80800C88_chphlegm[];
 extern s32 D_80800CD8_chphlegm[];
 extern s32 D_80800CC4_chphlegm[];
+extern s32 D_80800C50_chphlegm[];
+
+/* prototypes for this unit */
+s32 _subaddiefind_entrypoint_9(s32);
+void func_80103DFC(Actor*, f32*);
+void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+void _chexploder_entrypoint_4(Actor*, s32*, s32);
+void _chexploder_entrypoint_9(Actor*, s32, s32);
+void _chexploder_entrypoint_10(Actor*, s32*);
+void _subaddiefade_entrypoint_3(Actor*);
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+extern s32 _chbaddiesetup_entrypoint_10[];
+s32 func_800C954C(void);
+u32 character_getActiveIndex(void);
+s32 func_800F55FC(s32);
+s32 flag_getValue(s32);
+void flag_setValueTrue(s32);
+int position_isWithinRangeOf(f32*, f32, f32*);
+s32 func_80090150(void);
+void func_80108B04(Actor*, u32);
+void func_8010D254(f32*);
+s32 timer_reachedZero(f32*);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
@@ -128,7 +152,55 @@ void func_808007EC_chphlegm(Actor* arg0, s32 arg1) {
 void func_80800848_chphlegm(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800850_chphlegm.s")
+#else
+// NONMATCHING: two locals are 4 bytes lower on the stack (sp+0x28/sp+0x34 vs sp+0x2C/sp+0x30)
+void func_80800850_chphlegm(Actor* arg0) {
+    f32* sp2C;
+    s32 sp34;
+
+    sp2C = (f32*)((u8*)arg0 + 0x18);
+    func_8010D254(sp2C);
+    switch (arg0->unk70_10) {
+        case 1:
+            if (func_800C954C() != 0) {
+                return;
+            }
+            func_80101FDC(arg0, 2);
+            break;
+        case 2:
+            sp34 = func_800F55FC(character_getActiveIndex());
+            if (!flag_getValue(0x1A6)) {
+                if (position_isWithinRangeOf((f32*)((u8*)arg0 + 4), 1000.0f, sp2C)) {
+                    flag_setValueTrue(0x1A6);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1800, 4, 0, 0x57);
+                }
+            }
+            if ((sp34 & 0x8000000) == 0) {
+                return;
+            }
+            if (!func_80090150()) {
+                return;
+            }
+            if (!flag_getValue(0x170)) {
+                flag_setValueTrue(0x170);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17FF, 4, 0, 0x57);
+                func_80101FDC(arg0, 4);
+            } else {
+                func_80108B04(arg0, 0);
+                func_80101FDC(arg0, 3);
+                arg0->unk58 = rand_fBounded(3.0f, 4.0f);
+            }
+            break;
+        case 3:
+            if (timer_reachedZero(&arg0->unk58)) {
+                func_80101FDC(arg0, 2);
+            }
+            break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808009DC_chphlegm.s")
