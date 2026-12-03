@@ -1597,7 +1597,18 @@ s32 bsfirstp_entrypoint_36(s32 arg0)
     return D_8080B5D0_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808094A4_bsfirstp.s")
+s32 func_808094A4_bsfirstp(PlayerState* self)
+{
+    s32 sp1C;
+
+    if (func_80802D50_bsfirstp(self, (BanjoStateId*)&sp1C)) {
+        return sp1C;
+    }
+    if (func_80808630_bsfirstp(self)) {
+        return 0xD2;
+    }
+    return 0;
+}
 
 BanjoStateId func_808094F4_bsfirstp(PlayerState* self)
 {
