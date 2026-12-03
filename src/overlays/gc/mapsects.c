@@ -55,6 +55,7 @@ s32 func_800D73CC(s32);
 void func_800D5B24(void);
 s32 func_800D70F8(s32, s32);
 s32 func_800DB9B0(void);
+s32 func_800E488C(s32);
 
 typedef struct {
     u8 pad0[0xC];
@@ -233,7 +234,32 @@ void func_80800A08_gcmapsects(u8 *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800B58_gcmapsects.s")
+#else
+// NONMATCHING: temporary register numbers only (same instruction sequence)
+void func_80800B58_gcmapsects(u8 *arg0) {
+    s32 i;
+    s32 off;
+
+    off = 0;
+    i = 0;
+    for (; i < arg0[0x77]; i++, off += 0x58) {
+        if ((s32)(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 2) < 0) {
+            if (func_800D73CC(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40)) == 0) {
+                if (func_800E488C(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40)) != 0) {
+                    asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+                    func_800D70F8(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40), 1);
+                    *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) |= 0x10;
+                } else {
+                    *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) &= 0xFF7F;
+                    *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) &= 0xFFBF;
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_80800C54_gcmapsects(u8 *arg0) {
     s32 i;
