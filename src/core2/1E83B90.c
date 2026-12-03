@@ -1,5 +1,22 @@
 #include "common.h"
 
+typedef struct Unk8012798C {
+    /* 0x0 */ struct Unk8012798C *unk0;
+    /* 0x4 */ struct Unk8012798C *unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} Unk8012798C;
+
+extern void *heap_alloc(s32 size);
+extern void heap_free(void *mem);
+extern void *defrag(void *mem);
+extern s32 func_8001211C(void);
+extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern f32 D_80127938[];
+extern f32 D_8012795C[];
+extern Unk8012798C *D_8012798C;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA2A0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA3B4.s")
@@ -10,35 +27,187 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAAE0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD28.s")
+#else
+// NONMATCHING: instruction scheduling only (%lo addiu order for the two symbols)
+void func_800AAD28(f32 *arg0) {
+    f32 *src;
+    f32 *dst;
 
+    src = D_80127938;
+    dst = arg0;
+    do {
+        ml_vec3f_copy(dst, src);
+        src += 3;
+        dst += 3;
+    } while (src != D_8012795C);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD80.s")
+#else
+// NONMATCHING: register allocation only (loop pointer $v0 vs $a2)
+typedef struct UnkAD80 {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+} UnkAD80;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AADE4.s")
+s32 func_800AAD80(u8 *arg0) {
+    UnkAD80 *p;
+    UnkAD80 *end;
+    s32 count;
+
+    count = 0;
+    p = (UnkAD80 *)(arg0 + (*(u16 *)(arg0 + 0x10) << 2) + 0x18);
+    end = (UnkAD80 *)((u8 *)p + *(u16 *)(arg0 + 0x14) * 0xC);
+    while (p < end) {
+        if (p->unk8 & 0x20020) {
+            count++;
+        }
+        p++;
+    }
+    return count;
+}
+#endif
+
+u16 func_800AADE4(void *arg0) {
+    return *(u16 *)((u8 *)arg0 + 0x14);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AADEC.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAEF4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAFEC.s")
+void func_800AAFEC(f32 *arg0, f32 *arg1, s32 *arg2, s32 *arg3, f32 *arg4) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (arg0[i] < arg1[i]) {
+            arg2[i] = arg0[i];
+            arg3[i] = arg1[i];
+        } else {
+            arg2[i] = arg1[i];
+            arg3[i] = arg0[i];
+        }
+        arg2[i] = arg2[i] - 1;
+        arg3[i] = arg3[i] + 1;
+    }
+    ml_getdiff_vec3f(arg4, arg1, arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB0BC.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB868.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB980.s")
+void func_800AB980(void) {
+    D_8012798C = heap_alloc(0x484);
+    D_8012798C->unk0 = NULL;
+    D_8012798C->unk4 = NULL;
+    D_8012798C->unkC = 0xF;
+    D_8012798C->unk8 = 0x40000000;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB9D0.s")
+void func_800AB9D0(void) {
+    Unk8012798C *p;
+    Unk8012798C *next;
 
+    p = D_8012798C;
+    if (p != NULL) {
+        do {
+            next = p->unk4;
+            heap_free(p);
+            p = next;
+        } while (p != NULL);
+    }
+    D_8012798C = NULL;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABA20.s")
+#else
+// NONMATCHING: folded `prev` local ($s1 spill and delay slot missing)
+void func_800ABA20(void) {
+    Unk8012798C *p;
+    Unk8012798C *prev;
+    Unk8012798C *q;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABA9C.s")
+    p = D_8012798C;
+    while (p != NULL) {
+        prev = p;
+        q = defrag(p);
+        if (q != prev) {
+            if (q->unk0 != NULL) {
+                q->unk0->unk4 = q;
+            } else {
+                D_8012798C = q;
+            }
+            if (q->unk4 != NULL) {
+                q->unk4->unk0 = q;
+            }
+        }
+        p = q->unk4;
+    }
+}
+#endif
+
+void func_800ABA9C(void) {
+    Unk8012798C *p;
+    Unk8012798C *next;
+    s32 t;
+
+    t = func_8001211C() - 0x28;
+    for (p = D_8012798C->unk4; p != NULL && t < p->unk8; p = p->unk4) {
+    }
+    if (p != NULL) {
+        p->unk0->unk4 = NULL;
+        while (p != NULL) {
+            next = p->unk4;
+            heap_free(p);
+            p = next;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABB34.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABC0C.s")
+#else
+// NONMATCHING: register allocation only (IDO picks $v0 for the incremented pointer)
+void func_800ABC0C(s32 *arg0, Unk8012798C **arg1) {
+    Unk8012798C *v0;
+    Unk8012798C *next;
+    s32 t;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABC58.s")
+    t = *arg0 + 0x4C;
+    *arg0 = t;
+    v0 = *arg1;
+    if ((t - (s32)v0 - 0x10) / 0x4C >= v0->unkC) {
+        next = v0->unk4;
+        *arg1 = next;
+        *arg0 = (s32)next + 0x10;
+    }
+}
+#endif
+
+void func_800ABC58(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 *arg4) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (arg0[i] < arg1[i]) {
+            arg3[i] = arg0[i];
+            arg4[i] = arg1[i];
+        } else {
+            arg3[i] = arg1[i];
+            arg4[i] = arg0[i];
+        }
+        arg3[i] = arg3[i] - arg2;
+        arg4[i] = arg4[i] + arg2;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABCE0.s")
 
