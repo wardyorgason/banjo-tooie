@@ -5,6 +5,25 @@
 #include "su/baddiedialog.h"
 
 /* prototypes and data for this worker's functions */
+void func_8080014C_chcollballcontrol(Actor *arg0);
+void func_80800CF8_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80800D60_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2);
+void func_80801500_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80801578_chcollballcontrol(Unk80132ED0 *arg0, s32 arg1);
+void func_808015D4_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2);
+void func_80802964_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_808029D8_chcollballcontrol(Actor *arg0, Actor *arg1);
+s32 func_80803420_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2);
+void func_80804A48_chcollballcontrol(Actor *arg0);
+
+void func_8080324C_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_800F82D4(s32 arg0, s32 arg1);
+void _baattach_entrypoint_6(PlayerState *arg0, s32 arg1, s32 arg2, s32 arg3);
+void _chintrotext_entrypoint_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void _chintrotext_entrypoint_2(s32 arg0);
+s32 _sukickball_entrypoint_12(Actor *arg0, s32 arg1);
+void _sukickball_entrypoint_13(f32 *arg0, f32 *arg1, f32 arg2);
+
 f32 func_80800040_chcollballcontrol(Actor *);
 f32 func_80800070_chcollballcontrol(Actor *);
 f32 func_8080009C_chcollballcontrol(Actor *arg0);
@@ -69,7 +88,20 @@ s32 func_80800138_chcollballcontrol(s32 arg0)
     return D_80804D68_chcollballcontrol[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080014C_chcollballcontrol.s")
+void func_8080014C_chcollballcontrol(Actor *arg0)
+{
+    u8 *p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < p[0x3A]; i++) {
+        if (p[0x39] == 1) {
+            *(s32 *)(p + i * 4 + 0x20) = 0x32;
+        } else {
+            *(s32 *)(p + i * 4 + 0x20) = 0;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808001B8_chcollballcontrol.s")
 
