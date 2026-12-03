@@ -97,7 +97,19 @@ s32 func_80800BF8_chfactorytoxiccloud(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800FCC_chfactorytoxiccloud.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808010B8_chfactorytoxiccloud.s")
+void func_808010B8_chfactorytoxiccloud(Actor* arg0)
+{
+    f32 temp;
+
+    temp = _subaddiejoy_entrypoint_3(arg0) * 650.0f;
+    func_80102BAC(arg0, 1.5f, 1.0f, 25.0f);
+    if (mlAbsF(ml_absNormalizeAngle_f(arg0->unk54 - arg0->rotation[1])) < 90.0f) {
+        *(f32*)&arg0->actorData[3] = temp;
+    } else {
+        *(f32*)&arg0->actorData[3] = temp / 10.0f;
+    }
+    func_8010BA80(arg0, 0x200026, 0x20);
+}
 
 void func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
 {
