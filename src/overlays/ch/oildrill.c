@@ -8,8 +8,12 @@
 #include "core2/1EDCA30.h"
 #include "core2/1EE27C0.h"
 #include "ch/switch.h"
+#include "su/baddieaudioloop.h"
 
 extern s32 D_808013DC_choildrill;
+extern u32 D_8080138C_choildrill;
+extern u32 D_80801398_choildrill;
+extern f32 D_808013D0_choildrill[3];
 
 f32 func_800C6920(f32*, f32, f32, s32);
 
@@ -17,7 +21,17 @@ f32 func_800C6920(f32*, f32, f32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800104_choildrill.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808007DC_choildrill.s")
+void func_808007DC_choildrill(Actor* arg0, f32 arg1, s32 arg2) {
+    if (arg2 != 0) {
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_8080138C_choildrill);
+        _subaddieaudioloop_entrypoint_0(arg0, arg1);
+        if (rand_f() < 0.4f) {
+            func_800BBCB8(D_808013D0_choildrill, NULL, 1.0f, 1, &D_80801398_choildrill);
+        }
+    } else {
+        _subaddieaudioloop_entrypoint_2(arg0);
+    }
+}
 
 void choildrill_entrypoint_0(s32 arg0, f32* arg1) {
     func_800BBCB8(arg1, NULL, 1.0f, 1, &D_808013DC_choildrill);
