@@ -14,8 +14,11 @@ extern s32 D_808013DC_choildrill;
 extern u32 D_8080138C_choildrill;
 extern u32 D_80801398_choildrill;
 extern f32 D_808013D0_choildrill[3];
+extern s32 D_80801404_choildrill;
+extern void _choildrill_entrypoint_0();
 
-f32 func_800C6920(f32*, f32, f32, s32);
+f32 func_800C6920(s32, f32, f32, s32);
+s32 func_800B53A4(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800000_choildrill.s")
 
@@ -37,7 +40,20 @@ void choildrill_entrypoint_0(s32 arg0, f32* arg1) {
     func_800BBCB8(arg1, NULL, 1.0f, 1, &D_808013DC_choildrill);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808008AC_choildrill.s")
+void func_808008AC_choildrill(Actor* arg0) {
+    s32 obj;
+    f32 savedY;
+
+    obj = func_800B53A4(8);
+    savedY = ((f32*)arg0)[1];
+    ((f32*)arg0)[1] = func_800C6920((s32)arg0, 200.0f, -200.0f, 0) + 5.0f;
+    func_800BABB8(obj, (f32*)arg0, (f32*)arg0, 1.0f, &D_80801404_choildrill);
+    func_800BA4D0(obj, (s16)(s32)((f32*)arg0)[1]);
+    func_800BA544(obj, (s32)&_choildrill_entrypoint_0);
+    func_800BA22C(obj, 8);
+    choildrill_entrypoint_0(0, arg0);
+    ((f32*)arg0)[1] = savedY;
+}
 
 void func_8080097C_choildrill(Actor* arg0) {
     f32 sp1C[3];
