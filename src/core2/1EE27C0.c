@@ -59,7 +59,13 @@ s16 func_80109524(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109538.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109600.s")
+void func_80109600(Actor* arg0, Unk80132ED0* arg1)
+{
+    f32 sp1C[3];
+
+    func_80103DFC(arg0, sp1C);
+    func_80109538(arg0, sp1C, arg1, 1);
+}
 
 void func_8010963C(Actor* arg0, f32* arg1, Unk80132ED0* arg2)
 {
@@ -87,9 +93,15 @@ void func_80109704(f32* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801099D0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109BEC.s")
+void func_80109BEC(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C20.s")
+void func_80109C20(f32* arg0, f32 arg1, s32 arg2, s32 arg3)
+{
+    func_801099D0(arg0, arg1, arg2, arg3, 0, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C4C.s")
 
@@ -145,7 +157,26 @@ void func_80109FB8(Unk80132ED0* arg0, Unk80132ED0* arg1)
     if (arg1) {}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109FE8.s")
+#else
+// NONMATCHING: register numbers only in the clear-bit path (t8/t9 vs t9/t0)
+void func_80109FE8(Actor* arg0, s32 arg1)
+{
+    u8* p;
+
+    if (arg1 != 0)
+    {
+        p = (u8*)arg0->unk0;
+        p[0x1B] &= ~1;
+    }
+    else
+    {
+        p = (u8*)arg0->unk0;
+        p[0x1B] |= 1;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A01C.s")
 
