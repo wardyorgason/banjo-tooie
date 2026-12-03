@@ -59,7 +59,14 @@ s32 func_808001A8_chfriendlystonehead(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friendlystonehead/func_80800238_chfriendlystonehead.s")
+void func_80800238_chfriendlystonehead(Actor* arg0)
+{
+    if (func_8010C9B0(arg0->position, 0x1F4) != 0)
+    {
+        func_80102424(arg0, 2);
+        arg0->unk0->unk28_13 = 1;
+    }
+}
 
 void func_80800284_chfriendlystonehead(Actor* arg0)
 {
