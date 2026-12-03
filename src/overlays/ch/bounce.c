@@ -1,10 +1,5 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_0.s")
-
-void chbounce_entrypoint_1(void) {
-}
-
 typedef struct {
     u8 pad[0x1C];
     f32 unk1C;
@@ -13,6 +8,21 @@ typedef struct {
 } chbounce_local;
 
 extern chbounce_local D_8012716C;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_0.s")
+#else
+// NONMATCHING: original folds +0x1C into the addiu (base = D_8012716C+0x1C, stores at 0/4/8) and
+// materialises 0.0f twice; ours keeps the base at D_8012716C (addiu 0, stores at 0x1C/0x20/0x24) and CSEs 0.0f
+void chbounce_entrypoint_0(void) {
+    D_8012716C.unk1C = 0.0f;
+    D_8012716C.unk20 = 1.0f;
+    D_8012716C.unk24 = 0.0f;
+}
+#endif
+
+void chbounce_entrypoint_1(void) {
+}
 
 void chbounce_entrypoint_2(f32 arg0) {
     D_8012716C.unk1C = arg0;
