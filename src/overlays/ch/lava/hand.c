@@ -45,7 +45,16 @@ void func_80800000_chlavahand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800910_chlavahand.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800A30_chlavahand.s")
+void func_80800A30_chlavahand(Actor* arg0)
+{
+    f32 sp24[3];
+
+    if (arg0->unk7C_12) {
+        if (_subaddieskeleton_entrypoint_0(arg0, D_808013A0_chlavahand[rand_iBounded(0, 13)], sp24) != 0) {
+            func_800BABB8(0, sp24, 0, arg0->scale, &D_80801330_chlavahand);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800AAC_chlavahand.s")
 
