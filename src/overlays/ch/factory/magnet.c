@@ -92,7 +92,20 @@ void func_80801368_chfactorymagnet(MagnetActor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808019F4_chfactorymagnet.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801A9C_chfactorymagnet.s")
+void func_80801A9C_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
+{
+    extern f32 D_8080298C_chfactorymagnet[];
+    extern f32 D_80802998_chfactorymagnet[];
+
+    if (arg1 != NULL)
+    {
+        ml_vec3f_copy(arg1, D_8080298C_chfactorymagnet);
+    }
+    if (arg2 != NULL)
+    {
+        ml_vec3f_copy(arg2, D_80802998_chfactorymagnet);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801AE8_chfactorymagnet.s")
 
