@@ -200,7 +200,15 @@ void func_808009C0_bsstatue(PlayerState* self)
     func_80800130_bsstatue(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800A24_bsstatue.s")
+void func_80800A24_bsstatue(PlayerState *self)
+{
+    func_808001FC_bsstatue(self);
+    func_8009E55C(self, 2, 110.0f);
+    func_8009E5A4(self, 2, 3);
+    baanim_playForDuration_onceSmooth(self, 0x1F0, 1.3f);
+    func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 2, BA_PHYSICS_2_NORMAL);
+    baphysics_set_target_horizontal_velocity(self, 0.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_80800AA8_bsstatue.s")
 
@@ -380,4 +388,20 @@ s32 bsstatue_entrypoint_9(s32 arg0)
     return D_80801610_bsstatue[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_8080147C_bsstatue.s")
+void func_8009DB04(PlayerState *, s32, f32, s32);
+
+void func_8080147C_bsstatue(PlayerState *self)
+{
+    if (baanim_isAt(self, 0.16f))
+    {
+        func_8009DB04(self, 0x632, 0.8f, 12000);
+    }
+    if (baanim_isAt(self, 0.39f))
+    {
+        func_8009DB04(self, 0x632, 0.7f, 16000);
+    }
+    if (baanim_isAt(self, 0.74f))
+    {
+        func_8009DB04(self, 0x632, 0.6f, 20000);
+    }
+}
