@@ -11,6 +11,10 @@
 #include "su/baddiefade.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EE1510.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EC8070.h"
+#include "gl/cutDll.h"
+#include "su/baddiefind.h"
 
 void func_80800970_chfriesstand(Actor* arg0);
 

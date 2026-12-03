@@ -21,7 +21,22 @@ ActorData* chfriesstand_entrypoint_3()
 {
     return &D_80800FA0_chfriesstand;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800030_chfriesstand.s")
+void func_80800030_chfriesstand(Actor* arg0)
+{
+    Actor* other;
+
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_80102424(arg0, 5);
+    } else {
+        arg0->unk64_16 = flag_getValue(0xA0);
+    }
+    func_80103110(arg0, arg0->unk64_16);
+    other = _subaddiefind_entrypoint_2(0x331, 0);
+    if (other != 0) {
+        ml_vec3f_copy((f32 *)arg0->actorData, other->position);
+        ((f32 *)arg0->actorData)[1] = arg0->position[1];
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808000C4_chfriesstand.s")
 
