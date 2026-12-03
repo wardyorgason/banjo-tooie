@@ -236,7 +236,17 @@ void func_80801BD0_gczoombox(ZoomboxStruct* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802B94_gczoombox.s")
+void func_80802B94_gczoombox(ZoomboxStruct* arg0, s32 arg1)
+{
+    if (arg1 != 0x44) {
+        *(u16*)((u8*)arg0 + 0x140) = _gczoomboxdata_entrypoint_1(arg1);
+        *(u8*)((u8*)arg0 + 0x1D1) = func_800AF5A0(asset_load(*(u16*)((u8*)arg0 + 0x140)));
+        *(u8*)((u8*)arg0 + 0x1CF) = 0;
+    } else {
+        *(u16*)((u8*)arg0 + 0x140) = 0;
+        *(u8*)((u8*)arg0 + 0x1D1) = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802BF4_gczoombox.s")
 
