@@ -87,7 +87,44 @@ void func_800FF4A4(Actor* arg0)
 	}
 }
 
+extern s32 D_80127194;
+void func_80101238(s32, s32);
+void func_800EBFF4(Unk80132ED0*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FF564.s")
+#else
+// NONMATCHING: scheduling only, sw zero,0(s0) goes before move a0,s1 instead of into the getNext delay slot
+void func_800FF564(void)
+{
+	s32 actorIterator;
+	Actor* actor;
+
+	func_80101238(0x93, 0);
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		func_800FF3EC(actor);
+		func_800FF4A4(actor);
+		if (actor->unk0 != NULL)
+		{
+			func_800EBFF4(actor->unk0);
+		}
+		actor->unk0 = NULL;
+		actor = actorList_getNext(&actorIterator);
+	}
+	D_80135A50 = 0;
+	D_80127194 = 0;
+	func_801041A0();
+	func_80104378();
+	func_80105438();
+	func_80105C48();
+	actorList_free();
+	func_80106A28();
+	func_80106E18();
+	func_8010DF98();
+}
+#endif
 
 void func_800FF62C(void)
 {
