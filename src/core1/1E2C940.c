@@ -142,7 +142,19 @@ void set_widescreen(s32 enabled) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800157EC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015828.s")
+extern s16 D_80079778[];
+
+s32 func_80015828(void) {
+    s32 i;
+
+    for (i = 0; i < 0x20; i++) {
+        if (D_80079778[i] == 0) {
+            break;
+        }
+    }
+    D_80079778[i] = -1;
+    return i;
+}
 
 extern s16 D_80079778[];
 
