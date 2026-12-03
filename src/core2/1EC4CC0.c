@@ -37,9 +37,45 @@ void func_800EB750(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB7A8.s")
+#else
+// NONMATCHING: the two addiu (D_80132E80 / D_80132E9C lo16) come out swapped
+void func_800EB7A8(void)
+{
+    Vector** p;
+    Vector** end;
 
+    p = D_80132E80;
+    end = (Vector**)&D_80132E9C;
+    do {
+        if (*p != NULL) {
+            *p = vector_defrag(*p);
+        }
+        p++;
+    } while (p != end);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB800.s")
+#else
+// NONMATCHING: the two addiu (D_80132E80 / D_80132E9C lo16) come out swapped
+void func_800EB800(void)
+{
+    Vector** p;
+    Vector** end;
+
+    p = D_80132E80;
+    end = (Vector**)&D_80132E9C;
+    do {
+        if (*p != NULL) {
+            vector_clear(*p);
+        }
+        p++;
+    } while (p != end);
+}
+#endif
 
 s32 func_800EB854(void) {
 	return D_80132E9C;
@@ -54,7 +90,19 @@ void func_800EB874(void) {
 	D_80132EA0.unk20 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB880.s")
+void func_800EB880(s32* arg0, s32 arg1, u32 arg2) {
+	s32* p;
+
+	p = (s32*)&D_80132EA0;
+	p[0] = arg0[0];
+	p[1] = arg0[1];
+	p[2] = arg0[2];
+	p[3] = arg2 * arg2;
+	p[4] = arg1;
+	p[5] = 0;
+	p[6] = 0;
+	p[7] = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB8C0.s")
 
@@ -73,7 +121,19 @@ void func_800EBB5C(void) {
 void func_800EBB6C(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBB74.s")
+#else
+// NONMATCHING: return value register ($v0) instead of the original's $v1 then move
+s32 func_800EBB74(void) {
+	s32 ret = 0;
+
+	if (&D_80132ED0) {
+		return 1;
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBB94.s")
 
@@ -82,13 +142,70 @@ void func_800EBC04(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBC0C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBCD0.s")
+#else
+// NONMATCHING: frame 0x20 instead of 0x28; every stack slot 8 lower
+void func_800EBC0C();
+s32 func_800E9AC0();
 
+typedef struct {
+	u8 pad0[0xA];
+	u16 unkA;
+} UnkEBCD0_0;
+
+typedef struct {
+	UnkEBCD0_0* unk0;
+	s32 unk4;
+} UnkEBCD0;
+
+void func_800EBCD0(UnkEBCD0* arg0, s32 arg1, s32 arg2, s32 arg3) {
+	u16 tmp;
+	s32 v;
+
+	tmp = arg0->unk0->unkA;
+	v = func_800E9AC0(arg2, arg0->unk0);
+	func_800EBC0C(arg3, arg1, arg0, v);
+	arg0->unk0->unkA = tmp;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD2C.s")
+#else
+// NONMATCHING: first temp spills to sp+0x18 instead of the original's sp+0x1C
+void func_800EBD2C(Unk80132ED0* arg0, s32* arg1, s32 arg2) {
+	s32 a;
+	s32 b;
+
+	a = func_800BDB9C(arg0->unk1C);
+	b = func_800BDB9C(arg2);
+	func_800EBCD0(arg0, arg1, a, b);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD78.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE24.s")
+#else
+// NONMATCHING: base register $a2 vs $a1 and sra/sll order swapped
+extern s32 D_80123554[];
+
+void func_800EBE24(Unk80132ED0* arg0) {
+	s32 idx;
+	s32 off;
+	s32 val;
+	u8* p;
+
+	idx = (s32)((u8*)arg0 - (u8*)D_80132ED0) / 0x30;
+	*(u16*)((u8*)arg0 + 0x12) &= 1;
+	off = idx & 7;
+	p = (u8*)D_80132ED0 + (idx >> 3);
+	val = *(p + 0x2580);
+	*(p + 0x2580) = val & D_80123554[off];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE74.s")
 
@@ -199,7 +316,30 @@ ImageStruct* func_800EC3E8(Unk80132ED0* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC5C0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC708.s")
+#else
+// NONMATCHING: the shift result uses $t7 where the original uses $t8
+typedef struct {
+	u8 pad0[8];
+	s32 unk8;
+} UnkEC708;
+
+void func_800EC5C0();
+void func_800EC504();
+void func_800EC48C();
+
+void func_800EC708(Unk80132ED0* arg0) {
+	UnkEC708* p;
+
+	p = (UnkEC708*)arg0->unk0;
+	if ((p->unk8 << 30) < 0) {
+		func_800EC5C0(p, func_800EC504);
+	} else {
+		func_800EC5C0(p, func_800EC48C);
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC75C.s")
 
