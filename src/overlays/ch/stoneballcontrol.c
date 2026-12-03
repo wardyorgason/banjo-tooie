@@ -72,6 +72,7 @@ s32 flag_getValue(GameFlag);
 void _capod_entrypoint_14(void);
 void func_800A54F8(s32);
 void func_80108B04(Actor*, u32);
+s32 actor_enableCollision(Actor*);
 
 void func_80800000_chstoneballcontrol(ChStoneBallControlDialog *arg0, u32 arg1, u32 arg2)
 {
@@ -358,7 +359,20 @@ void func_80801B00_chstoneballcontrol(Actor *arg0)
     *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801B44_chstoneballcontrol.s")
+void func_80801B44_chstoneballcontrol(Actor *arg0)
+{
+    *(u8 *)((u8 *)arg0 + 0x75) &= 0xFFFD;
+    actor_enableCollision(arg0);
+    arg0->scale = 1.5f;
+    arg0->rotation[0] = rand_fBounded(0.0f, 45.0f);
+    arg0->rotation[2] = rand_fBounded(0.0f, 45.0f);
+    func_80801B00_chstoneballcontrol(arg0);
+    if (map_getCurrent() != 0xBB) {
+        arg0->position[1] = -75.0f;
+    } else {
+        arg0->position[1] = -425.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801BE0_chstoneballcontrol.s")
 
