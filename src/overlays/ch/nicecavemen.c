@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ca/pod.h"
 
 extern ActorData D_80801A5C_chnicecavemen;
 ActorData* chnicecavemen_entrypoint_0()
@@ -52,7 +53,12 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808013D0_chnicecavemen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801428_chnicecavemen.s")
+void func_80801428_chnicecavemen(Actor *arg0) {
+    if (arg0->actorData[0]) {
+        _capod_entrypoint_3(0);
+        arg0->actorData[0] = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80801464_chnicecavemen.s")
 
