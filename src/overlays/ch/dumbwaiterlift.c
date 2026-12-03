@@ -106,11 +106,32 @@ void func_808004E8_chdumbwaiterlift(Actor* arg0, OptionState* arg1)
     _gcnewoption_entrypoint_32(arg1, 0xA3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800560_chdumbwaiterlift.s")
+#else
+// NONMATCHING: register allocation only (entry pointer / loop counter swap $s1/$s2)
+void func_80800560_chdumbwaiterlift(OptionState* arg0)
+{
+    ChDumbwaiterLiftEntry* entry;
+    s32 opt;
+    s32 i;
+
+    opt = 0;
+    i = 0;
+    entry = D_80800BC0_chdumbwaiterlift;
+    for (i = 0; i < 5; i++, entry++) {
+        if (map_getCurrent() != entry->unk0) {
+            _gcnewoption_entrypoint_12(arg0, opt, i + 0xA);
+            _gcnewoption_entrypoint_21(arg0, opt);
+            _gcnewoption_entrypoint_31(arg0, opt, entry->unk7);
+            opt++;
+        }
+    }
+}
+#endif
 
 extern void _capod_entrypoint_21(Unk80132ED0*, u32, u8, s32);
 extern u8 D_80800BC6_chdumbwaiterlift[];
-extern void func_80800560_chdumbwaiterlift(OptionState*);
 extern s32 func_808009B8_chdumbwaiterlift(s32);
 extern void func_80800B40_chdumbwaiterlift(Actor*);
 
