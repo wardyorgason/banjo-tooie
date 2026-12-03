@@ -54,8 +54,8 @@ extern UNK80128180 D_80128180;
 /* prototypes for this file's not-yet-decompiled functions */
 void func_800B5C7C(s32);
 s32 func_800B5E74(s32);
-s32 func_800B5FE4(u8, f32*, s32, s32);
-void func_800B60C0(GraphicsBuffers*, void*, void*, f32);
+s32 func_800B5FE4(u8, f32*, s32, f32);
+void func_800B60C0(GraphicsBuffers*, f32*, f32*, f32);
 void func_800B7174(UNKTEXTSTRUCT*);
 void func_800B71F4(GraphicsBuffers*, UNKTEXTSTRUCT*);
 void func_800B7A98(void);
@@ -187,7 +187,58 @@ void func_800B7174(UNKTEXTSTRUCT* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B71F4.s")
+#else
+// NONMATCHING: registers, spill slots and instruction scheduling only
+void func_800B71F4(GraphicsBuffers* arg0, UNKTEXTSTRUCT* arg1)
+{
+    Gfx** gfx;
+    s32 mode;
+    s32 tex;
+    s32 tex2;
+
+    gfx = (Gfx**)arg0;
+    mode = 0;
+    if ((u32)*(u16*)((u8*)arg1 + 0x6) >> 12 == 1) {
+        mode = 0x2000;
+    }
+    func_800E78C8(gfx, mode);
+    if (*(s16*)((u8*)arg1 + 0x4) != -0x7FFF) {
+        func_800E7778(gfx, 0x100000);
+        func_800E76A4(gfx, 1);
+    } else {
+        func_800E7778(gfx, 0);
+        func_800E76A4(gfx, 0);
+    }
+    func_800E7828(gfx, (u8*)arg1 + 0x10);
+    tex = func_800D3524((u32)*(u16*)((u8*)arg1 + 0x6) >> 12);
+    mode = func_800B0D58((unkStruct800B0D58*)tex);
+    if (mode & 5) {
+        tex2 = func_800B0D60((unkStruct800B0D58*)tex);
+        func_800E7928(gfx, 0x8000);
+        if (mode & 1) {
+            gDPSetTextureImage((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, tex2);
+            gDPTileSync((*gfx)++);
+            gDPSetTile((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_4b, 0, 0x100, G_TX_LOADTILE,
+                0, 0, 0, 0, 0, 0, 0);
+            gDPLoadSync((*gfx)++);
+            gDPLoadTLUTCmd((*gfx)++, G_TX_LOADTILE, 15);
+            gDPPipeSync((*gfx)++);
+        } else {
+            gDPSetTextureImage((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, tex2);
+            gDPTileSync((*gfx)++);
+            gDPSetTile((*gfx)++, G_IM_FMT_RGBA, G_IM_SIZ_4b, 0, 0x100, G_TX_LOADTILE,
+                0, 0, 0, 0, 0, 0, 0);
+            gDPLoadSync((*gfx)++);
+            gDPLoadTLUTCmd((*gfx)++, G_TX_LOADTILE, 255);
+            gDPPipeSync((*gfx)++);
+        }
+    } else {
+        func_800E7928(gfx, 0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7448.s")
 
