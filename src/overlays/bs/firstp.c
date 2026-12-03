@@ -563,7 +563,17 @@ void func_80802BE0_bsfirstp(PlayerState* self)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802BE8_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802C30_bsfirstp.s")
+void func_80802C30_bsfirstp(PlayerState* self)
+{
+    if (self->deathmatch == 0)
+    {
+        func_80094510(self);
+    }
+    else
+    {
+        _badeathmatch_entrypoint_6(self);
+    }
+}
 
 void func_80802C6C_bsfirstp(PlayerState* self)
 {
