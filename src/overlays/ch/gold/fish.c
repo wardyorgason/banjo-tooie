@@ -94,7 +94,19 @@ void func_80800924_chgoldfish(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800964_chgoldfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800AB4_chgoldfish.s")
+f32 func_80800AB4_chgoldfish(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, f32 arg4, f32 arg5)
+{
+	f32 s;
+
+	timer_reachedZero_dupe(&arg0->unk58);
+	s = ml_map_f(arg0->unk58, arg4, 0.0f, 0.0f, 1.0f);
+	func_800EFE50(arg3, arg1, arg2, s);
+	arg3[1] += func_80013970(s * 180.0f) * arg5;
+	arg0->rotation[1] = func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.5f, 0.1f, 10.0f);
+	arg0->rotation[2] = func_800F1FF0(arg0->rotation[2], arg0->unk50, 0.5f, 0.1f, 10.0f);
+	return s;
+}
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_80800BA8_chgoldfish.s")
 
