@@ -242,6 +242,8 @@ f32 func_8080230C_sucoaster(Actor *arg0, void *arg1)
 }
 #endif
 
+f32 rand_fBounded(f32, f32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802384_sucoaster.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802400_sucoaster.s")
