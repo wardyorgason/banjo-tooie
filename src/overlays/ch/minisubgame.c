@@ -56,7 +56,70 @@ s32 func_80800AAC_chminisubgame(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800EC8_chminisubgame.s")
 
+s32 _subaddiemulti_entrypoint_5(Unk80132ED0 *);
+Actor *func_80106790(Unk80132ED0 *);
+void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+s32 func_8010114C(Unk80132ED0 *, s32, s32);
+s32 actor_disableCollision(Actor *);
+s32 func_8010CC10(f32 *, f32);
+void func_8010CCE0(void);
+s32 func_8010CCEC(void);
+s32 func_800F7A2C(s32, s32, f32 *);
+void actor_mark_delete(Actor *);
+void func_80800A64_chminisubgame(Actor *, s32);
+s32 flag_getValue(s32);
+void func_80801248_chminisubgame(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80801058_chminisubgame.s")
+#else
+// NONMATCHING: register allocation only (n/p/arg0 spills and position CSE placement)
+s32 func_80801058_chminisubgame(Actor *arg0, s32 arg1, Unk80132ED0 *arg2)
+{
+    Actor *other;
+    Unk80132ED0 *p;
+    s32 v;
+    s32 n;
+    s32 h;
+
+    other = NULL;
+    switch (arg1) {
+        case 0x29:
+        case 0x2A:
+            break;
+        case 0x40:
+            p = arg2;
+            v = _subaddiemulti_entrypoint_5(arg2);
+            n = arg0->unk6C_0 + 1;
+            other = func_80106790(arg0->unk3C);
+            *(s32 *)((u8 *)other + 0x28) += n;
+            _chscorepoints_entrypoint_2(n, v, arg0->position, 1);
+            if (p->unk18_16) {
+                func_8010114C(p, 0x98, 0);
+            }
+        case 0x3E:
+            if (other == NULL) {
+                other = func_80106790(arg0->unk3C);
+            }
+            actor_disableCollision(arg0);
+            if (!flag_getValue(0) && func_8010CC10(arg0->position, *(f32 *)((u8 *)arg0 + 0x24))) {
+                func_8010CCE0();
+                for (h = func_8010CCEC(); h != -1; h = func_8010CCEC()) {
+                    func_800F7A2C(h, 7, arg0->position);
+                }
+            }
+            func_80801248_chminisubgame(arg0);
+            if (*(s32 *)((u8 *)arg0 + 0x34) >= 0) {
+                func_80800A64_chminisubgame(other, *(s32 *)((u8 *)arg0 + 0x34));
+            }
+            actor_mark_delete(*(Actor **)&arg0);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 s32 func_800B53A4(s32);
 void func_800BA670(s32, s32);
