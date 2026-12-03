@@ -33,6 +33,9 @@ extern s32 D_80802D88_chboilerboss;
 extern s32 D_80802DA4_chboilerboss;
 extern s32 D_80802DB0_chboilerboss;
 extern void func_800BA22C(s32, s32);
+extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+extern f32 ml_normalizeAngle_f(f32);
+extern void ml_translateAngleDist(f32*, f32, f32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -83,9 +86,25 @@ void func_80800E64_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808013C4_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801464_chboilerboss.s")
+void func_80801464_chboilerboss(Actor* arg0, f32* arg1, f32 arg2)
+{
+    f32* p = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808014F4_chboilerboss.s")
+    ml_vec3f_copy(arg1, p);
+    ml_translateAngleDist(arg1, ml_normalizeAngle_f(arg0->rotation[1] + 90.0f), 15.0f);
+    ml_translateAngleDist(arg1, arg0->rotation[1], arg2);
+    arg1[1] -= 10.0f;
+}
+
+void func_808014F4_chboilerboss(Actor* arg0, f32* arg1, f32 arg2)
+{
+    f32* p = actor_getAdditionalMem(arg0, 0);
+
+    ml_vec3f_copy(arg1, p + 3);
+    ml_translateAngleDist(arg1, ml_normalizeAngle_f(arg0->rotation[1] - 90.0f), 15.0f);
+    ml_translateAngleDist(arg1, arg0->rotation[1], arg2);
+    arg1[1] -= 10.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801584_chboilerboss.s")
 
