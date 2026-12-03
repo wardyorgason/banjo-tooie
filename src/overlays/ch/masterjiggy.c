@@ -265,7 +265,21 @@ void func_8080095C_chmasterjiggy(Actor* actor)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800C08_chmasterjiggy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800DDC_chmasterjiggy.s")
+void func_80800DDC_chmasterjiggy(Actor* arg0)
+{
+    if (arg0->actorData[5] != 0) {
+        func_800B5450(arg0->actorData[5]);
+        arg0->actorData[5] = 0;
+    }
+    if (arg0->actorData[6] != 0) {
+        func_800E1720(arg0->actorData[6] - 1);
+        arg0->actorData[6] = 0;
+    }
+    if (*(u8*)((u8*)arg0 + 0x24) != 0) {
+        *(u8*)((u8*)arg0 + 0x24) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x24));
+    }
+    arg0->unk54 = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800E58_chmasterjiggy.s")
 
