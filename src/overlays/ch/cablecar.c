@@ -14,7 +14,8 @@ void _mlwave_entrypoint_1(void*);
 f32 _mlwave_entrypoint_5(void*, f32, f32);
 
 typedef struct {
-    u8 pad0[0xC];
+    s16 unk0[3];
+    s16 unk6[3];
     f32 unkC;
     u8 unk10;
 } cablecarMemory;
@@ -83,7 +84,28 @@ void func_808005E0_chcablecar(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_8080069C_chcablecar.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_8080070C_chcablecar.s")
+s32 func_8080070C_chcablecar(Actor* arg0, f32 arg1)
+{
+    cablecarMemory* mem;
+    s32 ret;
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ret = 0;
+    if (arg1 < 0.0f) {
+        arg1 = 0.0f;
+        ret = 1;
+    } else if (arg1 > 1.0f) {
+        arg1 = 1.0f;
+        ret = 1;
+    }
+    ml_vec3s_to_vec3f(sp2C, mem->unk6);
+    ml_vec3s_to_vec3f(sp20, mem->unk0);
+    func_800EFE50(arg0->position, sp20, sp2C, arg1);
+    mem->unkC = arg1;
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_808007C8_chcablecar.s")
 
