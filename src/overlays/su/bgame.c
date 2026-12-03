@@ -159,7 +159,26 @@ void func_8080078C_susubgame(s32 arg0, s32 arg1)
     _ncpod_entrypoint_22(temp, 1, sp20);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_80800814_susubgame.s")
+void func_80800814_susubgame(s32 arg0, void *arg1, s32 arg2)
+{
+    s32 i;
+    u8 *p;
+
+    p = arg1;
+    for (i = 0; i < 8; i++) {
+        if (func_808008DC_susubgame(i)) {
+            _ncpod_entrypoint_16(func_800A93E4(i), *(s32 *)arg0, *(s16 *)(p + 4), arg2 | 0x800);
+        }
+    }
+    if (arg2 & 0x800) {
+        p[1] = 0;
+    } else {
+        p[1] = 1;
+    }
+    if (p[1]) {
+        _glcutDll_entrypoint_6(map_getCurrent(), 0x79);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/bgame/func_808008DC_susubgame.s")
