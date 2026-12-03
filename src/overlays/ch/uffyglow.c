@@ -23,19 +23,24 @@ extern void* actor_getAdditionalMem(Actor*, u32);
 extern void func_80102780(Actor*, f32*);
 extern s32 func_8010347C(Unk80132ED0*);
 extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
-extern void _chchuffy_entrypoint_1(s32, f32*, f32*);
+extern s32 _chchuffy_entrypoint_1(s32, f32*, f32*);
 extern f32 time_getDelta(void);
 extern void actor_mark_delete(Actor*);
 extern void ml_vec3f_copy(f32*, f32*);
 extern void ml_vec3f_apply_scale(f32*, f32);
 extern void ml_vec3f_subtract(f32*, f32*);
 extern void func_800E3980(f32*);
-extern void func_800EF4E4(f32*, f32, f32, f32, f32);
+extern void func_800EF4E4(f32*, f32, f32, f32, f32, f32);
 extern void func_800F18FC(f32*, f32*, f32*);
 
 extern Vec3f D_80800550_chchuffyglow;
 extern Vec3f D_8080055C_chchuffyglow;
-extern f32 D_80800568_chchuffyglow[15];
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0xC];
+    /* 0x0C */ Vec3f vec[5];
+    /* 0x48 */ f32 tbl[5][4];
+} ChChuffyGlowMem;
 
 void func_80800000_chchuffyglow(Actor* arg0, s32 arg1)
 {
