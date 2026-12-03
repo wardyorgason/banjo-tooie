@@ -63,7 +63,9 @@ u8 *func_800B2190(void *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2324.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2344.s")
+s32 func_800B2344(s32 arg0) {
+    return (u32)((Ds7Model *)arg0)->unk16 >> 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2354.s")
 
