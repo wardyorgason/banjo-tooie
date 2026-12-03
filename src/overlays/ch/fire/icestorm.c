@@ -11,6 +11,10 @@ void _chexploder_entrypoint_3(void*, void*, u32);
 s32 func_800E1610(s32, f32, f32, f32*);
 void func_80018820(s32, f32, f32);
 void func_8010D930(s32, s32, f32*, s32*);
+s32 func_800EA090(void);
+s32 func_800BEA88(s32);
+void _idworldmake_entrypoint_1(s32, s32, s32, s32);
+void actor_mark_delete(Actor*);
 
 extern ActorData D_80800EA8_chfireicestorm;
 ActorData* chfireicestorm_entrypoint_0()
@@ -33,7 +37,45 @@ void func_80800360_chfireicestorm(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800384_chfireicestorm.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_8080048C_chfireicestorm.s")
+#else
+// NONMATCHING: only frame size (0x30 vs 0x28) and spill slot offsets differ
+void func_8080048C_chfireicestorm(Actor* arg0)
+{
+    s32 sp2C;
+    s32 v;
+    s32 a;
+    s32 b;
+    s32 r;
+
+    sp2C = 0;
+    v = 0;
+    r = func_800EA090();
+    if (arg0->unk64_20) {
+        if (r == 6) {
+            sp2C = 1;
+        }
+        if (r == 10) {
+            sp2C = 1;
+            v = 1;
+        }
+    }
+    if (v) {
+        a = func_800BEA88(0);
+        b = func_800BEA88(1);
+        if (a) {
+            _idworldmake_entrypoint_1(a, 0x596, 1, 1);
+        }
+        if (b) {
+            _idworldmake_entrypoint_1(b, 0x65E, 2, 1);
+        }
+    }
+    if (sp2C) {
+        actor_mark_delete(arg0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800558_chfireicestorm.s")
