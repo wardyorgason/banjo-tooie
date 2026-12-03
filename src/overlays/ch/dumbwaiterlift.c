@@ -57,7 +57,48 @@ void func_808004E8_chdumbwaiterlift(Actor* arg0, OptionState* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800560_chdumbwaiterlift.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800608_chdumbwaiterlift.s")
+extern void _capod_entrypoint_21(Unk80132ED0*, u32, u8, s32);
+extern u8 D_80800BC6_chdumbwaiterlift[];
+extern void func_80800560_chdumbwaiterlift(OptionState*);
+extern s32 func_808009B8_chdumbwaiterlift(s32);
+extern void func_80800B40_chdumbwaiterlift(Actor*);
+
+void func_80800608_chdumbwaiterlift(Actor* arg0, OptionState* arg1, s32 arg2, s32 arg3)
+{
+    s32 idx1;
+    s32 idx2;
+    f32 f;
+
+    switch (arg3) {
+        case 0:
+            func_80800560_chdumbwaiterlift(arg1);
+            break;
+        case 2:
+            func_80800B40_chdumbwaiterlift(arg0);
+            func_80101FDC(arg0, 5);
+            break;
+        case 3:
+            idx1 = func_808009B8_chdumbwaiterlift(arg2);
+            idx2 = func_808008B4_chdumbwaiterlift();
+            arg0->unk6C_0 = idx1;
+            ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+            ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+            if (idx1 < idx2) {
+                f = -150.0f;
+            } else {
+                f = 150.0f;
+            }
+            *(f32*)((u8*)arg0 + 0x1C) = *(f32*)((u8*)arg0 + 0x1C) + f;
+            arg0->unk58 = 3.0f;
+            func_80101FDC(arg0, 6);
+            func_800F8418(character_getActiveIndex(), arg0->position);
+            func_800F8444(character_getActiveIndex(), arg0->rotation);
+            func_80800B40_chdumbwaiterlift(arg0);
+            _capod_entrypoint_21(arg0->unk0, 0, D_80800BC6_chdumbwaiterlift[idx2 * 8], 0x2010);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            break;
+    }
+}
 
 void func_80800A8C_chdumbwaiterlift(Actor* arg0);
 void func_80800770_chdumbwaiterlift(Actor* arg0)
