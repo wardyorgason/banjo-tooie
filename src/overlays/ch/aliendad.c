@@ -78,6 +78,9 @@ void func_80801E80_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808022CC_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802330_chaliendad.s")
+void func_80802330_chaliendad(Actor* arg0)
+{
+    arg0->unk58 = 0.85f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80802340_chaliendad.s")
