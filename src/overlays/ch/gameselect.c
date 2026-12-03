@@ -37,7 +37,12 @@ s32 func_808037C0_chgameselect(s32);
 extern u8 D_8080841C_chgameselect[];
 
 /* ds4 unit prototypes */
-extern u8 D_80807DD0_chgameselect[];
+typedef struct {
+    u8 pad0[0x28];
+    s32 (*unk28)(Actor*, s32*);
+    u8 pad2C[8];
+} GameSelectStateEntry;
+extern GameSelectStateEntry D_80807DD0_chgameselect[];
 s32 _gczoombox_entrypoint_3(s32);
 s32 _gcstatusDll_entrypoint_10(void);
 void func_808062CC_chgameselect(s32, s32);
@@ -415,7 +420,25 @@ void func_80800A9C_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800AEC_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800CA0_chgameselect.s")
+#else
+// NONMATCHING: actor pointer stays in $a2 instead of $v0 (same slots)
+s32 func_80800CA0_chgameselect(Unk80132ED0* arg0)
+{
+    s32 ret;
+    Actor* actor;
+
+    ret = -1;
+    actor = func_80106790(arg0);
+    if (D_80807DD0_chgameselect[actor->unk70_10].unk28 != NULL) {
+        D_80807DD0_chgameselect[actor->unk70_10].unk28(actor, &ret);
+    }
+    if (ret != -1) {
+        func_808026C8_chgameselect(actor->actorData[5], ret);
+    }
+}
+#endif
 
 s32 func_80800D3C_chgameselect(Unk80132ED0* arg0)
 {
