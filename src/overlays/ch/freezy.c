@@ -56,7 +56,26 @@ void func_8080044C_chfreezy(Actor* arg0, Actor* arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_808004B8_chfreezy.s")
+extern f32 func_800EC708(Unk80132ED0*);
+
+void func_808004B8_chfreezy(Actor* arg0, Actor* arg1, s32 arg2)
+{
+    f32 a;
+    f32 b;
+    f32 c;
+
+    if (arg0->unk0->unk24_22 == 0x2F6)
+    {
+        a = func_800EC708(arg1->unk0);
+        b = func_800EC708(arg0->unk0);
+        c = b / arg0->scale;
+        arg0->unk50 = a / c;
+        if (arg2 != 0)
+        {
+            arg0->scale = arg0->unk50;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800538_chfreezy.s")
 
