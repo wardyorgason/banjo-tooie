@@ -16,7 +16,28 @@ s32 func_80800000_cothemedll();
 u8 func_800FE890(void);
 void func_80016DA0(s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800000_cothemedll.s")
+extern TStruct80800734 D_80800730_cothemedll[];
+extern TStruct80800734 D_80800D34_cothemedll[];
+
+s32 func_80800000_cothemedll(arg0)
+    s32 arg0;
+{
+    s32 i;
+    s32 id;
+
+    id = arg0;
+    for (i = 0; D_80800D34_cothemedll[i].unk0 != 0; i++) {
+        if (id == D_80800D34_cothemedll[i].unk0 && flag_getValue(D_80800D34_cothemedll[i].unk4)) {
+            id = D_80800D34_cothemedll[i].unk2;
+        }
+    }
+    for (i = 0; D_80800730_cothemedll[i].unk0 != 0; i++) {
+        if (id == D_80800730_cothemedll[i].unk0) {
+            return i;
+        }
+    }
+    return 0;
+}
 
 void cothemedll_entrypoint_0(void* arg0)
 {
