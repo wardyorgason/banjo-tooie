@@ -11,6 +11,7 @@ s32 _sujiggy_entrypoint_17(void);
 s32 func_808001D0_chmasterjiggy(Actor*, s32);
 void func_80800220_chmasterjiggy(Actor*, s32);
 void func_80800E58_chmasterjiggy(Actor*, s32);
+void _subaddieaudioloop_entrypoint_1(Actor*, s32);
 
 ActorData* chmasterjiggy_entrypoint_0()
 {
