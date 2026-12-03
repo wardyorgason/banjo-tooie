@@ -26,7 +26,18 @@ void func_80800630_chamazongoldhordeofficial(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800690_chamazongoldhordeofficial.s")
+s16 *_gccubesearch_entrypoint_15(s32, s32, f32 *);
+void _gspropctrl_entrypoint_11(Prop *, f32[3]);
+s32 _gspropctrl_entrypoint_12(Prop *);
+
+void func_80800690_chamazongoldhordeofficial(Actor *arg0)
+{
+    Prop *prop;
+
+    prop = (Prop *)_gccubesearch_entrypoint_15(arg0->unk6C_9, arg0->unk6C_21, arg0->position);
+    _gspropctrl_entrypoint_11(prop, arg0->position);
+    arg0->rotation[1] = _gspropctrl_entrypoint_12(prop);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_808006F8_chamazongoldhordeofficial.s")
 
