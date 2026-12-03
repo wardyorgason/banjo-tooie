@@ -19,6 +19,7 @@ void func_8080035C_gcmapsects(void *, s32);
 void gcmapsects_entrypoint_1(s32, s32);
 void gcmapsects_entrypoint_2(s32, s32);
 void gcmapsects_entrypoint_3(s16, s16);
+s32 gcmapsects_entrypoint_21(u8 *, s32, s32, s32, f32);
 void gcmapsects_entrypoint_8(u8 *);
 void gcmapsects_entrypoint_10(u32);
 void gcmapsects_entrypoint_11(s32, s32);
@@ -41,6 +42,10 @@ void func_800F4CEC(s32, u32);
 int position_isWithinRangeOf(f32 *, f32, f32 *);
 int func_800EFED0(f32 *, f32 *, f32 *);
 void heap_free(void *);
+void *asset_load(s32);
+void *func_800B2720(u8 *);
+s32 func_800B2840(void *);
+s32 func_800AD894(s32, s32, s32, s32, s32, f32 *, f32);
 
 typedef struct {
     u8 pad0[0xC];
@@ -352,7 +357,36 @@ void gcmapsects_entrypoint_17(u8 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_20.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_21.s")
+#else
+// NONMATCHING: branch-likely, register numbers, stack slots and order only
+s32 gcmapsects_entrypoint_21(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+    s32 i;
+    s32 off;
+    MapsectsSectFull *sect;
+    void *asset;
+    void *p;
+
+    i = 0;
+    off = 0;
+    sect = (MapsectsSectFull *)((Mapsects *)arg0)->unk68;
+    if (arg0[0x77] != 0) {
+        do {
+            if ((s32)(sect->unk4C << 1) < 0) {
+                asset = asset_load(sect->unk40);
+                p = func_800B2720(asset);
+                return func_800AD894(p, (void *)func_800B2840(asset), arg1, arg2, arg3,
+                    (f32 *)(((Mapsects *)arg0)->unk68 + off), arg4);
+            }
+            i++;
+            sect++;
+            off += 0x58;
+        } while (i < arg0[0x77]);
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_22.s")
 
