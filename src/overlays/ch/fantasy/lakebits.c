@@ -73,7 +73,43 @@ void chfantasylakebits_entrypoint_0(Actor *arg0, u8 *arg1, u8 *arg2, s32 arg3, U
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_8080007C_chfantasylakebits.s")
+void func_8080007C_chfantasylakebits(Actor *arg0)
+{
+    s16 temp;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 2:
+        if (func_800DB9B0() == 0) {
+            _capod_entrypoint_13(arg0->unk0, NULL, 0x23, 0x30);
+        }
+        timer_reachedValueInc((f32*)((u8*)arg0 + 0x58), 12.0f);
+        func_80800300_chfantasylakebits(arg0, (s16)ml_map_f(*(f32*)((u8*)arg0 + 0x58), 0.0f, 12.0f, 0, -3200.0f));
+        _subaddieaudioloop_entrypoint_4(arg0, D_80800934_chfantasylakebits, 1, D_80800920_chfantasylakebits);
+        break;
+    case 3:
+        if (*(f32*)((u8*)arg0 + 0x58) < 6.0f) {
+            func_800BBCB8(D_80800934_chfantasylakebits, D_80800934_chfantasylakebits, 1.0f, 2, D_80800940_chfantasylakebits);
+        }
+        timer_reachedValueInc((f32*)((u8*)arg0 + 0x58), 12.0f);
+        temp = ml_map_f(*(f32*)((u8*)arg0 + 0x58), 0.0f, 12.0f, 0.0f, -3200.0f);
+        _subaddieaudioloop_entrypoint_4(arg0, D_80800934_chfantasylakebits, 1, D_80800920_chfantasylakebits);
+        func_80800300_chfantasylakebits(arg0, temp);
+        break;
+    case 4:
+        func_800BBCB8(D_808009B8_chfantasylakebits, NULL, 1.0f, 2, D_80800980_chfantasylakebits);
+        timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x34));
+        func_800EFE50((f32*)((u8*)arg0 + 4), D_808009C4_chfantasylakebits, D_808009D0_chfantasylakebits,
+                      ml_map_f(*(f32*)((u8*)arg0 + 0x34), 5.0f, 0.0f, 0.0f, 1.0f));
+        *(f32*)((u8*)arg0 + 0x54) = ml_map_f(*(f32*)((u8*)arg0 + 0x34), 5.0f, 0.0f, 1.0f, 2.0f);
+        _subaddieaudioloop_entrypoint_4(arg0, D_80800934_chfantasylakebits, 1, D_80800928_chfantasylakebits);
+        _subaddieaudioloop_entrypoint_0(arg0, 1.0f);
+        if (*(f32*)((u8*)arg0 + 0x34) > 2.0f) {
+            func_800BBCB8(D_808009B8_chfantasylakebits, NULL, 1.0f, 1, D_808009DC_chfantasylakebits);
+        }
+        func_800F8418(character_getActiveIndex(), (f32*)((u8*)arg0 + 0x28));
+        break;
+    }
+}
 
 void func_80800300_chfantasylakebits(Actor *arg0, s16 arg1)
 {
