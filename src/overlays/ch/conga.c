@@ -19,7 +19,15 @@ void func_80800280_chconga(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800374_chconga.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800478_chconga.s")
+s32 func_80800478_chconga(Actor* arg0, s32 arg1, s16 arg2)
+{
+    switch (arg1) {
+    case 0x10B0:
+    case 0x10B1:
+        return inventory_getValue(0x4D);
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_808004BC_chconga.s")
 
