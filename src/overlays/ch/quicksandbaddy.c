@@ -2,6 +2,9 @@
 
 f32 func_800C6920(s32, f32, f32, s32);
 s32 map_getCurrent(void);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+f32 mlAbsF(f32);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800000_chquicksandbaddy.s")
 
@@ -15,7 +18,24 @@ f32 func_80800CC0_chquicksandbaddy(Actor *arg0)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800CFC_chquicksandbaddy.s")
+s32 func_80800CFC_chquicksandbaddy(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 sp1C[3];
+
+    if (!arg0->unk64_20) {
+        return 0;
+    }
+    if (4000000.0f < ml_vec3f_distance_sq(arg1, arg2)) {
+        return 0;
+    }
+    if (500.0f < mlAbsF(arg2[1] - arg1[1])) {
+        return 0;
+    }
+    if (func_800C6A7C(arg1, arg2, sp1C, 0)) {
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quicksandbaddy/func_80800DBC_chquicksandbaddy.s")
 
