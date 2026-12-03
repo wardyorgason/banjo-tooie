@@ -1,5 +1,66 @@
 #include "common.h"
 
+/* prototypes and data used by the functions in this file */
+void* actor_getAdditionalMem(Actor*, u32);
+u32 character_getActiveIndex(void);
+void func_8010D12C(s32, f32*, f32, s32);
+void func_800C8E84(s32, u32[3]);
+void func_800C8E54(s32, f32, f32);
+void func_800C8CB8(s32, f32[3]);
+s32 func_800C8A98(void);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_clear(f32*);
+void ml_vec3f_add(f32*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+void ml_vec3f_getVecFromYaw(f32*, f32, f32);
+void ml_vec3f_translate_scale(f32*, f32*, f32);
+void ml_translateAngleDist(f32*, f32, f32);
+f32 rand_fBounded(f32, f32);
+int rand_percentChance(f32);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void func_80108A30(s32, s32*, f32, s32);
+void func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA77C(s32, s16, s16, s16);
+void func_800BA22C(s32, s32);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+s32 func_800BFA1C(f32*);
+void func_80103DFC(Actor*, f32*);
+f32 func_800F1DF4(f32[3], f32[3]);
+s32 func_800F1988(f32*, f32*, f32*);
+s32 func_8010B990(Actor*, s32);
+f32 mlAbsF(f32);
+f32 ml_normalizeAngle_f(f32);
+f32 time_getDelta(void);
+s32 timer_reachedZero(f32*);
+s32 timer_reachedZero_dupe(f32*);
+void rare_memcpy(void*, void*, int);
+void* asset_load(s32);
+void func_800E2588(u32);
+void func_800E2594(u32, void*);
+void func_800E24D8(s32);
+void func_800E2530(f32);
+void func_800E2720(void*, u8, s32, void*, f32*, s32);
+void func_800E2A14(s32);
+void _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+void actor_mark_delete(Actor*);
+s32 actor_disableCollision(Actor*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void func_80101FDC(Actor*, u32);
+void func_808003C8_chklungophial(Actor*, s32);
+s32 func_808006B4_chklungophial(Actor*, f32*, f32*);
+s32 func_80800AEC_chklungophial(s32, f32*, f32);
+extern u32 D_80800CC0_chklungophial;
+extern u32 D_80800CCC_chklungophial;
+extern u32 D_80800CDC_chklungophial;
+extern u32 D_80800D18_chklungophial;
+extern u32 D_80800D28_chklungophial;
+extern u32 D_80800D50_chklungophial;
+extern u32 D_80800D6C_chklungophial;
+extern u32 D_80800D90_chklungophial;
+extern u32 D_80800DCC_chklungophial;
+
 extern ActorData D_80800C30_chklungophial;
 ActorData* chklungophial_entrypoint_0()
 {
@@ -10,11 +71,104 @@ ActorData* chklungophial_entrypoint_1()
 {
     return &D_80800C78_chklungophial;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800018_chklungophial.s")
+#else
+// NONMATCHING: all stack slots 4 bytes high (one extra local); 0.15f from .rodata not late_rodata
+void func_80800018_chklungophial(Actor *arg0)
+{
+    s32 i;
+    f32 sp40[3];
+    void *mem;
+    f32 sp30[3];
+    f32 sign;
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8010D12C(character_getActiveIndex(), sp40, arg0->unk58, 5);
+    for (i = 0; i < 3; i++) {
+        ((f32 *)((u8 *)arg0 + 0x28))[i] = (sp40[i] - arg0->position[i]) / *(f32 *)((u8 *)arg0 + 0x24);
+    }
+    *(f32 *)((u8 *)arg0 + 0x2C) += 400.0f * *(f32 *)((u8 *)arg0 + 0x24);
+    if (rand_percentChance(0.5f)) {
+        sign = -1.0f;
+    } else {
+        sign = 1.0f;
+    }
+    *(f32 *)((u8 *)arg0 + 0x50) = rand_fBounded(250.0f, 350.0f) * sign;
+    if (rand_percentChance(0.5f)) {
+        sign = -1.0f;
+    } else {
+        sign = 1.0f;
+    }
+    *(f32 *)((u8 *)arg0 + 0x54) = rand_fBounded(150.0f, 250.0f) * sign;
+    ml_vec3f_copy((f32 *)mem, arg0->position);
+    *(f32 *)((u8 *)mem + 0x10) = 0.15f;
+    *(s32 *)((u8 *)mem + 0xC) = func_800C8A98();
+    func_800C8E84(*(s32 *)((u8 *)mem + 0xC), (u32 *)&D_80800CC0_chklungophial);
+    func_800C8E54(*(s32 *)((u8 *)mem + 0xC), 250.0f, 600.0f);
+    func_800C8CB8(*(s32 *)((u8 *)mem + 0xC), arg0->position);
+    if (_subaddiefind_entrypoint_2(0x423, 0) == NULL) {
+        ml_vec3f_clear(sp30);
+        func_80108A30(0x423, (s32 *)sp30, 0.0f, 0x32);
+    }
+}
+
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800204_chklungophial.s")
+#else
+// NONMATCHING: delta/found swap two stack slots, float regs and add.s operands swapped; 0.6f from .rodata
+void func_80800204_chklungophial(Actor *arg0)
+{
+    f32 sp28[3];
+    Actor *found;
+    f32 delta;
+    void *mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_8080038C_chklungophial.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (timer_reachedZero((f32 *)((u8 *)mem + 0x10))) {
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)&D_80800CCC_chklungophial);
+    }
+    if (arg0->unk70_10 == 1) {
+        delta = time_getDelta();
+        found = _subaddiefind_entrypoint_2(0x423, 0);
+        *(f32 *)((u8 *)arg0 + 0x48) = ml_normalizeAngle_f(*(f32 *)((u8 *)arg0 + 0x48) + delta * *(f32 *)((u8 *)arg0 + 0x50));
+        *(f32 *)((u8 *)arg0 + 0x44) = ml_normalizeAngle_f(*(f32 *)((u8 *)arg0 + 0x44) + delta * *(f32 *)((u8 *)arg0 + 0x54));
+        *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)arg0 + 0x2C) - 800.0f * delta;
+        if (func_8010B990(arg0, 0x400007) & 0x20) {
+            func_808003C8_chklungophial(arg0, 1);
+        }
+        if (rand_percentChance(0.6f) && found != NULL) {
+            _subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp28);
+            func_80800AEC_chklungophial((s32)found, sp28, 0.0f);
+        }
+    }
+    if (!func_800BFA1C(arg0->position)) {
+        actor_mark_delete(arg0);
+        if (*(s32 *)((u8 *)mem + 0xC) != 0) {
+            func_800C8B84(*(s32 *)((u8 *)mem + 0xC));
+            *(s32 *)((u8 *)mem + 0xC) = 0;
+        }
+    }
+    if (*(s32 *)((u8 *)mem + 0xC) != 0) {
+        func_800C8CB8(*(s32 *)((u8 *)mem + 0xC), arg0->position);
+    }
+}
+
+#endif
+
+s32 func_8080038C_chklungophial(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x40:
+        func_808003C8_chklungophial(arg0, 0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808003C8_chklungophial.s")
 
