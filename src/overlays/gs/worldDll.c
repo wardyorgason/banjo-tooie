@@ -137,11 +137,30 @@ extern s32 _gsmaker_entrypoint_16(File*, s32);
 extern void _cadbio_entrypoint_0(File*);
 
 /* same-overlay calls */
-extern void gsworldDll_entrypoint_0(GsWorld *);
+extern void gsworldDll_entrypoint_0(GsWorld *, s32);
 extern void gsworldDll_entrypoint_1(GsWorld *);
 extern void func_8080054C_gsworldDll(s32, s32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/worldDll/gsworldDll_entrypoint_0.s")
+void gsworldDll_entrypoint_0(GsWorld *arg0, s32 arg1) {
+    File *file;
+
+    func_8001A2B0();
+    file = _gsmaker_entrypoint_2((s32)arg0);
+    while (!_gsmaker_entrypoint_16(file, 0)) {
+        if (_gsmaker_entrypoint_16(file, 2)) {
+        } else if (_gsmaker_entrypoint_16(file, 1)) {
+            func_800BDC68((s32)file);
+        } else if (_gsmaker_entrypoint_16(file, 4)) {
+            func_800C90F4((s32)file);
+        } else if (_gsmaker_entrypoint_16(file, 5)) {
+        } else if (_gsmaker_entrypoint_16(file, 6)) {
+            _cadbio_entrypoint_0(file);
+        } else if (_gsmaker_entrypoint_16(file, 7)) {
+            func_800BDC90((s32)file);
+        }
+    }
+    _gsmaker_entrypoint_0(file);
+}
 
 void gsworldDll_entrypoint_1(GsWorld *arg0) {
     _gccollectDll_entrypoint_5((s32)arg0);
