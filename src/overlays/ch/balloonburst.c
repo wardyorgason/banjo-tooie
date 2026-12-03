@@ -156,7 +156,21 @@ s32 func_80801254_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801290_chballoonburst.s")
+void func_80801290_chballoonburst(Actor* arg0)
+{
+    s32 i;
+
+    func_800BF744(1, 1);
+    func_800BF744(2, 0);
+    func_800BF544(0, 0, 0);
+    if (arg0->unk70_10 == 1) {
+        _subaddiemulti_entrypoint_1(2, 0);
+    }
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        func_800F7C58(i, 0x5D, 1);
+        func_800F4CEC(i, 0x77);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801338_chballoonburst.s")
 
