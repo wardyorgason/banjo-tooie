@@ -724,7 +724,20 @@ void func_800A8AF0(s32 arg0)
     func_80015D14(D_80127688[arg0].unk0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8B24.s")
+void func_800A8B24(s32 arg0, s32 arg1)
+{
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    s32 *unk0;
+
+    unk0 = D_80127688[D_80127674].unk0;
+    func_80015CC0((s32)unk0, (s32)&x, (s32)&y, (s32)&w, (s32)&h);
+    func_800E7FB0(x, y, w, h);
+    func_800E7EC0((Gfx **)arg0);
+    func_800157EC(unk0, (Gfx **)arg0);
+}
 
 void func_800A8BA8(Gfx** arg0, s32 arg1)
 {
