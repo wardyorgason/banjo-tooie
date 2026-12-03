@@ -25,6 +25,9 @@ extern void func_80108B04(Actor*, u32);
 extern s32 _subaddieDll_entrypoint_6(Actor*, s32);
 extern void func_80800000_chfantasydrillfield(Actor*);
 extern void func_808000C4_chfantasydrillfield(Actor*);
+extern s32 rand_iBounded(s32, s32);
+extern s32 rand_i(void);
+extern void rand_setSeed(s32);
 extern s32 func_80800360_chfantasydrillfield(void);
 extern s32 func_808003C8_chfantasydrillfield(s32);
 extern void func_8080048C_chfantasydrillfield(Actor*);
@@ -60,7 +63,74 @@ void func_80800000_chfantasydrillfield(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_808000C4_chfantasydrillfield.s")
+#else
+// NONMATCHING: seed kept in a register instead of sp+0x60, temp register picks and scheduling differ
+void func_808000C4_chfantasydrillfield(Actor* arg0)
+{
+    Actor* sp70[8];
+    Actor** p;
+    Actor** end;
+    DrillFieldSlot* q;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 t;
+    s32 u;
+    s32 cnt;
+    s32 seed;
+    s32 m;
+
+    n = _gccubesearch_entrypoint_9(0x40A, (Prop**)sp70, 8);
+    if (n > 0) {
+        end = &sp70[n];
+        p = sp70;
+        q = B_80800A10_chfantasydrillfield;
+        do {
+            q->unk0 = *(u32*)((u8*)*p + 0x10) >> 21;
+            q->unk4 = -1;
+            p++;
+            q++;
+        } while (p < end);
+        for (i = 0; i < n; i++) {
+            for (j = 0; j < n; j++) {
+                t = B_80800A10_chfantasydrillfield[i].unk0;
+                u = B_80800A10_chfantasydrillfield[j].unk0;
+                if (t < u) {
+                    B_80800A10_chfantasydrillfield[j].unk0 = t;
+                    B_80800A10_chfantasydrillfield[i].unk0 = u;
+                }
+            }
+        }
+    }
+    m = 0;
+    if (flag_getValue(0x1DC) != 0) {
+        cnt = 0;
+        for (i = 0; i < 4; i++) {
+            cnt = (cnt << 1) | flag_getValue(i + 0x1DD);
+        }
+    } else {
+        cnt = rand_iBounded(0, 0x10);
+        for (i = 0; i < 4; i++) {
+            flag_setValue(i + 0x1DD, (cnt >> (3 - i)) & 1);
+        }
+        flag_setValueTrue(0x1DC);
+    }
+    seed = rand_i();
+    rand_setSeed(cnt);
+    if (func_80800360_chfantasydrillfield() == 0) {
+        do {
+            i = rand_iBounded(0, 8);
+            if (B_80800A10_chfantasydrillfield[i].unk4 == -1) {
+                B_80800A10_chfantasydrillfield[i].unk4 = m;
+                m++;
+            }
+        } while (func_80800360_chfantasydrillfield() == 0);
+    }
+    rand_setSeed(seed);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_80800360_chfantasydrillfield.s")
 
