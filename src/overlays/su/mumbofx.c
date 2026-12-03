@@ -30,6 +30,7 @@ void func_800C8B84(s32);
 void ml_vec3i_copy(s32 *, s32 *);
 void ml_vec3f_copy(f32 *, f32 *);
 void sumumbofx_entrypoint_20(Sumumbofx *, f32);
+void sumumbofx_entrypoint_13(Sumumbofx *);
 void func_800F3214(f32 *, f32 *, f32 *, f32);
 void func_800C8E84(s32, u32 *);
 u32 *func_80100074(Actor *, u32, u32);
@@ -48,7 +49,24 @@ void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
     mem->unk63 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_1.s")
+void func_800FCA90(u32);
+void func_800FCAE0(u32, u32, u32);
+
+void sumumbofx_entrypoint_1(Actor *arg0, u32 arg1) {
+    Sumumbofx *mem = actor_getAdditionalMem(arg0, arg1);
+    if (mem->unk5E != 0) {
+        sumumbofx_entrypoint_13(mem);
+    }
+    switch (mem->unk62) {
+    case 1:
+        break;
+    case 2:
+        func_800FCAE0(0x1C, 0, 0x4E20);
+        func_800FCA90(0x1C);
+        break;
+    }
+    func_80100074(arg0, arg1, 0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_2.s")
 
