@@ -12,6 +12,8 @@ ActorData* changlerboss_entrypoint_1()
 }
 
 extern Actor *func_801084B0(s32, Actor **);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern Actor *func_80106790(Unk80132ED0 *);
 extern void _subaddieDll_entrypoint_0(Actor *);
 extern void func_8010A800(Actor *, s32);
 extern s32 actor_disableCollision(Actor *);
@@ -51,10 +53,34 @@ extern void func_80802430_changlerboss(Actor *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800B7C_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800F14_changlerboss.s")
+#else
+// NONMATCHING: only stack slots differ (val at 40(sp) vs 44(sp), mem at 52(sp) vs 48(sp)); same frame and instructions
+void func_80800F14_changlerboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    u8 *p;
+    s32 i;
+    s32 val;
 
-extern void* actor_getAdditionalMem(Actor*, u32);
-extern Actor *func_80106790(Unk80132ED0 *);
+    mem = actor_getAdditionalMem(arg0, 0);
+    val = 0;
+    for (i = 1; i < 0x1B; i++) {
+        func_800DF744(i, mem[i]);
+    }
+    func_801015D0(arg0);
+    if (*(Unk80132ED0 **)(mem + 0x9C) != 0) {
+        p = (u8 *)func_80106790(*(Unk80132ED0 **)(mem + 0x9C));
+        if (*(u16 *)(p + 0x64) & 1) {
+            val = *(s32 *)(p + 0x54);
+        }
+    }
+    func_800DF660(4, (val & 0xFFFF) | 0x30000, 0, *(u8 *)((u8 *)arg0 + 0x9B));
+    func_800DF720(func_80100AC4(*(s16 *)((u8 *)arg0 + 0x60)));
+}
+#endif
+
 extern void func_80101870(Actor *, void *);
 extern void func_801018A4();
 extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
