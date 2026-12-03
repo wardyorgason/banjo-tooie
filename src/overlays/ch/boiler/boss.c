@@ -10,6 +10,10 @@ extern void _capod_entrypoint_3(u32);
 extern s32 D_80802ACC_chboilerboss;
 extern s32 D_80802DBC_chboilerboss;
 extern s32 D_80802E00_chboilerboss;
+extern f32 D_80802B58_chboilerboss;
+extern void func_80101CDC(Actor*, f32);
+extern f32 func_8010203C(Actor*, s32);
+extern f32 func_80105AC4(Actor*);
 extern void func_80800F34_chboilerboss(Actor*, s32);
 extern void func_800F4B20(s32);
 extern u32 character_getActiveIndex(void);
@@ -100,7 +104,15 @@ void func_80801B44_chboilerboss(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801D80_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801EB4_chboilerboss.s")
+#else
+// NONMATCHING: float temp registers and one stack slot 4 bytes off (24 vs 28)
+void func_80801EB4_chboilerboss(Actor* arg0)
+{
+    func_80101CDC(arg0, func_8010203C(arg0, arg0->unk70_10) * (D_80802B58_chboilerboss / func_80105AC4(arg0)));
+}
+#endif
 
 void func_80801F10_chboilerboss(Actor* arg0)
 {
