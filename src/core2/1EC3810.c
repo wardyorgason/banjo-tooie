@@ -6,6 +6,9 @@ extern u16 D_80132DC2;
 extern s32 D_80127EF0;
 extern s32 D_80127EF8;
 extern s16 D_80132DCA;
+extern s16 D_80132DC8;
+extern s16 D_80132DCC;
+extern u16 D_80132DCE;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800E9F20.s")
 
@@ -15,9 +18,16 @@ MapId map_getCurrent(void)
 	return D_80132DC2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA068.s")
+s8 _gcsectionDll_entrypoint_3(s32, s32);
+extern void* D_80132DC4;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA090.s")
+s32 func_800EA068(s32 arg0) {
+    _gcsectionDll_entrypoint_3(D_80132DC4, arg0);
+}
+
+s32 func_800EA090(void) {
+    return D_80132DC8;
+}
 
 s32 func_800EA09C(void) {
     return D_80132DC0;
@@ -35,7 +45,11 @@ void func_800EA124()
     _gsworldDll_entrypoint_4(&D_80132DC0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA148.s")
+s32 _gsworldDll_entrypoint_3(s16*, s32);
+
+void func_800EA148(s32 arg0) {
+    _gsworldDll_entrypoint_3(&D_80132DC0, arg0);
+}
 
 s32 func_800EA170(void)
 {
@@ -102,15 +116,25 @@ s32 func_800EA170(void)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA334.s")
+void func_800EA334(s32 arg0) {
+    D_80132DCA = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA340.s")
+s32 func_800EA340(void) {
+    return D_80132DCA;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA34C.s")
+void func_800EA34C(s32 arg0) {
+    D_80132DCC = arg0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA358.s")
+s32 func_800EA358(void) {
+    return D_80132DCC;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA364.s")
+u16 func_800EA364(void) {
+    return D_80132DCE;
+}
 
 void func_800EA370()
 {
@@ -131,9 +155,22 @@ void func_800EA398(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA51C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA600.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Unk80132DD0;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA614.s")
+extern Unk80132DD0 D_80132DD0;
+
+void func_800EA600(s32 arg0, s32 arg1) {
+    D_80132DD0.unk0 = arg0;
+    D_80132DD0.unk4 = arg1;
+}
+
+void func_800EA614(void) {
+    D_80132DD0.unk0 = 0;
+    D_80132DD0.unk4 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA628.s")
 
