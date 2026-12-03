@@ -87,7 +87,17 @@ s32 func_80800728_chflysaucer(Actor *arg0)
     return D_808045DA_chflysaucer[mem[0x26]];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800758_chflysaucer.s")
+s32 func_80800758_chflysaucer(s16 arg0)
+{
+    s32 count = 0;
+
+    while (arg0 != -1) {
+        func_800A5800(arg0);
+        _cadbfunc_entrypoint_16((s32 *)&arg0);
+        count++;
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808007C4_chflysaucer.s")
 
