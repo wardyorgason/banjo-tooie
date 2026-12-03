@@ -121,7 +121,19 @@ void func_80104958(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104D80.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104E24.s")
+void func_80104E24(s32* arg0, s32* arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (arg0[i] < 0) {
+            arg1[i] = 0;
+        } else if (arg0[i] >= 0x100) {
+            arg1[i] = 0xFF;
+        } else {
+            arg1[i] = arg0[i];
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104E78.s")
 
