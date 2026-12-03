@@ -543,7 +543,17 @@ u8* func_808027A8_bsfirstp(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_6.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_7.s")
+#else
+// NONMATCHING: one extra spill sw a0,24(sp)
+void bsfirstp_entrypoint_7(s32 arg0, f32* arg1, f32* arg2)
+{
+    u8* temp = func_80802458_bsfirstp();
+    *arg1 = *(f32*)(temp + 0xC);
+    *arg2 = *(f32*)(temp + 0x10);
+}
+#endif
 
 void func_80802BD8_bsfirstp(PlayerState* self)
 {
