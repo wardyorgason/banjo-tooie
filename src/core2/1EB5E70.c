@@ -19,6 +19,37 @@ typedef struct {
 } Struct_8012C948;
 
 typedef struct {
+    void *unk0;
+    void *unk4;
+    void *unk8;
+    void *unkC;
+} Struct_8012C9A8;
+extern Struct_8012C9A8 D_8012C9A8;
+
+typedef struct {
+    s32 unk0[4];
+    s32 unk10[4];
+} Struct_8012C988;
+extern Struct_8012C988 D_8012C988;
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+} Struct_8012CA18;
+extern Struct_8012CA18 D_8012CA18;
+
+extern f32 D_8012C82C;
+extern f32 D_8012C830;
+extern s32 D_8012C828;
+extern s32 D_8012C834;
+extern s32 D_8012C838;
+extern s32 D_8012C83C;
+extern s32 D_8012C9B8;
+extern s32 D_8012CA28;
+extern s32 D_80123198[];
+
+typedef struct {
     u8 pad0[8];
     s16 unk8;
     s16 unkA;
@@ -33,6 +64,7 @@ typedef struct {
     s16 unk10;
 } Cmd800DE2A4;
 void func_800DE2A4(s32, Cmd800DE2A4 *);
+void func_800DE318(void);
 extern u32 D_8012C820;
 extern s32 D_8012C968;
 typedef struct {
@@ -624,7 +656,69 @@ void func_800DE2A4(s32 arg0, Cmd800DE2A4 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE318.s")
+#else
+// NONMATCHING: 30000.0f loads from .rodata not late_rodata D_80125D50; one register choice (t9 vs v1)
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x0C];
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    u8 unk24;
+    u8 pad25[3];
+    s32 unk28;
+    s32 unk2C;
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+} Struct_8012C948_800DE318;
+
+void func_800DE318(void) {
+    Struct_8012C948_800DE318 *p = (Struct_8012C948_800DE318 *)&D_8012C948;
+
+    D_8012C824 = 0;
+    D_8012C82C = 30000.0f;
+    D_8012C828 = 1;
+    D_8012C830 = 1.0f;
+    D_8012C834 = 0;
+    D_8012C838 = 0;
+    D_8012C83C = 0;
+    D_8012C844 = NULL;
+    D_8012C848 = 0;
+    p->unk18 = 0;
+    p->unk20 = 0;
+    p->unk14 = 0;
+    p->unk24 = 0;
+    p->unk1C = 0;
+    p->unk28 = 0;
+    p->unk30 = 0;
+    p->unk34 = 0;
+    p->unk2C = 0;
+    p->unk38 = 0;
+    D_8012C9A8.unk0 = NULL;
+    D_8012C9A8.unk8 = NULL;
+    D_8012C9B8 = 0;
+    D_8012CA18.unk0 = 0;
+    D_8012CA28 = 0;
+    D_8012CA38.unk2 = 0;
+    D_8012CA38.unk0 = D_8012CA38.unk2;
+    D_8012CF8C = D_80123198[0];
+    func_800DF744(1, 1);
+    func_800DF744(2, 0);
+    D_8012C988.unk0[3] = 0;
+    D_8012C988.unk0[2] = 0;
+    D_8012C988.unk0[1] = 0;
+    D_8012C988.unk0[0] = 0;
+    D_8012C988.unk10[3] = 0xFF;
+    D_8012C988.unk10[2] = 0xFF;
+    D_8012C988.unk10[1] = 0xFF;
+    D_8012C988.unk10[0] = 0xFF;
+}
+#endif
 
 // modelRender_draw?
 void* func_800DE448(f32* position, f32* arg1, f32 scale, f32* arg3, s32 arg4) {
@@ -710,14 +804,6 @@ void func_800DF470(s32 arg0) {
     D_8012C834 = arg0;
 }
 
-typedef struct {
-    void *unk0;
-    void *unk4;
-    void *unk8;
-    void *unkC;
-} Struct_8012C9A8;
-extern Struct_8012C9A8 D_8012C9A8;
-
 void func_800DF47C(s32 (*arg0)(Actor *), Actor *arg1) {
     D_8012C9A8.unk0 = arg0;
     D_8012C9A8.unk4 = arg1;
@@ -762,11 +848,6 @@ void func_800DF574(s32 arg0) {
 }
 
 extern s32 D_8012C83C;
-typedef struct {
-    s32 unk0[4];
-    s32 unk10[4];
-} Struct_8012C988;
-extern Struct_8012C988 D_8012C988;
 
 void func_800DF580(s32 *arg0, s32 *arg1) {
     D_8012C83C = 1;
@@ -891,13 +972,6 @@ extern u8 D_8012C96C;
 void func_800DF7E8(u8 arg0) {
     D_8012C96C = arg0;
 }
-
-typedef struct {
-    s32 unk0;
-    f32 unk4;
-    f32 unk8;
-} Struct_8012CA18;
-extern Struct_8012CA18 D_8012CA18;
 
 void func_800DF7F8(s32 arg0, f32 arg1, f32 arg2) {
     D_8012CA18.unk0 = arg0;
