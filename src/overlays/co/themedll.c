@@ -1,10 +1,44 @@
 #include "common.h"
+#include "core2/1ED4E30.h"
+
+void func_800FC884(void);
+void func_800FE89C(void);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} TStruct80800734;
+
+extern TStruct80800734 D_80800734_cothemedll[];
+extern TStruct80800734 D_80800732_cothemedll[];
+s32 func_80800000_cothemedll();
+u8 func_800FE890(void);
+void func_80016DA0(s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800000_cothemedll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_0.s")
+void cothemedll_entrypoint_0(void* arg0)
+{
+    s32 idx;
+    s32 val;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_1.s")
+    if (func_800FE890() != 0)
+    {
+        return;
+    }
+    idx = func_80800000_cothemedll(arg0);
+    val = D_80800732_cothemedll[idx].unk0 >> 2;
+    if (val != -1)
+    {
+        func_80016DA0(val, 1);
+    }
+}
+
+s32 cothemedll_entrypoint_1(void)
+{
+    return D_80800734_cothemedll[func_80800000_cothemedll()].unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_2.s")
 
@@ -14,6 +48,21 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800524_cothemedll.s")
+void func_80800524_cothemedll(void* arg0, s32 arg1)
+{
+    if (arg1 != 0)
+    {
+        func_800FC884();
+    }
+    if (((s16*)arg0)[4] == -1)
+    {
+        return;
+    }
+    if (func_800FCCD4(((s16*)arg0)[4]) != 0)
+    {
+        return;
+    }
+    func_800FE89C();
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_5.s")
