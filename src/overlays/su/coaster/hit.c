@@ -12,8 +12,15 @@ typedef struct {
 
 u8 *_sucoasterdata_entrypoint_1(s32);
 void _subaddiejoy_entrypoint_10(Actor *, f32, f32);
+s32 func_801021BC(Actor *);
 
 s32 _sucoaster_entrypoint_9(Actor *, s32, s32);
+
+typedef struct {
+    u32 pad0 : 29;
+    u32 unk2 : 1;
+    u32 pad3 : 2;
+} HitFlags;
 
 extern s32 D_80800CB0_sucoasterhit[];
 
@@ -23,13 +30,28 @@ s32 *sucoasterhit_entrypoint_0(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_8080000C_sucoasterhit.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800114_sucoasterhit.s")
+#else
+// NONMATCHING: extra hoisted `li a1,11` and register numbering only
+void func_80800114_sucoasterhit(Unk80132ED0 *arg0, Unk80132ED0 *arg1) {
+    Actor *actor;
+    u8 *mem;
 
-typedef struct {
-    u32 pad0 : 29;
-    u32 unk2 : 1;
-    u32 pad3 : 2;
-} HitFlags;
+    actor = func_80106790(arg0);
+    if (!((HitFlags *)((u8 *)actor + 0x78))->unk2) {
+        mem = actor_getAdditionalMem(actor, 0);
+        if (arg1->unk24_22 == 0x27D) {
+            if (((u32)(*(u16 *)((u8 *)actor + 0x72)) >> 10) != 0xF) {
+                _sucoaster_entrypoint_9(actor, 0xF, 4);
+            }
+            mem[0x18] |= 8;
+        } else if (func_801021BC(actor) != 0) {
+            _sucoaster_entrypoint_9(actor, 0xB, 4);
+        }
+    }
+}
+#endif
 
 void func_808001C8_sucoasterhit(Unk80132ED0 *arg0, s32 arg1) {
     Actor *actor;
