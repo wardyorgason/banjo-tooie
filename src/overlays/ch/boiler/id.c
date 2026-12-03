@@ -106,7 +106,18 @@ void chboilerid_entrypoint_1(s32 arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_2.s")
+void chboilerid_entrypoint_2(s32 arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
+{
+    u8* end;
+    u8* mem;
+
+    mem = actor_getAdditionalMem(func_80106790(arg4), 0);
+    end = arg2 + arg3 * 16;
+    for (; arg2 < end; arg2 += 16, arg1 += 16) {
+        func_80800700_chboilerid(arg1, arg2, mem);
+        func_8080079C_chboilerid(arg1, arg2, mem);
+    }
+}
 
 void func_8080079C_chboilerid(u8*, u8*, u8*);
 
