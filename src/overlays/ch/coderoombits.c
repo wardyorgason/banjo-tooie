@@ -33,7 +33,32 @@ void func_8080000C_chcoderoombits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080033C_chcoderoombits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080040C_chcoderoombits.s")
+void _susubgame_entrypoint_4(Actor *, void *);
+void func_800F7F98(u32, s32);
+void func_80101FDC(Actor *, u32);
+
+void func_8080040C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    void *p;
+
+    switch (arg1) {
+    case 0x1140:
+    case 0x115C:
+        p = actor_getAdditionalMem(arg0, 0);
+        _susubgame_entrypoint_4(arg0, p);
+        break;
+    case 0x1141:
+        func_800F7F98(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 4);
+        break;
+    case 0x115B:
+        break;
+    default:
+        func_800F7F98(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 4);
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_808004B8_chcoderoombits.s")
