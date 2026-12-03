@@ -180,7 +180,17 @@ void func_80012B74(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012BB4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012D4C.s")
+void func_80012BB4(void);
+
+void (*func_80012D4C(Struct80069A30** arg0))(void) {
+    if (D_80069A30.unk0 == 0) {
+        D_80069A30.unk4 = 0;
+        D_80069A30.unk8 = (s32)D_80069A40;
+        D_80069A30.unk0 = 1;
+    }
+    *arg0 = &D_80069A30;
+    return func_80012BB4;
+}
 
 typedef struct struct_80069A30_node {
     struct struct_80069A30_node* next;
