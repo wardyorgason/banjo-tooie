@@ -220,7 +220,26 @@ void func_80800930_chjollyroger(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800AEC_chjollyroger.s")
+void func_80800AEC_chjollyroger(Actor *arg0)
+{
+    u32 cond;
+
+    cond = (flag_getValue(0xC0) != 0) || (_glcutDll_entrypoint_20() != 0);
+    switch (map_getCurrent()) {
+    case 0xED:
+        if (!cond) {
+            actor_mark_delete(arg0);
+            break;
+        }
+        func_80102424(arg0, _glcutDll_entrypoint_20() ? 7 : 5);
+        break;
+    case 0xF8:
+        if (cond) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800BA0_chjollyroger.s")
 
