@@ -44,7 +44,24 @@ f32 rand_f(void);
 
 extern f32 D_80800748_chfantasyonion[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_80800000_chfantasyonion.s")
+f32 func_80800000_chfantasyonion(Actor* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+
+    ml_vec3f_copy(sp28, arg0->position);
+    ml_vec3f_copy(sp34, arg0->position);
+    sp34[1] += 250.0f;
+    sp28[1] -= 1400.0f;
+    func_800BEF00(sp34, sp28, sp1C, 0);
+    if (arg0->actorData[0] == 0) {
+        arg0->actorData[0] = func_800E8714(1);
+        func_800E8870(arg0->actorData[0], 300.0f);
+    }
+    func_800E8830(arg0->actorData[0], sp28);
+    return sp28[1];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/onion/func_808000BC_chfantasyonion.s")
 
