@@ -18,7 +18,41 @@ extern s32 D_80805488_chdragonbrothers[];
 void func_808012B4_chdragonbrothers(Actor*, s32);
 void func_80101FDC(Actor*, u32);
 
+s32 func_800C05B8(s32, s32, f32*, Unk80132ED0*, s32, s32, s32);
+void func_8008FFBC(f32*);
+f32 ml_vec2f_magnitude_sq(f32*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_800F2094(f32, f32);
+void func_80090708(s32);
+void func_80090734(s32, f32[3]);
+s32 actor_enableCollision(Actor*);
+s32 _ncpod_entrypoint_16(s32, s32, s32, s32);
+s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
+s32 func_80800438_chdragonbrothers(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800000_chdragonbrothers.s")
+#else
+// NONMATCHING: register choice and branch-likely on the four byte tests
+void func_80800000_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    s32 val = arg1;
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (p[0] != 2) {
+        p[0] = val;
+    }
+    if (p[1] != 2) {
+        p[1] = val;
+    }
+    if (p[2] != 2) {
+        p[2] = val;
+    }
+    if (p[3] != 2) {
+        p[3] = val;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800070_chdragonbrothers.s")
 
