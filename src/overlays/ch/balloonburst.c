@@ -120,7 +120,32 @@ void func_808008F0_chballoonburst(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800970_chballoonburst.s")
+#else
+// NONMATCHING: register allocation only (original keeps the shifted value in $v0 and moves it to $a2)
+void func_80800970_chballoonburst(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    u32 val;
+
+    _subaddiemulti_entrypoint_2();
+    func_80101FDC(arg0, 3);
+    func_800D2770(0xC1, 0);
+    val = arg0->unk74_7;
+    func_800CE8D8(arg0->unk6C_0, val, val);
+    func_800CE88C(arg0->unk6C_0, 1);
+    flag_setValueFalse(0);
+    flag_setValueFalse(3);
+    flag_setValueFalse(2);
+    flag_setValueFalse(1);
+    func_800FDC28(0xC);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        func_800F7B9C(i, 0x69);
+        func_800F7C0C(i, 0x5F, -1.0f);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800A7C_chballoonburst.s")
 
