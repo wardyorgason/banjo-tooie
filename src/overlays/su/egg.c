@@ -287,7 +287,42 @@ void suegg_entrypoint_10(Unk80132ED0 *arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_11.s")
+#else
+/* NONMATCHING: actor/mem callee-saved registers swapped (s0/s1) */
+Actor *suegg_entrypoint_11(u32 arg0, f32 *arg1, s32 arg2)
+{
+    SuEggMem *mem;
+    Actor *actor;
+    void *missile;
+
+    actor = func_80108474(arg0, arg1, 0);
+    mem = actor_getAdditionalMem(actor, 0);
+    func_8080000C_suegg(actor);
+    mem->unk3A = arg2;
+    mem->unk34 = 0;
+    mem->unk38 = 1;
+    mem->unk28 = 0.0f;
+    mem->unk30 = 0.0f;
+    if (cheat_isActive(0xC) && !flag_getValue(0xA31)) {
+        missile = mem->unk14;
+        _sumissilehome_entrypoint_0(actor, missile);
+        _sumissilehome_entrypoint_3(actor, missile, mem->unk3A);
+        _sumissilehome_entrypoint_1(actor, missile, -1);
+        _sumissilehome_entrypoint_2(actor, missile, 6000.0f);
+        mem->unk38 = 2;
+    }
+    _sueggmove_entrypoint_4(actor);
+    actor_disableCollision(actor);
+    if (func_800F693C(arg2)) {
+        actor->unk74_20 = 0;
+    } else if (func_800F690C(arg2)) {
+        actor->unk74_20 = 0;
+    }
+    return actor;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/egg/suegg_entrypoint_12.s")
 
