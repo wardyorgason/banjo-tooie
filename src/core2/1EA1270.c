@@ -18,6 +18,7 @@ typedef struct {
 extern f32 _glintrosyncDll_entrypoint_5(void);
 extern f32 time_getDelta(void);
 extern f32 func_800C7E28(Unk800C7A68*);
+extern f32 func_800C7FD4(Unk800C7A68*, f32, f32);
 
 s32 func_800C7980(Unk800C7A68*);
 s32 func_800C79EC(Unk800C7A68*);
@@ -131,7 +132,22 @@ f32 func_800C7FD4(Unk800C7A68* arg0, f32 arg1, f32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C8070.s")
+f32 func_800C8070(Unk800C7A68* arg0, f32 arg1, f32 arg2, s32* arg3) {
+    f32 ret;
+
+    ret = func_800C7FD4(arg0, arg1, arg2);
+    *arg3 = 0;
+    if (arg2 > 0.0f) {
+        if (ret < arg1) {
+            *arg3 = 1;
+        }
+    } else if (arg2 < 0.0f) {
+        if (arg1 < ret) {
+            *arg3 = 1;
+        }
+    }
+    return ret;
+}
 
 void func_800F1A88(f32*, f32*);
 f32 ml_normalizeAngle_f(f32);
