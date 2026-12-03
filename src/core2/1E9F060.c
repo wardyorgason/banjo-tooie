@@ -15,6 +15,9 @@ void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s32, f32*, s32, void*);
 void func_800AAD28(void*);
 void func_800AAAE0(void*);
 void func_800FB508(void*, void*);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+s32 func_800C69FC(void);
 
 void func_800C5770(void) {
 }
@@ -194,7 +197,43 @@ void* func_800C5BC4(UNKfunc_800C68A0_ARG0* arg0)
 {
     return defrag(arg0);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5BE4.s")
+typedef struct {
+	u8 pad0[0xC];
+	f32 unkC;
+	s32 unk10;
+	u16 unk14;
+	u8 pad16[2];
+	s32 unk18;
+} Struct_800C5BE4;
+
+void* func_800C5BE4(f32* arg0, f32 arg1, f32 arg2, u32 arg3, void* arg4)
+{
+	f32 sp34[3];
+	f32 sp28[3];
+	void* ret;
+	Struct_800C5BE4* s;
+
+	s = arg4;
+	ml_vec3f_copy(sp34, arg0);
+	sp34[1] += arg1;
+	ml_vec3f_copy(sp28, arg0);
+	sp28[1] += arg2;
+	if (arg3 == 0x1F00) {
+		ret = (void*)func_800BEF00(sp34, sp28, arg4, arg3);
+	} else {
+		ret = (void*)func_800C6A7C(sp34, sp28, arg4, arg3);
+	}
+	if (ret != NULL) {
+		s->unk10 = *(s32*)((u8*)ret + 8);
+		s->unk14 = 0;
+	} else {
+		s->unk10 = 0;
+		s->unk14 = 0;
+	}
+	s->unkC = sp28[1];
+	s->unk18 = func_800C69FC();
+	return ret;
+}
 
 void* func_800C5CC0(f32* this, f32 arg1, f32 arg2, u32 arg3, void* arg4) {
     void* phi_v1;
