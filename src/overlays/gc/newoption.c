@@ -1,5 +1,12 @@
 #include "gc/newoption.h"
 
+void func_8080103C_gcnewoption(OptionState*);
+void func_80802A9C_gcnewoption(OptionState*);
+void _gczoombox_entrypoint_8(s32, s32);
+void _gczoombox_entrypoint_21(s32, s32);
+void _gczoombox_entrypoint_32(s32);
+void _gczoombox_entrypoint_37(s32);
+
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
 
@@ -36,15 +43,56 @@ int gcnewoption_entrypoint_2(void)
 	return 0x260;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_3.s")
+#else
+// NONMATCHING: base/index live in $v1/$a1 instead of $a1/$v1; instructions otherwise identical
+s32 gcnewoption_entrypoint_3(OptionState* arg0) {
+	s32 idx;
+	u8* base;
+	u8* p;
+	u8* q;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_4.s")
+	base = *(u8**)((u8*)arg0 + 0x23C);
+	idx = 3;
+	p = base + 3;
+	q = base + 3;
+	if (p[0] != 0x8D) {
+		do {
+			idx += q[1] + 2;
+			q = base + idx;
+		} while (q[0] != 0x8D);
+	}
+	return base[idx + 2] - 0x31;
+}
+#endif
+
+void gcnewoption_entrypoint_5(OptionState*, void*, s32, s32, s32);
+
+void gcnewoption_entrypoint_4(Actor* arg0, s16 arg1, u32* arg2, u32 arg3, s32 arg4) {
+	OptionState* state;
+
+	func_80100074(arg0, *(s16*)&arg1, 0x260);
+	state = actor_getAdditionalMem(arg0, *(s16*)&arg1);
+	gcnewoption_entrypoint_5(state, arg2, arg3, arg4, arg0->unk0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_5.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_6.s")
+void gcnewoption_entrypoint_6(Actor* arg0, s16 arg1) {
+	OptionState* state;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_7.s")
+	state = actor_getAdditionalMem(arg0, *(s16*)&arg1);
+	gcnewoption_entrypoint_7(state);
+	func_80100074(arg0, *(s16*)&arg1, 0);
+}
+
+void gcnewoption_entrypoint_7(OptionState* arg0) {
+	if (arg0->unk0 != 0xD || *(s32*)((u8*)arg0 + 0x20) != 0) {
+		func_8080103C_gcnewoption(arg0);
+	}
+	_gldbstring_entrypoint_2(*(s16*)((u8*)arg0 + 0x240));
+}
 
 void gcnewoption_entrypoint_8(OptionState* arg0, s32 arg1) {
 	arg0->unk2 = arg1;
@@ -86,7 +134,20 @@ void gcnewoption_entrypoint_12(OptionState* arg0, u32 optionIndex, s16 textIndex
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_13.s")
+#else
+// NONMATCHING: base pointer in $v0/$v1 swapped and the compared s16 in $v1 vs $v0; otherwise identical
+void gcnewoption_entrypoint_13(OptionState* arg0, u32 arg1, s16* arg2) {
+	s16* p = (s16*)((u8*)arg0 + arg1 * 6);
+
+	if (arg2[0] != p[0x94] || arg2[1] != p[0x95] || arg2[2] != p[0x96]) {
+		p[0x94] = arg2[0];
+		p[0x95] = arg2[1];
+		p[0x96] = arg2[2];
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, f32 arg4) {
 	arg0->unk26 = arg1;
@@ -96,7 +157,24 @@ void gcnewoption_entrypoint_14(OptionState* arg0, s16 arg1, s16 arg2, s16 arg3, 
 	arg0->unk30 = arg4;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808012C8_gcnewoption.s")
+void func_808012C8_gcnewoption(s32 arg0) {
+	s32 id = 0;
+
+	switch (arg0) {
+	case 0:
+		id = 0x96;
+		break;
+	case 1:
+		id = 0x97;
+		break;
+	case -1:
+		id = 0xF;
+		break;
+	}
+	if (id != 0) {
+		func_800FC6B0(id);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_15.s")
 
@@ -192,7 +270,21 @@ void gcnewoption_entrypoint_32(OptionState* arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_33.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_34.s")
+#else
+// NONMATCHING: the lbu/ori/sb bitfield scratch registers are t6/t7 vs t7/t8
+void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
+	if (*(s32*)((u8*)arg0 + 0x20) == 0) {
+		return;
+	}
+	_gczoombox_entrypoint_32(*(s32*)((u8*)arg0 + 0x20));
+	_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+	                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), arg1));
+	((u8*)arg0)[0x1D] |= 0x4;
+	arg0->unk30 = arg0->unk2C;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808019D0_gcnewoption.s")
 
@@ -239,7 +331,24 @@ void func_80802B24_gcnewoption(OptionState* arg0, s32 arg1)
 	arg0->unk1C_3 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_37.s")
+#else
+// NONMATCHING: lbu/ori/sb and li/sh scratch registers are one number lower than the original
+u32 gcnewoption_entrypoint_37(OptionState* arg0, u32 arg1) {
+	if (arg0->unk0 == 5 || arg0->unk0 == 4) {
+		if (arg1 != 0) {
+			((u8*)arg0)[0x1C] |= 0x20;
+		} else {
+			((u8*)arg0)[0x1C] &= ~0x20;
+		}
+		func_80802A9C_gcnewoption(arg0);
+		arg0->unk0 = 6;
+		return 1;
+	}
+	return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_38.s")
 
@@ -259,7 +368,17 @@ void gcnewoption_entrypoint_42(OptionState* arg0, f32 arg1) {
 	arg0->unk18 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_43.s")
+u32 gcnewoption_entrypoint_43(OptionState* arg0, u32 arg1, s32 arg2) {
+	s32 sel = func_80800038_gcnewoption(arg0, arg1);
+	s32 idx;
+
+	if (sel != -1) {
+		idx = func_80800000_gcnewoption(arg0, sel);
+		_gczoombox_entrypoint_21((s32)*(void**)((u8*)arg0 + 0x3C + idx * 4), arg2);
+		return 1;
+	}
+	return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_44.s")
 
