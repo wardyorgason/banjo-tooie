@@ -49,7 +49,17 @@ void func_808007E0_chfactorysparkroom(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800BE0_chfactorysparkroom.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800D30_chfactorysparkroom.s")
+void func_80800D30_chfactorysparkroom(Actor* arg0)
+{
+    s32 i;
+
+    i = 0;
+    while (i < arg0->unk6C_0) {
+        _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x50));
+        i++;
+        *(u8*)((u8*)arg0 + 0x50) = 0;
+    }
+}
 
 s32 func_80800D90_chfactorysparkroom(Actor* arg0, s32 arg1, s32 arg2)
 {
