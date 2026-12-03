@@ -1,7 +1,15 @@
 #include "common.h"
+#include "core2/1ED4440.h"
 
 void ml_vec3f_copy(f32 *dst, f32 *src);
 s32 func_800C6A7C(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3);
+s32 func_800FB2AC(f32 *arg0, f32 arg1);
+void ml_vec3f_assign_value(f32 *dst, f32 x, f32 y, f32 z);
+void ml_vec3f_sum(f32 *dst, f32 *a, f32 *b);
+void ml_getdiff_vec3f(f32 *dst, f32 *a, f32 *b);
+s32 func_800BEF00(f32 *a, f32 *b, f32 *c, s32 d);
+f32 ml_vec3f_distance_sq(f32 *a, f32 *b);
+s32 func_800C6B78(f32 *a, f32 *b, f32 c, s32 d, s32 e, s32 f);
 
 typedef struct {
     /* 0x0 */ u16 unk0;
@@ -35,16 +43,52 @@ void func_800FB1B0(f32 *arg0, f32 *arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB1EC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB2AC.s")
+s32 func_800FB2AC(f32 *arg0, f32 arg1) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[3];
+    s32 v0;
 
-s32 func_800FB338(f32 *arg0, s32 arg1, s32 arg2, f32 *arg3) {
+    v0 = 0;
+    ml_vec3f_assign_value(sp20, 0.0f, arg1, 0.0f);
+    ml_vec3f_sum(sp2C, arg0, sp20);
+    ml_getdiff_vec3f(sp38, arg0, sp20);
+    v0 = func_800BEF00(sp2C, sp38, sp44, 0x1F00);
+    if (v0 != 0) {
+        ml_vec3f_copy(arg0, sp38);
+    }
+    return v0;
+}
+
+s32 func_800FB338(f32 *arg0, s32 arg1, s32 *arg2, f32 *arg3) {
     *arg3 = arg0[1];
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB350.s")
+s32 func_800FB350(f32 *arg0, s32 *arg1, f32 *arg2) {
+    s32 v0;
+    f32 sp18[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB3C0.s")
+    *arg1 = 0;
+    *arg2 = arg0[1];
+    ml_vec3f_copy(sp18, arg0);
+    v0 = func_800FB2AC(sp18, 20.0f);
+    if (v0 == 0) {
+        return 0;
+    }
+    return func_800FB338(sp18, v0, arg1, arg2);
+}
+
+s32 func_800FB3C0(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    f32 dist;
+
+    dist = ml_vec3f_distance_sq(arg0, arg1);
+    if (arg2 * arg2 < dist) {
+        return 0;
+    }
+    return func_800C6B78(arg0, arg1, arg2, arg3, arg4, arg5);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FB434.s")
 
