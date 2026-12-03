@@ -537,6 +537,20 @@ s32 func_80800D14_sudeflect(void* arg0, void* arg1)
     return count;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800E44_sudeflect.s")
+s32 func_80800E44_sudeflect(f32* arg0, f32 arg1, f32 arg2, f32 arg3, f32* arg4, f32 arg5)
+{
+    f32 dy;
+
+    dy = arg4[1] - arg0[1];
+    if (arg1 < dy - arg5)
+    {
+        return 0;
+    }
+    if (dy + arg5 < arg2)
+    {
+        return 0;
+    }
+    return func_800F0064(arg0, arg3 + arg5, arg4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800ECC_sudeflect.s")
