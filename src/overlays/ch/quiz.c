@@ -172,7 +172,18 @@ void func_808008B0_chquiz(Actor *arg0) {
     ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808008D4_chquiz.s")
+void func_808008D4_chquiz(Actor *arg0) {
+    s32 option;
+
+    option = ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94;
+    if (option) {
+        _gcnewoption_entrypoint_7(option);
+        heap_free(option);
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94 = 0;
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk98 = 0;
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800944_chquiz.s")
 
