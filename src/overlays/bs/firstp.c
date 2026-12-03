@@ -1739,7 +1739,29 @@ void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808057C8_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808058F0_bsfirstp.s")
+#else
+// NONMATCHING: frame 8 bytes small and both spill slots 8 low (stack slots/order only)
+void func_808058F0_bsfirstp(PlayerState* self)
+{
+    s32 state = 0;
+    s32 v = 1;
+
+    if (func_8009E6EC(self) == 0x83) {
+        v = 2;
+        state = 0xCA;
+        func_8009BDAC(self, 1.5f);
+        func_80807D70_bsfirstp(self);
+        func_80801A5C_bsfirstp(self);
+        func_8009337C(self, 0);
+        func_800936E8(self, 1);
+        func_80093370(self, 1);
+    }
+    func_8009E830(self, v);
+    bs_setState(self, state);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_26.s")
 
