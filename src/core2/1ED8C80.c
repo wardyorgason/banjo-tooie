@@ -309,7 +309,18 @@ void func_800FFC14()
     func_8010DEFC();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFC3C.s")
+void func_800FFC3C(void)
+{
+	Actor* actor;
+	s32 actorIterator;
+
+	actor = actorList_getLast(&actorIterator);
+	while (actor != NULL)
+	{
+		actor->unk7C_12 = 0;
+		actor = actorList_getNext(&actorIterator);
+	}
+}
 
 typedef struct {
     u8 pad[0x71];
