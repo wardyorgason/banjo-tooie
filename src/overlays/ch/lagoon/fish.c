@@ -104,7 +104,35 @@ s32 func_808002F8_chlagoonfish(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_8080038C_chlagoonfish.s")
 
+extern void* asset_load(s32);
+extern void func_800DF830(s32);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800908_chlagoonfish.s")
+#else
+// NONMATCHING: the assets array sits at sp+0x38 instead of sp+0x34
+void func_80800908_chlagoonfish(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    void* assets[3];
+    Fish_80800000* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (p != NULL) {
+        for (i = 0; i < 3; i++) {
+            assets[i] = asset_load(arg0->unk0->unk14 + i);
+        }
+        for (i = 0; i < arg0->unk6C_0; i++) {
+            if (assets[p->unk2C] != NULL) {
+                func_800DF830(1);
+                func_800DE448(p->pos, p->rot, p->unk24, NULL, (s32)assets[p->unk2C]);
+            }
+            p++;
+        }
+    }
+}
+#endif
 
 void func_808009FC_chlagoonfish(Actor* arg0)
 {
@@ -129,7 +157,20 @@ void func_80800A44_chlagoonfish(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_80800AE0_chlagoonfish.s")
+extern void func_80103140(Actor*, u16, u16);
+extern u8 D_8012762C;
+
+s32 func_80800AE0_chlagoonfish(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0x95) {
+        if (D_8012762C == 0x15) {
+            func_80103140(arg0, 0x698, arg0->unk0->unk16);
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
 
 extern ActorData D_80800B70_chlagoonfish;
 ActorData* chlagoonfish_entrypoint_0()
