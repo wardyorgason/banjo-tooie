@@ -38,7 +38,16 @@ void func_80091054(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_8009105C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A730/func_800910BC.s")
+void func_800910BC(PlayerState* self, s32 arg1)
+{
+    if (((BaSwim*)self->unk30)->unkE == 4) {
+        ((BaSwim*)self->unk30)->unk4 = 0.0f;
+        ((BaSwim*)self->unk30)->unkC = 0;
+        ((BaSwim*)self->unk30)->unk14 = 0.0f;
+        ((BaSwim*)self->unk30)->unk10 = ((BaSwim*)self->unk30)->unk14;
+    }
+    ((BaSwim*)self->unk30)->unkE = arg1;
+}
 
 void func_80091104(PlayerState* self, s32 arg1)
 {
