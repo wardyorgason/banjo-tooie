@@ -96,9 +96,31 @@ void func_808007E4_chseaweedbaddy(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_8080082C_chseaweedbaddy.s")
-
+extern s32 func_801072A8(Actor*);
 extern s32 func_8010C668(Actor*, f32*, f32, f32);
+s32 func_8080082C_chseaweedbaddy(Actor* arg0)
+{
+    if (0.0f < arg0->unk58) {
+        return 0;
+    }
+    if (arg0->unk64_29) {
+        return 1;
+    }
+    if (func_801072A8(arg0)) {
+        return 0;
+    }
+    if (!_subaddierouteDll_entrypoint_4(arg0)) {
+        return 0;
+    }
+    if (!func_8010C9FC(arg0->position, 0x3E8, 0x1F4, -0x32)) {
+        return 0;
+    }
+    if (!func_8010C668(arg0, arg0->position, 1000.0f, -200.0f)) {
+        return 0;
+    }
+    return _suchase_entrypoint_0() == (Unk80132ED0*)arg0->unk0;
+}
+
 s32 func_80800910_chseaweedbaddy(Actor* arg0)
 {
     if (arg0->unk64_29) {
