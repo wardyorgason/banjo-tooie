@@ -182,4 +182,28 @@ s32 func_80800774_chbouncycastle(Actor* arg0, s32 arg1, f32 arg2) {
 void func_80800828_chbouncycastle(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800830_chbouncycastle.s")
+#else
+// NONMATCHING: frame 8 bytes too large, arg spill slots shifted, compare operands swapped
+s32 func_80800830_chbouncycastle(Actor* arg0, s32 arg1, f32 arg2) {
+    s32 v;
+    s32 a;
+    s32 b;
+
+    if (arg1 == 0x95) {
+        v = arg0->unk6C_9;
+        a = (0x3C7 == v) ? 1 : 0xB;
+        b = (0x3C7 == v) ? 2 : 1;
+        if (func_8010D278() == a) {
+            func_800BF744(b, 0);
+            func_8010A624(arg0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+            return 1;
+        }
+        func_800BF744(b, 1);
+        return 1;
+    }
+    return 0;
+}
+#endif
