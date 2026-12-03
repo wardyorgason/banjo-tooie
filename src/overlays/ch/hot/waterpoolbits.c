@@ -1,6 +1,7 @@
 #include "common.h"
-#include "ch/switch.h"
-#include "core2/1ECBCC0.h"
+#include "ca/pod.h"
+#include "gl/cutDll.h"
+#include "core2/1ED8C80.h"
 
 extern s32 D_80800A50_chhotwaterpoolbits;
 
@@ -39,7 +40,18 @@ void func_80800030_chhotwaterpoolbits(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800124_chhotwaterpoolbits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_808001A8_chhotwaterpoolbits.s")
+extern s32 _chdoor_entrypoint_1(Actor*, s32, s32);
+
+s32 func_808001A8_chhotwaterpoolbits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xB && arg2 == 0xD) {
+        _capod_entrypoint_14();
+        _glcutDll_entrypoint_6(0x1A7, 0x29);
+        actor_mark_delete(arg0);
+        return 4;
+    }
+    return _chdoor_entrypoint_1(arg0, arg1, arg2);
+}
 
 void func_80800204_chhotwaterpoolbits(Actor *arg0)
 {
