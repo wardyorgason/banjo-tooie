@@ -122,4 +122,32 @@ void func_80800524_cothemedll(void* arg0, s32 arg1)
     func_800FE89C();
 }
 
+void func_80800524_cothemedll(void*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/cothemedll_entrypoint_5.s")
+#else
+// NONMATCHING: register choice (a3 vs t6 for arg2) and switch branch order only
+void cothemedll_entrypoint_5(void *arg0, s32 arg1, s32 arg2)
+{
+    s32 mode;
+
+    mode = arg2;
+    if (arg1 == 1) {
+        func_800FC348(-1, 0xFA0, 4);
+        func_800FECB8(2);
+    }
+    if (mode == 1) {
+        func_800FC348(0, 0xFA0, 4);
+        func_800FEC60(2);
+    } else if (mode == 0 || mode == 2) {
+        if (*(u8 *)((u8 *)arg0 + 0xE) != 0) {
+            *(u8 *)((u8 *)arg0 + 0xE) = 0;
+        } else if (*(s16 *)((u8 *)arg0 + 0xC) & 1) {
+            func_80800524_cothemedll(arg0, 0);
+        } else {
+            func_80800524_cothemedll(arg0, 1);
+        }
+    }
+}
+#endif
