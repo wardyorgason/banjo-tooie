@@ -216,7 +216,19 @@ s32 func_8080110C_chdragonbrothers(s32 arg0, f32 arg1, f32 arg2, s32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808012B4_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080183C_chdragonbrothers.s")
+void func_8080183C_chdragonbrothers(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (arg0->unk64_19) {
+        arg0->unk79_4 = 3;
+    } else {
+        arg0->unk79_4 = 3;
+    }
+    *(s8*)(p + 0x5E) = *(s8*)(p + 0x5E) + 1;
+    actor_enableCollision(arg0);
+    func_808012B4_chdragonbrothers(arg0, 8);
+}
 
 void func_808018BC_chdragonbrothers(Actor* arg0)
 {
