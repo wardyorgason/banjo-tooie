@@ -13,11 +13,22 @@ ActorData* chboilerid_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_808003EC_chboilerid.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800418_chboilerid.s")
+void _mlwave_entrypoint_1(void*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800440_chboilerid.s")
+void func_80800418_chboilerid(Actor* arg0)
+{
+    _mlwave_entrypoint_1(actor_getAdditionalMem(arg0, 0));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_80800468_chboilerid.s")
+void func_80800440_chboilerid(Actor* arg0)
+{
+    _mlwave_entrypoint_1((u8*)actor_getAdditionalMem(arg0, 0) + 0x20);
+}
+
+void func_80800468_chboilerid(Actor* arg0)
+{
+    _mlwave_entrypoint_1((u8*)actor_getAdditionalMem(arg0, 0) + 0x3C);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/chboilerid_entrypoint_1.s")
 
