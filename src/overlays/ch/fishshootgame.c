@@ -132,7 +132,15 @@ void func_80801358_chfishshootgame(Actor *arg0)
     arg0->rotation[0] = -sp28[0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808013B8_chfishshootgame.s")
+void func_808013B8_chfishshootgame(Actor *arg0)
+{
+    *(f32 *)((u8 *)arg0 + 0x24) = time_getDelta() * arg0->unk58;
+    func_8010B990(arg0, 0x100008);
+    if (arg0->unk50 < arg0->position[1] + 40.0f)
+    {
+        arg0->position[1] = arg0->unk50 - 40.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801424_chfishshootgame.s")
 
