@@ -24,7 +24,38 @@ ActorData* chpotogoldbits_entrypoint_0()
 {
     return &D_80800920_chpotogoldbits;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_8080007C_chpotogoldbits.s")
+#else
+// NONMATCHING: local block 4 bytes too low (sp+0x20/0x2C vs sp+0x24/0x30)
+extern void func_800FFA88(Unk80132ED0*);
+
+void func_8080007C_chpotogoldbits(Actor* arg0)
+{
+    f32* pos;
+    f32 sp2C[3];
+
+    pos = arg0->position;
+    ml_vec3f_copy((f32*)&arg0->actorData[4], pos);
+    ml_vec3f_copy((f32*)&arg0->actorData[0], pos);
+    if (map_getCurrent() == 0x136) {
+        *(f32*)&arg0->actorData[1] = *(f32*)&arg0->actorData[1] - 500.0f;
+        *(f32*)&arg0->actorData[3] = 0.0f;
+        arg0->unk54 = 3.0f;
+    } else {
+        character_getCoords(character_getActiveIndex(), sp2C);
+        if (func_800EA090() == 1 && arg0->position[1] <= sp2C[1]) {
+            *(f32*)&arg0->actorData[1] = *(f32*)&arg0->actorData[1] - 2000.0f;
+            *(f32*)&arg0->actorData[3] = 0.0f;
+            arg0->unk54 = 3.0f;
+            func_80101FDC(arg0, 9);
+            func_800CE88C(0, 0);
+        } else {
+            func_800FFA88(arg0->unk0);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800188_chpotogoldbits.s")
 
