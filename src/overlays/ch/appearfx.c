@@ -24,12 +24,14 @@ typedef struct {
 typedef struct {
     s16 unk0;
     s16 unk2;
-    u8 pad4[4];
+    u16 unk4;
+    s16 unk6;
     s16 unk8;
     s16 unkA;
-    u8 padC;
+    u8 unkC;
     u8 unkD;
-    u8 padE[6];
+    s16 unkE;
+    u8 pad10[4];
     u8 unk14[8];
     AppearFxEntry entries[1];
 } AppearFxMem;
@@ -63,7 +65,54 @@ s32 func_80800360_chappearfx(Actor *arg0, s32 arg1, f32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/func_808003A0_chappearfx.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} AppearFxModel;
+
+extern AppearFxModel D_80800970_chappearfx[];
+
+void *asset_load(s32);
+void func_800E2588(u32);
+void func_800E2594(u32, void *);
+void func_800E24D8(s32);
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_translateAngleDist(f32 *, f32, f32);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void func_800E2530(f32);
+void func_800E2720(void *, u8, s32, void *, f32 *, s32);
+void func_800E2A14(s32);
+
+void func_808003A0_chappearfx(Actor *arg0, s32 arg1)
+{
+    AppearFxMem *mem;
+    AppearFxEntry *e;
+    s32 i;
+    f32 scale;
+    f32 pos[3];
+    f32 sc[3];
+    void *model;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    e = mem->entries;
+    arg0->unk7C_12 = 1;
+    if (mem->unk0 != 0) {
+        model = asset_load(D_80800970_chappearfx[mem->unkE].unk0);
+        func_800E2588((mem->unk4 & 0x10) ? 0 : 1);
+        func_800E2594(arg1, model);
+        func_800E24D8(1);
+        for (i = 0; i < mem->unk0; i++, e++) {
+            scale = arg0->scale * e->unk10;
+            ml_vec3f_copy(pos, arg0->position);
+            ml_translateAngleDist(pos, e->unk6, mem->unk6);
+            pos[1] += e->unk8;
+            ml_vec3f_assign_value(sc, scale, scale, scale);
+            func_800E2530(e->unkC);
+            func_800E2720(arg1, 0, e->unk4, pos, sc, mem->unkC);
+        }
+        func_800E2A14(arg1);
+    }
+}
 
 s32 rand_iBounded(s32, s32);
 f32 rand_fBounded(f32, f32);
