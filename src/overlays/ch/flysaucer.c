@@ -19,6 +19,9 @@ void func_800BA22C(s32, s32);
 void func_80108B04(Actor*, u32);
 s32 func_80800080_chflysaucer(Actor*, s32*);
 void func_80800DAC_chflysaucer(Actor*, f32*, f32*, f32);
+void func_808009DC_chflysaucer(Actor*, s32);
+void func_808012A4_chflysaucer(Actor*, s32);
+void func_808021C0_chflysaucer(Actor*, void*, s32);
 void func_808039B8_chflysaucer(Unk80132ED0*, f32*, f32*, s32*, s32, f32);
 extern s32 D_808046C4_chflysaucer[];
 extern s32 D_808046DC_chflysaucer[];
@@ -253,7 +256,19 @@ void func_80802014_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802ED8_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803150_chflysaucer.s")
+void func_80803150_chflysaucer(Actor *arg0)
+{
+    void *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8080149C_chflysaucer(arg0);
+    func_80801534_chflysaucer(arg0);
+    if (!(arg0->unk64_19)) {
+        func_808009DC_chflysaucer(arg0, 0);
+    }
+    func_808012A4_chflysaucer(arg0, 0);
+    func_808021C0_chflysaucer(arg0, mem, 3);
+}
 
 void func_808031C8_chflysaucer(Actor *arg0)
 {
