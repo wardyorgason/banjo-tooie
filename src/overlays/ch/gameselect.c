@@ -1334,7 +1334,22 @@ void func_808046D0_chgameselect(s32 arg0, OptionState* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804750_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804878_chgameselect.s")
+void _glglobalsettings_entrypoint_6(s32, s32);
+void func_80804A38_chgameselect(Actor* arg0);
+
+void func_80804878_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg0->actorData[0]) {
+        func_80804A38_chgameselect(arg0);
+        if (arg2 == 0) {
+            _glglobalsettings_entrypoint_6(0, 0);
+        } else {
+            func_808049E8_chgameselect((OptionState*)arg1, arg2, func_80804948_chgameselect(arg2));
+        }
+    } else {
+        func_80802C7C_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+    }
+}
 
 void func_808048F8_chgameselect(Actor* arg0, s32* arg1)
 {
