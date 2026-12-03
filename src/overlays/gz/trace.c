@@ -201,7 +201,71 @@ s32 func_808004B0_gztrace(u32 **arg0, u32 **arg1, u32 *arg2, u32 **arg3, u32 *ra
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/trace/func_808005C4_gztrace.s")
+void func_808000E8_gztrace(char *dst, char *src, s32 pos, char sep, s32 width);
+s32 func_808004B0_gztrace(u32 **arg0, u32 **arg1, u32 *arg2, u32 **arg3, u32 *arg4);
+void func_8001D37C(const char *fmt, ...);
+GzTraceHdr *func_80081AA4(u32 addr);
+
+extern u8 overlay_syscalls[];
+extern u8 overlay_syscalls_end[];
+extern char B_80800AA8_gztrace[];
+extern char B_80800ABA_gztrace[];
+extern char B_80800ABD_gztrace[];
+extern char B_80800AC3_gztrace[];
+extern char B_80800ACD_gztrace[];
+extern char B_80800AD5_gztrace[];
+extern char B_80800AD6_gztrace[];
+
+void func_808005C4_gztrace(u32 *pc, u32 *sp, u32 *ra, s32 mode, s32 quiet) {
+    u32 func;
+    u32 call;
+    u32 f;
+    u32 c;
+    s32 i;
+    GzTraceHdr *hdr;
+
+    i = 0;
+    while (i < 16 && func_808004B0_gztrace(&sp, &pc, &func, (u32 **)&call, ra)) {
+        f = func;
+        c = call;
+        hdr = func_80081AA4(func ? func : call);
+        if (hdr != NULL) {
+            func_808003D0_gztrace(hdr);
+            func_808000E8_gztrace(B_80800AA8_gztrace, (char *)B_80800A70_gztrace.unk1C, 0xD, '~', 2);
+            if (mode == 0) {
+                if (f != 0 && ((s32)f < (s32)overlay_syscalls || (s32)overlay_syscalls_end < (s32)f)) {
+                    f -= B_80800A70_gztrace.unk20;
+                }
+                c -= B_80800A70_gztrace.unk20;
+            }
+        } else {
+            func_808000E8_gztrace(B_80800AA8_gztrace, "core", 0xD, '~', 2);
+        }
+        switch (mode) {
+            case 0:
+                func_80800068_gztrace(B_80800AA8_gztrace, " (********,********) ");
+                func_80800290_gztrace(sp[0], 4, B_80800ABA_gztrace);
+                func_80800290_gztrace(sp[1], 4, B_80800AC3_gztrace);
+                break;
+            case 1:
+                func_80800068_gztrace(B_80800AA8_gztrace, " SP: ********    PC: ");
+                func_80800290_gztrace((u32)sp, 4, B_80800ABD_gztrace);
+                break;
+        }
+        if (func != 0) {
+            func_80800290_gztrace(f, 4, B_80800ACD_gztrace);
+        } else {
+            func_80800068_gztrace(B_80800ACD_gztrace, " (*f)() ");
+        }
+        func_80800068_gztrace(B_80800AD5_gztrace, "-********");
+        func_80800290_gztrace(c, 4, B_80800AD6_gztrace);
+        B_80800AA8_gztrace[0x36] = 0;
+        if (!quiet) {
+            func_8001D37C("%s\n", B_80800AA8_gztrace);
+        }
+        i++;
+    }
+}
 
 void gztrace_entrypoint_0(void) {
 }
