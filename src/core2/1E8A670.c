@@ -21,7 +21,7 @@ typedef struct {
     u8 unkB;
     u8 unkC;
     u8 unkD;
-    u8 padE;
+    u8 padE[2];
 } Ds7Entry;
 
 u8 *func_800B2190(void *arg0);
@@ -67,7 +67,9 @@ s32 func_800B2344(s32 arg0) {
     return (u32)((Ds7Model *)arg0)->unk16 >> 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2354.s")
+f32 func_800B2354(s32 arg0) {
+    return (f32)(u32)((Ds7Model *)arg0)->unk14;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B237C.s")
 
