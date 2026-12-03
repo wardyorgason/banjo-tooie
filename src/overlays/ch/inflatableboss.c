@@ -8,6 +8,7 @@
 #include "gc/frontend.h"
 #include "su/expression.h"
 #include "su/baddiedialog.h"
+#include "ch/appearfx.h"
 
 /* Prototypes for the functions in this file. */
 s32 func_800BA2C4(void *);
@@ -15,6 +16,8 @@ void func_80800408_chinflatableboss(Actor *arg0);
 void func_80802910_chinflatableboss(Actor *arg0);
 void func_808024BC_chinflatableboss(Actor *arg0);
 void func_80802A9C_chinflatableboss(Actor *arg0);
+void func_80802A00_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2);
+void func_80801EA0_chinflatableboss(Actor *arg0);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -126,7 +129,23 @@ void func_80801D38_chinflatableboss(Actor *arg0)
     v->unk58 = D_80802D98_chinflatableboss[n];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801DE0_chinflatableboss.s")
+void func_80801DE0_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    Actor *v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = func_80108528(0x13E, (f32 *)(mem + 0x254), (s32)*(f32 *)(mem + 0x264), &arg0);
+    _chappearfx_entrypoint_1(v, 0x22, 0, 1.0f);
+    func_80108528(0x36E, (f32 *)(mem + 0x254), (s32)*(f32 *)(mem + 0x264), &arg0);
+    if (flag_getValue(0x6AC) == 0) {
+        flag_setValueTrue(0x6AC);
+        func_80802A00_chinflatableboss(arg0, 8, 0x30);
+    } else {
+        func_80802A9C_chinflatableboss(arg0);
+        func_80801EA0_chinflatableboss(arg0);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801EA0_chinflatableboss.s")
