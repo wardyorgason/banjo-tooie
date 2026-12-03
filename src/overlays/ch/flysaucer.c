@@ -1,6 +1,7 @@
 #include "common.h"
 #include "core2/1ED8C80.h"
 #include "core2/1E691A0.h"
+void func_801042D8(s16 *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 
@@ -79,7 +80,14 @@ void func_80801034_chflysaucer(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/chflysaucer_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801534_chflysaucer.s")
+void func_80801534_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (*(s16 *)(mem + 2) != 0) {
+        func_801042D8(mem + 2);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801568_chflysaucer.s")
 
