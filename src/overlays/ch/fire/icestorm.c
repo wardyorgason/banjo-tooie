@@ -18,7 +18,7 @@ void actor_mark_delete(Actor*);
 void _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
 void func_80800558_chfireicestorm(Actor*, s32);
 void func_80800608_chfireicestorm(Actor*);
-void func_808007EC_chfireicestorm(Actor*);
+Actor* func_808007EC_chfireicestorm(Actor*);
 void ml_vec3f_copy(f32[3], f32[3]);
 Actor* func_80108528(s32, f32[3], s32, Actor**);
 void func_80102FDC(Actor*, f32);
