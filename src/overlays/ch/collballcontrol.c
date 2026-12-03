@@ -91,7 +91,15 @@ s32 func_80800138_chcollballcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801038_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808010B8_chcollballcontrol.s")
+void func_808010B8_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    arg0->unk6C_0 = arg1;
+    if (arg1 == 2) {
+        arg0->unk64_24 = 1;
+    } else {
+        arg0->unk64_24 = 0;
+    }
+}
 
 s32 func_808010F8_chcollballcontrol(Actor *arg0)
 {
