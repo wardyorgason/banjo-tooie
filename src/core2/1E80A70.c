@@ -71,7 +71,32 @@ void func_800A718C(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A72A4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A7380.s")
+void func_800EA0A8(s32);
+void func_800A8F68(void);
+void func_800C2AB8(void);
+void func_800FB968(void);
+void func_8001A2B0(void);
+void func_800D6C64(void);
+void func_800D58CC(void);
+void func_8008B768(void);
+void func_80081724(void);
+void func_800A71E0(void);
+
+void func_800A7380(s32 arg0)
+{
+    func_800EA0A8(arg0);
+    func_800A8F68();
+    func_800C2AB8();
+    func_800FB968();
+    func_8001A2B0();
+    func_800D6C64();
+    func_800D58CC();
+    func_8008B768();
+    func_80081724();
+    if (arg0 != 0) {
+        func_800A71E0();
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A73F4.s")
 
@@ -678,4 +703,11 @@ void func_800A8CCC(s32 arg0, s32 arg1)
     func_800A8B24(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A8D00.s")
+void func_800A8D00(s32 arg0, s32 arg1)
+{
+    if ((arg0 != ((D_80127670_s *)&D_80127670)->unkC * 2) || (arg1 != ((D_80127670_s *)&D_80127670)->unk10 * 2)) {
+        ((D_80127670_s *)&D_80127670)->unkC = arg0 / 2;
+        ((D_80127670_s *)&D_80127670)->unk10 = arg1 / 2;
+        func_800A85A8();
+    }
+}
