@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ba/playerstate.h"
+#include "core2/1EC8070.h"
 
 s32 ncbadolly_entrypoint_0() 
 {
@@ -7,7 +8,7 @@ s32 ncbadolly_entrypoint_0()
 }
 
 typedef struct {
-    u8 pad0[0xC];
+    f32 unk0[3];
     f32 unkC[3];
     f32 unk18;
     f32 unk1C;
@@ -31,6 +32,12 @@ void func_80111B8C(PlayerState*, f32, f32);
 void _cadbfunc_entrypoint_18(f32*);
 void _cadbfunc_entrypoint_20(f32*);
 void func_80112570(PlayerState*, f32*, f32);
+void func_80112524(PlayerState*, f32*);
+void func_801107F0(PlayerState*, f32*);
+void func_80111AE0(PlayerState*, f32*);
+void func_80110A68(PlayerState*, f32*, f32*);
+void func_80110790(PlayerState*, f32*);
+void func_8011329C(PlayerState*);
 
 void ncbadolly_entrypoint_1(PlayerState* arg0) {
     DOLLY(arg0)->unk21 = 1;
@@ -40,7 +47,52 @@ void ncbadolly_entrypoint_1(PlayerState* arg0) {
 void ncbadolly_entrypoint_2(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/dolly/ncbadolly_entrypoint_3.s")
+#else
+// NONMATCHING: running-minimum f32 kept in $f12 instead of $f2
+void ncbadolly_entrypoint_3(PlayerState* arg0) {
+    f32 sp64[3];
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp30[4];
+    f32 sp2C;
+    f32 f2;
+
+    if (DOLLY(arg0)->unk21) {
+        return;
+    }
+    func_80112524(arg0, sp64);
+    func_801107F0(arg0, sp58);
+    ml_getdiff_vec3f(sp30, sp58, sp64);
+    sp30[1] = 0.0f;
+    f2 = ml_vec2f_magnitude(sp30);
+    if (f2 < DOLLY(arg0)->unk1C) {
+        f2 = DOLLY(arg0)->unk1C;
+    }
+    if (DOLLY(arg0)->unk18 < f2) {
+        f2 = DOLLY(arg0)->unk18;
+    }
+    sp2C = f2;
+    ml_getdiff_vec3f(sp40, (f32*)DOLLY(arg0), sp64);
+    sp40[1] = 0.0f;
+    f2 = ml_vec2f_magnitude(sp40);
+    if (f2 < sp2C) {
+        sp2C = f2;
+    }
+    func_800EFA98(sp30, sp40, sp2C);
+    ml_vec3f_add(sp30, sp64);
+    sp30[1] = DOLLY(arg0)->unk0[1];
+    func_80111AE0(arg0, sp30);
+    if (DOLLY(arg0)->unk20) {
+        func_8011329C(arg0);
+    }
+    func_80112524(arg0, sp64);
+    func_80110A68(arg0, sp4C, sp64);
+    func_80110790(arg0, sp4C);
+}
+#endif
 
 void ncbadolly_entrypoint_4(PlayerState* arg0, s32 arg1) {
     f32 sp2C;
