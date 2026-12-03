@@ -83,7 +83,24 @@ s32 func_80800728_chflysaucer(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800F98_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800FF0_chflysaucer.s")
+#else
+// NONMATCHING: bnel vs bne, result in v1 not v0, stack adjust placement
+s32 func_80800FF0_chflysaucer(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 ret;
+    u8 v = mem[0x24];
+
+    if (v == 1 || v == 2 || v == 3) {
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 void func_80801034_chflysaucer(f32 *arg0)
 {
