@@ -153,7 +153,22 @@ void func_8080167C_chchuffy(s32* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801B8C_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801C78_chchuffy.s")
+void func_80801C78_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (mem[0] != 0) {
+        func_800C2FDC(mem[0]);
+        mem[0] = 0;
+    }
+    if (mem[1] != 0) {
+        func_800C2FDC(mem[1]);
+        mem[1] = 0;
+    }
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _sumumbofx_entrypoint_1(arg0, 1);
+    }
+}
 
 void func_80801CF8_chchuffy(Actor* arg0, s32 arg1)
 {
