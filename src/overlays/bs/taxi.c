@@ -121,7 +121,26 @@ void func_80800420_bstaxi(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_808004A8_bstaxi.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_80800524_bstaxi.s")
+#else
+// NONMATCHING: vector/angle/dist stack slots placed differently (same instructions otherwise)
+void func_80800524_bstaxi(PlayerState* self)
+{
+    f32 sp20[3];
+    f32 dist;
+    f32 angle;
+
+    dist = bastick_distance(self);
+    if (dist == 0.0f) {
+        _bamovehover_entrypoint_4(self, 0);
+    } else {
+        angle = bastick_getAngleRelativeToBanjo(self);
+        ml_vec3f_getVecFromYaw(sp20, angle, ml_map_f(dist, 0.0f, 1.0f, 0.0f, 400.0f));
+        _bamovehover_entrypoint_4(self, sp20);
+    }
+}
+#endif
 
 void func_808005B8_bstaxi(PlayerState* self)
 {
