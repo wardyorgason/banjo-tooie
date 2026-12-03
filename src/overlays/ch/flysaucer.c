@@ -146,7 +146,21 @@ void func_8080149C_chflysaucer(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/chflysaucer_entrypoint_0.s")
+void chflysaucer_entrypoint_0(Unk80132ED0 *arg0, f32 arg1)
+{
+    Actor *actor;
+    void *mem;
+    AnimCtrl *anim;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (*(s16 *)mem != 0) {
+        anim = func_80104200(*(s16 *)mem);
+        if (anctrl_getIndex(anim) == 0x486) {
+            func_8008B10C(anim, arg1);
+        }
+    }
+}
 
 void func_80801534_chflysaucer(Actor *arg0)
 {
