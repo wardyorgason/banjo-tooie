@@ -1169,7 +1169,28 @@ void func_808031D0_bsfirstp(PlayerState* arg0)
     func_80807C8C_bsfirstp(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803204_bsfirstp.s")
+void func_80803204_bsfirstp(PlayerState* self)
+{
+    s32 v;
+
+    func_80807D48_bsfirstp(self);
+    func_80808E78_bsfirstp(self);
+    func_8080633C_bsfirstp(self, 1.0f);
+    v = *(s32*)((u8*)self + 0x15C);
+    switch (v) {
+    case 0:
+        if (anctrl_isAt(func_8008D04C(self), 0.6f)) {
+            func_80803124_bsfirstp(self, 0);
+            *(s32*)((u8*)self + 0x15C) = 1;
+        }
+        break;
+    case 1:
+        if (func_80800228_bsfirstp(self)) {
+            bs_setState(self, 0xCA);
+        }
+        break;
+    }
+}
 
 s32 bsfirstp_entrypoint_8(s32 arg0)
 {
