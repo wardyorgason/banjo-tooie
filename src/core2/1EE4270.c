@@ -11,8 +11,37 @@ f32 func_80103F38(Actor*, f32*);
 s32 func_800CC338(f32*, s32, s32);
 s32 func_8010B800(Actor*, f32*, s32, s32);
 s32 func_8010C2D8(Actor*, f32*, f32, Actor*);
+s32 func_8010A980(Actor*, f32*, s32, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
+#else
+// NONMATCHING: tail only: beqzl+lw s0 in delay slot instead of beqz+nop, and move v1,zero placed after lw ra
+s32 func_8010A980(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 tmp2C;
+    s32 tmp28;
+    s32 ret;
+
+    tmp2C = func_8010A698(arg0);
+    func_8010A624(arg0);
+    sp3C[0] = arg1[0];
+    sp3C[1] = arg1[1] + 4.0f;
+    sp3C[2] = arg1[2];
+    sp30[0] = arg0->position[0];
+    sp30[1] = arg0->position[1] + 4.0f;
+    sp30[2] = arg0->position[2];
+    tmp28 = func_800C6A7C(sp3C, sp30, D_80136F30, arg0->unk14);
+    ml_vec3f_copy(D_80136F20, sp30);
+    func_8010A654(arg0, tmp2C);
+    ret = 0;
+    if (tmp28 != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_8010AA54(f32* arg0) {
     ml_vec3f_copy(arg0, D_80136F30);
