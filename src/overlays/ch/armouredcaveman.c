@@ -1,5 +1,7 @@
 #include "common.h"
 #include "core2/1E93440.h"
+#include "core1/1E2F380.h"
+#include "core2/1EBAA10.h"
 #include "core2/1E9A960.h"
 #include "core2/1EA9160.h"
 #include "core2/1EB3750.h"
@@ -13,6 +15,8 @@
 #include "su/baddiedialog.h"
 
 extern ActorData D_80800B20_charmouredcaveman;
+extern u32 D_80800C08_charmouredcaveman;
+extern u32 D_80800C14_charmouredcaveman;
 extern u32 D_80800C20_charmouredcaveman;
 
 void func_8080092C_charmouredcaveman(Actor* arg0);
@@ -32,7 +36,15 @@ ActorData* charmouredcaveman_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_8080072C_charmouredcaveman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_808008B0_charmouredcaveman.s")
+void func_808008B0_charmouredcaveman(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800C08_charmouredcaveman, 0.3f);
+    if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800C14_charmouredcaveman, 0.5f) != 0)
+    {
+        func_80018820(0, 1.0f, 0.4f);
+        func_800E15CC(0, 20.0f, 0.85f);
+    }
+}
 
 void func_8080092C_charmouredcaveman(Actor* arg0)
 {
