@@ -135,7 +135,41 @@ PoolElem *func_800B3C40(Pool **arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3CDC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3EDC.s")
+void func_800B3EDC(Pool **arg0, s32 arg1)
+{
+    Pool *p;
+    PoolElem *e;
+    PoolElem *prev;
+    s32 idx;
+    s32 len;
+    s32 shrink;
+    s32 total;
+
+    p = *arg0;
+    idx = 0;
+    prev = NULL;
+    e = (PoolElem *)&p->head;
+    if (p->head != 0) {
+        do {
+            prev = e;
+            idx = e->next;
+            e = func_800B39D0(p, e->next);
+        } while (e->next != 0);
+    }
+    len = e->len;
+    if (len + idx == p->count && len >= arg1) {
+        shrink = (arg1 > 0) ? arg1 : len;
+        total = p->count - shrink;
+        if (arg1 == 0 || arg1 == len) {
+            prev->next = 0;
+        } else {
+            e->len = len - arg1;
+        }
+        p = heap_realloc(p, p->size * total + 4);
+        p->count = total;
+        *arg0 = p;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3FD0.s")
 
