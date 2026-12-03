@@ -30,7 +30,40 @@ void func_80800168_chboxingglove(Actor* arg0)
     func_80800630_chboxingglove(arg0);
 }
 
+#include "core2/1EB2840.h"
+#include "core2/1ECA640.h"
+#include "su/baddieaudioloop.h"
+
+extern u32 D_80800798_chboxingglove;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boxingglove/func_808001CC_chboxingglove.s")
+#else
+// NONMATCHING: original has an extra branch-likely `if (active)` epilogue jump after the switch
+void func_808001CC_chboxingglove(Actor* arg0)
+{
+    s32 active = 0;
+
+    switch (arg0->unk70_10) {
+    case 2:
+        timer_reachedZero_dupe(&arg0->unk58);
+        arg0->position[1] = *(f32*)((u8*)arg0 + 0x28) - ml_map_f(arg0->unk58, 0.0f, 1.5f, 0.0f, 70.0f);
+        active = 1;
+        break;
+    case 4:
+        timer_reachedZero_dupe(&arg0->unk58);
+        arg0->position[1] = *(f32*)((u8*)arg0 + 0x28) - ml_map_f(arg0->unk58, 0.0f, 1.5f, 70.0f, 0.0f);
+        active = 1;
+        break;
+    }
+    if (active == 0) {
+        if (arg0->unk5F == 0) {
+            return;
+        }
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, active, &D_80800798_chboxingglove);
+}
+#endif
 
 void func_808002AC_chboxingglove(Actor* arg0)
 {
