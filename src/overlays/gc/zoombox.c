@@ -258,7 +258,19 @@ void func_808004D0_gczoombox(ZoomboxStruct* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808005F0_gczoombox.s")
+#else
+// NONMATCHING: same compares/constants/order; scratch registers differ (v1/a1 vs v0) and
+// the last two branches come out branch-likely (bnezl) instead of bnez+nop
+s32 func_808005F0_gczoombox(u8 arg0, u8 arg1)
+{
+    if (arg1 == 0) {
+        return arg0 == 0x2E || arg0 == 0x21 || arg0 == 0x2C || arg0 == 0x2D || arg0 == 0x3F;
+    }
+    return arg0 == 1 || arg0 == 0x34 || arg0 == 0x40 || arg0 == 0x42;
+}
+#endif
 
 void gczoombox_entrypoint_1(char* arg0)
 {
