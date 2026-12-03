@@ -11,7 +11,7 @@
 
 s32 _chstarspinnerctrl_entrypoint_3(Actor *, f32 *);
 s32 _chstarspinnerctrl_entrypoint_4(Actor *, void *, s32);
-void *func_80800660_chstarspinnerstar(Actor *);
+void func_80800660_chstarspinnerstar(Actor *);
 s32 func_80800454_chstarspinnerstar(Actor *, f32);
 
 extern ActorData D_808006B0_chstarspinnerstar;
@@ -32,4 +32,13 @@ ActorData* chstarspinnerstar_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/star/func_808005F8_chstarspinnerstar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/star/func_80800660_chstarspinnerstar.s")
+#else
+// NONMATCHING: same instructions; IDO puts B_ in a0 for the second address (mine v0) and schedules sw ra later
+void func_80800660_chstarspinnerstar(Actor *arg0)
+{
+    ml_vec3f_copy(B_80800710_chstarspinnerstar, arg0->position);
+    B_80800710_chstarspinnerstar[1] = B_80800710_chstarspinnerstar[1];
+}
+#endif
