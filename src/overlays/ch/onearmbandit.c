@@ -58,7 +58,18 @@ void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808006F8_chonearmbandit.s")
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} OnearmbanditActor;
+
+void func_808006F8_chonearmbandit(Actor* arg0, s32 arg1) {
+    if (!((OnearmbanditActor*)arg0)->unk78_2 && arg0->unk70_10 != 7) {
+        func_80800680_chonearmbandit(arg0, 7);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800740_chonearmbandit.s")
 
