@@ -87,6 +87,13 @@ extern void _gcdialogcamera_entrypoint_5(f32*);
 extern void _gcdialogcamera_entrypoint_8(void);
 extern f32 D_80802AA0_chboilerboss[];
 extern f32 D_80802EA4_chboilerboss;
+extern void _chexploder_entrypoint_12(Actor*, s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 func_800D395C();
+extern void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
+extern void flag_setValueFalse(GameFlag);
+extern s32 D_80802F60_chboilerboss;
+extern s32 D_80802EF8_chboilerboss;
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -335,7 +342,23 @@ void func_8080221C_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808022BC_chboilerboss.s")
+void func_808022BC_chboilerboss(Actor* arg0)
+{
+    Unk80132ED0* a;
+    Unk80132ED0* b;
+
+    a = func_80106790(func_80101080());
+    b = func_80106790(func_80101080());
+    _chexploder_entrypoint_12(b, 0x4B);
+    func_808027E4_chboilerboss(arg0, 8, 0x30, (s32)a->unk0);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802F60_chboilerboss);
+    func_800BABB8(0, arg0->position, arg0->position, arg0->scale, (s32*)&D_80802EF8_chboilerboss);
+    if (func_800D395C() == 0) {
+        collectable_spawnItem(0xB, 1, arg0->position, 1, 0);
+    }
+    flag_setValueTrue(0x86);
+    flag_setValueFalse(0x670);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_8080238C_chboilerboss.s")
