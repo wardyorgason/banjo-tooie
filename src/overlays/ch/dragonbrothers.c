@@ -291,7 +291,19 @@ s32 func_80802534_chdragonbrothers(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802574_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808034DC_chdragonbrothers.s")
+void func_808034DC_chdragonbrothers(Actor* arg0, void* arg1)
+{
+    if (arg0->unk64_20) {
+        func_800DF744(3, 1);
+        func_800DF744(4, 1);
+        func_800DF744(5, 1);
+    } else {
+        func_800DF744(3, 0);
+        func_800DF744(4, 0);
+        func_800DF744(5, 0);
+    }
+    func_80101870(arg0, arg1);
+}
 
 extern ActorData D_808056A8_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_0()
