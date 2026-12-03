@@ -3,6 +3,8 @@
 s32 _gleeprom_entrypoint_0();
 s32 _glreflight_entrypoint_0();
 void flag_setValueTrue(s32);
+void flag_setValue(s32, s32);
+extern s32 D_80079D70[];
 OSMesgQueue *func_80016928(void);
 void func_80016934(s32 arg0);
 void cic_send_challenge(u8 *, OSMesgQueue *);
@@ -81,4 +83,23 @@ void gldbDll_entrypoint_1(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/dbDll/gldbDll_entrypoint_2.s")
+void gldbDll_entrypoint_2(void) {
+    u32 e;
+    u32 v;
+    s32 i;
+
+    e = _gleeprom_entrypoint_0();
+    v = D_80079D70[0x1EC / 4] | _glreflight_entrypoint_0() | e;
+    for (i = 0; i < 8; i++) {
+        flag_setValue(i + 0x648, (v & (1 << i)) >> i);
+    }
+    for (i = 8; i < 16; i++) {
+        flag_setValue(i + 0x658, (v & (1 << i)) >> i);
+    }
+    for (i = 16; i < 24; i++) {
+        flag_setValue(i + 0x670, (v & (1 << i)) >> i);
+    }
+    for (i = 24; i < 32; i++) {
+        flag_setValue(i + 0x680, (v & (1 << i)) >> i);
+    }
+}
