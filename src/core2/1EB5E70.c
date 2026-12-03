@@ -111,7 +111,37 @@ void func_800DC61C(s32 arg0, s32 arg1) {
 }
 void func_800DC628(s32 arg0, s32 arg1) {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC634.s")
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+} Struct_800DC634;
+
+extern f32 D_8012CEA8;
+extern f32 D_8012CEAC;
+
+void func_800DC634(GfxCtx_800DCF48 *arg0, Struct_800DC634 *arg1) {
+    f32 sp28[4];
+
+    if (arg1->unk8) {
+        func_800193C4(sp28, &arg1->unkC);
+        mlMtx_push_translation(sp28[0], sp28[1], sp28[2]);
+        mlMtxRotYaw(D_8012CEAC);
+        if (!arg1->unkA) {
+            mlMtxRotPitch(D_8012CEA8);
+        }
+        mlMtxScale(D_8012C948);
+        mlMtxTranslate(-arg1->unkC, -arg1->unk10, -arg1->unk14);
+        mlMtxApply(arg0->mtx);
+        gSPMatrix(arg0->gfx++, arg0->mtx++, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk8));
+        mlMtxPop();
+        gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC740.s")
 
@@ -151,7 +181,17 @@ void func_800DCF48(GfxCtx_800DCF48 *arg0, Struct_800DCF48 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD024.s")
+#else
+// NONMATCHING: only the osVirtualToPhysical result spill slot differs (24(sp) vs 28(sp))
+void func_800DD024(Gfx **gfx, Struct_800DD024 *arg1) {
+    s32 pad[2];
+    void *dl = &D_8012C960->dl[arg1->unk8];
+
+    gSPDisplayList((*gfx)++, osVirtualToPhysical(dl));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD07C.s")
 
