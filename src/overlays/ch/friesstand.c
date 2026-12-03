@@ -105,7 +105,32 @@ void func_808009A4_chfriesstand(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808009F0_chfriesstand.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_80800AEC_chfriesstand.s")
+#else
+// NONMATCHING: frame 8 bytes too small; the two f32[3] locals sit 8 bytes lower on the stack
+void func_80800AEC_chfriesstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (arg0->unk3C == 0) {
+        return;
+    }
+    if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80800E50_chfriesstand, 5) != 2) {
+        return;
+    }
+    func_8010D254(sp28);
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_translateAngleDist(sp34, arg0->rotation[1], 255.0f);
+    if (ml_vec3f_distance(sp28, sp34) < 50.0f) {
+        func_80090708(0);
+        func_8008F8B0();
+        func_8008F904(func_8010D5DC, (s32)arg0->unk0);
+        func_8008F990((s32)sp34, 170.0f);
+    }
+}
+#endif
 
 void func_80800BB0_chfriesstand(Actor* arg0)
 {

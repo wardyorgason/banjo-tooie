@@ -18,6 +18,7 @@
 #include "core2/1EC3810.h"
 #include "core2/1EE27C0.h"
 #include "ch/doormake.h"
+#include "core2/1EE5DF0.h"
 
 void func_80800970_chfriesstand(Actor* arg0);
 
