@@ -27,6 +27,10 @@ s32 susplinet_entrypoint_3(SplineT *arg0);
 void func_80800D3C_susplinet(SplineT *arg0, f32 arg1);
 u32 func_808011B8_susplinet(s32 arg0, s32 arg1);
 u32 susplinet_entrypoint_18(s32 arg0, s32 arg1, s32 arg2);
+f32 func_808007D0_susplinet(SplineT *arg0, f32 arg1, s16 *arg2, f32 *arg3);
+void _mlspline_entrypoint_4(f32, s32, f32 *, f32 *);
+void _mlspline_entrypoint_8(f32, s32, f32 *, f32 *);
+void _mlspline_entrypoint_9(f32, s32, f32 *, f32 *);
 
 void susplinet_entrypoint_0(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 *p = (s16 *)((u8 *)arg0 + arg0->unk32);
