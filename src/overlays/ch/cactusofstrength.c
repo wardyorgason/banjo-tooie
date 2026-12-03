@@ -1,4 +1,10 @@
 #include "common.h"
+#include "core2/1EA9160.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EA78C0.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDFED0.h"
 
 extern ActorData D_80800D00_chcactusofstrength;
 ActorData* chcactusofstrength_entrypoint_0()
@@ -26,15 +32,46 @@ void func_80800108_chcactusofstrength(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800200_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808003EC_chcactusofstrength.s")
+void func_808003EC_chcactusofstrength(Actor *arg0)
+{
+    *(s32 *)&arg0->unk50 = 0;
+    ((f32 *)arg0->actorData)[4] = arg0->position[1];
+    ((f32 *)arg0->actorData)[5] = 1200.0f;
+    if (collectable_isSpawned(0x1E, 1)) {
+        actor_mark_delete(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800440_chcactusofstrength.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808004F8_chcactusofstrength.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808006BC_chcactusofstrength.s")
+void func_808006BC_chcactusofstrength(Actor *arg0)
+{
+    if (((s32 *)arg0)[0x50 / 4] == 0) {
+        return;
+    }
+    if (func_800CEAD0(0) == 0) {
+        return;
+    }
+    if (func_800CEAA8(0)) {
+        func_800CE88C(0, 0);
+    }
+    func_80101FDC(arg0, 3);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800718_chcactusofstrength.s")
+void _mlwave_entrypoint_0(void *, f32, f32);
+
+void func_80800718_chcactusofstrength(Actor *arg0)
+{
+    Actor *a;
+
+    a = func_80106790(arg0->unk3C);
+    func_80101FDC(a, 2);
+    func_80103110(a, 1);
+    a->unk58 = 2.5f;
+    _mlwave_entrypoint_0(func_80100074(a, 1, 0x1C), 100.0f, 80.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800780_chcactusofstrength.s")
 
