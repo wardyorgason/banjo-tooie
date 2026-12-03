@@ -81,7 +81,23 @@ void chdoor_entrypoint_0(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_8080032C_chdoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_8080050C_chdoor.s")
+void func_8080050C_chdoor(Actor* arg0)
+{
+    s32 active;
+    ChDoorMem* mem;
+
+    active = 0;
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk70_10 == 3 || arg0->unk70_10 == 6) {
+        active = 1;
+    }
+    if (mem->unk2E != 0 && (active || (!active && arg0->unk5F))) {
+        func_800C4B7C(mem->unk2E);
+        func_800C4B70(mem->unk30);
+        func_800C4B64(mem->unk32 * 0.00390625f);
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, active, &D_808015B0_chdoor);
+    }
+}
 
 void func_808005E4_chdoor(Actor* arg0, s32 arg1)
 {
@@ -133,11 +149,140 @@ void func_8080069C_chdoor(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800B14_chdoor.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800FC0_chdoor.s")
+#else
+// NONMATCHING: spill of entry at sp+0x18 instead of sp+0x1C (an extra local fixes it but grows the frame by 8)
+typedef struct {
+    u8 pad0[0x1E];
+    u16 unk1E;
+    u8 unk20;
+    u8 unk21;
+    u16 unk22_15 : 1;
+    u16 unk22_0 : 15;
+} ChDoorCutEntry;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/chdoor_entrypoint_1.s")
+void func_80800FC0_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorCutEntry* entry;
+    ChDoorMem* mem;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80801330_chdoor.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (((ChDoorCutEntry*)((u8*)mem + arg1 * 8))->unk22_15) {
+        entry = (ChDoorCutEntry*)((u8*)mem + arg1 * 8);
+        if ((mem->unk0 & 0x80) && entry->unk22_0 != 0) {
+            entry = (ChDoorCutEntry*)((u8*)mem + arg1 * 8);
+            if (func_800DA9E4(entry->unk22_0, 1) == 0) {
+                _capod_entrypoint_13(arg0->unk0, 0, entry->unk21, entry->unk1E);
+            }
+        } else {
+            _capod_entrypoint_13(arg0->unk0, 0, entry->unk21, entry->unk1E);
+        }
+    }
+}
+#endif
+
+typedef struct {
+    u32 unk0;
+    u32 unk4;
+    u32 unk8_26 : 6;
+    u32 unk8_25 : 1;
+    u32 unk8_0 : 25;
+} ChDoorBits;
+
+s32 chdoor_entrypoint_1(Actor* arg0, s32 arg1, s32 arg2)
+{
+    ChDoorMem* mem;
+    s32 a;
+    s32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 7:
+        if (arg2 != 0 && 0.0f == mem->unkA * 0.00390625f) {
+            _chdoormake_entrypoint_5(arg0, arg2);
+        }
+        switch (arg0->unk70_10) {
+        case 6:
+            ((ChDoorBits*)mem)->unk8_25 = 1;
+            break;
+        case 1:
+            func_80800754_chdoor(arg0);
+            break;
+        }
+        break;
+    case 8:
+        if (!(mem->unk0 & 2)) {
+            return 0;
+        }
+        switch (arg0->unk70_10) {
+        case 3:
+            ((ChDoorBits*)mem)->unk8_25 = 1;
+            break;
+        case 4:
+            func_808008A0_chdoor(arg0);
+            break;
+        }
+        break;
+    case 0x49:
+        a = mem->unk20;
+        b = mem->unk28;
+        if (a != -1 && _glcutDll_entrypoint_19(a)) {
+            func_80800754_chdoor(arg0);
+            return 1;
+        }
+        if (b != -1 && _glcutDll_entrypoint_19(b)) {
+            func_808008A0_chdoor(arg0);
+            return 1;
+        }
+        return 0;
+    case 0x6F:
+        if (!(mem->unk0 & 0x200)) {
+            return 0;
+        }
+        return func_808013C0_chdoor(arg0, arg2);
+    case 0xE:
+        if (!(mem->unk0 & 0x4000)) {
+            return 2;
+        }
+        if (arg2 == mem->unk21) {
+            if (_capod_entrypoint_17(mem->unk24 * 0.00390625f)) {
+                func_80800B14_chdoor(arg0, 3);
+                return 3;
+            }
+        } else if (arg2 == mem->unk29) {
+            if (_capod_entrypoint_17(mem->unk2C * 0.00390625f)) {
+                func_80800B14_chdoor(arg0, 6);
+            }
+        }
+        return 3;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+extern void flag_setValue(s32, s32);
+
+void func_80801330_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorMem* mem;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem->unk4 == -1) {
+        return;
+    }
+    if (mem->unk0 & 0x20) {
+        return;
+    }
+    val = arg1 ? 1 : 0;
+    if (mem->unk0 & 0x10) {
+        flag_setValue(mem->unk4, val ? 0 : 1);
+    } else {
+        flag_setValue(mem->unk4, val);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808013C0_chdoor.s")
