@@ -23,7 +23,24 @@ typedef struct {
     /* 0x24 */ s32 unk24;
 } MyElement;
 
-extern void func_801048E4(MyElement*, void*);
+/* Prototypes for this file's functions and their callees. */
+extern void ml_vec3s_clear(s16*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_translateAngleDist(f32*, f32, f32);
+extern f32 ml_max_f(f32, f32);
+extern void func_800AAAE0(void*);
+extern void func_800F1988(f32*, f32*, f32*);
+extern s32 func_800F1B78(f32*, f32*, f32, f32);
+extern s32 func_800BEF00(f32*, f32*, s32*, u32);
+extern void _subaddiefade_entrypoint_11(Actor*, s32*);
+extern void _subaddiefade_entrypoint_12(Actor*, s32, s32, s32);
+extern void func_801049B4(MyElement*, f32*, s32*);
+extern void func_801045AC(Actor*, f32*, f32*, s32);
+extern void func_8010486C(MyElement*, f32*);
+extern void func_801048E4(MyElement*, f32*);
+extern void func_80104D80(s32*, s32);
+extern void func_80104958(Actor*);
+extern void func_80104E78(Actor*);
 
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
@@ -100,7 +117,13 @@ f32 func_8010473C(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_8010486C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801048E4.s")
+void func_801048E4(MyElement* arg0, f32* arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        arg1[i] = ((s8*)arg0)[i] * 0.007874014787f;
+    }
+}
 
 typedef struct {
     s32 unk0;
