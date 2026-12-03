@@ -1,6 +1,99 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_80800000_idbounce.s")
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+} IdBounceState;
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+} IdBounceRec;
+
+typedef struct {
+    u8 unk0;
+    u8 pad1[3];
+    f32 unk4[3];
+    u8 pad10[0xC];
+    f32 unk1C;
+    f32 unk20;
+    f32 *unk24;
+    f32 *unk28;
+    f32 *unk2C;
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
+    f32 unk44;
+    f32 unk48;
+    f32 unk4C;
+    f32 unk50;
+    f32 unk54[3];
+    f32 unk60;
+} IdBounce;
+
+extern s32 D_80800E50_idbounce[];
+extern u8 D_8013546C[];
+
+extern s32 activePlayer_getTransformation(void);
+extern u32 character_getActiveIndex(void);
+extern s32 character_isStable(s32);
+extern s32 func_800F55FC(s32);
+extern void func_800F83E4(s32, f32);
+extern void func_800F5D70(s32, f32 *);
+extern void character_getCoords(s32, f32 *);
+extern void ml_vec3f_subtract(f32 *, f32 *);
+extern void ml_vec3f_apply_scale(f32 *, f32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern void *heap_alloc(s32);
+extern void heap_free(void *);
+extern f32 time_getDelta(void);
+extern f32 sqrtf(f32);
+extern s32 func_80106314(void);
+extern Actor *func_80106790(Unk80132ED0 *);
+extern s32 map_getCurrent(void);
+extern s16 _glidmake_entrypoint_3(s32, s32);
+extern void _glid_entrypoint_0(s32, s32, void *, void *);
+extern void _glid_entrypoint_1(s32, s32, void *, void *);
+extern void _idbounce_entrypoint_0();
+extern void _idbounce_entrypoint_1();
+extern void _idbounce_entrypoint_2();
+
+f32 func_80800000_idbounce(void);
+s32 func_80800874_idbounce(s32);
+s32 func_808008B4_idbounce(void);
+void idbounce_entrypoint_0(s32, s16 *, s16 *, s32, s32, s32);
+void idbounce_entrypoint_1(s32, s16 *, s16 *, s32, s32, s32);
+void idbounce_entrypoint_3(IdBounce *);
+void idbounce_entrypoint_4(IdBounce *, s32, s32, s32, s32);
+void idbounce_entrypoint_5(IdBounce *, s32, s32);
+void idbounce_entrypoint_6(void);
+void idbounce_entrypoint_7(void);
+
+f32 func_80800000_idbounce(void)
+{
+    s32 t;
+
+    t = activePlayer_getTransformation();
+    switch (t) {
+    case 0x11:
+        return 0.1f;
+    case 0xA:
+        return 0.7f;
+    case 0xB:
+        return 0.4f;
+    }
+    return 1.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_0.s")
 
