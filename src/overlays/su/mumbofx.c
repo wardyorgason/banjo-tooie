@@ -1,13 +1,14 @@
 #include "common.h"
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x4];
+    /* 0x00 */ s32 unk0;
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
-    /* 0x18 */ u8 pad18[0x10];
+    /* 0x18 */ u8 pad18[0x4];
+    /* 0x1C */ Vec3f unk1C;
     /* 0x28 */ Vec3f unk28;
     /* 0x34 */ f32 unk34;
     /* 0x38 */ f32 unk38;
@@ -27,9 +28,25 @@ typedef struct {
 void func_800C8CB8(s32, f32 *);
 void func_800C8B84(s32);
 void ml_vec3i_copy(s32 *, s32 *);
+void ml_vec3f_copy(f32 *, f32 *);
 void sumumbofx_entrypoint_20(Sumumbofx *, f32);
+void func_800F3214(f32 *, f32 *, f32 *, f32);
+void func_800C8E84(s32, u32 *);
+u32 *func_80100074(Actor *, u32, u32);
+void *actor_getAdditionalMem(Actor *, u32);
+s32 func_800C8A98(void);
+void func_800C8D4C(s32, f32 *);
+extern Vec3f D_808014DC_sumumbofx;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_0.s")
+void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
+    Sumumbofx *mem;
+    func_80100074(arg0, arg1, arg2 * 0x2C + 0x64);
+    mem = actor_getAdditionalMem(arg0, arg1);
+    mem->unk0 = arg3;
+    mem->unk58 = arg2;
+    ml_vec3f_copy(mem->unk1C.f, arg0->position);
+    mem->unk63 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_1.s")
 
@@ -61,11 +78,6 @@ void sumumbofx_entrypoint_11(Sumumbofx *arg0, f32 *arg1) {
     func_800C8CB8(arg0->unk5E, arg1);
 }
 
-void func_800F3214(f32 *, f32 *, f32 *, f32);
-void func_800C8E84(s32, u32 *);
-void ml_vec3f_copy(f32 *, f32 *);
-extern Vec3f D_808014DC_sumumbofx;
-
 void func_80800F8C_sumumbofx(Sumumbofx *arg0) {
     Vec3f sp24;
     Vec3f sp18;
@@ -73,9 +85,6 @@ void func_80800F8C_sumumbofx(Sumumbofx *arg0) {
     func_800F3214(sp24.f, sp18.f, arg0->unk3C, arg0->unk4);
     func_800C8E84(arg0->unk5E, (u32 *)sp24.f);
 }
-
-s32 func_800C8A98(void);
-void func_800C8D4C(s32, f32 *);
 
 void sumumbofx_entrypoint_12(Sumumbofx *arg0, f32 *arg1, f32 *arg2, s32 *arg3) {
     ml_vec3i_copy(arg0->unk3C, arg3);
