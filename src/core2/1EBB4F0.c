@@ -63,7 +63,14 @@ f32 func_800A8AF0(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2180.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2260.s")
+void func_800E2260(Gfx** arg0, ImageStruct* arg1) {
+    if (((arg1->unk4 == D_8012D470.unk0) || (D_8012D470.unk0 == 0)) &&
+        ((arg1->unk6 == D_8012D470.unk2) || (D_8012D470.unk2 == 0)) &&
+        (D_8012D470.unk2C == 1.0f) && (D_8012D470.unk30 == 1.0f)) {
+        return;
+    }
+    gSPPopMatrix((*arg0)++, G_MTX_MODELVIEW);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E22F0.s")
 
