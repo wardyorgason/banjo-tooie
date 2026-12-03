@@ -77,7 +77,18 @@ void func_80800700_gcboundDll()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800F6C_gcboundDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_8080132C_gcboundDll.s")
+s32 func_8080132C_gcboundDll(s32 arg0)
+{
+    switch (arg0) {
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 4;
+    }
+    return 7;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801370_gcboundDll.s")
 
