@@ -1,5 +1,33 @@
 #include "common.h"
 
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void func_800C8B84(s32);
+extern void func_800CF494();
+extern s32 func_800BEA88(s32);
+extern void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern void _chvolcanobits_entrypoint_4();
+extern s32 _subaddiefind_entrypoint_10(Actor*, s32, s32);
+extern s32 _chswitch_entrypoint_7(Actor*, s32);
+extern void _chswitch_entrypoint_9(Actor*);
+extern void* func_80101080(void);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void _chexploder_entrypoint_6(Actor*, f32, f32);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern s32 func_800C8A98(void);
+extern void func_800C8CB8(s32, f32*);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8E84(s32, u32*);
+extern void func_800F2F60(s32*, s32*, f32);
+extern f32 rand_fBounded(f32, f32);
+extern f32 D_80801100_chvolcanobits[];
+extern s32 D_808012EC_chvolcanobits;
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern void _subaddieaudioloop_entrypoint_1(Actor*, s32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+
+void* func_8080108C_chvolcanobits(s32* arg0);
+
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
 {
@@ -26,36 +54,120 @@ ActorData* chvolcanobits_entrypoint_3()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080027C_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080061C_chvolcanobits.s")
+void func_8080061C_chvolcanobits(Actor* arg0)
+{
+    if (arg0->unk64_20) {
+        func_800CF494();
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+    }
+}
 
 void func_8080065C_chvolcanobits(s32 arg0) 
 {
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800664_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080086C_chvolcanobits.s")
+void func_8080086C_chvolcanobits(Actor* arg0)
+{
+    if (*(s32*)((u8*)arg0 + 0x18) != 0) {
+        func_800C8B84(*(s32*)((u8*)arg0 + 0x18));
+        *(s32*)((u8*)arg0 + 0x18) = 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_808008A4_chvolcanobits.s")
+s32 func_808008A4_chvolcanobits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* a;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800914_chvolcanobits.s")
+    if (arg1 == 0x90) {
+        a = func_80106790(func_80101080());
+        _chexploder_entrypoint_6(a, 1200.0f, 1400.0f);
+        _subaddiefade_entrypoint_3(a);
+        return 1;
+    }
+    if (arg1 == 0x95) {
+        *(s32*)((u8*)arg0 + 0x18) = 0;
+        return 1;
+    }
+    return 0;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_808009A8_chvolcanobits.s")
+void func_80800914_chvolcanobits(Actor* arg0)
+{
+    u32 buf[3];
+    s32 tmp;
+
+    tmp = *(s32*)((u8*)arg0 + 0x18);
+    if (tmp == 0) {
+        tmp = func_800C8A98();
+        *(s32*)((u8*)arg0 + 0x18) = tmp;
+        func_800C8E54(tmp, 200.0f, 800.0f);
+        tmp = *(s32*)((u8*)arg0 + 0x18);
+    }
+    func_800C8CB8(tmp, arg0->position);
+    func_800F2F60((s32*)buf, (s32*)D_80801100_chvolcanobits, rand_fBounded(0.8f, 1.0f));
+    func_800C8E84(*(s32*)((u8*)arg0 + 0x18), buf);
+}
+
+void func_808009A8_chvolcanobits(Actor* arg0)
+{
+    void* p = func_8080108C_chvolcanobits((s32*)arg0);
+
+    _subaddiefind_entrypoint_10(arg0, 0x42A, ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7);
+    _chswitch_entrypoint_7(arg0, *(s16*)((u8*)p + 6));
+    _chswitch_entrypoint_9(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800A04_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800AEC_chvolcanobits.s")
+void func_80800AEC_chvolcanobits(Actor* arg0)
+{
+    ml_vec3f_copy(actor_getAdditionalMem(arg0, 0), arg0->position);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800B20_chvolcanobits.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800C5C_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800D6C_chvolcanobits.s")
+void func_80800D6C_chvolcanobits(Actor* arg0)
+{
+    f32* v0;
 
+    if (_subaddieaudioloop_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0), 1, &D_808012EC_chvolcanobits) == 0) {
+        return;
+    }
+    v0 = func_8080108C_chvolcanobits((s32*)arg0);
+    _subaddieaudioloop_entrypoint_1(arg0, (s32)func_800F12D4(arg0->unk58, 0.0f, v0[0] * 0.6f, 32767.0f, 22000.0f));
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/chvolcanobits_entrypoint_4.s")
+#else
+// NONMATCHING: only addu operand order differs (addu t0,s0,t7 vs addu t0,t7,s0)
+void chvolcanobits_entrypoint_4(Actor* arg0, s16* arg1, s16* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a = func_80106790(arg4);
+    s16* end = (s16*)((u8*)arg2 + (arg3 << 4));
+    s32 i;
+
+    for (; arg2 < end; arg2 += 8, arg1 += 8) {
+        for (i = 0; i < 3; i++) {
+            arg2[i] = (s16)((f32)arg1[i] + a->position[i]);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800EF0_chvolcanobits.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80801040_chvolcanobits.s")
+void func_80801040_chvolcanobits(Actor* arg0)
+{
+    Unk80132ED0* v0 = (Unk80132ED0*)func_800BEA88(0);
+
+    if (v0 != NULL) {
+        _glid_entrypoint_0((s32)v0, ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x31, _chvolcanobits_entrypoint_4, arg0->unk0);
+    }
+}
 
 u8 D_8080110C_chvolcanobits[];
 
