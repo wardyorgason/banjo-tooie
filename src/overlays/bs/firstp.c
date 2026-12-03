@@ -1702,7 +1702,25 @@ s32 bsfirstp_entrypoint_24(s32 arg0)
     return D_8080B550_bsfirstp[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_25.s")
+#else
+// NONMATCHING: 0.75f loads from .rodata instead of late_rodata R_8080A46C (earlier float users still pragma'd); two stack slots 4 bytes high
+void bsfirstp_entrypoint_25(PlayerState* self, f32 arg1)
+{
+    f32 one = 1.0f;
+    f32 v;
+    f32 d;
+
+    v = mlAbsF(arg1) * 0.0033333334f;
+    if (v > one) {
+        v = one;
+    }
+    d = (0.75f - one) * v + one;
+    anctrl_setDuration(baanim_getAnimCtrlPtr(self), d);
+    anctrl_setDuration(func_8008D04C(self), d);
+}
+#endif
 
 void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
 {
