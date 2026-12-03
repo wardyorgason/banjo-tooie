@@ -1,4 +1,6 @@
 #include "common.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECB9F0.h"
 
 typedef struct {
     u16 unk0;
@@ -82,13 +84,14 @@ typedef struct {
     u8 pad20[0x10];
     s16 unk30;
     u8 pad32[0x7];
-    u8 unk39;
+    u8 unk39_7 : 1;
+    u8 unk39_0 : 7;
 } unkStruct800BC5B0Elem;
 
 extern Gfx D_8011A730[];
 
 void func_800BBD60(unkStruct800BA198*, s32);
-void func_800BBED8(unkStruct800BA198*, s32, f32*);
+void func_800BBED8(unkStruct800BA198*, f32, f32*);
 void func_800BBFDC(unkStruct800BA198*, s32);
 void func_800BC358(unkStruct800BA198*, s32, s32);
 void func_800BC474(Gfx** arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
@@ -97,7 +100,17 @@ void func_800E7FCC(s32*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95650/func_800BBD60.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95650/func_800BBED8.s")
+void func_800BBED8(unkStruct800BA198* arg0, f32 arg1, f32* arg2) {
+    f32 temp_f20;
+    s32 i;
+
+    temp_f20 = arg0->unk5C * 0.5f;
+    for (i = 0; i < 3; i++) {
+        if (arg0->unk6C[i] != 0.0f) {
+            arg2[i] *= ml_map_f(mlAbsF(ml_remainder_f(arg0->unk60[i] + arg1, arg0->unk5C) - temp_f20), 0.0f, temp_f20, 1.0f - arg0->unk6C[i], arg0->unk6C[i] + 1.0f);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95650/func_800BBFDC.s")
 
