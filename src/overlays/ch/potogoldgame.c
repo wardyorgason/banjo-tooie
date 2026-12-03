@@ -2,7 +2,8 @@
 
 extern void func_808011DC_chpotogoldgame(Actor*);
 extern void func_80801244_chpotogoldgame(Actor*);
-extern s32 func_808013BC_chpotogoldgame(Actor*, s32, s32, s32, s32, void*);
+extern void func_808013BC_chpotogoldgame(Actor*, s32, s32, s32, s32, s32*);
+extern void func_80801870_chpotogoldgame(s32, s32, s32, s32);
 extern void func_80801494_chpotogoldgame(Actor*, s32);
 extern void func_80801558_chpotogoldgame(Actor*);
 extern s32 func_808016E8_chpotogoldgame(s32*, s32*, s32*, s32*);
@@ -210,7 +211,27 @@ void func_80801244_chpotogoldgame(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808013BC_chpotogoldgame.s")
+#else
+// NONMATCHING: operand order of one commutative addu only
+void func_808013BC_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32* arg5)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg4 != 0) {
+        if (*(u8*)(mem + arg1 * 0x14 + arg2 * 5 + arg3) == 0) {
+            if (arg5 != 0) {
+                func_800BBCB8(arg5, arg5, 1.0f, 0x1E, D_808024FC_chpotogoldgame);
+            }
+            func_800FC660(0xE);
+        }
+    }
+    *(u8*)(mem + arg1 * 0x14 + arg2 * 5 + arg3) = arg4;
+    func_80801870_chpotogoldgame(arg2, arg1, arg3, arg4);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801494_chpotogoldgame.s")
 
