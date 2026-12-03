@@ -31,7 +31,89 @@ void cadbmgrDll_entrypoint_1(void *arg0) {
     *(void **)arg0 = NULL;
 }
 
+extern Vec3f D_80800630_cadbmgrDll;
+
+void func_800E3980(f32 *arg0);
+void func_800E3A58(Vec3f *arg0);
+s32 func_800A5800(s32 arg0);
+s32 func_800A5854(s32 arg0);
+void _cadbfunc_entrypoint_1(Vec3f *arg0);
+void _cadbfunc_entrypoint_3(Vec3f *arg0);
+void _cadbfunc_entrypoint_5(Vec3f *arg0);
+void _cadbfunc_entrypoint_7(f32 arg0, f32 arg1);
+void _cadbfunc_entrypoint_9(f32 arg0, f32 arg1);
+void _cadbfunc_entrypoint_11(f32 arg0);
+void _cadbfunc_entrypoint_13(f32 arg0);
+void _cadbfunc_entrypoint_15(f32 arg0);
+void _cadbfunc_entrypoint_17(s16 arg0);
+void _cadbfunc_entrypoint_19(f32 arg0);
+void _cadbfunc_entrypoint_21(f32 arg0);
+void _cadbfunc_entrypoint_23(s32 arg0);
+void _cadbfunc_entrypoint_25(s32 arg0);
+void _cadbfunc_entrypoint_27(s32 arg0);
+void _cadbfunc_entrypoint_28(s32 arg0, s32 arg1);
+void _cadbfunc_entrypoint_31(s32 arg0);
+void _cadbfunc_entrypoint_33(f32 arg0);
+void _cadbfunc_entrypoint_35(s32 arg0);
+extern Vec3f D_80800630_cadbmgrDll;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808000F4_cadbmgrDll.s")
+#else
+// NONMATCHING: only the register holding the saved mode differs (v1 vs v0)
+void func_808000F4_cadbmgrDll(s32 arg0) {
+    Vec3f v = D_80800630_cadbmgrDll;
+    s32 mode;
+
+    mode = func_800A5854(arg0);
+    func_800A5800(arg0);
+
+    switch (mode) {
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+            func_800E3980(v.f);
+            _cadbfunc_entrypoint_1(&v);
+            func_800E3A58(&v);
+            _cadbfunc_entrypoint_3(&v);
+            break;
+        default:
+            _cadbfunc_entrypoint_1(&v);
+            _cadbfunc_entrypoint_3(&v);
+            break;
+    }
+
+    _cadbfunc_entrypoint_5(&v);
+    _cadbfunc_entrypoint_7(1.75f, 3.75f);
+    _cadbfunc_entrypoint_9(2.75f, 12.0f);
+    _cadbfunc_entrypoint_11(150.0f);
+    _cadbfunc_entrypoint_13(40.0f);
+    _cadbfunc_entrypoint_15(1.0f);
+    _cadbfunc_entrypoint_17(-1);
+    _cadbfunc_entrypoint_19(1000.0f);
+    _cadbfunc_entrypoint_21(1000.0f);
+    _cadbfunc_entrypoint_25(0);
+    _cadbfunc_entrypoint_27(0);
+    _cadbfunc_entrypoint_23(0);
+    _cadbfunc_entrypoint_31(0);
+    _cadbfunc_entrypoint_33(0.0f);
+    _cadbfunc_entrypoint_35(0);
+
+    switch (mode) {
+        case 4:
+            _cadbfunc_entrypoint_27(0);
+            _cadbfunc_entrypoint_23(10);
+            break;
+        case 1:
+            _cadbfunc_entrypoint_28(2, 1);
+            break;
+        case 7:
+            _cadbfunc_entrypoint_25(1);
+            break;
+    }
+}
+#endif
 
 /*
  * Result of the best free slot: s32 (it is loaded from an s32 table when no
