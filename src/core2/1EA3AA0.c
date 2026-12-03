@@ -267,7 +267,12 @@ void func_800CA8F4(f32 *arg0, f32 *arg1, f32 *arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CA934.s")
+void func_800CA934(f32 *arg0, s16 *arg1)
+{
+    arg1[0] = (s16)((f32)(s32)(arg0[0] * 500.0f) / 500.0f);
+    arg1[1] = (s16)((f32)(s32)(arg0[1] * 500.0f) / 500.0f);
+    arg1[2] = (s16)((f32)(s32)(arg0[2] * 500.0f) / 500.0f);
+}
 
 void func_800CA9D8(f32 *arg0, s32 *arg1)
 {
