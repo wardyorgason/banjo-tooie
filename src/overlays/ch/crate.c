@@ -51,7 +51,59 @@ s32 func_80800064_chcrate(Actor *arg0, s32 arg1, Unk80132ED0 *arg2) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/func_80800104_chcrate.s")
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0 *);
+void _chexploder_entrypoint_12(Actor*, s32);
+s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+s32 func_801096C8(Actor *, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+void _chcrate_entrypoint_3();
+void flag_setValueTrue(GameFlag);
+void func_80101FDC(Actor*, u32);
+void func_80103110(Actor*, u32);
+s32 actor_disableCollision(Actor*);
+void func_8010A624(Actor*);
+extern s32 D_80800508_chcrate[];
+extern s32 D_808004E8_chcrate[];
+extern s32 D_808004F8_chcrate[];
+
+void func_80800104_chcrate(Actor *arg0) {
+    Actor *sp4C;
+    s32 sp48;
+    s32 sp44;
+    s32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    s32 sp34;
+
+    sp4C = func_80106790(func_80101080());
+    sp48 = func_80800380_chcrate(arg0);
+    _chexploder_entrypoint_12(sp4C, 0x32);
+    func_800BBCB8(arg0->position, (f32 *)arg0->actorData, arg0->scale, 0xA, D_80800508_chcrate);
+    func_801096C8(arg0, 0);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808004E8_chcrate);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808004F8_chcrate);
+    if ((s32)arg0->unk74_7 >= 0x33) {
+        sp44 = arg0->position[0];
+        sp40 = arg0->position[1];
+        sp3C = arg0->position[2];
+        sp38 = arg0->rotation[1];
+        sp34 = arg0->unk74_7;
+        _chbaddiesetup_entrypoint_5((s32)_chcrate_entrypoint_3, *(s32 *)&sp44, *(s32 *)&sp40, *(s32 *)&sp3C, *(s32 *)&sp38, *(s32 *)&sp34);
+    } else if (sp48 != 0) {
+        flag_setValueTrue(sp48);
+    }
+    if (sp48 != 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    func_80101FDC(arg0, 2);
+    func_80103110(arg0, 0);
+    actor_disableCollision(arg0);
+    func_8010A624(arg0);
+    arg0->unk64_16 = 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/chcrate_entrypoint_3.s")
 
