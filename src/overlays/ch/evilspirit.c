@@ -1,4 +1,22 @@
 #include "common.h"
+#include "core2/1E9A960.h"
+#include "core2/1EA1DA0.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDB4D0.h"
+#include "su/baddielink.h"
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+} EvilSpiritLocal;
+
+#define LOCAL(a) ((EvilSpiritLocal *)&(a)->actorData)
+
+void func_80801458_chevilspirit(Actor *arg0);
+void func_808013DC_chevilspirit(Actor *arg0);
+s32 func_808015E0_chevilspirit(Actor *arg0, f32 arg1);
 
 extern ActorData D_80802270_chevilspirit;
 ActorData* chevilspirit_entrypoint_0()
@@ -9,7 +27,12 @@ ActorData* chevilspirit_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800104_chevilspirit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808005B4_chevilspirit.s")
+void func_808005B4_chevilspirit(Actor *arg0) {
+    if (LOCAL(arg0)->unkC != 0) {
+        func_800C8B84(LOCAL(arg0)->unkC);
+        LOCAL(arg0)->unkC = 0;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808005EC_chevilspirit.s")
 
