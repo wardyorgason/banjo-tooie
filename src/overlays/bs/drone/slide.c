@@ -46,7 +46,24 @@ void func_80800110_bsdroneslide(PlayerState *arg0, f32 *arg1, f32 *arg2) {
     func_800F1988(sp1C, arg1, arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/slide/bsdroneslide_entrypoint_0.s")
+void bsdroneslide_entrypoint_0(PlayerState *arg0) {
+    f32 yaw;
+    f32 sp30;
+    f32 sp2C;
+    s32 sp28;
+
+    arg0->unk190.bytes[0] = 0;
+    sp28 = 1;
+    if (func_8008E148(arg0) != 0) {
+        func_80800110_bsdroneslide(arg0, &sp30, &sp2C);
+        yaw = ml_normalizeAngle_f(yaw_get(arg0) - sp2C);
+        if (yaw < 90.0f || yaw > 270.0f) {
+            sp28 = 2;
+        }
+        baphysics_set_target_yaw(arg0, sp2C);
+    }
+    func_80800080_bsdroneslide(arg0, sp28);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/slide/func_808001F4_bsdroneslide.s")
 
