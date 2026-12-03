@@ -8,9 +8,9 @@ void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
 /* prototypes for this unit's functions and data */
 void func_80800200_chtiptup(Actor*);
 s32 func_808002F4_chtiptup(Actor*, s32, s32);
-s32 func_80800694_chtiptup(Actor*);
+void func_80800694_chtiptup(Actor*);
 void func_80800808_chtiptup(Actor*, s32, s32);
-s32 func_80800C70_chtiptup(Actor*);
+void func_80800C70_chtiptup(Actor*);
 s32 func_80800D78_chtiptup(Actor*, s32, s32);
 void func_80800E9C_chtiptup(Actor*);
 void func_80800FE8_chtiptup(Actor*);
@@ -48,6 +48,9 @@ extern void _gcdialogcamera_entrypoint_3(f32*, f32);
 extern void _gcdialogcamera_entrypoint_4(f32*);
 extern void _gcdialogcamera_entrypoint_5(f32*);
 extern void _gcdialogcamera_entrypoint_8(void);
+extern s32 func_801022E4(Actor*);
+extern s32 func_80101E4C(Actor*, f32*);
+extern u8 func_800C4350(u8, f32*, s16*);
 
 extern ActorData D_80801448_chtiptup;
 ActorData* chtiptup_entrypoint_0()
@@ -149,7 +152,34 @@ void func_80800614_chtiptup(Actor* arg0, f32* arg1, s32 arg2, s32 arg3, s32* arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800694_chtiptup.s")
+#else
+// NONMATCHING: frame 8 bytes too big (sp-48 vs sp-40) and andi/sb swapped
+void func_80800694_chtiptup(Actor* arg0)
+{
+    u8 r;
+
+    switch (func_801022E4(arg0)) {
+    case 0x18A:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_808015B0_chtiptup, 0.7f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_808015C0_chtiptup, 0.35f);
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, (u32*)D_808015CC_chtiptup, (u32*)D_808015DC_chtiptup);
+        break;
+    case 0x189:
+        if (func_80101E4C(arg0, (f32*)D_80801600_chtiptup) == 0) {
+            break;
+        }
+        r = *(u8*)((u8*)arg0 + 0x28);
+        if (r == 0) {
+            r = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+            *(u8*)((u8*)arg0 + 0x28) = r;
+        }
+        func_800C4350(r, arg0->position, (s16*)D_808015EC_chtiptup);
+        break;
+    }
+}
+#endif
 
 extern s32 _gcdialogcamera_entrypoint_0(s32, s32);
 void func_80800808_chtiptup(Actor*, s32, s32);
@@ -175,7 +205,26 @@ void func_808007CC_chtiptup(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800808_chtiptup.s")
+void func_80800808_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg0->actorData[5]) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x16, 0);
+        /* fallthrough */
+    case 1:
+    case 3:
+        _capod_entrypoint_8(1);
+        arg0->actorData[5] = 2;
+        _gcdialogcamera_entrypoint_3((f32*)&D_80801398_chtiptup, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        /* fallthrough */
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
 
 void func_808008B4_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 {
