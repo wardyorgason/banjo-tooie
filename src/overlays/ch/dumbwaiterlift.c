@@ -46,7 +46,58 @@ void func_8080035C_chdumbwaiterlift(Actor* arg0, GraphicsBuffers* arg1)
     }
 }
 
+extern s32 func_808008B4_chdumbwaiterlift(void);
+extern s32 func_8080094C_chdumbwaiterlift(void);
+extern u8 D_80800BC6_chdumbwaiterlift[];
+extern void _capod_entrypoint_21(Unk80132ED0*, u32, u8, s32);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 unk6;
+    u8 unk7;
+} ChDumbwaiterLiftEntry;
+
+extern ChDumbwaiterLiftEntry D_80800BC0_chdumbwaiterlift[5];
+extern s16 D_80800BC2_chdumbwaiterlift[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808003C4_chdumbwaiterlift.s")
+#else
+// NONMATCHING: register allocation only (temp regs t8/t9/t0 vs original t7/t8/t9)
+void func_808003C4_chdumbwaiterlift(Actor* arg0)
+{
+    s32 charIdx;
+    s32 mapId;
+    s32 idx;
+    s32 slot;
+    f32 f;
+
+    charIdx = character_getActiveIndex();
+    mapId = func_800EA090();
+    idx = func_808008B4_chdumbwaiterlift();
+    if (mapId != D_80800BC2_chdumbwaiterlift[idx * 4]) {
+        return;
+    }
+    slot = func_8080094C_chdumbwaiterlift();
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+    if (slot < idx) {
+        f = -150.0f;
+    } else {
+        f = 150.0f;
+    }
+    arg0->position[1] = arg0->position[1] + f;
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+    arg0->unk58 = 3.0f;
+    func_80101FDC(arg0, 2);
+    _subaddieDll_entrypoint_4(arg0, 1);
+    func_800F608C(charIdx, 1);
+    func_800F8294(charIdx, arg0->position);
+    func_800F832C(charIdx, arg0->rotation);
+    _capod_entrypoint_21(arg0->unk0, 0, D_80800BC6_chdumbwaiterlift[idx * 8], 0x2010);
+}
+#endif
 
 void func_808004E8_chdumbwaiterlift(Actor* arg0, OptionState* arg1)
 {
@@ -135,16 +186,6 @@ void func_80800804_chdumbwaiterlift(Actor* arg0)
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_808008B4_chdumbwaiterlift.s")
-
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6;
-    u8 unk7;
-} ChDumbwaiterLiftEntry;
-
-extern ChDumbwaiterLiftEntry D_80800BC0_chdumbwaiterlift[5];
 
 s32 func_8080094C_chdumbwaiterlift(void)
 {
