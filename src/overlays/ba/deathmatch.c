@@ -15,7 +15,46 @@ u8 func_80800028_badeathmatch(s32 arg0) {
     return D_80800550_badeathmatch[arg0 - 1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/deathmatch/badeathmatch_entrypoint_0.s")
+#else
+// NONMATCHING: only the register holding the s16* (v1 vs a0) differs
+s32 badeathmatch_entrypoint_0(PlayerState* self)
+{
+    BaDeathmatch* dm;
+    s32 i;
+    s32 cur;
+    s32 v;
+    s16* p;
+
+    dm = self->deathmatch;
+    i = 1;
+    cur = dm->unk20;
+    do
+    {
+        v = func_80800028_badeathmatch(cur);
+        p = &dm->unk0[v];
+        i++;
+        cur = v;
+        if (p[8] != 0)
+        {
+            break;
+        }
+    } while (i != 8);
+    if (p[0] == 0)
+    {
+        do
+        {
+            v = func_80800028_badeathmatch(cur);
+            p = &dm->unk0[v];
+            cur = v;
+        } while (p[0] == 0);
+    }
+    self->deathmatch->unk20 = cur;
+    func_800FC6B0(_gcegg_entrypoint_2(cur));
+    return cur;
+}
+#endif
 
 void badeathmatch_entrypoint_1(PlayerState* self)
 {
@@ -79,7 +118,33 @@ s32 badeathmatch_entrypoint_4(s32 arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/deathmatch/badeathmatch_entrypoint_5.s")
+#else
+// NONMATCHING: frame 48 vs 40, argument spill slots and register numbers differ
+s32 badeathmatch_entrypoint_5(PlayerState* self, s32 arg1, s32 arg2)
+{
+    s16 limit;
+    s32 addr;
+
+    limit = self->deathmatch->unk0[arg1];
+    if (limit < 0)
+    {
+        return 1;
+    }
+    self->deathmatch->unk0[arg1 + 8] = ml_clamp_i(self->deathmatch->unk0[arg1 + 8] + arg2, 0, limit);
+    if (arg2 > 0)
+    {
+        addr = self->unk184 + arg1 * 16;
+        if (self->deathmatch->unk0[self->deathmatch->unk20 + 8] == 0)
+        {
+            self->deathmatch->unk20 = arg1;
+        }
+        func_80101238(0x72, addr);
+    }
+    return self->deathmatch->unk0[arg1 + 8];
+}
+#endif
 
 int badeathmatch_entrypoint_6(PlayerState* self)
 {
@@ -116,7 +181,31 @@ void badeathmatch_entrypoint_8(PlayerState* self, f32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/deathmatch/badeathmatch_entrypoint_9.s")
+#else
+// NONMATCHING: register choice, branch sense (bltz vs bgezl) and load order differ
+s32 badeathmatch_entrypoint_9(PlayerState* self, s32 arg1)
+{
+    s16* p;
+    s32 ret;
+
+    p = &self->deathmatch->unk0[arg1];
+    if (self->deathmatch->unk21 != 0)
+    {
+        return (s32)(_batimer_get(self, 0xD) + 0.5f);
+    }
+    if (p[0] >= 0)
+    {
+        ret = p[8];
+    }
+    else
+    {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void badeathmatch_entrypoint_10(PlayerState* self, s32 arg1, s32 arg2, s32 arg3)
 {
