@@ -26,6 +26,7 @@ typedef struct {
 
 extern void *defrag(void *mem);
 extern void aligned4_memcpy(void *dst, void *src, int length);
+extern void osWritebackDCache(void *addr, s32 len);
 
 u8 *func_800B2190(void *arg0);
 void func_800B2198(s32 arg0, s32 *arg1, s32 *arg2);
@@ -121,7 +122,21 @@ void *func_800B2400(s32 arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2464.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2540.s")
+void func_800B2540(void *arg0, s32 *arg1) {
+    Ds7Entry *start;
+    Ds7Entry *end;
+    Ds7Entry *p;
+    s32 i;
+
+    start = (Ds7Entry *)((u8 *)arg0 + 0x18);
+    end = start + ((u32)((Ds7Model *)arg0)->unk16 >> 1);
+    for (p = start; p < end; p++) {
+        for (i = 0; i < 3; i++) {
+            ((u8 *)p)[0xC + i] = arg1[i];
+        }
+    }
+    osWritebackDCache(start, (end - start) * 16);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B25D8.s")
 
