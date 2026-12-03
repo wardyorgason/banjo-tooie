@@ -65,7 +65,27 @@ ActorData* chtntmineshoot_entrypoint_0()
 {
     return &D_80802690_chtntmineshoot;
 }
+u8 func_800C2E04(void);
+void func_800C330C(u8, s32);
+s32 func_800C431C(u8, s32);
+void _susubgame_entrypoint_11(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800E10_chtntmineshoot.s")
+#else
+// NONMATCHING: register allocation of the additional-mem pointer only
+void func_80800E10_chtntmineshoot(Actor *arg0)
+{
+    u32 v;
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    v = func_800C2E04();
+    p[0xC] = v;
+    func_800C330C(v, 3);
+    func_800C431C(p[0xC], 0);
+    _susubgame_entrypoint_11(0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800E64_chtntmineshoot.s")
 
