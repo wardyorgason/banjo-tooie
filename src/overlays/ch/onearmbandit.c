@@ -1,4 +1,5 @@
 #include "common.h"
+#include "core2/1E93440.h"
 
 extern ActorData D_808012BC_chonearmbandit;
 ActorData* chonearmbandit_entrypoint_0()
@@ -61,6 +62,10 @@ void func_80800040_chonearmbandit(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808010AC_chonearmbandit.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801114_chonearmbandit.s")
+extern s32 D_808013E8_chonearmbandit;
+
+void func_80801114_chonearmbandit(Actor* arg0) {
+    func_800BBCB8((f32 *)((u8 *)arg0 + 4), NULL, arg0->scale, 1, &D_808013E8_chonearmbandit);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80801154_chonearmbandit.s")
