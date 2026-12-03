@@ -14,6 +14,7 @@ extern s32 D_80800A50_chhotwaterpoolbits;
 extern s32 D_80800A5C_chhotwaterpoolbits[];
 extern s32 D_80800A68_chhotwaterpoolbits[];
 void func_80800528_chhotwaterpoolbits(Actor*);
+void chhotwaterpoolbits_entrypoint_5(Actor*, f32);
 
 extern ActorData D_80800930_chhotwaterpoolbits;
 ActorData* chhotwaterpoolbits_entrypoint_0()
@@ -195,7 +196,54 @@ void func_808006BC_chhotwaterpoolbits(Actor *arg0)
     }
 }
 
+extern s32 func_800F6A38(s32);
+extern s32 func_800F5C94(s32);
+extern void func_800F7D90(s32, s32, void*, s32);
+extern s32 func_800F55FC(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hot/waterpoolbits/func_80800718_chhotwaterpoolbits.s")
+#else
+// NONMATCHING: coords[] one stack word high; 0.04f loads merge to .rodata
+void func_80800718_chhotwaterpoolbits(Actor *arg0)
+{
+    u32 idx;
+    s32 sp38;
+    s32 sp34;
+    f32 coords[3];
+    s32 r;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)) {
+    case 1:
+        idx = character_getActiveIndex();
+        if (func_800F6A38(idx) != 0) {
+            sp38 = func_800F5C94(idx);
+            sp34 = func_800F5D18(idx);
+            r = character_includedInTransformMask(idx, 2);
+            if (sp38 != 0xC && sp38 != 0xE && (sp34 != 0 || r != 0) && timer_reachedZero(&arg0->unk58) != 0) {
+                func_800F7D90(idx, 0x52, arg0->actorData, 1);
+                func_80101FDC(arg0, 2);
+                chhotwaterpoolbits_entrypoint_5(arg0, 1.0f);
+                arg0->unk58 = 1.0f;
+            }
+            return;
+        }
+        character_getCoords(idx, coords);
+        coords[1] = character_getGroundHeight(idx);
+        if (func_800F55FC(idx) & 0x08000000) {
+            ml_vec3f_copy((f32*)arg0->actorData, coords);
+        }
+        arg0->unk58 = 0.04f;
+        break;
+    case 2:
+        if (timer_reachedZero(&arg0->unk58) != 0 && character_getCurrentHealth(character_getActiveIndex()) > 0) {
+            func_80101FDC(arg0, 1);
+            arg0->unk58 = 0.04f;
+        }
+        break;
+    }
+}
+#endif
 
 extern f32 D_80800A88_chhotwaterpoolbits[];
 extern s32 D_80800AC0_chhotwaterpoolbits[];
