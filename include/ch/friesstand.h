@@ -15,6 +15,9 @@
 #include "core2/1EC8070.h"
 #include "gl/cutDll.h"
 #include "su/baddiefind.h"
+#include "core2/1EC3810.h"
+#include "core2/1EE27C0.h"
+#include "ch/doormake.h"
 
 void func_80800970_chfriesstand(Actor* arg0);
 
