@@ -26,7 +26,18 @@ void func_80800180_chmayafarmer(Actor* arg0, u32 arg1, u32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808001CC_chmayafarmer.s")
+extern void func_80102424(Actor*, s32);
+extern void func_800FC660(s32);
+
+void func_808001CC_chmayafarmer(Actor* arg0, s32 arg1)
+{
+    func_80102424(arg0, arg1);
+    if (arg0->unk70_10 == 4) {
+        func_800FC660(0x10);
+        func_80800180_chmayafarmer(arg0, 0xF07, 0xB);
+        arg0->unk58 = 0.0f;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800228_chmayafarmer.s")
 
