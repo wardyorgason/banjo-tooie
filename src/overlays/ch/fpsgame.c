@@ -194,7 +194,46 @@ void func_808006A8_chfpsgame(Actor* arg0)
     _sumultiscore_entrypoint_4(score, 2, 0, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080075C_chfpsgame.s")
+s32 _badeathmatch_entrypoint_10(void*, s32, s32, s32);
+void _badeathmatch_entrypoint_7(void*, s32);
+
+void func_8080075C_chfpsgame(Actor* arg0)
+{
+    s32* mem = actor_getAdditionalMem(arg0, 0);
+    void* score = (u8*)mem + 0x14;
+    s32 v;
+    s32 i;
+    void* player;
+    u8* e;
+
+    v = _gcstatusDll_entrypoint_15();
+    switch (*mem) {
+        case 2:
+            *(f32*)((u8*)mem + 0x10) = 6.0f;
+            break;
+        case 3:
+            *(f32*)((u8*)mem + 0x10) = 4.0f;
+            break;
+        case 4:
+            *(f32*)((u8*)mem + 0x10) = 2.0f;
+            break;
+    }
+    *(f32*)((u8*)mem + 0xC) = *(f32*)((u8*)mem + 0x10);
+    _sumultiscore_entrypoint_3(score);
+    _sumultiscore_entrypoint_4(score, 2, 0, 1);
+    _sumultiscore_entrypoint_4(score, 3, 2, 1);
+    for (i = 0; i < *mem; i++) {
+        player = character_getPlayerState(i);
+        if (i == v) {
+            _badeathmatch_entrypoint_10(player, 3, 0x19, 0x19);
+            _badeathmatch_entrypoint_7(player, 3);
+        } else {
+            e = (u8*)score + i * 0x13C;
+            _badeathmatch_entrypoint_10(player, 1, 1, -1);
+            e[0x86] = 0;
+        }
+    }
+}
 
 void func_808008D4_chfpsgame(Actor* arg0)
 {
