@@ -243,4 +243,33 @@ void func_808005E0_chhellterskelter(Actor *arg0)
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800974_chhellterskelter);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskelter/func_80800680_chhellterskelter.s")
+void func_80800680_chhellterskelter(Actor *arg0, s32 arg1)
+{
+    f32 sp28[2];
+    Actor *actor;
+    Unk80132ED0 *unk0;
+    Actor *eff;
+
+    switch (arg1) {
+    case 0x33A:
+        unk0 = arg0->unk0;
+        sp28[0] = 0.0f;
+        sp28[1] = *(f32 *)((u8 *)arg0 + 0x48);
+        actor = func_8010856C(arg1, (f32 *)((u8 *)arg0 + 0x18), sp28);
+        arg0 = func_80106790(unk0);
+        func_80102FDC(actor, arg0->scale);
+        func_80105A9C(actor, 700.0f);
+        break;
+    case 0x210:
+        eff = func_80108528(arg1, (f32 *)((u8 *)arg0 + 0x28), 0, &arg0);
+        func_80102FDC(eff, 0.7f);
+        if (arg0->unk64_20) {
+            _subaddiefade_entrypoint_2(eff);
+            _chappearfx_entrypoint_1(eff, 0x22, 1, 1.0f);
+        }
+        arg0->unk64_20 = 0;
+        arg0->unk64_19 = 1;
+        arg0->unk3C = eff->unk0;
+        break;
+    }
+}
