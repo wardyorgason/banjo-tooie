@@ -38,13 +38,30 @@ s32 _ncpoducam_entrypoint_1(s16);
 void _ncpoducam_entrypoint_8(s32, s32);
 void _ncpoducam_entrypoint_9(s32, s32);
 void _ncpoducam_entrypoint_10(s32);
-void func_808007D8_ncpod(NcPod *);
+void func_808007D8_ncpod(NcPod *, s32);
 s32 func_808002E8_ncpod(s32, s32);
 s32 _ncpoddialog_entrypoint_4(s32, s32, s32);
 s32 _ncpoddialog_entrypoint_5(s32, s32, s32);
 s32 _ncpoddialog_entrypoint_6(s32, s32, s32);
 s32 _ncpoddialog_entrypoint_9(s32, s32, s32, s32);
 s32 _ncpoducam_entrypoint_11(s32, s32);
+
+/* ds3 unit: prototypes for the functions below */
+void ncpod_entrypoint_15(NcPod *, s32, s32);
+void func_800C5148(s32, f32);
+void func_800C51A4(s32, f32);
+s32 func_8010FD88(s32);
+void func_8010FE14(s32, f32 *, f32 *);
+void func_80110928(PlayerState *);
+s32 _ncpoddialog_entrypoint_1(s16);
+s32 _ncpoddialog_entrypoint_2(void);
+void _ncpoddialog_entrypoint_3(s16);
+s32 _ncpoducam_entrypoint_0(void);
+void _ncpoducam_entrypoint_6(s16);
+s32 _ncpoducam_entrypoint_7(s16);
+s32 _ncpodfixpos_entrypoint_0(void);
+void _ncpodfixpos_entrypoint_1(s16);
+s32 _ncpodfixpos_entrypoint_6(s16);
 
 void func_80800000_ncpod(NcPod *arg0)
 {
@@ -229,7 +246,31 @@ u8 ncpod_entrypoint_13(NcPod *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ncpod_entrypoint_14.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808007D8_ncpod.s")
+void func_808007D8_ncpod(NcPod *arg0, s32 arg1)
+{
+    s32 v;
+
+    if (arg1 & 0x10) {
+        func_80800000_ncpod(arg0);
+    } else {
+        func_80800038_ncpod(arg0);
+    }
+    if (arg1 & 0x60000) {
+        if (arg1 & 0x40000) {
+            v = 4;
+        } else if (arg1 & 0x20000) {
+            v = 3;
+        } else {
+            v = arg0->unk14;
+        }
+        func_80015178(v);
+    }
+    if (arg1 & 4) {
+        ncpod_entrypoint_15(arg0, 0, (arg1 & 0x4000) ? 0 : 1);
+    } else {
+        ncpod_entrypoint_15(arg0, 1, (arg1 & 0x2000) ? 0 : 1);
+    }
+}
 
 s32 func_800A940C(s32);
 void func_800C52F4(s32, s32);
@@ -285,7 +326,7 @@ s32 ncpod_entrypoint_18(void)
 
 void ncpod_entrypoint_19(NcPod *arg0, s32 arg1)
 {
-    func_808007D8_ncpod(arg0);
+    func_808007D8_ncpod(arg0, arg1);
     arg0->unk10 = arg1;
 }
 
