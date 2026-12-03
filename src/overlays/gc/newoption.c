@@ -47,7 +47,13 @@ void gcnewoption_entrypoint_11(OptionState* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_8080103C_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808010E0_gcnewoption.s")
+void _gczoomboxdata_entrypoint_0(s32);
+
+void func_808010E0_gcnewoption(OptionState* arg0, s32 arg1) {
+	if (*(s16*)((u8*)arg0 + 0x238) == 0) {
+		_gczoomboxdata_entrypoint_0(*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2));
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801114_gcnewoption.s")
 
