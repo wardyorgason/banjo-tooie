@@ -1,6 +1,7 @@
 #include "gc/cubesearch.h"
 
 s32 func_80800590_gccubesearch(f32*, s32, s32, f32 (*)(f32*, f32*));
+s32 gccubesearch_entrypoint_7(s32*, s32*, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_0.s")
 
@@ -31,7 +32,14 @@ void gccubesearch_entrypoint_6(s32 arg0,s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_9.s")
+s32 gccubesearch_entrypoint_9(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 sp18[2];
+
+    sp18[0] = arg0;
+    sp18[1] = -1;
+    return gccubesearch_entrypoint_7(sp18, arg1, arg2);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_10.s")
 
