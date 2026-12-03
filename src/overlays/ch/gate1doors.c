@@ -1,6 +1,32 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gate1doors/func_80800000_chgate1doors.s")
+void func_80103110(Actor*, u32);
+Actor* func_80106790(Unk80132ED0 *);
+s32 actor_disableCollision(Actor*);
+void flag_setValueTrue(s32);
+
+s32 func_80800000_chgate1doors(Actor *arg0, s32 arg1, f32 arg2)
+{
+    Actor *other;
+
+    switch (arg1) {
+    case 0x40:
+        other = func_80106790(arg0->unk3C);
+        if ((s32)arg0->unk70_10 < 3) {
+            func_80103110(arg0, 1);
+        }
+        if ((s32)other->unk70_10 < 3) {
+            func_80103110(other, 1);
+        }
+        actor_disableCollision(arg0);
+        actor_disableCollision(other);
+        flag_setValueTrue(0xB1);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 s32 flag_getValue(s32);
 s32 actor_disableCollision(Actor*);
