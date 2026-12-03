@@ -41,7 +41,13 @@ ActorData* chmayafarmer_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800C58_chmayafarmer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D18_chmayafarmer.s")
+extern f32* func_800CC63C(s32, s32);
+
+void func_80800D18_chmayafarmer(Actor* arg0)
+{
+    u32 f = *(u32*)((u8*)arg0 + 0x70);
+    ml_vec3f_copy((f32*)arg0->actorData, func_800CC63C((f >> 25) - 1, ((f << 22) >> 26) - 1));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D60_chmayafarmer.s")
 
