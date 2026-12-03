@@ -60,7 +60,31 @@ s32 func_80800240_chbilldrillplate(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808002A0_chbilldrillplate.s")
+extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+
+void func_808002A0_chbilldrillplate(Actor* arg0)
+{
+    Actor* arr[4];
+    s32 n;
+    s32 i;
+    s32 count;
+    PlateEntry* e;
+
+    n = _subaddiefind_entrypoint_4(0x3DC, arr, 4);
+    count = n;
+    for (i = 0; i < n; i++) {
+        if ((s32)arr[i]->unk70_10 >= 3) {
+            count--;
+        }
+    }
+    if (count == 3 || count == 0) {
+        e = func_80800FCC_chbilldrillplate();
+        if (count == 0) {
+            flag_setValueTrue(e->unkC);
+        }
+        _glcutDll_entrypoint_6(e->unk2, e->unkE);
+    }
+}
 
 void func_80800358_chbilldrillplate(Actor* arg0)
 {
