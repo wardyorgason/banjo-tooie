@@ -7,7 +7,49 @@ extern f32 D_80136F40[3];
 f32 func_8010C4AC(Actor*);
 f32 func_80103F38(Actor*, f32*);
 
+/* prototypes for this file's unit functions */
+s32 func_800CC338(f32*, s32, s32);
+s32 func_8010B800(Actor*, f32*, s32, s32);
+s32 func_8010C2D8(Actor*, f32*, f32, Actor*);
+s32 func_8010A980(Actor*, f32*, s32, s32);
+f32 func_8010C460(Actor*);
+void func_801045AC(Actor*, f32*, f32*, s32);
+s32 func_8010B330(Actor*, s32, s32, s32);
+f32 func_800EC708(Unk80132ED0*);
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+s32 func_8010AD4C(Actor*, f32*, s32, s32);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+s32 func_8010B71C(Actor*, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010A980.s")
+#else
+// NONMATCHING: tail only: beqzl+lw s0 in delay slot instead of beqz+nop, and move v1,zero placed after lw ra
+s32 func_8010A980(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 tmp2C;
+    s32 tmp28;
+    s32 ret;
+
+    tmp2C = func_8010A698(arg0);
+    func_8010A624(arg0);
+    sp3C[0] = arg1[0];
+    sp3C[1] = arg1[1] + 4.0f;
+    sp3C[2] = arg1[2];
+    sp30[0] = arg0->position[0];
+    sp30[1] = arg0->position[1] + 4.0f;
+    sp30[2] = arg0->position[2];
+    tmp28 = func_800C6A7C(sp3C, sp30, D_80136F30, arg0->unk14);
+    ml_vec3f_copy(D_80136F20, sp30);
+    func_8010A654(arg0, tmp2C);
+    ret = 0;
+    if (tmp28 != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_8010AA54(f32* arg0) {
     ml_vec3f_copy(arg0, D_80136F30);
@@ -40,9 +82,31 @@ s32 arg3;
     return func_8010AAC0(arg0, arg1, arg2, arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AD4C.s")
+#else
+// NONMATCHING: float literal goes to .rodata+8 instead of D_80126518, d/res spill slots swapped, tail beqzl
+s32 func_8010AD4C(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    s32 res;
+    s32 ret;
+    f32 d;
+    f32 dist;
 
-s32 func_8010AD4C(Actor*, s32, s32, s32);
+    d = func_800EC708(arg0->unk0);
+    dist = func_8010A40C(arg0) * (d * 0.666f);
+    arg1[1] += dist;
+    arg0->position[1] += dist;
+    res = func_800BF340(arg1, arg0->position, D_80136F30, arg0->unk14, dist);
+    ml_vec3f_copy(D_80136F20, arg0->position);
+    arg1[1] -= dist;
+    arg0->position[1] -= dist;
+    ret = 0;
+    if (res != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8010AE30(arg0, arg1, arg2, arg3)
 Actor* arg0;
@@ -138,7 +202,35 @@ s32 arg3;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B1F4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B330.s")
+#else
+// NONMATCHING: a1 spill at 32(sp) vs 36(sp), beqz vs beqzl, res in t0 vs v1, trailing move v0,v1
+s32 func_8010B330(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 y;
+    s32 res;
+    s32 ret;
+
+    y = func_8010C460(arg0);
+    ml_vec3f_copy(sp3C, arg0->position);
+    sp3C[1] += y;
+    ml_vec3f_copy(sp30, arg0->position);
+    sp30[1] -= 100.0f;
+    res = func_800C6A7C(sp3C, sp30, D_80136F40, arg0->unk14);
+    ret = 0;
+    if (res != 0) {
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        ml_vec3f_copy(arg0->position, sp30);
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, sp30, *(s32*)((u8*)res + 8));
+        }
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B410.s")
 
@@ -158,9 +250,51 @@ s32 func_8010B69C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
     return y == arg0->position[1];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B71C.s")
+s32 func_8010B71C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 sp34[3];
+    f32 y;
+    f32 dt;
+    s32 res;
 
+    y = func_8010C460(arg0);
+    dt = time_getDelta();
+    sp34[0] = arg0->position[0];
+    sp34[1] = arg0->position[1] + y;
+    sp34[2] = arg0->position[2];
+    arg0->position[1] += ((f32*)arg0->actorData)[5] * dt;
+    res = func_800BEF00(sp34, arg0->position, D_80136F40, arg0->unk14);
+    if (res != 0) {
+        ((f32*)arg0->actorData)[5] = 0.0f;
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, arg0->position, *(s32*)((u8*)res + 8));
+        }
+        return 1;
+    }
+    ((f32*)arg0->actorData)[5] -= ((f32*)arg0->actorData)[7] * dt;
+    return 0;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B800.s")
+#else
+// NONMATCHING: bitfield update block uses t7/t9/t0/t1/t8/t2 instead of t8/t9/t0/t1/t2/t3 and loads 0x72 before the addiu
+s32 func_8010B800(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    s32 idx;
+
+    if (arg0->unk70_25 != 0) {
+        idx = func_800CC338(arg0->position, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+        if (idx == -1) {
+            ml_vec3f_copy(arg0->position, arg1);
+            return 1;
+        }
+        *(u16*)((u8*)arg0 + 0x72) = (u16)((((idx + 1) << 4) & 0x3F0)
+            | (*(u16*)((u8*)arg0 + 0x72) & 0xFC0F));
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 s32 func_8010B8A4(arg0, arg1, arg2, arg3)
 Actor* arg0;
@@ -237,7 +371,31 @@ s32 func_8010BF4C(Actor* arg0, void* arg1, f32 arg2, s32 arg3, s32 arg4)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C100.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C2D8.s")
+#else
+// NONMATCHING: frame 72 vs 64 (one local too many), f4/f18 swapped, bc1fl instead of bc1f+nop, result in v1
+s32 func_8010C2D8(Actor* arg0, f32* arg1, f32 arg2, Actor* arg3) {
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 temp1;
+    f32 temp2;
+    f32 mag;
+    s32 ret;
+
+    temp1 = func_80103F38(arg3, sp34);
+    temp2 = func_8010A40C(arg3) * temp1;
+    ml_getdiff_vec3f(sp28, arg1, sp34);
+    mag = ml_vec3f_magnitude_sq(sp28);
+    ret = 0;
+    if (mag < (temp2 + arg2) * (temp2 + arg2)) {
+        ml_vec3f_set_length(sp28, temp2 + 4.0f - sqrtf(mag));
+        ml_vec3f_add(arg0->position, sp28);
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_8010C3A8(Actor* arg0, u32 arg1, f32 arg2)
 {
