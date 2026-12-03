@@ -194,7 +194,19 @@ void func_80801B00_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801BE0_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808023AC_chstoneballcontrol.s")
+void func_808023AC_chstoneballcontrol(Actor *arg0)
+{
+    s32 cur = func_808026A0_chstoneballcontrol(arg0);
+
+    if (map_getCurrent() != 0xBB) {
+        arg0->position[1] = 30.0f;
+    } else {
+        arg0->position[1] = -320.0f;
+    }
+    if (cur != -1) {
+        func_8080282C_chstoneballcontrol(arg0, cur);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802418_chstoneballcontrol.s")
 
