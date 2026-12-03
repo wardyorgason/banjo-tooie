@@ -63,7 +63,9 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u8 pad[0x65];
-    /* 0x65 */ u8 pad65_7 : 7;
+    /* 0x65 */ u8 pad65_7 : 4;
+    /* 0x65 */ u8 unk65_3 : 1;
+    /* 0x65 */ u8 pad65_2 : 2;
     /* 0x65 */ u8 unk65_0 : 1;
 } ToxicCloudByte65;
 
@@ -232,7 +234,39 @@ void func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
     arg0->rotation[1] = temp;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808011A0_chfactorytoxiccloud.s")
+s32 func_808011A0_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 one = 1;
+
+    switch (arg1) {
+        case 0x40:
+            func_800BBCB8((f32*)arg0->actorData, NULL, arg0->scale, 4, &D_80801518_chfactorytoxiccloud);
+            actor_mark_delete(arg0);
+            if (arg0->unk64_19) {
+                func_800CF494();
+                ((ToxicCloudByte65*)arg0)->unk65_3 = 0;
+            }
+            return 1;
+        case 1:
+            if (arg0->unk70_10 != one) {
+                func_80102424(arg0, 3);
+            }
+            return 1;
+        case 2:
+            if (!func_80107070(arg0, 1)) {
+                func_80102424(arg0, 6);
+                _subaddiefade_entrypoint_3(arg0);
+            }
+            return 1;
+        case 0x38:
+            func_80101074(&D_80801434_chfactorytoxiccloud);
+            return 2;
+        case 0x97:
+            func_80101010(&D_8080155C_chfactorytoxiccloud);
+            return 1;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808012C4_chfactorytoxiccloud.s")
