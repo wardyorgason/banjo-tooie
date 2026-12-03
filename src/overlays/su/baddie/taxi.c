@@ -45,7 +45,16 @@ typedef struct {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/func_80800220_subaddietaxi.s")
+s32 func_80800220_subaddietaxi(Actor *arg0, f32 arg1) {
+    f32 sp24[3];
+    f32 yaw;
+    f32 temp;
+
+    func_8010D254(sp24);
+    temp = func_800F1DF4(sp24, arg0->position);
+    yaw = func_80090010();
+    return mlAbsF(func_800F1DCC(yaw, temp)) < arg1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_2.s")
 
