@@ -42,4 +42,19 @@ struct HeapHeader *func_8001BE94(s32 size) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001C070.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33860/func_8001C0A0.s")
+struct HeapHeader *func_8001C0A0(s32 size) {
+    struct HeapHeader *block = FIRST_BLOCK()->header.next;
+
+    size = func_8001BD30(size > 0 ? size : 1);
+    while ((!BLOCK_CAN_HOLD(block, size) || block->state != HEAP_BLOCK_STATE_EMPTY)
+           && block->next != &LAST_BLOCK()->header) {
+        block = block->next;
+    }
+    if (block->state != HEAP_BLOCK_STATE_EMPTY) {
+        return NULL;
+    }
+    if (!BLOCK_CAN_HOLD(block, size)) {
+        return NULL;
+    }
+    return block;
+}
