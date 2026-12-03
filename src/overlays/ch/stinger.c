@@ -17,6 +17,7 @@ void _sumissilehome_entrypoint_1(Actor *, void *, s32);
 void _sumissilehome_entrypoint_3(Actor *, void *, s32);
 void _sumissilehome_entrypoint_4(Actor *, void *, s32);
 void _sumissilehome_entrypoint_5(Actor *, void *, f32, f32);
+void _sumissilehome_entrypoint_6(Actor *, void *);
 s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 s32 func_800F0734(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
 s32 func_800CD820(Unk80132ED0 *, f32 *, f32 *, f32);
