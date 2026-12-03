@@ -1902,7 +1902,28 @@ ActorData* chgameselect_entrypoint_6()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806FAC_chgameselect.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807030_chgameselect.s")
+void func_80807030_chgameselect(Actor* arg0)
+{
+    s32 i;
+    s32* data;
+    void* temp;
+
+    data = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 4; i++) {
+        temp = (void*)data[i];
+        if (temp != 0) {
+            _gczoombox_entrypoint_0((s32)temp);
+        }
+        temp = (void*)data[i + 4];
+        if (temp != 0) {
+            heap_free(temp);
+        }
+    }
+    temp = (void*)data[8];
+    if (temp != 0) {
+        heap_free(temp);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808070C0_chgameselect.s")
 
