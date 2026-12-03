@@ -15,7 +15,46 @@ u8 func_80800028_badeathmatch(s32 arg0) {
     return D_80800550_badeathmatch[arg0 - 1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/deathmatch/badeathmatch_entrypoint_0.s")
+#else
+// NONMATCHING: only the register holding the s16* (v1 vs a0) differs
+s32 badeathmatch_entrypoint_0(PlayerState* self)
+{
+    BaDeathmatch* dm;
+    s32 i;
+    s32 cur;
+    s32 v;
+    s16* p;
+
+    dm = self->deathmatch;
+    i = 1;
+    cur = dm->unk20;
+    do
+    {
+        v = func_80800028_badeathmatch(cur);
+        p = &dm->unk0[v];
+        i++;
+        cur = v;
+        if (p[8] != 0)
+        {
+            break;
+        }
+    } while (i != 8);
+    if (p[0] == 0)
+    {
+        do
+        {
+            v = func_80800028_badeathmatch(cur);
+            p = &dm->unk0[v];
+            cur = v;
+        } while (p[0] == 0);
+    }
+    self->deathmatch->unk20 = cur;
+    func_800FC6B0(_gcegg_entrypoint_2(cur));
+    return cur;
+}
+#endif
 
 void badeathmatch_entrypoint_1(PlayerState* self)
 {
