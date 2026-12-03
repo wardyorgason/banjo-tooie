@@ -54,7 +54,61 @@ s32 func_80800AAC_chminisubgame(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800BA8_chminisubgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800EC8_chminisubgame.s")
+typedef struct {
+    f32 unk18[3];
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+    f32 unk30;
+    s32 unk34;
+} MiniSubLocal;
+
+#define MSLOCAL(a) ((MiniSubLocal *)&(a)->actorData)
+
+void func_800E3980(f32 *);
+void func_80102424(Actor *, s32);
+void func_80102BF8(Actor *, f32, f32, f32);
+f32 func_80102D78(Actor *, f32 *);
+void func_8010D600(f32 *);
+f32 time_getDelta(void);
+f32 func_80013970(f32);
+s32 timer_reachedZero(f32 *);
+s32 func_8010C9B0(f32 *, u32);
+s32 flag_getValue(s32);
+s32 func_80801058_chminisubgame(Actor *, s32, Unk80132ED0 *);
+
+void func_80800EC8_chminisubgame(Actor *arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    switch (arg0->unk70_10) {
+        case 3:
+            if (MSLOCAL(arg0)->unk34 >= 0) {
+                func_800E3980(sp34);
+                arg0->unk54 = func_80102D78(arg0, sp34);
+                func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
+            }
+            if (!flag_getValue(0)) {
+                func_80102424(arg0, 1);
+            }
+            break;
+        case 1:
+            if (arg0->unk58 < 5.0f) {
+                func_80102424(arg0, 2);
+            }
+        case 2:
+            func_8010D600(sp28);
+            arg0->unk54 = func_80102D78(arg0, sp28);
+            func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
+            MSLOCAL(arg0)->unk28 += (240.0f + (arg0->unk58 / MSLOCAL(arg0)->unk2C) * -120.0f) * time_getDelta();
+            arg0->position[1] = func_80013970(MSLOCAL(arg0)->unk28) * arg0->unk50 + MSLOCAL(arg0)->unk30;
+            if (timer_reachedZero(&arg0->unk58) || func_8010C9B0(arg0->position, (s32)MSLOCAL(arg0)->unk24)) {
+                func_80801058_chminisubgame(arg0, 0x3E, NULL);
+            }
+            break;
+    }
+}
 
 s32 _subaddiemulti_entrypoint_5(Unk80132ED0 *);
 Actor *func_80106790(Unk80132ED0 *);
