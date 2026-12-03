@@ -116,7 +116,34 @@ void func_800FAD68(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4440/func_800FAE44.s")
+#else
+// NONMATCHING: register allocation / instruction scheduling only; frame size and all offsets match
+void func_800FAE44(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp20[2];
+    f32 scale;
+
+    scale = 2.0f;
+    ml_vec3f_assign_value(sp2C, arg0[0], arg0[1] + arg3, arg0[2]);
+    ml_vec3f_copy(arg1, arg0);
+    if (func_800C6C94(sp2C, arg2, sp38, arg5) != 0) {
+        arg1[0] = sp38[0] * scale + arg0[0];
+        arg1[1] = sp38[1] * scale + arg0[1];
+        arg1[2] = sp38[2] * scale + arg0[2];
+        sp44[0] = sp38[0] * scale + arg0[0];
+        sp44[1] = sp38[1] * scale + arg0[1];
+        sp44[2] = sp38[2] * scale + arg0[2];
+        ml_vec3f_copy(arg0, sp44);
+        if (arg4 != 0) {
+            func_800FACA0((Unk1ED4440_B *)arg0, arg3 + arg2, arg5);
+        }
+    }
+}
+#endif
 
 f32 ml_vec3f_dot_product(f32 *a, f32 *b);
 
