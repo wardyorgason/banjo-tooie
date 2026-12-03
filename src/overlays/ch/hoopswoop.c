@@ -23,6 +23,8 @@ void func_808006A0_chhoopswoop(Actor*);
 void func_80801A10_chhoopswoop();
 void func_80801D8C_chhoopswoop(Actor*);
 void _susubgame_entrypoint_11(s32);
+s32 _susubgame_entrypoint_2(Actor*, void*);
+void _susubgame_entrypoint_4(Actor*, void*);
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _subaddiemulti_entrypoint_1(s32, s32);
 s32 _subaddiemulti_entrypoint_2();
@@ -70,7 +72,17 @@ void func_80800024_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808004BC_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800620_chhoopswoop.s")
+void func_80800620_chhoopswoop(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    if (func_800CEAA8(arg0->unk6C_0)) {
+        func_800CE88C(arg0->unk6C_0, 0);
+    }
+    if (_susubgame_entrypoint_2(arg0, mem + 0x4C4)) {
+        _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808006A0_chhoopswoop.s")
 
