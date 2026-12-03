@@ -80,7 +80,12 @@ s32 sukickball_entrypoint_8(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_9.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_10.s")
+void sukickball_entrypoint_10(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p = (u8*)actor_getAdditionalMem(arg0, 0) + arg1;
+
+    *(u8*)(p + 0x34) = arg2;
+}
 
 void sukickball_entrypoint_11(Actor* arg0, s32 arg1)
 {
