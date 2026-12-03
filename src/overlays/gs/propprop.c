@@ -23,7 +23,9 @@ f32 func_8080001C_gspropprop(PropPos *arg0) {
     return func_800B0CFC(func_800BFC94(_gsproplookup_entrypoint_1(arg0)));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propprop/func_80800050_gspropprop.s")
+f32 func_80800050_gspropprop(PropPos *arg0) {
+    return func_800B2354(func_800B2840((void *)func_800BFC34(_gsproplookup_entrypoint_0(arg0))));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propprop/gspropprop_entrypoint_1.s")
 
