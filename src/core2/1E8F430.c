@@ -198,7 +198,48 @@ s32 func_800B5FE4(arg0, arg1, arg2, arg3) u8 arg0; f32* arg1; s32 arg2; s32 arg3
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B60C0.s")
+void func_800AF5B0(ImageStruct*, s32*, s32*);
+
+void func_800B60C0(GraphicsBuffers* arg0, f32* arg1, f32* arg2, f32 arg3)
+{
+    f32 x;
+    f32 y;
+    s32 w4;
+    s32 h4;
+    s32 w;
+    s32 h;
+    ImageStruct* img;
+    s32 pts[2];
+
+    img = asset_load(D_80128180.unk28);
+    func_800AF5B0(img, &w, &h);
+    w4 = w / 4;
+    h4 = h / 4;
+    if (D_80128180.unk1F == 0) {
+        *arg1 -= ((f32)w4 * 0.5f) * arg3;
+        D_80128180.unk1F = 1;
+    }
+    x = *arg1;
+    y = *arg2;
+    if (D_80128180.unk1E != 0) {
+        x += rand_fBounded(-1.0f, 1.0f) * arg3;
+        y += rand_fBounded(-1.0f, 1.0f) * arg3;
+    }
+    y -= ((f32)h4 * 0.5f) * arg3;
+    pts[0] = x * 4.0f;
+    pts[1] = y * 4.0f;
+    func_800E257C(D_80128180.unk27);
+    func_800E24F8(D_80128180.unk24, D_80128180.unk25, D_80128180.unk26);
+    func_800E2568(w, h);
+    func_800E253C(arg3);
+    func_800E7988((Gfx**)arg0, 0x80000);
+    func_800E2E48(arg0, img, D_80128180.unk2A - 1, pts);
+    *arg1 += (f32)w4 * arg3;
+    func_800E7A2C((Gfx**)arg0);
+    func_800E7988((Gfx**)arg0, 0);
+    D_80128180.unk2A = 0;
+    D_80128180.unk28 = D_80128180.unk2A;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B62CC.s")
 
