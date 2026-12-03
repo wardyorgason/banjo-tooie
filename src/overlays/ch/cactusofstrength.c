@@ -79,7 +79,36 @@ void func_808003EC_chcactusofstrength(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800440_chcactusofstrength.s")
+void func_808004F8_chcactusofstrength(Actor *, s32);
+u32 character_getActiveIndex(void);
+Actor *_subaddiefind_entrypoint_0(f32 *, s32, s32, s32);
+void func_800F7F98(u32, s32);
+
+s32 func_80800440_chcactusofstrength(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *found;
+
+    switch (arg1) {
+    case 0xA:
+        func_808004F8_chcactusofstrength(arg0, arg2);
+        break;
+    case 0xB:
+        if (arg2 == 2) {
+            actor_mark_delete(arg0);
+        }
+        func_800F7F98(character_getActiveIndex(), 0);
+        return 3;
+    case 0x95:
+        found = _subaddiefind_entrypoint_0(arg0->position, 0x13A, -1, 0);
+        if (found != NULL) {
+            arg0->unk3C = found->unk0;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808004F8_chcactusofstrength.s")
 
