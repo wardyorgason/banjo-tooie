@@ -49,4 +49,43 @@ s32 subaddiemarker_entrypoint_0(void *arg0, s32 arg1, Marker_subaddiemarker *arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/marker/subaddiemarker_entrypoint_1.s")
+#else
+// NONMATCHING: register allocation, frame size (-48 vs -56), extra f20 spill and scheduling only
+s32 subaddiemarker_entrypoint_1(s32 arg0, s32 arg1, s32 arg2, Marker_subaddiemarker *arg3) {
+    Prop **p;
+    Prop **end;
+    Marker_subaddiemarker *m;
+    u32 t;
+    f32 f;
+    s32 count;
+    s32 ret;
+
+    m = arg3;
+    count = _gccubesearch_entrypoint_9(arg1, B_808001E0_subaddiemarker, 0x28);
+    ret = 0;
+    if (count > 0) {
+        p = B_808001E0_subaddiemarker;
+        end = p + count;
+        do {
+            if (arg2 == (u32)((Marker_subaddiemarker_Prop *)*p)->unk6 >> 7) {
+                m->unk14 = _gspropmarker_entrypoint_3((s32 *)*p);
+                t = ((Marker_subaddiemarker_Prop *)*p)->unkC >> 23;
+                f = (f32)t;
+                if ((s32)t < 0) {
+                    f += 4294967296.0f;
+                }
+                m->unk10 = f;
+                m->unkC = (u32)((Marker_subaddiemarker_Prop *)*p)->unk6 >> 7;
+                ml_vec3s_to_vec3f(m->pos, (*p)->position);
+                m++;
+                ret++;
+            }
+            p++;
+        } while (p < end);
+    }
+    return ret;
+}
+#endif
+
