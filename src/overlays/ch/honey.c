@@ -15,7 +15,9 @@ typedef struct {
     u8 pad76[0x78 - 0x76];
     u32 pad78_26 : 26;
     u32 unk78_5 : 1;
-    u32 pad78_0 : 5;
+    u32 pad78_4 : 1;
+    u32 unk78_3 : 1;
+    u32 pad78_0 : 3;
     u8 unk79;
 } ChHoneyLocal;
 
@@ -44,6 +46,17 @@ void func_808000C4_chhoney(Actor *, s32);
 s32 _subaddiefind_entrypoint_6(void *, Actor **, s32);
 void func_800FFA88(Unk80132ED0 *);
 extern u8 D_80801020_chhoney[];
+s32 rand_percentChance(f32);
+f32 rand_fBounded(f32, f32);
+void ml_translateAngleDist_3D(f32 *, f32, f32, f32);
+s32 _subaddieskeleton_entrypoint_0(Actor *, s32, f32 *);
+void _fxtwinkle_entrypoint_0(f32 *);
+void func_8010DD20(Actor *, s32, s32);
+void func_800DF744(s32, s32);
+void func_80109EEC(Actor *, s32);
+void func_80800328_chhoney(Actor *, Actor *);
+void func_80800688_chhoney(Actor *);
+extern s32 D_80127194;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
 
@@ -119,7 +132,72 @@ void func_80800328_chhoney(Actor *arg0, Actor *arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_8080046C_chhoney.s")
+#else
+// NONMATCHING: instruction scheduling and one spill slot (same calls and constants)
+s32 func_8080046C_chhoney(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 a1;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        *(u8 *)((u8 *)arg0 + 0x79) = *(u8 *)((u8 *)arg0 + 0x79) & 0xFFFC;
+        func_80800328_chhoney(arg0, (Actor *)arg2);
+        return 1;
+    case 0x2E:
+        switch ((s16)arg2)
+        {
+        case 0xCE6:
+            func_808000C4_chhoney(arg0, 2);
+            return 1;
+        case 0xCE7:
+            func_808000C4_chhoney(arg0, 3);
+            return 1;
+        }
+        return 1;
+    case 0x1F:
+        if (((ChHoneyLocal *)arg0)->unk78_3)
+        {
+            a1 = 2;
+        }
+        else
+        {
+            a1 = 3;
+        }
+        func_8010DD20(arg0, a1, arg2);
+        if (arg0->unk0->unk24_22 == 0x55)
+        {
+            return 1;
+        }
+        func_800DF744(3, (*(u8 *)((u8 *)arg0 + 0x79) >> 4) & 0xF);
+        return 1;
+    case 0x95:
+        {
+            u8 f = *(u8 *)((u8 *)arg0 + 0x65) & 0xF7;
+
+            f = (f & 0xEF) | ((1 - ((ChHoneyLocal *)arg0)->unk78_3) << 4);
+            *(u8 *)((u8 *)arg0 + 0x65) = f;
+        }
+        func_80109EEC(arg0, 0x44);
+        if (arg0->unk0->unk24_22 == 0x55 || arg0->unk0->unk24_22 == 0x22B || arg0->unk0->unk24_22 == 0x22C)
+        {
+            if (((ChHoneyLocal *)arg0)->unk78_5)
+            {
+                return 1;
+            }
+            if (++D_80127194 >= 0xB)
+            {
+                func_80800688_chhoney(arg0);
+                return 1;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern s32 D_80127194;
 void func_8010DCB4(s32);
@@ -182,7 +260,37 @@ void func_80800688_chhoney(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800754_chhoney.s")
+#else
+// NONMATCHING: float constant relocation (.rodata vs R_80800FE8_chhoney) and one temp register
+void func_80800754_chhoney(Actor *arg0)
+{
+    f32 sp60[4];
+    s32 i;
+
+    switch (arg0->unk0->unk24_22)
+    {
+    case 0x55:
+        break;
+    case 0x22B:
+    case 0x22C:
+        if ((s32)(*(u32 *)((u8 *)arg0 + 0x7C) << 19) < 0)
+        {
+            for (i = 0; i < 4; i++)
+            {
+                if (rand_percentChance(0.03f))
+                {
+                    _subaddieskeleton_entrypoint_0(arg0, 1, sp60);
+                    ml_translateAngleDist_3D(sp60, rand_fBounded(0.0f, 360.0f), rand_fBounded(0.0f, 360.0f), 50.0f);
+                    _fxtwinkle_entrypoint_0(sp60);
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
 
 f32 ml_map_f(f32, f32, f32, f32, f32);
 void func_800C4B64(f32);
