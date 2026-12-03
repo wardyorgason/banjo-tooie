@@ -62,7 +62,35 @@ void gspropsDll_entrypoint_0(s16 *arg0, s32 *arg1, s32 *arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/func_808004E0_gspropsDll.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/func_80800524_gspropsDll.s")
+void func_80800524_gspropsDll(s16 *arg0) {
+    s32 i;
+    s32 j;
+    s32 count;
+    s32 n;
+    Prop tmp;
+
+    n = arg0[1];
+    count = 0;
+    for (i = 0; i < n; i++) {
+        if (func_808004E0_gspropsDll(func_800E9BF4(arg0, i)) != 0) {
+            j = i;
+            count++;
+            if (i > 0) {
+            while (func_808004E0_gspropsDll(func_800E9BF4(arg0, j)) != 0 &&
+                   func_808004E0_gspropsDll(func_800E9BF4(arg0, j - 1)) == 0) {
+                aligned4_memcpy(&tmp, func_800E9BF4(arg0, j), 0x14);
+                aligned4_memcpy(func_800E9BF4(arg0, j), func_800E9BF4(arg0, j - 1), 0x14);
+                aligned4_memcpy(func_800E9BF4(arg0, j - 1), &tmp, 0x14);
+                j--;
+                if (j <= 0) {
+                    break;
+                }
+            }
+            }
+        }
+    }
+    *(u8 *)func_800BE5C4(arg0) = count;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_3.s")
