@@ -248,7 +248,61 @@ s32 func_80800B40_chcoderoombits(Actor *arg0, ChCodeRoomBitsData *arg1)
 }
 #endif
 
+s32 func_800BEA88(s32);
+s32 timer_reachedValueInc(f32 *, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
+void _chcoderoombits_entrypoint_2(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800BF4_chcoderoombits.s")
+#else
+// NONMATCHING: 0.2f/0.6f load from .rodata not R_80801154/R_80801158, constant registers swapped (f20/f24), actor ptr in s1 not s0
+void func_80800BF4_chcoderoombits(Actor *arg0)
+{
+    u8 *p;
+    Unk80132ED0 *owner;
+    s32 id;
+    s32 i;
+    f32 zero;
+    f32 one;
+    f32 c06;
+    f32 c02;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    owner = arg0->unk0;
+    id = func_800BEA88(0);
+    zero = 0.0f;
+    one = 1.0f;
+    c06 = 0.6f;
+    c02 = 0.2f;
+    for (i = 0; i != 0x1A; i++, p += 12) {
+        switch (*(s32 *)(p + 0x24)) {
+        case 0:
+            *(f32 *)(p + 0x1C) = zero;
+            break;
+        case 1:
+            if (timer_reachedValueInc((f32 *)(p + 0x20), c02)) {
+                *(s32 *)(p + 0x24) = 2;
+            }
+            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), c02, c02, zero, one);
+            break;
+        case 2:
+            *(f32 *)(p + 0x1C) = one;
+            break;
+        case 3:
+            if (timer_reachedValueInc((f32 *)(p + 0x20), c06)) {
+                *(s32 *)(p + 0x24) = 0;
+            }
+            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), c06, c06, one, zero);
+            break;
+        }
+        if (id) {
+            _glid_entrypoint_0(id, i + 1, (void *)_chcoderoombits_entrypoint_2, owner);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800D90_chcoderoombits.s")
