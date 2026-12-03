@@ -64,6 +64,46 @@ extern void func_80102FDC(Actor*, f32);
 extern void func_80105A9C(Actor*, f32);
 extern f32 D_80802B4C_chboilerboss[4];
 
+extern void func_800A51C0();
+extern void func_80109FE8(Actor*, s32);
+extern void flag_setValueTrue(GameFlag);
+extern void _gcfrontend_entrypoint_9(s32);
+extern s32 actor_enableCollision(Actor*);
+extern u32 func_800FDC28(u32);
+extern void func_808026F0_chboilerboss(Actor*);
+extern f32 D_80802B5C_chboilerboss;
+extern void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+extern void _capod_entrypoint_6(Unk80132ED0*, s32, s32);
+extern s32 _plcamera_entrypoint_10(s32);
+extern s32 _plcamera_entrypoint_9(u32, f32[3], f32);
+extern s32 func_800F5EF8(s32);
+extern void* func_80110014(s32);
+extern void func_80116088(void*, f32*);
+extern void _capod_entrypoint_7(s32, s32);
+extern void _capod_entrypoint_8(s32);
+extern void _gcdialogcamera_entrypoint_3(f32*, f32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern void _gcdialogcamera_entrypoint_5(f32*);
+extern void _gcdialogcamera_entrypoint_8(void);
+extern f32 D_80802AA0_chboilerboss[];
+extern f32 D_80802EA4_chboilerboss;
+extern void _chexploder_entrypoint_12(Actor*, s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 func_800D395C();
+extern void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
+extern void flag_setValueFalse(GameFlag);
+extern s32 D_80802F60_chboilerboss;
+extern s32 D_80802EF8_chboilerboss;
+extern void func_808010F4_chboilerboss(Actor*);
+extern s32 func_800AE0E8(s16);
+extern s32 func_800AE080(s16);
+extern s32 func_800B2768(s32);
+extern s32 func_80103CDC(Actor*, s32);
+extern s32 func_800B2840(s32);
+extern void _dbmorph_entrypoint_4(s32, s32, s32, s32, s32);
+extern void func_800DF744(s32, s32);
+extern void func_800DF5D8(u32, u32, u32, s32);
+
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
 {
@@ -311,7 +351,23 @@ void func_8080221C_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808022BC_chboilerboss.s")
+void func_808022BC_chboilerboss(Actor* arg0)
+{
+    Unk80132ED0* a;
+    Unk80132ED0* b;
+
+    a = func_80106790(func_80101080());
+    b = func_80106790(func_80101080());
+    _chexploder_entrypoint_12(b, 0x4B);
+    func_808027E4_chboilerboss(arg0, 8, 0x30, (s32)a->unk0);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802F60_chboilerboss);
+    func_800BABB8(0, arg0->position, arg0->position, arg0->scale, (s32*)&D_80802EF8_chboilerboss);
+    if (func_800D395C() == 0) {
+        collectable_spawnItem(0xB, 1, arg0->position, 1, 0);
+    }
+    flag_setValueTrue(0x86);
+    flag_setValueFalse(0x670);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_8080238C_chboilerboss.s")
@@ -332,7 +388,23 @@ s32 func_808023C8_chboilerboss(Actor* arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802414_chboilerboss.s")
+void func_80802414_chboilerboss(Actor* arg0)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_808026F0_chboilerboss(arg0);
+    func_800A51C0();
+    func_80800F34_chboilerboss(arg0, 5);
+    func_80109FE8(arg0, 1);
+    p[0x55] = 1;
+    *(f32*)(p + 0x48) = D_80802B5C_chboilerboss * 0.5f;
+    *(s32*)(p + 0x60) = 2;
+    flag_setValueTrue(0x179);
+    _gcfrontend_entrypoint_9(0x24);
+    actor_enableCollision(arg0);
+    func_800FDC28(3);
+}
 
 void func_808024B8_chboilerboss(s32 arg0)
 {
@@ -367,7 +439,24 @@ void func_80802594_chboilerboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808025DC_chboilerboss.s")
+void func_808025DC_chboilerboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp28[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (*(u8*)(p + 0x57) == 0) {
+        return;
+    }
+    if (_plcamera_entrypoint_10(character_getActiveIndex()) != 0x14) {
+        *(u8*)(p + 0x57) = 0;
+        return;
+    }
+    ml_vec3f_copy(sp28, arg0->position);
+    sp28[1] += 400.0f;
+    _plcamera_entrypoint_9(character_getActiveIndex(), sp28, 0);
+    func_80116088(func_80110014(func_800F5EF8(character_getActiveIndex())), sp28);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802690_chboilerboss.s")
@@ -397,6 +486,48 @@ void func_808026F0_chboilerboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802730_chboilerboss.s")
+void func_80802730_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808027E4_chboilerboss.s")
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (*(u8*)(p + 0x59)) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x14, 0);
+        /* fallthrough */
+    case 1:
+        _capod_entrypoint_8(1);
+        *(u8*)(p + 0x59) = 2;
+        _gcdialogcamera_entrypoint_3(D_80802AA0_chboilerboss, arg0->scale);
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_5(arg0->rotation);
+        _gcdialogcamera_entrypoint_8();
+        /* fallthrough */
+    case 2:
+        _capod_entrypoint_7(arg1, arg2);
+        break;
+    }
+}
+
+void func_808027E4_chboilerboss(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg3 == 0) {
+        arg3 = (s32)arg0->unk0;
+    }
+    switch (*(u8*)(p + 0x59)) {
+    case 0:
+        _capod_entrypoint_2(arg0->unk0, 0x14, arg2);
+        /* fallthrough */
+    case 2:
+        *(u8*)(p + 0x59) = 1;
+        break;
+    case 1:
+        break;
+    default:
+        return;
+    }
+    _capod_entrypoint_6(arg3, arg1, arg2);
+}
