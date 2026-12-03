@@ -6,6 +6,22 @@
 #include "core2/1EA9160.h"
 #include "maps.h"
 
+void _chbouncycastle_entrypoint_4(Actor*);
+void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
+u8 _subaddieaudioquick_entrypoint_1(Actor*, f32*);
+s32 func_800CC338(f32*, s32, s32);
+void func_800DF818(s32);
+void func_80102B6C(Actor*, f32);
+s32 func_80103AA0(Unk80132ED0*);
+s32 func_80103CDC(Actor*, s32);
+s32 func_80103D48(Actor*);
+s32 func_80103D70(Actor*);
+void func_8010B990(Actor*, s32);
+void func_80800000_cheel(Actor*);
+void func_80801200_cheel(Actor*);
+extern s32 D_80800A50_chbouncycastle;
+extern s32 D_80800A5C_chbouncycastle;
+
 extern ActorData D_80800930_chbouncycastle;
 ActorData* chbouncycastle_entrypoint_0()
 {
@@ -43,7 +59,29 @@ void func_80800148_chbouncycastle(Actor* arg0) {
     func_8010647C(arg0, _glidmake_entrypoint_5(arg0->unk0->unk14, 0));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800198_chbouncycastle.s")
+typedef struct {
+    s32 pad[10];
+    s32 unk28;
+} Unk80800198;
+
+void func_80800198_chbouncycastle(Actor* arg0, s32 arg1) {
+    s32* mem;
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DF47C(_chbouncycastle_entrypoint_4, arg0);
+    r = func_8010347C(arg0->unk0);
+    func_800DE448(NULL, NULL, arg0->scale, NULL, r);
+    if (arg0->unk7C_12) {
+        ((Unk80800198*)func_80103AA0(arg0->unk0))->unk28 = mem[0];
+        if (arg0->unk79_4 != 0) {
+            arg0->unk79_4--;
+            if (arg0->unk79_4 == 0) {
+                func_80800148_chbouncycastle(arg0);
+            }
+        }
+    }
+}
 
 void func_8080051C_chbouncycastle(void);
 s32 func_80101DDC(Actor*);
