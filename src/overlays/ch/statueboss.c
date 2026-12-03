@@ -93,7 +93,37 @@ void func_808011B4_chstatueboss(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080124C_chstatueboss.s")
+#else
+// NONMATCHING: the table base lui/addiu is hoisted out of the loop into $s2,
+// and the branch comes out as bnezl + addiu rather than bnez with the addiu
+// in the delay slot
+void func_8080124C_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    s32 i;
+    f32* s;
+    f32 d;
+
+    idx = *(s16*)(mem + 0x84);
+    if (idx < 5) {
+        i = idx * 4;
+        s = (f32*)(mem + i);
+        do {
+            if (!func_800F20BC(s[0x1C], 0.0f, 5.0f)) {
+                d = time_getDelta();
+                s[0x1C] = func_800F1F38(s[0x1C], 0.0f,
+                                       mlAbsF(*(f32*)((u8*)D_80802630_chstatueboss + i)) * d);
+                s[0x1C] = ml_normalizeAngle_f(s[0x1C]);
+            }
+            i += 4;
+            s++;
+        } while (i < 0x14);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801320_chstatueboss.s")
 
