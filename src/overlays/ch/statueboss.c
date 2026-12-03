@@ -8,6 +8,8 @@
 #include "core2/1EDAEA0.h"
 #include "core2/1EDC7B0.h"
 #include "core2/1EE1510.h"
+#include "ch/appearfx.h"
+#include "su/deflect.h"
 
 extern ActorData D_80802748_chstatueboss;
 extern s16 D_80802624_chstatueboss[];
@@ -16,6 +18,22 @@ extern u8 D_808027E8_chstatueboss[];
 extern s32 D_80802790_chstatueboss[];
 extern s32 D_808027F8_chstatueboss[];
 extern s32 D_80802850_chstatueboss[];
+
+typedef struct {
+    /* 0x00 */ s16 unk0[6];
+} Unk808025C0_chstatueboss;
+
+extern Unk808025C0_chstatueboss D_808025C0_chstatueboss[];
+extern f32 D_80802630_chstatueboss[];
+extern f32 D_80802644_chstatueboss[];
+extern f32 D_8080264C_chstatueboss[];
+extern s32 D_80802668_chstatueboss[];
+
+s32 func_80801694_chstatueboss(Actor*);
+s32 func_80103AA0(Unk80132ED0*);
+s32 func_800AE0E8(s16);
+s32 func_800B2824(s32);
+s32 func_800B1F8C(s32, f32*, s32, f32, s32, s32, f32*, f32, s32, s32);
 ActorData* chstatueboss_entrypoint_0()
 {
     return &D_80802748_chstatueboss;
@@ -50,9 +68,63 @@ s16 func_808011A0_chstatueboss(s32 arg0)
     return D_808027D4_chstatueboss[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808011B4_chstatueboss.s")
+#else
+// NONMATCHING: registers ($a0/$v1 swapped), the +0x70 store is emitted before
+// the pointer increment instead of in its delay slot
+void func_808011B4_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    f32* t;
+    f32* s;
+    s32 i;
 
+    i = *(s16*)(mem + 0x84);
+    if (i < 5) {
+        t = &D_80802630_chstatueboss[i];
+        s = (f32*)(mem + i * 4) + 0x1C;
+        do {
+            *s += time_getDelta() * *t;
+            *s = ml_normalizeAngle_f(*s);
+            t++;
+            s++;
+        } while (t < D_80802644_chstatueboss);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080124C_chstatueboss.s")
+#else
+// NONMATCHING: the table base lui/addiu is hoisted out of the loop into $s2,
+// and the branch comes out as bnezl + addiu rather than bnez with the addiu
+// in the delay slot
+void func_8080124C_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    s32 i;
+    f32* s;
+    f32 d;
+
+    idx = *(s16*)(mem + 0x84);
+    if (idx < 5) {
+        i = idx * 4;
+        s = (f32*)(mem + i);
+        do {
+            if (!func_800F20BC(s[0x1C], 0.0f, 5.0f)) {
+                d = time_getDelta();
+                s[0x1C] = func_800F1F38(s[0x1C], 0.0f,
+                                       mlAbsF(*(f32*)((u8*)D_80802630_chstatueboss + i)) * d);
+                s[0x1C] = ml_normalizeAngle_f(s[0x1C]);
+            }
+            i += 4;
+            s++;
+        } while (i < 0x14);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801320_chstatueboss.s")
 
@@ -78,7 +150,33 @@ u8* chstatueboss_entrypoint_1()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801694_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801724_chstatueboss.s")
+#else
+// NONMATCHING: stack slots only ($v0 from func_80103AA0 and the actor pointer
+// spill to different offsets); same calls in the same order otherwise
+s32 func_80801724_chstatueboss(Unk80132ED0* arg0, f32* arg1, f32 arg2, s32 arg3)
+{
+    Actor* actor;
+    s32 unk;
+    u8* mem;
+    s32 a;
+    s32 b;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    unk = func_80103AA0(arg0);
+    if (!unk || !func_800AE0E8(arg0->unk10)) {
+        return 0;
+    }
+    a = func_80801694_chstatueboss(actor);
+    b = func_800B2824(unk);
+    *(s16*)(mem + 0x86) = func_800B1F8C(b, actor->position, actor->rotation,
+                                       actor->scale, 0, func_800AE080(arg0->unk10),
+                                       arg1, arg2, arg3, a);
+    return *(s16*)(mem + 0x86);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801804_chstatueboss.s")
 
@@ -125,7 +223,20 @@ void func_80801E90_chstatueboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801ECC_chstatueboss.s")
+void func_80801ECC_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    Actor* actor;
+
+    actor = func_80108528(0x448, (f32*)(mem + 0x90), (s32)*(f32*)(mem + 0x9C), &arg0);
+    *(f32*)((u8*)actor + 0x48) = *(f32*)(mem + 0x9C);
+    if (!flag_getValue(0x682)) {
+        *(f32*)((u8*)actor + 0x24) = D_8080264C_chstatueboss[*(s16*)(mem + 0x84)];
+    } else {
+        *(f32*)((u8*)actor + 0x24) = 10000.0f;
+    }
+    _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x90), D_80802668_chstatueboss);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801F74_chstatueboss.s")
 
@@ -140,6 +251,52 @@ void func_808020EC_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802144_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80802268_chstatueboss.s")
+#else
+// NONMATCHING: $s0/$s1 hold p and the counter the other way round, and the
+// two pointer increments are emitted in a different order
+void func_80802268_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    u8* p;
+    u8* q;
+    u16* f;
+    Actor* actor;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080232C_chstatueboss.s")
+    i = 0;
+    p = mem;
+    q = mem + 0x16C;
+    do {
+        actor = func_80108474(0x1C8, (f32*)q, (s32)*(f32*)(p + 0x17C));
+        f = (u16*)((u8*)actor + 0x76);
+        *f = (*f & 0x7F) | 0x1980;
+        if (mem[0x1CC] == 0) {
+            _chappearfx_entrypoint_2(actor, 0x20, 0, 1.0f);
+        }
+        i += 0x18;
+        p += 0x18;
+        q += 0x18;
+    } while (i != 0x60);
+}
+#endif
+
+void func_8080232C_chstatueboss(Actor* arg0)
+{
+    f32 sp30[3];
+    f32 dist;
+
+    if (_subaddieskeleton_entrypoint_0(arg0, 0x1E, sp30)) {
+        dist = func_800F1DF4(arg0->position, sp30);
+        ml_translateAngleDist(sp30, dist, 80.0f);
+        sp30[1] = arg0->position[1];
+        _sudeflect_entrypoint_1(sp30, 300.0f, -50.0f, 250.0f, 2);
+    }
+    if (_subaddieskeleton_entrypoint_0(arg0, 0x10, sp30)) {
+        dist = func_800F1DF4(arg0->position, sp30);
+        ml_translateAngleDist(sp30, dist, 80.0f);
+        sp30[1] = arg0->position[1];
+        _sudeflect_entrypoint_1(sp30, 300.0f, -50.0f, 250.0f, 2);
+    }
+}
