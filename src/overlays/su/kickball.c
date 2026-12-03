@@ -188,4 +188,20 @@ void sukickball_entrypoint_18(Actor* arg0)
     func_800D2748(0xC6, 0x22);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_19.s")
+void sukickball_entrypoint_19(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    for (i = 0; i < arg2; i++) {
+        if (mem[0x38] == 0) {
+            func_800D2770(i + 0xC3, 0);
+        } else {
+            func_800D24E8(i + 0xC3, *(s32*)(mem + 0x20 + i * 4), 0);
+        }
+        if (arg1 != 0 && *(u8*)(mem + i + 0x30) != 0) {
+            func_800D28A0(i + 0xC3);
+        }
+    }
+    mem[0x38] = 1;
+}
