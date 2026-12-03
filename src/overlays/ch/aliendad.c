@@ -112,7 +112,21 @@ void func_80801C60_chaliendad(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801D40_chaliendad.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801DD0_chaliendad.s")
+s32 func_80801DD0_chaliendad(void)
+{
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 0; i < 3; i++)
+    {
+        if (flag_getValue(i + 0x372))
+        {
+            count++;
+        }
+    }
+    return count;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801E28_chaliendad.s")
 
