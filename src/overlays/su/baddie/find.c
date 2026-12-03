@@ -173,7 +173,29 @@ s32 subaddiefind_entrypoint_10(Actor* arg0, s32 propId, s32 arg2)
     return arg0->unk3C != 0 ? 1 : 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/find/subaddiefind_entrypoint_11.s")
+s32 subaddiefind_entrypoint_4(s32 propId, Actor** out, s32 max);
+
+typedef struct {
+    u8 pad0[0x76];
+    u16 unk76;
+} Unk80800808_baddiefind;
+
+Actor* subaddiefind_entrypoint_11(s32 arg0, s32 arg1)
+{
+    Actor* sp28[20];
+    s32 count;
+    s32 i;
+
+    count = subaddiefind_entrypoint_4(arg0, sp28, 0x14);
+    for (i = 0; i < count; i++)
+    {
+        if ((((u32)((Unk80800808_baddiefind*)sp28[i])->unk76) >> 7) == arg1)
+        {
+            return sp28[i];
+        }
+    }
+    return NULL;
+}
 
 Actor* subaddiefind_entrypoint_12(s32 arg0)
 {
