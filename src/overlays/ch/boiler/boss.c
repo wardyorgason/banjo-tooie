@@ -36,6 +36,10 @@ extern void func_800BA22C(s32, s32);
 extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 extern f32 ml_normalizeAngle_f(f32);
 extern void ml_translateAngleDist(f32*, f32, f32);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 D_80802B20_chboilerboss;
+extern s32 func_800E1610(s32, f32, f32, f32*);
+extern void func_80018820(s32, f32, f32);
 
 extern ActorData D_80802C0C_chboilerboss;
 ActorData* chboilerboss_entrypoint_0()
@@ -149,7 +153,18 @@ void func_80801B44_chboilerboss(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801C24_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801CE8_chboilerboss.s")
+void func_80801CE8_chboilerboss(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (_subaddieaudioquick_entrypoint_3(arg0, (f32*)(p + 0x24), &D_80802B20_chboilerboss, 0.0f) == 0) {
+        if (_subaddieaudioquick_entrypoint_3(arg0, (f32*)(p + 0x30), &D_80802B20_chboilerboss, 0.5f) == 0) {
+            return;
+        }
+    }
+    func_800E1610(0, 15.0f, 0.6f, arg0->position);
+    func_80018820(0, 0.5f, 0.2f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801D80_chboilerboss.s")
 
