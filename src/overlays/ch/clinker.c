@@ -47,7 +47,14 @@ void func_80103110(Actor*, u32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800304_chclinker.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800368_chclinker.s")
+void func_80800368_chclinker(Actor* arg0, void* arg1)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DF744(3, mem->unk4);
+    func_80101870(arg0, arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808003A8_chclinker.s")
 
