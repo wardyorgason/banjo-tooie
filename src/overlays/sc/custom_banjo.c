@@ -76,7 +76,68 @@ void sccustom_banjo_entrypoint_0(GraphicsBuffers* arg0, s32 arg1, s32 arg2, s32 
 }
 #endif
 
+s32 func_800CF6D0();
+s32 func_800CF6B0(void);
+void func_800E24F8(s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom_banjo/sccustom_banjo_entrypoint_1.s")
+#else
+// NONMATCHING: registers, stack slot for pos[] and 40.0f materialisation differ; same operations
+void sccustom_banjo_entrypoint_1(GraphicsBuffers* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    void* img;
+    s32 color;
+    f32 scale;
+    s32 total;
+    s32 count;
+    s32 fade;
+    s32 w;
+    s32 alpha;
+    s32 i;
+    s32 y;
+    s32 x;
+    s32 x4;
+    s32 pos[2];
+
+    img = asset_load(0x9DA);
+    color = _scinfobar_entrypoint_11(arg1);
+    scale = _scinfobar_entrypoint_18(arg1);
+    func_800CF6B0();
+    count = func_800CF6D0();
+    total = count * 20 + 40;
+    x4 = arg2 * 4;
+    fade = 0x100;
+    w = (s32)(40.0f * scale);
+    if (color < w)
+    {
+        fade = (s32)((1.0f - (f32)(w - color) / (f32)w) * 256.0f);
+    }
+    for (i = count - 1; i >= 0; i--)
+    {
+        y = i * 20 + 40;
+        x = (s32)((f32)y * scale);
+        if (color < x)
+        {
+            x = color;
+        }
+        if (y < total)
+        {
+            func_800E24F8(0x80, 0x80, 0xFF);
+            alpha = 0xFF;
+        }
+        else
+        {
+            alpha = 0x78;
+        }
+        func_800E257C((s32)(alpha * fade) >> 8);
+        func_800E253C(scale);
+        pos[0] = x4;
+        pos[1] = (arg3 + x) * 4;
+        draw_2D_Image(arg0, img, 0, pos);
+    }
+}
+#endif
 
 s32 sccustom_banjo_entrypoint_2(s32 arg0)
 {
