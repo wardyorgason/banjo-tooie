@@ -1,5 +1,8 @@
 #include "common.h"
 
+#include "core2/1EDCA30.h"
+#include "core2/1EE27C0.h"
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800000_choildrill.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800104_choildrill.s")
@@ -14,7 +17,11 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808009F8_choildrill.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800B90_choildrill.s")
+void func_80800B90_choildrill(Actor* arg0) {
+    func_8010A624(arg0);
+    actor_enableCollision(arg0);
+    func_80103140(arg0, 0x610, arg0->unk0->unk16);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800BCC_choildrill.s")
 
