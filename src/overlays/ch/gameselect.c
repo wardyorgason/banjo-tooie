@@ -1611,7 +1611,33 @@ void func_808064E8_chgameselect(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     }
 }
 
+s32 _gcfrontend_entrypoint_3(s32);
+s32 _gcfrontend_entrypoint_4(s32);
+s32 _gcfrontend_entrypoint_5(s32);
+void func_80806744_chgameselect(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806540_chgameselect.s")
+#else
+// NONMATCHING: the entrypoint_5 result move sits before the blez instead of in its delay slot
+void func_80806540_chgameselect(s32 arg0)
+{
+    s32 i;
+    s32 total;
+    s32 x;
+
+    func_800AA074();
+    total = _gcfrontend_entrypoint_4(3);
+    x = _gcfrontend_entrypoint_5(3);
+    for (i = 0; i < total; i++) {
+        if (_gcfrontend_entrypoint_3(x) != 0) {
+            func_800AA054(x);
+        }
+        x++;
+    }
+    func_80806744_chgameselect(arg0);
+}
+#endif
 
 void func_808065C0_chgameselect(Actor* arg0)
 {
