@@ -326,7 +326,19 @@ void func_808023AC_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802418_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808024F8_chstoneballcontrol.s")
+void func_808024F8_chstoneballcontrol(Actor *arg0)
+{
+    Actor *a = func_80106790(arg0->unk3C);
+
+    if (arg0->unk0->unk24_22 == 0x253) {
+        func_80802648_chstoneballcontrol(arg0->position);
+        func_80802F14_chstoneballcontrol(arg0);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)D_80804FD4_chstoneballcontrol);
+        _subaddiefade_entrypoint_3(arg0);
+        func_80801944_chstoneballcontrol(arg0, 4);
+        func_80800DB4_chstoneballcontrol(a, (s32)arg0->position);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802588_chstoneballcontrol.s")
 
