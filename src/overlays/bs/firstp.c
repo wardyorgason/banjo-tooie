@@ -82,7 +82,7 @@ extern u8 D_8080B258_bsfirstp[][8];
 extern void _baeggcursor_entrypoint_7(PlayerState*, s32);
 extern void func_8010FD60(void*, s32);
 extern s32 func_800A4C88(PlayerState*);
-extern void _badeathmatch_entrypoint_5(PlayerState*, s32);
+extern void _badeathmatch_entrypoint_5(PlayerState*, s32, s32);
 extern s32 func_80094510(PlayerState*);
 extern void func_80094C0C(PlayerState*);
 
@@ -589,7 +589,17 @@ s32 func_80802C90_bsfirstp(PlayerState* self)
 	return _badeathmatch_entrypoint_9(self, _badeathmatch_entrypoint_6(self));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80802CD8_bsfirstp.s")
+void func_80802CD8_bsfirstp(PlayerState* self, s32 arg1)
+{
+    if (self->deathmatch == 0)
+    {
+        func_80094C0C(self);
+    }
+    else
+    {
+        _badeathmatch_entrypoint_5(self, arg1, -1);
+    }
+}
 
 s32 func_80802D14_bsfirstp(PlayerState* arg0)
 {
