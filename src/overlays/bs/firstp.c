@@ -2600,7 +2600,49 @@ void func_80807328_bsfirstp(PlayerState* self)
 	func_80800830_bsfirstp(self);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807394_bsfirstp.s")
+#else
+// NONMATCHING: state local spills to 36(sp) instead of 32(sp)
+s32 _ncpoddialog_entrypoint_10(s32);
+
+void func_80807394_bsfirstp(PlayerState* arg0)
+{
+    s32 v = 1;
+
+    switch (func_8009E6EC(arg0)) {
+    case 0x62:
+        if (func_800A3404(arg0) == 0) {
+            func_80807EEC_bsfirstp(arg0);
+            v = 2;
+        }
+        break;
+    case 0x64:
+        if (func_800A3404(arg0) != 0 && func_800D3948() == 0) {
+            func_80807F24_bsfirstp(arg0);
+            baanim_playForDuration_loop(arg0, 0x30D, 2.0f);
+            func_80800488_bsfirstp(arg0, 0x311, 2.0f);
+            v = 2;
+        }
+        if (_ncpoddialog_entrypoint_10(func_80099A58(arg0)) != 0) {
+            *(s32*)((u8*)arg0 + 0x15C) = 1;
+            v = 2;
+        }
+        break;
+    case 0x63:
+        if (func_800A3404(arg0) != 0) {
+            func_80807F24_bsfirstp(arg0);
+            v = 2;
+        }
+        break;
+    default:
+        bsfirstp_entrypoint_26(arg0);
+        return;
+    }
+    func_8009E830(arg0, v);
+    bs_setState(arg0, 0);
+}
+#endif
 
 void func_808074D0_bsfirstp(PlayerState* arg0)
 {
