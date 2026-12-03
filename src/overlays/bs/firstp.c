@@ -2179,7 +2179,7 @@ void func_808080B4_bsfirstp(PlayerState* self, s16* arg1, u8 arg2)
 
 void func_80808148_bsfirstp(PlayerState*, f32*);
 void func_8080853C_bsfirstp(f32*, f32);
-void func_808084AC_bsfirstp(f32*, s32);
+void func_808084AC_bsfirstp(f32*, f32);
 void func_808085A8_bsfirstp(f32*, s32);
 
 void func_80808100_bsfirstp(PlayerState* self, s32 arg1)
@@ -2188,13 +2188,23 @@ void func_80808100_bsfirstp(PlayerState* self, s32 arg1)
 
     func_80808148_bsfirstp(self, sp1C);
     func_8080853C_bsfirstp(sp1C, 20.0f);
-    func_808084AC_bsfirstp(sp1C, 0x3F000000);
+    func_808084AC_bsfirstp(sp1C, 0.5f);
     func_808085A8_bsfirstp(sp1C, arg1);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808148_bsfirstp.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808084AC_bsfirstp.s")
+f32 ml_mapNormal_f(f32 value, f32 min, f32 max);
+
+void func_808084AC_bsfirstp(f32* arg0, f32 arg1)
+{
+    f32 avg = (arg0[0] + arg0[1] + arg0[2]) * 0.33333334f;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        arg0[i] = ml_mapNormal_f(arg1, avg, arg0[i]);
+    }
+}
 
 void func_8080853C_bsfirstp(f32* arg0, f32 arg1)
 {
