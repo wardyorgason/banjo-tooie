@@ -64,7 +64,15 @@ typedef struct {
 
 void *func_80105494(Actor *);
 
+s32 func_800D6550(unkD_8012B800 *);
+extern s16 D_8012BE60;
+
 s32 func_800D6254(s32);
+s32 func_800D8070(s32, s32, s32, s32);
+void _glsplinecs_entrypoint_1(void *, s32);
+s32 func_800D5950(s32);
+s32 func_800D5EB4(s32, ModelBin *, s32);
+s32 func_8001211C(void);
 void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
 f32 _glintrosyncDll_entrypoint_5(void);
@@ -308,7 +316,27 @@ s32 func_800D6CEC(s32 arg0)
     return 2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6D68.s")
+void func_800D6D68(void)
+{
+    s32 i;
+    s32 count;
+    unkD_8012B800 *p;
+
+    i = 0;
+    count = 0;
+    do {
+        p = &D_8012B800[D_8012BE60];
+        if ((s32)p->id != 0x3FFF && (*(u8 *)((u8 *)p + 0xA) & 0xF) == 0) {
+            func_800D6550(p);
+            count++;
+        }
+        D_8012BE60++;
+        if (D_8012BE60 >= D_8012BE62) {
+            D_8012BE60 = 0;
+        }
+        i++;
+    } while (i < 32 && count < 8);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")
 
@@ -377,7 +405,30 @@ s32 func_800D721C(s32 arg0, s32 arg1)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D725C.s")
+#else
+// NONMATCHING: only the frame size (48 vs 40) and stack slot offsets differ
+void *func_800D725C(s32 arg0)
+{
+    s32 idx;
+    unkD_8012B800 *p;
+    s32 t;
+
+    idx = func_800D6254(arg0);
+    if (idx == -1) {
+        return asset_load(arg0);
+    }
+    D_8011B910 = idx;
+    p = &D_8012B800[idx];
+    p->unk0_5 = func_8001211C();
+    t = func_800D5950(arg0);
+    if (func_800D5EB4(arg0, p->unk4, t) != 0) {
+        return p->unk4;
+    }
+    return NULL;
+}
+#endif
 
 u8 func_800D731C(s32 arg0)
 {
@@ -542,7 +593,22 @@ void func_800D8648(s32 arg0, f32 *arg1)
     ml_vec3f_copy(((f32 *)func_800D7520(arg0)) + 5, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8674.s")
+void func_800D8674(void)
+{
+    s32 p;
+    s32 i;
+
+    p = D_8012BE70.unk1A4;
+    if (p != 0) {
+        D_8012BE70.unk1A4 = (s32)defrag((void *)p);
+    }
+    for (i = 0; i < D_8012BE70.unk188; i++) {
+    }
+    p = D_8012BE70.unk19C;
+    if (p != 0) {
+        D_8012BE70.unk19C = (s32)defrag((void *)p);
+    }
+}
 
 void func_800D86F0(s32 arg0, f32 arg1, f32 *arg2)
 {
