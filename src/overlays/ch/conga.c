@@ -8,13 +8,15 @@ extern s16 D_808006FC_chconga;
 extern s16 D_808006FE_chconga;
 extern u32 D_808006F8_chconga;
 
-void func_80800374_chconga(Actor*, s16, s16);
+void func_80800374_chconga(Actor*, s32, s16);
 s32 func_80800478_chconga(Actor*, s32, s16);
 s32 func_808004BC_chconga(Actor*, s32);
 s32 _suexpression_entrypoint_7(Actor*, u32, s16);
 /* floats are passed as raw 32-bit values in the original */
 void _suexpression_entrypoint_12(void*, u32, u32);
 void _gcdialogcamera_entrypoint_3(f32*, f32);
+/* float passed as raw 32-bit value in the original */
+void func_80105A9C(Actor*, u32);
 ActorData* chconga_entrypoint_0()
 {
     return &D_808006A0_chconga;
@@ -53,7 +55,31 @@ s32 func_808002A0_chconga(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800374_chconga.s")
+void func_80800374_chconga(Actor* arg0, s32 arg1, s16 arg2)
+{
+    switch (arg1) {
+    case 0x10B1:
+        arg0->actorData[4] = func_808004BC_chconga(arg0, 0x10F2);
+        _subaddieitem_entrypoint_2(actor_getAdditionalMem(arg0, 0));
+        func_80102424(arg0, 3);
+        break;
+    case 0x10B3:
+        arg0->actorData[4] = func_808004BC_chconga(arg0, 0x10F3);
+        _subaddieitem_entrypoint_2(actor_getAdditionalMem(arg0, 0));
+        func_80102424(arg0, 3);
+        break;
+    case 0x10F2:
+    case 0x10F3:
+    case 0x1101:
+        func_80102424(arg0, 4);
+        func_80105A9C(arg0, 0x43C80000);
+        event_sendToActorsOfType(0x13C, 0xA, 0);
+        break;
+    default:
+        func_80102424(arg0, 1);
+        break;
+    }
+}
 
 s32 func_80800478_chconga(Actor* arg0, s32 arg1, s16 arg2)
 {
