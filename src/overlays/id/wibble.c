@@ -32,8 +32,34 @@ typedef struct {
     u8 unk37;       /* 0x37 */
 } IdWibble;
 
+typedef struct {
+    s16 unk0;       /* 0x00 */
+    s16 unk2;       /* 0x02 */
+    s16 unk4;       /* 0x04 */
+    s16 unk6;       /* 0x06 */
+    s16 unk8;       /* 0x08 */
+    s16 unkA;       /* 0x0A */
+    u8 unkC;        /* 0x0C */
+    u8 unkD;        /* 0x0D */
+    u8 unkE;        /* 0x0E */
+    u8 padF;        /* 0x0F */
+} WibbleIn;
+
+typedef struct {
+    s16 unk0;       /* 0x00 */
+    s16 unk2;       /* 0x02 */
+    s16 unk4;       /* 0x04 */
+    s16 unk6;       /* 0x06 */
+    s16 unk8;       /* 0x08 */
+    s16 unkA;       /* 0x0A */
+    u8 unkC;        /* 0x0C */
+    u8 unkD;        /* 0x0D */
+    u8 unkE;        /* 0x0E */
+    u8 padF;        /* 0x0F */
+} WibbleOut;
+
 void _idwibble_entrypoint_0();
-void idwibble_entrypoint_0(f32*, s16*, u8*, s32, u8*);
+void idwibble_entrypoint_0(s32, WibbleIn*, WibbleOut*, s32, IdWibble*);
 void idwibble_entrypoint_2(IdWibble*, s32, s32, s32, s32);
 void idwibble_entrypoint_3(IdWibble*, s32, s32);
 void idwibble_entrypoint_4(IdWibble*, s32, s32);
@@ -42,10 +68,42 @@ IdWibbleEntry *func_80800324_idwibble(s32);
 f32 func_80800000_idwibble(IdWibble*, s16*, f32*);
 s32 func_800E3D0C(f32 *, f32 *);
 
+f32 func_800136D0(f32);
+f32 func_800137D4(f32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/func_80800000_idwibble.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/idwibble_entrypoint_0.s")
+#else
+// NONMATCHING: the local f32 vec[2] sits at sp+0x44 instead of sp+0x40 (one extra 4-byte slot)
+void idwibble_entrypoint_0(s32 arg0, WibbleIn *in, WibbleOut *out, s32 count, IdWibble *wibble)
+{
+    WibbleIn *end;
+    f32 vec[2];
+    f32 ang;
 
+    for (end = in + count; in < end; in++, out++) {
+        ang = func_80800000_idwibble(wibble, (s16 *)in, vec);
+        if (wibble->unk31 == 1) {
+            out->unk2 = (s16)((f32)wibble->unk18 + ang + (f32)wibble->unk34);
+        } else if (wibble->unk31 == 2) {
+            out->unk2 = (s16)((f32)in->unk2 + ang + (f32)wibble->unk34);
+        }
+        if (wibble->unk32 == 1) {
+            s32 s = (s32)((f32)wibble->unk30 + ang * wibble->unk20);
+
+            out->unkC = (in->unkC * s) >> 8;
+            out->unkD = (in->unkD * s) >> 8;
+            out->unkE = (in->unkE * s) >> 8;
+        }
+        if (wibble->unk33 != 0) {
+            out->unk8 = (s16)(vec[0] * wibble->unk1C + (f32)in->unk8);
+            out->unkA = (s16)(vec[1] * wibble->unk1C + (f32)in->unkA);
+        }
+    }
+}
+#endif
 void idwibble_entrypoint_1(s32 arg0) 
 {
 }
