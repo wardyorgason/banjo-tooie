@@ -25,15 +25,31 @@ void func_800909CC(PlayerState* self);
 s32 func_80800064_bstaxi(PlayerState* self, s32 arg1);
 void func_80800420_bstaxi(PlayerState* self);
 void func_80800524_bstaxi(PlayerState* self);
+void func_808005F0_bstaxi(PlayerState* self);
+void func_808006F4_bstaxi(PlayerState* self);
 void func_80800A18_bstaxi(PlayerState* self, s32 arg1);
 void func_80801600_bstaxi(PlayerState* self, s32 arg1);
 void bstaxi_entrypoint_0(PlayerState* self);
 void bstaxi_entrypoint_1(PlayerState* self);
 void bstaxi_entrypoint_3(PlayerState* self);
+void bstaxi_entrypoint_4(PlayerState* self);
 void bstaxi_entrypoint_8(PlayerState* self);
+void bstaxi_entrypoint_9(PlayerState* self);
+void bstaxi_entrypoint_13(PlayerState* self);
+void bstaxi_entrypoint_15(PlayerState* self);
+void bstaxi_entrypoint_16(PlayerState* self);
 void bstaxi_entrypoint_20(PlayerState* self);
+void bstaxi_entrypoint_21(PlayerState* self);
+void bstaxi_entrypoint_25(PlayerState* self);
 void bstaxi_entrypoint_28(PlayerState* self);
 void bstaxi_entrypoint_33(PlayerState* self);
+void bstaxi_entrypoint_34(PlayerState* self);
+void func_800CB5D4(s32 arg0, s32 arg1, s32 arg2);
+
+extern s32 D_808020D0_bstaxi;
+extern s32 D_808020F0_bstaxi;
+extern s32 D_80802110_bstaxi;
+extern s32 D_80802140_bstaxi;
 
 void func_80800000_bstaxi(PlayerState* self)
 {
@@ -97,7 +113,49 @@ void bstaxi_entrypoint_3(PlayerState* self)
     bainput_enable(self, 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_4.s")
+void bstaxi_entrypoint_4(PlayerState* self)
+{
+    s32 ret;
+    f32 sp28[3];
+    s32 sp24;
+
+    ret = 0;
+    bainput_enable(self, 0, 1);
+    func_8009D3A8(self, 0);
+    if (baanim_isAt(self, 0.0161f)) {
+        _babackpack_set_state(self, 3);
+        func_800A0CD0(self, 0);
+    }
+    if (baanim_isAt(self, 0.33f)) {
+        func_8009D454(self, 0, &D_808020D0_bstaxi);
+    }
+    if (baanim_isAt(self, 0.435f)) {
+        func_8009D454(self, 0, &D_808020F0_bstaxi);
+    }
+    if (baanim_isAt(self, 0.545f)) {
+        func_8009D454(self, 0, &D_80802110_bstaxi);
+    }
+    if (baanim_isAt(self, 0.5662f)) {
+        _babackpack_entrypoint_6(self, sp28, 0);
+        sp24 = _bapackctrl_entrypoint_1(self);
+        _bapackctrl_entrypoint_4(self, 0);
+        func_8009DB04(self, 0x5C2, 1.8f, 0x7FFF);
+        func_800CB598(sp24, sp28, yaw_get(self));
+    }
+    if (baanim_isAt(self, 0.8153f)) {
+        _babackpack_set_state(self, 1);
+        func_800A0CD0(self, 1);
+    }
+    if (baanim_isStopped(self)) {
+        ret = 1;
+    }
+    if (baanim_getTimer(self) > 0.8153f) {
+        if (bastick_getZone(self) > 0) {
+            ret = 2;
+        }
+    }
+    bs_setState(self, ret);
+}
 
 extern s32 D_80802130_bstaxi[];
 
