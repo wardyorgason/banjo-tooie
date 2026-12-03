@@ -150,7 +150,48 @@ void func_8008AB84(AnimCtrl *arg0) {
     func_8008C1C0(sp34, t);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/anctrl/func_8008AC4C.s")
+#else
+// NONMATCHING: f2/f12 swapped throughout (step vs lim register allocation)
+extern f32 D_80124A94;
+extern f32 D_80124A98;
+
+void func_8008AC4C(AnimCtrl *arg0) {
+    void *sp2C;
+    f32 t;
+    f32 lim;
+    f32 sp20;
+    f32 step;
+
+    sp2C = (void *)func_8008AEDC(arg0);
+    func_8008AA0C(arg0);
+    ((AnCtrlW *)arg0)->unk0 = func_8008C0C8(sp2C);
+    sp20 = func_8008A990(arg0);
+    step = sp20 / func_8008B2AC(arg0);
+    if (!((AnCtrlB *)arg0)->unk1B_7) {
+        step = -step;
+    }
+    t = ((AnCtrlW *)arg0)->unk0 + step;
+    lim = 0.0f;
+    if (t < lim) {
+        t = lim;
+        anctrl_setPlaybackType(arg0, 3);
+    } else if ((step = ((AnCtrlW *)arg0)->unk8) < t || (lim = D_80124A94, lim < t)) {
+        lim = D_80124A98;
+        if (step < t) {
+            t = step;
+        }
+        if (lim < t) {
+            t = lim;
+        }
+        anctrl_setPlaybackType(arg0, 3);
+    } else {
+        t -= (s32)t;
+    }
+    func_8008C1C0(sp2C, t);
+}
+#endif
 
 AnimCtrl *func_8008AD80(s32 arg0) {
     AnimCtrl *ret;
