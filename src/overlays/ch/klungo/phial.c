@@ -158,7 +158,17 @@ void func_80800204_chklungophial(Actor *arg0)
 
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_8080038C_chklungophial.s")
+s32 func_8080038C_chklungophial(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x40:
+        func_808003C8_chklungophial(arg0, 0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808003C8_chklungophial.s")
 
