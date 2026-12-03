@@ -1,6 +1,8 @@
 #include "common.h"
+#include "core2/1ED8C80.h"
 
 extern ActorData D_80801288_chbadjinjo;
+extern s16 D_80801384_chbadjinjo[];
 ActorData* chbadjinjo_entrypoint_0()
 {
     return &D_80801288_chbadjinjo;
@@ -24,7 +26,12 @@ ActorData* chbadjinjo_entrypoint_0()
 void func_80800DF0_chbadjinjo(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800DF8_chbadjinjo.s")
+s16 func_80800DF8_chbadjinjo(Actor *arg0)
+{
+    u8 *p = actor_getAdditionalMem(arg0, 0);
+
+    return D_80801384_chbadjinjo[p[0x24]];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800E28_chbadjinjo.s")
 
