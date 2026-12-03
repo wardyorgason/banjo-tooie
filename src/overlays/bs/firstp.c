@@ -494,7 +494,22 @@ void func_80801D30_bsfirstp(PlayerState* self)
     func_80802438_bsfirstp(self, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801D70_bsfirstp.s")
+#else
+// NONMATCHING: float regs f2/f12 vs f0/f2 and mtc1/swc1 order; frame 0x20 vs 0x18
+void func_80801D70_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    *(f32*)((u8*)temp + 0xB8) = 152.0f;
+    *(f32*)((u8*)temp + 0xBC) = 114.0f;
+    *(f32*)((u8*)temp + 0xB4) = 0.0f;
+    *(f32*)((u8*)temp + 0xC0) = 0.0f;
+    _baeggcursor_entrypoint_10(self, 152.0f, 114.0f);
+    *(f32*)((u8*)temp + 0xC4) = 0.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801DC0_bsfirstp.s")
 
