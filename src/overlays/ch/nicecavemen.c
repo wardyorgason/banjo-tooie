@@ -42,7 +42,42 @@ ActorData* chnicecavemen_entrypoint_3()
 {
     return &D_80801B34_chnicecavemen;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800030_chnicecavemen.s")
+void func_80800030_chnicecavemen(Actor *arg0) {
+    s32 state;
+    s32 v;
+
+    state = (u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7;
+    arg0->actorData[6] = 0;
+    switch (state) {
+    case 0x32:
+        arg0->actorData[4] = 0x324;
+        arg0->actorData[5] = 0x16C;
+        break;
+    case 0x33:
+        arg0->actorData[4] = 0x325;
+        arg0->actorData[5] = 0x16D;
+        break;
+    case 0x34:
+        arg0->actorData[4] = 0x326;
+        arg0->actorData[5] = 0x16E;
+        break;
+    }
+    if (_glcutDll_entrypoint_20()) {
+        v = 0xD;
+    } else if (flag_getValue(arg0->actorData[4])) {
+        if (flag_getValue(arg0->actorData[5])) {
+            v = 0xC;
+        } else {
+            v = 0xA;
+        }
+    } else if (flag_getValue(arg0->actorData[5])) {
+        v = 9;
+    } else {
+        v = 1;
+    }
+    func_80102424(arg0, v);
+    func_80801200_chnicecavemen(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800128_chnicecavemen.s")
 
