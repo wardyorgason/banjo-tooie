@@ -81,7 +81,34 @@ void func_808002CC_chstatuebossbits(u8* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_80800360_chstatuebossbits.s")
+s32 timer_reachedZero(f32*);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_800EFE50(f32*, f32*, f32*, f32);
+void func_80103110(Actor*, u32);
+
+void func_80800360_chstatuebossbits(Actor* arg0) {
+    s32 reached;
+    u32 state;
+
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    if (state == 1) {
+        return;
+    }
+    if (state == 2) {
+        return;
+    }
+    if (state != 3) {
+        return;
+    }
+    reached = timer_reachedZero(&arg0->unk58);
+    func_800EFE50(arg0->position, (f32*)(arg0->actorData + 4), (f32*)arg0->actorData,
+                  func_800F12D4(arg0->unk58, 0.0f, 3.0f, 1.0f, 0.0f));
+    if (reached) {
+        func_80101FDC(arg0, 1);
+        func_80103110(arg0, 0);
+        actor_enableCollision(arg0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statuebossbits/func_8080040C_chstatuebossbits.s")
 
