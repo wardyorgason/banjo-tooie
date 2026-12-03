@@ -28,7 +28,7 @@ extern s32 D_80801DFC_chballoonburst;
 extern s32 D_80801D18_chballoonburst;
 void func_8010A800(Actor*, s32);
 s16 func_800D211C(s32);
-void func_800D2054(s32, s32, s32);
+s32 func_800D2054(s32, s32, s32);
 void func_800BF544(s32, s32, s32);
 void _chintrotext_entrypoint_2(s32);
 s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
@@ -38,7 +38,7 @@ s32 func_8080066C_chballoonburst(Actor*, s32, s32);
 void func_80800704_chballoonburst(Actor*, s32, s32);
 void func_80800790_chballoonburst(Actor*);
 void func_80800970_chballoonburst(Actor*, s32);
-void func_80800A7C_chballoonburst(Actor*, s32);
+s32 func_80800A7C_chballoonburst(Actor*, s32*);
 void func_80800BE8_chballoonburst(Actor*, s32);
 s32 func_8080110C_chballoonburst(Actor*, s32, Unk8080110C);
 void func_808011A8_chballoonburst(Actor*, s32, s32);
@@ -171,7 +171,67 @@ void func_80800970_chballoonburst(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800A7C_chballoonburst.s")
+#else
+// NONMATCHING: frame size, spill slots and instruction order only (same calls, constants and logic)
+s32 func_80800A7C_chballoonburst(Actor* arg0, s32* arg1)
+{
+    s32 sp38;
+    s32 sp24;
+    s32 sp20;
+    s32 sp1C;
+    s32 b1;
+    s32 b2;
+    s32 unk28;
+    s32 unk18;
+    s32 u;
+    s32 ret;
+
+    sp38 = *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 4);
+    sp24 = collectable_isSpawned(0x19, 1);
+    sp20 = func_800D395C();
+    sp1C = func_800D2054(0, 0x80, sp38);
+    b1 = (sp1C == 1);
+    if (b1 != 0) {
+        b1 = (sp24 != 0);
+        if (b1 == 0) {
+            b1 = (sp20 != 0);
+        }
+    }
+    b2 = (sp38 >= 0x32);
+    if (b2 != 0) {
+        b2 = (sp24 == 0);
+        if (b2 != 0) {
+            b2 = (sp20 == 0);
+        }
+    }
+    unk28 = b2;
+    func_800FDC28(0);
+    unk18 = b2;
+    u = 0x17;
+    if ((unk18 != 0) || (b1 != 0)) {
+        u = 0x16;
+    }
+    func_800FC6B0(u);
+    *arg1 = 6;
+    if (unk28 != 0) {
+        ret = 0x10D2;
+    } else if (b1 != 0) {
+        ret = 0x10C0;
+    } else if (func_800D395C() != 0) {
+        *arg1 = 0x46;
+        ret = 0xCEB;
+    } else if (sp24 == 0) {
+        ret = 0x10F8;
+    } else if (sp1C != 0) {
+        ret = 0x10F9;
+    } else {
+        ret = 0x10FA;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800BE8_chballoonburst.s")
 
