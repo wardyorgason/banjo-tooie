@@ -899,7 +899,14 @@ s32 func_800DF8CC(s32 *arg0) {
     return arg0[12];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF8D4.s")
+#else
+// NONMATCHING: register choice only (v1 where the original uses v0) plus one trailing move
+s32 func_800DF8D4(u32 *arg0) {
+    return arg0[8] != 0 && arg0[13] < 1;
+}
+#endif
 
 s32 func_800DF8F8(s32 *arg0) {
     return arg0[1];
