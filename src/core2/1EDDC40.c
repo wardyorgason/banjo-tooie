@@ -172,7 +172,18 @@ void func_80104958(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801049B4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104D80.s")
+#else
+// NONMATCHING: $f2/$f0 swapped for the converted arg and the scale factor
+void func_80104D80(s32* arg0, s32 arg1) {
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        arg0[i] = (s32)(arg0[i] * (1.0f - (f32)arg1 * 0.00390625f) + (f32)arg1);
+    }
+}
+#endif
 
 void func_80104E24(s32* arg0, s32* arg1) {
     s32 i;
