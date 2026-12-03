@@ -49,13 +49,26 @@ char *func_8080050C_sccustom(s32 arg0, char arg1) {
     return B_80800940_sccustom;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom/sccustom_entrypoint_0.s")
+void sccustom_entrypoint_0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_80800000_sccustom(arg0, arg1, arg2, arg3, func_808004C8_sccustom(arg1));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom/sccustom_entrypoint_1.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom/sccustom_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom/func_808006C4_sccustom.s")
+s32 func_808006C4_sccustom(s32 arg0, char *arg1) {
+    s32 len;
+    f32 f;
+
+    len = string_length(arg1);
+    f = _scinfobar_entrypoint_18(arg0);
+    if (len < 3) {
+        len = 3;
+    }
+    len--;
+    return 24.0f * f + 4.0f + 8.0f * len;
+}
 
 void sccustom_entrypoint_3(s32 arg0) {
     func_808006C4_sccustom(arg0, func_808004C8_sccustom(arg0));
@@ -73,7 +86,9 @@ char *func_8080084C_sccustom(s32 arg0) {
     return B_80800950_sccustom;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom/sccustom_entrypoint_6.s")
+void sccustom_entrypoint_6(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    func_80800000_sccustom(arg0, arg1, arg2, arg3, func_8080084C_sccustom(arg1));
+}
 
 void sccustom_entrypoint_7(s32 arg0) {
     func_808006C4_sccustom(arg0, func_8080084C_sccustom(arg0));
