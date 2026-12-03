@@ -78,6 +78,7 @@ typedef struct {
 } MotorEntry;
 
 extern MotorEntry D_8007B2D0[];
+extern OSMesgQueue* D_8007AF0C;
 void func_80016934(s32);
 
 void func_80017FC0(s32 arg0)
@@ -104,7 +105,17 @@ void func_80018028(s32 arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018090.s")
+void func_80018090(s32 arg0)
+{
+    MotorEntry* e;
+
+    e = &D_8007B2D0[arg0];
+    if (e->unk4 == 0) {
+        func_80016934(4);
+        e->unk4 = (u32)osMotorInit(D_8007AF0C, &e->unk1C, arg0) < 1;
+        func_80016934(0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018108.s")
 
