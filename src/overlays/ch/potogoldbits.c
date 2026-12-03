@@ -1,6 +1,13 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800000_chpotogoldbits.s")
+extern s32 _chswitch_entrypoint_7(Actor*, s32);
+extern void _chswitch_entrypoint_8(Actor*, s32);
+
+void func_80800000_chpotogoldbits(Actor* arg0)
+{
+    _chswitch_entrypoint_7(arg0, 0xA2D);
+    _chswitch_entrypoint_8(arg0, 0x601);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800030_chpotogoldbits.s")
 
