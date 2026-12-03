@@ -4,7 +4,7 @@ extern Prop* B_80801590_chminisubgame[];
 extern s32 D_808014B4_chminisubgame[];
 extern s32 D_808014F0_chminisubgame[];
 extern s32 D_80801534_chminisubgame[];
-extern s32 D_80801578_chminisubgame;
+extern s32 D_80801578_chminisubgame[];
 void* actor_getAdditionalMem(Actor*, u32);
 void actor_mark_delete(Actor*);
 s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
@@ -56,11 +56,11 @@ void func_8010CCE0(void);
 s32 func_8010CCEC(void);
 s32 func_800F7A2C(s32, s32, f32*);
 s32 actor_disableCollision(Actor*);
-s32 _subaddiemulti_entrypoint_5(Actor*);
+s32 _subaddiemulti_entrypoint_5(Unk80132ED0*);
 void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
 Actor* func_80106790(Unk80132ED0*);
 s32 func_8010114C(Unk80132ED0*, s32, s32);
-void func_80801058_chminisubgame(Actor*, s32, s32);
+s32 func_80801058_chminisubgame(Actor*, s32, Unk80132ED0*);
 void func_808011DC_chminisubgame(Actor*, s32, s32);
 s32 func_80800AAC_chminisubgame(Actor*);
 void func_80800A64_chminisubgame(Actor*, s32);
@@ -275,7 +275,6 @@ f32 func_80013970(f32);
 s32 timer_reachedZero(f32 *);
 s32 func_8010C9B0(f32 *, u32);
 s32 flag_getValue(s32);
-s32 func_80801058_chminisubgame(Actor *, s32, Unk80132ED0 *);
 
 void func_80800EC8_chminisubgame(Actor *arg0)
 {
@@ -310,7 +309,6 @@ void func_80800EC8_chminisubgame(Actor *arg0)
     }
 }
 
-s32 _subaddiemulti_entrypoint_5(Unk80132ED0 *);
 Actor *func_80106790(Unk80132ED0 *);
 void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 s32 func_8010114C(Unk80132ED0 *, s32, s32);
@@ -396,7 +394,6 @@ s32 flag_getValue(s32);
 s32 func_800CEAD0(s32);
 s32 func_800E1610(s32, f32, f32, f32 *);
 void func_800C4AF0(f32 *, void *);
-extern s32 D_80801578_chminisubgame[];
 extern s32 D_808014F0_chminisubgame[];
 extern s32 D_80801534_chminisubgame[];
 
