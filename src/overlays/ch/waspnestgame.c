@@ -3,7 +3,7 @@
 typedef struct {
     /* 0x00 */ s32 pad0[3];
     /* 0x0C */ s32 unk24;
-    /* 0x10 */ s32 pad10[3];
+    /* 0x10 */ f32 vel[3];
     /* 0x1C */ s32 unk34;
 } WaspLocal;
 
@@ -224,7 +224,16 @@ void func_80801324_chwaspnestgame(f32 *arg0, f32 arg1, f32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801364_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808014BC_chwaspnestgame.s")
+void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
+    f32 dt = time_getDelta();
+
+    arg0->position[0] += WASP_LOCAL(arg0)->vel[0] * dt + arg1[0] * dt * dt;
+    arg0->position[1] += WASP_LOCAL(arg0)->vel[1] * dt + arg1[1] * dt * dt;
+    arg0->position[2] += WASP_LOCAL(arg0)->vel[2] * dt + arg1[2] * dt * dt;
+    WASP_LOCAL(arg0)->vel[0] += arg1[0] * dt;
+    WASP_LOCAL(arg0)->vel[1] += arg1[1] * dt;
+    WASP_LOCAL(arg0)->vel[2] += arg1[2] * dt;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801590_chwaspnestgame.s")
 
