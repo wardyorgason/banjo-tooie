@@ -56,6 +56,8 @@ extern f32 func_80800D68_chalienkids[];
 s32 func_80101DDC(Actor*);
 f32 time_getDelta(void);
 extern s32 D_80802260_chalienkids;
+s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
+void func_80103110(Actor*, u32);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -143,7 +145,55 @@ void func_80800D58_chalienkids(Actor* arg0, void* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800DB8_chalienkids.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800FA4_chalienkids.s")
+#else
+// NONMATCHING: register numbers only (each temp one register lower)
+void func_80800FA4_chalienkids(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    void* mem;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = flag_getValue(0x372) != 0;
+    if (v != 0) {
+        v = flag_getValue(0x373) != 0;
+        if (v != 0) {
+            v = flag_getValue(0x374) != 0;
+        }
+    }
+    if (v != 0) {
+        if (_glcutDll_entrypoint_20() == 0) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    *(u8*)((u8*)arg0 + 0x95) |= 1;
+    _subaddiemarker_entrypoint_1(arg0, 0x154, arg1, (f32*)mem, 1);
+    if (_glcutDll_entrypoint_20() != 0) {
+        func_8010A85C(arg0, 1);
+        ml_vec3f_copy(arg0->position, (f32*)mem);
+        arg0->rotation[1] = *(f32*)((u8*)mem + 0x10);
+        func_80102424(arg0, 0x10);
+        func_80103014(arg0);
+        return;
+    }
+    if (flag_getValue(0x376) == 0) {
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        func_80103110(arg0, 0);
+        return;
+    }
+    if (flag_getValue(arg2) != 0) {
+        func_8010A85C(arg0, 1);
+        ml_vec3f_copy(arg0->position, (f32*)mem);
+        arg0->rotation[1] = *(f32*)((u8*)mem + 0x10);
+        func_80102424(arg0, 0x10);
+        func_80103014(arg0);
+        return;
+    }
+    func_80102424(arg0, arg3);
+}
+#endif
 
 void func_80801138_chalienkids(Actor* arg0)
 {
@@ -326,7 +376,6 @@ void func_80801B08_chalienkids(Actor* arg0, void* arg1)
 }
 
 s32 _subaddieDll_entrypoint_5(Actor*, s32);
-void func_80103110(Actor*, u32);
 void func_80101FDC(Actor*, u32);
 void func_80801BC4_chalienkids(Actor*);
 
