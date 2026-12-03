@@ -139,7 +139,16 @@ void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800BCC_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800D20_chstoneballcontrol.s")
+void func_80800D20_chstoneballcontrol(Actor *arg0)
+{
+    *(f32 *)((u8 *)arg0 + 0x24) = func_8080009C_chstoneballcontrol(arg0);
+    *(f32 *)((u8 *)arg0 + 0x34) = rand_fBounded(0.9f, 1.1f) * 45.0f;
+    if (rand_f() < 0.5f) {
+        *(f32 *)((u8 *)arg0 + 0x34) = -*(f32 *)((u8 *)arg0 + 0x34);
+    }
+    func_80800B4C_chstoneballcontrol(arg0, 9);
+    arg0->unk64_20 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800DB4_chstoneballcontrol.s")
 
