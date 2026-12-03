@@ -132,17 +132,34 @@ void func_800ECEEC(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED9B4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDA24.s")
+s32 func_800EDA24(unkStruct800EE100* arg0) {
+    return arg0->unk4C;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDA2C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDAF4.s")
+void func_800EDAF4(unkStruct800EE040* arg0) {
+    u8 v = arg0->unk0;
+
+    if (v != 0) {
+        func_800C2FDC(v);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDB20.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDBA0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDC10.s")
+void func_800EDC10(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+    arg0->unk29 = 3;
+    arg0->unk4 = arg1;
+    arg0->unk48 = arg3;
+    arg0->unk44 = 0.0f;
+    arg0->unk8 = arg2;
+    arg0->unk4C = 0;
+    arg0->unk4E = arg4;
+    func_800ED964(arg1, arg3);
+}
 
 void func_800EDC64(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     arg0->unk29 = 7;
@@ -155,11 +172,22 @@ void func_800EDC64(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 ar
     func_800ED964(arg1, arg3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDCB8.s")
+void func_800EDC10(unkStruct800EDC64*, f32, f32, f32, s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDCEC.s")
+void func_800EDCB8(unkStruct800EDC64* arg0, f32 arg1) {
+    func_800EDC10(arg0, arg1, arg1, 0.0f, 1);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDD20.s")
+void func_800EDCEC(unkStruct800EDC64* arg0, f32 arg1) {
+    func_800EDC64(arg0, arg1, arg1, 0.0f, 1);
+}
+
+void func_800EE010(unkStruct800EE040* arg0);
+
+void func_800EDD20(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+    func_800EE010((unkStruct800EE040*)arg0);
+    func_800EDC10(arg0, arg1, arg2, arg3, arg4);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDD68.s")
 
