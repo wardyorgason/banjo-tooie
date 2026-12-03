@@ -19,7 +19,7 @@
 #include "core2/1EC8070.h"
 
 void _bapackctrl_entrypoint_4(PlayerState* self, f32* arg1);
-void func_800CB598(s32 arg0, s32 arg1, s32 arg2);
+void func_800CB598(s32 arg0, f32* arg1, f32 arg2);
 void func_800909CC(PlayerState* self);
 
 s32 func_80800064_bstaxi(PlayerState* self, s32 arg1);
@@ -106,7 +106,18 @@ s32 bstaxi_entrypoint_5(s32 arg0)
     return D_80802130_bstaxi[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_80800420_bstaxi.s")
+void func_80800420_bstaxi(PlayerState* self)
+{
+    f32 coords[3];
+    s32 pc;
+
+    player_getCoords(self, coords);
+    coords[1] += 50.0f;
+    pc = _bapackctrl_entrypoint_1(self);
+    _bapackctrl_entrypoint_4(self, 0);
+    func_8009DB04(self, 0x5C2, 1.8f, 0x7FFF);
+    func_800CB598(pc, coords, yaw_get(self));
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_808004A8_bstaxi.s")
 
