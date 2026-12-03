@@ -1404,7 +1404,19 @@ s32 bsfirstp_entrypoint_23(s32 arg0)
     return D_8080B540_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080511C_bsfirstp.s")
+void func_8080511C_bsfirstp(PlayerState* self)
+{
+    _bsdrone_entrypoint_0(self);
+    func_80807BB8_bsfirstp(self);
+    if (func_800A3404(self) != 0)
+    {
+        func_80807F24_bsfirstp(self);
+    }
+    baanim_playForDuration_loop(self, 0x30E, 1.5f);
+    func_8008C990(self, 0.5f);
+    func_80800488_bsfirstp(self, 0x312, 1.5f);
+    func_80800264_bsfirstp(self, 0.5f);
+}
 
 void func_8080519C_bsfirstp(PlayerState* self)
 {
