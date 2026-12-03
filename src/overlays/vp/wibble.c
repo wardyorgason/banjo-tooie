@@ -105,6 +105,35 @@ void vpwibble_entrypoint_2(VpWibble *arg0, VpWibbleArg2 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/func_808003F0_vpwibble.s")
+#else
+// NONMATCHING: vec[] 0x0C higher on the stack, quotient in $f2 not $f0, 0.0001f from .rodata
+f32 func_808003F0_vpwibble(VpWibble *arg0, s16 *arg1, f32 *arg2) {
+    f32 sp28[3];
+    f32 sp34;
+    f32 sp38;
+    f32 sp3C;
+    f32 k;
+
+    sp28[0] = (f32)arg1[0];
+    sp28[1] = (f32)arg1[1];
+    sp28[2] = (f32)arg1[2];
+    sp3C = ml_vec3f_magnitude(sp28);
+    sp38 = func_800137D4(func_800136D0(arg0->unk28 * (sp3C - arg0->unk24))) * (f32)arg0->unk1A;
+    if (arg0->unk33 != 0) {
+        k = ml_cos2f(sp38) * (f32)arg0->unk1A * arg0->unk28;
+        if (0.0001f < sp3C) {
+            k = k / sp3C;
+            arg2[0] = sp28[0] * k;
+            arg2[1] = sp28[2] * k;
+        } else {
+            arg2[0] = sp28[0] * k;
+            arg2[1] = sp28[2] * k;
+        }
+    }
+    return sp38;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/wibble/vpwibble_entrypoint_3.s")
