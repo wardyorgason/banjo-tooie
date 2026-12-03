@@ -37,7 +37,32 @@ void _sukickball_entrypoint_13(f32 *, f32 *, f32);
 extern f32 D_808051C0_chstoneballcontrol[];
 extern f32 D_80805210_chstoneballcontrol[];
 
-void func_80800B4C_chstoneballcontrol(Actor *, s32);
+void func_80102424(Actor *, s32);
+s32 func_800D395C();
+void _chintrotext_entrypoint_1(s32, s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+s32 func_800F6438(u32);
+void func_800F4CC0(s32);
+void flag_setValue(GameFlag, s32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+void _subaddiefade_entrypoint_3(Actor*);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA670(void *, s32);
+void func_800BA22C(s32, s32);
+f32 rand_f(void);
+f32 rand_fBounded(f32, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+s32 _sukickball_entrypoint_6(Actor *, s32);
+Actor *_sukickball_entrypoint_8(Actor *, s32);
+void func_80802F14_chstoneballcontrol(Actor *);
+void func_80801944_chstoneballcontrol(Actor *, s32);
+void func_80800DB4_chstoneballcontrol(Actor *, s32);
+void func_80802648_chstoneballcontrol(f32 *);
+extern f32 D_80804FD4_chstoneballcontrol[];
+extern f32 D_80805134_chstoneballcontrol[];
+extern f32 D_80804FE8_chstoneballcontrol[];
+
+void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1);
 s32 func_808026A0_chstoneballcontrol(Actor *);
 void func_8080282C_chstoneballcontrol(Actor *, s32);
 
@@ -92,7 +117,25 @@ s32 func_80800130_chstoneballcontrol(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800908_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800B4C_chstoneballcontrol.s")
+void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    s32 state;
+
+    func_80102424(arg0, arg1);
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    switch (state) {
+    case 2:
+        if (arg0->unk64_29 == 0) {
+            break;
+        }
+        *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x28;
+        arg0->unk58 = 0.0f;
+        break;
+    case 8:
+        arg0->unk50 = 0.0f;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800BCC_chstoneballcontrol.s")
 
