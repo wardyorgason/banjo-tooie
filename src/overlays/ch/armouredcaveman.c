@@ -18,6 +18,10 @@
 extern ActorData D_80800B20_charmouredcaveman;
 extern u32 D_80800C08_charmouredcaveman;
 extern u32 D_80800C14_charmouredcaveman;
+extern s32 D_80800B78_charmouredcaveman;
+extern u32 D_80800BA4_charmouredcaveman;
+extern u32 D_80800BB0_charmouredcaveman;
+extern u32 D_80800BBC_charmouredcaveman;
 extern u32 D_80800C20_charmouredcaveman;
 
 void func_8080092C_charmouredcaveman(Actor* arg0);
@@ -65,7 +69,28 @@ void func_8080000C_charmouredcaveman(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_80800370_charmouredcaveman.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_80800640_charmouredcaveman.s")
+void func_80800640_charmouredcaveman(Actor* arg0)
+{
+    s32 ret;
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    ret = _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80800BA4_charmouredcaveman, &D_80800BBC_charmouredcaveman);
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800BB0_charmouredcaveman, 0.83f);
+    if (ret == 0)
+    {
+        return;
+    }
+    if (!arg0->unk7C_12)
+    {
+        return;
+    }
+    ml_vec3f_copy(sp38, arg0->position);
+    sp38[1] += arg0->scale * 180.0f;
+    ml_vec3f_copy(sp2C, sp38);
+    sp2C[1] -= arg0->scale * 10.0f;
+    func_800BBCB8(sp38, sp2C, 1.0f, 8, &D_80800B78_charmouredcaveman);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_8080072C_charmouredcaveman.s")
 
