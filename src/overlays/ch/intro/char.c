@@ -57,7 +57,37 @@ void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800398_chintrochar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800484_chintrochar.s")
+#else
+// NONMATCHING: only register choice differs (same instructions, same order)
+void func_80800484_chintrochar(Actor* arg0)
+{
+    s32 idx1;
+    s32 idx2;
+    u32 flags;
+    u8* p;
+
+    idx1 = (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+    flags = func_80804160_chintrochar[idx1 * 8];
+    func_808000FC_chintrochar(arg0);
+    idx2 = (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+    p = (u8*)D_80804790_chintrochar + idx2 * 32;
+    func_80103140(arg0, *(u16*)(p - 0x640), *(u16*)(p - 0x63E));
+    if (flags & 0x40) {
+        func_80800000_chintrochar(arg0);
+    }
+    if (flags & 0x1000) {
+        func_80800398_chintrochar(arg0);
+    }
+    if (flags & 0x10000) {
+        func_80803E98_chintrochar(arg0);
+    }
+    if (flags & 0x80000) {
+        flag_setValueTrue(0xD);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800540_chintrochar.s")
 
