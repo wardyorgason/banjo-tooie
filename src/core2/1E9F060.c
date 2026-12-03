@@ -5,14 +5,37 @@ extern f32 D_801258AC;
 void func_800C5770(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5778.s")
+#else
+// NONMATCHING: only the base register ($v0 vs $v1) and the 0xFF register are swapped
+extern u8 D_8012AA20[];
+void func_800C5778(void)
+{
+	u8 v = 0xFF;
+	u8* p = D_8012AA20;
+
+	p[0x11] = 0;
+	p[0x10] = v;
+	*(f32*)&p[4] = 0.0f;
+	*(f32*)&p[0] = *(f32*)&p[4];
+	p[0xF] = v;
+	p[0xE] = v;
+	p[0xD] = v;
+	p[0xC] = v;
+	p[0xB] = v;
+	p[0xA] = v;
+	p[0x9] = v;
+	p[0x8] = v;
+}
+#endif
 
 extern u8 D_8012AA20[];
 extern s32 D_8011A890;
 
 void func_800BF48C(s32, s32, s32);
 void func_800C5968(s32, s32, s32, f32);
-void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s16, f32*, s32, void*);
+void func_800C5EB8(UNKfunc_800C68A0_ARG0*, f32, s32, s32, f32*, s32, void*);
 
 void func_800C57C0(void)
 {
@@ -81,11 +104,59 @@ void* func_800C5CC0(f32* this, f32 arg1, f32 arg2, u32 arg3, void* arg4) {
     return phi_v1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5E14.s")
+#else
+// NONMATCHING: only the register holding unk8F differs ($v0 vs $v1)
+s32 func_800C5E14(UNKfunc_800C68A0_ARG0* arg0)
+{
+	u8 v = arg0->unk8F;
+	f32 diff;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5EB8.s")
+	if (v == 0) {
+		return 2;
+	}
+	if (v != 0 && arg0->unk8E == 0) {
+		return 4;
+	}
+	if (arg0->unk74 < arg0->unk4C[1]) {
+		return 2;
+	}
+	diff = arg0->unk74 - arg0->unk70;
+	if (diff < -20.0f) {
+		return 2;
+	}
+	if (diff > 100.0f) {
+		return 4;
+	}
+	return 3;
+}
+#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C5F40.s")
+void func_800FB508(void*, void*);
+void func_800AAD28(void*);
+void func_800AAAE0(void*);
+
+void func_800C5EB8(UNKfunc_800C68A0_ARG0* arg0, f32 arg1, s32 arg2, s32 arg3, f32* arg4, s32 arg5, void* arg6)
+{
+	if (arg6 != NULL) {
+		func_800AAD28(&arg0->unk1C);
+		func_800AAAE0(&arg0->unk40);
+		func_800FB508(&arg0->unk4, arg6);
+	}
+	arg0->unk8E = 1;
+	arg0->unk7C = arg2;
+	arg0->unk8C = arg3;
+	arg0->unk70 = arg1;
+	arg0->unk0 = arg5;
+	ml_vec3f_copy(arg0->unk64, arg4);
+}
+
+void func_800C5F40(UNKfunc_800C68A0_ARG0* arg0, UNKfunc_800C68A0_ARG0* arg1, s32 arg2)
+{
+	func_800C5EB8(arg0, *(f32*)&arg1->unkC, arg1->unk10, *(s16*)((u8*)arg1 + 0x14),
+	              (f32*)arg1, arg1->unk18, (void*)arg2);
+}
 
 void func_800C5F8C(UNKfunc_800C68A0_ARG0* arg0)
 {
