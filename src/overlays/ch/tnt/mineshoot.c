@@ -47,6 +47,16 @@ void func_800BA22C(s32, s32);
 void func_800BA4B0(s32, s32);
 extern s32 D_8080287C_chtntmineshoot;
 extern s32 D_808028C4_chtntmineshoot;
+s32 func_800EA090(void);
+s32 ability_getValue(s32);
+s32 func_800C964C(s32);
+s32 character_getTransform(s32);
+s32 func_800DA9E4(s32, s32);
+void func_800F49D4(s32, void *, s32);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+extern void _bsfirstp_entrypoint_18();
+void func_80801BA0_chtntmineshoot(void);
+void func_80801F90_chtntmineshoot(Actor **, s32);
 
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
@@ -424,7 +434,51 @@ void func_80801C10_chtntmineshoot(s32 arg0)
 void func_80801C18_chtntmineshoot(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801C20_chtntmineshoot.s")
+#else
+// NONMATCHING: $t register numbering in the first four instructions only
+void func_80801C20_chtntmineshoot(Actor *arg0)
+{
+    s32 st;
+    u8 *p;
+
+    if (arg0->unk74_18) {
+        return;
+    }
+    p = (u8 *)arg0;
+    p[0x75] |= 4;
+    if (arg0->unk70_10 == 3) {
+        return;
+    }
+    st = func_800EA090();
+    switch (st) {
+    case 3:
+        func_800C964C(6);
+        func_80801BA0_chtntmineshoot();
+        func_80800078_chtntmineshoot(0, 0.25f);
+        func_80101FDC(arg0, 4);
+        _capod_entrypoint_13(arg0->unk0, 0, 7, 0x2000);
+        break;
+    case 2:
+        func_80101FDC(arg0, 4);
+        _capod_entrypoint_13(arg0->unk0, 0, 2, 0x2000);
+        break;
+    case 1:
+        if (ability_getValue(0x15)) {
+            if (character_getTransform(0) == 1) {
+                if (!func_800DA9E4(0x6B9, 1)) {
+                    func_80101FDC(arg0, 2);
+                    _capod_entrypoint_13(arg0->unk0, 0, 5, 0x2020);
+                    func_800F49D4(character_getActiveIndex(), _bsfirstp_entrypoint_18, 0);
+                }
+            }
+        }
+        break;
+    }
+}
+#endif
+
 
 void func_80801C20_chtntmineshoot(Actor *);
 void func_80801D6C_chtntmineshoot(Actor *arg0)
