@@ -108,11 +108,44 @@ void func_800EBC04(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBCD0.s")
 
+void func_800EBCD0(Unk80132ED0*, s32*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD2C.s")
+#else
+// NONMATCHING: first temp spills to sp+0x18 instead of the original's sp+0x1C
+void func_800EBD2C(Unk80132ED0* arg0, s32* arg1, s32 arg2) {
+	s32 a;
+	s32 b;
+
+	a = func_800BDB9C(arg0->unk1C);
+	b = func_800BDB9C(arg2);
+	func_800EBCD0(arg0, arg1, a, b);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD78.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE24.s")
+#else
+// NONMATCHING: base register $a2 vs $a1 and sra/sll order swapped
+extern s32 D_80123554[];
+
+void func_800EBE24(Unk80132ED0* arg0) {
+	s32 idx;
+	s32 off;
+	s32 val;
+	u8* p;
+
+	idx = (s32)((u8*)arg0 - (u8*)D_80132ED0) / 0x30;
+	*(u16*)((u8*)arg0 + 0x12) &= 1;
+	off = idx & 7;
+	p = (u8*)D_80132ED0 + (idx >> 3);
+	val = *(p + 0x2580);
+	*(p + 0x2580) = val & D_80123554[off];
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBE74.s")
 
