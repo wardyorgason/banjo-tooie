@@ -2,7 +2,17 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800000_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800038_gcnewoption.s")
+s32 func_80800038_gcnewoption(OptionState* arg0, s32 arg1) {
+	s32 v = arg1 - arg0->unk8;
+
+	if (v >= arg0->unk2) {
+		return -1;
+	}
+	if (v < 0) {
+		return -1;
+	}
+	return v;
+}
 
 s32 func_80800070_gcnewoption(OptionState* arg0, s32 arg1) {
 	return arg0->unk8 + arg1;
