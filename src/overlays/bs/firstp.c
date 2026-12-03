@@ -2999,7 +2999,34 @@ void func_808088A4_bsfirstp(PlayerState* self)
     func_80807C8C_bsfirstp(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808088D0_bsfirstp.s")
+void func_808088D0_bsfirstp(PlayerState* self)
+{
+    s32 next = 0;
+    AnimCtrl* anim;
+
+    anim = func_8008D04C(self);
+    func_80808E78_bsfirstp(self);
+    switch (self->unk15C.word) {
+    case 1:
+        if (anctrl_isAt(anim, 0.2849999964f)) {
+            func_808086B0_bsfirstp(self, 2);
+        }
+        break;
+    case 2:
+        baphysics_set_target_yaw(self, yaw_get(self));
+        if (anctrl_isAt(anim, 0.8000000119f)) {
+            func_808086B0_bsfirstp(self, 3);
+        }
+        break;
+    case 3:
+        if (anctrl_isStopped(anim)) {
+            next = 0xCA;
+        }
+        break;
+    }
+    func_80803B58_bsfirstp(self, func_80013970((ml_clamp_f(anctrl_getAnimTimer(anim), 0.2849999964f, 0.8000000119f) - 0.2849999964f) * 1.941747665f * 180.0f));
+    bs_setState(self, next);
+}
 
 s32 bsfirstp_entrypoint_34(s32 arg0)
 {
