@@ -8,6 +8,11 @@
 #include "core2/1EDB4D0.h"
 #include "core2/1EDED00.h"
 #include "core2/1EA4CD0.h"
+#include "core2/1EB3750.h"
+#include "core2/1ED8C80.h"
+#include "gl/cutDll.h"
+
+s32 func_80105494(Actor *);
 
 s32 _gspropctrl_entrypoint_12(Prop *);
 
@@ -71,7 +76,49 @@ ActorData* chdinofamilysick_entrypoint_1()
 {
     return &D_80800EA8_chdinofamilysick;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_808005F8_chdinofamilysick.s")
+void func_808005F8_chdinofamilysick(Actor *arg0)
+{
+    switch (map_getCurrent()) {
+        case 0x114:
+            if (!_glcutDll_entrypoint_19(0x38)) {
+                func_800FFA88(arg0->unk0);
+            }
+            break;
+        case 0x118:
+            if (_glcutDll_entrypoint_20()) {
+                if (func_80105494(arg0)) {
+                    actor_mark_delete(arg0);
+                } else {
+                    func_80102424(arg0, 7);
+                }
+            } else if (!_glcutDll_entrypoint_19(0x38)) {
+                if (!func_80105494(arg0)) {
+                    if (!flag_getValue(0x189) && flag_getValue(0x15E)) {
+                        func_80102424(arg0, 6);
+                    } else {
+                        actor_mark_delete(arg0);
+                    }
+                } else {
+                    actor_mark_delete(arg0);
+                }
+            }
+            break;
+        case 0x121:
+            if (flag_getValue(0x189)) {
+                if (flag_getValue(0x15E)) {
+                    func_80102424(arg0, 3);
+                } else {
+                    func_80102424(arg0, 1);
+                }
+            } else {
+                func_800FFA88(arg0->unk0);
+            }
+            break;
+        default:
+            func_800FFA88(arg0->unk0);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800768_chdinofamilysick.s")
 
