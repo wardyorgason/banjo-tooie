@@ -42,7 +42,13 @@ void func_800A70D0(s32 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A7108.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A7130.s")
+void func_800A7130(s32 arg0, s32 arg1)
+{
+    Actor *temp_v0;
+
+    temp_v0 = func_80106790((Unk80132ED0 *)arg0);
+    temp_v0->unk64_16 = arg1;
+}
 
 extern ActorData D_8011A3A0;
 
