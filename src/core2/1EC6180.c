@@ -310,7 +310,54 @@ void func_800EDAF4(unkStruct800EE040* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDB20.s")
+#else
+// NONMATCHING: same ops; the two zero constants land in f0/f4 instead of one f2
+typedef struct {
+    u8 unk0;
+    u8 pad1[0xB];
+    s32 unkC;
+    s32 unk10;
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    s16 unk1E;
+    u8 pad20[0x28 - 0x20];
+    u8 unk28;
+    u8 unk29;
+    u8 pad2A[0x44 - 0x2A];
+    f32 unk44;
+    f32 unk48;
+    s16 unk4C;
+    s16 unk4E;
+    u8 pad50[0x70 - 0x50];
+    f32 unk70;
+    f32 unk74;
+    u8 pad78[0x98 - 0x78];
+    f32 unk98;
+    f32 unk9C;
+} unkStruct800EDB20;
+
+void func_800EDB20(unkStruct800EDB20 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    arg0->unk0 = 0;
+    arg0->unkC = 0;
+    arg0->unk10 = 0;
+    arg0->unk29 = 0;
+    arg0->unk28 = 0;
+    arg0->unk4C = 0;
+    arg0->unk4E = 0;
+    arg0->unk70 = 0.0f;
+    arg0->unk74 = 0.0f;
+    arg0->unk9C = 0.0f;
+    arg0->unk98 = 0.0f;
+    arg0->unk44 = 0.0f;
+    arg0->unk48 = 0;
+    _glidmake_entrypoint_2(arg2, arg3, &arg0->unk14, &arg0->unk1A);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDBA0.s")
 
