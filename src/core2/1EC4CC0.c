@@ -37,7 +37,25 @@ void func_800EB750(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB7A8.s")
+#else
+// NONMATCHING: the two addiu (D_80132E80 / D_80132E9C lo16) come out swapped
+void func_800EB7A8(void)
+{
+    Vector** p;
+    Vector** end;
+
+    p = D_80132E80;
+    end = (Vector**)&D_80132E9C;
+    do {
+        if (*p != NULL) {
+            *p = vector_defrag(*p);
+        }
+        p++;
+    } while (p != end);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB800.s")
@@ -124,9 +142,33 @@ void func_800EBC04(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBC0C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBCD0.s")
+#else
+// NONMATCHING: frame 0x20 instead of 0x28; every stack slot 8 lower
+void func_800EBC0C();
+s32 func_800E9AC0();
 
-void func_800EBCD0(Unk80132ED0*, s32*, s32, s32);
+typedef struct {
+	u8 pad0[0xA];
+	u16 unkA;
+} UnkEBCD0_0;
+
+typedef struct {
+	UnkEBCD0_0* unk0;
+	s32 unk4;
+} UnkEBCD0;
+
+void func_800EBCD0(UnkEBCD0* arg0, s32 arg1, s32 arg2, s32 arg3) {
+	u16 tmp;
+	s32 v;
+
+	tmp = arg0->unk0->unkA;
+	v = func_800E9AC0(arg2, arg0->unk0);
+	func_800EBC0C(arg3, arg1, arg0, v);
+	arg0->unk0->unkA = tmp;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EBD2C.s")
