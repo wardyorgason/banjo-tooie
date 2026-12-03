@@ -6,7 +6,18 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800284_chcanarymarycage.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_808002E0_chcanarymarycage.s")
+extern int func_800DB9B0(void);
+extern s32 flag_getValue(s32);
+extern void flag_setValueTrue(s32);
+
+void func_808002E0_chcanarymarycage(u8 arg0)
+{
+    if (func_800DB9B0() == 0 && flag_getValue(1) != 0 && flag_getValue(0x507) == 0)
+    {
+        flag_setValueTrue(0x66);
+        flag_setValueTrue(0x507);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/canarymarycage/func_80800338_chcanarymarycage.s")
 
