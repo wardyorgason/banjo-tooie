@@ -43,4 +43,11 @@ void func_8001DA58(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DB90.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E34F80/func_8001DC6C.s")
+extern s32 D_8007D170[];
+void func_8001DC6C(void) {
+    if (D_8007D170[0x1A8] != 0) {
+        D_8007D170[0x1A8] = 0;
+    } else {
+        D_8007D170[0x1A8] = 1;
+    }
+}
