@@ -1,17 +1,103 @@
 #include "common.h"
+#include "core1/1E32FE0.h"
+
+void func_800A56A4(void);
+u32 func_800A57EC(s32 arg0);
+void heap_free(void *mem);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/cadbmgrDll_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/cadbmgrDll_entrypoint_1.s")
+void cadbmgrDll_entrypoint_1(void *arg0) {
+    func_800A56A4();
+    heap_free(*(void **)arg0);
+    *(void **)arg0 = NULL;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808000F4_cadbmgrDll.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/cadbmgrDll_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808003D8_cadbmgrDll.s")
+#else
+// NONMATCHING: one stack spill slot (v0 spilled to 44(sp) vs 40(sp)); frame and code otherwise equal
+typedef struct {
+    /* 0x00 */ u8 unk0[0x1E];
+    /* 0x1E */ s16 unk1E[0x11];
+} cadbmgrDll_Local2;
 
+s32 func_808003D8_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2)
+{
+    s32 *p = (s32 *)arg0 + arg1;
+
+    if (arg2 != 0) {
+        if (p[-1] != 0) {
+            func_8001B710(((cadbmgrDll_Local2 *)arg0)->unk1E[arg1],
+                          func_800A57EC(arg1) * arg2);
+        } else {
+            ((cadbmgrDll_Local2 *)arg0)->unk1E[arg1] =
+                func_8001B668(0, func_800A57EC(arg1));
+        }
+    } else if (p[-1] != 0) {
+        func_8001B754(((cadbmgrDll_Local2 *)arg0)->unk1E[arg1]);
+        ((cadbmgrDll_Local2 *)arg0)->unk1E[arg1] = 0;
+    }
+    p[-1] = arg2;
+    *(s32 *)(arg0 + 0x30) = -1;
+    *(s32 *)(arg0 + 0x34) = 0;
+    return 1;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808004C4_cadbmgrDll.s")
+#else
+// NONMATCHING: only the operand order of one addu differs (addu a2,a0,t8 vs addu a2,t8,a0)
+s32 func_808004C4_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2)
+{
+    s32 i = *(s32 *)(arg0 + 0x38) - 1;
+    s32 best = ((s32 *)arg0)[arg1 - 1];
 
+    for (; i >= 0; i--) {
+        if (arg1 == arg0[i * 2 + 0x3C]) {
+            if (arg2 < i) {
+                u8 v = arg0[i * 2 + 0x3D];
+                if (best >= v) {
+                    best = v;
+                }
+            }
+        }
+    }
+    return best;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_80800528_cadbmgrDll.s")
+#else
+// NONMATCHING: register choice only (addiu s1,s0,-1 / move a2,s1 vs addiu a2,s0,-1 / move s1,a2)
+void func_80800528_cadbmgrDll(s32 *arg0, s32 arg1, s32 arg2)
+{
+    s32 j;
+    s32 i = arg0[arg1 - 1] - 1;
 
+    while (arg2 < i) {
+        j = i - 1;
+        func_808005AC_cadbmgrDll(arg0, arg1, j, i);
+        i = j;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbmgrDll/func_808005AC_cadbmgrDll.s")
+#else
+// NONMATCHING: only the operand order of the two pointer adds differs (addu a0,v0,t1 vs addu a0,t1,v0)
+void func_808005AC_cadbmgrDll(s32 *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    u32 size = func_800A57EC(arg1);
+    u8 *base = func_8001B798(((s16 *)arg0)[arg1 + 15]);
+
+    rare_memcpy(base + arg3 * size, base + arg2 * size, size);
+}
+#endif
