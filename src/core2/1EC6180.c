@@ -150,7 +150,16 @@ void func_800EDAF4(unkStruct800EE040* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDBA0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDC10.s")
+void func_800EDC10(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+    arg0->unk29 = 3;
+    arg0->unk4 = arg1;
+    arg0->unk48 = arg3;
+    arg0->unk44 = 0.0f;
+    arg0->unk8 = arg2;
+    arg0->unk4C = 0;
+    arg0->unk4E = arg4;
+    func_800ED964(arg1, arg3);
+}
 
 void func_800EDC64(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     arg0->unk29 = 7;
