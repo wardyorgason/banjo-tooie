@@ -8,7 +8,66 @@ s32 func_800EB854();
 void func_801018A4(Actor *, void *);
 void _gcnewoption_entrypoint_1(void *, void *);
 
+typedef struct {
+    /* 0x0 */ u32 unk0;
+    /* 0x4 */ u16 unk4;
+    /* 0x6 */ s16 unk6;
+} SiloEntry;
+
+extern SiloEntry D_808012EC_chsilo[];
+void rom_read_word(u32, void *);
+void _gcnewoption_entrypoint_12(void *, s32, s16);
+void _gcnewoption_entrypoint_31(void *, s32, s16);
+void func_808002E8_chsilo(Actor *, s32);
+s32 func_80800000_chsilo(s32);
+void func_80800238_chsilo(Actor *, void *);
+void func_8080087C_chsilo(Actor *);
+void func_80800A40_chsilo(Actor *);
+s32 func_80801080_chsilo(Actor *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800000_chsilo.s")
+#else
+// NONMATCHING: temp_a2 kept in $s0 not $a3; s0 save/restore, all stack slots +4
+s32 func_80800000_chsilo(s32 arg0)
+{
+    u32 sp2C;
+    u32 temp_a2;
+    u32 temp_t6;
+
+    arg0 = D_808012EC_chsilo[arg0].unk0;
+    temp_a2 = (arg0 & 0xFFFF) + 0xB0000000;
+    temp_t6 = (arg0 & 0xFFFF0000) >> 0x10;
+    if (temp_a2 & 2)
+    {
+        temp_a2 = (temp_a2 >> 2) << 2;
+        rom_read_word(temp_a2, &sp2C);
+        arg0 = (sp2C & 0xFFFF0000) >> 0x10;
+    }
+    else
+    {
+        rom_read_word(temp_a2, &sp2C);
+        arg0 = sp2C & 0xFFFF;
+    }
+
+    if (temp_t6 != 0)
+    {
+        temp_t6 += 0xB0000000;
+        if (temp_t6 & 2)
+        {
+            temp_t6 = (temp_t6 >> 2) << 2;
+            rom_read_word(temp_t6, &sp2C);
+            arg0 += (sp2C & 0xFFFF0000) >> 0x10;
+        }
+        else
+        {
+            rom_read_word(temp_t6, &sp2C);
+            arg0 += sp2C & 0xFFFF;
+        }
+    }
+    return arg0 + 0xA0;
+}
+#endif
 
 void func_80800104_chsilo(Actor *arg0, s32 arg1, s32 arg2) {
     if (!arg0->unk74_30) {
