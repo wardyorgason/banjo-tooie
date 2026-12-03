@@ -15,12 +15,13 @@ extern f32 D_80802CA8_chdinoboss[];
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
 Actor* _subaddiefind_entrypoint_2(s32, s32);
 s32 _subaddieskeleton_entrypoint_0(Actor*, s32, f32*);
-void func_8010FE14(s32, void*, void*);
+void func_8010FE14(s32, s32, s32);
 f32 func_80102D78(Actor*, f32*);
 void func_80102BF8(Actor*, f32, f32, f32);
 void func_80800F70_chdinoboss(Actor*, s32);
 void func_8080248C_chdinoboss(Actor*, s32, s32);
 void func_8080232C_chdinoboss(Actor*, f32*, f32*);
+void func_80802864_chdinoboss(Actor*, s32);
 
 ActorData* chdinoboss_entrypoint_0(void)
 {
@@ -84,7 +85,32 @@ void func_80800F28_chdinoboss(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801408_chdinoboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808015AC_chdinoboss.s")
+#else
+// NONMATCHING: temp register numbers only ($t8/$t9, $t0/$t1)
+void func_808015AC_chdinoboss(Actor* arg0) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    f32 unk38;
+    f32 vec[3];
+    f32 rot;
+    f32* pos;
+
+    if ((*(u32*)(p + 0x128) >> 0x1F) != 0) {
+        return;
+    }
+    *(u8*)(p + 0x128) |= 0x80;
+    pos = arg0->position;
+    ml_vec3f_copy(pos, (f32*)(p + 0x110));
+    ml_vec3f_clear(vec);
+    func_800F18FC(pos, vec, &unk38);
+    rot = ml_normalizeAngle_f(arg0->rotation[1] + 180.0f);
+    *(f32*)(p + 0x130) = rot;
+    *(f32*)(p + 0x124) = rot;
+    *(f32*)(p + 0x12C) = ml_absNormalizeAngle_f(-unk38);
+    *(f32*)(p + 0x134) = ml_vec3f_magnitude(pos);
+}
+#endif
 
 void func_80801660_chdinoboss(Actor* arg0, f32 arg1, f32 arg2) {
     u8* p = actor_getAdditionalMem(arg0, 0);
