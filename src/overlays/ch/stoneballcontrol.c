@@ -297,7 +297,21 @@ ActorData* chstoneballcontrol_entrypoint_4()
 {
     return &D_8080535C_chstoneballcontrol;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808036C0_chstoneballcontrol.s")
+#else
+// NONMATCHING: bnel vs plain bne (delay slot filled with move v0,zero), and the trailing move v0,zero
+s32 func_808036C0_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    void *mem = actor_getAdditionalMem(arg0, 0);
+
+    if (arg1 == 1) {
+        func_800BD268(*(void **)mem, (*(u32 *)((u8 *)arg0 + 0x64) << 3) >> 30);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803724_chstoneballcontrol.s")
 
