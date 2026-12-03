@@ -16,6 +16,9 @@ void func_800E87E0(s32 arg0);
 void func_800CB0E8(void* arg0, f32* arg1, s32 arg2);
 void func_800CA740(f32* arg0, f32* arg1);
 void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
+f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
+s32 func_800CACEC(f32 *, f32 *, f32);
+void func_800CA8F4(f32 *, f32 *, f32 *);
 
 s32 func_801127A0() 
 {
@@ -27,7 +30,26 @@ void func_801127A8(PlayerState* arg0, f32* arg1)
     func_80112550(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801127C8.s")
+void func_801127C8(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3)
+{
+    f32 diff;
+    f32 absDiff;
+    f32 mag;
+
+    diff = func_800F1DCC(arg0, *arg1);
+    absDiff = mlAbsF(diff);
+    if (0.1f < absDiff) {
+        mag = func_800FF060(diff, arg2, 1000.0f, -560.0f, 75.0f, time_getDelta());
+        if ((absDiff < mlAbsF(mag)) && (0.0f < *arg2 * diff)) {
+            mag = diff;
+            *arg2 = 0.0f;
+        }
+        *arg1 = ml_normalizeAngle_f(*arg1 + mag);
+    } else {
+        *arg2 = 0.0f;
+        *arg1 = arg0;
+    }
+}
 
 void func_801128D4(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 phi_f0;
@@ -222,7 +244,24 @@ void func_80113640(f32* arg0, f32* arg1, f32* arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113688.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801137E4.s")
+s32 func_801137E4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4)
+{
+    f32 sp2C[3];
+    f32 sp20[3];
+    f32 d;
+
+    if (func_800C6A7C(arg1, arg3, sp2C, 0x860020) != 0) {
+        ml_getdiff_vec3f(sp20, arg3, arg2);
+        ml_vec3f_normalizeMagnitude(sp20);
+        d = ml_vec3f_dot_product(sp20, sp2C);
+        if (d < 0.0f) {
+            return 0;
+        }
+        *arg4 = (90.0f - func_80013A7C(d)) + 5.0f;
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_801138A0(u8* arg0)
 {
@@ -277,7 +316,30 @@ void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114184.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801143A4.s")
+#else
+// NONMATCHING: branch-likely/delay slot and one block order only
+s32 func_801143A4(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+    f32 sp1C[3];
+    f32 d;
+
+    func_800CA8F4(arg0, sp34, sp28);
+    ml_getdiff_vec3f(sp1C, arg1, sp34);
+    d = ml_vec3f_dot_product(sp1C, sp28) - arg2;
+    if (d < *arg3) {
+        if (func_800CACEC(arg0, arg1, arg2) != 0) {
+            *arg3 = d;
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 f32 func_80114444(s32 arg0)
 {
@@ -295,7 +357,42 @@ f32 func_80114444(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011490C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114BD4.s")
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    u8 unk8;
+    u8 pad9[3];
+} Unk80114BD4Elem;
+
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 pad5[3];
+    f32 unk8;
+    u8 padC[0x3C];
+    Unk80114BD4Elem unk48[7];
+} Unk80114BD4;
+
+Unk80114BD4 *func_80114BD4(void)
+{
+    Unk80114BD4 *s;
+    s32 i;
+
+    s = heap_alloc(0x9C);
+    s->unk2 = 0;
+    s->unk0 = 0;
+    s->unk3 = 0;
+    s->unk4 = 0;
+    s->unk8 = 0.0f;
+    for (i = 0; i < 7; i++) {
+        s->unk48[i].unk0 = 0;
+        s->unk48[i].unk4 = -1.0f;
+        s->unk48[i].unk8 = 0;
+    }
+    return s;
+}
 
 void func_80114C7C(void* arg0) 
 {
@@ -323,4 +420,21 @@ void* func_80114CD4(void* arg0)
 {
     return defrag(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114CF4.s")
+#else
+// NONMATCHING: instruction order only (arg2 load scheduled before the sb)
+void func_80114CF4(u8* arg0, f32* arg1, s32 arg2, f32* arg3)
+{
+    s32 i;
+
+    if (!(arg2 & 0x40000)) {
+        for (i = 0; i < 0x24; i += 12) {
+            ml_vec3f_copy((f32*)(arg0 + 0x14 + i), (f32*)((u8*)arg1 + i));
+        }
+        ml_vec3f_copy((f32*)(arg0 + 0x3C), arg3);
+        arg0[3] = 1;
+        *(s32*)(arg0 + 0x38) = arg2;
+    }
+}
+#endif
