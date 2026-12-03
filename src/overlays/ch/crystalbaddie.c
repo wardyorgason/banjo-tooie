@@ -5,7 +5,15 @@ ActorData* chcrystalbaddie_entrypoint_0()
 {
     return &D_80800664_chcrystalbaddie;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_8080000C_chcrystalbaddie.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+
+void func_8080000C_chcrystalbaddie(Actor* arg0)
+{
+    _subaddierouteDll_entrypoint_3(arg0, actor_getAdditionalMem(arg0, 0), &arg0->position[0]);
+    *(f32 *)&arg0->actorData[5] = 0.0f;
+    *(f32 *)&arg0->actorData[3] = 0.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_80800054_chcrystalbaddie.s")
 
