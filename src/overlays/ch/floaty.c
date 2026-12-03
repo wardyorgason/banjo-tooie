@@ -33,7 +33,10 @@ s32 func_8080000C_chfloaty(s32 arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/floaty/func_80800020_chfloaty.s")
+void func_80800020_chfloaty(s32 arg0, s32* arg1, s32 arg2, s32 arg3)
+{
+    _chbaddiesetup_entrypoint_6(_subaddietaxi_entrypoint_16, *(s32*)&arg0, arg1[0], arg1[1], arg1[2], arg2, (Unk80132ED0*)arg3);
+}
 
 void func_8080007C_chfloaty(Actor* arg0, s32 arg1)
 {
