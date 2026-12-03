@@ -1,5 +1,12 @@
 #include "common.h"
 
+extern s32 func_800B53A4(s32);
+extern void func_800BA3FC(s32, s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32[]);
+extern void func_800DF744(s32, s32);
+extern void func_80101870(Actor*, void*);
+extern s32 D_80800C98_chphlegm[];
+
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
 {
@@ -27,9 +34,6 @@ ActorData* chphlegm_entrypoint_2()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808005E4_chphlegm.s")
 
-extern void func_800DF744(s32, s32);
-extern void func_80101870(Actor*, void*);
-
 void func_80800704_chphlegm(Actor* arg0, void* arg1) {
     func_800DF744(3, 1);
     func_800DF744(4, 0);
@@ -38,7 +42,13 @@ void func_80800704_chphlegm(Actor* arg0, void* arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_80800748_chphlegm.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808007EC_chphlegm.s")
+void func_808007EC_chphlegm(Actor* arg0, s32 arg1) {
+    s32 sp24;
+
+    sp24 = func_800B53A4(2);
+    func_800BA3FC(sp24, arg1);
+    func_800BABB8(sp24, arg0->position, NULL, arg0->scale, D_80800C98_chphlegm);
+}
 
 void func_80800848_chphlegm(s32 arg0) 
 {
