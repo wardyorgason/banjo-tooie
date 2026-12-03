@@ -40,6 +40,14 @@ void func_80800BF0_chcollballcontrol(Actor *arg0, f32 *arg1);
 void func_80801764_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80802A50_chcollballcontrol(Actor *arg0);
 extern f32 D_80804C64_chcollballcontrol[];
+
+typedef struct {
+    f32 zero;
+    f32 pad[8];
+    /* 0x24 */ f32 unk24;
+    f32 pad28[3];
+    /* 0x34 */ f32 unk34;
+} CollBallSpin;
 s32 func_8080237C_chcollballcontrol(Actor *arg0);
 void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80804AA8_chcollballcontrol(Actor *arg0);
@@ -117,7 +125,24 @@ void func_8080014C_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808008FC_chcollballcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800B5C_chcollballcontrol.s")
+#else
+// NONMATCHING: only the two float-constant relocations (R_80804B88/R_80804B8C vs .rodata) and two temp registers
+void func_80800B5C_chcollballcontrol(Actor *arg0)
+{
+    f32 v;
+
+    ((CollBallSpin *)arg0)->unk24 = func_8080009C_chcollballcontrol(arg0);
+    v = rand_fBounded(0.9f, 1.1f);
+    ((CollBallSpin *)arg0)->unk34 = v * 45.0f;
+    if (rand_f() < 0.5f) {
+        ((CollBallSpin *)arg0)->unk34 = -((CollBallSpin *)arg0)->unk34;
+    }
+    func_8080324C_chcollballcontrol(arg0, 9);
+    *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800BF0_chcollballcontrol.s")
 
