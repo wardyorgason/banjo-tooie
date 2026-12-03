@@ -1,11 +1,35 @@
 #include "common.h"
 
+extern Actor *func_80106790(Unk80132ED0 *);
+extern void func_80102424(Actor *, s32);
+extern void *actor_getAdditionalMem(Actor *, u32);
+extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+extern void rom_read_word(u32, void *);
+extern u16 *func_800E81D0();
+extern void func_80101870(Actor *, void *);
+extern void func_800E41CC(void);
+extern void func_800E3C8C(f32, f32);
+extern void func_800E3BAC(f32 *);
+extern void func_800E3C30(f32 *);
+extern void func_800E3CE8(void);
+
+typedef struct {
+    u8 pad0[4];
+    u16 unk4;
+    u16 pad6;
+    f32 unk8;
+    u8 padC[0xC];
+} ChJiggyGameNewEntry;
+
 extern ActorData D_80803D44_chjiggygamenew;
 ActorData* chjiggygamenew_entrypoint_0()
 {
     return &D_80803D44_chjiggygamenew;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080000C_chjiggygamenew.s")
+s32 func_8080000C_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    return func_80106790(arg0)->actorData[2];
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800030_chjiggygamenew.s")
 
@@ -21,13 +45,40 @@ ActorData* chjiggygamenew_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808006E0_chjiggygamenew.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808007BC_chjiggygamenew.s")
+s32 func_808007BC_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    return func_80106790(arg0)->actorData[4] == 5;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808007E4_chjiggygamenew.s")
+void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *arg0, s32 arg1, s32 arg2);
+#else
+// NONMATCHING: temp registers numbered one lower (t6.. vs t7..), otherwise identical
+void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *arg0, s32 arg1, s32 arg2)
+{
+    u32 word;
+
+    rom_read_word(arg1 + 0xB0000000, &word);
+    arg0[arg2].unk4 = word;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800834_chjiggygamenew.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800AF8_chjiggygamenew.s")
+void func_80800AF8_chjiggygamenew(Actor *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 0x14; i++) {
+        if (mem[i].unk4 == 0x3000) {
+            func_808007E4_chjiggygamenew(mem, 0x844, i);
+            mem[i].unk8 = 0.0f;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800B88_chjiggygamenew.s")
 
@@ -37,7 +88,10 @@ ActorData* chjiggygamenew_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801C20_chjiggygamenew.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801CB0_chjiggygamenew.s")
+int func_80801CB0_chjiggygamenew(s32 arg0, s32 arg1, ChJiggyGameNewEntry *arg2)
+{
+    return arg2[arg1].unk4 == 0x6B54 || arg2[arg1].unk4 == 0xC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801CE8_chjiggygamenew.s")
 
@@ -50,7 +104,20 @@ ActorData* chjiggygamenew_entrypoint_0()
 void func_8080245C_chjiggygamenew(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802464_chjiggygamenew.s")
+extern f32 D_80803D10_chjiggygamenew[3];
+extern f32 D_80803D1C_chjiggygamenew[3];
+extern f32 D_80803D28_chjiggygamenew;
+
+f32 func_80802464_chjiggygamenew(s32 arg0)
+{
+    func_800E41CC();
+    func_800E3C8C(50.0f, 2000.0f);
+    func_800E3BAC(D_80803D10_chjiggygamenew);
+    func_800E3C30(D_80803D1C_chjiggygamenew);
+    func_800E3CE8();
+    func_800E44FC(arg0);
+    return D_80803D28_chjiggygamenew;
+}
 
 void func_808024C8_chjiggygamenew(s32 arg0)
 {
@@ -77,15 +144,32 @@ ActorData* chjiggygamenew_entrypoint_3()
 void func_80803564_chjiggygamenew(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080356C_chjiggygamenew.s")
+void func_8080356C_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    func_80102424(func_80106790(arg0), 8);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80803598_chjiggygamenew.s")
+void func_80803598_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    func_80102424(func_80106790(arg0), 7);
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808035C4_chjiggygamenew.s")
+void func_808035C4_chjiggygamenew(Unk80132ED0 *arg0, f32 *arg1)
+{
+    ml_vec3f_copy(arg1, (f32 *)((u8 *)actor_getAdditionalMem(func_80106790(arg0), 0) + 0xC));
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808035FC_chjiggygamenew.s")
+void func_808035FC_chjiggygamenew(Unk80132ED0 *arg0, f32 *arg1)
+{
+    f32 *mem = actor_getAdditionalMem(func_80106790(arg0), 0);
+    arg1[0] = mem[6];
+    arg1[1] = mem[7];
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080363C_chjiggygamenew.s")
+s32 func_8080363C_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    return func_80106790(arg0)->unk70_10 == 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80803668_chjiggygamenew.s")
 
@@ -96,4 +180,13 @@ ActorData* chjiggygamenew_entrypoint_4()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080377C_chjiggygamenew.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80803928_chjiggygamenew.s")
+void func_80803928_chjiggygamenew(Unk80132ED0 *arg0, Gfx **gfx)
+{
+    u16 *addr;
+
+    addr = func_800E81D0();
+    if (addr != NULL) {
+        gSPSegment((*gfx)++, 0x04, osVirtualToPhysical(addr));
+        func_80101870(func_80106790(arg0), gfx);
+    }
+}
