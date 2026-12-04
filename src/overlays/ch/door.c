@@ -192,6 +192,10 @@ void func_80800754_chdoor(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808008A0_chdoor.s")
+#else
+// NONMATCHING: branch-likely vs redundant branch in the sub = 5 / 6 choice; jump table rodata label
 void func_808008A0_chdoor(Actor* arg0)
 {
     ChDoorMem* mem;
@@ -230,6 +234,7 @@ void func_808008A0_chdoor(Actor* arg0)
     }
     func_80103014(arg0);
 }
+#endif
 
 typedef struct {
     u8 pad0[0xA];
