@@ -109,7 +109,42 @@ f32 func_80800000_idbounce(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_5.s")
+#else
+// NONMATCHING: one stack slot off; -2700.0f lands in .rodata not R_80800E40
+void idbounce_entrypoint_5(IdBounce *arg0, s32 arg1, s32 arg2)
+{
+    f32 vec[3];
+    f32 *pos;
+
+    arg0->unk1C = time_getDelta();
+    pos = arg0->unk4;
+    character_getCoords(character_getActiveIndex(), pos);
+    ml_vec3f_subtract(pos, arg0->unk54);
+    if (arg0->unk50 != 0.0f) {
+        ml_vec3f_apply_scale(pos, arg0->unk50);
+    }
+    arg0->unk20 = func_80800000_idbounce() * -arg0->unk30 * -2700.0f;
+    if (D_8013546C[0x14] != 0) {
+        func_800F5D70(character_getActiveIndex(), vec);
+        arg0->unk20 -= arg0->unk30 * func_80800000_idbounce() * vec[1] / arg0->unk1C;
+    }
+    arg0->unk28 = arg0->unk24;
+    switch (arg0->unk0) {
+    case 0:
+        _glid_entrypoint_0(arg1, arg2, _idbounce_entrypoint_0, arg0);
+        break;
+    case 1:
+        _glid_entrypoint_0(arg1, arg2, _idbounce_entrypoint_1, arg0);
+        break;
+    case 2:
+    case 3:
+        _glid_entrypoint_1(arg1, arg2, _idbounce_entrypoint_2, arg0);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_6.s")
 
