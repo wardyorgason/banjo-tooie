@@ -67,7 +67,42 @@ ActorData* chbadbeehive_entrypoint_0()
 {
     return &D_80800B1C_chbadbeehive;
 }
+extern u8 D_8012762C;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_8080000C_chbadbeehive.s")
+#else
+// NONMATCHING: only jtbl/.rodata labels vs jtbl_80800A20 and R_80800A5x
+f32 func_8080000C_chbadbeehive(void)
+{
+    switch (D_8012762C) {
+        case 0x13:
+            return 420.0f;
+        case 0x10:
+            return 440.0f;
+        case 0xF:
+            return 460.0f;
+        case 0x12:
+            return 480.0f;
+        case 0x14:
+            return 500.0f;
+        case 0x15:
+            return 550.0f;
+        case 0x16:
+            return 600.0f;
+        case 0x17:
+            return 650.0f;
+        case 0x18:
+            return 700.0f;
+        case 0x19:
+            return 630.0f;
+        case 0x1A:
+            return 700.0f;
+        case 0x11:
+        default:
+            return 0.0f;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_808000EC_chbadbeehive.s")
@@ -122,7 +157,122 @@ void func_80800158_chbadbeehive(Actor* arg0)
     }
 }
 
+typedef struct {
+    s32 x, y, z;
+} BeehiveV3;
+extern s32 D_80800B90_chbadbeehive[];
+extern BeehiveV3 D_80800BD8_chbadbeehive;
+f32 func_800F3780(f32, s32*, s32);
+void func_801026CC(Actor*, BeehiveV3, f32);
+void func_8010D254(f32*);
+f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+void func_8010C3A8(Actor*, u32, f32);
+f32 func_80102D78(Actor*, f32*);
+void _subaddierouteDll_entrypoint_7(Actor*, void*, f32, f32, f32, s32);
+void _subaddierouteDll_entrypoint_5(Actor*, void*, s32, f32, f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+int rand_percentChance(f32);
+int position_isWithinRangeOf(f32*, f32, f32*);
+void func_8010C908(Actor*, f32*);
+f32 time_getDelta(void);
+s32 timer_reachedZero(f32*);
+void func_80102BF8(Actor*, f32, f32, f32);
+s32 func_80800990_chbadbeehive(Actor* arg0);
+void func_80800158_chbadbeehive(Actor* arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_80800298_chbadbeehive.s")
+#else
+// NONMATCHING: frame 72 vs 64, (x&4) tested with andi/bnez vs sll/bltz, state kept in v1 vs a0, tail merge/branch shape; .rodata vs R_ labels
+void func_80800298_chbadbeehive(Actor* arg0)
+{
+    u8* mem;
+    f32 fval;
+    f32 joy;
+    f32* pos18;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    fval = func_800F3780(func_80101F24(arg0), D_80800B90_chbadbeehive, 9);
+    if (*(u32*)((u8*)arg0 + 0x78) & 4) {
+        return;
+    }
+    timer_reachedZero(&arg0->unk58);
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    switch (state) {
+        case 1:
+            if (arg0->unk64_29) {
+                if (0.1f < _subaddiejoy_entrypoint_9(arg0, NULL, 0)) {
+                    func_808008F8_chbadbeehive(arg0, 2);
+                }
+            } else {
+                if (func_80800990_chbadbeehive(arg0)) {
+                    func_808008F8_chbadbeehive(arg0, 2);
+                }
+            }
+            state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+            break;
+        case 2:
+            func_801026CC(arg0, D_80800BD8_chbadbeehive, ((chbadbeehive_actor*)arg0)->unk24);
+            pos18 = (f32*)((u8*)arg0 + 0x18);
+            func_8010D254(pos18);
+            if (arg0->unk64_29) {
+                joy = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+                ((chbadbeehive_actor*)arg0)->unk24 = ((chbadbeehive_actor*)arg0)->unk2C;
+                func_80102BF8(arg0, 0.2f, 8.0f, 500.0f);
+                func_8010C3A8(arg0, 0x205015, joy * fval);
+                if (_subaddiejoy_entrypoint_9(arg0, NULL, 0) == 0.0f) {
+                    func_808008F8_chbadbeehive(arg0, 1);
+                }
+                state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+            } else {
+                if (_subaddierouteDll_entrypoint_4(arg0)) {
+                    arg0->unk54 = func_80102D78(arg0, pos18);
+                    _subaddierouteDll_entrypoint_7(arg0, mem, *(f32*)((u8*)arg0 + 0x48), arg0->unk54, 200.0f, 0x5800);
+                    *(s32*)(mem + 0xC) = *(u16*)(mem + 6);
+                }
+                _subaddierouteDll_entrypoint_5(arg0, mem, *(s32*)(mem + 0xC), 0.15f, 8.0f, 200.0f);
+                ((chbadbeehive_actor*)arg0)->unk24 =
+                    func_800F15F8(((chbadbeehive_actor*)arg0)->unk24, ((chbadbeehive_actor*)arg0)->unk2C,
+                                  time_getDelta() * 400.0f);
+                func_8010C3A8(arg0, 0x305115, fval);
+                if (_subaddierouteDll_entrypoint_4(arg0) && rand_percentChance(0.2f)) {
+                    if (!func_8010C9B0(arg0->position, 0x3E8) || !func_8010C500(arg0)) {
+                        func_808008F8_chbadbeehive(arg0, 3);
+                    }
+                }
+                state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+            }
+            break;
+        case 3:
+            func_801026CC(arg0, D_80800BD8_chbadbeehive, ((chbadbeehive_actor*)arg0)->unk24);
+            if (func_80800990_chbadbeehive(arg0)) {
+                func_808008F8_chbadbeehive(arg0, 2);
+            }
+            if (_subaddierouteDll_entrypoint_4(arg0)) {
+                arg0->unk54 = func_80102D78(arg0, (f32*)((u8*)arg0 + 0x18));
+                _subaddierouteDll_entrypoint_7(arg0, mem, *(f32*)((u8*)arg0 + 0x48), arg0->unk54, 200.0f, 0x5800);
+                *(s32*)(mem + 0xC) = *(u16*)(mem + 6);
+            }
+            _subaddierouteDll_entrypoint_5(arg0, mem, *(s32*)(mem + 0xC), 0.15f, 8.0f, 200.0f);
+            ((chbadbeehive_actor*)arg0)->unk24 =
+                func_800F15F8(((chbadbeehive_actor*)arg0)->unk24, ((chbadbeehive_actor*)arg0)->unk2C,
+                              time_getDelta() * 400.0f);
+            func_8010C3A8(arg0, 0x305115, fval);
+            if (_subaddierouteDll_entrypoint_4(arg0) && rand_percentChance(0.2f)) {
+                if (position_isWithinRangeOf(arg0->position, 100.0f, (f32*)(mem + 0x10))) {
+                    func_808008F8_chbadbeehive(arg0, 1);
+                }
+            }
+            state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+            break;
+    }
+    if (state < 4) {
+        func_8010C908(arg0, arg0->position);
+    }
+    func_80800158_chbadbeehive(arg0);
+}
+#endif
 
 s32 func_8080070C_chbadbeehive(Actor* arg0, s32 arg1, s32* arg2)
 {
