@@ -209,7 +209,155 @@ void func_80800430_chminisubgame(Actor* arg0)
     }
 }
 
+typedef struct {
+    u16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+} MiniSubEntry;
+extern MiniSubEntry D_80801400_chminisubgame[];
+void ml_vec3f_copy(f32*, f32*);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+s32 _susubgame_entrypoint_3(Actor*, s32, s32, u32);
+void func_80103140(Actor*, u32, u16);
+f32 rand_fBounded(f32, f32);
+void _subaddiefade_entrypoint_2(Actor*);
+s32 func_800D211C(s32);
+void _capod_entrypoint_19(f32*);
+void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
+void flag_setValueTrue(s32);
+void func_80800BA8_chminisubgame(Actor*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800484_chminisubgame.s")
+#else
+// NONMATCHING: register allocation / spills of idx, a and the &arg2 pointer, scheduling, branch-likely, store order of 0x2C/0x58
+s32 func_80800484_chminisubgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    void* mem;
+    Actor* other;
+    s32 idx;
+    s32 a;
+    f32 vecA[3];
+    f32 vecB[3];
+    s16 np[2];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x95:
+            if (collectable_isSpawned(0x1F, 1) != 0 && collectable_isCollected(0x1F, 1) == 0) {
+                func_80101FDC(arg0, 5);
+                *(f32*)((u8*)arg0 + 0x18) = 0.5f;
+                return 1;
+            }
+            func_80090708(2);
+            flag_setValueTrue(0);
+            if (func_800D395C() != 0) {
+                _susubgame_entrypoint_5(arg0, (u8*)mem + 0x30C, 5, 1, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1049, 6, NULL, 0x22);
+                return 1;
+            }
+            if (flag_getValue(0x6E5) != 0) {
+                _susubgame_entrypoint_5(arg0, (u8*)mem + 0x30C, 5, 1, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x102D, 6, NULL, 0x22);
+                return 1;
+            }
+            _susubgame_entrypoint_6(arg0, (u8*)mem + 0x30C, 5, 0x20, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, (collectable_isSpawned(0x1F, 1) == 0) ? 0x102C : 0x102D, 6, NULL, 0x22);
+            return 1;
+        case 0x3D:
+            a = ((s16*)&arg2)[0];
+            idx = ((s16*)&arg2)[1];
+            if (idx < 0) {
+                ml_vec3f_copy(vecA, arg0->position);
+            } else {
+                ml_vec3f_copy(vecA, (f32*)((u8*)mem + idx * 12));
+                *((u8*)mem + idx + 0x2D0) = 1;
+                arg0->actorData[5] = arg0->actorData[5] + 1;
+            }
+            other = func_80108528(0x4AE, vecA, 0, &arg0);
+            other->unk3C = arg0->unk0;
+            if (idx >= 0) {
+                func_800E3980(vecB);
+                *(f32*)((u8*)other + 0x48) = func_80102D78(arg0, vecB);
+            }
+            other->unk6C_0 = a;
+            *(s32*)((u8*)other + 0x34) = idx;
+            func_80103140(other, D_80801400_chminisubgame[a].unk0, 0);
+            *(f32*)((u8*)other + 0x24) = rand_fBounded((f32)D_80801400_chminisubgame[a].unk2, (f32)D_80801400_chminisubgame[a].unk4);
+            *(f32*)((u8*)other + 0x2C) = other->unk58 = rand_fBounded((f32)D_80801400_chminisubgame[a].unk6, (f32)D_80801400_chminisubgame[a].unk8);
+            *(f32*)((u8*)other + 0x30) = other->position[1];
+            *(f32*)((u8*)other + 0x28) = 0.0f;
+            other->unk50 = (f32)D_80801400_chminisubgame[a].unkA;
+            if (idx < 0) {
+                arg0->unk3C = other->unk0;
+            }
+            if (idx >= 0 || other->unk6C_0 == 2) {
+                _subaddiefade_entrypoint_2(other);
+            }
+            return 1;
+        case 0x2E:
+            func_80800BA8_chminisubgame(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+            return 1;
+        case 0x30:
+            switch (((s16*)&arg2)[0]) {
+                case 0x1032:
+                    return arg0->actorData[4];
+                case 0x102C:
+                    return 0x3C;
+                case 0x1033:
+                case 0x104C:
+                    if (((s16*)&arg2)[1] == 0) {
+                        return arg0->actorData[4];
+                    }
+                    break;
+            }
+            return func_800D211C(0x88);
+        case 0x2F:
+            idx = ((s16*)&arg2)[1];
+            np[0] = idx - 1;
+            np[1] = -1;
+            if (idx == 3) {
+                _susubgame_entrypoint_6(arg0, (u8*)mem + 0x30C, 9, 0xA0, 0);
+            }
+            func_80108B04(arg0, *(u32*)np);
+            if (arg0->unk3C != NULL) {
+                func_8010114C(arg0->unk3C, 0x3E, 0);
+                arg0->unk3C = NULL;
+            }
+            return 1;
+        case 0xE:
+            if (arg2 == 9 && arg0->unk3C != NULL) {
+                _capod_entrypoint_19(func_80106790(arg0->unk3C)->position);
+            }
+            return 3;
+        case 0xB:
+            if (arg2 == 1) {
+                func_80090708(0);
+                _susubgame_entrypoint_4(arg0, (u8*)mem + 0x30C);
+                func_80101FDC(arg0, 5);
+                *(f32*)((u8*)arg0 + 0x18) = 0.5f;
+                return 4;
+            }
+            return 3;
+        case 0x57:
+            return _susubgame_entrypoint_3(arg0, (s32)((u8*)mem + 0x30C), arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+        case 0x96:
+            if (func_800D395C() == 0) {
+                return 0;
+            }
+            func_800BF99C(0, 0x5AA, 1);
+            event_sendToActorsOfType(0x4AE, 0x3E, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+            func_80101FDC(arg0, 3);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_80800A64_chminisubgame(Actor* arg0, s32 arg1)
 {
