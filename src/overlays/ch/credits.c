@@ -403,7 +403,25 @@ void func_80800F50_chcredits(Actor* arg0, GraphicsBuffers* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80801108_chcredits.s")
+extern u32 D_80801590_chcredits[];
+void func_800B99CC(s32, s32, u32 *);
+
+void func_80801108_chcredits(Actor *arg0, s32 arg1)
+{
+    s32 a;
+
+    if (!arg0->unk64_19) {
+        a = 0xFF - arg0->unk6C_0;
+        if (a >= 0xF6) {
+            a = 0xFF;
+        } else if (a < 0xA) {
+            a = 0;
+        }
+        func_800B99CC(arg1, a, D_80801590_chcredits);
+    }
+    func_80800F50_chcredits(arg0, (GraphicsBuffers *)arg1);
+    func_80800C84_chcredits(arg0, (GraphicsBuffers *)arg1);
+}
 
 extern ActorData D_8080159C_chcredits;
 ActorData* chcredits_entrypoint_2()
