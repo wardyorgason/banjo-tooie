@@ -9,6 +9,8 @@ void _gczoombox_entrypoint_37(s32);
 void _gczoombox_entrypoint_20(s32, f32, s32, s32, f32, s32, s32);
 void gcnewoption_entrypoint_42(OptionState*, f32);
 s32 _gczoombox_entrypoint_3(s32);
+void _gczoombox_entrypoint_9(s32);
+void _gczoombox_entrypoint_11(s32);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -450,7 +452,44 @@ void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_8080241C_gcnewoption.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802534_gcnewoption.s")
+#else
+// NONMATCHING: same instructions, but one branch delay slot is a nop instead of addu s1,s2,s0
+s32 func_80802534_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 ret;
+	s32 sel;
+	s32 st;
+
+	ret = 1;
+	for (i = 0; i < arg0->unk2; i++) {
+		if (func_80800070_gcnewoption(arg0, i) != arg0->unk6) {
+			sel = func_80800000_gcnewoption(arg0, i);
+			st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+			switch (st) {
+			case 0:
+				ret = 0;
+				if (st != *(s8*)((u8*)arg0 + 0x94 + sel)) {
+					_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+					_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+				}
+				break;
+			case 2:
+				break;
+			case 4:
+				ret = 0;
+				if (st != *(s8*)((u8*)arg0 + 0x94 + sel)) {
+					_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+				}
+				break;
+			}
+			*(s8*)((u8*)arg0 + 0x94 + sel) = st;
+		}
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802674_gcnewoption.s")
 
@@ -605,7 +644,46 @@ u32 gcnewoption_entrypoint_43(OptionState* arg0, u32 arg1, s32 arg2) {
 	return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_44.s")
+#else
+// NONMATCHING: float literals land in different .rodata slots and the flags word loads to v0 vs v1
+typedef struct {
+	u8 pad[0x1C];
+	u32 unk1C_5 : 3;
+	u32 unk1C_4 : 1;
+	u32 unk1C_3 : 1;
+	u32 unk1C_0 : 3;
+	u32 unk1D_7 : 2;
+	u32 unk1D_5 : 1;
+	u32 unk1D_4 : 1;
+	u32 unk1D_3 : 1;
+	u32 unk1D_2 : 1;
+	u32 unk1D_1 : 1;
+	u32 unk1D_0 : 1;
+} OptionFlags32;
+
+void gcnewoption_entrypoint_44(OptionState* arg0, s32 arg1) {
+	OptionFlags32* f = (OptionFlags32*)arg0;
+
+	arg0->unk1D_4 = arg1;
+	if (arg1 != 0) {
+		_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 0.0f, 0, 2, 0.1f, 0, 0);
+		return;
+	}
+	if (!f->unk1D_2) {
+		_gczoombox_entrypoint_32(*(s32*)((u8*)arg0 + 0x20));
+		_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+		                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), arg0->unk26));
+		arg0->unk1D_2 = 1;
+	}
+	if (f->unk1D_5) {
+		_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 30.0f, 0, 2, 0.1f, 0, 0);
+	} else {
+		_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 15.0f, 0, 2, 0.1f, 0, 0);
+	}
+}
+#endif
 
 s32 gcnewoption_entrypoint_45(OptionState* arg0) {
 	return arg0->unk6;
