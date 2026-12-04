@@ -32,6 +32,16 @@ s32 func_800AE630(s32, void*, s32, void*);
 void func_800EF5A0(f32*, f32*, f32, f32, f32);
 void func_800F18FC(f32*, f32*, f32*);
 void func_800EEBF0(f32*, f32*, f32);
+Actor* func_801084B0(s32, Actor**);
+Actor* func_80106790(Unk80132ED0*);
+void func_80108944(Actor*, Actor*);
+void func_80103140(Actor*, u32, u16);
+void func_80101074(void*);
+s32 func_800AE020(void);
+void func_80800AC8_chexploder(Actor*, Actor*, f32*, u32);
+void func_80800D7C_chexploder(Actor*, Actor*, f32*, u32);
+void func_80800F74_chexploder(Actor*, s32);
+void func_80801188_chexploder(Actor*, u8*, s32);
 s32 _dbskeleton_entrypoint_0(void*);
 s32 _dbskeleton_entrypoint_2(void*, s32, f32*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
@@ -390,7 +400,47 @@ void func_80801188_chexploder(Actor* arg0, u8* arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_1.s")
+#else
+// NONMATCHING: original also spills a0 (frame 56 vs 48, all stack offsets shift by 4 or 8); same operations
+void chexploder_entrypoint_1(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, u32 arg4)
+{
+    Actor* sp30;
+    Actor* spawn;
+    u8* mem;
+
+    sp30 = func_80106790(arg0);
+    spawn = func_801084B0(0x1FF, &sp30);
+    mem = actor_getAdditionalMem(spawn, 0);
+    *(f32*)&spawn->actorData[0] = arg1;
+    *(f32*)&spawn->actorData[1] = arg2;
+    *(f32*)&spawn->actorData[2] = arg3;
+    ml_vec3f_copy(spawn->rotation, sp30->rotation);
+    spawn->scale = sp30->scale;
+    if (spawn->unk0->unk10 == 0) {
+        spawn->unk0->unk10 = func_800AE020();
+    }
+    *(u16*)(mem + 0x14) = sp30->unk0->unk14;
+    *(u16*)(mem + 0x16) = sp30->unk0->unk16;
+    *(s16*)(mem + 0x54) = arg4;
+    sp30->unk64_16 = 0;
+    func_80108944(spawn, sp30);
+    func_80801188_chexploder(spawn, (u8*)func_801039E4(sp30->unk0), (s32)sp30);
+    spawn->unk74_25 = 0;
+    func_80103140(spawn, *(u16*)(mem + 0x14), *(u16*)(mem + 0x16));
+    func_80800A18_chexploder(spawn);
+    if (func_80104248(sp30) != 0) {
+        func_80800AC8_chexploder(spawn, sp30, (f32*)spawn->actorData, arg4);
+    } else {
+        func_80800D7C_chexploder(spawn, sp30, (f32*)spawn->actorData, arg4);
+    }
+    func_80101074(spawn->unk0);
+    event_sendToActor(sp30, 0x90, *(u16*)(mem + 0x14));
+    func_80800F74_chexploder(spawn, (s32)sp30);
+    func_808010E0_chexploder(spawn, sp30, arg4);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_2.s")
 
