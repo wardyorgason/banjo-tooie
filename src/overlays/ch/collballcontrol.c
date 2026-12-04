@@ -763,7 +763,37 @@ void func_80802A50_chcollballcontrol(Actor *arg0)
     *(f32 *)mem = 10000000.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802AF8_chcollballcontrol.s")
+extern s32 D_80804F2C_chcollballcontrol[];
+void _sukickball_entrypoint_9(Actor *, s32, s32);
+
+void func_80802AF8_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *a;
+
+    a = func_80106790(arg0->unk3C);
+    func_80802A50_chcollballcontrol(arg0);
+    switch (arg0->unk0->unk24_22) {
+    case 0x44:
+        if (arg0->unk64_19) {
+            _sukickball_entrypoint_9(a, D_80804F2C_chcollballcontrol[arg1], 5);
+        } else {
+            _sukickball_entrypoint_9(a, D_80804F2C_chcollballcontrol[arg1], 1);
+        }
+        break;
+    case 0x42:
+        _sukickball_entrypoint_9(a, D_80804F2C_chcollballcontrol[arg1], 3);
+        break;
+    case 0x43:
+        if (arg0->unk64_19) {
+            _sukickball_entrypoint_9(a, D_80804F2C_chcollballcontrol[arg1], 4);
+        } else {
+            _sukickball_entrypoint_9(a, D_80804F2C_chcollballcontrol[arg1], 2);
+        }
+        break;
+    }
+    arg0->unk70_10 = 4;
+    _subaddiefade_entrypoint_3(arg0);
+}
 
 void chcollballcontrol_entrypoint_1(Unk80132ED0 *arg0, s32 arg1, u32 arg2, s32 arg3)
 {
