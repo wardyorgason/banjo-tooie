@@ -32,6 +32,8 @@ extern Struct_8011A480 D_8011A498[];
 void func_8001BDAC(s32 *, s32);
 s32 func_800A9FA0(s32);
 s32 func_800AA0D0(void);
+s32 func_800AA148(void);
+void _gcfrontend_entrypoint_7(s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9EC0.s")
 
@@ -133,8 +135,8 @@ void func_800AA120(void) {
     func_800A9FA0(D_80127780.unk0 + 1);
 }
 
-void func_800AA148(void) {
-    func_800A9FA0(D_80127780.unk0);
+s32 func_800AA148(void) {
+    return func_800A9FA0(D_80127780.unk0);
 }
 
 s32 func_800AA16C(s32 arg0) {
@@ -149,7 +151,21 @@ s32 func_800AA194(void) {
     return D_80127782;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA1A0.s")
+#else
+// NONMATCHING: temp register numbers (t6/t7/t8 rotated) and one lui $at per zero store where the original shares one lui $at between two symbols in the same page
+void func_800AA1A0(void) {
+    D_80127780.unk0++;
+    D_80127780.unk3 = 1;
+    D_80127780.unk2 = 0;
+    D_8012778E = 0;
+    D_8012778C[0] = 0;
+    D_80127790 = 0;
+    D_80127792 = 0;
+    _gcfrontend_entrypoint_7(func_800AA148(), 1);
+}
+#endif
 
 void func_800AA200(s32 arg0) {
     D_80127782 = arg0;
