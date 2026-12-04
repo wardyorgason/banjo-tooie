@@ -85,8 +85,6 @@ void func_800AA3B4(u16 *arg0, u8 *arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA4D4.s")
-
 typedef struct {
     /* 0x00 */ s16 lo[3];
     /* 0x06 */ s16 hi[3];
@@ -105,6 +103,67 @@ typedef struct {
 
 extern UnkAA7FCList D_801277A0;
 extern s32 D_80127930;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA4D4.s")
+#else
+// NONMATCHING: frame 8 bytes smaller (A/B locals 8 lower), t1/t2 register swap, lui scheduling
+void func_800AA4D4(UnkAA7FC *arg0, f32 *arg1, f32 *arg2, UnkAA7FCList **arg3, s32 ***arg4) {
+    s32 B[3];
+    s32 A[3];
+    s32 k;
+    s32 x;
+    s32 y;
+    s32 z;
+
+    if (arg0->div == 0) {
+        D_801277A0.cursor = D_801277A0.entries;
+        *D_801277A0.cursor++ = (s32 *)((u8 *)arg0 + 0x18);
+        *arg3 = &D_801277A0;
+        *arg4 = D_801277A0.cursor;
+        return;
+    }
+    for (k = 0; k < 3; k++) {
+        if (arg1[k] >= 0.0f) {
+            B[k] = (s32)arg1[k] / arg0->div;
+        } else {
+            B[k] = (s32)arg1[k] / arg0->div - 1;
+        }
+        if (arg2[k] >= 0.0f) {
+            A[k] = (s32)arg2[k] / arg0->div;
+        } else {
+            A[k] = (s32)arg2[k] / arg0->div - 1;
+        }
+        if (B[k] < arg0->lo[k]) {
+            B[k] = arg0->lo[k];
+        }
+        if (arg0->hi[k] < B[k]) {
+            B[k] = arg0->hi[k];
+        }
+        if (A[k] < arg0->lo[k]) {
+            A[k] = arg0->lo[k];
+        }
+        if (arg0->hi[k] < A[k]) {
+            A[k] = arg0->hi[k];
+        }
+        B[k] = B[k] - arg0->lo[k];
+        A[k] = A[k] - arg0->lo[k];
+    }
+    D_801277A0.cursor = D_801277A0.entries;
+    for (z = B[2]; z <= A[2]; z++) {
+        for (y = B[1]; y <= A[1]; y++) {
+            for (x = B[0]; x <= A[0]; x++) {
+                if ((u32)D_801277A0.cursor < (u32)&D_80127930) {
+                    *D_801277A0.cursor++ = (s32 *)(arg0->unkE * z * 4 + (u8 *)arg0 + x * 4 + y * arg0->unkC * 4 + 0x18);
+                }
+            }
+        }
+    }
+    *arg3 = &D_801277A0;
+    *arg4 = D_801277A0.cursor;
+}
+#endif
+
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA7FC.s")
