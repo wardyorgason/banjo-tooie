@@ -86,6 +86,7 @@ s32 _dbtex_entrypoint_0(void *);
 s32 func_800D6CEC(s32);
 s32 func_800D73CC(s32);
 void func_800D5B24(void);
+s32 func_800AD1AC(void *, void *, f32 *, s32, f32, s32, f32, s32, s32);
 s32 func_800D70F8(s32, s32);
 s32 func_800DB9B0(void);
 s32 func_800E488C(s32);
@@ -878,6 +879,36 @@ s32 gcmapsects_entrypoint_24(void *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_25.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_26.s")
+#else
+// NONMATCHING: register numbers ($t1..$t4 vs $t2..$t5) and epilogue scheduling only
+s32 gcmapsects_entrypoint_26(u8 *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 i;
+    s32 off;
+    void *asset;
+    void *ret;
+
+    ret = NULL;
+    if (arg0[0x77] != 0) {
+        func_800BEB58(0);
+        for (i = 0, off = 0; i < arg0[0x77]; i++, off += 0x58) {
+            if ((s32)(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 1) < 0) {
+                asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+                if (asset != NULL) {
+                    func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+                    ret = func_800AD1AC(func_800B2720(asset), (void *)func_800B2840(asset),
+                        (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg1, arg2, arg3, arg4);
+                    if (ret != NULL) {
+                        func_800BEB58(asset);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return (s32)ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_27.s")
