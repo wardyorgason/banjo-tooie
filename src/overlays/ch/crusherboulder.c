@@ -233,7 +233,36 @@ void func_80800338_chcrusherboulder(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_8080087C_chcrusherboulder.s")
+void func_8080087C_chcrusherboulder(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_800DA9E4(0x9DE, 0)) {
+            func_80800A1C_chcrusherboulder(arg0, 8);
+        }
+        break;
+    case 8:
+        func_80800210_chcrusherboulder(arg0);
+        func_808001CC_chcrusherboulder(arg0);
+        if (0.0f < arg0->unk58) {
+            arg0->unk58 = arg0->unk58 - time_getDelta();
+        } else if (!arg0->unk64_19) {
+            _chglowbo_entrypoint_6();
+            arg0->unk64_19 = 1;
+        }
+        break;
+    case 0xB:
+        arg0->unk58 = arg0->unk58 - time_getDelta();
+        if (0.0f < arg0->unk58) {
+            if (!(func_8001211C() & 2)) {
+                if (rand_f() < 0.3f) {
+                    func_808010EC_chcrusherboulder();
+                }
+            }
+        }
+        break;
+    }
+}
 
 void func_80800338_chcrusherboulder(Actor*);
 void func_8080087C_chcrusherboulder(Actor*);

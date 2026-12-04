@@ -319,7 +319,40 @@ void func_80800B90_choildrill(Actor* arg0) {
     func_80103140(arg0, 0x610, arg0->unk0->unk16);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800BCC_choildrill.s")
+void _glcutDll_entrypoint_6(u32, u32);
+void _chjigsawcollect_entrypoint_1(Actor**, s32, s32);
+void func_80108B04(Actor*, u32);
+
+s32 func_80800BCC_choildrill(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 0xB:
+            if (arg2 == 0x54) {
+                func_808009F8_choildrill(arg0, 9);
+                collectable_spawnItem(0x42, 1, arg0->position, 3, NULL);
+                _glcutDll_entrypoint_6(0x111, 0x85);
+            }
+            return 3;
+        case 0x49:
+            if (arg2 == 0x85) {
+                func_808009F8_choildrill(arg0, 6);
+                _capod_entrypoint_13(arg0->unk0, 0, 8, 0x900);
+                return 1;
+            }
+            return 0;
+        case 0x3D:
+            _chjigsawcollect_entrypoint_1(&arg0, 0x42, 0);
+            actor_mark_delete(arg0);
+            return 1;
+        case 0x3E:
+            func_80108B04(arg0, 0);
+            collectable_collectItem(0x42, 1);
+            return 1;
+        case 0xA:
+            func_808009F8_choildrill(arg0, 4);
+            return 1;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800CF0_choildrill.s")

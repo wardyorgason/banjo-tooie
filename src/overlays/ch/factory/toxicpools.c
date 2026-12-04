@@ -263,7 +263,65 @@ void func_8080057C_chfactorytoxicpools(Actor* arg0)
     arg0->unk58 = 1.2f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxicpools/func_80800670_chfactorytoxicpools.s")
+#else
+// NONMATCHING: frame 0x60 vs 0x68, s1/s0 register choice for func_800F5C94 result, .rodata vs R_ labels
+void func_80800670_chfactorytoxicpools(Actor* arg0) {
+    ToxPoolMem* p;
+    s32 idx;
+    s32 i;
+    s32 cond;
+    s32 var;
+    f32 h;
+    f32 vec[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        idx = character_getActiveIndex();
+        if (func_800F6A38(idx) != 0) {
+            i = func_800F5C94(idx);
+            var = func_800F5D18(idx);
+            if (i != 0xC && var != 0xE && var != 0 && timer_reachedZero(&arg0->unk58)) {
+                func_800F7D90(idx, 0x52, p->slots[p->unk0].unk10, 1);
+                func_80101FDC(arg0, 2);
+                func_80800898_chfactorytoxicpools(arg0);
+                arg0->unk58 = 2.5f;
+            }
+        } else {
+            character_getCoords(idx, vec);
+            for (i = 0; i < p->unk2; i++) {
+                h = character_getGroundHeight(idx);
+                cond = (h != -18000.0f);
+                if (cond) {
+                    vec[1] = h;
+                } else {
+                    vec[1] = p->slots[i].unk10[1];
+                }
+                if (func_800CC338(vec, p->slots[i].unk0, 0) != -1) {
+                    if (!cond) {
+                        ml_vec3f_copy(p->slots[i].unk10, p->slots[i].unk4);
+                    } else {
+                        ml_vec3f_copy(p->slots[i].unk10, vec);
+                    }
+                    p->unk0 = i;
+                }
+            }
+            arg0->unk58 = 1.2f;
+        }
+        break;
+    case 2:
+        if (timer_reachedZero(&arg0->unk58)) {
+            if (character_getCurrentHealth(character_getActiveIndex()) > 0) {
+                func_80101FDC(arg0, 1);
+                arg0->unk58 = 1.2f;
+            }
+        }
+        break;
+    }
+}
+#endif
 
 void func_80800898_chfactorytoxicpools(Actor* arg0)
 {

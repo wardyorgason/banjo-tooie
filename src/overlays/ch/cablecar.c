@@ -6,6 +6,11 @@
 #include "core2/1ED8C80.h"
 #include "su/baddieDll.h"
 #include "su/baddieaudioquick.h"
+#include "su/baddiedialog.h"
+#include "core2/1EB3750.h"
+#include "core2/1EDB4D0.h"
+#include "core1/1E2D890.h"
+#include "gameflags.h"
 #undef func_800F4F34
 s32 func_800F4F34(s32, f32*, f32, f32);
 
@@ -402,7 +407,38 @@ void func_80800B74_chcablecar(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800BD0_chcablecar.s")
+s32 func_800F6B40(s32);
+
+s32 func_80800BD0_chcablecar(Actor* arg0)
+{
+    s32 index;
+
+    index = character_getActiveIndex();
+    if (!func_800F6438(index) || !arg0->unk0->unk28_12 || !character_isStable(index)) {
+        return 0;
+    }
+    if (!flag_getValue(FLAG2_67F_UNK)) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10BA, 0xE, NULL, 0x22);
+        func_80101FDC(arg0, 7);
+        flag_setValueTrue(FLAG2_67F_UNK);
+        return 0;
+    }
+    if (func_80016B30(0, 1) != 1) {
+        return 0;
+    }
+    if (func_800F6B40(index)) {
+        return 0;
+    }
+    if (!func_800F4BB8(index, -1, 0)) {
+        return 0;
+    }
+    if (character_getTransform(index) != 1) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10B9, 0xF, NULL, 0x22);
+        func_80101FDC(arg0, 7);
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800D14_chcablecar(Actor* arg0, s32 arg1)
 {
