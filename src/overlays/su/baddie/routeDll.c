@@ -351,7 +351,57 @@ s32 func_80800A74_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_7.s")
 
+typedef struct {
+    Unk80132ED0 *unk0;
+    s32 pad4;
+    u32 flags;
+} RouteDllNode;
+
+RouteDllNode *func_800E9E88(s32);
+RouteDllNode *func_800E9EB4(s32);
+s32 *func_800BE444(f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800D88_subaddierouteDll.s")
+#else
+// NONMATCHING: stack frame 120 vs 112 (local slot offsets), float constants .rodata vs R_ labels
+s32 func_80800D88_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, s32 arg3, s32 *arg4)
+{
+    f32 vec[3];
+    f32 tmp[4];
+    f32 r;
+    RouteDllNode *n;
+    RouteDllNode *end;
+    Unk80132ED0 *t;
+
+    r = func_800EC708(arg0->unk0) * 0.7f;
+    ml_vec3f_copy(vec, arg0->position);
+    ml_vec3f_add_3s(vec, (s16 *)((u8 *)arg0->unk0 + 0x1E));
+    ml_translateAngleDist(vec, arg2, 0.6f * r);
+    if (arg4 == 0) {
+        arg4 = func_800BE444(arg0->position);
+    }
+    while (*arg4 != 0) {
+        n = func_800E9E88(*arg4);
+        end = func_800E9EB4(*arg4);
+        for (; n < end; n++) {
+            if (n->flags & 1) {
+                t = n->unk0;
+                if (func_80801784_subaddierouteDll((Unk80132ED0 **)arg0, t, arg3, tmp)) {
+                    if (ml_vec3f_distance_sq(vec, tmp) < (tmp[3] + r) * (tmp[3] + r)) {
+                        ml_vec3f_to_vec3s((s16 *)arg1, tmp);
+                        arg1->unk8 = (s32)t;
+                        *(u16 *)((u8 *)arg1 + 6) |= 4;
+                        return 1;
+                    }
+                }
+            }
+        }
+        arg4++;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800F34_subaddierouteDll.s")
 
