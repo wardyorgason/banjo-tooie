@@ -33,6 +33,7 @@ void _baattach_entrypoint_6(void *, s32, s32, s32);
 void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
+void _sukickball_entrypoint_4(s32, f32 *);
 void _sukickball_entrypoint_13(f32 *, f32 *, f32);
 extern f32 D_808051C0_chstoneballcontrol[];
 extern f32 D_80805210_chstoneballcontrol[];
@@ -58,6 +59,7 @@ void func_80802F14_chstoneballcontrol(Actor *);
 void func_80801944_chstoneballcontrol(Actor *, s32);
 void func_80800DB4_chstoneballcontrol(Actor *, s32);
 void func_80803538_chstoneballcontrol(Actor *);
+void func_8080419C_chstoneballcontrol(Actor *, s32);
 f32 time_getDelta(void);
 s32 func_800F0064(f32 *, f32, f32 *);
 s32 func_800F7B9C(s32, u32);
@@ -566,7 +568,29 @@ s32 func_80803FF4_chstoneballcontrol(s32 arg0, s32 arg1)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808040B8_chstoneballcontrol.s")
+void func_808040B8_chstoneballcontrol(Actor *arg0)
+{
+    Actor *a;
+    u8 *mem;
+    s32 r;
+
+    a = func_80106790(arg0->unk3C);
+    mem = actor_getAdditionalMem(a, 0);
+    r = _sukickball_entrypoint_12(a, arg0->unk6C_0);
+    switch (r) {
+    case 0:
+        break;
+    case 1:
+        _sukickball_entrypoint_4(arg0->unk6C_0, (f32 *)((u8 *)arg0 + 0x18));
+        break;
+    case 3:
+        func_8080419C_chstoneballcontrol(arg0, func_80803FF4_chstoneballcontrol(arg0->unk6C_0, mem[0x39]));
+        break;
+    case 2:
+        _sukickball_entrypoint_4(func_80803FF4_chstoneballcontrol(arg0->unk6C_0, mem[0x39]), (f32 *)((u8 *)arg0 + 0x18));
+        break;
+    }
+}
 
 void func_8080419C_chstoneballcontrol(Actor *arg0, s32 arg1)
 {
