@@ -65,6 +65,9 @@ extern f32 D_80802024_chwaspnestgame[];
 extern f32 D_80802038_chwaspnestgame[];
 f32 func_800138D0(f32);
 f32 func_80013970(f32);
+s32 _subaddiemarker_entrypoint_0(void *, s32, f32 *, s32);
+s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+void _susubgame_entrypoint_0(Actor *, void *, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -83,7 +86,30 @@ ActorData* chwaspnestgame_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800018_chwaspnestgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808002EC_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 104 bytes vs the original 120; everything else identical.
+void func_808002EC_chwaspnestgame(Actor *arg0) {
+    u8 *mem;
+    f32 pos[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddiemarker_entrypoint_0(arg0, 0x201, pos, 1);
+    ml_vec3f_copy((f32 *)arg0->actorData, pos);
+    for (i = 0; i < 2; i++) {
+        ml_vec3f_clear((f32 *)(mem + i * 0xC));
+        ((f32 *)mem)[i + 6] = -1.0f;
+    }
+    for (i = 0; i < 3; i++) {
+        _subaddiemarker_entrypoint_1(arg0, 0x1C0, i + 0x33, pos, 1);
+        ml_vec3f_copy((f32 *)(mem + 0x3C + i * 0xC), pos);
+    }
+    _susubgame_entrypoint_0(arg0, mem + 0x24, 0);
+    _susubgame_entrypoint_11(0);
+}
+#endif
 
 void func_80800400_chwaspnestgame(Actor *arg0) {
     u8 *mem;
