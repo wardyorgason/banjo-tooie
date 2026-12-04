@@ -47,6 +47,16 @@ typedef struct {
     s8 unk9;
     u8 padA[2];
 } Ds2Node;
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 vec[3];
+    u8 unkA;
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+    u8 padE[2];
+} Ds2Cyl;
 extern void func_80019CD4(void);
 extern void func_80019750(f32 *, f32 *, f32, f32 *);
 extern void func_80019224(f32 *, f32 *);
@@ -58,9 +68,14 @@ extern f32 ml_vec3f_distance(f32 *, f32 *);
 extern void mlMtxGet(void *);
 extern f32 D_80127EA0[16];
 extern s16 D_80127EE0;
+extern void func_80019924(f32 *, f32 *);
 extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
-extern s32 func_800B1110(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
+extern #ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1110.s")
+#else
+// NONMATCHING: stack slot layout of locals (frame 0xB8 vs 0xC0), -1 via lbu/addiu schedule
+s32 func_800B1110(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B1D3C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
 extern s32 func_800B1508(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
 extern s32 func_800B196C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
@@ -105,10 +120,55 @@ s32 func_800B0D80(s16 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5
     return 1;
 }
 #endif
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0ECC.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1110.s")
+s32 func_800B1110(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg5, f32 arg6, s32 arg7) {
+    f32 sp88[3];
+    f32 spA4[3];
+    f32 spB0[3];
+    s32 bit;
+    Ds2Cyl *p;
+    Ds2Cyl *end;
+    f32 ratio;
+    f32 a;
+    f32 b;
+    f32 h;
+
+    p = (Ds2Cyl *)((u8 *)arg0 + arg0[0] * 0x18 + 8);
+    end = p + arg0[1];
+    for (; p < end; p++) {
+        bit = p->unkD;
+        bit--;
+        if ((1 << bit) & arg7) {
+            continue;
+        }
+        ml_vec3s_to_vec3f(spB0, p->vec);
+        ratio = arg6 / arg3;
+        spA4[0] = p->unkA * 2;
+        spA4[1] = p->unkB * 2;
+        spA4[2] = p->unkC * 2;
+        a = p->unk0;
+        b = p->unk2;
+        func_80019CD4();
+        func_80019924(spB0, spA4);
+        func_8001980C(arg1, arg2, arg3, arg4);
+        func_800193C4(sp88, arg5);
+        h = b * 0.5f;
+        if (h <= sp88[2] - ratio) {
+            continue;
+        }
+        if (sp88[2] + ratio <= -h) {
+            continue;
+        }
+        if ((ratio + a) * (ratio + a) <= sp88[1] * sp88[1] + sp88[0] * sp88[0]) {
+            continue;
+        }
+        return p->unkD;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1328.s")
@@ -185,7 +245,7 @@ s32 func_800B1F8C(s32 arg0, f32 *arg1, s32 arg2, f32 arg3, s32 arg4, s32 arg5, f
             ret = func_800B0ECC(arg0, arg1, arg2, arg3, arg4, arg6, arg7, arg9);
         }
         if (ret == 0) {
-            ret = func_800B1110(arg0, arg1, arg2, arg3, arg4, arg6, arg7, arg9);
+            ret = func_800B1110((s16 *)arg0, arg1, (f32 *)arg2, arg3, (f32 *)arg4, arg6, arg7, arg9);
         }
     }
     if (ret != 0) {
