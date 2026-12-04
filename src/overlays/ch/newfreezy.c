@@ -36,6 +36,10 @@ extern void func_800DF410(s32);
 extern void func_800DF830(s32);
 extern s32 _subaddiefade_entrypoint_0(Actor*);
 extern void func_80800824_chnewfreezy(Actor*, u8*, s32, s32);
+extern void func_800D93A0(f32[4], f32[3]);
+extern void func_800D9470(f32[4], f32[4], f32[4]);
+extern void func_800DFB40(s32, s32, f32[4]);
+extern void func_800DFF2C(s32, s32, f32[4]);
 
 void func_80800000_chnewfreezy()
 {
@@ -263,7 +267,45 @@ void func_80800D28_chnewfreezy(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800E74_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808011A8_chnewfreezy.s")
+#else
+// NONMATCHING: .rodata vs R_ label for 0.9f/0.1f; lwc1/swc1 copies vs original lw/sw; temp regs, order
+extern f32 D_8080195C_chnewfreezy[4];
+extern f32 D_8080196C_chnewfreezy[3];
+
+void func_808011A8_chnewfreezy(f32 arg0, f32 arg1)
+{
+    f32 v[4];
+    f32 vec[3];
+    f32 r[4];
+    f32 r2[4];
+    s32 anim;
+    f32 neg;
+
+    v[0] = D_8080195C_chnewfreezy[0];
+    v[1] = D_8080195C_chnewfreezy[1];
+    v[2] = D_8080195C_chnewfreezy[2];
+    v[3] = D_8080195C_chnewfreezy[3];
+    vec[0] = D_8080196C_chnewfreezy[0];
+    vec[1] = D_8080196C_chnewfreezy[1];
+    vec[2] = D_8080196C_chnewfreezy[2];
+    anim = func_800DF324();
+    func_800DFB40(anim, 0x12, r);
+    neg = -arg1;
+    vec[1] = arg0 * 0.75f;
+    vec[0] = neg * 0.9f;
+    func_800D93A0(v, vec);
+    func_800D9470(v, v, r);
+    func_800DFF2C(anim, 0x12, v);
+    func_800DFB40(anim, 1, r2);
+    vec[1] = arg0 * 0.25f;
+    vec[0] = neg * 0.1f;
+    func_800D93A0(v, vec);
+    func_800D9470(v, v, r2);
+    func_800DFF2C(anim, 1, v);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808012F8_chnewfreezy.s")
