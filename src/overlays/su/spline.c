@@ -220,7 +220,36 @@ f32 func_80800224_suspline(void *arg0, f32 *arg1, s16 *arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_13.s")
+void suspline_entrypoint_13(void *arg0) {
+    Suspline *s = (Suspline *)arg0;
+    s16 idx[4];
+    f32 v[4];
+    f32 r;
+    f32 *p;
+    s32 n;
+
+    if (s->unk8A & 1) {
+        return;
+    }
+    n = s->unk78;
+    p = (f32 *)((u8 *)arg0 + s->unk70[s->unk7C]);
+    if (n >= 4) {
+        r = func_80800224_suspline(arg0, &s->unk58, idx);
+        v[0] = p[idx[0]];
+        v[1] = p[idx[1]];
+        v[2] = p[idx[2]];
+        v[3] = p[idx[3]];
+        _mlspline_entrypoint_9(r, 4, v, &s->unk60);
+    } else if (n == 3) {
+        _mlspline_entrypoint_3(s->unk58, n, p, &s->unk60);
+    } else {
+        _mlspline_entrypoint_1(s->unk58, n, p, &s->unk60);
+    }
+    if (s->unk54 < 0.05f) {
+        s->unk54 = 0.05f;
+    }
+    s->unk64 = time_getDelta() * s->unk60;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_14.s")
 
