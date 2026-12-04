@@ -104,4 +104,82 @@ void bashoessuck_entrypoint_3(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoessuck/bashoessuck_entrypoint_4.s")
 
+typedef struct {
+    s16 unk0[4];
+} BsPropId;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoessuck/bashoessuck_entrypoint_5.s")
+#else
+// NONMATCHING: frame 8 bytes small (0x70 vs 0x78), spill offsets, one scheduling swap, 1764.0f in .rodata
+s32 _glsplinefind_entrypoint_3(f32*);
+
+s32 bashoessuck_entrypoint_5(PlayerState *arg0, f32 *arg1)
+{
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 targetYaw;
+    f32 dist;
+    f32 dy;
+    f32 yaw;
+    s32 spline;
+    Unk800C7A68* anim;
+    Prop* p;
+
+    if (_bashoes_entrypoint_9(arg0, arg1)) {
+        return 0;
+    }
+    func_8009BB24(arg0, sp58);
+    sp58[1] = 0.0f;
+    if (ml_vec3f_magnitude_sq(sp58) < 1.0f) {
+        return 0;
+    }
+    yaw = yaw_get(arg0);
+    p = _gccubesearch_entrypoint_5((PropId*)D_80800800_bashoessuck, arg1);
+    if (p == NULL) {
+        return 0;
+    }
+    _gspropctrl_entrypoint_11(p, sp34);
+    spline = _glsplinefind_entrypoint_3(sp34);
+    func_800C7A68(func_800D7520(spline), 1.0f, (s32)arg1);
+    p = _gccubesearch_entrypoint_5((PropId*)D_80800800_bashoessuck, arg1);
+    if (p == NULL) {
+        return 0;
+    }
+    switch (*(u16*)((u8*)p + 8)) {
+    case 0x16B:
+        _bashoes_entrypoint_11(arg0, 1);
+        break;
+    case 0x16C:
+        _bashoes_entrypoint_11(arg0, 2);
+        break;
+    }
+    player_getCoords(arg0, sp4C);
+    anim = func_800D7520(spline);
+    dist = func_800C82CC(anim, sp4C);
+    func_800C7A68(anim, dist, (s32)sp40);
+    if (ml_vec3f_distance_sq(sp4C, sp40) < 1764.0f) {
+        baphysics_set_type(arg0, (BaPhysicsType)0x12);
+        _bamovespline_entrypoint_7(arg0, spline);
+        _bamovespline_entrypoint_9(arg0, dist);
+        return 1;
+    }
+    func_800F1E6C(sp4C, sp34, &targetYaw);
+    if (mlAbsF(func_800F1DCC(targetYaw, yaw)) > 45.0f) {
+        return 0;
+    }
+    dy = sp4C[1] - sp34[1];
+    if (mlAbsF(dy) > 20.0f) {
+        return 0;
+    }
+    if (func_800EFB8C(sp4C, sp34) < dy) {
+        return 0;
+    }
+    baphysics_set_type(arg0, (BaPhysicsType)0x12);
+    _bamovespline_entrypoint_7(arg0, spline);
+    _bamovespline_entrypoint_8(arg0);
+    return 1;
+}
+#endif
