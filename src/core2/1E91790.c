@@ -293,7 +293,18 @@ void func_800B8FEC(void)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9038.s")
+void func_800B9038(void)
+{
+	func_800B8FEC();
+	D_80127128.ptr = heap_alloc(0x20);
+	((Unk80127128Data*)D_80127128.ptr)->unk8 = 0.0f;
+	((Unk80127128Data*)D_80127128.ptr)->unk0 = ((Unk80127128Data*)D_80127128.ptr)->unk4 = ((Unk80127128Data*)D_80127128.ptr)->unk8;
+	((Unk80127128Data*)D_80127128.ptr)->unk14 = 0.0f;
+	((Unk80127128Data*)D_80127128.ptr)->unkC = ((Unk80127128Data*)D_80127128.ptr)->unk10 = ((Unk80127128Data*)D_80127128.ptr)->unk14;
+	D_80127128.unkC = 0;
+	((Unk80127128Data*)D_80127128.ptr)->unk1C = heap_alloc(0x960);
+	((Unk80127128Data*)D_80127128.ptr)->unk18 = 0;
+}
 
 void func_800B90C8(void)
 {
