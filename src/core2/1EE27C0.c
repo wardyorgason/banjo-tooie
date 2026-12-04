@@ -233,10 +233,6 @@ void func_80109C4C(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, Unk80132ED
 }
 #endif
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109CC4.s")
-#else
-// NONMATCHING: f32 arg spilled (swc1/lw) instead of mfc1 -> frame 0x60 vs 0x50, register numbers
 typedef struct {
     Unk80132ED0* unk0;
     s32 unk4;
@@ -263,7 +259,13 @@ s32 func_800CB854(s32*);
 Unk80109CC4_Item* func_800E9E88(s16*);
 Unk80109CC4_Item* func_800E9EB4(s16*);
 s32 _glhittableDll_entrypoint_1(Unk80132ED0*, Unk80132ED0*);
+f32 func_800F0C68(s32, f32*, f32, f32);
+s32 func_800F0BD0(f32*, f32*, f32, f32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109CC4.s")
+#else
+// NONMATCHING: f32 arg spilled (swc1/lw) instead of mfc1 -> frame 0x60 vs 0x50, register numbers
 s32 func_80109CC4(f32* arg0, f32 arg1, Unk80132ED0* arg2)
 {
     s16** list;
@@ -428,7 +430,119 @@ void func_80109FE8(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A01C.s")
+#else
+// NONMATCHING: frame 0xC8 vs 0xD0, registers, branch-likely, .rodata vs D_801264B0
+s32 func_8010A01C(f32* arg0, f32* arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 dir[3];
+    f32 one[3];
+    f32 copy[3];
+    f32 diff[3];
+    s16** list;
+    Unk80109CC4_Item* p;
+    Unk80109CC4_Item* end;
+    Unk80132ED0* obj;
+    Actor* actor;
+    f32* vec;
+    f32 best;
+    f32 d;
+    f32 norm;
+    u32 mask;
+    Unk80132ED0* ret;
+    s32 n;
+
+    list = func_800BE444(arg0);
+    mask = 0;
+    if (func_800CB854(NULL) != 0)
+    {
+        mask = 1 << (func_800CB854(NULL) + 0x1F);
+    }
+    ml_vec3f_copy(dir, arg1);
+    norm = func_800F0C68((s32)arg0, dir, arg2, arg3);
+    best = 100000000.0f;
+    ret = 0;
+    while (*list != 0)
+    {
+        p = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; p < end; p++)
+        {
+            if (p->unk8_4 == 0)
+            {
+                continue;
+            }
+            if (p->unk8_0 == 0)
+            {
+                continue;
+            }
+            obj = p->unk0;
+            if (arg4 + 1 != 0 && arg4 != (s32)(*(u32*)((u8*)obj + 0x24) >> 22))
+            {
+                continue;
+            }
+            if (obj->unk28_9 == 0)
+            {
+                continue;
+            }
+            if (obj->unk14 == 0)
+            {
+                continue;
+            }
+            if (obj->unk14 == 0xFFFF)
+            {
+                continue;
+            }
+            if ((*(u16*)((u8*)obj + 0x18) & 1) == 0)
+            {
+                continue;
+            }
+            actor = func_80106790(obj);
+            if (actor->unk94_17 == 0)
+            {
+                continue;
+            }
+            if (actor->unk64_17)
+            {
+                continue;
+            }
+            if ((*(u16*)((u8*)actor + 0x66) & mask) != 0)
+            {
+                continue;
+            }
+            n = event_sendToActor(actor, 0xA2, 0);
+            if (n > 0)
+            {
+                vec = (f32*)func_80101080();
+            }
+            else
+            {
+                vec = one;
+                func_80103DFC(actor, vec);
+                n = 1;
+            }
+            for (; n != 0; n--)
+            {
+                ml_vec3f_copy(copy, vec);
+                ml_getdiff_vec3f(diff, copy, arg0);
+                d = ml_vec3f_magnitude_sq(diff);
+                if (d < best)
+                {
+                    if (func_800F0BD0(diff, dir, arg2, norm))
+                    {
+                        best = d;
+                        ret = obj;
+                    }
+                }
+                vec += 3;
+            }
+        }
+        list++;
+    }
+    return (s32)ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A2FC.s")
