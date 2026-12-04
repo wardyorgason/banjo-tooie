@@ -593,7 +593,24 @@ s32 func_80801174_gcmapsects(u8 *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801320_gcmapsects.s")
+#else
+// NONMATCHING: register choice (offset in v1 vs a3) and where arg0 is spilled
+s32 func_80801320_gcmapsects(u8 *arg0, s32 arg1, f32 *arg2) {
+    if (((MapsectsSectBits *)((Mapsects *)arg0)->unk68)[arg1].unk4C_30 != 0) {
+        return 1;
+    }
+    if (position_isWithinRangeOf(((MapsectsSectFull *)((Mapsects *)arg0)->unk68)[arg1].unk24,
+            ((MapsectsSectFull *)((Mapsects *)arg0)->unk68)[arg1].unk30, arg2) != 0) {
+        ((MapsectsSectByte *)((Mapsects *)arg0)->unk68)[arg1].unk4C |= 0x20;
+        ((MapsectsSectByte *)((Mapsects *)arg0)->unk68)[arg1].unk4C |= 0x40;
+    } else {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_808013C0_gcmapsects(u8 *arg0, s32 arg1) {
     u8 idx;
