@@ -84,7 +84,100 @@ void func_8080000C_charmouredcaveman(Actor* arg0)
     func_8010B990(arg0, 0x1000);
 }
 
+void func_80800640_charmouredcaveman(Actor* arg0);
+void func_8080072C_charmouredcaveman(Actor* arg0);
+void func_808008B0_charmouredcaveman(Actor* arg0);
+void func_808009D4_charmouredcaveman(Actor* arg0);
+s32 func_8010D23C(void);
+s32 func_8010D278(void);
+s32 func_8010C9B0(f32[3], u32);
+s32 _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+void _subaddiefade_entrypoint_5(Actor*);
+s32 _subaddiefade_entrypoint_0(Actor*);
+f32 func_8010CD28(Actor*);
+void func_80102BF8(Actor*, f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_808000EC_charmouredcaveman.s")
+#else
+// NONMATCHING: branch tested the other way for the 0/1 select in case 6, extra branch in case 3, scheduling/registers; jtbl label vs .rodata
+void func_808000EC_charmouredcaveman(Actor* arg0)
+{
+    s32 cont = 1;
+    s32 v30 = func_8010D23C();
+    s32 a5 = 0;
+    s32 state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    s32 s;
+
+    if (state != 6) {
+        a5 = _sudeflect_entrypoint_1(arg0->position, 250.0f, -10.0f, 140.0f, 10) & 8;
+        state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    }
+    switch (state) {
+        case 1:
+            func_80800640_charmouredcaveman(arg0);
+            if (a5) {
+                func_808009D4_charmouredcaveman(arg0);
+            }
+            if (v30) {
+                if (func_8010D278() != 0x11) {
+                    if (func_8010C9B0(arg0->position, 0x190)) {
+                        arg0->unk64_19 = 0;
+                        func_80102424(arg0, 4);
+                    }
+                }
+            }
+            break;
+        case 2:
+            func_80800640_charmouredcaveman(arg0);
+            cont = 0;
+            break;
+        case 3:
+            func_8080072C_charmouredcaveman(arg0);
+            if (func_80101DDC(arg0)) {
+                s = 1;
+                if (arg0->unk64_20) {
+                    s = 2;
+                }
+                func_80102424(arg0, s);
+            }
+            break;
+        case 4:
+            func_808008B0_charmouredcaveman(arg0);
+            if (func_80101DDC(arg0)) {
+                if (arg0->unk64_19) {
+                    func_8080095C_charmouredcaveman(arg0);
+                } else {
+                    func_80102424(arg0, 1);
+                }
+            }
+            break;
+        case 5:
+            cont = 0;
+            func_8080092C_charmouredcaveman(arg0);
+            if (func_80101DDC(arg0)) {
+                func_80102424(arg0, 6);
+                _subaddiefade_entrypoint_5(arg0);
+            }
+            break;
+        case 6:
+            cont = 0;
+            s = (_subaddiefade_entrypoint_0(arg0) != 0) ? 1 : 0;
+            *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & 0xFE) | (s & 1);
+            *(u8*)((u8*)arg0 + 0x75) = (*(u8*)((u8*)arg0 + 0x75) & 0xEF) | ((s << 4) & 0x10);
+            break;
+        case 7:
+            func_8080072C_charmouredcaveman(arg0);
+            break;
+    }
+    if (cont && v30) {
+        if (func_8010D278() != 0x11) {
+            arg0->unk54 = func_8010CD28(arg0);
+        }
+        func_80102BF8(arg0, 0.3f, 3.0f, 300.0f);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_80800370_charmouredcaveman.s")
 
