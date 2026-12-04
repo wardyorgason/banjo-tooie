@@ -121,7 +121,82 @@ void func_80800300_chfantasylakebits(Actor *arg0, s16 arg1)
     }
 }
 
+void func_800BF744(s32, s32);
+void _idworldmake_entrypoint_1(s32, s32, s32, s32);
+void _glid_entrypoint_0(s32, s32, void *, Unk80132ED0 *);
+s32 map_getCurrent(void);
+void func_80103110(Actor *, u32);
+void func_800F9C38(void);
+void _subaddieDll_entrypoint_0(Actor *);
+void func_80103140(Actor *, u32, u16);
+void func_8010A800(Actor *, s32);
+void character_getCoords(s32, f32 *);
+f32 character_getGroundHeight(s32);
+void _subaddieaudioloop_entrypoint_2(Actor *);
+void flag_setValueFalse(s32);
+void actor_mark_delete(Actor *);
+void func_80101FDC(Actor *, u32);
+void _chfantasylakebits_entrypoint_0(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_80800344_chfantasylakebits.s")
+#else
+// NONMATCHING: stack slot of case-1 local and frame size, delay-slot scheduling
+void func_80800344_chfantasylakebits(Actor *arg0, s32 arg1)
+{
+    s32 sp24;
+    s32 sp2C;
+
+    switch (arg1) {
+    case 1:
+        sp2C = func_800BEA88(1);
+        arg0->unk58 = 0.0f;
+        func_800BF744(1, 1);
+        *(s32 *)((u8 *)arg0 + 0x24) = 0;
+        _idworldmake_entrypoint_1(sp2C, 0x654, 1, 1);
+        _glid_entrypoint_0(sp2C, 1, _chfantasylakebits_entrypoint_0, arg0->unk0);
+        if (map_getCurrent() == 0x13A) {
+            *(s32 *)((u8 *)arg0 + 0x24) = 0;
+            _idworldmake_entrypoint_1(func_800BEA88(0), 0x59B, 2, 1);
+        }
+        *((u8 *)arg0 + 0x65) &= 0xFFFE;
+        func_80103110(arg0, 0);
+        break;
+    case 2:
+        func_800F9C38();
+        func_80103110(arg0, 1);
+        arg0->unk58 = 0.0f;
+        _subaddieDll_entrypoint_0(arg0);
+        arg0->unk54 = 1.0f;
+        func_80103140(arg0, 0x8DE, *(u16 *)((u8 *)arg0->unk0 + 0x16));
+        break;
+    case 3:
+        func_8010A800(arg0, 2);
+        character_getCoords(character_getActiveIndex(), (f32 *)((u8 *)arg0 + 0x28));
+        *(f32 *)((u8 *)arg0 + 0x2C) = character_getGroundHeight(character_getActiveIndex());
+        break;
+    case 4:
+        func_800BF744(1, 0);
+        *((u8 *)arg0 + 0x65) |= 1;
+        *(f32 *)((u8 *)arg0 + 0x34) = 5.0f;
+        _subaddieaudioloop_entrypoint_2(arg0);
+        break;
+    case 5:
+        sp24 = func_800BEA88(1);
+        func_800BF744(1, 0);
+        *(s32 *)((u8 *)arg0 + 0x24) = -0xC80;
+        _glid_entrypoint_0(sp24, 1, _chfantasylakebits_entrypoint_0, arg0->unk0);
+        _idworldmake_entrypoint_1(sp24, 0x654, 1, 1);
+        flag_setValueTrue(0x327);
+        flag_setValueFalse(0x9FC);
+        *((u8 *)arg0 + 0x65) &= 0xFFFE;
+        _subaddieaudioloop_entrypoint_2(arg0);
+        actor_mark_delete(arg0);
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_80800570_chfantasylakebits.s")
