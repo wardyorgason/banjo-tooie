@@ -50,6 +50,11 @@ s32 func_800D395C(void);
 s32 collectable_isSpawned(s32, s32);
 s16 func_800D211C(s32);
 void func_800FC660(s32);
+void _gcfrontend_entrypoint_10();
+void _subaddiemulti_entrypoint_0(s32);
+void _subaddiemulti_entrypoint_4(s32);
+s32 func_808019EC_chtrashcangame(Actor *, s32);
+void func_80801EE8_chtrashcangame(Actor *, s32);
 
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
