@@ -54,6 +54,21 @@ s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 s32 func_8010B990(Actor*, s32);
 f32 time_getDelta(void);
 void func_808007EC_chphlegm(Actor*, s32);
+s32 func_80101DDC(Actor*);
+s32 actor_enableCollision(Actor*);
+void func_80102424(Actor*, s32);
+s32 func_8010D248(void);
+f32 func_8010CD28(Actor*);
+f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+void func_80102BF8(Actor*, f32, f32, f32);
+s32 timer_reachedZero_dupe(f32*);
+s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
+s32 _suchase_entrypoint_1(Actor*);
+f32 func_80101F24(Actor*);
+f32 func_800F3780(f32, s32[], s32);
+void ml_translateAngleDist(f32*, f32, f32);
+s32 func_800C6A7C(f32*, f32*, f32*, s32);
+extern s32 D_80800C30_chphlegm[];
 
 extern ActorData D_80800B58_chphlegm;
 ActorData* chphlegm_entrypoint_0()
@@ -155,7 +170,75 @@ void func_80800354_chphlegm(Actor* arg0) {
     arg0->unk58 = rand_fBounded(0.8f, 1.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808003B4_chphlegm.s")
+#else
+// NONMATCHING: frame is 8 bytes too big; locals land on different stack slots
+void func_808003B4_chphlegm(Actor* arg0) {
+    f32 sp2C;
+    f32 sp38;
+    Actor* sp48[10];
+    f32 sp70;
+    f32 sp74[3];
+    f32 sp80[3];
+    f32 sp8C[3];
+    f32* pos;
+    s32 count;
+    s32 num;
+    s32 i;
+
+    switch (arg0->unk70_10) {
+        case 1:
+            if (!func_80101DDC(arg0)) {
+                return;
+            }
+            actor_enableCollision(arg0);
+            func_80102424(arg0, 2);
+            break;
+        case 2:
+            if (!func_8010D248()) {
+                return;
+            }
+            if (arg0->unk64_29) {
+                sp38 = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            } else {
+                sp38 = 1.0f;
+                arg0->unk54 = func_8010CD28(arg0);
+            }
+            func_80102BF8(arg0, 0.15f, 120.0f, 360.0f);
+            if (!flag_getValue(0)) {
+                return;
+            }
+            if (!timer_reachedZero_dupe(&arg0->unk58)) {
+                return;
+            }
+            count = _subaddiefind_entrypoint_4(0x399, sp48, 0xA);
+            num = count;
+            for (i = 0; i < count; i++) {
+                if (!sp48[i]->unk64_30) {
+                    num--;
+                }
+            }
+            if (!arg0->unk64_29 && num >= 4) {
+                if (!_suchase_entrypoint_1(arg0)) {
+                    return;
+                }
+            }
+            sp2C = time_getDelta();
+            pos = arg0->position;
+            sp70 = func_800F3780(func_80101F24(arg0), D_80800C30_chphlegm, 4) * (sp2C * (*(f32*)&arg0->actorData[3] * sp38));
+            ml_vec3f_copy(sp80, pos);
+            ml_translateAngleDist(sp80, arg0->rotation[1], sp70);
+            sp80[1] = sp80[1] - 80.0f;
+            ml_vec3f_copy(sp8C, sp80);
+            sp8C[1] = arg0->position[1] + 100.0f;
+            if (func_800C6A7C(sp8C, sp80, sp74, arg0->unk14)) {
+                ml_vec3f_copy(pos, sp80);
+            }
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808005E4_chphlegm.s")
 
