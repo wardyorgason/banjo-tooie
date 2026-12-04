@@ -557,7 +557,28 @@ void func_80802EA0_chstoneballcontrol(Actor *arg0, Actor *arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802F14_chstoneballcontrol.s")
+void func_800F4F98(s32 arg0, s32 arg1);
+void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
+
+void func_80802F14_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    Actor *a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_80106790(arg0->unk3C);
+    if (mem[0x20] == 0x7F) {
+        return;
+    }
+    if (_sukickball_entrypoint_6(a, mem[0x20])) {
+        func_800F4F98(mem[0x20], arg0->unk0);
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    } else {
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    }
+    mem[0x20] = 0x7F;
+    *(f32 *)mem = 10000000.0f;
+}
 
 extern s32 D_808052A0_chstoneballcontrol[];
 void _sukickball_entrypoint_9(Actor *, s32, s32);
