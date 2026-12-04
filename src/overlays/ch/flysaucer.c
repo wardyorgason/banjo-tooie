@@ -417,6 +417,9 @@ void func_80802114_chflysaucer(Actor *arg0, f32 arg1)
     }
 }
 
+extern s32 D_80804648_chflysaucer[];
+extern f32 D_8080465C_chflysaucer[];
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808021C0_chflysaucer.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802290_chflysaucer.s")
