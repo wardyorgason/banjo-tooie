@@ -133,7 +133,128 @@ void func_80800408_sumole(Actor* arg0)
     }
 }
 
+void func_808002E0_sumole(Actor* arg0, s32 arg1, s32 arg2, s32 arg3);
+void sumole_entrypoint_9(Actor*);
+void sumole_entrypoint_13(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mole/sumole_entrypoint_2.s")
+#else
+// NONMATCHING: s0/s1 swapped (arg0/arg1), dead (s32)unk58 compare in state 7 dropped, loop-back branch delay slot (lhu hoist) and jump table label
+void sumole_entrypoint_2(Actor* arg0, s32 arg1)
+{
+loop:
+    switch (arg0->unk70_10) {
+    case 1:
+        if (arg1 != 0xC) {
+            func_800C78CC(1);
+        }
+        break;
+    case 7:
+    case 22:
+        flag_setValueTrue(0x9F1);
+        func_808002E0_sumole(arg0, 2, 1, 2);
+        break;
+    case 3:
+        func_808002E0_sumole(arg0, 2, 0, 2);
+        break;
+    case 8:
+        sumole_entrypoint_19(arg0, 3);
+        break;
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+        break;
+    }
+    arg0->unk70_10 = arg1;
+    switch (arg0->unk70_10) {
+    case 13:
+        _chmolehill_entrypoint_1(func_80106790(arg0->unk3C), 7);
+        break;
+    case 3:
+        func_808002E0_sumole(arg0, 2, 1, 3);
+        sumole_entrypoint_7(arg0);
+        sumole_entrypoint_19(arg0, 3);
+        break;
+    case 14:
+        func_808002E0_sumole(arg0, 2, 1, 0);
+        sumole_entrypoint_9(arg0);
+        sumole_entrypoint_19(arg0, 3);
+        break;
+    case 7:
+        break;
+    case 11:
+        func_808002E0_sumole(arg0, 2, 1, 1);
+        sumole_entrypoint_13(arg0);
+        break;
+    case 17:
+        arg1 = activePlayer_getMaxHealth();
+        if (activePlayer_getCurrentHealth() < arg1) {
+            if (func_800DA9E4(0x422, 1)) {
+                arg1 = 0x14;
+                goto loop;
+            }
+        } else if (_chmolehill_entrypoint_3(func_80106790(arg0->unk3C))) {
+            arg1 = 9;
+            goto loop;
+        } else {
+            func_800C0850();
+            arg1 = 0x12;
+            goto loop;
+        }
+        break;
+    case 20:
+        arg1 = activePlayer_getCurrentHealth();
+        if (arg1 >= activePlayer_getMaxHealth()) {
+            if (_chmolehill_entrypoint_3(func_80106790(arg0->unk3C))) {
+                arg1 = 9;
+                goto loop;
+            } else {
+                func_800C0850();
+                arg1 = 0x12;
+                goto loop;
+            }
+        } else {
+            ((f32*)arg0->actorData)[6] = 0.2f;
+        }
+        break;
+    case 1:
+        func_800C78CC(0);
+        flag_setValueFalse(0x9F1);
+        func_80800408_sumole(arg0);
+        sumole_entrypoint_19(arg0, 0);
+        arg0->unk54 = (f32)(s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+        break;
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+    case 9:
+    case 10:
+    case 12:
+    case 15:
+    case 16:
+    case 18:
+    case 19:
+        break;
+    }
+}
+#endif
 
 typedef union {
     s32 i;

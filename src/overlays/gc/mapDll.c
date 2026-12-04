@@ -61,7 +61,121 @@ s32 gcmapDll_entrypoint_0(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_1.s")
+#else
+// NONMATCHING: the two vpmodule zero-store tails are duplicated (extra b + sw zero) instead of merged
+typedef struct {
+    u8 pad0[4];
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    u8 pad20[0x10];
+    s32 unk30;
+    s32 unk34;
+    s32 unk38;
+    s32 unk3C;
+    s32 unk40;
+    s32 unk44;
+    s32 unk48;
+    u8 pad4C[0xE];
+    u16 unk5A;
+    u16 unk5C;
+    u8 pad5E[6];
+    u8 unk64;
+    u8 unk65;
+} GcMapObj;
+
+void gcmapDll_entrypoint_1(GcMapObj *arg0)
+{
+    s32 sp34[3];
+    s32 light;
+
+    func_800C87DC(sp34);
+    light = (arg0->unkC && func_800A946C() < 3) ? func_800B27BC(arg0->unkC) : 0;
+    if (light) {
+        _dblight_entrypoint_0(light, arg0->unk10, sp34);
+        _dblight_entrypoint_1(light, arg0->unk10, func_800B27A0(arg0->unkC));
+    }
+    if (light) {
+        arg0->unk8 = _rtlight_entrypoint_1(light, arg0->unk10, func_800B27A0(arg0->unkC));
+    } else {
+        arg0->unk8 = 0;
+    }
+    light = (arg0->unk38 && func_800A946C() < 3) ? func_800B27BC(arg0->unk38) : 0;
+    if (light) {
+        _dblight_entrypoint_0(light, arg0->unk3C, sp34);
+        _dblight_entrypoint_1(light, arg0->unk3C, func_800B27A0(arg0->unk38));
+    }
+    if (light) {
+        arg0->unk34 = _rtlight_entrypoint_1(light, arg0->unk3C, func_800B27A0(arg0->unk38));
+    } else {
+        arg0->unk34 = 0;
+    }
+    if (arg0->unkC && func_800A946C() < 3) {
+        arg0->unk18 = func_800B2868(arg0->unkC);
+        if (arg0->unk18) {
+            arg0->unk1C = _vpmodule_entrypoint_0(arg0->unk18, arg0->unk10, sp34);
+        } else {
+            arg0->unk1C = 0;
+        }
+    } else {
+        arg0->unk1C = 0;
+    }
+    if (arg0->unk38 && func_800A946C() < 3) {
+        arg0->unk44 = func_800B2868(arg0->unk38);
+        if (arg0->unk44) {
+            arg0->unk48 = _vpmodule_entrypoint_0(arg0->unk44, arg0->unk3C, sp34);
+        } else {
+            arg0->unk48 = 0;
+        }
+    } else {
+        arg0->unk48 = 0;
+    }
+    if (arg0->unkC && arg0->unk18 == 0 && arg0->unk8 == 0) {
+        func_800B2464(arg0->unk10, sp34, arg0->unk10);
+    }
+    if (arg0->unk38 && arg0->unk44 == 0 && arg0->unk34 == 0) {
+        func_800B2464(arg0->unk3C, sp34, arg0->unk3C);
+    }
+    if ((arg0->unkC && func_800A946C() < 3) ? func_800B274C(arg0->unkC) : 0) {
+        arg0->unk4 = _glidmake_entrypoint_5(arg0->unk5A, 0);
+    } else {
+        arg0->unk4 = 0;
+    }
+    if (arg0->unk4) {
+        _idworldmake_entrypoint_0(arg0->unk4, 1);
+    }
+    if ((arg0->unk38 && func_800A946C() < 3) ? func_800B274C(arg0->unk38) : 0) {
+        arg0->unk30 = _glidmake_entrypoint_5(arg0->unk5C, 0);
+    } else {
+        arg0->unk30 = 0;
+    }
+    if (arg0->unk30) {
+        _idworldmake_entrypoint_0(arg0->unk30, 1);
+    }
+    if (arg0->unk10 && arg0->unk64) {
+        arg0->unk14 = func_800B2400(arg0->unk10, 1);
+    } else {
+        arg0->unk14 = 0;
+    }
+    if (arg0->unk3C && arg0->unk65) {
+        arg0->unk40 = func_800B2400(arg0->unk3C, 1);
+    } else {
+        arg0->unk40 = 0;
+    }
+    if (arg0->unk4 && arg0->unk14) {
+        _glid_entrypoint_6(arg0->unk4, arg0->unk14);
+    }
+    if (arg0->unk30 && arg0->unk40) {
+        _glid_entrypoint_6(arg0->unk30, arg0->unk40);
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x10];
@@ -155,7 +269,70 @@ void func_80800668_gcmapDll(s32 arg0, s16 *arg1, s32 arg2)
 }
 #endif
 
+extern s16 D_80801B98_gcmapDll[];
+extern s16 D_80801BA0_gcmapDll[];
+extern s16 D_80801BA8_gcmapDll[];
+extern s16 D_80801BB0_gcmapDll[];
+extern s16 D_80801BB8_gcmapDll[];
+extern s16 D_80801BC8_gcmapDll[];
+extern s16 D_80801BD8_gcmapDll[];
+void func_80800668_gcmapDll(s32, s16 *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_2.s")
+#else
+// NONMATCHING: only the jump table labels / .rodata offsets differ
+void gcmapDll_entrypoint_2(s32 arg0)
+{
+    switch (map_getCurrent()) {
+    case 0xA1:
+    case 0xA2:
+    case 0xA3:
+    case 0xA4:
+    case 0xA5:
+    case 0xA6:
+    case 0x18B:
+        func_80800668_gcmapDll(arg0, D_80801B98_gcmapDll, 2);
+        break;
+    case 0xA7:
+    case 0xAF:
+    case 0x193:
+        func_80800668_gcmapDll(arg0, D_80801BA0_gcmapDll, 2);
+        break;
+    case 0xB7:
+    case 0xD9:
+    case 0xEF:
+    case 0x13E:
+    case 0x13F:
+    case 0x156:
+    case 0x171:
+    case 0x172:
+    case 0x176:
+        func_80800668_gcmapDll(arg0, D_80801BB0_gcmapDll, 2);
+        break;
+    case 0x134:
+        func_80800668_gcmapDll(arg0, D_80801BA8_gcmapDll, 2);
+        break;
+    case 0x160:
+        if (flag_getValue(0x360)) {
+            func_80800668_gcmapDll(arg0, D_80801BC8_gcmapDll, 4);
+        } else {
+            func_80800668_gcmapDll(arg0, D_80801BB8_gcmapDll, 4);
+        }
+        break;
+    case 0x18C:
+        func_80800668_gcmapDll(arg0, D_80801BB8_gcmapDll, 4);
+        break;
+    case 0x18D:
+        func_80800668_gcmapDll(arg0, D_80801BD8_gcmapDll, 4);
+        break;
+    case 0x194:
+    case 0x195:
+        func_80800668_gcmapDll(arg0, D_80801BC8_gcmapDll, 4);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_3.s")
 

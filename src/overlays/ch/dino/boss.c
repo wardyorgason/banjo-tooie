@@ -34,6 +34,17 @@ void func_8010FE14(s32, s32, s32);
 f32 func_80102D78(Actor*, f32*);
 void func_80102BF8(Actor*, f32, f32, f32);
 void func_80800F70_chdinoboss(Actor*, s32);
+void func_80800E88_chdinoboss(Actor*, s32);
+void func_80800F28_chdinoboss(Actor*, s32);
+void func_80801408_chdinoboss(Actor*, s32, s32);
+void func_80801900_chdinoboss(Actor*);
+void func_80802500_chdinoboss(Actor*);
+void func_808015AC_chdinoboss(Actor*);
+void func_80801660_chdinoboss(Actor*, f32, f32);
+void func_80801AE4_chdinoboss(Actor*);
+s32 func_80801C28_chdinoboss(Actor*);
+void func_80801CDC_chdinoboss(Actor*);
+void func_80801FAC_chdinoboss(Actor*, s32, s32);
 void func_8080248C_chdinoboss(Actor*, s32, s32);
 void func_8080232C_chdinoboss(Actor*, f32*, f32*);
 void func_80802864_chdinoboss(Actor*, s32);
@@ -101,7 +112,56 @@ void func_80800018_chdinoboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800220_chdinoboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800C50_chdinoboss.s")
+#else
+// NONMATCHING: li v0,0xB scheduled into a delay slot; jump table label
+s32 func_80800C50_chdinoboss(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    default:
+        return 0;
+    case 0x3F:
+        func_80800E88_chdinoboss(arg0, arg2);
+        return 1;
+    case 0x40:
+        func_80800F28_chdinoboss(arg0, arg2);
+        return 1;
+    case 0xB:
+        switch (arg2) {
+        case 0xB:
+            func_80802500_chdinoboss(arg0);
+            _glcutDll_entrypoint_6(0x112, 0x33);
+            return 4;
+        case 0x28:
+            func_8080248C_chdinoboss(arg0, 1, 0x30);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17B3, 6, arg0->position, 0x57);
+            func_80800F70_chdinoboss(arg0, 3);
+            return 4;
+        }
+        return 3;
+    case 0x2E:
+        func_80801408_chdinoboss(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x31:
+        func_8080248C_chdinoboss(arg0, 0x1B, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x17DF, 6, arg0->position, 0x57);
+        return 1;
+    case 0x3D:
+        func_80801900_chdinoboss(arg0);
+        return 1;
+    case 0x96:
+        if (func_800D395C() == 0) {
+            return 0;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x4E, arg0->position, 0x57);
+        return 1;
+    case 0x9F:
+        func_800FDC28(0);
+        func_80800F70_chdinoboss(arg0, 0x19);
+        return 1;
+    }
+}
+#endif
 
 s32 func_80800E2C_chdinoboss(void) {
     s32 ret = 0;
@@ -145,9 +205,197 @@ void func_80800F28_chdinoboss(Actor* arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800F70_chdinoboss.s")
+#else
+// NONMATCHING: only temp register numbers and rodata/jump table labels differ
+void func_80800F70_chdinoboss(Actor* arg0, s32 arg1) {
+    u8* p;
+    s32 var48;
+    s32 var44;
+    f32 sp30[3];
+    f32 sp3C;
+    f32* q;
 
+    p = actor_getAdditionalMem(arg0, 0);
+    var48 = 0;
+    var44 = 0;
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 3:
+        func_800FDC28(1);
+        break;
+    case 4:
+        func_8080248C_chdinoboss(arg0, 4, 0x30);
+        break;
+    case 5:
+        flag_setValueTrue(1);
+        break;
+    case 6:
+        if (flag_getValue(0x172) == 0) {
+            _chintrotext_entrypoint_1(0x18B9, 1, 1, 0);
+        }
+        func_808015AC_chdinoboss(arg0);
+        break;
+    case 7:
+        *(f32*)(p + 0x12C) = 30.0f;
+        *(f32*)(p + 0x134) = 2500.0f;
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        arg0->unk58 = rand_fBounded(2.0f, 4.0f);
+        var48 = 1;
+        break;
+    case 8:
+        *(s32*)(p + 0x120) = *(s32*)(p + 0x120) - 1;
+        var48 = 1;
+        break;
+    case 9:
+        arg0->unk58 = 0.7f;
+        *(s16*)(p + 0x11E) = 0;
+        var48 = 1;
+        break;
+    case 0xA:
+        *(f32*)(p + 0x12C) = 40.0f;
+        *(f32*)(p + 0x134) = 3500.0f;
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        if (*(u8*)(p + 0x12A) == 0) {
+            *(u8*)(p + 0x12A) = 1;
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17FC, 0x44, arg0->position, 0x57);
+        }
+        func_80109FE8(arg0, 1);
+        *(s16*)(p + 0x11C) = *(u8*)((u8*)arg0 + 0x5E);
+        break;
+    case 0xB:
+        *(f32*)(p + 0x12C) = 30.0f;
+        *(f32*)(p + 0x134) = 2500.0f;
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        func_80109FE8(arg0, 0);
+        arg0->unk58 = rand_fBounded(1.0f, 2.0f);
+        *(s16*)(p + 2) = func_80801C28_chdinoboss(arg0);
+        *(s32*)(p + 0x120) = *(s16*)(p + 2);
+        func_80801AE4_chdinoboss(arg0);
+        var48 = 1;
+        var44 = 1;
+        break;
+    case 0xC:
+        if ((s32)(*(u32*)(p + 0x128) << 1) >= 0) {
+            *(u8*)(p + 0x128) |= 0x40;
+            if (func_800C064C() == 0x17FC) {
+                func_800C067C(0x17FC);
+            }
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17B4, 0x44, arg0->position, 0x57);
+        }
+        *(s32*)(p + 0x120) = *(s32*)(p + 0x120) - 1;
+        var48 = 1;
+        var44 = 1;
+        break;
+    case 0xD:
+        *(f32*)(p + 0x12C) = 40.0f;
+        *(f32*)(p + 0x134) = 3500.0f;
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        arg0->unk58 = 4.0f;
+        var48 = 2;
+        var44 = 1;
+        break;
+    case 0xE:
+        *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFFE;
+        arg0->unk58 = 2.0f;
+        break;
+    case 0xF:
+        if ((s32)(*(u32*)(p + 0x128) << 4) >= 0) {
+            *(u8*)(p + 0x128) |= 0x8;
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1802, 0x44, arg0->position, 0x57);
+        }
+        *(u8*)((u8*)arg0 + 0x65) |= 1;
+        arg0->unk58 = 4.0f;
+        var48 = 3;
+        var44 = 1;
+        break;
+    case 0x17:
+        ml_vec3f_clear(sp30);
+        q = (f32*)(p + 0x110);
+        func_800F18FC(q, sp30, &sp3C);
+        *(f32*)(p + 0x12C) = ml_normalizeAngle_f(-sp3C);
+        *(f32*)(p + 0x134) = ml_vec3f_magnitude(q);
+        *(f32*)(p + 0x124) = ml_absNormalizeAngle_f(*(f32*)(p + 0x124));
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        func_80109EEC(arg0, 1);
+        func_80109FE8(arg0, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x17B5, 0x44, arg0->position, 0x57);
+        flag_setValueTrue(0xE5);
+        flag_setValueFalse(1);
+        func_800FDC28(0);
+        *(u8*)((u8*)arg0 + 0x5E) = 0;
+        func_80801CDC_chdinoboss(arg0);
+        break;
+    case 0x10:
+        var44 = 1;
+        break;
+    case 0x11:
+        ml_vec3f_copy(arg0->position, (f32*)(p + 0x104));
+        break;
+    case 0x12:
+        arg0->unk58 = 10.0f;
+        break;
+    case 0x13:
+        func_800C964C(3);
+        break;
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    default:
+        break;
+    }
+    func_80801FAC_chdinoboss(arg0, var48, var44);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801408_chdinoboss.s")
+#else
+// NONMATCHING: only the jump table label / .rodata position differs
+void func_80801408_chdinoboss(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x17B3:
+    case 0x1801:
+        func_80800F70_chdinoboss(arg0, 4);
+        arg0->unk58 = 0.75f;
+        break;
+    case 0x17B4:
+    case 0x17B5:
+    case 0x17FC:
+        break;
+    case 0x17B6:
+        collectable_spawnItem(0x2C, 1, NULL, 1, NULL);
+        func_8080248C_chdinoboss(arg0, 0xB, 0x10);
+        func_80800F70_chdinoboss(arg0, 0x14);
+        event_sendToActorsOfType(0x461, 7, 0);
+        event_sendToActorsOfType(0x469, 7, 0);
+        break;
+    case 0x17B7:
+    case 0x120B:
+        func_80800F70_chdinoboss(arg0, 0x14);
+        _capod_entrypoint_14();
+        break;
+    case 0x17DF:
+        collectable_spawnItem(0x2F, 1, NULL, 1, NULL);
+        func_8080248C_chdinoboss(arg0, 0x22, 0x10);
+        func_80102424(arg0, 0x18);
+        break;
+    case 0xCEB:
+        if (arg2 > 0) {
+            _gcfrontend_entrypoint_11();
+        } else {
+            _gcfrontend_entrypoint_10();
+        }
+        break;
+    default:
+        if (flag_getValue(0xE5) != 0) {
+            func_80800F70_chdinoboss(arg0, 0x14);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808015AC_chdinoboss.s")

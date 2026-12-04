@@ -65,7 +65,81 @@ void func_80800124_chbottlesfamily(Actor *arg0) {
     }
 }
 
+void func_808005D0_chbottlesfamily(Actor *);
+s32 func_808004B4_chbottlesfamily(Actor *);
+s32 _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+void _subaddierouteDll_entrypoint_6(Actor *, void *, u32, u32, f32, s32, s32);
+void _subaddierouteDll_entrypoint_5(Actor *, void *, u32, f32, f32, f32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+extern s32 D_80800EF8_chbottlesfamily[];
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero(f32 *);
+extern s32 timer_reachedZero_dupe(f32 *);
+extern f32 func_800F15F8(f32, f32, f32);
+extern void func_80102BF8(Actor *, f32, f32, f32);
+extern s32 func_80102CF4(Actor *, f32);
+extern s32 func_8010B990(Actor *, s32);
+extern f32 func_8010CD28(Actor *);
+extern void func_80105230(Actor *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bottles/family/func_808001B0_chbottlesfamily.s")
+#else
+// NONMATCHING: frame is 72 vs 64 (local slots 4-8 bytes higher); .rodata float label offset
+void func_808001B0_chbottlesfamily(Actor *arg0) {
+    u8 *p;
+    f32 *pos;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    pos = arg0->position;
+    _sudeflect_entrypoint_0(pos, arg0->scale * 50.0f, arg0->scale * 50.0f, 10);
+    _suexpression_entrypoint_10((u32 *)_suexpression_entrypoint_20(arg0), arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        func_808005D0_chbottlesfamily(arg0);
+        if (!func_808004B4_chbottlesfamily(arg0)) {
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                func_80800520_chbottlesfamily(arg0);
+            }
+        }
+        break;
+    case 2:
+        arg0->unk54 = func_8010CD28(arg0);
+        func_80102BF8(arg0, 0.1f, 4.0f, 120.0f);
+        break;
+    case 3:
+        if (timer_reachedZero((f32 *)(p + 0xC))) {
+            _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800EF8_chbottlesfamily);
+            *(f32 *)(p + 0xC) = rand_fBounded(2.5f, 5.0f);
+        }
+        func_80105230(arg0, 0);
+        _subaddierouteDll_entrypoint_7(arg0, p, arg0->rotation[1], arg0->unk54, 200.0f, 0x401);
+        _subaddierouteDll_entrypoint_6(arg0, p, *(u16 *)(p + 6), 7, 0.7f, 8, 0xC);
+        _subaddierouteDll_entrypoint_5(arg0, p, *(u16 *)(p + 6), 0.1f, 4.0f, 120.0f);
+        ((f32 *)arg0->actorData)[3] = func_800F15F8(((f32 *)arg0->actorData)[3], 200.0f, time_getDelta() * 300.0f);
+        func_8010B990(arg0, 0x1305);
+        if (!func_808004B4_chbottlesfamily(arg0)) {
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                func_80102424(arg0, 1);
+                arg0->unk58 = rand_fBounded(5.0f, 10.0f);
+            }
+        }
+        break;
+    case 4:
+        func_80105230(arg0, 0);
+        func_80102BF8(arg0, 0.1f, 4.0f, 120.0f);
+        if (!func_808004B4_chbottlesfamily(arg0)) {
+            if (func_80102CF4(arg0, 10.0f)) {
+                func_80102424(arg0, 3);
+            }
+        }
+        break;
+    case 5:
+        func_808005D0_chbottlesfamily(arg0);
+        break;
+    }
+}
+#endif
 
 s32 func_80800720_chbottlesfamily(Actor *, s32, s32);
 void _subaddierouteDll_entrypoint_1(Actor *);
