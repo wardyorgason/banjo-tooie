@@ -262,7 +262,48 @@ s32 func_80800DAC_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, f32 arg3)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800E48_chflysaucer.s")
+#else
+// NONMATCHING: original stores a0 to its home slot (sw a0,24(sp)) in the first call delay slot; mine has nop
+s32 func_80800E48_chflysaucer(Actor *arg0)
+{
+    if (func_800D395C(arg0)) {
+        if (func_800D211C(0x8D) < D_80127194.unk434) {
+            return 4;
+        }
+        return 5;
+    }
+    if (!collectable_isSpawned(0x18, 1) && !collectable_isSpawned(9, 4)) {
+        if (D_80127194.unk434 >= 0x1F4 && D_80127194.unk434 >= 0x190) {
+            return 3;
+        }
+        if (D_80127194.unk434 >= 0x1F4) {
+            return 1;
+        }
+        if (D_80127194.unk434 >= 0x190) {
+            return 2;
+        }
+        return 0;
+    }
+    if (!collectable_isSpawned(0x18, 1)) {
+        if (D_80127194.unk434 >= 0x1F4) {
+            return 1;
+        }
+        return 0;
+    }
+    if (!collectable_isSpawned(9, 4)) {
+        if (D_80127194.unk434 >= 0x190) {
+            return 2;
+        }
+        return 0;
+    }
+    if (func_800D211C(0x8D) < D_80127194.unk434) {
+        return 4;
+    }
+    return 5;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800F98_chflysaucer.s")
 
