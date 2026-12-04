@@ -454,7 +454,20 @@ void func_80801D94_chchuffy(Actor* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801DDC_chchuffy.s")
+void func_80801DDC_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = func_800C4350(0, (f32*)(mem + 0x14), (s16*)D_8080267C_chchuffy);
+    } else {
+        if (*(f32*)(mem + 0x3C) > 2000.0f && arg0->unk7C_12 != 0) {
+            func_800C3058(arg0->unk5F, *(f32*)(mem + 0x3C));
+            func_800C4350(arg0->unk5F, (f32*)(mem + 0x14), NULL);
+        }
+        *(f32*)(mem + 0x3C) -= 1000.0f;
+    }
+}
 
 void func_80801EAC_chchuffy(Actor* arg0)
 {
