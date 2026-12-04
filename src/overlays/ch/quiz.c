@@ -652,7 +652,36 @@ s32 func_80800E38_chquiz(ChQuiz *arg0, s32 arg1) {
     return arg0->unk60[arg1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800E44_chquiz.s")
+#else
+// NONMATCHING: frame 0x20 vs 0x28 (one spare word), register numbers (idx a1 vs v1, 0x8D const a2 vs a1), spill slot 0x18 vs 0x1C
+s32 func_80800E44_chquiz(ChQuizE44Mem *arg0) {
+    s32 idx;
+    s32 val;
+    s32 i;
+    u8 *base;
+    u8 *p;
+
+    base = (u8 *)_gldbstring_entrypoint_0(NULL, arg0->unkCC);
+    idx = 3;
+    p = base + 3;
+    if (p[0] != 0x8D) {
+        do {
+            idx += p[1] + 2;
+            p = base + idx;
+        } while (p[0] != 0x8D);
+    }
+    val = base[idx + 2] - 0x31;
+    _gldbstring_entrypoint_2(arg0->unkCC);
+    for (i = 0; i < 3; i++) {
+        if (arg0->unk60[i] == val) {
+            return i;
+        }
+    }
+    return i;
+}
+#endif
 
 void func_80800EF4_chquiz(s16 arg0, s32 arg1, s32 arg2) {
     func_800A5800(arg0);
