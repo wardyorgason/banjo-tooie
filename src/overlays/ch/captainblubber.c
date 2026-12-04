@@ -67,7 +67,116 @@ void func_808000CC_chcaptainblubber(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_808001F0_chcaptainblubber.s")
+#else
+// NONMATCHING: stack frame 8 bytes larger (slot offsets only), jump table label
+s32 _subaddiedialog_entrypoint_3(f32*, s32, u32, u32, s32);
+s32 _subaddiedialog_entrypoint_6(f32*, s32, u32, u32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void func_800A54C0(f32*);
+void _capod_entrypoint_22(void);
+void func_80800A1C_chcaptainblubber(Actor*);
+void func_8080143C_chcaptainblubber(Actor*);
+void func_80800000_chcaptainblubber(Actor*);
+
+void func_808001F0_chcaptainblubber(Actor* arg0)
+{
+    s32 sp34[3];
+    void* mem;
+    f32* p;
+
+    p = arg0->position;
+    func_8010C93C(arg0, p, 0.75f);
+    if (arg0->unk70_3) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+    inventory_showValue(0x4E);
+    switch (arg0->unk70_10) {
+    case 1:
+    case 2:
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x201) != 0) {
+            if (flag_getValue(0xDF) != 0) {
+                if (_subaddiedialog_entrypoint_6(p, (s32)arg0->rotation[1], 0x12C, 0x3C, 0) != 0) {
+                    func_80800000_chcaptainblubber(arg0);
+                }
+            } else {
+                if (_subaddiedialog_entrypoint_3(p, (s32)arg0->rotation[1], 0x12C, 0x3C, 0) != 0) {
+                    func_80800000_chcaptainblubber(arg0);
+                }
+            }
+        } else {
+            if (_subaddiedialog_entrypoint_6(p, (s32)arg0->rotation[1], 0x12C, 0x3C, 0) != 0) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1208, 0xE, p, 0x64);
+            }
+        }
+        break;
+    case 5:
+        mem = actor_getAdditionalMem(arg0, 0);
+        _subaddieskeleton_entrypoint_0(arg0, 0x1E, (f32*)sp34);
+        if (_subaddieitem_entrypoint_3(arg0, sp34, mem) != 0) {
+            func_80102424(arg0, 6);
+            func_80100074(arg0, 0, 0);
+            func_800F82D4(character_getActiveIndex(), 1);
+        }
+        break;
+    case 6:
+        if (func_80101DDC(arg0) != 0) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x100B, 0xE, p, 0x64);
+            arg0->unk64_19 = 0;
+            func_80102424(arg0, 7);
+            arg0->position[0] -= 175.0f;
+            arg0->position[2] -= -33.0f;
+        }
+        break;
+    case 7:
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            if (arg0->unk64_19) {
+                func_800F82D4(character_getActiveIndex(), 0);
+                func_80102424(arg0, 8);
+                func_80105A9C(arg0, 500.0f);
+            }
+        }
+        break;
+    case 8:
+        func_80105834(arg0);
+        func_800A54C0(p);
+        if (func_80105998(arg0, 0.84f) != 0) {
+            func_80102424(arg0, 9);
+        }
+        break;
+    case 9:
+        func_800A54C0(p);
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 10);
+        }
+        break;
+    case 10:
+        func_80105834(arg0);
+        if (func_80105A5C(arg0) != 0) {
+            _capod_entrypoint_22();
+            func_800FFA88(arg0->unk0);
+        }
+        break;
+    case 12:
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 13);
+        }
+        break;
+    case 13:
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 12);
+        }
+        break;
+    case 3:
+    case 4:
+    case 11:
+        break;
+    }
+    func_80800A1C_chcaptainblubber(arg0);
+    func_8080143C_chcaptainblubber(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_80800580_chcaptainblubber.s")
 
