@@ -33,7 +33,7 @@ void func_80800094_chhoopswoop(Actor*);
 void func_808006A0_chhoopswoop(Actor*);
 s32 func_80801A10_chhoopswoop(Actor*, s32, s32);
 void func_80801D8C_chhoopswoop(Actor*);
-void func_80801AB4_chhoopswoop(Actor*);
+s32 func_80801AB4_chhoopswoop(Actor*);
 s32 _subaddiefade_entrypoint_0(Actor*);
 s32 func_800CEAD0(s32);
 void func_8010A800(Actor*, s32);
@@ -613,7 +613,79 @@ void func_80801A94_chhoopswoop()
     func_80101870();
 }
 
+void func_80801D20_chhoopswoop(Actor*, s32, s32);
+typedef struct {
+    /* 0x00 */ s32 dir[8];
+    /* 0x20 */ s32 flag[8];
+    /* 0x40 */ s32 score;
+} HoopLocal;
+f32 func_80103F38(Actor*, s32);
+void _sumultiscore_entrypoint_7(void*, s32, s32, s32);
+void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
+f32 ml_vec3f_magnitude_sq(f32[3]);
+f32 ml_vec3f_dot_product(f32[3], f32[3]);
+void ml_vec3f_subtract(f32[3], f32[3]);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void func_800EF934(f32[3], f32[3], f32);
+void character_getCoords(s32, f32[3]);
+s32 func_800F6438(u32);
+s32 func_800D3948();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801AB4_chhoopswoop.s")
+#else
+// NONMATCHING: extra zero f-reg (f30), saved-reg/stack slot assignment, sign branch shape; same logic
+s32 func_80801AB4_chhoopswoop(Actor* arg0)
+{
+    u8* gmem;
+    HoopLocal* mem;
+    f32 radius;
+    f32 diff[3];
+    f32 fwd[3];
+    s32 sign;
+    s32 i;
+    s32 pts;
+    f32* pos;
+
+    gmem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    radius = func_80103F38(arg0, 0);
+    if (arg0->unk64_20) {
+        return 0;
+    }
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (func_800F6438(i)) {
+            pos = arg0->position;
+            character_getCoords(i, diff);
+            diff[1] += 50.0f;
+            ml_vec3f_subtract(diff, pos);
+            if (mem->flag[i] != 0 && ml_vec3f_magnitude_sq(diff) < radius * radius) {
+                ml_vec3f_assign_value(fwd, 0.0f, 0.0f, 1.0f);
+                func_800EF934(fwd, fwd, arg0->rotation[1]);
+                sign = -1;
+                if (ml_vec3f_dot_product(diff, fwd) >= 0.0f) {
+                    sign = 1;
+                }
+                if (sign == -mem->dir[i]) {
+                    pts = mem->score + 1;
+                    if (func_800D3948()) {
+                        _sumultiscore_entrypoint_7(gmem + 0x4DC, i, 7, pts);
+                    } else {
+                        *(s32*)(gmem + 4) += pts;
+                        func_80801D20_chhoopswoop(arg0, 0x9E2, 0xA);
+                    }
+                    arg0->unk64_20 = 1;
+                    _chscorepoints_entrypoint_2(pts, i, pos, 1);
+                    return 1;
+                }
+            }
+            mem->flag[i] = 1;
+            mem->dir[i] = sign;
+        }
+    }
+    return 0;
+}
+#endif
 
 void func_80801D20_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 {
