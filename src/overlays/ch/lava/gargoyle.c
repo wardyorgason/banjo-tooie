@@ -52,6 +52,23 @@ void ml_getdiff_vec3f(f32*, f32*, f32*);
 extern s32 D_80800DC4_chlavagargoyle;
 extern s32 D_80800DD0_chlavagargoyle;
 extern s32 D_80800E08_chlavagargoyle;
+s32 func_80108528(s32, f32*, s32, Actor**);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+f32 ml_vec3f_distance(f32[3], f32[3]);
+void func_8010D12C(s32, f32*, f32, s32);
+void func_800F18FC(f32*, f32*, f32*);
+void func_800EEBF0(f32*, f32*, f32);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void _chskeletonexplode_entrypoint_6(Actor*, f32*, s32, u16);
+s32 func_80107070(Actor*, s32);
+void func_80102424(Actor*, s32);
+void func_80101010(f32*);
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+void _chskeletonexplode_entrypoint_4(Actor*, s32);
+extern s32 D_80800D3C_chlavagargoyle;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800000_chlavagargoyle.s")
