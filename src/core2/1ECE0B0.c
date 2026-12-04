@@ -734,12 +734,10 @@ void func_800F604C(PlayerState* arg0, s32 arg1) {
     func_8009EAD0(1);
 }
 
-#ifndef NON_MATCHING 
-// When I add this to my .c, the rom differs. Not entirely sure why. I updated my context file as well.
-// Likely a jump table issue.
-
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECE0B0/func_800F608C.s")
 #else
+// NONMATCHING: jump table label/rodata position (table padded to 8 words in original)
 void func_800F608C(s32 arg0, s32 arg1) {
     PlayerState* refPlayer = D_80135490.unk0[arg0];
     switch (arg1) {

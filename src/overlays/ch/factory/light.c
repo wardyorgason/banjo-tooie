@@ -154,7 +154,48 @@ void func_808006B8_chfactorylight(Actor* arg0, s32 arg1)
     func_80101808(arg0, func_801015D0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_80800778_chfactorylight.s")
+#else
+// NONMATCHING: jump table label/rodata position; scheduling of three srl
+void func_80800778_chfactorylight(Actor* arg0, s32* arg1)
+{
+    u32 color;
+
+    switch (arg0->unk6C_0) {
+    case 0:
+        color = 0xFFFF2000;
+        break;
+    case 1:
+        color = 0x20FF0000;
+        break;
+    case 2:
+        color = 0xFF202000;
+        break;
+    case 3:
+        color = 0x0096FF00;
+        break;
+    case 4:
+        color = 0x20FFFF00;
+        break;
+    case 5:
+        color = 0xFF802000;
+        break;
+    case 6:
+        color = 0xFF60FF00;
+        break;
+    case 7:
+        color = 0xFFFFFF00;
+        break;
+    default:
+        color = 0xFFFF2000;
+        break;
+    }
+    arg1[0] = (color & 0xFF000000) >> 24;
+    arg1[1] = (color & 0xFF0000) >> 16;
+    arg1[2] = (color & 0xFF00) >> 8;
+}
+#endif
 
 void func_80800830_chfactorylight(Actor* arg0)
 {
