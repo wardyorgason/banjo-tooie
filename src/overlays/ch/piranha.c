@@ -354,7 +354,55 @@ void func_80801690_chpiranha(Actor *arg0, f32 *arg1)
     func_800BBCB8(arg1, 0, 1.0f, 1, &D_80801B10_chpiranha);
 }
 
+extern Actor* _subaddiefind_entrypoint_0(f32 *, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_808016D0_chpiranha.s")
+#else
+// NONMATCHING: the shared out-param address is spilled and reused instead of recomputed; stack slots shift by 4
+s32 func_808016D0_chpiranha(Actor *arg0)
+{
+    Actor *a1;
+    Actor *a2;
+    f32 d1;
+    f32 d2;
+
+    a1 = _subaddiefind_entrypoint_0(arg0->position, 0x211, -1, &d1);
+    a2 = _subaddiefind_entrypoint_0(arg0->position, 0x199, -1, &d2);
+    if (a2 != NULL && a1 == NULL)
+    {
+        a1 = a2;
+    }
+    if (a2 != NULL && a1 != NULL && (d2 < d1 || 500.0f < d1))
+    {
+        a1 = a2;
+        d1 = d2;
+    }
+    a2 = _subaddiefind_entrypoint_0(arg0->position, 0x19A, -1, &d2);
+    if (a2 != NULL && a1 == NULL)
+    {
+        a1 = a2;
+    }
+    if (a2 != NULL && a1 != NULL && (d2 < d1 || 500.0f < d1))
+    {
+        a1 = a2;
+        d1 = d2;
+    }
+    if (a1 != NULL)
+    {
+        arg0->unk3C = a1->unk0;
+    }
+    else
+    {
+        arg0->unk3C = NULL;
+    }
+    if (500.0f < d1)
+    {
+        arg0->unk3C = NULL;
+    }
+    return (s32)a1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080182C_chpiranha.s")
 
