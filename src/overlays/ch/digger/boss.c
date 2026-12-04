@@ -3692,7 +3692,34 @@ void func_80808948_chdiggerboss(Actor* arg0) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808089BC_chdiggerboss.s")
+void func_808089BC_chdiggerboss(Actor* arg0, s32 arg1) {
+    Hag1AdditionalMem0* mem;
+    Actor* child;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    if (arg1 == 6) {
+        for (i = 0; i < 2; i++) {
+            child = func_80108528(0x50A, arg0->position, 0xA, &arg0);
+            func_80103110(child, 1);
+            func_80102FDC(child, 1.5f);
+            child->unk74_17 = 0;
+            child->unk74_7 = 0x43;
+            func_80808BE4_chdiggerboss(arg0, child, i);
+            mem->unkB0[i] = child->unk0;
+        }
+        for (; i < 4; i++) {
+            child = func_80108528(0x50A, arg0->position, 0xA, &arg0);
+            func_80103110(child, 1);
+            func_80102FDC(child, 0.8f);
+            _subaddiefade_entrypoint_12(child, 0xFF, 0, 0);
+            child->unk74_17 = 0;
+            child->unk74_7 = 0x3E;
+            func_80808BE4_chdiggerboss(arg0, child, i);
+            mem->unkB0[i] = child->unk0;
+        }
+    }
+}
 
 void func_80808B40_chdiggerboss(Actor* arg0, s32 arg1)
 {
