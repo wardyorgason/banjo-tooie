@@ -617,7 +617,59 @@ void func_808019D4_chwaspnestgame(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801A10_chwaspnestgame.s")
+void func_80801880_chwaspnestgame(Actor *, f32, f32, f32);
+s32 func_80801590_chwaspnestgame(Actor *, f32, f32);
+s32 func_808017DC_chwaspnestgame(Actor *, f32, s32);
+void func_80801D28_chwaspnestgame(Actor *);
+void func_80801CE4_chwaspnestgame(Actor *);
+void func_800FFA88(Unk80132ED0 *);
+s32 func_80101DDC(Actor *);
+
+void func_80801A10_chwaspnestgame(Actor *arg0) {
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80801D28_chwaspnestgame(arg0);
+        func_808012D0_chwaspnestgame(arg0);
+        func_80801880_chwaspnestgame(arg0, 50.0f, 240.0f, 190.0f);
+        break;
+    case 2:
+        func_80801D28_chwaspnestgame(arg0);
+        func_80801CE4_chwaspnestgame(arg0);
+        if (func_80801590_chwaspnestgame(arg0, 100.0f, 500.0f)) {
+            if (flag_getValue(0) == 0) {
+                func_8080129C_chwaspnestgame(arg0->unk3C);
+                func_800FFA88(arg0->unk0);
+            } else {
+                func_80801364_chwaspnestgame(arg0, 1);
+            }
+        }
+        break;
+    case 5:
+        func_80801D28_chwaspnestgame(arg0);
+        func_80801CE4_chwaspnestgame(arg0);
+        if (func_80801590_chwaspnestgame(arg0, 200.0f, 2000.0f)) {
+            func_800FFA88(arg0->unk0);
+        }
+        break;
+    case 3:
+        func_808012C8_chwaspnestgame((s32)arg0);
+        if (func_808017DC_chwaspnestgame(arg0, 1000.0f, 1)) {
+            func_80801364_chwaspnestgame(arg0, 4);
+        }
+        break;
+    case 4:
+        if (func_80101DDC(arg0)) {
+            func_80801364_chwaspnestgame(arg0, 7);
+        }
+        break;
+    case 6:
+        func_80801D28_chwaspnestgame(arg0);
+        if (func_808017DC_chwaspnestgame(arg0, 500.0f, 1)) {
+            func_80801364_chwaspnestgame(arg0, 7);
+        }
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801B9C_chwaspnestgame.s")
