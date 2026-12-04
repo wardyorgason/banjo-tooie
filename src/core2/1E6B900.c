@@ -805,7 +805,107 @@ void* func_80093738(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_8009375C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093864.s")
+typedef struct {
+    s16 unk0;
+    u8 pad2[6];
+    s32 unk8;
+    u8 pad_c[6];
+    u8 unk12;
+    u8 pad13[9];
+    f32 unk1C;
+    u8 pad20[0xC];
+    f32 unk2C[3];
+    u8 pad38[0xC];
+    f32 unk44[3];
+    u8 pad50[0x40];
+    s16 unk90;
+    u8 pad92[2];
+    s32 unk94;
+    f32 unk98;
+    s16 unk9C;
+    u8 pad9E[2];
+    u8 unkA0;
+    u8 padA1[0xB];
+    f32 unkAC[3];
+    f32 unkB8[3];
+} Ds2_93864_50;
+
+void func_800A06E8(PlayerState*);
+s32 func_80100AC4(s16);
+void func_800DF714(s32);
+void func_800DF720(s32);
+void func_800DF818(s32);
+void func_800DF574(s32);
+
+void func_80093864(PlayerState* arg0, void* arg1, s32 arg2)
+{
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    Ds2_93864_50* P;
+
+    switch (arg2)
+    {
+    case 0:
+        func_8009216C(arg0, sp50, sp5C);
+        sp40 = ((Ds2_93864_50*)arg0->unk50)->unk1C;
+        sp3C = (s32)func_80092B04(arg0, 1);
+        sp38 = func_800AE080(((Ds2_93864_50*)arg0->unk50)->unk0);
+        if (sp3C != 0)
+        {
+            P = (Ds2_93864_50*)arg0->unk50;
+            if (P->unk12 != 0)
+            {
+                func_800DF720(func_80100AC4((s16)P->unk12));
+                func_800DF818(func_80100A74(((Ds2_93864_50*)arg0->unk50)->unk12, 0));
+                P = (Ds2_93864_50*)arg0->unk50;
+            }
+            func_800DF714(P->unk8);
+            func_800DF72C(sp38);
+            func_800A06E8(arg0);
+            func_800DF47C((s32 (*)(Actor*))func_80092234, (Actor*)arg0);
+            func_800DF440(0);
+            if (func_800A946C() == 1)
+            {
+                func_800DF574(1);
+            }
+        }
+        break;
+    case 1:
+        sp40 = ((Ds2_93864_50*)arg0->unk50)->unk98;
+        sp3C = (s32)func_80093738(arg0);
+        sp38 = func_800AE080(((Ds2_93864_50*)arg0->unk50)->unk90);
+        ml_vec3f_copy(sp50, ((Ds2_93864_50*)arg0->unk50)->unkAC);
+        ml_vec3f_copy(sp5C, ((Ds2_93864_50*)arg0->unk50)->unkB8);
+        if (sp3C != 0)
+        {
+            P = (Ds2_93864_50*)arg0->unk50;
+            if (P->unkA0 != 0)
+            {
+                func_800DF720(func_80100AC4((s16)P->unkA0));
+                func_800DF818(func_80100A74(((Ds2_93864_50*)arg0->unk50)->unkA0, 0));
+                P = (Ds2_93864_50*)arg0->unk50;
+            }
+            func_800DF714(P->unk94);
+            func_800DF72C(sp38);
+            func_800DF3E0();
+            func_800DF47C((s32 (*)(Actor*))func_80092224, (Actor*)arg0);
+            func_800A0714(arg0, ((Ds2_93864_50*)arg0->unk50)->unk9C);
+        }
+        break;
+    }
+    ml_vec3f_copy(sp44, ((Ds2_93864_50*)arg0->unk50)->unk2C);
+    ml_vec3f_add(sp50, ((Ds2_93864_50*)arg0->unk50)->unk44);
+    ml_vec3f_add(sp44, ((Ds2_93864_50*)arg0->unk50)->unk44);
+    if (sp3C != 0)
+    {
+        func_800923A8(arg0, arg2 == 0);
+        func_800DE448(sp50, sp5C, sp40, sp44, sp3C);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093AB8.s")
 
