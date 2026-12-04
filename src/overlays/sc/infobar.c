@@ -225,7 +225,17 @@ void scinfobar_entrypoint_9(InfoBar *this, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_10.s")
+#else
+// NONMATCHING: register allocation and instruction scheduling only (same loads, stores, constants, arithmetic)
+void scinfobar_entrypoint_10(InfoBar *this, s32 arg1)
+{
+    this->unk8 = arg1;
+    this->unk18 = 250.0f / arg1;
+    this->unk10 = arg1 / (24.0f * this->unkC);
+}
+#endif
 
 s32 scinfobar_entrypoint_11(InfoBar *this)
 {
