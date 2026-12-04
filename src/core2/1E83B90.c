@@ -753,4 +753,113 @@ s32 func_800AD1AC(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *a
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD2C8.s")
 
+extern void ml_vec3s_to_vec3i(s32 *, s16 *);
+extern void ml_getdiff_vec3i(s32 *, s32 *, s32 *);
+extern void ml_vec3i_cross_product(f32 *, s32 *, s32 *);
+extern s32 ml_vec3i_is_equal(s32 *, s32 *);
+extern u8 *func_800B2190(void *);
+extern void func_800AA7FC(UnkAA7FC *, s32 *, s32 *, UnkAA7FCList **, s32 ***);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD894.s")
+#else
+// NONMATCHING: frame size/stack slot offsets, register allocation, multu-by-12 vs shift/sub, min/max branch scheduling
+s32 func_800AD894(UnkAA7FC *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 arg6) {
+    UnkAA7FCList *list;
+    UnkABCE0Cell **end;
+    UnkABCE0Cell **it;
+    UnkABCE0Tri *tri;
+    UnkABCE0Tri *triEnd;
+    UnkABCE0Cell *cell;
+    s32 B[3];
+    s32 A[3];
+    s32 mn[3];
+    s32 mx[3];
+    s32 tmin[3];
+    s32 tmax[3];
+    s32 v2[3];
+    s32 v1[3];
+    s32 v0[3];
+    s32 d1[3];
+    s32 d2[3];
+    f32 n[3];
+    u8 *verts;
+    s16 *vtx;
+    s16 *w;
+    u16 *ip;
+    s32 *dst;
+    s32 *lo;
+    s32 *hi;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 3; i++) {
+        B[i] = (s32)(arg2[i] - arg5[i]);
+        A[i] = (s32)(arg3[i] - arg5[i]);
+    }
+    for (i = 0; i < 3; i++) {
+        mn[i] = (B[i] < A[i]) ? B[i] : A[i];
+    }
+    for (i = 0; i < 3; i++) {
+        mx[i] = (A[i] < B[i]) ? B[i] : A[i];
+    }
+    func_800AA7FC(arg0, mn, mx, &list, (s32 ***)&end);
+    verts = func_800B2190(arg1);
+    it = (UnkABCE0Cell **)list;
+    if (it < end) {
+        do {
+            cell = *it;
+            tri = (UnkABCE0Tri *)((u8 *)arg0 + cell->start * 12 + arg0->unk10 * 4 + 0x18);
+            triEnd = tri + cell->count;
+            for (; tri < triEnd; tri++) {
+                vtx = (s16 *)(verts + (tri->idx[0] << 4));
+                tmax[0] = tmin[0] = vtx[0];
+                tmax[1] = tmin[1] = vtx[1];
+                tmax[2] = tmin[2] = vtx[2];
+                ml_vec3s_to_vec3i(v0, vtx);
+                ip = &tri->idx[1];
+                dst = v1;
+                do {
+                    w = (s16 *)(verts + (*ip << 4));
+                    lo = tmin;
+                    hi = tmax;
+                    for (j = 0; j < 3; j++) {
+                        if (w[j] < lo[j]) {
+                            lo[j] = w[j];
+                        }
+                        if (hi[j] < w[j]) {
+                            hi[j] = w[j];
+                        }
+                    }
+                    ml_vec3s_to_vec3i(dst, w);
+                    dst += 3;
+                    ip++;
+                } while (dst != tmax);
+                if (tmax[0] < mn[0] || mx[0] < tmin[0] || tmax[1] < mn[1] || mx[1] < tmin[1] || tmax[2] < mn[2] || mx[2] < tmin[2]) {
+                    continue;
+                }
+                ml_getdiff_vec3i(d1, v1, v0);
+                ml_getdiff_vec3i(d2, v2, v0);
+                ml_vec3i_cross_product(n, d1, d2);
+                ml_vec3f_normalizeMagnitude(n);
+                if (n[1] <= arg6) {
+                    if (0.0f < ml_vec3f_dot_product(n, arg4)) {
+                        continue;
+                    }
+                }
+                if (ml_vec3i_is_equal(A, v0) && ml_vec3i_is_equal(B, v1)) {
+                    return 0;
+                }
+                if (ml_vec3i_is_equal(A, v1) && ml_vec3i_is_equal(B, v2)) {
+                    return 0;
+                }
+                if (ml_vec3i_is_equal(A, v2) && ml_vec3i_is_equal(B, v0)) {
+                    return 0;
+                }
+            }
+            it++;
+        } while (it < end);
+    }
+    return 1;
+}
+#endif
