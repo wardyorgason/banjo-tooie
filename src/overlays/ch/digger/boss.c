@@ -2824,7 +2824,24 @@ void func_80805B8C_chdiggerboss(Actor* arg0, f32 arg1) {
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80805C1C_chdiggerboss.s")
+void func_80805C1C_chdiggerboss(Actor* arg0, s32 arg1, void* arg2, f32 arg3) {
+    f32 sp44[3];
+    f32 sp38[3];
+    s32 sp34;
+    Actor* sp30;
+
+    if (rand_percentChance(0.2f) != 0) {
+        sp30 = func_80802228_chdiggerboss(arg0);
+        ml_vec3f_assign_value(sp44, rand_fBounded(10.0f, 15.0f), sp30->rotation[1] + arg3, 0.0f);
+        sp44[1] += rand_fBounded(-25.0f, 25.0f);
+        func_800EF934(sp38, arg2, sp30->rotation[1]);
+        ml_vec3f_add(sp38, sp30->position);
+        sp34 = func_800B53A4(1);
+        func_800BABB8(sp34, sp38, 0, 1.0f, &D_8080A0B4_chdiggerboss);
+        func_800BA994((unkStruct800BA198*)sp34, sp44[0], sp44[1], 0xFA, sp44[0], sp44[1], 0x190);
+        func_800BA22C(sp34, 1);
+    }
+}
 
 //Grunty
 void func_80805D64_chdiggerboss(Actor* arg0, s32 arg1) {
