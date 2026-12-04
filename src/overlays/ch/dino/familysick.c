@@ -247,7 +247,79 @@ void func_808005F8_chdinofamilysick(Actor *arg0)
     }
 }
 
+typedef struct {
+    s32 a;
+    s32 b;
+    s32 c;
+} FamilySickVec3i;
+extern FamilySickVec3i D_80800F30_chdinofamilysick;
+extern FamilySickVec3i D_80800F3C_chdinofamilysick;
+s32 func_800F3214(s32 *, s32 *, s32 *, f32);
+void func_800C8E84(s32, u32[3]);
+void func_80800A1C_chdinofamilysick(Actor *arg0);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800768_chdinofamilysick.s")
+#else
+// NONMATCHING: local stack slots all 4 bytes lower than the original (4-byte gap sits above the saved pointer instead of below); jump table in .rodata
+void func_80800768_chdinofamilysick(Actor *arg0)
+{
+    f32 *p;
+    s32 sp4C[3];
+    FamilySickVec3i sp40;
+    FamilySickVec3i sp34;
+
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+        case 1:
+            p = arg0->position;
+            if (_subaddiedialog_entrypoint_4(p, 0x258, 0)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C8, 0xF, p, 0x39);
+            }
+            break;
+        case 2:
+            sp40 = D_80800F30_chdinofamilysick;
+            sp34 = D_80800F3C_chdinofamilysick;
+            func_800F3214(sp4C, (s32 *)&sp40, (s32 *)&sp34, func_80101F24(arg0));
+            func_800C8E84(arg0->unk54s, (u32 *)sp4C);
+            break;
+        case 3:
+            p = arg0->position;
+            if (_subaddiedialog_entrypoint_4(p, 0x258, 0)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C9, 0xF, p, 0x39);
+            }
+            _sudeflect_entrypoint_1(p, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+            break;
+        case 4:
+            if (func_80105A5C(arg0)) {
+                _glcutDll_entrypoint_24(0x118, -1, 0x38);
+                func_800FFA88(arg0->unk0);
+            } else {
+                if (func_80105998(arg0, 0.15f)) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x180D, 0xF, arg0->position, 0x39);
+                }
+                func_80800A1C_chdinofamilysick(arg0);
+            }
+            break;
+        case 5:
+            if (func_80105A5C(arg0)) {
+                flag_setValueFalse(0x189);
+                event_sendToActorsOfType(0x290, 0x33, 0);
+                func_80102424(arg0, 6);
+                arg0->unk74_0 = 0;
+            } else {
+                func_80800A1C_chdinofamilysick(arg0);
+            }
+            break;
+        case 6:
+            p = arg0->position;
+            if (_subaddiedialog_entrypoint_4(p, 0x258, 0)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17CA, 0xF, p, 0x39);
+            }
+            break;
+    }
+    _sudeflect_entrypoint_1(arg0->position, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+    _chdinofamilyfx_entrypoint_0(arg0);
+}
+#endif
 
 extern s32 D_80800F48_chdinofamilysick[];
 
