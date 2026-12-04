@@ -382,7 +382,44 @@ s32 func_80800C9C_chclinker(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800D24_chclinker.s")
+void func_80800D24_chclinker(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (func_800C064C()) {
+    case 0x1372:
+        _glcutDll_entrypoint_6(0x187, 0x87);
+        break;
+    case 0x137C:
+        func_80800BDC_chclinker(arg0, 0xCEC);
+        break;
+    case 0xCEC:
+        func_800F7F98(character_getActiveIndex(), 0);
+        func_808008E0_chclinker(arg0, 6);
+        break;
+    case 0x137D:
+    case 0x137E:
+    case 0x137F:
+        func_808008E0_chclinker(arg0, 8);
+        break;
+    case 0xCEB:
+        if (arg2 > 0) {
+            _gcfrontend_entrypoint_11();
+        } else {
+            _gcfrontend_entrypoint_10();
+        }
+        break;
+    case 0x1371:
+    case 0x1373:
+    case 0x1374:
+    case 0x1375:
+    case 0x1376:
+    case 0x1377:
+    case 0x1378:
+    case 0x1379:
+    case 0x137A:
+    case 0x137B:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800E1C_chclinker.s")
 
