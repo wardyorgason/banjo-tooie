@@ -79,7 +79,52 @@ void func_80800060_chklungospiral(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/spiral/func_8080015C_chklungospiral.s")
+#else
+// NONMATCHING: arg0 kept on the stack instead of s0 (frame 32 vs 40), schedule, jtbl label
+s32 func_808002A0_chklungospiral(Actor *arg0, s32 arg1, s32 arg2);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s16, u32, f32*, u32);
+s32 _suexpression_entrypoint_7(Actor*, u32, s16);
+void _suexpression_entrypoint_8(Actor*, u32);
+s32 func_801015D0(Actor*);
+void func_800DF744(s32, s32);
+
+s32 func_8080015C_chklungospiral(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0xB:
+        if (arg2 == 0xF) {
+            func_808002FC_chklungospiral(arg0, 3, 1);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1638, 0xE, NULL, 0xAB);
+            return 4;
+        }
+        return 3;
+    case 0x2E:
+        func_808003AC_chklungospiral(arg0, 0x16, 0x30);
+        func_80102424(arg0, 3);
+        break;
+    case 0x57:
+        return func_808002A0_chklungospiral(arg0, arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 16);
+    case 0x29:
+        _suexpression_entrypoint_7(arg0, 1, 0xAB);
+        break;
+    case 0x2A:
+        _suexpression_entrypoint_8(arg0, 1);
+        break;
+    case 0x1E:
+        func_801015D0(arg0);
+        func_800DF744(3, 0);
+        break;
+    case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
+    case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
+    case 0x1C: case 0x1D: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24:
+    case 0x25: case 0x26: case 0x27: case 0x28: case 0x2B: case 0x2C: case 0x2D:
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 s32 func_808002A0_chklungospiral(Actor *arg0, s32 arg1, s32 arg2) {
     if (_gcdialogcamera_entrypoint_0(arg1, arg2)) {

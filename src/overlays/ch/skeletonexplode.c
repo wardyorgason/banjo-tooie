@@ -32,7 +32,60 @@ void func_80800034_chskeletonexplode(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_8080007C_chskeletonexplode.s")
+typedef struct {
+    f32 timer;
+    u8 padFirst[0xF0];
+    u8 state;
+} SkelExplodeMem;
+
+f32 time_getDelta(void);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 D_80801090_chskeletonexplode[];
+extern s32 D_808010A8_chskeletonexplode[];
+extern s32 D_808010C0_chskeletonexplode[];
+extern s32 D_808010D8_chskeletonexplode[];
+extern s32 D_808010F0_chskeletonexplode[];
+extern s32 D_80801108_chskeletonexplode[];
+extern s32 D_80801120_chskeletonexplode[];
+
+void func_8080007C_chskeletonexplode(Actor* arg0, f32* arg1)
+{
+    SkelExplodeMem* mem = actor_getAdditionalMem(arg0, 1);
+
+    if (mem->timer > 0.0f)
+    {
+        mem->timer -= time_getDelta();
+        return;
+    }
+    switch (mem->state)
+    {
+    case 1:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_80801090_chskeletonexplode);
+        break;
+    case 2:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_808010A8_chskeletonexplode);
+        break;
+    case 3:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_808010C0_chskeletonexplode);
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_808010D8_chskeletonexplode);
+        break;
+    case 5:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_808010F0_chskeletonexplode);
+        break;
+    case 6:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_80801108_chskeletonexplode);
+        break;
+    case 7:
+        _subaddieaudioquick_entrypoint_2(arg0, arg1, D_80801120_chskeletonexplode);
+        break;
+    case 0:
+    default:
+        break;
+    }
+    mem->timer = 0.25f;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808001BC_chskeletonexplode.s")

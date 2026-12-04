@@ -148,7 +148,53 @@ s32 func_80800220_subaddietaxi(Actor *arg0, f32 arg1) {
 void subaddietaxi_entrypoint_3(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_4.s")
+#else
+// NONMATCHING: stack slot of locals (sp34/sp44) and jtbl label
+s32 func_800CB3E0(s32);
+f32 func_800CB3FC(s32, f32 *, s32 *);
+void func_800CB534(s32, f32 *, f32);
+
+void subaddietaxi_entrypoint_4(void) {
+    s32 map = map_getCurrent();
+    s32 i;
+    f32 sp44[4];
+    s32 sp34;
+    f32 ret;
+
+    for (i = 1; i < 16; i++) {
+        switch (func_800CB3E0(i)) {
+        case 1:
+            ret = func_800CB3FC(i, sp44, &sp34);
+            if (sp34 == map) {
+                func_800CB534(i, sp44, ret);
+            }
+            break;
+        case 5:
+            func_800CB70C(i);
+            func_800CB698(i, 1);
+            ret = func_800CB3FC(i, sp44, &sp34);
+            if (sp34 == map) {
+                func_800CB534(i, sp44, ret);
+            }
+            break;
+        case 6:
+            ret = func_800CB3FC(i, sp44, &sp34);
+            if (sp34 == map) {
+                func_800CB534(i, sp44, ret);
+            }
+            break;
+        case 0:
+        case 2:
+        case 3:
+        case 4:
+        default:
+            break;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_5.s")
 
