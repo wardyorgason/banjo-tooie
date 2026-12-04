@@ -102,6 +102,27 @@ void _gcfrontend_entrypoint_9(s32);
 void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
 void func_800D2054(s32, s32, s32);
 
+/* ds5: prototypes for func_8080223C_chtrashcangame */
+s32 func_80101E14(Actor *, f32);
+s32 func_80101E4C(Actor *, f32 *);
+s32 func_80101DDC(Actor *);
+f32 func_80101F24(Actor *);
+s32 func_8010C754(Actor *);
+s32 func_800DB9B0(void);
+f32 func_80013970(f32);
+f32 rand_f(void);
+Actor *func_80106790(Unk80132ED0 *);
+void func_800FFA88(Unk80132ED0 *);
+void func_800F4F34(s32, f32 *, f32, f32);
+void func_800C4140(u32, f32 *, u32);
+s32 func_800BBCB8(f32 *, f32 *, f32, s32, s32 *);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
+void func_800BA22C(s32, s32);
+extern s32 D_8080326C_chtrashcangame[];
+extern s32 D_808032C0_chtrashcangame[];
+extern f32 D_80803300_chtrashcangame[];
+
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
     LOCAL(arg0)->unk18 = 0;
@@ -757,7 +778,101 @@ void func_808021BC_chtrashcangame(Actor *arg0) {
     arg0->rotation[1] = func_800F1DF4(arg0->position, sp2C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080223C_chtrashcangame.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x48 (sp3C/pos/idx/handle slots 8-16 bytes higher), register allocation, .rodata vs R_ labels, one commutative add.s operand order
+void func_8080223C_chtrashcangame(Actor *arg0) {
+    f32 sp3C;
+    f32 f2;
+    f32 *pos;
+    s32 idx;
+    s32 handle;
+    Actor *obj;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_80101E14(arg0, 0.01f) &&
+            (func_8010C754(arg0) < 0x5DC || func_800DB9B0() != 0)) {
+            if (!func_800D3948()) {
+                func_800BBCB8(arg0->position, arg0->position, 1.0f, 5,
+                    D_8080326C_chtrashcangame);
+            }
+            pos = arg0->position;
+            func_800C4140((((u16)(rand_fBounded(0.45f, 0.65f) * 1023.0f)) << 21) + 0x1FFCB7,
+                pos, 0x5DC0190);
+        }
+        pos = arg0->position;
+        sp3C = func_80013970(func_80101F24(arg0) * 135.0f);
+        arg0->position[1] =
+            func_80103EF4(arg0) * 1.25f * (sp3C - 0.707f) + *(f32 *)((u8 *)arg0 + 0x1C);
+        arg0->scale = func_80101F24(arg0) * 0.8f + 0.2f;
+        if (func_80101DDC(arg0)) {
+            if (arg0->unk64_20) {
+                func_80102424(arg0, 3);
+            } else {
+                arg0->unk58 = rand_fBounded(2.0f, 3.0f);
+                func_80102424(arg0, 2);
+            }
+        }
+        break;
+    case 3:
+        if (func_80101E14(arg0, 0.1f) && func_8010C754(arg0) < 0x5DC) {
+            func_800C4140((((u16)(rand_fBounded(0.75f, 0.85f) * 1023.0f)) << 21) + 0x157C9D,
+                arg0->position, 0x5DC0190);
+        }
+        pos = arg0->position;
+        if (!func_800D3948() && func_80101E4C(arg0, D_80803300_chtrashcangame)) {
+            handle = func_800BABB8(0, pos, pos, 1.0f, D_808032C0_chtrashcangame);
+            if (rand_f() < 0.5f) {
+                func_800BA994(handle, -0x14, (s16)((s32)arg0->rotation[1] - 0x4B), 0x12C,
+                    -0x2D, (s16)((s32)arg0->rotation[1] - 0x4B), 0x1F4);
+            } else {
+                func_800BA994(handle, -0x14, (s16)((s32)arg0->rotation[1] + 0x4B), 0x12C,
+                    -0x2D, (s16)((s32)arg0->rotation[1] + 0x4B), 0x1F4);
+            }
+            func_800BA22C(handle, 1);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 4);
+        }
+        break;
+    case 2:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80102424(arg0, 4);
+        }
+        pos = arg0->position;
+        break;
+    case 4:
+        if (func_80101E14(arg0, 0.05f) && func_8010C754(arg0) < 0x5DC) {
+            if (!func_800D3948()) {
+                func_800BBCB8(arg0->position, arg0->position, 1.0f, 5,
+                    D_8080326C_chtrashcangame);
+            }
+            pos = arg0->position;
+            func_800C4140((((u16)(rand_fBounded(0.45f, 0.65f) * 1023.0f)) << 21) + 0x1FFC01,
+                pos, 0x5DC0190);
+        }
+        pos = arg0->position;
+        if (func_80101DDC(arg0)) {
+            obj = func_80106790(arg0->unk3C);
+            *(s32 *)((u8 *)obj + 0x50) -= 1;
+            func_800FFA88(arg0->unk0);
+        }
+        sp3C = func_80013970(func_80101F24(arg0) * 135.0f);
+        arg0->position[1] =
+            func_80103EF4(arg0) * 1.25f * (sp3C - 0.707f) + *(f32 *)((u8 *)arg0 + 0x1C);
+        arg0->scale = func_80101F24(arg0) * 0.8f + 0.2f;
+        break;
+    }
+    if (0.5f < arg0->scale) {
+        arg0->scale = 0.5f;
+    }
+    idx = character_getActiveIndex();
+    f2 = func_80103EAC(arg0);
+    func_800F4F34(idx, pos, f2 + f2, func_80103EAC(arg0) * 0.4f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080292C_chtrashcangame.s")
 
