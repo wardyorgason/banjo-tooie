@@ -30,7 +30,7 @@ void func_801127A8(PlayerState* arg0, f32* arg1)
     func_80112550(arg0, arg1);
 }
 
-void func_801127C8(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3)
+void func_801127C8(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4)
 {
     f32 diff;
     f32 absDiff;
@@ -91,7 +91,80 @@ void func_801128D4(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5)
     *arg1 = ml_normalizeAngle_f(*arg1 + sp2C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112A84.s")
+#else
+// NONMATCHING: block order, branch-likely direction, two stack slots swapped, one redundant reload
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+} PlayerObj;
+
+void func_801160DC(PlayerState*, f32);
+void func_80112D08(u8*, s32, f32, f32);
+
+void func_80112A84(u8* arg0)
+{
+    s32 sp6C;
+    f32 sp64;
+    f32 sp68;
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp38[2];
+    s32 sp34;
+    PlayerObj* obj;
+
+    obj = *(PlayerObj**)(arg0 + 0x60);
+    if (obj->unkC == 0) {
+        sp6C = 0;
+        sp64 = 0.0f;
+        sp68 = 0.0f;
+    } else {
+        sp6C = 5;
+        obj = *(PlayerObj**)(arg0 + 0x60);
+        obj->unk1C += time_getDelta();
+        func_801127A8((PlayerState*)arg0, sp58);
+        func_801107F0(arg0, sp40);
+        ml_getdiff_vec3f(sp4C, sp40, sp58);
+        func_800F1A88(sp4C, sp38);
+        obj = *(PlayerObj**)(arg0 + 0x60);
+        if (obj->unk20 < obj->unk1C) {
+            sp38[1] = obj->unk10;
+        }
+        if (mlAbsF(obj->unk10 - sp38[1]) < 1.0f) {
+            sp34 = 1;
+        } else {
+            sp34 = 0;
+        }
+        obj = *(PlayerObj**)(arg0 + 0x60);
+        sp68 = obj->unk14;
+        sp64 = obj->unk10;
+        if (obj->unkC == 1) {
+            func_801127C8(sp64, &obj->unk14, &obj->unk18, 50.0f, 3.0f);
+        } else {
+            func_801128D4(sp64, &obj->unk14, &obj->unk18, 800.0f, 160.0f, 100.0f);
+        }
+        func_801160DC((PlayerState*)arg0, 0.0f);
+        if (sp34 != 0) {
+            (*(PlayerObj**)(arg0 + 0x60))->unkC = 0;
+            (*(PlayerObj**)(arg0 + 0x60))->unkE = 0;
+        }
+    }
+    func_80112D08(arg0, sp6C, sp68, sp64);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112C3C.s")
 
