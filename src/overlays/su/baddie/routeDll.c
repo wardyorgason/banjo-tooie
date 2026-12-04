@@ -57,6 +57,10 @@ typedef struct {
 void subaddierouteDll_entrypoint_0(void);
 s32 func_8080011C_subaddierouteDll(s32, s16 *);
 void func_8080024C_subaddierouteDll(u8 *, s32, s32);
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_1.s")
+#else
+// NONMATCHING: frame 368 vs 376: tmp array at sp+112 vs sp+120 (8 extra bytes of locals in original)
 void subaddierouteDll_entrypoint_1(Actor *);
 s32 func_808006D0_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
 s32 func_80800828_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
@@ -93,6 +97,7 @@ void func_80800000_subaddierouteDll(void)
         g->unk0 = 0;
     }
 }
+#endif
 
 void subaddierouteDll_entrypoint_0(void)
 {
@@ -174,7 +179,49 @@ void func_8080024C_subaddierouteDll(u8 *arg0, s32 arg1, s32 arg2)
     *arg0 = p - arg0 - 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_1.s")
+void subaddierouteDll_entrypoint_1(Actor *arg0)
+{
+    s16 tmp[128];
+    RouteDllGlobal *g;
+    RouteDllGlobal *e;
+    RouteDllElem *el;
+    s16 *base;
+    s16 *base2;
+    s32 idx;
+    s32 cnt;
+    s32 i;
+    s32 v;
+
+    idx = arg0->unk70_25 - 1;
+    g = (RouteDllGlobal *)func_801015B0();
+    if (g->unk0 == 0) {
+        func_80800000_subaddierouteDll();
+    }
+    if (idx < 0) {
+        el = func_80106F30(arg0);
+        if (el) {
+            v = el->unkC >> 20;
+            if (v) {
+                idx = v - 1;
+            }
+        }
+    }
+    cnt = func_800CC5F4(idx);
+    e = (RouteDllGlobal *)func_8001B798(g->unk0);
+    if (e[idx].unk0) {
+        e[idx].unk2++;
+    } else {
+        e[idx].unk0 = func_8001B668(0, func_8080011C_subaddierouteDll(idx, tmp));
+        e[idx].unk2 = 1;
+        base = (s16 *)func_8001B798(e[idx].unk0);
+        for (i = 0; i < cnt; i++) {
+            base[i] = tmp[i];
+            e = (RouteDllGlobal *)func_8001B798(g->unk0);
+            base2 = (s16 *)func_8001B798(e[idx].unk0);
+            func_8080024C_subaddierouteDll((u8 *)base2 + base2[i], idx, i);
+        }
+    }
+}
 
 void subaddierouteDll_entrypoint_2(Actor *arg0)
 {
