@@ -5,8 +5,14 @@
 #include "su/baddieitem.h"
 #include "su/deflect.h"
 #include "ch/boggy/kids.h"
+#include "core2/1EA1DA0.h"
+#include "core2/1EB3750.h"
+#include "gc/dialogcamera.h"
 
 void func_8080093C_chboggygirl(Actor* arg0);
+void func_80800ABC_chboggygirl(Actor* arg0);
+s32 func_80800B5C_chboggygirl(s32 arg0);
+void func_80800708_chboggygirl(Actor* arg0, s32 arg1, s32 arg2);
 
 typedef struct {
     s16 unk0[3];
@@ -44,7 +50,58 @@ void func_8080000C_chboggygirl(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_808000A8_chboggygirl.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_80800508_chboggygirl.s")
+#else
+// NONMATCHING: frame size 56 vs 48 and register choice (switch value in v1 vs v0, bitfield store scheduling); same calls and values
+extern f32 D_80800D48_chboggygirl[];
+extern s32 D_80800D58_chboggygirl[];
+
+s32 func_80800508_chboggygirl(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_80800708_chboggygirl(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        arg0->unk74_30 = flag_getValue(0xB9);
+        return 1;
+    case 0x29:
+        func_80800ABC_chboggygirl(arg0);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_80800D48_chboggygirl, arg0->scale);
+        return 1;
+    case 0xB8:
+        switch (arg2 & 0xFFFF) {
+        case 1:
+            if (flag_getValue(0xB9)) {
+                return func_80800B5C_chboggygirl(0x3CB) ? 0x108E : 0x108C;
+            }
+            return 0x108C;
+        case 2:
+            return func_80800B5C_chboggygirl(0x3CB) ? 0x108E : 0x108C;
+        default:
+            return 1;
+        }
+    case 0x2D:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800D58_chboggygirl);
+        func_800C9C70(1.0f, 0x525, 1.05f, 0x55F0, arg0->position, 200.0f, 3000.0f);
+        return 1;
+    case 0x30:
+        return 3 - func_800DA980(0x8C, 3);
+    case 0x2A:
+        func_80800B28_chboggygirl(arg0);
+        return 1;
+    case 0x2B:
+    case 0x2C:
+    case 0x2F:
+    default:
+        return 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_80800708_chboggygirl.s")
 
