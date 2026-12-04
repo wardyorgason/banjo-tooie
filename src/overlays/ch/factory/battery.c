@@ -7,7 +7,15 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EA1DA0.h"
+#include "core2/1EA4CD0.h"
 #include "su/baddiedialog.h"
+#include "su/baddietaxi.h"
+#include "su/baddieskeleton.h"
+#include "core2/1EB5980.h"
+#include "core2/1EE27C0.h"
+#include "su/baddieDll.h"
+#include "su/baddierouteDll.h"
+#include "ch/doormake.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x50];
@@ -23,6 +31,26 @@ extern s32 func_8010CA74(f32*, u32);
 extern s32 _subaddietaxi_entrypoint_16();
 extern s32 _gccubesearch_entrypoint_12(f32*, s32);
 
+void func_80800050_chfactorybattery(Actor*, s32);
+void func_80800760_chfactorybattery(Actor*);
+s32 func_808001F8_chfactorybattery(Actor*);
+void func_8080150C_chfactorybattery(Actor*);
+void func_8080130C_chfactorybattery(Actor*, s32);
+void func_80102FDC(Actor*, f32);
+void func_800C8CB8(s32, f32[3]);
+void func_800C8E84(s32, u32[3]);
+void func_800C8FE0(s32, s32);
+s32 func_800F3214(s32*, s32*, s32*, f32);
+s32 func_8080000C_chfactorybattery(Actor*);
+void func_808006E4_chfactorybattery(Actor*);
+s32 func_80800558_chfactorybattery(Actor*);
+void func_8010A3E8(Actor*, f32);
+void _chdoormake_entrypoint_1(Actor*, f32, s32, s32);
+void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
+extern s32 _chfactorybattery_entrypoint_0;
+extern Vec3f D_80801B3C_chfactorybattery;
+extern Vec3f D_80801B48_chfactorybattery;
+extern Vec3f D_80801B54_chfactorybattery;
 s32 func_80800678_chfactorybattery(Actor*);
 s32 func_80800480_chfactorybattery(void);
 s32 func_808004E8_chfactorybattery(void);
@@ -52,7 +80,42 @@ s32 func_8080000C_chfactorybattery(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800050_chfactorybattery.s")
+#else
+// NONMATCHING: register numbers only (t7/t5/t0 vs t7/t4/t9 for the andi $s1,0x1FF temps, t2..t4 vs t1..t2 for the case-1 byte update); same instructions, order, frame
+void func_80800050_chfactorybattery(Actor* arg0, s32 arg1)
+{
+    f32 sp24[3];
+
+    switch (func_800CB3E0(arg1)) {
+    case 1:
+        arg0->unk6C_0 = arg1;
+        func_80102FDC(arg0, 0.45f);
+        func_8080130C_chfactorybattery(arg0, 6);
+        *(u8*)((u8*)arg0 + 0x64) |= 1;
+        break;
+    case 3:
+        arg0->unk6C_0 = arg1;
+        func_80102FDC(arg0, 0.45f);
+        _subaddietaxi_entrypoint_10(arg0, arg1, 4);
+        break;
+    case 4:
+        arg0->rotation[1] = func_80800580_chfactorybattery(sp24);
+        arg0->unk6C_0 = arg1;
+        func_80102FDC(arg0, 0.45f);
+        _subaddietaxi_entrypoint_0(arg0, arg1, sp24, 3);
+        break;
+    case 6:
+        break;
+    }
+    if (arg0 != NULL) {
+        if (arg0->unk6C_21 == 0) {
+            arg0->unk6C_0 = arg1;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080019C_chfactorybattery.s")
@@ -187,7 +250,37 @@ void func_808006E4_chfactorybattery(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800760_chfactorybattery.s")
+void func_80800760_chfactorybattery(Actor* arg0)
+{
+    Vec3f sp5C;
+    Vec3f sp50;
+    Vec3f sp44;
+    Vec3f sp38;
+    Vec3f sp2C;
+
+    if (!_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp5C.f)) {
+        return;
+    }
+    if (!((BatteryLocal*)arg0)->unk50) {
+        return;
+    }
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 1
+        || ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 9) {
+        sp50 = D_80801B3C_chfactorybattery;
+        func_800C8CB8(((BatteryLocal*)arg0)->unk50, sp5C.f);
+        func_800C8E84(((BatteryLocal*)arg0)->unk50, (u32*)sp50.f);
+        func_800C8FE0(((BatteryLocal*)arg0)->unk50, 1);
+    } else if (arg0->unk79_4) {
+        sp38 = D_80801B48_chfactorybattery;
+        sp2C = D_80801B54_chfactorybattery;
+        func_800F3214(sp44.f, sp38.f, sp2C.f, rand_fBounded(0.7f, 1.0f));
+        func_800C8CB8(((BatteryLocal*)arg0)->unk50, sp5C.f);
+        func_800C8E84(((BatteryLocal*)arg0)->unk50, (u32*)sp44.f);
+        func_800C8FE0(((BatteryLocal*)arg0)->unk50, 1);
+    } else {
+        func_800C8FE0(((BatteryLocal*)arg0)->unk50, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808008C8_chfactorybattery.s")
 
@@ -213,7 +306,45 @@ ActorData* chfactorybattery_entrypoint_1()
 {
     return &D_80801BA8_chfactorybattery;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080150C_chfactorybattery.s")
+#else
+// NONMATCHING: f32 local sits at sp+0x2C not sp+0x28 (same 0x30 frame) plus register numbers in the trailing flag block; same calls/constants/order
+void func_8080150C_chfactorybattery(Actor* arg0)
+{
+    f32 f;
+
+    switch (map_getCurrent()) {
+    case 0x101:
+        func_80103140(arg0, 0x87F, 0);
+        _chdoormake_entrypoint_1(arg0, -90.0f, 0x4C, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 6, 0x10);
+        break;
+    case 0x106:
+        f = func_80103EF4(arg0);
+        _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, f * 0.75f, 0x44, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 3, 0x10);
+        break;
+    case 0x109:
+        f = func_80103EF4(arg0);
+        _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, f * 0.75f, 0x44, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 1, 0x10);
+        break;
+    case 0x10B:
+        f = func_80103EF4(arg0);
+        _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, f * 0.75f, 0x44, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 1, 0x10);
+        break;
+    }
+    _chdoormake_entrypoint_8(arg0, 4);
+    _chdoormake_entrypoint_5(arg0, 3.0f);
+    _chdoormake_entrypoint_6(arg0, 1.0f);
+    if (flag_getValue(func_80800480_chfactorybattery())) {
+        *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+        arg0->unk74_29 = arg0->unk74_30;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80801728_chfactorybattery.s")
