@@ -165,7 +165,60 @@ s32 func_808003B0_chstinger(Actor *arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800420_chstinger.s")
+#else
+// NONMATCHING: stack layout shifted 4 bytes (frame 0x50 vs 0x48), sp3C!=0 tested directly (orig via sltu), scheduling
+void func_80800420_chstinger(Actor *arg0) {
+    u8 *mem;
+    f32 sp44;
+    f32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    f32 *sp24;
+    f32 *sp20;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp44 = *(f32 *)(mem + 0x14);
+    sp40 = time_getDelta();
+    sp20 = (f32 *)(mem + 0x18);
+    sp24 = arg0->position;
+    switch (arg0->unk70_10) {
+    case 2:
+        if (*(u8 *)(mem + 0x28) != 0) {
+            *(u8 *)(mem + 0x28) = 0;
+            sp38 = 0;
+        } else {
+            _sumissilehome_entrypoint_6(arg0, mem);
+            sp38 = func_8010B990(arg0, 0x100004);
+        }
+        if (sp38 == 0x20) {
+            func_8010AA78(arg0->position);
+        }
+        func_80800218_chstinger(arg0);
+        arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + sp40 * 1200.0f);
+        func_80103014(arg0);
+        actor_enableCollision(arg0);
+        func_800CB840(4, (s32)arg0);
+        sp3C = func_800CD820(arg0->unk0, sp20, sp24, 80.0f);
+        func_800CB870();
+        actor_disableCollision(arg0);
+        if (sp38 == 0x20 || sp3C != 0 || 5000.0f < *(f32 *)(mem + 0x24)) {
+            func_8080015C_chstinger(arg0, 3);
+        }
+        if (func_808003B0_chstinger(arg0)) {
+            func_8080015C_chstinger(arg0, 3);
+        }
+        break;
+    case 3:
+        actor_mark_delete(arg0);
+        break;
+    }
+    *(f32 *)(mem + 0x14) = sp44 + sp40;
+    *(f32 *)(mem + 0x24) += ml_vec3f_distance(sp24, sp20);
+    ml_vec3f_copy(sp20, sp24);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/chstinger_entrypoint_0.s")
