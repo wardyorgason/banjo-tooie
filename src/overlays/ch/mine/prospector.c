@@ -73,6 +73,14 @@ extern u8 D_8080111A_chmineprospector;
 void _glcutDll_entrypoint_6(u32, u32);
 void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
 void func_80800970_chmineprospector(Actor *arg0);
+void func_8080068C_chmineprospector(Actor *arg0);
+s32 func_80102320(Actor *, f32, f32);
+s32 func_80800540_chmineprospector(Actor *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_808005F0_chmineprospector(Actor *arg0);
+void func_80800638_chmineprospector(Actor *arg0);
+extern s32 D_80801104_chmineprospector[];
+void _chbadshad_entrypoint_1(Actor *, f32 *, f32);
+void func_8008FB10(f32 *, f32, f32, f32);
 void func_808008A4_chmineprospector(Actor *arg0);
 void func_808006EC_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
 void func_8080084C_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
@@ -110,7 +118,81 @@ ActorData* chmineprospector_entrypoint_2()
 {
     return &D_808010BC_chmineprospector;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800024_chmineprospector.s")
+#else
+// NONMATCHING: stack slots/frame size (72 vs 64), delay-slot scheduling, jump table label
+void func_80800024_chmineprospector(Actor *arg0)
+{
+    f32 *sp28;
+    f32 sp34[3];
+
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    sp28 = VEC28(arg0);
+    ml_vec3f_copy(sp34, sp28);
+    sp34[1] = arg0->position[1];
+    func_8008FB10(sp34, 200.0f, -20.0f, ((s32)arg0->unk70_10 < 5) ? 120.0f : 80.0f);
+    if (arg0->unk7C_12)
+    {
+        _chbadshad_entrypoint_1(arg0, sp34, arg0->scale);
+    }
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        func_808005F0_chmineprospector(arg0);
+        if (flag_getValue(0x5C))
+        {
+            func_80800540_chmineprospector(arg0, (s32)D_80800F58_chmineprospector, 7, 2);
+        }
+        else
+        {
+            func_80800540_chmineprospector(arg0, (s32)D_80800F20_chmineprospector, 7, 2);
+        }
+        break;
+    case 2:
+        if (func_80101DDC(arg0))
+        {
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 3:
+        if (func_80102320(arg0, 0.38f, 0.8f) == 0)
+        {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+        func_80800638_chmineprospector(arg0);
+        break;
+    case 4:
+        if (func_80101DDC(arg0))
+        {
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 5:
+        if (func_80101DDC(arg0))
+        {
+            func_808009B0_chmineprospector(arg0, 3, 1);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xF90, 0xE, sp28, 0x3F);
+            func_80102424(arg0, 7);
+        }
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801104_chmineprospector, 0.8f);
+        break;
+    case 6:
+        func_8080068C_chmineprospector(arg0);
+        func_80800540_chmineprospector(arg0, (s32)D_80800F90_chmineprospector, 4, 7);
+        break;
+    case 7:
+        func_8080068C_chmineprospector(arg0);
+        break;
+    case 8:
+        func_8080068C_chmineprospector(arg0);
+        break;
+    default:
+        break;
+    }
+}
+#endif
 
 void func_8080029C_chmineprospector(Actor *arg0)
 {
