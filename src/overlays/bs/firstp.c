@@ -1118,7 +1118,58 @@ u8* func_808027A8_bsfirstp(s32 arg0)
     return &D_8080AC24_bsfirstp[arg0 * 16 - 0x10];
 }
 
+typedef struct {
+    u16 w[7];
+} FpRow14;
+
+extern u8 D_8080ADA0_bsfirstp[];
+extern u8 D_8080AD4C_bsfirstp[];
+extern u8 D_8080ACF8_bsfirstp[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_3.s")
+#else
+// NONMATCHING: nibble extracts use lbu+andi/sra where the original has lhu+srl (same values)
+s32 bsfirstp_entrypoint_3(s32 arg0, s32 arg1, s32 arg2)
+{
+    FpRow14 row;
+    s32 sel;
+    s32 idx;
+    s32 ret;
+
+    if (arg1 == 0) {
+        return 0;
+    }
+    switch (arg0) {
+        case 0x165:
+            row = *(FpRow14 *)(D_8080AD4C_bsfirstp + arg1 * 14 - 14);
+            break;
+        case 0x164:
+            row = *(FpRow14 *)(D_8080ADA0_bsfirstp + arg1 * 14 - 14);
+            break;
+        case 0x166:
+            row = *(FpRow14 *)(D_8080ACF8_bsfirstp + arg1 * 14 - 14);
+            break;
+    }
+    sel = arg2 & 3;
+    idx = arg2 >> 2;
+    switch (sel) {
+        case 0:
+            ret = row.w[idx] >> 12;
+            break;
+        case 1:
+            ret = ((u8 *)row.w)[idx * 2] & 0xF;
+            break;
+        case 2:
+            ret = (u32)((u8 *)row.w)[idx * 2 + 1] >> 4;
+            break;
+        case 3:
+            ret = row.w[idx] & 0xF;
+            break;
+    }
+    return ret;
+}
+#endif
 
 typedef struct {
     u8 a;
