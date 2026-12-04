@@ -117,7 +117,57 @@ void func_808002C8_chtiptup(Actor* arg0)
     *(u8*)((u8*)arg0 + 0x28) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x28));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808002F4_chtiptup.s")
+#else
+// NONMATCHING: case-body block order and register numbers differ only
+s32 func_808002F4_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v;
+    s32 t;
+
+    switch (arg1) {
+    case 0xB:
+        if (arg2 == 4) {
+            func_808007CC_chtiptup(arg0);
+            func_800FFA88(arg0->unk3C);
+            actor_mark_delete(arg0);
+            return 4;
+        }
+        return 3;
+    case 0x29:
+    case 0x2A:
+        return 1;
+    case 0x2E:
+        func_80800578_chtiptup(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80800534_chtiptup(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3((f32*)&D_80801398_chtiptup, arg0->scale);
+        return 1;
+    case 0x57:
+        return func_80800774_chtiptup(arg0, arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 16);
+    case 0x95:
+        *(u8*)((u8*)arg0 + 0x28) = 0;
+        return 1;
+    case 0xB8:
+        v = arg2 & 0xFFFF;
+        t = flag_getValue(0xBD);
+        switch (v) {
+        case 1:
+            return t ? 0xFF8 : 0xFF7;
+        case 2:
+            return t ? 0xFF8 : 0x104F;
+        case 3:
+            return t ? 0xFF8 : 0xFF7;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808004C4_chtiptup.s")
 
