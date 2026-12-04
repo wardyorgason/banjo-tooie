@@ -1,6 +1,21 @@
 #include "common.h"
 #include "core2/1E93440.h"
 
+extern f32 ml_normalizeAngle_f(f32);
+extern u32 character_getActiveIndex(void);
+extern f32 time_getDelta(void);
+extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+extern void func_80102BF8(Actor*, f32, f32, f32);
+extern void func_8010D09C(s32, f32*, f32);
+extern s32 _subaddierouteDll_entrypoint_4(Actor*);
+extern void _subaddierouteDll_entrypoint_7(Actor*, void*, f32, f32, f32, s32);
+extern f32 func_80102D78(Actor*, f32*);
+extern f32 func_800F1FF0(f32, f32, f32, f32, f32);
+extern f32 func_800F1DCC(f32, f32);
+extern f32 func_80101F24(Actor*);
+extern f32 func_800F3780(f32, s32[], s32);
+extern s32 D_808011FC_chonearmbandit[];
+
 extern ActorData D_808012BC_chonearmbandit;
 ActorData* chonearmbandit_entrypoint_0()
 {
@@ -114,7 +129,38 @@ void func_808006F8_chonearmbandit(Actor* arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800740_chonearmbandit.s")
+#else
+// NONMATCHING: frame is 8 bytes smaller (sp44 at sp+0x3C not sp+0x44) and mul.s operands swapped
+void func_80800740_chonearmbandit(Actor* arg0, f32 arg1) {
+    f32 sp44[3];
+    f32 dt;
+    f32 f;
+    s32 state;
+
+    if ((s32)arg0->unk64_29) {
+        _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+        func_80102BF8(arg0, 0.2f, 6.0f, 220.0f);
+        return;
+    }
+    dt = time_getDelta();
+    func_8010D09C(character_getActiveIndex(), sp44, 0.8f);
+    state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    if (state == 2 || state == 3 || state == 6) {
+        if (_subaddierouteDll_entrypoint_4(arg0)) {
+            arg0->unk54 = ml_normalizeAngle_f(func_80102D78(arg0, sp44) + arg1);
+            _subaddierouteDll_entrypoint_7(arg0, actor_getAdditionalMem(arg0, 1), arg0->rotation[1], arg0->unk54, 200.0f, 0x4000);
+        }
+    } else {
+        arg0->unk54 = ml_normalizeAngle_f(func_80102D78(arg0, sp44) + arg1);
+    }
+    func_800F1DCC(func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.15f, dt * 4.0f, dt * 120.0f), arg0->rotation[1]);
+    f = func_80101F24(arg0);
+    arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1]
+        + f * func_800F3780(f, D_808011FC_chonearmbandit, 3));
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_808008E0_chonearmbandit.s")
