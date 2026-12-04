@@ -142,7 +142,28 @@ void func_801101C0(void) {
 #endif
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110280.s")
+#else
+// NONMATCHING: original loop is unrolled 4x with a peeled first iteration (counter 1..25); mine is a rolled 24-iteration loop over the same elements
+void func_80110280(CamState *self) {
+    u32 *out;
+    s16 *sizes;
+    s32 off;
+    s32 i;
+    s32 t;
+
+    out = (u32 *)self;
+    sizes = D_80137340;
+    out[0] = (u32)self + 0x98;
+    off = 0x98;
+    for (i = 0; i < 24; i++) {
+        t = sizes[i] % 4;
+        off += sizes[i] + (t ? 4 - t : 0);
+        out[i + 1] = (u32)self + off;
+    }
+}
+#endif
 
 CamState *func_80110424(s32 arg0, s32 arg1) {
     s32 size;
