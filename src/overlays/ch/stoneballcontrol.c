@@ -34,6 +34,13 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+void func_800F4F98(s32 arg0, s32 arg1);
+void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
+void func_800B4470(f32 *, f32 *, s32 *, s32, f32, f32, s32, s32, s32);
+void func_80101FDC(Actor *, u32);
+void func_808024F8_chstoneballcontrol(Actor *);
+void func_80802588_chstoneballcontrol(Actor *, s32);
+extern s32 D_8080511C_chstoneballcontrol[];
 extern f32 D_80805258_chstoneballcontrol[];
 extern s32 D_808052A0_chstoneballcontrol[];
 typedef struct {
@@ -549,7 +556,58 @@ ActorData* chstoneballcontrol_entrypoint_0()
 {
     return &D_808050D4_chstoneballcontrol;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801944_chstoneballcontrol.s")
+#else
+// NONMATCHING: beql operand order (t7,t6 vs t6,t7) only
+void func_80801944_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    u32 state;
+    Actor *a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    if (state == 2) {
+        if (arg1 != (s32)state) {
+            if (arg0->unk3C != 0) {
+                a = func_80106790(arg0->unk3C);
+                if (_sukickball_entrypoint_6(a, mem[0x20]) != 0) {
+                    func_800F4F98(mem[0x20], arg0->unk0);
+                }
+                a = func_80106790(arg0->unk3C);
+                _sukickball_entrypoint_11(a, mem[0x20]);
+                state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+            }
+        }
+    }
+    if (state == 3) {
+        if (arg1 == 2) {
+            if (arg0->unk0->unk24_22 == 0x253) {
+                *(f32 *)(mem + 0x14) = 20.0f;
+                *(f32 *)(mem + 0x18) = 2.0f;
+                _subaddiefade_entrypoint_3(arg0);
+                func_808024F8_chstoneballcontrol(arg0);
+                arg1 = 4;
+            }
+        }
+    }
+    func_80101FDC(arg0, arg1);
+    if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 6) {
+        func_808024F8_chstoneballcontrol(arg0);
+        _subaddiefade_entrypoint_3(arg0);
+        func_800B4470((f32 *)((u8 *)arg0 + 4), NULL, D_8080511C_chstoneballcontrol, 1, 0.75f, 0.0f, 0x7D, 0xFA, 0);
+        switch (arg0->unk0->unk24_22) {
+            case 0x267:
+                func_80802588_chstoneballcontrol(arg0, 1);
+                break;
+            case 0x254:
+                func_80802588_chstoneballcontrol(arg0, 2);
+                break;
+        }
+    }
+}
+#endif
 
 typedef struct {
     /* 0x00 */ f32 unk0;
@@ -793,8 +851,6 @@ void func_80802EA0_chstoneballcontrol(Actor *arg0, Actor *arg1)
     }
 }
 
-void func_800F4F98(s32 arg0, s32 arg1);
-void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
 
 void func_80802F14_chstoneballcontrol(Actor *arg0)
 {
