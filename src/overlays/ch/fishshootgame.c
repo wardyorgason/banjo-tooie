@@ -23,7 +23,7 @@ void _gcdialogcamera_entrypoint_3(f32 *, f32);
 f32 _dbskeleton_entrypoint_1(void *);
 f32 func_800BED50(f32 *);
 void _fxsplash_entrypoint_0(s32, s32);
-void func_8080076C_chfishshootgame(Actor *, s16, s16);
+void func_8080076C_chfishshootgame(Actor *, s32, s32);
 
 extern s32 D_808018B0_chfishshootgame[];
 extern s32 D_80801908_chfishshootgame[];
@@ -289,7 +289,84 @@ void func_808003B0_chfishshootgame(Actor *arg0, void *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_8080076C_chfishshootgame.s")
+#else
+// NONMATCHING: register allocation / scheduling of the local c (original forwards it in a1 and skips one dead store); .rodata labels
+void func_8080076C_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 c;
+    s32 b;
+    s32 a;
+    void *mem;
+
+    a = 0xE;
+    b = 0;
+    c = 0;
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xFEC:
+        b = 0x105E;
+        a = 0x4E;
+        break;
+    case 0x105E:
+        flag_setValueTrue(0x449);
+    case 0xFED:
+        if (arg2 == 1) {
+            b = 0x1025;
+        } else {
+            b = 0x1026;
+        }
+        break;
+    case 0xFEE:
+        func_80800320_chfishshootgame(arg0);
+        break;
+    case 0xFEF:
+        _susubgame_entrypoint_5(arg0, (s32)mem + 0xB0, 5, 1, 0);
+        b = 0x105F;
+        a = 0x4E;
+        break;
+    case 0x105F:
+        if (arg2 == 1) {
+            b = 0x1025;
+        } else {
+            b = 0x1026;
+        }
+        a = 0xE;
+        break;
+    case 0xFF0:
+        c = 9;
+        break;
+    case 0x1023:
+        c = 4;
+        break;
+    case 0x1024:
+        c = 0xB;
+        break;
+    case 0x1025:
+        if (_susubgame_entrypoint_2(arg0, (u8 *)mem + 0xB0)) {
+            _susubgame_entrypoint_4(arg0, (u8 *)mem + 0xB0);
+        }
+        c = 3;
+        break;
+    case 0x1026:
+        if (_susubgame_entrypoint_2(arg0, (u8 *)mem + 0xB0)) {
+            _susubgame_entrypoint_4(arg0, (u8 *)mem + 0xB0);
+        }
+        c = 1;
+        break;
+    case 0x1060:
+        c = 1;
+        break;
+    }
+    if (c != 0) {
+        func_808003B0_chfishshootgame(arg0, (void *)c);
+    }
+    if (b != 0) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, b, a, arg0->position, 0x63);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_808009C0_chfishshootgame.s")
