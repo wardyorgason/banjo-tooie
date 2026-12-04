@@ -85,7 +85,42 @@ void func_80114EEC(Unk80124A50* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEE770/func_80114FA4.s")
+#else
+// NONMATCHING: the three float literals relocate against .rodata instead of the late_rodata labels
+// D_80126600/D_80126604/D_80126608 (earlier float users in this file are still pragmas); the index*5
+// comes out as multu instead of sll+addu; frame 0x40 vs 0x48 with the array at sp+0x34 vs sp+0x30;
+// and register choice (v0 where the original has v1 for the loop counter).
+void func_80114FA4(s32 arg0, Unk80124A50* arg1)
+{
+    s32 sp30[3];
+    s32 i;
+    f32 ratio;
+    f32 scale;
+    u32 t;
+
+    if (arg1->unkC != 0 && arg1->unkE != 0)
+    {
+        if (arg1->unk8 > 3000.0f)
+        {
+            ratio = 1.0f;
+        }
+        else
+        {
+            ratio = arg1->unk8 * 0.00033333333f;
+        }
+        scale = ratio * 0.4f;
+        for (i = 0; i < 3; i++)
+        {
+            t = D_80124A50[arg1->unk4 * 5 + i + 1];
+            sp30[i] = (s32)((f32)t + (f32)(s32)-t * scale);
+        }
+        t = D_80124A50[arg1->unk4 * 5 + 4];
+        func_800B99CC(arg0, (s32)((f32)t * ratio + (f32)t), (f32*)sp30);
+    }
+}
+#endif
 
 u8 func_801150F0(Unk80124A50* arg0)
 {
