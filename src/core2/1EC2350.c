@@ -61,6 +61,8 @@ extern s16 D_80131CE0;
 extern Struct1EC2350_12 D_80131CF6[];
 extern s32 D_80123524;
 extern u16 D_80132560[];
+extern s32 D_80132558;
+extern s32 D_8013255C;
 extern s32 D_80123510;
 extern u8 D_80132650[];
 extern s32 D_80123514[];
@@ -325,7 +327,26 @@ void func_800E9438(s32 arg0) {
     heap_free(buf);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E94E4.s")
+#else
+// NONMATCHING: end pointer spelled D_8012D690+0x9E instead of symbol D_8012D72E; fill loop unrolled 4x (4 sb) vs 8x; store scheduling
+void func_800E94E4(void) {
+    s32 i;
+
+    for (i = 0; i < 79; i++) {
+        D_8012D690.unk0[i] = 0;
+        D_8012D690.unk50[i] = 0;
+        D_8012D690.unk190[i] = -1;
+        D_8012D690.unk230[i] = -1;
+    }
+    D_80132558 = 0;
+    D_8013255C = 0;
+    for (i = 0; i < 0x758; i++) {
+        D_80132650[i] = 0xFF;
+    }
+}
+#endif
 
 void func_800E9574(void) {
     func_800E94E4();
