@@ -23,6 +23,10 @@ s32 func_8080078C_chlagoonufoint(void);
 void func_80800E80_chlagoonufoint(Actor*, s32);
 void func_808012A4_chlagoonufoint(Actor*);
 void func_800FC63C(u32, u32);
+Actor* func_80106790(Unk80132ED0*);
+void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
+void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void func_808004D8_chlagoonufoint(Actor*, s32);
 
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
@@ -152,7 +156,31 @@ ActorData* chlagoonufoint_entrypoint_4()
 {
     return &D_80801B68_chlagoonufoint;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800E80_chlagoonufoint.s")
+#else
+// NONMATCHING: register choice only (t1 vs t4), and the two float constants come from .rodata at 0x3C/0x40 instead of the R_8080191C/R_80801920 slots (earlier float functions in this file are still pragmas)
+void func_80800E80_chlagoonufoint(Actor* arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 2:
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 3;
+        break;
+    case 3:
+        func_808004D8_chlagoonufoint(arg0->unk3C, arg0->unk0);
+        *(f32*)((u8*)arg0 + 0x2C) = 0.3333333433f;
+        break;
+    case 4:
+        *(f32*)((u8*)arg0 + 0x24) = 1.0f;
+        break;
+    case 5:
+        arg0->unk79_4 = 0;
+        *(f32*)((u8*)arg0 + 0x2C) = -0.3333333433f;
+        break;
+    }
+    *(u8*)((u8*)arg0 + 0x72) = (arg1 << 2) | (*(u8*)((u8*)arg0 + 0x72) & 0xFF03);
+}
+#endif
 
 void func_80800F48_chlagoonufoint(Actor* arg0)
 {
