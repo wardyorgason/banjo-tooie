@@ -69,6 +69,8 @@ extern s32 rand_percentChance(f32);
 extern f32 time_getDelta(void);
 extern s32 timer_reachedZero(f32*);
 extern u32 D_80801274_chvolcanobits;
+extern void func_80800D6C_chvolcanobits(Actor*);
+extern void func_80801040_chvolcanobits(Actor*);
 
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
@@ -254,7 +256,41 @@ void func_80800AEC_chvolcanobits(Actor* arg0)
     ml_vec3f_copy(actor_getAdditionalMem(arg0, 0), arg0->position);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800B20_chvolcanobits.s")
+void func_80800B20_chvolcanobits(Actor* arg0)
+{
+    u8* p;
+    s32 flag;
+    Actor* a;
+
+    p = func_8080108C_chvolcanobits((s32*)arg0);
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+    case 3:
+        if (--arg0->unk79_4 == 0) {
+            func_80103110(arg0, 0);
+        }
+        break;
+    case 2:
+        flag = timer_reachedZero(&arg0->unk58);
+        func_800EFE50(arg0->position, (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x18),
+                      func_800F12D4(arg0->unk58, 0.0f, *(f32*)p, 1.0f, 0.0f));
+        if (arg0->unk3C != NULL) {
+            a = func_80106790(arg0->unk3C);
+            a->position[1] = arg0->position[1] + arg0->unk54;
+        }
+        if (flag) {
+            flag_setValueTrue(*(s16*)(p + 6));
+            arg0->unk79_4 = 2;
+            func_80101FDC(arg0, 3);
+            func_800C2FDC(arg0->unk5F);
+            arg0->unk5F = 0;
+        } else {
+            func_80800D6C_chvolcanobits(arg0);
+        }
+        break;
+    }
+    func_80801040_chvolcanobits(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800C5C_chvolcanobits.s")
 
