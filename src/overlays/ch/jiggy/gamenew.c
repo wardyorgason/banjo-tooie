@@ -283,7 +283,40 @@ void func_808024C8_chjiggygamenew(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802858_chjiggygamenew.s")
 
+extern Actor* func_80108474(u32, f32*, s32);
+extern Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern void func_800EC828(void);
+extern f32 D_80803DCC_chjiggygamenew[];
+extern f32 D_80803DD8_chjiggygamenew[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/chjiggygamenew_entrypoint_1.s")
+#else
+// NONMATCHING: second actor spilled at sp+0x20 instead of sp+0x1C
+void chjiggygamenew_entrypoint_1(void)
+{
+    Actor *first;
+    Actor *second;
+    Actor *third;
+
+    D_80803DCC_chjiggygamenew[2] = 0.0f;
+    D_80803DCC_chjiggygamenew[1] = D_80803DCC_chjiggygamenew[2];
+    D_80803DCC_chjiggygamenew[0] = D_80803DCC_chjiggygamenew[2];
+    first = func_80108474(0x1DF, D_80803DCC_chjiggygamenew, 0);
+    second = func_80108528(0x1E2, D_80803DD8_chjiggygamenew, 0, &first);
+    first->unk3C = second->unk0;
+    second->unk3C = first->unk0;
+    third = func_80108528(0x1DE, first->position, 0, &first);
+    first->actorData[7] = (u32)third->unk0;
+    third->unk3C = first->unk0;
+    first->unk0->unk12_1 = 1;
+    second->unk0->unk12_1 = 1;
+    third->unk0->unk12_1 = 1;
+    func_800EC828();
+    func_800EC828();
+    func_800EC828();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/chjiggygamenew_entrypoint_2.s")
 
