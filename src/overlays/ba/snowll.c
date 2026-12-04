@@ -336,15 +336,15 @@ void basnowball_entrypoint_10(PlayerState* arg0)
 }
 #endif
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808007CC_basnowball.s")
-#else
-// NONMATCHING: sp98 (angle dist) kept in  vs spilled to stack in original, stack slots, constant-load order for rand_fBounded args, rodata vs R_ label
 f32 yaw_get(PlayerState*);
 f32 rand_fBounded(f32, f32);
 f32 ml_normalizeAngle_f(f32);
 void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808007CC_basnowball.s")
+#else
+// NONMATCHING: sp98 (angle dist) kept in  vs spilled to stack in original, stack slots, constant-load order for rand_fBounded args, rodata vs R_ label
 void func_808007CC_basnowball(PlayerState* arg0)
 {
     f32 sp7C[3];
@@ -372,7 +372,34 @@ void func_808007CC_basnowball(PlayerState* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_8080099C_basnowball.s")
+#else
+// NONMATCHING: stack slot offsets of sp3C/sp4C only, rodata vs R_ label
+extern s32 D_8080110C_basnowball[];
+void func_800BA730(s32, s16, s16, s16, s32);
+void func_800BA930(s32, s16, s16, s16, s32, s32, s32);
+
+void func_8080099C_basnowball(PlayerState* arg0)
+{
+    f32 sp3C[3];
+    f32 sp48;
+    f32 sp4C;
+    f32 a;
+    s32 s0;
+
+    s0 = func_800B5BE4(7);
+    player_getCoords(arg0, sp3C);
+    a = SBF->unk1C * 30.0f + 5.0f;
+    sp48 = SBF->unk1C * 100.0f + 200.0f;
+    sp4C = SBF->unk1C * 0.5f + 0.6f;
+    func_800BA730(s0, a, a + 10.0f, 0x41, 0x3C);
+    func_800BA930(s0, -10, sp48, -10, 10, sp48 + 50.0f, 10);
+    func_800BA7FC(s0, sp4C, sp4C);
+    func_800BA77C(s0, 0, 0, rand_fBounded(0.0f, 359.0f));
+    func_800BABB8(s0, sp3C, 0, 1.0f, D_8080110C_basnowball);
+}
+#endif
 
 void basnowball_entrypoint_11(s32 arg0)
 {
