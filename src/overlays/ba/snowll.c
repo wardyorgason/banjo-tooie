@@ -128,7 +128,77 @@ void func_80800150_basnowball(PlayerState* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808001B8_basnowball.s")
+#else
+// NONMATCHING: 1.0f arg to _bawobble_entrypoint_5 loaded by lui a1 instead of mtc1 f12/mfc1 a1 (hoisted fp reg), scheduling of 1.2f/0.8f loads, rodata vs R_ label
+typedef struct ba_snowball_full_s {
+    f32 unk0;
+    f32 unk4;
+    u8 pad8[0x10];
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    u8 unk28;
+} BaSnowballFull;
+
+void _bawobble_entrypoint_1(PlayerState*);
+void _bawobble_entrypoint_4(PlayerState*, f32, f32);
+void _bawobble_entrypoint_5(PlayerState*, f32, s32);
+void _bawobble_entrypoint_6(PlayerState*);
+void _bawobble_entrypoint_7(PlayerState*);
+void func_8009DB04(PlayerState*, s32, f32, s32);
+void func_8009E55C(PlayerState*, s32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_808000C0_basnowball(PlayerState*);
+void func_80800110_basnowball(PlayerState*);
+
+#define SBF ((BaSnowballFull*)((BaSnowballPlayer*)arg0)->unk110)
+
+void func_808001B8_basnowball(PlayerState* arg0, s32 arg1)
+{
+    f32 sp2C;
+    f32 one;
+
+    one = 1.0f;
+    switch (SBF->unk28) {
+    case 0:
+        SBF->unk24 = func_80800084_basnowball(player_getCurrentHealth(arg0));
+        break;
+    case 2:
+        _bawobble_entrypoint_7(arg0);
+        func_8009E55C(arg0, 0, SBF->unk1C * 50.0f);
+        SBF->unk0 = 0.0f;
+        SBF->unk4 = 7.5f;
+        break;
+    }
+    SBF->unk28 = arg1;
+    switch (arg1) {
+    case 1:
+        SBF->unk1C = SBF->unk24;
+        break;
+    case 2:
+        SBF->unk18 = 1.0f;
+        SBF->unk20 = SBF->unk1C;
+        SBF->unk24 = func_80800084_basnowball(player_getCurrentHealth(arg0));
+        _bawobble_entrypoint_1(arg0);
+        _bawobble_entrypoint_4(arg0, 0.2f, 0.2f);
+        sp2C = ml_map_f(SBF->unk24, 1.0f, 3.0f, 0.0f, -0.5f) + 1.2f;
+        if (SBF->unk20 < SBF->unk24) {
+            _bawobble_entrypoint_5(arg0, one, 0x3F99999A);
+            func_8009DB04(arg0, 0x65A, sp2C, 0x36B0);
+        } else {
+            _bawobble_entrypoint_5(arg0, one, 0x3F4CCCCD);
+            func_8009DB04(arg0, 0x65B, sp2C, 0x36B0);
+        }
+        _bawobble_entrypoint_6(arg0);
+        func_808000C0_basnowball(arg0);
+        func_80800110_basnowball(arg0);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_1.s")
 
