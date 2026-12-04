@@ -1941,7 +1941,59 @@ void func_8080483C_bsfirstp(PlayerState* self, s32 arg1)
     *(s32*)((u8*)temp + 0x118) = arg1;
 }
 
+void func_80804488_bsfirstp(PlayerState*, s32, s32, f32*);
+void func_808045FC_bsfirstp(f32*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804848_bsfirstp.s")
+#else
+// NONMATCHING: y lives in $f2 with its spill at sp+0x28 where the original uses $f0 at sp+0x20
+void func_80804848_bsfirstp(PlayerState* self, s32 arg1)
+{
+    u8* temp;
+    f32 y;
+    f32 prev;
+
+    temp = (u8*)self->firstp;
+    func_80804488_bsfirstp(self, 10, 13, (f32*)(temp + 0x11C));
+    func_80804488_bsfirstp(self, 11, 12, (f32*)(temp + 0x124));
+    switch (arg1) {
+    case -1:
+        func_808045FC_bsfirstp((f32*)(temp + 0x12C), 0.0f);
+        func_808045FC_bsfirstp((f32*)(temp + 0x148), 0.0f);
+        func_808045FC_bsfirstp((f32*)(temp + 0x164), 0.0f);
+        func_808045FC_bsfirstp((f32*)(temp + 0x180), 0.0f);
+        break;
+    case 0:
+        if (*(s32*)(temp + 0x118)) {
+            y = 0.0f;
+        } else {
+            y = bastick_getY(self);
+        }
+        if (*(s32*)(temp + 0x118)) {
+            prev = bastick_getY(self);
+        } else {
+            prev = *(f32*)(temp + 0x124);
+        }
+        func_808045FC_bsfirstp((f32*)(temp + 0x12C), *(f32*)(temp + 0x11C));
+        func_808045FC_bsfirstp((f32*)(temp + 0x148), y);
+        func_808045FC_bsfirstp((f32*)(temp + 0x164), bastick_getX(self));
+        func_808045FC_bsfirstp((f32*)(temp + 0x180), prev);
+        break;
+    case 1:
+        if (*(s32*)(temp + 0x118)) {
+            y = 0.0f;
+        } else {
+            y = *(f32*)(temp + 0x124);
+        }
+        func_808045FC_bsfirstp((f32*)(temp + 0x12C), *(f32*)(temp + 0x11C));
+        func_808045FC_bsfirstp((f32*)(temp + 0x148), y);
+        func_808045FC_bsfirstp((f32*)(temp + 0x164), bastick_getX(self));
+        func_808045FC_bsfirstp((f32*)(temp + 0x180), bastick_getY(self));
+        break;
+    }
+}
+#endif
 
 void bsfirstp_entrypoint_18(PlayerState* self, s32 arg1)
 {
