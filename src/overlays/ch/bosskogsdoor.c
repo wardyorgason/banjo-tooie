@@ -19,7 +19,91 @@ void func_80800000_chbosskogsdoor(Actor *arg0)
     ((f32 *)arg0->actorData)[7] = arg0->position[1];
 }
 
+s32 timer_reachedZero_dupe(f32 *);
+s32 timer_reachedValueInc(f32 *, f32);
+f32 func_80103EF4(Actor *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+extern s32 D_808008B0_chbosskogsdoor[];
+extern u32 D_808008E8_chbosskogsdoor[];
+extern s32 D_808008F8_chbosskogsdoor[];
+extern s32 D_80800904_chbosskogsdoor[];
+extern u32 D_8080090C_chbosskogsdoor[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bosskogsdoor/func_80800090_chbosskogsdoor.s")
+#else
+// NONMATCHING: frame size 56 vs 48, final fadd operand order, jtbl/rodata labels
+void func_80800090_chbosskogsdoor(Actor *arg0)
+{
+    f32 *pos;
+    f32 t;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        if (timer_reachedZero_dupe(&((f32 *)arg0->actorData)[5])) {
+            func_80101FDC(arg0, 3);
+            flag_setValueTrue(0x1B8);
+        }
+        break;
+    case 3:
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_8080090C_chbosskogsdoor);
+        ((f32 *)arg0->actorData)[2] += 1200.0f * time_getDelta();
+        if (-220.0f < ((f32 *)arg0->actorData)[2]) {
+            ((f32 *)arg0->actorData)[2] = -220.0f;
+            func_80101FDC(arg0, 4);
+        }
+        func_800BBCB8((f32 *)arg0->actorData, (f32 *)arg0->actorData, 1.0f, 1, D_808008B0_chbosskogsdoor);
+        break;
+    case 4:
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_8080090C_chbosskogsdoor);
+        ((f32 *)arg0->actorData)[1] += 1200.0f * time_getDelta();
+        if (2480.0f < ((f32 *)arg0->actorData)[1]) {
+            ((f32 *)arg0->actorData)[1] = 2480.0f;
+            func_80101FDC(arg0, 5);
+        }
+        func_800BBCB8((f32 *)arg0->actorData, (f32 *)arg0->actorData, 1.0f, 1, D_808008B0_chbosskogsdoor);
+        break;
+    case 5:
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_8080090C_chbosskogsdoor);
+        ((f32 *)arg0->actorData)[2] += 1200.0f * time_getDelta();
+        if (0.0f < ((f32 *)arg0->actorData)[2]) {
+            ((f32 *)arg0->actorData)[2] = 0.0f;
+            func_80101FDC(arg0, 6);
+        }
+        func_800BBCB8((f32 *)arg0->actorData, (f32 *)arg0->actorData, 1.0f, 1, D_808008B0_chbosskogsdoor);
+        break;
+    case 6:
+        pos = arg0->position;
+        _subaddieaudioloop_entrypoint_4(arg0, pos, 1, D_8080090C_chbosskogsdoor);
+        ((f32 *)arg0->actorData)[1] -= 1200.0f * time_getDelta();
+        if (((f32 *)arg0->actorData)[1] < 2204.0f) {
+            func_80101FDC(arg0, 7);
+            _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800904_chbosskogsdoor);
+            _subaddieaudioloop_entrypoint_2(arg0);
+        }
+        func_800BBCB8((f32 *)arg0->actorData, (f32 *)arg0->actorData, 1.0f, 4, D_808008B0_chbosskogsdoor);
+        break;
+    case 7:
+        if (timer_reachedValueInc(&arg0->unk58, arg0->unk74_7 / 10.0f)) {
+            func_80101FDC(arg0, 8);
+            _subaddieaudioloop_entrypoint_2(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808008F8_chbosskogsdoor);
+        } else {
+            _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808008E8_chbosskogsdoor);
+        }
+        break;
+    case 8:
+        break;
+    case 9:
+        func_80103110(arg0, 0);
+        break;
+    }
+    t = func_80103EF4(arg0);
+    arg0->position[1] = ml_map_f(arg0->unk58, 0.0f, arg0->unk74_7 / 10.0f, 0.0f, t) + ((f32 *)arg0->actorData)[7];
+}
+#endif
 
 s32 func_80800458_chbosskogsdoor(Actor *arg0, s32 arg1, s32 arg2)
 {
