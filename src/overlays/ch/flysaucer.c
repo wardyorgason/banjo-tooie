@@ -111,7 +111,52 @@ void func_8080013C_chflysaucer(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808001B4_chflysaucer.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x50, base pointer slot sp+0x50 vs sp+0x48, s-register assignment
+typedef struct {
+    u16 unk0;
+    s16 unk2;
+    f32 unk4;
+} ChFlySaucerSpawn;
+extern ChFlySaucerSpawn D_80804294_chflysaucer[];
+void func_800C4140(u32, f32 *, u32);
+void func_80803AF0_chflysaucer(Actor *, s32, s32, f32);
+
+void func_808001B4_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    ChFlySaucerSpawn *base;
+    ChFlySaucerSpawn *p;
+    s32 n;
+    s32 idx;
+    u8 flags;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    base = NULL;
+    n = func_80800080_chflysaucer(arg0, (s32 *)&base);
+    idx = *(s16 *)(mem + 0x2A);
+    if (idx < n) {
+        p = &base[idx];
+        if (p->unk0 < arg1) {
+            do {
+                flags = *(u8 *)((u8 *)&p->unk2 + 1);
+                if (flags & 1) {
+                    func_800C4140((((u32)(p->unk4 * 1023.0f)) << 21) +
+                                  ((p->unk0 & 0x7FF) + (((p->unk2 >> 5) & 0x3FF) << 11)),
+                                  arg0->position, 0x09C404E2);
+                } else {
+                    func_80803AF0_chflysaucer(arg0, *(u8 *)((u8 *)&p->unk2), flags, p->unk4);
+                }
+                idx++;
+                *(s16 *)(mem + 0x2A) = idx;
+                p = &base[idx];
+            } while (idx < n && p->unk0 < arg1);
+        }
+    }
+}
+#endif
 
 void func_80800388_chflysaucer(Actor *arg0, s32 arg1, s32 arg2)
 {
@@ -642,7 +687,7 @@ void func_808038C4_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803AF0_chflysaucer.s")
 #else
 // NONMATCHING: arg0->unk0 spills to sp+0x24 instead of sp+0x20
-void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, f32 arg2, f32 arg3)
+void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, s32 arg2, f32 arg3)
 {
     Unk80132ED0 *unk0;
     f32 sp34[3];
