@@ -21,6 +21,8 @@ extern s32 func_800E15CC(s32, f32, f32);
 extern void func_80018820(s32, f32, f32);
 extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+extern s32 _subaddieskeleton_entrypoint_1(Actor*, s32, f32*);
+void func_80801A44_chdinoboss(Actor*, f32*);
 
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
 Actor* _subaddiefind_entrypoint_2(s32, s32);
@@ -171,7 +173,37 @@ void func_808018D0_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802C98_chdinoboss, 0.1f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801900_chdinoboss.s")
+#else
+// NONMATCHING: commutative addu operand order (v1,t0 vs t0,v1) and temp register numbers only
+void func_80801900_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    Actor* actor;
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp28[2];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk70_10 == 8) {
+        func_80801A44_chdinoboss(arg0, sp30);
+    } else {
+        ml_vec3f_copy(sp30, (f32*)(p + 4 + *(s16*)(p + 0xF4 + *(s32*)(p + 0x120) * 2) * 12));
+    }
+    _subaddieskeleton_entrypoint_1(arg0, 5, sp3C);
+    func_800F18FC(sp3C, sp30, sp28);
+    actor = func_80108528(0x398, sp3C, (s32)sp28[1], &arg0);
+    func_80102FDC(actor, rand_fBounded(2.0f, 4.0f));
+    ml_getdiff_vec3f((f32*)((u8*)actor + 0x28), sp30, sp3C);
+    ml_vec3f_set_length((f32*)((u8*)actor + 0x28), 3500.0f);
+    if (arg0->unk70_10 == 8) {
+        *(u8*)((u8*)actor + 0x65) &= 0xFFEF;
+    } else {
+        *(u8*)((u8*)actor + 0x65) |= 0x10;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801A44_chdinoboss.s")
