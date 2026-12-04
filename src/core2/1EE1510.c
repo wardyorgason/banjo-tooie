@@ -318,7 +318,17 @@ void func_80108B8C(Unk80132ED0* arg0, s32 arg1, s32 arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108BD4.s")
+#else
+// NONMATCHING: argument spilled to 24(sp) and reloaded before the field load; sw ra scheduling; temp numbering
+void func_80108BD4(Actor *arg0, u32 arg1) {
+    Unk80132ED0 *p;
+
+    p = arg0->unk0;
+    _chbaddiesetup_entrypoint_3((void *)func_80108B8C, p, (s32)arg1, ((u32)*(u16 *)((u8 *)p + 0x12)) >> 1);
+}
+#endif
 
 typedef struct {
     u8 pad0[0x20];
