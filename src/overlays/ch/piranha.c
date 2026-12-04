@@ -32,6 +32,10 @@ void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
 s32 func_800DF350(void);
 void *asset_load(s32);
 void func_8080003C_chpiranha(Actor *, s32);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_add(f32 *, f32 *);
+void func_80800CEC_chpiranha(s32, f32 *, f32, f32 *, f32, f32);
+void func_80800EFC_chpiranha(Actor *, f32 *, f32);
 
 void func_80800000_chpiranha(Actor *arg0)
 {
@@ -155,7 +159,35 @@ void func_80800CEC_chpiranha(s32 arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 arg4,
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800DD0_chpiranha.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800EFC_chpiranha.s")
+#else
+// NONMATCHING: extra saved register s1 and pointer kept in a register instead of spilled at 0x28
+void func_80800EFC_chpiranha(Actor *arg0, f32 *arg1, f32 arg2)
+{
+    f32 sp3C[3];
+    s32 state;
+
+    ml_getdiff_vec3f(sp3C, arg0->position, arg1);
+    state = arg0->unk70_10;
+    if (state != 7)
+    {
+        if (arg0->unk0->unk24_22 != 0x2C2)
+        {
+            func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), (state == 5) ? 20.0f : 25.0f, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 30.0f, arg2);
+        }
+        else
+        {
+            func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), (state == 5) ? 20.0f : 25.0f, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 30.0f, arg2);
+        }
+    }
+    else
+    {
+        func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), 5.0f, (f32 *)((u8 *)arg0 + 0x24), 5.0f, 5.0f);
+    }
+    ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080106C_chpiranha.s")
 
