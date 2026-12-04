@@ -266,7 +266,39 @@ void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801250_chpiranha.s")
+f32 ml_vec3f_magnitude(f32 *);
+f32 time_getDelta(void);
+void func_800F18FC(f32 *, f32 *, f32 *);
+
+void func_80801250_chpiranha(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4, f32 *arg5, f32 *arg6)
+{
+    f32 delta;
+    f32 mag;
+    f32 sp3C[3];
+
+    delta = time_getDelta();
+    ml_getdiff_vec3f(arg6, arg0, arg1);
+    mag = ml_vec3f_magnitude(arg6);
+    if (mag < arg4 + arg4) {
+        func_80801210_chpiranha(arg6, mag, 8.0f * arg3);
+    } else {
+        func_80801210_chpiranha(arg6, mag, arg3 + arg3);
+    }
+    arg1[0] += arg2[0] * delta + arg6[0] * delta * delta;
+    arg1[1] += arg2[1] * delta + arg6[1] * delta * delta;
+    arg1[2] += arg2[2] * delta + arg6[2] * delta * delta;
+    arg2[0] += arg6[0] * delta;
+    arg2[1] += arg6[1] * delta;
+    arg2[2] += arg6[2] * delta;
+    mag = ml_vec3f_magnitude(arg2);
+    if (arg3 < mag) {
+        func_80801210_chpiranha(arg2, mag, arg3);
+    }
+    if (arg5 != NULL) {
+        ml_vec3f_clear(sp3C);
+        func_800F18FC(arg2, sp3C, arg5);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801420_chpiranha.s")
@@ -277,7 +309,6 @@ typedef struct {
     PiranhaFish fish[1];
 } PiranhaMem2;
 
-void func_80801250_chpiranha(f32 *, f32 *, f32 *, s32, f32, f32 *, f32 *);
 void func_80800DD0_chpiranha(Actor *, PiranhaFish *);
 
 void func_80801420_chpiranha(Actor *arg0)
@@ -288,7 +319,7 @@ void func_80801420_chpiranha(Actor *arg0)
 
     p = ((PiranhaMem2 *)actor_getAdditionalMem(arg0, 0))->fish;
     for (i = 0; i < arg0->unk6C_0; i++) {
-        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, *(s32*)&p->unk24[2], 150.0f, p->unk24, tmp);
+        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, p->unk24[2], 150.0f, p->unk24, tmp);
         if (func_800EFC7C(p->unk0, p->unk18) < 2500.0f) {
             func_80800DD0_chpiranha(arg0, p);
         }
