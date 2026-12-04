@@ -2004,7 +2004,34 @@ void func_8080405C_chcollballcontrol(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80804420_chcollballcontrol.s")
+#else
+// NONMATCHING: additional-memory pointer spilled to 36(sp) instead of kept in $s1 (frame 40 vs 32), temp renumbering
+void func_80804420_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    unkfunc_800BCE84 *ctrl;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->unk64_31 = 1;
+    arg0->scale = 0.5f;
+    actor_enableCollision(arg0);
+    v = _sukickball_entrypoint_3();
+    mem[0x14] = v;
+    if ((v & 0xFF) == 4) {
+        if (arg0->unk6C_0 < _gcstatusDll_entrypoint_11()) {
+            ((CollBallFlags *)arg0)->unk64_29 = 1;
+            ((CollBallFlags *)arg0)->unk64_28_27 = arg0->unk6C_0;
+        }
+    }
+    ctrl = func_800BD0DC(2);
+    *(unkfunc_800BCE84 **)mem = ctrl;
+    func_800BD268(ctrl, arg0->unk6C_0);
+    func_800BD28C(*(unkfunc_800BCE84 **)mem, 2);
+}
+#endif
 
 void func_808044F4_chcollballcontrol(Actor *arg0)
 {
