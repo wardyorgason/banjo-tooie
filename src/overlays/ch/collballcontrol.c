@@ -1041,7 +1041,54 @@ void func_808044F4_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080451C_chcollballcontrol.s")
 
+extern CollBallVec D_808050C0_chcollballcontrol;
+void func_8080405C_chcollballcontrol(Actor *arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080486C_chcollballcontrol.s")
+#else
+// NONMATCHING: stack frame 64 vs 56 (locals' slots 8 bytes apart); same operations
+void func_8080486C_chcollballcontrol(Actor *arg0)
+{
+    CollBallVec vec;
+    Actor *a;
+    f32 *p;
+
+    vec = D_808050C0_chcollballcontrol;
+    a = func_80106790(arg0->unk3C);
+    if (arg0->unk70_10 != 0xA) {
+        arg0->unk54 = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+        if (func_80102CF4(arg0, 240.0f) == 0) {
+            func_80804AA8_chcollballcontrol(arg0);
+        } else {
+            func_80804A48_chcollballcontrol(arg0);
+        }
+        if (func_80102CF4(arg0, 16.0f) == 0) {
+            func_80102B2C(arg0, 16.0f);
+        } else if (func_80102CF4(arg0, 4.0f) == 0) {
+            func_80102B2C(arg0, 4.0f);
+        }
+    } else {
+        if (func_80102CF4(arg0, 32.0f) == 0) {
+            func_80102B2C(arg0, 32.0f);
+        } else if (func_80102CF4(arg0, 16.0f) == 0) {
+            func_80102B2C(arg0, 16.0f);
+        } else if (func_80102CF4(arg0, 4.0f) == 0) {
+            func_80102B2C(arg0, 4.0f);
+        }
+    }
+    if (_sukickball_entrypoint_12(a, arg0->unk6C_0) != 0) {
+        if (func_80800070_chcollballcontrol(arg0) < *(f32 *)((u8 *)arg0 + 0x24)) {
+            *(f32 *)((u8 *)arg0 + 0x24) = func_80800070_chcollballcontrol(arg0);
+        }
+    }
+    p = (f32 *)((u8 *)arg0 + 0x28);
+    func_800EFCD8(p, arg0->rotation[1], *(f32 *)((u8 *)arg0 + 0x24) * time_getDelta());
+    ml_vec3f_add(arg0->position, p);
+    func_8080405C_chcollballcontrol(arg0);
+    arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1]);
+}
+#endif
 
 void func_80804A48_chcollballcontrol(Actor *arg0)
 {
