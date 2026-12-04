@@ -26,7 +26,8 @@ typedef struct {
     /* 0x64 */ u8 unk64;
     /* 0x65 */ u8 unk65;
     /* 0x66 */ u8 unk66;
-    /* 0x67 */ u8 pad67[0x7];
+    /* 0x67 */ u8 unk67;
+    /* 0x68 */ u8 pad68[0x6];
     /* 0x6E */ u8 unk6E;
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 unk70;
@@ -667,7 +668,67 @@ void func_808023F8_chweldarboss(Actor* arg0)
 }
 #endif
 
+extern s32 D_80804908_chweldarboss[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080247C_chweldarboss.s")
+#else
+// NONMATCHING: only temp-register choice (t7/t9 vs v1/t7...) and .rodata vs R_ float labels differ
+void func_8080247C_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    Actor* link;
+    WeldarbossMem* lmem;
+    s32 flag;
+    u8 id;
+    f32 t;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    link = (Actor*)_subaddielink_entrypoint_4(&mem->unk30);
+    lmem = actor_getAdditionalMem(link, 0);
+    flag = 0;
+    if (link == NULL) {
+        return;
+    }
+    switch (func_801022E4(arg0)) {
+    case 0x36F:
+        if (mem->unk67 == 0) {
+            if (func_80102320(arg0, 0.02f, 0.13f) || func_80102320(arg0, 0.26f, 0.55f)) {
+                flag = 1;
+            }
+        }
+        func_808023BC_chweldarboss(arg0, flag ? 2 : 4);
+        break;
+    case 0x373:
+        if (func_80101E14(arg0, 0.53f)) {
+            func_808023BC_chweldarboss(arg0, 2);
+        }
+        if (func_80101E14(arg0, 0.75f)) {
+            func_808023BC_chweldarboss(arg0, 4);
+        }
+        flag = func_80102320(arg0, 0.53f, 0.75f);
+        break;
+    case 0x372:
+        if (func_80101E14(arg0, 0.7f)) {
+            func_808023BC_chweldarboss(arg0, 2);
+        }
+        flag = (0.7f < func_80101F24(arg0));
+        break;
+    default:
+        func_808023BC_chweldarboss(arg0, 4);
+        break;
+    }
+    if (0.0f < lmem->unk8) {
+        flag = 1;
+    }
+    id = _subaddieaudioloop_entrypoint_7(mem->unkB0, (f32*)((u8*)link + 4), flag, D_80804908_chweldarboss, arg0->unk70_0);
+    mem->unkB0 = id;
+    if ((u32)id & 0xFF) {
+        t = func_800F12D4(lmem->unk8, 0.0f, 1.0f, 1.2f, 0.8f);
+        func_800C31DC(mem->unkB0, t);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808026BC_chweldarboss.s")
