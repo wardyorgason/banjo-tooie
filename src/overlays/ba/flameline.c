@@ -59,7 +59,17 @@ void baflameline_entrypoint_1(PlayerState* self)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/flameline/func_80800184_baflameline.s")
+void func_80800184_baflameline(PlayerState* self, f32* arg1)
+{
+    f32 sp34[3];
+
+    ml_getScaledVec3f(sp34, FLAME(self)->unkC, FLAME(self)->unk18 / 0.3f);
+    sp34[1] -= FLAME(self)->unk18 / 0.3f * 0.1f;
+    func_800BA77C(FLAME(self)->unk1C, 0, 0, (s16)rand_fBounded(0.0f, 359.0f));
+    func_800BA930((unkStruct800BA198*)FLAME(self)->unk1C, (s16)sp34[0], (s16)sp34[1],
+        (s16)sp34[2], (s16)sp34[0], (s16)sp34[1], (s16)sp34[2]);
+    func_800BABB8(FLAME(self)->unk1C, arg1, NULL, 1.0f, D_80800738_baflameline);
+}
 
 void baflameline_entrypoint_2(PlayerState* self)
 {
