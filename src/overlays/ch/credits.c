@@ -400,7 +400,46 @@ void func_80800464_chcredits(Actor* arg0)
 #endif
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800710_chcredits.s")
+extern void func_8080038C_chcredits(void);
+extern void func_80800464_chcredits(Actor*);
+
+s32 func_80800710_chcredits(s32 arg0, s32 arg1)
+{
+    Actor *a = (Actor *)arg0;
+
+    func_80102424(a, arg1);
+    switch (a->unk70_10) {
+    case 2:
+        a->unk64_19 = 1;
+        *(f32 *)&a->actorData[7] = 1.0f;
+        break;
+    case 3:
+        func_80800464_chcredits(a);
+        a->unk58 = 0.75f;
+        break;
+    case 4:
+        a->unk64_19 = 0;
+        if (map_getCurrent() == 0x116) {
+            a->unk58 = 10.0f;
+        } else {
+            a->unk58 = 7.0f;
+        }
+        break;
+    case 5:
+        a->unk58 = 0.75f;
+        break;
+    case 8:
+        func_8080038C_chcredits();
+        break;
+    case 6:
+        *(f32 *)&a->actorData[7] = 1.0f;
+        break;
+    case 7:
+        break;
+    default:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800800_chcredits.s")
 
