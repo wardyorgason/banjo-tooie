@@ -69,13 +69,11 @@ extern s16 D_801359C8;
 extern s32 D_80135A40;
 extern u8 D_80135A3C[];
 extern s32 D_80135A20[];
-extern f32 D_80135A30[];
 extern u8 D_80135A01;
 void func_800C77DC(s32);
 void func_800FCA90(u32);
 void func_800FC74C(u32);
 
-void func_800FCFB0(s32, s32, void*, s32, f32);
 void func_800FDBB8(s32);
 s32 func_800FE7A8(s32);
 
@@ -85,7 +83,42 @@ void _cothemedll_entrypoint_3(void*);
 s32 _cothemedll_entrypoint_1(s32);
 void func_800FEF94(s32, s32, s32, s32*, s16*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FCFB0.s")
+extern u8 D_801359D5;
+extern f32 D_80135A30[];
+void func_800FCED0(s32, s32, f32);
+s32 func_800FCCD4(s32);
+s32 func_80017764(s32);
+void func_800FC688(s32, s32);
+void func_800FC97C(s32, f32, f32);
+void func_800FCDE0(s32, s32, f32);
+
+#define PLAY_ENTRY(id, tbl, arg3, arg4)                                      if (arg3) {                                                                  if ((tbl)->unkA != -1) {                                                     func_800FCED0(id, 60000000 / (tbl)->unkA, arg4);                     }                                                                        func_800FCDE0(id, (tbl)->unk4, arg4);                                } else {                                                                     if ((tbl)->unk8 != -1) {                                                     func_800FCED0(id, 60000000 / (tbl)->unk8, arg4);                     }                                                                        func_800FCDE0(id, (tbl)->unk0, arg4);                                }
+
+void func_800FCFB0(s32 arg0, s32 arg1, Struct80123E84 *arg2, s32 arg3, f32 arg4) {
+    if (arg1 == D_80135A20[arg0]) {
+        PLAY_ENTRY(arg1, arg2, arg3, arg4)
+        D_80135A3C[arg0] = 1;
+    } else if (D_80135A20[arg0] == 0) {
+        D_80135A20[arg0] = arg1;
+        if (func_800FCCD4(arg1) == 0) {
+            func_800FC688(arg1, func_80017764(arg1));
+            D_801359D5 = 1;
+        }
+        if (arg1 == 0x4B) {
+            func_800FC97C(arg1, 0.125f, 1.0f);
+        } else {
+            func_800FC97C(arg1, 0.25f, 1.0f);
+        }
+        PLAY_ENTRY(arg1, arg2, arg3, arg4)
+        D_80135A3C[arg0] = 1;
+        D_80135A30[arg0] = arg4;
+        if (D_80135A40 == -1) {
+            D_80135A40 = 1;
+        } else {
+            D_80135A40++;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FD2A0.s")
 
