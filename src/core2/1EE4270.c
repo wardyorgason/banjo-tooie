@@ -452,7 +452,36 @@ s32 func_8010B94C(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B990.s")
+#else
+// NONMATCHING: IDO strength-reduces i*4 into an extra saved register (frame 96 vs 88, s-register numbers); original recomputes sll each iteration
+extern s32* D_80124714[6];
+
+s32 func_8010B990(Actor* arg0, s32 arg1) {
+    f32 sp40[3];
+    s32 ret;
+    s32 i;
+    s32 res;
+
+    ret = 0;
+    func_80104580(arg0);
+    ml_vec3f_copy(sp40, arg0->position);
+    for (i = 0; i != 6; i++) {
+        res = ((u32)arg1 >> (i * 4)) & 0xF;
+        if (res != 0) {
+            res = ((s32 (*)(Actor*, f32*, s32, s32))D_80124714[i][res])(arg0, sp40, arg1, ret);
+            if (res == -1) {
+                return 0;
+            }
+            if (res != 0) {
+                ret |= res << i;
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 s32 func_8010BA80(Actor* arg0, s32 arg1, s32 arg2) {
     s32 ret;

@@ -111,7 +111,90 @@ void func_8010DCB4(s32 arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE73D0/func_8010DD20.s")
+#else
+// NONMATCHING: frame 72 vs 64, spill slots shifted; &D_80124740[arg1] is rebuilt after the call (original spills the finished pointer), register numbers
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 pad7;
+    s16 unk8;
+    u8 padA[2];
+    s32 unkC;
+    s32 unk10;
+} Local8010DD20;
+
+typedef struct {
+    u16 v;
+    u8 pad2[6];
+} Local80124744;
+
+extern Local80124744 D_80124744[];
+s32 func_8008C200(s16, void *, s32);
+void func_800AE598(s32, void *);
+void func_800DF714(s32);
+void func_800DF818(s32);
+s32 func_800AE080(s16);
+GraphicsBuffers *graphics_getGraphicsBuffer(void);
+s32 func_80100A74(s32, s32);
+u8 func_80100D24(void *, s32, s32, s32, s32, s32);
+s32 func_801015D0(Actor *);
+void func_800DF72C(s32);
+void *func_800B27E0(void *);
+
+void func_8010DD20(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Local8010DD20 *slot;
+    Struct_80124740 *ent;
+    void *anim;
+    void *tmp;
+    GraphicsBuffers *gb;
+
+    slot = (Local8010DD20 *)func_80104148(arg1);
+    func_801015D0(arg0);
+    if (arg0->unk74_27) {
+        anim = func_80104200(slot->unk2);
+        if (anim != 0) {
+            if (slot->unk0 != 0) {
+                if (slot->unk5 == 0) {
+                    func_8008B304(anim);
+                    tmp = func_800B27E0((void *)arg2);
+                    func_8008C200(slot->unk0, tmp, func_8008AEDC(anim));
+                    if ((D_80124744[arg1].v & 3) == 2) {
+                        gb = graphics_getGraphicsBuffer();
+                        slot->unk10 = (s32)(gb->mtx + 1);
+                        func_800AE598(func_800AE080(slot->unk0), &gb->mtx);
+                    }
+                }
+                ent = &D_80124740[arg1];
+                func_800DF72C(func_800AE080(slot->unk0));
+                switch (ent->pad4 & 3) {
+                case 1:
+                    if (slot->unk8 == 0) {
+                        slot->unk8 = func_80100D24((void *)arg2, arg0->unk0->unk14, 2, 0, arg0->unk0->unk16, 0);
+                        slot->unkC = *(s32 *)(arg2 + 0x28);
+                    }
+                    func_800DF818(func_80100A74(slot->unk8, slot->unk6));
+                    if (slot->unk5 != 0) {
+                        *(s32 *)(arg2 + 0x28) = 0;
+                    } else {
+                        *(s32 *)(arg2 + 0x28) = slot->unkC;
+                    }
+                    break;
+                case 2:
+                    func_800DF714(slot->unk10);
+                    break;
+                }
+            }
+        }
+        slot->unk5 = 1;
+    }
+}
+#endif
 
 void func_8010DEFC(void)
 {
