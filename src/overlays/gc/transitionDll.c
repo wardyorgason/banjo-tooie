@@ -300,7 +300,14 @@ s32 gctransitionDll_entrypoint_3(GcTransition *this) {
     return this->unk1C != 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/transitionDll/gctransitionDll_entrypoint_4.s")
+#else
+// NONMATCHING: result in v1 + trailing move v0,v1 (original keeps it in v0); same instructions otherwise
+s32 gctransitionDll_entrypoint_4(GcTransition *this) {
+    return this->unk1C == 4 || (this->unk1C == 2 && this->unk4 < 2) || this->unk1C == 6 || this->unk1C == 9 || (this->unk1C == 7 && this->unk4 < 2);
+}
+#endif
 
 void gctransitionDll_entrypoint_5(GcTransition *this) {
     func_808000D8_gctransitionDll(this, 1, NULL);

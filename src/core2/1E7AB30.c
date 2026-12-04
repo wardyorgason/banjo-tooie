@@ -242,4 +242,27 @@ void func_800A18C8(PlayerState* self) {
     func_800F9F74(self->unk184);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7AB30/func_800A18E8.s")
+#else
+// NONMATCHING: sp+0x18 reload goes to a1 (slt at,a1,v0) where original uses v1
+void func_800A18E8(PlayerState* self)
+{
+    TransformationId trans;
+    s32 health;
+
+    if (_batimer_decrement(self, 0xE))
+    {
+        trans = player_getTransformation(self);
+        health = transformation_getCurrentHealth(trans);
+        if (health != 0)
+        {
+            if (health < transformation_getMaxHealth(trans))
+            {
+                func_800FC660(8);
+                player_affectCurrentHealth(self, 1);
+            }
+        }
+    }
+}
+#endif
