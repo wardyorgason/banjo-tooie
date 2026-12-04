@@ -71,7 +71,133 @@ s32 dbmorph_entrypoint_2(DbMorphHeader *arg0, s32 arg1)
     return func_80800000_dbmorph(arg0, arg1)->unk3;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/db/morph/dbmorph_entrypoint_3.s")
+#else
+// NONMATCHING: register allocation (entry/arg1/changed spilled vs saved regs), branch sense on the zero-weight test, align tail duplicated instead of merged
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    u16 flags;
+    s16 u;
+    s16 v;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
+} DbMorphVtx2;
+
+void aligned4_memcpy(void *, void *, int);
+
+void dbmorph_entrypoint_3(DbMorphHeader *arg0, DbMorphModel *arg1, void *arg2, s32 arg3, f32 *arg4)
+{
+    DbMorphEntry *entry;
+    u8 *base;
+    u8 *dstbuf;
+    DbMorphVtx2 *src;
+    DbMorphVtx2 *dst;
+    DbMorphVtx2 *d;
+    u32 changed;
+    s32 count;
+    s32 i;
+    s32 n;
+    s32 idx;
+    s16 *p;
+    u8 *rec;
+    f32 w;
+    s16 dx;
+    s16 dy;
+    s16 dz;
+    s16 du;
+    s16 dv;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+
+    changed = arg1->unk16 & 1;
+    entry = func_80800000_dbmorph(arg0, arg3);
+    base = func_800B2190(arg2);
+    dstbuf = func_800B2190(arg1);
+    src = (DbMorphVtx2 *)(base + entry->unk4 * 0x10);
+    dst = (DbMorphVtx2 *)(dstbuf + entry->unk4 * 0x10);
+    if (changed) {
+        n = entry->unk6;
+        if (n != 0) {
+            for (; n != 0; src++, dst++) {
+                if (src->flags & 0x4000) {
+                    aligned4_memcpy(dst, src, 0x10);
+                    n--;
+                }
+            }
+        }
+        changed = 0;
+    }
+    rec = (u8 *)entry + 0xC;
+    count = entry->unk3;
+    for (i = 0; i < count; i++) {
+        w = arg4[i];
+        if (w == 0.0f) {
+            p = (s16 *)(rec + *(s16 *)rec * 16 + 4);
+            while (*p++ != -2) {
+            }
+            if ((u32)p & 3) {
+                p++;
+            }
+            rec = (u8 *)p;
+        } else {
+            d = (DbMorphVtx2 *)(rec + 4);
+            dx = (f32)d->x * w;
+            dy = (f32)d->y * w;
+            dz = (f32)d->z * w;
+            du = (f32)d->u * w;
+            dv = (f32)d->v * w;
+            cr = d->r;
+            cg = d->g;
+            cb = d->b;
+            ca = d->a;
+            changed = 1;
+            p = (s16 *)(rec + *(s16 *)rec * 16 + 4);
+            idx = *p;
+            while (idx >= -1) {
+                if (idx == -1) {
+                    d++;
+                    dx = (f32)d->x * w;
+                    dy = (f32)d->y * w;
+                    dz = (f32)d->z * w;
+                    du = (f32)d->u * w;
+                    dv = (f32)d->v * w;
+                    cr = d->r;
+                    cg = d->g;
+                    cb = d->b;
+                    ca = d->a;
+                } else {
+                    dst = (DbMorphVtx2 *)(dstbuf + idx * 0x10);
+                    src = (DbMorphVtx2 *)(base + idx * 0x10);
+                    dst->x += dx;
+                    dst->y += dy;
+                    dst->z += dz;
+                    dst->u += du;
+                    dst->v += dv;
+                    dst->r = (u32)((f32)(u32)dst->r + (f32)(cr - src->r) * w);
+                    dst->g = (u32)((f32)(u32)dst->g + (f32)(cg - src->g) * w);
+                    dst->b = (u32)((f32)(u32)dst->b + (f32)(cb - src->b) * w);
+                    dst->a = (u32)((f32)(u32)dst->a + (f32)(ca - src->a) * w);
+                }
+                p++;
+                idx = *p;
+            }
+            p++;
+            if ((u32)p & 3) {
+                p++;
+            }
+            rec = (u8 *)p;
+        }
+    }
+    *((u8 *)arg1 + 0x17) = (changed & 1) | (*((u8 *)arg1 + 0x17) & 0xFFFE);
+}
+#endif
 
 void dbmorph_entrypoint_4(DbMorphHeader *arg0, DbMorphModel *arg1, void *arg2, s32 arg3, s32 arg4)
 {
