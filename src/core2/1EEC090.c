@@ -46,6 +46,9 @@ s32 func_800C6C94(f32*, f32, f32*, s32);
 s32 func_80114184(Unk4184*, f32*, f32, s32, s32);
 s32 func_8011458C(f32*, f32*, f32*);
 f32 func_80114774(Unk4184*, f32*, s32, f32*);
+s32 func_8010FF80(s32);
+s32 func_800F711C(s32);
+void func_80112D90(u8*, f32, f32, s32, s32);
 f32 func_800C9588();
 s32 func_800C954C();
 f32 ml_vec3f_magnitude_sq(f32*);
@@ -429,7 +432,143 @@ void func_8011396C(u8* arg0, s32 arg1)
     *(u8*)(*(u8**)(arg0 + 0x28) + 0x14) = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113978.s")
+#else
+// NONMATCHING: register allocation (v0/v1/t0/t1), frame 152 vs 160, scheduling/delay slots, bgezl vs bltzl, final return folds sp80, rodata vs R_ label
+typedef struct {
+    u8 pad0[0x14];
+    u8 unk14;
+    u8 pad15[3];
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    u8 pad28[0x14];
+    s32 unk3C;
+    s32 unk40;
+    s32 unk44;
+    s32 unk48;
+    f32 unk4C[3];
+    f32 unk58[3];
+    f32 unk64[3];
+    f32 unk70[3];
+    s32 unk7C;
+} Unk3978_P;
+
+#define PP ((Unk3978_P*)(*(s32*)((u8*)arg0 + 0x28)))
+
+f32 func_80113978(PlayerState* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 sp80;
+    s32 sp84;
+    s32 sp7C;
+    f32 sp6C;
+    f32 sp68;
+    f32 sp60[2];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp38;
+    s32 dir;
+    s32 cnt;
+    s32 hit;
+    Unk3978_P* p;
+
+    sp84 = func_80110840((u8*)arg0);
+    sp80 = 0.0f;
+    sp7C = func_8010FF80(func_80110898((u8*)arg0));
+    if (func_800F711C(sp84) == 0 || PP->unk14 != 0) {
+        return 0.0f;
+    }
+    func_80112550(arg0, sp94);
+    func_800CA7E4(sp7C, sp88);
+    if (arg1 != 0) {
+        p = PP;
+        cnt = 0;
+        dir = 0;
+        hit = 0;
+        sp6C = 0.0f;
+        if (p->unk40 >= 4) {
+            cnt = 1;
+            dir = -1;
+        }
+        if (p->unk48 >= 4) {
+            cnt++;
+            dir++;
+        }
+        if (cnt != 0) {
+            if (dir == 0) {
+                dir = -1;
+                if (p->unk24 < p->unk1C) {
+                    dir = 1;
+                }
+            }
+            if (dir < 0) {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk58, &sp6C) != 0) {
+                    hit = 1;
+                }
+            } else {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk70, &sp6C) != 0) {
+                    hit = 1;
+                }
+            }
+        }
+        if (hit != 0) {
+            ml_getdiff_vec3f(sp48, sp88, sp94);
+            func_800F1A88(sp48, sp60);
+            sp68 = ((dir >= 0) ? 1.0f : -1.0f) * sp6C;
+            func_800EF934(sp54, sp48, sp68 * 0.2f);
+            ml_vec3f_add(sp54, sp94);
+            if (func_8011349C((u8*)sp88, sp54) != 0) {
+                func_80112D90((u8*)arg0, ml_normalizeAngle_f(sp60[1] + sp68), sp6C * 0.25f, 1, 1);
+                PP->unk7C = dir;
+            }
+        } else if (PP->unk7C != 0) {
+            func_80112E50((u8*)arg0, (f32)PP->unk7C * 2.5f, 1);
+            PP->unk7C = 0;
+        }
+    }
+    if (arg2 != 0) {
+        p = PP;
+        cnt = 0;
+        dir = 0;
+        hit = 0;
+        sp38 = 0.0f;
+        if (p->unk44 >= 4) {
+            cnt = 1;
+            dir = -1;
+        }
+        if (p->unk3C >= 4) {
+            cnt++;
+            dir++;
+        }
+        if (cnt != 0) {
+            if (dir == 0) {
+                dir = -1;
+                if (p->unk18 < p->unk20) {
+                    dir = 1;
+                }
+            }
+            if (dir < 0) {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk64, &sp38) != 0) {
+                    hit = 1;
+                }
+            } else {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk4C, &sp38) != 0) {
+                    hit = 1;
+                }
+            }
+        }
+        if (hit != 0) {
+            sp80 = func_800F0DC0(sp38, 10.0f);
+        }
+        return sp80;
+    }
+    return sp80;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113D30.s")
 
