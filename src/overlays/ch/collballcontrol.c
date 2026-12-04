@@ -171,7 +171,28 @@ void func_80800B5C_chcollballcontrol(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800BF0_chcollballcontrol.s")
+void func_80800BF0_chcollballcontrol(Actor *arg0, f32 *arg1)
+{
+    u8 *mem;
+    Actor *a;
+    f32 pos[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < mem[0x3A]; i++) {
+        if (_sukickball_entrypoint_6(arg0, i) != 0) {
+            character_getCoords(i, pos);
+            if (func_800F0064(pos, 200.0f, arg1) != 0) {
+                func_800F7B9C(i, 0x38);
+            }
+        } else {
+            a = func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(arg0, i));
+            if (func_800F0064(a->position, 200.0f, arg1) != 0) {
+                func_80800B5C_chcollballcontrol(a);
+            }
+        }
+    }
+}
 
 void func_80800CF8_chcollballcontrol(s32 arg0, s32 arg1)
 {
