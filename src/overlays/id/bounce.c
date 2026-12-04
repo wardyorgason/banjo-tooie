@@ -103,9 +103,41 @@ f32 func_80800000_idbounce(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_80800874_idbounce.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_808008B4_idbounce.s")
+#else
+// NONMATCHING: branch sense inverted (original bnez + li v0,1 in delay slot; ours beqz + move) with the same logic
+s32 func_808008B4_idbounce(void)
+{
+    s32 idx;
+    s32 flags;
 
+    idx = character_getActiveIndex();
+    if (!character_isStable(idx)) {
+        return 0;
+    }
+    flags = func_800F55FC(idx);
+    if (flags & 0x8000) {
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_3.s")
+#else
+// NONMATCHING: the last two stores (addiu t7 / sb) sit before lw ra / addiu sp instead of in the jr delay slot
+void idbounce_entrypoint_3(IdBounce *arg0)
+{
+    u8 *p;
+
+    heap_free(arg0->unk24);
+    p = D_8013546C;
+    p += 0x14;
+    p[3]--;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_4.s")
 
@@ -146,7 +178,29 @@ void idbounce_entrypoint_5(IdBounce *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_6.s")
+#else
+// NONMATCHING: scheduling only: lui at (second store base) hoisted before sltiu, and sb v1 placed after lw ra
+void idbounce_entrypoint_6(void)
+{
+    u8 *p;
+    u32 v;
+    s32 r;
+
+    r = func_808008B4_idbounce();
+    p = D_8013546C;
+    p += 0x14;
+    v = p[1];
+    p[2] = 0;
+    v = (v < 1);
+    if (v != 0) {
+        v = (u32)r != 0;
+    }
+    p[0] = v;
+    D_8013546C[0x15] = r;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_7.s")

@@ -303,7 +303,29 @@ void func_80801578_chcollballcontrol(Unk80132ED0 *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808015D4_chcollballcontrol.s")
+#else
+// NONMATCHING: operand order of the two addu (addu t6,a3,v0 / addu t8,t7,a2 vs original v0,a3 / a2,t7); same logic
+void func_808015D4_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p;
+    s32 t;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    t = p[arg1 + 0xA];
+    if (t == 0) {
+        return;
+    }
+    if (t != 1) {
+        if (t == 2) {
+            func_80800CF8_chcollballcontrol(arg1, arg2);
+        }
+    } else {
+        func_80801578_chcollballcontrol(*(Unk80132ED0 **)(p + arg1 * 4 + 0x10), arg2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801650_chcollballcontrol.s")
 
@@ -331,7 +353,24 @@ void func_80801920_chcollballcontrol(Actor *arg0)
     ((CollBall_80801920 *)arg0)->unk24 = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801964_chcollballcontrol.s")
+void func_80801964_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(u8 *)((u8 *)arg0 + 0x75) &= 0xFFFD;
+    actor_enableCollision(arg0);
+    arg0->scale = 1.5f;
+    arg0->rotation[0] = rand_fBounded(0.0f, 45.0f);
+    arg0->rotation[2] = rand_fBounded(0.0f, 45.0f);
+    func_80801920_chcollballcontrol(arg0);
+    if (arg0->unk64_19) {
+        *(f32 *)(mem + 0x14) = 20.0f;
+        *(f32 *)(mem + 0x18) = 8.0f;
+    }
+    *(u8 *)((u8 *)arg0 + 0x9B) = 0;
+    *(f32 *)((u8 *)arg0 + 0x8) = -75.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801A20_chcollballcontrol.s")
 
@@ -494,7 +533,22 @@ void func_80802A50_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802AF8_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/chcollballcontrol_entrypoint_1.s")
+void chcollballcontrol_entrypoint_1(Unk80132ED0 *arg0, s32 arg1, u32 arg2, s32 arg3)
+{
+    Actor *a;
+    void *mem;
+
+    a = func_80106790(arg0);
+    mem = actor_getAdditionalMem(a, 0);
+    if (arg1 != 1) {
+        if (arg1 == 3) {
+            func_80801764_chcollballcontrol(a, 1);
+        }
+    } else {
+        *(f32 *)((u8 *)mem + 4) = time_getDelta() * (f32)arg2;
+        func_808030D0_chcollballcontrol(a);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802CE0_chcollballcontrol.s")
 
@@ -622,7 +676,34 @@ void func_80803EF4_chcollballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
+f32 func_80102D78(Actor *arg0, f32 *arg1);
+s32 func_80102CF4(Actor *arg0, f32 arg1);
+void func_80102B2C(Actor *arg0, f32 arg1);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803F70_chcollballcontrol.s")
+#else
+// NONMATCHING: register numbers only (lbu/ori/sb use t8/t9/t9 vs original t9/t0)
+void func_80803F70_chcollballcontrol(Actor *arg0)
+{
+    Actor *a;
+
+    a = func_80106790(arg0->unk3C);
+    if (_sukickball_entrypoint_12(a, arg0->unk6C_0) == 2) {
+        _sukickball_entrypoint_4(arg0->unk6C_0, (f32 *)((u8 *)arg0 + 0x18));
+    }
+    arg0->unk54 = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+    if (!func_80102CF4(arg0, 16.0f)) {
+        func_80102B2C(arg0, 16.0f);
+    } else if (!func_80102CF4(arg0, 4.0f)) {
+        func_80102B2C(arg0, 4.0f);
+    } else {
+        arg0->unk58 = rand_fBounded(10.0f, 16.0f);
+        *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+        func_8080324C_chcollballcontrol(arg0, 2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080405C_chcollballcontrol.s")
 
