@@ -34,6 +34,9 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern void func_800D2770(s32, s32);
+extern void func_800D24E8(s32, s32, s32);
+extern void func_800D28A0(s32);
 extern void func_800D2054(s32, s32, s32);
 extern s32 map_getCurrent(void);
 extern s32 collectable_isSpawned(s32, s32);
@@ -553,7 +556,37 @@ void func_80801A3C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A8C_chdodgemcontrol.s")
+void func_80801A8C_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    s32 *mem;
+    s32 n;
+    s32 i;
+
+    mem = (s32 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk79_4) {
+    case 0:
+    case 1:
+    case 2:
+        n = 1;
+        break;
+    case 3:
+        n = ((u8 *)mem)[0xC2];
+        break;
+    }
+    for (i = 0; i < n; i++) {
+        if (((u8 *)mem)[0xC0] == 0) {
+            func_800D2770(i + 0xC3, 0);
+        } else {
+            func_800D24E8(i + 0xC3, mem[4 + i], 0);
+        }
+        if (arg1 != 0) {
+            if (mem[8 + i] != 0) {
+                func_800D28A0(i + 0xC3);
+            }
+        }
+    }
+    ((u8 *)mem)[0xC0] = 1;
+}
 
 void func_80801B94_chdodgemcontrol(Actor *arg0, s32 arg1)
 {
