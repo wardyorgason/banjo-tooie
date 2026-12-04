@@ -1,4 +1,7 @@
 #include "common.h"
+#include "core2/1E875C0.h"
+#include "core2/1EBA250.h"
+#include "core2/1EDCA30.h"
 
 typedef struct {
     /* 0x00 */ u8 *unk0;
@@ -21,6 +24,37 @@ extern s16 D_80801830_suexpressjoint;
 extern SuExpressJoint D_80801838_suexpressjoint[];
 extern u8 D_80801824_suexpressjoint[];
 extern s32 func_80800000_suexpressjoint(s32);
+
+typedef struct {
+    /* 0x0 */ u8 bone;
+    /* 0x1 */ u8 flags;
+    u8 pad2[2];
+    /* 0x4 */ f32 *weights;
+} SuEJRec;
+
+typedef struct {
+    /* 0x0 */ SuEJRec *recs;
+    /* 0x4 */ u8 *data;
+    u8 pad8[2];
+    /* 0xA */ u8 unkA;
+    /* 0xB */ u8 unkB;
+    /* 0xC */ u8 unkC;
+    u8 padD[3];
+} SuEJEntry;
+
+typedef struct {
+    u8 pad0[4];
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ u8 unk8;
+    u8 pad9[3];
+    /* 0xC */ f32 weights[1];
+    u8 pad10[0x10];
+    /* 0x20 */ u8 unk20[1];
+} SuEJObj;
+
+extern SuEJEntry D_80801818_suexpressjoint[];
+void suexpressjoint_entrypoint_1(SuExpressJointObj *arg0, s16 arg1);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressjoint/func_80800000_suexpressjoint.s")
@@ -69,8 +103,83 @@ void suexpressjoint_entrypoint_1(SuExpressJointObj *arg0, s16 arg1) {
     arg0->unk6 = func_80800000_suexpressjoint(arg0->unk4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressjoint/suexpressjoint_entrypoint_2.s")
+#else
+// NONMATCHING: register allocation and stack slots only
+void suexpressjoint_entrypoint_2(SuEJObj *arg0, s16 arg1) {
+    s32 i;
+    u8 *dst;
+
+    dst = arg0->unk20;
+    suexpressjoint_entrypoint_1((SuExpressJointObj *)arg0, arg1);
+    arg0->unk8 = 0;
+    for (i = 0; i < D_80801818_suexpressjoint[arg0->unk6].unkC; i++) {
+        *dst++ = D_80801818_suexpressjoint[arg0->unk6].data[D_80801818_suexpressjoint[arg0->unk6].unkA * 4 + i];
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressjoint/suexpressjoint_entrypoint_3.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressjoint/suexpressjoint_entrypoint_4.s")
+#else
+// NONMATCHING: register allocation, frame size, strength reduction of i*36 only
+void suexpressjoint_entrypoint_4(SuEJObj *arg0, Actor *arg1) {
+    f32 sp88[3];
+    f32 sp7C[3];
+    f32 sp70[3];
+    f32 scale;
+    s32 bone;
+    s32 k;
+    s32 off;
+    s32 i;
+    s32 joff;
+    f32 *pa;
+    f32 *pb;
+    f32 *pc;
+    SuEJRec *rec;
+
+    scale = (f32)(u32)arg0->unk8 * 0.01f;
+    bone = func_800AE6BC(func_801040A8(arg1));
+    off = 0;
+    for (k = 0; k < D_80801818_suexpressjoint[arg0->unk6].unkB; k++) {
+        joff = 0;
+        pa = sp7C;
+        pb = sp88;
+        for (pc = sp70; pc != sp7C; pc++) {
+            *pa = 0.0f;
+            *pb = 0.0f;
+            *pc = 0.0f;
+            for (i = 0; i < D_80801818_suexpressjoint[arg0->unk6].unkC; i++) {
+                *pa += *(f32 *)((u8 *)((SuEJRec *)((u8 *)D_80801818_suexpressjoint[arg0->unk6].recs + off))->weights + i * 36 + joff) * arg0->weights[i];
+                *pb += *(f32 *)((u8 *)((SuEJRec *)((u8 *)D_80801818_suexpressjoint[arg0->unk6].recs + off))->weights + i * 36 + joff + 0xC) * arg0->weights[i];
+                *pc += *(f32 *)((u8 *)((SuEJRec *)((u8 *)D_80801818_suexpressjoint[arg0->unk6].recs + off))->weights + i * 36 + joff + 0x18) * arg0->weights[i];
+            }
+            pa++;
+            pb++;
+            joff += 4;
+        }
+        rec = (SuEJRec *)((u8 *)D_80801818_suexpressjoint[arg0->unk6].recs + off);
+        if (rec->flags & 1) {
+            func_800E0AFC((Unkfunc_800E0960_1 *)bone, rec->bone, scale, sp88[0], sp88[1], sp88[2]);
+        } else {
+            func_800E0AFC((Unkfunc_800E0960_1 *)bone, rec->bone, -scale, sp88[0], sp88[1], sp88[2]);
+        }
+        rec = (SuEJRec *)((u8 *)D_80801818_suexpressjoint[arg0->unk6].recs + off);
+        if (rec->flags & 2) {
+            func_800E0C20((Unkfunc_800E0960_1 *)bone, rec->bone, scale, sp7C[0], sp7C[1], sp7C[2]);
+        } else {
+            func_800E0C20((Unkfunc_800E0960_1 *)bone, rec->bone, -scale, sp7C[0], sp7C[1], sp7C[2]);
+        }
+        rec = (SuEJRec *)((u8 *)D_80801818_suexpressjoint[arg0->unk6].recs + off);
+        if (rec->flags & 4) {
+            func_800E0B8C((Unkfunc_800E0960_1 *)bone, rec->bone, scale, sp70[0], sp70[1], sp70[2]);
+        } else {
+            func_800E0B8C((Unkfunc_800E0960_1 *)bone, rec->bone, -scale, sp70[0], sp70[1], sp70[2]);
+        }
+        off += 8;
+    }
+}
+#endif

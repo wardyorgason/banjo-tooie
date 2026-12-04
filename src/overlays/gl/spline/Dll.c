@@ -87,4 +87,74 @@ void glsplineDll_entrypoint_1(GlSplineFindUnk *arg0) {
 }
 #endif
 
+s32 func_80800C70_glsplineDll(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/glsplineDll_entrypoint_2.s")
+#else
+// NONMATCHING: register allocation, frame size (original reuses ra as a temp) and a few temporaries only
+void glsplineDll_entrypoint_2(GlSplineFindUnk *arg0) {
+    s32 id;
+    s32 *p;
+    s32 *data;
+    s32 state;
+    s32 off;
+    s32 n;
+
+    id = func_80800C70_glsplineDll();
+    if (id != 0) {
+        arg0->unk198 = id;
+        data = asset_load(id);
+        arg0->unk1A0 = 0;
+        state = 0;
+        p = data;
+        do {
+            if (state == 2) {
+                state = (p[0] == 3) ? 3 : 0;
+            }
+            if (state == 1) {
+                state = (p[0] == 2) ? 2 : 0;
+            }
+            if (state == 0) {
+                state = (p[0] == 0) ? 1 : 0;
+            }
+            if (p[0] == 0x10005 || p[0] == 0x10006) {
+                arg0->unk1A0++;
+            }
+            p++;
+        } while (state != 3);
+        arg0->unk19C = (s32)heap_alloc(arg0->unk1A0 * 4);
+        p = data;
+        state = 4;
+        n = 0;
+        off = 0;
+        do {
+            if (state == 2) {
+                if (p[0] == 3) {
+                    state = 3;
+                } else {
+                    state = (p[0] == 0x10005 || p[0] == 0x10006) ? 4 : 0;
+                }
+            }
+            if (state == 1) {
+                state = (p[0] == 2) ? 2 : 0;
+            }
+            if (state == 0) {
+                state = (p[0] == 0) ? 1 : 0;
+            }
+            if (state == 4) {
+                state = 0;
+                ((s32 *)arg0->unk19C)[n] = off;
+                n++;
+            }
+            p++;
+            off += 4;
+        } while (state != 3);
+        while (*p != 4) {
+            ((u8 *)arg0)[(*p >> 16) & 0x7F] = *p;
+            ((u8 *)arg0)[0x80 + ((*p >> 16) & 0x7F)] = *p;
+            p++;
+        }
+    }
+}
+#endif
