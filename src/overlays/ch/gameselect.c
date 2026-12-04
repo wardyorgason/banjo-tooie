@@ -176,7 +176,7 @@ void func_80802640_chgameselect(s32, s32, s32);
 void func_80804C30_chgameselect(Actor*, s32);
 void func_80804D30_chgameselect(Actor*, s32);
 void func_808038EC_chgameselect(Actor*, s32, s32);
-s32 func_80807A10_chgameselect(Actor*, s16, s16);
+void func_80807A10_chgameselect(Actor*, s32, s32);
 void _glglobalsettings_entrypoint_2();
 void _glglobalsettings_entrypoint_4(s32);
 void _glglobalsettings_entrypoint_8(s32);
@@ -3937,4 +3937,68 @@ s32 func_808079D0_chgameselect(Actor* arg0, s32 arg1, GameSelectPair arg2)
 }
 #endif
 
+void func_800E39A8(f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807A10_chgameselect.s")
+#else
+// NONMATCHING: frame 80 vs 88 / stack slots, 1.0f constant loaded once vs per case, scheduling, rodata labels
+void func_80807A10_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32* sp2C;
+    s32* sp28;
+    s32* sp24;
+    s32 sp40[3];
+    s32 sp34[3];
+    f32 dist;
+
+    sp2C = arg0->position;
+    func_800E39A8(sp2C, arg0->rotation);
+    func_800A5800(arg1);
+    sp28 = (s32*)&arg0->actorData[0];
+    _cadbfunc_entrypoint_0(sp28);
+    sp24 = (s32*)&arg0->actorData[4];
+    _cadbfunc_entrypoint_2(sp24);
+    dist = ml_vec3f_distance(sp2C, (f32*)sp28);
+    switch (arg2) {
+    case 0:
+        *(f32*)&arg0->actorData[7] = 1.0f;
+        *(u16*)((u8*)arg0 + 0x6E) = (arg1 & 0x1FF) | (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00);
+        arg0->unk64_20 = 0;
+        *(f32*)&arg0->actorData[3] = 1.0f;
+        break;
+    case 1:
+        *(f32*)&arg0->actorData[7] = 0.0f;
+        *(u16*)((u8*)arg0 + 0x6E) = (arg1 & 0x1FF) | (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00);
+        arg0->unk64_20 = 0;
+        *(f32*)&arg0->actorData[3] = 1.0f;
+        break;
+    case 2:
+        func_800A5800(arg0->unk6C_0);
+        _cadbfunc_entrypoint_0(sp40);
+        _cadbfunc_entrypoint_2(sp34);
+        func_800EFE50((f32*)sp28, (f32*)sp40, (f32*)sp28, 0.3f);
+        func_800F16AC((f32*)sp24, (f32*)sp34, (f32*)sp24, 0.3f);
+        *(f32*)&arg0->actorData[7] = 0.0f;
+        if (arg0->unk64_20) {
+            dist = ml_vec3f_distance(sp2C, (f32*)sp28);
+            *(f32*)&arg0->actorData[3] = 320.0f / dist;
+        } else {
+            *(f32*)&arg0->actorData[3] = 1.6666666f;
+        }
+        arg0->unk64_20 = 1;
+        break;
+    case 3:
+        *(f32*)&arg0->actorData[7] = 0.0f;
+        *(u16*)((u8*)arg0 + 0x6E) = (arg1 & 0x1FF) | (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00);
+        *(f32*)&arg0->actorData[3] = 1.6666666f;
+        arg0->unk64_20 = 0;
+        break;
+    }
+    if (dist < 0.01f) {
+        func_80101FDC(arg0, 1);
+    } else {
+        func_80101FDC(arg0, 2);
+    }
+}
+#endif
