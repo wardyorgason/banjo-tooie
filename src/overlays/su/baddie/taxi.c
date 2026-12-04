@@ -67,7 +67,67 @@ void subaddietaxi_entrypoint_0(Actor *arg0, s32 arg1, f32 *arg2, s32 arg3) {
     p->unk1C = 0.5f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
+#else
+// NONMATCHING: frame 8 bytes large, sp3C slot +12, pi literal in .rodata not R_ label, ret in $v1
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18;
+    f32 unk1C;
+} TaxiMem;
+
+s32 func_800CB518(s32);
+void func_800CB698(s32, s32);
+s32 timer_reachedZero(f32 *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 ml_mapNormal_f(f32, f32, f32);
+f32 func_8001395C(f32);
+void func_80104580(Actor *);
+void ml_vec3f_clear(f32 *);
+s32 func_800E1610(s32, f32, f32, f32 *);
+void func_80800C00_subaddietaxi(Actor *);
+
+s32 subaddietaxi_entrypoint_1(Actor *arg0, s32 arg1) {
+    TaxiMem *mem;
+    f32 sp3C;
+    f32 *pos;
+    s32 flags;
+    s32 ret;
+
+    mem = func_8010410C();
+    flags = func_800CB518(arg1);
+    func_800CB698(arg1, 6);
+    if (mem->unk1C == 0.0f) {
+        return 1;
+    }
+    if (flags & 1) {
+        _fxsparkle_entrypoint_1(arg0->position, 0xB);
+    }
+    pos = arg0->position;
+    timer_reachedZero(&mem->unk1C);
+    sp3C = ml_map_f(mem->unk1C, 0.0f, 0.5f, 0, 1.0f);
+    arg0->scale = ml_mapNormal_f(sp3C, mem->unk18, 0.05f);
+    func_800EFE50(arg0->position, mem->unkC, mem->unk0, sp3C);
+    arg0->position[1] += func_8001395C(sp3C * 3.1415927f) * 200.0f;
+    func_80104580(arg0);
+    ret = 0;
+    if (mem->unk1C == 0.0f) {
+        mem->unk18 = mem->unk1C;
+        ml_vec3f_clear(mem->unk0);
+        ml_vec3f_clear(mem->unkC);
+        if (flags & 4) {
+            func_800E1610(0, 20.0f, 0.9f, pos);
+        }
+        if (flags & 2) {
+            func_80800C00_subaddietaxi(arg0);
+        }
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8008FCC8(s32);
 s32 func_800905C4(s32, s32);
@@ -138,7 +198,40 @@ void subaddietaxi_entrypoint_7(Unk80132ED0 *arg0) {
     _subaddiefade_entrypoint_1(self, 0xFF);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_8.s")
+#else
+// NONMATCHING: 0.45f literal lands in .rodata not R_ label; 1.0f/arg3 hoisted out of both branches
+typedef struct {
+    f32 unk0[3];
+    u8 padC[0xC];
+    f32 unk18;
+} Unk80800604_subaddietaxi;
+
+s32 func_800CB518(s32);
+void func_800EFE50(f32 *, f32 *, f32 *, f32);
+void _fxsparkle_entrypoint_1(f32 *, u32);
+
+void subaddietaxi_entrypoint_8(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4) {
+    Actor *self;
+    Unk80800604_subaddietaxi *mem;
+    f32 r;
+
+    self = func_80106790((Unk80132ED0 *)arg0);
+    mem = func_8010410C();
+    if (func_800CB518(arg4) & 1) {
+        _fxsparkle_entrypoint_1(self->position, 0xB);
+    }
+    func_800EFE50(self->position, arg1, mem->unk0, arg2);
+    self->scale = ml_map_f(arg3, 0.0f, 1.0f, 0.01f, mem->unk18);
+    if (arg3 > 0.45f) {
+        r = 1.0f / arg3;
+    } else {
+        r = ml_map_f(arg3, 0.0f, 0.45f, 0.01f, 1.0f / arg3);
+    }
+    func_8008AF04(func_80104248(self), *(s32 *)&r);
+}
+#endif
 
 void subaddietaxi_entrypoint_9(Actor *arg0, s32 arg1) {
     if (arg0->unk64_17) {
@@ -178,7 +271,100 @@ void subaddietaxi_entrypoint_10(Actor *arg0, s32 arg1, s32 arg2) {
     ((Unk80800B74_subaddietaxi *)p)->unk20 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_11.s")
+#else
+// NONMATCHING: every stack slot differs (mem 88 vs 92, sp40 76 vs 64, sp3C 72 vs 60, sp34 72 vs 52); status word kept in a register
+typedef struct {
+    u8 pad0[4];
+    f32 position[3];
+    u8 pad10[4];
+    s32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    u8 pad20[0x14];
+    f32 unk34;
+    f32 scale;
+} TaxiActor;
+
+s32 func_8010B990(Actor *, s32);
+void func_8010AA54(f32 *);
+s32 func_800F1884(f32 *, f32 *);
+f32 func_800F2094(f32, f32);
+s32 func_800C696C(f32 *, f32, f32, s32, f32 *);
+void func_80800C00_subaddietaxi(Actor *);
+extern s32 D_80800D68_subaddietaxi;
+
+s32 subaddietaxi_entrypoint_11(Actor *arg0, s32 arg1) {
+    TaxiActor *self;
+    void *mem;
+    f32 sp40[3];
+    f32 sp3C;
+    f32 sp34;
+    s32 fade;
+    s32 r;
+    s32 flags;
+    s32 r2;
+
+    self = (TaxiActor *)arg0;
+    mem = func_8010410C();
+    func_800CB698(arg1, 5);
+    timer_reachedZero(&self->unk18);
+    if (self->unk34 != 0.0f) {
+        flags = func_800CB518(arg1);
+        if (flags & 1) {
+            _fxsparkle_entrypoint_1(self->position, 0xB);
+        }
+        r2 = func_8010B990(arg0, 0x204024);
+        if ((r2 & 0x28) != 0) {
+            if (r2 & 0x20) {
+                func_8010AA54(sp40);
+                r = r2 & 8;
+                if (func_800F1884(sp40, &sp3C) != 0) {
+                    if (func_800F2094(sp3C, 90.0f) < 45.0f) {
+                        r = (r2 & 8) + 1;
+                    }
+                } else if (sp40[1] > 0.0f) {
+                    r = (r2 & 8) + 1;
+                }
+            } else {
+                r = r2 & 8;
+            }
+            if (r != 0) {
+                ml_vec3f_clear((f32 *)((u8 *)self + 0x28));
+                self->unk34 = 0.0f;
+                if (func_800C696C(self->position, 50.0f, -50.0f, self->unk14, &sp34) != 0) {
+                    if (self->position[1] < sp34) {
+                        self->position[1] = sp34;
+                    }
+                }
+                if (flags & 4) {
+                    func_800E1610(0, 20.0f, 0.9f, self->position);
+                }
+                if (flags & 2) {
+                    func_80800C00_subaddietaxi(arg0);
+                }
+            }
+        }
+    }
+    fade = _subaddiefade_entrypoint_0(arg0);
+    _subaddiefade_entrypoint_1(arg0, (s32)ml_map_f(self->unk18, 0.0f, 1.0f, 0.0f, 255.0f));
+    self->scale = ml_map_f(self->unk18, 8.0f, self->unk1C, 0.05f, 7.7f);
+    if (fade == 0xFF && _subaddiefade_entrypoint_0(arg0) != 0xFF) {
+        _subaddieaudioquick_entrypoint_2(arg0, self->position, &D_80800D68_subaddietaxi);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) != 0xFF) {
+        func_801078DC(arg0, (u8 *)mem + 0x20);
+    }
+    r = 0;
+    if (self->unk18 == 0.0f || self->position[1] < -30000.0f) {
+        _subaddieDll_entrypoint_4(arg0, 0);
+        r = 1;
+    }
+    return r;
+}
+#endif
+
 
 s32 subaddietaxi_entrypoint_12(Actor *arg0, s32 arg1) {
     return ((Unk80800AC4_subaddietaxi *)arg0)->unk34 == 0.0f;
