@@ -4,6 +4,12 @@
 #include "core2/1ED8C80.h"
 #include "gc/cubesearch.h"
 #include "props.h"
+#include "core2/1E93440.h"
+#include "core2/1EC8070.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1EDCA30.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddiefind.h"
 
 extern ActorData D_80800540_chbilldrillboulder;
 
@@ -25,7 +31,72 @@ ActorData* chbilldrillboulder_entrypoint_2()
 {
     return &D_808005D0_chbilldrillboulder;
 }
+extern s32 D_80800684_chbilldrillboulder[];
+extern s32 D_80800618_chbilldrillboulder[];
+extern s32 D_808006F0_chbilldrillboulder[];
+extern void _chbaddiesetup_entrypoint_9(void);
+extern void _capod_entrypoint_21(s32, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillboulder/func_80800024_chbilldrillboulder.s")
+#else
+// NONMATCHING: stack slots, 0x322 compare as xori vs li/bne, schedule of move a2,a1, jtbl label
+void func_80800024_chbilldrillboulder(Actor* arg0)
+{
+    s32 temp;
+    f32 sp48[3];
+    s32 type;
+    f32 sp38[3];
+    f32* pos;
+
+    temp = func_808004D4_chbilldrillboulder(arg0);
+    pos = arg0->position;
+    func_800BABB8(0, pos, pos, *(f32*)((u8*)arg0 + 0x38),
+                  (arg0->unk6C_9 == 0x322) ? D_80800684_chbilldrillboulder : D_80800618_chbilldrillboulder);
+    _subaddieaudioquick_entrypoint_2(arg0, pos, D_808006F0_chbilldrillboulder);
+    if (temp != 0) {
+        flag_setValueTrue(temp);
+        if (temp == 0x514) {
+            if (arg0->unk64_20) {
+                ml_vec3f_copy(sp48, pos);
+                ml_translateAngleDist(sp48, *(f32*)((u8*)arg0 + 0x48) - 70.0f, 450.0f);
+                func_800F77E8(character_getActiveIndex(), sp48);
+            }
+            func_800F7F98(character_getActiveIndex(), 1);
+            _capod_entrypoint_21(*(s32*)_subaddiefind_entrypoint_2(0x117, 0), 0, 0x1D, 0);
+            flag_setValueTrue(0x5B);
+        }
+    }
+    if (arg0->unk6C_9 == 0x3CF) {
+        type = -1;
+        switch (arg0->unk74_7 - 0x33) {
+        case 0:
+            collectable_spawnItem(arg0->unk6C_0, 4, pos, 0, NULL);
+            break;
+        case 1:
+            type = 2;
+            break;
+        case 2:
+            type = 0x15;
+            break;
+        case 3:
+            type = 0x16;
+            break;
+        case 4:
+            type = 0x17;
+            break;
+        case 5:
+            collectable_spawnItem(arg0->unk6C_0, 2, pos, 0, NULL);
+            break;
+        }
+        if (type != -1) {
+            ml_vec3f_copy(sp38, pos);
+            sp38[1] += 0.5f * func_80103EF4(arg0);
+            _chbaddiesetup_entrypoint_4((void*)_chbaddiesetup_entrypoint_9, type, *(s32*)&sp38[0], *(s32*)&sp38[1], *(s32*)&sp38[2]);
+        }
+    }
+}
+#endif
 
 extern s32 _subaddieDll_entrypoint_6(Actor*, s32);
 extern s32 actor_disableCollision(Actor*);
