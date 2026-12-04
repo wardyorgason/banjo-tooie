@@ -123,7 +123,33 @@ void func_80800144_scinfobar(InfoBar *this, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation and store/load scheduling only (same stores, same call order)
+InfoBar *scinfobar_entrypoint_0(s32 arg0, s32 arg1, s32 arg2)
+{
+    InfoBar *this;
+
+    this = heap_alloc(0x34);
+    this->unk0 = 0x64;
+    this->unk2 = 0;
+    this->unk6 = -1;
+    this->unk4 = arg0;
+    this->unk3 = 0;
+    this->unkA = 0;
+    this->unk1 = arg1;
+    this->unk14 = 0.0f;
+    scinfobar_entrypoint_3(this, arg2);
+    scinfobar_entrypoint_10(this, 0xD8);
+    this->unk24 = 0;
+    this->unk28 = 0;
+    this->unk20 = 0;
+    func_808000B0_scinfobar(this);
+    func_80800000_scinfobar(this, arg0);
+    return this;
+}
+#endif
 
 void scinfobar_entrypoint_1(InfoBar *this)
 {
@@ -225,7 +251,17 @@ void scinfobar_entrypoint_9(InfoBar *this, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/infobar/scinfobar_entrypoint_10.s")
+#else
+// NONMATCHING: register allocation and instruction scheduling only (same loads, stores, constants, arithmetic)
+void scinfobar_entrypoint_10(InfoBar *this, s32 arg1)
+{
+    this->unk8 = arg1;
+    this->unk18 = 250.0f / arg1;
+    this->unk10 = arg1 / (24.0f * this->unkC);
+}
+#endif
 
 s32 scinfobar_entrypoint_11(InfoBar *this)
 {
