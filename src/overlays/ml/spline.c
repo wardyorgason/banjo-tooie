@@ -10,7 +10,7 @@ void mlspline_entrypoint_2(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_3(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_6(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_7(f32, u8, f32 *, f32 *);
-f32 func_8080145C_mlspline(void *, u8, f32 *, void (*)(u8, f32 *, f32 *));
+f32 func_8080145C_mlspline(void *, u8, f32 *, void *, f32);
 f32 func_80801488_mlspline(f32 *, u8, f32, f32, s32, f32, s32);
 f32 mlspline_entrypoint_11(u8, f32 *, f32, f32, s32);
 f32 mlspline_entrypoint_12(u8, f32 *, f32, f32, s32, s32);
