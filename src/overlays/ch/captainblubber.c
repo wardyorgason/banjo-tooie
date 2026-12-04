@@ -319,8 +319,6 @@ s32 func_80800580_chcaptainblubber(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_80800A1C_chcaptainblubber.s")
-
 typedef struct {
     u16 unk0;
     u16 unk2;
@@ -328,7 +326,125 @@ typedef struct {
     u16 unk6;
 } ChCaptainBlubberUnk;
 
+typedef struct {
+    f32 v[3];
+} BlubberVec3;
+
+typedef struct {
+    f32 v[4];
+} BlubberVec4;
+
+typedef struct {
+    f32 v[7];
+} BlubberVec7;
+
 extern ChCaptainBlubberUnk D_80801654_chcaptainblubber[];
+extern BlubberVec4 D_808016E8_chcaptainblubber;
+extern BlubberVec3 D_808016F8_chcaptainblubber;
+extern BlubberVec3 D_80801704_chcaptainblubber;
+extern BlubberVec3 D_80801710_chcaptainblubber;
+extern BlubberVec7 D_8080171C_chcaptainblubber;
+extern BlubberVec3 D_80801738_chcaptainblubber;
+extern s32 D_80801744_chcaptainblubber;
+
+void func_800C3F48(u32);
+void func_800C4140(u32, f32 *, u32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_80800A1C_chcaptainblubber.s")
+#else
+// NONMATCHING: temp registers (switch value in v0 vs v1), the extra move before each sll 21, one spill slot 4 low (0x28 vs 0x2C), .rodata vs R_ labels
+void func_80800A1C_chcaptainblubber(Actor *arg0)
+{
+    s32 flag = 0;
+    BlubberVec4 sp9C;
+    BlubberVec3 sp90;
+    BlubberVec3 sp84;
+    BlubberVec3 sp78;
+    BlubberVec7 sp5C;
+    BlubberVec3 sp50;
+    BlubberVec3 sp44;
+    BlubberVec3 sp38;
+    s32 r;
+
+    switch (D_80801654_chcaptainblubber[arg0->unk70_10].unk0) {
+    case 0x159:
+        sp9C = D_808016E8_chcaptainblubber;
+        if (func_80101E4C(arg0, sp9C.v)) {
+            func_800C4140((((u32)(rand_fBounded(0.9f, 1.1f) * 1023.0f)) << 21) + 0x119564, arg0->position, 0x4B000FA);
+            func_800C4140((((u32)(rand_fBounded(0.9f, 1.1f) * 1023.0f)) << 21) + 0x119614, arg0->position, 0x4B000FA);
+        }
+        if (func_80101E14(arg0, 0.22f)) {
+            func_800C4140(0x4CB194E3, arg0->position, 0x4B000FA);
+        } else if (func_80101E14(arg0, 0.4f)) {
+            func_800C4140(0x4CB194E4, arg0->position, 0x4B000FA);
+        }
+        break;
+    case 0x1C0:
+        if (func_80101E14(arg0, 0.14f)) {
+            func_800C4140(0x7FF19612, arg0->position, 0x4B000FA);
+        } else if (func_80101E14(arg0, 0.55f)) {
+            flag = 1;
+            func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0x1B5C50, arg0->position, 0x4B000FA);
+        }
+        break;
+    case 0x15A:
+        sp90 = D_808016F8_chcaptainblubber;
+        sp84 = D_80801704_chcaptainblubber;
+        if (arg0->unk70_10 == 0xB) {
+            if (func_80101E14(arg0, 0.24f)) {
+                func_800C3F48((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0x9C612);
+            }
+        } else if (func_80101E4C(arg0, sp90.v)) {
+            if (arg0->unk70_10 == 9) {
+                func_800C3F48(0x7FE7D612);
+            } else {
+                func_800C4140(0x7FE7D612, arg0->position, 0x4B000FA);
+            }
+        }
+        if (func_80101E4C(arg0, sp84.v)) {
+            flag = 1;
+            func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0x177450, arg0->position, 0x4B000FA);
+        }
+        break;
+    case 0x1BF:
+        sp78 = D_80801710_chcaptainblubber;
+        if (func_80101E4C(arg0, sp78.v)) {
+            flag = 1;
+            func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0x119451, arg0->position, 0x4B000FA);
+        }
+        break;
+    case 0x17B:
+        sp5C = D_8080171C_chcaptainblubber;
+        sp50 = D_80801738_chcaptainblubber;
+        if (func_80101E4C(arg0, sp5C.v)) {
+            flag = 1;
+            r = rand_iBounded(0x36B0, 0x3E81);
+            func_800C4140(((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + ((((r >> 5) & 0x3FF)) << 11)) + 0x451,
+                          arg0->position, 0x4B000FA);
+        }
+        break;
+    case 0x16D:
+        if (func_80101E14(arg0, 0.07f)) {
+            func_800C4140(0x7FF19612, arg0->position, 0x4B000FA);
+        } else if (func_80101E14(arg0, 0.9f)) {
+            flag = 1;
+            func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0x9C451, arg0->position, 0x4B000FA);
+        }
+        break;
+    }
+    if (flag) {
+        _subaddieskeleton_entrypoint_0(arg0, 0x14, sp38.v);
+        _subaddieskeleton_entrypoint_0(arg0, 6, sp44.v);
+        func_800BBCB8(sp38.v, 0, 1.0f, 1, &D_80801744_chcaptainblubber);
+        func_800BBCB8(sp44.v, 0, 1.0f, 1, &D_80801744_chcaptainblubber);
+    }
+}
+#endif
+
 void _chbadshad_entrypoint_1(Actor*, f32*, f32);
 
 void func_8080143C_chcaptainblubber(Actor* arg0)
