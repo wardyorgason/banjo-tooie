@@ -61,7 +61,71 @@ extern f32 D_80128384[];
 extern f32 D_80128390[];
 extern f32 D_8012839C[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC690.s")
+#else
+// NONMATCHING: FP temporaries spilled differently (3 spills vs 2), e->pos pointer not spilled, scheduling/registers, loop end address re-materialised
+void ml_vec3f_getNormalized(f32*, f32*);
+f32 ml_vec3f_dot_product(f32[3], f32[3]);
+void ml_getScaledVec3f(f32*, f32*, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+s32 map_getCurrent(void);
+
+void func_800BC690(void) {
+    s32 map = map_getCurrent();
+    DbgEntry* e = D_8011A760;
+    f32 v[3];
+    f32 nx;
+    f32 ny;
+    f32 nz;
+    f32 f;
+
+    do {
+        if (e->map == map) break;
+        e++;
+    } while (e != &D_8011A7C0);
+    if (e == &D_8011A7C0) return;
+
+    if (e->unk6 != 0) {
+        func_800B5680((s32)e->pos[1]);
+    }
+
+    D_801282E0.unkD = 1;
+    D_801282E0.unk10 = 1;
+    D_801282E0.unkE = 0;
+    D_801282E0.unkF = 0;
+    D_801282E0.unk12 = e->unk2;
+    D_801282E0.unk11 = e->unk4;
+    D_801282E0.unk0 = heap_alloc(0x5DC0);
+    D_801282E0.unk4 = heap_alloc(0x5DC0);
+
+    ml_vec3f_getNormalized(v, e->dir);
+    nx = -v[0];
+    ny = -v[1];
+    nz = -v[2];
+
+    D_801282E0.mtx[0][0] = 1.0f - (v[0] + v[0]) * v[0];
+    D_801282E0.mtx[1][0] = v[0] * (ny + ny);
+    D_801282E0.mtx[2][0] = v[0] * (nz + nz);
+    D_801282E0.mtx[0][1] = v[1] * (nx + nx);
+    D_801282E0.mtx[1][1] = 1.0f - (v[1] + v[1]) * v[1];
+    D_801282E0.mtx[2][1] = v[1] * (nz + nz);
+    D_801282E0.mtx[0][2] = v[2] * (nx + nx);
+    D_801282E0.mtx[1][2] = v[2] * (ny + ny);
+    D_801282E0.mtx[2][2] = 1.0f - (v[2] + v[2]) * v[2];
+    D_801282E0.mtx[2][3] = 0.0f;
+    D_801282E0.mtx[0][3] = D_801282E0.mtx[2][3];
+    D_801282E0.mtx[1][3] = D_801282E0.mtx[2][3];
+
+    f = ml_vec3f_dot_product(v, v);
+    f = f + f;
+    ml_getScaledVec3f(&D_80128324, v, f);
+    D_801282E0.unk50 = 1.0f;
+    guMtxF2L((void*)&D_801282F4, (void*)&D_80128338);
+    ml_vec3f_copy(D_80128384, v);
+    ml_vec3f_copy(D_80128378, e->pos);
+}
+#endif
 
 #define REG8A0 ((Bcc8A0*)&D_801282E0)
 
