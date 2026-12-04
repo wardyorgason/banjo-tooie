@@ -34,6 +34,12 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+typedef struct {
+    s32 v[4];
+} ChStoneBallV4;
+extern ChStoneBallV4 D_808050BC_chstoneballcontrol;
+void func_80801638_chstoneballcontrol();
+void func_80801884_chstoneballcontrol(Actor *);
 void func_800F4F98(s32 arg0, s32 arg1);
 void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
 void func_800B4470(f32 *, f32 *, s32 *, s32, f32, f32, s32, s32, s32);
@@ -431,7 +437,51 @@ void func_80801330_chstoneballcontrol(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080145C_chstoneballcontrol.s")
+#else
+// NONMATCHING: struct copy of D_808050BC scheduled/registered differently (t6/a1 vs t7/t6), t-reg numbering
+void func_8080145C_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    ChStoneBallV4 a;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = D_808050BC_chstoneballcontrol;
+    idx = -1;
+    func_80801638_chstoneballcontrol(arg0);
+    if (mem[0x39] == 3) {
+        if (flag_getValue(0x5F) != 0 || flag_getValue(0x9EA) != 0) {
+            if (a.v[0] <= 0) {
+                idx = 3;
+            }
+        } else if (flag_getValue(0x5E) != 0 || flag_getValue(0x9E9) != 0) {
+            if (a.v[0] <= 0) {
+                idx = 2;
+            }
+        } else if (a.v[0] <= 0) {
+            idx = 1;
+        }
+        if (idx != -1) {
+            func_80108B04(arg0, idx);
+        }
+    } else {
+        if (a.v[1] < func_80800114_chstoneballcontrol(mem[0x39], 1)) {
+            idx = 1;
+        } else if (a.v[2] < func_80800114_chstoneballcontrol(mem[0x39], 2)) {
+            idx = 2;
+        } else if (a.v[3] < func_80800114_chstoneballcontrol(mem[0x39], 3)) {
+            idx = 3;
+        }
+        if (idx >= 0) {
+            func_80108B04(arg0, idx);
+        } else if (a.v[0] < func_80800114_chstoneballcontrol(mem[0x39], 0)) {
+            func_80801884_chstoneballcontrol(arg0);
+        }
+    }
+}
+#endif
 
 typedef struct {
     /* 0x00 */ u32 unk0;
