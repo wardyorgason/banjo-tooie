@@ -53,6 +53,9 @@ extern s16 D_80804624_chflysaucer[];
 extern s16 D_80804634_chflysaucer[];
 s32 _suspline_entrypoint_2(void *, f32);
 f32 rand_f(void);
+s32 func_800D395C(Actor *);
+s16 func_800D211C(s32);
+s32 collectable_isSpawned(s32, CollectableId);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
