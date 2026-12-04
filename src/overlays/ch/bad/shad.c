@@ -39,9 +39,141 @@ void func_80800090_chbadshad(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_808000E0_chbadshad.s")
+#else
+// NONMATCHING: frame 8 small, scale/shadow spills 8 low, 0.18f from .rodata not R_80800A00, regs/scheduling
+extern void func_800DF410(s32);
+extern f32 func_800DF428(f32);
+extern void func_800DF470(s32);
+extern void func_800DF830(s32);
+extern s32 _subaddiefade_entrypoint_0(Actor*);
+extern f32* func_80101918(f32);
+extern s32 func_801039E4(Unk80132ED0*);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
 
+void func_808000E0_chbadshad(Actor* arg0, s32 arg1)
+{
+    f32 f;
+    Actor* a;
+    f32* p;
+    void* v;
+
+    if (arg0->unk64_17) {
+        return;
+    }
+    f = arg0->scale;
+    a = NULL;
+    if (arg0->unk40 != NULL) {
+        a = func_80106790(arg0->unk40);
+    }
+    if (a != NULL) {
+        func_800DF410(_subaddiefade_entrypoint_0(a));
+    }
+    if (a == NULL || !a->unk74_26) {
+        f *= ml_map_f(*(f32*)((u8*)arg0 + 0x24), 0.0f, 800.0f, 0.53f, 0.18f);
+    } else {
+        f *= 0.5f;
+    }
+    func_800DF470(1);
+    func_800DF428(4000.0f);
+    func_800DF830(arg0->unk7A_14);
+    if (arg0->unk7A_14 == 3) {
+        v = func_800DE448(arg0->position, arg0->rotation, f, NULL, func_801039E4(arg0->unk0));
+        if (v != NULL) {
+            *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+        } else {
+            *(u8*)((u8*)arg0 + 0x7E) &= ~0x10;
+        }
+    } else {
+        p = func_80101918(f);
+        v = func_800DE448(arg0->position, arg0->rotation, f, p, func_801039E4(arg0->unk0));
+        if (v != NULL) {
+            *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+        } else {
+            *(u8*)((u8*)arg0 + 0x7E) &= ~0x10;
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080028C_chbadshad.s")
+#else
+// NONMATCHING: bltz vs bltzl, register numbers, arg0 load from stack after each &&, sra vs sll on 0x1C sign test
+typedef struct {
+    u8 pad0[0x70];
+    s32 unk70_25 : 7;
+    s32 unk70_24 : 1;
+    s32 unk70_23 : 1;
+    s32 unk70_22 : 1;
+    s32 unk70_21 : 1;
+    s32 unk70_20 : 1;
+    s32 unk70_19 : 1;
+    s32 unk70_18_0 : 19;
+} ShadBits70;
+
+typedef struct {
+    u8 pad0[0x78];
+    s32 unk78_31_4 : 28;
+    s32 unk78_3 : 1;
+    s32 unk78_2_0 : 3;
+} ShadBits78;
+
+typedef struct {
+    u8 pad0[0x1C];
+    s32 unk1C_31 : 1;
+    s32 unk1C_30_0 : 31;
+} ShadBits1C;
+
+extern void* func_80105494(Actor*);
+extern s32 func_80104668(Actor*, f32*, f32*, f32*, f32*);
+extern s32 func_8010518C(Actor*);
+extern void func_8010279C(Actor*, f32*);
+extern s32 func_8080086C_chbadshad(Actor*, Actor*, f32*, f32*);
+
+f32 func_8080028C_chbadshad(Actor* arg0, Actor* arg1, f32* arg2)
+{
+    f32 rot[3];
+    f32 sp30;
+
+    sp30 = 0.0f;
+    if (!((ShadBits78*)arg0)->unk78_3
+        && (arg1->actorData[1] & 0x80008000) == 0
+        && arg1->unk7E < 0
+        && (s32)arg2[0] == (s32)arg1->position[0]
+        && (s32)arg2[2] == (s32)arg1->position[2]) {
+        arg1->position[0] = arg2[0];
+        arg1->position[2] = arg2[2];
+        return sp30;
+    }
+    if (((ShadBits70*)arg0)->unk70_19) {
+        ml_vec3f_copy(arg1->position, arg2);
+        return 0.0f;
+    }
+    if (arg0->unk8E != 0 && func_80105494(arg0) == NULL) {
+        if (func_80104668(arg0, arg2, arg1->position, rot, &sp30) != 0) {
+            arg1->actorData[1] = func_8010518C(arg0);
+            func_8010279C(arg1, rot);
+            if (((ShadBits1C*)arg1)->unk1C_31) {
+                *(u8*)((u8*)arg1 + 0x65) &= ~1;
+            } else {
+                *(u8*)((u8*)arg1 + 0x65) |= 1;
+            }
+            return sp30;
+        }
+    }
+    if (func_8080086C_chbadshad(arg1, arg0, &sp30, arg2) == 0) {
+        *(u8*)((u8*)arg1 + 0x65) &= ~1;
+    } else if (((ShadBits1C*)arg1)->unk1C_31) {
+        *(u8*)((u8*)arg1 + 0x65) &= ~1;
+    } else {
+        *(u8*)((u8*)arg1 + 0x65) |= 1;
+    }
+    return sp30;
+}
+#endif
 
 extern Actor* func_80800664_chbadshad(Actor*, f32*, f32);
 void chbadshad_entrypoint_1(Actor* arg0, f32* arg1, f32 arg2)
@@ -215,7 +347,6 @@ void func_8080082C_chbadshad(Actor* arg0)
 u32 func_8010A654(Actor*, s32);
 s32 func_800C6A7C(f32*, f32*, f32*, s32);
 f32 ml_max_f(f32, f32);
-void func_8010279C(Actor*, f32*);
 void func_800F1988(f32*, f32*, f32*);
 void func_801045AC(Actor*, f32*, f32*, s32);
 
