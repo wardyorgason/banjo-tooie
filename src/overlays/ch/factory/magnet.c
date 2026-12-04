@@ -61,6 +61,7 @@ extern Vec3f D_808029B0_chfactorymagnet;
 void func_800C8CB8(s32, Vec3f*);
 void func_800C8FB0(s32, s32, s32, s32);
 s32 rand_iBounded(s32, s32);
+f32 rand_f(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -197,7 +198,49 @@ void func_80801460_chfactorymagnet(Actor* arg0, void* arg1)
     _sumumbofx_entrypoint_7(arg1, func_80103EAC(arg0) * 0.6f, 0, 0x28, sp4C, 0, 0);
 }
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 unk18;
+    u8 unk19;
+} MagnetEntry;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801508_chfactorymagnet.s")
+#else
+// NONMATCHING: m spilled at sp+32 (orig sp+36); float literals from .rodata not R_ labels; unk10/unkC store order; add.s operand order
+void func_80801508_chfactorymagnet(Actor* arg0, s32 arg1)
+{
+    MagnetEntry* ent;
+    u8* m;
+
+    m = actor_getAdditionalMem(arg0, 1);
+    if (rand_f() < 0.2f)
+    {
+        ent = (MagnetEntry*)m + arg1;
+        ent->unk19 = rand_iBounded(0, 3);
+        ent->unk14 = rand_f() * 0.15f + 0.35f;
+        ent->unk10 = ent->unkC = rand_fBounded(1.0f, 3.0f);
+        ent->unk18 = (rand_f() < 0.5f) ? 1 : 2;
+        if (rand_f() < 0.2f)
+        {
+            character_getCoords(character_getActiveIndex(), (f32*)ent);
+            ent->unk0 = ent->unk0 + rand_fBounded(-100.0f, 100.0f);
+            ent->unk4 = ent->unk4 + rand_fBounded(0.0f, 200.0f);
+        }
+        else
+        {
+            ent->unk0 = rand_fBounded(-2000.0f, 1500.0f);
+            ent->unk4 = rand_fBounded(0.0f, 1600.0f);
+            ent->unk8 = rand_fBounded(1200.0f, 1800.0f);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808016A4_chfactorymagnet.s")
 
