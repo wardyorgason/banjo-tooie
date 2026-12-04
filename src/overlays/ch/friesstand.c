@@ -38,14 +38,164 @@ void func_80800030_chfriesstand(Actor* arg0)
     }
 }
 
+void func_808005F0_chfriesstand(Actor* arg0);
+void func_80800620_chfriesstand(Actor* arg0);
+void func_808006D4_chfriesstand(Actor* arg0);
+void func_808009A4_chfriesstand(Actor* arg0);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
+extern u32 D_80800FE8_chfriesstand;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808000C4_chfriesstand.s")
+#else
+// NONMATCHING: spill slot of pos is sp+40 instead of sp+44; jump table in .rodata
+void func_808000C4_chfriesstand(Actor* arg0)
+{
+    f32* pos;
+
+    if (actor_getAdditionalMem(arg0, 1) != 0) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        if (func_801022E4(arg0) != 0xD0 || !func_80102320(arg0, 0.45f, 0.85f)) {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+    }
+    func_800F4EC8(character_getActiveIndex(), (f32*)arg0->actorData, 300.0f, -10.0f, 200.0f);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        func_808005F0_chfriesstand(arg0);
+        if (func_80101E14(arg0, 0.999f)) {
+            if (arg0->unk6C_0 < 2) {
+                arg0->unk6C_0++;
+            } else {
+                func_80102424(arg0, 2);
+            }
+        }
+        func_808009A4_chfriesstand(arg0);
+        break;
+    case 2:
+        func_80800620_chfriesstand(arg0);
+        func_808006D4_chfriesstand(arg0);
+        if (func_80101DDC(arg0)) {
+            arg0->unk6C_0 = 0;
+            func_80102424(arg0, 1);
+        }
+        func_808009A4_chfriesstand(arg0);
+        break;
+    case 3:
+        func_808005F0_chfriesstand(arg0);
+        break;
+    case 4:
+        pos = arg0->position;
+        _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800FE8_chfriesstand, 0.7f);
+        if (func_80101E14(arg0, 0.837f)) {
+            if (arg0->unk3C != 0) {
+                func_800FC660(0xE);
+                inventory_addValue(0x4C, 5 - inventory_getValue(0x4C));
+                func_800FFA88(arg0->unk3C);
+                arg0->unk3C = 0;
+            }
+            _subaddiedialog_entrypoint_11(arg0->unk0,
+                                          character_includedInTransformMask(character_getActiveIndex(), 0x200) ? 0x110B : 0x10FD,
+                                          6, pos, 0x51);
+        }
+        if (func_80101DDC(arg0)) {
+            arg0->unk6C_0 = 0;
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 5:
+        func_808005F0_chfriesstand(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 6);
+        }
+        break;
+    case 6:
+        func_80800620_chfriesstand(arg0);
+        func_808006D4_chfriesstand(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 5);
+        }
+        break;
+    }
+}
+#endif
 
 void func_80800398_chfriesstand(Actor* arg0)
 {
     func_80800970_chfriesstand(arg0);
 }
 
+void func_80800904_chfriesstand(Actor* arg0);
+void func_808009F0_chfriesstand(Actor* arg0, s32 arg1, s32 arg2);
+void func_80800AEC_chfriesstand(Actor* arg0, s32 arg1, s32 arg2);
+void func_80800BB0_chfriesstand(Actor* arg0);
+void _gcdialogcamera_entrypoint_3(void*, s32);
+extern s32 D_80800FF0_chfriesstand[];
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808003B8_chfriesstand.s")
+#else
+// NONMATCHING: arg0 kept in a3 and spilled around calls instead of s0; (u16)arg2 read with lhu; jump table in .rodata
+s32 func_808003B8_chfriesstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* other;
+
+    switch (arg1) {
+    default:
+    case 43: case 44: case 45: case 48: case 49:
+    case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
+    case 60: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69:
+    case 70: case 71: case 72: case 73: case 74: case 75: case 76: case 77: case 78: case 79:
+    case 80: case 81:
+        return 0;
+    case 46:
+        func_808009F0_chfriesstand(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 47:
+        func_80800AEC_chfriesstand(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 50:
+        func_80090734(2, arg0->position);
+        return 1;
+    case 61:
+        func_80800BB0_chfriesstand(arg0);
+        return 1;
+    case 82:
+        _gcdialogcamera_entrypoint_3(D_80800FF0_chfriesstand, *(s32*)&arg0->scale);
+        return 1;
+    case 10:
+        arg0->unk64_16 = 1;
+        func_80102424(arg0, 3);
+        func_80101EE4(arg0, 0);
+        func_80103110(arg0, 1);
+        if (arg0->unk3C != 0) {
+            other = func_80106790(arg0->unk3C);
+            other->unk64_16 = arg0->unk64_16;
+        }
+        _capod_entrypoint_13(arg0->unk0, 0, 0x16, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10E0, 4, arg0->position, 0x51);
+        return 1;
+    case 41:
+        func_80800904_chfriesstand(arg0);
+        return 1;
+    case 42:
+        func_80800970_chfriesstand(arg0);
+        return 1;
+    case 0x95:
+        if (inventory_getValue(0x4C) == 0) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    case 0xB8:
+        switch ((u16)arg2) {
+        case 1:
+            return arg0->unk3C != 0 ? 0x10AE : 0x10AF;
+        case 2:
+            return arg0->unk3C != 0 ? 0x1109 : 0x110A;
+        default:
+            return 0;
+        }
+    }
+}
+#endif
 
 extern u32 D_80801000_chfriesstand;
 extern u32 D_8080100C_chfriesstand;
