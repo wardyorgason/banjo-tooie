@@ -133,7 +133,187 @@ s32 func_808000F0_chfactorytoxiccloud(Actor* arg0, f32* arg1)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_808001B8_chfactorytoxiccloud.s")
+#else
+// NONMATCHING: frame 0x70 vs 0x78 (sp50 vec / temp slots 8 bytes apart), delay-slot fill of first func_80102424 call, .rodata vs R_808013F4 label
+void func_80800AD8_chfactorytoxiccloud(Actor*, f32*);
+s32 func_808012C4_chfactorytoxiccloud(Actor*);
+void func_808010B8_chfactorytoxiccloud(Actor*);
+s32 func_80801164_chfactorytoxiccloud(Actor*, s32, s32);
+s32 timer_reachedValueInc(f32*, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+f32 time_getDelta(void);
+f32 rand_f(void);
+f32 ml_vec3f_distance(f32*, f32*);
+f32 func_800EFB8C(f32*, f32*);
+f32 func_800F1DF4(f32*, f32*);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void ml_vec3f_apply_scale(f32*, f32);
+void func_800CF2D4(s32);
+void actor_enableCollision(Actor*);
+s32 _subaddieDll_entrypoint_11(Actor*, s32, s32);
+extern s32 D_8080148C_chfactorytoxiccloud;
+
+void func_808001B8_chfactorytoxiccloud(Actor* arg0)
+{
+    f32 sp6C[3];
+    f32 sp68;
+    f32 sp5C;
+    f32 sp50[3];
+    f32 dist;
+    f32 speed;
+    f32 f2;
+    s32 s0;
+    s32 i;
+    s32 j;
+    u8* e;
+    u8* p;
+
+    func_80800AD8_chfactorytoxiccloud(arg0, sp6C);
+    if (func_808000F0_chfactorytoxiccloud(arg0, sp6C)) {
+        func_80102424(arg0, 4);
+    } else if (arg0->unk64_19) {
+        func_800CF494();
+        ((ToxicCloudByte65*)arg0)->unk65_3 = 0;
+    }
+    if (((ToxicCloudFlags*)arg0)->unk78_2) {
+        return;
+    }
+    switch (arg0->unk70_10) {
+        case 1:
+            if (timer_reachedValueInc(&arg0->unk58, 0.3f)) {
+                _subaddiefade_entrypoint_1(arg0, 0xFF);
+                arg0->scale = 1.0f;
+                if (arg0->unk64_29) {
+                    func_80102424(arg0, 3);
+                } else {
+                    func_80102424(arg0, 2);
+                }
+            } else {
+                sp68 = ml_map_f(arg0->unk58, 0.0f, 0.3f, 0.0f, 1.0f);
+                _subaddiefade_entrypoint_1(arg0, (u16)(u32)(255.0f * sp68));
+                ((ToxicCloudByte65*)arg0)->unk65_0 = 1;
+                arg0->scale = sp68;
+                actor_enableCollision(arg0);
+                arg0->position[1] += 10.0f;
+            }
+            break;
+        case 2:
+            if (arg0->unk64_29) {
+                func_808010B8_chfactorytoxiccloud(arg0);
+            } else {
+                *(f32*)&arg0->actorData[3] = func_800F15F8(*(f32*)&arg0->actorData[3], 150.0f, time_getDelta() * 200.0f);
+                func_80102BAC(arg0, 0.5f, 0.05f, 5.0f);
+                if ((func_80801164_chfactorytoxiccloud(arg0, 0x125, 4) & 4) || rand_f() < 0.004f) {
+                    f2 = rand_f() * 360.0f;
+                    s0 = (s32)f2;
+                    for (j = 0; j != 6; j++) {
+                        if (_subaddieDll_entrypoint_11(arg0, s0, (s32)*(f32*)&arg0->actorData[3])) {
+                            arg0->unk54 = f2;
+                            break;
+                        }
+                    }
+                }
+                if (func_800CC338(sp6C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1) {
+                    if (func_808012C4_chfactorytoxiccloud(arg0)) {
+                        func_80102424(arg0, 3);
+                    }
+                }
+            }
+            func_80800FCC_chfactorytoxiccloud(arg0, 0);
+            arg0->position[1] = func_800F15F8(arg0->position[1], *(f32*)&arg0->actorData[7] + 120.0f, time_getDelta() * 100.0f);
+            if (*(f32*)&arg0->actorData[4] < arg0->position[1]) {
+                arg0->position[1] = *(f32*)&arg0->actorData[4];
+            }
+            break;
+        case 3:
+            if (arg0->unk64_29) {
+                func_808010B8_chfactorytoxiccloud(arg0);
+            } else {
+                arg0->unk54 = func_800F1DF4(arg0->position, sp6C);
+                func_80102BAC(arg0, 1.0f, 0.1f, 10.0f);
+                *(f32*)&arg0->actorData[3] = func_800F15F8(*(f32*)&arg0->actorData[3], 600.0f, time_getDelta() * 500.0f);
+                if (func_80801164_chfactorytoxiccloud(arg0, 0x125, 4) & 4) {
+                    func_80102424(arg0, 2);
+                }
+                if (func_800CC338(sp6C, arg0->unk70_25 - 1, arg0->unk70_4 - 1) == -1 || !func_808012C4_chfactorytoxiccloud(arg0)) {
+                    func_80102424(arg0, 2);
+                }
+            }
+            func_80800FCC_chfactorytoxiccloud(arg0, 0);
+            if (*(f32*)&arg0->actorData[7] < sp6C[1] && sp6C[1] < *(f32*)&arg0->actorData[4]) {
+                arg0->position[1] = func_800F15F8(arg0->position[1], sp6C[1], time_getDelta() * 100.0f);
+            } else {
+                arg0->position[1] = func_800F15F8(arg0->position[1], *(f32*)&arg0->actorData[7] + 120.0f, time_getDelta() * 100.0f);
+                if (*(f32*)&arg0->actorData[4] < arg0->position[1]) {
+                    arg0->position[1] = *(f32*)&arg0->actorData[4];
+                }
+            }
+            break;
+        case 4:
+            if (arg0->unk64_29) {
+                func_808010B8_chfactorytoxiccloud(arg0);
+            } else {
+                dist = ml_vec3f_distance(sp6C, arg0->position);
+                sp5C = dist / time_getDelta() / 600.0f;
+                speed = func_800EFB8C(arg0->position, sp6C);
+                f2 = speed / time_getDelta();
+                *(f32*)&arg0->actorData[3] = f2;
+                if (600.0f < f2) {
+                    *(f32*)&arg0->actorData[3] = 600.0f;
+                }
+                if (1.0f < sp5C) {
+                    ml_getdiff_vec3f(sp50, sp6C, arg0->position);
+                    ml_vec3f_apply_scale(sp50, 1.0f / sp5C);
+                    ml_vec3f_add(arg0->position, sp50);
+                } else {
+                    arg0->position[0] = sp6C[0];
+                    arg0->position[2] = sp6C[2];
+                }
+                arg0->unk54 = func_800F5F24(character_getActiveIndex());
+                func_80102BAC(arg0, 1.0f, 0.1f, 10.0f);
+            }
+            func_80102424(arg0, 3);
+            if (!arg0->unk64_19) {
+                func_800CF2D4(4);
+                ((ToxicCloudByte65*)arg0)->unk65_3 = 1;
+            }
+            func_80800FCC_chfactorytoxiccloud(arg0, 0);
+            if (*(f32*)&arg0->actorData[7] < sp6C[1] && sp6C[1] < *(f32*)&arg0->actorData[4]) {
+                arg0->position[1] = func_800F15F8(arg0->position[1], sp6C[1], time_getDelta() * 100.0f);
+            } else {
+                arg0->position[1] = func_800F15F8(arg0->position[1], *(f32*)&arg0->actorData[7] + 120.0f, time_getDelta() * 100.0f);
+                if (*(f32*)&arg0->actorData[4] < arg0->position[1]) {
+                    arg0->position[1] = *(f32*)&arg0->actorData[4];
+                }
+            }
+            break;
+        case 5:
+            if (!((ToxicCloudFlags*)arg0)->unk78_2) {
+                func_80102424(arg0, 2);
+            }
+            break;
+    }
+    if (arg0->unk70_10 != 5) {
+        if (arg0->unk7C_12) {
+            e = actor_getAdditionalMem(arg0, 0);
+            p = e + 4;
+            for (i = 0; i != 0x144; i += 0x24) {
+                if (timer_reachedValueInc((f32*)p, *(f32*)e)) {
+                    if (rand_f() < 0.5f) {
+                        func_800BBCB8(arg0->position, 0, arg0->scale, 1, &D_8080148C_chfactorytoxiccloud);
+                    }
+                    func_80800A34_chfactorytoxiccloud(arg0, e);
+                }
+                p += 0x24;
+                e += 0x24;
+            }
+        }
+    }
+}
+#endif
 
 void func_80800A34_chfactorytoxiccloud(Actor* arg0, void* arg1)
 {
@@ -314,7 +494,7 @@ void func_808010B8_chfactorytoxiccloud(Actor* arg0)
     func_8010BA80(arg0, 0x200026, 0x20);
 }
 
-void func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
+s32 func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
 {
     f32 temp;
 
