@@ -309,7 +309,65 @@ void func_8080095C_chmasterjiggy(Actor* actor)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_8080096C_chmasterjiggy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800A40_chmasterjiggy.s")
+extern s32 D_808016B0_chmasterjiggy[];
+extern s32 D_80801760_chmasterjiggy[];
+extern s32 D_80801770_chmasterjiggy[];
+extern s32 D_808016E8_chmasterjiggy[];
+void _sujiggy_entrypoint_15(s32, s32);
+void func_808010E4_chmasterjiggy(Actor*);
+void func_80801448_chmasterjiggy(Actor*);
+void func_80801488_chmasterjiggy(Actor*);
+void func_8080096C_chmasterjiggy(Actor*);
+
+void func_80800A40_chmasterjiggy(Actor* arg0)
+{
+    f32 dt;
+    s32 flag;
+
+    dt = time_getDelta();
+    flag = 0;
+    if (((f32*)&arg0->actorData)[2] < 1.0f) {
+        ((f32*)&arg0->actorData)[2] += dt * ((f32*)&arg0->actorData)[4];
+        if (((f32*)&arg0->actorData)[2] >= 1.0f) {
+            ((f32*)&arg0->actorData)[2] = 1.0f;
+            flag = 1;
+        }
+    }
+    func_808010E4_chmasterjiggy(arg0);
+    func_80801448_chmasterjiggy(arg0);
+    func_80801488_chmasterjiggy(arg0);
+    func_8080096C_chmasterjiggy(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[7])) {
+            func_80800E58_chmasterjiggy(arg0, 3);
+        }
+        break;
+    case 3:
+        ((f32*)&arg0->actorData)[0] = func_800F3780(((f32*)&arg0->actorData)[2], D_808016B0_chmasterjiggy, 7);
+        if (flag) {
+            func_80800E58_chmasterjiggy(arg0, 4);
+        }
+        break;
+    case 4:
+        ((f32*)&arg0->actorData)[0] = func_800F3780(((f32*)&arg0->actorData)[2], D_80801760_chmasterjiggy, 2);
+        func_80018820(0, 0.75f, 0.5f);
+        if (flag) {
+            func_808001D0_chmasterjiggy(arg0, 6);
+        }
+        break;
+    case 5:
+        ((f32*)&arg0->actorData)[1] = func_800F3780(((f32*)&arg0->actorData)[2], D_80801770_chmasterjiggy, 4);
+        if (flag) {
+            _capod_entrypoint_14();
+            _sujiggy_entrypoint_15(_sujiggy_entrypoint_0() - 1, 1);
+        }
+        break;
+    case 6:
+        ((f32*)&arg0->actorData)[0] = ((f32*)&arg0->actorData)[1] = func_800F3780(((f32*)&arg0->actorData)[2], D_808016E8_chmasterjiggy, 2);
+        break;
+    }
+}
 
 extern s32 _sufade_entrypoint_0(s32, void*);
 extern s32 D_80801790_chmasterjiggy;
