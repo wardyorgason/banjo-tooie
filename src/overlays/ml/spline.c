@@ -106,7 +106,58 @@ void mlspline_entrypoint_4(f32 arg0, s32 arg1, f32 *arg2, f32 *arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_5.s")
+#else
+// NONMATCHING: frame/regs/scheduling, 1/6 and 2/3 literals from .rodata not R_ labels; general-case loop is not rotated like the original
+extern f32 ml_clamp_f(f32, f32, f32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+
+void mlspline_entrypoint_5(f32 arg0, s32 arg1, f32 *arg2, f32 *arg3) {
+    f32 x;
+    f32 t;
+    f32 *p;
+    s32 idx;
+    s32 i;
+
+    x = ml_clamp_f(arg0, 0.0f, 1.0f) * (f32)(arg1 - 1);
+    idx = (s32)x;
+    t = x - (f32)idx;
+    if (idx == 0) {
+        for (i = idx * 4; i < 12; i += 4) {
+            p = (f32 *)((u8 *)arg2 + i);
+            *(f32 *)((u8 *)arg3 + i) = ((p[6] - p[0]) * 0.16666667f - (p[3] - p[0]) * 0.5f) * t + (p[3] - p[0]) * 0.5f;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + (p[3] - p[0]) * 0.5f;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + (p[0] * 5.0f + p[3]) * 0.16666667f;
+        }
+    } else if (arg1 == idx + 1) {
+        ml_vec3f_copy(arg3, arg2 + arg1 * 3 - 3);
+    } else {
+        arg2 += (idx - 1) * 3;
+        if (arg1 == idx + 2) {
+            for (i = 0; i != 12; i += 4) {
+                p = (f32 *)((u8 *)arg2 + i);
+                *(f32 *)((u8 *)arg3 + i) = ((p[6] - p[0]) * 0.16666667f + (p[3] - p[6]) * 0.5f) * t + ((p[0] + p[6]) * 0.5f - p[3]);
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + (p[6] - p[0]) * 0.5f;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + ((p[0] + p[6]) * 0.16666667f + p[3] * 0.66666669f);
+            }
+        } else {
+            for (i = 0; i != 3; i++) {
+                p = arg2 + i;
+                arg3[i] = ((p[9] - p[0]) * 0.16666667f + (p[3] - p[6]) * 0.5f) * t + ((p[0] + p[6]) * 0.5f - p[3]);
+                arg3[i] = arg3[i] * t;
+                arg3[i] = arg3[i] + (p[6] - p[0]) * 0.5f;
+                arg3[i] = arg3[i] * t;
+                arg3[i] = arg3[i] + ((p[0] + p[6]) * 0.16666667f + p[3] * 0.66666669f);
+            }
+        }
+    }
+}
+#endif
 
 void mlspline_entrypoint_6(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     ml_getdiff_vec3f(arg3, arg2 + 3, arg2);
