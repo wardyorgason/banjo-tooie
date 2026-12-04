@@ -94,7 +94,52 @@ void func_80800274_chpufferfish(Actor* arg0, s32 arg1)
     arg0->unk79_4 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_808003C8_chpufferfish.s")
+#else
+// NONMATCHING: constant 1 kept in v0 vs at for beql compare (register choice)
+s32 func_808003C8_chpufferfish(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32* p;
+    f32 f;
+
+    switch (arg1) {
+    case 0x3E:
+        p = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+        f = func_80102D78(arg0, p);
+        func_80102924(arg0, f);
+        func_80800274_chpufferfish(arg0, 2);
+        return 1;
+    case 0x40:
+        func_80800274_chpufferfish(arg0, 3);
+        return 1;
+    case 0x8F:
+        switch (arg2) {
+        case 2:
+        case 3:
+            break;
+        case 1:
+        case 4:
+            func_80800274_chpufferfish(arg0, 0);
+            func_8080086C_chpufferfish(arg0, 1);
+            break;
+        }
+        return 1;
+    case 1:
+        func_80800274_chpufferfish(arg0, 0);
+        if (arg0->unk70_10 != 1) {
+            func_8080086C_chpufferfish(arg0, 4);
+        }
+        *(f32*)&arg0->actorData[5] = 2.0f;
+        return 1;
+    case 2:
+        func_80800274_chpufferfish(arg0, 0);
+        func_80107070(arg0, 1);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800518_chpufferfish(Actor* arg0)
 {
