@@ -17,6 +17,9 @@ s32 rand_percentChance(f32);
 u32 character_getActiveIndex(void);
 PlayerState* character_getPlayerState(s32);
 void func_800946C4(PlayerState*, s32);
+void func_800FDC28(u32);
+void func_800D2770(s32, s32);
+void func_800CE8D8(s32, f32, s32);
 void flag_setValueFalse(s32);
 void func_80800094_chhoopswoop(Actor*);
 void func_808006A0_chhoopswoop(Actor*);
@@ -140,7 +143,26 @@ void func_80800620_chhoopswoop(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808006A0_chhoopswoop.s")
+void func_808006A0_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
+    f32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    val = arg0->unk74_7;
+    _subaddiemulti_entrypoint_2();
+    for (i = 0; i < *(s32*)mem; i++) {
+        *(f32*)(mem + i * 0xC + 0x1C) = 0.0f;
+        mem[i * 0xC + 0x15] &= 0xFFFE;
+    }
+    func_80101FDC(arg0, 3);
+    func_800D2770(0xC2, 0);
+    func_800CE8D8(arg0->unk6C_0, val, (s32)val);
+    func_800CE88C(arg0->unk6C_0, 1);
+    flag_setValueFalse(0);
+    func_800FDC28(0xC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808007A4_chhoopswoop.s")
 
