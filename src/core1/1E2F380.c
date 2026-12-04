@@ -117,6 +117,7 @@ extern MotorEntry D_8007B2D0[];
 extern u8 D_8007B4E0[];
 extern f32 D_80041730;
 extern OSMesgQueue* D_8007AF0C;
+void func_800C9EAC(f32, u32*, s32, s32, s32, s32);
 void func_80016934(s32);
 u8 func_80016800(s32);
 void func_800187B4(s32, f32, f32, f32);
@@ -270,5 +271,10 @@ void func_80018820(s32 arg0, f32 arg1, f32 arg2) {
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018854.s")
+
+typedef struct {
+    f32 x;
+    f32 y;
+} MotorSeg;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800189A8.s")
