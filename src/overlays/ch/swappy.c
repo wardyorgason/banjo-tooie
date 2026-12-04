@@ -184,7 +184,60 @@ void func_808003DC_chswappy(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swappy/chswappy_entrypoint_0.s")
+#else
+// NONMATCHING: frame 184 vs 176 (stack offsets of locals), add.s operand order
+extern u16 D_808006CC_chswappy[];
+extern s32 D_80800690_chswappy[];
+s32 func_800B5BE4(s32);
+void func_800BA3FC(s32, s32);
+void func_800F18FC(f32*, f32*, f32*);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+
+void chswappy_entrypoint_0(Actor* arg0, s32 arg1)
+{
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 sp7C[3];
+    void* s6;
+    s32 s0;
+    s32 i;
+
+    if (arg0->unk7C_12 == 0)
+    {
+        return;
+    }
+    if (arg1 != 0)
+    {
+        s6 = (void*)func_800B5BE4(0x1D);
+        func_800BA3FC(s6, 0x9DE);
+    }
+    else
+    {
+        s0 = rand_iBounded(0, 3);
+        s6 = (void*)func_800B5BE4(s0 + 0x1E);
+        func_800BA3FC(s6, D_808006CC_chswappy[s0]);
+    }
+    func_800E3980(spA4);
+    func_800F18FC(arg0->position, spA4, sp7C);
+    ml_vec3f_copy(sp98, arg0->position);
+    sp98[1] -= 200.0f;
+    for (i = 0; i < 2; i++)
+    {
+        ml_vec3f_getVecFromYaw(sp8C, rand_fBounded(-90.0f, 90.0f) + sp7C[0], 50.0f);
+        ml_vec3f_add(sp8C, arg0->position);
+        sp8C[1] += -30.0f + rand_fBounded(0.0f, 100.0f);
+        func_800BABB8(s6, sp8C, sp98, 1.0f, D_80800690_chswappy);
+    }
+}
+#endif
 
 extern ActorData D_808006D4_chswappy;
 ActorData* chswappy_entrypoint_1()
