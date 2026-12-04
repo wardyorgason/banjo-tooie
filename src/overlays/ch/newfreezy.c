@@ -35,7 +35,7 @@ extern void* func_800DE448(f32*, f32*, s32, f32*, s32);
 extern void func_800DF410(s32);
 extern void func_800DF830(s32);
 extern s32 _subaddiefade_entrypoint_0(Actor*);
-extern void func_80800824_chnewfreezy(Actor*, s32, u32, s32);
+extern void func_80800824_chnewfreezy(Actor*, u8*, s32, s32);
 
 void func_80800000_chnewfreezy()
 {
@@ -74,7 +74,56 @@ void func_808000AC_chnewfreezy(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808002C0_chnewfreezy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800824_chnewfreezy.s")
+#else
+// NONMATCHING: frame 112 vs 104, arg homes swapped, temp regs, tbl[i] address recomputed instead of reusing v0
+typedef struct {
+    u8 pad0[0x54];
+    f32 unk54;
+    f32 unk58;
+    u8 pad5C[4];
+} NewfreezyEntryC;
+
+typedef struct {
+    u8 pad0[6];
+    s16 unk6;
+    u8 pad8[8];
+} NewfreezyLink;
+
+void func_80800824_chnewfreezy(Actor* arg0, u8* arg1, s32 arg2, s32 arg3)
+{
+    NewfreezyEntryC* mem;
+    NewfreezyEntryC* p;
+    NewfreezyEntryC* q;
+    NewfreezyLink* tbl;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    tbl = (NewfreezyLink*)(arg1 + 8);
+    for (i = 0; i < arg2; i++)
+    {
+        if (&tbl[arg3] == &tbl[i])
+        {
+            continue;
+        }
+        p = &mem[i];
+        if (p->unk58 != -1.0f)
+        {
+            continue;
+        }
+        if (arg3 != tbl[i].unk6 && i != tbl[arg3].unk6)
+        {
+            continue;
+        }
+        q = &mem[arg3];
+        p->unk54 = q->unk58;
+        p->unk58 = ml_vec3f_distance((f32*)p, (f32*)q) + q->unk58;
+        ml_vec3f_copy((f32*)((u8*)p + 0x24), (f32*)q);
+        func_80800824_chnewfreezy(arg0, arg1, arg2, i);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800974_chnewfreezy.s")
@@ -207,7 +256,7 @@ void func_80800D28_chnewfreezy(Actor* arg0, s32 arg1)
         p = actor_getAdditionalMem(arg0, 0);
         p[idx].unk58 = 100.0f;
         p[idx].unk54 = 0.0f;
-        func_80800824_chnewfreezy(arg0, arg1, arg0->unk6C_0 & 0x1FF, idx);
+        func_80800824_chnewfreezy(arg0, (u8*)arg1, arg0->unk6C_0 & 0x1FF, idx);
     }
 }
 #endif
