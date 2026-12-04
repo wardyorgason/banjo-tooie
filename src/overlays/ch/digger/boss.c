@@ -252,6 +252,7 @@ void func_808059CC_chdiggerboss(Actor*);
 void func_80805A00_chdiggerboss(Actor*, s32);
 s32 func_80805A64_chdiggerboss(Actor*);
 void func_80805B8C_chdiggerboss(Actor*, f32);
+void func_80805C1C_chdiggerboss(Actor*, s32, void*, f32);
 void func_80805D64_chdiggerboss(Actor*, s32);
 s32 func_80805DF4_chdiggerboss(Actor*);
 void func_808062B8_chdiggerboss(Actor*);
@@ -352,6 +353,11 @@ extern s32 D_8080A028_chdiggerboss;
 extern f32 D_8080A038_chdiggerboss;
 extern s16 D_8080A060_chdiggerboss[4];
 extern s32 D_8080A06C_chdiggerboss[][3];
+extern f32 D_8080A084_chdiggerboss;
+extern f32 D_8080A090_chdiggerboss;
+extern f32 D_8080A09C_chdiggerboss;
+extern f32 D_8080A0A8_chdiggerboss;
+extern s32 D_8080A0B4_chdiggerboss;
 extern s32 D_8080A0EC_chdiggerboss;
 extern s16 D_8080A104_chdiggerboss;
 extern s16 D_8080A11C_chdiggerboss[];
@@ -2799,7 +2805,15 @@ s32 func_80805A64_chdiggerboss(Actor* arg0) {
 	return sp2C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80805B8C_chdiggerboss.s")
+void func_80805B8C_chdiggerboss(Actor* arg0, f32 arg1) {
+	if (arg1 > 0.0f) {
+		func_80805C1C_chdiggerboss(arg0, 0, &D_8080A084_chdiggerboss, -90.0f);
+		func_80805C1C_chdiggerboss(arg0, 2, &D_8080A0A8_chdiggerboss, 90.0f);
+	} else {
+		func_80805C1C_chdiggerboss(arg0, 0, &D_8080A090_chdiggerboss, -90.0f);
+		func_80805C1C_chdiggerboss(arg0, 2, &D_8080A09C_chdiggerboss, 90.0f);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80805C1C_chdiggerboss.s")
 
