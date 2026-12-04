@@ -1787,7 +1787,32 @@ s32 func_80803E40_chgameselect(void)
     return i;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803E94_chgameselect.s")
+void func_80803E94_chgameselect(char* arg0, s32 arg1, s32 arg2, s32 arg3, s32* arg4)
+{
+    u8* text;
+    char* dst;
+    s32 i;
+
+    text = (u8*)_gldbstring_entrypoint_1(_gldbstring_entrypoint_0(0, arg1), (s16)arg2);
+    dst = arg0;
+    i = 0;
+    while (*text != 0) {
+        *dst = 0;
+        if (*text == '~') {
+            string_IToA(arg0, arg4[i++]);
+            dst = arg0;
+            while (*dst != 0) {
+                dst++;
+            }
+        } else {
+            *dst = *text;
+            dst++;
+        }
+        text++;
+    }
+    *dst = 0;
+    _gldbstring_entrypoint_2(arg1);
+}
 
 void func_80803F90_chgameselect(char* arg0, s32 arg1, GameSelectPair* arg2)
 {
