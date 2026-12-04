@@ -49,4 +49,10 @@ void func_80800250_chchompaslunch(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080037C_chchompaslunch.s")
+extern u32 D_808004A4_chchompaslunch;
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+
+void func_8080037C_chchompaslunch(Actor* arg0)
+{
+    _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808004A4_chchompaslunch, 0.0f);
+}
