@@ -41,6 +41,8 @@ s32 func_800AE020(void);
 void func_80800AC8_chexploder(Actor*, Actor*, f32*, u32);
 void func_80800D7C_chexploder(Actor*, Actor*, f32*, u32);
 void func_80800F74_chexploder(Actor*, s32);
+void func_808010E0_chexploder(Actor*, Actor*, s32);
+Actor* func_80108474(u32, f32*, s32);
 void func_80801188_chexploder(Actor*, u8*, s32);
 s32 _dbskeleton_entrypoint_0(void*);
 s32 _dbskeleton_entrypoint_2(void*, s32, f32*);
@@ -442,7 +444,72 @@ void chexploder_entrypoint_1(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, u3
 }
 #endif
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+} ExploderArgs;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_2.s")
+#else
+// NONMATCHING: stack spill slots of locals (model/scale/mem), frame layout and scheduling; same operations
+void chexploder_entrypoint_2(Unk80132ED0* arg0, ExploderArgs arg1, f32 arg4, u32 arg5)
+{
+    s32 model;
+    f32 scale;
+    f32 vec[3];
+    Actor* spawn;
+    Actor* parent;
+    u8* mem;
+    f32* sp20;
+
+    model = arg1.unk0;
+    scale = arg4;
+    vec[0] = arg1.unk2;
+    vec[1] = arg1.unk4;
+    vec[2] = arg1.unk6;
+    spawn = func_80108474(0x1FF, vec, (s32)arg1.unk8);
+    mem = actor_getAdditionalMem(spawn, 0);
+    if (arg0 != NULL) {
+        parent = func_80106790(arg0);
+    } else {
+        parent = NULL;
+    }
+    spawn->scale = scale;
+    sp20 = (f32*)spawn->actorData;
+    ml_vec3f_copy(sp20, spawn->position);
+    if (parent != NULL) {
+        func_80101074(spawn->unk0);
+        if (event_sendToActor(parent, 0x8D, model) > 0) {
+            func_80101038(sp20);
+        }
+    }
+    *(u16*)(mem + 0x16) = 0;
+    *(u16*)(mem + 0x14) = model;
+    *(s16*)(mem + 0x54) = arg5;
+    if (parent != NULL) {
+        func_80108944(spawn, parent);
+        spawn->unk74_25 = 0;
+    }
+    func_80103140(spawn, *(u16*)(mem + 0x14), *(u16*)(mem + 0x16));
+    func_80801188_chexploder(spawn, (u8*)func_801039E4(spawn->unk0), (s32)parent);
+    func_80800A18_chexploder(spawn);
+    if (parent != NULL && (arg5 & 0x80) && func_80104248(parent) != 0) {
+        func_80800AC8_chexploder(spawn, parent, sp20, arg5);
+    } else {
+        func_80800D7C_chexploder(spawn, NULL, sp20, arg5);
+    }
+    if (parent != NULL) {
+        func_80101074(spawn->unk0);
+        event_sendToActor(parent, 0x90, *(u16*)(mem + 0x14));
+    }
+    func_80800F74_chexploder(spawn, (s32)parent);
+    func_808010E0_chexploder(spawn, parent, arg5);
+}
+#endif
 
 void chexploder_entrypoint_3(Actor* arg0, f32* arg1, u32 arg2)
 {
