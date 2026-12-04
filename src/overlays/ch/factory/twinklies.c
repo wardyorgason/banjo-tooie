@@ -423,7 +423,32 @@ void func_80800D00_chfactorytwinklies(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800DE0_chfactorytwinklies.s")
+#else
+// NONMATCHING: the i*12 address uses t8 for the final shift where the original reuses t7
+void func_80800DE0_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800A16BC(1);
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            ((s32*)mem)[i] = 0;
+            ((s32*)mem)[i * 3 + 16] = 0;
+            ((s32*)mem)[i * 3 + 17] = 0;
+            ((s32*)mem)[i * 3 + 18] = 0;
+            func_800946C4(character_getPlayerState(i), 1);
+            func_800D2748(i + 0xC3, i + 0x5B);
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+    _subaddiemulti_entrypoint_3(0xA);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800E9C_chfactorytwinklies.s")
