@@ -622,4 +622,55 @@ void func_808010CC_chtiptup(Actor* arg0)
     }
 }
 
+extern void func_8010A624(Actor*);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80801180_chtiptup.s")
+#else
+// NONMATCHING: frame 64 vs 72 and every stack slot 8 lower (one extra live 4-byte slot in the original); temp register numbers
+s32 func_80801180_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    Actor* a;
+    Actor* b;
+    Actor* p;
+
+    switch (arg1) {
+    case 0x18:
+        ml_vec3f_copy(sp34, arg0->position);
+        ml_translateAngleDist(sp34, arg0->rotation[1] + 40.0f, 150.0f);
+        func_800F77E8(character_getActiveIndex(), sp34);
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        func_80102424(arg0, 2);
+        actor_disableCollision(arg0);
+        a = func_80106790(arg0->unk3C);
+        b = func_80106790(a->unk3C);
+        func_8010A624(arg0);
+        func_80102424(a, 2);
+        func_80103110(a, 1);
+        *(u8*)((u8*)a + 0x65) |= 1;
+        flag_setValueTrue(0xBC);
+        func_808008B4_chtiptup(b, 0xB, 0x820);
+        break;
+    case 0x95:
+        p = _subaddiefind_entrypoint_2(0x359, 0);
+        if (p != NULL) {
+            arg0->unk3C = p->unk0;
+        } else {
+            arg0->unk3C = NULL;
+        }
+        break;
+    case 0x40:
+        p = _subaddiefind_entrypoint_2(0x358, 0);
+        if (p != NULL && p->unk70_10 == 1) {
+            _subaddiedialog_entrypoint_11(p->unk0, 0x1045, 0xE, p->position, 0x54);
+            func_80102424(p, 2);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
