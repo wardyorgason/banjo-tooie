@@ -38,7 +38,52 @@ void func_80800018_chmadamegrunty(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_8080005C_chmadamegrunty.s")
+void func_80800200_chmadamegrunty(Actor*);
+s32 func_808008D4_chmadamegrunty(Actor*);
+void func_808003B0_chmadamegrunty(Actor*);
+
+void func_8080005C_chmadamegrunty(Actor* arg0)
+{
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        func_80800200_chmadamegrunty(arg0);
+        break;
+    case 5:
+        if (func_808008D4_chmadamegrunty(arg0) == 0)
+        {
+            character_affectCurrentHealth(character_getActiveIndex(), -1);
+            func_808003B0_chmadamegrunty(arg0);
+        }
+        break;
+    case 6:
+        if (timer_reachedZero(&arg0->unk58) != 0)
+        {
+            func_8080082C_chmadamegrunty(arg0, (arg0->unk64_20 != 0) ? 7 : 1);
+            arg0->unk64_20 = 0;
+        }
+        break;
+    case 7:
+        if (timer_reachedZero_dupe(&arg0->unk58) != 0)
+        {
+            if (_subaddiedialog_entrypoint_16() != 0)
+            {
+                if (_subaddiedialog_entrypoint_11(arg0->unk0, 0x10CB, 0, NULL, 0x43) != 0)
+                {
+                    func_8080082C_chmadamegrunty(arg0, 1);
+                    event_sendToActorsOfType(0x3D4, 7, 0);
+                    _subaddieDll_entrypoint_4(arg0, 0);
+                }
+            }
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+    default:
+        break;
+    }
+}
 
 s32 func_80800198_chmadamegrunty(Actor* arg0, s32 arg1, s32 arg2)
 {
