@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory.h"
 
 extern s32 D_8012AE80;
 extern u8 D_8012AE98[];
@@ -28,11 +29,46 @@ extern Unk84a *D_8012AE84;
 extern void *D_8012AF60;
 extern void *func_800B42A0(void *arg0, s16 *arg1);
 
+void _gcboundDll_entrypoint_3(void *, s32, s32, s32, s32, s32, s32, s32);
 void _gcboundDll_entrypoint_4(void *, s32, s32, s32, s32, s32);
 void _gcboundDll_entrypoint_5(void *, s32, s32, s32, s32, s32, s32);
-s32 func_800CBC3C(s32);
+s32 func_800CBC3C(f32 *);
 s32 func_800CC4D4(s32, s32);
 void func_800CD08C(s32, f32 *);
+void *func_800CB910(void *);
+void *func_800CB8F0(void *);
+s32 func_800CBDD4(f32 *, s32, s32);
+s32 func_800CCAB0(s32, s32, s32, s32, s32);
+f32 func_800EFC7C(f32 *, f32 *);
+
+typedef struct {
+    u8 pad0[2];
+    u8 unk2;
+    u8 pad3[1];
+    f32 unk4;
+    u8 pad8[8];
+    f32 unk10;
+    u32 unk14;
+    u8 pad18[4];
+} GcboundElem;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    u8 pad8[6];
+    s16 unkE;
+    f32 unk10;
+    u32 unk14_0:17;
+    u32 unk14_17:3;
+    u32 unk14_20:12;
+} GcboundSub;
+
+typedef struct {
+    s32 unk0;
+    u8 *unk4;
+    s32 unk8;
+    GcboundElem *unkC;
+} GcboundDllState;
 
 void *func_800CB890(void *arg0)
 {
@@ -72,9 +108,9 @@ void *func_800CB948(void *arg0)
     return func_800CB910(arg0);
 }
 
-void func_800CB968()
+void *func_800CB968(void *arg0)
 {
-    func_800CB8BC();
+    return func_800CB8BC(arg0);
 }
 
 void func_800CB988()
@@ -110,7 +146,10 @@ void func_800CBA44()
     _gcboundDll_entrypoint_8(&D_8012AE80);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBA68.s")
+void func_800CBA68(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+{
+    _gcboundDll_entrypoint_3(&D_8012AE80, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
+}
 
 void func_800CBAC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
@@ -170,7 +209,30 @@ s32 func_800CBC00(s32 arg0)
     return *(u16 *)((u8 *)func_800CB8F0(&D_8012AE94[arg0]) + 0x14) & 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBC3C.s")
+#else
+// NONMATCHING: register allocation and store scheduling only
+s32 func_800CBC3C(f32 *arg0)
+{
+    GcboundDllState *d = (GcboundDllState *)&D_8012AE80;
+    GcboundElem *elem;
+    GcboundSub *sub;
+    GcboundSub *subend;
+
+    for (elem = (GcboundElem *)d->unk4; elem < (GcboundElem *)d->unk4 + d->unk0; elem++) {
+        subend = (GcboundSub *)func_800CB910(elem);
+        for (sub = (GcboundSub *)func_800CB8F0(elem); sub < subend; sub++) {
+            if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+                arg0[1] < sub->unk4 + (f32)sub->unkE &&
+                func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                return elem - (GcboundElem *)d->unk4;
+            }
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBD84.s")
@@ -195,9 +257,67 @@ s32 func_800CBD84(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC078.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC338.s")
+#else
+// NONMATCHING: stack frame size / slot offsets only (frame 0x30 vs 0x38)
+s32 func_800CC338(f32 *arg0, s32 arg1, s32 arg2)
+{
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
 
+    elem = (GcboundElem *)&D_8012AE84[arg1];
+    if (func_800CC4D4((s32)arg0, arg1) != -1) {
+        return -1;
+    }
+    first = (GcboundSub *)func_800CB8F0(elem);
+    sub = first + arg2;
+    if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+        arg0[1] < sub->unk4 + (f32)sub->unkE &&
+        func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+        return arg2;
+    }
+    end = (GcboundSub *)func_800CB910(elem);
+    for (sub = first; sub < end; sub++) {
+        if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+            arg0[1] < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+            return sub - first;
+        }
+    }
+    return -1;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC4D4.s")
+#else
+// NONMATCHING: stack frame size only (0x30 vs 0x38)
+s32 func_800CC4D4(s32 arg0, s32 arg1)
+{
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
+
+    elem = (GcboundElem *)&D_8012AE84[arg1];
+    if (!*(u8 *)((u8 *)elem + 3)) {
+        return -1;
+    }
+    first = (GcboundSub *)func_800CB948(elem);
+    end = (GcboundSub *)func_800CB968(elem);
+    for (sub = first; sub < end; sub++) {
+        if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+            *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return sub - first;
+        }
+    }
+    return -1;
+}
+#endif
 
 s32 func_800CC5E8()
 {
@@ -257,11 +377,66 @@ s32 func_800CC6CC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCAB0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCDF4.s")
+s32 func_800CCDF4(s32 arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4)
+{
+    s32 v;
+
+    if (*arg1 == -1) {
+        v = func_800CBDD4((f32 *)arg0, arg3, arg4);
+        *arg1 = v;
+        if (v == -1) {
+            *arg2 = -1;
+            return 0;
+        }
+    }
+    v = func_800CCAB0(arg0, *arg1, (*arg2 == -1) ? 0 : *arg2, arg3, arg4);
+    *arg2 = v;
+    if (v >= 0) {
+        return 1;
+    }
+    v = func_800CBDD4((f32 *)arg0, arg3, arg4);
+    *arg1 = v;
+    if (v == -1) {
+        *arg2 = -1;
+        return 0;
+    }
+    v = func_800CCAB0(arg0, *arg1, 0, arg3, arg4);
+    *arg2 = v;
+    if (v >= 0) {
+        return 1;
+    }
+    *arg1 = -1;
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCEF4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCFEC.s")
+typedef struct {
+    u8 pad0[4];
+    u8 *unk4;
+    u8 pad8[4];
+    u8 *unkC;
+    u8 pad10[4];
+    u8 *unk14;
+    u8 pad18[0xC8];
+    u8 *unkE0;
+} GcboundDefrag;
+
+void func_800CCFEC(void)
+{
+    if (((GcboundDefrag *)&D_8012AE80)->unk4) {
+        ((GcboundDefrag *)&D_8012AE80)->unk4 = defrag(((GcboundDefrag *)&D_8012AE80)->unk4);
+    }
+    if (((GcboundDefrag *)&D_8012AE80)->unkC) {
+        ((GcboundDefrag *)&D_8012AE80)->unkC = defrag(((GcboundDefrag *)&D_8012AE80)->unkC);
+    }
+    if (((GcboundDefrag *)&D_8012AE80)->unk14) {
+        ((GcboundDefrag *)&D_8012AE80)->unk14 = defrag(((GcboundDefrag *)&D_8012AE80)->unk14);
+    }
+    if (((GcboundDefrag *)&D_8012AE80)->unkE0) {
+        ((GcboundDefrag *)&D_8012AE80)->unkE0 = defrag(((GcboundDefrag *)&D_8012AE80)->unkE0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD08C.s")
 
