@@ -354,7 +354,51 @@ void chvolcanobits_entrypoint_4(Actor* arg0, s16* arg1, s16* arg2, s32 arg3, Unk
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800EF0_chvolcanobits.s")
+#else
+// NONMATCHING: all stack slots 4 bytes low, frame 8 bytes big; code otherwise identical
+void func_80800EF0_chvolcanobits(Actor* arg0)
+{
+    f32* pos;
+    f32* rot;
+    f32* vel;
+    u8* p;
+    Actor* a;
+
+    p = func_8080108C_chvolcanobits((s32*)arg0);
+    a = NULL;
+    _subaddiefind_entrypoint_10(arg0, 0x429, (((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) + 1);
+    pos = arg0->position;
+    ml_vec3f_clear(pos);
+    rot = (f32*)((u8*)arg0 + 0x18);
+    ml_vec3f_clear(rot);
+    vel = (f32*)((u8*)arg0 + 0x28);
+    ml_vec3f_clear(vel);
+    *(f32*)((u8*)arg0 + 0x2C) = *(f32*)((u8*)arg0 + 0x2C) - (f32)*(s16*)(p + 4);
+    if (arg0->unk3C != NULL) {
+        a = func_80106790(arg0->unk3C);
+    }
+    if (a != NULL) {
+        arg0->unk54 = a->position[1] - arg0->position[1];
+    }
+    if (flag_getValue(*(s16*)(p + 6))) {
+        ml_vec3f_copy(pos, rot);
+        func_80101FDC(arg0, 3);
+        actor_mark_delete(arg0);
+    } else {
+        ml_vec3f_copy(pos, vel);
+        func_80101FDC(arg0, 1);
+        func_80103110(arg0, 1);
+        arg0->unk79_4 = 2;
+    }
+    if (a != NULL) {
+        a->position[1] = arg0->position[1] + arg0->unk54;
+    }
+    arg0->unk5F = 0;
+    func_80801040_chvolcanobits(arg0);
+}
+#endif
 
 void func_80801040_chvolcanobits(Actor* arg0)
 {
