@@ -363,7 +363,135 @@ s32 func_808007B8_chbounce(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, s32 arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_8.s")
+#else
+// NONMATCHING: frame 112 vs 120 (spill slots shifted), mode dispatch branch layout, .rodata vs R_80800FC8/FCC/FD0/FD4/FD8 labels
+extern s32 D_808014AC_chbounce;
+extern void func_80104580(Actor*);
+extern f32 time_getDelta(void);
+extern void ml_getScaledVec3f(f32*, f32*, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern void ml_vec3f_apply_scale(f32*, f32);
+extern f32 ml_vec3f_dot_product(f32*, f32*);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_assign_value(f32*, f32, f32, f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void func_800C4B64(f32);
+extern void func_800C4B70(s32);
+extern void func_800C4B7C(s32);
+extern void func_8010D930(s32, s32, f32*, s32*);
+extern f32 ml_vec3f_magnitude(f32*);
+extern void ml_vec3f_set_length(f32*, f32);
+extern void func_8010A63C(Actor*);
+extern void* func_80105494(Actor*);
+extern f32 mlAbsF(f32);
+extern f32 func_800BECCC(void);
+extern s32 event_sendToActor(Actor*, s32, s32);
+extern void actor_mark_delete(Actor*);
+extern s32 func_808007B8_chbounce(Actor*, f32*, f32*, f32*, s32);
+extern void func_80800F74_chbounce(Actor*);
+
+void chbounce_entrypoint_8(Actor* arg0) {
+    chbounce_def* def;
+    chbounce_mem2* mem;
+    f32 dt;
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32* v;
+    f32 mag;
+    f32 f;
+    void* p;
+
+    func_80104580(arg0);
+    dt = time_getDelta();
+    mem = (chbounce_mem2*)actor_getAdditionalMem(arg0, 2);
+    def = &D_80800FE0_chbounce[mem->unk24 & 0x7F];
+    if (((u32) * (u16*)((u8*)mem + 0x26) >> 13) == 1) {
+        mem->unk20 = mem->unk20 + dt;
+        ml_vec3f_copy(sp60, (f32*)mem);
+        v = (f32*)((u8*)mem + 0xC);
+        ml_getScaledVec3f(sp54, v, dt);
+        ml_vec3f_add((f32*)mem, sp54);
+        if (1.2f < mem->unk20) {
+            mem->unk24 |= 0x80;
+        }
+        if (!((def->unk0 & 0x40) && mem->unk20 < 1.2f)
+            && (func_808007B8_chbounce(arg0, sp60, (f32*)mem, sp48, def->unk0 & 8) != 0
+                || ((def->unk0 & 0x200) && mem->unk10 < (f32)(-(def->unk14 / 2 + def->unk12))))) {
+            if (def->unk0 & 0x204) {
+                ml_vec3f_assign_value(sp48, 0.0f, 1.0f, 0.0f);
+            }
+            ml_vec3f_apply_scale(v, -1.0f);
+            f = ml_vec3f_dot_product(v, sp48);
+            ml_vec3f_apply_scale(sp48, f + f);
+            ml_getdiff_vec3f(v, sp48, v);
+            *(s16*)((u8*)mem + 0x30) = *(s16*)((u8*)mem + 0x30) + 1;
+            if (mem->unk28 != 0) {
+                if (mem->unk32 & 0x2000) {
+                    f = ml_map_f((f32)*(s16*)((u8*)mem + 0x30), 1.0f, 4.0f, 1.0f, 0.65f);
+                } else {
+                    f = 1.0f;
+                }
+                func_800C4B64(mem->unk2C * f);
+                func_800C4B70((s32)((f32)mem->unk2A * f));
+                func_800C4B7C(mem->unk28);
+                func_8010D930(3, *(u32*)((u8*)arg0 + 0x70) & 1, (f32*)mem, &D_808014AC_chbounce);
+            }
+            ml_vec3f_apply_scale(v, *(f32*)((u8*)def + 0x1C));
+            mag = ml_vec3f_magnitude(v);
+            if (800.0f < mag) {
+                ml_vec3f_set_length(v, 800.0f);
+                mag = 800.0f;
+            }
+            if ((mag < 200.0f && 10.0f < sp48[1]) || mag < 10.0f) {
+                mem->unk26 = (u8)((mem->unk26 & 0xFF1F) | 0x40);
+                mem->unk24 |= 0x80;
+                if (def->unk0 & 0x10) {
+                    func_8010A63C(arg0);
+                }
+            }
+            if (def->unk0 & 0x200) {
+                p = func_80105494(arg0);
+                if (p != 0) {
+                    mem->unk4 = *(f32*)((u8*)p + 0x1C);
+                }
+            }
+        } else {
+            if (def->unk0 & 0x100) {
+                mem->unk10 = mem->unk10 - 4000.0f * dt;
+            } else if (def->unk0 & 0x800) {
+                mem->unk10 = mem->unk10 - 750.0f * dt;
+            } else {
+                mem->unk10 = mem->unk10 - 1500.0f * dt;
+            }
+        }
+        ml_vec3f_copy(arg0->position, (f32*)mem);
+    } else if (((u32) * (u16*)((u8*)mem + 0x26) >> 13) == 2) {
+        if (def->unk0 & 2) {
+            mem->unk18 = mem->unk18 + mem->unk1C * dt;
+            while (mem->unk18 >= 360.0f) {
+                mem->unk18 -= 360.0f;
+            }
+            while (mem->unk18 < 0.0f) {
+                mem->unk18 += 360.0f;
+            }
+            *(f32*)((u8*)arg0 + 0x48) = mem->unk18;
+        }
+        if (mlAbsF(mem->unk1C) < 0.1f || !(def->unk0 & 2)) {
+            func_80800F74_chbounce(arg0);
+        }
+    }
+    if (arg0->position[1] < func_800BECCC() - 1000.0f) {
+        if (event_sendToActor(arg0, 0x4D, 0) > 0) {
+            func_80800F74_chbounce(arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+    }
+}
+#endif
 
 void* chbounce_entrypoint_9(Actor* arg0) {
     return (u8*)actor_getAdditionalMem(arg0, 2) + 0xC;
