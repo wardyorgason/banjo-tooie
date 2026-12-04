@@ -38,6 +38,8 @@ void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2);
 void *func_800B2400(s32 arg0, s32 arg1);
 void func_800B2540(void *arg0, s32 *arg1);
 void func_800B26C8(void *arg0);
+void func_800B25D8(void *arg0, void *arg1, s32 arg2);
+extern void _dbpalette_entrypoint_0(s32, s32, s32 *);
 void func_800B2464(void *arg0, u32 *arg1, void *arg2);
 extern f32 mlAbsF(f32);
 
@@ -182,7 +184,30 @@ void func_800B2540(void *arg0, s32 *arg1) {
     osWritebackDCache(start, (end - start) * 16);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B25D8.s")
+#else
+// NONMATCHING: frame size/stack slot of pal, register allocation
+void func_800B25D8(void *arg0, void *arg1, s32 arg2) {
+    Ds7Entry *start;
+    Ds7Entry *end;
+    Ds7Entry *p;
+    Ds7Entry *q;
+    s32 i;
+    u32 pal[3];
+
+    start = (Ds7Entry *)((u8 *)arg0 + 0x18);
+    end = start + ((u32)((Ds7Model *)arg0)->unk16 >> 1);
+    q = (Ds7Entry *)((u8 *)arg1 + 0x18);
+    for (p = start; p < end; p++, q++) {
+        _dbpalette_entrypoint_0(arg2, *(u16 *)((u8 *)q + 6) & 0x1FF, (s32 *)pal);
+        for (i = 0; i < 3; i++) {
+            ((u8 *)p)[0xC + i] = (s32)(pal[i] * ((u8 *)q)[0xC + i]) >> 8;
+        }
+    }
+    osWritebackDCache(start, (end - start) * 16);
+}
+#endif
 
 void func_800B26C8(void *arg0) {
     defrag(arg0);
