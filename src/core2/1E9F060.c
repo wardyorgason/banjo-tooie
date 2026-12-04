@@ -18,6 +18,8 @@ void func_800FB508(void*, void*);
 s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
 s32 func_800C6A7C(f32*, f32*, f32*, s32);
 s32 func_800C69FC(void);
+s32 func_800C5E14(UNKfunc_800C68A0_ARG0*);
+void func_800C5F40(UNKfunc_800C68A0_ARG0*, void*, s32);
 
 void func_800C5770(void) {
 }
@@ -198,7 +200,7 @@ void* func_800C5BC4(UNKfunc_800C68A0_ARG0* arg0)
     return defrag(arg0);
 }
 typedef struct {
-	u8 pad0[0xC];
+	f32 unk0[3];
 	f32 unkC;
 	s32 unk10;
 	u16 unk14;
@@ -306,10 +308,13 @@ void func_800C5EB8(UNKfunc_800C68A0_ARG0* arg0, f32 arg1, s32 arg2, s32 arg3, f3
 	ml_vec3f_copy(arg0->unk64, arg4);
 }
 
-void func_800C5F40(UNKfunc_800C68A0_ARG0* arg0, UNKfunc_800C68A0_ARG0* arg1, s32 arg2)
+void func_800C5F40(arg0, arg1, arg2)
+UNKfunc_800C68A0_ARG0* arg0;
+void* arg1;
+s32 arg2;
 {
-	func_800C5EB8(arg0, *(f32*)&arg1->unkC, arg1->unk10, *(s16*)((u8*)arg1 + 0x14),
-	              (f32*)arg1, arg1->unk18, (void*)arg2);
+	func_800C5EB8(arg0, *(f32*)((u8*)arg1 + 0xC), *(s32*)((u8*)arg1 + 0x10),
+	              *(s16*)((u8*)arg1 + 0x14), (f32*)arg1, *(s32*)((u8*)arg1 + 0x18), (void*)arg2);
 }
 
 void func_800C5F8C(UNKfunc_800C68A0_ARG0* arg0)
@@ -339,7 +344,35 @@ void func_800C6038(UNKfunc_800C68A0_ARG0* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C6060.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C6320.s")
+#else
+// NONMATCHING: only stack layout (frame 96 vs 80) and one reordered arg setup
+void func_800C6320(UNKfunc_800C68A0_ARG0* arg0)
+{
+	f32 sp30[3];
+	Struct_800C5BE4 sp44;
+	void* ret;
+	s32 state;
+
+	ml_vec3f_copy(sp30, arg0->unk4C);
+	ret = func_800C5CC0(sp30, arg0->unk78, -1300.0f, arg0->unk84 | 0x20020, &sp44);
+	if (ret != NULL) {
+		if (0.0f <= sp44.unk0[1]) {
+			func_800C5F40(arg0, &sp44, 0);
+		}
+	}
+	ret = func_800C5CC0(sp30, arg0->unk74 - sp30[1] + 50.0f, arg0->unk74 - sp30[1] - 50.0f,
+	                    arg0->unk88, &sp44);
+	if (ret != NULL || arg0->unk9C != 0) {
+		func_800C5FCC(arg0, sp44.unkC, ret);
+	}
+	state = func_800C5E14(arg0);
+	if (state != 3) {
+		func_800C5A10(arg0, state);
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C6420.s")
 
