@@ -107,7 +107,131 @@ void func_80800210_chcrusherboulder(Actor *arg0)
     }
 }
 
+f32 _sumumbofx_entrypoint_22(void*);
+void _sumumbofx_entrypoint_1(void*, s32);
+void func_80800F38_chcrusherboulder(Actor*);
+void func_800187B4(s32, f32, f32, f32);
+s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+void func_80800100_chcrusherboulder(void*, Vec3f*);
+void func_8010A800(Actor*, s32);
+extern s32 D_808013A0_chcrusherboulder[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800338_chcrusherboulder.s")
+#else
+// NONMATCHING: stack slot of the float local r (0x34 vs 0x30), temp registers; .rodata labels
+void func_80800338_chcrusherboulder(Actor* arg0)
+{
+    void* mem;
+    u8 v;
+    f32 r;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        func_80800100_chcrusherboulder(mem, &arg0->position);
+        if (arg0->position[1] > 5.0f) {
+            arg0->position[1] -= 210.0f * time_getDelta();
+        } else {
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFEF;
+            arg0->unk58 = 0.0f;
+            func_80800A1C_chcrusherboulder(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80800100_chcrusherboulder(mem, &arg0->position);
+        arg0->position[1] = 15.0f;
+        *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+        if (flag_getValue(0x4FB)) {
+            func_80800A1C_chcrusherboulder(arg0, 5);
+        } else {
+            func_80800A1C_chcrusherboulder(arg0, 4);
+        }
+        flag_setValueTrue(0x4FD);
+        flag_setValueTrue(0x9DF);
+        break;
+    case 4:
+        func_80800100_chcrusherboulder(mem, &arg0->position);
+        if (_sumumbofx_entrypoint_22(mem) <= 0.02f) {
+            _sumumbofx_entrypoint_1(arg0, 1);
+            func_8010A800(arg0, 0);
+            func_80800A1C_chcrusherboulder(arg0, 6);
+        }
+        break;
+    case 6:
+        if (flag_getValue(0x4FB)) {
+            _capod_entrypoint_13(arg0->unk0, NULL, 4, 0x4030);
+            func_80800A1C_chcrusherboulder(arg0, 7);
+        }
+        break;
+    case 5:
+        func_80800100_chcrusherboulder(mem, &arg0->position);
+        if (_sumumbofx_entrypoint_22(mem) <= 0.02f) {
+            _sumumbofx_entrypoint_1(arg0, 1);
+            func_8010A800(arg0, 0);
+            func_80800A1C_chcrusherboulder(arg0, 7);
+        }
+    case 7:
+        if (arg0->position[0] < -2850.0f) {
+            func_80800A1C_chcrusherboulder(arg0, 0xC);
+        }
+        if (arg0->position[0] < -1900.0f) {
+            if (-2350.0f < arg0->position[0]) {
+                if (*(f32*)((u8*)arg0 + 0x34) < 500.0f) {
+                    *(f32*)((u8*)arg0 + 0x34) += 2.0f;
+                }
+            } else {
+                if (0.0f < *(f32*)((u8*)arg0 + 0x34)) {
+                    *(f32*)((u8*)arg0 + 0x34) -= 2.0f;
+                }
+            }
+            if (-325.0f < arg0->position[2]) {
+                if (rand_f() < 0.4f) {
+                    arg0->position[2] -= rand_fBounded(4.0f, 8.0f);
+                    arg0->rotation[2] = -rand_fBounded(2.0f, 8.0f);
+                }
+            }
+            if (arg0->position[2] < -375.0f) {
+                if (rand_f() < 0.4f) {
+                    arg0->position[2] += rand_fBounded(4.0f, 8.0f);
+                    arg0->rotation[2] = rand_fBounded(2.0f, 8.0f);
+                }
+            }
+            if (arg0->unk74_30) {
+                r = rand_fBounded(0.2f, 0.3f);
+                arg0->position[0] -= 144.0f * time_getDelta() * r;
+                v = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x24), arg0->position, 1, D_808013A0_chcrusherboulder, arg0->unk70_0);
+                *(f32*)((u8*)arg0 + 0x24) = *(f32*)&v;
+                if (rand_f() < 0.2f) {
+                    *(u8*)((u8*)arg0 + 0x74) = *(u8*)((u8*)arg0 + 0x74) & 0xFFBF;
+                }
+            } else {
+                r = rand_fBounded(0.9f, 1.0f);
+                arg0->position[0] -= 144.0f * time_getDelta() * r;
+                if (rand_f() < 0.2f) {
+                    *(u8*)((u8*)arg0 + 0x74) = *(u8*)((u8*)arg0 + 0x74) | 0x40;
+                }
+            }
+            func_80800F38_chcrusherboulder(arg0);
+            if (!arg0->unk64_20) {
+                func_800187B4(0, 1.0f, 1.0f, 6.5f);
+                *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) | 0x10;
+            }
+        } else {
+            arg0->position[0] -= 144.0f * time_getDelta();
+        }
+        break;
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_8080087C_chcrusherboulder.s")
 
