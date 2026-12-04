@@ -257,7 +257,60 @@ f32 func_8080063C_chdragonbrothers(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808006C8_chdragonbrothers.s")
+#else
+// NONMATCHING: add.s operand order on the unk44 update, scheduling of the 0.0f store, .rodata vs R_ label for 0.085f
+void func_808006C8_chdragonbrothers(Actor* arg0)
+{
+    f32 sp60[4];
+    f32 sp5C;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 dt;
+    UnkDragonMem* p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    if (!arg0->unk74_29) {
+        return;
+    }
+    character_getCoords(p->unk20, sp60);
+    sp5C = func_8080063C_chdragonbrothers(arg0);
+    p->unk44 = (func_800F1DCC(sp5C, p->unk3C) - p->unk44) * 0.085f + p->unk44;
+    p->unk40 = p->unk40 + p->unk44;
+    if (func_80016B54(0, 0) == 0) {
+        if (func_80016B30(0, 3) == 1) {
+            switch (p->unk55) {
+                case 2:
+                    p->unk55 = 1;
+                    func_800C3FC0(0x488, 1.0f, 0x2EE0);
+                    break;
+                case 1:
+                    p->unk55 = 0;
+                    func_800C3FC0(0x488, 1.0f, 0x2EE0);
+                    break;
+                case 0:
+                    p->unk55 = 2;
+                    func_800C3FC0(0x487, 1.0f, 0x2EE0);
+                    break;
+            }
+            func_808005A4_chdragonbrothers(p->unk30, p->unk55);
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        p->unk24[i] = (p->unk30[i] - p->unk24[i]) * dt * 5.0f + p->unk24[i];
+    }
+    func_800EFCD8(sp50, p->unk40, p->unk24[0]);
+    sp50[1] = p->unk24[2];
+    sp44[0] = p->unk24[1];
+    sp44[2] = 0.0f;
+    sp44[1] = p->unk40;
+    _ncpod_entrypoint_8(func_80110024(func_800F5EF8(p->unk20)), sp50, sp44);
+    p->unk3C = sp5C;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808008C8_chdragonbrothers.s")
