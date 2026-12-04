@@ -55,7 +55,156 @@ void func_8080000C_chamazongoldhordeofficial(Actor *arg0)
     _susubgame_entrypoint_12((s32)((u8 *)p + 0x6C), D_808011C0_chamazongoldhordeofficial);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazongoldhordeofficial/func_80800150_chamazongoldhordeofficial.s")
+void _suexpression_entrypoint_10(void *, Unk80132ED0 *, u32);
+void _sudeflect_entrypoint_0(f32 *, f32, f32, s32);
+void _subaddieDll_entrypoint_12(void *, s16 *);
+void func_80800E64_chamazongoldhordeofficial(Actor *);
+s32 func_80800F40_chamazongoldhordeofficial(Actor *, s32, s32);
+void func_80800E18_chamazongoldhordeofficial(Actor *);
+s32 func_80800C60_chamazongoldhordeofficial(Actor *);
+void func_80800E94_chamazongoldhordeofficial(Actor *);
+void func_80800A84_chamazongoldhordeofficial(Actor *);
+void func_80102424(Actor *, s32);
+void func_80102924(Actor *, f32);
+void func_80102B2C(Actor *, f32);
+s32 func_80102CF4(Actor *, f32);
+f32 time_getDelta(void);
+s32 func_80101DDC(Actor *);
+void func_8010CEAC(Actor *);
+f32 func_8010CD28(Actor *);
+f32 func_800F5F7C(s32);
+s32 func_800F56AC(s32);
+s32 character_includedInTransformMask(s32, s32);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+void func_8008F8B0();
+void func_8008F8D8(s32);
+void func_8008F904(void *, Unk80132ED0 *);
+void func_8008F990(f32 *, f32);
+void func_8010D5DC(void);
+void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
+s32 func_800902E4(f32 *, f32, s32, Actor **);
+s32 func_8008FE14();
+s32 func_80090818();
+void func_80090768(void *);
+void flag_setValueTrue(GameFlag);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+extern u32 D_80801288_chamazongoldhordeofficial[];
+extern u32 D_80801294_chamazongoldhordeofficial[];
+extern u32 D_808012A0_chamazongoldhordeofficial[];
+extern u32 D_808012BC_chamazongoldhordeofficial[];
+
+void func_80800150_chamazongoldhordeofficial(Actor *arg0)
+{
+    ChAmazonGoldHordeLocal *mem;
+    s32 charIdx;
+    f32 sp3C[3];
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    _sudeflect_entrypoint_0(arg0->position, 150.0f, 150.0f, 0xA);
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80800E64_chamazongoldhordeofficial(arg0);
+        if (mem->unk8 == -0x3E7) {
+            _subaddieDll_entrypoint_12(mem, &mem->unk8);
+        }
+        if (func_80800F40_chamazongoldhordeofficial(arg0, mem->unk8, mem->unkA[0])) {
+            func_80800E18_chamazongoldhordeofficial(arg0);
+        }
+        func_80800C60_chamazongoldhordeofficial(arg0);
+        break;
+    case 2:
+        func_80800E64_chamazongoldhordeofficial(arg0);
+        if (func_80800F40_chamazongoldhordeofficial(arg0, mem->unkA[((u8 *)mem)[0x67] + 1], mem->unk28[((u8 *)mem)[0x67] + 1])) {
+            func_80102424(arg0, 3);
+        }
+        func_80800C60_chamazongoldhordeofficial(arg0);
+        break;
+    case 3:
+        func_80800E64_chamazongoldhordeofficial(arg0);
+        func_80102924(arg0, (f32)(mem->unk57[((u8 *)mem)[0x67] + 1] * 2));
+        func_80102B2C(arg0, time_getDelta() * 180.0f);
+        if (func_80102CF4(arg0, 10.0f)) {
+            func_80102424(arg0, 4);
+        }
+        func_80800C60_chamazongoldhordeofficial(arg0);
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801288_chamazongoldhordeofficial, D_808012A0_chamazongoldhordeofficial);
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801294_chamazongoldhordeofficial, D_808012BC_chamazongoldhordeofficial);
+        func_80800A84_chamazongoldhordeofficial(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 5);
+        }
+        func_80800C60_chamazongoldhordeofficial(arg0);
+        break;
+    case 5:
+        func_80800E64_chamazongoldhordeofficial(arg0);
+        func_80102924(arg0, (f32)(mem->unk57[((u8 *)mem)[0x67] + 1] * 2 + mem->unk6A * 120));
+        func_80102B2C(arg0, time_getDelta() * 630.0f);
+        if (func_80102CF4(arg0, 10.0f)) {
+            if (mem->unk6A == 1) {
+                mem->unk6A = -1;
+            } else {
+                mem->unk6A = 1;
+            }
+            func_80102424(arg0, 1);
+        }
+        func_80800C60_chamazongoldhordeofficial(arg0);
+        break;
+    case 6:
+        func_80800C60_chamazongoldhordeofficial(arg0);
+        func_80800E94_chamazongoldhordeofficial(arg0);
+        break;
+    case 7:
+        func_8010CEAC(arg0);
+        break;
+    case 8:
+        break;
+    case 9:
+        func_8010CEAC(arg0);
+        break;
+    case 10:
+        charIdx = character_getActiveIndex();
+        func_8010CEAC(arg0);
+        if (!arg0->unk64_19) {
+            if (func_800F5F7C(charIdx) < 10.0f) {
+                if (func_800F56AC(charIdx) != 0x12) {
+                    if (character_includedInTransformMask(charIdx, 1)) {
+                        ml_vec3f_getVecFromYaw(sp3C, func_8010CD28(arg0), 400.0f);
+                        ml_vec3f_add(sp3C, arg0->position);
+                        func_8008F8B0();
+                        func_8008F904(func_8010D5DC, arg0->unk0);
+                        func_8008F8D8(1);
+                        func_8008F990(sp3C, 300.0f);
+                        _susubgame_entrypoint_6(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x6C, 0x12, 0x60, 0);
+                        func_80102424(arg0, 7);
+                        arg0->unk64_19 = 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 11:
+        func_8010CEAC(arg0);
+        func_80800E94_chamazongoldhordeofficial(arg0);
+        func_800902E4(arg0->position, 500.0f, 0x1D9, &arg0);
+        if (func_8008FE14() == 0x1D9) {
+            if (func_80090818()) {
+                ml_vec3f_getVecFromYaw(sp30, func_8010CD28(arg0), 200.0f);
+                ml_vec3f_add(sp30, arg0->position);
+                func_80090768(sp30);
+                flag_setValueTrue(0x5A);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0xF2D, 0xE, arg0->position, 0x31);
+                func_80102424(arg0, 6);
+            }
+        }
+        break;
+    }
+}
 
 void _suexpression_entrypoint_8(Actor *, u32);
 s32 _susubgame_entrypoint_2(Actor *, void *);
