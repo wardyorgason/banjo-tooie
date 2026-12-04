@@ -423,7 +423,60 @@ void func_800D6D68(void)
     } while (i < 32 && count < 8);
 }
 
+extern s32 D_8011B914;
+s32 func_800A9F14(s32);
+s32 func_800A9F30(void);
+void func_800D6378(unkD_8012B800 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")
+#else
+// NONMATCHING: register numbers, a2 spill slot 64 vs 68, branch-likely loop back-edge, .rodata vs D_ labels
+void func_800D6E54(s32 arg0)
+{
+    s32 a2;
+    s32 i;
+    s32 t1;
+    unkD_8012B800 *p;
+
+    if (!(0.85f < (f32)D_8012BE62 * 0.0073529412f)) {
+        if (func_800A9F30() != 0 && arg0 == 1) {
+            return;
+        }
+    }
+    a2 = func_8001211C() - func_800A9F14(arg0);
+    if (arg0 == 1) {
+        i = 8;
+    }
+    else {
+        i = D_8012BE62 - 1;
+    }
+    if (i < 0) {
+        return;
+    }
+    do {
+        p = &D_8012B800[D_8011B914];
+        t1 = p->unk0_1;
+        if (t1 != 0 && ((u32)*(u16 *)((u8 *)p + 0xA) >> 12) == 0) {
+            if ((s32)(*(u32 *)p >> 5) < a2
+                || (arg0 == 3
+                    && (t1 == 1 || t1 == 2 || t1 == 6 || t1 == 7 || t1 == 5 || t1 == 8))) {
+                func_800D6378(p);
+                if (D_8011B914 > 0) {
+                    D_8011B914--;
+                }
+            }
+        }
+        i--;
+        if (D_8011B914 < D_8012BE62 - 1) {
+            D_8011B914++;
+        }
+        else {
+            D_8011B914 = 0;
+        }
+    } while (i >= 0);
+}
+#endif
 
 void func_800D7050(s32 arg0, s32 arg1)
 {
