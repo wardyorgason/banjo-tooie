@@ -138,7 +138,52 @@ f32 func_800BE600(f32 arg0[3], u32 arg1) {
     return 0.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BE7F8.s")
+#else
+// NONMATCHING: D_801285B0 colour bytes loaded via own lui each, original uses one base register
+extern f32 D_801257B0;
+void func_800BE7F8(s32 arg0, s32 arg1) {
+    Struct1E97EF0_2C *p = &D_801285B0_s.unk0[arg1];
+    u8 c0, c1, c2;
+
+    if (p->unkC != 0 && p->unk2B != 0) {
+        func_800BF774();
+        func_800DF738((void *)D_80128728);
+        if (p == D_801285B0_s.unk0) {
+            func_800DF83C(D_8012872C);
+        }
+        func_800DF830(p != D_801285B0_s.unk0 ? 2 : 1);
+        if (p->pad28 != 0) {
+            func_800DF7E8(p->pad28);
+        }
+        c0 = ((u8 *)&D_801285B0)[0x85];
+        c1 = ((u8 *)&D_801285B0)[0x86];
+        c2 = ((u8 *)&D_801285B0)[0x87];
+        func_800DF5D8(c0, c1, c2, 0xFF);
+        func_800DF7DC(p->unk10[5]);
+        func_800DF818(p->unk10[p->unk29]);
+        func_800DF428(D_801257B0);
+        func_800DF440(0);
+        func_800DF4B0(1);
+        func_800DE448(NULL, NULL, 1.0f, NULL, p->unkC);
+        if (p->unk10[3] != 0) {
+            _vpmodule_entrypoint_3(p->unk10[3], p->unk10[2], p->unk10[p->unk29]);
+        }
+        if (p->unk10[1] != 0) {
+            if (func_800EA340()) {
+                if (p->unk4 != 0) {
+                    _glid_entrypoint_6(p->unk4, p->unk10[p->unk29]);
+                }
+                p->unk29 ^= 1;
+                if (p->unk4 != 0) {
+                    _glid_entrypoint_5(p->unk4, p->unk10[p->unk29]);
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_800BE9B0(void) {
     if (D_801285B0_u8(0x77)) {
