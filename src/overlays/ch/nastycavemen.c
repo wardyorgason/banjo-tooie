@@ -84,7 +84,29 @@ s32 func_8080010C_chnastycavemen(Actor* arg0)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800194_chnastycavemen.s")
+#else
+// NONMATCHING: boolean result chain ends in v1 (+ move v0,v1) instead of v0; delay-slot/scheduling only
+extern s32 func_800F56AC(s32);
+extern s32 func_800F6478(s32);
+extern s32 func_800F651C(u32);
+extern s32 func_800F72DC(u32);
+extern s32 character_includedInTransformMask(s32, s32);
+extern s32 character_isStable(s32);
+
+s32 func_80800194_chnastycavemen(Actor* arg0, s32 arg1)
+{
+    s32 f[5];
+
+    f[4] = character_includedInTransformMask(arg1, 0x10000) == 0;
+    f[3] = func_800F651C(arg1);
+    f[2] = character_isStable(arg1);
+    f[1] = func_800F72DC(arg1);
+    f[0] = func_800F56AC(arg1) == 0x10;
+    return func_800F6478(arg1) && f[4] && f[0] && (f[1] || (f[2] && (u32)f[3] < 1));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800268_chnastycavemen.s")
 
