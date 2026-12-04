@@ -62,7 +62,50 @@ void func_8080003C_chblackeye(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800128_chblackeye.s")
+#else
+// NONMATCHING: spill slot 0x2C vs 0x28, id in v1 vs a1 (extra move), bnez vs bnezl, scheduling
+typedef struct {
+    u8 pad[0x6C];
+    u16 unk6C;
+    u16 unk6E;
+} BlackeyeUnk6C;
+
+void func_80800128_chblackeye(Actor* arg0, s32 arg1)
+{
+    s32 var;
+    s16 id;
+    u32 x;
+
+    var = 4;
+    if (func_800DA9E4(0xE4, 1) == 0)
+    {
+        var = 0xC;
+        id = 0x100C;
+    }
+    else if (arg1 != 0 && collectable_isCollected(0x19, 7) == 0)
+    {
+        var = 0xC;
+        x = arg0->unk6C_0;
+        id = x + 0x1010;
+        if (x < 2)
+        {
+            ((BlackeyeUnk6C*)arg0)->unk6E = (((BlackeyeUnk6C*)arg0)->unk6E & 0xFE00) | ((x + 1) & 0x1FF);
+        }
+        else
+        {
+            ((BlackeyeUnk6C*)arg0)->unk6E = ((BlackeyeUnk6C*)arg0)->unk6E & 0xFE00;
+        }
+    }
+    else
+    {
+        id = rand_iBounded(0x100D, 0x1010);
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, id, var, (f32*)D_80800EAC_chblackeye, 0x6E);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800224_chblackeye.s")
