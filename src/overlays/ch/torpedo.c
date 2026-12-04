@@ -124,7 +124,63 @@ void func_80800394_chtorpedo(Actor *arg0) {
     }
 }
 
+f32 time_getDelta(void);
+s32 actor_enableCollision(Actor *);
+s32 func_8010B990(Actor *, s32);
+void func_8010AA78(f32[3]);
+void func_80800000_chtorpedo(Actor *, u8 *);
+void ml_vec3f_copy(f32[3], f32[3]);
+s32 actor_disableCollision(Actor *);
+void actor_mark_delete(Actor *);
+s32 func_800CD820(Unk80132ED0 *, f32 *, f32 *, f32);
+s32 func_8010D350(f32 *, f32 *, f32, s32);
+void _sumissilehome_entrypoint_6(Actor *, void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/torpedo/func_808003DC_chtorpedo.s")
+#else
+// NONMATCHING: only stack slot offsets differ (spills 4-8 bytes lower, frame smaller)
+void func_808003DC_chtorpedo(Actor *arg0) {
+    TorpedoMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 unk20;
+    f32 delta;
+    s32 hit;
+    s32 var;
+    s32 st;
+
+    unk20 = mem->unk20;
+    delta = time_getDelta();
+    switch (arg0->unk70_10) {
+    case 2:
+        _sumissilehome_entrypoint_6(arg0, mem);
+        st = func_8010B990(arg0, 0x100004);
+        if (st == 0x20) {
+            func_8010AA78(arg0->position);
+        }
+        func_80800350_chtorpedo(arg0);
+        arg0->rotation[2] += delta * 1200.0f;
+        func_80800000_chtorpedo(arg0, (u8 *)mem);
+        actor_enableCollision(arg0);
+        func_800CB840(6, arg0);
+        hit = func_800CD820(arg0->unk0, mem->unk14, arg0->position, 40.0f);
+        func_800CB870();
+        actor_disableCollision(arg0);
+        var = hit != 0;
+        if (func_8010D350(mem->unk14, arg0->position, 40.0f, *(s8 *)mem) != -1) {
+            var = 1;
+        }
+        if (st == 0x20 || var || unk20 > 3.0f) {
+            func_808001E0_chtorpedo(arg0, 3);
+        }
+        break;
+    case 3:
+        actor_mark_delete(arg0);
+        break;
+    }
+    mem->unk20 = unk20 + delta;
+    ml_vec3f_copy(mem->unk14, arg0->position);
+}
+#endif
 
 s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
 void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
