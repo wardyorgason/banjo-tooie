@@ -268,7 +268,20 @@ void func_80800A2C_chtoxicroombits(Actor* arg0, GraphicsBuffers* arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800BE4_chtoxicroombits.s")
+s32 func_80800BE4_chtoxicroombits(Actor* arg0)
+{
+    f32 sp1C[3];
+
+    character_getCoords(character_getActiveIndex(), sp1C);
+    if (sp1C[0] >= -600.0f && sp1C[0] <= -200.0f) {
+        if (character_isStable(character_getActiveIndex())) {
+            ml_vec3f_assign_value(sp1C, 0.0f, 0.0f, -(4000.0f / *(f32*)((u8*)arg0 + 0x34)));
+            func_800F48BC(character_getActiveIndex(), sp1C);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800CB0_chtoxicroombits.s")
