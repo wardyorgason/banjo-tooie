@@ -110,7 +110,37 @@ void func_808002FC_chlakemonster(Actor* arg0)
     func_800BA22C(s, 6);
 }
 
+extern s32 D_80802150_chlakemonster;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800404_chlakemonster.s")
+#else
+// NONMATCHING: only the vec stack slot differs (0x4C vs 0x54)
+void func_80800404_chlakemonster(Actor* arg0)
+{
+    s32 s;
+    u8* mem;
+    f32 vec[3];
+
+    s = func_800B53A4(3);
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DBEFC(arg0->unk0->unk4, 0xC, vec);
+    func_800BABB8(s, vec, NULL, 1.0f, &D_80802150_chlakemonster);
+    func_800BA994((unkStruct800BA198*)s, (s16)(*(f32*)(mem + 0x20) - 5.0f - 15.0f),
+                  (s16)(*(f32*)(mem + 0x1C) - 5.0f - 25.0f), (s16)(arg0->scale * 50.0f),
+                  (s16)(*(f32*)(mem + 0x20) + 5.0f - 15.0f), (s16)(*(f32*)(mem + 0x1C) + 5.0f - 25.0f),
+                  (s16)(arg0->scale * 100.0f));
+    func_800BA22C(s, 3);
+    s = func_800B53A4(3);
+    func_800DBEFC(arg0->unk0->unk4, 0xD, vec);
+    func_800BABB8(s, vec, NULL, 1.0f, &D_80802150_chlakemonster);
+    func_800BA994((unkStruct800BA198*)s, (s16)(*(f32*)(mem + 0x20) - 5.0f - 15.0f),
+                  (s16)(*(f32*)(mem + 0x1C) - 5.0f + 25.0f), (s16)(arg0->scale * 50.0f),
+                  (s16)(*(f32*)(mem + 0x20) + 5.0f - 15.0f), (s16)(*(f32*)(mem + 0x1C) + 5.0f + 25.0f),
+                  (s16)(arg0->scale * 100.0f));
+    func_800BA22C(s, 3);
+}
+#endif
 
 void func_80800090_chlakemonster(Actor*, f32*, f32*, s32);
 
