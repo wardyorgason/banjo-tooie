@@ -171,7 +171,31 @@ void func_800ABA9C(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABB34.s")
+#else
+// NONMATCHING: register allocation and delay-slot/scheduling only
+void func_800ABB34(s32 *arg0, Unk8012798C **arg1) {
+    Unk8012798C *v1;
+    s32 t;
+
+    t = *arg0 + 0x4C;
+    *arg0 = t;
+    v1 = *arg1;
+    if ((t - (s32)v1 - 0x10) / 0x4C < v1->unkC) {
+        return;
+    }
+    if (v1->unk4 == NULL) {
+        (*arg1)->unk4 = heap_alloc(0xEE8);
+        (*arg1)->unk4->unk0 = *arg1;
+        (*arg1)->unk4->unk4 = NULL;
+        (*arg1)->unk4->unkC = 0x32;
+    }
+    *arg1 = v1->unk4;
+    (*arg1)->unk8 = func_8001211C();
+    *arg0 = (s32)*arg1 + 0x10;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABC0C.s")
