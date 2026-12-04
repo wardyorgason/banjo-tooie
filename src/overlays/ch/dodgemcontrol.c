@@ -1374,7 +1374,114 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808028E4_chdodgemcontrol.s")
+extern s32 func_801022E4(Actor *);
+extern s32 func_8008B28C(void *);
+
+void func_808028E4_chdodgemcontrol(Actor *arg0)
+{
+    f32 f;
+
+    f = func_800F1DCC(arg0->rotation[1], arg0->unk54);
+    if (arg0->unk64_20) {
+        if (10.0f < f) {
+            func_800904C8(0x75);
+        } else if (f < -10.0f) {
+            func_800904C8(0x76);
+        } else {
+            func_800904C8(0x74);
+        }
+        return;
+    }
+    if (10.0f < f) {
+        switch (func_801022E4(arg0)) {
+        case 0x105:
+            anctrl_setIndex(func_80104248(arg0), 0x106);
+            func_80101CDC(arg0, 0.5f);
+            anctrl_setPlaybackType(func_80104248(arg0), 1);
+            func_8008B188(func_80104248(arg0), 1);
+            anctrl_start(func_80104248(arg0));
+            break;
+        case 0x107:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_8008B188(func_80104248(arg0), 0);
+                func_80101CDC(arg0, 3.0f);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x108:
+        case 0x109:
+        case 0x10A:
+        case 0x10B:
+            if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x106:
+        default:
+            break;
+        }
+    } else if (f < -10.0f) {
+        switch (func_801022E4(arg0)) {
+        case 0x105:
+            anctrl_setIndex(func_80104248(arg0), 0x107);
+            func_80101CDC(arg0, 0.5f);
+            anctrl_setPlaybackType(func_80104248(arg0), 1);
+            func_8008B188(func_80104248(arg0), 1);
+            anctrl_start(func_80104248(arg0));
+            break;
+        case 0x106:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_80101CDC(arg0, 3.0f);
+                func_8008B188(func_80104248(arg0), 0);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x108:
+        case 0x109:
+        case 0x10A:
+        case 0x10B:
+            if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x107:
+        default:
+            break;
+        }
+    } else {
+        switch (func_801022E4(arg0)) {
+        case 0x106:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_80101CDC(arg0, 3.0f);
+                func_8008B188(func_80104248(arg0), 0);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x107:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_80101CDC(arg0, 3.0f);
+                func_8008B188(func_80104248(arg0), 0);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x108:
+        case 0x109:
+        case 0x10A:
+        case 0x10B:
+            if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x105:
+        default:
+            break;
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802D04_chdodgemcontrol.s")
 
