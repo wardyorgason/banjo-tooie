@@ -20,6 +20,7 @@
 #include "core2/1EAAD80.h"
 #include "core2/1ED4E30.h"
 #include "core2/1ECE0B0.h"
+#include "gc/dialogcamera.h"
 
 void func_8008FC9C(s32);
 s32 _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
@@ -147,7 +148,108 @@ void func_80800284_chburgerstand(Actor* arg0)
     func_80800720_chburgerstand(arg0);
 }
 
+extern f32 D_80800D50_chburgerstand[];
+void func_808006B4_chburgerstand(Actor* arg0);
+void func_80800940_chburgerstand(Actor* arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/burgerstand/func_808002A4_chburgerstand.s")
+#else
+// NONMATCHING: arg0 in a3 with stack spill instead of s0; frame size; branch layout of 0xB8 case
+s32 func_808002A4_chburgerstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_808007A0_chburgerstand(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_8080087C_chburgerstand(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x32:
+        func_80090734(2, arg0->position);
+        return 1;
+    case 0x3D:
+        func_80800940_chburgerstand(arg0);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_80800D50_chburgerstand, arg0->scale);
+        return 1;
+    case 0xA:
+        arg0->unk64_16 = 1;
+        func_80102424(arg0, 2);
+        func_80101EE4(arg0, 0);
+        func_80103110(arg0, 1);
+        if (arg0->unk3C) {
+            func_80106790(arg0->unk3C)->unk64_16 = arg0->unk64_16;
+        }
+        _capod_entrypoint_13(arg0->unk0, 0, 0x11, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10DF, 4, arg0->position, 0x50);
+        return 1;
+    case 0x29:
+        func_808006B4_chburgerstand(arg0);
+        return 1;
+    case 0x2A:
+        func_80800720_chburgerstand(arg0);
+        return 1;
+    case 0x95:
+        if (inventory_getValue(0x4B) == 0) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    case 0xB8:
+        if ((arg2 & 0xFFFF) == 1) {
+            if (arg0->unk3C) {
+                return 0x10AB;
+            }
+            return 0x10AC;
+        }
+        if ((arg2 & 0xFFFF) == 2) {
+            if (arg0->unk3C) {
+                return 0x1106;
+            }
+            return 0x1107;
+        }
+        return 0;
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x30:
+    case 0x31:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3E:
+    case 0x3F:
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x44:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x49:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x51:
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_808004DC_chburgerstand(Actor* arg0)
 {
