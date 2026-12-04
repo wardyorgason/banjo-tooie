@@ -722,7 +722,38 @@ void chpotogoldgame_entrypoint_2(Actor* arg0, Unk80132ED0* arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801A7C_chpotogoldgame.s")
+#else
+// NONMATCHING: callback address re-materialised per call instead of spilled to a stack slot; frame 0x20 vs 0x28
+s32 func_80801A7C_chpotogoldgame(Actor* arg0)
+{
+    s32 ret = 1;
+    void* cb;
+
+    if (flag_getValue(0x9F6) || flag_getValue(0x1DB)) {
+        ret = timer_reachedValueInc((f32*)((u8*)arg0 + 0x18), 2.0f) & 1;
+    }
+    if (flag_getValue(0x9F7) || flag_getValue(0x1DB)) {
+        ret &= timer_reachedValueInc((f32*)((u8*)arg0 + 0x2C), 2.0f);
+    }
+    if (flag_getValue(0x9F8) || flag_getValue(0x1DB)) {
+        ret &= timer_reachedValueInc((f32*)((u8*)arg0 + 0x28), 2.0f);
+    }
+    if (flag_getValue(0x9F9) || flag_getValue(0x1DB)) {
+        ret &= timer_reachedValueInc((f32*)((u8*)arg0 + 0x30), 2.0f);
+    }
+    if (flag_getValue(0x9F6) && flag_getValue(0x9F7) && flag_getValue(0x9F8) && flag_getValue(0x9F9)) {
+        ret &= timer_reachedValueInc((f32*)((u8*)arg0 + 0x1C), 2.0f);
+    }
+    _glid_entrypoint_0(func_800BEA88(0), 0x18, cb = &_chpotogoldgame_entrypoint_3, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x15, cb, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x17, cb, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x16, cb, arg0->unk0);
+    _glid_entrypoint_0(func_800BEA88(0), 0x19, cb, arg0->unk0);
+    return ret;
+}
+#endif
 
 void chpotogoldgame_entrypoint_3(s32 arg0, s32 arg1, u8* arg2, u32 arg3, Unk80132ED0* arg4)
 {
