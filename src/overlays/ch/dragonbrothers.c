@@ -97,6 +97,7 @@ f32 func_800F1828(f32*, f32*);
 void func_800EEBF0(f32*, f32*, f32);
 void func_801032B0(Actor*, s32, s32);
 f32 rand_fBounded(f32, f32);
+void actor_mark_delete(Actor*);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
@@ -606,7 +607,36 @@ ActorData* chdragonbrothers_entrypoint_0()
 {
     return &D_808056A8_chdragonbrothers;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803574_chdragonbrothers.s")
+#else
+// NONMATCHING: frame 48 not 40 and temp register numbers in the two *90 multiplies
+void func_80803574_chdragonbrothers(Actor* arg0)
+{
+    Actor* a;
+    s32 idx;
+    s32 ang;
+
+    arg0->unk74_7 = arg0->unk74_7 - 0x32;
+    ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+    *(f32*)((u8*)arg0 + 0x8) = *(f32*)((u8*)arg0 + 0x1C) - 310.0f;
+    if (map_getCurrent() == 0x12B) {
+        arg0->unk7A_8 = 0;
+    } else {
+        arg0->unk7A_8 = 1;
+    }
+    if ((arg0->unk7A_8 && flag_getValue(0x1D5)) || (!arg0->unk7A_8 && flag_getValue(0x1D6))) {
+        actor_mark_delete(arg0);
+    } else {
+        a = _subaddiefind_entrypoint_2(0x377, 0);
+        idx = arg0->unk74_7;
+        arg0->unk3C = a->unk0;
+        func_800EFCD8(arg0->position, (f32)(idx * 90), 2700.0f);
+        ang = arg0->unk74_7;
+        arg0->rotation[1] = (f32)(ang * 90);
+    }
+}
+#endif
 
 void func_808036E4_chdragonbrothers(s32 arg0) 
 {
