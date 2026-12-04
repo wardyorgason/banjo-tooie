@@ -736,7 +736,52 @@ ActorData* chfactorymagnet_entrypoint_2()
 {
     return &D_80802A4C_chfactorymagnet;
 }
+extern s32 D_80802A94_chfactorymagnet;
+extern s32 D_80802AA4_chfactorymagnet;
+void func_80018820(s32, f32, f32);
+void func_800C31DC(s32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801FB8_chfactorymagnet.s")
+#else
+// NONMATCHING: spill slot sp+40 vs 44, temp regs, load scheduling, .rodata vs R_ label
+void func_80801FB8_chfactorymagnet(Actor* arg0)
+{
+    u8* p;
+
+    p = (u8*)arg0;
+    switch ((u32)*(u16*)(p + 0x72) >> 10) {
+    case 1:
+        break;
+    case 2:
+        if (timer_reachedValueInc(&arg0->unk58, 0.5f)) {
+            p[0x9B] = 0xFF;
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80018820(0, 2.0f, 0.5f);
+        break;
+    case 4:
+        p[0x9B] = (u32)ml_map_f(arg0->unk58, 0.5f, 0.0f, 0.0f, 255.0f);
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            p[0x65] = p[0x65] & 0xFFFE;
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    }
+    p[0x28] = _subaddieaudioloop_entrypoint_7(p[0x28], p + 4, arg0->unk58 != 0.0f, &D_80802A94_chfactorymagnet, *(s32*)(p + 0x70) & 1);
+    p[0x2C] = _subaddieaudioloop_entrypoint_7(p[0x2C], p + 4, arg0->unk58 != 0.0f, &D_80802AA4_chfactorymagnet, *(s32*)(p + 0x70) & 1);
+    if (arg0->unk58 == 0.0f) {
+        p[0x65] = p[0x65] & 0xFFFE;
+    } else {
+        p[0x65] |= 1;
+        p[0x9B] = (u32)ml_map_f(arg0->unk58, 0.5f, 0.0f, 255.0f, 0.0f);
+        func_800C31DC(p[0x28], ml_map_f(arg0->unk58, 0.5f, 0.0f, 1.1f, 0.9f));
+        func_800C31DC(p[0x2C], ml_map_f(arg0->unk58, 0.5f, 0.0f, 1.1f, 0.9f));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808022D8_chfactorymagnet.s")
 
