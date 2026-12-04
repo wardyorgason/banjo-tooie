@@ -35,34 +35,37 @@ s32 func_800CBC3C(f32 *);
 s32 func_800CC4D4(s32, s32);
 void func_800CD08C(s32, f32 *);
 void *func_800CB910(void *);
+void *func_800CB8F0(void *);
 f32 func_800EFC7C(f32 *, f32 *);
+
+typedef struct {
+    u8 pad0[2];
+    u8 unk2;
+    u8 pad3[1];
+    f32 unk4;
+    u8 pad8[8];
+    f32 unk10;
+    u32 unk14;
+    u8 pad18[4];
+} GcboundElem;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    u8 pad8[6];
+    s16 unkE;
+    f32 unk10;
+    u32 unk14_0:17;
+    u32 unk14_17:3;
+    u32 unk14_20:12;
+} GcboundSub;
 
 typedef struct {
     s32 unk0;
     u8 *unk4;
     s32 unk8;
-    u8 *unkC;
+    GcboundElem *unkC;
 } GcboundDllState;
-
-typedef struct {
-    u32 unk0;
-    f32 unk4;
-    u8 pad8[6];
-    s16 unkE;
-    f32 unk10;
-    u32 unk14;
-    s16 unk18;
-    u8 pad1A[2];
-} GcboundElem;
-
-typedef struct {
-    u8 pad0[4];
-    f32 unk4;
-    u8 pad8[6];
-    s16 unkE;
-    f32 unk10;
-    u8 pad14[4];
-} GcboundSub;
 
 void *func_800CB890(void *arg0)
 {
@@ -251,7 +254,39 @@ s32 func_800CBD84(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC078.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC338.s")
+#else
+// NONMATCHING: stack frame size / slot offsets only (frame 0x30 vs 0x38)
+s32 func_800CC338(f32 *arg0, s32 arg1, s32 arg2)
+{
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
+
+    elem = (GcboundElem *)&D_8012AE84[arg1];
+    if (func_800CC4D4((s32)arg0, arg1) != -1) {
+        return -1;
+    }
+    first = (GcboundSub *)func_800CB8F0(elem);
+    sub = first + arg2;
+    if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+        arg0[1] < sub->unk4 + (f32)sub->unkE &&
+        func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+        return arg2;
+    }
+    end = (GcboundSub *)func_800CB910(elem);
+    for (sub = first; sub < end; sub++) {
+        if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+            arg0[1] < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+            return sub - first;
+        }
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC4D4.s")
 
