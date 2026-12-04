@@ -8,6 +8,7 @@ extern s32 event_sendToActor(Actor *, ActorEventId, s32);
 extern u32 character_getActiveIndex(void);
 extern void func_800F8294(s32, f32 *);
 extern void func_80800370_chdiggerbossdoor(Actor *);
+extern void func_80101FDC(Actor *, u32);
 
 extern ActorData D_80800430_chdiggerbossdoor;
 ActorData* chdiggerbossdoor_entrypoint_0()
@@ -109,15 +110,12 @@ void func_808002A8_chdiggerbossdoor(Actor *arg0)
     }
 }
 
-void func_80800370_chdiggerbossdoor(Actor *arg0);
-
 extern Actor *func_80106790(Unk80132ED0 *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/bossdoor/func_808002E8_chdiggerbossdoor.s")
 #else
 // NONMATCHING: only instruction ordering / branch-likely (bnel vs bne) differs
-extern void func_80101FDC(Actor *, u32);
 s32 func_808002E8_chdiggerbossdoor(Actor *arg0, s32 arg1, s32 arg2)
 {
     switch (arg1) {
