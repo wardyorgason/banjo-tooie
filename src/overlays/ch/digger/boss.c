@@ -3,6 +3,7 @@
 extern s32 _gcnewoption_entrypoint_3(OptionState*);
 extern void _chdiggerboss_entrypoint_2();
 void func_800CEA38(s32, s32);
+void func_8010105C(f32);
 void func_80803338_chdiggerboss(OptionState*);
 void func_80803610_chdiggerboss(s32);
 
@@ -3928,7 +3929,67 @@ void func_808081AC_chdiggerboss(Actor* arg0) {
 	func_800BBCB8(sp34, arg0->position, 1.0f, 1, &D_8080A16C_chdiggerboss);
 }
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80808258_chdiggerboss.s")
+#else
+// NONMATCHING: stack frame 0x38 vs 0x40 (locals shifted by 8), jtbl/rodata labels
+void func_80808258_chdiggerboss(Actor* arg0) {
+	DiggerBossAdditionalMem0* mem;
+	Actor* sp38;
+	Actor* sp30;
+	s16 sp2C;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	func_800D2498(0x10A, mem->unk2, 0);
+	func_808087F0_chdiggerboss(arg0);
+	switch (mem->unkCC) {
+		case 0:
+			break;
+		case 1:
+			func_80108B04(arg0, 5U);
+			break;
+		case 2:
+			sp38 = func_808086A8_chdiggerboss(arg0);
+			if (sp38 != 0) {
+				func_80102FDC(sp38, ml_map_f(func_80101F24(arg0), 0.0f, 1.0f, 0.1f, 0.8f));
+			}
+			if (func_80101DDC(arg0) != 0) {
+				if (mem->unkCD != 0) {
+					func_80808560_chdiggerboss(arg0);
+					return;
+				}
+				func_80800180_chdiggerboss(arg0, 0xB);
+				mem->unkCC = 3;
+			}
+			break;
+		case 3:
+			if (mem->unkCD != 0) {
+				func_80808560_chdiggerboss(arg0);
+			}
+			break;
+		case 4:
+			if (timer_reachedZero(&mem->unkD0) != 0) {
+				func_80800180_chdiggerboss(arg0, 0xC);
+				mem->unkCC = 5;
+			}
+			break;
+		case 5:
+			sp30 = func_808086A8_chdiggerboss(arg0);
+			if (func_80101E14(arg0, 0.33f) != 0) {
+				sp2C = func_80802248_chdiggerboss(arg0);
+				func_8010105C(800.0f);
+				event_sendToActor(sp30, 0xA, (sp2C << 16) | 0xDAC);
+				mem->unkD4 = 0;
+			}
+			if (func_80101DDC(arg0) != 0) {
+				func_80800180_chdiggerboss(arg0, 8);
+				mem->unkCC = 1;
+				mem->unkD0 = 0.5f;
+			}
+			break;
+	}
+}
+#endif
 
 void func_8080843C_chdiggerboss(Actor* arg0)
 {
