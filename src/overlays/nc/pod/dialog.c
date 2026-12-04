@@ -81,6 +81,7 @@ s32 _ncpod_entrypoint_5(NcPodDialog*, s32, s32, s32, s32);
 s32 func_80800128_ncpoddialog(s32, f32*, s32, s32, s32);
 s32 func_808006D4_ncpoddialog(NcPodDialog*);
 s32 func_80800698_ncpoddialog(NcPodDialog*);
+void func_80800710_ncpoddialog(NcPodDialog*, f32*, f32*, f32*, f32*, s32, s32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -88,6 +89,8 @@ typedef struct {
     /* 0x4 */ f32 unk4;
     /* 0x8 */ f32 unk8;
 } NcPodDialogAngles;
+
+extern NcPodDialogAngles D_80802A40_ncpoddialog[];
 
 void func_80800000_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 *arg2)
 {
@@ -177,7 +180,50 @@ void func_80800A98_ncpoddialog(f32 *arg0, NcPodDialogAngles *arg1, f32 arg2, f32
     ml_vec3f_add(arg0, sp24);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800B28_ncpoddialog.s")
+#else
+// NONMATCHING: register choice in the extent maths and branch-likely vs plain branch in the bounds tests
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} NcPodDialogBounds;
+
+s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *arg2, NcPodDialogBounds *arg3, s32 arg4, f32 *arg5, f32 *arg6)
+{
+    f32 sp48[2];
+    f32 sp40[2];
+    NcPodDialogAngles *p;
+    s32 idx;
+
+    idx = arg4;
+    p = &D_80802A40_ncpoddialog[idx];
+    func_80800A98_ncpoddialog(arg1, arg2, p->unk0, p->unk4, p->unk8);
+    func_80800710_ncpoddialog(arg0, sp48, sp40, (s32)arg1, (s32)arg2, 0, (s32)arg3);
+    arg6[0] = sp48[0] - sp40[0];
+    arg6[1] = sp48[1] - sp40[1];
+    arg5[0] = arg6[0] * 0.5f + sp40[0];
+    arg5[1] = arg6[1] * 0.5f + sp40[1];
+    if (idx != 5 && idx != 6) {
+        return 1;
+    }
+    if (sp40[0] < (f32)(arg3->unk0 + 20) || (f32)(arg3->unk8 - 20) < sp40[0]) {
+        return 0;
+    }
+    if (sp40[1] < (f32)(arg3->unk4 + 20) || (f32)(arg3->unkC - 20) < sp40[1]) {
+        return 0;
+    }
+    if (sp48[0] < (f32)(arg3->unk0 + 20) || (f32)(arg3->unk8 - 20) < sp48[0]) {
+        return 0;
+    }
+    if (sp48[1] < (f32)(arg3->unk4 + 20) || (f32)(arg3->unkC - 20) < sp48[1]) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800D10_ncpoddialog.s")
 
