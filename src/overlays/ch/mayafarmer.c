@@ -143,6 +143,7 @@ s32 func_808008F8_chmayafarmer(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
 }
 #endif
 
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808009A0_chmayafarmer.s")
 
 #ifndef NONMATCHING
