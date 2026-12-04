@@ -1,10 +1,14 @@
 #include "common.h"
 #include "maps.h"
+#include "core2/1EC8070.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC9740.h"
 
 /* prototypes for functions and data used below */
 void* actor_getAdditionalMem(Actor*, u32);
 extern f32 D_80801234_sukickball[];
 extern Vec3f D_80801200_sukickball;
+extern Vec3f D_80801228_sukickball;
 extern s32 D_80801218_sukickball[];
 
 void func_800DF830(s32);
@@ -125,7 +129,41 @@ s32 sukickball_entrypoint_12(Actor* arg0, s32 arg1)
     return *(u8*)(p + 0x34);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_13.s")
+#else
+// NONMATCHING: float constant .rodata vs R_ label only
+s32 sukickball_entrypoint_13(f32* arg0, f32* arg1, f32 arg2)
+{
+    Vec3f v;
+    Vec3f a;
+    Vec3f b;
+    f32 y1;
+    f32 y0;
+
+    if (func_800F0064(arg0, arg2, arg1)) {
+        v = D_80801228_sukickball;
+        y1 = arg1[1];
+        y0 = arg0[1];
+        ml_vec3f_copy(a.f, arg0);
+        ml_vec3f_copy(b.f, arg1);
+        if (arg1[0] == arg0[0] && arg1[2] == arg0[2]) {
+            arg1[0] += rand_fBounded(-5.0f, 5.0f);
+            arg1[2] += rand_fBounded(-5.0f, 5.0f);
+        }
+        v.f[0] = arg0[0] - arg1[0];
+        v.f[1] = arg0[1] - arg1[1];
+        v.f[2] = arg0[2] - arg1[2];
+        ml_vec3f_set_length(v.f, arg2 * 1.1f);
+        ml_getdiff_vec3f(arg1, a.f, v.f);
+        ml_vec3f_sum(arg0, b.f, v.f);
+        arg1[1] = y1;
+        arg0[1] = y0;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 f32 sukickball_entrypoint_15(s32 arg0);
 
