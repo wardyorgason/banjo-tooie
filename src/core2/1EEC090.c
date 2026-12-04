@@ -91,10 +91,6 @@ void func_801128D4(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5)
     *arg1 = ml_normalizeAngle_f(*arg1 + sp2C);
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112A84.s")
-#else
-// NONMATCHING: block order, branch-likely direction, two stack slots swapped, one redundant reload
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -113,7 +109,15 @@ typedef struct {
 
 void func_801160DC(PlayerState*, f32);
 void func_80112D08(u8*, s32, f32, f32);
+s32 func_800F6640(s32);
+s32 func_800F6690(s32);
+s32 func_801143A4(f32*, f32*, f32, f32*);
+f32 func_80114444(s32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112A84.s")
+#else
+// NONMATCHING: block order, branch-likely direction, two stack slots swapped, one redundant reload
 void func_80112A84(u8* arg0)
 {
     s32 sp6C;
@@ -422,7 +426,27 @@ f32 func_80114444(s32 arg0)
     return 0.8f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011447C.s")
+s32 func_8011447C(f32* arg0, f32* arg1)
+{
+    s32 i;
+    s32 ret;
+    f32 sp4C[3];
+    f32 mag;
+
+    ret = 0;
+    i = 0;
+    if (character_getMaxCharacters() > 0) {
+        do {
+            if (character_existsAtIndex(i) && character_existsAtIndex(i) &&
+                func_800F6438(i) && func_800F6640(i) && func_800F6690(i)) {
+                mag = func_80112550(func_80110014(func_800F5EF8(i)), sp4C);
+                ret |= func_801143A4(arg0, sp4C, func_80114444(i) * mag, arg1);
+            }
+            i++;
+        } while (i < character_getMaxCharacters());
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011458C.s")
 
