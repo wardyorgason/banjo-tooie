@@ -476,7 +476,25 @@ void func_80801B00_chevilspirit(Actor *arg0, Actor *arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801C04_chevilspirit.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801E18_chevilspirit.s")
+#else
+// NONMATCHING: frame 64 vs 72 (stack slot offsets only)
+void func_80801E18_chevilspirit(Actor *arg0) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp28;
+
+    if (LOCAL(arg0)->unkC != 0) {
+        sp28 = func_800F3780(func_800F0F9C(((f32 *)arg0->actorData)[7], 0.5f), D_80802338_chevilspirit, 3);
+        func_80103DFC(arg0, sp30);
+        func_800F3214(sp3C, D_80802320_chevilspirit, D_8080232C_chevilspirit, sp28);
+        func_800C8CB8(LOCAL(arg0)->unkC, sp30);
+        func_800C8E84(LOCAL(arg0)->unkC, (u32 *)sp3C);
+        ((f32 *)arg0->actorData)[7] += time_getDelta();
+    }
+}
+#endif
 
 s32 func_80801EC4_chevilspirit(Actor *arg0) {
     s32 id;
