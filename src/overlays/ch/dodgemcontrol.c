@@ -56,7 +56,10 @@ extern void _subaddiefade_entrypoint_2(Actor *);
 extern void func_800D2770(s32, s32);
 extern void func_800D24E8(s32, s32, s32);
 extern void func_800D28A0(s32);
-extern void func_800D2054(s32, s32, s32);
+extern s32 func_800D2054(s32, s32, s32);
+extern s32 _sumultiscore_entrypoint_2(void *, s32 *, s32 *, s32, s32);
+extern void func_800FC6B0(u32);
+extern void func_808019C4_chdodgemcontrol(Actor *, s32);
 extern s32 map_getCurrent(void);
 extern s32 collectable_isSpawned(s32, s32);
 extern s32 func_800F6438(u32);
@@ -314,7 +317,101 @@ s32 func_808008EC_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800938_chdodgemcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800CA0_chdodgemcontrol.s")
+#else
+// NONMATCHING: instruction scheduling, branch-likely delay slots
+void func_80800CA0_chdodgemcontrol(Actor *arg0)
+{
+    DodgemCtl *mem;
+    s16 var;
+    s32 sp48[4];
+    s32 sp38[4];
+    s32 r;
+    s32 i;
+
+    mem = (DodgemCtl *)actor_getAdditionalMem(arg0, 0);
+    *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x10;
+    func_808019C4_chdodgemcontrol(arg0, 1);
+    if (arg0->unk64_19) {
+        switch (arg0->unk79_4) {
+        case 0:
+            if (func_800D2054(0, 0x8A, mem->v[4]) == 1) {
+                var = 0x10EC;
+            } else {
+                var = 0x10ED;
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        case 1:
+            if (func_800D2054(0, 0x8B, mem->v[4]) == 1) {
+                var = 0x10EE;
+            } else {
+                var = 0x10EF;
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        case 2:
+            if (func_800D2054(0, 0x8C, mem->v[4]) == 1) {
+                var = 0x10F0;
+            } else {
+                var = 0x10F1;
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        }
+    } else {
+        switch (arg0->unk79_4) {
+        case 0:
+            r = func_808008EC_chdodgemcontrol(arg0);
+            var = 0x10D7;
+            if (mem->v[4] >= r) {
+                var = 0x10D4;
+                func_800D2054(0, 0x8A, mem->v[4]);
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        case 1:
+            r = func_808008EC_chdodgemcontrol(arg0);
+            var = 0x10D7;
+            if (mem->v[4] >= r) {
+                var = 0x10D5;
+                func_800D2054(0, 0x8B, mem->v[4]);
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        case 2:
+            r = func_808008EC_chdodgemcontrol(arg0);
+            var = 0x10D7;
+            if (mem->v[4] >= r) {
+                var = 0x10D6;
+                func_800D2054(0, 0x8C, mem->v[4]);
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        case 3:
+            r = _sumultiscore_entrypoint_2(&mem->v[4], sp48, sp38, 0, mem->unkC2);
+            for (i = 0; i < mem->unkC2; i++) {
+                if (sp48[i] == 1) {
+                    mem->v[8 + i] = 1;
+                } else {
+                    mem->v[8 + i] = 0;
+                }
+            }
+            var = 0x10DA;
+            if (r != 0) {
+                mem->b[0x91] = r;
+                var = 0x10D9;
+                func_800FC6B0(0x16);
+            } else {
+                func_800FC6B0(0x17);
+            }
+            func_8080061C_chdodgemcontrol(arg0, var, 0);
+            break;
+        }
+    }
+}
+#endif
 
 void func_80800FC4_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
 {
