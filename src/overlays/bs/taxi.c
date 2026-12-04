@@ -693,7 +693,58 @@ void bstaxi_entrypoint_28(PlayerState* self)
     func_80801600_bstaxi(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_29.s")
+void bstaxi_entrypoint_29(PlayerState* self)
+{
+    switch (func_8009E6EC(self)) {
+    case 31:
+    case 32:
+    case 33:
+    case 36:
+    case 45:
+    case 46:
+    case 69:
+    case 78:
+    case 81:
+    case 82:
+    case 89:
+    case 90:
+    case 91:
+    case 92:
+        if (0.0f < self->unk16C) {
+            func_808004A8_bstaxi(self);
+        } else if (self->unk160.word == 0) {
+            func_80099B94(self);
+        }
+        break;
+    case 21:
+    case 28:
+    case 29:
+    case 30:
+    case 37:
+    case 67:
+        if (0.0f < self->unk16C) {
+            func_808004A8_bstaxi(self);
+        }
+        break;
+    case 72:
+        if (self->unk160.word != 0) {
+            func_8009E830(self, 1);
+        } else {
+            self->unk160.object = func_80099A4C(self);
+            self->unk164.bytes[0] = func_80099A58(self);
+            func_80801600_bstaxi(self, 2);
+            func_8009E830(self, 2);
+        }
+        break;
+    case 110:
+        self->unk16C = func_80099A34(self);
+        func_8009E830(self, 2);
+        break;
+    default:
+        func_80099B94(self);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/bstaxi_entrypoint_30.s")
 
