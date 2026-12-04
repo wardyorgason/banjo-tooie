@@ -112,7 +112,47 @@ void func_80800218_chstinger(Actor *arg0) {
 
 void func_8080025C_chstinger(s32 arg0) {}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800264_chstinger.s")
+#else
+// NONMATCHING: stack slots of the two vec3 arrays (0x88/0x94 vs 0x68/0x84) and s5/s6 swapped
+s32 func_80800264_chstinger(Actor *arg0, f32 *arg1) {
+    f32 sp84[3];
+    f32 sp68[3];
+    u8 *mem;
+    f32 *s3;
+    s32 s4;
+    s32 s5;
+    s32 i;
+    f32 best;
+    f32 dist;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    s3 = (f32 *)(mem + 0x18);
+    best = 0.0f;
+    s4 = -1;
+    s5 = *(s8 *)mem;
+    for (i = 0; i < character_getMaxCharacters(); i++) {
+        if (func_800F6438(i) == 0) {
+            continue;
+        }
+        if (i == s5) {
+            continue;
+        }
+        character_getCoords(i, sp68);
+        dist = ml_vec3f_distance_sq(sp68, s3);
+        if (s4 >= 0 && !(dist < best)) {
+            continue;
+        }
+        if (func_800F0734(s3, arg0->position, sp68, 55.0f, 120.0f, sp84, sp84) != 0) {
+            s4 = i;
+            best = dist;
+            ml_vec3f_copy(arg1, sp84);
+        }
+    }
+    return s4;
+}
+#endif
 
 s32 func_808003B0_chstinger(Actor *arg0) {
     f32 sp2C[3];
