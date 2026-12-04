@@ -35,6 +35,16 @@ s32 func_80800538_chgobihailfire(Actor* arg0, s32 arg1);
 extern s32 D_80800818_chgobihailfire;
 s32 _glcutDll_entrypoint_19(s32);
 s32 func_800DB9B0(void);
+void _chgobicommon_entrypoint_0(Actor*);
+void func_80105834(Actor*);
+s32 func_80105A5C(Actor*);
+void _glcutDll_entrypoint_24(s32, s32, s32);
+void _glcutDll_entrypoint_6(s32, s32);
+s32 _plsu_entrypoint_3(Unk80132ED0*);
+void func_800FFA88(Unk80132ED0*);
+s32 timer_reachedZero(f32*);
+s32 func_80101DDC(Actor*);
+void _chbadshad_entrypoint_2(Actor*, s32, f32, s32);
 void func_801056EC(Actor*, f32);
 s32 func_80104E78(Actor*);
 
@@ -62,7 +72,77 @@ void func_80800018_chgobihailfire(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gobi/hailfire/func_808000C8_chgobihailfire.s")
+#else
+// NONMATCHING: temp register numbering (t0/t1/t2 vs t9/t0/t1 etc) only; jtbl/rodata labels
+void func_808000C8_chgobihailfire(Actor* arg0) {
+    _chgobicommon_entrypoint_0(arg0);
+    switch (arg0->unk70_10) {
+        case 1:
+            if (timer_reachedZero(&arg0->unk58) != 0) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x126E, 4, 0, 0x38);
+            }
+            if (arg0->unk58 == 0.0f) {
+                func_80105834(arg0);
+                if (func_80105A5C(arg0) != 0) {
+                    actor_mark_delete(arg0);
+                    if (arg0->unk64_20 != 0) {
+                        _glcutDll_entrypoint_24(0x129, 0xEA, 0x47);
+                    } else {
+                        _glcutDll_entrypoint_6(0x129, 0x47);
+                    }
+                }
+            }
+            break;
+        case 2:
+            func_80105834(arg0);
+            if (func_80105A5C(arg0) != 0) {
+                flag_setValueTrue(0x1C6);
+                func_80102424(arg0, 3);
+            }
+            break;
+        case 3:
+        case 4:
+            break;
+        case 5:
+            if (_plsu_entrypoint_3(arg0->unk0) != -1) {
+                if (arg0->unk64_19 != 0) {
+                    if (arg0->unk74_30 == 0) {
+                        *((u8*)arg0 + 0x74) |= 0x40;
+                        _subaddiedialog_entrypoint_11(arg0->unk0, 0x12C3, 4, arg0->position, 0x38);
+                    }
+                    func_80102424(arg0, 6);
+                    arg0->unk58 = 0.6f;
+                }
+            }
+            break;
+        case 6:
+            if ((_plsu_entrypoint_3(arg0->unk0) == -1) || (arg0->unk64_19 == 0)) {
+                if (timer_reachedZero(&arg0->unk58) != 0) {
+                    func_80102424(arg0, 5);
+                }
+            } else {
+                arg0->unk58 = 0.6f;
+            }
+            break;
+        case 7:
+            if (func_80101DDC(arg0) != 0) {
+                func_800FFA88(arg0->unk3C);
+                arg0->unk3C = 0;
+                func_80102424(arg0, 5);
+            }
+            break;
+        case 8:
+            if (func_80101DDC(arg0) != 0) {
+                func_80102424(arg0, 5);
+            }
+            break;
+    }
+    _chbadshad_entrypoint_2(arg0, 1, arg0->scale * 2.4f, 0);
+    *((u8*)arg0 + 0x65) = *((u8*)arg0 + 0x65) & 0xFFF7;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gobi/hailfire/func_8080032C_chgobihailfire.s")
 
