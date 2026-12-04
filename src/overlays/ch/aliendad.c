@@ -380,7 +380,74 @@ void func_8080152C_chaliendad(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801868_chaliendad.s")
+#else
+// NONMATCHING: 0.0f kept in saved fp reg (frame 96 vs 88), scheduling, temp regs, .rodata vs R_ labels
+void func_80801868_chaliendad(Actor* arg0)
+{
+    u8* mem;
+    f32* t;
+    f32 sp50;
+    f32 sp4C;
+    s32 sp48;
+    u32 flags;
+    s32 idx;
+    f32 fr;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    timer_reachedZero_dupe((f32*)(mem + 0x1C));
+    t = (f32*)(mem + 0x20);
+    sp48 = timer_reachedZero_dupe(t);
+    sp50 = ml_map_f(*(f32*)(mem + 0x1C), 0.0f, 6.0f, 1.0f, 0.0f);
+    sp4C = ml_map_f(*(f32*)(mem + 0x20), 0.0f, *(f32*)(mem + 0x24), 1.0f, 0.0f);
+    flags = *(u32*)((u8*)arg0 + 0x78);
+    switch ((flags << 18) >> 30) {
+    case 0:
+        if (timer_reachedZero_dupe(t)) {
+            *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xFFCF) | 0x10;
+            fr = ml_map_f(sp50, 0.0f, 1.0f, 0.8f, 0.1f);
+            *(f32*)(mem + 0x24) = fr;
+            *(f32*)(mem + 0x20) = fr;
+        }
+        break;
+    case 1:
+        if (((flags << 20) >> 29) == 3) {
+            if (timer_reachedZero_dupe(t)) {
+                *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xFFCF) | 0x20;
+                fr = ml_map_f(sp50, 0.0f, 1.0f, 0.8f, 0.0f);
+                *(f32*)(mem + 0x24) = fr;
+                *(f32*)(mem + 0x20) = fr;
+            }
+        } else {
+            *(u8*)((u8*)arg0 + 0x7A) = ((((flags << 20) >> 29) + 1) << 1 & 0xE) | (*(u8*)((u8*)arg0 + 0x7A) & 0xFFF1);
+        }
+        break;
+    case 2:
+        if (timer_reachedZero_dupe(t)) {
+            *(u8*)((u8*)arg0 + 0x7A) |= 0x30;
+            fr = ml_map_f(sp50, 0.0f, 1.0f, 0.8f, 0.1f);
+            *(f32*)(mem + 0x24) = fr;
+            *(f32*)(mem + 0x20) = fr;
+        }
+        break;
+    case 3:
+        idx = (s32)ml_map_f(sp50, 0.0f, 1.0f, 2.0f, 0.0f);
+        *(u8*)((u8*)arg0 + 0x7A) = (((u32)ml_map_f(sp4C, 0.0f, 1.0f, (f32)idx, 3.0f) << 1) & 0xE) | (*(u8*)((u8*)arg0 + 0x7A) & 0xFFF1);
+        if (sp48) {
+            *(u8*)((u8*)arg0 + 0x7A) = ((idx << 1) & 0xE) | (*(u8*)((u8*)arg0 + 0x7A) & 0xF1);
+            *(u8*)((u8*)arg0 + 0x7A) &= 0xCF;
+            fr = ml_map_f(sp50, 0.0f, 1.0f, 0.01f, 0.08f);
+            *(f32*)(mem + 0x24) = fr;
+            *(f32*)(mem + 0x20) = fr;
+            if (sp50 == 1.0f) {
+                func_80801324_chaliendad(arg0, 0);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 void func_80801B9C_chaliendad(Actor* arg0)
 {
