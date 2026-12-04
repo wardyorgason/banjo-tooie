@@ -57,6 +57,17 @@ s32 character_isStable(s32);
 s32 func_800F55FC(s32);
 void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
 void func_80108B04(Actor*, u32);
+void func_8010A3E8(Actor*, f32);
+s32 _subaddieDll_entrypoint_1(Actor*);
+void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+void _subaddierouteDll_entrypoint_1(Actor*);
+s32 func_800C8A98(void);
+void func_800C8E54(s32, f32, f32);
+void func_800C8E84(s32, u32[3]);
+void func_8010D930(s32, s32, f32*, s32*);
+s32 actor_disableCollision(Actor*);
+f32 func_80801ED0_chfactorytwinklies(Actor*);
+f32 func_80801FAC_chfactorytwinklies(Actor*);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -380,7 +391,46 @@ s32 func_80801608_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern u32 D_808023C8_chfactorytwinklies[];
+extern u32 D_808023EC_chfactorytwinklies[];
+extern u32 D_80802400_chfactorytwinklies[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080171C_chfactorytwinklies.s")
+#else
+// NONMATCHING: frame 48 vs 40, register numbering, float literals in .rodata not R_ labels
+void func_8080171C_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    u32* p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8010A3E8(arg0, 0.3f);
+    if ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 == 1) {
+        *(f32*)((u8*)arg0 + 8) -= 250.0f;
+        *(f32*)((u8*)arg0 + 0x28) = 0.6f;
+        *(f32*)((u8*)arg0 + 0x30) = func_80801ED0_chfactorytwinklies(arg0);
+        *(f32*)((u8*)arg0 + 0x58) = func_80801FAC_chfactorytwinklies(arg0);
+        _subaddieDll_entrypoint_1(arg0);
+        _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+        _subaddierouteDll_entrypoint_1(arg0);
+        *(s32*)((u8*)mem + 0xC) = 0;
+        *(s32*)((u8*)arg0 + 0x50) = func_800C8A98();
+        func_800C8E54(*(s32*)((u8*)arg0 + 0x50), 500.0f, 800.0f);
+        func_800C8E84(*(s32*)((u8*)arg0 + 0x50), &D_808023C8_chfactorytwinklies[*(s32*)((u8*)arg0 + 0x2C) * 3]);
+        if (!arg0->unk0->unk28_13) {
+            *(u8*)((u8*)arg0 + 0x64) &= ~1;
+            *(f32*)((u8*)arg0 + 0x58) = 5.5f;
+        }
+        func_8010D930(4, *(s32*)((u8*)arg0 + 0x70) & 1, arg0->position, (s32*)D_808023EC_chfactorytwinklies);
+    } else {
+        func_8010D930(4, *(s32*)((u8*)arg0 + 0x70) & 1, arg0->position, (s32*)D_80802400_chfactorytwinklies);
+        actor_disableCollision(arg0);
+        *(u8*)((u8*)arg0 + 0x64) &= ~1;
+        *(f32*)((u8*)arg0 + 0x58) = 1.2f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808018A0_chfactorytwinklies.s")
 
