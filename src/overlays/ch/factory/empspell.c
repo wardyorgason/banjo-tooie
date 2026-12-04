@@ -262,7 +262,67 @@ void func_80801130_chfactoryempspell(s32 arg0, void* arg1, f32 arg2)
 }
 #endif
 
+extern void func_800E3980(f32*);
+extern s32 D_80802240_chfactoryempspell;
+extern s32 D_8080227C_chfactoryempspell;
+extern Vec3f D_808022C8_chfactoryempspell[];
+extern Vec3f D_808022E0_chfactoryempspell[];
+extern Vec3f D_808022F8_chfactoryempspell[];
+extern Vec3f D_80802310_chfactoryempspell[];
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_808012C0_chfactoryempspell.s")
+#else
+// NONMATCHING: frame 72 vs 64 (stack slot layout only); same instructions otherwise
+void func_808012C0_chfactoryempspell(f32 arg0, f32 arg1)
+{
+    s32 idx;
+    Vec3f* p;
+    f32 r;
+    f32 pos[3];
+
+    func_800E3980(pos);
+    idx = (pos[0] < 0.0f) ? 0 : 1;
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_808022C8_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_808022C8_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] - 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_808022E0_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_808022E0_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] - 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_808022F8_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_808022F8_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] + 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_80802310_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_80802310_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] + 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_808016AC_chfactoryempspell.s")
 
