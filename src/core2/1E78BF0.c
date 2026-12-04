@@ -227,7 +227,62 @@ s32 func_8009F678(PlayerState *self, s32 arg1, s32 arg2, f32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F860.s")
+#else
+// NONMATCHING: stack slots and frame (112 vs 104), register choice and scheduling differ (a2/a3 reinterpreted through the stack); calls and their order match
+s32 func_8009F860(PlayerState *self, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
+{
+    f32 *p;
+    f32 a2f;
+    f32 a3f;
+    f32 diff[3];
+    f32 pos[3];
+    f32 radius;
+    f32 yOff;
+    f32 height;
+    f32 sumLen;
+    f32 mv;
+    f32 dist2;
+    f32 dist;
+    f32 r1;
+    f32 r2;
+
+    a2f = *(f32 *)&arg2;
+    a3f = *(f32 *)&arg3;
+    p = (f32 *)arg1;
+    func_800A3148(self, &radius, &yOff, &height);
+    func_800F4200(self, pos);
+    height = height * 0.5f;
+    if (((pos[1] + yOff) + height) < (p[1] + a3f))
+    {
+        return 0;
+    }
+    if ((p[1] + a2f) < ((pos[1] + yOff) - height))
+    {
+        return 0;
+    }
+    ml_vec3f_assign_value(diff, pos[0] - p[0], 0.0f, pos[2] - p[2]);
+    sumLen = arg4 + radius;
+    dist2 = diff[2] * diff[2] + (diff[0] * diff[0] + diff[1] * diff[1]);
+    if (sumLen * sumLen < dist2)
+    {
+        return 0;
+    }
+    dist = sqrtf(dist2);
+    mv = ml_min_f(time_getDelta() * arg5, sumLen - dist);
+    if (dist == 0.0f)
+    {
+        r1 = rand_f();
+        r2 = rand_f();
+        ml_vec3f_assign_value(diff, r1, 0.0f, r2);
+    }
+    ml_vec3f_set_length(diff, mv);
+    ml_vec3f_add(pos, diff);
+    func_800F4648(self, pos);
+    return 1;
+}
+#endif
 
 void func_800A3200(PlayerState *, f32 *, f32 *);
 
