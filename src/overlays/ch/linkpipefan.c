@@ -26,6 +26,8 @@ s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 void _chskeletonexplode_entrypoint_7(Actor*, f32*);
 void func_80101FDC(Actor*, u32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+Actor* func_80106790(Unk80132ED0*);
 extern s32 D_8080091C_chlinkpipefan;
 extern s32 D_80800960_chlinkpipefan;
 extern s32 D_80800994_chlinkpipefan;
