@@ -32,6 +32,16 @@ extern SparkVec3 D_808010E4_chfactorysparkroom;
 extern SparkVec3 D_808010F0_chfactorysparkroom;
 extern SparkVec3 D_808010FC_chfactorysparkroom;
 s32 rand_i(void);
+extern SparkVec3 D_80801150_chfactorysparkroom;
+s32 flag_getValue(s32);
+void flag_setValueTrue(s32);
+void flag_setValueFalse(s32);
+void _glcutDll_entrypoint_6(u32, u32);
+void _chmrtannoy_entrypoint_0(void);
+s32 _subaddiedialog_entrypoint_11(void*, u32, u32, f32*, u32);
+void func_80108B04(Actor*, u32);
+void* func_80108528(s32, f32*, s32, Actor**);
+s32 _chswitch_entrypoint_10(Actor*);
 s32 timer_reachedZero_dupe(f32*);
 void func_800E3980(f32*);
 s32 func_800F1E6C(f32*, f32*, f32*);
@@ -399,7 +409,38 @@ void func_80800E94_chfactorysparkroom(Actor* arg0)
     _chswitch_entrypoint_7(arg0, 0xA2F);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800EC8_chfactorysparkroom.s")
+s32 func_80800EC8_chfactorysparkroom(Actor* arg0, s32 arg1)
+{
+    SparkVec3 v24;
+
+    switch (arg1) {
+    case 7:
+        if (flag_getValue(0x1BD)) {
+            if (!flag_getValue(0x1BC)) {
+                flag_setValueTrue(0xA04);
+                _glcutDll_entrypoint_6(0x10D, 0x41);
+                return 1;
+            }
+            _chmrtannoy_entrypoint_0();
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1365, 7, arg0->position, 0xA3);
+            flag_setValueFalse(0x1BD);
+            func_80108B04(arg0, 0);
+            return 1;
+        }
+        if (!flag_getValue(0x1BD) && !arg0->unk74_30) {
+            arg0->unk74_30 = 1;
+            _chmrtannoy_entrypoint_0();
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x133C, 7, arg0->position, 0xA3);
+        }
+        return 1;
+    case 0x3D:
+        v24 = D_80801150_chfactorysparkroom;
+        func_80108528(0x47C, v24.v, 0, &arg0);
+        return 1;
+    default:
+        return _chswitch_entrypoint_10(arg0);
+    }
+}
 
 extern ActorData D_8080115C_chfactorysparkroom;
 ActorData* chfactorysparkroom_entrypoint_1()
