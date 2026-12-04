@@ -22,6 +22,13 @@ extern s32 D_808025E4_chaliendad;
 extern s32 D_808025D8_chaliendad;
 
 void func_80801E80_chaliendad(Actor*);
+void func_80800F28_chaliendad(Actor*);
+void func_80801110_chaliendad(Actor*, s32, s32);
+void func_80801220_chaliendad(Actor*, s32, s32*);
+s32 func_80801254_chaliendad(Actor*, s32, s32);
+void func_80801C60_chaliendad(Actor*);
+void func_80801E28_chaliendad(Actor*);
+Unk80132ED0* _chlifeforcespell_entrypoint_1(Actor**, f32*, s32, f32, s32);
 void func_80801C9C_chaliendad(Actor*, s32, s32);
 void func_80801324_chaliendad(Actor*, s32);
 void func_8080142C_chaliendad(Actor*);
@@ -115,7 +122,167 @@ void func_80800918_chaliendad(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800A54_chaliendad.s")
+#else
+// NONMATCHING: jtbl/R_ rodata labels, addiu scheduling, one unreachable b/li pair differs
+s32 func_80800A54_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp34[4];
+    f32 sp24[4];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    default:
+    case 0x29 + 2:
+    case 0x29 + 4:
+    case 0x29 + 7:
+    case 0x29 + 9:
+    case 0x29 + 10:
+    case 0x29 + 11:
+    case 0x29 + 12:
+    case 0x29 + 13:
+    case 0x29 + 14:
+    case 0x29 + 15:
+    case 0x29 + 16:
+    case 0x29 + 17:
+    case 0x29 + 18:
+    case 0x29 + 19:
+    case 0x29 + 21:
+    case 0x29 + 22:
+    case 0x29 + 23:
+    case 0x29 + 24:
+    case 0x29 + 25:
+    case 0x29 + 26:
+    case 0x29 + 27:
+    case 0x29 + 28:
+    case 0x29 + 29:
+    case 0x29 + 30:
+    case 0x29 + 31:
+    case 0x29 + 32:
+    case 0x29 + 33:
+    case 0x29 + 36:
+    case 0x29 + 37:
+    case 0x29 + 38:
+    case 0x29 + 39:
+    case 0x29 + 40:
+    case 0x29 + 42:
+    case 0x29 + 43:
+    case 0x29 + 44:
+    case 0x29 + 45:
+        return 0;
+    case 0x95:
+        func_80800F28_chaliendad(arg0);
+        return 1;
+    case 0x2E:
+        func_80801110_chaliendad(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80801220_chaliendad(arg0, ((s16*)&arg2)[0], (s32*)(s32)((s16*)&arg2)[1]);
+        return 1;
+    case 0x3D:
+        switch (arg2) {
+        case 0:
+            ml_vec3f_copy(sp50, arg0->position);
+            sp50[1] += 60.0f;
+            *(Unk80132ED0**)(mem + 0x34) = _chlifeforcespell_entrypoint_1(&arg0, sp50, 0x96, 3.2f, 0x12);
+            break;
+        case 1:
+            ml_vec3f_copy(sp44, arg0->position);
+            sp44[1] += 2000.0f;
+            func_80108528(0x45B, sp44, 0, &arg0);
+            return 1;
+        case 2:
+            arg0->unk3C = func_80108528(0x466, arg0->position, 0, &arg0)->unk0;
+            break;
+        case 3:
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp34)) {
+                func_80108528(0x467, sp34, 0, &arg0)->unk3C = arg0->unk0;
+            }
+            break;
+        default:
+            return 1;
+        }
+        break;
+    case 0x4B:
+        func_80108B04(arg0, 0);
+        func_80801D40_chaliendad(arg0, 0x15, 0x30, 0);
+        func_80102424(arg0, 7);
+        arg0->unk58 = 6.0f;
+        break;
+    case 0x4C:
+        *(s32*)(mem + 0x34) = 0;
+        break;
+    case 0xB:
+        switch (arg2) {
+        default:
+            return 3;
+        case 7:
+            ml_vec3s_to_vec3f(arg0->position, (s16*)mem);
+            arg0->position[1] += 6500.0f;
+            func_80102424(arg0, 4);
+            func_80801D40_chaliendad(arg0, 0x2D, 0x31, 0);
+            *(f32*)((u8*)arg0 + 0x24) = 800.0f;
+            return 4;
+        case 0x2D:
+            ml_vec3s_to_vec3f(arg0->position, (s16*)mem);
+            func_80801D40_chaliendad(arg0, 0x27, 0x30, 0);
+            func_80102424(arg0, 5);
+            return 4;
+        case 0x27:
+            func_80801C60_chaliendad(arg0);
+            if (_glcutDll_entrypoint_19(0x4A)) {
+                _glcutDll_entrypoint_17();
+            }
+            flag_setValueTrue(0x375);
+            return 4;
+        }
+        return 3;
+    case 0xE:
+        if ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 == 2) {
+            func_800E39A8((s32)arg0->position, (s32)sp24);
+            ml_translateAngleDist_3D((f32*)arg0->position, sp24[0], sp24[1], -1000.0f);
+            *(f32*)((u8*)arg0 + 0x48) = sp24[1];
+            *(f32*)((u8*)arg0 + 0x44) = sp24[0] + 15.0f;
+        }
+        return 3;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3((f32*)&D_808025E4_chaliendad, arg0->scale);
+        return 1;
+    case 0x57:
+        return func_80801254_chaliendad(arg0, arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 16);
+    case 0x31:
+        if (arg2 == 0x45B) {
+            func_80801D40_chaliendad(arg0, 0x1A, 0x30, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12AA, 7, arg0->position, 0x62);
+            func_80102424(arg0, 0xA);
+            return 1;
+        }
+        if (func_80801DD0_chaliendad() == 3) {
+            func_80108B04(arg0, 1);
+            func_80801D40_chaliendad(arg0, 0x45, 0x2030, 0);
+            return 1;
+        }
+        break;
+    case 0x29:
+        func_80801E28_chaliendad(arg0);
+        return 1;
+    case 0x2A:
+        func_80801E80_chaliendad(arg0);
+        return 1;
+    case 0x2C:
+        func_80801C60_chaliendad(arg0);
+        actor_mark_delete(arg0);
+        return 1;
+    case 0xB8:
+        return 0x12A9 - func_80801DD0_chaliendad();
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800F28_chaliendad.s")
