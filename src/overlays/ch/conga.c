@@ -57,7 +57,56 @@ tail:
     _subaddieitem_entrypoint_1(actor_getAdditionalMem(arg0, 0), 4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/conga/func_80800118_chconga.s")
+#else
+// NONMATCHING: frame size/local slot (sp2C at 0x34, frame 64 vs 56), branch-likely vs plain branch, hoisted addiu a0, jtbl label
+void func_80800538_chconga(Actor*);
+void func_80800618_chconga(Actor*);
+void func_80105854(Actor*);
+void _sudeflect_entrypoint_0(f32*, u32, u32, s32);
+
+void func_80800118_chconga(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+        case 1:
+            inventory_showValue(0x4D);
+            func_80800538_chconga(arg0);
+            func_80800618_chconga(arg0);
+            break;
+        case 2:
+            inventory_showValue(0x4D);
+            func_80800618_chconga(arg0);
+            break;
+        case 3:
+            inventory_showValue(0x4D);
+            func_80103DFC(arg0, sp2C);
+            if (_subaddieitem_entrypoint_3(arg0, (s32*)sp2C, actor_getAdditionalMem(arg0, 0)) != 0) {
+                flag_setValueTrue(0x4A);
+                func_80102424(arg0, 2);
+                _subaddiedialog_entrypoint_11(arg0->unk0, *(u32*)((u8*)arg0 + 0x28), 0xE, arg0->position, 0x52);
+                if (ability_getValue(0x1B) != 0) {
+                    if (ability_getValue(0x2D) != 0) {
+                        event_sendToActorsOfType(0x46E, 7, 0);
+                    }
+                }
+            }
+            break;
+        case 4:
+            func_80105854(arg0);
+            break;
+        case 5:
+            func_80800618_chconga(arg0);
+            break;
+        default:
+            break;
+    }
+    _sudeflect_entrypoint_0(arg0->position, 0x43160000, 0x432F0000, 10);
+}
+#endif
 
 void func_80800280_chconga(Actor* arg0) 
 {
