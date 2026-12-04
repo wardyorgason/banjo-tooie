@@ -282,7 +282,86 @@ void func_8080093C_chpufferfish(Actor* arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} PufferNode;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800AB0_chpufferfish.s")
+#else
+// NONMATCHING: .rodata vs R_ labels for float literals, operand order of one mul.s
+void func_80800AB0_chpufferfish(Actor* arg0, s32 arg1, f32 arg2, f32 arg3)
+{
+    f32 vec[3];
+    s32 flag;
+    PufferNode* node;
+
+    node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (node->unk4 + (f32)node->unkE <= arg0->position[1])
+    {
+        flag = 1;
+        func_80102950(arg0, 355.0f);
+    }
+    else if (arg0->position[1] <= node->unk4 - (f32)node->unkE)
+    {
+        flag = 1;
+        func_80102950(arg0, 5.0f);
+    }
+    else
+    {
+        flag = 0;
+    }
+    if (arg1 & 6)
+    {
+        func_8010CE28(arg0, vec);
+        if (arg1 & 2)
+        {
+            func_80102924(arg0, vec[1]);
+        }
+        else
+        {
+            func_80102924(arg0, ml_normalizeAngle_f(vec[1] - 180.0f));
+        }
+        vec[0] = ml_normalizeAngle_f(-vec[0]);
+        if (vec[0] > 25.0f && vec[0] < 180.0f)
+        {
+            vec[0] = 25.0f;
+        }
+        else if (vec[0] < 335.0f && vec[0] > 180.0f)
+        {
+            vec[0] = 335.0f;
+        }
+        func_80102950(arg0, vec[0]);
+    }
+    if (timer_reachedZero_dupe((f32 *)&arg0->actorData[2]))
+    {
+        *(f32 *)&arg0->actorData[2] = *(f32 *)&arg0->actorData[4] = rand_fBounded(2.0f, 4.0f);
+        *(f32 *)&arg0->actorData[0] = rand_fBounded(arg2, arg3);
+        if (flag == 0)
+        {
+            func_80102950(arg0, rand_fBounded(-8.333333f, 8.333333f));
+        }
+        if (arg1 & 5)
+        {
+            func_80102924(arg0, rand_fBounded(-35.0f, 35.0f) + arg0->rotation[1]);
+        }
+    }
+    if (_subaddieDll_entrypoint_11(arg0, (s32)arg0->unk54, (s32)(arg0->scale * 3.0f * *(f32 *)&arg0->actorData[3])) == 0)
+    {
+        func_80102924(arg0, func_80102D78(arg0, (f32 *)node));
+        *(f32 *)&arg0->actorData[2] = *(f32 *)&arg0->actorData[4] = rand_fBounded(2.0f, 4.0f);
+    }
+    *(f32 *)&arg0->actorData[1] = ml_normalizeAngle_f(ml_map_f(func_800F1DCC(arg0->rotation[1], arg0->unk54), -180.0f, 180.0f, -15.0f, 15.0f));
+    func_80102BAC(arg0, 0.05f, 0.05f, 4.0f);
+    func_80102C58(arg0, 0.05f, 0.01f, 0.5f);
+    *(f32 *)&arg0->actorData[13] = func_800F1FF0(*(f32 *)&arg0->actorData[13], *(f32 *)&arg0->actorData[1], 0.01f, 0.005f, 0.1f);
+}
+#endif
 
 void func_80800E20_chpufferfish(Actor* arg0)
 {
