@@ -110,6 +110,7 @@ typedef struct {
 } chbounce_prop;
 
 extern s16 D_80800FE2_chbounce[][18];
+extern void* actor_getAdditionalMem(Actor*, u32);
 
 Actor* chbounce_entrypoint_7(s32 arg0, f32* arg1, s32 arg2) {
     Actor* actor;
@@ -151,7 +152,71 @@ Actor* chbounce_entrypoint_7(s32 arg0, f32* arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_808007B8_chbounce.s")
+#else
+// NONMATCHING: frame is 64 not 72 (all spill slots 8 lower), registers differ, and the
+// 0.6666666865f constant comes from .rodata instead of the R_80800FC4_chbounce label
+extern s32 func_800CC338(f32*, s32, s32);
+extern f32 func_800EC708(Unk80132ED0*);
+extern s32 func_800BF0E0(f32*, f32*, f32, f32*, s32, s32);
+extern s32 func_800BEF00(f32*, f32*, f32*, s32);
+extern s32 func_800C6B78(f32*, f32*, f32, f32*, s32, s32);
+extern s32 func_800C6A7C(f32*, f32*, f32*, s32);
+extern u32 func_8010A698(Actor*);
+extern u32 func_8010A654(Actor*, s32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_normalizeMagnitude(f32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_vec3f_add(f32*, f32*);
+
+s32 func_808007B8_chbounce(Actor* arg0, f32* arg1, f32* arg2, f32* arg3, s32 arg4) {
+    f32 dist;
+    s32 ret;
+    s32 idx;
+    s32 tmp;
+
+    if (((ActorData*)actor_getAdditionalMem(arg0, 2))->unk32 & 0x80) {
+        if (arg0->unk70_25 != 0) {
+            idx = func_800CC338(arg2, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+            if (idx == -1) {
+                ml_getdiff_vec3f(arg3, arg2, arg1);
+                ml_vec3f_normalizeMagnitude(arg3);
+                ml_vec3f_copy(arg2, arg1);
+                return 1;
+            }
+            *(u16*)((u8*)arg0 + 0x72) = (u16)((((idx + 1) << 4) & 0x3F0)
+                | (*(u16*)((u8*)arg0 + 0x72) & 0xFC0F));
+        }
+    }
+    dist = func_800EC708(arg0->unk0) * 0.6666666865f;
+    arg1[1] += dist;
+    arg2[1] += dist;
+    if (arg4 != 0) {
+        ret = func_800BF0E0(arg1, arg2, dist, arg3, 3, arg0->unk14);
+        if (ret == 0) {
+            ret = func_800BEF00(arg1, arg2, arg3, arg0->unk14);
+            if (ret != 0) {
+                ml_vec3f_add(arg2, arg3);
+            }
+        }
+    } else {
+        tmp = func_8010A698(arg0);
+        func_8010A654(arg0, 0);
+        ret = func_800C6B78(arg1, arg2, dist, arg3, 3, arg0->unk14);
+        func_8010A654(arg0, tmp);
+        if (ret == 0) {
+            ret = func_800C6A7C(arg1, arg2, arg3, arg0->unk14);
+            if (ret != 0) {
+                ml_vec3f_add(arg2, arg3);
+            }
+        }
+    }
+    arg1[1] -= dist;
+    arg2[1] -= dist;
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_8.s")
 
