@@ -39,7 +39,80 @@ extern void func_808007D4_scradar(void*, void*, f32);
 extern void func_800A8A04(s32, s32*, s32*, s32*, s32*);
 extern s32 _gcstatusDll_entrypoint_16(s32);
 
+extern s32 func_8001210C(s32);
+
+#define RADAR_W(a, b) \
+    g = arg0->gfx++; \
+    g->words.w0 = (a); \
+    g->words.w1 = (b)
+#define RADAR_RECT(lx, ly, ux, uy) \
+    RADAR_W(0xE4000000 | (((lx) & 0xFFF) << 12) | ((ly) & 0xFFF), (((ux) & 0xFFF) << 12) | ((uy) & 0xFFF))
+#define RADAR_PAIR \
+    RADAR_W(0xE1000000, 0); \
+    RADAR_W(0xF1000000, 0x01000100)
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/func_80800000_scradar.s")
+#else
+// NONMATCHING: frame 40 vs 176 and spill slots, register allocation ($ra as temp in the original), scheduling of the display-list stores
+void func_80800000_scradar(GraphicsBuffers* arg0, RadarEntry* arg1, void* arg2)
+{
+    RadarItem* it;
+    Gfx* g;
+    s32 x;
+    s32 y;
+    s32 sz;
+
+    it = (RadarItem*)arg2;
+    x = (it->unk4 + arg1->unk0) & ~3;
+    y = (it->unk6 + arg1->unk4) & ~3;
+    RADAR_W(0xE7000000, 0);
+    switch (it->unkC) {
+    case 0:
+        RADAR_W(0xF8000000, 0xFFFFFF80);
+        RADAR_RECT(x + 8, y + 4, x - 4, y);
+        RADAR_PAIR;
+        RADAR_RECT(x + 4, y + 8, x, y - 4);
+        RADAR_PAIR;
+        break;
+    case 1:
+        RADAR_W(0xF8000000, ((it->unk8 >> 2) << 24) | (((it->unk9 >> 2) & 0xFF) << 16) | (((it->unkA >> 2) & 0xFF) << 8) |
+                                (((it->unkB >> 1) + (it->unkB >> 2)) & 0xFF));
+        RADAR_RECT(x + 8, y + 8, x - 8, y - 8);
+        RADAR_PAIR;
+        RADAR_W(0xE7000000, 0);
+        RADAR_W(0xF8000000, (it->unk8 << 24) | (it->unk9 << 16) | (it->unkA << 8) | it->unkB);
+        RADAR_RECT(x + 4, y + 4, x - 4, y - 4);
+        RADAR_PAIR;
+        break;
+    case 2:
+        if (func_8001210C(4)) {
+            RADAR_W(0xF8000000, (it->unk8 << 24) | (it->unk9 << 16) | (it->unkA << 8) | it->unkB);
+            RADAR_RECT(x + 8, y + 4, x - 4, y);
+            RADAR_PAIR;
+            RADAR_RECT(x + 4, y + 8, x, y - 4);
+            RADAR_PAIR;
+        }
+        break;
+    case 4:
+        sz = (s32)(*(f32*)arg2 * 8.0f);
+        RADAR_W(0xF8000000, (it->unkB >> 1) & 0xFF);
+        RADAR_RECT(x + 6, y + 14, x - 6, y - 14);
+        RADAR_PAIR;
+        RADAR_RECT(x + 10, y + sz + 6, x - 10, y + sz - 6);
+        RADAR_PAIR;
+        RADAR_W(0xE7000000, 0);
+    case 3:
+        sz = (s32)(*(f32*)arg2 * 8.0f);
+        RADAR_W(0xF8000000, (it->unk8 << 24) | (it->unk9 << 16) | (it->unkA << 8) | it->unkB);
+        RADAR_RECT(x + 2, y + 10, x - 2, y - 10);
+        RADAR_PAIR;
+        RADAR_RECT(x + 6, y + sz + 2, x - 6, y + sz - 2);
+        RADAR_PAIR;
+        break;
+    }
+}
+#endif
 
 void func_8080074C_scradar(void* arg0, u8 arg1, u8 arg2, u8 arg3)
 {
