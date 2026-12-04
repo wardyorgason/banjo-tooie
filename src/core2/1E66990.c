@@ -2,6 +2,9 @@
 
 extern f32 D_80124AD0;
 extern f32 D_80124AD4;
+extern f32 D_80124AD8;
+extern f32 D_80124ADC;
+extern f32 D_80124AE0;
 extern f32 D_80124AE4;
 
 //Can Beak Barge
@@ -246,7 +249,24 @@ s32 func_8008DAC8(s32 arg0) {
     return func_800DB9B0();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E66990/func_8008DAE8.s")
+#else
+// NONMATCHING: float->int conversions and the final subu use different registers ($t7 vs $v0); operand order of subu swapped
+s32 func_8008DAE8(PlayerState* arg0, f32* arg1, f32 arg2)
+{
+    f32 sp24[3];
+    f32 sp20;
+    u16 sp1E;
+    u32 b;
+
+    player_getCoords(arg0, sp24);
+    func_800F1E6C(arg1, sp24, &sp20);
+    sp1E = sp20 * D_80124AD8;
+    b = func_80090010() * D_80124ADC;
+    return mlAbsF((f32)(0x8000 - (u16)(sp1E - b))) < arg2 * D_80124AE0;
+}
+#endif
 
 int func_8008DC90(PlayerState* self, f32* arg1, f32 arg2)
 {
