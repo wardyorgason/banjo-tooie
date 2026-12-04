@@ -36,7 +36,7 @@ void func_80802044_chflysaucer(Actor *);
 void func_80802114_chflysaucer(Actor *, f32);
 void func_80803224_chflysaucer(Actor *);
 s32 func_80803844_chflysaucer(void);
-void func_80803B60_chflysaucer(Actor *, f32 *, f32 *, s32, f32);
+void func_80803B60_chflysaucer(Actor *);
 void func_80803C3C_chflysaucer(Actor *);
 s32 func_800AE630(s32, void *, s32, void *);
 void _suspline_entrypoint_3(void *, s32, f32 *);
@@ -655,7 +655,19 @@ void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, f32 arg2, f32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803B60_chflysaucer.s")
+void func_80803B60_chflysaucer(Actor *arg0)
+{
+    switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+    case 1:
+        func_80103140(arg0, 0x826, arg0->unk0->unk16);
+        break;
+    case 2:
+        func_80103140(arg0, 0x827, arg0->unk0->unk16);
+        break;
+    }
+    arg0->scale = 0.3f;
+    *(f32 *)((u8 *)arg0 + 0x24) = 100000000.0f;
+}
 
 void func_80803BE8_chflysaucer(s32 arg0) 
 {
