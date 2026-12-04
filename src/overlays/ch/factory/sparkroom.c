@@ -28,6 +28,8 @@ typedef struct {
 } SparkVec3;
 extern SparkVec3 D_8080107C_chfactorysparkroom;
 extern SparkVec3 D_80801088_chfactorysparkroom;
+extern SparkVec3 D_808010E4_chfactorysparkroom;
+extern SparkVec3 D_808010F0_chfactorysparkroom;
 s32 timer_reachedZero_dupe(f32*);
 f32 ml_map_f(f32, f32, f32, f32, f32);
 u32 character_getActiveIndex(void);
@@ -46,6 +48,10 @@ void func_80018820(s32, f32, f32);
 void _subaddieaudioloop_entrypoint_2(Actor*);
 s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, s32*);
 void func_808005E0_chfactorysparkroom(Actor*, f32*);
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")
+#else
+// NONMATCHING: stack slot of v38 (+4) and R_ rodata labels
 void func_808006D0_chfactorysparkroom(Actor*, f32);
 void func_808007E0_chfactorysparkroom(Actor*);
 void func_80800B60_chfactorysparkroom(Actor*, s32);
@@ -83,6 +89,7 @@ void func_80800000_chfactorysparkroom(Actor* arg0)
     }
     *(u8*)((u8*)arg0 + 0x50) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x50), arg0->position, 0, D_80801070_chfactorysparkroom, arg0->unk70_0);
 }
+#endif
 #endif
 
 #ifndef NONMATCHING
@@ -166,7 +173,27 @@ void func_8080013C_chfactorysparkroom(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808005E0_chfactorysparkroom.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")
+void func_808006D0_chfactorysparkroom(Actor* arg0, f32 arg1)
+{
+    f32 v54[3];
+    f32 v48[3];
+    f32 v38[3];
+    u8* mem;
+    s32 i;
+
+    *(SparkVec3*)v54 = D_808010E4_chfactorysparkroom;
+    *(SparkVec3*)v48 = D_808010F0_chfactorysparkroom;
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 > 0.5f) {
+        arg1 = rand_f() * 0.2f + 0.8f;
+    } else {
+        arg1 = arg1 + arg1;
+    }
+    func_800F3214(v38, v54, v48, arg1);
+    for (i = 0; i < 4; i++) {
+        func_800C8E84(*(s32*)(mem + 0x200 + i * 4), (u32*)v38);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808007E0_chfactorysparkroom.s")
