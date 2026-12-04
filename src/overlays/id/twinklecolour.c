@@ -4,8 +4,81 @@
 void _glidmake_entrypoint_2(s32, s32, s16 *, s16 *);
 s16 _glidmake_entrypoint_3(s32, s32);
 f32 sqrtf(f32);
+s32 rand2_iBounded(s32, s32);
 
+typedef struct
+{
+    /* 0x00 */ s16 unk0[3];
+    /* 0x06 */ s16 unk6[3];
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ u32 unk14;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+    /* 0x1C */ s16 unk1C;
+    /* 0x1E */ s16 unk1E;
+    /* 0x20 */ s16 unk20;
+    /* 0x22 */ s16 unk22;
+    /* 0x24 */ void* unk24;
+} IdTwinkleColourState;
+
+typedef struct
+{
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ s8 unkB;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 padE[6];
+} IdTwinkleColourSlot;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_0.s")
+#else
+// NONMATCHING: stack slot offsets (56/44 vs 48/36) and register allocation only; same calls in the same order
+void idtwinklecolour_entrypoint_0(s32 arg0, s16 *arg1, s32 arg2, IdTwinkleColourState *arg3)
+{
+    s32 d[3];
+    s32 i;
+    s32 sum;
+
+    if (((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unkD == 0)
+    {
+        return;
+    }
+    for (i = 0; i < 3; i++)
+    {
+        d[i] = arg1[i] - ((s16 *)arg3)[i + 7];
+    }
+    sum = (u32)d[0] * (u32)d[0] + (u32)d[1] * (u32)d[1] + (u32)d[2] * (u32)d[2];
+    if ((s32)arg3->unk14 < sum)
+    {
+        return;
+    }
+    for (i = 0; i < arg3->unk22; i++)
+    {
+        if (((IdTwinkleColourSlot *)arg3->unk24)[i].unk4 == arg1[0] &&
+            ((IdTwinkleColourSlot *)arg3->unk24)[i].unk6 == arg1[1] &&
+            ((IdTwinkleColourSlot *)arg3->unk24)[i].unk8 == arg1[2])
+        {
+            return;
+        }
+    }
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unk4 = arg1[0];
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unk6 = arg1[1];
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unk8 = arg1[2];
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unk0 = 0.0f;
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unkB = 10;
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unkA = 1;
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unkD = 0;
+    ((IdTwinkleColourSlot *)arg3->unk24)[arg3->unk20].unkC = rand2_iBounded(0, 1);
+}
+#endif
 
 typedef struct
 {
