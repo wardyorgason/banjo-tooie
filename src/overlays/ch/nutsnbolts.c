@@ -47,6 +47,8 @@ extern s32 _chbaddiesetup_entrypoint_10[];
 extern void ml_getdiff_vec3f(f32*, f32*, f32*);
 extern void ml_vec3f_set_length(f32*, f32);
 extern f32 rand_fBounded(f32, f32);
+extern s32 actor_disableCollision(Actor*);
+extern void func_80102424(Actor*, s32);
 extern s32 D_80800E04_chnutsnbolts[];
 extern s32 D_80800E10_chnutsnbolts[];
 
@@ -147,7 +149,48 @@ void func_808008FC_chnutsnbolts(Actor* arg0)
     _subaddiefx_entrypoint_1(arg0, actor_getAdditionalMem(arg0, 0));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_8080092C_chnutsnbolts.s")
+#else
+// NONMATCHING: jump table in .rodata not own label; case 8 load/store scheduling of the 0x64 bitfield differs
+void func_8080092C_chnutsnbolts(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        arg0->unk64_24 = 0;
+        break;
+    case 2:
+        arg0->unk64_24 = 1;
+        break;
+    case 4:
+        *(f32*)(mem + 0x1C) = rand_fBounded(700.0f, 800.0f);
+        *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+        break;
+    case 3:
+    case 5:
+    case 6:
+        break;
+    case 7:
+        *(f32*)(mem + 0x18) = rand_fBounded(3.0f, 4.0f);
+        break;
+    case 8:
+        arg0->unk70_4 = 0;
+        arg0->unk70_25 = arg0->unk70_4;
+        arg0->unk70_16 = 0;
+        arg0->unk64_31 = arg0->unk70_16;
+        arg0->unk64_24 = arg0->unk70_16;
+        if (func_80107070(arg0, 2) == 0) {
+            actor_disableCollision(arg0);
+            _subaddiefade_entrypoint_3(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 extern s32 _subaddierouteDll_entrypoint_4(Actor*);
 extern s32 rand_percentChance(f32);
