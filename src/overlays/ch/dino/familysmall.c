@@ -27,6 +27,29 @@ extern f32 B_80800F70_chdinofamilysmall[];
 extern f32 B_80800F94_chdinofamilysmall[];
 extern f32 B_80800FA0_chdinofamilysmall[];
 
+/* prototypes for func_80800090_chdinofamilysmall */
+s32 _subaddiedialog_entrypoint_4(f32*, s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void _sudeflect_entrypoint_1(f32*, f32, f32, f32, s32);
+void _chdinofamilyfx_entrypoint_0(Actor*);
+void func_80103DFC(Actor*, f32*);
+f32 func_80103EAC(Actor*);
+void _sumumbofx_entrypoint_7(void*, f32, s32, s32, f32*, s32, s32);
+void _sumumbofx_entrypoint_14(void*);
+s32 _sumumbofx_entrypoint_27(void*);
+void _sumumbofx_entrypoint_5(void*, f32);
+f32 _sumumbofx_entrypoint_26(void*);
+f32 _sumumbofx_entrypoint_21(void*);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+f32 func_800138D0(f32);
+f32 func_80013970(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800C4244(Unk80132ED0*, f32, u32, f32*, f32, f32);
+s32 func_800E1610(s32, f32, f32, f32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 D_80800EE8_chdinofamilysmall[];
+extern s32 D_80800EFC_chdinofamilysmall[];
+
 void func_80800000_chdinofamilysmall(Actor* arg0)
 {
     if (_glcutDll_entrypoint_20() != 0) {
@@ -40,7 +63,142 @@ void func_80800000_chdinofamilysmall(Actor* arg0)
     ml_vec3f_assign_value((f32*)&arg0->actorData[4], 1.0f, 1.0f, 1.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysmall/func_80800090_chdinofamilysmall.s")
+#else
+// NONMATCHING: frame 96 vs 144, stack slots, registers, .rodata vs R_80800E58/E5C/E60/E64 and jtbl labels,
+//              add.s operand order, branch-likely. Calls, constants, offsets all identical.
+void func_80800090_chdinofamilysmall(Actor* arg0)
+{
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp50[3];
+    f32 sp4C;
+    f32 x;
+    void* mem;
+
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        mem = (void*)((u8*)arg0 + 4);
+        if (_subaddiedialog_entrypoint_4((f32*)mem, 0x258, 0)) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17CB, 0xF, (f32*)mem, 0x39);
+        }
+        _sudeflect_entrypoint_1(arg0->position, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+        _chdinofamilyfx_entrypoint_0(arg0);
+        return;
+    case 2:
+        if (flag_getValue(0x9DE)) {
+            func_808008B4_chdinofamilysmall(arg0, 3);
+        }
+        _chdinofamilyfx_entrypoint_0(arg0);
+        return;
+    case 3:
+        func_80103DFC(arg0, sp84);
+        mem = actor_getAdditionalMem(arg0, 1);
+        _sumumbofx_entrypoint_7(mem, func_80103EAC(arg0), 0, 0x28, sp84, 0, 0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1))) {
+            func_808008B4_chdinofamilysmall(arg0, 4);
+        }
+        _chdinofamilyfx_entrypoint_0(arg0);
+        return;
+    case 4:
+        func_80103DFC(arg0, sp78);
+        mem = actor_getAdditionalMem(arg0, 1);
+        _sumumbofx_entrypoint_7(mem, func_80103EAC(arg0), 0, 0x28, sp78, 0, 0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        _sumumbofx_entrypoint_5(actor_getAdditionalMem(arg0, 1), 2.0f);
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1))) {
+            func_808008B4_chdinofamilysmall(arg0, 5);
+        }
+        return;
+    case 5:
+        func_80103DFC(arg0, sp6C);
+        mem = actor_getAdditionalMem(arg0, 1);
+        _sumumbofx_entrypoint_7(mem, func_80103EAC(arg0), 0, 0x28, sp6C, 0, 0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        arg0->position[1] = func_800F12D4(_sumumbofx_entrypoint_26(actor_getAdditionalMem(arg0, 1)),
+                                          0.0f, 1.0f, 0.0f, 800.0f) + *(f32*)((u8*)arg0 + 0x34);
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1))) {
+            func_808008B4_chdinofamilysmall(arg0, 6);
+        }
+        return;
+    case 6:
+        func_80103DFC(arg0, sp60);
+        if (2.0f < _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1))) {
+            if (!(arg0->unk64_20)) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800EE8_chdinofamilysmall);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+            }
+            arg0->scale = func_800F12D4(_sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1)),
+                                        4.0f, 2.0f, 0.5f, 0.5f);
+            *(f32*)&arg0->actorData[4] = func_800F12D4(_sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1)),
+                                                       4.0f, 2.0f, 2.0f, 1.0f);
+            *(f32*)&arg0->actorData[5] = *(f32*)&arg0->actorData[4];
+            *(f32*)&arg0->actorData[6] = *(f32*)&arg0->actorData[4];
+        } else {
+            x = _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1));
+            sp4C = ml_map_f(x, 2.0f, 0.0f, 1.0f, 0.0f);
+            if (!(arg0->unk64_19)) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800EFC_chdinofamilysmall);
+                *(u8*)((u8*)arg0 + 0x65) |= 8;
+            }
+            arg0->scale = func_800F12D4(_sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1)),
+                                        2.0f, 0.0f, 0.5f, 1.0f);
+            *(f32*)&arg0->actorData[4] = func_800138D0(sp4C * 3.0f * 360.0f) * sp4C + 1.0f;
+            *(f32*)&arg0->actorData[5] = func_800138D0(sp4C * 5.0f * 360.0f) * sp4C + 1.0f;
+            *(f32*)&arg0->actorData[6] = func_800138D0(sp4C * 4.0f * 360.0f) * sp4C + 1.0f;
+        }
+        mem = actor_getAdditionalMem(arg0, 1);
+        sp4C = func_80103EAC(arg0);
+        _sumumbofx_entrypoint_7(mem, (func_80013970(_sumumbofx_entrypoint_26(actor_getAdditionalMem(arg0, 1)) * 180.0f) * 2.0f + 1.0f) * sp4C,
+                                0, 0x28, sp60, 0, 0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1))) {
+            func_808008B4_chdinofamilysmall(arg0, 7);
+        }
+        return;
+    case 7:
+        func_80103DFC(arg0, sp50);
+        mem = actor_getAdditionalMem(arg0, 1);
+        _sumumbofx_entrypoint_7(mem, func_80103EAC(arg0), 0, 0x28, sp50, 0, 0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        x = _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1));
+        if (x <= 1.65f && 1.05f <= x) {
+            arg0->position[1] = func_800138D0(ml_map_f(x, 1.65f, 1.05f, 0.0f, 90.0f)) * 800.0f
+                                + *(f32*)((u8*)arg0 + 0x34);
+        }
+        if (x < 1.05f) {
+            if (!(arg0->unk74_30)) {
+                func_800C4244((Unk80132ED0*)0x416, 0.9f, 0x55F0, arg0->position, 100.0f, 2500.0f);
+                arg0->unk74_30 = 1;
+                func_800E1610(3, 100.0f, 0.6f, arg0->position);
+                arg0->position[1] = *(f32*)((u8*)arg0 + 0x34);
+            }
+        }
+        if (x <= 0.0f) {
+            func_808008B4_chdinofamilysmall(arg0, 8);
+        }
+        return;
+    case 8:
+        func_808008B4_chdinofamilysmall(arg0, 9);
+        return;
+    case 9:
+        mem = (void*)((u8*)arg0 + 4);
+        if (_subaddiedialog_entrypoint_4((f32*)mem, 0x258, 0)) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17CC, 0xF, (f32*)mem, 0x39);
+        }
+        _sudeflect_entrypoint_1(arg0->position, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+        _chdinofamilyfx_entrypoint_0(arg0);
+        return;
+    case 10:
+        _chdinofamilyfx_entrypoint_0(arg0);
+        return;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysmall/func_808008B4_chdinofamilysmall.s")
