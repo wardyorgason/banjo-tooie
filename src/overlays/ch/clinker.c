@@ -62,6 +62,21 @@ void func_80103110(Actor*, u32);
 
 /* prototypes for ds2 unit */
 typedef struct {
+    s32 unk0;
+    f32 unk4;
+} ClinkerMemF2;
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+s32 func_800CEAA8(s32);
+s32 func_800D284C(s32);
+void func_80108B04(Actor*, u32);
+s32 func_800F7B9C(s32, u32);
+s32 func_800F7C58(s32, s32, s32);
+void _gcfrontend_entrypoint_9(s32);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+s32 func_800D2054(s32, s32, s32);
+void func_800FC63C(u32, u32);
+typedef struct {
     s16 a;
     s16 b;
 } ClinkerPair;
@@ -340,7 +355,91 @@ void func_808008C0_chclinker(s32 arg0)
     func_808008E0_chclinker(arg0,0x5);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_808008E0_chclinker.s")
+#else
+// NONMATCHING: frame 8 bytes larger in original, spill slots, n in a2 vs v1, rodata jtbl label
+void func_808008E0_chclinker(Actor* arg0, s32 arg1)
+{
+    ClinkerMemF2* mem;
+    s32 idx;
+    s32 sp1C;
+    u32 n;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == arg0->unk70_10) {
+        return;
+    }
+    switch (arg1) {
+    case 2:
+        _gcfrontend_entrypoint_9(0x6C);
+        func_800D2498(0x103, mem->unk0, 0);
+        n = arg0->unk74_7;
+        func_800CE8D8(0, (f32)n, n);
+        func_800CE88C(0, 1);
+        break;
+    case 4:
+        func_800FC63C(0x10, -1);
+        func_80800BDC_chclinker(arg0, 0x1372);
+        if (func_800CEAA8(0)) {
+            func_800CE88C(0, 0);
+        }
+        if (arg0->unk3C != 0) {
+            func_8010114C(arg0->unk3C, 0x4F, 0);
+            arg0->unk3C = 0;
+        }
+        break;
+    case 5:
+        func_800D284C(0x103);
+        if (func_800D395C()) {
+            func_800D284C(0xCC);
+        } else {
+            if (func_800CEAA8(0)) {
+                func_800CE88C(0, 0);
+            }
+            func_800D284C(0xCC);
+        }
+        break;
+    case 3:
+        func_80108B04(arg0, 0);
+        func_80800BDC_chclinker(arg0, 0x1371);
+        break;
+    case 9:
+        idx = character_getActiveIndex();
+        func_800F49D4(idx, 0, 0);
+        func_800F7B9C(idx, 0x8F);
+        func_800F7B9C(idx, 0x62);
+        func_800F7C58(idx, 0x61, 0);
+        func_80800BDC_chclinker(arg0, func_800D211C(0x94) ? 0x137C : 0xCEC);
+        func_800F7F98(character_getActiveIndex(), 1);
+        break;
+    case 6:
+        mem->unk4 = 0.0f;
+        func_800D2498(0x103, mem->unk0, 0);
+        func_800D2498(0xCC, (s32)mem->unk4, 0);
+        break;
+    case 7:
+        switch (func_800D2054(1, 0x94, (s32)mem->unk4)) {
+        case -1:
+            sp1C = 0x137F;
+            break;
+        case 0:
+            sp1C = 0x137E;
+            break;
+        case 1:
+            sp1C = 0x137D;
+            break;
+        }
+        func_800FC63C(0x10, -1);
+        func_80800BDC_chclinker(arg0, sp1C);
+        break;
+    case 8:
+        func_80800BDC_chclinker(arg0, 0xCEB);
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 s32 func_80800BDC_chclinker(Actor* arg0, s32 arg1)
 {
