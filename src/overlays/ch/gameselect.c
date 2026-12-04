@@ -1214,7 +1214,81 @@ void func_808021E4_chgameselect(GameSelectBoxData* arg0)
     arg0->unk34 = (s32)heap_alloc(0x40);
 }
 
+extern s32 B_80808558_chgameselect[];
+void _gczoombox_entrypoint_4(s32);
+void _gczoombox_entrypoint_7(s32, s32);
+void _gczoombox_entrypoint_9(s32);
+void _gczoombox_entrypoint_11(s32);
+void _gczoombox_entrypoint_10(s32);
+void _gczoombox_entrypoint_12(s32);
+void _gczoombox_entrypoint_15(s32);
+void _gczoombox_entrypoint_17(s32);
+void time_to_string(char*, s32);
+s32 func_80803738_chgameselect(s32, s32*, s32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802248_chgameselect.s")
+#else
+// NONMATCHING: temp register numbers and the load of sp3C scheduled after the actorData[0] test
+void func_80802248_chgameselect(Actor* arg0)
+{
+    s32 sp3C;
+    s32 sp38;
+    s32 sp34;
+    s32 sp30;
+
+    sp3C = 0;
+    if (arg0->unk64_20) {
+        if (arg0->unk79_4 == 0 || arg0->unk79_4 == 1 || arg0->unk79_4 == 2) {
+            sp3C = arg0->unk79_4 + 1;
+        }
+    }
+    if (arg0->actorData[0] != 0) {
+        _gczoombox_entrypoint_18(arg0->actorData[4]);
+        _gczoombox_entrypoint_16(arg0->actorData[4]);
+        _gczoombox_entrypoint_9(arg0->actorData[4]);
+        _gczoombox_entrypoint_11(arg0->actorData[4]);
+    } else if (sp3C != 0) {
+        if (sp3C != arg0->actorData[5]) {
+            _gczoombox_entrypoint_18(arg0->actorData[4]);
+            _gczoombox_entrypoint_16(arg0->actorData[4]);
+            _gczoombox_entrypoint_9(arg0->actorData[4]);
+            _gczoombox_entrypoint_11(arg0->actorData[4]);
+            string_setNull((char*)arg0->actorData[3]);
+            string_setNull((char*)arg0->actorData[7]);
+            sp30 = arg0->unk79_4 + 1;
+            if (func_80803738_chgameselect(arg0->unk79_4, &sp38, &sp34)) {
+                func_80803E94_chgameselect((char*)arg0->actorData[3], 0x18F3, 1, 1, &sp30);
+                time_to_string((char*)arg0->actorData[3], sp38);
+                string_concatChar((char*)arg0->actorData[3], ',');
+                sp30 = sp34;
+                if (sp34 == 1) {
+                    func_80803E94_chgameselect((char*)arg0->actorData[7], 0x18F3, 3, 1, &sp30);
+                } else {
+                    func_80803E94_chgameselect((char*)arg0->actorData[7], 0x18F3, 2, 1, &sp30);
+                }
+            } else {
+                func_80803E94_chgameselect((char*)arg0->actorData[3], 0x18F3, 0, 1, &sp30);
+            }
+            _gczoombox_entrypoint_32(arg0->actorData[4]);
+            if (*(u8*)arg0->actorData[7] != 0) {
+                B_80808558_chgameselect[0] = arg0->actorData[3];
+                B_80808558_chgameselect[1] = arg0->actorData[7];
+                _gczoombox_entrypoint_7(arg0->actorData[4], 2);
+            } else {
+                _gczoombox_entrypoint_8(arg0->actorData[4], arg0->actorData[3]);
+            }
+        }
+    } else {
+        _gczoombox_entrypoint_15(arg0->actorData[4]);
+        _gczoombox_entrypoint_17(arg0->actorData[4]);
+        _gczoombox_entrypoint_12(arg0->actorData[4]);
+        _gczoombox_entrypoint_10(arg0->actorData[4]);
+    }
+    arg0->actorData[5] = sp3C;
+    _gczoombox_entrypoint_4(arg0->actorData[4]);
+}
+#endif
 
 extern void func_80802620_chgameselect(Actor*);
 
