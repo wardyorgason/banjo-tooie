@@ -299,7 +299,95 @@ void func_800BDD00()
     _gccubeDll_entrypoint_6(&D_80128410);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDD24.s")
+#else
+// NONMATCHING: frame size (120 vs 112), register choice, scheduling, first loop end test (bne vs sltu)
+extern s16* D_80128458[];
+s32 func_800E9DC4(s16*);
+
+s16** func_800BDD24(s32* arg0)
+{
+    s32 sp58[3];
+    s32 c[3];
+    s32 i;
+    s32 idx;
+    s32 base;
+    s32 count;
+    f32 f;
+    s32 off;
+
+    for (i = 0; i < 3; i++)
+    {
+        if (arg0[i] >= 0)
+        {
+            f = arg0[i] * D_80128450;
+        }
+        else
+        {
+            f = (f32)arg0[i] * D_80128450;
+        }
+        sp58[i] = (s32)(f - (f32)D_80128410[i + 1]);
+    }
+    count = 0;
+    if ((sp58[0] > 0) && (sp58[0] < D_80128410[10] - 1) && (sp58[1] > 0) && (sp58[1] < D_80128410[11] - 1) && (sp58[2] > 0) && (sp58[2] < D_80128410[12] - 1))
+    {
+        base = D_80128410[8] * (sp58[2] - 1) + sp58[0];
+        base += (sp58[1] - 1) * D_80128410[7];
+        base -= 1;
+        for (c[0] = 0; c[0] < 3; c[0]++)
+        {
+            idx = base;
+            for (c[1] = 0; c[1] < 3; c[1]++)
+            {
+                for (c[2] = 0; c[2] < 3; c[2]++)
+                {
+                    off = idx * 8;
+                    if (func_800E9DC4((s16*)(off + D_80128410[0])) != 0)
+                    {
+                        D_80128458[count] = (s16*)(off + D_80128410[0]);
+                        count++;
+                    }
+                    idx++;
+                }
+                idx += D_80128410[7] - 3;
+            }
+            base += D_80128410[8];
+            idx = base;
+        }
+    }
+    else
+    {
+        for (c[0] = sp58[0] - 1; c[0] < sp58[0] + 2; c[0]++)
+        {
+            if ((c[0] >= 0) && (c[0] < D_80128410[10]))
+            {
+                for (c[1] = sp58[1] - 1; c[1] < sp58[1] + 2; c[1]++)
+                {
+                    if ((c[1] >= 0) && (c[1] < D_80128410[11]))
+                    {
+                        for (c[2] = sp58[2] - 1; c[2] < sp58[2] + 2; c[2]++)
+                        {
+                            if ((c[2] >= 0) && (c[2] < D_80128410[12]))
+                            {
+                                idx = D_80128410[8] * c[2] + c[0] + c[1] * D_80128410[7];
+                                off = idx * 8;
+                                if (func_800E9DC4((s16*)(off + D_80128410[0])) != 0)
+                                {
+                                    D_80128458[count] = (s16*)(off + D_80128410[0]);
+                                    count++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    D_80128458[count] = 0;
+    return D_80128458;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE09C.s")
 
