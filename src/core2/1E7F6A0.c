@@ -12,6 +12,8 @@ void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
 void func_800DF830(s32);
 
 extern f32 D_801255D0;
+extern s32 D_8011A2F8;
+extern s32 D_8011A350;
 
 typedef struct {
     u8 pad0[0x76];
@@ -51,7 +53,86 @@ void func_800A5DB0(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A5EC4.s")
+#else
+// NONMATCHING: register allocation, scheduling and frame size only; same instructions and constants
+void func_800A5EC4(Gfx **arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
+{
+    Gfx *gfx;
+    Gfx *p;
+    s32 width;
+    s32 limit;
+    s32 row;
+    s32 end;
+    s32 next;
+    s32 xhi;
+    s32 whi;
+    s32 tile;
+
+    gfx = *arg0;
+    if (arg4 == 0) {
+        return;
+    }
+    width = (arg4 + 0xF) & 0xFFF0;
+    if (arg5 == 0) {
+        return;
+    }
+    limit = 0x1000 / width;
+    p = gfx++;
+    p->words.w0 = 0xDE000000;
+    p->words.w1 = (u32)(&D_8011A2F8 - 0x80000000);
+    p = gfx++;
+    p->words.w0 = 0xF9000000;
+    p->words.w1 = 1;
+    p = gfx++;
+    p->words.w0 = 0xFA000000;
+    p->words.w1 = ((arg6 << 7) / 0xFF) & 0xFF;
+    p = gfx++;
+    p->words.w0 = 0xFD48012F;
+    p->words.w1 = osVirtualToPhysical(arg1);
+    tile = 0xF5480000 | ((((width + 7) >> 3) & 0x1FF) << 9);
+    p = gfx++;
+    p->words.w0 = tile;
+    p->words.w1 = 0x07080200;
+    p = gfx++;
+    p->words.w0 = tile;
+    p->words.w1 = 0x00080200;
+    xhi = ((arg2 * 4) & 0xFFF) << 12;
+    whi = (((arg2 + width - 1) * 4) & 0xFFF) << 12;
+    row = arg3;
+    end = arg3 + arg5;
+    while (row < end) {
+        if (end - row < limit) {
+            limit = end - row;
+        }
+        next = row + limit;
+        p = gfx++;
+        p->words.w0 = 0xE6000000;
+        p->words.w1 = 0;
+        p = gfx++;
+        p->words.w0 = 0xF4000000 | xhi | ((row * 4) & 0xFFF);
+        p->words.w1 = 0x07000000 | whi | (((next - 1) * 4) & 0xFFF);
+        p = gfx++;
+        p->words.w0 = 0xF2000000 | xhi | ((row * 4) & 0xFFF);
+        p->words.w1 = whi | (((next - 1) * 4) & 0xFFF);
+        p = gfx++;
+        p->words.w0 = 0xE4000000 | (((arg2 + width) * 4 & 0xFFF) << 12) | ((next * 4) & 0xFFF);
+        p->words.w1 = 0xE4000000 | xhi | ((row * 4) & 0xFFF);
+        p = gfx++;
+        p->words.w0 = 0xE1000000;
+        p->words.w1 = (arg2 << 21) | ((row << 5) & 0xFFFF);
+        p = gfx++;
+        p->words.w0 = 0xF1000000;
+        p->words.w1 = 0x04000400;
+        row = next;
+    }
+    p = gfx++;
+    p->words.w0 = 0xDE000000;
+    p->words.w1 = (u32)(&D_8011A350 - 0x80000000);
+    *arg0 = gfx;
+}
+#endif
 
 typedef struct {
     s32 unk0;
