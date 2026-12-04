@@ -35,6 +35,9 @@ void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
 void func_800DF830(s32);
 extern f32 D_80801490_choildrill;
 extern f32 D_8080149C_choildrill;
+extern s32 D_80801450_choildrill;
+s32 func_8001210C(s32);
+void func_800C4140(u32, f32*, u32);
 
 void func_80800000_choildrill(Actor* arg0) {
     f32 sp34[3];
@@ -116,7 +119,26 @@ void func_80800B90_choildrill(Actor* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800BCC_choildrill.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800CF0_choildrill.s")
+#else
+// NONMATCHING: rodata label (.rodata+96/100 vs R_808012A0/A4; earlier float funcs still pragmas); one extra sll copy register
+void func_80800CF0_choildrill(s32 arg0, u8 arg1, f32 arg2) {
+    if (arg1 & 4) {
+        func_800C4140((((u32)(arg2 * 1023.0f)) << 21) + 0x9C608, (f32*)(arg0 + 4), 0x12C000FA);
+    }
+    if (arg1 & 8) {
+        func_800C4140((((u32)(arg2 * 1023.0f)) << 21) + 0x9C609, (f32*)(arg0 + 4), 0x12C000FA);
+    }
+    if (arg1 & 2) {
+        if (*(f32*)(arg0 + 0x34) > 135.0f) {
+            if (func_8001210C(1) != 0) {
+                func_800BBCB8((f32*)(arg0 + 0x18), (f32*)(arg0 + 0x18), 1.0f, 1, &D_80801450_choildrill);
+            }
+        }
+    }
+}
+#endif
 
 void func_80800F08_choildrill(Actor* arg0, GraphicsBuffers* arg1) {
     void* sp64;
