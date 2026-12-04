@@ -409,7 +409,60 @@ void func_80801584_chboilerboss(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801628_chboilerboss.s")
+#else
+// NONMATCHING: temp register numbers for the flag bits, float literals in .rodata instead of R_80802A6C/70/74
+void func_80801628_chboilerboss(Actor* arg0)
+{
+    u8* p;
+    s32 b13;
+    s32 b12;
+    s32 b11;
+    f32 sp2C[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    b12 = arg0->unk0->unk28_12;
+    b11 = arg0->unk0->unk28_11;
+    b13 = arg0->unk0->unk28_13;
+    if ((s32)arg0->unk70_10 >= 0xB) {
+        return;
+    }
+    if (b11 != 0 && b13 == 0) {
+        if (arg0->unk70_10 == 5) {
+            if (rand_percentChance(0.5f)) {
+                func_80801464_chboilerboss(arg0, sp2C, 75.0f);
+                func_808019C8_chboilerboss((s32)arg0, sp2C);
+            }
+        } else {
+            if (rand_percentChance(0.15f)) {
+                func_80801464_chboilerboss(arg0, sp2C, 75.0f);
+                func_808019C8_chboilerboss((s32)arg0, sp2C);
+            }
+        }
+    }
+    if (b11 != 0 && b12 == 0) {
+        if (arg0->unk70_10 == 5) {
+            if (rand_percentChance(0.5f)) {
+                func_808014F4_chboilerboss(arg0, sp2C, 75.0f);
+                func_808019C8_chboilerboss((s32)arg0, sp2C);
+            }
+        } else {
+            if (rand_percentChance(0.15f)) {
+                func_808014F4_chboilerboss(arg0, sp2C, 75.0f);
+                func_808019C8_chboilerboss((s32)arg0, sp2C);
+            }
+        }
+    }
+    if (b11 == 0 && arg0->unk70_10 != 9) {
+        if (rand_percentChance(0.4f)) {
+            ml_vec3f_copy(sp2C, (f32*)(p + 0x18));
+            ml_translateAngleDist(sp2C, arg0->rotation[1], 75.0f);
+            func_80801A08_chboilerboss((s32)arg0, sp2C);
+        }
+    }
+}
+#endif
 
 void func_808017F0_chboilerboss(Actor* arg0)
 {
