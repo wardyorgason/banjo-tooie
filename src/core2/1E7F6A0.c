@@ -1,6 +1,55 @@
 #include "common.h"
 
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_vec3f_sum(f32[3], f32[3], f32[3]);
+void ml_vec3f_apply_scale(f32 *, s32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800F1988(f32 *, f32 *, f32 *);
+f32 func_800F554C(s32);
+void func_800F5680(s32, f32 *);
+void *asset_load(s32);
+void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
+void func_800DF830(s32);
+
+extern f32 D_801255D0;
+
+typedef struct {
+    u8 pad0[0x76];
+    u16 unk76_7 : 9;
+    u16 unk76_0 : 7;
+} ActorHalf76;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A5DB0.s")
+#else
+// NONMATCHING: only stack slot offsets / frame size differ (0x68 vs 0x60) plus `li` vs `move` for 0
+void func_800A5DB0(Actor *arg0)
+{
+    f32 *pos;
+    f32 sp34;
+    f32 sp38[3];
+    f32 sp44;
+    f32 scale;
+    f32 sp4C[3];
+    f32 sp58[3];
+
+    pos = arg0->position;
+    ml_vec3f_copy(sp58, pos);
+    sp44 = *(f32 *)&arg0->actorData[3];
+    sp34 = ml_map_f(sp58[1] - sp44, 0.0f, 300.0f, 0.43f, D_801255D0);
+    sp58[1] = sp44;
+    scale = func_800F554C(((ActorHalf76 *)arg0)->unk76_7) * (sp34 * arg0->unk58);
+    func_800F5680(((ActorHalf76 *)arg0)->unk76_7, sp38);
+    func_800F1988(sp38, &arg0->rotation[0], &arg0->rotation[1]);
+    sp4C[0] = arg0->rotation[0];
+    sp4C[1] = arg0->rotation[1];
+    sp4C[2] = 0.0f;
+    ml_vec3f_apply_scale(sp38, 0);
+    ml_vec3f_sum(pos, sp58, sp38);
+    func_800DF830(3);
+    func_800DE448(pos, sp4C, scale, NULL, asset_load(0x637));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A5EC4.s")
 
@@ -14,7 +63,6 @@ typedef struct {
 extern Struct4_8011A380 D_8011A380;
 extern Struct4_8011A380 D_8011A390;
 void func_800DF580(s32 *, s32 *);
-void func_800DF830(s32);
 
 void func_800A61D4(void)
 {
