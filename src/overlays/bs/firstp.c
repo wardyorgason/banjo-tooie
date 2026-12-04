@@ -2807,7 +2807,61 @@ void func_80806EC4_bsfirstp(PlayerState* self)
     func_80806BA0_bsfirstp(self);
 }
 
+s32 func_80099A64(PlayerState*);
+s32 _badeathmatch_entrypoint_4(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807024_bsfirstp.s")
+#else
+// NONMATCHING: frame 64 vs 48, spill slots 0x34/0x30 vs 0x28/0x24, temp register numbers
+void func_80807024_bsfirstp(PlayerState* self)
+{
+    s16 v;
+    PlayerState* p;
+    s32 a;
+    s32 b;
+
+    v = func_8009E6EC(self);
+    switch (v) {
+    case 0x1F:
+    case 0x21:
+    case 0x24:
+    case 0x47:
+    case 0x4E:
+        _bsbabykaz_entrypoint_13(self);
+        func_8009E830(self, 2);
+        return;
+    case 0x4F:
+        _bsbabykaz_entrypoint_13(self);
+        func_8009E830(self, 2);
+        _batimer_set(self, 0, 0.0f);
+        return;
+    case 0x8E:
+        self->unk160.word = 0;
+        bs_setState(self, 0xA1);
+        func_8009E830(self, 2);
+        _batimer_set(self, 0, 0.0f);
+        return;
+    case 0x7D:
+        if (self->deathmatch != NULL) {
+            p = character_getPlayerState(*(s32*)((u8*)self->firstp + 0x68));
+            a = _badeathmatch_entrypoint_4(func_80099A58(self));
+            b = func_80099A64(self);
+            _badeathmatch_entrypoint_5(p, a, b);
+        } else {
+            func_80099B94(self);
+        }
+        return;
+    case 0x5F:
+        if (self->deathmatch != NULL) {
+            p = character_getPlayerState(*(s32*)((u8*)self->firstp + 0x68));
+            func_80802BE8_bsfirstp(p, func_80099A34(self));
+        }
+        return;
+    }
+    func_80099B94(self);
+}
+#endif
 
 s32 bsfirstp_entrypoint_30(s32 arg0)
 {
