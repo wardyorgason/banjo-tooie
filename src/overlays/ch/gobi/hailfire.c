@@ -144,7 +144,57 @@ void func_808000C8_chgobihailfire(Actor* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gobi/hailfire/func_8080032C_chgobihailfire.s")
+#else
+// NONMATCHING: temp register numbers only (t7 skipped by the original)
+s32 func_8080032C_chgobihailfire(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* spawn;
+
+    switch (arg1) {
+    case 0x49:
+        return func_80800538_chgobihailfire(arg0, arg2);
+    case 0x3E:
+        *(u8*)((u8*)arg0 + 0x65) |= 8;
+        if (func_8008FCC8(arg0->unk0) == 1) {
+            if (flag_getValue(0x171) == 0 && flag_getValue(0x4F2) != 0) {
+                if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 7) {
+                    func_80090658(1);
+                    _capod_entrypoint_13(arg0->unk0, 0, 0x11, 0);
+                    if (func_800C064C() == 0x12C3) {
+                        func_800C067C(0x12C3);
+                    }
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x12C4, 4, arg0->position, 0x38);
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800818_chgobihailfire);
+                    func_80102424(arg0, 7);
+                    func_80108B04(arg0, 0);
+                    actor_disableCollision(arg0);
+                    flag_setValueTrue(0x171);
+                }
+            } else if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 8) {
+                func_80102424(arg0, 8);
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800818_chgobihailfire);
+            }
+        }
+        break;
+    case 0xB:
+        if (arg2 == 0x11) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12C6, 0x44, arg0->position, 0x42);
+            func_80090658(0);
+            actor_enableCollision(arg0);
+        }
+        return 3;
+    case 0x3D:
+        spawn = func_801084B0(0x500, &arg0);
+        func_80102FDC(spawn, arg0->scale);
+        arg0->unk3C = spawn->unk0;
+        func_80101EE4(arg0, 0);
+        break;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gobi/hailfire/func_80800538_chgobihailfire.s")
