@@ -1,9 +1,11 @@
 #include "common.h"
+#include "core2/1ECE0B0.h"
+#include "core2/1ECA640.h"
+#include "core2/1EC8070.h"
+#include "core2/1EB2840.h"
+#include "su/baddieaudioloop.h"
 
 void* actor_getAdditionalMem(Actor*, u32);
-s16 func_80100D24(void*, s32, s32, s32, s32, s32);
-void func_80100E18(s16);
-s32 func_80100A74(s32, s32);
 s32 func_80100AC4(s32);
 void func_800DF818(s32);
 void func_800DF660(s32, s32, s32, s32);
@@ -14,7 +16,38 @@ typedef struct {
     /* 0x04 */ s16 unk4[7];
 } ChFactoryTrashbeltLocal;
 
+extern s32 D_808005C0_chfactorytrashbelt;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/trashbelt/func_80800000_chfactorytrashbelt.s")
+#else
+// NONMATCHING: float register allocation and instruction order only
+void func_80800000_chfactorytrashbelt(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 mapped;
+    f32 ret;
+    f32 speed;
+    f32 timer;
+
+    character_getCoords(character_getActiveIndex(), sp3C);
+    if (sp3C[0] < 500.0f && sp3C[0] > -500.0f && sp3C[2] < 600.0f && sp3C[2] > -600.0f) {
+        if (character_isStable(character_getActiveIndex())) {
+            mapped = ml_map_f(sp3C[0], -700.0f, 700.0f, 0.0f, 1.5f);
+            ret = func_800138D0(mapped * 360.0f * 7.0f);
+            speed = (f32)(arg0->unk74_7) / 70.0f;
+            ml_vec3f_assign_value(sp3C, 200.0f / speed, ret * 1.5f * 5.0f, 0.0f);
+            func_800F48BC(character_getActiveIndex(), sp3C);
+        }
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32 *)&D_808005C0_chfactorytrashbelt);
+    timer = timer_countUp(&arg0->unk58);
+    speed = (f32)(arg0->unk74_7) / 70.0f;
+    if (speed <= timer) {
+        arg0->unk58 -= speed;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/trashbelt/func_808001EC_chfactorytrashbelt.s")
 
