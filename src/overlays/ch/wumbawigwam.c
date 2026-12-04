@@ -50,7 +50,84 @@ void func_80800000_chwumbawigwam(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wumbawigwam/func_80800158_chwumbawigwam.s")
 
+extern s16 _chmumbopad_entrypoint_0(s32);
+extern void _sumumbofx_entrypoint_0(Actor*, s32, s32, s16);
+extern void _sumumbofx_entrypoint_1(Actor*, s32);
+extern void _sumumbofx_entrypoint_2(void*);
+extern void _sumumbofx_entrypoint_15(void*, f32);
+extern void _sumumbofx_entrypoint_16(void*, f32);
+extern void _sumumbofx_entrypoint_17(void*, f32);
+extern void _sumumbofx_entrypoint_18(void*, f32);
+extern void _sumumbofx_entrypoint_24(void*, f32);
+extern void _sumumbofx_entrypoint_25(void*, s32, s32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wumbawigwam/func_80800B9C_chwumbawigwam.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40 (sp34 array 8 bytes lower), lui 0x3f80 scheduling in case 9; jump table and float rodata labels
+void func_80800B9C_chwumbawigwam(s32 arg0, s32 arg1)
+{
+    s32 sp34[3];
+    void* mem;
+
+    switch (arg1) {
+    case 4:
+        _subaddieDll_entrypoint_4((Actor*)arg0, 1);
+        *(u8*)(arg0 + 0x65) &= 0xFFEF;
+        *(u8*)(arg0 + 0x65) &= 0xF7;
+        *(u8*)(arg0 + 0x74) &= 0xFFDF;
+        func_8010A800((Actor*)arg0, 2);
+        break;
+    case 5:
+        sp34[0] = 0;
+        sp34[1] = 0;
+        sp34[2] = 0;
+        _sumumbofx_entrypoint_0((Actor*)arg0, 1, 0x28, (s16)_chmumbopad_entrypoint_0(9));
+        _sumumbofx_entrypoint_2(actor_getAdditionalMem((Actor*)arg0, 1));
+        _sumumbofx_entrypoint_25(actor_getAdditionalMem((Actor*)arg0, 1), 0x7D, sp34);
+        mem = actor_getAdditionalMem((Actor*)arg0, 1);
+        flag_getValue(0x18A);
+        _sumumbofx_entrypoint_24(mem, 1.5f);
+        _sumumbofx_entrypoint_15(actor_getAdditionalMem((Actor*)arg0, 1), 3.0f);
+        event_sendToActorsOfType(0x2B0, 0xBB, 9);
+        _capod_entrypoint_13(((Actor*)arg0)->unk0, 0, 0xE, 0x210);
+        flag_setValueTrue(0x57D);
+        break;
+    case 6:
+        _sumumbofx_entrypoint_18(actor_getAdditionalMem((Actor*)arg0, 1), 3.0f);
+        break;
+    case 7:
+        _sumumbofx_entrypoint_17(actor_getAdditionalMem((Actor*)arg0, 1), 4.0f);
+        flag_setValueTrue(0x18A);
+        break;
+    case 8:
+        _sumumbofx_entrypoint_17(actor_getAdditionalMem((Actor*)arg0, 1), 4.0f);
+        flag_setValueFalse(0x18A);
+        break;
+    case 9:
+        _sumumbofx_entrypoint_16(actor_getAdditionalMem((Actor*)arg0, 1), 3.0f);
+        if (flag_getValue(0x18A) != 0) {
+            ((Actor*)arg0)->scale = 2.8f;
+        } else {
+            ((Actor*)arg0)->scale = 1.0f;
+        }
+        *(f32*)&((Actor*)arg0)->actorData[4] = 1.0f;
+        *(f32*)&((Actor*)arg0)->actorData[5] = 1.0f;
+        *(f32*)&((Actor*)arg0)->actorData[6] = 1.0f;
+        _chglowbo_entrypoint_6();
+        break;
+    case 10:
+        _sumumbofx_entrypoint_1((Actor*)arg0, 1);
+        func_8010A800((Actor*)arg0, 0);
+        flag_setValueTrue(0x9DF);
+        _subaddieDll_entrypoint_4((Actor*)arg0, 0);
+        break;
+    default:
+        break;
+    }
+    func_80101FDC((Actor*)arg0, arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wumbawigwam/func_80800E04_chwumbawigwam.s")
