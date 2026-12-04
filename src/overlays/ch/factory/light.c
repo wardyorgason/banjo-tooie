@@ -53,7 +53,85 @@ void func_8080000C_chfactorylight(Actor* arg0)
     func_8010A800(arg0, 2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_80800038_chfactorylight.s")
+#else
+// NONMATCHING: frame 128 vs 120 (stack slot offsets), commutative fp operand order (delta*data7, rot+sum), .rodata vs R_ labels
+extern void _chfactorylight_entrypoint_1(s32, u8*, u8*, s32, Unk80132ED0*);
+
+void func_80800038_chfactorylight(Actor* arg0)
+{
+    s32 sp6C[3];
+    ChFactoryLightMem2* mem;
+    f32 sp58[3];
+    f32 delta;
+    s32 sp50;
+    s32 sp44[3];
+    f32* pos;
+    s32* p;
+    s32 i;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    delta = time_getDelta();
+    pos = arg0->position;
+    ml_vec3f_copy(sp58, pos);
+    ml_translateAngleDist(sp58, arg0->rotation[1], arg0->scale * 300.0f);
+    sp50 = func_800E3E8C((s32)sp58, arg0->scale * 1300.0f);
+    state = arg0->unk70_10;
+    switch (state) {
+    case 1:
+        ml_vec3i_copy_dupe(sp6C, mem->unk10);
+        arg0->unk54 = 1.0f;
+        break;
+    case 2:
+        ml_vec3i_clear(sp6C);
+        arg0->unk54 = 0.0f;
+        break;
+    case 3:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80101FDC(arg0, 1);
+        }
+        arg0->unk54 = ml_map_f(arg0->unk58, 5.0f, 0.0f, 0.0f, 1.0f);
+        ml_vec3i_clear(sp44);
+        func_800F3214(sp6C, sp44, mem->unk10, arg0->unk54);
+        break;
+    }
+    arg0->rotation[2] = ml_normalizeAngle_f(arg0->rotation[2] + ((f32*)arg0->actorData)[7] * delta * arg0->unk54);
+    if (arg0->unk78 != 0) {
+        if (!_subaddiezone_entrypoint_1(arg0)) {
+            sp50 = 0;
+        }
+    }
+    i = 0;
+    p = (s32*)mem;
+    do {
+        *(f32*)((u8*)p + 8) = ml_normalizeAngle_f(*(f32*)((u8*)p + 8) + ((f32*)arg0->actorData)[7] * delta * arg0->unk54);
+        func_800EEC30(sp58, *(f32*)((u8*)p + 8), arg0->rotation[1] + 90.0f, arg0->scale * 500.0f);
+        ml_vec3f_add(sp58, pos);
+        ml_translateAngleDist(sp58, arg0->rotation[1], arg0->scale * 300.0f);
+        if (sp50 != 0) {
+            func_800C8CB8(*p, sp58);
+            func_800C8E84(*p, (u32*)sp6C);
+        }
+        i += 4;
+        p = (s32*)((u8*)p + 4);
+    } while (i != 8);
+    if (arg0->unk7C_12) {
+        if (func_801065A4(arg0)) {
+            _glid_entrypoint_0((s32)func_801065A4(arg0), 1, &_chfactorylight_entrypoint_1, arg0->unk0);
+        }
+    }
+    if (map_getCurrent() == 0x10D) {
+        state = arg0->unk70_10;
+        if ((state == 3) || (state == 1)) {
+            if (func_800D9154(&((f32*)arg0->actorData)[3], 1.3f)) {
+                func_800C4140(((u32)(ml_mapNormal_f(arg0->unk54, 0.9f, 1.1f) * 1023.0f) << 21) + 0x1F4566, arg0->position, 0x138800FA);
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/light/func_80800408_chfactorylight.s")
