@@ -144,6 +144,10 @@ s32 func_80800610_chnewshovel(Actor* arg0)
     return TRUE;
 }
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808006B0_chnewshovel.s")
+#else
+// NONMATCHING: jump table label/rodata only
 s32 func_808006B0_chnewshovel(Actor* arg0, s32 arg1)
 {
     NewShovelMem* mem;
@@ -183,6 +187,7 @@ s32 func_808006B0_chnewshovel(Actor* arg0, s32 arg1)
     }
     return 1;
 }
+#endif
 
 s32 func_808007F8_chnewshovel(Actor* arg0, s32 arg1)
 {
