@@ -545,7 +545,33 @@ void func_8080158C_chalienkids(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801628_chalienkids.s")
+#else
+// NONMATCHING: 1.4f literal lands in .rodata instead of the original late_rodata label; one extra b after the func_80106790 call
+void func_80801628_chalienkids(Actor* arg0)
+{
+    void* mem;
+    s32 sp20;
+    Actor* child;
+
+    if (arg0->unk7C_12) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        sp20 = 0;
+        child = NULL;
+        if (*(s32*)((u8*)mem + 0x30) != 0) {
+            child = func_80106790(*(Unk80132ED0**)((u8*)mem + 0x30));
+        }
+        if (child != NULL) {
+            sp20 = func_8010A654(child, 0);
+        }
+        _chbadshad_entrypoint_2(arg0, 3, arg0->scale * 1.4f, 0);
+        if (child != NULL) {
+            func_8010A654(child, sp20);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808016D4_chalienkids.s")
