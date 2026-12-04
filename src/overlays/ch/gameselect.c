@@ -449,7 +449,72 @@ void func_808005D4_chgameselect(Actor* arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    s32 (*unk0)(Actor*, s32, s32*);
+    u8 pad4[0x30];
+} GameSelectExitEntry;
+extern GameSelectExitEntry D_80807DD8_chgameselect[];
+extern s16 D_80807DB2_chgameselect[];
+s32 func_808036F8_chgameselect();
+s32 func_80803718_chgameselect();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808006A0_chgameselect.s")
+#else
+// NONMATCHING: temp register numbers only (t0..t4 shifted by one)
+void func_808006A0_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 ret;
+    s32 flag;
+
+    ret = -1;
+    flag = 0;
+    if (D_80807DD8_chgameselect[arg0->unk70_10].unk0 != NULL) {
+        flag = D_80807DD8_chgameselect[arg0->unk70_10].unk0(arg0, arg1, &ret);
+    }
+    if (arg0->unk70_10 == 1) {
+        switch (arg1) {
+        case 3:
+            if (func_80803718_chgameselect() == 0) {
+                ret = 5;
+            } else if (func_808036F8_chgameselect(0) != 0
+                    && func_808036F8_chgameselect(1) != 0
+                    && func_808036F8_chgameselect(2) != 0) {
+                ret = 7;
+            }
+            break;
+        case 4:
+            if (func_80803718_chgameselect() == 0) {
+                ret = 4;
+            }
+            break;
+        case 5:
+            if (func_80803D60_chgameselect(arg1) == 0) {
+                ret = 0;
+            } else if (func_80803E40_chgameselect() < 2) {
+                ret = 0x23;
+            }
+            break;
+        case 7:
+            if (func_80803D60_chgameselect(arg1) == 0) {
+                ret = 0;
+            }
+            break;
+        }
+        if (ret != -1) {
+            flag = 1;
+        } else {
+            func_80800478_chgameselect(arg0, D_80807DB2_chgameselect[arg0->unk79_4 * 2]);
+        }
+    }
+    if (flag != 0) {
+        func_80803C60_chgameselect();
+    }
+    if (ret != -1) {
+        func_808026C8_chgameselect(arg0->actorData[5], ret);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080086C_chgameselect.s")
 
