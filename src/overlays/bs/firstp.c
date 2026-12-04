@@ -5639,7 +5639,47 @@ void func_8080A03C_bsfirstp(PlayerState* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A194_bsfirstp.s")
+#else
+// NONMATCHING: registers t0/t1, boolean tree built as sltu normalisation instead of branch-derived, branch-likely shapes
+void func_8080A194_bsfirstp(PlayerState* self)
+{
+    u8* p = (u8*)self->firstp;
+    u8* q = p + 0x254;
+    s32 t26C;
+    s32 t2A4;
+    s32 a3;
+    s32 a2;
+    s32 a0;
+    s32 t8;
+    f32 f6;
+
+    t26C = *(s32*)(p + 0x26C);
+    t2A4 = *(s32*)(p + 0x2A4);
+    a3 = (t26C == 3);
+    a2 = a3 || (t26C == 2);
+    a0 = (t2A4 == 3);
+    if (a0 && !a2) {
+        *(s32*)(p + 0x268) = 0;
+    }
+    a2 = a0 || (t2A4 == 2);
+    if (a3 & (a2 == 0)) {
+        *(s32*)(q + 0x14) = 0;
+    }
+    t8 = *(s32*)(q + 0x14);
+    if (t8 != 0) {
+        *(f32*)(q + 0x8) = *(f32*)(q + 0x44);
+        return;
+    }
+    f6 = 25.0f;
+    if (f6 == *(f32*)(q + 0x48)) {
+        if (*(s32*)(q + 0xC) >= 5) {
+            *(f32*)(q + 0x8) = *(f32*)(q + 0x1C);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A250_bsfirstp.s")
