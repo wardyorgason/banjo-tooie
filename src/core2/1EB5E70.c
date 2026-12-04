@@ -10,12 +10,16 @@ extern f32 D_8012CF2C;
 extern f32 D_8012CF30[3];
 extern f32 D_8012CF40[3];
 extern f32 D_8012CF50[3];
+extern f32 D_8012CED0[3];
+extern f32 D_8012CEE0[3];
+extern f32 D_8012CEF0[3];
+extern f32 D_8012CEC8;
 
 typedef struct {
     u8 pad0[8];
     f32 unk8[3];
     f32 unk14[3];
-    u8 pad20;
+    s8 unk20;
     u8 unk21;
     s16 unk22;
     s32 unk24;
@@ -236,7 +240,55 @@ void func_800DC84C(GfxCtx_800DCF48 *arg0, Struct_800DC634 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC958.s")
+#else
+// NONMATCHING: same calls and stores; dot product loads and float add order differ in register/scheduling only
+void func_800DC958(GfxCtx_800DCF48 *arg0, Struct_800DCB58 *arg1) {
+    f32 dot;
+
+    if (arg1->unk21 & 2) {
+        func_80019AA0(D_8012CE58, func_800ADE2C(D_8012C968, arg1->unk20));
+    }
+    func_800193C4(D_8012CEE0, arg1->unk8);
+    func_800193C4(D_8012CEF0, arg1->unk14);
+    if (arg1->unk21 & 2) {
+        mlMtxPop();
+    }
+    ml_getdiff_vec3f(D_8012CED0, D_8012CEF0, D_8012CEE0);
+    ml_vec3f_subtract(D_8012CEE0, D_8012CE98);
+    dot = D_8012CED0[0] * D_8012CEE0[0] + D_8012CED0[1] * D_8012CEE0[1];
+    dot = dot + D_8012CED0[2] * D_8012CEE0[2];
+    dot = -dot;
+    if (arg1->unk21 & 1) {
+        D_8012CEC8 = dot;
+        if (dot >= 0) {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else if (arg1->unk22) {
+            func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+        }
+    } else {
+        D_8012CEC8 = dot;
+        if (dot >= 0) {
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DCB58.s")
