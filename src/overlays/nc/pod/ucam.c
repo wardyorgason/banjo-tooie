@@ -21,9 +21,25 @@ typedef struct {
     /* 0x60 */ u8 unk60;
     /* 0x61 */ u8 pad61[2];
     /* 0x63 */ u8 unk63;
-    /* 0x64 */ u8 pad64;
+    /* 0x64 */ u8 unk64;
     /* 0x65 */ u8 unk65;
 } NcPodUCam;
+
+/* prototypes for the functions in this file (exact types; floats matter) */
+f32 _glintrosyncDll_entrypoint_5(void);
+f32 time_getDelta(void);
+void *func_8001B798(s16);
+f32 _susplinet_entrypoint_9(void *);
+void _susplinet_entrypoint_11(void *, f32);
+void _susplinet_entrypoint_16(void *, f32, f32);
+void _suspline_entrypoint_16(void *);
+void *func_80110024(s32);
+void _ncpod_entrypoint_8(void *, f32 *, f32 *);
+void _ncpod_entrypoint_9(void *, s32);
+void _ncpod_entrypoint_11(void *, s32);
+void func_808003A8_ncpoducam(NcPodUCam *, s32);
+s32 _ncpod_entrypoint_5(s32, void *, s32, s16, s32);
+u8 _suspline_entrypoint_7(void *);
 
 void func_80800000_ncpoducam(NcPodUCam *arg0)
 {
@@ -136,7 +152,54 @@ s32 func_808001F0_ncpoducam(NcPodUCam *arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_8080021C_ncpoducam.s")
+void ml_vec3f_apply_scale(f32 *, f32);
+s32 func_808001F0_ncpoducam(NcPodUCam *, s32);
+void func_80103DFC(Actor *, f32 *);
+Actor *func_80106790(Unk80132ED0 *);
+void func_800F5BC4(s32, f32 *);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+
+s32 func_8080021C_ncpoducam(NcPodUCam *arg0)
+{
+    f32 sp54[3];
+    f32 sp44[4];
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    if (arg0->unk48 & 1) {
+        if (func_808001F0_ncpoducam((NcPodUCam *)arg0->unk1C, arg0->unk20)) {
+            func_80103DFC(func_80106790((Unk80132ED0 *)arg0->unk1C), sp54);
+            if ((arg0->unk48 & 0x400) && arg0->unk63) {
+                ml_getdiff_vec3f(sp44, sp54, arg0->unk3C);
+                ml_vec3f_apply_scale(sp44, 0.3f);
+                ml_vec3f_add(arg0->unk3C, sp44);
+            } else {
+                ml_vec3f_copy(arg0->unk3C, sp54);
+                arg0->unk63 = 1;
+            }
+        }
+        return 1;
+    }
+    if (arg0->unk48 & 0x40) {
+        func_800F5BC4(character_getActiveIndex(), sp38);
+        character_getCoords(character_getActiveIndex(), sp54);
+        ml_vec3f_add(sp54, sp38);
+        if ((arg0->unk48 & 0x400) && arg0->unk63) {
+            ml_getdiff_vec3f(sp2C, sp54, arg0->unk3C);
+            ml_vec3f_apply_scale(sp2C, 0.3f);
+            ml_vec3f_add(arg0->unk3C, sp2C);
+        } else {
+            arg0->unk63 = 1;
+            ml_vec3f_copy(arg0->unk3C, sp54);
+        }
+        return 1;
+    }
+    if (arg0->unk48 & 0x80) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808003A8_ncpoducam.s")
 
@@ -190,9 +253,59 @@ void func_808007D0_ncpoducam(NcPodUCam *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800854_ncpoducam.s")
+s32 func_80800854_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    s32 ret;
+    s32 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800944_ncpoducam.s")
+    ret = 0;
+    v = _ncpod_entrypoint_5(arg1, func_80110024(arg1), 0xE, arg0->unk58, 0);
+    if (v == 4) {
+        return v;
+    }
+    arg0->unk4C = v;
+    switch (arg0->unk60) {
+        case 5:
+        case 6:
+            ret = _suspline_entrypoint_7(func_8001B798(arg0->unk0));
+            break;
+        case 8:
+            break;
+    }
+    if (ret != 0) {
+        v = _ncpod_entrypoint_5(arg1, func_80110024(arg1), 0xC, arg0->unk58, 0);
+        if (v == 4) {
+            return v;
+        }
+        arg0->unk4C = v;
+    }
+    return v;
+}
+
+void func_80800944_ncpoducam(NcPodUCam *arg0)
+{
+    f32 delta;
+    void *s;
+    f32 unk;
+
+    if (arg0->unk65) {
+        delta = _glintrosyncDll_entrypoint_5();
+    } else {
+        delta = time_getDelta();
+    }
+    switch (arg0->unk60) {
+        case 8:
+            s = func_8001B798(arg0->unk2);
+            unk = _susplinet_entrypoint_9(s);
+            _susplinet_entrypoint_11(s, unk);
+            _susplinet_entrypoint_16(s, unk, unk + 100.0f * delta);
+            break;
+        case 5:
+        case 6:
+            _suspline_entrypoint_16(func_8001B798(arg0->unk0));
+            break;
+    }
+}
 
 void _susplinet_entrypoint_17(void *);
 void _susplinet_entrypoint_7(void *, s32, f32 *);
@@ -210,9 +323,78 @@ void func_80800A18_ncpoducam(NcPodUCam *arg0)
     arg0->unk54 = _susplinet_entrypoint_8(s, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800A94_ncpoducam.s")
+void func_80800A94_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    void *p;
 
+    switch (arg0->unk60) {
+        case 8:
+            func_80800A18_ncpoducam(arg0);
+            break;
+        case 5:
+            func_80800704_ncpoducam(arg0, 0);
+            break;
+        case 6:
+            func_808003A8_ncpoducam(arg0, 0);
+            break;
+    }
+    p = func_80110024(arg1);
+    _ncpod_entrypoint_8(p, arg0->unk4, arg0->unk10);
+    _ncpod_entrypoint_9(p, *(s32 *)&arg0->unk50);
+    if (arg0->unk50 == 40.0f) {
+        switch (arg0->unk60) {
+            case 5:
+            case 8:
+                _ncpod_entrypoint_11(p, *(s32 *)&arg0->unk54);
+                break;
+        }
+    }
+}
+
+s32 _suspline_entrypoint_1(void *);
+s32 _susplinet_entrypoint_2(void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800B74_ncpoducam.s")
+#else
+// NONMATCHING: ret in v1 vs a3, extra spill stores, beqzl inverted to bnezl + extra b
+s32 func_80800B74_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    s32 ret;
+    s32 v;
+
+    ret = 3;
+    v = 0;
+    switch (arg0->unk60) {
+        case 8:
+            v = _susplinet_entrypoint_2(func_8001B798(arg0->unk2));
+            break;
+        case 5:
+        case 6:
+            v = _suspline_entrypoint_1(func_8001B798(arg0->unk0));
+            break;
+    }
+    if (v == 0) {
+        return ret;
+    }
+    if (arg0->unk48 & 0x20) {
+        func_8080145C_ncpoducam(arg0, arg1, 2);
+        ret = _ncpod_entrypoint_5(arg1, func_80110024(arg1), 0xB, arg0->unk58, 0);
+        if (ret == 4) {
+            return ret;
+        }
+        arg0->unk4C = ret;
+    } else {
+        ret = _ncpod_entrypoint_5(arg1, func_80110024(arg1), 0xB, arg0->unk58, 0);
+        if (ret == 4) {
+            return ret;
+        }
+        arg0->unk4C = ret;
+        func_8080145C_ncpoducam(arg0, arg1, 3);
+    }
+    return ret;
+}
+#endif
 
 s32 func_800A5800(s32);
 void _cadbfunc_entrypoint_16(s16 *);
@@ -269,7 +451,54 @@ void func_8080145C_ncpoducam(NcPodUCam *arg0, s32 arg1, s32 arg2)
     }
 }
 
+s32 func_80800B74_ncpoducam(NcPodUCam *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_7.s")
+#else
+// NONMATCHING: branch-likely (beql) vs plain bnez for the unk64 test; everything else identical
+s32 ncpoducam_entrypoint_7(s16 arg0, s32 arg1)
+{
+    NcPodUCam *p;
+    s32 ret;
+
+    p = ncpoducam_entrypoint_1(arg0);
+    ret = 3;
+    switch (p->unk5C) {
+        case 0:
+            break;
+        case 1:
+            func_808007D0_ncpoducam(p);
+            ret = func_80800854_ncpoducam(p, arg1);
+            if (ret == 4) {
+                return ret;
+            }
+            if (p->unk48 & 2) {
+                if (p->unk64 == 0) {
+                    p->unk64 = 1;
+                } else {
+                    func_80800944_ncpoducam(p);
+                }
+            }
+            func_80800A94_ncpoducam(p, arg1);
+            if (!(p->unk48 & 2)) {
+                func_80800944_ncpoducam(p);
+            }
+            ret = func_80800B74_ncpoducam(p, arg1);
+            break;
+        case 2:
+            ret = func_80800854_ncpoducam(p, arg1);
+            if (ret == 4) {
+                return ret;
+            }
+            func_80800A94_ncpoducam(p, arg1);
+            break;
+        case 3:
+            break;
+    }
+    return ret;
+}
+#endif
 
 s32 _susplinet_entrypoint_4(void *, s32);
 
