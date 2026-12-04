@@ -63,6 +63,28 @@ s32 collectable_isSpawned(s32, s32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 extern f32 D_80802024_chwaspnestgame[];
 extern f32 D_80802038_chwaspnestgame[];
+f32 func_800138D0(f32);
+f32 func_80013970(f32);
+s32 _subaddiemarker_entrypoint_0(void *, s32, f32 *, s32);
+s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+void _susubgame_entrypoint_0(Actor *, void *, s32);
+void func_800E3980(f32 *);
+f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
+void func_80801260_chwaspnestgame(Unk80132ED0 *, s32);
+s32 _subaddiemulti_entrypoint_5(Unk80132ED0 *);
+void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+void func_8010DD20(Actor *, s32, s32);
+s32 func_801015D0(Actor *);
+extern f32 D_8080207C_chwaspnestgame[];
+extern s32 D_80802044_chwaspnestgame[];
+extern s32 D_80802068_chwaspnestgame[];
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+f32 ml_vec3f_magnitude(f32 *);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+s32 func_800F1988(f32 *, f32 *, f32 *);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32 *);
+void func_800BA77C(s32, s16, s16, s16);
+void func_800BA22C(s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -81,7 +103,30 @@ ActorData* chwaspnestgame_entrypoint_1()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800018_chwaspnestgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808002EC_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 104 bytes vs the original 120; everything else identical.
+void func_808002EC_chwaspnestgame(Actor *arg0) {
+    u8 *mem;
+    f32 pos[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddiemarker_entrypoint_0(arg0, 0x201, pos, 1);
+    ml_vec3f_copy((f32 *)arg0->actorData, pos);
+    for (i = 0; i < 2; i++) {
+        ml_vec3f_clear((f32 *)(mem + i * 0xC));
+        ((f32 *)mem)[i + 6] = -1.0f;
+    }
+    for (i = 0; i < 3; i++) {
+        _subaddiemarker_entrypoint_1(arg0, 0x1C0, i + 0x33, pos, 1);
+        ml_vec3f_copy((f32 *)(mem + 0x3C + i * 0xC), pos);
+    }
+    _susubgame_entrypoint_0(arg0, mem + 0x24, 0);
+    _susubgame_entrypoint_11(0);
+}
+#endif
 
 void func_80800400_chwaspnestgame(Actor *arg0) {
     u8 *mem;
@@ -286,13 +331,90 @@ void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
     WASP_LOCAL(arg0)->vel[2] += arg1[2] * dt;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801590_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 128 vs 120 (locals 4-12 bytes higher); bltzl vs bgez; xori vs sltiu for the same flag toggle.
+s32 func_80801590_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2) {
+    f32 mag;
+    f32 diff[3];
+    f32 v[3];
+    f32 pos[3];
+    f32 ang[3];
+    f32 rot[3];
+    f32 velmag;
+    s32 handle;
+
+    ml_getdiff_vec3f(diff, (f32 *)arg0->actorData, arg0->position);
+    mag = ml_vec3f_magnitude(diff);
+    if (mag < arg1 + arg1) {
+        func_80801324_chwaspnestgame(diff, mag, 8.0f * arg2);
+    } else {
+        func_80801324_chwaspnestgame(diff, mag, arg2 + arg2);
+    }
+    ml_vec3f_copy(pos, arg0->position);
+    func_808014BC_chwaspnestgame(arg0, diff);
+    velmag = ml_vec3f_magnitude((f32 *)&arg0->actorData[4]);
+    if (arg2 < velmag) {
+        func_80801324_chwaspnestgame((f32 *)&arg0->actorData[4], velmag, arg2);
+    }
+    ml_vec3f_copy(v, arg0->position);
+    if (arg0->unk74_30 == 0) {
+        ml_vec3f_copy(v, pos);
+        ml_vec3f_copy(pos, arg0->position);
+    }
+    if (func_800BEF00(pos, v, ang, 0x20020)) {
+        arg0->unk74_30 = !arg0->unk74_30;
+        func_800F1988(ang, &rot[0], &rot[1]);
+        rot[2] = 0.0f;
+        handle = func_800BABB8(0, v, NULL, 1.0f, &D_80802044_chwaspnestgame);
+        func_800BA77C(handle, (s16)rot[0], (s16)rot[1], (s16)rot[2]);
+        func_800BA22C(handle, 1);
+        func_800C4AF0(arg0->position, &D_80802068_chwaspnestgame);
+    }
+    if (mag < 0.5f * arg1) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808017DC_chwaspnestgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801880_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 48 vs 32 bytes (extra f32 spills), mul.s operand order, one swc1 scheduled before the jal.
+void func_80801880_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    f32 dt;
+    f32 s;
+    f32 f0;
+    f32 f1;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801954_chwaspnestgame.s")
+    dt = time_getDelta();
+    WASP_LOCAL(arg0)->unk34f += arg2 * dt;
+    WASP_LOCAL(arg0)->unk24f += arg3 * dt;
+    f0 = WASP_LOCAL(arg0)->unk34f;
+    s = func_800138D0(f0);
+    arg0->position[0] = *(f32 *)((u8 *)arg0 + 0x18) + s * (WASP_LOCAL(arg0)->vel[0] * arg1);
+    s = func_800138D0(f0);
+    arg0->position[2] = *(f32 *)((u8 *)arg0 + 0x20) + s * (WASP_LOCAL(arg0)->vel[2] * arg1);
+    f1 = WASP_LOCAL(arg0)->unk24f;
+    s = func_80013970(f1);
+    arg0->position[1] = *(f32 *)((u8 *)arg0 + 0x1C) + s * (WASP_LOCAL(arg0)->vel[1] * arg1);
+}
+#endif
+
+void func_80801954_chwaspnestgame(Actor *arg0) {
+    if (ml_vec3f_distance_sq((f32 *)arg0->actorData, arg0->position) > 1.0f) {
+        func_80801364_chwaspnestgame(arg0, 2);
+    } else {
+        func_80801364_chwaspnestgame(arg0, 1);
+    }
+    if (flag_getValue(0)) {
+        actor_disableCollision(arg0);
+    }
+}
 
 void func_808019D4_chwaspnestgame(Actor *arg0) {
     if (arg0->unk70_10 == 2 || arg0->unk70_10 == 5) {
@@ -302,7 +424,49 @@ void func_808019D4_chwaspnestgame(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801A10_chwaspnestgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801B9C_chwaspnestgame.s")
+#else
+// NONMATCHING: arg2 stays in $a2 instead of being spilled to 48(sp); different temp register numbers; dead `b; move v0,zero` tail in the original.
+s32 func_80801B9C_chwaspnestgame(Actor *arg0, s32 arg1, Unk80132ED0 *arg2) {
+    s32 amt;
+    s32 state;
+
+    switch (arg1) {
+    case 0x3E:
+        func_800C4AF0(arg0->position, D_8080207C_chwaspnestgame);
+        return 1;
+    case 0x40:
+        amt = arg0->unk6C_0;
+        _chscorepoints_entrypoint_2(amt, _subaddiemulti_entrypoint_5(arg2),
+                                    arg0->position, 1);
+        func_80801260_chwaspnestgame(arg0->unk3C, amt);
+        func_80801364_chwaspnestgame(arg0, 3);
+        return 1;
+    case 0x45:
+        state = arg0->unk70_10;
+        if (state == 2) {
+            func_80801364_chwaspnestgame(arg0, 5);
+            return 1;
+        } else if (state == 1) {
+            func_80801364_chwaspnestgame(arg0, 6);
+            return 1;
+        }
+        break;
+    case 0x1F:
+        state = arg0->unk70_10;
+        if (state == 2 || state == 5) {
+            func_8010DD20(arg0, 0xA, arg2);
+        } else {
+            func_801015D0(arg0);
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80801CE4_chwaspnestgame(Actor *arg0) {
     f32 rot[2];
@@ -312,4 +476,37 @@ void func_80801CE4_chwaspnestgame(Actor *arg0) {
     arg0->rotation[1] = rot[1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801D28_chwaspnestgame.s")
+#else
+// NONMATCHING: f32 pos[] 4 bytes higher on the stack; copy-back loop uses a byte counter vs the original's count-against-i.
+void func_80801D28_chwaspnestgame(Actor *arg0) {
+    Actor *actor;
+    u8 *mem;
+    f32 pos[3];
+    f32 dist;
+    s32 i;
+    s32 j;
+
+    actor = func_80106790(arg0->unk3C);
+    mem = actor_getAdditionalMem(actor, 0);
+    func_800E3980(pos);
+    dist = ml_vec3f_distance(arg0->position, pos);
+    for (i = 0; i < 2; i++) {
+        if (!(((f32 *)mem)[i + 6] < 0.0f) && !(dist < ((f32 *)mem)[i + 6])) {
+            continue;
+        }
+        break;
+    }
+    if (i < 2) {
+        if (i <= 0) {
+            for (j = 1; j > 0; j--) {
+                ml_vec3f_copy((f32 *)(mem + j * 0xC), (f32 *)(mem + (j - 1) * 0xC));
+                ((f32 *)mem)[j + 6] = ((f32 *)mem)[j + 5];
+            }
+        }
+        ml_vec3f_copy((f32 *)(mem + i * 0xC), arg0->position);
+        ((f32 *)mem)[i + 6] = dist;
+    }
+}
+#endif
