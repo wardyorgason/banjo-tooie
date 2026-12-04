@@ -1,5 +1,7 @@
 #include "ch/mole_training.h"
 void _sumole_entrypoint_19(Actor*, s32);
+s32 _sumole_entrypoint_6(Actor*, s32, f32);
+s32 _sumole_entrypoint_1(Actor*, s32, u32, s32);
 void func_80800988_chmole_training(Actor*, u32, s32);
 
 void func_80800000_chmole_training(Actor* arg0)
@@ -19,7 +21,43 @@ void func_80800034_chmole_training(Actor *arg0, GraphicsBuffers *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800088_chmole_training.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800270_chmole_training.s")
+void func_80800270_chmole_training(Actor *arg0)
+{
+    switch ((u32)arg0->unk54)
+    {
+        case 6:
+            if (flag_getValue(0x53) == 0)
+            {
+                if (_sumole_entrypoint_6(arg0, -1, 350.0f) != 0)
+                {
+                    func_80101FDC(arg0, 2);
+                }
+            }
+            else if (activePlayer_getTransformationBit() & 0x701)
+            {
+                if (_sumole_entrypoint_1(arg0, -1, 0, 0) != 0)
+                {
+                    func_80101FDC(arg0, 2);
+                }
+            }
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 7:
+            if (activePlayer_getTransformationBit() & 0x701)
+            {
+                if (_sumole_entrypoint_1(arg0, -1, 0, 0) != 0)
+                {
+                    func_80101FDC(arg0, 2);
+                }
+            }
+            break;
+    }
+}
 
 void func_808003D4_chmole_training(Actor *arg0)
 {
