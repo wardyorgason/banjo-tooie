@@ -296,7 +296,34 @@ s32 func_80800898_chmadamegrunty(f32 arg0, f32 arg1, f32 arg2)
     return 0;
 }
 
+extern s32 D_80800BE0_chmadamegrunty[];
+extern s16 D_80800C4C_chmadamegrunty[];
+void func_808009AC_chmadamegrunty(Actor*, s32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/madamegrunty/func_808008D4_chmadamegrunty.s")
+#else
+// NONMATCHING: spill slot 84 vs 80(sp), scheduling of the ml_map_f argument setup and the bnel delay-slot reload
+s32 func_808008D4_chmadamegrunty(Actor* arg0)
+{
+    s32 ret;
+    f32 t;
+    f32 v;
+    s32 *tab;
+
+    t = arg0->unk58;
+    ret = timer_reachedZero(&arg0->unk58);
+    tab = D_80800BE0_chmadamegrunty;
+    do {
+        v = ml_map_f(*(f32 *)((u8 *)tab + 4), 0.0f, 1.0f, 4.0f, 0.0f);
+        if (func_80800898_chmadamegrunty(arg0->unk58, t, v)) {
+            func_808009AC_chmadamegrunty(arg0, tab[0], *(f32 *)((u8 *)tab + 8));
+        }
+        tab += 3;
+    } while (tab != (s32 *)D_80800C4C_chmadamegrunty);
+    return ret == 0;
+}
+#endif
 
 extern s16 D_80800C4C_chmadamegrunty[];
 
