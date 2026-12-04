@@ -1016,7 +1016,30 @@ void func_80801D40_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
     g->count++;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801DF0_chfpsgame.s")
+void func_80801DF0_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    FpsGameMem2* mem = actor_getAdditionalMem(arg0, 0);
+    Actor* self = (Actor*)func_80106790(arg2);
+    FpsGameGroup* g;
+    Actor* actor;
+    s32 i;
+    s32 j;
+    s32 found = 0;
+
+    for (i = 0; i < *(s32*)mem; i++) {
+        g = &mem->groups[i];
+        for (j = 0; j < g->count; j++) {
+            actor = (Actor*)func_80106790(g->items[j].unk0);
+            if (ml_vec3f_distance_sq(&self->position[0], &actor->position[0]) < 90000.0f) {
+                found = 1;
+                event_sendToActor(actor, 0x40, 0);
+            }
+        }
+    }
+    if (found) {
+        event_sendToActor(self, 0x40, 0);
+    }
+}
 
 void func_80801F34_chfpsgame(Actor* arg0, s32 arg1)
 {
