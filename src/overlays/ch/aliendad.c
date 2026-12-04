@@ -28,6 +28,24 @@ void func_80801220_chaliendad(Actor*, s32, s32*);
 s32 func_80801254_chaliendad(Actor*, s32, s32);
 void func_80801C60_chaliendad(Actor*);
 void func_80801E28_chaliendad(Actor*);
+void func_80801B9C_chaliendad(Actor*);
+void func_808012AC_chaliendad(Actor*);
+void func_808022CC_chaliendad(Actor*);
+void _chbadshad_entrypoint_2(Actor*, s32, f32, s32);
+void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+extern u32 D_80802764_chaliendad;
+extern u32 D_80802774_chaliendad;
+extern u32 D_80802784_chaliendad;
+extern u32 D_80802794_chaliendad;
+extern u32 D_808027A4_chaliendad;
+extern s32 D_808027B4_chaliendad;
+extern u32 D_8080274C_chaliendad;
+extern u32 D_808027C0_chaliendad;
+extern s32 D_808027CC_chaliendad;
+extern s32 D_808027D4_chaliendad;
+extern s32 D_808027FC_chaliendad;
+extern s32 D_80802808_chaliendad;
+extern s32 D_80802814_chaliendad;
 Unk80132ED0* _chlifeforcespell_entrypoint_1(Actor**, f32*, s32, f32, s32);
 void func_80801C9C_chaliendad(Actor*, s32, s32);
 void func_80801324_chaliendad(Actor*, s32);
@@ -74,7 +92,178 @@ void func_80800024_chaliendad(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_808000AC_chaliendad.s")
+#else
+// NONMATCHING: mem/mem2 kept in saved regs instead of stack slots (frame 112 vs 120, local slots), loop stepping (i<3 vs pointer step by 4), jtbl/R_ rodata labels
+void func_808000AC_chaliendad(Actor* arg0)
+{
+    u8* mem;
+    void* mem2;
+    Actor* found;
+    s32 count;
+    s32 i;
+    f32 sp60[3];
+    f32 sp40[3];
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem2 = actor_getAdditionalMem(arg0, 1);
+    if (mem2 != 0) {
+        if (func_801022E4(arg0) != 0x367) {
+            _suexpression_entrypoint_18((s32)mem2, 1);
+        }
+        _suexpression_entrypoint_10(mem2, arg0->unk0, 0);
+    }
+    switch ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 2:
+        ml_vec3f_copy((f32*)((u8*)arg0 + 0x28), arg0->position);
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802764_chaliendad, 0.55f)) {
+            func_80018820(0, 0.7f, 0.3f);
+        }
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802774_chaliendad, 0.71f)) {
+            func_80018820(0, 1.0f, 0.3f);
+        }
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802784_chaliendad, 0.92f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802794_chaliendad, 0.56f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808027A4_chaliendad, 0.75f);
+        mem[0x39] = _subaddieaudioloop_entrypoint_7(mem[0x39], arg0->position, func_80102320(arg0, 0.25f, 0.9f), &D_808027B4_chaliendad, *(u32*)((u8*)arg0 + 0x70) & 1);
+        if (func_80101DDC(arg0)) {
+            ml_vec3s_to_vec3f(arg0->position, (s16*)mem);
+            arg0->position[1] += 6500.0f;
+            *(f32*)((u8*)arg0 + 0x48) = (f32)((s16*)mem)[3];
+            func_80102424(arg0, 3);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1288, 0x44, arg0->position, 0x62);
+            func_80801D40_chaliendad(arg0, 7, 0x31, 0);
+            *(f32*)((u8*)arg0 + 0x24) = 800.0f;
+            found = _subaddiefind_entrypoint_2(0x45B, 0);
+            func_80102424(found, 4);
+            *(u8*)((u8*)found + 0x65) |= 1;
+        }
+        break;
+    case 3:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_8080274C_chaliendad, 0.4f);
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 600.0f;
+        arg0->position[1] -= time_getDelta() * *(f32*)((u8*)arg0 + 0x24);
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_8080274C_chaliendad, 0.4f);
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 400.0f;
+        arg0->position[1] -= time_getDelta() * *(f32*)((u8*)arg0 + 0x24);
+        break;
+    case 5:
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808027C0_chaliendad, 0.155f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808027CC_chaliendad);
+            func_80018820(0, 2.0f, 0.3f);
+            ml_vec3f_copy(sp60, arg0->position);
+            ml_translateAngleDist(sp60, *(f32*)((u8*)arg0 + 0x48), -100.0f);
+            func_800BBCB8(sp60, 0, 1.2f, 1, &D_808027D4_chaliendad);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1289, 0x44, arg0->position, 0x62);
+        }
+        if (func_80101E14(arg0, 0.9f)) {
+            func_80801324_chaliendad(arg0, 1);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 6);
+            _subaddieDll_entrypoint_4(arg0, 0);
+        }
+        break;
+    case 7:
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80102424(arg0, 8);
+        }
+        break;
+    case 8:
+        if (func_80101E14(arg0, 0.1f)) {
+            func_80801324_chaliendad(arg0, 3);
+        }
+        if (func_80101DDC(arg0)) {
+            flag_setValueTrue(0x376);
+            func_80801C9C_chaliendad(arg0, 3, 1);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1287, 0xE, arg0->position, 0x62);
+            func_80102424(arg0, 0xA);
+        }
+        break;
+    case 0xB:
+        if (func_80101E14(arg0, 0.2f)) {
+            func_80108B04(arg0, 3);
+        }
+        if (func_80101DDC(arg0)) {
+            if (timer_reachedZero(&arg0->unk58)) {
+                func_80801C60_chaliendad(arg0);
+                func_8010114C(*(Unk80132ED0**)(mem + 0x28), 0x4A, 0);
+                func_80102424(arg0, 9);
+            }
+        }
+        break;
+    case 9:
+        func_80801B9C_chaliendad(arg0);
+        break;
+    case 0xC:
+        count = 0;
+        for (i = 0; i < 3; i++) {
+            if (timer_reachedZero((f32*)(mem + 0xC) + i)) {
+                func_8010114C(*(Unk80132ED0**)(mem + i * 4 + 0x28), 0x4E, 0);
+                mem[i + 8] = 1;
+                mem[0xB] = 1;
+            }
+            if (mem[i + 8]) {
+                count++;
+            }
+        }
+        if (count == 3) {
+            func_80801D40_chaliendad(arg0, 0x41, 0x30, 0);
+            func_80102424(arg0, 0xD);
+            func_80108B04(arg0, 2);
+            arg0->unk58 = 2.0f;
+        }
+        break;
+    case 0xD:
+        if (func_80101DDC(arg0)) {
+            if (timer_reachedZero(&arg0->unk58)) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808027FC_chaliendad);
+                func_80102424(arg0, 0xE);
+                arg0->unk58 = 4.0f;
+                *(f32*)((u8*)arg0 + 0x24) = 50.0f;
+                *(f32*)((u8*)arg0 + 0x18) = 0.5f;
+            }
+        }
+        break;
+    case 0xE:
+        r = timer_reachedZero(&arg0->unk58);
+        *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 100.0f;
+        arg0->position[1] += time_getDelta() * *(f32*)((u8*)arg0 + 0x24);
+        if (timer_reachedZero((f32*)((u8*)arg0 + 0x18))) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802808_chaliendad);
+        }
+        if (r) {
+            found = _subaddiefind_entrypoint_2(0x45B, 0);
+            func_8010114C(arg0->unk3C, 0x4F, 0);
+            arg0->unk3C = 0;
+            collectable_spawnItem(0x45, 1, arg0->position, 0, 0);
+            func_80801D40_chaliendad(arg0, 0x47, 0x31, (s32)found->unk0);
+            func_808022CC_chaliendad(found);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+            func_80102424(arg0, 0xF);
+        }
+        break;
+    case 6:
+    case 0xA:
+        break;
+    }
+    mem[0x38] = _subaddieaudioloop_entrypoint_7(mem[0x38], arg0->position, mem[0xB], &D_80802814_chaliendad, *(u32*)((u8*)arg0 + 0x70) & 1);
+    if (_subaddieskeleton_entrypoint_0(arg0, 0x2C, sp40)) {
+        _sudeflect_entrypoint_0(sp40, 0, 125.0f, 2);
+    }
+    if (_subaddieskeleton_entrypoint_0(arg0, 1, sp40)) {
+        _sudeflect_entrypoint_0(sp40, 0, 125.0f, 2);
+    }
+    func_808012AC_chaliendad(arg0);
+    if (arg0->unk7C_12) {
+        _chbadshad_entrypoint_2(arg0, 3, arg0->scale + arg0->scale, 0);
+    }
+}
+#endif
 
 void func_808008C8_chaliendad(Actor* arg0)
 {
