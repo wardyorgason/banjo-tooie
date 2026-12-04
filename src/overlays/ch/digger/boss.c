@@ -382,6 +382,9 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+typedef struct { u8 pad0[0x7C]; s16 unk7C; s16 unk7E; u8 pad80[4]; f32 unk84; s16 unk88; s16 unk8A; s16 unk8C; s16 unk8E; f32 unk90; s16 unk94; s16 unk96; } DiggerMemB;
+extern s32 D_8080A140_chdiggerboss;
+s32 func_8080761C_chdiggerboss(Actor*);
 void func_800FE850(void);
 extern s32 D_8080A25C_chdiggerboss;
 extern s32 D_8080A2B8_chdiggerboss;
@@ -3421,7 +3424,81 @@ void func_80807280_chdiggerboss(Actor* arg0, s32 arg1, s16* arg2) {
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80807304_chdiggerboss.s")
+#else
+// NONMATCHING: sp28 slot at 0x2C vs 0x28, commutative add operand order, f-register numbers, rodata label
+void func_80807304_chdiggerboss(Actor* arg0, s32 arg1) {
+    DiggerMemB* mem;
+    Actor* sp60;
+    Actor* sp5C;
+    s32 sp58;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp3C;
+    f32 sp38;
+    f32 sp34;
+    f32 sp30;
+    f32 sp28;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    sp60 = func_80802228_chdiggerboss(arg0);
+    sp58 = func_80802248_chdiggerboss(arg0);
+    if (func_8080761C_chdiggerboss(arg0) != 0) {
+        sp3C = func_8010CD50(arg0, sp58);
+        sp38 = mem->unk8A;
+        sp34 = mem->unk8C;
+        if (arg1 == 2) {
+            sp30 = -90.0f;
+        } else {
+            sp30 = 90.0f;
+        }
+        func_8010D09C(sp58, sp40, 0.0f);
+        sp28 = rand_fBounded(-80.0f, 80.0f);
+        ml_translateAngleDist(sp40, (sp3C + sp30) + sp28, rand_fBounded(sp38, sp34));
+    } else {
+        func_8010D09C(sp58, sp40, 0.0f);
+    }
+    sp40[1] = 0.0f;
+    if (ml_vec3f_magnitude_sq(sp40) > 3240000.0f) {
+        ml_vec3f_set_length(sp40, 1800.0f);
+    }
+    sp40[1] = arg0->position[1];
+    switch (arg1) {
+        case 1:
+            func_808008C0_chdiggerboss(sp60, 3, 0);
+            _subaddieskeleton_entrypoint_2(sp60->unk0, 0xB, sp4C);
+            sp5C = func_80108528(0x4F3, sp4C, 0, &arg0);
+            ml_vec3f_copy((f32*)sp5C->actorData, sp40);
+            func_80102FDC(sp5C, 0.25f);
+            sp5C->unk54 = 0.0f;
+            ((f32*)sp5C->actorData)[3] = rand_fBounded(mem->unk94, mem->unk96);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080A140_chdiggerboss);
+            if (mem->unk7E > 0) {
+                mem->unk7E = mem->unk7E - 1;
+            }
+            break;
+        case 2:
+            func_808008C0_chdiggerboss(sp60, 4, 0);
+            _subaddieskeleton_entrypoint_2(sp60->unk0, 0xA, sp4C);
+            sp5C = func_80108528(0x4F3, sp4C, 0, &arg0);
+            ml_vec3f_copy((f32*)sp5C->actorData, sp40);
+            func_80102FDC(sp5C, 0.25f);
+            sp5C->unk54 = 45.0f;
+            ((f32*)sp5C->actorData)[3] = rand_fBounded(mem->unk94, mem->unk96);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080A140_chdiggerboss);
+            break;
+    }
+    if (func_8080761C_chdiggerboss(arg0) == 0 || arg1 == 2) {
+        if (mem->unk7E == 0) {
+            mem->unk7C = 5;
+        } else {
+            mem->unk7C = 4;
+            mem->unk84 = mem->unk90;
+        }
+    }
+}
+#endif
 
 s32 func_8080761C_chdiggerboss(Actor* arg0) {
 	return ((DiggerBossAdditionalMem0*)actor_getAdditionalMem(arg0, 0U))->unk80;
