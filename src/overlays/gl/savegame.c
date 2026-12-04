@@ -22,6 +22,7 @@ s32 _glgamedata_entrypoint_4(void*);
 s32 _glgamedata_entrypoint_5(void*);
 void _glgamedata_entrypoint_6(void*);
 s32 _glgamedata_entrypoint_1(s32);
+void aligned4_memcpy(void* dst, void* src, int length);
 
 void* func_80800000_glsavegame()
 {
@@ -265,4 +266,49 @@ s32 glsavegame_entrypoint_9(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_10.s")
+#else
+// NONMATCHING: base symbol chosen as D_80127614 not D_80127614+4 (same effective addresses, as
+// glsavegame_entrypoint_7/_9 above), so the later pointer reads re-emit lui instead of reusing the
+// base, and the frame is 0x28 vs 0x40 with spill slots shifted; scratch registers differ
+s32 glsavegame_entrypoint_10(s32 arg0, s32 arg1)
+{
+    s8* base;
+    s8* p;
+    void* buf;
+    s32 slot;
+    s32 last;
+    s32 ret;
+
+    buf = func_80800000_glsavegame();
+    base = (s8*)D_80127614.unk4;
+    p = base + arg0;
+    slot = p[0xC];
+    last = base[0xF];
+    ret = func_80800020_glsavegame(base[arg1 + 0xC], buf);
+    _glgamedata_entrypoint_2(buf);
+    func_808004B8_glsavegame(arg0);
+    _glgamedata_entrypoint_1((s32)buf);
+    func_808004C4_glsavegame();
+    if (ret == 0)
+    {
+        ret = func_808002E0_glsavegame(last, (s32)buf);
+    }
+    if (ret == 0)
+    {
+        ret = func_8080036C_glsavegame(slot);
+    }
+    if (ret == 0)
+    {
+        p[0xC] = last;
+        base[0xF] = slot;
+        if (base[0x10] != 0)
+        {
+            aligned4_memcpy(((void**)base)[arg0], ((void**)base)[arg1], 0x1C0);
+        }
+    }
+    heap_free(buf);
+    return ret;
+}
+#endif
