@@ -197,7 +197,46 @@ s32 func_808004BC_chtntmineshoot(Actor *arg0, s32 arg1)
     return 1;
 }
 
+void func_80800BF4_chtntmineshoot(Actor *, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808005AC_chtntmineshoot.s")
+#else
+// NONMATCHING: bnel vs bne+nop at default, t8 vs t9, a1 from a2 vs zero, dead trailing b/li v0,1
+s32 func_808005AC_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    s32 ret;
+
+    ret = 0;
+    switch (arg1) {
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        return 1;
+    case 0xA:
+        func_80800BF4_chtntmineshoot(arg0, 1);
+        return 1;
+    case 5:
+        func_808004BC_chtntmineshoot(arg0, 5);
+        return 1;
+    case 0x40:
+        event_sendToActorsOfType(0x2BC, 5, 0);
+        func_808004BC_chtntmineshoot(arg0, 5);
+        func_80800078_chtntmineshoot((Actor *)&arg0->position[0], 0.95f);
+        return 1;
+    case 0x3F:
+        event_sendToActorsOfType(0x2BC, 0x4F, 0);
+        func_808004BC_chtntmineshoot(arg0, 4);
+        func_80800BF4_chtntmineshoot(arg0, 2);
+        return 1;
+    case 0x3D:
+        if ((s32)(*(u32 *)((u8 *)arg0 + 0x7C) << 19) < 0) {
+            func_80801F90_chtntmineshoot(&arg0, ret);
+        }
+        actor_mark_delete(arg0);
+        break;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808006D0_chtntmineshoot.s")
 
