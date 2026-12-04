@@ -1,6 +1,36 @@
 #include "common.h"
 
+f32 ml_vec3f_magnitude(f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+f32 mlAbsF(f32);
+
+void mlspline_entrypoint_0(f32, u8, f32 *, f32 *);
+void mlspline_entrypoint_1(f32, u8, f32 *, f32 *);
+void mlspline_entrypoint_2(f32, u8, f32 *, f32 *);
+void mlspline_entrypoint_3(f32, u8, f32 *, f32 *);
+void mlspline_entrypoint_6(f32, u8, f32 *, f32 *);
+void mlspline_entrypoint_7(f32, u8, f32 *, f32 *);
+f32 func_8080145C_mlspline(void *, u8, f32 *, void (*)(u8, f32 *, f32 *));
+f32 func_80801488_mlspline(f32 *, u8, f32, f32, s32, f32, s32);
+f32 mlspline_entrypoint_11(u8, f32 *, f32, f32, s32);
+f32 mlspline_entrypoint_12(u8, f32 *, f32, f32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_0.s")
+#else
+// NONMATCHING: src/dst registers swapped (v1/a0) and instruction order
+void mlspline_entrypoint_0(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    f32 *src;
+    f32 *dst;
+    s32 i;
+
+    src = arg2;
+    dst = arg3;
+    for (i = 0; i < 3; i++) {
+        dst[i] = (src[i + 3] - src[i]) * arg0 + src[i];
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_1.s")
 
