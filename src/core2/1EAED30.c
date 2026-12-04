@@ -1,5 +1,6 @@
 #include "common.h"
 #include "AssetStructs.h"
+#include "core1/heap.h"
 
 #include "vector.h"
 
@@ -15,6 +16,7 @@ extern u32 D_8011B900;
 extern Struct_8012B440 D_8012B440;
 extern Struct_8012B440 D_8012B444;
 extern u32 D_8012B448;
+extern u8 D_8012B658[];
 extern s16 D_8012B6E0[];
 extern u8 D_8012B7E4;
 extern u8 D_8012B7E5;
@@ -36,7 +38,7 @@ void func_8001A2B0(void);
 void func_800E4CE8(void);
 void func_800D55A0(void);
 void func_800D55DC();
-void func_800D56C4();
+s32 func_800D56C4();
 void func_800D5688(void);
 void func_800E6950(s32, s32, void *);
 
@@ -117,7 +119,40 @@ void func_800D5688(void)
     D_8012B7F0[1] = vector_defrag(D_8012B7F0[1]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D56C4.s")
+#else
+// NONMATCHING: register choice throughout, spill slots of the two temps (0x18/0x1C vs 0x1C/0x20),
+// the original's extra `andi ...,0xff` intermediate, and slightly different scheduling.
+s32 func_800D56C4(void *arg0)
+{
+    s32 i;
+
+    if (arg0 != NULL)
+    {
+        for (i = 0; i < D_8012B7E4 && arg0 != D_8012B450[i]; i++)
+        {
+        }
+        if (i == D_8012B7E4)
+        {
+            return 2;
+        }
+        D_8012B7E5 = i;
+        if (D_8012B658[i] == 1)
+        {
+            heap_free(arg0);
+            D_8012B7E4 = D_8012B7E4 - 1;
+            D_8012B658[i] = D_8012B658[D_8012B7E4];
+            D_8012B450[i] = D_8012B450[D_8012B7E4];
+            D_8012B6E0[i] = D_8012B6E0[D_8012B7E4];
+            return 0;
+        }
+        D_8012B658[i] = D_8012B658[i] - 1;
+        return 1;
+    }
+    return 3;
+}
+#endif
 
 void *func_800D5804(void *arg0, s32 arg1)
 {
