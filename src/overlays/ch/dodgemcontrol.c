@@ -34,6 +34,8 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern void func_8080422C_chdodgemcontrol(Actor *, s32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 extern f32 func_80102D78(Actor *, f32 *);
 extern void func_8080372C_chdodgemcontrol(Actor *, f32, f32);
 extern void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
@@ -895,7 +897,45 @@ void func_8080422C_chdodgemcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808042A4_chdodgemcontrol.s")
+void func_808042A4_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *a;
+
+    a = func_80106790((Unk80132ED0 *)arg0);
+    switch (arg1) {
+    case 2:
+        switch (a->unk6C_0) {
+        case 1:
+            _subaddiedialog_entrypoint_11(a->unk3C, 0x10BB, 4, a->position, 0x78);
+            break;
+        case 2:
+            _subaddiedialog_entrypoint_11(a->unk3C, 0x10BD, 4, a->position, 0x78);
+            break;
+        case 3:
+            _subaddiedialog_entrypoint_11(a->unk3C, 0x10BC, 4, a->position, 0x78);
+            break;
+        }
+    case 3:
+        switch (a->unk6C_0) {
+        case 1:
+            func_8080422C_chdodgemcontrol(a, 5);
+            break;
+        case 2:
+            func_8080422C_chdodgemcontrol(a, 7);
+            break;
+        case 3:
+            func_8080422C_chdodgemcontrol(a, 6);
+            break;
+        }
+        break;
+    case 0:
+        func_8080422C_chdodgemcontrol(a, 2);
+        break;
+    case 1:
+        func_8080422C_chdodgemcontrol(a, 4);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080440C_chdodgemcontrol.s")
 
