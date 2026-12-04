@@ -150,7 +150,31 @@ void _ncpod_entrypoint_17();
 s32 _gcnewoption_entrypoint_45();
 void _gcnewoption_entrypoint_0();
 void _gcnewoption_entrypoint_1();
-void func_80801170_chquiz();
+typedef struct {
+    u8 pad0[4];
+    f32 unk4;
+    u8 pad8[4];
+    f32 unkC[3];
+    u8 pad18[4];
+    f32 unk1C[3];
+    f32 unk28[3];
+    u8 pad34[4];
+    f32 unk38[3];
+    f32 unk44[3];
+    u8 pad50[4];
+    f32 unk54;
+    f32 unk58;
+    u8 unk5C;
+} ChQuiz170;
+s32 func_80801170_chquiz(s32 *, ChQuiz170 *);
+void func_800F16AC(f32 *, f32 *, f32 *, f32);
+void func_800EFE50(f32 *, f32 *, f32 *, f32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+f32 ml_mapNormal_f(f32, f32, f32);
+void _ncpod_entrypoint_8(s32, f32 *, f32 *);
+void _ncpod_entrypoint_9(s32, f32);
+f32 _ncpod_entrypoint_10(s32);
 s32 func_80800B90_chquiz(s32);
 
 typedef struct {
@@ -593,7 +617,7 @@ void func_80800F34_chquiz(s32 *arg0, ChQuiz5CF *arg1) {
     arg1->unk50 = 0;
     _ncpod_entrypoint_16(v, *(s32 *)arg0, 0x2C, 0x804);
     _ncpod_entrypoint_12(func_80110024(v), 0);
-    func_80801170_chquiz(arg0, arg1);
+    func_80801170_chquiz(arg0, (ChQuiz170 *)arg1);
     func_8010FD88(v);
 }
 
@@ -615,7 +639,65 @@ void func_8080100C_chquiz(s32 arg0, s32 arg1, u8 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801058_chquiz.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801170_chquiz.s")
+#else
+// NONMATCHING: two address-temp spill slots are 4 bytes lower (0x28/0x2C vs original 0x2C/0x30), plus jump-table label
+s32 func_80801170_chquiz(s32 *arg0, ChQuiz170 *arg1) {
+    f32 a[3];
+    f32 b[3];
+    s32 ret;
+    f32 t;
+    f32 f;
+    s32 handle;
+
+    ret = timer_reachedZero_dupe(&arg1->unk54);
+    t = func_800F12D4(arg1->unk54, arg1->unk58, 0.0f, 0.0f, 1.0f);
+    handle = func_80110024(func_800F5EF8(func_800A9478(func_800A89F8())));
+    if (arg1->unk5C != 4) {
+        f = _ncpod_entrypoint_10(handle);
+        if (f != 40.0f) {
+            _ncpod_entrypoint_9(handle, func_800F15F8(f, 40.0f, 0.5f));
+        }
+    }
+    switch (arg1->unk5C) {
+    case 0:
+        ml_vec3f_copy(arg1->unk38, arg1->unk1C);
+        ml_vec3f_copy(arg1->unk44, arg1->unk28);
+        _ncpod_entrypoint_8(handle, arg1->unk1C, arg1->unk28);
+        break;
+    case 1:
+        func_800EFE50(a, (f32 *)arg1, arg1->unk1C, t);
+        func_800F16AC(b, arg1->unkC, arg1->unk28, t);
+        ml_vec3f_copy(arg1->unk38, a);
+        ml_vec3f_copy(arg1->unk44, b);
+        _ncpod_entrypoint_8(handle, a, b);
+        break;
+    case 2:
+        func_800EFE50(a, (f32 *)arg1, arg1->unk1C, 0.5f);
+        ml_getdiff_vec3f(b, (f32 *)arg1, a);
+        func_800EF934(b, b, 180.0f * t);
+        ml_vec3f_add(a, b);
+        a[1] = ml_mapNormal_f(t, arg1->unk4, arg1->unk1C[1]);
+        func_800F16AC(b, arg1->unkC, arg1->unk28, t);
+        ml_vec3f_copy(arg1->unk38, a);
+        ml_vec3f_copy(arg1->unk44, b);
+        _ncpod_entrypoint_8(handle, a, b);
+        break;
+    case 3:
+    case 4:
+        break;
+    }
+    if (ret) {
+        if (arg1->unk5C != 3 && arg1->unk5C != 4) {
+            arg1->unk5C = 3;
+            ml_vec3f_copy((f32 *)arg1, arg1->unk1C);
+            ml_vec3f_copy(arg1->unkC, arg1->unk28);
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808013E0_chquiz.s")
 
