@@ -40,7 +40,10 @@ void func_800D55A0(void);
 void func_800D55DC();
 s32 func_800D56C4();
 void func_800D5688(void);
-void func_800E6950(s32, s32, void *);
+void *func_800E6950(s32, s32, void *);
+s32 func_800E4AF0(s32);
+s32 func_800E4BF4(s32);
+s32 _gldbDll_entrypoint_0(s32, s32 *);
 
 void func_800D5440(arg0)
     s32 arg0;
@@ -277,7 +280,71 @@ void func_800D5B24(void)
     D_8012B7E6 = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5B34.s")
+#else
+// NONMATCHING: register choice and spill slots (old 0x20 vs 0x2C, offset temp 0x1C vs 0x18,
+// ret 0x24 vs 0x1C); the original re-materialises the D_8011B900 base with a fresh lui where
+// mine reloads the spilled offset; one commutative addu operand order.
+s32 func_800D5B34(s32 arg0)
+{
+    s32 old;
+    s32 idx;
+    s32 size;
+    s32 n;
+    void *ret;
+
+    old = D_8012B7E6;
+    D_8012B7E6 = 0;
+    idx = func_800D5AB4(arg0);
+    if (idx < 0)
+    {
+        return 0;
+    }
+    if (idx < D_8012B7E4)
+    {
+        D_8012B658[idx] = D_8012B658[idx] + 1;
+        return (s32)D_8012B450[idx];
+    }
+    rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+    if ((*(u32 *)&D_8012B440 & 0xF) == 0 && old == 0)
+    {
+        old = 2;
+    }
+    if (func_800E4AF0(arg0) != 0)
+    {
+        ret = func_800E4BF4(arg0);
+    }
+    else if ((*(u32 *)&D_8012B440 & 0xF) == 0xA)
+    {
+        ret = _gldbDll_entrypoint_0(arg0, &D_8012B7E8);
+    }
+    else if (D_8012B440.unk0_4 & 1)
+    {
+        ret = func_800E6950(arg0, old, NULL);
+    }
+    else
+    {
+        rom_read_word(D_8011B900 + arg0 * 4 + 4, &D_8012B444);
+        rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+        size = (*(u32 *)&D_8012B444 >> 6) - (*(u32 *)&D_8012B440 >> 6);
+        D_8012B7E8 = size;
+        if (size & 1)
+        {
+            size++;
+        }
+        ret = heap_alloc(size);
+        rom_dma_read(ret, D_8012B448 + (*(u32 *)&D_8012B440 >> 6), size);
+    }
+    n = D_8012B7E4;
+    D_8012B7E5 = n;
+    D_8012B658[n] = 1;
+    D_8012B450[n] = ret;
+    D_8012B6E0[n] = arg0;
+    D_8012B7E4 = n + 1;
+    return (s32)ret;
+}
+#endif
 
 void func_800D5D70(void)
 {
