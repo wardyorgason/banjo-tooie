@@ -494,7 +494,22 @@ void func_80802A50_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802AF8_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/chcollballcontrol_entrypoint_1.s")
+void chcollballcontrol_entrypoint_1(Unk80132ED0 *arg0, s32 arg1, u32 arg2, s32 arg3)
+{
+    Actor *a;
+    void *mem;
+
+    a = func_80106790(arg0);
+    mem = actor_getAdditionalMem(a, 0);
+    if (arg1 != 1) {
+        if (arg1 == 3) {
+            func_80801764_chcollballcontrol(a, 1);
+        }
+    } else {
+        *(f32 *)((u8 *)mem + 4) = time_getDelta() * (f32)arg2;
+        func_808030D0_chcollballcontrol(a);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802CE0_chcollballcontrol.s")
 
