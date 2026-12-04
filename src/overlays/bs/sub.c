@@ -79,7 +79,77 @@ void func_808000F0_bssub(PlayerState* self) {
     func_8009BFE4(self, var_f22, sp48);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/sub/func_80800254_bssub.s")
+#else
+// NONMATCHING: frame 104 vs 96 (stack slots shifted), register allocation, .rodata vs R_ label
+void func_80800254_bssub(PlayerState* self) {
+    f32 sp54;
+    f32 sp4C;
+    s32 sp48;
+    f32 sp5C;
+    f32 sp50;
+    f32 sp2C;
+    f32 sp3C[3];
+    s32 sp38;
+    f32 temp_f0;
+    f32 temp_f2;
+
+    sp54 = player_getSpeedModifier(self) * 90.0f;
+    sp4C = time_getDelta();
+    sp48 = player_inWater(self);
+    if (sp48 != 0) {
+        baphysics_set_gravity(self, 0.0f);
+        baphysics_set_terminal_velocity(self, -4000.0f);
+        _bamovethrust_entrypoint_4(self, 0.9f);
+        _bamovethrust_entrypoint_3(self, self->unk16C);
+    } else {
+        baphysics_set_gravity(self, -1800.0f);
+        baphysics_set_terminal_velocity(self, -4000.0f);
+        _bamovethrust_entrypoint_4(self, 0.95f);
+        _bamovethrust_entrypoint_3(self, self->unk16C * 0.25f);
+    }
+    if (bakey_held(self, BUTTON_A) != 0 || _basub_entrypoint_2(self) != 0.0f) {
+        sp5C = func_80800030_bssub(self->unk16C, sp4C);
+    } else {
+        sp5C = func_80800048_bssub(self->unk16C, sp4C);
+    }
+    if (_basub_entrypoint_2(self) != 0.0f) {
+        self->unk16C = ml_clamp_f(self->unk16C + sp5C, 0.0f, _basub_entrypoint_2(self));
+    } else {
+        self->unk16C = ml_clamp_f(self->unk16C + sp5C, 0.0f, sp54);
+    }
+    _basub_entrypoint_13(self, ml_map_f(self->unk16C, 0.0f, sp54, 200.0f, 1350.0f));
+    sp50 = ml_map_f(self->unk16C, 0.0f, sp54, 0.8f, 1.1f);
+    sp2C = yaw_getIdeal(self);
+    temp_f2 = sp50 + ml_map_f(mlAbsF(func_800F1DCC(sp2C, yaw_get(self))) / sp4C, 0.0f, 128.0f, 0.0f, -0.12f);
+    if (sp48 == 0) {
+        temp_f2 += 0.7f;
+    }
+    _basub_entrypoint_11(self, temp_f2);
+    temp_f0 = func_8009BFD8(self);
+    if (temp_f0 > 180.0f) {
+        temp_f0 -= 360.0f;
+    }
+    _basub_entrypoint_12(self, func_800F1344(temp_f0, 0.0f, 85.0f, 0.0f, 60.0f));
+    if (sp48 != 0) {
+        if (_basub_entrypoint_2(self) != 0.0f) {
+            func_800914FC(self, 60.0f, 1);
+        } else {
+            func_800914FC(self, ml_map_f(self->unk16C, 0.0f, sp54, rand_fBounded(1.0f, 3.0f), 40.0f), 0);
+        }
+    } else if (self->unk16C > 0.0f) {
+        if (player_isStable(self) != 0) {
+            player_getCoords(self, sp3C);
+            sp38 = func_800B5BE4(8);
+            func_800BABB8(sp38, sp3C, NULL, 1.0f, &D_808016E0_bssub);
+            func_800BA77C(sp38, 0, 0, (s16)(s32)rand_fBounded(0.0f, 359.0f));
+            func_800BA22C(sp38, 1);
+        }
+    }
+    func_808000F0_bssub(self);
+}
+#endif
 
 void func_80800634_bssub(PlayerState* self) {
     f32 sp3C;
