@@ -68,7 +68,7 @@ s32 func_80803DCC_chgameselect(s32);
 void _subaddiefade_entrypoint_4(Actor*);
 void _subaddiefade_entrypoint_5(Actor*);
 void* func_80101080(void);
-void func_808030EC_chgameselect(Actor*, void*, s16, s16);
+void func_808030EC_chgameselect(Actor*, void*, s32, s32);
 void func_808034BC_chgameselect(Actor*, void*, s16, s16);
 void func_80800AEC_chgameselect(Unk80132ED0*, void*, s16, s16);
 s32 func_800AA240(void);
@@ -164,6 +164,7 @@ void func_8080407C_chgameselect();
 void func_808040DC_chgameselect();
 void func_808036D8_chgameselect();
 void func_80803C80_chgameselect();
+void func_80803C60_chgameselect();
 s32 func_80803E40_chgameselect();
 void func_80802640_chgameselect(s32, s32, s32);
 void func_80804C30_chgameselect(Actor*, s32);
@@ -1263,7 +1264,40 @@ void func_80802FE4_chgameselect(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803048_chgameselect.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808030EC_chgameselect.s")
+#else
+// NONMATCHING: arg spills/register choice differ (a1 spilled vs a3), entry passed as lh not lw
+void func_808030EC_chgameselect(Actor* arg0, void* arg1, s32 arg2, s32 arg3)
+{
+    Unk80132ED0* temp;
+    void* mem;
+    s32 entry;
+
+    switch (arg3)
+    {
+    case 0:
+        func_80803048_chgameselect(arg0, arg1);
+        break;
+    case 3:
+        if (_gcnewoption_entrypoint_19((OptionState*)arg0, arg2) != 0)
+        {
+            func_80803C60_chgameselect();
+            temp = func_80106790(arg0->unk3C);
+            mem = actor_getAdditionalMem(arg0, 1);
+            func_808026C8_chgameselect(temp->unk2C, ((GameSelectEntry6*)mem)[arg2].unk2);
+            break;
+        }
+        /* fallthrough */
+    case 2:
+        mem = actor_getAdditionalMem(arg0, 1);
+        entry = ((GameSelectEntry6*)mem)[arg2].unk0;
+        func_80802FE4_chgameselect(arg0);
+        func_80800AEC_chgameselect(arg0->unk3C, NULL, entry, arg3);
+        break;
+    }
+}
+#endif
 
 extern u32* func_80100074(Actor*, u32, u32);
 extern void func_80101FDC(Actor*, u32);
