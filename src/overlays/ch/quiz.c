@@ -1284,7 +1284,99 @@ void func_80802628_chquiz(Actor *arg0) {
     func_80108B04(arg0, 0);
 }
 
+void func_80802434_chquiz(Actor *, s32);
+s32 func_801039E4(Unk80132ED0 *);
+Actor *func_80106790(Unk80132ED0 *);
+void _suexpression_entrypoint_10(void *, Unk80132ED0 *, u32);
+s32 _suquiz_entrypoint_6(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802664_chquiz.s")
+#else
+// NONMATCHING: tail state value kept in a register across the switch (lhu/srl/move in each case), jump-table label
+void func_80802664_chquiz(Actor *arg0) {
+    void *mem;
+
+    switch (arg0->unk70_10) {
+    case 3:
+    case 4:
+        if (_suquiz_entrypoint_6() == arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 5);
+        }
+        break;
+    case 5:
+        if (func_80101E14(arg0, func_808000E0_chquiz(arg0->unk74_7))) {
+            event_sendToActorsOfType(0x529, 0x83, arg0->unk74_7);
+            if (event_sendToActorsOfType(0x528, 0x83, arg0->unk74_7)) {
+                func_80802434_chquiz(arg0, 8);
+            } else {
+                func_80802434_chquiz(arg0, 7);
+            }
+        } else if (func_80101DDC(arg0)) {
+            func_80802434_chquiz(arg0, 6);
+        }
+        break;
+    case 2:
+    case 14:
+        if (func_80101DDC(arg0)) {
+            func_80802434_chquiz(arg0, 1);
+        } else if (func_80101E14(arg0, 0.3f)) {
+            _suquiz_entrypoint_28(1, arg0->unk74_7, (s32)arg0->position);
+        }
+        break;
+    case 11:
+        if (func_80101DDC(arg0)) {
+            func_80802434_chquiz(arg0, 1);
+        } else if (func_80101E14(arg0, 0.3f)) {
+            _suquiz_entrypoint_28(1, arg0->unk74_7, (s32)arg0->position);
+        }
+        break;
+    case 9:
+        if (func_80101DDC(arg0)) {
+            func_80802434_chquiz(arg0, 0xA);
+        } else if (func_80101E14(arg0, 0.3f)) {
+            _suquiz_entrypoint_28(2, arg0->unk74_7, (s32)arg0->position);
+        }
+        break;
+    case 12:
+        if (func_80101DDC(arg0)) {
+            func_80802434_chquiz(arg0, 0xD);
+        }
+        break;
+    case 13:
+        if (func_80101E14(func_80106790(arg0->unk3C), 0.85f)) {
+            _suquiz_entrypoint_28(3, arg0->unk74_7, (s32)arg0->position);
+            _suquiz_entrypoint_28(3, arg0->unk74_7, (s32)arg0->position);
+        } else if (func_80101E14(func_80106790(arg0->unk3C), 0.9f)) {
+            if (arg0->unk74_7 == 1) {
+                func_800C3F48(0x7FFFFE70);
+            }
+        }
+        break;
+    case 1:
+    case 6:
+    case 7:
+    case 8:
+    case 10:
+    default:
+        break;
+    }
+    switch (arg0->unk74_7) {
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+        func_801039E4(arg0->unk0);
+        break;
+    }
+    mem = actor_getAdditionalMem(arg0, 1);
+    if (arg0->unk70_3) {
+        if (mem) {
+            _suexpression_entrypoint_10(mem, arg0->unk0, 0);
+        }
+    }
+}
+#endif
 
 void _chblink_entrypoint_3(s32);
 
