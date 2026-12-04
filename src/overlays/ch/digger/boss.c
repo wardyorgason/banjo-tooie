@@ -4,6 +4,10 @@ extern s32 _gcnewoption_entrypoint_3(OptionState*);
 extern void _chdiggerboss_entrypoint_2();
 void func_800CEA38(s32, s32);
 void func_8010105C(f32);
+void func_800B4470(f32*, f32*, s32*, s32, f32, f32, s32, s32, s32);
+extern s32 D_8080A150_chdiggerboss;
+void _sucoaster_entrypoint_4(Actor*);
+s32 _subaddiefind_entrypoint_9(s32);
 void func_80803338_chdiggerboss(OptionState*);
 void func_80803610_chdiggerboss(s32);
 
@@ -3794,7 +3798,73 @@ void func_80807B4C_chdiggerboss(Actor* arg0)
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80807B54_chdiggerboss.s")
+#else
+// NONMATCHING: sp40 spill slot 0x3C vs 0x40, temp register numbering, jtbl/rodata labels
+void func_80807B54_chdiggerboss(Actor* arg0) {
+	DiggerBossAdditionalMem0* mem;
+	s32 sp60;
+	Actor* sp5C;
+	f32 sp58;
+	f32* sp40;
+	s32 sp50;
+	Actor* temp;
+	u8 temp_v1;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	switch (mem->unkA4) {
+		case 0:
+			if (mem->unkA5 != 0) {
+				if (_subaddiefind_entrypoint_9(0x131) < mem->unkA6) {
+					mem->unkA4 = 1;
+					func_80108B04(arg0, 4U);
+				}
+			}
+			break;
+		case 1:
+			break;
+		case 2:
+			sp60 = timer_reachedZero(&mem->unkC4);
+			sp5C = func_80106790((Unk80132ED0*)mem->unkC8);
+			sp58 = ml_map_f(mem->unkC4, 0.0f, 1.0f, 1.0f, 0.0f);
+			sp40 = sp5C->position;
+			func_800EFE50(sp40, (f32*)((u8*)mem + 0xB4), (f32*)((u8*)mem + 0xA8), sp58);
+			sp5C->position[1] += func_8001395C(sp58 * 3.1415927f) * 500.0f;
+			func_800F4F34(character_getActiveIndex(), sp40, sp5C->scale * 90.0f, sp5C->scale * 100.0f);
+			if (sp60 != 0) {
+				func_800B4470(sp40, 0, &D_8080A150_chdiggerboss, 1, 0.8f, 0.0f, 0x64, 0x96, 0);
+				func_800C4104(0x419, 1.0f, 0x6D60, sp40, 1200.0f, 8000.0f);
+				*((u8*)sp5C + 0x65) |= 0x10;
+				mem->unkA4 = 3;
+			}
+			break;
+		case 3:
+			temp = func_80106790((Unk80132ED0*)mem->unkC8);
+			_sucoaster_entrypoint_4(temp);
+			if (mem->unkA5 != 0) {
+				mem->unkA4 = 0;
+			} else {
+				mem->unkA4 = 4;
+			}
+			mem->unkC8 = 0;
+			break;
+		case 4:
+			temp_v1 = mem->unkA7;
+			if (temp_v1 != 0) {
+				mem->unkA7 = temp_v1 - 1;
+			} else {
+				temp = _subaddiefind_entrypoint_2(0x131, (s32)&sp50);
+				while (temp != 0) {
+					event_sendToActor(temp, 0x9A, 0);
+					temp = _subaddiefind_entrypoint_3(0x131, &sp50);
+				}
+				mem->unkA4 = 0;
+			}
+			break;
+	}
+}
+#endif
 
 //grunty
 void func_80807DC0_chdiggerboss(Actor* arg0, s32 arg1) {
