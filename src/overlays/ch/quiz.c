@@ -102,7 +102,7 @@ s32 func_80800944_chquiz(Actor *, s32);
 void func_808009D8_chquiz(Actor *, s32);
 void func_80800BD4_chquiz(Actor *, s32);
 s32 func_80800B6C_chquiz(Actor *);
-s32 func_80800C8C_chquiz(u8 *, s32 *);
+s16 func_80800C8C_chquiz(u8 *, s32 *);
 s32 rand_iBounded(s32, s32);
 
 void *actor_getAdditionalMem(Actor *, u32);
