@@ -453,7 +453,22 @@ void func_80802B94_gczoombox(ZoomboxStruct* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802BF4_gczoombox.s")
+void func_800C431C(u8, s32);
+void func_800C3528(u8, s32);
+
+void func_80802BF4_gczoombox(ZoomboxStruct* arg0)
+{
+    s32 i;
+
+    for (i = 0; i < arg0->unk178; i++) {
+        if (((ZoomboxBytes*)arg0)->unk1E6 & 1) {
+            func_800C431C(arg0->unk144[i], 0);
+        }
+        if (((ZoomboxLocalA*)arg0)->unk1E4 & 1) {
+            func_800C3528(arg0->unk144[i], 1);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802C80_gczoombox.s")
 
