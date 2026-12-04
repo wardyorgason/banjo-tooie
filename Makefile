@@ -127,6 +127,12 @@ $(PRELIM_ELF): $(ALL_OBJS) $(PRELIM_LD_SCRIPT) $(OVERLAY_SYSCALLS_OBJ) $(ULTRALI
 $(ELF): $(ALL_OBJS) $(LD_SCRIPT) $(OVERLAY_SYSCALLS_OBJ) $(OVERLAY_TABLE_OBJ) $(OVERLAY_HEADER_OBJS) $(ULTRALIB_CORE) $(ULTRALIB_BOOT)
 	$(LD) -T $(LD_SCRIPT) -Map $(@:.elf=.map) $(LDFLAGS) $(ULTRALIB_CORE) $(ULTRALIB_BOOT) -o $@
 
+# A NONMATCHING build compiles C objects differently depending on the exclude list, so
+# they must be rebuilt when it changes (the matching build does not read it).
+ifeq ($(NONMATCHING),1)
+$(C_OBJS): $(NM_EXCLUDE_FILE)
+endif
+
 $(ASM_PROC_C_OBJS): $(BUILD_ROOT)/%.c.o: %.c | $(C_BUILD_DIRS)
 	$(ASM_PROC) $(OPT_LEVEL) $< > $(BUILD_ROOT)/$<
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $(BUILD_ROOT)/$< -o $@
