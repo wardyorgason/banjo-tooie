@@ -180,7 +180,63 @@ s32 func_808003D8_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+s32 func_801022E4(Actor *);
+s32 func_801015D0(Actor *);
+void func_800DF744(s32, s32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_800DF6BC(s32, s32);
+void _subaddiepalette_entrypoint_3(Actor *, void *, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 pad16;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ u8 pad1A[2];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+} UnkAddMemNiceCave;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800624_chnicecavemen.s")
+#else
+// NONMATCHING: locals p/b/a/v kept in stack slots by the original instead of registers, branch shape of the 0x2D5/0x2D6 test (semantically equal)
+void func_80800624_chnicecavemen(Actor *arg0, s32 arg1) {
+    s32 a;
+    s32 v;
+    UnkAddMemNiceCave *p;
+    s32 b;
+    s32 c;
+
+    p = (UnkAddMemNiceCave *)actor_getAdditionalMem(arg0, 0);
+    func_801022E4(arg0);
+    b = func_801015D0(arg0);
+    if (arg0->unk6C_9 == 0x42C) {
+        a = 1;
+    } else {
+        a = 0;
+    }
+    if (b == 0x2D5 || b == 0x2D6) {
+        v = 1;
+    } else {
+        v = 0;
+    }
+    func_800DF744(3, a);
+    func_800DF744(4, a);
+    func_800DF744(5, v);
+    func_800DF744(7, ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) - 0x31);
+    func_800DF744(8, ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) - 0x31);
+    if (p->unk18 == 1) {
+        c = (s32)func_800F12D4(p->unk1C, 0.0f, p->unk20, 0.0f, 255.0f);
+    } else if (p->unk14 == 0x7E7) {
+        c = 0;
+    } else {
+        c = 0xFF;
+    }
+    func_800DF6BC(c, 0xFF);
+    _subaddiepalette_entrypoint_3(arg0, (u8 *)p + 0x14, arg1);
+}
+#endif
 
 void func_8080077C_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
     void *mem;
