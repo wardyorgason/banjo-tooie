@@ -15,6 +15,7 @@
 #include "core2/1EE27C0.h"
 #include "su/baddieDll.h"
 #include "su/baddierouteDll.h"
+#include "ch/doormake.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x50];
@@ -33,7 +34,7 @@ extern s32 _gccubesearch_entrypoint_12(f32*, s32);
 void func_80800050_chfactorybattery(Actor*, s32);
 void func_80800760_chfactorybattery(Actor*);
 s32 func_808001F8_chfactorybattery(Actor*);
-void func_8080150C_chfactorybattery(Actor*, s32);
+void func_8080150C_chfactorybattery(Actor*);
 void func_8080130C_chfactorybattery(Actor*, s32);
 void func_80102FDC(Actor*, f32);
 void func_800C8CB8(s32, f32[3]);
@@ -44,6 +45,8 @@ s32 func_8080000C_chfactorybattery(Actor*);
 void func_808006E4_chfactorybattery(Actor*);
 s32 func_80800558_chfactorybattery(Actor*);
 void func_8010A3E8(Actor*, f32);
+void _chdoormake_entrypoint_1(Actor*, f32, s32, s32);
+void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
 extern s32 _chfactorybattery_entrypoint_0;
 extern Vec3f D_80801B3C_chfactorybattery;
 extern Vec3f D_80801B48_chfactorybattery;
@@ -303,7 +306,45 @@ ActorData* chfactorybattery_entrypoint_1()
 {
     return &D_80801BA8_chfactorybattery;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080150C_chfactorybattery.s")
+#else
+// NONMATCHING: f32 local sits at sp+0x2C not sp+0x28 (same 0x30 frame) plus register numbers in the trailing flag block; same calls/constants/order
+void func_8080150C_chfactorybattery(Actor* arg0)
+{
+    f32 f;
+
+    switch (map_getCurrent()) {
+    case 0x101:
+        func_80103140(arg0, 0x87F, 0);
+        _chdoormake_entrypoint_1(arg0, -90.0f, 0x4C, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 6, 0x10);
+        break;
+    case 0x106:
+        f = func_80103EF4(arg0);
+        _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, f * 0.75f, 0x44, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 3, 0x10);
+        break;
+    case 0x109:
+        f = func_80103EF4(arg0);
+        _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, f * 0.75f, 0x44, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 1, 0x10);
+        break;
+    case 0x10B:
+        f = func_80103EF4(arg0);
+        _chdoormake_entrypoint_3(arg0, 0.0f, 90.0f, f * 0.75f, 0x44, func_80800480_chfactorybattery());
+        _chdoormake_entrypoint_9(arg0, 0, 1, 0x10);
+        break;
+    }
+    _chdoormake_entrypoint_8(arg0, 4);
+    _chdoormake_entrypoint_5(arg0, 3.0f);
+    _chdoormake_entrypoint_6(arg0, 1.0f);
+    if (flag_getValue(func_80800480_chfactorybattery())) {
+        *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+        arg0->unk74_29 = arg0->unk74_30;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80801728_chfactorybattery.s")
