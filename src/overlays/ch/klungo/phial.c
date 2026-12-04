@@ -40,7 +40,7 @@ void func_800E2588(u32);
 void func_800E2594(u32, void*);
 void func_800E24D8(s32);
 void func_800E2530(f32);
-void func_800E2720(void*, u8, s32, void*, f32*, s32);
+void func_800E2720(s32, s32, s32, void*, f32*, s32);
 void func_800E2A14(s32);
 void _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
 s32 _chlightfader_entrypoint_1(s32, f32, s32);
@@ -330,7 +330,40 @@ s32 func_80800980_chklungophial(Actor *arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808009BC_chklungophial.s")
+#else
+// NONMATCHING: register numbers only (t6/t7 vs t7/t8, v0 vs v1), li t1 scheduling
+void func_808009BC_chklungophial(Actor *arg0, s32 arg1)
+{
+    KlungoPhialMem *mem;
+    KlungoPhialEntry *e;
+    void *model;
+    s32 i;
+    f32 sc[3];
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    e = mem->entries;
+    *(u8 *)((u8 *)arg0 + 0x7E) |= 0x10;
+    if (mem->unk0 == 0) {
+        return;
+    }
+    model = asset_load(0x9CF);
+    func_800E2588(1);
+    func_800E2594(arg1, model);
+    func_800E24D8(1);
+    for (i = 0; i < mem->unk0; i++, e++) {
+        if (e->unk14 == 0.0f) {
+            v = e->unk18;
+            ml_vec3f_assign_value(sc, v, v, v);
+            func_800E2530(e->unk20);
+            func_800E2720(arg1, (s32)e->unk10, 0, e, sc, 0xFF);
+        }
+    }
+    func_800E2A14(arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800AEC_chklungophial.s")
