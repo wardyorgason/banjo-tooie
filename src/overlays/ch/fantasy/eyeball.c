@@ -261,7 +261,47 @@ ActorData* chfantasyeyeball_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_8080182C_chfantasyeyeball.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801A50_chfantasyeyeball.s")
+#else
+// NONMATCHING: frame size (64 vs 56), one stack slot (48 vs 40/44) and arg2 not spilled; same calls and constants
+s32 func_80801A50_chfantasyeyeball(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp2C[3];
+    Actor* actor;
+
+    switch (arg1) {
+    case 0x3E:
+        character_getCoords(character_getActiveIndex(), sp2C);
+        func_80801BC4_chfantasyeyeball(arg0, sp2C);
+        return 1;
+    case 0x3F:
+        if (((ActorData*)arg2)->unk18 & 1) {
+            func_80801BC4_chfantasyeyeball(arg0, func_80106790((Unk80132ED0*)arg2)->position);
+        } else {
+            func_80801BC4_chfantasyeyeball(arg0, NULL);
+        }
+        return 1;
+    case 0xF:
+        actor = func_80106790((Unk80132ED0*)func_80101080());
+        _chskeletonexplode_entrypoint_3(actor, 3, 2);
+        _chskeletonexplode_entrypoint_4(actor, 6);
+        func_800FFA88(arg0->unk0);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF744(3, 1);
+        return 1;
+    case 0x95:
+        arg0->unk54 = rand_fBounded(180.0f, 360.0f);
+        arg0->unk50 = rand_fBounded(180.0f, 360.0f);
+        ml_vec3f_copy((f32*)((u8*)arg0 + 0x18), arg0->position);
+        *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80801BC4_chfantasyeyeball(Actor* arg0, f32* arg1)
 {
