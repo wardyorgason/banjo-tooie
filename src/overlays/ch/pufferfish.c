@@ -26,6 +26,12 @@ void _subaddieaudioloop_entrypoint_2(Actor*);
 s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
 f32 ml_mapNormal_f(f32, f32, f32);
 f32 rand_f(void);
+f32 rand_fBounded(f32, f32);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 _fxairbub_entrypoint_1(f32[3], f32, f32, f32);
+void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
+void func_800BA22C(s32, s32);
 
 extern s32 D_80801298_chpufferfish;
 
@@ -165,7 +171,31 @@ void func_80800518_chpufferfish(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_8080086C_chpufferfish.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_8080093C_chpufferfish.s")
+#else
+// NONMATCHING: load scheduling and one commutative add operand order only
+void func_8080093C_chpufferfish(Actor* arg0, s32 arg1)
+{
+    f32 v[3];
+    s32 handle;
+    f32 f;
+    f32 y;
+    f32 x;
+
+    if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, v) == 0)
+    {
+        return;
+    }
+    x = rand_fBounded(-20.0f, 20.0f);
+    y = rand_fBounded(-20.0f, 20.0f);
+    ml_vec3f_assign_value(v, x + v[0], y + v[1], rand_fBounded(-20.0f, 20.0f) + v[2]);
+    handle = _fxairbub_entrypoint_1(v, 1.0f, v[1] + 1000.0f, arg0->scale);
+    f = *(f32 *)&arg0->actorData[3];
+    func_800BA994(handle, (s16)arg0->rotation[0], (s16)(arg0->rotation[1] - 35.0f), (s16)(f * 1.5f), (s16)arg0->rotation[0], (s16)(arg0->rotation[1] + 35.0f), (s16)(f * 2.0f));
+    func_800BA22C(handle, arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800AB0_chpufferfish.s")
 
