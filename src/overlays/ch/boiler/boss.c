@@ -2,6 +2,10 @@
 
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
 extern s32 func_800CB854(s32);
+extern s32 func_801039E4(Unk80132ED0*);
+extern s32 func_80103CB8(Actor*, s32);
+extern f32 ml_max_f(f32, f32);
+extern void _dbmorph_entrypoint_3(s32, s32, s32, s32, f32*);
 extern void func_80802594_chboilerboss(Actor*);
 extern void func_80801EB4_chboilerboss(Actor*);
 extern void func_800187B4(s32, f32, f32, f32);
@@ -413,7 +417,62 @@ void func_80800F34_chboilerboss(Actor* arg0, s32 arg1) {
     func_808024DC_chboilerboss(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808010F4_chboilerboss.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40 and local spill slots sp28/sp2C swapped; R_ labels vs .rodata
+void func_808010F4_chboilerboss(Actor* arg0) {
+    f32* mem;
+    s32 sp38;
+    s32 sp28;
+    s32 sp2C;
+    f32 f0;
+
+    if ((arg0->unk0->unk28_11 != 0) && (arg0->unk64_16 != 0)) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        sp38 = func_801039E4(arg0->unk0);
+        f0 = func_80101F24(arg0);
+        switch (arg0->unk70_10) {
+            case 2:
+                if (f0 < 0.15f) {
+                    mem[0x4C / 4] = 6.6666665f * f0;
+                } else {
+                    mem[0x4C / 4] = 1.0f;
+                }
+                mem[0x50 / 4] = mem[0x4C / 4];
+                break;
+            case 6:
+                if (f0 < 0.5f) {
+                    mem[0x4C / 4] = f0 + f0;
+                } else {
+                    f0 = 1.0f - f0;
+                    mem[0x4C / 4] = f0 + f0;
+                }
+                mem[0x50 / 4] = mem[0x4C / 4];
+                break;
+            case 7:
+            case 8:
+            case 9:
+                if (f0 < 0.15f) {
+                    mem[0x4C / 4] = 6.6666665f * f0;
+                } else {
+                    mem[0x4C / 4] = 1.0f;
+                }
+                mem[0x50 / 4] = mem[0x4C / 4];
+                break;
+            case 3:
+            case 4:
+            case 5:
+            default:
+                mem[0x50 / 4] = mem[0x4C / 4] = ml_max_f(mem[0x4C / 4] - 0.2f, 0.0f);
+                break;
+        }
+        sp28 = func_800B2768(sp38);
+        sp2C = func_80103CB8(arg0, sp38);
+        _dbmorph_entrypoint_3(sp28, sp2C, func_800B2840(sp38), 1, &mem[0x4C / 4]);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808012C8_chboilerboss.s")
