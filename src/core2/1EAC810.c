@@ -37,7 +37,96 @@ s32 func_800D2F44(s32 *arg0, s32 *arg1, s32 arg2, f32 *arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D3104.s")
+#else
+// NONMATCHING: frame 0xC8 vs 0xC0, saved-register assignment and instruction scheduling differ
+extern void func_800EB800(void);
+extern f32 func_800E42C0(void);
+extern void func_800E3980(f32 *);
+extern void func_800E3958(f32 *);
+extern void func_800BD64C(s32 *, f32 *);
+extern void ml_getdiff_vec3i(s32 *, s32 *, s32 *);
+extern void ml_vec3i_clear(s32 *);
+extern void ml_vec3i_assign_value(s32 *, s32, s32, s32);
+extern s32 func_800BCC58(void);
+extern f32 mlAbsF(f32);
+extern s32 ml_max_i(s32, s32);
+extern void func_800EB5E0(void *, void *);
+extern s32 func_800E9DCC(void *);
+extern s32 func_800D2F44(s32 *, s32 *, s32, f32 *);
+
+void func_800D3104(void *arg0, s32 *arg1) {
+    f32 spB4[3];
+    f32 spA8[3];
+    s32 sp98[3];
+    s32 sp8C[3];
+    s32 sp80[3];
+    s32 sp58[3];
+    f32 max;
+    f32 t;
+    s32 idx;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 v;
+    u8 *p;
+
+    func_800EB800();
+    func_800E3980(spB4);
+    func_800E3958(spA8);
+    func_800BD64C(sp98, spB4);
+    ml_getdiff_vec3i(sp98, sp98, &arg1[1]);
+    ml_vec3i_clear(sp8C);
+    ml_vec3i_assign_value(sp80, arg1[10] - 1, arg1[11] - 1, arg1[12] - 1);
+    if (func_800BCC58() == 0) {
+        idx = 0;
+        max = mlAbsF(spA8[0]);
+        t = mlAbsF(spA8[1]);
+        if (max < t) {
+            max = t;
+            idx = 1;
+        }
+        t = mlAbsF(spA8[2]);
+        if (max < t) {
+            idx = 2;
+        }
+        if (spA8[idx] < 0.0f) {
+            sp80[idx] = sp98[idx];
+        } else if (idx == 1) {
+            sp8C[idx] = ml_max_i(0, sp98[idx] - 1);
+        } else {
+            sp8C[idx] = sp98[idx];
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (func_800E42C0() * 4.0f < (f32)(sp98[i] - sp8C[i])) {
+            sp8C[i] = (s32)((f32)sp98[i] - func_800E42C0() * 4.0f);
+        }
+        if (func_800E42C0() * 4.0f < (f32)(sp80[i] - sp98[i])) {
+            sp80[i] = (s32)(func_800E42C0() * 4.0f + (f32)sp98[i]);
+        }
+    }
+    func_800EB5E0(&arg1[13], arg0);
+    v = func_800BDC5C();
+    for (x = sp8C[0]; x <= sp80[0]; x++) {
+        for (y = sp8C[1]; y <= sp80[1]; y++) {
+            for (z = sp8C[2]; z <= sp80[2]; z++) {
+                sp58[0] = arg1[1] + x;
+                sp58[1] = arg1[2] + y;
+                sp58[2] = arg1[3] + z;
+                p = (u8 *)arg1[0] + (u32)arg1[8] * z * 8 + x * 8 + (u32)y * arg1[7] * 8;
+                if (func_800E9DCC(p) != 0) {
+                    if (func_800D2F44((s32 *)p, sp58, v, spB4) != 0) {
+                        func_800EB5E0(p, arg0);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
 extern u8 D_8011B580[];
 extern s8 D_8012B370[];
