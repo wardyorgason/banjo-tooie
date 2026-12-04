@@ -1,5 +1,8 @@
 #include "common.h"
 #include "ch/doormake.h"
+#include "core2/1EABAC0.h"
+#include "core2/1EB2840.h"
+#include "core2/1EE5DF0.h"
 
 void _chdoormake_entrypoint_9(Actor*, s32, s32, s32);
 void _chdoormake_entrypoint_10(Actor*, s32, s32);
@@ -10,7 +13,34 @@ void func_80800000_chwaspstatue(Actor* arg0)
     func_80800134_chwaspstatue(arg0, flag_getValue(0x35A) ? 6 : 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspstatue/func_8080003C_chwaspstatue.s")
+void func_8080003C_chwaspstatue(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+    case 6:
+        break;
+    case 2:
+        if (timer_reachedValueInc(&arg0->unk58, 2.0f)) {
+            if (flag_getValue(0x6D8)) {
+                func_80800134_chwaspstatue(arg0, 3);
+            }
+        }
+        func_800D2498(0xFF, arg0->unk6C_0, 0);
+        break;
+    case 3:
+        func_800D2498(0xFF, arg0->unk6C_0, 0);
+        break;
+    case 4:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80800134_chwaspstatue(arg0, 1);
+        }
+        break;
+    case 5:
+        func_80800134_chwaspstatue(arg0, 6);
+        break;
+    }
+    func_8010C93C(arg0, arg0->position, 0.75f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspstatue/func_80800134_chwaspstatue.s")
 
