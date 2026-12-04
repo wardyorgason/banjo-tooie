@@ -463,7 +463,57 @@ void func_80801E4C_chjiggygamenew(Actor *arg0, s32 arg1)
     arg0->unk64_20 = arg1;
 }
 
+extern s32 _sujiggy_entrypoint_12(void);
+extern u32 *_gldbstring_entrypoint_0(u32 *, u32);
+extern char *_gldbstring_entrypoint_1(u32 *, s16);
+extern void _gldbstring_entrypoint_2(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801EE8_chjiggygamenew.s")
+#else
+// NONMATCHING: register numbers, branch-likely vs plain branch and delay-slot filling; the folded i*0x1E start offset is a move instead of sll/subu/sll
+typedef struct {
+    u8 pad0[0x21C];
+    u8 rows[3][0x1E];
+} ChJiggyGameNewText;
+
+void func_80801EE8_chjiggygamenew(Actor *arg0)
+{
+    u8 *str;
+    u8 *dst;
+    u8 *p;
+    s32 i;
+    s32 j;
+
+    arg0->actorData[5] = (u32)_sujiggy_entrypoint_12();
+    arg0->actorData[4] = 1;
+    str = (u8 *)_gldbstring_entrypoint_1(_gldbstring_entrypoint_0(NULL, 0x186D), *(s16 *)((u8 *)arg0 + 0x2E));
+    i = 0;
+    if (str[-1] != 0) {
+        do {
+            dst = ((ChJiggyGameNewText *)actor_getAdditionalMem(arg0, 0))->rows[i];
+            j = 0;
+            p = dst + j;
+            while (*str != 0 && *str != 10) {
+                *p = *str;
+                str++;
+                j++;
+                p++;
+            }
+            dst[j + 1] = 0;
+            if (*str == 0) {
+                break;
+            }
+            str++;
+            i++;
+        } while (i != 3);
+    }
+    for (; i < 3; i++) {
+        ((ChJiggyGameNewText *)actor_getAdditionalMem(arg0, 0))->rows[i][0] = 0;
+    }
+    _gldbstring_entrypoint_2(0x186D);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802030_chjiggygamenew.s")
 
