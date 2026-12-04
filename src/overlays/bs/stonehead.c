@@ -359,7 +359,49 @@ s32 bsstonehead_entrypoint_15(s32 arg0)
     return D_80801660_bsstonehead[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_80800B38_bsstonehead.s")
+void func_80800B38_bsstonehead(PlayerState *self, s32 arg1)
+{
+    AnimCtrl *anim_ctrl;
+    f32 sp2C[2];
+
+    switch (arg1) {
+        case 0:
+            baphysics_set_target_horizontal_velocity(self, 0.0f);
+            baphysics_reset_gravity(self);
+            break;
+        case 1:
+            anim_ctrl = baanim_getAnimCtrlPtr(self);
+            _baattach_entrypoint_6(self, 3, 0, 0);
+            anctrl_reset(anim_ctrl);
+            anctrl_setIndex(anim_ctrl, 0x122);
+            anctrl_setDuration(anim_ctrl, 0.8f);
+            anctrl_setSubrange(anim_ctrl, 0.0f, 0.6364f);
+            anctrl_setPlaybackType(anim_ctrl, 1);
+            anctrl_start(anim_ctrl);
+            func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 3, BA_PHYSICS_6_AIRBORN);
+            if (bastick_distance(self) != 0.0f) {
+                yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+            }
+            baphysics_set_target_yaw(self, yaw_getIdeal(self));
+            func_808000CC_bsstonehead(self);
+            sp2C[0] = yaw_getIdeal(self);
+            baphysics_set_horizontal_velocity(self, sp2C[0], baphysics_get_target_horizontal_velocity(self));
+            baphysics_set_vertical_velocity(self, 576.0f);
+            baphysics_set_gravity(self, -1200.0f);
+            func_8009D7A4(self, 1.35f, 1.45f);
+            break;
+        case 2:
+            baanim_setEndAndDuration(self, 0.7576f, 4.0f);
+            break;
+        case 3:
+            baanim_setEndAndDuration(self, 1.0f, 0.8f);
+            break;
+        case 4:
+            func_800A2E18(self);
+            break;
+    }
+    self->unk15C.word = arg1;
+}
 
 void bsstonehead_entrypoint_16(PlayerState* self)
 {
