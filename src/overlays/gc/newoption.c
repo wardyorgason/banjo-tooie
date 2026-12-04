@@ -1,4 +1,12 @@
+/* the header declares _gczoombox_entrypoint_2 with one parameter; gcnewoption_entrypoint_1 passes two */
+#define _gczoombox_entrypoint_2 _gczoombox_entrypoint_2_hdr
 #include "gc/newoption.h"
+#undef _gczoombox_entrypoint_2
+
+s32 _gczoombox_entrypoint_2(s32, s32);
+void _gczoombox_entrypoint_28(s32, s16);
+s32 _gczoombox_entrypoint_29(s32);
+void _gczoombox_entrypoint_38(s32, s32);
 
 void func_8080103C_gcnewoption(OptionState*);
 void func_80802A9C_gcnewoption(OptionState*);
@@ -48,7 +56,49 @@ s32 func_80800070_gcnewoption(OptionState* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_1.s")
+#else
+// NONMATCHING: frame 48 vs 56 (no $f20 spill), the float position is reloaded from 0x80 instead of kept in $f20, float scratch regs differ and one add.s has its operands swapped
+void gcnewoption_entrypoint_1(OptionState* arg0, s32 arg1) {
+	s32 i;
+	s32 idx;
+	s32 sel;
+	u8* p;
+
+	if (arg0->unk0 < 2 || arg0->unk0 >= 0xC) {
+		return;
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		idx = func_80800000_gcnewoption(arg0, i);
+		p = (u8*)arg0 + idx * 4;
+		_gczoombox_entrypoint_2(*(s32*)((u8*)arg0 + 0x3C + i * 4), arg1);
+		if (*(f32*)(p + 0x80) < arg0->unk14) {
+			sel = _gczoombox_entrypoint_29(*(s32*)(p + 0x3C));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), *(s16*)((u8*)arg0 + 0x34));
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(f32*)(p + 0x80) + arg0->unk14 * arg0->unk2 + *(s16*)((u8*)arg0 + 0x256)));
+			_gczoombox_entrypoint_2(*(s32*)(p + 0x3C), arg1);
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(s16*)((u8*)arg0 + 0x256) + *(f32*)(p + 0x80)));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), (s16)sel);
+		}
+		if (arg0->unk14 * arg0->unk2 < *(f32*)(p + 0x80)) {
+			sel = _gczoombox_entrypoint_29(*(s32*)(p + 0x3C));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), *(s16*)((u8*)arg0 + 0x34));
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(f32*)(p + 0x80) - arg0->unk14 * arg0->unk2 + *(s16*)((u8*)arg0 + 0x256)));
+			_gczoombox_entrypoint_2(*(s32*)(p + 0x3C), arg1);
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(s16*)((u8*)arg0 + 0x256) + *(f32*)(p + 0x80)));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), (s16)sel);
+		}
+	}
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		_gczoombox_entrypoint_2(*(s32*)((u8*)arg0 + 0x20), arg1);
+	}
+}
+#endif
 
 int gcnewoption_entrypoint_2(void)
 {
