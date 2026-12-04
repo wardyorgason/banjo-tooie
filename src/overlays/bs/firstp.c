@@ -1893,7 +1893,43 @@ void func_80804B84_bsfirstp(PlayerState* self)
 {
     func_80807C8C_bsfirstp(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804BA4_bsfirstp.s")
+void func_80804BA4_bsfirstp(PlayerState* self)
+{
+    func_80807D48_bsfirstp(self);
+    func_80809D24_bsfirstp(self);
+    if (func_800A3404(self) == 0) {
+        if (baanim_isAt(self, 0.1081f)) {
+            func_800936E8(self, 1);
+        }
+        if (baanim_isAt(self, 0.25f)) {
+            func_8009DE38(self, 0x442E, 1.117f);
+        }
+        if (self->unk15C.word == 0) {
+            if (baanim_isAt(self, 0.4f)) {
+                func_80801A34_bsfirstp(self);
+            }
+        }
+        if (baanim_isAt(self, 0.5f)) {
+            func_8009DB04(self, 0x4639, 1.0f, 0x4E20);
+        }
+        if (baanim_isAt(self, 0.61f)) {
+            func_8009DB04(self, 0x463A, 1.0f, 0x4E20);
+        }
+        if (self->unk15C.word == 1) {
+            if (baanim_isStopped(self)) {
+                func_80804A3C_bsfirstp(self);
+                self->unk15C.word = 2;
+            }
+            func_80801928_bsfirstp(self);
+        }
+    } else {
+        func_80801928_bsfirstp(self);
+        if (func_808008B0_bsfirstp(self) == 0) {
+            bs_setState(self, 0xCA);
+            func_80804A3C_bsfirstp(self);
+        }
+    }
+}
 
 s32 bsfirstp_entrypoint_19(s32 arg0)
 {
