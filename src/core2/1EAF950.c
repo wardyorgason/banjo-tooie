@@ -423,7 +423,60 @@ void func_800D6D68(void)
     } while (i < 32 && count < 8);
 }
 
+extern s32 D_8011B914;
+s32 func_800A9F14(s32);
+s32 func_800A9F30(void);
+void func_800D6378(unkD_8012B800 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")
+#else
+// NONMATCHING: register numbers, a2 spill slot 64 vs 68, branch-likely loop back-edge, .rodata vs D_ labels
+void func_800D6E54(s32 arg0)
+{
+    s32 a2;
+    s32 i;
+    s32 t1;
+    unkD_8012B800 *p;
+
+    if (!(0.85f < (f32)D_8012BE62 * 0.0073529412f)) {
+        if (func_800A9F30() != 0 && arg0 == 1) {
+            return;
+        }
+    }
+    a2 = func_8001211C() - func_800A9F14(arg0);
+    if (arg0 == 1) {
+        i = 8;
+    }
+    else {
+        i = D_8012BE62 - 1;
+    }
+    if (i < 0) {
+        return;
+    }
+    do {
+        p = &D_8012B800[D_8011B914];
+        t1 = p->unk0_1;
+        if (t1 != 0 && ((u32)*(u16 *)((u8 *)p + 0xA) >> 12) == 0) {
+            if ((s32)(*(u32 *)p >> 5) < a2
+                || (arg0 == 3
+                    && (t1 == 1 || t1 == 2 || t1 == 6 || t1 == 7 || t1 == 5 || t1 == 8))) {
+                func_800D6378(p);
+                if (D_8011B914 > 0) {
+                    D_8011B914--;
+                }
+            }
+        }
+        i--;
+        if (D_8011B914 < D_8012BE62 - 1) {
+            D_8011B914++;
+        }
+        else {
+            D_8011B914 = 0;
+        }
+    } while (i >= 0);
+}
+#endif
 
 void func_800D7050(s32 arg0, s32 arg1)
 {
@@ -648,7 +701,122 @@ void func_800D7908(f32 *arg0, f32 *arg1)
     arg0[0x14] = sp1C[0];
 }
 
+typedef struct {
+    u32 unk0;
+    u8 pad4[0x8];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 pad18[0xC];
+    u32 unk24;
+    u32 unk28;
+    u8 pad2C[0x4];
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    u32 unk40;
+    u32 unk44;
+} SplineActorState_1EAF950;
+
+void func_800C810C(void *, f32, f32 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7948.s")
+#else
+// NONMATCHING: register numbers, stack slot offsets, and scheduling of the strided position loops
+void func_800D7948(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    SplineActorState_1EAF950 *p;
+    f32 sp54[3];
+    f32 sp64[3];
+    f32 sp70[3];
+    f32 sp40[3];
+    f32 frac;
+    f32 cur;
+    s32 i;
+    u32 u;
+    s16 *src;
+
+    p = func_80105494(arg0);
+    if (arg1 & 0x300) {
+        func_800C810C(func_800D7520(((s32)p->unk0 << 21) >> 22), p->unkC, sp70, sp64);
+        if (arg1 & 1) {
+            if (arg1 & 0x100) {
+                arg0->unk54 = sp64[1];
+            }
+            if (arg1 & 0x200) {
+                arg0->unk50 = sp64[0];
+            }
+        }
+        else {
+            if (arg1 & 0x100) {
+                if (180.0f <= sp64[1]) {
+                    arg0->unk54 = sp64[1] - 180.0f;
+                }
+                else {
+                    arg0->unk54 = sp64[1] + 180.0f;
+                }
+            }
+            if (arg1 & 0x200) {
+                arg0->unk50 = 360.0f - sp64[0];
+            }
+        }
+    }
+    u = (p->unk24 << 23) >> 29;
+    if (u != 0) {
+        src = (s16 *)(D_8012C014 + (u - 1) * 12);
+        if (*(u32 *)src & 0x40000000) {
+            for (i = 0; i < 3; i++) {
+                sp54[i] = (f32)src[i + 1];
+            }
+        }
+        else {
+            for (i = 0; i < 3; i++) {
+                sp54[i] = (f32)*(s16 *)(*(s32 *)((u8 *)src + 8) + i * 2 + 4);
+            }
+        }
+        func_800D7908((f32 *)arg0, sp54);
+    }
+    else if ((p->unk28 & 0x3F) != 0) {
+        func_800D7908((f32 *)arg0,
+                      (f32 *)((u8 *)func_80106790((Unk80132ED0 *)D_8012BF70[p->unk28 & 0x3F]) + 4));
+    }
+    else if (p->unk24 & 0x2000) {
+        activePlayer_getCoords(sp40);
+        func_800D7908((f32 *)arg0, sp40);
+    }
+    else {
+        cur = (p->unk44 >> 31) ? D_8012C000 : p->unkC;
+        if (p->unk38 <= cur && cur < p->unk3C) {
+            frac = (cur - p->unk38) / (p->unk3C - p->unk38);
+            if (((p->unk44 << 1) >> 30) & 1) {
+                if (arg1 & 0x800) {
+                    arg0->unk54 = ml_normalizeAngle_f(
+                        func_800F1DCC((f32)(p->unk40 >> 23), (f32)((p->unk40 << 9) >> 23)) * frac
+                        + (f32)((p->unk40 << 9) >> 23));
+                }
+                if (arg1 & 0x1000) {
+                    arg0->unk50 = ml_normalizeAngle_f(
+                        func_800F1DCC((f32)((p->unk44 << 3) >> 23), (f32)((p->unk40 << 18) >> 23)) * frac
+                        + (f32)((p->unk40 << 18) >> 23));
+                }
+            }
+            if (((p->unk44 << 1) >> 30) & 2) {
+                p->unk14 = (p->unk34 - p->unk30) * frac + p->unk30;
+            }
+        }
+        else if (p->unk38 != 0.0f || p->unk3C != 0.0f) {
+            p->unk38 = 0.0f;
+            *(u8 *)((u8 *)p + 0x44) &= 0xFF7F;
+            p->unk3C = 0.0f;
+        }
+    }
+    func_800D7900((s32)arg0);
+    arg0->rotation[1] = arg0->unk54;
+    arg0->rotation[0] = arg0->unk50;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7DE8.s")
@@ -667,7 +835,83 @@ s32 func_800D7DE8(Actor *arg0)
 }
 #endif
 
+extern s32 D_8011B920;
+s32 _glsplinenode_entrypoint_1(void *, Actor *, void *, void *);
+
+typedef struct {
+    u8 pad0[0xC];
+    f32 unkC;
+    u8 pad10[0x28];
+    f32 unk38;
+    f32 unk3C;
+} SplineNodeState_1EAF950;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7E38.s")
+#else
+// NONMATCHING: frame size 104 vs 120, stack slots, registers, .rodata vs D_80125CEC label
+s32 func_800D7E38(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    SplineNodeState_1EAF950 *state;
+    u8 *tbl;
+    u8 *base;
+    u8 *p;
+    u8 *end;
+    s32 count;
+    s32 start;
+    s32 stop;
+    s32 stride;
+    s32 ret;
+    f32 saved;
+    f32 cur;
+
+    tbl = func_8001B798(D_8012BFF6);
+    ret = 0;
+    state = func_80105494(arg0);
+    base = func_8001B798(*(s16 *)(tbl + arg1 * 2));
+    count = *(s32 *)base;
+    if (count == 0) {
+        return 0;
+    }
+    if (arg2 == -0x270F) {
+        start = count - 1;
+    }
+    else {
+        start = arg2;
+    }
+    stride = arg5 * 0x14;
+    p = base + start * 0x14 + 4;
+    if (arg3 == -0x270F) {
+        stop = count + arg4;
+    }
+    else {
+        stop = arg3;
+    }
+    end = base + stop * 0x14 + 4;
+    if (p != end) {
+        do {
+            if (((stride >= 0x14) && !(*(u32 *)(p + 0x10) & 1))
+                || ((stride < 0) && ((*(u32 *)(p + 0x10) & 1) == 1))) {
+                if (D_8011B920 == 1) {
+                    saved = state->unkC;
+                }
+                ret = _glsplinenode_entrypoint_1(&D_8012BE70, arg0, p, base);
+                cur = state->unk38;
+                if ((cur != 0.0f || state->unk3C != 0.0f)
+                    && (!(cur <= state->unkC) || !(state->unkC < state->unk3C))) {
+                    state->unk38 = 0.0f;
+                    state->unk3C = 0.0f;
+                }
+            }
+            p += stride;
+        } while (p != end && ret != 1);
+    }
+    if (D_8011B920 == 1 && ret == 1) {
+        state->unkC = 0.00001f + saved;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8070.s")
 
