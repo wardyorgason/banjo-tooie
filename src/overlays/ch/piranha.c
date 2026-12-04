@@ -454,7 +454,69 @@ s32 func_808016D0_chpiranha(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080182C_chpiranha.s")
+#else
+// NONMATCHING: frame 96 vs 88 and stack slot offsets of the spilled locals, temp registers, tail scheduling
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[2];
+    f32 unk4[3];
+    f32 unk10;
+    f32 unk14;
+    s32 unk18;
+} PiranhaMem2b;
+
+s32 func_8080182C_chpiranha(Actor *arg0, s32 arg1, s32 arg2)
+{
+    PiranhaMem2b *mem;
+    Actor *found;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    s32 r1;
+    s32 r2;
+
+    if (arg1 == 0x95) {
+        func_8080106C_chpiranha(arg0);
+        mem = actor_getAdditionalMem(arg0, 0);
+        found = (Actor *)func_808016D0_chpiranha(arg0);
+        mem->unk10 = arg0->position[1];
+        ml_vec3f_copy(mem->unk4, (arg0->unk3C != NULL) ? found->position : arg0->position);
+        if (arg0->unk0->unk24_22 == 0x2C1) {
+            mem->unk4[1] += 250.0f;
+        } else {
+            mem->unk4[1] += 100.0f;
+        }
+        ml_vec3f_copy(arg0->position, mem->unk4);
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), arg0->position);
+        ml_vec3f_copy(sp4C, arg0->position);
+        ml_vec3f_copy(sp40, arg0->position);
+        sp4C[1] += 50.0f;
+        sp40[1] -= 500.0f;
+        if (func_800BEF00(sp4C, sp40, sp34, arg0->unk14) != 0) {
+            mem->unk10 = sp40[1];
+        }
+        mem->unk18 = (arg0->unk3C != NULL) ? ((u32)*(u16 *)((u8 *)arg0->unk3C + 0x12) >> 1) : 0;
+        mem->unk1 = 1;
+        if (arg0->unk3C != NULL) {
+            flag_setValue(0x34, 1);
+        }
+        if (arg0->unk0->unk24_22 == 0x2C1) {
+            func_80800218_chpiranha(arg0, arg0->unk3C ? 1 : 2);
+        } else {
+            func_80800218_chpiranha(arg0, arg0->unk3C ? 7 : 2);
+        }
+        arg0->unk58 = 0.0f;
+        r1 = func_800DB9B0();
+        r2 = flag_getValue(0x650);
+        ((u8 *)arg0)[0x65] = (((u8 *)arg0)[0x65] & ~0x10) | (((r2 | r1) << 4) & 0x10);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80801B60_chpiranha;
 ActorData* chpiranha_entrypoint_0()
