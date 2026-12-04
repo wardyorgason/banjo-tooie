@@ -145,7 +145,129 @@ void func_80800950_chfantasyeyeball(Actor* arg0, s32 arg1)
     func_80102424(arg0, arg1);
 }
 
+extern s32 collectable_isSpawned(s32, s32);
+extern void func_800FC6B0(s32);
+extern void func_80101074(void*);
+extern Unk80132ED0* func_800D10D4(s32, s32, f32*, s32, s32);
+extern void actor_disableCollision(Actor*);
+extern Actor* func_80108528(s32, f32*, s32, Actor**);
+extern f32 ml_vec3f_distance(f32*, f32*);
+extern void func_8010D12C(s32, f32*, f32, s32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void func_800F18FC(f32*, f32*, f32*);
+extern void func_800EEBF0(f32*, f32*, f32);
+extern void _subaddielink_entrypoint_1(void*, s32);
+extern s32 _subaddielink_entrypoint_3(void*);
+extern void func_80108B04(Actor*, s32);
+extern s32 D_80801E98_chfantasyeyeball;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800B68_chfantasyeyeball.s")
+#else
+// NONMATCHING: frame size (96 vs 88) and stack slot offsets, andi 0xDF vs 0xFFDF; same operations
+s32 func_80800B68_chfantasyeyeball(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* child0;
+    Actor* child;
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp2C[4];
+    Actor* sp28;
+    f32 d;
+
+    switch (arg1) {
+    case 0x3F:
+        switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 1:
+        case 2:
+        case 4:
+        case 6:
+            func_80800950_chfantasyeyeball(arg0, 7);
+            break;
+        case 3:
+        case 5:
+            func_80800950_chfantasyeyeball(arg0, 10);
+            break;
+        }
+        if (collectable_isCollected(0x4C, 1) == 0) {
+            func_800FC6B0(0xE);
+        }
+        return 1;
+    case 0x40:
+        if (*(f32*)((u8*)arg0 + 0x30) <= 0.0f) {
+            if (arg0->unk7A_2 == 0) {
+                func_800C4140(0x3FEFA49D, arg0->position, 0x4B000FA);
+            }
+        }
+        *(f32*)((u8*)arg0 + 0x30) = 2.0f;
+        return 1;
+    case 0x38:
+        func_80101074(&D_80801E98_chfantasyeyeball);
+        return 7;
+    case 0x3D:
+        switch (arg2) {
+        case 0:
+            if (collectable_isCollected(0x4C, 1) == 0) {
+                if (collectable_isSpawned(0x4C, 1) == 0) {
+                    child0 = (Actor*)func_80106790(func_800D10D4(0x4C, 1, arg0->position, 3, 0));
+                    _subaddielink_entrypoint_1(actor_getAdditionalMem(arg0, 0), *(s32*)child0);
+                    *(u8*)((u8*)child0 + 0x77) &= 0xDF;
+                    actor_disableCollision(child0);
+                }
+            }
+            return 1;
+        case 1:
+            func_80801740_chfantasyeyeball(arg0, sp3C);
+            child = func_80108528(0x483, sp3C, 0, &arg0);
+            character_getCoords(character_getActiveIndex(), sp3C);
+            sp3C[1] += 40.0f;
+            child->unk58 = ml_vec3f_distance(child->position, sp3C) / 1200.0f;
+            func_8010D12C(character_getActiveIndex(), sp3C, child->unk58, 0);
+            d = ml_vec3f_distance(child->position, sp3C);
+            child->unk58 = d / 1200.0f;
+            *(f32*)((u8*)child + 0x34) = ml_map_f(d, 500.0f, 5000.0f, 100.0f, 600.0f);
+            func_800F18FC(child->position, sp3C, sp48);
+            func_800EEBF0((f32*)((u8*)child + 0x28), sp48, 1200.0f);
+            return 1;
+        case 2:
+            func_80801740_chfantasyeyeball(arg0, sp2C);
+            child = func_80108528(0x483, sp2C, 0, &arg0);
+            child->scale = 3.0f;
+            _chskeletonexplode_entrypoint_7(child, child->position);
+            return 1;
+        default:
+            return 0;
+        }
+    case 0xF:
+        sp28 = func_80106790((Unk80132ED0*)func_80101080());
+        _chskeletonexplode_entrypoint_3(sp28, 3, 2);
+        _chskeletonexplode_entrypoint_4(sp28, 6);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF744(3, 1);
+        return 1;
+    case 0x2E:
+        switch (((s16*)&arg2)[0]) {
+        case 0x141A:
+        case 0x141B:
+        case 0x141C:
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+            break;
+        }
+        return 1;
+    case 0x95:
+        if (_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 0)) == 0) {
+            if (collectable_isCollected(0x4C, 1) == 0) {
+                if (arg0->unk64_20) {
+                    func_80108B04(arg0, 0);
+                }
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800F78_chfantasyeyeball.s")
