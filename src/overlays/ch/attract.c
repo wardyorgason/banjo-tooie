@@ -31,7 +31,50 @@ ActorData* chattract_entrypoint_0()
 void func_8080000C_chattract(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/attract/func_80800014_chattract.s")
+#else
+// NONMATCHING: temp register numbers only (t-reg allocation shifted by one in the unk79_4 arm)
+void func_80800014_chattract(Actor* arg0)
+{
+    ChAttractEntry* e;
+
+    if (arg0->unk54 != 0.0f) {
+        arg0->rotation[1] = arg0->unk54 * time_getDelta() + arg0->rotation[1];
+    }
+    if (arg0->unk79_4) {
+        if ((*(u16*)((u8*)arg0 + 0x78) & 3) == 0 && timer_reachedZero(&arg0->unk58)) {
+            if (D_8080046A_chattract[((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7) * 0x1C] != 0) {
+                _subaddiefade_entrypoint_2(arg0);
+            } else {
+                _subaddiefade_entrypoint_1(arg0, 0xFF);
+            }
+            arg0->unk58 = D_8080046C_chattract[((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7) * 7];
+            arg0->unk79_4 = 0;
+            func_80102424(arg0, ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10);
+        }
+    } else {
+        if ((*(u16*)((u8*)arg0 + 0x78) & 3) == 0 && timer_reachedZero(&arg0->unk58)) {
+            e = &D_80800468_chattract[((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7)];
+            if (e->unk8 != 0.0f) {
+                if (e->unk3 != 0) {
+                    _subaddiefade_entrypoint_5(arg0);
+                } else {
+                    _subaddiefade_entrypoint_1(arg0, 0);
+                }
+                arg0->unk58 = D_80800470_chattract[((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7) * 7];
+                arg0->unk79_4 = 1;
+            } else {
+                if (e->unk3 != 0) {
+                    _subaddiefade_entrypoint_3(arg0);
+                } else {
+                    actor_mark_delete(arg0);
+                }
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/attract/func_80800204_chattract.s")
