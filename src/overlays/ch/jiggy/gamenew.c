@@ -666,7 +666,137 @@ void func_80801EE8_chjiggygamenew(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802030_chjiggygamenew.s")
+#else
+// NONMATCHING: the dead `if (now < prev)` compare with identical arms is folded away, a0 move scheduling, .rodata vs R_ float labels
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero_dupe(f32 *);
+extern void func_80801CE8_chjiggygamenew(Actor *);
+extern void func_80800834_chjiggygamenew(Actor *);
+extern void func_80800AF8_chjiggygamenew(Actor *);
+extern void func_808004E0_chjiggygamenew(Unk80132ED0 *);
+extern s32 func_80801C20_chjiggygamenew(Unk80132ED0 *);
+extern void func_80800CC0_chjiggygamenew(Actor *);
+extern s32 _sujiggy_entrypoint_18(void);
+extern void _sujiggy_entrypoint_10(void);
+extern void _sujiggy_entrypoint_11(s32);
+extern void func_800FCD14(s32, s32);
+extern void func_800CE980(s32, f32, s32);
+
+void func_80802030_chjiggygamenew(Actor *arg0)
+{
+    f32 dt;
+    s32 d;
+    u32 now;
+    s32 prev;
+
+    dt = time_getDelta();
+    if (*(s16 *)((u8 *)arg0 + 0x90) != 0) {
+        func_80801CE8_chjiggygamenew(arg0);
+    }
+    *(f32 *)((u8 *)arg0 + 0x58) = *(f32 *)((u8 *)arg0 + 0x58) + dt;
+    switch (*(s32 *)((u8 *)arg0 + 0x28)) {
+    case 1:
+        if (0.1f < *(f32 *)((u8 *)arg0 + 0x58)) {
+            func_800FC6B0(0x31);
+            if (func_800FCCD4(0x2E) != 0) {
+                func_800FCAE0(0x2E, 0, 0x1D3);
+                func_800FCA90(0x2E);
+            }
+            *(s32 *)((u8 *)arg0 + 0x28) = 2;
+            *(f32 *)((u8 *)arg0 + 0x18) = 2.0f;
+            func_80800834_chjiggygamenew(arg0);
+        }
+        break;
+    case 2:
+        if (timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x18)) != 0) {
+            func_80800AF8_chjiggygamenew(arg0);
+            func_800FC74C(0x31);
+            func_800FC6B0(0x83);
+            func_800FCA90(0x83);
+            if (_sujiggy_entrypoint_21() != 0) {
+                if (flag_getValue(0xD49) == 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x155F, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else if (_sujiggy_entrypoint_24() != 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1560, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else {
+                    func_80801E4C_chjiggygamenew(arg0, 0);
+                }
+            } else {
+                if (flag_getValue(0xD49) == 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x14F9, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else if (_sujiggy_entrypoint_18() != 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1554, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else {
+                    func_80801E4C_chjiggygamenew(arg0, 0);
+                }
+            }
+        }
+        break;
+    case 4:
+        func_800C082C(0);
+        _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1555, 0x4C6, 0, 0x97);
+        func_800C082C(1);
+        *(s32 *)((u8 *)arg0 + 0x28) = 3;
+        break;
+    case 5:
+        if (func_80801C20_chjiggygamenew((Unk80132ED0 *)arg0) != 0) {
+            func_808004E0_chjiggygamenew(*(Unk80132ED0 **)arg0);
+            func_80102424(func_80106790(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C)), 7);
+        } else if ((*(u32 *)((u8 *)arg0 + 0x64) & 0x100000) == 0) {
+            now = osGetCount();
+            prev = *(s32 *)((u8 *)arg0 + 0x1C);
+            if ((s32)now < prev) {
+                d = now - prev;
+            } else {
+                d = now - prev;
+            }
+            *(f32 *)((u8 *)arg0 + 0x18) = *(f32 *)((u8 *)arg0 + 0x18) - (f32)d * 0.0213333331f / 1000000.0f;
+            *(u32 *)((u8 *)arg0 + 0x1C) = osGetCount();
+            if (2.0f < *(f32 *)((u8 *)arg0 + 0x58)) {
+                func_800FCD14(0x83, (s32)(131538.0f * *(f32 *)((u8 *)arg0 + 0x18) / *(f32 *)((u8 *)arg0 + 0x30) + 330000.0f));
+            }
+            if (*(f32 *)((u8 *)arg0 + 0x18) < -0.1f) {
+                func_808006E0_chjiggygamenew(*(Unk80132ED0 **)arg0, 0xD4B, 0x14FB);
+            } else {
+                func_800CE980(4, *(f32 *)((u8 *)arg0 + 0x18), 0);
+            }
+        }
+        break;
+    case 7:
+    case 8:
+        if (func_80801C20_chjiggygamenew((Unk80132ED0 *)arg0) != 0) {
+            if (func_800C0638() == 0) {
+                if (*(s32 *)((u8 *)arg0 + 0x28) == 7) {
+                    _sujiggy_entrypoint_11(*(s32 *)((u8 *)arg0 + 0x2C));
+                } else {
+                    _sujiggy_entrypoint_10();
+                }
+                *(s32 *)((u8 *)arg0 + 0x28) = 6;
+            }
+        }
+        break;
+    case 3:
+    case 6:
+    default:
+        break;
+    }
+    func_80800CC0_chjiggygamenew(arg0);
+}
+#endif
 
 void func_8080245C_chjiggygamenew(s32 arg0) 
 {
@@ -797,7 +927,115 @@ void func_808024F0_chjiggygamenew(Actor *arg0, Gfx **arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802858_chjiggygamenew.s")
+#else
+// NONMATCHING: delay-slot scheduling (a3 spill, addiu hoist), a dead `b; move v0,zero` at the end is missing, jump table labels
+extern void _sujiggy_entrypoint_9(void);
+extern s32 _sujiggy_entrypoint_19(void);
+extern void _sujiggy_entrypoint_25(s32);
+
+s32 func_80802858_chjiggygamenew(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    default:
+        return 0;
+    case 0x2E:
+        switch (((s16 *)&arg2)[0]) {
+        case 0x14F9:
+        case 0x155F:
+        case 0x1560:
+            func_80801E4C_chjiggygamenew(arg0, 0);
+            return 1;
+        case 0x1554:
+            if (((s16 *)&arg2)[1] == 1) {
+                if (flag_getValue(0xD74) == 0) {
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1555, 0x4C7, 0, 0x97);
+                    flag_setValueTrue(0xD74);
+                    return 1;
+                }
+                func_80801E4C_chjiggygamenew(arg0, 1);
+                return 1;
+            }
+            func_80801E4C_chjiggygamenew(arg0, 0);
+            return 1;
+        case 0x1555:
+            func_80801E4C_chjiggygamenew(arg0, 1);
+            return 1;
+        case 0x14FA:
+            _sujiggy_entrypoint_9();
+            func_80800B88_chjiggygamenew(arg0);
+        case 0x14FB:
+        case 0x150B:
+            if (((s16 *)&arg2)[1] == 1) {
+                *(s32 *)((u8 *)arg0 + 0x28) = 7;
+            } else {
+                *(s32 *)((u8 *)arg0 + 0x28) = 8;
+            }
+            break;
+        case 0x155E:
+        case 0x1561:
+        case 0x1562:
+        case 0x1563:
+        case 0x1564:
+            func_80800B88_chjiggygamenew(arg0);
+            _sujiggy_entrypoint_25(*(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF);
+            if (((s16 *)&arg2)[1] == 1) {
+                *(s32 *)((u8 *)arg0 + 0x28) = 7;
+            } else {
+                *(s32 *)((u8 *)arg0 + 0x28) = 8;
+            }
+            break;
+        case 0x1556:
+        case 0x1557:
+        case 0x1558:
+        case 0x1559:
+        case 0x155A:
+        case 0x155B:
+        case 0x155C:
+        case 0x155D:
+            break;
+        }
+        break;
+    case 0x30:
+        switch (((s16 *)&arg2)[0]) {
+        case 0x14FA:
+        case 0x14FB:
+        case 0x14FC:
+            return *(s32 *)((u8 *)arg0 + 0x2C) + 1;
+        case 0x1554:
+            return _sujiggy_entrypoint_19();
+        case 0x14F9:
+            return _sujiggy_entrypoint_24();
+        case 0x1561:
+        case 0x1564:
+            if (((s16 *)&arg2)[1] != 0) {
+                return _sujiggy_entrypoint_24();
+            }
+            return *(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF;
+        case 0x1563:
+            return _sujiggy_entrypoint_24();
+        case 0x1560:
+        case 0x1562:
+            return _sujiggy_entrypoint_24();
+        case 0x1555:
+        case 0x1556:
+        case 0x1557:
+        case 0x1558:
+        case 0x1559:
+        case 0x155A:
+        case 0x155B:
+        case 0x155C:
+        case 0x155D:
+        case 0x155E:
+        case 0x155F:
+            break;
+        }
+        break;
+    }
+    return 1;
+}
+#endif
 
 extern Actor* func_80108474(u32, f32*, s32);
 extern Actor* func_80108528(s32, f32[3], s32, Actor**);
@@ -916,7 +1154,168 @@ void func_80802E80_chjiggygamenew(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802F3C_chjiggygamenew.s")
+#else
+// NONMATCHING: mem lives in saved register s1 instead of a stack slot (frame/registers differ), delay-slot scheduling of the -1 store, .rodata vs R_ float labels
+extern u16 *func_800169A8(void);
+extern f32 func_800D9004(void);
+extern f32 func_80015D60(s32, s32, s32);
+extern f32 mlAbsF(f32);
+extern void ml_vec3f_sum(f32 *, f32 *, f32 *);
+extern void func_800C3F14(s32, f32);
+extern void func_800C3E88(s32);
+extern void func_800FC660(s32);
+extern void func_800C9E20(f32, u32 *, u32, u32);
+extern void func_800FC63C(void);
+extern s32 func_80101DDC(Actor *);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, void *, f32);
+extern s32 D_80803E98_chjiggygamenew;
+extern s32 func_808007BC_chjiggygamenew(Unk80132ED0 *);
+extern s32 func_80800030_chjiggygamenew(Unk80132ED0 *, s32);
+extern s32 func_8080020C_chjiggygamenew(Unk80132ED0 *, s32);
+extern void func_80800158_chjiggygamenew(Unk80132ED0 *);
+extern void func_80800368_chjiggygamenew(Unk80132ED0 *);
+extern void func_80800424_chjiggygamenew(Unk80132ED0 *);
+
+void func_80802F3C_chjiggygamenew(Actor *arg0)
+{
+    u16 *p;
+    f32 dt;
+    u8 *mem;
+    f32 fx;
+    f32 fy;
+    f32 v;
+    s32 r;
+    s32 x;
+    s32 v3;
+    s32 st;
+
+    p = func_800169A8();
+    dt = func_800D9004();
+    mem = actor_getAdditionalMem(arg0, 0);
+    st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    if (st == 7 || st == 8) {
+        return;
+    }
+    if (func_808007BC_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C)) == 0) {
+        return;
+    }
+    st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    if (st != 6) {
+        fx = func_80015D60(((s8 *)p)[2], 7, 0x3B);
+        fy = func_80015D60(((s8 *)p)[3], 7, 0x3D);
+        if (fx == 0.0f || *(f32 *)(mem + 0x3C) * fx < 0.0f) {
+            *(f32 *)(mem + 0x30) = 1.0f;
+        } else {
+            *(f32 *)(mem + 0x30) = *(f32 *)(mem + 0x30) * (1.0f + mlAbsF(fx * 0.1f));
+        }
+        if (fy == 0.0f || *(f32 *)(mem + 0x40) * fy < 0.0f) {
+            *(f32 *)(mem + 0x34) = 1.0f;
+        } else {
+            *(f32 *)(mem + 0x34) = *(f32 *)(mem + 0x34) * (1.0f + mlAbsF(fy * 0.1f));
+        }
+        *(f32 *)(mem + 0x3C) = fx;
+        *(f32 *)(mem + 0x40) = fy;
+        *(f32 *)((u8 *)arg0 + 0x1C) = *(f32 *)((u8 *)arg0 + 0x1C) + fy * dt * 150.0f * *(f32 *)(mem + 0x34);
+        *(f32 *)((u8 *)arg0 + 0x20) = *(f32 *)((u8 *)arg0 + 0x20) + fx * dt * 150.0f * *(f32 *)(mem + 0x30);
+        v = *(f32 *)((u8 *)arg0 + 0x1C);
+        if (((v < 110.0f) ? v : 110.0f) < -100.0f) {
+            *(f32 *)((u8 *)arg0 + 0x1C) = -100.0f;
+        } else {
+            *(f32 *)((u8 *)arg0 + 0x1C) = (v < 110.0f) ? v : 110.0f;
+        }
+        v = *(f32 *)((u8 *)arg0 + 0x20);
+        if (((v < 154.0f) ? v : 154.0f) < -135.0f) {
+            *(f32 *)((u8 *)arg0 + 0x20) = -135.0f;
+        } else {
+            *(f32 *)((u8 *)arg0 + 0x20) = (v < 154.0f) ? v : 154.0f;
+        }
+        ml_vec3f_sum(arg0->position, (f32 *)mem, (f32 *)((u8 *)arg0 + 0x18));
+        st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    }
+    if (st >= 2 && st < 5 && _sujiggy_entrypoint_21() != 0) {
+        if ((*p & 2) && (*(u32 *)(mem + 0x38) & 2) == 0) {
+            func_800C3F14(0x487, 0.9f);
+            func_80102424(arg0, 3);
+            func_80800368_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+        }
+        if ((*p & 1) && (*(u32 *)(mem + 0x38) & 1) == 0) {
+            func_800C3F14(0x487, 1.0f);
+            func_80102424(arg0, 4);
+            func_80800424_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+        }
+    }
+    *(s32 *)(mem + 0x2C) = func_8080000C_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 1:
+        v3 = *(s32 *)(mem + 0x2C);
+        if (v3 > 0 && v3 < 0x29) {
+            if ((*p & 0x8000) && (*(u32 *)(mem + 0x38) & 0x8000) == 0) {
+                r = func_80800030_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), v3 - 1);
+                if (r != 0) {
+                    *(s32 *)(mem + 0x28) = *(s32 *)(mem + 0x2C) - 1;
+                    if (r == 1) {
+                        func_800FC660(0x2F);
+                    } else {
+                        func_800C3E88(0x47F);
+                    }
+                    func_80102424(arg0, 2);
+                    func_80800030_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), *(s32 *)(mem + 0x2C) - 1);
+                }
+            }
+        }
+        break;
+    case 2:
+        if ((*p & 0x4000) && (*(u32 *)(mem + 0x38) & 0x4000) == 0) {
+            func_80102424(arg0, 5);
+            func_80800158_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+            func_800FC660(0x30);
+            *(s32 *)(mem + 0x28) = -1;
+            break;
+        }
+        v3 = *(s32 *)(mem + 0x2C);
+        if (v3 >= 0x15 && v3 < 0x29) {
+            if ((*p & 0x8000) && (*(u32 *)(mem + 0x38) & 0x8000) == 0) {
+                r = func_8080020C_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), v3 - 0x15);
+                if (r == 1) {
+                    x = 0xE;
+                    *(s32 *)(mem + 0x28) = -1;
+                    func_80102424(arg0, 6);
+                } else if (r == 0) {
+                    x = 0xF;
+                    *(s32 *)(mem + 0x28) = -1;
+                    func_80102424(arg0, 1);
+                } else {
+                    x = 0xF;
+                }
+                func_800C9E20(0.25f, (u32 *)func_800FC63C, x, 0x6590);
+            }
+        }
+        break;
+    case 3:
+    case 4:
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 2);
+        }
+        break;
+    case 5:
+        func_80102424(arg0, 1);
+        break;
+    case 6:
+        _subaddieaudioquick_entrypoint_3(arg0, 0, &D_80803E98_chjiggygamenew, 0.5f);
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 7:
+    case 8:
+    default:
+        break;
+    }
+    *(u32 *)(mem + 0x38) = *p;
+}
+#endif
 
 void func_80803564_chjiggygamenew(s32 arg0) 
 {
