@@ -112,7 +112,48 @@ s32 func_80800000_chtoxicroombits(Actor* arg0, s32 arg1, s32 arg2) {
     }
     return 0;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808001D4_chtoxicroombits.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x50 (stack slots), registers, extra mov.s, .rodata vs R_ labels
+void func_800E2AA4(GraphicsBuffers*, void*, s32, s32, f32*, f32*);
+
+void func_808001D4_chtoxicroombits(Actor* arg0, GraphicsBuffers* arg1) {
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 t;
+    f32 v;
+    f32 s;
+
+    t = ml_map_f(arg0->position[2], 2000.0f, -2000.0f, 0.0f, 1.0f);
+    arg0->position[1] = func_800138D0(t * 360.0f * 18.0f) * 3.0f + 395.0f;
+    arg0->rotation[0] = func_800138D0(t * 360.0f * 18.0f);
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12 == 0) {
+        return;
+    }
+    if (arg0->unk0->unk14 != 0x885) {
+        return;
+    }
+    func_800E3980(sp34);
+    if (sp34[0] < -400.0f) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 5, sp40);
+    } else {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp40);
+    }
+    v = sp40[2];
+    if (v < 650.0f && 550.0f < v) {
+        s = mlAbsF(v - 600.0f) / 50.0f;
+    } else if (v < -550.0f && -650.0f < v) {
+        s = mlAbsF(v + 600.0f) / 100.0f;
+    } else {
+        return;
+    }
+    ml_vec3f_assign_value(sp34, 1.0f - s, 1.0f - s, 1.0f);
+    func_800E2588(1);
+    func_800E2AA4(arg1, asset_load(0x9DE), 0, 0, sp40, sp34);
+}
+#endif
 
 extern ActorData D_80800FB0_chtoxicroombits;
 ActorData* chtoxicroombits_entrypoint_0()
