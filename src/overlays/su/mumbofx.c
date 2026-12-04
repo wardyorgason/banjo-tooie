@@ -59,7 +59,7 @@ f32 time_getDelta(void);
 s32 sumumbofx_entrypoint_5(Sumumbofx *, f32);
 void sumumbofx_entrypoint_8(Sumumbofx *, s32);
 void sumumbofx_entrypoint_2(Sumumbofx *);
-s32 sumumbofx_entrypoint_9(Sumumbofx *, s32);
+void sumumbofx_entrypoint_9(Sumumbofx *, s32);
 s32 func_8080060C_sumumbofx(Sumumbofx *, s32);
 void sumumbofx_entrypoint_14(Sumumbofx *);
 s32 sumumbofx_entrypoint_6(Sumumbofx *);
@@ -72,6 +72,10 @@ void func_800E2720(void *, u8, s32, void *, f32 *, s32);
 void func_800E2A14(s32);
 void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern Vec3f D_808014D0_sumumbofx;
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32 *);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+void func_800B99CC(s32, s32, f32 *);
 
 void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
     Sumumbofx *mem;
