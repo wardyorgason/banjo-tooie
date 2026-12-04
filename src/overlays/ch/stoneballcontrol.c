@@ -34,6 +34,8 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_800F5F24(u32);
 void _sukickball_entrypoint_16(s32, f32 *);
 f32 _sukickball_entrypoint_15(s32);
 void func_800F832C(s32, f32 *);
@@ -690,7 +692,36 @@ void chstoneballcontrol_entrypoint_1(Actor *arg0, s32 arg1, u32 arg2, s32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803148_chstoneballcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803538_chstoneballcontrol.s")
+#else
+// NONMATCHING: frame size 0x40 vs 0x38 and spill slot of b (sp+0x34 vs 0x30)
+void func_80803538_chstoneballcontrol(Actor *arg0)
+{
+    Actor *a;
+    Actor *b;
+    u8 *mem;
+
+    a = func_80106790(arg0->unk3C);
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (_sukickball_entrypoint_6(a, mem[0x20]) != 0) {
+        *(f32 *)((u8 *)arg0 + 0x48) = func_800F5F24(mem[0x20]);
+        *(f32 *)((u8 *)arg0 + 0x24) = ml_map_f(*(f32 *)(mem + 4), 0.0f, 1.0f, 450.0f, 900.0f);
+        func_800F4F98(mem[0x20], arg0->unk0);
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    } else {
+        b = func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(a, mem[0x20]));
+        *(f32 *)((u8 *)arg0 + 0x48) = *(f32 *)((u8 *)b + 0x48);
+        *(f32 *)((u8 *)arg0 + 0x24) = ml_map_f(*(f32 *)((u8 *)b + 0x58), 8.0f, 16.0f, 450.0f, 900.0f);
+        *(f32 *)((u8 *)b + 0x58) = 0.0f;
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    }
+    *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+    mem[0x20] = 0x7F;
+    *(f32 *)mem = 0.0f;
+    func_800C4140(0x7FFF453C, (f32 *)((u8 *)arg0 + 4), 0x3E800640);
+}
+#endif
 
 void func_8080367C_chstoneballcontrol(s32 arg0)
 {
