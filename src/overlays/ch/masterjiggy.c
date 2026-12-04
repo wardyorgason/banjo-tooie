@@ -307,7 +307,31 @@ void func_8080095C_chmasterjiggy(Actor* actor)
     actor->scale = 1.0f;
 }
 
+extern u32 D_80801740_chmasterjiggy[];
+extern s32 D_80801750_chmasterjiggy[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_8080096C_chmasterjiggy.s")
+#else
+// NONMATCHING: pos spill slot sp+0x28 vs sp+0x2C; 5000.0f from .rodata instead of R_ label
+void func_8080096C_chmasterjiggy(Actor* arg0)
+{
+    f32* pos;
+    s32 flag;
+
+    pos = arg0->position;
+    flag = arg0->unk64_20 != 0;
+    if (flag) {
+        flag = 0;
+        if (0.0f < ((f32*)&arg0->actorData)[0]) {
+            flag = 1;
+        }
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, pos, flag, D_80801740_chmasterjiggy);
+    _subaddieaudioloop_entrypoint_1(arg0, (s32)ml_mapNormal_f(((f32*)&arg0->actorData)[0], 5000.0f, 13000.0f));
+    *(u8*)((u8*)arg0 + 0x24) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x24), pos, ((f32*)&arg0->actorData)[0] > 0.0f, D_80801750_chmasterjiggy, 0);
+}
+#endif
 
 extern s32 D_808016B0_chmasterjiggy[];
 extern s32 D_80801760_chmasterjiggy[];
