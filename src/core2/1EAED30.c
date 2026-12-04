@@ -1,4 +1,6 @@
 #include "common.h"
+#include "AssetStructs.h"
+#include "core1/heap.h"
 
 #include "vector.h"
 
@@ -14,6 +16,7 @@ extern u32 D_8011B900;
 extern Struct_8012B440 D_8012B440;
 extern Struct_8012B440 D_8012B444;
 extern u32 D_8012B448;
+extern u8 D_8012B658[];
 extern s16 D_8012B6E0[];
 extern u8 D_8012B7E4;
 extern u8 D_8012B7E5;
@@ -22,6 +25,7 @@ extern Vector *D_8012B7F0[2];
 extern u8 assets_ROM_START[];
 
 void rom_read_word(u32, void *);
+void rom_dma_read(void *, u32, s32);
 void *defrag(void *);
 
 typedef struct {
@@ -34,8 +38,12 @@ void func_8001A2B0(void);
 void func_800E4CE8(void);
 void func_800D55A0(void);
 void func_800D55DC();
-void func_800D56C4();
+s32 func_800D56C4();
 void func_800D5688(void);
+void *func_800E6950(s32, s32, void *);
+s32 func_800E4AF0(s32);
+s32 func_800E4BF4(s32);
+s32 _gldbDll_entrypoint_0(s32, s32 *);
 
 void func_800D5440(arg0)
     s32 arg0;
@@ -114,7 +122,40 @@ void func_800D5688(void)
     D_8012B7F0[1] = vector_defrag(D_8012B7F0[1]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D56C4.s")
+#else
+// NONMATCHING: register choice throughout, spill slots of the two temps (0x18/0x1C vs 0x1C/0x20),
+// the original's extra `andi ...,0xff` intermediate, and slightly different scheduling.
+s32 func_800D56C4(void *arg0)
+{
+    s32 i;
+
+    if (arg0 != NULL)
+    {
+        for (i = 0; i < D_8012B7E4 && arg0 != D_8012B450[i]; i++)
+        {
+        }
+        if (i == D_8012B7E4)
+        {
+            return 2;
+        }
+        D_8012B7E5 = i;
+        if (D_8012B658[i] == 1)
+        {
+            heap_free(arg0);
+            D_8012B7E4 = D_8012B7E4 - 1;
+            D_8012B658[i] = D_8012B658[D_8012B7E4];
+            D_8012B450[i] = D_8012B450[D_8012B7E4];
+            D_8012B6E0[i] = D_8012B6E0[D_8012B7E4];
+            return 0;
+        }
+        D_8012B658[i] = D_8012B658[i] - 1;
+        return 1;
+    }
+    return 3;
+}
+#endif
 
 void *func_800D5804(void *arg0, s32 arg1)
 {
@@ -239,7 +280,71 @@ void func_800D5B24(void)
     D_8012B7E6 = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5B34.s")
+#else
+// NONMATCHING: register choice and spill slots (old 0x20 vs 0x2C, offset temp 0x1C vs 0x18,
+// ret 0x24 vs 0x1C); the original re-materialises the D_8011B900 base with a fresh lui where
+// mine reloads the spilled offset; one commutative addu operand order.
+s32 func_800D5B34(s32 arg0)
+{
+    s32 old;
+    s32 idx;
+    s32 size;
+    s32 n;
+    void *ret;
+
+    old = D_8012B7E6;
+    D_8012B7E6 = 0;
+    idx = func_800D5AB4(arg0);
+    if (idx < 0)
+    {
+        return 0;
+    }
+    if (idx < D_8012B7E4)
+    {
+        D_8012B658[idx] = D_8012B658[idx] + 1;
+        return (s32)D_8012B450[idx];
+    }
+    rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+    if ((*(u32 *)&D_8012B440 & 0xF) == 0 && old == 0)
+    {
+        old = 2;
+    }
+    if (func_800E4AF0(arg0) != 0)
+    {
+        ret = func_800E4BF4(arg0);
+    }
+    else if ((*(u32 *)&D_8012B440 & 0xF) == 0xA)
+    {
+        ret = _gldbDll_entrypoint_0(arg0, &D_8012B7E8);
+    }
+    else if (D_8012B440.unk0_4 & 1)
+    {
+        ret = func_800E6950(arg0, old, NULL);
+    }
+    else
+    {
+        rom_read_word(D_8011B900 + arg0 * 4 + 4, &D_8012B444);
+        rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+        size = (*(u32 *)&D_8012B444 >> 6) - (*(u32 *)&D_8012B440 >> 6);
+        D_8012B7E8 = size;
+        if (size & 1)
+        {
+            size++;
+        }
+        ret = heap_alloc(size);
+        rom_dma_read(ret, D_8012B448 + (*(u32 *)&D_8012B440 >> 6), size);
+    }
+    n = D_8012B7E4;
+    D_8012B7E5 = n;
+    D_8012B658[n] = 1;
+    D_8012B450[n] = ret;
+    D_8012B6E0[n] = arg0;
+    D_8012B7E4 = n + 1;
+    return (s32)ret;
+}
+#endif
 
 void func_800D5D70(void)
 {
@@ -250,7 +355,19 @@ void func_800D5D70(void)
     func_800E4CE8();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5DB8.s")
+#else
+// NONMATCHING: only the stack slot of the spilled arg0*4 temp differs (original 0x1C(sp), mine 0x18(sp))
+s32 func_800D5DB8(s32 arg0)
+{
+    u32 offset = arg0 * 4;
+
+    rom_read_word(D_8011B900 + offset, &D_8012B440);
+    rom_read_word(D_8011B900 + offset + 4, &D_8012B444);
+    return (*(u32 *)&D_8012B444 >> 6) - (*(u32 *)&D_8012B440 >> 6);
+}
+#endif
 
 void func_800D5E28(s32 *arg0)
 {
@@ -273,7 +390,48 @@ void func_800D5E94()
     func_800D54F0();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5EB4.s")
+#else
+// NONMATCHING: register choice, spill slot of the pad temp (0x1C vs 0x20), the arg2<r test
+// written as beqz instead of bnez, and the original's extra tail branch (unreachable join).
+s32 func_800D5EB4(s32 arg0, ModelBin *arg1, s32 arg2)
+{
+    s32 r;
+    s32 pad;
+
+    if (func_800D5AB4(arg0) < 0)
+    {
+        return 0;
+    }
+    rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+    if (D_8012B440.unk0_4 & 1)
+    {
+        func_800E6950(arg0, 0, arg1);
+        return D_8012B7E8;
+    }
+    rom_read_word(D_8011B900 + arg0 * 4 + 4, &D_8012B444);
+    r = (*(u32 *)&D_8012B444 >> 6) - (*(u32 *)&D_8012B440 >> 6);
+    if (r & 1)
+    {
+        r++;
+    }
+    pad = r;
+    if (r & 0xF)
+    {
+        pad = (r - (r & 0xF)) + 0x10;
+    }
+    if (arg2 < r)
+    {
+        pad = 0;
+    }
+    else
+    {
+        rom_dma_read(arg1, D_8012B448 + (*(u32 *)&D_8012B440 >> 6), r);
+    }
+    return pad;
+}
+#endif
 
 void func_800D5FDC(s32 arg0)
 {
