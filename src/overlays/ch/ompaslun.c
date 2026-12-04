@@ -21,7 +21,31 @@ void func_8080000C_chchompaslunch(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_80800070_chchompaslunch.s")
 
+void func_8080017C_chchompaslunch(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_80800118_chchompaslunch.s")
+#else
+// NONMATCHING: result in $v1 with a tail move v0,v1 (original uses $v0 directly), sw a2 hoisted above the first beq, and the original's unreachable trailing move v0,zero/li v0,1 absent; same blocks, calls and order
+s32 func_80800118_chchompaslunch(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    ret = 0;
+    switch (arg1)
+    {
+    case 0x1F:
+        func_8080017C_chchompaslunch(arg0);
+        ret = 1;
+        break;
+    case 0xBC:
+        actor_mark_delete(arg0);
+        ret = 1;
+        break;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080017C_chchompaslunch.s")
 
