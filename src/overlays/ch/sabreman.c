@@ -72,6 +72,40 @@ void _subaddielink_entrypoint_0(s32*);
 void _subaddiepalette_entrypoint_0(Actor*, void*, s32);
 f32 func_8080112C_chsabreman(Actor*);
 
+typedef struct {
+    u32 a[3];
+} U3;
+extern U3 D_80801E18_chsabreman;
+extern U3 D_80801E24_chsabreman;
+extern u32 D_80801E30_chsabreman[];
+extern u32 D_80801E40_chsabreman[];
+extern s32 D_80801E50_chsabreman[];
+extern s32 D_80801E60_chsabreman[];
+extern u32 D_80801E8C_chsabreman[];
+extern u32 D_80801E9C_chsabreman[];
+extern u32 D_80801EC4_chsabreman[];
+extern s32 D_80801ED4_chsabreman[];
+extern u32 D_80801EFC_chsabreman[];
+extern u32 D_80801F08_chsabreman[];
+extern u32 D_80801F14_chsabreman[];
+extern u32 D_80801F2C_chsabreman[];
+extern u32 D_80801F44_chsabreman[];
+extern u32 D_80801F5C_chsabreman[];
+extern u32 D_80801F6C_chsabreman[];
+extern s16 D_80801F78_chsabreman[];
+extern s16 D_80801F88_chsabreman[];
+extern s16 D_80801F98_chsabreman[];
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+s32 func_80101E14(Actor*, f32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+s32 func_8001210C(s32);
+u8 func_800C4350(u8, f32*, s16*);
+void ml_translateAngleDist(f32*, f32, f32);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+
 extern ActorData D_80801BE0_chsabreman;
 ActorData* chsabreman_entrypoint_0()
 {
@@ -140,7 +174,258 @@ s32 func_80800030_chsabreman(Actor *arg0)
     return 1;
 }
 
+extern u8 D_80801E16_chsabreman;
+extern s32 D_80801E08_chsabreman[];
+extern s32 D_80801BF8_chsabreman[];
+extern s32 D_80801C20_chsabreman[];
+s32 timer_reachedZero(f32*);
+s32 timer_reachedZero_dupe(f32*);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void flag_setMultipleValue(s32, s32, s32);
+s32 _subaddiedialog_entrypoint_8(Actor*, f32*, s32*, s32*, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+void func_800F82D4(s32, s32);
+s32 func_800F6CC8(u32);
+s32 _subaddietaxi_entrypoint_1(Actor*, s32);
+s32 _subaddietaxi_entrypoint_5(Actor*, s32);
+void _subaddietaxi_entrypoint_9(Actor*, s32);
+s32 _subaddietaxi_entrypoint_11(Actor*, s32);
+s32 _subaddietaxi_entrypoint_12(Actor*, s32);
+void _subaddietaxi_entrypoint_14(Actor*, s32);
+s32 _subaddietaxi_entrypoint_15(Actor*, s32);
+s32 func_80102CF4(Actor*, f32);
+s32 func_8010B990(Actor*, s32);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+s32 func_800C0638();
+s32 func_8010CAC0(f32*, u32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+void _subaddiepalette_entrypoint_1(Actor*, void*);
+void _subaddiepalette_entrypoint_2(Actor*, void*, s32, f32);
+void func_808017D8_chsabreman(Actor*, s32, s32);
+void func_808011AC_chsabreman(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80800218_chsabreman.s")
+#else
+// NONMATCHING: stack frame 0x70 vs 0x68 (local slot offsets), jump table / rodata labels
+void func_80800218_chsabreman(Actor *arg0)
+{
+    SabremanMem *mem;
+    s32 sp60;
+    s32 sp5C;
+    s32 sp58;
+    s32 a3;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 *p;
+
+    mem = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+    sp60 = 2;
+    sp5C = 8;
+    switch (arg0->unk70_10)
+    {
+    case 2:
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)))
+        {
+            func_808011F8_chsabreman(arg0, 3);
+            event_sendToActorsOfType(0x1FE, 0xA, 0);
+            func_8010A85C(arg0, 1);
+            arg0->unk74_20 = 1;
+        }
+        break;
+    case 3:
+        if (func_80101DDC(arg0))
+        {
+            func_808011F8_chsabreman(arg0, 4);
+        }
+        break;
+    case 4:
+        if (func_80101DDC(arg0))
+        {
+            func_80801724_chsabreman(arg0, 3, 1);
+            actor_enableCollision(arg0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1271, 0xE, arg0->position, 0xAA);
+            func_808011F8_chsabreman(arg0, 6);
+            flag_setMultipleValue(0x1CA, 1, 2);
+        }
+        break;
+    case 5:
+        sp5C = 0;
+        D_80801E16_chsabreman = 6;
+        _subaddiedialog_entrypoint_8(arg0, arg0->position, D_80801E08_chsabreman, D_80801BF8_chsabreman, 5);
+        break;
+    case 7:
+        if (func_80101DDC(arg0))
+        {
+            _subaddieDll_entrypoint_4(arg0, 0);
+            if (*(s32 *)((u8 *)arg0 + 0x50) >= 3)
+            {
+                func_800F82D4(character_getActiveIndex(), 0);
+                if (func_800F6CC8(character_getActiveIndex()) == 0)
+                {
+                    _subaddiepalette_entrypoint_2(arg0, actor_getAdditionalMem(arg0, 0), 0x7F1, 3.0f);
+                    func_808011F8_chsabreman(arg0, 8);
+                    func_808017D8_chsabreman(arg0, 1, 0x30);
+                }
+                else
+                {
+                    func_808011F8_chsabreman(arg0, 5);
+                }
+            }
+            else
+            {
+                func_808011F8_chsabreman(arg0, 5);
+            }
+        }
+        break;
+    case 8:
+        if (*(s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 4) == 0)
+        {
+            func_808011F8_chsabreman(arg0, 9);
+            arg0->unk64_20 = 0;
+        }
+        break;
+    case 9:
+        if (func_80101E14(arg0, 0.23f))
+        {
+            event_sendToActorsOfType(0x1FE, 0x48, 3);
+            arg0->unk64_20 = 1;
+        }
+        if (func_80101DDC(arg0))
+        {
+            if (character_includedInTransformMask(character_getActiveIndex(), 0x400))
+            {
+                sp58 = 0x12D9;
+            }
+            else
+            {
+                sp58 = 0x1273;
+            }
+            func_808011F8_chsabreman(arg0, 0xB);
+            flag_setMultipleValue(0x1CA, 2, 2);
+            func_80801724_chsabreman(arg0, 2, 1);
+            _subaddiedialog_entrypoint_11(arg0->unk0, sp58, 0xE, arg0->position, 0xAA);
+        }
+        break;
+    case 10:
+        func_808011AC_chsabreman(arg0);
+        D_80801E16_chsabreman = 0xB;
+        _subaddiedialog_entrypoint_8(arg0, arg0->position, D_80801E08_chsabreman, D_80801C20_chsabreman, 4);
+        break;
+    case 11:
+        func_808011AC_chsabreman(arg0);
+        break;
+    case 13:
+        sp60 = 0;
+        break;
+    case 14:
+        sp60 = 0;
+        func_808011AC_chsabreman(arg0);
+        if (_subaddietaxi_entrypoint_1(arg0, 0xB))
+        {
+            func_808011F8_chsabreman(arg0, 0x11);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1275, 0xE, arg0->position, 0xAA);
+            flag_setMultipleValue(0x1CA, 3, 2);
+        }
+        break;
+    case 15:
+        if (_subaddietaxi_entrypoint_11(arg0, 0xB))
+        {
+            if (_subaddietaxi_entrypoint_5(arg0, 0xB))
+            {
+                _subaddietaxi_entrypoint_14(arg0, 0xB);
+                func_808011F8_chsabreman(arg0, 0x12);
+                actor_enableCollision(arg0);
+            }
+        }
+        sp60 = _subaddietaxi_entrypoint_12(arg0, 0xB);
+        break;
+    case 16:
+        func_808011AC_chsabreman(arg0);
+        break;
+    case 17:
+        func_808011AC_chsabreman(arg0);
+        break;
+    case 18:
+        if (_subaddietaxi_entrypoint_15(arg0, 0xB))
+        {
+            func_808011F8_chsabreman(arg0, 0xC);
+        }
+        break;
+    case 19:
+        ml_vec3s_to_vec3f(sp4C, mem->unk81A);
+        arg0->unk54 = func_80102D78(arg0, sp4C);
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        if (func_80102CF4(arg0, 8.0f))
+        {
+            func_808011F8_chsabreman(arg0, 0x14);
+            *(f32 *)((u8 *)arg0 + 0x24) = 50.0f;
+        }
+        break;
+    case 20:
+        ml_vec3s_to_vec3f(sp40, mem->unk81A);
+        arg0->unk54 = func_80102D78(arg0, sp40);
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        func_8010B990(arg0, 0x1005);
+        if (ml_vec3f_distance_sq(arg0->position, sp40) < 2500.0f)
+        {
+            func_808011F8_chsabreman(arg0, 0x15);
+        }
+        break;
+    case 21:
+        arg0->unk54 = (f32)mem->unk818;
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        if (func_80102CF4(arg0, 8.0f))
+        {
+            func_808011F8_chsabreman(arg0, 0x16);
+        }
+        break;
+    case 22:
+        if (func_80101DDC(arg0))
+        {
+            func_808011F8_chsabreman(arg0, 0x17);
+        }
+        break;
+    case 23:
+        if (func_800C0638() == 0)
+        {
+            if (timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x58)))
+            {
+                p = arg0->position;
+                if (func_8010CAC0(p, 0x190))
+                {
+                    if (*(f32 *)((u8 *)arg0 + 0x58) <= 0.0f)
+                    {
+                        _subaddiedialog_entrypoint_11(arg0->unk0, rand_iBounded(0, 3) + 0x1293, 0, p, 0xAA);
+                        func_808011F8_chsabreman(arg0, 0x18);
+                        arg0->unk58 = rand_fBounded(8.0f, 12.0f);
+                    }
+                }
+            }
+        }
+        break;
+    case 1:
+    case 6:
+    case 12:
+    case 24:
+        break;
+    }
+    _subaddietaxi_entrypoint_9(arg0, 0xB);
+    _subaddiepalette_entrypoint_1(arg0, actor_getAdditionalMem(arg0, 0));
+    func_80801218_chsabreman(arg0);
+    a3 = sp60 | sp5C;
+    if (a3 != 0)
+    {
+        if (_subaddieskeleton_entrypoint_0(arg0, 1, sp34))
+        {
+            _sudeflect_entrypoint_0(sp34, 0, 90.0f, a3);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808008C8_chsabreman.s")
 
@@ -295,7 +580,91 @@ void func_808011F8_chsabreman()
     func_80102424();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_80801218_chsabreman.s")
+#else
+// NONMATCHING: stack slot order of locals, jump table / rodata labels
+void func_80801218_chsabreman(Actor *arg0)
+{
+    U3 sp5C;
+    U3 sp2C;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+
+    switch (func_801022E4(arg0))
+    {
+    case 0x2F7:
+        sp5C = D_80801E18_chsabreman;
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801E30_chsabreman, sp5C.a);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801E40_chsabreman, 0.2f);
+        break;
+    case 0x2F8:
+        break;
+    case 0x2F9:
+        if (func_80101E14(arg0, 0.02f))
+        {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 5, sp50))
+            {
+                ml_vec3f_copy(sp44, sp50);
+                ml_translateAngleDist(sp44, arg0->rotation[1], -50.0f);
+                sp44[1] += 30.0f;
+                func_800BABB8(0, sp50, sp44, 1.0f, D_80801E60_chsabreman);
+            }
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801E50_chsabreman);
+        }
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801E8C_chsabreman, D_80801E9C_chsabreman);
+        break;
+    case 0x2FA:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801EC4_chsabreman, 0.0f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801E30_chsabreman, 0.75f);
+        if (func_80101F24(arg0) < 0.7f)
+        {
+            if (func_8001210C(1))
+            {
+                if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp38))
+                {
+                    func_800BBCB8(sp38, NULL, 1.0f, 1, D_80801ED4_chsabreman);
+                }
+            }
+        }
+        break;
+    case 0x2FB:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801EFC_chsabreman, 0.6f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801F08_chsabreman, 0.8f);
+        break;
+    case 0x2FC:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801F14_chsabreman, 0.025f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801F2C_chsabreman, 0.12f);
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801F44_chsabreman, D_80801F5C_chsabreman);
+        break;
+    case 0x2FD:
+        sp2C = D_80801E24_chsabreman;
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801E30_chsabreman, sp2C.a);
+        break;
+    case 0x2FE:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801F6C_chsabreman, 0.8f);
+        break;
+    case 0x2FF:
+        if (arg0->unk5F == 0)
+        {
+            arg0->unk5F = func_800C4350(0, arg0->position, D_80801F78_chsabreman);
+        }
+        if (arg0->unk5F != 0)
+        {
+            if (func_80101E14(arg0, 0.0f))
+            {
+                func_800C4350(arg0->unk5F, arg0->position, D_80801F88_chsabreman);
+            }
+            if (func_80101E14(arg0, 0.65f))
+            {
+                func_800C4350(arg0->unk5F, arg0->position, D_80801F98_chsabreman);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 void func_8080158C_chsabreman(Actor *arg0)
 {
