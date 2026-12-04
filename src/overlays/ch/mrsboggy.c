@@ -12,6 +12,7 @@
 #include "core2/1EA9160.h"
 #include "core2/1EDC7B0.h"
 #include "su/deflect.h"
+#include "gl/splinefind.h"
 
 extern s32 D_80800A58_chmrsboggy;
 void func_80800878_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2, Unk80132ED0* arg3);
@@ -121,7 +122,75 @@ void func_80800290_chmrsboggy(Actor* arg0)
     func_80800548_chmrsboggy(arg0);
 }
 
+void func_808004F4_chmrsboggy(Actor*);
+void func_808005D8_chmrsboggy(Actor*, s32, s32);
+s32 func_8080070C_chmrsboggy(Actor*, s32, s32);
+s32 func_80800738_chmrsboggy(Actor*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_808002B0_chmrsboggy.s")
+#else
+// NONMATCHING: arg0 in a3+spill instead of s0, frame size, shared return tail
+s32 func_808002B0_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_808005D8_chmrsboggy(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x30:
+        return func_8080070C_chmrsboggy(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+    case 0x31:
+        if (arg0->unk70_10 == 2) {
+            return 0;
+        }
+        flag_setValueTrue(0x8B);
+        func_80102424(arg0, 3);
+        func_808007CC_chmrsboggy(arg0, 3, 1);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x109D, 6, arg0->position, 0x3E);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x29:
+        func_808004F4_chmrsboggy(arg0);
+        return 1;
+    case 0x2A:
+        func_80800548_chmrsboggy(arg0);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_80800A80_chmrsboggy, arg0->scale);
+        return 1;
+    case 0x57:
+        return func_80800738_chmrsboggy(arg0, arg2 & 0xFFFF, (arg2 & 0xFFFF0000) >> 16);
+    case 0x4F:
+        func_80800790_chmrsboggy(arg0);
+        return 1;
+    case 0xB8:
+        if (func_80800990_chmrsboggy()) {
+            return 0x109C;
+        }
+        return 0x109B;
+    case 0x95:
+        arg0->actorData[5] = _glsplinefind_entrypoint_0(0x357, (f32*)arg0->actorData);
+        return 1;
+    case 0x23:
+        if (func_800DA980(0x8C, 3) == 3) {
+            flag_setValueFalse(0x8B);
+            func_80102424(arg0, 6);
+        }
+        return 1;
+    case 0x24:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2F:
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_808004F4_chmrsboggy(Actor* arg0)
 {
