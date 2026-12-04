@@ -5,10 +5,6 @@
 # whose fallback body is known to break the boot.  Empty means every .c file is
 # built from its C fallback.
 #
-# The NONMATCHING C of func_80800D58_chalienkids drops the asm label
-# func_80800D68_chalienkids that it also defines, which the still-assembly
-# func_808016D4_chalienkids reads a float from by name.
-src/overlays/ch/alienkids.c
-# func_800A95C4 walks a UNKD_801276D0* with p++ (struct is 0x78 bytes) where the asm adds 4, so the loop
-# bound p != &D_801276F0 is never hit and the per-frame call never returns (boot hang).
-src/core2/1E82660.c
+# Bisected 2026-12-03: these NONMATCHING C bodies hang the boot (1E96E60 before frame 300, 1EB5E70 before frame 3000).
+src/core2/1E96E60.c
+src/core2/1EB5E70.c
