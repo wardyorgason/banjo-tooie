@@ -115,7 +115,72 @@ void cheggproximity_entrypoint_2(Unk80132ED0* arg0)
     _suegg_entrypoint_4(actor, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800330_cheggproximity.s")
+#else
+// NONMATCHING: register numbering only (t0 vs t9 chain), jtbl label
+typedef struct {
+    u8 pad0[0x38];
+    u32 unk38_hi : 8;
+    u32 unk38_23 : 1;
+    u32 unk38_22 : 1;
+    u32 unk38_0 : 22;
+} EggProxFlags;
+
+s32 _suegg_entrypoint_8(Actor*);
+void _chbaddiesetup_entrypoint_1(s32*, s32);
+void _cheggproximity_entrypoint_2(Unk80132ED0*);
+void func_8080048C_cheggproximity(Actor*, u8*);
+void func_80800510_cheggproximity(Actor*, u8*);
+void func_80800588_cheggproximity(Actor*, u8*);
+void func_808005EC_cheggproximity(Actor*, u8*);
+void func_80800650_cheggproximity(Actor*, s32);
+void func_808006A4_cheggproximity(Actor*, u8*);
+
+void func_80800330_cheggproximity(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg0->unk70_10) {
+        case 1:
+            if (_suegg_entrypoint_8(arg0) == 0) {
+                func_8080048C_cheggproximity(arg0, mem);
+            }
+            break;
+        case 2:
+            if (_suegg_entrypoint_8(arg0) == 0) {
+                func_80800510_cheggproximity(arg0, mem);
+            }
+            break;
+        case 3:
+            func_80800588_cheggproximity(arg0, mem);
+            break;
+        case 4:
+            func_808005EC_cheggproximity(arg0, mem);
+            break;
+        case 5:
+            func_80800650_cheggproximity(arg0, (s32)mem);
+            break;
+        case 6:
+            func_808006A4_cheggproximity(arg0, mem);
+            break;
+        default:
+            break;
+    }
+    if (((s8*)mem)[0x39] < 0) {
+        if (((EggProxFlags*)mem)->unk38_22 == 0) {
+            if (*(s32*)((u8*)actor_getAdditionalMem(arg0, 1) + 0xA8) != 0) {
+                event_sendToActorsOfType(0x2C4, 0x74, (s32)arg0->unk0);
+            }
+            if (arg0->unk70_10 == 6) {
+                _chbaddiesetup_entrypoint_1((s32*)_cheggproximity_entrypoint_2, (s32)arg0->unk0);
+            } else {
+                actor_mark_delete(arg0);
+            }
+        }
+    }
+}
+#endif
 
 void func_808001CC_cheggproximity(Actor*);
 s32 ml_vec3f_is_zero(f32*);
