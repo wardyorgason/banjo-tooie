@@ -58,6 +58,13 @@ f32 time_getDelta(void);
 extern s32 D_80802260_chalienkids;
 s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
 void func_80103110(Actor*, u32);
+void _subaddiefade_entrypoint_5(Actor*);
+void _capod_entrypoint_14(void);
+extern s32 D_80802234_chalienkids;
+extern s32 D_80801E60_chalienkids;
+extern s32 D_80801E80_chalienkids;
+extern s32 D_80801EA8_chalienkids;
+extern s32 D_80801E98_chalienkids;
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -125,7 +132,49 @@ void func_80800408_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800D58_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800DB8_chalienkids.s")
+void func_80800DB8_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v1;
+    s32 v2;
+
+    switch (arg1) {
+    case 0x1284:
+        *(f32*)((u8*)arg0 + 0x24) = 200.0f;
+        func_80102424(arg0, 0xF);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        _capod_entrypoint_14();
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x13, 0x2010);
+        break;
+    case 0x1285:
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 5;
+        *(f32*)((u8*)arg0 + 0x24) = 200.0f;
+        func_80102424(arg0, 0xF);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        _capod_entrypoint_14();
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x16, 0x2010);
+        break;
+    case 0x1286:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802234_chalienkids);
+        func_80102424(arg0, 0xC);
+        _subaddiefade_entrypoint_5(arg0);
+        arg0->unk58 = 2.0f;
+        break;
+    case 0x12CE:
+        _capod_entrypoint_14();
+        break;
+    default:
+        v1 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801E60_chalienkids, 4) != 0;
+        v2 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801E80_chalienkids, 3) != 0;
+        if (v1 || v2) {
+            func_80102424(arg0, 0x10);
+        } else if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801EA8_chalienkids, 3)) {
+            func_80102424(arg0, 0x10);
+        } else if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801E98_chalienkids, 2)) {
+            func_80102424(arg0, 9);
+        }
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800FA4_chalienkids.s")
