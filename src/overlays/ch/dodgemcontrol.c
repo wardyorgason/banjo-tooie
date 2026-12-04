@@ -1185,7 +1185,137 @@ void func_80802104_chdodgemcontrol(Actor *arg0)
     func_80018820(arg0->unk6C_0, 0.5f, 1.0f);
 }
 
+extern f32 time_getDelta(void);
+extern f32 func_800138D0(f32);
+extern f32 mlAbsF(f32);
+extern s32 func_80102CF4(Actor *, f32);
+extern void func_80102B2C(Actor *, f32);
+extern void ml_vec3f_apply_scale(f32 *, f32);
+extern f32 func_800F1DCC(f32, f32);
+extern f32 func_808046EC_chdodgemcontrol(Actor *);
+extern void func_808039B8_chdodgemcontrol(Actor *);
+extern void func_80802104_chdodgemcontrol(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack frame 0xA0 vs 0x90 (local slots shifted), .rodata vs R_ labels for float constants
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} DodgemAct2180;
+
+void func_80802180_chdodgemcontrol(Actor *arg0)
+{
+    f32 *mem;
+    f32 dt;
+    f32 sp80;
+    f32 sp84;
+    f32 diff;
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 *pos;
+    f32 *vel;
+
+    mem = (f32 *)actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    diff = func_800F1DCC(arg0->rotation[1], arg0->unk54);
+    ((DodgemAct2180 *)arg0)->unk24 *= 0.95f;
+    sp84 = mlAbsF(func_800138D0(diff));
+    sp80 = func_808046EC_chdodgemcontrol(arg0) * (1.1f - sp84) * dt;
+    mem[3] *= 0.8f;
+    ml_vec3f_getVecFromYaw(sp74, arg0->rotation[1], -40.0f);
+    pos = arg0->position;
+    ml_vec3f_add(pos, sp74);
+    if (func_80102CF4(arg0, sp80) == 0) {
+        func_80102B2C(arg0, sp80);
+    }
+    arg0->rotation[1] += mem[3];
+    ml_vec3f_getVecFromYaw(sp74, arg0->rotation[1], 40.0f);
+    ml_vec3f_add(pos, sp74);
+    ml_vec3f_getVecFromYaw(sp5C, arg0->rotation[1], 48.75f);
+    ml_vec3f_add(sp5C, pos);
+    ml_vec3f_getVecFromYaw(sp68, arg0->rotation[1], ((DodgemAct2180 *)arg0)->unk24);
+    ml_vec3f_add(sp68, mem);
+    if (sp68[0] < 0.0f) {
+        sp68[0] = -sp68[0];
+    }
+    if (sp68[2] < 0.0f) {
+        sp68[2] = -sp68[2];
+    }
+    if (arg0->position[0] < -629.0f) {
+        arg0->position[0] = -629.0f;
+        ml_vec3f_getVecFromYaw(mem, 90.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (sp5C[0] < -655.0f) {
+        sp5C[0] = -655.0f;
+        ml_vec3f_getVecFromYaw(sp50, arg0->rotation[1], 48.75f);
+        arg0->position[0] = sp5C[0] - sp50[0];
+        ml_vec3f_getVecFromYaw(mem, 90.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (629.0f < arg0->position[0]) {
+        arg0->position[0] = 629.0f;
+        ml_vec3f_getVecFromYaw(mem, 270.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (655.0f < sp5C[0]) {
+        sp5C[0] = 655.0f;
+        ml_vec3f_getVecFromYaw(sp44, arg0->rotation[1], 48.75f);
+        arg0->position[0] = sp5C[0] - sp44[0];
+        ml_vec3f_getVecFromYaw(mem, 270.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (629.0f < arg0->position[2]) {
+        arg0->position[2] = 629.0f;
+        ml_vec3f_getVecFromYaw(mem, 180.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (655.0f < sp5C[2]) {
+        sp5C[2] = 655.0f;
+        ml_vec3f_getVecFromYaw(sp38, arg0->rotation[1], 75.0f);
+        arg0->position[2] = sp5C[2] - sp38[2];
+        ml_vec3f_getVecFromYaw(mem, 180.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (arg0->position[2] < -629.0f) {
+        arg0->position[2] = -629.0f;
+        ml_vec3f_getVecFromYaw(mem, 0.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (sp5C[2] < -655.0f) {
+        sp5C[2] = -655.0f;
+        ml_vec3f_getVecFromYaw(sp2C, arg0->rotation[1], 48.75f);
+        arg0->position[2] = sp5C[2] - sp2C[2];
+        ml_vec3f_getVecFromYaw(mem, 0.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    vel = (f32 *)((u8 *)arg0 + 0x28);
+    ml_vec3f_getVecFromYaw(vel, arg0->rotation[1], ((DodgemAct2180 *)arg0)->unk24);
+    ml_vec3f_add(vel, mem);
+    ml_vec3f_apply_scale(vel, dt);
+    ml_vec3f_add(pos, vel);
+    ml_vec3f_apply_scale(mem, 0.7f);
+    if (mem[6] != 0.0f) {
+        mem[6] -= dt;
+    }
+    func_808039B8_chdodgemcontrol(arg0);
+}
+#endif
 
 void func_808026D0_chdodgemcontrol(Actor *arg0)
 {
