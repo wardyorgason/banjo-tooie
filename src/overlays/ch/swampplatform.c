@@ -214,7 +214,38 @@ s32 func_808007A4_chswampplatform(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swampplatform/func_80800804_chswampplatform.s")
+#else
+// NONMATCHING: only the stack offset of vec[] differs (sp+0x88 vs sp+0x78), frame is the same
+f32 func_80103EAC(Actor*);
+#define BT_MAX(x, y) ((x) > (y) ? (x) : (y))
+
+void func_80800804_chswampplatform(Actor* arg0)
+{
+    Actor* arr[5];
+    f32 vec[3];
+    f32 val;
+    f32 t;
+    s32 n;
+    s32 i;
+    s32 step;
+
+    t = func_80103EAC(arg0);
+    val = BT_MAX(BT_MAX(*(f32*)((u8*)arg0 + 0x28), *(f32*)((u8*)arg0 + 0x2C)), *(f32*)((u8*)arg0 + 0x30)) * t;
+    n = _subaddiefind_entrypoint_4(0x28E, arr, 5);
+    step = 0x32 / n;
+    if (val > *(f32*)((u8*)arg0 + 0x34)) {
+        *(f32*)((u8*)arg0 + 0x34) = val;
+    } else {
+        val = *(f32*)((u8*)arg0 + 0x34);
+    }
+    for (i = 0; i < n; i++) {
+        func_80103DFC(arr[i], vec);
+        _sumumbofx_entrypoint_7(actor_getAdditionalMem(arg0, 1), val, i * step, (i + 1) * step, vec, 0, 0);
+    }
+}
+#endif
 
 extern ActorData D_808009F8_chswampplatform;
 ActorData* chswampplatform_entrypoint_0()
