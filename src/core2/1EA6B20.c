@@ -114,4 +114,13 @@ s32 func_800CD544(f32 *arg0, f32 arg1, s32 arg2, s32 arg3)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA6B20/func_800CDBA8.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA6B20/func_800CDFA8.s")
+extern u8 D_8012AF70[];
+
+Unk80132ED0 *func_800CDFA8(s32 arg0, s32 *arg1)
+{
+    Unk80132ED0 **tab;
+
+    tab = (Unk80132ED0 **)D_8012AF70;
+    *arg1 = D_8012AF70[arg0 + 0x80];
+    return tab[arg0];
+}
