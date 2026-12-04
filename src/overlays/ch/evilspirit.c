@@ -208,7 +208,55 @@ void func_80800A4C_chevilspirit(Actor *arg0, s32 arg1, s32 arg2, f32 *arg3, Acto
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800BFC_chevilspirit.s")
+#else
+// NONMATCHING: scheduling and constant reuse only (same stores/constants/arithmetic)
+void func_80800BFC_chevilspirit(Actor *arg0, s32 arg1, s32 arg2, s16 *arg3, u8 *arg4) {
+    Gfx **gfxp;
+    s32 *pos;
+    Gfx *gfx;
+    s32 a;
+    s32 b;
+    s32 v;
+
+    gfxp = (Gfx **)arg1;
+    pos = (s32 *)arg2;
+    a = (arg3[0] + pos[0]) & 0xFFFC;
+    b = (arg3[1] + pos[1]) & 0xFFFC;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE7000000;
+    gfx->words.w1 = 0;
+    v = (s32)(arg4[3] * arg0->alpha) >> 8;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF8000000;
+    gfx->words.w1 = (((arg4[2] >> 2) & 0xFF) << 8) | ((arg4[0] >> 2) << 24) | (((arg4[1] >> 2) & 0xFF) << 16) | (((v >> 1) + (v >> 2)) & 0xFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE4000000 | (((a + 8) & 0xFFF) << 12) | ((b + 8) & 0xFFF);
+    gfx->words.w1 = (((a - 8) & 0xFFF) << 12) | ((b - 8) & 0xFFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE1000000;
+    gfx->words.w1 = 0;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF1000000;
+    gfx->words.w1 = 0x01000100;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE7000000;
+    gfx->words.w1 = 0;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF8000000;
+    gfx->words.w1 = (arg4[2] << 8) | (arg4[0] << 24) | (arg4[1] << 16) | (v & 0xFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE4000000 | (((a + 4) & 0xFFF) << 12) | ((b + 4) & 0xFFF);
+    gfx->words.w1 = (((a - 4) & 0xFFF) << 12) | ((b - 4) & 0xFFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE1000000;
+    gfx->words.w1 = 0;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF1000000;
+    gfx->words.w1 = 0x01000100;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800E20_chevilspirit.s")
