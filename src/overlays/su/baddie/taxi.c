@@ -138,7 +138,40 @@ void subaddietaxi_entrypoint_7(Unk80132ED0 *arg0) {
     _subaddiefade_entrypoint_1(self, 0xFF);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_8.s")
+#else
+// NONMATCHING: 0.45f literal lands in .rodata not R_ label; 1.0f/arg3 hoisted out of both branches
+typedef struct {
+    f32 unk0[3];
+    u8 padC[0xC];
+    f32 unk18;
+} Unk80800604_subaddietaxi;
+
+s32 func_800CB518(s32);
+void func_800EFE50(f32 *, f32 *, f32 *, f32);
+void _fxsparkle_entrypoint_1(f32 *, u32);
+
+void subaddietaxi_entrypoint_8(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4) {
+    Actor *self;
+    Unk80800604_subaddietaxi *mem;
+    f32 r;
+
+    self = func_80106790((Unk80132ED0 *)arg0);
+    mem = func_8010410C();
+    if (func_800CB518(arg4) & 1) {
+        _fxsparkle_entrypoint_1(self->position, 0xB);
+    }
+    func_800EFE50(self->position, arg1, mem->unk0, arg2);
+    self->scale = ml_map_f(arg3, 0.0f, 1.0f, 0.01f, mem->unk18);
+    if (arg3 > 0.45f) {
+        r = 1.0f / arg3;
+    } else {
+        r = ml_map_f(arg3, 0.0f, 0.45f, 0.01f, 1.0f / arg3);
+    }
+    func_8008AF04(func_80104248(self), *(s32 *)&r);
+}
+#endif
 
 void subaddietaxi_entrypoint_9(Actor *arg0, s32 arg1) {
     if (arg0->unk64_17) {
