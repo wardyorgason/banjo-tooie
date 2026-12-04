@@ -17,6 +17,7 @@ extern ActorData D_808006BC_chcrystalbaddie;
 extern s32 D_808006CC_chcrystalbaddie;
 
 extern void* func_80101080(void);
+extern s32 _subaddierouteDll_entrypoint_4(Actor*);
 extern Actor* func_80106790(Unk80132ED0 *);
 extern s32 func_80107070(Actor *, s32);
 extern void actor_mark_delete(Actor *);
