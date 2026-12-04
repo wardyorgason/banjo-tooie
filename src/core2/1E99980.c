@@ -487,7 +487,8 @@ extern Gfx D_8011A840[];
 
 #define ROUND_UP_DIVIDE(x, y) (((x) + (y) - 1) / (y))
 
-#if 0
+#ifdef NONMATCHING
+// NONMATCHING: instruction scheduling only (cur_gfx++ addiu placement, ori/andi interleaving)
 // Scratch: https://decomp.me/scratch/iFD8T
 // Much higher percent scratch with expanded macros: https://decomp.me/scratch/cyGKA
 
