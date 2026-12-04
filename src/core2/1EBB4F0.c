@@ -426,7 +426,51 @@ void func_800E2A3C(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2AA4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2C54.s")
+void func_800E2C54(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32 arg3, f32* arg4, f32* arg5, f32* arg6)
+{
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 pos[3];
+    Gfx* g;
+
+    if (arg6 != NULL)
+    {
+        sx = arg6[0];
+        sy = arg6[1];
+        sz = arg6[2];
+    }
+    else
+    {
+        sx = sy = sz = 1.0f;
+    }
+    if (!func_800E1C00((Gfx**)arg1, (ImageStruct*)arg4, sx, sy, pos))
+    {
+        func_800E23A4();
+        return;
+    }
+    func_800E1DF4((Gfx**)arg0, arg1);
+    func_80019CD4();
+    func_800191F8(pos[0], pos[1], pos[2]);
+    if (arg5 != NULL)
+    {
+        mlMtxRotatePYR(arg5[0], arg5[1], arg5[2]);
+    }
+    if (arg6 != NULL || arg3 != 0)
+    {
+        mlMtxScale_xyz((arg3 != 0) ? -sx : sx, sy, sz);
+    }
+    mlMtxApply(arg0->mtx);
+    g = arg0->gfx++;
+    g->words.w0 = 0xDA380002;
+    g->words.w1 = (u32)arg0->mtx;
+    arg0->mtx++;
+    func_800E204C((Gfx**)arg0, arg1);
+    func_800E2180((Gfx**)arg0, arg1, arg2);
+    func_800E2260((Gfx**)arg0, arg1);
+    gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    func_800E22F0((s32)arg0, (s32)arg1);
+}
 
 f32 func_800E2DF0(void) {
     f32 scale;
