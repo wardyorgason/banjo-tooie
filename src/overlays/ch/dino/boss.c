@@ -11,6 +11,21 @@ extern u32 D_80802C78_chdinoboss;
 extern u32 D_80802C88_chdinoboss;
 extern u32 D_80802C98_chdinoboss;
 extern f32 D_80802CA8_chdinoboss[];
+extern u32 D_80802BEC_chdinoboss;
+extern u32 D_80802C28_chdinoboss;
+extern u32 D_80802C14_chdinoboss;
+extern u32 D_80802BF4_chdinoboss;
+extern u32 D_80802C34_chdinoboss;
+extern u32 D_80802C04_chdinoboss;
+extern s32 func_800E15CC(s32, f32, f32);
+extern void func_80018820(s32, f32, f32);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+extern s32 _subaddieskeleton_entrypoint_1(Actor*, s32, f32*);
+extern f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+extern s32 func_80800E2C_chdinoboss(void);
+void func_80801ECC_chdinoboss(s32, s32);
+void func_80801A44_chdinoboss(Actor*, f32*);
 
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
 Actor* _subaddiefind_entrypoint_2(s32, s32);
@@ -33,7 +48,56 @@ ActorData*chdinoboss_entrypoint_1(void) {
     return &D_80802B88_chdinoboss;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800018_chdinoboss.s")
+#else
+// NONMATCHING: sp40[] Prop* array one stack slot high (sp+0x40 vs sp+0x3C); all else identical
+void func_80800018_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    Prop* sp40[20];
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_80102FDC(arg0, arg0->scale * 1.25f);
+    ml_vec3f_copy((f32*)(p + 0x104), arg0->position);
+    *(s16*)(p + 0x138) = 0;
+    *(s16*)(p + 0x164) = 1;
+    flag_setValueFalse(1);
+    *(u8*)((u8*)arg0 + 0x5E) = 0x1E;
+    *(s16*)(p + 0x11C) = *(u8*)((u8*)arg0 + 0x5E);
+    *(s16*)(p + 0x138) = 0;
+    func_80109EEC(arg0, 0x40);
+    func_80109FE8(arg0, 0);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 0x1A);
+    } else if (func_800D395C()) {
+        if (flag_getValue(0x172)) {
+            func_8080248C_chdinoboss(arg0, 0xD, 0x30);
+            func_80800F70_chdinoboss(arg0, 3);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1801, 6, arg0->position, 0x57);
+        } else {
+            func_8080248C_chdinoboss(arg0, 0x28, 0x30);
+            func_80800F70_chdinoboss(arg0, 2);
+        }
+    } else if (flag_getValue(0xE5)) {
+        func_80101FDC(arg0, 0x14);
+        func_80109EEC(arg0, 1);
+        if (func_80800E2C_chdinoboss() == 4) {
+            func_80101FDC(arg0, 0x18);
+        }
+    }
+    if (!func_800D395C()) {
+        if (!_glcutDll_entrypoint_20()) {
+            _chintrotext_entrypoint_2(1);
+        }
+    }
+    *(s16*)p = _gccubesearch_entrypoint_9(0x154, sp40, 0x14);
+    for (i = 0; i < *(s16*)p; i++) {
+        ml_vec3s_to_vec3f((f32*)(p + 4 + i * 12), (s16*)sp40[i]);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800220_chdinoboss.s")
 
@@ -118,7 +182,20 @@ void func_80801660_chdinoboss(Actor* arg0, f32 arg1, f32 arg2) {
     func_800EEC30(arg0->position, *(f32*)(p + 0x12C) + arg1, *(f32*)(p + 0x130), *(f32*)(p + 0x134) + arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808016C0_chdinoboss.s")
+void func_808016C0_chdinoboss(Actor* arg0)
+{
+    f32* pos;
+
+    pos = arg0->position;
+    if (_subaddieaudioquick_entrypoint_3(arg0, pos, &D_80802A2C_chdinoboss, 0.94f)) {
+        func_800E15CC(0, 30.0f, 0.9f);
+        func_80018820(0, 1.0f, 0.3f);
+    }
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80802BEC_chdinoboss, &D_80802C28_chdinoboss);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80802A48_chdinoboss, &D_80802C14_chdinoboss);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80802BF4_chdinoboss, &D_80802C34_chdinoboss);
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80802C04_chdinoboss, 0.07f);
+}
 
 void func_808017A0_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802A48_chdinoboss, &D_80802C40_chdinoboss);
@@ -148,7 +225,37 @@ void func_808018D0_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802C98_chdinoboss, 0.1f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801900_chdinoboss.s")
+#else
+// NONMATCHING: commutative addu operand order (v1,t0 vs t0,v1) and temp register numbers only
+void func_80801900_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    Actor* actor;
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp28[2];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk70_10 == 8) {
+        func_80801A44_chdinoboss(arg0, sp30);
+    } else {
+        ml_vec3f_copy(sp30, (f32*)(p + 4 + *(s16*)(p + 0xF4 + *(s32*)(p + 0x120) * 2) * 12));
+    }
+    _subaddieskeleton_entrypoint_1(arg0, 5, sp3C);
+    func_800F18FC(sp3C, sp30, sp28);
+    actor = func_80108528(0x398, sp3C, (s32)sp28[1], &arg0);
+    func_80102FDC(actor, rand_fBounded(2.0f, 4.0f));
+    ml_getdiff_vec3f((f32*)((u8*)actor + 0x28), sp30, sp3C);
+    ml_vec3f_set_length((f32*)((u8*)actor + 0x28), 3500.0f);
+    if (arg0->unk70_10 == 8) {
+        *(u8*)((u8*)actor + 0x65) &= 0xFFEF;
+    } else {
+        *(u8*)((u8*)actor + 0x65) |= 0x10;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801A44_chdinoboss.s")
@@ -171,7 +278,43 @@ void func_80801A44_chdinoboss(Actor* arg0, f32* arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801AE4_chdinoboss.s")
+#else
+// NONMATCHING: sp58 stack slot (0x68 vs 0x58) and 160000.0f comes from .rodata instead of R_80802A14
+void func_80801AE4_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp58[3];
+    s32 i;
+    s32 j;
+    s32 r;
+    s32 flag;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_8010D254(sp58);
+    for (i = 0; i < *(s16*)(p + 2); i++) {
+        *(s16*)(p + 0xF4 + i * 2) = -1;
+        do {
+            r = rand_iBounded(0, *(s16*)p);
+            flag = 1;
+            for (j = i - 1; j >= 0; j--) {
+                if (r == *(s16*)(p + 0xF4 + j * 2)) {
+                    flag = 0;
+                    break;
+                }
+            }
+            if (flag) {
+                if (160000.0f < ml_vec3f_distance_sq(sp58, (f32*)(p + 4 + r * 12))) {
+                    *(s16*)(p + 0xF4 + i * 2) = r;
+                } else {
+                    flag = 0;
+                }
+            }
+        } while (!flag);
+    }
+}
+#endif
 
 s32 func_80801C28_chdinoboss(Actor* arg0) {
     s32 v = *(u8*)((u8*)arg0 + 0x5E);
@@ -269,7 +412,46 @@ void func_80801F44_chdinoboss(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801FAC_chdinoboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_8080232C_chdinoboss.s")
+#else
+// NONMATCHING: r spill slot (sp+0x4C vs sp+0x44) and $f10/$f16 swapped; same calls and constants
+void func_8080232C_chdinoboss(Actor* arg0, f32* arg1, f32* arg2)
+{
+    u8* p;
+    f32 out[3];
+    f32 dir[3];
+    f32 ang2[2];
+    f32 ang1[2];
+    f32 m1;
+    f32 mag;
+    f32 t;
+    s32 r;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (*(s16*)(p + 0x13E) != 0) {
+        r = timer_reachedZero((f32*)(p + 0x140));
+        t = func_800F12D4(*(f32*)(p + 0x140), 0.0f, *(f32*)(p + 0x144), 1.0f, 0.0f);
+        func_800F1A88((f32*)(p + 0x148), ang2);
+        func_800F1A88(arg1, ang1);
+        m1 = ml_vec3f_magnitude((f32*)(p + 0x148));
+        mag = (ml_vec3f_magnitude(arg1) - m1) * t + m1;
+        for (i = 0; i < 2; i++) {
+            ang1[i] = func_800F1DCC(ang1[i], ang2[i]) * t + ang2[i];
+        }
+        func_800EEBF0(dir, ang1, mag);
+        func_800A516C(out, arg2, dir);
+        func_80801ECC_chdinoboss((s32)dir, (s32)out);
+        if (r) {
+            *(s16*)(p + 0x13E) = 0;
+        }
+    } else {
+        func_800A516C(out, arg2, arg1);
+        func_80801ECC_chdinoboss((s32)arg1, (s32)out);
+    }
+}
+#endif
 
 void func_8080248C_chdinoboss(Actor* arg0, s32 arg1, s32 arg2) {
     u8* p = actor_getAdditionalMem(arg0, 0);
