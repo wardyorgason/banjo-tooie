@@ -505,7 +505,90 @@ void func_80800F24_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800F9C_chstoneballcontrol.s")
+#else
+// NONMATCHING: flag_setValue arg load scheduling (li a0/a1 swapped around the jal), jump table label
+extern s32 D_8080509C_chstoneballcontrol[];
+s32 _sukickball_entrypoint_3(void);
+s32 activePlayer_includedInTransformMask(s32);
+s32 collectable_isSpawned(s32, s32);
+void func_800F4CEC(s32, u32);
+void _sukickball_entrypoint_18(Actor *);
+Actor *func_801084B0(s32, Actor **);
+void func_80800F24_chstoneballcontrol(Actor *, s32, s32);
+void func_8080128C_chstoneballcontrol(Actor *);
+void func_80801330_chstoneballcontrol(Actor *, s32);
+void actor_mark_delete(Actor *);
+
+void func_80800F9C_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+    Actor *obj;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[0x39] = _sukickball_entrypoint_3();
+    mem[0x3C] = 0;
+    if (flag_getValue(0x667) != 0 || activePlayer_includedInTransformMask(0x80) == 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (map_getCurrent() != 0xBB) {
+        flag_setValue(0x65A, 1);
+    }
+    mem[0x3A] = D_8080509C_chstoneballcontrol[mem[0x39]];
+    switch (mem[0x39]) {
+    case 0:
+        mem[0x39] = 0;
+        func_80800F24_chstoneballcontrol(arg0, flag_getValue(0x5E), mem[0x39]);
+        break;
+    case 1:
+        func_80800F24_chstoneballcontrol(arg0, flag_getValue(0x5F), mem[0x39]);
+        break;
+    case 2:
+        func_80800F24_chstoneballcontrol(arg0, collectable_isSpawned(3, 1), mem[0x39]);
+        break;
+    case 4:
+        for (i = 0; i != 8; i++) {
+            if (func_800F6438(i)) {
+                func_800F4CEC(i, 0);
+            }
+        }
+        mem[0x3A] = _gcstatusDll_entrypoint_11();
+        break;
+    case 3:
+        break;
+    }
+    func_8080128C_chstoneballcontrol(arg0);
+    if (mem[0x39] == 4) {
+        mem[0xA] = 1;
+    } else {
+        mem[0xA] = 2;
+    }
+    mem[0xB] = 1;
+    mem[0xC] = 1;
+    mem[0xD] = 1;
+    for (i = 0; i < mem[0x3A]; i++) {
+        switch (mem[0xA + i]) {
+        case 1:
+            obj = func_801084B0(0x1B6, &arg0);
+            *(Unk80132ED0 **)(mem + 0x10 + i * 4) = obj->unk0;
+            obj->unk3C = arg0->unk0;
+            break;
+        case 2:
+            break;
+        }
+        func_80801330_chstoneballcontrol(arg0, i);
+    }
+    if (map_getCurrent() == 0xBB) {
+        func_8080145C_chstoneballcontrol(arg0);
+        *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x1C;
+    }
+    _sukickball_entrypoint_18(arg0);
+    mem[0x3C] = 1;
+}
+#endif
 
 void func_8080120C_chstoneballcontrol(Actor *arg0)
 {
