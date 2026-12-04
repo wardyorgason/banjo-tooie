@@ -29,6 +29,9 @@ void func_800E44FC(void*);
 void func_800E7C28(void*);
 void func_800E7CF4(void*);
 void func_800E4208(void);
+u32* _gldbstring_entrypoint_0(u32*, u32);
+char* _gldbstring_entrypoint_1(u32*, s16);
+void _gldbstring_entrypoint_2(s32);
 
 typedef struct {
     /* 0x00 */ u8 unk0;
@@ -51,6 +54,21 @@ extern CreditsTableEntry D_80801208_chcredits[];
 extern CreditsTableEntry D_80801202_chcredits[];
 extern CreditsTableEntry D_808012C0_chcredits[];
 extern CreditsTableEntry D_808012BA_chcredits[];
+
+typedef struct {
+    s8 unk0;
+    u8 pad[7];
+} CreditsByteEntry;
+
+extern CreditsByteEntry D_80801204_chcredits[];
+extern CreditsByteEntry D_808012BC_chcredits[];
+extern CreditsByteEntry D_808012BD_chcredits[];
+extern CreditsByteEntry D_808012BE_chcredits[];
+extern u32 R_808011B0_chcredits;
+extern u32 R_808011B4_chcredits;
+extern u32 R_808011B8_chcredits;
+extern u32 R_808011BC_chcredits;
+extern u32 R_808011C0_chcredits;
 extern f32 D_8080155C_chcredits;
 extern f32 D_80801578_chcredits[][3];
 extern f32 D_80801560_chcredits[][3];
@@ -276,7 +294,111 @@ void func_808003E8_chcredits(s32 *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800464_chcredits.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x38, D_8012760D+3 base folding (offsets 3/4 vs 0/1), R_808011B4/BC
+// hoisted into a register by the original but rematerialised in the loop here; register choice
+void func_80800464_chcredits(Actor* arg0)
+{
+    u8* mem;
+    u32* text;
+    s32 i;
+    u8* p;
+    char* s;
+    s32 id;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (D_8012760D.unk3.unk1 == 2)
+    {
+        v = D_808012BC_chcredits[D_8012760D.unk3.unk0].unk0;
+        id = v + 0x1B86;
+        p = mem;
+        if (v >= 0)
+        {
+            text = _gldbstring_entrypoint_0(NULL, id);
+            for (i = 0; i != 2; i++)
+            {
+                s = _gldbstring_entrypoint_1(text, i);
+                if (s != NULL)
+                {
+                    string_copy((char*)p, s);
+                }
+                else
+                {
+                    string_copy((char*)p, (char*)&R_808011B0_chcredits);
+                }
+                p += 0x80;
+            }
+            _gldbstring_entrypoint_2(id);
+        }
+        else
+        {
+            for (i = 0; i != 0x100; i += 0x80)
+            {
+                string_copy((char*)p, (char*)&R_808011B4_chcredits);
+                p += 0x80;
+            }
+        }
+        id = D_808012BD_chcredits[D_8012760D.unk3.unk0].unk0 + 0x1B88;
+        text = _gldbstring_entrypoint_0(NULL, id);
+        s = _gldbstring_entrypoint_1(text, D_808012BE_chcredits[D_8012760D.unk3.unk0].unk0);
+        string_copy((char*)(mem + 0x100), s);
+        _gldbstring_entrypoint_2(id);
+    }
+    else
+    {
+        v = D_80801204_chcredits[D_8012760D.unk3.unk0].unk0;
+        id = v + 0x1B68;
+        p = mem;
+        if (v >= 0)
+        {
+            text = _gldbstring_entrypoint_0(NULL, id);
+            for (i = 0; i != 2; i++)
+            {
+                s = _gldbstring_entrypoint_1(text, i);
+                if (s != NULL)
+                {
+                    string_copy((char*)p, s);
+                }
+                else
+                {
+                    string_copy((char*)p, (char*)&R_808011B8_chcredits);
+                }
+                p += 0x80;
+            }
+            _gldbstring_entrypoint_2(id);
+        }
+        else
+        {
+            for (i = 0; i != 0x100; i += 0x80)
+            {
+                string_copy((char*)p, (char*)&R_808011BC_chcredits);
+                p += 0x80;
+            }
+        }
+        id = D_8012760D.unk3.unk0 + 0x1B6F;
+        text = _gldbstring_entrypoint_0(NULL, id);
+        p = mem + 0x100;
+        for (i = 0; i != 3; i++)
+        {
+            s = _gldbstring_entrypoint_1(text, i);
+            if (s != NULL)
+            {
+                string_copy((char*)p, s);
+            }
+            else
+            {
+                string_copy((char*)p, (char*)&R_808011C0_chcredits);
+            }
+            p += 0x80;
+        }
+        _gldbstring_entrypoint_2(id);
+    }
+}
+#endif
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800710_chcredits.s")
 

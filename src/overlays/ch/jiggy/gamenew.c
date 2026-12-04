@@ -301,7 +301,99 @@ void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern s32 _sujiggy_entrypoint_6(s32);
+extern s32 _sujiggy_entrypoint_7(s32);
+extern s32 rand2_iBounded(s32, s32);
+extern f32 rand2_f(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800834_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 0x110 vs 0x108 (mem spilled to sp+0x50), used[]/list[] 12 bytes high,
+// li 255 vs li -1 register, temp register numbers; same calls/constants/offsets/loop shape
+void func_80800834_chjiggygamenew(Actor *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    s32 used[0x14];
+    s32 list[0x14];
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    s8 v;
+    s32 *lp;
+    u8 *base;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    base = (u8 *)mem;
+    for (i = 0; i < 0x14; i++) {
+        mem[i].unk1 = -1;
+        mem[i].unk0 = 0;
+        mem[i].unk2 = 0;
+        func_808007E4_chjiggygamenew(mem, 0x934, i);
+        used[i] = 0;
+        base[0x1F4 + i] = -1;
+        base[0x208 + i] = -1;
+    }
+    i = 0;
+    n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+    if (n > 0) {
+        lp = list;
+        do {
+            do {
+                j = rand2_iBounded(0, 0x14);
+            } while (used[j] != 0);
+            *lp = j;
+            used[j] = -1;
+            i++;
+            lp++;
+            n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+        } while (i < n);
+    }
+    i = 0;
+    n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+    if (n > 0) {
+        lp = list;
+        do {
+            do {
+                j = rand2_iBounded(0, 0x14);
+            } while (mem[j].unk1 != -1);
+            mem[j].unk1 = *lp;
+            func_808007E4_chjiggygamenew(mem, 0xA4, j);
+            mem[j].unk8 = 2.0f;
+            base[0x1F4 + *lp] = j;
+            i++;
+            lp++;
+            n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+        } while (i < n);
+    }
+    n = _sujiggy_entrypoint_7(*(s32 *)((u8 *)arg0 + 0x2C));
+    if (n > 0) {
+        do {
+            j = rand2_iBounded(1, 3);
+            v = (s8)j;
+            if (!(rand2_f() < 0.5f)) {
+                v = -v;
+            }
+            do {
+                k = rand2_iBounded(0, 0x14);
+            } while (mem[k].unk0 != 0);
+            mem[k].unk0 = v;
+            i++;
+            n = _sujiggy_entrypoint_7(*(s32 *)((u8 *)arg0 + 0x2C));
+        } while (i < n);
+    }
+    i = 1;
+    do {
+        do {
+            j = rand2_iBounded(0, 0x14);
+        } while (mem[j].unk2 != 0);
+        mem[j].unk2 = i;
+        i++;
+    } while (i != 0x15);
+    *(s32 *)((u8 *)arg0 + 0x24) = -1;
+}
+#endif
 
 void func_80800AF8_chjiggygamenew(Actor *arg0)
 {
@@ -353,7 +445,66 @@ void func_80800B88_chjiggygamenew(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800CC0_chjiggygamenew.s")
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} ChJiggyRect;
+
+extern ChJiggyRect D_80803D8C_chjiggygamenew[];
+s32 _glglobalsettings_entrypoint_3(void);
+extern int func_800E4140(s32, s32);
+void func_808035FC_chjiggygamenew(Unk80132ED0 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808019E0_chjiggygamenew.s")
+#else
+// NONMATCHING: branch-likely vs plain branch + delay-slot filling on the rect test, spill slots 8 apart
+// (pos/p swapped in the frame), instruction scheduling of the f22/f20 setup; same loads/stores/ops
+s32 func_808019E0_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    f32 p[3];
+    f32 pos[2];
+    f32 best;
+    s32 bestIdx;
+    s32 i;
+    s32 sel;
+    ChJiggyRect *rect;
+    f32 *tbl;
+
+    bestIdx = 0;
+    func_808035FC_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), pos);
+    sel = _glglobalsettings_entrypoint_3() ? 1 : 0;
+    rect = &D_80803D8C_chjiggygamenew[sel];
+    best = -1.0f;
+    if (rect->unk0 <= pos[0] && pos[0] <= rect->unk4 && rect->unk8 <= pos[1] && pos[1] <= rect->unkC) {
+        tbl = D_80803AE0_chjiggygamenew[0];
+        for (i = 0; i < 0x14; i++) {
+            func_800E4140((s32)tbl, (s32)p);
+            if (best == -1.0f || (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]) < best) {
+                best = (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]);
+                bestIdx = i;
+            }
+            tbl += 3;
+        }
+        return bestIdx + 0x15;
+    }
+    tbl = D_80803BD0_chjiggygamenew[0];
+    for (i = 0; i < 0x14; i++) {
+        func_800E4140((s32)tbl, (s32)p);
+        if (best == -1.0f || (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]) < best) {
+            best = (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]);
+            bestIdx = i;
+        }
+        tbl += 3;
+    }
+    if (best < 625.0f) {
+        return bestIdx + 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801C20_chjiggygamenew.s")
@@ -579,7 +730,52 @@ void chjiggygamenew_entrypoint_1(void)
 }
 #endif
 
+extern u8 D_80803DE4_chjiggygamenew[];
+extern u8 D_80803DF8_chjiggygamenew[];
+extern s32 func_80014F00(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/chjiggygamenew_entrypoint_2.s")
+#else
+// NONMATCHING: table bytes read as D_80803DF8+1/+3/+5 here vs separate D_80803DF9/DFB/DFD labels,
+// register choice and instruction scheduling; same multu/addiu/sll/addu/lhu/sh sequence
+void chjiggygamenew_entrypoint_2(void)
+{
+    u16 *t;
+    u8 *tab;
+    s32 i;
+    s32 idx;
+
+    t = (u16 *)func_80014F00();
+    if (_glglobalsettings_entrypoint_3()) {
+        tab = D_80803DF8_chjiggygamenew;
+        idx = tab[1] * 0x130 + tab[0];
+        t[idx] = t[idx - 1];
+        idx = tab[3] * 0x130 + tab[2];
+        t[idx] = t[idx - 1];
+        idx = tab[5] * 0x130 + tab[4];
+        t[idx] = t[idx - 1];
+    } else {
+        tab = D_80803DE4_chjiggygamenew;
+        idx = tab[1] * 0x130 + tab[0];
+        t[idx] = t[idx - 1];
+        idx = tab[3] * 0x130 + tab[2];
+        t[idx] = t[idx - 1];
+        tab += 4;
+        for (i = 0; i < 2; i++) {
+            idx = tab[1] * 0x130 + tab[0];
+            t[idx] = t[idx - 1];
+            idx = tab[3] * 0x130 + tab[2];
+            t[idx] = t[idx - 1];
+            idx = tab[5] * 0x130 + tab[4];
+            t[idx] = t[idx - 1];
+            idx = tab[7] * 0x130 + tab[6];
+            t[idx] = t[idx - 1];
+            tab += 8;
+        }
+    }
+}
+#endif
 
 extern ActorData D_80803E50_chjiggygamenew;
 ActorData* chjiggygamenew_entrypoint_3()
