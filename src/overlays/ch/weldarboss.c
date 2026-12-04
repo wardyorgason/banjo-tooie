@@ -86,6 +86,9 @@ void character_getCoords(s32, f32[3]);
 void func_800F5D9C(s32, f32*);
 f32 func_800F1DF4(f32[3], f32[3]);
 void func_800F8418(s32, f32*);
+s32 func_80803DD8_chweldarboss(Actor*);
+s32 func_800F0008(f32*, f32, f32*, f32);
+extern s32 D_80804A94_chweldarboss;
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -292,7 +295,44 @@ void func_80803080_chweldarboss(Actor* arg0, s32 arg1)
     func_800F8418(arg1, sp44);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803184_chweldarboss.s")
+#else
+// NONMATCHING: only the spilled pointer's stack slot differs (sp+0x20 vs sp+0x24); frame size and all else match
+s32 func_80803184_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 sp28;
+    f32* p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == -1) {
+        return 0;
+    }
+    if (func_800F6478(arg1) == 0) {
+        return 0;
+    }
+    sp28 = func_800F5BF0(arg1, sp2C);
+    p = (f32*)((u8*)mem + 0x44);
+    ml_vec3f_copy(sp38, p);
+    ml_translateAngleDist(sp38, arg0->rotation[1], 100.0f);
+    if (func_800F0008(sp2C, sp28, sp38, 175.0f) != 0) {
+        if (character_includedInTransformMask(arg1, 0x10000) != 0) {
+            func_800F7B9C(arg1, 0x86);
+            mem->unk78 = character_getActiveIndex();
+            func_80803DD8_chweldarboss(arg0);
+            return 2;
+        }
+        _subaddieaudioquick_entrypoint_2(arg0, p, &D_80804A94_chweldarboss);
+        func_80018820(0, 1.2f, 0.4f);
+        mem->unk76 = arg1;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_808032A8_chweldarboss(Actor* arg0)
 {
