@@ -22,13 +22,44 @@ void _gspropctrl_entrypoint_11(void*, f32*);
 s32 _glsplinefind_entrypoint_3(f32*);
 s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
 extern s32 D_80801070_chfactorysparkroom[];
+extern s32 D_80801060_chfactorysparkroom[];
+typedef struct {
+    f32 v[3];
+} SparkVec3;
+extern SparkVec3 D_8080107C_chfactorysparkroom;
+extern SparkVec3 D_80801088_chfactorysparkroom;
+s32 timer_reachedZero_dupe(f32*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32*);
+void* func_800D7520(s32);
+void func_800C7A68(void*, f32, f32*);
+f32 func_800EFC7C(f32*, f32*);
+f32 rand_f(void);
+s32 func_800F3214(f32*, f32*, f32*, f32);
+s32 func_800F581C(s32);
+s32 func_800F55FC(s32);
+s32 character_isStable(s32);
+void func_800F796C(s32, s32);
+void _chelectricfence_entrypoint_1(Actor*, f32*);
+void func_80018820(s32, f32, f32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, s32*);
+void func_808005E0_chfactorysparkroom(Actor*, f32*);
+void func_808006D0_chfactorysparkroom(Actor*, f32);
+void func_808007E0_chfactorysparkroom(Actor*);
+void func_80800B60_chfactorysparkroom(Actor*, s32);
+void func_80800BE0_chfactorysparkroom(Actor*, s32);
 
 typedef struct {
-    /* 0x00 */ s32 pad0[4];
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ f32 unk8;
+    /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
     /* 0x18 */ s32 unk18;
-    /* 0x1C */ s32 pad1C;
+    /* 0x1C */ s32 unk1C;
 } SparkItem; /* size 0x20 */
 
 #ifndef NONMATCHING
@@ -54,7 +85,84 @@ void func_80800000_chfactorysparkroom(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_8080013C_chfactorysparkroom.s")
+#else
+// NONMATCHING: stack slots of local vec arrays, a move scheduling, R_ rodata labels
+void func_8080013C_chfactorysparkroom(Actor* arg0)
+{
+    SparkItem* p;
+    u32 i;
+    f32 f20;
+    f32 closest;
+    f32 d;
+    f32 f;
+    f32 posCC[3];
+    f32 posB4[3];
+    f32 posA8[3];
+    f32 pos94[3];
+    f32 pos88[3];
+    f32 pos7C[3];
+    f32 pos70[3];
+
+    closest = 10000000.0f;
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < arg0->unk6C_0; i++, p++) {
+        if (p->unk4 == 0.0f) {
+            if (timer_reachedZero_dupe(&p->unk0) && *(s32*)((u8*)arg0 + 0x34) < 4) {
+                func_80800BE0_chfactorysparkroom(arg0, i);
+            }
+        } else if (timer_reachedZero_dupe(&p->unk4)) {
+            func_80800B60_chfactorysparkroom(arg0, i);
+        } else {
+            f20 = ml_map_f(p->unk4, p->unk0, 0.0f, p->unk8, p->unkC);
+            *(SparkVec3*)pos94 = D_8080107C_chfactorysparkroom;
+            *(SparkVec3*)pos88 = D_80801088_chfactorysparkroom;
+            character_getCoords(character_getActiveIndex(), posA8);
+            func_800C7A68(func_800D7520(p->unk18), f20, posB4);
+            d = func_800EFC7C(posA8, posB4);
+            if (d < closest) {
+                closest = d;
+                ml_vec3f_copy(posCC, posB4);
+            }
+            posB4[1] += 50.0f;
+            func_800F3214(pos7C, pos94, pos88, rand_f() * 0.2f + 0.8f);
+            func_800C8E84(p->unk1C, (u32*)pos7C);
+            func_800C8CB8(p->unk1C, posB4);
+        }
+    }
+    if (closest < 10000000.0f) {
+        *(u8*)((u8*)arg0 + 0x50) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x50), posCC, 1, D_80801060_chfactorysparkroom, arg0->unk70_0);
+    } else {
+        *(u8*)((u8*)arg0 + 0x50) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x50), posCC, 0, D_80801060_chfactorysparkroom, arg0->unk70_0);
+    }
+    if (arg0->unk54 == 0.0f) {
+        if (!(func_800F581C(character_getActiveIndex()) & 0x8000000) && !(func_800F55FC(character_getActiveIndex()) & 0x8000000)) {
+            return;
+        }
+        if (!character_isStable(character_getActiveIndex())) {
+            return;
+        }
+        character_getCoords(character_getActiveIndex(), arg0->position);
+        func_800F796C(character_getActiveIndex(), 3);
+        _chelectricfence_entrypoint_1(arg0, arg0->position);
+        func_80018820(0, 5.0f, (f32)arg0->unk74_7 / 10.0f);
+        arg0->unk54 = (f32)arg0->unk74_7 / 10.0f;
+        ml_vec3f_copy(pos70, arg0->position);
+        pos70[1] += 500.0f;
+        func_808005E0_chfactorysparkroom(arg0, pos70);
+    } else if (timer_reachedZero_dupe(&arg0->unk54)) {
+        func_808007E0_chfactorysparkroom(arg0);
+        _subaddieaudioloop_entrypoint_2(arg0);
+    } else {
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80801070_chfactorysparkroom);
+        f = (f32)arg0->unk74_7 / 10.0f * 0.3f;
+        if (arg0->unk54 < f) {
+            func_808006D0_chfactorysparkroom(arg0, ml_map_f(arg0->unk54, 0.0f, f, 0.0f, 1.0f));
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808005E0_chfactorysparkroom.s")
 
