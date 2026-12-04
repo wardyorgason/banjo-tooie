@@ -250,6 +250,10 @@ void sumultiscore_entrypoint_3(MsSetup *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_4.s")
+#else
+// NONMATCHING: address mode of cell stores (+0x40 base added after first store), s1/s0 init order, rodata labels
 void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 i;
     MsData *row;
@@ -307,6 +311,7 @@ void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3) {
     ((MsData *)arg0)->unk4[arg1] = ((MsData *)arg0)->unk0;
     ((MsData *)arg0)->unk0++;
 }
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_5.s")
