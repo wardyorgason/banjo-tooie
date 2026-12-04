@@ -143,7 +143,41 @@ void func_80014F64(OSMesgQueue* queue, OSMesg mesg) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80014FE8.s")
+void func_80015178(s32);
+
+void func_80014FE8(void) {
+    s32 i;
+
+    osCreateViManager(0xFE);
+    switch (osTvType) {
+    case OS_TV_PAL:
+    case OS_TV_NTSC:
+        D_80078F68 = &D_8003F4E0;
+        break;
+    case OS_TV_MPAL:
+        D_80078F68 = &D_8003F530;
+        break;
+    }
+    osViSetMode(D_80078F68);
+    osViBlack(1);
+    D_80079700 = 1;
+    osViSetSpecialFeatures(0x40);
+    osViSetSpecialFeatures(0x02);
+    osViSetSpecialFeatures(0x20);
+    osCreateMesgQueue(&D_80078FD0, D_80078FE8, 10);
+    osCreateMesgQueue(&D_80079010, D_80079028, 1);
+    osCreateMesgQueue(&D_80079030, D_80079048, 0x3C);
+    osViSetEvent(&D_80078FD0, NULL, 1);
+    D_80078F60 = 0;
+    D_80078F64 = 1;
+    for (i = 0; i < 8; i++) {
+        D_80078F90[i].queue = NULL;
+    }
+    D_80079138 = 0;
+    func_80015178(2);
+    func_8001DCB0(&D_80079140, &D_800792F0, 0, func_8001546C, NULL, &D_80079700, 0x50);
+    osStartThread(&D_80079140);
+}
 
 void func_80015178(s32 arg0) {
     D_8007913C = arg0;
@@ -160,7 +194,59 @@ void func_80015190(void)
     osSendMesg(&D_80079010, NULL, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800151BC.s")
+#else
+// NONMATCHING: compiler caches &D_80079704 in s2 (frame 40 vs 32), otherwise identical
+void func_800151BC(s32 arg0) {
+    void *cur;
+
+    osSetThreadPri(NULL, 0x7F);
+    func_80013500(0x23);
+    func_80013488();
+    if (arg0 != 0) {
+        osRecvMesg(&D_80079010, NULL, OS_MESG_BLOCK);
+    }
+    while (D_80079138 < func_80015184() - D_80079704) {
+        osRecvMesg(&D_80079030, NULL, OS_MESG_BLOCK);
+    }
+    while (D_80079030.validCount != 0) {
+        osRecvMesg(&D_80079030, NULL, OS_MESG_NOBLOCK);
+    }
+    if (D_80078F62 == 0) {
+        if (D_80079700 != 0) {
+            D_80079700--;
+            if (D_80079700 == 0) {
+                osViBlack(0);
+            }
+        }
+        D_80078F60 = func_80014F38();
+        osViSwapBuffer((&D_80078F80)[D_80078F60]);
+        D_80079704 = 0;
+        if (!(osDpGetStatus() & 2)) {
+            cur = osViGetCurrentFramebuffer();
+            while (osViGetNextFramebuffer() != cur) {
+                osRecvMesg(&D_80079030, NULL, OS_MESG_BLOCK);
+                D_80079704++;
+                if (osDpGetStatus() & 2) {
+                    break;
+                }
+                cur = osViGetCurrentFramebuffer();
+            }
+        }
+    } else {
+        D_80078F62 = 0;
+    }
+    D_80078F64 = D_80079138;
+    D_80079138 = 0;
+    func_800134C4();
+    osSetThreadPri(NULL, 0x14);
+    while (func_80013474() == 0 && func_80081D28() != 0) {
+        osYieldThread();
+    }
+    func_80013500(0x0A);
+}
+#endif
 
 void func_80015410()
 {
@@ -322,7 +408,44 @@ void func_800158E4(Unk12 *arg0) {
     D_80079710[arg0 - D_80079718] = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001592C.s")
+#else
+// NONMATCHING: frame 48 vs 40 (slots) and store scheduling only
+s32 func_8001592C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    s32 idx;
+    TexCoord16 *coords;
+    ViWindow *entry;
+    u8 *p;
+
+    p = (u8 *)D_80079710;
+    for (i = 0; i < 8; i++, p++) {
+        if (*p == 0) {
+            break;
+        }
+    }
+    *p = 1;
+    idx = func_80015828();
+    entry = (ViWindow *)&D_80079718[i];
+    entry->unk0 = idx;
+    entry->unk4 = arg0;
+    entry->unk6 = arg1;
+    entry->unk8 = arg2;
+    entry->unkA = arg3;
+    coords = (TexCoord16 *)&D_800797B8[idx];
+    coords->unk0 = arg2 * 2;
+    coords->unk2 = arg3 * 2;
+    coords->unk4 = 0x1FF;
+    coords->unk6 = 0;
+    coords->unk8 = (s32)(((f32)arg0 + (f32)arg2 * 0.5f) * 4.0f);
+    coords->unkA = (s32)(((f32)arg1 + (f32)arg3 * 0.5f) * 4.0f);
+    coords->unkC = 0x1FF;
+    coords->unkE = 0;
+    osWritebackDCache(coords, 0x200);
+    return (s32)entry;
+}
+#endif
 
 void func_80015A70(s32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 idx;
@@ -343,7 +466,57 @@ void func_80015A70(s32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     osWritebackDCache(coords, 0x200);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015B34.s")
+#else
+// NONMATCHING: register numbers and store scheduling (original recomputes writeback address instead of reusing coords)
+void func_80015B34(ViWindow *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 idx;
+    s32 x1;
+    s32 y1;
+    TexCoord16 *coords;
+
+    func_80015860(arg0->unk0);
+    idx = func_80015828();
+    arg0->unk0 = idx;
+    x1 = arg1 + arg3;
+    y1 = arg2 + arg4;
+    if (arg1 < 0) {
+        arg1 = 0;
+    } else if (arg1 >= 0x131) {
+        arg1 = 0x130;
+    }
+    if (arg2 < 0) {
+        arg2 = 0;
+    } else if (arg2 >= 0xE5) {
+        arg2 = 0xE4;
+    }
+    if (x1 < 0) {
+        x1 = 0;
+    } else if (x1 >= 0x131) {
+        x1 = 0x130;
+    }
+    if (y1 < 0) {
+        y1 = 0;
+    } else if (y1 >= 0xE5) {
+        y1 = 0xE4;
+    }
+    arg0->unk8 = x1 - arg1;
+    arg0->unkA = y1 - arg2;
+    arg0->unk4 = arg1;
+    arg0->unk6 = arg2;
+    coords = (TexCoord16 *)&D_800797B8[idx];
+    coords->unk0 = (x1 - arg1) * 2;
+    coords->unk2 = (y1 - arg2) * 2;
+    coords->unk4 = 0x1FF;
+    coords->unk6 = 0;
+    coords->unk8 = (s32)(((f32)arg1 + (f32)(x1 - arg1) * 0.5f) * 4.0f);
+    coords->unkA = (s32)(((f32)arg2 + (f32)(y1 - arg2) * 0.5f) * 4.0f);
+    coords->unkC = 0x1FF;
+    coords->unkE = 0;
+    osWritebackDCache(coords, 0x200);
+}
+#endif
 
 void func_80015CC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32 *)arg1 = *(s16 *)(arg0 + 4);

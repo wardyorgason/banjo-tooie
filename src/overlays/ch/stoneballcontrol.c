@@ -34,7 +34,7 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
-void _sukickball_entrypoint_13(f32 *, f32 *, f32);
+s32 _sukickball_entrypoint_13(f32 *, f32 *, f32);
 extern f32 D_808051C0_chstoneballcontrol[];
 extern f32 D_80805210_chstoneballcontrol[];
 
@@ -270,7 +270,52 @@ s32 func_80801320_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080145C_chstoneballcontrol.s")
 
+typedef struct {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ u32 unk4;
+} ChStoneBallControlFind;
+
+extern ChStoneBallControlFind D_808050CC_chstoneballcontrol;
+s32 _subaddiefind_entrypoint_6(void *, Actor **, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801638_chstoneballcontrol.s")
+#else
+// NONMATCHING: stack frame 8 bytes smaller, registers and loop setup scheduling
+void func_80801638_chstoneballcontrol(Actor *arg0, s32 *arg1)
+{
+    Actor *sp38[0x14];
+    ChStoneBallControlFind find;
+    Actor **p;
+    Actor **end;
+    s32 n;
+
+    find = D_808050CC_chstoneballcontrol;
+    n = _subaddiefind_entrypoint_6(&find, sp38, 0x14);
+    arg1[2] = 0;
+    arg1[1] = 0;
+    arg1[0] = 0;
+    if (n > 0) {
+        p = sp38;
+        end = &sp38[n];
+        do {
+            switch ((*p)->unk6C_9) {
+            case 0x155:
+                arg1[1]++;
+                break;
+            case 0x29E:
+                arg1[2]++;
+                break;
+            case 0x1B8:
+                arg1[3]++;
+                break;
+            }
+            p++;
+        } while (p < end);
+    }
+    arg1[0] = arg1[3] + arg1[1] + arg1[2];
+}
+#endif
 
 void func_80801734_chstoneballcontrol(Actor *arg0, s32 arg1)
 {
@@ -464,7 +509,27 @@ void func_80802648_chstoneballcontrol(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802C30_chstoneballcontrol.s")
 
+void func_800C4140(u32, f32 *, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802D9C_chstoneballcontrol.s")
+#else
+// NONMATCHING: stack frame 8 bytes larger (40 vs 32), slot offsets
+void func_80802D9C_chstoneballcontrol(Actor *arg0, Actor *arg1)
+{
+    u8 *mem;
+    f32 *pos;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    pos = (f32 *)((u8 *)arg0 + 4);
+    if (_sukickball_entrypoint_13(pos, arg1->position, 60.0f) != 0) {
+        if (*(f32 *)(mem + 0x1C) <= 0.0f) {
+            func_800C4140(0x7FFF4482, pos, 0x138801F4);
+            *(f32 *)(mem + 0x1C) = 0.75f;
+        }
+    }
+}
+#endif
 
 void func_80802E30_chstoneballcontrol(Actor *arg0, s32 arg1)
 {
@@ -492,7 +557,28 @@ void func_80802EA0_chstoneballcontrol(Actor *arg0, Actor *arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802F14_chstoneballcontrol.s")
+void func_800F4F98(s32 arg0, s32 arg1);
+void _sukickball_entrypoint_11(Actor *arg0, s32 arg1);
+
+void func_80802F14_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    Actor *a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_80106790(arg0->unk3C);
+    if (mem[0x20] == 0x7F) {
+        return;
+    }
+    if (_sukickball_entrypoint_6(a, mem[0x20])) {
+        func_800F4F98(mem[0x20], arg0->unk0);
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    } else {
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    }
+    mem[0x20] = 0x7F;
+    *(f32 *)mem = 10000000.0f;
+}
 
 extern s32 D_808052A0_chstoneballcontrol[];
 void _sukickball_entrypoint_9(Actor *, s32, s32);
@@ -520,7 +606,23 @@ void func_80802FBC_chstoneballcontrol(Actor *arg0, s32 arg1)
     _subaddiefade_entrypoint_3(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/chstoneballcontrol_entrypoint_1.s")
+void chstoneballcontrol_entrypoint_1(Actor *arg0, s32 arg1, u32 arg2, s32 arg3)
+{
+    Actor *a;
+    u8 *mem;
+
+    a = func_80106790((Unk80132ED0 *)arg0);
+    mem = actor_getAdditionalMem(a, 0);
+    switch (arg1) {
+    case 3:
+        func_80801944_chstoneballcontrol(a, 1);
+        break;
+    case 1:
+        *(f32 *)(mem + 4) = time_getDelta() * arg2;
+        func_80803538_chstoneballcontrol(a);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803148_chstoneballcontrol.s")
 

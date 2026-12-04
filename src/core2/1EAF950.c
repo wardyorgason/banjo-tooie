@@ -77,7 +77,61 @@ void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
 f32 _glintrosyncDll_entrypoint_5(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6060.s")
+#else
+// NONMATCHING: register allocation (hi/lo in a1/a2), frame 40 vs 32, branch inversion/layout of the hi<0 test
+s32 func_800D6060(s32 arg0)
+{
+    s32 count;
+    s32 hi;
+    s32 lo;
+    s32 mid;
+
+    count = D_8012BE62;
+    hi = count - 1;
+    lo = 0;
+    mid = 0;
+    if (hi >= 0) {
+        do {
+            mid = (hi + lo) >> 1;
+            if ((s32)D_8012B800[mid].id < arg0) {
+                lo = mid + 1;
+                if (lo < count) {
+                    if (arg0 < (s32)D_8012B800[lo].id) {
+                        mid = lo;
+                        break;
+                    }
+                }
+                else {
+                    mid = count;
+                    break;
+                }
+            }
+            else {
+                hi = mid - 1;
+                if (hi < 0) {
+                    mid = 0;
+                    break;
+                }
+                if ((s32)D_8012B800[hi].id < arg0) {
+                    break;
+                }
+            }
+        } while (hi >= lo);
+    }
+    if (mid < 0) {
+        mid = 0;
+    }
+    else if (mid > count) {
+        mid = count;
+    }
+    if (mid < count) {
+        aligned4_memmove(&D_8012B800[mid], &D_8012B800[mid + 1], (count - mid) * 12);
+    }
+    return mid;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D61B4.s")
@@ -267,7 +321,38 @@ void* asset_load(s32 id) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6B0C.s")
+#else
+// NONMATCHING: frame 40 vs 32 and register numbers only
+void *func_800D6B0C(s32 arg0)
+{
+    unkD_8012B800 *p;
+    s32 idx;
+
+    idx = func_800D6254(arg0);
+    if (idx != -1) {
+        D_8012BE64 = arg0;
+        if (D_8012B800[idx].unk0_1 == 2) {
+            if (func_8001211C() == (s32)D_8012B800[idx].unk0_5) {
+                if (D_8012B800[idx].unk8_17) {
+                    *(u8 *)((u8 *)&D_8012B800[idx] + 9) |= 1;
+                }
+                else {
+                    *(u8 *)((u8 *)&D_8012B800[idx] + 9) |= 2;
+                }
+            }
+            else {
+                *(u8 *)((u8 *)&D_8012B800[idx] + 9) |= 2;
+            }
+        }
+        p = &D_8012B800[idx];
+        p->unk0_5 = func_8001211C();
+        return p->unk4;
+    }
+    return NULL;
+}
+#endif
 
 s32 func_800D6C34(s32 arg0)
 {
@@ -586,7 +671,39 @@ s32 func_800D7DE8(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8070.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8588.s")
+#else
+// NONMATCHING: loop-back branch emitted beqzl+b instead of bnezl (branch-likely inversion), sw v0 scheduling
+s32 func_800D8588(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 total;
+    u8 *p;
+    s32 ret;
+
+    total = 0;
+    p = func_80105494((Actor *)arg0);
+    D_8012BE70.unk18C = 0;
+    for (;;) {
+        total += func_800D8070(arg0, arg1, arg2, arg3);
+        if (D_8012BE70.unk18C != 0) {
+            D_8012BE70.unk18C = 0;
+        } else {
+            break;
+        }
+    }
+    if (*p != 0) {
+        _glsplinecs_entrypoint_1(&D_8012BE70, arg0);
+    }
+    if (total != 0) {
+        ret = 1;
+    }
+    else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 void func_800D8648(s32 arg0, f32 *arg1)
 {
