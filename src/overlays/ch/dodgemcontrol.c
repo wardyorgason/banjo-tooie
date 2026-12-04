@@ -481,7 +481,150 @@ s32 func_808008EC_chdodgemcontrol(Actor *arg0)
     return 0;
 }
 
+extern s32 _capod_entrypoint_17(f32);
+extern void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+extern void _subaddiemulti_entrypoint_4(s32);
+extern s32 func_800DA9E4(s32, s32);
+extern void func_808004E4_chdodgemcontrol(Actor *, s32);
+extern Actor *func_80801844_chdodgemcontrol(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800938_chdodgemcontrol.s")
+#else
+// NONMATCHING: dead map_getCurrent()==0xDE/0xDF compare dropped, scheduling/branch-likely, .rodata vs jtbl label
+s32 func_80800938_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xB:
+        mem[0xC3] = 1;
+        return 3;
+    case 0xE:
+        switch (arg0->unk79_4) {
+        case 0:
+            if (_capod_entrypoint_17(0.5f) != 0) {
+                func_80801A3C_chdodgemcontrol(arg0, 1, 2);
+            }
+            break;
+        case 1:
+            if (_capod_entrypoint_17(0.5f) != 0) {
+                func_80801A3C_chdodgemcontrol(arg0, 2, 2);
+            }
+            break;
+        case 2:
+            if (_capod_entrypoint_17(0.5f) != 0) {
+                func_80801A3C_chdodgemcontrol(arg0, 3, 2);
+            }
+            break;
+        }
+        return 3;
+    case 0x49:
+        arg0 = func_80801844_chdodgemcontrol(arg0);
+        switch (map_getCurrent()) {
+        case 0xDE:
+        case 0xDF:
+            break;
+        }
+        switch (arg0->unk79_4) {
+        case 0:
+        case 1:
+        case 2:
+            if (func_800DA9E4(arg0->unk79_4 + 0x419, 1) == 0 && func_800D395C() == 0) {
+                _capod_entrypoint_13(arg0->unk0, NULL, 1, 0x2020);
+                mem[0xC6] = 1;
+                break;
+            }
+            mem[0xC4] = 1;
+            mem[0xC3] = 1;
+            func_800A54F8(0);
+            return 1;
+        case 3:
+            mem[0xC4] = 1;
+            mem[0xC3] = 1;
+            _subaddiemulti_entrypoint_4(0);
+            return 1;
+        default:
+            return 1;
+        }
+        break;
+    case 0x2E:
+        func_808006CC_chdodgemcontrol(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x30:
+        switch (((s16 *)&arg2)[0]) {
+        case 0x10FC:
+            if (((s16 *)&arg2)[1] == 0) {
+                return func_808008EC_chdodgemcontrol(arg0);
+            }
+            return func_808005CC_chdodgemcontrol(arg0->unk79_4);
+        case 0x10D9:
+            return mem[0xC1];
+        case 0x10D4:
+        case 0x10D5:
+        case 0x10D6:
+        case 0x10EC:
+        case 0x10EE:
+        case 0x10F0:
+            return *(s32 *)(mem + 0x10);
+        case 0x10ED:
+            return func_800D211C(0x8A);
+        case 0x10EF:
+            return func_800D211C(0x8B);
+        case 0x10F1:
+            return func_800D211C(0x8C);
+        case 0x10D7:
+            return func_808008EC_chdodgemcontrol(arg0);
+        case 0x10D8:
+        case 0x10DA:
+        case 0x10DB:
+        case 0x10DC:
+        case 0x10DD:
+        case 0x10DE:
+        case 0x10DF:
+        case 0x10E0:
+        case 0x10E1:
+        case 0x10E2:
+        case 0x10E3:
+        case 0x10E4:
+        case 0x10E5:
+        case 0x10E6:
+        case 0x10E7:
+        case 0x10E8:
+        case 0x10E9:
+        case 0x10EA:
+        case 0x10EB:
+        case 0x10F2:
+        case 0x10F3:
+        case 0x10F4:
+        case 0x10F5:
+        case 0x10F6:
+        case 0x10F7:
+        case 0x10F8:
+        case 0x10F9:
+        case 0x10FA:
+        case 0x10FB:
+            break;
+        }
+        break;
+    case 0x3D:
+        if (arg2 == -1) {
+            for (i = 0; i < mem[0xC5]; i++) {
+                if (mem[0xAC + i] == 0) {
+                    func_808004E4_chdodgemcontrol(arg0, i);
+                    return 1;
+                }
+            }
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800CA0_chdodgemcontrol.s")
