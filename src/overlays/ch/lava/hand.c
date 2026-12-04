@@ -64,7 +64,138 @@ done:
     actor_enableCollision(arg0);
 }
 
+extern s32 _subaddiejoy_entrypoint_6(Actor*, s32);
+extern s32 timer_reachedZero_dupe(f32*);
+extern s32 func_8010C9FC(void*, s32, s32, s32);
+extern f32 func_80101F24(Actor*);
+extern s32 func_8010C754(Actor*);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 ml_mapNormal_f(f32, f32, f32);
+extern f32 func_800F15F8(f32, f32, f32);
+extern f32 func_80013970(f32);
+extern f32 rand_f(void);
+extern f32 rand_fBounded(f32, f32);
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern void _subaddieaudioloop_entrypoint_0(Actor*, f32);
+extern void _subaddieaudioloop_entrypoint_1(Actor*, s32);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern s32 func_80101E14(Actor*, f32);
+extern s32 func_80101DDC(Actor*);
+extern void func_8010A800(Actor*, s32);
+extern s32 func_80107070(Actor*, s32);
+extern void func_800C4140(u32, f32*, u32);
+extern u32 D_80801324_chlavahand;
+void func_80800024_chlavahand(Actor*);
+void func_80800A30_chlavahand(Actor*);
+void func_80800910_chlavahand(Actor*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800124_chlavahand.s")
+#else
+// NONMATCHING: frame size (88 vs 80), register choice, one float constant loaded via lui/lwc1 vs mtc1, .rodata labels
+void func_80800124_chlavahand(Actor* arg0)
+{
+    f32 f4C;
+    s32 v48;
+    f32 f44;
+    f32 f3C;
+    s32 st;
+    f32 f2;
+    f32 f12;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+        if (arg0->unk64_29 != 0) {
+            if (_subaddiejoy_entrypoint_6(arg0, 1) != 0) {
+                func_80800024_chlavahand(arg0);
+            }
+        } else if (timer_reachedZero_dupe(&arg0->unk58) != 0) {
+            if (func_8010C9FC(arg0->position, (s32)((f32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 10.0f), 0xC8, -0xC8) != 0) {
+                func_80800024_chlavahand(arg0);
+            }
+        }
+        arg0->scale = 0.1f;
+        break;
+    case 2:
+    case 3:
+        f4C = func_80101F24(arg0);
+        v48 = func_8010C754(arg0);
+        if (f4C <= 0.09f) {
+            arg0->scale = ml_map_f(f4C, 0.0f, 0.09f, 0.1f, arg0->unk54);
+        } else if (0.8f <= f4C) {
+            arg0->scale = ml_map_f(f4C, 0.8f, 1.0f, arg0->unk54, 0.1f);
+        } else {
+            arg0->scale = arg0->unk54;
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, v48 < 0x3E8, &D_80801324_chlavahand);
+        _subaddieaudioloop_entrypoint_0(arg0, ml_map_f((f32)v48, 1000.0f, 0.0f, 0.8f, 1.2f));
+        _subaddieaudioloop_entrypoint_1(arg0, (s32)(func_80013970(func_80101F24(arg0) * 180.0f) * 16000.0f));
+        if (func_80101E14(arg0, 0.2f) != 0) {
+            func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + 0x1B5E01, arg0->position, 0x4B000FA);
+        } else if (func_80101E14(arg0, 0.52f) != 0) {
+            func_800C4140((((u32)(rand_fBounded(1.15f, 1.25f) * 1023.0f)) << 21) + 0x1B5E01, arg0->position, 0x4B000FA);
+        } else if (func_80101DDC(arg0) != 0) {
+            if (arg0->unk64_29 != 0) {
+                arg0->unk58 = 1.0f;
+            } else {
+                arg0->unk58 = 2.0f;
+            }
+            func_80102424(arg0, 1);
+            _subaddieaudioloop_entrypoint_2(arg0);
+        }
+        *(f32*)((u8*)arg0 + 0x2C) = arg0->scale * 150.0f;
+        *(f32*)((u8*)arg0 + 0x30) = arg0->scale * 300.0f;
+        break;
+    case 4:
+    case 5:
+        f44 = func_80101F24(arg0);
+        if (rand_f() < 0.1f) {
+            func_80800A30_chlavahand(arg0);
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80801324_chlavahand);
+        _subaddieaudioloop_entrypoint_0(arg0, ml_mapNormal_f(f44, 0.8f, 1.2f));
+        _subaddieaudioloop_entrypoint_1(arg0, (s32)(f44 * 16000.0f));
+        arg0->scale = func_800F15F8(arg0->scale, arg0->unk54, 0.1f);
+        if (func_80101E14(arg0, 0.02f) != 0) {
+            func_800C4140((((u32)(rand_fBounded(1.4f, 1.5f) * 1023.0f)) << 21) + 0x1D4E05, arg0->position, 0x4B000FA);
+        } else if (func_80101E14(arg0, 0.7f) != 0) {
+            func_800C4140(0x665F4601, arg0->position, 0x4B000FA);
+        }
+        if (func_80101DDC(arg0) != 0) {
+            st = ((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10;
+            func_8010A800(arg0, 2);
+            func_80107070(arg0, 2);
+            func_80102424(arg0, (st == 4) ? 6 : 7);
+        } else {
+            f2 = 1.0f + f44;
+            *(f32*)((u8*)arg0 + 0x2C) = arg0->unk54 * 150.0f * f2;
+            *(f32*)((u8*)arg0 + 0x30) = arg0->unk54 * 300.0f * f2;
+        }
+        break;
+    case 6:
+    case 7:
+        f3C = (f32)(u32)*(u8*)((u8*)arg0 + 0x9B) / 255.0f;
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80801324_chlavahand);
+        _subaddieaudioloop_entrypoint_0(arg0, ml_mapNormal_f(f3C, 0.8f, 1.2f));
+        _subaddieaudioloop_entrypoint_1(arg0, (s32)(f3C * 16000.0f));
+        if (rand_f() < f3C) {
+            func_80800A30_chlavahand(arg0);
+        }
+        f2 = arg0->unk54 * 150.0f;
+        *(f32*)((u8*)arg0 + 0x2C) = (f2 + f2) * f3C;
+        f12 = arg0->unk54 * 300.0f;
+        *(f32*)((u8*)arg0 + 0x30) = (f12 + f12) * f3C;
+        break;
+    case 8:
+        if (*(u8*)((u8*)arg0 + 0x5F) != 0) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+        }
+        break;
+    case 9:
+        break;
+    }
+    func_80800910_chlavahand(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800910_chlavahand.s")
 
