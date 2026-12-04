@@ -1,7 +1,8 @@
 #include "common.h"
 
 /* prototypes */
-extern void _idworld_entrypoint_3(s32);
+extern void* _idworld_entrypoint_3(s32);
+extern void func_800EDDDC(void*, f32*, f32*, f32);
 extern void ml_vec3f_to_vec3i(s32*, f32*);
 extern void func_800C8E84(s32, u32*);
 extern f32 time_getDelta(void);
@@ -324,7 +325,7 @@ ActorData* chfiregen_entrypoint_17()
 {
     return &D_80801AD4_chfiregen;
 }
-void func_8080105C_chfiregen(Actor* arg0) {
+void* func_8080105C_chfiregen(Actor* arg0) {
     s32 temp;
 
     switch (arg0->unk6C_9) {
@@ -335,10 +336,10 @@ void func_8080105C_chfiregen(Actor* arg0) {
         temp = 0x1AE;
         break;
     }
-    _idworld_entrypoint_3(temp);
+    return _idworld_entrypoint_3(temp);
 }
 
-void func_808010B4_chfiregen(Actor* arg0) {
+void* func_808010B4_chfiregen(Actor* arg0) {
     s32 temp;
 
     switch (arg0->unk6C_9) {
@@ -349,10 +350,66 @@ void func_808010B4_chfiregen(Actor* arg0) {
         temp = 0x1B1;
         break;
     }
-    _idworld_entrypoint_3(temp);
+    return _idworld_entrypoint_3(temp);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_8080110C_chfiregen.s")
+#else
+// NONMATCHING: local vec4 stack slot (0x30 vs 0x28), .rodata vs R_ labels
+void func_8080110C_chfiregen(Actor* arg0) {
+    f32 v[4];
+    f32 dt;
+    void* id;
+
+    dt = time_getDelta();
+    if (0.0f < ((ChFireC44*)arg0)->unk24) {
+        ((ChFireC44*)arg0)->unk24 -= dt;
+        return;
+    }
+    if (flag_getValue(arg0->unk6C_0) != 0) {
+        if (((ChFireC44*)arg0)->unk72_2 != 3) {
+            ((ChFireC44*)arg0)->unk72_2 = 2;
+        }
+    } else {
+        if (((ChFireC44*)arg0)->unk72_2 != 1) {
+            ((ChFireC44*)arg0)->unk72_2 = 4;
+        }
+    }
+    switch (((ChFireC44*)arg0)->unk72_2) {
+    case 2:
+        if (((ChFireC44*)arg0)->unk30 <= 0.85f) {
+            ((ChFireC44*)arg0)->unk30 += 0.15f;
+        } else {
+            ((ChFireC44*)arg0)->unk72_2 = 3;
+        }
+        break;
+    case 4:
+        if (0.08f <= ((ChFireC44*)arg0)->unk30) {
+            ((ChFireC44*)arg0)->unk30 -= 0.08f;
+        } else {
+            ((ChFireC44*)arg0)->unk72_2 = 1;
+        }
+        break;
+    }
+    if (((ChFireC44*)arg0)->unk30 != ((ChFireC44*)arg0)->unk4C) {
+        v[0] = ((ChFireC44*)arg0)->unk30;
+        v[1] = ((ChFireC44*)arg0)->unk30;
+        v[2] = ((ChFireC44*)arg0)->unk30;
+        v[3] = ((ChFireC44*)arg0)->unk30;
+        id = func_8080105C_chfiregen(arg0);
+        if (id != NULL) {
+            func_800EDDDC(id, v, v, 5.0f);
+        }
+        id = func_808010B4_chfiregen(arg0);
+        if (id != NULL) {
+            func_800EDDDC(id, v, v, 5.0f);
+        }
+        ((ChFireC44*)arg0)->unk4C = ((ChFireC44*)arg0)->unk30;
+        ((ChFireC44*)arg0)->unk24 = 0.15f;
+    }
+}
+#endif
 
 void func_808012F8_chfiregen(s32 arg0) 
 {
