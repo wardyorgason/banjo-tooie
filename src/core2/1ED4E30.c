@@ -51,7 +51,7 @@ s32 func_80017D74(s32, s32, s32);
 void func_800172D4(u8, s32);
 s32 func_80017764(s32);
 s32 func_80017210(u8);
-s32 func_800177C4(u8);
+s32 func_800177C4(s32);
 s32 func_800178C4(u8, s32, s32);
 void func_800FE614(void);
 void func_80017864(void);
@@ -213,7 +213,144 @@ void func_800FB908(void) {
     D_80123E40 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FB968.s")
+#else
+// NONMATCHING: frame is 96 not 88, the 0.05f constants come from .rodata instead of the
+// D_80126150 label in .late_rodata, bltzl/beqzl/bnezl vs plain branches, and $s/$v register
+// choice. Call list is identical.
+s32 func_80090200(void);
+f32 func_80017778(s32);
+void func_80017534(u8, s32, s32);
+void func_800175F0(void);
+void func_800FDC58(s32);
+void func_80017EC0(s32);
+s32 func_800170D4(u8);
+u32 func_80017070(u8);
+
+void func_800FB968(void) {
+    Struct800FB5F8* base;
+    Struct800FB5F8* p;
+    u8* flagp;
+    f32 delta;
+    s32 flag;
+    s32 idx;
+    u8 idx8;
+    s32 s2;
+    u32 mask;
+    u32 a0;
+    s32 v0;
+    s32 v;
+
+    delta = time_getDelta();
+    flagp = (u8*)&D_801359B0 + 1;
+    flag = *flagp;
+    if (func_80090200() != 0) {
+        flag = func_800A5490();
+        *flagp = flag;
+    }
+    base = D_801357D0;
+    p = base;
+    do {
+        if (p->unk28 >= 0) {
+            p->unk4 = ml_min_f(p->unk4 + delta, 600.0f);
+            if (p->unk4 > 1.0f && func_80017778(p - base) != 0) {
+                func_800FB774(p);
+            } else if (flag != 0) {
+                if (p->unk18 != p->unk10 || p->unk1C != p->unk14) {
+                    p->unk18 += (p->unk10 - p->unk18) * 0.05f;
+                    p->unk1C += (p->unk14 - p->unk1C) * 0.05f;
+                    func_80017534(p - base, *(s32*)&p->unk18, *(s32*)&p->unk1C);
+                }
+            } else {
+                if (p->unk18 != p->unk8 || p->unk1C != p->unkC) {
+                    p->unk18 += (p->unk8 - p->unk18) * 0.05f;
+                    p->unk1C += (p->unkC - p->unk1C) * 0.05f;
+                    func_80017534(p - base, *(s32*)&p->unk18, *(s32*)&p->unk1C);
+                }
+            }
+        }
+        p++;
+    } while (p < (Struct800FB5F8*)&D_801359B0);
+
+    func_800175F0();
+    func_800FDC58(flag);
+
+    p = base;
+    do {
+        if (p->unk28 >= 0) {
+            idx = p - base;
+            func_80017EC0(idx);
+            idx8 = idx;
+            s2 = func_800170D4(idx8);
+            mask = func_80017070(idx8);
+            v0 = func_800177C4(idx);
+            s2 &= mask;
+            a0 = p->unk2C & mask;
+            if ((v0 != 0 && a0 != 0) || (v0 == 0 && s2 == 0)) {
+                if (s2 != 0 || a0 != 0) {
+                    func_80017404(idx8, *(s16*)((u8*)p + 0x22));
+                    p->unk34 = 0;
+                } else {
+                    func_80017404(idx8, 0);
+                    p->unk34 = 1;
+                }
+            }
+        }
+        p++;
+    } while (p < (Struct800FB5F8*)&D_801359B0);
+
+    if (D_801359B0 != 0) {
+        D_801359B0 = 0;
+        p = base;
+        do {
+            if (p->unk28 >= 0 && p->unk2A != 0) {
+                if (p->unk0 > 0.0f) {
+                    p->unk0 -= time_getDelta();
+                    D_801359B0 = 1;
+                } else if (p->unk2A < 0) {
+                    v = p->unk20 + p->unk2A;
+                    p->unk20 = v;
+                    if (p->unk31 != 0 && p->unk24 == 0 && v <= 0) {
+                        func_800FB774(p);
+                    } else {
+                        if (p->unk24 < p->unk20) {
+                            D_801359B0 = 1;
+                        } else {
+                            p->unk20 = p->unk24;
+                            p->unk2A = 0;
+                            D_801359B0 = 1;
+                        }
+                        if (p->unk34 == 0) {
+                            func_80017404(p - base, *(s16*)((u8*)p + 0x22));
+                        }
+                    }
+                } else {
+                    if (p->unk20 < p->unk24) {
+                        if (p->unk20 == 0) {
+                            p->unk4 = 0.0f;
+                        }
+                        v = p->unk20 + p->unk2A;
+                        p->unk20 = v;
+                        if (v < p->unk24) {
+                            D_801359B0 = 1;
+                        } else {
+                            p->unk20 = p->unk24;
+                            p->unk2A = 0;
+                        }
+                        if (p->unk34 == 0) {
+                            func_80017404(p - base, *(s16*)((u8*)p + 0x22));
+                        }
+                    } else {
+                        p->unk2A = 0;
+                    }
+                }
+            }
+            p++;
+        } while (p < (Struct800FB5F8*)&D_801359B0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED4E30/func_800FBEC8.s")
