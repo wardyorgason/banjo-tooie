@@ -57,6 +57,12 @@ s32 func_808004E8_chfactorybattery(void);
 s32 func_80800444_chfactorybattery(void);
 f32 func_80800580_chfactorybattery(f32*);
 
+extern u32 D_80801B60_chfactorybattery[];
+extern u32 D_80801B78_chfactorybattery[];
+void func_800F4EC8(s32, f32*, f32, f32, f32);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+
 extern ActorData D_80801B34_chfactorybattery;
 ActorData* chfactorybattery_entrypoint_0()
 {
@@ -282,11 +288,99 @@ void func_80800760_chfactorybattery(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808008C8_chfactorybattery.s")
+#else
+// NONMATCHING: jump table .rodata label only
+void func_808008C8_chfactorybattery(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 6:
+    case 9:
+        arg0->unk79_4 = 0;
+        break;
+    case 5:
+    case 7:
+    case 10:
+    case 13:
+        arg0->unk79_4 = rand_iBounded(1, 4);
+        break;
+    case 8:
+    case 11:
+    case 12:
+        break;
+    }
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800948_chfactorybattery.s")
+#else
+// NONMATCHING: jump table .rodata label only
+void func_80800948_chfactorybattery(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 6:
+    case 8:
+    case 10:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801B60_chfactorybattery, 0.5f);
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 7:
+    case 9:
+        break;
+    }
+    if (arg0->unk79_4) {
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80801B78_chfactorybattery);
+    }
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808009C8_chfactorybattery.s")
+#else
+// NONMATCHING: frame 56 vs 48 (float spill slot sp+48 vs 40), jump table .rodata label
+void func_808009C8_chfactorybattery(Actor* arg0)
+{
+    s32 idx;
+    f32 f;
+
+    switch (arg0->unk70_10) {
+    case 1:
+    case 4:
+    case 5:
+    case 9:
+    case 13:
+        idx = character_getActiveIndex();
+        f = func_80103EF4(arg0);
+        func_800F4EC8(idx, arg0->position, f, 0.0f, func_80103EAC(arg0) * 0.25f);
+        break;
+    case 8:
+    case 10:
+        if (arg0->unk79_4 == 0) {
+            idx = character_getActiveIndex();
+            f = func_80103EF4(arg0);
+            func_800F4EC8(idx, arg0->position, f, 0.0f, func_80103EAC(arg0) * 0.25f);
+        }
+        break;
+    case 2:
+    case 3:
+    case 6:
+    case 7:
+    case 11:
+    case 12:
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800AB8_chfactorybattery.s")
 
