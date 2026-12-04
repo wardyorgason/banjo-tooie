@@ -201,7 +201,59 @@ s32 func_808004BC_chtntmineshoot(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808006D0_chtntmineshoot.s")
 
+f32 ml_vec3f_distance(f32 *, f32 *);
+f32 ml_min_f(f32, f32);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void ml_vec3f_clear(f32 *);
+void func_80101CDC(Actor *, f32);
+extern s32 D_80802580_chtntmineshoot;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800830_chtntmineshoot.s")
+#else
+// NONMATCHING: stack slots, $f14/$f16 register choice, float literals in .rodata not R_ labels
+void func_80800830_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    u8 *p;
+    f32 coords[3];
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 d;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 1:
+        character_getCoords(character_getActiveIndex(), coords);
+        d = ml_min_f(ml_vec3f_distance(coords, arg0->position), 2000.0f);
+        a = d * 0.0005f;
+        ((f32 *)arg0->actorData)[3] = arg0->scale * (1.0f - a) * 500.0f;
+        b = a * 0.67f + 0.33f;
+        c = (a * 200.0f + 200.0f) * arg0->scale;
+        ml_vec3f_assign_value((f32 *)&arg0->actorData[4], 0.0f, c, 0.0f);
+        ((f32 *)arg0->actorData)[7] = (-c - c) / b;
+        func_80101CDC(arg0, b + a * 0.5f);
+        func_800C4AF0(arg0->position, &D_80802580_chtntmineshoot);
+        func_80800440_chtntmineshoot(arg0, 1);
+        break;
+    case 2:
+        if (0.0f < ((f32 *)arg0->actorData)[5]) {
+            ((f32 *)arg0->actorData)[5] = 0.0f;
+        }
+        break;
+    case 3:
+        ml_vec3f_clear((f32 *)&arg0->actorData[4]);
+        ((f32 *)arg0->actorData)[7] = 0.0f;
+        break;
+    case 4:
+        ml_vec3f_clear((f32 *)&arg0->actorData[4]);
+        ((f32 *)arg0->actorData)[7] = 0.0f;
+        ((f32 *)arg0->actorData)[3] = 0.0f;
+        func_80800440_chtntmineshoot(arg0, 0);
+        break;
+    }
+    p[0x14] = arg1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800A1C_chtntmineshoot.s")
