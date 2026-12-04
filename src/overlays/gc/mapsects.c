@@ -33,6 +33,9 @@ void func_80800C54_gcmapsects(u8 *);
 void func_80801640_gcmapsects(u8 *);
 s32 func_80800DC8_gcmapsects(u8 *, s32, f32 *);
 s32 func_80801320_gcmapsects(u8 *, s32, f32 *);
+void func_80801174_gcmapsects(u8 *, s32);
+void func_808013C0_gcmapsects(u8 *, s32);
+void func_800E3980(f32 *);
 void _dbtex_entrypoint_1(void *);
 void func_800BFF4C(void);
 void func_800BFF28(void);
@@ -380,7 +383,25 @@ void func_80801554_gcmapsects(u8 *arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801640_gcmapsects.s")
+void func_80801640_gcmapsects(u8 *arg0) {
+    s32 i;
+    f32 sp30[3];
+
+    func_800E3980(sp30);
+    if (arg0[0x80] == 0) {
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_80800DC8_gcmapsects(arg0, i, sp30);
+        }
+    } else {
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_80801174_gcmapsects(arg0, i);
+            func_80801320_gcmapsects(arg0, i, sp30);
+        }
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_808013C0_gcmapsects(arg0, i);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801724_gcmapsects.s")
