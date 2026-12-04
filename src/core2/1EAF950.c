@@ -127,7 +127,7 @@ s32 func_800D6060(s32 arg0)
         mid = count;
     }
     if (mid < count) {
-        aligned4_memmove(&D_8012B800[mid], &D_8012B800[mid + 1], (count - mid) * 12);
+        aligned4_memmove(&D_8012B800[mid + 1], &D_8012B800[mid], (count - mid) * 12);
     }
     return mid;
 }
