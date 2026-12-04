@@ -73,10 +73,7 @@ s32 func_80800074_chfpsgame(Actor* arg0, s32 arg1)
 
 s32 _gcstatusDll_entrypoint_11(void);
 s32 func_80016BBC(s32, u16);
-typedef struct {
-    u16 unk0;
-    u16 unk2;
-} FpsGameKey;
+typedef s32 FpsGameKey;
 
 s32 func_808000BC_chfpsgame(FpsGameKey arg0)
 {
@@ -85,7 +82,7 @@ s32 func_808000BC_chfpsgame(FpsGameKey arg0)
     s32 ret;
 
     for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
-        flags |= func_80016BBC(i, arg0.unk2);
+        flags |= func_80016BBC(i, (u16)arg0);
     }
     if (flags) {
         ret = 1;
@@ -338,7 +335,73 @@ void func_80800BCC_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800CF8_chfpsgame.s")
 
+s32 func_800C954C(void);
+s32 _subaddiedialog_entrypoint_11(s32, s32, s32, s32, s32);
+void func_80800CF8_chfpsgame(Actor*, s32);
+s32 func_8080121C_chfpsgame(Actor*);
+s32 func_808012CC_chfpsgame(Actor*);
+void func_8080135C_chfpsgame(Actor*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800FF4_chfpsgame.s")
+#else
+// NONMATCHING: flag local at sp+0x2c instead of sp+0x28 (stack slot only)
+void func_80800FF4_chfpsgame(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 flag;
+
+    switch (*(u32*)(mem + 0x550)) {
+        case 0:
+            if (!func_800C954C()) {
+                _subaddiedialog_entrypoint_11(*(s32*)arg0, 0xCEC, 0x22, 0, 0x6F);
+                func_80800CF8_chfpsgame(arg0, 1);
+            }
+            break;
+        case 2:
+            func_8080135C_chfpsgame(arg0);
+            if (func_8080121C_chfpsgame(arg0)) {
+                func_80800CF8_chfpsgame(arg0, 4);
+            } else if (func_808012CC_chfpsgame(arg0)) {
+                func_80800CF8_chfpsgame(arg0, 3);
+            }
+            break;
+        case 3:
+            func_8080135C_chfpsgame(arg0);
+            if (ml_timer_update((f32*)(mem + 0x554), time_getDelta())) {
+                func_80800CF8_chfpsgame(arg0, 4);
+            } else if (func_8080121C_chfpsgame(arg0)) {
+                func_80800CF8_chfpsgame(arg0, 4);
+            }
+            break;
+        case 4:
+            if (*(s32*)(mem + 8) == 0) {
+                func_80800CF8_chfpsgame(arg0, 5);
+            }
+            break;
+        case 5:
+            flag = 1;
+            for (i = 0; i < *(s32*)mem; i++) {
+                if (!func_800C96CC(func_800A4C68(character_getPlayerState(i)))) {
+                    flag = 0;
+                    break;
+                }
+            }
+            if (flag) {
+                func_80800CF8_chfpsgame(arg0, 6);
+            }
+        case 6:
+            if (ml_timer_update((f32*)(mem + 0x554), time_getDelta())) {
+                func_80800CF8_chfpsgame(arg0, 7);
+            } else if (*(f32*)(mem + 0x554) < 4.5f && func_808000BC_chfpsgame(0xD000)) {
+                func_80800CF8_chfpsgame(arg0, 7);
+            }
+            break;
+        case 1:
+            break;
+    }
+}
+#endif
 
 s32 func_80801ADC_chfpsgame(Actor* arg0);
 s32 func_8080121C_chfpsgame(Actor* arg0)
