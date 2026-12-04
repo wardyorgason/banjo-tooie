@@ -1396,7 +1396,254 @@ void func_808029A4_chquiz(Actor *arg0) {
     func_8080216C_chquiz(arg0);
 }
 
+void _chblink_entrypoint_2(s32);
+void _chblink_entrypoint_4(s32);
+s32 _suquiz_entrypoint_11(s32);
+void _suquiz_entrypoint_21(s32, s32);
+void func_800DF500(f32, f32, f32);
+void _suexpression_entrypoint_12(void *, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802A2C_chquiz.s")
+#else
+// NONMATCHING: frame 80 vs 88 and stack slots, loop-init/v0 reload placement in the 0x1F case, v1 vs v0 for found, jump-table/rodata labels
+s32 func_80802A2C_chquiz(Actor *arg0, s32 arg1, s32 arg2) {
+    Actor *found;
+    f32 sp44[3];
+    void *mem;
+    f32 dist;
+    Actor *tgt;
+    s32 v;
+    s16 *p;
+    s32 i;
+
+    switch (arg1) {
+    case 0x3D:
+        found = _subaddiefind_entrypoint_11(0x52C, arg0->unk74_7);
+        if (found == 0) {
+            found = func_80108528(0x52C, arg0->position, (s32)arg0->rotation[1], &arg0);
+            ml_vec3f_assign_value((f32 *)&found->actorData[4], arg0->position[0], arg0->position[1], arg0->position[2]);
+            ml_vec3f_assign_value(found->position, arg0->position[0], arg0->position[1] + -80.0f, arg0->position[2]);
+            func_8010A800(found, 1);
+            found->unk74_7 = arg0->unk74_7;
+        }
+        if (func_800D3948()) {
+            v = 0;
+        } else if (func_800D395C() == 0 && flag_getValue(0x441)) {
+            v = 1;
+        } else {
+            v = _suquiz_entrypoint_9(arg0->unk74_7);
+        }
+        if (v) {
+            func_80102424(found, 3);
+            actor_mark_delete(arg0);
+            return 1;
+        }
+        found = func_80108528(0x52B, arg0->position, (s32)arg0->rotation[1], &arg0);
+        found->unk74_7 = arg0->unk74_7;
+        return 1;
+    case 0x99:
+        func_80101074((void *)func_808000C4_chquiz(arg0->unk74_7));
+        return 1;
+    case 0x95:
+        func_80802250_chquiz(arg0);
+        return 1;
+    case 0x82:
+        func_80802434_chquiz(arg0, 3);
+        return 1;
+    case 0x83:
+        if (arg2 != arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 7);
+        }
+        return 1;
+    case 0x84:
+        if (arg2 == arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 0xB);
+        }
+        return 1;
+    case 0x85:
+        if (arg2 == arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 9);
+        }
+        return 1;
+    case 0x86:
+        if (arg0->unk70_10 != 0xA && arg0->unk70_10 != 9) {
+            func_80802434_chquiz(arg0, 4);
+        }
+        return 1;
+    case 0x87:
+        if (func_800D3948()) {
+            if (arg2 == arg0->unk74_7) {
+                func_80802434_chquiz(arg0, 0xE);
+            } else {
+                func_80802434_chquiz(arg0, 0xC);
+            }
+        } else {
+            if (arg2 == arg0->unk74_7) {
+                func_80802434_chquiz(arg0, 0xC);
+            } else {
+                func_80802434_chquiz(arg0, 0xE);
+            }
+        }
+        return 1;
+    case 0x88:
+        if (arg0->unk70_10 == 0xD) {
+            func_80802434_chquiz(arg0, 0xF);
+        }
+        return 1;
+    case 0x89:
+        if (_suquiz_entrypoint_6() == arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 6);
+            func_80803368_chquiz((Actor *)arg0->unk74_7, 0);
+        } else {
+            func_80802434_chquiz(arg0, 7);
+        }
+        return 1;
+    case 0x8A:
+        if (arg2 == arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 0x10);
+        }
+        return 1;
+    case 0x8B:
+        if (arg2 == arg0->unk74_7) {
+            func_80802434_chquiz(arg0, 2);
+        }
+        return 1;
+    case 0x3B:
+        func_80802434_chquiz(arg0, 1);
+        return 1;
+    case 1:
+        if (_suquiz_entrypoint_11(arg0->unk74_7)) {
+            return 0;
+        }
+        _suquiz_entrypoint_21(arg0->unk74_7, 1);
+        return 1;
+    case 2:
+        if (arg0->unk74_7 != 2) {
+            _suquiz_entrypoint_21(arg0->unk74_7, -1);
+        }
+        return 1;
+    case 0x97:
+        ml_vec3f_assign_value(sp44, 0.0f, 1.0f / arg0->scale * 400.0f, 0.0f);
+        func_80101010(sp44);
+        return 1;
+    case 0x1F:
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_801015D0(arg0);
+        switch (arg0->unk74_7) {
+        case 2:
+            func_800DF744(3, 1);
+            func_800DF744(4, 1);
+            func_800DF744(9, 1);
+            func_800DF744(0xF, 1);
+            break;
+        case 0:
+            func_800DF744(3, 0);
+            break;
+        case 3:
+            func_800DF744(4, 0);
+            func_800DF744(5, 0);
+            break;
+        case 4:
+            func_800DF744(3, 0);
+            func_800DF744(4, 0);
+            func_800DF744(5, 1);
+            func_800DF744(6, 1);
+            func_800DF744(7, 0);
+            func_800DF744(8, 0);
+            break;
+        case 5:
+            func_800DF744(7, 1);
+            func_800DF744(0xF, 1);
+            func_800DF744(0x12, 1);
+            break;
+        case 6:
+            func_800DF744(3, 0);
+            func_800DF744(5, 0);
+            break;
+        case 1:
+        default:
+            break;
+        }
+        p = (s16 *)mem;
+        for (i = 0; i != 4; i += 2) {
+            if (*p != 0) {
+                _chblink_entrypoint_2(*p);
+                _chblink_entrypoint_4(*p);
+            }
+            p++;
+        }
+        if (arg0->unk70_10 == 0xD) {
+            tgt = func_80106790(arg0->unk3C);
+            if (tgt != 0) {
+                dist = func_80101F24(tgt);
+            } else {
+                return 1;
+            }
+            if (0.5f < dist) {
+                if (dist < 0.65f) {
+                    dist = ml_map_f(dist, 0.5f, 0.65f, 1.0f, 0.01f);
+                } else {
+                    dist = 0.01f;
+                }
+                func_800DF500(1.0f, dist, 1.0f);
+            }
+        }
+        return 1;
+    case 0x29:
+        switch (arg0->unk74_7) {
+        case 0:
+            _suexpression_entrypoint_7(arg0, 1, 0x7D);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 1:
+            _suexpression_entrypoint_7(arg0, 1, 0x7E);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 3:
+            _suexpression_entrypoint_7(arg0, 1, 0x10);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 4:
+            _suexpression_entrypoint_7(arg0, 1, 0x6F);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 6:
+            _suexpression_entrypoint_7(arg0, 1, 0x40);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 2:
+        case 5:
+        default:
+            return 0;
+        }
+    case 0x2A:
+        switch (arg0->unk74_7) {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        case 6:
+            _suexpression_entrypoint_8(arg0, 1);
+            return 1;
+        case 2:
+        case 5:
+        default:
+            return 0;
+        }
+    case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: case 0x25: case 0x26: case 0x27: case 0x28:
+    case 0x2B: case 0x2C: case 0x2D: case 0x2E: case 0x2F: case 0x30: case 0x31: case 0x32:
+    case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: case 0x39: case 0x3A:
+    case 0x3C:
+    case 0x8C: case 0x8D: case 0x8E: case 0x8F: case 0x90: case 0x91: case 0x92: case 0x93: case 0x94:
+    case 0x96:
+    case 0x98:
+    default:
+        break;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80807334_chquiz;
 ActorData* chquiz_entrypoint_1()
