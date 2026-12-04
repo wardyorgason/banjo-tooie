@@ -53,11 +53,113 @@ void func_800BD600(void)
     func_800D2EE4();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD64C.s")
+#else
+// NONMATCHING: mul.s operand order swapped; loop end address reloc is D_80128410+12 instead of D_8012841C
+void func_800BD64C(s32* arg0, f32* arg1)
+{
+    s32 i;
+    s32 v;
+    s32 lo;
+    f32 val;
 
+    for (i = 0; i < 3; i++)
+    {
+        val = arg1[i];
+        if (val >= 0.0f)
+        {
+            arg0[i] = (s32)(val * ((f32*)D_80128410)[16]);
+        }
+        else
+        {
+            arg0[i] = (s32)((val * ((f32*)D_80128410)[16]) + -1.0f);
+        }
+        v = arg0[i];
+        lo = D_80128410[i + 1];
+        if (v < lo)
+        {
+            arg0[i] = lo;
+            v = lo;
+        }
+        if (D_80128410[i + 4] < v)
+        {
+            arg0[i] = D_80128410[i + 4];
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD708.s")
+#else
+// NONMATCHING: mul.s operand order swapped; loop end address reloc is D_80128410+12 instead of D_8012841C
+void func_800BD708(s32* arg0, s32* arg1, f32* arg2, f32* arg3, f32 arg4)
+{
+    s32 i;
+    f32 m;
+    f32 v;
+    s32 lo;
 
+    for (i = 0; i < 3; i++)
+    {
+        m = (arg2[i] <= arg3[i]) ? arg2[i] : arg3[i];
+        v = m - arg4;
+        if (v >= 0.0f)
+        {
+            arg0[i] = (s32)(v * ((f32*)D_80128410)[16]);
+        }
+        else
+        {
+            arg0[i] = (s32)((v * ((f32*)D_80128410)[16]) + -1.0f);
+        }
+        lo = D_80128410[i + 1];
+        if (arg0[i] < lo)
+        {
+            arg0[i] = lo;
+        }
+        m = (arg3[i] <= arg2[i]) ? arg2[i] : arg3[i];
+        v = m + arg4;
+        if (v >= 0.0f)
+        {
+            arg1[i] = (s32)(v * ((f32*)D_80128410)[16]);
+        }
+        else
+        {
+            arg1[i] = (s32)((v * ((f32*)D_80128410)[16]) + -1.0f);
+        }
+        if (D_80128410[i + 4] < arg1[i])
+        {
+            arg1[i] = D_80128410[i + 4];
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD860.s")
+#else
+// NONMATCHING: register allocation and load order in loop differ (same ops)
+void func_800BD860(s32 arg0, s32* arg1)
+{
+    s32 x;
+    s32 q;
+    s32 r;
+    s32 i;
+
+    x = (arg0 - D_80128410[0]) >> 3;
+    q = x / D_80128410[8];
+    arg1[2] = q;
+    r = x - q * D_80128410[8];
+    q = r / D_80128410[7];
+    arg1[1] = q;
+    arg1[0] = r - q * D_80128410[7];
+    for (i = 0; i < 3; i++)
+    {
+        arg1[i] = arg1[i] + D_80128410[i + 1];
+    }
+}
+#endif
 
 typedef struct {
     s32 unk0;
@@ -197,9 +299,184 @@ void func_800BDD00()
     _gccubeDll_entrypoint_6(&D_80128410);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BDD24.s")
+#else
+// NONMATCHING: frame size (120 vs 112), register choice, scheduling, first loop end test (bne vs sltu)
+extern s16* D_80128458[];
+s32 func_800E9DC4(s16*);
 
+s16** func_800BDD24(s32* arg0)
+{
+    s32 sp58[3];
+    s32 c[3];
+    s32 i;
+    s32 idx;
+    s32 base;
+    s32 count;
+    f32 f;
+    s32 off;
+
+    for (i = 0; i < 3; i++)
+    {
+        if (arg0[i] >= 0)
+        {
+            f = arg0[i] * D_80128450;
+        }
+        else
+        {
+            f = (f32)arg0[i] * D_80128450;
+        }
+        sp58[i] = (s32)(f - (f32)D_80128410[i + 1]);
+    }
+    count = 0;
+    if ((sp58[0] > 0) && (sp58[0] < D_80128410[10] - 1) && (sp58[1] > 0) && (sp58[1] < D_80128410[11] - 1) && (sp58[2] > 0) && (sp58[2] < D_80128410[12] - 1))
+    {
+        base = D_80128410[8] * (sp58[2] - 1) + sp58[0];
+        base += (sp58[1] - 1) * D_80128410[7];
+        base -= 1;
+        for (c[0] = 0; c[0] < 3; c[0]++)
+        {
+            idx = base;
+            for (c[1] = 0; c[1] < 3; c[1]++)
+            {
+                for (c[2] = 0; c[2] < 3; c[2]++)
+                {
+                    off = idx * 8;
+                    if (func_800E9DC4((s16*)(off + D_80128410[0])) != 0)
+                    {
+                        D_80128458[count] = (s16*)(off + D_80128410[0]);
+                        count++;
+                    }
+                    idx++;
+                }
+                idx += D_80128410[7] - 3;
+            }
+            base += D_80128410[8];
+            idx = base;
+        }
+    }
+    else
+    {
+        for (c[0] = sp58[0] - 1; c[0] < sp58[0] + 2; c[0]++)
+        {
+            if ((c[0] >= 0) && (c[0] < D_80128410[10]))
+            {
+                for (c[1] = sp58[1] - 1; c[1] < sp58[1] + 2; c[1]++)
+                {
+                    if ((c[1] >= 0) && (c[1] < D_80128410[11]))
+                    {
+                        for (c[2] = sp58[2] - 1; c[2] < sp58[2] + 2; c[2]++)
+                        {
+                            if ((c[2] >= 0) && (c[2] < D_80128410[12]))
+                            {
+                                idx = D_80128410[8] * c[2] + c[0] + c[1] * D_80128410[7];
+                                off = idx * 8;
+                                if (func_800E9DC4((s16*)(off + D_80128410[0])) != 0)
+                                {
+                                    D_80128458[count] = (s16*)(off + D_80128410[0]);
+                                    count++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    D_80128458[count] = 0;
+    return D_80128458;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE09C.s")
+#else
+// NONMATCHING: frame size (120 vs 112), register choice, scheduling, first loop end test (bne vs sltu)
+s32 func_800E9DCC(s16*);
+
+s32 func_800BE09C(s32* arg0, s32* arg1)
+{
+    s32 sp58[3];
+    s32 c[3];
+    s32 i;
+    s32 idx;
+    s32 base;
+    s32 count;
+    f32 f;
+    s32 off;
+
+    for (i = 0; i < 3; i++)
+    {
+        if (arg1[i] >= 0)
+        {
+            f = arg1[i] * D_80128450;
+        }
+        else
+        {
+            f = (f32)arg1[i] * D_80128450;
+        }
+        sp58[i] = (s32)(f - (f32)D_80128410[i + 1]);
+    }
+    count = 0;
+    if ((sp58[0] > 0) && (sp58[0] < D_80128410[10] - 1) && (sp58[1] > 0) && (sp58[1] < D_80128410[11] - 1) && (sp58[2] > 0) && (sp58[2] < D_80128410[12] - 1))
+    {
+        base = D_80128410[8] * (sp58[2] - 1) + sp58[0];
+        base += (sp58[1] - 1) * D_80128410[7];
+        base -= 1;
+        for (c[0] = 0; c[0] < 3; c[0]++)
+        {
+            idx = base;
+            for (c[1] = 0; c[1] < 3; c[1]++)
+            {
+                for (c[2] = 0; c[2] < 3; c[2]++)
+                {
+                    off = idx * 8;
+                    if (func_800E9DCC((s16*)(off + D_80128410[0])) != 0)
+                    {
+                        arg0[count] = off + D_80128410[0];
+                        count++;
+                    }
+                    idx++;
+                }
+                idx += D_80128410[7] - 3;
+            }
+            base += D_80128410[8];
+            idx = base;
+        }
+    }
+    else
+    {
+        for (c[0] = sp58[0] - 1; c[0] < sp58[0] + 2; c[0]++)
+        {
+            if ((c[0] >= 0) && (c[0] < D_80128410[10]))
+            {
+                for (c[1] = sp58[1] - 1; c[1] < sp58[1] + 2; c[1]++)
+                {
+                    if ((c[1] >= 0) && (c[1] < D_80128410[11]))
+                    {
+                        for (c[2] = sp58[2] - 1; c[2] < sp58[2] + 2; c[2]++)
+                        {
+                            if ((c[2] >= 0) && (c[2] < D_80128410[12]))
+                            {
+                                idx = D_80128410[8] * c[2] + c[0] + c[1] * D_80128410[7];
+                                off = idx * 8;
+                                if (func_800E9DCC((s16*)(off + D_80128410[0])) != 0)
+                                {
+                                    arg0[count] = off + D_80128410[0];
+                                    count++;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return count;
+}
+
+#endif
 
 s32* func_800BE3F8(f32* arg0)
 {
@@ -212,7 +489,27 @@ s32* func_800BE3F8(f32* arg0)
     return D_801284C8;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE444.s")
+#else
+// NONMATCHING: original forms the D_80128538 base in a0 (lui/addiu) before indexing; ours folds it into lui at/addu at
+extern s32 D_80128538[];
+
+void func_800BE444(f32* arg0)
+{
+    s32 sp1C[3];
+    s32 n;
+
+    ml_vec3f_to_vec3i(sp1C, arg0);
+    n = func_800BE09C(D_80128538, sp1C);
+    if (func_800E9DCC((s16*)D_80128444))
+    {
+        D_80128538[n] = (s32)D_80128444;
+        n++;
+    }
+    D_80128538[n] = 0;
+}
+#endif
 
 void func_800BE4C4(void)
 {
