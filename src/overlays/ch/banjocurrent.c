@@ -26,6 +26,7 @@ extern void ml_vec3f_apply_scale(f32*, f32);
 extern void ml_vec3f_translate_scale(f32*, f32*, f32);
 extern f32 func_80013A7C(f32);
 extern void func_80800034_chbanjocurrent(u32*);
+extern f32 func_80800514_chbanjocurrent(f32*, f32*, f32);
 
 typedef struct {
     s16 unk0;
@@ -140,4 +141,52 @@ f32 func_80800514_chbanjocurrent(f32* arg0, f32* arg1, f32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjocurrent/func_808005F4_chbanjocurrent.s")
+#else
+// NONMATCHING: stack frame 72 not 80, jalr through a cast for the void func_80800000 (same target), branch-likely/register/rodata layout, add operand order
+void func_808005F4_chbanjocurrent(Actor* arg0)
+{
+    u32 idx;
+    s32 v;
+    s32 v3;
+    f32 t;
+    f32 vec[3];
+    f32 out[2];
+    f32 tmp;
+
+    if (((s32 (*)(void))func_80800000_chbanjocurrent)() == 0) {
+        return;
+    }
+    idx = character_getActiveIndex();
+    arg0->unk58 = arg0->unk58 + time_getDelta() * (f32)arg0->unk74_7 * 4.0f;
+    v = func_8008FF94();
+    if (v == 0) {
+        return;
+    }
+    if (v == 2) {
+        tmp = func_800F5E7C(idx);
+        t = tmp - func_800F5F7C(idx);
+        if (2000.0f <= t) {
+            return;
+        }
+        if (t < 0.0f) {
+            t = 0.0f;
+        }
+        t = 1.0f - t * 0.0005f;
+    } else {
+        t = 1.0f;
+    }
+    v3 = (((u32 *)func_800F5E50(idx))[2] & 0x78000000) >> 27;
+    if (v3 == 0) {
+        return;
+    }
+    if (arg0->rotation[1] == (f32)v3) {
+        func_80090794(vec);
+        func_80800514_chbanjocurrent(vec, out, arg0->unk58);
+        vec[0] = vec[0] + out[0] * 8.0f * t;
+        vec[2] = vec[2] + out[1] * 8.0f * t;
+        func_800907C0(vec);
+    }
+}
+#endif
