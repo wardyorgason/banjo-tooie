@@ -20,6 +20,10 @@ extern void _mlspline_entrypoint_1(f32, s32, f32 *, f32 *);
 extern void _mlspline_entrypoint_2(f32, s32, f32 *, f32 *);
 extern void _mlspline_entrypoint_3(f32, s32, f32 *, f32 *);
 extern void _mlspline_entrypoint_4(f32, s32, f32 *, f32 *);
+extern u8 _mlspline_entrypoint_6[];
+extern u8 _mlspline_entrypoint_7[];
+extern u8 _mlspline_entrypoint_8[];
+extern f32 _mlspline_entrypoint_13(s32, s32 *, f32, f32, f32, s32);
 extern void _mlspline_entrypoint_9(f32, s32, f32 *, f32 *);
 extern f32 func_80800224_suspline(void *, f32 *, s16 *);
 extern void suspline_entrypoint_13(void *);
@@ -251,7 +255,25 @@ void suspline_entrypoint_13(void *arg0) {
     s->unk64 = time_getDelta() * s->unk60;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_14.s")
+void suspline_entrypoint_14(void *arg0) {
+    Suspline *s = (Suspline *)arg0;
+    f32 *p;
+    s32 n;
+
+    if (s->unk58 < 0.9999f) {
+        if (!(s->unk8A & 1)) {
+            p = (f32 *)((u8 *)arg0 + s->unk68[s->unk7A]);
+            n = s->unk78;
+            if (n >= 4) {
+                s->unk58 = _mlspline_entrypoint_13(n, (s32 *)p, s->unk58, s->unk64 * s->unk54, 1.0f, (s32)_mlspline_entrypoint_8);
+            } else if (n >= 3) {
+                s->unk58 = _mlspline_entrypoint_13(n, (s32 *)p, s->unk58, s->unk64 * s->unk54, 1.0f, (s32)_mlspline_entrypoint_7);
+            } else {
+                s->unk58 = _mlspline_entrypoint_13(n, (s32 *)p, s->unk58, s->unk64 * s->unk54, 1.0f, (s32)_mlspline_entrypoint_6);
+            }
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_15.s")
 
