@@ -299,7 +299,49 @@ ActorData* chcrusher_entrypoint_2()
 {
     return &D_80800CC8_chcrusher;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808008FC_chcrusher.s")
+#else
+// NONMATCHING: registers, mul.s operand order, and -2300.0f from .rodata instead of the late_rodata R_ label
+void func_808008FC_chcrusher(Actor* arg0)
+{
+    s32 f;
+    f32 v[3];
+
+    f = flag_getValue(FLAG_4FB_UNK);
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, f, &D_80800D10_chcrusher);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (f) {
+            func_80101FDC(arg0, 2);
+            *(u8*)((u8*)arg0 + 0x74) |= 8;
+        }
+        break;
+    case 2:
+        if (!f) {
+            func_80101FDC(arg0, 1);
+            *(u8*)((u8*)arg0 + 0x74) &= ~8;
+        }
+        func_8010D254(v);
+        if (func_80090248()) {
+            if (v[0] < 2000.0f && -2300.0f < v[0] && v[2] < 0.0f) {
+                if (flag_getValue(0)) {
+                    v[0] = v[0] - time_getDelta() * 144.0f;
+                } else {
+                    v[0] = v[0] - time_getDelta() * 504.0f;
+                }
+                func_800907C0(v);
+            }
+        }
+        if (flag_getValue(0)) {
+            func_80101CDC(arg0, 33.0f);
+        } else {
+            func_80101CDC(arg0, 9.4285717f);
+        }
+        break;
+    }
+}
+#endif
 
 void func_80800A98_chcrusher(Actor* arg0)
 {
