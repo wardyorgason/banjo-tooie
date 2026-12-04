@@ -45,6 +45,12 @@ void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 extern s32 D_80801990_chlagoonufoint;
 extern void _chlagoonufoint_entrypoint_5();
 
+void func_800F3214(f32*, f32*, f32*, f32);
+void func_800C8D4C(s32, f32*);
+void func_800C8E84(s32, u32*);
+extern f32 D_80801BB0_chlagoonufoint;
+extern f32 D_80801BBC_chlagoonufoint;
+extern void _chlagoonufoint_entrypoint_6();
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
 extern s16 D_80801B10_chlagoonufoint;
@@ -356,7 +362,73 @@ void func_80800F48_chlagoonufoint(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800FD4_chlagoonufoint.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x60 (stack slots shifted 8), clamp loop is bnel with a computed end ptr instead of a counter compare, register choices
+void func_80800FD4_chlagoonufoint(Actor* arg0)
+{
+    f32 delta;
+    f32 t;
+    f32 v[5];
+    void* mem;
+    u8* p;
+    s32 base;
+    s32 m;
+
+    delta = time_getDelta();
+    t = *(f32*)((u8*)arg0 + 0x24) * delta;
+    *(f32*)((u8*)arg0 + 0x18) += 640.0f * t;
+    *(f32*)((u8*)arg0 + 0x1C) += 3200.0f * t;
+    *(f32*)((u8*)arg0 + 0x20) += 2560.0f * t;
+    p = (u8*)arg0;
+    do {
+        f32 f = *(f32*)(p + 0x18);
+        if (16384.0f < f) {
+            *(f32*)(p + 0x18) = f - 16384.0f;
+        }
+        p += 4;
+    } while (p != (u8*)arg0 + 0xC);
+    mem = actor_getAdditionalMem(arg0, 0);
+    v[3] = *(f32*)((u8*)arg0 + 0x24) * 350.0f + 150.0f;
+    v[4] = *(f32*)((u8*)arg0 + 0x24) * 350.0f + 250.0f;
+    func_800F3214(v, &D_80801BB0_chlagoonufoint, &D_80801BBC_chlagoonufoint, *(f32*)((u8*)arg0 + 0x24));
+    func_800C8D4C(*(s32*)mem, v + 3);
+    func_800C8E84(*(s32*)mem, (u32*)v);
+    switch (((u32)(*(u16*)((u8*)arg0 + 0x72))) >> 10) {
+    case 2:
+        base = arg0->unk6C_0 - 1;
+        arg0->unk6C_0 = base;
+        if (base == 0) {
+            func_80800E80_chlagoonufoint(arg0, 1);
+        }
+        break;
+    case 3:
+        *(f32*)((u8*)arg0 + 0x24) += delta * *(f32*)((u8*)arg0 + 0x2C);
+        if (1.0f < *(f32*)((u8*)arg0 + 0x24)) {
+            func_80800E80_chlagoonufoint(arg0, 4);
+        }
+        break;
+    case 4:
+        if (flag_getValue(0) != 0) {
+            func_80800E80_chlagoonufoint(arg0, 5);
+        }
+        break;
+    case 5:
+        *(f32*)((u8*)arg0 + 0x24) += delta * *(f32*)((u8*)arg0 + 0x2C);
+        if (*(f32*)((u8*)arg0 + 0x24) < 0.0f) {
+            func_80800E80_chlagoonufoint(arg0, 1);
+        }
+        break;
+    }
+    m = func_800BEA88(0);
+    base = ((((u32)(*(u16*)((u8*)arg0 + 0x76))) >> 7) << 2) - 4;
+    _glid_entrypoint_0(m, base + 1, _chlagoonufoint_entrypoint_5, arg0->unk0);
+    _glid_entrypoint_0(m, base + 2, _chlagoonufoint_entrypoint_6, arg0->unk0);
+    _glid_entrypoint_0(m, base + 3, _chlagoonufoint_entrypoint_6, arg0->unk0);
+    _glid_entrypoint_0(m, base + 4, _chlagoonufoint_entrypoint_6, arg0->unk0);
+}
+#endif
 
 extern s16 D_80801940_chlagoonufoint[];
 void func_808012A4_chlagoonufoint(Actor* arg0)
