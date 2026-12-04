@@ -118,4 +118,37 @@ ActorData* chicekeydoor_entrypoint_0()
 {
     return &D_80800930_chicekeydoor;
 }
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icekeydoor/func_80800640_chicekeydoor.s")
+#else
+// NONMATCHING: timer spills 8 bytes higher, .rodata vs R_ float labels, one register pick
+s32 func_80800640_chicekeydoor(Actor* arg0, Actor* arg1)
+{
+    s32 timer;
+    f32 oldRot;
+    f32 mapped;
+
+    oldRot = arg1->rotation[1];
+    timer = timer_reachedZero_dupe(&arg0->unk58);
+    mapped = ml_map_f(arg0->unk58, 5.0f, 0.0f, 0.0f, 1.0f);
+    func_800C7A68(func_800D7520((s32)*(f32*)((u8*)arg0 + 0x34)), mapped, arg1->position);
+    arg1->rotation[0] = 0.0f;
+    if (mapped < 0.9f) {
+        func_800BBCB8(arg1->position, arg1->position, 1.0f, 1, &D_80800978_chicekeydoor);
+        arg1->rotation[1] = ml_normalizeAngle_f(func_800F12D4(mapped, 0.0f, 0.9f, 0.0f, 1260.0f));
+    } else {
+        arg1->rotation[1] = 180.0f;
+    }
+    if (mapped < 0.5f) {
+        arg1->scale = func_800F12D4(mapped, 0.0f, 0.5f, 0.1f, 1.0f);
+    } else {
+        arg1->scale = 1.0f;
+    }
+    if ((oldRot < 160.0f && 160.0f <= arg1->rotation[1]) ||
+        (oldRot < 340.0f && 340.0f <= arg1->rotation[1])) {
+        func_800C4140((((u32)(func_80013970(mapped * 180.0f) * 0.4f + 1227.6f)) << 21) + 0x1B5E64, arg1->position, 0x4B000FA);
+    }
+    return timer;
+}
+#endif
