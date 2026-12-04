@@ -878,7 +878,35 @@ void func_80111DB0(CamState *self, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111E88.s")
+#else
+// NONMATCHING: original keeps the result in callee-saved $f20 (sdc1 0x10, frame 0x20); mine uses temp $f16 (frame 0x18) - same instructions, same order, same stores
+void func_80111E88(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4) {
+    f32 dt;
+    f32 v;
+
+    dt = time_getDelta();
+    if (arg0 == *arg1) {
+        *arg2 = 0.0f;
+        return;
+    }
+    *arg2 = *arg2 + (((arg0 - *arg1) * arg3) - *arg2) * arg4 * dt;
+    v = *arg1 + *arg2 * dt;
+    if (arg0 < *arg1) {
+        if (v < arg0) {
+            *arg2 = 0.0f;
+            v = arg0;
+        }
+    } else {
+        if (arg0 < v) {
+            *arg2 = 0.0f;
+            v = arg0;
+        }
+    }
+    *arg1 = v;
+}
+#endif
 
 
 void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
