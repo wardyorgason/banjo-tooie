@@ -2416,7 +2416,32 @@ void func_80805BA0_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805BFC_chgameselect.s")
+#else
+// NONMATCHING: lw s0 placed before blez instead of in its delay slot
+void func_80805BFC_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 total;
+    s32 base;
+    s32 x;
+    s32 i;
+
+    total = _gcfrontend_entrypoint_4(3);
+    base = _gcfrontend_entrypoint_5(3);
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], total, 0);
+    x = base;
+    for (i = 0; i < total; i++) {
+        if (_gcfrontend_entrypoint_3(x) != 0) {
+            func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], x, i, -1, -1, _gcfrontend_entrypoint_14(x));
+        }
+        x++;
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], 0x18E4, arg1, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], 4);
+    arg0->actorData[0] = 2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805CD8_chgameselect.s")
 
