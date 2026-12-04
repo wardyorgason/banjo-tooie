@@ -1018,7 +1018,32 @@ void func_800DF35C(void) {
     func_8010E390();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF38C.s")
+#else
+// NONMATCHING: &D_8012CA40+0x400 rebuilt with its own lui/addiu instead of v0+0x400 (register/addressing only)
+typedef struct {
+    u8 pad0[0x400];
+    void *unk400;
+    void *unk404;
+} Struct_8012CA40;
+extern Struct_8012CA40 D_8012CA40;
+extern f32 D_8012CE48[4];
+extern void *func_800ADF98(void);
+extern void func_8010E334(void);
+extern s32 D_8012C840;
+void func_800DE318(void);
+void ml_vec3f_clear(f32 vec[3]);
+
+void func_800DF38C(void) {
+    func_800DE318();
+    D_8012CA40.unk400 = &D_8012CA40;
+    D_8012CA40.unk404 = (u8 *)&D_8012CA40 + 0x400;
+    ml_vec3f_clear(D_8012CE48);
+    D_8012C840 = (s32)func_800ADF98();
+    func_8010E334();
+}
+#endif
 
 void func_800DF3E0(void) {
     s32 i;
