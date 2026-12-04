@@ -4,3 +4,8 @@
 # Use this for files whose NONMATCHING C does not compile in this tree yet, or
 # whose fallback body is known to break the boot.  Empty means every .c file is
 # built from its C fallback.
+#
+# The NONMATCHING C of func_80800D58_chalienkids drops the asm label
+# func_80800D68_chalienkids that it also defines, which the still-assembly
+# func_808016D4_chalienkids reads a float from by name.
+src/overlays/ch/alienkids.c
