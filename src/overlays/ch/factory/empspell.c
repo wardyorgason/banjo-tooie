@@ -101,7 +101,100 @@ void func_80800A08_chfactoryempspell(Actor* arg0)
 }
 #endif
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ u8 pad8[8];
+    /* 0x10 */ u32 unk10_25 : 7;
+    /* 0x10 */ u32 unk10_18 : 7;
+    /* 0x10 */ u32 unk10_17 : 1;
+    /* 0x10 */ u32 unk10_0 : 17;
+} EmpItem;
+typedef struct {
+    /* 0x00 */ EmpItem items[3];
+    /* 0x3C */ u8 pad3C[0x10];
+    /* 0x4C */ s32 unk4C;
+} EmpSpellMem;
+extern Vec3f D_80802180_chfactoryempspell;
+extern Vec3f D_8080218C_chfactoryempspell;
+extern Vec3f D_80802198_chfactoryempspell;
+extern Vec3f D_808021A4_chfactoryempspell;
+extern Vec3f D_808021B0_chfactoryempspell;
+int func_800EFED0(f32*, f32*, f32*);
+s32 func_801039E4(Unk80132ED0*);
+void func_800DF830(s32);
+void func_800DF744(s32, s32);
+void func_800DF47C(s32 (*)(Actor*), Actor*);
+s32 func_801017D0(Actor*);
+void* func_800DE498(void*, f32*, f32*, f32, f32*, s32);
+void _sumumbofx_entrypoint_8(void*, void*);
+void _sumumbofx_entrypoint_9(void*, void*);
+void* asset_load(s32);
+s32 rand_iBounded(s32, s32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+f32 func_800138D0(f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800C7C_chfactoryempspell.s")
+#else
+// NONMATCHING: stack slot layout/frame (240 vs 232), float literals vs R_ labels; same logic
+void func_80800C7C_chfactoryempspell(Actor* arg0, void* arg1)
+{
+    Vec3f c;
+    Vec3f a = D_80802180_chfactoryempspell;
+    Vec3f b = D_8080218C_chfactoryempspell;
+    void* gm;
+    Vec3f d;
+    Vec3f e;
+    Vec3f g;
+    Vec3f h;
+    EmpSpellMem* mem;
+    s32 handle;
+    s32 i;
+    EmpItem* it;
+    f32 t;
+
+    character_getCoords(character_getActiveIndex(), (f32*)&c);
+    if (func_800EFED0((f32*)&a, (f32*)&b, (f32*)&c)) {
+        mem = actor_getAdditionalMem(arg0, 1);
+        gm = actor_getAdditionalMem(arg0, 0);
+        d = D_80802198_chfactoryempspell;
+        handle = func_801039E4(arg0->unk0);
+        d.f[0] += ml_map_f(((EmpSpellA*)arg0)->unk24, 0.0f, 2.6666667f, 0.0f, 793.33331f);
+        for (i = 0; i < 15; i++) {
+            t = ml_map_f(d.f[0], -5950.0f, 5950.0f, 0.0f, 1.5f);
+            e = D_808021A4_chfactoryempspell;
+            d.f[1] = func_800138D0(t * 360.0f * 15.0f) * 1.5f + -20.0f;
+            e.f[0] = func_800138D0(t * 360.0f * 15.0f);
+            mem->unk4C = i;
+            func_800DF830(1);
+            func_800DF47C(func_801017D0, arg0);
+            func_800DE498(arg1, (f32*)&d, (f32*)&e, 1.0f, 0, handle);
+            d.f[0] += 793.33331f;
+        }
+        if (gm != 0) {
+            _sumumbofx_entrypoint_9(gm, arg1);
+            _sumumbofx_entrypoint_8(gm, arg1);
+        }
+        if (arg0->unk70_10 == 9) {
+            g = D_808021B0_chfactoryempspell;
+            handle = (s32)asset_load(0x8D3);
+            for (i = 0; i < 3; i++) {
+                it = &mem->items[i];
+                ml_vec3f_assign_value((f32*)&h, it->unk0,
+                    ml_map_f((f32)it->unk10_25, (f32)it->unk10_18, 0.0f, it->unk4, 1600.0f), 4000.0f);
+                g.f[2] = it->unk10_17 ? 180.0f : 0.0f;
+                func_800DF744(1, rand_iBounded(1, 4));
+                func_800DF830(2);
+                func_800DE498(arg1, (f32*)&h, (f32*)&g, 1.5f, 0, handle);
+            }
+        }
+    }
+}
+#endif
 
 extern void _chfactoryempspell_entrypoint_0(void);
 
