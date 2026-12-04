@@ -253,7 +253,33 @@ void func_80801494_chpotogoldgame(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801558_chpotogoldgame.s")
+typedef struct {
+    f32 f[3];
+} Vec3fLocal;
+
+extern s32 func_8080206C_chpotogoldgame(Actor*);
+
+void func_80801558_chpotogoldgame(Actor* arg0)
+{
+    Vec3fLocal sp5C;
+    Vec3fLocal sp50;
+    Vec3fLocal sp44;
+    s32 val;
+    f32 f;
+
+    sp50 = *(Vec3fLocal*)D_80802540_chpotogoldgame;
+    sp44 = *(Vec3fLocal*)D_8080254C_chpotogoldgame;
+    val = func_8080206C_chpotogoldgame(arg0);
+    f = ml_map_f(val, 100.0f, 0.0f, 0.0f, 0.5f);
+    f += ml_map_f(*(f32*)((u8*)arg0 + 0x2C), 0.0f, 2.0f, 0.0f, 0.1f);
+    f += ml_map_f(*(f32*)((u8*)arg0 + 0x30), 0.0f, 2.0f, 0.0f, 0.1f);
+    f += ml_map_f(*(f32*)((u8*)arg0 + 0x18), 0.0f, 2.0f, 0.0f, 0.1f);
+    f += ml_map_f(*(f32*)((u8*)arg0 + 0x28), 0.0f, 2.0f, 0.0f, 0.1f);
+    f += ml_map_f(*(f32*)((u8*)arg0 + 0x1C), 0.0f, 2.0f, 0.0f, 0.1f);
+    func_800F3214(sp5C.f, sp50.f, sp44.f, f);
+    func_800BF48C(((s32*)sp5C.f)[0], ((s32*)sp5C.f)[1], ((s32*)sp5C.f)[2]);
+    func_800C8C90(sp5C.f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808016E8_chpotogoldgame.s")
 
