@@ -24,6 +24,17 @@ void _suexpression_entrypoint_12(void *, f32, f32);
 void _suexpression_entrypoint_17(s32, s32);
 s32 func_8010C500(Actor *);
 s32 _suchase_entrypoint_1(Actor *);
+s32 _sueggmisc_entrypoint_0(Unk80132ED0 *);
+void _suegg_entrypoint_19(Actor *, f32 *);
+f32 time_getDelta(void);
+void ml_vec3f_apply_scale(f32[3], f32);
+f32 ml_vec3f_magnitude(f32 *);
+void ml_vec3f_set_length(f32[3], f32);
+void func_800F5D70(s32, f32 *);
+f32 ml_vec3f_magnitude_sq(f32[3]);
+void character_getCoords(s32, f32[3]);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_clear(f32[3]);
 
 typedef struct {
     u8 pad0[0x10];
@@ -124,7 +135,49 @@ void func_80800F44_sucoasterfly(Unk80132ED0 *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80800FA8_sucoasterfly.s")
+#else
+// NONMATCHING: only extra argument-home stores (sw a0,64(sp)/sw a1,68(sp)) and register choice differ
+void func_80800FA8_sucoasterfly(Unk80132ED0 *arg0, Unk80132ED0 *arg1)
+{
+    Actor *actor;
+    f32 sp30[3];
+    f32 sp20[4];
+
+    actor = func_80106790(arg1);
+    if (_sueggmisc_entrypoint_0(arg1))
+    {
+        _suegg_entrypoint_19(func_80106790(arg1), sp30);
+        ml_vec3f_apply_scale(sp30, 1.0f / time_getDelta());
+        if (ml_vec3f_magnitude(sp30) > 400.0f)
+        {
+            ml_vec3f_set_length(sp30, 400.0f);
+        }
+    }
+    else
+    {
+        if (arg1->unk24_22 == 0)
+        {
+            func_800F5D70((u32)*(u16 *)((u8 *)arg1 + 0x1A) >> 5, sp30);
+            if (ml_vec3f_magnitude_sq(sp30) < 100.0f)
+            {
+                character_getCoords((u32)*(u16 *)((u8 *)arg1 + 0x1A) >> 5, sp20);
+                ml_getdiff_vec3f(sp30, actor->position, sp20);
+                ml_vec3f_set_length(sp30, 200.0f);
+                sp30[1] += 150.0f;
+            }
+        }
+        else
+        {
+            ml_vec3f_clear(sp30);
+        }
+    }
+    func_808014AC_sucoasterfly(actor, 0xB);
+    ml_vec3f_add((f32 *)((u8 *)actor + 0x28), sp30);
+}
+#endif
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801108_sucoasterfly.s")
 
