@@ -467,7 +467,50 @@ void func_80801C44_sucoasterfly(Actor *arg0, s32 arg1)
     }
 }
 
+extern u8 D_808022BC_sucoasterfly[];
+extern void func_8010D640(f32 *);
+extern f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+extern f32 rand_fBounded(f32, f32);
+extern void func_800C4B64(f32);
+extern void func_800C4B7C(s32);
+extern void func_800C4B70(s32);
+extern void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+} FlyDataEntry2;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801CD0_sucoasterfly.s")
+#else
+// NONMATCHING: stack slot offsets (0x38/0x24/0x20 vs 0x3C/0x20/0x1C), register choice,
+// .rodata vs R_8080227x labels and add.s operand order differ
+void func_80801CD0_sucoasterfly(Actor *arg0, s32 arg1)
+{
+    FlyDataEntry *data;
+    FlyDataEntry2 *d2;
+    f32 sp28[3];
+
+    data = _sucoasterflydata_entrypoint_1(((FlyMem *)actor_getAdditionalMem(arg0, 0))->unk11_4);
+    if (data[arg1].unk4 == 0)
+    {
+        return;
+    }
+    func_8010D640(sp28);
+    if (ml_vec3f_distance_sq(sp28, arg0->position) >= 9000000.0f)
+    {
+        return;
+    }
+    d2 = (FlyDataEntry2 *)data;
+    func_800C4B64(rand_fBounded(-0.05f, 0.05f) + d2[arg1 + 1].unk0 * 0.00390625f);
+    func_800C4B7C(data[arg1].unk4);
+    func_800C4B70(data[arg1].unk6);
+    _subaddieaudioquick_entrypoint_2(arg0, sp28, (s32 *)D_808022BC_sucoasterfly);
+}
+#endif
 
 s32 func_80801DD0_sucoasterfly(Actor *arg0)
 {
@@ -486,7 +529,56 @@ s32 func_80801DD0_sucoasterfly(Actor *arg0)
     return 0;
 }
 
+extern void func_8008FE94(s32, f32 *);
+extern s32 func_80104544(Actor *);
+extern f32 func_8010473C(Actor *, s32);
+extern s32 func_800CC338(f32 *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_80801E5C_sucoasterfly.s")
+#else
+// NONMATCHING: frame size (72 vs 64), stack slots, register choice, add.s operand order
+// and bne+b vs beql around the -1 test differ
+f32 func_80801E5C_sucoasterfly(Actor *arg0)
+{
+    f32 sp30[3];
+    f32 sp28;
+    f32 temp;
+    u8 *mem;
+    s32 idx;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_29)
+    {
+        func_8008FE94(5, sp30);
+        return sp30[1] + 100.0f;
+    }
+    if (func_80104544(arg0))
+    {
+        temp = func_8010473C(arg0, 0) + *(s16 *)(mem + 0x18);
+        ml_vec3f_copy(sp30, arg0->position);
+        sp30[1] = temp;
+        idx = func_800CC338(sp30, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+        if (idx == -1)
+        {
+            return arg0->position[1];
+        }
+        return temp;
+    }
+    if (func_80801FE4_sucoasterfly(arg0, &sp28, 50.0f, -(*(s16 *)(mem + 0x18) + 400.0f)))
+    {
+        ml_vec3f_copy(sp30, arg0->position);
+        sp30[1] = *(s16 *)(mem + 0x18) + sp28;
+        idx = func_800CC338(sp30, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+        if (idx == -1)
+        {
+            return arg0->position[1];
+        }
+        return *(s16 *)(mem + 0x18) + sp28;
+    }
+    return arg0->position[1];
+}
+#endif
 
 s32 func_80801FE4_sucoasterfly(Actor *arg0, f32 *arg1, f32 arg2, f32 arg3)
 {
