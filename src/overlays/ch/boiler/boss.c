@@ -2,6 +2,13 @@
 
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
 extern s32 func_800CB854(s32);
+extern void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+extern void _chbaddiesetup_entrypoint_10();
+extern void _chexploder_entrypoint_5(Actor*, s32, f32*, s32, f32, s32);
+extern void _gcfrontend_entrypoint_10();
+extern void _gcfrontend_entrypoint_11();
+extern void func_80802414_chboilerboss(Actor*);
+extern void func_808024DC_chboilerboss(Actor*);
 extern void func_80109EEC(Actor*, s32);
 extern s32 D_80802B34_chboilerboss;
 extern s32 D_80802B40_chboilerboss;
@@ -616,7 +623,40 @@ void func_80801CE8_chboilerboss(Actor* arg0)
     func_80018820(0, 0.5f, 0.2f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801D80_chboilerboss.s")
+void func_80801D80_chboilerboss(Actor* arg0, s32 arg1, s32 arg2) {
+    f32 sp2C;
+
+    switch (arg1) {
+        case 0xF97:
+        case 0xF9E:
+            func_80802414_chboilerboss(arg0);
+            break;
+        case 0xF99:
+        case 0xF9A:
+        case 0xF9B:
+            func_80109FE8(arg0, 1);
+            func_808026F0_chboilerboss(arg0);
+            func_808024DC_chboilerboss(arg0);
+            break;
+        case 0xF98:
+            sp2C = arg0->position[1] + 200.0f;
+            _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, 5, *(s32*)&arg0->position[0], *(s32*)&sp2C, *(s32*)&arg0->position[2], *(s32*)&arg0->rotation[1]);
+            _chexploder_entrypoint_5(arg0, 0x795, arg0->position, *(s32*)&arg0->rotation[1], arg0->scale, 3);
+            func_800FDC28(0);
+            func_80800F34_chboilerboss(arg0, 0xC);
+            break;
+        case 0xCEB:
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+            break;
+        case 0xF9C:
+        case 0xF9D:
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801EB4_chboilerboss.s")
