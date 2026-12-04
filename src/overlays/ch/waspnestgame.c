@@ -574,7 +574,34 @@ s32 func_80801590_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808017DC_chwaspnestgame.s")
+#else
+// NONMATCHING: scheduling of the arg2 test / delay slots and branch-likely tail
+s32 func_808017DC_chwaspnestgame(Actor *arg0, f32 arg1, s32 arg2) {
+    f32 v[3];
+    f32 p[3];
+    f32 out[3];
+    f32 *pp;
+    s32 ret;
+
+    ml_vec3f_assign_value(v, 0.0f, -arg1, 0.0f);
+    pp = arg0->position;
+    ml_vec3f_copy(p, pp);
+    func_808014BC_chwaspnestgame(arg0, v);
+    ret = 0;
+    if (arg2 != 0) {
+        if (func_800BEF00(p, pp, out, 0x20020)) {
+            ret = 1;
+        } else {
+            ret = 0;
+        }
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801880_chwaspnestgame.s")
