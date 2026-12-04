@@ -376,7 +376,223 @@ void func_80800314_chfantasyathlete(void *arg0) {
     func_80801974_chfantasyathlete(self);
 }
 #endif
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_8080094C_chfantasyathlete.s")
+void func_808018B8_chfantasyathlete(Actor *, u8 *, s32, s32);
+void func_80802C18_chfantasyathlete(Actor *, Unk80132ED0 *, s32, s32);
+void func_8010573C(Actor *, f32);
+void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_copy(f32 *, f32 *);
+extern f32 D_80803150_chfantasyathlete[];
+#define ATH_F32(a, off) (*(f32 *)((u8 *)(a) + (off)))
+#define ATH_STATE(a) ((u32)*(u16 *)((u8 *)(a) + 0x72) >> 10)
+
+void func_8080094C_chfantasyathlete(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    f32 sp60;
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp44;
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (ATH_STATE(arg0) == 0x16) {
+        func_80800000_chfantasyathlete((s32)arg0, 1);
+    }
+    switch (arg1) {
+    case 1:
+        ATH_F32(arg0, 0x2C) = 1.0f;
+        func_808018B8_chfantasyathlete(arg0, mem, 0, 0xA);
+        ATH_F32(arg0, 0x30) = 0.0f;
+        ATH_F32(arg0, 0x24) = 0.0f;
+        break;
+    case 2:
+        func_800FC6B0(0x10);
+        break;
+    case 3:
+        flag_setValueTrue(0x3DC);
+        arg0->unk58 = 0.0f;
+        break;
+    case 5:
+        sp60 = arg0->rotation[1];
+        func_80802C18_chfantasyathlete(arg0, arg0->unk0, 0x3B, 0x2810);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_8010573C(arg0, 0.0f);
+        arg0->unk54 = arg0->rotation[1];
+        arg0->rotation[1] = sp60;
+        break;
+    case 6:
+        ATH_F32(arg0, 0x30) = 750.0f;
+        break;
+    case 7:
+        func_808018B8_chfantasyathlete(arg0, mem, 1, 6);
+        func_80802C18_chfantasyathlete(arg0, arg0->unk0, 0x3C, 0x2810);
+        ATH_F32(arg0, 0x30) = 800.0f;
+        ATH_F32(arg0, 0x24) = 800.0f;
+        break;
+    case 8:
+        if (ATH_STATE(arg0) == 7) {
+            func_808018B8_chfantasyathlete(arg0, mem, 2, 5);
+        } else {
+            func_808018B8_chfantasyathlete(arg0, mem, 2, 0xA);
+        }
+        _subaddieDll_entrypoint_4(arg0, 0);
+        ATH_F32(arg0, 0x30) = 0.0f;
+        ATH_F32(arg0, 0x24) = 0.0f;
+        arg0->unk58 = 2.0f;
+        func_80802D38_chfantasyathlete(arg0);
+        break;
+    case 9:
+        *(u8 *)((u8 *)arg0 + 0x79) = (*(u8 *)((u8 *)arg0 + 0x79) & 0xFF0F) | 0x20;
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1412, 0xF, arg0->position, 0x6B);
+        break;
+    case 10:
+        func_80802D38_chfantasyathlete(arg0);
+        flag_setValueFalse(0x6D6);
+        _gcgoto_entrypoint_1(map_getCurrent(), 0x17);
+        break;
+    case 11:
+        character_getCoords(character_getActiveIndex(), sp48);
+        ml_vec3f_getVecFromYaw(sp54, 65.0f, 200.0f);
+        ml_vec3f_add(sp54, sp48);
+        func_808018B8_chfantasyathlete(arg0, mem, 2, 6);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x13E5, 0xF, sp54, 0x6B);
+        func_80802C94_chfantasyathlete(arg0, 2, 0);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_800F7B9C(character_getActiveIndex(), 0x7F);
+        break;
+    case 12:
+        arg0->unk64_20 = 0;
+        arg0->unk64_19 = 0;
+        ATH_F32(arg0, 0x2C) = 1.0f;
+        ATH_F32(arg0, 0x34) = 1.0f;
+        ATH_F32(arg0, 0x30) = 1050.0f;
+        func_800FDC28(0x13);
+        func_80802D38_chfantasyathlete(arg0);
+        break;
+    case 13:
+        flag_setValue(0x6D7, arg0->unk64_19 == 0);
+        flag_setValueTrue(0x6D6);
+        _gcgoto_entrypoint_1(map_getCurrent(), 0x17);
+        break;
+    case 14:
+        func_808018B8_chfantasyathlete(arg0, mem, 2, 0xA);
+        arg0->rotation[1] = func_8010CD28(arg0);
+        break;
+    case 15:
+        flag_setValueTrue(0x3DD);
+        func_808018B8_chfantasyathlete(arg0, mem, 2, 0xA);
+        arg0->rotation[1] = func_8010CD28(arg0);
+        break;
+    case 16:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1413, 0xF, arg0->position, 0x6B);
+        func_800F7B9C(character_getActiveIndex(), 0x80);
+        break;
+    case 17:
+        arg0->unk54 = *(f32 *)(mem + 0x9C);
+        func_80802D38_chfantasyathlete(arg0);
+        break;
+    case 19:
+        sp44 = arg0->rotation[1];
+        func_808018B8_chfantasyathlete(arg0, mem, 3, 5);
+        arg0->unk54 = arg0->rotation[1];
+        arg0->rotation[1] = sp44;
+        func_80802C18_chfantasyathlete(arg0, arg0->unk0, 0x3D, 0x2811);
+        break;
+    case 20:
+        _subaddieDll_entrypoint_4(arg0, 1);
+        ATH_F32(arg0, 0x24) = 0.0f;
+        ATH_F32(arg0, 0x30) = 750.0f;
+        break;
+    case 21:
+        func_80802C18_chfantasyathlete(arg0, arg0->unk0, 0x3E, 0x2811);
+        func_808018B8_chfantasyathlete(arg0, mem, 4, 6);
+        ATH_F32(arg0, 0x30) = 750.0f;
+        ATH_F32(arg0, 0x24) = 750.0f;
+        func_800F7B9C(character_getActiveIndex(), 0x80);
+        break;
+    case 22:
+        _subaddieDll_entrypoint_4(arg0, 0);
+        if (ATH_STATE(arg0) == 0x15) {
+            func_808018B8_chfantasyathlete(arg0, mem, 5, 5);
+        } else {
+            func_808018B8_chfantasyathlete(arg0, mem, 5, 0xA);
+        }
+        ATH_F32(arg0, 0x30) = 0.0f;
+        ATH_F32(arg0, 0x24) = 0.0f;
+        func_80800000_chfantasyathlete((s32)arg0, 0);
+        func_80802D38_chfantasyathlete(arg0);
+        break;
+    case 23:
+        *(u8 *)((u8 *)arg0 + 0x79) = (*(u8 *)((u8 *)arg0 + 0x79) & 0xFF0F) | 0x20;
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1414, 0xF, arg0->position, 0x6B);
+        break;
+    case 24:
+        func_80802D38_chfantasyathlete(arg0);
+        flag_setValueFalse(0x6D6);
+        _gcgoto_entrypoint_1(map_getCurrent(), 0x18);
+        break;
+    case 25:
+        character_getCoords(character_getActiveIndex(), sp2C);
+        ml_vec3f_getVecFromYaw(sp38, 335.0f, 200.0f);
+        ml_vec3f_add(sp38, sp2C);
+        func_808018B8_chfantasyathlete(arg0, mem, 5, 6);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x13EA, 0xF, sp38, 0x6B);
+        break;
+    case 26:
+        func_80802D38_chfantasyathlete(arg0);
+        arg0->unk64_20 = 0;
+        arg0->unk64_19 = 0;
+        ATH_F32(arg0, 0x2C) = 1.0f;
+        ATH_F32(arg0, 0x34) = 1.0f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+        ATH_F32(arg0, 0x24) = 0.0f;
+        ATH_F32(arg0, 0x30) = 1400.0f;
+        func_800FDC28(0x13);
+        break;
+    case 27:
+        flag_setValue(0x6D7, arg0->unk64_19 == 0);
+        flag_setValueTrue(0x6D6);
+        _gcgoto_entrypoint_1(map_getCurrent(), 0x18);
+        break;
+    case 28:
+        func_808018B8_chfantasyathlete(arg0, mem, 5, 0xA);
+        arg0->rotation[1] = func_8010CD28(arg0);
+        break;
+    case 29:
+        func_808018B8_chfantasyathlete(arg0, mem, 5, 0xA);
+        arg0->rotation[1] = func_8010CD28(arg0);
+        break;
+    case 30:
+        func_800F82D4(character_getActiveIndex(), 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1415, 0xF, arg0->position, 0x6B);
+        break;
+    case 31:
+        arg0->unk54 = *(f32 *)(mem + 0xA8);
+        break;
+    case 32:
+        func_80802D38_chfantasyathlete(arg0);
+        break;
+    case 33:
+        collectable_spawnItem(0x48, 1, arg0->position, 0, 0);
+        func_80802C18_chfantasyathlete(arg0, arg0->unk0, 0x40, 0x2830);
+        func_808018B8_chfantasyathlete(arg0, mem, 6, 5);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        arg0->unk58 = 1.0f;
+        ATH_F32(arg0, 0x24) = 0.0f;
+        ATH_F32(arg0, 0x30) = 700.0f;
+        break;
+    case 34:
+        ml_vec3f_copy(arg0->position, D_80803150_chfantasyathlete);
+        break;
+    case 4:
+    case 18:
+    default:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801114_chfantasyathlete.s")
