@@ -158,7 +158,51 @@ void func_80109748(f32* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
     }
 }
 
+typedef struct {
+    u8 pad0[0xC];
+    void *unkC;
+} Unk801098D0;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801098D0.s")
+#else
+// NONMATCHING: frame 8 bytes too big, register numbers, add.s operand order
+s32 func_801098D0(f32 *arg0, s32 arg1, Unk801098D0 *arg2)
+{
+    f32 vec[3];
+    f32 out[3];
+    f32 dist;
+    Unk801098D0 *r;
+    s32 res;
+    s32 ret;
+    u8 *p;
+
+    p = (u8 *)arg2;
+    if (arg2->unkC != 0)
+    {
+        r = ((Unk801098D0 * (*)())arg2->unkC)(arg0);
+        if (r->unkC != 0)
+        {
+            res = ((s32 (*)())r->unkC)(arg2, arg0, arg1, out, (*(u32 *)(p + 0x18) << 27) >> 28);
+            ret = 0;
+            if (res != 0)
+            {
+                p[0x19] = (p[0x19] & 0xFFE1) | ((res << 1) & 0x1E);
+                ret = 1;
+            }
+            return ret;
+        }
+    }
+    dist = func_800EC75C(arg2, vec) + *(f32 *)&arg1;
+    ml_vec3f_subtract(vec, arg0);
+    ret = 0;
+    if (ml_vec3f_magnitude_sq(vec) < dist * dist)
+    {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801099D0.s")
 
