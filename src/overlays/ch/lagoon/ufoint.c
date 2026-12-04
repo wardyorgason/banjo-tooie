@@ -26,7 +26,7 @@ void func_800FC63C(u32, u32);
 Actor* func_80106790(Unk80132ED0*);
 void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
 void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
-void func_808004D8_chlagoonufoint(Actor*, s32);
+void func_808004D8_chlagoonufoint(Unk80132ED0*, s32);
 
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
@@ -64,7 +64,32 @@ void func_80800240_chlagoonufoint(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800294_chlagoonufoint.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808004D8_chlagoonufoint.s")
+#else
+// NONMATCHING: /2.0f folded to *0.5f (mul.s vs div.s), and the 0.3333f constant comes from .rodata+8 instead of the R_808018E8 slot (earlier float functions in this file are still pragmas)
+void func_808004D8_chlagoonufoint(Unk80132ED0* arg0, s32 arg1)
+{
+    Actor* a;
+    u32 idx;
+    f32 two;
+
+    a = func_80106790(arg0);
+    a->unk79_4++;
+    idx = a->unk79_4;
+    two = 2.0f;
+    *(f32*)((u8*)a + 0x28) = idx / two;
+    *(f32*)((u8*)a + 0x2C) = 0.3333333433f;
+    if (idx == 1) {
+        if (flag_getValue(0x9EE) == 0) {
+            _susubgame_entrypoint_6(a, actor_getAdditionalMem(a, 0), 0, 0x38, arg1);
+            _subaddiedialog_entrypoint_11(a->unk0, 0xFF3, 0, a->position, 0x62);
+        } else {
+            func_8080000C_chlagoonufoint(a, 2);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808005D0_chlagoonufoint.s")
 
