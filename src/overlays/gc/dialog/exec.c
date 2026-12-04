@@ -151,7 +151,46 @@ void func_808001DC_gcdialogexec(GcDialogExec* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808002E4_gcdialogexec.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800350_gcdialogexec.s")
+#else
+// NONMATCHING: register allocation (t/s roles) and instruction scheduling only
+void func_80800350_gcdialogexec(u8* arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
+{
+    s32 si;
+    s32 di;
+    u8* p;
+
+    si = 0;
+    di = 0;
+    for (; *arg1 != 0; arg1++) {
+        if (*arg1 == (arg3 ? 0xAE : 0x7E)) {
+            p = arg2 + si;
+            if (arg4 != 0) {
+                arg0[di++] = 0xFD;
+                arg0[di++] = 0x68;
+            }
+            while (*p != 0) {
+                arg0[di++] = *p;
+                if (arg4 != 0 && arg3 == 0 && *p == 0x20) {
+                    arg0[di++] = 0xFD;
+                    arg0[di++] = 0x68;
+                }
+                si++;
+                p++;
+            }
+            si++;
+            if (arg4 != 0) {
+                arg0[di++] = 0xFD;
+                arg0[di++] = 0x6C;
+            }
+        } else {
+            arg0[di++] = *arg1;
+        }
+    }
+    arg0[di] = 0;
+}
+#endif
 
 void func_80800478_gcdialogexec(arg0, arg1) GcDialogExec* arg0; s32 arg1;
 {
