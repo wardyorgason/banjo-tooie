@@ -65,7 +65,47 @@ void baeggsetup_entrypoint_2(PlayerState *arg0, s32 arg1, f32 arg2, f32 arg3) {
     _chbaddiesetup_entrypoint_1(_baeggsetup_entrypoint_1, arg0->unk184);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_3.s")
+void _cheggnormal_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _cheggfire_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _cheggice_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _chegggrenade_entrypoint_3(f32 *, f32 *, f32 *, s32);
+void _bababykaz_entrypoint_13(PlayerState *);
+void _cheggclockwork_entrypoint_1(f32 *, f32 *, f32 *, s32, s32);
+void _chegggolden_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _cheggproximity_entrypoint_1(f32 *, f32 *, f32 *, s32);
+s32 func_80800008_baeggsetup(PlayerState *arg0);
+
+void baeggsetup_entrypoint_3(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    PlayerState *ps;
+
+    ps = character_getPlayerState(arg0);
+    switch (arg1) {
+    case 1:
+        _cheggnormal_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 2:
+        _cheggfire_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 3:
+        _cheggice_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 4:
+        _chegggrenade_entrypoint_3(arg2, arg3, arg4, arg0);
+        break;
+    case 5:
+        _bababykaz_entrypoint_13(ps);
+        _cheggclockwork_entrypoint_1(arg2, arg3, arg4, arg0, func_80800008_baeggsetup(ps));
+        break;
+    case 7:
+        _chegggolden_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 6:
+        _cheggproximity_entrypoint_1(arg2, arg3, arg4, arg0);
+        break;
+    default:
+        break;
+    }
+}
 
 void baeggsetup_entrypoint_4(s32 arg0) {
     BaEggSetupData *egg;
@@ -110,9 +150,97 @@ void baeggsetup_entrypoint_7(PlayerState *arg0, s32 *arg1) {
     _chbaddiesetup_entrypoint_1(arg1, arg0->unk184);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_8.s")
+void func_8009DAAC(s32 *, f32 *);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_8.s")
+#else
+// NONMATCHING: sp18 array slot 28 vs 24, jtbl label
+void baeggsetup_entrypoint_8(PlayerState *arg0, s32 arg1) {
+    s32 sp2C;
+    f32 sp28;
+    f32 sp18[3];
+
+    sp28 = 1.0f;
+    sp2C = 0;
+    switch (arg1) {
+    case 1:
+        sp2C = 0x443E;
+        break;
+    case 2:
+        sp2C = 0x4590;
+        break;
+    case 3:
+        sp2C = 0x4597;
+        break;
+    case 4:
+        sp2C = 0x4591;
+        break;
+    case 5:
+        sp2C = 0x458F;
+        break;
+    case 6:
+        sp2C = 0x458F;
+        break;
+    case 7:
+        sp2C = 0x443E;
+        break;
+    }
+    if (sp2C != 0) {
+        player_getCoords(arg0, sp18);
+        func_8009DAAC(&sp2C, &sp28);
+        func_800C4B64(sp28);
+        func_800C4B70(0x7FFF);
+        func_800C4B7C(sp2C);
+        func_8010D930(0xB, -1, sp18, D_80800860_baeggsetup);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_9.s")
+#else
+// NONMATCHING: sp18 array slot 28 vs 24, jtbl/float rodata labels
+void baeggsetup_entrypoint_9(PlayerState *arg0) {
+    s32 sp2C;
+    f32 sp28;
+    f32 sp18[3];
+
+    sp28 = 1.4f;
+    sp2C = 0;
+    switch (func_80094510(arg0)) {
+    case 1:
+        sp2C = 0x42B;
+        break;
+    case 2:
+        sp2C = 0x42B;
+        break;
+    case 3:
+        sp2C = 0x42B;
+        break;
+    case 4:
+        sp2C = 0x42B;
+        break;
+    case 5:
+        sp2C = 0x42B;
+        break;
+    case 6:
+        sp2C = 0x42B;
+        break;
+    case 7:
+        sp2C = 0x42B;
+        break;
+    }
+    if (sp2C != 0) {
+        player_getCoords(arg0, sp18);
+        func_8009DAAC(&sp2C, &sp28);
+        func_800C4B64(sp28);
+        func_800C4B70(0x6D60);
+        func_800C4B7C(sp2C);
+        func_8010D930(0xB, -1, sp18, D_80800860_baeggsetup);
+    }
+}
+#endif
 
 void baeggsetup_entrypoint_10(PlayerState *arg0) {
     f32 sp1C[3];

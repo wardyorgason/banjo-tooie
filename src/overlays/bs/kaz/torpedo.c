@@ -212,9 +212,96 @@ void func_8080088C_bskaztorpedo(PlayerState *self, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/kaz/torpedo/func_808008D4_bskaztorpedo.s")
+#else
+// NONMATCHING: self kept in s0 in original vs spilled to stack, frame size, jtbl label
+void func_808008D4_bskaztorpedo(PlayerState *self) {
+    f32 sp28[3];
 
+    switch (func_8009E6EC(self)) {
+    case 0x50:
+        func_800F7B9C(_character_findCharOfTransform(TRANSFORM_A_BANJO), 0x71);
+        func_80099A7C(self, sp28);
+        func_800F452C(self, sp28);
+        bs_setState(self, BS_STATE_157_TALON_TORPEDO_RETURN);
+        func_8009E830(self, 2);
+        break;
+    case 0x6F:
+        func_8009E830(self, 1);
+        break;
+    case 0x21:
+        func_8080088C_bskaztorpedo(self, 0);
+        break;
+    case 31:
+    case 32:
+    case 36:
+    case 45:
+    case 46:
+    case 78:
+    case 81:
+    case 82:
+        func_8080088C_bskaztorpedo(self, 1);
+        break;
+    case 0x88:
+        self->unk15C.word = 1;
+        func_8009E830(self, 2);
+        break;
+    case 34:
+    case 35:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 43:
+    case 44:
+    default:
+        func_80099B94(self);
+        break;
+    }
+}
+#endif
+
+void func_808008D4_bskaztorpedo(PlayerState *self);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/kaz/torpedo/func_80800A34_bskaztorpedo.s")
+#else
+// NONMATCHING: addiu scheduling, jtbl label
+void func_80800A34_bskaztorpedo(PlayerState *self) {
+    if (baflag_isFalse(self, 0x35)) {
+        func_808008D4_bskaztorpedo(self);
+    }
+    switch (func_8009E6EC(self)) {
+    case 31:
+    case 32:
+    case 33:
+    case 36:
+    case 45:
+    case 46:
+    case 78:
+    case 81:
+    case 82:
+        func_8009E830(self, 2);
+        break;
+    case 34:
+    case 35:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 43:
+    case 44:
+    default:
+        func_808008D4_bskaztorpedo(self);
+        break;
+    }
+}
+#endif
 
 void func_80800AF0_bskaztorpedo(PlayerState *self) {
     _batranslate_entrypoint_3(self, 1);
