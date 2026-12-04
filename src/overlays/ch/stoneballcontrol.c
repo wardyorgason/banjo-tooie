@@ -35,6 +35,18 @@ void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
 typedef struct {
+    Unk80132ED0 *unk0;
+    s32 unk4;
+    u32 pad8_1 : 31;
+    u32 unk8_0 : 1;
+} ChStoneBallNode;
+s32 *func_800BE3F8(f32 *);
+ChStoneBallNode *func_800E9E88(s16 *);
+ChStoneBallNode *func_800E9EB4(s16 *);
+void func_80802D9C_chstoneballcontrol(Actor *, Actor *);
+void func_80802E30_chstoneballcontrol(Actor *, s32);
+void func_80802EA0_chstoneballcontrol(Actor *, Actor *);
+typedef struct {
     f32 v[3];
 } ChStoneBallV3;
 extern ChStoneBallV3 D_808050B0_chstoneballcontrol;
@@ -649,7 +661,43 @@ void func_80802648_chstoneballcontrol(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080282C_chstoneballcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802C30_chstoneballcontrol.s")
+#else
+// NONMATCHING: list element held in v0 instead of a0 (register only)
+void func_80802C30_chstoneballcontrol(Actor *arg0)
+{
+    s32 *list;
+    ChStoneBallNode *p;
+    ChStoneBallNode *end;
+    Unk80132ED0 *prop;
+
+    list = func_800BE3F8((f32 *)((u8 *)arg0 + 4));
+    while (*list != 0) {
+        p = func_800E9E88((s16 *)*list);
+        end = func_800E9EB4((s16 *)*list);
+        for (; p < end; p++) {
+            if (!p->unk8_0) {
+                continue;
+            }
+            prop = p->unk0;
+            if (prop == arg0->unk0) {
+                continue;
+            }
+            if (prop->unk24_22 == 0x267 || prop->unk24_22 == 0x253 || prop->unk24_22 == 0x254) {
+                func_80802D9C_chstoneballcontrol(arg0, func_80106790(prop));
+            }
+            if (prop->unk24_22 == 0) {
+                func_80802E30_chstoneballcontrol(arg0, (u32)*(u16 *)((u8 *)prop + 0x1A) >> 5);
+            }
+            if (prop->unk24_22 == 0x237) {
+                func_80802EA0_chstoneballcontrol(arg0, func_80106790(prop));
+            }
+        }
+        list++;
+    }
+}
+#endif
 
 void func_800C4140(u32, f32 *, u32);
 
