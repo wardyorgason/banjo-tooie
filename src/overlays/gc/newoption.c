@@ -6,6 +6,9 @@ void _gczoombox_entrypoint_8(s32, s32);
 void _gczoombox_entrypoint_21(s32, s32);
 void _gczoombox_entrypoint_32(s32);
 void _gczoombox_entrypoint_37(s32);
+void _gczoombox_entrypoint_20(s32, f32, s32, s32, f32, s32, s32);
+void gcnewoption_entrypoint_42(OptionState*, f32);
+s32 _gczoombox_entrypoint_3(s32);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -362,7 +365,28 @@ void gcnewoption_entrypoint_27(OptionState* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_28.s")
+#else
+// NONMATCHING: 0.1f lands in a different .rodata slot and the bitfield scratch regs are t6/t7 vs t7/t8
+void gcnewoption_entrypoint_28(OptionState* arg0) {
+	s32 i;
+	s32 p;
+
+	gcnewoption_entrypoint_42(arg0, 0.1f);
+	((u8*)arg0)[0x1D] |= 0x20;
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		_gczoombox_entrypoint_20(p, 30.0f, 0, 2, 0.1f, 0, 0);
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		p = *(s32*)((u8*)arg0 + 0x3C + i * 4);
+		if (p != 0) {
+			_gczoombox_entrypoint_20(p, 100.0f, 0, 2, 0.1f, 0, 0);
+		}
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_29(OptionState* arg0, s32 arg1) {
 	arg0->unk1D_3 = arg1;
@@ -432,7 +456,32 @@ void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808027DC_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802998_gcnewoption.s")
+void func_80802998_gcnewoption(OptionState* arg0) {
+	s16 sel;
+	s32 p;
+
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p == 0) {
+		return;
+	}
+	if (arg0->unk28 == 0 && arg0->unk2A == 0) {
+		return;
+	}
+	if (arg0->unk30 <= 0.0f) {
+		sel = arg0->unk26 + 1;
+		if (arg0->unk2A < sel) {
+			sel = arg0->unk28 - 1;
+		}
+		_gczoombox_entrypoint_32(p);
+		_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+		                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), sel));
+		arg0->unk1D_2 = 1;
+		arg0->unk26 = sel;
+		arg0->unk30 = arg0->unk2C;
+	} else if (_gczoombox_entrypoint_3(p) == 3) {
+		arg0->unk30 -= time_getDelta();
+	}
+}
 
 void func_80802A9C_gcnewoption(OptionState* arg0) {
 	s32 i;
