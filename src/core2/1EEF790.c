@@ -1,4 +1,5 @@
 #include "core2/1EEF790.h"
+#include "core1/1E2B200.h"
 
 typedef struct {
     f32 unk0[3];      /* 0x00 */
@@ -13,7 +14,10 @@ typedef struct {
     u8 unk2C;         /* 0x2C */
     u8 pad2D;         /* 0x2D */
     s16 unk2E;        /* 0x2E */
-    u8 pad30[0x10];   /* 0x30 */
+    u8 pad30[4];      /* 0x30 */
+    f32 unk34;        /* 0x34 */
+    u8 pad38[4];      /* 0x38 */
+    f32 unk3C;        /* 0x3C */
     f32 unk40;        /* 0x40 */
     f32 unk44;        /* 0x44 */
     u8 unk48;         /* 0x48 */
@@ -27,7 +31,7 @@ typedef struct {
 #define CAM(self) ((LocalCam *)((PlayerState *)(self))->anim)
 
 void func_80115F98(f32 *);
-void func_80116218(PlayerState *);
+void func_80116218(PlayerState *, f32 *);
 void func_801107B0(PlayerState *, f32 *);
 s32 func_800F1E6C(f32 *, f32 *, f32 *);
 
@@ -55,9 +59,9 @@ void func_80115FB0(PlayerState *self)
     CAM(self)->unk58 = 1.0f;
 }
 
-void func_80116024(PlayerState *self)
+void func_80116024(PlayerState *self, f32 *arg1)
 {
-    func_80116218(self);
+    func_80116218(self, arg1);
     CAM(self)->unk2C = 0;
 }
 
@@ -95,7 +99,43 @@ void func_801160DC(PlayerState *self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80116120.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80116218.s")
+void func_80115EA8(f32, f32 *, f32 *, f32, f32, f32);
+void func_80116120(f32 *, f32 *, f32 *, f32, f32, f32);
+f32 func_800F5F50(s32);
+s32 func_80110840(PlayerState *);
+f32 ml_normalizeAngle_f(f32);
+
+void func_80116218(PlayerState *self, f32 *arg1)
+{
+    f32 sp44;
+    f32 blend;
+    f32 sp3C;
+    f32 sp30[3];
+
+    if (CAM(self)->unk2C != 0) {
+        sp44 = CAM(self)->unk28;
+    } else {
+        sp44 = func_800F5F50(func_80110840(self));
+    }
+    sp44 = ml_normalizeAngle_f((arg1[1] - sp44) + 180.0f);
+    if (CAM(self)->unk2E != 0) {
+        if (CAM(self)->unk48 != 0) {
+            blend = CAM(self)->unk44;
+        } else {
+            blend = CAM(self)->unk40;
+        }
+    } else {
+        blend = 0.0f;
+    }
+    func_80115EA8(blend, &CAM(self)->unk34, &CAM(self)->unk3C, 20.0f, 40.0f, -10.0f);
+    sp3C = ml_cosf(sp44);
+    sp30[0] = -ml_sinf() * CAM(self)->unk34;
+    sp30[1] = CAM(self)->unk34 * sp3C;
+    func_80116120(sp30, &CAM(self)->unk50, &CAM(self)->unk4C, 20.0f, 40.0f, -10.0f);
+    arg1[0] += CAM(self)->unk58 * (CAM(self)->unk54 * 0.5f);
+    arg1[1] += CAM(self)->unk58 * CAM(self)->unk50;
+    CAM(self)->unk48 = 0;
+}
 
 void func_801163A0(PlayerState *self, f32 arg1)
 {
