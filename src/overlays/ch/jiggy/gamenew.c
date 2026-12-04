@@ -648,7 +648,39 @@ s32 func_8080363C_chjiggygamenew(Unk80132ED0 *arg0)
     return func_80106790(arg0)->unk70_10 == 1;
 }
 
+extern int func_800E4140(s32, s32);
+extern void func_800E7DE4(void *, s32, s32, s32, s32);
+extern void ml_vec3f_add(f32[3], f32[3]);
+extern f32 D_80803EA4_chjiggygamenew[];
+extern f32 D_80803EB0_chjiggygamenew[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80803668_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 64 not 56 (spill slots 8 higher), .rodata vs R_ label for 650.0f
+void func_80803668_chjiggygamenew(Unk80132ED0 *arg0, void *arg1)
+{
+    Actor *actor;
+    u8 *mem;
+    f32 size;
+    f32 half;
+
+    actor = func_80106790(arg0);
+    mem = actor_getAdditionalMem(actor, 0);
+    func_800E4140((s32)actor->position, (s32)(mem + 0x20));
+    size = actor->scale * 650.0f;
+    half = size / 2;
+    func_800E7DE4(arg1, (s32)(*(f32 *)(mem + 0x20) - half), (s32)(*(f32 *)(mem + 0x24) - half), (s32)size, (s32)size);
+    func_80101870(actor, arg1);
+    if (actor->unk70_10 == 1) {
+        ml_vec3f_copy((f32 *)(mem + 0xC), D_80803EA4_chjiggygamenew);
+    } else {
+        ml_vec3f_copy((f32 *)(mem + 0xC), D_80803EB0_chjiggygamenew);
+    }
+    ml_vec3f_add((f32 *)(mem + 0xC), actor->position);
+    func_800E4140((s32)(mem + 0xC), (s32)(mem + 0x18));
+}
+#endif
 
 extern ActorData D_80803EBC_chjiggygamenew;
 ActorData* chjiggygamenew_entrypoint_4()
