@@ -3,6 +3,7 @@
 typedef struct {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
     /* 0x04 */ f32 unk4;
     /* 0x08 */ s32 unk8;
     /* 0x0C */ s32 unkC;
@@ -184,4 +185,70 @@ void gctransitionDll_entrypoint_8(GcTransition *this, s32 arg1) {
     func_808000D8_gctransitionDll(this, 1, NULL);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/transitionDll/gctransitionDll_entrypoint_9.s")
+f32 time_getDelta(void);
+f32 _glintrosyncDll_entrypoint_5(void);
+s32 anctrl_isStopped(void *);
+void func_8008ADE4(void *);
+void func_800EA34C(s32);
+void func_800EA170(void);
+
+void gctransitionDll_entrypoint_9(GcTransition *this) {
+    f32 delta;
+
+    if (this->unk1D != 0) {
+        delta = _glintrosyncDll_entrypoint_5();
+    } else {
+        delta = time_getDelta();
+    }
+    if (this->unk8.unk0 == 0) {
+        return;
+    }
+    if (this->unk2C != NULL) {
+        func_8008ADE4(this->unk2C);
+        if (this->unk1C == 5) {
+            switch (this->unk30) {
+            case 1:
+                func_80090684(1);
+                func_800EA334(0);
+                break;
+            case 2:
+                func_800EA34C(0);
+                break;
+            case 4:
+                osViBlack(0);
+                break;
+            case 0:
+            case 3:
+                break;
+            default:
+                this->unk28 += delta;
+                break;
+            }
+        } else if (this->unk30 == 0) {
+        } else if (this->unk30 == 1) {
+        } else if (this->unk30 != 2) {
+            this->unk28 += delta;
+        } else {
+            func_800EA34C(0);
+        }
+    } else {
+        this->unk28 += delta;
+    }
+    if (this->unk8.unk4 < this->unk28 || (this->unk2C != NULL && anctrl_isStopped(this->unk2C) != 0)) {
+        this->unk28 = this->unk8.unk4;
+        if (this->unk1C == 5 || this->unk1C == 6) {
+            this->unk24 -= 90.0f;
+            if (this->unk24 < -360.0f) {
+                this->unk24 += 360.0f;
+            }
+            if (this->unk24 > 360.0f) {
+                this->unk24 -= 360.0f;
+            }
+        }
+        func_808000D8_gctransitionDll(this, this->unk8.unk2, NULL);
+        if (this->unk2C != NULL) {
+            func_800EA170();
+        }
+    }
+    this->unk30++;
+}
