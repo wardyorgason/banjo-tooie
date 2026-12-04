@@ -259,7 +259,56 @@ void func_80800714_chmusicmenu(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_8080079C_chmusicmenu.s")
+#else
+// NONMATCHING: jtbl label in .rodata, register/schedule of 0x1C/0x18 stores
+void func_8080079C_chmusicmenu(Actor* arg0, void* arg1, s32 arg2, s32 arg3)
+{
+    switch (arg3) {
+    case 4:
+        if (func_800FCF50(((MusicMenuOption*)D_808014F4_chmusicmenu[*(u32*)((u8*)arg0 + 0x30)].unk0)[arg2].unk0)) {
+            if (!arg0->unk64_19 && arg2 != *(s32*)((u8*)arg0 + 0x18)) {
+                _gcnewoption_entrypoint_27((OptionState*)arg1, arg2, 1);
+                if (*(s32*)((u8*)arg0 + 0x18) != -1) {
+                    _gcnewoption_entrypoint_27((OptionState*)arg1, *(s32*)((u8*)arg0 + 0x18), 0);
+                }
+                *(s32*)((u8*)arg0 + 0x20) = arg2;
+                *(s32*)((u8*)arg0 + 0x1C) = *(s32*)((u8*)arg0 + 0x30);
+                *(s32*)((u8*)arg0 + 0x18) = arg2;
+                func_80800610_chmusicmenu(arg0);
+            }
+        } else {
+            func_800FC660(0xF);
+        }
+        break;
+    case 3:
+        *(s32*)((u8*)arg0 + 0x30) = arg2;
+        func_80800930_chmusicmenu(arg0, 2);
+        break;
+    case 0:
+        func_8080021C_chmusicmenu(arg0, (OptionState*)arg1);
+        break;
+    case 5:
+        if (!arg0->unk64_19) {
+            _gcnewoption_entrypoint_37((OptionState*)actor_getAdditionalMem(arg0, 1), 1);
+        }
+        break;
+    case 2:
+        switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 1:
+            func_80800930_chmusicmenu(arg0, 3);
+            break;
+        case 2:
+            func_80800930_chmusicmenu(arg0, 1);
+            break;
+        }
+        break;
+    case 1:
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800930_chmusicmenu.s")
 
