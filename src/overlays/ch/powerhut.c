@@ -12,17 +12,25 @@
 #include "core2/1EB5980.h"
 #include "core2/1EB5E70.h"
 #include "core2/1EAF950.h"
+#include "core2/1EDA900.h"
 #include "su/baddieaudioloop.h"
+#include "su/baddieaudioquick.h"
 #include "su/baddieDll.h"
 
 extern s32 D_808009C0_chpowerhut;
 extern s32 D_80800988_chpowerhut;
 extern s32 D_80800970_chpowerhut;
+extern s32 D_808009A0_chpowerhut;
+extern s32 D_808009B4_chpowerhut;
+
+void func_80018820(s32, f32, f32);
+s32 func_800E15CC(s32, f32, f32);
+s32 timer_reachedZero(f32 *);
+void func_80800870_chpowerhut(s32 *);
 
 s32 _chmumbopad_entrypoint_0(s32);
 void func_8080047C_chpowerhut(Actor *, void *);
 s32 func_808005F4_chpowerhut(Actor *);
-void func_80800698_chpowerhut(Actor *, void *);
 void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
 void _sumumbofx_entrypoint_1(void*, s32);
 void _sumumbofx_entrypoint_2(void*);
@@ -39,14 +47,18 @@ typedef struct {
     f32 unk8;    /* 0x8 */
     s16 unkC;    /* 0xC */
     u8 unkE;     /* 0xE */
-    u8 padF[5];
+    u8 padF[1];
+    f32 unk10;   /* 0x10 */
     f32 unk14;   /* 0x14 */
 } ChPowerhutMem;
 
 typedef struct {
     u16 unk0;    /* 0x0 */
-    u8 pad2[6];
+    u8 pad2[4];
+    u16 unk6;    /* 0x6 */
     f32 unk8;    /* 0x8 */
+    f32 unkC;    /* 0xC */
+    f32 unk10;   /* 0x10 */
 } ChPowerhutSpawn;
 
 #ifndef NONMATCHING
@@ -206,7 +218,48 @@ s32 func_808005F4_chpowerhut(Actor *arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_80800698_chpowerhut.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x40 (arg0->position pointer not hoisted to a spill slot),
+// instruction scheduling in case 1, and .rodata offsets instead of R_80800944/948 labels.
+void func_80800698_chpowerhut(Actor *arg0, ChPowerhutSpawn *arg1) {
+    ChPowerhutMem *mem;
+    s32 t;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unkE = _subaddieaudioloop_entrypoint_7(mem->unkE, (f32 *)arg0->actorData, mem->unkC == 3, &D_808009A0_chpowerhut, arg0->unk70_0);
+    switch (mem->unkC) {
+        case 1:
+            if (arg1->unkC < arg1->unk8 - mem->unk4) {
+                mem->unkC = 2;
+            }
+            break;
+        case 2:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808009B4_chpowerhut);
+            mem->unkC = 3;
+            mem->unk10 = arg1->unk10;
+            func_800C8E84(arg0->actorData[4], (u32 *)&D_80800964_chpowerhut);
+            func_80018820(0, 2.0f, 1.0f);
+            func_800E15CC(0, 20.0f, 0.9f);
+            flag_setValueTrue(arg1->unk0);
+            event_sendToActorsOfType(0x33D, 0xA, 0);
+            break;
+        case 3:
+            t = timer_reachedZero(&mem->unk10);
+            mem->unk14 = 1.0f;
+            if (rand_percentChance(0.8f) != 0 && 0.15f < mem->unk10) {
+                mem->unk14 *= rand_fBounded(0.25f, 0.5f);
+            }
+            if (t != 0) {
+                mem->unkC = 4;
+                mem->unk14 = 1.0f;
+            }
+            func_80800870_chpowerhut((s32 *)arg0);
+            break;
+    }
+}
+#endif
 
 void func_80800870_chpowerhut(s32 *arg0) {
     f32 *p;
