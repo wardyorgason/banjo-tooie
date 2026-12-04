@@ -154,7 +154,35 @@ s32 func_8080000C_chchuffy(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800110_chchuffy.s")
+#else
+// NONMATCHING: branch-likely vs plain (beql/bnel vs beq/bne), loop-increment and delay-slot placement, result kept in v1 not v0
+s32 func_80800110_chchuffy(s32 arg0)
+{
+    s32 map;
+    u32 i;
+
+    if (arg0 != 0 && arg0 != 1) {
+        if (arg0 == 4) {
+            map = map_getCurrent();
+            for (i = 0; i < 7; i++) {
+                if (func_8080000C_chchuffy(i) == map) {
+                    break;
+                }
+            }
+        }
+    } else {
+        s16* p = (s16*)((u8*)D_8080247C_chchuffy + arg0 * 2);
+        for (i = 0; i < 7; i++, p += 4) {
+            if (flag_getValue(*p) != 0) {
+                break;
+            }
+        }
+    }
+    return (i < 7) ? (s32)i : -1;
+}
+#endif
 
 void func_808001DC_chchuffy(void)
 {
