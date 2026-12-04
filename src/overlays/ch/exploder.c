@@ -1,10 +1,15 @@
 #include "common.h"
+#include "core1/mlmtx.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EC8070.h"
 #include "core2/1EDCA30.h"
 
 void func_800ADFE0(s16);
 void* func_800B26F0(void*);
+void* func_800B27E0(void*);
+void func_800ADD80(s16, void*);
+void func_800ADEC4(s32, void*, s32, MtxF*);
+void func_800DF744(s32, s32);
 
 s32 func_808002FC_chexploder(Actor*);
 void func_80800154_chexploder(Actor*, s32);
@@ -50,7 +55,43 @@ void func_80800078_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808000C0_chexploder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800154_chexploder.s")
+#else
+// NONMATCHING: stack slot of MtxF (sp+0x54 vs sp+0x58)
+void func_80800154_chexploder(Actor* arg0, s32 arg1)
+{
+    MtxF mtx;
+    void* model;
+    f32* p;
+    u8* mem;
+    s32 obj;
+    f32 inv;
+    s32 i;
+
+    model = func_800B27E0((void*)arg1);
+    p = actor_getAdditionalMem(arg0, 1);
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_801015D0(arg0);
+    func_800ADD80(arg0->unk0->unk10, model);
+    obj = func_800AE080(arg0->unk0->unk10);
+    inv = 1.0f / arg0->scale;
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        func_80019CD4();
+        mlMtxTranslate(p[3], p[4], p[5]);
+        mlMtxTranslate(p[0] * inv, p[1] * inv, p[2] * inv);
+        mlMtxRotatePYR(p[9], p[10], p[11]);
+        mlMtxTranslate(-p[3], -p[4], -p[5]);
+        mlMtxGet(&mtx);
+        func_800ADEC4(obj, model, *((u8*)p + 0x39), &mtx);
+        p = (f32*)((u8*)p + 0x3C);
+    }
+    func_800DF72C(obj);
+    for (i = 1; i <= mem[0x18]; i++) {
+        func_800DF744(i, mem[0x18 + i]);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808002FC_chexploder.s")
 
