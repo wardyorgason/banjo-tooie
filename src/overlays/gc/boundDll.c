@@ -30,7 +30,8 @@ extern void *func_80801450_gcboundDll(void *arg0, void *arg1, void *arg2);
 extern void *func_808013D4_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3);
 extern s32 func_8080132C_gcboundDll(s32 arg0);
 extern s32 func_80801484_gcboundDll(void *arg0, void *arg1, s32 arg2, s16 *arg3, s32 arg4);
-void gcboundDll_entrypoint_4(void *arg0, void *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5);
+void gcboundDll_entrypoint_4(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5);
+void gcboundDll_entrypoint_5(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 
 typedef struct {
     s32 unk0;
@@ -143,18 +144,14 @@ void *func_80800280_gcboundDll(s32 *arg0, u8 **arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_3.s")
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_4.s")
-#else
-// NONMATCHING: saved registers s1/s2 swapped for arg0/arg1 only
-void gcboundDll_entrypoint_4(void *arg0, void *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5)
+void gcboundDll_entrypoint_4(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5)
 {
     u8 *p;
 
     p = func_8080141C_gcboundDll(arg0, arg1, NULL);
     if (p != NULL) {
         do {
-            if (func_80801484_gcboundDll(arg1, p, (s32)arg0, arg2, arg3) != 0) {
+            if (func_80801484_gcboundDll(arg0, p, arg1, arg2, arg3) != 0) {
                 break;
             }
             p = func_8080141C_gcboundDll(arg0, arg1, p);
@@ -165,9 +162,25 @@ void gcboundDll_entrypoint_4(void *arg0, void *arg1, s16 *arg2, s32 arg3, s32 ar
     }
     func_808001A8_gcboundDll(arg0, (s16 *)p, arg2, arg3, arg5, 0, 0, 0, func_8080132C_gcboundDll(arg4));
 }
-#endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_5.s")
+void gcboundDll_entrypoint_5(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
+{
+    u8 *p;
+
+    p = func_80801450_gcboundDll(arg0, arg1, NULL);
+    if (p != NULL) {
+        do {
+            if (func_80801484_gcboundDll(arg0, p, arg1, arg2, arg3) != 0) {
+                break;
+            }
+            p = func_80801450_gcboundDll(arg0, arg1, p);
+        } while (p != NULL);
+    }
+    if (p == NULL) {
+        p = func_80800280_gcboundDll((s32 *)((u8 *)arg0 + 0x10), (u8 **)((u8 *)arg0 + 0x14), (s32)arg1);
+    }
+    func_808001A8_gcboundDll(arg0, (s16 *)p, arg2, arg3, arg4, 0, arg6, 0, arg5);
+}
 
 void *func_80800630_gcboundDll(arg0, arg1)
 void *arg0;
