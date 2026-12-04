@@ -60,7 +60,7 @@ s32 sumumbofx_entrypoint_5(Sumumbofx *, f32);
 void sumumbofx_entrypoint_8(Sumumbofx *, s32);
 void sumumbofx_entrypoint_2(Sumumbofx *);
 void sumumbofx_entrypoint_9(Sumumbofx *, s32);
-s32 func_8080060C_sumumbofx(Sumumbofx *, SumumbofxSub *, f32);
+void func_8080060C_sumumbofx(Sumumbofx *, SumumbofxSub *, f32);
 void sumumbofx_entrypoint_14(Sumumbofx *);
 void sumumbofx_entrypoint_6(Sumumbofx *, f32, f32, s32, s32, f32 *, f32 *, f32 *);
 void func_808003E4_sumumbofx(Sumumbofx *, f32, f32);
@@ -273,7 +273,38 @@ s32 sumumbofx_entrypoint_5(Sumumbofx *arg0, f32 arg1) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_8080060C_sumumbofx.s")
+typedef struct {
+    u8 pad0[0x60];
+    u32 unk60_1 : 7;
+    u32 unk60_rest : 25;
+} SumumbofxW;
+
+f32 func_80013970(f32);
+
+void func_8080060C_sumumbofx(Sumumbofx *arg0, SumumbofxSub *arg1, f32 arg2) {
+    f32 base;
+
+    base = (1.0f - arg1->unk28) * 0.25f + arg1->unk28 * arg0->unkC;
+    arg1->unk20 += time_getDelta();
+    if (arg1->unk24 <= arg1->unk20) {
+        arg1->unk20 -= arg1->unk24;
+    }
+    switch (((SumumbofxW *)arg0)->unk60_1) {
+    case 2:
+        arg2 = 1.0f - arg2;
+    case 1:
+        arg1->unk1C = (func_80013970(ml_map_f(arg1->unk20, 0.0f, arg1->unk24, 0.0f, 180.0f)) * 0.7f + 0.3f) * (arg2 * base);
+        break;
+    case 0:
+        arg1->unk28 += 0.02f;
+        if (1.0f < arg1->unk28) {
+            arg1->unk28 = 1.0f;
+        }
+    case 3:
+        arg1->unk1C = (func_80013970(ml_map_f(arg1->unk20, 0.0f, arg1->unk24, 0.0f, 180.0f)) * 0.7f + 0.3f) * base;
+        break;
+    }
+}
 
 void sumumbofx_entrypoint_6(Sumumbofx *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6, f32 *arg7) {
     SumumbofxSub *p;
