@@ -107,7 +107,26 @@ void func_80800000_chtransparentfish(Actor* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800204_chtransparentfish.s")
+#else
+// NONMATCHING: 0.5f args CSE'd via f12/mfc1 instead of lui a1/a2; .rodata vs R_80800F68 label; mul.s scheduling
+void func_80800204_chtransparentfish(Actor* arg0) {
+    f32 temp;
+
+    temp = _subaddiejoy_entrypoint_3(arg0) * 300.0f;
+    func_80102BAC(arg0, 0.5f, 0.5f, 5.0f);
+    if (*(f32*)((u8*)arg0 + 0x24) <= temp) {
+        *(f32*)((u8*)arg0 + 0x24) = temp;
+    } else {
+        *(f32*)((u8*)arg0 + 0x24) = *(f32*)((u8*)arg0 + 0x24) - *(f32*)((u8*)arg0 + 0x24) * 0.02f;
+        if (*(f32*)((u8*)arg0 + 0x24) < 30.0f) {
+            *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+        }
+    }
+    func_8010BA80(arg0, 0x200006, 0x20);
+}
+#endif
 
 void func_808002B8_chtransparentfish(Actor* arg0) {
     if (!flag_getValue(FLAG3_9F4_UNK)) {
