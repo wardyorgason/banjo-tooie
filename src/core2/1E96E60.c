@@ -90,7 +90,51 @@ void func_800BD64C(s32* arg0, f32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD708.s")
+#else
+// NONMATCHING: mul.s operand order swapped; loop end address reloc is D_80128410+12 instead of D_8012841C
+void func_800BD708(s32* arg0, s32* arg1, f32* arg2, f32* arg3, f32 arg4)
+{
+    s32 i;
+    f32 m;
+    f32 v;
+    s32 lo;
+
+    for (i = 0; i < 3; i++)
+    {
+        m = (arg2[i] <= arg3[i]) ? arg2[i] : arg3[i];
+        v = m - arg4;
+        if (v >= 0.0f)
+        {
+            arg0[i] = (s32)(v * ((f32*)D_80128410)[16]);
+        }
+        else
+        {
+            arg0[i] = (s32)((v * ((f32*)D_80128410)[16]) + -1.0f);
+        }
+        lo = D_80128410[i + 1];
+        if (arg0[i] < lo)
+        {
+            arg0[i] = lo;
+        }
+        m = (arg3[i] <= arg2[i]) ? arg2[i] : arg3[i];
+        v = m + arg4;
+        if (v >= 0.0f)
+        {
+            arg1[i] = (s32)(v * ((f32*)D_80128410)[16]);
+        }
+        else
+        {
+            arg1[i] = (s32)((v * ((f32*)D_80128410)[16]) + -1.0f);
+        }
+        if (D_80128410[i + 4] < arg1[i])
+        {
+            arg1[i] = D_80128410[i + 4];
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD860.s")
 
