@@ -16,6 +16,15 @@ void func_800FC6B0(u32);
 void func_80102424(Actor*, s32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 void _subaddiefade_entrypoint_3(Actor*);
+s32 _subaddiedialog_entrypoint_7(Actor*, f32*, s32*);
+extern s32 D_80800D20_chgoldfish;
+void func_800CD08C(s32, f32*);
+void func_8010C964(Actor*);
+s32 func_8010CE70(Actor*, s32, s32);
+f32 ml_mapNormal_f(f32, f32, f32);
+f32 func_80800AB4_chgoldfish(Actor*, f32*, f32*, f32*, f32, f32);
+void func_80800924_chgoldfish(Actor*);
+void func_80800964_chgoldfish(f32*);
 
 void func_80800000_chgoldfish(Actor* arg0)
 {
@@ -40,7 +49,127 @@ void func_80800000_chgoldfish(Actor* arg0)
 }
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_8080009C_chgoldfish.s")
+void func_8080009C_chgoldfish(Actor* arg0)
+{
+	f32 sp3C;
+	f32 sp38;
+	f32 sp34;
+	f32* p;
+
+	switch (arg0->unk70_10)
+	{
+		case 2:
+		case 6:
+		case 7:
+		case 8:
+		case 9:
+		case 10:
+			func_8010C964(arg0);
+			break;
+		case 3:
+		case 4:
+		case 5:
+			break;
+	}
+
+	switch (arg0->unk70_10)
+	{
+		case 1:
+			if (flag_getValue(FLAG_51E_FTT_ROYSTEN_APPROACHED) != 0)
+			{
+				func_808005F0_chgoldfish(arg0, 2);
+			}
+			else
+			{
+				_subaddiedialog_entrypoint_7(arg0, arg0->position, &D_80800D20_chgoldfish);
+			}
+			break;
+		case 2:
+			if (flag_getValue(FLAG_1DA_PHYSICAL_IoH_RoystenBoulderBroken) == 0)
+			{
+				flag_setValueTrue(FLAG_1DA_PHYSICAL_IoH_RoystenBoulderBroken);
+				_subaddiedialog_entrypoint_11(arg0->unk0, 0x15BF, 0xE, arg0->position, 0x67);
+			}
+			break;
+		case 3:
+			if (timer_reachedZero_dupe(&arg0->unk58) != 0)
+			{
+				arg0->unk54 = rand_fBounded(0.0f, 360.0f);
+				if (arg0->rotation[2] == 90.0f)
+				{
+					arg0->unk50 = 270.0f;
+				}
+				else
+				{
+					arg0->unk50 = 90.0f;
+				}
+				ml_vec3f_copy((f32*)&arg0->actorData[4], arg0->position);
+				p = (f32*)arg0->actorData;
+				func_800CD08C(arg0->unk70_25 - 1, p);
+				if (func_80800BA8_chgoldfish(arg0, p) != 0)
+				{
+					func_808005F0_chgoldfish(arg0, 4);
+				}
+			}
+			break;
+		case 4:
+			if (func_80800AB4_chgoldfish(arg0, (f32*)&arg0->actorData[4], (f32*)arg0->actorData, arg0->position, 0.5f, 50.0f) == 1.0f)
+			{
+				func_808005F0_chgoldfish(arg0, 3);
+			}
+			break;
+		case 5:
+			p = (f32*)arg0->actorData;
+			func_8008FE94(1, p);
+			sp3C = func_80800AB4_chgoldfish(arg0, (f32*)&arg0->actorData[4], p, arg0->position, 1.0f, 150.0f);
+			if (sp3C == 1.0f)
+			{
+				func_80090708(0);
+				func_808005F0_chgoldfish(arg0, 6);
+			}
+			arg0->scale = (1.0f - sp3C * 0.5f) * *(f32*)&arg0->actorData[3];
+			func_80800924_chgoldfish(arg0);
+			break;
+		case 6:
+			p = arg0->position;
+			activePlayer_getCoords(p);
+			arg0->position[2] += 200.0f;
+			if (timer_reachedZero_dupe(&arg0->unk58) != 0)
+			{
+				arg0->unk58 = 40.0f;
+				_subaddiedialog_entrypoint_11(arg0->unk0, rand_iBounded(0x15C2, 0x15C5), 0xE, p, 0x67);
+			}
+			if (func_800F71D4(character_getActiveIndex()) != 0)
+			{
+				func_808005F0_chgoldfish(arg0, 7);
+			}
+			break;
+		case 7:
+			sp34 = arg0->position[2];
+			p = arg0->position;
+			sp38 = func_80800AB4_chgoldfish(arg0, (f32*)&arg0->actorData[4], (f32*)arg0->actorData, p, 1.0f, 200.0f);
+			arg0->rotation[0] = func_80013970(ml_mapNormal_f(sp38, 270.0f, 540.0f)) * 70.0f;
+			if (timer_reachedZero_dupe(&arg0->unk58) != 0)
+			{
+				func_808005F0_chgoldfish(arg0, 8);
+			}
+			if (arg0->position[2] <= *(f32*)&arg0->actorData[7] && *(f32*)&arg0->actorData[7] < sp34)
+			{
+				func_80800964_chgoldfish(p);
+			}
+			arg0->scale = *(f32*)&arg0->actorData[3] * sp38;
+			break;
+		case 8:
+			if (func_8010CE70(arg0, 6, -1) != 0)
+			{
+				func_808005F0_chgoldfish(arg0, 9);
+			}
+			break;
+		case 9:
+		case 10:
+			break;
+	}
+}
 
 s32 func_808004AC_chgoldfish(Actor* arg0, s32 arg1, s32 arg2)
 {
