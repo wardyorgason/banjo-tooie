@@ -82,6 +82,9 @@ void func_8080187C_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_2(PlayerState*);
 s32 func_80802484_bsfirstp(void);
 void func_808086B0_bsfirstp(PlayerState*, s32);
+void func_808061AC_bsfirstp(PlayerState*, s32);
+void func_80807024_bsfirstp(PlayerState*);
+void func_80808F38_bsfirstp(PlayerState*);
 s32 func_80802458_bsfirstp();
 s32 func_80802534_bsfirstp(void);
 void func_80807DD4_bsfirstp(PlayerState*);
@@ -2359,7 +2362,53 @@ f32 func_80806170_bsfirstp(PlayerState* self, f32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808061AC_bsfirstp.s")
+#else
+// NONMATCHING: last two mul.s operands use $f6/$f4 swapped (register numbering only)
+void func_808061AC_bsfirstp(PlayerState* self, s32 arg1)
+{
+    u8* s1 = (u8*)self->firstp;
+    u8* q = (u8*)func_80802458_bsfirstp();
+    f32 vel;
+    f32 yaw;
+
+    switch (arg1)
+    {
+    case 0:
+        baphysics_set_gravity(self, *(f32*)(q + 0x20));
+        func_80806774_bsfirstp(self);
+        baphysics_set_type(self, 0);
+        break;
+    case 1:
+        baphysics_set_gravity(self, *(f32*)(q + 0x20));
+        baphysics_set_type(self, 0x10);
+        baphysics_set_target_horizontal_velocity(self, 0);
+        break;
+    case 2:
+        baphysics_set_gravity(self, *(f32*)(q + 0x24));
+        *(f32*)(s1 + 0x1D8) = 0.0f;
+        *(f32*)(s1 + 0x1D4) = 0.0f;
+        baphysics_set_type(self, 0x10);
+        break;
+    case 3:
+        baphysics_set_gravity(self, *(f32*)(q + 0x24));
+        if (*(s32*)(s1 + 0x19C) != 3)
+        {
+            player_getCoords_Dupe(self, (f32*)(s1 + 0x1A0));
+            ml_vec3f_copy((f32*)(s1 + 0x1AC), (f32*)(s1 + 0x1A0));
+            *(f32*)(s1 + 0x1DC) = 0.0f;
+            vel = baphysics_get_horizontal_velocity(self);
+            yaw = yaw_get(self);
+            *(f32*)(s1 + 0x1E4) = -func_800138D0(ml_absNormalizeAngle_f(self->unkC8->unk40[0] - yaw - 90.0f)) * vel;
+            *(f32*)(s1 + 0x1E0) = *(f32*)(s1 + 0x12C) * *(f32*)(q + 0x44);
+        }
+        baphysics_set_type(self, 0x11);
+        break;
+    }
+    *(s32*)(s1 + 0x19C) = arg1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080633C_bsfirstp.s")
 
