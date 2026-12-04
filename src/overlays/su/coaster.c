@@ -425,8 +425,9 @@ typedef struct {
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_80802130_sucoaster.s")
 #else
 // NONMATCHING: temp registers and placement of the bit-0x10 clear block
-void func_80802130_sucoaster(Actor *arg0, SuCoasterStepMem *arg1, s16 arg2)
+void func_80802130_sucoaster(Actor *arg0, void *arg1p, s16 arg2)
 {
+    SuCoasterStepMem *arg1 = arg1p;
     u32 x;
 
     if ((*(s32 *)((u8 *)arg0 + 0x78) << 26) < 0) {
@@ -630,6 +631,6 @@ s32 func_80802760_sucoaster(Actor *arg0)
     if (arg0->actorData[0] << 12 < 0) {
         return character_getActiveIndex();
     }
-    return func_8010D290(_sucoasterdata_entrypoint_1(arg0->actorData[0] >> 28)->unk3C);
+    return func_8010D290(((SuCoasterDataEntry *)_sucoasterdata_entrypoint_1(arg0->actorData[0] >> 28))->unk3C);
 }
 #endif
