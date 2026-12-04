@@ -308,7 +308,41 @@ void func_80109FE8(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A01C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A2FC.s")
+#else
+// NONMATCHING: frame 8 bytes too big, registers, dead move v1, .rodata label
+void func_8010A2FC(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 vec[3];
+    f32 *p;
+    f32 best;
+    f32 d;
+    s32 i;
+
+    i = event_sendToActor(arg0, 0xA2, 0);
+    if (i > 0)
+    {
+        p = func_80101080();
+        best = 100000000.0f;
+        for (i = i - 1; i != 0; i--)
+        {
+            ml_vec3f_copy(vec, p);
+            d = ml_vec3f_distance_sq(vec, arg2);
+            if (d < best)
+            {
+                ml_vec3f_copy(arg1, vec);
+                best = d;
+            }
+            p += 3;
+        }
+    }
+    else
+    {
+        func_800EC75C(arg0->unk0, arg1);
+    }
+}
+#endif
 
 void func_8010A3E8(Actor* arg0, f32 arg1)
 {
