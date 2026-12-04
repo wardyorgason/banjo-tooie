@@ -63,7 +63,32 @@ void func_80015E80(s32, s32 *);
 s32 suquiz_entrypoint_4(void);
 s8 suquiz_entrypoint_10(s32 arg0);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/func_80800000_suquiz.s")
+#else
+// NONMATCHING: li v1,2; move v0,v1 vs li v0,2 on the return-2 path, jump table label
+s32 func_80800000_suquiz(u32 arg0) {
+    s32 ret;
+
+    switch (arg0) {
+        case 0:
+        case 1:
+            if (suquiz_entrypoint_4() == 0) {
+                return (&D_80127614->unk31)[arg0];
+            }
+            ret = 2;
+            return ret;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            return 1;
+        case 2:
+        default:
+            return 0;
+    }
+}
+#endif
 
 f32 func_80800074_suquiz(s32 arg0, s32 arg1, s32 arg2) {
     return D_80801050_suquiz[arg1][arg2][0];
