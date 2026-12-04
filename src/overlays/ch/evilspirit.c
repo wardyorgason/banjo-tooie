@@ -548,7 +548,73 @@ void func_80801B00_chevilspirit(Actor *arg0, Actor *arg1, s32 arg2) {
 }
 #endif
 
+extern s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+extern s32 _subaddielink_entrypoint_3(void *);
+extern s32 func_800D3934(void);
+extern void _susubgame_entrypoint_0(Actor *, void *, s32);
+extern void _susubgame_entrypoint_12(s32, s32 *);
+
+typedef struct {
+    /* 0x00 */ f32 pos[3];
+    /* 0x0C */ f32 rot0;
+    /* 0x10 */ f32 rot1;
+} EvilSpiritMarker;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801C04_chevilspirit.s")
+#else
+// NONMATCHING: frame 88 vs 96 and stack slot offsets only (marker at sp+60 vs sp+64)
+void func_80801C04_chevilspirit(Actor *arg0) {
+    u8 *mem;
+    u8 *sp30;
+    f32 *sp2C;
+    EvilSpiritMarker marker;
+    u32 state;
+    s32 temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_0(arg0, mem + 0x40, 0);
+    sp30 = mem + 0x40;
+    _susubgame_entrypoint_12((s32)sp30, D_808021D0_chevilspirit);
+    if (_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 0)) == 0) {
+        state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+        if (state != 1 && state != 2 && state != 3) {
+            func_80102424(arg0, 8);
+        }
+    }
+    if (map_getCurrent() == MAP_AF_SM_SPIRAL_MOUNTAIN) {
+        _subaddiemarker_entrypoint_1(arg0, 0x154, 0x32, marker.pos, 1);
+        if (func_800D3934() == 0) {
+            if (flag_getValue(FLAG_03B_PROGRESS_FINISHED_TOWER_OF_TRAGEDY) != 0) {
+                actor_mark_delete(arg0);
+                return;
+            }
+            ml_vec3f_copy(arg0->position, marker.pos);
+            arg0->rotation[1] = marker.rot1;
+            func_80103140(arg0, 0x90E, arg0->unk0->unk16);
+            func_80102424(arg0, 0xD);
+        } else if (flag_getValue(FLAG_0CA_SEEN_BOTTLES_REVENGE_INTRO) == 0) {
+            sp2C = arg0->position;
+            ml_vec3f_copy(arg0->position, marker.pos);
+            arg0->rotation[1] = marker.rot1;
+            func_80103140(arg0, 0x90E, arg0->unk0->unk16);
+            func_80102424(arg0, 9);
+            func_800F82D4(character_getActiveIndex(), 1);
+            _susubgame_entrypoint_6(arg0, sp30, 8, 0x20, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x15C5, 6, sp2C, 0xBB);
+        }
+    }
+    if (func_800BF8E4() != 0 && func_80800FF8_chevilspirit(arg0) == 0) {
+        *(f32 *)&arg0->actorData[7] = 0.0f;
+        temp = func_800C8A98();
+        arg0->actorData[3] = temp;
+        func_800C8E54(temp, 150.0f, 450.0f);
+        func_80801E18_chevilspirit(arg0);
+        return;
+    }
+    arg0->actorData[3] = 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801E18_chevilspirit.s")
