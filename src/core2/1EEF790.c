@@ -165,7 +165,38 @@ void func_8011649C(f32 *arg0, f32 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_801164E0.s")
+#else
+// NONMATCHING: literal 0.0078740157f comes from .rodata instead of the D_80126634 label (it lives in this function's own late_rodata), so the scale needs a callee-saved $f20 and a 16-byte frame the original lacks; FP add association and scheduling differ. Same loads/stores at 0/4/8(a2) and 0(a3), strides 4/12/4, and the do-while guard arg4 > 0.
+void func_801164E0(f32 *arg0, u8 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 scale;
+
+    x = arg0[0];
+    y = arg0[1];
+    z = arg0[2];
+    scale = 0.0078740157f;
+    do {
+        a = (f32)(s8)arg1[0] * scale;
+        b = (f32)(s8)arg1[1] * scale;
+        c = (f32)(s8)arg1[2] * scale;
+        arg2[0] = a;
+        arg2[1] = b;
+        arg2[2] = c;
+        arg3[0] = a * x + b * y + c * z;
+        arg4--;
+        arg1 += 4;
+        arg2 += 3;
+        arg3 += 1;
+    } while (arg4 > 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80116568.s")
 
