@@ -14,6 +14,13 @@ void func_80103110(Actor*, u32);
 void func_8010D254(f32*);
 f32 ml_vec3f_distance_sq(f32*, f32*);
 void* actor_getAdditionalMem(Actor*, u32);
+s32 flag_getValue(s32);
+void func_8010D640(f32*);
+u8 func_800C4350(u8, f32*, s16*);
+void func_800C3584(u8, f32, f32);
+void func_800C3BDC(u8);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+extern s16 D_80801290_chfirefx[];
 
 /* chfirefx memory block layout (guess: see notes) */
 typedef struct {
@@ -86,7 +93,44 @@ void chfirefx_entrypoint_6(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800884_chfirefx.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800AA8_chfirefx.s")
+#else
+// NONMATCHING: frame size 0x38 vs 0x40, and operand order, andi/sb order
+void func_80800AA8_chfirefx(Actor *arg0)
+{
+    u16 *mem;
+    s32 v;
+    f32 sp30[3];
+    u8 id;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = (arg0->unk70_10 == 2);
+    if (arg0->unk64_20) {
+        v = v & (flag_getValue(0) == 0);
+    }
+    func_8010D640(sp30);
+    if (v) {
+        if ((f32)(mem[0xB] * mem[0xB]) < ml_vec3f_distance_sq(sp30, arg0->position)) {
+            v = 0;
+        }
+    }
+    if (v) {
+        id = arg0->unk5F;
+        if (id == 0) {
+            id = func_800C4350(id, arg0->position, D_80801290_chfirefx);
+            arg0->unk5F = id;
+        }
+        if (id) {
+            func_800C4350(id, arg0->position, 0);
+            func_800C3584(arg0->unk5F, (f32)(u32)mem[0xA], (f32)(u32)mem[0xB]);
+            func_800C3BDC(arg0->unk5F);
+        }
+    } else {
+        _subaddieaudioloop_entrypoint_2(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800C18_chfirefx.s")
 
