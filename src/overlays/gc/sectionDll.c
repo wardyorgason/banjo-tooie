@@ -65,7 +65,21 @@ s32 gcsectionDll_entrypoint_2(s32 arg0) {
     return func_808000F0_gcsectionDll(arg0, 0) - D_80800210_gcsectionDll;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/sectionDll/gcsectionDll_entrypoint_3.s")
+#else
+// NONMATCHING: zero kept in v0 instead of v1 with final move v0,v1 (registers only)
+extern s16 D_80800212_gcsectionDll[][3];
+
+s32 gcsectionDll_entrypoint_3(s32 arg0, s32 arg1) {
+    s32 ret = 0;
+
+    if (D_80800212_gcsectionDll[arg0][0] & arg1) {
+        return 1;
+    }
+    return ret;
+}
+#endif
 
 u8 gcsectionDll_entrypoint_4(s32 arg0) {
     return func_808000F0_gcsectionDll(arg0, 0)->unk4;

@@ -109,7 +109,20 @@ void* func_800C7150(void* arg0)
 {
     return defrag(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0690/func_800C7170.s")
+#else
+// NONMATCHING: lui at re-materialised for every store (original shares one lui per pair)
+extern s32 D_8012AAD4;
+extern s32 D_8012AAD8;
+extern s32 D_8012AADC;
+void func_800C7170(void) {
+    D_8012AAD4 = 0;
+    D_8012AAD0[0] = 0;
+    D_8012AAD8 = 0;
+    D_8012AADC = 0;
+}
+#endif
 
 void func_800C718C(void) {
     D_8012AAE0 += 1;

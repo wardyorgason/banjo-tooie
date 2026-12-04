@@ -531,4 +531,6 @@ void subaddietaxi_entrypoint_16(s32 arg0, Unk80800C54_Vec arg1, f32 arg4, s32 ar
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/func_80800CF0_subaddietaxi.s")
+s16 func_80800CF0_subaddietaxi(s32 arg0) {
+    return D_80800DB4_subaddietaxi[arg0];
+}

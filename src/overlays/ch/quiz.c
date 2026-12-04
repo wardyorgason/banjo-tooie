@@ -842,7 +842,16 @@ s32 func_80801170_chquiz(s32 *arg0, ChQuiz170 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808013E0_chquiz.s")
+#else
+// NONMATCHING: result computed in v1 plus a final move v0,v1 (registers only)
+s32 func_808013E0_chquiz(Actor *arg0, ChQuiz *arg1) {
+    u8 v = ((ChQuiz5C *)arg1)->unk5C;
+
+    return v == 3 || v == 4;
+}
+#endif
 
 void func_80801408_chquiz(void *arg0, ChQuiz5C *arg1, s32 arg2, s32 arg3) {
     s32 v;
@@ -2135,7 +2144,16 @@ void func_80804110_chquiz(ChQuiz34 *arg0) {
     func_80804170_chquiz(arg0, (arg0->unk34 == 0xF) ? 0x11 : 0x12);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080414C_chquiz.s")
+#else
+// NONMATCHING: result computed in v1 plus a final move v0,v1 (registers only)
+s32 func_8080414C_chquiz(Actor *arg0) {
+    s32 v = ((ChQuiz34 *)arg0)->unk34;
+
+    return v == 0xF || v == 0x10;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80804170_chquiz.s")
 
