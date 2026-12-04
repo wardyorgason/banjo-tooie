@@ -7,6 +7,26 @@ extern void* actor_getAdditionalMem(Actor*, u32);
 extern void func_800C53EC(s32, s32);
 extern void _capod_entrypoint_3(u32);
 extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern s32 func_808008B4_chdumbwaiterlift(void);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    u8 unk6;
+    u8 unk7;
+} ChDumbwaiterLiftEntry;
+extern ChDumbwaiterLiftEntry D_80800BC0_chdumbwaiterlift[5];
+extern u32 D_80800C30_chdumbwaiterlift[];
+extern s32 D_80800C40_chdumbwaiterlift[];
+s32 timer_reachedZero(f32*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800EFE50(f32*, f32*, f32*, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+void _capod_entrypoint_22(void);
+u32 _gcgoto_entrypoint_1(u32, u32);
+void func_80800770_chdumbwaiterlift(Actor* arg0);
+void func_80800804_chdumbwaiterlift(Actor* arg0);
 
 extern ActorData D_80800BE8_chdumbwaiterlift;
 ActorData* chdumbwaiterlift_entrypoint_0()
@@ -19,7 +39,61 @@ void func_8080000C_chdumbwaiterlift(Actor* arg0)
     func_8010A828(arg0, 2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dumbwaiterlift/func_80800044_chdumbwaiterlift.s")
+#else
+// NONMATCHING: delay-slot/branch-likely scheduling of the audio-loop condition, timer slot offsets, D_80800BC0+4 vs D_80800BC4 label, jump table label
+void func_80800044_chdumbwaiterlift(Actor* arg0)
+{
+    s32 f;
+    f32* pos;
+    s32 reached;
+    s32 reached6;
+
+    pos = arg0->position;
+    f = (arg0->unk70_10 == 2) || (arg0->unk70_10 == 6);
+    if (f || (f == 0 && arg0->unk5F != 0)) {
+        _subaddieaudioloop_entrypoint_4(arg0, pos, f, D_80800C30_chdumbwaiterlift);
+    }
+    switch (arg0->unk70_10) {
+        case 1:
+            func_80800770_chdumbwaiterlift(arg0);
+            break;
+        case 2:
+            pos = arg0->position;
+            reached = timer_reachedZero(&arg0->unk58);
+            func_800EFE50(pos, (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x18), ml_map_f(arg0->unk58, 0.0f, 3.0f, 1.0f, 0.0f));
+            if (reached) {
+                _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800C40_chdumbwaiterlift);
+                func_80101FDC(arg0, 1);
+                _subaddieDll_entrypoint_4(arg0, 0);
+                _capod_entrypoint_22();
+            }
+            break;
+        case 3:
+            func_80800804_chdumbwaiterlift(arg0);
+            break;
+        case 4:
+            _gcnewoption_entrypoint_0((OptionState*)actor_getAdditionalMem(arg0, 0));
+            break;
+        case 5:
+            _gcnewoption_entrypoint_6((OptionState*)arg0, 0);
+            func_80101FDC(arg0, 1);
+            func_8010A828(arg0, 2);
+            break;
+        case 6:
+            pos = arg0->position;
+            reached6 = timer_reachedZero(&arg0->unk58);
+            func_800EFE50(pos, (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x18), ml_map_f(arg0->unk58, 0.0f, 3.0f, 1.0f, 0.0f));
+            if (reached6) {
+                flag_setValueTrue(D_80800BC0_chdumbwaiterlift[func_808008B4_chdumbwaiterlift()].unk4);
+                _subaddieDll_entrypoint_4(arg0, 0);
+                _gcgoto_entrypoint_1(D_80800BC0_chdumbwaiterlift[arg0->unk6C_0].unk0, D_80800BC0_chdumbwaiterlift[arg0->unk6C_0].unk2);
+            }
+            break;
+    }
+}
+#endif
 
 void func_80800268_chdumbwaiterlift(Actor* arg0)
 {
@@ -67,20 +141,10 @@ void func_8080035C_chdumbwaiterlift(Actor* arg0, GraphicsBuffers* arg1)
     }
 }
 
-extern s32 func_808008B4_chdumbwaiterlift(void);
 extern s32 func_8080094C_chdumbwaiterlift(void);
 extern u8 D_80800BC6_chdumbwaiterlift[];
 extern void _capod_entrypoint_21(Unk80132ED0*, u32, u8, s32);
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 unk4;
-    u8 unk6;
-    u8 unk7;
-} ChDumbwaiterLiftEntry;
-
-extern ChDumbwaiterLiftEntry D_80800BC0_chdumbwaiterlift[5];
 extern s16 D_80800BC2_chdumbwaiterlift[];
 
 #ifndef NONMATCHING
