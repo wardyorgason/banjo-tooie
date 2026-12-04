@@ -20,7 +20,7 @@
 typedef struct {
     u8 pad0[0x18];
     f32 unk18[3];
-    u8 pad24[0x4];
+    f32 unk24;
     f32 unk28;
     f32 unk2C;
     f32 unk30;
@@ -46,9 +46,18 @@ extern s32 D_808009C8_chmricecube;
 extern u32 D_80800A00_chmricecube;
 extern u32 D_808008B0_chmricecube;
 
+extern s32 D_80800970_chmricecube;
+extern u32 D_80800980_chmricecube;
+extern u32 D_80800990_chmricecube;
 void func_80800734_chmricecube(Actor*, void*);
 void func_80800778_chmricecube(Actor*);
 void func_808007B0_chmricecube(Actor*);
+void func_80800850_chmricecube(Actor*);
+f32 func_800F15F8(f32, f32, f32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_80102FDC(Actor*, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _subaddiefade_entrypoint_1(Actor*, s32);
 
 ActorData* chmricecube_entrypoint_0()
 {
@@ -75,7 +84,116 @@ void func_8080000C_chmricecube(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_808000AC_chmricecube.s")
+#else
+// NONMATCHING: stack frame/slots 8 bytes larger, jump table and float const labels, a3 zero via mfc1 instead of li
+#define a ((ChmricecubeActor*)arg0)
+void func_808000AC_chmricecube(Actor* arg0)
+{
+    f32 dt5;
+    f32 dt8;
+    s32 v;
+    f32 dt9;
+    f32 t8;
+
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            func_80800778_chmricecube(arg0);
+            break;
+        case 2:
+            arg0->unk64_19 = 1;
+            func_80800850_chmricecube(arg0);
+            if (func_80101DDC(arg0))
+            {
+                func_80102424(arg0, 3);
+            }
+            break;
+        case 4:
+            if (func_80101DDC(arg0))
+            {
+                arg0->unk64_19 = 0;
+                func_80102424(arg0, 1);
+            }
+            break;
+        case 5:
+            dt5 = time_getDelta();
+            a->unk24 = func_800F15F8(a->unk24, 200.0f, dt5 * 150.0f);
+            ml_translateAngleDist(arg0->position, a->unk54, -(a->unk24 * dt5));
+            arg0->unk64_19 = 1;
+            a->unk30 = func_800F15F8(a->unk30, 100.0f, dt5 * 120.0f);
+            a->unk48 = a->unk48 + a->unk30 * dt5;
+            if (160000.0f < func_800EFC7C(arg0->position, a->unk18))
+            {
+                if (!arg0->unk64_20)
+                {
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800970_chmricecube);
+                    arg0->unk64_20 = 1;
+                }
+                a->unk2C = a->unk2C + dt5 * 800.0f;
+                arg0->position[1] = arg0->position[1] - dt5 * a->unk2C;
+                if (arg0->position[1] < a->unk18[1] - 8000.0f)
+                {
+                    _capod_entrypoint_14();
+                    _glcutDll_entrypoint_6(0x127, 0x49);
+                }
+            }
+            else
+            {
+                _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80800980_chmricecube);
+            }
+            break;
+        case 8:
+            dt8 = time_getDelta();
+            t8 = func_800F15F8(a->unk30, 100.0f, dt8 * 120.0f);
+            a->unk30 = t8;
+            a->unk2C = a->unk2C + dt8 * 800.0f;
+            arg0->position[1] = arg0->position[1] - dt8 * a->unk2C;
+            a->unk48 = a->unk48 + t8 * dt8;
+            if (arg0->position[1] < 600.0f)
+            {
+                arg0->position[1] = 600.0f;
+                func_800C4AF0(arg0->position, &D_80800990_chmricecube);
+                func_80102424(arg0, 9);
+                arg0->unk58 = 4.0f;
+                event_sendToActorsOfType(0x439, 0xA, 0x3E7);
+            }
+            break;
+        case 9:
+            v = timer_reachedZero(&arg0->unk58);
+            dt9 = time_getDelta();
+            arg0->position[1] = func_800F12D4(arg0->unk58, 0.0f, 4.0f, 400.0f, 600.0f);
+            func_80102FDC(arg0, func_800F12D4(arg0->unk58, 0.0f, 4.0f, 0.5f, 1.0f));
+            _subaddiefade_entrypoint_1(arg0, (s32)func_800F12D4(arg0->unk58, 0.0f, 4.0f, 0.0f, 255.0f));
+            if (1.0f < arg0->unk58)
+            {
+                a->unk30 = func_800F15F8(a->unk30, 0.0f, dt9 * 40.0f);
+                func_808007B0_chmricecube(arg0);
+            }
+            a->unk48 = a->unk48 + a->unk30 * dt9;
+            if (v)
+            {
+                flag_setValueTrue(0x31B);
+                _glcutDll_entrypoint_17();
+            }
+            break;
+        case 6:
+            func_80800850_chmricecube(arg0);
+            arg0->unk64_19 = 1;
+            if (func_80101DDC(arg0))
+            {
+                func_80102424(arg0, 7);
+            }
+            break;
+        case 3:
+        case 7:
+        default:
+            break;
+    }
+}
+#undef a
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mricecube/func_8080050C_chmricecube.s")
