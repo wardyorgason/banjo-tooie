@@ -53,7 +53,14 @@ void func_80800000_sueggmove(Actor *arg0, f32 *arg1, f32 *arg2) {
     ml_vec3f_sum(arg2, arg1, sp20);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/eggmove/sueggmove_entrypoint_0.s")
+#else
+// NONMATCHING: original also stores a1 to its home slot (sw a1,28(sp)); dead store only
+void sueggmove_entrypoint_0(Unk80132ED0 *arg0, Unk80132ED0 *arg1) {
+    func_80106790(arg1)->unk3C = arg0;
+}
+#endif
 
 Unk80132ED0 *sueggmove_entrypoint_1(Unk80132ED0 *arg0) {
     return func_80106790(arg0)->unk3C;
