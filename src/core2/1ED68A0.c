@@ -59,6 +59,11 @@ extern s16 D_801359C8;
 extern s32 D_80135A40;
 extern u8 D_80135A3C[];
 extern s32 D_80135A20[];
+extern f32 D_80135A30[];
+extern u8 D_80135A01;
+void func_800C77DC(s32);
+void func_800FCA90(u32);
+void func_800FC74C(u32);
 
 void func_800FCFB0(s32, s32, void*, s32, f32);
 void func_800FDBB8(s32);
@@ -101,11 +106,60 @@ u32 func_800FDC28(u32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FDC58.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE3EC.s")
+#else
+// NONMATCHING: registers (v0 vs a0), beqzl delay slot, store order
+void func_800FE3EC(void) {
+    s32 i;
 
+    if (D_801359C8 != -1) {
+        func_800FCA90(D_801359C8);
+    }
+    if (D_80135A40 > 0) {
+        for (i = 0; i != 3; i++) {
+            if (D_80135A20[i] != 0 && D_80135A3C[i] != 0) {
+                func_800FCA90(D_80135A20[i]);
+                D_80135A20[i] = 0;
+                D_80135A3C[i] = 0;
+                D_80135A40--;
+                D_80135A30[i] = 0.0f;
+            }
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE4E4.s")
+#else
+// NONMATCHING: registers (v0 vs a0), beqzl delay slot, store order
+s32 func_800FE4E4(void) {
+    s32 i;
 
-extern f32 D_80135A30[];
+    if (D_801359D7 != 0) {
+        return 0;
+    }
+    func_800C77DC(1);
+    func_800FDC28(0);
+    if (D_801359C8 != -1) {
+        func_800FC74C(D_801359C8);
+    }
+    if (D_80135A40 > 0) {
+        for (i = 0; i != 3; i++) {
+            if (D_80135A20[i] != 0 && D_80135A3C[i] != 0) {
+                func_800FC74C(D_80135A20[i]);
+                D_80135A20[i] = 0;
+                D_80135A3C[i] = 0;
+                D_80135A40--;
+                D_80135A30[i] = 0.0f;
+            }
+        }
+    }
+    D_80135A01 = 1;
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FE614.s")
