@@ -7,7 +7,25 @@ extern s32 B_80800160_sufade[];
 
 void func_800B99CC(s32, s32, s32*);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/fade/sufade_entrypoint_0.s")
+#else
+// NONMATCHING: D_80127EF4 address kept in a base register (lui+addiu a3, one extra addiu) instead of the original's separate lui/lw and lui+sw %lo folds; same loads/stores/calls
+void sufade_entrypoint_0(s32 arg0, u32* arg1)
+{
+    u8* p;
+
+    if (D_80127EF4 == NULL)
+    {
+        D_80127EF4 = vector_new(4, 1);
+    }
+    p = vector_push_back(&D_80127EF4);
+    p[0] = arg1[0];
+    p[1] = arg1[1];
+    p[2] = arg1[2];
+    p[3] = arg0;
+}
+#endif
 
 void sufade_entrypoint_1(s32 arg0)
 {
