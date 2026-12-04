@@ -720,7 +720,83 @@ s32 func_800D7DE8(Actor *arg0)
 }
 #endif
 
+extern s32 D_8011B920;
+s32 _glsplinenode_entrypoint_1(void *, Actor *, void *, void *);
+
+typedef struct {
+    u8 pad0[0xC];
+    f32 unkC;
+    u8 pad10[0x28];
+    f32 unk38;
+    f32 unk3C;
+} SplineNodeState_1EAF950;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7E38.s")
+#else
+// NONMATCHING: frame size 104 vs 120, stack slots, registers, .rodata vs D_80125CEC label
+s32 func_800D7E38(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    SplineNodeState_1EAF950 *state;
+    u8 *tbl;
+    u8 *base;
+    u8 *p;
+    u8 *end;
+    s32 count;
+    s32 start;
+    s32 stop;
+    s32 stride;
+    s32 ret;
+    f32 saved;
+    f32 cur;
+
+    tbl = func_8001B798(D_8012BFF6);
+    ret = 0;
+    state = func_80105494(arg0);
+    base = func_8001B798(*(s16 *)(tbl + arg1 * 2));
+    count = *(s32 *)base;
+    if (count == 0) {
+        return 0;
+    }
+    if (arg2 == -0x270F) {
+        start = count - 1;
+    }
+    else {
+        start = arg2;
+    }
+    stride = arg5 * 0x14;
+    p = base + start * 0x14 + 4;
+    if (arg3 == -0x270F) {
+        stop = count + arg4;
+    }
+    else {
+        stop = arg3;
+    }
+    end = base + stop * 0x14 + 4;
+    if (p != end) {
+        do {
+            if (((stride >= 0x14) && !(*(u32 *)(p + 0x10) & 1))
+                || ((stride < 0) && ((*(u32 *)(p + 0x10) & 1) == 1))) {
+                if (D_8011B920 == 1) {
+                    saved = state->unkC;
+                }
+                ret = _glsplinenode_entrypoint_1(&D_8012BE70, arg0, p, base);
+                cur = state->unk38;
+                if ((cur != 0.0f || state->unk3C != 0.0f)
+                    && (!(cur <= state->unkC) || !(state->unkC < state->unk3C))) {
+                    state->unk38 = 0.0f;
+                    state->unk3C = 0.0f;
+                }
+            }
+            p += stride;
+        } while (p != end && ret != 1);
+    }
+    if (D_8011B920 == 1 && ret == 1) {
+        state->unkC = 0.00001f + saved;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8070.s")
 
