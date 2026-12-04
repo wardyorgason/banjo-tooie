@@ -37,7 +37,50 @@ void func_80017864(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800178C4.s")
 
+extern u8 D_8007AEE8[];
+extern s32 D_8007AEA0[];
+extern s32 D_8007AEB8[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017D74.s")
+#else
+// NONMATCHING: the -1 constant lands in $a1 (forcing an extra move a1,s0) where the original uses $v0; spills 4 bytes low
+s32 func_80017D74(s32 arg0, s32 arg1, f32 arg2) {
+    void* p;
+    s32* state;
+    s32 r;
+    s32 d;
+
+    p = func_80017810(arg0);
+    if (((s32*)p)[6] != 0) {
+        if (arg1 == -1) {
+            D_8007AEA0[arg0] = -1;
+            D_8007AEB8[arg0] = 0;
+            return 1;
+        }
+        state = &D_8007AEA0[arg0];
+        if (arg1 != *state) {
+            r = func_800260B0(p, arg1, state);
+            if (arg2 == 0.0f) {
+                func_80026330(p, arg1, state);
+                *state = arg1;
+                return 1;
+            }
+            if (r < arg1) {
+                d = arg1 - r;
+            } else {
+                d = r - arg1;
+            }
+            *state = arg1;
+            D_8007AEB8[arg0] = (s32)((f32)d / (arg2 * 30.0f));
+        }
+        return 1;
+    }
+    D_8007AEA0[arg0] = -1;
+    D_8007AEB8[arg0] = 0;
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017EC0.s")
@@ -95,7 +138,8 @@ typedef struct {
     /* 0x08 */ u8 pad8[0x4];
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
-    /* 0x14 */ u8 pad14[0x8];
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ f32 unk18;
     /* 0x1C */ OSPfs unk1C;
 } MotorEntry;
 
@@ -113,8 +157,19 @@ typedef struct {
 } MotorPair;
 
 extern MotorEntry D_8007B2D0[];
+extern OSPfs D_8007B2EC[];
 extern u8 D_8007B4E0[];
+extern f32 D_80041730;
 extern OSMesgQueue* D_8007AF0C;
+extern OSMesgQueue D_8007AEF0;
+extern OSMesg D_8007AF08;
+extern OSThread D_8007AF10;
+extern __OSThreadOddFpStorage D_8007B0C0;
+void func_800C9EAC(f32, u32*, s32, s32, s32, s32);
+OSMesgQueue* func_80016928(void);
+void func_8001DCB0(OSThread*, __OSThreadOddFpStorage*, s32, void (*)(void*), void*, void*, s32);
+void func_80014F64(OSMesgQueue*, OSMesg);
+void func_8001817C(void*);
 void func_80016934(s32);
 u8 func_80016800(s32);
 void func_800187B4(s32, f32, f32, f32);
@@ -193,7 +248,31 @@ void func_80018444(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800184E8.s")
+#else
+// NONMATCHING: only the D_8007B2D0 / D_8007B2EC base registers are swapped ($s1/$s2)
+void func_800184E8(void) {
+    s32 i;
+    s32 r;
+
+    func_80016934(4);
+    D_8007AF0C = func_80016928();
+    for (i = 0; i < 4; i++) {
+        r = osPfsInit(D_8007AF0C, &D_8007B2EC[i], i);
+        if (r == 0xA || r == 0xB) {
+            r = osMotorInit(D_8007AF0C, &D_8007B2EC[i], i);
+        }
+        D_8007B2D0[i].unk0 = (u32)r < 1;
+        D_8007B2D0[i].unk4 = (u32)r < 1;
+    }
+    func_80016934(0);
+    osCreateMesgQueue(&D_8007AEF0, &D_8007AF08, 1);
+    func_8001DCB0(&D_8007AF10, &D_8007B0C0, 8, func_8001817C, 0, D_8007B2D0, 0x19);
+    osStartThread(&D_8007AF10);
+    func_80014F64(&D_8007AEF0, 0);
+}
+#endif
 
 void func_8001862C(void) {
 }
@@ -228,9 +307,32 @@ void func_80018634(void)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018704.s")
-
 void func_80018704(s32, f32, f32, f32, s32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018704.s")
+#else
+// NONMATCHING: same instructions; IDO hoists the e->unkC store into the branch delay slots and orders the loads/stores differently
+void func_80018704(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+    MotorEntry* e;
+    f32 zero;
+
+    e = &D_8007B2D0[arg0];
+    zero = 0.0f;
+    if (arg3 != zero) {
+        if (e->unk0 != 0) {
+            if (arg4 == 0 && e->unkC - e->unk10 > D_80041730
+                    && arg1 + arg2 < e->unk14 + e->unk18) {
+                return;
+            }
+            e->unkC = arg3;
+            e->unk14 = arg1;
+            e->unk10 = zero;
+            e->unk18 = arg2;
+        }
+    }
+}
+#endif
 
 void func_800187B4(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     func_80018704(arg0, arg1, arg2, arg3, 0);
@@ -244,6 +346,29 @@ void func_80018820(s32 arg0, f32 arg1, f32 arg2) {
     func_800187B4(arg0, arg1, arg1, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018854.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x40 (two locals spilled 4 bytes higher), everything else identical
+void func_80018854(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+    s32 a;
+    s32 b;
+
+    if (D_8007B2D0[arg0].unk0 == 0) {
+        return;
+    }
+    a = (s32)(arg1 * 524288.0f);
+    func_800C9EAC(0.0f, (u32*)func_800183D4, arg0, 0, a, (s32)(arg3 * 524288.0f));
+    b = (s32)(arg2 * 524288.0f);
+    func_800C9EAC(arg3, (u32*)func_800183D4, arg0, a, b, (s32)(arg4 * 524288.0f));
+    func_800C9EAC(arg3 + arg4, (u32*)func_800183D4, arg0, b, b, (s32)(arg5 * 524288.0f));
+    func_800C9EAC(arg3 + arg4 + arg5, (u32*)func_800183D4, arg0, b, 0, (s32)(arg6 * 524288.0f));
+}
+#endif
+
+typedef struct {
+    f32 x;
+    f32 y;
+} MotorSeg;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800189A8.s")
