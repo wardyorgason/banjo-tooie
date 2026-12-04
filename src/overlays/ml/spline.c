@@ -43,7 +43,13 @@ void mlspline_entrypoint_1(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_3.s")
+void mlspline_entrypoint_3(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    f32 a = arg2[0];
+    f32 b = arg2[1];
+    f32 c = arg2[2];
+
+    *arg3 = (((c + a) - (b + b)) * (arg0 + arg0) + ((4.0f * b - 3.0f * a) - c)) * arg0 + a;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_4.s")
 
