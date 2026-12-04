@@ -382,6 +382,8 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+typedef struct { u8 pad0[0x28]; u32 unk28_9 : 23; u32 unk28_1 : 8; u32 unk28_0 : 1; } DiggerObjBits;
+extern u8 D_8080A068_chdiggerboss[];
 typedef struct { u8 padHag[0xC0]; f32 unkC0[2]; f32 unkC8[2]; s16 unkD0[2]; f32 unkD4[3]; f32 unkE0; } Hag1SpinMem;
 extern s16 D_8080A058_chdiggerboss[4];
 extern s32 D_8080A040_chdiggerboss;
@@ -2698,7 +2700,51 @@ void func_808053BC_chdiggerboss(Actor* arg0)
 }
 
 //Hag-1
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80805448_chdiggerboss.s")
+#else
+// NONMATCHING: temp register numbers and spill slot offsets (0x20/0x30 vs 0x24/0x2C) only
+void func_80805448_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
+    Hag1AdditionalMem0* mem;
+    s32 cnt;
+    s32 j;
+    s32 flag;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    cnt = 0;
+    mem->unk30[arg1].unk4 = arg2;
+    switch (arg2) {
+        case 0:
+            func_80805960_chdiggerboss(arg0, arg1, 0);
+            arg0->unk0->unk18_1 |= D_8080A068_chdiggerboss[arg1];
+            mem->unk30[arg1].unk1A = 0;
+            mem->unk30[arg1].unk19 = 0;
+            break;
+        case 1:
+            func_80805960_chdiggerboss(arg0, arg1, rand_iBounded(1, 5));
+            arg0->unk0->unk18_1 &= ~D_8080A068_chdiggerboss[arg1];
+            break;
+        case 2:
+            func_80805960_chdiggerboss(arg0, arg1, rand_iBounded(1, 5));
+            arg0->unk0->unk18_1 |= D_8080A068_chdiggerboss[arg1];
+            *(f32*)&mem->unk30[arg1].unk8 = rand_fBounded(0.8f, 1.2f);
+            break;
+    }
+    for (j = 0; j < 4; j++) {
+        if (mem->unk30[j].unk4 == 1) {
+            cnt++;
+        }
+    }
+    flag = cnt > 0;
+    mem->unk25 = flag;
+    func_808056F8_chdiggerboss(arg0);
+    if (flag != 0) {
+        ((DiggerObjBits*)arg0->unk0)->unk28_1 |= 4;
+    } else {
+        ((DiggerObjBits*)arg0->unk0)->unk28_1 &= ~4;
+    }
+}
+#endif
 
 void func_808056B8_chdiggerboss(Actor* arg0) {
 	Hag1AdditionalMem0* sp1C;
