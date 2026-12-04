@@ -758,7 +758,60 @@ void func_80801D54_chtrashcangame(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801EE8_chtrashcangame.s")
+#else
+// NONMATCHING: 0.3f load scheduled after the two stores; .rodata vs R_80802F9C label
+void func_80801EE8_chtrashcangame(Actor *arg0, s32 arg1) {
+    s32 i;
+    s32 tie;
+    s32 v;
+
+    switch (arg1) {
+        case 2:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x13ED, 0xF, NULL, 0x6A);
+            func_80800000_chtrashcangame(arg0);
+            break;
+        case 3:
+            *(s32 *)&arg0->unk50 = 0;
+            arg0->actorData[7] = 10;
+            arg0->unk58 = 0.3f;
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                func_80800098_chtrashcangame(arg0, i, 0);
+                func_800D2748(i + 0xC3, i + 0x5F);
+            }
+            func_800CE8D8(0, 60.0f, 0x3C);
+            func_800CE88C(0, 1);
+            _subaddiemulti_entrypoint_2();
+            func_800FDC28(0xC);
+            break;
+        case 4:
+            tie = 0;
+            arg0->actorData[1] = func_80800014_chtrashcangame(arg0, 0);
+            arg0->actorData[2] = 0;
+            func_800AA20C(0, arg0->actorData[1]);
+            func_800FC660(0x10);
+            for (i = 1; i < _gcstatusDll_entrypoint_11(); i++) {
+                v = func_80800014_chtrashcangame(arg0, i);
+                if ((s32)arg0->actorData[1] < v) {
+                    arg0->actorData[1] = v;
+                    arg0->actorData[2] = i;
+                } else if (v == (s32)arg0->actorData[1]) {
+                    tie = 1;
+                }
+                func_800AA20C(i, v);
+            }
+            if (tie) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x13DF, 7, NULL, 0x6A);
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x13DE, 7, NULL, 0x6A);
+            }
+            _subaddiemulti_entrypoint_0(1);
+            break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 s32 func_808020D8_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
     s16 v;
