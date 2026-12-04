@@ -29,6 +29,24 @@ extern void func_800E39D8();
 extern void actor_mark_delete(Actor*);
 extern void _subaddielink_entrypoint_0();
 
+extern s32 D_80801FC0_chfantasyeyeball[];
+extern void func_80801BC4_chfantasyeyeball(Actor*, f32*);
+extern s32 func_80801A50_chfantasyeyeball(Actor*, s32, s32);
+extern s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern void func_800BA3FC(s32, s32);
+extern void func_800BA22C(s32, s32);
+extern void func_800C4140(u32, f32*, u32);
+extern void _chskeletonexplode_entrypoint_3(Actor*, s32, s32);
+extern void _chskeletonexplode_entrypoint_4(Actor*, s32);
+extern void _chskeletonexplode_entrypoint_7(Actor*, f32*);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void* func_80101080();
+extern s32 func_801015D0(Actor*);
+extern void func_800DF744(s32, s32);
+extern void func_800FFA88(Unk80132ED0*);
+extern void character_getCoords(s32, f32[3]);
+extern f32 rand_fBounded(f32, f32);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80800000_chfantasyeyeball.s")
 #else
@@ -245,7 +263,21 @@ ActorData* chfantasyeyeball_entrypoint_0()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801A50_chfantasyeyeball.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801BC4_chfantasyeyeball.s")
+void func_80801BC4_chfantasyeyeball(Actor* arg0, f32* arg1)
+{
+    f32* pos;
+    s32 i;
+    s32 handle;
+
+    pos = arg0->position;
+    for (i = 0; i < 8; i++) {
+        handle = func_800BABB8(0, pos, arg1 != NULL ? arg1 : pos, 1.0f, D_80801FC0_chfantasyeyeball);
+        func_800BA3FC(handle, i + 0x9DF);
+        func_800BA22C(handle, 3);
+    }
+    _chskeletonexplode_entrypoint_7(arg0, arg1 != NULL ? arg1 : pos);
+    func_800C4140(0x7FFF441F, pos, 0x4B000FA);
+}
 
 extern ActorData D_80802008_chfantasyeyeball;
 ActorData* chfantasyeyeball_entrypoint_1()
