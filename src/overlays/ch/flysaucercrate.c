@@ -53,7 +53,72 @@ void func_8080000C_chflysaucercrate(Actor* arg0, s32 arg1)
     }
 }
 
+extern void _gcdialogcamera_entrypoint_3(f32*, s32);
+extern f32 D_80800DC0_chflysaucercrate[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_808000E4_chflysaucercrate.s")
+#else
+// NONMATCHING: jump table label (.rodata), li v0,1 scheduling and shared return tail
+s32 func_808000E4_chflysaucercrate(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0xB:
+        switch (arg2) {
+        case 6:
+            if (flag_getValue(0x80) != 0) {
+                _capod_entrypoint_14();
+                func_8080000C_chflysaucercrate(arg0, 2);
+                _subaddieDll_entrypoint_4(arg0, 1);
+                if (flag_getValue(0xB3) != 0) {
+                    _glcutDll_entrypoint_6(0xCA, 0x17);
+                    _capod_entrypoint_13(arg0->unk0, 0, 2, 0x2810);
+                    return 4;
+                }
+                _capod_entrypoint_13(arg0->unk0, 0, 0, 0x2010);
+                return 4;
+            }
+            return 3;
+        case 12:
+            if (_glcutDll_entrypoint_19(0x23) != 0) {
+                _glcutDll_entrypoint_17();
+            }
+            func_8080000C_chflysaucercrate(arg0, 9);
+            return 3;
+        case 4:
+            _glcutDll_entrypoint_17();
+            return 3;
+        case 2:
+            _glcutDll_entrypoint_6(0xD6, 0x23);
+        case 0:
+        case 1:
+        case 3:
+        case 5:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        default:
+            return 3;
+        }
+    case 0x2E:
+        *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+        return 1;
+    case 0x3D:
+        if (arg2 == 1) {
+            actor_mark_delete(arg0);
+        }
+        func_801084B0(0x2A2, &arg0);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_80800DC0_chflysaucercrate, *(s32*)((u8*)arg0 + 0x38));
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucercrate/func_8080028C_chflysaucercrate.s")
