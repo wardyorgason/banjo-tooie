@@ -408,14 +408,14 @@ void func_80801604_chtntmineshoot(Actor *arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801658_chtntmineshoot.s")
 #else
 // NONMATCHING: frame 8 bytes short, stack slots and $t registers differ
-s32 func_80801658_chtntmineshoot(Actor *arg0)
+s32 func_80801658_chtntmineshoot(Actor **arg0)
 {
     s32 count;
     s32 i;
     Unk80132ED0_2 *p;
     void *sp38[20];
 
-    p = arg0->unk0->unk0;
+    p = (*arg0)->unk0->unk0;
     count = 0;
     if (!collectable_isSpawned(0xF, 1) || func_800D395C()) {
         count = _gccubesearch_entrypoint_9(0x2BA, sp38, 0x14);
@@ -423,7 +423,7 @@ s32 func_80801658_chtntmineshoot(Actor *arg0)
     for (i = 0; i < count; i++) {
         func_801085CC(0x2BE, sp38[i], ((u32 *)sp38[i])[3] >> 23);
     }
-    arg0->unk0 = (Unk80132ED0 *)func_80106790((Unk80132ED0 *)p);
+    (*arg0)->unk0 = (Unk80132ED0 *)func_80106790((Unk80132ED0 *)p);
     return count;
 }
 #endif
