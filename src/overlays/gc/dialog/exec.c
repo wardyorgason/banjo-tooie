@@ -52,6 +52,7 @@ s32 func_800F6438(u32);
 void func_800F82D4(s32, s32);
 void func_800FECB8(u32);
 void func_80800164_gcdialogexec();
+void func_80800A50_gcdialogexec();
 void func_80801268_gcdialogexec(GcDialogExec*, s32, s32, s32, s32, s32, s32, s32);
 void func_800FEC60(u32);
 int ml_vec3f_is_zero(f32*);
@@ -242,7 +243,72 @@ void func_8080052C_gcdialogexec(GcDialogExec* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800A50_gcdialogexec.s")
 
+typedef struct {
+    u8 pad0[0x15C];
+    u32 pad15C : 8;
+    u32 pad15D : 8;
+    u32 pad15E : 8;
+    u32 unk15F_6 : 2;
+    u32 unk15F_4 : 2;
+    u32 unk15F_2 : 2;
+    u32 unk15F_0 : 2;
+} GcDialogBits32;
+
+typedef struct {
+    u8 pad0[0x15F];
+    u8 unk15F_6 : 2;
+    u8 pad15F : 6;
+} GcDialogBits15F;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800D30_gcdialogexec.s")
+#else
+// NONMATCHING: register numbering only (temps, v0/v1/a1 roles of the two flag locals)
+void func_80800D30_gcdialogexec(arg0, arg1, arg2) GcDialogExec* arg0; s32 arg1; s32 arg2;
+{
+    GcDialogBits32* b;
+    s32 x;
+    s32 y;
+
+    b = (GcDialogBits32*)arg0;
+    switch (arg2) {
+    case 1:
+        ((GcDialogBits15F*)arg0)->unk15F_6 = ((GcDialogBits15F*)arg0)->unk15F_6 + 1;
+        break;
+    case 3:
+        func_80800A50_gcdialogexec(arg0, 2);
+        break;
+    case 4:
+        if (*(u8*)((u8*)arg0 + 0x15C) == 6) {
+            b->unk15F_0 = b->unk15F_0 - 1;
+            if (b->unk15F_0 == 0) {
+                y = ((u32)*(u8*)((u8*)arg0 + 0x11C) >> 6) ? 1 : 0;
+                x = ((u32)*(u8*)((u8*)arg0 + 0x11D) >> 6) ? 1 : 0;
+                func_80800A50_gcdialogexec(arg0, (x + y) ? 8 : 5);
+            }
+        } else {
+            x = ((u32)*(u8*)((u8*)arg0 + 0x11C) >> 6) ? 1 : 0;
+            y = ((u32)*(u8*)((u8*)arg0 + 0x11D) >> 6) ? 1 : 0;
+            if (b->unk15F_4 < y + x) {
+                b->unk15F_4 = b->unk15F_4 + 1;
+                if (arg0->unk15D == b->unk15F_4 + b->unk15F_2) {
+                    func_80800A50_gcdialogexec(arg0, 8);
+                }
+            }
+        }
+        break;
+    case 6:
+        b->unk15F_2 = b->unk15F_2 + 1;
+        if (arg0->unk15D == b->unk15F_2) {
+            func_80800A50_gcdialogexec(arg0, 7);
+        }
+        if (arg0->unk15D == b->unk15F_4 + b->unk15F_2) {
+            func_80800A50_gcdialogexec(arg0, 8);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800F60_gcdialogexec.s")
