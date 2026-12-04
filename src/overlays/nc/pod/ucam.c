@@ -414,8 +414,6 @@ s32 func_80800CB8_ncpoducam(s16 arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800D28_ncpoducam.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800F64_ncpoducam.s")
-
 s32 _suspline_entrypoint_18(s32, s32, s32);
 void _suspline_entrypoint_19(s32, s32, s32, s32, s32, s32);
 void *_suspline_entrypoint_10(void *, s32);
@@ -428,6 +426,80 @@ void _cadbfunc_entrypoint_12(s32 *);
 void _cadbfunc_entrypoint_14(s32 *);
 void _cadbfunc_entrypoint_29(s32, s32 *);
 void func_800F0EF0(s32, f32 *);
+void _cadbfunc_entrypoint_18(s32 *);
+void func_800EF4E4(f32 *, f32, f32, f32, f32, f32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800F64_ncpoducam.s")
+#else
+// NONMATCHING: stack slot offsets of locals (ptr, id) only
+void func_80800F64_ncpoducam(NcPodUCam *arg0)
+{
+    void *arr3[3];
+    void *arr4[4];
+    s16 id;
+    s32 ptr;
+    s32 count;
+    void *spline;
+    s32 v;
+    s16 i;
+    f32 tmp;
+
+    count = func_80800CB8_ncpoducam(arg0->unk58, arg0->unk60);
+    v = _suspline_entrypoint_18(count, 3, 4);
+    arg0->unk0 = func_8001B668(0, v);
+    spline = func_8001B798(arg0->unk0);
+    _suspline_entrypoint_19((s32)spline, count, 3, 4, 2, 2);
+    for (i = 0; i < 3; i++) {
+        arr3[i] = _suspline_entrypoint_10(spline, i);
+    }
+    for (i = 0; i < 4; i++) {
+        arr4[i] = _suspline_entrypoint_11(spline, i);
+    }
+    id = arg0->unk58;
+    i = 0;
+    if (id != -1) {
+        do {
+            func_800A5800(id);
+            _cadbfunc_entrypoint_0(arr3[0]);
+            _cadbfunc_entrypoint_2(arr3[1]);
+            _cadbfunc_entrypoint_10(arr4[2]);
+            _cadbfunc_entrypoint_12(arr4[0]);
+            *(f32 *)arr4[1] = 1.0f;
+            _cadbfunc_entrypoint_18(arr4[3]);
+            _cadbfunc_entrypoint_29(8, &ptr);
+            _suspline_entrypoint_0(spline, i, (void *)ptr);
+            arr3[0] = (void *)((u8 *)arr3[0] + 0xC);
+            arr3[1] = (void *)((u8 *)arr3[1] + 0xC);
+            arr4[2] = (void *)((u8 *)arr4[2] + 4);
+            arr4[0] = (void *)((u8 *)arr4[0] + 4);
+            arr4[1] = (void *)((u8 *)arr4[1] + 4);
+            arr4[3] = (void *)((u8 *)arr4[3] + 4);
+            i = (s16)(i + 1);
+            _cadbfunc_entrypoint_16(&id);
+        } while (id != -1);
+        i = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        arr3[i] = _suspline_entrypoint_10(spline, i);
+    }
+    for (i = 0; i < 4; i++) {
+        arr4[i] = _suspline_entrypoint_11(spline, i);
+    }
+    func_800F0EF0(count, (f32 *)arr3[1]);
+    for (i = 0; i < count; i++) {
+        tmp = *(f32 *)arr4[3];
+        *(f32 *)arr4[3] = ((f32 *)arr3[1])[2];
+        ml_vec3f_copy((f32 *)arr3[2], (f32 *)arr3[1]);
+        func_800EF4E4((f32 *)arr3[2], ((f32 *)arr3[2])[0], ((f32 *)arr3[2])[1], 0.0f, 0.0f, -tmp);
+        ml_vec3f_add((f32 *)arr3[2], (f32 *)arr3[0]);
+        arr3[0] = (void *)((u8 *)arr3[0] + 0xC);
+        arr3[1] = (void *)((u8 *)arr3[1] + 0xC);
+        arr3[2] = (void *)((u8 *)arr3[2] + 0xC);
+        arr4[3] = (void *)((u8 *)arr4[3] + 4);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80801274_ncpoducam.s")
