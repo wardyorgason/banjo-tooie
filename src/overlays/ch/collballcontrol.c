@@ -294,7 +294,45 @@ void func_80801108_chcollballcontrol(Actor *arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    s32 v[6];
+} CollBallThresh;
+extern CollBallThresh D_80804D90_chcollballcontrol;
+void func_80801350_chcollballcontrol(Actor *arg0);
+void func_80801650_chcollballcontrol(Actor *arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808011E8_chcollballcontrol.s")
+#else
+// NONMATCHING: struct copy of D_80804D90 scheduled differently (lw/sw order), temp register numbers; same operations
+void func_808011E8_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    CollBallThresh th;
+    s32 sel;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    th = D_80804D90_chcollballcontrol;
+    sel = -1;
+    func_80801350_chcollballcontrol(arg0);
+    if (th.v[1] < func_80800114_chcollballcontrol(mem[0x39], 1)) {
+        sel = 1;
+    } else if (th.v[2] < func_80800114_chcollballcontrol(mem[0x39], 2)) {
+        sel = 2;
+    } else if (th.v[3] < func_80800114_chcollballcontrol(mem[0x39], 3)) {
+        sel = 3;
+    } else if (th.v[4] < func_80800114_chcollballcontrol(mem[0x39], 4)) {
+        sel = 4;
+    } else if (th.v[5] < func_80800114_chcollballcontrol(mem[0x39], 5)) {
+        sel = 5;
+    }
+    if (sel >= 0) {
+        func_80108B04(arg0, sel);
+    } else if (th.v[0] < func_80800114_chcollballcontrol(mem[0x39], 0)) {
+        func_80801650_chcollballcontrol(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801350_chcollballcontrol.s")
 
