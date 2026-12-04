@@ -952,7 +952,69 @@ s32 func_80802534_gcnewoption(OptionState* arg0) {
 }
 #endif
 
+void _gczoombox_entrypoint_34(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802674_gcnewoption.s")
+#else
+// NONMATCHING: case 5/6 tail merged with default tail (original has two); jump tables in .rodata instead of own labels
+s32 func_80802674_gcnewoption(OptionState* arg0) {
+	s32 ret;
+	s32 sel;
+	s32 st;
+
+	ret = 1;
+	sel = func_80800000_gcnewoption(arg0, func_80800038_gcnewoption(arg0, arg0->unk6));
+	st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+	switch (st) {
+	case 0:
+	case 3:
+		if (st != *(s8*)((u8*)arg0 + 0x94 + sel)) {
+			_gczoombox_entrypoint_34(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+		}
+		ret = 0;
+		break;
+	case 4:
+		if (st != *(s8*)((u8*)arg0 + 0x94 + sel)) {
+			_gczoombox_entrypoint_10(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+		}
+		ret = 0;
+		break;
+	case 1:
+	case 2:
+	case 5:
+	case 6:
+	default:
+		break;
+	}
+	*(u8*)((u8*)arg0 + 0x94 + sel) = st;
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x20));
+		switch (st) {
+		case 0:
+		case 2:
+		case 3:
+		case 6:
+			ret = 0;
+			if (st != arg0->unk24) {
+				_gczoombox_entrypoint_34(*(s32*)((u8*)arg0 + 0x20));
+			}
+			break;
+		case 4:
+			ret = 0;
+			if (st != arg0->unk24) {
+				_gczoombox_entrypoint_10(*(s32*)((u8*)arg0 + 0x20));
+			}
+			break;
+		case 1:
+		case 5:
+		default:
+			break;
+		}
+		arg0->unk24 = st;
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808027DC_gcnewoption.s")
 
