@@ -4,7 +4,15 @@
 void* actor_getAdditionalMem(Actor*, u32);
 s32 func_800CEAA8(s32);
 void func_800CE88C(s32, s32);
+void _sumultiscore_entrypoint_6(void*);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 _susubgame_entrypoint_9(void);
+s32 func_800D9154(f32*, f32);
+s32 func_800C954C(void);
+s32 timer_reachedZero(f32*);
+void func_808015A4_chhoopswoop(Actor*);
 void func_80101FDC(Actor*, u32);
+void func_80108B04(Actor*, u32);
 void func_8010D930(s32, s32, f32*, s32*);
 s32 func_800B53A4(s32);
 void func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
@@ -251,7 +259,49 @@ void func_80801130_chhoopswoop(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808011DC_chhoopswoop.s")
+void func_808011DC_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _sumultiscore_entrypoint_6(mem + 0x4DC);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_800C954C()) {
+            return;
+        }
+        if (flag_getValue(0x6AD) != 0) {
+            return;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        func_80101FDC(arg0, 2);
+        return;
+    case 3:
+        for (i = 0; i < *(s32*)mem; i++) {
+            timer_reachedZero_dupe((f32*)(mem + 0x1C + i * 0xC));
+        }
+        if (_subaddiefind_entrypoint_9(0x356) < 5) {
+            if (func_800D9154((f32*)((u8*)arg0 + 0x58), rand_fBounded(0.5f, 1.0f) / _gcstatusDll_entrypoint_11())) {
+                func_80108B04(arg0, -1);
+            }
+        }
+        if (func_800CEAD0(arg0->unk6C_0)) {
+            func_808015A4_chhoopswoop(arg0);
+        }
+        return;
+    case 4:
+        if (!_susubgame_entrypoint_9()) {
+            if (!timer_reachedZero((f32*)(mem + 0x9F8))) {
+                return;
+            }
+        }
+        _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, *(s32*)(mem + 0xC), *(s32*)(mem + 0x10), NULL, 0x22);
+        func_80101FDC(arg0, 5);
+        break;
+    }
+}
 
 void func_808013C4_chhoopswoop(Actor* arg0, s32 arg1)
 {
