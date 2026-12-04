@@ -41,7 +41,86 @@ void func_80800000_chrainbow(Actor* arg0)
     func_80800270_chrainbow(arg0, flag_getValue(FLAG_1E1_PHYSICAL_CCL_RainbowSpawned) ? 0xD : 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_8080003C_chrainbow.s")
+extern void _chrainbow_entrypoint_0();
+void func_80800838_chrainbow(Actor*);
+
+void func_8080003C_chrainbow(Actor* arg0)
+{
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            if (func_801065A4(arg0))
+            {
+                func_80103110(arg0, 0);
+            }
+            break;
+        case 2:
+            if (flag_getValue(0x9DE))
+            {
+                func_80800270_chrainbow(arg0, 3);
+            }
+            break;
+        case 3:
+            if (timer_reachedValueInc(&arg0->unk58, 5.0f))
+            {
+                func_80800270_chrainbow(arg0, 4);
+            }
+            break;
+        case 4:
+            if (timer_reachedValueInc(&arg0->unk58, 6.5f))
+            {
+                func_80800270_chrainbow(arg0, 5);
+            }
+            ((f32*)arg0->actorData)[7] = ml_map_f(arg0->unk58, 5.0f, 6.5f, 0.0f, 1.0f);
+            break;
+        case 5:
+            if (timer_reachedValueInc(&arg0->unk58, 10.5f))
+            {
+                func_80800270_chrainbow(arg0, 6);
+            }
+            break;
+        case 6:
+            if (timer_reachedValueInc(&arg0->unk58, 13.5f))
+            {
+                func_80800270_chrainbow(arg0, 7);
+            }
+            break;
+        case 8:
+            if (timer_reachedValueInc(&arg0->unk58, 18.5f))
+            {
+                func_80800270_chrainbow(arg0, 9);
+            }
+            break;
+        case 12:
+            if (timer_reachedValueInc(&arg0->unk58, 20.5f))
+            {
+                func_80800270_chrainbow(arg0, 0xD);
+            }
+            ((f32*)arg0->actorData)[7] = ml_map_f(arg0->unk58, 18.5f, 20.5f, 1.0f, 0.0f);
+            break;
+        case 13:
+            if (func_801065A4(arg0))
+            {
+                if (!arg0->unk64_20)
+                {
+                    arg0->unk64_20 = 1;
+                    _glid_entrypoint_0(func_801065A4(arg0), 1, _chrainbow_entrypoint_0, arg0->unk0);
+                }
+            }
+            break;
+        case 7:
+        case 9:
+        case 10:
+        case 11:
+        default:
+            break;
+    }
+    func_80800838_chrainbow(arg0);
+    if (func_801065A4(arg0))
+    {
+        _glid_entrypoint_0(func_801065A4(arg0), 1, _chrainbow_entrypoint_0, arg0->unk0);
+    }
+}
 
 extern s32 func_800B7C54(void);
 extern void _subaddieDll_entrypoint_0(Actor*);
