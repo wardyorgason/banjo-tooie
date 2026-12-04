@@ -3481,7 +3481,27 @@ Actor* func_808086A8_chdiggerboss(Actor* arg0) {
 }
 
 //Grunty
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808086E8_chdiggerboss.s")
+void func_808086E8_chdiggerboss(Actor* arg0, s32 arg1) {
+	DiggerBossAdditionalMem0* mem;
+	u32 ev;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	mem->unkD8 = func_80806F10_chdiggerboss(arg0, mem->unkD8);
+	if (mem->unkD4 != NULL) {
+		ev = ((u32*)arg1)[9] >> 22;
+		if ((ev == 0x26C) || (ev == 0x26D) || (ev == 0x26E) || (ev == 0x26F)) {
+			func_80109FE8(arg0, 0);
+			func_80803BE8_chdiggerboss(arg0, 0x41, 0xD);
+			func_80802878_chdiggerboss(arg0, 3, 1);
+			func_80803660_chdiggerboss(arg0, 0x1735, 0x14C);
+			func_800F7B9C(func_80802248_chdiggerboss(arg0), 0x63U);
+			func_8010114C(mem->unkD4, 0x9B, (s32)(arg0->position[1] + 200.0f));
+			mem->unkD4 = 0;
+			mem->unkCC = 0;
+			mem->unk2 = 0;
+		}
+	}
+}
 
 void func_808087F0_chdiggerboss(Actor* arg0) 
 {
