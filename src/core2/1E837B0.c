@@ -35,7 +35,22 @@ s32 func_800AA0D0(void);
 s32 func_800AA148(void);
 void _gcfrontend_entrypoint_7(s32, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9EC0.s")
+#else
+// NONMATCHING: IDO unrolls the 6-entry pointer loop by 4 (subu/andi residual); same store, shift, bounds and relocations
+void func_800A9EC0(s32 arg0) {
+    Struct_8011A480 *p;
+
+    D_80127770 = 0x3E800;
+    for (p = D_8011A480; p != D_8011A498; p++) {
+        if (arg0 == p->unk0) {
+            D_80127770 = p->unk2 << 10;
+            return;
+        }
+    }
+}
+#endif
 
 s32 func_800A9F14(s32 arg0) {
     if (arg0 == 2) {
