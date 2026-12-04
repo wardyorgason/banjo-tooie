@@ -47,7 +47,98 @@ extern s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
 extern s32 func_80101E14(Actor *, f32);
 extern void func_808015F4_changlerboss(Actor *, s32, s32);
 extern void func_80802430_changlerboss(Actor *);
+extern void func_808012E0_changlerboss(Actor *, s32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+extern void func_80109F08(Actor *, s32);
+extern void func_8010A85C(Actor *, s32);
+extern s32 actor_enableCollision(Actor *);
+extern void _chintrotext_entrypoint_2(s32);
+extern void func_800F608C(s32, s32);
+extern void func_800F8294(s32, f32 *);
+extern void func_800F497C(s32);
+extern void func_800F49D4(s32, void *, s32);
+extern void func_800F4AC0(s32, f32 *, f32);
+extern s32 func_8010D5DC(s32, s32);
+extern u32 D_80802DA0_changlerboss;
+extern Actor *func_80108528(s32, f32 *, s32, Actor **);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern void ml_vec3f_set_length(f32 *, f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+extern f32 rand_fBounded(f32, f32);
+extern void ml_translateAngleDist_3D(f32 *, f32, f32, f32);
+extern void _subaddiedialog_entrypoint_11(Unk80132ED0 *, s32, s32, f32 *, s32);
+extern void func_808021E4_changlerboss(Actor *, s32, s32);
+extern u32 character_getActiveIndex(void);
+extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800018_changlerboss.s")
+#else
+// NONMATCHING: spill slots 4 bytes low (0x30..0x3C vs 0x34..0x40), `addiu a3,s2,NNN` hoisted, temp registers differ
+void func_80800018_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    u8 *pos;
+    s32 i;
+    s32 active;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(u8 *)((u8 *)arg0 + 0x73) |= 1;
+    *(u8 *)((u8 *)arg0 + 0x7B) |= 0xC0;
+    pos = (u8 *)arg0->position;
+    ml_vec3f_copy((f32 *)(mem + 0x11C), (f32 *)pos);
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x32, (f32 *)(mem + 0xA4), 1);
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x33, (f32 *)(mem + 0xBC), 1);
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x34, (f32 *)(mem + 0xD4), 1);
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x35, (f32 *)(mem + 0xEC), 1);
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x36, (f32 *)(mem + 0x104), 1);
+    *(s16 *)(mem + 0x90) = 1;
+    *(s32 *)(mem + 0x9C) = 0;
+    *(s32 *)(mem + 0xA0) = 0;
+    *(s16 *)(mem + 0x92) = 0;
+    *(s16 *)(mem + 0x96) = 6;
+    for (i = 0; i < 6; i++) {
+        func_808015F4_changlerboss(arg0, i, 1);
+    }
+    func_80109F08(arg0, 0x40);
+    active = character_getActiveIndex();
+    if (_glcutDll_entrypoint_20() != 0) {
+        ml_vec3f_copy((f32 *)pos, (f32 *)(mem + 0x104));
+        func_80102424(arg0, 0x1D);
+        func_8010A85C(arg0, 1);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32 *)pos, &D_80802DA0_changlerboss);
+    } else if (flag_getValue(0x377) != 0) {
+        func_8010A85C(arg0, 1);
+        actor_enableCollision(arg0);
+        func_808012E0_changlerboss(arg0, 0x1A);
+        ml_vec3f_copy((f32 *)pos, (f32 *)(mem + 0xEC));
+        arg0->rotation[1] = *(f32 *)(mem + 0xFC);
+        _chintrotext_entrypoint_2(1);
+    } else {
+        func_8010A85C(arg0, 2);
+        arg0->unk58 = 2.0f;
+        if (flag_getValue(0x1AF) != 0) {
+            ml_vec3f_copy((f32 *)pos, (f32 *)(mem + 0xD4));
+            func_808012E0_changlerboss(arg0, 4);
+            func_800F608C(active, 1);
+            func_800F8294(active, (f32 *)(mem + 0xD4));
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1028, 0x106,
+                (f32 *)pos, 0xB4);
+            func_808021E4_changlerboss(arg0, 0x12, 0x30);
+            *(u8 *)(mem + 0x12A) = 1;
+        } else {
+            func_800F608C(active, 1);
+            func_800F497C(active);
+            func_800F49D4(active, func_8010D5DC, arg0->unk0);
+            func_800F4AC0(active, (f32 *)(mem + 0xD4), 300.0f);
+            func_808021E4_changlerboss(arg0, 0x22, 0x20);
+            _chintrotext_entrypoint_2(1);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808002E0_changlerboss.s")
 
@@ -326,9 +417,64 @@ Actor *func_80801DA0_changlerboss(Actor *arg0)
     return arg0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801E3C_changlerboss.s")
+#else
+// NONMATCHING: frame 8 smaller (0x50 vs 0x58), locals 12 bytes low, 1500.0f from .rodata not R_80802D60
+void func_80801E3C_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 coords[3];
+    f32 vec[3];
+    Actor *spawn;
+    f32 len;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801F54_changlerboss.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    character_getCoords(*(s16 *)(mem + 0x128), coords);
+    if (_subaddieskeleton_entrypoint_2(arg0->unk0, 0xB, vec) != 0) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        spawn = func_80108528(0x45F, vec, 0, &arg0);
+        ml_getdiff_vec3f((f32 *)((u8 *)spawn + 0x28), coords,
+            (f32 *)((u8 *)spawn + 4));
+        *(u16 *)((u8 *)spawn + 0x6E) = (*(u16 *)((u8 *)spawn + 0x6E) & 0xFE00)
+            | (*(s16 *)(mem + 0x128) & 0x1FF);
+        if (*(s16 *)(mem + 0x92) == 0) {
+            len = 1000.0f;
+        } else {
+            len = ml_map_f((f32)*(s16 *)(mem + 0x96), 1.0f, 3.0f, 2000.0f, 1500.0f);
+            *(u8 *)((u8 *)spawn + 0x65) |= 0x10;
+        }
+        ml_vec3f_set_length((f32 *)((u8 *)spawn + 0x28), len);
+        spawn->unk3C = arg0->unk0;
+    }
+}
+#endif
+
+void func_80801F54_changlerboss(Actor *arg0)
+{
+    f32 dst[3];
+    f32 src[3];
+    s32 i;
+    Actor *spawn;
+
+    _subaddieskeleton_entrypoint_2(arg0->unk0, 0xA, src);
+    for (i = 0; i < 3; i++) {
+        ml_vec3f_copy(dst, src);
+        ml_translateAngleDist_3D(dst,
+            arg0->rotation[0] + rand_fBounded(-10.0f, 10.0f),
+            arg0->rotation[1] + rand_fBounded(-10.0f, 10.0f),
+            rand_fBounded(200.0f, 300.0f));
+        spawn = func_80108528(0x460, dst, 0, &arg0);
+        if (spawn != 0) {
+            ml_getdiff_vec3f((f32 *)((u8 *)spawn + 0x28), (f32 *)((u8 *)spawn + 4),
+                src);
+            ml_vec3f_set_length((f32 *)((u8 *)spawn + 0x28),
+                rand_fBounded(1000.0f, 1400.0f));
+            spawn->unk3C = arg0->unk0;
+            func_80102FDC(spawn, rand_fBounded(0.8f, 1.2f));
+        }
+    }
+}
 
 extern void func_80802210_changlerboss(Actor *, s32, s32, s32);
 
