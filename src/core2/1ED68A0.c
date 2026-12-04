@@ -527,4 +527,103 @@ void func_800FF038(s32 arg0) {
     _cothemedll_entrypoint_2(&D_801359C0, arg0);
 }
 
+f32 sqrtf(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FF060.s")
+#else
+// NONMATCHING: register allocation/spills (d3 in f22 vs stack), 2.0f*x emitted as x+x, branch-likely scheduling; same operations
+f32 func_800FF060(f32 arg0, f32 *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+    s32 isign;
+    f32 sign;
+    f32 v;
+    f32 vn;
+    f32 a;
+    f32 p;
+    f32 q;
+    f32 vp;
+    f32 t1;
+    f32 t2;
+    f32 t3;
+    f32 t4;
+    f32 d1;
+    f32 d2;
+    f32 d3;
+    f32 d4;
+
+    isign = (arg0 < 0.0f) ? -1 : 1;
+    sign = isign;
+    arg0 = arg0 * sign;
+    v = *arg1 * sign;
+    if (v < 0.0f) {
+        a = (-arg3 < arg2) ? arg2 : -arg3;
+        t1 = 0.0f - (v / a);
+        if (arg5 < t1) {
+            t1 = arg5;
+        }
+        vn = a * t1 + v;
+        d1 = (v + vn) * t1 * 0.5f;
+    } else {
+        t1 = 0.0f;
+        vn = v;
+        d1 = 0.0f;
+    }
+    arg0 -= d1;
+    v = vn;
+    arg5 = arg5 - t1;
+    p = (v * v * 0.5f + arg3 * arg0) / (arg3 - arg2);
+    if (p > 0.0f) {
+        vp = sqrtf(v * v + 2.0f * arg2 * p);
+        if (arg4 <= vp) {
+            vp = arg4;
+        }
+        t2 = (vp - v) / arg2;
+        if (arg5 < t2) {
+            t2 = arg5;
+        }
+        vn = arg2 * t2 + v;
+        d2 = (v + vn) * 0.5f * t2;
+    } else {
+        vn = v;
+        t2 = 0.0f;
+        d2 = 0.0f;
+    }
+    if (vn == 0.0f) {
+        *arg1 = 0.0f;
+        return sign * d1;
+    }
+    arg5 -= t2;
+    arg0 -= d2;
+    v = vn;
+    if (arg5 > 0.0f) {
+        q = -(v * v) / (2.0f * arg3);
+        if (q < arg0) {
+            t3 = (arg0 - q) / v;
+            if (arg5 < t3) {
+                t3 = arg5;
+            }
+            d3 = t3 * v;
+        } else {
+            t3 = 0.0f;
+            d3 = 0.0f;
+        }
+    } else {
+        t3 = 0.0f;
+        d3 = 0.0f;
+    }
+    arg5 -= t3;
+    if (arg5 > 0.0f) {
+        t4 = arg5;
+        vn = arg3 * arg5 + v;
+        if (vn < 0.0f) {
+            t4 = -v / arg3;
+            vn = 0.0f;
+        }
+        d4 = (v + vn) * 0.5f * t4;
+    } else {
+        d4 = 0.0f;
+    }
+    *arg1 = sign * vn;
+    return (d1 + d2 + d3 + d4) * sign;
+}
+#endif
