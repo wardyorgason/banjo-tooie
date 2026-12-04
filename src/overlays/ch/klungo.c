@@ -6,27 +6,31 @@ typedef struct {
     s16 unk4;
     s16 unk6;
     s16 unk8;
-    u8 padA[0x10 - 0xA];
+    u8 padA[2];
+    f32 unkC;
     s16 unk10;
-    u8 pad12[0x14 - 0x12];
+    u8 unk12;
+    u8 pad13;
     f32 unk14;
     s16 unk18;
     s16 unk1A;
-    u8 pad1C[0x1E - 0x1C];
+    s16 unk1C;
     s16 unk1E;
     u8 pad20[0x22 - 0x20];
     s16 unk22;
     s16 unk24;
-    u8 pad26[0x2A - 0x26];
+    s16 unk26;
+    s16 unk28;
     s16 unk2A;
     s16 unk2C;
     u8 pad2E[0x30 - 0x2E];
     f32 unk30[4];
-    u8 pad40[0x42 - 0x40];
+    s16 unk40;
     s16 unk42;
     s16 unk44;
     s16 unk46;
     u8 unk48;
+    u8 unk49;
 } KlungoMem;
 
 typedef struct {
@@ -192,10 +196,56 @@ extern f32 D_80803910_chklungo[][33];
 extern s16 D_808038A2_chklungo[][66];
 extern s16 D_80803916_chklungo[][66];
 void func_80801964_chklungo(Actor *arg0, s32 arg1);
+extern s32 event_sendToActorsOfType(s32, ActorEventId, s32);
+void func_800FC6B0(u32);
+void _gcfrontend_entrypoint_11();
+s32 timer_reachedZero(f32 *);
+void func_808025CC_chklungo(Actor *arg0, s32 arg1);
+s32 func_808023A4_chklungo(Actor *arg0, f32 arg1, f32 arg2);
+s32 func_8080231C_chklungo(Actor *arg0, f32 arg1, f32 arg2);
+void func_80802F58_chklungo(Actor *arg0);
+void func_808020F0_chklungo(Actor *arg0, s32 arg1);
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+s32 _suexpression_entrypoint_7(Actor *, u32, s16);
+void _suexpression_entrypoint_12(void *, f32, f32);
+void _suexpression_entrypoint_17(s32, s32);
+void func_80108B04(Actor *, u32);
+void _subaddierouteDll_entrypoint_1(Actor *);
+u32 func_800FDC28(u32);
+extern void func_8010A800(Actor *, s32);
+s32 func_80802480_chklungo(Actor *arg0, s32 arg1);
+void func_80802B84_chklungo(Actor *arg0, s32 arg1);
+void func_80801680_chklungo(Actor *arg0, s32 arg1);
+void func_80801744_chklungo(Actor *arg0, s32 arg1, s32 arg2);
+void func_80801848_chklungo(Actor *arg0, s32 arg1, s32 arg2);
+typedef struct {
+    u16 unk0;
+    u8 pad2[0x82];
+} KlungoRec84;
+extern KlungoRec84 D_808038A6_chklungo[];
 s32 func_8080242C_chklungo(void);
 s32 func_80802DF4_chklungo(Actor *arg0);
 void func_808020F0_chklungo(Actor *arg0, s32 arg1);
 void func_80802588_chklungo(Actor *arg0, s32 arg1, s32 arg2);
+void func_8080322C_chklungo(Actor *arg0, f32 arg1);
+void func_80802F30_chklungo(Actor *arg0);
+void func_80803000_chklungo(Actor *arg0);
+void func_8080305C_chklungo(Actor *arg0);
+void func_80102424(Actor *, s32);
+s32 actor_disableCollision(Actor *);
+void _subaddiefade_entrypoint_3(Actor *);
+void func_800F49A8(s32, s32);
+void func_800F4A58(s32, s32, f32);
+void func_800F49D4(s32, void *, s32);
+void func_8010D5DC();
+void flag_setValueTrue(GameFlag);
+void _chintrotext_entrypoint_1(s32, s32, s32, s32);
+extern s32 D_80803BC0_chklungo;
+extern s32 D_80803A2C_chklungo;
+extern s32 D_80803BD0_chklungo;
+void func_80802FCC_chklungo(Actor *arg0);
+void func_808018D4_chklungo(Actor *arg0);
+void func_80803158_chklungo(Actor *arg0, u32 arg1, u32 arg2);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080000C_chklungo.s")
@@ -318,7 +368,116 @@ void func_808011B4_chklungo(Actor *arg0, s32 arg1) {
     func_80101808(arg0, func_801017D0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801220_chklungo.s")
+#else
+// NONMATCHING: branch-likely vs plain branch with nop, case 44 branch inverted, delay slot fill, original keeps a dead trailing li v0,1; jump table label
+s32 func_80801220_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    s32 h;
+
+    switch (arg1) {
+        case 46:
+            func_80801744_chklungo(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+            return 1;
+        case 11:
+            switch (func_80802480_chklungo(arg0, arg2)) {
+                case 2:
+                    func_80801964_chklungo(arg0, 9);
+                    return 4;
+                case 6:
+                    func_80801964_chklungo(arg0, 0x1F);
+                    return 4;
+                default:
+                    return 3;
+            }
+        case 64:
+            func_80801680_chklungo(arg0, *(s32 *)&arg2);
+            return 1;
+        case 61:
+            func_80802B84_chklungo(arg0, arg2);
+            return 1;
+        case 44:
+            if (mem->unk1A != 0) {
+                func_80801964_chklungo(arg0, 0x19);
+                return 1;
+            }
+            func_8010A800(arg0, 0);
+            if (arg2 != 0) {
+                return 1;
+            }
+            if (mem->unk28 == 0) {
+                mem->unk28 = 1;
+                func_80803158_chklungo(arg0, 0x1631, 0x44);
+            }
+            func_80801964_chklungo(arg0, 0x1A);
+            return 1;
+        case 10:
+            if (mem->unk1A != 0) {
+                return 0;
+            }
+            if (mem->unk1C == 0) {
+                func_80802558_chklungo(arg0);
+                func_80801964_chklungo(arg0, 0x17);
+                func_8010A800(arg0, 0);
+                return 0;
+            }
+            mem->unk1C--;
+            func_80108B04(arg0, 2);
+            return 1;
+        case 82:
+            _gcdialogcamera_entrypoint_3((f32 *)&D_80803A3C_chklungo, arg0->scale);
+            return 1;
+        case 50:
+            if (mem->unk40 == 0) {
+                func_80801964_chklungo(arg0, 7);
+            }
+            return 1;
+        case 87:
+            func_80801848_chklungo(arg0, arg2 & 0xFFFF, (arg2 & 0xFFFF0000) >> 16);
+            break;
+        case 0x95:
+            func_801032B0(arg0, D_808038A6_chklungo[mem->unk8].unk0, 0);
+            if (mem->unk2A != 0) {
+                func_800FDC28(1);
+                mem->unk2A = 0;
+            }
+            _subaddierouteDll_entrypoint_1(arg0);
+            return 1;
+        case 41:
+            if (mem->unk1A == 0) {
+                h = _suexpression_entrypoint_7(arg0, 1, 0xAB);
+                _suexpression_entrypoint_12((void *)h, 70.0f, 30.0f);
+                _suexpression_entrypoint_17(h, 0x3E8);
+            }
+            return 1;
+        case 42:
+            if (mem->unk1A == 0) {
+                _suexpression_entrypoint_8(arg0, 1);
+            }
+            return 1;
+        case 31:
+            func_808010E0_chklungo(arg0, *(s32 *)&arg2);
+            return 1;
+        case 0x96:
+            if (mem->unk1A != 0 || func_800D395C() == 0) {
+                return 0;
+            }
+            func_80803158_chklungo(arg0, 0xCEB, 0x4E);
+            return 1;
+        case 0x9F:
+            if (mem->unk1A != 0) {
+                func_80801964_chklungo(arg0, 0x19);
+                return 0;
+            }
+            func_800FDC28(0);
+            func_80801964_chklungo(arg0, 8);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_8080162C_chklungo(Actor *arg0) {
     KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
@@ -330,9 +489,88 @@ void func_8080162C_chklungo(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801680_chklungo.s")
+void func_80801680_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801744_chklungo.s")
+    switch (arg0->unk70_10) {
+        case 12:
+        case 13:
+            func_80801964_chklungo(arg0, 0xE);
+            break;
+        case 16:
+        case 17:
+            func_80801964_chklungo(arg0, 0x12);
+            break;
+        case 23:
+            if (mem->unk1A == 0) {
+                func_80801964_chklungo(arg0, 0x18);
+                func_800FC6B0(0xE);
+                event_sendToActorsOfType(0x41E, 0x2C, 1);
+            } else {
+                func_800FC6B0(0xF);
+                event_sendToActorsOfType(0x41E, 0x2C, 0);
+            }
+            break;
+        case 14:
+        case 15:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+            break;
+    }
+}
+
+void func_80801744_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 0x1622:
+        case 0x1623:
+        case 0x1628:
+        case 0x1629:
+        case 0x162B:
+        case 0x162C:
+            func_80801964_chklungo(arg0, 6);
+            break;
+        case 0x1627:
+        case 0x162A:
+        case 0x162D:
+            func_80801964_chklungo(arg0, 0x23);
+            break;
+        case 0x162F:
+            func_80802558_chklungo(arg0);
+            func_80801964_chklungo(arg0, 0x1C);
+            break;
+        case 0x1633:
+            func_80803158_chklungo(arg0, 0x1634, 0x4E);
+            func_808025CC_chklungo(arg0, 1);
+            func_80801964_chklungo(arg0, 3);
+            break;
+        case 0x1634:
+            func_80801964_chklungo(arg0, 7);
+            break;
+        case 0x1624:
+        case 0x1625:
+        case 0x1626:
+        case 0x1630:
+        case 0x1631:
+        case 0x1632:
+        case 0x1635:
+        case 0x1636:
+        case 0x1637:
+            break;
+        case 0xCEB:
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+            break;
+        default:
+            func_80801964_chklungo(arg0, 1);
+            break;
+    }
+}
 
 void func_80801848_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
     _susubgame_entrypoint_3(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88, arg1, arg2);
@@ -357,7 +595,245 @@ void func_80801910_chklungo(Actor *arg0) {
     _sudeflect_entrypoint_0(arg0->position, arg0->scale * 100.0f, arg0->scale * 130.0f, 2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801964_chklungo.s")
+#else
+// NONMATCHING: frame 72 vs 64 and stack slot offsets, register numbers/scheduling, branch-likely vs plain branch in case 5, .rodata vs R_/jtbl labels
+void func_80801964_chklungo(Actor *arg0, s32 arg1) {
+    s32 state;
+    s32 flag1;
+    s32 flag2;
+    KlungoMem *mem;
+    s32 ch;
+    f32 f;
+    f32 *pos;
+    u8 *r;
+    s32 v;
+
+    flag1 = 0;
+    state = arg0->unk70_10;
+    flag2 = 0;
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    func_8080305C_chklungo(arg0);
+    switch (arg1) {
+        case 2:
+            mem->unk30[3] = arg0->position[1];
+            mem->unk40 = 1;
+            arg0->position[1] = arg0->position[1] + 2500.0f;
+            break;
+        case 5:
+            ch = character_getActiveIndex();
+            func_808025CC_chklungo(arg0, 0);
+            func_800F497C(ch);
+            func_800F49A8(ch, 1);
+            func_800F49D4(ch, func_8010D5DC, (s32)arg0->unk0);
+            v = 0x12C;
+            if (mem->unk40 != 0) {
+                v = 0xDC;
+            }
+            func_800F4A58(ch, (s32)((u8 *)mem + 0x64), (f32)v);
+            func_800FDC28(1);
+            break;
+        case 6:
+            if (mem->unk42 != 0) {
+                func_80801964_chklungo(arg0, 9);
+            } else {
+                func_808025CC_chklungo(arg0, 2);
+            }
+            event_sendToActorsOfType(0x41F, 8, 0);
+            break;
+        case 7:
+            _chintrotext_entrypoint_1(0x18B9, mem->unk8 + 0xB, 1, 0);
+            break;
+        case 9:
+            func_808025CC_chklungo(arg0, 3);
+            break;
+        case 12:
+            r = (u8 *)&D_808038A0_chklungo[mem->unk8];
+            arg0->unk58 = rand_fBounded(*(f32 *)(r + 0x68), *(f32 *)(r + 0x6C));
+            if (state == 0xB) {
+                arg0->unk58 = 1.0f;
+            }
+            flag1 = 1;
+            break;
+        case 13:
+            f = 0.0f;
+            pos = arg0->position;
+            switch (mem->unk8) {
+                case 0:
+                    f = -1.0f;
+                    break;
+                case 1:
+                    break;
+                case 2:
+                    f = 1.0f;
+                    break;
+            }
+            _subaddieaudioquick_entrypoint_2(arg0, pos, &D_80803BC0_chklungo);
+            func_8080322C_chklungo(arg0, f);
+            ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x28), pos);
+            flag1 = 1;
+            break;
+        case 14:
+            mem->unk4++;
+            if (mem->unk4 == 3) {
+                mem->unk12 = 1;
+            }
+            if (mem->unk49 == 0 || mem->unk12 != 0) {
+                mem->unk49 = 1;
+                func_808018D4_chklungo(arg0);
+                func_808025CC_chklungo(arg0, 4);
+            }
+            func_80802FCC_chklungo(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80803A2C_chklungo);
+            goto done;
+        case 15:
+            if (state != 0xE) {
+                if (mem->unk26 == 0) {
+                    func_80803158_chklungo(arg0, 0x1632, 0x44);
+                    mem->unk26 = 1;
+                }
+            }
+            goto done;
+        case 16:
+            func_80802F30_chklungo(arg0);
+            func_808020F0_chklungo(arg0, 1);
+            goto done;
+        case 17:
+            arg0->unk54 = arg0->rotation[1];
+            *(f32 *)((u8 *)arg0 + 0x24) = D_80803910_chklungo[mem->unk8][0];
+            flag1 = 1;
+            break;
+        case 18:
+            mem->unk4++;
+            if (mem->unk4 == 3) {
+                mem->unk12 = 1;
+            }
+            func_80802FCC_chklungo(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80803A2C_chklungo);
+            func_808020F0_chklungo(arg0, 5);
+            goto done;
+        case 19:
+        case 26:
+            func_80109FE8(arg0, 0);
+            goto done;
+        case 20:
+            switch (mem->unk4) {
+                case 0:
+                    mem->unk1C = 1;
+                    break;
+                case 1:
+                    mem->unk1C = 2;
+                    break;
+                case 2:
+                    mem->unk1C = 3;
+                    break;
+            }
+            mem->unk1C--;
+            func_80108B04(arg0, 2);
+            func_8010A800(arg0, 2);
+            goto done;
+        case 23:
+            r = (u8 *)&D_808038A0_chklungo[mem->unk8];
+            mem->unkC = rand_fBounded(*(f32 *)(r + 0x60), *(f32 *)(r + 0x64));
+            flag1 = 1;
+            break;
+        case 24:
+            mem->unk4++;
+            if (mem->unk4 == 3) {
+                mem->unk12 = 1;
+            }
+            func_80802FCC_chklungo(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80803A2C_chklungo);
+            goto done;
+        case 25:
+            actor_disableCollision(arg0);
+            _subaddiefade_entrypoint_3(arg0);
+            func_8010A800(arg0, 2);
+            goto done;
+        case 28:
+            if (mem->unk22 == 0) {
+                func_80801964_chklungo(arg0, 0x1B);
+                func_808025CC_chklungo(arg0, 9);
+                func_80803158_chklungo(arg0, 0x162F, 0xE);
+                func_80108B04(arg0, 1);
+                mem->unk22 = 1;
+                break;
+            }
+            flag2 = 1;
+            if (flag_getValue(0x685) == 0) {
+                switch (mem->unk4) {
+                    case 0:
+                        mem->unk2 = 3;
+                        mem->unk0 = mem->unk2;
+                        break;
+                    case 1:
+                        mem->unk2 = 5;
+                        mem->unk0 = mem->unk2;
+                        break;
+                    case 2:
+                        mem->unk2 = 7;
+                        mem->unk0 = mem->unk2;
+                        break;
+                }
+            } else {
+                mem->unk2 = 0x2710;
+                mem->unk0 = mem->unk2;
+            }
+            mem->unk6 = 0;
+            if (mem->unk44 == 0) {
+                func_80108B04(arg0, 1);
+            }
+            goto done;
+        case 29:
+            func_800FDC28(0);
+            func_80802FCC_chklungo(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80803BD0_chklungo);
+            func_808018D4_chklungo(arg0);
+            func_808025CC_chklungo(arg0, 5);
+            actor_disableCollision(arg0);
+            event_sendToActorsOfType(0x423, 0x4F, 0);
+            flag_setValueTrue(mem->unk8 + 0x318);
+            goto done;
+        case 30:
+            func_808025CC_chklungo(arg0, 6);
+            event_sendToActorsOfType(0x41F, 7, 0);
+            event_sendToActorsOfType(0x420, 7, 0);
+            goto done;
+        case 31:
+            func_808025CC_chklungo(arg0, 7);
+            arg0->unk58 = 1.4f;
+            break;
+        case 33:
+            arg0->unk58 = 3.0f;
+            break;
+        case 34:
+            func_80802588_chklungo(arg0, 3, 1);
+            func_80803158_chklungo(arg0, D_80803916_chklungo[mem->unk8][1], 0xE);
+            goto done;
+        case 35:
+            func_808025CC_chklungo(arg0, 8);
+            func_80803158_chklungo(arg0, D_80803916_chklungo[mem->unk8][2], 0x44);
+            break;
+        case 3:
+        case 4:
+        case 8:
+        case 10:
+        case 11:
+        case 21:
+        case 22:
+        case 27:
+        case 32:
+            break;
+    }
+done:
+    func_80109FE8(arg0, flag1);
+    if (flag2 != 0) {
+        func_80803000_chklungo(arg0);
+    }
+}
+#endif
 
 void func_808020F0_chklungo(Actor *arg0, s32 arg1) {
     KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
@@ -386,7 +862,40 @@ void func_808020F0_chklungo(Actor *arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080220C_chklungo.s")
+void func_8080220C_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (*(u16 *)&mem->unk18) {
+        case 1:
+            if (func_8080231C_chklungo(arg0, 0.0f, 150.0f) != 0) {
+                func_808020F0_chklungo(arg0, 2);
+            }
+            break;
+        case 2:
+            if (timer_reachedZero(&mem->unk14) != 0) {
+                func_80802F58_chklungo(arg0);
+                func_808020F0_chklungo(arg0, 3);
+            }
+            break;
+        case 3:
+            if (func_808023A4_chklungo(arg0, 48.0f, 150.0f) != 0) {
+                func_808020F0_chklungo(arg0, 4);
+            }
+            break;
+        case 4:
+            if (timer_reachedZero(&mem->unk14) != 0) {
+                func_808020F0_chklungo(arg0, 1);
+            }
+            break;
+        case 5:
+            if (func_808023A4_chklungo(arg0, 255.0f, 150.0f) != 0) {
+                func_808020F0_chklungo(arg0, 0);
+            }
+            break;
+        case 0:
+            break;
+    }
+}
 
 s32 func_8080231C_chklungo(Actor *arg0, f32 arg1, f32 arg2) {
     s32 ret = 0;

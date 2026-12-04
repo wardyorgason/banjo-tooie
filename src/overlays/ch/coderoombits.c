@@ -35,6 +35,30 @@ typedef struct {
 } ChCodeRoomBitsNode;
 
 void _susubgame_entrypoint_0(Actor *, void *, s32);
+typedef struct {
+    u8 pad0[0x18];
+    u8 unk18;
+} ChCodeRoomBitsMem;
+void *actor_getAdditionalMem(Actor *, u32);
+void character_getCoords(s32, f32[3]);
+s32 character_includedInTransformMask(s32, s32);
+s32 func_8010C9B0(f32[3], u32);
+s32 ability_getValue(s32);
+void _susubgame_entrypoint_5(Actor *, s32, s32, s32, s32);
+void flag_setValueTrue(GameFlag);
+s32 func_800F6478(s32);
+f32 ml_vec3f_distance(f32[3], f32[3]);
+s32 character_isStable(s32);
+s32 func_800F52B8(s32, s32);
+void func_800F497C(s32);
+void func_800F49D4(s32, void *, s32);
+void func_800F4A8C(s32, f32 *, f32);
+void func_800F4A00(s32, s32);
+void func_800F7F98(u32, s32);
+s32 func_800F5C94(s32);
+s32 func_800C064C();
+void func_8010D5DC();
+void func_80800BF4_chcoderoombits(Actor *);
 void _susubgame_entrypoint_12(s32, s32 *);
 extern s32 D_80801308_chcoderoombits;
 extern ChCodeRoomBitsNode D_808011F4_chcoderoombits;
@@ -49,7 +73,92 @@ void func_8080000C_chcoderoombits(Actor *arg0)
     _susubgame_entrypoint_12((s32)p, &D_80801308_chcoderoombits);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800058_chcoderoombits.s")
+#else
+// NONMATCHING: stack slot offsets of locals differ (frame 72 vs 64); jump table label
+void func_80800058_chcoderoombits(Actor *arg0)
+{
+    f32 sp34[3];
+    ChCodeRoomBitsMem *mem;
+    s32 ch;
+    s32 sp28;
+    f32 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ch = character_getActiveIndex();
+    character_getCoords(ch, sp34);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(0x6A) == 0) {
+            p = arg0->position;
+            if (func_8010C9B0(p, 0x15E) != 0) {
+                if (character_includedInTransformMask(ch, 0x201) != 0) {
+                    if (ability_getValue(0x16) != 0) {
+                        sp28 = 0x1140;
+                    } else {
+                        sp28 = 0x115C;
+                    }
+                    _susubgame_entrypoint_5(arg0, (s32)mem, 4, 0, 0);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, sp28, 0xE, p, 0);
+                    flag_setValueTrue(0x6A);
+                }
+            }
+        } else {
+            if (ability_getValue(0x16) != 0) {
+                if (func_800F6478(ch) != 0) {
+                    p = arg0->position;
+                    if (100.0f < ml_vec3f_distance(p, sp34)) {
+                        mem->unk18 = 0;
+                    } else if (mem->unk18 == 0) {
+                        if (character_isStable(ch) != 0) {
+                            if (character_includedInTransformMask(ch, 0x201) != 0) {
+                                if (func_800F52B8(ch, 0) != 6) {
+                                    func_800F497C(ch);
+                                    func_800F49D4(ch, func_8010D5DC, (s32)arg0->unk0);
+                                    func_800F4A8C(ch, p, 0.6f);
+                                    func_800F4A00(ch, 0);
+                                    func_800F7F98(ch, 1);
+                                    func_808004B8_chcoderoombits(arg0);
+                                    func_80101FDC(arg0, 2);
+                                    mem->unk18 = 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        break;
+    case 2:
+        if (func_800F5C94(ch) == 4) {
+            if (flag_getValue(0x6B) == 0) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1141, 6, 0, 0);
+                flag_setValueTrue(0x6B);
+                func_80101FDC(arg0, 3);
+            } else {
+                func_80101FDC(arg0, 4);
+                func_800F7F98(ch, 0);
+            }
+        }
+        break;
+    case 4:
+        if (func_800F5C94(ch) != 4) {
+            func_80101FDC(arg0, 1);
+            func_800946C4(character_getPlayerState(ch), 0);
+        }
+        break;
+    case 5:
+        if (func_800C064C() == -1) {
+            func_80101FDC(arg0, 4);
+        }
+        break;
+    case 3:
+        break;
+    }
+    func_80800BF4_chcoderoombits(arg0);
+}
+#endif
 
 s32 func_8080033C_chcoderoombits(Actor *arg0, s32 arg1, s32 arg2)
 {
