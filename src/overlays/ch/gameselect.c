@@ -2300,7 +2300,52 @@ void func_80804220_chgameselect(Actor* arg0)
     func_808016E8_chgameselect(arg0->actorData[4], 3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808042A8_chgameselect.s")
+#else
+// NONMATCHING: arg0 kept in a3 and spilled around calls in the original; mine uses s0 (frame 32 vs 40)
+s32 func_808042A8_chgameselect(Actor* arg0, s32 arg1, s32* arg2)
+{
+    s32 ret;
+
+    ret = 0;
+    switch (arg0->actorData[0]) {
+    case 0:
+        if (func_808036F8_chgameselect()) {
+            *arg2 = 2;
+            arg0->actorData[0] = 1;
+            arg0->actorData[1] = arg1;
+            func_80801758_chgameselect(arg0->actorData[4], arg1);
+            func_8080218C_chgameselect(arg1, 0);
+        } else {
+            *arg2 = 6;
+            ret = 1;
+        }
+        break;
+    case 1:
+        if (func_808036F8_chgameselect()) {
+            *arg2 = 8;
+            ret = 1;
+        } else {
+            *arg2 = 3;
+            arg0->actorData[0] = 2;
+            arg0->actorData[2] = arg1;
+            func_80801658_chgameselect(arg0->actorData[4], 1);
+            arg0->unk64_20 = 1;
+        }
+        break;
+    case 2:
+        if (!arg0->unk64_20) {
+            *arg2 = 4;
+            arg0->actorData[0] = 3;
+            func_80803698_chgameselect(arg0->actorData[2], arg0->actorData[1]);
+            func_80801714_chgameselect((Unk80132ED0*)arg0->actorData[4], 1);
+        }
+        break;
+    }
+    return ret;
+}
+#endif
 
 void func_80804404_chgameselect(Actor* arg0, s32 arg1)
 {
