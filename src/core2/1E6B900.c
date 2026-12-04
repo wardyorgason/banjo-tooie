@@ -1353,7 +1353,77 @@ void func_80093FD4(PlayerState* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094070.s")
+#else
+// NONMATCHING: loop exit is bne vs slti, frame 0x48 vs 0x40 (slot offsets), registers
+typedef struct {
+    u8 pad0[0x10C];
+    s32 unk10C;
+    s32 unk110;
+    f32 unk114;
+} Ds2_94070_50;
+
+extern f32 D_80117DD0[][4];
+void func_800E4BB8(s32);
+s32 func_800E488C(s32);
+s32 func_800942D0(PlayerState*, s32);
+
+void func_80094070(PlayerState* arg0, f32* arg1)
+{
+    f32 sp30[3];
+    s32 sp2C;
+    s32 sp28;
+    s32 i;
+    f32 dist;
+    f32* q;
+    Ds2_94070_50* p;
+
+    p = (Ds2_94070_50*)arg0->unk50;
+    if (p->unk10C != 0) {
+        if (timer_reachedZero_dupe(&p->unk114) != 0) {
+            func_800E3980(sp30);
+            dist = ml_vec3f_distance(arg1, sp30);
+            q = D_80117DD0[0];
+            i = 0;
+            do {
+                if (dist < *q) {
+                    break;
+                }
+                i++;
+                q += 4;
+            } while (i < 2);
+            sp2C = i - 1;
+            sp28 = func_80093F30((PlayerState*)sp2C);
+            p = (Ds2_94070_50*)arg0->unk50;
+            if (sp28 != p->unk10C) {
+                if (func_800942D0(arg0, sp2C) != 0) {
+                    p = (Ds2_94070_50*)arg0->unk50;
+                    if (p->unk110 != 0 && sp28 != p->unk110) {
+                        func_800E4BB8(p->unk110);
+                        p = (Ds2_94070_50*)arg0->unk50;
+                    }
+                    p->unk110 = sp28;
+                    if (func_800E488C(((Ds2_94070_50*)arg0->unk50)->unk110) != 0) {
+                        func_800941C8(arg0, ((Ds2_94070_50*)arg0->unk50)->unk110);
+                    }
+                } else {
+                    p = (Ds2_94070_50*)arg0->unk50;
+                    if (p->unk110 != 0) {
+                        func_800E4BB8(p->unk110);
+                        ((Ds2_94070_50*)arg0->unk50)->unk110 = 0;
+                    }
+                }
+            } else {
+                if (p->unk110 != 0) {
+                    func_800E4BB8(p->unk110);
+                    ((Ds2_94070_50*)arg0->unk50)->unk110 = 0;
+                }
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800941C8.s")
