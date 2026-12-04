@@ -68,6 +68,7 @@ extern void ml_vec3f_clear(f32*);
 extern s32 rand_percentChance(f32);
 extern f32 time_getDelta(void);
 extern s32 timer_reachedZero(f32*);
+extern u32 D_80801274_chvolcanobits;
 
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
@@ -125,7 +126,37 @@ void func_80800030_chvolcanobits(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800170_chvolcanobits.s")
+void func_80800170_chvolcanobits(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+    s16 a[2];
+    s16 b[2];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < *(s32*)(p + 0x60); i++) {
+        if (timer_reachedZero((f32*)(p + 4 + i * 0xC))) {
+            a[0] = i;
+            a[1] = 0;
+            func_80108B04(arg0, *(s32*)a);
+        }
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, NULL, 1, &D_80801274_chvolcanobits);
+    switch (map_getCurrent()) {
+    case 0x129:
+        if (!_glcutDll_entrypoint_19(0x70)) {
+            break;
+        }
+        if (timer_reachedZero((f32*)(p + 0x64))) {
+            b[0] = -1;
+            b[1] = 1;
+            func_80108B04(arg0, *(s32*)b);
+        }
+        break;
+    case 0x133:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080027C_chvolcanobits.s")
 
