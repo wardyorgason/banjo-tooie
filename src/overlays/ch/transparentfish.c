@@ -183,7 +183,80 @@ void func_80800690_chtransparentfish(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_8080078C_chtransparentfish.s")
+#else
+// NONMATCHING: delay-slot/scheduling of addiu a1,s0,4 and collectable_isCollected args, float register numbers, final mul.s operand order
+s32 func_8080078C_chtransparentfish(Actor* arg0, s32 arg1, s32 arg2) {
+    Actor* a;
+    Unk80132ED0* base;
+    u32 v;
+    s32 idx;
+    f32 f;
+
+    switch (arg1) {
+    case 0x3D:
+        base = arg0->unk0;
+        v = arg0->unk6C_0;
+        idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+        if (idx == 0x21F) {
+            if (!collectable_isCollected(0x26, 1)) {
+                a = func_80106790(func_800D10D4(0x26, 1, arg0->position, 3, arg0->unk0));
+            } else {
+                return 0;
+            }
+        } else {
+            idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+            if (idx == 0x136) {
+                if (!collectable_isCollected(0xB, 4)) {
+                    a = func_80106790(func_800D10D4(0xB, 4, arg0->position, 3, arg0->unk0));
+                } else {
+                    return 0;
+                }
+            } else {
+                idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+                if (idx == 0x220) {
+                    if (!collectable_isCollected(0xA, 2)) {
+                        a = func_80106790(func_800D10D4(0xA, 2, arg0->position, 3, arg0->unk0));
+                    } else {
+                        return 0;
+                    }
+                } else {
+                    idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+                    a = func_80108474(idx, arg0->position, 0);
+                }
+            }
+        }
+        *(u8*)((u8*)a + 0x77) &= ~0x20;
+        *(u8*)((u8*)a + 0x75) &= ~0x10;
+        *(u8*)((u8*)a + 0x71) &= ~1;
+        *(u8*)((u8*)a + 0x64) &= ~0x80;
+        arg0 = func_80106790(base);
+        _subaddielink_entrypoint_1(actor_getAdditionalMem(arg0, 0), *(s32*)((u8*)a));
+        func_80800AC4_chtransparentfish(arg0, (s32)((u8*)arg0 + 4), 0);
+        v = arg0->unk6C_0;
+        if (v != 0 && v < 0xD) {
+            f = (f32)D_80800FBC_chtransparentfish[v].unk0 / 100.0f;
+            *(f32*)((u8*)a + 0x38) = f * arg0->scale;
+        } else {
+            *(f32*)((u8*)a + 0x38) = 0.0f;
+        }
+        return 1;
+    case 1:
+        func_80102424(arg0, 1);
+        return 1;
+    case 2:
+        func_80107070(arg0, 1);
+        return 1;
+    case 0x95:
+        if (!_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 0))) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800AC4_chtransparentfish.s")
