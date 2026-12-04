@@ -6,10 +6,22 @@
 #include "core2/1EDCA30.h"
 #include "su/baddiefind.h"
 #include "core2/1EE4020.h"
+#include "core2/1EC3810.h"
+#include "core2/1EDC7B0.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/healspell/func_80800000_chmumbohealspell.s")
+void func_80800000_chmumbohealspell(Actor *arg0)
+{
+    if (flag_getValue(0x15E) && map_getCurrent() == 0x155) {
+        func_800FFA88(arg0->unk0);
+    } else if (!flag_getValue(0x189)) {
+        func_800FFA88(arg0->unk0);
+    }
+    func_80103110(arg0, 0);
+}
 
 extern void _sumumbofx_entrypoint_5(void *, f32);
+extern void _sumumbofx_entrypoint_8(void *, s32);
+extern void _sumumbofx_entrypoint_9(void *, s32);
 extern void _sumumbofx_entrypoint_7(void *, f32, s32, s32, f32 *, s32, s32);
 extern void _sumumbofx_entrypoint_14(void *);
 extern f32 _sumumbofx_entrypoint_21(void *);
