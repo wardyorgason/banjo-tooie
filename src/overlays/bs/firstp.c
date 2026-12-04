@@ -1707,7 +1707,54 @@ void bsfirstp_entrypoint_12(s32 arg0)
     }
 }
 
+extern f32 D_8080B4AC_bsfirstp[3];
+extern f32 D_8080B4B8_bsfirstp[3];
+extern f32 D_8080B4C4_bsfirstp[3];
+f32 func_80803B68_bsfirstp(PlayerState*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_13.s")
+#else
+// NONMATCHING: frame 8 bytes larger (v in a frame slot), v1 instead of a2 for v, branch-likely pairs
+void bsfirstp_entrypoint_13(PlayerState* arg0, f32* arg1, s32 arg2)
+{
+    s16 v;
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+
+    v = arg2;
+    if (baflag_isTrue(arg0, 0x3B)) {
+        if (v == 1) {
+            v = 3;
+        } else if (v == 3) {
+            v = 1;
+        }
+    }
+    if (func_8009E674(arg0, 0x20)) {
+        v = 2;
+    }
+    switch (v) {
+    case 1:
+        ml_vec3f_copy(arg1, D_8080B4AC_bsfirstp);
+        break;
+    case 2:
+        ml_vec3f_copy(arg1, D_8080B4B8_bsfirstp);
+        break;
+    case 3:
+        ml_vec3f_sum(sp30, D_8080B4AC_bsfirstp, D_8080B4B8_bsfirstp);
+        ml_vec3f_apply_scale(sp30, 0.5f);
+        ml_getdiff_vec3f(sp24, D_8080B4C4_bsfirstp, sp30);
+        ml_vec3f_apply_scale(sp24, func_80803B68_bsfirstp(arg0));
+        ml_vec3f_sum(arg1, sp30, sp24);
+        break;
+    }
+    player_getCoords(arg0, sp3C);
+    func_800EF8BC(arg1, arg1, func_8009BFCC(arg0));
+    func_800EF934(arg1, arg1, yaw_get(arg0));
+    ml_vec3f_add(arg1, sp3C);
+}
+#endif
 
 void _bsfirstp_entrypoint_13(PlayerState*, s32, s32);
 void func_80803B58_bsfirstp(PlayerState*, f32);
