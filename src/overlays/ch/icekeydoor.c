@@ -30,7 +30,107 @@ f32 func_80013970(f32);
 void func_800C4140(u32, f32*, u32);
 extern s32 D_80800978_chicekeydoor;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icekeydoor/func_80800000_chicekeydoor.s")
+#else
+// NONMATCHING: frame size 8 bytes smaller and local stack slots shifted; rodata label
+s32 func_8010C500(Actor*);
+void func_8008F8B0(void);
+void func_8008F8D8(s32);
+void func_8008F904(void*, s32);
+void func_8008F938(s32);
+void func_8008F990(s32, f32);
+s32 func_8010D5DC(s32, s32);
+void func_800FC660(s32);
+void inventory_decrementValue(s32);
+void inventory_showValue(s32);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void func_800F82D4(s32, s32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+void flag_setValueTrue(s32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+s32 func_80800640_chicekeydoor(Actor*, Actor*);
+extern u32 D_80800920_chicekeydoor;
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+
+void func_80800000_chicekeydoor(Actor* arg0)
+{
+    Actor* sp38;
+    f32 sp34;
+
+    switch (arg0->unk70_10) {
+    case 2:
+        if (func_8010C500(arg0)) {
+            func_8008F8B0();
+            func_8008F8D8(1);
+            func_8008F904(func_8010D5DC, (s32)arg0->unk0);
+            func_8008F938(1);
+            func_8008F990((s32)arg0->actorData, 500.0f);
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 3:
+        inventory_showValue(0x53);
+        break;
+    case 4:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80108B04(arg0, 0);
+            arg0->unk58 = 5.0f;
+            _capod_entrypoint_13(arg0->unk0, arg0->unk0, 0x1F, 0x10);
+            func_800FC660(0xE);
+            inventory_decrementValue(0x53);
+            func_80101FDC(arg0, 5);
+        }
+        inventory_showValue(0x53);
+        break;
+    case 5:
+        if (arg0->unk3C) {
+            if (func_80800640_chicekeydoor(arg0, func_80106790(arg0->unk3C))) {
+                func_800C4140(0x7FFB5D6D, arg0->position, 0x4B000FA);
+                arg0->unk58 = 1.0f;
+                func_80101FDC(arg0, 6);
+            }
+        }
+        inventory_showValue(0x53);
+        break;
+    case 6:
+        if (arg0->unk3C) {
+            sp38 = func_80106790(arg0->unk3C);
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                ml_getdiff_vec3f((f32*)((u8*)sp38 + 0x28), sp38->position, arg0->position);
+                arg0->unk58 = 4.0f;
+                sp38->rotation[0] = 90.0f;
+                func_800C4140(0x7FFB5C56, arg0->position, 0x4B000FA);
+                func_80101FDC(arg0, 7);
+            } else {
+                sp38->rotation[0] = func_800F12D4(arg0->unk58, 1.0f, 0.0f, 0.0f, 90.0f);
+            }
+        }
+        inventory_showValue(0x53);
+        break;
+    case 7:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            arg0->rotation[1] = -90.0f;
+            func_800F82D4(character_getActiveIndex(), 0);
+            flag_setValueTrue(0x3E2);
+            _subaddieaudioloop_entrypoint_2(arg0);
+            func_800C4140(0x7FFB5CC7, arg0->position, 0x4B000FA);
+            _subaddieDll_entrypoint_4(arg0, 0);
+            func_80101FDC(arg0, 8);
+        } else {
+            sp34 = func_800F12D4(arg0->unk58, 4.0f, 0.0f, 0.0f, 1.0f);
+            _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80800920_chicekeydoor);
+            arg0->rotation[1] = sp34 * -90.0f;
+        }
+        inventory_showValue(0x53);
+        break;
+    case 1:
+    case 8:
+    default:
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icekeydoor/func_80800318_chicekeydoor.s")
