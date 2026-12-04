@@ -31,7 +31,28 @@ extern s8 D_80800720_gcgoto[];
 extern s8 D_8080072C_gcgoto[];
 extern s8 D_8080073C_gcgoto[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/goto/func_80800000_gcgoto.s")
+#else
+// NONMATCHING: registers, loop entry rotated (bnel + duplicated load in delay slot), beq operands commutative
+s32 func_80800000_gcgoto(s8 *arg0, s16 arg1) {
+    s8 *p;
+    s32 c;
+
+    c = *arg0;
+    if (c != -1) {
+        p = arg0;
+        do {
+            if (c == arg1) {
+                return 1;
+            }
+            p++;
+            c = *p;
+        } while (c != -1);
+    }
+    return 0;
+}
+#endif
 
 void gcgoto_entrypoint_0(s32 *arg0, s32 *arg1) {
     if (*arg0 == 0xFB) {
