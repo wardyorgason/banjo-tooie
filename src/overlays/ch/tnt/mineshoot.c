@@ -506,7 +506,54 @@ void func_80801D6C_chtntmineshoot(Actor *arg0)
     }
 }
 
+s32 func_800F7B9C(s32, u32);
+s32 _glcutDll_entrypoint_19(u32);
+void _capod_entrypoint_14(void);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801DEC_chtntmineshoot.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, one extra b+move v0,zero, float literal in .rodata
+s32 func_80801DEC_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0xB:
+        if (arg0->unk70_10 == 4) {
+            func_800F7F98(character_getActiveIndex(), 0);
+            func_800F7B9C(character_getActiveIndex(), 0x73);
+            func_80101FDC(arg0, 1);
+            if (!collectable_isSpawned(0xF, 1)) {
+                if (func_800EA090() == 2) {
+                    func_80801974_chtntmineshoot(arg0, 0xFAB);
+                } else {
+                    func_80801974_chtntmineshoot(arg0, 0xFA4);
+                }
+            }
+        }
+        return 3;
+    case 0x49:
+        if (!_glcutDll_entrypoint_19(0x18)) {
+            return 0;
+        }
+        _capod_entrypoint_13(arg0->unk0, 0, 0, 0x900);
+        func_80101FDC(arg0, 3);
+        arg0->unk58 = 0.15f;
+        return 1;
+    case 0x2E:
+        func_800F7F98(character_getActiveIndex(), 0);
+        return 1;
+    case 0x77:
+        if (arg0->unk70_10 == 2) {
+            func_800F7B9C(arg2, 0x73);
+            func_80101FDC(arg0, 1);
+            _capod_entrypoint_14();
+            func_800F7B9C(character_getActiveIndex(), 0x99);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80802774_chtntmineshoot;
 ActorData* chtntmineshoot_entrypoint_2()
