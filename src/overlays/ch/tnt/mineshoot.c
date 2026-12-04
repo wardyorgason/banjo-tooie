@@ -557,7 +557,103 @@ void func_80800E10_chtntmineshoot(Actor *arg0)
 }
 #endif
 
+void func_800D2498(s32, s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+s32 func_800D2054(s32, s32, s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void _susubgame_entrypoint_11(s32);
+s32 func_800D284C(s32);
+s32 func_800F7B9C(s32, u32);
+s32 func_800F7C58(s32, s32, s32);
+s16 func_800D211C(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800E64_chtntmineshoot.s")
+#else
+// NONMATCHING: register choice for the u32->f32 temp, stack slot of idx, jtbl label
+void func_80800E64_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    s32 *p;
+    u32 x;
+    s32 idx;
+    s32 v;
+    s32 msg;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == arg0->unk70_10) {
+        return;
+    }
+    switch (arg1) {
+    case 2:
+        p[1] = 0;
+        func_800D2498(0x102, p[0], 0);
+        break;
+    case 3:
+        _gcfrontend_entrypoint_9(0x63);
+        x = arg0->unk74_7;
+        func_800CE8D8(0, x, x);
+        func_800CE88C(0, 1);
+        event_sendToActorsOfType(0x2BE, 0xA, 0);
+        break;
+    case 4:
+        func_800FE820(1.0f);
+        p[1] = 1;
+        _susubgame_entrypoint_11(0);
+        func_80801974_chtntmineshoot(arg0, 0xFA2);
+        break;
+    case 5:
+        p[1] = 2;
+        p[4] = 0;
+        _susubgame_entrypoint_11(0);
+        break;
+    case 6:
+        break;
+    case 7:
+        _susubgame_entrypoint_11(0);
+        func_800D284C(0xCC);
+        func_800D284C(0x102);
+        break;
+    case 8:
+        idx = character_getActiveIndex();
+        func_800F49D4(idx, 0, 0);
+        func_800F7B9C(idx, 0x8F);
+        func_800F7B9C(idx, 0x62);
+        func_800F7C58(idx, 0x61, 0);
+        func_80801974_chtntmineshoot(arg0, func_800D211C(0x95) ? 0xFB3 : 0xCEC);
+        func_800F7F98(character_getActiveIndex(), 1);
+        break;
+    case 9:
+        p[1] = 0;
+        ((f32 *)p)[2] = 0.0f;
+        func_800D2498(0xCC, ((f32 *)p)[2], 0);
+        func_800D2498(0x102, p[0], 0);
+        event_sendToActorsOfType(0x2BE, 0xA, 0);
+        break;
+    case 11:
+        v = func_800D2054(1, 0x95, ((f32 *)p)[2]);
+        switch (v) {
+        case -1:
+            msg = 0xFB6;
+            break;
+        case 0:
+            msg = 0xFB5;
+            break;
+        case 1:
+            msg = 0xFB4;
+            break;
+        }
+        func_80801974_chtntmineshoot(arg0, msg);
+        break;
+    case 10:
+        p[4] = 0;
+        break;
+    case 12:
+        func_80801974_chtntmineshoot(arg0, 0xCEB);
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 void func_80801128_chtntmineshoot(Actor *arg0)
 {
@@ -573,8 +669,6 @@ void func_80801128_chtntmineshoot(Actor *arg0)
     func_800FE820(v);
 }
 
-void func_800D2498(s32, s32, s32);
-s32 func_800D24E8(s32, s32, s32);
 s32 func_800CEAD0(s32);
 f32 ml_min_f(f32, f32);
 void func_80801318_chtntmineshoot(Actor *);
