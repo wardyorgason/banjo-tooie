@@ -81,6 +81,25 @@ void _chanim_entrypoint_6(Actor*);
 void _anseq_entrypoint_5(s32);
 void _chblink_entrypoint_3(s32);
 void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+void _subaddieDll_entrypoint_0(Actor*);
+void _subaddiefade_entrypoint_11(Actor*, s32*);
+void func_8010A800(Actor*, s32);
+void func_80108658(Actor*, s32, s32, Prop*);
+void func_8010A63C(Actor*);
+s16* _anseq_entrypoint_9(s16);
+void _anseq_entrypoint_8(s16*, void*);
+void func_8010588C(Actor*);
+s32 func_801022E4(Actor*);
+void* func_80104248(Actor*);
+void _chblink_entrypoint_2(s32);
+void _chanim_entrypoint_9(Actor*);
+s32 flag_getValue(s32);
+void _chanim_entrypoint_1(s32, s32, s32);
+s32 func_8008FFE8(void);
+void func_8010FFB0(s32, s32, s32);
+void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+void func_8080071C_chintrochar(Actor*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800000_chintrochar.s")
@@ -117,12 +136,6 @@ void func_80800000_chintrochar(Actor* arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808000FC_chintrochar.s")
 #else
 // NONMATCHING: only register choice, stack slots, instruction order differ
-extern void _subaddieDll_entrypoint_0(Actor*);
-extern void _subaddiefade_entrypoint_11(Actor*, s32*);
-extern void func_8010A800(Actor*, s32);
-extern void func_80108658(Actor*, s32, s32, Prop*);
-extern void func_8010A63C(Actor*);
-
 void func_808000FC_chintrochar(Actor* arg0)
 {
     u8* p;
@@ -372,7 +385,84 @@ void func_80803418_chintrochar(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808034C4_chintrochar.s")
+#else
+// NONMATCHING: only register choice, stack slots/frame size and instruction order differ
+extern u8 func_8080416C_chintrochar[];
+
+void func_808034C4_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    s16* seq;
+    s32 flags;
+    s32 i;
+    u8* p;
+    void* ctrl;
+    s32 v;
+    s32 sp40[3];
+    s32 sp34[3];
+
+    mem = (u8*)actor_getAdditionalMem(arg0, 2);
+    seq = _anseq_entrypoint_9(*(s16*)(mem + 0xC0));
+    flags = func_80804160_chintrochar[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8];
+    func_8010588C(arg0);
+    if (flags & 0x100) {
+        arg0->rotation[0] = 0.0f;
+    }
+    if (flags & 0x10000) {
+        func_80803F7C_chintrochar(arg0);
+    }
+    if (flags & 0x20000) {
+        i = 0;
+        p = mem;
+        do {
+            func_80803F24_chintrochar(arg0, (void*)func_80106790(*(s32*)(p + 0x104)), i);
+            i++;
+            p += 4;
+        } while (i != 2);
+    }
+    v = func_801022E4(arg0);
+    if (v != *(s32*)(mem + 0xC8)) {
+        *(s32*)(mem + 0xC8) = v;
+        func_8080071C_chintrochar(arg0);
+    }
+    ctrl = func_80104248(arg0);
+    _anseq_entrypoint_8(seq, ctrl);
+    v = *(s16*)(mem + 0xC2);
+    if (v != 0) {
+        _chblink_entrypoint_2(v);
+    }
+    v = *(s16*)(mem + 0xC4);
+    if (v != 0) {
+        _chblink_entrypoint_2(v);
+    }
+    _chanim_entrypoint_9(arg0);
+    if (flags & 0x80000) {
+        _chanim_entrypoint_1((s32)arg0->unk0, 0xD, flag_getValue(0xD));
+    }
+    if (flags & 0x40) {
+        if (flags & 0x40000) {
+            func_8010FFB0(func_8008FFE8(), (s32)sp40, (s32)sp34);
+            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, (u32)sp40);
+        } else {
+            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        }
+    }
+    if (*(s16*)(mem + 0xC6) != 0) {
+        _suexpression_entrypoint_10(func_8001B798(*(s16*)(mem + 0xC6)), arg0->unk0, 0);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0) {
+        arg0->unk64_16 = 0;
+    } else {
+        arg0->unk64_16 = arg0->unk64_19;
+    }
+    v = ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8;
+    if (0.0f < ((f32*)func_8080416C_chintrochar)[v]) {
+        _chbadshad_entrypoint_1(arg0, arg0->position, ((f32*)func_8080416C_chintrochar)[v]);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080374C_chintrochar.s")
 
