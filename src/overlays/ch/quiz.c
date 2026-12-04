@@ -1014,7 +1014,61 @@ void func_808021C8_chquiz(void *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802250_chquiz.s")
+s16 _chblink_entrypoint_1(s32);
+s32 func_80800000_chquiz(s32);
+void func_80102FDC(Actor *, f32);
+extern s32 D_80807328_chquiz[];
+
+void func_80802250_chquiz(Actor *arg0) {
+    s16 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (_suquiz_entrypoint_9(arg0->unk74_7)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    switch (arg0->unk74_7) {
+    case 2:
+        if (flag_getValue(0x441)) {
+            actor_mark_delete(arg0);
+            return;
+        }
+        mem[0] = _chblink_entrypoint_1(0);
+        mem[1] = _chblink_entrypoint_1(1);
+        func_808021C8_chquiz(arg0, 0, (s32)D_80807328_chquiz);
+        break;
+    case 1:
+        mem[0] = _chblink_entrypoint_1(2);
+        mem[1] = 0;
+        arg0->unk64_24 = 1;
+        break;
+    case 0:
+        arg0->unk64_24 = 1;
+        break;
+    case 3:
+        func_808021C8_chquiz(arg0, 0, (s32)arg0->position);
+        break;
+    case 4:
+        func_808021C8_chquiz(arg0, 1, (s32)arg0->position);
+        break;
+    case 5:
+        mem[0] = _chblink_entrypoint_1(3);
+        mem[1] = _chblink_entrypoint_1(1);
+        func_808021C8_chquiz(arg0, 2, (s32)arg0->position);
+        break;
+    case 6:
+        func_808021C8_chquiz(arg0, 3, (s32)arg0->position);
+        break;
+    default:
+        mem[0] = 0;
+        mem[1] = 0;
+        break;
+    }
+    func_80103140(arg0, (u16)func_80800000_chquiz(arg0->unk74_7), arg0->unk0->unk16);
+    func_80102FDC(arg0, func_80800070_chquiz(arg0->unk74_7));
+    func_80802004_chquiz(arg0);
+    func_80102424(arg0, arg0->unk70_10);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802434_chquiz.s")
 
