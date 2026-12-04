@@ -539,7 +539,116 @@ void func_808014A8_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx, s32 arg2
     }
 }
 
+typedef struct {
+    u8 pad0[0x14C];
+    f32 unk14C;
+    u8 pad150[0x28];
+    u8 unk178;
+    u8 pad179[0x56];
+    s8 unk1CF;
+    u8 unk1D0;
+    u8 unk1D1;
+    u8 unk1D2;
+    u8 pad1D3[0x11];
+    u32 pad1E4_a : 9;
+    u32 unk1E4_22 : 1;
+    u32 unk1E4_21 : 1;
+    u32 pad1E4_b : 8;
+    u32 unk1E4_12 : 1;
+    u32 pad1E4_c : 1;
+    u32 unk1E4_10 : 1;
+    u32 pad1E4_d : 10;
+} ZoomboxLocalH;
+
+void func_808009E4_gczoombox(ZoomboxStruct*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080156C_gczoombox.s")
+#else
+// NONMATCHING: frame size 0x50 vs 0x40 (extra locals), scratch regs, delay-slot filling of rand2_f call, .rodata vs R_ labels
+void func_8080156C_gczoombox(ZoomboxStruct* arg0, s32 arg1)
+{
+    ZoomboxLocalH* p = (ZoomboxLocalH*)arg0;
+    s32 sp38;
+    s32 sp2C;
+    s32 f22;
+
+    if (p->unk1E4_10 == 0) {
+        func_80015E80(0, &sp38);
+        func_80015F28(0, &sp2C);
+    } else {
+        func_80015ECC(0, &sp38);
+        func_80015F5C(0, &sp2C);
+    }
+    if (arg0->unk140 == 0) {
+        return;
+    }
+    if (arg1 != 0 && p->unk1E4_12 != 0 && sp38 != 0) {
+        if (p->unk14C == -1.0f) {
+            func_808009E4_gczoombox(arg0, 1);
+        } else {
+            p->unk1CF++;
+            p->unk1CF = p->unk1CF % 4;
+            if (p->unk1CF == 0) {
+                func_808009E4_gczoombox(arg0, 1);
+            }
+        }
+    } else if ((f22 = p->unk1E4_22) != 0) {
+        if (p->unk1E4_21 != 0) {
+            p->unk1CF--;
+            if (!(p->unk1D1 - 4 < p->unk1CF)) {
+                p->unk1CF = 0;
+                ((ZoomboxBytes*)arg0)->unk1E5 &= 0xFFDF;
+                ((ZoomboxBytes*)arg0)->unk1E5 &= 0xBF;
+            }
+        } else {
+            p->unk1CF++;
+            if (!(p->unk1CF < p->unk1D1)) {
+                p->unk1CF = p->unk1CF - 1;
+                ((ZoomboxBytes*)arg0)->unk1E5 |= 0x20;
+            }
+        }
+    } else if (arg1 != 0) {
+        if (p->unk1E4_12 != 0 && sp2C != 0 && (func_8001211C() & 1)) {
+            return;
+        }
+        if (p->unk14C == -1.0f) {
+            func_808009E4_gczoombox(arg0, 1);
+        } else if (p->unk178 != 0 && p->unk1CF == 0 && p->unk1CF < ((u8*)arg0)[0xF0 + p->unk1D0]) {
+            func_808009E4_gczoombox(arg0, 0);
+        }
+        ((ZoomboxBytes*)arg0)->unk1E5 &= 0xFFBF;
+        ((ZoomboxBytes*)arg0)->unk1E5 &= 0xDF;
+        if (p->unk1CF == ((u8*)arg0)[0xF0 + p->unk1D0]) {
+            p->unk1D0++;
+            if (!(p->unk1D0 < p->unk1D2)) {
+                ((ZoomboxBytes*)arg0)->unk1E5 &= 0x7F;
+                p->unk1D0 = 0;
+                if (rand2_f() < 0.4f) {
+                    ((ZoomboxBytes*)arg0)->unk1E5 |= 0x40;
+                    p->unk1CF = p->unk1D1 - 4;
+                }
+            }
+        } else if (p->unk1CF < ((u8*)arg0)[0xF0 + p->unk1D0]) {
+            p->unk1CF = p->unk1CF + 1;
+        } else {
+            p->unk1CF = p->unk1CF - 1;
+        }
+    } else if (f22 == 0) {
+        if (p->unk1CF > 0) {
+            p->unk1CF = p->unk1CF - 1;
+        } else if (rand2_f() < 0.01f) {
+            ((ZoomboxBytes*)arg0)->unk1E5 |= 0x40;
+            p->unk1CF = p->unk1D1 - 4;
+        }
+    }
+    if (p->unk1CF < 0) {
+        p->unk1CF = 0;
+    } else if (!(p->unk1CF < p->unk1D1)) {
+        p->unk1CF = p->unk1D1 - 1;
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x140];
