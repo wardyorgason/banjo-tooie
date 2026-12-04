@@ -78,6 +78,34 @@ extern void func_808027F8_changlerboss(Actor *);
 extern void func_808018E8_changlerboss(Actor *);
 extern s32 func_80801C50_changlerboss(Actor *);
 extern u32 D_80802F80_changlerboss;
+extern s32 actor_setCollision(Actor *, s32);
+extern s32 timer_reachedZero(f32 *);
+extern s32 timer_reachedZero_dupe(f32 *);
+extern s32 event_sendToActorsOfType(s32, s32, s32);
+extern s32 func_800F6438(u32);
+extern void func_8010D640(f32 *);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern void func_800EFE50(f32 *, f32 *, f32 *, f32);
+extern f32 func_80101F24(Actor *);
+extern s32 func_80101DDC(Actor *);
+extern Actor *_subaddiefind_entrypoint_2(s32, s32);
+extern s32 rand_iBounded(s32, s32);
+extern void func_808016A8_changlerboss(Actor *);
+extern void func_80801A10_changlerboss(Actor *);
+extern s32 func_80801948_changlerboss(Actor *);
+extern void func_80801AF0_changlerboss(Actor *);
+typedef s32 (*ChAnglerBossFn)(Actor *);
+extern void func_80801BC8_changlerboss(Actor *);
+extern void func_80801CD8_changlerboss(Actor *);
+extern s32 func_808025AC_changlerboss(Actor *);
+extern void func_808025EC_changlerboss(Actor *);
+extern void func_80802680_changlerboss(Actor *);
+extern void func_808022C4_changlerboss(Actor *);
+extern void func_80802340_changlerboss(Actor *);
+extern void func_800F82D4(s32, s32);
+extern u32 D_80802F44_changlerboss;
+extern u32 D_80802F50_changlerboss;
+extern u32 D_80802F60_changlerboss;
 extern void func_80801D0C_changlerboss(Actor *);
 extern void func_80801E3C_changlerboss(Actor *);
 extern void func_80801F54_changlerboss(Actor *);
@@ -155,7 +183,258 @@ void func_80800018_changlerboss(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808002E0_changlerboss.s")
+#else
+// NONMATCHING: temp registers, stack slots 4 apart (sp40/sp60), case 19/21 --hp reload folded, two calls to func_80801AF0 go through jalr (that function is declared void in this file but returns s32), .rodata vs R_ labels
+void func_808002E0_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp48[3];
+    f32 *pos;
+    u32 reached;
+    f32 v;
+    s32 hp;
+    u8 *pb;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(s16 *)(mem + 0x128) = func_808025AC_changlerboss(arg0);
+    if (func_800F6438(*(s16 *)(mem + 0x128)) != 0) {
+        character_getCoords(*(s16 *)(mem + 0x128), sp48);
+    } else {
+        func_8010D640(sp48);
+    }
+    func_808025EC_changlerboss(arg0);
+    func_80802680_changlerboss(arg0);
+    func_808022C4_changlerboss(arg0);
+    func_80802340_changlerboss(arg0);
+    if (arg0->unk7C_12 && *(s32 *)(mem + 0xA0) != 0) {
+        _subaddieskeleton_entrypoint_2(*(Unk80132ED0 **)arg0, 0xB, (f32 *)((u8 *)func_80106790(*(Unk80132ED0 **)(mem + 0xA0)) + 4));
+    }
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 1:
+        actor_setCollision(arg0, arg0->unk7C_12);
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            event_sendToActorsOfType(0x46C, 8, 0);
+        }
+        if (flag_getValue(0x6AD) == 0) {
+            if (mem[0x12E] == 0) {
+                mem[0x12E] = 1;
+                _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x103E, 0x144, arg0->position, 0xB4);
+            }
+        }
+        if (mem[0x12C] != 0 && mem[0x12D] != 0) {
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_808012E0_changlerboss(arg0, 2);
+        }
+        break;
+    case 2:
+        if (func_80101DDC(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 3);
+        }
+        break;
+    case 3:
+        reached = timer_reachedZero((f32 *)((u8 *)arg0 + 0x58));
+        pos = arg0->position;
+        func_800EFE50(pos, (f32 *)(mem + 0x11C), (f32 *)(mem + 0x104),
+                      func_800F12D4(*(f32 *)((u8 *)arg0 + 0x58), 0.0f, 4.0f, 1.0f, 0.0f));
+        if (reached != 0) {
+            func_808012E0_changlerboss(arg0, 4);
+            _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1027, 0x106, pos, 0xB4);
+            func_808021E4_changlerboss(arg0, 0xA, 0x30);
+        }
+        break;
+    case 4:
+        actor_setCollision(arg0, arg0->unk7C_12);
+        break;
+    case 5:
+        func_80801A10_changlerboss(arg0);
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            func_808012E0_changlerboss(arg0, 6);
+        }
+        break;
+    case 6:
+        func_80801A10_changlerboss(arg0);
+        if (func_80801948_changlerboss(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 7);
+        }
+        break;
+    case 7:
+        func_80801948_changlerboss(arg0);
+        if (((ChAnglerBossFn)func_80801AF0_changlerboss)(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 8);
+        }
+        break;
+    case 8:
+        func_80801AF0_changlerboss(arg0);
+        if (func_80101E14(arg0, 0.7f) != 0) {
+            func_80108B04(arg0, 1);
+        }
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            if (--*(s16 *)(mem + 0x94) == 0) {
+                func_808012E0_changlerboss(arg0, 5);
+            }
+        }
+        break;
+    case 9:
+        if (func_80101DDC(arg0) != 0) {
+            switch (func_80801C50_changlerboss(arg0)) {
+            case 0:
+                func_808012E0_changlerboss(arg0, 0xB);
+                break;
+            case 5:
+                _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x102A, 0x106, arg0->position, 0xB4);
+                func_808012E0_changlerboss(arg0, 0xA);
+                break;
+            default:
+                func_808016A8_changlerboss(arg0);
+                func_808012E0_changlerboss(arg0, 6);
+                break;
+            }
+        }
+        break;
+    case 11:
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)&D_80802F44_changlerboss);
+            func_8010A85C(arg0, 1);
+            pb = (u8 *)arg0 + 0x7A;
+            *pb = (*pb & 0xCF) | 0x10;
+            *pb = (*pb & 0xF1) | 6;
+            func_808012E0_changlerboss(arg0, 0xC);
+        }
+        break;
+    case 13:
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            func_808012E0_changlerboss(arg0, 0xE);
+        }
+        break;
+    case 14:
+        func_80801A10_changlerboss(arg0);
+        if (func_80801948_changlerboss(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 0xF);
+        }
+        break;
+    case 15:
+        func_80801948_changlerboss(arg0);
+        if (((ChAnglerBossFn)func_80801AF0_changlerboss)(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 0x10);
+        }
+        break;
+    case 16:
+        v = func_80101F24(arg0);
+        pos = arg0->position;
+        _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80802F60_changlerboss, 0.4f);
+        _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80802F50_changlerboss, 0.75f);
+        if (0.0f < v && 0.4f <= v && v <= 0.75f) {
+            func_80801CD8_changlerboss(arg0);
+        }
+        func_80801AF0_changlerboss(arg0);
+        if (func_80101DDC(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 0x12);
+            *(s16 *)(mem + 0x94) = 2;
+        }
+        break;
+    case 17:
+        func_80801AF0_changlerboss(arg0);
+        if (*(s16 *)(mem + 0x94) == 0 && _subaddiefind_entrypoint_2(0x460, 0) == 0) {
+            func_808012E0_changlerboss(arg0, 0xD);
+        }
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            if (*(s16 *)(mem + 0x94) > 0) {
+                func_808012E0_changlerboss(arg0, 0x12);
+            }
+        }
+        break;
+    case 18:
+        func_80801AF0_changlerboss(arg0);
+        if (func_80101E14(arg0, 0.7f) != 0) {
+            func_80108B04(arg0, 1);
+        }
+        if (func_80101DDC(arg0) != 0) {
+            hp = *(s16 *)(mem + 0x94) - 1;
+            *(s16 *)(mem + 0x94) = hp;
+            if (hp == 0 && _subaddiefind_entrypoint_2(0x460, 0) == 0) {
+                func_808012E0_changlerboss(arg0, 0xD);
+            } else {
+                func_808012E0_changlerboss(arg0, 0x11);
+            }
+        }
+        break;
+    case 19:
+        func_80801AF0_changlerboss(arg0);
+        if (func_80101E14(arg0, 0.7f) != 0) {
+            func_80108B04(arg0, 1);
+        }
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            *(s16 *)(mem + 0x94) = *(s16 *)(mem + 0x94) - 1;
+            if (*(s16 *)(mem + 0x94) == 0) {
+                func_808012E0_changlerboss(arg0, 0xD);
+            }
+        }
+        break;
+    case 20:
+        func_80801AF0_changlerboss(arg0);
+        if (timer_reachedZero((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            func_808012E0_changlerboss(arg0, 0x15);
+        }
+        break;
+    case 21:
+        func_80801AF0_changlerboss(arg0);
+        if (func_80101E14(arg0, 0.7f) != 0) {
+            func_80108B04(arg0, 1);
+        }
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            *(s16 *)(mem + 0x94) = *(s16 *)(mem + 0x94) - 1;
+            if (*(s16 *)(mem + 0x94) == 0) {
+                func_808012E0_changlerboss(arg0, 0xD);
+            }
+        }
+        break;
+    case 22:
+        if (func_80101DDC(arg0) != 0) {
+            mem[0x12F] = 1;
+            if (*(s16 *)(mem + 0x96) == 5) {
+                _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1036, 0x106, arg0->position, 0xB4);
+                func_808012E0_changlerboss(arg0, 0x17);
+            } else {
+                func_80109FE8(arg0, 0);
+                func_808012E0_changlerboss(arg0, 0x13);
+            }
+        }
+        break;
+    case 24:
+        if (func_80101DDC(arg0) != 0) {
+            func_808012E0_changlerboss(arg0, 0x19);
+        }
+        break;
+    case 25:
+        func_80801BC8_changlerboss(arg0);
+        break;
+    case 26:
+        func_80801BC8_changlerboss(arg0);
+        if (mem[0x12B] == 0 && timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x58)) != 0) {
+            pos = arg0->position;
+            if (ml_vec3f_distance_sq(pos, sp48) < 1960000.0f) {
+                _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, rand_iBounded(0, 4) + 0x1037, 0x144, pos, 0xB4);
+                func_808012E0_changlerboss(arg0, 0x1B);
+            }
+        }
+        break;
+    case 29:
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 0x1E);
+        }
+        break;
+    case 10:
+    case 12:
+    case 23:
+    case 27:
+    case 28:
+    default:
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800B7C_changlerboss.s")
