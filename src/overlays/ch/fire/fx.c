@@ -8,6 +8,7 @@ void _subaddielink_entrypoint_1(s32*, s32);
 void _subaddielink_entrypoint_0(s32*);
 void _subaddielink_entrypoint_3(void*);
 void func_80800C18_chfirefx(Actor*);
+void func_80800E9C_chfirefx(Actor*);
 s32 chfirefx_entrypoint_5(Actor*, s32, s32);
 void func_80103110(Actor*, u32);
 void func_8010D254(f32*);
@@ -37,6 +38,21 @@ f32 rand_fBounded(f32, f32);
 void func_800F2F60(f32*, void*, f32);
 void ml_vec3f_copy(f32*, f32*);
 extern s32 D_808012A8_chfirefx[];
+void chfirefx_entrypoint_3(Actor*);
+u32 character_getActiveIndex(void);
+s32 timer_reachedZero(f32*);
+s32 func_800F6438(u32);
+s32 func_800F6AA4(u32);
+s32 func_800F6478(s32);
+s32 func_8010CEF8(Actor*, s32);
+s32 func_800F7B9C(s32, u32);
+void _chhotwaterpoolbits_entrypoint_5(Actor*, f32);
+s32 func_80800884_chfirefx(Actor*);
+f32 time_getDelta(void);
+void rare_memcpy(void*, void*, s32);
+f32 func_800EFC7C(f32*, f32*);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void ml_vec3f_set_length(f32*, f32);
 f32 ml_max_f(f32, f32);
 s32 func_800E3E8C(f32*, f32);
 void *asset_load(s32);
@@ -139,7 +155,85 @@ void chfirefx_entrypoint_2(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_3.s")
+#else
+// NONMATCHING: frame size/stack slots, lim computed before func_800EFC7C call (f20 saved), branch-likely scheduling, .rodata vs R_ label
+void chfirefx_entrypoint_3(Actor *arg0)
+{
+    ChFireFxMem4 *mem;
+    ChFireFxEntry *e;
+    ChFireFxEntry *base;
+    u32 ch;
+    s32 i;
+    s32 n;
+    f32 dt;
+    f32 sp6C;
+    f32 sp68;
+    f32 sp38;
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 lim;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ch = character_getActiveIndex();
+    timer_reachedZero(&arg0->unk58);
+    switch (arg0->unk70_10) {
+    case 2:
+        mem->unkA += 2;
+        if (mem->unkA >= mem->unkC) {
+            mem->unkA = mem->unkC;
+        }
+        if ((mem->unk10 & 4) && func_800F6438(ch) && !func_800F6AA4(ch) && func_800F6478(ch)
+            && func_8010CEF8(arg0, mem->unk12) && func_800F7B9C(ch, 0x51) == 2) {
+            _chhotwaterpoolbits_entrypoint_5(arg0, 0.75f);
+        }
+        break;
+    case 1:
+        mem->unkA -= 2;
+        if (mem->unkA < 0) {
+            mem->unkA = 0;
+        }
+        break;
+    }
+    if (func_80800884_chfirefx(arg0)) {
+        dt = time_getDelta();
+        base = mem->entries;
+        e = base;
+        sp6C = mem->unk4 * dt * 50.0f;
+        sp68 = mem->unk4 * dt * 400.0f;
+        for (i = 0; i < mem->unk8;) {
+            sp38 = dt * 15.0f;
+            e->unk0 += sp38;
+            if ((s32)e->unk0 >= 9) {
+                mem->unk8--;
+                if (mem->unk8 > 0) {
+                    rare_memcpy(e, &base[mem->unk8], 0x14);
+                }
+            } else {
+                e->unk4 = (f32)e->unk4 + sp68;
+                e->unk8[1] = (f32)e->unk8[1] + dt * (f32)e->unk4;
+                ml_vec3s_to_vec3f(sp54, e->unk8);
+                ml_vec3f_add(sp54, arg0->position);
+                lim = 0.4f * (f32)mem->unk12;
+                if (lim * lim < func_800EFC7C(sp54, arg0->position)) {
+                    ml_getdiff_vec3f(sp48, arg0->position, sp54);
+                    sp48[1] = 0.0f;
+                    ml_vec3f_set_length(sp48, sp6C);
+                    e->unk8[0] = (f32)e->unk8[0] + sp48[0];
+                    e->unk8[2] = (f32)e->unk8[2] + sp48[2];
+                }
+                e++;
+                i++;
+            }
+        }
+    }
+    if (mem->unk10 & 1) {
+        func_80800C18_chfirefx(arg0);
+    }
+    func_80800E9C_chfirefx(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_4.s")
