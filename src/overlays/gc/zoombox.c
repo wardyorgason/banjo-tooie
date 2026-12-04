@@ -500,7 +500,143 @@ void func_80800E44_gczoombox(ZoomboxStruct* arg0, char* dst, char* arg2)
     *var_s0 = '\0';
 }
 
+typedef struct {
+    u8 pad0[0x1A4];
+    f32 unk1A4;
+    f32 unk1A8;
+    s16 unk1AC;
+    s16 unk1AE;
+    s16 unk1B0;
+    u8 pad1B2[2];
+    u8 unk1B4;
+    u8 unk1B5;
+    u8 unk1B6;
+    u8 pad1B7[5];
+    s16 unk1BC;
+    u8 pad1BE[0x1E];
+    f32 unk1DC;
+    u8 pad1E0[0x4];
+    u32 b31 : 1;
+    u32 b30 : 1;
+    u32 b29 : 1;
+    u32 b28 : 1;
+    u32 b27 : 1;
+    u32 b26 : 1;
+    u32 b25 : 1;
+    u32 b24 : 1;
+    u32 b23 : 1;
+    u32 b22 : 1;
+    u32 b21 : 1;
+    u32 b20 : 1;
+    u32 b19 : 1;
+    u32 b18 : 1;
+    u32 b17 : 1;
+    u32 b16 : 1;
+    u32 b15 : 1;
+    u32 b14 : 1;
+    u32 b13 : 1;
+    u32 b12 : 1;
+    u32 b11 : 1;
+    u32 b10 : 1;
+    u32 b9 : 1;
+    u32 b8 : 1;
+    u32 b7 : 1;
+    u32 b6 : 1;
+    u32 b5 : 1;
+    u32 b4 : 1;
+    u32 b3 : 1;
+    u32 b2 : 1;
+    u32 b1 : 1;
+    u32 b0 : 1;
+    f32 unk1E8;
+    u8 pad1EC[0x8];
+    f32 unk1F4;
+} ZoomboxLocalK;
+
+void func_800B7A98(void);
+void func_800B7B8C(s32, s32, s32);
+void func_800B7ADC(s32);
+void func_800B7B38(s32);
+void func_800B7B2C(s32);
+void func_800B798C(s32, s32, char*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800FE0_gczoombox.s")
+#else
+// NONMATCHING: frame size/stack slots, scratch regs, 0.0f loaded once vs twice, .rodata vs R_ label
+void func_80800FE0_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxLocalK* q = (ZoomboxLocalK*)arg0;
+    f32 f0;
+    f32 f12;
+    s32 sp44;
+    s32 sp40;
+    s32 sp3C;
+    s32 sp34;
+    s32 v;
+
+    f0 = (f32)q->unk1AC / 255.0f;
+    sp3C = (s32)((f32)(u32)q->unk1B4 * f0);
+    sp40 = (s32)((f32)(u32)q->unk1B5 * f0);
+    sp44 = (s32)((f32)(u32)q->unk1B6 * f0);
+    func_800B7A98();
+    func_800B7B8C(sp3C, sp40, sp44);
+    func_800B7ADC(q->unk1BC);
+    if (*(s16*)((u8*)arg0 + 0x1E6) < 0) {
+        func_800B7B38(1);
+    } else if (q->b19 != 0) {
+        func_800B7B38(2);
+    }
+    if (arg0->unk172 == 0x44) {
+        sp34 = (s32)((f32)q->unk1AE + 4.0f * q->unk1DC);
+    } else if (*(u8*)((u8*)arg0 + 0x1E4) & 1) {
+        if (func_800A8184() == 4) {
+            sp34 = (s32)((f32)q->unk1AE - q->unk1F4 * (216.0f * q->unk1DC));
+        } else {
+            sp34 = (s32)((f32)(0x130 - q->unk1AE) + 8.0f * q->unk1DC);
+        }
+    } else if (*(s16*)((u8*)arg0 + 0x1E6) < 0) {
+        sp34 = (s32)((f32)q->unk1AE + (24.0f * q->unk1DC + 8.0f));
+    } else {
+        sp34 = (s32)((f32)q->unk1AE + (24.0f * q->unk1DC + 4.0f));
+    }
+    if (q->b30 != 0) {
+        if (q->b17 != 0) {
+            if (q->b19 != 0) {
+                v = 0xF;
+            } else {
+                v = 0xC;
+            }
+            func_800B7B2C(q->unk1B0 - v / 2);
+        }
+        func_80800E44_gczoombox(arg0, (char*)arg0 + 0x60, (char*)arg0);
+        func_800B798C(sp34, (s32)q->unk1A4, (char*)arg0 + 0x60);
+    }
+    if (q->b29 != 0) {
+        func_800B7B2C(-0x7FFF);
+        func_80800E44_gczoombox(arg0, (char*)arg0 + 0x90, (char*)arg0 + 0x30);
+        func_800B798C(sp34, (s32)q->unk1A8, (char*)arg0 + 0x90);
+    }
+    if (*(s8*)((u8*)arg0 + 0x1E7) < 0) {
+        f12 = 1.0f;
+    } else {
+        f12 = -1.0f;
+    }
+    if (q->b1 != 0) {
+        f0 = _glintrosyncDll_entrypoint_5();
+    } else {
+        f0 = time_getDelta();
+    }
+    q->unk1E8 = q->unk1E8 + f0 * 10.0f * f12;
+    if (4.0f <= q->unk1E8) {
+        q->b7 = q->b7 ^ 1;
+        q->unk1E8 = 3.999f;
+    } else if (q->unk1E8 < 0.0f) {
+        q->b7 = q->b7 ^ 1;
+        q->unk1E8 = 0.0f;
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x1AE];
