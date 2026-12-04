@@ -40,6 +40,23 @@ void func_80801CD8_chfactorymagnet(Actor*);
 void func_8010A624(Actor*);
 void func_8010A63C(Actor*);
 void flag_setValueTrue(GameFlag);
+void func_8080083C_chfactorymagnet(Actor*);
+s32 func_808012E4_chfactorymagnet(Actor*, f32);
+void func_80800FE8_chfactorymagnet(Actor*);
+void func_80801368_chfactorymagnet(MagnetActor*);
+void func_80801460_chfactorymagnet(Actor*, void*);
+void func_80801B74_chfactorymagnet(Actor*);
+void _sumumbofx_entrypoint_5(void*, f32);
+void _sumumbofx_entrypoint_14(void*);
+s32 _sumumbofx_entrypoint_27(void*);
+s32 func_800CEAA8(s32);
+s32 func_800CEA84(s32);
+void func_80103110(Actor*, s32);
+void func_800F8418(s32, f32*);
+void ml_vec3f_apply_scale(f32*, f32);
+void ml_vec3f_add(f32*, f32*);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+f32 time_getDelta(void);
 s32 func_800C05B8(s32, s32, f32*, void*, s32, s32, s32);
 void* actor_getAdditionalMem(Actor*, u32);
 s32 func_800C8A98(void);
@@ -176,7 +193,173 @@ void func_80800000_chfactorymagnet(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800224_chfactorymagnet.s")
+#else
+// NONMATCHING: stack slots / frame size (not rebuilt after the last local reorder), tail f18 load scheduling, branch-likely, andi order in case 5, jump table label
+void func_80800224_chfactorymagnet(Actor* arg0)
+{
+    f32 sp54[3];
+    f32 sp48[3];
+    void* mem8;
+    void* mem9;
+    void* mem11;
+    void* mem12;
+    void* mem13;
+    u32 v;
+
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x2C)) != 0) {
+            func_80800898_chfactorymagnet(arg0, 2);
+        }
+        break;
+    case 2:
+        if (timer_reachedValueInc((f32*)((u8*)arg0 + 0x58), 1.0f) != 0) {
+            func_80800898_chfactorymagnet(arg0, flag_getValue(0x19E) != 0 ? 3 : 4);
+        }
+        break;
+    case 3:
+        func_8080083C_chfactorymagnet(arg0);
+        if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x28)) != 0) {
+            func_80800898_chfactorymagnet(arg0, 4);
+        } else if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x2C)) == 0) {
+            func_80800898_chfactorymagnet(arg0, 5);
+        }
+        break;
+    case 4:
+        if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x30)) != 0) {
+            character_getCoords(character_getActiveIndex(), sp54);
+            ml_getdiff_vec3f(sp48, sp54, arg0->position);
+            timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x18));
+            ml_vec3f_apply_scale(sp48, ml_map_f(*(f32*)((u8*)arg0 + 0x18), 20.0f, 0.0f, 1.0f, 0.5f));
+            ml_vec3f_add(sp48, arg0->position);
+            func_800F8418(character_getActiveIndex(), sp48);
+        } else {
+            func_80800898_chfactorymagnet(arg0, 5);
+        }
+        func_8080083C_chfactorymagnet(arg0);
+        break;
+    case 5:
+        if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x2C)) != 0) {
+            func_80800898_chfactorymagnet(arg0, 2);
+        } else {
+            v = (*(u32*)((u8*)arg0 + 0x6C) - 1) & 0x1FF;
+            *(u16*)((u8*)arg0 + 0x6E) = v | (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00);
+            if (v == 0) {
+                func_80800898_chfactorymagnet(arg0, 6);
+            }
+        }
+        break;
+    case 6:
+        if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x2C)) != 0) {
+            func_80800898_chfactorymagnet(arg0, 2);
+        } else if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x58)) != 0) {
+            func_80800898_chfactorymagnet(arg0, 1);
+        }
+        break;
+    case 7:
+        if (flag_getValue(0x9DE) != 0) {
+            func_80800898_chfactorymagnet(arg0, 8);
+        }
+        break;
+    case 8:
+        mem8 = actor_getAdditionalMem(arg0, 0);
+        func_80801460_chfactorymagnet(arg0, mem8);
+        _sumumbofx_entrypoint_14(mem8);
+        if (_sumumbofx_entrypoint_27(mem8) != 0) {
+            func_80800898_chfactorymagnet(arg0, 9);
+        }
+        break;
+    case 9:
+        mem9 = actor_getAdditionalMem(arg0, 0);
+        func_80801460_chfactorymagnet(arg0, mem9);
+        _sumumbofx_entrypoint_14(mem9);
+        _sumumbofx_entrypoint_5(mem9, 3.0f);
+        if (_sumumbofx_entrypoint_27(mem9) != 0) {
+            func_80800898_chfactorymagnet(arg0, 0xB);
+        }
+        break;
+    case 11:
+        mem11 = actor_getAdditionalMem(arg0, 0);
+        func_80801460_chfactorymagnet(arg0, mem11);
+        _sumumbofx_entrypoint_14(mem11);
+        timer_reachedValueInc((f32*)((u8*)arg0 + 0x58), 1.0f);
+        if (_sumumbofx_entrypoint_27(mem11) != 0) {
+            flag_setValueTrue(0x9DF);
+            _chmrtannoy_entrypoint_0();
+            _subaddiedialog_entrypoint_11(*(Unk80132ED0**)arg0, 0x1337, 4, arg0->position, 0xA3);
+            func_80800898_chfactorymagnet(arg0, 0xC);
+        }
+        break;
+    case 12:
+        mem12 = actor_getAdditionalMem(arg0, 0);
+        func_80801460_chfactorymagnet(arg0, mem12);
+        _sumumbofx_entrypoint_14(mem12);
+        func_80801368_chfactorymagnet((MagnetActor*)arg0);
+        if (flag_getValue(0x1B8) != 0 || flag_getValue(0xA06) == 0 ||
+            (func_800CEAA8(0) != 0 && (f32)func_800CEA84(0) < 5.0f)) {
+            func_80800898_chfactorymagnet(arg0, 0xD);
+        }
+        break;
+    case 13:
+        mem13 = actor_getAdditionalMem(arg0, 0);
+        func_80801460_chfactorymagnet(arg0, mem13);
+        _sumumbofx_entrypoint_14(mem13);
+        func_80801368_chfactorymagnet((MagnetActor*)arg0);
+        if (_sumumbofx_entrypoint_27(mem13) != 0) {
+            func_80800898_chfactorymagnet(arg0, 0xE);
+        }
+        break;
+    case 14:
+        if (func_808012E4_chfactorymagnet(arg0, *(f32*)((u8*)arg0 + 0x2C)) != 0 && flag_getValue(0x1B8) == 0) {
+            flag_setValueFalse(0xA06);
+            flag_setValueFalse(0x9DE);
+            func_80800898_chfactorymagnet(arg0, 2);
+        } else {
+            *(f32*)((u8*)arg0 + 0x58) = *(f32*)((u8*)arg0 + 0x58) - time_getDelta() * 0.5f;
+            if (*(f32*)((u8*)arg0 + 0x58) <= 0.0f) {
+                func_80800898_chfactorymagnet(arg0, 0xF);
+            }
+        }
+        break;
+    case 15:
+        if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x1C)) != 0) {
+            func_80800898_chfactorymagnet(arg0, 0x10);
+        }
+        break;
+    case 16:
+        if (func_800CEAA8(0) != 0) {
+            func_800CE88C(0, 0);
+        }
+        if (flag_getValue(0x1B8) != 0) {
+            if (timer_reachedValueInc((f32*)((u8*)arg0 + 0x58), 1.0f) != 0) {
+                func_80800898_chfactorymagnet(arg0, 0x11);
+            }
+        } else if (timer_reachedValueInc((f32*)((u8*)arg0 + 0x58), 0.4f) != 0) {
+            func_80800898_chfactorymagnet(arg0, 6);
+        }
+        flag_setValueFalse(0xA06);
+        flag_setValueFalse(0x9DE);
+        break;
+    case 17:
+        func_80103110(arg0, 0);
+        if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x18)) != 0) {
+            *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(2.0f, 20.0f);
+            func_80108B04(arg0, 1);
+        }
+        break;
+    case 10:
+    default:
+        break;
+    }
+    if (*(f32*)((u8*)arg0 + 0x34) != *(f32*)((u8*)arg0 + 0x58) && *(s32*)((u8*)arg0 + 0x3C) != 0) {
+        func_80800FE8_chfactorymagnet(arg0);
+    }
+    func_80801B74_chfactorymagnet(arg0);
+    *(f32*)((u8*)arg0 + 0x34) = *(f32*)((u8*)arg0 + 0x58);
+}
+#endif
 
 void func_8080083C_chfactorymagnet(Actor* arg0)
 {
