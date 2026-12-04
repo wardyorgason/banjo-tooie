@@ -20,6 +20,11 @@ extern void *func_80800CA8_gcboundDll(s32 arg0, u8 *arg1, s32 arg2, s32 *arg3);
 extern void func_80800D40_gcboundDll(void *arg0);
 extern void func_80800EBC_gcboundDll(void *arg0, void *arg1);
 
+extern void ml_vec3s_to_vec3f(f32 *dst, s16 *src);
+extern void *func_800B3CDC(void **arg0, s16 *arg1);
+
+void func_808001A8_gcboundDll(void *arg0, s16 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8);
+
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -88,7 +93,24 @@ void gcboundDll_entrypoint_2(BoundDll *arg0)
     arg0->unkE0 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808001A8_gcboundDll.s")
+#else
+// NONMATCHING: register allocation and or-operand order only
+void func_808001A8_gcboundDll(void *arg0, s16 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8)
+{
+    u8 *e;
+
+    e = (u8 *)func_800B3CDC((void **)((u8 *)arg0 + 0xE0), arg1 + 0xC);
+    ml_vec3s_to_vec3f((f32 *)e, arg2);
+    *(s16 *)(e + 0xC) = arg3;
+    *(s16 *)(e + 0xE) = arg4 * 0.5f;
+    *(u16 *)(e + 0x14) = (arg5 << 5) | (*(u16 *)(e + 0x14) & 0x1F);
+    *(u8 *)(e + 0x15) = (arg6 & 1) | (*(u8 *)(e + 0x15) & 0xFFFE);
+    *(u8 *)(e + 0x15) = ((arg7 << 4) & 0x10) | (*(u8 *)(e + 0x15) & 0xEF);
+    *(u8 *)(e + 0x15) = ((arg8 << 1) & 0xE) | (*(u8 *)(e + 0x15) & 0xF1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800280_gcboundDll.s")
