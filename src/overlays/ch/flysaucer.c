@@ -7,6 +7,10 @@ void func_801042D8(s16 *);
 #include "su/splinet.h"
 #include "su/baddiedialog.h"
 #include "gc/goto.h"
+#include "gl/cutDll.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC3810.h"
+#include "core2/1EC8070.h"
 
 /* prototypes for the ds5 unit */
 void func_8010A800(Actor*, s32);
@@ -78,6 +82,9 @@ void func_8080105C_chflysaucer(Actor *, s32, s32);
 s32 func_80800FF0_chflysaucer(Actor *);
 void func_80800514_chflysaucer(Actor *);
 void func_80800F98_chflysaucer(Actor *);
+void func_808005FC_chflysaucer(Actor *);
+void func_80801130_chflysaucer(Actor *);
+u8 func_80800000_chflysaucer(Actor *);
 void func_800FE850();
 
 /* prototypes for the ds4 unit */
@@ -1010,7 +1017,79 @@ void func_808021C0_chflysaucer(Actor *arg0, void *arg1, s32 arg2)
     p[0x2D] = arg2;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802290_chflysaucer.s")
+#else
+// NONMATCHING: stack slot of dir (sp+0x28 vs sp+0x18); jump-table label
+void func_80802290_chflysaucer(Actor *arg0)
+{
+    u8 *mem;
+    AnimCtrl *a;
+    AnimCtrl *b;
+    f32 sp2C[2];
+    s32 dir;
+    f32 dx;
+    f32 dz;
+    f32 adx;
+    f32 adz;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem[0x24] == 2) {
+        a = func_80104200(*(s16 *)(mem + 2));
+        b = func_80104200(*(s16 *)mem);
+        dir = 0;
+        func_80016068(0, sp2C);
+        dx = sp2C[0] - ((f32 *)mem)[1];
+        dz = sp2C[1] - ((f32 *)mem)[2];
+        adx = (dx > 0.0f) ? dx : -dx;
+        adz = (dz > 0.0f) ? dz : -dz;
+        if (adz < adx) {
+            if (dx > 0.25f) {
+                dir = 4;
+            } else if (dx < -0.25f) {
+                dir = 3;
+            }
+        } else {
+            if (dz > 0.25f) {
+                dir = 2;
+            } else if (dz < -0.25f) {
+                dir = 1;
+            }
+        }
+        if (dir != mem[0x27]) {
+            switch (dir) {
+            case 3:
+                anctrl_setIndex(a, 0x484);
+                anctrl_setIndex(b, 0x489);
+                break;
+            case 4:
+                anctrl_setIndex(a, 0x485);
+                anctrl_setIndex(b, 0x48A);
+                break;
+            case 1:
+                anctrl_setIndex(a, 0x482);
+                anctrl_setIndex(b, 0x487);
+                break;
+            case 2:
+                anctrl_setIndex(a, 0x483);
+                anctrl_setIndex(b, 0x488);
+                break;
+            case 0:
+                break;
+            }
+            if (dir != 0) {
+                anctrl_setPlaybackType(a, 1);
+                anctrl_start(a);
+                anctrl_setPlaybackType(b, 1);
+                anctrl_start(b);
+            }
+            mem[0x27] = dir;
+        }
+        func_8008ADE4(a);
+        func_8008ADE4(b);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808024E0_chflysaucer.s")
 
@@ -1069,7 +1148,75 @@ void func_80802CF0_chflysaucer(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802ED8_chflysaucer.s")
+void func_80802ED8_chflysaucer(Actor *arg0)
+{
+    extern s32 func_800D395C();
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 map = map_getCurrent();
+
+    mem[0x2D] = 3;
+    if (func_800D211C(0x8D) < 0x226) {
+        func_800D2054(0, 0x8D, 0x226);
+    }
+    ml_vec3f_assign_value((f32 *)(mem + 0xC), 0.0f, 110.0f, 0.0f);
+    switch (func_80800000_chflysaucer(arg0)) {
+    case 0:
+        if (_glcutDll_entrypoint_20()) {
+            func_80801568_chflysaucer(arg0, 6);
+        } else if (func_800D395C() && map == 0x124) {
+            func_80801034_chflysaucer((f32 *)arg0);
+            func_808005FC_chflysaucer(arg0);
+            func_80801568_chflysaucer(arg0, 2);
+        } else if (map == 0xD6 && flag_getValue(0x94)) {
+            func_80801034_chflysaucer((f32 *)arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 6:
+        if (map == 0xD6) {
+            func_80801034_chflysaucer((f32 *)arg0);
+            func_80801130_chflysaucer(arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 2:
+        if (map == 0x13C) {
+            func_808017D0_chflysaucer(arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 3:
+        if (map == 0x124) {
+            func_808017D0_chflysaucer(arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 4:
+        if (map == 0x13B) {
+            func_808017D0_chflysaucer(arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 5:
+        if (map == 0x124) {
+            func_808017D0_chflysaucer(arg0);
+        } else {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 1:
+        if (map == 0x124) {
+            flag_setValue(0x6E9, rand_percentChance(0.001f) ? 1 : 0);
+            func_80801568_chflysaucer(arg0, 2);
+        }
+        break;
+    }
+}
 
 void func_80803150_chflysaucer(Actor *arg0)
 {
