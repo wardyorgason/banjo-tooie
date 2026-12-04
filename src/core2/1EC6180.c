@@ -64,9 +64,69 @@ void func_800EC898(unkStruct800EC898* arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->unk10 = (f32)(50.0f / ((f32)temp_v0_2));
 }
 
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 unk7;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+    u8 unkE;
+    u8 unkF;
+} unkStruct800ED144_arg2;
+
 void func_800EC9E0(s32 arg0, s32 arg1, s32 arg2) {
 }
+typedef struct {
+    u8 pad00[0x50];
+    f32 unk50;
+    f32 unk54;
+    f32 unk58;
+    f32 unk5C;
+    f32 unk60;
+    f32 unk64;
+    f32 unk68;
+    f32 unk6C;
+    f32 unk70;
+    f32 unk74;
+} unkStruct800EC9F0;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EC9F0.s")
+#else
+// NONMATCHING: load order of the scale field vs the stack delta, commutative mul operand order, last sb not in delay slot
+void func_800EC9F0(s32 arg0, unkStruct800ED144_arg2 *arg1, unkStruct800ED144_arg2 *arg2, s32 arg3, unkStruct800EC9F0 *arg4) {
+    unkStruct800ED144_arg2 *end;
+    f32 d[4];
+    f32 r;
+
+    end = (unkStruct800ED144_arg2 *)((arg3 * 0x10) + (u8 *)arg1);
+    r = arg4->unk70 / arg4->unk74;
+    d[0] = (arg4->unk60 - arg4->unk50) * r;
+    d[1] = (arg4->unk64 - arg4->unk54) * r;
+    d[2] = (arg4->unk68 - arg4->unk58) * r;
+    d[3] = (arg4->unk6C - arg4->unk5C) * r;
+
+    if (arg1 < end) {
+        do {
+            arg2->unkC = (u8)((f32)arg1->unkC * (arg4->unk50 + d[0]));
+            arg2->unkD = (u8)((f32)arg1->unkD * (arg4->unk54 + d[1]));
+            arg2->unkE = (u8)((f32)arg1->unkE * (arg4->unk58 + d[2]));
+            arg2->unkF = (u8)((f32)arg1->unkF * (arg4->unk5C + d[3]));
+            arg1 = (unkStruct800ED144_arg2 *)((u8 *)arg1 + 0x10);
+            arg2++;
+        } while (arg1 < end);
+    }
+}
+#endif
 
 void func_800ECD60(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ECD60 *arg4) {
     unkStruct800ECD60_var1 *end;
@@ -206,25 +266,6 @@ typedef struct {
     f32 unk98;
     f32 unk9C;
 } unkStruct800ED144;
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u8 unk4;
-    u8 unk5;
-    u8 unk6;
-    u8 unk7;
-    u8 unk8;
-    u8 unk9;
-    u8 unkA;
-    u8 unkB;
-    u8 unkC;
-    u8 unkD;
-    u8 unkE;
-    u8 unkF;
-} unkStruct800ED144_arg2;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED144.s")
