@@ -198,7 +198,6 @@ void func_80800FEC_changlerboss(Actor *arg0, void *arg1)
 #else
 // NONMATCHING: `addu t3,v1,a3` operand order and `a3` spill slot (44 vs 40)
 extern void _subaddiedialog_entrypoint_11(Unk80132ED0 *, s32, s32, f32 *, s32);
-extern void _subaddieaudioquick_entrypoint_2();
 extern void func_808012E0_changlerboss(Actor *, s32);
 extern void func_808027F8_changlerboss(Actor *);
 extern void func_808021E4_changlerboss(Actor *, s32, s32);
@@ -229,8 +228,8 @@ void func_80801070_changlerboss(Actor *arg0, s32 arg1)
             func_808015F4_changlerboss(arg0, state, 2);
             func_808012E0_changlerboss(arg0, 9);
             *(f32 *)(mem + 0x24 + state * 4) = 2.0f;
-            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802DAC_changlerboss, state);
-            _subaddieaudioquick_entrypoint_2(arg0, (f32 *)(mem + 0x3C + state * 12),
+            ((void (*)(Actor *, f32 *, s32 *, s32))_subaddieaudioquick_entrypoint_2)(arg0, arg0->position, &D_80802DAC_changlerboss, state);
+            ((void (*)(Actor *, f32 *, s32 *, s32))_subaddieaudioquick_entrypoint_2)(arg0, (f32 *)(mem + 0x3C + state * 12),
                 &D_80802F70_changlerboss, state);
             if (func_80801C50_changlerboss(arg0) == 5) {
                 func_80109FE8(arg0, 0);
