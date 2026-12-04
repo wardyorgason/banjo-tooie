@@ -25,6 +25,7 @@ extern SuDeflectState B_80801020_sudeflect;
 s32 func_800F6438(u32);
 s32 func_80800630_sudeflect(s32);
 s32 func_800F4E5C(s32, f32*, f32*, s32*, s32*);
+s32 func_800F4D18(s32, s32, s32);
 s32 character_getTransform(s32);
 s32 func_800F6720();
 s32 func_800F7700(u32, s32, f32*);
@@ -48,6 +49,8 @@ s32 func_80800940_sudeflect(f32*, f32, f32);
 s32 func_80800A98_sudeflect(f32*, f32, f32, f32);
 s32 func_80800E44_sudeflect(f32*, f32, f32, f32, f32*, f32);
 s32 func_80800ECC_sudeflect(void*, void*, f32*, f32);
+s32 func_80800BEC_sudeflect(void*, void*);
+s32 func_80800D14_sudeflect(void*, void*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_0.s")
