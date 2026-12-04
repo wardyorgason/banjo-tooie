@@ -1,4 +1,6 @@
 #include "ch/mole_training.h"
+void _sumole_entrypoint_19(Actor*, s32);
+void func_80800988_chmole_training(Actor*, u32, s32);
 
 void func_80800000_chmole_training(Actor* arg0)
 {
@@ -19,7 +21,28 @@ void func_80800034_chmole_training(Actor *arg0, GraphicsBuffers *arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800270_chmole_training.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_808003D4_chmole_training.s")
+void func_808003D4_chmole_training(Actor *arg0)
+{
+    switch ((u32)arg0->unk54)
+    {
+        case 6:
+            if (flag_getValue(0x53) == 0)
+            {
+                flag_setValue(0x53, 1);
+            }
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 7:
+            _sumole_entrypoint_19(arg0, 3);
+            arg0->unk70_10 = 3;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_808004D0_chmole_training.s")
 
@@ -52,9 +75,93 @@ void func_80800988_chmole_training(Actor *arg0, u32 arg1, s32 arg2)
     func_80101FDC(arg0, 5);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800A48_chmole_training.s")
+void func_80800A48_chmole_training(Actor *arg0)
+{
+    switch ((u32)arg0->unk54)
+    {
+        case 1:
+            func_80800988_chmole_training(arg0, 3, 3);
+            break;
+        case 2:
+            func_80800988_chmole_training(arg0, 3, 3);
+            break;
+        case 4:
+            func_80800988_chmole_training(arg0, 3, 3);
+            break;
+        case 0:
+            func_80800988_chmole_training(arg0, 2, 2);
+            break;
+        case 3:
+            func_80800988_chmole_training(arg0, 2, 2);
+            break;
+        case 7:
+            func_80800988_chmole_training(arg0, 2, 2);
+            break;
+        case 5:
+            func_80800988_chmole_training(arg0, 2, 2);
+            break;
+        case 6:
+            func_80101FDC(arg0, 4);
+            break;
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 26:
+            func_80101FDC(arg0, 4);
+            break;
+        case 8:
+        case 9:
+            break;
+    }
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800BA8_chmole_training.s")
+#else
+// NONMATCHING: register numbers and jump table rodata label differ
+void func_80800BA8_chmole_training(Actor *arg0)
+{
+    switch ((s32)arg0->unk54)
+    {
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 26:
+            arg0->unk70_10 = 4;
+            arg0->unk54 = (f32)(s32)arg0->rotation[1];
+            break;
+        default:
+            arg0->unk70_10 = 0xB;
+            break;
+    }
+}
+#endif
 
 void func_80800C28_chmole_training(Actor *arg0)
 {
