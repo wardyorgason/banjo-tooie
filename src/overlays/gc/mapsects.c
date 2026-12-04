@@ -88,6 +88,7 @@ s32 func_800D73CC(s32);
 void func_800D5B24(void);
 s32 func_800AD1AC(void *, void *, f32 *, s32, f32, s32, f32, s32, s32);
 s32 func_800AC848(void *, void *, f32 *, s32, f32, s32, s32, f32, s32, s32, s32);
+s32 func_800AB868(void *, void *, f32 *, s32, f32, s32, s32, s32, s32);
 s32 func_800D70F8(s32, s32);
 s32 func_800DB9B0(void);
 s32 func_800E488C(s32);
@@ -909,7 +910,45 @@ s32 gcmapsects_entrypoint_24(void *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_25.s")
+#else
+// NONMATCHING: register allocation (off/arg0 swapped $s1/$s2), result spill slot only
+s32 gcmapsects_entrypoint_25(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 off;
+    void *asset;
+    void *ret;
+
+    ret = NULL;
+    if (arg0[0x77] == 0) {
+        return NULL;
+    }
+    func_800BEB58(0);
+    off = (((arg1 << 2) - arg1) << 2) - arg1;
+    off *= 8;
+    asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+    if (asset != NULL) {
+        func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+        if ((arg5 & 0x1F00) != 0x1F00) {
+            ret = func_800AB868(func_800B2720(asset), (void *)func_800B2840(asset),
+                (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg2, arg3, arg4, arg5);
+        }
+        if (ret != NULL) {
+            func_800BEB58(asset);
+            return (s32)ret;
+        }
+    }
+    if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+        asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+        func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+        if (func_800B2720(asset) != NULL) {
+            ret = func_800AB868(func_800B2720(asset), (void *)func_800B2840(asset),
+                (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg2, arg3, arg4, arg5);
+        }
+    }
+    return (s32)ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_26.s")
