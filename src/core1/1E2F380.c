@@ -95,7 +95,8 @@ typedef struct {
     /* 0x08 */ u8 pad8[0x4];
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
-    /* 0x14 */ u8 pad14[0x8];
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ f32 unk18;
     /* 0x1C */ OSPfs unk1C;
 } MotorEntry;
 
@@ -114,6 +115,7 @@ typedef struct {
 
 extern MotorEntry D_8007B2D0[];
 extern u8 D_8007B4E0[];
+extern f32 D_80041730;
 extern OSMesgQueue* D_8007AF0C;
 void func_80016934(s32);
 u8 func_80016800(s32);
@@ -228,9 +230,32 @@ void func_80018634(void)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018704.s")
-
 void func_80018704(s32, f32, f32, f32, s32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018704.s")
+#else
+// NONMATCHING: same instructions; IDO hoists the e->unkC store into the branch delay slots and orders the loads/stores differently
+void func_80018704(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+    MotorEntry* e;
+    f32 zero;
+
+    e = &D_8007B2D0[arg0];
+    zero = 0.0f;
+    if (arg3 != zero) {
+        if (e->unk0 != 0) {
+            if (arg4 == 0 && e->unkC - e->unk10 > D_80041730
+                    && arg1 + arg2 < e->unk14 + e->unk18) {
+                return;
+            }
+            e->unkC = arg3;
+            e->unk14 = arg1;
+            e->unk10 = zero;
+            e->unk18 = arg2;
+        }
+    }
+}
+#endif
 
 void func_800187B4(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     func_80018704(arg0, arg1, arg2, arg3, 0);
