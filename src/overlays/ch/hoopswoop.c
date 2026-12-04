@@ -153,7 +153,54 @@ void func_80800094_chhoopswoop(Actor* arg0)
 }
 #endif
 
+void func_800D24E8(s32, s32, s32);
+void func_800F7ECC(s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_8080016C_chhoopswoop.s")
+#else
+// NONMATCHING: li a0,194 scheduled after lw a1 in the original; li a2,0 vs move a2,zero for the func_800F7ECC arg; jump table in .rodata
+void func_8080016C_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+    case 3:
+        func_800D24E8(0xC2, *(s32*)(mem + 4), 0);
+        for (i = 0; i < *(s32*)mem; i++) {
+            timer_reachedZero_dupe((f32*)(mem + 0x1C + i * 0xC));
+        }
+        if (func_800D9154((f32*)((u8*)arg0 + 0x58), rand_fBounded(0.5f, 1.0f))) {
+            func_80108B04(arg0, -1);
+        }
+        if (func_800CEAD0(arg0->unk6C_0)) {
+            *(s32*)(mem + 0xC) = func_808007A4_chhoopswoop(arg0, (s32*)(mem + 0x10));
+            func_800F7ECC(character_getActiveIndex(), 3, 0);
+            func_800F8300(character_getActiveIndex(), 2, NULL);
+            *(f32*)(mem + 0x9F8) = 3.0f;
+            func_80101FDC(arg0, 4);
+        }
+        break;
+    case 4:
+        if (!_susubgame_entrypoint_9()) {
+            if (!timer_reachedZero((f32*)(mem + 0x9F8))) {
+                return;
+            }
+        }
+        _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+        func_80101FDC(arg0, 5);
+        _subaddiedialog_entrypoint_11(arg0->unk0, *(s32*)(mem + 0xC), *(s32*)(mem + 0x10), NULL, 0x22);
+        break;
+    case 1:
+    case 2:
+    case 5:
+    case 6:
+        break;
+    }
+}
+#endif
 
 void func_80800910_chhoopswoop(Actor*, s32, s32);
 s32 _susubgame_entrypoint_3(Actor*, s32, s32, u32);
