@@ -1822,7 +1822,51 @@ s32 bsfirstp_entrypoint_17(s32 arg0)
     return D_8080B4F0_bsfirstp[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80804488_bsfirstp.s")
+#else
+// NONMATCHING: register choice for the first flag, spill slots, and 0.667f/0.333f land in .rodata not R_8080A464/A468
+void func_80804488_bsfirstp(PlayerState* self, s32 arg1, s32 arg2, f32* arg3) {
+    f32 step;
+    f32 val;
+    s32 b;
+    s32 a;
+    s32 idx;
+
+    a = bakey_held(self, arg1) ? 1 : 0;
+    b = bakey_held(self, arg2) ? 2 : 0;
+    idx = a + b;
+    switch (idx) {
+    case 0:
+        val = 0.0f;
+        break;
+    case 1:
+        val = -1.0f;
+        break;
+    case 2:
+        val = 1.0f;
+        break;
+    case 3:
+        val = 0.0f;
+        break;
+    }
+    if (val == -arg3[1]) {
+        step = 0.667f;
+    } else if (val == 0.0f) {
+        step = 0.5f;
+    } else {
+        step = 0.333f;
+    }
+    if (mlAbsF(val - arg3[0]) < step) {
+        arg3[0] = val;
+        arg3[1] = val;
+    } else if (arg3[0] < val) {
+        arg3[0] += step;
+    } else {
+        arg3[0] -= step;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808045FC_bsfirstp.s")
 
