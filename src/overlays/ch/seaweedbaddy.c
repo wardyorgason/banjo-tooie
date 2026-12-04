@@ -175,7 +175,47 @@ void func_80800498_chseaweedbaddy(Actor* arg0)
     func_80101EE4(arg0, rand_f());
 }
 
+void _subaddiefade_entrypoint_3(Actor*);
+void func_808007E4_chseaweedbaddy(Actor*, s32);
+void func_80800BCC_chseaweedbaddy(Actor*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800554_chseaweedbaddy.s")
+#else
+// NONMATCHING: arg2 kept in a2 instead of spilled/reloaded from 0x20(sp), switch/delay-slot scheduling, case 2 shared-return branch shape
+s32 func_80800554_chseaweedbaddy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3F:
+        func_808007E4_chseaweedbaddy(arg0, arg2);
+        return 1;
+    case 0x40:
+        _chexploder_entrypoint_3(arg0, (u8*)arg0 + 4, 4);
+        return 1;
+    case 0x90:
+        func_80800BCC_chseaweedbaddy(arg0);
+        return 1;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        return 1;
+    case 0x8F:
+        if (arg2 == 0) {
+            func_80800710_chseaweedbaddy(arg0, 1);
+        }
+        return 1;
+    case 0x2:
+        if (_subaddieDll_entrypoint_3(arg0) == 0) {
+            if (func_80107070(arg0, 1) != 0) {
+                return 1;
+            }
+            _subaddiefade_entrypoint_3(arg0);
+            return 1;
+        }
+        func_80800710_chseaweedbaddy(arg0, 6);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern f32 rand_f(void);
 extern void func_80101EE4(Actor*, f32);
@@ -290,7 +330,49 @@ s32 func_80800910_chseaweedbaddy(Actor* arg0)
     return _suchase_entrypoint_0() != (Unk80132ED0*)arg0->unk0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_808009BC_chseaweedbaddy.s")
+#else
+// NONMATCHING: loop end pointer strength-reduced (original recomputes &list[count] each pass), registers/frame size, 3500.0f in .rodata not R_80800E2C
+s32 _subaddiefind_entrypoint_5(s32, Actor **, s32, f32 *, f32, f32 (*)(f32 *, f32 *));
+void func_808009BC_chseaweedbaddy(Actor* arg0)
+{
+    Actor* list[8];
+    Actor** p;
+    Actor* best;
+    f32 tmp[3];
+    f32 fs1;
+    f32 fs2;
+    s32 count;
+
+    count = _subaddiefind_entrypoint_5(0x35D, list, 8, arg0->position, 3500.0f, ml_vec3f_distance_sq);
+    if (count > 0) {
+        p = list;
+        do {
+            if (mlAbsF((*p)->position[1] - arg0->position[1]) > 800.0f) {
+                count--;
+                *p = list[count];
+            } else {
+                p++;
+            }
+        } while (p < &list[count]);
+    }
+    if (count != 0) {
+        best = list[rand_iBounded(0, count)];
+        ml_vec3f_copy(tmp, arg0->position);
+        ml_vec3f_copy(arg0->position, best->position);
+        ml_vec3f_copy(best->position, tmp);
+        fs1 = best->rotation[1];
+        fs2 = arg0->rotation[1];
+        arg0->rotation[1] = fs1;
+        best->rotation[1] = fs2;
+        fs1 = arg0->unk74_7;
+        arg0->unk74_7 = best->unk74_7;
+        best->unk74_7 = fs1;
+        func_80103014(best);
+    }
+}
+#endif
 
 extern void _chexploder_entrypoint_10(Actor*, void*);
 extern void _chexploder_entrypoint_14(Actor*, s32);
