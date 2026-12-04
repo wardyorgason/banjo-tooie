@@ -419,7 +419,136 @@ void func_808009F4_chdoor(Actor* arg0)
     }
 }
 
+typedef struct {
+    u32 unk0;
+    u32 unk4;
+    u32 unk8_26 : 6;
+    u32 unk8_25 : 1;
+    u32 unk8_0 : 25;
+} ChDoorBits;
+
+extern void func_80101FDC(Actor*, u32);
+extern void func_80103110(Actor*, u32);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern s32 func_800E1610(s32, f32, f32, f32*);
+extern void func_800E148C(s32, f32, f32);
+extern void func_80018820(s32, f32, f32);
+extern void func_800FC660(s32);
+extern void func_8010A624(Actor*);
+extern void func_8010A63C(Actor*);
+extern void actor_mark_delete(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800B14_chdoor.s")
+#else
+// NONMATCHING: spill slots of a/b one word higher, a few temp registers; jump table rodata label
+void func_80800B14_chdoor(Actor* arg0, s32 arg1)
+{
+    ChDoorMem* mem;
+    s32 a;
+    s32 b;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = arg0->unk70_10;
+    a = (mem->unk0 & 4) ? 1 : 0;
+    b = (mem->unk0 & 8) ? 1 : 0;
+    if (((ChDoorBits*)mem)->unk8_25) {
+        switch (state) {
+        case 3:
+            func_80101FDC(arg0, 6);
+            func_80800FC0_chdoor(arg0, 1);
+            arg0->unk58 = (f32)mem->unkA * 0.00390625f;
+            break;
+        case 6:
+            func_80101FDC(arg0, 3);
+            if (*(s16*)((u8*)mem + 0xC) == 0) {
+                func_80800FC0_chdoor(arg0, 0);
+            }
+            arg0->unk58 = (f32)mem->unkA * 0.00390625f;
+            break;
+        default:
+            break;
+        }
+        ((ChDoorBits*)mem)->unk8_25 = 0;
+    } else {
+        func_80101FDC(arg0, arg1);
+        switch (arg1) {
+        case 1:
+            _subaddieaudioloop_entrypoint_2(arg0);
+            func_80103110(arg0, a | b);
+            func_80801330_chdoor(arg0, 0);
+            if (mem->unk0 & 0x100) {
+                func_800E148C(func_800E1610(2, 100.0f, 0.85f, arg0->position), 1000.0f, 4000.0f);
+                func_80018820(0, 1.0f, 0.4f);
+            }
+            break;
+        case 2:
+            func_80800FC0_chdoor(arg0, 0);
+            arg0->unk58 = (f32)*(s16*)((u8*)mem + 0xC) * 0.00390625f;
+            func_80103110(arg0, 1);
+            break;
+        case 3:
+            if (mem->unk0 & 0x40) {
+                func_800FC660(0x10);
+            }
+            if (*(s16*)((u8*)mem + 0xC) == 0) {
+                func_80800FC0_chdoor(arg0, 0);
+            }
+            arg0->unk58 = (f32)mem->unkA * 0.00390625f;
+            func_808005E4_chdoor(arg0, 1);
+            func_80103110(arg0, 1);
+            func_80801330_chdoor(arg0, 1);
+            break;
+        case 4:
+            _subaddieaudioloop_entrypoint_2(arg0);
+            func_80103110(arg0, a | b);
+            if (mem->unk0 & 0x800) {
+                func_8010A624(arg0);
+            }
+            if (mem->unk0 & 0x2000) {
+                *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+            }
+            if (mem->unk0 & 1) {
+                actor_mark_delete(arg0);
+            }
+            break;
+        case 5:
+            func_80800FC0_chdoor(arg0, 1);
+            arg0->unk58 = (f32)*(s16*)((u8*)mem + 0xE) * 0.00390625f;
+            func_80103110(arg0, 1);
+            break;
+        case 6:
+            if (mem->unk0 & 0x1000) {
+                func_800FC660(0x17);
+            }
+            if (*(s16*)((u8*)mem + 0xE) == 0) {
+                func_80800FC0_chdoor(arg0, 1);
+            }
+            if (mem->unk0 & 0x800) {
+                func_8010A63C(arg0);
+            }
+            if (mem->unk0 & 0x2000) {
+                *(u8*)((u8*)arg0 + 0x65) |= 1;
+            }
+            arg0->unk58 = (f32)mem->unkA * 0.00390625f;
+            func_808005E4_chdoor(arg0, 0);
+            func_80103110(arg0, 1);
+            break;
+        case 7:
+            func_80800FC0_chdoor(arg0, 0);
+            func_80103110(arg0, b);
+            break;
+        case 8:
+            func_80800FC0_chdoor(arg0, 1);
+            func_80103110(arg0, b);
+            break;
+        default:
+            break;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800FC0_chdoor.s")
@@ -453,14 +582,6 @@ void func_80800FC0_chdoor(Actor* arg0, s32 arg1)
     }
 }
 #endif
-
-typedef struct {
-    u32 unk0;
-    u32 unk4;
-    u32 unk8_26 : 6;
-    u32 unk8_25 : 1;
-    u32 unk8_0 : 25;
-} ChDoorBits;
 
 s32 chdoor_entrypoint_1(Actor* arg0, s32 arg1, s32 arg2)
 {
