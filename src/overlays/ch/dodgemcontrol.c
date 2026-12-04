@@ -34,6 +34,8 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern f32 func_800F1DF4(f32 *, f32 *);
+extern s32 rand_iBounded(s32, s32);
 extern void ml_vec3f_clear(f32 *);
 extern void func_80103140(Actor *, u32, u16);
 extern void func_800904F4(s32, Unk80132ED0 *);
@@ -1041,7 +1043,52 @@ f32 func_808046EC_chdodgemcontrol(Actor *arg0)
     return 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080476C_chdodgemcontrol.s")
+void func_8080476C_chdodgemcontrol(Actor *arg0)
+{
+    Actor *other;
+    u8 *omem;
+    Actor *a;
+    Actor *o;
+    s32 idx;
+    s32 cnt;
+    s32 j;
+    f32 sp48[3];
+
+    other = func_80106790(arg0->unk3C);
+    omem = (u8 *)actor_getAdditionalMem(other, 0);
+    if (((u32)*(u8 *)((u8 *)other + 0x79) >> 4) == 3) {
+        if (arg0->unk50 <= 0.0f) {
+            idx = rand_iBounded(0, omem[0xC5]);
+            if (*(omem + idx + 0xAC) == 1) {
+                ((DodgemActor34 *)arg0)->unk34 = (f32)idx;
+            }
+            arg0->unk50 = rand_fBounded(3.0f, 5.0f);
+        }
+        arg0->unk54 = func_800F1DF4(arg0->position, (f32 *)(omem + 0x34 + (s32)((DodgemActor34 *)arg0)->unk34 * 12));
+    } else {
+        a = func_8080000C_chdodgemcontrol(other, 0);
+        cnt = 0;
+        for (j = 1; j < omem[0xC2]; j++) {
+            if (j != arg0->unk6C_0) {
+                o = func_8080000C_chdodgemcontrol(other, j);
+                if (ml_vec3f_distance_sq(o->position, a->position) < 90000.0f) {
+                    cnt++;
+                }
+            }
+        }
+        if (cnt >= 2) {
+            if (arg0->unk50 <= 0.0f) {
+                sp48[1] = 0.0f;
+                sp48[0] = rand_fBounded(-600.0f, 600.0f);
+                sp48[2] = rand_fBounded(-600.0f, 600.0f);
+                arg0->unk54 = func_800F1DF4(arg0->position, sp48);
+                arg0->unk50 = rand_fBounded(0.5f, 1.5f);
+            }
+        } else {
+            arg0->unk54 = func_800F1DF4(arg0->position, a->position);
+        }
+    }
+}
 
 extern ActorData D_80804FAC_chdodgemcontrol;
 ActorData* chdodgemcontrol_entrypoint_2()
