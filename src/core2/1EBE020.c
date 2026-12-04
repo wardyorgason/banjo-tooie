@@ -160,11 +160,30 @@ typedef struct {
     u32 unkC;
     u32 unk10;
     u32 unk14;
-    u8 pad18[0x18];
+    void *unk18;
+    void *unk1C;
+    u32 unk20;
+    u32 unk24;
+    u32 unk28;
+    u32 unk2C;
     u32 unk30;
     u8 pad34[5];
     u8 unk39;
+    u8 pad3A[2];
+    s16 unk3C;
 } Struct800E4D28;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 unk2;
+    union {
+        u32 sub;
+        u16 val;
+    } unk4;
+} HuffEntry;
+
+extern u16 D_801232C0[];
 
 void func_8001311C(void *arg0, u32 arg1);
 
@@ -205,9 +224,242 @@ u32 func_800E4D28(Struct800E4D28 *arg0)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E4E54.s")
+#else
+// NONMATCHING: byte-copy loop keeps outpos/dist as indices where the original also
+// keeps running pointers (extra addiu/offsets); frame 0x68 vs 0x80, register numbers
+#define NEEDBITS_4E54(n)                        \
+    while (bits < (u32)(n)) {                   \
+        if (arg0->unk4 >= 0x1800) {             \
+            arg0->unk4 = 0;                     \
+            func_8001311C(arg0->unk0, arg0->unk30); \
+            arg0->unk30 += 0x1800;              \
+        }                                       \
+        hold |= arg0->unk0[arg0->unk4++] << bits; \
+        bits += 8;                              \
+    }
 
+s32 func_800E4E54(Struct800E4D28 *arg0)
+{
+    u8 *out;
+    u8 *lencode;
+    u8 *distcode;
+    u32 hold;
+    u32 bits;
+    u32 outpos;
+    u32 lenmask;
+    u32 distmask;
+    u32 sym;
+    u32 n;
+    u32 len;
+    u32 dist;
+    u32 op;
+    u32 end;
+    u32 count;
+    u8 *entry;
+
+    out = arg0->unk8;
+    lencode = arg0->unk18;
+    distcode = arg0->unk1C;
+    hold = arg0->unkC;
+    bits = arg0->unk10;
+    outpos = arg0->unk14;
+    lenmask = D_801232C0[arg0->unk20];
+    distmask = D_801232C0[arg0->unk24];
+    count = 0;
+    do {
+        NEEDBITS_4E54(arg0->unk20);
+        entry = lencode + (hold & lenmask) * 8;
+        sym = entry[0];
+        while (sym >= 0x11) {
+            n = entry[1];
+            sym -= 0x10;
+            bits -= n;
+            hold >>= n;
+            NEEDBITS_4E54(sym);
+            entry = (u8 *)*(u32 *)(entry + 4) + (D_801232C0[sym] & hold) * 8;
+            sym = entry[0];
+        }
+        n = entry[1];
+        hold >>= n;
+        bits -= n;
+        if (sym == 0x10) {
+            out[outpos++] = *(u16 *)(entry + 4);
+            continue;
+        }
+        if (sym == 0x0F) {
+            break;
+        }
+        NEEDBITS_4E54(sym);
+        len = (D_801232C0[sym] & hold) + *(u16 *)(entry + 4);
+        hold >>= sym;
+        bits -= sym;
+        NEEDBITS_4E54(arg0->unk24);
+        entry = distcode + (hold & distmask) * 8;
+        sym = entry[0];
+        while (sym >= 0x11) {
+            n = entry[1];
+            sym -= 0x10;
+            bits -= n;
+            hold >>= n;
+            NEEDBITS_4E54(sym);
+            entry = (u8 *)*(u32 *)(entry + 4) + (D_801232C0[sym] & hold) * 8;
+            sym = entry[0];
+        }
+        n = entry[1];
+        bits -= n;
+        hold >>= n;
+        NEEDBITS_4E54(sym);
+        dist = outpos - (*(u16 *)(entry + 4) + (D_801232C0[sym] & hold));
+        hold >>= sym;
+        bits -= sym;
+        op = len & 3;
+        if (op != 0) {
+            end = len - op;
+            do {
+                out[outpos++] = out[dist++];
+            } while (--len != end);
+            if (len == 0) {
+                goto copied;
+            }
+        }
+        do {
+            out[outpos++] = out[dist++];
+            out[outpos++] = out[dist++];
+            out[outpos++] = out[dist++];
+            out[outpos++] = out[dist++];
+            len -= 4;
+        } while (len != 0);
+    copied:
+        count++;
+        if (count > arg0->unk3C) {
+            arg0->unk14 = outpos;
+            arg0->unkC = hold;
+            arg0->unk10 = bits;
+            return 1;
+        }
+    } while (1);
+    arg0->unk14 = outpos;
+    arg0->unkC = hold;
+    arg0->unk10 = bits;
+    return 0;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E5390.s")
+#else
+// NONMATCHING: byte-copy loop keeps outpos/dist as indices where the original also
+// keeps running pointers; frame 0x68 vs 0x78, register numbers
+#define NEEDBITS_5390(n)                        \
+    while (bits < (u32)(n)) {                   \
+        if (arg0->unk4 >= 0x1800) {             \
+            arg0->unk4 = 0;                     \
+            func_8001311C(arg0->unk0, arg0->unk30); \
+            arg0->unk30 += 0x1800;              \
+        }                                       \
+        hold |= arg0->unk0[arg0->unk4++] << bits; \
+        bits += 8;                              \
+    }
+
+s32 func_800E5390(Struct800E4D28 *arg0)
+{
+    u8 *out;
+    u8 *lencode;
+    u8 *distcode;
+    u32 hold;
+    u32 bits;
+    u32 outpos;
+    u32 lenmask;
+    u32 distmask;
+    u32 sym;
+    u32 n;
+    u32 len;
+    u32 dist;
+    u32 op;
+    u32 end;
+    u8 *entry;
+
+    out = arg0->unk8;
+    lencode = arg0->unk18;
+    distcode = arg0->unk1C;
+    hold = arg0->unkC;
+    bits = arg0->unk10;
+    outpos = arg0->unk14;
+    lenmask = D_801232C0[arg0->unk20];
+    distmask = D_801232C0[arg0->unk24];
+    for (;;) {
+        NEEDBITS_5390(arg0->unk20);
+        entry = lencode + (hold & lenmask) * 8;
+        sym = entry[0];
+        while (sym >= 0x11) {
+            n = entry[1];
+            sym -= 0x10;
+            bits -= n;
+            hold >>= n;
+            NEEDBITS_5390(sym);
+            entry = (u8 *)*(u32 *)(entry + 4) + (D_801232C0[sym] & hold) * 8;
+            sym = entry[0];
+        }
+        n = entry[1];
+        hold >>= n;
+        bits -= n;
+        if (sym == 0x10) {
+            out[outpos++] = *(u16 *)(entry + 4);
+            continue;
+        }
+        if (sym == 0x0F) {
+            break;
+        }
+        NEEDBITS_5390(sym);
+        len = (D_801232C0[sym] & hold) + *(u16 *)(entry + 4);
+        hold >>= sym;
+        bits -= sym;
+        NEEDBITS_5390(arg0->unk24);
+        entry = distcode + (hold & distmask) * 8;
+        sym = entry[0];
+        while (sym >= 0x11) {
+            n = entry[1];
+            sym -= 0x10;
+            bits -= n;
+            hold >>= n;
+            NEEDBITS_5390(sym);
+            entry = (u8 *)*(u32 *)(entry + 4) + (D_801232C0[sym] & hold) * 8;
+            sym = entry[0];
+        }
+        n = entry[1];
+        bits -= n;
+        hold >>= n;
+        NEEDBITS_5390(sym);
+        dist = outpos - (*(u16 *)(entry + 4) + (D_801232C0[sym] & hold));
+        hold >>= sym;
+        bits -= sym;
+        op = len & 3;
+        if (op != 0) {
+            end = len - op;
+            do {
+                out[outpos++] = out[dist++];
+            } while (--len != end);
+            if (len == 0) {
+                goto copied;
+            }
+        }
+        do {
+            out[outpos++] = out[dist++];
+            out[outpos++] = out[dist++];
+            out[outpos++] = out[dist++];
+            out[outpos++] = out[dist++];
+            len -= 4;
+        } while (len != 0);
+    copied:;
+    }
+    arg0->unk14 = outpos;
+    arg0->unkC = hold;
+    arg0->unk10 = bits;
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E589C.s")
 
