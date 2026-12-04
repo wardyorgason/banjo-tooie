@@ -1655,7 +1655,121 @@ void func_80803B88_chquiz(f32 *arg0) {
     _chlightfader_entrypoint_1(handle, 2.0f, 1);
 }
 
+typedef struct {
+    u16 unk0;
+    u8 pad2[6];
+} ChQuiz528;
+
+typedef struct {
+    s32 v[4];
+} ChQuizBuf16;
+
+typedef struct {
+    s32 v[6];
+} ChQuizBuf24;
+
+extern ChQuiz528 D_80807528_chquiz[];
+extern ChQuizBuf16 D_80807570_chquiz;
+extern ChQuizBuf24 D_80807580_chquiz;
+extern ChQuizBuf24 D_80807598_chquiz;
+extern u32 D_808075B0_chquiz[];
+extern s32 D_808075C0_chquiz[];
+extern s32 D_808075EC_chquiz[];
+extern u32 D_80807624_chquiz[];
+extern u32 D_80807640_chquiz[];
+extern u32 D_8080765C_chquiz[];
+s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+s32 _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+s32 _subaddieskeleton_entrypoint_0(Actor *, s32, f32 *);
+s32 func_80101E4C(Actor *, f32 *);
+f32 func_80103EAC(Actor *);
+f32 rand_f(void);
+int rand_percentChance(f32);
+void func_80803B88_chquiz(f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80803BFC_chquiz.s")
+#else
+// NONMATCHING: sp3C vec and count slots 4 bytes higher than original (0x40/0x4C vs 0x3C/0x48), jump-table/rodata labels
+void func_80803BFC_chquiz(Actor *arg0) {
+    ChQuizBuf16 sp90;
+    ChQuizBuf24 sp78;
+    ChQuizBuf24 sp60;
+    f32 sp54[3];
+    f32 dist;
+    s32 count;
+    f32 sp3C[3];
+    s32 i;
+
+    if (arg0->unk64_16) {
+        switch (D_80807528_chquiz[arg0->unk70_10].unk0) {
+        case 0x4C4:
+            if (func_80101DDC(arg0)) {
+                func_80102424(arg0, 1);
+            }
+            break;
+        case 0x4C5:
+            sp90 = D_80807570_chquiz;
+            _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808075B0_chquiz, (u32 *)&sp90);
+            if (func_80101DDC(arg0)) {
+                func_80102424(arg0, 5);
+            }
+            break;
+        case 0x4C7:
+            sp78 = D_80807580_chquiz;
+            sp60 = D_80807598_chquiz;
+            dist = func_80101F24(arg0);
+            _subaddieskeleton_entrypoint_0(arg0, 0x44, sp54);
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80807640_chquiz, 0.33f);
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_8080765C_chquiz, 0.88f);
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80807624_chquiz, 0.09f);
+            if (func_80101E14(arg0, 0.09f)) {
+                func_800C3F48(0x7FFFFE87);
+            } else if (func_80101E14(arg0, 0.2f)) {
+                func_800C3F48(0x7FFFFE88);
+            } else if (func_80101E14(arg0, 0.33f)) {
+                func_800C3F48(0x7FFFFE89);
+            }
+            if (0.09f < dist) {
+                if (rand_percentChance(ml_mapNormal_f(dist, 0.5f, 1.0f))) {
+                    count = 0;
+                    if (dist < 0.33f) {
+                        count = rand_percentChance(0.75f);
+                    } else if (dist < 0.58f) {
+                        count = 2;
+                    } else if (dist < 0.88f) {
+                        count = 3;
+                    }
+                    for (i = 0; i < count; i++) {
+                        ml_vec3f_getVecFromYaw(sp3C, rand_f() * 360.0f, func_80103EAC(arg0) * 0.7f);
+                        ml_vec3f_add(sp3C, sp54);
+                        func_800BBCB8(sp3C, sp3C, 1.0f, 1, D_808075C0_chquiz);
+                    }
+                }
+            }
+            if ((0.575f < dist && dist < 0.62f) || (0.69f < dist && dist < 0.79f) || (0.82f < dist && dist < 0.86f) || (0.9f < dist && dist < 0.99f)) {
+                func_800BBCB8(sp54, sp54, 2.5f, 8, D_808075EC_chquiz);
+            }
+            if (func_80101E4C(arg0, (f32 *)&sp78)) {
+                func_80803B88_chquiz(sp54);
+            }
+            if (func_80101DDC(arg0)) {
+                if (func_800D395C()) {
+                    func_80804170_chquiz((ChQuiz34 *)arg0, 0x2C);
+                } else {
+                    func_80804170_chquiz((ChQuiz34 *)arg0, 0x21);
+                }
+                func_80102424(arg0, 1);
+            }
+            break;
+        case 0x4C2:
+        case 0x4C3:
+        case 0x4C6:
+            break;
+        }
+    }
+}
+#endif
 
 void func_808040D4_chquiz(ChQuiz34 *arg0) {
     func_80804170_chquiz(arg0, (arg0->unk34 == 0xF) ? 0x17 : 0x18);
