@@ -110,7 +110,33 @@ void func_808001F4_chlagoonbits(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/bits/func_8080023C_chlagoonbits.s")
+void func_808002CC_chlagoonbits(Actor *arg0);
+void func_80800360_chlagoonbits(Actor *arg0);
+void func_8080041C_chlagoonbits(Actor *arg0);
+void func_808004B0_chlagoonbits(Actor *arg0);
+void func_80800548_chlagoonbits(Actor *arg0);
+
+void func_8080023C_chlagoonbits(Actor *arg0)
+{
+    switch (arg0->unk6C_9) {
+    case 0x366:
+        func_808002CC_chlagoonbits(arg0);
+        break;
+    case 0x367:
+    case 0x368:
+        func_80800360_chlagoonbits(arg0);
+        break;
+    case 0x369:
+        func_8080041C_chlagoonbits(arg0);
+        break;
+    case 0x36C:
+        func_808004B0_chlagoonbits(arg0);
+        break;
+    case 0x36D:
+        func_80800548_chlagoonbits(arg0);
+        break;
+    }
+}
 
 void func_808002CC_chlagoonbits(Actor *arg0)
 {
