@@ -21,7 +21,7 @@ typedef struct {
     /* 0x60 */ u8 unk60;
     /* 0x61 */ u8 pad61[2];
     /* 0x63 */ u8 unk63;
-    /* 0x64 */ u8 pad64;
+    /* 0x64 */ u8 unk64;
     /* 0x65 */ u8 unk65;
 } NcPodUCam;
 
@@ -361,7 +361,54 @@ void func_8080145C_ncpoducam(NcPodUCam *arg0, s32 arg1, s32 arg2)
     }
 }
 
+s32 func_80800B74_ncpoducam(NcPodUCam *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/ncpoducam_entrypoint_7.s")
+#else
+// NONMATCHING: branch-likely (beql) vs plain bnez for the unk64 test; everything else identical
+s32 ncpoducam_entrypoint_7(s16 arg0, s32 arg1)
+{
+    NcPodUCam *p;
+    s32 ret;
+
+    p = ncpoducam_entrypoint_1(arg0);
+    ret = 3;
+    switch (p->unk5C) {
+        case 0:
+            break;
+        case 1:
+            func_808007D0_ncpoducam(p);
+            ret = func_80800854_ncpoducam(p, arg1);
+            if (ret == 4) {
+                return ret;
+            }
+            if (p->unk48 & 2) {
+                if (p->unk64 == 0) {
+                    p->unk64 = 1;
+                } else {
+                    func_80800944_ncpoducam(p);
+                }
+            }
+            func_80800A94_ncpoducam(p, arg1);
+            if (!(p->unk48 & 2)) {
+                func_80800944_ncpoducam(p);
+            }
+            ret = func_80800B74_ncpoducam(p, arg1);
+            break;
+        case 2:
+            ret = func_80800854_ncpoducam(p, arg1);
+            if (ret == 4) {
+                return ret;
+            }
+            func_80800A94_ncpoducam(p, arg1);
+            break;
+        case 3:
+            break;
+    }
+    return ret;
+}
+#endif
 
 s32 _susplinet_entrypoint_4(void *, s32);
 
