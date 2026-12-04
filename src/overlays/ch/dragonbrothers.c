@@ -98,6 +98,9 @@ void func_800EEBF0(f32*, f32*, f32);
 void func_801032B0(Actor*, s32, s32);
 f32 rand_fBounded(f32, f32);
 void actor_mark_delete(Actor*);
+s32 func_808003F8_chdragonbrothers(Actor*);
+void func_808036EC_chdragonbrothers(Actor*, s32);
+extern s32 D_8080543C_chdragonbrothers[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
@@ -643,7 +646,32 @@ void func_808036E4_chdragonbrothers(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808036EC_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808037B0_chdragonbrothers.s")
+#else
+// NONMATCHING: temp register numbers, addu operand order, actor pointer reloaded from its spill instead of held in a2
+void func_808037B0_chdragonbrothers(Actor* arg0, s32 arg1)
+{
+    Actor* a;
+    u8* p;
+    u32 nv;
+
+    a = func_80106790(arg0->unk3C);
+    p = actor_getAdditionalMem(a, 0);
+    if (*(u8*)(p + arg0->unk74_7 + 4) + *(s8*)(p + arg0->unk74_7 + 8) < 3) {
+        if (arg0->unk70_10 == 4 || arg0->unk70_10 == 5) {
+            if (func_808003F8_chdragonbrothers(a)) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_8080543C_chdragonbrothers);
+                nv = (*(u8*)((u8*)arg0 + 0x79) & ~0xF0) | ((arg1 - 0x26B) << 4);
+                *(u8*)((u8*)arg0 + 0x79) = nv;
+                *(u8*)(p + 0x5C) = (nv & 0xFF) >> 4;
+                func_808036EC_chdragonbrothers(arg0, 5);
+                *(s8*)(p + arg0->unk74_7 + 8) = *(s8*)(p + arg0->unk74_7 + 8) + 1;
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808038AC_chdragonbrothers.s")
 
