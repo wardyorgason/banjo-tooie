@@ -26,7 +26,7 @@ void func_80090C28(PlayerState *self, s32 arg1) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A480/func_80090C34.s")
 #else
-s32 func_80090C34(PlayerState *self) {
+void func_80090C34(PlayerState *self) {
     s32 sp54;
     s32 sp50;
     s32 sp4C;
