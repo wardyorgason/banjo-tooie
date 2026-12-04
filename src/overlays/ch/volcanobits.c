@@ -28,6 +28,47 @@ extern f32 func_800F12D4(f32, f32, f32, f32, f32);
 
 void* func_8080108C_chvolcanobits(s32* arg0);
 
+/* prototypes for this unit */
+extern void ml_vec3s_to_vec3f(f32*, s16*);
+extern s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+extern s32 func_800CBC3C(f32*);
+extern s32* _fxgenlist_entrypoint_2(void);
+extern s32 func_800BFA1C(f32*);
+extern void func_800CD08C(s32, f32*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern void _chexploder_entrypoint_3(void*, void*, u32);
+extern s32 _chlightfader_entrypoint_1(s32, f32, s32);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern void actor_mark_delete(Actor*);
+extern s32 flag_getValue(s32);
+extern void flag_setValueTrue(s32);
+extern s32 func_8001210C(s32);
+extern void func_800187B4(s32, f32, f32, f32);
+extern s32 func_800B5BE4(s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+extern u8 func_800C2FDC(u8);
+extern void func_800CF2D4(s32);
+extern void func_800E1378(s32);
+extern void func_800E13F0(s32, f32);
+extern void func_800E1410(s32, f32, f32);
+extern s32 func_800E1540(s32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern void func_80101FDC(Actor*, u32);
+extern void func_80102FDC(Actor*, f32);
+extern void func_80103110(Actor*, u32);
+extern Actor* func_80108528(s32, f32*, s32, Actor**);
+extern void func_80108B04(Actor*, u32);
+extern s32 func_8010B990(Actor*, s32);
+extern s32 map_getCurrent(void);
+extern f32 ml_normalizeAngle_f(f32);
+extern void ml_vec3f_assign_value(f32*, f32, f32, f32);
+extern void ml_vec3f_clear(f32*);
+extern s32 rand_percentChance(f32);
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero(f32*);
+
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
 {
@@ -48,7 +89,41 @@ ActorData* chvolcanobits_entrypoint_3()
 {
     return &D_8080122C_chvolcanobits;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800030_chvolcanobits.s")
+#else
+// NONMATCHING: frame 8 bytes small, props[] 12 bytes low, vec 4 high; 6.4f from .rodata not R_808010C0
+void func_80800030_chvolcanobits(Actor* arg0)
+{
+    void* p;
+    Prop* props[8];
+    f32 vec[3];
+    Prop** pp;
+    Prop** end;
+    s32 n;
+    s32 id;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    n = _gccubesearch_entrypoint_9(0x154, props, 8);
+    *(s32*)((u8*)p + 0x60) = 0;
+    if (n > 0) {
+        end = props + n;
+        pp = props;
+        do {
+            ml_vec3s_to_vec3f(vec, (s16*)*pp);
+            id = func_800CBC3C(vec);
+            if (id != -1) {
+                *(f32*)((u8*)p + *(s32*)((u8*)p + 0x60) * 0xC + 8) = vec[1];
+                *(f32*)((u8*)p + *(s32*)((u8*)p + 0x60) * 0xC + 4) = rand_fBounded(3.0f, 5.0f);
+                *(s32*)((u8*)p + *(s32*)((u8*)p + 0x60) * 0xC) = id;
+                *(s32*)((u8*)p + 0x60) += 1;
+            }
+            pp++;
+        } while (pp < end);
+    }
+    *(f32*)((u8*)p + 0x64) = 6.4f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800170_chvolcanobits.s")
 
