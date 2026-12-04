@@ -410,7 +410,33 @@ void func_808018F8_chchuffy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808019A4_chchuffy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801B8C_chchuffy.s")
+void func_80801B8C_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    mem[1] = 0;
+    *(f32*)(mem + 0x3C) = 0.0f;
+    *(f32*)(mem + 4) = 20000.0f;
+    mem[0] = 0;
+    *(f32*)(mem + 0x48) = 1.0f;
+    func_80800524_chchuffy(arg0);
+    if (map_getCurrent() == 0xD7) {
+        if (func_80800110_chchuffy(0) == -1) {
+            if (!flag_getValue(0x95)) {
+                func_808017D4_chchuffy(arg0, 1);
+            } else {
+                func_808017D4_chchuffy(arg0, 5);
+            }
+        } else {
+            func_808018F8_chchuffy(arg0);
+        }
+    } else {
+        func_808018F8_chchuffy(arg0);
+    }
+    if (!arg0->unk64_17) {
+        func_80108B04(arg0, 0);
+    }
+}
 
 void func_80801C78_chchuffy(Actor* arg0)
 {
