@@ -52,6 +52,10 @@ void func_8010A800(Actor*, s32);
 void func_800F4D74(s32, f32*, f32, f32, f32);
 f32 func_80103EF4(Actor*);
 f32 func_80013970(f32);
+void _sumumbofx_entrypoint_8(void*, void*);
+void _sumumbofx_entrypoint_9(void*, void*);
+void func_808016A4_chfactorymagnet(Actor*, void*);
+extern Vec3f D_8080291C_chfactorymagnet;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -92,7 +96,33 @@ void* func_80800E40_chfactorymagnet(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800EF0_chfactorymagnet.s")
+void func_80800EF0_chfactorymagnet(Actor* arg0, void* arg1)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp3C;
+    Vec3f sp30;
+    void* m;
+
+    sp3C = func_800F12D4(arg0->unk58, 0.25f, 1.0f, 0.0f, 1.0f);
+    sp30 = D_8080291C_chfactorymagnet;
+    m = actor_getAdditionalMem(arg0, 0);
+    func_80801A9C_chfactorymagnet(arg0, sp4C, sp40);
+    func_800EFE50(arg0->position, sp4C, sp40, sp3C);
+    if (m != NULL)
+    {
+        _sumumbofx_entrypoint_9(m, arg1);
+    }
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 4)
+    {
+        func_808016A4_chfactorymagnet(arg0, arg1);
+    }
+    func_80101870(arg0, arg1);
+    if (m != NULL)
+    {
+        _sumumbofx_entrypoint_8(m, arg1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800FE8_chfactorymagnet.s")
 
