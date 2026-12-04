@@ -42,7 +42,35 @@ void func_808008FC_chnutsnbolts(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_8080092C_chnutsnbolts.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nutsnbolts/func_80800A88_chnutsnbolts.s")
+extern s32 _subaddierouteDll_entrypoint_4(Actor*);
+extern s32 rand_percentChance(f32);
+extern s32 func_8010C9B0(f32*, u32);
+extern s32 func_8010C500(Actor*);
+
+s32 func_80800A88_chnutsnbolts(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_29) {
+        func_8080092C_chnutsnbolts(arg0, arg2);
+        return 1;
+    }
+    if (0.0f < arg0->unk58) {
+        return 0;
+    }
+    if (mem[0x16] != 0) {
+        func_8080092C_chnutsnbolts(arg0, arg2);
+        return 1;
+    }
+    if (arg1 != 0 || (_subaddierouteDll_entrypoint_4(arg0) != 0 && rand_percentChance(0.2f) != 0)) {
+        if (func_8010C9B0(arg0->position, 0x5DC) != 0 && func_8010C500(arg0) != 0) {
+            func_8080092C_chnutsnbolts(arg0, arg2);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 extern u32 D_80800CC0_chnutsnbolts[];
 extern u32 D_80800F2C_chnutsnbolts[];
