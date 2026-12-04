@@ -55,7 +55,19 @@ void func_80800064_chlakemonster(Actor* arg0)
     func_800FDC28(0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800090_chlakemonster.s")
+extern s32 D_808020E0_chlakemonster;
+
+void func_80800090_chlakemonster(Actor* arg0, f32* arg1, f32* arg2, s32 arg3)
+{
+    s32 s;
+
+    s = func_800B53A4(arg3);
+    func_800BA7C4((unkStruct800BA198*)s, arg0->scale * 0.02f, arg0->scale * 0.15f);
+    func_800BA7FC((unkStruct800BA198*)s, arg0->scale * 0.05f, arg0->scale * 0.1f);
+    func_800BA994((unkStruct800BA198*)s, -0x2D, (s16)(arg0->rotation[1] - 25.0f), 0x19, -0x19, (s16)(arg0->rotation[1] + 25.0f), 0x4B);
+    func_800BABB8(s, (f32*)((u8*)arg0 + 4), NULL, 1.0f, &D_808020E0_chlakemonster);
+    func_800BA1D0(s, arg1, arg2, arg3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808001C0_chlakemonster.s")
 
