@@ -1154,7 +1154,168 @@ void func_80802E80_chjiggygamenew(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802F3C_chjiggygamenew.s")
+#else
+// NONMATCHING: mem lives in saved register s1 instead of a stack slot (frame/registers differ), delay-slot scheduling of the -1 store, .rodata vs R_ float labels
+extern u16 *func_800169A8(void);
+extern f32 func_800D9004(void);
+extern f32 func_80015D60(s32, s32, s32);
+extern f32 mlAbsF(f32);
+extern void ml_vec3f_sum(f32 *, f32 *, f32 *);
+extern void func_800C3F14(s32, f32);
+extern void func_800C3E88(s32);
+extern void func_800FC660(s32);
+extern void func_800C9E20(f32, u32 *, u32, u32);
+extern void func_800FC63C(void);
+extern s32 func_80101DDC(Actor *);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, void *, f32);
+extern s32 D_80803E98_chjiggygamenew;
+extern s32 func_808007BC_chjiggygamenew(Unk80132ED0 *);
+extern s32 func_80800030_chjiggygamenew(Unk80132ED0 *, s32);
+extern s32 func_8080020C_chjiggygamenew(Unk80132ED0 *, s32);
+extern void func_80800158_chjiggygamenew(Unk80132ED0 *);
+extern void func_80800368_chjiggygamenew(Unk80132ED0 *);
+extern void func_80800424_chjiggygamenew(Unk80132ED0 *);
+
+void func_80802F3C_chjiggygamenew(Actor *arg0)
+{
+    u16 *p;
+    f32 dt;
+    u8 *mem;
+    f32 fx;
+    f32 fy;
+    f32 v;
+    s32 r;
+    s32 x;
+    s32 v3;
+    s32 st;
+
+    p = func_800169A8();
+    dt = func_800D9004();
+    mem = actor_getAdditionalMem(arg0, 0);
+    st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    if (st == 7 || st == 8) {
+        return;
+    }
+    if (func_808007BC_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C)) == 0) {
+        return;
+    }
+    st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    if (st != 6) {
+        fx = func_80015D60(((s8 *)p)[2], 7, 0x3B);
+        fy = func_80015D60(((s8 *)p)[3], 7, 0x3D);
+        if (fx == 0.0f || *(f32 *)(mem + 0x3C) * fx < 0.0f) {
+            *(f32 *)(mem + 0x30) = 1.0f;
+        } else {
+            *(f32 *)(mem + 0x30) = *(f32 *)(mem + 0x30) * (1.0f + mlAbsF(fx * 0.1f));
+        }
+        if (fy == 0.0f || *(f32 *)(mem + 0x40) * fy < 0.0f) {
+            *(f32 *)(mem + 0x34) = 1.0f;
+        } else {
+            *(f32 *)(mem + 0x34) = *(f32 *)(mem + 0x34) * (1.0f + mlAbsF(fy * 0.1f));
+        }
+        *(f32 *)(mem + 0x3C) = fx;
+        *(f32 *)(mem + 0x40) = fy;
+        *(f32 *)((u8 *)arg0 + 0x1C) = *(f32 *)((u8 *)arg0 + 0x1C) + fy * dt * 150.0f * *(f32 *)(mem + 0x34);
+        *(f32 *)((u8 *)arg0 + 0x20) = *(f32 *)((u8 *)arg0 + 0x20) + fx * dt * 150.0f * *(f32 *)(mem + 0x30);
+        v = *(f32 *)((u8 *)arg0 + 0x1C);
+        if (((v < 110.0f) ? v : 110.0f) < -100.0f) {
+            *(f32 *)((u8 *)arg0 + 0x1C) = -100.0f;
+        } else {
+            *(f32 *)((u8 *)arg0 + 0x1C) = (v < 110.0f) ? v : 110.0f;
+        }
+        v = *(f32 *)((u8 *)arg0 + 0x20);
+        if (((v < 154.0f) ? v : 154.0f) < -135.0f) {
+            *(f32 *)((u8 *)arg0 + 0x20) = -135.0f;
+        } else {
+            *(f32 *)((u8 *)arg0 + 0x20) = (v < 154.0f) ? v : 154.0f;
+        }
+        ml_vec3f_sum(arg0->position, (f32 *)mem, (f32 *)((u8 *)arg0 + 0x18));
+        st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    }
+    if (st >= 2 && st < 5 && _sujiggy_entrypoint_21() != 0) {
+        if ((*p & 2) && (*(u32 *)(mem + 0x38) & 2) == 0) {
+            func_800C3F14(0x487, 0.9f);
+            func_80102424(arg0, 3);
+            func_80800368_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+        }
+        if ((*p & 1) && (*(u32 *)(mem + 0x38) & 1) == 0) {
+            func_800C3F14(0x487, 1.0f);
+            func_80102424(arg0, 4);
+            func_80800424_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+        }
+    }
+    *(s32 *)(mem + 0x2C) = func_8080000C_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 1:
+        v3 = *(s32 *)(mem + 0x2C);
+        if (v3 > 0 && v3 < 0x29) {
+            if ((*p & 0x8000) && (*(u32 *)(mem + 0x38) & 0x8000) == 0) {
+                r = func_80800030_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), v3 - 1);
+                if (r != 0) {
+                    *(s32 *)(mem + 0x28) = *(s32 *)(mem + 0x2C) - 1;
+                    if (r == 1) {
+                        func_800FC660(0x2F);
+                    } else {
+                        func_800C3E88(0x47F);
+                    }
+                    func_80102424(arg0, 2);
+                    func_80800030_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), *(s32 *)(mem + 0x2C) - 1);
+                }
+            }
+        }
+        break;
+    case 2:
+        if ((*p & 0x4000) && (*(u32 *)(mem + 0x38) & 0x4000) == 0) {
+            func_80102424(arg0, 5);
+            func_80800158_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C));
+            func_800FC660(0x30);
+            *(s32 *)(mem + 0x28) = -1;
+            break;
+        }
+        v3 = *(s32 *)(mem + 0x2C);
+        if (v3 >= 0x15 && v3 < 0x29) {
+            if ((*p & 0x8000) && (*(u32 *)(mem + 0x38) & 0x8000) == 0) {
+                r = func_8080020C_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), v3 - 0x15);
+                if (r == 1) {
+                    x = 0xE;
+                    *(s32 *)(mem + 0x28) = -1;
+                    func_80102424(arg0, 6);
+                } else if (r == 0) {
+                    x = 0xF;
+                    *(s32 *)(mem + 0x28) = -1;
+                    func_80102424(arg0, 1);
+                } else {
+                    x = 0xF;
+                }
+                func_800C9E20(0.25f, (u32 *)func_800FC63C, x, 0x6590);
+            }
+        }
+        break;
+    case 3:
+    case 4:
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 2);
+        }
+        break;
+    case 5:
+        func_80102424(arg0, 1);
+        break;
+    case 6:
+        _subaddieaudioquick_entrypoint_3(arg0, 0, &D_80803E98_chjiggygamenew, 0.5f);
+        if (func_80101DDC(arg0) != 0) {
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 7:
+    case 8:
+    default:
+        break;
+    }
+    *(u32 *)(mem + 0x38) = *p;
+}
+#endif
 
 void func_80803564_chjiggygamenew(s32 arg0) 
 {
