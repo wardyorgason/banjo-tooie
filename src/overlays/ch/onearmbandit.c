@@ -73,7 +73,129 @@ void func_80800040_chonearmbandit(Actor* arg0) {
     _subaddierouteDll_entrypoint_1(arg0);
 }
 
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} OnearmbanditActor;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_8080007C_chonearmbandit.s")
+#else
+// NONMATCHING: frame 56 vs 48 (pos spill slot sp+0x24 vs sp+0x20), jump table label, int 0 arg as move vs li
+extern u32 D_808011F0_chonearmbandit;
+extern u32 D_8080134C_chonearmbandit;
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 _subaddiejoy_entrypoint_6(Actor*, s32);
+extern s32 func_8010C9B0(f32*, u32);
+extern s32 func_8010D278(void);
+extern s32 func_80102CF4(Actor*, f32);
+extern s32 func_80101E14(Actor*, f32);
+extern s32 func_80101DDC(Actor*);
+extern void func_80108B04(Actor*, s32);
+extern void func_80800680_chonearmbandit(Actor*, s32);
+extern void func_80800A14_chonearmbandit(Actor*, f32);
+extern s32 func_808008E0_chonearmbandit(Actor*, s32);
+
+void func_8080007C_chonearmbandit(Actor* arg0) {
+    if (((OnearmbanditActor*)arg0)->unk78_2) {
+        return;
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (arg0->unk64_29) {
+            func_80800680_chonearmbandit(arg0, 2);
+        } else if (func_8010C9B0(arg0->position, 0x5DC)) {
+            func_80800680_chonearmbandit(arg0, 4);
+        }
+        break;
+    case 2:
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808011F0_chonearmbandit, 0.75f)) {
+            _subaddiejoy_entrypoint_10(arg0, 0.8f, 0.2f);
+        }
+        func_808008E0_chonearmbandit(arg0, 0);
+        if (_subaddiejoy_entrypoint_6(arg0, 1)) {
+            func_80800680_chonearmbandit(arg0, 3);
+        } else if (_subaddiejoy_entrypoint_6(arg0, 0)) {
+            func_80800680_chonearmbandit(arg0, 5);
+        }
+        if (!arg0->unk64_29) {
+            func_80800680_chonearmbandit(arg0, 3);
+        }
+        break;
+    case 3:
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808011F0_chonearmbandit, 0.75f)) {
+            _subaddiejoy_entrypoint_10(arg0, 0.8f, 0.2f);
+        }
+        func_80800A14_chonearmbandit(arg0, 0.7f);
+        func_808008E0_chonearmbandit(arg0, 0);
+        if (func_80101E14(arg0, 0.999f)) {
+            if (arg0->unk64_29) {
+                if (!_subaddiejoy_entrypoint_6(arg0, 1)) {
+                    func_80800680_chonearmbandit(arg0, 2);
+                }
+            } else if (!func_8010C9B0(arg0->position, 0x320)) {
+                func_80800680_chonearmbandit(arg0, 4);
+            }
+        }
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808011F0_chonearmbandit, 0.75f);
+        if (func_80101E14(arg0, 0.999f)) {
+            if (arg0->unk64_29) {
+                func_80800680_chonearmbandit(arg0, 2);
+            } else if (!func_8010C9B0(arg0->position, 0x5DC)) {
+                func_80800680_chonearmbandit(arg0, 1);
+            } else if (func_8010C9B0(arg0->position, 0x320)) {
+                func_80800680_chonearmbandit(arg0, func_8010D278() == 0x10 ? 6 : 2);
+            }
+        } else {
+            func_80800740_chonearmbandit(arg0, 0.0f);
+            if (func_8010C9B0(arg0->position, 0x5DC)) {
+                if (func_80102CF4(arg0, 8.0f)) {
+                    func_80800680_chonearmbandit(arg0, 5);
+                }
+            } else {
+                func_80800680_chonearmbandit(arg0, 1);
+            }
+        }
+        break;
+    case 5:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_8080134C_chonearmbandit, 0.1f);
+        if (func_80101E14(arg0, 0.25f)) {
+            func_80108B04(arg0, 0);
+        }
+        if (func_80101DDC(arg0)) {
+            arg0->unk58 -= time_getDelta();
+            if (arg0->unk58 < 0.0f) {
+                if (arg0->unk64_29) {
+                    func_80800680_chonearmbandit(arg0, 2);
+                } else {
+                    func_80800680_chonearmbandit(arg0, func_8010C9B0(arg0->position, 0x320) ? (func_8010D278() == 0x10 ? 6 : 2) : 4);
+                }
+            }
+        }
+        break;
+    case 7:
+        if (func_80101DDC(arg0)) {
+            func_80800680_chonearmbandit(arg0, 1);
+        }
+        break;
+    case 6:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_808011F0_chonearmbandit, 0.75f);
+        if (func_80101E14(arg0, 0.999f)) {
+            if (arg0->unk64_29) {
+                func_80800680_chonearmbandit(arg0, 2);
+            } else if (!func_8010C9B0(arg0->position, 0x320)) {
+                func_80800680_chonearmbandit(arg0, 4);
+            }
+        }
+        func_808008E0_chonearmbandit(arg0, 0x43340000);
+        break;
+    }
+}
+#endif
 
 void func_808006F8_chonearmbandit(Actor*, s32);
 void func_80800AB8_chonearmbandit(Actor*);
@@ -143,13 +265,6 @@ void func_80800680_chonearmbandit(Actor* arg0, s32 arg1) {
         }
     }
 }
-
-typedef struct {
-    u8 pad0[0x78];
-    u32 pad78 : 29;
-    u32 unk78_2 : 1;
-    u32 pad78_0 : 2;
-} OnearmbanditActor;
 
 void func_808006F8_chonearmbandit(Actor* arg0, s32 arg1) {
     if (!((OnearmbanditActor*)arg0)->unk78_2 && arg0->unk70_10 != 7) {

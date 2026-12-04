@@ -48,7 +48,7 @@ s32 _sumultiscore_entrypoint_2(void *, s32 *, s32 *, s32, s32);
 void func_80801734_chstoneballcontrol(Actor *, s32);
 u32 func_800FDC28(u32);
 void func_800FC6B0(u32);
-void func_800D2054(s32, s32, s32);
+s32 func_800D2054(s32, s32, s32);
 void flag_setValueTrue(GameFlag);
 void func_80804304_chstoneballcontrol(Actor *);
 void func_80804D40_chstoneballcontrol(Actor *);
@@ -249,9 +249,201 @@ void func_80800210_chstoneballcontrol(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800360_chstoneballcontrol.s")
+#else
+// NONMATCHING: delay-slot filling / scheduling of arg loads in the arg1 compare chain, register numbers, jump table label
+s32 _capod_entrypoint_17(f32);
+void _capod_entrypoint_13(Unk80132ED0 *, s32, s32, s32);
+s32 func_800DA9E4(s32, s32);
+s32 func_800D211C(s32);
+void _gcfrontend_entrypoint_10(void);
+void _gcfrontend_entrypoint_11(void);
+void _subaddiemulti_entrypoint_4(s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void func_80800210_chstoneballcontrol(Actor *, s32);
+u32 _gcgoto_entrypoint_1(u32, u32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080079C_chstoneballcontrol.s")
+s32 func_80800360_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    f32 sp28;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xB:
+        *(u8 *)((u8 *)arg0 + 0x79) = (*(u8 *)((u8 *)arg0 + 0x79) & 0xFF0F) | 0x20;
+        return 3;
+    case 0xE:
+        switch (mem[0x39]) {
+        case 0:
+            sp28 = 0.5f;
+            break;
+        case 1:
+            sp28 = 0.5f;
+            break;
+        case 2:
+            sp28 = 0.5f;
+            break;
+        }
+        if (_capod_entrypoint_17(sp28)) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, mem[0x39] + 0xF3E, 6, func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(arg0, mem[0x39] + 1))->position, 0);
+            *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+        }
+        return 3;
+    case 0x2E:
+        switch (((s16 *)&arg2)[0]) {
+        case 0xF4D:
+        case 0xF4E:
+            if (func_800D2054(0, mem[0x39] + 0x8E, *(s32 *)(mem + 0x20)) == 1) {
+                func_80800000_chstoneballcontrol((ChStoneBallControlDialog *)arg0, 0xF57, 0);
+                return 1;
+            }
+        case 0xF57:
+        case 0xF21:
+        case 0xF22:
+            func_80800000_chstoneballcontrol((ChStoneBallControlDialog *)arg0, 0xCEB, 0x40);
+            return 1;
+        case 0xF51:
+        case 0xF52:
+            _gcfrontend_entrypoint_10();
+            return 1;
+        case 0xCEB:
+            if (func_800D395C()) {
+                if (((s16 *)&arg2)[1] == 1) {
+                    _gcfrontend_entrypoint_11();
+                } else {
+                    _gcfrontend_entrypoint_10();
+                }
+            } else if (((s16 *)&arg2)[1] == 1) {
+                _gcgoto_entrypoint_1(map_getCurrent(), 1);
+            } else {
+                _gcgoto_entrypoint_1(0xBB, 4);
+            }
+            return 1;
+        case 0xF1C:
+            func_800FDC28(0xD);
+            func_800CE8D8(0, (f32)func_80800130_chstoneballcontrol(mem[0x39]), (s32)(f32)func_80800130_chstoneballcontrol(mem[0x39]));
+            func_800CE88C(0, 1);
+            func_80801734_chstoneballcontrol(arg0, 0);
+            *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x10;
+            break;
+        case 0xF3E:
+        case 0xF3F:
+        case 0xF40:
+            *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFEF;
+            break;
+        case 0xF41:
+        case 0xF42:
+        case 0xF43:
+        case 0xF44:
+        case 0xF45:
+        case 0xF46:
+        case 0xF47:
+        case 0xF48:
+        case 0xF49:
+        case 0xF4A:
+        case 0xF4B:
+        case 0xF4C:
+        case 0xF4F:
+        case 0xF50:
+        case 0xF53:
+        case 0xF54:
+        case 0xF55:
+        case 0xF56:
+            break;
+        }
+        break;
+    case 0x30:
+        switch (((s16 *)&arg2)[0]) {
+        case 0xF51:
+            return mem[0x3B];
+        case 0xF57:
+            return func_800D211C(mem[0x39] + 0x8E);
+        default:
+            return 1;
+        }
+    case 0x3D:
+        func_80800210_chstoneballcontrol(arg0, arg2);
+        return 1;
+    case 0x49:
+        switch (mem[0x39]) {
+        case 0:
+        case 1:
+        case 2:
+            if (func_800D395C() == 0 && func_800DA9E4(mem[0x39] + 0x41C, 1) == 0) {
+                _capod_entrypoint_13(arg0->unk0, 0, 1, 0x2020);
+                *(u8 *)((u8 *)arg0 + 0x79) = (*(u8 *)((u8 *)arg0 + 0x79) & 0xFF0F) | 0x10;
+            } else {
+                func_800A54F8(0);
+            }
+            return 1;
+        case 4:
+            _subaddiemulti_entrypoint_4(0);
+            return 1;
+        case 3:
+            break;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+void func_8080145C_chstoneballcontrol(Actor *);
+void func_80800908_chstoneballcontrol(Actor *);
+void _sukickball_entrypoint_19(Actor *, s32, s32);
+s32 func_800CEB54(s32, f32);
+s32 func_800CEAD0(s32);
+u32 _gcgoto_entrypoint_1(u32, u32);
+
+void func_8080079C_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    f32 dt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    ((f32 *)mem)[0] -= dt;
+    ((f32 *)mem)[1] -= dt;
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80800144_chstoneballcontrol(arg0);
+        break;
+    case 3:
+        _sukickball_entrypoint_17(arg0);
+        break;
+    case 6:
+        _sukickball_entrypoint_19(arg0, 1, mem[0x3A]);
+        break;
+    case 4:
+        _sukickball_entrypoint_19(arg0, 0, mem[0x3A]);
+        func_8080145C_chstoneballcontrol(arg0);
+        if (func_800CEB54(0, 6.0f)) {
+            func_800FDC28(0xE);
+        } else if (func_800CEAD0(0)) {
+            func_80800908_chstoneballcontrol(arg0);
+        }
+        break;
+    case 7:
+        func_8080145C_chstoneballcontrol(arg0);
+        break;
+    case 8:
+        _sukickball_entrypoint_19(arg0, 1, mem[0x3A]);
+        if (0.0f < arg0->unk58) {
+            arg0->unk58 -= time_getDelta();
+        } else {
+            _gcgoto_entrypoint_1(0xBB, 4);
+        }
+        break;
+    case 2:
+    case 5:
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800908_chstoneballcontrol.s")
@@ -455,7 +647,90 @@ void func_80800F24_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800F9C_chstoneballcontrol.s")
+#else
+// NONMATCHING: flag_setValue arg load scheduling (li a0/a1 swapped around the jal), jump table label
+extern s32 D_8080509C_chstoneballcontrol[];
+s32 _sukickball_entrypoint_3(void);
+s32 activePlayer_includedInTransformMask(s32);
+s32 collectable_isSpawned(s32, s32);
+void func_800F4CEC(s32, u32);
+void _sukickball_entrypoint_18(Actor *);
+Actor *func_801084B0(s32, Actor **);
+void func_80800F24_chstoneballcontrol(Actor *, s32, s32);
+void func_8080128C_chstoneballcontrol(Actor *);
+void func_80801330_chstoneballcontrol(Actor *, s32);
+void actor_mark_delete(Actor *);
+
+void func_80800F9C_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+    Actor *obj;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[0x39] = _sukickball_entrypoint_3();
+    mem[0x3C] = 0;
+    if (flag_getValue(0x667) != 0 || activePlayer_includedInTransformMask(0x80) == 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (map_getCurrent() != 0xBB) {
+        flag_setValue(0x65A, 1);
+    }
+    mem[0x3A] = D_8080509C_chstoneballcontrol[mem[0x39]];
+    switch (mem[0x39]) {
+    case 0:
+        mem[0x39] = 0;
+        func_80800F24_chstoneballcontrol(arg0, flag_getValue(0x5E), mem[0x39]);
+        break;
+    case 1:
+        func_80800F24_chstoneballcontrol(arg0, flag_getValue(0x5F), mem[0x39]);
+        break;
+    case 2:
+        func_80800F24_chstoneballcontrol(arg0, collectable_isSpawned(3, 1), mem[0x39]);
+        break;
+    case 4:
+        for (i = 0; i != 8; i++) {
+            if (func_800F6438(i)) {
+                func_800F4CEC(i, 0);
+            }
+        }
+        mem[0x3A] = _gcstatusDll_entrypoint_11();
+        break;
+    case 3:
+        break;
+    }
+    func_8080128C_chstoneballcontrol(arg0);
+    if (mem[0x39] == 4) {
+        mem[0xA] = 1;
+    } else {
+        mem[0xA] = 2;
+    }
+    mem[0xB] = 1;
+    mem[0xC] = 1;
+    mem[0xD] = 1;
+    for (i = 0; i < mem[0x3A]; i++) {
+        switch (mem[0xA + i]) {
+        case 1:
+            obj = func_801084B0(0x1B6, &arg0);
+            *(Unk80132ED0 **)(mem + 0x10 + i * 4) = obj->unk0;
+            obj->unk3C = arg0->unk0;
+            break;
+        case 2:
+            break;
+        }
+        func_80801330_chstoneballcontrol(arg0, i);
+    }
+    if (map_getCurrent() == 0xBB) {
+        func_8080145C_chstoneballcontrol(arg0);
+        *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0x1C;
+    }
+    _sukickball_entrypoint_18(arg0);
+    mem[0x3C] = 1;
+}
+#endif
 
 void func_8080120C_chstoneballcontrol(Actor *arg0)
 {
@@ -793,7 +1068,165 @@ void func_80801B44_chstoneballcontrol(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801BE0_chstoneballcontrol.s")
+#else
+// NONMATCHING: stack layout / frame (136 vs 144), 25.0f threshold constant reloaded instead of kept in f2, mul operand order, extra reload of angle before ml_sinf, jump table label
+extern s32 D_80805120_chstoneballcontrol[];
+f32 func_800EFBFC(f32 *, f32 *);
+s32 timer_reachedZero(f32 *);
+f32 ml_cosf(f32);
+f32 ml_sinf(f32);
+void func_8008FB58(f32 *, s32, f32);
+void func_80803148_chstoneballcontrol(Actor *);
+void func_80802C30_chstoneballcontrol(Actor *);
+void func_808023AC_chstoneballcontrol(Actor *);
+void func_80802418_chstoneballcontrol(Actor *);
+void func_80802614_chstoneballcontrol(f32 *);
+
+#define SB24 (*(f32 *)((u8 *)arg0 + 0x24))
+
+void func_80801BE0_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    Actor *a;
+    Actor *b;
+    f32 *pos;
+    f32 vA[3];
+    f32 vB[3];
+    f32 vC[3];
+    f32 f2;
+    f32 c;
+    f32 s;
+    f32 ang;
+    f32 vel;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_80106790((Unk80132ED0 *)arg0->unk3C);
+    if (activePlayer_includedInTransformMask(0x80) == 0) {
+        func_8008FB58(arg0->position, 0, 25.0f);
+    }
+    switch (arg0->unk70_10) {
+    case 5:
+        if (map_getCurrent() != 0xBB) {
+            if (arg0->position[1] < 25.0f) {
+                arg0->position[1] += 5.0f;
+            }
+            if ((f32)arg0->alpha < 240.0f) {
+                arg0->alpha = (f32)arg0->alpha + 15.0f;
+            } else if (25.0f <= arg0->position[1]) {
+                arg0->alpha = 0xFF;
+                *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 4;
+            }
+        } else {
+            if (arg0->position[1] < -325.0f) {
+                arg0->position[1] += 5.0f;
+            }
+            if ((f32)arg0->alpha < 240.0f) {
+                arg0->alpha = (f32)arg0->alpha + 15.0f;
+            } else if (-325.0f <= arg0->position[1]) {
+                arg0->alpha = 0xFF;
+                *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 4;
+            }
+        }
+        break;
+    case 1:
+        func_80803148_chstoneballcontrol(arg0);
+        func_80802C30_chstoneballcontrol(arg0);
+        func_808023AC_chstoneballcontrol(arg0);
+        break;
+    case 2:
+        pos = arg0->position;
+        ml_vec3f_copy(vA, pos);
+        func_80802C30_chstoneballcontrol(arg0);
+        if (_sukickball_entrypoint_6(a, mem[0x20]) != 0) {
+            character_getCoords(mem[0x20], vB);
+            ang = func_800F5F24(mem[0x20]);
+            arg0->unk54 = ang;
+            arg0->position[1] = 0.0f;
+            func_800EFCD8(pos, ang, 60.0f);
+            ml_vec3f_add(pos, vB);
+            func_800F5D70(mem[0x20], vC);
+            arg0->unk50 = vC[2] * vC[2] + vC[0] * vC[0];
+            ml_vec3f_copy((f32 *)arg0->actorData, vB);
+        } else {
+            b = func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(a, mem[0x20]));
+            arg0->position[1] = 0.0f;
+            func_800EFCD8(pos, b->rotation[1], 60.0f);
+            ml_vec3f_add(pos, b->position);
+            arg0->unk54 = b->rotation[1];
+            vel = *(f32 *)((u8 *)b + 0x24);
+            arg0->unk50 = vel * vel;
+            ml_vec3f_copy((f32 *)arg0->actorData, b->position);
+        }
+        if (25.0f < func_800EFBFC(vA, pos)) {
+            if (rand_f() < 0.1f) {
+                func_800B4470(vA, NULL, D_80805120_chstoneballcontrol, 1, 0.75f, 0.0f, 0x4B, 0x96, 0);
+            }
+        }
+        timer_reachedZero((f32 *)mem);
+        func_80803148_chstoneballcontrol(arg0);
+        if (_sukickball_entrypoint_7(a, mem[0x20]) != 0) {
+            b = func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(a, mem[0x20]));
+            if (b->unk64_20 == 1) {
+                func_80803538_chstoneballcontrol(arg0);
+                b->unk58 = 0.0f;
+                *(u8 *)((u8 *)b + 0x65) &= 0xFFEF;
+            }
+        }
+        func_808023AC_chstoneballcontrol(arg0);
+        break;
+    case 3:
+        pos = arg0->position;
+        func_80802C30_chstoneballcontrol(arg0);
+        ml_translateAngleDist(pos, arg0->rotation[1], time_getDelta() * SB24);
+        SB24 -= 6.0f;
+        if (arg0->unk0->unk24_22 == 0x253) {
+            if (SB24 < 600.0f) {
+                ((f32 *)mem)[5] += ((f32 *)mem)[6];
+                ((f32 *)mem)[6] += 0.5f;
+            }
+        }
+        if (SB24 <= 0.0f) {
+            func_80801944_chstoneballcontrol(arg0, 1);
+            func_808024F8_chstoneballcontrol(arg0);
+        }
+        func_80803148_chstoneballcontrol(arg0);
+        if (rand_f() < 0.15f) {
+            if (120.0f < SB24) {
+                func_800B4470(pos, NULL, D_80805120_chstoneballcontrol, 1, 0.75f, 0.0f, 0x32, 0x64, 0);
+            }
+        }
+        func_808023AC_chstoneballcontrol(arg0);
+        break;
+    case 4:
+        func_80802C30_chstoneballcontrol(arg0);
+        func_80802418_chstoneballcontrol(arg0);
+        break;
+    case 6:
+        SB24 -= 15.0f;
+        func_80802418_chstoneballcontrol(arg0);
+        break;
+    }
+    if (30.0f < SB24) {
+        c = ml_cosf(arg0->rotation[1]);
+        s = ml_sinf(arg0->rotation[1]);
+        f2 = SB24;
+        arg0->rotation[0] += c * f2 * 2.0f / 30.0f;
+        arg0->rotation[2] -= s * f2 * 2.0f / 30.0f;
+    }
+    if (arg0->unk0->unk24_22 == 0x253) {
+        if (arg0->unk70_10 != 4 && arg0->unk70_10 != 6 && arg0->unk7C_12) {
+            if (rand_f() < 0.1f) {
+                func_80802614_chstoneballcontrol((f32 *)(mem + 8));
+            }
+        }
+    }
+    if (0.0f < ((f32 *)mem)[7]) {
+        ((f32 *)mem)[7] -= time_getDelta();
+    }
+}
+#endif
 
 void func_808023AC_chstoneballcontrol(Actor *arg0)
 {
@@ -915,7 +1348,85 @@ s32 func_808026A0_chstoneballcontrol(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080282C_chstoneballcontrol.s")
+#else
+// NONMATCHING: float-const load / store scheduling around the lui+lwc1 pair, rodata vs R_ label
+void func_80802FBC_chstoneballcontrol(Actor *, s32);
+
+void func_8080282C_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    if (map_getCurrent() != 0xBB) {
+        switch (arg1) {
+        case 0:
+            if (-183.0f < arg0->position[2] && arg0->position[2] < 183.0f) {
+                if (arg0->unk70_10 != 4 && 720.0f < arg0->position[0]) {
+                    func_80802FBC_chstoneballcontrol(arg0, 0);
+                }
+                if (801.0f < arg0->position[0]) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[0] = 846.0f;
+                }
+            } else {
+                arg0->position[0] = 720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        case 1:
+            if (arg0->position[0] < 183.0f && -183.0f < arg0->position[0]) {
+                if (arg0->unk70_10 != 4 && 720.0f < arg0->position[2]) {
+                    func_80802FBC_chstoneballcontrol(arg0, 1);
+                }
+                if (801.0f < arg0->position[2]) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[2] = 846.0f;
+                }
+            } else {
+                arg0->position[2] = 720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        case 2:
+            if (arg0->position[2] < 183.0f && -183.0f < arg0->position[2]) {
+                if (arg0->unk70_10 != 4 && arg0->position[0] < -720.0f) {
+                    func_80802FBC_chstoneballcontrol(arg0, 2);
+                }
+                if (arg0->position[0] < -801.0f) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[0] = -846.0f;
+                }
+            } else {
+                arg0->position[0] = -720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        case 3:
+            if (-183.0f < arg0->position[0] && arg0->position[0] < 183.0f) {
+                if (arg0->unk70_10 != 4 && arg0->position[2] < -720.0f) {
+                    func_80802FBC_chstoneballcontrol(arg0, 3);
+                }
+                if (arg0->position[2] < -801.0f) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[2] = -846.0f;
+                }
+            } else {
+                arg0->position[2] = -720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        }
+    } else {
+        if (-1145.0f < arg0->position[0] || arg0->position[0] < -3255.0f || -745.0f < arg0->position[2] || arg0->position[2] < -1255.0f) {
+            *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+            func_80801944_chstoneballcontrol(arg0, 6);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802C30_chstoneballcontrol.s")
@@ -1067,7 +1578,113 @@ void chstoneballcontrol_entrypoint_1(Actor *arg0, s32 arg1, u32 arg2, s32 arg3)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803148_chstoneballcontrol.s")
+#else
+// NONMATCHING: saved-reg assignment (const 2 in s7 vs a2), stack slot offsets, rodata vs R_ label, 1.5f/andi scheduling
+typedef struct {
+    f32 v[4];
+} ChStoneBallF4;
+extern ChStoneBallF4 D_808052B0_chstoneballcontrol;
+extern ChStoneBallV3 D_808052C0_chstoneballcontrol;
+s32 character_isStable(s32);
+s32 character_getTransform(s32);
+void func_800F4950(s32, Unk80132ED0 *, void *);
+void _sukickball_entrypoint_10(Actor *, s32, s32);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+void _chstoneballcontrol_entrypoint_1(void);
+
+void func_80803148_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    u8 *m2;
+    Actor *s4;
+    f32 *s2;
+    f32 f22;
+    f32 f0;
+    s32 i;
+    s32 best;
+    ChStoneBallF4 dist;
+    ChStoneBallV3 vec;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dist = D_808052B0_chstoneballcontrol;
+    s4 = func_80106790((Unk80132ED0 *)arg0->unk3C);
+    m2 = actor_getAdditionalMem(s4, 0);
+    if (s4->unk70_10 != 4 && s4->unk70_10 != 7) {
+        return;
+    }
+    if (*(f32 *)mem != 0.0f && arg0->unk70_10 != 1) {
+        return;
+    }
+    best = 0x7F;
+    f22 = 10000000.0f;
+    for (i = 0; i < m2[0x3A]; i++) {
+        if (!(arg0->unk70_10 == 2 && i == mem[0x20])) {
+            if (_sukickball_entrypoint_12(s4, i) == 0) {
+                vec = D_808052C0_chstoneballcontrol;
+                if (_sukickball_entrypoint_6(s4, i) != 0) {
+                    if (character_isStable(i) != 0) {
+                        if (character_getTransform(i) == 8) {
+                            s2 = arg0->position;
+                            character_getCoords(i, vec.v);
+                            if (position_isWithinRangeOf(s2, 65.0f, vec.v) != 0) {
+                                dist.v[i] = ml_vec3f_distance_sq(s2, vec.v);
+                            }
+                        }
+                    }
+                } else {
+                    s2 = arg0->position;
+                    ml_vec3f_copy(vec.v, func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(s4, i))->position);
+                    if (position_isWithinRangeOf(s2, 65.0f, vec.v) != 0) {
+                        dist.v[i] = ml_vec3f_distance_sq(s2, vec.v);
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < m2[0x3A]; i++) {
+        if (!(arg0->unk70_10 == 2 && i == mem[0x20])) {
+            f0 = dist.v[i];
+            if (f0 < f22) {
+                f22 = f0;
+                best = i;
+            }
+        }
+    }
+    if (best == 0x7F) {
+        return;
+    }
+    if (mem[0x20] != 0x7F) {
+        if (_sukickball_entrypoint_7(s4, mem[0x20]) != 0) {
+            _sukickball_entrypoint_11(s4, mem[0x20]);
+        } else {
+            func_800F4F98(mem[0x20], (s32)arg0->unk0);
+            _sukickball_entrypoint_11(s4, mem[0x20]);
+        }
+    }
+    mem[0x20] = best;
+    *(f32 *)mem = 1.5f;
+    if (_sukickball_entrypoint_6(s4, best & 0xFF) != 0) {
+        func_800F4950(mem[0x20], arg0->unk0, _chstoneballcontrol_entrypoint_1);
+    } else {
+        *(u8 *)((u8 *)func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(s4, mem[0x20])) + 0x65) &= 0xFFEF;
+    }
+    switch (arg0->unk0->unk24_22) {
+    case 0x267:
+        _sukickball_entrypoint_10(s4, mem[0x20], 1);
+        break;
+    case 0x253:
+        _sukickball_entrypoint_10(s4, mem[0x20], 3);
+        break;
+    case 0x254:
+        _sukickball_entrypoint_10(s4, mem[0x20], 2);
+        break;
+    }
+    func_80801944_chstoneballcontrol(arg0, 2);
+    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803538_chstoneballcontrol.s")
