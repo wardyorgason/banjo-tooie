@@ -128,7 +128,107 @@ void func_808009C0_chcrusherboulder(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800A1C_chcrusherboulder.s")
+s32 _chmumbopad_entrypoint_0(s32);
+void _sumumbofx_entrypoint_0(Actor*, s32, s32, s16);
+void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_3(void*, f32);
+void _sumumbofx_entrypoint_4(void*);
+void _sumumbofx_entrypoint_12(void*, f32*, void*, void*);
+void _sumumbofx_entrypoint_15(void*, f32);
+void _sumumbofx_entrypoint_16(void*, f32);
+void _sumumbofx_entrypoint_24(void*, f32);
+void _sumumbofx_entrypoint_25(void*, s32, s32*);
+void func_8010A800(Actor*, s32);
+void func_80101FDC(Actor*, u32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+s32 func_800E1610(s32, f32, f32, f32*);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void func_80800210_chcrusherboulder(Actor*);
+s8 _subaddieaudioloop_entrypoint_3(u8);
+extern s32 D_808013B4_chcrusherboulder[];
+extern s32 D_808013C0_chcrusherboulder[];
+extern s32 D_808013C8_chcrusherboulder[];
+extern s32 D_80801360_chcrusherboulder[];
+extern s32 D_80801374_chcrusherboulder[];
+extern f32 D_808013D4_chcrusherboulder[];
+
+void func_80800A1C_chcrusherboulder(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    f32 sp40[3];
+    u8 v;
+    void* mem2;
+    f32 sp2C[3];
+
+    mem =actor_getAdditionalMem(arg0, 1);
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+    case 2:
+        arg0->position[1] = 750.0f;
+        _sumumbofx_entrypoint_0(arg0, 1, 0x19, (s16)_chmumbopad_entrypoint_0(1));
+        mem = actor_getAdditionalMem(arg0, 1);
+        _sumumbofx_entrypoint_2(mem);
+        _sumumbofx_entrypoint_4(mem);
+        _sumumbofx_entrypoint_15(mem, 0.1f);
+        _sumumbofx_entrypoint_25(mem, 0x80, D_808013B4_chcrusherboulder);
+        func_8010A800(arg0, 2);
+        _sumumbofx_entrypoint_3(mem, 250.0f);
+        sp40[0] = arg0->position[0];
+        sp40[1] = arg0->position[1] + 300.0f;
+        sp40[2] = arg0->position[2];
+        _sumumbofx_entrypoint_12(mem, sp40, D_808013C0_chcrusherboulder, D_808013C8_chcrusherboulder);
+        break;
+    case 4:
+    case 5:
+        _sumumbofx_entrypoint_16(mem, 0.5f);
+        break;
+    case 3:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801360_chcrusherboulder);
+        func_800E1610(0, 10.0f, 0.8f, arg0->position);
+        break;
+    case 6:
+        arg0->position[1] = 15.0f;
+        break;
+    case 7:
+        flag_setValueTrue(0x4FF);
+        flag_setValueTrue(0);
+        *(u8*)((u8*)arg0 + 0x74) = *(u8*)((u8*)arg0 + 0x74) & 0xFFBF;
+        break;
+    case 12:
+        _subaddieaudioloop_entrypoint_2(arg0);
+        v = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x24));
+        *(f32*)((u8*)arg0 + 0x24) = *(f32*)&v;
+        break;
+    case 8:
+        _sumumbofx_entrypoint_0(arg0, 1, 0x2D, (s16)_chmumbopad_entrypoint_0(1));
+        mem2 = actor_getAdditionalMem(arg0, 1);
+        _sumumbofx_entrypoint_2(mem2);
+        _sumumbofx_entrypoint_24(mem2, 0.65f);
+        _sumumbofx_entrypoint_15(mem2, 3.0f);
+        _sumumbofx_entrypoint_25(mem2, 0x80, D_808013B4_chcrusherboulder);
+        func_8010A800(arg0, 2);
+        sp2C[0] = arg0->position[0];
+        sp2C[1] = arg0->position[1] + 300.0f;
+        sp2C[2] = arg0->position[2];
+        _sumumbofx_entrypoint_12(mem2, sp2C, D_808013C0_chcrusherboulder, D_808013C8_chcrusherboulder);
+        func_80800210_chcrusherboulder(arg0);
+        _capod_entrypoint_13(arg0->unk0, NULL, 6, 0x4810);
+        arg0->unk58 = 22.5f;
+        break;
+    case 11:
+        _capod_entrypoint_13(arg0->unk0, NULL, 8, 0x2830);
+        *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFFE;
+        arg0->unk58 = 3.0f;
+        func_808010EC_chcrusherboulder();
+        event_sendToActorsOfType(0x180, 0xA, 0);
+        _subaddieaudioquick_entrypoint_2(arg0, D_808013D4_chcrusherboulder, D_80801374_chcrusherboulder);
+        break;
+    case 9:
+    case 10:
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80800D3C_chcrusherboulder.s")
