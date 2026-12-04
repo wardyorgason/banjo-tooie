@@ -13,6 +13,14 @@ typedef struct {
 
 u8 *func_800BF704(void);
 void *heap_alloc(s32 size);
+
+void ml_vec3f_copy(f32 *, f32 *);
+void ml_vec3f_subtract(f32 *, f32 *);
+void ml_vec3f_add(f32 *, f32 *);
+void ml_vec3f_sum(f32 *, f32 *, f32 *);
+void ml_vec3f_apply_scale(f32 *, f32);
+f32 ml_vec3f_distance(f32 *, f32 *);
+extern f32 D_808029B0_gcmapsects[];
 void func_808003F4_gcmapsects(void *, s32);
 void func_8080035C_gcmapsects(void *, s32);
 
@@ -101,7 +109,53 @@ typedef struct {
     u32 unk4C;
 } MapsectsSectWord;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
+#else
+// NONMATCHING: register numbers and instruction order only (same operations, 2 extra addu)
+void gcmapsects_entrypoint_0(s16 arg0, s16 arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 arg5) {
+    u8 *base;
+    s32 off;
+
+    base = func_800BF704();
+    off = (((base[0x77] << 2) - base[0x77]) << 2) - base[0x77];
+    off *= 8;
+    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0xC), arg2);
+    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0x18), arg3);
+    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0x24), arg4);
+    ml_vec3f_subtract((f32 *)(((Mapsects *)base)->unk68 + off + 0xC), D_808029B0_gcmapsects);
+    ml_vec3f_add((f32 *)(((Mapsects *)base)->unk68 + off + 0x18), D_808029B0_gcmapsects);
+    ml_vec3f_sum((f32 *)(((Mapsects *)base)->unk68 + off + 0x24),
+        (f32 *)(((Mapsects *)base)->unk68 + off + 0xC),
+        (f32 *)(((Mapsects *)base)->unk68 + off + 0x18));
+    ml_vec3f_apply_scale((f32 *)(((Mapsects *)base)->unk68 + off + 0x24), 0.5f);
+    *(f32 *)(((Mapsects *)base)->unk68 + off + 0x30) =
+        ml_vec3f_distance((f32 *)(((Mapsects *)base)->unk68 + off + 0x24),
+            (f32 *)(((Mapsects *)base)->unk68 + off + 0xC));
+    *(u16 *)(((Mapsects *)base)->unk68 + off + 0x40) = arg0;
+    *(u16 *)(((Mapsects *)base)->unk68 + off + 0x42) = arg1;
+    ((Mapsects *)base)->unk68[off + 0x38] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x39] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x3A] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x3B] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x3C] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x3D] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x3E] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x3F] = 0xFF;
+    ((Mapsects *)base)->unk68[off + 0x4C] &= 0xFF7F;
+    ((Mapsects *)base)->unk68[off + 0x4C] &= 0xFFBF;
+    ((Mapsects *)base)->unk68[off + 0x4C] &= 0xFFDF;
+    ((Mapsects *)base)->unk68[off + 0x4C] &= 0xFFEF;
+    ((Mapsects *)base)->unk68[off + 0x4C] |= 0x8;
+    ((Mapsects *)base)->unk68[off + 0x4C] |= 0x1;
+    *(u8 **)(((Mapsects *)base)->unk68 + off + 0x44) = NULL;
+    *(u8 **)(((Mapsects *)base)->unk68 + off + 0x48) = NULL;
+    *(f32 *)(((Mapsects *)base)->unk68 + off + 0x34) = arg5;
+    *(s32 *)(((Mapsects *)base)->unk68 + off + 0x50) = 0;
+    *(s32 *)(((Mapsects *)base)->unk68 + off + 0x54) = 0;
+    base[0x77] = base[0x77] + 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800250_gcmapsects.s")
