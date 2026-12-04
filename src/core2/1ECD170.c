@@ -222,7 +222,45 @@ s32 func_800F4354(s32 arg0) {
     return D_801235D0[arg0].unk0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F43A8.s")
+#else
+// NONMATCHING: same frame and instructions, different s-register assignment (s0/s1/s3 in place of
+// s2/s1/s0) and the second loop walks the pointer (sw 0(s2) + addiu s2,s2,4) where the original indexes
+// (sll s0,2 + addu + sw 0(t9)); the `% 4` pad is a branch in the original and a subu/addu here
+PlayerState *func_800F43A8(s32 arg0) {
+    s32 size;
+    PlayerState *p;
+    s32 i;
+    s32 r;
+
+    size = 0x19C;
+    p = heap_alloc(0x19C);
+    for (i = 0; (u32)i < 0x56u; i++) {
+        r = func_800F4354(i);
+        size += r;
+        if (r % 4 != 0) {
+            size += 4 - r % 4;
+        }
+        p = heap_realloc(p, size);
+    }
+    bzero(p, size);
+    size = 0x19C;
+    for (i = 0; i != 0x56; i++) {
+        ((s32 *)p)[i] = (s32)p + size;
+        r = func_800F4354(i);
+        size += r;
+        if (r % 4 != 0) {
+            size += 4 - r % 4;
+        }
+    }
+    p->unk180 = 0;
+    p->unk184 = arg0;
+    func_80098C48(p);
+    func_800F44DC(p, 1);
+    return p;
+}
+#endif
 
 void func_800F44DC(PlayerState *self, s32 arg1) {
     self->unk17C = arg1;
