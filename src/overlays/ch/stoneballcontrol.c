@@ -34,6 +34,13 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+typedef struct {
+    f32 v[3];
+} ChStoneBallV3;
+extern ChStoneBallV3 D_808050B0_chstoneballcontrol;
+f32 func_80102D78();
+void func_800EFCD8(f32[3], f32, f32);
+void ml_vec3f_sum(f32[3], f32[3], f32[3]);
 f32 ml_map_f(f32, f32, f32, f32, f32);
 f32 func_800F5F24(u32);
 void _sukickball_entrypoint_16(s32, f32 *);
@@ -219,7 +226,42 @@ void func_80800B4C_chstoneballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800BCC_chstoneballcontrol.s")
+#else
+// NONMATCHING: add.s operand order and spill slot sp+0x24 vs 0x28
+void func_80800BCC_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    ChStoneBallV3 vec;
+    f32 t;
+    f32 x;
+
+    vec = D_808050B0_chstoneballcontrol;
+    if (arg1 == 0) {
+        x = rand_fBounded(110.0f, 250.0f) + *(f32 *)((u8 *)arg0 + 0x48);
+    } else {
+        t = func_80102D78(arg0);
+        x = rand_fBounded(110.0f, 250.0f) + t;
+    }
+    func_800EFCD8(vec.v, x, 500.0f);
+    ml_vec3f_sum((f32 *)((u8 *)arg0 + 0x18), (f32 *)((u8 *)arg0 + 4), vec.v);
+    *(f32 *)((u8 *)arg0 + 0x24) = func_8080009C_chstoneballcontrol(arg0);
+    if (*(f32 *)((u8 *)arg0 + 0x18) > 720.0f) {
+        *(f32 *)((u8 *)arg0 + 0x18) = 720.0f;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0x20) > 720.0f) {
+        *(f32 *)((u8 *)arg0 + 0x20) = 720.0f;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0x18) < -720.0f) {
+        *(f32 *)((u8 *)arg0 + 0x18) = -720.0f;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0x20) < -720.0f) {
+        *(f32 *)((u8 *)arg0 + 0x20) = -720.0f;
+    }
+    *(f32 *)((u8 *)arg0 + 0x34) = rand_fBounded(0.25f, 1.0f);
+    func_80800B4C_chstoneballcontrol(arg0, 7);
+}
+#endif
 
 void func_80800D20_chstoneballcontrol(Actor *arg0)
 {
