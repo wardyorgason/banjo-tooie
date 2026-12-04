@@ -442,7 +442,109 @@ void func_80800C78_chfishshootgame(Actor *arg0, void *arg1, f32 arg2)
 }
 #endif
 
+void func_80800C78_chfishshootgame(Actor *, void *, f32);
+void func_808009C0_chfishshootgame(Actor *);
+void func_80800A28_chfishshootgame(Actor *);
+void func_8010C788(f32 *, f32, s32, f32);
+f32 func_800CEA60(s32);
+extern u32 D_808019C8_chfishshootgame[];
+extern u32 D_808019B8_chfishshootgame[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800D48_chfishshootgame.s")
+#else
+// NONMATCHING: frame 8 bytes smaller (locals sit 8 lower); li a2,0 vs move a2,zero; .rodata labels
+void func_80800D48_chfishshootgame(Actor *arg0)
+{
+    FishMem8080000C_chfishshootgame *mem;
+    f32 delta;
+    f32 sp44[3];
+    f32 sp38[3];
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    delta = time_getDelta();
+    func_80800A28_chfishshootgame(arg0);
+    func_80800A90_chfishshootgame(arg0, sp44);
+    sp44[1] -= 60.0f;
+    ml_vec3f_assign_value(sp38, sp44[0] - 1.0f, sp44[1], sp44[2] - 17.0f);
+    func_8010C788(sp38, 340.0f, 0, 160.0f);
+    sp44[1] += 340.0f;
+    func_8008FB10(sp44, 2500.0f, 0.0f, 10.0f);
+    switch (arg0->unk70_10) {
+    case 1:
+        func_808009C0_chfishshootgame(arg0);
+        break;
+    case 4:
+        if (func_800CEAD0(0)) {
+            func_808003B0_chfishshootgame(arg0, (void *)12);
+        } else {
+            arg0->unk58 -= delta;
+            if (arg0->unk58 < 0.0f) {
+                do {
+                    r = rand_iBounded(0, mem->unk34);
+                } while (r == mem->unk32);
+                mem->unk32 = r;
+                func_80108B04(arg0, 0);
+                arg0->unk58 = (1.0f - func_800CEA60(0) / 60.0f) * -1.5f + 4.0f;
+            }
+        }
+        break;
+    case 5:
+        if (func_80101E14(arg0, 0.999f)) {
+            func_800FC6B0(0x17);
+            func_800FCAE0(0x53, 0, 0xFA0);
+            func_800FCA90(0x53);
+            func_808003B0_chfishshootgame(arg0, (void *)6);
+        }
+        break;
+    case 6:
+    case 11:
+        func_80800C78_chfishshootgame(arg0, (void *)7, 1.0f);
+        break;
+    case 9:
+        func_80800C78_chfishshootgame(arg0, (void *)13, 1.0f);
+    case 8:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_808019C8_chfishshootgame, D_808019B8_chfishshootgame);
+        break;
+    case 3:
+        if (func_80101E14(arg0, 0.02f)) {
+            func_808001F0_chfishshootgame(arg0);
+        }
+        if (func_80101E14(arg0, 0.8f)) {
+            func_808002E8_chfishshootgame(arg0, 1.1f);
+        }
+        if (0.2f < func_80101F24(arg0)) {
+            if (func_80101F24(arg0) < 0.8f) {
+                func_80800C24_chfishshootgame(arg0);
+            }
+        }
+        if (func_80101E14(arg0, 0.999f)) {
+            func_808003B0_chfishshootgame(arg0, (void *)10);
+        }
+        break;
+    case 10:
+        func_80800C78_chfishshootgame(arg0, (void *)12, 0.5f);
+        break;
+    case 7:
+        if (func_80101F24(arg0) < 0.8f) {
+            func_80800C24_chfishshootgame(arg0);
+        }
+        if (func_80101E14(arg0, 0.9f)) {
+            func_808002E8_chfishshootgame(arg0, 1.0f);
+        }
+        if (func_80101E14(arg0, 0.999f)) {
+            func_808003B0_chfishshootgame(arg0, (void *)(mem->pad30[0] ? 2 : 8));
+        }
+        break;
+    case 2:
+        break;
+    }
+    if (arg0->unk3C != NULL) {
+        ml_vec3f_copy(func_80106790(arg0->unk3C)->position, arg0->position);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801110_chfishshootgame.s")
