@@ -1,5 +1,10 @@
 #include "ch/digger/boss.h"
 
+extern s32 _gcnewoption_entrypoint_3(OptionState*);
+extern void _chdiggerboss_entrypoint_2();
+void func_800CEA38(s32, s32);
+void func_80803338_chdiggerboss(OptionState*);
+void func_80803610_chdiggerboss(s32);
 
 
 typedef struct {
@@ -1867,7 +1872,67 @@ void func_80802FEC_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80803078_chdiggerboss.s")
+#else
+// NONMATCHING: stack frame 0x20 vs 0x28, jump table label
+void func_80803078_chdiggerboss(Actor* arg0, void* arg1, s32 arg2, s32 arg3) {
+	DiggerBossAdditionalMem0* mem;
+	s32 sp1C;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	switch (arg3) {
+		case 0:
+			func_80803338_chdiggerboss(arg1);
+			break;
+		case 1:
+		case 6:
+		case 7:
+		case 8:
+			break;
+		case 2:
+			func_80803610_chdiggerboss((s32)arg0);
+			mem->unk40 = 4;
+			break;
+		case 4:
+			sp1C = _gcnewoption_entrypoint_3(arg1) == arg2;
+			mem->unk48 = 0;
+			mem->unk41 = sp1C;
+			func_80803610_chdiggerboss((s32)arg0);
+			if (sp1C != 0) {
+				_gcnewoption_entrypoint_38(arg1, 1U);
+				func_800FC660(0xE);
+			} else {
+				_gcnewoption_entrypoint_37(arg1, 1U);
+				func_800FC660(0xF);
+			}
+			break;
+		case 5:
+			mem->unk41 = 0;
+			mem->unk48 = 0;
+			func_80803610_chdiggerboss((s32)arg0);
+			_gcnewoption_entrypoint_37(arg1, 1U);
+			func_800FC660(0xF);
+			break;
+		case 3:
+			func_80803610_chdiggerboss((s32)arg0);
+			mem->unk40 = 4;
+			break;
+		case 9:
+			func_800CE8D8(8, 5.0f, 5);
+			func_800CE928(8, (s32)_chdiggerboss_entrypoint_2, *(s32*)arg0);
+			func_800CEA38(8, 1);
+			func_800CE88C(8, 1);
+			break;
+		case 10:
+			if (mem->unk48 == 0) {
+				mem->unk40 = 3;
+				mem->unk4C = 0.4f;
+			}
+			break;
+	}
+}
+#endif
 
 //Grunty
 void func_80803224_chdiggerboss(Actor* arg0)
