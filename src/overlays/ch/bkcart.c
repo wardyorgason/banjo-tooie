@@ -105,7 +105,119 @@ void func_80800130_chbkcart(Actor* arg0)
 }
 #endif
 
+extern void func_80102424(Actor*, s32);
+extern f32 func_8010CD50(Actor*, u32);
+extern u32 character_getActiveIndex(void);
+extern void _chbounce_entrypoint_3(f32);
+extern Actor* _chbounce_entrypoint_5(s32, Actor*);
+extern Actor* _chbounce_entrypoint_7(s32, f32*, s32);
+extern void func_80108B04(Actor*, u32);
+extern s32 actor_disableCollision(Actor*);
+extern s32 actor_enableCollision(Actor*);
+extern void func_800C4140(u32, f32*, u32);
+extern void func_80103140(Actor*, u32, u16);
+extern void flag_setValueTrue(s32);
+extern void _subaddierouteDll_entrypoint_1(Actor*);
+extern void _gcdialogcamera_entrypoint_3(f32*, s32);
+extern void _gcdialogcamera_entrypoint_4(f32*);
+extern s32 D_80800870_chbkcart;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bkcart/func_808004DC_chbkcart.s")
+#else
+// NONMATCHING: arg0 spilled to the stack instead of living in s0; scheduling of li a1; jump table label
+s32 func_808004DC_chbkcart(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* obj;
+
+    switch (arg1) {
+    case 0x40:
+        if ((s32)(*(u32*)((u8*)arg0 + 0x78) << 29) >= 0) {
+            func_80102424(arg0, 4);
+            _chbounce_entrypoint_3(func_8010CD50(arg0, character_getActiveIndex()) + 210.0f);
+            arg0 = _chbounce_entrypoint_5(0x13, arg0);
+            func_80108B04(arg0, 0);
+            actor_disableCollision(arg0);
+            func_800C4140(0x7FFB5C16, arg0->position, 0x4B000FA);
+        }
+        return 1;
+    case 0x3F:
+        if ((s32)(*(u32*)((u8*)arg0 + 0x78) << 29) >= 0) {
+            func_80102424(arg0, 3);
+            func_800C4140(0x7FFB5C16, arg0->position, 0x4B000FA);
+        }
+        return 1;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        return 1;
+    case 0x3D:
+        _chbounce_entrypoint_3(func_8010CD50(arg0, character_getActiveIndex()) + 150.0f);
+        switch (arg0->unk74_7 - 0x32) {
+        case 0:
+            obj = _chbounce_entrypoint_7(0x14, arg0->position, 0x513);
+            obj->rotation[0] = 90.0f;
+            obj->scale = 0.5f;
+            break;
+        case 1:
+            obj = _chbounce_entrypoint_7(0x12, arg0->position, 0x517);
+            func_80103140(obj, 0x975, *(u16*)((u8*)arg0->unk0 + 0x16));
+            func_80102424(obj, 1);
+            break;
+        case 2:
+            obj = _chbounce_entrypoint_7(0x12, arg0->position, 0x517);
+            func_80103140(obj, 0x974, *(u16*)((u8*)arg0->unk0 + 0x16));
+            func_80102424(obj, 1);
+            break;
+        default:
+            break;
+        }
+        actor_enableCollision(obj);
+        return 1;
+    case 0x2E:
+        flag_setValueTrue(0x342);
+        func_80102424(arg0, 2);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_4(arg0->position);
+        _gcdialogcamera_entrypoint_3((f32*)&D_80800870_chbkcart, *(s32*)((u8*)arg0 + 0x38));
+        return 3;
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3E:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x44:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x49:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x51:
+    default:
+        return 0;
+    }
+}
+#endif
 
 extern ActorData D_80800880_chbkcart;
 ActorData* chbkcart_entrypoint_0()
