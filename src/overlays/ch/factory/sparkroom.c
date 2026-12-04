@@ -30,6 +30,8 @@ extern SparkVec3 D_8080107C_chfactorysparkroom;
 extern SparkVec3 D_80801088_chfactorysparkroom;
 extern SparkVec3 D_808010E4_chfactorysparkroom;
 extern SparkVec3 D_808010F0_chfactorysparkroom;
+extern SparkVec3 D_808010FC_chfactorysparkroom;
+s32 rand_i(void);
 s32 timer_reachedZero_dupe(f32*);
 void func_800E3980(f32*);
 s32 func_800F1E6C(f32*, f32*, f32*);
@@ -299,7 +301,41 @@ void func_80800B60_chfactorysparkroom(Actor* arg0, s32 arg1)
     *(s32*)((u8*)arg0 + 0x34) -= 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800BE0_chfactorysparkroom.s")
+#else
+// NONMATCHING: frame 8 bytes bigger, stack slots, scheduling and order of two swc1 stores around rand_i call
+void func_80800BE0_chfactorysparkroom(Actor* arg0, s32 arg1)
+{
+    f32 v3C[3];
+    f32 v30[3];
+    SparkItem* mem;
+    SparkItem* it;
+
+    *(SparkVec3*)v3C = D_808010FC_chfactorysparkroom;
+    mem = actor_getAdditionalMem(arg0, 0);
+    it = &mem[arg1];
+    it->unk4 = it->unk0 = rand_fBounded(4.0f, 5.0f);
+    if (rand_i() & 1) {
+        it->unk8 = 0.0f;
+        it->unkC = 1.0f;
+    } else {
+        it->unk8 = 1.0f;
+        it->unkC = 0.0f;
+    }
+    func_800C7A68(func_800D7520(it->unk18), it->unk8, v30);
+    v30[1] += 50.0f;
+    if (it->unk1C == 0) {
+        it->unk1C = func_800C8A98();
+        func_800C8F64(it->unk1C, 3);
+    }
+    func_800C8FE0(it->unk1C, 1);
+    func_800C8E84(it->unk1C, (u32*)v3C);
+    func_800C8CB8(it->unk1C, v30);
+    func_800C8D4C(it->unk1C, &it->unk10);
+    *(s32*)((u8*)arg0 + 0x34) += 1;
+}
+#endif
 
 void func_80800D30_chfactorysparkroom(Actor* arg0)
 {
