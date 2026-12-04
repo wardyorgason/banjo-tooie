@@ -116,7 +116,69 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+void func_80800624_chnicecavemen(Actor *, s32);
+void func_8080077C_chnicecavemen(Actor *, s32, s32);
+s32 func_80800C6C_chnicecavemen(Actor *);
+s32 func_808013D0_chnicecavemen(Actor *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808003D8_chnicecavemen.s")
+#else
+// NONMATCHING: arg2 reload register (t6 vs v0), msg/spr slot order, placement of the return-3 block (semantically equal)
+s32 func_808003D8_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 h;
+    s32 msg;
+    s32 spr;
+
+    switch (arg1) {
+    case 0x2E:
+        func_8080077C_chnicecavemen(arg0, *(s16 *)((u8 *)&arg2), *(s16 *)((u8 *)&arg2 + 2));
+        return 1;
+    case 0x29:
+        _subaddiepalette_entrypoint_4(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x14);
+        return 1;
+    case 0xB:
+        if (arg2 != 1) {
+            if (arg2 == 9 || arg2 == 0xC || arg2 == 0x10) {
+                func_800F7F98(character_getActiveIndex(), 0);
+                if (!func_80800C6C_chnicecavemen(arg0)) {
+                    if (flag_getValue(arg0->actorData[5])) {
+                        msg = 0x17D9;
+                    } else {
+                        msg = 0x17D4;
+                    }
+                    func_80801464_chnicecavemen(arg0, 3, 1);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, msg, 0xE, arg0->position, 0xA2);
+                }
+                return 4;
+            }
+            return 3;
+        }
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x400)) {
+            spr = 0x1811;
+        } else {
+            spr = 0x17FD;
+        }
+        func_80801464_chnicecavemen(arg0, 3, 1);
+        _subaddiedialog_entrypoint_11(arg0->unk0, spr, 0xE, arg0->position, 0xA2);
+        return 4;
+    case 0x1F:
+        func_80800624_chnicecavemen(arg0, *(s32 *)&arg2);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_808018D8_chnicecavemen, arg0->scale);
+        return 1;
+    case 0x57:
+        return func_808013D0_chnicecavemen(arg0, arg2 & 0xFFFF, (s32)((u32)(arg2 & 0xFFFF0000) >> 16));
+    case 0x95:
+        h = _suexpression_entrypoint_7(arg0, 1, 0xA2);
+        _suexpression_entrypoint_12((void *)h, 60.0f, 15.0f);
+        _suexpression_entrypoint_17(h, 0x320);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800624_chnicecavemen.s")
 
