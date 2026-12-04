@@ -419,7 +419,44 @@ void sumumbofx_entrypoint_8(Sumumbofx *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_9.s")
+#else
+// NONMATCHING: branch-likely (bc1tl + hoisted lw) vs plain bc1t/nop, shared tail lw and v0/t9 register only
+void sumumbofx_entrypoint_9(Sumumbofx *arg0, s32 arg1) {
+    f32 f;
+    f32 sp40[3];
+    f32 d;
+
+    if (arg0->unk54 == -1) {
+        return;
+    }
+    switch (((SumumbofxW *)arg0)->unk60_1) {
+    case 1:
+        f = ml_map_f(arg0->unk10, arg0->unk14, 0.0f, 0.0f, 1.0f);
+        break;
+    case 0:
+    case 3:
+        f = 1.0f;
+        break;
+    case 2:
+        f = ml_map_f(arg0->unk10, arg0->unk14, 0.0f, 1.0f, 0.0f);
+        break;
+    }
+    if (arg0->unk63 != 0) {
+        character_getCoords(character_getActiveIndex(), sp40);
+        d = ml_vec3f_distance_sq(arg0->unk28.f, sp40);
+        if (!(d < arg0->unk34)) {
+            if (arg0->unk38 < d) {
+                f = 0.0f;
+            } else {
+                f *= ml_map_f(d, arg0->unk34, arg0->unk38, 1.0f, 0.0f);
+            }
+        }
+    }
+    func_800B99CC(arg1, (s32)((f32)arg0->unk54 * f), arg0->unk48);
+}
+#endif
 
 s32 sumumbofx_entrypoint_10(Sumumbofx *arg0) {
     return 255.0f - arg0->unk4 * (arg0->unk8 / arg0->unk58) * 255.0f;
