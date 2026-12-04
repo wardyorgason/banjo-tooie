@@ -45,6 +45,21 @@ s32 actor_enableCollision(Actor *arg0);
 f32 rand_fBounded(f32, f32);
 s32 rand_iBounded(s32, s32);
 int rand_percentChance(f32);
+s32 _sukickball_entrypoint_3(void);
+s32 _gcstatusDll_entrypoint_11(void);
+void _sukickball_entrypoint_4(s32 arg0, f32 *arg1);
+s32 func_80803D54_chcollballcontrol(s32 arg0, s32 arg1);
+void func_80803E18_chcollballcontrol(Actor *arg0);
+void func_80803EF4_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80804420_chcollballcontrol(Actor *arg0);
+/* file-local view of the Actor flags word at 0x64: 2-bit field at bits 28..27 */
+typedef struct {
+    /* 0x00 */ u8 pad64[0x64];
+    /* 0x64 */ u32 unk64_31 : 1;
+    /* 0x64 */ u32 unk64_30 : 1;
+    /* 0x64 */ u32 unk64_29 : 1;
+    /* 0x64 */ u32 unk64_28_27 : 2;
+} CollBallFlags;
 extern f32 D_80804C64_chcollballcontrol[];
 extern f32 D_80804C84_chcollballcontrol[];
 
@@ -517,7 +532,29 @@ s32 func_80803D54_chcollballcontrol(s32 arg0, s32 arg1)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803E18_chcollballcontrol.s")
+void func_80803E18_chcollballcontrol(Actor *arg0)
+{
+    void *mem;
+    Actor *a;
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_80106790(arg0->unk3C);
+    r = _sukickball_entrypoint_12(a, arg0->unk6C_0);
+    switch (r) {
+        case 0:
+            break;
+        case 2:
+            _sukickball_entrypoint_4(arg0->unk6C_0, (f32 *)((u8 *)arg0 + 0x18));
+            break;
+        case 3:
+            func_80803EF4_chcollballcontrol(arg0, func_80803D54_chcollballcontrol(arg0->unk6C_0, ((u8 *)mem)[0x14]));
+            break;
+        case 1:
+            _sukickball_entrypoint_4(func_80803D54_chcollballcontrol(arg0->unk6C_0, ((u8 *)mem)[0x14]), (f32 *)((u8 *)arg0 + 0x18));
+            break;
+    }
+}
 
 void func_80803EF4_chcollballcontrol(Actor *arg0, s32 arg1)
 {
