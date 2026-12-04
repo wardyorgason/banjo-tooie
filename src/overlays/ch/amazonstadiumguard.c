@@ -29,6 +29,22 @@ void _suexpression_entrypoint_8(Actor *, u32);
 void _suexpression_entrypoint_12(void *, f32, f32);
 void *actor_getAdditionalMem(Actor *, u32);
 void func_80800488_chamazonstadiumguard(Actor *this, s32 arg1, s32 arg2);
+void func_80800530_chamazonstadiumguard(Actor *this);
+void func_808005CC_chamazonstadiumguard(Actor *this);
+void func_80800620_chamazonstadiumguard(Actor *this);
+void func_80800648_chamazonstadiumguard(Actor *this);
+void _suexpression_entrypoint_10(void *, Unk80132ED0 *, u32);
+s32 func_80101DDC(Actor *);
+void func_80102078(Actor *, f32);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+int func_800DB9B0(void);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+s32 _chbadshad_entrypoint_2(Actor *, s32, f32, f32 *);
+s32 _sudeflect_entrypoint_1(f32 *, f32, f32, f32, s32);
+void _sudeflect_entrypoint_3(f32 *, f32 *, void *, void *, s32);
+void _sudeflect_entrypoint_4(s32, f32 *);
+extern u8 D_80800748_chamazonstadiumguard[];
+extern u8 D_80800754_chamazonstadiumguard[];
 
 extern f32 D_80800760_chamazonstadiumguard[];
 extern f32 D_808006B0_chamazonstadiumguard[];
@@ -44,7 +60,96 @@ void func_8080000C_chamazonstadiumguard(Actor *this) {
     ((ChAmazonStadiumGuardLocal *)this)->unk28[2] = this->position[2];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/amazonstadiumguard/func_80800028_chamazonstadiumguard.s")
+#else
+// NONMATCHING: the unk7C_12 test at the common tail is materialised (sll/srl) in each case instead of lw in delay slot + sll/bgez; unk70_10>=5 uses sltiu vs slti; same calls and values
+void func_80800028_chamazonstadiumguard(Actor *arg0)
+{
+    s32 flag;
+    f32 vec48[3];
+    f32 vec3C[3];
+    f32 scl;
+    void *mem1;
+
+    flag = 0;
+    mem1 = actor_getAdditionalMem(arg0, 1);
+    if (mem1 != NULL) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        flag = 1;
+        func_80800530_chamazonstadiumguard(arg0);
+        func_80800648_chamazonstadiumguard(arg0);
+        break;
+    case 2:
+        flag = 1;
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 3:
+        flag = 1;
+        if (!func_8010CAC0(arg0->position, 0x1F4)) {
+            func_80102078(arg0, 0.5f);
+            func_80102424(arg0, 1);
+        } else {
+            func_808005CC_chamazonstadiumguard(arg0);
+        }
+        break;
+    case 4:
+        flag = 1;
+        break;
+    case 5:
+        if (func_80101DDC(arg0)) {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, vec48)) {
+                arg0->position[0] = vec48[0];
+                arg0->position[2] = vec48[2];
+            } else {
+                arg0->position[0] = D_808006B0_chamazonstadiumguard[0];
+                arg0->position[2] = D_808006B0_chamazonstadiumguard[1];
+            }
+            func_80103014(arg0);
+            func_801020DC(arg0, 0);
+            func_80102424(arg0, 6);
+        }
+        break;
+    case 6:
+        func_80800620_chamazonstadiumguard(arg0);
+        func_80800648_chamazonstadiumguard(arg0);
+        if (!func_800DB9B0() && !func_8010CAC0(arg0->position, 0xBB8) && !arg0->unk7C_12) {
+            ml_vec3f_copy(arg0->position, (f32 *)((u8 *)arg0 + 0x28));
+            func_80103014(arg0);
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 7:
+        func_80800648_chamazonstadiumguard(arg0);
+        break;
+    case 8:
+        func_80800648_chamazonstadiumguard(arg0);
+        break;
+    default:
+        break;
+    }
+    if (arg0->unk7C_12 != 0) {
+        if (arg0->unk70_10 >= 5) {
+            scl = 0.8f;
+        } else {
+            scl = 1.0f;
+        }
+        if (_chbadshad_entrypoint_2(arg0, 3, 2.5f, vec3C)) {
+            if (_sudeflect_entrypoint_1(vec3C, 350.0f, 0.0f, scl * 160.0f, 10) & 2) {
+                _sudeflect_entrypoint_4(9, arg0->position);
+            }
+        }
+    }
+    if (flag) {
+        _sudeflect_entrypoint_3((f32 *)((u8 *)arg0 + 0x28), (f32 *)((u8 *)arg0 + 0x44), D_80800748_chamazonstadiumguard, D_80800754_chamazonstadiumguard, 2);
+    }
+}
+#endif
 
 void func_808002F4_chamazonstadiumguard(Actor* arg0) 
 {
