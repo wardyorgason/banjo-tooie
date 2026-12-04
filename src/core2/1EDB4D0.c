@@ -251,7 +251,23 @@ void func_80102190(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801021BC.s")
+#else
+// NONMATCHING: result lives in $a0 (move v0,$a0 at the end) where the original keeps it in $t6/$v0 with the move in the branch delay slot; same loads, offsets, calls
+s32 func_801021BC(Actor *arg0, s32 arg1)
+{
+    Struct_8010203C *p = (Struct_8010203C *)func_80102394(arg0);
+    s32 ret;
+
+    ret = p != NULL;
+    if (ret)
+    {
+        ret = p[arg1].unk4 != 0;
+    }
+    return ret;
+}
+#endif
 
 s32 func_801039E4(Unk80132ED0 *);
 s32 *func_800DF330(void);
