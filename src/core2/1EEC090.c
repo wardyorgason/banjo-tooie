@@ -19,6 +19,41 @@ void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5)
 f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
 s32 func_800CACEC(f32 *, f32 *, f32);
 void func_800CA8F4(f32 *, f32 *, f32 *);
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    u8 unk8;
+    u8 pad9[3];
+} Unk4184_Entry;
+
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 pad5[3];
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14[3];
+    u8 pad20[0x18];
+    s32 unk38;
+    f32 unk3C[3];
+    Unk4184_Entry unk48[7];
+} Unk4184;
+
+s32 func_800C6C94(f32*, f32, f32*, s32);
+s32 func_80114184(Unk4184*, f32*, f32, s32, s32);
+s32 func_8011458C(f32*, f32*, f32*);
+f32 func_80114774(Unk4184*, f32*, s32, f32*);
+s32 func_8010FF80(s32);
+s32 func_800A940C(s32);
+s32 func_800F711C(s32);
+void func_80112D90(u8*, f32, f32, s32, s32);
+f32 func_800C9588();
+s32 func_800C954C();
+f32 ml_vec3f_magnitude_sq(f32*);
+void ml_vec3f_translate_scale(f32*, f32*, f32);
 
 s32 func_801127A0() 
 {
@@ -298,7 +333,30 @@ s32 func_8011349C(u8* arg0, f32* arg1)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801134F0.s")
+#else
+// NONMATCHING: float regs f20/f22/f24 assigned differently, frame 96 vs 88, rodata vs R_ label
+void func_801134F0(f32* arg0, f32 arg1)
+{
+    f32 sp54[3];
+    s32 i;
+
+    i = 0;
+    if (func_800C6C94(arg0, arg1, sp54, 0x820020) != 0) {
+        do {
+            if (ml_vec3f_magnitude_sq(sp54) < 0.01f) {
+                return;
+            }
+            ml_vec3f_translate_scale(arg0, sp54, 1.5f);
+            i++;
+            if (func_800C6C94(arg0, arg1, sp54, 0x820020) == 0) {
+                return;
+            }
+        } while (i != 1);
+    }
+}
+#endif
 
 void func_801135D0(f32* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4)
 {
@@ -375,9 +433,227 @@ void func_8011396C(u8* arg0, s32 arg1)
     *(u8*)(*(u8**)(arg0 + 0x28) + 0x14) = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113978.s")
+#else
+// NONMATCHING: register allocation (v0/v1/t0/t1), frame 152 vs 160, scheduling/delay slots, bgezl vs bltzl, final return folds sp80, rodata vs R_ label
+typedef struct {
+    u8 pad0[0x14];
+    u8 unk14;
+    u8 pad15[3];
+    s32 unk18;
+    s32 unk1C;
+    s32 unk20;
+    s32 unk24;
+    u8 pad28[0x14];
+    s32 unk3C;
+    s32 unk40;
+    s32 unk44;
+    s32 unk48;
+    f32 unk4C[3];
+    f32 unk58[3];
+    f32 unk64[3];
+    f32 unk70[3];
+    s32 unk7C;
+} Unk3978_P;
 
+#define PP ((Unk3978_P*)(*(s32*)((u8*)arg0 + 0x28)))
+
+f32 func_80113978(PlayerState* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 sp80;
+    s32 sp84;
+    s32 sp7C;
+    f32 sp6C;
+    f32 sp68;
+    f32 sp60[2];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp38;
+    s32 dir;
+    s32 cnt;
+    s32 hit;
+    Unk3978_P* p;
+
+    sp84 = func_80110840((u8*)arg0);
+    sp80 = 0.0f;
+    sp7C = func_8010FF80(func_80110898((u8*)arg0));
+    if (func_800F711C(sp84) == 0 || PP->unk14 != 0) {
+        return 0.0f;
+    }
+    func_80112550(arg0, sp94);
+    func_800CA7E4(sp7C, sp88);
+    if (arg1 != 0) {
+        p = PP;
+        cnt = 0;
+        dir = 0;
+        hit = 0;
+        sp6C = 0.0f;
+        if (p->unk40 >= 4) {
+            cnt = 1;
+            dir = -1;
+        }
+        if (p->unk48 >= 4) {
+            cnt++;
+            dir++;
+        }
+        if (cnt != 0) {
+            if (dir == 0) {
+                dir = -1;
+                if (p->unk24 < p->unk1C) {
+                    dir = 1;
+                }
+            }
+            if (dir < 0) {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk58, &sp6C) != 0) {
+                    hit = 1;
+                }
+            } else {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk70, &sp6C) != 0) {
+                    hit = 1;
+                }
+            }
+        }
+        if (hit != 0) {
+            ml_getdiff_vec3f(sp48, sp88, sp94);
+            func_800F1A88(sp48, sp60);
+            sp68 = ((dir >= 0) ? 1.0f : -1.0f) * sp6C;
+            func_800EF934(sp54, sp48, sp68 * 0.2f);
+            ml_vec3f_add(sp54, sp94);
+            if (func_8011349C((u8*)sp88, sp54) != 0) {
+                func_80112D90((u8*)arg0, ml_normalizeAngle_f(sp60[1] + sp68), sp6C * 0.25f, 1, 1);
+                PP->unk7C = dir;
+            }
+        } else if (PP->unk7C != 0) {
+            func_80112E50((u8*)arg0, (f32)PP->unk7C * 2.5f, 1);
+            PP->unk7C = 0;
+        }
+    }
+    if (arg2 != 0) {
+        p = PP;
+        cnt = 0;
+        dir = 0;
+        hit = 0;
+        sp38 = 0.0f;
+        if (p->unk44 >= 4) {
+            cnt = 1;
+            dir = -1;
+        }
+        if (p->unk3C >= 4) {
+            cnt++;
+            dir++;
+        }
+        if (cnt != 0) {
+            if (dir == 0) {
+                dir = -1;
+                if (p->unk18 < p->unk20) {
+                    dir = 1;
+                }
+            }
+            if (dir < 0) {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk64, &sp38) != 0) {
+                    hit = 1;
+                }
+            } else {
+                if (func_801137E4((s32)arg0, sp94, sp88, PP->unk4C, &sp38) != 0) {
+                    hit = 1;
+                }
+            }
+        }
+        if (hit != 0) {
+            sp80 = func_800F0DC0(sp38, 10.0f);
+        }
+        return sp80;
+    }
+    return sp80;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113D30.s")
+#else
+// NONMATCHING: stack slot of the sp60 spill (0x60 in original, 0x70 here); otherwise identical
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    u8 padE[0xA];
+    s32 unk18[4];
+    u8 pad28[0xC];
+    u8 unk34[4];
+    s8 unk38[4];
+    s32 unk3C[4];
+    f32 unk4C[4][3];
+} Unk3D30_P;
+
+s32 func_800E8918(u8, s32, f32*, s32);
+void* func_800CA7A4(s32);
+void func_80019224(f32*, f32*);
+
+#define PP3 ((Unk3D30_P*)(*(s32*)(arg0 + 0x28)))
+
+void func_80113D30(u8* arg0)
+{
+    f32 spBC[3];
+    f32 spB0[3];
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    s32 sp60;
+    s32 s0;
+    s32 cam;
+    f32 mag;
+    s32 i;
+
+    s0 = func_80110840(arg0);
+    cam = func_8010FF80(func_80110898(arg0));
+    sp60 = func_800A940C(s0);
+    mag = func_80112550((PlayerState*)arg0, spA4);
+    func_800CA7E4(cam, sp8C);
+    ml_getdiff_vec3f(spB0, spA4, sp8C);
+    ml_vec3f_getNormalized(spBC, spB0);
+    ml_vec3f_copy(sp98, spA4);
+    mlMtxSet(func_800CA7A4(cam));
+    for (i = 0; i < 4; i++) {
+        switch (i) {
+        case 0:
+            ml_vec3f_assign_value(sp80, 0.0f, -mag, 0.0f);
+            break;
+        case 1:
+            ml_vec3f_assign_value(sp80, mag, 0.0f, 0.0f);
+            break;
+        case 2:
+            ml_vec3f_assign_value(sp80, 0.0f, mag, 0.0f);
+            break;
+        case 3:
+            ml_vec3f_assign_value(sp80, -mag, 0.0f, 0.0f);
+            break;
+        }
+        func_80019224(sp80, sp80);
+        ml_vec3f_sum(sp74, sp80, sp98);
+        func_800E8830(PP3->unk34[i], sp74);
+        PP3->unk38[i] = func_800E8918(PP3->unk34[i], sp60, PP3->unk4C[i], 0);
+        if (PP3->unk38[i] == 0) {
+            if (PP3->unk18[i] == 0) {
+                PP3->unk18[i] = func_8001211C();
+            }
+            PP3->unk3C[i]++;
+        } else {
+            PP3->unk18[i] = 0;
+            PP3->unk3C[i] = PP3->unk18[i];
+        }
+    }
+    PP3->unkC = 0;
+    for (i = PP3->unkC; i < 4; i++) {
+        if (PP3->unk3C[i] >= 4) {
+            PP3->unkC++;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113FF0.s")
@@ -447,7 +723,72 @@ void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
     ml_vec3f_apply_scale(arg1, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114184.s")
+#else
+// NONMATCHING: stack slots of locals, swc1/sb store order in one branch, rodata vs R_ label
+s32 func_80114184(Unk4184* arg0, f32* arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp50;
+    f32 sp44[3];
+    f32 sp30[3];
+    s32 sp40;
+    f32* sp2C;
+    s32 i;
+
+    if (arg3 == 0) {
+        return func_80113FF0((u8*)arg0);
+    }
+    func_800CA8F4(arg1, sp60, sp54);
+    if (arg0->unk3 != 0) {
+        sp2C = arg0->unk3C;
+        if (ml_vec3f_dot_product(sp54, sp2C) < 0.1f) {
+            ml_getdiff_vec3f(sp30, sp60, arg0->unk14);
+            arg0->unk48[6].unk4 = ml_vec3f_dot_product(sp30, sp2C);
+            arg0->unk48[6].unk8 = 1;
+            arg0->unk48[6].unk0 = arg0->unk38;
+            goto next;
+        }
+    }
+    arg0->unk48[6].unk0 = 0;
+    arg0->unk48[6].unk8 = 0;
+    arg0->unk48[6].unk4 = -1.0f;
+next:
+    func_8011413C(arg1, sp6C, arg2, arg0->unk0);
+    ml_vec3f_add(sp6C, sp60);
+    sp40 = func_800C6A7C(sp60, sp6C, sp44, arg4);
+    if (sp40 != 0) {
+        sp50 = ml_vec3f_distance(sp60, sp6C);
+        ml_vec3f_subtract(sp6C, sp60);
+        arg0->unk48[arg0->unk0].unk0 = *(s32*)(sp40 + 8);
+        arg0->unk48[arg0->unk0].unk8 = 1;
+    } else {
+        sp50 = -1.0f;
+        arg0->unk48[arg0->unk0].unk0 = 0;
+        arg0->unk48[arg0->unk0].unk8 = 0;
+    }
+    arg0->unk48[arg0->unk0].unk4 = sp50;
+    arg0->unk0++;
+    if (arg0->unk0 >= 6) {
+        arg0->unk0 = 0;
+    }
+    arg0->unk2 = 0;
+    for (i = 0; i < 7; i++) {
+        if (arg0->unk48[i].unk0 != 0) {
+            if ((arg0->unk48[i].unk0 & 0x20020) != 0) {
+                arg0->unk2 = 1;
+            } else {
+                arg0->unk2 = 0;
+                break;
+            }
+        }
+    }
+    return func_80113FF0((u8*)arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801143A4.s")
@@ -504,11 +845,197 @@ s32 func_8011447C(f32* arg0, f32* arg1)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011458C.s")
+#else
+// NONMATCHING: s7 saved-reg order, sp60 slot at 92 vs 96, rodata vs R_ label
+typedef struct {
+    u8 pad0[0x14];
+    u16 unk14;
+    u16 pad16;
+    u16 pad18_15 : 15;
+    u16 unk18_0 : 1;
+} Unk8458C_Obj;
 
+typedef struct {
+    Unk8458C_Obj* unk0;
+    s32 unk4;
+    u32 pad8_5 : 27;
+    u32 unk8_4 : 1;
+    u32 unk8_3 : 1;
+    u32 unk8_2 : 1;
+    u32 unk8_1 : 1;
+    u32 unk8_0 : 1;
+} Unk8458C_Item;
+
+s16** func_800BE444(f32*);
+Unk8458C_Item* func_800E9E88(s16*);
+Unk8458C_Item* func_800E9EB4(s16*);
+Actor* func_80106790(Unk80132ED0*);
+s32 func_801072A8(Actor*);
+f32 func_800EC75C(s32, f32*);
+
+s32 func_8011458C(f32* arg0, f32* arg1, f32* arg2)
+{
+    s16** list;
+    Unk8458C_Item* p;
+    Unk8458C_Item* end;
+    Unk8458C_Obj* obj;
+    Actor* actor;
+    s32 ret;
+    f32 sp60[3];
+
+    ret = 0;
+    list = func_800BE444(arg1);
+    for (; *list != 0; list++) {
+        p = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; p < end; p++) {
+            if (p->unk8_4 && p->unk8_0 && !p->unk8_3) {
+                obj = p->unk0;
+                if (obj->unk18_0 && obj->unk14 != 0 && obj->unk14 != 0xFFFF) {
+                    actor = func_80106790((Unk80132ED0*)obj);
+                    if (actor->unk94_14 && !actor->unk64_17 && func_801072A8(actor) == 0) {
+                        if (func_801143A4(arg0, sp60, func_800EC75C((s32)obj, sp60) * 0.8f, arg2) != 0) {
+                            ret = 1;
+                            if (*arg2 < 0.0f) {
+                                *arg2 = 0.0f;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (p >= end) {
+            continue;
+        }
+        break;
+    }
+    if (ret != 0) {
+        if (*arg2 < 25.0f) {
+            *arg2 = 25.0f;
+        }
+    }
+    return ret;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114774.s")
+#else
+// NONMATCHING: frame 72 vs 64 (extra 8-byte local in original), sp44 slot offset, rodata vs R_ label
+f32 func_80114774(Unk4184* arg0, f32* arg1, s32 arg2, f32* arg3)
+{
+    f32 sp44;
+    f32 res;
+    f32 lim;
+    s32 idx;
 
+    idx = func_80114184(arg0, arg1, ml_max_f(350.0f, arg0->unkC), 1, 0x820020);
+    res = arg0->unkC;
+    if (idx != -1) {
+        res = ml_min_f(res, arg0->unk48[idx].unk4 * 0.8f - 15.0f);
+    }
+    sp44 = res;
+    if (func_8011447C(arg1, &sp44) != 0) {
+        if (sp44 < 0.0f) {
+            sp44 = 0.0f;
+        }
+        res = ml_min_f(res, sp44);
+    }
+    sp44 = res;
+    if (res > 25.0f) {
+        if (func_8011458C(arg1, arg3, &sp44) != 0) {
+            res = ml_min_f(res, sp44);
+        }
+    }
+    if (func_800C954C() != 0) {
+        res = ml_min_f(res, func_800C9588() * 0.8f);
+    }
+    lim = arg0->unk2 ? 25.0f : 10.0f;
+    if (res < lim) {
+        res = lim;
+    }
+    return res;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011490C.s")
+#else
+// NONMATCHING: stack slot offsets of the local arrays only (frame size same)
+s32 func_8010FF80(s32);
+s32 func_800A940C(s32);
+s32 func_800E36D0(s32[3], s32[3], f32[3], f32[3]);
+void func_800BED18(s32*, s32*);
+s32 func_800BCC58(void);
+void func_800BCC28(f32*, f32*);
+s32 func_800A940C(s32);
+f32 func_800C5190(s32);
+void ml_vec3i_to_vec3f(f32[3], s32[3]);
+
+void func_8011490C(Unk4184* arg0, s32 arg1, s32 arg2)
+{
+    f32* v;
+    s32 sp7C[3];
+    s32 sp70[3];
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 scale;
+    s32 i;
+
+    v = (f32*)func_8010FF80(arg1);
+    func_800BED18(sp7C, sp70);
+    func_800CA8F4(v, sp94, sp88);
+    if (func_800BCC58() != 0) {
+        ml_vec3i_to_vec3f(sp5C, sp7C);
+        ml_vec3i_to_vec3f(sp50, sp70);
+        func_800BCC28(sp5C, sp5C);
+        func_800BCC28(sp50, sp50);
+        for (i = 0; i < 3; i++) {
+            if (sp5C[i] < (f32)sp7C[i]) {
+                sp7C[i] = (s32)sp5C[i];
+            }
+            if ((f32)sp70[i] < sp50[i]) {
+                sp70[i] = (s32)sp50[i];
+            }
+            if ((f32)sp70[i] < sp5C[i]) {
+                sp70[i] = (s32)sp5C[i];
+            }
+            if (sp50[i] < (f32)sp7C[i]) {
+                sp7C[i] = (s32)sp50[i];
+            }
+        }
+    }
+    arg0->unk10 = (f32)func_800E36D0(sp7C, sp70, sp94, sp88) + 100.0f;
+    if (arg0->unk10 < 1000.0f) {
+        arg0->unk10 = 1000.0f;
+    } else if (arg0->unk10 > 32000.0f) {
+        arg0->unk10 = 32000.0f;
+    }
+    arg0->unkC = arg0->unk10 * 0.0078125f;
+    if (arg0->unk8 > 0.0f) {
+        arg0->unkC = arg0->unk8;
+    } else if (arg0->unkC < 10.0f) {
+        arg0->unkC = 10.0f;
+    } else {
+        arg0->unkC = ml_min_f(arg0->unkC, func_80114774(arg0, v, arg1, sp94));
+    }
+    scale = 1.0f / func_800C5190(func_800A940C(arg2));
+    if (scale != 1.0f) {
+        arg0->unkC *= scale;
+        arg0->unk10 *= scale;
+    }
+    if (arg0->unk8 > 0.0f && arg0->unk4 != 0) {
+        arg0->unk4 = 0;
+        arg0->unk8 = 0.0f;
+    }
+    arg0->unk3 = 0;
+}
+#endif
 
 typedef struct {
     s32 unk0;
