@@ -691,7 +691,111 @@ void func_808024C8_chjiggygamenew(s32 arg0)
     func_800E4208();
     func_800E44FC(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808024F0_chjiggygamenew.s")
+#else
+// NONMATCHING: register allocation, stack slots and store scheduling differ
+extern u8 func_800A9CD0(void);
+extern void func_800DF830(s32);
+extern void *asset_load(s32);
+extern void *func_800DE498(Gfx **, f32 *, f32 *, f32, f32 *, void *);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+extern void func_800E7C28(Gfx **);
+extern void func_800E7CF4(Gfx **);
+extern void func_80102FDC(Actor *, f32);
+extern void _fxkern_entrypoint_1(Gfx **, u32, char *);
+extern void _fxkern_entrypoint_2(void);
+extern void _fxkern_entrypoint_3(f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void graphics_setTextAlpha(s32);
+extern void graphics_setTextPattern(s32);
+extern char *func_800E71B8(char *);
+extern void func_80803928_chjiggygamenew(Unk80132ED0 *, Gfx **);
+extern void func_80803668_chjiggygamenew(Unk80132ED0 *, void *);
+
+typedef struct {
+    u8 pad0[0x21C];
+    char rows[3][0x1E];
+} ChJiggyGameNewRows;
+
+void func_808024F0_chjiggygamenew(Actor *arg0, Gfx **arg1)
+{
+    u16 *addr;
+    f32 sp7C;
+    f32 sp70[3];
+    f32 sp64[3];
+    Gfx *gfx;
+    s32 alpha;
+    s32 i;
+    s32 count;
+    s32 j;
+    s32 base;
+
+    addr = func_800E81D0();
+    if (addr == NULL) {
+        return;
+    }
+    if (func_800A9CD0() != 1) {
+        return;
+    }
+    sp7C = func_80802464_chjiggygamenew((s32)arg1);
+    ml_vec3f_assign_value(sp70, 0.0f, 0.0f, 0.0f);
+    ml_vec3f_assign_value(sp64, 0.0f, 0.0f, 0.0f);
+    func_800DF830(1);
+    func_800DE498(arg1, sp70, NULL, 1.0f, sp64, asset_load(0x866));
+    func_800DE498(arg1, sp70, NULL, 1.0f, sp64, asset_load(0x865));
+    gfx = (*arg1)++;
+    gfx->words.w1 = 0;
+    gfx->words.w0 = 0xE3001201;
+    gfx = (*arg1)++;
+    gfx->words.w1 = 0xC0;
+    gfx->words.w0 = 0xE3001801;
+    if (arg0->actorData[7] != 0) {
+        func_80803928_chjiggygamenew((Unk80132ED0 *)arg0->actorData[7], arg1);
+    }
+    func_800E7C28(arg1);
+    func_800E7CF4(arg1);
+    gfx = (*arg1)++;
+    gfx->words.w0 = 0xDB060010;
+    gfx->words.w1 = osVirtualToPhysical(addr);
+    func_80102FDC(arg0, sp7C);
+    func_80101870(arg0, arg1);
+    gfx = (*arg1)++;
+    gfx->words.w1 = 0x2000;
+    gfx->words.w0 = 0xE3001201;
+    gfx = (*arg1)++;
+    gfx->words.w1 = 0;
+    gfx->words.w0 = 0xE3001801;
+    func_80803668_chjiggygamenew(arg0->unk3C, arg1);
+    arg0->actorData[2] = func_808019E0_chjiggygamenew((Unk80132ED0 *)arg0);
+    func_808024C8_chjiggygamenew((s32)arg1);
+    if (arg0->actorData[4] == 1 || arg0->actorData[4] == 2) {
+        _fxkern_entrypoint_2();
+        if (arg0->actorData[4] == 1) {
+            alpha = 0xFF;
+        } else {
+            alpha = (s32)ml_map_f(*(f32 *)&arg0->actorData[0], 2.0f, 0.0f, 255.0f, 0.0f);
+        }
+        graphics_setTextAlpha(alpha);
+        graphics_setTextPattern(0xC26);
+        _fxkern_entrypoint_3(1.1f);
+        count = 0;
+        for (i = 0; i < 0x5A; i += 0x1E) {
+            if (((ChJiggyGameNewRows *)actor_getAdditionalMem(arg0, 0))->pad0[i + 0x21C]) {
+                count++;
+            }
+        }
+        j = 0;
+        if (((ChJiggyGameNewRows *)actor_getAdditionalMem(arg0, 0))->rows[0][0] != 0) {
+            base = 0x78 - (count / 2) * 25;
+            do {
+                _fxkern_entrypoint_1(arg1, base + j * 25, func_800E71B8(((ChJiggyGameNewRows *)actor_getAdditionalMem(arg0, 0))->rows[j]));
+                j++;
+            } while (((ChJiggyGameNewRows *)actor_getAdditionalMem(arg0, 0))->rows[j][0] != 0 && j != 3);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802858_chjiggygamenew.s")
 
