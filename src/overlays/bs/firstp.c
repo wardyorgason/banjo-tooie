@@ -1788,7 +1788,44 @@ void func_80803B58_bsfirstp(PlayerState* self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803B68_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_14.s")
+#else
+// NONMATCHING: frame 16 bytes larger (sp84/sp70/sp5C 8 bytes higher), otherwise same code
+void bsfirstp_entrypoint_14(PlayerState* self)
+{
+    s32 i;
+    s32 cur;
+    f32 sp84[5];
+    f32 sp70[5];
+    f32 sp5C[5];
+    f32 f26;
+    f32 f22;
+    f32 f20;
+    f32 f24;
+
+    cur = *(s32*)((u8*)self + 0x184);
+    func_8009E154(self, 0, sp84);
+    f26 = func_8009E138(self, 0);
+    for (i = 0; i < character_getMaxCharacters(); i++) {
+        if (i != cur) {
+            self = character_getPlayerStateBounded(i);
+            if (self != NULL) {
+                f22 = f26 * f26;
+                func_8009E154(self, 2, sp70);
+                func_8009E154(self, 1, sp5C);
+                f20 = func_8009E138(self, 2);
+                f24 = func_8009E138(self, 1);
+                f24 = f24 * f24 + f22;
+                if (ml_vec3f_distance_sq(sp84, sp70) < f20 * f20 + f22 ||
+                    ml_vec3f_distance_sq(sp84, sp5C) < f24) {
+                    func_800F7C58(i, 0x6D, cur);
+                }
+            }
+        }
+    }
+}
+#endif
 
 s32 _gcstatusDll_entrypoint_20(void);
 s32 _gcstatusDll_entrypoint_14(void);
