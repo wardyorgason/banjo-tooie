@@ -75,6 +75,8 @@ Actor *func_80108474(u32, f32 *, s32);
 void func_800EF6A8(f32 *, f32 *, f32, f32, f32);
 void func_8080105C_chflysaucer(Actor *, s32, s32);
 s32 func_80800FF0_chflysaucer(Actor *);
+void func_80800514_chflysaucer(Actor *);
+void func_80800F98_chflysaucer(Actor *);
 void func_800FE850();
 
 /* prototypes for the ds4 unit */
@@ -299,7 +301,50 @@ void func_80800514_chflysaucer(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808005FC_chflysaucer.s")
+#else
+// NONMATCHING: jump-table label (.rodata vs jtbl_) only
+void func_808005FC_chflysaucer(Actor *arg0)
+{
+    extern s32 func_800D395C();
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (mem[0x26]) {
+    case 0:
+        func_808012A4_chflysaucer(arg0, 1);
+        func_808009DC_chflysaucer(arg0, 3);
+        func_8080003C_chflysaucer(arg0, 1);
+        if (!func_800D395C()) {
+            func_80800514_chflysaucer(arg0);
+        }
+        break;
+    case 1:
+        func_8080003C_chflysaucer(arg0, 2);
+        func_80800514_chflysaucer(arg0);
+        break;
+    case 2:
+        func_8080003C_chflysaucer(arg0, 3);
+        func_80800514_chflysaucer(arg0);
+        break;
+    case 3:
+        func_8080003C_chflysaucer(arg0, 4);
+        func_80800514_chflysaucer(arg0);
+        break;
+    case 4:
+        func_8080003C_chflysaucer(arg0, 5);
+        func_80800514_chflysaucer(arg0);
+        break;
+    case 5:
+        func_8080003C_chflysaucer(arg0, 6);
+        func_80800514_chflysaucer(arg0);
+        break;
+    case 6:
+        func_8080003C_chflysaucer(arg0, 0);
+        break;
+    }
+}
+#endif
 
 extern s16 D_808045DA_chflysaucer[];
 s32 func_80800728_chflysaucer(Actor *arg0)
@@ -684,7 +729,45 @@ void func_8080105C_chflysaucer(Actor *a0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801130_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808012A4_chflysaucer.s")
+#else
+// NONMATCHING: temp register numbers (t6 vs v0); jump-table label
+void func_808012A4_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    u8 v = mem[0x25];
+
+    if (v == 2) {
+    } else if (v == 5 || v == 6) {
+        func_80090658(0);
+    }
+    mem[0x25] = arg1;
+    switch ((u8)arg1) {
+    case 2:
+    case 4:
+        break;
+    case 5:
+    case 6:
+        func_80090658(1);
+        break;
+    case 3:
+        arg0->unk58 = 2.0f;
+        func_800FDC28(0);
+        func_80800F98_chflysaucer(arg0);
+        break;
+    case 7:
+        func_8080105C_chflysaucer(arg0, 0x10C8, 1);
+        break;
+    case 8:
+        func_8080105C_chflysaucer(arg0, 0x10C9, 1);
+        break;
+    case 9:
+        func_8080105C_chflysaucer(arg0, 0x10E5, 1);
+        break;
+    }
+}
+#endif
 
 void func_808013B4_chflysaucer(Actor *arg0)
 {
