@@ -2864,7 +2864,92 @@ void func_80805498_chgameselect(Actor* arg0, OptionState* arg1)
 }
 #endif
 
+void _gcnewoption_entrypoint_43(OptionState*, s32, s32);
+void func_80015E80(s32, s32*);
+void func_80803CC0_chgameselect();
+void func_808062EC_chgameselect(OptionState*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080569C_chgameselect.s")
+#else
+// NONMATCHING: frame 128 vs 112, rodata labels, one li s8 placement, s7/s8 numbers
+void func_8080569C_chgameselect(Actor* arg0, OptionState* arg1)
+{
+    s32 i;
+    s32 n;
+    u8* mem;
+    u8* p;
+    f32 sp58[2];
+    s32 sp60[2];
+
+    switch (arg0->actorData[0]) {
+    case 0:
+        for (i = 0; i < 3; i++) {
+            func_80805BA0_chgameselect(arg1, i, 1);
+        }
+        break;
+    case 4:
+        n = _gcstatusDll_entrypoint_10();
+        mem = actor_getAdditionalMem(arg0, 1);
+        p = mem;
+        for (i = 0; i < n; i++) {
+            func_80016068(i, sp58);
+            func_80015E80(i, sp60);
+            switch (*p) {
+            case 1:
+                if (timer_reachedZero((f32*)mem + i + 1)) {
+                    *p = 0;
+                }
+                break;
+            case 0:
+                if (sp60[0] == 1) {
+                    *p = 2;
+                    _gcnewoption_entrypoint_43(arg1, i, 1);
+                    func_80803CC0_chgameselect();
+                } else if (0.8f < sp58[0]) {
+                    func_808062EC_chgameselect(arg1, i, 1);
+                    *p = 1;
+                    ((f32*)mem)[i + 1] = 0.5f;
+                } else if (sp58[0] < -0.8f) {
+                    func_808062EC_chgameselect(arg1, i, -1);
+                    *p = 1;
+                    ((f32*)mem)[i + 1] = 0.5f;
+                }
+                break;
+            case 2:
+                if (sp60[1] == 1) {
+                    *p = 0;
+                    _gcnewoption_entrypoint_43(arg1, i, 0);
+                    func_80803CE0_chgameselect();
+                }
+                break;
+            }
+            p++;
+        }
+        for (i = 0, p = mem; i < n; i++, p++) {
+            if (*p != 2) {
+                break;
+            }
+        }
+        if (i == n) {
+            if (func_80802F8C_chgameselect((Unk80132ED0*)arg0->actorData[6])) {
+                arg0->unk64_20 = 1;
+            }
+        }
+        break;
+    case 6:
+        func_808026C8_chgameselect(arg0->actorData[3], _gcnewoption_entrypoint_45(arg1) + 0x1E);
+        break;
+    default:
+        if (func_80015FA0(0)) {
+            if (func_80802F8C_chgameselect((Unk80132ED0*)arg0->actorData[6])) {
+                arg0->unk64_20 = 1;
+            }
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080595C_chgameselect.s")
 
