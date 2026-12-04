@@ -541,7 +541,87 @@ void func_808014A8_gczoombox(ZoomboxStruct* arg0, GraphicsBuffers* gfx, s32 arg2
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_8080156C_gczoombox.s")
 
+typedef struct {
+    u8 pad0[0x140];
+    u16 unk140;
+    u16 unk142;
+    u8 pad144[0x32];
+    u8 unk176;
+    u8 pad177[0x35];
+    s16 unk1AC;
+    u8 pad1AE[0x9];
+    s8 unk1B7;
+    s8 unk1B8;
+    s8 unk1B9;
+    s8 unk1BA;
+    u8 pad1BB[0x5];
+    f32 unk1C0;
+    u8 pad1C4[0x20];
+    u32 pad1E4_a : 3;
+    u32 unk1E4_28 : 1;
+    u32 pad1E4_b : 9;
+    u32 unk1E4_18 : 1;
+    u32 pad1E4_c : 4;
+    u32 unk1E4_13 : 1;
+    u32 pad1E4_d : 6;
+    u32 unk1E4_6 : 1;
+    u32 unk1E4_5 : 1;
+    u32 pad1E4_e : 5;
+} ZoomboxLocalG;
+
+void func_80800FE0_gczoombox(ZoomboxStruct*);
+void func_80801424_gczoombox(ZoomboxStruct*, GraphicsBuffers*);
+void func_808014A8_gczoombox(ZoomboxStruct*, GraphicsBuffers*, s32, s32, s32, f32);
+void func_8080156C_gczoombox(ZoomboxStruct*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_2.s")
+#else
+// NONMATCHING: stack slot 0x28 vs 0x2C, flag word reloaded in clamp branches, scratch regs
+void gczoombox_entrypoint_2(ZoomboxStruct* arg0, GraphicsBuffers* arg1)
+{
+    ZoomboxLocalG* p = (ZoomboxLocalG*)arg0;
+    s32 limit;
+    s32 flag;
+
+    if (arg0 != NULL && p->unk1E4_28 != 0 && arg0->unk171 != 0) {
+        if (p->unk1E4_6 != 0) {
+            limit = 0xAA;
+        } else {
+            limit = 0x80;
+        }
+        func_80800FE0_gczoombox(arg0);
+        func_80801424_gczoombox(arg0, arg1);
+        if (p->unk176 == 2 || (func_800A819C() == 0 && flag_getValue(0x650) == 0)) {
+            func_8080156C_gczoombox(arg0, 0);
+        } else {
+            func_8080156C_gczoombox(arg0, (u32)*((u8*)arg0 + 0x1E5) >> 7);
+        }
+        if (p->unk1E4_13 == 0) {
+            func_808014A8_gczoombox(arg0, arg1, p->unk1B7, p->unk1B8, p->unk140, 1.0f);
+        } else {
+            func_808014A8_gczoombox(arg0, arg1, p->unk1B7, p->unk1B8, p->unk140, 1.0f - p->unk1C0);
+            func_808014A8_gczoombox(arg0, arg1, p->unk1B9, p->unk1BA, p->unk142, p->unk1C0);
+        }
+        flag = p->unk1E4_18;
+        if (flag == 0 && limit < p->unk1AC) {
+            p->unk1AC -= 0x10;
+            p->unk1AC = (limit < p->unk1AC) ? p->unk1AC : limit;
+            flag = p->unk1E4_18;
+        }
+        if (flag != 0) {
+            flag = p->unk1E4_5;
+            if (p->unk1AC < (flag ? 0xAA : 0xFF)) {
+                p->unk1AC += 0x10;
+                p->unk1AC = (p->unk1AC < (flag ? 0xAA : 0xFF)) ? p->unk1AC : (flag ? 0xAA : 0xFF);
+            }
+        }
+        if (p->unk1AC == 0xFF && p->unk1E4_5 != 0) {
+            p->unk1AC = 0xAA;
+        }
+    }
+}
+#endif
 
 void func_80801B30_gczoombox(ZoomboxStruct* arg0)
 {
