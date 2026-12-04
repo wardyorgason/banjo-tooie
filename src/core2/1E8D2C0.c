@@ -133,7 +133,75 @@ PoolElem *func_800B3C40(Pool **arg0, s32 arg1, s32 arg2)
     return e;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3CDC.s")
+#else
+// NONMATCHING: frame 8 bytes too small; stack slot and instruction order differ
+PoolElem *func_800B3CDC(Pool **arg0, s16 *arg1)
+{
+    Pool *p;
+    PoolElem *e;
+    PoolElem *el;
+    PoolElem *old;
+    PoolElem *new;
+    s32 start;
+    s32 limit;
+    s32 prev;
+
+    p = *arg0;
+    el = NULL;
+    e = (PoolElem *)&p->head;
+    if (e->next == 0) {
+        e = func_800B3C40(arg0, 0, 10);
+        p = *arg0;
+    }
+    if (*arg1 == 0) {
+        *arg1 = e->next;
+        el = func_800B3BDC(p, e);
+    } else {
+        limit = *arg1 + arg1[1];
+        if (e->next != 0) {
+            do {
+                if (limit == e->next) {
+                    break;
+                }
+                e = func_800B39D0(p, e->next);
+            } while (e->next != 0);
+        }
+        if (e->next != 0) {
+            el = func_800B3BDC(p, e);
+        } else {
+            start = *arg1;
+            limit = arg1[1] + 1;
+            prev = 0;
+            e = (PoolElem *)&p->head;
+            if (e->next != 0) {
+                do {
+                    el = func_800B39D0(p, e->next);
+                    if (el->len >= limit) {
+                        break;
+                    }
+                    prev = e->next;
+                    e = el;
+                } while (e->next != 0);
+            }
+            if (el == NULL || el->len < limit) {
+                e = func_800B3C40(arg0, prev, limit + 5);
+                p = *arg0;
+            }
+            new = func_800B39D0(p, e->next);
+            old = func_800B39D0(p, *arg1);
+            *arg1 = e->next;
+            func_800B3B8C(p, new, e, arg1[1]);
+            aligned4_memcpy(new, old, arg1[1] * p->size);
+            el = func_800B3BDC(p, e);
+            func_800B3B08(p, start, arg1[1]);
+        }
+    }
+    arg1[1]++;
+    return el;
+}
+#endif
 
 void func_800B3EDC(Pool **arg0, s32 arg1)
 {
