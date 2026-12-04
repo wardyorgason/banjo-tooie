@@ -255,7 +255,27 @@ void func_800C0308(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0438.s")
+typedef struct {
+    u8 hi : 4;
+    u8 lo : 4;
+} Nib8;
+
+void func_800C0438(void) {
+    if (D_80128A0C.unk0_13) {
+        func_800C0308();
+    }
+    if (func_800A819C() == 0) {
+        return;
+    }
+    if (D_80128A0C.unk0_13) {
+        return;
+    }
+    if (!func_800C0638() && ((Nib8 *)&D_80128A11)->hi > 0) {
+        _gcdialogexec_entrypoint_1(&D_801288B0);
+    } else {
+        func_800C0284();
+    }
+}
 
 s32 func_800C04C8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 ret;
