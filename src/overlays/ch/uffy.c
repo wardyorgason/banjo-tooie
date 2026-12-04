@@ -242,7 +242,57 @@ void func_80800524_chchuffy(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080059C_chchuffy.s")
+#else
+// NONMATCHING: only the loop pointer registers (s2..s6) and the float constants coming from .rodata not R_808022B8..CC
+extern f32 time_getDelta(void);
+void func_8080059C_chchuffy(Actor* arg0)
+{
+    u8* mem;
+    f32 delta;
+    f32 zero;
+    s32 i;
+
+    delta = time_getDelta();
+    mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    zero = 0.0f;
+    for (i = 0; i < 10; i++) {
+        if (*(s32*)(mem + i * 4 + 0x27C) < 10) {
+            if (zero < *(f32*)(mem + 0x278)) {
+                func_80800410_chchuffy(arg0, i);
+            } else {
+                *(f32*)(mem + i * 12 + 0x1D0) = zero;
+                ml_vec3f_clear((f32*)(mem + i * 12 + 0x64));
+                ml_vec3f_copy((f32*)(mem + i * 12 + 0x64), (f32*)(mem + 0x14));
+                *(f32*)(mem + i * 4 + 0x244) = zero;
+            }
+        }
+        if (*(s32*)(mem + i * 4 + 0x27C) >= 0x3D) {
+            *(f32*)(mem + i * 4 + 0x244) += 0.12f;
+        } else {
+            *(f32*)(mem + i * 12 + 0x1D0) -= 10.0f;
+            *(f32*)(mem + i * 4 + 0x244) *= 0.9f;
+        }
+        *(s32*)(mem + i * 4 + 0x27C) -= rand_iBounded(6, 0xC);
+        *(f32*)(mem + i * 12 + 0x154) += *(f32*)(mem + i * 12 + 0x1D0) * delta;
+        *(f32*)(mem + i * 12 + 0x158) *= 1.1f;
+        *(f32*)(mem + i * 12 + 0x15C) *= 1.1f;
+        ml_vec3f_sum((f32*)(mem + i * 12 + 0xDC), (f32*)(mem + i * 12 + 0x64), (f32*)(mem + i * 12 + 0x154));
+    }
+    if (zero < *(f32*)(mem + 0x38)) {
+        func_80800410_chchuffy(arg0, arg0->unk6C_0);
+        arg0->unk6C_0 = (arg0->unk6C_0 + 1) & 0x1FF;
+        if (arg0->unk6C_0 == 10) {
+            *(f32*)(mem + 0x278) = 0.2f;
+            arg0->unk6C_0 = 0;
+        }
+        *(f32*)(mem + 0x3C) = rand_fBounded(27000.0f, 30000.0f);
+    } else {
+        *(f32*)(mem + 0x278) -= time_getDelta();
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800818_chchuffy.s")
