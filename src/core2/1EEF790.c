@@ -142,7 +142,49 @@ void func_801163A0(PlayerState *self, f32 arg1)
     CAM(self)->unk58 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_801163B0.s")
+#else
+// NONMATCHING: scale literal lands in .rodata instead of the D_80126630 late_rodata label, so IDO spills f20-f30 to the stack (sdc1) where the original stashes them in $t regs, and schedules the loop differently; same loads, stores, offsets, strides and bgtz guard.
+void func_801163B0(s8 *arg0, f32 *arg1, f32 *arg2, s32 arg3)
+{
+    f32 m0;
+    f32 m1;
+    f32 m2;
+    f32 m3;
+    f32 m4;
+    f32 m5;
+    f32 m6;
+    f32 m7;
+    f32 m8;
+    f32 scale;
+    f32 a;
+    f32 b;
+    f32 c;
+
+    m0 = arg1[0];
+    m1 = arg1[1];
+    m2 = arg1[2];
+    m3 = arg1[4];
+    m4 = arg1[5];
+    m5 = arg1[6];
+    m6 = arg1[8];
+    m7 = arg1[9];
+    m8 = arg1[10];
+    scale = 0.0078740157f;
+    do {
+        a = (f32)arg0[0] * scale;
+        b = (f32)arg0[1] * scale;
+        c = (f32)arg0[2] * scale;
+        arg2[0] = a * m0 + b * m3 + c * m6;
+        arg2[1] = a * m1 + b * m4 + c * m7;
+        arg2[2] = a * m2 + b * m5 + c * m8;
+        arg0 += 4;
+        arg2 += 3;
+        arg3--;
+    } while (arg3 > 0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_8011649C.s")
