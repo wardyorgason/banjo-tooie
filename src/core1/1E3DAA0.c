@@ -16,7 +16,7 @@ typedef struct {
     /* 0x0B */ u8 unkB;
 } Unk80025F70Arg;
 
-void func_80025F70(void *arg0, s32 arg1, s32 arg2) {
+void func_80025F70(void *arg0, u8 arg1, u8 arg2) {
     Unk80025F70Arg sp18;
 
     sp18.unk0 = 2;
@@ -40,12 +40,12 @@ typedef struct {
     /* 0x08 */ f32 unk8;
 } Unk80025FE0Arg;
 
-void func_80025FE0(void *arg0, s32 arg1, s32 arg2) {
+void func_80025FE0(void *arg0, f32 arg1, f32 arg2) {
     Unk80025FE0Arg sp18;
 
     sp18.unk0 = 0x18;
-    sp18.unk4 = *(f32 *)&arg1;
-    sp18.unk8 = *(f32 *)&arg2;
+    sp18.unk4 = arg1;
+    sp18.unk8 = arg2;
     func_80026500((u8 *)arg0 + 0x48, &sp18, 0, 0);
 }
 #endif
@@ -64,7 +64,7 @@ typedef struct {
     /* 0x0B */ u8 unkB;
 } Unk8002603CArg;
 
-void func_8002603C(void *arg0, s32 arg1, s32 arg2) {
+void func_8002603C(void *arg0, u8 arg1, u8 arg2) {
     Unk8002603CArg sp18;
 
     sp18.unk0 = 2;
