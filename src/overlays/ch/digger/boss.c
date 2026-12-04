@@ -382,6 +382,7 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+extern s32 D_8080A154_chdiggerboss;
 extern f32 D_8080A134_chdiggerboss[3];
 extern s32 D_8080A120_chdiggerboss;
 f32 func_800F2094(f32, f32);
@@ -3439,7 +3440,40 @@ void func_80807DF4_chdiggerboss(Actor* arg0)
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80807E3C_chdiggerboss.s")
+#else
+// NONMATCHING: float local sp28 at 0x2C vs 0x28; final stores (unkA4, unkC8, unkC4) scheduled in different order
+void func_80807E3C_chdiggerboss(Actor* arg0, s32 arg1) {
+    DiggerBossAdditionalMem0* mem;
+    f32 sp38[3];
+    Actor* sp34;
+    s32 sp30;
+    f32 sp28;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    if (arg1 == 4) {
+        sp30 = func_80802248_chdiggerboss(arg0);
+        ml_vec3f_clear(sp38);
+        if (func_800F1E6C(arg0->position, sp38, &mem->unkC0) == 0) {
+            sp28 = func_8010CD50(arg0, sp30);
+            mem->unkC0 = (rand_percentChance(0.5f) != 0 ? 1.0f : -1.0f) * 45.0f + sp28;
+        }
+        ml_vec3f_copy((f32*)((u8*)mem + 0xB4), arg0->position);
+        *(f32*)((u8*)mem + 0xB8) += 500.0f;
+        ml_vec3f_copy((f32*)((u8*)mem + 0xA8), arg0->position);
+        ml_translateAngleDist((f32*)((u8*)mem + 0xA8), mem->unkC0, 600.0f);
+        sp34 = func_80108528(0x131, (f32*)((u8*)mem + 0xB4), (s32)mem->unkC0, &arg0);
+        sp34->unk74_17 = 0;
+        sp34->rotation[1] = mem->unkC0;
+        func_80102FDC(sp34, rand_fBounded(1.2f, 1.6f));
+        mem->unkA4 = 2;
+        mem->unkC8 = (s32)sp34->unk0;
+        mem->unkC4 = 1.0f;
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080A154_chdiggerboss);
+    }
+}
+#endif
 
 void func_80807FD8_chdiggerboss(Actor* arg0) {
 	Hag1AdditionalMem0* temp_v0;
