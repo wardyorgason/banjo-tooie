@@ -840,7 +840,50 @@ void func_808018B0_chfpsgame(Actor* arg0)
     mem->unk55C = 0.0f;
 }
 
+s32 ml_min_i(s32, s32);
+s32 ml_max_i(s32, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808018E0_chfpsgame.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x30 (sp20 at 0x24 vs 0x20); .rodata vs R_ float labels
+void func_808018E0_chfpsgame(Actor* arg0)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+    f32 t;
+    f32 fsecs;
+    s32 secs;
+    s32 sp20;
+
+    if (mem->unk55C == 0.0f) {
+        return;
+    }
+    ml_timer_update(&mem->unk560, time_getDelta());
+    t = mem->unk560 * 0.016666668f;
+    secs = t;
+    fsecs = secs;
+    mem->unk55A[0] = (s32)fsecs;
+    mem->unk55A[1] = (s32)((t - fsecs) * 60.0f);
+    if (mem->unk558 != 0) {
+        sp20 = (s32)(time_getDelta() * 256.0f);
+        if (ml_timer_update(&mem->unk564, time_getDelta()) != 0) {
+            func_80801A8C_chfpsgame(arg0, 0.0f);
+        }
+        if (mem->unk564 > 1.0f) {
+            mem->unk559 = ml_min_i(mem->unk559 + sp20 * 4, 0xFF);
+        } else if (mem->unk564 < 0.5f) {
+            mem->unk559 = ml_max_i(mem->unk559 - sp20 * 2, 0);
+        }
+    } else {
+        if (mem->unk560 < 10.99f) {
+            func_80801A8C_chfpsgame(arg0, 60.0f);
+            return;
+        }
+        if (mem->unk55A[1] == 0) {
+            func_80801A8C_chfpsgame(arg0, 2.5f);
+        }
+    }
+}
+#endif
 
 void func_80801A8C_chfpsgame(Actor* arg0, f32 arg1)
 {
