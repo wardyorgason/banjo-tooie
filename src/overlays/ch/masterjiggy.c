@@ -8,6 +8,10 @@ extern s32 _chmasterjiggy_entrypoint_2;
 s32 _sujiggy_entrypoint_13(void);
 s32 _sujiggy_entrypoint_14(void);
 s32 _sujiggy_entrypoint_17(void);
+s32 _sujiggy_entrypoint_21(void);
+s32 _sujiggy_entrypoint_0(void);
+void func_80800744_chmasterjiggy(Actor*, s32, s32);
+void func_80800704_chmasterjiggy(Actor*, s32, s32);
 s32 func_808001D0_chmasterjiggy(Actor*, s32);
 void func_80800220_chmasterjiggy(Actor*, s32);
 void func_80800E58_chmasterjiggy(Actor*, s32);
@@ -246,7 +250,51 @@ void func_80800744_chmasterjiggy(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_808007F0_chmasterjiggy.s")
+#else
+// NONMATCHING: case 0x30: original keeps a dead compare of arg2 with 0x14F7/0x14F8 (no effect); beql delay slot; a1/a2 load order for func_80800744; jump table in .rodata
+s32 func_808007F0_chmasterjiggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 x;
+
+    switch (arg1) {
+    case 0x2E:
+        func_80800744_chmasterjiggy(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80800704_chmasterjiggy(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0xB:
+        return 3;
+    case 0x32:
+        if (arg0->unk70_10 == 3) {
+            func_80800220_chmasterjiggy(arg0, 4);
+        } else {
+            func_808001D0_chmasterjiggy(arg0, 0);
+        }
+        return 1;
+    case 0x31:
+        func_80800220_chmasterjiggy(arg0, 8);
+        if (_sujiggy_entrypoint_21()) {
+            func_808001D0_chmasterjiggy(arg0, 7);
+            return 1;
+        }
+        func_808001D0_chmasterjiggy(arg0, _sujiggy_entrypoint_17() ? 4 : 5);
+        return 1;
+    case 0x30:
+        x = ((s16*)&arg2)[0];
+        if (x == 0x14F7 || x == 0x14F8) {
+            x = 0;
+        }
+        return _sujiggy_entrypoint_0() + 1;
+    case 0x95:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 
 ActorData* chmasterjiggy_entrypoint_1()
