@@ -628,7 +628,68 @@ void func_808019D0_gcnewoption(OptionState* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801B5C_gcnewoption.s")
+#else
+// NONMATCHING: 1.9f/0.66f land in .rodata instead of the R_ labels, the float scratch registers differ ($f20-$f30), the s16 store-back round-trip (`sh`/`lh` at 0x34) is folded out by the compiler, and a couple of blocks are scheduled differently
+void func_80801B5C_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 idx;
+	s32 v;
+	f32 pos;
+	f32 t;
+
+	for (i = 0; i < arg0->unk2; i++) {
+		idx = func_80800000_gcnewoption(arg0, i);
+		t = (f32)(i + 1) * arg0->unk14;
+		pos = *(f32*)((u8*)arg0 + 0x80 + idx * 4);
+		if (arg0->unk14 * 1.9f < t - pos) {
+			*(f32*)((u8*)arg0 + 0x80 + idx * 4) = (f32)(arg0->unk2 + 1) * arg0->unk14;
+			_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), 0);
+			*(s16*)((u8*)arg0 + 0x34) = 0xFF;
+		} else if (t - pos < -(arg0->unk14 * 1.9f)) {
+			*(f32*)((u8*)arg0 + 0x80 + idx * 4) = 0.0f;
+			_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), 0);
+			*(s16*)((u8*)arg0 + 0x34) = 0xFF;
+		}
+		if (*(s16*)((u8*)arg0 + 0x34) >= 20.0f) {
+			*(s16*)((u8*)arg0 + 0x34) = *(s16*)((u8*)arg0 + 0x34) - 20.0f;
+		}
+		pos = *(f32*)((u8*)arg0 + 0x80 + idx * 4);
+		if (arg0->unk14 * 0.66f < pos && pos < arg0->unk14 * ((f32)arg0->unk2 + 0.66f)) {
+			v = _gczoombox_entrypoint_29(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+			if (v < 0xEC) {
+				_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), (s16)(v + 0x14));
+			}
+		} else {
+			v = _gczoombox_entrypoint_29(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+			if (v >= 0x14) {
+				_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), (s16)(v - 0x14));
+			}
+		}
+		if (t != pos) {
+			if (t < pos) {
+				*(f32*)((u8*)arg0 + 0x80 + idx * 4) = pos - 4.0f;
+				if (*(f32*)((u8*)arg0 + 0x80 + idx * 4) <= t) {
+					*(f32*)((u8*)arg0 + 0x80 + idx * 4) = t;
+				} else {
+					((u8*)arg0)[0x1C] |= 0x80;
+				}
+			} else if (pos < t) {
+				*(f32*)((u8*)arg0 + 0x80 + idx * 4) = pos + 4.0f;
+				if (*(f32*)((u8*)arg0 + 0x80 + idx * 4) >= t) {
+					*(f32*)((u8*)arg0 + 0x80 + idx * 4) = t;
+				} else {
+					((u8*)arg0)[0x1C] |= 0x80;
+				}
+			}
+			pos = *(f32*)((u8*)arg0 + 0x80 + idx * 4);
+			_gczoombox_entrypoint_38(*(s32*)((u8*)arg0 + 0x3C + idx * 4),
+			                         (s32)(pos + *(s16*)((u8*)arg0 + 0x256)));
+		}
+	}
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801E68_gcnewoption.s")
