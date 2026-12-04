@@ -1,4 +1,5 @@
 #include "common.h"
+#include "AssetStructs.h"
 
 #include "vector.h"
 
@@ -22,6 +23,7 @@ extern Vector *D_8012B7F0[2];
 extern u8 assets_ROM_START[];
 
 void rom_read_word(u32, void *);
+void rom_dma_read(void *, u32, s32);
 void *defrag(void *);
 
 typedef struct {
@@ -36,6 +38,7 @@ void func_800D55A0(void);
 void func_800D55DC();
 void func_800D56C4();
 void func_800D5688(void);
+void func_800E6950(s32, s32, void *);
 
 void func_800D5440(arg0)
     s32 arg0;
@@ -285,7 +288,48 @@ void func_800D5E94()
     func_800D54F0();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5EB4.s")
+#else
+// NONMATCHING: register choice, spill slot of the pad temp (0x1C vs 0x20), the arg2<r test
+// written as beqz instead of bnez, and the original's extra tail branch (unreachable join).
+s32 func_800D5EB4(s32 arg0, ModelBin *arg1, s32 arg2)
+{
+    s32 r;
+    s32 pad;
+
+    if (func_800D5AB4(arg0) < 0)
+    {
+        return 0;
+    }
+    rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+    if (D_8012B440.unk0_4 & 1)
+    {
+        func_800E6950(arg0, 0, arg1);
+        return D_8012B7E8;
+    }
+    rom_read_word(D_8011B900 + arg0 * 4 + 4, &D_8012B444);
+    r = (*(u32 *)&D_8012B444 >> 6) - (*(u32 *)&D_8012B440 >> 6);
+    if (r & 1)
+    {
+        r++;
+    }
+    pad = r;
+    if (r & 0xF)
+    {
+        pad = (r - (r & 0xF)) + 0x10;
+    }
+    if (arg2 < r)
+    {
+        pad = 0;
+    }
+    else
+    {
+        rom_dma_read(arg1, D_8012B448 + (*(u32 *)&D_8012B440 >> 6), r);
+    }
+    return pad;
+}
+#endif
 
 void func_800D5FDC(s32 arg0)
 {
