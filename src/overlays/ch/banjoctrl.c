@@ -451,7 +451,64 @@ void func_80800D50_chbanjoctrl(ChBanjoCtrl* arg0)
     }
 }
 
+extern f32 D_808012F4_chbanjoctrl[];
+s32 func_8001210C(s32);
+s32 func_800F7058(s32);
+s32 func_800F6590(s32);
+s32 func_800F7018(s32);
+s32 func_800F6AA4(s32);
+s32 func_800F55D0(s32);
+s32 func_800F6438(s32);
+s32 func_800C696C(f32*, f32, f32, s32, f32*);
+f32 func_800F1DF4(f32[3], f32[3]);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800DF8_chbanjoctrl.s")
+#else
+// NONMATCHING: stack slot offsets, fadd operand order, yaw reload (lw vs lwc1+mfc1), rodata offsets; same operations
+void func_80800DF8_chbanjoctrl(ChBanjoCtrl* arg0)
+{
+    s32 idx;
+    s32 i;
+    f32 st[2];
+    s32 pad;
+    f32 vec[3];
+    f32 first;
+    f32 angle;
+
+    if (func_8001210C(4) == 0) {
+        return;
+    }
+    idx = character_getActiveIndex();
+    if (func_800F7058(idx) == 2 || func_800F6590(idx) || func_800F7018(idx) || func_800F6DA0(idx) ||
+        func_800F6E40(idx) || func_800F56AC(idx) != 0x14 || func_800F6AA4(idx) || func_800F55D0(idx) ||
+        !func_800F6478(idx) || !func_800F6438(idx)) {
+        return;
+    }
+    if (character_isStable(idx)) {
+        first = 0.0f;
+        st[1] = 0.0f;
+        st[0] = func_800F1DF4(D_808012F4_chbanjoctrl, (f32*)((u8*)arg0 + 0x18));
+        for (i = 0; i != 600; i += 100) {
+            angle = (f32)i + 3200.0f;
+            ml_vec3f_getVecFromYaw(vec, st[0], angle);
+            vec[1] = -3000.0f;
+            if (func_800C696C(vec, 100.0f, -100.0f, 0, &vec[1])) {
+                if (vec[1] > -3020.0f && vec[1] < -2980.0f) {
+                    st[1] = angle;
+                    if (first == 0.0f) {
+                        first = angle;
+                    }
+                }
+            }
+        }
+        ml_vec3f_getVecFromYaw(vec, st[0], (st[1] + first) * 0.5f);
+        vec[1] = -3000.0f;
+        func_800F7D90(character_getActiveIndex(), 0x52, vec, 1);
+    }
+}
+#endif
 
 void func_800FECB8(s32);
 void func_800FCAE0(s32, s32, s32);
