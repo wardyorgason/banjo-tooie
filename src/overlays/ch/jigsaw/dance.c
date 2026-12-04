@@ -93,7 +93,46 @@ void chjigsawdance_entrypoint_0(Actor* arg0, s32 arg1)
     arg0->unk50 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/dance/chjigsawdance_entrypoint_1.s")
+void chjigsawdance_entrypoint_1(Actor* arg0, s32 arg1)
+{
+    AnimCtrl *anim;
+
+    switch (arg1)
+    {
+    case 3:
+        if (arg0->unk70_10 == 1)
+        {
+            func_80101FDC(arg0, 2);
+            anctrl_setPlaybackType(func_80104248(arg0), 1);
+        }
+        break;
+    case 2:
+        func_80101FDC(arg0, 3);
+        break;
+    case 1:
+        func_80101FDC(arg0, 4);
+        break;
+    case 4:
+        func_8010D254(arg0->position);
+        arg0->rotation[1] = func_80090010();
+        anim = func_80104248(arg0);
+        anctrl_setSmoothTransition(anim, 0);
+        anctrl_setStart(anim, anctrl_getAnimTimer(func_8008FD20()));
+        anctrl_setDuration(anim, 1000.0f);
+        anctrl_start(anim);
+        break;
+    case 5:
+        if (arg0->unk6C_0 != 0)
+        {
+            func_800C8B84(arg0->unk6C_0);
+            arg0->unk6C_0 = 0;
+        }
+        func_800FFA88(arg0->unk0);
+        break;
+    default:
+        break;
+    }
+}
 
 extern ActorData D_80800488_chjigsawdance;
 ActorData* chjigsawdance_entrypoint_2()
