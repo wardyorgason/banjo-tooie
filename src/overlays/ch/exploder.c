@@ -212,7 +212,45 @@ s32 func_808002FC_chexploder(Actor* arg0)
 }
 #endif
 
+extern s16 D_80801B28_chexploder[][5];
+extern s32 D_80801BA0_chexploder[];
+void func_8010D930(s32, s32, f32*, s32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_8080067C_chexploder.s")
+#else
+// NONMATCHING: frame 64 vs 56, registers, spill slots, .rodata vs R_ label; same operations
+void func_8080067C_chexploder(Actor* arg0, u8* arg1, f32* arg2)
+{
+    u8* mem;
+    s16* e;
+    f32 r;
+    f32 step;
+    s32 a;
+    s32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(f32*)(mem + 0x5C) < 0.1f) {
+        return;
+    }
+    if (mem[0x12] != 0 && mem[0x56] == 0) {
+        a = mem[0x12] - 1;
+        e = D_80801B28_chexploder[a];
+        a = e[0];
+        b = e[1];
+        r = rand_fBounded((f32)e[2] * 0.00390625f, (f32)e[3] * 0.00390625f);
+        step = (f32)e[4] * 0.00390625f;
+        func_800C4B7C(a);
+        func_800C4B64(r - ((f32)arg1[0x38] - 1.0f) * step);
+        func_800C4B70(b - arg1[0x38] * 4000 + 4000);
+        func_8010D930(7, *(u32*)((u8*)arg0 + 0x70) & 1, arg2, D_80801BA0_chexploder);
+        if (*(s16*)(mem + 0x54) & 0x100) {
+            mem[0x56] = 1;
+        }
+    }
+    *(f32*)(mem + 0x5C) = 0.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800834_chexploder.s")
 
