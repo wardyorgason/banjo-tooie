@@ -57,10 +57,6 @@ typedef struct {
 void subaddierouteDll_entrypoint_0(void);
 s32 func_8080011C_subaddierouteDll(s32, s16 *);
 void func_8080024C_subaddierouteDll(u8 *, s32, s32);
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_1.s")
-#else
-// NONMATCHING: frame 368 vs 376: tmp array at sp+112 vs sp+120 (8 extra bytes of locals in original)
 void subaddierouteDll_entrypoint_1(Actor *);
 s32 func_808006D0_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
 s32 func_80800828_subaddierouteDll(Actor *, RouteDllMem *, f32, f32, s32);
@@ -97,7 +93,6 @@ void func_80800000_subaddierouteDll(void)
         g->unk0 = 0;
     }
 }
-#endif
 
 void subaddierouteDll_entrypoint_0(void)
 {
@@ -179,6 +174,10 @@ void func_8080024C_subaddierouteDll(u8 *arg0, s32 arg1, s32 arg2)
     *arg0 = p - arg0 - 1;
 }
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_1.s")
+#else
+// NONMATCHING: frame 368 vs 376: tmp array at sp+112 vs sp+120 (8 extra bytes of locals in original)
 void subaddierouteDll_entrypoint_1(Actor *arg0)
 {
     s16 tmp[128];
@@ -222,6 +221,7 @@ void subaddierouteDll_entrypoint_1(Actor *arg0)
         }
     }
 }
+#endif
 
 void subaddierouteDll_entrypoint_2(Actor *arg0)
 {
