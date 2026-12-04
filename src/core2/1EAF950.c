@@ -701,7 +701,122 @@ void func_800D7908(f32 *arg0, f32 *arg1)
     arg0[0x14] = sp1C[0];
 }
 
+typedef struct {
+    u32 unk0;
+    u8 pad4[0x8];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 pad18[0xC];
+    u32 unk24;
+    u32 unk28;
+    u8 pad2C[0x4];
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    u32 unk40;
+    u32 unk44;
+} SplineActorState_1EAF950;
+
+void func_800C810C(void *, f32, f32 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7948.s")
+#else
+// NONMATCHING: register numbers, stack slot offsets, and scheduling of the strided position loops
+void func_800D7948(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    SplineActorState_1EAF950 *p;
+    f32 sp54[3];
+    f32 sp64[3];
+    f32 sp70[3];
+    f32 sp40[3];
+    f32 frac;
+    f32 cur;
+    s32 i;
+    u32 u;
+    s16 *src;
+
+    p = func_80105494(arg0);
+    if (arg1 & 0x300) {
+        func_800C810C(func_800D7520(((s32)p->unk0 << 21) >> 22), p->unkC, sp70, sp64);
+        if (arg1 & 1) {
+            if (arg1 & 0x100) {
+                arg0->unk54 = sp64[1];
+            }
+            if (arg1 & 0x200) {
+                arg0->unk50 = sp64[0];
+            }
+        }
+        else {
+            if (arg1 & 0x100) {
+                if (180.0f <= sp64[1]) {
+                    arg0->unk54 = sp64[1] - 180.0f;
+                }
+                else {
+                    arg0->unk54 = sp64[1] + 180.0f;
+                }
+            }
+            if (arg1 & 0x200) {
+                arg0->unk50 = 360.0f - sp64[0];
+            }
+        }
+    }
+    u = (p->unk24 << 23) >> 29;
+    if (u != 0) {
+        src = (s16 *)(D_8012C014 + (u - 1) * 12);
+        if (*(u32 *)src & 0x40000000) {
+            for (i = 0; i < 3; i++) {
+                sp54[i] = (f32)src[i + 1];
+            }
+        }
+        else {
+            for (i = 0; i < 3; i++) {
+                sp54[i] = (f32)*(s16 *)(*(s32 *)((u8 *)src + 8) + i * 2 + 4);
+            }
+        }
+        func_800D7908((f32 *)arg0, sp54);
+    }
+    else if ((p->unk28 & 0x3F) != 0) {
+        func_800D7908((f32 *)arg0,
+                      (f32 *)((u8 *)func_80106790((Unk80132ED0 *)D_8012BF70[p->unk28 & 0x3F]) + 4));
+    }
+    else if (p->unk24 & 0x2000) {
+        activePlayer_getCoords(sp40);
+        func_800D7908((f32 *)arg0, sp40);
+    }
+    else {
+        cur = (p->unk44 >> 31) ? D_8012C000 : p->unkC;
+        if (p->unk38 <= cur && cur < p->unk3C) {
+            frac = (cur - p->unk38) / (p->unk3C - p->unk38);
+            if (((p->unk44 << 1) >> 30) & 1) {
+                if (arg1 & 0x800) {
+                    arg0->unk54 = ml_normalizeAngle_f(
+                        func_800F1DCC((f32)(p->unk40 >> 23), (f32)((p->unk40 << 9) >> 23)) * frac
+                        + (f32)((p->unk40 << 9) >> 23));
+                }
+                if (arg1 & 0x1000) {
+                    arg0->unk50 = ml_normalizeAngle_f(
+                        func_800F1DCC((f32)((p->unk44 << 3) >> 23), (f32)((p->unk40 << 18) >> 23)) * frac
+                        + (f32)((p->unk40 << 18) >> 23));
+                }
+            }
+            if (((p->unk44 << 1) >> 30) & 2) {
+                p->unk14 = (p->unk34 - p->unk30) * frac + p->unk30;
+            }
+        }
+        else if (p->unk38 != 0.0f || p->unk3C != 0.0f) {
+            p->unk38 = 0.0f;
+            *(u8 *)((u8 *)p + 0x44) &= 0xFF7F;
+            p->unk3C = 0.0f;
+        }
+    }
+    func_800D7900((s32)arg0);
+    arg0->rotation[1] = arg0->unk54;
+    arg0->rotation[0] = arg0->unk50;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7DE8.s")
