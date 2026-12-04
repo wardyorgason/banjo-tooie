@@ -94,6 +94,8 @@ void func_800DF744(s32, s32);
 void _subaddieDll_entrypoint_7(Actor*, s32);
 s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
 void func_800F18FC(f32*, f32*, f32*);
+extern s32 D_808049FC_chweldarboss;
+extern s32 D_80804A10_chweldarboss;
 extern s32 D_80804A94_chweldarboss;
 
 extern ActorData D_808047C4_chweldarboss;
@@ -280,7 +282,24 @@ void func_80802ABC_chweldarboss(Actor* arg0, f32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802B1C_chweldarboss.s")
+void func_80802B1C_chweldarboss(Actor* arg0)
+{
+    s32 r;
+    f32 sp78[3];
+    s32 i;
+
+    r = func_800B53A4(8);
+    for (i = 0; i != 8; i++) {
+        ml_vec3f_getVecFromYaw(sp78, (f32)i * 45.0f, rand_fBounded(120.0f, 160.0f));
+        ml_vec3f_add(sp78, arg0->position);
+        sp78[1] += rand_fBounded(10.0f, 50.0f);
+        func_800BABB8(r, sp78, arg0->position, 1.0f, &D_80804A10_chweldarboss);
+    }
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808049FC_chweldarboss);
+    func_800E15CC(0, 30.0f, 0.9f);
+    func_80018820(0, 1.8f, 0.75f);
+}
+
 
 f32 func_80802C9C_chweldarboss(Actor* arg0, s32 arg1)
 {
