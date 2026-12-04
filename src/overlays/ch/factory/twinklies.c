@@ -123,7 +123,53 @@ ActorData* chfactorytwinklies_entrypoint_5()
 {
     return &D_80802380_chfactorytwinklies;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800048_chfactorytwinklies.s")
+#else
+// NONMATCHING: frame 48 vs 56 (the original spills the active index to two slots, 0x2C and 0x34),
+// the loop's three 0x34/0x38/0x3C stores are scheduled before the counter/pointer increments here,
+// and the i*12 shift uses t8 instead of t7
+void func_80800048_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    s32 idx;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = character_getActiveIndex();
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            ((s32*)mem)[i] = 0;
+            ((s32*)mem)[i * 3 + 13] = 0;
+            ((s32*)mem)[i * 3 + 14] = 0;
+            ((s32*)mem)[i * 3 + 15] = 0;
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+    func_800946C4(character_getPlayerState(idx), 1);
+    _susubgame_entrypoint_0(arg0, (u8*)mem + 0xAC, 0);
+    _susubgame_entrypoint_11(0);
+    func_800A16BC(1);
+    switch (character_getTransform(idx)) {
+    case 0xA:
+        func_800D2748(0xEF, 0x57);
+        break;
+    case 0xB:
+        func_800D2748(0xEF, 0x58);
+        break;
+    case 0xD:
+        func_800D2748(0xEF, 0x59);
+        break;
+    case 0x7:
+        func_800D2748(0xEF, 0x5A);
+        break;
+    default:
+        func_800D2748(0xEF, 0x5B);
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808001A0_chfactorytwinklies.s")
