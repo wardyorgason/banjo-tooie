@@ -1,9 +1,24 @@
 #include "core2/1EDC7B0.h"
 
+s32 func_800CC338(f32 *, s32, s32);
+
 void func_80102EC0(s32 arg0) 
 {
 }
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC7B0/func_80102EC8.s")
+#else
+// NONMATCHING: flags word in $v0 (original $v1), bool in $v1 (original $v0), one extra move v0,v1 before jr ra
+s32 func_80102EC8(Actor *arg0, f32 *arg1)
+{
+	s32 ret;
+
+	ret = arg0->unk70_25 == 0 ||
+		func_800CC338(arg1, arg0->unk70_25 - 1, arg0->unk70_4 - 1) != -1;
+	return ret;
+}
+#endif
 
 s32 func_80102F14(Actor *arg0)
 {
