@@ -9,6 +9,16 @@ void func_800F7CF4(s32, s32, f32 *);
 void func_808004B8_chcoderoombits(Actor *);
 void func_8080040C_chcoderoombits(Actor *, s32, s32);
 void func_80101FDC(Actor *, u32);
+s32 func_800D3F2C(s32);
+void _gcfrontend_entrypoint_9(s32);
+s32 func_80800FDC_chcoderoombits(void);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void func_80800D90_chcoderoombits(Actor *, s32);
+void func_8080091C_chcoderoombits(Actor *);
+void func_80800998_chcoderoombits(Actor *);
+s32 flag_getValue(GameFlag);
+s32 func_80800B40_chcoderoombits();
+s32 func_8080077C_chcoderoombits();
 
 extern ActorData D_80801170_chcoderoombits;
 ActorData* chcoderoombits_entrypoint_0()
@@ -116,9 +126,158 @@ void func_808004B8_chcoderoombits(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080052C_chcoderoombits.s")
+#else
+// NONMATCHING: flags 6/7/2 live in stack slots (not s6/s7/s2) and the node/cursor pointers are swapped in registers; frame 0x50 vs 0x40
+s32 func_8080052C_chcoderoombits(Actor *arg0, u8 *arg1) {
+    ChCodeRoomBitsNode *node;
+    s16 *cur;
+    void *mem;
+    s32 flag2;
+    s32 flag6;
+    s32 flag7;
+    s32 flag19;
+    s32 more;
 
+    flag2 = 0;
+    flag6 = 0;
+    flag7 = 0;
+    cur = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
+    mem = actor_getAdditionalMem(arg0, 0);
+    node = &D_808011F4_chcoderoombits;
+    if (node->unk0 != 0) {
+        do {
+            if (func_80800B40_chcoderoombits(arg0, node) == 0) {
+                do {
+                    if (arg1[0] != ((u8 *)node->unk0)[*cur]) {
+                        *cur = 0;
+                        break;
+                    }
+                    if (node->unkA != 0) {
+                        if (((u8 *)mem)[0x19] == 0) {
+                            *cur = 0;
+                            break;
+                        }
+                    } else if (((u8 *)mem)[0x19] != 0) {
+                        *cur = 0;
+                        break;
+                    }
+                    if (node->unkA == 0) {
+                        flag6 = 1;
+                    } else {
+                        flag7 = 1;
+                    }
+                    *cur = *cur + 1;
+                    if (((u8 *)node->unk0)[*cur] == 0) {
+                        func_808004B8_chcoderoombits(arg0);
+                        return func_8080077C_chcoderoombits(arg0, (void *)node);
+                    }
+                    if (node->unkA != 0) {
+                        break;
+                    }
+                    if (flag2 != 0) {
+                        break;
+                    }
+                    flag2 = 1;
+                    func_80800D90_chcoderoombits(arg0, arg1[1] - 1);
+                    func_800FC660(0xE);
+                } while (0);
+            }
+            more = node->unkC;
+            node++;
+            cur++;
+        } while (more != 0);
+    }
+
+    flag19 = ((u8 *)mem)[0x19];
+    if (flag7 == 0 && flag6 != 0 && flag19 != 0) {
+        func_8080091C_chcoderoombits(arg0);
+    }
+    if (flag7 != 0 && flag6 == 0) {
+        func_80800998_chcoderoombits(arg0);
+        func_80800E28_chcoderoombits(arg0);
+    }
+    if (flag6 != 0) {
+        return 0;
+    }
+    if (flag7 != 0) {
+        return 0;
+    }
+    func_808004B8_chcoderoombits(arg0);
+    if (flag19 != 0) {
+        return 0;
+    }
+    func_800FC660(0xF);
+    if (flag_getValue(0x668)) {
+        return 0;
+    }
+    flag_setValueTrue(0x668);
+    _subaddiedialog_entrypoint_11(arg0->unk0, 0x115A, 6, 0, 0);
+    func_800F7F98(character_getActiveIndex(), 1);
+    return 1;
+}
+#endif
+
+typedef struct {
+    s32 unk0;
+    u16 unk4;
+    u16 unk6;
+    u16 unk8;
+    u8 unkA;
+} Struct_8080077C;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080077C_chcoderoombits.s")
+#else
+// NONMATCHING: v1/a1 register choice; the unkA/unk8 tail is a plain branch instead of branch-likely
+s32 func_8080077C_chcoderoombits(Actor *arg0, Struct_8080077C *arg1) {
+    void *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if ((void *)arg1 == (void *)&D_808011F4_chcoderoombits) {
+        func_800FC660(0xE);
+        ((u8 *)mem)[0x19] = 1;
+        return 0;
+    }
+    func_800FC660(0x10);
+    switch (arg1->unk4) {
+    case 1:
+        func_800D3F2C(arg1->unk6);
+        break;
+    case 2:
+        _gcfrontend_entrypoint_9(arg1->unk6);
+        break;
+    case 3:
+        for (i = 0x20; i < 0x2D; i++) {
+            _gcfrontend_entrypoint_9(i);
+        }
+        for (i = 0x60; i < 0x77; i++) {
+            _gcfrontend_entrypoint_9(i);
+        }
+        for (i = 0x80; i != 0x86; i++) {
+            _gcfrontend_entrypoint_9(i);
+        }
+        flag_setValueTrue(0xC08);
+        flag_setValueTrue(0xC09);
+        flag_setValueTrue(0xC0A);
+        flag_setValueTrue(0xC0C);
+        break;
+    }
+    if (arg1->unk8 == 0) {
+        return 1;
+    }
+    if (func_80800FDC_chcoderoombits() == 1) {
+        if (arg1->unkA == 0) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x115B, 6, 0, 0);
+        }
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1->unk8, 6, 0, 0);
+    func_800F7F98(character_getActiveIndex(), 1);
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080091C_chcoderoombits.s")

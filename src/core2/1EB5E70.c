@@ -1,5 +1,30 @@
 #include "core2/1EB5E70.h"
 
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_subtract(f32 *, f32 *);
+extern f32 D_8012CEFC;
+extern f32 D_8012CF00[3];
+extern f32 D_8012CF10[3];
+extern f32 D_8012CF20[3];
+extern f32 D_8012CF2C;
+extern f32 D_8012CF30[3];
+extern f32 D_8012CF40[3];
+extern f32 D_8012CF50[3];
+extern f32 D_8012CED0[3];
+extern f32 D_8012CEE0[3];
+extern f32 D_8012CEF0[3];
+extern f32 D_8012CEC8;
+
+typedef struct {
+    u8 pad0[8];
+    f32 unk8[3];
+    f32 unk14[3];
+    s8 unk20;
+    u8 unk21;
+    s16 unk22;
+    s32 unk24;
+} Struct_800DCB58;
+
 extern s32 D_8012C824;
 extern s32 D_8012C940;
 extern s32 D_8012C850[];
@@ -215,11 +240,143 @@ void func_800DC84C(GfxCtx_800DCF48 *arg0, Struct_800DC634 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DC958.s")
+#else
+// NONMATCHING: same calls and stores; dot product loads and float add order differ in register/scheduling only
+void func_800DC958(GfxCtx_800DCF48 *arg0, Struct_800DCB58 *arg1) {
+    f32 dot;
 
+    if (arg1->unk21 & 2) {
+        func_80019AA0(D_8012CE58, func_800ADE2C(D_8012C968, arg1->unk20));
+    }
+    func_800193C4(D_8012CEE0, arg1->unk8);
+    func_800193C4(D_8012CEF0, arg1->unk14);
+    if (arg1->unk21 & 2) {
+        mlMtxPop();
+    }
+    ml_getdiff_vec3f(D_8012CED0, D_8012CEF0, D_8012CEE0);
+    ml_vec3f_subtract(D_8012CEE0, D_8012CE98);
+    dot = D_8012CED0[0] * D_8012CEE0[0] + D_8012CED0[1] * D_8012CEE0[1];
+    dot = dot + D_8012CED0[2] * D_8012CEE0[2];
+    dot = -dot;
+    if (arg1->unk21 & 1) {
+        D_8012CEC8 = dot;
+        if (dot >= 0) {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else if (arg1->unk22) {
+            func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+        }
+    } else {
+        D_8012CEC8 = dot;
+        if (dot >= 0) {
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DCB58.s")
+#else
+// NONMATCHING: same calls and stores; register choice and float add/load scheduling differ in the dot product
+void func_800DCB58(GfxCtx_800DCF48 *arg0, Struct_800DCB58 *arg1) {
+    f32 dot;
 
+    func_800DC580(D_8012CF10, arg1->unk8);
+    func_800DC580(D_8012CF20, arg1->unk14);
+    ml_getdiff_vec3f(D_8012CF00, D_8012CF20, D_8012CF10);
+    ml_vec3f_subtract(D_8012CF10, D_8012CE98);
+    dot = D_8012CF00[0] * D_8012CF10[0] + D_8012CF00[1] * D_8012CF10[1];
+    dot = dot + D_8012CF00[2] * D_8012CF10[2];
+    dot = -dot;
+    if (arg1->unk21 & 1) {
+        D_8012CEFC = dot;
+        if (dot >= 0) {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else if (arg1->unk22) {
+            func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+        }
+    } else {
+        D_8012CEFC = dot;
+        if (dot >= 0) {
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DCD10.s")
+#else
+// NONMATCHING: same calls and stores as the original; register choice and float scheduling differ in the dot product
+void func_800DCD10(GfxCtx_800DCF48 *arg0, Struct_800DCB58 *arg1) {
+    f32 dot;
+
+    func_800DC5BC(D_8012CF40, arg1->unk8);
+    func_800DC5BC(D_8012CF50, arg1->unk14);
+    ml_getdiff_vec3f(D_8012CF30, D_8012CF50, D_8012CF40);
+    ml_vec3f_subtract(D_8012CF40, D_8012CE98);
+    dot = D_8012CF30[0] * D_8012CF40[0] + D_8012CF30[1] * D_8012CF40[1];
+    dot = dot + D_8012CF30[2] * D_8012CF40[2];
+    dot = -dot;
+    if (arg1->unk21 & 1) {
+        D_8012CF2C = dot;
+        if (dot >= 0) {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else if (arg1->unk22) {
+            func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+        }
+    } else {
+        D_8012CF2C = dot;
+        if (dot >= 0) {
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+        }
+    }
+}
+#endif
 
 void func_800DCEC8(Gfx **gfx, s32 *arg1) {
     switch (arg1[2]) {
@@ -455,7 +612,68 @@ void func_800DD65C(Gfx **gfx, Struct_800DD65C *arg1) {
     gSPDisplayList((*gfx)++, osVirtualToPhysical(addr));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD728.s")
+#else
+// NONMATCHING: same calls, stores and DLs; frame is 8 bytes smaller and the loop cursor/arg1 registers differ
+void func_800DD728(GfxCtx_800DCF48 *arg0, s16 *arg1) {
+    void *mtx1;
+    void *mtx2;
+    s32 sp6C;
+    s32 sp68;
+    s16 *cur;
+    s16 next;
+
+    sp6C = arg1[0x16];
+    sp68 = arg1[0x16];
+    mtx1 = mlMtx_get_stack_pointer();
+    mtx2 = func_80018BB4();
+    mlMtxApply(arg0->mtx);
+    if (arg1[0x17] & 1) {
+        if (arg1[0x10]) {
+            func_8010F070(mtx1, &sp68, arg1[0x10]);
+        }
+        if (arg1[0xA]) {
+            func_8010F070(mtx2, &sp68, arg1[0xA]);
+        }
+    }
+    if (D_8012CEC4) {
+        if (arg1[0x10]) {
+            D_8012CEC4(mtx1, &sp6C, arg1[0x10]);
+        }
+        if (arg1[0xA]) {
+            D_8012CEC4(mtx2, &sp6C, arg1[0xA]);
+        }
+    }
+    gSPDisplayList(arg0->gfx++, osVirtualToPhysical(&D_8012C960->dl[arg1[4]]));
+    if (arg1[5] != 0) {
+        cur = arg1 + 1;
+        do {
+            if (arg1[0x17] & 1) {
+                if (cur[0x10]) {
+                    func_8010F070(mtx1, &sp68, cur[0x10]);
+                }
+                if (cur[0xA]) {
+                    func_8010F070(mtx2, &sp68, cur[0xA]);
+                }
+            }
+            if (D_8012CEC4) {
+                if (cur[0x10]) {
+                    D_8012CEC4(mtx1, &sp6C, cur[0x10]);
+                }
+                if (cur[0xA]) {
+                    D_8012CEC4(mtx2, &sp6C, cur[0xA]);
+                }
+            }
+            gSPMatrix(arg0->gfx++, arg0->mtx, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(arg0->gfx++, osVirtualToPhysical(&D_8012C960->dl[cur[4]]));
+            next = cur[5];
+            cur++;
+        } while (next != 0);
+    }
+    arg0->mtx++;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD998.s")
 
