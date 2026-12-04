@@ -30,9 +30,11 @@ typedef struct {
     s16 unk0;
     u8 unk2;
     u8 unk3;
-    u8 pad4[8];
+    u8 unk4;
+    u8 pad5[3];
+    f32 unk8;
     f32 unkC;
-    u8 pad10[4];
+    f32 unk10;
     f32 unk14[3];
     u8 pad20[0x18];
     s32 unk38;
@@ -42,7 +44,8 @@ typedef struct {
 
 s32 func_800C6C94(f32*, f32, f32*, s32);
 s32 func_80114184(Unk4184*, f32*, f32, s32, s32);
-s32 func_8011458C(f32*, s32, f32*);
+s32 func_8011458C(f32*, f32*, f32*);
+f32 func_80114774(Unk4184*, f32*, s32, f32*);
 f32 func_800C9588();
 s32 func_800C954C();
 f32 ml_vec3f_magnitude_sq(f32*);
@@ -643,14 +646,14 @@ typedef struct {
     u32 unk8_0 : 1;
 } Unk8458C_Item;
 
-s16** func_800BE444(s32);
+s16** func_800BE444(f32*);
 Unk8458C_Item* func_800E9E88(s16*);
 Unk8458C_Item* func_800E9EB4(s16*);
 Actor* func_80106790(Unk80132ED0*);
 s32 func_801072A8(Actor*);
 f32 func_800EC75C(s32, f32*);
 
-s32 func_8011458C(f32* arg0, s32 arg1, f32* arg2)
+s32 func_8011458C(f32* arg0, f32* arg1, f32* arg2)
 {
     s16** list;
     Unk8458C_Item* p;
@@ -700,7 +703,7 @@ s32 func_8011458C(f32* arg0, s32 arg1, f32* arg2)
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114774.s")
 #else
 // NONMATCHING: frame 72 vs 64 (extra 8-byte local in original), sp44 slot offset, rodata vs R_ label
-f32 func_80114774(Unk4184* arg0, f32* arg1, s32 arg2, s32 arg3)
+f32 func_80114774(Unk4184* arg0, f32* arg1, s32 arg2, f32* arg3)
 {
     f32 sp44;
     f32 res;
@@ -736,7 +739,80 @@ f32 func_80114774(Unk4184* arg0, f32* arg1, s32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011490C.s")
+#else
+// NONMATCHING: stack slot offsets of the local arrays only (frame size same)
+s32 func_8010FF80(s32);
+s32 func_800E36D0(s32[3], s32[3], f32[3], f32[3]);
+void func_800BED18(s32*, s32*);
+s32 func_800BCC58(void);
+void func_800BCC28(f32*, f32*);
+s32 func_800A940C(s32);
+f32 func_800C5190(s32);
+void ml_vec3i_to_vec3f(f32[3], s32[3]);
+
+void func_8011490C(Unk4184* arg0, s32 arg1, s32 arg2)
+{
+    f32* v;
+    s32 sp7C[3];
+    s32 sp70[3];
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 scale;
+    s32 i;
+
+    v = (f32*)func_8010FF80(arg1);
+    func_800BED18(sp7C, sp70);
+    func_800CA8F4(v, sp94, sp88);
+    if (func_800BCC58() != 0) {
+        ml_vec3i_to_vec3f(sp5C, sp7C);
+        ml_vec3i_to_vec3f(sp50, sp70);
+        func_800BCC28(sp5C, sp5C);
+        func_800BCC28(sp50, sp50);
+        for (i = 0; i < 3; i++) {
+            if (sp5C[i] < (f32)sp7C[i]) {
+                sp7C[i] = (s32)sp5C[i];
+            }
+            if ((f32)sp70[i] < sp50[i]) {
+                sp70[i] = (s32)sp50[i];
+            }
+            if ((f32)sp70[i] < sp5C[i]) {
+                sp70[i] = (s32)sp5C[i];
+            }
+            if (sp50[i] < (f32)sp7C[i]) {
+                sp7C[i] = (s32)sp50[i];
+            }
+        }
+    }
+    arg0->unk10 = (f32)func_800E36D0(sp7C, sp70, sp94, sp88) + 100.0f;
+    if (arg0->unk10 < 1000.0f) {
+        arg0->unk10 = 1000.0f;
+    } else if (arg0->unk10 > 32000.0f) {
+        arg0->unk10 = 32000.0f;
+    }
+    arg0->unkC = arg0->unk10 * 0.0078125f;
+    if (arg0->unk8 > 0.0f) {
+        arg0->unkC = arg0->unk8;
+    } else if (arg0->unkC < 10.0f) {
+        arg0->unkC = 10.0f;
+    } else {
+        arg0->unkC = ml_min_f(arg0->unkC, func_80114774(arg0, v, arg1, sp94));
+    }
+    scale = 1.0f / func_800C5190(func_800A940C(arg2));
+    if (scale != 1.0f) {
+        arg0->unkC *= scale;
+        arg0->unk10 *= scale;
+    }
+    if (arg0->unk8 > 0.0f && arg0->unk4 != 0) {
+        arg0->unk4 = 0;
+        arg0->unk8 = 0.0f;
+    }
+    arg0->unk3 = 0;
+}
+#endif
 
 typedef struct {
     s32 unk0;
