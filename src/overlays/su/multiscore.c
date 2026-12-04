@@ -158,7 +158,42 @@ void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_2.s")
+s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4) {
+    s32 order[4];
+    s32 rank[4];
+    s32 val[4];
+    s32 unk[4];
+    s32 i;
+    s32 n;
+
+    for (i = 0; i < arg4; i++) {
+        order[i] = i;
+        val[i] = arg0[i];
+        unk[i] = 0;
+    }
+    if (arg3 == 0) {
+        sumultiscore_entrypoint_0(val, order, arg4);
+        func_800AA200(0);
+    } else {
+        sumultiscore_entrypoint_1(val, order, arg4);
+        func_800AA200(1);
+    }
+    func_80800140_sumultiscore(val, unk, rank, arg4);
+    for (i = 0; i < arg4; i++) {
+        arg1[order[i]] = rank[i];
+        arg2[order[i]] = unk[i];
+    }
+    if (func_800D3948()) {
+        n = _gcstatusDll_entrypoint_11();
+        for (i = 0; i < n; i++) {
+            func_800AA20C(i, arg0[i]);
+        }
+    }
+    if (rank[0] == rank[1]) {
+        return 0;
+    }
+    return order[0] + 1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_3.s")
