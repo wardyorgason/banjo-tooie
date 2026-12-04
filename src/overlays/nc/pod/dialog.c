@@ -78,6 +78,7 @@ void ml_getdiff_vec3f(f32*, f32*, f32*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 void func_8009055C(s32, s32);
 s32 _ncpod_entrypoint_5(NcPodDialog*, s32, s32, s32, s32);
+s32 func_80800128_ncpoddialog(s32, f32*, s32, s32, s32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -122,7 +123,40 @@ void func_8080008C_ncpoddialog(NcPodDialog *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800338_ncpoddialog.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800584_ncpoddialog.s")
+s32 func_80800584_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 *arg6, s32 arg7)
+{
+    f32 sp30[2];
+    s32 ret;
+
+    ret = 0;
+    func_80800128_ncpoddialog(arg0, sp30, arg3, arg4, arg7);
+    if (arg6[0] == 0) {
+        arg1[0] = sp30[0];
+        arg1[1] = sp30[1];
+        arg2[0] = sp30[0];
+        arg2[1] = sp30[1];
+        arg6[0] = 1;
+        ret = 2;
+    } else {
+        if (sp30[0] < arg1[0]) {
+            arg1[0] = sp30[0];
+            ret = 1;
+        }
+        if (arg2[0] < sp30[0]) {
+            arg2[0] = sp30[0];
+            ret = 1;
+        }
+        if (sp30[1] < arg1[1]) {
+            arg1[1] = sp30[1];
+            ret = 1;
+        }
+        if (arg2[1] < sp30[1]) {
+            arg2[1] = sp30[1];
+            ret = 1;
+        }
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800698_ncpoddialog.s")
 
