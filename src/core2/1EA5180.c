@@ -105,9 +105,9 @@ void *func_800CB948(void *arg0)
     return func_800CB910(arg0);
 }
 
-void func_800CB968()
+void *func_800CB968(void *arg0)
 {
-    func_800CB8BC();
+    return func_800CB8BC(arg0);
 }
 
 void func_800CB988()
@@ -288,7 +288,33 @@ s32 func_800CC338(f32 *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC4D4.s")
+#else
+// NONMATCHING: stack frame size only (0x30 vs 0x38)
+s32 func_800CC4D4(s32 arg0, s32 arg1)
+{
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
+
+    elem = (GcboundElem *)&D_8012AE84[arg1];
+    if (!*(u8 *)((u8 *)elem + 3)) {
+        return -1;
+    }
+    first = (GcboundSub *)func_800CB948(elem);
+    end = (GcboundSub *)func_800CB968(elem);
+    for (sub = first; sub < end; sub++) {
+        if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+            *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return sub - first;
+        }
+    }
+    return -1;
+}
+#endif
 
 s32 func_800CC5E8()
 {
