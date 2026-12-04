@@ -101,7 +101,7 @@ void func_80803048_chgameselect(Actor*, s32);
 void func_80805F30_chgameselect(s32, s32);
 void func_80805FCC_chgameselect(s32, s32);
 s32 func_80800CA0_chgameselect(Unk80132ED0*);
-void func_8080145C_chgameselect(f32*, u32, f32*, f32*);
+void func_8080145C_chgameselect(f32*, f32, f32*, f32*);
 s32 _subaddieskeleton_entrypoint_1(Unk80132ED0*, s32, f32*);
 f32 func_800FF060(f32, f32*, f32, f32, f32, f32);
 s32 func_80103C94(Actor*);
@@ -879,11 +879,11 @@ void func_808020CC_chgameselect(Actor* arg0, s32 arg1)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080218C_chgameselect.s")
 #else
 // NONMATCHING: extra `sw a0,32(sp)` param home store; t8 vs t6 for the 1
-void func_8080218C_chgameselect(s16 arg0, s32 arg1)
+void func_8080218C_chgameselect(s32 arg0, s32 arg1)
 {
     GameSelectPair sp28;
 
-    sp28.unk0 = arg0;
+    sp28.unk0 = (s16)arg0;
     if (arg1) {
         sp28.unk2 = 1;
     } else {
@@ -2544,7 +2544,7 @@ s32 func_80806AD4_chgameselect()
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806AF4_chgameselect.s")
 #else
 // NONMATCHING: original reloads arg2 from its home slot before the temp spill
-void func_80806AF4_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
+void func_80806AF4_chgameselect(s32 arg0, s32 arg1, s32 arg2)
 {
     s32 temp;
 
@@ -2553,8 +2553,8 @@ void func_80806AF4_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
     } else {
         temp = 0xF;
     }
-    _gcnewoption_entrypoint_24(arg0);
-    _gcnewoption_entrypoint_12(arg0, arg1, temp + arg2);
+    _gcnewoption_entrypoint_24((OptionState*)arg0);
+    _gcnewoption_entrypoint_12((OptionState*)arg0, arg1, temp + arg2);
 }
 #endif
 
