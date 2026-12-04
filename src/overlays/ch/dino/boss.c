@@ -22,6 +22,7 @@ extern void func_80018820(s32, f32, f32);
 extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
 extern s32 _subaddieskeleton_entrypoint_1(Actor*, s32, f32*);
+extern f32 ml_vec3f_distance_sq(f32[3], f32[3]);
 void func_80801A44_chdinoboss(Actor*, f32*);
 
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
@@ -226,7 +227,43 @@ void func_80801A44_chdinoboss(Actor* arg0, f32* arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801AE4_chdinoboss.s")
+#else
+// NONMATCHING: sp58 stack slot (0x68 vs 0x58) and 160000.0f comes from .rodata instead of R_80802A14
+void func_80801AE4_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp58[3];
+    s32 i;
+    s32 j;
+    s32 r;
+    s32 flag;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_8010D254(sp58);
+    for (i = 0; i < *(s16*)(p + 2); i++) {
+        *(s16*)(p + 0xF4 + i * 2) = -1;
+        do {
+            r = rand_iBounded(0, *(s16*)p);
+            flag = 1;
+            for (j = i - 1; j >= 0; j--) {
+                if (r == *(s16*)(p + 0xF4 + j * 2)) {
+                    flag = 0;
+                    break;
+                }
+            }
+            if (flag) {
+                if (160000.0f < ml_vec3f_distance_sq(sp58, (f32*)(p + 4 + r * 12))) {
+                    *(s16*)(p + 0xF4 + i * 2) = r;
+                } else {
+                    flag = 0;
+                }
+            }
+        } while (!flag);
+    }
+}
+#endif
 
 s32 func_80801C28_chdinoboss(Actor* arg0) {
     s32 v = *(u8*)((u8*)arg0 + 0x5E);
