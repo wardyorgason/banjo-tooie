@@ -3968,7 +3968,63 @@ void func_808074C8_chgameselect(Actor* arg0)
     arg0->unk64_20 = 1;
 }
 
+void _gczoombox_entrypoint_34(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808075D0_chgameselect.s")
+#else
+// NONMATCHING: mem kept in s0 (shared with the loop pointer) instead of v1 spilled across calls; frame 40 vs 48; jump table in .rodata
+void func_808075D0_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32* mem;
+    s32* p;
+    u32 i;
+    u32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 5:
+        if (func_800AA240()) {
+            if (*(s16*)((u8*)mem + 0x26) == 0) {
+                func_80803CA0_chgameselect();
+                *(s16*)((u8*)mem + 0x26) = 1;
+            }
+        }
+    case 2:
+        arg0->unk58 = 7.5f;
+        break;
+    case 3:
+        p = mem;
+        for (i = 0; i < arg0->unk6C_0; i++) {
+            _gczoombox_entrypoint_17(*p);
+            _gczoombox_entrypoint_12(*p);
+            p++;
+        }
+        state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+        if (state == 2) {
+            func_808074C8_chgameselect(arg0);
+        } else if (state == 5) {
+            func_808073AC_chgameselect(arg0);
+        }
+        break;
+    case 4:
+        p = mem;
+        for (i = 0; i < arg0->unk6C_0; i++) {
+            _gczoombox_entrypoint_18(*p);
+            _gczoombox_entrypoint_11(*p);
+            p++;
+        }
+        break;
+    case 6:
+        p = mem;
+        for (i = 0; i < arg0->unk6C_0; i++) {
+            _gczoombox_entrypoint_34(*p);
+            p++;
+        }
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 s32 func_80807790_chgameselect(Actor* arg0, s32 arg1)
 {
