@@ -658,4 +658,36 @@ void func_80804238_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/chintrochar_entrypoint_1.s")
+#else
+// NONMATCHING: only register choice and instruction order differ (same instructions, same branch shape)
+void chintrochar_entrypoint_1(s32 arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
+{
+    u8* mem;
+    u8* p;
+    u8* end;
+
+    mem = (u8*)actor_getAdditionalMem(func_80106790(arg4), 2);
+    switch (arg0) {
+    case 1:
+        end = arg1 + arg3 * 16;
+        p = arg1;
+        while (p < end) {
+            *(s16*)(arg2 + 0xA) = *(s16*)(p + 0xA) + *(s16*)(mem + 0xE0);
+            p += 16;
+            arg2 += 16;
+        }
+        break;
+    case 2:
+        end = arg1 + arg3 * 16;
+        p = arg1;
+        while (p < end) {
+            *(s16*)(arg2 + 0xA) = *(s16*)(p + 0xA) + *(s16*)(mem + 0xE2);
+            p += 16;
+            arg2 += 16;
+        }
+        break;
+    }
+}
+#endif
