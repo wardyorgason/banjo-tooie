@@ -6,6 +6,7 @@
 #include "core2/1E691A0.h"
 #include "core2/1EA9160.h"
 #include "gl/cutDll.h"
+#include "gc/dialogcamera.h"
 
 typedef struct {
     Unk80132ED0 *unk0;
@@ -14,6 +15,9 @@ typedef struct {
 } WorkerDirtyMem;
 
 extern s32 D_80800F90_chfactoryworkerdirty;
+extern f32 D_80801024_chfactoryworkerdirty[];
+extern f32 D_80801034_chfactoryworkerdirty[];
+void func_80800D48_chfactoryworkerdirty(Actor *arg0);
 s32 func_80800A04_chfactoryworkerdirty(Actor *arg0);
 void func_80102BF8(Actor*, f32, f32, f32);
 s32 func_80800A54_chfactoryworkerdirty(void);
@@ -176,7 +180,38 @@ void func_80800864_chfactoryworkerdirty(Actor *arg0)
     _subaddielink_entrypoint_1(mem, (s32)func_801084B0(0x239, &arg0)->unk0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808008A4_chfactoryworkerdirty.s")
+s32 func_808008A4_chfactoryworkerdirty(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x3D:
+            func_80800864_chfactoryworkerdirty(arg0);
+            return 0;
+        case 0x52:
+            if (func_801022E4(arg0) == 0x35E) {
+                _gcdialogcamera_entrypoint_3(D_80801024_chfactoryworkerdirty, arg0->scale);
+                return 1;
+            }
+            _gcdialogcamera_entrypoint_3(D_80801034_chfactoryworkerdirty, arg0->scale);
+            return 1;
+        case 0x2E:
+            func_80800788_chfactoryworkerdirty(arg0, *(s16 *)&arg2, *((s16 *)&arg2 + 1));
+            return 1;
+        case 0x30:
+            return func_80800828_chfactoryworkerdirty(arg0, *(s16 *)&arg2, *((s16 *)&arg2 + 1));
+        case 0x29:
+            func_80800D48_chfactoryworkerdirty(arg0);
+            return 1;
+        case 0x2A:
+            func_80800DB4_chfactoryworkerdirty(arg0);
+            return 1;
+        case 0x2B:
+        case 0x2C:
+        case 0x2D:
+        case 0x2F:
+        default:
+            return 0;
+    }
+}
 
 void func_80800994_chfactoryworkerdirty(Actor *arg0)
 {
