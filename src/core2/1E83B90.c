@@ -621,12 +621,140 @@ s32 func_800ABCE0(UnkAA7FC *arg0, u8 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC100.s")
-
 typedef struct {
     /* 0x00 */ u8 pad0[0x24];
     /* 0x24 */ void *unk24;
 } Unk800AC100Ret;
+
+extern f32 mlAbsF(f32);
+extern void ml_vec3f_add(f32 *, f32 *);
+extern void ml_vec3f_clear(f32 *);
+
+typedef struct {
+    /* 0x00 */ f32 e1[3];
+    /* 0x0C */ f32 e2[3];
+    /* 0x18 */ f32 n[3];
+    /* 0x24 */ void *tri;
+    /* 0x28 */ f32 v[3][3];
+} UnkAC100Node;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC100.s")
+#else
+// NONMATCHING: register allocation ($f30/$s5 vs $f28/$s6), stack slot offsets, instruction scheduling, multu-by-12 vs shift/sub
+Unk800AC100Ret *func_800AC100(Unk800AC100Ret *arg0, f32 *arg1, f32 arg2, f32 *arg3) {
+    Unk8012798C *cur;
+    UnkAC100Node *node;
+    f32 v[3];
+    f32 b[3];
+    f32 a[3];
+    f32 d[3][3];
+    f32 w[3][3];
+    Unk800AC100Ret *hit;
+    f32 lim;
+    f32 f0;
+    f32 f1;
+    f32 f2;
+    f32 f14;
+    f32 s;
+    f32 t;
+    f32 r2;
+    f32 *p;
+    f32 *q;
+    f32 *r;
+    s32 i;
+    s32 k;
+    s32 k2;
+    s32 off;
+
+    hit = NULL;
+    ml_vec3f_clear(arg3);
+    cur = D_8012798C;
+    node = (UnkAC100Node *)((u8 *)D_8012798C + 0x10);
+    lim = arg2 - 0.5f;
+    while (node != (UnkAC100Node *)arg0) {
+        ml_getdiff_vec3f(d[0], arg1, node->v[0]);
+        f0 = ml_vec3f_dot_product(d[0], node->n);
+        if (lim <= mlAbsF(f0)) {
+            goto next;
+        }
+        v[0] = arg1[0] - node->n[0] * f0;
+        v[1] = arg1[1] - node->n[1] * f0;
+        v[2] = arg1[2] - node->n[2] * f0;
+        f1 = mlAbsF(node->n[0]);
+        i = 1;
+        if (mlAbsF(node->n[1]) < f1) {
+            i = 0;
+        }
+        f1 = mlAbsF(node->n[2]);
+        if (mlAbsF(node->n[i]) < f1) {
+            i = 2;
+        }
+        k = (i + 1) % 3;
+        k2 = (i + 2) % 3;
+        ml_vec3f_assign_value(a, v[k] - node->v[0][k], node->e1[k], node->e2[k]);
+        ml_vec3f_assign_value(b, v[k2] - node->v[0][k2], node->e1[k2], node->e2[k2]);
+        f14 = a[1] * b[2] - a[2] * b[1];
+        if (f14 == 0.0f) {
+            goto next;
+        }
+        f0 = 1.0f / f14;
+        s = (a[0] * b[2] - a[2] * b[0]) * f0;
+        if (0.0f <= s && s <= 1.0f) {
+            t = (a[1] * b[0] - a[0] * b[1]) * f0;
+            if (0.0f <= t && t <= 1.0f && s + t <= 1.0f) {
+                hit = (Unk800AC100Ret *)node;
+                ml_vec3f_add(arg3, node->n);
+                goto next;
+            }
+        }
+        r2 = arg2 * arg2;
+        p = d[0];
+        off = 0;
+        do {
+            ml_getdiff_vec3f(p, arg1, (f32 *)((u8 *)node + off + 0x28));
+            if (ml_vec3f_magnitude_sq(p) < r2) {
+                hit = (Unk800AC100Ret *)node;
+                ml_vec3f_add(arg3, node->n);
+                break;
+            }
+            p += 3;
+            off += 12;
+        } while (p < d[0] + 9);
+        if (p < d[0] + 9) {
+            goto next;
+        }
+        q = w[0];
+        r = d[0];
+        off = 0;
+        i = 0;
+        do {
+            k = (i + 1) % 3;
+            ml_getdiff_vec3f(q, node->v[k], (f32 *)((u8 *)node + off + 0x28));
+            f1 = ml_vec3f_magnitude_sq(q);
+            ml_vec3f_normalizeMagnitude(q);
+            f2 = ml_vec3f_dot_product(q, r);
+            if (0.0f <= f2 && f2 * f2 <= f1) {
+                v[0] = r[0] - q[0] * f2;
+                v[1] = r[1] - q[1] * f2;
+                v[2] = r[2] - q[2] * f2;
+                if (ml_vec3f_magnitude_sq(v) < r2) {
+                    hit = (Unk800AC100Ret *)node;
+                    ml_vec3f_add(arg3, node->n);
+                    break;
+                }
+            }
+            i++;
+            q += 3;
+            r += 3;
+            off += 12;
+        } while (i != 3);
+    next:
+        func_800ABC0C((s32 *)&node, &cur);
+    }
+    return hit;
+}
+#endif
 
 extern Unk800AC100Ret *func_800AC100(Unk800AC100Ret *, f32 *, f32, f32 *);
 extern void func_800AA3B4(u16 *, u8 *);
