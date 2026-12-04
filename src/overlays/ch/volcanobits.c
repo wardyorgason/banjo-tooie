@@ -178,7 +178,51 @@ void func_8080061C_chvolcanobits(Actor* arg0)
 void func_8080065C_chvolcanobits(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800664_chvolcanobits.s")
+#else
+// NONMATCHING: only the stack slot of the spilled position pointer differs (sp+0x28 vs sp+0x2C)
+void func_80800664_chvolcanobits(Actor* arg0)
+{
+    f32 dt;
+    f32 pos[3];
+    f32* pp;
+    u32 flags;
+
+    dt = time_getDelta();
+    arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + arg0->unk54 * dt);
+    arg0->rotation[0] = ml_normalizeAngle_f(arg0->rotation[0] + arg0->unk50 * dt);
+    if ((((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) != 1) {
+        return;
+    }
+    pp = arg0->position;
+    if (!func_800BFA1C(pp)) {
+        if (*(f32*)((u8*)arg0 + 0x2C) < 0.0f) {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    *(f32*)((u8*)arg0 + 0x2C) = *(f32*)((u8*)arg0 + 0x2C) - dt * 800.0f;
+    func_80800914_chvolcanobits(arg0);
+    flags = func_8010B990(arg0, 0x400007);
+    if ((flags & 0x20) || (arg0->unk64_20 && timer_reachedZero(&arg0->unk58))) {
+        func_800C8E54(*(s32*)((u8*)arg0 + 0x18), 400.0f, 1000.0f);
+        func_800C8E84(*(s32*)((u8*)arg0 + 0x18), D_80801100_chvolcanobits);
+        *(s32*)((u8*)arg0 + 0x18) = _chlightfader_entrypoint_1(*(s32*)((u8*)arg0 + 0x18), 1.8f, 2);
+        func_800BBCB8(pp, NULL, 1.0f, 1, _fxgenlist_entrypoint_2());
+        _subaddieaudioquick_entrypoint_2(arg0, pp,
+            arg0->unk64_19 ? D_8080129C_chvolcanobits : D_80801288_chvolcanobits);
+        ml_vec3f_copy(pos, pp);
+        pos[1] = pos[1] - arg0->scale * 10.0f;
+        _chexploder_entrypoint_3(arg0, pos, 0x1C);
+        func_80101FDC(arg0, 2);
+    }
+    if (func_8001210C(1)) {
+        return;
+    }
+    func_800BABB8(func_800B5BE4(0x18), pp, NULL, 1.0f, D_808012AC_chvolcanobits);
+}
+#endif
 
 void func_8080086C_chvolcanobits(Actor* arg0)
 {
