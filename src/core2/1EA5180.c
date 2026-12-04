@@ -255,6 +255,11 @@ s32 func_800CBD84(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBDD4.s")
 
+typedef struct {
+    u8 pad0[0x14];
+    u32 unk14;
+} GcboundSubRaw;
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC078.s")
 #else
@@ -266,11 +271,6 @@ typedef struct {
     u32 unk10;
     GcboundElem *unk14;
 } GcboundList800CC078;
-
-typedef struct {
-    u8 pad0[0x14];
-    u32 unk14;
-} GcboundSubRaw;
 
 s32 func_800CC078(f32 *arg0)
 {
@@ -291,7 +291,7 @@ s32 func_800CC078(f32 *arg0)
         subEnd = (GcboundSub *)func_800CB910(elem);
         sub = (GcboundSub *)func_800CB8F0(elem);
         for (; sub < subEnd; sub++) {
-            kind = ((GcboundSubRaw *)sub)->unk14 << 12 >> 29;
+            kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
             switch (kind) {
             case 0:
                 if (func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
@@ -440,7 +440,81 @@ s32 func_800CC6CC(s32 arg0)
     return *(u16 *)((u8 *)func_800CC63C(arg0) + 0x14) & 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC6F4.s")
+#else
+// NONMATCHING: the cached first-sub pointer spills to sp+0x28 instead of sp+0x24 (one slot only)
+s32 func_800CC6F4(s32 arg0, s32 arg1, s32 arg2)
+{
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
+    u32 kind;
+
+    elem = (GcboundElem *)&D_8012AE94[arg1];
+    first = (GcboundSub *)func_800CB8F0(elem);
+    sub = first + arg2;
+    kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+    switch (kind) {
+    case 0:
+        if (func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    case 1:
+        if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+            *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    case 2:
+        if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    case 3:
+        if (*(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    }
+    end = (GcboundSub *)func_800CB910(elem);
+    for (sub = first; sub < end; sub++) {
+        kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+        switch (kind) {
+        case 0:
+            if (func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        case 1:
+            if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+                *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        case 2:
+            if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        case 3:
+            if (*(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        }
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCAB0.s")
 
