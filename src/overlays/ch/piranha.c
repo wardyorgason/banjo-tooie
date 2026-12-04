@@ -4,6 +4,35 @@ void func_80800218_chpiranha(Actor *, s32);
 u32* func_80100074(Actor *, u32, u32);
 void flag_setValue(s32, s32);
 
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18[3];
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+} PiranhaFish;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[0xE];
+    f32 unk10;
+    u8 pad14[8];
+    PiranhaFish fish[1];
+} PiranhaMem;
+
+void *actor_getAdditionalMem(Actor *, u32);
+s32 func_801039E4(Unk80132ED0 *);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void ml_vec3f_sum(f32 *, f32 *, f32 *);
+void func_800DF830(s32);
+void func_800DF410(s32);
+void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
+s32 func_800DF350(void);
+void *asset_load(s32);
+void func_8080003C_chpiranha(Actor *, s32);
+
 void func_80800000_chpiranha(Actor *arg0)
 {
     func_80100074(arg0, 0, 0);
@@ -11,7 +40,49 @@ void func_80800000_chpiranha(Actor *arg0)
     flag_setValue(0x6A8, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080003C_chpiranha.s")
+#else
+// NONMATCHING: frame 8 bytes small, locals 8 lower, register numbering; float literals land in .rodata not late_rodata
+void func_8080003C_chpiranha(Actor *arg0, s32 arg1)
+{
+    PiranhaMem *mem;
+    PiranhaFish *p;
+    s32 s0;
+    s32 i;
+    void *a;
+    f32 sp98[3];
+    f32 sp8C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    s0 = func_801039E4(arg0->unk0);
+    i = 0;
+    p = mem->fish;
+    while (i < (arg0->unk6C_0 & 0x1FF))
+    {
+        ml_vec3f_assign_value(sp8C, 0.0f, p->unk28 - 90.0f, 0);
+        ml_vec3f_sum(sp98, arg0->position, p->unk0);
+        func_800DF830(2);
+        func_800DF410(0xFF);
+        func_800DE448(sp98, sp8C, 0.075f, NULL, s0);
+        mem->unk1 |= func_800DF350();
+        if (i < 10)
+        {
+            a = asset_load(0x637);
+            if (a != NULL)
+            {
+                sp98[1] = *(f32 *)((u8 *)mem + 0x10) + 6.0f;
+                func_800DF410(0xC0);
+                func_800DF830(2);
+                func_800DE448(sp98, sp8C, 0.1f, NULL, (s32)a);
+                mem->unk1 |= func_800DF350();
+            }
+        }
+        i++;
+        p++;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800218_chpiranha.s")
