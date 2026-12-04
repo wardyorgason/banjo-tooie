@@ -151,7 +151,85 @@ void func_8080014C_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808006FC_chcollballcontrol.s")
 
+s32 _sumultiscore_entrypoint_2(void *, s32 *, s32 *, s32, s32);
+void func_800AA200();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808008FC_chcollballcontrol.s")
+#else
+// NONMATCHING: stack slot numbers, li a0,1 hoisting, delay-slot filling only
+void func_808008FC_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 sp4C[4];
+    s32 sp38[5];
+    s32 ret;
+    s32 i;
+    s32 code;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->unk70_10 = 6;
+    func_80801500_chcollballcontrol(arg0, 1);
+    func_800FDC28(0);
+    ret = _sumultiscore_entrypoint_2(mem + 0x20, sp4C, sp38, 1, mem[0x3A]);
+    if (mem[0x39] < 4) {
+        if (arg0->unk64_19 != 0) {
+            switch (sp4C[0]) {
+            case 1:
+                if (sp38[0] == 0) {
+                    func_800FC6B0(0x16);
+                    func_80800000_chcollballcontrol(arg0, 0x12CC, 0x200);
+                    break;
+                }
+            case 2:
+            case 3:
+            case 4:
+                func_80800000_chcollballcontrol(arg0, 0x12CD, 0x200);
+                func_800FC6B0(0x17);
+                break;
+            }
+        } else {
+            switch (sp4C[0]) {
+            case 1:
+                if (sp38[0] == 0) {
+                    func_800D2054(1, mem[0x39] + 0x91, *(s32 *)(mem + 0x20) + 0x3E80);
+                    flag_setValueTrue(0xA17);
+                    func_800FC6B0(0x16);
+                    func_80101FDC(arg0, 8);
+                    arg0->unk58 = 2.5f;
+                    break;
+                }
+            case 2:
+            case 3:
+                func_80800000_chcollballcontrol(arg0, 0x127F, 0x200);
+                func_800FC6B0(0x17);
+                break;
+            case 4:
+                func_80800000_chcollballcontrol(arg0, 0x1280, 0x200);
+                func_800FC6B0(0x17);
+                break;
+            }
+        }
+    } else {
+        func_800AA200();
+        for (i = 0; i < mem[0x3A]; i++) {
+            if (sp4C[i] == 1) {
+                mem[0x30 + i] = 1;
+            } else {
+                mem[0x30 + i] = 0;
+            }
+        }
+        if (ret != 0) {
+            mem[0x3B] = ret;
+            code = 0x12D1;
+        } else {
+            code = 0x12D2;
+        }
+        func_800FC6B0(0x10);
+        func_80800000_chcollballcontrol(arg0, code, 0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800B5C_chcollballcontrol.s")
