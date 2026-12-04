@@ -213,9 +213,43 @@ s32 ovl_unload(struct Overlay* ovl, s32 arg1) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/overlays/func_80081A90.s")
+void* func_80081A90(struct Overlay* arg0)
+{
+    u8* p;
 
+    p = (u8*)arg0 + (((s16)arg0->header.num_entrypoints) << 2);
+    return p + 0x38;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/overlays/func_80081AA4.s")
+#else
+// NONMATCHING: register allocation ($v1 base vs $v0), one CSE'd reload of sc->unk0
+struct Overlay* func_80081AA4(Syscall* arg0)
+{
+    s32 i;
+    s32 size;
+    struct Overlay* ovl;
+    Syscall* sc;
+
+    if ((u32)arg0 >= (u32)overlay_syscalls && (u32)arg0 < (u32)&overlay_syscalls_end) {
+        sc = (Syscall*)((u32)overlay_syscalls + (((u32)arg0 - (u32)overlay_syscalls) & ~7));
+        if ((sc->unk0 & 0xFC00003F) == 0xC) {
+            return NULL;
+        }
+        return (struct Overlay*)((((sc->unk0 & 0x3FFFFFF) << 2) | 0x80000000) - 0x10);
+    }
+
+    for (i = 0; i < D_80117C60; i++) {
+        ovl = D_80126738[i];
+        size = heap_get_allocation_size(ovl);
+        if ((u32)arg0 >= (u32)ovl && (u32)arg0 <= (u32)ovl + size) {
+            return ovl;
+        }
+    }
+    return NULL;
+}
+#endif
 
 s32 func_80081BC0(s32* arg0)
 {
