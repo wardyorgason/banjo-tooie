@@ -385,7 +385,88 @@ void func_80800934_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808009B4_chtiptup.s")
+#else
+// NONMATCHING: stack slots 4 bytes lower, temp register numbers, delay-slot scheduling at the first call, jump table label
+extern s32 D_80801620_chtiptup[];
+extern s32 D_8080162C_chtiptup[];
+extern s32 D_80801638_chtiptup[];
+extern s32 D_80801644_chtiptup[];
+extern s32 _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+extern Actor* func_80106790(Unk80132ED0*);
+extern s32 func_80101E14(Actor*, f32);
+extern f32 func_80101F24(Actor*);
+extern f32 func_800F3780(f32, s32*, s32);
+extern void func_80105854(Actor*);
+extern s32 func_800F52B8(s32, Unk80132ED0*);
+void func_80800E2C_chtiptup(Actor*);
+
+void func_808009B4_chtiptup(Actor* arg0)
+{
+    f32* q;
+    Actor* v;
+    f32* pos;
+
+    q = (f32*)arg0->actorData;
+    if (_subaddieskeleton_entrypoint_3(arg0->unk0, 4, q)) {
+        _chbadshad_entrypoint_1(arg0, q, 0.8f);
+    }
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        return;
+    case 2:
+        func_80800E2C_chtiptup(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+            actor_enableCollision(arg0);
+            v = func_80106790(arg0->unk3C);
+            func_800F82D4(character_getActiveIndex(), 0);
+            _subaddiedialog_entrypoint_11(v->unk0, 0xFF9, 0xC, v->position, 0x54);
+        }
+        break;
+    case 3:
+    case 7:
+        if (func_80101E14(arg0, 0.2f)) {
+            arg0->unk64_19 = arg0->unk64_19 ^ 1;
+            if (arg0->unk64_19) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801620_chtiptup);
+            }
+        }
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, (u32*)D_8080162C_chtiptup, 0.4f);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 5);
+            _subaddieDll_entrypoint_4(arg0, 1);
+            flag_setValueTrue(0xBE);
+            v = func_80106790(arg0->unk3C);
+            func_80102424(v, 3);
+            pos = v->position;
+            _subaddieaudioquick_entrypoint_2(v, pos, D_80801638_chtiptup);
+            func_80800808_chtiptup(v, 3, 1);
+            _subaddiedialog_entrypoint_11(v->unk0, 0xFFA, 0x46, pos, 0x54);
+            _subaddieDll_entrypoint_4(v, 1);
+        }
+        break;
+    case 5:
+        func_80800E9C_chtiptup(arg0);
+        func_80105A9C(arg0, func_800F3780(func_80101F24(arg0), D_80801644_chtiptup, 3) * 200.0f);
+        func_80105854(arg0);
+        break;
+    case 6:
+        func_80800E2C_chtiptup(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 7);
+        }
+        break;
+    }
+    if (func_800F52B8(character_getActiveIndex(), arg0->unk0) != 1) {
+        func_800F4F34(character_getActiveIndex(), q, 0.0f, 30.0f);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_80800C70_chtiptup.s")
