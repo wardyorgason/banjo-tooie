@@ -3714,7 +3714,78 @@ s32 func_808070C0_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern s32 B_80808560_chgameselect[];
+extern s16 D_808084FC_chgameselect[];
+s32 func_800AA194(void);
+void func_800AA220(s32, s32);
+void _sumultiscore_entrypoint_0(s32*, s32*, u32);
+void _sumultiscore_entrypoint_1(s32*, s32*, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080714C_chgameselect.s")
+#else
+// NONMATCHING: register allocation, stack slots (sp70/sp60 offsets), pointer-walk vs offset scheduling in the second loop
+void func_8080714C_chgameselect(Actor* arg0, s32 (*arg1)(s32), s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6)
+{
+    s32* mem;
+    s32 i;
+    s32* p70;
+    s32* p60;
+    s32* pm;
+    s32 sp70[4];
+    s32 sp60[4];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    p70 = sp70;
+    if (arg0->unk6C_0 != 0) {
+        p60 = sp60;
+        do {
+            *p70 = arg1(i);
+            *p60 = i + 1;
+            i++;
+            p70++;
+            p60++;
+        } while (i < arg0->unk6C_0);
+        i = 0;
+    }
+    if (arg6 != 0 || func_800AA194() == 0) {
+        _sumultiscore_entrypoint_0(sp70, sp60, arg0->unk6C_0);
+    } else {
+        _sumultiscore_entrypoint_1(sp70, sp60, arg0->unk6C_0);
+    }
+    p70 = sp70;
+    p60 = sp60;
+    if (arg0->unk6C_0 != 0) {
+        pm = mem;
+        do {
+            B_80808560_chgameselect[0] = *p60;
+            B_80808560_chgameselect[1] = *p70;
+            if (i > 0 && *p70 == p70[-1]) {
+                B_80808560_chgameselect[2] = B_80808560_chgameselect[2];
+            } else {
+                B_80808560_chgameselect[2] = 4 - i;
+            }
+            if (*p70 == sp70[0]) {
+                *(s16*)((u8*)mem + 0x24) = i + 1;
+            }
+            if (arg5 != 0 && !arg0->unk64_19) {
+                func_800AA220(*p60 - 1, B_80808560_chgameselect[2]);
+            }
+            func_80803E94_chgameselect((char*)pm[4], 0x18F3, (B_80808560_chgameselect[arg2] == 1) ? arg4 : arg3, 3, B_80808560_chgameselect);
+            _gczoombox_entrypoint_8(pm[0], pm[4]);
+            _gczoombox_entrypoint_27((ZoomboxStruct*)pm[0], D_808084FC_chgameselect);
+            i++;
+            p70++;
+            p60++;
+            pm++;
+        } while (i < arg0->unk6C_0);
+    }
+    if (arg5 != 0) {
+        arg0->unk64_19 = 1;
+    }
+}
+#endif
 
 void func_808073AC_chgameselect(Actor* arg0)
 {
