@@ -4,12 +4,41 @@
 #include "ch/jujubagfx.h"
 #include "core2/1EB3750.h"
 
-#ifndef NONMATCHINGS
-s32 func_80800000_bsmumcast(PlayerState *self, s32);
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/mum/cast/func_80800000_bsmumcast.s")
-#else
-// Decomp failure
-#endif
+void func_80800000_bsmumcast(PlayerState *self, s32 arg1) {
+    self->unk15C.word = arg1;
+    switch (arg1) {
+        case 1:
+            baanim_playForDuration_onceSmooth(self, 0xFC, 3.0f);
+            func_8009FFD8(self, 1, 1, 3, 3);
+            func_8009BA9C(self, 0);
+            baphysics_set_target_horizontal_velocity(self, 0);
+            break;
+        case 2:
+            baanim_playForDuration_loopSmooth(self, 0x4A1, 1.71f);
+            func_8009EAA0(1);
+            func_800FC6B0(0x60);
+            flag_setValueTrue(0x9DE);
+            break;
+        case 3:
+            flag_setValue(0x9DF, 0);
+            baanim_playForDuration_onceSmooth(self, 0xFB, 3.0f);
+            func_8009DB04(self, 0x3FE, 1.0f, 0x7FFF);
+            func_800FCAE0(0x60, 0, 0x708);
+            func_800FCA90(0x60);
+            func_8009EAA0(0);
+            break;
+        case 4:
+            baanim_playForDuration_onceStartingAt(self, 0xFC, 3.0f, 0.9999f);
+            func_8009FFD8(self, 1, 1, 2, 3);
+            func_8009BA9C(self, 0);
+            baphysics_set_target_horizontal_velocity(self, 0);
+            func_800A0DAC(self, 0);
+            func_800A0DA0(self, 1);
+            break;
+        case 0:
+            break;
+    }
+}
 
 void bsmumcast_entrypoint_0(PlayerState *self) {
     func_8008E95C(self);
