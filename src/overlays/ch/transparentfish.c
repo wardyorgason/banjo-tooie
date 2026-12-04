@@ -68,7 +68,44 @@ typedef struct {
     s16 unkE;
 } TransparentFishNode;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800000_chtransparentfish.s")
+#else
+// NONMATCHING: register numbers (f6/f8), mul.s operand order, R_80800F60/64 floats land in .rodata
+void func_80800000_chtransparentfish(Actor* arg0) {
+    f32 temp;
+    s32 flag;
+    TransparentFishNode* node;
+
+    node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (node->unk4 + (f32)node->unkE <= arg0->position[1]) {
+        flag = 1;
+        func_80102950(arg0, 355.0f);
+    } else if (arg0->position[1] <= node->unk4 - (f32)node->unkE) {
+        flag = 1;
+        func_80102950(arg0, 5.0f);
+    } else {
+        flag = 0;
+    }
+    if (_subaddieDll_entrypoint_11(arg0, (s32)arg0->unk54, (s32)(arg0->scale * 3.0f * *(f32*)((u8*)arg0 + 0x24))) == 0) {
+        func_80102924(arg0, func_80102D78(arg0, (f32*)node));
+        arg0->unk58 = rand_fBounded(1.0f, 3.0f);
+    } else {
+        arg0->unk58 -= time_getDelta();
+        if (arg0->unk58 <= 0.0f) {
+            arg0->unk58 = rand_fBounded(1.0f, 3.0f);
+            *(f32*)((u8*)arg0 + 0x34) = rand_fBounded(105.0f, 150.0f);
+            if (flag == 0) {
+                func_80102950(arg0, rand_fBounded(-8.333333f, 8.333333f));
+            }
+            temp = rand_fBounded(-35.0f, 35.0f);
+            if (func_80102CCC(arg0)) {
+                func_80102924(arg0, arg0->rotation[1] + temp);
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800204_chtransparentfish.s")
 
