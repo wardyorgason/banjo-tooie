@@ -18,7 +18,9 @@ typedef struct {
     /* 0x154 */ u8 pad154[4];
     /* 0x158 */ f32 unk158[3];
     /* 0x164 */ f32 unk164[3];
-    /* 0x170 */ u8 pad170[0x200 - 0x170];
+    /* 0x170 */ u8 pad170[0x188 - 0x170];
+    /* 0x188 */ f32 unk188[3];
+    /* 0x194 */ u8 pad194[0x200 - 0x194];
     /* 0x200 */ f32 unk200[3];
     /* 0x20C */ u8 pad20C[0x210 - 0x20C];
     /* 0x210 */ u8 unk210;
@@ -66,6 +68,14 @@ f32 ml_map_f(f32, f32, f32, f32, f32);
 f32 func_800F1DCC(f32, f32);
 f32 func_800F1DF4(f32[3], f32[3]);
 void func_808023B4_ncpoddialog(NcPodDialog*, s32);
+void func_80801F88_ncpoddialog(NcPodDialog*, f32);
+void func_80801E78_ncpoddialog(NcPodDialog*, s32, s32);
+void func_80801DB8_ncpoddialog(NcPodDialog*, s32, f32);
+void func_8080230C_ncpoddialog(NcPodDialog*, f32*, f32*);
+s32 func_800A5800(s32);
+void _cadbfunc_entrypoint_0(f32*);
+void _cadbfunc_entrypoint_2(f32*);
+void ml_vec3f_set_length(f32[3], f32);
 f32 ml_normalizeAngle_f(f32);
 f32 func_800F1828(f32*, f32*);
 void func_80802048_ncpoddialog(NcPodDialog*, f32*, f32*, f32*, f32);
@@ -760,7 +770,72 @@ void func_8080230C_ncpoddialog(NcPodDialog *arg0, f32 *arg1, f32 *arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808023B4_ncpoddialog.s")
+void func_808023B4_ncpoddialog(NcPodDialog* arg0, s32 arg1)
+{
+    s32 sel;
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+
+    sel = 0;
+    if (arg0->unk214 == 1)
+    {
+        sel = 1;
+    }
+    switch (*(u8*)&arg0->unk211)
+    {
+        case 0:
+        case 1:
+            ml_vec3f_copy(arg0->unkC4, arg0->unk158);
+            func_800EEC30(arg0->unk148, -arg0->unk164[0], arg0->unk164[1], 500.0f);
+            ml_vec3f_add(arg0->unk148, arg0->unk158);
+            break;
+        case 4:
+            func_80801F88_ncpoddialog(arg0, (f32)(sel ? -90 : 90));
+            break;
+        case 2:
+            func_80801E78_ncpoddialog(arg0, 0, 1 - sel);
+            break;
+        case 6:
+            func_80801E78_ncpoddialog(arg0, 1, sel);
+            break;
+        case 5:
+            func_80801DB8_ncpoddialog(arg0, 1, (f32)(sel ? 10 : -10));
+            break;
+        case 3:
+            func_80801DB8_ncpoddialog(arg0, 0, (f32)(sel ? -10 : 10));
+            break;
+        case 8:
+            ml_vec3f_copy(sp68, arg0->unk158);
+            ml_vec3f_copy(sp5C, arg0->unk164);
+            func_80800000_ncpoddialog(arg0, 0, sp50);
+            func_80800000_ncpoddialog(arg0, 1, arg0->unk148);
+            ml_vec3f_add(arg0->unk148, sp50);
+            ml_vec3f_apply_scale(arg0->unk148, 0.5f);
+            ml_getdiff_vec3f(arg0->unkC4, arg0->unk148, sp68);
+            ml_vec3f_set_length(arg0->unkC4, 250.0f);
+            ml_vec3f_add(arg0->unkC4, sp68);
+            func_800EEC30(arg0->unk188, -arg0->unkD0[0], arg0->unkD0[1], -200.0f);
+            ml_vec3f_add(arg0->unk188, arg0->unk58);
+            ml_vec3f_copy(arg0->unk200, arg0->unk188);
+            break;
+        case 9:
+            func_80800000_ncpoddialog(arg0, 0, sp44);
+            func_80800000_ncpoddialog(arg0, 1, arg0->unk148);
+            ml_vec3f_add(arg0->unk148, sp44);
+            ml_vec3f_apply_scale(arg0->unk148, 0.5f);
+            func_800A5800(arg0->unk218);
+            _cadbfunc_entrypoint_0(arg0->unkC4);
+            _cadbfunc_entrypoint_2(sp38);
+            break;
+        case 7:
+        default:
+            break;
+    }
+    func_8080230C_ncpoddialog(arg0, arg0->unk148, arg0->unkC4);
+}
 
 typedef struct {
     /* 0x0 */ f32 unk0[2][4];
