@@ -812,7 +812,15 @@ ActorData* chdragonbrothers_entrypoint_2()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080449C_chdragonbrothers.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804610_chdragonbrothers.s")
+void func_80804610_chdragonbrothers(Actor* arg0)
+{
+    UnkDragonCounter* p = actor_getAdditionalMem(arg0, 0);
+    UnkDragonFlags* q;
+
+    p->unk4 = ml_remainder_f(time_getDelta() * 30.0f + p->unk4, (f32)p->unkC);
+    q = (UnkDragonFlags*)arg0->unk0->unk0;
+    q->unkA_5 = (s32)p->unk4 % p->unkC;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808046CC_chdragonbrothers.s")
 
