@@ -191,7 +191,7 @@ s32 func_808003DC_chfactorytoxicpools(Actor* arg0, s32 arg1, s32 arg2)
 
     switch (arg1) {
     case 0x95:
-        func_808004A4_chfactorytoxicpools();
+        func_808004A4_chfactorytoxicpools(arg0);
         return 1;
     case 7:
         p = actor_getAdditionalMem(arg0, 1);
