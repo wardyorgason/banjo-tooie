@@ -125,7 +125,15 @@ void func_80800194_bsstonehead(PlayerState *self, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/stonehead/func_808003B8_bsstonehead.s")
+#else
+// NONMATCHING: register numbers (a0 vs t6/t7), branch-likely vs beqz, final move v0 placement
+s32 func_808003B8_bsstonehead(PlayerState *self)
+{
+    return bakey_pressed(self, 8) && flag_getValue(0x65A) == 0;
+}
+#endif
 
 s32 func_808003B8_bsstonehead(PlayerState *self);
 

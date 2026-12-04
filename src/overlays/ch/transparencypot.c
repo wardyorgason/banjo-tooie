@@ -47,7 +47,18 @@ void func_808000B8_chtransparencypot(Actor *self) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparencypot/func_80800104_chtransparencypot.s")
+#else
+// NONMATCHING: dead store sw a2,0x20(sp), unreachable tail b, bne scheduled before sw ra, t6 vs t7
+s32 func_80800104_chtransparencypot(Actor *self, s32 arg1, ActorData *arg2) {
+    if (arg1 == 0x3E) {
+        func_80800148_chtransparencypot(self, (u32)arg2->unk1A >> 5);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800148_chtransparencypot(Actor *self, s32 arg1) {
     f32 sp1C;

@@ -373,7 +373,21 @@ s32 func_80800A54_chfactoryworkerdirty(void)
     return count;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800AB4_chfactoryworkerdirty.s")
+#else
+// NONMATCHING: register numbers (a0 vs t6/t7), branch-likely vs bnez, final move v0 placement
+s32 func_80800AB4_chfactoryworkerdirty(Actor *arg0)
+{
+    s32 r;
+
+    r = func_808009E4_chfactoryworkerdirty() != 0;
+    if (!r) {
+        r = flag_getValue(func_80800A04_chfactoryworkerdirty(arg0) + FLAG_42D_PROGRESS_GI_SKIVVY_WASHED_OUTSIDE) != 0;
+    }
+    return r;
+}
+#endif
 
 void func_80800AF8_chfactoryworkerdirty(Actor *arg0)
 {
