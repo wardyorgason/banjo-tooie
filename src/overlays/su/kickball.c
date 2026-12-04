@@ -1,10 +1,24 @@
 #include "common.h"
 #include "maps.h"
+#include "core2/1EC8070.h"
+#include "core2/1EB5980.h"
+#include "core2/1EC9740.h"
 
 /* prototypes for functions and data used below */
 void* actor_getAdditionalMem(Actor*, u32);
 extern f32 D_80801234_sukickball[];
 extern Vec3f D_80801200_sukickball;
+extern Vec3f D_80801228_sukickball;
+extern Vec3f D_8080120C_sukickball;
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+void func_800EFDE8(f32*, f32*, f32*);
+void func_800DF47C(s32 (*)(Actor*), Actor*);
+f32 func_800138D0(f32);
+s32 func_801015D0(Actor*);
+s32 func_800DF350(void);
+s32 func_80104130(void);
+void func_800DBEFC(void*, s32, f32*);
+void func_800DF410(s32);
 extern s32 D_80801218_sukickball[];
 
 void func_800DF830(s32);
@@ -39,7 +53,50 @@ void func_80800000_sukickball(Unk80132ED0* arg0, s32 arg1, f32* arg2, f32 arg3)
     func_800DE448(arg2, v.f, arg3, 0, func_801039E4(arg0));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_0.s")
+#else
+// NONMATCHING: d/mem kept in s1/regs instead of stack slots (frame 80 vs 88), mul operand order
+void sukickball_entrypoint_0(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    Vec3f v;
+    s32 d;
+    Vec3f w;
+
+    v = D_8080120C_sukickball;
+    v.f[1] = 0.0f;
+    v.f[0] = arg0->rotation[0];
+    v.f[2] = arg0->rotation[2];
+    func_800DF47C(func_801015D0, arg0);
+    d = *(u8*)((u8*)arg0 + 0x9B) * func_800138D0(*(f32*)(mem + 0x14));
+    if (d < 0) {
+        d = -d;
+    }
+    if (d >= 0x61) {
+        func_800DF744(3, 1);
+        func_800DF410(d);
+        func_800DE448(arg0->position, v.f, arg0->scale, 0, func_8010347C(arg0->unk0));
+        if (func_800DF350()) {
+            func_800DBEFC((void*)func_80104130(), 4, (f32*)(mem + 8));
+        }
+    }
+    if (d < 0xA0) {
+        func_800DF744(3, 2);
+        func_800DF410(*(u8*)((u8*)arg0 + 0x9B) - d);
+        func_800DE448(arg0->position, v.f, arg0->scale, 0, func_8010347C(arg0->unk0));
+        if (func_800DF350()) {
+            func_800DBEFC((void*)func_80104130(), 5, (f32*)(mem + 8));
+        }
+    }
+    if (func_800DF350()) {
+        w.f[0] = arg0->position[0];
+        w.f[1] = arg0->position[1] - 30.0f;
+        w.f[2] = arg0->position[2];
+        func_80800000_sukickball(arg0->unk3C, arg1, w.f, 0.4f);
+    }
+}
+#endif
 
 void sukickball_entrypoint_1(Actor* arg0, s32 arg1)
 {
@@ -77,9 +134,115 @@ void sukickball_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_3.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_4.s")
+#else
+// NONMATCHING: float constants .rodata vs R_ labels only
+void sukickball_entrypoint_4(s32 arg0, f32* arg1)
+{
+    arg1[1] = 0.0f;
+    switch (arg0) {
+    case 0:
+        arg1[0] = 846.0f;
+        if (arg1[2] < -108.0f || arg1[2] > 108.0f) {
+            arg1[2] = rand_fBounded(-108.0f, 108.0f);
+        }
+        break;
+    case 2:
+        if (arg1[0] < -108.0f || arg1[0] > 108.0f) {
+            arg1[0] = rand_fBounded(-108.0f, 108.0f);
+        }
+        arg1[2] = 846.0f;
+        break;
+    case 1:
+        arg1[0] = -846.0f;
+        if (arg1[2] < -108.0f || arg1[2] > 108.0f) {
+            arg1[2] = rand_fBounded(-108.0f, 108.0f);
+        }
+        break;
+    case 3:
+        if (arg1[0] < -108.0f || arg1[0] > 108.0f) {
+            arg1[0] = rand_fBounded(-108.0f, 108.0f);
+        }
+        arg1[2] = -846.0f;
+        break;
+    }
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_5.s")
+#else
+// NONMATCHING: stack frame 104 vs 112 (slot offsets), float constants .rodata vs R_ labels
+s32 sukickball_entrypoint_5(Actor* arg0, f32* arg1)
+{
+    Vec3f out;
+    Vec3f diff;
+    Vec3f copy;
+    s32 ret;
+    Vec3f tmp;
+
+    ret = 0;
+    ml_getdiff_vec3f(diff.f, arg0->position, arg1);
+    ml_vec3f_copy(copy.f, arg0->position);
+    if (func_800BF340(arg1, copy.f, out.f, 0x20020, 30.0f)) {
+        func_800EFDE8(tmp.f, diff.f, out.f);
+        tmp.f[1] = 0.0f;
+        func_800EFA98(tmp.f, tmp.f, 5.0f);
+        ml_vec3f_sum(arg0->position, copy.f, tmp.f);
+        ml_vec3f_copy(arg1, arg0->position);
+        return 1;
+    }
+    if (arg0->position[2] > 690.0f) {
+        if (arg0->position[0] > -159.0f && arg0->position[0] < 159.0f) {
+            if (arg0->position[2] > 822.0f) {
+                arg0->position[2] = 816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[2] = 690.0f;
+            ret = 1;
+        }
+    }
+    if (arg0->position[2] < -696.0f) {
+        if (arg0->position[0] > -159.0f && arg0->position[0] < 159.0f) {
+            if (arg0->position[2] < -822.0f) {
+                arg0->position[2] = -816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[2] = -690.0f;
+            ret = 1;
+        }
+    }
+    if (arg0->position[0] < -696.0f) {
+        if (arg0->position[2] < 159.0f && arg0->position[2] > -159.0f) {
+            if (arg0->position[0] < -822.0f) {
+                arg0->position[0] = -816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[0] = -690.0f;
+            ret = 1;
+        }
+    }
+    if (arg0->position[0] > 696.0f) {
+        if (arg0->position[2] > -159.0f && arg0->position[2] < 159.0f) {
+            if (arg0->position[0] > 822.0f) {
+                arg0->position[0] = 816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[0] = 690.0f;
+            ret = 1;
+        }
+    }
+    if (ret) {
+        ml_vec3f_copy(arg0->position, arg1);
+    }
+    return ret;
+}
+#endif
 
 s32 sukickball_entrypoint_6(Actor* arg0, s32 arg1)
 {
@@ -125,7 +288,41 @@ s32 sukickball_entrypoint_12(Actor* arg0, s32 arg1)
     return *(u8*)(p + 0x34);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_13.s")
+#else
+// NONMATCHING: float constant .rodata vs R_ label only
+s32 sukickball_entrypoint_13(f32* arg0, f32* arg1, f32 arg2)
+{
+    Vec3f v;
+    Vec3f a;
+    Vec3f b;
+    f32 y1;
+    f32 y0;
+
+    if (func_800F0064(arg0, arg2, arg1)) {
+        v = D_80801228_sukickball;
+        y1 = arg1[1];
+        y0 = arg0[1];
+        ml_vec3f_copy(a.f, arg0);
+        ml_vec3f_copy(b.f, arg1);
+        if (arg1[0] == arg0[0] && arg1[2] == arg0[2]) {
+            arg1[0] += rand_fBounded(-5.0f, 5.0f);
+            arg1[2] += rand_fBounded(-5.0f, 5.0f);
+        }
+        v.f[0] = arg0[0] - arg1[0];
+        v.f[1] = arg0[1] - arg1[1];
+        v.f[2] = arg0[2] - arg1[2];
+        ml_vec3f_set_length(v.f, arg2 * 1.1f);
+        ml_getdiff_vec3f(arg1, a.f, v.f);
+        ml_vec3f_sum(arg0, b.f, v.f);
+        arg1[1] = y1;
+        arg0[1] = y0;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 f32 sukickball_entrypoint_15(s32 arg0);
 
