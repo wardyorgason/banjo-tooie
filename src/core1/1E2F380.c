@@ -6,7 +6,7 @@ extern s32 D_8007AEB8[];
 
 void* func_80017810(s32);
 s32 func_80017778(s32);
-s32 func_800260B0(void*, s32, s32*);
+s32 func_800260B0();
 void func_80026330(void*, s32, s32*);
 void func_80017EC0(s32);
 
@@ -35,7 +35,86 @@ void func_80017864(void) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800178C4.s")
+#else
+// NONMATCHING: stack frame is 0x28 bytes smaller, register numbering and one fmul/and operand order differ
+extern u8 D_8007AE80[];
+extern s32 D_8007AED0[];
+extern f32 D_80041720;
+void func_800262DC(void*, s32, s32);
+void func_80026238(void*, s32, u8, s32);
+
+typedef struct {
+    u32 unk0;
+    u32 unk4;
+} MotorSub800178C4;
+
+typedef struct {
+    u8 pad0[0xB];
+    u8 unkB;
+    u8 pad0C[0x2C];
+} MotorElem800178C4;
+
+typedef struct {
+    u8 pad0[0x18];
+    MotorSub800178C4** unk18;
+    u8 pad1C[0x44];
+    MotorElem800178C4* unk60;
+} MotorObj800178C4;
+
+s32 func_800178C4(s32 arg0, s32 arg1, f32 arg2)
+{
+    MotorObj800178C4* p;
+    s32 i;
+    u32 r;
+
+    p = func_80017810(arg0);
+    if (p == NULL) {
+        return 0;
+    }
+    if (p->unk18 != NULL) {
+        r = func_800260B0(p);
+        if ((u32)(arg2 * D_80041720 * (f32)(*p->unk18)->unk0 / (f32)r) == 0) {
+            for (i = 0; i < (*p->unk18)->unk4; i++) {
+                if (D_8007AEE8[arg0] != 0 || (arg1 & (1 << i)) != (D_8007AED0[arg0] & (1 << i))) {
+                    if (arg1 & (1 << i)) {
+                        func_800262DC(p, i, D_8007AE80[i]);
+                    } else {
+                        func_800262DC(p, i, 0);
+                    }
+                }
+            }
+        } else {
+            for (i = 0; i < (*p->unk18)->unk4; i++) {
+                if (D_8007AEE8[arg0] != 0 || (arg1 & (1 << i)) != (D_8007AED0[arg0] & (1 << i))) {
+                    p->unk60[i].unkB = (u32)(arg2 * 10.0f);
+                    func_80026238(p, i, (arg1 & (1 << i)) ? D_8007AE80[i] : 0, 0);
+                }
+            }
+        }
+        D_8007AED0[arg0] = arg1;
+        for (i = 0; i < (*p->unk18)->unk4; i++) {
+            D_8007AE80[i] = 0xFF;
+        }
+        return 1;
+    }
+    for (i = 0; i < 0x20; i++) {
+        if (D_8007AEE8[arg0] != 0 || (arg1 & (1 << i)) != (D_8007AED0[arg0] & (1 << i))) {
+            if (arg1 & (1 << i)) {
+                func_800262DC(p, i, D_8007AE80[i]);
+            } else {
+                func_800262DC(p, i, 0);
+            }
+        }
+    }
+    D_8007AED0[arg0] = arg1;
+    for (i = 0; i < 0x20; i++) {
+        D_8007AE80[i] = 0xFF;
+    }
+    return 0;
+}
+#endif
 
 extern u8 D_8007AEE8[];
 extern s32 D_8007AEA0[];
