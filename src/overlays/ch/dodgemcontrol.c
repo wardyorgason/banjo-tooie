@@ -1196,14 +1196,15 @@ extern f32 func_808046EC_chdodgemcontrol(Actor *);
 extern void func_808039B8_chdodgemcontrol(Actor *);
 extern void func_80802104_chdodgemcontrol(Actor *);
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
-#else
-// NONMATCHING: stack frame 0xA0 vs 0x90 (local slots shifted), .rodata vs R_ labels for float constants
 typedef struct {
     u8 pad0[0x24];
     f32 unk24;
 } DodgemAct2180;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack frame 0xA0 vs 0x90 (local slots shifted), .rodata vs R_ labels for float constants
 
 void func_80802180_chdodgemcontrol(Actor *arg0)
 {
@@ -1483,7 +1484,138 @@ void func_808028E4_chdodgemcontrol(Actor *arg0)
     }
 }
 
+extern f32 ml_mapRangeUnsafe_f(f32, f32, f32, f32, f32);
+extern void _subaddieaudioloop_entrypoint_4(Actor *, f32 *, s32, s32 *);
+extern void func_800C31DC(s32, f32);
+extern void func_800C3058(s32, s32);
+extern void func_800C4B70(s32);
+extern s32 _subaddiejoy_entrypoint_2(Actor *, s32, f32 *);
+extern s32 func_80101E14(Actor *, f32);
+extern s32 func_80101E4C(Actor *, s32 *);
+extern void func_80802180_chdodgemcontrol(Actor *);
+extern void func_8080349C_chdodgemcontrol(Actor *);
+extern void func_808037C8_chdodgemcontrol(Actor *);
+extern void func_80803200_chdodgemcontrol(Actor *);
+extern void func_8080476C_chdodgemcontrol(Actor *);
+extern s32 D_80804D10_chdodgemcontrol[];
+extern s32 D_80804DA4_chdodgemcontrol[];
+extern s32 D_80804D48_chdodgemcontrol[];
+extern s32 D_80804D5C_chdodgemcontrol[];
+extern s32 D_80804D74_chdodgemcontrol[];
+extern s32 D_80804D8C_chdodgemcontrol[];
+extern s32 D_80804F74_chdodgemcontrol[];
+extern s32 D_80804F84_chdodgemcontrol[];
+extern s32 D_80804F94_chdodgemcontrol[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802D04_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack frame 0x58 vs 0x50 (local slots 4-8 bytes off), .rodata vs R_/jtbl labels
+void func_80802D04_chdodgemcontrol(Actor *arg0)
+{
+    f32 *mem;
+    f32 dt;
+    f32 sp44;
+    f32 sp40;
+    s32 sp28;
+
+    mem = (f32 *)actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    if (0.0f <= mem[7]) {
+        mem[7] -= dt;
+    }
+    if (10.0f < ((DodgemAct2180 *)arg0)->unk24) {
+        sp44 = ml_mapRangeUnsafe_f(((DodgemAct2180 *)arg0)->unk24, func_8080460C_chdodgemcontrol(arg0) * 0.1f, func_8080460C_chdodgemcontrol(arg0), 2000.0f, 15000.0f);
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80804D10_chdodgemcontrol);
+        func_800C31DC(arg0->unk5F, ml_mapRangeUnsafe_f(((DodgemAct2180 *)arg0)->unk24, func_8080460C_chdodgemcontrol(arg0) * 0.5f, func_8080460C_chdodgemcontrol(arg0), 0.85f, 1.1f));
+        sp28 = (s32)sp44;
+        func_800C3058(arg0->unk5F, sp28);
+        if (rand_f() < 0.01f) {
+            func_800C4B70(sp28);
+            func_8010D930(8, 0, arg0->position, D_80804DA4_chdodgemcontrol);
+        }
+    }
+    if (arg0->unk64_20) {
+        func_80800044_chdodgemcontrol(arg0);
+    }
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 4:
+        ((DodgemAct2180 *)arg0)->unk24 *= 0.8f;
+        break;
+    case 3:
+        arg0->unk54 = (f32)_subaddiejoy_entrypoint_2(arg0, (s32)arg0->rotation[1], &sp40);
+        if (((DodgemAct2180 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0)) {
+            ((DodgemAct2180 *)arg0)->unk24 += sp40 * func_8080458C_chdodgemcontrol(arg0);
+        }
+        func_80802180_chdodgemcontrol(arg0);
+        if (!arg0->unk64_29) {
+            *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 8;
+        }
+        func_808028E4_chdodgemcontrol(arg0);
+        break;
+    case 2:
+        if (arg0->unk64_29) {
+            *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+        }
+        if (mem[4] <= 0.0f) {
+            func_8080476C_chdodgemcontrol(arg0);
+            if (((DodgemAct2180 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0)) {
+                ((DodgemAct2180 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+            }
+            if (0.0f < mem[5]) {
+                mem[5] -= dt;
+            } else {
+                arg0->unk50 -= dt;
+            }
+        } else {
+            mem[4] -= dt;
+            if (0.0f < mem[5]) {
+                mem[5] -= dt;
+                if (((DodgemAct2180 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0) * 0.5f) {
+                    ((DodgemAct2180 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+                }
+            } else {
+                func_8080349C_chdodgemcontrol(arg0);
+                func_808037C8_chdodgemcontrol(arg0);
+                func_80803200_chdodgemcontrol(arg0);
+            }
+        }
+        func_80802180_chdodgemcontrol(arg0);
+        func_808028E4_chdodgemcontrol(arg0);
+        break;
+    case 5:
+        if (func_80101E14(arg0, 0.7283f) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D48_chdodgemcontrol);
+        }
+        if (func_80101E4C(arg0, D_80804F74_chdodgemcontrol) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D5C_chdodgemcontrol);
+        }
+        if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+            func_8080422C_chdodgemcontrol(arg0, 4);
+        }
+        break;
+    case 6:
+        if (func_80101E4C(arg0, D_80804F84_chdodgemcontrol) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D74_chdodgemcontrol);
+        }
+        if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+            func_8080422C_chdodgemcontrol(arg0, 4);
+        }
+        break;
+    case 7:
+        if (func_80101E4C(arg0, D_80804F94_chdodgemcontrol) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D8C_chdodgemcontrol);
+        }
+        if (func_80101E14(arg0, 0.39f) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D48_chdodgemcontrol);
+        }
+        if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+            func_8080422C_chdodgemcontrol(arg0, 4);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80803200_chdodgemcontrol.s")
