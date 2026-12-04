@@ -1899,8 +1899,59 @@ void func_808046D0_chgameselect(s32 arg0, OptionState* arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804750_chgameselect.s")
+void func_80804A38_chgameselect(Actor*);
+void func_8080499C_chgameselect(s32, s32);
+s32 _gcnewoption_entrypoint_20(OptionState*, s32);
 
+s32 func_80804750_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+    s32 temp;
+
+    ret = -1;
+    if (arg0->actorData[0] == (u32)-2)
+    {
+        func_80804A38_chgameselect(arg0);
+    }
+    else if (arg0->actorData[0] != 0)
+    {
+        temp = _gcnewoption_entrypoint_20((OptionState*)arg1, arg2);
+        func_80803C80_chgameselect();
+        func_8080499C_chgameselect(arg2, temp);
+        if (arg2 == 1)
+        {
+            ret = (temp != 0) ? 6 : 7;
+            arg0->actorData[0] = (u32)-2;
+        }
+        else
+        {
+            func_80804A38_chgameselect(arg0);
+        }
+    }
+    else if (arg0->actorData[0] == 0)
+    {
+        func_80802C10_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+        switch (arg2)
+        {
+        case 0:
+            ret = 2;
+            arg0->actorData[0] = (u32)-1;
+            func_80108B04(arg0, 0x1E8);
+            break;
+        case 1:
+            ret = 3;
+            arg0->actorData[0] = 2;
+            break;
+        case 2:
+            ret = 4;
+            arg0->actorData[0] = 4;
+            break;
+        }
+    }
+    return ret;
+}
+
+void func_80804A38_chgameselect(Actor* arg0);
 void _glglobalsettings_entrypoint_6(s32, s32);
 void func_80804A38_chgameselect(Actor* arg0);
 
@@ -1989,8 +2040,6 @@ void func_80804A38_chgameselect(Actor* arg0)
         arg0->actorData[7] = 0;
     }
 }
-
-s32 _gcnewoption_entrypoint_20(OptionState*, s32);
 
 typedef struct {
     u8 pad0[0x18];
