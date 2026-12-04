@@ -520,7 +520,23 @@ void func_80802FBC_chstoneballcontrol(Actor *arg0, s32 arg1)
     _subaddiefade_entrypoint_3(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/chstoneballcontrol_entrypoint_1.s")
+void chstoneballcontrol_entrypoint_1(Actor *arg0, s32 arg1, u32 arg2, s32 arg3)
+{
+    Actor *a;
+    u8 *mem;
+
+    a = func_80106790((Unk80132ED0 *)arg0);
+    mem = actor_getAdditionalMem(a, 0);
+    switch (arg1) {
+    case 3:
+        func_80801944_chstoneballcontrol(a, 1);
+        break;
+    case 1:
+        *(f32 *)(mem + 4) = time_getDelta() * arg2;
+        func_80803538_chstoneballcontrol(a);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803148_chstoneballcontrol.s")
 
