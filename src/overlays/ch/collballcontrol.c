@@ -48,6 +48,11 @@ int rand_percentChance(f32);
 s32 _sukickball_entrypoint_3(void);
 s32 _gcstatusDll_entrypoint_11(void);
 void _sukickball_entrypoint_4(s32 arg0, f32 *arg1);
+f32 _sukickball_entrypoint_15(s32 arg0);
+Actor *_sukickball_entrypoint_16(s32 arg0, f32 *arg1);
+void func_800F832C(s32 arg0, f32 *arg1);
+void func_800F8294(s32 arg0, f32 *arg1);
+void func_80801108_chcollballcontrol(Actor *arg0, s32 arg1);
 s32 func_80803D54_chcollballcontrol(s32 arg0, s32 arg1);
 void func_80803E18_chcollballcontrol(Actor *arg0);
 void func_80803EF4_chcollballcontrol(Actor *arg0, s32 arg1);
@@ -232,7 +237,41 @@ s32 func_808010F8_chcollballcontrol(Actor *arg0)
     return arg0->unk6C_0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801108_chcollballcontrol.s")
+#else
+// NONMATCHING: frame 64 vs 56 (8 bytes), stack slots +8, two $t registers swapped, addu operand order
+void func_80801108_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    Actor *a;
+    s32 idx;
+    f32 f;
+    f32 vec[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem[arg1 + 0xA]) {
+        case 1:
+            idx = *(s32 *)(mem + arg1 * 4 + 0x10);
+            a = func_80106790(idx);
+            _sukickball_entrypoint_16(arg1, (f32 *)((u8 *)a + 4));
+            f = _sukickball_entrypoint_15(arg1);
+            *(f32 *)((u8 *)a + 0x48) = f;
+            *(f32 *)((u8 *)a + 0x54) = f;
+            func_808010B8_chcollballcontrol(a, arg1);
+            break;
+        case 2:
+            func_800F82D4(arg1, 2);
+            vec[0] = 0.0f;
+            vec[1] = _sukickball_entrypoint_15(arg1);
+            vec[2] = 0.0f;
+            func_800F832C(arg1, vec);
+            _sukickball_entrypoint_16(arg1, vec);
+            func_800F8294(arg1, vec);
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808011E8_chcollballcontrol.s")
 
