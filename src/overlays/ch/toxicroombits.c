@@ -48,6 +48,7 @@ s32 timer_reachedZero_dupe(f32*);
 f32 time_getDelta(void);
 void _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
 Actor* func_80106790(Unk80132ED0*);
+s32 func_800D0634(s32, s32);
 void func_80109F08(Actor*, s32);
 void func_80103140(Actor*, u32, u16);
 f32 func_80103EF4(Actor*);
@@ -216,7 +217,74 @@ void func_80800540_chtoxicroombits(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800630_chtoxicroombits.s")
+#else
+// NONMATCHING: frame 200 vs 192, stack slot offsets, register numbers, scheduling, .rodata vs R_ labels
+void func_80800630_chtoxicroombits(Actor* arg0) {
+    Actor* sp70[20];
+    f32 sp60[3];
+    f32 t;
+    s32 r;
+    f32 sixteen;
+    s32 n;
+    f32 f20;
+    s32 i;
+
+    sixteen = 16.0f;
+    n = _subaddiefind_entrypoint_4(0x3EA, (f32*)sp70, 0x14);
+    if (*(f32*)((u8*)arg0 + 0x34) + 0.05f < func_80800458_chtoxicroombits()) {
+        *(f32*)((u8*)arg0 + 0x34) = *(f32*)((u8*)arg0 + 0x34) + 0.05f;
+    } else if (func_80800458_chtoxicroombits() < *(f32*)((u8*)arg0 + 0x34) - 0.05f) {
+        *(f32*)((u8*)arg0 + 0x34) = *(f32*)((u8*)arg0 + 0x34) - 0.05f;
+    } else {
+        *(f32*)((u8*)arg0 + 0x34) = func_80800458_chtoxicroombits();
+    }
+    _subaddieaudioloop_entrypoint_0(arg0, ml_map_f((f32)func_808004F0_chtoxicroombits(), 6.0f, 1.0f, 0.45f, 0.7f));
+    func_800E3980(sp60);
+    if (-200.0f < sp60[0] && flag_getValue(0xA04) == 0 && flag_getValue(0x1BD) != 0) {
+        _subaddieaudioloop_entrypoint_1(arg0, 0x1F40);
+    } else {
+        _subaddieaudioloop_entrypoint_1(arg0, 0x55F0);
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32*)D_80801004_chtoxicroombits);
+    timer_countUp((f32*)((u8*)arg0 + 0x58));
+    t = *(f32*)((u8*)arg0 + 0x34) / sixteen;
+    if (t <= *(f32*)((u8*)arg0 + 0x58)) {
+        *(f32*)((u8*)arg0 + 0x58) = *(f32*)((u8*)arg0 + 0x58) - t;
+        if (--arg0->unk79_4 == 0) {
+            func_80800960_chtoxicroombits(arg0, 0);
+        }
+    }
+    r = func_80800BE4_chtoxicroombits(arg0);
+    t = time_getDelta() / (*(f32*)((u8*)arg0 + 0x34) / sixteen) * 250.0f;
+    for (i = 0; i < n; i++) {
+        sp70[i]->position[2] = sp70[i]->position[2] - t;
+        if (sp70[i]->position[2] < -2000.0f) {
+            actor_mark_delete(sp70[i]);
+        } else if (r != 0) {
+            f20 = func_80103EF4(sp70[i]);
+            _sudeflect_entrypoint_1(sp70[i]->position, f20, 0.0f, func_80103EAC(sp70[i]), 0x1E);
+        }
+    }
+    if (*(f32*)((u8*)arg0 + 0x18) == 0.0f) {
+        return;
+    }
+    if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x18)) == 0) {
+        return;
+    }
+    if (arg0->unk64_19) {
+        _capod_entrypoint_13(arg0->unk0, 0, 5, 0x90);
+        *(f32*)((u8*)arg0 + 0x1C) = func_80106790(func_800D0634(0x38, 1))->position[1];
+    } else {
+        if (flag_getValue(0x1BE) != 0) {
+            return;
+        }
+        flag_setValueTrue(0x1BE);
+        _capod_entrypoint_13(arg0->unk0, 0, 3, 0x10);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800960_chtoxicroombits.s")
