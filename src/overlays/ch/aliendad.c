@@ -279,7 +279,37 @@ void func_80801324_chaliendad(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_8080142C_chaliendad.s")
+#else
+// NONMATCHING: v0/v1 swapped for the flags word, operand order and scheduling of the or/andi pairs, 0.03f from .rodata instead of R_ label
+void func_8080142C_chaliendad(Actor* arg0)
+{
+    u32 flags;
+
+    flags = *(u32*)((u8*)arg0 + 0x78);
+    switch ((flags << 18) >> 30) {
+    case 0:
+        if (rand_f() < 0.03f) {
+            *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xFFCF) | 0x10;
+        }
+        break;
+    case 1:
+        if (((flags << 20) >> 29) == 3) {
+            *(u8*)((u8*)arg0 + 0x7A) |= 0x30;
+        } else {
+            *(u8*)((u8*)arg0 + 0x7A) = ((((flags << 20) >> 29) + 1) << 1 & 0xE) | (*(u8*)((u8*)arg0 + 0x7A) & 0xFFF1);
+        }
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x7A) = ((((flags << 20) >> 29) - 1) << 1 & 0xE) | (*(u8*)((u8*)arg0 + 0x7A) & 0xFFF1);
+        if (((*(u32*)((u8*)arg0 + 0x78) << 20) >> 29) == 0) {
+            *(u8*)((u8*)arg0 + 0x7A) &= 0xCF;
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_8080152C_chaliendad.s")
 
