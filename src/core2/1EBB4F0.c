@@ -13,8 +13,8 @@ typedef struct {
     s8 unk1E;
     u8 unk1F;
     u8 unk20;
-    s8 unk21;
-    s8 unk22;
+    u8 unk21;
+    u8 unk22;
     u8 unk23;
     s32 unk24;
     f32 unk28;
@@ -55,11 +55,90 @@ void* func_800AF5E4(ImageStruct*);
 void* func_800AF5F0(ImageStruct*);
 f32 func_800A8AF0(s32);
 
+extern f32 func_800E42C0(void);
+extern f32 func_800E3928(s32, s32);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern s16 D_8012D48C;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1C00.s")
+#else
+// NONMATCHING: frame size (40 vs 32), stack slots, register choice, .rodata vs
+// D_80125D9x labels and branch-likely vs plain branch differ
+s32 func_800E1C00(Gfx** arg0, ImageStruct* arg1, f32 arg2, f32 arg3)
+{
+    f32 limit;
+    f32 dist;
+    f32 w;
+    f32 h;
+    s16 val;
+
+    limit = func_800E42C0() * (f32)D_8012D470.unk24;
+    dist = func_800E3928((s32)arg1, (s32)arg0);
+    ml_vec3f_copy((f32 *)arg0, (f32 *)arg1);
+    if (dist < 0.0f || limit < dist)
+    {
+        return 0;
+    }
+    if (D_8012D470.unk21 == 0 && D_8012D470.unk24 == 0x4E20)
+    {
+        w = (f32)((s16 *)arg0)[2] * arg2;
+        h = (f32)((s16 *)arg0)[3] * arg3;
+        if (w < h)
+        {
+            w = h;
+        }
+        if (!(limit * 0.15f < dist) && !(w / dist < 0.1f))
+        {
+            return 0;
+        }
+    }
+    if (D_8012D470.unk80 == 0 && D_8012D470.unk78 != 0)
+    {
+        ((void (*)(s32))D_8012D470.unk78)(D_8012D470.unk7C);
+    }
+    if (D_8012D470.unk22 != 0)
+    {
+        if (limit - 500.0f < dist)
+        {
+            val = (s16)((D_8012D470.unk1C * (s32)((1.0f - (dist - (limit - 500.0f)) / 500.0f) * 256.0f)) / 256);
+            D_8012D48C = val;
+        }
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1DF4.s")
 
+extern void func_800F26B0(MtxF *, f32, f32, f32);
+extern MtxF D_8012D4A8;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E204C.s")
+#else
+// NONMATCHING: only register choice and fp operand order differ (same operations)
+void func_800E204C(Gfx** arg0, ImageStruct* arg1)
+{
+    Gfx* temp_v1;
+
+    if ((D_8012D470.unk0 == arg1->unk4 || D_8012D470.unk0 == 0) &&
+        (D_8012D470.unk2 == arg1->unk6 || D_8012D470.unk2 == 0) &&
+        (D_8012D470.unk2C == 1.0f) && (D_8012D470.unk30 == 1.0f))
+    {
+        return;
+    }
+    func_800F26B0(&D_8012D4A8,
+                  D_8012D470.unk2C * (f32)D_8012D470.unk0 / (f32)arg1->unk4,
+                  D_8012D470.unk30 * (f32)D_8012D470.unk2 / (f32)arg1->unk6,
+                  1.0f);
+    guMtxF2L(&D_8012D4A8, ((GraphicsBuffers *)arg0)->mtx);
+    temp_v1 = ((GraphicsBuffers *)arg0)->gfx++;
+    temp_v1->words.w0 = 0xDA380000;
+    temp_v1->words.w1 = (u32)((GraphicsBuffers *)arg0)->mtx;
+    ((GraphicsBuffers *)arg0)->mtx++;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2180.s")
