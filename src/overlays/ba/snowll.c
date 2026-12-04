@@ -281,7 +281,60 @@ void basnowball_entrypoint_9(PlayerState* arg0, f32 arg1)
     ((BaSnowballPlayer*)arg0)->unk110->unkC = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_10.s")
+#else
+// NONMATCHING: frame 120 vs 112 and sp50/sp5C slot offsets, register choice (s1/s2), load scheduling in loop, rodata vs R_ label
+typedef struct ba_snowball_pos_s {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+} BaSnowballPos;
+
+extern s32 D_80801098_basnowball[];
+extern BaSnowballPos D_808010C0_basnowball[];
+extern BaSnowballPos D_808010F0_basnowball[];
+
+void player_getCoords(PlayerState*, f32[3]);
+s32 func_800B5BE4(s32);
+s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+void func_800BA7C4(s32, f32, f32);
+void func_800BA7FC(s32, f32, f32);
+void func_800BA8F8(s32, f32, f32);
+void func_800BA75C(s32, f32*);
+void func_800BA77C(s32, s16, s16, s16);
+void func_800BA22C(s32, s32);
+void ml_vec3f_copy(f32*, f32*);
+
+void basnowball_entrypoint_10(PlayerState* arg0)
+{
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 scale;
+    s32 s0;
+    s32 s1;
+    BaSnowballPos* p;
+
+    s0 = func_800B5BE4(7);
+    scale = SBF->unk1C;
+    player_getCoords(arg0, sp5C);
+    sp5C[1] = sp5C[1] + 50.0f * scale;
+    s1 = func_800BABB8(s0, sp5C, 0, 1.0f, D_80801098_basnowball);
+    func_800BA7C4(s1, 0.5f * scale, 0.5f * scale);
+    func_800BA7FC(s1, 1.1f * scale, 1.1f * scale);
+    func_800BA8F8(s1, 0.175f * scale + 0.6f, 0.175f * scale + 0.6f);
+    p = D_808010C0_basnowball;
+    do {
+        ml_vec3f_copy(sp50, sp5C);
+        sp50[0] = sp50[0] + p->unk0 * scale;
+        sp50[2] = sp50[2] + p->unk4 * scale;
+        func_800BA75C(s1, sp50);
+        func_800BA77C(s1, 0, 0, (s16)(s32)p->unk8);
+        func_800BA22C(s1, 1);
+        p++;
+    } while (p != D_808010F0_basnowball);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808007CC_basnowball.s")
 
