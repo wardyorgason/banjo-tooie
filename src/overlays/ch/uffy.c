@@ -509,7 +509,53 @@ void func_808018F8_chchuffy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808019A4_chchuffy.s")
+extern s32 _sumumbofx_entrypoint_10(void*);
+extern void _sumumbofx_entrypoint_8(void*, s32);
+extern void func_800DF5D8(u32, u32, u32, s32);
+extern void func_80101870(Actor*, void*);
+extern void func_800DBEFC(void*, s32, f32*);
+extern void func_800E2588(u32);
+extern void func_800E2594(u32, void*);
+extern void func_800E2720(void*, u8, s32, void*, f32*, s32);
+extern void func_800E2A14(s32);
+
+void func_808019A4_chchuffy(Actor* arg0, s32 arg1)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 v;
+    f32 sp58[3];
+
+    ml_vec3f_clear(arg0->position);
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        v = _sumumbofx_entrypoint_10(actor_getAdditionalMem(arg0, 1));
+        func_800DF5D8(v, 0xFF, v, 0xFF);
+    }
+    func_80101870(arg0, (void*)arg1);
+    func_800DBEFC(arg0->unk0->unk4, 7, (f32*)(mem + 0x14));
+    func_800DBEFC(arg0->unk0->unk4, 5, (f32*)(mem + 8));
+    func_800DBEFC(arg0->unk0->unk4, 8, (f32*)(mem + 0x20));
+    func_800DBEFC(arg0->unk0->unk4, 4, (f32*)(mem + 0x2C));
+    func_800DBEFC(arg0->unk0->unk4, 0xA, (f32*)(mem + 0x4C));
+    func_800DBEFC(arg0->unk0->unk4, 9, (f32*)(mem + 0x58));
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 1), arg1);
+    }
+    if ((s32)((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) < 6) {
+        return;
+    }
+    func_800E2588(1);
+    v = (s32)asset_load(*(s32*)(mem + 0x2A8));
+    func_800E2594(arg1, (void*)v);
+    for (i = 0; i < 10; i++) {
+        sp58[0] = *(f32*)(mem + i * 4 + 0x244);
+        sp58[1] = *(f32*)(mem + i * 4 + 0x244);
+        sp58[2] = *(f32*)(mem + i * 4 + 0x244);
+        func_800E2720((void*)arg1, *(u8*)(mem + i + 0x26C), 0, (void*)(mem + i * 12 + 0xDC), sp58,
+                      *(s32*)(mem + i * 4 + 0x27C));
+    }
+    func_800E2A14(arg1);
+}
 
 void func_80801B8C_chchuffy(Actor* arg0)
 {
