@@ -97,7 +97,7 @@ s32 func_80101DDC(Actor *);
 s32 func_80101E14(Actor *, f32);
 f32 func_80103EF4(Actor *);
 void _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
-void _ncpod_entrypoint_13(s32);
+s32 _ncpod_entrypoint_13(s32);
 void func_80800DA8_chquiz(s32, ChQuiz *);
 s32 func_80800944_chquiz(Actor *, s32);
 void func_808009D8_chquiz(Actor *, s32);
@@ -728,7 +728,59 @@ void func_8080100C_chquiz(s32 arg0, s32 arg1, u8 arg2) {
     func_80801058_chquiz(arg0, arg1, e->unk4, e->unk2, e->unk0, e->unk1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801058_chquiz.s")
+#else
+// NONMATCHING: the two vec-pointer temps spill at sp+0x20/0x24 instead of 0x24/0x28 (frame size and everything else matches; pad[] is a guess at the original's extra local)
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18;
+    f32 unk1C[3];
+    f32 unk28[3];
+    f32 unk34;
+    f32 unk38[3];
+    f32 unk44[3];
+    s16 unk50;
+    s16 unk52;
+    f32 unk54;
+    f32 unk58;
+    u8 unk5C;
+} ChQuiz1058State;
+
+extern s8 D_808070C4_chquiz[][10];
+
+void func_80801058_chquiz(arg0, arg1, arg2, arg3, arg4, arg5) s32 arg0; ChQuiz1058State *arg1; s32 arg2; s8 arg3; s8 arg4; s8 arg5;
+{
+    s16 a;
+    s32 v;
+    s32 pod;
+    f32 f;
+    s32 pad[2];
+
+    a = D_808070C4_chquiz[arg3][arg4];
+    v = func_800F5EF8(func_800A9478(func_800A89F8()));
+    pod = func_80110024(v);
+    if (_ncpod_entrypoint_13(pod) != 0) {
+        func_8010FFB0(v, (s32)arg1->unk38, (s32)arg1->unk44);
+        _ncpod_entrypoint_12(pod, 0);
+    }
+    if (a != arg1->unk50) {
+        func_80800EF4_chquiz(a, (s32)arg1->unk1C, (s32)arg1->unk28);
+        ml_vec3f_copy(arg1->unk0, arg1->unk38);
+        ml_vec3f_copy(arg1->unkC, arg1->unk44);
+        if (arg5 == 0) {
+            f = 0.0f;
+        } else {
+            f = *(f32 *)&arg2;
+        }
+        arg1->unk58 = f;
+        arg1->unk54 = f;
+        arg1->unk5C = arg5;
+        arg1->unk50 = a;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801170_chquiz.s")
