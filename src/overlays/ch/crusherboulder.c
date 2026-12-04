@@ -261,7 +261,52 @@ void func_80801128_chcrusherboulder(f32 *arg0, s32 arg1)
     func_800BA22C(temp, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusherboulder/func_80801184_chcrusherboulder.s")
+void _glcutDll_entrypoint_6(u32, u32);
+void _glcutDll_entrypoint_17(void);
+s32 _glcutDll_entrypoint_23(void);
+void _capod_entrypoint_14(void);
+void _capod_entrypoint_15(void);
+s32 func_800DB9B0(void);
+
+s32 func_80801184_chcrusherboulder(Actor* arg0, s32 arg1, s32 arg2)
+{
+    if (arg1 == 0xB) {
+    switch (arg2) {
+    case 6:
+        flag_setValueTrue(0x4FC);
+        _glcutDll_entrypoint_6(0xCB, 0x19);
+    case 1:
+    case 3:
+    case 5:
+    case 7:
+    default:
+        return 3;
+    case 0:
+        _glcutDll_entrypoint_17();
+        return 3;
+    case 4:
+        _capod_entrypoint_15();
+        _glcutDll_entrypoint_6(0xC7, 0x19);
+        return 4;
+    case 2:
+        _glcutDll_entrypoint_17();
+        return 3;
+    case 8:
+        if (_glcutDll_entrypoint_23()) {
+            _glcutDll_entrypoint_17();
+            return 3;
+        }
+        if (func_800DB9B0()) {
+            _glcutDll_entrypoint_17();
+        }
+        _capod_entrypoint_14();
+        actor_mark_delete(arg0);
+        return 4;
+    }
+    } else {
+        return 0;
+    }
+}
 
 extern ActorData D_808014EC_chcrusherboulder;
 ActorData* chcrusherboulder_entrypoint_0()
