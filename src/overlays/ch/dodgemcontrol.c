@@ -256,7 +256,29 @@ s32 func_8080040C_chdodgemcontrol(Actor *arg0, f32 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808004E4_chdodgemcontrol.s")
+#else
+// NONMATCHING: frame 64 vs 72 (stack slots of mem/sp38/spill 8 bytes off), temp registers, scheduling of a1/move before ml_vec3f_copy
+void func_808004E4_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *spawn;
+    u8 *mem;
+    f32 sp38[3];
+
+    spawn = func_801084B0(0x37F, &arg0);
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    spawn->unk3C = arg0->unk0;
+    mem[0xAC + arg1] = 1;
+    mem[0xB6 + arg1] = func_80800350_chdodgemcontrol();
+    *(u16 *)((u8 *)spawn + 0x6E) = (*(u16 *)((u8 *)spawn + 0x6E) & 0xFE00) | (arg1 & 0x1FF);
+    do {
+        func_808003B0_chdodgemcontrol(sp38);
+    } while (func_8080040C_chdodgemcontrol(arg0, sp38, arg1) == 0);
+    ml_vec3f_copy(spawn->position, sp38);
+    ml_vec3f_copy((f32 *)(mem + 0x34 + arg1 * 12), spawn->position);
+}
+#endif
 
 s32 func_808005CC_chdodgemcontrol(s32 arg0)
 {
@@ -455,7 +477,61 @@ void func_808013D0_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808015E8_chdodgemcontrol.s")
 
+extern s32 flag_getValue(s32);
+extern void _capod_entrypoint_14(void);
+extern void func_800A54F8(s32);
+extern void func_800BF744(s32, s32);
+extern void func_8080061C_chdodgemcontrol(Actor *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080160C_chdodgemcontrol.s")
+#else
+// NONMATCHING: original has a dead "b next" before li a1,0x10FC
+void func_8080160C_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 msg;
+
+    if (flag_getValue(0x6AD) != 0) {
+        return;
+    }
+    for (i = 0; i < mem[0xC2]; i++) {
+        if (mem[0x30 + i] == 0) {
+            return;
+        }
+    }
+    if (mem[0xC3] == 0) {
+        return;
+    }
+    if (mem[0xC4] == 0) {
+        return;
+    }
+    if (mem[0xC6] != 0) {
+        _capod_entrypoint_14();
+    }
+    switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+    case 0:
+    case 1:
+    case 2:
+        func_800A54F8(0);
+        break;
+    case 3:
+        break;
+    }
+    func_800BF744(1, 0);
+    if (((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) == 3) {
+        msg = 0x10EB;
+    } else {
+        msg = 0x10D3;
+        if (arg0->unk64_19 == 0) {
+            msg = 0x10FC;
+        }
+    }
+    func_8080061C_chdodgemcontrol(arg0, msg, 0);
+    *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 8;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801744_chdodgemcontrol.s")

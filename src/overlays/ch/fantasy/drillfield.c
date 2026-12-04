@@ -132,9 +132,49 @@ void func_808000C4_chfantasydrillfield(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_80800360_chfantasydrillfield.s")
+s32 func_80800360_chfantasydrillfield(void)
+{
+    s32 i;
+    s32 res;
 
+    res = 1;
+    for (i = 0; i < 8; i++) {
+        res &= (B_80800A10_chfantasydrillfield[i].unk4 != -1);
+    }
+    return res;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_808003C8_chfantasydrillfield.s")
+#else
+// NONMATCHING: A10 base kept in a2 instead of fresh lui/addiu after the search loop; frame 40 vs 32; a1 vs a2 for ret
+s32 func_808003C8_chfantasydrillfield(s32 arg0)
+{
+    DrillFieldSlot* p;
+    s32 i;
+    s32 ret;
+    s32 res;
+
+    ret = 0;
+    p = B_80800A10_chfantasydrillfield;
+    do {
+        if (p->unk0 == arg0) {
+            ret = p->unk4;
+            p->unk0 = 0;
+            break;
+        }
+        p++;
+    } while (p < &B_80800A18_chfantasydrillfield[7]);
+    res = ((u32)B_80800A10_chfantasydrillfield[0].unk0 < 1) & 1;
+    for (i = 0; i < 8; i++) {
+        res &= ((u32)B_80800A18_chfantasydrillfield[i].unk0 < 1);
+    }
+    if (res != 0) {
+        flag_setValueFalse(0xA0F);
+    }
+    return ret;
+}
+#endif
 
 void func_8080048C_chfantasydrillfield(Actor* arg0)
 {
