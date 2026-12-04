@@ -3073,7 +3073,56 @@ void func_80805BFC_chgameselect(Actor* arg0, s32 arg1)
 }
 #endif
 
+extern u8 D_80808404_chgameselect;
+extern u8 D_80808405_chgameselect;
+extern u8 D_80808406_chgameselect;
+extern u8 D_80808407_chgameselect;
+void func_80806068_chgameselect(Actor*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805CD8_chgameselect.s")
+#else
+// NONMATCHING: frame 56 vs 48; stack slots shifted by 4/8
+void func_80805CD8_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 sp34;
+    s32 sp2C;
+    s32 v;
+
+    sp34 = 0;
+    func_80806068_chgameselect(arg0, 1, arg0->actorData[2]);
+    if (_gcstatusDll_entrypoint_14() == 6) {
+        _gcstatusDll_entrypoint_4(1);
+    }
+    func_80806068_chgameselect(arg0, 2, _gcstatusDll_entrypoint_14() - 1);
+    v = func_80805ECC_chgameselect((OptionState*)arg0, 2);
+    if (v == 2 || v == 4) {
+        sp34 = 1;
+    }
+    switch (v) {
+    case 3:
+        sp2C = func_808068E8_chgameselect() + 0xA;
+        break;
+    case 4:
+        sp2C = func_80806A30_chgameselect() + 0x14;
+        break;
+    default:
+        sp2C = v + 5;
+        break;
+    }
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], 4, 0);
+    func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], 0, 0, -1, -1, D_80808404_chgameselect);
+    v = func_80805ECC_chgameselect((OptionState*)arg0, 1);
+    func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], 1, v + 0x23, sp34 ? 0x26 : -1, -1, D_80808405_chgameselect);
+    func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], 2, sp2C, -1, -1, D_80808406_chgameselect);
+    v = func_80805ECC_chgameselect((OptionState*)arg0, 3);
+    func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], 3, v + 0x1B, sp34 ? 0x27 : -1, -1, D_80808407_chgameselect);
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], 0x18F4, arg1, 4);
+    func_808026C8_chgameselect(arg0->actorData[5], 6);
+    arg0->actorData[0] = 3;
+    func_80802D04_chgameselect((Unk80132ED0*)arg0->actorData[6], 1);
+}
+#endif
 
 s32 func_80805ECC_chgameselect(OptionState* arg0, s32 arg1)
 {
