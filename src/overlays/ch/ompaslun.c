@@ -19,7 +19,33 @@ void func_8080000C_chchompaslunch(Actor* arg0)
     arg0->unk6C_0 = rand_iBounded(0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_80800070_chchompaslunch.s")
+extern void func_80800250_chchompaslunch(Actor*);
+extern void func_8080037C_chchompaslunch(Actor*);
+extern s32 func_80101DDC(Actor*);
+extern s32 func_80105230(Actor*, s32);
+extern s32 timer_reachedZero(f32*);
+extern void func_80102424(Actor*, s32);
+
+void func_80800070_chchompaslunch(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80800250_chchompaslunch(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80102424(arg0, 2);
+        }
+        break;
+    case 2:
+        func_8080037C_chchompaslunch(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80105230(arg0, 0);
+        break;
+    }
+}
 
 void func_8080017C_chchompaslunch(Actor*);
 
