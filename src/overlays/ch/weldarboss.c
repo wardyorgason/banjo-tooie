@@ -1132,7 +1132,66 @@ void func_8080373C_chweldarboss(Actor* arg0)
     mem->unkA8 = 2.0f;
 }
 
+s32 func_808038F8_chweldarboss(Actor*);
+void _mlwave_entrypoint_1(void*);
+f32 _mlwave_entrypoint_5(void*, s32, f32);
+s32 _mlwave_entrypoint_8(void*, f32);
+s32 func_800BEA88(s32);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+void _chweldarboss_entrypoint_2(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803770_chweldarboss.s")
+#else
+// NONMATCHING: spill slot of the case-2 timer result (52 vs 60) and "li a1,0" vs "move a1,zero"
+void func_80803770_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    s32 start;
+    s32 r;
+    s32 res2;
+    s32 res;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    start = 0;
+    switch (mem->unkAC) {
+    case 1:
+        break;
+    case 2:
+        res = timer_reachedZero_dupe(&mem->unkA8);
+        _mlwave_entrypoint_1(&mem->unk88);
+        *(s16*)((u8*)mem + 0xAE) = (s16)_mlwave_entrypoint_5(&mem->unk88, 0, 255.0f);
+        if (res != 0) {
+            if (_mlwave_entrypoint_8(&mem->unk88, 0.75f) != 0) {
+                *(s16*)((u8*)mem + 0xAE) = 0xFF;
+                mem->unkAC = 3;
+            }
+        }
+        start = 1;
+        break;
+    case 3:
+        if (timer_reachedZero_dupe((f32*)((u8*)mem + 0xA4)) != 0) {
+            func_808038F8_chweldarboss(arg0);
+        }
+        break;
+    case 4:
+        res2 = timer_reachedZero_dupe(&mem->unkA8);
+        *(s16*)((u8*)mem + 0xAE) = (s16)ml_map_f(mem->unkA8, 0.0f, 2.0f, 0, 255.0f);
+        if (res2 != 0) {
+            mem->unkAC = 1;
+            func_800BF744(3, 0);
+        }
+        start = 1;
+        break;
+    }
+    if (start != 0) {
+        r = func_800BEA88(0);
+        if (r != 0) {
+            _glid_entrypoint_0(r, 1, _chweldarboss_entrypoint_2, arg0->unk0);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808038F8_chweldarboss.s")
