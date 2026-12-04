@@ -1,6 +1,21 @@
 #include "common.h"
 
 void func_80800624_chjollyroger(Actor*, s32, s32);
+s32 _glcutDll_entrypoint_20();
+void func_80102424(Actor*, s32);
+void* actor_getAdditionalMem(Actor*, u32);
+s32 flag_getValue(GameFlag);
+s32 func_8080059C_chjollyroger(Actor*, s32, s32, s32);
+void func_8080056C_chjollyroger(Actor*);
+void inventory_showValue(s32);
+void _suexpression_entrypoint_18(s32, s32);
+s32 func_801022E4(Actor*);
+s32 _chbadshad_entrypoint_2(Actor*, s32, f32, s32);
+s32 func_80101E14(Actor*, f32);
+s32 func_80101DDC(Actor*);
+int rand_percentChance(f32);
+void func_80103DFC(Actor*, f32*);
+s32 _subaddieitem_entrypoint_3(Actor*, s32*, void*);
 void func_80800FBC_chjollyroger(Actor*, s32, s32);
 s32 _subaddiedialog_entrypoint_9(Actor*, s32, s32, s32);
 void _subaddieitem_entrypoint_2(s32);
@@ -72,7 +87,87 @@ ActorData* chjollyroger_entrypoint_2()
 {
     return &D_808013E8_chjollyroger;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800024_chjollyroger.s")
+#else
+// NONMATCHING: stack slot layout (frame 80 vs 72, pos/vec spill slots swapped) and call-argument scheduling; same calls and values
+void func_80800024_chjollyroger(Actor* arg0)
+{
+    f32 tmp[3];
+    s32 ex;
+    f32* vec;
+    f32* pos;
+
+    ex = _suexpression_entrypoint_20();
+    if (!flag_getValue(0) && !_glcutDll_entrypoint_20()) {
+        inventory_showValue(0x4E);
+    }
+    _suexpression_entrypoint_10((u32*)ex, arg0->unk0, 0);
+    if (func_801022E4(arg0) == 0x155) {
+        _suexpression_entrypoint_18(ex, 1);
+    }
+    pos = arg0->position;
+    vec = (f32*)&arg0->actorData[0];
+    ml_vec3f_copy(vec, pos);
+    if (arg0->unk7C_12) {
+        if (_chbadshad_entrypoint_2(arg0, 3, 1.5f, (s32)vec)) {
+            _sudeflect_entrypoint_1(vec, 250.0f, 0.0f, 80.0f, 10);
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        func_8080059C_chjollyroger(arg0, (s32)D_80801200_chjollyroger, 7, 2);
+        break;
+    case 3:
+        if (!func_8080059C_chjollyroger(arg0, (s32)D_80801238_chjollyroger, 7, 5)) {
+            if (func_80101E14(arg0, 0.999f)) {
+                if (arg0->unk64_19) {
+                    arg0->unk64_19 = 0;
+                } else if (flag_getValue(0xC3)) {
+                    if (rand_percentChance(0.35f)) {
+                        func_80102424(arg0, 4);
+                        arg0->unk64_19 = 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        } else {
+            func_8080059C_chjollyroger(arg0, (s32)D_80801238_chjollyroger, 7, 6);
+        }
+        func_8080056C_chjollyroger(arg0);
+        break;
+    case 6:
+        if (func_80101E14(arg0, 0.999f)) {
+            func_80102424(arg0, 5);
+        }
+        break;
+    case 7:
+    case 8:
+        func_80103DFC(arg0, tmp);
+        if (_subaddieitem_entrypoint_3(arg0, (s32*)tmp, actor_getAdditionalMem(arg0, 0))) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1004, 0xE, pos, 0x55);
+            func_80102424(arg0, flag_getValue(0xC0) ? 5 : 2);
+        }
+        break;
+    case 9:
+        func_8080056C_chjollyroger(arg0);
+        break;
+    case 2:
+    case 5:
+    default:
+        break;
+    }
+    if (func_801022E4(arg0) == 0x155) {
+        arg0->unk94_30 = 0;
+    } else {
+        arg0->unk94_30 = 1;
+    }
+}
+#endif
 
 s32 _glcutDll_entrypoint_20();
 void func_80102424(Actor*, s32);
