@@ -15,6 +15,7 @@ void func_80802964_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_808029D8_chcollballcontrol(Actor *arg0, Actor *arg1);
 s32 func_80803420_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2);
 void func_80804A48_chcollballcontrol(Actor *arg0);
+void func_808030D0_chcollballcontrol(Actor *arg0);
 
 void func_8080324C_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_800F82D4(s32 arg0, s32 arg1);
@@ -814,7 +815,33 @@ void chcollballcontrol_entrypoint_1(Unk80132ED0 *arg0, s32 arg1, u32 arg2, s32 a
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802CE0_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808030D0_chcollballcontrol.s")
+extern f32 D_80804C98_chcollballcontrol[];
+
+void func_808030D0_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    Actor *a;
+    Actor *b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    a = func_80106790(arg0->unk3C);
+    if (_sukickball_entrypoint_6(a, mem[0x20]) != 0) {
+        arg0->rotation[1] = func_800F5F24(mem[0x20]);
+        *(f32 *)((u8 *)arg0 + 0x24) = ml_map_f(*(f32 *)(mem + 4), 0.0f, 1.0f, 450.0f, 900.0f);
+        func_800F4F98(mem[0x20], (s32)arg0->unk0);
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    } else {
+        b = func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(a, mem[0x20]));
+        arg0->rotation[1] = b->rotation[1];
+        *(f32 *)((u8 *)arg0 + 0x24) = ml_map_f(b->unk58, 8.0f, 16.0f, 450.0f, 900.0f);
+        b->unk58 = 0.0f;
+        _sukickball_entrypoint_11(a, mem[0x20]);
+    }
+    arg0->unk70_10 = 3;
+    mem[0x20] = 0x7F;
+    *(f32 *)mem = 0.0f;
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804C98_chcollballcontrol);
+}
 
 void func_80803208_chcollballcontrol(s32 arg0)
 {
