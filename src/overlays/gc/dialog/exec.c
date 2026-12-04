@@ -52,6 +52,8 @@ s32 func_800F6438(u32);
 void func_800F82D4(s32, s32);
 void func_800FECB8(u32);
 void func_80800164_gcdialogexec();
+void* heap_alloc(s32);
+u8* _gldialog_entrypoint_4(s32);
 u32* _gldbstring_entrypoint_0(u32*, u32);
 char* _gldbstring_entrypoint_1(u32*, s16);
 void _gldbstring_entrypoint_2(s32);
@@ -281,7 +283,54 @@ s32 func_80801020_gcdialogexec(s32 arg0)
     return arg0 ? 1 : 0;
 }
 
+typedef struct {
+    s16 unk0;
+    s16 pad2;
+    u8* unk4;
+} GcDialogEntry;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801038_gcdialogexec.s")
+#else
+// NONMATCHING: register allocation (c in v0 vs v1) and block layout of the value-select tail; same flow
+void func_80801038_gcdialogexec(GcDialogExec* arg0, s32 arg1)
+{
+    u8* p;
+    s32 i;
+    s32 j;
+    s32 c;
+    s32 v;
+
+    p = _gldialog_entrypoint_4(arg1);
+    *(u8**)((u8*)arg0 + 0x100) = p;
+    for (i = 0; i < 2; i++) {
+        c = *p++;
+        *((u8*)arg0 + 0x114 + i) = c;
+        (*(GcDialogEntry**)((u8*)arg0 + 0x104 + i * 4)) = heap_alloc(c << 3);
+        for (j = 0; j < *((u8*)arg0 + 0x114 + i); j++) {
+            c = *p++;
+            if (c > 0 && c < 0x20) {
+                if (c == 3) {
+                    v = *p++ + 0x75;
+                } else {
+                    v = -c;
+                }
+            } else if (c < 0x80) {
+                v = c;
+            } else {
+                v = c - 0x80;
+            }
+            if (v == 0x51 || v == 0x79) {
+                v = arg0->unk167 - 12;
+            }
+            p++;
+            (*(GcDialogEntry**)((u8*)arg0 + 0x104 + i * 4))[j].unk0 = v;
+            (*(GcDialogEntry**)((u8*)arg0 + 0x104 + i * 4))[j].unk4 = p;
+            p += p[-1];
+        }
+    }
+}
+#endif
 
 void func_808011A4_gcdialogexec(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
