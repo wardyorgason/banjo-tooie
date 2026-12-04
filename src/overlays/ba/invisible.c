@@ -2,6 +2,11 @@
 #include "ba/playerstate.h"
 #include "ba/statetimer.h"
 #include "core2/1EC8070.h"
+#include "core2/1EB2840.h"
+#include "ba/yaw.h"
+#include "ba/physics.h"
+#include "core1/1E2B200.h"
+#include "core2/1ECB9F0.h"
 
 typedef struct BaInvisibleBlock {
     u8 pad0[0x10];
@@ -41,12 +46,81 @@ typedef struct BaInvisiblePlayerState {
     BaInvisibleBase* unkA8;
 } BaInvisiblePlayerState;
 
+typedef struct BaInvisibleHead {
+    f32 pad0[3];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+} BaInvisibleHead;
+
 void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2);
 f32 func_800F214C(f32 arg0, f32 arg1);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_80800000_bainvisible.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_808001BC_bainvisible.s")
+#else
+// NONMATCHING: stack frame/slots (entry pointer kept in s0 vs spilled), register allocation, branch-likely vs plain
+void func_808001BC_bainvisible(PlayerState* self)
+{
+    BaInvisibleEntry* e;
+    BaInvisibleHead* h;
+    f32 sp44[3];
+    f32 invDt;
+    f32 a;
+    f32 b;
+    f32 yaw;
+    f32 m;
+    s32 i;
+
+    e = (BaInvisibleEntry*)((u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x1C);
+    invDt = 1.0f / time_getDelta();
+    func_8009BC08(self, sp44);
+    a = func_800EFB8C(sp44, (f32*)((BaInvisiblePlayerState*)self)->unkA8) * invDt;
+    ml_vec3f_copy((f32*)((BaInvisiblePlayerState*)self)->unkA8, sp44);
+    h = (BaInvisibleHead*)((BaInvisiblePlayerState*)self)->unkA8;
+    if (h->unk14 < a) {
+        a = 1.0f;
+    } else {
+        a = a / h->unk14;
+    }
+    yaw = yaw_get(self);
+    b = mlAbsF(ml_absNormalizeAngle_f(yaw - ((BaInvisibleHead*)((BaInvisiblePlayerState*)self)->unkA8)->unkC)) * invDt;
+    ((BaInvisibleHead*)((BaInvisiblePlayerState*)self)->unkA8)->unkC = yaw;
+    h = (BaInvisibleHead*)((BaInvisiblePlayerState*)self)->unkA8;
+    if (h->unk18 < b) {
+        b = 1.0f;
+    } else {
+        b = b / h->unk18;
+    }
+    if (b < a) {
+        h->unk10 = a;
+        m = a;
+    } else {
+        h->unk10 = b;
+        m = b;
+    }
+    if (e[0].unk0 == 3) {
+        e[0].unk8 = 0.255f * m + 0.075f;
+    }
+    if (e[1].unk0 == 3) {
+        e[1].unk8 = 0.2f * m + 0.4f;
+    }
+    for (i = 0; i < 2; i++) {
+        if (e->unk1C != 0) {
+            if (e->unk8 < e->unk10) {
+                e->unk8 = e->unk10;
+            }
+            if (e->unk14 < e->unk8) {
+                e->unk8 = e->unk14;
+            }
+        }
+        e++;
+    }
+}
+#endif
 
 s32 func_808003AC_bainvisible(BaInvisibleEntry* arg0)
 {
