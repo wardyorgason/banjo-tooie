@@ -24,6 +24,7 @@ extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
 extern s32 _subaddieskeleton_entrypoint_1(Actor*, s32, f32*);
 extern f32 ml_vec3f_distance_sq(f32[3], f32[3]);
 extern s32 func_80800E2C_chdinoboss(void);
+void func_80801ECC_chdinoboss(s32, s32);
 void func_80801A44_chdinoboss(Actor*, f32*);
 
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
@@ -411,7 +412,46 @@ void func_80801F44_chdinoboss(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801FAC_chdinoboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_8080232C_chdinoboss.s")
+#else
+// NONMATCHING: r spill slot (sp+0x4C vs sp+0x44) and $f10/$f16 swapped; same calls and constants
+void func_8080232C_chdinoboss(Actor* arg0, f32* arg1, f32* arg2)
+{
+    u8* p;
+    f32 out[3];
+    f32 dir[3];
+    f32 ang2[2];
+    f32 ang1[2];
+    f32 m1;
+    f32 mag;
+    f32 t;
+    s32 r;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (*(s16*)(p + 0x13E) != 0) {
+        r = timer_reachedZero((f32*)(p + 0x140));
+        t = func_800F12D4(*(f32*)(p + 0x140), 0.0f, *(f32*)(p + 0x144), 1.0f, 0.0f);
+        func_800F1A88((f32*)(p + 0x148), ang2);
+        func_800F1A88(arg1, ang1);
+        m1 = ml_vec3f_magnitude((f32*)(p + 0x148));
+        mag = (ml_vec3f_magnitude(arg1) - m1) * t + m1;
+        for (i = 0; i < 2; i++) {
+            ang1[i] = func_800F1DCC(ang1[i], ang2[i]) * t + ang2[i];
+        }
+        func_800EEBF0(dir, ang1, mag);
+        func_800A516C(out, arg2, dir);
+        func_80801ECC_chdinoboss((s32)dir, (s32)out);
+        if (r) {
+            *(s16*)(p + 0x13E) = 0;
+        }
+    } else {
+        func_800A516C(out, arg2, arg1);
+        func_80801ECC_chdinoboss((s32)arg1, (s32)out);
+    }
+}
+#endif
 
 void func_8080248C_chdinoboss(Actor* arg0, s32 arg1, s32 arg2) {
     u8* p = actor_getAdditionalMem(arg0, 0);
