@@ -867,7 +867,52 @@ void gczoombox_entrypoint_36(ZoomboxStruct* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_37.s")
+#else
+// NONMATCHING: same calls, stores and branches; the arg1 spill is absent, the early-out test is a bne and the scratch registers differ (s1/v0/v1 vs t6/t7/t8)
+s32 gczoombox_entrypoint_37(ZoomboxStruct* arg0, s32 arg1)
+{
+    s16 v;
+    u8 st;
+    u16 w;
+    s8 b7;
+    s8 b8;
+
+    v = (s16)arg1;
+    if (arg0 == NULL || v == arg0->unk172) {
+        return 0;
+    }
+    st = arg0->unk171;
+    if (st != 6 && st != 10 && st != 11 && st != 9) {
+        return 0;
+    }
+    if (st == 11 || st == 9) {
+        gczoombox_entrypoint_36(arg0, v);
+        return 1;
+    }
+    if (arg0->unk142 != 0) {
+        arg0->unk142 = 0;
+    }
+    w = arg0->unk140;
+    if (w != 0) {
+        arg0->unk142 = w;
+    }
+    b7 = *(s8*)((u8*)arg0 + 0x1B7);
+    b8 = *(s8*)((u8*)arg0 + 0x1B8);
+    *(s8*)((u8*)arg0 + 0x1B9) = b7;
+    *(s8*)((u8*)arg0 + 0x1BA) = b8;
+    func_80802B94_gczoombox(arg0, v);
+    _gczoomboxdata_entrypoint_2(v, (u8*)arg0 + 0x1B7, (u8*)arg0 + 0x1B8);
+    func_80800000_gczoombox(arg0);
+    func_80802C80_gczoombox(arg0, v);
+    *(u8*)((u8*)arg0 + 0x1E6) |= 0x40;
+    *(u8*)((u8*)arg0 + 0x1E6) |= 0x20;
+    arg0->unk172 = v;
+    *(f32*)((u8*)arg0 + 0x1C0) = 1.0f;
+    return 1;
+}
+#endif
 
 void gczoombox_entrypoint_38(ZoomboxStruct* arg0, s32 arg1) {
     if (arg0 != NULL) {
