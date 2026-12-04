@@ -34,6 +34,7 @@ extern u32 D_80804208_chevilmumbo;
 extern s32 D_80804220_chevilmumbo;
 extern u32 D_80804234_chevilmumbo;
 extern f32 D_8080427C_chevilmumbo[3];
+extern f32 D_80804288_chevilmumbo[3];
 extern s32 D_80804294_chevilmumbo;
 extern s32 D_808042A0_chevilmumbo;
 extern s32 D_808042D0_chevilmumbo;
@@ -630,7 +631,72 @@ void func_808023E8_chevilmumbo(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilmumbo/func_8080241C_chevilmumbo.s")
+#else
+// NONMATCHING: frame 0x80 vs 0x70 and sp40/array stack slots 4-12 bytes off; argument setup order differs
+void func_8080241C_chevilmumbo(Actor *arg0) {
+    CHEVILMUMBO *mem;
+    f32 *pos;
+    s32 sp40;
+    void *sp48[10];
+    s32 count;
+    s32 i;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp40 = _glcutDll_entrypoint_20();
+    pos = arg0->position;
+    ml_vec3f_copy(pos, D_80804288_chevilmumbo);
+    if (collectable_isSpawned(0x47, TYPE_1_JIGGY)) {
+        if (sp40 == 0) {
+            if (func_800D395C() == 0) {
+                _chintrotext_entrypoint_2(1);
+                actor_mark_delete(arg0);
+                return;
+            }
+        }
+    }
+    count = _gccubesearch_entrypoint_9(0x226, sp48, 0xA);
+    mem->unk91 = count;
+    for (i = 0; i < mem->unk91; i++) {
+        ml_vec3s_to_vec3f((f32 *)((u8 *)mem + 0xC * i), sp48[i]);
+    }
+    *(f32 *)((u8 *)arg0 + 0x38) = 0.5f;
+    mem->unk84 = 1;
+    mem->unk85 = 0;
+    mem->unk86 = 1;
+    mem->unk87 = 1;
+    mem->unk88 = 1;
+    mem->unk89 = 1;
+    mem->unk8A = 1;
+    mem->unk8B = 1;
+    mem->unk8C = 1;
+    mem->unk8D = 1;
+    _suexpression_entrypoint_7(arg0, 1, 0x10);
+    if (sp40 == 0) {
+        func_80108B04(arg0, 0);
+    }
+    flag_setValueFalse(0xA32);
+    flag_setValueFalse(0xA33);
+    mem->unk93 = 8;
+    mem->unk92 = 0;
+    v = flag_getValue(0x408);
+    *((u8 *)arg0 + 0x65) = (*((u8 *)arg0 + 0x65) & 0xF7) | ((v << 3) & 8);
+    if (sp40 != 0) {
+        func_808007C4_chevilmumbo(arg0, 0x15);
+        return;
+    }
+    if (flag_getValue(0x408)) {
+        func_80800774_chevilmumbo(arg0);
+        func_808007C4_chevilmumbo(arg0, 0x11);
+        mem->unk96 = 1;
+        ml_vec3f_copy(pos, D_8080427C_chevilmumbo);
+        return;
+    }
+    func_808007C4_chevilmumbo(arg0, 1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilmumbo/func_80802618_chevilmumbo.s")
 
