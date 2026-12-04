@@ -34,6 +34,8 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+extern f32 D_80805258_chstoneballcontrol[];
+extern s32 D_808052A0_chstoneballcontrol[];
 typedef struct {
     Unk80132ED0 *unk0;
     s32 unk4;
@@ -657,7 +659,51 @@ void func_80802648_chstoneballcontrol(f32 *arg0)
     func_800BBCB8(arg0, NULL, 1.0f, 5, (s32 *)D_80805210_chstoneballcontrol);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808026A0_chstoneballcontrol.s")
+#else
+// NONMATCHING: arg0 kept in s2 vs spilled to stack/a0; rodata vs R_ labels
+s32 func_808026A0_chstoneballcontrol(Actor *arg0)
+{
+    f32 *p;
+    f32 *pos;
+
+    if (map_getCurrent() == 0xBB) {
+        if (*(f32 *)((u8 *)arg0 + 4) < -3055.0f) {
+            return 2;
+        }
+        if (*(f32 *)((u8 *)arg0 + 4) > -1145.0f) {
+            return 0;
+        }
+        if (*(f32 *)((u8 *)arg0 + 0xC) < -1555.0f) {
+            return 3;
+        }
+        if (*(f32 *)((u8 *)arg0 + 0xC) > -445.0f) {
+            return 1;
+        }
+        pos = (f32 *)((u8 *)arg0 + 4);
+        for (p = D_80805258_chstoneballcontrol; p != (f32 *)D_808052A0_chstoneballcontrol; p += 3) {
+            if (func_800F0064(pos, 100.0f, p) != 0) {
+                return 1;
+            }
+        }
+        return -1;
+    }
+    if (*(f32 *)((u8 *)arg0 + 4) < -675.0f) {
+        return 2;
+    }
+    if (*(f32 *)((u8 *)arg0 + 4) > 675.0f) {
+        return 0;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0xC) < -675.0f) {
+        return 3;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0xC) > 675.0f) {
+        return 1;
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080282C_chstoneballcontrol.s")
 
@@ -770,7 +816,6 @@ void func_80802F14_chstoneballcontrol(Actor *arg0)
     *(f32 *)mem = 10000000.0f;
 }
 
-extern s32 D_808052A0_chstoneballcontrol[];
 void _sukickball_entrypoint_9(Actor *, s32, s32);
 
 void func_80802FBC_chstoneballcontrol(Actor *arg0, s32 arg1)
