@@ -70,6 +70,10 @@ f32 ml_normalizeAngle_f(f32);
 f32 func_800F1828(f32*, f32*);
 void func_80802048_ncpoddialog(NcPodDialog*, f32*, f32*, f32*, f32);
 void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_sum(f32[3], f32[3], f32[3]);
+void ml_vec3f_apply_scale(f32[3], f32);
+void ml_vec3f_scaled_sum(f32[3], f32[3], f32[3], f32);
+void func_800EEC30(f32[3], f32, f32, f32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -279,7 +283,26 @@ void func_80801DB8_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801E78_ncpoddialog.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801F88_ncpoddialog.s")
+#else
+// NONMATCHING: frame 8 bytes too small, stack slot offsets, swc1 scheduling
+void func_80801F88_ncpoddialog(NcPodDialog *arg0, f32 arg1)
+{
+    f32 sp3C;
+    f32 sp2C[3];
+    f32 sp20[3];
+
+    func_80800000_ncpoddialog(arg0, 1, sp2C);
+    ml_vec3f_sum(sp20, arg0->unk28[0], sp2C);
+    ml_vec3f_apply_scale(sp20, 0.5f);
+    sp3C = func_800F1DF4(arg0->unk28[0], sp2C);
+    func_800F1828(arg0->unk28[0], sp2C);
+    func_800EEC30(arg0->unkC4, 0.0f, sp3C + arg1, 500.0f);
+    ml_vec3f_scaled_sum(arg0->unk148, sp20, arg0->unkC4, -0.1f);
+    ml_vec3f_add(arg0->unkC4, sp20);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80802048_ncpoddialog.s")
 
