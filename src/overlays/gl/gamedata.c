@@ -27,7 +27,24 @@ void func_80800008_glgamedata(u8 *arg0)
     *arg0 = 0x1E;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/gamedata/glgamedata_entrypoint_0.s")
+#else
+// NONMATCHING: pointer in s0 and total in s1 (original: pointer s1, total s0); same instructions otherwise
+void glgamedata_entrypoint_0(void)
+{
+    s32 total;
+    GlGameDataSection *p;
+
+    p = D_808004F0_glgamedata;
+    total = 4;
+    do {
+        total += (p->unk0 != NULL) ? p->unk0() : 0;
+        total += 2;
+        p++;
+    } while (p != D_80800544_glgamedata);
+}
+#endif
 
 s32 func_80800084_glgamedata(u32 *arg0)
 {
