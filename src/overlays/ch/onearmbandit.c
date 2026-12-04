@@ -218,7 +218,7 @@ s32 func_808008E0_chonearmbandit(Actor* arg0, s32 arg1) {
         f = func_800F3780(f, D_808011FC_chonearmbandit, 3);
         ((f32 *)arg0->actorData)[3] = f * (arg0->scale * 400.0f);
     }
-    func_80800740_chonearmbandit(arg0, arg1);
+    func_80800740_chonearmbandit(arg0, *(f32 *)&arg1);
     if (arg0->unk64_29) {
         func_8010B990(arg0, 0x205025);
     } else {
