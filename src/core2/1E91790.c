@@ -23,7 +23,16 @@ typedef struct {
 	/* 0xC */ s32 unkC;
 	/* 0x10 */ f32 unk10[3];
 	/* 0x1C */ f32 unk1C;
-	/* 0x20 */ u8 pad20[0x30];
+	/* 0x20 */ u8 pad20[0xC];
+	/* 0x2C */ f32 unk2C;
+	/* 0x30 */ f32 unk30;
+	/* 0x34 */ s32 pad34;
+	/* 0x38 */ f32 unk38;
+	/* 0x3C */ s32 pad3C;
+	/* 0x40 */ f32 unk40;
+	/* 0x44 */ f32 unk44;
+	/* 0x48 */ f32 unk48;
+	/* 0x4C */ f32 unk4C;
 	/* 0x50 */ f32 unk50;
 	/* 0x54 */ void* unk54;
 	/* 0x58 */ void* unk58;
@@ -503,4 +512,50 @@ void func_800B956C(void)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B97A4.s")
+#else
+// NONMATCHING: float registers ($f0/$f2 swapped) and display-list store scheduling/registers only
+extern f32 D_801256AC;
+extern f32 D_801256B0;
+extern f32 D_80127160[3];
+extern f32 D_8012716C[10];
+void mlMtx_set_translation(f32, f32, f32);
+void func_800193C4(f32*, f32*);
+
+s32 func_800B97A4(GraphicsBuffers* arg0, Mtx** arg1, void* arg2)
+{
+	f32* v = (f32*)arg2;
+	Gfx* g;
+
+	ml_getdiff_vec3f(D_80127160, v, (f32*)&D_80127148);
+	if (D_801256AC < D_80127128.unk38 && D_80127128.unk38 < D_801256B0 &&
+	    -200.0f < v[1] &&
+	    D_801256AC < D_80127128.unk40 && D_80127128.unk40 < D_801256B0 &&
+	    func_800E3E8C((s32)v, D_80127128.unk50) != 0) {
+		mlMtx_set_translation(v[0], v[1], v[2]);
+		mlMtxApply(*arg1);
+		func_800193C4(D_8012716C, (f32*)D_80127128.unk58 + 3);
+		mlMtx_set_translation(D_80127128.unk44, D_80127128.unk48, D_80127128.unk4C);
+		mlMtxRotYaw(D_80127128.unk30);
+		mlMtxRotPitch(D_80127128.unk2C);
+		mlMtxTranslate(-((f32*)D_80127128.unk58)[3], -((f32*)D_80127128.unk58)[4], -((f32*)D_80127128.unk58)[5]);
+		mlMtxApply(*arg1);
+		g = arg0->gfx;
+		g->words.w0 = 0xDA380002;
+		g->words.w1 = (u32)*arg1;
+		arg0->gfx = g + 1;
+		*arg1 = (Mtx*)((u8*)*arg1 + 0x40);
+		g = arg0->gfx;
+		arg0->gfx = g + 1;
+		g->words.w0 = 0xDE000000;
+		g->words.w1 = osVirtualToPhysical(D_80127128.unk54);
+		g = arg0->gfx;
+		arg0->gfx = g + 1;
+		g->words.w1 = 0x40;
+		g->words.w0 = 0xD8380002;
+		return 1;
+	}
+	return 0;
+}
+#endif
