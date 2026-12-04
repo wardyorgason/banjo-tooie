@@ -34,7 +34,7 @@ typedef struct {
 } GcDialogExec;
 
 s32 _gczoombox_entrypoint_0(s32);
-s32 _gldialog_entrypoint_1(void);
+s32 _gldialog_entrypoint_1();
 u32 gcdialogexec_entrypoint_0(s32*, u32, u32, f32*, Unk80132ED0*, s32, s32, s32, s32);
 void func_808000A0_gcdialogexec(GcDialogExec*);
 void func_8080002C_gcdialogexec(GcDialogExec*);
@@ -52,6 +52,8 @@ s32 func_800F6438(u32);
 void func_800F82D4(s32, s32);
 void func_800FECB8(u32);
 void func_80800164_gcdialogexec();
+void func_80800350_gcdialogexec(u8*, u8*, u8*, s32, s32);
+s32 _subaddiedialog_entrypoint_14(Unk80132ED0*, s16, s32);
 void func_80800A50_gcdialogexec();
 void func_80801268_gcdialogexec(GcDialogExec*, s32, s32, s32, s32, s32, s32, s32);
 void func_800FEC60(u32);
@@ -563,7 +565,70 @@ void gcdialogexec_entrypoint_9()
     func_80800F60_gcdialogexec();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801DB4_gcdialogexec.s")
+#else
+// NONMATCHING: register numbers, commutative addu operand order, branch-likely vs bne+nop, and the -1 fallbacks emitted as explicit blocks instead of delay-slot copies
+s32 func_80801DB4_gcdialogexec(GcDialogExec* arg0)
+{
+    s32 ret;
+    s32 flag;
+    s32 bit;
+    s32 v;
+    GcDialogEntry* e;
+
+    ret = -1;
+    if (arg0->unk178 != 0) {
+        flag = 1;
+        if (arg0->unk168 == NULL) {
+            ret = ((s32 (*)(Unk80132ED0*, s16, s32))arg0->unk178)(arg0->unk168, arg0->unk162, *((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15)));
+        } else if (func_80800000_gcdialogexec(arg0->unk168, arg0->unk16C) != 0) {
+            ret = ((s32 (*)(Unk80132ED0*, s16, s32))arg0->unk178)(arg0->unk168, arg0->unk162, *((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15)));
+        }
+        if (ret < 0) {
+            ret = -1 - ret;
+            flag = 0;
+        }
+        if (ret >= 0) {
+            bit = (u32)*(u16*)((u8*)arg0 + 0x15E) >> 15;
+            e = &(*(GcDialogEntry**)((u8*)arg0 + 0x104 + bit * 4))[*((u8*)arg0 + 0x116 + bit)];
+            if (e[ret + 1].unk0 == -10) {
+                v = _gldialog_entrypoint_1(e->unk4);
+                func_80800350_gcdialogexec((u8*)arg0, (&(*(GcDialogEntry**)((u8*)arg0 + 0x104 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15) * 4))[*((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15))])->unk4, (&(*(GcDialogEntry**)((u8*)arg0 + 0x104 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15) * 4))[*((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15))])[ret + 1].unk4, v, flag);
+            } else {
+                ret = -1;
+            }
+        } else {
+            ret = -1;
+        }
+    }
+    if (arg0->unk168 != NULL) {
+        if (func_80800000_gcdialogexec(arg0->unk168, arg0->unk16C) != 0) {
+            if ((*(u16*)((u8*)arg0->unk168 + 0x18) & 1) != 0) {
+                flag = 1;
+                ret = _subaddiedialog_entrypoint_14(arg0->unk168, arg0->unk162, *((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15)));
+                if (ret < 0) {
+                    ret = -1 - ret;
+                    flag = 0;
+                }
+                if (ret >= 0) {
+                    bit = (u32)*(u16*)((u8*)arg0 + 0x15E) >> 15;
+                    e = &(*(GcDialogEntry**)((u8*)arg0 + 0x104 + bit * 4))[*((u8*)arg0 + 0x116 + bit)];
+                    if (e[ret + 1].unk0 == -10) {
+                        v = _gldialog_entrypoint_1(e->unk4);
+                func_80800350_gcdialogexec((u8*)arg0, (&(*(GcDialogEntry**)((u8*)arg0 + 0x104 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15) * 4))[*((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15))])->unk4, (&(*(GcDialogEntry**)((u8*)arg0 + 0x104 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15) * 4))[*((u8*)arg0 + 0x116 + ((u32)*(u16*)((u8*)arg0 + 0x15E) >> 15))])[ret + 1].unk4, v, flag);
+                    } else {
+                        ret = -1;
+                    }
+                } else {
+                    ret = -1;
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80802020_gcdialogexec.s")
 
