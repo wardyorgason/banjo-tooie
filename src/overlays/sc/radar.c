@@ -3,11 +3,22 @@
 #include "core2/1E77A20.h"
 
 typedef struct {
-    /* 0x0 */ u32 unk0[4];
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 unk9;
+    /* 0xA */ u8 unkA;
+    /* 0xB */ u8 unkB;
+    /* 0xC */ u8 unkC;
+    /* 0xD */ u8 unkD;
+    /* 0xE */ u8 unkE;
+    /* 0xF */ u8 unkF;
 } RadarItem;
 
 typedef struct {
-    /* 0x00 */ u8 unk0[8];
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
     /* 0x08 */ u8 unk8;
     /* 0x09 */ u8 unk9;
     /* 0x0A */ s16 unkA;
@@ -19,8 +30,14 @@ typedef struct {
 } RadarEntry;
 
 extern RadarEntry B_80800E50_scradar[];
+extern s16 D_80800E30_scradar[];
+extern u8 D_80800E3C_scradar[][2];
 extern void func_800B9990(GraphicsBuffers*);
 extern void func_80800000_scradar(GraphicsBuffers*, RadarEntry*, void*);
+extern s32 func_80800768_scradar(s32);
+extern void func_808007D4_scradar(void*, void*, f32);
+extern void func_800A8A04(s32, s32*, s32*, s32*, s32*);
+extern s32 _gcstatusDll_entrypoint_16(s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/func_80800000_scradar.s")
 
@@ -55,7 +72,98 @@ s32 func_80800768_scradar(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/func_808007D4_scradar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/scradar_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation, frame layout, branch-likely and redundant reloads only
+void scradar_entrypoint_0(void)
+{
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 ch;
+    s32 idx;
+    s32 mode;
+    s32 other;
+    RadarEntry* cur;
+    RadarItem* item;
+    s32 sp84;
+    s32 sp80;
+    s32 sp7C;
+    s32 sp78;
+    s32 sp6C[3];
+    u8 val;
+    f32 f20;
+
+    count = func_800A946C();
+    mode = 0;
+    if (func_80800768_scradar(0) == 4) {
+        mode = 1;
+    }
+    for (i = 0; i < count; i++) {
+        idx = _gcstatusDll_entrypoint_16(i);
+        cur = &B_80800E50_scradar[i];
+        cur->unkC = 1;
+        cur->unkE = 0;
+        cur->unkA = D_80800E30_scradar[idx];
+        cur->unk8 = D_80800E3C_scradar[idx][mode];
+    }
+
+    for (ch = 0; ch < 8; ch++) {
+        if (!func_800F6438(ch)) {
+            continue;
+        }
+        other = func_800A940C(ch);
+        idx = _gcstatusDll_entrypoint_16(other);
+        val = func_80092258(character_getPlayerState(ch));
+        if (count <= 0) {
+            continue;
+        }
+        for (i = 0; i < count; i++) {
+            cur = &B_80800E50_scradar[i];
+            if (_gcstatusDll_entrypoint_16(i) != idx) {
+                cur->unkE++;
+                item = &cur->unk70[cur->unkE - 1];
+                item->unkB = val;
+            } else if (i != other) {
+                cur->unkC++;
+                item = &cur->unk10[cur->unkC - 1];
+                item->unkB = 0x60;
+            } else if (func_800A9420(ch)) {
+                item = &cur->unk10[0];
+                item->unkB = 0xC0;
+            } else {
+                cur->unkC++;
+                item = &cur->unk10[cur->unkC - 1];
+                item->unkB = 0x60;
+            }
+            item->unkD = ch;
+        }
+    }
+
+    for (i = 0; i < count; i++) {
+        cur = &B_80800E50_scradar[i];
+        func_800A8A04(i, &sp84, &sp80, &sp7C, &sp78);
+        cur->unk0 = (sp7C + sp84 - 0x19) * 4;
+        cur->unk4 = (sp78 + sp80 - 0x13) * 4;
+        if (cur->unkC != 0) {
+            cur->unk10[0].unk4 = 0;
+            cur->unk10[0].unk6 = 0;
+            cur->unk10[0].unkC = 0;
+            character_getCoords(cur->unk10[0].unkD, sp6C);
+            f20 = 180.0f + func_800F5F24(cur->unk10[0].unkD);
+            for (j = 1; j < cur->unkC; j++) {
+                func_808007D4_scradar(&cur->unk10[j], sp6C, f20);
+                func_8080074C_scradar(&cur->unk10[j].unk8, 0xFF, 0xFF, 0xFF);
+            }
+            for (j = 0; j < cur->unkE; j++) {
+                func_8080074C_scradar(&cur->unk70[j].unk8, 0xFF, 0x20, 0x20);
+                func_808007D4_scradar(&cur->unk70[j], sp6C, f20);
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/radar/scradar_entrypoint_1.s")
