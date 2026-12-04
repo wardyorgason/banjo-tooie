@@ -99,9 +99,62 @@ ActorData* chfiregen_entrypoint_5()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808000EC_chfiregen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800824_chfiregen.s")
+s32 func_80800824_chfiregen(Actor* arg0) {
+    switch (arg0->unk6C_9) {
+    case 0x1AA:
+        return 0;
+    case 0x1AB:
+        break;
+    case 0x1AC:
+        return 1;
+    case 0x1AD:
+        break;
+    case 0x1AE:
+        return 2;
+    case 0x1AF:
+        break;
+    case 0x1B0:
+        return 3;
+    case 0x1B1:
+        break;
+    case 0x1B2:
+        return 4;
+    case 0x1B3:
+        break;
+    case 0x1B4:
+        return 5;
+    }
+    return 0;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800890_chfiregen.s")
+#else
+// NONMATCHING: jump table label/rodata position only
+s32 func_80800890_chfiregen(Actor* arg0) {
+    switch (arg0->unk6C_9) {
+    case 0x1AA:
+        return 0;
+    case 0x1AB:
+        break;
+    case 0x1AC:
+        return 5;
+    case 0x1AD:
+        break;
+    case 0x1AE:
+        return 8;
+    case 0x1AF:
+        break;
+    case 0x1B0:
+        return 11;
+    case 0x1B1:
+        break;
+    case 0x1B2:
+        return 15;
+    }
+    return -1;
+}
+#endif
 
 void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
     s32 sp1C;
