@@ -136,7 +136,30 @@ void func_800BD708(s32* arg0, s32* arg1, f32* arg2, f32* arg3, f32 arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BD860.s")
+#else
+// NONMATCHING: register allocation and load order in loop differ (same ops)
+void func_800BD860(s32 arg0, s32* arg1)
+{
+    s32 x;
+    s32 q;
+    s32 r;
+    s32 i;
+
+    x = (arg0 - D_80128410[0]) >> 3;
+    q = x / D_80128410[8];
+    arg1[2] = q;
+    r = x - q * D_80128410[8];
+    q = r / D_80128410[7];
+    arg1[1] = q;
+    arg1[0] = r - q * D_80128410[7];
+    for (i = 0; i < 3; i++)
+    {
+        arg1[i] = arg1[i] + D_80128410[i + 1];
+    }
+}
+#endif
 
 typedef struct {
     s32 unk0;
