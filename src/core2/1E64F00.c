@@ -49,6 +49,9 @@ extern struct {
     Struct_80126CC0 *end;
 } D_80126CC0;
 
+/* The end pointer, named as the original object does. */
+extern Struct_80126CC0 *D_80126CC4;
+
 s32 func_8008B9C4(s16, s32 *);
 s32 func_800DFCE8(s16);
 s16 func_800DFD10(void);
@@ -77,7 +80,30 @@ void func_8008B610(void) {
     func_8008BBC0(p, p + 10);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B64C.s")
+#else
+// NONMATCHING: known unsolved pattern - the original clears D_80126CC4 and D_80126CC0 from one `lui $at` plus two `sw`;
+// here each symbol gets its own lui. Also a dead `lui`/branch around the loop-end reload of D_80126CC4.
+void func_8008B64C(void) {
+    Struct_80126CC0 *p;
+
+    for (p = D_80126CC0.start; p < D_80126CC4; p++) {
+        if (p->unk4 != 0) {
+            if (p->unk0 != 0) {
+                func_800DFCC0(p->unk0);
+                p->unk0 = 0;
+                p->unk4 = 0;
+            } else {
+                p->unk4 = 0;
+            }
+        }
+    }
+    heap_free(D_80126CC0.start);
+    D_80126CC4 = NULL;
+    D_80126CC0.start = NULL;
+}
+#endif
 
 void func_8008B6E0(void) {
     Struct_80126CC0 *p;
