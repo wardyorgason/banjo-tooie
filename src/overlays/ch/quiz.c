@@ -1070,7 +1070,70 @@ void func_80802250_chquiz(Actor *arg0) {
     func_80102424(arg0, arg0->unk70_10);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80802434_chquiz.s")
+void func_80803320_chquiz(s32, s32);
+s32 func_800D395C();
+
+void func_80802434_chquiz(Actor *arg0, s32 arg1) {
+    Unk80132ED0 *child;
+
+    switch (arg1) {
+    case 1:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 1);
+        break;
+    case 3:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 1);
+        break;
+    case 4:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 1);
+        break;
+    case 5:
+        func_80803368_chquiz((Actor *)arg0->unk74_7, 1);
+        break;
+    case 7:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 0);
+        break;
+    case 8:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 1);
+        break;
+    case 11:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 1);
+        break;
+    case 10:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 0);
+        break;
+    case 12:
+        func_8080216C_chquiz((ChQuiz24 *)arg0);
+        break;
+    case 13:
+        child = func_80801C7C_chquiz(arg0->unk74_7);
+        arg0->unk3C = child;
+        func_80803320_chquiz(arg0->unk74_7, (s32)child);
+        break;
+    case 14:
+        func_80802108_chquiz((ChQuiz24 *)arg0, 1);
+        break;
+    case 15:
+        actor_mark_delete(_subaddiefind_entrypoint_11(0x52B, arg0->unk74_7));
+        actor_mark_delete(arg0);
+        if (arg0->unk74_7 == 2) {
+            if (func_800D395C() == 0) {
+                func_800F4CC0(character_getActiveIndex());
+                func_800F4CEC(character_getActiveIndex(), 0x20);
+                func_800F7B9C(character_getActiveIndex(), 0x91);
+            }
+        }
+        break;
+    case 16:
+        func_800F4CC0(character_getActiveIndex());
+        actor_mark_delete(arg0);
+        break;
+    case 2:
+    case 6:
+    case 9:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
 
 void func_80802628_chquiz(Actor *arg0) {
     arg0->unk74_7 = arg0->unk74_7 - 0x32;
