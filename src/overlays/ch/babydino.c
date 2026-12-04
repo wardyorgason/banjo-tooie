@@ -9,6 +9,7 @@
 #include "su/baddieDll.h"
 #include "su/baddiedialog.h"
 #include "su/expression.h"
+#include "su/deflect.h"
 
 void _capod_entrypoint_22(void);
 void _suexpression_entrypoint_8(Actor*, u32);
@@ -23,6 +24,11 @@ int func_800DB9B0(void);
 u32 character_getActiveIndex(void);
 extern s32 D_808007D4_chbabydino;
 extern s32 D_80800700_chbabydino;
+extern s32 D_808007B8_chbabydino;
+void _glcutDll_entrypoint_15(u32);
+void _chdinofamilyfx_entrypoint_0(Actor*);
+s32 func_808005A0_chbabydino(Actor*, s32);
+void func_80800448_chbabydino(Actor*);
 
 extern ActorData D_80800770_chbabydino;
 ActorData* chbabydino_entrypoint_0()
@@ -61,7 +67,41 @@ void func_8080000C_chbabydino(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/babydino/func_8080011C_chbabydino.s")
+void func_8080011C_chbabydino(Actor* arg0) {
+    _sudeflect_entrypoint_0(arg0->position, arg0->scale * 100.0f, arg0->scale * 150.0f, 10);
+    _suexpression_entrypoint_10((u32*)_suexpression_entrypoint_20(arg0), arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+        case 1:
+            break;
+        case 2:
+            func_80800448_chbabydino(arg0);
+            break;
+        case 3:
+            if (func_808005A0_chbabydino(arg0, 1) == 0) {
+                _capod_entrypoint_14();
+                if (_glcutDll_entrypoint_19(0x1F) != 0) {
+                    _glcutDll_entrypoint_24(0xEC, -1, 0x1F);
+                } else {
+                    _glcutDll_entrypoint_6(0xEC, 0x1F);
+                }
+            }
+            break;
+        case 4:
+            if (func_808005A0_chbabydino(arg0, 0) == 0) {
+                flag_setValueTrue(0x588);
+                func_80102424(arg0, 5);
+                actor_mark_delete(arg0);
+                _glcutDll_entrypoint_15(1);
+                _glcutDll_entrypoint_17();
+                _capod_entrypoint_14();
+            }
+            break;
+        case 5:
+            _subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, &D_808007B8_chbabydino);
+            break;
+    }
+    _chdinofamilyfx_entrypoint_0(arg0);
+}
 
 void func_8080028C_chbabydino(Actor* arg0) 
 {

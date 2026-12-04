@@ -216,12 +216,48 @@ s32 bsmum_entrypoint_5(s32 idx) {
     return D_80801160_bsmum[idx];
 }
 
-#ifndef NONMATCHINGS
-void func_808007A0_bsmum(PlayerState *self, s32);
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/mum/func_808007A0_bsmum.s")
-#else
-// Decomp failure
-#endif
+void func_808007A0_bsmum(PlayerState *self, s32 arg1) {
+    AnimCtrl *anim_ctrl;
+    f32 sp2C[2];
+
+    anim_ctrl = baanim_getAnimCtrlPtr(self);
+    self->unk15C.word = arg1;
+    switch (arg1) {
+        case 1:
+            anctrl_reset(anim_ctrl);
+            anctrl_setIndex(anim_ctrl, 0xBD);
+            anctrl_setDuration(anim_ctrl, 1.2f);
+            func_8008B1C8(anim_ctrl, 0.134f);
+            anctrl_setStart(anim_ctrl, 0.144f);
+            anctrl_setSubrange(anim_ctrl, 0.0f, 0.57f);
+            anctrl_setPlaybackType(anim_ctrl, 1);
+            anctrl_start(anim_ctrl);
+            func_8009FFD8(self, BAANIM_UPDATE_1_NORMAL, YAW_TYPE_1_DEFAULT, 3, BA_PHYSICS_6_AIRBORN);
+            if (bastick_distance(self) != 0.0f) {
+                yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+            }
+            baphysics_set_target_yaw(self, yaw_getIdeal(self));
+            bsmum_entrypoint_13(self);
+            sp2C[0] = yaw_getIdeal(self);
+            baphysics_set_horizontal_velocity(self, sp2C[0], baphysics_get_target_horizontal_velocity(self));
+            baphysics_set_vertical_velocity(self, 710.0f);
+            baphysics_set_gravity(self, -1350.0f);
+            func_80800000_bsmum(self);
+            break;
+        case 2:
+            baanim_setEndAndDuration(self, 0.6064f, 8.0f);
+            break;
+        case 3:
+            baanim_setEndAndDuration(self, 1.0f, 1.3f);
+            break;
+        case 4:
+            baanim_setEndAndDuration(self, 1.0f, 0.9f);
+            break;
+        case 0:
+            baphysics_reset_gravity(self);
+            break;
+    }
+}
 
 void func_80800980_bsmum(PlayerState *self) {
     bsmum_entrypoint_1(self);

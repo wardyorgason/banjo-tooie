@@ -8,8 +8,13 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EE1510.h"
 #include "core2/1EE27C0.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDC7B0.h"
+#include "core2/1EDFED0.h"
 
 void func_8080024C_chlagoonbilldrillcover(Actor *);
+extern Unk80132ED0* func_800D10D4(s32, s32, f32*, s32, Unk80132ED0*);
 
 extern s32 D_80800378_chlagoonbilldrillcover;
 extern s32 D_808003B0_chlagoonbilldrillcover;
@@ -48,7 +53,54 @@ void func_80800094_chlagoonbilldrillcover(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/billdrillcover/func_808000DC_chlagoonbilldrillcover.s")
+#else
+// NONMATCHING: frame 56 vs 64, a2 spilled and reloaded in original, delay-slot filling of default branch
+s32 func_808000DC_chlagoonbilldrillcover(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp2C[3];
+    s32 idx;
+
+    switch (arg1)
+    {
+        case 0x40:
+            if (_subaddieDll_entrypoint_5(arg0, arg2))
+            {
+                func_80103110(arg0, 1);
+                func_80101FDC(arg0, 2);
+                return 1;
+            }
+            func_8080024C_chlagoonbilldrillcover(arg0);
+            return 1;
+        case 0x90:
+            _chexploder_entrypoint_12(func_80106790(func_80101080()), 0x28);
+            return 1;
+        case 0x3D:
+            idx = arg0->unk74_7 - 0x32;
+            ml_vec3f_copy(sp2C, arg0->position);
+            sp2C[1] -= 100.0f;
+            actor_mark_delete(arg0);
+            switch (idx)
+            {
+                case 0:
+                case 1:
+                case 2:
+                    func_800D10D4(idx + 0x13, 7, sp2C, 3, NULL);
+                    break;
+                case 3:
+                    func_80108474(0x210, sp2C, 0x10E);
+                    break;
+                case 4:
+                    func_80108474(0x210, sp2C, 0);
+                    break;
+            }
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_8080024C_chlagoonbilldrillcover(Actor *arg0)
 {
