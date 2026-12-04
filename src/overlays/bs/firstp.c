@@ -4036,7 +4036,71 @@ void func_80809684_bsfirstp(PlayerState* arg0, s32 arg1)
 }
 #endif
 
+void func_80806148_bsfirstp(PlayerState*, f32*);
+f32 func_8080613C_bsfirstp(PlayerState*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809740_bsfirstp.s")
+#else
+// NONMATCHING: f2/f16/f0/f18 register assignment swapped and bc1fl vs bc1tl
+void func_80809740_bsfirstp(PlayerState* self)
+{
+    u8* temp;
+    AnimCtrl* anim;
+    f32 coords[3];
+    f32 tmp[2];
+    f32 f2;
+    f32 f0;
+    f32 f16;
+    s32 st;
+
+    temp = (u8*)self->firstp;
+    anim = baanim_getAnimCtrlPtr(self);
+    func_80806148_bsfirstp(self, coords);
+    if (0.0f <= coords[2]) {
+        *(u8*)(temp + 0x219) = 1;
+    } else {
+        *(u8*)(temp + 0x219) = 0;
+    }
+    func_8008B188(anim, *(u8*)(temp + 0x219));
+    f2 = func_8080613C_bsfirstp(self);
+    switch (*(u8*)(temp + 0x218)) {
+    case 0:
+        f0 = 0.0f;
+        f16 = *(f32*)(temp + 0x224);
+        break;
+    case 1:
+        f0 = *(f32*)(temp + 0x224);
+        f16 = *(f32*)(temp + 0x228);
+        break;
+    case 2:
+        f0 = *(f32*)(temp + 0x228);
+        f16 = 1.0f;
+        break;
+    default:
+        f16 = tmp[0];
+        f0 = tmp[1];
+        break;
+    }
+    if (f0 == f16) {
+        f2 = 1.0f;
+    } else {
+        f2 = ml_clamp_f((f2 - f0) / (f16 - f0), 0.0f, 1.0f);
+    }
+    anctrl_setDuration(anim, (*(f32*)(temp + 0x220) - *(f32*)(temp + 0x21C)) * f2 + *(f32*)(temp + 0x21C));
+    if (func_800EA068(0x20)) {
+        return;
+    }
+    st = *(u8*)(temp + 0x218);
+    if (st == 1) {
+        func_800A2CE8(self, 0.45f, 4);
+        func_800A2CE8(self, 0.9f, 3);
+    } else if (st == 2) {
+        func_800A2CE8(self, 0.45f, 4);
+        func_800A2CE8(self, 0.95f, 3);
+    }
+}
+#endif
 
 void func_80809900_bsfirstp(PlayerState* arg0)
 {
