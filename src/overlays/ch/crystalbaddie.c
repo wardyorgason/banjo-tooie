@@ -1,6 +1,16 @@
 #include "common.h"
+#include "ch/exploder.h"
+#include "su/baddieaudioquick.h"
 
 extern ActorData D_80800664_chcrystalbaddie;
+extern ActorData D_808006BC_chcrystalbaddie;
+extern s32 D_808006CC_chcrystalbaddie;
+
+extern void* func_80101080(void);
+extern Actor* func_80106790(Unk80132ED0 *);
+extern s32 func_80107070(Actor *, s32);
+extern void actor_mark_delete(Actor *);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
 ActorData* chcrystalbaddie_entrypoint_0()
 {
     return &D_80800664_chcrystalbaddie;
@@ -106,4 +116,19 @@ void func_808004D4_chcrystalbaddie(Actor* arg0, Actor* arg1)
     arg0->unk64_24 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_8080052C_chcrystalbaddie.s")
+void func_8080052C_chcrystalbaddie(Actor *arg0) {
+    Actor *temp;
+
+    temp = func_80106790((Unk80132ED0 *)func_80101080());
+    _chexploder_entrypoint_12(temp, 0x14);
+    _chexploder_entrypoint_14(temp, 3);
+    _chexploder_entrypoint_9(temp, 2, 0);
+    _chexploder_entrypoint_9(temp, 3, 2);
+    _chexploder_entrypoint_15((s32)temp, 2, 0.5f);
+    func_800BBCB8((f32 *)&temp->actorData[0], (f32 *)&temp->actorData[0], 1.0f, 4,
+        &D_808006CC_chcrystalbaddie);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808006BC_chcrystalbaddie);
+    if (!func_80107070(arg0, 3)) {
+        actor_mark_delete(arg0);
+    }
+}
