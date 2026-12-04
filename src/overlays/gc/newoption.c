@@ -830,7 +830,45 @@ s32 func_80801E68_gcnewoption(OptionState* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808022E0_gcnewoption.s")
 
+void _gczoombox_entrypoint_33(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_8080241C_gcnewoption.s")
+#else
+// NONMATCHING: switch cases 4/5 and default share one tail (original has two) and jump table is in .rodata instead of its own label
+s32 func_8080241C_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 ret;
+	s32 idx;
+	s32 st;
+
+	ret = 1;
+	for (i = 0; i < arg0->unk2; i++) {
+		if (func_80800070_gcnewoption(arg0, i) == arg0->unk6) {
+			continue;
+		}
+		idx = func_80800000_gcnewoption(arg0, i);
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+		switch (st) {
+		case 0:
+		case 2:
+		case 3:
+			ret = 0;
+			if (st != *(s8*)((u8*)arg0 + 0x94 + idx)) {
+				_gczoombox_entrypoint_33(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+				*(s16*)((u8*)arg0 + 0x50 + idx * 2) = -1;
+			}
+			break;
+		case 1:
+		case 4:
+		case 5:
+		default:
+			break;
+		}
+		*(u8*)((u8*)arg0 + 0x94 + idx) = st;
+	}
+	return ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802534_gcnewoption.s")
