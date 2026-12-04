@@ -304,7 +304,50 @@ void func_80800A94_ncpoducam(NcPodUCam *arg0, s32 arg1)
     }
 }
 
+s32 _suspline_entrypoint_1(void *);
+s32 _susplinet_entrypoint_2(void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800B74_ncpoducam.s")
+#else
+// NONMATCHING: ret in v1 vs a3, extra spill stores, beqzl inverted to bnezl + extra b
+s32 func_80800B74_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    s32 ret;
+    s32 v;
+
+    ret = 3;
+    v = 0;
+    switch (arg0->unk60) {
+        case 8:
+            v = _susplinet_entrypoint_2(func_8001B798(arg0->unk2));
+            break;
+        case 5:
+        case 6:
+            v = _suspline_entrypoint_1(func_8001B798(arg0->unk0));
+            break;
+    }
+    if (v == 0) {
+        return ret;
+    }
+    if (arg0->unk48 & 0x20) {
+        func_8080145C_ncpoducam(arg0, arg1, 2);
+        ret = _ncpod_entrypoint_5(arg1, func_80110024(arg1), 0xB, arg0->unk58, 0);
+        if (ret == 4) {
+            return ret;
+        }
+        arg0->unk4C = ret;
+    } else {
+        ret = _ncpod_entrypoint_5(arg1, func_80110024(arg1), 0xB, arg0->unk58, 0);
+        if (ret == 4) {
+            return ret;
+        }
+        arg0->unk4C = ret;
+        func_8080145C_ncpoducam(arg0, arg1, 3);
+    }
+    return ret;
+}
+#endif
 
 s32 func_800A5800(s32);
 void _cadbfunc_entrypoint_16(s16 *);
