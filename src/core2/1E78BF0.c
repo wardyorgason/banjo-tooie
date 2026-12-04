@@ -9,8 +9,12 @@ extern void func_800FC240(s32, s32);
 extern s32 func_800966E0(PlayerState *);
 extern void func_800A0064(PlayerState *, f32 *);
 void func_800A0150(PlayerState *self);
+void func_800A30B4(PlayerState *, f32 *, f32 *);
+s32 func_800F1660(f32, f32);
+void func_8001980C(f32 *, f32 *, f32, f32 *);
+void func_800193C4(f32 *, f32 *);
 
-s32 func_8009F300(void) 
+s32 func_8009F300(void)
 {
     return 0x4;
 }
@@ -66,11 +70,219 @@ f32 func_8009F3BC(PlayerState *self, f32 y, f32 floor, f32 vel, f32 gravity)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F440.s")
+#else
+// NONMATCHING: register choice, stack frame (128 vs 112), branch-likely/plain and instruction scheduling differ; calls and their order match
+s32 func_8009F440(PlayerState *self, f32 *arg1, f32 *arg2, s32 *arg3, s32 *arg4, f32 arg5)
+{
+    f32 *p3;
+    f32 *p4;
+    f32 sp34[3];
+    f32 sp40[3];
+    f32 sp4C[3];
+    f32 sp58[3];
+    f32 sp64[3];
+    f32 dx1;
+    f32 dx2;
+    f32 dz1;
+    f32 dz2;
+    f32 sx;
+    f32 sz;
+    f32 step;
+    f32 r;
 
+    p3 = (f32 *)arg3;
+    p4 = (f32 *)arg4;
+    func_800A30B4(self, sp40, sp4C);
+    func_800F4200(self, sp58);
+    func_80019CD4();
+    func_8001980C(arg1, arg2, 1.0f, NULL);
+    func_800193C4(sp64, sp58);
+    ml_vec3f_add(sp40, sp64);
+    ml_vec3f_add(sp4C, sp64);
+
+    if (sp4C[1] <= p3[1])
+    {
+        return 0;
+    }
+    if (p4[1] <= sp40[1])
+    {
+        return 0;
+    }
+    dx1 = p3[0] - sp4C[0];
+    if (dx1 >= 0.0f)
+    {
+        return 0;
+    }
+    dx2 = p4[0] - sp40[0];
+    if (dx2 <= 0.0f)
+    {
+        return 0;
+    }
+    dz1 = p3[2] - sp4C[2];
+    if (dz1 >= 0.0f)
+    {
+        return 0;
+    }
+    dz2 = p4[2] - sp40[2];
+    if (dz2 <= 0.0f)
+    {
+        return 0;
+    }
+    sx = (dx2 < -dx1) ? dx2 : dx1;
+    sz = (dz2 < -dz1) ? dz2 : dz1;
+    step = time_getDelta() * arg5;
+    if (func_800F1660(sx, sz))
+    {
+        r = func_800F0DC0(sz, step);
+        ml_vec3f_assign_value(sp34, 0.0f, 0.0f, r);
+    }
+    else
+    {
+        r = func_800F0DC0(sx, step);
+        ml_vec3f_assign_value(sp34, r, 0.0f, 0.0f);
+    }
+    ml_vec3f_add(sp64, sp34);
+    func_80019CD4();
+    func_80019750(arg1, arg2, 1.0f, NULL);
+    func_800193C4(sp58, sp64);
+    func_800F4648(self, sp58);
+    return 1;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F678.s")
+#else
+// NONMATCHING: register choice, stack frame, branch-likely/plain and scheduling differ; calls and their order match
+s32 func_8009F678(PlayerState *self, s32 arg1, s32 arg2, f32 arg3)
+{
+    f32 *p3;
+    f32 *p4;
+    f32 sp30[3];
+    f32 sp3C[3];
+    f32 sp48[3];
+    f32 sp54[3];
+    f32 dx1;
+    f32 dx2;
+    f32 dz1;
+    f32 dz2;
+    f32 sx;
+    f32 sz;
+    f32 step;
+    f32 r;
 
+    p3 = (f32 *)arg1;
+    p4 = (f32 *)arg2;
+    func_800A30B4(self, sp3C, sp48);
+    func_800F4200(self, sp54);
+    ml_vec3f_add(sp3C, sp54);
+    ml_vec3f_add(sp48, sp54);
+
+    if (sp48[1] <= p3[1])
+    {
+        return 0;
+    }
+    if (p4[1] <= sp3C[1])
+    {
+        return 0;
+    }
+    dx1 = p3[0] - sp48[0];
+    if (dx1 >= 0.0f)
+    {
+        return 0;
+    }
+    dx2 = p4[0] - sp3C[0];
+    if (dx2 <= 0.0f)
+    {
+        return 0;
+    }
+    dz1 = p3[2] - sp48[2];
+    if (dz1 >= 0.0f)
+    {
+        return 0;
+    }
+    dz2 = p4[2] - sp3C[2];
+    if (dz2 <= 0.0f)
+    {
+        return 0;
+    }
+    sx = (dx2 < -dx1) ? dx2 : dx1;
+    sz = (dz2 < -dz1) ? dz2 : dz1;
+    step = time_getDelta() * arg3;
+    if (func_800F1660(sx, sz))
+    {
+        r = func_800F0DC0(sz, step);
+        ml_vec3f_assign_value(sp30, 0.0f, 0.0f, r);
+    }
+    else
+    {
+        r = func_800F0DC0(sx, step);
+        ml_vec3f_assign_value(sp30, r, 0.0f, 0.0f);
+    }
+    ml_vec3f_add(sp54, sp30);
+    func_800F4648(self, sp54);
+    return 1;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E78BF0/func_8009F860.s")
+#else
+// NONMATCHING: stack slots and frame (112 vs 104), register choice and scheduling differ (a2/a3 reinterpreted through the stack); calls and their order match
+s32 func_8009F860(PlayerState *self, s32 arg1, s32 arg2, s32 arg3, f32 arg4, f32 arg5)
+{
+    f32 *p;
+    f32 a2f;
+    f32 a3f;
+    f32 diff[3];
+    f32 pos[3];
+    f32 radius;
+    f32 yOff;
+    f32 height;
+    f32 sumLen;
+    f32 mv;
+    f32 dist2;
+    f32 dist;
+    f32 r1;
+    f32 r2;
+
+    a2f = *(f32 *)&arg2;
+    a3f = *(f32 *)&arg3;
+    p = (f32 *)arg1;
+    func_800A3148(self, &radius, &yOff, &height);
+    func_800F4200(self, pos);
+    height = height * 0.5f;
+    if (((pos[1] + yOff) + height) < (p[1] + a3f))
+    {
+        return 0;
+    }
+    if ((p[1] + a2f) < ((pos[1] + yOff) - height))
+    {
+        return 0;
+    }
+    ml_vec3f_assign_value(diff, pos[0] - p[0], 0.0f, pos[2] - p[2]);
+    sumLen = arg4 + radius;
+    dist2 = diff[2] * diff[2] + (diff[0] * diff[0] + diff[1] * diff[1]);
+    if (sumLen * sumLen < dist2)
+    {
+        return 0;
+    }
+    dist = sqrtf(dist2);
+    mv = ml_min_f(time_getDelta() * arg5, sumLen - dist);
+    if (dist == 0.0f)
+    {
+        r1 = rand_f();
+        r2 = rand_f();
+        ml_vec3f_assign_value(diff, r1, 0.0f, r2);
+    }
+    ml_vec3f_set_length(diff, mv);
+    ml_vec3f_add(pos, diff);
+    func_800F4648(self, pos);
+    return 1;
+}
+#endif
 
 void func_800A3200(PlayerState *, f32 *, f32 *);
 

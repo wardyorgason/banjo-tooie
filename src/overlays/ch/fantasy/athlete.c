@@ -2,6 +2,51 @@
 #include "gl/cutDll.h"
 
 void func_80800314_chfantasyathlete(void *arg0);
+int func_800F00A4(f32 *, f32, f32, f32, f32 *);
+f32 func_800F1CF0(f32 *, f32 *);
+f32 func_800F15F8(f32, f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_80101CDC(Actor *, f32);
+f32 func_80101F24(Actor *);
+void func_80105A9C(Actor *, f32);
+f32 func_800F3780(f32, s32 *, s32);
+extern u16 D_80803034_chfantasyathlete[];
+extern u8 D_8080315C_chfantasyathlete[];
+extern u8 D_8080318C_chfantasyathlete[];
+s32 _glcutDll_entrypoint_20(void);
+void *actor_getAdditionalMem(Actor *, u32);
+void _gspropctrl_entrypoint_11(Prop *, f32 *);
+s32 func_800EA090(void);
+u32 character_getActiveIndex(void);
+void func_800F608C(s32, s32);
+void func_8080094C_chfantasyathlete(Actor *, s32);
+void func_80801654_chfantasyathlete(Actor *, u8 *);
+s32 func_80801114_chfantasyathlete(s32, f32 *, f32 *, f32 *, f32, f32 *, f32 *);
+void func_80801718_chfantasyathlete(Actor *);
+void func_808015D8_chfantasyathlete(f32 *, f32 *, f32 *, f32 *, f32 *);
+f32 func_8010CD28(Actor *);
+s32 func_80016B30(s32, s32);
+void func_80802D74_chfantasyathlete(Actor *);
+void func_80802950_chfantasyathlete(Actor *);
+
+typedef struct {
+    u8 pad00[0x24];
+    f32 unk24;
+    u8 pad28[0x30 - 0x28];
+    f32 unk30;
+    u8 pad34[0x72 - 0x34];
+    u16 unk72;
+} AthleteActor718;
+
+typedef struct {
+    s32 words[0x30 / 4];
+} AthleteCopy48;
+
+typedef struct {
+    s32 words[0x28 / 4];
+} AthleteCopy40;
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_normalizeMagnitude(f32 *);
 
 void func_80800000_chfantasyathlete(s32 arg0, s32 arg1) {
     if (arg1 != 0) {
@@ -15,13 +60,134 @@ void func_80800000_chfantasyathlete(s32 arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80800060_chfantasyathlete.s")
+#else
+// NONMATCHING: the same calls in the same order; the flag and spawn tests are laid out as taken-to-the-end branches in the original, here inline; frame and register picks differ
+void func_80800060_chfantasyathlete(Actor *self)
+{
+    u8 *ex;
+    Prop *props[2];
+    f32 sp28[3];
+
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        func_8080094C_chfantasyathlete(self, 0x22);
+        return;
+    }
+    ex = actor_getAdditionalMem(self, 0);
+    if (collectable_isSpawned(0x48, 1) != 0)
+    {
+        func_800FFA88(self->unk0);
+        return;
+    }
+    func_80801654_chfantasyathlete(self, ex);
+    _gccubesearch_entrypoint_9(0x47B, props, 2);
+    _gspropctrl_entrypoint_11(props[0], sp28);
+    _gspropctrl_entrypoint_11(props[1], (f32 *)(ex + 0x50));
+    func_808015D8_chfantasyathlete(sp28, (f32 *)(ex + 0x50), (f32 *)(ex + 0x68), (f32 *)(ex + 0x5C), (f32 *)(ex + 0x74));
+    if (flag_getValue(0x3DD) != 0)
+    {
+        if (func_800EA090() != 0x18)
+        {
+            func_8080094C_chfantasyathlete(self, 0x16);
+        }
+    }
+    else
+    {
+        _gccubesearch_entrypoint_9(0x47A, props, 2);
+        _gspropctrl_entrypoint_11(props[0], (f32 *)(ex + 0x28));
+        _gspropctrl_entrypoint_11(props[1], sp28);
+        func_808015D8_chfantasyathlete(sp28, (f32 *)(ex + 0x28), (f32 *)(ex + 0x40), (f32 *)(ex + 0x34), (f32 *)(ex + 0x4C));
+        if (flag_getValue(0x3DC) != 0)
+        {
+            if (func_800EA090() != 0x17)
+            {
+                func_8080094C_chfantasyathlete(self, 8);
+            }
+        }
+        else
+        {
+            _gccubesearch_entrypoint_9(0x478, props, 2);
+            _gspropctrl_entrypoint_11(props[1], (f32 *)ex);
+            _gspropctrl_entrypoint_11(props[0], sp28);
+            func_808015D8_chfantasyathlete(sp28, (f32 *)ex, (f32 *)(ex + 0x18), (f32 *)(ex + 0xC), (f32 *)(ex + 0x24));
+            func_8080094C_chfantasyathlete(self, 1);
+        }
+    }
+    if (func_800EA090() == 0x17)
+    {
+        func_800F608C(character_getActiveIndex(), 3);
+        if (flag_getValue(0x6D6) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0xB);
+            return;
+        }
+        if (flag_getValue(0x6D7) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0xE);
+        }
+        else
+        {
+            func_8080094C_chfantasyathlete(self, 0xF);
+        }
+        flag_setValueFalse(0x6D6);
+        return;
+    }
+    if (func_800EA090() == 0x18)
+    {
+        if (flag_getValue(0x6D6) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0x19);
+            return;
+        }
+        if (flag_getValue(0x6D7) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0x1C);
+        }
+        else
+        {
+            func_8080094C_chfantasyathlete(self, 0x1D);
+        }
+        flag_setValueFalse(0x6D6);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80800314_chfantasyathlete.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_8080094C_chfantasyathlete.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801114_chfantasyathlete.s")
+#else
+// NONMATCHING: stack slot of the local vector (0x2C vs 0x28) and the flag/branch layout of the d >= 0 test differ
+s32 func_80801114_chfantasyathlete(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, f32 *arg6)
+{
+    f32 sp28[3];
+    f32 d;
+    s32 ret;
+
+    if (func_800F00A4(arg2, arg4, 1000.0f, 0.0f, arg5) != 0)
+    {
+        ml_getdiff_vec3f(sp28, arg5, arg3);
+        ml_vec3f_normalizeMagnitude(sp28);
+        d = func_800F1CF0(arg1, sp28);
+        ret = 0;
+        if (0.0f <= d)
+        {
+            if (*arg6 <= 0.0f)
+            {
+                ret = 1;
+            }
+        }
+        *arg6 = d;
+        return ret;
+    }
+    *arg6 = 1.0f;
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_808011E4_chfantasyathlete.s")
 
@@ -74,7 +240,40 @@ void func_80801654_chfantasyathlete(Actor *arg0, u8 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801718_chfantasyathlete.s")
+#else
+// NONMATCHING: frame 152 vs 144 and table/copy stack slots differ; the key test is laid out the other way round, and a multiply operand order differs
+void func_80801718_chfantasyathlete(Actor *arg0)
+{
+    AthleteActor718 *self;
+    u8 sp38[0x28];
+    u8 sp60[0x30];
+    u16 key;
+    f32 f;
+
+    self = (AthleteActor718 *)arg0;
+    self->unk24 = func_800F15F8(self->unk24, self->unk30, 50.0f);
+    key = D_80803034_chfantasyathlete[((u32)self->unk72 >> 10) * 4];
+    if (key == 0x3FA)
+    {
+        *(AthleteCopy48 *)sp60 = *(AthleteCopy48 *)D_8080315C_chfantasyathlete;
+        f = ml_map_f(self->unk24, 250.0f, 1000.0f, 1.25f, 0.5f);
+        func_80101CDC(arg0, f);
+        f = func_800F3780(func_80101F24(arg0), (s32 *)sp60, 6);
+        func_80105A9C(arg0, self->unk24 * f);
+        return;
+    }
+    if (key == 0x3FC)
+    {
+        *(AthleteCopy40 *)sp38 = *(AthleteCopy40 *)D_8080318C_chfantasyathlete;
+        f = ml_map_f(self->unk24, 250.0f, 800.0f, 1.5f, 0.75f);
+        func_80101CDC(arg0, f);
+        f = func_800F3780(func_80101F24(arg0), (s32 *)sp38, 5);
+        func_80105A9C(arg0, self->unk24 * f);
+    }
+}
+#endif
 
 void *func_800D7520(s32);
 void func_801058C4(Actor *, s32, f32, u32);
@@ -101,7 +300,84 @@ void func_808018B8_chfantasyathlete(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801974_chfantasyathlete.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802730_chfantasyathlete.s")
+#else
+// NONMATCHING: same calls in the same order on every path; branch layout (bnez/beqz swapped, early returns inline) and the flags/mode locals' registers differ
+s32 func_80802730_chfantasyathlete(Actor *self, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    s32 flags;
+    s32 v;
+    s32 mode;
+
+    flags = ((arg5 == 0) ? 1 : 0x40) | 0xE;
+    mode = ((u32)*(u8 *)((u8 *)self + 0x79)) >> 4;
+    if (mode == 0)
+    {
+        v = 1;
+        if (arg2 != 0)
+        {
+            v = func_8010C9B0(self->position, arg2);
+        }
+        if (v == 0)
+        {
+            return 0;
+        }
+        if (character_isStable(character_getActiveIndex()) == 0)
+        {
+            return 0;
+        }
+        self->unk54 = func_8010CD28(self);
+        self->unk50 = self->rotation[1];
+        if (arg1 == 0)
+        {
+            *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F) | 0x10;
+            _subaddiedialog_entrypoint_11(self->unk0, (s16)arg3, flags, self->position, 0x6B);
+            func_80802D74_chfantasyathlete(self);
+            return 1;
+        }
+        if (flag_getValue(0) == 0)
+        {
+            *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F) | 0x10;
+            flag_setValueTrue(arg1);
+            _subaddiedialog_entrypoint_11(self->unk0, (s16)arg3, flags, self->position, 0x6B);
+            func_80802D74_chfantasyathlete(self);
+            return 1;
+        }
+        if (func_80016B30(0, 1) == 0)
+        {
+            return 0;
+        }
+        *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F) | 0x10;
+        _subaddiedialog_entrypoint_11(self->unk0, (s16)arg4, flags, self->position, 0x6B);
+        func_80802D74_chfantasyathlete(self);
+        return 1;
+    }
+    if (mode == 1)
+    {
+        if (((s32 (*)(Actor *))func_80802950_chfantasyathlete)(self) != 0)
+        {
+            *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F) | 0x20;
+        }
+        return 1;
+    }
+    if (mode == 2)
+    {
+        return 1;
+    }
+    if (mode == 3)
+    {
+        self->unk54 = self->unk50;
+        if (((s32 (*)(Actor *))func_80802950_chfantasyathlete)(self) != 0)
+        {
+            *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F);
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80102BAC(Actor *, f32, f32, f32);
 void func_80102CCC(Actor *);
@@ -112,7 +388,80 @@ void func_80802950_chfantasyathlete(Actor *arg0) {
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_8080298C_chfantasyathlete.s")
+#else
+// NONMATCHING: the only remaining difference is the 0.9f constant (.rodata here vs the R_8080302C late_rodata label); the calls and their order match
+s32 func_8080298C_chfantasyathlete(Actor *self, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4)
+{
+    f32 vec[3];
+    s32 r;
+
+    func_80801718_chfantasyathlete(self);
+    func_80105834(self);
+    character_getCoords(character_getActiveIndex(), vec);
+    if ((*(u32 *)((u8 *)self + 0x64) & 0x80000) == 0)
+    {
+        if (vec[1] < arg2[1] - 150.0f)
+        {
+            if (character_isStable(character_getActiveIndex()) == 0)
+            {
+                func_800F7ECC(character_getActiveIndex(), 3, 0);
+                func_800FDC28(0);
+                if ((*(u32 *)((u8 *)self + 0x64) & 0x100000) == 0)
+                {
+                    func_800FC6B0(0x17);
+                    *(u8 *)((u8 *)self + 0x65) |= 0x08;
+                }
+                return 1;
+            }
+        }
+        r = func_80801114_chfantasyathlete((s32)self, arg1, arg2, arg3, arg4, vec, (f32 *)((u8 *)self + 0x2C));
+        if (r != 0)
+        {
+            func_800FDC28(0);
+            func_800FC6B0(0x16);
+            *(u8 *)((u8 *)self + 0x65) |= 0x10;
+        }
+    }
+    if ((*(u32 *)((u8 *)self + 0x64) & 0x100000) == 0)
+    {
+        if (vec[1] < arg2[1] - 150.0f)
+        {
+            if (character_isStable(character_getActiveIndex()) == 0)
+            {
+                func_800F7ECC(character_getActiveIndex(), 3, 0);
+                func_800FDC28(0);
+                func_800FC6B0(0x17);
+                *(u8 *)((u8 *)self + 0x65) |= 0x08;
+                return 1;
+            }
+        }
+        r = func_80801114_chfantasyathlete((s32)self, arg1, arg2, arg3, arg4, self->position, (f32 *)((u8 *)self + 0x34));
+        if (r != 0)
+        {
+            func_800FDC28(0);
+            func_800FC6B0(0x17);
+            *(u8 *)((u8 *)self + 0x65) |= 0x08;
+        }
+    }
+    if (((*(u32 *)((u8 *)self + 0x64) & 0x100000) == 0) && ((*(u32 *)((u8 *)self + 0x64) & 0x80000) == 0))
+    {
+        return 0;
+    }
+    func_800F7ECC(character_getActiveIndex(), 3, 0);
+    ((AthleteActor718 *)self)->unk24 = ((AthleteActor718 *)self)->unk24 * 0.9f;
+    if (func_800FCCD4(0x16) != 0)
+    {
+        return 0;
+    }
+    if (func_800FCCD4(0x17) != 0)
+    {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
 void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
