@@ -78,7 +78,7 @@ s32 func_808013F8_chhoopswoop(Actor*, s32, s32);
 void func_80801494_chhoopswoop(Actor*, s32, s32);
 s32 func_80801500_chhoopswoop(Actor*, s32, s32);
 void func_8080153C_chhoopswoop(Actor*);
-void func_80800D28_chhoopswoop(s32, s32);
+void func_80800D28_chhoopswoop(Actor*, s32);
 void func_80801130_chhoopswoop(Actor*);
 void func_808004BC_chhoopswoop(Actor*);
 s32 func_808007A4_chhoopswoop(Actor*, s32*);
@@ -155,7 +155,61 @@ void func_80800094_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_8080016C_chhoopswoop.s")
 
+void func_80800910_chhoopswoop(Actor*, s32, s32);
+s32 _susubgame_entrypoint_3(Actor*, s32, s32, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800320_chhoopswoop.s")
+#else
+// NONMATCHING: arg0 in stack slot instead of s0 (frame 32 vs 40); dlg constant load order; jump table in .rodata
+s32 func_80800320_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    s32 dlg;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x2E:
+        func_80800910_chhoopswoop(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80800C9C_chhoopswoop(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x30:
+        return func_80800C04_chhoopswoop(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+    case 0x3D:
+        func_80800D28_chhoopswoop(arg0, arg2);
+        return 1;
+    case 0x32:
+        if (func_800D395C()) {
+            dlg = 0x1119;
+        } else {
+            dlg = 0x10C1;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, dlg, 0x46, arg0->position, 0x22);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x4C4), arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x95:
+        func_808004BC_chhoopswoop(arg0);
+        return 1;
+    case 0x31:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_808004BC_chhoopswoop(Actor* arg0)
 {
