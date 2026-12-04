@@ -278,9 +278,10 @@ s32 func_800A9478(s32 arg0)
 		{
 			if (arg0 == D_801276D0.unk18[i])
 			{
+				// asm sets ret (s1) in the delay slot after the call, whatever it returns
+				ret = i;
 				if (func_800A9420(i))
 				{
-					ret = i;
 					break;
 				}
 			}
@@ -331,32 +332,32 @@ extern void* func_80110068(void*, s32);
 // NONMATCHING: register allocation and delay-slot filling differ (pointer walk from &D_801276D0 to &D_801276F0)
 void func_800A95C4(void)
 {
-	UNKD_801276D0* p;
+	u8* p;
 	f32* cur;
 	f32* prev;
 	s32 temp;
 
-	p = &D_801276D0;
+	p = (u8*)&D_801276D0;
 	do
 	{
-		cur = p->unk38[0];
+		cur = ((UNKD_801276D0*)p)->unk38[0];
 		if (cur != NULL)
 		{
 			prev = cur;
 			cur = func_800CA384(cur);
-			p->unk38[0] = cur;
-			if (cur != prev && func_800A8984(p->unk18[0]) == prev)
+			((UNKD_801276D0*)p)->unk38[0] = cur;
+			if (cur != prev && func_800A8984(((UNKD_801276D0*)p)->unk18[0]) == prev)
 			{
-				func_800A88C4(p->unk18[0], p->unk38[0], 0);
+				func_800A88C4(((UNKD_801276D0*)p)->unk18[0], ((UNKD_801276D0*)p)->unk38[0], 0);
 			}
 		}
-		temp = p->unk58[0];
+		temp = ((UNKD_801276D0*)p)->unk58[0];
 		if (temp != 0)
 		{
-			p->unk58[0] = (s32)func_80110068(temp, p->unk38[0]);
+			((UNKD_801276D0*)p)->unk58[0] = (s32)func_80110068(temp, ((UNKD_801276D0*)p)->unk38[0]);
 		}
-		p++;
-	} while (p != &D_801276F0);
+		p += 4;
+	} while (p != (u8*)&D_801276F0);
 }
 #endif
 
