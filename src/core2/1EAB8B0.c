@@ -6,6 +6,8 @@
 
 extern s16 D_8012B260[];
 extern s16 D_8012B290[];
+extern s16 D_8012B266[];
+extern s16 D_8012B28E;
 
 s16 *func_800D1FC0(s32 arg0) {
     s16 *ret;
@@ -19,7 +21,25 @@ s16 *func_800D1FC0(s32 arg0) {
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAB8B0/func_800D2014.s")
+#else
+// NONMATCHING: the three separate-symbol stores come out as lui+addiu base register instead of one lui $at with %lo(D_8012B260/262/264)($at); loop base/limit registers are swapped (v1/v0) and the four stores are ordered -8,-6,-4,-2 instead of -6,-4,-2,-8
+void func_800D2014(void) {
+    s16 *p;
+
+    D_8012B260[0] = 0;
+    D_8012B260[1] = 0;
+    D_8012B260[2] = 0;
+    p = D_8012B266;
+    do {
+        *p++ = 0;
+        *p++ = 0;
+        *p++ = 0;
+        *p++ = 0;
+    } while (p != &D_8012B28E);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAB8B0/func_800D2054.s")
 
