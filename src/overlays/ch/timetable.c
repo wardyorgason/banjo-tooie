@@ -1,5 +1,6 @@
 #include "common.h"
 #include "gc/cubesearch.h"
+#include "gc/dialogcamera.h"
 #include "gs/propctrl.h"
 #include "core2/1EB3750.h"
 #include "core2/1EDC7B0.h"
@@ -27,6 +28,7 @@ extern TimetableEntry D_8080076C_chtimetable[];
 extern TimetableEntry D_8080080C_chtimetable[];
 
 s32 func_808000B0_chtimetable(s32);
+s32 func_80800364_chtimetable(Actor*, s32, u32);
 void func_80800000_chtimetable(Actor*, s32, f32*);
 
 void func_80800000_chtimetable(Actor* arg0, s32 arg1, f32* arg2)
@@ -198,7 +200,56 @@ void func_80800404_chtimetable(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/timetable/func_808005B8_chtimetable.s")
+#else
+// NONMATCHING: arg0 kept in a2 (original a3), early sw a0, bne+nop instead of bnel, jump table label
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} TimetableArg2;
+
+extern u8 D_808007BC_chtimetable[];
+s32 func_808005B8_chtimetable(Actor* arg0, s32 arg1, TimetableArg2 arg2)
+{
+    switch (arg1)
+    {
+        case 0x2E:
+            arg0->unk74_30 = 0;
+            switch (arg2.unk0)
+            {
+                case 0xD06:
+                    if (arg2.unk2 == 1)
+                    {
+                        func_8080025C_chtimetable((s32)arg0, func_80800308_chtimetable(), map_getCurrent());
+                    }
+                    return 1;
+                case 0xCF5:
+                case 0xCF6:
+                case 0xCF7:
+                case 0xCF8:
+                case 0xCF9:
+                case 0xCFA:
+                case 0xCFB:
+                    if (func_8080016C_chtimetable((s32)arg0, func_80800308_chtimetable(), map_getCurrent()))
+                    {
+                        func_80800364_chtimetable(arg0, 0xD06, 0x48);
+                        return 1;
+                    }
+                case 0xCF4:
+                    func_800C0850();
+                    return 1;
+            }
+            break;
+        case 0x52:
+            _gcdialogcamera_entrypoint_3((f32*)D_808007BC_chtimetable, arg0->scale);
+            return 1;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_808007CC_chtimetable;
 ActorData* chtimetable_entrypoint_0()

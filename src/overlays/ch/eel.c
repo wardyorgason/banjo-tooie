@@ -41,6 +41,7 @@ void func_800BA3FC(s32, s32);
 void func_800BA1D0(s32, f32*, f32*, s32);
 void func_80800000_cheel(Actor*);
 void func_80801200_cheel(Actor*, s32);
+void func_80102424(Actor*, s32);
 
 extern s32 D_808015DC_cheel[];
 extern s32 D_808015F4_cheel[];
@@ -260,7 +261,48 @@ void func_80801120_cheel(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801200_cheel.s")
+void func_80801200_cheel(Actor* arg0, s32 arg1)
+{
+    arg0->unk64_20 = 1;
+    func_80102424(arg0, arg1);
+    switch (arg1)
+    {
+        case 1:
+            arg0->unk54 = arg0->rotation[1] + rand_fBounded(-90.0f, 90.0f);
+            arg0->unk50 = arg0->rotation[0] + rand_fBounded(-90.0f, 90.0f);
+            break;
+        case 2:
+            func_80801120_cheel(arg0);
+            break;
+        case 3:
+            if (activePlayer_getTransformation() == 0xC)
+            {
+                arg0->unk70_10 = 5;
+            }
+            break;
+        case 4:
+            func_80801120_cheel(arg0);
+            break;
+        case 8:
+            actor_disableCollision(arg0);
+            break;
+        case 6:
+            actor_disableCollision(arg0);
+            arg0->unk64_19 = 0;
+            break;
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+            actor_disableCollision(arg0);
+            arg0->unk64_20 = 0;
+            break;
+        case 5:
+        case 7:
+        default:
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80801330_cheel.s")
