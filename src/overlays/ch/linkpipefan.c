@@ -151,7 +151,27 @@ void func_808003B4_chlinkpipefan(Actor* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/linkpipefan/chlinkpipefan_entrypoint_0.s")
+typedef struct {
+    s16 unk0;
+    u8 pad2[0xD];
+    u8 unkF;
+} ChLinkPipeFanCol;
+
+void chlinkpipefan_entrypoint_0(Actor* arg0, ChLinkPipeFanCol* arg1, ChLinkPipeFanCol* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* v;
+    ChLinkPipeFanCol* end;
+    u32 tmp;
+    u8 alpha;
+
+    v = func_80106790(arg4);
+    tmp = func_800F12D4(v->unk54, 225.0f, 450.0f, 0.0f, 255.0f);
+    alpha = tmp;
+    end = arg2 + arg3;
+    for (; arg2 < end; arg2++) {
+        arg2->unkF = alpha;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/linkpipefan/func_80800638_chlinkpipefan.s")
 
