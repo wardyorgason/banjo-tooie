@@ -78,6 +78,31 @@ void idwave_entrypoint_0(s32 arg0, Vtx *arg1, Vtx *arg2, s32 arg3, IdWave *arg4)
 void idwave_entrypoint_1(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wave/idwave_entrypoint_2.s")
+#else
+// NONMATCHING: registers/scheduling only; 0.1f is .rodata (earlier float user in this file is a pragma)
+void idwave_entrypoint_2(IdWave *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s16 max[3];
+    s16 min[3];
+
+    _glidmake_entrypoint_2(arg2, arg3, max, min);
+    arg0->unk0 = 1.0f;
+    arg0->unk4 = 0.0f;
+    arg0->unk8 = 0.0f;
+    arg0->unkC = (min[1] - max[1]) * 0.5f + max[1];
+    arg0->unk10 = max[0];
+    arg0->unk14 = max[2];
+    arg0->unk28 = 0;
+    arg0->unk2A = 0;
+    arg0->unk2C = 0.0f;
+    arg0->unk20 = (min[1] - max[1]) * 0.25f;
+    arg0->unk24 = arg0->unk20 * 2.0f;
+    if (arg1 >= 0 && arg1 < 11) {
+        arg0->unk0 = arg1 * 0.1f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wave/idwave_entrypoint_3.s")
