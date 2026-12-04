@@ -197,7 +197,35 @@ void func_80800124_chlavahand(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800910_chlavahand.s")
+#else
+// NONMATCHING: original re-tests the handle (bnez a0) at the start of the create block; that dead compare is dropped
+void func_80800910_chlavahand(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    arg0->unk64_16 = ((s32)arg0->unk70_10 >= 2 && (s32)arg0->unk70_10 < 8);
+    if (*(s32*)((u8*)arg0 + 0x28) != 0) {
+        if (!arg0->unk64_16) {
+            func_800C8B84(*(s32*)((u8*)arg0 + 0x28));
+            *(s32*)((u8*)arg0 + 0x28) = 0;
+        }
+    } else if (arg0->unk64_16) {
+        *(s32*)((u8*)arg0 + 0x28) = func_800C8A98();
+        func_800C8CB8(*(s32*)((u8*)arg0 + 0x28), arg0->position);
+        func_800C8FB0(*(s32*)((u8*)arg0 + 0x28), 0xFF, 0xE1, 0xF);
+        func_800C8F64(*(s32*)((u8*)arg0 + 0x28), 1);
+        func_800C8E54(*(s32*)((u8*)arg0 + 0x28), *(f32*)((u8*)arg0 + 0x2C), *(f32*)((u8*)arg0 + 0x30));
+        func_800C8FE0(*(s32*)((u8*)arg0 + 0x28), 1);
+    }
+    if (*(s32*)((u8*)arg0 + 0x28) != 0) {
+        _subaddieskeleton_entrypoint_0(arg0, 0x2D, sp2C);
+        func_800C8CB8(*(s32*)((u8*)arg0 + 0x28), sp2C);
+        func_800C8E54(*(s32*)((u8*)arg0 + 0x28), *(f32*)((u8*)arg0 + 0x2C), *(f32*)((u8*)arg0 + 0x30));
+    }
+}
+#endif
 
 void func_80800A30_chlavahand(Actor* arg0)
 {
