@@ -800,7 +800,25 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E35E0.s")
+void func_800E35E0(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3) {
+    s32 w;
+    s32 h;
+    s32 coords[2];
+
+    if (D_8012D470.unk0 != 0) {
+        w = D_8012D470.unk0;
+    } else {
+        w = ((ImageStruct*)D_8012D470.unk84)->unk8 * 4;
+    }
+    if (D_8012D470.unk2 != 0) {
+        h = D_8012D470.unk2;
+    } else {
+        h = ((ImageStruct*)D_8012D470.unk84)->unkA * 4;
+    }
+    coords[0] = arg2[0] - (w / 2);
+    coords[1] = arg2[1] - (h / 2);
+    func_800E32CC(arg0, arg1, coords, arg3);
+}
 
 void func_800E368C(s32 arg0) {
     func_800E22F0(arg0, D_8012D470.unk84);
