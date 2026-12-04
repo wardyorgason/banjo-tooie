@@ -17,7 +17,7 @@ void func_80800260_chanemone(Actor*);
 s32 func_808002E8_chanemone(Actor*, s32, s32);
 void func_808003A8_chanemone(Actor*);
 void func_808005A0_chanemone(Actor*, s32);
-void func_80800648_chanemone(Actor*);
+s32 func_80800648_chanemone(Unk80132ED0*, f32*, f32, s32, s32);
 ActorData* chanemone_entrypoint_1(void);
 
 s32 func_8010D23C();
@@ -50,6 +50,17 @@ void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 void _subaddiecustomhits_entrypoint_0(Actor*, void*);
 s32 func_8010262C(Unk80132ED0*, s32);
 void func_800E0AFC(void*, u8, f32, f32, f32, f32);
+Actor* func_80106790(Unk80132ED0*);
+s32 func_800CB854(s32*);
+void ml_vec3s_to_vec3f(f32*, s16*);
+void ml_vec3f_add(f32*, f32*);
+int position_isWithinRangeOf(f32*, f32, f32[3]);
+s32 func_80103D98(Unk80132ED0*);
+s32 func_801040A8(Actor*);
+s32 func_800B1F8C(s32, f32*, s32, f32, s32, s32, f32*, f32, s32, s32);
+f32 func_800F1DF4(f32*, f32*);
+f32 func_800F1DCC(f32, f32);
+f32 ml_normalizeAngle_f(f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_8080000C_chanemone.s")
@@ -196,7 +207,57 @@ void func_808005A0_chanemone(Actor* arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_80800648_chanemone.s")
+#else
+// NONMATCHING: stack slot offsets of locals, tail register numbers, dead b before li 0x12, .rodata vs R_ label
+s32 func_80800648_chanemone(Unk80132ED0* arg0, f32* arg1, f32 arg2, s32 arg3, s32 arg4) {
+    Actor* s0;
+    s32 sp64;
+    f32 sp58[3];
+    s32 tmp;
+    s32 tmp2;
+    s32 hit;
+    f32 angle;
+
+    s0 = func_80106790(arg0);
+    switch (func_800CB854(&sp64)) {
+        case 2:
+            ml_vec3s_to_vec3f(sp58, (s16*)((u8*)arg0 + 0x1E));
+            ml_vec3f_add(sp58, s0->position);
+            return position_isWithinRangeOf(sp58, arg2 + (f32)(u32)*(u16*)((u8*)s0 + 0x68) * 0.8f * s0->scale, arg1);
+        case 5:
+            tmp = func_80103D98(arg0);
+            if (!tmp) {
+                return 0;
+            }
+            hit = func_800B1F8C(tmp, s0->position, (s32)s0->rotation, s0->scale, 0, func_801040A8(s0), arg1, arg2, arg3, 0x1E);
+            break;
+        default:
+            tmp2 = func_80103D98(arg0);
+            if (!tmp2) {
+                return 0;
+            }
+            angle = ml_normalizeAngle_f(func_800F1DCC(func_800F1DF4(s0->position, arg1), s0->rotation[1]));
+            if (angle < 90.0f) {
+                arg4 = 0xC;
+            } else if (angle < 180.0f) {
+                arg4 = 0x18;
+            } else {
+                arg4 = 6;
+                if (angle < 270.0f) {
+                    arg4 = 0x12;
+                }
+            }
+            hit = func_800B1F8C(tmp2, s0->position, (s32)s0->rotation, s0->scale, 0, func_801040A8(s0), arg1, arg2, arg3, arg4);
+            break;
+    }
+    if (hit) {
+        *(u16*)((u8*)s0 + 0x6E) = (hit & 0x1FF) | (*(u16*)((u8*)s0 + 0x6E) & 0xFE00);
+    }
+    return hit;
+}
+#endif
 
 ActorData* chanemone_entrypoint_1(void) {
     return &D_80800964_chanemone;
