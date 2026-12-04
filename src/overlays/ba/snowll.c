@@ -19,8 +19,7 @@ typedef struct ba_snowball_state_s {
     u8 unk2D;
 } BaSnowballState;
 
-/* raw bit patterns of the two f32 arguments (no prototype in this file, so pass words) */
-void func_800A4D6C(PlayerState*, s32, s32);
+void func_800A4D6C(PlayerState*, f32, f32);
 
 /* snowball-specific state, reached through PlayerState offset 0x110 (padding in playerstate.h) */
 typedef struct ba_snowball_s {
@@ -102,7 +101,7 @@ void func_80800110_basnowball(PlayerState* arg0)
 {
     s32 health = player_getCurrentHealth();
 
-    func_800A4D6C(arg0, D_80801068_basnowball[health * 2], D_80801068_basnowball[health * 2 + 1]);
+    func_800A4D6C(arg0, *(f32*)&D_80801068_basnowball[health * 2], *(f32*)&D_80801068_basnowball[health * 2 + 1]);
 }
 #endif
 
@@ -207,7 +206,23 @@ void func_808001B8_basnowball(PlayerState* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_1.s")
+void func_8009E474(PlayerState*);
+void func_80095A40(PlayerState*);
+void _bawobble_entrypoint_2(PlayerState*);
+void func_80800008_basnowball(PlayerState*, s32);
+void func_80093230(PlayerState*, f32);
+
+void basnowball_entrypoint_1(PlayerState* arg0)
+{
+    func_80800008_basnowball(arg0, 0);
+    func_8009E474(arg0);
+    baflag_clear(arg0, 0x3C);
+    func_80093230(arg0, 1.0f);
+    func_80095A40(arg0);
+    func_8009590C(arg0, 0.0f);
+    _bawobble_entrypoint_2(arg0);
+    func_800A4D6C(arg0, 1.0f, 1.0f);
+}
 
 void _bawobble_entrypoint_3(PlayerState*);
 void func_80093230(PlayerState*, f32);
