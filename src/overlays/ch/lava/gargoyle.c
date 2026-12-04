@@ -34,6 +34,24 @@ extern s32 D_80800E50_chlavagargoyle;
 extern s32 D_80800E98_chlavagargoyle;
 extern void _chlavagargoyle_entrypoint_1();
 void func_80800B8C_chlavagargoyle(Actor*, f32*, s32);
+s32 func_8010C754(Actor*);
+s32 timer_reachedValueInc(f32*, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+f32 time_getDelta(void);
+void ml_vec3f_translate_scale(f32*, f32*, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_80013970(f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _subaddieaudioloop_entrypoint_0(Actor*, f32);
+s32 func_8001210C(s32);
+f32 func_80103EAC(Actor*);
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+void func_800EFDE8(f32*, f32*, f32*);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern s32 D_80800DC4_chlavagargoyle;
+extern s32 D_80800DD0_chlavagargoyle;
+extern s32 D_80800E08_chlavagargoyle;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800000_chlavagargoyle.s")
@@ -71,7 +89,50 @@ ActorData* chlavagargoyle_entrypoint_0()
 {
     return &D_80800D7C_chlavagargoyle;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_808006EC_chlavagargoyle.s")
+#else
+// NONMATCHING: register numbers, one stack slot (40 vs 44), .rodata vs R_ label
+void func_808006EC_chlavagargoyle(Actor* arg0)
+{
+    s32 sp54;
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32* sp2C;
+
+    sp54 = func_8010C754(arg0);
+    if (timer_reachedValueInc((f32*)arg0->actorData + 3, 3.0f) != 0) {
+        func_80800B8C_chlavagargoyle(arg0, arg0->position, (s32)arg0->position);
+        return;
+    }
+    ml_vec3f_copy(sp48, arg0->position);
+    if (((f32*)arg0->actorData)[3] <= arg0->unk58) {
+        ml_vec3f_translate_scale((f32*)arg0->actorData, (f32*)&arg0->actorData[4], time_getDelta());
+        ml_vec3f_assign_value(arg0->position, ((f32*)arg0->actorData)[0], (func_80013970(ml_map_f(((f32*)arg0->actorData)[3], 0.0f, arg0->unk58, 0.0f, 180.0f)) * ((f32*)arg0->actorData)[7]) + ((f32*)arg0->actorData)[1], ((f32*)arg0->actorData)[2]);
+    } else {
+        ((f32*)arg0->actorData)[5] += -2000.0f * time_getDelta();
+        ml_vec3f_translate_scale(arg0->position, (f32*)&arg0->actorData[4], time_getDelta());
+    }
+    func_8080099C_chlavagargoyle(arg0, arg0->position);
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, sp54 < 0x3E8, (u32*)&D_80800DC4_chlavagargoyle);
+    _subaddieaudioloop_entrypoint_0(arg0, ml_map_f((f32)sp54, 1000.0f, 0.0f, 0.8f, 1.1f));
+    if (func_8001210C(1) != 0) {
+        func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800DD0_chlavagargoyle);
+        func_800BBCB8(arg0->position, NULL, arg0->scale, 1, &D_80800E08_chlavagargoyle);
+    }
+    if (func_800BF340(sp48, arg0->position, sp3C, 0x20020, func_80103EAC(arg0)) != 0) {
+        sp2C = (f32*)arg0->actorData;
+        ml_vec3f_assign_value((f32*)arg0->actorData, arg0->position[0], arg0->position[1] + 50.0f, arg0->position[2]);
+        func_800C8CB8(arg0->unk14, sp2C);
+        ml_getdiff_vec3f(sp2C, arg0->position, sp48);
+        func_800EFDE8(sp2C, sp2C, sp3C);
+        ml_getdiff_vec3f(sp2C, arg0->position, sp2C);
+        func_80800B8C_chlavagargoyle(arg0, arg0->position, (s32)sp2C);
+    }
+    arg0->rotation[1] += arg0->unk54 * time_getDelta();
+    arg0->rotation[0] += arg0->unk50 * time_getDelta();
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_8080099C_chlavagargoyle.s")
