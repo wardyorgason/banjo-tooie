@@ -62,6 +62,7 @@ void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern s16 D_80804704_chflysaucer[];
 Actor *func_80108474(u32, f32 *, s32);
 void func_800EF6A8(f32 *, f32 *, f32, f32, f32);
+void func_8080105C_chflysaucer(Actor *, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -382,7 +383,55 @@ void func_808017D0_chflysaucer(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080185C_chflysaucer.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801E98_chflysaucer.s")
+void func_80801E98_chflysaucer(Actor *arg0)
+{
+    f32 sp1C[3];
+
+    if (arg0->unk74_30) {
+        return;
+    }
+    if (!func_8010CAC0(arg0->position, 0xFA)) {
+        return;
+    }
+    if (func_800DB9B0() != 0) {
+        return;
+    }
+    if (arg0->unk64_20) {
+        if (flag_getValue(0x414) == 0) {
+            if (func_8008FA2C(1, 0) == 0) {
+                return;
+            }
+            flag_setValueTrue(0x414);
+            func_8080105C_chflysaucer(arg0, 0x10DB, 1);
+            return;
+        }
+        if (!activePlayer_includedInTransformMask(1)) {
+            return;
+        }
+        ml_vec3f_copy(sp1C, arg0->position);
+        sp1C[1] += 150.0f;
+        if (func_8010CAC0(sp1C, 0x78)) {
+            func_808012A4_chflysaucer(arg0, 5);
+            return;
+        }
+        if (!func_8008FA60(1, 0)) {
+            return;
+        }
+        if (func_80016B30(0, 1) != 1) {
+            return;
+        }
+        func_8080105C_chflysaucer(arg0, 0x10DC, 1);
+    } else {
+        if (func_800DA9E4(0x413, 1) == 0) {
+            func_8080105C_chflysaucer(arg0, 0x10DD, 1);
+            return;
+        }
+        if (func_80016B30(0, 1) != 1) {
+            return;
+        }
+        func_8080105C_chflysaucer(arg0, 0x10DE, 1);
+    }
+}
 
 void func_80802014_chflysaucer(f32 *arg0)
 {
