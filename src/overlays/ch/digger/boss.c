@@ -3036,7 +3036,32 @@ void func_808064CC_chdiggerboss(Actor* arg0, s32 arg1)
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80806528_chdiggerboss.s")
+#else
+// NONMATCHING: extra $f22 callee-saved register and $ra at 44(sp) vs 36(sp); loads/stores/calls identical
+void func_80806528_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
+	DiggerBossAdditionalMem0* mem;
+	DiggerBossAdditionalMem0* mem2;
+	f32 val;
+	f32 zero;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	val = mem->unk10;
+	zero = 0.0f;
+	func_800E0AFC((Unkfunc_800E0960_1*)arg1, 3, 1.0f, zero, val, zero);
+	func_800E0AFC((Unkfunc_800E0960_1*)arg1, 0x5B, 1.0f, zero, val, zero);
+	if (arg0->unk3C != NULL) {
+		mem2 = actor_getAdditionalMem(func_80802228_chdiggerboss(arg0), 0U);
+		if (mem2->unk8 != 0) {
+			val = (f32)func_800E8C58(mem2->unkA);
+			zero = 1.0f / _dbskeleton_entrypoint_1(func_800B27E0((void*)arg2));
+			func_800E0C20((Unkfunc_800E0960_1*)arg1, 3, zero, 0.0f, val, 0.0f);
+			func_800E0C20((Unkfunc_800E0960_1*)arg1, 0x5B, zero, 0.0f, val, 0.0f);
+		}
+	}
+}
+#endif
 
 void func_80806648_chdiggerboss(Actor* arg0) {
 	((DiggerBossAdditionalMem0*)actor_getAdditionalMem(arg0, 0U))->unk78 = 0;
