@@ -20,9 +20,19 @@ typedef struct {
 
 extern void *actor_getAdditionalMem(Actor *, u32);
 extern void func_80801A3C_chdodgemcontrol(Actor *, s32, s32);
+extern void func_80801A8C_chdodgemcontrol(Actor *, s32);
+extern void func_80800FC4_chdodgemcontrol(Actor *, s32, s32);
 extern void func_808000B8_chdodgemcontrol(s32);
 extern void func_808026D0_chdodgemcontrol(Actor *);
 extern void func_80101CDC(Actor *, f32);
+extern Actor *func_8080000C_chdodgemcontrol(Actor *, s32);
+extern void func_8080160C_chdodgemcontrol(Actor *);
+extern void func_80800CA0_chdodgemcontrol(Actor *);
+extern s32 func_800CEB54(s32, f32);
+extern s32 func_800CEAD0(s32);
+extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+extern void func_80108B04(Actor *, s32);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern void *func_80104248(Actor *);
 extern void anctrl_setIndex(void *, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
@@ -73,9 +83,9 @@ ActorData* chdodgemcontrol_entrypoint_0()
 {
     return &D_80804DB4_chdodgemcontrol;
 }
-void func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
+Actor *func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
 {
-    func_80106790(((Unk80132ED0 **)actor_getAdditionalMem(arg0, 0))[arg1]);
+    return func_80106790(((Unk80132ED0 **)actor_getAdditionalMem(arg0, 0))[arg1]);
 }
 
 void func_80800044_chdodgemcontrol(Actor *arg0)
@@ -98,7 +108,68 @@ void func_808000B8_chdodgemcontrol(s32 arg0)
     func_800904C8(sp18.v[arg0]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080010C_chdodgemcontrol.s")
+#else
+// NONMATCHING: register allocation (mem/i spilled vs s-regs), constant 1 reg, branch scheduling; .rodata vs R_ label
+void func_8080010C_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+    s32 j;
+    s32 found;
+    s32 n;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 1:
+        func_8080160C_chdodgemcontrol(arg0);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80801A8C_chdodgemcontrol(arg0, 0);
+        if (func_800CEB54(0, 6.0f) == 0) {
+            if (func_800CEAD0(0) != 0) {
+                func_80800CA0_chdodgemcontrol(arg0);
+            }
+        }
+        found = 0;
+        for (i = 0; i < mem[0xC5]; i++) {
+            if (mem[0xAC + i] == 0) {
+                found = 1;
+            } else if (mem[0xAC + i] == 1) {
+                n = mem[0xC2];
+                for (j = 0; j < n; j++) {
+                    if (ml_vec3f_distance_sq(func_8080000C_chdodgemcontrol(arg0, j)->position, (f32 *)(mem + 0x34 + i * 12)) < 22500.0f) {
+                        switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+                        case 0:
+                        case 1:
+                        case 2:
+                            if (j != 0) {
+                                mem[0xAC + i] = 3;
+                                break;
+                            }
+                        case 3:
+                            _chscorepoints_entrypoint_2(mem[0xB6 + i] + 1, 0, (f32 *)(mem + 0x34 + i * 12), 1);
+                            func_80800FC4_chdodgemcontrol(arg0, j, mem[0xB6 + i] + 1);
+                            mem[0xAC + i] = 2;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (found != 0) {
+            func_80108B04(arg0, -1);
+        }
+        break;
+    case 4:
+        func_80801A8C_chdodgemcontrol(arg0, 1);
+        break;
+    }
+}
+#endif
 
 s32 func_80800350_chdodgemcontrol(void)
 {
