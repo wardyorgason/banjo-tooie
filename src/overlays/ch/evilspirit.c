@@ -98,7 +98,39 @@ extern void func_80801F1C_chevilspirit(Actor *, s32, s32);
 extern void func_80801C04_chevilspirit(Actor *);
 extern void func_80802024_chevilspirit(Actor *, s32, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808005EC_chevilspirit.s")
+#else
+// NONMATCHING: arg2 low half read with lhu instead of lw+andi, default-case delay slot, original has dead trailing returns
+s32 func_808005EC_chevilspirit(Actor *arg0, s32 arg1, u32 arg2) {
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x2E:
+        func_80801F1C_chevilspirit(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80802024_chevilspirit(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x95:
+        func_80801C04_chevilspirit(arg0);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x40), (u16)arg2, (arg2 & 0xFFFF0000) >> 16);
+    case 0x52:
+        _gcdialogcamera_entrypoint_3((f32 *)D_808021D0_chevilspirit, arg0->scale);
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+    return 1;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x10];
