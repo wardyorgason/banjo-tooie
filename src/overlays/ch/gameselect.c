@@ -733,7 +733,32 @@ void func_8080145C_chgameselect(f32* arg0, f32 arg1, f32* arg2, f32* arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808014F0_chgameselect.s")
+#else
+// NONMATCHING: frame 80 vs 72, stack offsets, rodata label, branch-likely scheduling at tail
+s32 func_808014F0_chgameselect(Actor* arg0, u8* arg1)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 dist;
+    s32 ret;
+    GameSelectTarget* t;
+
+    t = (GameSelectTarget*)arg0;
+    _subaddieskeleton_entrypoint_1((Unk80132ED0*)arg0, 5, sp30);
+    ml_getdiff_vec3f(sp3C, (f32*)arg1, sp30);
+    dist = ml_vec3f_magnitude(sp3C);
+    if (dist != 0.0f) {
+        ml_vec3f_translate_scale(arg0->position, sp3C, func_800FF060(dist, &t->unk24, 4000.0f, -4000.0f, 3000.0f, time_getDelta()) / dist);
+    }
+    ret = 0;
+    if ((dist == 0.0f) || (t->unk24 < 0.01f)) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_808015DC_chgameselect(s32 arg0, s32 arg1)
 {
