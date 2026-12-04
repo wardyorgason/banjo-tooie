@@ -75,8 +75,8 @@ void _subaddiefade_entrypoint_4(Actor*);
 void _subaddiefade_entrypoint_5(Actor*);
 void* func_80101080(void);
 void func_808030EC_chgameselect(Actor*, void*, s32, s32);
-void func_808034BC_chgameselect(Actor*, void*, s16, s16);
-void func_80800AEC_chgameselect(Unk80132ED0*, void*, s16, s16);
+void func_808034BC_chgameselect(Actor*, void*, s32, u32);
+void func_80800AEC_chgameselect(Unk80132ED0*, void*, s32, s32);
 s32 func_800AA240(void);
 s32 func_800AA0D0(void);
 s32 func_808066CC_chgameselect(void);
@@ -1875,7 +1875,49 @@ void func_80803420_chgameselect(Actor* arg0, s32 arg1)
     _gcnewoption_entrypoint_41(arg1, arg0->actorData[6]);
 }
 
+s32 _gcnewoption_entrypoint_20(OptionState*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808034BC_chgameselect.s")
+#else
+// NONMATCHING: mem pointer spilled to stack in original (frame 0x30 vs 0x28), jump table label
+void func_808034BC_chgameselect(Actor* arg0, void* arg1, s32 arg2, u32 arg3)
+{
+    s32 i;
+    s32 sel;
+    GameSelectEntry6* p;
+
+    switch (arg3) {
+    case 0:
+        func_80803420_chgameselect(arg0, (s32)arg1);
+        break;
+    case 4:
+        func_80803604_chgameselect((s32)arg1, arg2, _gcnewoption_entrypoint_20((OptionState*)arg1, arg2), 1);
+        break;
+    case 5:
+        _gcnewoption_entrypoint_37((OptionState*)arg1, 1);
+        break;
+    case 2:
+    case 3:
+        p = actor_getAdditionalMem(arg0, 1);
+        func_80800AEC_chgameselect(arg0->unk3C, arg1, -1, 0xFC);
+        for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+            if (_gcnewoption_entrypoint_17(arg1, i)) {
+                sel = 0xFE;
+            } else {
+                sel = 0xFD;
+            }
+            func_80800AEC_chgameselect(arg0->unk3C, arg1, p->unk0, sel);
+            p++;
+        }
+        func_80802FE4_chgameselect(arg0);
+        func_80800AEC_chgameselect(arg0->unk3C, 0, -1, arg3);
+        break;
+    default:
+        break;
+    }
+}
+#endif
 
 void func_80803604_chgameselect(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
