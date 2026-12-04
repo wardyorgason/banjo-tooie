@@ -44,6 +44,7 @@ void suexpression_entrypoint_16(Expression *this, Unk80132ED0 *arg1);
 void _suexpressjoint_entrypoint_2(void *, s16);
 void _suexpressmorph_entrypoint_4(void *);
 ExpressionInfo *func_80800CF4_suexpression(s32 arg0);
+extern f32 func_800F0E7C(f32, f32);
 
 f32 suexpression_entrypoint_0(u8 arg0) {
     ExpressionInfo *info = func_80800CF4_suexpression(arg0);
@@ -217,7 +218,57 @@ void suexpression_entrypoint_14(Expression *this, f32 arg1, f32 arg2) {
     this->unk11 = (u32)(100.0f * arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expression/suexpression_entrypoint_15.s")
+#else
+// NONMATCHING: local array at sp+0x44 vs 0x3C, f2/f12 register swap, .rodata vs R_ label for the 0.1f/0.97f literals
+void suexpression_entrypoint_15(Expression *this, Unk80132ED0 *arg1, f32 *arg2) {
+    f32 sp54;
+    f32 sp50;
+    f32 sp3C[3];
+    f32 yaw;
+    f32 pitch;
+    f32 cur;
+    f32 res;
+
+    yaw = arg1->unk28_23;
+    pitch = arg1->unk24_7;
+    suexpression_entrypoint_2(*((u8 *)this + 0xD), arg1, sp3C);
+    func_800F1E6C(sp3C, arg2, &sp54);
+    yaw = ml_absNormalizeAngle_f(yaw);
+    sp54 = func_800F0E7C(sp54, yaw);
+    if (sp54 < (f32)this->unk6 + yaw && yaw - (f32)this->unk6 < sp54 && this->unk6 != 0) {
+        cur = (f32)this->unk4 + yaw;
+        if (cur < sp54 && this->unk4 < this->unk6) {
+            this->unk4 = (f32)this->unk4 + (sp54 - cur) * 0.1f;
+            cur = (f32)this->unk4 + yaw;
+        }
+        if (sp54 < cur && -this->unk6 < this->unk4) {
+            this->unk4 = (f32)this->unk4 - (cur - sp54) * 0.1f;
+        }
+        sp50 = func_800F1828(sp3C, arg2);
+        pitch = ml_absNormalizeAngle_f(pitch);
+        res = func_800F0E7C(sp50, pitch);
+        if (res < (f32)this->unkA + pitch && pitch - (f32)this->unkA < res && this->unkA != 0) {
+            cur = (f32)this->unk8 + pitch;
+            if (cur < res && this->unk8 < this->unkA) {
+                this->unk8 = (f32)this->unk8 + (res - cur) * 0.1f;
+                cur = (f32)this->unk8 + pitch;
+            }
+            if (res < cur && -this->unkA < this->unk8) {
+                this->unk8 = (f32)this->unk8 - (cur - res) * 0.1f;
+            }
+        }
+        if ((f32)this->unkA * 1.5f + pitch <= res || res <= pitch - (f32)this->unkA * 1.5f) {
+            this->unk8 = (f32)this->unk8 * 0.97f;
+        }
+    }
+    if ((f32)this->unk6 * 1.5f + yaw <= sp54 || sp54 <= yaw - (f32)this->unk6 * 1.5f) {
+        this->unk4 = (f32)this->unk4 * 0.97f;
+        this->unk8 = (f32)this->unk8 * 0.97f;
+    }
+}
+#endif
 
 void suexpression_entrypoint_16(Expression *this, Unk80132ED0 *arg1) {
     this->unk4 = this->unk4 * 0.97f;
