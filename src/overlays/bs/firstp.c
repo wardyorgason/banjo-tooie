@@ -132,7 +132,9 @@ void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
 f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
 f32 func_8080549C_bsfirstp(f32*, f32, f32, f32*, f32);
-f32 func_80805644_bsfirstp(f32*, f32, s32, f32*, f32);
+f32 func_80805644_bsfirstp(f32*, f32, f32, f32*, f32);
+extern f32 func_80013A5C(f32);
+extern f32 func_800137D4(f32);
 void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
@@ -2663,7 +2665,49 @@ f32 func_8080549C_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805644_bsfirstp.s")
+#else
+// NONMATCHING: register numbers, stack slot offsets, scheduling; constants .rodata not R_ labels
+f32 func_80805644_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
+{
+    f32* p1 = &arg1;
+    f32* p2 = &arg2;
+    f32 t0;
+    f32 x;
+    f32 r1;
+    f32 r2;
+    f32 r;
+    f32 a;
+    f32 b;
+    f32 c;
+
+    t0 = arg4 * 0.6366198f;
+    x = *arg3 / t0;
+    r1 = func_80013A5C(1.0f - *arg0 / *p2);
+    a = *p1 / *p2;
+    r2 = func_80013A5C(1.0f - a);
+    r = r2;
+    if (x < r2 - r1) {
+        r = r1 + x;
+    }
+    x = x - (r - r1);
+    if (x < 1e-6f) {
+        x = 0.0f;
+    }
+    c = (r - func_800137D4(r)) - (r1 - func_8001395C(r1));
+    if (c < 1e-6f) {
+        c = 0.0f;
+    }
+    b = 1.0f - ml_cos2f();
+    if (a - 1e-6f < b) {
+        r = *p2;
+    }
+    *arg3 = t0 * x;
+    *arg0 = *p2 * r;
+    return (t0 * *p2) * c;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808057C8_bsfirstp.s")
@@ -2690,7 +2734,7 @@ f32 func_808057C8_bsfirstp(f32* arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
         a = cur * s;
         if (a < arg1 * s) {
             tmp = s;
-            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, arg2, &arg3, arg4);
+            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, *(f32*)&arg2, &arg3, arg4);
             p[0] = tmp * a;
         }
     }
