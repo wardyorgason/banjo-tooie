@@ -577,7 +577,75 @@ void func_80801378_chfantasyeyeball(Actor* arg0)
     }
 }
 
+extern void* func_8010262C(void*, u32);
+extern f32 time_getDelta(void);
+extern f32 ml_normalizeAngle_f(f32);
+extern f32 func_800F1FF0(f32, f32, f32, f32, f32);
+extern void func_800E0ACC(void*);
+extern void func_800E0AF0(void*, f32);
+extern void func_800E0AFC(void*, u8, f32, f32, f32, f32);
+extern void func_800E0B8C(void*, u8, f32, f32, f32, f32);
+extern f32 func_80013970(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808013F8_chfantasyeyeball.s")
+#else
+// NONMATCHING: frame 0x78 vs 0x70 (stack slot offsets of locals only) and .rodata vs R_ label for 2520.0f
+
+void func_808013F8_chfantasyeyeball(Actor* arg0)
+{
+    void* sp6C;
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp4C[2];
+    f32 delta;
+    f32 c;
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 a;
+    f32 b;
+
+    sp6C = func_8010262C(arg0->unk0, 3);
+    if (sp6C == NULL) {
+        return;
+    }
+    delta = time_getDelta();
+    if (((s32)((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)) >= 7) {
+        return;
+    }
+    character_getCoords(character_getActiveIndex(), sp54);
+    func_80801740_chfantasyeyeball(arg0, sp60);
+    func_800F18FC(sp60, sp54, sp4C);
+    if (sp4C[0] < 310.0f) {
+        if (180.0f < sp4C[0]) {
+            sp4C[0] = 320.0f;
+        }
+    }
+    if ((((s32)((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)) == 1) || (((s32)((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)) == 4)) {
+        sp4C[0] = ml_normalizeAngle_f(80.0f - sp4C[0]);
+    } else {
+        sp4C[0] = ml_normalizeAngle_f(45.0f - sp4C[0]);
+    }
+    sp4C[1] = ml_normalizeAngle_f(sp4C[1] - *(f32*)((u8*)arg0 + 0x48));
+    a = delta + delta;
+    b = 90.0f * delta;
+    *(f32*)((u8*)arg0 + 0x54) = func_800F1FF0(*(f32*)((u8*)arg0 + 0x54), sp4C[1], 0.75f, a, b);
+    *(f32*)((u8*)arg0 + 0x50) = func_800F1FF0(*(f32*)((u8*)arg0 + 0x50), sp4C[0], 0.75f, a, b);
+    func_800E0ACC(sp6C);
+    func_800E0AF0(sp6C, 1.0f);
+    func_800E0AFC(sp6C, 0x2C, -1.0f, *(f32*)((u8*)arg0 + 0x50), 0.0f, 0.0f);
+    func_800E0AFC(sp6C, 1, -1.0f, 0.0f, *(f32*)((u8*)arg0 + 0x54), 0.0f);
+    if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x30))) {
+        return;
+    }
+    c = ml_map_f(*(f32*)((u8*)arg0 + 0x30), 2.0f, 0.0f, 1.0f, 0.0f);
+    x = func_80013970(1800.0f * c);
+    y = func_80013970(2520.0f * c);
+    z = func_80013970(1080.0f * c);
+    func_800E0B8C(sp6C, 1, -1.0f, x * 0.25f * c + 1.0f, y * 0.25f * c + 1.0f, z * 0.25f * c + 1.0f);
+}
+#endif
 
 f32 func_808016B4_chfantasyeyeball(Actor* arg0)
 {
@@ -620,7 +688,55 @@ ActorData* chfantasyeyeball_entrypoint_0()
 {
     return &D_80801F28_chfantasyeyeball;
 }
+extern s32 timer_reachedValueInc(f32*, f32);
+extern void ml_vec3f_translate_scale(f32*, f32*, f32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void func_800EFDE8(f32*, f32*, f32*);
+extern s32 func_800BF340(f32*, f32*, f32*, u32, f32);
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, s32*);
+extern s32 rand_iBounded(s32, s32);
+extern s32 D_80801FB0_chfantasyeyeball[];
+extern s32 D_80801F70_chfantasyeyeball[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_8080182C_chfantasyeyeball.s")
+#else
+// NONMATCHING: FP temp register numbers only ($f10/$f16/$f18 allocation); same instructions
+void func_8080182C_chfantasyeyeball(Actor* arg0)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    s32 sp3C;
+
+    if (timer_reachedValueInc((f32*)((u8*)arg0 + 0x24), 5.0f)) {
+        func_80801BC4_chfantasyeyeball(arg0, NULL);
+        return;
+    }
+    ml_vec3f_copy(sp4C, (f32*)((u8*)arg0 + 4));
+    if (*(f32*)((u8*)arg0 + 0x24) <= *(f32*)((u8*)arg0 + 0x58)) {
+        ml_vec3f_translate_scale((f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 0x28), time_getDelta());
+        ml_vec3f_assign_value((f32*)((u8*)arg0 + 4), *(f32*)((u8*)arg0 + 0x18),
+                              func_80013970(ml_map_f(*(f32*)((u8*)arg0 + 0x24), 0.0f, *(f32*)((u8*)arg0 + 0x58), 0.0f, 180.0f)) * *(f32*)((u8*)arg0 + 0x34) + *(f32*)((u8*)arg0 + 0x1C),
+                              *(f32*)((u8*)arg0 + 0x20));
+    } else {
+        *(f32*)((u8*)arg0 + 0x2C) += -2000.0f * time_getDelta();
+        ml_vec3f_translate_scale((f32*)((u8*)arg0 + 4), (f32*)((u8*)arg0 + 0x28), time_getDelta());
+    }
+    if (func_800BF340(sp4C, (f32*)((u8*)arg0 + 4), sp40, 0x20020, *(f32*)((u8*)arg0 + 0x38) * 33.0f)) {
+        ml_getdiff_vec3f((f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 4), sp4C);
+        func_800EFDE8((f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 0x18), sp40);
+        ml_getdiff_vec3f((f32*)((u8*)arg0 + 0x18), (f32*)((u8*)arg0 + 4), (f32*)((u8*)arg0 + 0x18));
+        func_80801BC4_chfantasyeyeball(arg0, (f32*)((u8*)arg0 + 0x18));
+        return;
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, (f32*)((u8*)arg0 + 4), 1, D_80801FB0_chfantasyeyeball);
+    sp3C = func_800B53A4(1);
+    func_800BA3FC(sp3C, rand_iBounded(0, 9) + 0x9DF);
+    func_800BABB8(sp3C, (f32*)((u8*)arg0 + 4), NULL, 1.0f, D_80801F70_chfantasyeyeball);
+    *(f32*)((u8*)arg0 + 0x44) += *(f32*)((u8*)arg0 + 0x50) * time_getDelta();
+    *(f32*)((u8*)arg0 + 0x48) += *(f32*)((u8*)arg0 + 0x54) * time_getDelta();
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_80801A50_chfantasyeyeball.s")
