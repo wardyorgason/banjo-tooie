@@ -1,4 +1,12 @@
+#define func_8001B710 func_8001B710_header_proto
+#define func_8001B7B8 func_8001B7B8_header_proto
 #include "core2/1ED8C80.h"
+#undef func_8001B710
+#undef func_8001B7B8
+
+/* The header declares these void; the original uses their results (realloc, size). */
+void *func_8001B710(s16, s32);
+s32 func_8001B7B8(s16);
 
 extern s32 D_80135A50;
 
@@ -444,7 +452,54 @@ void func_800FFE08(void)
 	func_80107C10();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED8C80/func_800FFECC.s")
+#else
+// NONMATCHING: spill slots 4/8 bytes higher than the original (sp+28/32/44 vs 24/28/36); same instructions otherwise
+u32* func_800FFECC(Actor* arg0, u32 arg1, u32 arg2)
+{
+    u32* ret;
+    s32 size;
+    s32 oldSize;
+    s32 i;
+
+    if (arg2 != 0)
+    {
+        size = (arg2 + 3) & 0x7FFFFFFC;
+        if (arg0->unk82[arg1] != 0)
+        {
+            oldSize = func_8001B7B8(arg0->unk82[arg1]);
+            ret = (u32*)func_8001B710(arg0->unk82[arg1], size);
+            if (oldSize < size)
+            {
+                for (i = (size >> 2) - 1; i >= (oldSize >> 2); i--)
+                {
+                    ret[i] = 0;
+                }
+            }
+        }
+        else
+        {
+            arg0->unk82[arg1] = func_8001B668(4, size);
+            ret = (u32*)func_8001B798(arg0->unk82[arg1]);
+            for (i = (size >> 2) - 1; i >= 0; i--)
+            {
+                ret[i] = 0;
+            }
+        }
+    }
+    else if (arg0->unk82[arg1] != 0)
+    {
+        func_8001B754(arg0->unk82[arg1]);
+        arg0->unk82[arg1] = 0;
+    }
+    if (arg0->unk82[arg1] != 0)
+    {
+        return (u32*)func_8001B798(arg0->unk82[arg1]);
+    }
+    return NULL;
+}
+#endif
 
 u32* func_80100074(Actor* a0, u32 a1, u32 a2)
 {
