@@ -27,7 +27,30 @@ Actor* func_80106790(Unk80132ED0*);
 void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
 void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 void func_808004D8_chlagoonufoint(Unk80132ED0*, s32);
+void flag_setValue(s32, s32);
+void flag_setValueFalse(s32);
+void flag_setValueTrue(s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void _susubgame_entrypoint_5(Actor*, void*, s32, s32, s32);
+s32 _susubgame_entrypoint_3(Actor*, void*, s32, s32);
+f32 time_getDelta(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800C4B70(s32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void func_800C3FC0(s32, f32, s32);
+s32 func_800CEAD0(s32);
+s32 func_800BEA88(s32);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern s32 D_80801990_chlagoonufoint;
+extern void _chlagoonufoint_entrypoint_5();
 
+void func_800F3214(f32*, f32*, f32*, f32);
+void func_800C8D4C(s32, f32*);
+void func_800C8E84(s32, u32*);
+extern f32 D_80801BB0_chlagoonufoint;
+extern f32 D_80801BBC_chlagoonufoint;
+extern void _chlagoonufoint_entrypoint_6();
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
 extern s16 D_80801B10_chlagoonufoint;
@@ -38,7 +61,43 @@ ActorData* chlagoonufoint_entrypoint_0()
 {
     return &D_80801948_chlagoonufoint;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080000C_chlagoonufoint.s")
+#else
+// NONMATCHING: register choice in the tail (t2/t5 vs t1/t3) and the -0.3333f constant comes from .rodata instead of the R_808018E0 slot
+void func_8080000C_chlagoonufoint(Actor* arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 1:
+        flag_setValueFalse(0);
+        break;
+    case 2:
+        func_800CE8D8(0, 20.0f, 0x14);
+        func_800CE88C(0, 1);
+        break;
+    case 4:
+        func_800CE88C(0, 0);
+        func_800FC63C(0x10, 0x6D60);
+        _susubgame_entrypoint_6(arg0, actor_getAdditionalMem(arg0, 0), 8, 0x30, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xFF5, 8, arg0->position, 0x62);
+        flag_setValueTrue(0x9F0);
+        break;
+    case 3:
+        arg0->unk79_4 = 0;
+        func_800FC63C(0x17, 0x6D60);
+        flag_setValueTrue(0);
+        *(f32*)((u8*)arg0 + 0x28) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x2C) = -0.3333333433f;
+        if (flag_getValue(0x9EF) == 0) {
+            _susubgame_entrypoint_6(arg0, actor_getAdditionalMem(arg0, 0), 4, 0x30, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xFF4, 8, arg0->position, 0x62);
+        }
+        *(f32*)((u8*)arg0 + 0x58) = 3.0f;
+        break;
+    }
+    *(u8*)((u8*)arg0 + 0x72) = (arg1 << 2) | (*(u8*)((u8*)arg0 + 0x72) & 0xFF03);
+}
+#endif
 
 void func_808001A0_chlagoonufoint(Actor* arg0)
 {
@@ -62,7 +121,49 @@ void func_80800240_chlagoonufoint(Actor* arg0)
     _susubgame_entrypoint_11(0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800294_chlagoonufoint.s")
+#else
+// NONMATCHING: register choice/scheduling throughout, and the 20000.0f/0.4f/0.95f constants load from .rodata instead of the R_808018E4 slot
+void func_80800294_chlagoonufoint(Actor* arg0)
+{
+    f32 delta;
+    f32 f2;
+
+    delta = time_getDelta();
+    f2 = ((f32*)arg0->actorData)[5];
+    if ((f2 != 0.0f) && ((((f32*)arg0->actorData)[3] += f2 * delta, (f2 > 0.0f) && (((f32*)arg0->actorData)[4] < ((f32*)arg0->actorData)[3])) || ((f2 < 0.0f) && (((f32*)arg0->actorData)[3] < ((f32*)arg0->actorData)[4])))) {
+        ((f32*)arg0->actorData)[3] = ((f32*)arg0->actorData)[4];
+        ((f32*)arg0->actorData)[5] = 0.0f;
+    }
+    if (((f32*)arg0->actorData)[3] != 0.0f) {
+        func_800C4B70((s32)ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 20000.0f, 20000.0f));
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32*)&D_80801990_chlagoonufoint);
+        if (((f32*)arg0->actorData)[6] <= 0.0f) {
+            func_800C3FC0(0x67A, ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 0.4f, 1.0f), 0x4650);
+            ((f32*)arg0->actorData)[6] = ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 0.95f, 0.25f);
+        } else {
+            ((f32*)arg0->actorData)[6] -= delta;
+        }
+    }
+    switch (((u32)(*(u16*)((u8*)arg0 + 0x72))) >> 10) {
+    case 2:
+        if (((u32)(*(u8*)((u8*)arg0 + 0x79)) >> 4) == 4) {
+            func_8080000C_chlagoonufoint(arg0, 4);
+        } else if (func_800CEAD0(0) != 0) {
+            func_8080000C_chlagoonufoint(arg0, 3);
+        }
+        break;
+    case 3:
+        arg0->unk58 -= time_getDelta();
+        if (arg0->unk58 < 0.0f) {
+            func_8080000C_chlagoonufoint(arg0, 1);
+        }
+        break;
+    }
+    _glid_entrypoint_0(func_800BEA88(0), 0x11, _chlagoonufoint_entrypoint_5, arg0->unk0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808004D8_chlagoonufoint.s")
@@ -91,7 +192,44 @@ void func_808004D8_chlagoonufoint(Unk80132ED0* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808005D0_chlagoonufoint.s")
+#else
+// NONMATCHING: all args spilled to home slots and reloaded in the original; ours keeps them in registers (frame 0x28 vs 0x20), plus bnel vs bne
+s32 func_808005D0_chlagoonufoint(arg0, arg1, arg2)
+Actor* arg0;
+s32 arg1;
+s16 arg2;
+{
+    switch (arg1) {
+    case 0xB:
+        if (arg2 != 0) {
+            if (arg2 == 4) {
+                flag_setValue(0x9EF, 1);
+            }
+            _susubgame_entrypoint_5(arg0, actor_getAdditionalMem(arg0, 0), 5, 1, 0);
+            return 4;
+        }
+        return 3;
+    case 0x2E:
+        switch (arg2) {
+        case 0xFF3:
+            flag_setValue(0x9EE, 1);
+            func_8080000C_chlagoonufoint(arg0, 2);
+            _susubgame_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+            break;
+        case 0xFF4:
+        case 0xFF5:
+            _susubgame_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+            break;
+        }
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, actor_getAdditionalMem(arg0, 0), arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 0x10);
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808019C0_chlagoonufoint;
 ActorData* chlagoonufoint_entrypoint_1()
@@ -224,7 +362,73 @@ void func_80800F48_chlagoonufoint(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800FD4_chlagoonufoint.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x60 (stack slots shifted 8), clamp loop is bnel with a computed end ptr instead of a counter compare, register choices
+void func_80800FD4_chlagoonufoint(Actor* arg0)
+{
+    f32 delta;
+    f32 t;
+    f32 v[5];
+    void* mem;
+    u8* p;
+    s32 base;
+    s32 m;
+
+    delta = time_getDelta();
+    t = *(f32*)((u8*)arg0 + 0x24) * delta;
+    *(f32*)((u8*)arg0 + 0x18) += 640.0f * t;
+    *(f32*)((u8*)arg0 + 0x1C) += 3200.0f * t;
+    *(f32*)((u8*)arg0 + 0x20) += 2560.0f * t;
+    p = (u8*)arg0;
+    do {
+        f32 f = *(f32*)(p + 0x18);
+        if (16384.0f < f) {
+            *(f32*)(p + 0x18) = f - 16384.0f;
+        }
+        p += 4;
+    } while (p != (u8*)arg0 + 0xC);
+    mem = actor_getAdditionalMem(arg0, 0);
+    v[3] = *(f32*)((u8*)arg0 + 0x24) * 350.0f + 150.0f;
+    v[4] = *(f32*)((u8*)arg0 + 0x24) * 350.0f + 250.0f;
+    func_800F3214(v, &D_80801BB0_chlagoonufoint, &D_80801BBC_chlagoonufoint, *(f32*)((u8*)arg0 + 0x24));
+    func_800C8D4C(*(s32*)mem, v + 3);
+    func_800C8E84(*(s32*)mem, (u32*)v);
+    switch (((u32)(*(u16*)((u8*)arg0 + 0x72))) >> 10) {
+    case 2:
+        base = arg0->unk6C_0 - 1;
+        arg0->unk6C_0 = base;
+        if (base == 0) {
+            func_80800E80_chlagoonufoint(arg0, 1);
+        }
+        break;
+    case 3:
+        *(f32*)((u8*)arg0 + 0x24) += delta * *(f32*)((u8*)arg0 + 0x2C);
+        if (1.0f < *(f32*)((u8*)arg0 + 0x24)) {
+            func_80800E80_chlagoonufoint(arg0, 4);
+        }
+        break;
+    case 4:
+        if (flag_getValue(0) != 0) {
+            func_80800E80_chlagoonufoint(arg0, 5);
+        }
+        break;
+    case 5:
+        *(f32*)((u8*)arg0 + 0x24) += delta * *(f32*)((u8*)arg0 + 0x2C);
+        if (*(f32*)((u8*)arg0 + 0x24) < 0.0f) {
+            func_80800E80_chlagoonufoint(arg0, 1);
+        }
+        break;
+    }
+    m = func_800BEA88(0);
+    base = ((((u32)(*(u16*)((u8*)arg0 + 0x76))) >> 7) << 2) - 4;
+    _glid_entrypoint_0(m, base + 1, _chlagoonufoint_entrypoint_5, arg0->unk0);
+    _glid_entrypoint_0(m, base + 2, _chlagoonufoint_entrypoint_6, arg0->unk0);
+    _glid_entrypoint_0(m, base + 3, _chlagoonufoint_entrypoint_6, arg0->unk0);
+    _glid_entrypoint_0(m, base + 4, _chlagoonufoint_entrypoint_6, arg0->unk0);
+}
+#endif
 
 extern s16 D_80801940_chlagoonufoint[];
 void func_808012A4_chlagoonufoint(Actor* arg0)
@@ -255,6 +459,51 @@ s32 func_8080135C_chlagoonufoint(Actor* arg0, s32 arg1, f32 arg2)
     }
     return 1;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_5.s")
+#else
+// NONMATCHING: 0.8f/0.2f load from .rodata+68/+72 instead of the R_80801924/R_80801928 slots, plus tail scheduling
+void chlagoonufoint_entrypoint_5(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a;
+    f32 scale;
+    u8* end;
 
+    a = func_80106790(arg4);
+    scale = *(f32*)((u8*)a + 0x24) * 0.8f + 0.2f;
+    end = arg1 + (arg3 << 4);
+    while (arg1 < end) {
+        *(u8*)(arg2 + 0xC) = (u8)((f32)*(u8*)(arg1 + 0xC) * scale);
+        *(u8*)(arg2 + 0xD) = (u8)((f32)*(u8*)(arg1 + 0xD) * scale);
+        *(u8*)(arg2 + 0xE) = (u8)((f32)*(u8*)(arg1 + 0xE) * scale);
+        arg1 += 16;
+        arg2 += 16;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_6.s")
+#else
+// NONMATCHING: register allocation (end ptr in v1 vs a0), tail scheduling, and 0.8f/0.2f load from .rodata instead of R_8080192C/R_80801930
+void chlagoonufoint_entrypoint_6(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a;
+    f32 scale;
+    s16 offset;
+    u8* end;
+
+    a = func_80106790(arg4);
+    scale = *(f32*)((u8*)a + 0x24) * 0.8f + 0.2f;
+    end = arg1 + (arg3 << 4);
+    offset = (s16)(s32)*(f32*)((u8*)a + 0x14 + ((arg0 - 1) % 4) * 4);
+    while (arg1 < end) {
+        *(u8*)(arg2 + 0xC) = (u8)((f32)*(u8*)(arg1 + 0xC) * scale);
+        *(u8*)(arg2 + 0xD) = (u8)((f32)*(u8*)(arg1 + 0xD) * scale);
+        *(u8*)(arg2 + 0xE) = (u8)((f32)*(u8*)(arg1 + 0xE) * scale);
+        *(s16*)(arg2 + 0xA) = *(s16*)(arg1 + 0xA) + offset;
+        arg1 += 16;
+        arg2 += 16;
+    }
+}
+#endif
