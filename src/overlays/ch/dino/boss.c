@@ -733,7 +733,30 @@ void func_80802540_chdinoboss(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808025E8_chdinoboss.s")
+#else
+// NONMATCHING: branch-likely vs plain branch; original has an extra unreachable store of ret=0
+void func_808025E8_chdinoboss(Actor* arg0) {
+    MapId map = map_getCurrent();
+    s32 ret = 1;
+
+    *(s32*)((u8*)arg0 + 0x28) = -1;
+    if (_glcutDll_entrypoint_19(0x33) != 0) {
+        ret = 0;
+    } else if (flag_getValue(0xE5) != 0) {
+        if (map == 0x112) {
+            if (_subaddiefind_entrypoint_2(0x234, 0) == NULL) {
+                func_80108B04(arg0, 0);
+                ret = 0;
+            }
+        }
+    }
+    if (ret) {
+        actor_mark_delete(arg0);
+    }
+}
+#endif
 
 void func_80802684_chdinoboss(Actor* arg0) {
     if (timer_reachedZero(&arg0->unk58) && *(s32*)((u8*)arg0 + 0x28) == 0x1D) {
