@@ -135,9 +135,74 @@ void func_80109704(f32* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
     func_80109748((f32*)((u8*)arg0 + 4), arg1, arg2, arg3, arg4, arg5, arg6, arg7);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109748.s")
+extern s32 D_80124688[];
+extern void func_800B4470(f32 *, f32 *, s32 *, s32, f32, f32, s32, s32, s32);
+extern f32 rand_fBounded(f32, f32);
+extern s32 rand_iBounded(s32, s32);
 
+void func_80109748(f32* arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7)
+{
+    f32 vec2[3];
+    f32 vec[3];
+    s32 i;
+
+    vec[0] = arg0[0];
+    vec[2] = arg0[2];
+    for (i = 0; i < arg1; i++)
+    {
+        vec[1] = arg0[1] + rand_fBounded((f32)arg2, (f32)arg3);
+        vec2[1] = rand_fBounded(4.0f, 10.0f);
+        vec2[0] = rand_fBounded(-8.0f, 8.0f);
+        vec2[2] = rand_fBounded(-8.0f, 8.0f);
+        func_800B4470(vec, vec2, D_80124688, 1, arg4, 50.0f, arg5, rand_iBounded(arg6, arg7), 0);
+    }
+}
+
+typedef struct {
+    u8 pad0[0xC];
+    void *unkC;
+} Unk801098D0;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801098D0.s")
+#else
+// NONMATCHING: frame 8 bytes too big, register numbers, add.s operand order
+s32 func_801098D0(f32 *arg0, s32 arg1, Unk801098D0 *arg2)
+{
+    f32 vec[3];
+    f32 out[3];
+    f32 dist;
+    Unk801098D0 *r;
+    s32 res;
+    s32 ret;
+    u8 *p;
+
+    p = (u8 *)arg2;
+    if (arg2->unkC != 0)
+    {
+        r = ((Unk801098D0 * (*)())arg2->unkC)(arg0);
+        if (r->unkC != 0)
+        {
+            res = ((s32 (*)())r->unkC)(arg2, arg0, arg1, out, (*(u32 *)(p + 0x18) << 27) >> 28);
+            ret = 0;
+            if (res != 0)
+            {
+                p[0x19] = (p[0x19] & 0xFFE1) | ((res << 1) & 0x1E);
+                ret = 1;
+            }
+            return ret;
+        }
+    }
+    dist = func_800EC75C(arg2, vec) + *(f32 *)&arg1;
+    ml_vec3f_subtract(vec, arg0);
+    ret = 0;
+    if (ml_vec3f_magnitude_sq(vec) < dist * dist)
+    {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801099D0.s")
 
@@ -243,7 +308,41 @@ void func_80109FE8(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A01C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A2FC.s")
+#else
+// NONMATCHING: frame 8 bytes too big, registers, dead move v1, .rodata label
+void func_8010A2FC(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 vec[3];
+    f32 *p;
+    f32 best;
+    f32 d;
+    s32 i;
+
+    i = event_sendToActor(arg0, 0xA2, 0);
+    if (i > 0)
+    {
+        p = func_80101080();
+        best = 100000000.0f;
+        for (i = i - 1; i != 0; i--)
+        {
+            ml_vec3f_copy(vec, p);
+            d = ml_vec3f_distance_sq(vec, arg2);
+            if (d < best)
+            {
+                ml_vec3f_copy(arg1, vec);
+                best = d;
+            }
+            p += 3;
+        }
+    }
+    else
+    {
+        func_800EC75C(arg0->unk0, arg1);
+    }
+}
+#endif
 
 void func_8010A3E8(Actor* arg0, f32 arg1)
 {
