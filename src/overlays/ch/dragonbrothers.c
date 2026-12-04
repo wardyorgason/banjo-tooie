@@ -768,7 +768,42 @@ void func_80804318_chdragonbrothers(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804350_chdragonbrothers.s")
+#else
+// NONMATCHING: arg2 not spilled to its arg slot (read from a2), delay-slot scheduling of the case tests, original keeps a dead trailing `b end; move v0,zero; li v0,1`
+s32 func_80804350_chdragonbrothers(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    Actor* sp24;
+
+    switch (arg1) {
+        case 0x0F:
+        case 0x90:
+            sp24 = func_80106790(func_80101080());
+            _chexploder_entrypoint_9(sp24, 1, 2);
+            _chexploder_entrypoint_13((s32)sp24, 6);
+            if (arg0->unk7A_8) {
+                _chexploder_entrypoint_15((s32)sp24, 2, 1.0f);
+            } else {
+                _chexploder_entrypoint_15((s32)sp24, 4, 1.0f);
+            }
+            if (arg0->unk7A_8) {
+                func_800BBCB8(arg0->position, arg0->position, arg0->scale, 6, D_80805840_chdragonbrothers);
+            } else {
+                func_800BBCB8(arg0->position, arg0->position, arg0->scale, 6, D_80805870_chdragonbrothers);
+            }
+            return 1;
+        case 0x3E:
+            if ((*(u32*)((u8*)arg2 + 0x24) >> 22) == 0) {
+                func_800F7B9C(character_getActiveIndex(), 0x51);
+            }
+            return 1;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_808058A8_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_2()
