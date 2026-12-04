@@ -184,7 +184,33 @@ ActorData* chcrusher_entrypoint_1()
 {
     return &D_80800C40_chcrusher;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800734_chcrusher.s")
+void func_80800734_chcrusher(Actor* arg0)
+{
+    s32 f;
+    Vec3f sp30;
+    Vec3f sp24;
+
+    f = flag_getValue(FLAG_4FB_UNK);
+    if (arg0->unk74_7 == 0x32) {
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, f, &D_80800CA0_chcrusher);
+        sp30 = D_80800C88_chcrusher;
+        sp24 = D_80800C94_chcrusher;
+        func_8008FA94((s32)&sp30, (s32)&sp24);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (f) {
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    case 2:
+        if (!f) {
+            func_80101FDC(arg0, 1);
+        }
+        *(f32*)((u8*)arg0 + 0x4C) = *(f32*)((u8*)arg0 + 0x4C) + arg0->unk54;
+        break;
+    }
+}
 
 void func_80800838_chcrusher(Actor* arg0)
 {
