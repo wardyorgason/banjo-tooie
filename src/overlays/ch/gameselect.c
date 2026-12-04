@@ -3147,7 +3147,24 @@ typedef struct {
     f32 unk34;
 } GameSelectActorF;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807900_chgameselect.s")
+void func_80807900_chgameselect(Actor* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (arg0->unk70_10 != 2) {
+        return;
+    }
+    ((GameSelectActorF*)arg0)->unk34 += ((GameSelectActorF*)arg0)->unk24 * time_getDelta();
+    if (((GameSelectActorF*)arg0)->unk34 >= 1.0f) {
+        ((GameSelectActorF*)arg0)->unk34 = 1.0f;
+        func_80101FDC(arg0, 1);
+    }
+    func_800EFE50(sp34, &arg0->position[0], ((GameSelectActorF*)arg0)->unk18, ((GameSelectActorF*)arg0)->unk34);
+    func_800F16AC(sp28, &arg0->rotation[0], ((GameSelectActorF*)arg0)->unk28, ((GameSelectActorF*)arg0)->unk34);
+    func_800E39D8(sp34, sp28);
+    event_sendToActorsOfType(0x4AB, 0x23, 0);
+}
 
 void func_808079C8_chgameselect(s32 arg0) 
 {
