@@ -575,7 +575,36 @@ s32 func_80111198(CamState *self, f32 arg1) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801111D0.s")
+#else
+// NONMATCHING: 0.2f loads as .rodata (+0x10) where the original names D_80126540; everything else identical (frame 0x58, jal list, branch shape)
+s32 func_801111D0(CamState *self, f32 arg1) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp30;
+    f32 ang;
+    f32 sp20[3];
+
+    func_801107F0(self, sp4C);
+    func_80112550((PlayerState *)self, sp34);
+    ml_getdiff_vec3f(sp40, sp4C, sp34);
+    func_800F1EA4(sp40, &sp30);
+    ang = ml_normalizeAngle_f(sp30 + arg1);
+    if (func_80112E84(self) == 1) {
+        goto found;
+    }
+    func_800EF934(sp20, sp40, arg1 * 0.2f);
+    ml_vec3f_add(sp20, sp34);
+    if (!func_8011349C(sp4C, sp20)) {
+        return 0;
+    }
+found:
+    func_80112D90(self, ang, 45.0f, 1, 2);
+    return 1;
+}
+#endif
 
 
 f32 func_801112B0(CamState *self) {
