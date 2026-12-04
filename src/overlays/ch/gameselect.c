@@ -516,7 +516,31 @@ void func_808006A0_chgameselect(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080086C_chgameselect.s")
+#else
+// NONMATCHING: jump table label/rodata position
+void func_8080086C_chgameselect(Actor* arg0, s32 arg1)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80803D00_chgameselect(0, 3);
+        break;
+    case 3:
+    case 4:
+        func_80800478_chgameselect(arg0, 1);
+        break;
+    case 2:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    default:
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808008D0_chgameselect.s")
@@ -2143,7 +2167,29 @@ void func_80803D00_chgameselect(s32 arg0, s32 arg1)
     func_800E39D8(sp28, sp1C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803D60_chgameselect.s")
+#else
+// NONMATCHING: jump table label/rodata position
+s32 func_80803D60_chgameselect(s32 arg0)
+{
+    switch (arg0) {
+    case 0:
+    case 1:
+    case 2:
+        return func_808036F8_chgameselect();
+    case 5:
+        return _gcfrontend_entrypoint_1(3);
+    case 7:
+        return _gcfrontend_entrypoint_2();
+    case 3:
+    case 4:
+    case 6:
+    default:
+        return 1;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803DCC_chgameselect.s")
