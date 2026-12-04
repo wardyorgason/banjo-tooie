@@ -114,10 +114,19 @@ typedef struct {
 } MotorPair;
 
 extern MotorEntry D_8007B2D0[];
+extern OSPfs D_8007B2EC[];
 extern u8 D_8007B4E0[];
 extern f32 D_80041730;
 extern OSMesgQueue* D_8007AF0C;
+extern OSMesgQueue D_8007AEF0;
+extern OSMesg D_8007AF08;
+extern OSThread D_8007AF10;
+extern __OSThreadOddFpStorage D_8007B0C0;
 void func_800C9EAC(f32, u32*, s32, s32, s32, s32);
+OSMesgQueue* func_80016928(void);
+void func_8001DCB0(OSThread*, __OSThreadOddFpStorage*, s32, void (*)(void*), void*, void*, s32);
+void func_80014F64(OSMesgQueue*, OSMesg);
+void func_8001817C(void*);
 void func_80016934(s32);
 u8 func_80016800(s32);
 void func_800187B4(s32, f32, f32, f32);
@@ -196,7 +205,31 @@ void func_80018444(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800184E8.s")
+#else
+// NONMATCHING: only the D_8007B2D0 / D_8007B2EC base registers are swapped ($s1/$s2)
+void func_800184E8(void) {
+    s32 i;
+    s32 r;
+
+    func_80016934(4);
+    D_8007AF0C = func_80016928();
+    for (i = 0; i < 4; i++) {
+        r = osPfsInit(D_8007AF0C, &D_8007B2EC[i], i);
+        if (r == 0xA || r == 0xB) {
+            r = osMotorInit(D_8007AF0C, &D_8007B2EC[i], i);
+        }
+        D_8007B2D0[i].unk0 = (u32)r < 1;
+        D_8007B2D0[i].unk4 = (u32)r < 1;
+    }
+    func_80016934(0);
+    osCreateMesgQueue(&D_8007AEF0, &D_8007AF08, 1);
+    func_8001DCB0(&D_8007AF10, &D_8007B0C0, 8, func_8001817C, 0, D_8007B2D0, 0x19);
+    osStartThread(&D_8007AF10);
+    func_80014F64(&D_8007AEF0, 0);
+}
+#endif
 
 void func_8001862C(void) {
 }
