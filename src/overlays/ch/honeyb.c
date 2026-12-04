@@ -16,6 +16,16 @@ s32 func_80800B98_chhoneyb(s32);
 s32 func_80800BD8_chhoneyb(void);
 s32 func_80800C0C_chhoneyb(void);
 
+s32 _scinfobar_entrypoint_11(s32);
+f32 _scinfobar_entrypoint_18(s32);
+s32 _scinfobar_entrypoint_14(s32);
+s32 _scinfobar_entrypoint_19(s32);
+s32 _scinfobar_entrypoint_20(s32);
+void func_800E257C(s32);
+void func_800E253C(f32);
+void draw_2D_Image(GraphicsBuffers*, ImageStruct*, s32, s32*);
+void chhoneyb_entrypoint_2(GraphicsBuffers*, s32, s32, s32);
+
 ActorData* chhoneyb_entrypoint_0(void) 
 {
     return &D_80801020_chhoneyb;
