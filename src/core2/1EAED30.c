@@ -171,7 +171,16 @@ s32 func_800D5944()
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5950.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D59C0.s")
+#else
+// NONMATCHING: only register numbering differs ($t6 and $t7 swapped between the load of D_8011B900 and the a0*4 shift)
+s32 func_800D59C0(s32 arg0)
+{
+    rom_read_word(D_8011B900 + arg0 * 4, &D_8012B440);
+    return D_8012B440.unk0_4 & 1;
+}
+#endif
 
 s32 func_800D5A04(s32 arg0)
 {
