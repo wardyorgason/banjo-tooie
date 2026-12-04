@@ -193,7 +193,67 @@ void func_800ED0D4(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
 }
 #endif
 
+typedef struct {
+    u8 pad00[0x78];
+    f32 unk78;
+    f32 unk7C;
+    f32 unk80;
+    f32 unk84;
+    f32 unk88;
+    f32 unk8C;
+    f32 unk90;
+    f32 unk94;
+    f32 unk98;
+    f32 unk9C;
+} unkStruct800ED144;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 unk7;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+    u8 unkE;
+    u8 unkF;
+} unkStruct800ED144_arg2;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED144.s")
+#else
+// NONMATCHING: scheduling only (lui/add.s/addiu order, and the last sb sits before bnez not in its delay slot)
+void func_800ED144(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ED144_arg2 *arg2, s32 arg3, unkStruct800ED144 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 d[4];
+    f32 r;
+
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+    r = arg4->unk98 / arg4->unk9C;
+    d[0] = (arg4->unk88 - arg4->unk78) * r;
+    d[1] = (arg4->unk8C - arg4->unk7C) * r;
+    d[2] = (arg4->unk90 - arg4->unk80) * r;
+    d[3] = (arg4->unk94 - arg4->unk84) * r;
+
+    if (arg1 < end) {
+        do {
+            arg2->unkC = (u8)(d[0] + arg4->unk78);
+            arg2->unkD = (u8)(d[1] + arg4->unk7C);
+            arg2->unkE = (u8)(d[2] + arg4->unk80);
+            arg2->unkF = (u8)(d[3] + arg4->unk84);
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2++;
+        } while (arg1 < end);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED424.s")
 
