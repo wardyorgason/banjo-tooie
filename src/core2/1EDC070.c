@@ -77,7 +77,42 @@ void func_8010297C(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC070/func_80102A04.s")
+#else
+// NONMATCHING: clamp select uses plain bc1f instead of bc1fl (delay-slot moves), different fp registers
+f32 func_80102A04(Actor *arg0, f32 arg1, f32 arg2, s32 arg3) {
+    f32 a;
+    f32 lim;
+    f32 r;
+
+    if (arg2 == arg1) {
+        return arg1;
+    }
+    a = ml_absNormalizeAngle_f(arg2 - arg1);
+    if (arg0->unk74_4) {
+        if (a >= 50.0f || a < -50.0f) {
+            return arg2;
+        }
+    }
+    if (a > 0.0f) {
+        lim = (f32)arg3;
+        if (a < lim) {
+            r = a;
+        } else {
+            r = lim;
+        }
+    } else {
+        lim = (f32)-arg3;
+        if (lim < a) {
+            r = a;
+        } else {
+            r = lim;
+        }
+    }
+    return ml_normalizeAngle_f(r + arg1);
+}
+#endif
 
 void func_80102B2C(Actor *arg0, f32 arg1) {
     arg0->rotation[1] = func_80102A04(arg0, arg0->rotation[1], arg0->unk54, (s32)arg1);
