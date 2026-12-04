@@ -1,5 +1,32 @@
 #include "common.h"
 
+s32 func_80800C38_chmonsterinterior(Actor *, u8 *);
+f32 rand_fBounded(f32, f32);
+void func_800D2498(s32, s32, s32);
+s32 func_800CEAD0(s32);
+s32 func_800D9154(f32 *, f32);
+f32 rand_f(void);
+void func_80108B04(Actor *, u32);
+s32 _susubgame_entrypoint_9(void);
+void _susubgame_entrypoint_5(Actor *, s32, s32, s32, s32);
+s32 _subaddiedialog_entrypoint_11(void *, u32, u32, f32 *, u32);
+s32 collectable_isCollected(s32, s32);
+void func_80801114_chmonsterinterior(Actor *, s32, s32);
+s32 func_80801180_chmonsterinterior(Actor *, s32, s32);
+s32 func_80800A44_chmonsterinterior(Actor *, s32);
+void _subaddiemulti_entrypoint_1(s32, s32);
+void func_800BF544(s32, s32, s32);
+void _subaddiemulti_entrypoint_2();
+s32 _gcstatusDll_entrypoint_11(void);
+s32 func_800D3948(void);
+s32 func_800F7B9C(s32, u32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+u32 func_800FDC28(u32);
+void func_80101FDC(Actor *, u32);
+void func_800F7C0C(s32, s32, f32);
+void func_800F8300(s32, s32, f32 *);
+
 extern ActorData D_80801E80_chmonsterinterior;
 ActorData* chmonsterinterior_entrypoint_0()
 {
@@ -40,7 +67,59 @@ void func_8080003C_chmonsterinterior(Actor *arg0)
     arg0->unk6C_0 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808000BC_chmonsterinterior.s")
+#else
+// NONMATCHING: registers/stack slots/scheduling only (no callee-saved regs in original, frame 0x28)
+void func_808000BC_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    f32 r;
+
+    switch (arg0->unk70_10) {
+        case 1:
+            break;
+        case 3:
+            idx = character_getActiveIndex();
+            func_800D2498(0xF7, *(s32 *)mem, 0);
+            if (func_800CEAD0(arg0->unk6C_0)) {
+                *(s32 *)(mem + 8) = func_80800C38_chmonsterinterior(arg0, mem + 0xC);
+                func_800F8300(idx, 2, NULL);
+                func_800F7C0C(idx, 0x5F, 0.5f);
+                func_80101FDC(arg0, 4);
+            } else {
+                r = rand_fBounded(0.5f, 1.0f);
+                if (func_800D9154((f32 *)((u8 *)arg0 + 0x58), r)) {
+                    r = rand_f();
+                    if (r < 0.166666f) {
+                        func_80108B04(arg0, 0);
+                    } else if (r < 0.5f) {
+                        func_80108B04(arg0, 1);
+                    } else {
+                        func_80108B04(arg0, 2);
+                    }
+                }
+            }
+            break;
+        case 4:
+            if (_susubgame_entrypoint_9()) {
+                _susubgame_entrypoint_5(arg0, (s32)(mem + 0x10), 5, 1, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, *(s32 *)(mem + 8), *(s32 *)(mem + 0xC), NULL, 0xB3);
+                func_80101FDC(arg0, 5);
+            }
+            break;
+        case 7:
+            if (collectable_isCollected(0x2E, 1)) {
+                func_800F8300(character_getActiveIndex(), 2, NULL);
+                *(s32 *)(mem + 8) = 0xCEB;
+                *(s32 *)(mem + 0xC) = 0x46;
+                func_80101FDC(arg0, 4);
+            }
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808002D4_chmonsterinterior.s")
 
@@ -56,7 +135,30 @@ void func_8080060C_chmonsterinterior(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080068C_chmonsterinterior.s")
+#else
+// NONMATCHING: register names; float 0.01f in .rodata vs R_ label; 0x3C arg const-folded vs cvt.s.w
+void func_8080068C_chmonsterinterior(Actor *arg0)
+{
+    s32 i;
+
+    _subaddiemulti_entrypoint_2();
+    func_80101FDC(arg0, 3);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (!func_800D3948()) {
+            func_800F7B9C(i, 0x73);
+            func_800F7C0C(i, 0x5F, -1.0f);
+        } else {
+            func_800F7C0C(i, 0x5F, -1.0f);
+        }
+    }
+    func_800CE8D8(arg0->unk6C_0, 0x3C, 0x3C);
+    func_800CE88C(arg0->unk6C_0, 1);
+    arg0->unk58 = 0.01f;
+    func_800FDC28(0xC);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080078C_chmonsterinterior.s")
 
@@ -113,11 +215,30 @@ void func_8080101C_chmonsterinterior(Actor *arg0, s32 arg1)
     _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x28, arg1, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801050_chmonsterinterior.s")
+s32 func_80801050_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x2E:
+            func_80801114_chmonsterinterior(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+            break;
+        case 0x30:
+            return func_80801180_chmonsterinterior(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        case 0x3D:
+            func_80800A44_chmonsterinterior(arg0, arg2);
+            break;
+        case 0x95:
+            _subaddiemulti_entrypoint_1(0, 0);
+            func_800BF544(0, 0, 0);
+            func_800BF544(1, 0, 0);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_8080068C_chmonsterinterior(Actor *);
-void _subaddiemulti_entrypoint_2();
-void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 {
     switch (arg1) {
         case 0xCEC:
@@ -132,7 +253,7 @@ void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
     }
 }
 
-s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 {
     if (arg1 == 0x17F8) {
         return ((s32 *)actor_getAdditionalMem(arg0, 0))[1] + 1;
