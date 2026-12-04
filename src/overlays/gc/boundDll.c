@@ -523,7 +523,97 @@ void func_80800EBC_gcboundDll(void *arg0, void *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800F6C_gcboundDll.s")
+#else
+// NONMATCHING: frame 0x78 vs 0x70, stack slots/registers; original divides/multiplies by a variable 28 (div break checks) and keeps a xor-0 in the bitfield clear
+typedef struct {
+    u32 hi : 23;
+    u32 mid : 1;
+    u32 lo : 8;
+} BoundBits;
+
+typedef struct {
+    /* 0x00 */ BoundBits bits;
+    /* 0x04 */ s32 pad4[4];
+    /* 0x14 */ s32 key;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+} BoundGroup28;
+
+typedef struct {
+    /* 0x00 */ f32 pad0[3];
+    /* 0x0C */ s16 r;
+    /* 0x0E */ s16 pad0E;
+    /* 0x10 */ s32 pad10;
+    /* 0x14 */ s32 pad14;
+} BoundShape18;
+
+#define CNT (*(s32 *)arg1)
+#define CARR (*(BoundGroup28 **)arg2)
+
+void func_80800F6C_gcboundDll(void *arg0, void *arg1, void *arg2)
+{
+    BoundGroup28 *a;
+    BoundGroup28 *b;
+    BoundShape18 *x;
+    BoundShape18 *y;
+    BoundShape18 *xend;
+    BoundShape18 *yend;
+    BoundShape18 *c;
+    s32 flag;
+    void **list;
+    void *dst;
+
+    if (arg2 == NULL || arg1 == NULL) {
+        return;
+    }
+    for (a = CARR; a < CARR + CNT; a++) {
+        for (b = a + 1; b < CARR + CNT; b++) {
+            if (b->key == a->key && a->unk1A != 0 && b->unk1A != 0) {
+                flag = 1;
+                xend = func_80800654_gcboundDll(arg0, a);
+                for (x = func_80800630_gcboundDll(arg0, a); x < xend && flag; x++) {
+                    yend = func_80800654_gcboundDll(arg0, b);
+                    for (y = func_80800630_gcboundDll(arg0, b); y < yend && flag; y++) {
+                        if (func_800F0064((f32 *)x, (f32)(x->r + y->r), (f32 *)y) != 0) {
+                            list = (void **)((u8 *)arg0 + 0xE0);
+                            flag = 0;
+                            for (c = func_80800630_gcboundDll(arg0, b); c < yend; c++) {
+                                dst = func_800B3CDC(list, (s16 *)((u8 *)a + 0x18));
+                                rare_memcpy(dst, c, 0x18);
+                            }
+                            func_800B422C(list, (s16 *)((u8 *)b + 0x18));
+                            b->bits.lo = 0;
+                            b->bits.hi = 0;
+                            b = a;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for (a = CARR; a < CARR + CNT; a++) {
+        if (a->unk1A == 0) {
+            flag = 1;
+            for (b = a + 1; b < CARR + CNT && flag; b++) {
+                if (b->unk1A != 0) {
+                    flag = 0;
+                    rare_memcpy(a, b, 0x1C);
+                    func_800B4290((s16 *)((u8 *)b + 0x18));
+                }
+            }
+        }
+    }
+    for (a = CARR; a < CARR + CNT && a->unk1A != 0; a++) {
+    }
+    CNT = a - CARR;
+    CARR = heap_realloc(CARR, CNT * 0x1C);
+}
+
+#undef CNT
+#undef CARR
+#endif
 
 s32 func_8080132C_gcboundDll(s32 arg0)
 {
