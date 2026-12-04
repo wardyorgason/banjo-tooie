@@ -7,6 +7,7 @@
 #include "core2/1EA4CD0.h"
 #include "core2/1EB3750.h"
 #include "core2/1EB5E70.h"
+#include "core2/1EBA250.h"
 #include "core2/1ECA640.h"
 #include "core2/1ED4E30.h"
 #include "core2/1ED8C80.h"
@@ -19,6 +20,9 @@
 extern ActorData D_80800E00_chfloaty;
 extern s32 D_80800EA8_chfloaty[];
 
+void func_80102BAC(Actor*, f32, f32, f32);
+void _subaddietaxi_entrypoint_5(Actor*, s32);
+void func_8010C964(Actor*);
 extern f32 D_80800E84_chfloaty[][3];
 f32 func_800C6920(f32*, f32, f32, s32);
 void func_800CB698(s32, s32);
@@ -62,7 +66,129 @@ void func_8080007C_chfloaty(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/floaty/func_80800118_chfloaty.s")
+#else
+// NONMATCHING: stack slots 4 bytes off, 0.5f constant loaded via fpr instead of immediate, scheduling, jump table label
+void func_80800118_chfloaty(Actor* arg0)
+{
+    f32 sp48;
+    f32 sp44;
+    f32 sp40;
+    s32 sp3C;
+    f32 sp38;
+    f32* pos;
+
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        sp3C = _plsu_entrypoint_3(arg0->unk0);
+        if (sp3C != -1)
+        {
+            func_800F7BC8(sp3C, 0x53, arg0->unk0);
+        }
+        return;
+    case 2:
+        if (func_80101E14(arg0, 0.47f) != 0)
+        {
+            func_80108B04(arg0, 0);
+            func_800C4140(0x7FFB5D61, arg0->position, 0x4B000FA);
+        }
+        if (func_80101DDC(arg0) != 0)
+        {
+            func_800FFA88(arg0->unk0);
+        }
+        return;
+    case 3:
+        if (timer_reachedZero_dupe(&arg0->unk50) != 0)
+        {
+            if (flag_getValue(0x340) == 0)
+            {
+                flag_setValueTrue(0x340);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1431, 0xE, arg0->position, 0x6F);
+            }
+            func_808006AC_chfloaty(arg0, 4);
+        }
+        else
+        {
+            sp48 = ml_map_f(arg0->unk50, 1.5f, 0.0f, 0.01f, 1.0f);
+            sp44 = ml_map_f(arg0->unk50, 1.5f, 0.75f, 0.0f, 1.0f);
+            sp40 = ml_map_f(arg0->unk50, 0.75f, 0.0f, 0.0f, 1.0f);
+            sp48 = mlAbsF(func_80013970(sp48 * 720.0f) * 0.25f) + sp48;
+            sp38 = func_80013970(sp44 * 180.0f);
+            sp44 = mlAbsF(sp38 + sp38) + sp44;
+            sp38 = func_80013970(sp40 * 180.0f);
+            sp40 = mlAbsF(sp38 + sp38) + sp40;
+            sp3C = func_8010262C(arg0->unk0, 8);
+            if (sp3C != 0)
+            {
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x2A, -1.0f, sp44, sp44, sp44);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x2D, -1.0f, sp40, sp40, sp40);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x30, -1.0f, sp44, sp44, sp44);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x33, -1.0f, sp40, sp40, sp40);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x39, -1.0f, sp44, sp44, sp44);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x3C, -1.0f, sp40, sp40, sp40);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x3F, -1.0f, sp44, sp44, sp44);
+                func_800E0B8C((Unkfunc_800E0960_1*)sp3C, 0x36, -1.0f, sp40, sp40, sp40);
+            }
+            arg0->scale = sp48;
+        }
+        func_80800BD8_chfloaty(arg0, 1);
+        func_8010C964(arg0);
+        return;
+    case 4:
+        pos = arg0->position;
+        if (character_includedInTransformMask(character_getActiveIndex(), 0xA) != 0)
+        {
+            if (flag_getValue(0x6DD) == 0)
+            {
+                if (_subaddiedialog_entrypoint_4(pos, 500, 0) != 0)
+                {
+                    flag_setValueTrue(0x6DD);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1432, 0xE, pos, 0x6F);
+                }
+            }
+        }
+        else
+        {
+            if (flag_getValue(0x6DE) == 0)
+            {
+                if (_subaddiedialog_entrypoint_4(pos, 500, 0) != 0)
+                {
+                    flag_setValueTrue(0x6DE);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1433, 0xE, pos, 0x6F);
+                }
+            }
+        }
+        arg0->unk54 = func_8010CD28(arg0);
+        func_80102BAC(arg0, 0.1f, 0.5f, 8.0f);
+        func_8010C964(arg0);
+        func_80800BD8_chfloaty(arg0, 1);
+        return;
+    case 6:
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[3]) != 0)
+        {
+            _subaddieDll_entrypoint_4(arg0, 0);
+            _subaddietaxi_entrypoint_5(arg0, arg0->unk74_7 - 0x25);
+            func_808006AC_chfloaty(arg0, 4);
+        }
+        else if (7.0f <= *(f32*)&arg0->actorData[3])
+        {
+            sp38 = func_800F12D4(*(f32*)&arg0->actorData[3], 8.0f, 7.0f, 0.0f, 1.0f);
+            arg0->scale = sp38 * 0.5f + 0.5f;
+            func_800EFE50(arg0->position, (f32*)&arg0->actorData[4], (f32*)arg0->actorData, sp38);
+            arg0->position[1] += func_80013970(sp38 * 180.0f) * 100.0f;
+        }
+        if (*(f32*)&arg0->actorData[3] < 1.0f)
+        {
+            *((u8*)arg0 + 0x9B) = (s32)func_800F12D4(*(f32*)&arg0->actorData[3], 1.0f, 0.0f, 255.0f, 0.0f);
+        }
+        func_8010C964(arg0);
+        func_80800BD8_chfloaty(arg0, 1);
+        return;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/floaty/func_808006AC_chfloaty.s")
