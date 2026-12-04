@@ -298,7 +298,7 @@ typedef struct {
     s32 v[6];
 } CollBallThresh;
 extern CollBallThresh D_80804D90_chcollballcontrol;
-void func_80801350_chcollballcontrol(Actor *arg0);
+void func_80801350_chcollballcontrol(Actor *arg0, s32 *arg1);
 void func_80801650_chcollballcontrol(Actor *arg0);
 
 #ifndef NONMATCHING
@@ -314,7 +314,7 @@ void func_808011E8_chcollballcontrol(Actor *arg0)
     mem = actor_getAdditionalMem(arg0, 0);
     th = D_80804D90_chcollballcontrol;
     sel = -1;
-    func_80801350_chcollballcontrol(arg0);
+    func_80801350_chcollballcontrol(arg0, th.v);
     if (th.v[1] < func_80800114_chcollballcontrol(mem[0x39], 1)) {
         sel = 1;
     } else if (th.v[2] < func_80800114_chcollballcontrol(mem[0x39], 2)) {
@@ -334,7 +334,66 @@ void func_808011E8_chcollballcontrol(Actor *arg0)
 }
 #endif
 
+typedef struct {
+    Unk80132ED0 *unk0;
+    s32 unk4;
+    u32 unk8;
+} CollBallEnt;
+extern s32 *func_800BE444(f32 *);
+extern CollBallEnt *func_800E9E88(s32);
+extern CollBallEnt *func_800E9EB4(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801350_chcollballcontrol.s")
+#else
+// NONMATCHING: temp register numbers and the array-clear store scheduling (original keeps a v1=2 base); same operations
+void func_80801350_chcollballcontrol(Actor *arg0, s32 *arg1)
+{
+    s32 *list;
+    CollBallEnt *e;
+    CollBallEnt *end;
+    Actor *a;
+
+    arg1[1] = 0;
+    arg1[0] = 0;
+    arg1[3] = 0;
+    arg1[4] = 0;
+    arg1[5] = 0;
+    arg1[2] = 0;
+    list = func_800BE444(arg0->position);
+    while (*list != 0) {
+        e = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; e < end; e++) {
+            if (e->unk8 & 1) {
+                switch (e->unk0->unk24_22) {
+                case 0x44:
+                    a = func_80106790(e->unk0);
+                    if (a->unk64_19) {
+                        arg1[5]++;
+                    } else {
+                        arg1[1]++;
+                    }
+                    break;
+                case 0x43:
+                    a = func_80106790(e->unk0);
+                    if (a->unk64_19) {
+                        arg1[4]++;
+                    } else {
+                        arg1[2]++;
+                    }
+                    break;
+                case 0x42:
+                    arg1[3]++;
+                    break;
+                }
+            }
+        }
+        list++;
+    }
+    arg1[0] = arg1[5] + arg1[1] + arg1[2] + arg1[3] + arg1[4];
+}
+#endif
 
 void func_80801500_chcollballcontrol(Actor *arg0, s32 arg1)
 {
