@@ -255,7 +255,74 @@ s32 func_800CBD84(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBDD4.s")
 
+typedef struct {
+    u8 pad0[0x14];
+    u32 unk14;
+} GcboundSubRaw;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC078.s")
+#else
+// NONMATCHING: register allocation only (s7 vs v1 for the global base, t2 vs t3), the
+// stride*28 comes out as shifts instead of `multu t6,s8`, and the return expression
+// reloads D_8012AE80 instead of reusing the base register
+typedef struct {
+    u8 pad0[0x10];
+    u32 unk10;
+    GcboundElem *unk14;
+} GcboundList800CC078;
+
+s32 func_800CC078(f32 *arg0)
+{
+    GcboundList800CC078 *d = (GcboundList800CC078 *)&D_8012AE80;
+    GcboundElem *elem;
+    GcboundSub *sub;
+    GcboundSub *subEnd;
+    u32 stride;
+    u32 kind;
+
+    stride = 0x1C;
+    for (elem = d->unk14;
+         elem < (GcboundElem *)((u8 *)d->unk14 + d->unk10 * stride);
+         elem++) {
+        if (!(func_800EFC7C((f32 *)((u8 *)elem + 4), arg0) < elem->unk10)) {
+            continue;
+        }
+        subEnd = (GcboundSub *)func_800CB910(elem);
+        sub = (GcboundSub *)func_800CB8F0(elem);
+        for (; sub < subEnd; sub++) {
+            kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+            switch (kind) {
+            case 0:
+                if (func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                    return elem - d->unk14;
+                }
+                break;
+            case 1:
+                if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+                    arg0[1] < sub->unk4 + (f32)sub->unkE &&
+                    func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                    return elem - d->unk14;
+                }
+                break;
+            case 2:
+                if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+                    func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                    return elem - d->unk14;
+                }
+                break;
+            case 3:
+                if (arg0[1] < sub->unk4 + (f32)sub->unkE &&
+                    func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                    return elem - d->unk14;
+                }
+                break;
+            }
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC338.s")
@@ -373,7 +440,81 @@ s32 func_800CC6CC(s32 arg0)
     return *(u16 *)((u8 *)func_800CC63C(arg0) + 0x14) & 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC6F4.s")
+#else
+// NONMATCHING: the cached first-sub pointer spills to sp+0x28 instead of sp+0x24 (one slot only)
+s32 func_800CC6F4(s32 arg0, s32 arg1, s32 arg2)
+{
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
+    u32 kind;
+
+    elem = (GcboundElem *)&D_8012AE94[arg1];
+    first = (GcboundSub *)func_800CB8F0(elem);
+    sub = first + arg2;
+    kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+    switch (kind) {
+    case 0:
+        if (func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    case 1:
+        if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+            *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    case 2:
+        if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    case 3:
+        if (*(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        break;
+    }
+    end = (GcboundSub *)func_800CB910(elem);
+    for (sub = first; sub < end; sub++) {
+        kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+        switch (kind) {
+        case 0:
+            if (func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        case 1:
+            if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+                *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        case 2:
+            if (sub->unk4 - (f32)sub->unkE < *(f32 *)(arg0 + 4) &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        case 3:
+            if (*(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+            break;
+        }
+    }
+    return -1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCAB0.s")
 
@@ -438,7 +579,37 @@ void func_800CCFEC(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD08C.s")
+typedef struct {
+    f32 unk0[3];
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[8];
+} GcboundElem800CD08C; /* size 0x18 */
+
+extern s32 rand_iBounded(s32, s32);
+extern f32 rand_fBounded(f32, f32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern void ml_translateAngleDist(f32 *, f32, f32);
+
+void func_800CD08C(s32 arg0, f32 *arg1)
+{
+    Unk84a *p;
+    GcboundElem800CD08C *elem;
+    void *base;
+    s32 n;
+    f32 angle;
+
+    p = &D_8012AE84[arg0];
+    n = p->unk0 >> 9;
+    base = func_800CB8F0(p);
+    do {
+        elem = (GcboundElem800CD08C *)((u8 *)base + rand_iBounded(0, n) * 24);
+        ml_vec3f_copy(arg1, elem->unk0);
+        angle = rand_fBounded(0.0f, 359.0f);
+        ml_translateAngleDist(arg1, angle, rand_fBounded(0.0f, (f32)(elem->unkC - 5)));
+        arg1[1] += rand_fBounded((f32)(5 - elem->unkE), (f32)(elem->unkE - 5));
+    } while (func_800CC4D4((s32)arg1, arg0) != -1);
+}
 
 void func_800CD1E0(s32 arg0, u32 *arg1, f32 arg2)
 {
