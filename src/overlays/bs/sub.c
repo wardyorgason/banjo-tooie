@@ -233,7 +233,51 @@ void func_80800C1C_bssub(PlayerState* self) {
     func_808008D8_bssub(self);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/sub/func_80800C60_bssub.s")
+#else
+// NONMATCHING: stack slot layout (f32/s32 arrays swapped) and scheduling only
+typedef struct SubSpawnEntry {
+    s32 unk0;
+    s32 unk4;
+} SubSpawnEntry;
+
+void func_80800C60_bssub(PlayerState* self) {
+    f32 sp54[3];
+    s32 sp60[10];
+    s32* p;
+    SubSpawnEntry* tbl;
+
+    func_8009DB04(self, 0x413, 1.0f, 0x7FFF);
+    func_8009D9D4(self);
+    player_getCoords(self, sp54);
+    func_800BBCB8(sp54, NULL, 1.0f, 1, &D_808017A0_bssub);
+    p = sp60;
+    tbl = (SubSpawnEntry*)&D_80801840_bssub;
+    do {
+        *p = func_800B53A4(tbl->unk0);
+        func_800BA670((unkStruct800BA198*)*p, tbl->unk4);
+        *p = func_800BABB8(*p, sp54, sp54, 1.0f, &D_8080172C_bssub);
+        p++;
+        tbl++;
+    } while (p < &sp60[10]);
+    if (player_inWater(self) != 0) {
+        func_800BABB8(_fxairbub_entrypoint_1(sp54, 100.0f, player_getWaterHeight(self), 1.0f), sp54, sp54, 1.0f, &D_808017CC_bssub);
+        for (p = sp60; p != &sp60[10]; p++) {
+            *p = func_800BABB8(*p, sp54, sp54, 1.0f, &D_80801748_bssub);
+        }
+    } else {
+        for (p = sp60; p != &sp60[10]; p++) {
+            *p = func_800BABB8(*p, sp54, sp54, 1.0f, &D_80801774_bssub);
+        }
+    }
+    tbl = (SubSpawnEntry*)&D_80801840_bssub;
+    for (p = sp60; p != &sp60[10]; p++) {
+        func_800BA22C(*p, tbl->unk0);
+        tbl++;
+    }
+}
+#endif
 
 void func_80800E34_bssub(PlayerState* self)
 {
