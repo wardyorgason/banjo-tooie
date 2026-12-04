@@ -73,6 +73,11 @@ extern void func_808021E4_changlerboss(Actor *, s32, s32);
 extern u32 character_getActiveIndex(void);
 extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
 extern void func_80802288_changlerboss(Actor *);
+extern void func_80109FE8(Actor *, s32);
+extern void func_808027F8_changlerboss(Actor *);
+extern void func_808018E8_changlerboss(Actor *);
+extern s32 func_80801C50_changlerboss(Actor *);
+extern u32 D_80802F80_changlerboss;
 extern void func_80108B04(Actor*, u32);
 
 #ifndef NONMATCHING
@@ -262,7 +267,102 @@ void func_80801070_changlerboss(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808012E0_changlerboss.s")
+#else
+// NONMATCHING: `addu a1,t9,v1` operand order, .rodata vs jump table / R_ labels
+void func_808012E0_changlerboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 2:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)&D_80802DA0_changlerboss);
+        func_800FDC28(1);
+        func_808021E4_changlerboss(arg0, 0, 0x30);
+        func_80102424(func_80106790(*(Unk80132ED0 **)(mem + 0x9C)), 2);
+        break;
+    case 3:
+        _chintrotext_entrypoint_1(0x18B9, 5, 1, 0);
+        *(f32 *)((u8 *)arg0 + 0x58) = 4.0f;
+        break;
+    case 5:
+        *(f32 *)((u8 *)arg0 + 0x58) = rand_fBounded(4.0f, 6.0f);
+        break;
+    case 6:
+    case 14:
+        if (ml_vec3f_distance_sq(arg0->position, (f32 *)(mem + *(s16 *)(mem + 0x90) * 0x18 + 0xA4)) < 640000.0f) {
+            *(s16 *)(mem + 0x90) ^= 1;
+        }
+        func_80109FE8(arg0, 1);
+        func_808018E8_changlerboss(arg0);
+        break;
+    case 7:
+    case 15:
+        *(s16 *)(mem + 0x90) ^= 1;
+        *(f32 *)(mem + 0x98) = 0.0f;
+        break;
+    case 13:
+        *(f32 *)((u8 *)arg0 + 0x58) = rand_fBounded(2.0f, 3.0f);
+        break;
+    case 8:
+        if (func_80801C50_changlerboss(arg0) < 4) {
+            *(s16 *)(mem + 0x94) = 2;
+        } else {
+            *(s16 *)(mem + 0x94) = 1;
+        }
+        break;
+    case 11:
+        *(f32 *)((u8 *)arg0 + 0x58) = 2.0f;
+        func_808027F8_changlerboss(arg0);
+        func_808021E4_changlerboss(arg0, 0x1C, 0x30);
+        func_800D2770(0xFE, 0);
+        break;
+    case 12:
+        _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x102B, 0x106, arg0->position, 0xB4);
+        break;
+    case 17:
+        *(f32 *)((u8 *)arg0 + 0x58) = 2.0f;
+        break;
+    case 19:
+        *(s16 *)(mem + 0x94) = 1;
+        break;
+    case 22:
+        func_80109FE8(arg0, 0);
+        break;
+    case 20:
+        *(f32 *)((u8 *)arg0 + 0x58) = rand_fBounded(1.5f, 2.5f);
+        break;
+    case 24:
+        func_800FDC28(0);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32 *)&D_80802F80_changlerboss);
+        func_808027F8_changlerboss(arg0);
+        func_808021E4_changlerboss(arg0, 0x16, 0x38);
+        break;
+    case 25:
+        _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1029, 0x106, arg0->position, 0xB4);
+        break;
+    case 26:
+        func_80109FE8(arg0, 1);
+        *(f32 *)((u8 *)arg0 + 0x58) = rand_fBounded(5.0f, 8.0f);
+        break;
+    case 27:
+    case 28:
+        func_80109FE8(arg0, 0);
+        break;
+    case 4:
+    case 9:
+    case 10:
+    case 16:
+    case 18:
+    case 21:
+    case 23:
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808015F4_changlerboss.s")
