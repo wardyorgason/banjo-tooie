@@ -19,6 +19,7 @@ extern f32 ml_vec3f_magnitude_sq(f32 *);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern void ml_vec3f_cross_product(f32 *, f32 *, f32 *);
 extern f32 sqrtf(f32);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern f32 D_8012795C[];
 extern Unk8012798C *D_8012798C;
 
@@ -103,7 +104,24 @@ s32 func_800AADEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3) {
     return ml_vec3f_magnitude_sq(sp24) < arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAEF4.s")
+s32 func_800AAEF4(f32 *arg0, f32 arg1, f32 *arg2, f32 *arg3) {
+    f32 sp3C[3];
+    f32 sp34[2];
+    f32 r;
+    f32 d;
+
+    r = arg1 * arg1;
+    if (!func_800AADEC(arg2, arg3, arg0, r)) {
+        return 0;
+    }
+    ml_vec3f_assign_value(sp3C, (arg2[0] + arg3[0]) * 0.5f, (arg2[1] + arg3[1]) * 0.5f, (arg2[2] + arg3[2]) * 0.5f);
+    sp34[0] = ml_vec3f_distance_sq(sp3C, arg0);
+    d = ml_vec3f_distance_sq(sp3C, arg2);
+    if (d + r + (r + r) * d <= sp34[0]) {
+        return 0;
+    }
+    return 1;
+}
 
 void func_800AAFEC(f32 *arg0, f32 *arg1, s32 *arg2, s32 *arg3, f32 *arg4) {
     s32 i;
