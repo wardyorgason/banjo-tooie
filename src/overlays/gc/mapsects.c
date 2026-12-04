@@ -843,7 +843,60 @@ void gcmapsects_entrypoint_14(s32 arg0) {
     temp_v0[0x81] = arg0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_15.s")
+#else
+// NONMATCHING: delay-slot filling (i = 0 hoisted into beqzl slot) and temp register numbers only
+void gcmapsects_entrypoint_15(u8 *arg0) {
+    s32 i;
+    s32 off;
+
+    *(void **)(arg0 + 0x68) = NULL;
+    arg0[0x77] = 0;
+    arg0[0x76] = 0;
+    arg0[0x78] = 0;
+    arg0[0x7C] = 0;
+    arg0[0x7B] = 1;
+    arg0[0x7E] = 1;
+    arg0[0x7A] = 1;
+    arg0[0x7F] = 3;
+    *(s16 *)(arg0 + 0x74) = -1;
+    arg0[0x82] = 0;
+    *(s32 *)(arg0 + 0x6C) = 0;
+    arg0[0x79] = 0;
+    arg0[0x7D] = 0;
+    arg0[0x80] = 0;
+    arg0[0x81] = 0;
+    *(f32 *)(arg0 + 0x70) = 0.0f;
+    switch (map_getCurrent()) {
+    case 0x1A7:
+        _gcmapsects_lagoontop_entrypoint_0();
+        arg0[0x83] = 1;
+        break;
+    case 0x1A8:
+        _gcmapsects_lagoonmid_entrypoint_0();
+        arg0[0x83] = 1;
+        break;
+    case 0x1A9:
+        _gcmapsects_lagoonbot_entrypoint_0();
+        arg0[0x83] = 1;
+        break;
+    }
+    if (arg0[0x77] != 0) {
+        func_80801724_gcmapsects(arg0, 1);
+    }
+    for (i = 0, off = 0; i < arg0[0x77]; i++, off += 0x58) {
+        *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) &= 0xFF7F;
+        *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) |= 0x40;
+        *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) =
+            (*(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) & 0xFFFB) |
+            ((((*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 2) >> 31) << 2) & 4);
+        *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) =
+            (*(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) & 0xFFDF) | ((arg0[0x83] << 5) & 0x20);
+    }
+    func_80800A08_gcmapsects(arg0, arg0[0x83]);
+}
+#endif
 
 void gcmapsects_entrypoint_16(u8 *arg0) {
     if (arg0[0x77] != 0 || arg0[0x76] != 0) {
