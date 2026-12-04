@@ -160,7 +160,42 @@ void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_2.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_3.s")
+#else
+// NONMATCHING: same ops and offsets; the four s32 locals sit 8 bytes higher in the frame (original has 8 bytes of padding above them); register numbers
+void sumultiscore_entrypoint_3(MsSetup *arg0) {
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+    s32 i;
+    MsRow *row;
+    MsRow *cur;
+
+    arg0->count = _gcstatusDll_entrypoint_11();
+    row = (MsRow *)((u8 *)arg0 + 0x28);
+    for (i = 0; i < arg0->count; i++) {
+        cur = row;
+        func_800A8A04(func_800A940C(i), &a, &b, &c, &d);
+        row++;
+        row[-1].q[0] = a + 0x1C;
+        row[-1].q[1] = b + 0xE;
+        row[-1].q[2] = c / 2 + a;
+        row[-1].q[3] = b + 0xE;
+        row[-1].q[4] = c + a - 0x1C;
+        row[-1].q[5] = b + 0xE;
+        row[-1].q[6] = a + 0x1C;
+        row[-1].q[7] = d + b - 0xE;
+        row[-1].q[8] = c + a - 0x1C;
+        cur->q[9] = d + b - 0xE;
+        cur->q[10] = c / 2 + a;
+        cur->q[11] = d / 2 + b;
+    }
+    arg0->unk0 = 0;
+    sumultiscore_entrypoint_4(arg0, 0, 5, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_4.s")
 
