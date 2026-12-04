@@ -18,6 +18,9 @@ typedef struct {
 extern StatusDllData D_8012B3FC;
 extern u8 D_8012762C;
 
+s32 func_800D3948();
+s32 gcstatusDll_entrypoint_14();
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/statusDll/gcstatusDll_entrypoint_0.s")
 
 void gcstatusDll_entrypoint_1(s32 arg0) {
@@ -101,4 +104,20 @@ s32 gcstatusDll_entrypoint_19(void) {
     return v;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/statusDll/gcstatusDll_entrypoint_20.s")
+s32 gcstatusDll_entrypoint_20(void)
+{
+    if (func_800D3948()) {
+        switch (gcstatusDll_entrypoint_14()) {
+        case 3:
+        case 5:
+            return 1;
+        case 0:
+        case 1:
+        case 2:
+        case 4:
+        case 6:
+            break;
+        }
+    }
+    return 0;
+}
