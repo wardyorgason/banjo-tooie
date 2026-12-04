@@ -470,7 +470,38 @@ void chpotogoldgame_entrypoint_2(Actor* arg0, Unk80132ED0* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80801A7C_chpotogoldgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/chpotogoldgame_entrypoint_3.s")
+void chpotogoldgame_entrypoint_3(s32 arg0, s32 arg1, u8* arg2, u32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a;
+    u8* end;
+    u8 v;
+
+    a = func_80106790(arg4);
+    switch (arg0) {
+    case 0x15:
+        v = (u8)ml_map_f(*(f32*)((u8*)a + 0x2C), 0.0f, 2.0f, 100.0f, 255.0f);
+        break;
+    case 0x16:
+        v = (u8)ml_map_f(*(f32*)((u8*)a + 0x30), 0.0f, 2.0f, 100.0f, 255.0f);
+        break;
+    case 0x17:
+        v = (u8)ml_map_f(*(f32*)((u8*)a + 0x28), 0.0f, 2.0f, 100.0f, 255.0f);
+        break;
+    case 0x18:
+        v = (u8)ml_map_f(*(f32*)((u8*)a + 0x18), 0.0f, 2.0f, 100.0f, 255.0f);
+        break;
+    case 0x19:
+        v = (u8)ml_map_f(*(f32*)((u8*)a + 0x1C), 0.0f, 2.0f, 100.0f, 255.0f);
+        break;
+    }
+    end = arg2 + arg3 * 16;
+    while (arg2 < end) {
+        arg2[0xC] = v;
+        arg2[0xD] = v;
+        arg2[0xE] = v;
+        arg2 += 16;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080206C_chpotogoldgame.s")
 
