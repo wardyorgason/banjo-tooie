@@ -487,7 +487,54 @@ ActorData* chcollballcontrol_entrypoint_0()
 {
     return &D_80804DA8_chcollballcontrol;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801764_chcollballcontrol.s")
+extern s32 D_80804DF0_chcollballcontrol[];
+void func_800B4470(f32 *, f32 *, s32 *, s32, f32, f32, s32, s32, s32);
+void func_808021D4_chcollballcontrol(Actor *arg0);
+void func_80802264_chcollballcontrol(Actor *arg0, s32 arg1);
+void func_80101FDC(Actor *, u32);
+
+void func_80801764_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 state;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = arg0->unk70_10;
+    if (state == 2) {
+        if (arg1 != state && arg0->unk3C != NULL) {
+            if (_sukickball_entrypoint_6(func_80106790(arg0->unk3C), mem[0x20]) != 0) {
+                func_800F4F98(mem[0x20], (s32)arg0->unk0);
+            }
+            _sukickball_entrypoint_11(func_80106790(arg0->unk3C), mem[0x20]);
+            state = arg0->unk70_10;
+        }
+    }
+    if (state == 3) {
+        if (arg1 == 2) {
+            if (arg0->unk0->unk24_22 == 0x42) {
+                *(f32 *)(mem + 0x14) = 20.0f;
+                *(f32 *)(mem + 0x18) = 2.0f;
+                _subaddiefade_entrypoint_3(arg0);
+                func_808021D4_chcollballcontrol(arg0);
+                arg1 = 4;
+            }
+        }
+    }
+    func_80101FDC(arg0, arg1);
+    if (arg0->unk70_10 == 6) {
+        func_808021D4_chcollballcontrol(arg0);
+        _subaddiefade_entrypoint_3(arg0);
+        func_800B4470(arg0->position, NULL, D_80804DF0_chcollballcontrol, 1, 0.75f, 0.0f, 0x7D, 0xFA, 0);
+        switch (arg0->unk0->unk24_22) {
+        case 0x44:
+            func_80802264_chcollballcontrol(arg0, 1);
+            break;
+        case 0x43:
+            func_80802264_chcollballcontrol(arg0, 2);
+            break;
+        }
+    }
+}
 
 typedef struct {
     f32 zero;
