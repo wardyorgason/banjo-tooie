@@ -333,4 +333,103 @@ f32 mlspline_entrypoint_12(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4, s3
     return mlAbsF(res);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_13.s")
+#else
+// NONMATCHING: register allocation (original keeps off in $f30 and reloads t0 from the stack), stack slots, 0.01f from .rodata not R_ label
+typedef void (*SplineEvalFn)(f32, s32, s32 *, f32 *);
+
+#define SPL_LEN(a, b) func_80801488_mlspline((f32 *)pts, n, (a), (b), 0x400, 0.01f, (s32)cb)
+
+f32 mlspline_entrypoint_13(s32 n, s32 *pts, f32 t0, f32 target, f32 off, SplineEvalFn cb) {
+    f32 vec[3];
+    f32 len;
+    f32 t;
+    f32 cand;
+    f32 ratio;
+    f32 step;
+    f32 cnt;
+    f32 d;
+    s32 done;
+    s32 iter;
+    s32 segs;
+
+    done = 0;
+    if (n >= 4) {
+        segs = n - 1;
+    } else {
+        segs = 1;
+    }
+    iter = 0;
+    if (mlAbsF(target) < 0.01f) {
+        return t0;
+    }
+    cb(t0, n, pts, vec);
+    cnt = (f32)segs;
+    ratio = target / (ml_vec3f_magnitude(vec) * cnt);
+    d = mlAbsF(target);
+    cand = t0 + ratio;
+    do {
+        t = cand;
+        if (ratio > 0.0f) {
+            if (cand >= 1.0f) {
+                if (off == 1.0f) {
+                    t = 1.0f;
+                    len = SPL_LEN(t0, 1.0f);
+                    if (len < target) {
+                        done = 1;
+                    }
+                } else {
+                    t = cand + off;
+                    t = t - (f32)(s32)t;
+                    len = SPL_LEN(t0, 1.0f);
+                    len = len + SPL_LEN(1.0f, t);
+                }
+            } else {
+                len = SPL_LEN(t0, cand);
+            }
+        } else if (off == 1.0f) {
+            if (cand < 0.0f) {
+                t = 0.0f;
+                len = SPL_LEN(t0, 0.0f);
+                if (target < len) {
+                    done = 1;
+                }
+            } else {
+                len = SPL_LEN(t0, cand);
+            }
+        } else if (cand < off) {
+            t = cand - off;
+            t = t - (f32)(s32)t;
+            t = t + 1.0f;
+            len = SPL_LEN(t0, off);
+            len = len + SPL_LEN(1.0f, t);
+        } else {
+            len = SPL_LEN(t0, cand);
+        }
+        if (!done) {
+            if (mlAbsF(len - d) > 0.01f) {
+                cb(t, n, pts, vec);
+                step = (len - target) / (ml_vec3f_magnitude(vec) * cnt);
+                cand = t - step;
+                if (mlAbsF(step) < 0.000001f) {
+                    done = 1;
+                }
+                if (ratio > 0.0f) {
+                    if (cand < t0) {
+                        cand = cand + (1.0f - off);
+                    }
+                } else if (t0 < cand) {
+                    cand = cand - (1.0f - off);
+                }
+            } else {
+                done = 1;
+            }
+        }
+        iter++;
+    } while (!done && iter < 10);
+    return t;
+}
+
+#undef SPL_LEN
+#endif
