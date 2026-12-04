@@ -52,6 +52,15 @@ void baphysics_reset_gravity(PlayerState*);
 s32 func_8008DF8C(PlayerState*, s32);
 int player_isStable(PlayerState*);
 void func_80800790_bsstatue(PlayerState*);
+void baphysics_set_target_yaw(PlayerState*, f32);
+f32 baphysics_get_target_horizontal_velocity(PlayerState*);
+void baphysics_set_horizontal_velocity(PlayerState*, f32, f32);
+void baphysics_set_vertical_velocity(PlayerState*, f32);
+void baphysics_set_gravity(PlayerState*, f32);
+f32 bastick_getAngleRelativeToBanjo(PlayerState*);
+f32 bastick_distance(PlayerState*);
+void func_800A2EAC(PlayerState*);
+void func_80800BEC_bsstatue(PlayerState*);
 
 extern s32 D_808015A0_bsstatue[];
 extern s32 D_808015B0_bsstatue[];
@@ -243,7 +252,56 @@ s32 bsstatue_entrypoint_2(s32 arg0)
     return D_808015A0_bsstatue[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_8080054C_bsstatue.s")
+void func_8080054C_bsstatue(PlayerState* self, s32 arg1)
+{
+    AnimCtrl* anim;
+
+    anim = baanim_getAnimCtrlPtr(self);
+    self->unk15C.bytes[0] = arg1;
+    switch (arg1) {
+    case 1:
+        anctrl_reset(anim);
+        anctrl_setIndex(anim, 0x1EF);
+        anctrl_setDuration(anim, 1.2f);
+        anctrl_setSubrange(anim, 0.0f, 0.2833f);
+        anctrl_setPlaybackType(anim, 1);
+        anctrl_start(anim);
+        func_8009FFD8(self, 1, 1, 3, 6);
+        baphysics_set_target_horizontal_velocity(self, 0.0f);
+        if (bastick_distance(self) != 0.0f) {
+            yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+        }
+        break;
+    case 2:
+        baanim_setEndAndDuration(self, 0.4656f, 0.8f);
+        baphysics_set_target_yaw(self, yaw_getIdeal(self));
+        func_80800BEC_bsstatue(self);
+        baphysics_set_horizontal_velocity(self, yaw_getIdeal(self), baphysics_get_target_horizontal_velocity(self));
+        baphysics_set_vertical_velocity(self, 710.0f);
+        baphysics_set_gravity(self, -2400.0f);
+        break;
+    case 3:
+        baanim_setEndAndDuration(self, 0.5456f, 8.0f);
+        break;
+    case 4:
+        func_8009E55C(self, 2, 250.0f);
+        func_8009E53C(self, 2, -180.0f);
+        func_8009E5A4(self, 2, 2);
+        baflag_set(self, 0x2D);
+        baanim_setEndAndDuration(self, 1.0f, 1.2f);
+        break;
+    case 5:
+        func_800A2EAC(self);
+        baflag_clear(self, 0x2D);
+        func_8009E55C(self, 2, 0.0f);
+        baphysics_set_target_horizontal_velocity(self, 0.0f);
+        break;
+    case 0:
+        baphysics_reset_gravity(self);
+        baflag_clear(self, 0x2D);
+        break;
+    }
+}
 
 void func_80800BEC_bsstatue(PlayerState *self);
 f32 bastick_getZonePosition(PlayerState *self);
