@@ -50,6 +50,7 @@ s32 _gcmapsects_entrypoint_5(s32);
 s32 func_800E3DC0(s16*, s16*);
 void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
 void _chpoolkids_entrypoint_3(void);
+void _glidmake_entrypoint_2(s32, s32, s16*, s16*);
 
 void* func_800B2768(s32);
 void _dbmorph_entrypoint_3(void*, unkStruct80103CB8*, s32, s32, f32*);
@@ -395,7 +396,61 @@ s32 func_80800D3C_chpoolkids(Actor* arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/poolkids/func_80800D74_chpoolkids.s")
+void func_80800D74_chpoolkids(Actor* arg0)
+{
+    ChPoolKidsData* sp;
+    s32 sp28;
+    s32 sp24;
+    s32 sp20;
+
+    sp = actor_getAdditionalMem(arg0, 0);
+    sp28 = flag_getValue(FLAG_166_UNK);
+    sp24 = flag_getValue(FLAG_167_PHYSICAL_HFP_DrainedHotPool);
+    sp->unk0 = _gcmapsects_entrypoint_4(arg0->position);
+    sp->unk2 = 0;
+    sp->unk4 = 0.0f;
+    sp->unk8 = 0.0f;
+    sp->unk20 = 0.0f;
+    sp->unkC = 0.0f;
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        sp28 = 1;
+        sp24 = 1;
+    }
+    if (sp28 != 0)
+    {
+        sp->unkC = 1.0f;
+    }
+    if (sp24 != 0)
+    {
+        sp->unk20 = 1.0f;
+    }
+    if (_glcutDll_entrypoint_19(0x2AU) != 0)
+    {
+        sp->unk2 = 1;
+        sp->unkC = 0.0f;
+        sp->unk4 = 4.0f;
+        sp->unk8 = 4.0f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+    }
+    else if (_glcutDll_entrypoint_19(0x29U) != 0)
+    {
+        sp->unk2 = 2;
+        sp->unk20 = 0.0f;
+        sp->unk4 = 6.0f;
+        sp->unk8 = 6.0f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+    }
+    sp->unk10 = (sp->unkC == 1.0f) ? 1 : 0;
+    sp->unk24 = (sp->unk20 == 1.0f) ? 1 : 0;
+    func_800BF744(3, 0);
+    func_800BF744(2, (sp->unk10 != 0) ? 0 : 1);
+    sp20 = func_800BEA88(1);
+    _glidmake_entrypoint_2(sp20, 1, sp->unk28, sp->unk2E);
+    _glidmake_entrypoint_2(sp20, 2, sp->unk14, sp->unk1A);
+    _idworldmake_entrypoint_1(sp20, 0x8D, 1, 1);
+    _idworldmake_entrypoint_1(sp20, 0x8D, 2, 1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/poolkids/chpoolkids_entrypoint_3.s")
 
