@@ -47,6 +47,7 @@ s32 func_80114184(Unk4184*, f32*, f32, s32, s32);
 s32 func_8011458C(f32*, f32*, f32*);
 f32 func_80114774(Unk4184*, f32*, s32, f32*);
 s32 func_8010FF80(s32);
+s32 func_800A940C(s32);
 s32 func_800F711C(s32);
 void func_80112D90(u8*, f32, f32, s32, s32);
 f32 func_800C9588();
@@ -570,7 +571,89 @@ f32 func_80113978(PlayerState* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113D30.s")
+#else
+// NONMATCHING: stack slot of the sp60 spill (0x60 in original, 0x70 here); otherwise identical
+typedef struct {
+    u8 pad0[0xC];
+    s16 unkC;
+    u8 padE[0xA];
+    s32 unk18[4];
+    u8 pad28[0xC];
+    u8 unk34[4];
+    s8 unk38[4];
+    s32 unk3C[4];
+    f32 unk4C[4][3];
+} Unk3D30_P;
+
+s32 func_800E8918(u8, s32, f32*, s32);
+void* func_800CA7A4(s32);
+void func_80019224(f32*, f32*);
+
+#define PP3 ((Unk3D30_P*)(*(s32*)(arg0 + 0x28)))
+
+void func_80113D30(u8* arg0)
+{
+    f32 spBC[3];
+    f32 spB0[3];
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    s32 sp60;
+    s32 s0;
+    s32 cam;
+    f32 mag;
+    s32 i;
+
+    s0 = func_80110840(arg0);
+    cam = func_8010FF80(func_80110898(arg0));
+    sp60 = func_800A940C(s0);
+    mag = func_80112550((PlayerState*)arg0, spA4);
+    func_800CA7E4(cam, sp8C);
+    ml_getdiff_vec3f(spB0, spA4, sp8C);
+    ml_vec3f_getNormalized(spBC, spB0);
+    ml_vec3f_copy(sp98, spA4);
+    mlMtxSet(func_800CA7A4(cam));
+    for (i = 0; i < 4; i++) {
+        switch (i) {
+        case 0:
+            ml_vec3f_assign_value(sp80, 0.0f, -mag, 0.0f);
+            break;
+        case 1:
+            ml_vec3f_assign_value(sp80, mag, 0.0f, 0.0f);
+            break;
+        case 2:
+            ml_vec3f_assign_value(sp80, 0.0f, mag, 0.0f);
+            break;
+        case 3:
+            ml_vec3f_assign_value(sp80, -mag, 0.0f, 0.0f);
+            break;
+        }
+        func_80019224(sp80, sp80);
+        ml_vec3f_sum(sp74, sp80, sp98);
+        func_800E8830(PP3->unk34[i], sp74);
+        PP3->unk38[i] = func_800E8918(PP3->unk34[i], sp60, PP3->unk4C[i], 0);
+        if (PP3->unk38[i] == 0) {
+            if (PP3->unk18[i] == 0) {
+                PP3->unk18[i] = func_8001211C();
+            }
+            PP3->unk3C[i]++;
+        } else {
+            PP3->unk18[i] = 0;
+            PP3->unk3C[i] = PP3->unk18[i];
+        }
+    }
+    PP3->unkC = 0;
+    for (i = PP3->unkC; i < 4; i++) {
+        if (PP3->unk3C[i] >= 4) {
+            PP3->unkC++;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113FF0.s")
@@ -883,6 +966,7 @@ f32 func_80114774(Unk4184* arg0, f32* arg1, s32 arg2, f32* arg3)
 #else
 // NONMATCHING: stack slot offsets of the local arrays only (frame size same)
 s32 func_8010FF80(s32);
+s32 func_800A940C(s32);
 s32 func_800E36D0(s32[3], s32[3], f32[3], f32[3]);
 void func_800BED18(s32*, s32*);
 s32 func_800BCC58(void);
