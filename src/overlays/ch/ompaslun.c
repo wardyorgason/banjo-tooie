@@ -5,7 +5,19 @@ ActorData* chchompaslunch_entrypoint_0()
 {
     return &D_808003E0_chchompaslunch;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080000C_chchompaslunch.s")
+extern s32 _glcutDll_entrypoint_20();
+void actor_mark_delete(Actor*);
+s32 rand_iBounded(s32, s32);
+
+void func_8080000C_chchompaslunch(Actor* arg0)
+{
+    if (_glcutDll_entrypoint_20() == 0)
+    {
+        actor_mark_delete(arg0);
+    }
+    arg0->unk58 = 8.0f;
+    arg0->unk6C_0 = rand_iBounded(0, 3);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_80800070_chchompaslunch.s")
 
