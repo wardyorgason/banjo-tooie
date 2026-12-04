@@ -224,7 +224,37 @@ void func_80800518_chpufferfish(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_8080086C_chpufferfish.s")
+#else
+// NONMATCHING: case-3 compare constant in v1 vs at, delay-slot nop
+void func_8080086C_chpufferfish(Actor* arg0, s32 arg1) {
+    s32 state;
+
+    state = arg0->unk70_10;
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        arg0->scale = *(f32*)&arg0->actorData[7];
+        break;
+    case 2:
+        if (state == 1) {
+            func_80101EE4(arg0, 0.0f);
+        }
+        break;
+    case 3:
+        arg0->scale = *(f32*)&arg0->actorData[7] * 2.0f;
+        break;
+    case 4:
+        if (state == 1) {
+            func_80101EE4(arg0, 0.999f);
+        }
+        arg0->unk58 = 5.0f;
+        *(f32*)&arg0->actorData[5] = 2.0f;
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_8080093C_chpufferfish.s")
