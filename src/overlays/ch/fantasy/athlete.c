@@ -21,6 +21,8 @@ u32 character_getActiveIndex(void);
 void func_800F608C(s32, s32);
 void func_8080094C_chfantasyathlete(Actor *, s32);
 void func_80801654_chfantasyathlete(Actor *, u8 *);
+s32 func_80801114_chfantasyathlete(s32, f32 *, f32 *, f32 *, f32, f32 *, f32 *);
+void func_80801718_chfantasyathlete(Actor *);
 void func_808015D8_chfantasyathlete(f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 func_8010CD28(Actor *);
 s32 func_80016B30(s32, s32);
@@ -386,7 +388,80 @@ void func_80802950_chfantasyathlete(Actor *arg0) {
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_8080298C_chfantasyathlete.s")
+#else
+// NONMATCHING: the only remaining difference is the 0.9f constant (.rodata here vs the R_8080302C late_rodata label); the calls and their order match
+s32 func_8080298C_chfantasyathlete(Actor *self, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4)
+{
+    f32 vec[3];
+    s32 r;
+
+    func_80801718_chfantasyathlete(self);
+    func_80105834(self);
+    character_getCoords(character_getActiveIndex(), vec);
+    if ((*(u32 *)((u8 *)self + 0x64) & 0x80000) == 0)
+    {
+        if (vec[1] < arg2[1] - 150.0f)
+        {
+            if (character_isStable(character_getActiveIndex()) == 0)
+            {
+                func_800F7ECC(character_getActiveIndex(), 3, 0);
+                func_800FDC28(0);
+                if ((*(u32 *)((u8 *)self + 0x64) & 0x100000) == 0)
+                {
+                    func_800FC6B0(0x17);
+                    *(u8 *)((u8 *)self + 0x65) |= 0x08;
+                }
+                return 1;
+            }
+        }
+        r = func_80801114_chfantasyathlete((s32)self, arg1, arg2, arg3, arg4, vec, (f32 *)((u8 *)self + 0x2C));
+        if (r != 0)
+        {
+            func_800FDC28(0);
+            func_800FC6B0(0x16);
+            *(u8 *)((u8 *)self + 0x65) |= 0x10;
+        }
+    }
+    if ((*(u32 *)((u8 *)self + 0x64) & 0x100000) == 0)
+    {
+        if (vec[1] < arg2[1] - 150.0f)
+        {
+            if (character_isStable(character_getActiveIndex()) == 0)
+            {
+                func_800F7ECC(character_getActiveIndex(), 3, 0);
+                func_800FDC28(0);
+                func_800FC6B0(0x17);
+                *(u8 *)((u8 *)self + 0x65) |= 0x08;
+                return 1;
+            }
+        }
+        r = func_80801114_chfantasyathlete((s32)self, arg1, arg2, arg3, arg4, self->position, (f32 *)((u8 *)self + 0x34));
+        if (r != 0)
+        {
+            func_800FDC28(0);
+            func_800FC6B0(0x17);
+            *(u8 *)((u8 *)self + 0x65) |= 0x08;
+        }
+    }
+    if (((*(u32 *)((u8 *)self + 0x64) & 0x100000) == 0) && ((*(u32 *)((u8 *)self + 0x64) & 0x80000) == 0))
+    {
+        return 0;
+    }
+    func_800F7ECC(character_getActiveIndex(), 3, 0);
+    ((AthleteActor718 *)self)->unk24 = ((AthleteActor718 *)self)->unk24 * 0.9f;
+    if (func_800FCCD4(0x16) != 0)
+    {
+        return 0;
+    }
+    if (func_800FCCD4(0x17) != 0)
+    {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void _capod_entrypoint_2(Unk80132ED0 *, u32, s32);
 void _capod_entrypoint_6(Unk80132ED0 *, s32, s32);
