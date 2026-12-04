@@ -39,7 +39,55 @@ s32 func_80800008_baeggsetup(PlayerState *arg0) {
     return !func_8009E674(arg0, 2);
 }
 
+void _cheggnormal_entrypoint_1(f32 *, f32 *, f32 *, s32);
+void _cheggfire_entrypoint_1(f32 *, f32 *, f32 *, s32);
+void _cheggice_entrypoint_1(f32 *, f32 *, f32 *, s32);
+void _chegggrenade_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _chegggolden_entrypoint_1(f32 *, f32 *, f32 *, s32);
+void _bababykaz_entrypoint_13(PlayerState *);
+void _cheggclockwork_entrypoint_1(f32 *, f32 *, f32 *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_1.s")
+#else
+// NONMATCHING: s2/s3 hold array addresses and stack offsets differ; jtbl label
+void baeggsetup_entrypoint_1(s32 arg0) {
+    PlayerState *ps;
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+
+    ps = character_getPlayerState(arg0);
+    ml_vec3f_copy(sp54, EGGDATA(ps)->unk0);
+    ml_vec3f_copy(sp3C, EGGDATA(ps)->unkC);
+    ml_vec3f_copy(sp48, EGGDATA(ps)->unk18);
+    switch (EGGDATA(ps)->unk24) {
+    case 1:
+        _cheggnormal_entrypoint_1(sp54, sp3C, sp48, arg0);
+        break;
+    case 2:
+        _cheggfire_entrypoint_1(sp54, sp3C, sp48, arg0);
+        break;
+    case 3:
+        _cheggice_entrypoint_1(sp54, sp3C, sp48, arg0);
+        break;
+    case 4:
+        _chegggrenade_entrypoint_2(sp54, sp3C, sp48, arg0);
+        break;
+    case 5:
+        _bababykaz_entrypoint_13(ps);
+        _cheggclockwork_entrypoint_1(sp54, sp3C, sp48, arg0, func_80800008_baeggsetup(ps));
+        break;
+    case 7:
+        _chegggolden_entrypoint_1(sp54, sp3C, sp48, arg0);
+        break;
+    case 6:
+        break;
+    default:
+        break;
+    }
+}
+#endif
 
 void baeggsetup_entrypoint_2(PlayerState *arg0, s32 arg1, f32 arg2, f32 arg3) {
     f32 sp4C[3];
