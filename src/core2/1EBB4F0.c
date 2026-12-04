@@ -59,7 +59,7 @@ extern f32 func_800E42C0(void);
 extern f32 func_800E3928(s32, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
 extern s16 D_8012D48C;
-s32 func_800E1C00(Gfx**, ImageStruct*, f32, f32, f32*);
+s32 func_800E1C00(ImageStruct*, f32*, f32, f32, f32*);
 extern void func_800191F8(f32, f32, f32);
 extern MtxF* func_800E401C(void);
 extern f32 D_8012D498;
@@ -70,7 +70,7 @@ extern f32 D_8012D4A0;
 #else
 // NONMATCHING: frame size (40 vs 32), stack slots, register choice, .rodata vs
 // D_80125D9x labels and branch-likely vs plain branch differ
-s32 func_800E1C00(Gfx** arg0, ImageStruct* arg1, f32 arg2, f32 arg3, f32* arg4)
+s32 func_800E1C00(ImageStruct* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4)
 {
     f32 limit;
     f32 dist;
@@ -79,16 +79,16 @@ s32 func_800E1C00(Gfx** arg0, ImageStruct* arg1, f32 arg2, f32 arg3, f32* arg4)
     s16 val;
 
     limit = func_800E42C0() * (f32)D_8012D470.unk24;
-    dist = func_800E3928((s32)arg1, (s32)arg0);
-    ml_vec3f_copy((f32 *)arg0, (f32 *)arg1);
+    dist = func_800E3928((s32)arg1, (s32)arg4);
+    ml_vec3f_copy(arg4, arg1);
     if (dist < 0.0f || limit < dist)
     {
         return 0;
     }
     if (D_8012D470.unk21 == 0 && D_8012D470.unk24 == 0x4E20)
     {
-        w = (f32)((s16 *)arg0)[2] * arg2;
-        h = (f32)((s16 *)arg0)[3] * arg3;
+        w = (f32)arg0->unk4 * arg2;
+        h = (f32)arg0->unk6 * arg3;
         if (w < h)
         {
             w = h;
@@ -346,7 +346,7 @@ s32 func_800E2720(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, f32* arg3,
     {
         sx = sy = sz = 1.0f;
     }
-    if (!func_800E1C00((Gfx**)D_8012D4F0, (ImageStruct*)arg3, sx, sy, pos))
+    if (!func_800E1C00(D_8012D4F0, arg3, sx, sy, pos))
     {
         return 0;
     }
@@ -388,7 +388,7 @@ s32 func_800E28A4(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, f32* arg3,
     {
         sx = sy = sz = 1.0f;
     }
-    if (!func_800E1C00((Gfx**)D_8012D4F0, (ImageStruct*)arg3, sx, sy, pos))
+    if (!func_800E1C00(D_8012D4F0, arg3, sx, sy, pos))
     {
         return 0;
     }
@@ -443,7 +443,7 @@ void func_800E2AA4(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32 arg3,
     {
         sx = sy = sz = 1.0f;
     }
-    if (!func_800E1C00((Gfx**)arg1, (ImageStruct*)arg4, sx, sy, pos))
+    if (!func_800E1C00(arg1, arg4, sx, sy, pos))
     {
         func_800E23A4();
         return;
@@ -489,7 +489,7 @@ void func_800E2C54(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32 arg3,
     {
         sx = sy = sz = 1.0f;
     }
-    if (!func_800E1C00((Gfx**)arg1, (ImageStruct*)arg4, sx, sy, pos))
+    if (!func_800E1C00(arg1, arg4, sx, sy, pos))
     {
         func_800E23A4();
         return;
