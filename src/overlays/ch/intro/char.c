@@ -100,6 +100,23 @@ void func_8010FFB0(s32, s32, s32);
 void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
 void _chbadshad_entrypoint_1(Actor*, f32*, f32);
 void func_8080071C_chintrochar(Actor*);
+void func_80803990_chintrochar(Actor*, GraphicsBuffers*);
+s32 func_801017D0(Actor*);
+void func_800DF47C(s32 (*)(Actor*), Actor*);
+void func_800DF4CC(f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+s32 func_8010347C(Unk80132ED0*);
+void func_800DF944(GraphicsBuffers*, f32*, f32, f32, s32, s32, void*);
+void func_800E39A8(f32*, f32*);
+void func_800EF5A0(f32*, f32*, f32, f32, f32);
+void ml_vec3f_add(f32*, f32*);
+s32 func_801039E4(Unk80132ED0*);
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
+void func_800DF440(s32);
+void func_80101970(Actor*);
+void func_800DF464(f32);
+extern u32 D_80805318_chintrochar[];
+extern u8 func_80804168_chintrochar[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800000_chintrochar.s")
@@ -502,7 +519,66 @@ void func_80803888_chintrochar(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803990_chintrochar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803A78_chintrochar.s")
+#else
+// NONMATCHING: register choice, stack slots/frame size, instruction order and .rodata vs R_ label differ
+void func_80803A78_chintrochar(Actor* arg0, GraphicsBuffers* arg1)
+{
+    u8* p;
+    s32 flags;
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp68[3];
+    s32 v;
+
+    p = (u8*)func_80804160_chintrochar + (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 32);
+    flags = *(s32*)p;
+    if (flags & 2) {
+        if (flags & 0x8000) {
+            *(s32*)&sp60[0] = D_80805318_chintrochar[0];
+            *(s32*)&sp60[1] = D_80805318_chintrochar[1];
+            v = ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x32;
+            if (v == 3 || v == 4) {
+                sp60[1] -= 20.0f;
+            }
+            if (!(flags & 4) && arg0->rotation[1] != 0.0f) {
+                ml_vec3f_assign_value(sp68, 0.0f, arg0->rotation[1], 0.0f);
+                func_800DF4CC(sp68);
+            }
+            func_800DF47C(func_801017D0, arg0);
+            v = func_8010347C(arg0->unk0);
+            func_800DF944(arg1, sp60, 0.0f, arg0->scale * 0.35f, 0, 1, (void*)v);
+        } else {
+            func_800E39A8(sp54, sp48);
+            func_800EF5A0(sp3C, sp48, 0.0f, 0.0f, -1000.0f);
+            ml_vec3f_add(sp3C, sp54);
+            func_800DF47C(func_801017D0, arg0);
+            if (flags & 4) {
+                func_800DE448(sp3C, sp48, arg0->scale, NULL, func_801039E4(arg0->unk0));
+            } else {
+                func_800DE448(sp3C, arg0->rotation, arg0->scale, NULL, func_801039E4(arg0->unk0));
+            }
+        }
+    } else {
+        if (arg0->unk94_31) {
+            func_800DF440(0);
+        } else {
+            func_80101970(arg0);
+        }
+        if (flags & 0x200) {
+            func_800DF464(((f32*)func_80804168_chintrochar)[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8]);
+        }
+        func_800DF47C(func_801017D0, arg0);
+        func_800DE448(arg0->position, arg0->rotation, arg0->scale, NULL, func_801039E4(arg0->unk0));
+    }
+    if (flags & 0x1000) {
+        func_80803990_chintrochar(arg0, arg1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803D0C_chintrochar.s")
 
