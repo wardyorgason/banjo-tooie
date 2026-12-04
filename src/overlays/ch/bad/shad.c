@@ -39,7 +39,64 @@ void func_80800090_chbadshad(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_808000E0_chbadshad.s")
+#else
+// NONMATCHING: frame 8 small, scale/shadow spills 8 low, 0.18f from .rodata not R_80800A00, regs/scheduling
+extern void func_800DF410(s32);
+extern f32 func_800DF428(f32);
+extern void func_800DF470(s32);
+extern void func_800DF830(s32);
+extern s32 _subaddiefade_entrypoint_0(Actor*);
+extern f32* func_80101918(f32);
+extern s32 func_801039E4(Unk80132ED0*);
+extern void* func_800DE448(f32*, f32*, f32, f32*, s32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+
+void func_808000E0_chbadshad(Actor* arg0, s32 arg1)
+{
+    f32 f;
+    Actor* a;
+    f32* p;
+    void* v;
+
+    if (arg0->unk64_17) {
+        return;
+    }
+    f = arg0->scale;
+    a = NULL;
+    if (arg0->unk40 != NULL) {
+        a = func_80106790(arg0->unk40);
+    }
+    if (a != NULL) {
+        func_800DF410(_subaddiefade_entrypoint_0(a));
+    }
+    if (a == NULL || !a->unk74_26) {
+        f *= ml_map_f(*(f32*)((u8*)arg0 + 0x24), 0.0f, 800.0f, 0.53f, 0.18f);
+    } else {
+        f *= 0.5f;
+    }
+    func_800DF470(1);
+    func_800DF428(4000.0f);
+    func_800DF830(arg0->unk7A_14);
+    if (arg0->unk7A_14 == 3) {
+        v = func_800DE448(arg0->position, arg0->rotation, f, NULL, func_801039E4(arg0->unk0));
+        if (v != NULL) {
+            *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+        } else {
+            *(u8*)((u8*)arg0 + 0x7E) &= ~0x10;
+        }
+    } else {
+        p = func_80101918(f);
+        v = func_800DE448(arg0->position, arg0->rotation, f, p, func_801039E4(arg0->unk0));
+        if (v != NULL) {
+            *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+        } else {
+            *(u8*)((u8*)arg0 + 0x7E) &= ~0x10;
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/shad/func_8080028C_chbadshad.s")
 
