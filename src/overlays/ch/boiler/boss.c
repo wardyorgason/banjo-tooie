@@ -97,6 +97,27 @@ extern s32 D_80802EF8_chboilerboss;
 extern void func_808010F4_chboilerboss(Actor*);
 extern s32 func_800AE0E8(s16);
 extern s32 func_800AE080(s16);
+extern s32 D_80802EE4_chboilerboss;
+extern void func_800CE8D8(s32, f32, s32);
+extern s32 func_800CEAA8(s32);
+extern void func_800CE88C(s32, s32);
+extern s32 func_800CEAD0(s32);
+extern void func_800C4AF0(f32*, void*);
+extern s32 timer_reachedZero(f32*);
+extern void func_80109EF4(Actor*, s32);
+extern s32 func_80101DDC(Actor*);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern void func_80802098_chboilerboss(Actor*);
+extern void func_80801464_chboilerboss(Actor*, f32*, f32);
+extern void func_808014F4_chboilerboss(Actor*, f32*, f32);
+extern void func_808019C8_chboilerboss(s32, f32*);
+extern void func_80801A08_chboilerboss(s32, f32*);
+extern int rand_percentChance(f32);
+extern f32 func_80101F24(Actor*);
+extern s32 func_80101E14(Actor*, f32);
+extern void func_80801A74_chboilerboss(Actor*, f32*, f32*, s32);
+extern void func_80801B00_chboilerboss(Actor*, f32*);
+extern void func_80801B44_chboilerboss(Actor*, f32*);
 extern s32 func_800B2768(s32);
 extern s32 func_80103CDC(Actor*, s32);
 extern s32 func_800B2840(s32);
@@ -163,7 +184,41 @@ void func_80800E90_chboilerboss(Actor* arg0, Unk80132ED0* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808010F4_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808012C8_chboilerboss.s")
+#else
+// NONMATCHING: register choice only ($v0/$v1 swapped)
+void func_808012C8_chboilerboss(Actor* arg0)
+{
+    s32 v;
+
+    if ((s32)arg0->unk70_10 >= 0xB) {
+        return;
+    }
+    if ((s32)arg0->unk70_10 >= 5) {
+        func_80800E64_chboilerboss(arg0);
+    }
+    if (arg0->unk70_10 == 7 || arg0->unk70_10 == 8 || arg0->unk70_10 == 9) {
+        return;
+    }
+    v = arg0->unk5C[2];
+    if ((s32)arg0->actorData[5] <= v) {
+        return;
+    }
+    arg0->actorData[5] = v;
+    if (arg0->unk0->unk28_13 && v < 0x29) {
+        func_80800F34_chboilerboss(arg0, 7);
+        return;
+    }
+    if (arg0->unk0->unk28_12 && (s32)arg0->actorData[5] < 0x1F) {
+        func_80800F34_chboilerboss(arg0, 8);
+        return;
+    }
+    if (arg0->unk0->unk28_11 && (s32)arg0->actorData[5] < 0x10) {
+        func_80800F34_chboilerboss(arg0, 9);
+    }
+}
+#endif
 
 void func_808013C4_chboilerboss(Actor* arg0)
 {
@@ -226,7 +281,45 @@ void func_80801584_chboilerboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801628_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808017F0_chboilerboss.s")
+void func_808017F0_chboilerboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp30[3];
+    f32 sp24[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (func_80101F24(arg0) < 0.7f) {
+        if (rand_percentChance(0.4f)) {
+            ml_vec3f_copy(sp30, arg0->position);
+            sp30[1] += 30.0f;
+            func_80801B00_chboilerboss(arg0, sp30);
+        }
+    }
+    if (func_80101E14(arg0, 0.0f)) {
+        ml_vec3f_copy(sp30, arg0->position);
+        sp30[1] -= 250.0f;
+        func_80801A74_chboilerboss(arg0, arg0->position, sp30, 0);
+    }
+    if (func_80101E14(arg0, 0.45f)) {
+        ml_vec3f_copy(sp24, (f32*)(p + 0x24));
+        sp24[1] = arg0->position[1];
+        ml_vec3f_copy(sp30, sp24);
+        sp30[1] -= 100.0f;
+        func_80801A74_chboilerboss(arg0, sp24, sp30, 1);
+    }
+    if (func_80101E14(arg0, 0.65f)) {
+        ml_vec3f_copy(sp24, (f32*)(p + 0x30));
+        sp24[1] = arg0->position[1];
+        ml_vec3f_copy(sp30, sp24);
+        sp30[1] -= 100.0f;
+        func_80801A74_chboilerboss(arg0, sp24, sp30, 1);
+    }
+    if (func_80101E14(arg0, 0.85f)) {
+        ml_vec3f_copy(sp24, (f32*)(p + 0x30));
+        sp24[1] = arg0->position[1] + 25.0f;
+        func_80801B44_chboilerboss(arg0, sp24);
+    }
+}
 
 void func_808019C8_chboilerboss(s32 arg0, f32* arg1)
 {
@@ -309,7 +402,58 @@ void func_80801F10_chboilerboss(Actor* arg0)
     }
 }
 
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18_17 : 15;
+    u32 unk18_16 : 1;
+    u32 unk18_5 : 11;
+    u32 unk18_1 : 4;
+    u32 unk18_0 : 1;
+} BossUnk18;
+
+typedef struct {
+    u8 pad0[0x1B];
+    u8 unk1B_7 : 1;
+    u8 unk1B_6 : 1;
+    u8 unk1B_5 : 1;
+    u8 unk1B_4_1 : 4;
+    u8 unk1B_0 : 1;
+    u8 pad1C[0xE];
+    u8 unk2A;
+} BossUnk1B;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801F44_chboilerboss.s")
+#else
+// NONMATCHING: register choice only (t7/t8 swapped in the unk65 store)
+void func_80801F44_chboilerboss(Actor* arg0)
+{
+    Actor* a;
+
+    if (!arg0->unk64_20) {
+        a = func_80106790(arg0->unk3C);
+        switch (arg0->unk6C_9) {
+        case 0x223:
+            ((BossUnk1B*)a->unk0)->unk2A &= ~0x20;
+            ((BossUnk1B*)a->unk0)->unk1B_4_1 = ((BossUnk18*)a->unk0)->unk18_1 | 1;
+            break;
+        case 0x224:
+            ((BossUnk1B*)a->unk0)->unk2A &= ~0x10;
+            ((BossUnk1B*)a->unk0)->unk1B_4_1 = ((BossUnk18*)a->unk0)->unk18_1 | 2;
+            break;
+        case 0x225:
+            ((BossUnk1B*)a->unk0)->unk2A &= ~0x8;
+            ((BossUnk1B*)a->unk0)->unk1B_4_1 = ((BossUnk18*)a->unk0)->unk18_1 | 4;
+            break;
+        }
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+    }
+    if (func_80101DDC(arg0)) {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    func_80802098_chboilerboss(arg0);
+}
+#endif
 
 void func_80802098_chboilerboss(Actor* arg0)
 {
@@ -324,7 +468,35 @@ void func_80802098_chboilerboss(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80802114_chboilerboss.s")
+void func_80802114_chboilerboss(Actor* arg0)
+{
+    u8* p = actor_getAdditionalMem(arg0, 0);
+
+    if (timer_reachedZero((f32*)(p + 0x5C))) {
+        func_80109EF4(arg0, 0x40);
+    }
+    timer_reachedZero((f32*)(p + 0x48));
+    switch (p[0x55]) {
+    case 0:
+        if (func_800CEAA8(0)) {
+            func_800CE88C(0, 0);
+        }
+        break;
+    case 1:
+        func_800CE8D8(0, 150.0f, 0x96);
+        func_800CE88C(0, 1);
+        p[0x55] = 2;
+        break;
+    case 2:
+        if (func_800CEAD0(0)) {
+            p[0x55] = 3;
+            func_800C4AF0(NULL, &D_80802EE4_chboilerboss);
+            func_80800F34_chboilerboss(arg0, 0xA);
+            func_8080238C_chboilerboss(arg0, 0xF9D, 0);
+        }
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_8080221C_chboilerboss.s")
