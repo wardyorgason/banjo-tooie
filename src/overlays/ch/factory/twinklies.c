@@ -525,7 +525,37 @@ s32 func_80801D94_chfactorytwinklies(Actor* arg0, s32 arg1, Actor* arg2)
 }
 #endif
 
+extern s32 D_8080243C_chfactorytwinklies[];
+extern s16 D_80802478_chfactorytwinklies[];
+extern s32 D_80802468_chfactorytwinklies[];
+s32 func_800B53A4(s32);
+void func_80103DFC(Actor*, f32*);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA3FC(s32, s32);
+void func_800BA22C(s32, s32);
+void actor_mark_delete(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80801DD8_chfactorytwinklies.s")
+#else
+// NONMATCHING: every spill slot 4 bytes off (sp+0x28 array at sp+0x2C, handle and mem shifted too), same frame size
+void func_80801DD8_chfactorytwinklies(Actor* arg0, s32 arg1)
+{
+    s32* mem;
+    s32 handle;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    handle = func_800B53A4(0xC);
+    func_80103DFC(arg0, sp28);
+    func_800BABB8(handle, sp28, sp28, 1.0f, D_8080243C_chfactorytwinklies);
+    func_800BA3FC(handle, D_80802478_chfactorytwinklies[arg0->actorData[5]]);
+    func_800BA22C(handle, 0xC);
+    ((s32*)((u8*)mem + arg1 * 12 + arg0->actorData[5] * 4))[0x10]++;
+    func_8010D930(1, arg0->unk70_0, arg0->position, D_80802468_chfactorytwinklies);
+    actor_mark_delete(arg0);
+}
+#endif
 
 f32 func_80801ED0_chfactorytwinklies(Actor* arg0)
 {
