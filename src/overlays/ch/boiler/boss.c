@@ -502,7 +502,7 @@ void func_80802114_chboilerboss(Actor* arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_8080221C_chboilerboss.s")
 #else
 // NONMATCHING: child pointer lives in $a3 instead of $a2 (register choice only)
-void func_8080221C_chboilerboss(Actor* arg0, s32 arg1, s32 arg2)
+void func_8080221C_chboilerboss(Actor* arg0, s32 arg1, f32 arg2)
 {
     Actor* a;
 

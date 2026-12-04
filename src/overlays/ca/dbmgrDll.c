@@ -121,7 +121,8 @@ void func_808000F4_cadbmgrDll(s32 arg0) {
  */
 s32 func_808004C4_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2);
 s32 func_808003D8_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2);
-void func_80800528_cadbmgrDll(u8 *arg0, s32 arg1, s32 arg2);
+void func_80800528_cadbmgrDll(s32 *arg0, s32 arg1, s32 arg2);
+void func_808005AC_cadbmgrDll(s32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_808000F4_cadbmgrDll(s32 arg0);
 
 #ifndef NONMATCHING

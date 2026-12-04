@@ -1,5 +1,7 @@
 #include "common.h"
 
+extern Actor* func_80106790(Unk80132ED0*);
+
 extern ActorData D_80800A10_chbadshad;
 ActorData* chbadshad_entrypoint_0()
 {
@@ -127,6 +129,7 @@ typedef struct {
     s32 unk1C_30_0 : 31;
 } ShadBits1C;
 
+extern s32 func_8080078C_chbadshad(Actor*, Actor*);
 extern void* func_80105494(Actor*);
 extern s32 func_80104668(Actor*, f32*, f32*, f32*, f32*);
 extern s32 func_8010518C(Actor*);
@@ -234,7 +237,7 @@ void chbadshad_entrypoint_3(Actor* arg0, f32* arg1, s32 arg2, f32 arg3, s16* arg
 #else
 // NONMATCHING: frame size and stack slots (56/0x24-base vs 48/0x18-base), bltz vs bltzl
 extern Actor* func_801084B0(s32, Actor**);
-extern f32 func_8080028C_chbadshad(Unk80132ED0*, Actor*, f32*);
+extern f32 func_8080028C_chbadshad(Actor*, Actor*, f32*);
 void chbadshad_entrypoint_4(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4)
 {
     Actor* b;
@@ -271,7 +274,7 @@ void chbadshad_entrypoint_4(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, f32
 // NONMATCHING: register allocation (arg0/arg1/b in different saved regs) and frame size
 extern void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
 extern void _chbadshad_entrypoint_4();
-extern f32 func_8080028C_chbadshad(Unk80132ED0*, Actor*, f32*);
+extern f32 func_8080028C_chbadshad(Actor*, Actor*, f32*);
 Actor* func_80800664_chbadshad(Actor* arg0, f32* arg1, f32 arg2)
 {
     Actor* b;

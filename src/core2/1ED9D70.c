@@ -44,7 +44,7 @@ extern void func_800F31EC(u8*, s32, s32, s32);
 extern void* func_80100690(s32*);
 extern void* func_801006E0(s32*);
 extern void func_80100938(s32);
-extern void func_801009C4(ImageSlot*, s32);
+extern void func_801009C4(void*, s32);
 extern void func_80100C74(void);
 extern s32 func_801007B8(void*, s32, s32, s32);
 
@@ -214,7 +214,8 @@ typedef struct {
     u8 unk9;
 } ImageSlot9C4;
 
-void func_801009C4(ImageSlot9C4* arg0, s32 arg1) {
+void func_801009C4(void* arg0_, s32 arg1) {
+    ImageSlot9C4* arg0 = (ImageSlot9C4*)arg0_;
     s32 i;
 
     for (i = 0; i < 2; i++) {

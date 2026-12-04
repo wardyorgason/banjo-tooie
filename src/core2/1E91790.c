@@ -313,7 +313,7 @@ void func_800B9108(s32 arg0)
 	D_80127128.unk4 = tmp;
 	if (arg0 < tmp) {
 		data = D_80127128.ptr;
-		aligned4_memcpy(&data->entries[arg0 * 0x18], &data->entries[tmp * 0x18], 0x18);
+		aligned4_memcpy((u8*)data->unk1C + arg0 * 0x18, (u8*)data->unk1C + tmp * 0x18, 0x18);
 	}
 }
 #endif

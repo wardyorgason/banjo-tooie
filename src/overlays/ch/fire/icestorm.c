@@ -134,7 +134,7 @@ void func_80800360_chfireicestorm(s32 arg0)
 // NONMATCHING: the inner s16 switch value is loaded into v1 instead of v0 (register only)
 void func_80800558_chfireicestorm(Actor*, s32);
 void func_80800608_chfireicestorm(Actor*);
-void func_808007EC_chfireicestorm(Actor*);
+Actor* func_808007EC_chfireicestorm(Actor*);
 void func_8080048C_chfireicestorm(Actor*);
 
 s32 func_80800384_chfireicestorm(Actor* arg0, s32 arg1, s32 arg2)
