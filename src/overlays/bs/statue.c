@@ -45,6 +45,13 @@ void func_800CE8D8(s32, f32, s32);
 s32 func_800CEAD0(s32);
 s32 func_8001211C(void);
 void func_80099B94(PlayerState*);
+void func_8009BB24(PlayerState*, f32*);
+int bakey_released(PlayerState*, s32);
+s32 player_canFullJump(PlayerState*);
+void baphysics_reset_gravity(PlayerState*);
+s32 func_8008DF8C(PlayerState*, s32);
+int player_isStable(PlayerState*);
+void func_80800790_bsstatue(PlayerState*);
 
 extern s32 D_808015A0_bsstatue[];
 extern s32 D_808015B0_bsstatue[];
@@ -271,7 +278,49 @@ void func_8080081C_bsstatue(PlayerState *self)
     func_8080054C_bsstatue(self, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_8080084C_bsstatue.s")
+void func_8080084C_bsstatue(PlayerState* self)
+{
+    s32 ret;
+    f32 sp20[3];
+
+    ret = 0;
+    bsstatue_entrypoint_0(self);
+    func_8009BB24(self, sp20);
+    if ((bakey_released(self, 8) && 0.0f < sp20[1]) || !player_canFullJump(self)) {
+        baphysics_reset_gravity(self);
+    }
+    switch (self->unk15C.bytes[0]) {
+    case 1:
+        if (baanim_isStopped(self)) {
+            func_8080054C_bsstatue(self, 2);
+        }
+        break;
+    case 2:
+        func_80800790_bsstatue(self);
+        if (baanim_isStopped(self)) {
+            func_8080054C_bsstatue(self, 3);
+        }
+        break;
+    case 3:
+        func_80800790_bsstatue(self);
+        if (func_8008DF8C(self, 0x5A)) {
+            func_8080054C_bsstatue(self, 4);
+        }
+        break;
+    case 4:
+        func_80800790_bsstatue(self);
+        if (player_isStable(self)) {
+            func_8080054C_bsstatue(self, 5);
+        }
+        break;
+    case 5:
+        if (baanim_isStopped(self)) {
+            ret = 0xF9;
+        }
+        break;
+    }
+    bs_setState(self, ret);
+}
 
 s32 bsstatue_entrypoint_3(s32 arg0)
 {
