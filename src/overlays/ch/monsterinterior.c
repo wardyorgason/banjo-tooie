@@ -168,7 +168,118 @@ void func_808000BC_chmonsterinterior(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808002D4_chmonsterinterior.s")
+#else
+// NONMATCHING: func_808009C0 called via jalr (its prototype has f32 arg2, original passes an int, so it is cast); register numbers, schedule, jump table label
+void func_8080078C_chmonsterinterior(Actor *, s32, s32);
+s32 func_808009C0_chmonsterinterior(Actor *, s32, f32);
+void func_8080068C_chmonsterinterior(Actor *);
+extern void _bsfirstp_entrypoint_18();
+s32 func_808002D4_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+
+    switch (arg1) {
+    default:
+    case 0x2F:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3E:
+    case 0x3F:
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x44:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x51:
+    case 0x52:
+    case 0x53:
+    case 0x54:
+    case 0x55:
+    case 0x57:
+    case 0x59:
+        return 0;
+    case 0x2E:
+        func_8080078C_chmonsterinterior(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x30:
+        return ((s32 (*)(Actor *, s32, s32))func_808009C0_chmonsterinterior)(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+    case 0x3D:
+        func_80800A44_chmonsterinterior(arg0, arg2);
+        return 1;
+    case 0xB:
+        if (arg2 == 6) {
+            _susubgame_entrypoint_4(arg0, p + 0x10);
+            func_800F7B9C(character_getActiveIndex(), 0x62);
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_80101FDC(arg0, 7);
+            return 4;
+        }
+        return 3;
+    case 0x49:
+        idx = character_getActiveIndex();
+        if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) != 1) {
+            return 0;
+        }
+        if (_glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+            return 0;
+        }
+        if (!func_800DA9E4(0x370, 1)) {
+            func_800F49D4(idx, _bsfirstp_entrypoint_18, 0);
+            _susubgame_entrypoint_6(arg0, p + 0x10, 0, 0x20, 0);
+            _chintrotext_entrypoint_2(1);
+        } else {
+            func_800F49D4(idx, 0, 0);
+            func_800F7B9C(idx, 0x8F);
+            func_800F7B9C(idx, 0x63);
+            func_800F7C58(idx, 0x61, 0);
+            _susubgame_entrypoint_5(arg0, (s32)(p + 0x10), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 0x46, 0, 0xB3);
+            func_800F82D4(character_getActiveIndex(), 2);
+        }
+        func_80101FDC(arg0, 2);
+        return 1;
+    case 0x77:
+        _subaddiedialog_entrypoint_11(arg0->unk0, func_800D395C() ? 0x181A : 0x17F2, 0x46, 0, 0xB3);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x56:
+        return _susubgame_entrypoint_3(arg0, p + 0x10, arg2 & 0xFFFF, (arg2 & 0xFFFF0000) >> 16);
+    case 0x58:
+        if (arg2 == 0xCEB) {
+            _susubgame_entrypoint_4(arg0, p + 0x10);
+        } else if (arg2 == 0xCEC) {
+            func_8080068C_chmonsterinterior(arg0);
+            _susubgame_entrypoint_4(arg0, p + 0x10);
+        }
+        return 1;
+    }
+}
+#endif
 
 void func_8080060C_chmonsterinterior(Actor *arg0)
 {
@@ -207,9 +318,7 @@ void func_8080068C_chmonsterinterior(Actor *arg0)
 }
 #endif
 
-void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
 void func_80108BD4(Actor *, s32);
-void func_800F82D4(s32, s32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080078C_chmonsterinterior.s")
 #else
