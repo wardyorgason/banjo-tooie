@@ -34,6 +34,16 @@ void func_800CE8D8(s32, f32, s32);
 void func_800CE88C(s32, s32);
 void _susubgame_entrypoint_5(Actor*, void*, s32, s32, s32);
 s32 _susubgame_entrypoint_3(Actor*, void*, s32, s32);
+f32 time_getDelta(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800C4B70(s32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void func_800C3FC0(s32, f32, s32);
+s32 func_800CEAD0(s32);
+s32 func_800BEA88(s32);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+extern s32 D_80801990_chlagoonufoint;
+extern void _chlagoonufoint_entrypoint_5();
 
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
@@ -105,7 +115,49 @@ void func_80800240_chlagoonufoint(Actor* arg0)
     _susubgame_entrypoint_11(0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800294_chlagoonufoint.s")
+#else
+// NONMATCHING: register choice/scheduling throughout, and the 20000.0f/0.4f/0.95f constants load from .rodata instead of the R_808018E4 slot
+void func_80800294_chlagoonufoint(Actor* arg0)
+{
+    f32 delta;
+    f32 f2;
+
+    delta = time_getDelta();
+    f2 = ((f32*)arg0->actorData)[5];
+    if ((f2 != 0.0f) && ((((f32*)arg0->actorData)[3] += f2 * delta, (f2 > 0.0f) && (((f32*)arg0->actorData)[4] < ((f32*)arg0->actorData)[3])) || ((f2 < 0.0f) && (((f32*)arg0->actorData)[3] < ((f32*)arg0->actorData)[4])))) {
+        ((f32*)arg0->actorData)[3] = ((f32*)arg0->actorData)[4];
+        ((f32*)arg0->actorData)[5] = 0.0f;
+    }
+    if (((f32*)arg0->actorData)[3] != 0.0f) {
+        func_800C4B70((s32)ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 20000.0f, 20000.0f));
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32*)&D_80801990_chlagoonufoint);
+        if (((f32*)arg0->actorData)[6] <= 0.0f) {
+            func_800C3FC0(0x67A, ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 0.4f, 1.0f), 0x4650);
+            ((f32*)arg0->actorData)[6] = ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 0.95f, 0.25f);
+        } else {
+            ((f32*)arg0->actorData)[6] -= delta;
+        }
+    }
+    switch (((u32)(*(u16*)((u8*)arg0 + 0x72))) >> 10) {
+    case 2:
+        if (((u32)(*(u8*)((u8*)arg0 + 0x79)) >> 4) == 4) {
+            func_8080000C_chlagoonufoint(arg0, 4);
+        } else if (func_800CEAD0(0) != 0) {
+            func_8080000C_chlagoonufoint(arg0, 3);
+        }
+        break;
+    case 3:
+        arg0->unk58 -= time_getDelta();
+        if (arg0->unk58 < 0.0f) {
+            func_8080000C_chlagoonufoint(arg0, 1);
+        }
+        break;
+    }
+    _glid_entrypoint_0(func_800BEA88(0), 0x11, _chlagoonufoint_entrypoint_5, arg0->unk0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808004D8_chlagoonufoint.s")
