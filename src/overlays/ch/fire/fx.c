@@ -21,6 +21,18 @@ void func_800C3584(u8, f32, f32);
 void func_800C3BDC(u8);
 void _subaddieaudioloop_entrypoint_2(Actor*);
 extern s16 D_80801290_chfirefx[];
+void chfirefx_entrypoint_4(Actor*, void*);
+f32 ml_max_f(f32, f32);
+s32 func_800E3E8C(f32*, f32);
+void *asset_load(s32);
+void func_800E2588(u32);
+void func_800E2594(void*, void*);
+void func_800E24D8(s32);
+void func_800E2A14(void*);
+void func_800E2720(void*, s32, s32, f32*, f32*, s32);
+void ml_vec3s_to_vec3f(f32*, s16*);
+void ml_vec3f_add(f32*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
 
 /* chfirefx memory block layout (guess: see notes) */
 typedef struct {
@@ -28,6 +40,30 @@ typedef struct {
     /* 0x04 */ s32 unk4;
     /* 0x08 */ s32 unk8[6];
 } ChFireFxMem;
+
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ s16 unk8[3];
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ f32 unk10;
+} ChFireFxEntry;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s16 unkC;
+    /* 0x0E */ s16 unkE;
+    /* 0x10 */ s16 unk10;
+    /* 0x12 */ s16 unk12;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ s32 unk18[2];
+    /* 0x20 */ ChFireFxEntry entries[1];
+} ChFireFxMem4;
 
 extern ActorData D_80801200_chfirefx;
 ActorData* chfirefx_entrypoint_0()
@@ -55,7 +91,41 @@ void func_80800018_chfirefx(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_3.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_4.s")
+#else
+// NONMATCHING: register numbers (s0/s1), pos/sc stack slots swapped, e init scheduling, .rodata vs R_ label
+void chfirefx_entrypoint_4(Actor *arg0, void *arg1)
+{
+    ChFireFxMem4 *mem;
+    ChFireFxEntry *e;
+    void *model;
+    s32 i;
+    f32 scale;
+    f32 sc[3];
+    f32 pos[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_800E3E8C(arg0->position, ml_max_f(75.0f, (f32)mem->unk12) * 2.5f * 0.6f)) {
+        arg0->unk7C_12 = 1;
+        e = mem->entries;
+        if (mem->unk8 != 0) {
+            model = asset_load(0x9CE);
+            func_800E2588(1);
+            func_800E2594(arg1, model);
+            func_800E24D8(1);
+            for (i = 0; i < mem->unk8; i++, e++) {
+                scale = e->unk10 * mem->unk4 * 0.5f;
+                ml_vec3s_to_vec3f(pos, e->unk8);
+                ml_vec3f_add(pos, arg0->position);
+                ml_vec3f_assign_value(sc, scale, scale, scale);
+                func_800E2720(arg1, (s32)e->unk0, e->unk6, pos, sc, 0xC0);
+            }
+            func_800E2A14(arg1);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_5.s")
