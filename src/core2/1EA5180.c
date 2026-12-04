@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory.h"
 
 extern s32 D_8012AE80;
 extern u8 D_8012AE98[];
@@ -378,7 +379,32 @@ s32 func_800CC6CC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCEF4.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCFEC.s")
+typedef struct {
+    u8 pad0[4];
+    u8 *unk4;
+    u8 pad8[4];
+    u8 *unkC;
+    u8 pad10[4];
+    u8 *unk14;
+    u8 pad18[0xC8];
+    u8 *unkE0;
+} GcboundDefrag;
+
+void func_800CCFEC(void)
+{
+    if (((GcboundDefrag *)&D_8012AE80)->unk4) {
+        ((GcboundDefrag *)&D_8012AE80)->unk4 = defrag(((GcboundDefrag *)&D_8012AE80)->unk4);
+    }
+    if (((GcboundDefrag *)&D_8012AE80)->unkC) {
+        ((GcboundDefrag *)&D_8012AE80)->unkC = defrag(((GcboundDefrag *)&D_8012AE80)->unkC);
+    }
+    if (((GcboundDefrag *)&D_8012AE80)->unk14) {
+        ((GcboundDefrag *)&D_8012AE80)->unk14 = defrag(((GcboundDefrag *)&D_8012AE80)->unk14);
+    }
+    if (((GcboundDefrag *)&D_8012AE80)->unkE0) {
+        ((GcboundDefrag *)&D_8012AE80)->unkE0 = defrag(((GcboundDefrag *)&D_8012AE80)->unkE0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD08C.s")
 
