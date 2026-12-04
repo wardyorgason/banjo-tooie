@@ -91,7 +91,97 @@ void func_8080010C_chfantasycannon(Actor* arg0)
 }
 #endif
 
+extern s32 func_80101E14(Actor*, f32);
+extern f32 func_80101F24(Actor*);
+extern s32 func_80101DDC(Actor*);
+extern void func_800F4CEC(s32, u32);
+extern void func_800F4CC0(s32);
+extern s32 character_isStable(s32);
+extern s32 func_800F7B9C(s32, u32);
+extern void func_800F8294(s32, f32*);
+extern f32 func_80013970(f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+void func_80800544_chfantasycannon(Actor*, s32);
+void func_808008B0_chfantasycannon(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800228_chfantasycannon.s")
+#else
+// NONMATCHING: float/temp register numbers; .rodata labels
+void func_80800228_chfantasycannon(Actor* arg0)
+{
+    f32 g;
+    f32 sp38[3];
+    f32 f;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_80800050_chfantasycannon(arg0)) {
+            func_80800544_chfantasycannon(arg0, 3);
+        } else {
+            g = arg0->scale * 226.0f * 0.75f;
+            _sudeflect_entrypoint_0(arg0->position, g, g, 0xE);
+        }
+        break;
+    case 2:
+        if (timer_reachedZero_dupe(&arg0->unk54)) {
+            func_80800544_chfantasycannon(arg0, 3);
+        }
+        break;
+    case 3:
+        if (func_80101E14(arg0, 0.47f)) {
+            func_800C3F48(0x7FFB5E0D);
+            func_80800544_chfantasycannon(arg0, 4);
+        }
+        if (func_80101E14(arg0, 0.16f)) {
+            func_800F4CEC(character_getActiveIndex(), 0x2E);
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFEF;
+        }
+        if (func_80101E14(arg0, 0.01f)) {
+            func_800C3F48(0x665B5E0C);
+        }
+        if (func_80101F24(arg0) <= 0.3f) {
+            f = ml_map_f(func_80101F24(arg0), 0.0f, 0.16f, 0.0f, 1.0f);
+            func_800EFE50(sp38, (f32*)&arg0->actorData[4], arg0->position, f);
+            sp38[1] = sp38[1] + func_80013970(f * 180.0f) * 300.0f;
+            func_800F8294(character_getActiveIndex(), sp38);
+        }
+        break;
+    case 4:
+        if (func_80101DDC(arg0)) {
+            func_80800544_chfantasycannon(arg0, 5);
+        } else if (0.5f <= func_80101F24(arg0)) {
+            func_808000A4_chfantasycannon();
+            if (!arg0->unk64_20) {
+                if (func_80101E14(arg0, 0.5f)) {
+                    *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) | 0x10;
+                    func_800F4CC0(character_getActiveIndex());
+                }
+            }
+        }
+        func_800F7B9C(character_getActiveIndex(), 0x8C);
+        func_808008B0_chfantasycannon(arg0);
+        break;
+    case 5:
+        func_808000A4_chfantasycannon();
+        if (character_isStable(character_getActiveIndex())) {
+            func_80800544_chfantasycannon(arg0, 6);
+        }
+        func_800F7B9C(character_getActiveIndex(), 0x8C);
+        func_808008B0_chfantasycannon(arg0);
+        break;
+    case 6:
+        if (timer_reachedZero_dupe(&arg0->unk54)) {
+            func_80800544_chfantasycannon(arg0, 1);
+        } else {
+            func_808008B0_chfantasycannon(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800544_chfantasycannon.s")
 
