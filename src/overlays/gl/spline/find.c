@@ -66,4 +66,34 @@ s32 glsplinefind_entrypoint_3(f32 *arg0) {
     return -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/find/glsplinefind_entrypoint_4.s")
+#else
+// NONMATCHING: the two f32[3] temporaries sit at sp+0x5C/sp+0x50 instead of sp+0x58/sp+0x4C (4 bytes high)
+s32 glsplinefind_entrypoint_4(s32 *arg0, s32 *arg1) {
+    GlSplineFindUnk *s;
+    GlSplineFindSpline *spline;
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 *pt;
+    s32 i;
+    s32 j;
+    s32 n;
+
+    s = func_800D7400();
+    ml_vec3i_to_vec3f(sp58, arg0);
+    ml_vec3i_to_vec3f(sp4C, arg1);
+    for (i = 0; i < s->unk188; i++) {
+        spline = func_8001B798(((s16 *)func_8001B798(s->unk184))[i]);
+        n = spline->unk2;
+        pt = spline->unk14[0];
+        for (j = 0; j < n; j++) {
+            if (ml_vec3f_is_equal(sp58, pt) && ml_vec3f_is_equal(sp4C, pt + 3)) {
+                return i;
+            }
+            pt += 3;
+        }
+    }
+    return -1;
+}
+#endif
