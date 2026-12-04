@@ -105,7 +105,55 @@ void func_808000C8_chcredits()
     _glcutDll_entrypoint_17();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_808000E8_chcredits.s")
+typedef struct {
+    u8 unk0;
+    u8 state;
+    u8 mode;
+} CreditsAt3;
+
+extern CreditsAt3 D_80127610;
+
+#define CRED3 (&D_80127610)
+
+void func_808000E8_chcredits(void)
+{
+    switch (CRED3->mode) {
+    case 0:
+        switch (CRED3->state) {
+        case 0:
+            func_808000B4_chcredits(1);
+            break;
+        case 1:
+            func_808000C8_chcredits();
+            break;
+        }
+        break;
+    case 1:
+        _gcfrontend_entrypoint_9(0x85);
+        switch (CRED3->state) {
+        case 0:
+            func_808000B4_chcredits(2);
+            break;
+        case 2:
+            func_808000C8_chcredits();
+            break;
+        }
+        break;
+    case 2:
+        switch (CRED3->state) {
+        case 0:
+            func_808000B4_chcredits(1);
+            break;
+        case 1:
+            func_808000B4_chcredits(2);
+            break;
+        case 2:
+            func_808000C8_chcredits();
+            break;
+        }
+        break;
+    }
+}
 
 extern void func_808000E8_chcredits(void);
 extern void _glcutDll_entrypoint_22(u32);
