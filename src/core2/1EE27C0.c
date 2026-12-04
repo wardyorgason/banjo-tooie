@@ -233,7 +233,129 @@ void func_80109C4C(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, Unk80132ED
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109CC4.s")
+#else
+// NONMATCHING: f32 arg spilled (swc1/lw) instead of mfc1 -> frame 0x60 vs 0x50, register numbers
+typedef struct {
+    Unk80132ED0* unk0;
+    s32 unk4;
+    u32 pad8_5 : 27;
+    u32 unk8_4 : 1;
+    u32 unk8_3 : 1;
+    u32 unk8_2 : 1;
+    u32 unk8_1 : 1;
+    u32 unk8_0 : 1;
+} Unk80109CC4_Item;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 (*unk10)(Unk80132ED0*, Unk80132ED0*);
+} Unk80109CC4_Cb;
+
+typedef union {
+    f32 f;
+    s32 i;
+} Unk80109CC4_F32Bits;
+
+s16** func_800BE444(f32*);
+s32 func_800CB854(s32*);
+Unk80109CC4_Item* func_800E9E88(s16*);
+Unk80109CC4_Item* func_800E9EB4(s16*);
+s32 _glhittableDll_entrypoint_1(Unk80132ED0*, Unk80132ED0*);
+
+s32 func_80109CC4(f32* arg0, f32 arg1, Unk80132ED0* arg2)
+{
+    s16** list;
+    Unk80109CC4_Item* p;
+    Unk80109CC4_Item* end;
+    Unk80109CC4_Cb* cb;
+    Unk80109CC4_F32Bits bits;
+    Unk80132ED0* obj;
+    Actor* actor;
+    u32 mask;
+    s32 ret;
+
+    ret = 0;
+    list = func_800BE444(arg0);
+    mask = 0;
+    if (func_800CB854(NULL) != 0)
+    {
+        mask = 1 << (func_800CB854(NULL) + 0x1F);
+    }
+    while (*list != 0)
+    {
+        p = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; p < end; p++)
+        {
+            if (p->unk8_4 == 0)
+            {
+                continue;
+            }
+            if (p->unk8_0 == 0)
+            {
+                continue;
+            }
+            obj = p->unk0;
+            if (obj == arg2)
+            {
+                continue;
+            }
+            if (obj->unk28_9 == 0)
+            {
+                continue;
+            }
+            if ((*(u16*)((u8*)obj + 0x18) & 1) == 0)
+            {
+                continue;
+            }
+            if (obj->unk14 == 0)
+            {
+                continue;
+            }
+            if (obj->unk14 == 0xFFFF)
+            {
+                continue;
+            }
+            if ((*(u32*)((u8*)arg2 + 0x24) >> 22) == (*(u32*)((u8*)obj + 0x24) >> 22))
+            {
+                continue;
+            }
+            actor = func_80106790(obj);
+            if (actor->unk64_17)
+            {
+                continue;
+            }
+            if ((*(u16*)((u8*)actor + 0x66) & mask) != 0)
+            {
+                continue;
+            }
+            bits.f = arg1;
+            if (func_801098D0(arg0, bits.i, (Unk801098D0*)obj) == 0)
+            {
+                continue;
+            }
+            cb = (Unk80109CC4_Cb*)func_800EC3C4(obj);
+            if (cb->unk10 != 0)
+            {
+                if (cb->unk10(obj, arg2) == 0)
+                {
+                    continue;
+                }
+            }
+            ret = 1;
+            *(u8*)((u8*)actor + 0x73) |= 2;
+            if (_glhittableDll_entrypoint_1(arg2, obj) == 0)
+            {
+                func_800EB210(obj, arg2, 1);
+            }
+        }
+        list++;
+    }
+    return ret;
+}
+#endif
 
 s32 func_80109EE0(Actor* arg0, s32 arg1)
 {
