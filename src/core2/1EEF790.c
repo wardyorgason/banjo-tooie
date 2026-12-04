@@ -123,7 +123,40 @@ void func_801160DC(PlayerState *self, f32 arg1)
     CAM(self)->unk48 = 1;
 }
 
+void func_800F2388(f32 *, f32 *, f32 *);
+f32 func_800F22EC(f32 *);
+f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
+f32 time_getDelta(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80116120.s")
+#else
+// NONMATCHING: the 0.01f literal is emitted under a .rodata label instead of D_80126624 (right offset, section base vs symbol), and one lw t6,72(sp) is scheduled two instructions earlier; same calls in the order 800F2388, 800F22EC, time_getDelta, 800FF060, same branches and constants.
+void func_80116120(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4, f32 arg5)
+{
+    f32 dir[2];
+    f32 len;
+    f32 ratio;
+
+    func_800F2388(dir, arg0, arg1);
+    len = func_800F22EC(dir);
+    if (0.01f < len) {
+        ratio = func_800FF060(len, arg2, arg4, arg5, arg3, time_getDelta());
+        if (len < ratio) {
+            arg2[0] = 0.0f;
+            ratio = 1.0f;
+        }
+        else {
+            ratio = ratio / len;
+        }
+        arg1[0] += dir[0] * ratio;
+        arg1[1] += dir[1] * ratio;
+    }
+    else {
+        arg2[0] = 0.0f;
+    }
+}
+#endif
 
 void func_80115EA8(f32, f32 *, f32 *, f32, f32, f32);
 void func_80116120(f32 *, f32 *, f32 *, f32, f32, f32);
