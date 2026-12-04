@@ -29,6 +29,12 @@ extern void mlMtxSet(MtxF*);
 extern void mlMtxRotatePYR(f32, f32, f32);
 extern void mlMtxGet(MtxF*);
 extern void func_800F2C1C(MtxF*, f32*);
+extern s32 func_800E3E8C(s32, f32);
+extern void* asset_load(s32);
+extern void* func_800DE448(f32*, f32*, s32, f32*, s32);
+extern void func_800DF410(s32);
+extern void func_800DF830(s32);
+extern s32 _subaddiefade_entrypoint_0(Actor*);
 
 void func_80800000_chnewfreezy()
 {
@@ -207,7 +213,60 @@ f32 func_808012F8_chnewfreezy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/chnewfreezy_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808016B4_chnewfreezy.s")
+#else
+// NONMATCHING: no home-slot store of unused arg1; lw vs lwc1 for the 3rd arg; temp regs
+typedef struct {
+    u8 pad0[0xC];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 pad18[0x34];
+    s32 unk4C;
+    u8 pad50[0xC];
+    s8 unk5C;
+    s8 unk5D;
+    u8 pad5E[2];
+} NewfreezyEntry;
+
+void func_808016B4_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    NewfreezyEntry* p;
+    void* assets[3];
+    s32 i;
+    u32 count;
+
+    if (!func_800E3E8C((s32)((u8*)arg0 + 0x28), (f32)(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7)))
+    {
+        return;
+    }
+    p = actor_getAdditionalMem(arg0, 0);
+    assets[0] = asset_load(0x74C);
+    assets[1] = asset_load(0x74D);
+    assets[2] = asset_load(0x74E);
+    i = 0;
+    count = arg0->unk6C_0 & 0x1FF;
+    if (count != 0)
+    {
+        do
+        {
+            if (p->unk5C != 3)
+            {
+                if (_subaddiefade_entrypoint_0(arg0) < 0xFF)
+                {
+                    func_800DF410(_subaddiefade_entrypoint_0(arg0));
+                }
+                func_800DF830(2);
+                func_800DE448((f32*)((u8*)p + 0x3C), (f32*)&p->unkC, p->unk4C, NULL, (s32)assets[p->unk5D]);
+                count = arg0->unk6C_0 & 0x1FF;
+            }
+            i++;
+            p++;
+        } while ((u32)i < count);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808017FC_chnewfreezy.s")
