@@ -42,6 +42,13 @@ void func_800C8FE0(s32, s32);
 void func_80801A9C_chfactorymagnet(Actor*, f32*, f32*);
 extern f32 D_8080298C_chfactorymagnet[];
 extern f32 D_80802998_chfactorymagnet[];
+s16 _chmumbopad_entrypoint_0(s32);
+void _sumumbofx_entrypoint_0(Actor*, s32, s32, s16);
+void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_24(void*, s32);
+void _sumumbofx_entrypoint_25(void*, s32, s32*);
+void _sumumbofx_entrypoint_28(void*, f32*, s32, s32);
+void func_8010A800(Actor*, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -59,7 +66,28 @@ void func_8080083C_chfactorymagnet(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800B20_chfactorymagnet.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800E40_chfactorymagnet.s")
+#else
+// NONMATCHING: the zeroed 3-word array sits at sp+44 instead of sp+40 (same frame size, same behaviour)
+void* func_80800E40_chfactorymagnet(Actor* arg0)
+{
+    s32 sp28[3];
+    void* mem;
+
+    sp28[0] = 0;
+    sp28[1] = 0;
+    sp28[2] = 0;
+    _sumumbofx_entrypoint_0(arg0, 0, 0x28, (s16)_chmumbopad_entrypoint_0(0xA));
+    mem = actor_getAdditionalMem(arg0, 0);
+    _sumumbofx_entrypoint_2(mem);
+    _sumumbofx_entrypoint_25(mem, 0x8C, sp28);
+    _sumumbofx_entrypoint_24(mem, 0x3F266666);
+    func_8010A800(arg0, 2);
+    _sumumbofx_entrypoint_28(mem, arg0->position, 0x44FA0000, 0x457A0000);
+    return mem;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800EF0_chfactorymagnet.s")
 
