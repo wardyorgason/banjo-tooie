@@ -31,6 +31,18 @@ extern SparkVec3 D_80801088_chfactorysparkroom;
 extern SparkVec3 D_808010E4_chfactorysparkroom;
 extern SparkVec3 D_808010F0_chfactorysparkroom;
 s32 timer_reachedZero_dupe(f32*);
+void func_800E3980(f32*);
+s32 func_800F1E6C(f32*, f32*, f32*);
+f32 func_80013970(f32);
+s32 rand_iBounded(s32, s32);
+void func_800DF830(s32);
+void func_800DF744(s32, s32);
+s32 func_8010347C(void*);
+void* func_800DE498(void*, f32*, f32*, f32, f32*, s32);
+void* asset_load(s32);
+void func_800F5A2C(s32, s32, f32*);
+f32 func_800F1828(f32*, f32*);
+f32 ml_vec3f_distance(f32*, f32*);
 f32 ml_map_f(f32, f32, f32, f32, f32);
 u32 character_getActiveIndex(void);
 void character_getCoords(s32, f32*);
@@ -48,10 +60,6 @@ void func_80018820(s32, f32, f32);
 void _subaddieaudioloop_entrypoint_2(Actor*);
 s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, s32*);
 void func_808005E0_chfactorysparkroom(Actor*, f32*);
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")
-#else
-// NONMATCHING: stack slot of v38 (+4) and R_ rodata labels
 void func_808006D0_chfactorysparkroom(Actor*, f32);
 void func_808007E0_chfactorysparkroom(Actor*);
 void func_80800B60_chfactorysparkroom(Actor*, s32);
@@ -89,7 +97,6 @@ void func_80800000_chfactorysparkroom(Actor* arg0)
     }
     *(u8*)((u8*)arg0 + 0x50) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x50), arg0->position, 0, D_80801070_chfactorysparkroom, arg0->unk70_0);
 }
-#endif
 #endif
 
 #ifndef NONMATCHING
@@ -173,6 +180,10 @@ void func_8080013C_chfactorysparkroom(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808005E0_chfactorysparkroom.s")
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")
+#else
+// NONMATCHING: stack slot of v38 (+4) and R_ rodata labels
 void func_808006D0_chfactorysparkroom(Actor* arg0, f32 arg1)
 {
     f32 v54[3];
@@ -194,6 +205,7 @@ void func_808006D0_chfactorysparkroom(Actor* arg0, f32 arg1)
         func_800C8E84(*(s32*)(mem + 0x200 + i * 4), (u32*)v38);
     }
 }
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808007E0_chfactorysparkroom.s")
@@ -213,7 +225,60 @@ void func_808007E0_chfactorysparkroom(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800838_chfactorysparkroom.s")
+#else
+// NONMATCHING: stack frame 8 bytes smaller, local vec slots, a move scheduling, R_ rodata labels
+void func_80800838_chfactorysparkroom(Actor* arg0, void* arg1)
+{
+    SparkItem* p;
+    u32 i;
+    f32 f20;
+    f32 f;
+    void* asset;
+    f32 posB4[3];
+    f32 posA8[3];
+    f32 pos94[3];
+    f32 pos88[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < arg0->unk6C_0; i++, p++) {
+        if (p->unk4 > 0.0f) {
+            f20 = ml_map_f(p->unk4, p->unk0, 0.0f, p->unk8, p->unkC);
+            func_800C7A68(func_800D7520(p->unk18), f20, posB4);
+            func_800E3980(posA8);
+            func_800F1E6C(posB4, posA8, &arg0->rotation[1]);
+            arg0->scale = func_80013970(f20 * 180.0f);
+            if (arg0->scale > 0.5f) {
+                arg0->scale = rand_f() * 0.2f + 0.8f;
+            } else {
+                arg0->scale = arg0->scale + arg0->scale;
+            }
+            posA8[0] = -90.0f;
+            posA8[2] = 0.0f;
+            posA8[1] = arg0->rotation[1] - 90.0f;
+            func_800DF830(1);
+            func_800DF744(1, rand_iBounded(1, 5));
+            func_800DE498(arg1, posB4, posA8, arg0->scale, 0, func_8010347C(arg0->unk0));
+        }
+    }
+    f = (f32)arg0->unk74_7 / 10.0f * 0.3f;
+    if (f < arg0->unk54) {
+        asset = asset_load(0x6B9);
+        for (i = 0; i != 10; i++) {
+            func_800F5A2C(character_getActiveIndex(), i, pos94);
+            func_800F1E6C(arg0->position, pos94, &pos88[1]);
+            pos88[0] = func_800F1828(pos94, arg0->position);
+            pos88[2] = 0.0f;
+            pos88[1] = pos88[1] - 90.0f;
+            f20 = ml_vec3f_distance(arg0->position, pos94) / 100.0f;
+            func_800DF830(1);
+            func_800DF744(1, rand_iBounded(1, 5));
+            func_800DE498(arg1, arg0->position, pos88, f20, 0, (s32)asset);
+        }
+    }
+}
+#endif
 
 typedef struct {
     /* 0x00 */ f32 unk0;
