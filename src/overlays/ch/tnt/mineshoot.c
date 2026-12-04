@@ -428,7 +428,75 @@ s32 func_80801658_chtntmineshoot(Actor *arg0)
 }
 #endif
 
+s32 func_800FC660(s32);
+s32 func_80801A18_chtntmineshoot(Actor *, s32, s32);
+s32 func_80801A54_chtntmineshoot(Actor *, s32, s32);
+void func_80800E64_chtntmineshoot(Actor *, s32);
+s32 func_80801658_chtntmineshoot(Actor **);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801714_chtntmineshoot.s")
+#else
+// NONMATCHING: frame 32 vs 48, stack slots, branch-likely, trailing dead block, $t registers
+s32 func_80801714_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x49:
+        if (func_800D395C()) {
+            i = func_80801658_chtntmineshoot(&arg0);
+            p = actor_getAdditionalMem(arg0, 0);
+            *(s32 *)p = i;
+            func_80800E64_chtntmineshoot(arg0, 8);
+        } else if (!collectable_isSpawned(0xF, 1)) {
+            i = func_80801658_chtntmineshoot(&arg0);
+            p = actor_getAdditionalMem(arg0, 0);
+            *(s32 *)p = i;
+            func_80800E64_chtntmineshoot(arg0, 2);
+        } else {
+            *(s32 *)p = 0;
+        }
+        return 1;
+    case 5:
+        func_80800E64_chtntmineshoot(arg0, func_800D395C() ? 10 : 5);
+        func_800F7F98(character_getActiveIndex(), 1);
+        return 1;
+    case 0x4F:
+        i = *(s32 *)p - 1;
+        *(s32 *)p = i;
+        if (i != 0) {
+            if (!func_800D395C() && arg0->unk70_10 == 2) {
+                func_80800E64_chtntmineshoot(arg0, 3);
+            }
+            if (arg0->unk70_10 == 3) {
+                func_800FC660(0xE);
+            }
+        } else {
+            i = func_800D395C() ? 0xB : 4;
+            func_800FC660(0x10);
+            func_80800E64_chtntmineshoot(arg0, i);
+        }
+        return 1;
+    case 0x30:
+        return func_80801A18_chtntmineshoot(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+    case 0x2E:
+        func_80801A54_chtntmineshoot(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x9F:
+        func_80800E64_chtntmineshoot(arg0, 7);
+        return 1;
+    case 0x96:
+        if (!func_800D395C()) {
+            return 0;
+        }
+        func_80800E64_chtntmineshoot(arg0, 0xC);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 s32 func_80801974_chtntmineshoot(Actor *arg0, s32 arg1)
 {
