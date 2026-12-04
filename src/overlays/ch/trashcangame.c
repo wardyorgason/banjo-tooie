@@ -67,6 +67,14 @@ typedef struct {
 } FourWords;
 extern FourWords D_80803164_chtrashcangame;
 extern s32 D_80803174_chtrashcangame[];
+s32 func_800C954C(void);
+s32 flag_getValue(s32);
+void *func_800CC63C(s32, s32);
+void _subaddiemulti_entrypoint_6(void *, s32);
+void func_800D2498(s32, s32, s32);
+s32 func_800CEAD0(s32);
+void func_80108B04(Actor *, u32);
+s32 func_800D28A0(s32);
 
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
@@ -276,7 +284,50 @@ void func_80801CF0_chtrashcangame(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801D54_chtrashcangame.s")
+#else
+// NONMATCHING: float constant uses .rodata+616 instead of R_80802F98 (earlier float fns unmatched)
+void func_80801D54_chtrashcangame(Actor *arg0) {
+    void *p;
+    s32 i;
+
+    switch (arg0->unk70_10) {
+        case 1:
+            if (func_800C954C()) {
+                break;
+            }
+            if (flag_getValue(0x6AD) == 0) {
+                func_80801EE8_chtrashcangame(arg0, 2);
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            p = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+            _subaddiemulti_entrypoint_6(p, ((s32 *)p)[4]);
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                func_800D2498(i + 0xC3, func_80800014_chtrashcangame(arg0, i), 0);
+            }
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                arg0->unk58 = 0.3f;
+                func_80108B04(arg0, 0);
+            }
+            if (func_800CEAD0(0)) {
+                func_80801EE8_chtrashcangame(arg0, 4);
+            }
+            break;
+        case 4:
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                if (arg0->actorData[2] == i) {
+                    func_800D28A0(i + 0xC3);
+                }
+                func_800D2498(i + 0xC3, func_80800014_chtrashcangame(arg0, i), 0);
+            }
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801EE8_chtrashcangame.s")
 
