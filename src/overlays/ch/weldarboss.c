@@ -88,6 +88,12 @@ f32 func_800F1DF4(f32[3], f32[3]);
 void func_800F8418(s32, f32*);
 s32 func_80803DD8_chweldarboss(Actor*);
 s32 func_800F0008(f32*, f32, f32*, f32);
+u8 func_800D731C(u16);
+void func_800DBE60(u8, s32, s32);
+void func_800DF744(s32, s32);
+void _subaddieDll_entrypoint_7(Actor*, s32);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+void func_800F18FC(f32*, f32*, f32*);
 extern s32 D_80804A94_chweldarboss;
 
 extern ActorData D_808047C4_chweldarboss;
@@ -116,7 +122,49 @@ void func_808002BC_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808014CC_chweldarboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80801944_chweldarboss.s")
+#else
+// NONMATCHING: only the two f32[3] arrays' stack slots differ (0x4C/0x3C wanted, 0x48/0x38 produced)
+void func_80801944_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    s32 i;
+    s32 linked;
+    f32 sp4C[3];
+    u8 v;
+    f32 sp3C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = func_800D731C(arg0->unk0->unk14);
+    if (v != 0) {
+        func_800DBE60(v, 0, mem->unk84);
+    }
+    for (i = 0; i != 6; i++) {
+        func_800DF744(i + 3, *(u8*)((u8*)mem + 0x68 + i));
+    }
+    if (mem->unk6E != 0) {
+        ml_vec3f_copy(sp4C, arg0->position);
+        _subaddieDll_entrypoint_7(arg0, 0xF);
+    }
+    func_80101870(arg0, arg1);
+    if (mem->unk6E != 0) {
+        ml_vec3f_copy(arg0->position, sp4C);
+    }
+    if (arg0->unk7C_12) {
+        linked = _subaddielink_entrypoint_4((s32*)&mem->unk30);
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 5, (f32*)((u8*)mem + 0x44));
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 6, (f32*)((u8*)mem + 0x50));
+        if (linked != 0) {
+            ml_vec3f_copy((f32*)((u8*)linked + 0x4), (f32*)((u8*)mem + 0x44));
+            func_800F18FC((f32*)((u8*)mem + 0x44), (f32*)((u8*)mem + 0x50), sp3C);
+            *(f32*)((u8*)linked + 0x44) = 90.0f - sp3C[0];
+            *(f32*)((u8*)linked + 0x48) = sp3C[1];
+        }
+    }
+}
+#endif
+
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80801AA0_chweldarboss.s")
 
