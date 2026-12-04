@@ -213,6 +213,42 @@ s32 chstarspinnerctrl_entrypoint_3(s32 arg0, f32 *arg1) {
     return temp_s0;
 }
 
+extern s32 D_808008E8_chstarspinnerctrl[];
+void ml_vec3i_copy_dupe(s32[3], s32[3]);
+Actor* _subaddiefind_entrypoint_2(s32 propId, s32);
+Actor* _subaddiefind_entrypoint_3(s32 propId, s32*);
+void _subaddiefade_entrypoint_11(Actor*, s32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/func_8080069C_chstarspinnerctrl.s")
+#else
+// NONMATCHING: stack layout/frame size, s1 hoisting, jtbl label
+void func_8080069C_chstarspinnerctrl(Actor *arg0) {
+    s32 sp30[3];
+    s32 sp24[3];
+    Actor* found;
+
+    switch (arg0->unk70_10) {
+    case 1:
+    case 2:
+        ml_vec3i_copy_dupe(sp24, D_808008E8_chstarspinnerctrl);
+        break;
+    case 3:
+        func_800F3214((f32 *)sp24, D_808008E8_chstarspinnerctrl, D_808008F4_chstarspinnerctrl, ((StarSpinnerCtrlMem *)actor_getAdditionalMem(arg0, 0))->unk14);
+        break;
+    case 4:
+    case 5:
+        ml_vec3i_copy_dupe(sp24, D_808008F4_chstarspinnerctrl);
+        break;
+    default:
+        break;
+    }
+    found = _subaddiefind_entrypoint_2(0x336, (s32)sp30);
+    while (found != NULL) {
+        _subaddiefade_entrypoint_11(found, sp24);
+        found = _subaddiefind_entrypoint_3(0x336, sp30);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/chstarspinnerctrl_entrypoint_4.s")
