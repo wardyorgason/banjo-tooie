@@ -411,4 +411,13 @@ void suquiz_entrypoint_27(void) {
     func_80108474(0x217, D_808010F0_suquiz, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_28.s")
+#else
+// NONMATCHING: 1023.0f loads from .rodata (offset 0x60) instead of label R_80800F60_suquiz; registers t3-t5 vs t5-t9
+void suquiz_entrypoint_28(s32 arg0, s32 arg1, s32 arg2) {
+    SuQuizEntry* e = &D_808010FC_suquiz[arg1][arg0];
+
+    func_800C3F48(((u32)(e->unk4 * 1023.0f) << 21) + ((e->unk0 & 0x7FF) + (((e->unk8 >> 5) & 0x3FF) << 11)));
+}
+#endif
