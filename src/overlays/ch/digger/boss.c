@@ -4,6 +4,9 @@ extern s32 _gcnewoption_entrypoint_3(OptionState*);
 extern void _chdiggerboss_entrypoint_2();
 void func_800CEA38(s32, s32);
 void func_8010105C(f32);
+Actor* func_80806D84_chdiggerboss(Actor*);
+void func_80806C08_chdiggerboss(Actor*);
+void func_80806F8C_chdiggerboss(Actor*);
 void func_800B4470(f32*, f32*, s32*, s32, f32, f32, s32, s32, s32);
 extern s32 D_8080A150_chdiggerboss;
 void _sucoaster_entrypoint_4(Actor*);
@@ -3273,7 +3276,160 @@ void func_8080666C_chdiggerboss(Actor* arg0) {
 }
 
 //Grunty
+typedef struct {
+	u8 pad0[2];
+	u8 unk2;
+	u8 pad3[0xD];
+	f32 unk10;
+	u8 pad14[0x2D];
+	u8 unk41;
+	u8 pad42[0x1A];
+	u8 unk5C;
+	u8 unk5D;
+	u8 unk5E;
+	u8 unk5F;
+	f32 unk60;
+	s32 unk64;
+	u8 pad68;
+	u8 unk69;
+	s16 unk6A;
+	s16 unk6C;
+	u8 pad6E[2];
+	f32 unk70;
+	f32 unk74;
+} DiggerMemC;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808066A0_chdiggerboss.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38, operand load order of unk2/unk69 compares, branch-likely vs beqz+b on early return 0, jtbl label
+s32 func_808066A0_chdiggerboss(Actor* arg0) {
+	DiggerMemC* mem;
+	Actor* sp30;
+	f32* sp20;
+	s16 sp2E;
+	s32 temp;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	sp30 = func_80806D84_chdiggerboss(arg0);
+	func_800D2498(0x10A, mem->unk2, 0);
+	switch (mem->unk5C) {
+		case 9:
+			break;
+		case 2:
+			func_80806B38_chdiggerboss(arg0);
+			func_808056B8_chdiggerboss(func_80802228_chdiggerboss(arg0));
+			return 0;
+		case 3:
+			func_808056B8_chdiggerboss(func_80802228_chdiggerboss(arg0));
+			if (timer_reachedZero(&mem->unk60) != 0) {
+				func_80109FE8(arg0, 1);
+				mem->unk5C = 4;
+			}
+			break;
+		case 4:
+			func_80108B04(arg0, 0U);
+			return 0;
+		case 5:
+			if (sp30 != 0) {
+				sp20 = sp30->position;
+				if (_subaddieskeleton_entrypoint_0(arg0, 0x1E, sp20) != 0) {
+					ml_translateAngleDist(sp20, mem->unk10 + arg0->rotation[1], 80.0f);
+				}
+			}
+			if (func_80101E14(arg0, 0.33f) != 0) {
+				if (mem->unk41 != 0) {
+					sp2E = mem->unk6A;
+				} else {
+					sp2E = mem->unk6C;
+				}
+				event_sendToActor(sp30, 0xA, (func_80802248_chdiggerboss(arg0) << 16) | (u16)sp2E);
+				mem->unk64 = 0;
+			}
+			if (func_80101DDC(arg0) != 0) {
+				if (mem->unk5E == 0) {
+					mem->unk5D--;
+					if (mem->unk5D == 0) {
+						mem->unk5C = 8;
+						mem->unk60 = 1.0f;
+					} else {
+						func_80800180_chdiggerboss(arg0, 8);
+						mem->unk60 = mem->unk74;
+						mem->unk5C = 6;
+						mem->unk5E = 3;
+					}
+				} else {
+					func_80800180_chdiggerboss(arg0, 8);
+					mem->unk60 = mem->unk70;
+					mem->unk5C = 6;
+				}
+			}
+			break;
+		case 6:
+			if (mem->unk69 == mem->unk2) {
+				mem->unk5C = 8;
+				mem->unk60 = 1.0f;
+			} else if (timer_reachedZero(&mem->unk60) != 0) {
+				mem->unk5C = 4;
+			}
+			break;
+		case 7:
+			if (func_80101DDC(arg0) != 0) {
+				if (mem->unk69 == mem->unk2) {
+					mem->unk5C = 8;
+					mem->unk60 = 1.0f;
+				} else if (mem->unk5E == 0) {
+					if (mem->unk5D == 0) {
+						mem->unk5C = 8;
+						mem->unk60 = 1.0f;
+					} else {
+						mem->unk5C = 4;
+					}
+				} else {
+					mem->unk5C = 4;
+				}
+			}
+			break;
+		case 8:
+			if (_subaddiefind_entrypoint_2(0x4F2, 0) != 0) {
+				return 0;
+			}
+			if (timer_reachedZero(&mem->unk60) != 0) {
+				func_80109FE8(arg0, 0);
+				if ((mem->unk5F != 0) && (mem->unk69 != mem->unk2)) {
+					mem->unk5C = 0;
+					return 0;
+				}
+				temp = _character_findCharOfTransform(0x11);
+				if (temp != -1) {
+					mem->unk5C = 9;
+					func_800F7B9C(temp, 0x8EU);
+					return 0;
+				}
+				func_80806C08_chdiggerboss(arg0);
+				return 0;
+			}
+			break;
+		case 10:
+			func_808056B8_chdiggerboss(func_80802228_chdiggerboss(arg0));
+			func_80806C08_chdiggerboss(arg0);
+			return 0;
+		case 11:
+			func_808056B8_chdiggerboss(func_80802228_chdiggerboss(arg0));
+			if (timer_reachedZero(&mem->unk60) == 0) {
+				return 0;
+			}
+			mem->unk5C = 0;
+			if (mem->unk69 == mem->unk2) {
+				func_80806F8C_chdiggerboss(arg0);
+				func_80806EE4_chdiggerboss(arg0, 0);
+				return 2;
+			}
+			return 1;
+	}
+	return 0;
+}
+#endif
 
 //Grunty
 void func_80806A78_chdiggerboss(Actor* arg0, s32 arg1, u8* arg2) {
