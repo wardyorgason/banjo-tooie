@@ -203,7 +203,38 @@ void func_808003F0_chtntbox(Actor *arg0, f32 *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_808004F8_chtntbox.s")
+#else
+// NONMATCHING: frame 8 bytes smaller (stack slots of floats/pointers shifted), .rodata vs R_ label
+void func_808004F8_chtntbox(Actor *arg0)
+{
+    TntBoxActor *s0;
+    f32 scale;
+    f32 d;
+    f32 t;
+    f32 sp30[3];
+    f32 *pos;
+    f32 *p18;
+
+    s0 = (TntBoxActor *)func_801084B0(0x200, &arg0);
+    func_8010D254(s0->unk18);
+    s0->pos[1] += 180.0f;
+    t = func_80103EAC(arg0);
+    pos = s0->pos;
+    p18 = s0->unk18;
+    scale = ml_max_f(t, func_800EFB8C(pos, p18));
+    d = s0->pos[1] - s0->unk18[1];
+    if (d <= -scale) {
+        d = scale - 10.0f;
+    }
+    s0->unk48 = func_80102D78((Actor *)s0, p18);
+    func_800EEC30(s0->unk28, 45.0f, s0->unk48, sqrtf(scale * scale * 3800.0f / (scale + d)));
+    _subaddiefade_entrypoint_9(arg0, (s32 *)sp30);
+    _subaddiefade_entrypoint_11((Actor *)s0, (s32 *)sp30);
+    _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800A78_chtntbox);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/box/func_80800624_chtntbox.s")
