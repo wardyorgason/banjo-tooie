@@ -881,7 +881,14 @@ void func_808013D0_chdodgemcontrol(Actor *arg0)
     func_80801344_chdodgemcontrol(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808015E8_chdodgemcontrol.s")
+#else
+// NONMATCHING: the original only reads unk79_4 and branches over empty bodies (no side effects), and IDO folds the empty test away
+void func_808015E8_chdodgemcontrol(Actor *arg0)
+{
+}
+#endif
 
 extern s32 flag_getValue(s32);
 extern void _capod_entrypoint_14(void);
