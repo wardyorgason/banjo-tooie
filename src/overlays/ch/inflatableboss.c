@@ -308,7 +308,42 @@ void func_80801904_chinflatableboss(Actor *arg0, s32 arg1, f32 *arg2)
     ml_vec3f_copy(arg2, (f32 *)((arg1 >= 3 && arg1 < 6) ? mem + 0x34 : mem + 0x28));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801958_chinflatableboss.s")
+void func_80801958_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x10CC:
+        return;
+    case 0x1082:
+        _chintrotext_entrypoint_1(0x18B9, 3, 1, 0);
+    case 0x1087:
+        func_80800F84_chinflatableboss(arg0, 4);
+        func_8008B1C8(func_80104248(arg0), 0.8f);
+        func_80802A00_chinflatableboss(arg0, 3, 0x20);
+        break;
+    case 0x1083:
+        func_80802910_chinflatableboss(arg0);
+        break;
+    case 0x1085:
+    case 0x1086:
+        *(u8 *)((u8 *)arg0 + 0x74) &= 0xFFBF;
+        break;
+    case 0x1084:
+        func_801020DC(arg0, 0);
+        func_80102FDC(arg0, *(f32 *)((u8 *)arg0 + 0x38) * 4.0f);
+        func_80800F84_chinflatableboss(arg0, 0xF);
+        func_8080267C_chinflatableboss(arg0);
+        func_80802A00_chinflatableboss(arg0, 0xB, 0x38);
+        break;
+    case 0xCEB:
+        if (arg2 > 0) {
+            _gcfrontend_entrypoint_11();
+        } else {
+            _gcfrontend_entrypoint_10();
+        }
+        break;
+    }
+    func_8008B1C8(func_80104248(arg0), 0.8f);
+}
 
 void func_80108B04(Actor*, u32);
 
