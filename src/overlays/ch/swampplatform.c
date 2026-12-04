@@ -34,7 +34,136 @@ void func_80800000_chswampplatform(Actor* arg0)
     *(f32*)((u8*)arg0 + 0x34) = 0.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swampplatform/func_808000BC_chswampplatform.s")
+#else
+// NONMATCHING: the switch table is .rodata instead of jtbl_808009B0_chswampplatform
+// (R_MIPS_HI16/LO16 .rodata vs the jtbl_ label); register choice, one stack slot
+// for the case-4 float (48(sp) vs a nop) and instruction scheduling only.
+s32 _chmumbopad_entrypoint_0(s32);
+void _sumumbofx_entrypoint_0(s32, s32, s32, s32);
+void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_25(void*, s32, s32*);
+void _sumumbofx_entrypoint_24(void*, f32);
+void _sumumbofx_entrypoint_15(void*, f32);
+void _sumumbofx_entrypoint_14(void*);
+s32 _sumumbofx_entrypoint_27(void*);
+void _sumumbofx_entrypoint_18(void*, f32);
+void _sumumbofx_entrypoint_5(void*, f32);
+void _sumumbofx_entrypoint_17(void*, f32);
+f32 _sumumbofx_entrypoint_21(void*);
+void _sumumbofx_entrypoint_16(void*, f32);
+void _sumumbofx_entrypoint_1(void*, s32);
+void _chglowbo_entrypoint_6(void);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void func_80800804_chswampplatform(Actor*);
+void func_8010A800(Actor*, s32);
+void flag_setValueTrue(s32);
+void flag_setValueFalse(s32);
+f32 func_800138D0(f32);
+f32 mlAbsF(f32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 D_808009D0_chswampplatform[];
+extern s32 D_808009E4_chswampplatform[];
+
+void func_808000BC_chswampplatform(Actor* arg0)
+{
+    s32 vec[3];
+    f32 f;
+    f32 f2;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 0:
+        func_80103110(arg0, 0);
+        break;
+    case 1:
+        if (flag_getValue(0x9DE) == 0) {
+            break;
+        }
+        vec[0] = 0;
+        vec[1] = 0;
+        vec[2] = 0;
+        _sumumbofx_entrypoint_0((s32)arg0, 1, 0x32, (s16)_chmumbopad_entrypoint_0(8));
+        _sumumbofx_entrypoint_2(actor_getAdditionalMem(arg0, 1));
+        _sumumbofx_entrypoint_25(actor_getAdditionalMem(arg0, 1), 0x7D, vec);
+        _sumumbofx_entrypoint_24(actor_getAdditionalMem(arg0, 1), 0.65f);
+        _sumumbofx_entrypoint_15(actor_getAdditionalMem(arg0, 1), 3.0f);
+        _capod_entrypoint_13(arg0->unk0, NULL, 0xA, 0x210);
+        func_80101FDC(arg0, 2);
+        func_8010A800(arg0, 2);
+        break;
+    case 2:
+        func_80800804_chswampplatform(arg0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1)) == 0) {
+            break;
+        }
+        _sumumbofx_entrypoint_18(actor_getAdditionalMem(arg0, 1), 4.0f);
+        func_80101FDC(arg0, 3);
+        break;
+    case 3:
+        func_80800804_chswampplatform(arg0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        _sumumbofx_entrypoint_5(actor_getAdditionalMem(arg0, 1), 2.0f);
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1)) == 0) {
+            break;
+        }
+        _sumumbofx_entrypoint_17(actor_getAdditionalMem(arg0, 1), 4.0f);
+        func_80101FDC(arg0, 4);
+        break;
+    case 4:
+        f = _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1));
+        if (f > 2.0f) {
+            if (!arg0->unk64_20) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009D0_chswampplatform);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+            }
+            f = _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1));
+            f = func_800138D0(((f - 2.0f) * 0.5f) * 90.0f);
+            arg0->unk58 = f;
+            f2 = f + f + 1.0f;
+            arg0->actorData[4] = *(u32*)&f2;
+            arg0->actorData[5] = *(u32*)&f2;
+            arg0->actorData[6] = *(u32*)&f2;
+            arg0->scale = f * 5.0f * 0.5f + 2.0f;
+        } else {
+            if (!arg0->unk64_19) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808009E4_chswampplatform);
+                *(u8*)((u8*)arg0 + 0x65) |= 0x08;
+            }
+            f = _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1));
+            f2 = 1.0f - func_800138D0((f * 0.5f) * 90.0f);
+            arg0->unk58 = f2;
+            arg0->scale = (1.0f - f2) * 5.0f * 0.5f + 2.0f + 2.5f;
+            f = mlAbsF(func_800138D0((f2 * 1.5f) * 360.0f)) * (f2 + f2) + 1.0f;
+            arg0->actorData[4] = *(u32*)&f;
+            f = mlAbsF(func_800138D0((f2 + f2) * 360.0f)) * (f2 + f2) + 1.0f;
+            arg0->actorData[5] = *(u32*)&f;
+            arg0->actorData[6] = *(u32*)&f;
+        }
+        break;
+    case 5:
+        func_80800804_chswampplatform(arg0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1)) == 0) {
+            break;
+        }
+        func_80101FDC(arg0, 6);
+        break;
+    case 6:
+        _sumumbofx_entrypoint_1(arg0, 1);
+        flag_setValueFalse(0x9DE);
+        flag_setValueTrue(0x9DF);
+        func_8010A800(arg0, 0);
+        flag_setValueTrue(0x160);
+        func_80101FDC(arg0, 7);
+        break;
+    case 7:
+        func_80103110(arg0, 0);
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/swampplatform/func_8080061C_chswampplatform.s")
