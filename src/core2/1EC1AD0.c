@@ -6,7 +6,7 @@
 
 extern FreeList* D_8012D600;
 
-void func_800E8918(u8, s32, s32, s32);
+s32 func_800E8918(u8, s32, f32*, f32*);
 
 typedef struct {
     s32 unk0;
@@ -16,6 +16,7 @@ typedef struct {
 extern D_801234C0Elem D_801234C0[];
 extern u16 func_8001A0C0(s32, s32);
 extern s32 func_800C4C34(s32, s32, s32, s32*);
+extern f32 func_800E3928(s32, s32);
 extern s32 D_8012D67C;
 
 #ifndef NONMATCHING
@@ -132,7 +133,51 @@ void func_800E88E4(u8 arg0) {
     func_800E8918(arg0, func_800A89F8(), 0, 0);
 }
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10[3];
+    f32 unk1C[3];
+    f32 unk28[3];
+    s16 unk34;
+    s16 unk36;
+} Unk800E8918Elem;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8918.s")
+#else
+// NONMATCHING: register/stack-slot choice only (out-arg at sp+0x24 vs sp+0x38, elem spill 0x2C vs 0x34)
+s32 func_800E8918(u8 arg0, s32 arg1, f32* arg2, f32* arg3) {
+    Unk800E8918Elem* p;
+    s32 sp24;
+    u8* elem;
+    s32 sp34[4];
+    s32 ret;
+
+    elem = freelist_at(D_8012D600, arg0);
+    p = (Unk800E8918Elem*)(elem + D_8012D67C * 280 + arg1 * 56 + 0x10);
+    if (p->unk36 != 0) {
+        p->unk36 = 0;
+    }
+    ret = func_800C4C34(arg1, (s32)elem, (s32)p, &sp24);
+    if (sp24 != 0 && ret != 0) {
+        p->unk8 = func_800E3928(elem, sp34);
+        func_800E3980(p->unk10);
+        ml_vec3f_copy(p->unk1C, (f32*)elem);
+        p->unk36 = 1;
+    }
+    if (arg3 != NULL) {
+        arg3[0] = p->unk0;
+        arg3[1] = p->unk4;
+    }
+    if (arg2 != NULL) {
+        ml_vec3f_copy(arg2, p->unk28);
+    }
+    return p->unk34;
+}
+#endif
 
 void func_800E8A20(void) {
     if (D_8012D600 != NULL) {
