@@ -1,6 +1,7 @@
 #include "bs/firstp.h"
 
 extern f32 D_8080A5B0_bsfirstp[][4];
+extern f32 D_8080A5D0_bsfirstp[][12];
 extern s32 D_8080A890_bsfirstp[];
 extern s32 D_8080B5C0_bsfirstp[];
 extern s32 D_8080B474_bsfirstp[];
@@ -34,6 +35,9 @@ extern u8 D_8080B080_bsfirstp[];
 
 f32 func_800C517C(s32);
 f32 func_800FF060(f32, f32*, f32, f32, f32, f32);
+f32 func_8080222C_bsfirstp(f32, f32, f32);
+f32 func_80802304_bsfirstp(f32, f32, f32);
+void func_80801FD0_bsfirstp(PlayerState*, s32);
 
 void func_80800858_bsfirstp(PlayerState*, s32);
 s32 func_80800864_bsfirstp(PlayerState*);
@@ -939,7 +943,65 @@ void func_80801DC0_bsfirstp(PlayerState* self)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801E18_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801FD0_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x60 vs 0x70, register allocation and instruction scheduling only
+void func_80801FD0_bsfirstp(PlayerState* self, s32 arg1)
+{
+    BsFirstP* temp = self->firstp;
+    f32* e;
+    f32* p;
+    f32 t;
+    f32 dt;
+    f32 sp60;
+    f32 sp64;
+    f32 sp58;
+    f32 sp5C;
+    f32 sp50;
+    f32 sp54;
+    f32 k0;
+    f32 k1;
+
+    t = *(f32*)((u8*)temp + 0xB4);
+    dt = func_800D9004();
+    switch (*(s32*)((u8*)temp + 0xA0)) {
+    case 0:
+        t -= dt * 4.0f;
+        if (t < 0.0f) {
+            t = 0.0f;
+        }
+        break;
+    case 1:
+        t += dt * 4.0f;
+        if (1.0f <= t) {
+            t = 1.0f;
+        }
+        break;
+    }
+    *(f32*)((u8*)temp + 0xB4) = t;
+    e = D_8080A5D0_bsfirstp[arg1];
+    sp60 = (e[6] - e[0]) * t + e[0];
+    sp64 = (e[7] - e[1]) * t + e[1];
+    sp58 = (e[8] - e[2]) * t + e[2];
+    sp5C = (e[9] - e[3]) * t + e[3];
+    sp50 = (e[10] - e[4]) * t + e[4];
+    sp54 = (e[11] - e[5]) * t + e[5];
+    if (*(s32*)((u8*)temp + 0xA8) == 1) {
+        k0 = *(f32*)((u8*)temp + 0x168);
+        k1 = *(f32*)((u8*)temp + 0x184);
+    } else {
+        k0 = 0.0f;
+        k1 = 0.0f;
+    }
+    p = (f32*)((u8*)temp + 0xB8);
+    p[0] = func_8080222C_bsfirstp(p[0], sp60 * k0 + 152.0f, sp50);
+    p[1] = func_8080222C_bsfirstp(p[1], sp64 * k1 + 114.0f, sp54);
+    _baeggcursor_entrypoint_10(self, p[0], p[1]);
+    *(f32*)((u8*)temp + 0xC0) = func_80802304_bsfirstp(p[0] - 152.0f, sp60, sp58);
+    *(f32*)((u8*)temp + 0xC4) = func_80802304_bsfirstp(p[1] - 114.0f, sp64, sp5C);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080222C_bsfirstp.s")
