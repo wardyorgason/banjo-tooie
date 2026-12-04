@@ -19,13 +19,7 @@ extern Struct_1E837B0 D_80127780;
 extern u8 D_80127782;
 extern u8 D_80127783;
 extern s16 D_80127784[];
-extern s16 D_80127786;
-extern s16 D_80127788;
-extern s16 D_8012778A;
 extern s16 D_8012778C[];
-extern s16 D_8012778E;
-extern s16 D_80127790;
-extern s16 D_80127792;
 extern Struct_8011A480 D_8011A480[];
 extern Struct_8011A480 D_8011A498[];
 
