@@ -515,7 +515,30 @@ void func_80802114_chflysaucer(Actor *arg0, f32 arg1)
 extern s32 D_80804648_chflysaucer[];
 extern f32 D_8080465C_chflysaucer[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808021C0_chflysaucer.s")
+void func_808021C0_chflysaucer(Actor *arg0, void *arg1, s32 arg2)
+{
+    u8 *p = (u8 *)arg1;
+
+    if (arg2 == p[0x2D]) {
+        if (arg2 != 3) {
+            func_800C4350(p[0x2C], arg0->position, NULL);
+        }
+        return;
+    }
+    switch (arg2) {
+    case 3:
+        func_800C2FDC(p[0x2C]);
+        p[0x2C] = 0;
+        break;
+    case 0:
+    case 1:
+    case 2:
+        func_800C4B64(D_8080465C_chflysaucer[arg2]);
+        p[0x2C] = func_800C4350(p[0x2C], arg0->position, (s16 *)D_80804648_chflysaucer);
+        break;
+    }
+    p[0x2D] = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802290_chflysaucer.s")
 
