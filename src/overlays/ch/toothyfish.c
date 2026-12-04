@@ -309,7 +309,85 @@ s32 func_80800908_chtoothyfish(s32 arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080096C_chtoothyfish.s")
+#else
+// NONMATCHING: stack spill slots (t/idx at sp+0x18/0x20 vs 0x1C/0x18) and commutative addu operand order only
+void func_8080096C_chtoothyfish(Actor* arg0, Unk80132ED0* arg1)
+{
+    u8* p;
+    s32 idx;
+    s32 a;
+    s32 t;
+    s32 b;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    a = 1;
+    t = 0;
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    if (!arg1) {
+        return;
+    }
+    switch (arg1->unk24_22) {
+    case 0x26C:
+        t = 0xA;
+        break;
+    case 0x26D:
+        t = 0x14;
+        break;
+    case 0x26F:
+        t = 0x1E;
+        break;
+    case 0x26E:
+        t = 0x14;
+        break;
+    default:
+        a = 0;
+        break;
+    }
+    if (!t) {
+        return;
+    }
+    if (!a) {
+        return;
+    }
+    if (_sueggmove_entrypoint_1((Actor*)arg1) != arg0->unk0) {
+        return;
+    }
+    idx = func_80800908_chtoothyfish(_sueggmove_entrypoint_2((Actor*)arg1));
+    if (idx < 0) {
+        return;
+    }
+    p[idx + 0x39] += t;
+    if (t == 0x1E) {
+        if (idx > 0) {
+            b = idx - 1;
+            if (!p[b + 0x34]) {
+                p[b + 0x39] += 0xA;
+                *(f32*)(p + b * 4 + 0x18) = 0.5f;
+                if (p[b + 0x39] >= 0x1E) {
+                    func_80108B04(arg0, b);
+                }
+            }
+        }
+        if (idx < 4) {
+            b = idx + 1;
+            if (!p[b + 0x34]) {
+                p[b + 0x39] += 0xA;
+                *(f32*)(p + b * 4 + 0x18) = 0.5f;
+                if (p[b + 0x39] >= 0x1E) {
+                    func_80108B04(arg0, b);
+                }
+            }
+        }
+    }
+    if (!p[idx + 0x34]) {
+        func_80800350_chtoothyfish(arg0, p, idx);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800B68_chtoothyfish.s")
