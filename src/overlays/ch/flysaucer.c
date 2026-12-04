@@ -111,7 +111,52 @@ void func_8080013C_chflysaucer(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808001B4_chflysaucer.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x50, base pointer slot sp+0x50 vs sp+0x48, s-register assignment
+typedef struct {
+    u16 unk0;
+    s16 unk2;
+    f32 unk4;
+} ChFlySaucerSpawn;
+extern ChFlySaucerSpawn D_80804294_chflysaucer[];
+void func_800C4140(u32, f32 *, u32);
+void func_80803AF0_chflysaucer(Actor *, s32, s32, f32);
+
+void func_808001B4_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    ChFlySaucerSpawn *base;
+    ChFlySaucerSpawn *p;
+    s32 n;
+    s32 idx;
+    u8 flags;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    base = NULL;
+    n = func_80800080_chflysaucer(arg0, (s32 *)&base);
+    idx = *(s16 *)(mem + 0x2A);
+    if (idx < n) {
+        p = &base[idx];
+        if (p->unk0 < arg1) {
+            do {
+                flags = *(u8 *)((u8 *)&p->unk2 + 1);
+                if (flags & 1) {
+                    func_800C4140((((u32)(p->unk4 * 1023.0f)) << 21) +
+                                  ((p->unk0 & 0x7FF) + (((p->unk2 >> 5) & 0x3FF) << 11)),
+                                  arg0->position, 0x09C404E2);
+                } else {
+                    func_80803AF0_chflysaucer(arg0, *(u8 *)((u8 *)&p->unk2), flags, p->unk4);
+                }
+                idx++;
+                *(s16 *)(mem + 0x2A) = idx;
+                p = &base[idx];
+            } while (idx < n && p->unk0 < arg1);
+        }
+    }
+}
+#endif
 
 void func_80800388_chflysaucer(Actor *arg0, s32 arg1, s32 arg2)
 {
@@ -197,9 +242,158 @@ s32 func_80800758_chflysaucer(s16 arg0)
     return count;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808007C4_chflysaucer.s")
+#else
+// NONMATCHING: frame 0x80 vs 0x70, extra sll/sra pair on loop counters, pointer arrays in registers
+void _suspline_entrypoint_20(Actor *, s32, s32, s32, s32, s32);
+f32 *_suspline_entrypoint_10(void *, s16);
+s32 _suspline_entrypoint_11(void *, s16);
+void _suspline_entrypoint_0(void *, s16, s32);
+void _cadbfunc_entrypoint_0(s32 *);
+void _cadbfunc_entrypoint_10(s32 *);
+void _cadbfunc_entrypoint_12(s32 *);
+void _cadbfunc_entrypoint_14(s32 *);
+void func_800F0EF0(s32, f32 *);
 
+void func_808007C4_chflysaucer(Actor *arg0, s16 arg1)
+{
+    u8 *mem;
+    void *spline;
+    f32 *p[2];
+    s32 *q[3];
+    s32 sp44;
+    s32 n;
+    s16 i;
+    s16 j;
+    s16 k;
+    s32 flag;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = func_80800758_chflysaucer(arg1);
+    if (*(u8 *)(mem + 0x26) == 1) {
+        flag = 1;
+    } else {
+        flag = 0;
+    }
+    _suspline_entrypoint_20(arg0, n, 2, 3, 0, 0);
+    spline = actor_getAdditionalMem(arg0, 1);
+    i = 0;
+    do {
+        p[i] = _suspline_entrypoint_10(spline, i);
+        i++;
+    } while (i < 2);
+    j = 0;
+    do {
+        q[j] = (s32 *)_suspline_entrypoint_11(spline, j);
+        j++;
+    } while (j < 3);
+    k = 0;
+    while (arg1 != -1) {
+        func_800A5800(arg1);
+        if (k == 0 && flag) {
+            ml_vec3f_copy(p[0], arg0->position);
+            p[0][1] += 175.0f;
+        } else {
+            _cadbfunc_entrypoint_0((s32 *)p[0]);
+        }
+        _cadbfunc_entrypoint_2(q[0]);
+        _cadbfunc_entrypoint_10(q[0]);
+        _cadbfunc_entrypoint_12(q[0]);
+        _cadbfunc_entrypoint_14(q[0]);
+        _cadbfunc_entrypoint_29(8, &sp44);
+        _suspline_entrypoint_0(spline, k, sp44);
+        p[0] += 3;
+        p[1] += 3;
+        q[0] += 1;
+        q[1] += 1;
+        q[2] += 1;
+        k++;
+        _cadbfunc_entrypoint_16((s32 *)&arg1);
+    }
+    func_800F0EF0(n, _suspline_entrypoint_10(spline, 1));
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808009DC_chflysaucer.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x30, spill slots 8 lower, switch block placement, li v0 vs at
+void func_80104268(s16 *);
+void func_800904F4(s32, Unk80132ED0 *);
+void func_800904C8(s32);
+void func_800F4CEC(s32, u32);
+void func_800F4CC0(s32);
+void func_800BF4A4(s32, s32);
+s32 func_8008FFE8(void);
+void func_8010FD38(void *, f32);
+void func_80801428_chflysaucer(Actor *);
+void func_8080149C_chflysaucer(Actor *);
+void func_80802CF0_chflysaucer(Actor *);
+
+void func_808009DC_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    AnimCtrl *anim;
+    AnimCtrl *anim2;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == *(u8 *)(mem + 0x24)) {
+        return;
+    }
+    switch (*(u8 *)(mem + 0x24)) {
+    case 0:
+        if (arg1 == 1 || arg1 == 3) {
+            func_800904F4(0x27, arg0->unk0);
+            func_80104268((s16 *)mem);
+            func_80801428_chflysaucer(arg0);
+            func_800F4CEC(character_getActiveIndex(), 0x71);
+            func_80802CF0_chflysaucer(arg0);
+        }
+        break;
+    case 1:
+    case 3:
+        if (arg1 == 0) {
+            func_800904C8(0x28);
+            func_800F4CC0(character_getActiveIndex());
+            func_8080149C_chflysaucer(arg0);
+        } else if (arg1 == 2) {
+            func_800F4CEC(character_getActiveIndex(), 0x60);
+            func_800BF4A4(0, 0);
+            func_800BF4A4(1, 0);
+            *(u8 *)((u8 *)arg0 + 0x75) &= 0xEF;
+            func_800904C8(0x4B);
+            func_80802CF0_chflysaucer(arg0);
+            func_8010FD38((void *)func_8008FFE8(), 75.0f);
+            anim2 = func_80104200(*(s16 *)(mem + 2));
+            anim = func_80104200(*(s16 *)mem);
+            anctrl_setIndex(anim2, 0x484);
+            anctrl_setIndex(anim, 0x489);
+            anctrl_setPlaybackType(anim2, 3);
+            anctrl_start(anim2);
+            anctrl_setPlaybackType(anim, 3);
+            anctrl_start(anim);
+        }
+        break;
+    case 2:
+        if (arg1 == 1 || arg1 == 3) {
+            func_800904C8(0x4B);
+            func_800F4CC0(character_getActiveIndex());
+            func_800BF4A4(0, 1);
+            func_800BF4A4(1, 1);
+            *(u8 *)((u8 *)arg0 + 0x75) |= 0x10;
+            func_8010FD38((void *)func_8008FFE8(), 0.0f);
+            anim = func_80104200(*(s16 *)mem);
+            anctrl_setIndex(anim, 0x486);
+            anctrl_setDuration(anim, 1.0f);
+            anctrl_setPlaybackType(anim, 3);
+            anctrl_start(anim);
+        }
+        break;
+    }
+    *(u8 *)(mem + 0x24) = arg1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800C3C_chflysaucer.s")
@@ -544,7 +738,60 @@ void func_808021C0_chflysaucer(Actor *arg0, void *arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808024E0_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802CF0_chflysaucer.s")
+#else
+// NONMATCHING: switch bodies ordered 0,1,2,3 vs 2,1,0,3; a0 temp and zero float register differ
+void func_800906B0(f32 *);
+void func_800F81D4(s32, f32 *);
+
+void func_80802CF0_chflysaucer(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp30[3];
+    f32 sp3C[3];
+    f32 sp48[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp3C[0] = arg0->rotation[0];
+    sp3C[1] = arg0->rotation[1];
+    sp3C[2] = arg0->rotation[2] - *(f32 *)(mem + 0x1C);
+
+    switch (*(u8 *)(mem + 0x24)) {
+    case 0:
+        func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1], 0.0f, 0.0f, 90.0f);
+        ml_vec3f_add(sp48, arg0->position);
+        sp3C[2] = -sp3C[2];
+        break;
+    case 1:
+        ml_vec3f_copy(sp30, arg0->rotation);
+        sp30[2] = -sp30[2];
+        func_800EF6A8(sp48, sp30, 0.0f, -70.0f, 0.0f);
+        ml_vec3f_add(sp48, arg0->position);
+        sp3C[2] = -sp3C[2];
+        break;
+    case 2:
+        sp48[0] = arg0->position[0];
+        sp48[1] = arg0->position[1] - 100.0f;
+        sp48[2] = arg0->position[2];
+        sp3C[1] += 180.0f;
+        sp3C[0] = -sp3C[0];
+        sp3C[2] = arg0->rotation[2];
+        func_800F81D4(character_getActiveIndex(), sp3C);
+        sp3C[1] -= 180.0f;
+        sp3C[0] = -sp3C[0];
+        break;
+    case 3:
+        func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1],
+                      *(f32 *)(mem + 0x10) + 40.0f, 0.0f, 0.0f);
+        ml_vec3f_add(sp48, arg0->position);
+        sp3C[2] = -sp3C[2];
+        break;
+    }
+    func_800906B0(sp48);
+    func_800906DC(sp3C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802ED8_chflysaucer.s")
 
@@ -642,7 +889,7 @@ void func_808038C4_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803AF0_chflysaucer.s")
 #else
 // NONMATCHING: arg0->unk0 spills to sp+0x24 instead of sp+0x20
-void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, f32 arg2, f32 arg3)
+void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, s32 arg2, f32 arg3)
 {
     Unk80132ED0 *unk0;
     f32 sp34[3];
