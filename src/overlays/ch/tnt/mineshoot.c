@@ -64,6 +64,13 @@ void func_800C3058(u8, s32);
 void func_800C3BDC(u8);
 void func_800C3CE8(u8);
 s32 func_80801974_chtntmineshoot(Actor *, s32);
+void func_800A7AD4(s32, s32);
+u32 _gcgoto_entrypoint_1(u32, u32);
+void _glcutDll_entrypoint_6(u32, u32);
+void _gcfrontend_entrypoint_10();
+void _gcfrontend_entrypoint_11();
+void func_80800078_chtntmineshoot(Actor *, f32);
+void func_80800150_chtntmineshoot(Actor *);
 
 extern s32 D_80802590_chtntmineshoot;
 extern s32 D_8080259C_chtntmineshoot;
@@ -703,7 +710,45 @@ s32 func_80801A18_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801A54_chtntmineshoot.s")
+s32 func_80801A54_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0xFA3:
+            func_80800078_chtntmineshoot(0, 0.95f);
+            func_80800150_chtntmineshoot(arg0);
+            func_800A7AD4(1, 5);
+            _gcgoto_entrypoint_1(0x163, 3);
+            break;
+        case 0xFA2:
+            _glcutDll_entrypoint_6(0x163, 0x18);
+            break;
+        case 0xFB3:
+            func_80801974_chtntmineshoot(arg0, 0xCEC);
+            break;
+        case 0xCEC:
+            func_800F7F98(character_getActiveIndex(), 0);
+            func_80800E64_chtntmineshoot(arg0, 9);
+            break;
+        case 0xFB4:
+        case 0xFB5:
+        case 0xFB6:
+            func_80800E64_chtntmineshoot(arg0, 0xC);
+            break;
+        case 0xCEB:
+            func_800F7F98(character_getActiveIndex(), 0);
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+            break;
+        case 0xFA4: case 0xFA5: case 0xFA6: case 0xFA7: case 0xFA8: case 0xFA9: case 0xFAA:
+        case 0xFAB: case 0xFAC: case 0xFAD: case 0xFAE: case 0xFAF: case 0xFB0: case 0xFB1:
+        case 0xFB2:
+        default:
+            break;
+    }
+}
 
 extern ActorData D_808026D8_chtntmineshoot;
 ActorData* chtntmineshoot_entrypoint_1()
