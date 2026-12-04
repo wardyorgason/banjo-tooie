@@ -30,6 +30,10 @@ void _sumultiscore_entrypoint_6(void *);
 s32 _subaddiefind_entrypoint_9(s32);
 s32 func_800C954C(void);
 s32 flag_getValue(s32);
+s32 _sumultiscore_entrypoint_8(void *, s32, s32);
+void _sumultiscore_entrypoint_11(void *, s32, s32, f32);
+void func_800AA20C(s32, s32);
+void func_800FC6B0(u32);
 
 /* prototypes for this unit (monsterinterior) */
 void func_80101074(void *);
@@ -381,7 +385,58 @@ s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808011BC_chmonsterinterior.s")
+#else
+// NONMATCHING: frame 0x78 vs 0x80, arr at sp+0x54 vs sp+0x5C, register names, scheduling in the sort loop
+void func_808011BC_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem;
+    s32 arr[8];
+    s32 best;
+    s32 i;
+    s32 j;
+    s32 tmp;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    best = -1;
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        arr[i] = _sumultiscore_entrypoint_8(mem + 0x28, i, 8);
+        if (best < arr[i]) {
+            best = arr[i];
+        }
+        func_800AA20C(i, arr[i]);
+    }
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (best == arr[i]) {
+            _sumultiscore_entrypoint_11(mem + 0x28, i, 8, 3.0f);
+        }
+    }
+    for (j = 1; j < _gcstatusDll_entrypoint_11(); j++) {
+        for (i = j; i > 0 && arr[i - 1] < arr[i]; i--) {
+            tmp = arr[i];
+            arr[i] = arr[i - 1];
+            arr[i - 1] = tmp;
+        }
+    }
+    func_800FC6B0(0x16);
+    i = 0;
+    if (arr[0] != arr[1]) {
+        while (_sumultiscore_entrypoint_8(mem + 0x28, i, 8) != arr[0]) {
+            i++;
+        }
+        *(s32 *)(mem + 4) = i;
+        val = 0x17F8;
+    } else {
+        val = 0x17F9;
+    }
+    _subaddiemulti_entrypoint_1(0, 0);
+    func_80101FDC(arg0, 4);
+    *(s32 *)(mem + 8) = val;
+    *(s32 *)(mem + 0xC) = 6;
+}
+#endif
 
 extern void func_8010A3E8(Actor*, f32);
 extern void func_80102FDC(Actor*, f32);
