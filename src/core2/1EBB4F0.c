@@ -59,13 +59,15 @@ extern f32 func_800E42C0(void);
 extern f32 func_800E3928(s32, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
 extern s16 D_8012D48C;
+s32 func_800E1C00(Gfx**, ImageStruct*, f32, f32, f32*);
+extern void func_800191F8(f32, f32, f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1C00.s")
 #else
 // NONMATCHING: frame size (40 vs 32), stack slots, register choice, .rodata vs
 // D_80125D9x labels and branch-likely vs plain branch differ
-s32 func_800E1C00(Gfx** arg0, ImageStruct* arg1, f32 arg2, f32 arg3)
+s32 func_800E1C00(Gfx** arg0, ImageStruct* arg1, f32 arg2, f32 arg3, f32* arg4)
 {
     f32 limit;
     f32 dist;
@@ -325,7 +327,47 @@ void func_800E2630(Gfx** arg0, ImageStruct* arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2720.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E28A4.s")
+s32 func_800E28A4(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, f32* arg3, f32* arg4, f32* arg5, s32 arg6)
+{
+    f32 sx;
+    f32 sy;
+    f32 sz;
+    f32 pos[3];
+    Gfx* g;
+
+    if (arg5 != NULL)
+    {
+        sx = arg5[0];
+        sy = arg5[1];
+        sz = arg5[2];
+    }
+    else
+    {
+        sx = sy = sz = 1.0f;
+    }
+    if (!func_800E1C00((Gfx**)D_8012D4F0, (ImageStruct*)arg3, sx, sy, pos))
+    {
+        return 0;
+    }
+    func_80019CD4();
+    func_800191F8(pos[0], pos[1], pos[2]);
+    if (arg4 != NULL)
+    {
+        mlMtxRotatePYR(arg4[0], arg4[1], arg4[2]);
+    }
+    if (arg5 != NULL || arg2 != 0)
+    {
+        mlMtxScale_xyz((arg2 != 0) ? -sx : sx, sy, sz);
+    }
+    mlMtxApply(arg0->mtx);
+    g = arg0->gfx++;
+    g->words.w0 = 0xDA380002;
+    g->words.w1 = (u32)arg0->mtx;
+    arg0->mtx++;
+    func_800E2630((Gfx**)arg0, arg1, arg6);
+    gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    return 1;
+}
 
 void func_800E2A14(s32 arg0) {
     func_800E22F0(arg0, D_8012D470.unk80);
