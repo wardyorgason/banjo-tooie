@@ -4,6 +4,42 @@ void func_80800218_chpiranha(Actor *, s32);
 u32* func_80100074(Actor *, u32, u32);
 void flag_setValue(s32, s32);
 
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18[3];
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+} PiranhaFish;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[0xE];
+    f32 unk10;
+    u8 pad14[8];
+    PiranhaFish fish[1];
+} PiranhaMem;
+
+void *actor_getAdditionalMem(Actor *, u32);
+s32 func_801039E4(Unk80132ED0 *);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void ml_vec3f_sum(f32 *, f32 *, f32 *);
+void func_800DF830(s32);
+void func_800DF410(s32);
+void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
+s32 func_800DF350(void);
+void *asset_load(s32);
+void func_8080003C_chpiranha(Actor *, s32);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_add(f32 *, f32 *);
+void func_80800CEC_chpiranha(s32, f32 *, f32, f32 *, f32, f32);
+void func_80800EFC_chpiranha(Actor *, f32 *, f32);
+void func_80800DD0_chpiranha(Actor *, PiranhaFish *);
+void ml_vec3f_clear(f32 *);
+void func_8080106C_chpiranha(Actor *);
+
 void func_80800000_chpiranha(Actor *arg0)
 {
     func_80100074(arg0, 0, 0);
@@ -11,7 +47,49 @@ void func_80800000_chpiranha(Actor *arg0)
     flag_setValue(0x6A8, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080003C_chpiranha.s")
+#else
+// NONMATCHING: frame 8 bytes small, locals 8 lower, register numbering; float literals land in .rodata not late_rodata
+void func_8080003C_chpiranha(Actor *arg0, s32 arg1)
+{
+    PiranhaMem *mem;
+    PiranhaFish *p;
+    s32 s0;
+    s32 i;
+    void *a;
+    f32 sp98[3];
+    f32 sp8C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    s0 = func_801039E4(arg0->unk0);
+    i = 0;
+    p = mem->fish;
+    while (i < (arg0->unk6C_0 & 0x1FF))
+    {
+        ml_vec3f_assign_value(sp8C, 0.0f, p->unk28 - 90.0f, 0);
+        ml_vec3f_sum(sp98, arg0->position, p->unk0);
+        func_800DF830(2);
+        func_800DF410(0xFF);
+        func_800DE448(sp98, sp8C, 0.075f, NULL, s0);
+        mem->unk1 |= func_800DF350();
+        if (i < 10)
+        {
+            a = asset_load(0x637);
+            if (a != NULL)
+            {
+                sp98[1] = *(f32 *)((u8 *)mem + 0x10) + 6.0f;
+                func_800DF410(0xC0);
+                func_800DF830(2);
+                func_800DE448(sp98, sp8C, 0.1f, NULL, (s32)a);
+                mem->unk1 |= func_800DF350();
+            }
+        }
+        i++;
+        p++;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800218_chpiranha.s")
@@ -84,9 +162,72 @@ void func_80800CEC_chpiranha(s32 arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 arg4,
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800DD0_chpiranha.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800EFC_chpiranha.s")
+#else
+// NONMATCHING: extra saved register s1 and pointer kept in a register instead of spilled at 0x28
+void func_80800EFC_chpiranha(Actor *arg0, f32 *arg1, f32 arg2)
+{
+    f32 sp3C[3];
+    s32 state;
 
+    ml_getdiff_vec3f(sp3C, arg0->position, arg1);
+    state = arg0->unk70_10;
+    if (state != 7)
+    {
+        if (arg0->unk0->unk24_22 != 0x2C2)
+        {
+            func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), (state == 5) ? 20.0f : 25.0f, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 30.0f, arg2);
+        }
+        else
+        {
+            func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), (state == 5) ? 20.0f : 25.0f, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 30.0f, arg2);
+        }
+    }
+    else
+    {
+        func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), 5.0f, (f32 *)((u8 *)arg0 + 0x24), 5.0f, 5.0f);
+    }
+    ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), arg1);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080106C_chpiranha.s")
+#else
+// NONMATCHING: register choice, save order and one stack slot only (mem spill 88 vs 92)
+void func_8080106C_chpiranha(Actor *arg0)
+{
+    void *mem;
+    PiranhaFish *p;
+    s32 i;
+    s32 n;
+
+    n = arg0->unk6C_0 & 0x1FF;
+    func_80100074(arg0, 0, n * 0x30 + 0x1C);
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    p = (PiranhaFish *)((u8 *)mem + 0x1C);
+    while (i < (arg0->unk6C_0 & 0x1FF))
+    {
+        if (arg0->unk0->unk24_22 == 0x2C1)
+        {
+            ml_vec3f_assign_value(&p->unk0[0], rand_fBounded(-150.0f, 150.0f), rand_fBounded(-150.0f, 150.0f), rand_fBounded(-150.0f, 150.0f));
+        }
+        else
+        {
+            ml_vec3f_assign_value(&p->unk0[0], 0.0f, -50.0f, 0.0f);
+        }
+        ml_vec3f_clear(&p->unkC[0]);
+        ml_vec3f_clear(&p->unk24);
+        func_80800DD0_chpiranha(arg0, p);
+        i++;
+        p++;
+    }
+    ml_vec3f_assign_value((f32 *)((u8 *)arg0 + 0x28), 0.0f, 0.0f, 1.0f);
+    func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)mem + 4), 100.0f);
+}
+#endif
 
 void ml_vec3f_apply_scale(f32 *, f32);
 
