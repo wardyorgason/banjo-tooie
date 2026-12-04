@@ -477,7 +477,61 @@ void func_808013D0_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808015E8_chdodgemcontrol.s")
 
+extern s32 flag_getValue(s32);
+extern void _capod_entrypoint_14(void);
+extern void func_800A54F8(s32);
+extern void func_800BF744(s32, s32);
+extern void func_8080061C_chdodgemcontrol(Actor *, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080160C_chdodgemcontrol.s")
+#else
+// NONMATCHING: original has a dead "b next" before li a1,0x10FC
+void func_8080160C_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 msg;
+
+    if (flag_getValue(0x6AD) != 0) {
+        return;
+    }
+    for (i = 0; i < mem[0xC2]; i++) {
+        if (mem[0x30 + i] == 0) {
+            return;
+        }
+    }
+    if (mem[0xC3] == 0) {
+        return;
+    }
+    if (mem[0xC4] == 0) {
+        return;
+    }
+    if (mem[0xC6] != 0) {
+        _capod_entrypoint_14();
+    }
+    switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+    case 0:
+    case 1:
+    case 2:
+        func_800A54F8(0);
+        break;
+    case 3:
+        break;
+    }
+    func_800BF744(1, 0);
+    if (((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) == 3) {
+        msg = 0x10EB;
+    } else {
+        msg = 0x10D3;
+        if (arg0->unk64_19 == 0) {
+            msg = 0x10FC;
+        }
+    }
+    func_8080061C_chdodgemcontrol(arg0, msg, 0);
+    *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 8;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801744_chdodgemcontrol.s")
