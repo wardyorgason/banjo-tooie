@@ -10,6 +10,9 @@ void func_800EBB30(s32*, s32*);
 s16** func_800BDD24(s32*);
 s32 gccubesearch_entrypoint_4(s32, f32*, s32);
 s32 gccubesearch_entrypoint_8(s32*, s32*, s32, s32*);
+void func_800BE554(s32*, s32*);
+s32 func_800D2E90(s32);
+s16* func_800BDAD4(s32*);
 
 Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
 {
@@ -241,6 +244,48 @@ void gccubesearch_entrypoint_16(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     func_800EBB30((s32*)arg1, (s32*)arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_17.s")
+#else
+// NONMATCHING: start/end arrays 4 bytes higher (stack slots only)
+s16* gccubesearch_entrypoint_17(s32 arg0, s16** arg1)
+{
+    s32 pos[3];
+    s32 start[3];
+    s32 end[3];
+    s32* cube;
+    Prop* p;
+    u32 q;
+
+    func_800BE554(start, end);
+    for (pos[1] = start[1]; pos[1] <= end[1]; pos[1]++) {
+        if (func_800D2E90(pos[1] - start[1]) == 0) {
+            continue;
+        }
+        for (pos[0] = start[0]; pos[0] <= end[0]; pos[0]++) {
+            for (pos[2] = start[2]; pos[2] <= end[2]; pos[2]++) {
+                cube = func_800BDAD4(pos);
+                if (cube != NULL) {
+                    p = func_800E9D68((s16*)cube);
+                    q = func_800E9D90((s16*)cube);
+                    while ((u32)p < q) {
+                        if (arg0 == (s32)((*(u32*)((u8*)p + 0x10)) >> 21)) {
+                            if (arg1 != NULL) {
+                                *arg1 = (s16*)cube;
+                            }
+                            return (s16*)p;
+                        }
+                        p++;
+                    }
+                }
+            }
+        }
+    }
+    if (arg1 != NULL) {
+        *arg1 = NULL;
+    }
+    return NULL;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_18.s")
