@@ -959,7 +959,27 @@ void func_80801F84_chchuffy(Actor* arg0)
     ml_vec3f_clear(arg0->position);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801FA4_chchuffy.s")
+#else
+// NONMATCHING: arg2 re-materialised from a2 instead of homed at sp+0x20, and the merged return-1 blocks sit at different points
+s32 func_80801FA4_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x95:
+        func_80103140(arg0, (u16)(flag_getValue(0x95) ? 0x87A : 0x879), arg0->unk0->unk16);
+        actor_setCollision(arg0, flag_getValue(0x95));
+        return 1;
+    case 0x2E:
+        *(u8*)((u8*)arg0 + 0x74) &= ~0x40;
+        return 1;
+    case 0x3E:
+        func_80802060_chchuffy(arg0, (Unk80132ED0*)arg2);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80802060_chchuffy.s")
