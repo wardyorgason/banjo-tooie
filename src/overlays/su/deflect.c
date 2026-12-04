@@ -158,7 +158,59 @@ s32 sudeflect_entrypoint_1(f32* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_2.s")
+#else
+// NONMATCHING: B_80801020_sudeflect address re-materialised (extra lui/addiu) instead of kept in $s1; s2/s3 swapped; prologue scheduling
+s32 sudeflect_entrypoint_2(f32* arg0, f32* arg1, s32 arg2)
+{
+    f32 sp4C[3];
+    s32 i;
+    s32 ret;
+
+    for (i = 0; i != 3; i++)
+    {
+        sp4C[i] = arg0[i] + (arg1[i] - arg0[i]) * 0.5f;
+    }
+    ret = 0;
+    if (arg2 & 0x18)
+    {
+        B_80801020_sudeflect.unk24 = 0;
+        B_80801020_sudeflect.unk0 = (Unk80132ED0*)func_800BE3F8(sp4C);
+    }
+    if (arg2 & 2)
+    {
+        for (i = 0; i < 8; i++)
+        {
+            if (func_800F6438(i))
+            {
+                if (func_800F4D18(i, (s32)arg0, (s32)arg1))
+                {
+                    ret |= 2;
+                    B_80801020_sudeflect.unk4[B_80801020_sudeflect.unk24] = i;
+                    B_80801020_sudeflect.unk24++;
+                }
+            }
+        }
+    }
+    if (arg2 & 8)
+    {
+        if (func_80800BEC_sudeflect(arg0, arg1))
+        {
+            ret |= 8;
+        }
+    }
+    if (arg2 & 0x10)
+    {
+        if (func_80800D14_sudeflect(arg0, arg1))
+        {
+            ret |= 0x10;
+        }
+    }
+    B_80801020_sudeflect.unk0 = NULL;
+    return ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/sudeflect_entrypoint_3.s")
