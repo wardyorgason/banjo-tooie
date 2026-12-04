@@ -842,7 +842,75 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802D04_chdodgemcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80803200_chdodgemcontrol.s")
+#else
+// NONMATCHING: 325.0f comes from .rodata instead of the late_rodata label R_80804CB8_chdodgemcontrol, and the vec temp is at sp+0x84 not sp+0x80
+typedef struct {
+    u8 pad0[0xC2];
+    u8 unkC2;
+} DodgemCtl3200;
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} DodgemActor3200;
+
+typedef struct {
+    u8 pad0[0x10];
+    f32 unk10;
+    f32 unk14;
+} DodgemMem3200;
+
+extern f32 rand_f(void);
+
+void func_80803200_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem3200 *mem;
+    Actor *other;
+    DodgemCtl3200 *oc;
+    Actor *o;
+    f32 v[3];
+    s32 i;
+
+    mem = (DodgemMem3200 *)actor_getAdditionalMem(arg0, 0);
+    other = func_80106790(arg0->unk3C);
+    oc = (DodgemCtl3200 *)actor_getAdditionalMem(other, 0);
+    for (i = 0; i < oc->unkC2; i++) {
+        if (i != arg0->unk6C_0) {
+            o = func_8080000C_chdodgemcontrol(other, i);
+            ml_vec3f_getVecFromYaw(v, arg0->rotation[1] - 145.0f, 325.0f);
+            ml_vec3f_add(v, arg0->position);
+            if (func_800F0064(v, 110.0f, o->position) != 0) {
+                mem->unk10 = 1.0f;
+                if (rand_f() < 0.5f) {
+                    arg0->unk54 = arg0->rotation[1] - 65.0f;
+                } else {
+                    arg0->unk54 = arg0->rotation[1] + 65.0f;
+                }
+                if (((DodgemActor3200 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0)) {
+                    ((DodgemActor3200 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+                }
+                mem->unk14 = 0.25f;
+            }
+            ml_vec3f_getVecFromYaw(v, arg0->rotation[1] + 145.0f, 325.0f);
+            ml_vec3f_add(v, arg0->position);
+            if (func_800F0064(v, 110.0f, o->position) != 0) {
+                mem->unk10 = 1.0f;
+                if (rand_f() < 0.5f) {
+                    arg0->unk54 = arg0->rotation[1] - 65.0f;
+                } else {
+                    arg0->unk54 = arg0->rotation[1] + 65.0f;
+                }
+                if (((DodgemActor3200 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0)) {
+                    ((DodgemActor3200 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+                }
+                mem->unk14 = 0.25f;
+            }
+        }
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x10];
