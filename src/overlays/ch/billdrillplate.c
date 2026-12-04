@@ -4,11 +4,13 @@ typedef struct {
     u16 unk0;
     u16 unk2;
     u16 unk4;
-    u8 pad6[6];
+    u16 unk6;
+    u16 unk8;
+    u16 unkA;
     u16 unkC;
     u16 unkE;
     u16 unk10;
-    u8 pad12;
+    u8 unk12;
     u8 unk13;
 } PlateEntry;
 
@@ -253,7 +255,81 @@ void func_80800408_chbilldrillplate(Actor* arg0)
 }
 #endif
 
+Actor* func_80800978_chbilldrillplate(Actor*);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void _subaddieDll_entrypoint_0(Actor*);
+Actor* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
+void _subaddielink_entrypoint_1(s32*, s32);
+s32 _glcutDll_entrypoint_19(u32);
+void func_80103140(Actor*, u32, u16);
+void func_800FC660(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800738_chbilldrillplate.s")
+#else
+// NONMATCHING: stack slot assignment of e2/mem swapped, beqzl scheduling, fadd operand order; same operations
+s32 func_80800738_chbilldrillplate(Actor* arg0, s32 arg1, s32 arg2)
+{
+    PlateEntry* e;
+    PlateEntry* e2;
+    s32 id;
+    f32* mem;
+    Actor* link;
+    Actor* r;
+
+    if (arg1 == 0x49) {
+        e = func_80801020_chbilldrillplate();
+        if (arg2 == e->unkE) {
+            func_80103110(arg0, 1);
+            if (flag_getValue(e->unkC)) {
+                func_80101FDC(arg0, 2);
+                arg0->unk58 = 1.0f;
+                func_800FC660(0x10);
+                r = func_80800978_chbilldrillplate(arg0);
+                *(s32*)((u8*)r + 0x2C) = 0;
+                _capod_entrypoint_13(r->unk0, NULL, e->unk8, 0x900);
+            } else {
+                *(s32*)((u8*)arg0 + 0x2C) = 1;
+                *(f32*)((u8*)arg0 + 0x30) = 0.5f;
+                func_80101FDC(arg0, 3);
+                arg0->unk58 = 1.0f;
+                _capod_entrypoint_13(arg0->unk0, NULL, e->unkA, 0x900);
+            }
+            return 1;
+        }
+    }
+    if (arg1 == 0x95) {
+        mem = actor_getAdditionalMem(arg0, 0);
+        e2 = func_80801020_chbilldrillplate();
+        if (e2->unk12 != 0) {
+            _subaddieDll_entrypoint_0(arg0);
+        }
+        func_80103140(arg0, e2->unk6, arg0->unk0->unk16);
+        _subaddielink_entrypoint_0((s32*)mem);
+        id = e2->unk10;
+        if (id != 0) {
+            r = _subaddiefind_entrypoint_0(arg0->position, id, -1, 0);
+            if (r != NULL) {
+                _subaddielink_entrypoint_1((s32*)mem, *(s32*)r);
+            }
+        }
+        if (_glcutDll_entrypoint_19(e2->unkE) == 0) {
+            if (flag_getValue(e2->unkC)) {
+                *(s32*)((u8*)arg0 + 0x2C) = 0;
+                arg0->position[1] = *(f32*)((u8*)arg0 + 0x28);
+            } else {
+                *(s32*)((u8*)arg0 + 0x2C) = 1;
+            }
+        }
+        link = _subaddielink_entrypoint_4((s32*)mem);
+        if (link != NULL) {
+            link->position[1] = arg0->position[1] + mem[2];
+            func_80103014(link);
+        }
+    }
+    return 0;
+}
+#endif
 
 void func_80800924_chbilldrillplate(Actor* arg0, void* arg1)
 {
