@@ -502,4 +502,31 @@ typedef struct {
     f32 y;
 } MotorSeg;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800189A8.s")
+#else
+// NONMATCHING: register allocation (s0-s4) and loop test slt+bnez vs bne i,n
+void func_800189A8(s32 arg0, MotorSeg* arg1, s16 arg2, f32 arg3, f32 arg4) {
+    s32 n;
+    s32 i;
+
+    if (D_8007B2D0[arg0].unk0 == 0) {
+        return;
+    }
+    n = arg2 - 1;
+    for (i = 0; i < n; i++) {
+        f32 x0;
+        f32 y0;
+        f32 x1;
+        f32 y1;
+
+        x0 = arg1->x * arg3;
+        x1 = arg1[1].x * arg3;
+        y0 = arg1->y * arg4;
+        y1 = arg1[1].y * arg4;
+        func_800C9EAC(x0, (u32*)func_800183D4, arg0, (s32)(y0 * 524288.0f),
+                      (s32)(y1 * 524288.0f), (s32)((x1 - x0) * 524288.0f));
+        arg1++;
+    }
+}
+#endif
