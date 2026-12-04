@@ -43,7 +43,60 @@ void func_80800024_chbilldrillplate(Actor* arg0)
     *(f32*)((u8*)arg0 + 0x28) = (rand_percentChance(0.5f) ? -1.0f : 1.0f) * 200.0f;
 }
 
+extern s32 D_808011B4_chbilldrillplate[];
+void _chbounce_entrypoint_3(f32);
+void func_8010A624(Actor*);
+s32 timer_reachedZero(f32*);
+f32 time_getDelta(void);
+f32 ml_normalizeAngle_f(f32);
+void func_808002A0_chbilldrillplate(Actor* arg0);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+
+typedef struct {
+    u32 pad : 28;
+    u32 flag3 : 1;
+} BillPlateFlags;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_808000B0_chbilldrillplate.s")
+#else
+// NONMATCHING: float register numbers, fadd operand order, rodata offset (earlier float functions still asm)
+void func_808000B0_chbilldrillplate(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x2C))) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808011B4_chbilldrillplate);
+            *(f32*)((u8*)arg0 + 0x2C) = 0.4f;
+        }
+        arg0->rotation[1] = ml_normalizeAngle_f(time_getDelta() * 600.0f + arg0->rotation[1]);
+        arg0->position[1] = arg0->position[1] + time_getDelta() * 50.0f;
+        if (_subaddieDll_entrypoint_6(arg0, 0xB)) {
+            _chbounce_entrypoint_3(arg0->rotation[1]);
+            _chbounce_entrypoint_5(0x1B, (s32)arg0);
+            func_80101FDC(arg0, 3);
+            func_8010A624(arg0);
+            actor_disableCollision(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808011B4_chbilldrillplate);
+            *(f32*)((u8*)arg0 + 0x30) = 1.2f;
+        }
+        break;
+    case 3:
+        arg0->rotation[0] = ml_normalizeAngle_f(*(f32*)((u8*)arg0 + 0x28) * time_getDelta() + arg0->rotation[0]);
+        if (timer_reachedZero((f32*)((u8*)arg0 + 0x30))) {
+            func_808002A0_chbilldrillplate(arg0);
+        }
+        if (!((BillPlateFlags*)((u8*)arg0 + 0x78))->flag3) {
+            _subaddiefade_entrypoint_3(arg0);
+            func_80101FDC(arg0, 4);
+            func_80103110(arg0, 0);
+        }
+        break;
+    }
+}
+#endif
 
 s32 func_80800240_chbilldrillplate(Actor* arg0, s32 arg1, s32 arg2)
 {
