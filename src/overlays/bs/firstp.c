@@ -131,7 +131,7 @@ void func_80807D70_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
 f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
-f32 func_8080549C_bsfirstp(f32*, f32, s32, f32*, f32);
+f32 func_8080549C_bsfirstp(f32*, f32, f32, f32*, f32);
 f32 func_80805644_bsfirstp(f32*, f32, s32, f32*, f32);
 void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
@@ -2243,7 +2243,66 @@ void func_80805380_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
     *arg0 = ml_absNormalizeAngle_f(*arg0);
 }
 
+f32 func_80013AA0(f32);
+f32 func_80013798(f32);
+f32 func_800138BC(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080549C_bsfirstp.s")
+#else
+// NONMATCHING: 0.6366f/1e-6f from .rodata not R_8080A474/A478/A47C/A480, extra spills and temp regs
+f32 func_8080549C_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
+{
+    f32 inv;
+    f32 cur;
+    f32 tgt;
+    f32 sgn;
+    f32 prog;
+    f32 base;
+    f32 x;
+    f32 y;
+    f32 e;
+    f32 p2;
+    f32 t1;
+    f32 c;
+
+    inv = arg4 * 0.6366198063f;
+    cur = arg0[0];
+    tgt = arg3[0] / inv;
+    if (0.0f < cur) {
+        sgn = arg2;
+    } else {
+        sgn = -arg2;
+    }
+    prog = arg1 / sgn;
+    if (prog < 0.0f) {
+        prog = 0.0f;
+    }
+    base = cur / sgn;
+    x = func_80013AA0(1.0f - base);
+    y = func_80013AA0(1.0f - prog);
+    if (tgt < y - x) {
+        y = x + tgt;
+    }
+    e = y - x;
+    p2 = tgt - e;
+    if (p2 < 1e-6f) {
+        p2 = 0.0f;
+    }
+    t1 = func_80013798(y);
+    c = (y + t1) - (func_800138BC(x) + x);
+    if (c < 1e-6f) {
+        c = 0.0f;
+    }
+    y = 1.0f - ml_sinf(c);
+    if (y < prog + 1e-6f) {
+        y = prog;
+    }
+    arg3[0] = inv * p2;
+    arg0[0] = sgn * y;
+    return inv * sgn * c;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805644_bsfirstp.s")
 
