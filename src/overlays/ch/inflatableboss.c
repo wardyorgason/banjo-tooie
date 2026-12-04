@@ -55,6 +55,14 @@ void func_80102BF8(Actor *, f32, f32, f32);
 void func_8010C3A8(Actor *, u32, f32);
 f32 func_80101F24(Actor *);
 f32 func_800F3780(f32, s32[], s32);
+s32 func_80802590_chinflatableboss(Actor *, f32 *, s32);
+s32 func_80801FC0_chinflatableboss(Actor *, f32 *, f32 *);
+s32 func_8080200C_chinflatableboss(Actor *, f32 *, f32 *);
+void func_80802AD8_chinflatableboss(Actor *, s32, s32);
+s32 func_80801CB4_chinflatableboss(Actor *);
+void func_808012EC_chinflatableboss(Actor *, f32 *, s32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+extern s32 D_80802F08_chinflatableboss[];
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -91,7 +99,49 @@ void func_80800408_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808010BC_chinflatableboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801164_chinflatableboss.s")
+#else
+// NONMATCHING: stack slots, register choice and commutative addu operand order only
+void func_80801164_chinflatableboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 v;
+    s32 idx;
+    f32 sp44[3];
+    f32 sp38[3];
+    s32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = (s32)((*(u32 *)((u8 *)arg0->unk0 + 0x18) << 11) >> 28);
+    idx = v - 3;
+    if (v >= 3 && v < 15) {
+        if (mem[idx + 0x487] != 2) {
+            r = func_80802590_chinflatableboss(arg0, sp44, v);
+            _subaddieaudioquick_entrypoint_2(arg0, sp44, D_80802F08_chinflatableboss);
+            func_808012EC_chinflatableboss(arg0, sp44, r);
+            func_80801904_chinflatableboss(arg0, idx, sp38);
+            *(s32 *)(mem + idx * 4 + 0x43C) = func_80801FC0_chinflatableboss(arg0, sp44, sp38);
+            func_80802AD8_chinflatableboss(arg0, idx, 2);
+            func_80800F84_chinflatableboss(arg0, 12);
+            func_8008B1C8(func_80104248(arg0), 0.8f);
+            mem[0x493] = 1;
+            r = func_80801CB4_chinflatableboss(arg0);
+            if (r != 0) {
+                if (r == 0xB) {
+                    flag_setValueTrue(5);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x1085, 0x10E, arg0->position, 0x3A);
+                    func_80802A00_chinflatableboss(arg0, 0x2D, 0x20);
+                    *(u8 *)((u8 *)arg0 + 0x74) |= 0x40;
+                }
+            } else {
+                flag_setValueTrue(0);
+                func_80802A00_chinflatableboss(arg0, 0x29, 0x30);
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808012EC_chinflatableboss.s")
@@ -336,14 +386,14 @@ s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
 extern s32 D_80802F90_chinflatableboss[];
 extern s32 D_80802FC4_chinflatableboss[];
 
-void func_80801FC0_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
+s32 func_80801FC0_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
 {
-    func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802F90_chinflatableboss);
+    return func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802F90_chinflatableboss);
 }
 
-void func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
+s32 func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
 {
-    func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802FC4_chinflatableboss);
+    return func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802FC4_chinflatableboss);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802058_chinflatableboss.s")
