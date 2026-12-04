@@ -27,6 +27,13 @@ void func_80090708(s32);
 void func_80090734(s32, f32[3]);
 s32 actor_enableCollision(Actor*);
 s32 actor_disableCollision(Actor*);
+void func_80800D20_chdragonbrothers(Actor*, s16, s32);
+void func_80800D98_chdragonbrothers(Actor*, s32);
+void func_80101EE4(Actor*, f32);
+void _chintrotext_entrypoint_1(s32, s32, s32, s32);
+void ml_vec3f_add(f32[3], f32[3]);
+extern s32 D_80805558_chdragonbrothers[];
+extern s32 D_808053B0_chdragonbrothers[];
 s32 func_80101DDC(Actor*);
 s32 func_80101E14(Actor*, f32);
 void func_80108B04(Actor*, u32);
@@ -752,7 +759,202 @@ f32 func_808011C0_chdragonbrothers(Actor* arg0, s32 arg1)
     return b;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808012B4_chdragonbrothers.s")
+#else
+// NONMATCHING: register numbers/scheduling, a0-vs-a3 for flag arg, b-to-next after if-assign, jtbl reloc
+void func_808012B4_chdragonbrothers(Actor* arg0, s32 arg1) {
+    u8* mem;
+    f32* p;
+    s32 a;
+    f32 v[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 18:
+        case 19:
+        case 22:
+            break;
+        case 3:
+        case 4:
+            arg0->unk64_16 = 1;
+            break;
+        case 5:
+            func_80800B9C_chdragonbrothers((Actor*)mem, 0, arg0->position);
+            break;
+        case 6:
+            func_80800B9C_chdragonbrothers((Actor*)mem, 0, arg0->position);
+            func_80800000_chdragonbrothers(arg0, 1);
+            *(u8*)(mem + 0x5A) = 0;
+            *(u8*)(mem + 0x59) = 1;
+            break;
+        case 23:
+            arg0->unk64_20 = 0;
+            break;
+        case 15:
+        case 20:
+        case 21:
+            *(u8*)(mem + 0x5A) = 0;
+            break;
+        case 16:
+        case 17:
+            *(u8*)(mem + 0x54) = 0;
+            break;
+    }
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+        case 3:
+        case 4:
+        case 7:
+        case 13:
+        case 18:
+            break;
+        case 5:
+            func_80800A80_chdragonbrothers(arg0, 0, 0x420, 0);
+            func_800FDC28(1);
+            if (arg0->unk7A_8) {
+                if (flag_getValue(0x1D3) != 0) {
+                    break;
+                }
+                _chintrotext_entrypoint_1(0x18B9, 9, 1, 0);
+                return;
+            }
+            if (flag_getValue(0x1D4) != 0) {
+                break;
+            }
+            _chintrotext_entrypoint_1(0x18B9, 0xA, 1, 0);
+            return;
+        case 6:
+            p = arg0->position;
+            func_80800A80_chdragonbrothers(arg0, 5, 0x420, 0);
+            func_80800B9C_chdragonbrothers((Actor*)mem, 1, p);
+            func_80101EE4(arg0, 0.5f);
+            *(u8*)(mem + 0x5A) = 1;
+            break;
+        case 8:
+            arg0->unk79_4 = arg0->unk79_4 - 1;
+            break;
+        case 9:
+            if (arg0->unk64_19) {
+                arg0->unk58 = 0.0f;
+            } else {
+                arg0->unk58 = 0.5f;
+            }
+            break;
+        case 10:
+            if (arg0->unk64_19) {
+                arg0->unk58 = 1.0f;
+            } else {
+                arg0->unk58 = 2.0f;
+            }
+            break;
+        case 11:
+            a = 0x407;
+            if (arg0->unk7A_8) {
+                a = 0x406;
+            }
+            arg0->unk6C_0 = 1;
+            if (arg0->unk64_19) {
+                arg0->unk58 = 1.5f;
+            } else {
+                arg0->unk58 = 3.0f;
+            }
+            *(u8*)(mem + 0x5D) = 1;
+            if (func_800DA9E4(a, 1) == 0) {
+                func_80800D98_chdragonbrothers(arg0, 0xC);
+            }
+        case 12:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80805558_chdragonbrothers);
+            break;
+        case 14:
+            actor_disableCollision(arg0);
+            func_80800000_chdragonbrothers(arg0, 0);
+            a = 0x405;
+            if (arg0->unk7A_8) {
+                a = 0x404;
+            }
+            if (flag_getValue(a) == 0) {
+                func_80800B9C_chdragonbrothers((Actor*)mem, 1, arg0->position);
+                func_80800A80_chdragonbrothers(arg0, 0xC, 0x420, 0);
+            }
+            arg0->unk54 = func_808011C0_chdragonbrothers(arg0, 1);
+            *(u8*)(mem + 0x5E) = 0;
+            break;
+        case 16:
+            arg0->unk6C_0 = 0;
+            actor_enableCollision(arg0);
+            *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+            *(u8*)(mem + 0x54) = 1;
+            break;
+        case 17:
+            if (arg0->unk64_19) {
+                *(f32*)((u8*)arg0 + 0x34) = 45.0f;
+            } else {
+                *(f32*)((u8*)arg0 + 0x34) = 30.0f;
+            }
+            *(f32*)((u8*)arg0 + 0x1C) = 0.0f;
+            if (func_800F1DCC(arg0->rotation[1], *(f32*)(mem + 0x18)) < 0.0f) {
+                func_80800D98_chdragonbrothers(arg0, 0x10);
+            } else {
+                func_80800D98_chdragonbrothers(arg0, 0xE);
+            }
+            *(u8*)(mem + 0x5B) = 0;
+            *(u8*)(mem + 0x54) = 1;
+            break;
+        case 19:
+            p = arg0->position;
+            actor_disableCollision(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, p, D_808053B0_chdragonbrothers);
+            func_80800B9C_chdragonbrothers((Actor*)mem, 1, p);
+            func_80800A80_chdragonbrothers(arg0, 9, 0x420, 0);
+            a = 0x1D6;
+            if (arg0->unk7A_8) {
+                a = 0x1D5;
+            }
+            flag_setValueTrue(a);
+            func_80800000_chdragonbrothers(arg0, 2);
+            arg0->unk54 = func_808011C0_chdragonbrothers(arg0, 1);
+            func_80800D98_chdragonbrothers(arg0, 0xA);
+            break;
+        case 20:
+            *(u8*)(mem + 0x59) = 0;
+            *(u8*)(mem + 0x5A) = 1;
+            break;
+        case 15:
+        case 21:
+            *(u8*)(mem + 0x5A) = 1;
+            break;
+        case 22:
+            arg0->unk64_20 = 1;
+            arg0->rotation[1] = 0.0f;
+            func_80800A80_chdragonbrothers(arg0, 0x18, 0x420, 0);
+            break;
+        case 23:
+            p = arg0->position;
+            a = 0x12CB;
+            if (arg0->unk7A_8) {
+                a = 0x12CA;
+            }
+            func_80800D20_chdragonbrothers(arg0, a, 1);
+            v[1] = 1500.0f;
+            func_800EFCD8(v, arg0->rotation[1], -600.0f);
+            ml_vec3f_add(p, v);
+            func_80800D98_chdragonbrothers(arg0, 7);
+            break;
+        case 2:
+            arg0->unk64_16 = 0;
+            break;
+    }
+}
+#endif
 
 void func_8080183C_chdragonbrothers(Actor* arg0)
 {
