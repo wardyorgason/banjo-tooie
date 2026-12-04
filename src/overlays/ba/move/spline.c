@@ -136,7 +136,53 @@ void bamovespline_entrypoint_9(PlayerState *self, f32 arg1) {
     func_808000F4_bamovespline(self, 4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_80800374_bamovespline.s")
+#else
+// NONMATCHING: stack slot offsets / frame size (0x58 vs 0x60), register choice and scheduling only
+void func_80800374_bamovespline(PlayerState *self) {
+    f32 step;
+    f32 sp4C;
+    f32 sp48;
+    f32 sp3C[3];
+    f32 sp30[3];
+    void *p;
+    f32 dist;
+    s32 flag;
+
+    p = func_800D7520(((BaSpline *)self->unkC8)->unk94);
+    ml_vec3f_copy(sp30, (f32 *)((u8 *)self->unkC8 + 0x9C));
+    func_800C7A68(p, ((BaSpline *)self->unkC8)->unk98, (s32)sp3C);
+    sp4C = func_800F1DF4(sp30, sp3C);
+    if (bastick_distance(self) != 0.0f) {
+        if (mlAbsF(func_800F1DCC(sp4C, bastick_getAngleRelativeToBanjo(self))) < 90.0f) {
+            baphysics_set_target_yaw(self, sp4C);
+        } else {
+            baphysics_set_target_yaw(self, ml_normalizeAngle_f(sp4C + 180.0f));
+        }
+    }
+    func_80800000_bamovespline(self);
+    sp48 = func_800F1DCC(sp4C, ((BaSpline *)self->unkC8)->unk40);
+    flag = 0;
+    if (mlAbsF(sp48) > 40.0f) {
+        flag = 1;
+    }
+    ((BaSpline *)self->unkC8)->unk92 = flag;
+    dist = ml_vec2f_magnitude(((BaSpline *)self->unkC8)->unk10);
+    step = time_getDelta() * dist;
+    ((BaSpline *)self->unkC8)->unkA8 = step;
+    ml_getdiff_vec3f(((BaSpline *)self->unkC8)->unk28, sp3C, sp30);
+    ml_vec3f_set_length(((BaSpline *)self->unkC8)->unk28, step);
+    if (mlAbsF(sp48) > 90.0f) {
+        ml_vec3f_apply_scale(((BaSpline *)self->unkC8)->unk28, -1.0f);
+    }
+    ml_vec3f_add(((BaSpline *)self->unkC8)->unk4, ((BaSpline *)self->unkC8)->unk28);
+    dist = ml_vec3f_distance(sp3C, sp30);
+    if (dist < ml_vec3f_distance(((BaSpline *)self->unkC8)->unk4, sp30)) {
+        func_808000F4_bamovespline(self, 4);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/move/spline/func_8080057C_bamovespline.s")
