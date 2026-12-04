@@ -57,6 +57,15 @@ extern void func_8010D930(s32, s32, f32*, s32*);
 extern f32 D_80124420[];
 extern s32 D_8012442C;
 
+extern void ml_vec3s_to_vec3f(f32*, s16*);
+extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
+extern void ml_vec3i_copy(s32*, s32*);
+extern int func_800F36D4(s32*, s32*);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_cross_product(f32*, f32*, f32*);
+extern f32 ml_vec3f_dot_product(f32*, f32*);
+extern f32 ml_vec3f_magnitude(f32*);
+
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
 }
@@ -258,7 +267,71 @@ void func_80104958(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_801049B4.s")
+#else
+// NONMATCHING: stack slot assignment of the many local vec3s, register allocation, add.s operand order (commutative), .rodata vs D_8012644x labels, and li a2,0 vs mfc1 a2,$f20 for the 0.0f arg
+void func_801049B4(MyElement* arg0, f32* arg1, s32* arg2) {
+    f32 sp114[3];
+    f32 pos[3][3];
+    s32 col[3][3];
+    f32 sp108[3];
+    f32 spD4[3];
+    f32 sp64[3];
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp70[3];
+    f32 spE0[3];
+    f32 spC8[3];
+    f32 spFC[3];
+    f32 d;
+    f32 s;
+    s32 i;
+    s32 j;
+
+    if (arg0->unk24 & 0x200000) {
+        ml_vec3i_assign_value(arg2, 0xFF, 0xFF, 0xFF);
+        return;
+    }
+    ml_vec3f_copy(sp114, arg1);
+    for (i = 0; i < 3; i++) {
+        ml_vec3s_to_vec3f(pos[i], arg0->vec[i]);
+        for (j = 0; j < 3; j++) {
+            col[i][j] = arg0->col[i][j];
+        }
+    }
+    if (func_800F36D4(col[0], col[1]) && func_800F36D4(col[0], col[2])) {
+        ml_vec3i_copy(arg2, col[0]);
+        return;
+    }
+    ml_getdiff_vec3f(sp108, sp114, pos[0]);
+    ml_getdiff_vec3f(spD4, pos[0], pos[1]);
+    ml_getdiff_vec3f(sp64, pos[1], pos[0]);
+    ml_getdiff_vec3f(sp58, pos[2], pos[0]);
+    ml_getdiff_vec3f(sp4C, pos[2], pos[1]);
+    ml_vec3f_cross_product(sp70, sp64, sp58);
+    ml_vec3f_cross_product(spE0, sp4C, sp70);
+    d = ml_vec3f_dot_product(sp108, spE0);
+    if (d == 0.0f) {
+        d = 0.1f;
+    }
+    s = -ml_vec3f_dot_product(spD4, spE0) / d;
+    ml_vec3f_assign_value(spC8, sp108[0] * s + pos[0][0], 0.0f, sp108[1] * s + pos[0][1]);
+    ml_getdiff_vec3f(spFC, spC8, pos[1]);
+    s = ml_vec3f_magnitude(spFC) / (ml_vec3f_magnitude(spE0) + 0.01f);
+    for (i = 0; i < 3; i++) {
+        arg2[i] = (s32)((f32)(col[2][i] - col[1][i]) * s + (f32)col[1][i]);
+    }
+    ml_getdiff_vec3f(spFC, spC8, pos[0]);
+    s = 1.0f - ml_vec3f_magnitude(sp108) / (ml_vec3f_magnitude(spFC) + 0.01f);
+    for (i = 0; i < 3; i++) {
+        arg2[i] = (s32)((f32)(col[0][i] - arg2[i]) * s + (f32)arg2[i]);
+    }
+    if (arg0->unk24 & 0x4000000) {
+        func_80105390(arg2, arg2);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80104D80.s")
