@@ -625,7 +625,33 @@ s32 func_80802590_chinflatableboss(Actor *arg0, f32 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080267C_chinflatableboss.s")
+#else
+// NONMATCHING: stack slot offsets (locals 8 bytes higher in original) and scheduling of the 0x65 flag update vs the float load
+extern void func_8008C200(s32, void *, s32);
+extern void *func_8008C27C(s32);
+extern void func_800DFBE0(void *, s32, f32 *);
+#include "core2/1EDB4D0.h"
+#include "core2/anctrl.h"
+
+void func_8080267C_chinflatableboss(Actor *arg0)
+{
+    AnimCtrl *anim;
+    f32 sp28[3];
+    void *b;
+
+    anim = func_80104248(arg0);
+    if (arg0->unk64_16) {
+        b = func_800B27E0((void *)func_801039E4(arg0->unk0));
+        func_8008B304(anim);
+        func_8008C200(*(s16 *)((u8 *)arg0->unk0 + 0x10), b, func_8008AEDC(anim));
+        func_800DFBE0(func_8008C27C(func_8008AEDC(anim)), 3, sp28);
+        arg0->unk64_20 = 1;
+        *(f32 *)((u8 *)arg0 + 0x28) = sp28[0] * arg0->scale;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080272C_chinflatableboss.s")
