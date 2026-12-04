@@ -63,7 +63,58 @@ void ml_vec3i_copy(s32 *, s32 *);
 void mlMtxPop(void);
 f32 sqrtf(f32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8B70/func_8010F280.s")
+#else
+// NONMATCHING: register roles swapped, multu hoisted above the div guards, end+1 folded
+Unk1EE8B70Entry *func_8010F280(s32 arg0)
+{
+    Unk1EE8B70Entry *cur;
+    Unk1EE8B70Entry *end;
+    Unk1EE8B70Entry *start;
+    s32 size;
+    s32 n;
+    u32 *dst;
+    u32 *src;
+
+    size = sizeof(Unk1EE8B70Entry);
+    end = (Unk1EE8B70Entry *)D_80137240.unk8;
+    start = D_80137250;
+    for (cur = start; cur < end; cur++)
+    {
+        if (arg0 > cur->unk24)
+        {
+            break;
+        }
+    }
+    if (cur == end)
+    {
+        if (end < (Unk1EE8B70Entry *)D_80137240.unkC)
+        {
+            D_80137240.unk8 = (u8 *)(end + 1);
+            return cur;
+        }
+        return NULL;
+    }
+    if (end == (Unk1EE8B70Entry *)D_80137240.unkC)
+    {
+        end--;
+        D_80137240.unk8 = (u8 *)end;
+    }
+    dst = (u32 *)(end + 1);
+    src = (u32 *)end;
+    n = (((u8 *)end - (u8 *)cur) / size) * size;
+    dst--;
+    src--;
+    while (n > 0)
+    {
+        n -= 4;
+        *dst-- = *src--;
+    }
+    D_80137240.unk8 = (u8 *)(end + 1);
+    return cur;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8B70/func_8010F384.s")
 
