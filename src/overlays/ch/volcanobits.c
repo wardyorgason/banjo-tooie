@@ -71,6 +71,7 @@ extern s32 timer_reachedZero(f32*);
 extern u32 D_80801274_chvolcanobits;
 extern void func_80800D6C_chvolcanobits(Actor*);
 extern void func_80801040_chvolcanobits(Actor*);
+extern void func_80800EF0_chvolcanobits(Actor*);
 
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
@@ -292,7 +293,37 @@ void func_80800B20_chvolcanobits(Actor* arg0)
     func_80801040_chvolcanobits(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800C5C_chvolcanobits.s")
+#else
+// NONMATCHING: 0.95f literals from .rodata not R_808010E4/E8; one reg (a2 vs v0)
+s32 func_80800C5C_chvolcanobits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
+    s32 h;
+
+    if (arg1 == 0xA) {
+        p = func_8080108C_chvolcanobits((s32*)arg0);
+        h = func_800E1540(0);
+        func_800E1378(h);
+        func_800E13F0(h, 5.0f);
+        func_800E1410(h, -5.0f, *(f32*)p * 0.95f);
+        func_800187B4(0, 3.0f, 1.0f, *(f32*)p * 0.95f);
+        func_80101FDC(arg0, 2);
+        func_80103110(arg0, 1);
+        arg0->unk58 = *(f32*)p;
+        if (*(s16*)(p + 8) != -1) {
+            _capod_entrypoint_13(arg0->unk0, NULL, *(s16*)(p + 8), 0x10);
+        }
+        return 1;
+    }
+    if (arg1 == 0x95) {
+        func_80800EF0_chvolcanobits(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800D6C_chvolcanobits(Actor* arg0)
 {
