@@ -8,6 +8,54 @@ extern u32 suspline_entrypoint_18(s32, s32, s32);
 extern void suspline_entrypoint_19(void *, s32, s32, s32, s32, s32);
 extern u32 *func_80100074(void *, u32, u32);
 extern void *actor_getAdditionalMem(void *, u32);
+extern void ml_vec3f_clear(f32 *);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 time_getDelta(void);
+extern void func_800F0EF0(s32, f32 *);
+extern s32 func_80800074_suspline(void *, s32);
+extern s32 func_808000B4_suspline(void *, s32);
+extern s32 func_80800C8C_suspline(void *);
+extern void _mlspline_entrypoint_0(f32, s32, f32 *, f32 *);
+extern void _mlspline_entrypoint_1(f32, s32, f32 *, f32 *);
+extern void _mlspline_entrypoint_2(f32, s32, f32 *, f32 *);
+extern void _mlspline_entrypoint_3(f32, s32, f32 *, f32 *);
+extern void _mlspline_entrypoint_4(f32, s32, f32 *, f32 *);
+extern void _mlspline_entrypoint_9(f32, s32, f32 *, f32 *);
+extern f32 func_80800224_suspline(void *, f32 *, s16 *);
+extern void suspline_entrypoint_13(void *);
+extern void suspline_entrypoint_14(void *);
+extern void suspline_entrypoint_15(void *, f32);
+extern void suspline_entrypoint_17(void *);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x3C];
+    /* 0x3C */ f32 unk3C[3];
+    /* 0x48 */ f32 unk48[3];
+    /* 0x54 */ f32 unk54;
+    /* 0x58 */ f32 unk58;
+    /* 0x5C */ f32 unk5C;
+    /* 0x60 */ f32 unk60;
+    /* 0x64 */ f32 unk64;
+    /* 0x68 */ s16 unk68[4];
+    /* 0x70 */ s16 unk70[4];
+    /* 0x78 */ s16 unk78;
+    /* 0x7A */ s16 unk7A;
+    /* 0x7C */ s16 unk7C;
+    /* 0x7E */ u8 unk7E;
+    /* 0x7F */ u8 unk7F;
+    /* 0x80 */ u8 unk80;
+    /* 0x81 */ u8 unk81;
+    /* 0x82 */ u8 unk82;
+    /* 0x83 */ u8 unk83;
+    /* 0x84 */ u8 unk84;
+    /* 0x85 */ u8 unk85;
+    /* 0x86 */ u8 unk86;
+    /* 0x87 */ u8 unk87;
+    /* 0x88 */ u8 unk88;
+    /* 0x89 */ u8 unk89;
+    /* 0x8A */ u8 unk8A;
+    /* 0x8B */ u8 unk8B;
+} Suspline;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_0.s")
@@ -107,7 +155,70 @@ void suspline_entrypoint_12(void *arg0, s8 arg1) {
     *(u8 *)((u8 *)arg0 + 0x8A) = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_80800224_suspline.s")
+#else
+// NONMATCHING: register choice (v1/v0, t3/t4) and .rodata vs R_ label (same offsets 4/8)
+f32 func_80800224_suspline(void *arg0, f32 *arg1, s16 *arg2) {
+    Suspline *s = (Suspline *)arg0;
+    s16 n = s->unk78;
+    s16 v;
+
+    if (n >= 4) {
+        if (s->unk8A & 2) {
+            arg2[1] = (s16)(*arg1 * (f32)n);
+        } else {
+            arg2[1] = (s16)(*arg1 * (f32)(n - 1));
+        }
+        v = arg2[1];
+        arg2[2] = v + 1;
+        arg2[0] = v - 1;
+        if (arg2[2] >= s->unk78) {
+            if (s->unk8A & 2) {
+                arg2[2] = arg2[2] - s->unk78;
+            } else {
+                arg2[2] = s->unk78 - 1;
+            }
+        }
+        arg2[3] = arg2[2] + 1;
+        if (arg2[3] >= s->unk78) {
+            if (s->unk8A & 2) {
+                arg2[3] = arg2[3] - s->unk78;
+            } else {
+                arg2[3] = s->unk78 - 1;
+            }
+        }
+        if (arg2[0] < 0) {
+            if (s->unk8A & 2) {
+                arg2[0] = arg2[0] + s->unk78;
+            } else {
+                arg2[0] = 0;
+            }
+        }
+        if (func_80800074_suspline(arg0, arg2[1]) != 0) {
+            if (s->unk8A & 2) {
+                *arg1 = (f32)(arg2[1] + 1) / (f32)s->unk78;
+            } else {
+                *arg1 = (f32)(arg2[1] + 1) / (f32)(s->unk78 - 1);
+            }
+            s->unk8B = 1;
+        } else {
+            s->unk8B = 0;
+        }
+        if (func_80800074_suspline(arg0, arg2[2]) != 0) {
+            arg2[3] = arg2[2];
+        }
+        if (func_80800074_suspline(arg0, arg2[0]) != 0) {
+            arg2[0] = arg2[1];
+        }
+        if (s->unk8A & 2) {
+            return ml_map_f(*arg1, (f32)arg2[1] / (f32)s->unk78, (f32)(arg2[1] + 1) / (f32)s->unk78, 0.333f, 0.666f);
+        }
+        return ml_map_f(*arg1, (f32)arg2[1] / (f32)(s->unk78 - 1), (f32)arg2[2] / (f32)(s->unk78 - 1), 0.333f, 0.666f);
+    }
+    return 0.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_13.s")
 
