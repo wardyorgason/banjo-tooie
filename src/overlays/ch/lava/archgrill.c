@@ -99,7 +99,86 @@ void func_80800288_chlavaarchgrill(Actor *this, u32 arg1)
     }
 }
 
+extern u32 D_80800688_chlavaarchgrill[];
+extern s32 D_80800698_chlavaarchgrill[];
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/archgrill/func_808002D0_chlavaarchgrill.s")
+#else
+// NONMATCHING: x/2.0f emitted as x*0.5f, mul operand order, frame size 72 vs 64 (spill slots); jtbl label vs .rodata
+void func_808002D0_chlavaarchgrill(Actor *this)
+{
+    s32 r3;
+    s32 r6;
+    s32 r9;
+    s32 r11;
+    f32 y;
+    f32 h;
+
+    switch ((u32)*(u16 *)((u8 *)this + 0x72) >> 10) {
+        case 2:
+            func_80800288_chlavaarchgrill(this, 3);
+            break;
+        case 3:
+            r3 = timer_reachedZero(&this->unk58);
+            y = *(f32 *)((u8 *)this + 0x2C);
+            this->position[1] = func_800F12D4(this->unk58, 0.0f, 2.0f, y + 190.0f * this->scale / 2.0f, y);
+            _subaddieaudioloop_entrypoint_4(this, this->position, 1, D_80800688_chlavaarchgrill);
+            if (r3) {
+                func_80101FDC(this, 4);
+            }
+            break;
+        case 5:
+            func_80800288_chlavaarchgrill(this, 6);
+            break;
+        case 6:
+            r6 = timer_reachedZero(&this->unk58);
+            y = *(f32 *)((u8 *)this + 0x2C);
+            h = 190.0f * this->scale;
+            this->position[1] = func_800F12D4(this->unk58, 0.0f, 2.0f, y + h, y + h / 2.0f);
+            _subaddieaudioloop_entrypoint_4(this, this->position, 1, D_80800688_chlavaarchgrill);
+            if (r6) {
+                func_80101FDC(this, 7);
+                _subaddieaudioquick_entrypoint_2(this, this->position, D_80800698_chlavaarchgrill);
+            }
+            break;
+        case 8:
+            func_80800288_chlavaarchgrill(this, 9);
+            break;
+        case 9:
+            r9 = timer_reachedZero(&this->unk58);
+            y = *(f32 *)((u8 *)this + 0x2C);
+            this->position[1] = func_800F12D4(this->unk58, 2.0f, 0.0f, y + 190.0f * this->scale / 2.0f, y);
+            _subaddieaudioloop_entrypoint_4(this, this->position, 1, D_80800688_chlavaarchgrill);
+            if (r9) {
+                func_80101FDC(this, 1);
+                _subaddieaudioquick_entrypoint_2(this, this->position, D_80800698_chlavaarchgrill);
+            }
+            break;
+        case 10:
+            if (timer_reachedZero(&ARCHGRILL_DATA(this)->unk0)) {
+                func_80101FDC(this, 0xB);
+                this->unk58 = 4.0f;
+            }
+            break;
+        case 11:
+            r11 = timer_reachedZero(&this->unk58);
+            y = *(f32 *)((u8 *)this + 0x2C);
+            this->position[1] = func_800F12D4(this->unk58, 0.0f, 4.0f, y + 190.0f * this->scale, y);
+            _subaddieaudioloop_entrypoint_4(this, this->position, 1, D_80800688_chlavaarchgrill);
+            if (r11) {
+                func_80101FDC(this, 0xC);
+            }
+            break;
+        case 4:
+        case 7:
+            break;
+    }
+}
+#endif
 
 extern ActorData D_808006A4_chlavaarchgrill;
 ActorData* chlavaarchgrill_entrypoint_0()
