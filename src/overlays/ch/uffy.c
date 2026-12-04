@@ -63,9 +63,9 @@ extern void func_80801B8C_chchuffy(Actor*);
 extern s32 func_80801FA4_chchuffy(Actor*, s32, s32);
 extern s32 chchuffy_entrypoint_1(Unk80132ED0*, f32*, f32*);
 extern void _gcsectionskip_entrypoint_1(s32, s32, s32, s32, s32);
-extern void func_800F7F00(f32*, f32*, f32*);
+extern void func_800F7F00(s32, f32*, f32*, f32, s32, s32, f32);
 extern void func_8008FA94(f32*, f32*);
-extern void func_800DB9B0(void);
+extern u32 func_800DB9B0(void);
 extern u32 func_8010A654(Actor*, s32);
 extern void func_8010D254(f32*);
 extern int func_800F0064(f32*, f32, f32*);
@@ -840,7 +840,30 @@ void func_80802060_chchuffy(Actor* arg0, Unk80132ED0* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80802164_chchuffy.s")
+void func_80802164_chchuffy(Actor* arg0)
+{
+    f32 sp2C[3];
+
+    func_8010A654(arg0, func_800DB9B0() < 1);
+    if (flag_getValue(0x95)) {
+        func_8010D254(sp2C);
+        if (func_800F0064(sp2C, 130.0f, (f32*)D_808026AC_chchuffy)) {
+            if (D_808026B0_chchuffy < sp2C[1] && sp2C[1] <= D_808026BC_chchuffy) {
+                func_800F7F00(character_getActiveIndex(), (f32*)D_808026AC_chchuffy, &D_808026B8_chchuffy, 80.0f, 2, 2, 0.0f);
+            }
+        }
+        if (arg0->unk64_20) {
+            if (!activePlayer_includedInTransformMask(1)) {
+                func_8008FA94((f32*)D_808026C4_chchuffy, (f32*)D_808026D0_chchuffy);
+            }
+        }
+        if (arg0->unk64_19) {
+            if (!activePlayer_includedInTransformMask(-1)) {
+                func_8008FA94((f32*)D_808026DC_chchuffy, (f32*)D_808026E8_chchuffy);
+            }
+        }
+    }
+}
 
 extern ActorData D_808026F4_chchuffy;
 ActorData* chchuffy_entrypoint_2()
