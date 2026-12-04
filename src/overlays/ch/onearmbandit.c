@@ -15,6 +15,7 @@ extern f32 func_800F1DCC(f32, f32);
 extern f32 func_80101F24(Actor*);
 extern f32 func_800F3780(f32, s32[], s32);
 extern s32 D_808011FC_chonearmbandit[];
+extern void func_80800740_chonearmbandit(Actor*, f32);
 extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
 extern void ml_vec3f_copy(f32[3], f32[3]);
 extern Actor* func_80108528(s32, f32[3], s32, Actor**);
@@ -198,7 +199,6 @@ extern f32 func_80101F24(Actor*);
 extern f32 func_800F3780(f32, s32[], s32);
 extern s32 func_8010B990(Actor*, s32);
 extern s32 D_808011FC_chonearmbandit[];
-extern void func_80800740_chonearmbandit(Actor*, s32);
 
 s32 func_808008E0_chonearmbandit(Actor* arg0, s32 arg1) {
     s32 pad[2];
@@ -218,7 +218,7 @@ s32 func_808008E0_chonearmbandit(Actor* arg0, s32 arg1) {
         f = func_800F3780(f, D_808011FC_chonearmbandit, 3);
         ((f32 *)arg0->actorData)[3] = f * (arg0->scale * 400.0f);
     }
-    func_80800740_chonearmbandit(arg0, arg1);
+    func_80800740_chonearmbandit(arg0, *(f32 *)&arg1);
     if (arg0->unk64_29) {
         func_8010B990(arg0, 0x205025);
     } else {
@@ -236,7 +236,6 @@ s32 func_808008E0_chonearmbandit(Actor* arg0, s32 arg1) {
 extern u32 D_808011F0_chonearmbandit;
 extern s32 D_80801364_chonearmbandit;
 extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
-extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
 extern s32 _subaddiejoy_entrypoint_10(Actor*, f32, f32);
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 

@@ -12,6 +12,7 @@ extern s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
 extern s32 _plsu_entrypoint_3(Unk80132ED0*);
 extern s32 timer_reachedZero_dupe(f32*);
 extern void func_800C3F48(u32);
+void func_808009B8_chfantasycannon(Actor*);
 
 extern s32 D_80800CF8_chfantasycannon[];
 

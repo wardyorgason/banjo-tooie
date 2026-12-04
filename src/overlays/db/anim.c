@@ -16,11 +16,6 @@ extern void osWritebackDCache(void *, s32);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/db/anim/dbanim_entrypoint_0.s")
 #else
 // NONMATCHING: register allocation, addu operand order, delay slots only
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-} DbAnimHdr;
-
 void dbanim_entrypoint_0(DbAnimHdr *arg0, void *arg1, void *arg2)
 {
     s16 *p;

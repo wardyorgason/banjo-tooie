@@ -30,7 +30,7 @@ void func_8080000C_chdinofoot(Actor* arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808002A8_chdinofoot.s")
 #else
 // NONMATCHING: original homes arg2 (sw a2,0x20(sp)) and keeps a separate `b end; move v0,zero` default block
-s32 func_8080035C_chdinofoot(Actor*, s32);
+void func_8080035C_chdinofoot(Actor*, Unk80132ED0*);
 
 s32 func_808002A8_chdinofoot(Actor* arg0, s32 arg1, s32 arg2)
 {

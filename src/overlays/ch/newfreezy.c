@@ -238,11 +238,11 @@ typedef struct {
     u8 pad50[0xC];
     s8 unk5C;
     u8 pad5D[3];
-} NewfreezyEntry;
+} NewfreezyEntryA;
 
 void func_80800BFC_chnewfreezy(Actor* arg0, s32 arg1)
 {
-    NewfreezyEntry* p;
+    NewfreezyEntryA* p;
     s32 model;
     s32 i;
 
@@ -367,11 +367,11 @@ typedef struct {
     u8 pad4C[0x10];
     s8 unk5C;
     u8 pad5D[3];
-} NewfreezyEntry;
+} NewfreezyEntryD;
 
 f32 func_808012F8_chnewfreezy(Actor* arg0)
 {
-    NewfreezyEntry* e;
+    NewfreezyEntryD* e;
     f32 ret;
     f32 d;
     u32 i;
@@ -416,11 +416,11 @@ typedef struct {
     s8 unk5C;
     s8 unk5D;
     u8 pad5E[2];
-} NewfreezyEntry;
+} NewfreezyEntryE;
 
 void func_808016B4_chnewfreezy(Actor* arg0, s32 arg1)
 {
-    NewfreezyEntry* p;
+    NewfreezyEntryE* p;
     void* assets[3];
     s32 i;
     u32 count;
