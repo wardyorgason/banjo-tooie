@@ -191,10 +191,44 @@ void func_808002DC_chintroticker(Actor* arg0)
 void func_808003BC_chintroticker(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808003C4_chintroticker.s")
+void _glcutDll_entrypoint_12(s32);
+void _gsattract_entrypoint_5(s32);
+void _gcfrontend_entrypoint_13(void);
 
+void func_808003C4_chintroticker(Actor* actor)
+{
+    func_80800254_chintroticker(actor);
+    if (func_800D395C() != 0)
+    {
+        _gcfrontend_entrypoint_10();
+        func_800EA334(1);
+        return;
+    }
+    if (func_800DB9B0() != 0)
+    {
+        _glcutDll_entrypoint_12(1);
+        _glcutDll_entrypoint_17();
+        return;
+    }
+    switch (actor->unk79_4)
+    {
+    case 2:
+        func_800A7990(0xAF, 4, 1);
+        break;
+    case 1:
+        _gsattract_entrypoint_5(0);
+        break;
+    case 4:
+        func_800A7990(0x160, 4, 1);
+        break;
+    case 5:
+        _gcfrontend_entrypoint_13();
+        break;
+    case 3:
+        break;
+    }
+}
 void _glcutDll_entrypoint_14();
-void func_808003C4_chintroticker(Actor* actor);
 
 void func_808004A8_chintroticker(Actor* arg0, s32 arg1)
 {
