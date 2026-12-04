@@ -640,7 +640,54 @@ void func_80800A9C_chgameselect(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800AEC_chgameselect.s")
+typedef struct {
+    void (*unk0)(Actor*, void*, s32);
+    u8 unk4[0x30];
+} GsEventHandler;
+
+extern GsEventHandler D_80807DDC_chgameselect[];
+extern GsEventHandler D_80807DF0_chgameselect[];
+extern GsEventHandler D_80807DF4_chgameselect[];
+
+void func_80800AEC_chgameselect(Unk80132ED0* arg0, void* arg1, s32 arg2, s32 arg3)
+{
+    Actor* actor;
+
+    actor = func_80106790(arg0);
+    switch (arg3) {
+    case 0:
+        D_80807DDC_chgameselect[actor->unk70_10].unk0(actor, arg1, arg2);
+        break;
+    case 3:
+        func_80800998_chgameselect(actor);
+        break;
+    case 2:
+        func_808009EC_chgameselect(actor);
+        break;
+    case 4:
+        func_808008D0_chgameselect(actor);
+        break;
+    case 5:
+        func_80800944_chgameselect(actor);
+        break;
+    case 6:
+        func_80800A9C_chgameselect(actor);
+        break;
+    case 7:
+        func_80800A4C_chgameselect(actor);
+        break;
+    case 1:
+        break;
+    case 0xFF:
+        D_80807DF0_chgameselect[actor->unk70_10].unk0(actor, arg1, arg2);
+        break;
+    case 0xFE:
+    case 0xFD:
+    case 0xFC:
+        D_80807DF4_chgameselect[actor->unk70_10].unk0(actor, arg1, arg2);
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800CA0_chgameselect.s")

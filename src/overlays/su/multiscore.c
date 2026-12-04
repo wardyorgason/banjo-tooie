@@ -7,6 +7,23 @@
 typedef struct {
     u8 unk0;
     u8 unk1;
+    u16 unk2;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 unk7;
+    s16 unk8;
+    s8 unkA;
+    s8 unkB;
+    s8 unkC;
+    s8 unkD;
+    u8 padE[2];
+    f32 unk10;
+} MsText;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
     s16 unk2;
     u8 unk4;
     u8 unk5;
@@ -90,6 +107,7 @@ typedef struct {
 } MsBoard;
 
 void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3);
+void func_80801340_sumultiscore(MsText *arg0, s32 arg1);
 void func_800A8A04(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
 s32 func_800A940C(s32);
 int ml_timer_update(f32 *, f32);
@@ -232,7 +250,68 @@ void sumultiscore_entrypoint_3(MsSetup *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_4.s")
+#else
+// NONMATCHING: address mode of cell stores (+0x40 base added after first store), s1/s0 init order, rodata labels
+void sumultiscore_entrypoint_4(MsSetup *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    MsData *row;
+    MsText *cell;
+
+    row = (MsData *)arg0;
+    for (i = 0; i < arg0->count; i++, row++) {
+        cell = (MsText *)((u8 *)row + ((MsData *)arg0)->unk0 * 0x20 + 0x40);
+        cell->unk0 = arg1;
+        cell->unk1 = arg2;
+        cell->unk4 = 0;
+        cell->unk5 = 0xFF;
+        cell->unk8 = 0;
+        cell->unkA = 5;
+        cell->unkB = 0;
+        cell->unkC = -5;
+        cell->unkD = 0;
+        cell->unk6 = arg3;
+        switch (arg1) {
+        case 0:
+            cell->unk5 = 0;
+            break;
+        case 1:
+            cell->unk2 = 0xB4D;
+            cell->unk10 = 0.4f;
+            break;
+        case 2:
+        case 5:
+            func_80801340_sumultiscore(cell, i);
+            break;
+        case 3:
+            cell->unk2 = 0xB81;
+            cell->unk10 = 0.5f;
+            break;
+        case 4:
+            cell->unk2 = 0xC14;
+            cell->unk10 = 0.5f;
+            break;
+        case 6:
+            cell->unk2 = 0xB89;
+            cell->unk10 = 0.75f;
+            cell->unkA = 10;
+            cell->unkC -= 5;
+            break;
+        case 7:
+            cell->unk2 = 0xB8B;
+            cell->unk10 = 0.75f;
+            cell->unkC -= 5;
+            break;
+        case 8:
+            func_80801340_sumultiscore(cell, i);
+            break;
+        }
+    }
+    ((MsData *)arg0)->unk4[arg1] = ((MsData *)arg0)->unk0;
+    ((MsData *)arg0)->unk0++;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_5.s")
@@ -269,7 +348,64 @@ void sumultiscore_entrypoint_5(MsData *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
+typedef struct {
+    u8 pad0[5];
+    u8 unk5;
+    u8 unk6;
+    u8 pad7[0xD];
+    f32 unk14;
+} MsFade;
+
+f32 func_800138D0(f32);
+void func_80800BFC_sumultiscore(MsData *arg0, s32 arg1, MsCell *arg2);
+void func_80800D24_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2);
+void func_80800D54_sumultiscore(s32 arg0, s32 arg1, s32 arg2);
+void func_80800D64_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2);
+void func_80800DD0_sumultiscore(s32 arg0, s32 arg1, MsFade *arg2);
+void func_80800E84_sumultiscore(s32 arg0, s32 arg1, s32 arg2);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_6.s")
+#else
+// NONMATCHING: inner loop strength-reduced to pointer walk vs original indexed j*0x20; s0 re-materialised; registers; rodata labels
+void sumultiscore_entrypoint_6(MsSetup *arg0) {
+    s32 i;
+    s32 j;
+    MsCell *cell;
+    MsRow *row;
+
+    for (i = 0; i < arg0->count; i++) {
+        row = (MsRow *)((u8 *)arg0 + i * 0x13C + 0x28);
+        for (j = 0; j < arg0->unk0; j++) {
+            cell = &row->cells[j];
+            if (cell->unk18 != 0.0f) {
+                ml_timer_update(&cell->unk18, time_getDelta());
+                cell->unk5 = (s32)(mlAbsF(func_800138D0((cell->unk18 - (s32)cell->unk18) * 720.0f)) * 255.99f);
+            }
+            switch (cell->unk0) {
+            case 0:
+                func_80800BFC_sumultiscore((MsData *)arg0, i, cell);
+                break;
+            case 1:
+                func_80800D24_sumultiscore((s32)arg0, i, (MsScore *)cell);
+                break;
+            case 2:
+                func_80800D54_sumultiscore((s32)arg0, i, (s32)cell);
+                break;
+            case 3:
+                func_80800D64_sumultiscore((s32)arg0, i, (MsScore *)cell);
+                break;
+            case 4:
+                func_80800DD0_sumultiscore((s32)arg0, i, (MsFade *)cell);
+                break;
+            case 5:
+                func_80800E84_sumultiscore((s32)arg0, i, (s32)cell);
+                break;
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80800BFC_sumultiscore.s")
@@ -311,14 +447,6 @@ void func_80800D64_sumultiscore(s32 arg0, s32 arg1, MsScore *arg2) {
     arg2->unk2 = D_808014B0_sumultiscore[idx];
     arg2->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), idx);
 }
-
-typedef struct {
-    u8 pad0[5];
-    u8 unk5;
-    u8 unk6;
-    u8 pad7[0xD];
-    f32 unk14;
-} MsFade;
 
 void func_80800DD0_sumultiscore(s32 arg0, s32 arg1, MsFade *arg2) {
     if (arg2->unk14 != 0.0f) {
@@ -383,23 +511,6 @@ void sumultiscore_entrypoint_11(MsData *arg0, s32 arg1, s32 arg2, f32 arg3) {
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_12.s")
-
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u16 unk2;
-    u8 unk4;
-    u8 unk5;
-    u8 unk6;
-    u8 unk7;
-    s16 unk8;
-    s8 unkA;
-    s8 unkB;
-    s8 unkC;
-    s8 unkD;
-    u8 padE[2];
-    f32 unk10;
-} MsText;
 
 typedef struct {
     u16 x;
