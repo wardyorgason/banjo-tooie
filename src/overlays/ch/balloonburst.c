@@ -13,6 +13,8 @@ typedef struct {
     s16 unk2;
 } Unk8080110C;
 
+void _capod_entrypoint_19(f32*);
+void func_808003C4_chballoonburst(Actor*, s32, s32);
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _sumultiscore_entrypoint_3(void*);
 void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
@@ -144,7 +146,45 @@ void func_80800098_chballoonburst(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808001FC_chballoonburst.s")
+#else
+// NONMATCHING: addiu t6,a2,-0x2E (jump table index) scheduled one slot later
+s32 func_808001FC_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    default:
+        return 0;
+    case 0x2E:
+        func_808003C4_chballoonburst(arg0, ((Unk8080110C*)&arg2)->unk0, ((Unk8080110C*)&arg2)->unk2);
+        return 1;
+    case 0x2F:
+        func_80800704_chballoonburst(arg0, ((Unk8080110C*)&arg2)->unk0, ((Unk8080110C*)&arg2)->unk2);
+        return 1;
+    case 0x30:
+        return func_8080066C_chballoonburst(arg0, ((Unk8080110C*)&arg2)->unk0, ((Unk8080110C*)&arg2)->unk2);
+    case 0x3D:
+        func_80800BE8_chballoonburst(arg0, arg2);
+        return 1;
+    case 0xE:
+        if (arg2 == 4 && arg0->unk3C != NULL) {
+            _capod_entrypoint_19(func_80106790(arg0->unk3C)->position);
+        }
+        return 3;
+    case 0x32:
+        _subaddiedialog_entrypoint_11(arg0->unk0, func_800D395C() ? 0x1118 : 0x10BE, 0x46, NULL, 0x22);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x18), arg2 & 0xFFFF, (arg2 & 0xFFFF0000) >> 16);
+    case 0x95:
+        func_80800790_chballoonburst(arg0);
+        return 1;
+    }
+}
+#endif
 
 void func_808003C4_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
 {
