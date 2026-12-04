@@ -28,9 +28,9 @@ typedef struct {
 
 typedef struct {
     s16 pos[2];
-    u32 unk4_0 : 1;
-    u32 unk4_1 : 6;
     u32 unk4_2 : 25;
+    u32 unk4_1 : 6;
+    u32 unk4_0 : 1;
 } GsPropType;
 
 typedef struct {
@@ -106,7 +106,19 @@ void gspropsDll_entrypoint_1(Prop **arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_2.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/func_808004E0_gspropsDll.s")
+s32 func_808004E0_gspropsDll(Prop *arg0) {
+    switch (((GsPropType *)arg0)->unk4_1) {
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800524_gspropsDll(s16 *arg0) {
     s32 i;
