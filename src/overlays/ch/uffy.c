@@ -172,7 +172,26 @@ void func_808001DC_chchuffy(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800264_chchuffy.s")
+#else
+// NONMATCHING: only register numbers differ (map in s1 not s3, table base in s3 not s1)
+s32 func_80800264_chchuffy(void)
+{
+    s32 map = map_getCurrent();
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        if (func_8080000C_chchuffy(i) == map) {
+            continue;
+        }
+        if (flag_getValue(D_8080247C_chchuffy[i].unk2) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/chchuffy_entrypoint_1.s")
