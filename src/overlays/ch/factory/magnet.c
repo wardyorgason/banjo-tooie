@@ -500,7 +500,82 @@ void func_80801508_chfactorymagnet(Actor* arg0, s32 arg1)
 }
 #endif
 
+void func_800E2594(void*, void*);
+void func_800E2588(s32);
+void func_800E2720(void*, u8, s32, void*, f32*, s32);
+void func_800E2A14(void*);
+void* asset_load(s32);
+void func_808019F4_chfactorymagnet(Actor*, f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808016A4_chfactorymagnet.s")
+#else
+// NONMATCHING: frame 8 bytes smaller, stack slots, mul operand order, store order of sp94 vec, .rodata vs R_ label
+void func_808016A4_chfactorymagnet(Actor* arg0, void* arg1)
+{
+    f32 spC4[3];
+    f32 spB8[3];
+    f32 spA0[3];
+    f32 sp94[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    MagnetEntry* mem;
+    MagnetEntry* ent;
+    s32 i;
+    s32 alpha;
+    f32 f2;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    func_808019F4_chfactorymagnet(arg0, spC4, spB8);
+    func_800E2594(arg1, asset_load(0x9D8));
+    for (i = 0, ent = mem; i != 20; i++, ent++) {
+        if (ent->unk18 != 0) {
+            if (timer_reachedZero_dupe(&ent->unkC)) {
+                ent->unk18 = 0;
+                continue;
+            }
+            f2 = func_800F12D4(ent->unkC, ent->unk10, 0.0f, 0.0f, 1.0f);
+            if (f2 > 0.5f) {
+                f2 = f2 - 0.5f;
+                f2 = f2 + f2;
+                alpha = 0xFF;
+                func_800EFE50(spA0, (f32*)ent, (ent->unk18 == 1) ? spC4 : spB8, f2);
+                sp94[2] = ml_map_f(ent->unkC, ent->unk10, 0.0f, 0.0f, 1.0f);
+                sp94[0] = ent->unk14 * func_800138D0(sp94[2] * 720.0f);
+                sp94[1] = ent->unk14 * func_80013970(sp94[2] * 360.0f);
+            } else {
+                ml_vec3f_copy(spA0, (ent->unk18 == 1) ? spC4 : spB8);
+                sp94[2] = sp94[1] = sp94[0] = ent->unk14;
+                alpha = (s32)(511.0f * f2);
+            }
+            func_800E2588(1);
+            func_800E2720(arg1, ent->unk19, 0, spA0, sp94, alpha);
+        } else {
+            func_80801508_chfactorymagnet(arg0, i);
+        }
+    }
+    func_800E2A14(arg1);
+    func_800E2594(arg1, asset_load(0x9DF));
+    for (; i < 30; i++, ent++) {
+        if (ent->unk18 != 0) {
+            if (timer_reachedZero_dupe(&ent->unkC)) {
+                ent->unk18 = 0;
+                continue;
+            }
+            f2 = func_800F12D4(ent->unkC, ent->unk10, 0.0f, 0.0f, 1.0f);
+            func_800EFE50(sp80, (f32*)ent, (ent->unk18 == 1) ? spC4 : spB8, f2);
+            sp74[2] = ent->unk14;
+            sp74[0] = ent->unk14;
+            sp74[1] = ent->unk14;
+            func_800E2588(1);
+            func_800E2720(arg1, 0, 0, sp80, sp74, 0xFF);
+        } else {
+            func_80801508_chfactorymagnet(arg0, i);
+        }
+    }
+    func_800E2A14(arg1);
+}
+#endif
 
 void func_808019F4_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
 {
@@ -661,7 +736,52 @@ ActorData* chfactorymagnet_entrypoint_2()
 {
     return &D_80802A4C_chfactorymagnet;
 }
+extern s32 D_80802A94_chfactorymagnet;
+extern s32 D_80802AA4_chfactorymagnet;
+void func_80018820(s32, f32, f32);
+void func_800C31DC(s32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801FB8_chfactorymagnet.s")
+#else
+// NONMATCHING: spill slot sp+40 vs 44, temp regs, load scheduling, .rodata vs R_ label
+void func_80801FB8_chfactorymagnet(Actor* arg0)
+{
+    u8* p;
+
+    p = (u8*)arg0;
+    switch ((u32)*(u16*)(p + 0x72) >> 10) {
+    case 1:
+        break;
+    case 2:
+        if (timer_reachedValueInc(&arg0->unk58, 0.5f)) {
+            p[0x9B] = 0xFF;
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80018820(0, 2.0f, 0.5f);
+        break;
+    case 4:
+        p[0x9B] = (u32)ml_map_f(arg0->unk58, 0.5f, 0.0f, 0.0f, 255.0f);
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            p[0x65] = p[0x65] & 0xFFFE;
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    }
+    p[0x28] = _subaddieaudioloop_entrypoint_7(p[0x28], p + 4, arg0->unk58 != 0.0f, &D_80802A94_chfactorymagnet, *(s32*)(p + 0x70) & 1);
+    p[0x2C] = _subaddieaudioloop_entrypoint_7(p[0x2C], p + 4, arg0->unk58 != 0.0f, &D_80802AA4_chfactorymagnet, *(s32*)(p + 0x70) & 1);
+    if (arg0->unk58 == 0.0f) {
+        p[0x65] = p[0x65] & 0xFFFE;
+    } else {
+        p[0x65] |= 1;
+        p[0x9B] = (u32)ml_map_f(arg0->unk58, 0.5f, 0.0f, 255.0f, 0.0f);
+        func_800C31DC(p[0x28], ml_map_f(arg0->unk58, 0.5f, 0.0f, 1.1f, 0.9f));
+        func_800C31DC(p[0x2C], ml_map_f(arg0->unk58, 0.5f, 0.0f, 1.1f, 0.9f));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808022D8_chfactorymagnet.s")
 
