@@ -4,6 +4,32 @@
 void func_80800314_chfantasyathlete(void *arg0);
 int func_800F00A4(f32 *, f32, f32, f32, f32 *);
 f32 func_800F1CF0(f32 *, f32 *);
+f32 func_800F15F8(f32, f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_80101CDC(Actor *, f32);
+f32 func_80101F24(Actor *);
+void func_80105A9C(Actor *, f32);
+f32 func_800F3780(f32, s32 *, s32);
+extern u16 D_80803034_chfantasyathlete[];
+extern u8 D_8080315C_chfantasyathlete[];
+extern u8 D_8080318C_chfantasyathlete[];
+
+typedef struct {
+    u8 pad00[0x24];
+    f32 unk24;
+    u8 pad28[0x30 - 0x28];
+    f32 unk30;
+    u8 pad34[0x72 - 0x34];
+    u16 unk72;
+} AthleteActor718;
+
+typedef struct {
+    s32 words[0x30 / 4];
+} AthleteCopy48;
+
+typedef struct {
+    s32 words[0x28 / 4];
+} AthleteCopy40;
 void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 void ml_vec3f_normalizeMagnitude(f32 *);
 
@@ -107,7 +133,40 @@ void func_80801654_chfantasyathlete(Actor *arg0, u8 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801718_chfantasyathlete.s")
+#else
+// NONMATCHING: frame 152 vs 144 and table/copy stack slots differ; the key test is laid out the other way round, and a multiply operand order differs
+void func_80801718_chfantasyathlete(Actor *arg0)
+{
+    AthleteActor718 *self;
+    u8 sp38[0x28];
+    u8 sp60[0x30];
+    u16 key;
+    f32 f;
+
+    self = (AthleteActor718 *)arg0;
+    self->unk24 = func_800F15F8(self->unk24, self->unk30, 50.0f);
+    key = D_80803034_chfantasyathlete[((u32)self->unk72 >> 10) * 4];
+    if (key == 0x3FA)
+    {
+        *(AthleteCopy48 *)sp60 = *(AthleteCopy48 *)D_8080315C_chfantasyathlete;
+        f = ml_map_f(self->unk24, 250.0f, 1000.0f, 1.25f, 0.5f);
+        func_80101CDC(arg0, f);
+        f = func_800F3780(func_80101F24(arg0), (s32 *)sp60, 6);
+        func_80105A9C(arg0, self->unk24 * f);
+        return;
+    }
+    if (key == 0x3FC)
+    {
+        *(AthleteCopy40 *)sp38 = *(AthleteCopy40 *)D_8080318C_chfantasyathlete;
+        f = ml_map_f(self->unk24, 250.0f, 800.0f, 1.5f, 0.75f);
+        func_80101CDC(arg0, f);
+        f = func_800F3780(func_80101F24(arg0), (s32 *)sp38, 5);
+        func_80105A9C(arg0, self->unk24 * f);
+    }
+}
+#endif
 
 void *func_800D7520(s32);
 void func_801058C4(Actor *, s32, f32, u32);
