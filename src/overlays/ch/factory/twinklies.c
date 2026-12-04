@@ -219,7 +219,74 @@ void func_80800D00_chfactorytwinklies(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800DE0_chfactorytwinklies.s")
 
+s32 func_800C954C();
+void _chmrtannoy_entrypoint_0();
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 func_800D9154(f32*, f32);
+f32 rand_f(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800E9C_chfactorytwinklies.s")
+#else
+// NONMATCHING: lhu into v0 not v1, sum/store scheduling around the third call, .rodata vs R_ float labels
+void func_80800E9C_chfactorytwinklies(Actor* arg0)
+{
+    s32 mode;
+    s32 total;
+    s32 n443;
+    s32 n444;
+    s32 n445;
+    f32 v;
+    s32 k;
+
+    mode = (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    switch (mode) {
+    case 1:
+        if (func_800C954C()) {
+            return;
+        }
+        if (flag_getValue(0x6AD)) {
+            return;
+        }
+        _chmrtannoy_entrypoint_0();
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0xA3);
+        func_80101FDC(arg0, 2);
+        return;
+    case 3:
+        func_808013BC_chfactorytwinklies(arg0, 0);
+        func_80800D00_chfactorytwinklies(arg0);
+        if (func_800CEAD0(0)) {
+            func_808011B0_chfactorytwinklies(arg0);
+            return;
+        }
+        n444 = (s32)_subaddiefind_entrypoint_9(0x444);
+        n443 = (s32)_subaddiefind_entrypoint_9(0x443);
+        n445 = (s32)_subaddiefind_entrypoint_9(0x445);
+        total = n445 + n443 + n444;
+        if (total >= 4) {
+            return;
+        }
+        v = rand_fBounded(1.0f, 1.199996948f);
+        if (func_800D9154((f32*)((u8*)arg0 + 0x58), v / (f32)_gcstatusDll_entrypoint_11())) {
+            v = rand_f();
+            if (v < 0.25f) {
+                k = 0;
+            } else if (v < 0.6f) {
+                k = 1;
+            } else {
+                k = 2;
+            }
+            func_80108B04(arg0, k);
+        }
+        return;
+    case 5:
+    case 6:
+        func_808013BC_chfactorytwinklies(arg0, 1);
+        return;
+    }
+}
+#endif
 
 s32 func_8080105C_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
 {
