@@ -870,7 +870,21 @@ ActorData* chdragonbrothers_entrypoint_3()
 {
     return &D_80805A08_chdragonbrothers;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804CD0_chdragonbrothers.s")
+void func_80804CD0_chdragonbrothers(Actor* arg0)
+{
+    ml_vec3f_assign_value(arg0->position, 0.0f, -500.0f, 3150.0f);
+    arg0->rotation[2] = 180.0f;
+    arg0->scale = 1.68f;
+    if (map_getCurrent() == 0x12B) {
+        arg0->unk7A_8 = 0;
+    } else {
+        arg0->unk7A_8 = 1;
+    }
+    if ((arg0->unk7A_8 && !flag_getValue(0x1D5)) || (!arg0->unk7A_8 && !flag_getValue(0x1D6))) {
+        arg0->unk3C = _subaddiefind_entrypoint_2(0x377, 0)->unk0;
+        func_80103110(arg0, 1);
+    }
+}
 
 void func_80804DB0_chdragonbrothers(s32 arg0) 
 {
