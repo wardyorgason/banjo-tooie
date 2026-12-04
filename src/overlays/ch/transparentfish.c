@@ -298,7 +298,77 @@ typedef struct {
 
 extern TransparentFishEntry B_808010E0_chtransparentfish[];
 
+s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+s32 _gspropctrl_entrypoint_8(Prop*);
+s32 rand_i(void);
+s32 rand_iBounded(s32, s32);
+void rand_setSeed(s32);
+s32 func_80800E10_chtransparentfish(s32);
+
+#define TFT ((TransparentFishPair*)B_808010E0_chtransparentfish)
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800B60_chtransparentfish.s")
+#else
+// NONMATCHING: stack slot offsets (props/seedSave 16 bytes off), temp register numbers, *p reloaded after the call
+void func_80800B60_chtransparentfish(void) {
+    s32 seedSave;
+    Prop* props[20];
+    Prop** p;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 tmp;
+    s32 seed;
+    s32 k;
+
+    for (i = 0; i < 20; i++) {
+        TFT[i].key = 0;
+        TFT[i].unk4 = -1;
+        TFT[i].val = -1;
+    }
+    count = _gccubesearch_entrypoint_9(0x295, props, 0x14);
+    i = 0;
+    if (count > 0) {
+        p = props;
+        do {
+            TFT[i].key = (*p)->unk10_5;
+            TFT[i].val = _gspropctrl_entrypoint_8(*p) - 0x32;
+            i++;
+            p++;
+        } while (p < &props[count]);
+    }
+    for (i = 0; i < count; i++) {
+        for (j = 0; j < count; j++) {
+            if (TFT[i].key < TFT[j].key) {
+                tmp = TFT[j].key;
+                TFT[j].key = TFT[i].key;
+                TFT[i].key = tmp;
+            }
+        }
+    }
+    if (flag_getValue(FLAG2_6C0_UNK)) {
+        seed = flag_getMultipleValue(FLAG2_6C1_UNK, 8);
+    } else {
+        seed = rand_iBounded(0, 0x100);
+        flag_setMultipleValue(FLAG2_6C1_UNK, seed, 8);
+        flag_setValueTrue(FLAG2_6C0_UNK);
+    }
+    k = 0;
+    seedSave = rand_i();
+    rand_setSeed(seed);
+    if (!func_80800E10_chtransparentfish(count)) {
+        do {
+            i = rand_iBounded(0, count);
+            if (TFT[i].val == -1) {
+                TFT[i].val = TFT[k].unk4;
+                k++;
+            }
+        } while (!func_80800E10_chtransparentfish(count));
+    }
+    rand_setSeed(seedSave);
+}
+#endif
 
 s32 func_80800E10_chtransparentfish(s32 arg0) {
     s32 ret;
