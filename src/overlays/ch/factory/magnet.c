@@ -89,6 +89,15 @@ f32 ml_vec3f_distance(f32*, f32*);
 void ml_translateAngleDist_3D(f32*, f32, f32, f32);
 s32 _gspropctrl_entrypoint_8(s32);
 void actor_mark_delete(Actor*);
+s32 _subaddieaudioloop_entrypoint_7(s32, void*, s32, void*, s32);
+void _subaddieaudioquick_entrypoint_2(void*, void*, void*);
+void func_800BA1D0(void*, f32*, f32*, s32);
+f32 func_800138D0(f32);
+Actor* func_80106790(Unk80132ED0*);
+extern s32 D_80802934_chfactorymagnet;
+extern s32 D_80802940_chfactorymagnet;
+extern s32 D_8080294C_chfactorymagnet;
+extern s32 D_80802954_chfactorymagnet;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
@@ -211,7 +220,58 @@ void func_80800EF0_chfactorymagnet(Actor* arg0, void* arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800FE8_chfactorymagnet.s")
+#else
+// NONMATCHING: the && conditions are branched in a different order; stack slots and register numbers differ
+void func_80800FE8_chfactorymagnet(Actor* arg0)
+{
+    u8* p;
+    s32 a6;
+    s32 b;
+    s32 t6;
+    Actor* t;
+    void* ptr;
+    f32 f;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp64[3];
+    f32 sp58[3];
+
+    p = (u8*)arg0;
+    a6 = (0.25f < arg0->unk58) && (arg0->unk58 < 1.0f);
+    t6 = *(s32*)(p + 0x70);
+    p[0x24] = _subaddieaudioloop_entrypoint_7(p[0x24], p + 4, a6, &D_80802940_chfactorymagnet, t6 & 1);
+    b = (0.0f < arg0->unk58) && (arg0->unk58 < 0.75f);
+    p[0x54] = _subaddieaudioloop_entrypoint_7(p[0x54], p + 4, b, &D_80802940_chfactorymagnet, t6 & 1);
+
+    if ((arg0->unk58 <= 0.0f) ? (0.0f < *(f32*)(p + 0x34)) : ((0.75f <= arg0->unk58) && (*(f32*)(p + 0x34) < 0.75f)))
+    {
+        ptr = func_800B53A4(4);
+        t = func_80106790(arg0->unk3C);
+        f = func_80103EF4(t);
+        ml_vec3f_copy(sp4C, (f32*)((u8*)t + 4));
+        ml_vec3f_copy(sp40, sp4C);
+        sp4C[0] = sp4C[0] - f;
+        sp40[0] = sp40[0] + f;
+        ml_vec3f_copy(sp64, sp4C);
+        ml_vec3f_copy(sp58, sp40);
+        sp64[1] = sp64[1] + f * func_800138D0(t->rotation[0]);
+        sp58[1] = sp58[1] + f * func_800138D0(t->rotation[0]);
+        sp64[2] = sp64[2] + f * func_80013970(t->rotation[0]);
+        sp58[2] = sp58[2] + f * func_80013970(t->rotation[0]);
+        func_800BABB8(ptr, (f32*)((u8*)t + 4), 0, t->scale, &D_80802954_chfactorymagnet);
+        func_800BA1D0(ptr, sp4C, sp64, 1);
+        func_800BA1D0(ptr, sp64, sp58, 2);
+        func_800BA1D0(ptr, sp58, sp40, 1);
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)t + 4), &D_80802934_chfactorymagnet);
+    }
+    if (1.0f <= arg0->unk58 && *(f32*)(p + 0x34) < 1.0f)
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, p + 4, &D_8080294C_chfactorymagnet);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808012E4_chfactorymagnet.s")
