@@ -27,7 +27,7 @@ void func_808015D8_chfantasyathlete(f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 func_8010CD28(Actor *);
 s32 func_80016B30(s32, s32);
 void func_80802D74_chfantasyathlete(Actor *);
-void func_80802950_chfantasyathlete(Actor *);
+s32 func_80802950_chfantasyathlete(Actor *);
 
 typedef struct {
     u8 pad00[0x24];
@@ -355,7 +355,7 @@ s32 func_80802730_chfantasyathlete(Actor *self, s32 arg1, s32 arg2, s32 arg3, s3
     }
     if (mode == 1)
     {
-        if (((s32 (*)(Actor *))func_80802950_chfantasyathlete)(self) != 0)
+        if (func_80802950_chfantasyathlete(self) != 0)
         {
             *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F) | 0x20;
         }
@@ -368,7 +368,7 @@ s32 func_80802730_chfantasyathlete(Actor *self, s32 arg1, s32 arg2, s32 arg3, s3
     if (mode == 3)
     {
         self->unk54 = self->unk50;
-        if (((s32 (*)(Actor *))func_80802950_chfantasyathlete)(self) != 0)
+        if (func_80802950_chfantasyathlete(self) != 0)
         {
             *(u8 *)((u8 *)self + 0x79) = (*(u8 *)((u8 *)self + 0x79) & 0xFF0F);
             return 0;
@@ -380,11 +380,11 @@ s32 func_80802730_chfantasyathlete(Actor *self, s32 arg1, s32 arg2, s32 arg3, s3
 #endif
 
 void func_80102BAC(Actor *, f32, f32, f32);
-void func_80102CCC(Actor *);
+s32 func_80102CCC(Actor *);
 
-void func_80802950_chfantasyathlete(Actor *arg0) {
+s32 func_80802950_chfantasyathlete(Actor *arg0) {
     func_80102BAC(arg0, 0.2f, 0.1f, 10.0f);
-    func_80102CCC(arg0);
+    return func_80102CCC(arg0);
 }
 
 
