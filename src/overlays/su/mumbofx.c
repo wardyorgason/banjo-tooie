@@ -17,7 +17,7 @@ typedef struct {
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s16 unk58;
     /* 0x5A */ s16 unk5A;
-    /* 0x5C */ u8 pad5C[0x2];
+    /* 0x5C */ s16 unk5C;
     /* 0x5E */ s16 unk5E;
     /* 0x60 */ u8 unk60_1 : 7;
     /* 0x60 */ u8 unk60_0 : 1;
@@ -102,7 +102,45 @@ void sumumbofx_entrypoint_1(Actor *arg0, u32 arg1) {
     func_80100074(arg0, arg1, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_2.s")
+#else
+// NONMATCHING: rodata-vs-late_rodata relocs, register choice, store order
+void sumumbofx_entrypoint_2(Sumumbofx *arg0) {
+    SumumbofxSub *p;
+    f32 z;
+    s32 i;
+
+    z = 0.0f;
+    arg0->unk5A = 0;
+    arg0->unk5C = 0;
+    arg0->unk60_1 = 0;
+    arg0->unk5E = 0;
+    arg0->unk61 = 0;
+    arg0->unk62 = 2;
+    arg0->unk54 = -1;
+    arg0->unk10 = 0.0f;
+    arg0->unk14 = 0.0f;
+    arg0->unk18 = 0.0f;
+    arg0->unk4 = 0.0f;
+    arg0->unkC = 1.0f;
+    i = 0;
+    if (arg0->unk58 > 0) {
+        p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+        do {
+            p->unk1C = 0.0f;
+            p->unk24 = rand_fBounded(0.4f, 0.8f);
+            p->unk20 = rand_fBounded(z, p->unk24);
+            p->unk0 = rand_fBounded(z, 359.0f);
+            p->unk4 = 0.0f;
+            p->unkC = rand_fBounded(8.0f, 16.0f);
+            p->unk8 = rand_fBounded(8.0f, 16.0f);
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < arg0->unk58);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_3.s")
