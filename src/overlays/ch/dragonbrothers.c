@@ -26,6 +26,19 @@ f32 func_800F2094(f32, f32);
 void func_80090708(s32);
 void func_80090734(s32, f32[3]);
 s32 actor_enableCollision(Actor*);
+s32 actor_disableCollision(Actor*);
+s16* _fxegg_entrypoint_1(f32*, f32);
+s16* _fxegg_entrypoint_2(f32*, f32);
+void _fxegg_entrypoint_3(f32*, f32);
+s16* _fxegg_entrypoint_5(f32*, f32*, f32);
+s16* _fxegg_entrypoint_6(f32*, f32, f32*);
+void ml_getScaledVec3f(f32*, f32*, f32);
+f32 rand_f(void);
+void func_800BA5A8(s16*, s32);
+s32 _subaddiecustomhits_entrypoint_2(Unk80132ED0*, f32*, f32, f32*, s32);
+void func_808049D4_chdragonbrothers(Actor*);
+extern s32 D_80805900_chdragonbrothers[];
+void func_80102424(Actor*, s32);
 s32 _ncpod_entrypoint_16(s32, s32, s32, s32);
 s32 _ncpod_entrypoint_20(s32, s32, s32, s32);
 s32 func_80800438_chdragonbrothers(Actor*);
@@ -262,7 +275,25 @@ void func_808003D8_chdragonbrothers(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808003F8_chdragonbrothers.s")
+#else
+// NONMATCHING: jump table reloc is .rodata instead of jtbl_ label
+s32 func_808003F8_chdragonbrothers(Actor* arg0) {
+    switch (arg0->unk70_10) {
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 s32 func_80800438_chdragonbrothers(Actor* arg0)
 {
@@ -625,7 +656,46 @@ void func_808018BC_chdragonbrothers(Actor* arg0)
     func_808012B4_chdragonbrothers(arg0, 0xE);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801924_chdragonbrothers.s")
+#else
+// NONMATCHING: register allocation, scheduling, bgezl vs bgez+b for lim, jtbl reloc
+void func_80801924_chdragonbrothers(Actor* arg0, Actor* arg1) {
+    u8* p = actor_getAdditionalMem(arg0, 0);
+    u32 lim = 2;
+
+    if (arg0->unk64_19) {
+        lim = 3;
+    }
+    if (arg0->unk6C_0 < lim) {
+        s32 cnt = *(s32*)(p + 0xC) - 1;
+
+        *(s32*)(p + 0xC) = cnt;
+        *(s32*)(p + 0x14) = *(s32*)(p + 0x14) + 1;
+        if (cnt <= 0) {
+            func_808012B4_chdragonbrothers(arg0, 0x13);
+            return;
+        }
+        *(p + arg1->unk74_7 + 4) = *(p + arg1->unk74_7 + 4) + 1;
+        if (*(u8*)(p + arg1->unk74_7 + 4) >= 3) {
+            *(p + arg1->unk74_7) = 2;
+        }
+        switch (arg0->unk70_10) {
+            case 8:
+            case 9:
+            case 10:
+                func_808012B4_chdragonbrothers(arg0, 0xB);
+                break;
+            case 11:
+            case 12:
+            case 13:
+                arg0->unk6C_0 = arg0->unk6C_0 + 1;
+                func_808012B4_chdragonbrothers(arg0, 0xC);
+                break;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801A4C_chdragonbrothers.s")
@@ -768,7 +838,34 @@ void func_80803574_chdragonbrothers(Actor* arg0)
 void func_808036E4_chdragonbrothers(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808036EC_chdragonbrothers.s")
+void func_808036EC_chdragonbrothers(Actor* arg0, s32 arg1) {
+    if (arg0->unk70_10 == 4) {
+        actor_disableCollision(arg0);
+    }
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+        case 2:
+            *(f32*)((u8*)arg0 + 0x24) = 200.0f;
+            break;
+        case 3:
+            break;
+        case 4:
+            actor_enableCollision(arg0);
+            break;
+        case 5:
+            arg0->unk58 = 0.0f;
+            break;
+        case 6:
+        case 7:
+            break;
+        case 8:
+            *(f32*)((u8*)arg0 + 0x24) = 400.0f;
+            break;
+        case 9:
+            *(f32*)((u8*)arg0 + 0x24) = 400.0f;
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808037B0_chdragonbrothers.s")
@@ -1046,12 +1143,103 @@ void func_80804610_chdragonbrothers(Actor* arg0)
     q->unkA_5 = (s32)p->unk4 % p->unkC;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808046CC_chdragonbrothers.s")
+#else
+// NONMATCHING: stack slots of the two vec3 locals, mtc1 scheduling, rodata/jtbl relocs
+void func_808046CC_chdragonbrothers(Actor* arg0) {
+    f32* mem;
+    f32 dt;
+    f32 step;
+    s16* fx;
+    f32 v70[3];
+    f32 v5C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    mem[4] = mem[4] - dt;
+    step = ml_map_f(mem[2], 0.0f, 2.0f, 0.0333f, 0.1f);
+    while (mem[4] <= 0.0f) {
+        mem[4] = mem[4] + step;
+        fx = 0;
+        ml_vec3f_copy(v70, arg0->position);
+        switch (arg0->unk79_4) {
+            case 1:
+            case 3:
+            case 5:
+                if (rand_f() < 0.5f) {
+                    fx = _fxegg_entrypoint_2(v70, arg0->scale);
+                } else {
+                    fx = _fxegg_entrypoint_1(v70, arg0->scale);
+                }
+                break;
+            case 2:
+                break;
+            case 6:
+                break;
+            case 7:
+                ml_getScaledVec3f(v5C, (f32*)((u8*)arg0 + 0x28), 0.5f);
+                fx = _fxegg_entrypoint_6(arg0->position, arg0->scale, v5C);
+                break;
+            case 4:
+                fx = _fxegg_entrypoint_5(arg0->position, (f32*)((u8*)arg0 + 0x28), arg0->scale);
+                break;
+        }
+        if (fx != 0) {
+            func_800BA5A8(fx, 0x200);
+        }
+    }
+    if (arg0->unk79_4 == 2) {
+        if (func_8001210C(1) == 0) {
+            _fxegg_entrypoint_3(arg0->position, arg0->scale);
+        }
+    }
+}
+#endif
 
 void func_808048A4_chdragonbrothers(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808048AC_chdragonbrothers.s")
+#else
+// NONMATCHING: frame size 88 vs 80 (one extra stack word), jtbl reloc
+s32 func_808048AC_chdragonbrothers(Actor* arg0) {
+    f32* pos = arg0->position;
+    f32 v44[3];
+    f32 v38[3];
+    Actor* other;
+    u8* mem;
+
+    if (_subaddiecustomhits_entrypoint_2(arg0->unk3C, pos, 90.0f, v44, 0) != 0) {
+        other = func_80106790(arg0->unk3C);
+        mem = actor_getAdditionalMem(other, 0);
+        ml_vec3f_sum(v38, pos, (f32*)((u8*)arg0 + 0x28));
+        func_808049D4_chdragonbrothers(arg0);
+        arg0->unk64_20 = 0;
+        *(s8*)(mem + 0x60) = *(s8*)(mem + 0x60) - 1;
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_80805900_chdragonbrothers);
+        actor_mark_delete(arg0);
+        switch (other->unk70_10) {
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+                func_8010114C(arg0->unk3C, 0x54, (s32)arg0->unk0);
+                return 1;
+            default:
+                if (*(s8*)(mem + arg0->unk74_7 + 8) > 0) {
+                    *(s8*)(mem + arg0->unk74_7 + 8) = *(s8*)(mem + arg0->unk74_7 + 8) - 1;
+                }
+                return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808049D4_chdragonbrothers.s")
