@@ -622,7 +622,37 @@ void chexploder_entrypoint_4(Actor* arg0, s16* arg1, s32 arg2)
     chexploder_entrypoint_3(arg0, sp1C, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_5.s")
+#else
+// NONMATCHING: the two packed words are read via a base register (addiu v0,sp,0x2C; lw 4(v0)/8(v0)) instead of lw straight from sp+0x34/0x30; same effective offsets
+typedef struct {
+    Unk80132ED0* p;
+    union {
+        s16 h[4];
+        s32 w[2];
+    } u;
+} ExploderLocal;
+
+void chexploder_entrypoint_5(Actor* arg0, s32 arg1, f32* arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    ExploderLocal q;
+
+    if (arg0 != NULL) {
+        q.p = arg0->unk0;
+    } else {
+        q.p = NULL;
+    }
+    q.u.h[2] = arg1;
+    q.u.h[3] = arg2[0];
+    q.u.h[0] = arg2[1];
+    q.u.h[1] = arg2[2];
+    if (arg5 & 4) {
+        actor_disableCollision(arg0);
+    }
+    _chbaddiesetup_entrypoint_6((s32*)_chexploder_entrypoint_2, (s32)q.p, q.u.w[1], q.u.w[0], arg3, arg4, (Unk80132ED0*)arg5);
+}
+#endif
 
 void chexploder_entrypoint_6(Actor* arg0, f32 arg1, f32 arg2)
 {
