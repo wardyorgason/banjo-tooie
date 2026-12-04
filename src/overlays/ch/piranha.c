@@ -158,7 +158,36 @@ void func_80800CEC_chpiranha(s32 arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 arg4,
     *arg3 = rand_fBounded(arg4, arg5);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800DD0_chpiranha.s")
+#else
+// NONMATCHING: operand order of the two state==1 compares (bne v1,v0 vs v0,v1)
+void func_80800DD0_chpiranha(Actor *arg0, PiranhaFish *arg1)
+{
+    s32 state;
+    f32 a;
+    f32 b;
+    f32 c;
+
+    state = arg0->unk70_10;
+    if (state != 7) {
+        a = (state == 4) ? ((arg0->unk0->unk24_22 == 0x2C2) ? 150.0f : 50.0f) : ((state == 3) ? 100.0f : 150.0f);
+        if (1 == state) {
+            b = 20.0f;
+        } else {
+            b = 40.0f;
+        }
+        if (1 == state) {
+            c = 40.0f;
+        } else {
+            c = 80.0f;
+        }
+        func_80800CEC_chpiranha((s32)arg1, arg1->unk18, a, &arg1->unk24[2], b, c);
+    } else {
+        func_80800CEC_chpiranha((s32)arg1, arg1->unk18, 5.0f, &arg1->unk24[2], 5.0f, 5.0f);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800EFC_chpiranha.s")
