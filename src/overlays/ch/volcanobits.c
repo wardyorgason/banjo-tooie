@@ -72,6 +72,10 @@ extern u32 D_80801274_chvolcanobits;
 extern void func_80800D6C_chvolcanobits(Actor*);
 extern void func_80801040_chvolcanobits(Actor*);
 extern void func_80800EF0_chvolcanobits(Actor*);
+extern void func_80800914_chvolcanobits(Actor*);
+extern s32 D_80801288_chvolcanobits[];
+extern s32 D_8080129C_chvolcanobits[];
+extern s32 D_808012AC_chvolcanobits[];
 
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
