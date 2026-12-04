@@ -20,7 +20,29 @@ f32 *func_80800E80_cadbfunc(void);
 f32 *func_808002F8_cadbfunc(void);
 f32 *func_808003EC_cadbfunc(void);
 s32 *func_80800F3C_cadbfunc(void);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800000_cadbfunc.s")
+#else
+// NONMATCHING: jump table label/rodata position only
+f32 *func_80800000_cadbfunc(void) {
+    switch (func_800A587C()) {
+    case 3:
+        return func_800A586C();
+    case 1:
+        return func_800A586C();
+    case 2:
+        return func_800A586C();
+    case 5:
+        return func_800A586C();
+    case 6:
+        return func_800A586C();
+    case 8:
+        return func_800A586C();
+    default:
+        return NULL;
+    }
+}
+#endif
 
 s32 cadbfunc_entrypoint_0(f32 *arg0) {
     f32 *ptr;
@@ -469,7 +491,29 @@ s32 cadbfunc_entrypoint_27(s32 arg0) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ca/dbfunc/func_80800C9C_cadbfunc.s")
+#else
+// NONMATCHING: jump table label/rodata position only
+s32 *func_80800C9C_cadbfunc(void) {
+    switch (func_800A587C()) {
+    case 4:
+        return (s32 *)((u8 *)func_800A586C() + 0x4);
+    case 3:
+        return (s32 *)((u8 *)func_800A586C() + 0x30);
+    case 1:
+        return (s32 *)((u8 *)func_800A586C() + 0x28);
+    case 5:
+        return (s32 *)((u8 *)func_800A586C() + 0x24);
+    case 6:
+        return (s32 *)((u8 *)func_800A586C() + 0x28);
+    case 8:
+        return (s32 *)((u8 *)func_800A586C() + 0x24);
+    default:
+        return NULL;
+    }
+}
+#endif
 
 s32 cadbfunc_entrypoint_28(s32 arg0, s32 arg1) {
     s32 *ptr;
