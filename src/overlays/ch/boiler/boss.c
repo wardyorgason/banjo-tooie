@@ -2,6 +2,23 @@
 
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
 extern s32 func_800CB854(s32);
+extern void func_808012C8_chboilerboss(Actor*);
+extern void func_80801628_chboilerboss(Actor*);
+extern void func_80802114_chboilerboss(Actor*);
+extern s32 func_808023C8_chboilerboss(Actor*);
+extern void func_808017F0_chboilerboss(Actor*);
+extern void func_80801C24_chboilerboss(Actor*);
+extern void func_808013C4_chboilerboss(Actor*);
+extern void func_80801CE8_chboilerboss(Actor*);
+extern void _suexpression_entrypoint_9(void*);
+extern f32 rand_fBounded(f32, f32);
+extern void func_800F4EC8(s32, f32*, f32, s32, f32);
+extern s32 D_80802AB0_chboilerboss;
+extern s32 D_80802B14_chboilerboss;
+extern s32 D_80802D38_chboilerboss;
+extern u32 D_80802B08_chboilerboss;
+extern u32 D_80802D2C_chboilerboss;
+extern u32 D_80802D60_chboilerboss;
 extern void func_800F8300(s32, s32, f32*);
 extern void event_sendToActorsOfType(s32, s32, s32);
 extern void func_80801584_chboilerboss(Actor*, s32);
@@ -275,7 +292,142 @@ void func_80800304_chboilerboss(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800324_chboilerboss.s")
+#else
+// NONMATCHING: stack frame 0x70 vs 0x60 (local slot layout: vec3 arrays and sp28/sp2C at different offsets), jtbl label
+void func_80800324_chboilerboss(Actor* arg0) {
+    u8* mem;
+    s32 sp58;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32* sp2C;
+    f32* sp28;
+    s32* p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 4, (f32*)mem);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 5, (f32*)(mem + 0xC));
+    sp2C = (f32*)(mem + 0x18);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 6, sp2C);
+    sp28 = (f32*)(mem + 0x3C);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 7, sp28);
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 8, (f32*)(mem + 0x30));
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 9, (f32*)(mem + 0x24));
+    func_808012C8_chboilerboss(arg0);
+    func_80801628_chboilerboss(arg0);
+    func_80802114_chboilerboss(arg0);
+    func_808023C8_chboilerboss(arg0);
+    switch (arg0->unk70_10) {
+        case 1:
+            break;
+        case 2:
+            func_808017F0_chboilerboss(arg0);
+            if (func_80101DDC(arg0) != 0) {
+                func_80800F34_chboilerboss(arg0, 3);
+            }
+            func_80801C24_chboilerboss(arg0);
+            break;
+        case 3:
+            if (func_80101DDC(arg0) != 0) {
+                func_800F82D4(character_getActiveIndex(), 0);
+                func_8080238C_chboilerboss(arg0, 0xF97, 0x10E);
+                func_80800F34_chboilerboss(arg0, 4);
+            }
+            break;
+        case 4:
+            break;
+        case 5:
+            func_80105834(arg0);
+            func_808013C4_chboilerboss(arg0);
+            func_80801CE8_chboilerboss(arg0);
+            break;
+        case 6:
+            func_80105834(arg0);
+            func_80801CE8_chboilerboss(arg0);
+            if (func_80101E14(arg0, 0.2f) != 0) {
+                if (rand_percentChance(0.5f)) {
+                    p = &D_80802B34_chboilerboss;
+                } else {
+                    p = &D_80802B40_chboilerboss;
+                }
+                _subaddieaudioquick_entrypoint_2(arg0, sp28, p);
+            }
+            if (func_80101DDC(arg0) != 0) {
+                func_80800F34_chboilerboss(arg0, 5);
+            }
+            break;
+        case 10:
+            if (func_80101DDC(arg0) != 0) {
+                func_80800F34_chboilerboss(arg0, 5);
+            }
+            if (func_80101E14(arg0, 0.8f) != 0) {
+                sp58 = 3 - arg0->unk0->unk28_11 - arg0->unk0->unk28_12 - arg0->unk0->unk28_13;
+                if (func_800CEAD0(0) != 0) {
+                    flag_setValueTrue(0x670);
+                    func_8080221C_chboilerboss(arg0, 1, 1.0e10f);
+                } else {
+                    func_8080221C_chboilerboss(arg0, 1, 5.0f);
+                }
+                *(f32*)(mem + 0x48) = rand_fBounded(((f32*)&D_80802B5C_chboilerboss)[sp58 * 2], ((f32*)&D_80802B5C_chboilerboss)[sp58 * 2 + 1]);
+            }
+            _subaddieaudioquick_entrypoint_3(arg0, sp28, &D_80802D2C_chboilerboss, 0.2f);
+            break;
+        case 7:
+            _suexpression_entrypoint_9(actor_getAdditionalMem(arg0, 1));
+            if (func_80101E14(arg0, 0.5f) != 0) {
+                func_80801464_chboilerboss(arg0, sp4C, 40.0f);
+                func_800BBCB8(sp4C, sp2C, arg0->scale, 8, &D_80802AB0_chboilerboss);
+                _subaddieaudioquick_entrypoint_2(arg0, sp4C, &D_80802B14_chboilerboss);
+                func_80108B04(arg0, 0x223);
+            }
+            if (func_80101DDC(arg0) != 0) {
+                func_80800F34_chboilerboss(arg0, 5);
+            }
+            _subaddieaudioquick_entrypoint_3(arg0, sp28, &D_80802B08_chboilerboss, 0.2f);
+            break;
+        case 8:
+            _suexpression_entrypoint_9(actor_getAdditionalMem(arg0, 1));
+            if (func_80101E14(arg0, 0.5f) != 0) {
+                func_808014F4_chboilerboss(arg0, sp40, 40.0f);
+                func_800BBCB8(sp40, sp2C, arg0->scale, 8, &D_80802AB0_chboilerboss);
+                _subaddieaudioquick_entrypoint_2(arg0, sp40, &D_80802B14_chboilerboss);
+                func_80108B04(arg0, 0x224);
+            }
+            if (func_80101DDC(arg0) != 0) {
+                func_80800F34_chboilerboss(arg0, 5);
+            }
+            _subaddieaudioquick_entrypoint_3(arg0, sp28, &D_80802B08_chboilerboss, 0.2f);
+            break;
+        case 9:
+            _suexpression_entrypoint_9(actor_getAdditionalMem(arg0, 1));
+            if (func_80101E14(arg0, 0.3f) != 0) {
+                ml_vec3f_copy(sp34, sp2C);
+                sp34[1] -= 120.0f;
+                func_800BBCB8(sp2C, sp34, arg0->scale, 0x10, &D_80802D38_chboilerboss);
+                _subaddieaudioquick_entrypoint_2(arg0, sp2C, &D_80802B14_chboilerboss);
+                func_80108B04(arg0, 0x225);
+            }
+            if (func_80101DDC(arg0) != 0) {
+                func_80800F34_chboilerboss(arg0, 5);
+            }
+            _subaddieaudioquick_entrypoint_3(arg0, sp28, &D_80802B08_chboilerboss, 0.0f);
+            break;
+        case 11:
+            sp2C = arg0->position;
+            func_800F4EC8(character_getActiveIndex(), sp2C, 340.0f, 0, 300.0f);
+            _subaddieDll_entrypoint_7(arg0, 8);
+            _subaddieaudioloop_entrypoint_4(arg0, sp2C, 1, &D_80802D60_chboilerboss);
+            break;
+        case 12:
+        case 13:
+            break;
+    }
+    func_808025DC_chboilerboss(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808008B0_chboilerboss.s")
