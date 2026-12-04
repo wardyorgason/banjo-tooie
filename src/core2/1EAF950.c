@@ -678,7 +678,46 @@ void *func_800D7570(s32 arg0)
 }
 #endif
 
+void *func_8001B798(s16);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D75DC.s")
+#else
+// NONMATCHING: same walk (p=base+4, stride 0x14, end=base+count*0x14+4, accepts *p<arg or arg==1&&*p==1) and the same two calls to func_8001B798, but the loop guard is a while at the top instead of the original's bottom test with bc1tl branch-likely, 1.0f is materialised once rather than re-lui'd, and addu operands / registers differ.
+s32 func_800D75DC(s32 arg0, f32 arg1)
+{
+    u8 *tbl;
+    u8 *base;
+    s32 count;
+    f32 *p;
+    f32 *end;
+    s32 i;
+    f32 cur;
+
+    tbl = func_8001B798(D_8012BFF6);
+    if (arg0 == -1) {
+        return 0;
+    }
+    base = func_8001B798(*(s16 *)(tbl + arg0 * 2));
+    count = *(s32 *)base;
+    if (count == 0) {
+        return 0;
+    }
+    p = (f32 *)(base + 4);
+    end = (f32 *)(base + count * 0x14 + 4);
+    i = 0;
+    while (p < end) {
+        if (*p < arg1 || (arg1 == 1.0f && *p == 1.0f)) {
+            p = (f32 *)((u8 *)p + 0x14);
+            i++;
+        }
+        else {
+            break;
+        }
+    }
+    return i;
+}
+#endif
 
 f32 func_800C7AE4(void *, f32, f32);
 
