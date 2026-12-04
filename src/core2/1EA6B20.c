@@ -108,7 +108,51 @@ s32 func_800CD544(f32 *arg0, f32 arg1, s32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA6B20/func_800CD6B4.s")
+#else
+// NONMATCHING: locals' stack slots (+4/+8/+16 vs original), extra mfc1 a2 before the first callback call
+typedef struct {
+    u8 pad0[0x19];
+    u8 a : 3;
+    u8 f : 4;
+    u8 b : 1;
+} LocalED019;
+
+s32 func_800CD6B4(Unk80132ED0 *arg0, f32 *arg1, f32 arg2, f32 *arg3, s32 arg4)
+{
+    f32 pos[3];
+    f32 out[3];
+    f32 near[3];
+    s32 found;
+    s32 r;
+    f32 dist;
+    s32 i;
+
+    if (arg0->unkC != 0) {
+        found = ((s32 (*)(Unk80132ED0 *, f32 *, f32, f32 *))arg0->unkC)(arg0, arg1, arg2, arg3);
+    } else {
+        found = 0;
+    }
+    ml_vec3f_copy(pos, arg1);
+    for (i = 0; i < arg4; i++) {
+        if ((found != 0) && (((Unk80132ED0 *)found)->unkC != 0)) {
+            r = ((s32 (*)(Unk80132ED0 *, f32 *, f32, f32 *, s32))((Unk80132ED0 *)found)->unkC)(arg0, pos, arg2, out, arg0->unk18_1);
+            if (r != 0) {
+                ((LocalED019 *)arg0)->f = r;
+                return 1;
+            }
+        } else {
+            dist = func_800EC75C((s32)arg0, near);
+            if (ml_vec3f_distance_sq(pos, near) < (dist + arg2) * (dist + arg2)) {
+                return 1;
+            }
+        }
+        ml_vec3f_add(pos, arg3);
+    }
+    return 0;
+}
+#endif
 
 typedef struct {
     Unk80132ED0* unk0;
