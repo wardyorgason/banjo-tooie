@@ -75,6 +75,8 @@ void ml_vec3f_apply_scale(f32[3], f32);
 void ml_vec3f_scaled_sum(f32[3], f32[3], f32[3], f32);
 void func_800EEC30(f32[3], f32, f32, f32);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+void func_8009055C(s32, s32);
+s32 _ncpod_entrypoint_5(NcPodDialog*, s32, s32, s32, s32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -392,7 +394,37 @@ s32 ncpoddialog_entrypoint_8(NcPodDialog *arg0, s32 arg1)
     return 5;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_9.s")
+#else
+// NONMATCHING: only the register holding arg0->unk211 differs (v1 vs v0)
+void ncpoddialog_entrypoint_9(NcPodDialog *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 v1;
+    s32 v;
+
+    v1 = arg0->unk211;
+    if (v1 == -1) {
+        func_80801310_ncpoddialog(arg0, arg1);
+        v1 = arg0->unk211;
+    }
+    if (arg2 == v1 && arg0->unk216 == 0) {
+        return;
+    }
+    arg0->unk216 = 0;
+    arg0->unk211 = arg2;
+    arg0->unk213 = arg3;
+    func_8009055C(0x64, (arg3 << 16) | arg2);
+    if ((arg0->unk211 == 0 && arg0->unk213 == 1) || arg0->unk211 == 7) {
+        v = func_80110024(arg1);
+        if (_ncpod_entrypoint_5(arg1, v, 0x58, arg0->unk211, 0) != 4) {
+            func_80800338_ncpoddialog(arg0, arg1, 1);
+        }
+    } else {
+        arg0->unk212 = 1;
+    }
+}
+#endif
 
 s32 ncpoddialog_entrypoint_10(s32 arg0)
 {
