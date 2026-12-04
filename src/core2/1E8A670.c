@@ -38,6 +38,7 @@ void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2);
 void *func_800B2400(s32 arg0, s32 arg1);
 void func_800B2540(void *arg0, s32 *arg1);
 void func_800B26C8(void *arg0);
+extern f32 mlAbsF(f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0D80.s")
 
@@ -79,7 +80,25 @@ void func_800B21CC(s16 *arg0, f32 *arg1, f32 *arg2) {
     arg2[2] = arg0[5];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2248.s")
+s32 func_800B2248(s16 *arg0) {
+    s32 max;
+    s32 v;
+
+    max = mlAbsF((f32)arg0[0]);
+    v = mlAbsF((f32)arg0[2]);
+    if (max < v) {
+        max = v;
+    }
+    v = mlAbsF((f32)arg0[3]);
+    if (max < v) {
+        max = v;
+    }
+    v = mlAbsF((f32)arg0[5]);
+    if (max < v) {
+        max = v;
+    }
+    return max;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2324.s")
 
