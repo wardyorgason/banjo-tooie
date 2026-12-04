@@ -466,7 +466,52 @@ void func_80015A70(s32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     osWritebackDCache(coords, 0x200);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015B34.s")
+void func_80015B34(ViWindow *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 idx;
+    s32 x1;
+    s32 y1;
+    TexCoord16 *coords;
+
+    func_80015860(arg0->unk0);
+    idx = func_80015828();
+    arg0->unk0 = idx;
+    x1 = arg1 + arg3;
+    y1 = arg2 + arg4;
+    if (arg1 < 0) {
+        arg1 = 0;
+    } else if (arg1 >= 0x131) {
+        arg1 = 0x130;
+    }
+    if (arg2 < 0) {
+        arg2 = 0;
+    } else if (arg2 >= 0xE5) {
+        arg2 = 0xE4;
+    }
+    if (x1 < 0) {
+        x1 = 0;
+    } else if (x1 >= 0x131) {
+        x1 = 0x130;
+    }
+    if (y1 < 0) {
+        y1 = 0;
+    } else if (y1 >= 0xE5) {
+        y1 = 0xE4;
+    }
+    arg0->unk8 = x1 - arg1;
+    arg0->unkA = y1 - arg2;
+    arg0->unk4 = arg1;
+    arg0->unk6 = arg2;
+    coords = (TexCoord16 *)&D_800797B8[idx];
+    coords->unk0 = (x1 - arg1) * 2;
+    coords->unk2 = (y1 - arg2) * 2;
+    coords->unk4 = 0x1FF;
+    coords->unk6 = 0;
+    coords->unk8 = (s32)(((f32)arg1 + (f32)(x1 - arg1) * 0.5f) * 4.0f);
+    coords->unkA = (s32)(((f32)arg2 + (f32)(y1 - arg2) * 0.5f) * 4.0f);
+    coords->unkC = 0x1FF;
+    coords->unkE = 0;
+    osWritebackDCache(coords, 0x200);
+}
 
 void func_80015CC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32 *)arg1 = *(s16 *)(arg0 + 4);
