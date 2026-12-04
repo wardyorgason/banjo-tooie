@@ -8,11 +8,17 @@
 #include "core2/1EA1DA0.h"
 #include "core2/1EB3750.h"
 #include "gc/dialogcamera.h"
+#include "su/baddiedialog.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDA900.h"
+#include "core2/1E99980.h"
 
 void func_8080093C_chboggygirl(Actor* arg0);
 void func_80800ABC_chboggygirl(Actor* arg0);
 s32 func_80800B5C_chboggygirl(s32 arg0);
 void func_80800708_chboggygirl(Actor* arg0, s32 arg1, s32 arg2);
+void func_80800A4C_chboggygirl(Actor* arg0);
+void func_80102924(Actor*, f32);
 
 typedef struct {
     s16 unk0[3];
@@ -103,7 +109,71 @@ s32 func_80800508_chboggygirl(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/girl/func_80800708_chboggygirl.s")
+extern s32 D_80800C50_chboggygirl[];
+
+void func_80800708_chboggygirl(Actor* arg0, s32 arg1, s32 arg2)
+{
+    GirlMem* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 0x1090:
+        func_80102424(arg0, 5);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        flag_setValueTrue(0x8D);
+        func_80800A4C_chboggygirl(arg0);
+        event_sendToActorsOfType(0x13F, 0x23, 0);
+        break;
+    case 0x108F:
+        func_80102924(arg0, arg0->rotation[1] + 180.0f);
+        func_80102424(arg0, 3);
+        mem->unk14_16 = 0;
+        break;
+    case 0x108E:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x108B, 0x4E, arg0->position, 0x3C);
+        break;
+    case 0x108B:
+        if (arg2 > 0) {
+            func_80102424(arg0, 0xF);
+            _subaddieitem_entrypoint_2((s32)mem->unk18);
+        } else {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x108F, 0xE, arg0->position, 0x3C);
+        }
+        break;
+    case 0x1098:
+    case 0x1099:
+        mem->unk14_14 = 0;
+        break;
+    case 0x108C:
+    case 0x108D:
+    case 0x1091:
+    case 0x1092:
+    case 0x1093:
+    case 0x1094:
+    case 0x1095:
+    case 0x1096:
+    case 0x1097:
+    default:
+        switch (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)D_80800C50_chboggygirl, 3)) {
+        case 1:
+            flag_setValueTrue(0xB9);
+            if (func_80800B5C_chboggygirl(0x3CB)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x108E, 0xE, arg0->position, 0x3C);
+                break;
+            }
+            func_800C01A8(0x64, 0);
+            func_800C0850();
+        case 2:
+            func_80102924(arg0, arg0->rotation[1] + 180.0f);
+            func_80102424(arg0, 3);
+            mem->unk14_16 = 0;
+            break;
+        default:
+            func_80102424(arg0, 1);
+            break;
+        }
+        break;
+    }
+}
 
 void func_8080091C_chboggygirl(Actor* arg0)
 {
