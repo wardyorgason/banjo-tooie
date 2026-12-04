@@ -500,7 +500,82 @@ void func_80801508_chfactorymagnet(Actor* arg0, s32 arg1)
 }
 #endif
 
+void func_800E2594(void*, void*);
+void func_800E2588(s32);
+void func_800E2720(void*, u8, s32, void*, f32*, s32);
+void func_800E2A14(void*);
+void* asset_load(s32);
+void func_808019F4_chfactorymagnet(Actor*, f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808016A4_chfactorymagnet.s")
+#else
+// NONMATCHING: frame 8 bytes smaller, stack slots, mul operand order, store order of sp94 vec, .rodata vs R_ label
+void func_808016A4_chfactorymagnet(Actor* arg0, void* arg1)
+{
+    f32 spC4[3];
+    f32 spB8[3];
+    f32 spA0[3];
+    f32 sp94[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    MagnetEntry* mem;
+    MagnetEntry* ent;
+    s32 i;
+    s32 alpha;
+    f32 f2;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    func_808019F4_chfactorymagnet(arg0, spC4, spB8);
+    func_800E2594(arg1, asset_load(0x9D8));
+    for (i = 0, ent = mem; i != 20; i++, ent++) {
+        if (ent->unk18 != 0) {
+            if (timer_reachedZero_dupe(&ent->unkC)) {
+                ent->unk18 = 0;
+                continue;
+            }
+            f2 = func_800F12D4(ent->unkC, ent->unk10, 0.0f, 0.0f, 1.0f);
+            if (f2 > 0.5f) {
+                f2 = f2 - 0.5f;
+                f2 = f2 + f2;
+                alpha = 0xFF;
+                func_800EFE50(spA0, (f32*)ent, (ent->unk18 == 1) ? spC4 : spB8, f2);
+                sp94[2] = ml_map_f(ent->unkC, ent->unk10, 0.0f, 0.0f, 1.0f);
+                sp94[0] = ent->unk14 * func_800138D0(sp94[2] * 720.0f);
+                sp94[1] = ent->unk14 * func_80013970(sp94[2] * 360.0f);
+            } else {
+                ml_vec3f_copy(spA0, (ent->unk18 == 1) ? spC4 : spB8);
+                sp94[2] = sp94[1] = sp94[0] = ent->unk14;
+                alpha = (s32)(511.0f * f2);
+            }
+            func_800E2588(1);
+            func_800E2720(arg1, ent->unk19, 0, spA0, sp94, alpha);
+        } else {
+            func_80801508_chfactorymagnet(arg0, i);
+        }
+    }
+    func_800E2A14(arg1);
+    func_800E2594(arg1, asset_load(0x9DF));
+    for (; i < 30; i++, ent++) {
+        if (ent->unk18 != 0) {
+            if (timer_reachedZero_dupe(&ent->unkC)) {
+                ent->unk18 = 0;
+                continue;
+            }
+            f2 = func_800F12D4(ent->unkC, ent->unk10, 0.0f, 0.0f, 1.0f);
+            func_800EFE50(sp80, (f32*)ent, (ent->unk18 == 1) ? spC4 : spB8, f2);
+            sp74[2] = ent->unk14;
+            sp74[0] = ent->unk14;
+            sp74[1] = ent->unk14;
+            func_800E2588(1);
+            func_800E2720(arg1, 0, 0, sp80, sp74, 0xFF);
+        } else {
+            func_80801508_chfactorymagnet(arg0, i);
+        }
+    }
+    func_800E2A14(arg1);
+}
+#endif
 
 void func_808019F4_chfactorymagnet(Actor* arg0, f32* arg1, f32* arg2)
 {
