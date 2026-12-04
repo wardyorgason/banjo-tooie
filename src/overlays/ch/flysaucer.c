@@ -56,6 +56,7 @@ f32 rand_f(void);
 s32 func_800D395C(Actor *);
 s16 func_800D211C(s32);
 s32 collectable_isSpawned(s32, CollectableId);
+void _subaddiefade_entrypoint_6(Actor *, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -531,7 +532,21 @@ void func_80803BF0_chflysaucer(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803C3C_chflysaucer.s")
+void func_80803C3C_chflysaucer(Actor *arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        if (0.0f < arg0->unk58) {
+            arg0->unk58 = arg0->unk58 - time_getDelta();
+        } else {
+            func_80803BF0_chflysaucer(arg0, 2);
+        }
+        break;
+    case 2:
+        _subaddiefade_entrypoint_6(arg0, -0x3C);
+        break;
+    }
+}
 
 void func_80803CC4_chflysaucer(f32 *arg0, AssetId arg1)
 {
