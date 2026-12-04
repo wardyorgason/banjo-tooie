@@ -148,7 +148,91 @@ void func_800BC8F8(u32* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC948.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x60 (stack slots), display-list store scheduling around calls
+void func_800E4640(Gfx** gfx);
+void func_800BCC90(GraphicsBuffers* arg0);
+
+void func_800BC948(GraphicsBuffers* arg0) {
+    u8* base;
+    Gfx* gfx;
+    Gfx* sp5C;
+    Gfx* sp58;
+    void* asset;
+
+    if (D_801282E0.unkD == 0) {
+        return;
+    }
+    D_801282E0.unk10 = 0;
+    gfx = arg0->gfx;
+    arg0->gfx = gfx + 1;
+    gfx->words.w0 = 0xDF000000;
+    gfx->words.w1 = 0;
+
+    base = ((u8**)&D_801282E0)[D_801282E0.unkC];
+    osWritebackDCache(base, ((s32)((u8*)arg0->gfx - base) >> 3) << 3);
+    arg0->gfx = D_801282E0.unk8;
+    func_800E42E4(0);
+
+    sp5C = (Gfx*)((u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8);
+    func_800E4640(&sp5C);
+    func_800BCC90((GraphicsBuffers*)&sp5C);
+    gfx = sp5C;
+    sp5C = gfx + 1;
+    gfx->words.w0 = 0xDF000000;
+    gfx->words.w1 = 0;
+    sp58 = sp5C;
+    func_800E4640(&sp5C);
+    gfx = sp5C;
+    sp5C = gfx + 1;
+    gfx->words.w0 = 0xDF000000;
+    gfx->words.w1 = 0;
+
+    osWritebackDCache((u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8, ((s32)((u8*)sp5C - ((u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8)) >> 3) << 3);
+
+    if (D_801282E0.unkE == 0 || func_800CAA24(func_800E42A8(), D_80128390, D_8012839C) != 0) {
+        func_800E46E0((Gfx**)arg0, (u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8);
+        func_800BCC90(arg0);
+        gfx = arg0->gfx;
+        arg0->gfx = gfx + 1;
+        gfx->words.w0 = 0xD9FFF9FF;
+        gfx->words.w1 = 0;
+        func_800E7FF8((Gfx**)arg0, 0x200);
+        gfx = arg0->gfx;
+        arg0->gfx = gfx + 1;
+        gfx->words.w0 = 0xDE000000;
+        gfx->words.w1 = (u32)(((u8**)&D_801282E0)[D_801282E0.unkC]) + 0x80000000;
+        func_800E4640((Gfx**)arg0);
+        gfx = arg0->gfx;
+        arg0->gfx = gfx + 1;
+        gfx->words.w0 = 0xD9FFF9FF;
+        gfx->words.w1 = 0;
+        func_800E7FF8((Gfx**)arg0, 0x400);
+
+        if (D_801282E0.unk12 != 0) {
+            asset = asset_load(D_801282E0.unk12);
+            if (D_801282E0.unkF == 0) {
+                func_800B21CC((s16*)func_800B2840(asset), D_80128390, D_8012839C);
+                D_801282E0.unkF = D_801282E0.unkE = 1;
+            }
+            func_800DF440(0);
+            func_800DF830(1);
+            func_800DF410(D_801282E0.unk11);
+            func_800DE498(arg0, NULL, NULL, 1.0f, NULL, (s32)asset);
+        }
+        D_801282E0.unk10 = 1;
+    }
+
+    func_800E46E0((Gfx**)arg0, sp58);
+    gfx = arg0->gfx;
+    arg0->gfx = gfx + 1;
+    gfx->words.w0 = 0xDE000000;
+    gfx->words.w1 = (u32)(((u8**)&D_801282E0)[D_801282E0.unkC]) + 0x80000000;
+    D_801282E0.unkC = D_801282E0.unkC ^ 1;
+}
+#endif
 
 void func_800BCC28(u8* arg0, s32 arg1) {
     func_800F23D0(&D_801282F4, (s32)arg0, arg1);
