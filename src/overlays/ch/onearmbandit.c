@@ -15,6 +15,14 @@ extern f32 func_800F1DCC(f32, f32);
 extern f32 func_80101F24(Actor*);
 extern f32 func_800F3780(f32, s32[], s32);
 extern s32 D_808011FC_chonearmbandit[];
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern void ml_vec3f_copy(f32[3], f32[3]);
+extern Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern void func_80102FDC(Actor*, f32);
+extern void func_80108944(Actor*, Actor*);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern s32 func_800F20BC(f32, f32, f32);
+extern f32 func_800F1828(f32*, f32*);
 
 extern ActorData D_808012BC_chonearmbandit;
 ActorData* chonearmbandit_entrypoint_0()
@@ -227,7 +235,54 @@ void func_80800A14_chonearmbandit(Actor* arg0, f32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800AB8_chonearmbandit.s")
+#else
+// NONMATCHING: frame 8 bytes too big (sp38 at sp+0x40 not sp+0x38, sp44 at sp+0x4C not sp+0x44)
+void func_80800AB8_chonearmbandit(Actor* arg0) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 angle;
+    f32 diff;
+    Actor* spawn;
+    f32* pos;
+
+    if (!_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp38)) {
+        ml_vec3f_copy(sp38, arg0->position);
+        sp38[1] += arg0->scale * 60.0f;
+    }
+    spawn = func_80108528(0x35B, sp38, (s32)arg0->rotation[1], &arg0);
+    func_80102FDC(spawn, arg0->scale);
+    func_8010D09C(character_getActiveIndex(), sp44, 0.8f);
+    sp44[1] += 60.0f;
+    pos = spawn->position;
+    if ((s32)arg0->unk64_29) {
+        angle = ml_normalizeAngle_f(func_800F1DF4(pos, sp44));
+        if (func_800F20BC(angle, arg0->rotation[1], 8.0f)) {
+            spawn->rotation[1] = angle;
+        } else {
+            spawn->rotation[1] = arg0->rotation[1];
+        }
+    } else {
+        spawn->rotation[1] = ml_normalizeAngle_f(func_800F1DF4(pos, sp44));
+        diff = func_800F1DCC(spawn->rotation[1], arg0->rotation[1]);
+        if (diff < -60.0f) {
+            spawn->rotation[1] = arg0->rotation[1] - 60.0f;
+        } else if (diff > 60.0f) {
+            spawn->rotation[1] = arg0->rotation[1] + 60.0f;
+        }
+    }
+    spawn->rotation[0] = ml_normalizeAngle_f(func_800F1828(pos, sp44));
+    if (spawn->rotation[0] > 180.0f) {
+        if (spawn->rotation[0] < 350.0f) {
+            spawn->rotation[0] = 350.0f;
+        }
+    } else if (spawn->rotation[0] > 10.0f) {
+        spawn->rotation[0] = 10.0f;
+    }
+    func_80108944(spawn, arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800D00_chonearmbandit.s")
 
