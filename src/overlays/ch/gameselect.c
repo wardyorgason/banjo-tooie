@@ -2754,7 +2754,33 @@ s32 func_808066CC_chgameselect(void)
 }
 #endif
 
+extern s16 B_80808550_chgameselect[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806744_chgameselect.s")
+#else
+// NONMATCHING: frame 48 vs 40, stack spill slot offsets
+void func_80806744_chgameselect(s32 arg0)
+{
+    s32 a;
+    s32 count;
+
+    a = func_800AA0C4() + 1;
+    B_80808550_chgameselect[0] = 0x18F2;
+    if (func_800AA0D0() == a + 1) {
+        B_80808550_chgameselect[1] = 0x27;
+    } else {
+        B_80808550_chgameselect[1] = a;
+    }
+    B_80808550_chgameselect[2] = 0x18E4;
+    count = func_800AA120() - _gcfrontend_entrypoint_5(3);
+    B_80808550_chgameselect[3] = count;
+    func_80803F90_chgameselect(*(char**)(arg0 + 0x50), 2, (GameSelectPair*)B_80808550_chgameselect);
+    string_concatChar(*(char**)(arg0 + 0x50), 0x21);
+    func_80802730_chgameselect(*(Unk80132ED0**)(arg0 + 0x2C), *(s32*)(arg0 + 0x50));
+    *(s32*)(arg0 + 0x18) = 9;
+}
+#endif
 
 void func_80806800_chgameselect(Actor* arg0, s32 arg1)
 {
