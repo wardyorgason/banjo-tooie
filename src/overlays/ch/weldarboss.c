@@ -614,7 +614,70 @@ void func_8080373C_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803770_chweldarboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808038F8_chweldarboss.s")
+#else
+// NONMATCHING: 750.0f comes from .rodata (R_8080455C label), register rotation and cx/cz stack slots differ
+s32 func_808038F8_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32 coords[3];
+    f32 pos[3];
+    s32 cx;
+    s32 cz;
+    s32 i;
+    s32 count;
+    f32 xrem;
+    f32 zrem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    count = 0;
+    for (i = 0; i != 8; i++) {
+        if (func_800F6438(i) == 0) {
+            continue;
+        }
+        if (func_80803B48_chweldarboss(i) == 0) {
+            continue;
+        }
+        if (func_800F6AA4(i) != 0) {
+            continue;
+        }
+        character_getCoords(i, coords);
+        if (0.0f < coords[0]) {
+            cx = (s32)(coords[0] / 800.0f);
+        } else {
+            cx = (s32)((coords[0] / 800.0f) + -1.0f);
+        }
+        if (0.0f < coords[2]) {
+            cz = (s32)(coords[2] / 800.0f);
+        } else {
+            cz = (s32)((coords[2] / 800.0f) + -1.0f);
+        }
+        xrem = coords[0] - (f32)(cx * 800);
+        if (xrem < 50.0f) {
+            goto place;
+        }
+        if (xrem > 750.0f) {
+            goto place;
+        }
+        zrem = coords[2] - (f32)(cz * 800);
+        if (zrem < 50.0f) {
+            goto place;
+        }
+        if (zrem > 750.0f) {
+            continue;
+        }
+    place:
+        func_800F796C(i, 0xD);
+        ml_vec3f_copy(pos, coords);
+        pos[1] += 20.0f;
+        _chelectricfence_entrypoint_1(arg0, pos);
+        count++;
+        *(f32*)((u8*)mem + 0xA4) = 2.0f;
+    }
+    return count;
+}
+#endif
 
 s32 func_800F6478(s32);
 s32 character_isStable(s32);
