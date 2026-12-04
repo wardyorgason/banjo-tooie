@@ -1,10 +1,13 @@
 /* the header declares _gczoombox_entrypoint_2 with one parameter; func_80806FAC passes two */
 #define _gczoombox_entrypoint_2 _gczoombox_entrypoint_2_proto
 #define _gcnewoption_entrypoint_10 _gcnewoption_entrypoint_10_hdr
+#define _gcnewoption_entrypoint_41 _gcnewoption_entrypoint_41_hdr
 #include "ch/gameselect.h"
 #undef _gczoombox_entrypoint_2
 #undef _gcnewoption_entrypoint_10
+#undef _gcnewoption_entrypoint_41
 void _gcnewoption_entrypoint_10(OptionState*, s32);
+void _gcnewoption_entrypoint_41(OptionState*, s32);
 s32 _gczoombox_entrypoint_2();
 
 extern s32 D_8011A3F0;
@@ -1311,7 +1314,21 @@ void func_80802FE4_chgameselect(Actor* arg0)
     func_80802640_chgameselect(func_80106790(arg0->unk3C)->actorData[3], 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803048_chgameselect.s")
+void func_80803048_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    GameSelectEntry6* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+        _gcnewoption_entrypoint_12(arg1, i, p->unk1);
+        if (p->unk2 >= 0) {
+            func_8080401C_chgameselect(arg1, i, 0);
+        }
+        p++;
+    }
+    _gcnewoption_entrypoint_41(arg1, arg0->actorData[6]);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808030EC_chgameselect.s")
