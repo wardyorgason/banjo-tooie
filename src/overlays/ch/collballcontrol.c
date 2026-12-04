@@ -150,7 +150,45 @@ void func_8080014C_chcollballcontrol(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808001B8_chcollballcontrol.s")
+Actor *func_801084B0(s32, Actor **);
+void func_808011E8_chcollballcontrol(Actor *);
+void func_808008FC_chcollballcontrol(Actor *);
+void _sukickball_entrypoint_17(Actor *);
+void _sukickball_entrypoint_19(Actor *, s32, s32);
+s32 func_800CEB54(s32, f32);
+s32 func_800CEAD0(s32);
+void func_800A54F8(s32);
+void _capod_entrypoint_14(void);
+u32 _gcgoto_entrypoint_1(u32, u32);
+
+void func_808001B8_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *other;
+
+    switch (arg1) {
+        case 1:
+        case 6:
+            other = func_801084B0(0x1A1, &arg0);
+            break;
+        case 5:
+            other = func_801084B0(0x1A1, &arg0);
+            other->unk64_19 = 1;
+            break;
+        case 3:
+            other = func_801084B0(0x1A3, &arg0);
+            break;
+        case 2:
+            other = func_801084B0(0x1A2, &arg0);
+            break;
+        case 4:
+            other = func_801084B0(0x1A2, &arg0);
+            other->unk64_19 = 1;
+            break;
+    }
+    other->position[0] = rand_fBounded(-470.0f, 470.0f);
+    other->position[2] = rand_fBounded(-470.0f, 470.0f);
+    other->unk3C = arg0->unk0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808002B8_chcollballcontrol.s")
 
