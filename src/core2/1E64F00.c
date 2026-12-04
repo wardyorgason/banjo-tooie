@@ -111,7 +111,22 @@ s16 func_8008B8E0(void) {
     return sp1C;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B90C.s")
+#else
+// NONMATCHING: zero result kept in $v0 instead of $v1, and the original's tail `move v0,v1` is folded away
+s32 func_8008B90C(s16 arg0) {
+    Struct_80126CC0 *p;
+    s32 ret;
+
+    p = &D_80126CC0.start[arg0 - 1];
+    ret = 0;
+    if (p->unk0 != 0) {
+        return 1;
+    }
+    return ret;
+}
+#endif
 
 void func_8008B954(s16 arg0) {
     Struct_80126CC0 *p;
