@@ -132,7 +132,9 @@ void bsfirstp_entrypoint_26(PlayerState*);
 void func_80809740_bsfirstp(PlayerState*);
 f32 func_808057C8_bsfirstp(f32*, f32, s32, f32, f32);
 f32 func_8080549C_bsfirstp(f32*, f32, f32, f32*, f32);
-f32 func_80805644_bsfirstp(f32*, f32, s32, f32*, f32);
+f32 func_80805644_bsfirstp(f32*, f32, f32, f32*, f32);
+extern f32 func_80013A5C(f32);
+extern f32 func_800137D4(f32);
 void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
@@ -1946,7 +1948,33 @@ s32 func_80803CD4_bsfirstp(PlayerState* self, s32 arg1, s32 arg2, s32 arg3, f32*
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803E84_bsfirstp.s")
+#else
+// NONMATCHING: 1.0f args loaded via lui a2/a3 instead of mtc1/mfc1; frame 0x40 vs 0x38
+void func_80803E84_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    AnimCtrl* anim;
+    s32 sp2C;
+    s32 sp28;
+
+    temp = self->firstp;
+    anim = baanim_getAnimCtrlPtr(self);
+    func_80807BB8_bsfirstp(self);
+    func_808026AC_bsfirstp(self, &sp2C, &sp28);
+    func_80800424_bsfirstp(self, ((FpAnimEntry*)sp2C)->asset, ((FpAnimEntry*)sp2C)->speed);
+    baanim_playForDuration_onceSmooth(self, ((FpAnimEntry*)sp28)->asset, ((FpAnimEntry*)sp28)->speed);
+    anctrl_setSubrange(anim, 0.0f, 0.43f);
+    if (func_80802A40_bsfirstp(self, 0xA) == 0) {
+        func_8009D89C(self, 1.0f);
+    }
+    _bainvisible_entrypoint_7(self, 3, 1.0f, 1.0f, 0.5f);
+    func_80808F38_bsfirstp(self);
+    *(s32*)((u8*)temp + 0x4) = 0;
+    func_8009BDAC(self, 1.25f);
+}
+#endif
 
 void func_80803F6C_bsfirstp(PlayerState* self)
 {
@@ -2516,7 +2544,41 @@ void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
     *arg1 = tmp;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808052C8_bsfirstp.s")
+#else
+// NONMATCHING: arg1 spilled to stack instead of kept in f14; scheduling/reg numbers
+f32 func_808052C8_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    f32 result = 0.0f;
+    f32 val;
+    f32 num;
+    f32 ratio;
+    f32 r;
+
+    if (arg3 != 0.0f) {
+        val = *arg0;
+        if (arg1 != val) {
+            num = arg1 - val;
+            if (arg1 < val) {
+                arg2 = -arg2;
+            }
+            ratio = num / arg2;
+            if (ratio <= arg3) {
+                r = arg1;
+            } else {
+                r = val + arg2 * arg3;
+                ratio = arg3;
+            }
+            *arg0 = r;
+            result += (val + r) * 0.5f * ratio;
+            arg3 -= ratio;
+        }
+        result += *arg0 * arg3;
+    }
+    return result;
+}
+#endif
 
 void func_80805380_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
 {
@@ -2603,7 +2665,49 @@ f32 func_8080549C_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80805644_bsfirstp.s")
+#else
+// NONMATCHING: register numbers, stack slot offsets, scheduling; constants .rodata not R_ labels
+f32 func_80805644_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
+{
+    f32* p1 = &arg1;
+    f32* p2 = &arg2;
+    f32 t0;
+    f32 x;
+    f32 r1;
+    f32 r2;
+    f32 r;
+    f32 a;
+    f32 b;
+    f32 c;
+
+    t0 = arg4 * 0.6366198f;
+    x = *arg3 / t0;
+    r1 = func_80013A5C(1.0f - *arg0 / *p2);
+    a = *p1 / *p2;
+    r2 = func_80013A5C(1.0f - a);
+    r = r2;
+    if (x < r2 - r1) {
+        r = r1 + x;
+    }
+    x = x - (r - r1);
+    if (x < 1e-6f) {
+        x = 0.0f;
+    }
+    c = (r - func_800137D4(r)) - (r1 - func_8001395C(r1));
+    if (c < 1e-6f) {
+        c = 0.0f;
+    }
+    b = 1.0f - ml_cos2f();
+    if (a - 1e-6f < b) {
+        r = *p2;
+    }
+    *arg3 = t0 * x;
+    *arg0 = *p2 * r;
+    return (t0 * *p2) * c;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808057C8_bsfirstp.s")
@@ -2630,7 +2734,7 @@ f32 func_808057C8_bsfirstp(f32* arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
         a = cur * s;
         if (a < arg1 * s) {
             tmp = s;
-            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, arg2, &arg3, arg4);
+            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, *(f32*)&arg2, &arg3, arg4);
             p[0] = tmp * a;
         }
     }
@@ -2819,7 +2923,47 @@ void func_808061AC_bsfirstp(PlayerState* self, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080633C_bsfirstp.s")
+#else
+// NONMATCHING: self/temp in swapped s0/s1; base 0x12C folded into addressing (no addiu v0); stack slots
+typedef struct {
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 d;
+} FpSub8633C;
+
+void func_8080633C_bsfirstp(PlayerState* self, f32 arg1)
+{
+    f32* t;
+    BsFirstP* temp;
+    FpSub8633C* p;
+    f32 sp34;
+    f32 sp30;
+    f32 sp2C;
+    f32 sp28;
+    f32 v;
+
+    temp = self->firstp;
+    t = (f32*)func_80802458_bsfirstp();
+    sp34 = 1.0f - t[0xC] * mlAbsF(func_80809938_bsfirstp(self));
+    sp30 = 1.0f - t[0x10] * mlAbsF(func_80809938_bsfirstp(self));
+    sp28 = func_800F122C(*(f32*)((u8*)temp + 0x148), t[0xA], t[0xB]) * (sp34 * arg1);
+    sp2C = yaw_get(self);
+    baphysics_set_target_horizontal_velocity(self, sp28);
+    baphysics_set_target_yaw(self, sp2C);
+    p = (FpSub8633C*)((u8*)temp + 0x12C);
+    *(f32*)((u8*)temp + 0x1CC) = t[0xD] * p->a;
+    *(f32*)((u8*)temp + 0x1CC) = *(f32*)((u8*)temp + 0x1CC) * (sp30 * arg1);
+    if (p->d != 0) {
+        v = p->c;
+        *(f32*)((u8*)temp + 0x1D0) = t[0xE] * ((1.0f < v) ? v : 1.0f);
+    } else {
+        *(f32*)((u8*)temp + 0x1D0) = t[0xF];
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080649C_bsfirstp.s")
@@ -4292,7 +4436,47 @@ BanjoStateId func_808094F4_bsfirstp(PlayerState* self)
     return BS_STATE_0_INVALID;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809540_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x38 (one unused slot), stack offsets, regs; constants .rodata not R_
+s32 func_80809540_bsfirstp(PlayerState* arg0, s32 arg1)
+{
+    BsFirstP* temp = arg0->firstp;
+    u8* t = func_808024B0_bsfirstp();
+    f32 c = func_8080613C_bsfirstp(arg0);
+    f32 v = baphysics_get_target_horizontal_velocity(arg0);
+    f32 lim = *(f32*)((u8*)temp + 0x1CC);
+    f32 a;
+    f32 b;
+
+    a = mlAbsF(v);
+    b = mlAbsF(lim);
+    switch (arg1) {
+    case 0:
+        if (0.0f < b + a) {
+            return 1;
+        }
+        break;
+    case 1:
+        if (b + a == 0.0f) {
+            if (c < *(f32*)t) {
+                return 0;
+            }
+        }
+        if (*(f32*)(t + 4) * 1.05f < c) {
+            return 2;
+        }
+        break;
+    case 2:
+        if (c < *(f32*)(t + 4) * 0.95f) {
+            return 1;
+        }
+        break;
+    }
+    return arg1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809684_bsfirstp.s")

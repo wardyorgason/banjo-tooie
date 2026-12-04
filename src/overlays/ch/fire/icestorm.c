@@ -121,7 +121,68 @@ void func_80800018_chfireicestorm(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808001CC_chfireicestorm.s")
+#else
+// NONMATCHING: lhu of 0x72 into a1 instead of v0 (register only); func_80800980 now returns s32
+s32 func_80800980_chfireicestorm(Actor*, u32, u32);
+void func_80800940_chfireicestorm(s32);
+s32 func_808009C8_chfireicestorm(Actor*);
+
+void func_808001CC_chfireicestorm(Actor* arg0)
+{
+    s32 idx;
+
+    idx = character_getActiveIndex();
+    if (!func_800F6478(idx)) {
+        return;
+    }
+    if (func_800F55FC(idx) & 0x20000000) {
+        return;
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (!timer_reachedZero_dupe(&arg0->unk58)) {
+            return;
+        }
+        if (_subaddiedialog_entrypoint_16()) {
+            if (!func_80800980_chfireicestorm(arg0, arg0->unk64_20 ? 0x12D0 : 0x12CF, 4)) {
+                return;
+            }
+            func_80800940_chfireicestorm(arg0);
+            func_80800558_chfireicestorm(arg0, 2);
+        }
+        break;
+    case 3:
+        if (!timer_reachedZero(&arg0->unk58)) {
+            return;
+        }
+        func_80800940_chfireicestorm(arg0);
+        func_80800558_chfireicestorm(arg0, 4);
+        break;
+    case 4:
+        if (flag_getValue(0x6CD)) {
+            return;
+        }
+        if (func_800A9C98()) {
+            return;
+        }
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80800558_chfireicestorm(arg0, 3);
+            return;
+        }
+        if (!timer_reachedZero((f32*)((u8*)arg0 + 0x24))) {
+            return;
+        }
+        if (func_808009C8_chfireicestorm(arg0)) {
+            break;
+        }
+        func_80108B04(arg0, 0);
+        *(f32*)((u8*)arg0 + 0x24) = rand_fBounded(3.0f, 4.0f);
+        break;
+    }
+}
+#endif
 
 void func_80800360_chfireicestorm(s32 arg0)
 {
@@ -270,7 +331,36 @@ void func_80800608_chfireicestorm(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808007EC_chfireicestorm.s")
+#else
+// NONMATCHING: vec3f locals 4 bytes off in the frame; likely-branch/load hoist scheduling
+Actor* func_808007EC_chfireicestorm(Actor* arg0)
+{
+    f32 sp38[3];
+    f32 sp2C[3];
+    Actor* a;
+
+    ml_vec3f_copy(sp2C, (f32*)((u8*)arg0 + 0x18));
+    ml_vec3f_copy(sp38, (f32*)((u8*)arg0 + 0x28));
+    a = func_80108528(0x4FD, sp2C, 0, &arg0);
+    a->unk3C = arg0->unk0;
+    a->unk64_20 = 0;
+    a->unk64_19 = 1;
+    func_80102FDC(a, 2.0f);
+    actor_disableCollision(a);
+    _subaddieDll_entrypoint_0(a);
+    ml_getdiff_vec3f((f32*)((u8*)a + 0x28), sp38, sp2C);
+    ml_vec3f_set_length((f32*)((u8*)a + 0x28), 2000.0f);
+    ml_vec3f_assign_value((f32*)((u8*)a + 0x18), rand_fBounded(50.0f, 100.0f), 0.0f, rand_fBounded(5.0f, 10.0f));
+    func_80103140(a, 0x815, a->unk0->unk16);
+    if (a->unk64_19 == 0) {
+        func_8010D930(4, a->unk70_0 & 1, sp2C, &D_80800E80_chfireicestorm);
+    }
+    _capod_entrypoint_13(a->unk0, 0, 0x27, 0x10);
+    return arg0;
+}
+#endif
 
 void func_80800940_chfireicestorm(s32 arg0)
 {
@@ -278,7 +368,7 @@ void func_80800940_chfireicestorm(s32 arg0)
     func_800C3FF0(0x604, 1.0f, 0x7FFF);
 }
 
-void func_80800980_chfireicestorm(Actor* arg0, u32 arg1, u32 arg2)
+s32 func_80800980_chfireicestorm(Actor* arg0, u32 arg1, u32 arg2)
 {
     s32 sp10;
 
@@ -287,7 +377,7 @@ void func_80800980_chfireicestorm(Actor* arg0, u32 arg1, u32 arg2)
     } else {
         sp10 = 0x76;
     }
-    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, NULL, sp10);
+    return _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, NULL, sp10);
 }
 
 #ifndef NONMATCHING
@@ -314,9 +404,98 @@ void func_80800A40_chfireicestorm(Actor* arg0)
     arg0->unk58 = 8.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800A50_chfireicestorm.s")
+#else
+// NONMATCHING: pos/delta spill slots 4 bytes lower (sp+0x28/0x2C vs 0x2C/0x30)
+void func_80800A50_chfireicestorm(Actor* arg0)
+{
+    s32 sp64;
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32* pos;
+    f32 delta;
 
+    if (arg0->unk70_10 != 1) {
+        return;
+    }
+    delta = time_getDelta();
+    ml_getScaledVec3f(sp58, (f32*)((u8*)arg0 + 0x28), delta);
+    pos = arg0->position;
+    ml_vec3f_sum(sp4C, pos, sp58);
+    sp64 = func_800C6A7C(pos, sp4C, sp34, 0x20020);
+    ml_vec3f_copy(pos, sp4C);
+    if (arg0->unk64_19) {
+        _subaddieaudioloop_entrypoint_5(arg0, pos, 1, 0x5DC, &D_80800F38_chfireicestorm);
+    }
+    if (sp64) {
+        if (arg0->unk64_19) {
+            event_sendToActorsOfType(0x4A4, 0x40, 0);
+        }
+        func_80800D0C_chfireicestorm(arg0);
+    } else if (timer_reachedZero(&arg0->unk58)) {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    ml_getScaledVec3f(sp40, (f32*)((u8*)arg0 + 0x18), delta);
+    ml_vec3f_add((f32*)((u8*)arg0 + 0x44), sp40);
+    if (arg0->unk64_20) {
+        func_80800E08_chfireicestorm(arg0);
+    } else {
+        func_80800DC8_chfireicestorm(arg0);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800BA4_chfireicestorm.s")
+#else
+// NONMATCHING: arg2 kept in s1 instead of spilled; delay-slot/branch-likely scheduling; reg numbers
+s32 func_80800BA4_chfireicestorm(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    Actor* a;
+    f32* p;
+    f32* end;
+    u32 idx;
+
+    switch (arg1) {
+    case 0x90:
+        a = func_80106790((Unk80132ED0*)func_80101080());
+        _chexploder_entrypoint_9(a, 1, 2);
+        _subaddiefade_entrypoint_3(a);
+        return 1;
+    case 0x3E:
+        func_80800D0C_chfireicestorm(arg0);
+        if (arg2->unk24_22 == 0) {
+            idx = (u32)*(u16*)((u8*)arg2 + 0x1A) >> 5;
+            if (func_800F6438(idx)) {
+                if (func_800F6478(idx)) {
+                    func_800F7B9C(idx, 0x51);
+                }
+            }
+        }
+        return 1;
+    case 0xE:
+        p = &D_80800F4C_chfireicestorm;
+        end = &D_80800F54_chfireicestorm;
+        do {
+            if (_capod_entrypoint_17(*p)) {
+                func_8010D930(4, arg0->unk70_0 & 1, arg0->position, &D_80800F54_chfireicestorm);
+                return 3;
+            }
+            p++;
+        } while (p != end);
+        return 3;
+    case 0xB:
+        a = func_80106790(arg0->unk3C);
+        func_80800558_chfireicestorm(a, 4);
+        actor_mark_delete(arg0);
+        return 3;
+    }
+    return 0;
+}
+#endif
 
 extern s32 D_80800F68_chfireicestorm;
 extern s32 D_80800F7C_chfireicestorm;

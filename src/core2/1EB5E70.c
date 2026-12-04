@@ -748,7 +748,53 @@ void func_800DDD14(s32 arg0, Struct_800DDD14 *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDDC4.s")
+#else
+// NONMATCHING: s0/s1 swapped and float array slot 0x2C vs 0x34 (register numbers / stack offsets only)
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    u8 pad8[0x18];
+    s32 unk20;
+} Struct_8012C948_800DDDC4;
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8[3];
+    s16 unkE;
+    s16 unk10;
+    s16 unk12;
+} Struct_800DDDC4;
+
+void func_800DDDC4(s32 arg0, Struct_800DDDC4 *arg1) {
+    s32 pad[2];
+    f32 sp34[3];
+    f32 radius;
+
+    if (arg1->unk12 == -1) {
+        ml_vec3s_to_vec3f(sp34, arg1->unk8);
+        ml_vec3f_apply_scale(sp34, D_8012C948);
+        radius = arg1->unkE * D_8012C948;
+        if (func_800E3E8C((s32)sp34, radius) && arg1->unk10 != 0) {
+            func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk10));
+        }
+    } else {
+        ml_vec3s_to_vec3f(sp34, arg1->unk8);
+        radius = arg1->unkE * D_8012C948;
+        if (((Struct_8012C948_800DDDC4 *)&D_8012C948)->unk20) {
+            func_80019AA0(D_8012CE58, func_800ADE2C(((Struct_8012C948_800DDDC4 *)&D_8012C948)->unk20, arg1->unk12));
+            func_80019224(sp34, sp34);
+            mlMtxPop();
+        } else {
+            func_80019224(sp34, sp34);
+        }
+        if (func_800E3E8C((s32)sp34, radius) && arg1->unk10 != 0) {
+            func_800DE2A4(arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk10));
+        }
+    }
+}
+#endif
 
 void func_800DDF14(s32 arg0, Cmd800DE2A4 *arg1) {
     struct {
@@ -972,7 +1018,32 @@ void func_800DF35C(void) {
     func_8010E390();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF38C.s")
+#else
+// NONMATCHING: &D_8012CA40+0x400 rebuilt with its own lui/addiu instead of v0+0x400 (register/addressing only)
+typedef struct {
+    u8 pad0[0x400];
+    void *unk400;
+    void *unk404;
+} Struct_8012CA40;
+extern Struct_8012CA40 D_8012CA40;
+extern f32 D_8012CE48[4];
+extern void *func_800ADF98(void);
+extern void func_8010E334(void);
+extern s32 D_8012C840;
+void func_800DE318(void);
+void ml_vec3f_clear(f32 vec[3]);
+
+void func_800DF38C(void) {
+    func_800DE318();
+    D_8012CA40.unk400 = &D_8012CA40;
+    D_8012CA40.unk404 = (u8 *)&D_8012CA40 + 0x400;
+    ml_vec3f_clear(D_8012CE48);
+    D_8012C840 = (s32)func_800ADF98();
+    func_8010E334();
+}
+#endif
 
 void func_800DF3E0(void) {
     s32 i;
@@ -1280,4 +1351,41 @@ void func_800DF900(Struct_800DF900 *arg0) {
     func_8001980C(arg0->unk4, arg0->unk8, arg0->unk0, arg0->unkC);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF944.s")
+#else
+// NONMATCHING: 1.3333334f from .rodata not D_80125D68 label; mul/div result registers (f8/f10)
+f32 func_800A8AF0(s32);
+void func_800E42F0(GraphicsBuffers*, s32);
+void func_800DF830(s32);
+
+void *func_800DF944(GraphicsBuffers* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4, s32 arg5, void *arg6) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 f0;
+
+    func_800E42F0(arg0, arg5);
+    if (arg1 != NULL) {
+        ml_vec3f_assign_value(sp44, arg1[0] * 4.0f - 608.0f, 456.0f - arg1[1] * 4.0f, -10.0f);
+    } else {
+        ml_vec3f_assign_value(sp44, 0.0f, 0.0f, -10.0f);
+    }
+    f0 = 0.0f;
+    if (arg5 != 0 && widescreen_enabled != 0) {
+        sp44[0] = sp44[0] * (func_800A8AF0(func_800A89F8()) / 1.3333334f);
+        f0 = 0.0f;
+    }
+    ml_vec3f_assign_value(sp38, f0, f0, arg2);
+    if (arg4 != NULL) {
+        ml_vec3f_assign_value(sp2C, arg4[0], arg4[1], 0.0f);
+    } else {
+        ml_vec3f_clear(sp2C);
+    }
+    func_800DF830(0);
+    func_800DF440(0);
+    arg6 = func_800DE498(arg0, sp44, sp38, 4.0f * arg3, sp2C, (s32)arg6);
+    func_800E4640(arg0);
+    return arg6;
+}
+#endif
