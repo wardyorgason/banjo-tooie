@@ -27,7 +27,33 @@ ActorData* chjigsawcollect_entrypoint_0()
 {
     return &D_80800670_chjigsawcollect;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/collect/func_8080000C_chjigsawcollect.s")
+#else
+// NONMATCHING: branch-likely vs bne+nop+b, delay slot store, float reg numbering
+void func_8080000C_chjigsawcollect(Actor* arg0)
+{
+    ChJigsawCollectMem* mem;
+    s32 temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    temp = collectable_getSpecialColorIdx_DUPE(mem->unkC, 1);
+    if (temp == -1) {
+        mem->unk10 = 0;
+    } else {
+        temp = func_800C8A98();
+        mem->unk10 = temp;
+        func_800CF9E4(mem->unkC, 1, temp);
+        func_800C8CB8(mem->unk10, arg0->position);
+    }
+    mem->unk0 = -70.0f;
+    mem->unk4 = 0.0f;
+    mem->unk8 = 500.0f;
+    func_800FC660(0x1C);
+    func_800FC660(5);
+    *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jigsaw/collect/func_808000CC_chjigsawcollect.s")
 
