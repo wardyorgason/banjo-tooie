@@ -81,7 +81,41 @@ void sukickball_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_3.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_4.s")
+#else
+// NONMATCHING: float constants .rodata vs R_ labels only
+void sukickball_entrypoint_4(s32 arg0, f32* arg1)
+{
+    arg1[1] = 0.0f;
+    switch (arg0) {
+    case 0:
+        arg1[0] = 846.0f;
+        if (arg1[2] < -108.0f || arg1[2] > 108.0f) {
+            arg1[2] = rand_fBounded(-108.0f, 108.0f);
+        }
+        break;
+    case 2:
+        if (arg1[0] < -108.0f || arg1[0] > 108.0f) {
+            arg1[0] = rand_fBounded(-108.0f, 108.0f);
+        }
+        arg1[2] = 846.0f;
+        break;
+    case 1:
+        arg1[0] = -846.0f;
+        if (arg1[2] < -108.0f || arg1[2] > 108.0f) {
+            arg1[2] = rand_fBounded(-108.0f, 108.0f);
+        }
+        break;
+    case 3:
+        if (arg1[0] < -108.0f || arg1[0] > 108.0f) {
+            arg1[0] = rand_fBounded(-108.0f, 108.0f);
+        }
+        arg1[2] = -846.0f;
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_5.s")
 
