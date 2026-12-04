@@ -40,7 +40,7 @@ void func_800DFC20(s32, s32, f32 *);
 void func_80801424_chfishshootgame(Actor *, s32);
 void func_808003B0_chfishshootgame(Actor *, void *);
 s32 func_80800C24_chfishshootgame(Actor *);
-void func_80801110_chfishshootgame(Actor *, s32);
+s32 func_80801110_chfishshootgame(Actor *, s32, s32);
 ActorData* chfishshootgame_entrypoint_0()
 {
     return &D_808018C0_chfishshootgame;
@@ -328,7 +328,85 @@ void func_80800C78_chfishshootgame(Actor *arg0, void *arg1, f32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80800D48_chfishshootgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801110_chfishshootgame.s")
+#else
+// NONMATCHING: arg0 kept in s0 instead of reloaded from its stack slot (frame 72 vs 64); default-case tail shape
+s32 func_80801110_chfishshootgame(Actor *arg0, s32 arg1, s32 arg2)
+{
+    FishMem8080000C_chfishshootgame *mem;
+    FishMem8080000C_chfishshootgame *mem2;
+    f32 sp30[3];
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1)
+    {
+        case 0x95:
+            func_8080000C_chfishshootgame(arg0);
+            if (_glcutDll_entrypoint_20() != 0)
+            {
+                func_80102424(arg0, 8);
+            }
+            return 1;
+        case 0x3D:
+            if (arg2 != 0)
+            {
+                if (arg2 == 1)
+                {
+                    func_80800AF0_chfishshootgame(arg0);
+                }
+            }
+            else
+            {
+                func_80800B30_chfishshootgame(arg0);
+            }
+            return 1;
+        case 0x2E:
+            func_8080076C_chfishshootgame(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+            return 1;
+        case 0xE:
+            if (arg2 == 0)
+            {
+                mem2 = actor_getAdditionalMem(arg0, 0);
+                v = func_800D0634(0x21, 1);
+                if (v != 0)
+                {
+                    ml_vec3f_copy(sp30, func_80106790((Unk80132ED0 *)v)->position);
+                    if (sp30[1] < mem2->unk2C)
+                    {
+                        mem2->unk2C = sp30[1];
+                    }
+                    sp30[1] = mem2->unk2C;
+                }
+                else
+                {
+                    ml_vec3f_copy(sp30, arg0->position);
+                }
+                _capod_entrypoint_19(sp30);
+                return 3;
+            }
+            func_80800A90_chfishshootgame(arg0, sp30);
+            _capod_entrypoint_19(sp30);
+            return 3;
+        case 0xB:
+            if (arg2 == 0)
+            {
+                _susubgame_entrypoint_5(arg0, (s32)mem + 0xB0, 3, 1, 0);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0xFF0, 0xE, arg0->position, 0x63);
+                return 4;
+            }
+            return 3;
+        case 0x52:
+            _gcdialogcamera_entrypoint_3((f32 *)D_808018B0_chfishshootgame, arg0->scale);
+            return 1;
+        case 0x57:
+            return _susubgame_entrypoint_3(arg0, (s32)mem + 0xB0, arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 16);
+        default:
+            return 0;
+    }
+}
+#endif
 
 extern ActorData D_80801A00_chfishshootgame;
 ActorData* chfishshootgame_entrypoint_1()
