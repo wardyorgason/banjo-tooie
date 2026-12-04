@@ -257,7 +257,72 @@ void func_8080063C_chrainbow(Actor* arg0, f32 arg1, s32 arg2)
 }
 #endif
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 pos[3];
+    f32 unk14[3];
+} RainbowSeg;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800838_chrainbow.s")
+#else
+// NONMATCHING: register choice, frame size (0xA8 vs 0xB0), operand order of float adds; jtbl label vs .rodata
+void func_80800838_chrainbow(Actor* arg0)
+{
+    RainbowSeg* mem;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 yaw;
+    f32 len;
+    f32 yoff;
+    f32 sp9C[3];
+    f32 sp84[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10)
+    {
+        case 3:
+        case 4:
+        case 5:
+            a = ml_map_f(arg0->unk58, 0.0f, 10.5f, 0.0f, 1.0f);
+            b = ml_map_f(arg0->unk58, 0.0f, 5.0f, 0.0f, 200.0f);
+            c = ml_map_f(arg0->unk58, 0.0f, 10.5f, 360.0f, 720.0f);
+            yaw = a * c * 2.0f;
+            for (i = 0; i < 6; i++)
+            {
+                ml_vec3f_copy(mem[i].pos, func_80106790(arg0->unk3C)->position);
+                ml_vec3f_getVecFromYaw(sp9C, yaw + (f32)i * 60.0f, 100.0f);
+                ml_vec3f_add(mem[i].pos, sp9C);
+                mem[i].pos[1] += b;
+                func_808005E0_chrainbow(mem[i].pos, i);
+            }
+            break;
+        case 6:
+            a = ml_map_f(arg0->unk58, 10.5f, 13.5f, 0.0f, 1.0f);
+            len = a * 1000.0f + 100.0f;
+            yoff = a * 1000.0f + 200.0f;
+            yaw = (a * 720.0f) * 2.0f;
+            for (i = 0; i < 6; i++)
+            {
+                ml_vec3f_copy(mem[i].pos, func_80106790(arg0->unk3C)->position);
+                ml_vec3f_getVecFromYaw(sp84, yaw + (f32)i * 60.0f, len);
+                ml_vec3f_add(mem[i].pos, sp84);
+                mem[i].pos[1] += yoff;
+                func_808005E0_chrainbow(mem[i].pos, i);
+            }
+            break;
+        case 8:
+            func_8080063C_chrainbow(arg0, 0.0f, 4);
+            break;
+        case 7:
+        default:
+            break;
+    }
+}
+#endif
 
 void chrainbow_entrypoint_0(Actor* arg0, RainbowCol* src, RainbowCol* dst, s32 count, Unk80132ED0* arg4)
 {
