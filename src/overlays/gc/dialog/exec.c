@@ -52,6 +52,17 @@ s32 func_800F6438(u32);
 void func_800F82D4(s32, s32);
 void func_800FECB8(u32);
 void func_80800164_gcdialogexec();
+u32* _gldbstring_entrypoint_0(u32*, u32);
+char* _gldbstring_entrypoint_1(u32*, s16);
+void _gldbstring_entrypoint_2(s32);
+void string_copy(char*, char*);
+void func_800C0890(s32, s32);
+s32 _gczoombox_entrypoint_5(s32, s32, s32, s32, void*);
+void _gczoombox_entrypoint_26(s32, s32, f32, f32, s32);
+void _gczoombox_entrypoint_8(s32, char*);
+void _gczoombox_entrypoint_9(s32);
+void _gczoombox_entrypoint_11(s32);
+extern f32 D_80802EA0_gcdialogexec[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800000_gcdialogexec.s")
@@ -158,7 +169,29 @@ void func_80800478_gcdialogexec(arg0, arg1) GcDialogExec* arg0; s32 arg1;
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_8080052C_gcdialogexec.s")
+#else
+// NONMATCHING: frame 72 vs 64 and spill slot 0x34 vs 0x30; late_rodata reloc
+void func_8080052C_gcdialogexec(GcDialogExec* arg0)
+{
+    char* sp30;
+    f32 f0;
+
+    if (*(s8*)((u8*)arg0 + 0x158) >= 0) {
+        sp30 = (char*)arg0 + 0x130;
+        string_copy(sp30, _gldbstring_entrypoint_1(_gldbstring_entrypoint_0(0, 0x1865), *(s8*)((u8*)arg0 + 0x158)));
+        _gldbstring_entrypoint_2(0x1865);
+        arg0->unk12C = _gczoombox_entrypoint_5(0x72, 0x44, 2, 0, (void*)func_800C0890);
+        f0 = D_80802EA0_gcdialogexec[*(s8*)((u8*)arg0 + 0x158)];
+        _gczoombox_entrypoint_26(arg0->unk12C, (s32)((304.0f - f0 * 216.0f) * 0.5f), 1.0f, f0, 0);
+        _gczoombox_entrypoint_20(arg0->unk12C, 100.0f, 0, 2, 0.1f, 0, 0);
+        _gczoombox_entrypoint_8(arg0->unk12C, sp30);
+        _gczoombox_entrypoint_9(arg0->unk12C);
+        _gczoombox_entrypoint_11(arg0->unk12C);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_8080064C_gcdialogexec.s")
 
