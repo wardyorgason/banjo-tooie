@@ -66,7 +66,70 @@ void func_80800068_chcrusher(Actor* arg0, void* arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808000D4_chcrusher.s")
+#else
+// NONMATCHING: registers, scheduling, one beqz vs beqzl, and a b around the 0/1 flag arg (same calls/stores/constants)
+void func_808000D4_chcrusher(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        if (!flag_getValue(FLAG_4FB_UNK)) {
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 2:
+        if (arg0->unk7C_12) {
+            if (func_80101E14(arg0, 0.75f)) {
+                func_80800394_chcrusher(arg0);
+            }
+        }
+        if (func_80101E14(arg0, 0.9f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80800B30_chcrusher);
+            func_800E1610(2, 80.0f, 0.85f, arg0->position);
+            func_80018820(0, 2.5f, 0.25f);
+        }
+        if (func_80101E14(arg0, 0.48f)) {
+            if (flag_getValue(FLAG_4FB_UNK)) {
+                func_80101FDC(arg0, 1);
+            } else {
+                func_80101FDC(arg0, 3);
+                arg0->unk58 = 0.0f;
+            }
+        }
+        break;
+    case 3:
+        arg0->unk64_20 = 0;
+        arg0->unk58 += time_getDelta();
+        if (D_80800B48_chcrusher[arg0->unk6C_0 * 4 + (s32)*(f32*)((u8*)arg0 + 0x34)] <= arg0->unk58) {
+            if ((s32)*(f32*)((u8*)arg0 + 0x34) < 3) {
+                *(f32*)((u8*)arg0 + 0x34) = *(f32*)((u8*)arg0 + 0x34) + 1.0f;
+            } else {
+                *(f32*)((u8*)arg0 + 0x34) = 0.0f;
+            }
+            if (flag_getValue(FLAG_4FB_UNK)) {
+                func_80101FDC(arg0, 1);
+            } else {
+                func_80101FDC(arg0, 2);
+            }
+        }
+        break;
+    }
+
+    if (arg0->unk7C_12) {
+        if (!arg0->unk64_20 && arg0->unk70_10 == 2) {
+            func_808003E4_chcrusher(arg0);
+        }
+        if (arg0->unk7C_12) {
+            func_80800508_chcrusher(arg0);
+        }
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, (0.0f < *(f32*)((u8*)arg0 + 0x24)) ? 1 : 0, &D_80800BE0_chcrusher);
+    if (0.0f < *(f32*)((u8*)arg0 + 0x24)) {
+        *(f32*)((u8*)arg0 + 0x24) = *(f32*)((u8*)arg0 + 0x24) - time_getDelta();
+    }
+}
+#endif
 
 void func_80800394_chcrusher(Actor* arg0)
 {
