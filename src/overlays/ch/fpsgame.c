@@ -915,7 +915,45 @@ s32 func_80801ADC_chfpsgame(Actor* arg0)
 }
 #endif
 
+void _fxdialog_entrypoint_1(s32, s32);
+void _fxdialog_entrypoint_2(f32);
+void _fxdialog_entrypoint_4(s32, s32, s32, f32, f32, s32, s32);
+void graphics_resetTextParams(void);
+void graphics_setTextAlpha(s32);
+void graphics_setTextFont(s32);
+void graphics_setTextColors(u8, u8, u8);
+void func_800B7F14(s32);
+void func_800B8E28(s32, s32, s32, char*);
+void func_800B811C(s32);
+int sprintf(char*, const char*, ...);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80801B30_chfpsgame.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x48 (frac slot 0x38 vs 0x34, buf 0x30 vs 0x40); string .rodata vs R_ label
+void func_80801B30_chfpsgame(Actor* arg0, s32 arg1)
+{
+    FpsGameMem* mem = actor_getAdditionalMem(arg0, 0);
+    f32 frac;
+    char buf[8];
+
+    if (mem->unk558 == 0) {
+        return;
+    }
+    frac = mem->unk560 * 0.5f;
+    frac = frac - (s32)frac;
+    _fxdialog_entrypoint_1(0x8F, 0x72);
+    _fxdialog_entrypoint_2(0.75f);
+    _fxdialog_entrypoint_4(arg1, 0xB4F, (s32)(frac * 20.0f), 0.0f, 0.0f, mem->unk559, 0);
+    graphics_resetTextParams();
+    graphics_setTextAlpha(mem->unk559);
+    graphics_setTextFont(3);
+    graphics_setTextColors(0xFF, 0xFF, 0xFF);
+    func_800B7F14(arg1);
+    sprintf(buf, "%d:%02d", mem->unk55A[0], mem->unk55A[1]);
+    func_800B8E28(arg1, 0x99, 0x72, buf);
+    func_800B811C(arg1);
+}
+#endif
 
 void func_80801C5C_chfpsgame(Actor* arg0)
 {
