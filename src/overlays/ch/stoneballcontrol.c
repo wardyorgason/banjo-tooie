@@ -57,6 +57,12 @@ Actor *_sukickball_entrypoint_8(Actor *, s32);
 void func_80802F14_chstoneballcontrol(Actor *);
 void func_80801944_chstoneballcontrol(Actor *, s32);
 void func_80800DB4_chstoneballcontrol(Actor *, s32);
+void func_80803538_chstoneballcontrol(Actor *);
+f32 time_getDelta(void);
+s32 func_800F0064(f32 *, f32, f32 *);
+s32 func_800F7B9C(s32, u32);
+s32 rand_percentChance(f32);
+s32 rand_iBounded(s32, s32);
 void func_80801808_chstoneballcontrol(Actor *, s32, s32);
 void func_80802648_chstoneballcontrol(f32 *);
 extern f32 D_80804FD4_chstoneballcontrol[];
@@ -518,7 +524,33 @@ s32 func_808036C0_chstoneballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803724_chstoneballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80803FF4_chstoneballcontrol.s")
+s32 func_80803FF4_chstoneballcontrol(s32 arg0, s32 arg1)
+{
+    s32 ret;
+
+    ret = arg0;
+    switch (arg1) {
+    case 0:
+        if (rand_percentChance(0.1499938965f)) {
+            return 0;
+        }
+        break;
+    case 1:
+        if (rand_percentChance(0.2249908447f)) {
+            return 0;
+        }
+        break;
+    case 2:
+        if (rand_percentChance(0.299987793f)) {
+            return 0;
+        }
+        break;
+    }
+    while (ret == arg0) {
+        ret = rand_iBounded(1, 4);
+    }
+    return ret;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808040B8_chstoneballcontrol.s")
 
