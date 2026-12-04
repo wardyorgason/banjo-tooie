@@ -163,7 +163,29 @@ void func_80800B9C_chmayafarmer(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800C58_chmayafarmer.s")
+typedef struct {
+    /* 0x72 */ u16 pad0 : 6;
+    /* 0x72 */ u16 unk70_4 : 6;
+    /* 0x72 */ u16 pad2 : 4;
+} ChMayafarmerStateBits;
+
+s32 func_80800C58_chmayafarmer(Actor* arg0)
+{
+    f32 sp24[3];
+    s32 ret;
+
+    func_800EEC30(sp24, arg0->rotation[0], arg0->rotation[1], 200.0f);
+    ml_vec3f_add(sp24, arg0->position);
+    if (sp24[1] < arg0->unk58 + 250.0f) {
+        return 0;
+    }
+    ret = func_800CC338(sp24, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (ret != -1) {
+        ((ChMayafarmerStateBits*)((u8*)arg0 + 0x72))->unk70_4 = ret + 1;
+        return 1;
+    }
+    return 0;
+}
 
 void func_80800D18_chmayafarmer(Actor* arg0)
 {
