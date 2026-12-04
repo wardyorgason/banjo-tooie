@@ -793,7 +793,65 @@ void func_80802844_changlerboss(Actor *arg0)
 }
 #endif
 
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern s32 timer_reachedZero(f32 *);
+extern u32 D_80803098_changlerboss[];
+extern void func_800F2F60(s32 *, s32 *, f32);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8E84(s32, u32 *);
+extern void func_800C8CB8(s32, f32 *);
+extern void func_80101FDC(Actor *, u32);
+extern void _subaddiefade_entrypoint_1(Actor *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802888_changlerboss.s")
+#else
+// NONMATCHING: stack frame 8 bytes smaller, R_ label vs .rodata
+void func_80802888_changlerboss(Actor *arg0)
+{
+    u32 state;
+    f32 tmp1[3];
+    f32 scale1;
+    f32 tmp2[3];
+    s32 reached;
+    f32 f;
+    f32 scale;
+
+    state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+    switch (state) {
+    case 1:
+        f = 0.3f;
+        scale1 = arg0->scale * f;
+        *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFFE;
+        func_800F2F60((s32 *)tmp1, (s32 *)D_80803098_changlerboss, f);
+        func_800C8E54(arg0->unk54s, scale1 * 400.0f, scale1 * 1000.0f);
+        func_800C8E84(arg0->unk54s, (u32 *)tmp1);
+        break;
+    case 2:
+        reached = timer_reachedZero(&arg0->unk58);
+        f = func_800F12D4(arg0->unk58, 0.0f, 0.4f, 1.0f, 0.3f);
+        scale = arg0->scale * f;
+        *(u8 *)((u8 *)arg0 + 0x65) |= 1;
+        func_800F2F60((s32 *)tmp2, (s32 *)D_80803098_changlerboss, f);
+        func_800C8E54(arg0->unk54s, scale * 400.0f, scale * 1000.0f);
+        func_800C8E84(arg0->unk54s, (u32 *)tmp2);
+        _subaddiefade_entrypoint_1(arg0, (s32)(f * 255.0f));
+        if (reached != 0) {
+            func_80101FDC(arg0, 3);
+        }
+        break;
+    case 3:
+        scale1 = arg0->scale;
+        *(u8 *)((u8 *)arg0 + 0x65) |= 1;
+        func_800C8E54(arg0->unk54s, scale1 * 400.0f, scale1 * 1000.0f);
+        func_800C8E84(arg0->unk54s, D_80803098_changlerboss);
+        break;
+    }
+    if (arg0->unk54s != 0) {
+        func_800C8CB8(arg0->unk54s, arg0->position);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802A90_changlerboss.s")
