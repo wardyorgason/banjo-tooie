@@ -98,6 +98,18 @@ extern s32 D_808049FC_chweldarboss;
 extern s32 D_80804A10_chweldarboss;
 extern s32 D_80804A94_chweldarboss;
 
+s32 _glcutDll_entrypoint_19(u32);
+s32 _glcutDll_entrypoint_20(void);
+void actor_mark_delete(Actor*);
+void _chintrotext_entrypoint_2(s32);
+s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
+f32 func_80102D78(Actor*, f32*);
+void func_80108B04(Actor*, u32);
+void func_80109EEC(Actor*, s32);
+void _plcamera_entrypoint_8(s32);
+s32 func_800D395C(void);
+void func_80802214_chweldarboss(Actor*, s32, s32);
+
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
 {
@@ -108,7 +120,83 @@ ActorData* chweldarboss_entrypoint_1()
 {
     return &D_8080480C_chweldarboss;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80800018_chweldarboss.s")
+#else
+// NONMATCHING: frame 56 vs 64 (idx at sp+48 vs sp+56); the six byte stores at mem+0x68..0x6D use a base register and a different store order
+void func_80800018_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (_glcutDll_entrypoint_19(0x8A) != 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (_glcutDll_entrypoint_20() == 0) {
+        if (flag_getValue(0x18C) != 0) {
+            _chintrotext_entrypoint_2(1);
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (flag_getValue(0x174) != 0) {
+            idx = character_getActiveIndex();
+            if (func_800F6438(idx) != 0) {
+                if (character_includedInTransformMask(idx, 1) == 0) {
+                    actor_mark_delete(arg0);
+                    return;
+                }
+            }
+        }
+    }
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x32, (f32*)mem, 1);
+    _subaddiemarker_entrypoint_1(arg0, 0x154, 0x33, (f32*)((u8*)mem + 0x18), 1);
+    arg0->rotation[1] = func_80102D78(arg0, (f32*)mem);
+    ml_vec3f_copy((f32*)((u8*)mem + 0x38), arg0->position);
+    _subaddielink_entrypoint_0((s32*)((u8*)mem + 0x30));
+    func_80108B04(arg0, 0);
+    func_80109EEC(arg0, 0x40);
+    *(s16*)((u8*)mem + 0xAC) = 1;
+    func_800BF744(3, 0);
+    *(u8*)((u8*)mem + 0x68) = 1;
+    *(u8*)((u8*)mem + 0x69) = 1;
+    *(u8*)((u8*)mem + 0x6B) = 1;
+    *(u8*)((u8*)mem + 0x6C) = 1;
+    *(u8*)((u8*)mem + 0x6D) = 1;
+    *(u8*)((u8*)mem + 0x6A) = 1;
+    *(u8*)((u8*)mem + 0x6F) = 6;
+    *(s16*)((u8*)mem + 0x76) = -1;
+    *(s16*)((u8*)mem + 0x78) = -1;
+    *(f32*)((u8*)mem + 0xB4) = 0.25f;
+    idx = character_getActiveIndex();
+    if (_glcutDll_entrypoint_20() != 0) {
+        ml_vec3f_copy(arg0->position, (f32*)mem);
+        func_80102424(arg0, 0x33);
+        *(u8*)((u8*)arg0 + 0x7B) = (*(u8*)((u8*)arg0 + 0x7B) & 0xFF3F) | 0x40;
+        return;
+    }
+    if (flag_getValue(0x174) != 0) {
+        ml_vec3f_copy(arg0->position, (f32*)mem);
+        func_800F608C(idx, 1);
+        func_800F8294(idx, (f32*)((u8*)mem + 0x18));
+        func_800F497C(idx);
+        _plcamera_entrypoint_8(idx);
+        func_80801AA0_chweldarboss(arg0, 6);
+        func_80802214_chweldarboss(arg0, 0x1356, 0xF);
+        func_80803CF0_chweldarboss(arg0, 0x11, 0x30);
+        *(u8*)((u8*)mem + 0x61) = 1;
+        *(u8*)((u8*)arg0 + 0x7B) = (*(u8*)((u8*)arg0 + 0x7B) & 0xFF3F) | 0x40;
+        return;
+    }
+    if (func_800D395C() != 0) {
+        func_80801AA0_chweldarboss(arg0, 2);
+        return;
+    }
+    _chintrotext_entrypoint_2(1);
+    *(u8*)((u8*)arg0 + 0x65) &= ~1;
+}
+#endif
 
 void func_808002BC_chweldarboss(Actor* arg0)
 {
