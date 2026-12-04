@@ -152,7 +152,54 @@ s32 func_808001F0_ncpoducam(NcPodUCam *arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_8080021C_ncpoducam.s")
+void ml_vec3f_apply_scale(f32 *, f32);
+s32 func_808001F0_ncpoducam(NcPodUCam *, s32);
+void func_80103DFC(Actor *, f32 *);
+Actor *func_80106790(Unk80132ED0 *);
+void func_800F5BC4(s32, f32 *);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+
+s32 func_8080021C_ncpoducam(NcPodUCam *arg0)
+{
+    f32 sp54[3];
+    f32 sp44[4];
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    if (arg0->unk48 & 1) {
+        if (func_808001F0_ncpoducam((NcPodUCam *)arg0->unk1C, arg0->unk20)) {
+            func_80103DFC(func_80106790((Unk80132ED0 *)arg0->unk1C), sp54);
+            if ((arg0->unk48 & 0x400) && arg0->unk63) {
+                ml_getdiff_vec3f(sp44, sp54, arg0->unk3C);
+                ml_vec3f_apply_scale(sp44, 0.3f);
+                ml_vec3f_add(arg0->unk3C, sp44);
+            } else {
+                ml_vec3f_copy(arg0->unk3C, sp54);
+                arg0->unk63 = 1;
+            }
+        }
+        return 1;
+    }
+    if (arg0->unk48 & 0x40) {
+        func_800F5BC4(character_getActiveIndex(), sp38);
+        character_getCoords(character_getActiveIndex(), sp54);
+        ml_vec3f_add(sp54, sp38);
+        if ((arg0->unk48 & 0x400) && arg0->unk63) {
+            ml_getdiff_vec3f(sp2C, sp54, arg0->unk3C);
+            ml_vec3f_apply_scale(sp2C, 0.3f);
+            ml_vec3f_add(arg0->unk3C, sp2C);
+        } else {
+            arg0->unk63 = 1;
+            ml_vec3f_copy(arg0->unk3C, sp54);
+        }
+        return 1;
+    }
+    if (arg0->unk48 & 0x80) {
+        return 1;
+    }
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808003A8_ncpoducam.s")
 
