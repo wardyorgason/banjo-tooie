@@ -9,6 +9,8 @@
 #endif
 
 extern s16 D_80123580[];
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+extern void func_800EF9A8(f32 *, f32 *, f32);
 
 void func_800EC890(s32 arg0) 
 {
@@ -62,9 +64,69 @@ void func_800EC898(unkStruct800EC898* arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->unk10 = (f32)(50.0f / ((f32)temp_v0_2));
 }
 
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u8 unk4;
+    u8 unk5;
+    u8 unk6;
+    u8 unk7;
+    u8 unk8;
+    u8 unk9;
+    u8 unkA;
+    u8 unkB;
+    u8 unkC;
+    u8 unkD;
+    u8 unkE;
+    u8 unkF;
+} unkStruct800ED144_arg2;
+
 void func_800EC9E0(s32 arg0, s32 arg1, s32 arg2) {
 }
+typedef struct {
+    u8 pad00[0x50];
+    f32 unk50;
+    f32 unk54;
+    f32 unk58;
+    f32 unk5C;
+    f32 unk60;
+    f32 unk64;
+    f32 unk68;
+    f32 unk6C;
+    f32 unk70;
+    f32 unk74;
+} unkStruct800EC9F0;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EC9F0.s")
+#else
+// NONMATCHING: load order of the scale field vs the stack delta, commutative mul operand order, last sb not in delay slot
+void func_800EC9F0(s32 arg0, unkStruct800ED144_arg2 *arg1, unkStruct800ED144_arg2 *arg2, s32 arg3, unkStruct800EC9F0 *arg4) {
+    unkStruct800ED144_arg2 *end;
+    f32 d[4];
+    f32 r;
+
+    end = (unkStruct800ED144_arg2 *)((arg3 * 0x10) + (u8 *)arg1);
+    r = arg4->unk70 / arg4->unk74;
+    d[0] = (arg4->unk60 - arg4->unk50) * r;
+    d[1] = (arg4->unk64 - arg4->unk54) * r;
+    d[2] = (arg4->unk68 - arg4->unk58) * r;
+    d[3] = (arg4->unk6C - arg4->unk5C) * r;
+
+    if (arg1 < end) {
+        do {
+            arg2->unkC = (u8)((f32)arg1->unkC * (arg4->unk50 + d[0]));
+            arg2->unkD = (u8)((f32)arg1->unkD * (arg4->unk54 + d[1]));
+            arg2->unkE = (u8)((f32)arg1->unkE * (arg4->unk58 + d[2]));
+            arg2->unkF = (u8)((f32)arg1->unkF * (arg4->unk5C + d[3]));
+            arg1 = (unkStruct800ED144_arg2 *)((u8 *)arg1 + 0x10);
+            arg2++;
+        } while (arg1 < end);
+    }
+}
+#endif
 
 void func_800ECD60(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ECD60 *arg4) {
     unkStruct800ECD60_var1 *end;
@@ -191,9 +253,91 @@ void func_800ED0D4(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED144.s")
+typedef struct {
+    u8 pad00[0x78];
+    f32 unk78;
+    f32 unk7C;
+    f32 unk80;
+    f32 unk84;
+    f32 unk88;
+    f32 unk8C;
+    f32 unk90;
+    f32 unk94;
+    f32 unk98;
+    f32 unk9C;
+} unkStruct800ED144;
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED144.s")
+#else
+// NONMATCHING: scheduling only (lui/add.s/addiu order, and the last sb sits before bnez not in its delay slot)
+void func_800ED144(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ED144_arg2 *arg2, s32 arg3, unkStruct800ED144 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 d[4];
+    f32 r;
+
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+    r = arg4->unk98 / arg4->unk9C;
+    d[0] = (arg4->unk88 - arg4->unk78) * r;
+    d[1] = (arg4->unk8C - arg4->unk7C) * r;
+    d[2] = (arg4->unk90 - arg4->unk80) * r;
+    d[3] = (arg4->unk94 - arg4->unk84) * r;
+
+    if (arg1 < end) {
+        do {
+            arg2->unkC = (u8)(d[0] + arg4->unk78);
+            arg2->unkD = (u8)(d[1] + arg4->unk7C);
+            arg2->unkE = (u8)(d[2] + arg4->unk80);
+            arg2->unkF = (u8)(d[3] + arg4->unk84);
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2++;
+        } while (arg1 < end);
+    }
+}
+#endif
+
+typedef struct {
+    u8 pad00[0x78];
+    f32 unk78;
+    f32 unk7C;
+    f32 unk80;
+    f32 unk84;
+    f32 unk88;
+    f32 unk8C;
+    f32 unk90;
+    f32 unk94;
+    f32 unk98;
+    f32 unk9C;
+} unkStruct800ED424;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED424.s")
+#else
+// NONMATCHING: scheduling only (two loads vs addiu a1 order; final sb not in the bnez delay slot)
+void func_800ED424(s32 arg0, unkStruct800ED144_arg2 *arg1, unkStruct800ED144_arg2 *arg2, s32 arg3, unkStruct800ED424 *arg4) {
+    unkStruct800ED144_arg2 *end;
+    f32 d[4];
+    f32 r;
+
+    end = (unkStruct800ED144_arg2 *)((arg3 * 0x10) + (u8 *)arg1);
+    r = arg4->unk98 / arg4->unk9C;
+    d[0] = ((arg4->unk88 - arg4->unk78) * r + arg4->unk78) / 255.0f;
+    d[1] = ((arg4->unk8C - arg4->unk7C) * r + arg4->unk7C) / 255.0f;
+    d[2] = ((arg4->unk90 - arg4->unk80) * r + arg4->unk80) / 255.0f;
+    d[3] = ((arg4->unk94 - arg4->unk84) * r + arg4->unk84) / 255.0f;
+
+    if (arg1 < end) {
+        do {
+            arg2->unkC = (u8)(d[0] * (f32)arg1->unkC);
+            arg2->unkD = (u8)(d[1] * (f32)arg1->unkD);
+            arg2->unkE = (u8)(d[2] * (f32)arg1->unkE);
+            arg2->unkF = (u8)(d[3] * (f32)arg1->unkF);
+            arg1 = (unkStruct800ED144_arg2 *)((u8 *)arg1 + 0x10);
+            arg2++;
+        } while (arg1 < end);
+    }
+}
+#endif
 
 typedef struct {
     u8 pad00[0x84];
@@ -222,7 +366,52 @@ void func_800ED79C(s32 arg0, unkStruct800ECD60_var1 *arg1, u8 *arg2, s32 arg3, u
     }
 }
 
+typedef struct {
+    u8 pad00[4];
+    f32 unk4;
+    f32 unk8;
+    u8 pad0C[0x14 - 0xC];
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    u8 pad1E[0x44 - 0x1E];
+    f32 unk44;
+    f32 unk48;
+} unkStruct800ED7F8;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED7F8.s")
+#else
+// NONMATCHING: zero centre value reloaded from the stack instead of kept in $f22; frame 88 vs 96
+void func_800ED7F8(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ED7F8 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 v[3];
+    f32 c[3];
+    f32 r;
+    f32 level;
+
+    r = arg4->unk44 / arg4->unk48;
+    level = (arg4->unk8 - arg4->unk4) * r + arg4->unk4;
+    c[0] = (f32)(arg4->unk14 + arg4->unk1A) * 0.5f;
+    c[2] = 0.0f;
+    c[1] = (f32)(arg4->unk16 + arg4->unk1C) * 0.5f;
+
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+
+    if (arg1 < end) {
+        do {
+            ml_vec3f_assign_value(v, (f32)arg1->unk0 - c[0], (f32)arg1->unk2 - c[1], c[2]);
+            func_800EF9A8(v, v, level);
+            arg2->unk0 = (s16)(v[0] + c[0]);
+            arg2->unk2 = (s16)(v[1] + c[1]);
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
+        } while (arg1 < end);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED964.s")
