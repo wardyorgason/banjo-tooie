@@ -116,7 +116,45 @@ void func_8080064C_chlakemonster(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800724_chlakemonster.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x48 and stack slots only (b/d slots swapped)
+void func_800E02F8(void*, f32, s32, s32, s32, f32*);
+void _dbmorph_entrypoint_3(s32, unkStruct80103CB8*, s32, s32, f32*);
+
+void func_80800724_chlakemonster(Actor* arg0)
+{
+    s32 a;
+    s16 c;
+    u8* mem;
+    s32 b;
+    unkStruct80103CB8* d;
+
+    a = func_801039E4(arg0->unk0);
+    c = 0;
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10)
+    {
+    case 2:
+        c = 0x1F2;
+        break;
+    case 3:
+        c = 0x1F3;
+        break;
+    case 4:
+        c = 0x1F4;
+        break;
+    }
+    if (c != 0)
+    {
+        func_800E02F8(asset_load(c), func_80101F24(arg0), 0, 0x2A, 0x2D, (f32*)(mem + 0x2C));
+    }
+    b = func_800B2768(a);
+    d = func_80103CB8(arg0, a);
+    _dbmorph_entrypoint_3(b, d, func_800B2840(a), 1, (f32*)(mem + 0x2C));
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800838_chlakemonster.s")
