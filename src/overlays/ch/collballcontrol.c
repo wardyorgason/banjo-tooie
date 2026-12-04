@@ -82,6 +82,10 @@ typedef struct {
     /* 0x34 */ f32 unk34;
 } CollBallSpin;
 s32 func_8080237C_chcollballcontrol(Actor *arg0);
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808023FC_chcollballcontrol.s")
+#else
+// NONMATCHING: 720.0f/801.0f constants loaded once (reg reuse) instead of twice, scratch regs and load order only
 void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1);
 void func_80804AA8_chcollballcontrol(Actor *arg0);
 
@@ -97,6 +101,7 @@ void func_80800000_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
     new_var = arg2 | 0xE;
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, new_var, arg0->position, 0x33);
 }
+#endif
 
 f32 func_80800040_chcollballcontrol(Actor *arg0)
 {
@@ -824,7 +829,79 @@ s32 func_8080237C_chcollballcontrol(Actor *arg0)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808023FC_chcollballcontrol.s")
+void func_80802AF8_chcollballcontrol(Actor *arg0, s32 arg1);
+
+void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    f32 f0;
+
+    switch (arg1) {
+    case 0:
+        f0 = arg0->position[2];
+        if (-183.0f < f0 && f0 < 720.0f) {
+            if (arg0->unk70_10 != 4 && 720.0f < arg0->position[0]) {
+                func_80802AF8_chcollballcontrol(arg0, 0);
+            }
+            if (801.0f < arg0->position[0]) {
+                ((CollBallSpin *)arg0)->unk24 = 0.0f;
+                arg0->position[0] = 846.0f;
+            }
+        } else {
+            arg0->position[0] = 720.0f;
+            ((CollBallSpin *)arg0)->unk24 = 0.0f;
+            func_80801764_chcollballcontrol(arg0, 6);
+        }
+        break;
+    case 1:
+        f0 = arg0->position[0];
+        if (f0 < 183.0f && -183.0f < f0) {
+            if (arg0->unk70_10 != 4 && 720.0f < arg0->position[2]) {
+                func_80802AF8_chcollballcontrol(arg0, 1);
+            }
+            if (801.0f < arg0->position[2]) {
+                ((CollBallSpin *)arg0)->unk24 = 0.0f;
+                arg0->position[2] = 846.0f;
+            }
+        } else {
+            arg0->position[2] = 720.0f;
+            ((CollBallSpin *)arg0)->unk24 = 0.0f;
+            func_80801764_chcollballcontrol(arg0, 6);
+        }
+        break;
+    case 2:
+        f0 = arg0->position[2];
+        if (f0 < 183.0f && -720.0f < f0) {
+            if (arg0->unk70_10 != 4 && arg0->position[0] < -720.0f) {
+                func_80802AF8_chcollballcontrol(arg0, 2);
+            }
+            if (arg0->position[0] < -801.0f) {
+                ((CollBallSpin *)arg0)->unk24 = 0.0f;
+                arg0->position[0] = -846.0f;
+            }
+        } else {
+            arg0->position[0] = -720.0f;
+            ((CollBallSpin *)arg0)->unk24 = 0.0f;
+            func_80801764_chcollballcontrol(arg0, 6);
+        }
+        break;
+    case 3:
+        f0 = arg0->position[0];
+        if (-183.0f < f0 && f0 < 183.0f) {
+            if (arg0->unk70_10 != 4 && arg0->position[2] < -720.0f) {
+                func_80802AF8_chcollballcontrol(arg0, 3);
+            }
+            if (arg0->position[2] < -801.0f) {
+                ((CollBallSpin *)arg0)->unk24 = 0.0f;
+                arg0->position[2] = -846.0f;
+            }
+        } else {
+            arg0->position[2] = -720.0f;
+            ((CollBallSpin *)arg0)->unk24 = 0.0f;
+            func_80801764_chcollballcontrol(arg0, 6);
+        }
+        break;
+    }
+}
 
 extern s32 *func_800BE3F8(f32 *);
 void func_808028D0_chcollballcontrol(Actor *arg0, Actor *arg1);
