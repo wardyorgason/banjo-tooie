@@ -61,7 +61,71 @@ extern f32 D_80128384[];
 extern f32 D_80128390[];
 extern f32 D_8012839C[];
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC690.s")
+#else
+// NONMATCHING: FP temporaries spilled differently (3 spills vs 2), e->pos pointer not spilled, scheduling/registers, loop end address re-materialised
+void ml_vec3f_getNormalized(f32*, f32*);
+f32 ml_vec3f_dot_product(f32[3], f32[3]);
+void ml_getScaledVec3f(f32*, f32*, f32);
+void ml_vec3f_copy(f32[3], f32[3]);
+s32 map_getCurrent(void);
+
+void func_800BC690(void) {
+    s32 map = map_getCurrent();
+    DbgEntry* e = D_8011A760;
+    f32 v[3];
+    f32 nx;
+    f32 ny;
+    f32 nz;
+    f32 f;
+
+    do {
+        if (e->map == map) break;
+        e++;
+    } while (e != &D_8011A7C0);
+    if (e == &D_8011A7C0) return;
+
+    if (e->unk6 != 0) {
+        func_800B5680((s32)e->pos[1]);
+    }
+
+    D_801282E0.unkD = 1;
+    D_801282E0.unk10 = 1;
+    D_801282E0.unkE = 0;
+    D_801282E0.unkF = 0;
+    D_801282E0.unk12 = e->unk2;
+    D_801282E0.unk11 = e->unk4;
+    D_801282E0.unk0 = heap_alloc(0x5DC0);
+    D_801282E0.unk4 = heap_alloc(0x5DC0);
+
+    ml_vec3f_getNormalized(v, e->dir);
+    nx = -v[0];
+    ny = -v[1];
+    nz = -v[2];
+
+    D_801282E0.mtx[0][0] = 1.0f - (v[0] + v[0]) * v[0];
+    D_801282E0.mtx[1][0] = v[0] * (ny + ny);
+    D_801282E0.mtx[2][0] = v[0] * (nz + nz);
+    D_801282E0.mtx[0][1] = v[1] * (nx + nx);
+    D_801282E0.mtx[1][1] = 1.0f - (v[1] + v[1]) * v[1];
+    D_801282E0.mtx[2][1] = v[1] * (nz + nz);
+    D_801282E0.mtx[0][2] = v[2] * (nx + nx);
+    D_801282E0.mtx[1][2] = v[2] * (ny + ny);
+    D_801282E0.mtx[2][2] = 1.0f - (v[2] + v[2]) * v[2];
+    D_801282E0.mtx[2][3] = 0.0f;
+    D_801282E0.mtx[0][3] = D_801282E0.mtx[2][3];
+    D_801282E0.mtx[1][3] = D_801282E0.mtx[2][3];
+
+    f = ml_vec3f_dot_product(v, v);
+    f = f + f;
+    ml_getScaledVec3f(&D_80128324, v, f);
+    D_801282E0.unk50 = 1.0f;
+    guMtxF2L((void*)&D_801282F4, (void*)&D_80128338);
+    ml_vec3f_copy(D_80128384, v);
+    ml_vec3f_copy(D_80128378, e->pos);
+}
+#endif
 
 #define REG8A0 ((Bcc8A0*)&D_801282E0)
 
@@ -84,7 +148,91 @@ void func_800BC8F8(u32* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC948.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x60 (stack slots), display-list store scheduling around calls
+void func_800E4640(Gfx** gfx);
+void func_800BCC90(GraphicsBuffers* arg0);
+
+void func_800BC948(GraphicsBuffers* arg0) {
+    u8* base;
+    Gfx* gfx;
+    Gfx* sp5C;
+    Gfx* sp58;
+    void* asset;
+
+    if (D_801282E0.unkD == 0) {
+        return;
+    }
+    D_801282E0.unk10 = 0;
+    gfx = arg0->gfx;
+    arg0->gfx = gfx + 1;
+    gfx->words.w0 = 0xDF000000;
+    gfx->words.w1 = 0;
+
+    base = ((u8**)&D_801282E0)[D_801282E0.unkC];
+    osWritebackDCache(base, ((s32)((u8*)arg0->gfx - base) >> 3) << 3);
+    arg0->gfx = D_801282E0.unk8;
+    func_800E42E4(0);
+
+    sp5C = (Gfx*)((u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8);
+    func_800E4640(&sp5C);
+    func_800BCC90((GraphicsBuffers*)&sp5C);
+    gfx = sp5C;
+    sp5C = gfx + 1;
+    gfx->words.w0 = 0xDF000000;
+    gfx->words.w1 = 0;
+    sp58 = sp5C;
+    func_800E4640(&sp5C);
+    gfx = sp5C;
+    sp5C = gfx + 1;
+    gfx->words.w0 = 0xDF000000;
+    gfx->words.w1 = 0;
+
+    osWritebackDCache((u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8, ((s32)((u8*)sp5C - ((u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8)) >> 3) << 3);
+
+    if (D_801282E0.unkE == 0 || func_800CAA24(func_800E42A8(), D_80128390, D_8012839C) != 0) {
+        func_800E46E0((Gfx**)arg0, (u8*)&D_801282E0 + D_801282E0.unkC * 0x30 + 0xC8);
+        func_800BCC90(arg0);
+        gfx = arg0->gfx;
+        arg0->gfx = gfx + 1;
+        gfx->words.w0 = 0xD9FFF9FF;
+        gfx->words.w1 = 0;
+        func_800E7FF8((Gfx**)arg0, 0x200);
+        gfx = arg0->gfx;
+        arg0->gfx = gfx + 1;
+        gfx->words.w0 = 0xDE000000;
+        gfx->words.w1 = (u32)(((u8**)&D_801282E0)[D_801282E0.unkC]) + 0x80000000;
+        func_800E4640((Gfx**)arg0);
+        gfx = arg0->gfx;
+        arg0->gfx = gfx + 1;
+        gfx->words.w0 = 0xD9FFF9FF;
+        gfx->words.w1 = 0;
+        func_800E7FF8((Gfx**)arg0, 0x400);
+
+        if (D_801282E0.unk12 != 0) {
+            asset = asset_load(D_801282E0.unk12);
+            if (D_801282E0.unkF == 0) {
+                func_800B21CC((s16*)func_800B2840(asset), D_80128390, D_8012839C);
+                D_801282E0.unkF = D_801282E0.unkE = 1;
+            }
+            func_800DF440(0);
+            func_800DF830(1);
+            func_800DF410(D_801282E0.unk11);
+            func_800DE498(arg0, NULL, NULL, 1.0f, NULL, (s32)asset);
+        }
+        D_801282E0.unk10 = 1;
+    }
+
+    func_800E46E0((Gfx**)arg0, sp58);
+    gfx = arg0->gfx;
+    arg0->gfx = gfx + 1;
+    gfx->words.w0 = 0xDE000000;
+    gfx->words.w1 = (u32)(((u8**)&D_801282E0)[D_801282E0.unkC]) + 0x80000000;
+    D_801282E0.unkC = D_801282E0.unkC ^ 1;
+}
+#endif
 
 void func_800BCC28(u8* arg0, s32 arg1) {
     func_800F23D0(&D_801282F4, (s32)arg0, arg1);

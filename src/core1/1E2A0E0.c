@@ -91,7 +91,109 @@ void func_800125B0(void) {
     func_80012EA0();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_8001268C.s")
+#else
+// NONMATCHING: D_8006A1A8 base kept in s3 in the original (lui/at re-materialised here); loop counter/branch-likely and address lui reuse
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    void* unk10;
+    void* unk14;
+    s32 unk18;
+    u8 unk1C;
+    u8 pad1D[3];
+    void* unk20;
+} Struct8006A1A8;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 unk10;
+} Struct80069A40;
+
+typedef struct struct_8001268C_node {
+    void* unk0;
+    u8 pad4[4];
+    s16 unk8;
+    u8 padA[2];
+    struct struct_8001268C_node* unkC;
+} Struct8001268C_node;
+
+extern Struct8006A1A8 D_8006A1A8;
+extern u8 D_80069A54[];
+extern u8 D_8006A1D2;
+extern u8 D_8006A1D8[];
+extern u8 D_80073E18[];
+extern s32 D_8003CA44;
+extern OSMesg D_800694A0[];
+extern u8 D_80045C08[];
+extern u8 D_80045BD0[];
+extern u8 D_80045BA8[];
+extern u8 D_8006A158[];
+void func_80020D80(void*, void*);
+s32 func_80020EE4(s32, s32, s32, s32, s32);
+void func_800128C0(s32);
+void (*func_80012D4C(Struct80069A30**))(void);
+
+void func_8001268C(void) {
+    Struct8006A1A8* s;
+    Struct80069A40* a;
+    s32 i;
+    u8* p;
+    u8* pn;
+    u8* d;
+    void** q;
+    Struct8001268C_node* x;
+
+    osCreateMesgQueue((OSMesgQueue*)&D_80069488, D_800694A0, 0x32);
+    osCreateMesgQueue((OSMesgQueue*)D_80045BF0, (OSMesg*)D_80045C08, 8);
+    osCreateMesgQueue((OSMesgQueue*)&D_80045BB8, (OSMesg*)D_80045BD0, 8);
+    s = &D_8006A1A8;
+    D_8006A1D2 = 0;
+    s->unk0 = 0x18;
+    s->unk4 = 0x18;
+    s->unk8 = 0x80;
+    s->unkC = 1;
+    s->unk10 = (void*)func_80012D4C;
+    s->unk1C = 6;
+    s->unk20 = &D_8003CA44;
+    s->unk14 = D_80046A78;
+    s->unk18 = osAiSetFrequency(0x5622);
+    func_80020D80(D_8006A158, s);
+    ((s32*)D_80069A40)[1] = 0;
+    ((s32*)D_80069A40)[0] = 0;
+    a = (Struct80069A40*)D_80069A40;
+    d = D_80069A54;
+    for (i = 0; i < 0x59; i++) {
+        func_80020E40(d, a);
+        a->unk10 = func_80020EE4(0, 0, (s32)s->unk14, 1, 0x200);
+        a++;
+        d += 0x14;
+    }
+    a->unk10 = func_80020EE4(0, 0, (s32)s->unk14, 1, 0x200);
+    p = D_8006A1D8;
+    q = D_800459E0;
+    do {
+        *q = p;
+        p += 0x4E20;
+        q++;
+    } while (p < D_80073E18);
+    pn = D_80073E18;
+    q = D_800459E0;
+    do {
+        x = (Struct8001268C_node*)func_80020EE4(0, 0, (s32)s->unk14, 1, 0x10);
+        q[2] = x;
+        x->unk8 = 0;
+        ((Struct8001268C_node*)q[2])->unkC = (Struct8001268C_node*)q[2];
+        q++;
+        ((Struct8001268C_node*)q[1])->unk0 = pn;
+        pn += 0xE60;
+    } while (pn != (u8*)&D_80076938);
+    func_8001DCB0(&D_800459F8, (__OSThreadOddFpStorage*)D_80045BA8, 4, (void (*)(void*))func_800128C0, NULL, D_80046A78, 0x32);
+}
+#endif
 
 // audio_thread_entry
 #ifndef NONMATCHING
