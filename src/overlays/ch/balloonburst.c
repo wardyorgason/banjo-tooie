@@ -248,7 +248,34 @@ void func_808003C4_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_8080066C_chballoonburst.s")
+#else
+// NONMATCHING: result kept in v0 instead of v1, delay-slot/scheduling differences
+s32 func_8080066C_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    switch (arg1) {
+    case 0x10BE:
+        ret = 0x32;
+        if (arg2 == 0) {
+            return (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+        }
+        return ret;
+    case 0x10C0:
+    case 0x10F9:
+        return func_800D211C(0x80);
+    case 0x1118:
+        if (arg2 == 0) {
+            return (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+        }
+        ret = func_800D211C(0x80);
+        return ret;
+    }
+    return 0;
+}
+#endif
 
 void func_80800704_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
 {
