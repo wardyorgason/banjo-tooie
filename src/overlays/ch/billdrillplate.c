@@ -156,7 +156,102 @@ void func_80800358_chbilldrillplate(Actor* arg0)
     }
 }
 
+extern s32 D_808011C4_chbilldrillplate[];
+extern s32 D_808011D4_chbilldrillplate[];
+extern s32 D_808011E0_chbilldrillplate[];
+extern s32 D_808011F0_chbilldrillplate[];
+void _subaddieDll_entrypoint_7(Actor*, s32);
+s32 _subaddielink_entrypoint_2(s32*);
+Actor* _subaddielink_entrypoint_4(s32*);
+s32 func_800E15CC(s32, f32, f32);
+void func_80018820(s32, f32, f32);
+void func_80103014(Actor*);
+void func_80800B9C_chbilldrillplate(Actor*);
+s32 func_80800C98_chbilldrillplate(Actor*, f32*, f32);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+f32 rand_fBounded(f32, f32);
+void ml_translateAngleDist(f32*, f32, f32);
+void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800408_chbilldrillplate.s")
+#else
+// NONMATCHING: stack slots of handle/sp48 (+8), fadd operand order, rodata offset; same operations
+void func_80800408_chbilldrillplate(Actor* arg0)
+{
+    f32* mem;
+    f32 sp58;
+    f32 sp48[3];
+    s32 handle;
+    s32 i;
+    f32 t;
+    Actor* link;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        if (!arg0->unk64_20) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808011C4_chbilldrillplate);
+            arg0->unk64_20 = 1;
+        }
+        _subaddieDll_entrypoint_7(arg0, 8);
+        if (_subaddielink_entrypoint_2((s32*)mem)) {
+            _subaddieDll_entrypoint_7(_subaddielink_entrypoint_4((s32*)mem), 8);
+        }
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80800B9C_chbilldrillplate(arg0);
+            func_80101FDC(arg0, 4);
+        }
+        break;
+    case 3:
+        if (!arg0->unk64_20) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808011C4_chbilldrillplate);
+            arg0->unk64_20 = 1;
+        }
+        if (timer_reachedZero((f32*)((u8*)arg0 + 0x30))) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808011D4_chbilldrillplate);
+        }
+        _subaddieDll_entrypoint_7(arg0, 8);
+        if (_subaddielink_entrypoint_2((s32*)mem)) {
+            _subaddieDll_entrypoint_7(_subaddielink_entrypoint_4((s32*)mem), 8);
+        }
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80101FDC(arg0, 1);
+            func_80103110(arg0, 0);
+        }
+        break;
+    case 4:
+        t = time_getDelta();
+        arg0->position[1] = arg0->position[1] - *(f32*)((u8*)arg0 + 0x34) * t;
+        *(f32*)((u8*)arg0 + 0x34) += 2500.0f * t;
+        func_80800C98_chbilldrillplate(arg0, &sp58, *(f32*)((u8*)arg0 + 0x34) * t);
+        if (arg0->position[1] < sp58) {
+            arg0->position[1] = sp58;
+            *(f32*)((u8*)arg0 + 0x34) = 600.0f;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808011E0_chbilldrillplate);
+            handle = func_800B53A4(8);
+            for (i = 0; i < 8; i++) {
+                ml_vec3f_copy(sp48, arg0->position);
+                ml_translateAngleDist(sp48, i * 45.0f, rand_fBounded(100.0f, 120.0f));
+                func_800BABB8(handle, sp48, arg0->position, 1.5f, D_808011F0_chbilldrillplate);
+            }
+            func_800E15CC(0, 30.0f, 0.9f);
+            func_80018820(0, 2.0f, 0.3f);
+            func_80101FDC(arg0, 5);
+            func_80103110(arg0, 0);
+        }
+        if (_subaddielink_entrypoint_2((s32*)mem)) {
+            link = _subaddielink_entrypoint_4((s32*)mem);
+            link->position[1] = arg0->position[1] + mem[2];
+            func_80103014(link);
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800738_chbilldrillplate.s")
 
