@@ -242,7 +242,71 @@ void func_80800774_chblackeye(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800838_chblackeye.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800BC4_chblackeye.s")
+#else
+// NONMATCHING: return-1 tail: li v0,1 hoisted into the branch delay path and the shared trailing li v0,1 is dropped
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} BlackeyeArg2;
+
+s32 func_80800BC4_chblackeye(Actor* arg0, s32 arg1, BlackeyeArg2 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    switch (arg1)
+    {
+        case 0x29:
+            _suexpression_entrypoint_7(arg0, 1, 0x6E);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 0x2A:
+            _suexpression_entrypoint_8(arg0, 1);
+            return 1;
+        case 0x2E:
+            arg0->unk74_30 = 0;
+            if (arg2.unk0 == 0x1012)
+            {
+                inventory_addValue(0x4E, 2);
+                collectable_collectItem(0x19, 7);
+                collectable_collectItem(0x1A, 7);
+                func_800FC660(0xE);
+                arg0->unk64_19 = 1;
+                func_80800314_chblackeye(arg0, 2);
+            }
+            arg0->unk58 = 25.0f;
+            break;
+        case 0x52:
+            switch (arg0->unk70_10)
+            {
+                case 1:
+                case 2:
+                    ml_vec3f_copy(sp34, arg0->position);
+                    ml_translateAngleDist(sp34, arg0->rotation[1], -150.0f);
+                    _gcdialogcamera_entrypoint_3((f32*)D_8080102C_chblackeye, arg0->scale);
+                    _gcdialogcamera_entrypoint_4(sp34);
+                    break;
+                case 3:
+                    ml_vec3f_copy(sp28, arg0->position);
+                    ml_translateAngleDist(sp28, arg0->rotation[1], -450.0f);
+                    _gcdialogcamera_entrypoint_3((f32*)D_8080103C_chblackeye, arg0->scale);
+                    _gcdialogcamera_entrypoint_4(sp28);
+                    break;
+            }
+            return 1;
+        case 0x1F:
+            func_801015D0(arg0);
+            func_800DF744(3, arg0->unk64_20);
+            func_800DF744(4, 1);
+            return 1;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_8080104C_chblackeye;
 ActorData* chblackeye_entrypoint_0()
