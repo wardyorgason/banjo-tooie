@@ -259,7 +259,48 @@ void func_808006F4_chfantasylakebits(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/lakebits/func_8080073C_chfantasylakebits.s")
+#else
+// NONMATCHING: original keeps pos/tmp/sp18 in stack slots (frame 0x40, one saved reg); ours uses s0/s1 (frame 0x38)
+s32 func_8080073C_chfantasylakebits(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 *pos;
+    s32 tmp;
+    Actor *sp18;
+
+    switch (arg1) {
+    case 0x40:
+        if (func_8008FCC8(arg0->unk0) == 0x14) {
+            pos = arg0->position;
+            tmp = _fxairbub_entrypoint_1(pos, 200.0f, pos[1] + 500.0f, 3.0f);
+            func_800BA930((void *)tmp, -0x3C, -0xFA, -0x3C, 0x3C, 0, 0x3C);
+            func_800BA22C(tmp, 0xA);
+            func_800BBCB8(pos, pos, arg0->scale, 3, D_80800A78_chfantasylakebits);
+            func_800BBCB8(pos, pos, arg0->scale, 8, D_80800AB4_chfantasylakebits);
+            func_800C4AF0(pos, D_80800ADC_chfantasylakebits);
+            event_sendToActorsOfType(0x415, 0x36, 0);
+            _chskeletonexplode_entrypoint_7(arg0, pos);
+            flag_setValueTrue(0x9FC);
+            return 1;
+        }
+        return 0;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF744(1, 1);
+        func_800DF744(2, 1);
+        return 1;
+    case 0xF:
+        sp18 = func_80106790(func_80101080());
+        _chskeletonexplode_entrypoint_3(sp18, 1, 2);
+        _chskeletonexplode_entrypoint_3(sp18, 2, 1);
+        _chskeletonexplode_entrypoint_4(sp18, 1);
+        func_800FFA88(arg0->unk0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80800AF0_chfantasylakebits;
 ActorData* chfantasylakebits_entrypoint_2()
