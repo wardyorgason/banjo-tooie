@@ -63,6 +63,8 @@ s32 func_80801CB4_chinflatableboss(Actor *);
 void func_808012EC_chinflatableboss(Actor *, f32 *, s32);
 void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
 extern s32 D_80802F08_chinflatableboss[];
+void func_8010A85C(Actor *, s32);
+extern s32 func_8010D5DC(s32, s32);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -503,7 +505,57 @@ s32 func_80802590_chinflatableboss(Actor *arg0, f32 *arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080267C_chinflatableboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080272C_chinflatableboss.s")
+#else
+// NONMATCHING: mem pointer spilled to stack instead of kept in s0 (frame/register allocation only)
+s32 func_8080272C_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem[0x498]) {
+    case 3:
+        if (mem[0x49A] != 0 && mem[0x499] != 0) {
+            if (mem[0x49B] == 0) {
+                flag_setValueTrue(2);
+                func_80800F84_chinflatableboss(arg0, 2);
+                func_8008B1C8(func_80104248(arg0), 0.8f);
+                func_8010A85C(arg0, 1);
+                func_80802A00_chinflatableboss(arg0, 1, 0x20);
+                mem[0x49B] = 1;
+                func_800FDC28(1);
+            }
+            if ((*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 4) {
+                mem[0x499] = 0;
+                mem[0x49A] = 0;
+                func_800F82D4(character_getActiveIndex(), 0);
+                func_800F497C(character_getActiveIndex());
+                func_800F49D4(character_getActiveIndex(), func_8010D5DC, (s32)arg0->unk0);
+                func_800F4A58(character_getActiveIndex(), (s32)(mem + 0x60), 400.0f);
+                mem[0x498] = 4;
+            }
+        }
+        break;
+    case 5:
+        if ((*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 4) {
+            mem[0x49A] = 0;
+            mem[0x499] = 1;
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_800F497C(character_getActiveIndex());
+            func_800F49D4(character_getActiveIndex(), func_8010D5DC, (s32)arg0->unk0);
+            func_800F4A58(character_getActiveIndex(), (s32)(mem + 0x60), 400.0f);
+            mem[0x498] = 4;
+        }
+        break;
+    case 1:
+    case 6:
+    default:
+        break;
+    }
+    return 0;
+}
+#endif
 
 void func_80802910_chinflatableboss(Actor *arg0)
 {
