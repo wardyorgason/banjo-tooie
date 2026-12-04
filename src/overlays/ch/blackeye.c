@@ -240,7 +240,84 @@ void func_80800774_chblackeye(Actor* arg0)
     arg0->unk64_20 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800838_chblackeye.s")
+extern s32 D_80800E00_chblackeye[];
+extern s32 D_80800E50_chblackeye[];
+extern s32 D_80800E60_chblackeye[];
+extern f32 D_80800FB8_chblackeye[];
+extern f32 D_80800FF8_chblackeye[];
+extern f32 D_80801004_chblackeye[];
+extern f32 D_8080101C_chblackeye[];
+extern f32 D_80801024_chblackeye[];
+void func_8008FA94(s32, s32);
+void func_80800128_chblackeye(Actor*, s32);
+void func_80800478_chblackeye(Actor*);
+void func_8080061C_chblackeye(Actor*);
+
+void func_80800838_chblackeye(Actor* arg0)
+{
+    f32 sp44;
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    if (!arg0->unk70_3) {
+        return;
+    }
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    func_8080003C_chblackeye(arg0);
+    switch (arg0->unk70_10) {
+        case 1:
+            if (arg0->unk7C_12 && func_80101E4C(arg0, D_80800FB8_chblackeye)) {
+                func_8080061C_chblackeye(arg0);
+            }
+            if (func_80101E4C(arg0, D_80800FF8_chblackeye)) {
+                func_80800000_chblackeye(arg0, D_80800E00_chblackeye);
+            } else if (func_80101E4C(arg0, D_80801004_chblackeye)) {
+                func_80800000_chblackeye(arg0, D_80800E50_chblackeye);
+            }
+            func_8008FB10((f32*)&arg0->actorData[0], arg0->scale * 600.0f, 0.0f, arg0->scale * 250.0f);
+            break;
+        case 2:
+            sp44 = func_80101F24(arg0);
+            if (func_80101E4C(arg0, D_8080101C_chblackeye)) {
+                func_80800000_chblackeye(arg0, D_80800E00_chblackeye);
+            } else if (func_80101E4C(arg0, D_80801024_chblackeye)) {
+                func_80800000_chblackeye(arg0, D_80800E50_chblackeye);
+            } else if (func_80101E14(arg0, 0.04f)) {
+                func_80800000_chblackeye(arg0, D_80800E60_chblackeye);
+            } else if (func_80101DDC(arg0)) {
+                func_80800314_chblackeye(arg0, 3);
+            } else if (func_80101E14(arg0, 0.815f)) {
+                func_80800774_chblackeye(arg0);
+            }
+            if (arg0->unk7C_12 && sp44 > 0.73f && sp44 < 0.83f) {
+                func_80800478_chblackeye(arg0);
+            }
+            func_8008FA94((s32)&arg0->actorData[4], (s32)&arg0->actorData[0]);
+            break;
+        case 3:
+            func_8008FA94((s32)&arg0->actorData[4], (s32)&arg0->actorData[0]);
+            break;
+    }
+    if (arg0->unk7C_12) {
+        func_800DBEFC((UNKfunc_800DBEB0_ARG0*)arg0->unk0->unk4, 4, sp38);
+        func_8008FB10(sp38, 10.0f, -50.0f, 50.0f);
+    }
+    if (!arg0->unk74_30) {
+        if (func_8010CAC0(arg0->position, 500) && func_8008FA60(1, 0)) {
+            sp2C[0] = arg0->position[0];
+            sp2C[1] = arg0->position[1] + 100.0f;
+            sp2C[2] = arg0->position[2];
+            if (_subaddiedialog_entrypoint_4(sp2C, 500, 0)) {
+                func_80800128_chblackeye(arg0, 1);
+            } else if (arg0->unk58 <= 0.0f) {
+                func_80800128_chblackeye(arg0, 0);
+            }
+        }
+    }
+    if (0.0f < arg0->unk58 && !arg0->unk74_30) {
+        arg0->unk58 -= time_getDelta();
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800BC4_chblackeye.s")
