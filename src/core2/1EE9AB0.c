@@ -490,7 +490,23 @@ void func_801110C4(CamState *self, f32 *arg1) {
     ml_getdiff_vec3f(self->unk8C, arg1, self->unk74);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801110EC.s")
+#else
+// NONMATCHING: unused arg1 is dead-stored to its home slot sp+28; result kept in $v1 then moved to $v0 instead of set in $v0 directly
+s32 func_801110EC(CamState *arg0, s32 arg1, s32 arg2) {
+    s32 ret;
+
+    if (arg0->unk6C == 0x14) {
+        _ncbatarget_entrypoint_5(arg0);
+        _ncbatarget_entrypoint_4(arg0, arg2);
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8011113C(void) {
     return 0;
