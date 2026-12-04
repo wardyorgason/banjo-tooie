@@ -80,7 +80,65 @@ void func_800C4B90(s32 arg0, f32 arg1, f32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4C34.s")
+#else
+// NONMATCHING: stack slot offsets, register allocation and mul.s operand order
+s32 func_800C4C34(s32 arg0, f32 *arg1, f32 *arg2, s32 *arg3)
+{
+    f32 *p;
+    s32 sp48;
+    s32 sp44;
+    s32 sp40;
+    s32 sp3C;
+    f32 sp58[3];
+    f32 sp64[3];
+    f32 sp54;
+    f32 sp50;
+    s32 ok;
+
+    p = func_800A8984(arg0);
+    func_800CA7E4((s32)p, sp58);
+    ml_getdiff_vec3f(sp64, arg1, sp58);
+    func_800F23D0(func_800CA7AC((s32)p), sp64, sp64);
+    ok = 0;
+    if (sp64[2] < D_80125894)
+    {
+        ok = 1;
+    }
+    *arg3 = ok;
+    if (ok == 0)
+    {
+        arg2[0] = 0.0f;
+        arg2[1] = 0.0f;
+        return 0;
+    }
+    func_800A8A04(arg0, &sp48, &sp44, &sp40, &sp3C);
+    sp54 = func_800CA79C(p) * (f32)sp3C * 0.5f;
+    sp50 = 1.0f / sp64[2];
+    arg2[0] = (f32)sp40 * 0.5f - sp64[0] * sp54 * sp50 * ((f32)sp40 / (f32)sp3C / func_800CA6FC(p));
+    arg2[1] = sp64[1] * sp54 * sp50 + (f32)sp3C * 0.5f;
+    if (arg2[0] < 0.0f)
+    {
+        return 0;
+    }
+    if ((f32)sp40 < arg2[0])
+    {
+        return 0;
+    }
+    if (arg2[1] < 0.0f)
+    {
+        return 0;
+    }
+    if ((f32)sp3C < arg2[1])
+    {
+        return 0;
+    }
+    arg2[0] += (f32)sp48;
+    arg2[1] += (f32)sp44;
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9E480/func_800C4E58.s")
