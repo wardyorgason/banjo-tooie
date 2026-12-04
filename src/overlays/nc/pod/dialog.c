@@ -359,7 +359,44 @@ void func_8080230C_ncpoddialog(NcPodDialog *arg0, f32 *arg1, f32 *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808023B4_ncpoddialog.s")
 
+typedef struct {
+    /* 0x0 */ f32 unk0[2][4];
+    /* 0x20 */ f32 unk20[2];
+    /* 0x28 */ u8 pad28[0x216 - 0x28];
+    /* 0x216 */ u8 unk216;
+} NcPodDialogUnk3;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_4.s")
+#else
+// NONMATCHING: ret and the loop counter swap $v0/$v1 (extra `move v0,v1` epilogue)
+s32 ncpoddialog_entrypoint_4(NcPodDialogUnk3 *arg0, s32 arg1, f32 *arg2)
+{
+    s32 ret;
+    s32 i;
+
+    ret = 0;
+    for (i = 0; i < 4; i += 2) {
+        if (arg2[i] + 10.0f < arg0->unk0[arg1][i] || arg0->unk0[arg1][i] < arg2[i] - 10.0f) {
+            arg0->unk0[arg1][i] = arg2[i];
+            ret = 1;
+        }
+        if (arg2[i + 1] + 10.0f < arg0->unk0[arg1][i + 1] || arg0->unk0[arg1][i + 1] < arg2[i + 1] - 10.0f) {
+            arg0->unk0[arg1][i + 1] = arg2[i + 1];
+            ret = 1;
+        }
+    }
+    if (ret) {
+        if (arg0->unk0[arg1][2] < arg0->unk0[arg1][1]) {
+            arg0->unk20[arg1] = arg0->unk0[arg1][1];
+        } else {
+            arg0->unk20[arg1] = arg0->unk0[arg1][2];
+        }
+        arg0->unk216 = 1;
+    }
+    return ret;
+}
+#endif
 
 void ncpoddialog_entrypoint_5(NcPodDialog *arg0, s32 arg1, f32 *arg2)
 {
