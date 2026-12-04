@@ -65,7 +65,33 @@ Actor* cheggproximity_entrypoint_1(s32 arg0, s32 arg1, f32* arg2, s32 arg3)
     return a;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_808000A8_cheggproximity.s")
+#else
+// NONMATCHING: temp register numbers only (lbu/ori/sb use t7/t8, original t8/t9)
+s32 func_808000A8_cheggproximity(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x4F:
+        actor_mark_delete(arg0);
+        return 1;
+    case 0x45:
+    case 0x78:
+        *(s32*)((u8*)actor_getAdditionalMem(arg0, 1) + 0xA4) = 1;
+        break;
+    case 0x40:
+        func_80800718_cheggproximity(arg0, 6);
+        mem[0x39] |= 0x80;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800164_cheggproximity(Actor* arg0)
 {

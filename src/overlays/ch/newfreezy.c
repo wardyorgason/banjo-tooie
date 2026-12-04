@@ -83,7 +83,59 @@ void func_808000AC_chnewfreezy(s32 arg0)
     _sufreezy_entrypoint_2();
     actor_disableCollision(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808000D4_chnewfreezy.s")
+#else
+// NONMATCHING: frame 136 vs 160, -20/-65 built as constants instead of neg.s of the hoisted 20/65, skip-path scheduling (beql vs bne+b), p++ after the last store, .rodata vs R_ label
+typedef struct {
+    u8 pad0[0x18];
+    f32 position[3];
+    u8 pad24[0xC];
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    u8 pad3C[0x10];
+    f32 unk4C;
+    u8 pad50[0xC];
+    s8 unk5C;
+    u8 pad5D[3];
+} NfEntryD;
+
+void func_808000D4_chnewfreezy(Actor* arg0)
+{
+    NfEntryD* p;
+    f32 sp8C[3];
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_20)
+    {
+        return;
+    }
+    arg0->unk64_20 = 1;
+    arg0->unk54 = 0.0f;
+    func_8010D254(sp8C);
+    for (i = 0; i < (arg0->unk6C_0 & 0x1FF); i++, p++)
+    {
+        if (p->unk5C != 3)
+        {
+            a = func_800F1DF4((f32*)p, sp8C);
+            b = rand_fBounded(-20.0f, 20.0f);
+            c = rand_fBounded(-65.0f, 65.0f);
+            func_800EEC30(p->position, b + 130.0f, c + a, rand_fBounded(800.0f, 1000.0f));
+            p->unk30 = rand_fBounded(-25.0f, 25.0f);
+            p->unk34 = rand_fBounded(-25.0f, 25.0f);
+            p->unk38 = rand_fBounded(-25.0f, 25.0f);
+            p->unk5C = 4;
+            p->unk4C = p->unk4C * 0.6f;
+        }
+    }
+    _sufreezy_entrypoint_4(arg0->unk0, 8);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808002C0_chnewfreezy.s")
