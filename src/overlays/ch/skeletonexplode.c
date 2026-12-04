@@ -10,6 +10,7 @@ void* _dbskeleton_entrypoint_4(s32, s32);
 s32 func_800AE020();
 Actor* func_801084B0(s32, Actor**);
 f32 rand_fBounded(f32, f32);
+void func_8080007C_chskeletonexplode(Actor*, f32*);
 void func_808005CC_chskeletonexplode(Actor*, Actor*, f32*);
 void func_80800894_chskeletonexplode(Actor*, Actor*, f32*);
 
@@ -33,7 +34,88 @@ void func_80800034_chskeletonexplode(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_8080007C_chskeletonexplode.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808001BC_chskeletonexplode.s")
+#else
+// NONMATCHING: register allocation, stack layout and 2.0f multiply (add.s) differ
+typedef struct {
+    f32 pos[3];
+    f32 unkC[3];
+    f32 unk18[3];
+    f32 vel[3];
+    f32 unk30[3];
+    u8 state;
+    u8 pad3D[3];
+} SkelPart;
+
+void func_800EFDE8(f32*, f32*, f32*);
+
+void func_808001BC_chskeletonexplode(Actor* arg0)
+{
+    SkelPart* part;
+    f32 delta;
+    f32 mag;
+    f32 lim;
+    f32 dist;
+    f32 spB8[3];
+    f32 spAC[3];
+    f32 spA0[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    u32 i;
+    s32 fade;
+    f32* vel;
+
+    part = actor_getAdditionalMem(arg0, 0);
+    fade = 1;
+    delta = time_getDelta();
+    if (arg0->unk58 < 5.0f) {
+        arg0->unk58 += delta;
+    } else {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    for (i = 0; i < arg0->unk6C_0; i++, part++) {
+        if (part->state == 1) {
+            vel = part->vel;
+            ml_getScaledVec3f(spAC, vel, delta);
+            fade = 0;
+            ml_vec3f_sum(spB8, part->unkC, part->pos);
+            ml_vec3f_add(spB8, arg0->position);
+            ml_vec3f_copy(sp90, spB8);
+            ml_vec3f_copy(sp84, sp90);
+            ml_vec3f_add(sp84, spAC);
+            ml_vec3f_add(sp84, spAC);
+            if (arg0->position[1] - sp84[1] > 2000.0f) {
+                part->state = 2;
+            } else if (func_800BEF00(sp90, sp84, spA0, 0x20020)) {
+                mag = ml_vec3f_magnitude(vel);
+                lim = ml_vec3f_magnitude(spAC) * 2.0f;
+                dist = ml_vec3f_distance(sp90, sp84);
+                if (dist < lim) {
+                    ml_vec3f_apply_scale(spAC, dist / lim * 0.9f);
+                }
+                func_800EFDE8(vel, vel, spA0);
+                ml_vec3f_set_length(vel, mag * 0.35f);
+                ml_vec3f_apply_scale(part->unk30, 0.35f);
+                if (mag < 250.0f) {
+                    part->state = 2;
+                }
+                func_8080007C_chskeletonexplode(arg0, sp84);
+            } else {
+                vel[0] *= 0.95f;
+                vel[2] *= 0.95f;
+                vel[1] += *(f32*)&arg0->actorData[7] * time_getDelta();
+                ml_vec3f_add(part->unk18, part->unk30);
+                ml_vec3f_apply_scale(part->unk30, 0.99f);
+            }
+            ml_vec3f_add(part->pos, spAC);
+        }
+    }
+    if (fade) {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808004DC_chskeletonexplode.s")
