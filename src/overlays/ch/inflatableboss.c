@@ -101,7 +101,35 @@ void func_80800408_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80800A98_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80800F84_chinflatableboss.s")
+s32 func_80801C7C_chinflatableboss(Actor *arg0);
+extern s16 D_80802D8C_chinflatableboss[];
+
+void func_80800F84_chinflatableboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 0xB:
+        func_8008B1C8(func_80104248(arg0), 0.8f);
+        mem[0x495] = D_80802D8C_chinflatableboss[func_80801C7C_chinflatableboss(arg0)];
+        break;
+    case 0xD:
+        func_8008B1C8(func_80104248(arg0), 0.8f);
+        *(f32 *)(mem + 0x44) = arg0->scale;
+        break;
+    case 0xE:
+        func_80802A00_chinflatableboss(arg0, 0x2B, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1084, 0x10C, arg0->position, 0x3A);
+        actor_disableCollision(arg0);
+        func_8008B1C8(func_80104248(arg0), 0.8f);
+        break;
+    case 0x10:
+        *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFFE;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808010BC_chinflatableboss.s")
 
