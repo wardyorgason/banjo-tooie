@@ -373,7 +373,54 @@ void func_80800440_chgameselect(Actor* arg0) {
     }
 }
 
+typedef struct {
+    void (*unk0)(Actor*, s32);
+    u8 pad4[0x30];
+} GameSelectEnterEntry;
+extern GameSelectEnterEntry D_80807DD4_chgameselect[];
+void func_80801714_chgameselect(Unk80132ED0*, s32);
+void func_80802780_chgameselect(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80800478_chgameselect.s")
+#else
+// NONMATCHING: registers; -1 constant loaded twice vs once
+void func_80800478_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 ret;
+    s32 (*fn)(Actor*);
+
+    ret = -1;
+    if (arg1 != arg0->unk70_10) {
+        if (D_80807DD4_chgameselect[arg0->unk70_10].unk0 != NULL) {
+            D_80807DD4_chgameselect[arg0->unk70_10].unk0(arg0, arg1);
+        }
+        func_80101FDC(arg0, arg1);
+        arg0->actorData[0] = 0;
+        arg0->actorData[1] = -1;
+        arg0->actorData[2] = -1;
+        fn = *(s32 (**)(Actor*))&D_80807DD0_chgameselect[arg0->unk70_10];
+        if (fn != NULL) {
+            ret = fn(arg0);
+        }
+        switch (arg0->unk70_10) {
+        case 8:
+            func_80802780_chgameselect(arg0->actorData[3], 0);
+            func_8080218C_chgameselect(arg0->unk79_4, 1);
+            func_80801658_chgameselect(arg0->actorData[4], 1);
+            func_80801714_chgameselect((Unk80132ED0*)arg0->actorData[4], 0);
+            break;
+        case 1:
+            ret = func_80803DCC_chgameselect(arg0->unk79_4);
+            func_80803D00_chgameselect(0, 1);
+            break;
+        }
+        if (ret != -1) {
+            func_808026C8_chgameselect(arg0->actorData[5], ret);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808005D4_chgameselect.s")
