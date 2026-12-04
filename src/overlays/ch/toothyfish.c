@@ -460,7 +460,127 @@ void func_80800F6C_chtoothyfish(f32* arg0, f32 arg1, f32 arg2)
     func_800BA22C(h, idx);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080106C_chtoothyfish.s")
+#else
+// NONMATCHING: frame 16 bytes larger, register numbers / add operand order, float constants via .rodata vs R_ labels, jump table label
+extern void ml_getScaledVec3f(f32*, f32*, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern s32 rand_percentChance(f32);
+extern s32 _subaddie3d_entrypoint_0(f32*, s32, f32, f32*);
+extern s32 func_80102D4C(Actor*, f32);
+extern void func_80102B6C(Actor*, f32);
+extern s32 func_80102CF4(Actor*, f32);
+extern void func_80102B2C(Actor*, f32);
+extern f32 time_getDelta(void);
+
+#define TF(n) (*(f32*)&arg0->actorData[n])
+
+void func_8080106C_chtoothyfish(Actor* arg0)
+{
+    f32 sp34[3];
+    f32 dt;
+    f32* pos;
+
+    dt = time_getDelta();
+    ml_getScaledVec3f(sp34, (f32*)&arg0->actorData[4], dt);
+    switch (arg0->unk70_10) {
+    case 1:
+        pos = arg0->position;
+        ml_vec3f_add(pos, sp34);
+        TF(4) = TF(4) * 0.7f;
+        TF(6) = TF(6) * 0.7f;
+        TF(5) = TF(5) + TF(7) * dt;
+        if (TF(5) < -50.0f) {
+            func_80800EE4_chtoothyfish(arg0, 2);
+        }
+        arg0->rotation[0] = arg0->rotation[0] + 400.0f * dt;
+        arg0->rotation[1] = arg0->rotation[1] + 200.0f * dt;
+        if (rand_percentChance(0.2f) != 0) {
+            func_80800F6C_chtoothyfish(pos, 200.0f, arg0->scale);
+        }
+        break;
+    case 2:
+        pos = arg0->position;
+        ml_vec3f_add(pos, sp34);
+        TF(4) = TF(4) * 0.7f;
+        TF(6) = TF(6) * 0.7f;
+        TF(5) = TF(5) + TF(7) * dt;
+        if (_subaddie3d_entrypoint_0(pos, 0, arg0->scale * -200.0f, (f32*)&arg0->actorData[1]) != 0) {
+            f32 y = arg0->position[1] + sp34[1];
+            if (TF(1) + 20.0f * arg0->scale < y) {
+                arg0->position[1] = y;
+            } else {
+                func_80800EE4_chtoothyfish(arg0, 4);
+            }
+        } else {
+            if (func_80102D4C(arg0, 4.0f) != 0) {
+                func_80800EE4_chtoothyfish(arg0, 3);
+            } else {
+                func_80102B6C(arg0, 4.0f);
+            }
+        }
+        if (rand_percentChance(0.2f) != 0) {
+            func_80800F6C_chtoothyfish(pos, 200.0f, arg0->scale);
+        }
+        break;
+    case 3:
+        TF(4) = TF(4) * 0.7f;
+        TF(6) = TF(6) * 0.7f;
+        TF(5) = TF(5) + TF(7) * dt;
+        arg0->position[0] = arg0->position[0] + TF(4);
+        arg0->position[2] = arg0->position[2] + TF(6);
+        pos = arg0->position;
+        if (_subaddie3d_entrypoint_0(pos, 0, arg0->scale * -200.0f, (f32*)&arg0->actorData[1]) != 0) {
+            f32 y = arg0->position[1] + sp34[1];
+            if (TF(1) + 50.0f * arg0->scale < y) {
+                arg0->position[1] = y;
+            } else {
+                func_80800EE4_chtoothyfish(arg0, 4);
+            }
+        } else {
+            arg0->position[1] = arg0->position[1] + sp34[1];
+        }
+        if (func_80102D4C(arg0, 3.0f) == 0) {
+            func_80102B6C(arg0, 3.0f);
+        }
+        if (func_80102CF4(arg0, 3.0f) == 0) {
+            func_80102B2C(arg0, 3.0f);
+        }
+        if (rand_percentChance(0.1f) != 0) {
+            arg0->unk50 = rand_fBounded(140.0f, 220.0f);
+        }
+        if (rand_percentChance(0.1f) != 0) {
+            arg0->unk54 = rand_fBounded(-90.0f, 90.0f) + arg0->rotation[1];
+        }
+        if (rand_percentChance(0.2f) != 0) {
+            func_80800F6C_chtoothyfish(pos, 200.0f, arg0->scale);
+        }
+        break;
+    case 4:
+        if (TF(1) + 10.0f * arg0->scale < arg0->position[1]) {
+            arg0->position[1] = arg0->position[1] + TF(5) * dt;
+        } else if (arg0->position[1] < TF(1)) {
+            arg0->position[1] = arg0->position[1] + 4.0f;
+        }
+        if (func_80102D4C(arg0, 8.0f) == 0) {
+            func_80102B6C(arg0, 8.0f);
+        } else {
+            func_80800EE4_chtoothyfish(arg0, 5);
+        }
+        break;
+    case 5:
+        if (TF(1) + 10.0f * arg0->scale < arg0->position[1]) {
+            arg0->position[1] = arg0->position[1] + TF(5) * dt;
+        } else if (arg0->position[1] < TF(1) + 5.0f * arg0->scale) {
+            arg0->position[1] = arg0->position[1] + 4.0f;
+        } else {
+            arg0->unk7C_14 = 0;
+        }
+        break;
+    }
+}
+#endif
 
 extern Actor* func_801084B0(s32, Actor**);
 extern void flag_setValueTrue(GameFlag);
