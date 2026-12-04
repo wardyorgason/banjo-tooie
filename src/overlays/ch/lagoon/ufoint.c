@@ -27,6 +27,9 @@ Actor* func_80106790(Unk80132ED0*);
 void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
 void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 void func_808004D8_chlagoonufoint(Unk80132ED0*, s32);
+void flag_setValue(s32, s32);
+void _susubgame_entrypoint_5(Actor*, void*, s32, s32, s32);
+s32 _susubgame_entrypoint_3(Actor*, void*, s32, s32);
 
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
@@ -91,7 +94,44 @@ void func_808004D8_chlagoonufoint(Unk80132ED0* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808005D0_chlagoonufoint.s")
+#else
+// NONMATCHING: all args spilled to home slots and reloaded in the original; ours keeps them in registers (frame 0x28 vs 0x20), plus bnel vs bne
+s32 func_808005D0_chlagoonufoint(arg0, arg1, arg2)
+Actor* arg0;
+s32 arg1;
+s16 arg2;
+{
+    switch (arg1) {
+    case 0xB:
+        if (arg2 != 0) {
+            if (arg2 == 4) {
+                flag_setValue(0x9EF, 1);
+            }
+            _susubgame_entrypoint_5(arg0, actor_getAdditionalMem(arg0, 0), 5, 1, 0);
+            return 4;
+        }
+        return 3;
+    case 0x2E:
+        switch (arg2) {
+        case 0xFF3:
+            flag_setValue(0x9EE, 1);
+            func_8080000C_chlagoonufoint(arg0, 2);
+            _susubgame_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+            break;
+        case 0xFF4:
+        case 0xFF5:
+            _susubgame_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+            break;
+        }
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, actor_getAdditionalMem(arg0, 0), arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 0x10);
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808019C0_chlagoonufoint;
 ActorData* chlagoonufoint_entrypoint_1()
