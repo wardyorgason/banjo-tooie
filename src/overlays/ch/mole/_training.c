@@ -1,5 +1,14 @@
 #include "ch/mole_training.h"
 void _sumole_entrypoint_19(Actor*, s32);
+s32 _sumole_entrypoint_17(Actor*, s32, s32, s32);
+void func_80800270_chmole_training(Actor*);
+void func_808003D4_chmole_training(Actor*);
+void func_80800A48_chmole_training(Actor*);
+void func_80800BA8_chmole_training(Actor*);
+void func_80800C28_chmole_training(Actor*);
+void func_80800C3C_chmole_training(Actor*);
+extern s16 D_80800E32_chmole_training[];
+extern s8 D_80800E34_chmole_training[];
 s32 _sumole_entrypoint_6(Actor*, s32, f32);
 s32 _sumole_entrypoint_1(Actor*, s32, u32, s32);
 void func_80800988_chmole_training(Actor*, u32, s32);
@@ -19,7 +28,72 @@ void func_80800034_chmole_training(Actor *arg0, GraphicsBuffers *arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/_training/func_80800088_chmole_training.s")
+#else
+// NONMATCHING: temp register numbers and jump table rodata label differ
+void func_80800088_chmole_training(Actor *arg0)
+{
+    if (arg0->unk3C != NULL)
+    {
+        switch (arg0->unk70_10)
+        {
+            case 1:
+                func_80800270_chmole_training(arg0);
+                break;
+            case 2:
+                func_808003D4_chmole_training(arg0);
+                break;
+            case 3:
+                arg0->unk70_10 = 4;
+                break;
+            case 4:
+                func_80800A48_chmole_training(arg0);
+                break;
+            case 5:
+                _gcnewoption_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+                break;
+            case 7:
+                _gcnewoption_entrypoint_6((OptionState*)arg0, 0);
+                if ((D_80800E34_chmole_training[(s32)arg0->unk54 * 8] != -1) && (ability_getValue(D_80800E34_chmole_training[(s32)arg0->unk54 * 8]) == 0))
+                {
+                    func_80101FDC(arg0, 8);
+                }
+                else
+                {
+                    func_80101FDC(arg0, 0xA);
+                }
+                break;
+            case 6:
+                _gcnewoption_entrypoint_6((OptionState*)arg0, 0);
+                func_80101FDC(arg0, 0xB);
+                break;
+            case 10:
+                if (_sumole_entrypoint_17(arg0, D_80800E32_chmole_training[(s32)arg0->unk54 * 4], -1, 0) != 0)
+                {
+                    _sumole_entrypoint_19(arg0, 0);
+                    func_80101FDC(arg0, 0xC);
+                }
+                break;
+            case 9:
+                func_80800BA8_chmole_training(arg0);
+                break;
+            case 11:
+                func_80800C28_chmole_training(arg0);
+                break;
+            case 12:
+                func_80800C3C_chmole_training(arg0);
+                break;
+            case 13:
+                _sumole_entrypoint_19(arg0, 0);
+                arg0->unk70_10 = 0xC;
+                break;
+            case 8:
+                break;
+        }
+    }
+}
+#endif
 
 void func_80800270_chmole_training(Actor *arg0)
 {
