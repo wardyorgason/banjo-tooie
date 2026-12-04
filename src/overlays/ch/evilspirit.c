@@ -330,7 +330,94 @@ s32 func_80800FF8_chevilspirit(Actor *arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_8080104C_chevilspirit.s")
+#else
+// NONMATCHING: float literal resolves to .rodata not R_808021A0; registers/scheduling and spill slot offsets
+extern s32 func_800BDC5C(void);
+extern s32 func_801072A8(Actor *);
+extern void func_8010D254(f32 *);
+extern s32 *func_800BE444(f32 *);
+extern void *func_800E9E88(s16 *);
+extern void *func_800E9EB4(s16 *);
+
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u32 unk8;
+} EvilSpiritSect;
+
+s32 func_8080104C_chevilspirit(Actor *arg0, s32 arg1) {
+    f32 sp7C[3];
+    u8 *mem;
+    Actor *best;
+    f32 bestDist;
+    s32 *list;
+    EvilSpiritSect *sect;
+    EvilSpiritSect *end;
+    void *obj;
+    Actor *actor;
+    f32 dist;
+    s32 r;
+    s32 ret;
+    s32 i;
+    s32 j;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8010D254(sp7C);
+    best = NULL;
+    bestDist = 3.4028235e38f;
+    list = func_800BE444(sp7C);
+    *(s16 *)(mem + 8) = 0;
+    while (*list != 0) {
+        sect = func_800E9E88((s16 *)*list);
+        end = func_800E9EB4((s16 *)*list);
+        while (sect < end) {
+            if (sect->unk8 & 1) {
+                obj = sect->unk0;
+                if (*(u16 *)((u8 *)obj + 0x18) & 1) {
+                    actor = func_80106790((Unk80132ED0 *)obj);
+                    if ((*(u8 *)((u8 *)actor + 0x64) & 1) && func_801072A8(actor) == 0) {
+                        dist = ml_vec3f_distance_sq(sp7C, actor->position);
+                        r = func_800BDC5C();
+                        if (dist < (f32)(func_800BDC5C() * r)) {
+                            if (dist < bestDist) {
+                                best = actor;
+                                bestDist = dist;
+                            }
+                            if (arg1 != 0) {
+                                *(s32 *)(mem + 0xC + *(s16 *)(mem + 8) * 4) = (s32)obj;
+                                *(s16 *)(mem + 8) = *(s16 *)(mem + 8) + 1;
+                            }
+                        }
+                    }
+                }
+            }
+            sect++;
+        }
+        list++;
+    }
+    ret = 0;
+    if (arg1 != 0) {
+        if (*(s16 *)(mem + 8) >= 2) {
+            for (i = 1; i < *(s16 *)(mem + 8); i++) {
+                j = i;
+                while (j > 0 && (*(u16 *)(*(s32 *)(mem + 0xC + j * 4) + 0x1A) >> 5) <
+                                    (*(u16 *)(*(s32 *)(mem + 0xC + (j - 1) * 4) + 0x1A) >> 5)) {
+                    r = *(s32 *)(mem + 0xC + j * 4);
+                    *(s32 *)(mem + 0xC + j * 4) = *(s32 *)(mem + 0xC + (j - 1) * 4);
+                    *(s32 *)(mem + 0xC + (j - 1) * 4) = r;
+                    j--;
+                }
+            }
+        }
+    }
+    if (best != NULL) {
+        ret = (s32)best->unk0;
+    }
+    return ret;
+}
+#endif
 
 void func_808012CC_chevilspirit(Actor *arg0) {
     s32 v;
