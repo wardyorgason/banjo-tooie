@@ -584,7 +584,74 @@ s32 subaddierouteDll_entrypoint_8(Actor *arg0, f32 *arg1, s32 arg2, s32 arg3)
 }
 #endif
 
+s32 func_8010BFA4(f32 *, f32 *, void *, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_9.s")
+#else
+// NONMATCHING: frame 80 vs 88, scheduling of delay slots/spills, last loop exit slt vs bne
+s32 subaddierouteDll_entrypoint_9(Actor *arg0, f32 *arg1, s32 arg2, s32 arg3)
+{
+    RouteDllGlobal *g;
+    s16 *base;
+    u8 *p;
+    void *node;
+    s32 idx;
+    s32 k;
+    s32 cnt;
+    s32 i;
+    s32 j;
+    s32 r;
+
+    k = arg0->unk70_4 - 1;
+    idx = arg0->unk70_25 - 1;
+    g = (RouteDllGlobal *)func_801015B0();
+    cnt = func_800CC61C(idx);
+    for (i = 0; i < cnt; i++) {
+        node = func_800CC684(idx, i);
+        r = *(s16 *)((u8 *)node + 0xE);
+        if (func_800F00A4((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), (f32)r, (f32)-r, arg0->position)) {
+            if (arg3 & 2) {
+                ml_vec3f_copy(arg0->position, arg1);
+                return 1;
+            }
+            if (!func_8010BFA4(arg0->position, arg1, node, (f32)*(s16 *)((u8 *)node + 0xC))) {
+                return 1;
+            }
+            for (j = 0; j < cnt; j++) {
+                node = func_800CC684(idx, j);
+                if (j != i) {
+                    if (func_800F0064((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), arg0->position)) {
+                        ml_vec3f_copy(arg0->position, arg1);
+                        return 1;
+                    }
+                }
+            }
+            break;
+        }
+    }
+    node = func_800CC63C(idx, k);
+    r = *(s16 *)((u8 *)node + 0xE);
+    if (func_800F00A4((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), (f32)r, (f32)-r, arg0->position)) {
+        return 0;
+    }
+    i = 0;
+    base = (s16 *)func_8001B798(((RouteDllGlobal *)func_8001B798(g->unk0))[idx].unk0);
+    p = (u8 *)base + base[k];
+    cnt = *p;
+    p++;
+    for (; i < cnt; i++, p++) {
+        node = func_800CC63C(idx, *p);
+        r = *(s16 *)((u8 *)node + 0xE);
+        if (func_800F00A4((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), (f32)r, (f32)-r, arg0->position)) {
+            arg0->unk70_4 = *p + 1;
+            return 0;
+        }
+    }
+    ml_vec3f_copy(arg0->position, arg1);
+    return 1;
+}
+#endif
 
 s32 func_8080160C_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5)
 {
