@@ -30,7 +30,7 @@ extern Struct_8011A480 D_8011A480[];
 extern Struct_8011A480 D_8011A498[];
 
 void func_8001BDAC(s32 *, s32);
-void func_800A9FA0(s32);
+s32 func_800A9FA0(s32);
 s32 func_800AA0D0(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9EC0.s")
@@ -57,7 +57,26 @@ s32 func_800A9F80(s32 arg0) {
     return flag_getValue(arg0 + 0xD1B);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9FA0.s")
+#else
+// NONMATCHING: s-register allocation (s0-s3 rotated) and beqzl vs beqz + nop
+s32 func_800A9FA0(s32 arg0) {
+    s32 count;
+    s32 i;
+
+    count = 0;
+    for (i = 0x40; i != 0x4E; i++) {
+        if (func_800A9F80(i)) {
+            if (count == arg0) {
+                break;
+            }
+            count++;
+        }
+    }
+    return i;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA00C.s")
