@@ -57,6 +57,9 @@ s32 func_800D395C(Actor *);
 s16 func_800D211C(s32);
 s32 collectable_isSpawned(s32, CollectableId);
 void _subaddiefade_entrypoint_6(Actor *, s32);
+s32 _subaddiefade_entrypoint_0(Actor *);
+void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+extern s16 D_80804704_chflysaucer[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -561,7 +564,34 @@ void func_80803CC4_chflysaucer(f32 *arg0, AssetId arg1)
     func_800BA22C(id, 6);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803D30_chflysaucer.s")
+#else
+// NONMATCHING: arg2 local at sp+0x20 vs sp+0x24, hoisted position temp, bnez vs bnezl
+s32 func_80803D30_chflysaucer(Actor *arg0, s32 arg1, Unk80132ED0 *arg2)
+{
+    Unk80132ED0 *p;
+
+    p = arg2;
+    if (arg1 == 0x40) {
+        if (_subaddiefade_entrypoint_0(arg0) >= 0x61) {
+            func_80803CC4_chflysaucer(arg0->position,
+                                      D_80804704_chflysaucer[(u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4]);
+            _chscorepoints_entrypoint_2((((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4)) + 1, 0,
+                                        arg0->position, 1);
+            D_80127194.unk434 += ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) + 1;
+            func_80803BF0_chflysaucer(arg0, 2);
+            actor_disableCollision(arg0);
+        }
+        if ((*(u16 *)((u8 *)p + 0x18) & 1) != 0) {
+            func_8010114C(p, 0x98, 0);
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_8080470C_chflysaucer;
 ActorData* chflysaucer_entrypoint_2()
