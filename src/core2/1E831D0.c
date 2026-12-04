@@ -204,4 +204,27 @@ void func_800A9CDC(void) {
 void func_800A9D00(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E831D0/func_800A9D08.s")
+#else
+// NONMATCHING: first loop's counter is kept as a pointer compared against D_8011A470+7
+// (bne) instead of an integer with sltiu; second loop's lui/addiu order swapped
+void func_800A9D08(void) {
+    u32 i;
+    s16 *p;
+
+    func_800D39A8();
+    func_800D39DC(0);
+    func_800D3A88();
+    i = 0;
+    do {
+        func_800D3AF0(D_8011A470[i]);
+        i++;
+    } while (i < 7);
+    p = D_8011A478;
+    do {
+        func_800D3A20(*p);
+        p++;
+    } while (p != D_8011A47C);
+}
+#endif
