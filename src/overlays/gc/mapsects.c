@@ -18,6 +18,14 @@ s32 func_800E4AF0(s32);
 s32 func_800E4BB8(s32);
 s32 func_800E3E8C(s32, f32);
 s32 func_800E3D0C(f32 *, f32 *);
+void func_800BF774(void);
+void func_800DF830(s32);
+void func_800DF440(s32);
+f32 func_800DF428(f32);
+void func_800DF7DC(s32);
+void func_800DF818(s32);
+void func_800DF4B0(s32);
+void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
 void _idworldmake_entrypoint_2(s32);
 void _glidmake_entrypoint_4(s32);
 
@@ -37,6 +45,7 @@ void gcmapsects_entrypoint_3(s16, s16);
 s32 gcmapsects_entrypoint_21(u8 *, s32, s32, s32, f32);
 s32 gcmapsects_entrypoint_6(u8 *, f32 *, f32 *);
 s32 gcmapsects_entrypoint_20(u8 *, s32, s32, s32, s32, f32);
+void gcmapsects_entrypoint_19(u8 *, s32);
 void gcmapsects_entrypoint_8(u8 *);
 void gcmapsects_entrypoint_10(u32);
 void gcmapsects_entrypoint_11(s32, s32);
@@ -754,7 +763,37 @@ void gcmapsects_entrypoint_17(u8 *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_18.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_19.s")
+#else
+// NONMATCHING: frame size, register numbers, loop bound hoisted out (original recomputes it) and .rodata vs R_ label
+void gcmapsects_entrypoint_19(u8 *arg0, s32 arg1) {
+    s32 off;
+    void *asset;
+    s32 s3;
+
+    for (off = 0; off < arg0[0x77] * 0x58; off += 0x58) {
+        if (*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) >> 31) {
+            if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+                asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                if (asset != NULL) {
+                    s3 = func_800B2840(asset);
+                    func_800BF774();
+                    func_800DF830(2);
+                    func_800DF440(0);
+                    func_800DF428(29999.0f);
+                    func_800DF7DC(*(s32 *)(((Mapsects *)arg0)->unk68 + off + 0x48));
+                    func_800DF818(s3);
+                    func_800DF4B0(2);
+                    if (func_800DE448((f32 *)(((Mapsects *)arg0)->unk68 + off), NULL, 1.0f, NULL, (s32)asset) == NULL) {
+                        func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_20.s")
