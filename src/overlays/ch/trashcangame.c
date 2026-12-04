@@ -460,7 +460,111 @@ s32 func_80800B64_chtrashcangame(Actor *arg0) {
     return _subaddiefind_entrypoint_5(0x476, sp28, 0x32, arg0, 300.0f, func_800EFC7C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800BA8_chtrashcangame.s")
+#else
+// NONMATCHING: register numbers throughout; one extra `move` (the u32 conversion result copied before sll) in cases 0x369/0x36B effect 1; .rodata vs R_ float labels
+typedef struct {
+    u16 id;
+    u16 pad[3];
+} TrashSel;
+typedef struct {
+    s32 w[4];
+} TrashV4;
+typedef struct {
+    s32 w[7];
+} TrashV7;
+extern TrashSel D_80802FF4_chtrashcangame[];
+extern TrashV4 D_808030BC_chtrashcangame;
+extern TrashV4 D_808030CC_chtrashcangame;
+extern TrashV4 D_808030DC_chtrashcangame;
+extern TrashV4 D_808030EC_chtrashcangame;
+extern TrashV4 D_808030FC_chtrashcangame;
+extern TrashV4 D_8080310C_chtrashcangame;
+extern TrashV4 D_8080311C_chtrashcangame;
+extern TrashV7 D_8080312C_chtrashcangame;
+extern TrashV7 D_80803148_chtrashcangame;
+
+void func_80800BA8_chtrashcangame(Actor *arg0) {
+    TrashV4 a1;
+    TrashV4 a2;
+    TrashV4 a3;
+    s32 s1;
+    TrashV4 b1;
+    TrashV4 b2;
+    TrashV4 b3;
+    s32 s2;
+    TrashV4 c1;
+    TrashV7 c2;
+    TrashV7 c3;
+    s32 s3;
+
+    switch (D_80802FF4_chtrashcangame[arg0->unk70_10].id) {
+        case 0x369:
+            a1 = D_808030BC_chtrashcangame;
+            a2 = D_808030CC_chtrashcangame;
+            a3 = D_808030DC_chtrashcangame;
+            s1 = 0;
+            if (func_80101E14(arg0, 0.157f)) {
+                s1 = 0x55F0;
+            } else if (func_80101E4C(arg0, (f32 *)&a1)) {
+                s1 = 0x2710;
+            } else if (func_80101E4C(arg0, (f32 *)&a2)) {
+                s1 = 0x1388;
+            }
+            if (func_80101E4C(arg0, (f32 *)&a3)) {
+                func_800C4140(((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f) << 21) + 0x157C04,
+                              arg0->position, 0x4B000FA);
+            }
+            if (s1 != 0) {
+                func_800C4140(((u32)(rand_fBounded(1.05f, 1.15f) * 1023.0f) << 21) +
+                                  (((s1 >> 5) & 0x3FF) << 11) + 0x4C1,
+                              arg0->position, 0x4B000FA);
+            }
+            break;
+        case 0x36A:
+            b1 = D_808030EC_chtrashcangame;
+            b2 = D_808030FC_chtrashcangame;
+            b3 = D_8080310C_chtrashcangame;
+            s2 = 0;
+            if (func_80101E14(arg0, 0.126f)) {
+                s2 = 0x55F0;
+            } else if (func_80101E14(arg0, 0.156f) || func_80101E14(arg0, 0.888f)) {
+                s2 = 0x2710;
+            } else if (func_80101E14(arg0, 0.918f)) {
+                s2 = 0x1388;
+            }
+            if (s2 != 0) {
+                func_800C4140(((u32)(rand_fBounded(1.05f, 1.15f) * 1023.0f) << 21) +
+                                  (((s2 >> 5) & 0x3FF) << 11) + 0x4C1,
+                              arg0->position, 0x4B000FA);
+            }
+            break;
+        case 0x36B:
+            c1 = D_8080311C_chtrashcangame;
+            c2 = D_8080312C_chtrashcangame;
+            c3 = D_80803148_chtrashcangame;
+            s3 = 0;
+            if (func_80101E4C(arg0, (f32 *)&c1)) {
+                s3 = 0x55F0;
+            } else if (func_80101E4C(arg0, (f32 *)&c2)) {
+                s3 = 0x2710;
+            } else if (func_80101E14(arg0, 0.44f) || func_80101E14(arg0, 0.994f)) {
+                s3 = 0x1388;
+            }
+            if (func_80101E4C(arg0, (f32 *)&c3)) {
+                func_800C4140(((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f) << 21) + 0x157C04,
+                              arg0->position, 0x4B000FA);
+            }
+            if (s3 != 0) {
+                func_800C4140(((u32)(rand_fBounded(1.05f, 1.15f) * 1023.0f) << 21) +
+                                  (((s3 >> 5) & 0x3FF) << 11) + 0x4C1,
+                              arg0->position, 0x4B000FA);
+            }
+            break;
+    }
+}
+#endif
 
 void func_800D2054(s32, s32, s32);
 void func_800C0850();
