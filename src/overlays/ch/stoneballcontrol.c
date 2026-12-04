@@ -157,7 +157,41 @@ void func_80800144_chstoneballcontrol(Actor *arg0)
     *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800210_chstoneballcontrol.s")
+#else
+// NONMATCHING: v kept in s0 register vs spilled to stack sp+0x1C; branch-likely on case 6
+Actor *func_801084B0(s32, Actor **);
+
+void func_80800210_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *v;
+
+    switch (arg1) {
+        case 1:
+        case 6:
+            v = func_801084B0(0x155, &arg0);
+            break;
+        case 3:
+            v = func_801084B0(0x1B8, &arg0);
+            break;
+        case 2:
+            v = func_801084B0(0x29E, &arg0);
+            break;
+    }
+    if (map_getCurrent() != 0xBB) {
+        *(f32 *)((u8 *)v + 4) = rand_fBounded(-471.0f, 471.0f);
+        *(f32 *)((u8 *)v + 0xC) = rand_fBounded(-471.0f, 471.0f);
+    } else if (arg1 != 6) {
+        *(f32 *)((u8 *)v + 4) = rand_fBounded(-2850.0f, -1350.0f);
+        *(f32 *)((u8 *)v + 0xC) = rand_fBounded(-1350.0f, -650.0f);
+    } else {
+        *(f32 *)((u8 *)v + 4) = -2100.0f;
+        *(f32 *)((u8 *)v + 0xC) = -1000.0f;
+    }
+    *(s32 *)((u8 *)v + 0x3C) = arg0->unk0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80800360_chstoneballcontrol.s")
 
