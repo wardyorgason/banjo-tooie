@@ -2726,7 +2726,38 @@ ActorData* chgameselect_entrypoint_6()
 {
     return &D_808084B4_chgameselect;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806C54_chgameselect.s")
+void func_800C9F48(f32, Unk80132ED0*, s32);
+void _gczoombox_entrypoint_26(s32, s32, f32, f32, s32);
+void func_808073AC_chgameselect(Actor*);
+
+void func_80806C54_chgameselect(Actor* arg0)
+{
+    u8* mem;
+    u8* p;
+    s32 i;
+    s32 a;
+    void* temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->unk6C_0 = _gcstatusDll_entrypoint_10();
+    i = 0;
+    a = 0x42;
+    p = mem;
+    while ((u32)i < arg0->unk6C_0) {
+        *(s32*)p = _gczoombox_entrypoint_5(a, 0xC, 2, 0, 0);
+        _gczoombox_entrypoint_26(*(s32*)p, 0x41, 0.8f, 1.0f, 0);
+        func_800C9F48(i * 0.1f, arg0->unk0, i);
+        *(void**)(p + 0x10) = heap_alloc(0x100);
+        i++;
+        a += 0x26;
+        p += 4;
+    }
+    temp = heap_alloc(0x100);
+    *(s16*)(mem + 0x26) = 0;
+    *(s16*)(mem + 0x24) = *(s16*)(mem + 0x26);
+    *(void**)(mem + 0x20) = temp;
+    func_808073AC_chgameselect(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806D98_chgameselect.s")
 
