@@ -164,7 +164,40 @@ void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_5.s")
+#else
+// NONMATCHING: same operations; addu operands swapped, sw a3 / sb zero store order, v1 spill at sp+24 not sp+28
+void sumultiscore_entrypoint_5(MsData *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *row;
+    MsRow *p;
+    MsCell *old;
+    MsCell *dst;
+    MsCell *src;
+
+    row = (u8 *)arg0 + arg1 * 0x13C;
+    p = (MsRow *)(row + 0x28);
+    src = (MsCell *)(row + 0x40 + arg0->unk4[arg2] * 0x20);
+    dst = (MsCell *)(row + 0x40 + arg0->unk4[0] * 0x20);
+    if (*(s32 *)(row + 0x160) != 0) {
+        old = &p->cells[arg0->unk4[p->slot]];
+        old->unk6 = dst->unk6;
+    }
+    p->slot = arg2;
+    dst->unk1 = src->unk1;
+    dst->unk1C = arg3;
+    dst->unk10 = src->unk10;
+    dst->unk6 = src->unk6;
+    src->unk6 = 0;
+    if (arg2 == 3) {
+        dst->unk4 = 0;
+        dst->unk2 = D_808014B0_sumultiscore[arg3];
+        dst->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), arg3);
+        dst->unk5 = 0;
+        dst->unk14 = 1.0f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_6.s")
 
