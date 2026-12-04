@@ -15,6 +15,8 @@
 
 extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
 s32 func_800CC338(f32*, s32, s32);
+extern Actor* func_80108528(s32, f32*, s32, Actor**);
+extern void func_800C4140(u32, f32*, u32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_80800000_chfactorydrums.s")
@@ -156,7 +158,64 @@ void func_80800CD0_chfactorydrums(Actor *arg0, s32 arg1)
     func_80102424(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_80800D90_chfactorydrums.s")
+typedef struct {
+    /* 0x00 */ u8 pad78[0x78];
+    /* 0x78 */ u32 pad78_31_3 : 29;
+    /* 0x78 */ u32 unk78_2 : 1;
+    /* 0x78 */ u32 pad78_1_0 : 2;
+} DrumsBits78;
+
+extern s32 D_80801044_chfactorydrums;
+extern s32 D_80801250_chfactorydrums;
+
+s32 func_80800D90_chfactorydrums(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *sp1C;
+
+    switch (arg1) {
+    case 0x3E:
+    case 0x3F:
+        if (!arg0->unk64_29 && !((DrumsBits78 *)arg0)->unk78_2) {
+            func_80800CD0_chfactorydrums(arg0, 4);
+        }
+        if (arg0->unk70_10 != 4) {
+            func_800C4140(0x7FEFA417, arg0->position, 0x04B000FA);
+        }
+        return 1;
+    case 0x40:
+        func_80800CD0_chfactorydrums(arg0, 6);
+        return 1;
+    case 1:
+        func_80800CD0_chfactorydrums(arg0, 2);
+        return 1;
+    case 2:
+        func_80800CD0_chfactorydrums(arg0, 8);
+        return 1;
+    case 0x3D:
+        sp1C = func_80108528(0x3FF, arg0->position, 0, &arg0);
+        sp1C->position[1] += func_80103EF4(arg0);
+        return 1;
+    case 0x38:
+        func_80101074(&D_80801044_chfactorydrums);
+        return 5;
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+        break;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        if (arg0->unk74_7 == 0x32) {
+            func_80103140(arg0, 0x7D0, arg0->unk0->unk16);
+        }
+        func_80800CD0_chfactorydrums(arg0, 1);
+        return 1;
+    case 0x97:
+        func_80101010(&D_80801250_chfactorydrums);
+        return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_8080125C_chfactorydrums;
 ActorData* chfactorydrums_entrypoint_2()
