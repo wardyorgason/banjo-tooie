@@ -481,7 +481,51 @@ void func_808034C4_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080374C_chintrochar.s")
+#else
+// NONMATCHING: saved-register numbers and scheduling of loop body (lbu/mfc1/delay slot) differ
+extern u8 D_80805308_chintrochar[];
+extern u8 D_8080530E_chintrochar[];
+extern u8 D_80805310_chintrochar[];
+extern u8 D_80805316_chintrochar[];
+void func_800E0AFC(void*, s32, f32, f32, f32, f32);
+void* func_8010262C(void*, u32);
+void _suexpression_entrypoint_19(void*, Actor*);
+
+void func_8080374C_chintrochar(Actor* arg0, void* arg1)
+{
+    u8* p;
+    void* obj;
+    u8* mem;
+    u8* end;
+    s32 flags;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    if (*(s16*)(mem + 0xC6) != 0) {
+        _suexpression_entrypoint_19(func_8001B798(*(s16*)(mem + 0xC6)), arg0);
+    }
+    flags = func_80804160_chintrochar[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8];
+    if (flags & 0x10000) {
+        obj = func_8010262C(arg0->unk0, 6);
+        if (obj != NULL) {
+            mem = actor_getAdditionalMem(arg0, 2);
+            p = D_80805308_chintrochar;
+            end = D_8080530E_chintrochar;
+            do {
+                func_800E0AFC(obj, p[1], -1.0f, *(f32*)(mem + 0xD0), 0.0f, 0.0f);
+                p += 2;
+            } while (p < end);
+            p = D_80805310_chintrochar;
+            end = D_80805316_chintrochar;
+            do {
+                func_800E0AFC(obj, p[1], -1.0f, *(f32*)(mem + 0xD4), 0.0f, 0.0f);
+                p += 2;
+            } while (p != end);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803888_chintrochar.s")
