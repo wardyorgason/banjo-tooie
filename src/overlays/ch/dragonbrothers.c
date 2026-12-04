@@ -885,7 +885,62 @@ void func_808049D4_chdragonbrothers(Actor* arg0)
 }
 #endif
 
+extern u32 D_808059EC_chdragonbrothers[];
+s32 func_808048AC_chdragonbrothers(Actor *);
+void func_808049D4_chdragonbrothers(Actor *);
+void func_80804610_chdragonbrothers(Actor *);
+void func_808046CC_chdragonbrothers(Actor *);
+void _subaddiefade_entrypoint_3(Actor *);
+void ml_getScaledVec3f(f32 *, f32 *, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804AA4_chdragonbrothers.s")
+#else
+// NONMATCHING: stack slot layout of locals only
+void func_80804AA4_chdragonbrothers(Actor *arg0) {
+    u8 *mem;
+    f32 dt;
+    f32 v50[3];
+    f32 v44[3];
+    f32 v38[3];
+    f32 *pos;
+    f32 *v18;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    *(f32 *)(mem + 8) += dt;
+    if (arg0->unk70_10 == 1) {
+        if (0.0f < arg0->unk58 || func_808048AC_chdragonbrothers(arg0) == 0) {
+            pos = arg0->position;
+            v18 = (f32 *)&arg0->actorData[0];
+            ml_vec3f_copy(v18, pos);
+            ml_getScaledVec3f(v50, (f32 *)&arg0->actorData[4], dt);
+            ml_vec3f_sum(v44, pos, v50);
+            *(f32 *)&arg0->actorData[5] = *(f32 *)&arg0->actorData[5] - 25.0f;
+            if (0.0f < arg0->unk58) {
+                arg0->unk58 = arg0->unk58 - dt;
+            } else if (func_800C6A7C(pos, v44, v38, 0x20020)) {
+                func_808049D4_chdragonbrothers(arg0);
+                actor_mark_delete(arg0);
+            }
+            ml_vec3f_copy(pos, v44);
+            ml_getScaledVec3f(v44, v18, dt);
+            ml_vec3f_add(arg0->rotation, v18);
+            func_80804610_chdragonbrothers(arg0);
+            func_808046CC_chdragonbrothers(arg0);
+            if (arg0->unk79_4 == 2) {
+                _subaddieaudioloop_entrypoint_4(arg0, pos, 1, D_808059EC_chdragonbrothers);
+            }
+            if (arg0->position[1] < -1000.0f) {
+                mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+                arg0->unk64_20 = 0;
+                mem[0x60]--;
+                _subaddiefade_entrypoint_3(arg0);
+            }
+        }
+    }
+}
+#endif
 
 s32 func_80804C6C_chdragonbrothers(s32 arg0, s32 arg1, s32 arg2)
 {
