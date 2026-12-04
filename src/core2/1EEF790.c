@@ -40,7 +40,33 @@ s32 func_80115EA0()
     return 0x5C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80115EA8.s")
+f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
+f32 mlAbsF(f32);
+f32 time_getDelta(void);
+
+void func_80115EA8(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4, f32 arg5)
+{
+    f32 diff;
+    f32 adiff;
+    f32 v;
+
+    diff = arg0 - arg1[0];
+    adiff = mlAbsF(diff);
+    if (0.001f < adiff) {
+        v = func_800FF060(diff, arg2, arg4, arg5, arg3, time_getDelta());
+        if (adiff < mlAbsF(v)) {
+            arg2[0] = 0.0f;
+            arg1[0] = arg0;
+        }
+        else {
+            arg1[0] = arg1[0] + v;
+        }
+    }
+    else {
+        arg2[0] = 0.0f;
+        arg1[0] = arg0;
+    }
+}
 
 void func_80115F98(f32 *arg0)
 {
