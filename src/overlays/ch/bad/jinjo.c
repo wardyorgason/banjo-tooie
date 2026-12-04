@@ -343,7 +343,55 @@ void func_8080059C_chbadjinjo(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800C90_chbadjinjo.s")
+#else
+// NONMATCHING: case 0x4D tail: original bnezl+li 1 / b+move 0, ours beqz/nop/b/li 1 (same result)
+s32 func_80800C90_chbadjinjo(Actor *arg0, s32 arg1, s32 arg2) {
+    u8 *p;
+
+    switch (arg1) {
+    case 0x95:
+        p = actor_getAdditionalMem(arg0, 0);
+        _subaddierouteDll_entrypoint_1(arg0);
+        func_80103140(arg0, 0x643, (u16)(p[0x24] + 0xC31));
+        return 1;
+    case 0x40:
+        func_80801090_chbadjinjo(arg0, D_808012E8_chbadjinjo);
+        func_80800E28_chbadjinjo(arg0, 7);
+        return 1;
+    case 1:
+        func_80800E28_chbadjinjo(arg0, 5);
+        return 1;
+    case 2:
+        if (_subaddieDll_entrypoint_3(arg0) == 0) {
+            if (func_80107070(arg0, 1) != 0) {
+                break;
+            }
+            _subaddiefade_entrypoint_3(arg0);
+            return 1;
+        }
+        func_80800E28_chbadjinjo(arg0, 6);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF744(3, 2);
+        return 1;
+    case 0x38:
+        func_80101074(D_8080124C_chbadjinjo);
+        return 5;
+    case 0x4D:
+        if (func_80107070(arg0, 3)) {
+            return 1;
+        } else {
+            return 0;
+        }
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800DF0_chbadjinjo(s32 arg0) 
 {
