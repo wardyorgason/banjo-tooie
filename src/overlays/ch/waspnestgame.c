@@ -292,7 +292,16 @@ void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801880_chwaspnestgame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801954_chwaspnestgame.s")
+void func_80801954_chwaspnestgame(Actor *arg0) {
+    if (ml_vec3f_distance_sq((f32 *)arg0->actorData, arg0->position) > 1.0f) {
+        func_80801364_chwaspnestgame(arg0, 2);
+    } else {
+        func_80801364_chwaspnestgame(arg0, 1);
+    }
+    if (flag_getValue(0)) {
+        actor_disableCollision(arg0);
+    }
+}
 
 void func_808019D4_chwaspnestgame(Actor *arg0) {
     if (arg0->unk70_10 == 2 || arg0->unk70_10 == 5) {
