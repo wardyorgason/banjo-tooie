@@ -154,7 +154,19 @@ s32 func_800A9C98(void) {
     return D_80127760.unk0 != 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E831D0/func_800A9CAC.s")
+#else
+// NONMATCHING: register numbers only (zero temp in $v0 instead of $v1, one fewer move)
+s32 func_800A9CAC(void) {
+    s32 ret = 0;
+
+    if (D_80127760.unk0 != 0) {
+        return 1;
+    }
+    return ret;
+}
+#endif
 
 u8 func_800A9CD0(void) {
     return D_80127760.unk0;
