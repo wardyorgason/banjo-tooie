@@ -1351,4 +1351,41 @@ void func_800DF900(Struct_800DF900 *arg0) {
     func_8001980C(arg0->unk4, arg0->unk8, arg0->unk0, arg0->unkC);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF944.s")
+#else
+// NONMATCHING: 1.3333334f from .rodata not D_80125D68 label; mul/div result registers (f8/f10)
+f32 func_800A8AF0(s32);
+void func_800E42F0(GraphicsBuffers*, s32);
+void func_800DF830(s32);
+
+void *func_800DF944(GraphicsBuffers* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4, s32 arg5, void *arg6) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 f0;
+
+    func_800E42F0(arg0, arg5);
+    if (arg1 != NULL) {
+        ml_vec3f_assign_value(sp44, arg1[0] * 4.0f - 608.0f, 456.0f - arg1[1] * 4.0f, -10.0f);
+    } else {
+        ml_vec3f_assign_value(sp44, 0.0f, 0.0f, -10.0f);
+    }
+    f0 = 0.0f;
+    if (arg5 != 0 && widescreen_enabled != 0) {
+        sp44[0] = sp44[0] * (func_800A8AF0(func_800A89F8()) / 1.3333334f);
+        f0 = 0.0f;
+    }
+    ml_vec3f_assign_value(sp38, f0, f0, arg2);
+    if (arg4 != NULL) {
+        ml_vec3f_assign_value(sp2C, arg4[0], arg4[1], 0.0f);
+    } else {
+        ml_vec3f_clear(sp2C);
+    }
+    func_800DF830(0);
+    func_800DF440(0);
+    arg6 = func_800DE498(arg0, sp44, sp38, 4.0f * arg3, sp2C, (s32)arg6);
+    func_800E4640(arg0);
+    return arg6;
+}
+#endif
