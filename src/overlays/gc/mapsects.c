@@ -860,7 +860,55 @@ s32 gcmapsects_entrypoint_21(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_22.s")
+#else
+// NONMATCHING: register allocation ($s0/$s1 asset and loop offset), entry-block layout and delay slot only
+s32 gcmapsects_entrypoint_22(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    s32 i;
+    s32 off;
+    u32 mask;
+    void *asset;
+    void *p;
+    void *ret;
+
+    ret = NULL;
+    if (arg0[0x77] != 0) {
+        func_800BEB58(0);
+        for (i = 0, off = 0; i < arg0[0x77]; i++, off += 0x58) {
+            if ((s32)(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 1) < 0) {
+                asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+                if (asset != NULL) {
+                    mask = arg4 & 0x1F00;
+                    func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+                    if (mask == 0x1F00) {
+                        ret = NULL;
+                    } else {
+                        ret = func_800AB868(func_800B2720(asset), (void *)func_800B2840(asset),
+                            (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg1, arg2, arg3,
+                            arg4);
+                    }
+                    if (ret != NULL) {
+                        func_800BEB58(asset);
+                        return (s32)ret;
+                    }
+                }
+            }
+            if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+                asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                p = func_800B2720(asset);
+                if (p != NULL) {
+                    ret = func_800AB868(p, (void *)func_800B2840(asset),
+                        (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg1, arg2, arg3,
+                        arg4);
+                }
+            }
+        }
+    }
+    return (s32)ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_23.s")
