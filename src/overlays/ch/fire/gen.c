@@ -23,6 +23,12 @@ extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 extern void func_800BA22C(s32, s32);
 extern s32 D_80801784_chfiregen[];
 extern f32 rand_fBounded(f32, f32);
+extern s32 func_800C9128(f32*);
+extern void func_800C8800(s32, f32*);
+extern void func_800C8900(s32, s32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_vec3i_to_vec3f(f32*, s32*);
+extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
 extern void func_800FC63C(u32, u32);
 
 /* file-local view of the Actor bytes this file needs */
@@ -346,7 +352,59 @@ void func_80800E54_chfiregen(Actor* arg0) {
     func_800C8E84((s32)arg0->unk50, ivec);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800EB8_chfiregen.s")
+#else
+// NONMATCHING: frame size 72 vs 64 and local slots, .rodata vs R_ label, jump table label
+void func_80800EB8_chfiregen(Actor* arg0) {
+    s32 id;
+    f32 sp30[3];
+    s32 sp24[3];
+    f32* p;
+
+    ((ChFireC44*)arg0)->unk24 = rand_fBounded(0.0f, 0.15f);
+    ((ChFireC44*)arg0)->unk50 = -1.0f;
+    switch (arg0->unk6C_9) {
+    case 0x1AB:
+        arg0->unk6C_0 = 0;
+        break;
+    case 0x1AC:
+        break;
+    case 0x1AD:
+        arg0->unk6C_0 = 1;
+        break;
+    case 0x1AE:
+        break;
+    case 0x1AF:
+        arg0->unk6C_0 = 2;
+        break;
+    case 0x1B0:
+        break;
+    case 0x1B1:
+        arg0->unk6C_0 = 3;
+        break;
+    case 0x1B2:
+        break;
+    case 0x1B3:
+        arg0->unk6C_0 = 4;
+        break;
+    case 0x1B4:
+        break;
+    case 0x1B5:
+        arg0->unk6C_0 = 5;
+        break;
+    }
+    id = func_800C9128(arg0->position);
+    ((ChFireC44*)arg0)->unk50 = (f32)id;
+    func_800C8800(id, sp30);
+    p = (f32*)((u8*)arg0 + 0x18);
+    ml_vec3f_copy(p, sp30);
+    func_800C8900(id, sp24);
+    ml_vec3i_to_vec3f(p, sp24);
+    ml_vec3i_assign_value(sp24, 0, 0, 0);
+    func_800C8E84((s32)((ChFireC44*)arg0)->unk50, (u32*)sp24);
+}
+#endif
 
 extern ActorData D_8080196C_chfiregen;
 ActorData* chfiregen_entrypoint_12()
