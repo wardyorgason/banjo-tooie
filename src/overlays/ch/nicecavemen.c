@@ -21,6 +21,7 @@ s32 _subaddiedialog_entrypoint_9(Actor *, s32, s32, s32);
 s32 _gcdialogcamera_entrypoint_0(s32, s32);
 void func_80801464_chnicecavemen(Actor *, s32, s32);
 s32 func_8010CB84(f32 *, u32);
+void func_80801200_chnicecavemen(Actor *arg0);
 
 /* dl2 unit prototypes */
 s32 func_8010114C(Unk80132ED0 *, s32, s32);

@@ -32,6 +32,7 @@ extern s32 D_8080078C_chwallsnakebaddy[];
 extern s32 D_80800798_chwallsnakebaddy[];
 extern s32 D_8080079C_chwallsnakebaddy;
 extern s32 D_808007A8_chwallsnakebaddy;
+extern s32 _chbaddiesetup_entrypoint_10[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wallsnakebaddy/func_80800000_chwallsnakebaddy.s")
 

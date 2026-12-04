@@ -61,6 +61,8 @@ typedef struct {
     f32 unk10;   /* 0x10 */
 } ChPowerhutSpawn;
 
+void func_80800698_chpowerhut(Actor*, ChPowerhutSpawn*);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_0.s")
 #else

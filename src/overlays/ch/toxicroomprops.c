@@ -56,6 +56,7 @@ void func_80800000_chtoxicroomprops(Actor* arg0) {
     Vec3f pos;
     s32 effect;
     s32 a;
+    s32 b;
 
     switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
     case 1:

@@ -8,9 +8,7 @@ typedef struct {
     f32 unk0[3];
     f32 unkC[3];
     f32 unk18[3];
-    f32 unk24;
-    f32 unk28;
-    f32 unk2C;
+    f32 unk24[3];
 } PiranhaFish;
 
 typedef struct {
@@ -67,7 +65,7 @@ void func_8080003C_chpiranha(Actor *arg0, s32 arg1)
     p = mem->fish;
     while (i < (arg0->unk6C_0 & 0x1FF))
     {
-        ml_vec3f_assign_value(sp8C, 0.0f, p->unk28 - 90.0f, 0);
+        ml_vec3f_assign_value(sp8C, 0.0f, p->unk24[1] - 90.0f, 0);
         ml_vec3f_sum(sp98, arg0->position, p->unk0);
         func_800DF830(2);
         func_800DF410(0xFF);
@@ -246,17 +244,9 @@ void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
 #else
 // NONMATCHING: "move s2,zero" and "addiu s0,v0,28" scheduled in the other order; 2500.0f literal goes to .rodata, not late_rodata
 typedef struct {
-    f32 unk0[3];
-    f32 unkC[3];
-    f32 unk18[3];
-    f32 unk24[2];
-    s32 unk2C;
-} PiranhaFish;
-
-typedef struct {
     u8 pad0[0x1C];
     PiranhaFish fish[1];
-} PiranhaMem;
+} PiranhaMem2;
 
 void func_80801250_chpiranha(f32 *, f32 *, f32 *, s32, f32, f32 *, f32 *);
 void func_80800DD0_chpiranha(Actor *, PiranhaFish *);
@@ -267,9 +257,9 @@ void func_80801420_chpiranha(Actor *arg0)
     PiranhaFish *p;
     f32 tmp[4];
 
-    p = ((PiranhaMem *)actor_getAdditionalMem(arg0, 0))->fish;
+    p = ((PiranhaMem2 *)actor_getAdditionalMem(arg0, 0))->fish;
     for (i = 0; i < arg0->unk6C_0; i++) {
-        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, p->unk2C, 150.0f, p->unk24, tmp);
+        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, *(s32*)&p->unk24[2], 150.0f, p->unk24, tmp);
         if (func_800EFC7C(p->unk0, p->unk18) < 2500.0f) {
             func_80800DD0_chpiranha(arg0, p);
         }

@@ -138,7 +138,7 @@ typedef struct {
 
 s32 func_80800224_chstonedartgunhead(Actor*, s32);
 void func_80800908_chstonedartgunhead(Actor*, Actor*);
-void func_808000A8_chstonedartgunhead();
+void func_808000A8_chstonedartgunhead(Actor* arg0);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800AA4_chstonedartgunhead.s")
@@ -150,7 +150,7 @@ s32 func_80800AA4_chstonedartgunhead(Actor* arg0, s32 arg1, Actor* arg2)
 
     switch (arg1) {
         case 0x3D:
-            func_808000A8_chstonedartgunhead();
+            func_808000A8_chstonedartgunhead(arg0);
             return 1;
         case 0x3F:
             temp = (u32)((ChStoneDartGunLocal*)arg0)->unk72 >> 10;
