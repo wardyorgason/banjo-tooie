@@ -56,6 +56,11 @@ void _sumumbofx_entrypoint_8(void*, void*);
 void _sumumbofx_entrypoint_9(void*, void*);
 void func_808016A4_chfactorymagnet(Actor*, void*);
 extern Vec3f D_8080291C_chfactorymagnet;
+extern Vec3f D_808029A4_chfactorymagnet;
+extern Vec3f D_808029B0_chfactorymagnet;
+void func_800C8CB8(s32, Vec3f*);
+void func_800C8FB0(s32, s32, s32, s32);
+s32 rand_iBounded(s32, s32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -233,7 +238,41 @@ void func_80801AE8_chfactorymagnet(Actor* arg0)
     func_800C8F64(*(s32*)(m + 0x34C), 3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801B74_chfactorymagnet.s")
+#else
+// NONMATCHING: the two rand results (sp20/sp24) sit at sp+40/44 instead of sp+32/36 (same frame size)
+void func_80801B74_chfactorymagnet(Actor* arg0)
+{
+    Vec3f sp3C;
+    Vec3f sp30;
+    s32 sp24;
+    s32 sp20;
+    u8* m;
+
+    sp3C = D_808029A4_chfactorymagnet;
+    sp30 = D_808029B0_chfactorymagnet;
+    m = actor_getAdditionalMem(arg0, 1);
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 4)
+    {
+        func_800C8FE0(*(s32*)(m + 0x348), 1);
+        func_800C8FE0(*(s32*)(m + 0x34C), 1);
+        func_800C8CB8(*(s32*)(m + 0x348), &sp3C);
+        func_800C8CB8(*(s32*)(m + 0x34C), &sp30);
+        sp20 = rand_iBounded(0xE6, 0x100);
+        sp24 = rand_iBounded(0, 0x29);
+        func_800C8FB0(*(s32*)(m + 0x348), sp20, sp24, rand_iBounded(0xE6, 0x100));
+        sp20 = rand_iBounded(0xE6, 0x100);
+        sp24 = rand_iBounded(0, 0x29);
+        func_800C8FB0(*(s32*)(m + 0x34C), sp20, sp24, rand_iBounded(0xE6, 0x100));
+    }
+    else
+    {
+        func_800C8FE0(*(s32*)(m + 0x348), 0);
+        func_800C8FE0(*(s32*)(m + 0x34C), 0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801CD8_chfactorymagnet.s")
 
