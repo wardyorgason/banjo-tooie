@@ -63,6 +63,8 @@ s32 collectable_isSpawned(s32, s32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 extern f32 D_80802024_chwaspnestgame[];
 extern f32 D_80802038_chwaspnestgame[];
+f32 func_800138D0(f32);
+f32 func_80013970(f32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -290,7 +292,29 @@ void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808017DC_chwaspnestgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801880_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 48 vs 32 bytes (extra f32 spills), mul.s operand order, one swc1 scheduled before the jal.
+void func_80801880_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    f32 dt;
+    f32 s;
+    f32 f0;
+    f32 f1;
+
+    dt = time_getDelta();
+    WASP_LOCAL(arg0)->unk34f += arg2 * dt;
+    WASP_LOCAL(arg0)->unk24f += arg3 * dt;
+    f0 = WASP_LOCAL(arg0)->unk34f;
+    s = func_800138D0(f0);
+    arg0->position[0] = *(f32 *)((u8 *)arg0 + 0x18) + s * (WASP_LOCAL(arg0)->vel[0] * arg1);
+    s = func_800138D0(f0);
+    arg0->position[2] = *(f32 *)((u8 *)arg0 + 0x20) + s * (WASP_LOCAL(arg0)->vel[2] * arg1);
+    f1 = WASP_LOCAL(arg0)->unk24f;
+    s = func_80013970(f1);
+    arg0->position[1] = *(f32 *)((u8 *)arg0 + 0x1C) + s * (WASP_LOCAL(arg0)->vel[1] * arg1);
+}
+#endif
 
 void func_80801954_chwaspnestgame(Actor *arg0) {
     if (ml_vec3f_distance_sq((f32 *)arg0->actorData, arg0->position) > 1.0f) {
