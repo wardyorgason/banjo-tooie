@@ -362,7 +362,70 @@ void func_80800E68_chnastycavemen(Actor* arg0, s32 arg1)
     func_80101808(arg0, func_801017D0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800E90_chnastycavemen.s")
+#else
+// NONMATCHING: original keeps arg0 and temp on the stack (reloaded before each call); this keeps them in s0
+extern s32 func_801015D0(Actor*);
+extern void func_80102424(Actor*, s32);
+extern void func_8010573C(Actor*, f32);
+extern f32 func_800F1DCC(f32, f32);
+extern void func_80090708(s32);
+extern s32 flag_getValue(s32);
+extern s32 func_800EA090(void);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void func_800DF3E0();
+extern void func_800DF744(s32, s32);
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} NastyCavemenArg2;
+
+s32 func_80800E90_chnastycavemen(Actor* arg0, s32 arg1, NastyCavemenArg2 arg2)
+{
+    void* temp;
+
+    switch (arg1) {
+    case 0x95:
+        actor_getAdditionalMem(arg0, 1);
+        func_80800968_chnastycavemen();
+        if (func_8080000C_chnastycavemen()) {
+            func_80102424(arg0, 1);
+        } else if (flag_getValue(0x184)) {
+            func_8010573C(arg0, 1.0f);
+            arg0->rotation[1] = func_800F1DCC(arg0->rotation[1], 180.0f);
+            func_80102424(arg0, 4);
+        } else if (func_800EA090() == 5) {
+            func_80102424(arg0, 1);
+        }
+        _suexpression_entrypoint_7(arg0, 1, 0x96);
+        temp = actor_getAdditionalMem(arg0, 1);
+        _suexpression_entrypoint_12(temp, 60.0f, 15.0f);
+        _suexpression_entrypoint_17((s32)temp, 0x320);
+        break;
+    case 0x2E:
+        if (arg2.unk0 == 0x17EF || arg2.unk0 == 0x17F0) {
+            func_8080010C_chnastycavemen(arg0);
+        } else {
+            func_80090708(arg2.unk0);
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF3E0();
+        func_800DF744(5, 2);
+        func_800DF744(6, 2);
+        func_800DF744(8, 2);
+        func_800DF744(4, 3);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_8080103C_chnastycavemen(Actor* arg0)
 {
