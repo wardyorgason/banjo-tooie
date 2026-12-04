@@ -365,7 +365,69 @@ f32 func_8080145C_mlspline(void *arg0, s32 arg1, f32 *arg2, MlSplineEvalFn arg3,
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/func_80801488_mlspline.s")
+#else
+// NONMATCHING: floats arg2/arg3 spilled to the frame instead of kept in $f26/$f22, frame 0xB8 vs 0x88, register choices, scheduling, and the outer loop's branch-likely; same 8 calls in the same order, same constants, trip counts and return value
+f32 func_80801488_mlspline(f32 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, s32 arg6) {
+    f32 span;
+    f32 h;
+    f32 step;
+    f32 sum;
+    f32 a;
+    f32 b;
+    f32 m;
+    f32 p;
+    f32 s;
+    f32 t;
+    f32 prev;
+    f32 est;
+    s32 n;
+    s32 i;
+    s32 cnt;
+
+    span = arg3 - arg2;
+    h = span * 0.16666667f;
+    a = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2);
+    b = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg3);
+    step = span * 0.5f;
+    m = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2 + step);
+    s = 0.0f;
+    sum = b + a;
+    t = (sum + 2.0f * m) * h;
+    prev = t + t;
+    p = m;
+    if (arg4 >= 2) {
+        if (mlAbsF(t) > 0.0f && mlAbsF((t - prev) / t) > arg5) {
+            n = 2;
+            for (;;) {
+                cnt = n;
+                n = n * 2;
+                h = h * 0.5f;
+                step = step * 0.5f;
+                s = s + p;
+                p = 0.0f;
+                for (i = 1; i < n; i += 2) {
+                    p += func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2 + (f32)i * step);
+                }
+                prev = t;
+                est = (2.0f * s + sum + 4.0f * p) * h;
+                t = est;
+                if (cnt >= arg4) {
+                    break;
+                }
+                if (!(mlAbsF(est) > 0.0f) || !(mlAbsF((est - prev) / est) > arg5)) {
+                    break;
+                }
+            }
+        }
+    }
+    if (arg1 >= 4) {
+        t = t * (f32)(arg1 - 1);
+    }
+    return t;
+}
+#endif
 
 f32 mlspline_entrypoint_11(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 res;
