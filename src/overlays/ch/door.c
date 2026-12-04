@@ -145,7 +145,49 @@ void func_8080069C_chdoor(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808008A0_chdoor.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808009F4_chdoor.s")
+typedef struct {
+    u8 pad0[0xA];
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} ChDoorMemB;
+
+void func_808009F4_chdoor(Actor* arg0)
+{
+    ChDoorMemB* mem;
+    f32 t;
+    s16 saved;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+    case 2:
+    case 7:
+        saved = mem->unkC;
+        mem->unkC = 0;
+        func_80800754_chdoor(arg0);
+        mem->unkC = saved;
+        break;
+    case 6:
+        t = mem->unkA * 0.00390625f - arg0->unk58;
+        func_80800B14_chdoor(arg0, 3);
+        arg0->unk58 = t;
+        break;
+    case 3:
+        t = mem->unkA * 0.00390625f - arg0->unk58;
+        func_80800B14_chdoor(arg0, 6);
+        arg0->unk58 = t;
+        break;
+    case 4:
+    case 5:
+    case 8:
+        saved = mem->unkE;
+        mem->unkE = 0;
+        func_808008A0_chdoor(arg0);
+        mem->unkE = saved;
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800B14_chdoor.s")
 
