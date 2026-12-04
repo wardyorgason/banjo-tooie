@@ -283,7 +283,20 @@ void func_800F32D4(s32* arg0, s32* arg1, s32* arg2, f32 arg3, f32 arg4) {
     func_800F3214(arg0, arg1, arg2, s);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3320.s")
+#else
+// NONMATCHING: scheduling/register allocation only: the two cvt.s.w are ordered before the second lbu in mine
+s32 func_800F3320(u8* arg0, u8* arg1, u8* arg2, f32 arg3) {
+    if (1.0f < arg3) {
+        arg3 = 1.0f;
+    }
+    arg0[0] = (arg2[0] - arg1[0]) * arg3 + arg1[0];
+    arg0[1] = (arg2[1] - arg1[1]) * arg3 + arg1[1];
+    arg0[2] = (arg2[2] - arg1[2]) * arg3 + arg1[2];
+    return arg3 == 1.0f;
+}
+#endif
 
 void func_800F35AC(u8* arg0, s32* arg1) {
     s32 v;
