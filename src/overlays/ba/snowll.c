@@ -281,10 +281,6 @@ void basnowball_entrypoint_9(PlayerState* arg0, f32 arg1)
     ((BaSnowballPlayer*)arg0)->unk110->unkC = arg1;
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_10.s")
-#else
-// NONMATCHING: frame 120 vs 112 and sp50/sp5C slot offsets, register choice (s1/s2), load scheduling in loop, rodata vs R_ label
 typedef struct ba_snowball_pos_s {
     f32 unk0;
     f32 unk4;
@@ -306,6 +302,10 @@ void func_800BA77C(s32, s16, s16, s16);
 void func_800BA22C(s32, s32);
 void ml_vec3f_copy(f32*, f32*);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_10.s")
+#else
+// NONMATCHING: frame 120 vs 112 and sp50/sp5C slot offsets, register choice (s1/s2), load scheduling in loop, rodata vs R_ label
 void basnowball_entrypoint_10(PlayerState* arg0)
 {
     f32 sp5C[3];
@@ -336,7 +336,41 @@ void basnowball_entrypoint_10(PlayerState* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808007CC_basnowball.s")
+#else
+// NONMATCHING: sp98 (angle dist) kept in  vs spilled to stack in original, stack slots, constant-load order for rand_fBounded args, rodata vs R_ label
+f32 yaw_get(PlayerState*);
+f32 rand_fBounded(f32, f32);
+f32 ml_normalizeAngle_f(f32);
+void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
+
+void func_808007CC_basnowball(PlayerState* arg0)
+{
+    f32 sp7C[3];
+    f32 sp88[3];
+    f32 sp98;
+    f32 spA0;
+    f32 count;
+    f32 a;
+    s32 s3;
+    s32 i;
+
+    s3 = func_800B5BE4(9);
+    player_getCoords(arg0, sp7C);
+    sp98 = SBF->unk1C * 58.0f;
+    sp7C[1] = sp7C[1] + sp98;
+    func_800BA7C4(s3, SBF->unk1C * 0.15f + 0.3f, SBF->unk1C * 0.15f + 0.3f);
+    spA0 = yaw_get(arg0) + 90.0f;
+    count = (f32)(player_getCurrentHealth(arg0) + 1);
+    for (i = 0; (f32)i < count; i++) {
+        ml_vec3f_copy(sp88, sp7C);
+        a = rand_fBounded(0.0f, 90.0f);
+        ml_translateAngleDist_3D(sp88, a, ml_normalizeAngle_f(rand_fBounded(0.0f, 180.0f) + spA0), sp98);
+        func_800BABB8(s3, sp88, 0, 1.0f, D_808010F0_basnowball);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_8080099C_basnowball.s")
 
