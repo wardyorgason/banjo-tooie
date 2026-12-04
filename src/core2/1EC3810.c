@@ -313,7 +313,128 @@ void func_800EA614(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EAA2C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EADFC.s")
+#else
+// NONMATCHING: frame 0xA8 vs 0xB0 (local vectors 12 bytes lower), a delay-slot fill, .rodata vs D_80125E58 for 0.01f
+typedef struct {
+    u32 pad : 27;
+    u32 b4 : 1;
+    u32 b3 : 1;
+    u32 pad2 : 1;
+    u32 b1 : 1;
+    u32 b0 : 1;
+} PropEntFlags;
+
+typedef struct {
+    /* 0x0 */ Unk80132ED0 *unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ u8 unkA;
+    /* 0xB */ u8 unkB;
+} PropEnt;
+
+typedef s32 (*PropHitFn)(Unk80132ED0 *, f32 *, f32, f32 *, s32);
+
+typedef struct {
+    void *unk0;
+    void *unk4;
+    PropHitFn unk8;
+} PropHitTable;
+
+typedef PropHitTable *(*PropHitGetter)(void);
+
+extern PropEnt *func_800E9E88(void *);
+extern PropEnt *func_800E9EB4(void *);
+extern void *_gsproplookup_entrypoint_0(PropEnt *);
+extern void *func_800BFC54(void *);
+extern void *func_800B2720(void *);
+extern s32 func_800AD1AC(void *, void *, f32 *, f32 *, f32, f32 *, f32, f32 *, s32);
+extern s32 func_80103AA0(Unk80132ED0 *);
+extern s32 func_80103CDC(Actor *, s32);
+extern s32 func_800CB854(s32 *);
+extern void func_80103508(Actor *);
+
+s32 func_800EADFC(void *arg0, f32 *arg1, f32 arg2, f32 *arg3, s32 arg4) {
+    PropEnt *e;
+    PropEnt *end;
+    Actor *actor;
+    Unk80132ED0 *s3;
+    PropHitTable *tbl;
+    void *s1;
+    void *s2;
+    f32 *pos;
+    f32 sp88[3];
+    f32 sp7C[3];
+    s32 ret;
+    s32 r;
+    extern void func_800D62E4();
+
+    ret = 0;
+    e = func_800E9E88(arg0);
+    end = func_800E9EB4(arg0);
+    for (; e < end; e++) {
+        if (!((PropEntFlags *)((u8 *)e + 8))->b4) {
+            continue;
+        }
+        if (!((PropEntFlags *)((u8 *)e + 8))->b0) {
+            if (((PropEntFlags *)((u8 *)e + 8))->b1) {
+                s2 = func_800BFC54(_gsproplookup_entrypoint_0(e));
+                s1 = func_800B2720(s2);
+                if (s1 != NULL) {
+                    sp88[0] = e->unk4;
+                    sp88[1] = e->unk6;
+                    sp7C[0] = 0.0f;
+                    sp88[2] = e->unk8;
+                    sp7C[1] = *((u8 *)e + 2) * 2.0f;
+                    sp7C[2] = *((u8 *)e + 3) * 2.0f;
+                    r = func_800AD1AC(s1, (void *)func_800B2840(s2), sp88, sp7C, e->unkA * 0.01f, arg1, arg2, arg3, arg4);
+                    if (r != 0) {
+                        ret = r;
+                    }
+                }
+            }
+        } else if (((PropEntFlags *)((u8 *)e + 8))->b3) {
+            s3 = e->unk0;
+            if (s3->unk18_16) {
+                actor = func_80106790(s3);
+                if (!actor->unk64_17) {
+                    if (s3->unkC != 0) {
+                        tbl = ((PropHitGetter)s3->unkC)();
+                        if (tbl->unk8 != NULL) {
+                            r = tbl->unk8(s3, arg1, arg2, arg3, arg4);
+                            if (r != 0) {
+                                ret = r;
+                            }
+                            continue;
+                        }
+                    }
+                    func_80103328(actor);
+                    pos = actor->position;
+                    if (!((f32)*(u16 *)((u8 *)actor + 0x6A) * actor->scale <= ml_vec3f_distance(arg1, pos) - arg2)) {
+                        if (func_800CB854(NULL) == 1) {
+                            func_80103508(actor);
+                        }
+                        s2 = (void *)func_80103AA0(s3);
+                        s1 = func_800B2720(s2);
+                        if (s1 != NULL) {
+                            r = func_800AD1AC(s1, (void *)func_80103CDC(actor, (s32)s2), pos, actor->rotation, actor->scale, arg1, arg2, arg3, arg4);
+                            if (r != 0) {
+                                ret = r;
+                            }
+                        }
+                        if (s2 != NULL) {
+                            func_800D62E4(s3->unk14);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 int func_800EB15C(Unk80132ED0* arg0)
 {
