@@ -87,6 +87,9 @@ void func_800D93A0(f32[4], f32[3]);
 void func_800D9624(f32[4], f32[4]);
 void func_800D965C(f32[4], f32[4]);
 void func_800F23D0(void*, void*, void*);
+f32 ml_vec3f_distance(f32[3], f32[3]);
+f32 func_800EFB8C(f32*, f32*);
+void func_800F0EF0(s32, f32*);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -485,7 +488,49 @@ void func_80801AC0_ncpoddialog(NcPodDialogUnk2 *arg0, f32 *arg1, f32 *arg2, f32 
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801B98_ncpoddialog.s")
+#else
+// NONMATCHING: stack layout of the locals, one extra saved register, pointer vs index copy loops
+void func_80801B98_ncpoddialog(NcPodDialog *arg0)
+{
+    f32 vec[10][3];
+    NcPodDialogUnk spE8;
+    NcPodDialogUnk sp110;
+    f32 dist;
+    f32 *dst;
+    f32 *src;
+    f32 *vp;
+    s32 i;
+    s32 j;
+
+    sp110.unk0 = ml_normalizeAngle_f(func_800F1DF4(arg0->unk148, arg0->unk58));
+    sp110.unk24 = ml_normalizeAngle_f(func_800F1DF4(arg0->unk148, arg0->unkC4));
+    func_8080189C_ncpoddialog(&sp110);
+    spE8.unk0 = func_800EFB8C(arg0->unk58, arg0->unk148);
+    spE8.unk24 = func_800EFB8C(arg0->unkC4, arg0->unk148);
+    func_80801A30_ncpoddialog(&spE8);
+    func_80801AC0_ncpoddialog((NcPodDialogUnk2 *)arg0->unk58, (f32 *)&sp110, (f32 *)&spE8, arg0->unk148);
+    dist = ml_vec3f_distance(arg0->unkC4, arg0->unk148);
+    ml_vec3f_copy(vec[0], arg0->unk200);
+    ml_vec3f_copy(vec[9], arg0->unkC4);
+    ml_translateAngleDist_3D(vec[9], -arg0->unk13C, arg0->unk140, -dist);
+    for (i = 1; i < 9; i++) {
+        for (j = 0; j < 3; j++) {
+            vec[i][j] = ml_map_f((f32)i, 0.0f, 9.0f, vec[0][j], vec[9][j]);
+        }
+    }
+    for (dst = (f32 *)((u8 *)arg0 + 0x188), vp = vec; vp < vec[10]; dst += 3, vp += 3) {
+        ml_vec3f_copy(dst, vp);
+    }
+    for (src = (f32 *)((u8 *)arg0 + 0x64), dst = (f32 *)((u8 *)arg0 + 0xDC), vp = vec[1]; vp != vec[9]; src += 3, dst += 3, vp += 3) {
+        dst[1] = ml_normalizeAngle_f(func_800F1DF4(vp, src));
+        dst[0] = ml_normalizeAngle_f(-func_800F1828(vp, src));
+        dst[2] = 0.0f;
+    }
+    func_800F0EF0(10, arg0->unkD0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801DB8_ncpoddialog.s")
