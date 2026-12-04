@@ -324,7 +324,41 @@ void func_80800D7C_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800F74_chexploder.s")
+typedef struct {
+    u8 pad0[0x34];
+    u32 pad34 : 17;
+    u32 flag4000 : 1;
+    u32 flag2000 : 1;
+    u32 pad34b : 13;
+} ExploderPart;
+
+void func_80800F74_chexploder(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    u8* p;
+    s32 i;
+    f32 f20;
+    f32 f22;
+    f32 f24;
+    f32 f26;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++, p += 0x3C) {
+        if (!((ExploderPart*)p)->flag4000) {
+            continue;
+        }
+        f20 = rand_fBounded((f32)*(s16*)(mem + 0), (f32)*(s16*)(mem + 2));
+        f22 = rand_fBounded((f32)*(s16*)(mem + 8), (f32)*(s16*)(mem + 0xA));
+        f24 = rand_fBounded((f32)*(s16*)(mem + 4), (f32)*(s16*)(mem + 6));
+        f26 = rand_fBounded((f32)*(s16*)(mem + 4), (f32)*(s16*)(mem + 6));
+        ml_vec3f_set_length((f32*)(p + 0x18), f20);
+        ml_vec3f_set_length((f32*)(p + 0x18), f20);
+        *(s16*)(p + 0x34) = (s16)f22;
+        *(s16*)(p + 0x30) = (s16)f24;
+        *(s16*)(p + 0x32) = (s16)f26;
+    }
+}
 
 void func_808010E0_chexploder(Actor* arg0, Actor* arg1, s32 arg2)
 {
