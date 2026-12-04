@@ -63,6 +63,7 @@ s32 func_800E1C00(Gfx**, ImageStruct*, f32, f32, f32*);
 extern void func_800191F8(f32, f32, f32);
 extern MtxF* func_800E401C(void);
 extern f32 D_8012D498;
+extern f32 D_8012D4A0;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1C00.s")
@@ -528,7 +529,63 @@ f32 func_800E2DF0(void) {
     return scale;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E2E48.s")
+#else
+// NONMATCHING: fp register choice, commutative mul.s operand order and scheduling differ
+void func_800E2E48(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32* arg3)
+{
+    f32 pos[3];
+    f32 sx;
+    f32 sy;
+    s32 w;
+    s32 h;
+    f32 scale;
+    Gfx* g;
+
+    func_800E42F0((GfxCtxPair_800E3220*)arg0, 0);
+    func_800E1DF4((Gfx**)arg0, arg1);
+    if (D_8012D470.unk0 != 0)
+    {
+        w = D_8012D470.unk0;
+    }
+    else
+    {
+        w = arg1->unk8 * 4;
+    }
+    if (D_8012D470.unk2 != 0)
+    {
+        h = D_8012D470.unk2;
+    }
+    else
+    {
+        h = arg1->unkA * 4;
+    }
+    scale = func_800E2DF0();
+    sx = scale * (f32)w / (f32)arg1->unk8;
+    sy = D_8012D470.unk30 * (f32)h / (f32)arg1->unkA;
+    ml_vec3f_assign_value(pos, (f32)(arg3[0] - 0x260), (f32)(0x1C8 - arg3[1]), D_8012D470.unk34);
+    func_80019CD4();
+    func_800191F8(pos[0], pos[1], pos[2]);
+    if (D_8012D498 != 0.0f)
+    {
+        mlMtxRotRoll(D_8012D498);
+    }
+    if (!(w == arg1->unk4 && h == arg1->unk6 && scale == 1.0f && D_8012D4A0 == 1.0f))
+    {
+        mlMtxScale_xyz(sx * (f32)arg1->unk8 / (f32)arg1->unk4, sy * (f32)arg1->unkA / (f32)arg1->unk6, 1.0f);
+    }
+    mlMtxApply(arg0->mtx);
+    g = arg0->gfx++;
+    g->words.w0 = 0xDA380002;
+    g->words.w1 = (u32)arg0->mtx;
+    arg0->mtx++;
+    func_800E2180((Gfx**)arg0, arg1, arg2);
+    gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    func_800E22F0((s32)arg0, (s32)arg1);
+    func_800E4640((Gfx**)arg0);
+}
+#endif
 
 void draw_2D_Image(GraphicsBuffers* arg0, ImageStruct* arg1, s32 arg2, s32* arg3)
 {
