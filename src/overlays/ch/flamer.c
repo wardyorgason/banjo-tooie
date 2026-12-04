@@ -78,8 +78,6 @@ void func_8080000C_chflamer(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800050_chflamer.s")
-
 typedef struct {
     /* 0x00 */ f32 unk0;
     /* 0x04 */ s16 unk4;
@@ -88,6 +86,113 @@ typedef struct {
     /* 0x0E */ u8 padE[2];
     /* 0x10 */ f32 unk10;
 } ChFlamerParticle;
+
+f32 time_getDelta(void);
+s32 timer_reachedZero(f32*);
+s32 func_801072A8(Actor*);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+void func_800FFA88(Unk80132ED0*);
+f32 func_800EFC7C(f32*, f32*);
+void ml_vec3f_set_length(f32*, f32);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void rare_memcpy(void*, void*, int);
+void func_80800738_chflamer(Actor*);
+s32 func_808007A8_chflamer(Actor*, Actor*);
+void func_8080098C_chflamer(Actor*);
+void func_808009C0_chflamer(Actor*, Actor*);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flamer/func_80800050_chflamer.s")
+#else
+// NONMATCHING: sp44/sp50 vectors 4 bytes higher on the stack, loop-tail scheduling
+void func_80800050_chflamer(Actor* arg0)
+{
+    ChFlamerMem* mem;
+    Actor* link;
+    ChFlamerParticle* p;
+    f32 delta;
+    f32 spd;
+    f32 vel;
+    f32 sp50[3];
+    f32 sp44[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    link = (Actor*)_subaddielink_entrypoint_4((s32*)((u8*)mem + 0x1B4));
+    if (link != NULL && func_801072A8(link) == 0) {
+        mem->unk1B0 = func_80103F38(link, NULL);
+        ml_vec3f_copy(arg0->position, link->position);
+        ml_vec3f_copy(arg0->rotation, link->rotation);
+        arg0->scale = link->scale;
+    }
+    func_8080098C_chflamer(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (link == NULL || !(*(u8*)((u8*)link + 0x74) & 1)) {
+            func_80800738_chflamer(arg0);
+            link = NULL;
+        }
+        mem->limit += 2;
+        if (mem->limit >= 0x14) {
+            mem->limit = 0x14;
+            *(u8*)((u8*)arg0 + 0x72) = (*(u8*)((u8*)arg0 + 0x72) & 0xFF03) | 8;
+        }
+        break;
+    case 2:
+        if (timer_reachedZero(&arg0->unk58) || link == NULL || !(*(u8*)((u8*)link + 0x74) & 1)) {
+            func_80800738_chflamer(arg0);
+            link = NULL;
+        }
+        break;
+    case 3:
+        mem->limit--;
+        if (mem->limit <= 0) {
+            mem->limit = 0;
+            if (mem->count == 0) {
+                if (func_800BF8E4() > 0) {
+                    mem->unk0 = _chlightfader_entrypoint_1(mem->unk0, 1.0f, 2);
+                }
+                func_800FFA88(arg0->unk0);
+                return;
+            }
+        }
+        break;
+    }
+    if (func_808007A8_chflamer(arg0, link) != 0) {
+        delta = time_getDelta();
+        spd = delta * 50.0f;
+        vel = delta * 300.0f;
+        p = (ChFlamerParticle*)((u8*)mem + 0x1C);
+        i = 0;
+        while (i < mem->count) {
+            p->unk0 += delta * 15.0f;
+            if ((s32)p->unk0 >= 9) {
+                mem->count--;
+                if (mem->count > 0) {
+                    rare_memcpy(p, (u8*)mem + mem->count * 0x14 + 0x1C, 0x14);
+                }
+                continue;
+            }
+            p->unk4 = p->unk4 + vel;
+            p->pos[1] = p->pos[1] + delta * p->unk4;
+            ml_vec3s_to_vec3f(sp50, p->pos);
+            ml_vec3f_add(sp50, arg0->position);
+            if (func_800EFC7C(sp50, arg0->position) > 1600.0f) {
+                ml_getdiff_vec3f(sp44, arg0->position, sp50);
+                sp44[1] = 0.0f;
+                ml_vec3f_set_length(sp44, spd);
+                p->pos[0] = p->pos[0] + sp44[0];
+                p->pos[2] = p->pos[2] + sp44[2];
+            }
+            p++;
+            i++;
+        }
+    }
+    if (func_800BF8E4() > 0) {
+        func_808009C0_chflamer(arg0, link);
+    }
+}
+#endif
 
 void func_80800434_chflamer(Actor* arg0, s32 arg1)
 {
