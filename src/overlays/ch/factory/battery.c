@@ -10,6 +10,8 @@
 #include "core2/1EA4CD0.h"
 #include "su/baddiedialog.h"
 #include "su/baddietaxi.h"
+#include "su/baddieskeleton.h"
+#include "core2/1EB5980.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x50];
@@ -31,6 +33,13 @@ s32 func_808001F8_chfactorybattery(Actor*, s32, s32);
 void func_8080150C_chfactorybattery(Actor*, s32);
 void func_8080130C_chfactorybattery(Actor*, s32);
 void func_80102FDC(Actor*, f32);
+void func_800C8CB8(s32, f32[3]);
+void func_800C8E84(s32, u32[3]);
+void func_800C8FE0(s32, s32);
+s32 func_800F3214(s32*, s32*, s32*, f32);
+extern Vec3f D_80801B3C_chfactorybattery;
+extern Vec3f D_80801B48_chfactorybattery;
+extern Vec3f D_80801B54_chfactorybattery;
 s32 func_80800678_chfactorybattery(Actor*);
 s32 func_80800480_chfactorybattery(void);
 s32 func_808004E8_chfactorybattery(void);
@@ -230,7 +239,37 @@ void func_808006E4_chfactorybattery(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800760_chfactorybattery.s")
+void func_80800760_chfactorybattery(Actor* arg0)
+{
+    Vec3f sp5C;
+    Vec3f sp50;
+    Vec3f sp44;
+    Vec3f sp38;
+    Vec3f sp2C;
+
+    if (!_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp5C.f)) {
+        return;
+    }
+    if (!((BatteryLocal*)arg0)->unk50) {
+        return;
+    }
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 1
+        || ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 9) {
+        sp50 = D_80801B3C_chfactorybattery;
+        func_800C8CB8(((BatteryLocal*)arg0)->unk50, sp5C.f);
+        func_800C8E84(((BatteryLocal*)arg0)->unk50, (u32*)sp50.f);
+        func_800C8FE0(((BatteryLocal*)arg0)->unk50, 1);
+    } else if (arg0->unk79_4) {
+        sp38 = D_80801B48_chfactorybattery;
+        sp2C = D_80801B54_chfactorybattery;
+        func_800F3214(sp44.f, sp38.f, sp2C.f, rand_fBounded(0.7f, 1.0f));
+        func_800C8CB8(((BatteryLocal*)arg0)->unk50, sp5C.f);
+        func_800C8E84(((BatteryLocal*)arg0)->unk50, (u32*)sp44.f);
+        func_800C8FE0(((BatteryLocal*)arg0)->unk50, 1);
+    } else {
+        func_800C8FE0(((BatteryLocal*)arg0)->unk50, 0);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808008C8_chfactorybattery.s")
 
