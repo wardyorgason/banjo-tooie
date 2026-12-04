@@ -71,11 +71,7 @@ extern s16 D_80127EE0;
 extern void func_80019924(f32 *, f32 *);
 extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
-extern #ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1110.s")
-#else
-// NONMATCHING: stack slot layout of locals (frame 0xB8 vs 0xC0), -1 via lbu/addiu schedule
-s32 func_800B1110(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
+extern s32 func_800B1110(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B1D3C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
 extern s32 func_800B1508(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
 extern s32 func_800B196C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
@@ -124,6 +120,10 @@ s32 func_800B0D80(s16 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0ECC.s")
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1110.s")
+#else
+// NONMATCHING: stack slot layout of locals (frame 0xB8 vs 0xC0), -1 via lbu/addiu schedule
 s32 func_800B1110(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg5, f32 arg6, s32 arg7) {
     f32 sp88[3];
     f32 spA4[3];
@@ -169,6 +169,7 @@ s32 func_800B1110(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg
     }
     return 0;
 }
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1328.s")
