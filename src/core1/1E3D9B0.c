@@ -38,7 +38,7 @@ void func_80025ED0(void *arg0, s32 arg1)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3D9B0/func_80025F20.s")
 #else
-// NONMATCHING: original (unoptimised-style core1) spills its arg and reloads it, 40-byte frame; build keeps it in a register, 32 bytes
+// NONMATCHING: original (unoptimised-style core1) spills its arg and reloads it, 40-byte frame, dead b/nop tail; build keeps it in a register, 32 bytes
 void func_80025F20(void *arg0)
 {
 	Unk80020C08B sp18;
