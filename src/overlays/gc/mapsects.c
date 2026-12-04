@@ -1113,4 +1113,23 @@ s32 gcmapsects_entrypoint_26(u8 *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_27.s")
+#else
+// NONMATCHING: stack frame 32 vs 40 (original has one extra 4-byte slot; all spill slots +4)
+s32 gcmapsects_entrypoint_27(s32 arg0) {
+    u8 *base;
+
+    base = func_800BF704();
+    if (base[0x77] == 0) {
+        return 0;
+    }
+    if (((MapsectsSectBits *)((Mapsects *)base)->unk68)[arg0].unk4C_31 != 0) {
+        if (func_800D6B0C(((MapsectsSectFull *)((Mapsects *)base)->unk68)[arg0].unk40) != 0) {
+            func_800D62E4(((MapsectsSectFull *)((Mapsects *)base)->unk68)[arg0].unk40);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
