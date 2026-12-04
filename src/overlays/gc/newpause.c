@@ -83,13 +83,15 @@ void gcnewpause_entrypoint_1(PauseState* a0)
 	heap_free(a0);
 }
 
-#ifndef NON_MATCHING
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newpause/gcnewpause_entrypoint_2.s")
 #else
+// NONMATCHING: frame size 64 vs 56 (extra spill slot for the timer byte), registers, jump table label
 //Functionality update
 u32 gcnewpause_entrypoint_2(PauseState* pauseMenu) {
 	u32 PageHeaderState;
 	u32 F2COutput;
+	u32 sfxTimer;
 	f32 joystick[2]; //X and Y of the Joystick I tried a struct but this matched better
 
 	func_800D2574();
@@ -115,10 +117,11 @@ u32 gcnewpause_entrypoint_2(PauseState* pauseMenu) {
 	case 0x2: //Totals Pages
 		func_80016068(pauseMenu->unkC, &joystick);
 		timer_reachedZero(&pauseMenu->Timer);
-		if (pauseMenu->SoundEffectTimerPageOpen != 0)
+		if (*(u8*)&pauseMenu->SoundEffectTimerPageOpen != 0)
 		{
-			pauseMenu->SoundEffectTimerPageOpen--;
-			if (pauseMenu->SoundEffectTimerPageOpen == 0)
+			sfxTimer = *(u8*)&pauseMenu->SoundEffectTimerPageOpen - 1;
+			pauseMenu->SoundEffectTimerPageOpen = sfxTimer;
+			if ((u8)sfxTimer == 0)
 			{
 				_gcaudiolist_entrypoint_1(0x2, 0x4650);
 			}
