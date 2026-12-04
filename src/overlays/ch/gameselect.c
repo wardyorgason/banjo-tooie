@@ -1293,7 +1293,40 @@ s32 arg4;
     actor->actorData[5]++;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808032CC_chgameselect.s")
+#else
+// NONMATCHING: move s0,zero one instruction later; float in .rodata+140
+void func_808032CC_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    Actor* actor;
+    OptionState* mem;
+    u8* p;
+    s32 n;
+    s32 i;
+
+    actor = func_80106790(arg0);
+    _gcnewoption_entrypoint_4(actor, 0, _gcnewoption_entrypoint_35, 0, arg1);
+    mem = actor_getAdditionalMem(actor, 0);
+    _gcnewoption_entrypoint_36(mem);
+    if (arg3 <= 0) {
+        arg3 = 5;
+    }
+    n = actor->actorData[5];
+    _gcnewoption_entrypoint_8(mem, (n < arg3) ? n : arg3);
+    _gcnewoption_entrypoint_9(mem, actor->actorData[5]);
+    _gcnewoption_entrypoint_10(mem, 2);
+    actor->actorData[6] = arg2;
+    p = actor_getAdditionalMem(actor, 1);
+    for (i = 0; i < (s32)actor->actorData[5]; i++) {
+        _gcnewoption_entrypoint_31(mem, i, *(s16*)(p + 4));
+        p += 6;
+    }
+    _gcnewoption_entrypoint_40(mem, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_42(mem, 0.1f);
+    _gcnewoption_entrypoint_11(mem);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803420_chgameselect.s")
 
