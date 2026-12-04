@@ -41,6 +41,12 @@ s32 func_80100AC4(s32);
 void func_800DF720(s32);
 void func_80101934(Actor *);
 s32 func_80103D70(Actor *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 func_80101E14(Actor *, f32);
+u8 _subaddieaudioquick_entrypoint_1(Actor *, f32 *);
+void func_800C3868(u8, f32, f32, f32, f32);
+u8 func_800C4350(u8, f32 *, s16 *);
+extern s16 D_80803008_chinflatableboss[];
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -304,7 +310,21 @@ void func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802058_chinflatableboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802264_chinflatableboss.s")
+void func_80802264_chinflatableboss(Actor *arg0, f32 arg1, f32 arg2, f32 *arg3, s16 arg4)
+{
+    s32 i;
+    f32 f;
+    u8 id;
+
+    for (i = 0; i < arg4; i++) {
+        if (func_80101E14(arg0, arg3[i])) {
+            f = ml_map_f((f32)i, 0.0f, (f32)arg4, arg1, arg2);
+            id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+            func_800C3868(id, 0.15f, 0.25f, f, f + 0.12f);
+            func_800C4350(id, arg0->position, D_80803008_chinflatableboss);
+        }
+    }
+}
 
 f32 func_808023B0_chinflatableboss(Actor *arg0)
 {
