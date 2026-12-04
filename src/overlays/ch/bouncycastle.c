@@ -166,7 +166,30 @@ void func_8080045C_chbouncycastle(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080051C_chbouncycastle.s")
+#else
+// NONMATCHING: two prologue instructions scheduled differently, .rodata vs R_ labels
+void func_8080051C_chbouncycastle(Actor* arg0) {
+    s32 i;
+    s32 n;
+    f32* p;
+    f32 val;
+    u8 id;
+
+    n = 4;
+    p = (f32*)&D_80800A5C_chbouncycastle;
+    for (i = 0; i < n; i++) {
+        if (func_80101E14(arg0, *p)) {
+            val = ml_map_f(i, 0.0f, n - 1, 0.3f, 0.5f);
+            id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+            func_800C3868(id, 0.15f, 0.25f, val, val + 0.12f);
+            func_800C4350(id, arg0->position, (s16*)&D_80800A50_chbouncycastle);
+        }
+        p++;
+    }
+}
+#endif
 
 void func_80101FDC(Actor*, u32);
 s32 timer_reachedZero(f32*);
