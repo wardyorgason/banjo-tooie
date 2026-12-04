@@ -70,7 +70,38 @@ s32 func_800BA2C4(void) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800BA2E8.s")
+#else
+// NONMATCHING: p->unk94 recomputes (p+len)+0xD4 (addu + addiu) instead of reusing v1=(p+0xD4); $t7 vs $t8
+s32 func_800BA2E8(s32 arg0) {
+    unkStruct800BA198 *p;
+    s32 len;
+
+    len = arg0 * 0x3C;
+    p = heap_alloc(len + 0xD4);
+    rare_memset(p, 0, len + 0xD4);
+    p->unk7 = 2;
+    p->unk83 = 0xFF;
+    p->unk82 = 0xFF;
+    p->unk81 = 0xFF;
+    p->unk80 = 0xFF;
+    p->unk1C = 1.0f;
+    func_800BA4D0(p, -0x8000);
+    func_800BA568(p, 0x7FFF);
+    func_800BA894(p, 0.0f, 5.0f);
+    func_800BA8F8(p, 0.0f, 5.0f);
+    func_800BA4C4(p, 0.9f);
+    func_800BA554(p, 1.0f, 1.0f);
+    func_800BA7C4(p, 1.0f, 1.0f);
+    p->unk8C = (s32)((u8 *)p + 0xD4);
+    p->unk90 = (s32)((u8 *)p + 0xD4);
+    p->unk94 = (s32)((u8 *)p + 0xD4) + len;
+    p->unk52 = 1;
+    p->unk53 = 1;
+    return (s32)p;
+}
+#endif
 
 void func_800BA3FC(s32 arg0, AssetId arg1) {
     unkStruct800BA198 *p = (unkStruct800BA198 *)arg0;
