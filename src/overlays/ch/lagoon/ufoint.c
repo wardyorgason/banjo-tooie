@@ -410,4 +410,28 @@ void chlagoonufoint_entrypoint_5(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk8013
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_6.s")
+#else
+// NONMATCHING: register allocation (end ptr in v1 vs a0), tail scheduling, and 0.8f/0.2f load from .rodata instead of R_8080192C/R_80801930
+void chlagoonufoint_entrypoint_6(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a;
+    f32 scale;
+    s16 offset;
+    u8* end;
+
+    a = func_80106790(arg4);
+    scale = *(f32*)((u8*)a + 0x24) * 0.8f + 0.2f;
+    end = arg1 + (arg3 << 4);
+    offset = (s16)(s32)*(f32*)((u8*)a + 0x14 + ((arg0 - 1) % 4) * 4);
+    while (arg1 < end) {
+        *(u8*)(arg2 + 0xC) = (u8)((f32)*(u8*)(arg1 + 0xC) * scale);
+        *(u8*)(arg2 + 0xD) = (u8)((f32)*(u8*)(arg1 + 0xD) * scale);
+        *(u8*)(arg2 + 0xE) = (u8)((f32)*(u8*)(arg1 + 0xE) * scale);
+        *(s16*)(arg2 + 0xA) = *(s16*)(arg1 + 0xA) + offset;
+        arg1 += 16;
+        arg2 += 16;
+    }
+}
+#endif
