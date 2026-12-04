@@ -386,7 +386,60 @@ void func_808009C8_chfactorybattery(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80801040_chfactorybattery.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080130C_chfactorybattery.s")
+void func_8080130C_chfactorybattery(Actor* arg0, s32 arg1)
+{
+    s32 flag;
+
+    switch (arg1) {
+    case 1:
+    case 9:
+        arg0->unk79_4 = 0;
+        arg0->unk58 = 6.0f;
+        break;
+    case 6:
+        *(f32*)((u8*)arg0 + 0x24) = 800.0f;
+        if (actor_getAdditionalMem(arg0, 0) == 0) {
+            func_80100074(arg0, 0, 8);
+        }
+        if (actor_getAdditionalMem(arg0, 1) == 0) {
+            func_80100074(arg0, 1, 0xC);
+            _subaddierouteDll_entrypoint_3(arg0, actor_getAdditionalMem(arg0, 1), arg0->position);
+        }
+        if (actor_getAdditionalMem(arg0, 0)) {
+            _subaddiefx_entrypoint_1(arg0, actor_getAdditionalMem(arg0, 0));
+        }
+        break;
+    case 7:
+    case 10:
+        func_800F7A2C(character_getActiveIndex(), 5, arg0->position);
+        arg0->unk58 = 1.0f;
+        break;
+    case 8:
+        arg0->unk64_20 = 0;
+        arg0->unk79_4 = 0;
+        arg0->unk58 = 0.0f;
+        if (actor_getAdditionalMem(arg0, 0)) {
+            _subaddiefx_entrypoint_1(arg0, actor_getAdditionalMem(arg0, 0));
+        }
+        break;
+    case 5:
+        flag = func_80800480_chfactorybattery();
+        if (flag) {
+            flag_setValueTrue(flag);
+            flag_setValueTrue(func_80800678_chfactorybattery(arg0) + 0x1B1);
+        }
+    case 13:
+        actor_disableCollision(arg0);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 11:
+    case 12:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
 
 void func_808014C0_chfactorybattery(Actor* arg0)
 {
