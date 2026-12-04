@@ -44,6 +44,12 @@ s32 _subaddiedialog_entrypoint_13(Unk80132ED0*, s16, s32);
 s32 func_80800000_gcdialogexec(Unk80132ED0*, s32);
 void _gldialog_entrypoint_5(s32);
 void heap_free(void*);
+s32 _subaddiedialog_entrypoint_12(Unk80132ED0*, s16, s8);
+s32 func_800A9C98(void);
+s32 func_800F6438(u32);
+void func_800F82D4(s32, s32);
+void func_800FECB8(u32);
+void func_80800164_gcdialogexec();
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800000_gcdialogexec.s")
@@ -99,7 +105,36 @@ void func_808000A0_gcdialogexec(arg0) GcDialogExec* arg0;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800164_gcdialogexec.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808001DC_gcdialogexec.s")
+#else
+// NONMATCHING: bit test result goes to $t2 instead of $t3
+void func_808001DC_gcdialogexec(GcDialogExec* arg0)
+{
+    *(s16*)((u8*)arg0 + 0x164) = arg0->unk162;
+    if (arg0->unk170 != 0) {
+        if (arg0->unk168 == NULL) {
+            ((void (*)(Unk80132ED0*, s16, s8))arg0->unk170)(arg0->unk168, arg0->unk162, *(s8*)((u8*)arg0 + 0x160));
+        } else if (func_80800000_gcdialogexec(arg0->unk168, arg0->unk16C) != 0) {
+            ((void (*)(Unk80132ED0*, s16, s8))arg0->unk170)(arg0->unk168, arg0->unk162, *(s8*)((u8*)arg0 + 0x160));
+        }
+    }
+    if (arg0->unk168 != NULL && func_80800000_gcdialogexec(arg0->unk168, arg0->unk16C) != 0) {
+        if (*(u16*)((u8*)arg0->unk168 + 0x18) & 1) {
+            _subaddiedialog_entrypoint_12(arg0->unk168, arg0->unk162, *(s8*)((u8*)arg0 + 0x160));
+        }
+    }
+    if (*(u16*)((u8*)arg0 + 0x15A) & 8) {
+        if (func_800A9C98() == 0 || (s32)(*(u32*)((u8*)arg0 + 0x15C) << 20) >= 0) {
+            if (func_800F6438(*(u32*)((u8*)arg0 + 0x17C)) != 0) {
+                func_800F82D4(*(s32*)((u8*)arg0 + 0x17C), 0);
+            }
+        }
+    }
+    func_800FECB8(0);
+    func_80800164_gcdialogexec(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808002E4_gcdialogexec.s")
 
