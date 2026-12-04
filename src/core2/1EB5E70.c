@@ -612,7 +612,68 @@ void func_800DD65C(Gfx **gfx, Struct_800DD65C *arg1) {
     gSPDisplayList((*gfx)++, osVirtualToPhysical(addr));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD728.s")
+#else
+// NONMATCHING: same calls, stores and DLs; frame is 8 bytes smaller and the loop cursor/arg1 registers differ
+void func_800DD728(GfxCtx_800DCF48 *arg0, s16 *arg1) {
+    void *mtx1;
+    void *mtx2;
+    s32 sp6C;
+    s32 sp68;
+    s16 *cur;
+    s16 next;
+
+    sp6C = arg1[0x16];
+    sp68 = arg1[0x16];
+    mtx1 = mlMtx_get_stack_pointer();
+    mtx2 = func_80018BB4();
+    mlMtxApply(arg0->mtx);
+    if (arg1[0x17] & 1) {
+        if (arg1[0x10]) {
+            func_8010F070(mtx1, &sp68, arg1[0x10]);
+        }
+        if (arg1[0xA]) {
+            func_8010F070(mtx2, &sp68, arg1[0xA]);
+        }
+    }
+    if (D_8012CEC4) {
+        if (arg1[0x10]) {
+            D_8012CEC4(mtx1, &sp6C, arg1[0x10]);
+        }
+        if (arg1[0xA]) {
+            D_8012CEC4(mtx2, &sp6C, arg1[0xA]);
+        }
+    }
+    gSPDisplayList(arg0->gfx++, osVirtualToPhysical(&D_8012C960->dl[arg1[4]]));
+    if (arg1[5] != 0) {
+        cur = arg1 + 1;
+        do {
+            if (arg1[0x17] & 1) {
+                if (cur[0x10]) {
+                    func_8010F070(mtx1, &sp68, cur[0x10]);
+                }
+                if (cur[0xA]) {
+                    func_8010F070(mtx2, &sp68, cur[0xA]);
+                }
+            }
+            if (D_8012CEC4) {
+                if (cur[0x10]) {
+                    D_8012CEC4(mtx1, &sp6C, cur[0x10]);
+                }
+                if (cur[0xA]) {
+                    D_8012CEC4(mtx2, &sp6C, cur[0xA]);
+                }
+            }
+            gSPMatrix(arg0->gfx++, arg0->mtx, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+            gSPDisplayList(arg0->gfx++, osVirtualToPhysical(&D_8012C960->dl[cur[4]]));
+            next = cur[5];
+            cur++;
+        } while (next != 0);
+    }
+    arg0->mtx++;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD998.s")
 
