@@ -298,9 +298,175 @@ s32 func_808005CC_chdodgemcontrol(s32 arg0)
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080061C_chdodgemcontrol.s")
+extern void func_800FDC28(s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808006CC_chdodgemcontrol.s")
+void func_8080061C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    arg2 |= 6;
+    switch (arg1) {
+    case 0x10D9:
+    case 0x10DA:
+        func_800FC6B0(0x10);
+        func_800FDC28(0);
+        break;
+    case 0x10D4:
+    case 0x10D5:
+    case 0x10D6:
+    case 0x10EC:
+    case 0x10EE:
+    case 0x10F0:
+        func_800FC6B0(0x16);
+        func_800FDC28(0);
+        break;
+    case 0x10D7:
+    case 0x10ED:
+    case 0x10EF:
+    case 0x10F1:
+        func_800FC6B0(0x17);
+        func_800FDC28(0);
+        break;
+    case 0x10D8:
+    case 0x10DB:
+    case 0x10DC:
+    case 0x10DD:
+    case 0x10DE:
+    case 0x10DF:
+    case 0x10E0:
+    case 0x10E1:
+    case 0x10E2:
+    case 0x10E3:
+    case 0x10E4:
+    case 0x10E5:
+    case 0x10E6:
+    case 0x10E7:
+    case 0x10E8:
+    case 0x10E9:
+    case 0x10EA:
+    case 0x10EB:
+    default:
+        break;
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x22);
+}
+
+extern void func_800CE8D8(s32, f32, s32);
+extern void func_800CE88C(s32, s32);
+extern void flag_setValue(s32, s32);
+extern u32 _gcgoto_entrypoint_1(u32, u32);
+extern void _gcfrontend_entrypoint_10(void);
+extern void _gcfrontend_entrypoint_11(void);
+
+void func_808006CC_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x10D9:
+    case 0x10DA:
+        _gcfrontend_entrypoint_10();
+        break;
+    case 0x10FC:
+        func_8080061C_chdodgemcontrol(arg0, 0x10D3, 0);
+        break;
+    case 0x10D3:
+    case 0x10EB:
+        func_800CE8D8(0, func_808005CC_chdodgemcontrol(arg0->unk79_4), func_808005CC_chdodgemcontrol(arg0->unk79_4));
+        func_800CE88C(0, 1);
+        func_808019C4_chdodgemcontrol(arg0, 0);
+        *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+        func_800FDC28(0xC);
+        break;
+    case 0x10D4:
+        flag_setValue(0xA9, 1);
+        _gcgoto_entrypoint_1(0xDD, 5);
+        break;
+    case 0x10D5:
+        flag_setValue(0xAA, 1);
+        _gcgoto_entrypoint_1(0xDD, 5);
+        break;
+    case 0x10D6:
+        flag_setValue(0xB0, 1);
+        _gcgoto_entrypoint_1(0xDD, 5);
+        break;
+    case 0xCEB:
+        if (func_800D395C() != 0) {
+            if (arg2 == 1) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else if (arg2 == 1) {
+            _gcgoto_entrypoint_1(map_getCurrent(), 1);
+        } else {
+            _gcgoto_entrypoint_1(0xDD, 5);
+        }
+        break;
+    case 0x10D7:
+    case 0x10EC:
+    case 0x10ED:
+    case 0x10EE:
+    case 0x10EF:
+    case 0x10F0:
+    case 0x10F1:
+        func_8080061C_chdodgemcontrol(arg0, 0xCEB, 0x40);
+        break;
+    case 0x10BB:
+    case 0x10BC:
+    case 0x10BD:
+        mem[0xC4] = 1;
+    case 0x10BE:
+    case 0x10BF:
+    case 0x10C0:
+    case 0x10C1:
+    case 0x10C2:
+    case 0x10C3:
+    case 0x10C4:
+    case 0x10C5:
+    case 0x10C6:
+    case 0x10C7:
+    case 0x10C8:
+    case 0x10C9:
+    case 0x10CA:
+    case 0x10CB:
+    case 0x10CC:
+    case 0x10CD:
+    case 0x10CE:
+    case 0x10CF:
+    case 0x10D0:
+    case 0x10D1:
+    case 0x10D2:
+    case 0x10D8:
+    case 0x10DB:
+    case 0x10DC:
+    case 0x10DD:
+    case 0x10DE:
+    case 0x10DF:
+    case 0x10E0:
+    case 0x10E1:
+    case 0x10E2:
+    case 0x10E3:
+    case 0x10E4:
+    case 0x10E5:
+    case 0x10E6:
+    case 0x10E7:
+    case 0x10E8:
+    case 0x10E9:
+    case 0x10EA:
+    case 0x10F2:
+    case 0x10F3:
+    case 0x10F4:
+    case 0x10F5:
+    case 0x10F6:
+    case 0x10F7:
+    case 0x10F8:
+    case 0x10F9:
+    case 0x10FA:
+    case 0x10FB:
+    default:
+        break;
+    }
+}
 
 s32 func_808008EC_chdodgemcontrol(Actor *arg0)
 {
@@ -315,7 +481,150 @@ s32 func_808008EC_chdodgemcontrol(Actor *arg0)
     return 0;
 }
 
+extern s32 _capod_entrypoint_17(f32);
+extern void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+extern void _subaddiemulti_entrypoint_4(s32);
+extern s32 func_800DA9E4(s32, s32);
+extern void func_808004E4_chdodgemcontrol(Actor *, s32);
+extern Actor *func_80801844_chdodgemcontrol(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800938_chdodgemcontrol.s")
+#else
+// NONMATCHING: dead map_getCurrent()==0xDE/0xDF compare dropped, scheduling/branch-likely, .rodata vs jtbl label
+s32 func_80800938_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xB:
+        mem[0xC3] = 1;
+        return 3;
+    case 0xE:
+        switch (arg0->unk79_4) {
+        case 0:
+            if (_capod_entrypoint_17(0.5f) != 0) {
+                func_80801A3C_chdodgemcontrol(arg0, 1, 2);
+            }
+            break;
+        case 1:
+            if (_capod_entrypoint_17(0.5f) != 0) {
+                func_80801A3C_chdodgemcontrol(arg0, 2, 2);
+            }
+            break;
+        case 2:
+            if (_capod_entrypoint_17(0.5f) != 0) {
+                func_80801A3C_chdodgemcontrol(arg0, 3, 2);
+            }
+            break;
+        }
+        return 3;
+    case 0x49:
+        arg0 = func_80801844_chdodgemcontrol(arg0);
+        switch (map_getCurrent()) {
+        case 0xDE:
+        case 0xDF:
+            break;
+        }
+        switch (arg0->unk79_4) {
+        case 0:
+        case 1:
+        case 2:
+            if (func_800DA9E4(arg0->unk79_4 + 0x419, 1) == 0 && func_800D395C() == 0) {
+                _capod_entrypoint_13(arg0->unk0, NULL, 1, 0x2020);
+                mem[0xC6] = 1;
+                break;
+            }
+            mem[0xC4] = 1;
+            mem[0xC3] = 1;
+            func_800A54F8(0);
+            return 1;
+        case 3:
+            mem[0xC4] = 1;
+            mem[0xC3] = 1;
+            _subaddiemulti_entrypoint_4(0);
+            return 1;
+        default:
+            return 1;
+        }
+        break;
+    case 0x2E:
+        func_808006CC_chdodgemcontrol(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x30:
+        switch (((s16 *)&arg2)[0]) {
+        case 0x10FC:
+            if (((s16 *)&arg2)[1] == 0) {
+                return func_808008EC_chdodgemcontrol(arg0);
+            }
+            return func_808005CC_chdodgemcontrol(arg0->unk79_4);
+        case 0x10D9:
+            return mem[0xC1];
+        case 0x10D4:
+        case 0x10D5:
+        case 0x10D6:
+        case 0x10EC:
+        case 0x10EE:
+        case 0x10F0:
+            return *(s32 *)(mem + 0x10);
+        case 0x10ED:
+            return func_800D211C(0x8A);
+        case 0x10EF:
+            return func_800D211C(0x8B);
+        case 0x10F1:
+            return func_800D211C(0x8C);
+        case 0x10D7:
+            return func_808008EC_chdodgemcontrol(arg0);
+        case 0x10D8:
+        case 0x10DA:
+        case 0x10DB:
+        case 0x10DC:
+        case 0x10DD:
+        case 0x10DE:
+        case 0x10DF:
+        case 0x10E0:
+        case 0x10E1:
+        case 0x10E2:
+        case 0x10E3:
+        case 0x10E4:
+        case 0x10E5:
+        case 0x10E6:
+        case 0x10E7:
+        case 0x10E8:
+        case 0x10E9:
+        case 0x10EA:
+        case 0x10EB:
+        case 0x10F2:
+        case 0x10F3:
+        case 0x10F4:
+        case 0x10F5:
+        case 0x10F6:
+        case 0x10F7:
+        case 0x10F8:
+        case 0x10F9:
+        case 0x10FA:
+        case 0x10FB:
+            break;
+        }
+        break;
+    case 0x3D:
+        if (arg2 == -1) {
+            for (i = 0; i < mem[0xC5]; i++) {
+                if (mem[0xAC + i] == 0) {
+                    func_808004E4_chdodgemcontrol(arg0, i);
+                    return 1;
+                }
+            }
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80800CA0_chdodgemcontrol.s")
@@ -876,7 +1185,138 @@ void func_80802104_chdodgemcontrol(Actor *arg0)
     func_80018820(arg0->unk6C_0, 0.5f, 1.0f);
 }
 
+extern f32 time_getDelta(void);
+extern f32 func_800138D0(f32);
+extern f32 mlAbsF(f32);
+extern s32 func_80102CF4(Actor *, f32);
+extern void func_80102B2C(Actor *, f32);
+extern void ml_vec3f_apply_scale(f32 *, f32);
+extern f32 func_800F1DCC(f32, f32);
+extern f32 func_808046EC_chdodgemcontrol(Actor *);
+extern void func_808039B8_chdodgemcontrol(Actor *);
+extern void func_80802104_chdodgemcontrol(Actor *);
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+} DodgemAct2180;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802180_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack frame 0xA0 vs 0x90 (local slots shifted), .rodata vs R_ labels for float constants
+
+void func_80802180_chdodgemcontrol(Actor *arg0)
+{
+    f32 *mem;
+    f32 dt;
+    f32 sp80;
+    f32 sp84;
+    f32 diff;
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32 *pos;
+    f32 *vel;
+
+    mem = (f32 *)actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    diff = func_800F1DCC(arg0->rotation[1], arg0->unk54);
+    ((DodgemAct2180 *)arg0)->unk24 *= 0.95f;
+    sp84 = mlAbsF(func_800138D0(diff));
+    sp80 = func_808046EC_chdodgemcontrol(arg0) * (1.1f - sp84) * dt;
+    mem[3] *= 0.8f;
+    ml_vec3f_getVecFromYaw(sp74, arg0->rotation[1], -40.0f);
+    pos = arg0->position;
+    ml_vec3f_add(pos, sp74);
+    if (func_80102CF4(arg0, sp80) == 0) {
+        func_80102B2C(arg0, sp80);
+    }
+    arg0->rotation[1] += mem[3];
+    ml_vec3f_getVecFromYaw(sp74, arg0->rotation[1], 40.0f);
+    ml_vec3f_add(pos, sp74);
+    ml_vec3f_getVecFromYaw(sp5C, arg0->rotation[1], 48.75f);
+    ml_vec3f_add(sp5C, pos);
+    ml_vec3f_getVecFromYaw(sp68, arg0->rotation[1], ((DodgemAct2180 *)arg0)->unk24);
+    ml_vec3f_add(sp68, mem);
+    if (sp68[0] < 0.0f) {
+        sp68[0] = -sp68[0];
+    }
+    if (sp68[2] < 0.0f) {
+        sp68[2] = -sp68[2];
+    }
+    if (arg0->position[0] < -629.0f) {
+        arg0->position[0] = -629.0f;
+        ml_vec3f_getVecFromYaw(mem, 90.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (sp5C[0] < -655.0f) {
+        sp5C[0] = -655.0f;
+        ml_vec3f_getVecFromYaw(sp50, arg0->rotation[1], 48.75f);
+        arg0->position[0] = sp5C[0] - sp50[0];
+        ml_vec3f_getVecFromYaw(mem, 90.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (629.0f < arg0->position[0]) {
+        arg0->position[0] = 629.0f;
+        ml_vec3f_getVecFromYaw(mem, 270.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (655.0f < sp5C[0]) {
+        sp5C[0] = 655.0f;
+        ml_vec3f_getVecFromYaw(sp44, arg0->rotation[1], 48.75f);
+        arg0->position[0] = sp5C[0] - sp44[0];
+        ml_vec3f_getVecFromYaw(mem, 270.0f, sp68[0] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (629.0f < arg0->position[2]) {
+        arg0->position[2] = 629.0f;
+        ml_vec3f_getVecFromYaw(mem, 180.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (655.0f < sp5C[2]) {
+        sp5C[2] = 655.0f;
+        ml_vec3f_getVecFromYaw(sp38, arg0->rotation[1], 75.0f);
+        arg0->position[2] = sp5C[2] - sp38[2];
+        ml_vec3f_getVecFromYaw(mem, 180.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (arg0->position[2] < -629.0f) {
+        arg0->position[2] = -629.0f;
+        ml_vec3f_getVecFromYaw(mem, 0.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    if (sp5C[2] < -655.0f) {
+        sp5C[2] = -655.0f;
+        ml_vec3f_getVecFromYaw(sp2C, arg0->rotation[1], 48.75f);
+        arg0->position[2] = sp5C[2] - sp2C[2];
+        ml_vec3f_getVecFromYaw(mem, 0.0f, sp68[2] * 1.25f);
+        ((DodgemAct2180 *)arg0)->unk24 = 0.0f;
+        func_80802104_chdodgemcontrol(arg0);
+    }
+    vel = (f32 *)((u8 *)arg0 + 0x28);
+    ml_vec3f_getVecFromYaw(vel, arg0->rotation[1], ((DodgemAct2180 *)arg0)->unk24);
+    ml_vec3f_add(vel, mem);
+    ml_vec3f_apply_scale(vel, dt);
+    ml_vec3f_add(pos, vel);
+    ml_vec3f_apply_scale(mem, 0.7f);
+    if (mem[6] != 0.0f) {
+        mem[6] -= dt;
+    }
+    func_808039B8_chdodgemcontrol(arg0);
+}
+#endif
 
 void func_808026D0_chdodgemcontrol(Actor *arg0)
 {
@@ -935,9 +1375,247 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808028E4_chdodgemcontrol.s")
+extern s32 func_801022E4(Actor *);
+extern s32 func_8008B28C(void *);
 
+void func_808028E4_chdodgemcontrol(Actor *arg0)
+{
+    f32 f;
+
+    f = func_800F1DCC(arg0->rotation[1], arg0->unk54);
+    if (arg0->unk64_20) {
+        if (10.0f < f) {
+            func_800904C8(0x75);
+        } else if (f < -10.0f) {
+            func_800904C8(0x76);
+        } else {
+            func_800904C8(0x74);
+        }
+        return;
+    }
+    if (10.0f < f) {
+        switch (func_801022E4(arg0)) {
+        case 0x105:
+            anctrl_setIndex(func_80104248(arg0), 0x106);
+            func_80101CDC(arg0, 0.5f);
+            anctrl_setPlaybackType(func_80104248(arg0), 1);
+            func_8008B188(func_80104248(arg0), 1);
+            anctrl_start(func_80104248(arg0));
+            break;
+        case 0x107:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_8008B188(func_80104248(arg0), 0);
+                func_80101CDC(arg0, 3.0f);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x108:
+        case 0x109:
+        case 0x10A:
+        case 0x10B:
+            if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x106:
+        default:
+            break;
+        }
+    } else if (f < -10.0f) {
+        switch (func_801022E4(arg0)) {
+        case 0x105:
+            anctrl_setIndex(func_80104248(arg0), 0x107);
+            func_80101CDC(arg0, 0.5f);
+            anctrl_setPlaybackType(func_80104248(arg0), 1);
+            func_8008B188(func_80104248(arg0), 1);
+            anctrl_start(func_80104248(arg0));
+            break;
+        case 0x106:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_80101CDC(arg0, 3.0f);
+                func_8008B188(func_80104248(arg0), 0);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x108:
+        case 0x109:
+        case 0x10A:
+        case 0x10B:
+            if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x107:
+        default:
+            break;
+        }
+    } else {
+        switch (func_801022E4(arg0)) {
+        case 0x106:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_80101CDC(arg0, 3.0f);
+                func_8008B188(func_80104248(arg0), 0);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x107:
+            if (func_8008B28C(func_80104248(arg0)) != 0) {
+                func_80101CDC(arg0, 3.0f);
+                func_8008B188(func_80104248(arg0), 0);
+            } else if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x108:
+        case 0x109:
+        case 0x10A:
+        case 0x10B:
+            if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+                func_80802720_chdodgemcontrol(arg0);
+            }
+            break;
+        case 0x105:
+        default:
+            break;
+        }
+    }
+}
+
+extern f32 ml_mapRangeUnsafe_f(f32, f32, f32, f32, f32);
+extern void _subaddieaudioloop_entrypoint_4(Actor *, f32 *, s32, s32 *);
+extern void func_800C31DC(s32, f32);
+extern void func_800C3058(s32, s32);
+extern void func_800C4B70(s32);
+extern s32 _subaddiejoy_entrypoint_2(Actor *, s32, f32 *);
+extern s32 func_80101E14(Actor *, f32);
+extern s32 func_80101E4C(Actor *, s32 *);
+extern void func_80802180_chdodgemcontrol(Actor *);
+extern void func_8080349C_chdodgemcontrol(Actor *);
+extern void func_808037C8_chdodgemcontrol(Actor *);
+extern void func_80803200_chdodgemcontrol(Actor *);
+extern void func_8080476C_chdodgemcontrol(Actor *);
+extern s32 D_80804D10_chdodgemcontrol[];
+extern s32 D_80804DA4_chdodgemcontrol[];
+extern s32 D_80804D48_chdodgemcontrol[];
+extern s32 D_80804D5C_chdodgemcontrol[];
+extern s32 D_80804D74_chdodgemcontrol[];
+extern s32 D_80804D8C_chdodgemcontrol[];
+extern s32 D_80804F74_chdodgemcontrol[];
+extern s32 D_80804F84_chdodgemcontrol[];
+extern s32 D_80804F94_chdodgemcontrol[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80802D04_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack frame 0x58 vs 0x50 (local slots 4-8 bytes off), .rodata vs R_/jtbl labels
+void func_80802D04_chdodgemcontrol(Actor *arg0)
+{
+    f32 *mem;
+    f32 dt;
+    f32 sp44;
+    f32 sp40;
+    s32 sp28;
+
+    mem = (f32 *)actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    if (0.0f <= mem[7]) {
+        mem[7] -= dt;
+    }
+    if (10.0f < ((DodgemAct2180 *)arg0)->unk24) {
+        sp44 = ml_mapRangeUnsafe_f(((DodgemAct2180 *)arg0)->unk24, func_8080460C_chdodgemcontrol(arg0) * 0.1f, func_8080460C_chdodgemcontrol(arg0), 2000.0f, 15000.0f);
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80804D10_chdodgemcontrol);
+        func_800C31DC(arg0->unk5F, ml_mapRangeUnsafe_f(((DodgemAct2180 *)arg0)->unk24, func_8080460C_chdodgemcontrol(arg0) * 0.5f, func_8080460C_chdodgemcontrol(arg0), 0.85f, 1.1f));
+        sp28 = (s32)sp44;
+        func_800C3058(arg0->unk5F, sp28);
+        if (rand_f() < 0.01f) {
+            func_800C4B70(sp28);
+            func_8010D930(8, 0, arg0->position, D_80804DA4_chdodgemcontrol);
+        }
+    }
+    if (arg0->unk64_20) {
+        func_80800044_chdodgemcontrol(arg0);
+    }
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 4:
+        ((DodgemAct2180 *)arg0)->unk24 *= 0.8f;
+        break;
+    case 3:
+        arg0->unk54 = (f32)_subaddiejoy_entrypoint_2(arg0, (s32)arg0->rotation[1], &sp40);
+        if (((DodgemAct2180 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0)) {
+            ((DodgemAct2180 *)arg0)->unk24 += sp40 * func_8080458C_chdodgemcontrol(arg0);
+        }
+        func_80802180_chdodgemcontrol(arg0);
+        if (!arg0->unk64_29) {
+            *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 8;
+        }
+        func_808028E4_chdodgemcontrol(arg0);
+        break;
+    case 2:
+        if (arg0->unk64_29) {
+            *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+        }
+        if (mem[4] <= 0.0f) {
+            func_8080476C_chdodgemcontrol(arg0);
+            if (((DodgemAct2180 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0)) {
+                ((DodgemAct2180 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+            }
+            if (0.0f < mem[5]) {
+                mem[5] -= dt;
+            } else {
+                arg0->unk50 -= dt;
+            }
+        } else {
+            mem[4] -= dt;
+            if (0.0f < mem[5]) {
+                mem[5] -= dt;
+                if (((DodgemAct2180 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0) * 0.5f) {
+                    ((DodgemAct2180 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+                }
+            } else {
+                func_8080349C_chdodgemcontrol(arg0);
+                func_808037C8_chdodgemcontrol(arg0);
+                func_80803200_chdodgemcontrol(arg0);
+            }
+        }
+        func_80802180_chdodgemcontrol(arg0);
+        func_808028E4_chdodgemcontrol(arg0);
+        break;
+    case 5:
+        if (func_80101E14(arg0, 0.7283f) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D48_chdodgemcontrol);
+        }
+        if (func_80101E4C(arg0, D_80804F74_chdodgemcontrol) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D5C_chdodgemcontrol);
+        }
+        if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+            func_8080422C_chdodgemcontrol(arg0, 4);
+        }
+        break;
+    case 6:
+        if (func_80101E4C(arg0, D_80804F84_chdodgemcontrol) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D74_chdodgemcontrol);
+        }
+        if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+            func_8080422C_chdodgemcontrol(arg0, 4);
+        }
+        break;
+    case 7:
+        if (func_80101E4C(arg0, D_80804F94_chdodgemcontrol) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D8C_chdodgemcontrol);
+        }
+        if (func_80101E14(arg0, 0.39f) != 0) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804D48_chdodgemcontrol);
+        }
+        if (anctrl_isStopped(func_80104248(arg0)) != 0) {
+            func_8080422C_chdodgemcontrol(arg0, 4);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80803200_chdodgemcontrol.s")
@@ -1131,7 +1809,154 @@ void func_808037C8_chdodgemcontrol(Actor *arg0)
 }
 #endif
 
+extern s32 position_isWithinRangeOf(f32 *, f32, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808039B8_chdodgemcontrol.s")
+#else
+// NONMATCHING: the original keeps two identity multiplies by 1.0f (folded here), frame 0x108 vs 0x100, constant register scheduling, .rodata vs R_ labels
+void func_808039B8_chdodgemcontrol(Actor *arg0)
+{
+    f32 *mem;
+    f32 *omem2;
+    u8 *omem;
+    Actor *other;
+    Actor *o;
+    f32 *pos;
+    f32 *opos;
+    s32 i;
+    s32 yawInt;
+    f32 yaw;
+    f32 ang;
+    f32 magSelf;
+    f32 spDC[3];
+    f32 spD0[3];
+    f32 spC4[3];
+    f32 spA8[3];
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+
+    mem = (f32 *)actor_getAdditionalMem(arg0, 0);
+    other = func_80106790(arg0->unk3C);
+    omem = (u8 *)actor_getAdditionalMem(other, 0);
+    for (i = 0; i < omem[0xC2]; i++) {
+        if (i != arg0->unk6C_0) {
+            pos = arg0->position;
+            o = func_8080000C_chdodgemcontrol(other, i);
+            omem2 = (f32 *)actor_getAdditionalMem(o, 0);
+            spDC[0] = o->position[0];
+            spDC[1] = o->position[1];
+            spDC[2] = o->position[2];
+            ml_vec3f_getVecFromYaw(spD0, arg0->rotation[1], 75.0f);
+            ml_vec3f_add(spD0, pos);
+            ml_vec3f_getVecFromYaw(spC4, o->rotation[1], 48.75f);
+            opos = o->position;
+            ml_vec3f_add(spC4, opos);
+            if (position_isWithinRangeOf(pos, 182.0f, spDC) != 0
+                || position_isWithinRangeOf(spD0, 156.0f, spDC) != 0
+                || position_isWithinRangeOf(pos, 156.0f, spC4) != 0
+                || position_isWithinRangeOf(spD0, 130.0f, spC4) != 0) {
+                magSelf = ml_vec3f_magnitude((f32 *)((u8 *)arg0 + 0x28));
+                if (i == (s32)((DodgemActor34 *)arg0)->unk34) {
+                    arg0->unk50 = 0.0f;
+                }
+                if (ml_vec3f_magnitude((f32 *)((u8 *)o + 0x28)) <= magSelf) {
+                    yawInt = (s32)func_800F1DF4(opos, pos);
+                    ang = func_800F1DCC(o->rotation[1], (f32)yawInt);
+                    if (mem[6] <= 0.0f) {
+                        func_8010D930(1, 0, pos, D_80804D5C_chdodgemcontrol);
+                        mem[6] = 1.0f;
+                    }
+                    if (-45.0f < ang && ang < 45.0f) {
+                        func_80802764_chdodgemcontrol(o);
+                    }
+                    if (ang < -45.0f && -135.0f < ang) {
+                        func_80802824_chdodgemcontrol(o);
+                    }
+                    if (45.0f < ang && ang < 135.0f) {
+                        func_80802884_chdodgemcontrol(o);
+                    }
+                    if (ang < -135.0f || 135.0f < ang) {
+                        func_808027C4_chdodgemcontrol(o);
+                    }
+                    if (((DodgemActor34 *)arg0)->unk24 < 150.0f) {
+                        ((DodgemActor34 *)arg0)->unk24 = 150.0f;
+                    }
+                    yaw = (f32)yawInt;
+                    if (arg0->unk6C_0 == 0 && other->unk79_4 != 3) {
+                        ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.8999939f;
+                        ml_vec3f_getVecFromYaw(mem, yaw, ((DodgemActor34 *)arg0)->unk24 * 0.5f);
+                    } else {
+                        ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.6999969f;
+                        ml_vec3f_getVecFromYaw(mem, yaw, ((DodgemActor34 *)arg0)->unk24 * 1.0f);
+                    }
+                    if (i == 0 && other->unk79_4 != 3) {
+                        ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.5f;
+                        ml_vec3f_getVecFromYaw(omem2, yaw, -((DodgemActor34 *)arg0)->unk24 * 3.0f);
+                    } else {
+                        ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.6999969f;
+                        ml_vec3f_getVecFromYaw(omem2, yaw, -((DodgemActor34 *)arg0)->unk24 * 1.0f);
+                    }
+                    ml_vec3f_getVecFromYaw(sp90, arg0->rotation[1], 48.75f);
+                    ml_vec3f_getVecFromYaw(sp84, o->rotation[1], 48.75f);
+                    func_80801084_chdodgemcontrol(pos, opos, 170.625f);
+                    ml_vec3f_sum(spA8, sp90, pos);
+                    func_80801084_chdodgemcontrol(spA8, opos, 170.625f);
+                    ml_getdiff_vec3f(pos, spA8, sp90);
+                    ml_vec3f_sum(sp9C, sp84, opos);
+                    func_80801084_chdodgemcontrol(pos, sp9C, 136.5f);
+                    ml_getdiff_vec3f(opos, sp9C, sp84);
+                    ml_vec3f_sum(spA8, sp90, pos);
+                    ml_vec3f_sum(sp9C, sp84, opos);
+                    func_80801084_chdodgemcontrol(spA8, sp9C, 136.5f);
+                    ml_getdiff_vec3f(opos, sp9C, sp84);
+                    ml_getdiff_vec3f(pos, spA8, sp90);
+                    ang = func_800F1DCC(arg0->rotation[1], (f32)(yawInt + 0xB4));
+                    if (-45.0f < ang && ang < 45.0f) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    if (ang < -45.0f && -135.0f < ang) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    if (45.0f < ang && ang < 135.0f) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    if (ang < -135.0f || 135.0f < ang) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    ang = func_800F1DCC(arg0->rotation[1], yaw);
+                    if (-80.0f < ang && ang < 10.0f) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    if (ang < 80.0f && 10.0f < ang) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                    if (-170.0f < ang && ang < -100.0f) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                    if (ang < 170.0f && 80.0f < ang) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    ang = func_800F1DCC(o->rotation[1], yaw);
+                    if (-80.0f < ang && ang < 10.0f) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                    if (ang < 80.0f && 10.0f < ang) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    if (-170.0f < ang && ang < -100.0f) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    if (ang < 170.0f && 80.0f < ang) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_8080422C_chdodgemcontrol(Actor *arg0, s32 arg1)
 {

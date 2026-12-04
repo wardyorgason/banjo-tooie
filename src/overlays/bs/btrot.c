@@ -510,7 +510,127 @@ void bsbtrot_entrypoint_12(PlayerState* self) {
     self->unk15C.word = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/btrot/bsbtrot_entrypoint_13.s")
+#else
+// NONMATCHING: scheduling of the bakey_released/float-compare branch; jump table label (.rodata vs jtbl_)
+void bsbtrot_entrypoint_13(PlayerState* self) {
+    BanjoStateId nextState;
+    AnimCtrl* sp30;
+    f32 sp24[3];
+
+    nextState = BS_STATE_0_INVALID;
+    sp30 = baanim_getAnimCtrlPtr(self);
+    func_808004B4_bsbtrot(self);
+    if (player_wearingTurboTrainers(self) != 0) {
+        _bashoes_entrypoint_20(self);
+    }
+    if (baflag_isTrue(self, BA_FLAG_F) != 0) {
+        func_8009B7C0(self);
+    }
+    else {
+        func_80800438_bsbtrot(self);
+    }
+    func_8009BB24(self, sp24);
+    if ((bakey_released(self, BUTTON_A) != 0) && (sp24[1] > 0.0f)) {
+        baphysics_reset_gravity(self);
+    }
+    switch (self->unk15C.word) {
+    case 0:
+        if (anctrl_isStopped(sp30) != 0) {
+            anctrl_setSubrange(sp30, 0.0f, 0.4653f);
+            anctrl_setDuration(sp30, 10.0f);
+            anctrl_setPlaybackType(sp30, 1);
+            self->unk15C.word = 1;
+        }
+        break;
+    case 1:
+        if (func_8008DF8C(self, 0x8C) != 0) {
+            anctrl_setSubrange(sp30, 0.0f, 0.7328f);
+            anctrl_setDuration(sp30, 1.4f);
+            anctrl_setPlaybackType(sp30, 1);
+            self->unk15C.word = 2;
+        }
+        break;
+    case 2:
+        func_8009D3A8(self, 1);
+        if (player_isStable(self) != 0) {
+            func_8009FE58(self);
+            anctrl_setSubrange(sp30, 0.0f, 0.8798f);
+            anctrl_setDuration(sp30, 0.9f);
+            anctrl_setPlaybackType(sp30, 1);
+            func_8009D2D8(self, 1);
+            self->unk15C.word = 3;
+            if (baphysics_get_target_horizontal_velocity(self) > 220.0f) {
+                func_8009D658(self);
+            }
+            _badust_entrypoint_1(self);
+        }
+        break;
+    case 3:
+        if (baphysics_get_target_horizontal_velocity(self) > 220.0f) {
+            func_8009D658(self);
+        }
+        func_8009D3A8(self, 1);
+        if (anctrl_isStopped(sp30) != 0) {
+            anctrl_setSubrange(sp30, 0.0f, 0.8898f);
+            anctrl_setDuration(sp30, 2.0f);
+            anctrl_setPlaybackType(sp30, 1);
+            self->unk15C.word = 4;
+        }
+        _badust_entrypoint_1(self);
+        break;
+    case 4:
+        if (baphysics_get_target_horizontal_velocity(self) > 220.0f) {
+            func_8009D658(self);
+        }
+        func_8009D3A8(self, 1);
+        if (anctrl_isStopped(sp30) != 0) {
+            anctrl_setSubrange(sp30, 0.0f, 1.0f);
+            anctrl_setDuration(sp30, 1.2f);
+            anctrl_setPlaybackType(sp30, 1);
+            self->unk15C.word = 5;
+        }
+        _badust_entrypoint_1(self);
+        break;
+    case 5:
+        if (baphysics_get_target_horizontal_velocity(self) > 220.0f) {
+            func_8009D658(self);
+        }
+        func_8009D3A8(self, 1);
+        if (anctrl_isStopped(sp30) != 0) {
+            nextState = 0x15;
+        }
+        break;
+    }
+    switch (_bashoes_entrypoint_1(self)) {
+    case 1:
+    case 2:
+        if (bainput_func_80097DF4(self) != 0) {
+            nextState = 0x10;
+        }
+        if (bainput_func_80097F08(self) != 0) {
+            nextState = 0x11;
+        }
+        break;
+    }
+    if (player_inWater(self) != 0) {
+        nextState = BS_STATE_4C_LANDING_IN_WATER;
+    }
+    if (player_isStable(self) != 0) {
+        if (bakey_pressed(self, BUTTON_A) != 0) {
+            nextState = func_8080075C_bsbtrot(self, nextState);
+        }
+        if (func_8008DF18(self) != 0) {
+            nextState = 0x45;
+        }
+    }
+    if (func_8008E260(self) != 0) {
+        nextState = BS_STATE_3D_FALL_TUMBLING;
+    }
+    bs_setState(self, nextState);
+}
+#endif
 
 void bsbtrot_entrypoint_14(PlayerState* self)
 {
