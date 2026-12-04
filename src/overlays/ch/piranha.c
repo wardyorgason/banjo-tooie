@@ -36,6 +36,9 @@ void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 void ml_vec3f_add(f32 *, f32 *);
 void func_80800CEC_chpiranha(s32, f32 *, f32, f32 *, f32, f32);
 void func_80800EFC_chpiranha(Actor *, f32 *, f32);
+void func_80800DD0_chpiranha(Actor *, PiranhaFish *);
+void ml_vec3f_clear(f32 *);
+void func_8080106C_chpiranha(Actor *);
 
 void func_80800000_chpiranha(Actor *arg0)
 {
@@ -189,7 +192,42 @@ void func_80800EFC_chpiranha(Actor *arg0, f32 *arg1, f32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080106C_chpiranha.s")
+#else
+// NONMATCHING: register choice, save order and one stack slot only (mem spill 88 vs 92)
+void func_8080106C_chpiranha(Actor *arg0)
+{
+    void *mem;
+    PiranhaFish *p;
+    s32 i;
+    s32 n;
+
+    n = arg0->unk6C_0 & 0x1FF;
+    func_80100074(arg0, 0, n * 0x30 + 0x1C);
+    mem = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    p = (PiranhaFish *)((u8 *)mem + 0x1C);
+    while (i < (arg0->unk6C_0 & 0x1FF))
+    {
+        if (arg0->unk0->unk24_22 == 0x2C1)
+        {
+            ml_vec3f_assign_value(&p->unk0[0], rand_fBounded(-150.0f, 150.0f), rand_fBounded(-150.0f, 150.0f), rand_fBounded(-150.0f, 150.0f));
+        }
+        else
+        {
+            ml_vec3f_assign_value(&p->unk0[0], 0.0f, -50.0f, 0.0f);
+        }
+        ml_vec3f_clear(&p->unkC[0]);
+        ml_vec3f_clear(&p->unk24);
+        func_80800DD0_chpiranha(arg0, p);
+        i++;
+        p++;
+    }
+    ml_vec3f_assign_value((f32 *)((u8 *)arg0 + 0x28), 0.0f, 0.0f, 1.0f);
+    func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)mem + 4), 100.0f);
+}
+#endif
 
 void ml_vec3f_apply_scale(f32 *, f32);
 
