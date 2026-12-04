@@ -24,6 +24,20 @@ ActorData* chcactusofstrength_entrypoint_2()
 s32 func_800D9058(f32);
 u32 _gcaudiolist_entrypoint_0(u32);
 
+void func_8080094C_chcactusofstrength(Actor *);
+void func_808006BC_chcactusofstrength(Actor *);
+void func_80800718_chcactusofstrength(Actor *);
+void func_80800780_chcactusofstrength(Actor *);
+void func_80800824_chcactusofstrength(Actor *, f32);
+void _sudeflect_entrypoint_0(f32 *, f32, f32, s32);
+s32 timer_reachedZero(f32 *);
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+extern s32 D_80800DD8_chcactusofstrength[];
+void func_800FC618(s32, s32);
+f32 sqrtf(f32);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+
 void func_80800024_chcactusofstrength(Actor *arg0)
 {
     switch (arg0->unk70_10) {
@@ -133,7 +147,60 @@ s32 func_80800440_chcactusofstrength(Actor *arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_808004F8_chcactusofstrength.s")
+#else
+// NONMATCHING: spill slots of scale/state/dist are 4 apart and the two floats come from .rodata, not the R_ labels
+void func_808004F8_chcactusofstrength(Actor *arg0, s32 arg1)
+{
+    s32 state;
+    f32 scale;
+    f32 dist;
+
+    scale = 0.0f;
+    state = *(s32 *)&arg0->unk50;
+    dist = ((f32 *)arg0->actorData)[5] - ((f32 *)arg0->actorData)[4];
+    if (state) {
+        if (!func_800CEAA8(0)) {
+            return;
+        }
+    }
+    if (*(s32 *)&arg0->unk50 & arg1) {
+        return;
+    }
+    switch (arg1) {
+    case 1:
+        *(s32 *)&arg0->unk50 |= 1;
+        scale = dist * 0.25f;
+        break;
+    case 2:
+        *(s32 *)&arg0->unk50 |= 2;
+        scale = dist * 0.25f;
+        break;
+    case 4:
+        *(s32 *)&arg0->unk50 |= 4;
+        scale = dist * 0.50001f;
+        break;
+    }
+    if (!state) {
+        func_800CE8D8(0, 20.0f, 0x14);
+        func_800CE88C(0, 1);
+        _subaddieDll_entrypoint_4(arg0, 1);
+    }
+    func_80101FDC(arg0, 2);
+    ((f32 *)arg0->actorData)[3] = sqrtf(10.0f * scale);
+    if ((*(s32 *)&arg0->unk50 & 7) != 7) {
+        func_800FC618(0xE, -1);
+        arg0->unk58 = 0.2f;
+        _capod_entrypoint_13(arg0->unk0, NULL, 0xAA, 0x800);
+        func_800F7F98(character_getActiveIndex(), 1);
+    } else {
+        func_800FC618(0x10, -1);
+        _capod_entrypoint_13(arg0->unk0, NULL, 2, 0x800);
+        func_800F7F98(character_getActiveIndex(), 1);
+    }
+}
+#endif
 
 void func_808006BC_chcactusofstrength(Actor *arg0)
 {
