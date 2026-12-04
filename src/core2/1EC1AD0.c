@@ -15,6 +15,8 @@ typedef struct {
 
 extern D_801234C0Elem D_801234C0[];
 extern u16 func_8001A0C0(s32, s32);
+extern s32 func_800C4C34(s32, s32, s32, s32*);
+extern s32 D_8012D67C;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E81E0.s")
@@ -72,7 +74,34 @@ void func_800E86DC(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E8714.s")
+#else
+// NONMATCHING: registers/stack slots only (return byte reads slot+3, mine +3 off a different slot) and the 10 `sh -1` stores are one flat loop here, two induction variables in the original; same addresses
+s32 func_800E8714(s32 arg0) {
+    u8* elem;
+    s32 slot;
+    s32 j;
+    s16* p;
+
+    if (D_8012D600 == NULL) {
+        D_8012D600 = freelist_new(0x244, 4);
+    }
+    elem = freelist_next(&D_8012D600, &slot);
+    bzero(elem, 0x244);
+    for (j = 0; j < 2; j++) {
+        p = (s16*)(elem + j * 0x118 + 0x44);
+        p[0x00] = -1;
+        p[0x1C] = -1;
+        p[0x38] = -1;
+        p[0x54] = -1;
+        p[0x70] = -1;
+    }
+    *(f32*)(elem + 0xC) = 20.0f;
+    *(s16*)(elem + 0x240) = arg0;
+    return ((u8*)&slot)[3];
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E87E0.s")
