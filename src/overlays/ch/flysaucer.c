@@ -589,7 +589,60 @@ void func_808021C0_chflysaucer(Actor *arg0, void *arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808024E0_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802CF0_chflysaucer.s")
+#else
+// NONMATCHING: switch bodies ordered 0,1,2,3 vs 2,1,0,3; a0 temp and zero float register differ
+void func_800906B0(f32 *);
+void func_800F81D4(s32, f32 *);
+
+void func_80802CF0_chflysaucer(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp30[3];
+    f32 sp3C[3];
+    f32 sp48[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp3C[0] = arg0->rotation[0];
+    sp3C[1] = arg0->rotation[1];
+    sp3C[2] = arg0->rotation[2] - *(f32 *)(mem + 0x1C);
+
+    switch (*(u8 *)(mem + 0x24)) {
+    case 0:
+        func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1], 0.0f, 0.0f, 90.0f);
+        ml_vec3f_add(sp48, arg0->position);
+        sp3C[2] = -sp3C[2];
+        break;
+    case 1:
+        ml_vec3f_copy(sp30, arg0->rotation);
+        sp30[2] = -sp30[2];
+        func_800EF6A8(sp48, sp30, 0.0f, -70.0f, 0.0f);
+        ml_vec3f_add(sp48, arg0->position);
+        sp3C[2] = -sp3C[2];
+        break;
+    case 2:
+        sp48[0] = arg0->position[0];
+        sp48[1] = arg0->position[1] - 100.0f;
+        sp48[2] = arg0->position[2];
+        sp3C[1] += 180.0f;
+        sp3C[0] = -sp3C[0];
+        sp3C[2] = arg0->rotation[2];
+        func_800F81D4(character_getActiveIndex(), sp3C);
+        sp3C[1] -= 180.0f;
+        sp3C[0] = -sp3C[0];
+        break;
+    case 3:
+        func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1],
+                      *(f32 *)(mem + 0x10) + 40.0f, 0.0f, 0.0f);
+        ml_vec3f_add(sp48, arg0->position);
+        sp3C[2] = -sp3C[2];
+        break;
+    }
+    func_800906B0(sp48);
+    func_800906DC(sp3C);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802ED8_chflysaucer.s")
 
