@@ -80,7 +80,36 @@ void func_808006A8_chseaweedbaddy(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800710_chseaweedbaddy.s")
+void func_80800710_chseaweedbaddy(Actor* arg0, s32 arg1)
+{
+    f32* extra;
+
+    extra = actor_getAdditionalMem(arg0, 1);
+    switch (arg1) {
+    case 1:
+        _subaddieDll_entrypoint_4(arg0, 0);
+        goto tail;
+    case 2:
+        _subaddieDll_entrypoint_4(arg0, 1);
+        goto tail;
+    case 3:
+        func_8010D254((f32*)arg0->actorData);
+        extra[3] = func_8010CD28(arg0);
+        break;
+    case 4:
+    case 5:
+        break;
+    case 6:
+        ml_vec3f_copy((f32*)arg0->actorData, extra);
+        arg0->unk58 = 1.4f;
+        break;
+    case 7:
+        arg0->unk58 = 1.4f;
+        break;
+    }
+    tail:
+    func_80102424(arg0, arg1);
+}
 
 typedef struct {
     u8 pad0[0x72];
