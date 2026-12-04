@@ -145,8 +145,104 @@ ActorData* chboilerboss_entrypoint_3()
 {
     return &D_80802CE4_chboilerboss;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800030_chboilerboss.s")
+extern void flag_setValueFalse(s32);
+extern s32 _glcutDll_entrypoint_20(void);
+extern void _chintrotext_entrypoint_2(s32);
+extern void func_80105BAC(Actor*);
+extern void func_80109FE8(Actor*, s32);
+extern void _suexpression_entrypoint_7(Actor*, s32, s32);
+extern s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+extern void ml_vec3s_to_vec3f(f32*, s16*);
+extern void func_80102424(Actor*, s32);
+extern void func_800F608C(s32, s32);
+extern void func_800F8294(s32, f32*);
+extern void func_800F497C(s32);
+extern void func_800F49A8(s32, s32);
+extern void func_800F49D4(s32, void*, s32);
+extern void func_800F4A58(s32, s32, f32);
+extern void func_8010D5DC();
+extern void func_808024B8_chboilerboss(s32);
+typedef struct {
+    u8 pad0[0x2A];
+    u8 unk2A;
+} BossU2A;
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800030_chboilerboss.s")
+#else
+// NONMATCHING: frame 80 vs 72 (dst spilled, computed before the count guard), li 0x32 shared in one register, bitfield-update scheduling and registers
+void func_80800030_chboilerboss(Actor* arg0)
+{
+    u8* p;
+    Prop* sp3C[2];
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 idx;
+    f32* dst;
+    u32 bit;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    flag_setValueFalse(0x670);
+    if (flag_getValue(0x86) && !_glcutDll_entrypoint_20()) {
+        _chintrotext_entrypoint_2(1);
+        actor_mark_delete(arg0);
+        return;
+    }
+    arg0->unk5C[2] = 0x32;
+    arg0->actorData[5] = 0x32;
+    *(f32*)&arg0->actorData[4] = arg0->rotation[1];
+    ((BossU2A*)arg0->unk0)->unk2A |= 0x8;
+    bit = arg0->unk0->unk28_11;
+    ((BossU2A*)arg0->unk0)->unk2A =
+        (bit << 4) | (((BossU2A*)arg0->unk0)->unk2A & ~0x10);
+    ((BossU2A*)arg0->unk0)->unk2A =
+        (bit << 5) | (((BossU2A*)arg0->unk0)->unk2A & ~0x20);
+    func_80105A9C(arg0, D_80802B4C_chboilerboss[0]);
+    func_80105BAC(arg0);
+    func_80109FE8(arg0, 0);
+    _suexpression_entrypoint_7(arg0, 1, 0x42);
+    count = _gccubesearch_entrypoint_9(0x3DA, sp3C, 2);
+    dst = (f32*)(p + 0x68);
+    for (i = 0; i < count; i++) {
+        for (j = 0; j < count; j++) {
+            if (i + 0x32 == sp3C[j]->unk6_7) {
+                break;
+            }
+        }
+        ml_vec3s_to_vec3f(dst, sp3C[j]->position);
+        dst += 3;
+    }
+    idx = character_getActiveIndex();
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 0x11);
+        return;
+    }
+    if (flag_getValue(0x179)) {
+        *(s32*)(p + 0x60) = 1;
+        *(s16*)(p + 0x66) = 1;
+        *(u8*)(p + 0x56) = 1;
+        func_800F608C(idx, 1);
+        func_800F8294(idx, (f32*)(p + 0x74));
+        func_800F497C(idx);
+        func_8080238C_chboilerboss(arg0, 0xF9E, 0x10F);
+        func_80800F34_chboilerboss(arg0, 4);
+        func_808024B8_chboilerboss((s32)arg0);
+        func_80802730_chboilerboss(arg0, 2, 1);
+    } else {
+        *(s32*)(p + 0x60) = 0;
+        func_800F608C(idx, 1);
+        func_800F8294(idx, (f32*)(p + 0x68));
+        func_800F497C(idx);
+        func_800F49A8(idx, 1);
+        func_800F49D4(idx, (void*)func_8010D5DC, (s32)arg0->unk0);
+        func_800F4A58(idx, (s32)(p + 0x74), 300.0f);
+        _chintrotext_entrypoint_2(1);
+        func_8080238C_chboilerboss(arg0, 0xFA8, 0x40);
+        func_808027E4_chboilerboss(arg0, 0x13, 0x20, 0);
+    }
+}
+#endif
 void func_80800304_chboilerboss(Actor* arg0) 
 {
     _suexpression_entrypoint_8(arg0, 1);
