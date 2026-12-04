@@ -1048,7 +1048,85 @@ s32 func_808026A0_chstoneballcontrol(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080282C_chstoneballcontrol.s")
+#else
+// NONMATCHING: float-const load / store scheduling around the lui+lwc1 pair, rodata vs R_ label
+void func_80802FBC_chstoneballcontrol(Actor *, s32);
+
+void func_8080282C_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    if (map_getCurrent() != 0xBB) {
+        switch (arg1) {
+        case 0:
+            if (-183.0f < arg0->position[2] && arg0->position[2] < 183.0f) {
+                if (arg0->unk70_10 != 4 && 720.0f < arg0->position[0]) {
+                    func_80802FBC_chstoneballcontrol(arg0, 0);
+                }
+                if (801.0f < arg0->position[0]) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[0] = 846.0f;
+                }
+            } else {
+                arg0->position[0] = 720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        case 1:
+            if (arg0->position[0] < 183.0f && -183.0f < arg0->position[0]) {
+                if (arg0->unk70_10 != 4 && 720.0f < arg0->position[2]) {
+                    func_80802FBC_chstoneballcontrol(arg0, 1);
+                }
+                if (801.0f < arg0->position[2]) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[2] = 846.0f;
+                }
+            } else {
+                arg0->position[2] = 720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        case 2:
+            if (arg0->position[2] < 183.0f && -183.0f < arg0->position[2]) {
+                if (arg0->unk70_10 != 4 && arg0->position[0] < -720.0f) {
+                    func_80802FBC_chstoneballcontrol(arg0, 2);
+                }
+                if (arg0->position[0] < -801.0f) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[0] = -846.0f;
+                }
+            } else {
+                arg0->position[0] = -720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        case 3:
+            if (-183.0f < arg0->position[0] && arg0->position[0] < 183.0f) {
+                if (arg0->unk70_10 != 4 && arg0->position[2] < -720.0f) {
+                    func_80802FBC_chstoneballcontrol(arg0, 3);
+                }
+                if (arg0->position[2] < -801.0f) {
+                    *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                    arg0->position[2] = -846.0f;
+                }
+            } else {
+                arg0->position[2] = -720.0f;
+                *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+                func_80801944_chstoneballcontrol(arg0, 6);
+            }
+            break;
+        }
+    } else {
+        if (-1145.0f < arg0->position[0] || arg0->position[0] < -3255.0f || -745.0f < arg0->position[2] || arg0->position[2] < -1255.0f) {
+            *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+            func_80801944_chstoneballcontrol(arg0, 6);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802C30_chstoneballcontrol.s")
