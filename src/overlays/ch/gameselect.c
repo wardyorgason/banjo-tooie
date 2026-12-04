@@ -3099,7 +3099,33 @@ s32 func_80807790_chgameselect(Actor* arg0, s32 arg1)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807824_chgameselect.s")
+#else
+// NONMATCHING: register numbers only (s2/s3 swapped, temp regs)
+void func_80807824_chgameselect(Actor* arg0)
+{
+    s32 v;
+    s32* mem;
+    s32 i;
+    s32* p;
+
+    mem = (s32*)actor_getAdditionalMem(arg0, 0);
+    v = (func_8001211C() << 5) & 0x1FF;
+    if (v >= 0x100) {
+        v = 0x200 - v;
+    }
+    v = v / 2;
+    v += 0x7F;
+    B_80808590_chgameselect[2] = v;
+    B_80808590_chgameselect[1] = v;
+    B_80808590_chgameselect[0] = v;
+    p = mem;
+    for (i = 0; i < *(s16*)((u8*)mem + 0x24); i++) {
+        _gczoombox_entrypoint_27((ZoomboxStruct*)p[i], B_80808590_chgameselect);
+    }
+}
+#endif
 
 
 ActorData* chgameselect_entrypoint_7()
