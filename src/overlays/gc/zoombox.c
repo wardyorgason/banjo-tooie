@@ -8,6 +8,9 @@ void func_80800228_gczoombox(ZoomboxStruct*);
 void func_80802BF4_gczoombox(ZoomboxStruct*);
 void func_80802C80_gczoombox(ZoomboxStruct*, s32);
 void _gczoomboxdata_entrypoint_2(s32, void*, void*);
+s32 _gczoomboxdata_entrypoint_3(s32);
+void _gczoomboxdata_entrypoint_4(s32, s32, s16*, s16*, f32*);
+s32 rand2_iBounded(s32, s32);
 void func_808004D0_gczoombox(ZoomboxStruct*);
 s32 gczoombox_entrypoint_7(ZoomboxStruct*, s32, s32*);
 u16 _gczoomboxdata_entrypoint_1(s32);
@@ -472,7 +475,43 @@ void func_80802BF4_gczoombox(ZoomboxStruct* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80802C80_gczoombox.s")
+#else
+// NONMATCHING: identical instructions and calls; the two s16 temporaries sit at sp+0x5E/sp+0x5C instead of sp+0x62/sp+0x5A
+void func_80802C80_gczoombox(ZoomboxStruct* arg0, s32 arg1)
+{
+    s32 i;
+    s32 count;
+    s16 tA;
+    s16 tB;
+
+    arg0->unk178 = 0;
+    for (i = 0; i < 5; i++) {
+        *((u8*)arg0 + 0x144 + i) = 0;
+        *(s16*)((u8*)arg0 + 0x160 + 2 * i) = 0;
+        *(f32*)((u8*)arg0 + 0x14C + 4 * i) = 0.0f;
+    }
+    if (arg0->unk176 != 2) {
+        _gczoomboxdata_entrypoint_4(arg1, 0, &tA, (s16*)((u8*)arg0 + 0x160), (f32*)((u8*)arg0 + 0x14C));
+        if (arg0->unk14C == -1.0f) {
+            *((u8*)arg0 + 0x144) = tA;
+        } else {
+            count = _gczoomboxdata_entrypoint_3(arg1);
+            for (i = 0; i < count; i++) {
+                _gczoomboxdata_entrypoint_4(arg1, i, &tB, (s16*)((u8*)arg0 + 0x160 + 2 * i),
+                    (f32*)((u8*)arg0 + 0x14C + 4 * i));
+                if (*(s16*)((u8*)arg0 + 0x160 + 2 * i) != 0) {
+                    *((u8*)arg0 + 0x144 + i) = func_808008F4_gczoombox(arg0, tB, 3);
+                    arg0->unk178++;
+                }
+            }
+            *((u8*)arg0 + 0x1D3) = rand2_iBounded(0, arg0->unk178);
+        }
+    }
+    func_80802BF4_gczoombox(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_5.s")
 
@@ -954,7 +993,62 @@ int gczoombox_entrypoint_39(ZoomboxStruct* arg0) {
     return arg0 != NULL && arg0->unk171 == 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_40.s")
+#else
+// NONMATCHING: same tests, copies, stores and call order; branch shape and scratch registers differ (branch-likely and delay-slot fills), flag bytes written as read-modify-write
+void gczoombox_entrypoint_40(ZoomboxStruct* arg0, s32 arg1)
+{
+    u8 b1[0x30];
+    u8 b2[0x30];
+    u32 w;
+
+    if (arg0 == NULL) {
+        return;
+    }
+    w = *(u32*)((u8*)arg0 + 0x1E4);
+    if (w & 0x40000000) {
+        if (arg1 == 0) {
+            if (w & 8) {
+                if (*(u8*)arg0 == 0xFD) {
+                    *((u8*)arg0 + 1) = 0x6C;
+                }
+                *((u8*)arg0 + 0x1E7) &= 0xF7;
+                w = *(u32*)((u8*)arg0 + 0x1E4);
+            }
+        } else if (!(w & 8)) {
+            if (*(u8*)arg0 == 0xFD) {
+                *((u8*)arg0 + 1) = 0x68;
+            } else {
+                func_8080014C_gczoombox((u8*)arg0, b2, 0, 0x30);
+                *((u8*)arg0) = 0xFD;
+                *((u8*)arg0 + 1) = 0x68;
+                func_8080014C_gczoombox(b2, (u8*)arg0 + 2, 0, 0x2E);
+            }
+            *((u8*)arg0 + 0x1E7) |= 8;
+            w = *(u32*)((u8*)arg0 + 0x1E4);
+        }
+    }
+    if (w & 0x20000000) {
+        if (arg1 != 0) {
+            if (*((u8*)arg0 + 0x30) != 0xFD) {
+                func_8080014C_gczoombox((u8*)arg0 + 0x30, b1, 0, 0x30);
+                *((u8*)arg0 + 0x30) = 0xFD;
+                *((u8*)arg0 + 0x31) = 0x68;
+                func_8080014C_gczoombox(b1, (u8*)arg0 + 0x32, 0, 0x2E);
+            } else {
+                *((u8*)arg0 + 0x31) = 0x68;
+            }
+            *((u8*)arg0 + 0x1E7) |= 8;
+        } else {
+            if (*((u8*)arg0 + 0x30) == 0xFD) {
+                *((u8*)arg0 + 0x31) = 0x6C;
+            }
+            *((u8*)arg0 + 0x1E7) &= 0xF7;
+        }
+    }
+}
+#endif
 
 void gczoombox_entrypoint_41(ZoomboxStruct* arg0, f32 arg1) {
     arg0->unk1D8 = (f32)(1.0f / arg1);
