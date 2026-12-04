@@ -1,7 +1,6 @@
 #include "common.h"
 
 /* prototypes */
-void chfirefx_entrypoint_2(Actor*, f32, f32, s32, s32);
 void func_8080116C_chfirefx(Actor*, Actor*);
 void func_80800AA8_chfirefx(Actor*);
 s32 _subaddielink_entrypoint_4(s32*);
@@ -21,6 +20,10 @@ void func_800C3584(u8, f32, f32);
 void func_800C3BDC(u8);
 void _subaddieaudioloop_entrypoint_2(Actor*);
 extern s16 D_80801290_chfirefx[];
+void chfirefx_entrypoint_2(Actor*, f32, f32, s32, s32);
+void *func_80100074(Actor*, u32, u32);
+Actor *_subaddiefind_entrypoint_2(s32, s32);
+s32 map_getCurrent(void);
 void chfirefx_entrypoint_4(Actor*, void*);
 f32 ml_max_f(f32, f32);
 s32 func_800E3E8C(f32*, f32);
@@ -87,7 +90,42 @@ void func_80800018_chfirefx(Actor *arg0)
     chfirefx_entrypoint_2(arg0, arg0->scale, (f32)((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7), (s32)arg0->rotation[1], v);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_2.s")
+#else
+// NONMATCHING: instruction scheduling of the init stores, .rodata vs R_ label
+void chfirefx_entrypoint_2(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    ChFireFxMem4 *mem;
+    Actor *found;
+    s32 link;
+
+    mem = func_80100074(arg0, 0, arg3 * 20 + 0x20);
+    mem->unk8 = 0;
+    mem->unkA = mem->unk8;
+    mem->unkE = 0;
+    mem->unk4 = arg1;
+    mem->unk10 = arg4;
+    mem->unkC = arg3;
+    mem->unk12 = (s32)arg2;
+    mem->unk14 = (u32)(arg1 * 150.0f);
+    mem->unk16 = (u32)(arg1 * 850.0f);
+    if ((arg4 & 8) && arg2 <= 70.0f) {
+        mem->unkE = 1;
+    }
+    if (arg4 & 0x10) {
+        mem->unkE = 1;
+    }
+    found = _subaddiefind_entrypoint_2(0x289, 0);
+    if (found) {
+        link = (s32)found->unk0;
+    } else {
+        link = 0;
+    }
+    _subaddielink_entrypoint_1(mem->unk18, link);
+    arg0->unk64_20 = (map_getCurrent() == 0xED);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/chfirefx_entrypoint_3.s")
 
