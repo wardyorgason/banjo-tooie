@@ -35,7 +35,7 @@ typedef struct {
 
 s32 _gczoombox_entrypoint_0(s32);
 s32 _gldialog_entrypoint_1();
-u32 gcdialogexec_entrypoint_0(s32*, u32, u32, f32*, Unk80132ED0*, s32, s32, s32, s32);
+u32 gcdialogexec_entrypoint_0(s32*, u32, u32, f32*, Unk80132ED0*, s32, s32, s32, s16);
 void func_808000A0_gcdialogexec(GcDialogExec*);
 void func_8080002C_gcdialogexec(GcDialogExec*);
 void _gczoombox_entrypoint_20(s32, f32, s32, s32, f32, s32, s32);
@@ -133,7 +133,29 @@ void func_808000A0_gcdialogexec(arg0) GcDialogExec* arg0;
     *(s32*)((u8*)arg0 + 0x100) = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800164_gcdialogexec.s")
+#else
+// NONMATCHING: original computes the 0 stored to unk15A with a redundant andi $t1,$zero,0xff; yours stores $zero
+void func_80800164_gcdialogexec(arg0) GcDialogExec* arg0;
+{
+    u8 z;
+
+    func_808000A0_gcdialogexec(arg0);
+    if (((u32) * (u8*)((u8*)arg0 + 0x11C) >> 6) == 0 && ((u32) * (u8*)((u8*)arg0 + 0x11D) >> 6) == 0) {
+        func_8080002C_gcdialogexec(arg0);
+    }
+    z = 0;
+    arg0->unk162 = -1;
+    arg0->unk15A = z;
+    arg0->unk15D = 0;
+    arg0->unk168 = NULL;
+    arg0->unk167 = 0;
+    arg0->unk170 = 0;
+    arg0->unk174 = 0;
+    arg0->unk178 = 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808001DC_gcdialogexec.s")
@@ -166,7 +188,28 @@ void func_808001DC_gcdialogexec(GcDialogExec* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808002E4_gcdialogexec.s")
+#else
+// NONMATCHING: registers (a3 vs a1) and stack slot of count (0x18 vs 0x1C), store order around the call
+s32 func_808002E4_gcdialogexec(u8* arg0)
+{
+    s32 count = 0;
+    u8* p;
+    s32 v = _gldialog_entrypoint_1(arg0);
+
+    p = arg0;
+    if (*arg0 != 0) {
+        do {
+            if (*p == ((v != 0) ? 0xAE : 0x7E)) {
+                count++;
+            }
+            p++;
+        } while (*p != 0);
+    }
+    return count;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800350_gcdialogexec.s")
@@ -747,7 +790,115 @@ void func_80801268_gcdialogexec(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_0.s")
+#else
+// NONMATCHING: frame 72 vs 64, arg2 kept in a2 not v1, unk18 stored in both arms instead of merged, final return 0 laid out inline
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u16 unk2;
+    /* 0x04 */ f32 unk4[3];
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 pad16;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+} GcDEnt;
+
+typedef struct {
+    u8 pad0[0x184];
+    GcDEnt ent[4];
+} GcDEnts;
+
+typedef struct {
+    u8 pad0[0x160];
+    u16 pad160 : 8;
+    u16 pad161_4 : 4;
+    u16 unk161_0 : 4;
+} GcDBits16;
+
+typedef struct {
+    u8 pad0[0x161];
+    u8 unk161_4 : 4;
+    u8 pad161_0 : 4;
+} GcDBits8;
+
+u32 gcdialogexec_entrypoint_0(s32* arg0_, u32 arg1, u32 arg2, f32* arg3, Unk80132ED0* arg4, s32 arg5, s32 arg6, s32 arg7, s16 arg8)
+{
+    GcDialogExec* arg0;
+    s32 idx;
+    s32 t;
+
+    arg0 = (GcDialogExec*)arg0_;
+    if (func_800C0638() == 0) {
+        *(u32*)((u8*)arg0 + 0x17C) = character_getActiveIndex();
+        func_80801268_gcdialogexec(arg0, arg1, arg2, (s32)arg4, arg5, arg6, arg7, arg8);
+        if ((arg2 & 8) != 0) {
+            if (func_800A9C98() == 0 || (s32)(*(u32*)((u8*)arg0 + 0x15C) << 20) >= 0) {
+                if (arg3 != NULL) {
+                    func_800F8300(*(s32*)((u8*)arg0 + 0x17C), (arg0->unk118[1] < 0) ? 1 : 3, arg3);
+                } else {
+                    func_800F82D4(*(s32*)((u8*)arg0 + 0x17C), (arg0->unk118[1] < 0) ? 1 : 3);
+                }
+            }
+        }
+        func_800FEC60(0);
+        return 1;
+    }
+    if ((arg2 & 0x20) != 0) {
+        if ((*(u16*)((u8*)arg0 + 0x15A) & 0x40) == 0) {
+            func_800C0658();
+        } else {
+            ((GcDBits8*)arg0)->unk161_4 = 0;
+            ((GcDBits16*)arg0)->unk161_0 = 0;
+        }
+    }
+    if ((arg2 & 4) != 0 || (arg2 & 0x20) != 0) {
+    idx = ((GcDBits16*)arg0)->unk161_0 + ((GcDBits8*)arg0)->unk161_4;
+    if (idx >= 4) {
+        idx -= 4;
+    }
+    ((GcDEnts*)arg0)->ent[idx].unk0 = arg1;
+    ((GcDEnts*)arg0)->ent[idx].unk2 = arg2;
+    if (arg3 != NULL) {
+        ml_vec3f_copy(((GcDEnts*)arg0)->ent[idx].unk4, arg3);
+    } else {
+        ml_vec3f_clear(((GcDEnts*)arg0)->ent[idx].unk4);
+    }
+    ((GcDEnts*)arg0)->ent[idx].unk10 = (s32)arg4;
+    ((GcDEnts*)arg0)->ent[idx].unk14 = arg8;
+    if (arg4 != NULL) {
+        t = (u32) * (u16*)((u8*)arg4 + 0x12) >> 1;
+        ((GcDEnts*)arg0)->ent[idx].unk18 = (t != 0) ? t : -1;
+    } else {
+        ((GcDEnts*)arg0)->ent[idx].unk18 = -1;
+    }
+    ((GcDEnts*)arg0)->ent[idx].unk1C = arg5;
+    ((GcDEnts*)arg0)->ent[idx].unk20 = arg6;
+    ((GcDEnts*)arg0)->ent[idx].unk24 = arg7;
+    ((GcDEnts*)arg0)->ent[idx].unk28 = character_getActiveIndex();
+    ((GcDBits8*)arg0)->unk161_4 = ((GcDBits8*)arg0)->unk161_4 + 1;
+    if ((arg2 & 8) != 0) {
+        if (func_800A9C98() == 0 || (s32)(*(u32*)((u8*)arg0 + 0x15C) << 20) >= 0) {
+            if (func_800F5B0C(((GcDEnts*)arg0)->ent[idx].unk28) == 0) {
+                if (arg3 != NULL) {
+                    func_800F8300(((GcDEnts*)arg0)->ent[idx].unk28, 2, arg3);
+                } else {
+                    func_800F82D4(((GcDEnts*)arg0)->ent[idx].unk28, 2);
+                }
+            } else {
+                func_800F82D4(((GcDEnts*)arg0)->ent[idx].unk28, func_800F5B0C(((GcDEnts*)arg0)->ent[idx].unk28));
+            }
+        }
+    }
+    return 1;
+    }
+    return 0;
+}
+#endif
 
 typedef struct {
     /* 0x00 */ s16 unk0;

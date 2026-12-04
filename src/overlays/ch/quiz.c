@@ -96,8 +96,8 @@ s32 _suquiz_entrypoint_28(s32, s32, s32);
 s32 func_80101DDC(Actor *);
 s32 func_80101E14(Actor *, f32);
 f32 func_80103EF4(Actor *);
-void _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
-void _ncpod_entrypoint_13(s32);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+s32 _ncpod_entrypoint_13(s32);
 void func_80800DA8_chquiz(s32, ChQuiz *);
 s32 func_80800944_chquiz(Actor *, s32);
 void func_808009D8_chquiz(Actor *, s32);
@@ -652,7 +652,36 @@ s32 func_80800E38_chquiz(ChQuiz *arg0, s32 arg1) {
     return arg0->unk60[arg1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80800E44_chquiz.s")
+#else
+// NONMATCHING: frame 0x20 vs 0x28 (one spare word), register numbers (idx a1 vs v1, 0x8D const a2 vs a1), spill slot 0x18 vs 0x1C
+s32 func_80800E44_chquiz(ChQuizE44Mem *arg0) {
+    s32 idx;
+    s32 val;
+    s32 i;
+    u8 *base;
+    u8 *p;
+
+    base = (u8 *)_gldbstring_entrypoint_0(NULL, arg0->unkCC);
+    idx = 3;
+    p = base + 3;
+    if (p[0] != 0x8D) {
+        do {
+            idx += p[1] + 2;
+            p = base + idx;
+        } while (p[0] != 0x8D);
+    }
+    val = base[idx + 2] - 0x31;
+    _gldbstring_entrypoint_2(arg0->unkCC);
+    for (i = 0; i < 3; i++) {
+        if (arg0->unk60[i] == val) {
+            return i;
+        }
+    }
+    return i;
+}
+#endif
 
 void func_80800EF4_chquiz(s16 arg0, s32 arg1, s32 arg2) {
     func_800A5800(arg0);
@@ -699,7 +728,59 @@ void func_8080100C_chquiz(s32 arg0, s32 arg1, u8 arg2) {
     func_80801058_chquiz(arg0, arg1, e->unk4, e->unk2, e->unk0, e->unk1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801058_chquiz.s")
+#else
+// NONMATCHING: the two vec-pointer temps spill at sp+0x20/0x24 instead of 0x24/0x28 (frame size and everything else matches; pad[] is a guess at the original's extra local)
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18;
+    f32 unk1C[3];
+    f32 unk28[3];
+    f32 unk34;
+    f32 unk38[3];
+    f32 unk44[3];
+    s16 unk50;
+    s16 unk52;
+    f32 unk54;
+    f32 unk58;
+    u8 unk5C;
+} ChQuiz1058State;
+
+extern s8 D_808070C4_chquiz[][10];
+
+void func_80801058_chquiz(arg0, arg1, arg2, arg3, arg4, arg5) s32 arg0; ChQuiz1058State *arg1; s32 arg2; s8 arg3; s8 arg4; s8 arg5;
+{
+    s16 a;
+    s32 v;
+    s32 pod;
+    f32 f;
+    s32 pad[2];
+
+    a = D_808070C4_chquiz[arg3][arg4];
+    v = func_800F5EF8(func_800A9478(func_800A89F8()));
+    pod = func_80110024(v);
+    if (_ncpod_entrypoint_13(pod) != 0) {
+        func_8010FFB0(v, (s32)arg1->unk38, (s32)arg1->unk44);
+        _ncpod_entrypoint_12(pod, 0);
+    }
+    if (a != arg1->unk50) {
+        func_80800EF4_chquiz(a, (s32)arg1->unk1C, (s32)arg1->unk28);
+        ml_vec3f_copy(arg1->unk0, arg1->unk38);
+        ml_vec3f_copy(arg1->unkC, arg1->unk44);
+        if (arg5 == 0) {
+            f = 0.0f;
+        } else {
+            f = *(f32 *)&arg2;
+        }
+        arg1->unk58 = f;
+        arg1->unk54 = f;
+        arg1->unk5C = arg5;
+        arg1->unk50 = a;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801170_chquiz.s")
@@ -1658,7 +1739,35 @@ void func_80803320_chquiz(s32 arg0, s32 arg1) {
     actor->unk3C = (Unk80132ED0 *)arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80803368_chquiz.s")
+#else
+// NONMATCHING: register numbers (t7-t9, f4/f6/f8) and the final add.s has its operands swapped
+extern f32 D_8080746C_chquiz[];
+extern u32 D_80807474_chquiz[];
+
+void func_80803368_chquiz(Actor *arg0, s32 arg1) {
+    Actor *actor;
+    f32 v[3];
+
+    actor = _subaddiefind_entrypoint_11(0x52B, (s32)arg0);
+    if (arg1) {
+        *(u8 *)((u8 *)actor + 0x65) |= 0x10;
+    } else {
+        *(u8 *)((u8 *)actor + 0x65) &= 0xFFEF;
+    }
+    func_80102424(actor, 2);
+    if (_subaddieskeleton_entrypoint_2(actor->unk0, 4, v) == 0) {
+        ml_vec3f_assign_value(v, actor->position[0], func_80103EF4(actor) * 0.5f + actor->position[1], actor->position[2]);
+    }
+    *(s32 *)((u8 *)actor + 0x24) = func_800C8A98();
+    func_800C8F64(*(s32 *)((u8 *)actor + 0x24), 0xF);
+    func_800C8E84(*(s32 *)((u8 *)actor + 0x24), D_80807474_chquiz);
+    func_800C8D4C(*(s32 *)((u8 *)actor + 0x24), D_8080746C_chquiz);
+    func_800C8CB8(*(s32 *)((u8 *)actor + 0x24), v);
+    func_800C8FE0(*(s32 *)((u8 *)actor + 0x24), 0);
+}
+#endif
 
 void func_80803470_chquiz(Actor *arg0) {
     switch (arg0->unk70_10) {

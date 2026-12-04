@@ -395,6 +395,46 @@ void func_80800C58_chhoneyb()
     func_8010C964();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honeyb/func_80800C78_chhoneyb.s")
+#else
+// NONMATCHING: original spills arg2 to its home slot (sw a2,0x20) and reloads it where used; yours keeps it in a2
+s32 func_80800C78_chhoneyb(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x95:
+        if (func_80800B78_chhoneyb() < (s32)(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) - 0x32)
+        {
+            if (_glcutDll_entrypoint_20() == 0)
+            {
+                break;
+            }
+        }
+        actor_mark_delete(arg0);
+        break;
+    case 0x29:
+        func_8010DC50(2);
+        break;
+    case 0x2A:
+        func_8010DCB4(2);
+        break;
+    case 0x1F:
+        func_8010DD20(arg0, 2, arg2);
+        func_800DF744(3, 0);
+        break;
+    case 0x23:
+        if (arg2 < (s32)(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) - 0x32)
+        {
+            break;
+        }
+        _subaddiefade_entrypoint_3(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honeyb/chhoneyb_entrypoint_2.s")
