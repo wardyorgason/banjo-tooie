@@ -163,7 +163,72 @@ void func_8080017C_chalienkids(Actor* arg0)
     }
 }
 
+s32 func_80101E14(Actor*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808001D0_chalienkids.s")
+#else
+// NONMATCHING: jump table rodata offset; case 0xF branch scheduling (a1 load order, branch-likely)
+void func_808001D0_chalienkids(Actor* arg0)
+{
+    s32 sub;
+
+    func_808019C8_chalienkids(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        func_80801884_chalienkids(arg0);
+        break;
+    case 3:
+        if (func_80801158_chalienkids(arg0, 0x9E5) != 0) {
+            func_80102424(arg0, 6);
+            _subaddieDll_entrypoint_4(arg0, 0);
+        }
+        break;
+    case 7:
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            func_80102424(arg0, 8);
+            *(u8*)((u8*)arg0 + 0x77) &= 0xFFDF;
+        }
+        break;
+    case 8:
+        if (func_80101E14(arg0, 0.4f) != 0) {
+            func_8010A85C(arg0, 1);
+        }
+        if (func_80101DDC(arg0) != 0) {
+            _subaddieskeleton_entrypoint_2(arg0->unk0, 4, arg0->position);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1285, 4, arg0->position, 0xB7);
+            func_80102424(arg0, 0xE);
+        }
+        break;
+    case 0xF:
+        if (arg0->unk6C_0 != 0) {
+            sub = 5;
+            arg0->unk6C_0 = arg0->unk6C_0 - 1;
+        } else {
+            sub = 0x1005;
+        }
+        func_8010B990(arg0, sub);
+        break;
+    case 0x10:
+        func_8080184C_chalienkids(arg0, (s32)&D_80801E80_chalienkids, 3);
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0xE:
+    default:
+        break;
+    }
+    func_808016D4_chalienkids(arg0);
+    func_8080158C_chalienkids(arg0);
+    func_80801628_chalienkids(arg0);
+}
+#endif
 
 void func_80800370_chalienkids(Actor* arg0, s32 arg1)
 {
