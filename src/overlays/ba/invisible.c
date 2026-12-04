@@ -57,9 +57,67 @@ typedef struct BaInvisibleHead {
 
 void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2);
 void func_808001BC_bainvisible(PlayerState* self);
+void bainvisible_entrypoint_1(PlayerState* self, f32 arg1, f32 arg2);
 f32 func_800F214C(f32 arg0, f32 arg1);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_80800000_bainvisible.s")
+#else
+// NONMATCHING: stack frame 48 vs 40 (arg slot spill), jtbl/R_ labels
+void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2)
+{
+    BaInvisibleEntry* a;
+
+    BaInvisibleEntry* e0;
+    BaInvisibleEntry* e1;
+
+    *(u8*)arg1 = arg2;
+    a = arg1;
+    e0 = (BaInvisibleEntry*)((u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x1C);
+    e1 = (BaInvisibleEntry*)((u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x4C);
+    switch (arg2) {
+    case 0:
+        if (e0->unk0 == 0 && e1->unk0 == 0) {
+            func_8009ADF0(self, 0xC, 0);
+        }
+        break;
+    case 2:
+        if (!func_8009AD78(self, 0xC)) {
+            func_8009ADF0(self, 0xC, 1);
+            bainvisible_entrypoint_1(self, 750.0f, 135.0f);
+            func_8009BC08(self, (f32*)((BaInvisiblePlayerState*)self)->unkA8);
+            ((f32*)((BaInvisiblePlayerState*)self)->unkA8)[3] = yaw_get(self);
+            e1->unk1C = 0;
+            e1->unkC = 1.0f;
+            e1->unk4 = 0.67f;
+            e0->unk1C = 0;
+            e0->unkC = 1.0f;
+            e0->unk4 = 0.67f;
+            ((f32*)((BaInvisiblePlayerState*)self)->unkA8)[4] = 0.0f;
+            func_808001BC_bainvisible(self);
+        }
+        break;
+    case 3:
+        if (a == e0) {
+            func_8009DBF0(self, 0x65E, 1.0f);
+        }
+        break;
+    case 4:
+        if (!func_8009AD78(self, 0xC)) {
+            func_8009ADF0(self, 0xC, 1);
+            e1->unkC = 1.0f;
+            e0->unkC = 1.0f;
+        }
+        a->unk24 = a->unkC;
+        a->unk28 = 0.0f;
+        break;
+    case 1:
+        a->unk1C = 0;
+        a->unk8 = 1.0f;
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_808001BC_bainvisible.s")
