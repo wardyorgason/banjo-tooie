@@ -199,7 +199,63 @@ void func_80800424_chjiggygamenew(Unk80132ED0 *arg0)
 }
 #endif
 
+extern void func_800C9C34(f32, s32, s32, s32);
+extern void func_800C082C(s32);
+extern s32 _sujiggy_entrypoint_24(void);
+extern void func_800C9DE4(f32, u32 *, s32);
+extern void func_800CE88C(s32, s32);
+extern s32 func_800CEAA8(s32);
+extern void func_800FC6B0(u32);
+void func_80803598_chjiggygamenew(Unk80132ED0 *arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808004E0_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 56 not 48 (spill slot 44 not 40), temp register numbers shifted, .rodata vs R_ labels
+void func_808004E0_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    Actor *actor;
+    s32 v;
+    s32 msg;
+
+    actor = func_80106790(arg0);
+    if (!actor->unk64_20) {
+        if (func_800CEAA8(4) != 0) {
+            func_800CE88C(4, 0);
+        }
+    }
+    func_80803598_chjiggygamenew(actor->unk3C);
+    if (_sujiggy_entrypoint_21() != 0) {
+        v = _sujiggy_entrypoint_24();
+        *(u16 *)((u8 *)actor + 0x6E) = ((s32)(*(f32 *)((u8 *)actor + 0x30) - *(f32 *)((u8 *)actor + 0x18)) & 0x1FF) | (*(u16 *)((u8 *)actor + 0x6E) & 0xFE00);
+        if (v == 0) {
+            func_800C9C34(0.25f, 0x83, 0, 0x7D0);
+            func_800C9DE4(0.3f, (u32 *)func_800FC6B0, 0x10);
+            msg = 0x1564;
+        } else if ((u32)v < actor->unk6C_0) {
+            func_800C9C34(0.25f, 0x83, 0, 0x7D0);
+            func_800C9DE4(0.3f, (u32 *)func_800FC6B0, 0x17);
+            msg = 0x1563;
+        } else if (v == actor->unk6C_0) {
+            func_800C9C34(0.25f, 0x83, 0, 0x7D0);
+            func_800C9DE4(0.3f, (u32 *)func_800FC6B0, 0x17);
+            msg = 0x1562;
+        } else {
+            func_800C9C34(0.25f, 0x83, 0, 0x7D0);
+            func_800C9DE4(0.3f, (u32 *)func_800FC6B0, 0x10);
+            msg = 0x1561;
+        }
+    } else {
+        func_800C9C34(0.25f, 0x83, 0, 0x7D0);
+        func_800C9DE4(0.3f, (u32 *)func_800FC6B0, 0x10);
+        msg = 0x14FA;
+    }
+    func_800C082C(0);
+    _subaddiedialog_entrypoint_11(actor->unk0, msg, 0x4C6, 0, 0x97);
+    func_800C082C(1);
+    actor->actorData[4] = 6;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808006E0_chjiggygamenew.s")
 
