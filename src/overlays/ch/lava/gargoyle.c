@@ -180,7 +180,63 @@ void func_80800054_chlavagargoyle(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800394_chlavagargoyle.s")
+#else
+// NONMATCHING: only stack slot offsets of sp24/sp50/sp5C (4 bytes low) and .rodata vs R_ labels
+s32 func_80800394_chlavagargoyle(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* sp64;
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp30;
+    f32* sp24;
+
+    switch (arg1) {
+    case 0x3D:
+        sp64 = (Actor*)func_80108528(0x402, arg0->position, 0, &arg0);
+        character_getCoords(character_getActiveIndex(), sp50);
+        sp24 = sp64->position;
+        sp64->unk58 = ml_vec3f_distance(sp24, sp50) / 1100.0f;
+        func_8010D12C(character_getActiveIndex(), sp50, sp64->unk58, 0);
+        sp30 = ml_vec3f_distance(sp24, sp50);
+        sp64->unk58 = sp30 / 1100.0f;
+        ((f32*)sp64->actorData)[7] = ml_map_f(sp30, 300.0f, 3000.0f, 100.0f, 600.0f);
+        func_800F18FC(sp24, sp50, sp5C);
+        func_800EEBF0((f32*)((u8*)sp64 + 0x28), sp5C, 1100.0f);
+        return 1;
+    case 0x40:
+        ml_vec3f_getVecFromYaw(sp40, arg0->rotation[1] - 180.0f, 400.0f);
+        ml_vec3f_add(sp40, arg0->position);
+        _chskeletonexplode_entrypoint_6(arg0, sp40, 0x902, arg0->unk0->unk16);
+        func_80107070(arg0, 2);
+        func_80102424(arg0, 3);
+        return 1;
+    case 1:
+        arg0->unk58 = 4.0f;
+        func_80102424(arg0, 1);
+        return 1;
+    case 2:
+        func_80102424(arg0, 1);
+        return 1;
+    case 0x97:
+        sp30 = func_80103EAC(arg0);
+        ml_vec3f_getVecFromYaw(sp34, arg0->rotation[1], sp30);
+        sp34[1] = sp34[1] + (sp30 + sp30);
+        func_80101010(sp34);
+        return 1;
+    case 0xF:
+        _chskeletonexplode_entrypoint_4(func_80106790(func_80101080()), 2);
+        func_800BBCB8(arg0->position, (f32*)arg0->actorData, 1.0f, 2, &D_80800D3C_chlavagargoyle);
+        func_800C4140(0x7FFB5C13, arg0->position, 0x4B000FA);
+        func_800C4140(0x7FFB5C17, arg0->position, 0x4B000FA);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 s32 func_8080064C_chlavagargoyle(Actor* arg0)
 {
