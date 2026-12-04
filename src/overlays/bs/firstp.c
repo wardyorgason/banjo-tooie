@@ -623,7 +623,46 @@ void func_80800D18_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800F14_bsfirstp.s")
+#else
+// NONMATCHING: one move a0,s0 scheduled earlier in the original; rodata labels (float consts, jump table)
+Unkfunc_800E0960_1* func_8009370C(PlayerState*);
+void func_80800A18_bsfirstp(PlayerState*, Unkfunc_800E0960_1*);
+void func_80800C88_bsfirstp(PlayerState*, Unkfunc_800E0960_1*);
+void func_80800D18_bsfirstp(PlayerState*, Unkfunc_800E0960_1*);
+
+void func_80800F14_bsfirstp(PlayerState* arg0)
+{
+    BsFirstP* fp;
+    Unkfunc_800E0960_1* temp;
+
+    fp = arg0->firstp;
+    temp = func_8009370C(arg0);
+    func_800E0ACC(temp);
+    func_800E0AF0(temp, 1.0f);
+    fp->unk18 = fp->unk58 * 0.02f;
+    fp->unk1C = fp->unk60 * 0.03f;
+    switch (func_800A3280()) {
+        case 1:
+        case 6:
+            func_80800A18_bsfirstp(arg0, temp);
+            break;
+        case 4:
+            func_80800B44_bsfirstp(arg0, temp);
+            break;
+        case 5:
+            func_80800C88_bsfirstp(arg0, temp);
+            break;
+        case 2:
+        case 3:
+            func_80800D18_bsfirstp(arg0, temp);
+            break;
+        default:
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801000_bsfirstp.s")
 
