@@ -54,8 +54,8 @@ extern CreditsTableEntry D_808012BA_chcredits[];
 extern f32 D_8080155C_chcredits;
 extern f32 D_80801578_chcredits[][3];
 extern f32 D_80801560_chcredits[][3];
-extern f32* D_80801548_chcredits;
-extern f32* D_80801554_chcredits;
+extern f32 D_80801548_chcredits[];
+extern f32 D_80801554_chcredits[];
 
 s32 func_80800000_chcredits(s32 arg0)
 {
@@ -310,7 +310,44 @@ void func_80800BD4_chcredits(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800C84_chcredits.s")
+void func_80800C84_chcredits(Actor* arg0, GraphicsBuffers* arg1)
+{
+    f32 alpha;
+    s32 idx;
+
+    alpha = 0.0f;
+    idx = _glglobalsettings_entrypoint_3();
+    func_800E41CC();
+    func_800E3C8C(50.0f, 2000.0f);
+    func_800E39D8((s32 *)&D_80801578_chcredits[idx], (s32 *)&D_80801560_chcredits[idx]);
+    func_800E3CE8();
+    func_800E44FC(arg1);
+    func_800E7C28(arg1);
+    func_800E7CF4(arg1);
+    switch ((u32)(*(u16 *)((u8 *)arg0 + 0x72)) >> 10)
+    {
+    case 2:
+        alpha = ml_map_f(*(f32 *)((u8 *)arg0 + 0x34), 1.0f, 0.0f, 1.0f, 0.0f);
+        D_8080155C_chcredits = alpha * 360.0f;
+        break;
+    case 6:
+        alpha = ml_map_f(*(f32 *)((u8 *)arg0 + 0x34), 1.0f, 0.0f, 0.0f, 1.0f);
+        D_8080155C_chcredits = alpha * 360.0f;
+        break;
+    case 7:
+    case 8:
+        alpha = 1.0f;
+        break;
+    }
+    if (alpha > 0.0f)
+    {
+        func_800DF830(1);
+        func_800DE498(arg1, D_80801548_chcredits, D_80801554_chcredits, alpha, NULL, (s32)asset_load(0x9A1));
+    }
+    func_80101870(arg0, arg1);
+    func_800E4208();
+    func_800E44FC(arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800E4C_chcredits.s")
 
