@@ -23,6 +23,12 @@ extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
 extern void func_800BA22C(s32, s32);
 extern s32 D_80801784_chfiregen[];
 extern f32 rand_fBounded(f32, f32);
+extern s32 func_800C9128(f32*);
+extern void func_800C8800(s32, f32*);
+extern void func_800C8900(s32, s32*);
+extern void ml_vec3f_copy(f32*, f32*);
+extern void ml_vec3i_to_vec3f(f32*, s32*);
+extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
 extern void func_800FC63C(u32, u32);
 
 /* file-local view of the Actor bytes this file needs */
@@ -99,9 +105,62 @@ ActorData* chfiregen_entrypoint_5()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808000EC_chfiregen.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800824_chfiregen.s")
+s32 func_80800824_chfiregen(Actor* arg0) {
+    switch (arg0->unk6C_9) {
+    case 0x1AA:
+        return 0;
+    case 0x1AB:
+        break;
+    case 0x1AC:
+        return 1;
+    case 0x1AD:
+        break;
+    case 0x1AE:
+        return 2;
+    case 0x1AF:
+        break;
+    case 0x1B0:
+        return 3;
+    case 0x1B1:
+        break;
+    case 0x1B2:
+        return 4;
+    case 0x1B3:
+        break;
+    case 0x1B4:
+        return 5;
+    }
+    return 0;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800890_chfiregen.s")
+#else
+// NONMATCHING: jump table label/rodata position only
+s32 func_80800890_chfiregen(Actor* arg0) {
+    switch (arg0->unk6C_9) {
+    case 0x1AA:
+        return 0;
+    case 0x1AB:
+        break;
+    case 0x1AC:
+        return 5;
+    case 0x1AD:
+        break;
+    case 0x1AE:
+        return 8;
+    case 0x1AF:
+        break;
+    case 0x1B0:
+        return 11;
+    case 0x1B1:
+        break;
+    case 0x1B2:
+        return 15;
+    }
+    return -1;
+}
+#endif
 
 void func_808008F4_chfiregen(Actor* arg0, s32 arg1) {
     s32 sp1C;
@@ -293,7 +352,59 @@ void func_80800E54_chfiregen(Actor* arg0) {
     func_800C8E84((s32)arg0->unk50, ivec);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800EB8_chfiregen.s")
+#else
+// NONMATCHING: frame size 72 vs 64 and local slots, .rodata vs R_ label, jump table label
+void func_80800EB8_chfiregen(Actor* arg0) {
+    s32 id;
+    f32 sp30[3];
+    s32 sp24[3];
+    f32* p;
+
+    ((ChFireC44*)arg0)->unk24 = rand_fBounded(0.0f, 0.15f);
+    ((ChFireC44*)arg0)->unk50 = -1.0f;
+    switch (arg0->unk6C_9) {
+    case 0x1AB:
+        arg0->unk6C_0 = 0;
+        break;
+    case 0x1AC:
+        break;
+    case 0x1AD:
+        arg0->unk6C_0 = 1;
+        break;
+    case 0x1AE:
+        break;
+    case 0x1AF:
+        arg0->unk6C_0 = 2;
+        break;
+    case 0x1B0:
+        break;
+    case 0x1B1:
+        arg0->unk6C_0 = 3;
+        break;
+    case 0x1B2:
+        break;
+    case 0x1B3:
+        arg0->unk6C_0 = 4;
+        break;
+    case 0x1B4:
+        break;
+    case 0x1B5:
+        arg0->unk6C_0 = 5;
+        break;
+    }
+    id = func_800C9128(arg0->position);
+    ((ChFireC44*)arg0)->unk50 = (f32)id;
+    func_800C8800(id, sp30);
+    p = (f32*)((u8*)arg0 + 0x18);
+    ml_vec3f_copy(p, sp30);
+    func_800C8900(id, sp24);
+    ml_vec3i_to_vec3f(p, sp24);
+    ml_vec3i_assign_value(sp24, 0, 0, 0);
+    func_800C8E84((s32)((ChFireC44*)arg0)->unk50, (u32*)sp24);
+}
+#endif
 
 extern ActorData D_8080196C_chfiregen;
 ActorData* chfiregen_entrypoint_12()
@@ -414,4 +525,46 @@ void func_8080110C_chfiregen(Actor* arg0) {
 void func_808012F8_chfiregen(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80801300_chfiregen.s")
+#else
+// NONMATCHING: local vec4 stack slot (0x24 vs 0x28), .rodata vs R_ label, jump table label
+void func_80801300_chfiregen(Actor* arg0) {
+    f32 v[4];
+    void* id;
+
+    v[0] = ((ChFireC44*)arg0)->unk30;
+    v[1] = ((ChFireC44*)arg0)->unk30;
+    v[2] = ((ChFireC44*)arg0)->unk30;
+    v[3] = ((ChFireC44*)arg0)->unk30;
+    ((ChFireC44*)arg0)->unk24 = rand_fBounded(0.0f, 0.15f);
+    switch (arg0->unk6C_9) {
+    case 0x2A7:
+        arg0->unk6C_0 = 0;
+        break;
+    case 0x2A8:
+        arg0->unk6C_0 = 1;
+        break;
+    case 0x2A9:
+        arg0->unk6C_0 = 2;
+        break;
+    case 0x2AA:
+        arg0->unk6C_0 = 3;
+        break;
+    case 0x2AB:
+        arg0->unk6C_0 = 4;
+        break;
+    case 0x2AC:
+        arg0->unk6C_0 = 5;
+        break;
+    }
+    id = func_8080105C_chfiregen(arg0);
+    if (id != NULL) {
+        func_800EDDDC(id, v, v, 5.0f);
+    }
+    id = func_808010B4_chfiregen(arg0);
+    if (id != NULL) {
+        func_800EDDDC(id, v, v, 5.0f);
+    }
+}
+#endif

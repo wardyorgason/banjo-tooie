@@ -58,8 +58,26 @@ extern ActorData D_80801074_chnewshovel;
 extern s32 D_80801034_chnewshovel[];
 extern s32 D_8080104C_chnewshovel[];
 void func_80800D18_chnewshovel(Actor*);
+s32 func_80800930_chnewshovel(Actor*);
+void func_80800570_chnewshovel(Actor*);
+s32 func_80800610_chnewshovel(Actor*);
+s32 func_80800C58_chnewshovel(Actor*);
+s32 func_80800B5C_chnewshovel(Actor*);
+typedef struct {
+    u8 pad0[0x78];
+    u32 pad78_3 : 29;
+    u32 unk78_2 : 1;
+    u32 pad78_0 : 2;
+} NewShovelActor78;
+s32 func_80800DC8_chnewshovel(Actor*);
+extern s32 D_80800FFC_chnewshovel[];
+void _suexpression_entrypoint_12(void*, f32, f32);
+void _suexpression_entrypoint_14(void*, f32, f32);
+void _chskeletonexplode_entrypoint_8(Actor*, s32);
+void _subaddiejoy_entrypoint_10(Actor*, f32, f32);
+void _suexpression_entrypoint_13(s32, f32*, f32*);
 void func_80800CC4_chnewshovel(Actor*);
-void func_808006B0_chnewshovel(Actor*, s32);
+s32 func_808006B0_chnewshovel(Actor*, s32);
 
 extern ActorData D_80800FB4_chnewshovel;
 ActorData* chnewshovel_entrypoint_0()
@@ -88,13 +106,186 @@ void func_8080000C_chnewshovel(Actor* arg0)
     func_808007F8_chnewshovel(arg0, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_8080004C_chnewshovel.s")
+#else
+// NONMATCHING: jump table label, 0.9f .rodata label, ?: state selection tail (beqzl vs beqz)
+void func_8080004C_chnewshovel(Actor* arg0)
+{
+    s32 ret;
+    NewShovelMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (((NewShovelActor78*)arg0)->unk78_2)
+    {
+        return;
+    }
+    _suexpression_entrypoint_10((u32*)_suexpression_entrypoint_20(arg0), arg0->unk0, 0);
+    ret = func_80800930_chnewshovel(arg0);
+    func_80800570_chnewshovel(arg0);
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            if (func_80800610_chnewshovel(arg0))
+            {
+                func_808006B0_chnewshovel(arg0, 2);
+            }
+            break;
+        case 2:
+            if (func_80101DDC(arg0))
+            {
+                func_808006B0_chnewshovel(arg0, func_80800610_chnewshovel(arg0) ? 3 : 1);
+            }
+            break;
+        case 3:
+            func_80800BC0_chnewshovel(arg0);
+            if (func_80800610_chnewshovel(arg0))
+            {
+                character_getCoords(func_8010D290(0x10000), (f32*)arg0->actorData);
+                if (mem->unkC == 2)
+                {
+                    func_808006B0_chnewshovel(arg0, func_80800C58_chnewshovel(arg0) ? 4 : 3);
+                }
+            }
+            else if (mem->unkC == 2)
+            {
+                func_808006B0_chnewshovel(arg0, 6);
+            }
+            break;
+        case 4:
+            if (func_80800610_chnewshovel(arg0))
+            {
+                character_getCoords(func_8010D290(0x10000), (f32*)arg0->actorData);
+            }
+            if (ret & 8)
+            {
+                ((NewShovelActor*)arg0)->unk24 = 0.0f;
+            }
+            if (mem->unkC == 2)
+            {
+                func_808006B0_chnewshovel(arg0, 5);
+            }
+            break;
+        case 5:
+            if (func_80101DDC(arg0))
+            {
+                s32 st;
+
+                if (func_80800610_chnewshovel(arg0))
+                {
+                    st = 3;
+                }
+                else
+                {
+                    st = func_80800B5C_chnewshovel(arg0) ? 1 : 6;
+                }
+                func_808006B0_chnewshovel(arg0, st);
+            }
+            break;
+        case 6:
+            if (func_80800610_chnewshovel(arg0))
+            {
+                if (mem->unkC == 2)
+                {
+                    func_808006B0_chnewshovel(arg0, 3);
+                }
+            }
+            else
+            {
+                if (func_80800B5C_chnewshovel(arg0))
+                {
+                    ((NewShovelActor*)arg0)->unk24 *= 0.9f;
+                }
+                if (mem->unkC == 2)
+                {
+                    func_808006B0_chnewshovel(arg0, func_80800B5C_chnewshovel(arg0) ? 1 : 6);
+                }
+            }
+            break;
+    }
+}
+#endif
 
 void func_80800310_chnewshovel(Actor* arg0) 
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_80800330_chnewshovel.s")
+#else
+// NONMATCHING: arg2 kept in a2 vs reloaded from stack home, 1.0f built via f0 vs lui, delay slots (bnezl), vec slot offset, jump table label
+s32 func_80800330_chnewshovel(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 sp3C;
+    f32 sp28[3];
+    s32 obj;
+
+    switch (arg1)
+    {
+        case 0x20:
+            func_801015D0(arg0);
+            func_800DF744(3, 1);
+            return 1;
+        case 0x95:
+            sp3C = _suexpression_entrypoint_7(arg0, 1, 0x5A);
+            _suexpression_entrypoint_12((void*)sp3C, 70.0f, 10.0f);
+            _suexpression_entrypoint_14((void*)sp3C, 1.0f, 1.0f);
+            _subaddierouteDll_entrypoint_1(arg0);
+            return 1;
+        case 0x40:
+            _chskeletonexplode_entrypoint_8(arg0, *(s32*)arg2 + 4);
+            actor_disableCollision(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800FFC_chnewshovel);
+            _subaddiejoy_entrypoint_10(arg0, 1.0f, 0.25f);
+            arg0->unk64_24 = 0;
+            break;
+        case 0xF:
+            _chskeletonexplode_entrypoint_3(func_80106790(func_80101080()), 3, 2);
+            if (!func_80107070(arg0, 3))
+            {
+                actor_mark_delete(arg0);
+            }
+            return 1;
+        case 0x8F:
+            if (arg2 == 0)
+            {
+                func_808006B0_chnewshovel(arg0, 1);
+                return 1;
+            }
+            break;
+        case 2:
+            if (!_subaddieDll_entrypoint_3(arg0))
+            {
+                if (!func_80107070(arg0, 1))
+                {
+                    _subaddiefade_entrypoint_3(arg0);
+                }
+            }
+            else
+            {
+                func_808006B0_chnewshovel(arg0, 6);
+            }
+            return 1;
+        case 0x39:
+            return func_80800DC8_chnewshovel(arg0);
+        case 0x94:
+            obj = _suexpression_entrypoint_20(arg0);
+            if (obj == 0)
+            {
+                return 0;
+            }
+            ml_vec3f_clear(sp28);
+            _suexpression_entrypoint_13(obj, &sp28[1], sp28);
+            func_80101010(sp28);
+            return 1;
+        case 1:
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800570_chnewshovel(Actor* arg0)
 {
@@ -144,7 +335,50 @@ s32 func_80800610_chnewshovel(Actor* arg0)
     return TRUE;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808006B0_chnewshovel.s")
+#else
+// NONMATCHING: jump table label/rodata only
+s32 func_808006B0_chnewshovel(Actor* arg0, s32 arg1)
+{
+    NewShovelMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk10 = 0;
+    switch (arg1)
+    {
+        case 1:
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 0);
+            break;
+        case 2:
+            func_80102424(arg0, arg1);
+            break;
+        case 3:
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 1);
+            break;
+        case 4:
+            character_getCoords(func_8010D290(0x10000), (f32*)arg0->actorData);
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 3);
+            break;
+        case 5:
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 0);
+            break;
+        case 6:
+            func_80107B70(arg0, (f32*)arg0->actorData);
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 1);
+            break;
+        default:
+            func_80102424(arg0, arg1);
+            break;
+    }
+    return 1;
+}
+#endif
 
 s32 func_808007F8_chnewshovel(Actor* arg0, s32 arg1)
 {
