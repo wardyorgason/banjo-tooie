@@ -315,7 +315,85 @@ void func_808007C4_chflysaucer(Actor *arg0, s16 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808009DC_chflysaucer.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x30, spill slots 8 lower, switch block placement, li v0 vs at
+void func_80104268(s16 *);
+void func_800904F4(s32, Unk80132ED0 *);
+void func_800904C8(s32);
+void func_800F4CEC(s32, u32);
+void func_800F4CC0(s32);
+void func_800BF4A4(s32, s32);
+s32 func_8008FFE8(void);
+void func_8010FD38(void *, f32);
+void func_80801428_chflysaucer(Actor *);
+void func_8080149C_chflysaucer(Actor *);
+void func_80802CF0_chflysaucer(Actor *);
+
+void func_808009DC_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    AnimCtrl *anim;
+    AnimCtrl *anim2;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1 == *(u8 *)(mem + 0x24)) {
+        return;
+    }
+    switch (*(u8 *)(mem + 0x24)) {
+    case 0:
+        if (arg1 == 1 || arg1 == 3) {
+            func_800904F4(0x27, arg0->unk0);
+            func_80104268((s16 *)mem);
+            func_80801428_chflysaucer(arg0);
+            func_800F4CEC(character_getActiveIndex(), 0x71);
+            func_80802CF0_chflysaucer(arg0);
+        }
+        break;
+    case 1:
+    case 3:
+        if (arg1 == 0) {
+            func_800904C8(0x28);
+            func_800F4CC0(character_getActiveIndex());
+            func_8080149C_chflysaucer(arg0);
+        } else if (arg1 == 2) {
+            func_800F4CEC(character_getActiveIndex(), 0x60);
+            func_800BF4A4(0, 0);
+            func_800BF4A4(1, 0);
+            *(u8 *)((u8 *)arg0 + 0x75) &= 0xEF;
+            func_800904C8(0x4B);
+            func_80802CF0_chflysaucer(arg0);
+            func_8010FD38((void *)func_8008FFE8(), 75.0f);
+            anim2 = func_80104200(*(s16 *)(mem + 2));
+            anim = func_80104200(*(s16 *)mem);
+            anctrl_setIndex(anim2, 0x484);
+            anctrl_setIndex(anim, 0x489);
+            anctrl_setPlaybackType(anim2, 3);
+            anctrl_start(anim2);
+            anctrl_setPlaybackType(anim, 3);
+            anctrl_start(anim);
+        }
+        break;
+    case 2:
+        if (arg1 == 1 || arg1 == 3) {
+            func_800904C8(0x4B);
+            func_800F4CC0(character_getActiveIndex());
+            func_800BF4A4(0, 1);
+            func_800BF4A4(1, 1);
+            *(u8 *)((u8 *)arg0 + 0x75) |= 0x10;
+            func_8010FD38((void *)func_8008FFE8(), 0.0f);
+            anim = func_80104200(*(s16 *)mem);
+            anctrl_setIndex(anim, 0x486);
+            anctrl_setDuration(anim, 1.0f);
+            anctrl_setPlaybackType(anim, 3);
+            anctrl_start(anim);
+        }
+        break;
+    }
+    *(u8 *)(mem + 0x24) = arg1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800C3C_chflysaucer.s")
