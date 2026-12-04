@@ -114,6 +114,30 @@ ActorData* chbanjocurrent_entrypoint_1()
 {
     return &D_80800818_chbanjocurrent;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjocurrent/func_80800514_chbanjocurrent.s")
+#else
+// NONMATCHING: branch sense reversed and num/m divide hoisted above the m==0 test (same stores and result)
+f32 func_80800514_chbanjocurrent(f32* arg0, f32* arg1, f32 arg2)
+{
+    f32 m;
+    f32 ang;
+    f32 num;
+    f32 c;
+
+    m = ml_vec3f_magnitude(arg0);
+    ang = func_800137D4(func_800136D0((m - arg2) * 0.01570796408f)) * 20.0f;
+    c = ml_cos2f();
+    num = c * 20.0f * 0.01570796408f;
+    if (m == 0.0f) {
+        arg1[0] = arg0[0] * num;
+        arg1[1] = arg0[2] * num;
+    } else {
+        arg1[0] = arg0[0] * (num / m);
+        arg1[1] = arg0[2] * (num / m);
+    }
+    return ang;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjocurrent/func_808005F4_chbanjocurrent.s")
