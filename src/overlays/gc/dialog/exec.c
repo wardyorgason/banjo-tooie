@@ -133,7 +133,29 @@ void func_808000A0_gcdialogexec(arg0) GcDialogExec* arg0;
     *(s32*)((u8*)arg0 + 0x100) = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800164_gcdialogexec.s")
+#else
+// NONMATCHING: original computes the 0 stored to unk15A with a redundant andi $t1,$zero,0xff; yours stores $zero
+void func_80800164_gcdialogexec(arg0) GcDialogExec* arg0;
+{
+    u8 z;
+
+    func_808000A0_gcdialogexec(arg0);
+    if (((u32) * (u8*)((u8*)arg0 + 0x11C) >> 6) == 0 && ((u32) * (u8*)((u8*)arg0 + 0x11D) >> 6) == 0) {
+        func_8080002C_gcdialogexec(arg0);
+    }
+    z = 0;
+    arg0->unk162 = -1;
+    arg0->unk15A = z;
+    arg0->unk15D = 0;
+    arg0->unk168 = NULL;
+    arg0->unk167 = 0;
+    arg0->unk170 = 0;
+    arg0->unk174 = 0;
+    arg0->unk178 = 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808001DC_gcdialogexec.s")
