@@ -19,6 +19,14 @@ void _mlwave_entrypoint_1(void*);
 f32 _mlwave_entrypoint_5(void*, f32, f32);
 void ml_vec3s_assign_value(s16*, s16, s16, s16);
 s32 func_8080070C_chcablecar(Actor*, f32);
+void func_80800598_chcablecar(Actor*);
+void func_8080069C_chcablecar(Actor*);
+void func_808005E0_chcablecar(Actor*);
+void func_808007C8_chcablecar(Actor*, s32, s32);
+s32 func_80800BD0_chcablecar(Actor*);
+void func_80800AF4_chcablecar(Actor*, s32);
+void func_80800D14_chcablecar(Actor*, s32);
+void func_80800914_chcablecar(Actor*);
 void func_808004EC_chcablecar(Actor*);
 void func_80800B74_chcablecar();
 void func_80800DC8_chcablecar(Actor*);
@@ -46,7 +54,80 @@ ActorData* chcablecar_entrypoint_1()
 {
     return &D_80800EF8_chcablecar;
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablecar/func_80800018_chcablecar.s")
+void func_80800018_chcablecar(Actor* arg0)
+{
+    cablecarMemory* mem;
+    f32 dt;
+    s32 flag;
+    f32 vB[3];
+    f32 vA[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    flag = 0;
+    func_80800598_chcablecar(arg0);
+    func_8080069C_chcablecar(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(0xD4)) {
+            func_808007C8_chcablecar(arg0, 1, 4);
+        }
+        func_808005E0_chcablecar(arg0);
+        break;
+    case 2:
+        if (func_80800BD0_chcablecar(arg0)) {
+            func_808007C8_chcablecar(arg0, 2, 5);
+        }
+        func_808005E0_chcablecar(arg0);
+        break;
+    case 3:
+        if (!arg0->unk0->unk28_12) {
+            func_8010D254(vB);
+            ml_vec3f_copy(vA, arg0->position);
+            vA[1] -= 400.0f;
+            if (ml_vec3f_distance_sq(vA, vB) > 3062500.0f) {
+                flag_setValueFalse(0x67E);
+                func_80101FDC(arg0, 6);
+            }
+        } else if (func_80800BD0_chcablecar(arg0)) {
+            func_808007C8_chcablecar(arg0, 4, 4);
+        }
+        func_808005E0_chcablecar(arg0);
+        break;
+    case 4:
+        flag = 1;
+        if (func_8080070C_chcablecar(arg0, mem->unkC - dt * 0.045f)) {
+            _susubgame_entrypoint_4(arg0, (u8*)mem + 0x2C);
+            flag_setValueFalse(0x67E);
+            func_80800AF4_chcablecar(arg0, 2);
+        }
+        break;
+    case 5:
+        flag = 1;
+        if (func_8080070C_chcablecar(arg0, mem->unkC + dt * 0.045f)) {
+            _susubgame_entrypoint_4(arg0, (u8*)mem + 0x2C);
+            flag_setValueTrue(0x67E);
+            func_80800AF4_chcablecar(arg0, 3);
+            _subaddieDll_entrypoint_4(arg0, 1);
+        }
+        break;
+    case 6:
+        flag = 1;
+        if (func_8080070C_chcablecar(arg0, mem->unkC - dt * 0.045f)) {
+            _subaddieDll_entrypoint_4(arg0, 0);
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    case 7:
+        func_808005E0_chcablecar(arg0);
+        break;
+    default:
+        break;
+    }
+    func_80800D14_chcablecar(arg0, flag);
+    func_80800914_chcablecar(arg0);
+    arg0->unk0->unk28_12 = 0;
+}
 
 void func_808002E0_chcablecar(Actor* arg0)
 {
