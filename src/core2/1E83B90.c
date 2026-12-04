@@ -19,6 +19,12 @@ extern f32 ml_vec3f_magnitude_sq(f32 *);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern void ml_vec3f_cross_product(f32 *, f32 *, f32 *);
 extern f32 sqrtf(f32);
+extern void func_80019CD4(void);
+extern void func_8001980C(f32 *, f32 *, f32, f32 *);
+extern void func_800193C4(f32 *, f32 *);
+extern void func_80019750(f32 *, f32 *, f32, f32 *);
+extern void func_80019224(f32 *, f32 *);
+extern s32 func_800AB0BC(void *, void *, f32 *, f32 *, f32 *, s32);
 extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern f32 D_8012795C[];
 extern Unk8012798C *D_8012798C;
@@ -164,7 +170,38 @@ void func_800AAFEC(f32 *arg0, f32 *arg1, s32 *arg2, s32 *arg3, f32 *arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB0BC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB868.s")
+#else
+// NONMATCHING: stack frame size (locals sit 8 bytes lower); otherwise identical
+s32 func_800AB868(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, s32 arg8) {
+    f32 sp44[3];
+    f32 sp38[3];
+    s32 ret;
+    f32 *p;
+
+    func_80019CD4();
+    func_8001980C(arg2, arg3, arg4, NULL);
+    func_800193C4(sp44, arg5);
+    func_800193C4(sp38, arg6);
+    ret = func_800AB0BC(arg0, arg1, sp44, sp38, arg7, arg8);
+    if (ret == 0) {
+        return 0;
+    }
+    func_80019CD4();
+    func_80019750(arg2, arg3, arg4, NULL);
+    func_800193C4(arg6, sp38);
+    p = D_80127938;
+    do {
+        func_80019224(p, p);
+        p += 3;
+    } while (p != D_8012795C);
+    func_80019CD4();
+    func_80019750(NULL, arg3, 1.0f, NULL);
+    func_80019224(arg7, arg7);
+    return ret;
+}
+#endif
 
 void func_800AB980(void) {
     D_8012798C = heap_alloc(0x484);
