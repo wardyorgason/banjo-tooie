@@ -284,7 +284,49 @@ void func_800A6B24(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6DAC.s")
+#else
+// NONMATCHING: one branch-likely delay slot (lw ra vs lhu a0) only
+void func_800A6DAC(Actor *arg0, s32 arg1)
+{
+    if (!func_800F6438(((ActorHalf76 *)arg0)->unk76_7)) {
+        return;
+    }
+    if (!func_800F6640(((ActorHalf76 *)arg0)->unk76_7)) {
+        return;
+    }
+    if (!func_800F6E80(((ActorHalf76 *)arg0)->unk76_7)) {
+        return;
+    }
+    if (func_800F55FC(((ActorHalf76 *)arg0)->unk76_7) & 0x80000000) {
+        return;
+    }
+    if (func_800F65D0(((ActorHalf76 *)arg0)->unk76_7) != 0) {
+        goto tail;
+    }
+    if (!arg0->unk74_30) {
+        return;
+    }
+    if (bs_getSplitStatus() < 2) {
+        goto tail;
+    }
+    if (character_getTransform(((ActorHalf76 *)arg0)->unk76_7) != 0xB) {
+        goto tail;
+    }
+    if (_character_findCharOfTransform(0x11) == -1) {
+        return;
+    }
+tail:
+    character_getCoords(((ActorHalf76 *)arg0)->unk76_7, arg0->position);
+    *(f32 *)&arg0->actorData[3] = character_getGroundHeight(((ActorHalf76 *)arg0)->unk76_7);
+    if (arg0->unk64_20) {
+        func_800A5DB0(arg0);
+    } else {
+        func_800A6B24(arg0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6EF4.s")
