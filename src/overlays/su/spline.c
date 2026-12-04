@@ -356,7 +356,42 @@ u32 suspline_entrypoint_18(s32 arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_19.s")
+#else
+// NONMATCHING: frame 8 bytes bigger (48 vs 40), arg spill slots 8 high, store order
+void suspline_entrypoint_19(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    Suspline *s = (Suspline *)arg0;
+    s32 i;
+
+    ml_vec3f_clear(s->unk3C);
+    ml_vec3f_clear(s->unk48);
+    s->unk7E = 0;
+    s->unk60 = 0.0f;
+    s->unk64 = 0.0f;
+    i = 1;
+    do {
+        i += 4;
+        ((u8 *)arg0)[0x7B + i] = 0;
+        ((u8 *)arg0)[0x7C + i] = 0;
+        ((u8 *)arg0)[0x7D + i] = 0;
+        ((u8 *)arg0)[0x7A + i] = 0;
+    } while (i != 9);
+    s->unk7A = arg4;
+    s->unk7C = arg5;
+    s->unk78 = arg1;
+    s->unk88 = arg2;
+    s->unk87 = 0;
+    s->unk54 = 1.0f;
+    s->unk89 = arg3;
+    ml_vec3f_clear(s->unk48);
+    s->unk58 = 0.0f;
+    s->unk8B = 0;
+    s->unk8A = 0;
+    s->unk5C = -0.01f;
+    func_80800C8C_suspline(arg0);
+}
+#endif
 
 void suspline_entrypoint_20(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     u32 *mem;
