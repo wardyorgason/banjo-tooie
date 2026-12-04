@@ -31,6 +31,8 @@ s32 gcmapsects_entrypoint_24(void *);
 void func_80800C54_gcmapsects(u8 *);
 
 void func_80801640_gcmapsects(u8 *);
+s32 func_80800DC8_gcmapsects(u8 *, s32, f32 *);
+s32 func_80801320_gcmapsects(u8 *, s32, f32 *);
 void _dbtex_entrypoint_1(void *);
 void func_800BFF4C(void);
 void func_800BFF28(void);
@@ -346,7 +348,37 @@ void gcmapsects_entrypoint_8(u8 *arg0) {
     arg0[0x78] = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801554_gcmapsects.s")
+#else
+// NONMATCHING: sp38 at 60(sp) vs 56(sp) only
+void func_80801554_gcmapsects(u8 *arg0) {
+    f32 sp38[3];
+    s32 i;
+    s32 result;
+    s32 r;
+
+    activePlayer_getCoords(sp38);
+    if (func_80090128() == 0) {
+        return;
+    }
+    if (arg0[0x80] == 0) {
+        result = -1;
+        for (i = 0; i < arg0[0x77]; i++) {
+            r = func_80800DC8_gcmapsects(arg0, i, sp38);
+            if (r != -1) {
+                result = r;
+            }
+        }
+        *(s16 *)(arg0 + 0x74) = result;
+        arg0[0x82] = 1;
+    } else {
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_80801320_gcmapsects(arg0, i, sp38);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801640_gcmapsects.s")
 
