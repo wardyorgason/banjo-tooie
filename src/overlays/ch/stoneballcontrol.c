@@ -785,7 +785,48 @@ void func_80804218_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804304_chstoneballcontrol.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808046C4_chstoneballcontrol.s")
+#else
+// NONMATCHING: temporary register numbers only
+void *func_800BD0DC(s32);
+void func_800BD28C(void *, s32);
+u32 _gcstatusDll_entrypoint_11(void);
+
+void func_808046C4_chstoneballcontrol(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(u8 *)((u8 *)arg0 + 0x64) |= 0x80;
+    *(f32 *)((u8 *)arg0 + 0x38) = 0.5f;
+    actor_enableCollision(arg0);
+    switch (map_getCurrent()) {
+        case 0xC6:
+            mem[0x14] = 0;
+            break;
+        case 0xC8:
+            mem[0x14] = 1;
+            break;
+        case 0xC9:
+            mem[0x14] = 2;
+            break;
+        case 0xBB:
+            mem[0x14] = 3;
+            break;
+        case 0x17F:
+            mem[0x14] = 4;
+            if ((*(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF) < _gcstatusDll_entrypoint_11()) {
+                *(u8 *)((u8 *)arg0 + 0x64) |= 0x20;
+                *(u8 *)((u8 *)arg0 + 0x64) = (*(u8 *)((u8 *)arg0 + 0x64) & 0xE7) | (((*(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF) << 3) & 0x18);
+            }
+            break;
+    }
+    *(void **)mem = func_800BD0DC(2);
+    func_800BD268(*(void **)mem, *(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF);
+    func_800BD28C(*(void **)mem, 2);
+}
+#endif
 
 void func_808047E8_chstoneballcontrol(Actor *arg0)
 {
