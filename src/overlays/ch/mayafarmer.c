@@ -331,7 +331,74 @@ void func_80800D18_chmayafarmer(Actor* arg0)
     ml_vec3f_copy((f32*)arg0->actorData, func_800CC63C((f >> 25) - 1, ((f << 22) >> 26) - 1));
 }
 
+s32 func_80102CF4(Actor*, f32);
+s32 func_80102D4C(Actor*, f32);
+f32 rand_f(void);
+void func_800EF4E4(f32[3], f32, f32, f32, f32, f32);
+f32 func_800F1828(f32*, f32*);
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_80102424(Actor*, s32);
+void func_80102B6C(Actor*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D60_chmayafarmer.s")
+#else
+// NONMATCHING: instruction scheduling of 0.0f/2.0f stores, and float literals from .rodata instead of R_ labels
+void func_80800D60_chmayafarmer(Actor* arg0, Actor* arg1)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        if (((f32*)arg0->actorData)[3] < 8.0f) {
+            ((f32*)arg0->actorData)[3] = ((f32*)arg0->actorData)[3] + 1.0f;
+        }
+        if (func_80800C58_chmayafarmer(arg0) == 0) {
+            func_80800D18_chmayafarmer(arg0);
+            func_80102424(arg0, 2);
+        }
+        if (rand_f() < 0.05f) {
+            arg0->unk50 = rand_fBounded(-25.0f, 25.0f);
+        }
+        if (rand_f() < 0.05f) {
+            arg0->unk54 += rand_fBounded(-90.0f, 90.0f);
+        }
+        break;
+    case 2:
+        if (func_80800C58_chmayafarmer(arg0) != 0) {
+            func_80102424(arg0, 1);
+        }
+        if (((f32*)arg0->actorData)[3] > 6.0f) {
+            ((f32*)arg0->actorData)[3] = ((f32*)arg0->actorData)[3] - 2.0f;
+        }
+        arg0->unk54 = func_800F1DF4(arg0->position, (f32*)arg0->actorData);
+        arg0->unk50 = -func_800F1828(arg0->position, (f32*)arg0->actorData);
+        break;
+    }
+    if (func_80102CF4(arg0, 16.0f) == 0) {
+        if (arg0->rotation[1] < arg0->unk54) {
+            if (arg0->rotation[2] < 15.0f) {
+                arg0->rotation[2] = arg0->rotation[2] + 1.0f;
+            }
+        } else {
+            if (arg0->rotation[2] > -15.0f) {
+                arg0->rotation[2] = arg0->rotation[2] - 1.0f;
+            }
+        }
+    } else {
+        arg0->rotation[2] = arg0->rotation[2] * 0.75f;
+    }
+    if (arg1->unk6C_0 == 1) {
+        ((f32*)arg0->actorData)[3] = 2.0f;
+        arg0->rotation[0] = 0.0f;
+        arg0->rotation[1] += arg0->rotation[2] * 0.02f;
+    } else {
+        if (func_80102D4C(arg0, 2.0f) == 0) {
+            func_80102B6C(arg0, 2.0f);
+        }
+        arg0->rotation[1] += arg0->rotation[2] * 0.2f;
+    }
+    func_800EF4E4((f32*)&arg0->actorData[4], arg0->rotation[0], arg0->rotation[1], 0.0f, 0.0f, ((f32*)arg0->actorData)[3]);
+}
+#endif
 
 extern s32 func_80102EC8(Actor*, f32*, f32*);
 extern s32 func_80102CF4(Actor*, f32);
