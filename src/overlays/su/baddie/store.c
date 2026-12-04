@@ -216,7 +216,120 @@ u8 *func_80800AD8_subaddiestore(Actor *arg0, u8 *arg1) {
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800B24_subaddiestore.s")
+#else
+// NONMATCHING: frame 0x68 vs 0x70, register names throughout, some delay-slot fill order differs (move a1 before/after jal), s0/s5 setup scheduled later
+extern f32 ml_clamp_f(f32, f32, f32);
+extern void func_80106EE0(Actor*);
+
+void func_80800B24_subaddiestore(u8 *arg0, Actor *arg1)
+{
+    u8 *s5;
+    u8 *s1;
+    u8 *s2;
+    u8 *s0;
+    AnimCtrl *anim;
+    s32 i;
+    s32 ofs;
+    f32 r1;
+    f32 r2;
+    f32 minv;
+    f32 maxv;
+    f32 lo;
+
+    *(u32 *)arg0 = *(u32 *)arg1;
+    *(s16 *)((u8 *)arg0 + 0x8C) = *(s16 *)((u8 *)arg1 + 0x8C);
+    if ((*(u32 *)((u8 *)arg1 + 0x7C) & 0xFFF) != 0) {
+        func_80105634(arg1);
+    }
+    if (((*(u32 *)((u8 *)arg1 + 0x94) << 2) >> 22) != 0) {
+        func_80106EE0(arg1);
+    }
+    s5 = (u8 *)arg0 + 0xB0;
+    if ((*(u32 *)((u8 *)arg0 + 0x7C) & 0xFFF) != 0) {
+        *(u16 *)((u8 *)arg0 + 0x7E) &= 0xF000;
+        rare_memcpy(func_8010556C(arg0), s5, 0x48);
+        s5 = s5 + 0x48;
+    }
+    if (((*(u32 *)((u8 *)arg0 + 0x94) << 2) >> 22) != 0) {
+        *(u16 *)((u8 *)arg0 + 0x94) &= 0xC00F;
+        rare_memcpy((void *)func_80106E88(arg0), s5, 0x18);
+        s5 = s5 + 0x18;
+    }
+    if (func_80800F98_subaddiestore(arg0)) {
+        s1 = s5;
+        s5 = s5 + 0xC;
+        s2 = (u8 *)arg1;
+        ofs = 0;
+        i = 0;
+        do {
+            if (*(s16 *)(s2 + 0x82) != 0) {
+                func_8001B754(*(s16 *)(s2 + 0x82));
+                *(s16 *)(s2 + 0x82) = 0;
+            }
+            if (*(s32 *)s1 > 0) {
+                s0 = (u8 *)arg0 + ofs;
+                *(s16 *)(s0 + 0x82) = func_8001B668(0, *(s32 *)s1);
+                rare_memcpy(func_8001B798(*(s16 *)(s0 + 0x82)), s5, *(s32 *)s1);
+                s5 = s5 + *(s32 *)s1;
+            }
+            i += 4;
+            ofs += 2;
+            s2 += 2;
+            s1 += 4;
+        } while (i != 0xC);
+    }
+    rare_memcpy(arg1, arg0, 0x9C);
+    if (*(s16 *)((u8 *)arg1 + 0x8C) != 0 || *(s16 *)((u8 *)arg0 + 0xAE) < 0) {
+        anim = func_80104248(arg1);
+        if (*(s16 *)((u8 *)arg0 + 0xAE) < 0) {
+            if (anim == NULL) {
+                anim = (AnimCtrl *)func_801042B8(arg1);
+            }
+            if ((*(u16 *)((u8 *)arg0 + 0x9C) & 7) != 0) {
+                anctrl_setPlaybackType(anim, *(u16 *)((u8 *)arg0 + 0x9C) & 7);
+            }
+            anctrl_setIndex(anim, (u32)*(u16 *)((u8 *)arg0 + 0x9E) >> 2);
+            func_8008B188(anim, *(u32 *)((u8 *)arg0 + 0xAC) >> 31);
+            anctrl_setSmoothTransition(anim, *(u32 *)((u8 *)arg0 + 0x9C) >> 31);
+            anctrl_setDuration(anim, *(f32 *)((u8 *)arg0 + 0xA0));
+            minv = (f32)(u32)*(u16 *)((u8 *)arg0 + 0xA8) * 3.0517578125e-05f;
+            maxv = (f32)(u32)*(u16 *)((u8 *)arg0 + 0xAA) * 3.0517578125e-05f;
+            lo = (f32)(u32)*(u16 *)((u8 *)arg0 + 0xA4) * 3.0517578125e-05f;
+            r1 = ml_clamp_f(lo, minv, maxv);
+            lo = (f32)(u32)*(u16 *)((u8 *)arg0 + 0xA6) * 3.0517578125e-05f;
+            r2 = ml_clamp_f(lo, minv, maxv);
+            func_8008B10C(anim, r1);
+            anctrl_setSubrange(anim, minv, maxv);
+            anctrl_start(anim);
+            func_8008B2DC(anim, r2);
+            func_8008B10C(anim, r1);
+        } else {
+            func_80104328(arg1);
+        }
+    }
+    *(u16 *)((u8 *)arg1->unk0 + 0x12) =
+        (u16)((*(u16 *)((u8 *)arg0 + 0xAC) << 1) | (*(u16 *)((u8 *)arg1->unk0 + 0x12) & 1));
+    func_8010A654(arg1, (*(u32 *)((u8 *)arg0 + 0x9C) << 30) >> 31);
+    *(u8 *)((u8 *)arg1->unk0 + 0x2A) =
+        (u8)((((*(u32 *)((u8 *)arg0 + 0x9C) << 1) >> 31) << 2) |
+             (*(u8 *)((u8 *)arg1->unk0 + 0x2A) & 0xFFFB));
+    *(u8 *)((u8 *)arg1->unk0 + 0x2A) =
+        (u8)((((*(u32 *)((u8 *)arg0 + 0x9C) << 2) >> 31) << 1) |
+             (*(u8 *)((u8 *)arg1->unk0 + 0x2A) & 0xFFFD));
+    *(u8 *)((u8 *)arg1 + 0x7E) &= 0xFF7F;
+    *(u8 *)((u8 *)arg1 + 0x7E) &= 0xEF;
+    *(u16 *)((u8 *)arg1->unk0 + 0x2A) =
+        (u16)(((((*(u32 *)((u8 *)arg0 + 0xAC) << 17) >> 26) << 1) & 0x1FE) |
+              (*(u16 *)((u8 *)arg1->unk0 + 0x2A) & 0xFE01));
+    *(u8 *)((u8 *)arg1->unk0 + 0x13) =
+        (u8)((*(u8 *)((u8 *)arg0 + 0xAE) & 1) | (*(u8 *)((u8 *)arg1->unk0 + 0x13) & 0xFFFE));
+    *(u8 *)((u8 *)arg1->unk0 + 0x1B) =
+        (u8)(((*(u8 *)((u8 *)arg0 + 0xAF) >> 7) & 1) | (*(u8 *)((u8 *)arg1->unk0 + 0x1B) & 0xFFFE));
+    func_80103014(arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800F98_subaddiestore.s")
