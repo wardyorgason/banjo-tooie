@@ -11,6 +11,9 @@ void gcnewoption_entrypoint_42(OptionState*, f32);
 s32 _gczoombox_entrypoint_3(s32);
 void _gczoombox_entrypoint_9(s32);
 void _gczoombox_entrypoint_11(s32);
+void gcnewoption_entrypoint_31(OptionState*, s32, s16);
+s32 _gczoomboxdata_entrypoint_6(s32);
+u16 _gczoomboxdata_entrypoint_5(s32);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -394,7 +397,65 @@ void gcnewoption_entrypoint_29(OptionState* arg0, s32 arg1) {
 	arg0->unk1D_3 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_30.s")
+#else
+// NONMATCHING: stack layout of the buffer/pointer, register choice and one delay-slot fill differ
+void gcnewoption_entrypoint_30(OptionState* arg0, s16* arg1) {
+	s16 buf[30];
+	s16* p;
+	s16* q;
+	s32 i;
+	s32 j;
+	s32 found;
+	s32 r;
+	u16 v;
+
+	p = buf;
+	for (i = 0; i < arg0->unk4; i++) {
+		do {
+			found = 0;
+			r = rand_iBounded(12, 210);
+			if (_gczoomboxdata_entrypoint_6(r) == 0) {
+				continue;
+			}
+			v = _gczoomboxdata_entrypoint_5(r);
+			if (v == _gczoomboxdata_entrypoint_5(*(s16*)((u8*)arg0 + 0x236))) {
+				continue;
+			}
+			if (arg1 != 0) {
+				found = 1;
+				if (arg1[0] != -1) {
+					q = arg1;
+					do {
+						if (v == _gczoomboxdata_entrypoint_5(*q)) {
+							found = 0;
+							break;
+						}
+						q++;
+					} while (*q != -1);
+				}
+			}
+			if (found == 0) {
+				continue;
+			}
+			j = i - 1;
+			if (j >= 0) {
+				q = &buf[j];
+				do {
+					if (v == _gczoomboxdata_entrypoint_5(*q)) {
+						found = 0;
+						break;
+					}
+					q--;
+				} while (q >= buf);
+			}
+		} while (found == 0);
+		gcnewoption_entrypoint_31(arg0, i, r);
+		*p++ = r;
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_31(OptionState* arg0, s32 arg1, s16 arg2) {
 	*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2) = arg2;
