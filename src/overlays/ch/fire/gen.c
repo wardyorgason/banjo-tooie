@@ -4,6 +4,7 @@
 extern void _idworld_entrypoint_3(s32);
 extern void ml_vec3f_to_vec3i(s32*, f32*);
 extern void func_800C8E84(s32, u32*);
+extern f32 time_getDelta(void);
 extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 extern s32 func_80800824_chfiregen(Actor*);
 extern s32 func_80800890_chfiregen(Actor*);
@@ -217,7 +218,69 @@ ActorData* chfiregen_entrypoint_11()
 {
     return &D_80801924_chfiregen;
 }
+typedef struct {
+    u8 pad0[0x18];
+    f32 vec[3];
+    f32 unk24;
+    u8 pad28[8];
+    f32 unk30;
+    u8 pad34[0x18];
+    f32 unk4C;
+    f32 unk50;
+    u8 pad54[0x1E];
+    u8 unk72_2 : 6;
+    u8 pad72_0 : 2;
+} ChFireC44;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80800C44_chfiregen.s")
+#else
+// NONMATCHING: ivec stack slot (0x2C vs 0x24), order of float loads in the copy loop, .rodata vs R_ labels
+void func_80800C44_chfiregen(Actor* arg0) {
+    s32 ivec[3];
+    s32 i;
+    f32 dt;
+
+    dt = time_getDelta();
+    if (0.0f < ((ChFireC44*)arg0)->unk24) {
+        ((ChFireC44*)arg0)->unk24 -= dt;
+        return;
+    }
+    if (flag_getValue(arg0->unk6C_0) != 0) {
+        if (((ChFireC44*)arg0)->unk72_2 != 3) {
+            ((ChFireC44*)arg0)->unk72_2 = 2;
+        }
+    } else {
+        if (((ChFireC44*)arg0)->unk72_2 != 1) {
+            ((ChFireC44*)arg0)->unk72_2 = 4;
+        }
+    }
+    switch (((ChFireC44*)arg0)->unk72_2) {
+    case 2:
+        if (((ChFireC44*)arg0)->unk30 <= 0.85f) {
+            ((ChFireC44*)arg0)->unk30 += 0.15f;
+        } else {
+            ((ChFireC44*)arg0)->unk72_2 = 3;
+        }
+        break;
+    case 4:
+        if (0.08f <= ((ChFireC44*)arg0)->unk30) {
+            ((ChFireC44*)arg0)->unk30 -= 0.08f;
+        } else {
+            ((ChFireC44*)arg0)->unk72_2 = 1;
+        }
+        break;
+    }
+    if (((ChFireC44*)arg0)->unk30 != ((ChFireC44*)arg0)->unk4C) {
+        for (i = 0; i < 3; i++) {
+            ivec[i] = (s32)(((ChFireC44*)arg0)->vec[i] * ((ChFireC44*)arg0)->unk30);
+        }
+        func_800C8E84((s32)((ChFireC44*)arg0)->unk50, (u32*)ivec);
+        ((ChFireC44*)arg0)->unk4C = ((ChFireC44*)arg0)->unk30;
+        ((ChFireC44*)arg0)->unk24 = 0.15f;
+    }
+}
+#endif
 
 void func_80800E54_chfiregen(Actor* arg0) {
     s32 ivec[3];
