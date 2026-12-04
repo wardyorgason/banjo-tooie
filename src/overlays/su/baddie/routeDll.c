@@ -316,7 +316,70 @@ s32 func_808006D0_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32
     return 1;
 }
 
+extern s16 B_808018E0_subaddierouteDll[2];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800828_subaddierouteDll.s")
+#else
+// NONMATCHING: arg3 float held in f22 (callee-saved) in original vs spilled/f12 here; fp register choice and operand order only; float constants .rodata
+s32 func_80800828_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, f32 arg3, s32 arg4)
+{
+    f32 b[3];
+    f32 a[3];
+    f32 dir[3];
+    f32 out[2];
+    void *node;
+    s32 s1;
+    s32 s2;
+    f32 d0;
+    f32 d2;
+
+    s1 = arg0->unk70_4 - 1;
+    s2 = arg0->unk70_25 - 1;
+    ml_vec3f_copy(a, arg0->position);
+    ml_vec3f_getVecFromYaw(dir, arg2, arg3);
+    ml_vec3f_copy(a, arg0->position);
+    b[0] = a[0] + dir[0];
+    b[2] = a[2] + dir[2];
+    B_808018E0_subaddierouteDll[0] = s1;
+    B_808018E0_subaddierouteDll[1] = -1;
+    while (1) {
+        node = func_800CC63C(s2, s1);
+        if (func_800F0064((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), b)) {
+            return 1;
+        }
+        switch (func_800F05F8(a, dir, node, (f32)*(s16 *)((u8 *)node + 0xC), out)) {
+        case 0:
+            return 1;
+        case 1:
+            if (out[0] < 0.0f) {
+                return 1;
+            }
+            break;
+        case 2:
+            arg3 = ml_max_f(out[0], out[1]);
+            if (arg3 < 0.0f) {
+                return 1;
+            }
+            out[0] = arg3;
+            break;
+        }
+        arg3 = out[0];
+        d0 = dir[0] * arg3;
+        d2 = dir[2] * arg3;
+        dir[0] -= d0;
+        dir[2] -= d2;
+        a[0] += d0;
+        a[2] += d2;
+        s1 = func_80800F34_subaddierouteDll((Actor *)a, s2, s1, B_808018E0_subaddierouteDll);
+        if (s1 == -1) {
+            break;
+        }
+    }
+    *(u16 *)((u8 *)arg1 + 6) |= 1;
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800A74_subaddierouteDll.s")
