@@ -3035,7 +3035,36 @@ void bsfirstp_entrypoint_28(PlayerState* self, PlayerState* arg1)
     *(s32*)((u8*)b + 0x68) = self->unk184;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806BA0_bsfirstp.s")
+#else
+// NONMATCHING: branch-likely (beqzl + lw ra delay) vs plain beqz with nop
+void func_80806BA0_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp = self->firstp;
+
+    switch (func_80809540_bsfirstp(self, *(u8*)((u8*)temp + 0x218))) {
+    case 0:
+    default:
+        if (*(u8*)((u8*)temp + 0x218) != 0) {
+            func_80808D80_bsfirstp(self);
+            *(u8*)((u8*)temp + 0x218) = 0;
+        }
+        break;
+    case 1:
+        if (*(u8*)((u8*)temp + 0x218) != 1) {
+            func_80809684_bsfirstp(self, 1);
+        }
+        break;
+    case 2:
+        if (*(u8*)((u8*)temp + 0x218) != 2) {
+            func_80809684_bsfirstp(self, 2);
+        }
+        break;
+    }
+    func_80809740_bsfirstp(self);
+}
+#endif
 
 void func_80806C58_bsfirstp(PlayerState* self)
 {
