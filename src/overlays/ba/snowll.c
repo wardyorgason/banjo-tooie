@@ -133,7 +133,7 @@ typedef struct ba_snowball_full_s {
     f32 unk4;
     f32 unk8;
     f32 unkC;
-    u8 pad10[4];
+    f32 unk10;
     u8 unk14;
     u8 pad15[3];
     f32 unk18;
@@ -406,4 +406,130 @@ void basnowball_entrypoint_11(s32 arg0)
     func_800F796C(arg0, 0x3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_12.s")
+#else
+// NONMATCHING: stack slot offsets / frame size (112 vs 104), register choice, operand order of a few float compares
+f32 time_getDelta(void);
+s32 func_800EA068(s32);
+s32 func_8009E674(PlayerState*, s32);
+s32 player_getMaxHealth(PlayerState*);
+void func_8009919C(PlayerState*, s32*, s32);
+s32 func_8008DE50(PlayerState*);
+s32 player_isStable(PlayerState*);
+void func_80096394(PlayerState*, f32*);
+f32 ml_vec3f_magnitude(f32*);
+void player_affectCurrentHealth(PlayerState*, s32);
+s32 func_800958A4(PlayerState*, s32, s32);
+f32 ml_min_f(f32, f32);
+s32 func_80092AD8(PlayerState*);
+void func_800E0AF0(s32, f32);
+void func_800E0AFC(s32, s32, f32, s32, f32, f32);
+void _bawobble_entrypoint_8(PlayerState*);
+s32 timer_reachedZero(f32*);
+void _basnowball_entrypoint_11(s32);
+void func_8080099C_basnowball(PlayerState*);
+void func_808007CC_basnowball(PlayerState*);
+void func_80800098_basnowball(PlayerState*, s32, f32*, f32*);
+f32 func_80800084_basnowball(s32);
+
+void basnowball_entrypoint_12(PlayerState* arg0)
+{
+    f32 sp6C;
+    s32 sp68;
+    f32 sp58[3];
+    s32 sp4C;
+    s32 sp48;
+    s32 hp;
+    f32 f2;
+    f32 f0;
+    s32 flag;
+
+    sp6C = time_getDelta();
+    if (func_800EA068(1) && !func_8009E674(arg0, 0x10)) {
+        hp = player_getCurrentHealth(arg0);
+        if (hp > 0 && SBF->unk28 == 1) {
+            SBF->unk4 -= sp6C;
+            if (SBF->unk4 < 0.0f) {
+                if (hp == 1) {
+                    func_8009919C(arg0, (s32*)_basnowball_entrypoint_11, arg0->unk184);
+                } else {
+                    SBF->unk4 = 7.5f;
+                    player_affectCurrentHealth(arg0, -1);
+                }
+            }
+        }
+    } else {
+        if (func_8008DE50(arg0) && player_isStable(arg0) && SBF->unkC > 100.0f) {
+            func_8080099C_basnowball(arg0);
+            if (player_getCurrentHealth(arg0) < player_getMaxHealth(arg0) && SBF->unk28 == 1) {
+                func_80096394(arg0, sp58);
+                SBF->unk0 += ml_vec3f_magnitude(sp58);
+                if (1000.0f < SBF->unk0) {
+                    SBF->unk0 = 0.0f;
+                    player_affectCurrentHealth(arg0, 1);
+                    func_800FC660(8);
+                }
+            }
+        }
+    }
+
+    switch (SBF->unk28) {
+    case 1:
+        hp = player_getCurrentHealth(arg0);
+        f2 = func_80800084_basnowball(hp);
+        if (f2 != SBF->unk1C) {
+            func_80800098_basnowball(arg0, hp, (f32*)&sp4C, (f32*)&sp48);
+            flag = 0;
+            if (f2 < SBF->unk1C) {
+                flag = 1;
+            } else if (func_800958A4(arg0, sp4C, sp48) == 0) {
+                flag = 1;
+            }
+            if (flag) {
+                func_808001B8_basnowball(arg0, 2);
+            }
+        }
+        break;
+    case 2:
+        SBF->unk1C = ml_map_f(SBF->unk18, 0.0f, 1.0f, SBF->unk24, SBF->unk20);
+        func_8009E55C(arg0, 0, SBF->unk1C * 50.0f);
+        if (timer_reachedZero(&SBF->unk18)) {
+            func_808001B8_basnowball(arg0, 1);
+        }
+        break;
+    }
+
+    switch (SBF->unk14) {
+    case 1:
+        SBF->unk8 = ml_normalizeAngle_f(SBF->unk8 + (SBF->unkC / SBF->unk1C) * sp6C);
+        break;
+    case 2:
+        f0 = SBF->unk8;
+        if (f0 != 0.0f) {
+            SBF->unk8 = ml_normalizeAngle_f(ml_max_f(ml_min_f(SBF->unk10 / SBF->unk1C, (360.0f - f0) * 7.0f) * sp6C, 1.5f) + SBF->unk8);
+            if (SBF->unk8 < f0) {
+                SBF->unk8 = 0.0f;
+            }
+        }
+        break;
+    }
+
+    sp68 = func_80092AD8(arg0);
+    func_800E0AF0(sp68, 1.0f);
+    func_800E0AFC(sp68, 0x43, 1.0f, *(s32*)&SBF->unk8, 0.0f, 0.0f);
+    func_80093230(arg0, SBF->unk1C);
+    _bawobble_entrypoint_8(arg0);
+    if (SBF->unk2D == 2) {
+        if (SBF->unk2C == 0) {
+            func_80800008_basnowball(arg0, 1);
+        } else {
+            func_808007CC_basnowball(arg0);
+            SBF->unk2C = 0;
+        }
+    } else if (SBF->unk2C != 0) {
+        func_80800008_basnowball(arg0, 2);
+        SBF->unk2C = 0;
+    }
+}
+#endif
