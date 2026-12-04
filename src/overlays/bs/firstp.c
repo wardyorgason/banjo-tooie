@@ -3614,7 +3614,64 @@ void func_80808EF0_bsfirstp(PlayerState* self)
     }
 }
 
+extern f32 D_8080A650_bsfirstp[][5];
+void _bababykaz_entrypoint_14(PlayerState*);
+s32 _gcstatusDll_entrypoint_14(void);
+s32 _gcstatusDll_entrypoint_15(void);
+void func_8080911C_bsfirstp(PlayerState*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808F38_bsfirstp.s")
+#else
+// NONMATCHING: flag lives in s1 instead of stack sp+0x40, frame 64 vs 72, temp regs
+void func_80808F38_bsfirstp(PlayerState* self)
+{
+    u8* temp;
+    s32 flag;
+    f32 coords[3];
+    f32 yaw;
+
+    temp = (u8*)self->firstp;
+    flag = 0;
+    if (func_800D3948()) {
+        if (_gcstatusDll_entrypoint_14() == 5) {
+            if (_gcstatusDll_entrypoint_15() != self->unk184) {
+                flag = 1;
+            }
+        }
+    }
+    func_8008E944(self);
+    func_800F7F98(self->unk184, 1);
+    _bababykaz_entrypoint_14(self);
+    if (flag == 0) {
+        if (*(s32*)(temp + 0xEC) == 0x45) {
+            flag = 2;
+        } else {
+            switch (*(s32*)(temp + 0xF4)) {
+            case 2:
+                flag = 4;
+                break;
+            case 4:
+                flag = 5;
+                break;
+            default:
+                flag = 3;
+                break;
+            }
+        }
+    }
+    player_getCoords(self, coords);
+    func_800F1E6C((f32*)(temp + 0xF8), coords, &yaw);
+    baphysics_set_target_horizontal_velocity(self, D_8080A650_bsfirstp[flag][0]);
+    baphysics_set_target_yaw(self, yaw);
+    baphysics_set_horizontal_velocity(self, yaw, D_8080A650_bsfirstp[flag][0]);
+    baphysics_set_vertical_velocity(self, D_8080A650_bsfirstp[flag][1]);
+    baphysics_set_gravity(self, D_8080A650_bsfirstp[flag][2]);
+    *(f32*)(temp + 0x10C) = D_8080A650_bsfirstp[flag][3];
+    func_8080911C_bsfirstp(self, 0);
+    yaw_applyIdeal(self);
+}
+#endif
 
 void func_808090D8_bsfirstp(PlayerState* self)
 {
