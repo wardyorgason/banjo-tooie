@@ -567,7 +567,58 @@ s32 func_8010BFA4(Actor* arg0, f32* arg1, f32* arg2, f32 arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C100.s")
+#else
+// NONMATCHING: dist spill 72 vs 96(sp); 0.7f lands in .rodata not D_80126520
+s32 func_8010C100(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp64[3];
+    f32 dist;
+    f32 mag;
+    s32** list;
+    Ds5E9E88* p;
+    Ds5E9E88* end;
+    Unk80132ED0* obj;
+    Actor* actor;
+
+    dist = func_80103F38(arg0, sp64);
+    mag = func_8010A40C(arg0) * (0.7f * dist);
+    list = func_800BE3F8(arg0->position);
+    while (*list != 0) {
+        p = func_800E9E88((s16*)*list);
+        end = func_800E9EB4((s16*)*list);
+        while (p < end) {
+            if (p->flags & 1) {
+                obj = (Unk80132ED0*)p->unk0;
+                if ((*(u16*)((u8*)obj + 0x18) & 1) && obj != arg0->unk0) {
+                    actor = func_80106790(obj);
+                    if ((*(u16*)((u8*)actor + 0x70) & 1)
+                        && func_8010C2D8(arg0, sp64, mag, actor) != 0) {
+                        if (*(u8*)((u8*)actor + 0x74) & 1) {
+                            if (!(*(u8*)((u8*)arg0 + 0x74) & 1)) {
+                                if (func_80102F74(arg0, 0x80020000)) {
+                                    _chflamer_entrypoint_1(arg0, obj);
+                                }
+                            }
+                        }
+                        if (!(*(u8*)((u8*)actor + 0x74) & 1)) {
+                            if (*(u8*)((u8*)arg0 + 0x74) & 1) {
+                                if (func_80102F74(actor, 0x80020000)) {
+                                    _chflamer_entrypoint_1(actor, arg0->unk0);
+                                }
+                            }
+                        }
+                        return 1;
+                    }
+                }
+            }
+            p++;
+        }
+        list++;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010C2D8.s")
