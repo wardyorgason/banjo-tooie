@@ -349,7 +349,124 @@ void func_8080061C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0x22);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808006CC_chdodgemcontrol.s")
+extern void func_800CE8D8(s32, f32, s32);
+extern void func_800CE88C(s32, s32);
+extern void flag_setValue(s32, s32);
+extern u32 _gcgoto_entrypoint_1(u32, u32);
+extern void _gcfrontend_entrypoint_10(void);
+extern void _gcfrontend_entrypoint_11(void);
+
+void func_808006CC_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x10D9:
+    case 0x10DA:
+        _gcfrontend_entrypoint_10();
+        break;
+    case 0x10FC:
+        func_8080061C_chdodgemcontrol(arg0, 0x10D3, 0);
+        break;
+    case 0x10D3:
+    case 0x10EB:
+        func_800CE8D8(0, func_808005CC_chdodgemcontrol(arg0->unk79_4), func_808005CC_chdodgemcontrol(arg0->unk79_4));
+        func_800CE88C(0, 1);
+        func_808019C4_chdodgemcontrol(arg0, 0);
+        *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+        func_800FDC28(0xC);
+        break;
+    case 0x10D4:
+        flag_setValue(0xA9, 1);
+        _gcgoto_entrypoint_1(0xDD, 5);
+        break;
+    case 0x10D5:
+        flag_setValue(0xAA, 1);
+        _gcgoto_entrypoint_1(0xDD, 5);
+        break;
+    case 0x10D6:
+        flag_setValue(0xB0, 1);
+        _gcgoto_entrypoint_1(0xDD, 5);
+        break;
+    case 0xCEB:
+        if (func_800D395C() != 0) {
+            if (arg2 == 1) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else if (arg2 == 1) {
+            _gcgoto_entrypoint_1(map_getCurrent(), 1);
+        } else {
+            _gcgoto_entrypoint_1(0xDD, 5);
+        }
+        break;
+    case 0x10D7:
+    case 0x10EC:
+    case 0x10ED:
+    case 0x10EE:
+    case 0x10EF:
+    case 0x10F0:
+    case 0x10F1:
+        func_8080061C_chdodgemcontrol(arg0, 0xCEB, 0x40);
+        break;
+    case 0x10BB:
+    case 0x10BC:
+    case 0x10BD:
+        mem[0xC4] = 1;
+    case 0x10BE:
+    case 0x10BF:
+    case 0x10C0:
+    case 0x10C1:
+    case 0x10C2:
+    case 0x10C3:
+    case 0x10C4:
+    case 0x10C5:
+    case 0x10C6:
+    case 0x10C7:
+    case 0x10C8:
+    case 0x10C9:
+    case 0x10CA:
+    case 0x10CB:
+    case 0x10CC:
+    case 0x10CD:
+    case 0x10CE:
+    case 0x10CF:
+    case 0x10D0:
+    case 0x10D1:
+    case 0x10D2:
+    case 0x10D8:
+    case 0x10DB:
+    case 0x10DC:
+    case 0x10DD:
+    case 0x10DE:
+    case 0x10DF:
+    case 0x10E0:
+    case 0x10E1:
+    case 0x10E2:
+    case 0x10E3:
+    case 0x10E4:
+    case 0x10E5:
+    case 0x10E6:
+    case 0x10E7:
+    case 0x10E8:
+    case 0x10E9:
+    case 0x10EA:
+    case 0x10F2:
+    case 0x10F3:
+    case 0x10F4:
+    case 0x10F5:
+    case 0x10F6:
+    case 0x10F7:
+    case 0x10F8:
+    case 0x10F9:
+    case 0x10FA:
+    case 0x10FB:
+    default:
+        break;
+    }
+}
 
 s32 func_808008EC_chdodgemcontrol(Actor *arg0)
 {
