@@ -60,6 +60,8 @@ void _subaddiefade_entrypoint_6(Actor *, s32);
 s32 _subaddiefade_entrypoint_0(Actor *);
 void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern s16 D_80804704_chflysaucer[];
+Actor *func_80108474(u32, f32 *, s32);
+void func_800EF6A8(f32 *, f32 *, f32, f32, f32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -503,7 +505,23 @@ s32 func_80803844_chflysaucer(void)
     return 2;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808038C4_chflysaucer.s")
+void func_808038C4_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4, f32 arg5)
+{
+    f32 sp24[3];
+    Actor *actor;
+
+    actor = func_80108474(0x2A4, arg1, (s32)(arg2[1] + 180.0f));
+    sp24[0] = arg2[0];
+    sp24[1] = arg2[1];
+    sp24[2] = arg3 - arg2[2];
+    actor->unk3C = arg0;
+    actor->rotation[0] = -sp24[0];
+    actor->unk79_4 = arg4;
+    func_800EF6A8(actor->position, sp24, 0.0f, 150.0f, 1000.0f);
+    ml_vec3f_add(actor->position, arg1);
+    ml_vec3f_copy((f32 *)&actor->actorData[4], arg1);
+    actor->unk58 = arg5;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808039B8_chflysaucer.s")
 
