@@ -208,7 +208,55 @@ void func_80800A4C_chevilspirit(Actor *arg0, s32 arg1, s32 arg2, f32 *arg3, Acto
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800BFC_chevilspirit.s")
+#else
+// NONMATCHING: scheduling and constant reuse only (same stores/constants/arithmetic)
+void func_80800BFC_chevilspirit(Actor *arg0, s32 arg1, s32 arg2, s16 *arg3, u8 *arg4) {
+    Gfx **gfxp;
+    s32 *pos;
+    Gfx *gfx;
+    s32 a;
+    s32 b;
+    s32 v;
+
+    gfxp = (Gfx **)arg1;
+    pos = (s32 *)arg2;
+    a = (arg3[0] + pos[0]) & 0xFFFC;
+    b = (arg3[1] + pos[1]) & 0xFFFC;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE7000000;
+    gfx->words.w1 = 0;
+    v = (s32)(arg4[3] * arg0->alpha) >> 8;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF8000000;
+    gfx->words.w1 = (((arg4[2] >> 2) & 0xFF) << 8) | ((arg4[0] >> 2) << 24) | (((arg4[1] >> 2) & 0xFF) << 16) | (((v >> 1) + (v >> 2)) & 0xFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE4000000 | (((a + 8) & 0xFFF) << 12) | ((b + 8) & 0xFFF);
+    gfx->words.w1 = (((a - 8) & 0xFFF) << 12) | ((b - 8) & 0xFFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE1000000;
+    gfx->words.w1 = 0;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF1000000;
+    gfx->words.w1 = 0x01000100;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE7000000;
+    gfx->words.w1 = 0;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF8000000;
+    gfx->words.w1 = (arg4[2] << 8) | (arg4[0] << 24) | (arg4[1] << 16) | (v & 0xFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE4000000 | (((a + 4) & 0xFFF) << 12) | ((b + 4) & 0xFFF);
+    gfx->words.w1 = (((a - 4) & 0xFFF) << 12) | ((b - 4) & 0xFFF);
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xE1000000;
+    gfx->words.w1 = 0;
+    gfx = (*gfxp)++;
+    gfx->words.w0 = 0xF1000000;
+    gfx->words.w1 = 0x01000100;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800E20_chevilspirit.s")
@@ -282,7 +330,94 @@ s32 func_80800FF8_chevilspirit(Actor *arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_8080104C_chevilspirit.s")
+#else
+// NONMATCHING: float literal resolves to .rodata not R_808021A0; registers/scheduling and spill slot offsets
+extern s32 func_800BDC5C(void);
+extern s32 func_801072A8(Actor *);
+extern void func_8010D254(f32 *);
+extern s32 *func_800BE444(f32 *);
+extern void *func_800E9E88(s16 *);
+extern void *func_800E9EB4(s16 *);
+
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u32 unk8;
+} EvilSpiritSect;
+
+s32 func_8080104C_chevilspirit(Actor *arg0, s32 arg1) {
+    f32 sp7C[3];
+    u8 *mem;
+    Actor *best;
+    f32 bestDist;
+    s32 *list;
+    EvilSpiritSect *sect;
+    EvilSpiritSect *end;
+    void *obj;
+    Actor *actor;
+    f32 dist;
+    s32 r;
+    s32 ret;
+    s32 i;
+    s32 j;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8010D254(sp7C);
+    best = NULL;
+    bestDist = 3.4028235e38f;
+    list = func_800BE444(sp7C);
+    *(s16 *)(mem + 8) = 0;
+    while (*list != 0) {
+        sect = func_800E9E88((s16 *)*list);
+        end = func_800E9EB4((s16 *)*list);
+        while (sect < end) {
+            if (sect->unk8 & 1) {
+                obj = sect->unk0;
+                if (*(u16 *)((u8 *)obj + 0x18) & 1) {
+                    actor = func_80106790((Unk80132ED0 *)obj);
+                    if ((*(u8 *)((u8 *)actor + 0x64) & 1) && func_801072A8(actor) == 0) {
+                        dist = ml_vec3f_distance_sq(sp7C, actor->position);
+                        r = func_800BDC5C();
+                        if (dist < (f32)(func_800BDC5C() * r)) {
+                            if (dist < bestDist) {
+                                best = actor;
+                                bestDist = dist;
+                            }
+                            if (arg1 != 0) {
+                                *(s32 *)(mem + 0xC + *(s16 *)(mem + 8) * 4) = (s32)obj;
+                                *(s16 *)(mem + 8) = *(s16 *)(mem + 8) + 1;
+                            }
+                        }
+                    }
+                }
+            }
+            sect++;
+        }
+        list++;
+    }
+    ret = 0;
+    if (arg1 != 0) {
+        if (*(s16 *)(mem + 8) >= 2) {
+            for (i = 1; i < *(s16 *)(mem + 8); i++) {
+                j = i;
+                while (j > 0 && (*(u16 *)(*(s32 *)(mem + 0xC + j * 4) + 0x1A) >> 5) <
+                                    (*(u16 *)(*(s32 *)(mem + 0xC + (j - 1) * 4) + 0x1A) >> 5)) {
+                    r = *(s32 *)(mem + 0xC + j * 4);
+                    *(s32 *)(mem + 0xC + j * 4) = *(s32 *)(mem + 0xC + (j - 1) * 4);
+                    *(s32 *)(mem + 0xC + (j - 1) * 4) = r;
+                    j--;
+                }
+            }
+        }
+    }
+    if (best != NULL) {
+        ret = (s32)best->unk0;
+    }
+    return ret;
+}
+#endif
 
 void func_808012CC_chevilspirit(Actor *arg0) {
     s32 v;
@@ -361,7 +496,81 @@ s32 func_808015E0_chevilspirit(Actor *arg0, f32 arg1) {
     return 0;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s32 unkC[1];
+} EvilSpiritList;
+
+extern s32 func_80016B54(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801684_chevilspirit.s")
+#else
+// NONMATCHING: register allocation only (a0/a1 for count vs 1/2, loop base s2 vs s2+12, delay slot)
+void func_80801B00_chevilspirit(Actor *, Actor *, s32);
+
+s32 func_80801684_chevilspirit(Actor *arg0) {
+    EvilSpiritList *mem;
+    s32 s3;
+    s32 s1;
+    s32 *p;
+    s32 *link;
+    s32 a1;
+    s32 v1;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8080104C_chevilspirit(arg0, 1);
+    link = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+    s3 = link ? *link : 0;
+    if (link == 0) {
+        _subaddielink_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+    }
+    a1 = mem->unk8;
+    if (a1 >= 2) {
+        v1 = mem->unkA;
+        if (v1 >= a1 || s3 == mem->unkC[v1]) {
+            for (;;) {
+                if (v1 >= a1) {
+                    v1 = 0;
+                }
+                p = &mem->unkC[v1];
+                if (s3 == *p) {
+                    v1++;
+                    p++;
+                }
+                if (v1 >= a1) {
+                    continue;
+                }
+                if (s3 != *p) {
+                    break;
+                }
+            }
+        }
+        mem->unkA = v1;
+    }
+    if (func_80016B54(1, 2) == 1 && mem->unk8 >= 2) {
+        func_80801988_chevilspirit(arg0, mem->unkC[mem->unkA], 0);
+        mem->unkA = mem->unkA + 1;
+        return 1;
+    }
+    s1 = 0;
+    p = mem->unkC;
+    if (mem->unk8 > 0) {
+        do {
+            if (s3 != *p) {
+                if (s1 == mem->unkA) {
+                    func_80801B00_chevilspirit(arg0, func_80106790((Unk80132ED0 *)*p), 0x9DE);
+                }
+            }
+            s1++;
+            p++;
+        } while (s1 < mem->unk8);
+    }
+    return 0;
+}
+#endif
 
 s32 func_80801840_chevilspirit(Actor *arg0) {
     Actor *link;
@@ -474,7 +683,73 @@ void func_80801B00_chevilspirit(Actor *arg0, Actor *arg1, s32 arg2) {
 }
 #endif
 
+extern s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+extern s32 _subaddielink_entrypoint_3(void *);
+extern s32 func_800D3934(void);
+extern void _susubgame_entrypoint_0(Actor *, void *, s32);
+extern void _susubgame_entrypoint_12(s32, s32 *);
+
+typedef struct {
+    /* 0x00 */ f32 pos[3];
+    /* 0x0C */ f32 rot0;
+    /* 0x10 */ f32 rot1;
+} EvilSpiritMarker;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801C04_chevilspirit.s")
+#else
+// NONMATCHING: frame 88 vs 96 and stack slot offsets only (marker at sp+60 vs sp+64)
+void func_80801C04_chevilspirit(Actor *arg0) {
+    u8 *mem;
+    u8 *sp30;
+    f32 *sp2C;
+    EvilSpiritMarker marker;
+    u32 state;
+    s32 temp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _susubgame_entrypoint_0(arg0, mem + 0x40, 0);
+    sp30 = mem + 0x40;
+    _susubgame_entrypoint_12((s32)sp30, D_808021D0_chevilspirit);
+    if (_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 0)) == 0) {
+        state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+        if (state != 1 && state != 2 && state != 3) {
+            func_80102424(arg0, 8);
+        }
+    }
+    if (map_getCurrent() == MAP_AF_SM_SPIRAL_MOUNTAIN) {
+        _subaddiemarker_entrypoint_1(arg0, 0x154, 0x32, marker.pos, 1);
+        if (func_800D3934() == 0) {
+            if (flag_getValue(FLAG_03B_PROGRESS_FINISHED_TOWER_OF_TRAGEDY) != 0) {
+                actor_mark_delete(arg0);
+                return;
+            }
+            ml_vec3f_copy(arg0->position, marker.pos);
+            arg0->rotation[1] = marker.rot1;
+            func_80103140(arg0, 0x90E, arg0->unk0->unk16);
+            func_80102424(arg0, 0xD);
+        } else if (flag_getValue(FLAG_0CA_SEEN_BOTTLES_REVENGE_INTRO) == 0) {
+            sp2C = arg0->position;
+            ml_vec3f_copy(arg0->position, marker.pos);
+            arg0->rotation[1] = marker.rot1;
+            func_80103140(arg0, 0x90E, arg0->unk0->unk16);
+            func_80102424(arg0, 9);
+            func_800F82D4(character_getActiveIndex(), 1);
+            _susubgame_entrypoint_6(arg0, sp30, 8, 0x20, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x15C5, 6, sp2C, 0xBB);
+        }
+    }
+    if (func_800BF8E4() != 0 && func_80800FF8_chevilspirit(arg0) == 0) {
+        *(f32 *)&arg0->actorData[7] = 0.0f;
+        temp = func_800C8A98();
+        arg0->actorData[3] = temp;
+        func_800C8E54(temp, 150.0f, 450.0f);
+        func_80801E18_chevilspirit(arg0);
+        return;
+    }
+    arg0->actorData[3] = 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801E18_chevilspirit.s")
