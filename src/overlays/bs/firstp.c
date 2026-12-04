@@ -44,6 +44,7 @@ s32 func_80800864_bsfirstp(PlayerState*);
 s32 func_80800900_bsfirstp(PlayerState*,f32);
 void func_80800F14_bsfirstp(PlayerState*);
 void func_80801000_bsfirstp(PlayerState*);
+void func_80801E18_bsfirstp(PlayerState*);
 
 void func_808019EC_bsfirstp(PlayerState*);
 void func_80801A5C_bsfirstp(PlayerState*);
@@ -980,7 +981,77 @@ void func_80801DC0_bsfirstp(PlayerState* self)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801E18_bsfirstp.s")
+#else
+// NONMATCHING: arg0 held in s0 instead of stack spill, scheduling / branch-likely; jtbl label
+typedef struct {
+    u8 pad0[0xB0];
+    s32 unkB0;
+    s32 padB4;
+    f32 unkB8;
+    f32 unkBC;
+} FirstPEggState;
+
+extern s32 D_8080A630_bsfirstp[];
+extern s32 D_8080A640_bsfirstp[];
+extern s32 _baeggcursor_entrypoint_2(PlayerState*);
+extern s32 _baeggcursor_entrypoint_9(PlayerState*);
+
+void func_80801E18_bsfirstp(PlayerState* arg0)
+{
+    FirstPEggState* fp;
+    s32 sp20;
+    s32 sp1C;
+
+    fp = (FirstPEggState*)arg0->firstp;
+    func_80801B0C_bsfirstp(arg0, &sp20, &sp1C);
+    switch (fp->unkB0) {
+        case 0:
+            if (sp20 != 0) {
+                fp->unkB0 = 1;
+                _baeggcursor_entrypoint_10(arg0, fp->unkB8, fp->unkBC);
+                _baeggcursor_entrypoint_7(arg0, 3);
+                func_8010D930(0xC, -1, 0, D_8080A630_bsfirstp);
+            }
+            break;
+        case 1:
+            if (_baeggcursor_entrypoint_9(arg0)) {
+                fp->unkB0 = 2;
+                func_80802438_bsfirstp(arg0, 1);
+            } else if (sp1C == 0) {
+                fp->unkB0 = 3;
+            }
+            break;
+        case 2:
+            if (sp1C == 0) {
+                fp->unkB0 = 5;
+                _baeggcursor_entrypoint_7(arg0, 4);
+                func_8010D930(0xC, -1, 0, D_8080A640_bsfirstp);
+            }
+            break;
+        case 3:
+            if (_baeggcursor_entrypoint_9(arg0)) {
+                fp->unkB0 = 4;
+                func_80802438_bsfirstp(arg0, 1);
+            }
+            break;
+        case 4:
+            fp->unkB0 = 5;
+            _baeggcursor_entrypoint_7(arg0, 4);
+            func_8010D930(0xC, -1, 0, D_8080A640_bsfirstp);
+            break;
+        case 5:
+            if (_baeggcursor_entrypoint_2(arg0) != 4) {
+                fp->unkB0 = 0;
+                func_80802438_bsfirstp(arg0, 0);
+            }
+            break;
+        default:
+            break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801FD0_bsfirstp.s")
