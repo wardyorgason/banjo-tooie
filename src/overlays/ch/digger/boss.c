@@ -1584,7 +1584,42 @@ void func_80802550_chdiggerboss(Actor* arg0)
 }
 
 //Hag-1 Event handler
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808025D4_chdiggerboss.s")
+#else
+// NONMATCHING: original also re-stores the a2 home slot (dead stores) before each call; branch/delay-slot order
+s32 func_808025D4_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x1F:
+        func_808006F8_chdiggerboss(arg0, (void*)arg2);
+        break;
+    case 0x9C:
+        func_808007E0_chdiggerboss(arg0, arg2);
+        break;
+    case 0x3D:
+        switch (arg2) {
+        case 3:
+            func_8080815C_chdiggerboss(arg0, arg2);
+            break;
+        case 6:
+            func_808089BC_chdiggerboss(arg0, arg2);
+            break;
+        case 7:
+            *(s32*)actor_getAdditionalMem(arg0, 0U) = (s32)func_801084B0(0x4FF, &arg0)->unk0;
+            break;
+        }
+        break;
+    case 0x3F:
+        func_808058B0_chdiggerboss(arg0, (Unk80132ED0*)arg2);
+        break;
+    case 0x95:
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 Actor* func_808026F8_chdiggerboss(Actor* arg0) {
     return func_80106790(arg0->unk3C);
@@ -2756,7 +2791,76 @@ void func_80804EFC_chdiggerboss(Actor* arg0, GraphicsBuffers* arg1)
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80804FE4_chdiggerboss.s")
+#else
+// NONMATCHING: float locals kept in FP regs vs stack, element pointer/offset spills, registers, frame 0x60 vs 0x68
+s32 func_800E8918(u8, s32, s32, f32*);
+
+void func_80804FE4_chdiggerboss(Actor* arg0, s32 arg1, GraphicsBuffers* arg2) {
+    Hag1AdditionalMem0* mem;
+    s32 sp58;
+    f32 sp5C[2];
+    s32 sp50;
+    f32 sp4C;
+    f32 sp48;
+    f32 sp3C[3];
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    sp58 = 0;
+    sp50 = func_800E8918(mem->unk30[arg1].unk18, func_800A89F8(), 0, sp5C);
+    switch (sp50) {
+        default:
+            break;
+        case -1:
+            if (mem->unk30[arg1].unk1A != 0) {
+                sp4C = 1.0f;
+                sp48 = 1.0f;
+                if (sp5C[0] < -30.0f || sp5C[0] > 334.0f) {
+                    sp4C = -1.0f;
+                } else if (sp5C[0] <= 0.0f && sp5C[0] >= -30.0f) {
+                    sp4C = ml_map_f(sp5C[0], 0.0f, -30.0f, 1.0f, 0.0f);
+                } else if (sp5C[0] >= 304.0f && sp5C[0] <= 334.0f) {
+                    sp4C = ml_map_f(sp5C[0], 304.0f, 334.0f, 1.0f, 0.0f);
+                }
+                if (sp5C[1] < -30.0f || sp5C[1] > 258.0f) {
+                    sp48 = -1.0f;
+                } else if (sp5C[1] <= 0.0f && sp5C[1] >= -30.0f) {
+                    sp48 = ml_map_f(sp5C[1], 0.0f, -30.0f, 1.0f, 0.0f);
+                } else if (sp5C[1] >= 228.0f && sp5C[1] <= 258.0f) {
+                    sp48 = ml_map_f(sp5C[1], 228.0f, 258.0f, 1.0f, 0.0f);
+                }
+                if (sp48 != -1.0f && sp4C != -1.0f) {
+                    sp58 = (s32)((sp4C + sp48) * 0.5f * 255.0f);
+                    sp50 = 1;
+                    break;
+                }
+            }
+        case 0:
+            sp58 = (s32)((f32)(u32)mem->unk30[arg1].unk19 * 0.25f);
+            if (sp58 != 0) {
+                sp50 = 1;
+            }
+            break;
+        case 1:
+            sp58 = 0xFF;
+            break;
+    }
+    v = mem->unk30[arg1].unk19;
+    mem->unk30[arg1].unk19 = (v + sp58) >> 1;
+    if (sp50 == 1) {
+        func_800E3A58((Vec3f*)sp3C);
+        func_800DF830(0);
+        func_800DF744(1, mem->unk30[arg1].unk6);
+        func_800DF410(mem->unk30[arg1].unk19);
+        func_800DE498(arg2, mem->unk30[arg1].unkC, sp3C, arg0->scale, NULL, (s32)asset_load(0x954));
+        mem->unk30[arg1].unk1A = 1;
+    } else {
+        mem->unk30[arg1].unk1A = 0;
+    }
+}
+#endif
 
 //Hag-1
 void func_808053BC_chdiggerboss(Actor* arg0)
