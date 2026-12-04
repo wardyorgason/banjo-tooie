@@ -228,9 +228,41 @@ s32 func_80800584_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800698_ncpoddialog.s")
+s32 func_80800698_ncpoddialog(NcPodDialog* arg0)
+{
+    switch (arg0->unk211)
+    {
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+        case 8:
+        case 9:
+            return 1;
+        case 3:
+        case 7:
+        default:
+            return 0;
+    }
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808006D4_ncpoddialog.s")
+s32 func_808006D4_ncpoddialog(NcPodDialog* arg0)
+{
+    switch (arg0->unk211)
+    {
+        case 2:
+        case 3:
+        case 4:
+        case 6:
+        case 8:
+        case 9:
+            return 1;
+        case 5:
+        case 7:
+        default:
+            return 0;
+    }
+}
 
 void func_800EF5A0(f32 *, f32 *, f32, f32, f32);
 
