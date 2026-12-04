@@ -33,6 +33,11 @@ extern s32 func_80801484_gcboundDll(void *arg0, void *arg1, s32 arg2, s16 *arg3,
 extern s32 func_800F0064(f32 *arg0, f32 arg1, f32 *arg2);
 void gcboundDll_entrypoint_4(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5);
 void gcboundDll_entrypoint_5(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
+void gcboundDll_entrypoint_6(void *arg0);
+extern void *func_80800630_gcboundDll();
+extern void *func_80800654_gcboundDll();
+extern void func_80800720_gcboundDll(void *arg0, s32 arg1, u8 *arg2);
+extern void func_80800E6C_gcboundDll(void *arg0, void *arg1);
 
 typedef struct {
     s32 unk0;
@@ -266,7 +271,41 @@ void func_80800720_gcboundDll(void *arg0, s32 arg1, u8 *arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_6.s")
+#else
+// NONMATCHING: temporary register numbers only (t7/t8/t9 vs t8/t9/t1 etc.)
+void gcboundDll_entrypoint_6(void *arg0)
+{
+    s32 count;
+    s32 i;
+    u8 *ent;
+    u8 *base;
+    u8 *end;
+    u8 *p;
+    u8 *t;
+    u8 *s;
+
+    count = *(s32 *)arg0;
+    ent = *(u8 **)((u8 *)arg0 + 4);
+    for (i = 0; i < count; i++, ent += 0x1C) {
+        base = func_80800630_gcboundDll(arg0, ent);
+        end = func_80800654_gcboundDll(arg0, ent);
+        for (p = end - 0x30; p >= base; p -= 0x18) {
+            s = p;
+            t = p + 0x18;
+            while (s < end && (*(s32 *)(s + 0x14) << 11) < 0 && (*(s32 *)(t + 0x14) << 11) >= 0) {
+                func_80800E6C_gcboundDll(s, t);
+                s += 0x18;
+                t += 0x18;
+            }
+        }
+        func_80800EBC_gcboundDll(arg0, ent);
+    }
+    func_80800720_gcboundDll(arg0, *(s32 *)((u8 *)arg0 + 8), *(u8 **)((u8 *)arg0 + 0xC));
+    func_80800720_gcboundDll(arg0, *(s32 *)((u8 *)arg0 + 0x10), *(u8 **)((u8 *)arg0 + 0x14));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808008D8_gcboundDll.s")
 
