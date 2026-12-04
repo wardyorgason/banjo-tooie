@@ -219,7 +219,95 @@ void func_8080047C_chwaspnestgame(Actor *arg0) {
 }
 #endif
 
+extern s16 D_80801F76_chwaspnestgame[];
+s32 func_800D395C();
+void func_80800C7C_chwaspnestgame(Actor *, s32);
+void func_80800D7C_chwaspnestgame(Actor *, s32);
+s32 func_80800DE4_chwaspnestgame(Actor *, s32);
+s32 func_80800EB8_chwaspnestgame(Actor *, s32, s32);
+void func_80800F98_chwaspnestgame(Actor *, s32, s32);
+void func_80800B80_chwaspnestgame(Actor *);
+void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 flag_getValue(GameFlag);
+void flag_setValueTrue(GameFlag);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800724_chwaspnestgame.s")
+#else
+// NONMATCHING: temp spill slot 44(sp) vs 40(sp) in the 0x95 case
+s32 func_80800724_chwaspnestgame(Actor *arg0, s32 arg1, s32 arg2) {
+    u8 *mem;
+    s32 x;
+    s32 t;
+    s32 u;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x95:
+        if ((collectable_isSpawned(0x4B, 1) && !collectable_isCollected(0x4B, 1)) ||
+            (collectable_isSpawned(0x18, 4) && !collectable_isCollected(0x18, 4))) {
+            arg0->unk58 = 0.5f;
+            func_80101FDC(arg0, 5);
+            return 1;
+        }
+        func_80090708(2);
+        if (func_800D395C()) {
+            _susubgame_entrypoint_5(arg0, mem + 0x24, 5, 1, 0);
+            _subaddiedialog_entrypoint_11((Unk80132ED0 *)arg0->unk0, 0x144D, 6, 0, 0x99);
+        } else if (flag_getValue(0x6E6)) {
+            _susubgame_entrypoint_5(arg0, mem + 0x24, 5, 1, 0);
+            t = !collectable_isSpawned(0x4B, 1);
+            u = !collectable_isSpawned(0x18, 4);
+            _subaddiedialog_entrypoint_11((Unk80132ED0 *)arg0->unk0, -u - t + 0x144B, 6, 0, 0x99);
+        } else {
+            _susubgame_entrypoint_6(arg0, mem + 0x24, 8, 0x20, 0);
+            t = !collectable_isSpawned(0x4B, 1);
+            u = !collectable_isSpawned(0x18, 4);
+            _subaddiedialog_entrypoint_11((Unk80132ED0 *)arg0->unk0, -u - t + 0x1407, 6, 0, 0x99);
+            flag_setValueTrue(0);
+            func_80108B04(arg0, 0);
+        }
+        func_80800018_chwaspnestgame(arg0, 1);
+        break;
+    case 0x3D:
+        if (arg2 > 0) {
+            func_80800C7C_chwaspnestgame(arg0, arg2);
+        } else if (arg2 < 0) {
+            func_80800D7C_chwaspnestgame(arg0, -arg2);
+        } else {
+            func_80800B80_chwaspnestgame(arg0);
+        }
+        break;
+    case 0x2E:
+        func_80800F98_chwaspnestgame(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        break;
+    case 0x30:
+        return func_80800EB8_chwaspnestgame(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+    case 0x2F:
+        x = ((s16 *)&arg2)[1];
+        event_sendToActorsOfType(0x1E4, 0x45, 0);
+        _susubgame_entrypoint_6(arg0, mem + 0x24, D_80801F76_chwaspnestgame[x], 0x20, 0);
+        func_80108B04(arg0, -x);
+        break;
+    case 0xB:
+        return func_80800DE4_chwaspnestgame(arg0, arg2);
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x24), arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x96:
+        if (!func_800D395C()) {
+            return 0;
+        }
+        event_sendToActorsOfType(0x1E4, 0x45, 0);
+        _subaddiedialog_entrypoint_11((Unk80132ED0 *)arg0->unk0, 0xCEB, 0x46, 0, 0x99);
+        func_80101FDC(arg0, 3);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 Actor *func_80800AF8_chwaspnestgame(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3) {
     Actor *spawn;
