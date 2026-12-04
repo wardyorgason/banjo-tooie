@@ -200,7 +200,28 @@ void func_808004FC_chwallsnakebaddy(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wallsnakebaddy/func_808005D8_chwallsnakebaddy.s")
+#else
+// NONMATCHING: original keeps an unreachable `b; move v0,zero; li v0,1` tail that IDO drops here (dead code only)
+s32 func_808005D8_chwallsnakebaddy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp1C[3];
+
+    switch (arg1) {
+    case 0x40:
+        func_808004FC_chwallsnakebaddy(arg0, *(s32*)&arg2);
+        return 1;
+    case 0x97:
+        ml_vec3f_getVecFromYaw(sp1C, *(f32*)((u8*)arg0 + 0x48), 150.0f);
+        func_80101010(sp1C);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800650_chwallsnakebaddy()
 {
