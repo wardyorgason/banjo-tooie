@@ -113,6 +113,11 @@ extern void func_808014F4_chboilerboss(Actor*, f32*, f32);
 extern void func_808019C8_chboilerboss(s32, f32*);
 extern void func_80801A08_chboilerboss(s32, f32*);
 extern int rand_percentChance(f32);
+extern f32 func_80101F24(Actor*);
+extern s32 func_80101E14(Actor*, f32);
+extern void func_80801A74_chboilerboss(Actor*, f32*, f32*, s32);
+extern void func_80801B00_chboilerboss(Actor*, f32*);
+extern void func_80801B44_chboilerboss(Actor*, f32*);
 extern s32 func_800B2768(s32);
 extern s32 func_80103CDC(Actor*, s32);
 extern s32 func_800B2840(s32);
@@ -276,7 +281,45 @@ void func_80801584_chboilerboss(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801628_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808017F0_chboilerboss.s")
+void func_808017F0_chboilerboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp30[3];
+    f32 sp24[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (func_80101F24(arg0) < 0.7f) {
+        if (rand_percentChance(0.4f)) {
+            ml_vec3f_copy(sp30, arg0->position);
+            sp30[1] += 30.0f;
+            func_80801B00_chboilerboss(arg0, sp30);
+        }
+    }
+    if (func_80101E14(arg0, 0.0f)) {
+        ml_vec3f_copy(sp30, arg0->position);
+        sp30[1] -= 250.0f;
+        func_80801A74_chboilerboss(arg0, arg0->position, sp30, 0);
+    }
+    if (func_80101E14(arg0, 0.45f)) {
+        ml_vec3f_copy(sp24, (f32*)(p + 0x24));
+        sp24[1] = arg0->position[1];
+        ml_vec3f_copy(sp30, sp24);
+        sp30[1] -= 100.0f;
+        func_80801A74_chboilerboss(arg0, sp24, sp30, 1);
+    }
+    if (func_80101E14(arg0, 0.65f)) {
+        ml_vec3f_copy(sp24, (f32*)(p + 0x30));
+        sp24[1] = arg0->position[1];
+        ml_vec3f_copy(sp30, sp24);
+        sp30[1] -= 100.0f;
+        func_80801A74_chboilerboss(arg0, sp24, sp30, 1);
+    }
+    if (func_80101E14(arg0, 0.85f)) {
+        ml_vec3f_copy(sp24, (f32*)(p + 0x30));
+        sp24[1] = arg0->position[1] + 25.0f;
+        func_80801B44_chboilerboss(arg0, sp24);
+    }
+}
 
 void func_808019C8_chboilerboss(s32 arg0, f32* arg1)
 {
