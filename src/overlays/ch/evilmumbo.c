@@ -698,7 +698,313 @@ void func_8080241C_chevilmumbo(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilmumbo/func_80802618_chevilmumbo.s")
+#else
+// NONMATCHING: registers, scheduling, branch-likely vs plain branch, arg2 reloaded once instead of twice in case 87, jump tables as .rodata vs jtbl labels
+typedef struct {
+    u32 pad0 : 20;
+    u32 unk7A_9 : 3;
+    u32 pad1 : 9;
+} CHEVILMUMBO_W78;
+
+extern f32 D_808043E4_chevilmumbo[];
+extern f32 D_808043F4_chevilmumbo[];
+extern f32 D_80804400_chevilmumbo[3];
+extern s32 D_8080440C_chevilmumbo;
+extern s32 D_80804414_chevilmumbo;
+extern s32 D_8080441C_chevilmumbo;
+extern s32 D_80804428_chevilmumbo;
+extern s32 D_80804430_chevilmumbo;
+extern s32 D_80804434_chevilmumbo;
+extern s32 D_80804438_chevilmumbo;
+extern s32 D_8080443C_chevilmumbo;
+extern s32 D_80804440_chevilmumbo;
+void _chexploder_entrypoint_10(Actor*, void*);
+void _chexploder_entrypoint_14(Actor*, s32);
+void _chexploder_entrypoint_16(Actor*, s32);
+
+s32 func_80802618_chevilmumbo(Actor* arg0, s32 arg1, s32 arg2)
+{
+    CHEVILMUMBO* mem;
+    u32 lo;
+    u32 hi;
+    Actor* r1;
+    Actor* r2;
+    f32 sp38[3];
+    s16* h;
+    Actor* sp30;
+
+    mem = (CHEVILMUMBO*)actor_getAdditionalMem(arg0, 0U);
+    switch (arg1)
+    {
+    case 50:
+        func_808003DC_chevilmumbo(arg0, 1);
+        return 1;
+    case 0x96:
+        if (func_800D395C() == 0)
+        {
+            return 0;
+        }
+        func_80800354_chevilmumbo(arg0, 0xCEB, 0);
+        return 1;
+    case 0x9F:
+        func_808007C4_chevilmumbo(arg0, 0x14);
+        return 1;
+    case 46:
+        h = (s16*)&arg2;
+        switch (h[0])
+        {
+        case 0x11DF:
+            func_808007C4_chevilmumbo(arg0, 5);
+            break;
+        case 0x11E2:
+            mem->unk92 = 1;
+            func_80800ECC_chevilmumbo(arg0, 1);
+            func_80090708(0);
+            func_800FDC28(10);
+            func_808000BC_chevilmumbo(arg0);
+            break;
+        case 0x11E0:
+            arg0->unk64_19 = 1;
+            mem->unk92 = 1;
+            func_808003DC_chevilmumbo(arg0, 6);
+            break;
+        case 0x11E1:
+            func_80800144_chevilmumbo(arg0, 2, 1);
+            func_808003DC_chevilmumbo(arg0, 0);
+            func_808007C4_chevilmumbo(arg0, 0x10);
+            func_808001F4_chevilmumbo(arg0, 0x11, 0x20, NULL);
+            break;
+        case 0x11E3:
+            func_800A51C0();
+            func_808003DC_chevilmumbo(arg0, 0);
+            func_808000BC_chevilmumbo(arg0);
+            break;
+        case 0x11E5:
+            func_808000BC_chevilmumbo(arg0);
+            func_808007C4_chevilmumbo(arg0, 0xA);
+            break;
+        case 0xCEB:
+            if (h[1] == 1)
+            {
+                _gcfrontend_entrypoint_11();
+            }
+            else
+            {
+                _gcfrontend_entrypoint_10();
+            }
+            break;
+        }
+        arg0->unk74_30 = 0;
+        break;
+    case 11:
+        switch (arg2)
+        {
+        case 1:
+            func_80800144_chevilmumbo(arg0, 3, 1);
+            return 4;
+        case 3:
+            func_80800290_chevilmumbo(arg0);
+            return 4;
+        case 15:
+            func_808003DC_chevilmumbo(arg0, 9);
+            return 4;
+        case 9:
+            func_808003DC_chevilmumbo(arg0, 7);
+            return 4;
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        default:
+            return 3;
+        }
+    case 82:
+        _gcdialogcamera_entrypoint_3(D_808043E4_chevilmumbo, arg0->scale);
+        if ((s32)arg0->unk70_10 < 5)
+        {
+            _gcdialogcamera_entrypoint_4(D_808043F4_chevilmumbo);
+        }
+        return 1;
+    case 87:
+        lo = (u32)arg2 & 0xFFFF;
+        hi = ((u32)arg2 & 0xFFFF0000) >> 16;
+        if (_gcdialogcamera_entrypoint_0(lo, hi) != 0)
+        {
+            func_80800144_chevilmumbo(arg0, lo, hi);
+            return 1;
+        }
+        break;
+    case 64:
+        switch (arg0->unk70_10)
+        {
+        case 7:
+        case 8:
+        case 9:
+        case 19:
+            func_80800C50_chevilmumbo(arg0);
+            return 1;
+        case 10:
+            if (func_80101F24(arg0) < 0.75f)
+            {
+                func_80800C50_chevilmumbo(arg0);
+            }
+            return 1;
+        case 12:
+            if (0.25f < func_80101F24(arg0))
+            {
+                func_80800C50_chevilmumbo(arg0);
+            }
+            return 1;
+        }
+        break;
+    case 61:
+        switch (arg2)
+        {
+        case 2:
+            if (arg0->unk7C_12)
+            {
+                r1 = func_801084B0(0x380, &arg0);
+                r1->unk3C = arg0->unk0;
+            }
+            break;
+        case 1:
+            if (arg0->unk7C_12)
+            {
+                ml_vec3f_copy(sp38, mem->unk78);
+            }
+            else
+            {
+                ml_vec3f_copy(sp38, arg0->position);
+                sp38[1] += 100.0f;
+            }
+            r2 = func_80108528(0x37D, sp38, 0, &arg0);
+            r2->unk3C = arg0->unk0;
+            break;
+        case 0:
+            r2 = func_80108528(0x37E, D_80804400_chevilmumbo, 0, &arg0);
+            r2->unk3C = arg0->unk0;
+            break;
+        }
+        break;
+    case 0x90:
+        sp30 = func_80106790(func_80101080());
+        arg0->unk64_16 = 1;
+        _chexploder_entrypoint_9(sp30, 0x15, 0);
+        switch (mem->unk94)
+        {
+        case 0:
+            _chexploder_entrypoint_10(sp30, &D_8080440C_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 0xA, 3);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.25f);
+            return 1;
+        case 1:
+            _chexploder_entrypoint_10(sp30, &D_80804414_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 0xB, 3);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.25f);
+            return 1;
+        case 2:
+            _chexploder_entrypoint_10(sp30, &D_8080441C_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 0xD, 3);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.25f);
+            return 1;
+        case 3:
+            _chexploder_entrypoint_10(sp30, &D_80804428_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 0xC, 3);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.25f);
+            return 1;
+        case 4:
+            _chexploder_entrypoint_10(sp30, &D_80804430_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 8, 5);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.5f);
+            return 1;
+        case 5:
+            _chexploder_entrypoint_10(sp30, &D_80804434_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 8, 4);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.5f);
+            return 1;
+        case 6:
+            _chexploder_entrypoint_10(sp30, &D_80804438_chevilmumbo);
+            _chexploder_entrypoint_9(sp30, 0xE, 3);
+            _chexploder_entrypoint_15((s32)sp30, 3, 0.4f);
+            return 1;
+        case 7:
+            _chexploder_entrypoint_16(sp30, 0x697);
+            _chexploder_entrypoint_10(sp30, &D_8080443C_chevilmumbo);
+            _chexploder_entrypoint_15((s32)sp30, 2, 0.4f);
+            _chexploder_entrypoint_6(sp30, 600.0f, 800.0f);
+            _chexploder_entrypoint_13((s32)sp30, 7);
+            _chexploder_entrypoint_14(sp30, 4);
+            _chexploder_entrypoint_12(sp30, 0x3C);
+            func_800C4140(0x7FF19413U, arg0->position, 0x138801F4U);
+            mem->unk94 = 8;
+            break;
+        case 8:
+            func_800C4140(0x7FFF4413U, arg0->position, 0x138801F4U);
+            _chexploder_entrypoint_9(sp30, 0xA, 4);
+            _chexploder_entrypoint_9(sp30, 0xB, 4);
+            _chexploder_entrypoint_9(sp30, 0xD, 4);
+            _chexploder_entrypoint_9(sp30, 0xC, 4);
+            _chexploder_entrypoint_9(sp30, 8, 0);
+            _chexploder_entrypoint_9(sp30, 0xE, 4);
+            _chexploder_entrypoint_15((s32)sp30, 2, 0.35f);
+            _chexploder_entrypoint_10(sp30, &D_80804440_chevilmumbo);
+            _chexploder_entrypoint_6(sp30, 600.0f, 800.0f);
+            func_800C9C70(0.4f, 0x5F3, 1.0f, 0x7FFF, arg0->position, 250.0f, 5400.0f);
+            arg0->unk64_16 = 0;
+            break;
+        }
+        break;
+    case 31:
+        func_800DF3E0();
+        func_801015D0(arg0);
+        if (arg0->unk64_20)
+        {
+            func_800DF744(0x21, ((CHEVILMUMBO_W78*)((u8*)arg0 + 0x78))->unk7A_9 + 1);
+            func_800DF744(4, mem->unk84);
+            func_800DF744(0x14, mem->unk85);
+            func_800DF744(8, mem->unk86);
+            func_800DF744(0xA, mem->unk87);
+            func_800DF744(0xB, mem->unk88);
+            func_800DF744(0xD, mem->unk89);
+            func_800DF744(0xC, mem->unk8A);
+            func_800DF744(0xE, mem->unk8B);
+            func_800DF744(0x15, mem->unk8C);
+            func_800DF744(0x11, mem->unk8D);
+            func_800DF744(0x16, 1);
+            return 1;
+        }
+        if (mem->unk8F != 0)
+        {
+            func_800DF744(5, 1);
+            func_800DF744(6, 1);
+        }
+        else
+        {
+            func_800DF744(5, 0);
+            func_800DF744(6, 0);
+        }
+        if (mem->unk8E != 0)
+        {
+            func_800DF744(4, 1);
+            return 1;
+        }
+        func_800DF744(4, 0);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_80804460_chevilmumbo;
 ActorData* chevilmumbo_entrypoint_0()
