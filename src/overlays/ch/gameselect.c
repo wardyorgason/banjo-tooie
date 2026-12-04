@@ -949,7 +949,36 @@ ActorData* chgameselect_entrypoint_2()
 {
     return &D_808080C8_chgameselect;
 }
+extern f32 D_80808288_chgameselect[];
+extern f32 D_80808110_chgameselect[][11];
+extern u16 D_80808270_chgameselect[];
+extern u8 D_80808280_chgameselect[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080179C_chgameselect.s")
+#else
+// NONMATCHING: rodata R_ labels; instruction scheduling in the last block
+void func_8080179C_chgameselect(Actor* arg0)
+{
+    switch (arg0->unk79_4) {
+    case 4:
+        if (func_80101E4C(arg0, D_80808288_chgameselect)) {
+            func_800C3F48((((u16)(rand_fBounded(0.7f, 0.8f) * 1023.0f)) << 21) + 0xFA4D5);
+        }
+        break;
+    case 6:
+        if (func_80101E14(arg0, 0.77f)) {
+            func_800C3F48((((u16)(rand_fBounded(0.9f, 1.1f) * 1023.0f)) << 21) + 0xDACD5);
+        }
+        break;
+    }
+    if (func_80101E4C(arg0, D_80808110_chgameselect[arg0->unk79_4])) {
+        func_800C3F48((((u16)(rand_fBounded(0.9f, 1.1f) * 1023.0f)) << 21)
+                      + ((D_80808270_chgameselect[arg0->unk79_4] & 0x7FF)
+                         + ((((D_80808280_chgameselect[arg0->unk79_4] * 1000) >> 5) & 0x3FF) << 11)));
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801AC4_chgameselect.s")
