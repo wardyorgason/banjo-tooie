@@ -10,6 +10,10 @@
 #include "core2/1EE1510.h"
 #include "ch/appearfx.h"
 #include "su/deflect.h"
+#include "ch/exploder.h"
+#include "core2/1EDA900.h"
+#include "core2/1EDFED0.h"
+#include "core2/1E93440.h"
 
 extern ActorData D_80802748_chstatueboss;
 extern s16 D_80802624_chstatueboss[];
@@ -463,7 +467,47 @@ void func_80801C78_chstatueboss(Actor* arg0)
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802850_chstatueboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801CA0_chstatueboss.s")
+extern s32 D_80802894_chstatueboss[];
+extern s32 D_8080285C_chstatueboss[];
+
+void func_80801CA0_chstatueboss(Actor* arg0)
+{
+    s32 s1 = 0;
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    Actor* obj = func_80106790(func_80101080());
+
+    _chexploder_entrypoint_12(obj, 0x28);
+    _chexploder_entrypoint_6(obj, 1200.0f, 1600.0f);
+    _chexploder_entrypoint_15((s32)obj, 1, 1.25f);
+    switch (arg0->unk70_10) {
+    case 8:
+        s1 = 0x50;
+        func_80801640_chstatueboss(arg0, 0, 0);
+        break;
+    case 12:
+        s1 = 0x50;
+        func_80801640_chstatueboss(arg0, 1, 0);
+        break;
+    case 16:
+        s1 = 0x50;
+        func_80801640_chstatueboss(arg0, 2, 0);
+        break;
+    case 20:
+        s1 = 0x50;
+        func_80801640_chstatueboss(arg0, 3, 0);
+        break;
+    case 24:
+        s1 = 0x50;
+        func_80801640_chstatueboss(arg0, 4, 0);
+        break;
+    default:
+        break;
+    }
+    _subaddieaudioquick_entrypoint_2(obj, obj->position, D_80802894_chstatueboss);
+    func_800BBCB8(obj->position, obj->position, 1.0f, 6, D_8080285C_chstatueboss);
+    obj = func_80106790(*(Unk80132ED0**)(mem + 0x8C));
+    obj->position[1] -= arg0->scale * s1;
+}
 
 void func_80801E24_chstatueboss(Actor* arg0, u32 arg1, u32 arg2)
 {
