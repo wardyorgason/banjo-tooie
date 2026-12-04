@@ -34,7 +34,7 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
-void _sukickball_entrypoint_13(f32 *, f32 *, f32);
+s32 _sukickball_entrypoint_13(f32 *, f32 *, f32);
 extern f32 D_808051C0_chstoneballcontrol[];
 extern f32 D_80805210_chstoneballcontrol[];
 
@@ -509,7 +509,27 @@ void func_80802648_chstoneballcontrol(f32 *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802C30_chstoneballcontrol.s")
 
+void func_800C4140(u32, f32 *, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802D9C_chstoneballcontrol.s")
+#else
+// NONMATCHING: stack frame 8 bytes larger (40 vs 32), slot offsets
+void func_80802D9C_chstoneballcontrol(Actor *arg0, Actor *arg1)
+{
+    u8 *mem;
+    f32 *pos;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    pos = (f32 *)((u8 *)arg0 + 4);
+    if (_sukickball_entrypoint_13(pos, arg1->position, 60.0f) != 0) {
+        if (*(f32 *)(mem + 0x1C) <= 0.0f) {
+            func_800C4140(0x7FFF4482, pos, 0x138801F4);
+            *(f32 *)(mem + 0x1C) = 0.75f;
+        }
+    }
+}
+#endif
 
 void func_80802E30_chstoneballcontrol(Actor *arg0, s32 arg1)
 {
