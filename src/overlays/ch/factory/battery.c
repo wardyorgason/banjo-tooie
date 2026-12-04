@@ -384,7 +384,143 @@ void func_808009C8_chfactorybattery(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800AB8_chfactorybattery.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80801040_chfactorybattery.s")
+#else
+// NONMATCHING: constant 1 kept in v1 vs reloaded in at (register/schedule in the a1==1 test), jump table .rodata labels
+s32 func_80801040_chfactorybattery(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3E:
+        switch (arg0->unk70_10) {
+        case 1:
+        case 4:
+        case 9:
+            if (_subaddietaxi_entrypoint_2(arg0, func_80800678_chfactorybattery(arg0))) {
+                func_8080130C_chfactorybattery(arg0, 2);
+            }
+            return 1;
+        case 6:
+        case 7:
+            func_8080130C_chfactorybattery(arg0, 7);
+            return 1;
+        case 8:
+        case 10:
+            if (arg0->unk79_4) {
+                func_8080130C_chfactorybattery(arg0, 10);
+            }
+            return 1;
+        case 5:
+        case 13:
+            func_800F7A2C(character_getActiveIndex(), 5, arg0->position);
+            return 1;
+        case 2:
+        case 3:
+        case 11:
+        case 12:
+        default:
+            return 1;
+        }
+    case 0x40:
+        switch (arg0->unk70_10) {
+        case 1:
+        case 6:
+            func_8080130C_chfactorybattery(arg0, 1);
+            return 1;
+        case 8:
+        case 9:
+        case 10:
+            func_8080130C_chfactorybattery(arg0, 9);
+            return 1;
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 7:
+        default:
+            return 1;
+        }
+    case 1:
+        if (arg0->unk70_10 == 1 || arg0->unk70_10 == 6 || arg0->unk70_10 == 7) {
+            func_8080130C_chfactorybattery(arg0, 8);
+        }
+        return 1;
+    case 2:
+        func_80107070(arg0, 1);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF744(3, arg0->unk79_4);
+        return 1;
+    case 0x44:
+        func_80800050_chfactorybattery(arg0, arg2);
+        return 1;
+    case 0x29:
+        *(s16*)((u8*)arg0->unk0 + 0x20) = (s16)(func_8010A40C(arg0) * 120.0f);
+        return 1;
+    case 0x95:
+        func_808001F8_chfactorybattery(arg0);
+        return 1;
+    case 0x4D:
+        func_8080000C_chfactorybattery(arg0);
+        switch (arg0->unk70_10) {
+        case 3:
+        case 4:
+        case 5:
+        case 13:
+            break;
+        default:
+            _subaddieDll_entrypoint_1(arg0);
+            _subaddierouteDll_entrypoint_1(arg0);
+            break;
+        }
+        return 1;
+    case 0x20:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x25:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x2A:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x30:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3D:
+    case 0x3F:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x49:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_8080130C_chfactorybattery(Actor* arg0, s32 arg1)
 {
