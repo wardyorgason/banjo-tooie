@@ -642,7 +642,76 @@ void func_800E3220(Gfx** arg0, ImageStruct* arg1) {
     func_800E42F0((GfxCtxPair_800E3220*)arg0, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E32CC.s")
+#else
+// NONMATCHING: frame size (0x60 vs 0x68), stack slots, register choice, scheduling and commutative mul.s order differ
+void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
+{
+    GraphicsBuffers* gb;
+    s16* sp;
+    void* base;
+    Gfx* g;
+    f32 pos[3];
+    f32 sx;
+    f32 sy;
+    s32 w;
+    s32 h;
+
+    gb = (GraphicsBuffers*)arg0;
+    sp = func_800AF5FC((ImageStruct*)D_8012D470.unk80, arg1);
+    if ((s32)arg3 != D_8012D470.unk1C)
+    {
+        D_8012D470.unk1C = (s32)arg3;
+        g = gb->gfx++;
+        g->words.w0 = 0xFA000000;
+        g->words.w1 = (((*(u32*)&D_8012D470.unk18 & 0xFF) << 8) | (D_8012D470.unk10 << 24)) |
+                      ((D_8012D470.unk14 & 0xFF) << 16) | (D_8012D470.unk1C & 0xFF);
+    }
+    if (D_8012D470.unk0 != 0)
+    {
+        w = D_8012D470.unk0;
+    }
+    else
+    {
+        w = ((ImageStruct*)D_8012D470.unk80)->unk8 * 4;
+    }
+    if (D_8012D470.unk2 != 0)
+    {
+        h = D_8012D470.unk2;
+    }
+    else
+    {
+        h = ((ImageStruct*)D_8012D470.unk80)->unkA * 4;
+    }
+    sx = D_8012D470.unk2C * (f32)w / (f32)((ImageStruct*)D_8012D470.unk80)->unk8;
+    sy = D_8012D470.unk30 * (f32)h / (f32)((ImageStruct*)D_8012D470.unk80)->unkA;
+    ml_vec3f_assign_value(pos, (f32)sp[0] * sx + (f32)(arg2[0] - 0x260), (f32)(0x1C8 - arg2[1]) - (f32)sp[1] * sy, -10.0f);
+    func_80019CD4();
+    func_800191F8(pos[0], pos[1], pos[2]);
+    if (D_8012D470.unk28 != 0.0f)
+    {
+        mlMtxRotRoll(D_8012D470.unk28);
+    }
+    if (!(w == ((ImageStruct*)D_8012D470.unk80)->unk4 && h == ((ImageStruct*)D_8012D470.unk80)->unk6 &&
+          D_8012D470.unk2C == 1.0f && D_8012D470.unk30 == 1.0f))
+    {
+        mlMtxScale_xyz(sx * (f32)((ImageStruct*)D_8012D470.unk80)->unk8 / (f32)((ImageStruct*)D_8012D470.unk80)->unk4,
+                       sy * (f32)((ImageStruct*)D_8012D470.unk80)->unkA / (f32)((ImageStruct*)D_8012D470.unk80)->unk6,
+                       1.0f);
+    }
+    mlMtxApply(gb->mtx);
+    g = gb->gfx++;
+    g->words.w0 = 0xDA380002;
+    g->words.w1 = (u32)gb->mtx;
+    gb->mtx++;
+    base = func_800AF5F0((ImageStruct*)D_8012D470.unk80);
+    g = gb->gfx++;
+    g->words.w0 = 0xDE000000;
+    g->words.w1 = osVirtualToPhysical((u8*)base + (sp[2] * 8));
+    gSPPopMatrix(gb->gfx++, G_MTX_MODELVIEW);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E35E0.s")
 
