@@ -71,6 +71,37 @@ s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
 extern s32 D_80805588_chdragonbrothers[];
 extern s32 D_808055C0_chdragonbrothers[];
 extern s32 D_808055DC_chdragonbrothers[];
+extern Vec3f D_80805740_chdragonbrothers;
+void func_800EF934(f32[3], f32[3], f32);
+void ml_vec3f_sum(f32[3], f32[3], f32[3]);
+Actor* func_801084B0(s32, Actor**);
+s32 _sueggmisc_entrypoint_0(Unk80132ED0*);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+void func_808037B0_chdragonbrothers(Actor*, s32);
+void func_800C3FC0(s32, f32, s32);
+void func_800EFCD8(f32[3], f32, f32);
+void _ncpod_entrypoint_8(s32, f32*, f32*);
+s32 func_80016B54(s32, s32);
+s32 func_80016B30(s32, s32);
+f32 func_8080063C_chdragonbrothers(Actor*);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ f32 unk20[4];
+    /* 0x30 */ f32 unk30[3];
+} UnkDragonMove;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0x76];
+    /* 0x76 */ u16 unk76_6 : 7;
+    /* 0x76 */ u16 unk76_7 : 9;
+} UnkDragon76;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0x24];
+    /* 0x24 */ u32 unk24_0 : 22;
+    /* 0x24 */ u32 unk24_22 : 10;
+} UnkDragon24;
 
 typedef struct {
     /* 0x0 */ s32 unk0;
