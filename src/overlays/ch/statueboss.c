@@ -377,7 +377,38 @@ void func_80801AC4_chstatueboss(Actor* arg0, u32 arg1)
     _subaddieaudioloop_entrypoint_4(arg0, arg0->position, arg1, (u32*)D_808027F8_chstatueboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801AF0_chstatueboss.s")
+typedef struct {
+    f32 unk0[6];
+} Unk80802804_chstatueboss;
+
+typedef struct {
+    f32 unk0[5];
+} Unk8080281C_chstatueboss;
+
+extern Unk80802804_chstatueboss D_80802804_chstatueboss;
+extern Unk8080281C_chstatueboss D_8080281C_chstatueboss;
+extern Unk8080281C_chstatueboss D_80802830_chstatueboss;
+extern s32 D_80802844_chstatueboss[];
+
+void func_80801AF0_chstatueboss(Actor* arg0)
+{
+    Unk80802804_chstatueboss a;
+    Unk8080281C_chstatueboss b;
+    Unk8080281C_chstatueboss c;
+    s32 i;
+
+    a = D_80802804_chstatueboss;
+    b = D_8080281C_chstatueboss;
+    c = D_80802830_chstatueboss;
+    for (i = 0; a.unk0[i] != -1.0f; i++) {
+        if (func_80101E14(arg0, a.unk0[i])) {
+            func_800C4B64(b.unk0[i] + rand_fBounded(-0.05f, 0.05f));
+            func_800C4B70((s32)c.unk0[i]);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802844_chstatueboss);
+            break;
+        }
+    }
+}
 
 void func_80801C78_chstatueboss(Actor* arg0)
 {
