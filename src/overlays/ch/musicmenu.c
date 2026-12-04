@@ -213,7 +213,38 @@ void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800610_chmusicmenu.s")
+#else
+// NONMATCHING: register numbers, frame size / spill slot of v, scheduling of li a2
+void func_80800610_chmusicmenu(Actor* arg0)
+{
+    MusicMenuOption* opt;
+    s16 v;
+    u32 cur;
+
+    if (!arg0->unk64_20) {
+        func_800FEC60(5);
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        flag_setValueTrue(0);
+    }
+    opt = ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[*(u32*)((u8*)arg0 + 0x30)].unk0;
+    v = opt[arg0->actorData[0]].unk0;
+    cur = ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7;
+    if (cur) {
+        func_800FCAE0(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7, 0, 0x14D);
+        func_800FCA90(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7);
+        cur = ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7;
+    }
+    if (v == cur) {
+        func_80800560_chmusicmenu(arg0, v, 0x3FC00000);
+    } else {
+        *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+        *(f32*)((u8*)arg0 + 0x2C) = 2.0f;
+    }
+    *(u16*)((u8*)arg0 + 0x76) = (v << 7) | (*(u16*)((u8*)arg0 + 0x76) & 0x7F);
+}
+#endif
 
 void func_80800714_chmusicmenu(Actor* arg0)
 {
