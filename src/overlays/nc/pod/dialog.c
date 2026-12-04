@@ -103,6 +103,8 @@ f32 func_800F2094(f32, f32);
 s32 func_800F20BC(f32, f32, f32);
 s32 func_800F05F8(f32*, f32*, f32*, f32, f32*);
 void func_800F0EF0(s32, f32*);
+void ml_vec3f_clear(f32[3]);
+s16 func_8001B668(s32, s32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -462,7 +464,60 @@ s32 ncpoddialog_entrypoint_1(s32 arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_2.s")
+#else
+// NONMATCHING: register choice (s0/s1 swapped), scheduling of the stores and clear calls, id spill slot 58 vs 62
+s16 ncpoddialog_entrypoint_2(void)
+{
+    NcPodDialog *p;
+    s16 id;
+    s32 i;
+    u8 *q;
+    f32 *r;
+    f32 (*a)[3];
+    f32 (*b)[3];
+    f32 (*c)[3];
+
+    id = func_8001B668(0, 0x21C);
+    p = ncpoddialog_entrypoint_0(id);
+    p->unk210 = 1;
+    a = (f32 (*)[3])((u8 *)p + 0x58);
+    b = (f32 (*)[3])((u8 *)p + 0xD0);
+    c = (f32 (*)[3])((u8 *)p + 0x188);
+    for (i = 0; i != 10; i++) {
+        ml_vec3f_clear(a[i]);
+        ml_vec3f_clear(b[i]);
+        ml_vec3f_clear(c[i]);
+    }
+    ml_vec3f_clear(p->unk148);
+    *(f32 *)((u8 *)p + 0x20C) = 0.0f;
+    *(f32 *)((u8 *)p + 0x154) = 0.0f;
+    p->unk211 = -1;
+    p->unk212 = 0;
+    p->unk213 = 0;
+    p->unk214 = 0;
+    p->unk215 = 0;
+    p->unk217 = 0;
+    ml_vec3f_clear((f32 *)((u8 *)p + 0x170));
+    ml_vec3f_clear((f32 *)((u8 *)p + 0x17C));
+    ml_vec3f_clear(p->unk200);
+    q = (u8 *)p;
+    r = (f32 *)((u8 *)p + 0x1C);
+    for (i = 0; i != 2; i++) {
+        ml_vec3f_clear(p->unk28[i]);
+        ml_vec3f_clear(p->unk40[i]);
+        *(f32 *)(q + 4) = 0.0f;
+        *(f32 *)(q + 8) = 0.0f;
+        *(f32 *)(q + 0xC) = 0.0f;
+        *(f32 *)q = 0.0f;
+        *r = 0.0f;
+        q += 0x10;
+        r++;
+    }
+    return id;
+}
+#endif
 
 void func_808012A0_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2)
 {
