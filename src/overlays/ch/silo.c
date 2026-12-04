@@ -44,6 +44,23 @@ void _gcnewoption_entrypoint_40(void *, s32, s32, s32, f32, f32);
 void _gcnewoption_entrypoint_42(void *, f32);
 void _gcnewoption_entrypoint_11(void *);
 void func_800907C0(f32 *);
+extern s32 D_808012E0_chsilo[];
+extern u32 D_808012D0_chsilo[];
+s32 func_8008FB58(f32 *, f32, f32);
+s32 func_80101DDC(Actor *);
+s32 func_80101E14(Actor *, f32);
+s32 func_8008FA2C(s32, s32);
+void func_800A7AD4(s32, s32);
+u32 _gcgoto_entrypoint_1(u32, u32);
+void func_800904C8(s32);
+s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+void _gcnewoption_entrypoint_0(void *);
+typedef struct {
+    /* 0x0 */ s16 unk0;
+    /* 0x2 */ s16 unk2;
+    /* 0x4 */ s32 unk4;
+} SiloEntryB;
+extern SiloEntryB D_808012E8_chsilo[];
 s32 activePlayer_includedInTransformMask(s32);
 s32 func_8010CAC0(f32 *, u32);
 f32 time_getDelta(void);
@@ -362,7 +379,109 @@ void func_80800A40_chsilo(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80800B80_chsilo.s")
+#else
+// NONMATCHING: operand order of two commutative add.s; jump table / float const labels (.rodata)
+void func_80800B80_chsilo(Actor *arg0) {
+    f32 dt;
+
+    dt = time_getDelta();
+    if (arg0->unk6C_0 != 0) {
+        switch (arg0->unk70_10) {
+            case 1:
+                func_8008FB58(arg0->position, arg0->scale * 30.0f, arg0->scale * 60.0f);
+                func_80800A40_chsilo(arg0);
+                break;
+            case 2:
+                func_8008FB58(arg0->position, arg0->scale * 30.0f, arg0->scale * 60.0f);
+                if (func_80101DDC(arg0)) {
+                    func_808004C0_chsilo(arg0, 3);
+                }
+                break;
+            case 3:
+                if (func_8010CB0C(arg0->position, (s32)(arg0->scale * 55.0f), (s32)(arg0->scale * 45.0f), (s32)(arg0->scale * -50.0f)) && func_8008FA2C(1, 0)) {
+                    if (func_808001A8_chsilo(arg0) > 0) {
+                        if (func_80800420_chsilo(arg0, 1)) {
+                            func_808004C0_chsilo(arg0, 4);
+                        }
+                    } else {
+                        func_80800104_chsilo(arg0, 0xDA8, 0);
+                        func_80800378_chsilo(arg0);
+                        func_808004C0_chsilo(arg0, 7);
+                    }
+                } else {
+                    func_80800A40_chsilo(arg0);
+                }
+                break;
+            case 4:
+                *(f32 *)((u8 *)arg0 + 0x28) = *(f32 *)((u8 *)arg0 + 0x28) + (arg0->position[0] - *(f32 *)((u8 *)arg0 + 0x28)) * 0.2f;
+                *(f32 *)((u8 *)arg0 + 0x30) = *(f32 *)((u8 *)arg0 + 0x30) + (arg0->position[2] - *(f32 *)((u8 *)arg0 + 0x30)) * 0.2f;
+                if (*(f32 *)((u8 *)arg0 + 0x2C) < arg0->position[1] - 150.0f) {
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012E0_chsilo);
+                    func_808004C0_chsilo(arg0, 5);
+                } else {
+                    *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)arg0 + 0x2C) - 300.0f * dt;
+                    func_800907C0((f32 *)((u8 *)arg0 + 0x28));
+                    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808012D0_chsilo);
+                }
+                break;
+            case 5:
+                _gcnewoption_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+                break;
+            case 11:
+                if (arg0->position[1] < *(f32 *)((u8 *)arg0 + 0x2C)) {
+                    func_80800398_chsilo(arg0, 0);
+                    func_80800420_chsilo(arg0, 0);
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808012E0_chsilo);
+                    func_80800378_chsilo(arg0);
+                    func_808004C0_chsilo(arg0, 7);
+                } else {
+                    *(f32 *)((u8 *)arg0 + 0x2C) = *(f32 *)((u8 *)arg0 + 0x2C) + 300.0f * dt;
+                    func_800907C0((f32 *)((u8 *)arg0 + 0x28));
+                    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808012D0_chsilo);
+                }
+                break;
+            case 10:
+                if (func_80101DDC(arg0)) {
+                    flag_setValueTrue(0x6BF);
+                    func_800A7AD4(1, 0x11);
+                    _gcgoto_entrypoint_1(func_80800000_chsilo((s32)arg0->unk58 - 1), D_808012E8_chsilo[(s32)arg0->unk58].unk0);
+                }
+                break;
+            case 6:
+                func_8008FB58(arg0->position, arg0->scale * 30.0f, arg0->scale * 60.0f);
+                func_80800A40_chsilo(arg0);
+                if (func_80101DDC(arg0)) {
+                    func_808004C0_chsilo(arg0, 1);
+                }
+                break;
+            case 8:
+                if (func_80101E14(arg0, 0.4f)) {
+                    func_808004C0_chsilo(arg0, 9);
+                }
+                break;
+            case 9:
+                if (!func_8010CAC0(arg0->position, (s32)(arg0->scale * 150.0f))) {
+                    func_808004C0_chsilo(arg0, 3);
+                }
+                break;
+            case 7:
+                if (!func_8010CB0C(arg0->position, (s32)(arg0->scale * 55.0f), (s32)(arg0->scale * 500.0f), (s32)(arg0->scale * -50.0f))) {
+                    func_808004C0_chsilo(arg0, 3);
+                }
+                break;
+            default:
+                break;
+        }
+        if (activePlayer_includedInTransformMask(0x10000)) {
+            if (func_8010CAC0(arg0->position, (s32)(arg0->scale * 60.0f))) {
+                func_800904C8(0x1F);
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80801080_chsilo.s")
 
