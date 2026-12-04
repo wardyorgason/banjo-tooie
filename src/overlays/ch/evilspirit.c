@@ -13,6 +13,16 @@
 #include "pl/camera.h"
 #include "core2/1EB5980.h"
 #include "core2/1EB3750.h"
+#include "ch/light/fader.h"
+#include "su/baddiedialog.h"
+#include "su/baddiefade.h"
+#include "core2/1EB45C0.h"
+#include "core2/1EB2840.h"
+#include "core2/1EE4020.h"
+#include "core2/1EE92B0.h"
+#include "core2/1EEF790.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EDCA30.h"
 
 typedef struct {
     /* 0x00 */ f32 unk0[3];
@@ -33,6 +43,18 @@ s32 func_800D3934(void);
 s32 func_800C07F4(void);
 void func_80802090_chevilspirit(Actor *arg0, void *arg1);
 extern u8 D_80802350_chevilspirit[];
+extern u8 D_808022B8_chevilspirit[];
+extern u8 D_808021EC_chevilspirit[];
+extern u8 D_808022C8_chevilspirit[];
+void func_80802118_chevilspirit(Actor *arg0);
+void func_808012CC_chevilspirit(Actor *arg0);
+void func_808015A4_chevilspirit(Actor *arg0);
+s32 func_80801684_chevilspirit(Actor *arg0);
+void func_80801398_chevilspirit(Actor *arg0);
+void func_80801534_chevilspirit(Actor *arg0);
+void func_801078DC(Actor *, void *);
+s32 func_8008FFE8();
+void func_8010297C(Actor *, f32, f32, f32);
 void _subaddiefade_entrypoint_5(Actor *arg0);
 s32 func_80801EC4_chevilspirit(Actor *arg0);
 s32 func_8080104C_chevilspirit(Actor *arg0, s32 arg1);
@@ -88,7 +110,129 @@ void func_8080000C_chevilspirit(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800104_chevilspirit.s")
+#else
+// NONMATCHING: stack slot of the spilled position pointer in case 13 (sp+0x2C vs sp+0x28)
+void func_80800104_chevilspirit(Actor *arg0) {
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    s32 t;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80801344_chevilspirit(arg0);
+        func_808012CC_chevilspirit(arg0);
+        break;
+    case 2:
+        func_80801344_chevilspirit(arg0);
+        if (func_800DB9B0()) {
+            flag_setValueTrue(0x38);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x15CA, 0x44, NULL, 0xBB);
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80801344_chevilspirit(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            if (LOCAL(arg0)->unkC) {
+                LOCAL(arg0)->unkC = _chlightfader_entrypoint_1(LOCAL(arg0)->unkC, 1.0f, 2);
+            }
+            func_80802090_chevilspirit(arg0, D_808022B8_chevilspirit);
+            _subaddiefade_entrypoint_3(arg0);
+            func_8010A828(arg0, 0xC);
+            func_80102424(arg0, 4);
+            flag_setValueFalse(0x6A7);
+        }
+        break;
+    case 4:
+        func_801078DC(arg0, mem + 0x3C);
+        break;
+    case 5:
+        if (func_800C9510()) {
+            func_80801A6C_chevilspirit(arg0, 0);
+        } else if (!func_80801840_chevilspirit(arg0) || !func_80801EC4_chevilspirit(arg0)) {
+            func_80102424(arg0, 8);
+        } else {
+            func_808015A4_chevilspirit(arg0);
+        }
+        break;
+    case 6:
+        func_80116088(func_80110014(func_8008FFE8()), arg0->position);
+        if (func_800C9510()) {
+            func_80801A6C_chevilspirit(arg0, 0);
+        } else if (!func_80801840_chevilspirit(arg0)) {
+            func_80102424(arg0, 7);
+            *(f32 *)&arg0->actorData[4] = 1.5f;
+        } else if (!func_80801EC4_chevilspirit(arg0) && func_80801A6C_chevilspirit(arg0, 3)) {
+            func_80802090_chevilspirit(arg0, D_808021EC_chevilspirit);
+            func_80102424(arg0, 8);
+            *(f32 *)&arg0->actorData[4] = 1.5f;
+        } else if (!func_808018DC_chevilspirit(arg0)) {
+            func_80802090_chevilspirit(arg0, D_808021EC_chevilspirit);
+            func_80102424(arg0, 8);
+            *(f32 *)&arg0->actorData[4] = 1.5f;
+        } else {
+            func_80801684_chevilspirit(arg0);
+            func_80801398_chevilspirit(arg0);
+        }
+        break;
+    case 7:
+        if (!func_8001210C(7)) {
+            func_8010297C(arg0, arg0->unk54, 40.0f, 60.0f);
+        }
+        func_80102BF8(arg0, 0.2f, 15.0f, 1200.0f);
+        if (timer_reachedZero((f32 *)&arg0->actorData[4])) {
+            func_80802090_chevilspirit(arg0, D_808021EC_chevilspirit);
+            func_80102424(arg0, 8);
+        }
+        func_808012CC_chevilspirit(arg0);
+        break;
+    case 8:
+        func_80801534_chevilspirit(arg0);
+        func_808012CC_chevilspirit(arg0);
+        break;
+    case 10:
+        func_801078DC(arg0, mem + 0x3C);
+        if (!_subaddiefade_entrypoint_0(arg0)) {
+            func_80802090_chevilspirit(arg0, D_808022C8_chevilspirit);
+            func_80103140(arg0, 0x90F, arg0->unk0->unk16);
+            func_80102424(arg0, 0xB);
+            _subaddiefade_entrypoint_2(arg0);
+        }
+        break;
+    case 11:
+        func_801078DC(arg0, mem + 0x3C);
+        if (_subaddiefade_entrypoint_0(arg0) == 0xFF) {
+            func_80102424(arg0, 0xC);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x15CB, 6, arg0->position, 0xBB);
+        }
+        break;
+    case 13:
+        t = timer_reachedZero_dupe(&arg0->unk58);
+        if (func_8010D23C()) {
+            arg0->unk54 = func_8010CD28(arg0);
+            func_80102BF8(arg0, 0.2f, 15.0f, 1200.0f);
+        }
+        if (t && func_8010CAC0(arg0->position, 500)) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, rand_iBounded(0, 4) + 0x15C6, 0x44, arg0->position, 0xBB);
+            func_80102424(arg0, 0xE);
+        }
+        break;
+    case 14:
+        if (func_8010D23C()) {
+            arg0->unk54 = func_8010CD28(arg0);
+            func_80102BF8(arg0, 0.2f, 15.0f, 1200.0f);
+        }
+        break;
+    case 9:
+    case 12:
+    default:
+        break;
+    }
+    func_80801E18_chevilspirit(arg0);
+    func_80802118_chevilspirit(arg0);
+}
+#endif
 
 void func_808005B4_chevilspirit(Actor *arg0) {
     if (LOCAL(arg0)->unkC != 0) {
