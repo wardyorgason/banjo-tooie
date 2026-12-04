@@ -432,7 +432,128 @@ void func_808009BC_chhoney(Actor *arg0)
     }
 }
 
+void func_8010DC50(s32);
+s32 func_8010CAC0(f32 *, s32);
+void func_8008FBE0(s32);
+s32 func_80090080(void);
+s32 func_80016B30(s32, s32);
+s32 func_800CEAD0(s32);
+void func_800C3FC0(s32, f32, s32);
+s32 func_80800EB0_chhoney(Actor *);
+void func_80800754_chhoney(Actor *);
+s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, s32, s32 *);
+s32 actor_enableCollision(Actor *);
+void func_80090708(s32);
+extern s32 D_80801038_chhoney;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800A5C_chhoney.s")
+#else
+// NONMATCHING: load/operand order of first compare and addiu/sw scheduling near health; jtbl and float labels
+void func_80800A5C_chhoney(Actor *arg0)
+{
+    f32 delta;
+    s32 maxHealth;
+    s32 health;
+
+    func_80800EB0_chhoney(arg0);
+    if (((ChHoneyLocal *)arg0)->unk78_3 != arg0->unk64_20) {
+        if (((ChHoneyLocal *)arg0)->unk78_3) {
+            if (arg0->unk64_19) {
+                func_8010DCB4(3);
+            }
+            func_8010DC50(2);
+        } else {
+            if (arg0->unk64_19) {
+                func_8010DCB4(2);
+            }
+            func_8010DC50(3);
+        }
+        arg0->unk64_20 = ((ChHoneyLocal *)arg0)->unk78_3;
+        arg0->unk64_19 = 1;
+    }
+    delta = time_getDelta();
+    maxHealth = activePlayer_getMaxHealth();
+    switch (arg0->unk70_10) {
+    case 1:
+        if (maxHealth == 0) {
+            actor_disableCollision(arg0);
+        } else {
+            actor_enableCollision(arg0);
+        }
+        if (arg0->unk0->unk24_22 == 0x22B || arg0->unk0->unk24_22 == 0x22C) {
+            if (func_8010CAC0(arg0->position, 500) && maxHealth != 0) {
+                func_8008FBE0(1);
+            }
+        }
+        func_80800754_chhoney(arg0);
+        break;
+    case 7:
+        func_8008FBE0(1);
+        break;
+    case 2:
+        func_8008FBE0(1);
+        func_808008F8_chhoney(arg0, 1);
+        if (func_80090080() && func_80016B30(0, 1)) {
+            func_800CE88C(6, 0);
+            func_808000C4_chhoney(arg0, 5);
+        } else if (func_800CEAD0(6)) {
+            func_808000C4_chhoney(arg0, 5);
+        }
+        break;
+    case 8:
+        func_8008FBE0(1);
+        break;
+    case 3:
+        func_8008FBE0(1);
+        func_808009BC_chhoney(arg0);
+        if (func_80090080() && func_80016B30(0, 1)) {
+            func_800CE88C(6, 0);
+            func_808000C4_chhoney(arg0, 5);
+        } else if (func_800CEAD0(6)) {
+            func_808000C4_chhoney(arg0, 5);
+        }
+        break;
+    case 5:
+        func_8008FBE0(1);
+        func_800FA9F4(0, 1);
+        arg0->unk58 += delta * 4.0f;
+        if (arg0->unk58 > 0.2f) {
+            *(f32 *)((u8 *)arg0 + 0x24) += 1.0f;
+            if (*(f32 *)((u8 *)arg0 + 0x24) > 10.0f) {
+                func_808000C4_chhoney(arg0, 4);
+            } else {
+                func_808000C4_chhoney(arg0, 6);
+            }
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80801038_chhoney);
+        break;
+    case 6:
+        func_8008FBE0(1);
+        func_800FA9F4(0, 2);
+        arg0->unk58 += delta * 4.0f;
+        if (arg0->unk58 > 0.2f) {
+            func_808000C4_chhoney(arg0, 5);
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80801038_chhoney);
+        break;
+    case 4:
+        func_8008FBE0(1);
+        arg0->unk58 -= time_getDelta();
+        if (arg0->unk58 <= 0.0f) {
+            health = activePlayer_getCurrentHealth() + 1;
+            arg0->unk58 = 0.2f;
+            func_800C3FC0(0x66C, ml_map_f(health, 1.0f, 10.0f, 0.8f, 1.5f), 0x3E80);
+            func_8008FC70(health);
+            if (health == arg0->unk6C_0) {
+                func_80090708(0);
+                actor_mark_delete(arg0);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 s32 func_800EA068(s32);
 s32 timer_reachedZero(f32 *);
