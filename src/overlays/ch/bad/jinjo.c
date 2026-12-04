@@ -167,7 +167,181 @@ void func_808003EC_chbadjinjo(Actor *arg0)
 }
 #endif
 
+typedef struct {
+    u32 pad : 29;
+    u32 f : 1;
+    u32 low : 2;
+} JinjoBits78;
+
+extern s16 D_80801308_chbadjinjo[];
+extern s16 D_80801324_chbadjinjo[];
+extern s32 D_80801348_chbadjinjo[];
+extern Vec3s32 D_80801370_chbadjinjo;
+extern s16 D_8080137C_chbadjinjo[];
+
+f32 time_getDelta(void);
+s32 timer_reachedZero(f32 *);
+f32 func_800F1DCC(f32, f32);
+s32 func_800F1E6C(f32[3], f32[3], f32 *);
+f32 func_800F3780(f32, s32[], s32);
+s32 func_800901CC(f32 *, f32);
+f32 func_800F15F8(f32, f32, f32);
+void func_8010D254(f32 *);
+void func_8010D690(Actor *);
+f32 func_80102D78(Actor *, f32 *);
+void func_80102BF8(Actor *, f32, f32, f32);
+void func_8010C3A8(Actor *, u32, f32);
+int position_isWithinRangeOf(f32 *, f32, f32[3]);
+s32 func_80105230(Actor *, void *);
+void func_80801054_chbadjinjo(Actor *, s16 *, f32);
+void func_80801118_chbadjinjo(Actor *);
+s32 func_80800F7C_chbadjinjo(Actor *);
+f32 _subaddiejoy_entrypoint_9(Actor *, f32 *, s32);
+s32 func_8010C9B0(f32[3], u32);
+s32 func_8010C500(Actor *);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+void _subaddiefade_entrypoint_3(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_8080059C_chbadjinjo.s")
+#else
+// NONMATCHING: mul.s operand order, sp34 slot 56 vs 52, 3rd arg of _subaddierouteDll_entrypoint_5 is lhu 0xE (header says u16) vs original lw 0xC (same value), rodata labels
+void func_8080059C_chbadjinjo(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp50;
+    f32 sp4C;
+    f32 sp48;
+    f32 sp3C[3];
+    f32 sp34;
+    f32 delta;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp50 = 1.0f;
+    delta = time_getDelta();
+    if (((JinjoBits78 *)((u8 *)arg0 + 0x78))->f) {
+        func_80801118_chbadjinjo(arg0);
+        return;
+    }
+    if (0.0f < *(f32 *)(mem + 0x20)) {
+        *(f32 *)(mem + 0x20) = *(f32 *)(mem + 0x20) - delta;
+        *(u16 *)((u8 *)arg0->unk0 + 0x24) = (*(u16 *)((u8 *)arg0->unk0 + 0x24) & 0x3F) | 0x8C80;
+    } else {
+        *(u16 *)((u8 *)arg0->unk0 + 0x24) = (*(u16 *)((u8 *)arg0->unk0 + 0x24) & 0x3F) | 0x8C40;
+    }
+    timer_reachedZero(&arg0->unk58);
+    func_8010D254(sp3C);
+    func_800F1E6C(arg0->position, sp3C, &sp4C);
+    sp48 = func_800F1DCC(arg0->rotation[1], sp4C);
+    if (arg0->unk8C != 0) {
+        sp50 = func_800F3780(func_80101F24(arg0), D_80801348_chbadjinjo, 5);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (rand_f() < 0.015f) {
+            if (func_800901CC(arg0->position, 55.0f) != 0) {
+                func_80102424(arg0, 3);
+            } else {
+                func_80102424(arg0, 2);
+            }
+        }
+        if (func_80800F7C_chbadjinjo(arg0) != 0) {
+            func_80800E28_chbadjinjo(arg0, 5);
+        }
+        break;
+    case 2:
+        func_80801054_chbadjinjo(arg0, D_80801308_chbadjinjo, 0.2f);
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            func_80800E28_chbadjinjo(arg0, 1);
+        }
+        break;
+    case 3:
+        func_80801054_chbadjinjo(arg0, D_80801324_chbadjinjo, 0.2f);
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            func_80800E28_chbadjinjo(arg0, 1);
+        }
+        break;
+    case 4:
+        func_80105230(arg0, D_8080137C_chbadjinjo);
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            func_80800E28_chbadjinjo(arg0, 1);
+        } else if (0.0f <= sp48) {
+            arg0->rotation[1] = arg0->rotation[1] - time_getDelta() * 80.0f;
+        } else {
+            arg0->rotation[1] = arg0->rotation[1] + time_getDelta() * 80.0f;
+        }
+        break;
+    case 5:
+        func_8010D254((f32 *)arg0->actorData);
+        if (arg0->unk64_29) {
+            sp34 = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            ((f32 *)arg0->actorData)[3] = ((f32 *)arg0->actorData)[5];
+            func_80102BF8(arg0, 0.2f, 8.0f, 500.0f);
+            func_8010C3A8(arg0, 0x205015, sp34 * sp50);
+            if (_subaddiejoy_entrypoint_9(arg0, NULL, 0) < 0.05f) {
+                func_80800E28_chbadjinjo(arg0, 1);
+            }
+            func_808003EC_chbadjinjo(arg0);
+        } else {
+            if (_subaddierouteDll_entrypoint_4(arg0) != 0) {
+                arg0->unk54 = func_80102D78(arg0, (f32 *)arg0->actorData);
+                _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, 200.0f, 0x5800);
+                *(s32 *)(mem + 0xC) = *(u16 *)(mem + 6);
+            }
+            _subaddierouteDll_entrypoint_5(arg0, mem, *(s32 *)(mem + 0xC), 0.15f, 8.0f, 200.0f);
+            ((f32 *)arg0->actorData)[3] = func_800F15F8(((f32 *)arg0->actorData)[3], ((f32 *)arg0->actorData)[5], time_getDelta() * 400.0f);
+            func_801026CC(arg0, D_80801370_chbadjinjo, ((f32 *)arg0->actorData)[3]);
+            func_8010C3A8(arg0, 0x305115, sp50);
+            func_808003EC_chbadjinjo(arg0);
+            if (_subaddierouteDll_entrypoint_4(arg0) != 0 && rand_percentChance(0.2f) != 0) {
+                if (func_8010C9B0(arg0->position, 1000) == 0 || func_8010C500(arg0) == 0) {
+                    func_80800E28_chbadjinjo(arg0, 6);
+                }
+            }
+        }
+        break;
+    case 6:
+        if (func_80800F7C_chbadjinjo(arg0) != 0) {
+            func_80800E28_chbadjinjo(arg0, 5);
+        }
+        if (_subaddierouteDll_entrypoint_4(arg0) != 0) {
+            arg0->unk54 = func_80102D78(arg0, (f32 *)arg0->actorData);
+            _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, 200.0f, 0x5800);
+            *(s32 *)(mem + 0xC) = *(u16 *)(mem + 6);
+        }
+        _subaddierouteDll_entrypoint_5(arg0, mem, *(s32 *)(mem + 0xC), 0.15f, 8.0f, 200.0f);
+        ((f32 *)arg0->actorData)[3] = func_800F15F8(((f32 *)arg0->actorData)[3], ((f32 *)arg0->actorData)[5], time_getDelta() * 400.0f);
+        func_801026CC(arg0, D_80801370_chbadjinjo, ((f32 *)arg0->actorData)[3]);
+        func_8010C3A8(arg0, 0x305115, sp50);
+        if (_subaddierouteDll_entrypoint_4(arg0) != 0 && rand_percentChance(0.2f) != 0 && position_isWithinRangeOf(arg0->position, 100.0f, (f32 *)(mem + 0x10)) != 0) {
+            func_80800E28_chbadjinjo(arg0, 1);
+        }
+        break;
+    case 7:
+        if (func_80101DDC(arg0) != 0) {
+            _subaddieDll_entrypoint_4(arg0, 0);
+            if (func_80107070(arg0, 2) == 0) {
+                _subaddiefade_entrypoint_3(arg0);
+            }
+        }
+        break;
+    }
+    if (func_801022E4(arg0) == 0x1AD) {
+        func_80105230(arg0, 0);
+    }
+    if (!arg0->unk64_29) {
+        if ((s32)arg0->unk70_10 < 4) {
+            if (45.0f < sp48 || sp48 < -45.0f) {
+                func_80102424(arg0, 4);
+            }
+        }
+    }
+    if ((s32)arg0->unk70_10 < 8) {
+        func_8010D690(arg0);
+    }
+    func_80801118_chbadjinjo(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/jinjo/func_80800C90_chbadjinjo.s")
 
