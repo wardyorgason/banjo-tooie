@@ -51,6 +51,15 @@ s32 func_800B1F8C(s32, f32*, s32, f32, s32, s32, f32*, f32, s32, s32);
 void func_80800BE0_chstatueboss(Actor*);
 void func_80800DA8_chstatueboss(Actor*, s32);
 void func_80801E24_chstatueboss(Actor*, u32, u32);
+void func_808010A0_chstatueboss(Actor*, s32, s32);
+void func_80801518_chstatueboss(Actor*, Unk80132ED0*);
+void func_80801CA0_chstatueboss(Actor*);
+void func_80801320_chstatueboss(Actor*);
+void func_80801ECC_chstatueboss(Actor*);
+void func_80802144_chstatueboss(Actor*);
+void func_80801F74_chstatueboss(Actor*);
+void func_808020EC_chstatueboss(Actor*);
+void func_80802268_chstatueboss(Actor*);
 void func_80801640_chstatueboss(Actor*, s32, s32);
 void _chintrotext_entrypoint_2(s32);
 s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
@@ -129,7 +138,90 @@ void func_8080000C_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800298_chstatueboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800934_chstatueboss.s")
+#else
+// NONMATCHING: arg0 kept on stack/a3 instead of s0 (frame 40 vs 48), otherwise same code
+extern s16 D_808027C0_chstatueboss[];
+extern void _chstatueboss_entrypoint_1(void);
+void _subaddiecustomhits_entrypoint_0(Actor*, void*);
+
+s32 func_80800934_chstatueboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 0x2E:
+        func_808010A0_chstatueboss(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x40:
+        func_80801518_chstatueboss(arg0, *(Unk80132ED0**)&arg2);
+        return 1;
+    case 0xB:
+        if (arg2 == 0x10) {
+            func_80800DA8_chstatueboss(arg0, 3);
+            return 4;
+        }
+        return 3;
+    case 0x3D:
+        switch (arg2) {
+        case 0:
+            func_80801ECC_chstatueboss(arg0);
+            return 1;
+        case 1:
+            func_80802144_chstatueboss(arg0);
+            return 1;
+        case 2:
+            func_80801F74_chstatueboss(arg0);
+            return 1;
+        case 3:
+            func_808020EC_chstatueboss(arg0);
+            return 1;
+        case 4:
+            func_80802268_chstatueboss(arg0);
+            return 1;
+        }
+        break;
+    case 0x90:
+        func_80801CA0_chstatueboss(arg0);
+        return 1;
+    case 0x32:
+        mem[0x1CE] = 1;
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x96:
+        if (!func_800D395C()) {
+            return 0;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x146, arg0->position, 0xB2);
+        return 1;
+    case 0x9F:
+        func_800FDC28(0);
+        func_80800DA8_chstatueboss(arg0, D_808027C0_chstatueboss[*(s16*)(mem + 0x84)]);
+        return 1;
+    case 0x9C:
+        func_80801320_chstatueboss(arg0);
+        return 1;
+    case 0x95:
+        _subaddiecustomhits_entrypoint_0(arg0, _chstatueboss_entrypoint_1);
+        break;
+    case 0x91:
+    case 0x92:
+    case 0x93:
+    case 0x94:
+    case 0x97:
+    case 0x98:
+    case 0x99:
+    case 0x9A:
+    case 0x9B:
+    case 0x9D:
+    case 0x9E:
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800B74_chstatueboss(Actor* arg0, void* arg1)
 {
