@@ -105,7 +105,46 @@ void func_80800104_chcrate(Actor *arg0) {
     arg0->unk64_16 = 0;
 }
 
+s32 func_808003AC_chcrate(s32 arg0);
+Actor* func_80108474(u32, f32*, s32);
+s32 collectable_isCollected(s32, s32);
+void collectable_spawnItem(u32, s32, f32*, u32, void*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crate/chcrate_entrypoint_3.s")
+#else
+// NONMATCHING: one swc1 scheduled earlier; jump table label
+void chcrate_entrypoint_3(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    f32 pos[3];
+    Actor *actor;
+
+    pos[0] = arg0;
+    pos[1] = arg1;
+    pos[2] = arg2;
+    actor = NULL;
+    switch (arg4) {
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x3A:
+    case 0x3B:
+        actor = func_80108474(func_808003AC_chcrate(arg4), pos, arg3);
+        actor->unk74_7 = 0x32;
+        break;
+    case 0x39:
+        if (!collectable_isCollected(6, 2)) {
+            collectable_spawnItem(6, 2, pos, 3, NULL);
+        }
+        break;
+    }
+    if (actor) {
+        actor->unk70_17 = 1;
+    }
+}
+#endif
 
 s32 func_80800380_chcrate(Actor *arg0) {
     if ((s32)arg0->unk74_7 < 0x32) {
