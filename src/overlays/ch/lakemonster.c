@@ -71,7 +71,29 @@ void func_80800090_chlakemonster(Actor* arg0, f32* arg1, f32* arg2, s32 arg3)
     func_800BA1D0(s, arg1, arg2, arg3);
 }
 
+extern s32 D_80802108_chlakemonster;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808001C0_chlakemonster.s")
+#else
+// NONMATCHING: one stack slot only (s at 0x44 vs 0x40)
+void func_808001C0_chlakemonster(Actor* arg0)
+{
+    u8* mem;
+    s32 s;
+    f32 vec[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    s = func_800B53A4(2);
+    ml_vec3f_copy(vec, (f32*)((u8*)arg0 + 0x28));
+    ml_translateAngleDist_3D(vec, *(f32*)(mem + 0x20), *(f32*)(mem + 0x1C) - 30.0f, 150.0f);
+    func_800BABB8(s, vec, NULL, 1.0f, &D_80802108_chlakemonster);
+    func_800BA994((unkStruct800BA198*)s, (s16)(*(f32*)(mem + 0x20) - 10.0f), (s16)(*(f32*)(mem + 0x1C) - 10.0f),
+                  (s16)(arg0->scale * 150.0f), (s16)(*(f32*)(mem + 0x20) + 10.0f), (s16)(*(f32*)(mem + 0x1C) + 10.0f),
+                  (s16)(arg0->scale * 300.0f));
+    func_800BA22C(s, 2);
+}
+#endif
 
 extern s32 D_8080212C_chlakemonster;
 
