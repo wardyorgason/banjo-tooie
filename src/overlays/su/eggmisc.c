@@ -10,7 +10,28 @@ s32 _gcegg_entrypoint_1(s32);
 s32 _gcegg_entrypoint_3(s32);
 s32 _gcegg_entrypoint_4(s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/eggmisc/sueggmisc_entrypoint_0.s")
+#else
+// NONMATCHING: jump table label/rodata position only
+s32 sueggmisc_entrypoint_0(Unk80132ED0 *arg0) {
+    if (!arg0->unk18_16) {
+        return 0;
+    }
+    switch ((s32)arg0->unk24_22) {
+    case 0x16D:
+    case 0x26C:
+    case 0x26D:
+    case 0x26E:
+        return 1;
+    case 0x26F:
+    case 0x270:
+        return arg0->unk24_22 == actor_getActorData(func_80106790(arg0))->unk0;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void sueggmisc_entrypoint_2(f32 *arg0, s32 arg1);
 
