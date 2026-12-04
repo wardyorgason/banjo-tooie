@@ -27,6 +27,10 @@ void func_80090708(s32);
 void func_80090734(s32, f32[3]);
 s32 actor_enableCollision(Actor*);
 s32 actor_disableCollision(Actor*);
+s32 func_80101DDC(Actor*);
+s32 func_80101E14(Actor*, f32);
+void func_80108B04(Actor*, u32);
+extern u32 D_808053A0_chdragonbrothers[];
 s16* _fxegg_entrypoint_1(f32*, f32);
 s16* _fxegg_entrypoint_2(f32*, f32);
 void _fxegg_entrypoint_3(f32*, f32);
@@ -572,7 +576,128 @@ void func_80800D20_chdragonbrothers(Actor* arg0, s16 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800D98_chdragonbrothers.s")
+#else
+// NONMATCHING: register allocation/scheduling, original keeps one s32 var (b-to-next, sll/sra before s16 arg), jtbl reloc
+void func_80800D98_chdragonbrothers(Actor* arg0, s32 arg1) {
+    u8* mem;
+    s16 v;
+    s32 a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s32*)(mem + 0x10) == 4) {
+        *(s32*)(mem + 0x20) = _character_findCharOfTransform(1);
+    }
+    *(s32*)(mem + 0x10) = arg1;
+    switch (arg1) {
+        case 2:
+        case 4:
+        case 7:
+        case 9:
+        case 10:
+            break;
+        case 1:
+            a = 0x2A;
+            if (arg0->unk7A_8) {
+                a = 0x29;
+            }
+            _gcfrontend_entrypoint_9(a);
+            a = 1;
+            if (arg0->unk7A_8) {
+                if (func_800DA9E4(0x1D3, 1) == 0) {
+                    if (flag_getValue(0x1D6) != 0) {
+                        a = 0x129C;
+                    } else if (flag_getValue(0x1D4) != 0) {
+                        a = 0x129A;
+                    } else {
+                        a = 0x1296;
+                    }
+                } else {
+                    a = 0x1298;
+                }
+            } else {
+                if (func_800DA9E4(0x1D4, 1) == 0) {
+                    if (flag_getValue(0x1D5) != 0) {
+                        a = 0x129D;
+                    } else if (flag_getValue(0x1D3) != 0) {
+                        a = 0x129B;
+                    } else {
+                        a = 0x1297;
+                    }
+                } else {
+                    a = 0x1299;
+                }
+            }
+            if (a != 0) {
+                func_80800D20_chdragonbrothers(arg0, a, 1);
+                return;
+            }
+            break;
+        case 5:
+            *(u8*)(mem + 0x58) = 3;
+            func_80800B9C_chdragonbrothers((Actor*)mem, 1, arg0->position);
+            func_80800A80_chdragonbrothers(arg0, 2, 0x420, 0);
+            return;
+        case 6:
+            v = 0x12A6;
+            if (arg0->unk7A_8) {
+                v = 0x12A5;
+            }
+            func_80800D20_chdragonbrothers(arg0, v, 1);
+            func_8080098C_chdragonbrothers(arg0, 2, 1);
+            return;
+        case 3:
+            if (arg0->unk7A_8) {
+                if (flag_getValue(0x1D6) != 0) {
+                    flag_setValueTrue(0x1D2);
+                    v = 0x12A3;
+                } else {
+                    v = 0x12A1;
+                }
+            } else {
+                v = 0x12A2;
+                if (flag_getValue(0x1D5) != 0) {
+                    flag_setValueFalse(0x1D2);
+                    v = 0x12A4;
+                }
+            }
+            func_8080098C_chdragonbrothers(arg0, 2, 1);
+            func_80800D20_chdragonbrothers(arg0, v, 1);
+            return;
+        case 8:
+            func_800FDC28(0);
+            *(u8*)(mem + 0x58) = 1;
+            if (func_800D395C() != 0) {
+                func_80800A80_chdragonbrothers(arg0, 0x14, 0x420, 0);
+            } else {
+                func_80800A80_chdragonbrothers(arg0, 0x14, 0x400, 0);
+            }
+            return;
+        case 11:
+            arg0->unk58 = 3.0f;
+            break;
+        case 12:
+            func_80800A80_chdragonbrothers(arg0, 0x1D, 0x430, 0);
+            return;
+        case 13:
+            func_80800B9C_chdragonbrothers((Actor*)mem, 1, arg0->position);
+            v = 0x12AF;
+            if (arg0->unk7A_8) {
+                v = 0x12AE;
+            }
+            func_80800D20_chdragonbrothers(arg0, v, 1);
+            return;
+        case 14:
+        case 15:
+            *(u8*)(mem + 0x5B) = *(u8*)(mem + 0x5B) + 1;
+        case 16:
+        case 17:
+            arg0->unk58 = 0.0f;
+            break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080110C_chdragonbrothers.s")
@@ -894,7 +1019,141 @@ void func_808037B0_chdragonbrothers(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808038AC_chdragonbrothers.s")
+#else
+// NONMATCHING: fp register numbers, frame size 40 vs 48, addu/mul operand order, jtbl reloc
+void func_808038AC_chdragonbrothers(Actor* arg0) {
+    f32 dt;
+    u8* mem;
+
+    dt = time_getDelta();
+    mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    if (*(f32*)((u8*)arg0 + 8) <= *(f32*)((u8*)arg0 + 0x1C) - 450.0f) {
+        arg0->unk64_16 = 0;
+    } else {
+        arg0->unk64_16 = 1;
+    }
+    if (*(f32*)((u8*)arg0 + 8) <= *(f32*)((u8*)arg0 + 0x1C) - 310.0f) {
+        arg0->unk64_20 = 0;
+    } else {
+        arg0->unk64_20 = 1;
+    }
+    switch (arg0->unk70_10) {
+        case 1:
+            switch (*(u8*)(mem + arg0->unk74_7)) {
+                case 0:
+                    break;
+                case 2:
+                    func_808036EC_chdragonbrothers(arg0, 9);
+                    break;
+                case 1:
+                    func_808036EC_chdragonbrothers(arg0, 2);
+                    break;
+            }
+            break;
+        case 2:
+            if (*(f32*)((u8*)arg0 + 8) < *(f32*)((u8*)arg0 + 0x1C)) {
+                f32 f12 = *(f32*)((u8*)arg0 + 0x24);
+
+                *(f32*)((u8*)arg0 + 8) = *(f32*)((u8*)arg0 + 8) + f12 * dt;
+                if (*(f32*)((u8*)arg0 + 0x1C) - 40.0f < *(f32*)((u8*)arg0 + 8)) {
+                    *(f32*)((u8*)arg0 + 0x24) = f12 * (1.0f - 3.5f * dt);
+                }
+                _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808053A0_chdragonbrothers);
+            } else {
+                func_808036EC_chdragonbrothers(arg0, 3);
+            }
+            break;
+        case 3:
+            if (func_80101DDC(arg0) != 0) {
+                func_808036EC_chdragonbrothers(arg0, 4);
+            }
+            break;
+        case 4:
+            switch (*(u8*)(mem + arg0->unk74_7)) {
+                case 2:
+                    func_808036EC_chdragonbrothers(arg0, 9);
+                    break;
+                case 0:
+                    func_808036EC_chdragonbrothers(arg0, 6);
+                    break;
+            }
+            break;
+        case 5:
+            if (func_80101E14(arg0, 0.5f) != 0) {
+                if (arg0->unk7C_12) {
+                    func_80108B04(arg0, arg0->unk79_4);
+                }
+            }
+            if (func_80101DDC(arg0) != 0) {
+                if (0.0f < arg0->unk58) {
+                    arg0->unk58 = arg0->unk58 - time_getDelta();
+                } else {
+                    func_808036EC_chdragonbrothers(arg0, 4);
+                }
+            }
+            break;
+        case 6:
+        case 7:
+            if (func_80101DDC(arg0) != 0) {
+                switch (*(u8*)(mem + arg0->unk74_7)) {
+                    case 2:
+                        func_808036EC_chdragonbrothers(arg0, 9);
+                        break;
+                    case 0:
+                        func_808036EC_chdragonbrothers(arg0, 8);
+                        break;
+                }
+            }
+            break;
+        case 8:
+            if (*(f32*)((u8*)arg0 + 0x1C) - 310.0f < *(f32*)((u8*)arg0 + 8)) {
+                f32 f12 = *(f32*)((u8*)arg0 + 0x24);
+
+                *(f32*)((u8*)arg0 + 8) = *(f32*)((u8*)arg0 + 8) - f12 * dt;
+                if (*(f32*)((u8*)arg0 + 0x1C) - 75.0f < *(f32*)((u8*)arg0 + 8)) {
+                    *(f32*)((u8*)arg0 + 0x24) = f12 * (1.0f + 1.5f * dt);
+                }
+                if (*(f32*)((u8*)arg0 + 8) < *(f32*)((u8*)arg0 + 0x1C) - 310.0f) {
+                    *(f32*)((u8*)arg0 + 8) = *(f32*)((u8*)arg0 + 0x1C) - 310.0f;
+                }
+                _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808053A0_chdragonbrothers);
+            }
+            switch (*(u8*)(mem + arg0->unk74_7)) {
+                case 2:
+                    func_808036EC_chdragonbrothers(arg0, 9);
+                    break;
+                case 1:
+                    func_808036EC_chdragonbrothers(arg0, 2);
+                    break;
+            }
+            break;
+        case 9:
+            if (*(f32*)((u8*)arg0 + 0x1C) - 450.0f < *(f32*)((u8*)arg0 + 8)) {
+                f32 f12 = *(f32*)((u8*)arg0 + 0x24);
+
+                *(f32*)((u8*)arg0 + 8) = *(f32*)((u8*)arg0 + 8) - f12 * dt;
+                if (*(f32*)((u8*)arg0 + 0x1C) - 150.0f < *(f32*)((u8*)arg0 + 8)) {
+                    *(f32*)((u8*)arg0 + 0x24) = f12 * (1.0f + 1.5f * dt);
+                }
+                if (*(f32*)((u8*)arg0 + 8) < *(f32*)((u8*)arg0 + 0x1C) - 450.0f) {
+                    *(f32*)((u8*)arg0 + 8) = *(f32*)((u8*)arg0 + 0x1C) - 450.0f;
+                }
+                _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808053A0_chdragonbrothers);
+            }
+            switch (*(u8*)(mem + arg0->unk74_7)) {
+                case 1:
+                    func_808036EC_chdragonbrothers(arg0, 2);
+                    break;
+                case 0:
+                    func_808036EC_chdragonbrothers(arg0, 6);
+                    break;
+            }
+            break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803DC4_chdragonbrothers.s")
