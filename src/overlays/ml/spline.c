@@ -184,7 +184,24 @@ void mlspline_entrypoint_6(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     ml_getdiff_vec3f(arg3, arg2 + 3, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_7.s")
+#else
+// NONMATCHING: same arithmetic and loop; loop-counter register/direction differs (originals counts a byte offset in v1 up to 12, mine counts v0 up to 3) and src/dst pointer register assignment is swapped
+void mlspline_entrypoint_7(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a = arg2[i];
+        b = arg2[i + 3];
+        c = arg2[i + 6];
+        arg3[i] = (a - (b + b) + c) * (4.0f * arg0) + ((4.0f * b - 3.0f * a) - c);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_8.s")
