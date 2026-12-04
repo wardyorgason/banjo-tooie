@@ -150,7 +150,85 @@ void func_808004F4_ch2dbaddy(Actor *arg0)
     }
 }
 
+void func_8010297C(Actor *, f32, f32, f32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/2dbaddy/func_80800564_ch2dbaddy.s")
+#else
+// NONMATCHING: case 4 branch-likely vs beq+nop+b, jtbl labels
+s32 func_80800564_ch2dbaddy(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg2) {
+    case 0:
+        if (arg0->unk70_10 == 0x13) {
+            return 0;
+        }
+        switch (arg1) {
+        case 2:
+        case 3:
+            func_80800700_ch2dbaddy(arg0, 0x15);
+            return 0;
+        case 4:
+            func_80800700_ch2dbaddy(arg0, 0x15);
+            return 0;
+        case 5:
+        case 8:
+        case 9:
+        case 0x12:
+            return 1;
+        case 7:
+            _sucoaster_entrypoint_10(arg0, 8);
+            return 0;
+        case 6:
+        case 0xA:
+        case 0xB:
+        case 0xC:
+        case 0xD:
+        case 0xE:
+        case 0xF:
+        case 0x10:
+        case 0x11:
+        default:
+            break;
+        }
+        break;
+    case 2:
+    case 7:
+        func_80800700_ch2dbaddy(arg0, 0x15);
+        return 0;
+    case 3:
+        arg0->unk6C_0 = func_800D9058(2.0f);
+        func_8010297C(arg0, arg0->unk54, 70.0f, 120.0f);
+        if (arg0->unk70_10 == 8) {
+            func_80800700_ch2dbaddy(arg0, 0x15);
+        }
+        return 0;
+    case 4:
+        if (arg0->unk70_10 != 0x13) {
+            return 1;
+        }
+        return 0;
+    case 1:
+    case 6:
+        return 1;
+    case 5:
+        func_80800700_ch2dbaddy(arg0, 0xC);
+        return 0;
+    case 8:
+        if (arg1 == 0x11) {
+            func_801020DC(arg0, 0);
+        }
+        return 1;
+    case 9:
+        if (arg0->unk64_29) {
+            _sucoaster_entrypoint_10(arg0, 2);
+            return 0;
+        }
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_80800700_ch2dbaddy(Actor *arg0, s32 arg1)
 {
