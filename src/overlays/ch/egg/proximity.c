@@ -285,7 +285,48 @@ void func_808006A4_cheggproximity(Actor* arg0, u8* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800718_cheggproximity.s")
+void func_80101FDC(Actor*, u32);
+s32 actor_enableCollision(Actor*);
+void _suegg_entrypoint_23(Actor*);
+void func_8010D930(s32, s32, f32*, s32*);
+extern s32 D_80800D28_cheggproximity[];
+
+void func_80800718_cheggproximity(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    EggProxMem* mem2 = actor_getAdditionalMem(arg0, 1);
+    s32 i;
+
+    func_80101FDC(arg0, arg1);
+    switch (arg1) {
+        case 1:
+            *(s32*)((u8*)mem2 + 0xA8) = 0;
+            break;
+        case 2:
+            _sueggmove_entrypoint_6(arg0, -3000.0f, -22000.0f);
+            break;
+        case 3:
+            actor_enableCollision(arg0);
+            *(s32*)((u8*)mem2 + 0xA8) = 1;
+            _suegg_entrypoint_23(arg0);
+            *(f32*)(mem + 0x30) = 1.0f;
+            event_sendToActorsOfType(0x2C4, 0x73, (s32)arg0->unk0);
+            break;
+        case 4:
+            *(f32*)(mem + 0x30) = 3.5f;
+            break;
+        case 5:
+            for (i = 0; i < 8; i++) {
+                mem2->unk40[i + 8] = -1;
+                mem2->unk40[i] = -1;
+            }
+            func_8010D930(4, arg0->unk70_0, arg0->position, D_80800D28_cheggproximity);
+            break;
+        case 6:
+        default:
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/egg/proximity/func_80800874_cheggproximity.s")
