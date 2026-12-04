@@ -1436,7 +1436,19 @@ void func_808032CC_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803420_chgameselect.s")
+void func_80803420_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    GameSelectEntry6* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+        _gcnewoption_entrypoint_12(arg1, i, p->unk1);
+        func_80803604_chgameselect(arg1, i, *(s8*)((u8*)p + 3), 0);
+        p++;
+    }
+    _gcnewoption_entrypoint_41(arg1, arg0->actorData[6]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808034BC_chgameselect.s")
 
