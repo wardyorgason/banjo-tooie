@@ -203,7 +203,120 @@ s32 func_808003AC_subaddiestore(s32 *arg0, s32 *arg1) {
     return size;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_808004FC_subaddiestore.s")
+#else
+// NONMATCHING: frame 0x60 vs 0x68 (two float temps at sp+0x5C/0x58 vs 0x5C/0x58 shifted), registers t*/s* numbering, one `lw a2,0(s0)` where the original keeps the size in a register (move a2,s0), first-block store order
+u8 *func_808004FC_subaddiestore(Actor *arg0, u8 *arg1)
+{
+    u8 *s1;
+    u8 *s2;
+    u8 *s4;
+    u8 *s0;
+    AnimCtrl *anim;
+    s32 i;
+    s32 ti;
+    f32 sp5C;
+    f32 sp58;
+
+    if (func_80800260_subaddiestore(arg0) != 1) {
+        return arg1;
+    }
+    rare_memcpy(arg1, arg0, 0x9C);
+    *(u16 *)(arg1 + 0x60) = 0;
+    *(u8 *)(arg1 + 0x5F) = 0;
+    *(u32 *)(arg1 + 0x40) = 0;
+    *(u32 *)(arg1 + 0x3C) = 0;
+    *(u16 *)(arg1 + 0x90) = 0;
+    *(u16 *)(arg1 + 0x80) = 0;
+    *(u16 *)(arg1 + 0x8E) = 0;
+    *(u8 *)(arg1 + 0x75) &= 0xFFFB;
+    *(u8 *)(arg1 + 0x64) &= 0xFFFB;
+    *(u8 *)(arg1 + 0x73) &= 0xFFF7;
+    *(u8 *)(arg1 + 0x74) &= 0xFF7F;
+    *(u16 *)(arg1 + 0x9C) =
+        (u16)(((*(u32 *)((u8 *)arg0->unk0 + 0x24) >> 22) << 3 & 0x1FF8) |
+              (*(u16 *)(arg1 + 0x9C) & 0xE007));
+    *(u16 *)(arg1 + 0xAC) =
+        (u16)((((u32)*(u16 *)((u8 *)arg0->unk0 + 0x12) >> 1) & 0x7FFF) |
+              (*(u16 *)(arg1 + 0xAC) & 0x8000));
+    *(u8 *)(arg1 + 0x9C) =
+        (u8)((((*(u32 *)((u8 *)arg0->unk0 + 0x28) << 21) >> 31) << 6 & 0x40) |
+             (*(u8 *)(arg1 + 0x9C) & 0xFFBF));
+    *(u8 *)(arg1 + 0x9C) =
+        (u8)((((*(u32 *)((u8 *)arg0->unk0 + 0x28) << 22) >> 31) << 5 & 0x20) |
+             (*(u8 *)(arg1 + 0x9C) & 0xDF));
+    *(u8 *)(arg1 + 0x9F) =
+        (u8)(((func_8010A698(arg0) << 1) & 2) | (*(u8 *)(arg1 + 0x9F) & 0xFFFD));
+    *(u8 *)(arg1 + 0xAE) =
+        (u8)(((((*(u32 *)((u8 *)arg0->unk0 + 0x28) << 23) >> 24) << 1) & 0x7E) |
+             (*(u8 *)(arg1 + 0xAE) & 0xFF81));
+    *(u8 *)(arg1 + 0xAE) =
+        (u8)((*(u32 *)((u8 *)arg0->unk0 + 0x10) & 1) | (*(u8 *)(arg1 + 0xAE) & 0xFE));
+    *(u8 *)(arg1 + 0xAF) =
+        (u8)(((*(u32 *)((u8 *)arg0->unk0 + 0x18) << 7) & 0x80) | (*(u8 *)(arg1 + 0xAF) & 0xFF7F));
+    if (*(s16 *)((u8 *)arg0 + 0x8C) != 0) {
+        anim = func_80104248(arg0);
+        *(u16 *)(arg1 + 0x9E) =
+            (u16)((anctrl_getIndex(anim) << 2) | (*(u16 *)(arg1 + 0x9E) & 3));
+        *(u8 *)(arg1 + 0x9D) =
+            (u8)((anctrl_getPlaybackType(anim) & 7) | (*(u8 *)(arg1 + 0x9D) & 0xFFF8));
+        *(u8 *)(arg1 + 0xAC) =
+            (u8)((func_8008B28C(anim) << 7) | (*(u8 *)(arg1 + 0xAC) & 0xFF7F));
+        *(u8 *)(arg1 + 0x9C) =
+            (u8)((func_8008B29C(anim) << 7) | (*(u8 *)(arg1 + 0x9C) & 0xFF7F));
+        *(f32 *)(arg1 + 0xA0) = func_8008B2AC(anim);
+        func_8008B238(anim, &sp5C, &sp58);
+        ti = (s32)(u32)(sp5C * 32768.0f);
+        *(s16 *)(arg1 + 0xA8) = ti;
+        ti = (s32)(u32)(sp58 * 32768.0f);
+        *(s16 *)(arg1 + 0xAA) = ti;
+        ti = (s32)(u32)(anctrl_getAnimTimer(anim) * 32768.0f);
+        *(s16 *)(arg1 + 0xA4) = ti;
+        ti = (s32)(u32)(func_8008B2D4(anim) * 32768.0f);
+        *(s16 *)(arg1 + 0xA6) = ti;
+    }
+    if (*(s16 *)((u8 *)arg0 + 0x8C) != 0) {
+        *(u8 *)(arg1 + 0xAE) |= 0x80;
+    } else {
+        *(u8 *)(arg1 + 0xAE) &= 0xFF7F;
+    }
+    *(u16 *)(arg1 + 0x8C) = 0;
+    *(u32 *)arg1 = 0;
+    s1 = arg1 + 0xB0;
+    s4 = s1;
+    if ((*(u32 *)((u8 *)arg0 + 0x7C) & 0xFFF) != 0) {
+        s0 = s1;
+        rare_memcpy(s1, func_80105494(arg0), 0x48);
+        s4 = s0 + 0x48;
+    }
+    if (((*(u32 *)((u8 *)arg0 + 0x94) << 2) >> 22) != 0) {
+        s0 = s4;
+        rare_memcpy(s4, func_80106F30(arg0), 0x18);
+        s4 = s0 + 0x18;
+    }
+    if (func_80800F98_subaddiestore(arg0)) {
+        s2 = s4;
+        s4 = s4 + 0xC;
+        s1 = (u8 *)arg0;
+        i = 0;
+        do {
+            if (*(s16 *)(s1 + 0x82) != 0) {
+                *(s32 *)s2 = func_8001B7B8(*(s16 *)(s1 + 0x82));
+                s0 = (u8 *)*(s32 *)s2;
+                rare_memcpy(s4, func_8001B798(*(s16 *)(s1 + 0x82)), *(s32 *)s2);
+                s4 = s4 + (s32)s0;
+            } else {
+                *(s32 *)s2 = 0;
+            }
+            i += 4;
+            s1 += 2;
+            s2 += 4;
+        } while (i != 0xC);
+    }
+    return s4;
+}
+#endif
 
 u8 *func_80800AD8_subaddiestore(Actor *arg0, u8 *arg1) {
     u8 *ret;
