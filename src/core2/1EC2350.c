@@ -292,7 +292,23 @@ Struct1EC2350_12 *func_800E93AC(s32 arg0) {
     return &D_8012D690.unk4658[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E93CC.s")
+#else
+// NONMATCHING: register allocation, spill slot and frame size (24 vs 32); same call/stores/constants
+void func_800E93CC(s32 arg0) {
+    s32 *p;
+    u8 *base;
+    s32 size;
+
+    base = unknown2_ROM_START;
+    func_800E8E70(&D_80131CE0, base, 8, arg0);
+    size = (D_80131CE0 * 18 + 11) & ~3;
+    p = &D_80123524;
+    *p = size;
+    *p = (s32)base + size;
+}
+#endif
 
 void func_800E9438(s32 arg0) {
     s32 i;
