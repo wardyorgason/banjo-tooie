@@ -1,5 +1,7 @@
 #include "common.h"
 #include "core1/mlmtx.h"
+#include "core1/1E29B60.h"
+#include "core2/1EB2840.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EC8070.h"
 #include "core2/1EDCA30.h"
@@ -10,6 +12,10 @@ void* func_800B27E0(void*);
 void func_800ADD80(s16, void*);
 void func_800ADEC4(s32, void*, s32, MtxF*);
 void func_800DF744(s32, s32);
+void func_800EFDE8(f32*, f32*, f32*);
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+void func_80800834_chexploder(Actor*, u8*, f32*);
+void func_8080067C_chexploder(Actor*, u8*, f32*);
 
 s32 func_808002FC_chexploder(Actor*);
 void func_80800154_chexploder(Actor*, s32);
@@ -93,7 +99,85 @@ void func_80800154_chexploder(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808002FC_chexploder.s")
+#else
+// NONMATCHING: stack slot layout, flag tests as andi vs sll/bgez bitfield, byte vs halfword andi mask; same operations
+s32 func_808002FC_chexploder(Actor* arg0)
+{
+    u8* mem;
+    u8* e;
+    s32 count;
+    s32 i;
+    s32 parity;
+    s32 hit;
+    f32 dt;
+    f32 mag;
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 spB4[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    e = actor_getAdditionalMem(arg0, 1);
+    count = 0;
+    dt = time_getDelta();
+    parity = func_8001210C(1);
+    *(f32*)(mem + 0x5C) += dt;
+    for (i = 0; i < *(s16*)(mem + 0xE); i++, e += 0x3C) {
+        if (!(*(u32*)(e + 0x34) & 0x4000)) {
+            continue;
+        }
+        *(f32*)(e + 0x24) += (f32)*(s16*)(e + 0x30) * dt;
+        *(f32*)(e + 0x2C) += (f32)*(s16*)(e + 0x32) * dt;
+        *(f32*)(e + 0x1C) += dt * (f32)*(s16*)(e + 0x34);
+        ml_getScaledVec3f(sp90, (f32*)(e + 0x18), dt + dt);
+        ml_getScaledVec3f(sp84, (f32*)(e + 0x18), dt);
+        ml_getScaledVec3f(sp9C, (f32*)(e + 0xC), arg0->scale);
+        ml_vec3f_add(sp9C, (f32*)e);
+        ml_vec3f_add(sp9C, arg0->position);
+        ml_vec3f_copy(sp78, sp9C);
+        ml_vec3f_copy(sp6C, sp9C);
+        ml_vec3f_add(sp6C, sp90);
+        if (12250000.0f < ml_vec3f_distance_sq(sp6C, arg0->position)) {
+            *(u8*)(e + 0x36) &= 0xBF;
+            continue;
+        }
+        if (*(s16*)(e + 0x36) >= 0) {
+            if (parity == (i & 1)) {
+                hit = func_800BF340(sp78, sp6C, spB4, arg0->unk14, (f32)*(s16*)(mem + 0xC));
+            } else {
+                hit = 0;
+            }
+            if (hit != 0) {
+                if (*(u32*)(e + 0x34) & 0x2000) {
+                    mag = ml_vec3f_magnitude((f32*)(e + 0x18));
+                    func_800EFDE8((f32*)(e + 0x18), (f32*)(e + 0x18), spB4);
+                    ml_vec3f_set_length((f32*)(e + 0x18), mag * 0.35f);
+                    *(s16*)(e + 0x30) = (s16)((f32)*(s16*)(e + 0x30) * 0.35f);
+                    *(s16*)(e + 0x32) = (s16)((f32)*(s16*)(e + 0x32) * 0.35f);
+                    *(u8*)(e + 0x38) += 1;
+                    if (*(s16*)(mem + 0x10) < *(u8*)(e + 0x38) || (dt * mag) + (dt * mag) < 10.0f) {
+                        *(u8*)(e + 0x36) &= 0xBF;
+                        continue;
+                    }
+                    func_8080067C_chexploder(arg0, e, sp6C);
+                }
+            } else {
+                if (!(*(u32*)(e + 0x34) & 0x2000)) {
+                    *(u8*)(e + 0x36) |= 0x20;
+                }
+            }
+        }
+        ml_vec3f_add((f32*)e, sp84);
+        func_80800834_chexploder(arg0, e, sp6C);
+        count++;
+    }
+    return count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_8080067C_chexploder.s")
 
