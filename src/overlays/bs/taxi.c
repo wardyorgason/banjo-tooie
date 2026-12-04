@@ -19,7 +19,9 @@
 #include "core2/1ECA640.h"
 #include "core2/1EC8070.h"
 
-void _bapackctrl_entrypoint_4(PlayerState* self, f32* arg1);
+void _bapackctrl_entrypoint_4(PlayerState* self, s32 arg1);
+void func_800CB698(s32, s32);
+void _subaddietaxi_entrypoint_7(s32);
 void func_800CB598(s32 arg0, f32* arg1, f32 arg2);
 void func_800909CC(PlayerState* self);
 
@@ -676,7 +678,49 @@ s32 bstaxi_entrypoint_26(s32 arg0)
     return D_808021D8_bstaxi[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_80801600_bstaxi.s")
+void func_80801600_bstaxi(PlayerState* self, s32 arg1)
+{
+    f32 sp2C[3];
+
+    switch (arg1) {
+    case 0:
+        if (func_8008E0C8(self)) {
+            _bapackctrl_entrypoint_5(self, 1);
+        }
+        baflag_clear(self, 0x33);
+        func_8009E55C(self, 2, 0.0f);
+        if (self->unk160.object != NULL) {
+            func_800FFA88(self->unk160.object);
+            self->unk160.word = 0;
+        }
+        break;
+    case 1:
+        self->unk160.word = 0;
+        self->unk16C = 0.0f;
+        func_8009E55C(self, 2, 50.0f);
+        func_8009E4E0(self, 2, (void (*)(PlayerState*, s32, s32))_babackpack_entrypoint_6);
+        break;
+    case 2:
+        _bapackctrl_entrypoint_4(self, self->unk164.bytes[0]);
+        baflag_clear(self, 0x33);
+        _batimer_set(self, 0, 0.5f);
+        player_getCoords(self, sp2C);
+        _subaddietaxi_entrypoint_7(self->unk160.word);
+        break;
+    case 3:
+        func_8009DBB0(self, 0x5AD, 0.9f, 1.1f, 0x3E80);
+        break;
+    case 4:
+        func_800CB698(self->unk164.bytes[0], 2);
+        func_800FFA88(self->unk160.object);
+        self->unk160.word = 0;
+        break;
+    case 5:
+        baanim_playForDuration_onceSmooth(self, 0x126, 2.5f);
+        break;
+    }
+    self->unk15C.bytes[0] = arg1;
+}
 
 void bstaxi_entrypoint_27(PlayerState* self)
 {
