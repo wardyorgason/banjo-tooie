@@ -37,6 +37,8 @@ s32 func_800CC4D4(s32, s32);
 void func_800CD08C(s32, f32 *);
 void *func_800CB910(void *);
 void *func_800CB8F0(void *);
+s32 func_800CBDD4(f32 *, s32, s32);
+s32 func_800CCAB0(s32, s32, s32, s32, s32);
 f32 func_800EFC7C(f32 *, f32 *);
 
 typedef struct {
@@ -375,7 +377,37 @@ s32 func_800CC6CC(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCAB0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCDF4.s")
+s32 func_800CCDF4(s32 arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4)
+{
+    s32 v;
+
+    if (*arg1 == -1) {
+        v = func_800CBDD4((f32 *)arg0, arg3, arg4);
+        *arg1 = v;
+        if (v == -1) {
+            *arg2 = -1;
+            return 0;
+        }
+    }
+    v = func_800CCAB0(arg0, *arg1, (*arg2 == -1) ? 0 : *arg2, arg3, arg4);
+    *arg2 = v;
+    if (v >= 0) {
+        return 1;
+    }
+    v = func_800CBDD4((f32 *)arg0, arg3, arg4);
+    *arg1 = v;
+    if (v == -1) {
+        *arg2 = -1;
+        return 0;
+    }
+    v = func_800CCAB0(arg0, *arg1, 0, arg3, arg4);
+    *arg2 = v;
+    if (v >= 0) {
+        return 1;
+    }
+    *arg1 = -1;
+    return 0;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCEF4.s")
 
