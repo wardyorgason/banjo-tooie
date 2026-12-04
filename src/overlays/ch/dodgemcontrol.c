@@ -1809,7 +1809,154 @@ void func_808037C8_chdodgemcontrol(Actor *arg0)
 }
 #endif
 
+extern s32 position_isWithinRangeOf(f32 *, f32, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808039B8_chdodgemcontrol.s")
+#else
+// NONMATCHING: the original keeps two identity multiplies by 1.0f (folded here), frame 0x108 vs 0x100, constant register scheduling, .rodata vs R_ labels
+void func_808039B8_chdodgemcontrol(Actor *arg0)
+{
+    f32 *mem;
+    f32 *omem2;
+    u8 *omem;
+    Actor *other;
+    Actor *o;
+    f32 *pos;
+    f32 *opos;
+    s32 i;
+    s32 yawInt;
+    f32 yaw;
+    f32 ang;
+    f32 magSelf;
+    f32 spDC[3];
+    f32 spD0[3];
+    f32 spC4[3];
+    f32 spA8[3];
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+
+    mem = (f32 *)actor_getAdditionalMem(arg0, 0);
+    other = func_80106790(arg0->unk3C);
+    omem = (u8 *)actor_getAdditionalMem(other, 0);
+    for (i = 0; i < omem[0xC2]; i++) {
+        if (i != arg0->unk6C_0) {
+            pos = arg0->position;
+            o = func_8080000C_chdodgemcontrol(other, i);
+            omem2 = (f32 *)actor_getAdditionalMem(o, 0);
+            spDC[0] = o->position[0];
+            spDC[1] = o->position[1];
+            spDC[2] = o->position[2];
+            ml_vec3f_getVecFromYaw(spD0, arg0->rotation[1], 75.0f);
+            ml_vec3f_add(spD0, pos);
+            ml_vec3f_getVecFromYaw(spC4, o->rotation[1], 48.75f);
+            opos = o->position;
+            ml_vec3f_add(spC4, opos);
+            if (position_isWithinRangeOf(pos, 182.0f, spDC) != 0
+                || position_isWithinRangeOf(spD0, 156.0f, spDC) != 0
+                || position_isWithinRangeOf(pos, 156.0f, spC4) != 0
+                || position_isWithinRangeOf(spD0, 130.0f, spC4) != 0) {
+                magSelf = ml_vec3f_magnitude((f32 *)((u8 *)arg0 + 0x28));
+                if (i == (s32)((DodgemActor34 *)arg0)->unk34) {
+                    arg0->unk50 = 0.0f;
+                }
+                if (ml_vec3f_magnitude((f32 *)((u8 *)o + 0x28)) <= magSelf) {
+                    yawInt = (s32)func_800F1DF4(opos, pos);
+                    ang = func_800F1DCC(o->rotation[1], (f32)yawInt);
+                    if (mem[6] <= 0.0f) {
+                        func_8010D930(1, 0, pos, D_80804D5C_chdodgemcontrol);
+                        mem[6] = 1.0f;
+                    }
+                    if (-45.0f < ang && ang < 45.0f) {
+                        func_80802764_chdodgemcontrol(o);
+                    }
+                    if (ang < -45.0f && -135.0f < ang) {
+                        func_80802824_chdodgemcontrol(o);
+                    }
+                    if (45.0f < ang && ang < 135.0f) {
+                        func_80802884_chdodgemcontrol(o);
+                    }
+                    if (ang < -135.0f || 135.0f < ang) {
+                        func_808027C4_chdodgemcontrol(o);
+                    }
+                    if (((DodgemActor34 *)arg0)->unk24 < 150.0f) {
+                        ((DodgemActor34 *)arg0)->unk24 = 150.0f;
+                    }
+                    yaw = (f32)yawInt;
+                    if (arg0->unk6C_0 == 0 && other->unk79_4 != 3) {
+                        ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.8999939f;
+                        ml_vec3f_getVecFromYaw(mem, yaw, ((DodgemActor34 *)arg0)->unk24 * 0.5f);
+                    } else {
+                        ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.6999969f;
+                        ml_vec3f_getVecFromYaw(mem, yaw, ((DodgemActor34 *)arg0)->unk24 * 1.0f);
+                    }
+                    if (i == 0 && other->unk79_4 != 3) {
+                        ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.5f;
+                        ml_vec3f_getVecFromYaw(omem2, yaw, -((DodgemActor34 *)arg0)->unk24 * 3.0f);
+                    } else {
+                        ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.6999969f;
+                        ml_vec3f_getVecFromYaw(omem2, yaw, -((DodgemActor34 *)arg0)->unk24 * 1.0f);
+                    }
+                    ml_vec3f_getVecFromYaw(sp90, arg0->rotation[1], 48.75f);
+                    ml_vec3f_getVecFromYaw(sp84, o->rotation[1], 48.75f);
+                    func_80801084_chdodgemcontrol(pos, opos, 170.625f);
+                    ml_vec3f_sum(spA8, sp90, pos);
+                    func_80801084_chdodgemcontrol(spA8, opos, 170.625f);
+                    ml_getdiff_vec3f(pos, spA8, sp90);
+                    ml_vec3f_sum(sp9C, sp84, opos);
+                    func_80801084_chdodgemcontrol(pos, sp9C, 136.5f);
+                    ml_getdiff_vec3f(opos, sp9C, sp84);
+                    ml_vec3f_sum(spA8, sp90, pos);
+                    ml_vec3f_sum(sp9C, sp84, opos);
+                    func_80801084_chdodgemcontrol(spA8, sp9C, 136.5f);
+                    ml_getdiff_vec3f(opos, sp9C, sp84);
+                    ml_getdiff_vec3f(pos, spA8, sp90);
+                    ang = func_800F1DCC(arg0->rotation[1], (f32)(yawInt + 0xB4));
+                    if (-45.0f < ang && ang < 45.0f) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    if (ang < -45.0f && -135.0f < ang) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    if (45.0f < ang && ang < 135.0f) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    if (ang < -135.0f || 135.0f < ang) {
+                        func_80802104_chdodgemcontrol(arg0);
+                    }
+                    ang = func_800F1DCC(arg0->rotation[1], yaw);
+                    if (-80.0f < ang && ang < 10.0f) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    if (ang < 80.0f && 10.0f < ang) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                    if (-170.0f < ang && ang < -100.0f) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                    if (ang < 170.0f && 80.0f < ang) {
+                        mem[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    ang = func_800F1DCC(o->rotation[1], yaw);
+                    if (-80.0f < ang && ang < 10.0f) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                    if (ang < 80.0f && 10.0f < ang) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    if (-170.0f < ang && ang < -100.0f) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * 0.01f;
+                    }
+                    if (ang < 170.0f && 80.0f < ang) {
+                        omem2[3] = ((DodgemActor34 *)arg0)->unk24 * -0.01f;
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_8080422C_chdodgemcontrol(Actor *arg0, s32 arg1)
 {
