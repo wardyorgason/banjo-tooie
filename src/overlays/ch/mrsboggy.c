@@ -207,7 +207,20 @@ void func_80800548_chmrsboggy(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mrsboggy/func_80800568_chmrsboggy.s")
+#else
+// NONMATCHING: frame 40 vs 32; D_80800A20 spilled to sp+32 vs re-materialised (lui/addiu); a2/a3 setup order
+void func_80800568_chmrsboggy(Actor* arg0)
+{
+    s32 v;
+
+    v = _subaddiedialog_entrypoint_8(arg0, arg0->position, &D_80800B30_chmrsboggy, &D_80800A20_chmrsboggy, 7);
+    if (v && _subaddiedialog_entrypoint_9(arg0, v, &D_80800A20_chmrsboggy, 7) != 3) {
+        func_808007CC_chmrsboggy(arg0, 3, 0);
+    }
+}
+#endif
 
 void func_808005D8_chmrsboggy(Actor* arg0, s32 arg1, s32 arg2)
 {
