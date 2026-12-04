@@ -175,7 +175,35 @@ void func_80800F28_chaliendad(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801110_chaliendad.s")
+void func_80801110_chaliendad(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32* mem;
+    f32* src;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x1287:
+        func_80102424(arg0, 0xB);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B4, 0x144, arg0->position, 0x62);
+        func_80801D40_chaliendad(arg0, 0x37, 0x30, 0);
+        arg0->unk58 = 1.5f;
+        break;
+    case 0x12AA:
+        func_80801D40_chaliendad(arg0, 0x49, 0x30, 0);
+        func_80102424(arg0, 0xC);
+        src = (f32*)&D_808025D8_chaliendad;
+        for (i = 0; i < 3; i++) {
+            mem[i + 3] = src[i];
+        }
+        break;
+    default:
+        if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_808025C0_chaliendad, 3)) {
+            func_80102424(arg0, 9);
+        }
+        break;
+    }
+}
 
 void func_80801220_chaliendad(Actor* arg0, s32 arg1, s32* arg2)
 {
