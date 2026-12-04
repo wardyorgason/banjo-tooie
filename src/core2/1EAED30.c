@@ -250,7 +250,19 @@ void func_800D5D70(void)
     func_800E4CE8();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAED30/func_800D5DB8.s")
+#else
+// NONMATCHING: only the stack slot of the spilled arg0*4 temp differs (original 0x1C(sp), mine 0x18(sp))
+s32 func_800D5DB8(s32 arg0)
+{
+    u32 offset = arg0 * 4;
+
+    rom_read_word(D_8011B900 + offset, &D_8012B440);
+    rom_read_word(D_8011B900 + offset + 4, &D_8012B444);
+    return (*(u32 *)&D_8012B444 >> 6) - (*(u32 *)&D_8012B440 >> 6);
+}
+#endif
 
 void func_800D5E28(s32 *arg0)
 {
