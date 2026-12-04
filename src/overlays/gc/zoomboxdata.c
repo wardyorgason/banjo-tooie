@@ -55,7 +55,32 @@ void gczoomboxdata_entrypoint_4(s32 arg0, s32 arg1, s16 *arg2, s16 *arg3, f32 *a
     *arg4 = p->unk4[arg1].unk4;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoomboxdata/gczoomboxdata_entrypoint_5.s")
+#else
+// NONMATCHING: local spill slot 26(sp) vs 30(sp), branches tested the other way round (bnez/beq vs beqz/bne), arg0 copied to a1
+u16 gczoomboxdata_entrypoint_5(s32 arg0)
+{
+    GcZoomBoxData *p;
+    u16 v;
+
+    if (arg0 == 0x44)
+    {
+        return 0;
+    }
+    p = &D_80800AA8_gczoomboxdata[arg0];
+    v = p->unk0;
+    if (v == 0)
+    {
+        return 0;
+    }
+    if (func_800D58FC(v) != 4)
+    {
+        return v;
+    }
+    return 0;
+}
+#endif
 
 s32 gczoomboxdata_entrypoint_6(s32 arg0)
 {
