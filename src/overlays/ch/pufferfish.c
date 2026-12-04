@@ -14,6 +14,8 @@ void func_80800274_chpufferfish(Actor*, s32);
 void func_8080086C_chpufferfish(Actor*, s32);
 void func_8080093C_chpufferfish(Actor*, s32);
 f32 func_80101F24(Actor*);
+void func_80102424(Actor*, s32);
+void func_80101EE4(Actor*, f32);
 s32 func_80101DDC(Actor*);
 s32 func_80101E14(Actor*, f32);
 s32 func_8010C9B0(f32[3], u32);
