@@ -270,7 +270,52 @@ s32 func_80801320_chstoneballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080145C_chstoneballcontrol.s")
 
+typedef struct {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ u32 unk4;
+} ChStoneBallControlFind;
+
+extern ChStoneBallControlFind D_808050CC_chstoneballcontrol;
+s32 _subaddiefind_entrypoint_6(void *, Actor **, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801638_chstoneballcontrol.s")
+#else
+// NONMATCHING: stack frame 8 bytes smaller, registers and loop setup scheduling
+void func_80801638_chstoneballcontrol(Actor *arg0, s32 *arg1)
+{
+    Actor *sp38[0x14];
+    ChStoneBallControlFind find;
+    Actor **p;
+    Actor **end;
+    s32 n;
+
+    find = D_808050CC_chstoneballcontrol;
+    n = _subaddiefind_entrypoint_6(&find, sp38, 0x14);
+    arg1[2] = 0;
+    arg1[1] = 0;
+    arg1[0] = 0;
+    if (n > 0) {
+        p = sp38;
+        end = &sp38[n];
+        do {
+            switch ((*p)->unk6C_9) {
+            case 0x155:
+                arg1[1]++;
+                break;
+            case 0x29E:
+                arg1[2]++;
+                break;
+            case 0x1B8:
+                arg1[3]++;
+                break;
+            }
+            p++;
+        } while (p < end);
+    }
+    arg1[0] = arg1[3] + arg1[1] + arg1[2];
+}
+#endif
 
 void func_80801734_chstoneballcontrol(Actor *arg0, s32 arg1)
 {
