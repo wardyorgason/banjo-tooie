@@ -55,7 +55,8 @@ typedef struct {
     u8 unkB;
     u8 unkC;
     u8 unkD;
-    u8 padE[2];
+    s8 unkE;
+    u8 padF;
 } Ds2Cyl;
 typedef struct {
     s16 vec0[3];
@@ -84,6 +85,8 @@ extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
 extern void func_80019A10(f32 *, f32 *);
 extern void func_80019994(f32 *, f32 *);
+extern void func_800198D4(f32 *, f32 *);
+extern void ml_vec3f_subtract(f32 *, f32 *);
 extern void func_80019480(f32 *, f32, f32, f32);
 extern void ml_vec3f_normalizeMagnitude(f32 *);
 extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
@@ -372,7 +375,69 @@ fail:
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B196C.s")
+#else
+// NONMATCHING: stack slot offsets, operand order of commutative fadd
+s32 func_800B196C(s32 arg0, f32 *arg1, s32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 *arg6, f32 arg7, s32 arg8) {
+    f32 spC0[3];
+    f32 spB4[3];
+    f32 spA0[3];
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 sp7C[3];
+    f32 sp70[3];
+    f32 proj;
+    f32 len;
+    s32 bit;
+    Ds2Cyl *p;
+    Ds2Cyl *end;
+
+    p = (Ds2Cyl *)((u8 *)arg0 + ((s16 *)arg0)[0] * 0x18 + 8);
+    end = p + ((s16 *)arg0)[1];
+    for (; p < end; p++) {
+        bit = p->unkD;
+        bit--;
+        if ((1 << bit) & arg8) {
+            continue;
+        }
+        spC0[0] = p->vec[0];
+        spC0[1] = p->vec[1];
+        spC0[2] = p->vec[2];
+        spB4[0] = p->unkA * 2;
+        spB4[1] = p->unkB * 2;
+        spB4[2] = p->unkC * 2;
+        func_80019AA0(D_80127EA0, func_800ADE2C((void *)arg5, p->unkE));
+        func_800198D4(spC0, spB4);
+        func_80019480(spA0, 0.0f, 0.0f, (f32)(-p->unk2) * 0.5f);
+        func_80019480(sp94, 0.0f, 0.0f, (f32)p->unk2 * 0.5f);
+        func_80019480(sp70, (f32)p->unk0, 0.0f, (f32)(-p->unk2) * 0.5f);
+        ml_vec3f_subtract(sp70, spA0);
+        ml_getdiff_vec3f(sp88, spA0, sp94);
+        ml_vec3f_normalizeMagnitude(sp88);
+        ml_getdiff_vec3f(sp7C, arg6, spA0);
+        proj = sp88[2] * sp7C[2] + (sp88[0] * sp7C[0] + sp88[1] * sp7C[1]);
+        if (arg7 < proj) {
+            goto fail;
+        }
+        ml_getdiff_vec3f(sp7C, arg6, sp94);
+        if (arg7 < -(sp88[2] * sp7C[2] + (sp88[0] * sp7C[0] + sp88[1] * sp7C[1]))) {
+            goto fail;
+        }
+        sp7C[0] = arg6[0] - (sp88[0] * proj + spA0[0]);
+        sp7C[1] = arg6[1] - (sp88[1] * proj + spA0[1]);
+        sp7C[2] = arg6[2] - (sp88[2] * proj + spA0[2]);
+        len = sqrtf(sp7C[2] * sp7C[2] + (sp7C[0] * sp7C[0] + sp7C[1] * sp7C[1]));
+        if (sqrtf(sp70[2] * sp70[2] + (sp70[0] * sp70[0] + sp70[1] * sp70[1])) < len - arg7) {
+            goto fail;
+        }
+        return p->unkD;
+fail:
+        mlMtxPop();
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1D3C.s")
