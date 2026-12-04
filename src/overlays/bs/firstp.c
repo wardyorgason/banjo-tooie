@@ -1946,7 +1946,33 @@ s32 func_80803CD4_bsfirstp(PlayerState* self, s32 arg1, s32 arg2, s32 arg3, f32*
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803E84_bsfirstp.s")
+#else
+// NONMATCHING: 1.0f args loaded via lui a2/a3 instead of mtc1/mfc1; frame 0x40 vs 0x38
+void func_80803E84_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    AnimCtrl* anim;
+    s32 sp2C;
+    s32 sp28;
+
+    temp = self->firstp;
+    anim = baanim_getAnimCtrlPtr(self);
+    func_80807BB8_bsfirstp(self);
+    func_808026AC_bsfirstp(self, &sp2C, &sp28);
+    func_80800424_bsfirstp(self, ((FpAnimEntry*)sp2C)->asset, ((FpAnimEntry*)sp2C)->speed);
+    baanim_playForDuration_onceSmooth(self, ((FpAnimEntry*)sp28)->asset, ((FpAnimEntry*)sp28)->speed);
+    anctrl_setSubrange(anim, 0.0f, 0.43f);
+    if (func_80802A40_bsfirstp(self, 0xA) == 0) {
+        func_8009D89C(self, 1.0f);
+    }
+    _bainvisible_entrypoint_7(self, 3, 1.0f, 1.0f, 0.5f);
+    func_80808F38_bsfirstp(self);
+    *(s32*)((u8*)temp + 0x4) = 0;
+    func_8009BDAC(self, 1.25f);
+}
+#endif
 
 void func_80803F6C_bsfirstp(PlayerState* self)
 {
@@ -2516,7 +2542,41 @@ void func_808052A4_bsfirstp(f32* arg0, f32* arg1)
     *arg1 = tmp;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808052C8_bsfirstp.s")
+#else
+// NONMATCHING: arg1 spilled to stack instead of kept in f14; scheduling/reg numbers
+f32 func_808052C8_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
+{
+    f32 result = 0.0f;
+    f32 val;
+    f32 num;
+    f32 ratio;
+    f32 r;
+
+    if (arg3 != 0.0f) {
+        val = *arg0;
+        if (arg1 != val) {
+            num = arg1 - val;
+            if (arg1 < val) {
+                arg2 = -arg2;
+            }
+            ratio = num / arg2;
+            if (ratio <= arg3) {
+                r = arg1;
+            } else {
+                r = val + arg2 * arg3;
+                ratio = arg3;
+            }
+            *arg0 = r;
+            result += (val + r) * 0.5f * ratio;
+            arg3 -= ratio;
+        }
+        result += *arg0 * arg3;
+    }
+    return result;
+}
+#endif
 
 void func_80805380_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32 arg3)
 {
