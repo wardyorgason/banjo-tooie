@@ -353,7 +353,43 @@ s32 func_800B53A4(s32 arg0) {
     return D_80127F10[D_80127F18 - 1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8DFA0/func_800B5450.s")
+#else
+// NONMATCHING: frame 40 vs 32, loop guard written as bnel vs slt/bnezl, base register re-materialised vs kept in $v1, sp+28 vs sp+24
+void func_800B5450(s32 arg0)
+{
+    s32 *list;
+    s32 i;
+    s32 count;
+
+    list = D_80127F10;
+    i = 0;
+    if (arg0 != list[0])
+    {
+        count = D_80127F18;
+        if (count > 0)
+        {
+            do
+            {
+                i++;
+                if (arg0 == list[i])
+                {
+                    break;
+                }
+            } while (i < count);
+        }
+    }
+    if (i != D_80127F18)
+    {
+        func_800BA2C4(arg0);
+        list = D_80127F10;
+        list[i] = list[D_80127F18 - 1];
+        D_80127F18--;
+        D_80127F10 = heap_realloc(list, D_80127F18 * 4);
+    }
+}
+#endif
 
 void func_800B5534(s32 arg0) {
     ((u8 *)arg0)[9] = 0;
