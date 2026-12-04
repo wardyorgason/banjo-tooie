@@ -57,6 +57,10 @@ extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern f32 ml_vec3f_distance(f32 *, f32 *);
 extern void mlMtxGet(void *);
 extern f32 D_80127EA0[16];
+extern s16 D_80127EE0;
+extern void func_8001980C(f32 *, f32 *, f32, f32 *);
+extern void func_800193C4(f32 *, f32 *);
+extern f32 sqrtf(f32);
 void func_800B25D8(void *arg0, void *arg1, s32 arg2);
 extern void _dbpalette_entrypoint_0(s32, s32, s32 *);
 void func_800B2464(void *arg0, u32 *arg1, void *arg2);
@@ -100,7 +104,50 @@ s32 func_800B0D80(s16 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1110.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1328.s")
+#else
+// NONMATCHING: stack slot layout of locals only
+s32 func_800B1328(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg5, f32 arg6, s32 arg7) {
+    f32 sp7C[3];
+    f32 d[3];
+    f32 v[3];
+    s32 bit;
+    u8 *base;
+    Ds2Node *p;
+    Ds2Node *end;
+    f32 ratio;
+    f32 e;
+
+    func_80019CD4();
+    func_8001980C(arg1, arg2, arg3, arg4);
+    func_800193C4(sp7C, arg5);
+    base = (u8 *)arg0 + arg0[0] * 0x18 + 8;
+    p = (Ds2Node *)(base + arg0[1] * 0x10);
+    end = p + arg0[2];
+    for (; p < end; p++) {
+        bit = p->unk8;
+        bit--;
+        if ((1 << bit) & arg7) {
+            continue;
+        }
+        ratio = arg6 / arg3;
+        v[0] = p->unk2;
+        v[1] = p->unk4;
+        v[2] = p->unk6;
+        e = p->unk0;
+        d[0] = v[0] - sp7C[0];
+        d[1] = v[1] - sp7C[1];
+        d[2] = v[2] - sp7C[2];
+        if (ratio + e <= sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2])) {
+            continue;
+        }
+        D_80127EE0 = ((u8 *)p - arg0[1] * 0x10 - base) / 12;
+        return p->unk8;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1508.s")
 
