@@ -55,6 +55,18 @@ void _subaddiemulti_entrypoint_0(s32);
 void _subaddiemulti_entrypoint_4(s32);
 s32 func_808019EC_chtrashcangame(Actor *, s32);
 void func_80801EE8_chtrashcangame(Actor *, s32);
+void func_800CD08C(s32, f32 *);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+void func_800BAB80(s32, s32 *);
+void func_800BA22C(s32, s32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+s32 timer_reachedZero_dupe(f32 *);
+typedef struct {
+    s32 v[4];
+} FourWords;
+extern FourWords D_80803164_chtrashcangame;
+extern s32 D_80803174_chtrashcangame[];
 
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
@@ -228,7 +240,25 @@ void func_8080189C_chtrashcangame(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808018E4_chtrashcangame.s")
+void func_808018E4_chtrashcangame(Actor *arg0) {
+    f32 sp3C[3];
+    s32 handle;
+    FourWords sp28;
+
+    if (arg0->unk70_10 == 8) {
+        return;
+    }
+    if (!timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x24))) {
+        return;
+    }
+    sp28 = D_80803164_chtrashcangame;
+    func_800CD08C(arg0->unk70_25 - 1, sp3C);
+    sp3C[1] = func_800C6920(sp3C, 1000.0f, -1000.0f, 0);
+    handle = func_800BABB8(0, sp3C, sp3C, 1.0f, D_80803174_chtrashcangame);
+    func_800BAB80(handle, &sp28.v[rand_iBounded(0, 4)]);
+    func_800BA22C(handle, 1);
+    *(f32 *)((u8 *)arg0 + 0x24) = rand_fBounded(1.0f, 2.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808019EC_chtrashcangame.s")
 
