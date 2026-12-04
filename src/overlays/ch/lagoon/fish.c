@@ -15,6 +15,19 @@ extern s32 rand_iBounded(s32, s32);
 extern void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
 extern void* actor_getAdditionalMem(Actor*, u32);
 
+extern void func_800F18FC(f32*, f32*, f32*);
+extern f32 func_800F1DCC(f32, f32);
+extern f32 func_800F1DF4(f32*, f32*);
+extern f32 func_800F1828(f32*, f32*);
+extern f32 mlAbsF(f32);
+extern void activePlayer_getCoords(f32*);
+extern void func_8008FFBC(f32*);
+extern f32 time_getDelta(void);
+extern s32 func_8001210C(s32);
+extern void ml_vec3f_sum(f32*, f32*, f32*);
+extern s32 position_isWithinRangeOf(f32*, f32, f32*);
+extern f32 rand_f(void);
+
 typedef struct {
     /* 0x00 */ f32 pos[3];
     /* 0x0C */ f32 rot[3];
@@ -102,7 +115,110 @@ s32 func_808002F8_chlagoonfish(Actor* arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/fish/func_8080038C_chlagoonfish.s")
+#else
+// NONMATCHING: floats from .rodata not R_80800B54..B60 (earlier float fn still a pragma); stack slots off by 4-8; commutative add.s/mul.s order
+void func_8080038C_chlagoonfish(Actor* arg0)
+{
+    Fish_80800000* p;
+    f32 vec[3];
+    f32 sum;
+    f32 dt;
+    s32 q;
+    f32 ang[3];
+    f32 tmp[3];
+    f32 f;
+    s32 i;
+
+    if (actor_getAdditionalMem(arg0, 0) == NULL) {
+        func_80800000_chlagoonfish(arg0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80800284_chlagoonfish(arg0);
+        if (!func_808002F8_chlagoonfish(arg0)) {
+            func_80800A44_chlagoonfish(arg0, 2);
+        } else if (600.0f * arg0->scale < *(f32*)((u8*)arg0 + 0x24)) {
+            *(f32*)((u8*)arg0 + 0x24) = *(f32*)((u8*)arg0 + 0x24) - 5.0f * arg0->scale;
+        }
+        if (rand_f() < 0.2f) {
+            arg0->unk50 = arg0->unk50 + rand_fBounded(-15.0f, 15.0f);
+        }
+        if (rand_f() < 0.2f) {
+            arg0->unk54 = arg0->unk54 + rand_fBounded(-15.0f, 15.0f);
+        }
+        break;
+    case 2:
+        arg0->unk54 = func_800F1DF4(arg0->position, (f32*)arg0->actorData);
+        arg0->unk50 = func_800F1828(arg0->position, (f32*)arg0->actorData);
+        func_80800284_chlagoonfish(arg0);
+        if (position_isWithinRangeOf((f32*)arg0->actorData, 200.0f, arg0->position)) {
+            if (func_808002F8_chlagoonfish(arg0)) {
+                func_80800A44_chlagoonfish(arg0, 1);
+            }
+        } else if (600.0f * arg0->scale < *(f32*)((u8*)arg0 + 0x24)) {
+            *(f32*)((u8*)arg0 + 0x24) = *(f32*)((u8*)arg0 + 0x24) - 15.0f * arg0->scale;
+        }
+        break;
+    }
+
+    dt = time_getDelta();
+    q = func_8001210C(1);
+    p = actor_getAdditionalMem(arg0, 0);
+    func_8008FFBC(vec);
+    sum = mlAbsF(vec[1]) + mlAbsF(vec[0]) + mlAbsF(vec[2]);
+    activePlayer_getCoords(vec);
+
+    for (i = 0; i < arg0->unk6C_0; i++) {
+        ml_translateAngleDist_3D(p->pos, p->rot[0], p->rot[1], p->unk28 * dt);
+        if ((q != 0 && (i & 1) != 0) || (q == 0 && (i & 1) == 0)) {
+            if (position_isWithinRangeOf(p->pos, sum * 0.5f, vec)) {
+                func_800F18FC(vec, p->pos, ang);
+                if (p->unk28 < 400.0f * arg0->scale) {
+                    p->unk28 = p->unk28 + 50.0f * arg0->scale;
+                }
+            } else {
+                ml_vec3f_sum(tmp, arg0->position, &p->unk18);
+                func_800F18FC(p->pos, tmp, ang);
+                if (400.0f * arg0->scale < p->unk28) {
+                    p->unk28 = p->unk28 - 50.0f * arg0->scale;
+                }
+            }
+        }
+        if (rand_f() < 0.02f) {
+            p->unk18 = rand_fBounded(-400.0f, 400.0f);
+            p->unk1C = rand_fBounded(-400.0f, 400.0f);
+            p->unk20 = rand_fBounded(-400.0f, 400.0f);
+        }
+        f = func_800F1DCC(ang[1], p->rot[1]);
+        if (1.0f < f) {
+            if (p->rot[2] < 8.0f) {
+                p->rot[2] = p->rot[2] + 2.0f;
+            }
+            p->rot[1] = p->rot[1] + p->rot[2] * 0.5f;
+            p->rot[2] = p->rot[2] * 0.9f;
+        } else if (f < -1.0f) {
+            if (-8.0f < p->rot[2]) {
+                p->rot[2] = p->rot[2] - 2.0f;
+            }
+            p->rot[1] = p->rot[1] + p->rot[2] * 0.5f;
+            p->rot[2] = p->rot[2] * 0.9f;
+        }
+        f = func_800F1DCC(ang[0], p->rot[0]);
+        if (1.0f < f) {
+            if (p->rot[0] < 10.0f) {
+                p->rot[0] = p->rot[0] + 1.0f;
+            }
+        } else if (f < -1.0f) {
+            if (-10.0f < p->rot[0]) {
+                p->rot[0] = p->rot[0] - 1.0f;
+            }
+        }
+        p++;
+    }
+}
+#endif
 
 extern void* asset_load(s32);
 extern void func_800DF830(s32);
