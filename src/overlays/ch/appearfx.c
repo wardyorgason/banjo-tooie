@@ -8,8 +8,6 @@ ActorData* chappearfx_entrypoint_0()
 void func_8080000C_chappearfx(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/func_80800014_chappearfx.s")
-
 typedef struct {
     s16 unk0;
     s16 unk2;
@@ -44,6 +42,83 @@ void _subaddielink_entrypoint_3(void *);
 void chappearfx_entrypoint_3(Unk80132ED0 *, s32, s32, s32);
 void _chappearfx_entrypoint_3();
 void _chbaddiesetup_entrypoint_4(void *, s32, s32, s32, s32);
+s32 func_8001210C(s32);
+s32 timer_reachedZero(f32 *);
+f32 time_getDelta(void);
+void func_80101FDC(Actor *, u32);
+s32 _subaddielink_entrypoint_2(void *);
+s32 _subaddielink_entrypoint_4(void *);
+void actor_mark_delete(Actor *);
+void rare_memcpy(void *, void *, s32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void ml_vec3f_copy(f32 *, f32 *);
+void func_80800554_chappearfx(Actor *);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/appearfx/func_80800014_chappearfx.s")
+#else
+// NONMATCHING: register assignment (no s3 base), delay-slot scheduling, .rodata vs R_ label
+void func_80800014_chappearfx(Actor *arg0)
+{
+    AppearFxMem *mem;
+    AppearFxEntry *e;
+    s32 i;
+    s32 done;
+    f32 delta;
+    Actor *link;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_8001210C(1) == 0) {
+        func_80800554_chappearfx(arg0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        mem->unkD = 1;
+        func_800FCAE0(0x1C, -1, 0x1F4);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80101FDC(arg0, 2);
+            arg0->unk58 = 1.2f;
+        }
+        break;
+    case 2:
+        done = timer_reachedZero(&arg0->unk58);
+        mem->unkC = ml_map_f(arg0->unk58, 0.0f, 1.2f, 16.0f, 255.0f);
+        if (done) {
+            mem->unkD = 0;
+            func_800FCAE0(0x1C, 0, 0x1F4);
+            func_800FCA90(0x1C);
+            actor_mark_delete(arg0);
+        } else {
+            mem->unkD = 1;
+            func_800FCAE0(0x1C, -1, 0x1F4);
+        }
+        break;
+    }
+    if (mem->unk4 & 8) {
+        if (_subaddielink_entrypoint_2(mem->unk14)) {
+            link = (Actor *)_subaddielink_entrypoint_4(mem->unk14);
+            ml_vec3f_copy(arg0->position, link->position);
+        }
+    }
+    delta = time_getDelta();
+    e = mem->entries;
+    i = 0;
+    while (i < mem->unk0) {
+        e->unk8 = e->unk8 + delta * e->unk2;
+        e->unk6 = e->unk6 + delta * e->unk0;
+        e->unkC = e->unkC + delta * e->unkA;
+        if (e->unk8 >= mem->unk8) {
+            mem->unk0--;
+            if (mem->unk0 > 0) {
+                rare_memcpy(e, &mem->entries[mem->unk0], 0x14);
+            }
+        } else {
+            e++;
+            i++;
+        }
+    }
+}
+#endif
 
 void func_8080031C_chappearfx(Actor *arg0)
 {

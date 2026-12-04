@@ -315,7 +315,106 @@ void func_80800D28_chnewfreezy(Actor* arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    u8 padA[0xC];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u8 padB[0x30];
+    f32 unk48;
+    u8 padC[0xC];
+    f32 unk58;
+    s8 unk5C;
+    s8 unk5D;
+    s8 unk5E;
+    u8 padD;
+} NfEntryF;
+
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    s8 unk8;
+    s8 unk9;
+    u8 pad[2];
+} NfLink;
+
+extern void func_800F18FC(f32*, f32*, f32*);
+extern void ml_translateAngleDist_3D(f32*, f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800E74_chnewfreezy.s")
+#else
+// NONMATCHING: instruction scheduling only (s6 load hoisted, load order of the final multiply)
+void func_80800E74_chnewfreezy(Actor* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    NfEntryF* p;
+    NfLink* q;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 id;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk6C_0 != 0)
+    {
+        i = 0;
+        do
+        {
+            id = (s32)_dbskeleton_entrypoint_4(arg1, i);
+            q = (NfLink*)arg2;
+            p->unk5C = 3;
+            if (p->unk58 == -1.0f)
+            {
+                p->unk58 = 100.0f;
+            }
+            for (j = 0; j < arg3; j++, q++)
+            {
+                if (id == q->unk0)
+                {
+                    p->unk5C = 1;
+                    p->unk48 = p->unk48 * q->unk4;
+                    p->unk5D = q->unk8;
+                    p->unk5E = q->unk9;
+                    if (p->unk5E >= 0)
+                    {
+                        for (k = 0; k < arg0->unk6C_0; k++)
+                        {
+                            if ((s32)_dbskeleton_entrypoint_4(arg1, k) == p->unk5E)
+                            {
+                                func_800F18FC((f32*)p, (f32*)((u8*)actor_getAdditionalMem(arg0, 0) + k * 0x60), &p->unkC);
+                                p->unk14 = p->unkC;
+                                p->unkC = 0.0f;
+                                p->unk10 -= 90.0f;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        switch (p->unk5E)
+                        {
+                            case -4:
+                                ml_translateAngleDist_3D((f32*)p, p->unkC + 45.0f, arg0->rotation[1], p->unk48 * 25.0f);
+                                break;
+                            case -5:
+                                ml_translateAngleDist_3D((f32*)p, p->unkC + 45.0f, p->unk10 + 90.0f, p->unk48 * 25.0f);
+                                break;
+                            case -3:
+                                ml_translateAngleDist_3D((f32*)p, p->unkC + 90.0f, p->unk10 + 90.0f, p->unk48 * 25.0f);
+                                break;
+                            case -2:
+                                ml_translateAngleDist_3D((f32*)p, p->unkC - 90.0f, p->unk10 + 90.0f, p->unk48 * 25.0f);
+                                break;
+                        }
+                    }
+                }
+            }
+            p->unk48 = p->unk48 * *(f32*)&arg0->actorData[7];
+            i++;
+            p++;
+        } while (i < arg0->unk6C_0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808011A8_chnewfreezy.s")
@@ -399,7 +498,91 @@ f32 func_808012F8_chnewfreezy(Actor* arg0)
 }
 #endif
 
+extern Actor* func_80106790(Unk80132ED0*);
+extern s32 event_sendToActor(Actor*, s32, s32);
+extern void* func_80101080(void);
+extern Actor* func_801084B0(s32, Actor**);
+extern void func_80103DFC(Actor*, f32*);
+extern s32 func_801039E4(Unk80132ED0*);
+extern void* func_800B27E0(s32);
+extern s32 _dbskeleton_entrypoint_0(void*);
+extern void* func_80100074(Actor*, u32, u32);
+extern s32 func_800AE020(void);
+extern void* func_80104248(Actor*);
+extern void* func_8008B4D4(void*);
+extern void func_800DF41C(void*);
+extern void func_80101038(f32*);
+extern f32 func_800EC708(Unk80132ED0*);
+extern void _sufreezy_entrypoint_3(Actor*);
+extern void func_808011A8_chnewfreezy(f32, f32);
+extern f32 func_808012F8_chnewfreezy(Actor*);
+extern void func_80800E74_chnewfreezy(Actor*, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/chnewfreezy_entrypoint_0.s")
+#else
+// NONMATCHING: scheduling of the 0.0f store and temp register numbers only
+Actor* chnewfreezy_entrypoint_0(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    Actor* sp54;
+    s32 pad50;
+    void* sp4C;
+    s32 sp48;
+    s32 sp44;
+    s32 sp40;
+    f32 sp3C;
+    f32 sp38;
+    f32 sp2C[3];
+    Actor* s0;
+
+    sp40 = 0;
+    sp54 = func_80106790(arg0);
+    sp44 = event_sendToActor(sp54, 0x38, 0);
+    if (sp44 <= 0)
+    {
+        return 0;
+    }
+    sp48 = (s32)func_80101080();
+    s0 = func_801084B0(0x2FF, &sp54);
+    *(f32*)&s0->actorData[0] = (f32)arg1;
+    *(f32*)&s0->actorData[1] = (f32)arg2;
+    *(f32*)&s0->actorData[2] = (f32)arg3;
+    s0->rotation[0] = sp54->rotation[0];
+    s0->rotation[1] = sp54->rotation[1];
+    s0->rotation[2] = sp54->rotation[2];
+    s0->unk50 = 0.0f;
+    *(f32*)&s0->actorData[7] = sp54->scale;
+    func_80103DFC(sp54, (f32*)((u8*)s0 + 0x28));
+    sp4C = func_800B27E0(func_801039E4(sp54->unk0));
+    s0->unk6C_0 = _dbskeleton_entrypoint_0(sp4C);
+    func_80100074(s0, 0, (s0->unk6C_0 * 3) << 5);
+    if (s0->unk0->unk10 == 0)
+    {
+        s0->unk0->unk10 = func_800AE020();
+    }
+    func_800DF41C(func_8008B4D4(func_80104248(sp54)));
+    if (event_sendToActor(sp54, 0x94, 0) > 0)
+    {
+        func_80101038(sp2C);
+        sp40 = 1;
+        sp3C = sp2C[0];
+        sp38 = sp2C[1];
+    }
+    if (sp40 != 0)
+    {
+        func_808011A8_chnewfreezy(sp38, sp3C);
+    }
+    func_80800974_chnewfreezy(s0, (s32)sp4C);
+    func_80800AA4_chnewfreezy(s0, (s32)sp4C);
+    func_80800BFC_chnewfreezy(s0, (s32)sp4C);
+    func_80800D28_chnewfreezy(s0, (s32)sp4C);
+    func_80800E74_chnewfreezy(s0, (s32)sp4C, sp48, sp44);
+    s0->unk74_7 = (u32)func_808012F8_chnewfreezy(s0);
+    s0->scale = (f32)s0->unk74_7 / func_800EC708(s0->unk0);
+    _sufreezy_entrypoint_3(s0);
+    return s0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808016B4_chnewfreezy.s")
