@@ -151,7 +151,63 @@ void func_80800228_chtntmineshoot(Actor *arg0)
     _subaddierouteDll_entrypoint_3(arg0, p + 0x18, arg0->position);
 }
 
+s32 func_80800AD0_chtntmineshoot(Actor *);
+s32 func_808004BC_chtntmineshoot(Actor *, s32);
+s32 func_8010D248(void);
+void func_80108B04(Actor *, u32);
+f32 func_80103EAC(Actor *);
+f32 func_80103EF4(Actor *);
+void func_8008FB10(f32 *, f32, s32, f32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800280_chtntmineshoot.s")
+#else
+// NONMATCHING: jtbl label, move a2,zero vs li a2,0
+void func_80800280_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+    s32 flags;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    flags = func_80800AD0_chtntmineshoot(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_8010D248()) {
+            func_808004BC_chtntmineshoot(arg0, 2);
+        }
+        arg0->unk54 = func_8010CD28(arg0);
+        func_80102BF8(arg0, 0.1f, 4.0f, 360.0f);
+        break;
+    case 2:
+        if (flags & 4) {
+            ((f32 *)arg0->actorData)[3] = 0.0f;
+        }
+        if (p[0x14] == 4) {
+            if (flags & 4) {
+                arg0->unk54 = ml_normalizeAngle_f(arg0->rotation[1] + rand_fBounded(140.0f, 220.0f));
+                func_808004BC_chtntmineshoot(arg0, 3);
+            } else {
+                func_808004BC_chtntmineshoot(arg0, 1);
+            }
+        }
+        break;
+    case 3:
+        func_80102BF8(arg0, 0.75f, 4.0f, 360.0f);
+        if (arg0->unk54 == arg0->rotation[1]) {
+            func_808004BC_chtntmineshoot(arg0, 1);
+        }
+        break;
+    case 4:
+        func_80800000_chtntmineshoot(arg0);
+        func_80108B04(arg0, 4);
+        break;
+    case 5:
+        func_8080003C_chtntmineshoot(arg0);
+        func_80108B04(arg0, 5);
+        break;
+    }
+    func_8008FB10(arg0->position, func_80103EF4(arg0), 0, func_80103EAC(arg0));
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800440_chtntmineshoot.s")
