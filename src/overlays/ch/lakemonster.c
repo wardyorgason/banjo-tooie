@@ -353,7 +353,277 @@ void func_80800A14_chlakemonster(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+typedef struct {
+    f32 v[3];
+} LakeArr3;
+extern LakeArr3 D_808021EC_chlakemonster;
+extern f32 D_808021F8_chlakemonster[];
+extern s32 D_8080208C_chlakemonster;
+extern s32 D_808020A4_chlakemonster;
+extern f32 D_808020D4_chlakemonster[];
+s32 func_80090298(void);
+void func_80800404_chlakemonster(Actor*);
+void func_80090840(f32*);
+void func_800906B0(f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800C88_chlakemonster.s")
+#else
+// NONMATCHING: register allocation / frame 0x98 vs 0xA0, branch sense of some tests, rodata labels
+void func_80800C88_chlakemonster(Actor* arg0)
+{
+    u8* mem;
+    s32 flag;
+    s32 st;
+    s32 tf;
+    s32 ab;
+    s32 v3;
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    LakeArr3 sp48;
+    f32 sp3C[3];
+    f32 dt;
+    f32 t;
+    f32* p28;
+    f32* p0C;
+
+    mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    flag = 0;
+    if (mem != NULL)
+    {
+        if (arg0->unk7C_12)
+        {
+            func_800DBEFC(arg0->unk0->unk4, 8, sp84);
+            func_800DBEFC(arg0->unk0->unk4, 0xB, sp78);
+            if (12000.0f < ml_vec3f_distance_sq(sp84, sp78))
+            {
+                if (mem[0x3E] == 0)
+                {
+                    mem[0x3E] = 10;
+                }
+                flag = 1;
+            }
+            p28 = (f32*)((u8*)arg0 + 0x28);
+            func_800DBEFC(arg0->unk0->unk4, 5, p28);
+            func_800DBEFC(arg0->unk0->unk4, 4, sp6C);
+            ml_vec3f_add(p28, sp6C);
+            ml_vec3f_apply_scale(p28, 0.5f);
+            if (mem[0x3F] != 0)
+            {
+                p0C = (f32*)(mem + 0xC);
+                ml_getdiff_vec3f(p0C, p28, (f32*)mem);
+                ml_vec3f_copy((f32*)mem, p28);
+                ml_vec3f_apply_scale(p0C, 2.0f);
+                ml_vec3f_add(p28, p0C);
+            }
+            else
+            {
+                ml_vec3f_copy((f32*)mem, p28);
+                mem[0x3F] = 1;
+            }
+            func_800DBEFC(arg0->unk0->unk4, 0xB, sp6C);
+            func_800DBEFC(arg0->unk0->unk4, 8, sp60);
+            ml_vec3f_add(sp6C, sp60);
+            ml_vec3f_apply_scale(sp6C, 0.5f);
+            *(f32*)(mem + 0x1C) = func_800F1DF4(p28, sp6C);
+            *(f32*)(mem + 0x20) = -func_800F1828(p28, sp6C);
+        }
+        if (mem[0x3E] > 0)
+        {
+            mem[0x3E]--;
+        }
+    }
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        if (func_8010CAC0(D_808020D4_chlakemonster, 0xBE))
+        {
+            if (func_80090248())
+            {
+                st = 6;
+                tf = (activePlayer_getTransformationBit() == 1);
+                ab = ability_getValue(0x15);
+                if (tf && ab)
+                {
+                    st = 4;
+                    if (flag_getValue(0x1B9) == 0)
+                    {
+                        _chintrotext_entrypoint_1(0x18B9, 2, 1, 0);
+                        flag_setValueTrue(0x1B9);
+                        st = 2;
+                    }
+                }
+                func_80801494_chlakemonster(arg0, st);
+            }
+        }
+        break;
+    case 2:
+        if (func_80090298())
+        {
+            func_80090840((f32*)((u8*)arg0 + 0x28));
+        }
+        func_80800A14_chlakemonster(arg0, 0, flag);
+        if (arg0->unk7C_12)
+        {
+            if (mem[0x3D] != 0)
+            {
+                func_800907C0((f32*)((u8*)arg0 + 0x28));
+            }
+        }
+        break;
+    case 3:
+        sp48 = D_808021EC_chlakemonster;
+        if (flag != 0)
+        {
+            func_8080064C_chlakemonster(arg0);
+        }
+        if (func_80101E14(arg0, 0.4f))
+        {
+            func_808008E8_chlakemonster(arg0);
+            func_808001C0_chlakemonster(arg0);
+        }
+        else if (func_80101E4C(arg0, sp48.v))
+        {
+            func_80800968_chlakemonster(arg0);
+            func_808001C0_chlakemonster(arg0);
+        }
+        if (func_80101DDC(arg0))
+        {
+            func_80801494_chlakemonster(arg0, 5);
+        }
+        if (arg0->unk7C_12)
+        {
+            if (mem[0x3D] != 0)
+            {
+                ml_vec3f_copy(sp3C, (f32*)((u8*)arg0 + 0x28));
+                sp3C[1] -= 275.0f;
+                func_800906B0(sp3C);
+                if (func_80101E14(arg0, 0.4f))
+                {
+                    func_80090708(0);
+                    func_80090590(0x2F, D_808021F8_chlakemonster);
+                    func_8009086C(1);
+                    mem[0x3D] = 0;
+                }
+            }
+        }
+        break;
+    case 4:
+        if (func_80090298())
+        {
+            func_80090840((f32*)((u8*)arg0 + 0x28));
+        }
+        if (flag != 0)
+        {
+            func_8080064C_chlakemonster(arg0);
+        }
+        if (func_80101E14(arg0, 0.07f))
+        {
+            func_80800968_chlakemonster(arg0);
+        }
+        else if (func_80101E14(arg0, 0.8f))
+        {
+            _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_8080207C_chlakemonster);
+            mem[0x3D] = 1;
+            func_8009086C(0);
+        }
+        else if (func_80101E14(arg0, 0.7f))
+        {
+            func_808008E8_chlakemonster(arg0);
+        }
+        else if (func_80101DDC(arg0))
+        {
+            func_808009CC_chlakemonster();
+        }
+        if (arg0->unk7C_12)
+        {
+            if (mem[0x3D] != 0)
+            {
+                func_800907C0((f32*)((u8*)arg0 + 0x28));
+            }
+        }
+        break;
+    case 5:
+        if (func_8010CB84(D_808020D4_chlakemonster, 0xC8) == 0)
+        {
+            func_80801494_chlakemonster(arg0, 1);
+        }
+        break;
+    case 7:
+        func_80800A14_chlakemonster(arg0, 1, flag);
+        break;
+    case 6:
+        break;
+    }
+    if (mem != NULL)
+    {
+        if (*(f32*)(mem + 0x24) > 0.0f)
+        {
+            *(f32*)(mem + 0x24) -= time_getDelta();
+        }
+        if (*(f32*)(mem + 0x28) > 0.0f)
+        {
+            *(f32*)(mem + 0x28) -= time_getDelta();
+        }
+        if (arg0->unk7C_12)
+        {
+            dt = time_getDelta();
+            t = func_80101F24(arg0);
+            if (*(f32*)(mem + 0x24) <= 0.0f && *(f32*)(mem + 0x28) <= 0.0f)
+            {
+                v3 = 0;
+                ab = func_801022E4(arg0);
+                if (ab == 0x169)
+                {
+                    if (t < 0.61f || 0.77f < t)
+                    {
+                        v3 = 1;
+                    }
+                }
+                else if (ab == 0x1FD)
+                {
+                    v3 = 1;
+                }
+                else if (ab == 0x1FE)
+                {
+                    v3 = 1;
+                }
+                if (v3 != 0)
+                {
+                    if (*(f32*)(mem + 0x18) > 0.0f)
+                    {
+                        *(f32*)(mem + 0x18) -= dt;
+                    }
+                    else
+                    {
+                        *(f32*)(mem + 0x18) = 2.5f;
+                        if (arg0->unk64_19)
+                        {
+                            _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_8080208C_chlakemonster);
+                            if (flag != 0)
+                            {
+                                func_808002FC_chlakemonster(arg0);
+                            }
+                            else
+                            {
+                                func_80800404_chlakemonster(arg0);
+                            }
+                            *(u8*)((u8*)arg0 + 0x65) &= ~8;
+                        }
+                        else
+                        {
+                            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808020A4_chlakemonster);
+                            *(u8*)((u8*)arg0 + 0x65) |= 8;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
 extern f32 D_808020D4_chlakemonster[];
 
