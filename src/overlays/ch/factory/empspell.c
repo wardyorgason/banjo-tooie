@@ -646,7 +646,62 @@ void func_808012C0_chfactoryempspell(f32 arg0, f32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_808016AC_chfactoryempspell.s")
+#else
+// NONMATCHING: frame 0x78 vs 0x80 (local array slot), s0 move order, temp register numbers
+f32 rand_fBounded(f32, f32);
+extern s32 func_800C8A98(void);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8FB0(s32, u32, u32, u32);
+extern void func_800C8F64(s32, s32);
+extern void func_800C8CB8(s32, f32*);
+
+typedef struct {
+    /* 0x0 */ f32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 pad9[3];
+    /* 0xC */ s32 unkC;
+    /* 0x10 */ u16 unk10;
+    /* 0x12 */ u8 pad12[2];
+} EmpSpell3b;
+
+void func_808016AC_chfactoryempspell(Actor* arg0)
+{
+    EmpSpell3b* mem;
+    s32 i;
+    s32 r;
+    f32 f;
+    f32 sp6C[3];
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    i = 0;
+    do
+    {
+        r = rand_iBounded(0, 9);
+        mem->unk10 = (u16)(((r << 2) & 0x1FC) | (mem->unk10 & 0xFE03));
+        *(u8*)((u8*)mem + 0x10) = (u8)((*(u8*)((u8*)mem + 0x10) & 0xFF01) | (r << 1));
+        mem->unk8 = _subaddieaudioloop_entrypoint_3(mem->unk8);
+        f = rand_fBounded(-2400.0f, 3600.0f);
+        sp6C[0] = f;
+        mem->unk0 = f;
+        f = rand_fBounded(200.0f, 1400.0f);
+        sp6C[1] = f;
+        mem->unk4 = f;
+        r = rand_iBounded(0, 2);
+        *(u8*)((u8*)mem + 0x11) = (u8)((*(u8*)((u8*)mem + 0x11) & 0xFFFD) | ((r << 1) & 0x2));
+        mem->unkC = func_800C8A98();
+        func_800C8E54(mem->unkC, 400.0f, 500.0f);
+        func_800C8FB0(mem->unkC, 200, 200, 0xFF);
+        func_800C8F64(mem->unkC, 1);
+        sp6C[2] = 4000.0f;
+        func_800C8CB8(mem->unkC, sp6C);
+        i += 0x14;
+        mem = (EmpSpell3b*)((u8*)mem + 0x14);
+    } while (i != 0x3C);
+}
+#endif
 
 typedef struct {
     /* 0x00 */ f32 unk0;
