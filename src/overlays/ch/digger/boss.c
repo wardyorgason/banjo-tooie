@@ -247,11 +247,13 @@ void func_808053BC_chdiggerboss(Actor*);
 void func_80805448_chdiggerboss(Actor*, s32, s32);
 void func_808056B8_chdiggerboss(Actor*);
 void func_808057D0_chdiggerboss(Actor*);
+void func_808058B0_chdiggerboss(Actor*, Unk80132ED0*);
 void func_808059A4_chdiggerboss(Actor*);
 void func_808059CC_chdiggerboss(Actor*);
 void func_80805A00_chdiggerboss(Actor*, s32);
 s32 func_80805A64_chdiggerboss(Actor*);
 void func_80805B8C_chdiggerboss(Actor*, f32);
+void func_80805C1C_chdiggerboss(Actor*, s32, void*, f32);
 void func_80805D64_chdiggerboss(Actor*, s32);
 s32 func_80805DF4_chdiggerboss(Actor*);
 void func_808062B8_chdiggerboss(Actor*);
@@ -267,6 +269,7 @@ void func_80806B38_chdiggerboss(Actor*);
 void func_80806CA4_chdiggerboss(Actor*, s32);
 void func_80806CF8_chdiggerboss(Actor*, s32);
 void func_80806DC4_chdiggerboss(Actor*, s32);
+u8 func_80806F10_chdiggerboss(Actor*, u8);
 void func_80806EE4_chdiggerboss(Actor*, s32);
 s32 func_808070B0_chdiggerboss(Actor*);
 void func_80807280_chdiggerboss(Actor*, s32, s16*);
@@ -286,6 +289,7 @@ void func_80807FD8_chdiggerboss(Actor*);
 void func_80808000_chdiggerboss(Actor*);
 void func_80808034_chdiggerboss(Actor*);
 void func_808080C0_chdiggerboss(Actor*, s32);
+void func_8080815C_chdiggerboss(Actor*, s32);
 void func_808081AC_chdiggerboss(Actor*);
 void func_80808258_chdiggerboss(Actor*);
 void func_8080843C_chdiggerboss(Actor*);
@@ -294,6 +298,7 @@ void func_80808560_chdiggerboss(Actor*);
 void func_808085E0_chdiggerboss(Actor*, s32);
 Actor* func_808086A8_chdiggerboss(Actor*);
 void func_808086E8_chdiggerboss(Actor*, s32);
+void func_808089BC_chdiggerboss(Actor*, s32);
 void func_808087F0_chdiggerboss(Actor*);
 void func_808088AC_chdiggerboss(Actor*);
 void func_808088CC_chdiggerboss(Actor*);
@@ -352,6 +357,11 @@ extern s32 D_8080A028_chdiggerboss;
 extern f32 D_8080A038_chdiggerboss;
 extern s16 D_8080A060_chdiggerboss[4];
 extern s32 D_8080A06C_chdiggerboss[][3];
+extern f32 D_8080A084_chdiggerboss;
+extern f32 D_8080A090_chdiggerboss;
+extern f32 D_8080A09C_chdiggerboss;
+extern f32 D_8080A0A8_chdiggerboss;
+extern s32 D_8080A0B4_chdiggerboss;
 extern s32 D_8080A0EC_chdiggerboss;
 extern s16 D_8080A104_chdiggerboss;
 extern s16 D_8080A11C_chdiggerboss[];
@@ -2799,7 +2809,15 @@ s32 func_80805A64_chdiggerboss(Actor* arg0) {
 	return sp2C;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80805B8C_chdiggerboss.s")
+void func_80805B8C_chdiggerboss(Actor* arg0, f32 arg1) {
+	if (arg1 > 0.0f) {
+		func_80805C1C_chdiggerboss(arg0, 0, &D_8080A084_chdiggerboss, -90.0f);
+		func_80805C1C_chdiggerboss(arg0, 2, &D_8080A0A8_chdiggerboss, 90.0f);
+	} else {
+		func_80805C1C_chdiggerboss(arg0, 0, &D_8080A090_chdiggerboss, -90.0f);
+		func_80805C1C_chdiggerboss(arg0, 2, &D_8080A09C_chdiggerboss, 90.0f);
+	}
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80805C1C_chdiggerboss.s")
 
@@ -3022,7 +3040,32 @@ void func_808064CC_chdiggerboss(Actor* arg0, s32 arg1)
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80806528_chdiggerboss.s")
+#else
+// NONMATCHING: extra $f22 callee-saved register and $ra at 44(sp) vs 36(sp); loads/stores/calls identical
+void func_80806528_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
+	DiggerBossAdditionalMem0* mem;
+	DiggerBossAdditionalMem0* mem2;
+	f32 val;
+	f32 zero;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	val = mem->unk10;
+	zero = 0.0f;
+	func_800E0AFC((Unkfunc_800E0960_1*)arg1, 3, 1.0f, zero, val, zero);
+	func_800E0AFC((Unkfunc_800E0960_1*)arg1, 0x5B, 1.0f, zero, val, zero);
+	if (arg0->unk3C != NULL) {
+		mem2 = actor_getAdditionalMem(func_80802228_chdiggerboss(arg0), 0U);
+		if (mem2->unk8 != 0) {
+			val = (f32)func_800E8C58(mem2->unkA);
+			zero = 1.0f / _dbskeleton_entrypoint_1(func_800B27E0((void*)arg2));
+			func_800E0C20((Unkfunc_800E0960_1*)arg1, 3, zero, 0.0f, val, 0.0f);
+			func_800E0C20((Unkfunc_800E0960_1*)arg1, 0x5B, zero, 0.0f, val, 0.0f);
+		}
+	}
+}
+#endif
 
 void func_80806648_chdiggerboss(Actor* arg0) {
 	((DiggerBossAdditionalMem0*)actor_getAdditionalMem(arg0, 0U))->unk78 = 0;
@@ -3146,7 +3189,52 @@ Actor* func_80806D84_chdiggerboss(Actor* arg0) {
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80806DC4_chdiggerboss.s")
+#else
+// NONMATCHING: two lbu loads swapped and temp vector at sp+40 vs sp+36; rest identical
+void func_80806DC4_chdiggerboss(Actor* arg0, s32 arg1) {
+	DiggerBossAdditionalMem0* mem;
+	f32 sp24[3];
+	s32 sub;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	switch (((u32*)arg1)[9] >> 22) {
+	case 0x26C:
+		sub = 1;
+		break;
+	case 0x26D:
+	case 0x26E:
+		sub = 2;
+		break;
+	case 0x26F:
+		sub = 3;
+		break;
+	default:
+		return;
+	}
+	mem->unk2 = ml_max_i(mem->unk2 - sub, *(u8*)((u8*)mem + 0x69));
+	mem->unk78 = func_80806F10_chdiggerboss(arg0, mem->unk78);
+	if (*(u8*)((u8*)mem + 0x69) == mem->unk2) {
+		func_80109FE8(arg0, 0);
+	}
+	func_80802298_chdiggerboss(arg0, sp24);
+	func_8010963C(arg0, sp24, (Unk80132ED0*)arg1);
+	switch (mem->unk5C) {
+	case 4:
+		return;
+	case 5:
+		if (mem->unk64 != 0) {
+			return;
+		}
+		break;
+	case 7:
+		return;
+	}
+	func_80800180_chdiggerboss(arg0, 9);
+	mem->unk5C = 7;
+}
+#endif
 
 void func_80806EE4_chdiggerboss(Actor* arg0, s32 arg1) {
 	((DiggerBossAdditionalMem0*)actor_getAdditionalMem(arg0, 0U))->unk5F = (s8)arg1;
@@ -3467,7 +3555,27 @@ Actor* func_808086A8_chdiggerboss(Actor* arg0) {
 }
 
 //Grunty
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808086E8_chdiggerboss.s")
+void func_808086E8_chdiggerboss(Actor* arg0, s32 arg1) {
+	DiggerBossAdditionalMem0* mem;
+	u32 ev;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	mem->unkD8 = func_80806F10_chdiggerboss(arg0, mem->unkD8);
+	if (mem->unkD4 != NULL) {
+		ev = ((u32*)arg1)[9] >> 22;
+		if ((ev == 0x26C) || (ev == 0x26D) || (ev == 0x26E) || (ev == 0x26F)) {
+			func_80109FE8(arg0, 0);
+			func_80803BE8_chdiggerboss(arg0, 0x41, 0xD);
+			func_80802878_chdiggerboss(arg0, 3, 1);
+			func_80803660_chdiggerboss(arg0, 0x1735, 0x14C);
+			func_800F7B9C(func_80802248_chdiggerboss(arg0), 0x63U);
+			func_8010114C(mem->unkD4, 0x9B, (s32)(arg0->position[1] + 200.0f));
+			mem->unkD4 = 0;
+			mem->unkCC = 0;
+			mem->unk2 = 0;
+		}
+	}
+}
 
 void func_808087F0_chdiggerboss(Actor* arg0) 
 {
@@ -3615,7 +3723,42 @@ void func_80808F44_chdiggerboss(Actor* arg0) {
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/chdiggerboss_entrypoint_3.s")
+#else
+// NONMATCHING: store into bnez delay slot (sh -6(a2)) vs ours before branch; beqzl vs beqz loop entry
+void chdiggerboss_entrypoint_3(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4) {
+	DiggerBossAdditionalMem0* mem;
+	u8* end;
+	s16 off;
+
+	mem = actor_getAdditionalMem(func_80106790(arg4), 0U);
+	switch (arg0) {
+	case 1:
+		end = arg1 + arg3 * 16;
+		if (arg1 < end) {
+			off = *(s16*)((u8*)mem + 0xD0);
+			do {
+				*(s16*)(arg2 + 0xA) = *(s16*)(arg1 + 0xA) + off;
+				arg1 += 0x10;
+				arg2 += 0x10;
+			} while (arg1 < end);
+		}
+		break;
+	case 2:
+		end = arg1 + arg3 * 16;
+		if (arg1 < end) {
+			off = *(s16*)((u8*)mem + 0xD2);
+			do {
+				*(s16*)(arg2 + 0xA) = *(s16*)(arg1 + 0xA) + off;
+				arg1 += 0x10;
+				arg2 += 0x10;
+			} while (arg1 < end);
+		}
+		break;
+	}
+}
+#endif
 
 void func_80809078_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2)
 {
