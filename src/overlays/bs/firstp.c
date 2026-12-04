@@ -587,7 +587,37 @@ void func_80800C88_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800D18_bsfirstp.s")
+#else
+// NONMATCHING: stack slots only (temp spill 0x50 vs 0x6C, f0 temp 0x4C vs 0x48)
+void func_80800D18_bsfirstp(PlayerState* arg0, Unkfunc_800E0960_1* arg1)
+{
+    s32 temp;
+    f32 sp64[2];
+    f32 sp5C[2];
+    f32 a;
+    f32 b;
+    u8* t;
+
+    temp = func_80802484_bsfirstp();
+    t = (u8*)temp;
+    func_80800978_bsfirstp(arg0, (f32*)temp, sp64, sp5C);
+    func_800E0AFC(arg1, t[0x2B], 1.0f, -sp64[0], sp5C[0], 0.0f);
+    func_800E0AFC(arg1, t[0x2F], 1.0f, -sp64[1], sp5C[1], 0.0f);
+    a = arg0->firstp->unk44[0] * -20.0f;
+    b = arg0->firstp->unk60 * -15.0f;
+    func_800E0AFC(arg1, 0x3C, 0.5f, 0.0f, a, -b);
+    func_800E0AFC(arg1, 0x3E, 0.5f, 0.0f, a, -b);
+    func_800E0AFC(arg1, 0x3F, 0.5f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x40, 0.5f, 0.0f, a, b);
+    func_800E0AFC(arg1, 0x54, 0.5f, b, a, 0.0f);
+    func_800E0AFC(arg1, 0x5A, 0.5f, b, a, 0.0f);
+    func_800E0AFC(arg1, 0x5B, 0.5f, b, a, 0.0f);
+    func_800E0AFC(arg1, 0x5C, 0.5f, b, a, 0.0f);
+    func_800E0AFC(arg1, 0x5D, 0.5f, b, a, 0.0f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80800F14_bsfirstp.s")
 
