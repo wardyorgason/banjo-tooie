@@ -355,7 +355,37 @@ void func_80800B88_chjiggygamenew(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808019E0_chjiggygamenew.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801C20_chjiggygamenew.s")
+#else
+// NONMATCHING: outer loop counter steps by 1 against 5 instead of by 0x60 against 0x1E0 (same behaviour)
+typedef struct {
+    u8 pad0[4];
+    u16 unk4;
+    u8 pad6[0x12];
+} ChJiggyGameNewEntry18b;
+
+typedef struct {
+    ChJiggyGameNewEntry18b e[4];
+} ChJiggyGameNewEntry60;
+
+s32 func_80801C20_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    ChJiggyGameNewEntry60 *mem;
+    s32 i;
+    s32 j;
+
+    mem = (ChJiggyGameNewEntry60 *)actor_getAdditionalMem((Actor *)arg0, 0);
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 4; j++) {
+            if (mem[i].e[j].unk4 != 0x18) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
+#endif
 
 int func_80801CB0_chjiggygamenew(s32 arg0, s32 arg1, ChJiggyGameNewEntry *arg2)
 {
