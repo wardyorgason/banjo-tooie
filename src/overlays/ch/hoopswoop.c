@@ -4,7 +4,15 @@
 void* actor_getAdditionalMem(Actor*, u32);
 s32 func_800CEAA8(s32);
 void func_800CE88C(s32, s32);
+void _sumultiscore_entrypoint_6(void*);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 _susubgame_entrypoint_9(void);
+s32 func_800D9154(f32*, f32);
+s32 func_800C954C(void);
+s32 timer_reachedZero(f32*);
+void func_808015A4_chhoopswoop(Actor*);
 void func_80101FDC(Actor*, u32);
+void func_80108B04(Actor*, u32);
 void func_8010D930(s32, s32, f32*, s32*);
 s32 func_800B53A4(s32);
 void func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
@@ -17,16 +25,43 @@ s32 rand_percentChance(f32);
 u32 character_getActiveIndex(void);
 PlayerState* character_getPlayerState(s32);
 void func_800946C4(PlayerState*, s32);
+void func_800FDC28(u32);
+void func_800D2770(s32, s32);
+void func_800CE8D8(s32, f32, s32);
 void flag_setValueFalse(s32);
 void func_80800094_chhoopswoop(Actor*);
 void func_808006A0_chhoopswoop(Actor*);
 s32 func_80801A10_chhoopswoop(Actor*, s32, s32);
 void func_80801D8C_chhoopswoop(Actor*);
+void func_80801AB4_chhoopswoop(Actor*);
+s32 _subaddiefade_entrypoint_0(Actor*);
+s32 func_800CEAD0(s32);
+void func_8010A800(Actor*, s32);
+s32 timer_reachedZero_dupe(f32*);
+f32 time_getDelta(void);
+f32 ml_normalizeAngle_f(f32);
+s32 flag_getValue(s32);
 void _susubgame_entrypoint_11(s32);
+s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
+void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
+void _susubgame_entrypoint_5(Actor*, void*, s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+void _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
+s32 func_800D2054(s32, s32, s32);
+s32 collectable_isSpawned(s32, s32);
+void func_800FC6B0(s32);
+s32 func_800D395C(void);
+void func_800A16BC(s32);
+void func_800F82D4(s32, s32);
+void func_800F8300(s32, s32, f32*);
 s32 _susubgame_entrypoint_2(Actor*, void*);
 void _susubgame_entrypoint_4(Actor*, void*);
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _subaddiemulti_entrypoint_1(s32, s32);
+void _subaddiemulti_entrypoint_3(s32);
+void _sumultiscore_entrypoint_3(void*);
+void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
+s32 _gcstatusDll_entrypoint_11(void);
 s32 _subaddiemulti_entrypoint_2();
 void _subaddiefade_entrypoint_5();
 void _gcfrontend_entrypoint_10();
@@ -38,10 +73,15 @@ s16 func_800D211C(s32);
 void func_80800C9C_chhoopswoop(Actor*, s32, s32);
 void func_80801DCC_chhoopswoop(Actor*);
 s32 func_80800C04_chhoopswoop(Actor*, s32, s32);
-void func_808013F8_chhoopswoop(Actor*);
+Actor* func_80106790(Unk80132ED0*);
+s32 func_808013F8_chhoopswoop(Actor*, s32, s32);
+void func_80801494_chhoopswoop(Actor*, s32, s32);
+s32 func_80801500_chhoopswoop(Actor*, s32, s32);
+void func_8080153C_chhoopswoop(Actor*);
+void func_80800D28_chhoopswoop(s32, s32);
 void func_80801130_chhoopswoop(Actor*);
 void func_808004BC_chhoopswoop(Actor*);
-void func_808007A4_chhoopswoop(Actor*);
+s32 func_808007A4_chhoopswoop(Actor*, s32*);
 void func_80801838_chhoopswoop(Actor*);
 extern s32 D_80801F98_chhoopswoop;
 extern s32 D_80801FB0_chhoopswoop;
@@ -117,7 +157,32 @@ void func_80800094_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800320_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808004BC_chhoopswoop.s")
+void func_808004BC_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800BF744(1, 0);
+    func_800BF744(2, 1);
+    if (func_800D395C() != 0) {
+        func_800A16BC(1);
+    }
+    if (arg0->unk70_10 == 1) {
+        if (_susubgame_entrypoint_10(arg0, 1, 0x320, 0x1AD)) {
+            _chintrotext_entrypoint_2(1);
+            _susubgame_entrypoint_6(arg0, mem + 0x4C4, 0, 0x20, 0);
+        } else {
+            _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, arg0->position, 0x22);
+            func_800F82D4(character_getActiveIndex(), 2);
+        }
+        func_80101FDC(arg0, 2);
+    } else {
+        func_800F8300(character_getActiveIndex(), 2, NULL);
+        _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+    }
+}
 
 void func_80800620_chhoopswoop(Actor* arg0)
 {
@@ -131,7 +196,26 @@ void func_80800620_chhoopswoop(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808006A0_chhoopswoop.s")
+void func_808006A0_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
+    f32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    val = arg0->unk74_7;
+    _subaddiemulti_entrypoint_2();
+    for (i = 0; i < *(s32*)mem; i++) {
+        *(f32*)(mem + i * 0xC + 0x1C) = 0.0f;
+        mem[i * 0xC + 0x15] &= 0xFFFE;
+    }
+    func_80101FDC(arg0, 3);
+    func_800D2770(0xC2, 0);
+    func_800CE8D8(arg0->unk6C_0, val, (s32)val);
+    func_800CE88C(arg0->unk6C_0, 1);
+    flag_setValueFalse(0);
+    func_800FDC28(0xC);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808007A4_chhoopswoop.s")
 
@@ -159,16 +243,93 @@ void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800D28_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801130_chhoopswoop.s")
+void func_80801130_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808011DC_chhoopswoop.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 5;
+    func_80800094_chhoopswoop(arg0);
+    _subaddiemulti_entrypoint_3(0xA);
+    _sumultiscore_entrypoint_3(mem + 0x4DC);
+    _sumultiscore_entrypoint_4(mem + 0x4DC, 7, 0, 1);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        func_800946C4(character_getPlayerState(i), 1);
+    }
+}
+
+void func_808011DC_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    _sumultiscore_entrypoint_6(mem + 0x4DC);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_800C954C()) {
+            return;
+        }
+        if (flag_getValue(0x6AD) != 0) {
+            return;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        func_80101FDC(arg0, 2);
+        return;
+    case 3:
+        for (i = 0; i < *(s32*)mem; i++) {
+            timer_reachedZero_dupe((f32*)(mem + 0x1C + i * 0xC));
+        }
+        if (_subaddiefind_entrypoint_9(0x356) < 5) {
+            if (func_800D9154((f32*)((u8*)arg0 + 0x58), rand_fBounded(0.5f, 1.0f) / _gcstatusDll_entrypoint_11())) {
+                func_80108B04(arg0, -1);
+            }
+        }
+        if (func_800CEAD0(arg0->unk6C_0)) {
+            func_808015A4_chhoopswoop(arg0);
+        }
+        return;
+    case 4:
+        if (!_susubgame_entrypoint_9()) {
+            if (!timer_reachedZero((f32*)(mem + 0x9F8))) {
+                return;
+            }
+        }
+        _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, *(s32*)(mem + 0xC), *(s32*)(mem + 0x10), NULL, 0x22);
+        func_80101FDC(arg0, 5);
+        break;
+    }
+}
 
 void func_808013C4_chhoopswoop(Actor* arg0, s32 arg1)
 {
     _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x4DC, arg1, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808013F8_chhoopswoop.s")
+s32 func_808013F8_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s16* sz;
+
+    sz = (s16*)&arg2;
+    switch (arg1) {
+    case 0x2E:
+        func_80801494_chhoopswoop(arg0, sz[0], sz[1]);
+        break;
+    case 0x30:
+        return func_80801500_chhoopswoop(arg0, sz[0], sz[1]);
+    case 0x3D:
+        func_80800D28_chhoopswoop(arg0, -1);
+        break;
+    case 0x95:
+        func_8080153C_chhoopswoop(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80801494_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 {
@@ -257,4 +418,20 @@ void func_80801D8C_chhoopswoop(Actor* arg0)
     func_8010D930(4, arg0->unk70_0, arg0->position, &D_80801FDC_chhoopswoop);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801DCC_chhoopswoop.s")
+#else
+// NONMATCHING: only operand order of one addu (addu v1,v0,t8 vs addu v1,t8,v0)
+void func_80801DCC_chhoopswoop(Actor* arg0)
+{
+    Actor* other;
+    u8* mem;
+
+    other = func_80106790(arg0->unk3C);
+    if (arg0->actorData[5] != -1) {
+        mem = actor_getAdditionalMem(other, 0);
+        mem[arg0->actorData[5] * 0xC + 0x15] &= 0xFFFE;
+        *(f32*)(mem + arg0->actorData[5] * 0xC + 0x1C) = 5.0f;
+    }
+}
+#endif
