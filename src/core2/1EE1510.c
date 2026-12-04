@@ -286,7 +286,20 @@ void func_80108A30(s32 arg0, s32* arg1, f32 arg2, s32 arg3) {
     _chbaddiesetup_entrypoint_6((s32*)func_80108A8C, arg0, arg1[0], arg1[1], arg1[2], *(u32*)&arg2, (Unk80132ED0*)arg3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108A8C.s")
+#else
+// NONMATCHING: frame 24 vs 48 and incoming struct words homed at 28/32/36 vs 52/56/60; rot reloaded from the stack arg instead of spilled; nop in the call delay slot
+void func_80108A8C(s32 arg0, Vec3fStruct1EE1510 arg1, s32 arg2) {
+    Actor* actor;
+
+    actor = func_80108474(arg0, arg1.v, (s32)arg1.rot);
+    if (actor != 0) {
+        actor->rotation[1] = arg1.rot;
+        actor->unk74_7 = arg2;
+    }
+}
+#endif
 
 void _chbaddiesetup_entrypoint_3(void*, Unk80132ED0*, s32, u32);
 
