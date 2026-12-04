@@ -194,7 +194,59 @@ void func_80015190(void)
     osSendMesg(&D_80079010, NULL, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_800151BC.s")
+#else
+// NONMATCHING: compiler caches &D_80079704 in s2 (frame 40 vs 32), otherwise identical
+void func_800151BC(s32 arg0) {
+    void *cur;
+
+    osSetThreadPri(NULL, 0x7F);
+    func_80013500(0x23);
+    func_80013488();
+    if (arg0 != 0) {
+        osRecvMesg(&D_80079010, NULL, OS_MESG_BLOCK);
+    }
+    while (D_80079138 < func_80015184() - D_80079704) {
+        osRecvMesg(&D_80079030, NULL, OS_MESG_BLOCK);
+    }
+    while (D_80079030.validCount != 0) {
+        osRecvMesg(&D_80079030, NULL, OS_MESG_NOBLOCK);
+    }
+    if (D_80078F62 == 0) {
+        if (D_80079700 != 0) {
+            D_80079700--;
+            if (D_80079700 == 0) {
+                osViBlack(0);
+            }
+        }
+        D_80078F60 = func_80014F38();
+        osViSwapBuffer((&D_80078F80)[D_80078F60]);
+        D_80079704 = 0;
+        if (!(osDpGetStatus() & 2)) {
+            cur = osViGetCurrentFramebuffer();
+            while (osViGetNextFramebuffer() != cur) {
+                osRecvMesg(&D_80079030, NULL, OS_MESG_BLOCK);
+                D_80079704++;
+                if (osDpGetStatus() & 2) {
+                    break;
+                }
+                cur = osViGetCurrentFramebuffer();
+            }
+        }
+    } else {
+        D_80078F62 = 0;
+    }
+    D_80078F64 = D_80079138;
+    D_80079138 = 0;
+    func_800134C4();
+    osSetThreadPri(NULL, 0x14);
+    while (func_80013474() == 0 && func_80081D28() != 0) {
+        osYieldThread();
+    }
+    func_80013500(0x0A);
+}
+#endif
 
 void func_80015410()
 {
