@@ -65,7 +65,8 @@ typedef struct {
     u8 unk13;
     u8 unk14;
     u8 unk15;
-    u8 pad16[2];
+    s8 unk16;
+    u8 pad17;
 } Ds2Box;
 extern void func_80019CD4(void);
 extern void func_80019750(f32 *, f32 *, f32, f32 *);
@@ -82,6 +83,11 @@ extern void func_80019924(f32 *, f32 *);
 extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
 extern void func_80019A10(f32 *, f32 *);
+extern void func_80019994(f32 *, f32 *);
+extern void func_80019480(f32 *, f32, f32, f32);
+extern void ml_vec3f_normalizeMagnitude(f32 *);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern void mlMtxPop(void);
 extern void mlMtxSet(void *);
 extern f32 ml_vec3f_magnitude_sq(f32 *);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
@@ -281,7 +287,90 @@ s32 func_800B1328(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1508.s")
+#else
+// NONMATCHING: stack slot offsets, operand order of commutative fadd/fmul
+s32 func_800B1508(s32 arg0, f32 *arg1, s32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 *arg6, f32 arg7, s32 arg8) {
+    f32 spEC[3];
+    f32 spE0[3];
+    f32 spD4[3];
+    f32 spC8[3];
+    f32 spB4[3];
+    f32 spA8[3];
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    s32 bit;
+    Ds2Box *p;
+    Ds2Box *end;
+
+    p = (Ds2Box *)((u8 *)arg0 + 8);
+    end = (Ds2Box *)((u8 *)arg0 + ((s16 *)arg0)[0] * 0x18 + 8);
+    for (; p < end; p++) {
+        bit = p->unk15;
+        bit--;
+        if ((1 << bit) & arg8) {
+            continue;
+        }
+        ml_vec3s_to_vec3f(spEC, p->vecC);
+        ml_vec3s_to_vec3f(spE0, p->vec0);
+        ml_vec3s_to_vec3f(spD4, p->vec6);
+        spC8[0] = (u32)p->unk12;
+        spC8[1] = (u32)p->unk13;
+        spC8[2] = (u32)p->unk14;
+        ml_vec3f_apply_scale(spC8, 2.0f);
+        func_80019AA0(D_80127EA0, func_800ADE2C((void *)arg5, p->unk16));
+        func_80019994(spEC, spC8);
+        func_80019480(spA8, spE0[0], spE0[1], spE0[2]);
+        func_80019480(sp90, spE0[0], spE0[1], spD4[2]);
+        ml_getdiff_vec3f(spB4, spA8, sp90);
+        ml_vec3f_normalizeMagnitude(spB4);
+        ml_getdiff_vec3f(sp9C, arg6, spA8);
+        if (arg7 <= sp9C[2] * spB4[2] + (sp9C[0] * spB4[0] + sp9C[1] * spB4[1])) {
+            goto fail;
+        }
+        ml_getdiff_vec3f(sp84, arg6, sp90);
+        if (arg7 <= -(spB4[2] * sp84[2] + (sp84[0] * spB4[0] + sp84[1] * spB4[1]))) {
+            goto fail;
+        }
+        func_80019480(sp78, spD4[0], spE0[1], spE0[2]);
+        ml_getdiff_vec3f(spB4, spA8, sp78);
+        ml_vec3f_normalizeMagnitude(spB4);
+        if (arg7 <= sp9C[2] * spB4[2] + (sp9C[0] * spB4[0] + sp9C[1] * spB4[1])) {
+            goto fail;
+        }
+        sp6C[0] = arg6[0] - sp78[0];
+        sp6C[1] = arg6[1] - sp78[1];
+        sp6C[2] = arg6[2] - sp78[2];
+        if (arg7 <= -(spB4[2] * sp6C[2] + (sp6C[0] * spB4[0] + sp6C[1] * spB4[1]))) {
+            goto fail;
+        }
+        func_80019480(sp60, spE0[0], spD4[1], spE0[2]);
+        spB4[0] = spA8[0] - sp60[0];
+        spB4[1] = spA8[1] - sp60[1];
+        spB4[2] = spA8[2] - sp60[2];
+        ml_vec3f_normalizeMagnitude(spB4);
+        if (arg7 <= sp9C[2] * spB4[2] + (sp9C[0] * spB4[0] + sp9C[1] * spB4[1])) {
+            goto fail;
+        }
+        sp54[0] = arg6[0] - sp60[0];
+        sp54[1] = arg6[1] - sp60[1];
+        sp54[2] = arg6[2] - sp60[2];
+        if (arg7 <= -(spB4[2] * sp54[2] + (sp54[0] * spB4[0] + sp54[1] * spB4[1]))) {
+            goto fail;
+        }
+        return p->unk15;
+fail:
+        mlMtxPop();
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B196C.s")
 
