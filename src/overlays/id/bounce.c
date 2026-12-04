@@ -266,7 +266,33 @@ void idbounce_entrypoint_2(s32 arg0, IdBouncePt *arg1, IdBouncePt *arg2, s32 arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_80800874_idbounce.s")
+#else
+// NONMATCHING: the second &D_80800E50_idbounce lui/addiu pair is CSE'd into one, so the
+// first *p load uses the same base; branch sense is inverted (bne/beq with the loop back-edge
+// as bnel) and -1 sits in a3 rather than a1
+s32 func_80800874_idbounce(s32 arg0)
+{
+    s32 *p;
+    s32 *q;
+    s32 v;
+
+    p = D_80800E50_idbounce;
+    if (*p != -1) {
+        q = D_80800E50_idbounce;
+        v = *q;
+        while (arg0 != v) {
+            p += 8;
+            v = *p;
+            if (v == -1) {
+                break;
+            }
+        }
+    }
+    return (s32)p;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_808008B4_idbounce.s")
