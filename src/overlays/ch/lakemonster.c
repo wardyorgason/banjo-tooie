@@ -379,7 +379,81 @@ void func_80801448_chlakemonster(Actor* arg0, u32 arg1, u32 arg2)
 }
 #endif
 
+void func_80801448_chlakemonster(Actor*, u32, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801494_chlakemonster.s")
+#else
+// NONMATCHING: temporary register numbers differ (t7/t8 vs t8/t9 etc.), jump table label
+void func_80801494_chlakemonster(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+
+    mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        func_80100074(arg0, 0, 0x40);
+        mem = (u8*)actor_getAdditionalMem(arg0, 0);
+        mem[0x3C] = 0;
+        mem[0x3D] = 0;
+        mem[0x3E] = 0;
+        *(f32*)(mem + 0x18) = 0.0f;
+        func_80090658(1);
+        *(u8*)((u8*)arg0 + 0x65) |= 1;
+        break;
+    case 2:
+        func_800FDC28(0);
+        break;
+    }
+    func_80102424(arg0, arg1);
+    switch (arg1)
+    {
+    case 7:
+        func_80101EE4(arg0, 0.35f);
+        break;
+    case 1:
+        *(u8*)((u8*)arg0 + 0x65) &= ~1;
+        func_80090658(0);
+        func_80100074(arg0, 0, 0);
+        break;
+    case 2:
+        func_808013E8_chlakemonster(arg0);
+        func_800FDC28(1);
+        _capod_entrypoint_13(arg0->unk0, NULL, 6, 0x20);
+        break;
+    case 3:
+        _capod_entrypoint_13(arg0->unk0, NULL, 8, 0x10);
+        func_800F7B9C(character_getActiveIndex(), 0x96);
+        mem[0x3D] = 1;
+        func_8009086C(0);
+        func_80090658(0);
+        func_80090708(2);
+        break;
+    case 4:
+        func_808013E8_chlakemonster(arg0);
+        _capod_entrypoint_13(arg0->unk0, NULL, 0xA, 0x20);
+        break;
+    case 5:
+        *(u8*)((u8*)arg0 + 0x65) &= ~1;
+        break;
+    case 6:
+        func_80090658(0);
+        *(u8*)((u8*)arg0 + 0x65) &= ~1;
+        if (ability_getValue(0x15) == 0)
+        {
+            func_80801448_chlakemonster(arg0, 0x1819, 0);
+        }
+        else
+        {
+            func_80801448_chlakemonster(arg0, 0x180E, 0);
+        }
+        break;
+    case 0:
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_808016B0_chlakemonster.s")
 
