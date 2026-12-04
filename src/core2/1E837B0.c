@@ -9,12 +9,25 @@ typedef struct {
     /* 0xC */ s16 unkC[4];
 } Struct_1E837B0;
 
+typedef struct {
+    /* 0x0 */ s16 unk0;
+    /* 0x2 */ s16 unk2;
+} Struct_8011A480;
+
 extern s32 D_80127770;
 extern Struct_1E837B0 D_80127780;
 extern u8 D_80127782;
 extern u8 D_80127783;
 extern s16 D_80127784[];
+extern s16 D_80127786;
+extern s16 D_80127788;
+extern s16 D_8012778A;
 extern s16 D_8012778C[];
+extern s16 D_8012778E;
+extern s16 D_80127790;
+extern s16 D_80127792;
+extern Struct_8011A480 D_8011A480[];
+extern Struct_8011A480 D_8011A498[];
 
 void func_8001BDAC(s32 *, s32);
 void func_800A9FA0(s32);
@@ -46,7 +59,24 @@ s32 func_800A9F80(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800A9FA0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E837B0/func_800AA00C.s")
+#else
+// NONMATCHING: one lui $at per zero store; the original shares one lui $at between two symbols in the same page
+void func_800AA00C(void) {
+    D_80127780.unk0 = -1;
+    D_80127780.unk3 = 0;
+    D_80127780.unk2 = 0;
+    D_80127786 = 0;
+    D_80127784[0] = 0;
+    D_80127788 = 0;
+    D_8012778A = 0;
+    D_8012778C[0] = 0;
+    D_8012778E = 0;
+    D_80127790 = 0;
+    D_80127792 = 0;
+}
+#endif
 
 void func_800AA054(s32 arg0)
 {
