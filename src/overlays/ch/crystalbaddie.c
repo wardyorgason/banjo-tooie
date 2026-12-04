@@ -1,8 +1,18 @@
 #include "common.h"
 #include "ch/exploder.h"
 #include "su/baddieaudioquick.h"
+#include "su/baddiejoy.h"
+#include "core2/1EB2840.h"
+#include "core2/1EB5980.h"
+#include "core2/1ED8C80.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EDC070.h"
+#include "core2/1EE4270.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1ECA640.h"
 
 extern ActorData D_80800664_chcrystalbaddie;
+extern ActorData D_808006AC_chcrystalbaddie;
 extern ActorData D_808006BC_chcrystalbaddie;
 extern s32 D_808006CC_chcrystalbaddie;
 
@@ -11,6 +21,12 @@ extern Actor* func_80106790(Unk80132ED0 *);
 extern s32 func_80107070(Actor *, s32);
 extern void actor_mark_delete(Actor *);
 extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
+extern void func_8010D254(f32 *);
+extern void _subaddierouteDll_entrypoint_5(Actor*, void*, u32, f32, f32, f32);
+extern void _subaddierouteDll_entrypoint_7(Actor*, void*, f32, f32, f32, s32);
+void func_808003C4_chcrystalbaddie(Actor *, s32);
+void func_808004B4_chcrystalbaddie(s32);
+s32 func_80800424_chcrystalbaddie(Actor *);
 ActorData* chcrystalbaddie_entrypoint_0()
 {
     return &D_80800664_chcrystalbaddie;
@@ -25,10 +41,73 @@ void func_8080000C_chcrystalbaddie(Actor* arg0)
     *(f32 *)&arg0->actorData[3] = 0.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crystalbaddie/func_80800054_chcrystalbaddie.s")
+#else
+// NONMATCHING: 3 stack slots 4 low; float constants in .rodata not late_rodata R_ labels
+void func_80800054_chcrystalbaddie(Actor *arg0) {
+    void *mem;
+    f32 *p;
+    f32 f0;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    p = (f32 *)&arg0->actorData[0];
+    func_8010D254(p);
+    timer_reachedZero(&arg0->unk58);
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 1:
+        if (arg0->unk64_29) {
+            func_808003C4_chcrystalbaddie(arg0, 2);
+        } else if (func_80800424_chcrystalbaddie(arg0)) {
+            func_808003C4_chcrystalbaddie(arg0, 2);
+        }
+        break;
+    case 2:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position,
+            &D_808006AC_chcrystalbaddie, 0.0f);
+        if (func_80101DDC(arg0)) {
+            func_808003C4_chcrystalbaddie(arg0, 3);
+        }
+        break;
+    case 3:
+        if (arg0->unk64_29) {
+            f0 = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            *(f32 *)&arg0->actorData[3] = *(f32 *)&arg0->actorData[5];
+            func_80102BF8(arg0, 0.2f, 8.0f, 500.0f);
+            func_8010C3A8(arg0, 0x205015, f0);
+        } else {
+            if (_subaddierouteDll_entrypoint_4(arg0)) {
+                arg0->unk54 = func_80102D78(arg0, p);
+                _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1],
+                    arg0->unk54, 200.0f, 0x5800);
+                *(u32 *)((u8 *)mem + 0xC) = *(u16 *)((u8 *)mem + 0x6);
+            }
+            _subaddierouteDll_entrypoint_5(arg0, mem,
+                *(u32 *)((u8 *)mem + 0xC), 0.15f, 8.0f, 200.0f);
+            *(f32 *)&arg0->actorData[3] = func_800F15F8(
+                *(f32 *)&arg0->actorData[3], *(f32 *)&arg0->actorData[5],
+                time_getDelta() * 400.0f);
+            func_8010B990(arg0, 0x305115);
+            if (_subaddierouteDll_entrypoint_4(arg0) && rand_percentChance(0.2f)) {
+                if (!(func_8010C9B0(arg0->position, 0x4B0)
+                    && func_8010C500(arg0))) {
+                    func_808003C4_chcrystalbaddie(arg0, 4);
+                }
+            }
+        }
+        func_808004B4_chcrystalbaddie((s32)arg0);
+        break;
+    case 4:
+        if (func_80101DDC(arg0)) {
+            func_808003C4_chcrystalbaddie(arg0, 1);
+            arg0->unk58 = 1.4f;
+        }
+        break;
+    }
+}
+#endif
 
 s32 _subaddieDll_entrypoint_3(Actor *);
-s32 func_80107070(Actor *, s32);
 void _subaddierouteDll_entrypoint_1(Actor *);
 void func_8080052C_chcrystalbaddie(Actor *);
 void func_808004D4_chcrystalbaddie(Actor *, Actor *);
