@@ -18,6 +18,7 @@ void *actor_getAdditionalMem(Actor *, u32);
 s32 _glcutDll_entrypoint_20();
 s32 flag_getValue(s32);
 void actor_mark_delete(Actor *);
+void flag_setValueTrue(s32);
 void func_80102FDC(Actor *, f32);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 void ml_translateAngleDist(f32 *, f32, f32);
@@ -33,6 +34,35 @@ void func_800C3BDC(u8 id);
 u8 func_800C4350(u8, f32 *, s16 *);
 s32 func_80101E14(Actor *, f32);
 f32 rand_fBounded(f32, f32);
+u32 character_getActiveIndex(void);
+void func_800F7F98(u32, s32);
+s32 func_800F52B8(s32, s32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void func_808004FC_chnicecavemenguard(Actor *);
+s32 func_800F7B9C(s32, u32);
+s32 character_includedInTransformMask(s32, s32);
+s32 _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 func_80101DDC(Actor*);
+s32 func_80105A5C(Actor*);
+void func_80105854(Actor*);
+void func_800F4F34(s32, f32*, f32, f32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+void _suexpression_entrypoint_10(void*, Unk80132ED0*, u32);
+void _capod_entrypoint_14(void);
+s32 _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+s32 _sudeflect_entrypoint_3(f32*, f32*, s32, s32, s32);
+void _sudeflect_entrypoint_4(s32, f32*);
+void func_80800600_chnicecavemenguard(s32);
+void func_80800608_chnicecavemenguard(Actor *);
+void func_80800730_chnicecavemenguard(Actor *);
+void func_8080075C_chnicecavemenguard(Actor *);
+extern u32 D_80800968_chnicecavemenguard[];
+extern u32 D_808008C0_chnicecavemenguard[];
+extern u32 D_80800978_chnicecavemenguard[];
+extern u32 D_80800984_chnicecavemenguard[];
+void func_808005D4_chnicecavemenguard(Actor *, s32, s32);
+void func_808007A8_chnicecavemenguard(Actor *);
 
 extern u32 D_80800990_chnicecavemenguard[];
 extern u32 D_8080099C_chnicecavemenguard[];
@@ -62,14 +92,119 @@ void func_8080000C_chnicecavemenguard(Actor *this)
     func_80105BAC(this);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_808000D4_chnicecavemenguard.s")
+#else
+// NONMATCHING: frame size 56 vs 64 (original has 8 more bytes of locals), delay-slot scheduling of the second actor_getAdditionalMem call
+void func_808000D4_chnicecavemenguard(Actor* arg0)
+{
+    s32 sp3C = 0;
+
+    func_800F7B9C(character_getActiveIndex(), 0x7E);
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        sp3C = 1;
+        func_80800600_chnicecavemenguard((s32)arg0);
+        if (!character_includedInTransformMask(character_getActiveIndex(), 0x60000)) {
+            _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)D_80800968_chnicecavemenguard, (s32)D_808008C0_chnicecavemenguard, 5);
+        }
+        break;
+    case 2:
+        sp3C = 1;
+        func_80800600_chnicecavemenguard((s32)arg0);
+        break;
+    case 3:
+        sp3C = 1;
+        func_80800608_chnicecavemenguard(arg0);
+        if (func_80101DDC(arg0)) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17E7, 7, arg0->position, 0x96);
+            func_80102424(arg0, 2);
+        }
+        break;
+    case 4:
+        func_80800730_chnicecavemenguard(arg0);
+        if (func_80101DDC(arg0)) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17E8, 4, arg0->position, 0x96);
+            func_80102424(arg0, 5);
+        }
+        break;
+    case 5:
+        func_8080075C_chnicecavemenguard(arg0);
+        func_80105854(arg0);
+        func_800F4F34(character_getActiveIndex(), arg0->position, 80.0f, 100.0f);
+        if (func_80105A5C(arg0)) {
+            flag_setValueTrue(0x186);
+            _capod_entrypoint_14();
+            func_800F7F98(character_getActiveIndex(), 0);
+        }
+        break;
+    case 6:
+        func_80800608_chnicecavemenguard(arg0);
+        break;
+    }
+    if (arg0->unk70_10 != 5) {
+        if (_sudeflect_entrypoint_0(arg0->position, 100.0f, 180.0f, 10) & 2) {
+            _sudeflect_entrypoint_4(9, arg0->position);
+        }
+    }
+    if (sp3C) {
+        if (_sudeflect_entrypoint_3((f32*)arg0->actorData, arg0->rotation, (s32)D_80800978_chnicecavemenguard, (s32)D_80800984_chnicecavemenguard, 2) & 2) {
+            _sudeflect_entrypoint_4(9, arg0->position);
+        }
+    }
+}
+#endif
 
 void func_80800388_chnicecavemenguard(Actor* arg0)
 {
     func_8080080C_chnicecavemenguard(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_808003A8_chnicecavemenguard.s")
+#else
+// NONMATCHING: branch-likely vs plain branch with nop, and shared return-1 tail
+s32 func_808003A8_chnicecavemenguard(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_808005D4_chnicecavemenguard(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x1D:
+    case 0x1E:
+        if (func_800F52B8(character_getActiveIndex(), (s32)arg0->unk0) == 0x18) {
+            if (arg0->unk70_10 == 1) {
+                func_80102424(arg0, 3);
+            }
+        }
+        return 1;
+    case 0x1B:
+        if (func_800F52B8(character_getActiveIndex(), (s32)arg0->unk0) == 0x17) {
+            if (arg0->unk70_10 == 1) {
+                _capod_entrypoint_13(arg0->unk0, NULL, 6, 0x20);
+                func_800F7F98(character_getActiveIndex(), 1);
+                func_80102424(arg0, 4);
+            }
+        }
+        return 1;
+    case 0x29:
+        func_808007A8_chnicecavemenguard(arg0);
+        return 1;
+    case 0x2A:
+        func_8080080C_chnicecavemenguard(arg0);
+        return 1;
+    case 0x1F:
+        func_808004FC_chnicecavemenguard(arg0);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_808004FC_chnicecavemenguard(Actor *this)
 {
