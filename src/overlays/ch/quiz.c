@@ -288,7 +288,69 @@ void func_808002F0_chquiz(Actor *arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080034C_chquiz.s")
+void _gcnewoption_entrypoint_37(void *, s32);
+void _gcnewoption_entrypoint_46(void *, s32);
+void _gcnewoption_entrypoint_29(void *, u32);
+void _gcnewoption_entrypoint_44(void *, s32);
+void _gcnewoption_entrypoint_43(void *, s32, s32);
+void _gcnewoption_entrypoint_13(void *, s32, void *);
+void _gcnewoption_entrypoint_41(s32, s32);
+s32 _suquiz_entrypoint_6(void);
+s32 _suquiz_entrypoint_10(s32);
+extern s32 D_808070B0_chquiz;
+
+void func_8080034C_chquiz(Actor *arg0, s32 arg1) {
+    void *option;
+
+    option = (void *)((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94;
+    if (((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk98 == 0) {
+        if (arg1 == 0) {
+            return;
+        }
+        option = func_808000FC_chquiz(arg0, func_80800B6C_chquiz(arg0));
+    }
+    switch (arg1) {
+    case 0:
+        if (option) {
+            _gcnewoption_entrypoint_37((void *)((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94, 1);
+        }
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 0;
+        break;
+    case 1:
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 1;
+        _gcnewoption_entrypoint_46(option, -1);
+        break;
+    case 2:
+        _gcnewoption_entrypoint_25(option, 1);
+        _gcnewoption_entrypoint_26(option, 1);
+        _gcnewoption_entrypoint_29(option, 1);
+        _gcnewoption_entrypoint_46(option, _suquiz_entrypoint_10(_suquiz_entrypoint_6()));
+        _gcnewoption_entrypoint_44(option, 1);
+        _gcnewoption_entrypoint_41((s32)option, 0);
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 1;
+        break;
+    case 3:
+        _gcnewoption_entrypoint_25(option, 1);
+        _gcnewoption_entrypoint_26(option, 0);
+        _gcnewoption_entrypoint_29(option, 0);
+        _gcnewoption_entrypoint_46(option, -1);
+        _gcnewoption_entrypoint_44(option, 0);
+        if (func_80800C00_chquiz(arg0) != -1) {
+            _gcnewoption_entrypoint_43(option, func_80800C00_chquiz(arg0), 0);
+            _gcnewoption_entrypoint_13(option, func_80800C00_chquiz(arg0), &D_808070B0_chquiz);
+        }
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 1;
+        break;
+    case 4:
+        _gcnewoption_entrypoint_26(option, 1);
+        _gcnewoption_entrypoint_29(option, 1);
+        _gcnewoption_entrypoint_41((s32)option, func_80800C00_chquiz(arg0) == 0 ? 1 : 0);
+        _gcnewoption_entrypoint_46(option, _suquiz_entrypoint_10(_suquiz_entrypoint_6()));
+        ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk99 = 1;
+        break;
+    }
+    ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk98 = arg1;
+}
 
 void func_808005C0_chquiz(Actor *arg0, s32 arg1, s32 arg2) {
     s32 option;
