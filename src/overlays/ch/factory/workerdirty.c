@@ -10,11 +10,15 @@
 
 typedef struct {
     Unk80132ED0 *unk0;
-    u8 pad4[0xC];
+    u8 pad4[4];
+    f32 unk8;
+    f32 unkC;
     u8 unk10;
 } WorkerDirtyMem;
 
 extern s32 D_80800F90_chfactoryworkerdirty;
+extern s32 D_80800F80_chfactoryworkerdirty;
+void func_80800AF8_chfactoryworkerdirty(Actor *arg0);
 extern f32 D_80801024_chfactoryworkerdirty[];
 extern f32 D_80801034_chfactoryworkerdirty[];
 void func_80800D48_chfactoryworkerdirty(Actor *arg0);
@@ -66,7 +70,58 @@ void func_80800068_chfactoryworkerdirty(WorkerDirtyMem *arg0, s32 arg1, s32 arg2
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808000AC_chfactoryworkerdirty.s")
+#else
+// NONMATCHING: register v0 vs v1, jtbl label
+void func_808000AC_chfactoryworkerdirty(Actor *arg0, s32 arg1)
+{
+    WorkerDirtyMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+        case 3:
+            func_8080000C_chfactoryworkerdirty(arg0);
+            func_801032B0(arg0, 0x83B, arg0->unk0->unk16);
+            func_80102424(arg0, 2);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800F80_chfactoryworkerdirty);
+            break;
+        case 4:
+            func_80800068_chfactoryworkerdirty(mem, 1, 1);
+            break;
+        case 5:
+            func_80800068_chfactoryworkerdirty(mem, 1, 2);
+            break;
+        case 6:
+            func_80800068_chfactoryworkerdirty(mem, 1, 3);
+            break;
+        case 7:
+        case 8:
+            func_80102424(arg0, 4);
+            func_801032B0(arg0, 0x803, arg0->unk0->unk16);
+            switch (mem->unk10) {
+                case 6:
+                    func_8080002C_chfactoryworkerdirty(arg0);
+                    mem->unk8 = 8.0f;
+                    mem->unkC = 0.0f;
+                    func_80800AF8_chfactoryworkerdirty(arg0);
+                    arg0->unk74_30 = 0;
+                    break;
+                case 1:
+                    if (_glcutDll_entrypoint_20()) {
+                        mem->unkC = 0.0f;
+                        mem->unk8 = 8.0f;
+                    } else {
+                        mem->unk8 = 0.0f;
+                    }
+                    arg0->unk74_30 = 1;
+                    func_801032B0(arg0, 0x803, arg0->unk0->unk16);
+                    break;
+            }
+            break;
+    }
+    mem->unk10 = arg1;
+}
+#endif
 
 void func_8080025C_chfactoryworkerdirty(Actor *arg0)
 {
