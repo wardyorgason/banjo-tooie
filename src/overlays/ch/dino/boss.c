@@ -34,6 +34,11 @@ void func_8010FE14(s32, s32, s32);
 f32 func_80102D78(Actor*, f32*);
 void func_80102BF8(Actor*, f32, f32, f32);
 void func_80800F70_chdinoboss(Actor*, s32);
+void func_80800E88_chdinoboss(Actor*, s32);
+void func_80800F28_chdinoboss(Actor*, s32);
+void func_80801408_chdinoboss(Actor*, s32, s32);
+void func_80801900_chdinoboss(Actor*);
+void func_80802500_chdinoboss(Actor*);
 void func_8080248C_chdinoboss(Actor*, s32, s32);
 void func_8080232C_chdinoboss(Actor*, f32*, f32*);
 void func_80802864_chdinoboss(Actor*, s32);
@@ -101,7 +106,56 @@ void func_80800018_chdinoboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800220_chdinoboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800C50_chdinoboss.s")
+#else
+// NONMATCHING: li v0,0xB scheduled into a delay slot; jump table label
+s32 func_80800C50_chdinoboss(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    default:
+        return 0;
+    case 0x3F:
+        func_80800E88_chdinoboss(arg0, arg2);
+        return 1;
+    case 0x40:
+        func_80800F28_chdinoboss(arg0, arg2);
+        return 1;
+    case 0xB:
+        switch (arg2) {
+        case 0xB:
+            func_80802500_chdinoboss(arg0);
+            _glcutDll_entrypoint_6(0x112, 0x33);
+            return 4;
+        case 0x28:
+            func_8080248C_chdinoboss(arg0, 1, 0x30);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17B3, 6, arg0->position, 0x57);
+            func_80800F70_chdinoboss(arg0, 3);
+            return 4;
+        }
+        return 3;
+    case 0x2E:
+        func_80801408_chdinoboss(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x31:
+        func_8080248C_chdinoboss(arg0, 0x1B, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x17DF, 6, arg0->position, 0x57);
+        return 1;
+    case 0x3D:
+        func_80801900_chdinoboss(arg0);
+        return 1;
+    case 0x96:
+        if (func_800D395C() == 0) {
+            return 0;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x4E, arg0->position, 0x57);
+        return 1;
+    case 0x9F:
+        func_800FDC28(0);
+        func_80800F70_chdinoboss(arg0, 0x19);
+        return 1;
+    }
+}
+#endif
 
 s32 func_80800E2C_chdinoboss(void) {
     s32 ret = 0;
