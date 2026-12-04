@@ -309,14 +309,6 @@ void func_800EA614(void) {
     D_80132DD0[0].unk4 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA628.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EAA2C.s")
-
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EADFC.s")
-#else
-// NONMATCHING: frame 0xA8 vs 0xB0 (local vectors 12 bytes lower), a delay-slot fill, .rodata vs D_80125E58 for 0.01f
 typedef struct {
     u32 pad : 27;
     u32 b4 : 1;
@@ -353,9 +345,148 @@ extern void *func_800B2720(void *);
 extern s32 func_800AD1AC(void *, void *, f32 *, f32 *, f32, f32 *, f32, f32 *, s32);
 extern s32 func_80103AA0(Unk80132ED0 *);
 extern s32 func_80103CDC(Actor *, s32);
-extern s32 func_800CB854(s32 *);
 extern void func_80103508(Actor *);
 
+typedef s32 (*PropHitFn2)(Unk80132ED0 *, f32 *, f32 *, f32 *, s32);
+typedef struct {
+    PropHitFn2 unk0;
+} PropHitTable2;
+typedef PropHitTable2 *(*PropHitGetter2)(void);
+
+extern s32 func_800CB854(s32 *);
+extern void *func_800BFC34(void *);
+extern void func_800BFC74(void *);
+extern f32 func_800B2354(s32);
+extern s32 func_800AB868(void *, void *, f32 *, f32 *, f32, f32 *, f32 *, f32 *, s32);
+extern s32 func_800EB350(Actor *, s32, s32);
+extern s32 func_801039E4(Unk80132ED0 *);
+extern void func_800EA400(s32, s32, f32 *, s32);
+extern s32 D_80132DD4;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA628.s")
+#else
+// NONMATCHING: frame 0xB8 vs 0xC0 (locals spread differently), register choice for temps, .rodata vs D_80125E50 for 0.01f
+s32 func_800EA628(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
+    PropEnt *e;
+    PropEnt *end;
+    Actor *actor;
+    Unk80132ED0 *s3;
+    PropHitTable2 *tbl;
+    void *s1;
+    void *s2;
+    void *s0;
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 scale;
+    s32 sp74;
+    s32 ret;
+    s32 r;
+    void (*cb)(Unk80132ED0 *, s32);
+    extern void func_800D62E4();
+
+    ret = 0;
+    e = func_800E9E88(arg0);
+    end = func_800E9EB4(arg0);
+    for (; e < end; e++) {
+        if (!((PropEntFlags *)((u8 *)e + 8))->b4) {
+            continue;
+        }
+        if (!((PropEntFlags *)((u8 *)e + 8))->b0) {
+            if (((PropEntFlags *)((u8 *)e + 8))->b1) {
+                s1 = _gsproplookup_entrypoint_0(e);
+                s2 = func_800BFC54(s1);
+                if (s2 == NULL) {
+                    if (func_800CB854(NULL) != 1) {
+                        continue;
+                    }
+                    s2 = (void *)func_800BFC34(s1);
+                    if (s2 == NULL) {
+                        continue;
+                    }
+                }
+                s0 = func_800B2720(s2);
+                if (s0 != NULL) {
+                    e->unkB |= 8;
+                    sp98[0] = e->unk4;
+                    sp98[1] = e->unk6;
+                    sp8C[0] = 0.0f;
+                    sp98[2] = e->unk8;
+                    sp8C[1] = *((u8 *)e + 2) * 2.0f;
+                    sp8C[2] = *((u8 *)e + 3) * 2.0f;
+                    scale = e->unkA * 0.01f;
+                    if (func_800AAEF4(sp98, func_800B2354(func_800B2840(s2)) * scale, (s32)arg1, (s32)arg2) != 0) {
+                        r = func_800AB868(s0, (void *)func_800B2840(s2), sp98, sp8C, scale, arg1, arg2, arg3, arg4);
+                        if (r != 0) {
+                            ret = r;
+                        }
+                    }
+                }
+                if (s2 != NULL) {
+                    func_800BFC74(s1);
+                }
+            }
+        } else if (((PropEntFlags *)((u8 *)e + 8))->b3) {
+            s3 = e->unk0;
+            if (s3->unk18_16) {
+                if (s3->unkC != 0) {
+                    tbl = ((PropHitGetter2)s3->unkC)();
+                    if (tbl->unk0 != NULL) {
+                        r = tbl->unk0(s3, arg1, arg2, arg3, arg4);
+                        if (r != 0) {
+                            ret = r;
+                        }
+                        continue;
+                    }
+                }
+                actor = func_80106790(s3);
+                if (!actor->unk64_17) {
+                    if (func_800EB350(actor, (s32)arg1, (s32)arg2) == 0) {
+                        if (func_800CB854(NULL) == 1) {
+                            func_80103508(actor);
+                        }
+                        s2 = (void *)func_80103AA0(s3);
+                        if (s2 != NULL) {
+                            s0 = func_800B2720(s2);
+                            if (s0 != NULL) {
+                                s0 = (void *)func_800AB868(s0, (void *)func_80103CDC(actor, (s32)s2), actor->position, actor->rotation, actor->scale, arg1, arg2, arg3, arg4);
+                                if (s0 != NULL) {
+                                    cb = (void (*)(Unk80132ED0 *, s32))D_80132DD0[0].unk0;
+                                    if (cb != NULL) {
+                                        cb(s3, D_80132DD4);
+                                    }
+                                }
+                                if (s0 != NULL) {
+                                    if (func_800CB854(&sp74) == 1) {
+                                        func_801039E4(s3);
+                                        if (*(u16 *)((u8 *)actor + 0x80) != 0) {
+                                            func_800EA400(sp74, (s32)s3, arg2, (s32)s0);
+                                        }
+                                    }
+                                }
+                                if (s0 != NULL) {
+                                    ret = (s32)s0;
+                                }
+                            }
+                            if (s2 != NULL) {
+                                func_800D62E4(s3->unk14);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
+
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EAA2C.s")
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EADFC.s")
+#else
+// NONMATCHING: frame 0xA8 vs 0xB0 (local vectors 12 bytes lower), a delay-slot fill, .rodata vs D_80125E58 for 0.01f
 s32 func_800EADFC(void *arg0, f32 *arg1, f32 arg2, f32 *arg3, s32 arg4) {
     PropEnt *e;
     PropEnt *end;
