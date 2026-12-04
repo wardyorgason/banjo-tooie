@@ -135,7 +135,16 @@ void _ncpod_entrypoint_15();
 void func_80800C24_chquiz();
 void func_808002F0_chquiz();
 void func_80801058_chquiz();
-void func_808005C0_chquiz();
+void func_808005C0_chquiz(Actor *, s32, s32);
+s32 func_8080414C_chquiz(Actor *);
+s32 _suquiz_entrypoint_4(void);
+void _suquiz_entrypoint_19(s32);
+void func_808040D4_chquiz(ChQuiz34 *);
+void func_80804110_chquiz(ChQuiz34 *);
+void func_80801710_chquiz(ChQuiz *);
+void func_80800218_chquiz(s32, s32);
+s32 func_80800C00_chquiz(Actor *);
+void func_808008D4_chquiz(Actor *);
 s32 _ncpod_entrypoint_18();
 void _ncpod_entrypoint_17();
 s32 _gcnewoption_entrypoint_45();
@@ -257,7 +266,47 @@ void func_808002F0_chquiz(Actor *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_8080034C_chquiz.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808005C0_chquiz.s")
+void func_808005C0_chquiz(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 option;
+
+    option = ((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk94;
+    switch (arg2) {
+    case 4:
+        if (func_8080414C_chquiz(arg0)) {
+            if (func_80800C00_chquiz(arg0) == arg1) {
+                func_800C3FC0(0x42B, 1.0f, 0x7D00);
+            } else if (func_80800E44_chquiz((ChQuizE44Mem *)actor_getAdditionalMem(arg0, 0)) == arg1) {
+                func_808040D4_chquiz((ChQuiz34 *)arg0);
+            } else {
+                func_80804110_chquiz((ChQuiz34 *)arg0);
+                func_80800BD4_chquiz(arg0, arg1);
+            }
+        }
+        break;
+    case 0:
+        func_80800218_chquiz(option, (s32)actor_getAdditionalMem(arg0, 0));
+        break;
+    case 9:
+        func_80801710_chquiz((ChQuiz *)actor_getAdditionalMem(arg0, 0));
+        if (_suquiz_entrypoint_4() != 2) {
+            _gcnewoption_entrypoint_25((void *)option, 1);
+            if (((ChQuizMem *)actor_getAdditionalMem(arg0, 0))->unk98 == 1) {
+                _suquiz_entrypoint_19(3);
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        func_808008D4_chquiz(arg0);
+        break;
+    case 1:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        break;
+    }
+}
 
 typedef struct {
     s32 v[3];
