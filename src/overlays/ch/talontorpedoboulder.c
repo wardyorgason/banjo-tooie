@@ -43,7 +43,42 @@ void func_8080000C_chtalontorpedoboulder(Actor *arg0)
     func_80102FDC(arg0, arg0->scale * 2.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/talontorpedoboulder/func_80800070_chtalontorpedoboulder.s")
+#else
+// NONMATCHING: frame 8 bytes small (0x38 vs 0x40) and spill slots 0x38/0x3C/0x48 vs 0x2C/0x38/0x48;
+// switch default's `move v0,zero` is in the delay slot instead of after the b; no unreachable tail
+s32 func_80800070_chtalontorpedoboulder(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 flag;
+    s32 idx;
+
+    switch (arg1)
+    {
+    case 0x40:
+        flag = func_808001CC_chtalontorpedoboulder(arg0);
+        idx = func_808001F8_chtalontorpedoboulder(arg0);
+        _chexploder_entrypoint_3(arg0, arg0->position, 0xF);
+        func_800BABB8(0, arg0->position, arg0->position, arg0->scale, D_80800240_chtalontorpedoboulder);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808002FC_chtalontorpedoboulder);
+        if (flag != 0)
+        {
+            flag_setValueTrue(flag);
+        }
+        if (idx != -1)
+        {
+            _capod_entrypoint_13(arg0->unk0, NULL, idx, 0x10);
+        }
+        return 1;
+    case 0x90:
+        arg0 = func_80106790(func_80101080());
+        _chexploder_entrypoint_9(arg0, 1, 2);
+        _chexploder_entrypoint_9(arg0, 2, 0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800194_chtalontorpedoboulder(Actor *arg0, void *arg1)
 {
