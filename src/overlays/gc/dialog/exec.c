@@ -45,7 +45,9 @@ s32 func_80800000_gcdialogexec(Unk80132ED0*, s32);
 void _gldialog_entrypoint_5(s32);
 void heap_free(void*);
 s32 _subaddiedialog_entrypoint_12(Unk80132ED0*, s16, s8);
+s32 _gczoombox_entrypoint_33(s32);
 s32 func_800A9C98(void);
+s32 func_800C0638();
 s32 func_800F6438(u32);
 void func_800F82D4(s32, s32);
 void func_800FECB8(u32);
@@ -226,7 +228,48 @@ void func_808011A4_gcdialogexec(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_1.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_2.s")
+#else
+// NONMATCHING: $s1/$s2 roles swapped (counter vs pointer)
+void gcdialogexec_entrypoint_2(GcDialogExec* arg0)
+{
+    u8* pb;
+    s32 off;
+    u8* pw;
+    s32 r;
+    s32 v;
+    u8 t;
+
+    *(u8*)((u8*)arg0 + 0x11C) &= 0xFF3F;
+    *(u8*)((u8*)arg0 + 0x11D) &= 0xFF3F;
+    if (func_800C0638() != 0) {
+        func_80800A50_gcdialogexec(arg0, 6);
+    } else {
+        if (*(u8*)((u8*)arg0 + 0x15C) != 6) {
+            *(u8*)((u8*)arg0 + 0x15F) &= 0xFFFC;
+            pb = (u8*)arg0;
+            pw = (u8*)arg0;
+            for (off = 0; off < 8; off += 4) {
+                *(u8*)(pb + 0x11C) &= 0xFF3F;
+                if (*(s32*)(pw + 0x120) != 0) {
+                    r = _gczoombox_entrypoint_33(*(s32*)(pw + 0x120));
+                    v = *(s32*)((u8*)arg0 + 0x15C);
+                    t = *(u8*)((u8*)arg0 + 0x15F);
+                    *(u8*)((u8*)arg0 + 0x15F) = (t & 0xFFFC) | ((v + r) & 3);
+                }
+                pb++;
+                pw += 4;
+            }
+            if (*(s32*)((u8*)arg0 + 0x15C) & 3) {
+                *(u8*)((u8*)arg0 + 0x15C) = 6;
+            }
+        }
+    }
+    *(u8*)((u8*)arg0 + 0x161) &= 0xFF0F;
+    *(u8*)((u8*)arg0 + 0x161) &= 0xF0;
+}
+#endif
 
 s32 gcdialogexec_entrypoint_3(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 {
