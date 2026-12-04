@@ -180,7 +180,97 @@ s32 func_80800BF8_chfactorytoxiccloud(Actor* arg0, f32* arg1)
     return ml_vec3f_distance_sq(arg1, (f32*)arg0->actorData) < limit * limit;
 }
 
+typedef struct {
+    f32 v[9][2];
+} ToxicCloudOffsets;
+
+extern ToxicCloudOffsets D_808014D0_chfactorytoxiccloud;
+extern void _subaddiedraw25d_entrypoint_0(void);
+void func_80101870(Actor*, void*);
+void _subaddieskeleton_entrypoint_1(Actor*, s32, f32*);
+void func_800E3980(f32*);
+void func_800EEC30(f32*, f32, f32, f32);
+void ml_vec3f_sum(f32*, f32*, f32*);
+f32 ml_mapNormal_f(f32, f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void* asset_load(s32);
+void func_800E24E4(s32, s32);
+void func_800E24F8(s32, s32, s32);
+void func_800E2440(s32, s32, s32);
+void func_800E257C(s32);
+void func_800E24B4(s32);
+void func_800E2588(s32);
+void func_800E2AA4(void*, void*, s32, s32, f32*, f32*);
+void func_800F18FC(f32*, f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800C7C_chfactorytoxiccloud.s")
+#else
+// NONMATCHING: 0.9f literal hoisted once into an fp reg (orig loads it twice) so f22 is spilled; frame 288 vs 296, saved regs, constants order, .rodata vs R_ labels
+void func_80800C7C_chfactorytoxiccloud(Actor* arg0, void* arg1)
+{
+    f32 sp11C[3];
+    f32 sp110[3];
+    f32 sp108[2];
+    void* sp100;
+    f32 spEC[3];
+    ToxicCloudOffsets sp9C;
+    u8* mem;
+    u8* e;
+    f32* p;
+    f32 f20;
+    f32 f22;
+    f32 f2;
+    s32 i;
+    s32 alpha;
+
+    func_80101870(arg0, arg1);
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    sp100 = asset_load(0x9D0);
+    mem = actor_getAdditionalMem(arg0, 0);
+    _subaddieskeleton_entrypoint_1(arg0, 4, (f32*)((u8*)arg0 + 0x18));
+    func_800E3980(sp11C);
+    func_800F18FC((f32*)((u8*)arg0 + 0x18), sp11C, sp108);
+    for (i = 0, e = mem; i != 9; i++, e += 0x24) {
+        if (*(f32*)e == 0.0f) {
+            continue;
+        }
+        f20 = ml_map_f(*(f32*)(e + 4), 0.0f, *(f32*)e, 0.0f, 1.0f);
+        sp9C = D_808014D0_chfactorytoxiccloud;
+        p = sp9C.v[i];
+        func_800EEC30(sp11C, p[0] + sp108[0], p[1] + sp108[1], arg0->unk64_29 ? 75.0f : 25.0f);
+        ml_vec3f_sum(sp110, (f32*)((u8*)arg0 + 0x18), sp11C);
+        if (arg0->unk64_29) {
+            f22 = *(f32*)((u8*)arg0 + 0x38) * 3.0f;
+        } else {
+            f22 = *(f32*)((u8*)arg0 + 0x38);
+        }
+        f2 = ml_mapNormal_f(f20, *(f32*)(e + 0xC), *(f32*)(e + 0x10)) * f22;
+        spEC[2] = f2;
+        spEC[1] = f2;
+        spEC[0] = f2;
+        if (f20 < 0.2f) {
+            alpha = (s32)ml_map_f(f20, 0.0f, 0.2f, 0.0f, 140.0f);
+        } else if (f20 < 0.9f) {
+            alpha = 0x8C;
+        } else {
+            alpha = (s32)ml_map_f(f20, 0.9f, 1.0f, 140.0f, 0.0f);
+        }
+        if (((ToxicCloudFlags*)arg0)->unk78_2) {
+            alpha = alpha >> 1;
+        }
+        func_800E24E4((s32)_subaddiedraw25d_entrypoint_0, (s32)arg0);
+        func_800E24F8(0xA, 0xFF, 4);
+        func_800E2440(4, 0x8C, 2);
+        func_800E257C(alpha);
+        func_800E24B4(0);
+        func_800E2588(1);
+        func_800E2AA4(arg1, sp100, *(s32*)(e + 8), 0, sp110, spEC);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/toxiccloud/func_80800FCC_chfactorytoxiccloud.s")
