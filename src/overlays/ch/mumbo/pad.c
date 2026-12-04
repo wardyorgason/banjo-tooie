@@ -51,7 +51,103 @@ int func_80800098_chmumbopad(Actor* arg0)
     return 0;
 }
 
+extern u16 D_80801084_chmumbopad[][2];
+extern s16 D_80801060_chmumbopad[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/pad/func_80800140_chmumbopad.s")
+#else
+// NONMATCHING: one addiu (map - 0xB8) scheduled earlier in the original; jump tables via .rodata
+void func_80800140_chmumbopad(Actor* arg0)
+{
+    switch (map_getCurrent())
+    {
+    case 0xD7:
+        arg0->unk6C_0 = 0;
+        break;
+    case 0xC7:
+        arg0->unk6C_0 = 1;
+        break;
+    case 0xB8:
+        arg0->unk6C_0 = 2;
+        break;
+    case 0xE6:
+        arg0->unk6C_0 = 3;
+        break;
+    case 0xD6:
+        if (arg0->unk6C_21 == 0xB4)
+        {
+            arg0->unk6C_0 = 5;
+        }
+        else
+        {
+            arg0->unk6C_0 = 4;
+        }
+        break;
+    case 0x1A7:
+        arg0->unk6C_0 = 6;
+        break;
+    case 0x118:
+        arg0->unk6C_0 = 7;
+        break;
+    case 0x112:
+        if (arg0->unk6C_21 == 0x5D)
+        {
+            arg0->unk6C_0 = 8;
+        }
+        else
+        {
+            arg0->unk6C_0 = 9;
+        }
+        break;
+    case 0x107:
+        arg0->unk6C_0 = 0xA;
+        break;
+    case 0x10B:
+        arg0->unk6C_0 = 0xB;
+        break;
+    case 0x136:
+        arg0->unk6C_0 = 0xC;
+        break;
+    case 0x128:
+        if (arg0->unk6C_21 == 0x144)
+        {
+            arg0->unk6C_0 = 0xD;
+        }
+        else if (flag_getValue((enum flag_e)0x376))
+        {
+            arg0->unk6C_0 = 0xF;
+        }
+        else
+        {
+            arg0->unk6C_0 = 0xE;
+        }
+        break;
+    case 0x155:
+        arg0->unk6C_0 = 0x10;
+        break;
+    }
+    func_80103140(arg0, D_80801084_chmumbopad[arg0->unk6C_0][0], arg0->unk0->unk16);
+    func_8010A654(arg0, flag_getValue((enum flag_e)0x64D));
+    if (func_80800098_chmumbopad(arg0) != 0)
+    {
+        if (func_8010CB84(arg0->position, (s32)func_80103EAC(arg0)))
+        {
+            func_80101FDC(arg0, 2);
+        }
+        else
+        {
+            actor_mark_delete(arg0);
+            return;
+        }
+    }
+    func_80800014_chmumbopad((s32)arg0, (f32*)arg0->actorData, D_80801060_chmumbopad[arg0->unk6C_0]);
+    if (character_getTransform(character_getActiveIndex()) != 0xD)
+    {
+        _subaddiefade_entrypoint_1(arg0, 0x87);
+    }
+}
+#endif
 
 void func_8080044C_chmumbopad(Actor* arg0)
 {
