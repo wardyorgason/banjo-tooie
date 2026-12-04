@@ -124,7 +124,20 @@ s32 func_808008B4_idbounce(void)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_3.s")
+#else
+// NONMATCHING: the last two stores (addiu t7 / sb) sit before lw ra / addiu sp instead of in the jr delay slot
+void idbounce_entrypoint_3(IdBounce *arg0)
+{
+    u8 *p;
+
+    heap_free(arg0->unk24);
+    p = D_8013546C;
+    p += 0x14;
+    p[3]--;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_4.s")
 
