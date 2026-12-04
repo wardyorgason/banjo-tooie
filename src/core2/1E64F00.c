@@ -79,7 +79,16 @@ void func_8008B610(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B64C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B6E0.s")
+void func_8008B6E0(void) {
+    Struct_80126CC0 *p;
+
+    for (p = D_80126CC0.start; p < D_80126CC0.end; p++) {
+        if (p->unk4 != 0 && p->unk0 != 0 && p->unk2 < 0x3B) {
+            func_800DFCC0(p->unk0);
+            p->unk0 = 0;
+        }
+    }
+}
 
 void func_8008B768(void) {
     Struct_80126CC0 *p;
