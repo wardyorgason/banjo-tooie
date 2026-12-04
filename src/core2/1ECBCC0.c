@@ -135,7 +135,59 @@ void func_800F293C(MtxF* arg0, f32 arg1[4][4]) {
     }
 }
 
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+void ml_vec3f_set_length(f32*, f32);
+void ml_vec3f_cross_product(f32*, f32*, f32*);
+f32 ml_vec3f_dot_product(f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F2984.s")
+#else
+// NONMATCHING: local array slots 4 bytes off (sp+0x34 vs sp+0x40 layout), register allocation and the last clamp scheduled after the zero-fill block
+void func_800F2984(MtxF* arg0, u8* arg1, f32* arg2, f32* arg3, f32* arg4) {
+    f32 sp40[3];
+    f32 sp34[3];
+    s32 i;
+
+    ml_getdiff_vec3f(sp40, arg3, arg2);
+    ml_vec3f_set_length(sp40, -1.0f);
+    ml_vec3f_cross_product(sp34, arg4, sp40);
+    ml_vec3f_normalizeMagnitude(sp34);
+    ml_vec3f_cross_product(arg4, sp40, sp34);
+    ml_vec3f_normalizeMagnitude(arg4);
+    func_800F274C(arg0);
+    for (i = 0; i < 3; i++) {
+        arg0->m[i][0] = sp34[i];
+        arg0->m[i][1] = arg4[i];
+        arg0->m[i][2] = sp40[i];
+    }
+    arg0->m[3][0] = -ml_vec3f_dot_product(arg2, sp34);
+    arg0->m[3][1] = -ml_vec3f_dot_product(arg2, arg4);
+    arg0->m[3][2] = -ml_vec3f_dot_product(arg2, sp40);
+    arg1[8] = (s32)(sp34[0] * 128.0f < 127.0f ? sp34[0] * 128.0f : 127.0f);
+    arg1[9] = (s32)(sp34[1] * 128.0f < 127.0f ? sp34[1] * 128.0f : 127.0f);
+    arg1[10] = (s32)(sp34[2] * 128.0f < 127.0f ? sp34[2] * 128.0f : 127.0f);
+    arg1[0x18] = (s32)(arg4[0] * 128.0f < 127.0f ? arg4[0] * 128.0f : 127.0f);
+    arg1[0x19] = (s32)(arg4[1] * 128.0f < 127.0f ? arg4[1] * 128.0f : 127.0f);
+    arg1[0] = 0;
+    arg1[1] = 0;
+    arg1[2] = 0;
+    arg1[3] = 0;
+    arg1[4] = 0;
+    arg1[5] = 0;
+    arg1[6] = 0;
+    arg1[7] = 0;
+    arg1[0x10] = 0;
+    arg1[0x11] = 0x80;
+    arg1[0x12] = 0;
+    arg1[0x13] = 0;
+    arg1[0x14] = 0;
+    arg1[0x15] = 0x80;
+    arg1[0x16] = 0;
+    arg1[0x17] = 0;
+    arg1[0x1A] = (s32)(arg4[2] * 128.0f < 127.0f ? arg4[2] * 128.0f : 127.0f);
+}
+#endif
 
 void func_800F2C1C(MtxF* arg0, f32* arg1) {
     f32 s;
@@ -283,7 +335,20 @@ void func_800F32D4(s32* arg0, s32* arg1, s32* arg2, f32 arg3, f32 arg4) {
     func_800F3214(arg0, arg1, arg2, s);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECBCC0/func_800F3320.s")
+#else
+// NONMATCHING: scheduling/register allocation only: the two cvt.s.w are ordered before the second lbu in mine
+s32 func_800F3320(u8* arg0, u8* arg1, u8* arg2, f32 arg3) {
+    if (1.0f < arg3) {
+        arg3 = 1.0f;
+    }
+    arg0[0] = (arg2[0] - arg1[0]) * arg3 + arg1[0];
+    arg0[1] = (arg2[1] - arg1[1]) * arg3 + arg1[1];
+    arg0[2] = (arg2[2] - arg1[2]) * arg3 + arg1[2];
+    return arg3 == 1.0f;
+}
+#endif
 
 void func_800F35AC(u8* arg0, s32* arg1) {
     s32 v;
