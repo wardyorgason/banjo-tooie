@@ -7,6 +7,7 @@ extern u8 D_80117E3C[][2];
 extern f32 D_80124D40;
 
 void func_8009359C(PlayerState*, s32);
+void* func_80093738(PlayerState*);
 void func_800941C8(PlayerState*, s32);
 s32 func_800A5090(PlayerState*);
 void func_800ADFE0(s16);
@@ -166,7 +167,149 @@ void func_800923A8(PlayerState* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092444.s")
+#else
+// NONMATCHING: stack frame size / local slot offsets, and func_800A7108 second arg loaded with lw instead of lwc1+mfc1
+typedef struct {
+    f32 unk0;
+    u8 unk4;
+    u8 pad5[3];
+    u8 unk8;
+    u8 unk9;
+    u8 padA[2];
+    s32 unkC;
+} Ds2_92444_Sub;
+
+typedef struct {
+    s16 unk0;
+    u8 pad2[0xA];
+    s16 unkC;
+    u8 padE[2];
+    u8 unk10;
+    u8 unk11;
+    u8 unk12;
+    u8 unk13;
+    u8 pad14[3];
+    u8 unk17;
+    u8 unk18;
+    u8 pad19[3];
+    f32 unk1C;
+    u8 pad20[0xC];
+    f32 unk2C[3];
+    u8 pad38[0xC];
+    f32 unk44[3];
+    u8 pad50[0x24];
+    f32 unk74;
+    u8 pad78[0xC];
+    s32 unk84;
+    u8 pad88[0x1A];
+    u8 unkA2;
+    u8 padA3[0x21];
+    u8 unkC4;
+    u8 padC5[3];
+    f32 unkC8;
+} Ds2_92444_50;
+
+void func_80093AB8();
+void func_800A06E8(PlayerState*);
+s32 func_80100AC4(s16);
+void func_800DF720(s32);
+void func_800DF818(s32);
+void func_800DF4CC(f32*);
+void func_80094070(PlayerState*, f32*);
+void func_800A7130(s32, s32);
+
+void func_80092444(PlayerState* arg0, s32 arg1)
+{
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp50;
+    f32 sp44[3];
+    s32 sp3C;
+    s32 sp38;
+    s32 sp30;
+    Ds2_92444_Sub* sub;
+
+    if (((Ds2_92444_50*)arg0->unk50)->unkA2 != 0)
+    {
+        func_80093AB8();
+        return;
+    }
+    sp38 = func_800A89F8();
+    if (func_800A4C68(arg0) == sp38)
+    {
+        if (((Ds2_92444_50*)arg0->unk50)->unk18 == 0)
+        {
+            return;
+        }
+    }
+    if (((Ds2_92444_50*)arg0->unk50)->unk17 == 0)
+    {
+        return;
+    }
+    sub = (Ds2_92444_Sub*)((u8*)arg0->unk50 + 0x78);
+    if (((Ds2_92444_50*)arg0->unk50)->unk84 != 0)
+    {
+        if (sub->unk4 != 0)
+        {
+            sub->unk4 = 0;
+            func_800A7108(sub->unkC, sub->unk0);
+        }
+        else if (sub->unk9 != 0)
+        {
+            sub->unk9 = 0;
+            func_800A7130(sub->unkC, sub->unk8);
+        }
+    }
+    sp50 = ((Ds2_92444_50*)arg0->unk50)->unk1C;
+    func_8009216C(arg0, sp60, sp6C);
+    func_80094070(arg0, sp60);
+    ml_vec3f_copy(sp54, ((Ds2_92444_50*)arg0->unk50)->unk2C);
+    ml_vec3f_add(sp60, ((Ds2_92444_50*)arg0->unk50)->unk44);
+    ml_vec3f_add(sp54, ((Ds2_92444_50*)arg0->unk50)->unk44);
+    if (func_800E3E8C((s32)sp60, ((Ds2_92444_50*)arg0->unk50)->unk74 * ((Ds2_92444_50*)arg0->unk50)->unk1C) == 0)
+    {
+        return;
+    }
+    if (((Ds2_92444_50*)arg0->unk50)->unkC == 0)
+    {
+        return;
+    }
+    sp3C = (s32)func_80092B04(arg0, 1);
+    if (((Ds2_92444_50*)arg0->unk50)->unk10 == 0)
+    {
+        func_8008CA98(arg0);
+        sp30 = (s32)func_800B27E0((void*)sp3C);
+        func_8008C200(((Ds2_92444_50*)arg0->unk50)->unk0, sp30, (void*)func_8008AEDC(baanim_getAnimCtrlPtr(arg0)));
+        ((Ds2_92444_50*)arg0->unk50)->unk13 ^= 1;
+    }
+    ((Ds2_92444_50*)arg0->unk50)->unk10 = 1;
+    func_800A06E8(arg0);
+    if (((Ds2_92444_50*)arg0->unk50)->unkC4 != 0)
+    {
+        ml_vec3f_assign_value(sp44, 0.0f, sp6C[1], 0.0f);
+        sp6C[1] = ((Ds2_92444_50*)arg0->unk50)->unkC8;
+        func_800DF4CC(sp44);
+    }
+    if (((Ds2_92444_50*)arg0->unk50)->unk12 != 0)
+    {
+        func_800DF818(func_80100A74((s16)((Ds2_92444_50*)arg0->unk50)->unk12, 0));
+    }
+    func_800DF72C(func_800AE080(((Ds2_92444_50*)arg0->unk50)->unk0));
+    func_800DF47C((s32 (*)(Actor*))func_80092234, (Actor*)arg0);
+    func_800923A8(arg0, 1);
+    func_800DF720(func_80100AC4(((Ds2_92444_50*)arg0->unk50)->unk12));
+    func_800DF440(0);
+    func_800DE448(sp60, sp6C, sp50, sp54, sp3C);
+    if (((Ds2_92444_50*)arg0->unk50)->unk11 != 0)
+    {
+        func_800923A8(arg0, 0);
+        _babackpack_entrypoint_3(arg0, sp60, sp6C, *(s32*)&sp50, sp54);
+    }
+}
+#endif
 
 void func_8009272C(PlayerState* arg0, s32 arg1)
 {
@@ -705,7 +848,67 @@ void func_80093584(PlayerState* arg0)
     arg0->unk50->unk8 = arg0->unk50->unk94;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_8009359C.s")
+#else
+// NONMATCHING: stack slots, scheduling and branch-likely vs plain branch only
+typedef struct {
+    s16 unk0;
+    u8 pad2[0xA];
+    s16 unkC;
+    s16 unkE;
+    u8 unk10;
+    u8 pad11;
+    u8 unk12;
+} Ds2_9359C_Sub;
+
+void func_8009359C(PlayerState* arg0, s32 arg1)
+{
+    Ds2_9359C_Sub* p;
+    void* sp34;
+    s32 sp2C;
+
+    p = (Ds2_9359C_Sub*)((u8*)arg0->unk50 + 0x90);
+    if (arg1 != p->unkC)
+    {
+        if (p->unkC != 0)
+        {
+            if (p->unk10 != 0)
+            {
+                func_80100E18((s16)p->unk10);
+                p->unk10 = 0;
+            }
+            func_800ADFE0(p->unk0);
+            p->unk0 = 0;
+            func_800D70F8(p->unkC, 0);
+            func_800D6CEC(p->unkC);
+            p->unkC = 0;
+            p->unkE = 0;
+        }
+        p->unkC = arg1;
+        if (arg1 == 0)
+        {
+            p->unk12 = 0;
+        }
+        else
+        {
+            sp34 = func_80093738(arg0);
+            func_800D70F8(p->unkC, 1);
+            if (func_800B26F0((s32)sp34) != 0)
+            {
+                sp2C = 1;
+            }
+            else
+            {
+                sp2C = 0;
+            }
+            p->unk10 = func_80100D24(sp34, p->unkC, sp2C, func_800A25D0(arg0), 0, 0);
+            p->unk0 = func_800AE020();
+            func_800AE6FC(func_800AE080(p->unk0), func_800E09B8(0xC));
+        }
+    }
+}
+#endif
 
 void func_800936CC(PlayerState* arg0, s32 arg1)
 {
@@ -737,16 +940,273 @@ void func_8009370C(PlayerState* arg0)
     func_800AE6BC(func_800AE080(arg0->unk50->unk90));
 }
 
-void func_80093738(PlayerState* arg0)
+void* func_80093738(PlayerState* arg0)
 {
-    asset_load(arg0->unk50->unk9C);
+    return asset_load(arg0->unk50->unk9C);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_8009375C.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093864.s")
+typedef struct {
+    s16 unk0;
+    u8 pad2[6];
+    s32 unk8;
+    u8 pad_c[6];
+    u8 unk12;
+    u8 pad13[9];
+    f32 unk1C;
+    u8 pad20[0xC];
+    f32 unk2C[3];
+    u8 pad38[0xC];
+    f32 unk44[3];
+    u8 pad50[0x40];
+    s16 unk90;
+    u8 pad92[2];
+    s32 unk94;
+    f32 unk98;
+    s16 unk9C;
+    u8 pad9E[2];
+    u8 unkA0;
+    u8 padA1[0xB];
+    f32 unkAC[3];
+    f32 unkB8[3];
+} Ds2_93864_50;
 
+void func_800A06E8(PlayerState*);
+s32 func_80100AC4(s16);
+void func_800DF714(s32);
+void func_800DF720(s32);
+void func_800DF818(s32);
+void func_800DF574(s32);
+
+void func_80093864(PlayerState* arg0, void* arg1, s32 arg2)
+{
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    Ds2_93864_50* P;
+
+    switch (arg2)
+    {
+    case 0:
+        func_8009216C(arg0, sp50, sp5C);
+        sp40 = ((Ds2_93864_50*)arg0->unk50)->unk1C;
+        sp3C = (s32)func_80092B04(arg0, 1);
+        sp38 = func_800AE080(((Ds2_93864_50*)arg0->unk50)->unk0);
+        if (sp3C != 0)
+        {
+            P = (Ds2_93864_50*)arg0->unk50;
+            if (P->unk12 != 0)
+            {
+                func_800DF720(func_80100AC4((s16)P->unk12));
+                func_800DF818(func_80100A74(((Ds2_93864_50*)arg0->unk50)->unk12, 0));
+                P = (Ds2_93864_50*)arg0->unk50;
+            }
+            func_800DF714(P->unk8);
+            func_800DF72C(sp38);
+            func_800A06E8(arg0);
+            func_800DF47C((s32 (*)(Actor*))func_80092234, (Actor*)arg0);
+            func_800DF440(0);
+            if (func_800A946C() == 1)
+            {
+                func_800DF574(1);
+            }
+        }
+        break;
+    case 1:
+        sp40 = ((Ds2_93864_50*)arg0->unk50)->unk98;
+        sp3C = (s32)func_80093738(arg0);
+        sp38 = func_800AE080(((Ds2_93864_50*)arg0->unk50)->unk90);
+        ml_vec3f_copy(sp50, ((Ds2_93864_50*)arg0->unk50)->unkAC);
+        ml_vec3f_copy(sp5C, ((Ds2_93864_50*)arg0->unk50)->unkB8);
+        if (sp3C != 0)
+        {
+            P = (Ds2_93864_50*)arg0->unk50;
+            if (P->unkA0 != 0)
+            {
+                func_800DF720(func_80100AC4((s16)P->unkA0));
+                func_800DF818(func_80100A74(((Ds2_93864_50*)arg0->unk50)->unkA0, 0));
+                P = (Ds2_93864_50*)arg0->unk50;
+            }
+            func_800DF714(P->unk94);
+            func_800DF72C(sp38);
+            func_800DF3E0();
+            func_800DF47C((s32 (*)(Actor*))func_80092224, (Actor*)arg0);
+            func_800A0714(arg0, ((Ds2_93864_50*)arg0->unk50)->unk9C);
+        }
+        break;
+    }
+    ml_vec3f_copy(sp44, ((Ds2_93864_50*)arg0->unk50)->unk2C);
+    ml_vec3f_add(sp50, ((Ds2_93864_50*)arg0->unk50)->unk44);
+    ml_vec3f_add(sp44, ((Ds2_93864_50*)arg0->unk50)->unk44);
+    if (sp3C != 0)
+    {
+        func_800923A8(arg0, arg2 == 0);
+        func_800DE448(sp50, sp5C, sp40, sp44, sp3C);
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093AB8.s")
+#else
+// NONMATCHING: register allocation (a3 vs v1/a0 base), stack slot offsets and compare scheduling
+typedef struct {
+    u8 unk0;
+    u8 pad1[0xF];
+    u8 unk10;
+    u8 pad11[6];
+    u8 unk17;
+    u8 unk18;
+    u8 unk19;
+    u8 pad1A[2];
+    f32 unk1C;
+    u8 pad20[0x44];
+    f32 unk64[3];
+    u8 pad70[4];
+    f32 unk74;
+    u8 pad78[0x29];
+    u8 unkA1;
+    u8 unkA2;
+    u8 unkA3;
+    u8 unkA4;
+    u8 unkA5;
+    u8 unkA6[6];
+    f32 unkAC[3];
+    f32 unkB8[3];
+} Ds2_93AB8_50;
+
+#define DS2_Q ((Ds2_93AB8_50*)arg0->unk50)
+
+s32 _dbzone_entrypoint_4(s32, f32*, void*);
+s32 _glzone_entrypoint_6(s32, void*, s32);
+
+void func_80093AB8(PlayerState* arg0, void* arg1)
+{
+    f32 sp34[3];
+    s32 sp2C;
+    s32 sp40;
+    s32 sp44;
+
+    if (DS2_Q->unk17 == 0)
+    {
+        return;
+    }
+    sp44 = func_800A89F8();
+    switch (DS2_Q->unkA2)
+    {
+    case 1:
+        sp40 = 3;
+        break;
+    case 2:
+    case 3:
+        switch (DS2_Q->unk19)
+        {
+        case 0:
+            sp40 = 3;
+            break;
+        case 1:
+            sp40 = 3;
+            if (func_800A4C68(arg0) == sp44)
+            {
+                if (DS2_Q->unkA3 != 0)
+                {
+                    sp40 = 1;
+                }
+                else if (DS2_Q->unk18 == 0)
+                {
+                    sp40 = 0;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    if (sp40 == 0)
+    {
+        return;
+    }
+    if (sp40 != 1 && sp40 == 3)
+    {
+        player_getCoords(arg0, sp34);
+        if (func_800E3E8C((s32)sp34, DS2_Q->unk74 * DS2_Q->unk1C) == 0)
+        {
+            return;
+        }
+        sp2C = func_800BEC1C();
+        if (sp2C != 0)
+        {
+            if (DS2_Q->unkA5 == 0)
+            {
+                DS2_Q->unkA5 = 1;
+                ml_vec3f_add(sp34, DS2_Q->unk64);
+                DS2_Q->unkA4 = _dbzone_entrypoint_4(func_800BEC28(0), sp34, DS2_Q->unkA6);
+            }
+            if (DS2_Q->unkA4 != 0)
+            {
+                if (_glzone_entrypoint_6(sp2C, DS2_Q->unkA6, DS2_Q->unkA4) == 0)
+                {
+                    return;
+                }
+            }
+        }
+    }
+    switch (DS2_Q->unkA2)
+    {
+    case 1:
+        if (DS2_Q->unk18 == 0)
+        {
+            if (func_800A4C68(arg0) == sp44)
+            {
+                return;
+            }
+        }
+        if (DS2_Q->unk10 == 0)
+        {
+            func_8008CA98(arg0);
+            func_8009375C(arg0, arg1, 0);
+        }
+        func_80093864(arg0, arg1, 0);
+        if (DS2_Q->unkA3 != 0)
+        {
+            func_8009216C(arg0, DS2_Q->unkAC, DS2_Q->unkB8);
+            if (DS2_Q->unkA1 == 0)
+            {
+                func_8008D058(arg0);
+                func_8009375C(arg0, arg1, 1);
+            }
+            func_80093864(arg0, arg1, 1);
+        }
+        break;
+    case 2:
+        if (sp40 == 3)
+        {
+            if (DS2_Q->unk10 == 0)
+            {
+                _bsfirstp_entrypoint_1(arg0, 0);
+                func_8009375C(arg0, arg1, 0);
+            }
+            func_80093864(arg0, arg1, 0);
+        }
+        break;
+    case 3:
+        if (sp40 == 3)
+        {
+            if (DS2_Q->unk10 == 0)
+            {
+                _bsfirstp_entrypoint_1(arg0, 0);
+                func_8009375C(arg0, arg1, 0);
+            }
+            func_80093864(arg0, arg1, 0);
+        }
+        break;
+    }
+}
+
+#undef DS2_Q
+#endif
 
 s32 func_80093DF4(PlayerState* arg0, s32 arg1)
 {
@@ -869,7 +1329,57 @@ void func_80093FD4(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094070.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800941C8.s")
+#else
+// NONMATCHING: stack frame size / spill slots only
+typedef struct {
+    u8 pad0[0x12];
+    u8 unk12;
+    u8 pad13[0xF9];
+    s32 unk10C;
+    s32 unk110;
+    f32 unk114;
+} Ds2_941C8_50;
+
+void func_800941C8(PlayerState* arg0, s32 arg1)
+{
+    void* sp2C;
+    s32 sp28;
+    Ds2_941C8_50* p;
+
+    p = (Ds2_941C8_50*)arg0->unk50;
+    if (p->unk10C != 0)
+    {
+        func_800D70F8(p->unk10C, 0);
+        func_800D6CEC(((Ds2_941C8_50*)arg0->unk50)->unk10C);
+        p = (Ds2_941C8_50*)arg0->unk50;
+    }
+    if (p->unk12 != 0)
+    {
+        func_80100E18((s16)p->unk12);
+        ((Ds2_941C8_50*)arg0->unk50)->unk12 = 0;
+        p = (Ds2_941C8_50*)arg0->unk50;
+    }
+    p->unk10C = arg1;
+    ((Ds2_941C8_50*)arg0->unk50)->unk110 = 0;
+    if (arg1 != 0)
+    {
+        ((Ds2_941C8_50*)arg0->unk50)->unk114 = 0.0f;
+        sp2C = func_80093F7C(arg0, 0);
+        func_800D70F8(((Ds2_941C8_50*)arg0->unk50)->unk10C, 1);
+        if (func_800B26F0((s32)sp2C) != 0)
+        {
+            sp28 = 1;
+        }
+        else
+        {
+            sp28 = 0;
+        }
+        ((Ds2_941C8_50*)arg0->unk50)->unk12 = func_80100D24(sp2C, ((Ds2_941C8_50*)arg0->unk50)->unk10C, sp28, func_800A25D0(arg0), 0, 0);
+    }
+}
+#endif
 
 typedef struct {
     u8 pad[0x110];

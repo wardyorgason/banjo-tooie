@@ -14,12 +14,75 @@ extern s32 func_8001211C(void);
 extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 extern f32 D_80127938[];
+extern f32 D_80127968[];
+extern f32 D_80125610;
+extern f32 ml_vec3f_magnitude_sq(f32 *);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern void ml_vec3f_cross_product(f32 *, f32 *, f32 *);
+extern f32 sqrtf(f32);
+extern void ml_vec3s_to_vec3f(f32 *, s16 *);
+extern void func_80019CD4(void);
+extern void func_8001980C(f32 *, f32 *, f32, f32 *);
+extern void func_800193C4(f32 *, f32 *);
+extern void func_80019750(f32 *, f32 *, f32, f32 *);
+extern void func_80019224(f32 *, f32 *);
+extern s32 func_800AB0BC(void *, void *, f32 *, f32 *, f32 *, s32);
+extern s32 func_800AC978(void *, void *, f32 *, f32, f32 *, s32);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern f32 D_8012795C[];
 extern Unk8012798C *D_8012798C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA2A0.s")
+void func_800AA2A0(s16 *arg0, s32 *arg1, f32 *arg2) {
+    s32 i;
 
+    if (arg0[9] == 0) {
+        arg1[2] = 0;
+        arg1[1] = 0;
+        arg1[0] = 0;
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        if (arg2[i] >= 0.0f) {
+            arg1[i] = (s32)arg2[i] / arg0[9];
+        } else {
+            arg1[i] = (s32)arg2[i] / arg0[9] - 1;
+        }
+        if (arg1[i] < arg0[i]) {
+            arg1[i] = arg0[i];
+        }
+        if (arg0[i + 3] < arg1[i]) {
+            arg1[i] = arg0[i + 3];
+        }
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA3B4.s")
+#else
+// NONMATCHING: saved-register assignment and instruction scheduling only
+void func_800AA3B4(u16 *arg0, u8 *arg1) {
+    u8 *src;
+    f32 *dst;
+    f32 *tbl;
+
+    if (arg0 != NULL) {
+        tbl = D_80127938;
+        dst = D_80127938;
+        arg1 += 0x18;
+        do {
+            src = arg1 + (*arg0 << 4);
+            ml_vec3s_to_vec3f(dst, (s16 *)src);
+            arg0++;
+            dst += 3;
+            tbl[9] = (f32)(u32)src[0xC];
+            tbl[10] = (f32)(u32)src[0xD];
+            tbl[11] = (f32)(u32)src[0xE];
+            tbl[12] = (f32)(u32)src[0xF];
+            tbl += 4;
+        } while (tbl != D_80127968);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA4D4.s")
 
@@ -77,9 +140,45 @@ u16 func_800AADE4(void *arg0) {
     return *(u16 *)((u8 *)arg0 + 0x14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AADEC.s")
+s32 func_800AADEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 mag;
+    f32 inv;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAEF4.s")
+    ml_getdiff_vec3f(sp3C, arg1, arg0);
+    mag = ml_vec3f_magnitude_sq(sp3C);
+    if (mag < D_80125610) {
+        return ml_vec3f_distance_sq(arg0, arg2) < arg3;
+    }
+    inv = 1.0f / sqrtf(mag);
+    sp3C[0] = sp3C[0] * inv;
+    sp3C[1] = sp3C[1] * inv;
+    sp3C[2] = sp3C[2] * inv;
+    ml_getdiff_vec3f(sp30, arg2, arg0);
+    ml_vec3f_cross_product(sp24, sp30, sp3C);
+    return ml_vec3f_magnitude_sq(sp24) < arg3;
+}
+
+s32 func_800AAEF4(f32 *arg0, f32 arg1, f32 *arg2, f32 *arg3) {
+    f32 sp3C[3];
+    f32 sp34[2];
+    f32 r;
+    f32 d;
+
+    r = arg1 * arg1;
+    if (!func_800AADEC(arg2, arg3, arg0, r)) {
+        return 0;
+    }
+    ml_vec3f_assign_value(sp3C, (arg2[0] + arg3[0]) * 0.5f, (arg2[1] + arg3[1]) * 0.5f, (arg2[2] + arg3[2]) * 0.5f);
+    sp34[0] = ml_vec3f_distance_sq(sp3C, arg0);
+    d = ml_vec3f_distance_sq(sp3C, arg2);
+    if (d + r + (r + r) * d <= sp34[0]) {
+        return 0;
+    }
+    return 1;
+}
 
 void func_800AAFEC(f32 *arg0, f32 *arg1, s32 *arg2, s32 *arg3, f32 *arg4) {
     s32 i;
@@ -100,7 +199,38 @@ void func_800AAFEC(f32 *arg0, f32 *arg1, s32 *arg2, s32 *arg3, f32 *arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB0BC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB868.s")
+#else
+// NONMATCHING: stack frame size (locals sit 8 bytes lower); otherwise identical
+s32 func_800AB868(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, f32 *arg6, f32 *arg7, s32 arg8) {
+    f32 sp44[3];
+    f32 sp38[3];
+    s32 ret;
+    f32 *p;
+
+    func_80019CD4();
+    func_8001980C(arg2, arg3, arg4, NULL);
+    func_800193C4(sp44, arg5);
+    func_800193C4(sp38, arg6);
+    ret = func_800AB0BC(arg0, arg1, sp44, sp38, arg7, arg8);
+    if (ret == 0) {
+        return 0;
+    }
+    func_80019CD4();
+    func_80019750(arg2, arg3, arg4, NULL);
+    func_800193C4(arg6, sp38);
+    p = D_80127938;
+    do {
+        func_80019224(p, p);
+        p += 3;
+    } while (p != D_8012795C);
+    func_80019CD4();
+    func_80019750(NULL, arg3, 1.0f, NULL);
+    func_80019224(arg7, arg7);
+    return ret;
+}
+#endif
 
 void func_800AB980(void) {
     D_8012798C = heap_alloc(0x484);
@@ -243,7 +373,36 @@ void func_800ABC58(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 *arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC978.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD1AC.s")
+#else
+// NONMATCHING: stack frame size / local slot offsets only
+s32 func_800AD1AC(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, f32 arg6, f32 *arg7, s32 arg8) {
+    f32 sp3C[3];
+    s32 ret;
+    f32 *p;
+
+    func_80019CD4();
+    func_8001980C(arg2, arg3, arg4, NULL);
+    func_80019224(sp3C, arg5);
+    ret = func_800AC978(arg0, arg1, sp3C, arg6 / arg4, arg7, arg8);
+    if (ret == 0) {
+        return 0;
+    }
+    func_80019CD4();
+    func_80019750(arg2, arg3, arg4, NULL);
+    func_80019224(arg5, sp3C);
+    p = D_80127938;
+    do {
+        func_80019224(p, p);
+        p += 3;
+    } while (p != D_8012795C);
+    func_80019CD4();
+    func_80019750(NULL, arg3, 1.0f, NULL);
+    func_80019224(arg7, arg7);
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD2C8.s")
 
