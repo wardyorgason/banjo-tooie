@@ -64,6 +64,18 @@ Actor *func_80108474(u32, f32 *, s32);
 void func_800EF6A8(f32 *, f32 *, f32, f32, f32);
 void func_8080105C_chflysaucer(Actor *, s32, s32);
 
+/* prototypes for the ds4 unit */
+void func_800E41CC(f32 *);
+void func_800E3BAC(f32 *);
+void func_800E3C30(f32 *);
+void func_800E3CE8(void);
+void func_800E44FC(s32);
+void func_800E4208(void);
+void func_80101970(Actor *);
+void func_800DF47C(s32 (*)(Actor *), Actor *);
+s32 func_801015D0(Actor *);
+void func_808031C8_chflysaucer(Actor *);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
 #else
@@ -842,7 +854,73 @@ void func_80803224_chflysaucer(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080329C_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808035C4_chflysaucer.s")
+#else
+// NONMATCHING: frame 8 bytes, spill slots, zero-float build, float reg numbering, delay slot
+void func_808035C4_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp38[3];
+    f32 *rot;
+    void *unk34;
+    f32 *unk2C;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800DF744(1, 0);
+    switch (mem[0x24]) {
+    case 2:
+        func_800E41CC(sp60);
+        ml_vec3f_assign_value(sp54, 0.0f, 0.0f, 300.0f);
+        ml_vec3f_clear(sp48);
+        func_800E3BAC(sp54);
+        func_800E3C30(sp48);
+        func_800E3CE8();
+        func_800E44FC(arg1);
+        ml_vec3f_assign_value(sp60, -10.0f, -180.0f, 0.0f);
+        ml_vec3f_assign_value(sp6C, 0.0f, -180.0f, 163.0f);
+        break;
+    case 1:
+        rot = arg0->rotation;
+        ml_vec3f_copy(sp60, rot);
+        ml_vec3f_copy(sp38, rot);
+        sp38[2] = -sp38[2];
+        func_800EF6A8(sp6C, sp38, 0.0f, -180.0f, 0.0f);
+        ml_vec3f_add(sp6C, arg0->position);
+        sp6C[2] = -sp6C[2];
+        break;
+    case 0:
+        func_800DF744(1, 1);
+        /* fallthrough */
+    case 3:
+        ml_vec3f_copy(sp6C, arg0->position);
+        ml_vec3f_copy(sp60, arg0->rotation);
+        sp6C[2] = -sp6C[2];
+        break;
+    }
+    if (!(arg0->unk64_20)) {
+        func_808031C8_chflysaucer(arg0);
+    }
+    func_80101970(arg0);
+    func_800DF47C(func_801015D0, arg0);
+    unk2C = func_801018D8(arg0);
+    func_800DE448(sp6C, sp60, arg0->scale, unk2C, func_8010347C(arg0->unk0));
+    sp60[0] -= 5.0f;
+    if (arg0->unk7C_12) {
+        unk34 = func_800B27E0((void *)func_801039E4(arg0->unk0));
+        func_8080329C_chflysaucer(arg0, sp6C, sp60, arg1);
+        func_800AE630(func_800AE080(arg0->unk0->unk10), unk34, 3, mem + 0xC);
+    }
+    if (mem[0x24] == 2) {
+        func_800E4208();
+        func_800E44FC(arg1);
+    }
+}
+#endif
 
 extern ActorData D_80804668_chflysaucer;
 ActorData* chflysaucer_entrypoint_1()
