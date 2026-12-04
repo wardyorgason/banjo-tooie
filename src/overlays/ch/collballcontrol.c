@@ -192,7 +192,61 @@ void func_808001B8_chcollballcontrol(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808002B8_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808006FC_chcollballcontrol.s")
+void func_808006FC_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    f32 dt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    *(f32 *)mem = *(f32 *)mem - dt;
+    *(f32 *)(mem + 4) = *(f32 *)(mem + 4) - dt;
+    switch (arg0->unk70_10) {
+        case 1:
+            _sukickball_entrypoint_17(arg0);
+            if (flag_getValue(0x6AD) == 0 && arg0->unk79_4 != 1 && arg0->unk64_20 == 0) {
+                if (arg0->unk79_4 == 2) {
+                    _capod_entrypoint_14();
+                }
+                if (mem[0x39] == 0 || mem[0x39] == 1 || mem[0x39] == 2) {
+                    func_800A54F8(0);
+                }
+                func_80800000_chcollballcontrol(arg0, 0x127A, 0);
+                *(u8 *)((u8 *)arg0 + 0x72) = (*(u8 *)((u8 *)arg0 + 0x72) & 0xFF03) | 0xC;
+            }
+            break;
+        case 3:
+            _sukickball_entrypoint_17(arg0);
+            break;
+        case 6:
+            _sukickball_entrypoint_19(arg0, 1, mem[0x3A]);
+            break;
+        case 4:
+            _sukickball_entrypoint_19(arg0, 0, mem[0x3A]);
+            func_808011E8_chcollballcontrol(arg0);
+            if (func_800CEB54(0, 6.0f) != 0) {
+                func_800FDC28(0x10);
+            } else if (func_800CEAD0(0) != 0) {
+                func_808008FC_chcollballcontrol(arg0);
+            }
+            break;
+        case 7:
+            func_808011E8_chcollballcontrol(arg0);
+            break;
+        case 8:
+            _sukickball_entrypoint_19(arg0, 1, mem[0x3A]);
+            if (0.0f < arg0->unk58) {
+                arg0->unk58 = arg0->unk58 - time_getDelta();
+            } else {
+                _gcgoto_entrypoint_1(0x12D, 5);
+            }
+            break;
+        case 2:
+        case 5:
+        default:
+            break;
+    }
+}
 
 s32 _sumultiscore_entrypoint_2(void *, s32 *, s32 *, s32, s32);
 void func_800AA200();
