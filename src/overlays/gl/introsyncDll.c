@@ -93,4 +93,29 @@ f32 glintrosyncDll_entrypoint_5(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_6.s")
+#else
+// NONMATCHING: base register is D_80127194 with displacement 1100/1096 instead of D_80127194+0x43C with 0x10/0xC, and the two loop-bound addius are scheduled in the other order
+void glintrosyncDll_entrypoint_6(s32 arg0) {
+    IntroSyncSpeed *p;
+    IntroSyncSpeed *end;
+
+    if (_gcsectionDll_entrypoint_4() == 0xD) {
+        D_80127194.unk43C.unk10 = 1;
+    } else {
+        D_80127194.unk43C.unk10 = 0;
+    }
+    D_80127194.unk43C.unkC = 1.0f;
+    if (D_80127194.unk43C.unk10) {
+        p = D_808004F8_glintrosyncDll;
+        end = p + 27;
+        for (; p != end; p++) {
+            if (p->unk0 == arg0) {
+                D_80127194.unk43C.unkC = p->unk4;
+                break;
+            }
+        }
+    }
+}
+#endif
