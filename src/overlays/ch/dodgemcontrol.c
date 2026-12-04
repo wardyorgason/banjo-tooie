@@ -33,6 +33,15 @@ extern s32 func_800CEAD0(s32);
 extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern s32 func_800F0064(f32 *, f32, f32 *);
+extern f32 ml_vec3f_magnitude(f32 *);
+extern void ml_vec3f_set_length(f32 *, f32);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern void ml_vec3f_sum(f32 *, f32 *, f32 *);
+typedef struct {
+    f32 v[3];
+} DodgemF32x3;
+extern DodgemF32x3 D_80804E0C_chdodgemcontrol;
 extern void *func_80104248(Actor *);
 extern void anctrl_setIndex(void *, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
@@ -277,7 +286,36 @@ void func_80800FC4_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801084_chdodgemcontrol.s")
+s32 func_80801084_chdodgemcontrol(f32 *arg0, f32 *arg1, f32 arg2)
+{
+    DodgemF32x3 sp4C;
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp30;
+    f32 sp2C;
+
+    if (func_800F0064(arg0, arg2, arg1) != 0) {
+        sp4C = D_80804E0C_chdodgemcontrol;
+        sp30 = arg1[1];
+        sp2C = arg0[1];
+        ml_vec3f_copy(sp40, arg0);
+        ml_vec3f_copy(sp34, arg1);
+        if (arg1[0] == arg0[0] && arg1[2] == arg0[2]) {
+            arg1[0] += rand_fBounded(-5.0f, 5.0f);
+            arg1[2] += rand_fBounded(-5.0f, 5.0f);
+        }
+        sp4C.v[0] = arg0[0] - arg1[0];
+        sp4C.v[1] = arg0[1] - arg1[1];
+        sp4C.v[2] = arg0[2] - arg1[2];
+        ml_vec3f_set_length(sp4C.v, ml_vec3f_magnitude(sp4C.v) + 5.0f);
+        ml_getdiff_vec3f(arg1, sp40, sp4C.v);
+        ml_vec3f_sum(arg0, sp34, sp4C.v);
+        arg1[1] = sp30;
+        arg0[1] = sp2C;
+        return 1;
+    }
+    return 0;
+}
 
 f32 func_80801214_chdodgemcontrol(s32 arg0)
 {
