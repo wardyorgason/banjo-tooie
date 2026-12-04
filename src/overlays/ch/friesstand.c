@@ -38,7 +38,86 @@ void func_80800030_chfriesstand(Actor* arg0)
     }
 }
 
+void func_808005F0_chfriesstand(Actor* arg0);
+void func_80800620_chfriesstand(Actor* arg0);
+void func_808006D4_chfriesstand(Actor* arg0);
+void func_808009A4_chfriesstand(Actor* arg0);
+void func_800F4EC8(s32, f32*, f32, f32, f32);
+extern u32 D_80800FE8_chfriesstand;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808000C4_chfriesstand.s")
+#else
+// NONMATCHING: spill slot of pos is sp+40 instead of sp+44; jump table in .rodata
+void func_808000C4_chfriesstand(Actor* arg0)
+{
+    f32* pos;
+
+    if (actor_getAdditionalMem(arg0, 1) != 0) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        if (func_801022E4(arg0) != 0xD0 || !func_80102320(arg0, 0.45f, 0.85f)) {
+            _suexpression_entrypoint_18((s32)actor_getAdditionalMem(arg0, 1), 1);
+        }
+    }
+    func_800F4EC8(character_getActiveIndex(), (f32*)arg0->actorData, 300.0f, -10.0f, 200.0f);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        func_808005F0_chfriesstand(arg0);
+        if (func_80101E14(arg0, 0.999f)) {
+            if (arg0->unk6C_0 < 2) {
+                arg0->unk6C_0++;
+            } else {
+                func_80102424(arg0, 2);
+            }
+        }
+        func_808009A4_chfriesstand(arg0);
+        break;
+    case 2:
+        func_80800620_chfriesstand(arg0);
+        func_808006D4_chfriesstand(arg0);
+        if (func_80101DDC(arg0)) {
+            arg0->unk6C_0 = 0;
+            func_80102424(arg0, 1);
+        }
+        func_808009A4_chfriesstand(arg0);
+        break;
+    case 3:
+        func_808005F0_chfriesstand(arg0);
+        break;
+    case 4:
+        pos = arg0->position;
+        _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80800FE8_chfriesstand, 0.7f);
+        if (func_80101E14(arg0, 0.837f)) {
+            if (arg0->unk3C != 0) {
+                func_800FC660(0xE);
+                inventory_addValue(0x4C, 5 - inventory_getValue(0x4C));
+                func_800FFA88(arg0->unk3C);
+                arg0->unk3C = 0;
+            }
+            _subaddiedialog_entrypoint_11(arg0->unk0,
+                                          character_includedInTransformMask(character_getActiveIndex(), 0x200) ? 0x110B : 0x10FD,
+                                          6, pos, 0x51);
+        }
+        if (func_80101DDC(arg0)) {
+            arg0->unk6C_0 = 0;
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 5:
+        func_808005F0_chfriesstand(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 6);
+        }
+        break;
+    case 6:
+        func_80800620_chfriesstand(arg0);
+        func_808006D4_chfriesstand(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 5);
+        }
+        break;
+    }
+}
+#endif
 
 void func_80800398_chfriesstand(Actor* arg0)
 {
