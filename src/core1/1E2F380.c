@@ -346,7 +346,25 @@ void func_80018820(s32 arg0, f32 arg1, f32 arg2) {
     func_800187B4(arg0, arg1, arg1, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80018854.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x40 (two locals spilled 4 bytes higher), everything else identical
+void func_80018854(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+    s32 a;
+    s32 b;
+
+    if (D_8007B2D0[arg0].unk0 == 0) {
+        return;
+    }
+    a = (s32)(arg1 * 524288.0f);
+    func_800C9EAC(0.0f, (u32*)func_800183D4, arg0, 0, a, (s32)(arg3 * 524288.0f));
+    b = (s32)(arg2 * 524288.0f);
+    func_800C9EAC(arg3, (u32*)func_800183D4, arg0, a, b, (s32)(arg4 * 524288.0f));
+    func_800C9EAC(arg3 + arg4, (u32*)func_800183D4, arg0, b, b, (s32)(arg5 * 524288.0f));
+    func_800C9EAC(arg3 + arg4 + arg5, (u32*)func_800183D4, arg0, b, 0, (s32)(arg6 * 524288.0f));
+}
+#endif
 
 typedef struct {
     f32 x;
