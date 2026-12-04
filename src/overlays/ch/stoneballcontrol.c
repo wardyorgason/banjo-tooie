@@ -629,7 +629,36 @@ void func_8080419C_chstoneballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
+f32 func_80102D78(Actor *, f32 *);
+s32 func_80102CF4(Actor *, f32);
+void func_80102B2C(Actor *, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804218_chstoneballcontrol.s")
+#else
+// NONMATCHING: register numbers only (t9/t0 in the original, t8/t9 in ours)
+void func_80804218_chstoneballcontrol(Actor *arg0)
+{
+    Actor *a;
+    s32 r;
+
+    a = func_80106790(arg0->unk3C);
+    r = _sukickball_entrypoint_12(a, arg0->unk6C_0);
+    if (r == 1) {
+        _sukickball_entrypoint_4(arg0->unk6C_0, (f32 *)((u8 *)arg0 + 0x18));
+    }
+    arg0->unk54 = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+    if (!func_80102CF4(arg0, 16.0f)) {
+        func_80102B2C(arg0, 16.0f);
+    } else if (!func_80102CF4(arg0, 4.0f)) {
+        func_80102B2C(arg0, 4.0f);
+    } else {
+        arg0->unk58 = rand_fBounded(10.0f, 16.0f);
+        *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+        func_80800B4C_chstoneballcontrol(arg0, 2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804304_chstoneballcontrol.s")
 
