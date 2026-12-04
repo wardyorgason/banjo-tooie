@@ -114,7 +114,216 @@ void func_80800280_chpiranha(Actor *arg0)
     arg0->unk6C_0 = arg0->unk74_7;
 }
 
+f32 time_getDelta(void);
+f32 func_800EFC7C(f32 *, f32 *);
+f32 func_80800CAC_chpiranha(void);
+f32 func_80090010(void);
+s32 func_8010C9B0(f32 *, u32);
+s32 func_800C2FDC(u8);
+Actor *func_80106790(Unk80132ED0 *);
+s32 func_800BF0E0(f32 *, f32 *, f32, f32 *, s32, s32);
+s32 func_8010D284(void);
+void func_80090434(s32);
+void func_8008FE94(s32, f32 *);
+void func_800EFCD8(f32[3], f32, f32);
+void func_800FFA88(Unk80132ED0 *);
+void ml_vec3f_copy(f32 *, f32 *);
+f32 ml_vec3f_dot_product(f32 *, f32 *);
+void ml_vec3f_normalizeMagnitude(f32 *);
+void ml_getScaledVec3f(f32 *, f32 *, f32);
+void func_80801250_chpiranha(f32 *, f32 *, f32 *, f32, f32, f32 *, f32 *);
+void func_80801420_chpiranha(Actor *);
+void func_80801508_chpiranha(Actor *);
+void func_8080154C_chpiranha(Actor *);
+s32 func_80801638_chpiranha(Actor *);
+void func_80801690_chpiranha(Actor *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_808002A0_chpiranha.s")
+#else
+// NONMATCHING: frame 168 vs 176 (locals 8 bytes low), unk6C_0-- != 0 test as sltu instead of sltiu/xori, .rodata vs R_/jtbl_ labels
+void func_808002A0_chpiranha(Actor *arg0)
+{
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 sp80[3];
+    PiranhaMem *mem;
+    f32 sp70[3];
+    f32 delta;
+    f32 dist;
+    Actor *v;
+    f32 sp50[3];
+    f32 sp44[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    delta = time_getDelta();
+    if (!func_8010C9B0(arg0->position, 0x5DC) && arg0->unk5F != 0) {
+        func_800C2FDC(arg0->unk5F);
+        arg0->unk5F = 0;
+        flag_setValue(0x6A8, 0);
+    }
+    if (arg0->unk3C != NULL && arg0->unk3C->unk24_22 == 0x22F) {
+        ml_vec3f_copy((f32 *)((u8 *)mem + 4), func_80106790(arg0->unk3C)->position);
+        *(f32 *)((u8 *)mem + 8) += 250.0f;
+    }
+    ml_vec3f_copy(sp98, arg0->position);
+    ml_getScaledVec3f(sp8C, (f32 *)((u8 *)arg0 + 0x28), delta);
+    ml_vec3f_add(sp8C, arg0->position);
+    if (func_800BF0E0(sp98, sp8C, 75.0f, sp80, 3, 0)) {
+        ml_vec3f_normalizeMagnitude(sp80);
+        ml_getScaledVec3f((f32 *)((u8 *)arg0 + 0x28), sp80,
+                          ml_vec3f_dot_product((f32 *)((u8 *)arg0 + 0x28), sp80) * -1.5f);
+        ml_getScaledVec3f((f32 *)((u8 *)arg0 + 0x18), sp80, 37.5f);
+        ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), arg0->position);
+        if (arg0->unk70_10 != 6) {
+            *((u8 *)mem + 2) = arg0->unk70_10;
+            func_80800218_chpiranha(arg0, 6);
+        }
+    }
+    func_80801250_chpiranha((f32 *)((u8 *)arg0 + 0x18), arg0->position, (f32 *)((u8 *)arg0 + 0x28),
+                            *(f32 *)((u8 *)arg0 + 0x24), 100.0f, NULL, spA4);
+    func_8008FE94(5, sp70);
+    dist = func_800EFC7C(arg0->position, (f32 *)((u8 *)arg0 + 0x18));
+    switch (arg0->unk70_10) {
+    case 7:
+        if (arg0->unk3C != NULL) {
+            v = func_80106790(arg0->unk3C);
+            if (arg0->unk3C->unk24_22 == 0x22F) {
+                ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), (f32 *)((u8 *)mem + 4));
+                ml_vec3f_copy(arg0->position, (f32 *)((u8 *)mem + 4));
+            }
+            if (v->unk70_10 == 2) {
+                *(f32 *)((u8 *)mem + 8) += 150.0f;
+                func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)mem + 4), 100.0f);
+                func_80800218_chpiranha(arg0, 2);
+                arg0->unk3C = NULL;
+                arg0->unk58 = 0.0f;
+            }
+        } else {
+            *(f32 *)((u8 *)mem + 8) += 150.0f;
+            func_80800218_chpiranha(arg0, 3);
+        }
+        break;
+    case 1:
+        if (func_80801638_chpiranha(arg0)) {
+            func_80800218_chpiranha(arg0, 2);
+        }
+        if (arg0->unk3C != NULL && arg0->unk3C->unk24_22 == 0x22F) {
+            ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), (f32 *)((u8 *)mem + 4));
+            ml_vec3f_copy(arg0->position, (f32 *)((u8 *)mem + 4));
+        }
+        if (dist < 2500.0f) {
+            func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)mem + 4), 100.0f);
+        }
+        break;
+    case 2:
+        if (dist < 2500.0f) {
+            func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)mem + 4), 100.0f);
+        }
+        func_80801508_chpiranha(arg0);
+        break;
+    case 3:
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), sp70);
+        *(f32 *)((u8 *)arg0 + 0x1C) += 50.0f;
+        if (arg0->unk0->unk24_22 == 0x2C2) {
+            arg0->unk58 += delta;
+            if (dist < 2500.0f && 0.5f < arg0->unk58 && 0.0f < (f32)arg0->unk6C_0 && func_8010D284() != 3 &&
+                5000.0f < func_80800CAC_chpiranha()) {
+                func_80090434(0xD);
+                arg0->unk58 -= 0.5f;
+            }
+            if (2500.0f < dist) {
+                sp50[1] = 0.0f;
+                func_800EFCD8(sp50, func_80090010(), 100.0f);
+                ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), sp50);
+                if (*(f32 *)((u8 *)arg0 + 0x24) < 250.0f) {
+                    *(f32 *)((u8 *)arg0 + 0x24) *= 1.1f;
+                }
+            }
+            if (7500.0f < dist) {
+                if (*(f32 *)((u8 *)arg0 + 0x24) < 250.0f) {
+                    *(f32 *)((u8 *)arg0 + 0x24) *= 1.1f;
+                } else if (100.0f < *(f32 *)((u8 *)arg0 + 0x24)) {
+                    *(f32 *)((u8 *)arg0 + 0x24) *= 0.9f;
+                }
+            }
+            if (dist < 2750.0f) {
+                func_80800EFC_chpiranha(arg0, sp70, 50.0f);
+                func_80800218_chpiranha(arg0, 4);
+            }
+        } else {
+            if (*(f32 *)((u8 *)arg0 + 0x24) < 100.0f) {
+                *(f32 *)((u8 *)arg0 + 0x24) += 5.0f;
+            } else if (100.0f < *(f32 *)((u8 *)arg0 + 0x24)) {
+                *(f32 *)((u8 *)arg0 + 0x24) -= 5.0f;
+            }
+            if (dist < 2500.0f) {
+                func_80800EFC_chpiranha(arg0, sp70, 50.0f);
+                func_80800218_chpiranha(arg0, 4);
+            }
+        }
+        func_8080154C_chpiranha(arg0);
+        break;
+    case 4:
+        sp70[1] += 50.0f;
+        arg0->unk58 += delta;
+        if (arg0->unk0->unk24_22 == 0x2C2) {
+            if (0.5f < arg0->unk58 && 0.0f < (f32)arg0->unk6C_0 && func_8010D284() != 3 &&
+                5000.0f < func_80800CAC_chpiranha()) {
+                func_80090434(0xD);
+                arg0->unk58 -= 0.5f;
+            }
+        } else {
+            if (0.5f < arg0->unk58 && 0.0f < (f32)arg0->unk6C_0 && func_8010D284() != 3) {
+                func_80090434(0xD);
+                arg0->unk58 -= 0.5f;
+            }
+        }
+        if (0.2f < arg0->unk58 && func_8010D284() == 3) {
+            if (arg0->unk6C_0-- != 0) {
+                ml_vec3f_sum(sp44, mem->fish[arg0->unk6C_0].unk0, arg0->position);
+                func_80801690_chpiranha(arg0, sp44);
+                arg0->unk58 -= 0.2f;
+            }
+        }
+        if (arg0->unk6C_0 == 0) {
+            func_800FFA88(arg0->unk0);
+        }
+        if (dist < 2500.0f) {
+            func_80800EFC_chpiranha(arg0, sp70, 50.0f);
+        }
+        if (2500.0f < dist || 0.0f < func_80800CAC_chpiranha()) {
+            func_80800218_chpiranha(arg0, 3);
+        } else {
+            func_8080154C_chpiranha(arg0);
+        }
+        break;
+    case 5:
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), (f32 *)((u8 *)mem + 4));
+        if (arg0->unk0->unk24_22 != 0x2C2) {
+            if (dist < 2500.0f) {
+                func_80800218_chpiranha(arg0, 2);
+            }
+            func_80801508_chpiranha(arg0);
+        } else if (7500.0f < func_80800CAC_chpiranha() && dist < 2500.0f) {
+            func_80800218_chpiranha(arg0, 2);
+        }
+        break;
+    case 6:
+        if (dist < 2500.0f) {
+            func_80800218_chpiranha(arg0, *((u8 *)mem + 2));
+        }
+        break;
+    }
+    if (mem->unk1 != 0) {
+        if (arg0->unk70_10 != 7) {
+            func_80801420_chpiranha(arg0);
+        }
+    }
+    mem->unk1 = 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800CAC_chpiranha.s")
