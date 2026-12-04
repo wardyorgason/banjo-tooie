@@ -14,6 +14,7 @@ void func_80101FDC(Actor*, u32);
 void func_80102FE8(Actor*, s32);
 void func_80103110(Actor*, u32);
 s32 actor_enableCollision(Actor*);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
 ActorData* chhellterskeltermouth_entrypoint_0()
 {
@@ -100,7 +101,29 @@ void func_808001BC_chhellterskeltermouth(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskeltermouth/func_80800258_chhellterskeltermouth.s")
+#else
+// NONMATCHING: result kept in $v1 and copied to $v0 at the end (`move v0,v1`) instead of
+// being built straight in $v0; branch shape, frame and all 5 jal targets identical
+s32 func_80800258_chhellterskeltermouth(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    if (arg1 == 0xA) {
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x1A, 0x2010);
+        actor_enableCollision(arg0);
+        func_80103110(arg0, 1);
+        func_80102FE8(arg0, 0);
+        func_80101FDC(arg0, 4);
+        arg0->unk58 = 2.5f;
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 void func_808002E4_chhellterskeltermouth(Actor* arg0)
 {
