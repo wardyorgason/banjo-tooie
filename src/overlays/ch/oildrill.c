@@ -66,7 +66,159 @@ void func_80800000_choildrill(Actor* arg0) {
     func_800BEF00(sp34, (f32*)arg0->actorData, sp28, 0);
 }
 
+typedef struct {
+    f32 a;
+    f32 b;
+    u8 c;
+    u8 pad9[3];
+    f32 d;
+} OildrillStep;
+
+typedef struct {
+    f32 v[3];
+} OildrillVec3;
+
+extern OildrillStep D_8080130C_choildrill[];
+extern OildrillVec3 D_80801300_choildrill;
+void func_808007DC_choildrill(Actor*, f32, s32);
+void func_808008AC_choildrill(Actor*);
+void func_8080097C_choildrill(Actor*);
+void func_80800CF0_choildrill(s32, u8, f32);
+void func_800C3F48(u32);
+f32 ml_normalizeAngle_f(f32);
+s32 func_8010262C(Unk80132ED0*, u32);
+void ml_translateAngleDist_3D(f32[3], f32, f32, f32);
+void _fxtwinkle_entrypoint_2(f32*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_80800104_choildrill.s")
+#else
+// NONMATCHING: stack slot offsets of sp5C/sp7C, temp register numbers, branch-likely vs plain branch scheduling, .rodata labels
+void func_80800104_choildrill(Actor* arg0) {
+    OildrillVec3 sp7C;
+    f32 sp74;
+    f32 sp70;
+    f32 sp64[3];
+    f32 sp5C;
+    f32 sp58;
+    s32 i;
+    s32 s1;
+    s32 s0;
+    s32 v0;
+    s32 flagsA;
+    f32 fa;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        actor_mark_delete(arg0);
+        break;
+    case 4:
+        s1 = timer_reachedValueInc(&arg0->unk58, D_8080130C_choildrill[arg0->unk74_7].a);
+        ((f32*)arg0->actorData)[7] = ml_map_f(arg0->unk58, D_8080130C_choildrill[arg0->unk74_7 - 1].a, D_8080130C_choildrill[arg0->unk74_7].a, D_8080130C_choildrill[arg0->unk74_7 - 1].b, D_8080130C_choildrill[arg0->unk74_7].b) * 180.0f;
+        if (3.0f < arg0->unk58) {
+            func_808007DC_choildrill(arg0, ml_map_f(((f32*)arg0->actorData)[7], 0.0f, 180.0f, 0.2f, 0.5f), 1);
+        }
+        if (s1 != 0) {
+            if (D_8080130C_choildrill[arg0->unk74_7].c != 0) {
+                func_80800CF0_choildrill((s32)arg0, D_8080130C_choildrill[arg0->unk74_7].c, D_8080130C_choildrill[arg0->unk74_7].d);
+            }
+            arg0->unk74_7 = arg0->unk74_7 + 1;
+            if (-1.0f == D_8080130C_choildrill[arg0->unk74_7].a) {
+                func_808009F8_choildrill(arg0, 5);
+            }
+        }
+        break;
+    case 5:
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[3])) {
+            func_800C3F48(0x8CBB5BE9);
+            fa = rand_fBounded(0.4f, 0.5f);
+            ((f32*)arg0->actorData)[5] = fa;
+            ((f32*)arg0->actorData)[3] = fa;
+        }
+        timer_reachedZero_dupe(&arg0->unk58);
+        func_808007DC_choildrill(arg0, 0.5f, 1);
+        break;
+    case 6:
+        sp7C = D_80801300_choildrill;
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            arg0->unk79_4 = arg0->unk79_4 - 1;
+            if (arg0->unk79_4 == 0) {
+                func_800C3F48(0x7FFFFC09);
+                func_808009F8_choildrill(arg0, 7);
+                ml_vec3f_copy(arg0->position, (f32*)arg0->actorData);
+            } else {
+                func_800C3F48(0x7FFFFC0A);
+                arg0->unk58 = 0.75f;
+            }
+            func_808008AC_choildrill((Actor*)arg0->position);
+        }
+        if (arg0->unk79_4 != 0) {
+            sp5C = ml_map_f(arg0->unk58, 0.75f, 0.0f, 0.25f, 0.0f);
+            func_800EFE50(arg0->position, (f32*)arg0->actorData, sp7C.v, ml_map_f((f32)arg0->unk79_4 - 1.0f, 3.0f, 0.0f, 1.0f, 0.0f) + sp5C);
+            arg0->position[1] += func_80013970(ml_map_f(arg0->unk58, 0.75f, 0.0f, 0.0f, 180.0f)) * (f32)arg0->unk79_4 * 50.0f;
+        }
+        break;
+    case 7:
+        func_8080097C_choildrill(arg0);
+        break;
+    case 8:
+        func_8080097C_choildrill(arg0);
+        break;
+    case 9:
+        ((f32*)arg0->actorData)[7] = ml_map_f(arg0->unk58, 4.0f, 0.0f, 180.0f, 0.0f);
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_808009F8_choildrill(arg0, 2);
+            func_80103110(arg0, 0);
+        }
+        break;
+    case 2:
+    case 3:
+        break;
+    }
+    if (arg0->unk0->unk14 == 0x91F) {
+        arg0->unk50 += ((f32*)arg0->actorData)[7] * time_getDelta();
+        if (360.0f <= arg0->unk50) {
+            arg0->unk50 = arg0->unk50 - 360.0f;
+        }
+        v0 = 0;
+        if (272.0f < arg0->unk50 && arg0->unk54 < 272.0f) {
+            v0 = 9;
+        }
+        s1 = 0;
+        if (92.0f < arg0->unk50 && arg0->unk54 < 92.0f) {
+            s1 = 5;
+        }
+        s0 = 0;
+        if (180.0f < arg0->unk50 && arg0->unk50 < 270.0f) {
+            s0 = 2;
+        }
+        flagsA = s0 | s1 | v0;
+        func_80800CF0_choildrill((s32)arg0, (u8)flagsA, ml_map_f(((f32*)arg0->actorData)[7], 0.0f, 180.0f, 0.8f, 1.1f));
+        arg0->unk54 = arg0->unk50;
+        s0 = func_8010262C(arg0->unk0, 2);
+        if (s0 != 0) {
+            sp74 = ml_normalizeAngle_f(func_80013970(arg0->unk50) * 20.0f);
+            sp70 = ml_normalizeAngle_f(-sp74);
+            func_800E0AFC((Unkfunc_800E0960_1*)s0, 0x2A, -1.0f, sp74, 0.0f, 0.0f);
+            func_800E0AFC((Unkfunc_800E0960_1*)s0, 0x2B, -1.0f, sp70, 0.0f, 0.0f);
+        }
+    } else {
+        s1 = 0;
+        if (arg0->unk7C_12) {
+            for (i = 0; i < 4; i++) {
+                if (rand_f() < 0.015f) {
+                    func_80103DFC(arg0, sp64);
+                    sp58 = rand_fBounded(0.0f, 360.0f);
+                    ml_translateAngleDist_3D(sp64, sp58, rand_fBounded(0.0f, 360.0f), 40.0f);
+                    _fxtwinkle_entrypoint_2(sp64, 0x9E2);
+                }
+            }
+        }
+        arg0->rotation[1] += time_getDelta() * 230.0f;
+        arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1]);
+    }
+}
+#endif
 
 void func_808007DC_choildrill(Actor* arg0, f32 arg1, s32 arg2) {
     if (arg2 != 0) {
