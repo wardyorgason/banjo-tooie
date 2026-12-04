@@ -123,7 +123,7 @@ s32 func_801017D0(Actor* arg0)
 }
 
 // the real actor_draw?
-void func_80101808(Actor* arg0, s32 (*arg1)(Actor*)) {
+s32 func_80101808(Actor* arg0, s32 (*arg1)(Actor*)) {
     s32 pad[2];
     f32* sp2C;
     f32* sp28;
@@ -131,7 +131,7 @@ void func_80101808(Actor* arg0, s32 (*arg1)(Actor*)) {
     func_800DF47C(arg1, arg0);
     sp28 = func_801027F4(arg0);
     sp2C = func_801018D8(arg0);
-    func_800DE448(arg0->position, sp28, arg0->scale, sp2C, func_8010347C(arg0->unk0));
+    return (s32)func_800DE448(arg0->position, sp28, arg0->scale, sp2C, func_8010347C(arg0->unk0));
 }
 
 void func_80101870(Actor* arg0, void* arg1) {

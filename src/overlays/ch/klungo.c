@@ -75,7 +75,7 @@ void ml_translateAngleDist(f32 *, f32, f32);
 f32 func_800F1DF4(f32[3], f32[3]);
 void func_800F4AF4(s32, s32);
 s32 func_801017D0(Actor *);
-void func_80101808(Actor *arg0, s32 (*arg1)(Actor *));
+s32 func_80101808(Actor *arg0, s32 (*arg1)(Actor *));
 extern s32 D_80803CB8_chklungo[];
 extern s32 D_80803CF4_chklungo[];
 extern s32 D_80803D28_chklungo[];
