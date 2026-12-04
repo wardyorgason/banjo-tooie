@@ -59,7 +59,7 @@ extern s32 D_80801034_chnewshovel[];
 extern s32 D_8080104C_chnewshovel[];
 void func_80800D18_chnewshovel(Actor*);
 void func_80800CC4_chnewshovel(Actor*);
-void func_808006B0_chnewshovel(Actor*, s32);
+s32 func_808006B0_chnewshovel(Actor*, s32);
 
 extern ActorData D_80800FB4_chnewshovel;
 ActorData* chnewshovel_entrypoint_0()
@@ -144,7 +144,45 @@ s32 func_80800610_chnewshovel(Actor* arg0)
     return TRUE;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newshovel/func_808006B0_chnewshovel.s")
+s32 func_808006B0_chnewshovel(Actor* arg0, s32 arg1)
+{
+    NewShovelMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem->unk10 = 0;
+    switch (arg1)
+    {
+        case 1:
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 0);
+            break;
+        case 2:
+            func_80102424(arg0, arg1);
+            break;
+        case 3:
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 1);
+            break;
+        case 4:
+            character_getCoords(func_8010D290(0x10000), (f32*)arg0->actorData);
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 3);
+            break;
+        case 5:
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 0);
+            break;
+        case 6:
+            func_80107B70(arg0, (f32*)arg0->actorData);
+            func_80102424(arg0, arg1);
+            func_808007F8_chnewshovel(arg0, 1);
+            break;
+        default:
+            func_80102424(arg0, arg1);
+            break;
+    }
+    return 1;
+}
 
 s32 func_808007F8_chnewshovel(Actor* arg0, s32 arg1)
 {
