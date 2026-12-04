@@ -43,7 +43,26 @@ void mlspline_entrypoint_1(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     *arg3 = (b - a) * arg0 + a;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_2.s")
+#else
+// NONMATCHING: original stores the first intermediate to arg3[i] and reloads it (dead store/reload) before the *arg0 multiply; mine keeps it in $f8; loop counter register also differs
+void mlspline_entrypoint_2(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a = arg2[i];
+        b = arg2[i + 3];
+        c = arg2[i + 6];
+        arg3[i] = ((c + a) - (b + b)) * (arg0 + arg0) + ((4.0f * b - 3.0f * a) - c);
+        arg3[i] = arg3[i] * arg0;
+        arg3[i] = arg3[i] + a;
+    }
+}
+#endif
 
 void mlspline_entrypoint_3(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     f32 a = arg2[0];
