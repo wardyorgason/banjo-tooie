@@ -39,7 +39,67 @@ void func_80801FE0_chfactoryempspell(Actor*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800630_chfactoryempspell.s")
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ f32 unk24;
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ f32 unk30;
+} EmpSpellA;
+extern u32 D_80802170_chfactoryempspell;
+f32 time_getDelta(void);
+s32 timer_reachedValueDec(f32*, f32);
+s32 timer_reachedValueInc(f32*, f32);
+f32 ml_clamp_f(f32 value, f32 min, f32 max);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+f32 func_800138D0(f32);
+f32 mlAbsF(f32);
+void func_800F48BC(s32, f32*);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+s32 character_isStable(s32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _subaddieaudioloop_entrypoint_0(Actor*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800A08_chfactoryempspell.s")
+#else
+// NONMATCHING: frame 80 vs 72 (one extra stack temp), float literals vs R_ labels; same logic
+void func_80800A08_chfactoryempspell(Actor* arg0)
+{
+    EmpSpellA* a = (EmpSpellA*)arg0;
+    f32 pos[3];
+    f32 sp38;
+    f32 limit;
+
+    if (a->unk30 == 0.0f) {
+        character_getCoords(character_getActiveIndex(), pos);
+        if (arg0->unk64_19) {
+            timer_reachedValueInc(&a->unk2C, 2.0f);
+        } else {
+            timer_reachedValueDec(&a->unk2C, -2.0f);
+        }
+        a->unk24 += time_getDelta() * a->unk2C;
+        if (a->unk24 >= 2.6666667f) {
+            a->unk24 = a->unk24 - 2.6666667f;
+        } else if (a->unk24 < 0.0f) {
+            a->unk24 = a->unk24 + 2.6666667f;
+        }
+        if (3700.0f <= pos[2] && pos[2] <= 4300.0f && pos[1] < 0.0f && character_isStable(character_getActiveIndex())) {
+            sp38 = a->unk2C * 297.49997f;
+            ml_vec3f_assign_value(pos, sp38,
+                func_800138D0(ml_map_f(pos[0], -5950.0f, 5950.0f, 0.0f, 1.5f) * 360.0f * 15.0f) * 1.5f * 5.0f, 0.0f);
+            func_800F48BC(character_getActiveIndex(), pos);
+        }
+        pos[0] = ml_clamp_f(pos[0], -5950.0f, 5950.0f);
+        pos[1] = -20.0f;
+        pos[2] = 1000.0f;
+        _subaddieaudioloop_entrypoint_4(arg0, pos, 1, &D_80802170_chfactoryempspell);
+        _subaddieaudioloop_entrypoint_0(arg0, ml_map_f(mlAbsF(a->unk2C), 2.0f, 0.0f, 0.55f, 0.4f));
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800C7C_chfactoryempspell.s")
 
