@@ -72,7 +72,28 @@ s32 func_80800030_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800158_chjiggygamenew.s")
+typedef struct {
+    u8 pad0;
+    s8 unk1;
+    u16 pad2;
+    u32 unk4;
+    f32 unk8;
+    f32 unkC[3];
+} ChJiggyGameNewEntry18;
+
+void func_80800158_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    Actor *self;
+    ChJiggyGameNewEntry18 *mem;
+
+    self = func_80106790(arg0);
+    mem = (ChJiggyGameNewEntry18 *)actor_getAdditionalMem(self, 0);
+    mem[self->actorData[3]].unk8 = 0.0f;
+    func_808007E4_chjiggygamenew((ChJiggyGameNewEntry *)mem, 0xEB0, self->actorData[3]);
+    func_808035C4_chjiggygamenew(self->unk3C, mem[self->actorData[3]].unkC);
+    *((u8 *)mem + mem[self->actorData[3]].unk1 + 0x1F4) = self->actorData[3];
+    self->actorData[3] = -1;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080020C_chjiggygamenew.s")
