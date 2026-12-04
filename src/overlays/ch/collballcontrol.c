@@ -879,7 +879,43 @@ void func_8080324C_chcollballcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808032CC_chcollballcontrol.s")
+typedef struct {
+    f32 v[3];
+} CollBallVec;
+extern CollBallVec D_80805098_chcollballcontrol;
+extern f32 func_80102D78();
+
+void func_808032CC_chcollballcontrol(Actor *arg0, s32 arg1)
+{
+    CollBallVec vec;
+    f32 ang;
+    f32 base;
+
+    vec = D_80805098_chcollballcontrol;
+    if (arg1 == 0) {
+        ang = arg0->rotation[1] + rand_fBounded(110.0f, 250.0f);
+    } else {
+        base = func_80102D78(arg0);
+        ang = rand_fBounded(110.0f, 250.0f) + base;
+    }
+    func_800EFCD8(vec.v, ang, 500.0f);
+    ml_vec3f_sum((f32 *)((u8 *)arg0 + 0x18), arg0->position, vec.v);
+    *(f32 *)((u8 *)arg0 + 0x24) = func_8080009C_chcollballcontrol(arg0);
+    if (720.0f < *(f32 *)((u8 *)arg0 + 0x18)) {
+        *(f32 *)((u8 *)arg0 + 0x18) = 720.0f;
+    }
+    if (720.0f < *(f32 *)((u8 *)arg0 + 0x20)) {
+        *(f32 *)((u8 *)arg0 + 0x20) = 720.0f;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0x18) < -720.0f) {
+        *(f32 *)((u8 *)arg0 + 0x18) = -720.0f;
+    }
+    if (*(f32 *)((u8 *)arg0 + 0x20) < -720.0f) {
+        *(f32 *)((u8 *)arg0 + 0x20) = -720.0f;
+    }
+    *(f32 *)((u8 *)arg0 + 0x34) = rand_fBounded(0.25f, 1.0f);
+    func_8080324C_chcollballcontrol(arg0, 7);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80803420_chcollballcontrol.s")
