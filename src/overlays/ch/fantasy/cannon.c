@@ -183,7 +183,121 @@ void func_80800228_chfantasycannon(Actor* arg0)
 }
 #endif
 
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _capod_entrypoint_1();
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern void func_800F7F98(u32, s32);
+extern void _capod_entrypoint_3(u32);
+extern Actor* _subaddiefind_entrypoint_2(s32, s32);
+extern void func_8010A624(Actor*);
+extern void func_8010A63C(Actor*);
+extern s32 func_800F5EF8(s32);
+extern void func_8010FFB0(s32, f32*, f32*);
+extern void _capod_entrypoint_2(Unk80132ED0*, u32, s32);
+extern void _capod_entrypoint_8(s32);
+extern void ml_vec3f_copy(f32*, f32*);
+extern s32 func_80015184();
+extern void func_80015178(s32);
+extern f32 func_800F1DF4(f32[3], f32[3]);
+extern void func_800EEC30(f32[3], f32, f32, f32);
+extern void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+extern s32 func_800F78EC(s32, f32*, f32, f32);
+extern void func_80102424(Actor*, s32);
+extern f32 sqrtf(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/cannon/func_80800544_chfantasycannon.s")
+#else
+// NONMATCHING: stack slot offsets of locals, float temp registers, load order in vec sum; .rodata labels
+void func_80800544_chfantasycannon(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 x;
+    f32 sp60;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 r;
+    f32 k;
+    f32 d;
+    Actor* a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 1:
+        _subaddieDll_entrypoint_4(arg0, 0);
+        func_800F7F98(character_getActiveIndex(), 0);
+        if (arg0->unk64_19) {
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFF7;
+            _capod_entrypoint_3(0);
+        }
+        break;
+    case 2:
+        arg0->unk54 = 1.0f;
+        break;
+    case 3:
+        if (flag_getValue(0x1E1)) {
+            a = _subaddiefind_entrypoint_2(0x40E, 0);
+            if (a) {
+                func_8010A624(a);
+            }
+        }
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_8010FFB0(func_800F5EF8(character_getActiveIndex()), sp6C, sp78);
+        _capod_entrypoint_2(arg0->unk0, 0x2D, 0x10804);
+        _capod_entrypoint_8(0);
+        _capod_entrypoint_1(sp6C, sp78);
+        if (func_80800000_chfantasycannon(arg0)) {
+            ml_vec3f_copy((f32*)mem, sp6C);
+            ml_vec3f_copy((f32*)(mem + 0xC), sp78);
+        }
+        func_800F7F98(character_getActiveIndex(), 1);
+        *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) | 8;
+        character_getCoords(character_getActiveIndex(), (f32*)&arg0->actorData[4]);
+        *(s32*)((u8*)arg0 + 0x50) = func_80015184();
+        func_80015178(4);
+        break;
+    case 4:
+        if (func_80800000_chfantasycannon(arg0)) {
+            func_800EEC30(sp44, 45.0f, func_800F1DF4((f32*)arg0->actorData, arg0->position), 1250.0f);
+            ml_vec3f_assign_value(sp50, sp44[0] + ((f32*)arg0->actorData)[0], sp44[1] + ((f32*)arg0->actorData)[1], sp44[2] + ((f32*)arg0->actorData)[2]);
+            character_getCoords(character_getActiveIndex(), sp50);
+            sp60 = -1250.0f;
+            x = 50.0f;
+        } else {
+            sp60 = -800.0f;
+            ml_vec3f_assign_value(sp38, arg0->position[0], arg0->position[1] + 350.0f, arg0->position[2]);
+            character_getCoords(character_getActiveIndex(), sp38);
+            r = 1700.0f;
+            k = -800.0f;
+            d = r * r - (((f32*)arg0->actorData)[1] - sp38[1]) * (k + k);
+            if (0.0f < d) {
+                x = sqrtf(d);
+            } else {
+                x = r;
+            }
+        }
+        func_800F78EC(character_getActiveIndex(), (f32*)arg0->actorData, x, sp60);
+        break;
+    case 6:
+        arg0->unk54 = 0.25f;
+        func_80015178(*(s32*)((u8*)arg0 + 0x50));
+        func_80800028_chfantasycannon(arg0);
+        if (flag_getValue(0x1E1)) {
+            a = _subaddiefind_entrypoint_2(0x40E, 0);
+            if (a) {
+                func_8010A63C(a);
+            }
+        }
+        break;
+    case 5:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
 
 extern void* actor_getAdditionalMem(Actor*, u32);
 extern void _capod_entrypoint_1();
