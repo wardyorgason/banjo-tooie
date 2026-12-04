@@ -79,7 +79,61 @@ void chdoor_entrypoint_0(s32 arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800028_chdoor.s")
 
+extern s32 flag_getValue(s32);
+extern void ml_vec3s_to_vec3f(f32[3], s16[3]);
+extern void _subaddiefade_entrypoint_1(Actor*, s32);
+extern void func_80103014(Actor*);
+extern f32 func_800F1DCC(f32, f32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern void func_80104004(Actor*, f32*, f32*);
+extern void _sudeflect_entrypoint_3(f32*, f32*, f32*, f32*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_8080032C_chdoor.s")
+#else
+// NONMATCHING: stack slots 8 bytes lower / frame 0x80 vs 0x88; jump table rodata label
+void func_8080032C_chdoor(Actor* arg0, f32 arg1)
+{
+    ChDoorMem* mem;
+    f32 spA[3];
+    f32 spB[3];
+    f32 spC[3];
+    f32 spD[3];
+    f32 sp44[3];
+    f32 sp38[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch ((u32)mem->unk8 >> 26) {
+    case 1:
+        *(f32*)((u8*)arg0 + 0x48) = func_800F1DCC((f32)*(s16*)((u8*)mem + 0x10), (f32)mem->unk12) * arg1 + (f32)mem->unk12;
+        break;
+    case 2:
+        ml_vec3s_to_vec3f(spA, (s16*)((u8*)mem + 0x10));
+        ml_vec3s_to_vec3f(spB, (s16*)((u8*)mem + 0x16));
+        func_800EFE50(arg0->position, spA, spB, arg1);
+        break;
+    case 3:
+        *(f32*)((u8*)arg0 + 0x44) = func_800F1DCC((f32)*(s16*)((u8*)mem + 0x10), (f32)mem->unk12) * arg1 + (f32)mem->unk12;
+        break;
+    case 4:
+        ml_vec3s_to_vec3f(spC, (s16*)((u8*)mem + 0x10));
+        ml_vec3s_to_vec3f(spD, (s16*)((u8*)mem + 0x16));
+        func_800EFE50(arg0->position, spC, spD, arg1);
+        *(f32*)((u8*)arg0 + 0x4C) = (f32)*(s16*)((u8*)mem + 0x1C) * 0.00390625f * arg1;
+        break;
+    case 5:
+        _subaddiefade_entrypoint_1(arg0, (s32)((1.0f - arg1) * 255.0f));
+        break;
+    default:
+        break;
+    }
+    func_80103014(arg0);
+    if (mem->unk0 & 0x10000) {
+        func_80104004(arg0, sp44, sp38);
+        _sudeflect_entrypoint_3(arg0->position, (f32*)((u8*)arg0 + 0x44), sp44, sp38, 2);
+    }
+}
+#endif
 
 void func_8080050C_chdoor(Actor* arg0)
 {
@@ -140,11 +194,6 @@ void func_8080069C_chdoor(Actor* arg0, s32 arg1)
         _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 4), (s32*)&D_808015B0_chdoor);
     }
 }
-
-extern s32 flag_getValue(s32);
-extern void ml_vec3s_to_vec3f(f32[3], s16[3]);
-extern void _subaddiefade_entrypoint_1(Actor*, s32);
-extern void func_80103014(Actor*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800754_chdoor.s")
