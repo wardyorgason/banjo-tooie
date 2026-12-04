@@ -71,6 +71,16 @@ s32 _gccubesearch_entrypoint_9(s32, s32*, s32);
 void _gspropctrl_entrypoint_11(s32, f32*);
 void func_800FFA88(void*);
 void func_80801508_chfactorymagnet(Actor*, s32);
+s32 timer_reachedZero_dupe(f32*);
+void func_800BBCB8(void*, void*, f32, s32, void*);
+void func_800C8D4C(s32, void*);
+void func_80101FDC(Actor*, u32);
+s32 func_8001210C(s32);
+void _subaddieaudioloop_entrypoint_2(Actor*);
+void _subaddieaudioloop_entrypoint_4(Actor*, void*, s32, void*);
+extern s32 D_80802AFC_chfactorymagnet;
+extern s32 D_80802B50_chfactorymagnet;
+extern s32 D_80802B58_chfactorymagnet;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
@@ -475,7 +485,71 @@ ActorData* chfactorymagnet_entrypoint_3()
 {
     return &D_80802AB4_chfactorymagnet;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80802390_chfactorymagnet.s")
+#else
+// NONMATCHING: dispatch on the state keeps a copy of the state (extra move, bnel instead of beq), frame 80 vs 72, andi 0xFE vs 0xFFFE on the byte (same result)
+void func_80802390_chfactorymagnet(Actor* arg0)
+{
+    u8* p;
+    Actor* a;
+    s32 s;
+    s32 v;
+    f32 r;
+
+    p = (u8*)arg0;
+    s = (u32)*(u16*)(p + 0x72) >> 10;
+    if (s == 1)
+    {
+        if (timer_reachedZero_dupe(&arg0->unk58))
+        {
+            a = _subaddiefind_entrypoint_2(0x3F5, 0);
+            if (((u32)*(u16*)((u8*)a + 0x72) >> 10) == 0x11)
+            {
+                func_800BBCB8(p + 0x28, p + 0x18, 1.0f, 10, &D_80802AFC_chfactorymagnet);
+                func_800BBCB8(p + 0x18, p + 0x28, 1.0f, 10, &D_80802AFC_chfactorymagnet);
+                *(s32*)(p + 0x24) = func_800C8A98();
+                func_800C8D4C(*(s32*)(p + 0x24), &D_80802B50_chfactorymagnet);
+                func_800C8FE0(*(s32*)(p + 0x24), 1);
+                func_800C8F64(*(s32*)(p + 0x24), 15);
+                func_800C8CB8(*(s32*)(p + 0x24), (Vec3f*)(p + 4));
+                func_800C8FB0(*(s32*)(p + 0x24), 0xC8, 0xC8, 0xFF);
+                r = rand_fBounded(0.5f, 1.25f);
+                *(f32*)(p + 0x34) = r;
+                *(f32*)(p + 0x58) = r;
+                func_80101FDC(arg0, 2);
+                p[0x65] |= 1;
+            }
+            else
+            {
+                r = rand_fBounded(2.0f, 20.0f);
+                *(f32*)(p + 0x34) = r;
+                *(f32*)(p + 0x58) = r;
+            }
+        }
+    }
+    else if (s == 2)
+    {
+        if (timer_reachedZero_dupe(&arg0->unk58))
+        {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            func_800C8B84(*(s32*)(p + 0x24));
+            *(s32*)(p + 0x24) = 0;
+            func_80101FDC(arg0, 1);
+            r = rand_fBounded(2.0f, 20.0f);
+            *(f32*)(p + 0x34) = r;
+            *(f32*)(p + 0x58) = r;
+            p[0x65] &= 0xFE;
+        }
+        else
+        {
+            v = func_8001210C(1);
+            func_800C8FB0(*(s32*)(p + 0x24), v ? 0xC8 : 0xA0, v ? 0xC8 : 0xA0, v ? 0xFF : 0xC8);
+            _subaddieaudioloop_entrypoint_4(arg0, p + 4, 1, &D_80802B58_chfactorymagnet);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808025B4_chfactorymagnet.s")
 
