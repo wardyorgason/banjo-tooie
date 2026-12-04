@@ -201,7 +201,92 @@ s32 func_8080021C_ncpoducam(NcPodUCam *arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808003A8_ncpoducam.s")
+#else
+// NONMATCHING: .rodata vs R_ labels for the 0.1f constants, and f-register numbers in the last neg/store
+f32 ml_normalizeAngle_f(f32);
+void func_800EF6A8(f32 *, f32 *, f32, f32, f32);
+void func_800EF5A0(f32 *, f32 *, f32, f32, f32);
+f32 func_800F1828(f32 *, f32 *);
+f32 func_800F1DCC(f32, f32);
+f32 func_800F1DF4(f32 *, f32 *);
+Actor *_subaddiefind_entrypoint_12(s32);
+s32 func_800A5800(s32);
+void _suspline_entrypoint_3(void *, s32, f32 *);
+f32 _suspline_entrypoint_4(void *, s32);
+void _suspline_entrypoint_5(void *, f32 *);
+s32 func_8080021C_ncpoducam(NcPodUCam *arg0);
+void func_800F18FC(f32 *, f32 *, f32 *);
+
+void func_808003A8_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    Actor *v1;
+    void *spline;
+    s32 sp3C;
+
+    spline = func_8001B798(arg0->unk0);
+    _suspline_entrypoint_3(spline, 0, sp60);
+    _suspline_entrypoint_3(spline, 2, sp54);
+    _suspline_entrypoint_3(spline, 1, sp48);
+    if (arg0->unk48 & 8) {
+        if (func_808001F0_ncpoducam((NcPodUCam *)arg0->unk1C, arg0->unk20) != 0) {
+            v1 = func_80106790((Unk80132ED0 *)arg0->unk1C);
+        } else {
+            v1 = NULL;
+        }
+    } else {
+        func_800A5800(arg0->unk58);
+        _cadbfunc_entrypoint_24(&sp3C);
+        v1 = _subaddiefind_entrypoint_12(sp3C);
+    }
+    if (v1 != NULL) {
+        if (!(arg0->unk48 & 0x400) || (arg0->unk63 == 0)) {
+            ml_vec3f_copy(arg0->unk30, v1->rotation);
+            ml_vec3f_copy(arg0->unk24, v1->position);
+            arg0->unk63 = 1;
+        } else {
+            arg0->unk30[0] += func_800F1DCC(v1->rotation[0], arg0->unk30[0]) * 0.1f;
+            arg0->unk30[1] += func_800F1DCC(v1->rotation[1], arg0->unk30[1]) * 0.1f;
+            arg0->unk30[2] += func_800F1DCC(v1->rotation[2], arg0->unk30[2]) * 0.1f;
+            arg0->unk24[0] += (v1->position[0] - arg0->unk24[0]) * 0.1f;
+            arg0->unk24[1] += (v1->position[1] - arg0->unk24[1]) * 0.1f;
+            arg0->unk24[2] += (v1->position[2] - arg0->unk24[2]) * 0.1f;
+        }
+    }
+    ml_vec3f_copy(arg0->unk4, sp54);
+    func_800EF6A8(arg0->unk4, arg0->unk30, arg0->unk4[0], arg0->unk4[1], arg0->unk4[2]);
+    ml_vec3f_add(arg0->unk4, arg0->unk24);
+    if (!(arg0->unk48 & 1)) {
+        ml_vec3f_copy(sp84, sp60);
+        func_800EF6A8(sp84, arg0->unk30, sp84[0], sp84[1], sp84[2]);
+        ml_vec3f_add(sp84, arg0->unk24);
+        ml_vec3f_copy(sp78, sp60);
+        func_800EF5A0(sp6C, sp48, 100.0f, 0.0f, 0.0f);
+        ml_vec3f_add(sp78, sp6C);
+        func_800EF6A8(sp78, arg0->unk30, sp78[0], sp78[1], sp78[2]);
+        ml_vec3f_add(sp78, arg0->unk24);
+        arg0->unk10[2] = ml_normalizeAngle_f(-func_800F1828(sp84, sp78));
+        arg0->unk10[0] = -ml_normalizeAngle_f(func_800F1828(sp84, arg0->unk4));
+        arg0->unk10[1] = ml_normalizeAngle_f(func_800F1DF4(sp84, arg0->unk4));
+    }
+    if (func_8080021C_ncpoducam(arg0) != 0) {
+        func_800F18FC(arg0->unk3C, arg0->unk4, arg0->unk10);
+        arg0->unk10[2] = 0.0f;
+        arg0->unk10[0] = -arg0->unk10[0];
+    }
+    arg0->unk50 = _suspline_entrypoint_4(spline, 0);
+    if (arg1 == 0) {
+        _suspline_entrypoint_5(spline, sp54);
+    }
+}
+#endif
 
 void _suspline_entrypoint_3(void *, s32, f32 *);
 f32 _suspline_entrypoint_4(void *, s32);
