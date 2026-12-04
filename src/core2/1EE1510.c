@@ -288,7 +288,19 @@ void func_80108A30(s32 arg0, s32* arg1, f32 arg2, s32 arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108A8C.s")
 
+void _chbaddiesetup_entrypoint_3(void*, Unk80132ED0*, s32, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108B04.s")
+#else
+// NONMATCHING: argument spilled to 24(sp) and reloaded before the field load; sw ra scheduling; temp numbering
+void func_80108B04(Actor *arg0, u32 arg1) {
+    Unk80132ED0 *p;
+
+    p = arg0->unk0;
+    _chbaddiesetup_entrypoint_3((void *)func_80108B44, p, (s32)arg1, ((u32)*(u16 *)((u8 *)p + 0x12)) >> 1);
+}
+#endif
 
 void func_80108B44(Unk80132ED0* arg0, s32 arg1, s32 arg2) {
     if (arg2 == arg0->unk12_1) {

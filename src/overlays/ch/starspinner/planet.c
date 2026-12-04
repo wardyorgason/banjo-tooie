@@ -20,7 +20,29 @@ ActorData* chstarspinnerplanet_entrypoint_1()
 {
     return &D_808002A8_chstarspinnerplanet;
 }
+extern u32 D_808002F0_chstarspinnerplanet;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/planet/func_80800018_chstarspinnerplanet.s")
+#else
+// NONMATCHING: add.s operand order commuted ($f10,$f8 vs $f8,$f10) at the two ml_normalizeAngle_f calls
+void func_80800018_chstarspinnerplanet(Actor *arg0) {
+    f32 sp1C;
+    f32 temp_f0;
+    u32 v;
+
+    if (flag_getValue(0) != 0) {
+        sp1C = time_getDelta();
+        temp_f0 = func_800F15F8(((f32 *)arg0)[0x2C / 4], 20.0f, 0.5f);
+        ((f32 *)arg0)[0x2C / 4] = temp_f0;
+        ((f32 *)arg0)[0x28 / 4] = func_800F15F8(((f32 *)arg0)[0x28 / 4], 40.0f, 0.8f);
+        ((f32 *)arg0)[0x48 / 4] = ml_normalizeAngle_f(((f32 *)arg0)[0x2C / 4] * sp1C + ((f32 *)arg0)[0x48 / 4]);
+        ((f32 *)arg0)[0x44 / 4] = ml_normalizeAngle_f(((f32 *)arg0)[0x28 / 4] * sp1C + ((f32 *)arg0)[0x44 / 4]);
+    }
+    v = flag_getValue(0);
+    _subaddieaudioloop_entrypoint_4(arg0, (f32 *)((u8 *)arg0 + 4), v, &D_808002F0_chstarspinnerplanet);
+}
+#endif
 
 void func_808000E4_chstarspinnerplanet(Actor *arg0) {
     if ((flag_getValue(0xEA) != 0) || (_glcutDll_entrypoint_20() != 0)) {
