@@ -89,9 +89,141 @@ s32 func_80800068_chworlddoors(Actor *arg0)
     return ret;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800214_chworlddoors.s")
+void _capod_entrypoint_13(void*, void*, s32, s32);
+void func_800C3F48(s32);
+s32 _sujiggy_entrypoint_23(s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 func_800E15CC(s32, f32, f32);
+void func_80018820(s32, f32, f32);
+void func_80101FDC(Actor*, s32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800214_chworlddoors.s")
+#else
+// NONMATCHING: scheduling of sb zero,0x34 in case 3, jtbl/rodata labels
+void func_80800214_chworlddoors(Actor *arg0, s32 arg1)
+{
+    s32 ret;
+
+    switch (arg1) {
+    case 1:
+        ret = func_80800068_chworlddoors(arg0);
+        ml_vec3f_copy(arg0->position, (f32 *)&arg0->actorData[0]);
+        _capod_entrypoint_13(arg0->unk0, arg0->unk0, ret, 0x6830);
+        arg0->unk58 = 0.0f;
+        break;
+    case 2:
+        *(u8*)((u8*)arg0 + 0x34) = 0;
+        arg0->unk58 = 1.0f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x34) = 0;
+        arg0->unk58 = 0.8f;
+        func_800C3F48(0x7FFFFC90);
+        break;
+    case 4:
+        func_800E1720(((s32 *)arg0->actorData)[3] - 1);
+        _subaddieaudioloop_entrypoint_2(arg0);
+        arg0->unk58 = 2.0f;
+        func_8010A800(arg0, 3);
+        break;
+    case 5:
+        event_sendToActorsOfType(_sujiggy_entrypoint_23(arg0->unk79_4), 7, (s32)arg0->unk50);
+        arg0->unk58 = arg0->unk50;
+        break;
+    case 6:
+        if (arg0->unk79_4 == 0) {
+            ((s32 *)arg0->actorData)[3] = func_800E15CC(2, 50.0f, 0.5f);
+            func_80018820(0, 1.0f, 0.4f);
+        }
+        arg0->unk58 = arg0->unk54;
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
+
+f32 _capod_entrypoint_18(void);
+void func_800E13F0(s32, f32);
+void func_800C4B70(s32);
+void func_800EFE50(f32*, f32*, f32*, f32);
+s32 _subaddieaudioloop_entrypoint_3(s32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, s32, s32*);
+s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+s32 timer_reachedZero_dupe(f32*);
+void _glcutDll_entrypoint_17(void);
+void func_80800000_chworlddoors(Actor *);
+extern s32 D_808009E8_chworlddoors[];
+extern s32 D_808009D8_chworlddoors[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/worlddoors/func_80800388_chworlddoors.s")
+#else
+// NONMATCHING: instructions identical; only .rodata vs R_/jtbl_ labels differ
+void func_80800388_chworlddoors(Actor *arg0)
+{
+    f32 spd;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+        spd = _capod_entrypoint_18();
+        if (spd < 0.1f) {
+            spd = 0.1f;
+        }
+        if (((s32 *)arg0->actorData)[3] == 0) {
+            ((s32 *)arg0->actorData)[3] = func_800E15CC(0, 0.0f, 1.0f) + 1;
+        }
+        func_800E13F0(((s32 *)arg0->actorData)[3] - 1, spd * 10.0f);
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808009E8_chworlddoors);
+        func_800C4B70((s32)(24000.0f * spd));
+        func_80018820(0, spd, 0.1f);
+        break;
+    case 2:
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808009E8_chworlddoors);
+        func_800C4B70(0x5DC0);
+        func_80018820(0, 1.0f, 0.1f);
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80800214_chworlddoors(arg0, 3);
+            ml_vec3f_copy(arg0->position, (f32 *)&arg0->actorData[4]);
+        } else {
+            func_800EFE50(arg0->position, (f32 *)&arg0->actorData[0], (f32 *)&arg0->actorData[4], ml_map_f(arg0->unk58, 1.0f, 0.0f, 0.0f, 1.0f));
+        }
+        *(u8*)((u8*)arg0 + 0x34) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x34), arg0->position, 1, D_808009D8_chworlddoors, 0);
+        break;
+    case 3:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80800214_chworlddoors(arg0, 4);
+            *(u8*)((u8*)arg0 + 0x34) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x34));
+            _subaddieaudioloop_entrypoint_2(arg0);
+        } else {
+            _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808009E8_chworlddoors);
+            func_800C4B70(0x5DC0);
+            func_80018820(0, 1.0f, 0.1f);
+            func_80800000_chworlddoors(arg0);
+            *(f32*)((u8*)arg0 + 0x38) = ml_map_f(arg0->unk58, 0.8f, 0.0f, 1.0f, 0.001f);
+            *(u8*)((u8*)arg0 + 0x34) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x34), arg0->position, 1, D_808009D8_chworlddoors, 0);
+            _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808009E8_chworlddoors);
+            func_800C4B70(0x5DC0);
+        }
+        break;
+    case 4:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80800214_chworlddoors(arg0, 5);
+        }
+        break;
+    case 5:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80800214_chworlddoors(arg0, 6);
+        }
+        break;
+    case 6:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            _glcutDll_entrypoint_17();
+        }
+        break;
+    }
+}
+#endif
 
 s32 func_808006A8_chworlddoors(Actor *arg0, s32 arg1, s32 arg2)
 {

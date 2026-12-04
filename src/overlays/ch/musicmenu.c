@@ -259,9 +259,140 @@ void func_80800714_chmusicmenu(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_8080079C_chmusicmenu.s")
+#else
+// NONMATCHING: jtbl label in .rodata, register/schedule of 0x1C/0x18 stores
+void func_8080079C_chmusicmenu(Actor* arg0, void* arg1, s32 arg2, s32 arg3)
+{
+    switch (arg3) {
+    case 4:
+        if (func_800FCF50(((MusicMenuOption*)D_808014F4_chmusicmenu[*(u32*)((u8*)arg0 + 0x30)].unk0)[arg2].unk0)) {
+            if (!arg0->unk64_19 && arg2 != *(s32*)((u8*)arg0 + 0x18)) {
+                _gcnewoption_entrypoint_27((OptionState*)arg1, arg2, 1);
+                if (*(s32*)((u8*)arg0 + 0x18) != -1) {
+                    _gcnewoption_entrypoint_27((OptionState*)arg1, *(s32*)((u8*)arg0 + 0x18), 0);
+                }
+                *(s32*)((u8*)arg0 + 0x20) = arg2;
+                *(s32*)((u8*)arg0 + 0x1C) = *(s32*)((u8*)arg0 + 0x30);
+                *(s32*)((u8*)arg0 + 0x18) = arg2;
+                func_80800610_chmusicmenu(arg0);
+            }
+        } else {
+            func_800FC660(0xF);
+        }
+        break;
+    case 3:
+        *(s32*)((u8*)arg0 + 0x30) = arg2;
+        func_80800930_chmusicmenu(arg0, 2);
+        break;
+    case 0:
+        func_8080021C_chmusicmenu(arg0, (OptionState*)arg1);
+        break;
+    case 5:
+        if (!arg0->unk64_19) {
+            _gcnewoption_entrypoint_37((OptionState*)actor_getAdditionalMem(arg0, 1), 1);
+        }
+        break;
+    case 2:
+        switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+        case 1:
+            func_80800930_chmusicmenu(arg0, 3);
+            break;
+        case 2:
+            func_80800930_chmusicmenu(arg0, 1);
+            break;
+        }
+        break;
+    case 1:
+        break;
+    }
+}
+#endif
 
+s32 _gccubesearch_entrypoint_12(f32*, s32, f32*);
+void func_808000D0_chmusicmenu(Actor*, OptionState*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800930_chmusicmenu.s")
+#else
+// NONMATCHING: stack slots (original uses separate opt locals per case, s0 for opt in case 1), rodata labels
+void func_80800930_chmusicmenu(Actor* arg0, s32 arg1)
+{
+    OptionState* opt;
+    f32 sp34[3];
+    s32 n;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 2:
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 1);
+        break;
+    case 1:
+        _gcnewoption_entrypoint_6((OptionState*)arg0, 1);
+        *(s32*)((u8*)arg0 + 0x18) = -1;
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+        if (arg1 == 3) {
+            _capod_entrypoint_22();
+            func_80101238(0x6E, 0);
+        }
+        break;
+    case 5:
+        func_800F8300(character_getActiveIndex(), 2, (f32*)((u8*)arg0 + 4));
+        _capod_entrypoint_21(*(s32*)arg0, *(s32*)arg0, 0x11, 4);
+        *(s32*)((u8*)arg0 + 0x28) = 0;
+        *(f32*)((u8*)arg0 + 0x58) = 10.0f;
+        break;
+    }
+    func_80102424(arg0, arg1);
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+        _gcnewoption_entrypoint_4(arg0, 1, (u32*)_gcnewoption_entrypoint_35, 0, 0x1850);
+        opt = (OptionState*)actor_getAdditionalMem(arg0, 1);
+        _gcnewoption_entrypoint_40(opt, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+        _gcnewoption_entrypoint_8(opt, 5);
+        _gcnewoption_entrypoint_9(opt, 0xC);
+        _gcnewoption_entrypoint_10(opt, 0);
+        func_808000D0_chmusicmenu(arg0, opt);
+        _gcnewoption_entrypoint_14(opt, 0, 1, 3, 4.0f);
+        _gcnewoption_entrypoint_11(opt);
+        break;
+    case 2:
+        _gcnewoption_entrypoint_4(arg0, 1, (u32*)_gcnewoption_entrypoint_35, 0, func_808000B4_chmusicmenu(*(s32*)((u8*)arg0 + 0x30)));
+        opt = (OptionState*)actor_getAdditionalMem(arg0, 1);
+        _gcnewoption_entrypoint_40(opt, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+        n = ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[*(u32*)((u8*)arg0 + 0x30)].unk4;
+        _gcnewoption_entrypoint_8(opt, (n < 5) ? n : 5);
+        _gcnewoption_entrypoint_9(opt, ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[*(u32*)((u8*)arg0 + 0x30)].unk4);
+        _gcnewoption_entrypoint_10(opt, 2);
+        func_808000D0_chmusicmenu(arg0, opt);
+        _gcnewoption_entrypoint_14(opt, 0, 1, 3, 4.0f);
+        if (*(s32*)((u8*)arg0 + 0x1C) == *(s32*)((u8*)arg0 + 0x30) && *(s32*)((u8*)arg0 + 0x20) != -1) {
+            *(s32*)((u8*)arg0 + 0x18) = *(s32*)((u8*)arg0 + 0x20);
+        }
+        _gcnewoption_entrypoint_11(opt);
+        break;
+    case 4:
+        *(s32*)((u8*)arg0 + 0x20) = -1;
+        *(s32*)((u8*)arg0 + 0x1C) = -1;
+        break;
+    case 3:
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80800714_chmusicmenu(arg0);
+        *(s32*)((u8*)arg0 + 0x20) = -1;
+        *(s32*)((u8*)arg0 + 0x1C) = -1;
+        *(s32*)((u8*)arg0 + 0x30) = -1;
+        break;
+    case 5:
+        _gccubesearch_entrypoint_12(sp34, 0x299, (f32*)((u8*)arg0 + 4));
+        func_8008F8B0();
+        func_8008F8D8(1);
+        func_8008F904((void*)func_8010D5DC, *(s32*)arg0);
+        func_8008F938(1);
+        func_8008F990((s32)sp34, 400.0f);
+        break;
+    }
+}
+#endif
 
 void func_80800CBC_chmusicmenu(Actor* arg0)
 {
@@ -285,7 +416,63 @@ void func_80800CBC_chmusicmenu(Actor* arg0)
     flag_setValue(i + 0x53E, flag_getValue(0x43));
 }
 
+s32 func_8010C500(Actor*);
+s32 func_80016B30(s32, s32);
+s32 timer_reachedZero_dupe(f32*);
+void func_80800000_chmusicmenu(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800DA4_chmusicmenu.s")
+#else
+// NONMATCHING: jtbl label in .rodata, li a2,0 vs move a2,zero
+void func_80800DA4_chmusicmenu(Actor* arg0)
+{
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 4:
+        if (func_8010C500(arg0)) {
+            if (!flag_getValue(0x3E1)) {
+                func_80800930_chmusicmenu(arg0, 5);
+                flag_setValueTrue(0x3E1);
+            } else if (func_80016B30(0, 1)) {
+                func_80800930_chmusicmenu(arg0, 5);
+            }
+        }
+        break;
+    case 2:
+        if (arg0->unk64_19) {
+            if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x2C))) {
+                func_80800560_chmusicmenu(arg0, ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7, 0);
+                *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+            }
+        }
+        /* fallthrough */
+    case 1:
+        if (((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) {
+            if (func_800FCCD4(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) && !arg0->unk64_19) {
+                func_80800400_chmusicmenu(arg0);
+            }
+            if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x58))) {
+                func_80800000_chmusicmenu(arg0);
+            }
+        }
+        _gcnewoption_entrypoint_0((OptionState*)actor_getAdditionalMem(arg0, 1));
+        break;
+    case 3:
+        func_80800930_chmusicmenu(arg0, 4);
+        break;
+    case 5:
+    case 6:
+        break;
+    case 7:
+        if (func_8010C500(arg0)) {
+            _subaddiedialog_entrypoint_11(*(Unk80132ED0**)arg0, 0x1048, 0xF, (f32*)((u8*)arg0 + 4), 0x6F);
+            flag_setValueTrue(0x344);
+            func_80800930_chmusicmenu(arg0, 6);
+        }
+        break;
+    }
+}
+#endif
 
 void func_80800F50_chmusicmenu(Actor* arg0)
 {
