@@ -174,7 +174,89 @@ void func_80800000_chdragonbrothers(Actor* arg0, s32 arg1)
 }
 #endif
 
+extern f32 D_80805570_chdragonbrothers[];
+void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
+void _chintrotext_entrypoint_2(s32);
+s32 func_800D395C(void);
+s32 _suexpression_entrypoint_7(Actor *, u32, s16);
+s32 _glcutDll_entrypoint_20();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800070_chdragonbrothers.s")
+#else
+// NONMATCHING: one branch tested the opposite way (beqz vs bnez) in the 0x1D2 flag spawn condition; same effect
+void func_80800070_chdragonbrothers(Actor *arg0) {
+    u8 *mem;
+    s32 cut;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    cut = _glcutDll_entrypoint_20();
+    *(s32 *)(mem + 0x20) = -1;
+    arg0->unk74_7 = arg0->unk74_7 - 0x32;
+    if (map_getCurrent() == 0x12B) {
+        arg0->unk7A_8 = 0;
+    } else {
+        arg0->unk7A_8 = 1;
+    }
+    if (arg0->unk7A_8) {
+        func_801032B0(arg0, 0x7FD, arg0->unk0->unk16);
+    }
+    mem[1] = 0;
+    mem[5] = 0;
+    mem[9] = 0;
+    mem[2] = 0;
+    mem[6] = 0;
+    mem[0xA] = 0;
+    mem[3] = 0;
+    mem[7] = 0;
+    mem[0xB] = 0;
+    mem[0] = 0;
+    mem[4] = 0;
+    mem[8] = 0;
+    mem[0x5C] = 8;
+    *(s32 *)(mem + 0x10) = 4;
+    if (cut == 0) {
+        if (flag_getValue(0x1D5) && flag_getValue(0x1D6)) {
+            if ((arg0->unk7A_8 && flag_getValue(0x1D2)) || (!arg0->unk7A_8 && flag_getValue(0x1D2))) {
+                collectable_spawnItem(0x3D, 1, D_80805570_chdragonbrothers, 0, arg0->unk0);
+            }
+        }
+        if ((arg0->unk7A_8 && flag_getValue(0x1D5)) || (!arg0->unk7A_8 && flag_getValue(0x1D6))) {
+            _chintrotext_entrypoint_2(1);
+            actor_mark_delete(arg0);
+            return;
+        }
+        if (func_800D395C()) {
+            if (arg0->unk7A_8) {
+                arg0->unk64_19 = 1;
+            }
+        } else if ((arg0->unk7A_8 && flag_getValue(0x1D6)) || (!arg0->unk7A_8 && flag_getValue(0x1D5))) {
+            arg0->unk64_19 = 1;
+        }
+    }
+    if (arg0->unk64_19) {
+        *(s32 *)(mem + 0xC) = 0xC;
+    } else {
+        *(s32 *)(mem + 0xC) = 6;
+    }
+    mem[0x58] = 0;
+    mem[0x59] = 0;
+    mem[0x5D] = 0;
+    mem[0x5E] = 0;
+    mem[0x60] = 0;
+    mem[0x5F] = 0;
+    mem[0x55] = 0;
+    _suexpression_entrypoint_7(arg0, 1, arg0->unk7A_8 ? 0x75 : 0x76);
+    if (cut) {
+        func_808012B4_chdragonbrothers(arg0, 1);
+    } else {
+        arg0->unk64_16 = 0;
+        if ((arg0->unk7A_8 && flag_getValue(0x1D3)) || (!arg0->unk7A_8 && flag_getValue(0x1D4))) {
+            func_808012B4_chdragonbrothers(arg0, 4);
+        }
+    }
+}
+#endif
 
 void func_808003D8_chdragonbrothers(Actor* arg0) 
 {
