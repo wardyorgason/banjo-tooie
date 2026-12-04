@@ -66,7 +66,61 @@ void vplight_entrypoint_1(void* arg0)
 {
     heap_free(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/func_80800134_vplight.s")
+#else
+// NONMATCHING: uses s0 and a frame, registers differ; compiler folds (f-arg2)<0 to f<arg2 (same value)
+void func_80800134_vplight(u8* arg0, f32* arg1, f32 arg2, s32* arg3, s32* arg4) {
+    s16* q;
+    s32 i;
+    f32 f;
+    f32 s;
+    f32 d0;
+    f32 d1;
+    s32 a;
+    s32 b;
+    s32 lo;
+    s32 hi;
+
+    q = (s16*)arg0;
+    i = 0;
+    do {
+        f = *arg1;
+        arg1++;
+        s = *(f32*)(arg0 + 0x18);
+        d0 = f - arg2;
+        d1 = f + arg2;
+        a = (s32)(s * d0);
+        b = (s32)(s * d1);
+        if (d0 < 0.0f) {
+            a--;
+        }
+        if (d1 < 0.0f) {
+            b--;
+        }
+        lo = q[0];
+        q++;
+        hi = q[2];
+        if (a < lo) {
+            a = lo;
+        }
+        if (hi < a) {
+            a = hi;
+        }
+        if (b < lo) {
+            b = lo;
+        }
+        if (hi < b) {
+            b = hi;
+        }
+        *arg3 = a - lo;
+        arg3++;
+        *arg4 = b - lo;
+        arg4++;
+        i += 2;
+    } while (i != 6);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_2.s")
