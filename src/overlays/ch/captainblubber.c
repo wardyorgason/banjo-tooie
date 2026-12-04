@@ -178,7 +178,146 @@ void func_808001F0_chcaptainblubber(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_80800580_chcaptainblubber.s")
+#else
+// NONMATCHING: only jump table / float constant .rodata labels (jtbl_, R_) differ
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void _capod_entrypoint_21(Unk80132ED0*, Unk80132ED0*, u32, u32);
+s32 _capod_entrypoint_17(f32);
+void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
+void _suexpression_entrypoint_12(void*, f32, f32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern f32 D_808016D8_chcaptainblubber[];
+void func_80800078_chcaptainblubber(Actor*);
+
+s32 func_80800580_chcaptainblubber(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* newActor;
+    s32 dialogId;
+    s32 speaker;
+
+    switch (arg1) {
+    case 0x95:
+        _suexpression_entrypoint_7(arg0, 1, 0x64);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 30.0f, 15.0f);
+        return 1;
+    case 0x2E:
+        switch (((s16*)&arg2)[0]) {
+        case 0x106B:
+        case 0x1006:
+        case 0x1007:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1008, 0x4E, arg0->position, 0x64);
+            func_80102424(arg0, 2);
+            return 1;
+        case 0x1008:
+            if (((s16*)&arg2)[1] > 0) {
+                if (inventory_getValue(0x4E) <= 0) {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x100A, 0xE, arg0->position, 0x64);
+                } else {
+                    func_80800078_chcaptainblubber(arg0);
+                }
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1009, 0xE, arg0->position, 0x64);
+            }
+            return 1;
+        case 0x1009:
+        case 0x100A:
+            func_80102424(arg0, 2);
+            return 1;
+        case 0x100B:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x103F, 0x4E, arg0->position, 0x64);
+            flag_setValueTrue(0xE0);
+            inventory_addValue(0x4E, -1);
+            return 1;
+        case 0x103F:
+            return 1;
+        default:
+            return 0;
+        }
+    case 0x30:
+        if (((s16*)&arg2)[0] == 0x1006 || ((s16*)&arg2)[0] == 0x1007 || ((s16*)&arg2)[0] == 0x1008 || ((s16*)&arg2)[0] == 0x106B) {
+            return 1;
+        }
+        return 0;
+    case 0xE:
+        if (_capod_entrypoint_17(0.3f) != 0) {
+            func_80108B04(arg0, 0);
+        }
+        return 3;
+    case 0xB:
+        _capod_entrypoint_14();
+        if (func_800C064C() != 0) {
+            func_800C01A8(0x6B, 0);
+            _capod_entrypoint_21(arg0->unk0, arg0->unk0, 4, 0x2011);
+        }
+        return 4;
+    case 0x2F:
+        switch (((s16*)&arg2)[0]) {
+        case 0x100B:
+            func_800C01A8(0x6B, 0);
+            _capod_entrypoint_13(arg0->unk0, arg0->unk0, 0, 0x6010);
+            func_800FC6B0(0xE);
+            return 1;
+        case 0x103F:
+            arg0->unk64_19 = 1;
+            break;
+        default:
+            break;
+        }
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_808016D8_chcaptainblubber, arg0->scale);
+        return 1;
+    case 0x3D:
+        newActor = func_80108528(0x1F0, (f32*)arg0->actorData, (s32)arg0->unk54, &arg0);
+        newActor->unk74_7 = 0x33;
+        if (func_800DB9B0() != 0) {
+            _chappearfx_entrypoint_1(newActor, 0x20, 0, 1.0f);
+        }
+        if (arg2 != 0) {
+            func_800FFA88(arg0->unk0);
+        }
+        return 1;
+    case 0x32:
+        dialogId = 0;
+        speaker = 0xE;
+        switch (arg0->unk70_10) {
+        case 1:
+            if (flag_getValue(0xDF) != 0) {
+                dialogId = 0x1007;
+            } else {
+                flag_setValueTrue(0xDF);
+                switch (character_getTransform(character_getActiveIndex())) {
+                case 1:
+                    dialogId = 0x1006;
+                    break;
+                case 0xA:
+                    dialogId = 0x106B;
+                    break;
+                }
+            }
+            break;
+        case 2:
+            dialogId = 0x1008;
+            speaker = 0x4E;
+            break;
+        }
+        if (dialogId != 0) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, dialogId, speaker, arg0->position, 0x64);
+        }
+        arg0->unk64_20 = 0;
+        return 1;
+    case 0x31:
+    case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C:
+    case 0x3E: case 0x3F: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47:
+    case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50: case 0x51:
+    default:
+        return 0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/captainblubber/func_80800A1C_chcaptainblubber.s")
 
