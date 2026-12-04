@@ -425,7 +425,47 @@ s32 gcmapsects_entrypoint_5(s32 arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80800DC8_gcmapsects.s")
+#else
+// NONMATCHING: frame size (56 vs 40), stack slots, register numbers and order only
+s32 func_80800DC8_gcmapsects(u8 *arg0, s32 arg1, f32 *arg2) {
+    s32 off;
+    s32 i;
+    s32 ret;
+    u8 idx;
+
+    off = (((arg1 << 2) - arg1) << 2) - arg1;
+    off *= 8;
+    ret = -1;
+    if (position_isWithinRangeOf((f32 *)(((Mapsects *)arg0)->unk68 + off + 0x24),
+            *(f32 *)(((Mapsects *)arg0)->unk68 + off + 0x30), arg2)) {
+        if (func_800EFED0((f32 *)(((Mapsects *)arg0)->unk68 + off + 0xC),
+                (f32 *)(((Mapsects *)arg0)->unk68 + off + 0x18), arg2)) {
+            ((Mapsects *)arg0)->unk68[off + 0x4C] |= 0x80;
+            ((Mapsects *)arg0)->unk68[off + 0x4C] |= 0x20;
+            ((Mapsects *)arg0)->unk68[off + 0x4C] |= 0x40;
+            if ((s32)(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 4) < 0) {
+                arg0[0x7B] = 1;
+            }
+            if (*(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) & 1) {
+                arg0[0x7E] = 1;
+            }
+            for (i = 0; i < 4; i++) {
+                idx = *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x38 + i);
+                if (idx == 0xFF) {
+                    break;
+                }
+                ((Mapsects *)arg0)->unk68[idx * 0x58 + 0x4C] |= 0x80;
+                idx = *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x38 + i);
+                ((Mapsects *)arg0)->unk68[idx * 0x58 + 0x4C] |= 0x20;
+            }
+            ret = arg1;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_6.s")
 
