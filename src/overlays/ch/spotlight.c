@@ -16,6 +16,7 @@
 void func_80102780(Actor*, f32*);
 void func_80102B6C(Actor*, f32);
 s32 func_808008A4_chspotlight(Actor*);
+Actor* func_808008EC_chspotlight(Actor*);
 void func_80800730_chspotlight(Actor*);
 void func_80800600_chspotlight(Actor*, s32);
 void func_808006B8_chspotlight(Actor*);
@@ -45,7 +46,60 @@ ActorData* chspotlight_entrypoint_0()
 {
     return &D_808009B0_chspotlight;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_8080000C_chspotlight.s")
+#else
+// NONMATCHING: one store scheduled a slot later, one spilled pointer 4 bytes off, and the 525.0f float in .rodata rather than R_80800970
+void func_8080000C_chspotlight(Actor *arg0)
+{
+    SpotMem *mem;
+    Actor *obj;
+    f32 *p;
+    f32 mag;
+    f32 sign;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy((f32 *)((u8 *)mem + 0x10), arg0->position);
+    if (flag_getValue(0x9C) != 0 || func_808008EC_chspotlight(arg0) == NULL) {
+        func_80101FDC(arg0, 5);
+    } else if (func_808008A4_chspotlight(arg0) != 0) {
+        obj = func_80106790(arg0->unk3C);
+        ml_vec3f_copy((f32 *)((u8 *)mem + 0x10), obj->position);
+        arg0->unk54 = func_80102D78(arg0, obj->position);
+        arg0->rotation[1] = arg0->unk54;
+    }
+    p = (f32 *)((u8 *)mem + 0x10);
+    if ((s32)arg0->unk74_7 < 0x34) {
+        mem->unk0 = (void *)func_800C8A98();
+        mem->unk24 = 0;
+        mem->unk1C = arg0->rotation[1];
+        mem->unk20 = 0.0f;
+        func_800C8D4C((s32)mem->unk0, D_80800990_chspotlight);
+        func_800C8E84((s32)mem->unk0, (u32 *)D_80800998_chspotlight);
+        func_800C8CB8((s32)mem->unk0, p);
+        func_800C8FE0((s32)mem->unk0, 0);
+    } else {
+        mem->unk0 = NULL;
+    }
+    mem->unk28 = rand_fBounded(0.0f, 360.0f);
+    mag = rand_fBounded(20.0f, 60.0f);
+    if (rand_percentChance(0.5f) != 0) {
+        sign = 1.0f;
+    } else {
+        sign = -1.0f;
+    }
+    mem->unk2C = sign * mag;
+    mem->unk30 = rand_fBounded(0.0f, 360.0f);
+    mag = rand_fBounded(20.0f, 60.0f);
+    if (rand_percentChance(0.5f) != 0) {
+        sign = 1.0f;
+    } else {
+        sign = -1.0f;
+    }
+    mem->unk34 = sign * mag;
+    mem->unk38 = 525.0f;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800210_chspotlight.s")
 
