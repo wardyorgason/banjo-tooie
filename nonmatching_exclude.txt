@@ -6,5 +6,4 @@
 # built from its C fallback.
 #
 # Bisected 2026-12-03: these NONMATCHING C bodies hang the boot (1E96E60 before frame 300, 1EB5E70 before frame 3000).
-src/core2/1E96E60.c
 src/core2/1EB5E70.c

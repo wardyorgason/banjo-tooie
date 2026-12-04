@@ -495,7 +495,7 @@ s32* func_800BE3F8(f32* arg0)
 // NONMATCHING: original forms the D_80128538 base in a0 (lui/addiu) before indexing; ours folds it into lui at/addu at
 extern s32 D_80128538[];
 
-void func_800BE444(f32* arg0)
+s32* func_800BE444(f32* arg0)
 {
     s32 sp1C[3];
     s32 n;
@@ -508,6 +508,7 @@ void func_800BE444(f32* arg0)
         n++;
     }
     D_80128538[n] = 0;
+    return D_80128538;
 }
 #endif
 
