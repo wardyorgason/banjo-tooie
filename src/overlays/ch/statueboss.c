@@ -810,7 +810,76 @@ s32 func_80801724_chstatueboss(Unk80132ED0* arg0, f32* arg1, f32 arg2, s32 arg3)
 }
 #endif
 
+extern s16 D_808025FC_chstatueboss[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801804_chstatueboss.s")
+#else
+// NONMATCHING: idx spill slot sp+0x9C vs 0xA0, s2/s3 swapped, loop i<0x48 as li/bne vs slti, R_ float labels
+void func_80801804_chstatueboss(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    s16* p;
+    f32 sp90[3];
+    f32 angle;
+    f32 sp80[3];
+    s32 i;
+    s32 b;
+    s32 k;
+    f32 dist;
+    u8* q;
+
+    idx = *(s16*)(mem + 0x84);
+    if (!func_800F6438(character_getActiveIndex())) {
+        return;
+    }
+    angle = func_8010CD28(arg0);
+    for (i = 0; i < 0x48; i += 0xC) {
+        switch (*(s32*)(mem + i + 0xA0)) {
+        case 1:
+            b = timer_reachedZero_dupe((f32*)(mem + i + 0xA4));
+            *(f32*)(mem + i + 0xA8) = ml_map_f(*(f32*)(mem + i + 0xA4), 0.0f, 0.6f, -2.0f, 0.0f);
+            if (b) {
+                *(s32*)(mem + i + 0xA0) = 2;
+                *(f32*)(mem + i + 0xA4) = 1.2f;
+            }
+            break;
+        case 2:
+            b = timer_reachedZero_dupe((f32*)(mem + i + 0xA4));
+            *(f32*)(mem + i + 0xA8) = ml_map_f(*(f32*)(mem + i + 0xA4), 0.0f, 1.2f, 0.0f, -2.0f);
+            if (b) {
+                *(s32*)(mem + i + 0xA0) = 0;
+            }
+            break;
+        }
+    }
+    if (!arg1) {
+        return;
+    }
+    if (!func_8010D248()) {
+        return;
+    }
+    activePlayer_getCoords(sp80);
+    for (p = (s16*)((u8*)D_808025FC_chstatueboss + idx * 8); *p != -1; p++) {
+        k = *p - 4;
+        q = mem + k * 12;
+        timer_reachedZero((f32*)(q + 0xA4));
+        if (*(s32*)(q + 0xA0) == 0) {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, *p, sp90)) {
+                dist = func_800F1DF4(arg0->position, sp90);
+                if (func_800F20BC(dist, angle, 25.0f)) {
+                    func_80108B04(arg0, 0);
+                    ml_vec3f_copy((f32*)(mem + 0x90), sp90);
+                    *(f32*)(mem + 0x9C) = func_800F1DF4(sp90, sp80);
+                    *(f32*)(q + 0xA4) = 0.6f;
+                    *(s32*)(q + 0xA0) = 1;
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_80801A6C_chstatueboss(Actor* arg0, f32 arg1)
 {
