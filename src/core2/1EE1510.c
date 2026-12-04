@@ -289,7 +289,42 @@ void func_801088A8(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108944.s")
+#else
+// NONMATCHING: the two locals' spill slots are swapped (arg2 36(sp) vs 48(sp), the array 44(sp) vs 36(sp)); t-register numbers
+void func_80108944(Actor* arg0, Actor* arg1) {
+    s32 sp24[3];
+    u32 flags;
+    s32 arg2;
+
+    arg2 = 0;
+    flags = 0;
+    switch (((u32)*(u8*)((u8*)arg1 + 0x7B)) >> 6) {
+    case 1:
+        flags = 0x10000000;
+        break;
+    case 2:
+        flags = 0x20000000;
+        break;
+    case 3:
+        flags = 0x30000000;
+        break;
+    }
+    if ((s32)(*(u32*)((u8*)arg1 + 0x74) << 25) < 0) {
+        flags |= 0x2000;
+    }
+    if ((s32)(*(u32*)((u8*)arg1 + 0x78) << 30) < 0) {
+        *(u8*)((u8*)arg0 + 0x7B) |= 2;
+        _subaddiefade_entrypoint_9(arg1, sp24);
+        _subaddiefade_entrypoint_11(arg0, sp24);
+    }
+    if ((s16)*(u16*)((u8*)arg1 + 0x96) < 0) {
+        arg2 = 0x80080000;
+    }
+    func_80108658(arg0, (s32)flags, arg2, NULL);
+}
+#endif
 
 typedef struct {
     f32 v[3];
