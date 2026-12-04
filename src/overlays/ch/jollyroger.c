@@ -307,7 +307,33 @@ void func_80800AEC_chjollyroger(Actor *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800BA0_chjollyroger.s")
+s32 func_80800BA0_chjollyroger(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 expr;
+
+    switch (arg1) {
+    case 0x2E:
+        func_80800D28_chjollyroger(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        break;
+    case 0x32:
+        arg0->unk64_20 = 1;
+        func_800F8300(character_getActiveIndex(), 1, arg0->position);
+        break;
+    case 0x57:
+        return func_80800DD8_chjollyroger(arg0, arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x52:
+        _gcdialogcamera_entrypoint_3((f32*)D_808012B8_chjollyroger, arg0->scale);
+        break;
+    case 0x95:
+        expr = _suexpression_entrypoint_7(arg0, 1, 0x56);
+        _suexpression_entrypoint_12((void*)expr, 60.0f, 20.0f);
+        _suexpression_entrypoint_17(expr, 0x3E8);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80800CC4_chjollyroger(Actor *arg0)
 {
@@ -438,7 +464,34 @@ void func_8080103C_chjollyroger(Actor *arg0)
     func_8010A63C(arg0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_808010A0_chjollyroger.s")
+void func_80801194_chjollyroger(Actor*);
+s32 _chdoor_entrypoint_1(Actor*, s32, s32);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+void _chexploder_entrypoint_3(void*, void*, u32);
+
+s32 func_808010A0_chjollyroger(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    Actor* other;
+
+    switch (arg1) {
+    case 0x90:
+        func_80801194_chjollyroger(arg0);
+        break;
+    case 0x40:
+        other = _subaddiefind_entrypoint_2(0x360, 0);
+        ml_vec3f_copy(sp34, arg0->position);
+        ml_translateAngleDist(sp34, arg0->rotation[1] - 90.0f, 100.0f);
+        sp34[1] += 25.0f;
+        _chexploder_entrypoint_3(arg0, sp34, 0x28);
+        _subaddiedialog_entrypoint_11(other->unk0, 0x1044, 0x4C, other->position, 0x55);
+        func_80102424(other, 2);
+        break;
+    default:
+        return _chdoor_entrypoint_1(arg0, arg1, arg2);
+    }
+    return 1;
+}
 
 void* func_80101080(void);
 Actor* func_80106790(Unk80132ED0*);
