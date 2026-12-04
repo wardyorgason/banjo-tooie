@@ -152,7 +152,28 @@ s32 func_808004F0_chtoxicroombits(void) {
     return 6;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800540_chtoxicroombits.s")
+void func_80800540_chtoxicroombits(Actor* arg0) {
+    s32 i;
+
+    if (flag_getValue(0x6E2) == 0) {
+        func_808004C8_chtoxicroombits(6);
+        flag_setValueTrue(0x6E2);
+    }
+    *(f32*)((u8*)arg0 + 0x34) = func_80800458_chtoxicroombits();
+    arg0->unk79_4 = func_80800410_chtoxicroombits();
+    if (func_800DB9B0()) {
+        *(u16*)((u8*)arg0 + 0x6E) = *(u16*)((u8*)arg0 + 0x6E) & 0xFE00;
+    } else {
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 8;
+    }
+    *(f32*)((u8*)arg0 + 0x58) = *(f32*)((u8*)arg0 + 0x34) / 16;
+    *(f32*)((u8*)arg0 + 0x18) = 0.0f;
+    for (i = 16; i != 0; i--) {
+        if (--arg0->unk79_4 == 0) {
+            func_80800960_chtoxicroombits(arg0, i);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800630_chtoxicroombits.s")
 
