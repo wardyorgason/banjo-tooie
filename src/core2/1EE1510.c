@@ -478,4 +478,44 @@ Prop* func_80108CF4(PropId arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108DC0.s")
+#else
+// NONMATCHING: local stack slots only (sp38 at 68 vs 56, sp2C at 56 vs 44, the spilled arg1 at 48 vs 72); t/f-register numbers
+void _gspropctrl_entrypoint_9(Prop*, s32*);
+s32 _glsplinefind_entrypoint_4(s32*, s32*);
+s32 _glsplinefind_entrypoint_2(s32*);
+f32 func_800C82CC(void*, f32*);
+
+Actor* func_80108DC0(s32 arg0, s32* arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+    s32 sp38[3];
+    f32 sp2C[3];
+    Actor* actor;
+    s32 idx;
+    Prop* prop;
+    void* spline;
+    s16 bits;
+
+    actor = func_80108C90(arg0, arg1, (u32)arg2, (Prop*)arg5);
+    if (actor != NULL) {
+        prop = func_80108CF4(arg3);
+        if (prop != NULL) {
+            _gspropctrl_entrypoint_9(prop, sp38);
+            idx = _glsplinefind_entrypoint_4(arg1, sp38);
+        } else {
+            idx = _glsplinefind_entrypoint_2(arg1);
+        }
+        if (idx >= 0) {
+            spline = func_8010556C(actor);
+            bits = *(s16*)((u8*)spline + 2);
+            *(s16*)((u8*)spline + 2) = (bits & 0xF801) | ((idx << 1) & 0x7FE);
+            sp2C[0] = (f32)arg1[0];
+            sp2C[1] = (f32)arg1[1];
+            sp2C[2] = (f32)arg1[2];
+            *(f32*)((u8*)spline + 0xC) = func_800C82CC(func_800D7520(idx), sp2C);
+            *(u8*)((u8*)actor + 0x77) |= 0x10;
+        }
+    }
+    return actor;
+}
+#endif
