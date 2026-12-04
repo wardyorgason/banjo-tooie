@@ -143,6 +143,10 @@ s32 func_808094A4_bsfirstp(PlayerState*);
 BanjoStateId func_808094F4_bsfirstp(PlayerState*);
 void func_80809684_bsfirstp(PlayerState*, s32);
 f32 func_800F122C(f32, f32, f32);
+void _bsbabykaz_entrypoint_5(PlayerState*);
+s32 _bababykaz_entrypoint_12(PlayerState*);
+void _bsbabykaz_entrypoint_13(PlayerState*);
+void func_80808EF0_bsfirstp(PlayerState*);
 
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
@@ -2617,7 +2621,47 @@ void func_80806E9C_bsfirstp(PlayerState* self)
     _bsbabykaz_entrypoint_3(self);
     func_80807C8C_bsfirstp(self);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806EC4_bsfirstp.s")
+void func_80806EC4_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    s32 sp20;
+
+    temp = self->firstp;
+    _bsbabykaz_entrypoint_5(self);
+    func_8080800C_bsfirstp(self);
+    if (func_800D3948()) {
+        sp20 = *(s32*)((u8*)temp + 0x68);
+        event_sendToActorsOfType(0x2C4, 0x75, (_bababykaz_entrypoint_12(self) << 16) | (sp20 & 0xFFFF));
+    }
+    if (_bababykaz_entrypoint_3(self)) {
+        bs_setState(self, 0xA1);
+        return;
+    }
+    switch (*(s32*)((u8*)temp + 4)) {
+    case 0:
+        if (func_80801A98_bsfirstp(self)) {
+            func_800936E8(self, 1);
+            func_8009337C(self, 1);
+            func_80808DB0_bsfirstp(self);
+            *(s32*)((u8*)temp + 4) += 1;
+        }
+        break;
+    case 1:
+        func_80804848_bsfirstp(self, *(s32*)((u8*)temp + 0xC));
+        func_80801DC0_bsfirstp(self);
+        func_80809D24_bsfirstp(self);
+        func_8080682C_bsfirstp(self);
+        func_808099B4_bsfirstp(self);
+        func_8080633C_bsfirstp(self, 1.0f);
+        func_80808EF0_bsfirstp(self);
+        if (bakey_pressed(self, 9)) {
+            _bsbabykaz_entrypoint_13(self);
+        }
+        break;
+    }
+    func_80801928_bsfirstp(self);
+    func_80806BA0_bsfirstp(self);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80807024_bsfirstp.s")
 
