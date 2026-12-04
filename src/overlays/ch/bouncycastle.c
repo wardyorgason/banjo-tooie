@@ -141,7 +141,44 @@ void func_80800254_chbouncycastle(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800308_chbouncycastle.s")
+#else
+// NONMATCHING: beql vs beq on case 0x49, default returns via a separate branch (original duplicates an
+// unreachable b/move v0,zero tail after case 0x3D), and register allocation only
+s32 func_80800308_chbouncycastle(Actor* arg0, s32 arg1, s32 arg2) {
+    s32* mem;
+    Actor* a;
+
+    switch (arg1) {
+        case 0xB:
+            if (arg2 == 1) {
+                _capod_entrypoint_14();
+                _capod_entrypoint_13(arg0->unk0, NULL, 0xA, 0x2910);
+                func_80108B04(arg0, 0x210);
+                return 4;
+            }
+            return 3;
+        case 0x49:
+            if (arg2 == 0x20) {
+                func_80102424(arg0, 2);
+                func_80101EE4(arg0, 0.21590909f);
+                *(u8*)((u8*)arg0 + 0x79) &= 0xFF0F;
+                _capod_entrypoint_13(arg0->unk0, NULL, 1, 0x2830);
+                return 1;
+            }
+            return 0;
+        case 0x3D:
+            mem = actor_getAdditionalMem(arg0, 0);
+            a = func_80108528(0x210, (f32*)(mem + 1), (s32)*(f32*)((u8*)mem + 0x14), &arg0);
+            *(u16*)((u8*)a + 0x76) = (*(u16*)((u8*)a + 0x76) & 0x7F) | (u16)(mem[4] << 7);
+            _chappearfx_entrypoint_1(a, 0x22, 1, 1.0f);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_80101EE4(Actor*, f32);
 void func_80108A30(s32, s32*, f32, s32);

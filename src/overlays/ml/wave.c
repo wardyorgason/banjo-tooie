@@ -78,7 +78,31 @@ void mlwave_entrypoint_7(MlWave *arg0, f32 arg1)
     arg0->unk0 = arg0->unk8 * arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/wave/mlwave_entrypoint_8.s")
+#else
+// NONMATCHING: the && results land in $v0 where the original uses $a0 (and one extra move v0,a0),
+// bc1f+nop where the original has bc1fl+move in the delay slot, and the saved a value uses sp+28 vs sp+24
+s32 mlwave_entrypoint_8(MlWave *arg0, f32 arg1)
+{
+    f32 a;
+    f32 b;
+
+    a = arg0->unk18;
+    b = mlwave_entrypoint_6(arg0);
+    if (0.0f < arg0->unkC) {
+        if (a < b) {
+            return (a <= arg1) && (arg1 < b);
+        }
+        return (a <= arg1) || (arg1 < b);
+    } else {
+        if (b < a) {
+            return (arg1 <= a) && (b < arg1);
+        }
+        return (arg1 <= a) || (b < arg1);
+    }
+}
+#endif
 
 s32 mlwave_entrypoint_9(MlWave *arg0, f32 *arg1)
 {

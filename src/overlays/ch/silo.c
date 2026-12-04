@@ -483,7 +483,60 @@ void func_80800B80_chsilo(Actor *arg0) {
 }
 #endif
 
+void func_801015D0(Actor *);
+void func_800DF744(s32, s32);
+s32 func_80101080(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/silo/func_80801080_chsilo.s")
+#else
+// NONMATCHING: branch tested the opposite way in the arg2 dispatch (beq vs bne, same bodies), beqz vs beqzl,
+// return 0 vs default tail scheduling, missing unreachable tail after the 0x2E store; register allocation only
+s32 func_80801080_chsilo(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 v;
+    s32 sel;
+
+    switch (arg1) {
+        case 0x40:
+            if (arg0->unk6C_0 != 0) {
+                func_808004C0_chsilo(arg0, 2);
+            }
+            return 1;
+        case 0x1F:
+            func_801015D0(arg0);
+            if (arg0->unk64_20) {
+                func_800DF744(3, 2);
+            } else {
+                func_800DF744(3, 1);
+            }
+            return 1;
+        case 0x95:
+            func_8080087C_chsilo(arg0);
+            return 1;
+        case 0x20:
+            v = func_80101080(arg0);
+            sel = ((s16 *)&arg2)[1];
+            switch (sel) {
+                case 0:
+                    func_80800238_chsilo(arg0, (void *)v);
+                    break;
+                case 2:
+                    func_808004C0_chsilo(arg0, 0xB);
+                    break;
+                case 3:
+                    func_808002E8_chsilo(arg0, ((s16 *)&arg2)[0]);
+                    func_808004C0_chsilo(arg0, 0xA);
+                    break;
+            }
+            return 1;
+        case 0x2E:
+            *(u8 *)((u8 *)arg0 + 0x74) &= 0xBF;
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_808011C8_chsilo(Actor *arg0, void *arg1) {
     void *p;
