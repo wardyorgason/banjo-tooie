@@ -32,6 +32,15 @@ void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 s32 _fxairbub_entrypoint_1(f32[3], f32, f32, f32);
 void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
 void func_800BA22C(s32, s32);
+void func_80102950(Actor*, f32);
+void func_8010CE28(Actor*, f32*);
+f32 ml_normalizeAngle_f(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_800F1DCC(f32, f32);
+f32 func_800F1FF0(f32, f32, f32, f32, f32);
+void func_80102BAC(Actor*, f32, f32, f32);
+void func_80102C58(Actor*, f32, f32, f32);
+s32 _subaddieDll_entrypoint_11(Actor*, s32, s32);
 
 extern s32 D_80801298_chpufferfish;
 
