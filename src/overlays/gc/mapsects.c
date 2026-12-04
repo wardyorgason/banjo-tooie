@@ -31,6 +31,14 @@ s32 gcmapsects_entrypoint_24(void *);
 void func_80800C54_gcmapsects(u8 *);
 
 void func_80801640_gcmapsects(u8 *);
+s32 func_80800DC8_gcmapsects(u8 *, s32, f32 *);
+s32 func_80801320_gcmapsects(u8 *, s32, f32 *);
+void func_80801174_gcmapsects(u8 *, s32);
+void func_808013C0_gcmapsects(u8 *, s32);
+void func_800E3980(f32 *);
+void _gcmapsects_lagoontop_entrypoint_0(void);
+void _gcmapsects_lagoonmid_entrypoint_0(void);
+void _gcmapsects_lagoonbot_entrypoint_0(void);
 void _dbtex_entrypoint_1(void *);
 void func_800BFF4C(void);
 void func_800BFF28(void);
@@ -87,6 +95,11 @@ typedef struct {
     u8 unk4C;
     u8 pad4D[0xB];
 } MapsectsSectByte;
+
+typedef struct {
+    u8 pad0[0x4C];
+    u32 unk4C;
+} MapsectsSectWord;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
 
@@ -346,9 +359,57 @@ void gcmapsects_entrypoint_8(u8 *arg0) {
     arg0[0x78] = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801554_gcmapsects.s")
+#else
+// NONMATCHING: sp38 at 60(sp) vs 56(sp) only
+void func_80801554_gcmapsects(u8 *arg0) {
+    f32 sp38[3];
+    s32 i;
+    s32 result;
+    s32 r;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801640_gcmapsects.s")
+    activePlayer_getCoords(sp38);
+    if (func_80090128() == 0) {
+        return;
+    }
+    if (arg0[0x80] == 0) {
+        result = -1;
+        for (i = 0; i < arg0[0x77]; i++) {
+            r = func_80800DC8_gcmapsects(arg0, i, sp38);
+            if (r != -1) {
+                result = r;
+            }
+        }
+        *(s16 *)(arg0 + 0x74) = result;
+        arg0[0x82] = 1;
+    } else {
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_80801320_gcmapsects(arg0, i, sp38);
+        }
+    }
+}
+#endif
+
+void func_80801640_gcmapsects(u8 *arg0) {
+    s32 i;
+    f32 sp30[3];
+
+    func_800E3980(sp30);
+    if (arg0[0x80] == 0) {
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_80800DC8_gcmapsects(arg0, i, sp30);
+        }
+    } else {
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_80801174_gcmapsects(arg0, i);
+            func_80801320_gcmapsects(arg0, i, sp30);
+        }
+        for (i = 0; i < arg0[0x77]; i++) {
+            func_808013C0_gcmapsects(arg0, i);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801724_gcmapsects.s")
