@@ -136,7 +136,73 @@ void suquiz_entrypoint_0(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_1.s")
+#else
+// NONMATCHING: stack slots (delta 0x38 vs 0x5C, list 0x50 vs 0x3C, loop bound 0x2C vs 0x30), the suquiz_entrypoint_11 test uses bnezl where the original has beqzl to the loop end, same jal order
+void suquiz_entrypoint_1(void) {
+    SuQuizList list;
+    s32 i;
+    s32 j;
+    s32 hi;
+    s32 start;
+    s32 flag;
+    f32 delta;
+
+    delta = func_800D9004();
+    list = D_808010E0_suquiz;
+    i = 0;
+    if (D_80127614 == NULL) {
+        return;
+    }
+    flag = D_80127614->unk24;
+    if (func_800D3948()) {
+        flag = (flag != 0) && (0.0f < _gcstatusDll_entrypoint_17());
+    }
+    if (flag) {
+        D_80127614->unk20 = D_80127614->unk20 - delta;
+        if (D_80127614->unk20 <= 0.0f) {
+            func_800C3F48(0x7FFFFE90);
+            D_80127614->unk24 = 0;
+        }
+        func_800D2498(0x117, (s32)D_80127614->unk20, 0);
+    }
+    D_80127614->unk1C = D_80127614->unk1C + delta;
+    if (D_80127614->unk28 != -1) {
+        return;
+    }
+    if (func_800D3948()) {
+        start = 3;
+        hi = 6;
+    } else {
+        start = 0;
+        hi = 2;
+    }
+    for (j = start; j <= hi; j++) {
+        if (j == D_80127614->unk29) {
+            continue;
+        }
+        if (suquiz_entrypoint_11(j)) {
+            continue;
+        }
+        if (!func_808000C4_suquiz(suquiz_entrypoint_10(j))) {
+            continue;
+        }
+        list.unk0[i] = j;
+        i++;
+    }
+    if (i != 0) {
+        j = rand_iBounded(0, i);
+        D_80127614->unk28 = list.unk0[j];
+    }
+    if (D_80127614->unk28 == -1 && D_80127614->unk18 <= D_80127614->unk1C) {
+        D_80127614->unk28 = D_80127614->unk26;
+    }
+    if (func_800DB9B0() && D_80127614->unk28 != -1) {
+        suquiz_entrypoint_28(0, D_80127614->unk28, 0);
+    }
+}
+#endif
 
 void suquiz_entrypoint_2(void) {
     if (D_80127614 != NULL) {
