@@ -9,6 +9,7 @@
 #include "ba/roll.h"
 #include "ba/stick.h"
 #include "ba/yaw.h"
+#include "core2/1E72EA0.h"
 #include "core2/1E75710.h"
 #include "core2/1E75920.h"
 #include "core2/1E76CC0.h"
@@ -177,7 +178,40 @@ void func_80800420_bstaxi(PlayerState* self)
     func_800CB598(pc, coords, yaw_get(self));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_808004A8_bstaxi.s")
+void func_808004A8_bstaxi(PlayerState* self)
+{
+    switch (func_8009E6EC(self)) {
+    case 31:
+    case 32:
+    case 33:
+    case 36:
+    case 45:
+    case 46:
+    case 69:
+    case 78:
+    case 81:
+    case 82:
+    case 89:
+    case 90:
+    case 91:
+    case 92:
+        func_80800420_bstaxi(self);
+        func_80099B94(self);
+        break;
+    case 21:
+    case 28:
+    case 29:
+    case 30:
+    case 37:
+    case 67:
+        func_80800420_bstaxi(self);
+        func_80099B94(self);
+        break;
+    default:
+        func_80099B94(self);
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_80800524_bstaxi.s")
@@ -327,7 +361,31 @@ s32 bstaxi_entrypoint_10(s32 arg0)
     return D_80802198_bstaxi[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/taxi/func_80800A18_bstaxi.s")
+void func_80800A18_bstaxi(PlayerState* self, s32 arg1)
+{
+    switch (arg1) {
+    case 0:
+        if (self->unk15C.bytes[0] == 3) {
+            _bapackctrl_entrypoint_5(self, 2);
+        }
+        break;
+    case 1:
+        self->unk15C.bytes[1] = 0;
+        baanim_playForDuration_onceSmooth(self, 0x121, 1.1f);
+        bainput_enable(self, 0, 0);
+        break;
+    case 2:
+        baanim_playForDuration_loopSmooth(self, 0x12B, 4.5f);
+        break;
+    case 3:
+        baanim_playForDuration_onceSmooth(self, 0x12D, 2.8f);
+        break;
+    case 4:
+        baanim_playForDuration_onceSmooth(self, 0x12C, 1.4f);
+        break;
+    }
+    self->unk15C.bytes[0] = arg1;
+}
 
 void bstaxi_entrypoint_11(PlayerState* self)
 {
