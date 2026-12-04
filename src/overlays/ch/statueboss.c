@@ -441,7 +441,48 @@ void func_80800B74_chstatueboss(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800BE0_chstatueboss.s")
+#else
+// NONMATCHING: register allocation only, plus the last clear loop is unrolled by 4 with a rotated
+// base pointer in the original (same 20 stores at mem+0x20..0x6C); table pointer/counter regs swapped
+void func_80800BE0_chstatueboss(Actor* arg0)
+{
+    u8* mem;
+    f32* p;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 4; i++) {
+        func_80801640_chstatueboss(arg0, i, 0);
+    }
+    func_80801640_chstatueboss(arg0, 4, 1);
+    for (j = 0; j < 4; j++) {
+        for (k = 0; D_808025C0_chstatueboss[j].unk0[k] != -1; k++) {
+            mem[D_808025C0_chstatueboss[j].unk0[k]] = 2;
+        }
+    }
+    p = (f32*)(mem + 0x70);
+    for (i = 0; i < 5; i++) {
+        *p++ = 0.0f;
+    }
+    p = (f32*)(mem + 0xA0);
+    for (i = 0; i < 6; i++) {
+        *(s32*)p = 0;
+        p++;
+        *p++ = 0.0f;
+        *p++ = 0.0f;
+    }
+    *(f32*)(mem + 0x1C) = 0.0f;
+    p = (f32*)(mem + 0x20);
+    for (i = 0; i < 20; i++) {
+        *p++ = 0.0f;
+    }
+    *(s16*)(mem + 0x84) = 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800D30_chstatueboss.s")
