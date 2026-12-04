@@ -826,10 +826,94 @@ s32 func_80801E68_gcnewoption(OptionState* arg0) {
 }
 #endif
 
+void _gczoombox_entrypoint_33(s32);
+void _gczoombox_entrypoint_10(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808020C4_gcnewoption.s")
+#else
+// NONMATCHING: s3/s4 swapped, delay slots/scheduling and shared tails differ, jump tables in .rodata
+s32 func_808020C4_gcnewoption(OptionState* arg0) {
+	s32 ret;
+	s32 busy;
+	s32 i;
+	s32 st;
+
+	ret = 1;
+	busy = 0;
+	for (i = 0; i < arg0->unk2; i++) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+		if (st == 0 || st == 2 || st == 3) {
+			busy = 1;
+		}
+	}
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x20));
+		if (st == 0 || st == 2 || st == 3) {
+			busy = 1;
+		}
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+		switch (st) {
+		case 0:
+		case 2:
+		case 3:
+			ret = 0;
+			if (st != *(s8*)((u8*)arg0 + 0x94 + i)) {
+				_gczoombox_entrypoint_33(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+			}
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+			break;
+		case 4:
+			ret = 0;
+			if (busy == 0) {
+				if (st != *(s8*)((u8*)arg0 + 0x94 + i)) {
+					_gczoombox_entrypoint_10(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+				}
+				*(u8*)((u8*)arg0 + 0x94 + i) = st;
+			}
+			break;
+		case 5:
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+			break;
+		case 1:
+		default:
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+			break;
+		}
+	}
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x20));
+		switch (st) {
+		case 0:
+		case 2:
+		case 3:
+			ret = 0;
+			if (st != arg0->unk24) {
+				_gczoombox_entrypoint_33(*(s32*)((u8*)arg0 + 0x20));
+			}
+			arg0->unk24 = st;
+			break;
+		case 4:
+			ret = 0;
+			if (st != arg0->unk24) {
+				_gczoombox_entrypoint_10(*(s32*)((u8*)arg0 + 0x20));
+			}
+			arg0->unk24 = st;
+			break;
+		case 1:
+		case 5:
+		case 6:
+		default:
+			arg0->unk24 = st;
+			break;
+		}
+	}
+	return ret;
+}
+#endif
 
 void _gczoombox_entrypoint_12(s32);
-void _gczoombox_entrypoint_10(s32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808022E0_gcnewoption.s")
 #else
