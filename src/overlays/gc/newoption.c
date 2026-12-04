@@ -61,7 +61,223 @@ s32 func_80800070_gcnewoption(OptionState* arg0, s32 arg1) {
 	return arg0->unk8 + arg1;
 }
 
+typedef void (*OptionCb)(s32, OptionState*, s32, s32);
+#define OPT_CB(o) (*(OptionCb*)((u8*)(o) + 0x244))
+#define OPT_CBARG(o) (*(s32*)((u8*)(o) + 0x24C))
+#define OPT_F10(o) (*(f32*)((u8*)(o) + 0x10))
+#define OPT_FLAGS(o) (*(u32*)((u8*)(o) + 0x1C))
+
+void func_80015E80(s32, s32*);
+void func_80800D28_gcnewoption(OptionState*);
+void func_808019D0_gcnewoption(OptionState*);
+void func_80802998_gcnewoption(OptionState*);
+void func_80802B24_gcnewoption(OptionState*, s32);
+s32 func_80801E68_gcnewoption(OptionState*);
+s32 func_808020C4_gcnewoption(OptionState*);
+s32 func_808022E0_gcnewoption(OptionState*);
+s32 func_80802674_gcnewoption(OptionState*);
+s32 func_8080241C_gcnewoption(OptionState*);
+s32 func_80802534_gcnewoption(OptionState*);
+s32 func_80801114_gcnewoption(OptionState*);
+s32 func_80801190_gcnewoption(OptionState*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_0.s")
+#else
+// NONMATCHING: frame 0x50 vs 0x68 (stack slots differ), saved-register/temp numbering, a few delay slots, float constants and jump table via .rodata
+void gcnewoption_entrypoint_0(OptionState* arg0) {
+	u8 prev24;
+	s32 pad;
+	s32 i;
+	s32 idx;
+	s32 buf[2];
+	f32 stick[2];
+
+	*(u8*)((u8*)arg0 + 0x1C) &= ~0x80;
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		prev24 = arg0->unk24;
+	}
+	switch (*(u16*)&arg0->unk0) {
+	case 0:
+		break;
+	case 1:
+		func_80800D28_gcnewoption(arg0);
+		OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 0);
+		arg0->unk0 = 2;
+		break;
+	case 2:
+		arg0->unk0 = 3;
+		break;
+	case 3:
+		if (func_80801E68_gcnewoption(arg0) != 0) {
+			if ((*(u8*)((u8*)arg0 + 0x1C) & 7) == 3) {
+				arg0->unk0 = 4;
+			} else {
+				arg0->unk0 = 5;
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 8);
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 10);
+			}
+		}
+		func_808019D0_gcnewoption(arg0);
+		break;
+	case 4:
+		for (i = 0; i < arg0->unk2; i++) {
+			idx = func_80800000_gcnewoption(arg0, i);
+			func_808027DC_gcnewoption(arg0, i);
+			_gczoombox_entrypoint_4(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+		}
+		func_80801B5C_gcnewoption(arg0);
+		if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+			_gczoombox_entrypoint_4(*(s32*)((u8*)arg0 + 0x20));
+		}
+		func_80802998_gcnewoption(arg0);
+		break;
+	case 5:
+		func_808019D0_gcnewoption(arg0);
+		func_80802998_gcnewoption(arg0);
+		pad = *(s8*)((u8*)arg0 + 0x250);
+		if (OPT_F10(arg0) <= 0.0f && pad >= 0) {
+			func_80015E80(pad, buf);
+			if (buf[1] == 1) {
+				if ((*(u8*)((u8*)arg0 + 0x1C) & 7) == 2) {
+					if (OPT_CB(arg0) != 0) {
+						OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 5);
+					}
+				} else {
+					*(u8*)((u8*)arg0 + 0x1C) |= 0x20;
+					func_80802A9C_gcnewoption(arg0);
+					arg0->unk0 = 6;
+				}
+			} else if (buf[0] == 1) {
+				switch (*(u8*)((u8*)arg0 + 0x1C) & 7) {
+				case 0:
+					if (*(s16*)((u8*)arg0 + 0xB0 + arg0->unk6 * 2) == -1) {
+						if (OPT_CB(arg0) != 0) {
+							OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 3);
+							return;
+						}
+					} else {
+						func_80802A9C_gcnewoption(arg0);
+						arg0->unk0 = 6;
+					}
+					break;
+				case 1:
+					if (OPT_CB(arg0) != 0) {
+						OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 1);
+					}
+					break;
+				case 2:
+					if (OPT_CB(arg0) != 0) {
+						OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 4);
+					}
+					break;
+				}
+				OPT_F10(arg0) = 0.6f;
+			}
+			if (arg0->unk0 == 5) {
+				if ((OPT_FLAGS(arg0) >> 31) == 0 && !(OPT_FLAGS(arg0) & 0x08000000)
+				    && *(s8*)((u8*)arg0 + 0x250) >= 0) {
+					func_80016068(*(s8*)((u8*)arg0 + 0x250), stick);
+					if (stick[1] > 0.8f) {
+						if (func_80801114_gcnewoption(arg0) != 0) {
+							OPT_F10(arg0) = 0.2f;
+						}
+					} else if (stick[1] < -0.8f) {
+						if (func_80801190_gcnewoption(arg0) != 0) {
+							OPT_F10(arg0) = 0.2f;
+						}
+					}
+				}
+				if ((*(u8*)((u8*)arg0 + 0x1C) & 7) == 2 && (OPT_FLAGS(arg0) & 0x08000000)) {
+					func_80016068(*(s8*)((u8*)arg0 + 0x250), stick);
+					if (OPT_FLAGS(arg0) & 0x40000000) {
+						if (mlAbsF(stick[0]) < 0.8f) {
+							*(u8*)((u8*)arg0 + 0x1C) &= ~0x40;
+						}
+					} else if (stick[0] > 0.8f) {
+						if (OPT_CB(arg0) != 0) {
+							OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 7);
+						}
+						*(u8*)((u8*)arg0 + 0x1C) |= 0x40;
+					} else if (stick[0] < -0.8f) {
+						if (OPT_CB(arg0) != 0) {
+							OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 6);
+						}
+						*(u8*)((u8*)arg0 + 0x1C) |= 0x40;
+					}
+				}
+			}
+		} else if (OPT_F10(arg0) > 0.0f) {
+			OPT_F10(arg0) = OPT_F10(arg0) - time_getDelta();
+		}
+		break;
+	case 6:
+		func_808019D0_gcnewoption(arg0);
+		if (func_808020C4_gcnewoption(arg0) != 0) {
+			arg0->unk0 = 0xB;
+		}
+		break;
+	case 7:
+		func_808019D0_gcnewoption(arg0);
+		if (func_808022E0_gcnewoption(arg0) != 0) {
+			func_80802A9C_gcnewoption(arg0);
+			arg0->unk0 = 8;
+		}
+		break;
+	case 8:
+		func_808019D0_gcnewoption(arg0);
+		if (func_80802674_gcnewoption(arg0) != 0) {
+			arg0->unk0 = 0xB;
+		}
+		break;
+	case 11:
+		func_8080103C_gcnewoption(arg0);
+		arg0->unk0 = 0xC;
+		break;
+	case 12:
+		arg0->unk0 = 0xD;
+		if (OPT_CB(arg0) != 0) {
+			if (OPT_FLAGS(arg0) & 0x20000000) {
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 2);
+			} else {
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 3);
+			}
+			return;
+		}
+		break;
+	case 13:
+		break;
+	case 9:
+		func_808019D0_gcnewoption(arg0);
+		if (func_8080241C_gcnewoption(arg0) != 0) {
+			arg0->unk0 = 5;
+			if (OPT_CB(arg0) != 0) {
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 10);
+			}
+		}
+		break;
+	case 10:
+		func_808019D0_gcnewoption(arg0);
+		if (func_80802534_gcnewoption(arg0) != 0) {
+			arg0->unk0 = 5;
+			func_80802B24_gcnewoption(arg0, 0);
+			if (OPT_CB(arg0) != 0) {
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 10);
+			}
+		}
+		break;
+	default:
+		break;
+	}
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		if (arg0->unk0 == 3 || arg0->unk0 == 5 || arg0->unk0 == 10) {
+			if (prev24 != 3 && arg0->unk24 == 3) {
+				OPT_CB(arg0)(OPT_CBARG(arg0), arg0, arg0->unk6, 9);
+			}
+		}
+	}
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_1.s")
