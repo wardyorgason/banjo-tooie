@@ -8,6 +8,12 @@
 #include "su/coaster.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EE27C0.h"
+#include "core2/1EDC070.h"
+#include "core2/1EE5DF0.h"
+#include "core2/1EDB4D0.h"
+#include "su/baddieaudioquick.h"
+#include "su/baddierouteDll.h"
+#include "su/baddieskeleton.h"
 
 typedef struct {
     s16 pos[3];
@@ -31,6 +37,14 @@ s32 func_808006B4_chhillbilly(Actor *, s32, s32);
 void func_808009D8_chhillbilly(Actor *, s32, s32);
 void func_80101074(void *);
 void func_80800894_chhillbilly(Actor *, s32);
+void func_80800944_chhillbilly(Actor *);
+s32 func_8080042C_chhillbilly(Actor *);
+s32 func_808003C8_chhillbilly(Actor *);
+s32 func_808002F0_chhillbilly(Actor *);
+void _sucoaster_entrypoint_2(Actor *);
+void _sucoaster_entrypoint_7(Actor *, s32, f32);
+void _sucoaster_entrypoint_19(Actor *);
+extern u32 D_80800CA8_chhillbilly;
 void func_8010297C(Actor *, f32, f32, f32);
 
 extern s32 D_80800CB4_chhillbilly;
@@ -54,7 +68,109 @@ void func_8080000C_chhillbilly(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hillbilly/func_80800064_chhillbilly.s")
+#else
+// NONMATCHING: state selection uses a1 directly instead of a v0 temp; jtbl label vs .rodata
+void func_80800064_chhillbilly(Actor *arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    _sucoaster_entrypoint_2(arg0);
+    if (((ChHillbillyActor78 *)arg0)->unk78_2)
+    {
+        return;
+    }
+    _subaddieskeleton_entrypoint_3(arg0->unk0, 4, sp34);
+    ml_vec3f_to_vec3s((s16 *)_sucoaster_entrypoint_3(arg0), sp34);
+    switch (arg0->unk70_10)
+    {
+        case 2:
+        case 3:
+        case 8:
+            if (func_8080042C_chhillbilly(arg0))
+            {
+                _sucoaster_entrypoint_10(arg0, 0x14);
+                ((f32 *)arg0->actorData)[3] = 0.0f;
+            }
+            break;
+        case 0x13:
+            func_80800944_chhillbilly(arg0);
+            arg0->unk54 = func_8010CD28(arg0);
+            func_80102BF8(arg0, 0.2f, 60.0f, 300.0f);
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800CA8_chhillbilly, 0.2f);
+            if (func_80101DDC(arg0))
+            {
+                s32 state;
+
+                if (arg0->unk74_24)
+                {
+                    state = 0x12;
+                }
+                else
+                {
+                    state = 8;
+                    if (arg0->unk64_29)
+                    {
+                        state = 2;
+                    }
+                }
+                _sucoaster_entrypoint_10(arg0, state);
+            }
+            break;
+        case 0x14:
+            _sucoaster_entrypoint_19(arg0);
+            if (func_80101DDC(arg0))
+            {
+                func_808009D8_chhillbilly(arg0, 0x78A, 0);
+                _sucoaster_entrypoint_10(arg0, 0x16);
+            }
+            break;
+        case 0x15:
+            _sucoaster_entrypoint_19(arg0);
+            if (!_sucoaster_entrypoint_13(arg0))
+            {
+                if (func_808002F0_chhillbilly(arg0))
+                {
+                    _sucoaster_entrypoint_10(arg0, 0x14);
+                    ((f32 *)arg0->actorData)[3] = 0.0f;
+                    break;
+                }
+                if (_subaddierouteDll_entrypoint_4(arg0))
+                {
+                    ml_vec3s_to_vec3f(sp28, _sucoaster_entrypoint_3(arg0)->unk6);
+                    arg0->unk54 = func_80102D78(arg0, sp28);
+                }
+            }
+            _sucoaster_entrypoint_7(arg0, 0x5802, 30.0f);
+            break;
+        case 0x16:
+            if (func_808003C8_chhillbilly(arg0))
+            {
+                func_808009D8_chhillbilly(arg0, 0x789, 0);
+                _sucoaster_entrypoint_10(arg0, 0x13);
+            }
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        default:
+            break;
+    }
+}
+#endif
 
 void func_80800298_chhillbilly(Actor *arg0, s32 arg1)
 {
