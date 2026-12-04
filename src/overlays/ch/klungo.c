@@ -192,6 +192,15 @@ extern f32 D_80803910_chklungo[][33];
 extern s16 D_808038A2_chklungo[][66];
 extern s16 D_80803916_chklungo[][66];
 void func_80801964_chklungo(Actor *arg0, s32 arg1);
+extern s32 event_sendToActorsOfType(s32, ActorEventId, s32);
+void func_800FC6B0(u32);
+void _gcfrontend_entrypoint_11();
+s32 timer_reachedZero(f32 *);
+void func_808025CC_chklungo(Actor *arg0, s32 arg1);
+s32 func_808023A4_chklungo(Actor *arg0, f32 arg1, f32 arg2);
+s32 func_8080231C_chklungo(Actor *arg0, f32 arg1, f32 arg2);
+void func_80802F58_chklungo(Actor *arg0);
+void func_808020F0_chklungo(Actor *arg0, s32 arg1);
 s32 func_8080242C_chklungo(void);
 s32 func_80802DF4_chklungo(Actor *arg0);
 void func_808020F0_chklungo(Actor *arg0, s32 arg1);
@@ -330,9 +339,88 @@ void func_8080162C_chklungo(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801680_chklungo.s")
+void func_80801680_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80801744_chklungo.s")
+    switch (arg0->unk70_10) {
+        case 12:
+        case 13:
+            func_80801964_chklungo(arg0, 0xE);
+            break;
+        case 16:
+        case 17:
+            func_80801964_chklungo(arg0, 0x12);
+            break;
+        case 23:
+            if (mem->unk1A == 0) {
+                func_80801964_chklungo(arg0, 0x18);
+                func_800FC6B0(0xE);
+                event_sendToActorsOfType(0x41E, 0x2C, 1);
+            } else {
+                func_800FC6B0(0xF);
+                event_sendToActorsOfType(0x41E, 0x2C, 0);
+            }
+            break;
+        case 14:
+        case 15:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
+        case 22:
+            break;
+    }
+}
+
+void func_80801744_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+        case 0x1622:
+        case 0x1623:
+        case 0x1628:
+        case 0x1629:
+        case 0x162B:
+        case 0x162C:
+            func_80801964_chklungo(arg0, 6);
+            break;
+        case 0x1627:
+        case 0x162A:
+        case 0x162D:
+            func_80801964_chklungo(arg0, 0x23);
+            break;
+        case 0x162F:
+            func_80802558_chklungo(arg0);
+            func_80801964_chklungo(arg0, 0x1C);
+            break;
+        case 0x1633:
+            func_80803158_chklungo(arg0, 0x1634, 0x4E);
+            func_808025CC_chklungo(arg0, 1);
+            func_80801964_chklungo(arg0, 3);
+            break;
+        case 0x1634:
+            func_80801964_chklungo(arg0, 7);
+            break;
+        case 0x1624:
+        case 0x1625:
+        case 0x1626:
+        case 0x1630:
+        case 0x1631:
+        case 0x1632:
+        case 0x1635:
+        case 0x1636:
+        case 0x1637:
+            break;
+        case 0xCEB:
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+            break;
+        default:
+            func_80801964_chklungo(arg0, 1);
+            break;
+    }
+}
 
 void func_80801848_chklungo(Actor *arg0, s32 arg1, s32 arg2) {
     _susubgame_entrypoint_3(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x88, arg1, arg2);
@@ -386,7 +474,40 @@ void func_808020F0_chklungo(Actor *arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080220C_chklungo.s")
+void func_8080220C_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (*(u16 *)&mem->unk18) {
+        case 1:
+            if (func_8080231C_chklungo(arg0, 0.0f, 150.0f) != 0) {
+                func_808020F0_chklungo(arg0, 2);
+            }
+            break;
+        case 2:
+            if (timer_reachedZero(&mem->unk14) != 0) {
+                func_80802F58_chklungo(arg0);
+                func_808020F0_chklungo(arg0, 3);
+            }
+            break;
+        case 3:
+            if (func_808023A4_chklungo(arg0, 48.0f, 150.0f) != 0) {
+                func_808020F0_chklungo(arg0, 4);
+            }
+            break;
+        case 4:
+            if (timer_reachedZero(&mem->unk14) != 0) {
+                func_808020F0_chklungo(arg0, 1);
+            }
+            break;
+        case 5:
+            if (func_808023A4_chklungo(arg0, 255.0f, 150.0f) != 0) {
+                func_808020F0_chklungo(arg0, 0);
+            }
+            break;
+        case 0:
+            break;
+    }
+}
 
 s32 func_8080231C_chklungo(Actor *arg0, f32 arg1, f32 arg2) {
     s32 ret = 0;
