@@ -304,7 +304,94 @@ void func_808008D4_chfpsgame(Actor* arg0)
 void func_8080090C_chfpsgame(s32 arg0) 
 {
 }
+void func_80800BCC_chfpsgame(Actor*, s32, s32);
+void func_80801D40_chfpsgame(Actor*, s32, s32);
+void func_80802020_chfpsgame(Actor*, s32, s32);
+void func_8080019C_chfpsgame(Actor**);
+void func_80800CF8_chfpsgame(Actor*, s32);
+s32 character_getTransform(s32);
+s32 _suegg_entrypoint_7(s32);
+void _sumultiscore_entrypoint_5(void*, s32, s32, s32);
+s32 _sumultiscore_entrypoint_9(void*, s32, s32, s32);
+void func_800F7C0C(s32, s32, f32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800914_chfpsgame.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x38 (spill slots of the arg2 copies in cases 0x73/0x74 differ); jtbl label vs .rodata
+s32 func_80800914_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 lo;
+    s32 hi;
+    s32 v73;
+    s32 v74;
+
+    switch (arg1) {
+        case 0x49:
+            func_8080019C_chfpsgame(&arg0);
+            return 1;
+        case 0x70:
+            lo = arg2 & 0xF;
+            hi = arg2 >> 4;
+            switch (_gcstatusDll_entrypoint_14()) {
+                case 5:
+                    if (_gcstatusDll_entrypoint_15() == hi) {
+                        func_800FC660(0x19);
+                        func_80800BCC_chfpsgame(arg0, lo, hi);
+                        *(f32*)(mem + 0xC) = *(f32*)(mem + 0x10);
+                    } else {
+                        *(s32*)(mem + 8) += 1;
+                    }
+                    break;
+                case 3:
+                    func_800FC660(0x19);
+                    func_80800BCC_chfpsgame(arg0, lo, hi);
+                    return 1;
+                case 6:
+                    func_80800BCC_chfpsgame(arg0, lo, hi);
+                    if (character_getTransform(hi) == 0xC) {
+                        *(s32*)(mem + 8) += 1;
+                    }
+                    break;
+                default:
+                    func_80800BCC_chfpsgame(arg0, lo, hi);
+                    *(s32*)(mem + 8) += 1;
+                    break;
+            }
+            break;
+        case 0x71:
+            if (_gcstatusDll_entrypoint_14() == 6) {
+                func_800F7C0C(arg2, 0x83, 4.0f);
+            } else {
+                func_808013DC_chfpsgame(arg0, arg2, 1);
+            }
+            *(s32*)(mem + 8) -= 1;
+            break;
+        case 0x72:
+            _sumultiscore_entrypoint_5(mem + 0x14, arg2 & 0xF, 3, (arg2 >> 4) & 0xF);
+            return 1;
+        case 0x73:
+            v73 = arg2;
+            func_80801D40_chfpsgame(arg0, _suegg_entrypoint_7(v73), v73);
+            return 1;
+        case 0x74:
+            v74 = arg2;
+            func_80802020_chfpsgame(arg0, _suegg_entrypoint_7(v74), v74);
+            return 1;
+        case 0x75:
+            _sumultiscore_entrypoint_9(mem + 0x14, arg2 & 0xFFFF, 4, (arg2 >> 16) & 0xFFFF);
+            return 1;
+        case 0x2E:
+            if (((s16*)&arg2)[0] == 0xCEC) {
+                func_80800CF8_chfpsgame(arg0, 2);
+            }
+            return 1;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800BCC_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
 {
