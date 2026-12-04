@@ -39,7 +39,19 @@ void func_800DFB40(BoneTransformList_1EB93C0 *arg0, s32 arg1, f32 arg2[4]) {
     func_800D9600(arg2, arg0->ptr[arg1].rot);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB93C0/func_800DFB7C.s")
+#else
+// NONMATCHING: register numbers only, and the cached pointer spills to 0x1C not 0x18
+void func_800DFB7C(BoneTransformList_1EB93C0 *arg0, s32 arg1, f32 arg2[4], f32 arg3[3], f32 arg4[3]) {
+    BoneTransform_1EB93C0 *p;
+
+    p = &arg0->ptr[arg1];
+    func_800D9600(arg2, p->rot);
+    ml_vec3f_copy(arg3, p->pos);
+    ml_vec3f_copy(arg4, p->scale);
+}
+#endif
 
 void func_800DFBE0(BoneTransformList_1EB93C0 *arg0, s32 arg1, f32 arg2[3]) {
     ml_vec3f_copy(arg2, arg0->ptr[arg1].pos);
