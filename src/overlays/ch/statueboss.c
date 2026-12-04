@@ -42,6 +42,9 @@ void func_80801640_chstatueboss(Actor*, s32, s32);
 void _chintrotext_entrypoint_2(s32);
 s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
 void func_800F49A8(s32, s32);
+void func_80801E90_chstatueboss(Actor*);
+void _gcfrontend_entrypoint_10();
+void _gcfrontend_entrypoint_11();
 ActorData* chstatueboss_entrypoint_0()
 {
     return &D_80802748_chstatueboss;
@@ -147,7 +150,52 @@ void func_80800D30_chstatueboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800DA8_chstatueboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_808010A0_chstatueboss.s")
+void func_808010A0_chstatueboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 0xF33:
+        func_80800DA8_chstatueboss(arg0, 5);
+        break;
+    case 0xF41:
+        func_80800DA8_chstatueboss(arg0, 7);
+        break;
+    case 0xF34:
+        func_80800DA8_chstatueboss(arg0, 7);
+        break;
+    case 0xF36:
+        func_80801E90_chstatueboss(arg0);
+        func_80800DA8_chstatueboss(arg0, 0x18);
+        break;
+    case 0xF43:
+        mem[0x1CF] = 1;
+        break;
+    case 0xF35:
+        func_80801E90_chstatueboss(arg0);
+        break;
+    case 0xCEB:
+        if (arg2 > 0) {
+            _gcfrontend_entrypoint_11();
+        } else {
+            _gcfrontend_entrypoint_10();
+        }
+        break;
+    case 0xF37:
+    case 0xF38:
+    case 0xF39:
+    case 0xF3A:
+    case 0xF3B:
+    case 0xF3C:
+    case 0xF3D:
+    case 0xF3E:
+    case 0xF3F:
+    case 0xF40:
+    case 0xF42:
+    default:
+        break;
+    }
+}
 
 s16 func_808011A0_chstatueboss(s32 arg0)
 {
