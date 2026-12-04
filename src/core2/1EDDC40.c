@@ -44,6 +44,19 @@ extern void func_80104958(Actor*);
 extern void func_80104E24(s32*, s32*);
 extern void func_80105390(s32*, s32*);
 
+extern s32 func_800D3948(void);
+extern void func_8010D640(f32*);
+extern f32 ml_vec3f_distance_sq(f32*, f32*);
+extern s32 func_80101E14(Actor*, f32);
+extern s32 func_801053D4(Actor*);
+extern s32 _fxstep_entrypoint_15(s32, s32, s32*, s32*, f32*);
+extern void func_800C4B64(f32);
+extern void func_800C4B70(s32);
+extern void func_800C4B7C(s32);
+extern void func_8010D930(s32, s32, f32*, s32*);
+extern f32 D_80124420[];
+extern s32 D_8012442C;
+
 void func_80104350(void) {
 	D_80136E80 = freelist_new(0x2C, 8);
 }
@@ -395,7 +408,47 @@ s32 func_801051C8(Actor* arg0, f32* arg1) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDDC40/func_80105230.s")
+#else
+// NONMATCHING: stack slots 4 bytes off (sp+0x58 vs 0x5C for the local vec3), register/scheduling only, and .rodata vs D_80126450 label for the 2250000.0f constant
+s32 func_80105230(Actor* arg0, f32* arg1) {
+    f32 sp58[3];
+    s32 sp50;
+    s32 sp4C;
+    f32 sp48;
+    f32* p;
+    s32 idx;
+
+    if (func_800D3948()) {
+        return 0;
+    }
+    func_8010D640(sp58);
+    if (2250000.0f <= ml_vec3f_distance_sq(sp58, arg0->position)) {
+        return 0;
+    }
+    if (arg1 != NULL) {
+        p = arg1;
+    } else {
+        p = D_80124420;
+    }
+    idx = 0;
+    while (*p != -1.0f) {
+        if (func_80101E14(arg0, *p)) {
+            if (_fxstep_entrypoint_15(func_801053D4(arg0), idx & 1, &sp50, &sp4C, &sp48)) {
+                func_800C4B64(sp48);
+                func_800C4B70(sp4C);
+                func_800C4B7C(sp50);
+                func_8010D930(2, arg0->unk70_0, arg0->position, &D_8012442C);
+            }
+            return 1;
+        }
+        p++;
+        idx++;
+    }
+    return 0;
+}
+#endif
 
 void func_80105390(s32* arg0, s32* arg1) {
     s32 v = (s32)((f32)(arg1[0] + arg1[1] + arg1[2]) / 3.0f);
