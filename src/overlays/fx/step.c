@@ -119,7 +119,25 @@ void func_8080012C_fxstep(FxStep *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, 
     arg0->unk26 ^= 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/step/func_80800210_fxstep.s")
+#else
+// NONMATCHING: instruction scheduling only (register order and one latency nop); jal list identical
+s32 func_80800210_fxstep(FxStep *arg0, f32 arg1, f32 arg2, s32 arg3)
+{
+    FxStepSoundB *p;
+    s32 i;
+
+    for (i = 0; D_80800830_fxstep[i].unk0 != 0; i++) {
+        p = &D_80800830_fxstep[i];
+        if (arg3 == p->unk0) {
+            func_8080012C_fxstep(arg0, p->unk2, p->unk4, p->unk8 + arg1, p->unkC + arg1, p->unk10, (s32)(p->unk14 * arg2));
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 s32 func_808002B4_fxstep(FxStep *arg0, f32 arg1, f32 arg2, s32 arg3)
 {

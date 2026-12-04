@@ -292,7 +292,23 @@ Struct1EC2350_12 *func_800E93AC(s32 arg0) {
     return &D_8012D690.unk4658[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E93CC.s")
+#else
+// NONMATCHING: register allocation, spill slot and frame size (24 vs 32); same call/stores/constants
+void func_800E93CC(s32 arg0) {
+    s32 *p;
+    u8 *base;
+    s32 size;
+
+    base = unknown2_ROM_START;
+    func_800E8E70(&D_80131CE0, base, 8, arg0);
+    size = (D_80131CE0 * 18 + 11) & ~3;
+    p = &D_80123524;
+    *p = size;
+    *p = (s32)base + size;
+}
+#endif
 
 void func_800E9438(s32 arg0) {
     s32 i;
@@ -318,7 +334,33 @@ void func_800E9574(void) {
     D_80123510 = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E95AC.s")
+#else
+// NONMATCHING: register allocation / instruction scheduling only; same loads, stores, constants and branches
+void func_800E95AC(u32 arg0, s32 arg1) {
+    u32 time;
+    s32 i;
+    s32 limit;
+
+    time = func_8001211C();
+    limit = D_80123514[arg1];
+    for (i = D_8012351C[arg1]; i < limit; i++) {
+        if (D_8012D690.unk190[i] == -1) {
+            continue;
+        }
+        if (D_8012D690.unk0[i] != 0) {
+            continue;
+        }
+        if (arg0 >= time - D_8012D690.unk50[i]) {
+            continue;
+        }
+        D_80132650[(D_8012D690.unk230[i] + D_80132560[D_8012D690.unk190[i]]) * 2 + arg1] = 0xFF;
+        D_8012D690.unk190[i] = -1;
+        D_8012D690.unk4EC8[arg1]--;
+    }
+}
+#endif
 
 void func_800E96B0(s32 arg0) {
     func_800E95AC(200, arg0);
