@@ -1190,4 +1190,264 @@ s32 func_80802020_gcdialogexec(GcDialogExec* arg0)
 }
 #endif
 
+void func_80015E80(s32, s32*);
+void func_80015ECC(s32, s32*);
+void func_80015F28(s32, s32*);
+void func_80015F5C(s32, s32*);
+s32 func_80015F0C(s32, s32);
+u32 _gcaudiolist_entrypoint_0(u32);
+s32 func_80801DB4_gcdialogexec(GcDialogExec*);
+s32 func_80802020_gcdialogexec(GcDialogExec*);
+s32 _gczoombox_entrypoint_1(s32);
+void _gczoombox_entrypoint_7(s32, s32, s32*);
+void _gczoombox_entrypoint_18(s32);
+void _gczoombox_entrypoint_32(s32);
+s32 _gczoombox_entrypoint_37(s32, s16);
+s32 _subaddiedialog_entrypoint_15(Unk80132ED0*, s16, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_10.s")
+#else
+// NONMATCHING: frame 160 vs 152 (loop-count spill and vals[] slot placement), register allocation, scheduling, xori vs li/bne on the func_80015F0C result, jump table labels
+void gcdialogexec_entrypoint_10(GcDialogExec* arg0)
+{
+    s32 ret;
+    s32 btnA[6];
+    s32 btnB[3];
+    s32 vals[8];
+    s32 idx;
+    s32 done;
+    s32 cnt;
+    s32 t;
+    s32 v;
+    s32 flags;
+    s32 i;
+    u8* e;
+
+    ret = -1;
+    if (*(u16*)((u8*)arg0 + 0x15A) & 0x80) {
+        func_80015ECC(0, btnA);
+        func_80015F5C(0, btnB);
+    } else {
+        func_80015E80(0, btnA);
+        func_80015F28(0, btnB);
+    }
+    switch (*(u8*)((u8*)arg0 + 0x15C)) {
+    case 1:
+        cnt = 0;
+        for (i = 0; i < 2; i++) {
+            if (arg0->unk120[i] == 0) {
+                cnt++;
+            }
+        }
+        if (cnt == 2) {
+            func_80800A50_gcdialogexec(arg0, 7);
+            return;
+        }
+        if (arg0->unk15D == ((u32) * (u8*)((u8*)arg0 + 0x15F) >> 6)) {
+            *(u8*)((u8*)arg0 + 0x15F) = *(u8*)((u8*)arg0 + 0x15F) & 0xFF3F;
+            func_80800A50_gcdialogexec(arg0, 2);
+        }
+        break;
+    case 2:
+        idx = GD_IDX();
+        GD_S118(idx) = *(s16*)(GD_P104(idx) + GD_B116(idx) * 8);
+        idx = GD_IDX();
+        GD_P10C(idx) = *(u8**)(GD_P104(idx) + GD_B116(idx) * 8 + 4);
+        idx = GD_IDX();
+        done = 0;
+        switch (GD_S118(idx)) {
+        case -8:
+            func_80800478_gcdialogexec(arg0, *GD_P10C(idx));
+            done = 1;
+            GD_B116(GD_IDX())++;
+            break;
+        case -9:
+            if ((*(u16*)((u8*)arg0 + 0x15A) & 0x200) == 0) {
+                _gcdialogcamera_entrypoint_10(arg0, *GD_P10C(idx), 0);
+            }
+            GD_B116(GD_IDX())++;
+            done = 1;
+            break;
+        case -2:
+            *(u8*)((u8*)arg0 + 0x158) = *GD_P10C(idx);
+            GD_B116(idx)++;
+            func_80800A50_gcdialogexec(arg0, 0xB);
+            done = 1;
+            break;
+        case -1:
+            if (_subaddiedialog_entrypoint_15(arg0->unk168, arg0->unk162, GD_B116(idx)) == 1) {
+                func_80800A50_gcdialogexec(arg0, 9);
+            }
+            done = 1;
+            GD_B116(GD_IDX())++;
+            break;
+        default:
+            break;
+        }
+        if (done != 0) {
+            return;
+        }
+        if (arg0->unk120[GD_IDX()] == 0 || _gczoombox_entrypoint_39(arg0->unk120[GD_IDX()]) != 0 ||
+            ((GcDialogByte11C*)&GD_B11C(GD_IDX()))->mid != 0) {
+            GD_FLIP();
+            return;
+        }
+        idx = GD_IDX();
+        switch (GD_S118(idx)) {
+        case -11:
+        case -10:
+            do {
+                GD_B116(idx)++;
+                idx = GD_IDX();
+                GD_S118(idx) = *(s16*)(GD_P104(idx) + GD_B116(idx) * 8);
+                idx = GD_IDX();
+            } while (GD_S118(idx) == -10 || GD_S118(idx) == -11);
+            return;
+        case -4:
+            if (GD_B116(idx) == 0) {
+                ((GcDialogBits32*)arg0)->unk15F_4 = ((GcDialogBits32*)arg0)->unk15F_4 + 1;
+            }
+            _gczoombox_entrypoint_12(arg0->unk120[GD_IDX()]);
+            GD_B11C(GD_IDX()) = (GD_B11C(GD_IDX()) & 0xFF3F) | 0x40;
+            GD_B11C(GD_IDX()) = (GD_B11C(GD_IDX()) & 0xFFCF) | 0x10;
+            GD_FLIP();
+            *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+            return;
+        case -5:
+            _gczoombox_entrypoint_12(arg0->unk120[idx]);
+            _gczoombox_entrypoint_10(arg0->unk120[GD_IDX()]);
+            GD_B11C(GD_IDX()) = GD_B11C(GD_IDX()) & 0xFF3F;
+            GD_B11C(GD_IDX()) = (GD_B11C(GD_IDX()) & 0xFFCF) | 0x10;
+            GD_FLIP();
+            *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+            return;
+        case -7:
+            t = GD_B116(idx) * 8;
+            v = *(s16*)(GD_P104(idx) + t);
+            while (v < -5) {
+                t += 8;
+                v = *(s16*)(GD_P104(idx) + t);
+            }
+            if (v >= 0) {
+                _gczoombox_entrypoint_37(arg0->unk120[idx], (s16)(v + 0xC));
+                idx = GD_IDX();
+            }
+            if (GD_B116(idx) != 0) {
+                _gczoombox_entrypoint_12(arg0->unk120[idx]);
+                idx = GD_IDX();
+            }
+            if (GD_B116(idx) == 0 && ((u32)GD_B11C(idx) >> 6) == 2) {
+                _gczoombox_entrypoint_12(arg0->unk120[idx]);
+                idx = GD_IDX();
+            }
+            GD_B11C(idx) = GD_B11C(idx) & 0xFF3F;
+            GD_B116(GD_IDX())++;
+            GD_FLIP();
+            *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+            return;
+        case -6:
+            _gczoombox_entrypoint_12(arg0->unk120[idx]);
+            GD_B11C(GD_IDX()) = GD_B11C(GD_IDX()) & 0xFF3F;
+            GD_B116(GD_IDX())++;
+            GD_FLIP();
+            *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+            return;
+        case -9:
+        case -8:
+        default:
+            e = GD_P104(idx) + GD_B116(idx) * 8;
+            v = *(s16*)(e + 8);
+            if (v == -10) {
+                ret = func_80801DB4_gcdialogexec(arg0);
+                idx = GD_IDX();
+                e = GD_P104(idx) + GD_B116(idx) * 8;
+            } else if (v == -11) {
+                ret = func_80802020_gcdialogexec(arg0);
+                idx = GD_IDX();
+                e = GD_P104(idx) + GD_B116(idx) * 8;
+            }
+            if (_gczoombox_entrypoint_1(*(s32*)(e + 4)) == 0) {
+                GD_B116(GD_IDX())++;
+                return;
+            }
+            if (func_80800000_gcdialogexec(arg0->unk168, arg0->unk16C) != 0) {
+                _gczoombox_entrypoint_35(arg0->unk120[GD_IDX()], arg0->unk168, *(u8*)((u8*)arg0 + 0x167), arg0->unk16C);
+            }
+            if (ret == -1) {
+                idx = GD_IDX();
+                if (_gczoombox_entrypoint_37(arg0->unk120[idx], (s16)(GD_S118(idx) + 0xC)) != 0) {
+                    _gczoombox_entrypoint_12(arg0->unk120[GD_IDX()]);
+                    *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+                } else {
+                    _gczoombox_entrypoint_18(arg0->unk120[GD_IDX()]);
+                }
+            }
+            if ((s32)(*(u32*)((u8*)arg0 + 0x15C) << 17) < 0) {
+                _gczoombox_entrypoint_11(arg0->unk120[GD_IDX()]);
+                *(u8*)((u8*)arg0 + 0x15E) &= 0xFFBF;
+            }
+            if (ret == -1) {
+                idx = GD_IDX();
+                cnt = GD_B116(idx);
+                e = GD_P104(idx) + cnt * 8;
+                while (*(s16*)e == GD_S118(idx) && (cnt - GD_B116(idx)) < 8 && *(s16*)(e + 8) != -11 && *(s16*)(e + 8) != -10) {
+                    vals[cnt - GD_B116(idx)] = *(s32*)(e + 4);
+                    cnt++;
+                    idx = GD_IDX();
+                    e = GD_P104(idx) + cnt * 8;
+                }
+                _gczoombox_entrypoint_32(arg0->unk120[idx]);
+                idx = GD_IDX();
+                _gczoombox_entrypoint_7(arg0->unk120[idx], cnt - GD_B116(idx), vals);
+                GD_B116(GD_IDX()) = cnt;
+            } else {
+                _gczoombox_entrypoint_32(arg0->unk120[GD_IDX()]);
+                _gczoombox_entrypoint_8(arg0->unk120[GD_IDX()], (char*)arg0);
+                GD_B116(GD_IDX())++;
+            }
+            func_80800A50_gcdialogexec(arg0, 3);
+            return;
+        }
+        break;
+    case 3:
+        flags = *(u16*)((u8*)arg0 + 0x15A);
+        if ((flags & 1) && btnA[1] == 1) {
+            func_80800A50_gcdialogexec(arg0, 6);
+            return;
+        }
+        if ((flags & 0x40) == 0) {
+            if (flags & 0x80) {
+                v = func_80015F0C(0, 1);
+            } else {
+                v = func_80015F0C(0, 0);
+            }
+            if (v == 1) {
+                func_80800A50_gcdialogexec(arg0, 6);
+                return;
+            }
+        }
+        break;
+    case 4:
+        if (btnA[0] == 1) {
+            *(u8*)((u8*)arg0 + 0x160) = 1;
+            _gcaudiolist_entrypoint_0(6);
+        } else if (btnA[1] == 1) {
+            *(u8*)((u8*)arg0 + 0x160) = 0;
+            _gcaudiolist_entrypoint_0(7);
+        }
+        if (*(s8*)((u8*)arg0 + 0x160) != -1) {
+            func_80800A50_gcdialogexec(arg0, 0xA);
+        }
+        break;
+    case 5:
+    case 6:
+        break;
+    case 7:
+        func_80800A50_gcdialogexec(arg0, 0);
+        break;
+    default:
+        break;
+    }
+}
+#endif
