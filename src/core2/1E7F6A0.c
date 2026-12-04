@@ -14,6 +14,39 @@ void func_800DF830(s32);
 extern f32 D_801255D0;
 extern s32 D_8011A2F8;
 extern s32 D_8011A350;
+extern s16 D_8011A2E0[];
+
+s32 map_getCurrent(void);
+void func_8010A800(Actor *, s32);
+s32 func_800A9C98(void);
+u8 func_800A9CD0(void);
+u8 func_800BCC84(void);
+s32 func_800D3948(void);
+s32 func_800A946C(void);
+s32 func_800F6438(u32);
+s32 func_800F6640(s32);
+s32 func_800F6E80(s32);
+s32 func_800F55FC(s32);
+s32 func_800F65D0(s32);
+s32 bs_getSplitStatus();
+s32 character_getTransform(s32);
+s32 _character_findCharOfTransform(s32);
+void character_getCoords(s32, f32 *);
+f32 character_getGroundHeight(s32);
+void func_800A5DB0(Actor *);
+void func_800A6B24(Actor *);
+f32 func_800F5BC4(s32, f32 *);
+void ml_vec3f_add(f32[3], f32[3]);
+void ml_vec3f_clear(f32[3]);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+s32 func_800C8760(s32, s32);
+s32 func_800C878C(s32, s32, s32);
+u8 func_800C89A8(s32);
+void func_800C8800(s32, f32 *);
+void func_800C8898(s32, f32 *);
+void func_800A69F0(Actor *, f32 *, f32 *, s32);
+f32 sqrtf(f32);
 
 typedef struct {
     u8 pad0[0x76];
@@ -164,7 +197,33 @@ void func_800A61D4(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6DAC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6EF4.s")
+#else
+// NONMATCHING: only t-register numbers and one stack slot (32 vs 36) differ
+void func_800A6EF4(Actor *arg0)
+{
+    s32 map;
+    s32 i;
+
+    map = map_getCurrent();
+    func_8010A800(arg0, 5);
+    ((u8 *)arg0)[0x74] &= ~0x20;
+    arg0->unk58 = 1.0f;
+    i = 0;
+    while (D_8011A2E0[i] != -1) {
+        if (D_8011A2E0[i] == map) {
+            ((u8 *)arg0)[0x74] |= 0x20;
+            break;
+        }
+        i++;
+    }
+    if (!(func_800A9C98() != 0 && func_800A9CD0() != 2) && func_800BCC84() == 0 && func_800D3948() == 0 && func_800A946C() < 2) {
+        return;
+    }
+    ((u8 *)arg0)[0x74] |= 0x20;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6FF0.s")
