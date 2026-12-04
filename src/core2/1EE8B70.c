@@ -116,7 +116,64 @@ Unk1EE8B70Entry *func_8010F280(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8B70/func_8010F384.s")
+#else
+// NONMATCHING: stack slot offsets and float register numbering only
+void func_8010F384(s32 arg0, s32 arg1, s32 arg2)
+{
+    s32 sp64[3];
+    f32 spA8[3];
+    f32 spA4;
+    f32 sp88[3];
+    f32 sp7C[3];
+    f32 sp74[2];
+    f32 dist;
+    f32 len;
+    s32 iter;
+    s32 n;
+    Unk1EE8B70Entry *elem;
+
+    D_80137240.unkC = (u8 *)((Unk1EE8B70Entry *)D_80137240.unk8 + (arg1 < 0 ? -arg1 : arg1));
+    func_800B237C(func_800DF8B4((s32 *)arg0), spA8, &spA4);
+    dist = func_800DF8C4((f32 *)arg0);
+    func_80019224(spA8, spA8);
+    spA4 = spA4 * dist;
+    func_800DF900((void *)arg0);
+    for (iter = func_800C8760(0, 2); iter != 0; iter = func_800C878C(iter, 0, 2))
+    {
+        func_800C8800(iter, sp7C);
+        func_800C883C(iter, sp74);
+        sp88[0] = sp7C[0] - spA8[0];
+        sp88[1] = sp7C[1] - spA8[1];
+        sp88[2] = sp7C[2] - spA8[2];
+        len = sqrtf(sp88[0] * sp88[0] + sp88[1] * sp88[1] + sp88[2] * sp88[2]);
+        if (sp74[1] + spA4 <= len)
+        {
+            continue;
+        }
+        func_800C8900(iter, sp64);
+        n = (s32)((1.0f - len / (sp74[1] + spA4)) * (f32)(sp64[0] + sp64[1] + sp64[2]));
+        elem = func_8010F280(n);
+        if (elem != NULL)
+        {
+            elem->unk24 = n;
+            func_800193C4(sp88, sp7C);
+            elem->unk0 = (s32)sp88[0];
+            elem->unk4 = (s32)sp88[1];
+            elem->unk8 = (s32)sp88[2];
+            sp74[0] = sp74[0] / dist;
+            sp74[1] = sp74[1] / dist;
+            elem->unkC = (s32)(sp74[0] * 256.0f);
+            elem->unk10 = (s32)(sp74[1] * sp74[1]);
+            elem->unk14 = (s32)(16384.0f / (sp74[1] - sp74[0]));
+            ml_vec3i_copy(&elem->unk18, sp64);
+        }
+    }
+    D_80137240.unk4 = ((s32)D_80137240.unk8 - (s32)&D_80137240 - 0x10) / 40;
+    mlMtxPop();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8B70/func_8010F68C.s")
 
