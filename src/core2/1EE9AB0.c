@@ -115,10 +115,55 @@ extern s16 D_80137372;
 extern s16 D_80137340[25];
 extern s32 (*D_80124950[])(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801101C0.s")
+#else
+// NONMATCHING: original materialises &D_80137372 twice (s2 and s4); mine reuses s2 (move s4,s2), and the two addu operands are swapped
+void func_801101C0(void) {
+    s16 *p;
+    s16 *end;
+    s32 (**tab)(void);
+    s32 v;
+    s32 t;
+
+    p = D_80137340;
+    D_80137372 = 0x98;
+    end = &D_80137372;
+    tab = D_80124950;
+    do {
+        *p = (*tab)();
+        v = *p;
+        t = v % 4;
+        D_80137372 = D_80137372 + v + (t ? 4 - t : 0);
+        p++;
+        tab++;
+    } while (p != end);
+}
+#endif
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110280.s")
+#else
+// NONMATCHING: original loop is unrolled 4x with a peeled first iteration (counter 1..25); mine is a rolled 24-iteration loop over the same elements
+void func_80110280(CamState *self) {
+    u32 *out;
+    s16 *sizes;
+    s32 off;
+    s32 i;
+    s32 t;
+
+    out = (u32 *)self;
+    sizes = D_80137340;
+    out[0] = (u32)self + 0x98;
+    off = 0x98;
+    for (i = 0; i < 24; i++) {
+        t = sizes[i] % 4;
+        off += sizes[i] + (t ? 4 - t : 0);
+        out[i + 1] = (u32)self + off;
+    }
+}
+#endif
 
 CamState *func_80110424(s32 arg0, s32 arg1) {
     s32 size;
@@ -530,7 +575,36 @@ s32 func_80111198(CamState *self, f32 arg1) {
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801111D0.s")
+#else
+// NONMATCHING: 0.2f loads as .rodata (+0x10) where the original names D_80126540; everything else identical (frame 0x58, jal list, branch shape)
+s32 func_801111D0(CamState *self, f32 arg1) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp30;
+    f32 ang;
+    f32 sp20[3];
+
+    func_801107F0(self, sp4C);
+    func_80112550((PlayerState *)self, sp34);
+    ml_getdiff_vec3f(sp40, sp4C, sp34);
+    func_800F1EA4(sp40, &sp30);
+    ang = ml_normalizeAngle_f(sp30 + arg1);
+    if (func_80112E84(self) == 1) {
+        goto found;
+    }
+    func_800EF934(sp20, sp40, arg1 * 0.2f);
+    ml_vec3f_add(sp20, sp34);
+    if (!func_8011349C(sp4C, sp20)) {
+        return 0;
+    }
+found:
+    func_80112D90(self, ang, 45.0f, 1, 2);
+    return 1;
+}
+#endif
 
 
 f32 func_801112B0(CamState *self) {
@@ -804,7 +878,35 @@ void func_80111DB0(CamState *self, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80111E88.s")
+#else
+// NONMATCHING: original keeps the result in callee-saved $f20 (sdc1 0x10, frame 0x20); mine uses temp $f16 (frame 0x18) - same instructions, same order, same stores
+void func_80111E88(f32 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4) {
+    f32 dt;
+    f32 v;
+
+    dt = time_getDelta();
+    if (arg0 == *arg1) {
+        *arg2 = 0.0f;
+        return;
+    }
+    *arg2 = *arg2 + (((arg0 - *arg1) * arg3) - *arg2) * arg4 * dt;
+    v = *arg1 + *arg2 * dt;
+    if (arg0 < *arg1) {
+        if (v < arg0) {
+            *arg2 = 0.0f;
+            v = arg0;
+        }
+    } else {
+        if (arg0 < v) {
+            *arg2 = 0.0f;
+            v = arg0;
+        }
+    }
+    *arg1 = v;
+}
+#endif
 
 
 void func_80111F70(CamState *self, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4) {
