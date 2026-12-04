@@ -189,7 +189,69 @@ void func_808001A0_chfactorytwinklies(Actor* arg0)
 }
 #endif
 
+s32 func_808009EC_chfactorytwinklies(Actor*, s32, s32);
+void func_80800A84_chfactorytwinklies(Actor*, s32);
+s32 _susubgame_entrypoint_3(Actor*, void*, s32, u32);
+s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+s32 character_getActiveIndex(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080040C_chfactorytwinklies.s")
+#else
+// NONMATCHING: arg0 kept on stack not in s0 (frame 40 vs 48), arg2 masking via lhu, jump table label
+s32 func_8080040C_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x2E:
+        func_80800748_chfactorytwinklies(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x30:
+        return func_808009EC_chfactorytwinklies(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+    case 0x3D:
+        func_80800A84_chfactorytwinklies(arg0, arg2);
+        return 1;
+    case 0xB:
+        if (arg2 == 0x15) {
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_80101FDC(arg0, 7);
+            _susubgame_entrypoint_4(arg0, (u8*)mem + 0xAC);
+            return 4;
+        }
+        return 3;
+    case 0x48:
+        if (_susubgame_entrypoint_10(arg0, 1, 0x320, 0x1C8) != 0) {
+            _susubgame_entrypoint_6(arg0, (u8*)mem + 0xAC, 0, 0x20, 0);
+            _chintrotext_entrypoint_2(1);
+            return 1;
+        }
+        _chmrtannoy_entrypoint_0();
+        _susubgame_entrypoint_5(arg0, (u8*)mem + 0xAC, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, arg0->position, 0xA3);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (u8*)mem + 0xAC, (u16)arg2, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x32:
+        _chmrtannoy_entrypoint_0();
+        _subaddiedialog_entrypoint_11(arg0->unk0, func_800D395C() ? 0x1385 : 0x1344, 0x46, arg0->position, 0xA3);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x2F: case 0x31:
+    case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: case 0x39: case 0x3A:
+    case 0x3B: case 0x3C:
+    case 0x3E: case 0x3F: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45:
+    case 0x46: case 0x47:
+    case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50:
+    case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56:
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_8080064C_chfactorytwinklies(Actor* arg0)
 {
