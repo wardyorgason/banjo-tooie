@@ -33,6 +33,13 @@ void func_800C3BDC(u8 id);
 u8 func_800C4350(u8, f32 *, s16 *);
 s32 func_80101E14(Actor *, f32);
 f32 rand_fBounded(f32, f32);
+u32 character_getActiveIndex(void);
+void func_800F7F98(u32, s32);
+s32 func_800F52B8(s32, s32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void func_808004FC_chnicecavemenguard(Actor *);
+void func_808005D4_chnicecavemenguard(Actor *, s32, s32);
+void func_808007A8_chnicecavemenguard(Actor *);
 
 extern u32 D_80800990_chnicecavemenguard[];
 extern u32 D_8080099C_chnicecavemenguard[];
@@ -69,7 +76,47 @@ void func_80800388_chnicecavemenguard(Actor* arg0)
     func_8080080C_chnicecavemenguard(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemenguard/func_808003A8_chnicecavemenguard.s")
+#else
+// NONMATCHING: branch-likely vs plain branch with nop, and shared return-1 tail
+s32 func_808003A8_chnicecavemenguard(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_808005D4_chnicecavemenguard(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x1D:
+    case 0x1E:
+        if (func_800F52B8(character_getActiveIndex(), (s32)arg0->unk0) == 0x18) {
+            if (arg0->unk70_10 == 1) {
+                func_80102424(arg0, 3);
+            }
+        }
+        return 1;
+    case 0x1B:
+        if (func_800F52B8(character_getActiveIndex(), (s32)arg0->unk0) == 0x17) {
+            if (arg0->unk70_10 == 1) {
+                _capod_entrypoint_13(arg0->unk0, NULL, 6, 0x20);
+                func_800F7F98(character_getActiveIndex(), 1);
+                func_80102424(arg0, 4);
+            }
+        }
+        return 1;
+    case 0x29:
+        func_808007A8_chnicecavemenguard(arg0);
+        return 1;
+    case 0x2A:
+        func_8080080C_chnicecavemenguard(arg0);
+        return 1;
+    case 0x1F:
+        func_808004FC_chnicecavemenguard(arg0);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_808004FC_chnicecavemenguard(Actor *this)
 {
