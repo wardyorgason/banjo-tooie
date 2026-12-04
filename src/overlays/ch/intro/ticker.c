@@ -6,6 +6,7 @@ typedef struct {
 } CtickerIntroEntry;
 
 extern CtickerIntroEntry D_808008C4_chintroticker[];
+extern s32 D_808008A8_chintroticker[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_80800000_chintroticker.s")
@@ -19,7 +20,6 @@ typedef struct {
 } CtickerMapEntry;
 
 extern CtickerMapEntry D_80800830_chintroticker[];
-extern CtickerMapEntry D_808008A8_chintroticker[];
 
 void func_80800000_chintroticker(Actor* arg0)
 {
@@ -43,11 +43,48 @@ void func_80800000_chintroticker(Actor* arg0)
             }
         }
         p++;
-    } while (p != D_808008A8_chintroticker);
+    } while (p != (CtickerMapEntry*)D_808008A8_chintroticker);
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808000B0_chintroticker.s")
+s32 func_808000B0_chintroticker(Actor* actor, s32 arg1)
+{
+    s32 v;
+    s32 t;
+
+    v = 0;
+    switch (arg1)
+    {
+    case 0xA1: case 0xA2: case 0xA3: case 0xA4: case 0xA5: case 0xA6:
+    case 0xA7: case 0xA8: case 0xA9: case 0xAA: case 0xAB: case 0xAC:
+        v = 2;
+        break;
+    case 0x167:
+        break;
+    case 0x17E:
+    case 0x18C: case 0x18D: case 0x18E: case 0x18F: case 0x190:
+        v = 3;
+        break;
+    case 0x192: case 0x193: case 0x194: case 0x195:
+    case 0x197: case 0x198: case 0x199:
+        v = 4;
+        break;
+    case 0x191:
+    case 0x196:
+        v = 5;
+        break;
+    case 0x18B:
+        v = 1;
+        break;
+    }
+    t = D_808008A8_chintroticker[v];
+    if (t != 0)
+    {
+        _gcfrontend_entrypoint_9(t);
+    }
+    actor->unk79_4 = v;
+    return 1;
+}
 
 void func_80800188_chintroticker(Actor* actor, s32 arg1)
 {
@@ -83,7 +120,31 @@ void func_80800188_chintroticker(Actor* actor, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_80800254_chintroticker.s")
+void func_80800254_chintroticker(Actor* actor)
+{
+    switch (actor->unk79_4)
+    {
+    case 0:
+    case 1:
+    case 5:
+        break;
+    case 2:
+        flag_setValueFalse(0x578);
+        break;
+    case 3:
+        flag_setValueTrue(0x360);
+        flag_setValueFalse(0x3B);
+        break;
+    case 4:
+        flag_setValueFalse(0x360);
+        flag_setValueTrue(0x3B);
+        flag_setValueFalse(0x1A5);
+        flag_setValueTrue(0x578);
+        break;
+    default:
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808002DC_chintroticker.s")
@@ -130,10 +191,44 @@ void func_808002DC_chintroticker(Actor* arg0)
 void func_808003BC_chintroticker(s32 arg0) 
 {
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808003C4_chintroticker.s")
+void _glcutDll_entrypoint_12(s32);
+void _gsattract_entrypoint_5(s32);
+void _gcfrontend_entrypoint_13(void);
 
+void func_808003C4_chintroticker(Actor* actor)
+{
+    func_80800254_chintroticker(actor);
+    if (func_800D395C() != 0)
+    {
+        _gcfrontend_entrypoint_10();
+        func_800EA334(1);
+        return;
+    }
+    if (func_800DB9B0() != 0)
+    {
+        _glcutDll_entrypoint_12(1);
+        _glcutDll_entrypoint_17();
+        return;
+    }
+    switch (actor->unk79_4)
+    {
+    case 2:
+        func_800A7990(0xAF, 4, 1);
+        break;
+    case 1:
+        _gsattract_entrypoint_5(0);
+        break;
+    case 4:
+        func_800A7990(0x160, 4, 1);
+        break;
+    case 5:
+        _gcfrontend_entrypoint_13();
+        break;
+    case 3:
+        break;
+    }
+}
 void _glcutDll_entrypoint_14();
-void func_808003C4_chintroticker(Actor* actor);
 
 void func_808004A8_chintroticker(Actor* arg0, s32 arg1)
 {

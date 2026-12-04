@@ -124,7 +124,47 @@ void func_80800230_choctopus(Actor* arg0, s32 arg1)
 }
 #endif
 
+void func_80800230_choctopus(Actor* arg0, s32 arg1);
+void func_80800428_choctopus(Actor* arg0, s32 arg1);
+void func_80800790_choctopus(Actor* arg0);
+void _subaddiecustomhits_entrypoint_0(Actor*, void*);
+extern void _choctopus_entrypoint_1(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/octopus/func_80800348_choctopus.s")
+#else
+// NONMATCHING: arg2 spilled to stack in original vs kept in a2; jump table label
+s32 func_80800348_choctopus(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+    case 0x40:
+        func_80800428_choctopus(arg0, arg2);
+        return 1;
+    case 0x1F:
+        func_80800230_choctopus(arg0, arg2);
+        return 1;
+    case 0x29:
+        func_80800790_choctopus(arg0);
+        return 1;
+    case 0x2A:
+        func_808007E4_choctopus(arg0);
+        return 1;
+    case 0x1C:
+        if (arg0->unk70_10 == 1)
+        {
+            return 2;
+        }
+        return 1;
+    case 0x95:
+        _subaddiecustomhits_entrypoint_0(arg0, _choctopus_entrypoint_1);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800428_choctopus(Actor* arg0, s32 arg1)
 {

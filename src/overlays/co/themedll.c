@@ -167,7 +167,46 @@ void cothemedll_entrypoint_3(ThemeDllState3 *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/co/themedll/func_80800388_cothemedll.s")
+void func_800FE870(void);
+
+void func_80800388_cothemedll(s32 arg0)
+{
+    switch (map_getCurrent())
+    {
+    case 0xB8:
+    case 0xBB:
+    case 0xC6:
+    case 0xC8:
+    case 0xC9:
+        switch (arg0)
+        {
+        case 0xB8:
+        case 0xBB:
+        case 0xC6:
+        case 0xC8:
+        case 0xC9:
+            func_800FE870();
+            break;
+        }
+        break;
+    case 0x127:
+    case 0x12D:
+    case 0x12E:
+    case 0x12F:
+    case 0x130:
+        switch (arg0)
+        {
+        case 0x127:
+        case 0x12D:
+        case 0x12E:
+        case 0x12F:
+        case 0x130:
+            func_800FE870();
+            break;
+        }
+        break;
+    }
+}
 
 typedef struct {
     u8 pad0[0x8];

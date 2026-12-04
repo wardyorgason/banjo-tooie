@@ -163,4 +163,27 @@ void bsdronegoto_entrypoint_2(PlayerState *self) {
     _gcgoto_entrypoint_14(0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/drone/goto/bsdronegoto_entrypoint_3.s")
+void bsdronegoto_entrypoint_3(PlayerState *self) {
+    if (GS(self)->unk194) {
+        func_80099B94(self);
+        return;
+    }
+    switch (func_8009E6EC(self)) {
+        case 0x56:
+        case 0x5D:
+        case 0x61:
+        case 0x62:
+        case 0x63:
+        case 0x95:
+        case 0x96:
+            func_80099B94(self);
+            break;
+        case 0x8F:
+            _bamovegoto_entrypoint_1(self);
+            func_8009E830(self, 2);
+            break;
+        default:
+            func_80099AA8(self);
+            break;
+    }
+}
