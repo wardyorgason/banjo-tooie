@@ -178,7 +178,93 @@ void idbounce_entrypoint_1(s32 arg0, IdBouncePt *arg1, IdBouncePt *arg2, s32 arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_2.s")
+#else
+// NONMATCHING: sqrtf result spilled to a stack slot instead of kept in $f0/$f12; global base rematerialised
+void idbounce_entrypoint_2(s32 arg0, IdBouncePt *arg1, IdBouncePt *arg2, s32 arg3, IdBounce *b, s32 arg5)
+{
+    u8 *st;
+    IdBouncePt *end;
+    IdBouncePt *p;
+    IdBouncePt *q;
+    IdBouncePt *r;
+    f32 y0;
+    f32 z0;
+    f32 yScale;
+    f32 zScale;
+    f32 damp;
+    f32 radius;
+    f32 dist;
+    f32 force;
+    f32 dx;
+    f32 dz;
+    f32 vel;
+    f32 v;
+    u32 isTwo;
+    u8 flag;
+
+    end = arg1 + arg3;
+    z0 = b->unk4[2];
+    y0 = b->unk4[0];
+    yScale = b->unk40;
+    radius = b->unk20;
+    zScale = b->unk44;
+    isTwo = (b->unk0 == 2);
+    q = arg0;
+    r = arg1;
+    p = arg2;
+    damp = b->unk1C;
+    st = D_8013546C + 0x14;
+    if (r < end) {
+        do {
+            force = 0.0f;
+            if (st[1] != 0) {
+                dx = (f32)p->unk0 - y0;
+                dz = (f32)p->unk4 - z0;
+                dist = sqrtf(dx * dx + dz * dz);
+                if (dist < b->unk34) {
+                    force = 0.0f - radius;
+                } else if (dist < b->unk38) {
+                    force = 0.0f - radius * (1.0f - (dist - b->unk34) * b->unk3C);
+                }
+            }
+            vel = b->unk28[0];
+            b->unk28[0] = vel + (force + ((f32)(q->unk2 - p->unk2) * yScale - vel * zScale)) * damp;
+            r->unk2 = (s16)(s32)((f32)r->unk2 + b->unk28[0] * damp);
+            if (st[1] != 0) {
+                flag = st[2];
+                if (flag == 0 && dist < b->unk34) {
+                    v = b->unk28[0];
+                    if (v < 0.0f) {
+                        v = v / b->unk50;
+                    } else if (v < 10.0f * b->unk50) {
+                        v = -1.0f;
+                    } else if (b->unk48 < v) {
+                        v = v * b->unk4C;
+                    } else {
+                        v = v / b->unk50;
+                    }
+                    if (flag == 0) {
+                        if (v > 2000.0f) {
+                            v = 2000.0f;
+                        }
+                        func_800F83E4(character_getActiveIndex(), v);
+                        st[2] = 1;
+                    }
+                }
+            }
+            q++;
+            if (isTwo != 0 && r->unk2 < 0) {
+                r->unk2 = 0;
+            }
+            r++;
+            p++;
+            b->unk28++;
+        } while (r < end);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_80800874_idbounce.s")
 
