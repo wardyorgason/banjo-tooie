@@ -2198,7 +2198,62 @@ void func_80804488_bsfirstp(PlayerState* self, s32 arg1, s32 arg2, f32* arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808045FC_bsfirstp.s")
+#else
+// NONMATCHING: only mul.s operand order in v*v*v ($f6,$f4,$f2 vs $f6,$f2,$f4)
+void func_808045FC_bsfirstp(f32* arg0, f32 arg1)
+{
+    s32 state;
+    f32 t;
+    f32 v;
+
+    state = ((s32*)arg0)[3];
+    switch (state) {
+    case -1:
+        if (arg1 < arg0[0]) {
+            arg0[5] = arg1;
+        }
+        if (arg1 == arg0[0] && arg1 == 0.0f) {
+            ((s32*)arg0)[3] = 0;
+        }
+        if (arg0[0] < arg1 && arg0[4] < arg1) {
+            arg0[6] = arg1;
+            ((s32*)arg0)[3] = 1;
+        }
+        break;
+    case 0:
+        if (arg1 < 0.0f) {
+            ((s32*)arg0)[3] = -1;
+            arg0[5] = arg1;
+            arg0[6] = 0.0f;
+        } else if (0.0f < arg1) {
+            ((s32*)arg0)[3] = 1;
+            arg0[5] = 0.0f;
+            arg0[6] = arg1;
+        }
+        break;
+    case 1:
+        if (arg0[0] < arg1) {
+            arg0[6] = arg1;
+        }
+        if (arg1 == arg0[0] && arg1 == 0.0f) {
+            ((s32*)arg0)[3] = 0;
+        }
+        if (arg1 < arg0[0] && arg1 < arg0[4]) {
+            arg0[5] = arg1;
+            ((s32*)arg0)[3] = -1;
+        }
+        break;
+    }
+    arg0[4] = arg0[0];
+    arg0[0] = arg1;
+    arg0[2] = arg0[6] - arg0[5];
+    t = func_800F2108(arg1);
+    v = arg1 * t + 1.0f;
+    arg0[1] = (v * v * v - 1.0f) * (t / 7.0f);
+}
+#endif
 
 void func_80804848_bsfirstp(PlayerState*, s32);
 
