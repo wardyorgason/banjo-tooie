@@ -379,7 +379,63 @@ void func_8011396C(u8* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113D30.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113FF0.s")
+#else
+// NONMATCHING: registers, block scheduling, branch-likely, base*12 strength-reduced
+s32 func_80113FF0(u8* arg0)
+{
+    f32 best;
+    s32 idx;
+    s32 base;
+    u8* p;
+
+    best = -1.0f;
+    idx = -1;
+    if (*(u8*)(arg0 + 0x50)) {
+        best = *(f32*)(arg0 + 0x4C);
+        idx = 0;
+    }
+    if (*(u8*)(arg0 + 0x5C)) {
+        if ((idx == -1) || (*(f32*)(arg0 + 0x58) < best)) {
+            best = *(f32*)(arg0 + 0x58);
+            idx = 1;
+        }
+    }
+    if (*(u8*)(arg0 + 0x68)) {
+        if ((idx == -1) || (*(f32*)(arg0 + 0x64) < best)) {
+            best = *(f32*)(arg0 + 0x64);
+            idx = 2;
+        }
+    }
+    base = 3;
+    p = arg0 + base * 0xC;
+    if (*(u8*)(p + 0x50)) {
+        if ((idx == -1) || (*(f32*)(p + 0x4C) < best)) {
+            best = *(f32*)(p + 0x4C);
+            idx = base;
+        }
+    }
+    if (*(u8*)(p + 0x5C)) {
+        if ((idx == -1) || (*(f32*)(p + 0x58) < best)) {
+            best = *(f32*)(p + 0x58);
+            idx = base + 1;
+        }
+    }
+    if (*(u8*)(p + 0x68)) {
+        if ((idx == -1) || (*(f32*)(p + 0x64) < best)) {
+            best = *(f32*)(p + 0x64);
+            idx = base + 2;
+        }
+    }
+    if (*(u8*)(p + 0x74)) {
+        if ((idx == -1) || (*(f32*)(p + 0x70) < best)) {
+            idx = base + 3;
+        }
+    }
+    return idx;
+}
+#endif
 
 void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
 {
