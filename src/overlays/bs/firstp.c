@@ -82,6 +82,9 @@ void func_8080187C_bsfirstp(PlayerState*);
 void bsfirstp_entrypoint_2(PlayerState*);
 s32 func_80802484_bsfirstp(void);
 void func_808086B0_bsfirstp(PlayerState*, s32);
+void func_808061AC_bsfirstp(PlayerState*, s32);
+void func_80807024_bsfirstp(PlayerState*);
+void func_80808F38_bsfirstp(PlayerState*);
 s32 func_80802458_bsfirstp();
 s32 func_80802534_bsfirstp(void);
 void func_80807DD4_bsfirstp(PlayerState*);
@@ -2359,7 +2362,53 @@ f32 func_80806170_bsfirstp(PlayerState* self, f32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808061AC_bsfirstp.s")
+#else
+// NONMATCHING: last two mul.s operands use $f6/$f4 swapped (register numbering only)
+void func_808061AC_bsfirstp(PlayerState* self, s32 arg1)
+{
+    u8* s1 = (u8*)self->firstp;
+    u8* q = (u8*)func_80802458_bsfirstp();
+    f32 vel;
+    f32 yaw;
+
+    switch (arg1)
+    {
+    case 0:
+        baphysics_set_gravity(self, *(f32*)(q + 0x20));
+        func_80806774_bsfirstp(self);
+        baphysics_set_type(self, 0);
+        break;
+    case 1:
+        baphysics_set_gravity(self, *(f32*)(q + 0x20));
+        baphysics_set_type(self, 0x10);
+        baphysics_set_target_horizontal_velocity(self, 0);
+        break;
+    case 2:
+        baphysics_set_gravity(self, *(f32*)(q + 0x24));
+        *(f32*)(s1 + 0x1D8) = 0.0f;
+        *(f32*)(s1 + 0x1D4) = 0.0f;
+        baphysics_set_type(self, 0x10);
+        break;
+    case 3:
+        baphysics_set_gravity(self, *(f32*)(q + 0x24));
+        if (*(s32*)(s1 + 0x19C) != 3)
+        {
+            player_getCoords_Dupe(self, (f32*)(s1 + 0x1A0));
+            ml_vec3f_copy((f32*)(s1 + 0x1AC), (f32*)(s1 + 0x1A0));
+            *(f32*)(s1 + 0x1DC) = 0.0f;
+            vel = baphysics_get_horizontal_velocity(self);
+            yaw = yaw_get(self);
+            *(f32*)(s1 + 0x1E4) = -func_800138D0(ml_absNormalizeAngle_f(self->unkC8->unk40[0] - yaw - 90.0f)) * vel;
+            *(f32*)(s1 + 0x1E0) = *(f32*)(s1 + 0x12C) * *(f32*)(q + 0x44);
+        }
+        baphysics_set_type(self, 0x11);
+        break;
+    }
+    *(s32*)(s1 + 0x19C) = arg1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080633C_bsfirstp.s")
 
@@ -3229,7 +3278,42 @@ void func_80808678_bsfirstp(PlayerState* arg0, s32 arg1)
     func_8080633C_bsfirstp(arg0, 0.15f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808086B0_bsfirstp.s")
+void func_808086B0_bsfirstp(PlayerState* self, s32 arg1)
+{
+    u8* q = (u8*)func_80802458_bsfirstp();
+    s32 sp30;
+    s32 sp2C;
+
+    switch (arg1)
+    {
+    case 1:
+        baphysics_set_target_horizontal_velocity(self, baphysics_get_target_horizontal_velocity(self) * 0.3f);
+        func_80802A40_bsfirstp(self, 8);
+        func_808025C8_bsfirstp(self, &sp30, &sp2C);
+        func_80800424_bsfirstp(self, ((FpAnimEntry*)sp30)->asset, ((FpAnimEntry*)sp30)->speed);
+        baanim_playForDuration_onceSmooth(self, ((FpAnimEntry*)sp2C)->asset, ((FpAnimEntry*)sp2C)->speed);
+        break;
+    case 2:
+        baphysics_set_target_horizontal_velocity(self, 1000.0f);
+        func_8009E55C(self, 2, *(f32*)(q + 8));
+        func_8009E5A4(self, 2, 3);
+        func_8009E4E0(self, 2, _bsfirstp_entrypoint_13);
+        baflag_set(self, 0x3B);
+        func_80802A40_bsfirstp(self, 9);
+        break;
+    case 3:
+        func_8080633C_bsfirstp(self, 0.3f);
+        if (baphysics_get_target_horizontal_velocity(self) < 0.0f)
+        {
+            baphysics_set_target_horizontal_velocity(self, 0.0f);
+        }
+        func_8009E5A4(self, 2, 2);
+        func_8009E55C(self, 2, 0.0f);
+        baflag_clear(self, 0x3B);
+        break;
+    }
+    *(s32*)((u8*)self + 0x15C) = arg1;
+}
 
 void func_80808848_bsfirstp(PlayerState* self)
 {
@@ -3991,4 +4075,61 @@ void func_8080A03C_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A194_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A250_bsfirstp.s")
+#else
+// NONMATCHING: base pointer held in $v0 (hoisted addiu) instead of $v1 recomputed per switch arm
+void func_8080A250_bsfirstp(PlayerState* self)
+{
+    u8* p = (u8*)self->firstp + 0x254;
+
+    switch (*(s32*)(p + 0xC))
+    {
+    case 0:
+        *(f32*)(p + 0x4C) *= 0.5f;
+        if (*(f32*)(p + 0x4C) < 1.0f)
+        {
+            *(f32*)(p + 0x4C) = 1.0f;
+        }
+        break;
+    case 1:
+        break;
+    default:
+        *(f32*)(p + 0x4C) *= 2.0f;
+        if (*(f32*)(p + 0x4C) > 32.0f)
+        {
+            *(f32*)(p + 0x4C) = 32.0f;
+        }
+        break;
+    }
+    if (*(s32*)(p + 0x14) != 0)
+    {
+        *(f32*)(p + 0x48) += *(f32*)(p + 0x4C);
+        if (*(f32*)(p + 0x48) > 300.0f)
+        {
+            *(f32*)(p + 0x48) = 300.0f;
+        }
+    }
+    else
+    {
+        *(f32*)(p + 0x48) -= 8.0f;
+        if (*(f32*)(p + 0x48) < 25.0f)
+        {
+            *(f32*)(p + 0x48) = 25.0f;
+        }
+    }
+    if (*(s32*)(p + 0x14) == *(s32*)(p + 0x10))
+    {
+        *(s32*)(p + 0xC) = *(s32*)(p + 0xC) + 1;
+    }
+    else
+    {
+        *(s32*)(p + 0xC) = 0;
+        *(s32*)(p + 0x10) = *(s32*)(p + 0x14);
+    }
+    if (*(s32*)(p + 0xC) >= 5 && *(s32*)(p + 0x14) == 0)
+    {
+        *(f32*)(p + 0x48) = 25.0f;
+    }
+}
+#endif
