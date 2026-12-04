@@ -361,7 +361,81 @@ s32 func_808015E0_chevilspirit(Actor *arg0, f32 arg1) {
     return 0;
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ s16 unkA;
+    /* 0x0C */ s32 unkC[1];
+} EvilSpiritList;
+
+extern s32 func_80016B54(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801684_chevilspirit.s")
+#else
+// NONMATCHING: register allocation only (a0/a1 for count vs 1/2, loop base s2 vs s2+12, delay slot)
+void func_80801B00_chevilspirit(Actor *, Actor *, s32);
+
+s32 func_80801684_chevilspirit(Actor *arg0) {
+    EvilSpiritList *mem;
+    s32 s3;
+    s32 s1;
+    s32 *p;
+    s32 *link;
+    s32 a1;
+    s32 v1;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8080104C_chevilspirit(arg0, 1);
+    link = _subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 0));
+    s3 = link ? *link : 0;
+    if (link == 0) {
+        _subaddielink_entrypoint_0(actor_getAdditionalMem(arg0, 0));
+    }
+    a1 = mem->unk8;
+    if (a1 >= 2) {
+        v1 = mem->unkA;
+        if (v1 >= a1 || s3 == mem->unkC[v1]) {
+            for (;;) {
+                if (v1 >= a1) {
+                    v1 = 0;
+                }
+                p = &mem->unkC[v1];
+                if (s3 == *p) {
+                    v1++;
+                    p++;
+                }
+                if (v1 >= a1) {
+                    continue;
+                }
+                if (s3 != *p) {
+                    break;
+                }
+            }
+        }
+        mem->unkA = v1;
+    }
+    if (func_80016B54(1, 2) == 1 && mem->unk8 >= 2) {
+        func_80801988_chevilspirit(arg0, mem->unkC[mem->unkA], 0);
+        mem->unkA = mem->unkA + 1;
+        return 1;
+    }
+    s1 = 0;
+    p = mem->unkC;
+    if (mem->unk8 > 0) {
+        do {
+            if (s3 != *p) {
+                if (s1 == mem->unkA) {
+                    func_80801B00_chevilspirit(arg0, func_80106790((Unk80132ED0 *)*p), 0x9DE);
+                }
+            }
+            s1++;
+            p++;
+        } while (s1 < mem->unk8);
+    }
+    return 0;
+}
+#endif
 
 s32 func_80801840_chevilspirit(Actor *arg0) {
     Actor *link;
