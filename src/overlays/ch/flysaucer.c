@@ -44,11 +44,18 @@ f32 _suspline_entrypoint_6(void *);
 void _suspline_entrypoint_8(void *, f32);
 void _suspline_entrypoint_15(void *, f32);
 void _suspline_entrypoint_17(void *);
+void _suspline_entrypoint_14(void *);
+void _suspline_entrypoint_16(void *);
+s32 _suspline_entrypoint_1(void *);
+void _suspline_entrypoint_5(void *, f32 *);
 extern f32 D_80804274_chflysaucer[];
 extern s16 D_80804624_chflysaucer[];
 extern s16 D_80804634_chflysaucer[];
 s32 _suspline_entrypoint_2(void *, f32);
 f32 rand_f(void);
+s32 func_800D395C(Actor *);
+s16 func_800D211C(s32);
+s32 collectable_isSpawned(s32, CollectableId);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800000_chflysaucer.s")
@@ -187,7 +194,51 @@ s32 func_80800758_chflysaucer(s16 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808009DC_chflysaucer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800C3C_chflysaucer.s")
+#else
+// NONMATCHING: frame 72 vs 64, stack slots 4-8 high, a few register numbers
+s32 func_80800C3C_chflysaucer(Actor *arg0) {
+    u8 *mem;
+    SplineMemory *spline;
+    f32 *p;
+    s32 ret;
+    f32 sp28[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    spline = actor_getAdditionalMem(arg0, 1);
+    ret = 0;
+    _suspline_entrypoint_14(spline);
+    _suspline_entrypoint_17(spline);
+    p = (f32 *)&arg0->actorData[4];
+    _suspline_entrypoint_3(spline, 0, p);
+    _suspline_entrypoint_3(spline, 1, &arg0->rotation[0]);
+    arg0->rotation[1] += 180.0f;
+    arg0->rotation[0] = -arg0->rotation[0];
+    _suspline_entrypoint_5(spline, p);
+    if (_suspline_entrypoint_1(spline)) {
+        if (mem[0x26] == 5) {
+            func_808012A4_chflysaucer(arg0, 3);
+            func_808009DC_chflysaucer(arg0, 1);
+        } else {
+            func_808009DC_chflysaucer(arg0, 1);
+            func_808012A4_chflysaucer(arg0, 4);
+            func_808005FC_chflysaucer(arg0);
+        }
+        ret = 1;
+    }
+    _suspline_entrypoint_16(spline);
+    if (*(u32 *)((u8 *)arg0 + 0x74) & 0x20000000) {
+        ml_getdiff_vec3f(sp28, p, &arg0->position[0]);
+        ml_vec3f_apply_scale(sp28, 0.3f);
+        ml_vec3f_add(&arg0->position[0], sp28);
+    } else {
+        ml_vec3f_copy(&arg0->position[0], p);
+        *(u8 *)((u8 *)arg0 + 0x74) |= 0x20;
+    }
+    return ret;
+}
+#endif
 
 s32 func_80800DAC_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, f32 arg3)
 {

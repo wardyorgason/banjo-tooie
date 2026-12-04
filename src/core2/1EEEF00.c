@@ -25,6 +25,7 @@ void func_800F5680(s32, f32 *);
 
 void func_801107F0(PlayerState *, f32 *);
 s32 func_800F1884(f32 *, f32 *);
+void func_801160DC(PlayerState *, s32);
 
 typedef struct {
     u8 pad0[0x3C];
@@ -168,7 +169,48 @@ void func_801158EC(f32 arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5)
     *arg1 = ml_normalizeAngle_f(*arg1 + sp2C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEEF00/func_80115A9C.s")
+#else
+// NONMATCHING: registers (arg0 in s1 not s0), frame 104 vs 96, add.s operand order
+void func_80115A9C(PlayerState *arg0) {
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp3C;
+    s32 cond;
+
+    LOCAL_3C(arg0)->unk12 = FALSE;
+    LOCAL_3C(arg0)->unk11 = LOCAL_3C(arg0)->unk12;
+    if (LOCAL_3C(arg0)->unkC == 1) {
+        func_80115828(arg0, LOCAL_3C(arg0)->unk14, LOCAL_3C(arg0)->unk18);
+    } else if (LOCAL_3C(arg0)->unkC == 2) {
+        func_80115828(arg0, -80.0f, 80.0f);
+    }
+    if (!LOCAL_3C(arg0)->unk1D) {
+        return;
+    }
+    LOCAL_3C(arg0)->unk24[2] = LOCAL_3C(arg0)->unk24[2] + time_getDelta();
+    func_801158CC(arg0, sp5C);
+    func_801107F0(arg0, sp44);
+    ml_getdiff_vec3f(sp50, sp44, sp5C);
+    func_800F1A88(sp50, &sp3C);
+    if (LOCAL_3C(arg0)->unk30 < LOCAL_3C(arg0)->unk24[2]) {
+        sp3C = LOCAL_3C(arg0)->unk20;
+    }
+    cond = FALSE;
+    if (mlAbsF(LOCAL_3C(arg0)->unk20 - sp3C) < 1.0f) {
+        cond = TRUE;
+    }
+    func_80115828(arg0, LOCAL_3C(arg0)->unk24[0], LOCAL_3C(arg0)->unk20);
+    func_801158EC(LOCAL_3C(arg0)->unk20, &LOCAL_3C(arg0)->unk24[0],
+        &LOCAL_3C(arg0)->unk24[1], 800.0f, 160.0f, 100.0f);
+    func_801160DC(arg0, 0);
+    if (cond) {
+        LOCAL_3C(arg0)->unk1D = FALSE;
+    }
+}
+#endif
 
 void func_80115C40(PlayerState *arg0, f32 arg1) {
     Local1EEEF00_3C *p = LOCAL_3C(arg0);
