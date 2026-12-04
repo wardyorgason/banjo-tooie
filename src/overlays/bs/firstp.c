@@ -33,6 +33,7 @@ extern u8 D_8080B038_bsfirstp[];
 extern u8 D_8080B080_bsfirstp[];
 
 f32 func_800C517C(s32);
+f32 func_800FF060(f32, f32*, f32, f32, f32, f32);
 
 void func_80800858_bsfirstp(PlayerState*, s32);
 s32 func_80800864_bsfirstp(PlayerState*);
@@ -2996,7 +2997,52 @@ void func_8080649C_bsfirstp(PlayerState* self)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80806588_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x60 vs 0x70, self on the stack instead of $s3, s1/s2 spilled, floats from .rodata
+void func_80806588_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    ba_unknown_C8_s* p;
+    f32* t;
+    f32* s1;
+    f32 dt;
+    f32 yaw;
+    f32 vel;
+    f32 tyaw;
+    f32 cosv;
+    f32 sinv;
+
+    temp = self->firstp;
+    t = (f32*)func_80802458_bsfirstp();
+    dt = func_800D9004();
+    p = self->unkC8;
+    s1 = (f32*)((u8*)temp + 0x1A0);
+    ml_vec3f_add(s1, p->unk4);
+    ml_vec3f_subtract(s1, (f32*)((u8*)temp + 0x1AC));
+    *(f32*)((u8*)temp + 0x1E0) = *(f32*)((u8*)temp + 0x12C) * t[0x11];
+    *(f32*)((u8*)temp + 0x1DC) += func_800FF060(*(f32*)((u8*)temp + 0x1E0) - *(f32*)((u8*)temp + 0x1DC),
+        (f32*)((u8*)temp + 0x1E4), p->unk4C[0], p->unk4C[1], t[0x12], dt);
+    yaw = yaw_get(self);
+    vel = (6.283185005f * *(f32*)((u8*)temp + 0x1DC)) * (*(f32*)((u8*)temp + 0x24C) * 0.002777777845f);
+    cosv = ml_cosf(yaw);
+    sinv = ml_sinf();
+    *(f32*)((u8*)temp + 0x1AC) = *(f32*)((u8*)temp + 0x1A0) - *(f32*)((u8*)temp + 0x1DC) * cosv;
+    *(f32*)((u8*)temp + 0x1B4) = *(f32*)((u8*)temp + 0x1A8) + *(f32*)((u8*)temp + 0x1DC) * sinv;
+    *(f32*)((u8*)temp + 0x1B0) = p->unk4[1];
+    ml_getdiff_vec3f(p->unk28, (f32*)((u8*)temp + 0x1AC), p->unk4);
+    ml_vec3f_copy(p->unk4, (f32*)((u8*)temp + 0x1AC));
+    ml_getScaledVec3f(p->unk10, p->unk28, 1.0f / dt);
+    tyaw = yaw;
+    if (mlAbsF(*(f32*)((u8*)temp + 0x1E4)) > 30.0f) {
+        vel = ml_vec2f_magnitude(p->unk10);
+        tyaw = func_80013B70(p->unk10[0], p->unk10[2], vel);
+    }
+    baphysics_set_target_horizontal_velocity(self, vel);
+    baphysics_set_target_yaw(self, tyaw);
+}
+#endif
 
 void func_80806774_bsfirstp(PlayerState* self)
 {
