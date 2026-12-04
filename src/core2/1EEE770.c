@@ -19,6 +19,11 @@ typedef struct {
     /* 0x14 */ u8 pad14[0xC];
 } Unk80124A50;
 
+typedef struct {
+    /* 0x0 */ u8 pad0[8];
+    /* 0x8 */ s32 unk8;
+} UnkBEF00;
+
 extern u8 D_80124A50[]; // 5-byte-stride table of tags used by func_80114E80
 extern s16 D_80124A58[];
 extern f32 D_80126600;
@@ -68,7 +73,6 @@ s32 func_80114E80(s32 arg0)
 #endif
 
 void func_800C4B90(s32, f32, f32);
-
 void func_80114EEC(Unk80124A50* arg0, s32 arg1)
 {
     s32 pad;
@@ -161,7 +165,70 @@ Unk80124A50* func_80115118(void* arg0)
     return s0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEE770/func_801151C4.s")
+#else
+// NONMATCHING: stack layout (original r at sp+0x28, h sp+0x30, v sp+0x34, p sp+0x40, q sp+0x4C;
+// mine in the reverse order), 10000.0f relocates against .rodata instead of late_rodata D_8012660C,
+// float register choice (f4 vs f18), and the original's unreachable dead `sb zero,0xC(s0)` tail.
+void func_801151C4(Unk80124A50* arg0)
+{
+    s32 r;
+    f32 h;
+    f32 v[3];
+    f32 p[3];
+    f32 q[3];
+    u8 c;
+
+    r = func_8010FF80(arg0->unk0);
+    func_800CA7E4(r, p);
+    if (func_800BEAAC(p, &h) == 0)
+    {
+        ml_vec3f_assign_value(v, p[0], p[1] + 10000.0f, p[2]);
+        {
+            UnkBEF00* o = (UnkBEF00*)func_800BEF00(p, v, q, 0x1F00);
+            if (o != NULL)
+            {
+                c = 0;
+                if (o->unk8 & 0x20000)
+                {
+                    c = 1;
+                }
+                arg0->unkC = c;
+            }
+            else
+            {
+                arg0->unkC = 0;
+            }
+        }
+    }
+    else
+    {
+        UnkBEF00* o;
+        v[0] = p[0];
+        v[1] = p[1] + 1000.0f;
+        v[2] = p[2];
+        o = (UnkBEF00*)func_800BEF00(p, v, q, 0x1F00);
+        if (o == NULL || (o->unk8 & 0x20000) == 0)
+        {
+            v[1] = h;
+        }
+        if (p[1] <= v[1])
+        {
+            arg0->unkC = 1;
+        }
+        else
+        {
+            arg0->unkC = 0;
+        }
+    }
+    if (arg0->unkC != 0)
+    {
+        arg0->unk8 = v[1] - p[1];
+        func_80114EEC(arg0, r);
+    }
+}
+#endif
 
 void func_80115324(void* arg0, void* arg1)
 {
