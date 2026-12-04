@@ -217,11 +217,88 @@ void func_808006A0_chhoopswoop(Actor* arg0)
     func_800FDC28(0xC);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808007A4_chhoopswoop.s")
+#else
+// NONMATCHING: frame size, spill slots and block/branch layout of the bool temps (same calls, constants and logic; original looks unoptimised)
+s32 func_808007A4_chhoopswoop(Actor* arg0, s32* arg1)
+{
+    s32 sp38;
+    s32 sp24;
+    s32 sp20;
+    s32 sp1C;
+    s32 b1;
+    s32 b2;
+    s32 unk28;
+    s32 unk18;
+    s32 u;
+    s32 ret;
+
+    sp38 = *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 4);
+    sp24 = collectable_isSpawned(0x15, 1);
+    sp20 = func_800D395C();
+    sp1C = func_800D2054(0, 0x81, sp38);
+    b1 = (sp1C == 1);
+    if (b1 != 0) {
+        b1 = (sp24 != 0);
+        if (b1 == 0) {
+            b1 = (sp20 != 0);
+        }
+    }
+    b2 = (sp38 >= 0x1E);
+    if (b2 != 0) {
+        b2 = (sp24 == 0);
+        if (b2 != 0) {
+            b2 = (sp20 == 0);
+        }
+    }
+    unk28 = b2;
+    func_800FDC28(0);
+    unk18 = b2;
+    u = 0x17;
+    if ((unk18 != 0) || (b1 != 0)) {
+        u = 0x16;
+    }
+    func_800FC6B0(u);
+    *arg1 = 6;
+    if (unk28 != 0) {
+        ret = 0x10D1;
+    } else if (b1 != 0) {
+        ret = 0x10C3;
+    } else if (func_800D395C() != 0) {
+        *arg1 = 0x46;
+        ret = 0xCEB;
+    } else if (sp24 == 0) {
+        ret = 0x10F5;
+    } else if (sp1C != 0) {
+        ret = 0x10F6;
+    } else {
+        ret = 0x10F7;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800910_chhoopswoop.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800C04_chhoopswoop.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, instruction order and registers only
+s32 func_80800C04_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x10C1:
+            return arg2 ? 0x1E : ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+        case 0x10C3:
+        case 0x10F6:
+            return func_800D211C(0x81);
+        case 0x1119:
+            return arg2 ? func_800D211C(0x81) : ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+    }
+    return 0;
+}
+#endif
 
 void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 {

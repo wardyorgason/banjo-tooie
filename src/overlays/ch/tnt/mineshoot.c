@@ -512,7 +512,48 @@ void func_80801128_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808011D4_chtntmineshoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801318_chtntmineshoot.s")
+#else
+// NONMATCHING: original has a dead lw a1,arg0; addiu a1,4 before the switch; 0.67f from .rodata not R_ label
+void func_80801318_chtntmineshoot(Actor *arg0)
+{
+    f32 sp28[4];
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    character_getCoords(character_getActiveIndex(), sp28);
+    switch (*(s32 *)(p + 0x10)) {
+    case 0:
+        func_800C35E8(p[0xC]);
+        func_800C301C(p[0xC], 0x414);
+        func_800C3058(p[0xC], 0x7FFF);
+        func_800C3BDC(p[0xC]);
+        arg0->unk58 = 1.0f;
+        *(s32 *)(p + 0x10) = 1;
+        break;
+    case 1:
+        if (timer_reachedZero((f32 *)&arg0->unk58)) {
+            func_800C3CE8(p[0xC]);
+            event_sendToActorsOfType(0x2BE, 5, 0);
+            func_80801974_chtntmineshoot(arg0, 0xFA3);
+            *(s32 *)(p + 0x10) = 2;
+        }
+        break;
+    case 2:
+        func_80800078_chtntmineshoot(0, 0.95f);
+        func_80800188_chtntmineshoot(0);
+        arg0->unk58 = rand_fBounded(0.67f, 1.0f);
+        *(s32 *)(p + 0x10) = 3;
+        break;
+    case 3:
+        if (timer_reachedZero((f32 *)&arg0->unk58)) {
+            *(s32 *)(p + 0x10) = 2;
+        }
+        break;
+    }
+}
+#endif
 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_8080146C_chtntmineshoot.s")
