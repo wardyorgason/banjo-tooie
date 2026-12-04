@@ -75,6 +75,12 @@ void func_800D2498(s32, s32, s32);
 s32 func_800CEAD0(s32);
 void func_80108B04(Actor *, u32);
 s32 func_800D28A0(s32);
+void func_800D2748(s32, s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void _subaddiemulti_entrypoint_2(void);
+void func_800AA20C(s32, s32);
+void func_80101FDC(Actor *, u32);
 
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
