@@ -264,7 +264,44 @@ void func_808008D4_bskaztorpedo(PlayerState *self) {
 }
 #endif
 
+void func_808008D4_bskaztorpedo(PlayerState *self);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/kaz/torpedo/func_80800A34_bskaztorpedo.s")
+#else
+// NONMATCHING: addiu scheduling, jtbl label
+void func_80800A34_bskaztorpedo(PlayerState *self) {
+    if (baflag_isFalse(self, 0x35)) {
+        func_808008D4_bskaztorpedo(self);
+    }
+    switch (func_8009E6EC(self)) {
+    case 31:
+    case 32:
+    case 33:
+    case 36:
+    case 45:
+    case 46:
+    case 78:
+    case 81:
+    case 82:
+        func_8009E830(self, 2);
+        break;
+    case 34:
+    case 35:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 43:
+    case 44:
+    default:
+        func_808008D4_bskaztorpedo(self);
+        break;
+    }
+}
+#endif
 
 void func_80800AF0_bskaztorpedo(PlayerState *self) {
     _batranslate_entrypoint_3(self, 1);
