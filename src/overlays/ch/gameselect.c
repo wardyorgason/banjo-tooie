@@ -2249,7 +2249,36 @@ void func_80804C30_chgameselect(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804D30_chgameselect.s")
+#else
+// NONMATCHING: frame 80 vs 72, stack slot offsets, lw of base placed before blez instead of delay slot
+void func_80804D30_chgameselect(Actor* arg0, s32 arg1)
+{
+    GameSelectRow* e;
+    s32 total;
+    s32 base;
+    s32 i;
+    s32 x;
+    s32 m;
+
+    e = &D_808083E8_chgameselect[arg1];
+    m = e->unk2;
+    total = _gcfrontend_entrypoint_4(m);
+    base = _gcfrontend_entrypoint_5(m);
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], total, 0);
+    x = base;
+    for (i = 0; i < total; i++) {
+        if (_gcfrontend_entrypoint_3(x) != 0) {
+            func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], x, i, -1, -1, _gcfrontend_entrypoint_14(x));
+        }
+        x++;
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], e->unk0, 0, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], arg1 + 3);
+    arg0->actorData[0] = m;
+}
+#endif
 
 s32 func_80804E34_chgameselect(Actor* arg0)
 {
