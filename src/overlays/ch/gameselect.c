@@ -1072,7 +1072,81 @@ s32 func_80801BA8_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+void func_80103D48(Actor*);
+void func_80103D70(Actor*);
+void func_800DF7C4(s32, s32);
+void func_800DF7E8(u8);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801D74_chgameselect.s")
+#else
+// NONMATCHING: frame 88 vs 80 (stack slots), temp registers, lhu scheduling in the unk18 store
+void func_80801D74_chgameselect(Actor* arg0, s32 arg1)
+{
+    AnimCtrl* anim;
+    Unk80132ED0* sp50;
+    void* sp4C;
+    f32 sp40[3];
+    f32 sp3C;
+    s32 flags;
+    s32 i;
+    u8 temp;
+
+    func_80103D48(arg0);
+    anim = func_80104248(arg0);
+    sp50 = arg0->unk0;
+    if (anim != NULL) {
+        if (!arg0->unk7C_12) {
+            func_8008B304(anim);
+        }
+    }
+    if (sp50->unk10 != 0) {
+        sp4C = func_800B27E0((void*)arg1);
+        if (anim != NULL && sp4C != NULL && !arg0->unk7C_12) {
+            func_8008C200(sp50->unk10, sp4C, func_8008AEDC(anim));
+        }
+        func_800DF72C(func_800AE080(sp50->unk10));
+    }
+    if (_subaddiefade_entrypoint_0(arg0) < 0xFF) {
+        func_800DF410(_subaddiefade_entrypoint_0(arg0));
+    }
+    func_800DF830(arg0->unk7A_14);
+    func_800DF738(_subaddieskeleton_entrypoint_4(arg0));
+    if (!arg0->unk7C_12) {
+        func_800B237C(func_800B2840((void*)arg1), sp40, &sp3C);
+        sp50->unk1E = sp40[0] * arg0->scale;
+        *(s16*)((u8*)sp50 + 0x20) = sp40[1] * arg0->scale;
+        *(s16*)((u8*)sp50 + 0x22) = sp40[2] * arg0->scale;
+        *(u16*)((u8*)sp50 + 0x18) = (((u32)sp3C) << 5) | (*(u16*)((u8*)sp50 + 0x18) & 0x1F);
+    }
+    temp = func_800D731C(arg0->unk0->unk14);
+    if (temp != 0) {
+        func_800DF7E8(temp);
+    }
+    func_80103D70(arg0);
+    arg0->unk7C_12 = 1;
+    switch (arg0->unk79_4) {
+    case 0:
+    case 1:
+    case 2:
+        flags = 1;
+        if (arg0->unk64_19) {
+            flags = 2;
+        }
+        func_800DF744(arg0->unk79_4 + 1, flags);
+        break;
+    case 5:
+        flags = 0;
+        for (i = 0; i < 4; i++) {
+            if (func_80016800(i)) {
+                flags |= 1 << i;
+            }
+        }
+        func_800DF7C4(3, flags);
+        break;
+    }
+}
+#endif
 
 void func_80102424(Actor*, s32);
 
