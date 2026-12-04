@@ -1,6 +1,34 @@
 #include "ch/crusher.h"
 #include "core2/1EC8070.h"
 
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+s32 func_80101E14(Actor*, f32);
+void func_80101FDC(Actor*, u32);
+void func_80101EE4(Actor*, f32);
+f32 time_getDelta(void);
+void func_8010D254(f32*);
+void func_8008FA94(s32, s32);
+void func_80090494(s32, s32);
+void func_80101CDC(Actor*, f32);
+void func_8008FE94(s32, f32*);
+s32 func_80090150();
+void func_800904C8(s32);
+s32 func_80090248(void);
+void func_800907C0(f32[3]);
+s32 func_800E1610(s32, f32, f32, f32*);
+void func_80018820(s32, f32, f32);
+void func_80800394_chcrusher(Actor*);
+void func_808003E4_chcrusher(Actor*);
+void func_80800508_chcrusher(Actor*);
+extern u32 D_80800B30_chcrusher;
+extern u32 D_80800BE0_chcrusher;
+extern f32 D_80800B48_chcrusher[];
+extern Vec3f D_80800C88_chcrusher;
+extern Vec3f D_80800C94_chcrusher;
+extern u32 D_80800CA0_chcrusher;
+extern u32 D_80800D10_chcrusher;
+
 s32 func_80800000_chcrusher(Actor* arg0, s32 arg1, f32 arg2)
 {
     f32 sp1C[3];
@@ -46,7 +74,35 @@ void func_80800394_chcrusher(Actor* arg0)
     *(f32*)((u8*)arg0 + 0x24) = 0.3f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_808003E4_chcrusher.s")
+#else
+// NONMATCHING: float registers and load/add scheduling differ
+void func_808003E4_chcrusher(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp2C;
+    f32 sp28;
+    f32 sp1C[3];
+
+    sp2C = (arg0->position[0] - *(f32*)((u8*)arg0 + 0x18)) + 25.0f;
+    sp28 = (*(f32*)((u8*)arg0 + 0x20) - arg0->position[2]) + 25.0f;
+    func_8008FE94(5, sp1C);
+    sp3C[0] = arg0->position[0] + sp2C;
+    sp30[0] = arg0->position[0] - sp2C;
+    sp3C[1] = *(f32*)((u8*)arg0 + 0x1C);
+    sp30[1] = *(f32*)((u8*)arg0 + 0x1C) + 100.0f;
+    sp3C[2] = arg0->position[2] + sp28;
+    sp30[2] = arg0->position[2] - sp28;
+    if (sp1C[2] < sp3C[2] && *(f32*)((u8*)arg0 + 0x1C) < sp1C[1] && sp1C[0] < sp3C[0] && sp30[0] < sp1C[0]) {
+        arg0->unk64_20 = 1;
+        if (func_80090150()) {
+            func_800904C8(0x59);
+        }
+    }
+}
+#endif
 
 void func_8010D254(f32*);
 void func_8008FA94(s32, s32);
@@ -79,8 +135,6 @@ void func_80800508_chcrusher(Actor* arg0)
 void func_808005C0_chcrusher(s32 arg0) 
 {
 }
-void func_80101FDC(Actor*, u32);
-void func_80101EE4(Actor*, f32);
 
 void func_808005C8_chcrusher(Actor* arg0)
 {
@@ -131,8 +185,6 @@ ActorData* chcrusher_entrypoint_1()
     return &D_80800C40_chcrusher;
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/crusher/func_80800734_chcrusher.s")
-
-f32 time_getDelta(void);
 
 void func_80800838_chcrusher(Actor* arg0)
 {
