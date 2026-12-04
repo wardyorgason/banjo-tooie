@@ -211,7 +211,173 @@ void func_80800408_chinflatableboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808004A0_chinflatableboss.s")
 
+void func_80801958_chinflatableboss(Actor *, s32, s32);
+void func_80801DE0_chinflatableboss(Actor *);
+void func_80801D38_chinflatableboss(Actor *);
+void func_80801F4C_chinflatableboss(Actor *);
+void func_808010BC_chinflatableboss(Actor *, s32);
+void func_80801164_chinflatableboss(Actor *, s32);
+void func_80801418_chinflatableboss(Actor *, s32);
+void func_80801AD8_chinflatableboss(Actor *, s32, f32);
+extern f32 B_80803020_chinflatableboss[][3];
+extern void func_80101010(f32 *);
+extern void func_80101074(void *);
+extern void func_800F49A8(s32, s32);
+extern void func_800F8300(s32, s32, f32 *);
+extern u32 func_800FDC28(u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80800A98_chinflatableboss.s")
+#else
+// NONMATCHING: arg0 kept on the stack instead of $s0 (frame 56 vs 64), jalr instead of jal for the func_80801AD8 call (callee takes a float, original passes the s16 in a2), jump-table labels
+s32 func_80800A98_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    s32 idx;
+    s32 count;
+    s32 i;
+    u8 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xB:
+        switch (arg2) {
+        case 0x14:
+            func_80800F84_chinflatableboss(arg0, 0x11);
+            func_80802A00_chinflatableboss(arg0, 0x31, 0x10);
+            event_sendToActorsOfType(0x46E, 7, 0);
+            return 4;
+        case 0x31:
+            mem[0x49D] = 0;
+            actor_mark_delete(arg0);
+        case 4: case 5: case 6: case 7: case 9: case 0xB: case 0xD: case 0xE:
+        case 0xF: case 0x10: case 0x11: case 0x12: case 0x13: case 0x15: case 0x16: case 0x17:
+        case 0x18: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20:
+        case 0x22: case 0x23: case 0x24: case 0x25: case 0x26: case 0x27: case 0x28: case 0x29:
+        case 0x2A: case 0x2B: case 0x2C: case 0x2D: case 0x2E: case 0x2F: case 0x30:
+        default:
+            return 3;
+        case 3:
+            if (mem[0x49C] == 0) {
+                func_80802A00_chinflatableboss(arg0, 0xC, 0x20);
+                return 4;
+            }
+            return 3;
+        case 0xA:
+            mem[0x49D] = 0;
+            return 3;
+        case 0xC:
+        case 0x19:
+        case 0x21:
+            mem[0x49A] = 1;
+            return 3;
+        case 8:
+            func_80108B04(arg0, 2);
+            func_80802A00_chinflatableboss(arg0, 0xA, 0x10);
+            return 4;
+        }
+    case 0x2E:
+        func_80801958_chinflatableboss(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        ((void (*)(Actor *, s32, s32))func_80801AD8_chinflatableboss)(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x3D:
+        switch (arg2) {
+        case 0:
+            func_80801DE0_chinflatableboss(arg0);
+            break;
+        case 1:
+            func_80801D38_chinflatableboss(arg0);
+            break;
+        case 2:
+            func_80801EA0_chinflatableboss(arg0);
+            break;
+        case 3:
+            func_80801F4C_chinflatableboss(arg0);
+            break;
+        }
+        return 1;
+    case 0x32:
+        if (mem[0x498] == 2) {
+            mem[0x498] = 3;
+            mem[0x49A] = 0;
+            func_800F497C(character_getActiveIndex());
+            func_800F49D4(character_getActiveIndex(), (void *)func_8010D5DC, (s32)arg0->unk0);
+            func_800F4A58(character_getActiveIndex(), (s32)(mem + 0x54), 300.0f);
+            func_80802A00_chinflatableboss(arg0, 0x19, 0x20);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x10CC, 0x44, arg0->position, 0x3A);
+            event_sendToActorsOfType(0x46E, 8, 0);
+        } else {
+            mem[0x499] = 1;
+            func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        }
+        return 1;
+    case 0x3F:
+        func_808010BC_chinflatableboss(arg0, arg2);
+        return 1;
+    case 0x40:
+        func_80801164_chinflatableboss(arg0, arg2);
+        return 1;
+    case 6:
+        func_80101010((f32 *)(mem + 0x1C));
+        return 1;
+    case 0xA:
+        idx = character_getActiveIndex();
+        *(u8 *)((u8 *)arg0 + 0x65) |= 1;
+        mem[0x498] = 2;
+        func_800F497C(idx);
+        func_800F49A8(idx, 1);
+        func_800F49D4(idx, (void *)func_8010D5DC, (s32)arg0->unk0);
+        func_800F4A58(idx, (s32)(mem + 0x48), 300.0f);
+        func_80802A00_chinflatableboss(arg0, 0x2F, 0x20);
+        return 1;
+    case 0x95:
+        if (mem[0x496] != 0) {
+            mem[0x496] = 0;
+            func_800FDC28(1);
+        }
+        return 1;
+    case 0x96:
+        if (!func_800D395C()) {
+            return 0;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x146, arg0->position, 0x3A);
+        return 1;
+    case 0x9F:
+        func_800FDC28(0);
+        func_80800F84_chinflatableboss(arg0, 5);
+        return 1;
+    case 0x1F:
+        func_80801418_chinflatableboss(arg0, arg2);
+        return 1;
+    case 0xA2:
+        count = 0;
+        if (!arg0->unk7C_12) {
+            return 0;
+        }
+        p = mem;
+        for (i = 0; i < 12; i++) {
+            if (p[0x487] == 1) {
+                func_80802590_chinflatableboss(arg0, B_80803020_chinflatableboss[count], i + 3);
+                count++;
+            }
+            p++;
+        }
+        func_80101074(B_80803020_chinflatableboss);
+        return count;
+    case 7: case 8: case 9: case 0xC: case 0xD: case 0xE: case 0xF:
+    case 0x10: case 0x11: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16: case 0x17:
+    case 0x18: case 0x19: case 0x1A: case 0x1B: case 0x1C: case 0x1D: case 0x1E:
+    case 0x20: case 0x21: case 0x22: case 0x23: case 0x24: case 0x25: case 0x26: case 0x27:
+    case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2C: case 0x2D: case 0x30: case 0x31:
+    case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: case 0x39: case 0x3A:
+    case 0x3B: case 0x3C: case 0x3E:
+    default:
+        return 0;
+    }
+}
+#endif
 
 s32 func_80801C7C_chinflatableboss(Actor *arg0);
 extern s16 D_80802D8C_chinflatableboss[];
