@@ -8,16 +8,15 @@ none), and the link then fails with "defined in discarded section".
 
 This tool rewrites the build root in object paths (build/us -> --build-root) and,
 inside every output section that has a TEXT/RODATA/DATA/BSS region, adds one line
-per object that belongs to the segment but was not listed for that region, just
-before the region's END marker:
+per object of that section that was not listed for that region, just before the
+region's END marker:
 
     <object>(.rodata .rodata.* .rdata .rdata.*);
 
-"Belongs to the segment" means the object is listed somewhere in that segment's
-output sections (.foo and .foo_bss are one segment).  Only such objects are
-extended, so nothing is pulled into a segment it does not belong to (which would
-move code or data out of its overlay's VRAM range); archive members are left
-alone.
+Only objects already listed in the same output section are extended, so a new
+section lands inside its own region and nothing is pulled into a segment it does
+not belong to (which would move code or data out of its overlay's VRAM range).
+Archive members and splat's own wildcard entries are left alone.
 
 Usage: nm_ld_script.py --build-root build/us-nm [--src-root build/us] IN OUT
 """
@@ -28,7 +27,6 @@ import sys
 
 SECTION_LINE = re.compile(r"^(\s*)([^\s()]+)\(([^)]*)\);\s*$")
 MARKER = re.compile(r"^\s*(\w+)_(TEXT|RODATA|DATA|BSS)_(START|END) = \.;\s*$")
-OUTPUT_SECTION = re.compile(r"^\s*\.(\w+)\b.*:\s*(?:AT\(|SUBALIGN\()")
 
 # Input sections an object may gain in a NONMATCHING build, per region.
 REGION_SECTIONS = {
@@ -39,16 +37,14 @@ REGION_SECTIONS = {
 }
 
 
-def segment_of(name: str) -> str:
-    for suffix in ("_bss", "_header"):
-        if name.endswith(suffix):
-            return name[: -len(suffix)]
-    return name
-
-
 def is_object(path: str) -> bool:
-    """Object files we may extend. Archive members (x.a:y.o) are left alone."""
-    return ".a:" not in path and ".a(" not in path
+    """Object files we may extend. Archive members (x.a:y.o) and splat's own
+    wildcard entries (`*(.data)` in bin segments) are left alone."""
+    return (
+        ".a:" not in path
+        and ".a(" not in path
+        and not path.startswith("*")
+    )
 
 
 def main() -> int:
@@ -68,25 +64,19 @@ def main() -> int:
     if src_prefix != dst_prefix:
         lines = [l.replace(src_prefix, dst_prefix) for l in lines]
 
-    # Walk the script, recording for each output section its segment and the
-    # objects it lists.  `section_of_line` maps a line index to that section.
+    # Walk the script, recording for each output section the objects it lists.
+    # `section_of_line` maps a line index to the output section holding it.
     section_of_line = {}
-    section_segment = []
-    section_objects = []
+    objects_in_section = []
     depth = 0
-    pending_name = None
     current = None
     for i, line in enumerate(lines):
         stripped = line.strip()
-        m = OUTPUT_SECTION.match(line)
-        if m:
-            pending_name = m.group(1)
         if stripped == "{":
             depth += 1
             if depth == 2:
-                section_segment.append(segment_of(pending_name or ""))
-                section_objects.append(set())
-                current = len(section_objects) - 1
+                objects_in_section.append(set())
+                current = len(objects_in_section) - 1
         elif stripped == "}":
             depth -= 1
             if depth <= 1:
@@ -95,17 +85,16 @@ def main() -> int:
             section_of_line[i] = current
             sm = SECTION_LINE.match(line)
             if sm:
-                section_objects[current].add(sm.group(2))
-
-    # Objects belonging to each segment.
-    segment_objects = {}
-    for seg, objs in zip(section_segment, section_objects):
-        segment_objects.setdefault(seg, set()).update(objs)
+                objects_in_section[current].add(sm.group(2))
 
     # Emit, inserting the missing lines before each region's END marker.
+    # Only objects already listed in the *same* output section are extended, so
+    # a new .rodata/.bss lands inside its own region and never in a bin
+    # segment's header block (which would move data out of its overlay).
     out = []
     region = None
     seen = set()
+    section_objects = set()
     for i, line in enumerate(lines):
         stripped = line.strip()
         sec = section_of_line.get(i)
@@ -122,9 +111,10 @@ def main() -> int:
             if mk.group(3) == "START":
                 region = kind
                 seen = set()
+                section_objects = objects_in_section[sec]
             elif region == kind:
                 secs = " ".join(REGION_SECTIONS[kind])
-                for obj in sorted(segment_objects[section_segment[sec]]):
+                for obj in sorted(section_objects):
                     if obj not in seen and is_object(obj):
                         out.append(f"        {obj}({secs});")
                 region = None
