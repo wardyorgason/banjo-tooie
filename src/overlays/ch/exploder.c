@@ -13,6 +13,16 @@ void func_800ADD80(s16, void*);
 void func_800ADEC4(s32, void*, s32, MtxF*);
 void func_800DF744(s32, s32);
 void func_800EFDE8(f32*, f32*, f32*);
+void func_8008C238(s16, void*, s32);
+void func_8008C200(s16, void*, s32);
+s32 func_800AE124(s16);
+void* _dbskeleton_entrypoint_4(s32, s32);
+void* func_800ADE50(s32, void*, s32);
+void func_800F2C1C(void*, f32*);
+s32 func_800AE630(s32, void*, s32, void*);
+void func_800EF5A0(f32*, f32*, f32, f32, f32);
+void func_800F18FC(f32*, f32*, f32*);
+void func_800EEBF0(f32*, f32*, f32);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 void func_80800834_chexploder(Actor*, u8*, f32*);
 void func_8080067C_chexploder(Actor*, u8*, f32*);
@@ -208,7 +218,63 @@ void func_80800A18_chexploder(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800AC8_chexploder.s")
+#else
+// NONMATCHING: register choice (s7/s8 swapped) and frame size 0x90 vs 0x88 (8 bytes of spill/local layout)
+void func_80800AC8_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
+{
+    u8* mem;
+    u8* p;
+    void* model;
+    void* anim;
+    s32 obj;
+    s32 i;
+    f32 sp6C[3];
+    f32 sp60[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    anim = func_80104248(arg1);
+    func_8008C238(arg0->unk0->unk10, model, func_8008AEDC(anim));
+    *(s16*)(mem + 0xE) = func_800AE124(arg0->unk0->unk10);
+    p = (u8*)func_80100074(arg0, 1, *(s16*)(mem + 0xE) * 60);
+    obj = func_800AE080(arg0->unk0->unk10);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        p[0x39] = (u8)(s32)_dbskeleton_entrypoint_4((s32)model, i);
+        func_800F2C1C(func_800ADE50(obj, model, p[0x39]), (f32*)(p + 0x24));
+        p += 0x3C;
+    }
+    p = actor_getAdditionalMem(arg0, 1);
+    func_8008C200(arg0->unk0->unk10, model, func_8008AEDC(anim));
+    obj = func_800AE080(arg0->unk0->unk10);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        func_800AE630(obj, model, p[0x39], p + 0xC);
+        func_800EF5A0(sp60, arg0->rotation, *(f32*)(p + 0xC), *(f32*)(p + 0x10), *(f32*)(p + 0x14));
+        ml_vec3f_apply_scale(sp60, arg0->scale);
+        ml_vec3f_add(sp60, arg0->position);
+        func_800F18FC(arg2, sp60, sp6C);
+        ml_vec3f_clear((f32*)p);
+        func_800EEBF0((f32*)(p + 0x18), sp6C, 1000.0f);
+        if (arg3 & 0x10) {
+            p[0x36] |= 0x80;
+        }
+        if (p[0x39] == 3) {
+            if (arg3 & 0x20) {
+                p[0x36] |= 0x40;
+            } else {
+                p[0x36] &= 0xBF;
+            }
+        } else {
+            p[0x36] |= 0x40;
+        }
+        p += 0x3C;
+    }
+    *(f32*)(mem + 0x5C) = 1e10f;
+    ml_vec3f_clear(arg0->rotation);
+    actor_getAdditionalMem(arg0, 1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800D7C_chexploder.s")
 
