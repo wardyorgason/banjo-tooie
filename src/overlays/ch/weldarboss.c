@@ -131,6 +131,8 @@ void func_800BF744(s32, s32);
 void flag_setValueTrue(GameFlag);
 void func_80801F30_chweldarboss(Actor*, s32, s32);
 s32 func_80802100_chweldarboss(Actor*, s32);
+void func_80803080_chweldarboss(Actor*, s32);
+s32 func_80803184_chweldarboss(Actor*, s32);
 s32 func_8080227C_chweldarboss(Actor*, s32);
 void func_8080373C_chweldarboss(Actor*);
 void func_80803378_chweldarboss(Actor*);
@@ -800,7 +802,42 @@ f32 func_80802C9C_chweldarboss(Actor* arg0, s32 arg1)
     return 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802D2C_chweldarboss.s")
+void func_80802D2C_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    WeldarbossMem* mem;
+    s32 res;
+    f32 delta;
+    f32 sp40[3];
+    f32 sp34[3];
+    s32 hit;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    res = timer_reachedZero(&arg0->unk58);
+    delta = time_getDelta();
+    arg0->unk54 = func_8010CD50(arg0, mem->unk78);
+    func_80102B2C(arg0, 120.0f * delta);
+    func_808029D8_chweldarboss(arg0);
+    func_80802E80_chweldarboss(arg0);
+    if (arg0->unk7C_12) {
+        ml_vec3f_getVecFromYaw(sp40, arg0->rotation[1], 100.0f);
+        ml_vec3f_copy(sp34, (f32*)((u8*)mem + 0x44));
+        ml_translateAngleDist(sp34, arg0->rotation[1], -300.0f);
+        hit = func_8010D490(sp34, sp40, 2300.0f, 600.0f, -1);
+        if (hit != -1) {
+            func_80803080_chweldarboss(arg0, hit);
+        }
+        switch (func_80803184_chweldarboss(arg0, hit)) {
+        case 1:
+            func_80801AA0_chweldarboss(arg0, arg1);
+            break;
+        case 2:
+            return;
+        }
+    }
+    if (res != 0) {
+        func_80801AA0_chweldarboss(arg0, arg2);
+    }
+}
 
 void func_80802E80_chweldarboss(Actor* arg0)
 {
