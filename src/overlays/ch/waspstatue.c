@@ -104,7 +104,56 @@ void func_80800134_chwaspstatue(Actor* arg0, s32 arg1)
     func_80101FDC(arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspstatue/func_80800350_chwaspstatue.s")
+#else
+// NONMATCHING: temp register numbers in case 0x40, ml_map_f 0.0f arg built via mfc1 instead of li
+s32 func_80800350_chwaspstatue(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x3F:
+        if (!flag_getValue(0x6DA)) {
+            flag_setValueTrue(0x6DA);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1417, 0xF, arg0->position, 0x6D);
+        }
+        return 1;
+    case 0x40:
+        if (arg0->unk70_10 == 1) {
+            func_80800134_chwaspstatue(arg0, 2);
+            func_800FC660(0xE);
+            return 1;
+        }
+        if (arg0->unk70_10 == 3) {
+            arg0->unk6C_0 = arg0->unk6C_0 - 1;
+            if (arg0->unk6C_0 == 0) {
+                func_80800134_chwaspstatue(arg0, 5);
+            }
+            func_800FC660(0xE);
+        }
+        return 1;
+    case 0xB:
+        if (arg2 == 0x15) {
+            func_80800134_chwaspstatue(arg0, 3);
+            flag_setValueTrue(0x6D8);
+        }
+        return 3;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF6BC((s32)ml_map_f(arg0->unk58, 0.0f, 2.0f, 0.0f, 255.0f), 0xFF);
+        return 1;
+    case 0x30:
+        if (((s16*)&arg2)[0] == 0x1416) {
+            if (((s16*)&arg2)[1] != 0) {
+                return 0x14;
+            }
+            return 0xA;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void chwaspstatue_entrypoint_0(s32 arg0, Unk80132ED0* arg1)
 {
