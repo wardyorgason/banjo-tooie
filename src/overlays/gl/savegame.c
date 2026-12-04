@@ -77,7 +77,75 @@ s32 func_808000CC_glsavegame(u8* arg0)
     return -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_0.s")
+#else
+// NONMATCHING: base symbol chosen as D_80127614 not D_80127614+4 (same effective addresses, as
+// glsavegame_entrypoint_7/_9/_10 above); loops written with an index/slti where the original walks
+// pointers with sltu, the slot-assigned test is the opposite branch with then/else laid out swapped,
+// frame is 0x70 vs 0x68 with spill slots shifted, and scratch registers differ
+s32 glsavegame_entrypoint_0(void)
+{
+    s8* base;
+    s32 flags[4];
+    void* buf;
+    s32 i;
+    s32 j;
+    s32 idx;
+    s32 ret;
+
+    base = (s8*)D_80127614.unk4;
+    D_80127614.unk16 = -1;
+    base[0xF] = -1;
+    flags[3] = 0;
+    for (i = 0; i < 3; i++)
+    {
+        base[i + 0xC] = -1;
+        D_80127614.unk4[i] = func_80800000_glsavegame();
+        flags[i] = 0;
+        _glgamedata_entrypoint_6(D_80127614.unk4[i]);
+    }
+    buf = func_80800000_glsavegame();
+    for (i = 0; i < 4; i++)
+    {
+        ret = func_80800020_glsavegame(i, buf);
+        if (ret == 0)
+        {
+            idx = func_808000CC_glsavegame(buf);
+            if (base[idx + 0xC] != -1)
+            {
+                ret = 2;
+            }
+            else
+            {
+                base[idx + 0xC] = i;
+                flags[i] = 1;
+                aligned4_memcpy(D_80127614.unk4[idx], buf, 0x1C0);
+            }
+        }
+        if (ret != 0)
+        {
+            base[0xF] = i;
+        }
+    }
+    heap_free(buf);
+    flags[base[0xF]] = 1;
+    for (j = 0; j < 3; j++)
+    {
+        for (i = 0; (i < 4) && (base[j + 0xC] == -1); i++)
+        {
+            if (flags[i] == 0)
+            {
+                base[j + 0xC] = i;
+                flags[i] = 1;
+            }
+        }
+    }
+    D_80127614.unk14 = 1;
+    D_80127614.unk15 = 1;
+    return 1;
+}
+#endif
 
 s32 func_808002E0_glsavegame(s32 arg0, s32 arg1)
 {
