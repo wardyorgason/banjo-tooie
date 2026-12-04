@@ -57,6 +57,12 @@ void string_IToAPrefix(char*, s32, char, s32);
 void func_80800350_gcdialogexec(u8*, u8*, u8*, s32, s32);
 s32 _subaddiedialog_entrypoint_14(Unk80132ED0*, s16, s32);
 void func_80800A50_gcdialogexec();
+s32 func_8080064C_gcdialogexec(GcDialogExec*);
+void func_808001DC_gcdialogexec(GcDialogExec*);
+void func_8080052C_gcdialogexec(GcDialogExec*);
+void _gczoombox_entrypoint_10(s32);
+void _gczoombox_entrypoint_12(s32);
+void _gcdialogcamera_entrypoint_10(GcDialogExec*, s32, s32);
 void func_80801268_gcdialogexec(GcDialogExec*, s32, s32, s32, s32, s32, s32, s32);
 void func_800FEC60(u32);
 int ml_vec3f_is_zero(f32*);
@@ -245,7 +251,105 @@ void func_8080052C_gcdialogexec(GcDialogExec* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_8080064C_gcdialogexec.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800A50_gcdialogexec.s")
+#else
+// NONMATCHING: frame size 72 vs 64 (stack slots), temp registers, jump table label
+void func_80800A50_gcdialogexec(arg0, arg1) GcDialogExec* arg0;
+s32 arg1;
+{
+    s32 i;
+    s32 s0;
+    s32 v;
+
+    if (*(u8*)((u8*)arg0 + 0x15C) == 6 && arg1 == 6) {
+        return;
+    }
+    switch (arg1) {
+    case 1:
+        for (i = 0; i < 2; i++) {
+            if (arg0->unk120[i] != 0) {
+                if (((u32) * (u8*)((u8*)arg0 + 0x11C + i) >> 6) == 0) {
+                    _gczoombox_entrypoint_9(arg0->unk120[i]);
+                }
+                *(u8*)((u8*)arg0 + 0x11C + i) = *(u8*)((u8*)arg0 + 0x11C + i) & 0xFF3F;
+            }
+        }
+        *(s8*)((u8*)arg0 + 0x158) = -1;
+        break;
+    case 5:
+        for (i = 0; i < 2; i++) {
+            if (arg0->unk120[i] != 0) {
+                if (((u32) * (u8*)((u8*)arg0 + 0x11C + i) >> 6) == 0) {
+                    _gczoombox_entrypoint_12(arg0->unk120[i]);
+                    _gczoombox_entrypoint_10(arg0->unk120[i]);
+                }
+            }
+        }
+        if (arg0->unk12C != 0) {
+            _gczoombox_entrypoint_12(arg0->unk12C);
+            _gczoombox_entrypoint_10(arg0->unk12C);
+        }
+        break;
+    case 6:
+        *(u8*)((u8*)arg0 + 0x15E) |= 4;
+        s0 = -1;
+        while ((v = func_8080064C_gcdialogexec(arg0)) != 0) {
+            if (v >= 2) {
+                s0 = v - 1;
+            }
+        }
+        while ((v = func_8080064C_gcdialogexec(arg0)) != 0) {
+            if (v >= 2) {
+                s0 = v - 1;
+            }
+        }
+        if (s0 != -1) {
+            if ((*(u16*)((u8*)arg0 + 0x15A) & 0x200) == 0) {
+                _gcdialogcamera_entrypoint_10(arg0, s0, 0);
+            }
+        }
+        *(u8*)((u8*)arg0 + 0x15F) = *(u8*)((u8*)arg0 + 0x15F) & 0xFFFC;
+        for (i = 0; i < 2; i++) {
+            *(u8*)((u8*)arg0 + 0x11C + i) = *(u8*)((u8*)arg0 + 0x11C + i) & 0xFF3F;
+            if (arg0->unk120[i] != 0) {
+                v = _gczoombox_entrypoint_33(arg0->unk120[i]);
+                *(u8*)((u8*)arg0 + 0x15F) = ((*(s32*)((u8*)arg0 + 0x15C) + v) & 3) | (*(u8*)((u8*)arg0 + 0x15F) & 0xFFFC);
+            }
+        }
+        *(u8*)((u8*)arg0 + 0x15E) = *(u8*)((u8*)arg0 + 0x15E) & 0xFFFB;
+        break;
+    case 7:
+        func_808001DC_gcdialogexec(arg0);
+        arg1 = 0;
+        break;
+    case 8:
+        for (i = 0; i < 2; i++) {
+            if (((u32) * (u8*)((u8*)arg0 + 0x11C + i) >> 6) == 0) {
+                _gczoombox_entrypoint_0(arg0->unk120[i]);
+                arg0->unk120[i] = 0;
+            }
+        }
+        func_808001DC_gcdialogexec(arg0);
+        break;
+    case 10:
+        if (arg0->unk12C != 0) {
+            _gczoombox_entrypoint_12(arg0->unk12C);
+            _gczoombox_entrypoint_10(arg0->unk12C);
+        }
+        break;
+    case 11:
+        func_8080052C_gcdialogexec(arg0);
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    default:
+        break;
+    }
+    *(u8*)((u8*)arg0 + 0x15C) = arg1;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x15C];
