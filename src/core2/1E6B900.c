@@ -167,7 +167,149 @@ void func_800923A8(PlayerState* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80092444.s")
+#else
+// NONMATCHING: stack frame size / local slot offsets, and func_800A7108 second arg loaded with lw instead of lwc1+mfc1
+typedef struct {
+    f32 unk0;
+    u8 unk4;
+    u8 pad5[3];
+    u8 unk8;
+    u8 unk9;
+    u8 padA[2];
+    s32 unkC;
+} Ds2_92444_Sub;
+
+typedef struct {
+    s16 unk0;
+    u8 pad2[0xA];
+    s16 unkC;
+    u8 padE[2];
+    u8 unk10;
+    u8 unk11;
+    u8 unk12;
+    u8 unk13;
+    u8 pad14[3];
+    u8 unk17;
+    u8 unk18;
+    u8 pad19[3];
+    f32 unk1C;
+    u8 pad20[0xC];
+    f32 unk2C[3];
+    u8 pad38[0xC];
+    f32 unk44[3];
+    u8 pad50[0x24];
+    f32 unk74;
+    u8 pad78[0xC];
+    s32 unk84;
+    u8 pad88[0x1A];
+    u8 unkA2;
+    u8 padA3[0x21];
+    u8 unkC4;
+    u8 padC5[3];
+    f32 unkC8;
+} Ds2_92444_50;
+
+void func_80093AB8();
+void func_800A06E8(PlayerState*);
+s32 func_80100AC4(s16);
+void func_800DF720(s32);
+void func_800DF818(s32);
+void func_800DF4CC(f32*);
+void func_80094070(PlayerState*, f32*);
+void func_800A7130(s32, s32);
+
+void func_80092444(PlayerState* arg0, s32 arg1)
+{
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp50;
+    f32 sp44[3];
+    s32 sp3C;
+    s32 sp38;
+    s32 sp30;
+    Ds2_92444_Sub* sub;
+
+    if (((Ds2_92444_50*)arg0->unk50)->unkA2 != 0)
+    {
+        func_80093AB8();
+        return;
+    }
+    sp38 = func_800A89F8();
+    if (func_800A4C68(arg0) == sp38)
+    {
+        if (((Ds2_92444_50*)arg0->unk50)->unk18 == 0)
+        {
+            return;
+        }
+    }
+    if (((Ds2_92444_50*)arg0->unk50)->unk17 == 0)
+    {
+        return;
+    }
+    sub = (Ds2_92444_Sub*)((u8*)arg0->unk50 + 0x78);
+    if (((Ds2_92444_50*)arg0->unk50)->unk84 != 0)
+    {
+        if (sub->unk4 != 0)
+        {
+            sub->unk4 = 0;
+            func_800A7108(sub->unkC, sub->unk0);
+        }
+        else if (sub->unk9 != 0)
+        {
+            sub->unk9 = 0;
+            func_800A7130(sub->unkC, sub->unk8);
+        }
+    }
+    sp50 = ((Ds2_92444_50*)arg0->unk50)->unk1C;
+    func_8009216C(arg0, sp60, sp6C);
+    func_80094070(arg0, sp60);
+    ml_vec3f_copy(sp54, ((Ds2_92444_50*)arg0->unk50)->unk2C);
+    ml_vec3f_add(sp60, ((Ds2_92444_50*)arg0->unk50)->unk44);
+    ml_vec3f_add(sp54, ((Ds2_92444_50*)arg0->unk50)->unk44);
+    if (func_800E3E8C((s32)sp60, ((Ds2_92444_50*)arg0->unk50)->unk74 * ((Ds2_92444_50*)arg0->unk50)->unk1C) == 0)
+    {
+        return;
+    }
+    if (((Ds2_92444_50*)arg0->unk50)->unkC == 0)
+    {
+        return;
+    }
+    sp3C = (s32)func_80092B04(arg0, 1);
+    if (((Ds2_92444_50*)arg0->unk50)->unk10 == 0)
+    {
+        func_8008CA98(arg0);
+        sp30 = (s32)func_800B27E0((void*)sp3C);
+        func_8008C200(((Ds2_92444_50*)arg0->unk50)->unk0, sp30, (void*)func_8008AEDC(baanim_getAnimCtrlPtr(arg0)));
+        ((Ds2_92444_50*)arg0->unk50)->unk13 ^= 1;
+    }
+    ((Ds2_92444_50*)arg0->unk50)->unk10 = 1;
+    func_800A06E8(arg0);
+    if (((Ds2_92444_50*)arg0->unk50)->unkC4 != 0)
+    {
+        ml_vec3f_assign_value(sp44, 0.0f, sp6C[1], 0.0f);
+        sp6C[1] = ((Ds2_92444_50*)arg0->unk50)->unkC8;
+        func_800DF4CC(sp44);
+    }
+    if (((Ds2_92444_50*)arg0->unk50)->unk12 != 0)
+    {
+        func_800DF818(func_80100A74((s16)((Ds2_92444_50*)arg0->unk50)->unk12, 0));
+    }
+    func_800DF72C(func_800AE080(((Ds2_92444_50*)arg0->unk50)->unk0));
+    func_800DF47C((s32 (*)(Actor*))func_80092234, (Actor*)arg0);
+    func_800923A8(arg0, 1);
+    func_800DF720(func_80100AC4(((Ds2_92444_50*)arg0->unk50)->unk12));
+    func_800DF440(0);
+    func_800DE448(sp60, sp6C, sp50, sp54, sp3C);
+    if (((Ds2_92444_50*)arg0->unk50)->unk11 != 0)
+    {
+        func_800923A8(arg0, 0);
+        _babackpack_entrypoint_3(arg0, sp60, sp6C, *(s32*)&sp50, sp54);
+    }
+}
+#endif
 
 void func_8009272C(PlayerState* arg0, s32 arg1)
 {
