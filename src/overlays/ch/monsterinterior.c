@@ -263,7 +263,39 @@ s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808011BC_chmonsterinterior.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808013D0_chmonsterinterior.s")
+extern void func_8010A3E8(Actor*, f32);
+extern void func_80102FDC(Actor*, f32);
+extern s32 _subaddieDll_entrypoint_1(Actor*);
+extern void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+extern void _subaddierouteDll_entrypoint_1(Actor*);
+extern s32 func_8010D930(s32, s32, f32*, s32*);
+extern s32 D_8080201C_chmonsterinterior;
+f32 func_80801ADC_chmonsterinterior(s32, f32 *);
+f32 func_80801B7C_chmonsterinterior(s32);
+
+void func_808013D0_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem;
+    s32 mode;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mode = arg0->actorData[5];
+    func_8010A3E8(arg0, 0.3f);
+    *(s32 *)(mem + 0xC) = 0;
+    arg0->position[1] -= 250.0f;
+    *(f32 *)&arg0->actorData[4] = 0.6f;
+    *(f32 *)((u8 *)arg0 + 0x30) = func_80801ADC_chmonsterinterior(mode, (f32 *)(mem + 0x28));
+    arg0->unk58 = func_80801B7C_chmonsterinterior(mode);
+    func_80102FDC(arg0, rand_fBounded(0.6f, 0.8f));
+    _subaddieDll_entrypoint_1(arg0);
+    _subaddierouteDll_entrypoint_3(arg0, mem, arg0->position);
+    _subaddierouteDll_entrypoint_1(arg0);
+    if (arg0->unk64_19) {
+        *(u8 *)((u8 *)arg0 + 0x64) &= ~1;
+        arg0->unk58 = 5.5f;
+    }
+    func_8010D930(4, arg0->unk70_0, arg0->position, &D_8080201C_chmonsterinterior);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808014E8_chmonsterinterior.s")
 
