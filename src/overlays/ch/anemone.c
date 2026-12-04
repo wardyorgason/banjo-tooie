@@ -144,7 +144,36 @@ s32 func_808002E8_chanemone(Actor* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_808003A8_chanemone.s")
+void func_808003A8_chanemone(Actor* arg0) {
+    f32 delta;
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp34[2];
+
+    delta = time_getDelta();
+    if (func_8010D23C()) {
+        func_8010D254(sp48);
+        ml_vec3f_copy(sp3C, arg0->position);
+        sp3C[1] += arg0->scale + 200.0f;
+        ml_translateAngleDist(sp3C, arg0->rotation[1], arg0->scale * 300.0f);
+        if (ml_vec3f_distance_sq(sp48, sp3C) < 2250000.0f) {
+            func_800F18FC(sp3C, sp48, sp34);
+            arg0->unk54 = sp34[1] - arg0->rotation[1];
+            arg0->unk50 = -sp34[0];
+        } else if (timer_reachedZero((f32*)&arg0->actorData[7])) {
+            arg0->unk54 = rand_fBounded(-60.0f, 60.0f);
+            arg0->unk50 = rand_fBounded(-50.0f, 50.0f);
+            *(f32*)&arg0->actorData[7] = rand_fBounded(0.5f, 2.0f);
+        }
+    } else {
+        arg0->unk54 = 0.0f;
+        arg0->unk50 = 0.0f;
+    }
+    arg0->unk54 = ml_clamp_f(ml_absNormalizeAngle_f(arg0->unk54), -60.0f, 60.0f);
+    arg0->unk50 = ml_clamp_f(ml_absNormalizeAngle_f(arg0->unk50), -50.0f, 50.0f);
+    *(f32*)((u8*)arg0 + 0x28) = func_800F1FF0(*(f32*)((u8*)arg0 + 0x28), arg0->unk54, 0.1f, 4.0f * delta, 60.0f * delta);
+    *(f32*)((u8*)arg0 + 0x2C) = func_800F1FF0(*(f32*)((u8*)arg0 + 0x2C), arg0->unk50, 0.1f, 4.0f * delta, 60.0f * delta);
+}
 
 void func_808005A0_chanemone(Actor* arg0, s32 arg1) {
     s32 state;
