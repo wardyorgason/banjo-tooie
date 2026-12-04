@@ -582,6 +582,8 @@ extern void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
 extern void func_800BA22C(s32, s32);
 extern s32 rand_iBounded(s32, s32);
 extern s32 D_80803008_changlerboss;
+extern void func_80103DFC(Actor *, f32 *);
+extern s32 D_80803060_changlerboss;
 
 void func_80802430_changlerboss(Actor *arg0)
 {
@@ -636,7 +638,35 @@ void func_808025EC_changlerboss(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802680_changlerboss.s")
+#else
+// NONMATCHING: only the `pos[3]` buffer's stack slot differs (sp+0x8C vs sp+0x94); same frame and instructions
+void func_80802680_changlerboss(Actor *arg0)
+{
+    f32 dt;
+    u8 *mem;
+    f32 pos[3];
+    s32 handle;
+    s32 i;
+    f32 tmp;
+
+    dt = time_getDelta();
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80103DFC(arg0, pos);
+    pos[1] -= 600.0f;
+    for (i = 0; i < 6; i++) {
+        if (*(f32 *)(mem + 0x24 + i * 4) > 0.0f) {
+            tmp = ml_map_f(*(f32 *)(mem + 0x24 + i * 4), 0.0f, 2.0f, 0.75f, 1.0f);
+            *(f32 *)(mem + 0x24 + i * 4) -= dt;
+            handle = func_800B53A4(1);
+            func_800BABB8(handle, (f32 *)(mem + 0x3C + i * 12), pos, tmp,
+                &D_80803060_changlerboss);
+            func_800BA22C(handle, 1);
+        }
+    }
+}
+#endif
 
 extern void ml_vec3f_clear(f32 *);
 extern f32 func_80102D78(Actor *, f32 *);
