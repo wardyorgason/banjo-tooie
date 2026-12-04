@@ -309,7 +309,14 @@ void func_808008CC_bafpctrl(PlayerState *self) {
     _ncba1p_entrypoint_6(func_800A4CA8(self), sp1C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800904_bafpctrl.s")
+#else
+// NONMATCHING: regs a0/t6-t8 vs t6-t9/t1; beqzl branch-likely w/ filled delay slots vs plain beqz + or in delay slot
+s32 func_80800904_bafpctrl(PlayerState *self) {
+    return bakey_pressed(self, 0xB) && ability_getValue(0x16) && bafpctrl_entrypoint_6(self) && !(FPCTRL(self)->unk0 & 4);
+}
+#endif
 
 s32 func_80800970_bafpctrl(PlayerState *self) {
     s32 sp24;
@@ -452,7 +459,14 @@ void bafpctrl_entrypoint_14(PlayerState *self, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/fpctrl/func_80800E30_bafpctrl.s")
+#else
+// NONMATCHING: regs a0/t6 vs t6-t9; beqzl branch-likely w/ filled delay slots vs plain beqz + move in delay slot
+s32 func_80800E30_bafpctrl(PlayerState *self) {
+    return bakey_pressed(self, 0xC) && bafpctrl_entrypoint_6(self) && func_800F6774(self->unk184) && _ncba1p_entrypoint_10(func_800A4CA8(self)) != 3;
+}
+#endif
 
 void bafpctrl_entrypoint_15(PlayerState *self) {
     switch (FPCTRL(self)->unk10) {
