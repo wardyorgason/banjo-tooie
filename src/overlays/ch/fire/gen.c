@@ -467,4 +467,46 @@ void func_8080110C_chfiregen(Actor* arg0) {
 void func_808012F8_chfiregen(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_80801300_chfiregen.s")
+#else
+// NONMATCHING: local vec4 stack slot (0x24 vs 0x28), .rodata vs R_ label, jump table label
+void func_80801300_chfiregen(Actor* arg0) {
+    f32 v[4];
+    void* id;
+
+    v[0] = ((ChFireC44*)arg0)->unk30;
+    v[1] = ((ChFireC44*)arg0)->unk30;
+    v[2] = ((ChFireC44*)arg0)->unk30;
+    v[3] = ((ChFireC44*)arg0)->unk30;
+    ((ChFireC44*)arg0)->unk24 = rand_fBounded(0.0f, 0.15f);
+    switch (arg0->unk6C_9) {
+    case 0x2A7:
+        arg0->unk6C_0 = 0;
+        break;
+    case 0x2A8:
+        arg0->unk6C_0 = 1;
+        break;
+    case 0x2A9:
+        arg0->unk6C_0 = 2;
+        break;
+    case 0x2AA:
+        arg0->unk6C_0 = 3;
+        break;
+    case 0x2AB:
+        arg0->unk6C_0 = 4;
+        break;
+    case 0x2AC:
+        arg0->unk6C_0 = 5;
+        break;
+    }
+    id = func_8080105C_chfiregen(arg0);
+    if (id != NULL) {
+        func_800EDDDC(id, v, v, 5.0f);
+    }
+    id = func_808010B4_chfiregen(arg0);
+    if (id != NULL) {
+        func_800EDDDC(id, v, v, 5.0f);
+    }
+}
+#endif
