@@ -305,7 +305,7 @@ void sucoaster_entrypoint_8(s32 arg0)
     func_8010BA80(arg0, 0x505410, 0x20);
 }
 
-void sucoaster_entrypoint_10(Actor *, s32);
+s32 sucoaster_entrypoint_10(Actor *, s32);
 s32 event_sendToActor(Actor *, s32, s32);
 
 typedef union {
@@ -335,7 +335,117 @@ s32 sucoaster_entrypoint_9(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_10.s")
+#else
+// NONMATCHING: temp register numbers and .rodata vs jtbl_/R_ labels only
+void sucoaster_entrypoint_11(Actor *, f32);
+f32 func_8080264C_sucoaster(Actor *, void *);
+void func_80802260_sucoaster(Actor *, void *);
+f32 func_8080230C_sucoaster(Actor *, void *);
+void _subaddiefade_entrypoint_5(Actor *);
+void func_80102424(Actor *, s32);
+int rand_percentChance(f32);
+s32 _sucoasterdata_entrypoint_2(s32);
+s32 _sucoasterdata_entrypoint_3(s32);
+void sucoaster_entrypoint_6(Actor *, f32);
+
+s32 sucoaster_entrypoint_10(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 e;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80102424(arg0, arg1);
+    mem[0x19] |= 0x80;
+    switch (arg1) {
+    case 2:
+        arg0->unk58 = 2.0f;
+        if ((*(s32 *)(mem + 0x18) << 6) < 0) {
+            arg0->unk58 = arg0->unk58 * 0.7f;
+        }
+        sucoaster_entrypoint_6(arg0, 0.0f);
+        break;
+    case 3:
+        a = _sucoasterdata_entrypoint_2(*(u32 *)(mem + 0x18) >> 28);
+        b = _sucoasterdata_entrypoint_3(*(u32 *)(mem + 0x18) >> 28);
+        sucoaster_entrypoint_6(arg0, rand_fBounded((f32)a, (f32)b));
+        arg0->unk58 = 4.0f;
+        sucoaster_entrypoint_11(arg0, (f32)_sucoasterdata_entrypoint_2(*(u32 *)(mem + 0x18) >> 28));
+        break;
+    case 4:
+        c = _sucoasterdata_entrypoint_3(*(u32 *)(mem + 0x18) >> 28);
+        e = _sucoasterdata_entrypoint_4(*(u32 *)(mem + 0x18) >> 28);
+        sucoaster_entrypoint_6(arg0, rand_fBounded((f32)c, (f32)e));
+        arg0->unk58 = 4.0f;
+        sucoaster_entrypoint_11(arg0, (f32)_sucoasterdata_entrypoint_3(*(u32 *)(mem + 0x18) >> 28));
+        break;
+    case 5:
+        sucoaster_entrypoint_6(arg0, 0.0f);
+        arg0->unk54 = func_8080264C_sucoaster(arg0, mem);
+        break;
+    case 6:
+        arg0->unk6C_0 = func_800D9058(2.0f);
+        *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+        mem[0x18] |= 2;
+        sucoaster_entrypoint_6(arg0, 0.0f);
+        mem[0x16] = 0;
+        break;
+    case 7:
+        sucoaster_entrypoint_6(arg0, 0.0f);
+        break;
+    case 8:
+        sucoaster_entrypoint_6(arg0, (f32)_sucoasterdata_entrypoint_4(*(u32 *)(mem + 0x18) >> 28));
+        sucoaster_entrypoint_11(arg0, (f32)_sucoasterdata_entrypoint_3(*(u32 *)(mem + 0x18) >> 28));
+        if ((*(s32 *)((u8 *)arg0 + 0x64) << 2) >= 0) {
+            arg0->unk54 = func_8080264C_sucoaster(arg0, mem);
+        }
+        break;
+    case 9:
+        mem[0x19] &= 0xFFDF;
+        sucoaster_entrypoint_6(arg0, 0.0f);
+        break;
+    case 10:
+        sucoaster_entrypoint_6(arg0, (f32)_sucoasterdata_entrypoint_4(*(u32 *)(mem + 0x18) >> 28));
+        sucoaster_entrypoint_11(arg0, (f32)_sucoasterdata_entrypoint_3(*(u32 *)(mem + 0x18) >> 28));
+        arg0->unk54 = func_8080230C_sucoaster(arg0, mem);
+        break;
+    case 11:
+        *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+        break;
+    case 12:
+        func_80802260_sucoaster(arg0, mem);
+        break;
+    case 14:
+        actor_disableCollision(arg0);
+        sucoaster_entrypoint_6(arg0, 0.0f);
+        mem[0x18] |= 4;
+        *(u8 *)((u8 *)arg0 + 0x64) &= 0xFFFE;
+        *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+        arg0->unk58 = 3.0f;
+        _subaddiefade_entrypoint_5(arg0);
+        break;
+    case 15:
+        *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+        arg0->unk58 = 0.7f;
+        mem[0x14] = 0;
+        break;
+    case 18:
+        a = rand_percentChance(0.5f);
+        mem[0x18] = (mem[0x18] & 0xFFFE) | (a & 1);
+        *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+        sucoaster_entrypoint_6(arg0, (f32)_sucoasterdata_entrypoint_4(*(u32 *)(mem + 0x18) >> 28) * 1.2f);
+        sucoaster_entrypoint_11(arg0, (f32)_sucoasterdata_entrypoint_3(*(u32 *)(mem + 0x18) >> 28));
+        break;
+    default:
+        break;
+    }
+    return 1;
+}
+#endif
 
 void sucoaster_entrypoint_11(Actor *arg0, f32 arg1)
 {
@@ -471,7 +581,112 @@ void sucoaster_entrypoint_20()
     func_80101870();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_21.s")
+#else
+// NONMATCHING: frame 80 vs 56, temp registers, .rodata vs jtbl_/R_ labels, bnel vs beq+nop, 0x8F branch inverted, tail duplicated
+void _sucoasterplayer_entrypoint_1(Actor *);
+void _subaddierouteDll_entrypoint_1(Actor *);
+void _subaddieDll_entrypoint_4(Actor *, u32);
+void _suexpression_entrypoint_13(void *, f32 *, f32 *);
+u8 *sucoasterdata_entrypoint_5(s32, s32, s32 *);
+s32 func_80107070(Actor *, s32);
+s32 actor_enableCollision(Actor *);
+void func_80101010(f32 *);
+void func_80101074(void *);
+void func_80802690_sucoaster(Actor *, void *);
+void func_80802728_sucoaster(Actor *, void *);
+
+s32 sucoaster_entrypoint_21(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    u8 *d;
+    s32 sp20;
+    f32 sp[3];
+
+    switch (arg1) {
+    case 1:
+    case 2:
+        if ((*(s32 *)((u8 *)arg0 + 0x78) << 29) < 0) {
+            break;
+        }
+        _sucoasterplayer_entrypoint_1(arg0);
+        break;
+    case 3:
+        arg0->unk64_30 = 0;
+        arg0->unk64_24 = 0;
+        break;
+    case 4:
+        arg0->unk64_30 = 1;
+        arg0->unk64_24 = 1;
+        break;
+    case 0x2B:
+        mem = actor_getAdditionalMem(arg0, 0);
+        arg0->unk64_30 = (arg2 == 0);
+        arg0->unk64_24 = (arg2 == 0);
+        if (arg2 != 0) {
+            mem[0x13] = func_800D9058(1.8f);
+        }
+        break;
+    case 0x50:
+        if ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10 == 9) {
+            mem = actor_getAdditionalMem(arg0, 0);
+            if ((*(s32 *)(mem + 0x18) << 10) < 0) {
+                d = (u8 *)_sucoasterdata_entrypoint_1(*(u32 *)(mem + 0x18) >> 28);
+                return *(s16 *)(d + 0x58) + ((arg2 >> 16) & 0xFFFF) + 1;
+            }
+        }
+        return 0;
+    case 0x4D:
+        if (func_80107070(arg0, 3)) {
+            return 1;
+        }
+        return 0;
+    case 0x8F:
+        if (arg2 == 0) {
+            actor_enableCollision(arg0);
+            sucoaster_entrypoint_9(arg0, 2, 8);
+        } else if (arg2 != 4) {
+            return 1;
+        }
+        *(u8 *)((u8 *)arg0 + 0x77) = (*(u8 *)((u8 *)arg0 + 0x77) & 0xFFF0) | 1;
+        break;
+    case 0x29:
+        func_80802690_sucoaster(arg0, actor_getAdditionalMem(arg0, 0));
+        break;
+    case 0x2A:
+        func_80802728_sucoaster(arg0, actor_getAdditionalMem(arg0, 0));
+        break;
+    case 0x94:
+        if (actor_getAdditionalMem(arg0, 1) == NULL) {
+            return 0;
+        }
+        sp[2] = 0.0f;
+        _suexpression_entrypoint_13(actor_getAdditionalMem(arg0, 1), &sp[1], sp);
+        func_80101010(sp);
+        break;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        break;
+    case 0x38:
+        mem = actor_getAdditionalMem(arg0, 0);
+        d = _sucoasterdata_entrypoint_5(*(u32 *)(mem + 0x18) >> 28, arg0->unk6C_9, &sp20);
+        func_80101074(d);
+        return sp20;
+    case 0x9A:
+        if ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10 != 12) {
+            sucoaster_entrypoint_10(arg0, 0xC);
+            _subaddieDll_entrypoint_4(arg0, 1);
+        }
+        break;
+    case 0x42:
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void sucoaster_entrypoint_22(Actor *arg0)
 {
