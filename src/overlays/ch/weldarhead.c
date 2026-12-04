@@ -66,7 +66,51 @@ void func_80800170_chweldarhead(Actor* arg0)
     _sudeflect_entrypoint_0(arg0->position, 20.0f, 120.0f, 0xA);
 }
 
+void func_8080038C_chweldarhead(Actor*, s32, s32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarhead/func_808001E4_chweldarhead.s")
+#else
+// NONMATCHING: only the jump table label (.rodata vs jtbl_80800430); instructions identical
+s32 func_808001E4_chweldarhead(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    Actor* spawn;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1)
+    {
+    default:
+        return 0;
+    case 0x2E:
+        func_8080038C_chweldarhead(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x18), arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x53:
+        _gcdialogcamera_entrypoint_3((f32*)&D_808004E0_chweldarhead, arg0->scale);
+        return 1;
+    case 0x32:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1360, 0xE, arg0->position, 0xB5);
+        return 1;
+    case 0xB:
+        if (arg2 == 0x48) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1384, 0xE, arg0->position, 0xB5);
+            return 4;
+        }
+        return 3;
+    case 0x3D:
+        spawn = func_80108528(0x210, (f32*)mem, (s32)*(f32*)(mem + 0x10), &arg0);
+        func_80102FDC(spawn, *(f32*)(mem + 0x14));
+        if (arg0->unk64_20) {
+            _chappearfx_entrypoint_1(spawn, 0x22, 1, 1.0f);
+        }
+        return 1;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarhead/func_8080038C_chweldarhead.s")

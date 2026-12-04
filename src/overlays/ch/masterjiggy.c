@@ -8,6 +8,10 @@ extern s32 _chmasterjiggy_entrypoint_2;
 s32 _sujiggy_entrypoint_13(void);
 s32 _sujiggy_entrypoint_14(void);
 s32 _sujiggy_entrypoint_17(void);
+s32 _sujiggy_entrypoint_21(void);
+s32 _sujiggy_entrypoint_0(void);
+void func_80800744_chmasterjiggy(Actor*, s32, s32);
+void func_80800704_chmasterjiggy(Actor*, s32, s32);
 s32 func_808001D0_chmasterjiggy(Actor*, s32);
 void func_80800220_chmasterjiggy(Actor*, s32);
 void func_80800E58_chmasterjiggy(Actor*, s32);
@@ -246,7 +250,51 @@ void func_80800744_chmasterjiggy(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_808007F0_chmasterjiggy.s")
+#else
+// NONMATCHING: case 0x30: original keeps a dead compare of arg2 with 0x14F7/0x14F8 (no effect); beql delay slot; a1/a2 load order for func_80800744; jump table in .rodata
+s32 func_808007F0_chmasterjiggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 x;
+
+    switch (arg1) {
+    case 0x2E:
+        func_80800744_chmasterjiggy(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80800704_chmasterjiggy(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0xB:
+        return 3;
+    case 0x32:
+        if (arg0->unk70_10 == 3) {
+            func_80800220_chmasterjiggy(arg0, 4);
+        } else {
+            func_808001D0_chmasterjiggy(arg0, 0);
+        }
+        return 1;
+    case 0x31:
+        func_80800220_chmasterjiggy(arg0, 8);
+        if (_sujiggy_entrypoint_21()) {
+            func_808001D0_chmasterjiggy(arg0, 7);
+            return 1;
+        }
+        func_808001D0_chmasterjiggy(arg0, _sujiggy_entrypoint_17() ? 4 : 5);
+        return 1;
+    case 0x30:
+        x = ((s16*)&arg2)[0];
+        if (x == 0x14F7 || x == 0x14F8) {
+            x = 0;
+        }
+        return _sujiggy_entrypoint_0() + 1;
+    case 0x95:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 
 ActorData* chmasterjiggy_entrypoint_1()
@@ -261,7 +309,65 @@ void func_8080095C_chmasterjiggy(Actor* actor)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_8080096C_chmasterjiggy.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800A40_chmasterjiggy.s")
+extern s32 D_808016B0_chmasterjiggy[];
+extern s32 D_80801760_chmasterjiggy[];
+extern s32 D_80801770_chmasterjiggy[];
+extern s32 D_808016E8_chmasterjiggy[];
+void _sujiggy_entrypoint_15(s32, s32);
+void func_808010E4_chmasterjiggy(Actor*);
+void func_80801448_chmasterjiggy(Actor*);
+void func_80801488_chmasterjiggy(Actor*);
+void func_8080096C_chmasterjiggy(Actor*);
+
+void func_80800A40_chmasterjiggy(Actor* arg0)
+{
+    f32 dt;
+    s32 flag;
+
+    dt = time_getDelta();
+    flag = 0;
+    if (((f32*)&arg0->actorData)[2] < 1.0f) {
+        ((f32*)&arg0->actorData)[2] += dt * ((f32*)&arg0->actorData)[4];
+        if (((f32*)&arg0->actorData)[2] >= 1.0f) {
+            ((f32*)&arg0->actorData)[2] = 1.0f;
+            flag = 1;
+        }
+    }
+    func_808010E4_chmasterjiggy(arg0);
+    func_80801448_chmasterjiggy(arg0);
+    func_80801488_chmasterjiggy(arg0);
+    func_8080096C_chmasterjiggy(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[7])) {
+            func_80800E58_chmasterjiggy(arg0, 3);
+        }
+        break;
+    case 3:
+        ((f32*)&arg0->actorData)[0] = func_800F3780(((f32*)&arg0->actorData)[2], D_808016B0_chmasterjiggy, 7);
+        if (flag) {
+            func_80800E58_chmasterjiggy(arg0, 4);
+        }
+        break;
+    case 4:
+        ((f32*)&arg0->actorData)[0] = func_800F3780(((f32*)&arg0->actorData)[2], D_80801760_chmasterjiggy, 2);
+        func_80018820(0, 0.75f, 0.5f);
+        if (flag) {
+            func_808001D0_chmasterjiggy(arg0, 6);
+        }
+        break;
+    case 5:
+        ((f32*)&arg0->actorData)[1] = func_800F3780(((f32*)&arg0->actorData)[2], D_80801770_chmasterjiggy, 4);
+        if (flag) {
+            _capod_entrypoint_14();
+            _sujiggy_entrypoint_15(_sujiggy_entrypoint_0() - 1, 1);
+        }
+        break;
+    case 6:
+        ((f32*)&arg0->actorData)[0] = ((f32*)&arg0->actorData)[1] = func_800F3780(((f32*)&arg0->actorData)[2], D_808016E8_chmasterjiggy, 2);
+        break;
+    }
+}
 
 extern s32 _sufade_entrypoint_0(s32, void*);
 extern s32 D_80801790_chmasterjiggy;
@@ -311,7 +417,61 @@ void func_80800DDC_chmasterjiggy(Actor* arg0)
     arg0->unk54 = 0.0f;
 }
 
+extern f32 D_80801690_chmasterjiggy[];
+void func_800189A8(s32, s32[], s32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800E58_chmasterjiggy.s")
+#else
+// NONMATCHING: temp register numbers (t2/t3 vs t3/t4 ...) in the 0x65 byte ops; jump table in .rodata
+void func_80800E58_chmasterjiggy(Actor* arg0, s32 arg1)
+{
+    f32 f;
+
+    func_80101FDC(arg0, arg1);
+    ((f32*)&arg0->actorData)[2] = 0.0f;
+    if (arg1 > 0) {
+        f = D_80801690_chmasterjiggy[arg1];
+        if (f > 0.0f) {
+            ((f32*)&arg0->actorData)[4] = 1.0f / f;
+        } else {
+            ((f32*)&arg0->actorData)[4] = 0.0f;
+        }
+    }
+    switch (arg1) {
+    case 2:
+        _capod_entrypoint_13(arg0->unk0, NULL, 9, 0x6030);
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+        ((f32*)&arg0->actorData)[7] = 7.5f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+        func_800189A8(0, D_808016B0_chmasterjiggy, 7, f, 2.0f);
+        arg0->unk54 = 0.0f;
+        break;
+    case 4:
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        func_800FC660(0x1C);
+        break;
+    case 5:
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        break;
+    case 6:
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x17, 0x2030);
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        func_800189A8(0, D_808016E8_chmasterjiggy, 2, f, 2.0f);
+        func_800FCAE0(0x1C, 0, 0x1BC);
+        break;
+    case 7:
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+        event_sendToActorsOfType(0x1E1, 0x31, 0);
+        actor_mark_delete(arg0);
+        _subaddieaudioloop_entrypoint_2(arg0);
+        func_800FC74C(0x1C);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801030_chmasterjiggy.s")
 

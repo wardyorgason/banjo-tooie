@@ -225,6 +225,7 @@ void func_80800C7C_chwaspnestgame(Actor *, s32);
 void func_80800D7C_chwaspnestgame(Actor *, s32);
 s32 func_80800DE4_chwaspnestgame(Actor *, s32);
 s32 func_80800EB8_chwaspnestgame(Actor *, s32, s32);
+extern s32 func_800D211C(s32);
 void func_80800F98_chwaspnestgame(Actor *, s32, s32);
 void func_80800B80_chwaspnestgame(Actor *);
 void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
@@ -400,7 +401,39 @@ s32 func_80800DE4_chwaspnestgame(Actor *arg0, s32 arg1) {
     return 3;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800EB8_chwaspnestgame.s")
+#else
+// NONMATCHING: constant 0x28 loaded in a different place (li v1 hoisted in the original); jump table in .rodata
+s32 func_80800EB8_chwaspnestgame(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 ret;
+
+    switch (arg1) {
+    case 0x1405:
+    case 0x1449:
+        ret = 0x28;
+        if (arg2 != 0) {
+            return 0x32;
+        }
+        return ret;
+    case 0x1406:
+    case 0x144A:
+        return 0x32;
+    case 0x1409:
+        return 0x3C;
+    case 0x140E:
+    case 0x144C:
+        return WASP_LOCAL(arg0)->unk24;
+    case 0x140F:
+    case 0x1450:
+        if (arg2 == 0) {
+            return WASP_LOCAL(arg0)->unk24;
+        }
+        break;
+    }
+    return func_800D211C(0x87);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800F98_chwaspnestgame.s")
 
@@ -584,7 +617,59 @@ void func_808019D4_chwaspnestgame(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801A10_chwaspnestgame.s")
+void func_80801880_chwaspnestgame(Actor *, f32, f32, f32);
+s32 func_80801590_chwaspnestgame(Actor *, f32, f32);
+s32 func_808017DC_chwaspnestgame(Actor *, f32, s32);
+void func_80801D28_chwaspnestgame(Actor *);
+void func_80801CE4_chwaspnestgame(Actor *);
+void func_800FFA88(Unk80132ED0 *);
+s32 func_80101DDC(Actor *);
+
+void func_80801A10_chwaspnestgame(Actor *arg0) {
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80801D28_chwaspnestgame(arg0);
+        func_808012D0_chwaspnestgame(arg0);
+        func_80801880_chwaspnestgame(arg0, 50.0f, 240.0f, 190.0f);
+        break;
+    case 2:
+        func_80801D28_chwaspnestgame(arg0);
+        func_80801CE4_chwaspnestgame(arg0);
+        if (func_80801590_chwaspnestgame(arg0, 100.0f, 500.0f)) {
+            if (flag_getValue(0) == 0) {
+                func_8080129C_chwaspnestgame(arg0->unk3C);
+                func_800FFA88(arg0->unk0);
+            } else {
+                func_80801364_chwaspnestgame(arg0, 1);
+            }
+        }
+        break;
+    case 5:
+        func_80801D28_chwaspnestgame(arg0);
+        func_80801CE4_chwaspnestgame(arg0);
+        if (func_80801590_chwaspnestgame(arg0, 200.0f, 2000.0f)) {
+            func_800FFA88(arg0->unk0);
+        }
+        break;
+    case 3:
+        func_808012C8_chwaspnestgame((s32)arg0);
+        if (func_808017DC_chwaspnestgame(arg0, 1000.0f, 1)) {
+            func_80801364_chwaspnestgame(arg0, 4);
+        }
+        break;
+    case 4:
+        if (func_80101DDC(arg0)) {
+            func_80801364_chwaspnestgame(arg0, 7);
+        }
+        break;
+    case 6:
+        func_80801D28_chwaspnestgame(arg0);
+        if (func_808017DC_chwaspnestgame(arg0, 500.0f, 1)) {
+            func_80801364_chwaspnestgame(arg0, 7);
+        }
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801B9C_chwaspnestgame.s")
