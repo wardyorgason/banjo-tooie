@@ -802,7 +802,71 @@ void func_80803F4C_chdragonbrothers(Actor* arg0)
 void func_808040A0_chdragonbrothers(s32 arg0) 
 {
 }
+extern s32 D_80805448_chdragonbrothers[];
+extern s32 D_80805460_chdragonbrothers[];
+extern s32 D_80805474_chdragonbrothers[];
+extern s32 D_80805794_chdragonbrothers[];
+extern s32 D_808057A8_chdragonbrothers[];
+extern s32 D_808057E0_chdragonbrothers[];
+extern s32 D_80805810_chdragonbrothers[];
+void _chexploder_entrypoint_3(Actor *, f32 *, s32);
+void func_800E1610(s32, f32, f32, f32 *);
+void _subaddiefade_entrypoint_3(Actor *);
+void ml_getScaledVec3f(f32 *, f32 *, f32);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808040A8_chdragonbrothers.s")
+#else
+// NONMATCHING: position pointer kept in s1 instead of spilled to stack; stack slots differ
+void func_808040A8_chdragonbrothers(Actor *arg0) {
+    f32 dt;
+    f32 v4C[3];
+    f32 v40[3];
+    f32 v34[3];
+    f32 *v18;
+    s32 hit;
+
+    dt = time_getDelta();
+    arg0->unk58 = arg0->unk58 + dt;
+    if (arg0->unk70_10 == 1) {
+        ml_getScaledVec3f(v4C, (f32 *)&arg0->actorData[4], dt);
+        ml_vec3f_sum(v40, arg0->position, v4C);
+        hit = func_800C6A7C(arg0->position, v40, v34, 0x20020);
+        ml_vec3f_copy(arg0->position, v40);
+        if (hit) {
+            _chexploder_entrypoint_3(arg0, v40, 8);
+            func_800E1610(2, 100.0f, 0.85f, v40);
+            if (arg0->unk7A_8) {
+                _subaddieaudioquick_entrypoint_2(arg0, 0, D_80805794_chdragonbrothers);
+            } else {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80805448_chdragonbrothers);
+            }
+        } else if (arg0->position[1] < -400.0f) {
+            _subaddiefade_entrypoint_3(arg0);
+        }
+        v18 = (f32 *)&arg0->actorData[0];
+        ml_getScaledVec3f(v40, v18, dt);
+        ml_vec3f_add(arg0->rotation, v18);
+        if (0.25f < arg0->unk58) {
+            if (!arg0->unk7A_8) {
+                func_800BBCB8(arg0->position, 0, arg0->scale, 1, D_808057A8_chdragonbrothers);
+                if (!arg0->unk64_20 && 0.3f < arg0->unk58) {
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80805460_chdragonbrothers);
+                    arg0->unk64_20 = 1;
+                }
+            } else {
+                func_800BBCB8(arg0->position, 0, arg0->scale, 1, D_808057E0_chdragonbrothers);
+                func_800BBCB8(arg0->position, 0, arg0->scale, 2, D_80805810_chdragonbrothers);
+                if (!arg0->unk64_20 && 0.3f < arg0->unk58) {
+                    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80805474_chdragonbrothers);
+                    arg0->unk64_20 = 1;
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_80804318_chdragonbrothers(Actor* arg0, void* arg1)
 {
