@@ -273,7 +273,25 @@ void func_80801A30_ncpoddialog(NcPodDialogUnk *arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801AC0_ncpoddialog.s")
+typedef struct {
+    /* 0x0 */ u8 pad0[4];
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ u8 pad8[4];
+    /* 0xC */ f32 unkC[8][3];
+    /* 0x6C */ u8 pad6C[4];
+    /* 0x70 */ f32 unk70;
+} NcPodDialogUnk2;
+
+void func_80801AC0_ncpoddialog(NcPodDialogUnk2 *arg0, f32 *arg1, f32 *arg2, f32 *arg3)
+{
+    s32 i;
+
+    for (i = 1; i != 9; i++) {
+        ml_vec3f_getVecFromYaw(arg0->unkC[i - 1], arg1[i], arg2[i]);
+        ml_vec3f_add(arg0->unkC[i - 1], arg3);
+        arg0->unkC[i - 1][1] = ml_map_f((f32)i, 0.0f, 9.0f, arg0->unk4, arg0->unk70);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801B98_ncpoddialog.s")
 
