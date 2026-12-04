@@ -12,6 +12,15 @@
 #include "su/baddiefind.h"
 #include "su/baddiejoy.h"
 #include "su/baddierouteDll.h"
+#include "core2/1E8DFA0.h"
+#include "core2/1ECA640.h"
+#include "core2/1ECD170.h"
+#include "core2/1EDC070.h"
+#include "core2/1EE1510.h"
+#include "core2/1EE4270.h"
+#include "core2/1EE5DF0.h"
+#include "su/baddieaudioloop.h"
+#include "su/baddieaudioquick.h"
 
 extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
 s32 func_800CC338(f32*, s32, s32);
@@ -122,7 +131,180 @@ void func_808003A8_chfactorydrums(Actor *arg0)
     _subaddierouteDll_entrypoint_3(arg0, actor_getAdditionalMem(arg0, 0), (f32 *)((u8 *)arg0 + 4));
 }
 
+typedef struct {
+    /* 0x00 */ u8 pad78[0x78];
+    /* 0x78 */ u32 pad78_31_3 : 29;
+    /* 0x78 */ u32 unk78_2 : 1;
+    /* 0x78 */ u32 pad78_1_0 : 2;
+} DrumsBits78;
+
+extern u32 D_80801098_chfactorydrums;
+extern u32 D_80801080_chfactorydrums;
+extern s32 D_808011B8_chfactorydrums;
+extern s32 D_8080117C_chfactorydrums;
+extern s32 D_80801134_chfactorydrums;
+extern s32 D_808010EC_chfactorydrums;
+extern s32 D_808010B0_chfactorydrums[];
+extern Vec3s32 D_8080108C_chfactorydrums;
+extern Vec3s32 D_808010E0_chfactorydrums;
+extern void _chfactorydrums_entrypoint_0(void);
+extern void _chfactorydrums_entrypoint_1(void);
+s32 func_8010BA80(Actor *, s32, s32);
+f32 _subaddiejoy_entrypoint_3(Actor *);
+void func_80800CD0_chfactorydrums(Actor *, s32);
+
+#define DRUMS_F24(a) (*(f32 *)((u8 *)(a) + 0x24))
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/drums/func_808003DC_chfactorydrums.s")
+#else
+// NONMATCHING: pos pointer spill slot sp+40 vs 44, (u32) float conversion temp move, delay-slot/scheduling, registers, jtbl/.rodata labels
+void func_808003DC_chfactorydrums(Actor *arg0)
+{
+    Vec3s32 sp54;
+    f32 sp50;
+    u8 *sp4C;
+    s32 sp48;
+    s32 sp44;
+    s32 sp40;
+    f32 *sp2C;
+
+    if (arg0->unk70_10 != 7) {
+        func_8010C93C(arg0, arg0->position, 0.5f);
+    }
+    if (((DrumsBits78 *)arg0)->unk78_2) {
+        return;
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (arg0->unk64_29) {
+            if (_subaddiejoy_entrypoint_3(arg0) >= 0.1f) {
+                func_80800CD0_chfactorydrums(arg0, 2);
+            }
+            func_808002B8_chfactorydrums(arg0);
+        } else {
+            if (!timer_reachedZero_dupe(&arg0->unk58)) {
+                return;
+            }
+            if (!func_8010C500(arg0)) {
+                return;
+            }
+            if (func_80800130_chfactorydrums(arg0)) {
+                func_80800CD0_chfactorydrums(arg0, 2);
+            }
+        }
+        break;
+    case 2:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80801098_chfactorydrums, 0.5f);
+        if (func_80101DDC(arg0)) {
+            func_80800CD0_chfactorydrums(arg0, 3);
+            arg0->unk58 = rand_fBounded(3.0f, 5.0f);
+        }
+        if (arg0->unk64_29) {
+            _subaddiejoy_entrypoint_3(arg0);
+            func_80102BAC(arg0, 1.5f, 1.0f, 20.0f);
+        }
+        break;
+    case 3:
+        sp54 = D_8080108C_chfactorydrums;
+        if (func_80101E4C(arg0, (f32 *)&sp54)) {
+            sp2C = arg0->position;
+            func_800C4140((((u32)(rand_fBounded(1.0f, 1.1f) * 1023.0f)) << 21) + 0xFA45A, sp2C, 0x4B000FA);
+        }
+        if (arg0->unk64_29) {
+            sp50 = _subaddiejoy_entrypoint_3(arg0);
+            func_80102BAC(arg0, 1.5f, 1.0f, 20.0f);
+            DRUMS_F24(arg0) = sp50 * 600.0f;
+            func_8010BA80(arg0, 0x201015, 0x20);
+            func_80101CDC(arg0, ml_mapRange_f(DRUMS_F24(arg0), 500.0f, 600.0f, 0.467f, 0.35025f));
+            func_808002B8_chfactorydrums(arg0);
+        } else {
+            sp4C = actor_getAdditionalMem(arg0, 0);
+            if (_subaddierouteDll_entrypoint_4(arg0)) {
+                if (func_8010C500(arg0) && func_80800130_chfactorydrums(arg0)) {
+                    arg0->unk54 = func_8010CD50(arg0, character_getActiveIndex());
+                } else {
+                    func_80800CD0_chfactorydrums(arg0, 4);
+                }
+                _subaddierouteDll_entrypoint_7(arg0, sp4C, arg0->rotation[1], arg0->unk54, 200.0f, 0x4802);
+                *(u16 *)((u8 *)arg0 + 0x6E) = (*(u16 *)(sp4C + 6) & 0x1FF) | (*(u16 *)((u8 *)arg0 + 0x6E) & 0xFE00);
+            }
+            DRUMS_F24(arg0) = func_800F15F8(DRUMS_F24(arg0), arg0->unk50, time_getDelta() * 500.0f);
+            _subaddierouteDll_entrypoint_5(arg0, sp4C, arg0->unk6C_0, 0.3f, 1.0f, 200.0f);
+            func_8010C3A8(arg0, 0x305425, func_800F3780(func_80101F24(arg0), D_808010B0_chfactorydrums, 6));
+            func_801026CC(arg0, D_808010E0_chfactorydrums, DRUMS_F24(arg0));
+            func_808002B8_chfactorydrums(arg0);
+        }
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80801098_chfactorydrums, 0.5f);
+        if (!func_80101DDC(arg0)) {
+            return;
+        }
+        if (((DrumsBits78 *)arg0)->unk78_2) {
+            return;
+        }
+        arg0->unk58 = 1.5f;
+        func_80800CD0_chfactorydrums(arg0, 1);
+        break;
+    case 5:
+        sp2C = arg0->position;
+        _subaddieaudioloop_entrypoint_4(arg0, sp2C, (0.3f < func_80101F24(arg0)) && (func_80101F24(arg0) < 1.0f), &D_80801080_chfactorydrums);
+        _subaddieaudioloop_entrypoint_0(arg0, ml_mapNormal_f(ml_map_f(func_80101F24(arg0), 0.3f, 1.0f, 0.0f, 1.0f), 1.2f, 0.9f));
+        if (func_80101E14(arg0, 0.5f)) {
+            func_80108B04(arg0, 0);
+            return;
+        }
+        if (!func_80101DDC(arg0)) {
+            return;
+        }
+        _subaddieaudioloop_entrypoint_2(arg0);
+        if (arg0->unk64_29) {
+            func_80800CD0_chfactorydrums(arg0, 3);
+            return;
+        }
+        if (func_8010C500(arg0)) {
+            func_80800CD0_chfactorydrums(arg0, 3);
+        } else {
+            func_80800CD0_chfactorydrums(arg0, 4);
+        }
+        break;
+    case 6:
+        sp2C = arg0->position;
+        sp48 = func_800B53A4(2);
+        sp44 = func_800B53A4(2);
+        sp40 = func_800B53A4(6);
+        func_800BABB8(sp48, sp2C, sp2C, 1.0f, &D_8080117C_chfactorydrums);
+        func_800BA670((unkStruct800BA198 *)sp48, 0x88C);
+        func_800BA4D0((unkStruct800BA198 *)sp48, (s16)(arg0->position[1] + 35.0f));
+        func_800BA22C(sp48, 2);
+        func_800BABB8(sp44, sp2C, sp2C, 1.0f, &D_8080117C_chfactorydrums);
+        func_800BA670((unkStruct800BA198 *)sp44, 0x88D);
+        func_800BA4D0((unkStruct800BA198 *)sp44, (s16)(arg0->position[1] + 35.0f));
+        func_800BA22C(sp44, 2);
+        func_800BABB8(sp40, sp2C, sp2C, 1.0f, &D_8080117C_chfactorydrums);
+        func_800BA670((unkStruct800BA198 *)sp40, 0x88B);
+        func_800BA544((unkStruct800BA198 *)sp40, (arg0->unk74_7 != 0x32) ? (s32)&_chfactorydrums_entrypoint_0 : (s32)&_chfactorydrums_entrypoint_1);
+        func_800BA4D0((unkStruct800BA198 *)sp40, (s16)(arg0->position[1] + 35.0f));
+        func_800BA22C(sp40, 6);
+        _subaddieaudioquick_entrypoint_2(arg0, sp2C, &D_808011B8_chfactorydrums);
+        if (arg0->unk74_7 != 0x32) {
+            if (func_80800000_chfactorydrums(arg0)) {
+                func_80108B04(arg0, 0);
+            }
+            func_800BBCB8(sp2C, 0, arg0->scale, 3, &D_80801134_chfactorydrums);
+        } else {
+            func_800BBCB8(sp2C, 0, arg0->scale, 3, &D_808010EC_chfactorydrums);
+        }
+        func_80800CD0_chfactorydrums(arg0, 7);
+        break;
+    case 7:
+    case 8:
+    case 9:
+        break;
+    }
+}
+#endif
 
 extern s32 D_808011CC_chfactorydrums;
 extern s32 D_80801208_chfactorydrums;
@@ -157,13 +339,6 @@ void func_80800CD0_chfactorydrums(Actor *arg0, s32 arg1)
     }
     func_80102424(arg0, arg1);
 }
-
-typedef struct {
-    /* 0x00 */ u8 pad78[0x78];
-    /* 0x78 */ u32 pad78_31_3 : 29;
-    /* 0x78 */ u32 unk78_2 : 1;
-    /* 0x78 */ u32 pad78_1_0 : 2;
-} DrumsBits78;
 
 extern s32 D_80801044_chfactorydrums;
 extern s32 D_80801250_chfactorydrums;
