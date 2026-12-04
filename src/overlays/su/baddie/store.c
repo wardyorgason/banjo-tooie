@@ -58,7 +58,54 @@ void *subaddiestore_entrypoint_0(void *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/subaddiestore_entrypoint_1.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x58, saved-register set differs (no s4/s5/s6), the store-record pointer and the found/iterator slots are kept in registers instead of being reloaded from sp+0x50 each time, and the 0x70 bit-17 test is `and`+`bnez` vs `sll 0xe`+`bgez`
+void subaddiestore_entrypoint_1(u8* arg0, u8* arg1) {
+    s32 iter;
+    Actor* a;
+    Actor* found;
+    u8* p;
+    s32 i;
+    s32 r;
+
+    for (a = actorList_getLast(&iter); a != NULL; a = actorList_getNext(&iter)) {
+        if ((*(u32*)((u8*)a + 0x6C) >> 21) == 0) {
+            continue;
+        }
+        r = func_80801054_subaddiestore((s32*)arg1, a, &found);
+        if (r != 0) {
+            if (r != 1) {
+                continue;
+            }
+            if (!(*(u32*)((u8*)found + 0x70) & 0x20000)) {
+                if (!_glcutDll_entrypoint_1()) {
+                    continue;
+                }
+            }
+            func_80800B24_subaddiestore((u8*)found, a);
+        } else {
+            if (*(u32*)((u8*)a + 0x70) & 0x20000) {
+                continue;
+            }
+            if (func_80102F74(a, 0x80000)) {
+                continue;
+            }
+            actor_mark_delete(a);
+        }
+    }
+    p = arg1 + 4;
+    for (i = 0; i < *(s16*)arg1; i++) {
+        if (func_80800330_subaddiestore((Actor*)p)) {
+            func_80800B24_subaddiestore(p,
+                func_80108474((*(u32*)(p + 0x6C) << 11) >> 20, (f32*)(p + 4),
+                              (s32)*(f32*)(p + 0x48)));
+        }
+        p = func_80800FD0_subaddiestore((Actor*)p);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/store/func_80800260_subaddiestore.s")

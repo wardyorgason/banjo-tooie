@@ -1,4 +1,19 @@
+/* the header declares _gczoombox_entrypoint_2 with one parameter; gcnewoption_entrypoint_1 passes two */
+#define _gczoombox_entrypoint_2 _gczoombox_entrypoint_2_hdr
 #include "gc/newoption.h"
+#undef _gczoombox_entrypoint_2
+
+s32 _gczoombox_entrypoint_2(s32, s32);
+void _gczoombox_entrypoint_28(s32, s16);
+s32 _gczoombox_entrypoint_29(s32);
+void _gczoombox_entrypoint_38(s32, s32);
+s32 _gczoombox_entrypoint_5(s32, s32, s32, s32, s32);
+void _gczoombox_entrypoint_26(s32, s32, s32, s32, s32);
+void _gczoombox_entrypoint_42(s32, f32);
+void _gczoombox_entrypoint_40(ZoomboxStruct*, s32);
+void _gczoombox_entrypoint_23(ZoomboxStruct*, s32);
+void _gczoombox_entrypoint_41(ZoomboxStruct*, f32);
+void _gczoombox_entrypoint_44(ZoomboxStruct*, s32);
 
 void func_8080103C_gcnewoption(OptionState*);
 void func_80802A9C_gcnewoption(OptionState*);
@@ -48,7 +63,49 @@ s32 func_80800070_gcnewoption(OptionState* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_1.s")
+#else
+// NONMATCHING: frame 48 vs 56 (no $f20 spill), the float position is reloaded from 0x80 instead of kept in $f20, float scratch regs differ and one add.s has its operands swapped
+void gcnewoption_entrypoint_1(OptionState* arg0, s32 arg1) {
+	s32 i;
+	s32 idx;
+	s32 sel;
+	u8* p;
+
+	if (arg0->unk0 < 2 || arg0->unk0 >= 0xC) {
+		return;
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		idx = func_80800000_gcnewoption(arg0, i);
+		p = (u8*)arg0 + idx * 4;
+		_gczoombox_entrypoint_2(*(s32*)((u8*)arg0 + 0x3C + i * 4), arg1);
+		if (*(f32*)(p + 0x80) < arg0->unk14) {
+			sel = _gczoombox_entrypoint_29(*(s32*)(p + 0x3C));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), *(s16*)((u8*)arg0 + 0x34));
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(f32*)(p + 0x80) + arg0->unk14 * arg0->unk2 + *(s16*)((u8*)arg0 + 0x256)));
+			_gczoombox_entrypoint_2(*(s32*)(p + 0x3C), arg1);
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(s16*)((u8*)arg0 + 0x256) + *(f32*)(p + 0x80)));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), (s16)sel);
+		}
+		if (arg0->unk14 * arg0->unk2 < *(f32*)(p + 0x80)) {
+			sel = _gczoombox_entrypoint_29(*(s32*)(p + 0x3C));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), *(s16*)((u8*)arg0 + 0x34));
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(f32*)(p + 0x80) - arg0->unk14 * arg0->unk2 + *(s16*)((u8*)arg0 + 0x256)));
+			_gczoombox_entrypoint_2(*(s32*)(p + 0x3C), arg1);
+			_gczoombox_entrypoint_38(*(s32*)(p + 0x3C),
+			                         (s32)(*(s16*)((u8*)arg0 + 0x256) + *(f32*)(p + 0x80)));
+			_gczoombox_entrypoint_28(*(s32*)(p + 0x3C), (s16)sel);
+		}
+	}
+	if (*(s32*)((u8*)arg0 + 0x20) != 0) {
+		_gczoombox_entrypoint_2(*(s32*)((u8*)arg0 + 0x20), arg1);
+	}
+}
+#endif
 
 int gcnewoption_entrypoint_2(void)
 {
@@ -122,7 +179,67 @@ void gcnewoption_entrypoint_11(OptionState* arg0) {
 	arg0->unk0 = 1;
 }
 
+/* the 0x1C..0x1F flags are read as one 32-bit word by the original */
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80800D28_gcnewoption.s")
+#else
+// NONMATCHING: the 0.1f/0.3f constants come from .rodata instead of the R_ labels, the loop pointers/constants occupy different saved registers (s0/s4/s5/s6/s7 vs s0/s4/s5/s6/s7 shifted by one), the zoombox pointer stays in $s0 instead of being reloaded from 0x3C each time, and the flag tests are `sll`+`bltz`/`bgez` vs the original's `sll`+`bgez` on a different shift
+void func_80800D28_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 z;
+
+	for (i = 0; i < arg0->unk2; i++) {
+		z = _gczoombox_entrypoint_5(
+			(s32)((f32)(i + 1) * arg0->unk14 + (f32)*(s16*)((u8*)arg0 + 0x256)),
+			*(s16*)((u8*)arg0 + 0x1DC + i * 2), 2,
+			(*(u32*)((u8*)arg0 + 0x1C) >> 17) & 1, 0);
+		*(s32*)((u8*)arg0 + 0x3C + i * 4) = z;
+		_gczoombox_entrypoint_41((ZoomboxStruct*)z, 45.0f);
+		_gczoombox_entrypoint_42(z, 0.3f);
+		_gczoombox_entrypoint_26(z, *(s16*)((u8*)arg0 + 0x254),
+		                        *(s32*)((u8*)arg0 + 0x258), *(s32*)((u8*)arg0 + 0x25C), 0);
+		_gczoombox_entrypoint_44((ZoomboxStruct*)z, *(u8*)((u8*)arg0 + 0x1D) >> 7);
+		_gczoombox_entrypoint_23((ZoomboxStruct*)z, (u32)*(s16*)((u8*)arg0 + 0x238) < 1);
+		if (*(u32*)((u8*)arg0 + 0x1C) & 0x200000) {
+			_gczoombox_entrypoint_20(z, 100.0f, 0, 2, 0.1f, 0, 0);
+		}
+		if ((*(u8*)((u8*)arg0 + 0x1C) & 7) == 3) {
+			_gczoombox_entrypoint_41((ZoomboxStruct*)z, 1000.0f);
+			_gczoombox_entrypoint_21(z, 0);
+		}
+		*(f32*)((u8*)arg0 + 0x80 + i * 4) = (f32)(i + 1) * arg0->unk14;
+		*(s16*)((u8*)arg0 + 0x5A + i * 6) =
+			*(s16*)((u8*)arg0 + 0x5C + i * 6) = *(s16*)((u8*)arg0 + 0x5E + i * 6) = 0xFF;
+		*(s16*)((u8*)arg0 + 0x50 + i * 2) = -1;
+		*(u8*)((u8*)arg0 + 0x78 + i) = *(s16*)((u8*)arg0 + 0x1DC + i * 2);
+	}
+	if ((*(u8*)((u8*)arg0 + 0x1C) & 7) == 3) {
+		arg0->unk6 = -1;
+	} else {
+		arg0->unk6 = 0;
+	}
+	arg0->unk8 = 0;
+	*(u8*)((u8*)arg0 + 0x1C) &= ~0x20;
+	if (*(u32*)((u8*)arg0 + 0x1C) & 0x10000000) {
+		*(s32*)((u8*)arg0 + 0x20) = 0;
+	} else {
+		*(s32*)((u8*)arg0 + 0x20) =
+			_gczoombox_entrypoint_5(0x1C, *(s16*)((u8*)arg0 + 0x236), 0, 0, 0);
+		if (!(*(u32*)((u8*)arg0 + 0x1C) & 0x100000)) {
+			((u8*)arg0)[0x1D] |= 4;
+			_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+			                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C),
+			                                                      *(s16*)((u8*)arg0 + 0x26)));
+		}
+		_gczoombox_entrypoint_23((ZoomboxStruct*)*(s32*)((u8*)arg0 + 0x20),
+		                         (u32)*(s16*)((u8*)arg0 + 0x238) < 1);
+		if (*(u32*)((u8*)arg0 + 0x1C) & 0x200000) {
+			_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 30.0f, 0, 2, 0.1f, 0, 0);
+		}
+	}
+	func_80802A9C_gcnewoption(arg0);
+}
+#endif
 
 void func_8080103C_gcnewoption(OptionState* arg0) {
 	s32 i;
@@ -320,11 +437,6 @@ void gcnewoption_entrypoint_25(OptionState* arg0, s32 arg1) {
 	}
 }
 #endif
-
-void _gczoombox_entrypoint_40(ZoomboxStruct*, s32);
-void _gczoombox_entrypoint_23(ZoomboxStruct*, s32);
-void _gczoombox_entrypoint_41(ZoomboxStruct*, f32);
-void _gczoombox_entrypoint_44(ZoomboxStruct*, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_26.s")
@@ -578,9 +690,141 @@ void func_808019D0_gcnewoption(OptionState* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801B5C_gcnewoption.s")
+#else
+// NONMATCHING: 1.9f/0.66f land in .rodata instead of the R_ labels, the float scratch registers differ ($f20-$f30), the s16 store-back round-trip (`sh`/`lh` at 0x34) is folded out by the compiler, and a couple of blocks are scheduled differently
+void func_80801B5C_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 idx;
+	s32 v;
+	f32 pos;
+	f32 t;
 
+	for (i = 0; i < arg0->unk2; i++) {
+		idx = func_80800000_gcnewoption(arg0, i);
+		t = (f32)(i + 1) * arg0->unk14;
+		pos = *(f32*)((u8*)arg0 + 0x80 + idx * 4);
+		if (arg0->unk14 * 1.9f < t - pos) {
+			*(f32*)((u8*)arg0 + 0x80 + idx * 4) = (f32)(arg0->unk2 + 1) * arg0->unk14;
+			_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), 0);
+			*(s16*)((u8*)arg0 + 0x34) = 0xFF;
+		} else if (t - pos < -(arg0->unk14 * 1.9f)) {
+			*(f32*)((u8*)arg0 + 0x80 + idx * 4) = 0.0f;
+			_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), 0);
+			*(s16*)((u8*)arg0 + 0x34) = 0xFF;
+		}
+		if (*(s16*)((u8*)arg0 + 0x34) >= 20.0f) {
+			*(s16*)((u8*)arg0 + 0x34) = *(s16*)((u8*)arg0 + 0x34) - 20.0f;
+		}
+		pos = *(f32*)((u8*)arg0 + 0x80 + idx * 4);
+		if (arg0->unk14 * 0.66f < pos && pos < arg0->unk14 * ((f32)arg0->unk2 + 0.66f)) {
+			v = _gczoombox_entrypoint_29(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+			if (v < 0xEC) {
+				_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), (s16)(v + 0x14));
+			}
+		} else {
+			v = _gczoombox_entrypoint_29(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+			if (v >= 0x14) {
+				_gczoombox_entrypoint_28(*(s32*)((u8*)arg0 + 0x3C + idx * 4), (s16)(v - 0x14));
+			}
+		}
+		if (t != pos) {
+			if (t < pos) {
+				*(f32*)((u8*)arg0 + 0x80 + idx * 4) = pos - 4.0f;
+				if (*(f32*)((u8*)arg0 + 0x80 + idx * 4) <= t) {
+					*(f32*)((u8*)arg0 + 0x80 + idx * 4) = t;
+				} else {
+					((u8*)arg0)[0x1C] |= 0x80;
+				}
+			} else if (pos < t) {
+				*(f32*)((u8*)arg0 + 0x80 + idx * 4) = pos + 4.0f;
+				if (*(f32*)((u8*)arg0 + 0x80 + idx * 4) >= t) {
+					*(f32*)((u8*)arg0 + 0x80 + idx * 4) = t;
+				} else {
+					((u8*)arg0)[0x1C] |= 0x80;
+				}
+			}
+			pos = *(f32*)((u8*)arg0 + 0x80 + idx * 4);
+			_gczoombox_entrypoint_38(*(s32*)((u8*)arg0 + 0x3C + idx * 4),
+			                         (s32)(pos + *(s16*)((u8*)arg0 + 0x256)));
+		}
+	}
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801E68_gcnewoption.s")
+#else
+// NONMATCHING: one more saved register (s7), frame 0x48 vs 0x50, the loop base/counter live in s1/s3 vs s3/s0, ret spills to 0x44 vs 0x48, and st spills around the _gczoombox_entrypoint_11 call
+s32 func_80801E68_gcnewoption(OptionState* arg0) {
+	s32 ret;
+	s32 i;
+	s32 st;
+	s32 p;
+
+	ret = 1;
+	for (i = 0; i < arg0->unk2; i++) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+		if (st == 0) {
+			if (i == 0) {
+				p = *(s32*)((u8*)arg0 + 0x20);
+				if (p != 0) {
+					if (_gczoombox_entrypoint_3(p) != 1 &&
+					    _gczoombox_entrypoint_3(p) != 2 &&
+					    _gczoombox_entrypoint_3(p) != 3 &&
+					    !timer_reachedZero((f32*)((u8*)arg0 + 0x38))) {
+						goto after;
+					}
+				}
+				_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+				if (*(f32*)((u8*)arg0 + 0x9C + i * 4) == 0.0f) {
+					*(f32*)((u8*)arg0 + 0x9C + i * 4) = *(f32*)((u8*)arg0 + 0x18);
+				}
+			} else {
+				p = *(s32*)((u8*)arg0 + 0x38 + i * 4);
+				if (_gczoombox_entrypoint_3(p) != 1 &&
+				    _gczoombox_entrypoint_3(p) != 2 &&
+				    _gczoombox_entrypoint_3(p) != 3 &&
+				    !timer_reachedZero((f32*)((u8*)arg0 + 0x98 + i * 4))) {
+					goto after;
+				}
+				_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+				if (*(f32*)((u8*)arg0 + 0x9C + i * 4) == 0.0f) {
+					*(f32*)((u8*)arg0 + 0x9C + i * 4) = *(f32*)((u8*)arg0 + 0x18);
+				}
+			}
+		} else if (st == 1) {
+			_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+		} else if (st == 2) {
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+		} else if (st == 3) {
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+		}
+	after:
+		if (*(s8*)((u8*)arg0 + 0x94 + i) <= 0) {
+			ret = 0;
+		}
+	}
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		st = _gczoombox_entrypoint_3(p);
+		if (st == 0) {
+			ret = 0;
+			if (st != arg0->unk24) {
+				_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x20));
+				_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x20));
+				if (*(f32*)((u8*)arg0 + 0x38) == 0.0f) {
+					*(f32*)((u8*)arg0 + 0x38) = *(f32*)((u8*)arg0 + 0x18);
+				}
+			}
+		}
+		arg0->unk24 = st;
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808020C4_gcnewoption.s")
 
