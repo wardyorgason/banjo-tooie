@@ -109,7 +109,24 @@ void func_8008B768(void) {
     D_80126CC0.end = D_80126CC0.start + n;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008B850.s")
+#else
+// NONMATCHING: loop end re-read through a saved base register (s1) where the original reloads the D_80126CC4 symbol with lui/lw; scratch registers and s0/ra slots differ
+void func_8008B850(void) {
+    Struct_80126CC0 *p;
+
+    for (p = D_80126CC0.start; p < D_80126CC0.end; p++) {
+        if (p->unk4 != 0 && p->unk0 != 0) {
+            p->unk2 = p->unk2 - 1;
+            if (p->unk2 <= 0) {
+                func_800DFCC0(p->unk0);
+                p->unk0 = 0;
+            }
+        }
+    }
+}
+#endif
 
 s16 func_8008B8E0(void) {
     s32 sp1C;
