@@ -275,7 +275,23 @@ void suspline_entrypoint_14(void *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_15.s")
+void suspline_entrypoint_15(void *arg0, f32 arg1) {
+    Suspline *s = (Suspline *)arg0;
+    f32 *p;
+    s32 n;
+
+    if (s->unk58 < 0.9999f && !(s->unk8A & 1)) {
+        p = (f32 *)((u8 *)arg0 + s->unk68[s->unk7A]);
+        n = s->unk78;
+        if (n >= 4) {
+            s->unk58 = _mlspline_entrypoint_13(n, (s32 *)p, s->unk58, arg1, 1.0f, (s32)_mlspline_entrypoint_8);
+        } else if (n >= 3) {
+            s->unk58 = _mlspline_entrypoint_13(n, (s32 *)p, s->unk58, arg1, 1.0f, (s32)_mlspline_entrypoint_7);
+        } else {
+            s->unk58 = _mlspline_entrypoint_13(n, (s32 *)p, s->unk58, arg1, 1.0f, (s32)_mlspline_entrypoint_6);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_16.s")
