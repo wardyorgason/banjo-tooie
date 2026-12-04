@@ -461,26 +461,177 @@ s32 func_800E5390(Struct800E4D28 *arg0)
 }
 #endif
 
+typedef struct HuftNode {
+    u8 e;
+    u8 b;
+    union {
+        u16 n;
+        struct HuftNode *t;
+    } v;
+} HuftNode;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E589C.s")
+#else
+// NONMATCHING: registers (n in s4/k in s3 swapped), stack slots of c/x/u/v/r (same 0x5F8 frame), one beqz vs beqzl in the return tail
+s32 func_800E589C(u32 *b, u32 n, u32 s, u16 *d, u8 *e, HuftNode **t, s32 *m, Struct800E4D28 *ss)
+{
+    u32 c[17];
+    HuftNode r;
+    HuftNode *u[16];
+    u32 v[288];
+    u32 x[17];
+    u32 a;
+    u32 f;
+    s32 g;
+    s32 h;
+    u32 i;
+    u32 j;
+    s32 k;
+    s32 l;
+    u32 *p;
+    HuftNode *q;
+    s32 w;
+    u32 *xp;
+    s32 y;
+    u32 z;
+
+    bzero(c, sizeof(c));
+    p = b;
+    i = n;
+    do {
+        c[*p]++;
+        p++;
+    } while (--i);
+    if (c[0] == n) {
+        *t = NULL;
+        *m = 0;
+        return 0;
+    }
+    l = *m;
+    for (j = 1; j <= 16; j++) {
+        if (c[j]) {
+            break;
+        }
+    }
+    k = j;
+    if ((u32)l < j) {
+        l = j;
+    }
+    for (i = 16; i; i--) {
+        if (c[i]) {
+            break;
+        }
+    }
+    g = i;
+    if ((u32)l > i) {
+        l = i;
+    }
+    *m = l;
+    for (y = 1 << j; j < i; j++, y <<= 1) {
+        y -= c[j];
+    }
+    y -= c[i];
+    c[i] += y;
+    x[1] = j = 0;
+    p = c + 1;
+    xp = x + 2;
+    while (--i) {
+        *xp++ = (j += *p++);
+    }
+    p = b;
+    i = 0;
+    do {
+        if ((j = *p++) != 0) {
+            v[x[j]++] = i;
+        }
+    } while (++i < n);
+    x[0] = i = 0;
+    p = v;
+    h = -1;
+    w = -l;
+    u[0] = NULL;
+    q = NULL;
+    z = 0;
+    for (; k <= g; k++) {
+        a = c[k];
+        while (a--) {
+            while (k > w + l) {
+                h++;
+                w += l;
+                z = g - w;
+                z = z > (u32)l ? l : z;
+                if ((f = 1 << (j = k - w)) > a + 1) {
+                    f -= a + 1;
+                    xp = c + k;
+                    while (++j < z) {
+                        if ((f <<= 1) <= *++xp) {
+                            break;
+                        }
+                        f -= *xp;
+                    }
+                }
+                z = 1 << j;
+                q = (HuftNode *)ss->unk28 + ss->unk2C;
+                ss->unk2C += z + 1;
+                *t = q + 1;
+                *(t = &q->v.t) = NULL;
+                u[h] = ++q;
+                if (h) {
+                    x[h] = i;
+                    r.b = l;
+                    r.e = 16 + j;
+                    r.v.t = q;
+                    j = i >> (w - l);
+                    u[h - 1][j] = r;
+                }
+            }
+            r.b = k - w;
+            if (p >= v + n) {
+                r.e = 99;
+            } else if (*p < s) {
+                r.e = (*p < 256 ? 16 : 15);
+                r.v.n = *p++;
+            } else {
+                r.e = e[*p - s];
+                r.v.n = d[*p++ - s];
+            }
+            f = 1 << (k - w);
+            for (j = i >> w; j < z; j += f) {
+                q[j] = r;
+            }
+            for (j = 1 << (k - 1); i & j; j >>= 1) {
+                i ^= j;
+            }
+            i ^= j;
+            while ((i & ((1 << w) - 1)) != x[h]) {
+                h--;
+                w -= l;
+            }
+        }
+    }
+    return y != 0 && g != 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E5EC0.s")
 
 extern u16 D_80123204[];
-extern u16 D_80123244[];
+extern u8 D_80123244[];
 extern u16 D_80123264[];
-extern u16 D_801232A0[];
+extern u8 D_801232A0[];
 
-s32 func_800E589C(s32 *, s32, s32, u16 *, u16 *, void **, s32 *, Struct800E4D28 *);
+s32 func_800E589C(u32 *, u32, u32, u16 *, u8 *, HuftNode **, s32 *, Struct800E4D28 *);
 s32 func_800E5390(Struct800E4D28 *);
 
 s32 func_800E659C(Struct800E4D28 *arg0)
 {
     s32 i;
-    void *tl;
-    void *td;
+    HuftNode *tl;
+    HuftNode *td;
     s32 bl;
     s32 bd;
-    s32 l[288];
+    u32 l[288];
 
     for (i = 0; i < 144; i++) {
         l[i] = 8;
