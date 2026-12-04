@@ -34,6 +34,8 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+Actor *_subaddiefind_entrypoint_0(f32 *, s32, s32, s32 *);
+void ml_vec3f_add(f32[3], f32[3]);
 s32 _sumultiscore_entrypoint_2(void *, s32 *, s32 *, s32, s32);
 void func_80801734_chstoneballcontrol(Actor *, s32);
 u32 func_800FDC28(u32);
@@ -1270,7 +1272,94 @@ void func_808047E8_chstoneballcontrol(Actor *arg0)
     func_800BD09C(*(void **)actor_getAdditionalMem(arg0, 0));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80804810_chstoneballcontrol.s")
+#else
+// NONMATCHING: f32 locals x/y spilled to stack vs kept in f2/f12, frame 88 vs 72, scheduling; rodata vs R_ labels
+#define CH_STATE(a) ((u32)*(u16 *)((u8 *)(a) + 0x72) >> 10)
+Actor *func_80804810_chstoneballcontrol(Actor *arg0)
+{
+    f32 *pos;
+    s32 sp40;
+    Actor *s;
+    Actor *v1;
+    f32 *spos;
+    f32 *sang;
+    f32 x;
+    f32 y;
+
+    pos = (f32 *)((u8 *)arg0 + 4);
+    s = _subaddiefind_entrypoint_0(pos, 0x155, -1, &sp40);
+    if (s == NULL) {
+        s = _subaddiefind_entrypoint_0(pos, 0x29E, -1, &sp40);
+        if (s == NULL) {
+            s = _subaddiefind_entrypoint_0(pos, 0x1B8, -1, &sp40);
+            if (s == NULL) {
+                return NULL;
+            }
+        }
+    } else {
+        if (CH_STATE(s) != 2 || func_800F0064(pos, 100.0f, (f32 *)((u8 *)s + 4)) != 0) {
+            if (CH_STATE(s) != 6 && CH_STATE(s) != 4 && CH_STATE(s) != 3) {
+                goto check;
+            }
+        }
+        switch (CH_STATE(s)) {
+            case 2:
+                v1 = _subaddiefind_entrypoint_0(pos, 0x155, 2, &sp40);
+                break;
+            case 3:
+                v1 = _subaddiefind_entrypoint_0(pos, 0x155, 3, &sp40);
+                break;
+            case 6:
+                v1 = _subaddiefind_entrypoint_0(pos, 0x155, 6, &sp40);
+                break;
+            case 4:
+                v1 = _subaddiefind_entrypoint_0(pos, 0x155, 4, &sp40);
+                break;
+        }
+        if (v1 != NULL) {
+            if (CH_STATE(v1) == 1 || CH_STATE(v1) == 3) {
+                s = v1;
+            }
+        }
+    }
+check:
+    spos = (f32 *)((u8 *)s + 4);
+    if (CH_STATE(s) == 2) {
+    sang = (f32 *)((u8 *)s + 0x18);
+    x = 0.0f;
+    y = ml_normalizeAngle_f(*(f32 *)((u8 *)s + 0x54) - func_80102D78(arg0, sang));
+    if (y < 90.0f) {
+        y = *(f32 *)((u8 *)s + 0x54) + 65.0f;
+        x = *(f32 *)((u8 *)s + 0x50) * 0.006666667f;
+    } else if (y > 270.0f) {
+        y = *(f32 *)((u8 *)s + 0x54) - 65.0f;
+        x = *(f32 *)((u8 *)s + 0x50) * 0.006666667f;
+    } else {
+        if (*(f32 *)((u8 *)s + 0x50) > 10.0f) {
+            x = *(f32 *)((u8 *)s + 0x50) * 0.002857143f;
+        }
+    }
+    if (x < 25.0f) {
+        x = 25.0f;
+    }
+    if (x < 30.0f) {
+        *(f32 *)((u8 *)arg0 + 0x54) = func_80102D78(arg0, sang);
+        if (func_80102CF4(arg0, 45.0f) == 0 && func_80102CF4(arg0, 90.0f) != 0) {
+            if (rand_f() < 0.8f) {
+                func_80800B4C_chstoneballcontrol(arg0, 8);
+            }
+        }
+    }
+    func_800EFCD8((f32 *)((u8 *)arg0 + 0x18), y, x);
+    ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), pos);
+    return s;
+    }
+    ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), spos);
+    return s;
+}
+#endif
 
 void func_80804B60_chstoneballcontrol(Actor *arg0)
 {
