@@ -166,7 +166,46 @@ void func_8080019C_chfpsgame(Actor** arg0)
 }
 #endif
 
+void func_808003D0_chfpsgame();
+void func_80800CF8_chfpsgame(Actor*, s32);
+void func_808004E0_chfpsgame(Actor*);
+void func_808005B0_chfpsgame(Actor*);
+void func_808006A8_chfpsgame(Actor*);
+void func_8080075C_chfpsgame(Actor*);
+void func_80801C5C_chfpsgame(Actor*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808002FC_chfpsgame.s")
+#else
+// NONMATCHING: switch-index register and store scheduling after _gcstatusDll_entrypoint_11; jtbl label vs .rodata
+void func_808002FC_chfpsgame(Actor* arg0)
+{
+    s32* mem = actor_getAdditionalMem(arg0, 0);
+    s32 state = _gcstatusDll_entrypoint_14();
+
+    mem[1] = 0;
+    func_80800CF8_chfpsgame(arg0, 0);
+    func_80801C5C_chfpsgame(arg0);
+    mem[0] = _gcstatusDll_entrypoint_11();
+    switch (state) {
+    case 1:
+    case 4:
+        func_808003D0_chfpsgame(arg0);
+        break;
+    case 3:
+        func_808004E0_chfpsgame(arg0);
+        break;
+    case 2:
+        func_808005B0_chfpsgame(arg0);
+        break;
+    case 6:
+        func_808006A8_chfpsgame(arg0);
+        break;
+    case 5:
+        func_8080075C_chfpsgame(arg0);
+        break;
+    }
+}
+#endif
 
 void func_808003D0_chfpsgame(Actor* arg0, s32 arg1)
 {
