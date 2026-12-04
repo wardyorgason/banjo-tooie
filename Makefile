@@ -1,6 +1,26 @@
-BUILD_ROOT           := build/us
-LD_SCRIPT            := banjotooie.ld
+# NONMATCHING=1 builds a ROM from the C fallbacks of unmatched functions instead
+# of the original assembly, and skips the `check` (byte-compare) step.
+NONMATCHING ?= 0
+
+ifeq ($(NONMATCHING),1)
+  BUILD_ROOT := build/us-nm
+  LD_SCRIPT  := banjotooie_nm.ld
+  NM_CPPFLAGS := -DNONMATCHING
+else
+  BUILD_ROOT := build/us
+  LD_SCRIPT  := banjotooie.ld
+  NM_CPPFLAGS :=
+endif
+
+# Sources that must be built without -DNONMATCHING even in a NONMATCHING build
+# (their C does not compile yet, or its fallback is known to break the boot).
+# One path per line, relative to the repo root, e.g. src/core2/1EE4270.c
+NM_EXCLUDE_FILE := nonmatching_exclude.txt
+NM_EXCLUDE      := $(shell grep -v '^[[:space:]]*\(#\|$$\)' $(NM_EXCLUDE_FILE) 2>/dev/null)
+
+LD_SCRIPT_SRC        := banjotooie.ld
 SPLAT_YAML           := baserom.us.yaml
+NM_LD_TOOL           := tools/nm_ld_script.py
 ELF                  := $(BUILD_ROOT)/banjotooie_decompressed.elf
 UNCOMPRESSED_ROM     := $(ELF:.elf=.z64)
 DECOMPRESSED_BASEROM := decompressed.us.z64
@@ -22,6 +42,7 @@ BIN_SRCS   := $(shell find $(ASSETS_ROOT) -type f -iname '*.bin' -not -iname "re
 OVERLAYS   := $(shell $(PYTHON3_BIN) tools/list_overlays.py overlays.us.toml)
 
 C_OBJS         := $(addprefix $(BUILD_ROOT)/,$(C_SRCS:.c=.c.o))
+C_EXEMPT_OBJS  := $(filter $(C_OBJS),$(addprefix $(BUILD_ROOT)/,$(NM_EXCLUDE:.c=.c.o)))
 C_BUILD_DIRS   := $(sort $(dir $(C_OBJS)))
 S_OBJS         := $(addprefix $(BUILD_ROOT)/,$(S_SRCS:.s=.s.o))
 S_BUILD_DIRS   := $(sort $(dir $(S_OBJS)))
@@ -60,14 +81,26 @@ ASM_PROC := $(PYTHON3_BIN) tools/asm-processor/asm_processor.py
 
 OPT_LEVEL := -O2
 CFLAGS    := -w -c -Wab,-r4300_mul -non_shared -G 0 -Xcpluscomm $(OPT_LEVEL) -mips2 -woff 807
-CPPFLAGS  := -I include -I $(ULTRALIB_DIR)/include -I src -DBUILD_VERSION=VERSION_$(ULTRALIB_VERSION) -D_FINALROM -DF3DEX_GBI_2
+CPPFLAGS_BASE := -I include -I $(ULTRALIB_DIR)/include -I src -DBUILD_VERSION=VERSION_$(ULTRALIB_VERSION) -D_FINALROM -DF3DEX_GBI_2
+CPPFLAGS  := $(CPPFLAGS_BASE) $(NM_CPPFLAGS)
+# Excluded sources are compiled for the matching build even in a NONMATCHING one.
+ifneq ($(C_EXEMPT_OBJS),)
+$(C_EXEMPT_OBJS): CPPFLAGS := $(CPPFLAGS_BASE)
+endif
 ASFLAGS   := -w -march=vr4300 -mabi=32 -mgp32 -mfp32 -mips3 -mno-abicalls -G0 -fno-pic -gdwarf -c -x assembler-with-cpp -D_LANGUAGE_ASSEMBLY
 LDFLAGS   := -nostdlib -T undefined_syms.us.txt --build-id=none --emit-relocs --whole-archive --no-warn-mismatch
 BINOFLAGS := -I binary -O elf32-tradbigmips
 Z64OFLAGS := -O binary --gap-fill=0x00
 
+ifeq ($(NONMATCHING),1)
+# NONMATCHING build: build the ROM, don't compare it to the original.
+all: $(ROM)
+check: $(ROM)
+	@printf "NONMATCHING build: check skipped\n"
+else
 check: $(ROM)
 	@diff $(DECOMPRESSED_BASEROM) $(UNCOMPRESSED_ROM) && printf "OK\n"
+endif
 
 $(UNCOMPRESSED_ROM): $(ELF)
 	$(OBJCOPY) $(Z64OFLAGS) $< $@
@@ -75,6 +108,15 @@ $(UNCOMPRESSED_ROM): $(ELF)
 $(ROM) : $(UNCOMPRESSED_ROM) $(ELF)
 	tools/rom_compressor $(UNCOMPRESSED_ROM) $(ELF) $(ROM) $(BASEROM) $(DECOMPRESSED_BASEROM)
 	tools/n64crc $@ > /dev/null
+
+# splat's script is generated for the matching build (build/us).  The
+# NONMATCHING copy is derived from it: paths rewritten and, in every segment,
+# catch-all lines for objects whose C adds a section the matching build does
+# not have (see tools/nm_ld_script.py).
+ifeq ($(NONMATCHING),1)
+$(LD_SCRIPT): $(LD_SCRIPT_SRC) $(NM_LD_TOOL)
+	$(PYTHON3_BIN) $(NM_LD_TOOL) --build-root $(BUILD_ROOT) $< $@
+endif
 
 $(PRELIM_LD_SCRIPT): $(LD_SCRIPT)
 	sed 's/$(subst /,\/,$(BUILD_ROOT))\/assets\/overlay.*$$//' $< > $@
@@ -152,7 +194,7 @@ MAKEFLAGS += -r
 .SUFFIXES:
 
 # Phony targets
-.PHONY: clean check setup distclean
+.PHONY: all clean check setup distclean
 
 # Debug variable print target
 print-% : ; $(info $* is a $(flavor $*) variable set to [$($*)]) @true
