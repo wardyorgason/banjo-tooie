@@ -61,6 +61,9 @@ s32 _subaddiefade_entrypoint_0(Actor*);
 f32 ml_map_f(f32, f32, f32, f32, f32);
 s32 timer_reachedZero_dupe(f32*);
 void func_80801B6C_chballoonburst(Actor*);
+s32 _sumultiscore_entrypoint_8(void*, s32, s32);
+void _sumultiscore_entrypoint_11(void*, s32, s32, f32);
+void func_800AA20C(s32, s32);
 s32 _subaddiemulti_entrypoint_5(Actor*);
 void _sumultiscore_entrypoint_7(void*, s32, s32, s32);
 void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
@@ -352,7 +355,58 @@ void func_80801290_chballoonburst(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801338_chballoonburst.s")
+#else
+// NONMATCHING: frame 8 bytes bigger / arr slot, register allocation in the insertion sort swap
+void func_80801338_chballoonburst(Actor* arg0)
+{
+    u8* mem;
+    s32 arr[8];
+    s32 best;
+    s32 i;
+    s32 j;
+    s32 tmp;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    best = -1;
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        arr[i] = _sumultiscore_entrypoint_8(mem + 0x30, i, 6);
+        if (best < arr[i]) {
+            best = arr[i];
+        }
+        func_800AA20C(i, arr[i]);
+    }
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (best == arr[i]) {
+            _sumultiscore_entrypoint_11(mem + 0x30, i, 6, 3.0f);
+        }
+    }
+    for (j = 1; j < _gcstatusDll_entrypoint_11(); j++) {
+        for (i = j; i > 0 && arr[i - 1] < arr[i]; i--) {
+            tmp = arr[i];
+            arr[i] = arr[i - 1];
+            arr[i - 1] = tmp;
+        }
+    }
+    func_800FC6B0(0x16);
+    i = 0;
+    if (arr[0] != arr[1]) {
+        while (_sumultiscore_entrypoint_8(mem + 0x30, i, 6) != arr[0]) {
+            i++;
+        }
+        *(s32*)(mem + 8) = i;
+        val = 0x10CF;
+    } else {
+        val = 0x10D0;
+    }
+    _subaddiemulti_entrypoint_1(0, 0);
+    *(s32*)(mem + 0x10) = val;
+    *(s32*)(mem + 0x14) = 6;
+    func_80101FDC(arg0, 4);
+}
+#endif
 
 void func_8080154C_chballoonburst(Actor* arg0)
 {
