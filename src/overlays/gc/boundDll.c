@@ -143,7 +143,33 @@ void *func_80800280_gcboundDll(s32 *arg0, u8 **arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/gcboundDll_entrypoint_3.s")
+void gcboundDll_entrypoint_3(void *arg0, void *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+{
+    u8 *p;
+    u8 *q;
+    s32 found;
+
+    found = 0;
+    p = func_808013D4_gcboundDll(arg0, arg1, (void *)arg7, NULL);
+    if (p != NULL) {
+        do {
+            if (func_80801484_gcboundDll(arg0, p, (s32)arg1, arg2, arg3) != 0) {
+                func_808001A8_gcboundDll(arg0, (s16 *)p, arg2, arg3, arg4, arg5, arg6, arg7, 0);
+                if (arg7 == 0) {
+                    found = 1;
+                    return;
+                }
+                found = 1;
+            }
+            p = func_808013D4_gcboundDll(arg0, arg1, (void *)arg7, p);
+        } while (p != NULL);
+    }
+    if (arg7 != 0 && found != 0) {
+        return;
+    }
+    q = func_80800280_gcboundDll((s32 *)arg0, (u8 **)((u8 *)arg0 + 4), (s32)arg1);
+    func_808001A8_gcboundDll(arg0, (s16 *)q, arg2, arg3, arg4, arg5, arg6, arg7, 0);
+}
 
 void gcboundDll_entrypoint_4(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5)
 {
