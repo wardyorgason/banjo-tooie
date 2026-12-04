@@ -561,7 +561,34 @@ void func_80803888_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803990_chintrochar.s")
+#else
+// NONMATCHING: original keeps arg0 in s0 and spills mem; we do the reverse (frame 0x28 vs 0x20)
+void func_80803990_chintrochar(Actor* arg0, GraphicsBuffers* arg1)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 2);
+    graphics_resetTextParams();
+    graphics_setTextAlpha(_subaddiefade_entrypoint_0(arg0));
+    graphics_setTextFont(0);
+    func_800B8CB0(1);
+    func_800B7F14(arg1);
+    switch (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x32) {
+    case 0xC:
+        func_800B8F88(arg1, 0xB6, (char*)mem);
+        func_800B8F88(arg1, 0xC2, (char*)(mem + 0x40));
+        break;
+    case 3:
+        func_800B8F88(arg1, 0xB6, (char*)mem);
+        func_800B8F88(arg1, 0xC2, (char*)(mem + 0x40));
+        func_800B8F88(arg1, 0xCE, (char*)(mem + 0x80));
+        break;
+    }
+    func_800B811C(arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803A78_chintrochar.s")
