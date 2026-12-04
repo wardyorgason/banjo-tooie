@@ -1,5 +1,8 @@
 #include "common.h"
+#define _gcnewoption_entrypoint_41 _gcnewoption_entrypoint_41_hdr
 #include "gc/newoption.h"
+#undef _gcnewoption_entrypoint_41
+void _gcnewoption_entrypoint_41(OptionState*, s32);
 #include "core2/1EB3750.h"
 #include "core2/1EB5E70.h"
 #include "core2/1EC4CC0.h"
@@ -114,7 +117,45 @@ void func_808000D0_chmusicmenu(Actor* arg0, OptionState* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_8080021C_chmusicmenu.s")
+#else
+// NONMATCHING: stack slots of a/b 4 bytes off, beql vs beq+move for the guarded arg
+void func_8080021C_chmusicmenu(Actor* arg0, OptionState* arg1)
+{
+    Dh1SixByte a;
+    Dh1SixByte b;
+    s32 i;
+
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+        for (i = 0; i < 12; i++) {
+            _gcnewoption_entrypoint_12(arg1, i, (s16)(i + 10));
+        }
+        if (arg0->actorData[1] != -1) {
+            _gcnewoption_entrypoint_27(arg1, arg0->actorData[1], 1);
+            _gcnewoption_entrypoint_41(arg1, arg0->actorData[1]);
+        }
+        break;
+    case 2:
+        a = D_80801554_chmusicmenu;
+        b = D_8080155C_chmusicmenu;
+        for (i = 0; i < ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[arg0->actorData[6]].unk4; i++) {
+            _gcnewoption_entrypoint_12(arg1, i, (s16)(i + 10));
+            if (func_800FCF50(((MusicMenuOption*)((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[arg0->actorData[6]].unk0)[i].unk0)) {
+                _gcnewoption_entrypoint_13(arg1, i, (u32*)&a);
+            } else {
+                _gcnewoption_entrypoint_13(arg1, i, (u32*)&b);
+            }
+        }
+        if (arg0->actorData[1] == arg0->actorData[6] && arg0->actorData[0] != -1) {
+            _gcnewoption_entrypoint_27(arg1, arg0->actorData[0], 1);
+            _gcnewoption_entrypoint_41(arg1, arg0->actorData[0]);
+        }
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800400_chmusicmenu.s")
 
