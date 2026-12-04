@@ -27,6 +27,19 @@ void func_80101FDC(Actor *, u32);
 void func_800F7C0C(s32, s32, f32);
 void func_800F8300(s32, s32, f32 *);
 
+/* prototypes for this unit (monsterinterior) */
+void func_80101074(void *);
+s32 func_801015D0(Actor *);
+void func_8010DC50(s32);
+void func_8010DCB4(s32);
+void func_8010DD20(Actor *, s32, s32);
+extern s32 D_80801E58_chmonsterinterior;
+s32 func_808017F0_chmonsterinterior(Actor *, s32, s32);
+s32 func_80801930_chmonsterinterior(Actor *, s32);
+void func_80800E0C_chmonsterinterior(Actor *);
+void func_808011BC_chmonsterinterior(Actor *);
+void func_808014E8_chmonsterinterior(Actor *);
+
 extern ActorData D_80801E80_chmonsterinterior;
 ActorData* chmonsterinterior_entrypoint_0()
 {
@@ -344,7 +357,48 @@ void func_808013D0_chmonsterinterior(Actor *arg0)
 void func_808017E8_chmonsterinterior(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808017F0_chmonsterinterior.s")
+#else
+// NONMATCHING: case-body block order, one beql vs beq, and arg2 kept in a stack slot
+s32 func_808017F0_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1)
+    {
+        case 0x1F:
+            if (arg0->unk64_20)
+            {
+                func_8010DD20(arg0, arg0->unk6C_9 - 0x44B, arg2);
+            }
+            else
+            {
+                func_801015D0(arg0);
+            }
+            return 1;
+        case 0x29:
+            if (arg0->unk64_20)
+            {
+                return 1;
+            }
+            func_8010DC50(arg0->unk6C_9 - 0x44B);
+            return 1;
+        case 0x2A:
+            if (arg0->unk64_20)
+            {
+                return 1;
+            }
+            func_8010DCB4(arg0->unk6C_9 - 0x44B);
+            return 1;
+        case 0x40:
+            func_80801930_chmonsterinterior(arg0, arg2);
+            return 1;
+        case 0x99:
+            func_80101074(arg0->unk64_20 ? NULL : &D_80801E58_chmonsterinterior);
+            return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801930_chmonsterinterior.s")
 

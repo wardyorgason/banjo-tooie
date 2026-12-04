@@ -23,11 +23,15 @@ void func_80090C28(PlayerState *self, s32 arg1) {
     self->unk2C->unk18 = arg1;
 }
 
+s32 func_800CCDF4(s32 arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
+s32 func_800CBBC0(s32 arg0);
+void func_801107F0(u8 *self, f32 *arg1);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6A480/func_80090C34.s")
 #else
+// NONMATCHING: registers (a1/a2 vs v1/a0), stack slots +4, beql vs bnel, scheduling
 void func_80090C34(PlayerState *self) {
-    s32 sp54;
     s32 sp50;
     s32 sp4C;
     s32 v1;
@@ -36,15 +40,14 @@ void func_80090C34(PlayerState *self) {
     f32 sp34[3];
     s32 a1;
 
-
     self->unk2C->unk1A = self->unk2C->unk19;
     self->unk2C->unk19 = 0;
-    a1 = func_8008E37C(self) && 1;
-    
-    if ( (self->unk2C->unk18 != 0) || player_isStable(self)
-        || (a1) 
+    a1 = func_8008E37C(self) != 0;
+
+    if ((self->unk2C->unk18 != 0) || player_isStable(self)
+        || (a1)
         || (func_800F3ED0(self) == 0x5) || (bs_getCurrentState(self) == 0xB)
-    ){
+    ) {
         player_getCoords(self, self->unk2C->unkC);
     }
 
@@ -56,21 +59,22 @@ void func_80090C34(PlayerState *self) {
     sp50 = (func_8008E37C(self)) ? 0x6 : 0x1;
     sp44 = self->unk2C->unk0;
     sp40 = self->unk2C->unk4;
-    sp4C =func_800CCDF4(self->unk2C->unkC, &self->unk2C->unk0, &self->unk2C->unk4, 0x12C, sp50);
+    sp4C = func_800CCDF4((s32)self->unk2C->unkC, &self->unk2C->unk0, &self->unk2C->unk4, 0x12C, sp50);
     v1 = (sp4C != 0);
     if (v1) {
         self->unk2C->unk19 = 1;
     }
 
     if ((v1 == 0) && (self->unk2C->unk8 != -1)) {
-        func_801107F0(func_800A4CA8(self), sp34);
-        sp4C = func_800CCDF4(sp34, &sp44, &sp40, 0x384, sp50);
+        func_801107F0((u8 *)func_800A4CA8(self), sp34);
+        sp4C = func_800CCDF4((s32)sp34, &sp44, &sp40, 0x384, sp50);
         if (sp4C) {
-            if(func_800CBBC0(sp44) != self->unk2C->unk8) {
-                sp4C = 0;
-            } else {
+            sp4C = func_800CBBC0(sp44);
+            if (sp4C == self->unk2C->unk8) {
                 self->unk2C->unk0 = sp44;
                 self->unk2C->unk4 = sp40;
+            } else {
+                sp4C = 0;
             }
         }
     }

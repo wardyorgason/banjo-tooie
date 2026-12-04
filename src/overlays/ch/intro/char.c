@@ -81,6 +81,42 @@ void _chanim_entrypoint_6(Actor*);
 void _anseq_entrypoint_5(s32);
 void _chblink_entrypoint_3(s32);
 void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+void _subaddieDll_entrypoint_0(Actor*);
+void _subaddiefade_entrypoint_11(Actor*, s32*);
+void func_8010A800(Actor*, s32);
+void func_80108658(Actor*, s32, s32, Prop*);
+void func_8010A63C(Actor*);
+s16* _anseq_entrypoint_9(s16);
+void _anseq_entrypoint_8(s16*, void*);
+void func_8010588C(Actor*);
+s32 func_801022E4(Actor*);
+void* func_80104248(Actor*);
+void _chblink_entrypoint_2(s32);
+void _chanim_entrypoint_9(Actor*);
+s32 flag_getValue(s32);
+void _chanim_entrypoint_1(s32, s32, s32);
+s32 func_8008FFE8(void);
+void func_8010FFB0(s32, s32, s32);
+void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+void func_8080071C_chintrochar(Actor*);
+void func_80803990_chintrochar(Actor*, GraphicsBuffers*);
+s32 func_801017D0(Actor*);
+void func_800DF47C(s32 (*)(Actor*), Actor*);
+void func_800DF4CC(f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+s32 func_8010347C(Unk80132ED0*);
+void func_800DF944(GraphicsBuffers*, f32*, f32, f32, s32, s32, void*);
+void func_800E39A8(f32*, f32*);
+void func_800EF5A0(f32*, f32*, f32, f32, f32);
+void ml_vec3f_add(f32*, f32*);
+s32 func_801039E4(Unk80132ED0*);
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
+void func_800DF440(s32);
+void func_80101970(Actor*);
+void func_800DF464(f32);
+extern u32 D_80805318_chintrochar[];
+extern u8 func_80804168_chintrochar[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80800000_chintrochar.s")
@@ -113,7 +149,62 @@ void func_80800000_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808000FC_chintrochar.s")
+#else
+// NONMATCHING: only register choice, stack slots, instruction order differ
+void func_808000FC_chintrochar(Actor* arg0)
+{
+    u8* p;
+    s32 flags;
+    s32 other;
+    s32 vals[3];
+
+    p = (u8*)D_80804790_chintrochar + (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 32);
+    flags = *(s32*)(p - 0x638) & 0x3FFFFFFF;
+    other = *(s32*)(p - 0x634) & 0x3FFFFFFF;
+    if (flags & 0x400) {
+        _subaddieDll_entrypoint_0(arg0);
+    }
+    if (other & 0x80800000) {
+        *(u8*)((u8*)arg0 + 0x94) |= 0x40;
+    }
+    if (flags & 0x800000) {
+        *(u8*)((u8*)arg0 + 0x71) |= 0x20;
+    }
+    if (flags & 8) {
+        *(u8*)((u8*)arg0 + 0x70) |= 1;
+    }
+    if (other & 0x80000010) {
+        *(u8*)((u8*)arg0 + 0x7B) |= 2;
+        p = (u8*)D_80804790_chintrochar + (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 32);
+        vals[0] = *(u8*)(p - 0x62C);
+        vals[1] = *(u8*)(p - 0x62B);
+        vals[2] = *(u8*)(p - 0x62A);
+        _subaddiefade_entrypoint_11(arg0, vals);
+    }
+    if (flags & 0x20000) {
+        func_8010A800(arg0, 2);
+    }
+    if (flags & 0x400000) {
+        func_8010A800(arg0, 3);
+    }
+    if (flags & 0x100) {
+        arg0->unk74_0 = 1;
+    }
+    func_80108658(arg0, flags, other, NULL);
+    if (flags & 0x20000) {
+        func_8010A800(arg0, 2);
+    } else if (flags & 0x400000) {
+        func_8010A800(arg0, 3);
+    } else {
+        func_8010A800(arg0, 0);
+    }
+    if (flags & 0x800) {
+        func_8010A63C(arg0);
+    }
+}
+#endif
 
 typedef struct {
     u32 flags;
@@ -311,7 +402,84 @@ void func_80803418_chintrochar(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_808034C4_chintrochar.s")
+#else
+// NONMATCHING: only register choice, stack slots/frame size and instruction order differ
+extern u8 func_8080416C_chintrochar[];
+
+void func_808034C4_chintrochar(Actor* arg0)
+{
+    u8* mem;
+    s16* seq;
+    s32 flags;
+    s32 i;
+    u8* p;
+    void* ctrl;
+    s32 v;
+    s32 sp40[3];
+    s32 sp34[3];
+
+    mem = (u8*)actor_getAdditionalMem(arg0, 2);
+    seq = _anseq_entrypoint_9(*(s16*)(mem + 0xC0));
+    flags = func_80804160_chintrochar[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8];
+    func_8010588C(arg0);
+    if (flags & 0x100) {
+        arg0->rotation[0] = 0.0f;
+    }
+    if (flags & 0x10000) {
+        func_80803F7C_chintrochar(arg0);
+    }
+    if (flags & 0x20000) {
+        i = 0;
+        p = mem;
+        do {
+            func_80803F24_chintrochar(arg0, (void*)func_80106790(*(s32*)(p + 0x104)), i);
+            i++;
+            p += 4;
+        } while (i != 2);
+    }
+    v = func_801022E4(arg0);
+    if (v != *(s32*)(mem + 0xC8)) {
+        *(s32*)(mem + 0xC8) = v;
+        func_8080071C_chintrochar(arg0);
+    }
+    ctrl = func_80104248(arg0);
+    _anseq_entrypoint_8(seq, ctrl);
+    v = *(s16*)(mem + 0xC2);
+    if (v != 0) {
+        _chblink_entrypoint_2(v);
+    }
+    v = *(s16*)(mem + 0xC4);
+    if (v != 0) {
+        _chblink_entrypoint_2(v);
+    }
+    _chanim_entrypoint_9(arg0);
+    if (flags & 0x80000) {
+        _chanim_entrypoint_1((s32)arg0->unk0, 0xD, flag_getValue(0xD));
+    }
+    if (flags & 0x40) {
+        if (flags & 0x40000) {
+            func_8010FFB0(func_8008FFE8(), (s32)sp40, (s32)sp34);
+            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, (u32)sp40);
+        } else {
+            _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        }
+    }
+    if (*(s16*)(mem + 0xC6) != 0) {
+        _suexpression_entrypoint_10(func_8001B798(*(s16*)(mem + 0xC6)), arg0->unk0, 0);
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0) {
+        arg0->unk64_16 = 0;
+    } else {
+        arg0->unk64_16 = arg0->unk64_19;
+    }
+    v = ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8;
+    if (0.0f < ((f32*)func_8080416C_chintrochar)[v]) {
+        _chbadshad_entrypoint_1(arg0, arg0->position, ((f32*)func_8080416C_chintrochar)[v]);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080374C_chintrochar.s")
 
@@ -351,7 +519,66 @@ void func_80803888_chintrochar(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803990_chintrochar.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803A78_chintrochar.s")
+#else
+// NONMATCHING: register choice, stack slots/frame size, instruction order and .rodata vs R_ label differ
+void func_80803A78_chintrochar(Actor* arg0, GraphicsBuffers* arg1)
+{
+    u8* p;
+    s32 flags;
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    f32 sp68[3];
+    s32 v;
+
+    p = (u8*)func_80804160_chintrochar + (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 32);
+    flags = *(s32*)p;
+    if (flags & 2) {
+        if (flags & 0x8000) {
+            *(s32*)&sp60[0] = D_80805318_chintrochar[0];
+            *(s32*)&sp60[1] = D_80805318_chintrochar[1];
+            v = ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) - 0x32;
+            if (v == 3 || v == 4) {
+                sp60[1] -= 20.0f;
+            }
+            if (!(flags & 4) && arg0->rotation[1] != 0.0f) {
+                ml_vec3f_assign_value(sp68, 0.0f, arg0->rotation[1], 0.0f);
+                func_800DF4CC(sp68);
+            }
+            func_800DF47C(func_801017D0, arg0);
+            v = func_8010347C(arg0->unk0);
+            func_800DF944(arg1, sp60, 0.0f, arg0->scale * 0.35f, 0, 1, (void*)v);
+        } else {
+            func_800E39A8(sp54, sp48);
+            func_800EF5A0(sp3C, sp48, 0.0f, 0.0f, -1000.0f);
+            ml_vec3f_add(sp3C, sp54);
+            func_800DF47C(func_801017D0, arg0);
+            if (flags & 4) {
+                func_800DE448(sp3C, sp48, arg0->scale, NULL, func_801039E4(arg0->unk0));
+            } else {
+                func_800DE448(sp3C, arg0->rotation, arg0->scale, NULL, func_801039E4(arg0->unk0));
+            }
+        }
+    } else {
+        if (arg0->unk94_31) {
+            func_800DF440(0);
+        } else {
+            func_80101970(arg0);
+        }
+        if (flags & 0x200) {
+            func_800DF464(((f32*)func_80804168_chintrochar)[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8]);
+        }
+        func_800DF47C(func_801017D0, arg0);
+        func_800DE448(arg0->position, arg0->rotation, arg0->scale, NULL, func_801039E4(arg0->unk0));
+    }
+    if (flags & 0x1000) {
+        func_80803990_chintrochar(arg0, arg1);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803D0C_chintrochar.s")
 
@@ -431,4 +658,36 @@ void func_80804238_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/chintrochar_entrypoint_1.s")
+#else
+// NONMATCHING: only register choice and instruction order differ (same instructions, same branch shape)
+void chintrochar_entrypoint_1(s32 arg0, u8* arg1, u8* arg2, s32 arg3, s32 arg4)
+{
+    u8* mem;
+    u8* p;
+    u8* end;
+
+    mem = (u8*)actor_getAdditionalMem(func_80106790(arg4), 2);
+    switch (arg0) {
+    case 1:
+        end = arg1 + arg3 * 16;
+        p = arg1;
+        while (p < end) {
+            *(s16*)(arg2 + 0xA) = *(s16*)(p + 0xA) + *(s16*)(mem + 0xE0);
+            p += 16;
+            arg2 += 16;
+        }
+        break;
+    case 2:
+        end = arg1 + arg3 * 16;
+        p = arg1;
+        while (p < end) {
+            *(s16*)(arg2 + 0xA) = *(s16*)(p + 0xA) + *(s16*)(mem + 0xE2);
+            p += 16;
+            arg2 += 16;
+        }
+        break;
+    }
+}
+#endif
