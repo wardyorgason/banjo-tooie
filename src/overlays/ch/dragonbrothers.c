@@ -945,7 +945,53 @@ void func_80804DB8_chdragonbrothers(Actor* arg0, u32 arg1)
 }
 #endif
 
+extern u32 D_808053A0_chdragonbrothers[];
+void func_80804DB8_chdragonbrothers(Actor *, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80804E1C_chdragonbrothers.s")
+#else
+// NONMATCHING: scheduling, constant 1 kept in a0 vs at, frame size only
+void func_80804E1C_chdragonbrothers(Actor *arg0) {
+    f32 dt;
+    u8 *mem;
+
+    dt = time_getDelta();
+    if (arg0->unk3C != NULL) {
+        mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+        switch (arg0->unk70_10) {
+            case 1:
+                if (mem[0x58] == 1) {
+                    func_80804DB8_chdragonbrothers(arg0, 2);
+                }
+                break;
+            case 2:
+                if (-500.0f < arg0->position[1]) {
+                    arg0->position[1] = arg0->position[1] - 150.0f * dt;
+                    _subaddieaudioloop_entrypoint_4(arg0, D_80805A50_chdragonbrothers, 1, D_808053A0_chdragonbrothers);
+                } else {
+                    func_80804DB8_chdragonbrothers(arg0, 3);
+                    mem[0x58] = 0;
+                }
+                break;
+            case 3:
+                if (mem[0x58] == 1) {
+                    func_80804DB8_chdragonbrothers(arg0, 4);
+                }
+                break;
+            case 4:
+                if (arg0->position[1] < -200.0f) {
+                    arg0->position[1] = arg0->position[1] + 150.0f * dt;
+                    _subaddieaudioloop_entrypoint_4(arg0, D_80805A50_chdragonbrothers, 1, D_808053A0_chdragonbrothers);
+                } else {
+                    func_80804DB8_chdragonbrothers(arg0, 1);
+                    mem[0x58] = 2;
+                }
+                break;
+        }
+    }
+}
+#endif
 
 extern ActorData D_80805A5C_chdragonbrothers;
 ActorData* chdragonbrothers_entrypoint_4()
