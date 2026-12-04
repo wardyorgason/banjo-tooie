@@ -24,7 +24,7 @@ void bawandglow_entrypoint_2(s32 arg0) {
 #else
 void bawandglow_entrypoint_3(PlayerState *self, s32 arg1) {
     if (self->wandglow->unkC != NULL) {
-        func_8008F880(self->wandglow->unkC);
+        ((void (*)(void *))func_8008F880)(self->wandglow->unkC);
     }
     func_8008EEC4(self, self->wandglow->unk0, arg1, 0x27D);
 }
