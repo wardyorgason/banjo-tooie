@@ -56,7 +56,7 @@ extern void func_80801D94_chchuffy(Actor*, s32);
 extern void func_80802060_chchuffy(Actor*, Unk80132ED0*);
 extern s32 func_80800FBC_chchuffy(Actor*);
 extern s32 func_808016D0_chchuffy(Actor*);
-extern void func_80800864_chchuffy(Actor*, s32, s32);
+extern s32 func_80800864_chchuffy(Actor*, s32, Unk80132ED0*);
 extern void func_80802164_chchuffy(Actor*);
 extern void func_80801DDC_chchuffy(Actor*);
 extern void func_80801B8C_chchuffy(Actor*);
@@ -83,7 +83,6 @@ extern void func_80108B04(Actor*, u32);
 extern s32 func_80102320(Actor*, f32, f32);
 extern s32 func_80101E4C(Actor*, f32*);
 extern s32 func_80101E14(Actor*, f32);
-extern void func_801084B0(s32, Actor**);
 extern s32 activePlayer_includedInTransformMask(s32);
 extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
@@ -102,6 +101,8 @@ extern s32 D_808026C4_chchuffy[];
 extern s32 D_808026D0_chchuffy[];
 extern s32 D_808026DC_chchuffy[];
 extern s32 D_808026E8_chchuffy[];
+extern Actor* func_801084B0(s32, Actor**);
+extern void func_80800818_chchuffy(Actor*, s32, s32);
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -252,7 +253,61 @@ void func_80800818_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800864_chchuffy.s")
+#else
+// NONMATCHING: scratch register numbers only, plus one reload of arg0 for the func_80800818 call
+typedef struct {
+    u32 unk18_0 : 11;
+    u32 unk18_11 : 4;
+    u32 unk18_15 : 17;
+} UffyUnk18;
+
+s32 func_80800864_chchuffy(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    Actor* spawn;
+    Actor* child;
+
+    switch (arg1) {
+    case 0x3D:
+        spawn = func_801084B0(0x316, &arg0);
+        arg0->unk3C = spawn->unk0;
+        spawn->unk3C = arg0->unk0;
+        break;
+    case 0x3E:
+        if (arg0->unk3C == NULL) {
+            break;
+        }
+        child = func_80106790(arg0->unk3C);
+        if (arg2->unk24_22 != 0) {
+            break;
+        }
+        switch (((UffyUnk18*)((u8*)arg0->unk0 + 0x18))->unk18_11) {
+        case 1:
+            *(u8*)((u8*)child + 0x65) |= 0x10;
+            if (activePlayer_includedInTransformMask(1)) {
+                _gcsectionskip_entrypoint_1(0, 0, 0, 1, 0);
+                break;
+            }
+            if (arg0->unk74_30) {
+                break;
+            }
+            func_80800818_chchuffy(arg0, 0x121E, 0);
+            break;
+        case 2:
+            *(u8*)((u8*)child + 0x65) |= 8;
+            if (activePlayer_includedInTransformMask(-1)) {
+                _gcsectionskip_entrypoint_1(0, 0, 0, 2, 0);
+            }
+            break;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808009CC_chchuffy.s")
 
