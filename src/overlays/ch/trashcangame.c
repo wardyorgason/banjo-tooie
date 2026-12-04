@@ -760,7 +760,37 @@ void func_80801D54_chtrashcangame(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801EE8_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808020D8_chtrashcangame.s")
+s32 func_808020D8_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    s16 v;
+
+    switch (arg1) {
+        case 0x2E:
+            v = ((s16 *)&arg2)[0];
+            if (v != 0x13DE && v != 0x13DF) {
+                if (v == 0x13ED) {
+                    func_80801EE8_chtrashcangame(arg0, 3);
+                    return 1;
+                }
+            } else {
+                _gcfrontend_entrypoint_10();
+                return 1;
+            }
+            return 1;
+        case 0x30:
+            if (((s16 *)&arg2)[1] != 0) {
+                return arg0->actorData[1];
+            }
+            return arg0->actorData[2] + 1;
+        case 0x95:
+            _subaddiemulti_entrypoint_0(0);
+            _subaddiemulti_entrypoint_4(0);
+            return 1;
+        case 0x3D:
+            func_808019EC_chtrashcangame(arg0, arg2);
+            return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_808031FC_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_1()
