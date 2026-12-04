@@ -65,8 +65,12 @@ extern s32 D_80801138_chprisonbits;
 extern s32 D_80801144_chprisonbits;
 extern s32 D_80801098_chprisonbits;
 typedef struct {
-    u8 b[0xE];
+    u8 b[0xF];
 } Unk808010F0;
+
+typedef struct {
+    u8 b[5];
+} Unk808010F0Entry;
 
 extern Unk808010F0 D_808010F0_chprisonbits[];
 s32 flag_getMultipleValue(s32, s32);
@@ -123,7 +127,33 @@ void func_8080005C_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
     func_8080003C_chprisonbits(arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_808000C0_chprisonbits.s")
+#else
+// NONMATCHING: the 15-byte struct copy uses lwl/lwr+byte tail instead of lw,lw,lw,lwr (same bytes copied); registers
+void func_808000C0_chprisonbits(Actor* arg0)
+{
+    Unk808010F0 path;
+    u8* p;
+    u8* src;
+    s32 i;
+
+    path = D_808010F0_chprisonbits[0];
+    p = actor_getAdditionalMem(arg0, 1);
+    p[6] = 0;
+    p[0] = 0;
+    if (flag_getMultipleValue(0x32B, 2) == 0) {
+        flag_setMultipleValue(0x32B, rand_iBounded(0, 3) + 1, 2);
+    }
+    src = &path.b[flag_getMultipleValue(0x32B, 2) * 5 - 5];
+    for (i = 0; i < 5; i++) {
+        p[i] = src[i];
+    }
+    p[5] = 0;
+    func_8080005C_chprisonbits(arg0, 0, -0xAF);
+    *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & ~8) | ((flag_getValue(0xD5) << 3) & 8);
+}
+#endif
 
 void func_808001E0_chprisonbits(s32 arg0)
 {
