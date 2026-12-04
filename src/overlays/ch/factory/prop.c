@@ -118,7 +118,37 @@ void func_808001D8_chfactoryprop(Actor* arg0)
     ((u8 *)arg0->actorData)[4] = _subaddieaudioloop_entrypoint_3(((u8 *)arg0->actorData)[4]);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800214_chfactoryprop.s")
+s32 func_80800214_chfactoryprop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret = 0;
+
+    switch (arg1) {
+    case 0x49:
+        if (_glcutDll_entrypoint_19(0x45) == 0) {
+            return ret;
+        }
+        func_80101FDC(arg0, 2);
+        if (arg0->unk6C_9 == 0x3B2) {
+            _capod_entrypoint_13(arg0->unk0, NULL, 3, 0x2910);
+        }
+        break;
+    case 0x4F:
+        func_80101FDC(arg0, 2);
+        break;
+    case 0x95:
+        ((u8 *)arg0->actorData)[4] = 0;
+        ((u8 *)arg0->actorData)[0] = 0;
+        if (flag_getValue(0x18C) != 0 && _glcutDll_entrypoint_19(0x45) == 0 && _glcutDll_entrypoint_20() == 0) {
+            func_80101FDC(arg0, 3);
+            *(f32 *)&arg0->actorData[4] = 0.0f;
+        } else {
+            *(f32 *)&arg0->actorData[4] = 400.0f;
+            *(f32 *)&arg0->actorData[5] = 0.0f;
+        }
+        break;
+    }
+    return ret;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800324_chfactoryprop.s")
@@ -187,7 +217,61 @@ void chfactoryprop_entrypoint_3(s32 arg0, s32 arg1, u8* arg2, s32 arg3, Unk80132
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800674_chfactoryprop.s")
+#else
+// NONMATCHING: stack slots of idx/sp3C are 8 bytes off (0x40/0x44 vs 0x38/0x3C), register numbers, scheduling; .rodata vs R_ labels
+void func_80800674_chfactoryprop(Actor* arg0)
+{
+    f32 sp54;
+    f32 sp48[3];
+    s32 sp3C;
+    s32 idx;
+    f32 sp30;
+    f32 dist;
+
+    if (func_800DB9B0() == 0) {
+        idx = func_800F55FC(character_getActiveIndex());
+        activePlayer_getCoords(sp48);
+        if (idx & 0x8000000) {
+            *(f32 *)&arg0->actorData[7] = 0.3f;
+        } else if (idx & 0x30000000) {
+            *(f32 *)&arg0->actorData[7] = ml_map_f(sp48[2], -1200.0f, -2400.0f, 1.0f, 0.3f);
+        } else {
+            *(f32 *)&arg0->actorData[7] = 1.0f;
+        }
+    } else {
+        *(f32 *)&arg0->actorData[7] = 1.0f;
+        func_800E3980(sp48);
+    }
+    *(f32 *)&arg0->actorData[3] = func_800F15F8(*(f32 *)&arg0->actorData[3], *(f32 *)&arg0->actorData[7], time_getDelta());
+    dist = arg0->position[0] - sp48[0];
+    if (dist < 0.0f) {
+        sp3C = (s32)ml_map_f(dist, 0.0f, -8000.0f, 32767.0f, 14000.0f);
+    } else {
+        sp3C = (s32)ml_map_f(dist, 0.0f, 2000.0f, 32767.0f, 0.0f);
+    }
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = func_800C4350(0, arg0->position, D_80800D08_chfactoryprop);
+    }
+    sp54 = func_800F12D4(*(f32 *)&arg0->actorData[4], 0.0f, 400.0f, 0.4f, 1.0f);
+    sp3C = (s32)((f32)sp3C * (func_800F12D4(*(f32 *)&arg0->actorData[4], 0.0f, 400.0f, 0.4f, 1.0f) * *(f32 *)&arg0->actorData[3]));
+    func_800C31DC(arg0->unk5F, sp54);
+    func_800C3058(arg0->unk5F, sp3C);
+    func_800C4350(arg0->unk5F, arg0->position, NULL);
+    if (func_800D9154((f32 *)&arg0->actorData[6], ml_map_f(*(f32 *)&arg0->actorData[4], 0.0f, 400.0f, 0.8f, 0.3f)) &&
+        *(f32 *)&arg0->actorData[4] > 80.0f && sp3C != 0) {
+        if (((u8 *)arg0->actorData)[0] == 0) {
+            ((u8 *)arg0->actorData)[0] = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+        }
+        sp30 = func_800F12D4(*(f32 *)&arg0->actorData[4], 0.0f, 400.0f, 0.2f, 0.5f);
+        sp54 = rand_fBounded(-0.05f, 0.05f) + sp30;
+        func_800C4B70((s32)(*(f32 *)&arg0->actorData[3] * (f32)sp3C));
+        func_800C4B64(sp54);
+        func_800C4350(((u8 *)arg0->actorData)[0], arg0->position, D_80800D14_chfactoryprop);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800988_chfactoryprop.s")
 

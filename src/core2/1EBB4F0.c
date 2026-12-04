@@ -10,7 +10,7 @@ typedef struct {
     s32 unk14;
     f32 unk18;
     s16 unk1C;
-    s8 unk1E;
+    u8 unk1E;
     u8 unk1F;
     u8 unk20;
     u8 unk21;
@@ -114,7 +114,61 @@ s32 func_800E1C00(ImageStruct* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E1DF4.s")
+#else
+// NONMATCHING: only register numbers and a little scheduling differ
+extern u8 D_801231B0[];
+
+#define GFXW(p, a, b) \
+    { \
+        Gfx *_g = (p); \
+        _g->words.w0 = (a); \
+        _g->words.w1 = (b); \
+    }
+
+void func_800E1DF4(Gfx **arg0, ImageStruct *arg1) {
+    Gfx *gfx;
+
+    gfx = *arg0;
+    GFXW(gfx++, 0xDE000000, (u32)(D_801231B0 - 0x80000000));
+    if (D_8012D470.unk1F == 0) {
+        GFXW(gfx++, 0xE3001801, 0xC0);
+    }
+    GFXW(gfx++, 0xFA000000,
+         ((*(u32 *)&D_8012D470.unk18 & 0xFF) << 8) | (D_8012D470.unk10 << 24) | ((D_8012D470.unk14 & 0xFF) << 16) |
+             (D_8012D470.unk1C & 0xFF));
+    GFXW(gfx++, 0xFB000000,
+         (((D_8012D470.unkC & 0xFF) << 8) | (D_8012D470.unk4 << 24) | ((D_8012D470.unk8 & 0xFF) << 16)) | 0xFF);
+    if (D_8012D470.unk1E > 0 && D_8012D470.unk1E < 5) {
+        GFXW(gfx++, 0xD9FFFFFF, 1);
+        switch (D_8012D470.unk1E) {
+            case 1:
+                GFXW(gfx++, 0xE200001C, 0x504A50);
+                break;
+            case 2:
+                GFXW(gfx++, 0xE200001C, 0x504250);
+                break;
+            case 3:
+                GFXW(gfx++, 0xE200001C, 0x504A70);
+                D_8012D470.unk20 = 0x80;
+                break;
+            case 4:
+                GFXW(gfx++, 0xE200001C, 0x504B70);
+                break;
+        }
+    } else if (D_8012D470.unk1E == 5) {
+        GFXW(gfx++, 0xE200001C, 0x504340);
+    } else {
+        GFXW(gfx++, 0xE200001C, 0x504240);
+    }
+    if (D_8012D470.unk20 != 0) {
+        GFXW(gfx++, 0xE2001E01, 1);
+        GFXW(gfx++, 0xF9000000, D_8012D470.unk20);
+    }
+    *arg0 = gfx;
+}
+#endif
 
 extern void func_800F26B0(MtxF *, f32, f32, f32);
 extern MtxF D_8012D4A8;
@@ -211,7 +265,40 @@ void func_800E22F0(s32 arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E23A4.s")
+#else
+// NONMATCHING: 0xFF is loaded twice (original once, with andi) and register numbers differ
+void func_800E23A4(void) {
+    s32 c;
+    s32 w;
+
+    c = 0xFF;
+    D_8012D470.unk1C = (u8)c;
+    w = D_8012D470.unk1C;
+    D_8012D470.unk2 = 0;
+    D_8012D470.unk30 = 1.0f;
+    D_8012D470.unkC = 0;
+    D_8012D470.unk8 = 0;
+    D_8012D470.unk4 = 0;
+    D_8012D470.unk23 = 0;
+    D_8012D470.unk22 = 0;
+    D_8012D470.unk20 = 0;
+    D_8012D470.unk21 = 0;
+    D_8012D470.unk1E = 0;
+    D_8012D470.unk1F = c;
+    D_8012D470.unk7C = 0;
+    D_8012D470.unk78 = 0;
+    D_8012D470.unk24 = 0x4E20;
+    *(s32 *)&D_8012D470.unk18 = w;
+    D_8012D470.unk14 = w;
+    D_8012D470.unk10 = w;
+    D_8012D470.unk0 = D_8012D470.unk2;
+    D_8012D470.unk28 = 0.0f;
+    D_8012D470.unk2C = D_8012D470.unk30;
+    D_8012D470.unk34 = -10.0f;
+}
+#endif
 
 void func_800E2434(s32 arg0) {
     D_8012D470.unk20 = arg0;
@@ -713,7 +800,25 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBB4F0/func_800E35E0.s")
+void func_800E35E0(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3) {
+    s32 w;
+    s32 h;
+    s32 coords[2];
+
+    if (D_8012D470.unk0 != 0) {
+        w = D_8012D470.unk0;
+    } else {
+        w = ((ImageStruct*)D_8012D470.unk84)->unk8 * 4;
+    }
+    if (D_8012D470.unk2 != 0) {
+        h = D_8012D470.unk2;
+    } else {
+        h = ((ImageStruct*)D_8012D470.unk84)->unkA * 4;
+    }
+    coords[0] = arg2[0] - (w / 2);
+    coords[1] = arg2[1] - (h / 2);
+    func_800E32CC(arg0, arg1, coords, arg3);
+}
 
 void func_800E368C(s32 arg0) {
     func_800E22F0(arg0, D_8012D470.unk84);

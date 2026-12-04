@@ -62,7 +62,50 @@ void func_8080003C_chblackeye(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800128_chblackeye.s")
+#else
+// NONMATCHING: spill slot 0x2C vs 0x28, id in v1 vs a1 (extra move), bnez vs bnezl, scheduling
+typedef struct {
+    u8 pad[0x6C];
+    u16 unk6C;
+    u16 unk6E;
+} BlackeyeUnk6C;
+
+void func_80800128_chblackeye(Actor* arg0, s32 arg1)
+{
+    s32 var;
+    s16 id;
+    u32 x;
+
+    var = 4;
+    if (func_800DA9E4(0xE4, 1) == 0)
+    {
+        var = 0xC;
+        id = 0x100C;
+    }
+    else if (arg1 != 0 && collectable_isCollected(0x19, 7) == 0)
+    {
+        var = 0xC;
+        x = arg0->unk6C_0;
+        id = x + 0x1010;
+        if (x < 2)
+        {
+            ((BlackeyeUnk6C*)arg0)->unk6E = (((BlackeyeUnk6C*)arg0)->unk6E & 0xFE00) | ((x + 1) & 0x1FF);
+        }
+        else
+        {
+            ((BlackeyeUnk6C*)arg0)->unk6E = ((BlackeyeUnk6C*)arg0)->unk6E & 0xFE00;
+        }
+    }
+    else
+    {
+        id = rand_iBounded(0x100D, 0x1010);
+    }
+    _subaddiedialog_entrypoint_11(arg0->unk0, id, var, (f32*)D_80800EAC_chblackeye, 0x6E);
+    *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800224_chblackeye.s")
@@ -134,7 +177,30 @@ void func_80800444_chblackeye(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800478_chblackeye.s")
+#else
+// NONMATCHING: register numbers (v1 vs t1) and .rodata vs R_ float labels only
+void func_80800478_chblackeye(Actor* arg0)
+{
+    f32 sp3C[3];
+    s32 obj;
+    s16 a;
+    s16 b;
+
+    obj = func_800B53A4(4);
+    a = arg0->scale * -5.0f;
+    b = arg0->scale * 5.0f;
+    func_800BA6B0(obj, a, -10, a, b, -15, b);
+    func_800BA4D0((unkStruct800BA198*)obj, (s16)(arg0->scale * 350.0f));
+    func_800BA7C4((unkStruct800BA198*)obj, arg0->scale * 0.06f, arg0->scale * 0.1f);
+    func_800BA7FC((unkStruct800BA198*)obj, arg0->scale * 0.03f, arg0->scale * 0.03f);
+    func_800BA994((unkStruct800BA198*)obj, 0x19, arg0->rotation[1] + 155.0f, 0x19, 45,
+                  arg0->rotation[1] + 205.0f, 75);
+    func_800DBEFC((UNKfunc_800DBEB0_ARG0*)arg0->unk0->unk4, 4, sp3C);
+    func_800BABB8(obj, sp3C, 0, 1.0f, D_80800EB8_chblackeye);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080061C_chblackeye.s")
@@ -176,7 +242,71 @@ void func_80800774_chblackeye(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800838_chblackeye.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800BC4_chblackeye.s")
+#else
+// NONMATCHING: return-1 tail: li v0,1 hoisted into the branch delay path and the shared trailing li v0,1 is dropped
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+} BlackeyeArg2;
+
+s32 func_80800BC4_chblackeye(Actor* arg0, s32 arg1, BlackeyeArg2 arg2)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    switch (arg1)
+    {
+        case 0x29:
+            _suexpression_entrypoint_7(arg0, 1, 0x6E);
+            _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 15.0f);
+            return 1;
+        case 0x2A:
+            _suexpression_entrypoint_8(arg0, 1);
+            return 1;
+        case 0x2E:
+            arg0->unk74_30 = 0;
+            if (arg2.unk0 == 0x1012)
+            {
+                inventory_addValue(0x4E, 2);
+                collectable_collectItem(0x19, 7);
+                collectable_collectItem(0x1A, 7);
+                func_800FC660(0xE);
+                arg0->unk64_19 = 1;
+                func_80800314_chblackeye(arg0, 2);
+            }
+            arg0->unk58 = 25.0f;
+            break;
+        case 0x52:
+            switch (arg0->unk70_10)
+            {
+                case 1:
+                case 2:
+                    ml_vec3f_copy(sp34, arg0->position);
+                    ml_translateAngleDist(sp34, arg0->rotation[1], -150.0f);
+                    _gcdialogcamera_entrypoint_3((f32*)D_8080102C_chblackeye, arg0->scale);
+                    _gcdialogcamera_entrypoint_4(sp34);
+                    break;
+                case 3:
+                    ml_vec3f_copy(sp28, arg0->position);
+                    ml_translateAngleDist(sp28, arg0->rotation[1], -450.0f);
+                    _gcdialogcamera_entrypoint_3((f32*)D_8080103C_chblackeye, arg0->scale);
+                    _gcdialogcamera_entrypoint_4(sp28);
+                    break;
+            }
+            return 1;
+        case 0x1F:
+            func_801015D0(arg0);
+            func_800DF744(3, arg0->unk64_20);
+            func_800DF744(4, 1);
+            return 1;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_8080104C_chblackeye;
 ActorData* chblackeye_entrypoint_0()
