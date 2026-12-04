@@ -30,6 +30,7 @@ extern void *func_80801450_gcboundDll(void *arg0, void *arg1, void *arg2);
 extern void *func_808013D4_gcboundDll(void *arg0, void *arg1, void *arg2, void *arg3);
 extern s32 func_8080132C_gcboundDll(s32 arg0);
 extern s32 func_80801484_gcboundDll(void *arg0, void *arg1, s32 arg2, s16 *arg3, s32 arg4);
+extern s32 func_800F0064(f32 *arg0, f32 arg1, f32 *arg2);
 void gcboundDll_entrypoint_4(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5);
 void gcboundDll_entrypoint_5(void *arg0, u8 *arg1, s16 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
 
@@ -417,4 +418,29 @@ void *func_80801450_gcboundDll(void *arg0, void *arg1, void *arg2)
     return func_80801370_gcboundDll(*(void **)((u8 *)arg0 + 0x10), *(void **)((u8 *)arg0 + 0x14), arg2, arg1, NULL);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80801484_gcboundDll.s")
+#else
+// NONMATCHING: local vector sits 8 bytes higher (sp+0x44 vs sp+0x3C) and the
+// 250000.0f constant lands in .rodata instead of R_808015A0_gcboundDll
+s32 func_80801484_gcboundDll(void *arg0, void *arg1, s32 arg2, s16 *arg3, s32 arg4)
+{
+    f32 sp[3];
+    f32 dy;
+    u8 *p;
+    u8 *end;
+
+    ml_vec3s_to_vec3f(sp, arg3);
+    end = (u8 *)func_80800654_gcboundDll(arg0, arg1);
+    p = (u8 *)func_80800630_gcboundDll(arg0, arg1);
+    for (; (u32)p < (u32)end; p += 0x18) {
+        dy = (f32)arg3[1] - *(f32 *)(p + 4);
+        if (dy * dy < 250000.0f) {
+            if (func_800F0064(sp, (f32)(*(s16 *)(p + 0xC) + arg4), (f32 *)p) != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+#endif
