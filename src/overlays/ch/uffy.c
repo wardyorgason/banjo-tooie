@@ -447,7 +447,38 @@ void func_8080115C_chchuffy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080130C_chchuffy.s")
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} UffyPair8;
+
+s32 _chmumbopad_entrypoint_0(s32);
+void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
+void _sumumbofx_entrypoint_2(void*);
+void _sumumbofx_entrypoint_12(void*, f32*, f32*, f32*);
+void _sumumbofx_entrypoint_15(void*, f32);
+void _sumumbofx_entrypoint_24(void*, f32);
+extern s32 D_80802568_chchuffy[];
+extern s32 D_80802570_chchuffy[];
+extern s32 D_8080257C_chchuffy[];
+
+void func_8080130C_chchuffy(Actor* arg0)
+{
+    void* mem;
+    s32 sp34[2];
+    Vec3f sp28;
+    Vec3f sp1C;
+
+    _sumumbofx_entrypoint_0(arg0, 1, 0x41, (s16)_chmumbopad_entrypoint_0(0));
+    mem = actor_getAdditionalMem(arg0, 1);
+    _sumumbofx_entrypoint_2(mem);
+    _sumumbofx_entrypoint_24(mem, 2.25f);
+    _sumumbofx_entrypoint_15(mem, 3.0f);
+    *(UffyPair8*)sp34 = *(UffyPair8*)D_80802568_chchuffy;
+    sp28 = *(Vec3f*)D_80802570_chchuffy;
+    sp1C = *(Vec3f*)D_8080257C_chchuffy;
+    _sumumbofx_entrypoint_12(mem, sp28.f, (f32*)sp34, sp1C.f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808013E8_chchuffy.s")
 
