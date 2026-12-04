@@ -866,7 +866,53 @@ u32 func_80803D98_chweldarboss(Actor* arg0)
     return idx;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803DD8_chweldarboss.s")
+s32 func_80803DD8_chweldarboss(Actor* arg0)
+{
+    s32 ret = 0;
+
+    switch (arg0->unk70_10) {
+    case 11:
+    case 12:
+        func_80801AA0_chweldarboss(arg0, 0xE);
+        ret = 1;
+        break;
+    case 22:
+    case 23:
+        func_80801AA0_chweldarboss(arg0, 0x19);
+        ret = 1;
+        break;
+    case 38:
+    case 39:
+        func_80801AA0_chweldarboss(arg0, 0x29);
+        ret = 1;
+        break;
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+        break;
+    }
+    return ret;
+}
 
 void func_80803E50_chweldarboss(Actor* arg0)
 {
