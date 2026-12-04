@@ -38,12 +38,63 @@ void func_800B237C(s32 arg0, f32 *arg1, f32 *arg2);
 void *func_800B2400(s32 arg0, s32 arg1);
 void func_800B2540(void *arg0, s32 *arg1);
 void func_800B26C8(void *arg0);
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 unk8;
+    s8 unk9;
+    u8 padA[2];
+} Ds2Node;
+extern void func_80019CD4(void);
+extern void func_80019750(f32 *, f32 *, f32, f32 *);
+extern void func_80019224(f32 *, f32 *);
+extern void func_80019AA0(void *, void *);
+extern void *func_800ADE2C(void *, s32);
+extern void ml_vec3s_to_vec3f(f32 *, s16 *);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+extern f32 ml_vec3f_distance(f32 *, f32 *);
+extern void mlMtxGet(void *);
+extern f32 D_80127EA0[16];
 void func_800B25D8(void *arg0, void *arg1, s32 arg2);
 extern void _dbpalette_entrypoint_0(s32, s32, s32 *);
 void func_800B2464(void *arg0, u32 *arg1, void *arg2);
 extern f32 mlAbsF(f32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0D80.s")
+#else
+// NONMATCHING: stack frame 8 bytes smaller, scheduling
+s32 func_800B0D80(s16 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, void *arg6, f32 *arg7, f32 *arg8) {
+    Ds2Node *p;
+    Ds2Node *end;
+    f32 sp24[3];
+
+    p = (Ds2Node *)((u8 *)arg0 + arg0[0] * 0x18 + 8 + arg0[1] * 0x10);
+    end = p + arg0[2];
+    for (; p < end; p++) {
+        if (arg1 == p->unk8) {
+            break;
+        }
+    }
+    if (p == end) {
+        return 0;
+    }
+    ml_vec3s_to_vec3f(arg7, &p->unk2);
+    ml_vec3f_assign_value(sp24, arg7[0], arg7[1] + p->unk0, arg7[2]);
+    func_80019CD4();
+    func_80019750(arg2, arg3, arg4, arg5);
+    mlMtxGet(D_80127EA0);
+    func_80019AA0(D_80127EA0, func_800ADE2C(arg6, p->unk9));
+    func_80019224(arg7, arg7);
+    func_80019224(sp24, sp24);
+    if (arg8 != NULL) {
+        *arg8 = ml_vec3f_distance(arg7, sp24);
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0ECC.s")
 
