@@ -210,7 +210,13 @@ void func_80017404(u8 arg0, s16 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800174C0.s")
+void func_800174C0(u8 arg0, s32 arg1) {
+    if (!func_80017778(arg0)) {
+        if (D_80079FA0[arg0].unk2 == 0) {
+            func_80017D74(arg0, arg1, 0);
+        }
+    }
+}
 
 void func_80017534(u8 arg0, s32 arg1, s32 arg2) {
     if (!func_80017778(arg0)) {
@@ -228,9 +234,37 @@ s32 func_80017764(s32 arg0) {
     return D_8003F600[arg0];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017778.s")
+#else
+// NONMATCHING: base pointer/field in v0/v1 swapped, so a trailing `move v0,v1` is added
+s32 func_80017778(s32 arg0) {
+    Struct274b *p = &D_80079FA0[arg0];
+    s32 ret;
 
+    ret = p->unk20C == 0;
+    if (ret) {
+        ret = p->unk3 == 0;
+    }
+    return ret;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800177C4.s")
+#else
+// NONMATCHING: base pointer/field in v0/v1 swapped, so a trailing `move v0,v1` is added
+s32 func_800177C4(s32 arg0) {
+    Struct274b *p = &D_80079FA0[arg0];
+    s32 ret;
+
+    ret = p->unk20C == 0;
+    if (ret) {
+        ret = p->unk3 != 0;
+    }
+    return ret;
+}
+#endif
 
 void *func_80017810(s32 arg0) {
     return D_80079FA0[arg0].unk1E0;
