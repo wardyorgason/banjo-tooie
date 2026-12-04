@@ -192,6 +192,41 @@ s32 glsavegame_entrypoint_8(s32 arg0)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_9.s")
+#else
+// NONMATCHING: base symbol chosen as D_80127614 not D_80127614+4 (same effective addresses), so the
+// later unk0/unk10 reads re-emit lui instead of reusing v1; scratch registers and spill slots differ
+typedef struct {
+    u8* unk0[3];
+    s8 unkC[4];
+    u8 unk10;
+    u8 unk11;
+    s8 unk12;
+} GlSavegameSlotView;
+
+s32 glsavegame_entrypoint_9(s32 arg0)
+{
+    GlSavegameSlotView* p;
+    s32 slot;
+    s32 last;
+    s32 ret;
+
+    p = (GlSavegameSlotView*)D_80127614.unk4;
+    slot = p->unkC[arg0];
+    last = p->unkC[3];
+    ret = func_8080036C_glsavegame(slot);
+    if (ret == 0)
+    {
+        p->unkC[arg0] = last;
+        p->unkC[3] = slot;
+        if (p->unk10 != 0)
+        {
+            _glgamedata_entrypoint_6(p->unk0[arg0]);
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_10.s")

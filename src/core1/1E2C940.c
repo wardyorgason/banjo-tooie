@@ -318,7 +318,51 @@ void func_800155BC(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015670.s")
+#else
+// NONMATCHING: frame 40 vs 48, pointer registers spilled vs re-materialised, lui/ori mask split
+typedef struct {
+    u8 pad0[0x1C];
+    s16 unk1C;
+    s16 unk1E;
+    u8 pad20[0x10];
+    s16 unk30;
+    s16 unk32;
+    u8 pad34[0x10];
+    s32 unk44;
+} UnkGfx156;
+
+extern u32 osSetIntMask(u32);
+
+void func_80015670(s32 arg0, s32 arg1) {
+    UnkGfx156 *p;
+    s32 x;
+    s32 y;
+    u32 mask;
+
+    p = (UnkGfx156 *)D_80078F68;
+    x = arg0;
+    if (x < -0x20) {
+        x = -0x20;
+    } else if (x >= 0x21) {
+        x = 0x20;
+    }
+    y = arg1;
+    if (y < -0x28) {
+        y = -0x28;
+    } else if (y >= 0x19) {
+        y = 0x18;
+    }
+    mask = osSetIntMask(0x80401);
+    p->unk1C = x + 0x80;
+    p->unk1E = x + 0x2E0;
+    p->unk30 = y + 0x30;
+    p->unk32 = y + 0x1F4;
+    p->unk44 = *(s32 *)&p->unk30;
+    osSetIntMask(mask);
+}
+#endif
 
 s32 func_8001575C()
 {

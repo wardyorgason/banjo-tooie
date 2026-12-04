@@ -594,7 +594,31 @@ void func_80800C84_chcredits(Actor* arg0, GraphicsBuffers* arg1)
     func_800E44FC(arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800E4C_chcredits.s")
+#else
+// NONMATCHING: shared header declares graphics_setTextColors(s8,...) so 0xFF folds to li -1 (original li 255);
+// 0.95f loads from .rodata not R_808011FC_chcredits; y and alpha+1 use different stack slots
+void func_80800E4C_chcredits(char* arg0, s32 arg1, GraphicsBuffers* arg2, s32 arg3)
+{
+    f32 scale;
+    s32 alpha;
+    s32 y;
+
+    scale = _glglobalsettings_entrypoint_3() ? 0.95f : 1.0f;
+    alpha = (s32)((304.0f - func_800B8CFC(arg0) * scale) / 2.0f);
+    graphics_setTextAlpha(alpha);
+    graphics_setTextColors(0, 0, 0);
+    graphics_setTextScale(scale);
+    func_800B80D0(arg2);
+    y = arg1 + 1;
+    func_800B8E28(arg2, alpha + 1, y, arg0);
+    graphics_setTextColors(0xFF, 0xFF, 0xFF);
+    graphics_setTextScale(scale);
+    func_800B80D0(arg2);
+    func_800B8E28(arg2, alpha + 1, y, arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800F50_chcredits.s")

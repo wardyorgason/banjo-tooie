@@ -605,7 +605,57 @@ void func_80800D90_chcoderoombits(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_80800E28_chcoderoombits.s")
+#else
+// NONMATCHING: IDO unrolls the 13-pair loop (original does not); 0.6f/0.2f load from .rodata not R_80801164/R_80801168; scratch registers differ
+typedef struct {
+    f32 timer;
+    s32 state;
+    s32 unk8;
+} ChRoomBitsAnim;
+
+typedef struct {
+    ChRoomBitsAnim a;
+    ChRoomBitsAnim b;
+} ChRoomBitsAnimPair;
+
+void func_80800E28_chcoderoombits(Actor *arg0)
+{
+    ChRoomBitsAnimPair *p;
+    s32 i;
+
+    p = (ChRoomBitsAnimPair *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x20);
+    for (i = 0; i != 0xD; i++, p++) {
+        switch (p->a.state) {
+        case 0:
+            break;
+        case 1:
+            p->a.state = (s32)(((0.2f - p->a.timer) / 0.2f) * 0.6f);
+            break;
+        case 2:
+            p->a.state = 3;
+            p->a.timer = 0.0f;
+            break;
+        case 3:
+            break;
+        }
+        switch (p->b.state) {
+        case 0:
+            break;
+        case 1:
+            p->b.state = (s32)(((0.2f - p->b.timer) / 0.2f) * 0.6f);
+            break;
+        case 2:
+            p->b.state = 3;
+            p->b.timer = 0.0f;
+            break;
+        case 3:
+            break;
+        }
+    }
+}
+#endif
 
 extern s32 D_80801318_chcoderoombits;
 Actor *func_80106790(Unk80132ED0 *);

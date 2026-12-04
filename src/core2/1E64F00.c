@@ -211,7 +211,34 @@ void func_8008BA5C(void) {
     D_80126CC0.end = D_80126CC0.start + n;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E64F00/func_8008BAC0.s")
+#else
+// NONMATCHING: register allocation (original keeps D_80126CC0 base in t1 and both n copies), loop test and store scheduling only
+Struct_80126CC0 *func_8008BAC0(s32 *arg0) {
+    Struct_80126CC0 *p;
+    Struct_80126CC0 *end;
+    s32 n;
+
+    p = D_80126CC0.start;
+    end = D_80126CC0.end;
+    for (; p < end; p++) {
+        if (p->unk4 != 0) {
+            break;
+        }
+    }
+    if (p == end) {
+        n = D_80126CC0.end - D_80126CC0.start;
+        D_80126CC0.start = heap_realloc(D_80126CC0.start, n * 6 + 0x3C);
+        D_80126CC4 = (Struct_80126CC0 *)((u8 *)D_80126CC0.start + n * 6 + 0x3C);
+        p = (Struct_80126CC0 *)((u8 *)D_80126CC0.start + n * 6);
+        func_8008BBC0(p, D_80126CC0.end);
+    }
+    p->unk4 = 1;
+    *arg0 = (p - D_80126CC0.start) + 1;
+    return p;
+}
+#endif
 
 void func_8008BBC0(Struct_80126CC0 *arg0, Struct_80126CC0 *arg1) {
     Struct_80126CC0 *p;
