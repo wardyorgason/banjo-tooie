@@ -98,7 +98,43 @@ void func_808001B4_chstonedartgunhead(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800224_chstonedartgunhead.s")
+extern void func_80101EE4(Actor*, f32);
+extern s32 func_800E3AA4(f32);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+
+void func_80800224_chstonedartgunhead(Actor* arg0, s32 arg1)
+{
+    if (arg0->unk70_10 == 8) {
+        _subaddieDll_entrypoint_4(arg0, 0);
+    }
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+        case 4:
+            *(f32*)((u8*)arg0 + 0x58) = 0.75f;
+            break;
+        case 5:
+            func_80101EE4(arg0, 0.856f);
+            break;
+        case 3:
+            func_80101EE4(arg0, 0.856f);
+            break;
+        case 6:
+            if ((f32)func_800E3AA4(*(f32*)((u8*)arg0 + 0x48)) < 180.0f) {
+                *(f32*)((u8*)arg0 + 0x2C) = -1.0f;
+            } else {
+                *(f32*)((u8*)arg0 + 0x2C) = 1.0f;
+            }
+            *(f32*)((u8*)arg0 + 0x30) = 20.0f;
+            *(f32*)((u8*)arg0 + 0x58) = 1.159988403f;
+            _subaddieDll_entrypoint_4(arg0, 1);
+            break;
+        case 7:
+            break;
+        case 8:
+            *(f32*)((u8*)arg0 + 0x58) = 20.0f;
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800364_chstonedartgunhead.s")
 
@@ -136,7 +172,7 @@ typedef struct {
     u16 unk72;
 } ChStoneDartGunLocal;
 
-s32 func_80800224_chstonedartgunhead(Actor*, s32);
+void func_80800224_chstonedartgunhead(Actor*, s32);
 void func_80800908_chstonedartgunhead(Actor*, Actor*);
 void func_808000A8_chstonedartgunhead(Actor* arg0);
 
