@@ -106,7 +106,68 @@ void func_80800138_chfpsgame(s32 arg0)
     }
 }
 
+s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+s32 map_getCurrent(void);
+s32 _bsfirstp_entrypoint_3(s32, s32, s32);
+Actor* func_801085CC(s32, Prop*, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_8080019C_chfpsgame.s")
+#else
+// NONMATCHING: spill slot of v is 0x44 instead of 0x40; jtbl label vs .rodata
+void func_8080019C_chfpsgame(Actor** arg0)
+{
+    Actor* act;
+    Unk80132ED0* obj;
+    Prop* props[0x1C];
+    s32 count;
+    s32 i;
+    s32 map;
+    s32 status;
+    s32 v;
+    Actor* spawned;
+
+    act = *arg0;
+    obj = act->unk0;
+    count = _gccubesearch_entrypoint_9(0x2BA, props, 0x1C);
+    map = map_getCurrent();
+    status = _gcstatusDll_entrypoint_19();
+    for (i = 0; i < count; i++) {
+        switch (_bsfirstp_entrypoint_3(map, status, props[i]->unk6_7 - 0x32)) {
+            case 0:
+                v = 0;
+                break;
+            case 1:
+                v = 0x1C8;
+                break;
+            case 2:
+                v = 0x1C9;
+                break;
+            case 3:
+                v = 0x1CA;
+                break;
+            case 4:
+                v = 0x1CB;
+                break;
+            case 5:
+                v = 0x1CC;
+                break;
+            case 6:
+                v = 0x2B8;
+                break;
+            case 7:
+                v = 0x1CD;
+                break;
+        }
+        if (v != 0) {
+            spawned = func_801085CC(v, props[i], props[i]->FlagOrRotation);
+            spawned->unk74_7 = 0x33;
+            act = (Actor*)func_80106790((s32)obj);
+        }
+    }
+    *arg0 = act;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_808002FC_chfpsgame.s")
 
