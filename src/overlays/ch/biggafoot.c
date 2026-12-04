@@ -93,14 +93,226 @@ void func_80800018_chbiggafoot(Actor *arg0) {
     ((f32 *)arg0->actorData)[7] = 3.0f;
 }
 
+void func_800F7F98(u32, s32);
+void func_80108B04(Actor*, u32);
+void _subaddieDll_entrypoint_4(Actor*, u32);
+f32 func_80101F24(Actor*);
+s32 actor_enableCollision(Actor*);
+s32 actor_disableCollision(Actor*);
+s32 func_80101DDC(Actor*);
+s32 func_80101E14(Actor*, f32);
+f32 func_800F3780(f32, s32[], s32);
+void func_80102B2C(Actor*, f32);
+s32 func_8010B990(Actor*, s32);
+f32 func_80013970(f32);
+f32 func_800F15F8(f32, f32, f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+void _sudeflect_entrypoint_3(f32*, f32*, void*, void*, s32);
+void _sudeflect_entrypoint_4(s32, f32*);
+f32 time_getDelta(void);
+void func_80800980_chbiggafoot(Actor *arg0);
+s32 func_808009EC_chbiggafoot(Actor *arg0);
+s32 func_808008FC_chbiggafoot(Actor *arg0);
+void func_808008D4_chbiggafoot(Actor *arg0);
+void func_80800C04_chbiggafoot(Actor *arg0);
+void func_80800BA4_chbiggafoot(Actor *arg0);
+void func_80800A9C_chbiggafoot(Actor *arg0);
+extern s32 D_80801124_chbiggafoot[];
+extern u32 D_8080113C_chbiggafoot[];
+extern u32 D_80801148_chbiggafoot[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800100_chbiggafoot.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x50 (8 bytes extra local space), jump table / 0.35f via .rodata
+void func_80800100_chbiggafoot(Actor *arg0) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 *pos;
+
+    timer_reachedZero(&arg0->unk58);
+    switch (arg0->unk70_10) {
+        case 1:
+            func_80800980_chbiggafoot(arg0);
+            if (func_808009EC_chbiggafoot(arg0)) {
+                func_800F7F98(character_getActiveIndex(), 1);
+                func_80102424(arg0, 4);
+                func_80108B04(arg0, 0);
+                _subaddieDll_entrypoint_4(arg0, 1);
+            } else if (func_808008FC_chbiggafoot(arg0)) {
+                arg0->unk64_20 = 0;
+                func_80102424(arg0, 3);
+            } else {
+                func_808008D4_chbiggafoot(arg0);
+            }
+            break;
+        case 2:
+            func_80800980_chbiggafoot(arg0);
+            break;
+        case 3:
+            if (!arg0->unk64_20) {
+                if (func_80101F24(arg0) > 0.35f) {
+                    actor_enableCollision(arg0);
+                }
+            }
+            func_80800980_chbiggafoot(arg0);
+            if (func_80101DDC(arg0)) {
+                actor_disableCollision(arg0);
+                func_80101FDC(arg0, 1);
+            }
+            break;
+        case 4:
+            arg0->unk54 = arg0->unk50;
+            func_80102BF8(arg0, 0.15f, 5.0f, 120.0f);
+            break;
+        case 5:
+            if (func_80101E14(arg0, 0.9f)) {
+                func_80800BA4_chbiggafoot(arg0);
+            }
+            break;
+        case 6:
+            if (func_80101DDC(arg0)) {
+                func_80102424(arg0, 7);
+            }
+            func_80800C04_chbiggafoot(arg0);
+            break;
+        case 7:
+            func_80800C04_chbiggafoot(arg0);
+            break;
+        case 9:
+            arg0->unk54 = func_80102D78(arg0, (f32 *)arg0->actorData);
+            *(f32 *)&arg0->actorData[3] = func_800F3780(func_80101F24(arg0), D_80801124_chbiggafoot, 3) * 400.0f;
+            func_80102B2C(arg0, time_getDelta() * 100.0f);
+            func_8010B990(arg0, 0x1005);
+            break;
+        case 8:
+        default:
+            break;
+    }
+    if ((s32)arg0->unk70_10 >= 5 && (s32)arg0->unk70_10 < 10) {
+        *(f32 *)&arg0->actorData[6] += time_getDelta() * 400.0f;
+        *(f32 *)&arg0->actorData[5] = ml_map_f(func_80013970(*(f32 *)&arg0->actorData[6]), -1.0f, 1.0f, -0.2f, 0.0f);
+        *(f32 *)&arg0->actorData[4] = func_800F15F8(*(f32 *)&arg0->actorData[4], 1.0f, time_getDelta());
+    }
+    pos = arg0->position;
+    ml_vec3f_copy(sp44, pos);
+    if (_sudeflect_entrypoint_0(pos, 140.0f, 160.0f, 10) & 2) {
+        _sudeflect_entrypoint_4(9, pos);
+    }
+    ml_translateAngleDist(sp44, arg0->unk50, -250.0f);
+    ml_vec3f_assign_value(sp38, 0.0f, arg0->unk50, 0.0f);
+    _sudeflect_entrypoint_3(sp44, sp38, D_8080113C_chbiggafoot, D_80801148_chbiggafoot, 2);
+    func_80800A9C_chbiggafoot(arg0);
+}
+#endif
 
 void func_808004B0_chbiggafoot(s32 arg0)
 {
     flag_setValueFalse(FLAG2_6CD_UNK);
 }
 
+void func_80800840_chbiggafoot(Actor *arg0, s32 arg1, s32 arg2);
+void _capod_entrypoint_3(s32);
+void func_8010D930(s32, s32, f32 *, s32 *);
+extern f32 ml_clamp_f(f32, f32, f32);
+s32 func_800B2768(s32);
+s32 func_80103CB8(Actor *, s32);
+s32 func_800B2840(s32);
+void _dbmorph_entrypoint_3(s32, s32, s32, s32, f32 *);
+s32 func_801015D0(Actor *);
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+f32 func_800F1DF4(f32 *, f32 *);
+Actor *func_80108528(s32, f32 *, s32, Actor **);
+f32 ml_vec3f_distance(f32 *, f32 *);
+extern f32 D_80801154_chbiggafoot[];
+extern s32 D_8080115C_chbiggafoot[];
+extern s32 D_80801170_chbiggafoot[];
+extern f32 D_80801188_chbiggafoot[];
+s32 _capod_entrypoint_17(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_808004D4_chbiggafoot.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x60, saved-register use (s0 holds arg2/p in the original), a few delay slots, jump table via .rodata
+s32 func_808004D4_chbiggafoot(Actor *arg0, s32 arg1, s32 arg2) {
+    f32 sp50[2];
+    f32 sp40[3];
+    s32 sp30;
+    s32 sp2C;
+    Actor *p;
+    f32 *s0;
+    f32 t;
+
+    switch (arg1) {
+        case 46:
+            func_80800840_chbiggafoot(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+            return 1;
+        case 11:
+            if (arg2 == 0x50) {
+                flag_setValueTrue(FLAG_1CC_UNK);
+                actor_mark_delete(arg0);
+                _capod_entrypoint_3(0);
+                return 4;
+            }
+            return 3;
+        case 14:
+            if (arg2 == 0x5A) {
+                p = func_80106790(arg0->unk3C);
+                s0 = D_80801154_chbiggafoot;
+                do {
+                    if (_capod_entrypoint_17(*s0++)) {
+                        func_8010D930(4, p->unk70_0, p->position, D_8080115C_chbiggafoot);
+                        return 3;
+                    }
+                } while (s0 != (f32 *)D_8080115C_chbiggafoot);
+            }
+            return 3;
+        case 63:
+            actor_disableCollision(arg0);
+            arg0->unk64_20 = 1;
+            func_8010D930(1, arg0->unk70_0, arg0->position, D_80801170_chbiggafoot);
+            if (!arg0->unk64_19) {
+                arg0->unk64_19 = 1;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x12B1, 0xE, arg0->position, 0xA8);
+            }
+            return 1;
+        case 31:
+            t = ml_clamp_f(*(f32 *)&arg0->actorData[5] + *(f32 *)&arg0->actorData[4], 0.0f, 1.0f);
+            sp50[1] = t;
+            sp50[0] = t;
+            sp2C = func_800B2768(arg2);
+            sp30 = func_80103CB8(arg0, arg2);
+            _dbmorph_entrypoint_3(sp2C, sp30, func_800B2840(arg2), 1, sp50);
+            func_801015D0(arg0);
+            return 1;
+        case 82:
+            _gcdialogcamera_entrypoint_3(D_80801188_chbiggafoot, arg0->scale);
+            return 1;
+        case 61:
+            func_800F7F98(character_getActiveIndex(), 0);
+            ml_vec3f_copy(sp40, arg0->position);
+            ml_translateAngleDist(sp40, arg0->unk50 - 40.0f, 100.0f);
+            sp40[1] += 60.0f;
+            p = func_80108528(0x44E, (f32 *)arg0->actorData, (s32)func_800F1DF4((f32 *)arg0->actorData, sp40), &arg0);
+            p->unk3C = arg0->unk0;
+            arg0->unk3C = p->unk0;
+            ml_vec3f_copy((f32 *)p->actorData, sp40);
+            ml_vec3f_copy((f32 *)&p->actorData[4], (f32 *)arg0->actorData);
+            t = ml_vec3f_distance((f32 *)arg0->actorData, sp40) / 1600.0f;
+            *(f32 *)&p->actorData[3] = t;
+            p->unk58 = t;
+            _capod_entrypoint_2(arg0->unk0, 0x23, 0);
+            _capod_entrypoint_6(p->unk0, 0x5A, 0x30);
+            return 1;
+        case 10:
+            func_80102424(arg0, 5);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_80800840_chbiggafoot(Actor *arg0, s32 arg1, s32 arg2) {
     arg0->unk58 = 1.5f;

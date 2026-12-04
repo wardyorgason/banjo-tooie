@@ -113,7 +113,87 @@ void func_80800030_chnicecavemen(Actor *arg0) {
     func_80801200_chnicecavemen(arg0);
 }
 
+void func_800F4F34(s32, f32*, f32, f32);
+s32 func_800F7B9C(s32, u32);
+void func_800F82D4(s32, s32);
+s32 func_80101DDC(Actor*);
+void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+void _subaddiepalette_entrypoint_1(Actor*, void*);
+s32 func_80801178_chnicecavemen(Actor *);
+s32 func_8080134C_chnicecavemen(Actor *, u8 *, s32, s32, s32);
+void func_80800CC8_chnicecavemen(Actor *);
+extern u8 D_80801B7C_chnicecavemen[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800128_chnicecavemen.s")
+#else
+// NONMATCHING: the position pointer spill slot is sp+0x28 instead of sp+0x2C; jump table via .rodata
+void func_80800128_chnicecavemen(Actor *arg0) {
+    u8 *mem;
+    f32 *pos;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    pos = arg0->position;
+    func_800F4F34(character_getActiveIndex(), pos, 60.0f, 50.0f);
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(arg0->actorData[4])) {
+            func_800F7B9C(character_getActiveIndex(), 0x93);
+            func_80800AB8_chnicecavemen(arg0, 8);
+        } else {
+            func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_80801810_chnicecavemen, 7, 2);
+        }
+        break;
+    case 5:
+    case 6:
+        func_80801178_chnicecavemen(arg0);
+        if (*(f32 *)(mem + 0x10) > 0.75f) {
+            func_80800AB8_chnicecavemen(arg0, 7);
+        }
+        break;
+    case 7:
+        func_80801178_chnicecavemen(arg0);
+        if (func_80101DDC(arg0)) {
+            if (*(s32 *)(mem + 0x824) != 0) {
+                if (*(s32 *)(mem + 0x824) != 0) {
+                    func_800F82D4(character_getActiveIndex(), 0);
+                    *(s32 *)(mem + 0x824) = 0;
+                }
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17D7, 0xE, pos, 0xA2);
+                func_80800AB8_chnicecavemen(arg0, flag_getValue(arg0->actorData[4]) ? 4 : 2);
+            }
+        }
+        break;
+    case 9:
+        if (flag_getValue(arg0->actorData[4])) {
+            func_80800AB8_chnicecavemen(arg0, 8);
+        } else {
+            func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_80801848_chnicecavemen, 7, 2);
+        }
+        break;
+    case 10:
+        func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_80801880_chnicecavemen, 7, 3);
+        break;
+    case 11:
+        if (func_80101DDC(arg0)) {
+            func_80800AB8_chnicecavemen(arg0, 0xC);
+        }
+        break;
+    case 12:
+        func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_808018B8_chnicecavemen, 4, 4);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 8:
+    default:
+        break;
+    }
+    func_80800CC8_chnicecavemen(arg0);
+    _subaddiepalette_entrypoint_1(arg0, mem + 0x14);
+}
+#endif
 
 void func_808003B8_chnicecavemen(Actor* arg0) 
 {
@@ -390,7 +470,163 @@ s32 func_80800C6C_chnicecavemen(Actor *arg0) {
     return 0;
 }
 
+s32 func_801022E4(Actor *);
+f32 func_80101F24(Actor *);
+s32 func_80101E14(Actor *, f32);
+s32 func_80101E4C(Actor *, f32 *);
+s32 _subaddieskeleton_entrypoint_2(Unk80132ED0 *, s32, f32 *);
+void ml_vec3f_copy(f32[3], f32[3]);
+void ml_translateAngleDist(f32 *, f32, f32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
+int rand_percentChance(f32);
+s32 rand_iBounded(s32, s32);
+void func_8010D930(s32, s32, f32 *, s32 *);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+s32 _subaddieaudioquick_entrypoint_4(Actor *, f32 *, u32 *, u32 *);
+s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+extern s32 D_80801BC0_chnicecavemen[];
+extern s32 D_80801CA0_chnicecavemen[];
+extern u32 D_80801CB8_chnicecavemen[];
+extern u32 D_80801CD0_chnicecavemen[];
+extern s32 D_80801BEC_chnicecavemen[];
+extern u32 D_80801B8C_chnicecavemen[];
+extern u32 D_80801C60_chnicecavemen[];
+extern f32 D_80801D1C_chnicecavemen[];
+extern s32 D_80801CEC_chnicecavemen[];
+extern s32 D_80801CF4_chnicecavemen[];
+extern s32 D_80801D08_chnicecavemen[];
+extern u32 D_80801D28_chnicecavemen[];
+extern u32 D_80801D38_chnicecavemen[];
+extern u32 D_80801D48_chnicecavemen[];
+extern u32 D_80801D5C_chnicecavemen[];
+extern u32 D_80801D70_chnicecavemen[];
+extern u32 D_80801C8C_chnicecavemen[];
+extern u32 D_80801DA8_chnicecavemen[];
+extern u32 D_80801C78_chnicecavemen[];
+extern u32 D_80801D94_chnicecavemen[];
+extern u32 D_80801DB8_chnicecavemen[];
+extern s32 D_80801C1C_chnicecavemen[];
+extern u32 D_80801BA8_chnicecavemen[];
+
+typedef struct {
+    u32 w[7];
+} NcBlob;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800CC8_chnicecavemen.s")
+#else
+// NONMATCHING: the original keeps anim and the CSE'd position pointer on the stack (no s1); ours uses s1, so frame/saved regs differ; jump table and float literals via .rodata
+void func_80800CC8_chnicecavemen(Actor *arg0) {
+    s32 anim;
+    f32 frac;
+    s32 flag;
+    f32 sp88[3];
+    f32 sp7C[3];
+    f32 sp70[3];
+    NcBlob sp54;
+    s32 sp50;
+    s32 sp4C;
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 *pos;
+
+    anim = func_801022E4(arg0);
+    frac = func_80101F24(arg0);
+    flag = 0;
+    switch (anim) {
+    case 0x2CD:
+        if (func_80101E14(arg0, 0.7f)) {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp88)) {
+                ml_vec3f_copy(sp7C, sp88);
+                ml_translateAngleDist(sp7C, arg0->rotation[1], -50.0f);
+                sp7C[1] += 30.0f;
+                func_800BABB8(0, sp88, sp7C, 1.0f, D_80801BC0_chnicecavemen);
+            }
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801CA0_chnicecavemen);
+        }
+        flag = 1;
+        break;
+    case 0x2CF:
+        if (_subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801CB8_chnicecavemen, D_80801CD0_chnicecavemen)) {
+            if (rand_percentChance(0.4f)) {
+                if (_subaddieskeleton_entrypoint_2(arg0->unk0, 5, sp70)) {
+                    func_800BBCB8(sp70, arg0->position, 1.0f, 3, D_80801BEC_chnicecavemen);
+                }
+            }
+        }
+        flag = (0.4f < frac) ? 1 : 0;
+        break;
+    case 0x2CE:
+        sp54 = *(NcBlob *)D_80801B8C_chnicecavemen;
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801C60_chnicecavemen, (u32 *)&sp54);
+        flag = (frac < 0.6f) ? 1 : 0;
+        break;
+    case 0x2D0:
+    case 0x2D1:
+    case 0x2D2:
+        if (func_80101E4C(arg0, D_80801D1C_chnicecavemen)) {
+            func_8010D930(4, arg0->unk70_0, arg0->position, D_80801CEC_chnicecavemen);
+        }
+        if (func_80101E14(arg0, 0.83f)) {
+            func_8010D930(4, arg0->unk70_0, arg0->position, D_80801CF4_chnicecavemen);
+        }
+        if (func_80101E14(arg0, 0.08f)) {
+            func_8010D930(4, arg0->unk70_0, arg0->position, D_80801D08_chnicecavemen);
+        }
+        break;
+    case 0x2D6:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801D28_chnicecavemen, 0.05f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801D38_chnicecavemen, 0.16f);
+        break;
+    case 0x2D4:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801D48_chnicecavemen, D_80801D5C_chnicecavemen);
+        break;
+    case 0x2D3:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801C60_chnicecavemen, D_80801D70_chnicecavemen);
+        break;
+    case 0x2E2:
+        sp50 = 0;
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801C8C_chnicecavemen, D_80801DA8_chnicecavemen);
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801C78_chnicecavemen, 0.3f)) {
+            sp50 = 1;
+            sp4C = 4;
+        }
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801D94_chnicecavemen, 0.84f)) {
+            sp50 = 1;
+            sp4C = 6;
+        }
+        if (sp50 != 0) {
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, sp4C, sp40)) {
+                ml_vec3f_copy(sp34, sp40);
+                ml_translateAngleDist(sp34, arg0->rotation[1] - 30.0f, -20.0f);
+                sp34[1] -= 30.0f;
+                func_800BBCB8(sp40, sp34, 1.0f, rand_iBounded(4, 8), D_80801C1C_chnicecavemen);
+            }
+        }
+        break;
+    case 0x2E1:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801C8C_chnicecavemen, D_80801DB8_chnicecavemen);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801C78_chnicecavemen, 0.3f);
+        break;
+    case 0x2D5:
+    case 0x2D7:
+    case 0x2D8:
+    case 0x2D9:
+    case 0x2DA:
+    case 0x2DB:
+    case 0x2DC:
+    case 0x2DD:
+    case 0x2DE:
+    case 0x2DF:
+    case 0x2E0:
+    default:
+        break;
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, flag, D_80801BA8_chnicecavemen);
+}
+#endif
 
 s32 func_80801178_chnicecavemen(Actor *arg0) {
     void *p;
