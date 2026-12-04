@@ -236,7 +236,28 @@ void func_800EA390(void) {
 void func_800EA398(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA3A0.s")
+#else
+// NONMATCHING: order of the three lui/addiu base setups (scheduling) only
+extern u8 D_80132E78[];
+
+void func_800EA3A0(void)
+{
+    Unk80132DD0* q;
+    f32* v;
+
+    q = D_80132DD0;
+    v = D_80132DD8[0].vec;
+    do {
+        ml_vec3f_clear(v);
+        v += 5;
+        q++;
+        q->unk0 = 0;
+        q->unk4 = 0;
+    } while (v != (f32*)D_80132E78);
+}
+#endif
 
 void func_800EA400(s32 arg0, s32 arg1, f32 *arg2, s32 arg3)
 {
