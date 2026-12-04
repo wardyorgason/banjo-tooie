@@ -14,6 +14,12 @@ void ml_vec3f_add(f32*, f32*);
 void ml_translateAngleDist(f32*, f32, f32);
 void func_800EEC30(f32*, f32, f32, f32);
 f32 rand_fBounded(f32, f32);
+s32 collectable_isSpawned(s32, s32);
+void _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+s32 func_80101E14(Actor*, f32);
+void _suexpression_entrypoint_12(void*, f32, f32);
+extern u32 D_80801210_chmayafarmer;
+extern u32 D_80801220_chmayafarmer;
 void func_80800B9C_chmayafarmer(Actor*);
 s32 func_80800C58_chmayafarmer(Actor*);
 
@@ -89,7 +95,75 @@ void func_80800520_chmayafarmer(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800540_chmayafarmer.s")
+#else
+// NONMATCHING: temp register numbers (t1 vs t2 ...) and 0.9f from .rodata instead of R_ label
+void func_80800540_chmayafarmer(Actor* arg0)
+{
+    f32 sp34[3];
+    void* add;
+
+    func_8010D254(sp34);
+    if (!(arg0->unk64_19) && (sp34[1] < 2000.0f)) {
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        return;
+    }
+    *(u8*)((u8*)arg0 + 0x65) |= 1;
+    add = actor_getAdditionalMem(arg0, 1);
+    _suexpression_entrypoint_10(add, arg0->unk0, 0);
+    _sudeflect_entrypoint_1(arg0->position, 140.0f, 0.0f, 110.0f, 0xE);
+    if (!(arg0->unk74_30)) {
+        if (activePlayer_includedInTransformMask(1) && !collectable_isSpawned(4, 1)) {
+            if (_subaddiedialog_entrypoint_3(arg0->position, (s32)arg0->rotation[1], 0x15E, 0x46, 6)) {
+                if (!func_800DA9E4(0x4D, 1)) {
+                    func_80800000_chmayafarmer(arg0, 2, 0);
+                    func_80800180_chmayafarmer(arg0, 0xF06, 0xB);
+                }
+            } else if (_subaddiedialog_entrypoint_6(arg0->position, (s32)arg0->rotation[1], 0x15E, 0x46, 6)) {
+                func_80800180_chmayafarmer(arg0, 0xF08, 0xB);
+            }
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if ((s32)arg0->unk74_7 > 0) {
+            break;
+        }
+        func_808001CC_chmayafarmer(arg0, 4);
+        break;
+    case 3:
+        arg0->unk54 *= 0.9f;
+        if (func_80101E14(arg0, 0.06f) || func_80101E14(arg0, 0.8f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801210_chmayafarmer);
+        }
+        if (func_80101E14(arg0, 0.999f)) {
+            add = actor_getAdditionalMem(arg0, 1);
+            _suexpression_entrypoint_12(add, 80.0f, 30.0f);
+            if ((s32)arg0->unk74_7 <= 0) {
+                func_808001CC_chmayafarmer(arg0, 4);
+            } else {
+                func_808001CC_chmayafarmer(arg0, 1);
+            }
+        }
+        break;
+    case 4:
+        arg0->unk58 += 1.0f;
+        if (120.0f < arg0->unk58) {
+            func_808001CC_chmayafarmer(arg0, 5);
+        }
+        if (func_80101E14(arg0, 0.75f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801220_chmayafarmer);
+        }
+        break;
+    case 5:
+        if (func_80101E14(arg0, 0.75f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801220_chmayafarmer);
+        }
+        break;
+    }
+}
+#endif
 
 extern s32 collectable_isSpawned(s32, s32);
 extern s32 _glcutDll_entrypoint_20();
