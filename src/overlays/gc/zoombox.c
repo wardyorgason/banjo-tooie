@@ -780,7 +780,36 @@ void gczoombox_entrypoint_31(ZoomboxStruct* arg0) {
     arg0->unk177 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_32.s")
+#else
+// NONMATCHING: same calls, stores and branches; the flag bits are written as one mask each (the original's shift-by-zero folds), v is spilled and reloaded around the calls, branch shape differs
+s32 gczoombox_entrypoint_32(ZoomboxStruct* arg0)
+{
+    s32 v;
+
+    if (arg0 == NULL) {
+        return 0;
+    }
+    v = arg0->unk171;
+    if (v == 0 || v == 11 || v == 9) {
+        return 0;
+    }
+    func_808001D4_gczoombox((char*)arg0 + 0xC0, 0x30);
+    func_808001D4_gczoombox((char*)arg0, 0x30);
+    func_808001D4_gczoombox((char*)arg0 + 0x30, 0x30);
+    *(u8*)((u8*)arg0 + 0x1E5) &= 0x7F;
+    *(u8*)((u8*)arg0 + 0x1E4) &= 0x13;
+    *(u8*)((u8*)arg0 + 0x19D) = 0;
+    *(s32*)((u8*)arg0 + 0x1A0) = 0;
+    if (v == 10 || v == 1 || v == 2 || v == 3 || v == 4) {
+        arg0->unk171 = 10;
+        arg0->unk170 = 3;
+    }
+    gczoombox_entrypoint_14(arg0);
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_33.s")
