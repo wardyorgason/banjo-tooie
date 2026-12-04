@@ -6,6 +6,18 @@ void _gczoombox_entrypoint_8(s32, s32);
 void _gczoombox_entrypoint_21(s32, s32);
 void _gczoombox_entrypoint_32(s32);
 void _gczoombox_entrypoint_37(s32);
+void _gczoombox_entrypoint_20(s32, f32, s32, s32, f32, s32, s32);
+void gcnewoption_entrypoint_42(OptionState*, f32);
+s32 _gczoombox_entrypoint_3(s32);
+void _gczoombox_entrypoint_9(s32);
+void _gczoombox_entrypoint_11(s32);
+void gcnewoption_entrypoint_31(OptionState*, s32, s16);
+s32 _gczoomboxdata_entrypoint_6(s32);
+u16 _gczoomboxdata_entrypoint_5(s32);
+void func_808027DC_gcnewoption(OptionState*, s32);
+void func_80801B5C_gcnewoption(OptionState*);
+void _gczoombox_entrypoint_4(s32);
+u32 _gczoombox_entrypoint_22(ZoomboxStruct*);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -362,13 +374,92 @@ void gcnewoption_entrypoint_27(OptionState* arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_28.s")
+#else
+// NONMATCHING: 0.1f lands in a different .rodata slot and the bitfield scratch regs are t6/t7 vs t7/t8
+void gcnewoption_entrypoint_28(OptionState* arg0) {
+	s32 i;
+	s32 p;
+
+	gcnewoption_entrypoint_42(arg0, 0.1f);
+	((u8*)arg0)[0x1D] |= 0x20;
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		_gczoombox_entrypoint_20(p, 30.0f, 0, 2, 0.1f, 0, 0);
+	}
+	for (i = 0; i < arg0->unk2; i++) {
+		p = *(s32*)((u8*)arg0 + 0x3C + i * 4);
+		if (p != 0) {
+			_gczoombox_entrypoint_20(p, 100.0f, 0, 2, 0.1f, 0, 0);
+		}
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_29(OptionState* arg0, s32 arg1) {
 	arg0->unk1D_3 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_30.s")
+#else
+// NONMATCHING: stack layout of the buffer/pointer, register choice and one delay-slot fill differ
+void gcnewoption_entrypoint_30(OptionState* arg0, s16* arg1) {
+	s16 buf[30];
+	s16* p;
+	s16* q;
+	s32 i;
+	s32 j;
+	s32 found;
+	s32 r;
+	u16 v;
+
+	p = buf;
+	for (i = 0; i < arg0->unk4; i++) {
+		do {
+			found = 0;
+			r = rand_iBounded(12, 210);
+			if (_gczoomboxdata_entrypoint_6(r) == 0) {
+				continue;
+			}
+			v = _gczoomboxdata_entrypoint_5(r);
+			if (v == _gczoomboxdata_entrypoint_5(*(s16*)((u8*)arg0 + 0x236))) {
+				continue;
+			}
+			if (arg1 != 0) {
+				found = 1;
+				if (arg1[0] != -1) {
+					q = arg1;
+					do {
+						if (v == _gczoomboxdata_entrypoint_5(*q)) {
+							found = 0;
+							break;
+						}
+						q++;
+					} while (*q != -1);
+				}
+			}
+			if (found == 0) {
+				continue;
+			}
+			j = i - 1;
+			if (j >= 0) {
+				q = &buf[j];
+				do {
+					if (v == _gczoomboxdata_entrypoint_5(*q)) {
+						found = 0;
+						break;
+					}
+					q--;
+				} while (q >= buf);
+			}
+		} while (found == 0);
+		gcnewoption_entrypoint_31(arg0, i, r);
+		*p++ = r;
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_31(OptionState* arg0, s32 arg1, s16 arg2) {
 	*(s16*)((u8*)arg0 + 0x1DC + arg1 * 2) = arg2;
@@ -414,7 +505,78 @@ void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808019D0_gcnewoption.s")
+#else
+// NONMATCHING: the zoombox pointer is kept in $s4 vs $a0/$s0/$s1 and one delay slot is filled differently
+typedef struct {
+	u8 pad[0x1C];
+	u32 unk1C_5 : 3;
+	u32 unk1C_4 : 1;
+	u32 unk1C_3 : 1;
+	u32 unk1C_0 : 3;
+	u32 unk1D_7 : 1;
+	u32 unk1D_6 : 1;
+	u32 unk1D_5 : 1;
+	u32 unk1D_4 : 1;
+	u32 unk1D_3 : 1;
+	u32 unk1D_2 : 1;
+	u32 unk1D_1 : 1;
+	u32 unk1D_0 : 1;
+	u32 unk1E;
+	u32 unk1F;
+} OptionFlagsWord;
+
+void func_808019D0_gcnewoption(OptionState* arg0) {
+	OptionFlagsWord* f = (OptionFlagsWord*)arg0;
+	s32 i;
+	s32 sel;
+	s32 idx;
+	s32 p;
+	s32 st;
+	s32 on;
+
+	if (!f->unk1D_6) {
+		sel = func_80800038_gcnewoption(arg0, arg0->unk6);
+		for (i = 0; i < arg0->unk2; i++) {
+			idx = func_80800000_gcnewoption(arg0, i);
+			p = func_80800070_gcnewoption(arg0, i);
+			func_808027DC_gcnewoption(arg0, i);
+			if (f->unk1D_3) {
+				on = 0;
+				if (sel == i) {
+					on = 1;
+				}
+				_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4), on);
+			} else {
+				_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4),
+				                         *(u8*)((u8*)arg0 + 0x218 + p));
+			}
+			if (sel == i) {
+				if (_gczoombox_entrypoint_22(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4)) == 0) {
+					func_808010E0_gcnewoption(arg0, p);
+				}
+			}
+			on = 0;
+			if (sel == i) {
+				on = 1;
+			}
+			_gczoombox_entrypoint_21(*(s32*)((u8*)arg0 + 0x3C + idx * 4), sel == i);
+			_gczoombox_entrypoint_4(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+		}
+		func_80801B5C_gcnewoption(arg0);
+	}
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		st = _gczoombox_entrypoint_3(p);
+		_gczoombox_entrypoint_4(p);
+		if (arg0->unk0 == 3 || arg0->unk0 == 4 || arg0->unk0 == 5) {
+			arg0->unk24 = st;
+		}
+	}
+	arg0->unkC = _gldialog_entrypoint_0();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801B5C_gcnewoption.s")
 
@@ -426,13 +588,75 @@ void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_8080241C_gcnewoption.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802534_gcnewoption.s")
+#else
+// NONMATCHING: same instructions, but one branch delay slot is a nop instead of addu s1,s2,s0
+s32 func_80802534_gcnewoption(OptionState* arg0) {
+	s32 i;
+	s32 ret;
+	s32 sel;
+	s32 st;
+
+	ret = 1;
+	for (i = 0; i < arg0->unk2; i++) {
+		if (func_80800070_gcnewoption(arg0, i) != arg0->unk6) {
+			sel = func_80800000_gcnewoption(arg0, i);
+			st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+			switch (st) {
+			case 0:
+				ret = 0;
+				if (st != *(s8*)((u8*)arg0 + 0x94 + sel)) {
+					_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+					_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+				}
+				break;
+			case 2:
+				break;
+			case 4:
+				ret = 0;
+				if (st != *(s8*)((u8*)arg0 + 0x94 + sel)) {
+					_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x3C + sel * 4));
+				}
+				break;
+			}
+			*(s8*)((u8*)arg0 + 0x94 + sel) = st;
+		}
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802674_gcnewoption.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808027DC_gcnewoption.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80802998_gcnewoption.s")
+void func_80802998_gcnewoption(OptionState* arg0) {
+	s16 sel;
+	s32 p;
+
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p == 0) {
+		return;
+	}
+	if (arg0->unk28 == 0 && arg0->unk2A == 0) {
+		return;
+	}
+	if (arg0->unk30 <= 0.0f) {
+		sel = arg0->unk26 + 1;
+		if (arg0->unk2A < sel) {
+			sel = arg0->unk28 - 1;
+		}
+		_gczoombox_entrypoint_32(p);
+		_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+		                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), sel));
+		arg0->unk1D_2 = 1;
+		arg0->unk26 = sel;
+		arg0->unk30 = arg0->unk2C;
+	} else if (_gczoombox_entrypoint_3(p) == 3) {
+		arg0->unk30 -= time_getDelta();
+	}
+}
 
 void func_80802A9C_gcnewoption(OptionState* arg0) {
 	s32 i;
@@ -556,7 +780,46 @@ u32 gcnewoption_entrypoint_43(OptionState* arg0, u32 arg1, s32 arg2) {
 	return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_44.s")
+#else
+// NONMATCHING: float literals land in different .rodata slots and the flags word loads to v0 vs v1
+typedef struct {
+	u8 pad[0x1C];
+	u32 unk1C_5 : 3;
+	u32 unk1C_4 : 1;
+	u32 unk1C_3 : 1;
+	u32 unk1C_0 : 3;
+	u32 unk1D_7 : 2;
+	u32 unk1D_5 : 1;
+	u32 unk1D_4 : 1;
+	u32 unk1D_3 : 1;
+	u32 unk1D_2 : 1;
+	u32 unk1D_1 : 1;
+	u32 unk1D_0 : 1;
+} OptionFlags32;
+
+void gcnewoption_entrypoint_44(OptionState* arg0, s32 arg1) {
+	OptionFlags32* f = (OptionFlags32*)arg0;
+
+	arg0->unk1D_4 = arg1;
+	if (arg1 != 0) {
+		_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 0.0f, 0, 2, 0.1f, 0, 0);
+		return;
+	}
+	if (!f->unk1D_2) {
+		_gczoombox_entrypoint_32(*(s32*)((u8*)arg0 + 0x20));
+		_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x20),
+		                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), arg0->unk26));
+		arg0->unk1D_2 = 1;
+	}
+	if (f->unk1D_5) {
+		_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 30.0f, 0, 2, 0.1f, 0, 0);
+	} else {
+		_gczoombox_entrypoint_20(*(s32*)((u8*)arg0 + 0x20), 15.0f, 0, 2, 0.1f, 0, 0);
+	}
+}
+#endif
 
 s32 gcnewoption_entrypoint_45(OptionState* arg0) {
 	return arg0->unk6;
