@@ -458,10 +458,6 @@ void func_80800A98_ncpoddialog(f32 *arg0, NcPodDialogAngles *arg1, f32 arg2, f32
     ml_vec3f_add(arg0, sp24);
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800B28_ncpoddialog.s")
-#else
-// NONMATCHING: register choice in the extent maths and branch-likely vs plain branch in the bounds tests
 typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
@@ -469,6 +465,12 @@ typedef struct {
     /* 0xC */ s32 unkC;
 } NcPodDialogBounds;
 
+s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *arg2, NcPodDialogBounds *arg3, s32 arg4, f32 *arg5, f32 *arg6);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800B28_ncpoddialog.s")
+#else
+// NONMATCHING: register choice in the extent maths and branch-likely vs plain branch in the bounds tests
 s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *arg2, NcPodDialogBounds *arg3, s32 arg4, f32 *arg5, f32 *arg6)
 {
     f32 sp48[2];
@@ -503,7 +505,53 @@ s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *a
 }
 #endif
 
+void func_800A8A04(s32, s32 *, s32 *, s32 *, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800D10_ncpoddialog.s")
+#else
+// NONMATCHING: frame 136 vs 128 and saved-register numbers, i++ scheduled after the call, 0x72 folded to a float constant (lui 0x42e4) where the original does li+mtc1+cvt.s.w
+void func_80800D10_ncpoddialog(NcPodDialog *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 sp78[2];
+    f32 sp70[2];
+    NcPodDialogBounds bnd;
+    f32 f20;
+    s32 mid;
+    s32 cy;
+    s32 i;
+
+    i = 0;
+    func_800A8A04(0, &bnd.unk0, &bnd.unk4, &bnd.unk8, &bnd.unkC);
+    bnd.unk4 = 0x1C;
+    bnd.unkC = 0xC8;
+    mid = (s32)((f32)bnd.unk8 * 0.5f + (f32)bnd.unk0);
+    func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 0, sp70, sp78);
+    if (arg0->unk211 != 8 && arg0->unk211 != 9) {
+        f20 = (f32)mid;
+        for (i = 0; f20 < sp70[0] && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 1, sp70, sp78);
+        }
+        for (i = 0; sp70[0] < f20 && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 2, sp70, sp78);
+        }
+        cy = 0x72;
+        f20 = (f32)cy;
+        for (i = 0; sp70[1] < f20 && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 3, sp70, sp78);
+        }
+        for (i = 0; f20 < sp70[1] && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 4, sp70, sp78);
+        }
+    }
+    if (arg0->unk217 == 0) {
+        for (i = 0; func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 5, sp70, sp78) && i < 10; i++) {
+        }
+    }
+    for (; !func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 6, sp70, sp78) && i < 10; i++) {
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801058_ncpoddialog.s")
