@@ -68,6 +68,8 @@ f32 func_80013970(f32);
 s32 _subaddiemarker_entrypoint_0(void *, s32, f32 *, s32);
 s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
 void _susubgame_entrypoint_0(Actor *, void *, s32);
+void func_800E3980(f32 *);
+f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -371,4 +373,37 @@ void func_80801CE4_chwaspnestgame(Actor *arg0) {
     arg0->rotation[1] = rot[1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801D28_chwaspnestgame.s")
+#else
+// NONMATCHING: f32 pos[] 4 bytes higher on the stack; copy-back loop uses a byte counter vs the original's count-against-i.
+void func_80801D28_chwaspnestgame(Actor *arg0) {
+    Actor *actor;
+    u8 *mem;
+    f32 pos[3];
+    f32 dist;
+    s32 i;
+    s32 j;
+
+    actor = func_80106790(arg0->unk3C);
+    mem = actor_getAdditionalMem(actor, 0);
+    func_800E3980(pos);
+    dist = ml_vec3f_distance(arg0->position, pos);
+    for (i = 0; i < 2; i++) {
+        if (!(((f32 *)mem)[i + 6] < 0.0f) && !(dist < ((f32 *)mem)[i + 6])) {
+            continue;
+        }
+        break;
+    }
+    if (i < 2) {
+        if (i <= 0) {
+            for (j = 1; j > 0; j--) {
+                ml_vec3f_copy((f32 *)(mem + j * 0xC), (f32 *)(mem + (j - 1) * 0xC));
+                ((f32 *)mem)[j + 6] = ((f32 *)mem)[j + 5];
+            }
+        }
+        ml_vec3f_copy((f32 *)(mem + i * 0xC), arg0->position);
+        ((f32 *)mem)[i + 6] = dist;
+    }
+}
+#endif
