@@ -25,6 +25,15 @@ typedef struct {
     /* 0x65 */ u8 unk65;
 } NcPodUCam;
 
+/* prototypes for the functions in this file (exact types; floats matter) */
+f32 _glintrosyncDll_entrypoint_5(void);
+f32 time_getDelta(void);
+void *func_8001B798(s16);
+f32 _susplinet_entrypoint_9(void *);
+void _susplinet_entrypoint_11(void *, f32);
+void _susplinet_entrypoint_16(void *, f32, f32);
+void _suspline_entrypoint_16(void *);
+
 void func_80800000_ncpoducam(NcPodUCam *arg0)
 {
     ml_vec3f_clear(arg0->unk4);
@@ -192,7 +201,30 @@ void func_808007D0_ncpoducam(NcPodUCam *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800854_ncpoducam.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800944_ncpoducam.s")
+void func_80800944_ncpoducam(NcPodUCam *arg0)
+{
+    f32 delta;
+    void *s;
+    f32 unk;
+
+    if (arg0->unk65) {
+        delta = _glintrosyncDll_entrypoint_5();
+    } else {
+        delta = time_getDelta();
+    }
+    switch (arg0->unk60) {
+        case 8:
+            s = func_8001B798(arg0->unk2);
+            unk = _susplinet_entrypoint_9(s);
+            _susplinet_entrypoint_11(s, unk);
+            _susplinet_entrypoint_16(s, unk, unk + 100.0f * delta);
+            break;
+        case 5:
+        case 6:
+            _suspline_entrypoint_16(func_8001B798(arg0->unk0));
+            break;
+    }
+}
 
 void _susplinet_entrypoint_17(void *);
 void _susplinet_entrypoint_7(void *, s32, f32 *);
