@@ -396,7 +396,21 @@ void func_808023AC_chstoneballcontrol(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80802418_chstoneballcontrol.s")
+#else
+// NONMATCHING: register numbers only (alpha conversion uses t6/t8 in the original, v0 in ours)
+void func_80802418_chstoneballcontrol(Actor *arg0)
+{
+    u32 a;
+
+    arg0->position[1] -= 5.0f;
+    a = arg0->alpha;
+    a = (u32)((f32)a * 0.7f);
+    arg0->alpha = a;
+    arg0->scale *= 0.95f;
+}
+#endif
 
 void func_808024F8_chstoneballcontrol(Actor *arg0)
 {
