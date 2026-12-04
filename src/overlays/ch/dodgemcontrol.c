@@ -1113,7 +1113,82 @@ void func_80801C18_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801C60_chdodgemcontrol.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x50 (a1 base register for the local array stores), dead li a1,7 / li a1,-7 in the switch prologue
+typedef struct {
+    s32 v[3];
+} DodgemS32x3;
+
+extern DodgemS32x3 D_80804EB4_chdodgemcontrol;
+extern DodgemS32x3 D_80804EC0_chdodgemcontrol;
+extern s16 D_80804ECC_chdodgemcontrol[];
+extern void _subaddiefade_entrypoint_6(Actor *);
+extern s32 _subaddiefade_entrypoint_0(Actor *);
+extern f32 time_getDelta(void);
+extern void func_800C8E84(s32);
+
+void func_80801C60_chdodgemcontrol(Actor *arg0)
+{
+    Actor *other;
+    u8 *mem;
+
+    other = func_80106790(arg0->unk3C);
+    mem = (u8 *)actor_getAdditionalMem(other, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        _subaddiefade_entrypoint_6(arg0);
+        if (_subaddiefade_entrypoint_0(arg0) == 0xFF) {
+            func_80801C18_chdodgemcontrol(arg0, (s32)other, 2);
+        }
+        break;
+    case 2:
+        if (0.0f < arg0->unk58) {
+            arg0->unk58 = arg0->unk58 - time_getDelta();
+        } else {
+            func_80801C18_chdodgemcontrol(arg0, (s32)other, 3);
+        }
+        break;
+    case 3:
+        _subaddiefade_entrypoint_6(arg0);
+        break;
+    }
+    switch (arg0->unk70_10) {
+    case 3: {
+        DodgemS32x3 v = D_80804EB4_chdodgemcontrol;
+
+        v.v[mem[0xB6 + arg0->unk6C_0]] = _subaddiefade_entrypoint_0(arg0);
+        func_800C8E84(*(s32 *)((u8 *)arg0 + 0x50));
+        if (_subaddiefade_entrypoint_0(arg0) == 0) {
+            mem[0xAC + arg0->unk6C_0] = 0;
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    case 1: {
+        DodgemS32x3 v = D_80804EC0_chdodgemcontrol;
+
+        v.v[mem[0xB6 + arg0->unk6C_0]] = _subaddiefade_entrypoint_0(arg0);
+        func_800C8E84(*(s32 *)((u8 *)arg0 + 0x50));
+        break;
+    }
+    }
+    if ((s32)arg0->unk70_10 < 3) {
+        switch (mem[0xAC + arg0->unk6C_0]) {
+        case 2:
+            func_80801B94_chdodgemcontrol(arg0, D_80804ECC_chdodgemcontrol[mem[0xB6 + arg0->unk6C_0]]);
+            mem[0xAC + arg0->unk6C_0] = 0;
+            actor_mark_delete(arg0);
+            break;
+        case 3:
+            mem[0xAC + arg0->unk6C_0] = 0;
+            actor_mark_delete(arg0);
+            break;
+        }
+    }
+}
+#endif
 
 typedef struct {
     u8 pad0[0x50];

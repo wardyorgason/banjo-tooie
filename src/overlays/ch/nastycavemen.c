@@ -413,7 +413,7 @@ void func_80800BE0_chnastycavemen(Actor* arg0)
 #endif
 
 extern s32 func_801017D0(Actor*);
-extern void func_80101808(Actor*, s32 (*)(Actor*));
+extern s32 func_80101808(Actor*, s32 (*)(Actor*));
 void func_80800E68_chnastycavemen(Actor* arg0, s32 arg1)
 {
     func_80101808(arg0, func_801017D0);

@@ -4488,7 +4488,76 @@ void func_80808100_bsfirstp(PlayerState* self, s32 arg1)
     func_808085A8_bsfirstp(sp1C, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808148_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x100 vs 0x108 (20-byte unexplained gap in locals), s3/s4 swap, f0/f2 allocation and one nop in the t computation, .rodata vs R_ labels
+s32 func_800F36D4(s32*, s32*);
+
+void func_80808148_bsfirstp(PlayerState* self, f32* out)
+{
+    f32 coords[3];
+    f32 a[3];
+    f32 d[3];
+    f32 c[3];
+    f32 b[3];
+    f32 e[3];
+    u8 bytes[12];
+    s32 m[3][3];
+    f32 mtx[3][3];
+    f32 ratio;
+    f32 t;
+    f32 tmp;
+    s32 i;
+    s32 j;
+
+    out[2] = 255.0f;
+    out[1] = 255.0f;
+    out[0] = 255.0f;
+    player_getCoords(self, coords);
+    if ((func_80096628(self) << 10) < 0) {
+        return;
+    }
+    func_80096604(self, mtx);
+    func_800965E0(self, bytes);
+    for (i = 0; i < 3; i++) {
+        mtx[i][1] = 0.0f;
+        for (j = 0; j < 3; j++) {
+            m[i][j] = bytes[i * 4 + j];
+        }
+    }
+    if (func_800F36D4(m[0], m[1]) && func_800F36D4(m[0], m[2])) {
+        ml_vec3i_to_vec3f(out, m[0]);
+        return;
+    }
+    coords[1] = 0.0f;
+    ml_getdiff_vec3f(a, coords, mtx[0]);
+    a[1] = 0.0f;
+    ml_getdiff_vec3f(b, mtx[0], mtx[1]);
+    b[1] = 0.0f;
+    ml_getdiff_vec3f(c, mtx[2], mtx[1]);
+    c[1] = 0.0f;
+    tmp = c[0];
+    c[0] = -c[2];
+    c[2] = tmp;
+    t = ml_vec3f_dot_product(a, c);
+    if (t == 0.0f) {
+        t = 0.1f;
+    }
+    t = -(b[0] * c[0] + b[1] * c[1] + b[2] * c[2]) / t;
+    ml_vec3f_assign_value(e, a[0] * t + mtx[0][0], 0, a[2] * t + mtx[0][2]);
+    ml_getdiff_vec3f(d, e, mtx[1]);
+    ratio = ml_vec3f_magnitude(d) / (ml_vec3f_magnitude(c) + 0.01f);
+    for (i = 0; i < 3; i++) {
+        out[i] = (f32)m[1][i] + (f32)(m[2][i] - m[1][i]) * ratio;
+    }
+    ml_getdiff_vec3f(d, e, mtx[0]);
+    ratio = 1.0f - ml_vec3f_magnitude(a) / (ml_vec3f_magnitude(d) + 0.01f);
+    for (i = 0; i < 3; i++) {
+        out[i] = out[i] + ((f32)m[0][i] - out[i]) * ratio;
+    }
+}
+#endif
 
 f32 ml_mapNormal_f(f32 value, f32 min, f32 max);
 

@@ -108,6 +108,7 @@ extern s32 D_80802B50_chfactorymagnet;
 extern s32 D_80802B58_chfactorymagnet;
 f32 ml_map_f(f32, f32, f32, f32, f32);
 s32 func_801015D0(Actor*);
+void func_800187B4(s32, f32, f32, f32);
 void func_800DF744(s32, s32);
 void func_800F18FC(f32*, f32*, f32*);
 f32 ml_vec3f_distance(f32*, f32*);
@@ -1051,7 +1052,31 @@ void func_80801FB8_chfactorymagnet(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808022D8_chfactorymagnet.s")
+#else
+// NONMATCHING: temp registers t6/t7 vs t7/t8 around the 0x65 byte or
+s32 func_808022D8_chfactorymagnet(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF830(2);
+        return 1;
+    case 0xA:
+        *(u8*)((u8*)arg0 + 0x65) |= 1;
+        func_80101FDC(arg0, 2);
+        func_800187B4(0, 1.0f, 2.0f, 0.5f);
+        return 1;
+    case 0x4F:
+        func_80101FDC(arg0, 4);
+        func_800187B4(0, 2.0f, 1.0f, 0.5f);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 extern ActorData D_80802AB4_chfactorymagnet;
 ActorData* chfactorymagnet_entrypoint_3()
