@@ -242,7 +242,30 @@ void func_80800780_chcactusofstrength(Actor *arg0)
     _subaddieDll_entrypoint_4(arg0, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800824_chcactusofstrength.s")
+#else
+// NONMATCHING: every local stack slot is 4-8 bytes high and the frame is 8 too big
+void func_80800824_chcactusofstrength(Actor *arg0, f32 arg1)
+{
+    s32 pad;
+    f32 sp80[3];
+    f32 sp74[3];
+    f32 sp68[3];
+    s32 handle;
+    s32 i;
+
+    ml_vec3f_copy(sp74, arg0->position);
+    ml_vec3f_copy(sp68, sp74);
+    sp68[1] += arg1;
+    handle = func_800B53A4(2);
+    for (i = 0; i < 2; i++) {
+        ml_vec3f_getVecFromYaw(sp80, rand_fBounded(0.0f, 270.0f), 20.0f);
+        ml_vec3f_add(sp80, sp74);
+        func_800BABB8(handle, sp80, sp68, 1.0f, D_80800DD8_chcactusofstrength);
+    }
+}
+#endif
 
 extern u32 D_80800E08_chcactusofstrength[];
 void _subaddieaudioloop_entrypoint_2(Actor *);
