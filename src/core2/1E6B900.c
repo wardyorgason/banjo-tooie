@@ -817,8 +817,8 @@ s32 func_80093F30(PlayerState* arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093F7C.s")
 #else
 // NONMATCHING: only register allocation / stack slots differ ($a0 kept live across the
-// call vs copied to $a2 and spilled). Needs the 2-arg prototype in core2/1E6B900.h:
-//     PlayerState* func_80093F7C(PlayerState*, s32);
+// call vs copied to $a2 and spilled). The .s takes two args ($a0, $a1); the header
+// declares it with an empty parameter list so the one-arg caller at line 303 still builds.
 typedef struct {
     u8 pad[0x10C];
     s32 unk10C;

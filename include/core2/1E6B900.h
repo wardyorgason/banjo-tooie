@@ -86,7 +86,7 @@ void func_80093584(PlayerState*);
 void func_800936E8(PlayerState*, s32);
 void func_80093700(PlayerState*, s32);
 s32 func_80093DF4(PlayerState*, s32);
-PlayerState* func_80093F7C(PlayerState*);
+PlayerState* func_80093F7C();
 s32 func_80094348(PlayerState*, s32);
 void func_80094390(PlayerState*);
 s32 func_800944E0(PlayerState *, s32);
