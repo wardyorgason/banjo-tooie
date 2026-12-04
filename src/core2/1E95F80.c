@@ -3,16 +3,38 @@
 #include "core1/heap.h"
 
 typedef struct {
-    u8 pad0[0xD];
-    u8 unkD;
-    u8 padE[0x2];
-    u8 unk10;
+    /* 0x00 */ void* unk0;
+    /* 0x04 */ void* unk4;
+    /* 0x08 */ void* unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 unkF;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ s16 unk12;
 } Bcc58;
 
 extern Bcc58 D_801282E0;
 extern u8 D_801282ED;
 extern MtxF D_801282F4;
 extern u8 D_80128338;
+
+void func_800E42E4(s32 arg0);
+void func_800B5680(s32 arg0);
+void func_800E7FF8(Gfx** gfx, u32 geometry_mode);
+void func_800E46E0(Gfx** gfx, void* addr);
+f32* func_800E42A8(void);
+s32 func_800CAA24(f32*, f32*, f32*);
+void func_800B21CC(s16*, f32*, f32*);
+void func_800DF440(s32);
+void func_800DF830(s32);
+void func_800DF410(s32);
+void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
+
+extern f32 D_80128324;
+extern f32 D_80128390[];
+extern f32 D_8012839C[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC690.s")
 
@@ -37,7 +59,13 @@ void func_800BC8A0(void) {
     REG8A0->unkD = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC8F8.s")
+void func_800BC8F8(u32* arg0) {
+    if (D_801282E0.unkD) {
+        D_801282E0.unk8 = (void*)*arg0;
+        *arg0 = ((u32*)&D_801282E0)[D_801282E0.unkC];
+        func_800E42E4(1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC948.s")
 
