@@ -1258,7 +1258,99 @@ void func_80803F70_chcollballcontrol(Actor *arg0)
 }
 #endif
 
+extern CollBallVec D_808050B4_chcollballcontrol;
+s32 _sukickball_entrypoint_7(Actor *, s32);
+s32 func_800F52B8(s32, Unk80132ED0 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080405C_chcollballcontrol.s")
+#else
+// NONMATCHING: stack slot offsets/frame size (0xE0 vs 0xD8) and scratch regs only
+void func_8080405C_chcollballcontrol(Actor *arg0)
+{
+    Actor *s4;
+    Actor *s6;
+    u8 *mem;
+    s32 i;
+    f32 *s3;
+    f32 f22;
+    f32 f20;
+    f32 f24;
+    f32 spBC[3];
+    f32 spA8[3];
+    CollBallVec sp9C;
+    f32 sp90[3];
+    f32 sp80[3];
+
+    s4 = NULL;
+    s6 = func_80106790((Unk80132ED0 *)arg0->unk3C);
+    mem = actor_getAdditionalMem(s6, 0);
+    for (i = 0; i < mem[0x3A]; i++) {
+        if (i != arg0->unk6C_0) {
+            s3 = arg0->position;
+            if (_sukickball_entrypoint_7(s6, i) != 0) {
+                s4 = func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(s6, i));
+                spBC[0] = s4->position[0];
+                spBC[1] = s4->position[1];
+                spBC[2] = s4->position[2];
+            } else {
+                character_getCoords(i, spBC);
+            }
+            if (position_isWithinRangeOf(s3, 90.0f, spBC) != 0) {
+                f22 = ml_vec3f_magnitude((f32 *)((u8 *)arg0 + 0x28));
+                if (_sukickball_entrypoint_6(s6, i) != 0) {
+                    func_800F5D70(i, spA8);
+                    f20 = ml_vec3f_magnitude(spA8);
+                    f24 = time_getDelta() * f20;
+                } else {
+                    f20 = ml_vec3f_magnitude((f32 *)((u8 *)s4 + 0x28));
+                    f24 = time_getDelta() * f20;
+                }
+                if (f24 <= f22) {
+                    if (_sukickball_entrypoint_6(s6, i) != 0) {
+                        _sukickball_entrypoint_13(s3, spBC, 60.0f);
+                        func_800F8294(i, spBC);
+                        if (arg0->unk70_10 == 8) {
+                            sp9C = D_808050B4_chcollballcontrol;
+                            character_getCoords(i, sp90);
+                            ml_vec3f_getVecFromYaw(sp9C.v, func_80102D78(arg0, sp90), 150.0f);
+                            ml_vec3f_add(sp9C.v, sp90);
+                            func_800F7700(i, 3, s3);
+                        }
+                    } else {
+                        _sukickball_entrypoint_13(s3, s4->position, 60.0f);
+                        if (arg0->unk70_10 == 8) {
+                            *(u8 *)((u8 *)s4 + 0x65) |= 0x10;
+                            s4->unk58 = 1.5f;
+                            func_8080324C_chcollballcontrol(s4, 0xC);
+                            ((CollBallSpin *)s4)->unk24 = ((CollBallSpin *)arg0)->unk24 * 0.75f;
+                            s4->unk54 = func_80102D78(arg0, s4->position);
+                            ((CollBallSpin *)arg0)->unk24 = ((CollBallSpin *)arg0)->unk24 * 0.5f;
+                        }
+                    }
+                } else {
+                    _sukickball_entrypoint_13(spBC, s3, 60.0f);
+                    if (rand_f() < 0.5f) {
+                        if (_sukickball_entrypoint_12(s6, arg0->unk6C_0) == 0) {
+                            func_808032CC_chcollballcontrol(arg0, (s32)spBC);
+                        }
+                    }
+                    if (_sukickball_entrypoint_6(s6, i) != 0) {
+                        if (func_800F52B8(i, arg0->unk0) == 2) {
+                            character_getCoords(i, sp80);
+                            arg0->unk54 = func_800F1DF4(sp80, s3);
+                            func_8080324C_chcollballcontrol(arg0, 0xC);
+                            ((CollBallSpin *)arg0)->unk24 = f24 * 0.75f / time_getDelta();
+                        }
+                    }
+                    *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+                    arg0->unk58 = 1.5f;
+                }
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80804420_chcollballcontrol.s")
 
