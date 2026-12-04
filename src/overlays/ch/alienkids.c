@@ -58,6 +58,24 @@ f32 time_getDelta(void);
 extern s32 D_80802260_chalienkids;
 s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
 void func_80103110(Actor*, u32);
+void _subaddiefade_entrypoint_5(Actor*);
+void _capod_entrypoint_14(void);
+extern s32 D_80802234_chalienkids;
+extern s32 D_80801E60_chalienkids;
+extern s32 D_80801E80_chalienkids;
+extern s32 D_80801EA8_chalienkids;
+extern s32 D_80801E98_chalienkids;
+extern s32 D_8080223C_chalienkids;
+s32 func_800B53A4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_800BA3FC(s32, s32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_800FCAE0(u32, u32, u32);
+f32 func_80103EF4(Actor*);
+f32 func_80013970(f32);
+f32 ml_normalizeAngle_f(f32);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_vec3f_sum(f32[3], f32[3], f32[3]);
 
 ActorData* chalienkids_entrypoint_0(void) {
     return &D_808020DC_chalienkids;
@@ -125,7 +143,49 @@ void func_80800408_chalienkids(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800D58_chalienkids.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800DB8_chalienkids.s")
+void func_80800DB8_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 v1;
+    s32 v2;
+
+    switch (arg1) {
+    case 0x1284:
+        *(f32*)((u8*)arg0 + 0x24) = 200.0f;
+        func_80102424(arg0, 0xF);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        _capod_entrypoint_14();
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x13, 0x2010);
+        break;
+    case 0x1285:
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 5;
+        *(f32*)((u8*)arg0 + 0x24) = 200.0f;
+        func_80102424(arg0, 0xF);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        _capod_entrypoint_14();
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x16, 0x2010);
+        break;
+    case 0x1286:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80802234_chalienkids);
+        func_80102424(arg0, 0xC);
+        _subaddiefade_entrypoint_5(arg0);
+        arg0->unk58 = 2.0f;
+        break;
+    case 0x12CE:
+        _capod_entrypoint_14();
+        break;
+    default:
+        v1 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801E60_chalienkids, 4) != 0;
+        v2 = _subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801E80_chalienkids, 3) != 0;
+        if (v1 || v2) {
+            func_80102424(arg0, 0x10);
+        } else if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801EA8_chalienkids, 3)) {
+            func_80102424(arg0, 0x10);
+        } else if (_subaddiedialog_entrypoint_9(arg0, arg1, (s32)&D_80801E98_chalienkids, 2)) {
+            func_80102424(arg0, 9);
+        }
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800FA4_chalienkids.s")
@@ -182,7 +242,68 @@ void func_80801138_chalienkids(Actor* arg0)
     func_80801994_chalienkids(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80801158_chalienkids.s")
+#else
+// NONMATCHING: stack slot offsets/frame layout and one mov.s scheduling only
+s32 func_80801158_chalienkids(Actor* arg0, s32 arg1)
+{
+    void* mem;
+    s32 handle;
+    s32 v;
+    s32 i;
+    f32 vec[3];
+    f32 pos2[3];
+    f32 tmp[3];
+    f32 pos[3];
+    f32 v0f;
+    f32 half;
+    f32 yaw;
+    f32 base;
+    f32 ang;
+    f32 delta;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    v = timer_reachedZero(&arg0->unk58);
+    if (_subaddieskeleton_entrypoint_0(arg0, 3, vec) == 0) {
+        ml_vec3f_copy(vec, arg0->position);
+    }
+    delta = time_getDelta();
+    handle = func_800B53A4(8);
+    v0f = func_80103EF4(arg0);
+    yaw = func_80103EAC(arg0) * 1.25f;
+    ml_vec3f_copy(pos2, vec);
+    half = 0.5f * v0f;
+    pos2[1] += half;
+    base = func_800F12D4(arg0->unk58, 0.0f, 2.0f, v0f, half);
+    tmp[0] = func_800F12D4(arg0->unk58, 0.0f, 2.0f, half, v0f);
+    yaw = func_800F12D4(arg0->unk58, 0.0f, 2.0f, 0.25f * yaw, yaw);
+    func_800BA3FC(handle, arg1);
+    ang = 0.0f;
+    for (i = 0; i < 4; i++) {
+        ml_vec3f_getVecFromYaw(pos, *(f32*)((u8*)mem + 0x1C) + ang, yaw);
+        ml_vec3f_sum(tmp, vec, pos);
+        tmp[1] += base + 10.0f * func_80013970(*(f32*)((u8*)mem + 0x24) + ang);
+        func_800BABB8(handle, tmp, pos2, 1.0f, &D_8080223C_chalienkids);
+        ml_vec3f_getVecFromYaw(pos, *(f32*)((u8*)mem + 0x20) + ang, yaw);
+        ml_vec3f_sum(tmp, vec, pos);
+        tmp[1] += tmp[0] + 10.0f * func_80013970(*(f32*)((u8*)mem + 0x28) + ang);
+        func_800BABB8(handle, tmp, pos2, 1.0f, &D_8080223C_chalienkids);
+        ang += 90.0f;
+    }
+    base = delta * 380.0f;
+    *(f32*)((u8*)mem + 0x1C) = ml_normalizeAngle_f(*(f32*)((u8*)mem + 0x1C) - base);
+    *(f32*)((u8*)mem + 0x20) = ml_normalizeAngle_f(*(f32*)((u8*)mem + 0x20) + base);
+    *(f32*)((u8*)mem + 0x24) = *(f32*)((u8*)mem + 0x24) + delta * 100.0f;
+    *(f32*)((u8*)mem + 0x28) = *(f32*)((u8*)mem + 0x28) + delta * 150.0f;
+    if (v != 0) {
+        func_800FCAE0(0x1C, 0, 0x1F4);
+    } else {
+        func_800FCAE0(0x1C, -1, 0x1F4);
+    }
+    return v;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808014B0_chalienkids.s")
