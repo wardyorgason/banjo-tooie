@@ -132,7 +132,31 @@ void sukickball_entrypoint_2(Actor* arg0, f32 arg1, f32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_3.s")
+#else
+// NONMATCHING: last test is beql instead of bnel (same behaviour)
+s32 sukickball_entrypoint_3(void)
+{
+    switch (map_getCurrent()) {
+    case MAP_C6_MT_KICKBALL_1:
+    case MAP_12E_HP_KICKBALL_1:
+        break;
+    case MAP_C8_MT_KICKBALL_2:
+    case MAP_12F_HP_KICKBALL_2:
+        return 1;
+    case MAP_C9_MT_KICKBALL_3:
+    case MAP_130_HP_KICKBALL_3:
+        return 2;
+    case MAP_17F_MP_KICKBALL_1:
+    case MAP_180_MP_KICKBALL_2:
+        return 4;
+    case MAP_BB_MT_KICKBALL_STADIUM:
+        return 3;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_4.s")
