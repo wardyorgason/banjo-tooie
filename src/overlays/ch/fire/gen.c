@@ -30,6 +30,26 @@ extern void ml_vec3f_copy(f32*, f32*);
 extern void ml_vec3i_to_vec3f(f32*, s32*);
 extern void ml_vec3i_assign_value(s32*, s32, s32, s32);
 extern void func_800FC63C(u32, u32);
+extern f32 func_800D9004();
+extern void _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void func_800C31DC(u8, f32);
+extern u8 func_800C4350(u8, f32*, s16*);
+extern f32 rand_f(void);
+extern void func_80101CDC(Actor*, f32);
+extern s32 func_80101E14(Actor*, f32);
+extern f32 func_80101D0C(Actor*);
+extern void _subaddieaudioloop_entrypoint_2(Actor*);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 func_801039E4(Unk80132ED0*);
+extern s32 func_80103CB8(Actor*, s32);
+extern s32 func_800B2768(s32);
+extern s32 func_800B2840(s32);
+extern void _dbmorph_entrypoint_3(s32, s32, s32, s32, f32*);
+extern void func_808008F4_chfiregen(Actor*, s32);
+extern void func_80800B4C_chfiregen(Actor*, s32);
+extern s16 D_80801580_chfiregen[];
+extern s32 D_80801570_chfiregen[];
 
 /* file-local view of the Actor bytes this file needs */
 typedef struct {
@@ -103,7 +123,173 @@ ActorData* chfiregen_entrypoint_5()
 {
     return &D_8080171C_chfiregen;
 }
+typedef struct {
+    u8 pad0[0x18];
+    f32 unk18;
+    u8 pad1C[8];
+    f32 unk24;
+    u8 pad28[4];
+    f32 unk2C;
+    f32 unk30;
+    f32 unk34;
+} ChFireF;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/gen/func_808000EC_chfiregen.s")
+#else
+// NONMATCHING: frame 88 vs 72 and stack slots, registers, li a3,0 vs mfc1 a3, .rodata vs R_ labels
+void func_808000EC_chfiregen(Actor* arg0) {
+    ChFireF* s = (ChFireF*)arg0;
+    f32 dt;
+    f32 lim;
+    f32 sp44;
+    f32* pos;
+    s32 sp3C;
+    s32 sp38;
+    s32 sp2C;
+
+    dt = func_800D9004();
+    pos = arg0->position;
+    _sudeflect_entrypoint_1(pos, 80.0f, 0.0f, 75.0f, 10);
+    if (arg0->unk64_19) {
+        s->unk18 -= dt;
+        if (s->unk18 < 0.0f) {
+            s->unk18 = 0.0f;
+            arg0->unk64_19 = 0;
+        }
+        lim = 0.3f;
+    } else {
+        lim = 0.3f;
+        s->unk18 += dt;
+        if (lim < s->unk18) {
+            s->unk18 = lim;
+            arg0->unk64_19 = 1;
+        }
+    }
+    arg0->unk79_4 = (s32)ml_map_f(s->unk18, 0.0f, lim, 0.0f, 4.49f);
+    if (dt < arg0->unk58) {
+        arg0->unk58 -= dt;
+    } else {
+        arg0->unk58 = 0.0f;
+        s->unk2C = 0.0f;
+    }
+    arg0->unk6C_0 = arg0->unk6C_0 + 1;
+    switch (arg0->unk70_10) {
+    case 2:
+        if (s->unk30 <= 0.95f) {
+            s->unk30 += 0.05f;
+        }
+        if (s->unk34 <= 0.84f) {
+            s->unk34 += 0.16f;
+        }
+        arg0->unk54 += 0.0075f;
+        if (1.0f < arg0->unk54) {
+            arg0->unk54 = 1.0f;
+        }
+        if (arg0->unk54 < 0.6f) {
+            arg0->unk54 = 0.6f;
+        }
+        if (arg0->unk5F == 0) {
+            arg0->unk5F = func_800C4350(0, pos, D_80801580_chfiregen);
+        }
+        func_800C31DC(arg0->unk5F, arg0->unk54);
+        func_800C4350(arg0->unk5F, NULL, NULL);
+        if (arg0->unk58 <= 0.0f) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            func_808008F4_chfiregen(arg0, 0);
+            ((ChFireLocal*)arg0)->unk72_2 = 1;
+        }
+        if (rand_f() < 0.005f) {
+            ((ChFireLocal*)arg0)->unk72_2 = 3;
+            arg0->rotation[0] = 1.0f;
+            func_808008F4_chfiregen(arg0, 0);
+            func_80101CDC(arg0, 0.7f);
+        }
+        if (rand_f() < 0.08f) {
+            if (func_80101E14(arg0, 0.1f)) {
+                func_80800B4C_chfiregen(arg0, 3);
+                _subaddieaudioquick_entrypoint_2(arg0, pos, D_80801570_chfiregen);
+            }
+        }
+        if (rand_f() < 0.25f) {
+            func_80800B4C_chfiregen(arg0, 1);
+        }
+        break;
+    case 1:
+        if (0.02f < s->unk30) {
+            s->unk30 -= 0.02f;
+        }
+        if (0.16f <= s->unk34) {
+            s->unk34 -= 0.16f;
+        }
+        if (arg0->unk58 != 0.0f) {
+            func_808008F4_chfiregen(arg0, 1);
+            ((ChFireLocal*)arg0)->unk72_2 = 2;
+            func_80101CDC(arg0, 0.4f);
+            arg0->unk54 = 0.6f;
+        }
+        sp44 = func_80101D0C(arg0);
+        if (sp44 != 10000000.0f) {
+            arg0->unk54 -= 0.02f;
+            if (arg0->unk54 < 0.6f) {
+                arg0->unk54 = 0.6f;
+            }
+            if (arg0->unk5F == 0) {
+                arg0->unk5F = func_800C4350(0, pos, D_80801580_chfiregen);
+            }
+            func_800C31DC(arg0->unk5F, arg0->unk54);
+            func_800C4350(arg0->unk5F, NULL, NULL);
+            sp44 += rand_fBounded(0.05f, 0.15f);
+            if (4.0f < sp44) {
+                func_80800B4C_chfiregen(arg0, 3);
+                _subaddieaudioquick_entrypoint_2(arg0, pos, D_80801570_chfiregen);
+                sp44 = 10000000.0f;
+                _subaddieaudioloop_entrypoint_2(arg0);
+            }
+            func_80101CDC(arg0, sp44);
+        }
+        break;
+    case 3:
+        if (0.02f < s->unk30) {
+            s->unk30 -= 0.02f;
+        }
+        if (0.16f <= s->unk34) {
+            s->unk34 -= 0.16f;
+        }
+        if (rand_f() < 0.03f) {
+            if (func_80101E14(arg0, 0.1f)) {
+                _subaddieaudioquick_entrypoint_2(arg0, pos, D_80801570_chfiregen);
+            }
+        }
+        if (arg0->unk54 < 0.6f) {
+            arg0->unk54 = 0.6f;
+        }
+        if (arg0->unk5F == 0) {
+            arg0->unk5F = func_800C4350(0, pos, D_80801580_chfiregen);
+        } else {
+            func_800C31DC(arg0->unk5F, arg0->unk54 - 0.2f);
+            func_800C4350(arg0->unk5F, NULL, NULL);
+        }
+        ((ChFireLocal*)arg0)->unk72_2 = 2;
+        func_808008F4_chfiregen(arg0, 1);
+        break;
+    }
+    if (arg0->rotation[2] != s->unk30 && (s32)arg0->unk50 != -1) {
+        if (s->unk24 < 0.0f) {
+            arg0->rotation[2] = s->unk30;
+            s->unk24 = 0.25f;
+        } else {
+            s->unk24 = s->unk24 - dt;
+        }
+    }
+    if (0.02f < s->unk34) {
+        sp3C = func_801039E4(arg0->unk0);
+        sp38 = func_80103CB8(arg0, sp3C);
+        sp2C = func_800B2768(sp3C);
+        _dbmorph_entrypoint_3(sp2C, sp38, func_800B2840(sp3C), 1, &s->unk34);
+    }
+}
+#endif
 
 s32 func_80800824_chfiregen(Actor* arg0) {
     switch (arg0->unk6C_9) {
