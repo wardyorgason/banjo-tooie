@@ -30,6 +30,7 @@ extern s32 func_800AB0BC(void *, void *, f32 *, f32 *, f32 *, s32);
 extern s32 func_800AC978(void *, void *, f32 *, f32, f32 *, s32);
 extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern f32 D_8012795C[];
+extern s32 func_800AC638(void *, void *, f32 *, f32 *, f32, f32 *, s32, s32);
 extern Unk8012798C *D_8012798C;
 
 void func_800AA2A0(s16 *arg0, s32 *arg1, f32 *arg2) {
@@ -369,7 +370,38 @@ void func_800ABC58(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 *arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC638.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC848.s")
+#else
+// NONMATCHING: frame 8 bytes larger, addiu order of s0/s1 lo
+s32 func_800AC848(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, f32 *arg6, f32 arg7, f32 *arg8, s32 arg9, s32 arg10) {
+    f32 sp4C[3];
+    f32 sp40[3];
+    s32 ret;
+    f32 *p;
+
+    func_80019CD4();
+    func_8001980C(arg2, arg3, arg4, 0);
+    func_80019224(sp4C, arg5);
+    func_80019224(sp40, arg6);
+    ret = func_800AC638(arg0, arg1, sp4C, sp40, arg7 / arg4, arg8, arg9, arg10);
+    if (ret == 0) {
+        return 0;
+    }
+    func_80019CD4();
+    func_80019750(arg2, arg3, arg4, 0);
+    func_80019224(arg6, sp40);
+    p = D_80127938;
+    do {
+        func_80019224(p, p);
+        p += 3;
+    } while (p != D_8012795C);
+    func_80019CD4();
+    func_80019750(0, arg3, 1.0f, 0);
+    func_80019224(arg8, arg8);
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC978.s")
 
