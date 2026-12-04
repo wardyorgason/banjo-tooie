@@ -438,7 +438,37 @@ void func_800CCFEC(void)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CD08C.s")
+typedef struct {
+    f32 unk0[3];
+    s16 unkC;
+    s16 unkE;
+    u8 pad10[8];
+} GcboundElem800CD08C; /* size 0x18 */
+
+extern s32 rand_iBounded(s32, s32);
+extern f32 rand_fBounded(f32, f32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+extern void ml_translateAngleDist(f32 *, f32, f32);
+
+void func_800CD08C(s32 arg0, f32 *arg1)
+{
+    Unk84a *p;
+    GcboundElem800CD08C *elem;
+    void *base;
+    s32 n;
+    f32 angle;
+
+    p = &D_8012AE84[arg0];
+    n = p->unk0 >> 9;
+    base = func_800CB8F0(p);
+    do {
+        elem = (GcboundElem800CD08C *)((u8 *)base + rand_iBounded(0, n) * 24);
+        ml_vec3f_copy(arg1, elem->unk0);
+        angle = rand_fBounded(0.0f, 359.0f);
+        ml_translateAngleDist(arg1, angle, rand_fBounded(0.0f, (f32)(elem->unkC - 5)));
+        arg1[1] += rand_fBounded((f32)(5 - elem->unkE), (f32)(elem->unkE - 5));
+    } while (func_800CC4D4((s32)arg1, arg0) != -1);
+}
 
 void func_800CD1E0(s32 arg0, u32 *arg1, f32 arg2)
 {
