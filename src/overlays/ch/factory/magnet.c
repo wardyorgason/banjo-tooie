@@ -49,6 +49,9 @@ void _sumumbofx_entrypoint_24(void*, s32);
 void _sumumbofx_entrypoint_25(void*, s32, s32*);
 void _sumumbofx_entrypoint_28(void*, f32*, s32, s32);
 void func_8010A800(Actor*, s32);
+void func_800F4D74(s32, f32*, f32, f32, f32);
+f32 func_80103EF4(Actor*);
+f32 func_80013970(f32);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -217,7 +220,30 @@ ActorData* chfactorymagnet_entrypoint_1()
 {
     return &D_80802A04_chfactorymagnet;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801EBC_chfactorymagnet.s")
+#else
+// NONMATCHING: 1.2f constant is .rodata+164 not the R_ label; idx at sp+52 (orig sp+48); mul.s operand order and lwc1/mfc1 scheduling
+void func_80801EBC_chfactorymagnet(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 s;
+    s32 idx;
+    f32 t;
+    Actor* v;
+
+    if (flag_getValue(0xA06))
+    {
+        s = func_80103EF4(arg0) * 1.2f;
+        ml_vec3f_assign_value(sp3C, arg0->position[0], arg0->position[1] + s * 0.5f, arg0->position[2] - s);
+        idx = character_getActiveIndex();
+        t = func_80013970(arg0->rotation[0]);
+        func_800F4D74(idx, sp3C, s, s * 0.5f, t * s + s);
+    }
+    v = func_80106790(arg0->unk3C);
+    arg0->rotation[0] = func_800F12D4(v->unk58, 0.0f, 0.75f, 0.0f, 90.0f);
+}
+#endif
 
 extern ActorData D_80802A4C_chfactorymagnet;
 ActorData* chfactorymagnet_entrypoint_2()
