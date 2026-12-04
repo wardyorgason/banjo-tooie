@@ -217,9 +217,129 @@ void func_80800594_chskeletonexplode(Actor* arg0)
     *(f32*)&arg0->actorData[7] = -2000.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808005CC_chskeletonexplode.s")
+typedef struct {
+    u8 pad0[0x6E];
+    u16 pad6E : 7;
+    u16 count : 9;
+} SkelCount;
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_808005CC_chskeletonexplode.s")
+#else
+// NONMATCHING: frame 168 vs 176 and stack slots of sp80/spA0, register numbers (t/s), count copy scheduling and delay-slot/branch-likely filling in the loop tails
+void func_8008C200(s16, s32, void *);
+void *func_8008C27C(void *);
+s32 func_800AE124(s16);
+void *func_800ADE50(void *, void *, s32);
+s32 func_800AE630(void *, void *, s32, s32);
+void func_800F2C1C(MtxF *, f32 *);
+void _dbskeleton_entrypoint_2(void *, s32, f32 *);
+void func_800DFC20(void *, s32, f32 *);
+
+void func_808005CC_chskeletonexplode(Actor* arg0, Actor* arg1, f32* arg2)
+{
+    AnimCtrl* anim;
+    void* model;
+    void* skelObj;
+    void* spA0;
+    void* p;
+    f32 sp80[3];
+    f32 f20;
+    f32 f22;
+    s32 count;
+    s32 i;
+    s32 skel;
+
+    model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    anim = func_80104248(arg1);
+    func_8008C200(arg0->unk0->unk10, (s32)model, (void*)func_8008AEDC(anim));
+    spA0 = func_8008C27C((void*)func_8008AEDC(anim));
+    ((SkelCount*)arg0)->count = func_800AE124(arg0->unk0->unk10);
+    skelObj = (void*)func_800AE080(arg0->unk0->unk10);
+    func_80100074(arg0, 0, (arg0->unk6C_0 & 0x1FF) * 0x40);
+    p = actor_getAdditionalMem(arg0, 0);
+    count = arg0->unk6C_0 & 0x1FF;
+    i = 0;
+    if (count != 0) {
+        do {
+            skel = (s32)_dbskeleton_entrypoint_4((s32)model, i);
+            func_800F2C1C((MtxF *)func_800ADE50(skelObj, model, skel), (f32*)((u8*)p + 0x18));
+            func_800AE630(skelObj, model, skel, (s32)p);
+            ml_vec3f_sum(sp80, arg0->position, (f32*)p);
+            f20 = func_800F1DF4(sp80, arg2) - arg0->rotation[1];
+            _dbskeleton_entrypoint_2(model, skel, (f32*)((u8*)p + 0xC));
+            ml_vec3f_subtract((f32*)p, (f32*)((u8*)p + 0xC));
+            f22 = rand_fBounded(-20.0f, 20.0f);
+            func_800EEC30((f32*)((u8*)p + 0x24), f22 + 130.0f,
+                          rand_fBounded(-65.0f, 65.0f) + f20, 1000.0f);
+            *(u8*)((u8*)p + 0x3C) = 1;
+            i++;
+            p = (u8*)p + 0x40;
+        } while ((u32)i < (u32)(count = arg0->unk6C_0 & 0x1FF));
+        i = 0;
+    }
+    if (count != 0) {
+        do {
+            p = (u8*)actor_getAdditionalMem(arg0, 0) + i * 0x40;
+            if (*(u8*)((u8*)p + 0x3C) == 4) {
+                skel = (s32)_dbskeleton_entrypoint_4((s32)model, i);
+                func_800DFC20(spA0, skel, (f32*)p);
+                ml_vec3f_apply_scale((f32*)p, _dbskeleton_entrypoint_1(model));
+            }
+            i++;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/func_80800894_chskeletonexplode.s")
+#else
+// NONMATCHING: register numbers (t vs a2 for the masked count), sp84 stack slot 124 vs 132
+s32 _dbskeleton_entrypoint_0(void *);
+void _dbskeleton_entrypoint_2(void *, s32, f32 *);
+
+void func_80800894_chskeletonexplode(Actor* arg0, Actor* arg1, f32* arg2)
+{
+    f32 f;
+    f32 r1;
+    f32 r2;
+    void* model;
+    u8* p;
+    u8* s1;
+    s32 i;
+    s32 skel;
+    f32 sp84[3];
+
+    model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    ((SkelCount*)arg0)->count = _dbskeleton_entrypoint_0(model);
+    func_80100074(arg0, 0, (arg0->unk6C_0 & 0x1FF) << 6);
+    p = actor_getAdditionalMem(arg0, 0);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0) {
+        do {
+            skel = (s32)_dbskeleton_entrypoint_4((s32)model, i);
+            s1 = p + 0xC;
+            _dbskeleton_entrypoint_2(model, skel, (f32*)s1);
+            ml_vec3f_clear((f32*)p);
+            ml_vec3f_sum(sp84, (f32*)s1, arg0->position);
+            f = func_800F1DF4(sp84, arg2);
+            *(f32*)(p + 0x18) = 0.0f;
+            *(f32*)(p + 0x1C) = arg0->rotation[1];
+            *(f32*)(p + 0x20) = 0.0f;
+            r1 = rand_fBounded(-20.0f, 20.0f);
+            r2 = rand_fBounded(-65.0f, 65.0f);
+            func_800EEC30((f32*)(p + 0x24), r1 + 130.0f, r2 + f, 1000.0f);
+            *(u8*)(p + 0x3C) = 1;
+            i++;
+            p += 0x40;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+    arg0->rotation[1] = 0.0f;
+    arg0->rotation[0] = 0.0f;
+    arg0->rotation[2] = 0.0f;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/skeletonexplode/chskeletonexplode_entrypoint_0.s")
