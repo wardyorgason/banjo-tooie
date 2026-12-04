@@ -1,4 +1,5 @@
 #include "core2/1ED68A0.h"
+#include "core2/1E9A960.h"
 
 typedef struct {
     f32 unk0;
@@ -14,12 +15,21 @@ typedef struct {
     u8 unk18;
     u8 pad19[0x1B];
     u8 unk34[2];
-    u16 unk36[2];
+    s16 unk36[2];
     u8 pad3A[6];
     u8 unk40;
 } Struct801359C0;
 
 extern Struct801359C0 D_801359C0;
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    f32 unk4;
+} Struct80123E64;
+
+extern s16 D_80123E5E[];
+extern Struct80123E64 D_80123E64[];
+void func_800C3648(u8, s32);
 extern u8 D_801359CE;
 extern u8 D_801359CF;
 extern u8 D_801359D7;
@@ -71,7 +81,6 @@ s32 func_800FE7A8(s32);
 
 s32 func_800FEC28(s32);
 void func_800FE6F8(u32);
-s32 map_getCurrent(void);
 void _cothemedll_entrypoint_3(void*);
 s32 _cothemedll_entrypoint_1(s32);
 void func_800FEF94(s32, s32, s32, s32*, s16*);
@@ -340,7 +349,41 @@ s16 func_800FED90(s32 arg0) {
     } while (i != 0xE);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FEDC4.s")
+#else
+// NONMATCHING: frame 8 bytes larger, spill slots shifted; same code otherwise
+void func_800FEDC4(s32 arg0, s32 arg1, f32 arg2, f32 arg3) {
+    Struct80123E64 *t;
+
+    if (arg1 == D_801359C0.unk36[arg0] && arg1 != 0) {
+        func_800C3648(D_801359C0.unk34[arg0], map_getCurrent());
+        func_800C3058(D_801359C0.unk34[arg0], D_80123E5E[arg1 * 4] * arg2);
+        return;
+    }
+    if (D_801359C0.unk34[arg0] != 0) {
+        if (arg3 != 0.0f) {
+            func_800C3A40(D_801359C0.unk34[arg0], 0.0f, 0.0f, arg3);
+        } else {
+            func_800C2FDC(D_801359C0.unk34[arg0]);
+        }
+        D_801359C0.unk34[arg0] = 0;
+    }
+    if (arg1 != 0) {
+        D_801359C0.unk34[arg0] = func_800C2E04();
+        func_800C330C(D_801359C0.unk34[arg0], 3);
+        t = &D_80123E64[arg1];
+        func_800C301C(D_801359C0.unk34[arg0], t[-1].unk0);
+        func_800C3058(D_801359C0.unk34[arg0], t[-1].unk2 * arg2);
+        func_800C31DC(D_801359C0.unk34[arg0], t[-1].unk4);
+        func_800C36F4(D_801359C0.unk34[arg0], 0xFF);
+        func_800C368C(D_801359C0.unk34[arg0], 0);
+        func_800C33DC(D_801359C0.unk34[arg0], 0);
+        func_800C3BDC(D_801359C0.unk34[arg0]);
+    }
+    D_801359C0.unk36[arg0] = arg1;
+}
+#endif
 
 void func_800FEF94(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s16 *arg4) {
     if (arg2 != 0) {
