@@ -94,7 +94,60 @@ void sucoaster_entrypoint_1(Actor *arg0)
     func_80802728_sucoaster(arg0, mem);
 }
 
+s32 timer_reachedZero(f32 *);
+s32 _subaddiesect_entrypoint_0(Actor *, s32, u32);
+void _sucoasterplayer_entrypoint_0(Actor *);
+void _suexpression_entrypoint_10(u32 *, Unk80132ED0 *, u32);
+void func_8080027C_sucoaster(Actor *, void *);
+void sucoaster_entrypoint_22(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_2.s")
+#else
+// NONMATCHING: temp register numbers only, and 1.8f loads from .rodata not R_808027B0
+void sucoaster_entrypoint_2(Actor *arg0)
+{
+    u8 *mem;
+    s32 v;
+    s32 st;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (*(s8 *)(mem + 0x17) == -1 || _subaddiesect_entrypoint_0(arg0, *(s8 *)(mem + 0x17), 1)) {
+        sucoaster_entrypoint_22(arg0);
+        if ((*(s32 *)((u8 *)arg0 + 0x78) << 29) < 0) {
+            return;
+        }
+        timer_reachedZero(&arg0->unk58);
+        if (*(u8 *)(mem + 0x12) > 0) {
+            *(u8 *)(mem + 0x12) = *(u8 *)(mem + 0x12) - 1;
+        }
+        if (*(u8 *)((u8 *)arg0 + 0x74) & 1) {
+            st = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+            if (st != 11 && st != 12 && st != 13) {
+                if (*(u8 *)(mem + 0x13) > 0) {
+                    *(u8 *)(mem + 0x13) = *(u8 *)(mem + 0x13) - 1;
+                    if (*(u8 *)(mem + 0x13) == 0) {
+                        sucoaster_entrypoint_17(arg0, 2);
+                        *(u8 *)(mem + 0x13) = func_800D9058(1.8f);
+                    }
+                }
+            }
+        }
+        v = func_80802760_sucoaster(arg0);
+        if (v != -1) {
+            character_getCoords(v, (f32 *)((u8 *)arg0 + 0x18));
+        }
+        if ((*(s32 *)((u8 *)arg0 + 0x64) << 2) < 0) {
+            _sucoasterplayer_entrypoint_0(arg0);
+        } else {
+            func_8080027C_sucoaster(arg0, mem);
+        }
+        if (actor_getAdditionalMem(arg0, 1) != NULL) {
+            _suexpression_entrypoint_10((u32 *)actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/func_8080027C_sucoaster.s")
 
