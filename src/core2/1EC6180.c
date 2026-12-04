@@ -9,6 +9,8 @@
 #endif
 
 extern s16 D_80123580[];
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+extern void func_800EF9A8(f32 *, f32 *, f32);
 
 void func_800EC890(s32 arg0) 
 {
@@ -222,7 +224,52 @@ void func_800ED79C(s32 arg0, unkStruct800ECD60_var1 *arg1, u8 *arg2, s32 arg3, u
     }
 }
 
+typedef struct {
+    u8 pad00[4];
+    f32 unk4;
+    f32 unk8;
+    u8 pad0C[0x14 - 0xC];
+    s16 unk14;
+    s16 unk16;
+    s16 unk18;
+    s16 unk1A;
+    s16 unk1C;
+    u8 pad1E[0x44 - 0x1E];
+    f32 unk44;
+    f32 unk48;
+} unkStruct800ED7F8;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED7F8.s")
+#else
+// NONMATCHING: zero centre value reloaded from the stack instead of kept in $f22; frame 88 vs 96
+void func_800ED7F8(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var1 *arg2, s32 arg3, unkStruct800ED7F8 *arg4) {
+    unkStruct800ECD60_var1 *end;
+    f32 v[3];
+    f32 c[3];
+    f32 r;
+    f32 level;
+
+    r = arg4->unk44 / arg4->unk48;
+    level = (arg4->unk8 - arg4->unk4) * r + arg4->unk4;
+    c[0] = (f32)(arg4->unk14 + arg4->unk1A) * 0.5f;
+    c[2] = 0.0f;
+    c[1] = (f32)(arg4->unk16 + arg4->unk1C) * 0.5f;
+
+    end = (unkStruct800ECD60_var1 *)((arg3 * 0x10) + (u8 *)arg1);
+
+    if (arg1 < end) {
+        do {
+            ml_vec3f_assign_value(v, (f32)arg1->unk0 - c[0], (f32)arg1->unk2 - c[1], c[2]);
+            func_800EF9A8(v, v, level);
+            arg2->unk0 = (s16)(v[0] + c[0]);
+            arg2->unk2 = (s16)(v[1] + c[1]);
+            arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
+        } while (arg1 < end);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED964.s")
