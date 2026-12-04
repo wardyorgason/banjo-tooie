@@ -255,7 +255,64 @@ s32 gccubesearch_entrypoint_13(f32* arg0, s32 arg1, s32 arg2)
     return func_80800590_gccubesearch(arg0, arg1, arg2, func_800EFC7C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_14.s")
+#else
+// NONMATCHING: s0/s1 swapped and stack slots 4 bytes off
+s16* gccubesearch_entrypoint_14(s32 arg0, s32* arg1)
+{
+    Prop* prop;
+    s32 i;
+    s32 pos[3];
+    s32 start[3];
+    s32 end[3];
+    f32 f[3];
+    s32 lo[3];
+    s32 hi[3];
+
+    func_800BE554(start, end);
+    if (arg1 != NULL) {
+        f[0] = arg1[0];
+        f[1] = arg1[1];
+        f[2] = arg1[2];
+        func_800BD64C(pos, f);
+        for (i = 0; i < 3; i++) {
+            lo[i] = pos[i] - 1;
+            hi[i] = pos[i] + 1;
+            if (lo[i] < start[i]) {
+                lo[i] = start[i];
+            }
+            if (end[i] < hi[i]) {
+                hi[i] = end[i];
+            }
+        }
+        for (pos[0] = lo[0]; pos[0] <= hi[0]; pos[0]++) {
+            for (pos[1] = lo[1]; pos[1] <= hi[1]; pos[1]++) {
+                for (pos[2] = lo[2]; pos[2] <= hi[2]; pos[2]++) {
+                    prop = _gspropmarker_entrypoint_0(func_800BDAD4(pos), arg0);
+                    if (prop != NULL) {
+                        return (s16*)prop;
+                    }
+                }
+            }
+        }
+    }
+    for (pos[1] = start[1]; pos[1] <= end[1]; pos[1]++) {
+        if (func_800D2E90(pos[1] - start[1]) == 0) {
+            continue;
+        }
+        for (pos[0] = start[0]; pos[0] <= end[0]; pos[0]++) {
+            for (pos[2] = start[2]; pos[2] <= end[2]; pos[2]++) {
+                prop = _gspropmarker_entrypoint_0(func_800BDAD4(pos), arg0);
+                if (prop != NULL) {
+                    return (s16*)prop;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_15.s")
