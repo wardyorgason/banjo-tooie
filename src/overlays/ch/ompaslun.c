@@ -73,7 +73,26 @@ s32 func_80800118_chchompaslunch(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080017C_chchompaslunch.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[4];
+} ChChompasLunchEntry;
+
+extern ChChompasLunchEntry D_80800428_chchompaslunch[];
+extern void func_801015D0(Actor*);
+
+void func_8080017C_chchompaslunch(Actor* arg0)
+{
+    func_801015D0(arg0);
+    func_800DF744(4, D_80800428_chchompaslunch[arg0->unk6C_0].unk0);
+    func_800DF744(5, D_80800428_chchompaslunch[arg0->unk6C_0].unk2);
+    func_800DF744(6, D_80800428_chchompaslunch[arg0->unk6C_0].unk4);
+    func_800DF744(7, 0);
+    func_800DF744(8, D_80800428_chchompaslunch[arg0->unk6C_0].unk6);
+}
 
 extern s32 D_8080044C_chchompaslunch;
 extern s32 D_80800458_chchompaslunch;
