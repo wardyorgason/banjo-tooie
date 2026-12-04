@@ -387,6 +387,27 @@ s32 func_8080135C_chlagoonufoint(Actor* arg0, s32 arg1, f32 arg2)
     }
     return 1;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_5.s")
+#else
+// NONMATCHING: 0.8f/0.2f load from .rodata+68/+72 instead of the R_80801924/R_80801928 slots, plus tail scheduling
+void chlagoonufoint_entrypoint_5(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* a;
+    f32 scale;
+    u8* end;
+
+    a = func_80106790(arg4);
+    scale = *(f32*)((u8*)a + 0x24) * 0.8f + 0.2f;
+    end = arg1 + (arg3 << 4);
+    while (arg1 < end) {
+        *(u8*)(arg2 + 0xC) = (u8)((f32)*(u8*)(arg1 + 0xC) * scale);
+        *(u8*)(arg2 + 0xD) = (u8)((f32)*(u8*)(arg1 + 0xD) * scale);
+        *(u8*)(arg2 + 0xE) = (u8)((f32)*(u8*)(arg1 + 0xE) * scale);
+        arg1 += 16;
+        arg2 += 16;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/chlagoonufoint_entrypoint_6.s")
