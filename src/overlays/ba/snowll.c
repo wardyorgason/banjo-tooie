@@ -128,19 +128,22 @@ void func_80800150_basnowball(PlayerState* arg0, s32 arg1)
 }
 #endif
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808001B8_basnowball.s")
-#else
-// NONMATCHING: 1.0f arg to _bawobble_entrypoint_5 loaded by lui a1 instead of mtc1 f12/mfc1 a1 (hoisted fp reg), scheduling of 1.2f/0.8f loads, rodata vs R_ label
 typedef struct ba_snowball_full_s {
     f32 unk0;
     f32 unk4;
-    u8 pad8[0x10];
+    f32 unk8;
+    f32 unkC;
+    u8 pad10[4];
+    u8 unk14;
+    u8 pad15[3];
     f32 unk18;
     f32 unk1C;
     f32 unk20;
     f32 unk24;
     u8 unk28;
+    u8 pad29[3];
+    u8 unk2C;
+    u8 unk2D;
 } BaSnowballFull;
 
 void _bawobble_entrypoint_1(PlayerState*);
@@ -156,6 +159,10 @@ void func_80800110_basnowball(PlayerState*);
 
 #define SBF ((BaSnowballFull*)((BaSnowballPlayer*)arg0)->unk110)
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/func_808001B8_basnowball.s")
+#else
+// NONMATCHING: 1.0f arg to _bawobble_entrypoint_5 loaded by lui a1 instead of mtc1 f12/mfc1 a1 (hoisted fp reg), scheduling of 1.2f/0.8f loads, rodata vs R_ label
 void func_808001B8_basnowball(PlayerState* arg0, s32 arg1)
 {
     f32 sp2C;
@@ -202,7 +209,34 @@ void func_808001B8_basnowball(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/snowll/basnowball_entrypoint_2.s")
+void _bawobble_entrypoint_3(PlayerState*);
+void func_80093230(PlayerState*, f32);
+void func_8009E4AC(PlayerState*);
+void func_80800008_basnowball(PlayerState*, s32);
+void func_80800150_basnowball(PlayerState*, s32);
+void func_808001B8_basnowball(PlayerState*, s32);
+
+void basnowball_entrypoint_2(PlayerState* arg0)
+{
+    _bawobble_entrypoint_3(arg0);
+    SBF->unk0 = 0.0f;
+    SBF->unk4 = 7.5f;
+    SBF->unk2D = 0;
+    SBF->unk2C = 0;
+    func_80800008_basnowball(arg0, 1);
+    SBF->unkC = 0.0f;
+    SBF->unk8 = 0.0f;
+    SBF->unk14 = 0;
+    func_80800150_basnowball(arg0, 2);
+    SBF->unk28 = 0;
+    func_808001B8_basnowball(arg0, 1);
+    func_80093230(arg0, SBF->unk1C);
+    func_8009E4AC(arg0);
+    func_8009E55C(arg0, 0, SBF->unk1C * 50.0f);
+    func_8009E55C(arg0, 1, 0.0f);
+    func_808000C0_basnowball(arg0);
+    func_80800110_basnowball(arg0);
+}
 
 f32 basnowball_entrypoint_3(PlayerState* arg0)
 {
