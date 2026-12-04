@@ -103,7 +103,55 @@ ActorData* chlavahand_entrypoint_0()
 {
     return &D_808013D0_chlavahand;
 }
+f32 func_80101F24(Actor*);
+f32 func_80013970(f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+void func_800FFA88(Unk80132ED0*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800E0C_chlavahand.s")
+#else
+// NONMATCHING: rodata labels, mul.s operand order, lwc1/sb scheduling, t8/t9 registers
+void func_80800E0C_chlavahand(Actor* arg0)
+{
+    Unk80132ED0* child;
+    Actor* a;
+    f32 f;
+
+    child = arg0->unk3C;
+    if (child->unk12_1 == *(u32*)&arg0->unk50) {
+    a = func_80106790(child);
+    if (a->unk7A_2 == 0 && 0.2f < a->scale) {
+        switch (((u32)*(u16*)((u8*)a + 0x72)) >> 10) {
+        case 2:
+        case 3:
+            f = func_80101F24(arg0);
+            f = func_80013970(f * 180.0f);
+            *(u8*)((u8*)arg0 + 0x9B) = 0xFF;
+            arg0->scale = a->scale * f + a->scale;
+            break;
+        case 4:
+        case 5:
+            f = func_80101F24(a);
+            if (f < 0.99f) {
+                arg0->scale = ml_map_f(f, 0.0f, 1.0f, 1.0f, 2.0f) * a->scale;
+            }
+            *(u8*)((u8*)arg0 + 0x9B) = 0xFF;
+            break;
+        case 6:
+        case 7:
+            arg0->scale = ml_map_f((f32)(u32) * (u8*)((u8*)a + 0x9B), 255.0f, 0.0f, 2.0f, 0.0f) * a->scale;
+            *(u8*)((u8*)arg0 + 0x9B) = *(u8*)((u8*)a + 0x9B);
+            break;
+        default:
+            return;
+        }
+        *(u8*)((u8*)arg0 + 0x65) |= 1;
+    }
+    } else {
+        func_800FFA88(arg0->unk0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800FB4_chlavahand.s")
