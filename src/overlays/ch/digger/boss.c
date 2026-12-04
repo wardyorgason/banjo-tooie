@@ -382,6 +382,7 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+typedef struct { u8 padHag[0xC0]; f32 unkC0[2]; f32 unkC8[2]; s16 unkD0[2]; f32 unkD4[3]; f32 unkE0; } Hag1SpinMem;
 extern s16 D_8080A058_chdiggerboss[4];
 extern s32 D_8080A040_chdiggerboss;
 void func_808056F8_chdiggerboss(Actor*);
@@ -3866,7 +3867,46 @@ void func_80808CD0_chdiggerboss(Actor* arg0) {
 	sp24->unkE0 = (f32)arg0->rotation[1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80808D54_chdiggerboss.s")
+#else
+// NONMATCHING: stack frame 0x58 vs 0x68 (slot offsets), a couple of register choices (v1/t1, a0/a1) and one delay-slot fill
+void func_80808D54_chdiggerboss(Actor* arg0, s32 arg1, f32 arg2, s32* arg3) {
+    Hag1SpinMem* mem;
+    f32 sp60;
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp44;
+    f32 mult;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    sp60 = time_getDelta();
+    func_800EF934(sp54, (f32*)arg3, arg0->rotation[1]);
+    ml_vec3f_add(sp54, arg0->position);
+    func_800EF934(sp48, (f32*)arg3, mem->unkE0);
+    ml_vec3f_add(sp48, mem->unkD4);
+    sp44 = ml_vec3f_distance(sp54, sp48);
+    if (ml_vec3f_is_equal(arg0->position, mem->unkD4) != 0) {
+        mult = (func_800F1DCC(mem->unkE0, arg0->rotation[1]) <= 0.0f ? 1.0f : -1.0f) * arg2;
+    } else {
+        mult = 1.0f;
+    }
+    mem->unkC8[arg1] += sp44 * 12.0f * mult * 64.0f * sp60;
+    v = (s32)mem->unkC8[arg1];
+    if (v >= 0x2000) {
+        mem->unkC8[arg1] -= 8192.0f;
+        mem->unkD0[arg1] = (s32)mem->unkC8[arg1];
+    } else {
+        if (v < 0) {
+            mem->unkC8[arg1] += 8192.0f;
+            v = (s32)mem->unkC8[arg1];
+        }
+        mem->unkD0[arg1] = v;
+    }
+    mem->unkC0[arg1] += sp44 * 0.013333333f * mult * 57.29578f;
+}
+#endif
 
 void func_80808F44_chdiggerboss(Actor* arg0) {
 	s32 temp_v0;
