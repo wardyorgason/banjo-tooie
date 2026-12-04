@@ -16,6 +16,8 @@ void *heap_alloc(s32 size);
 
 s32 func_800E4AF0(s32);
 s32 func_800E4BB8(s32);
+s32 func_800E3E8C(s32, f32);
+s32 func_800E3D0C(f32 *, f32 *);
 void _idworldmake_entrypoint_2(s32);
 void _glidmake_entrypoint_4(s32);
 
@@ -33,6 +35,7 @@ void gcmapsects_entrypoint_1(s32, s32);
 void gcmapsects_entrypoint_2(s32, s32);
 void gcmapsects_entrypoint_3(s16, s16);
 s32 gcmapsects_entrypoint_21(u8 *, s32, s32, s32, f32);
+s32 gcmapsects_entrypoint_6(u8 *, f32 *, f32 *);
 s32 gcmapsects_entrypoint_20(u8 *, s32, s32, s32, s32, f32);
 void gcmapsects_entrypoint_8(u8 *);
 void gcmapsects_entrypoint_10(u32);
@@ -46,7 +49,7 @@ void func_80800C54_gcmapsects(u8 *);
 void func_80801640_gcmapsects(u8 *);
 s32 func_80800DC8_gcmapsects(u8 *, s32, f32 *);
 s32 func_80801320_gcmapsects(u8 *, s32, f32 *);
-void func_80801174_gcmapsects(u8 *, s32);
+s32 func_80801174_gcmapsects(u8 *, s32);
 void func_808013C0_gcmapsects(u8 *, s32);
 void func_800E3980(f32 *);
 void _gcmapsects_lagoontop_entrypoint_0(void);
@@ -528,7 +531,50 @@ s32 gcmapsects_entrypoint_6(u8 *arg0, f32 *arg1, f32 *arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801174_gcmapsects.s")
+#else
+// NONMATCHING: frame size (56 vs 40), register numbers, instruction order and result in $v1 vs $v0 only
+s32 func_80801174_gcmapsects(u8 *arg0, s32 arg1) {
+    s32 off;
+    s32 i;
+    s32 ret;
+    u8 idx;
+
+    off = (((arg1 << 2) - arg1) << 2) - arg1;
+    off *= 8;
+    ret = 0;
+    if (!(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) >> 31)) {
+        if (func_800E3E8C((s32)(((Mapsects *)arg0)->unk68 + off + 0x24),
+                *(f32 *)(((Mapsects *)arg0)->unk68 + off + 0x30))) {
+            if (func_800E3D0C((f32 *)(((Mapsects *)arg0)->unk68 + off + 0xC),
+                    (f32 *)(((Mapsects *)arg0)->unk68 + off + 0x18))) {
+                ((Mapsects *)arg0)->unk68[off + 0x4C] |= 0x80;
+                ((Mapsects *)arg0)->unk68[off + 0x4C] |= 0x20;
+                if ((s32)(*(u32 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) << 4) < 0) {
+                    arg0[0x7B] = 1;
+                }
+                if (*(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x4C) & 1) {
+                    arg0[0x7E] = 1;
+                }
+                for (i = 0; i < 4; i++) {
+                    idx = *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x38 + i);
+                    if (idx == 0xFF) {
+                        break;
+                    }
+                    ((Mapsects *)arg0)->unk68[idx * 0x58 + 0x4C] |= 0x80;
+                    idx = *(u8 *)(((Mapsects *)arg0)->unk68 + off + 0x38 + i);
+                    ((Mapsects *)arg0)->unk68[idx * 0x58 + 0x4C] |= 0x20;
+                }
+                ret = 1;
+            }
+        }
+    } else {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801320_gcmapsects.s")
 
