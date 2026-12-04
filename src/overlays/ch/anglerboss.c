@@ -78,6 +78,14 @@ extern void func_808027F8_changlerboss(Actor *);
 extern void func_808018E8_changlerboss(Actor *);
 extern s32 func_80801C50_changlerboss(Actor *);
 extern u32 D_80802F80_changlerboss;
+extern void func_80801D0C_changlerboss(Actor *);
+extern void func_80801E3C_changlerboss(Actor *);
+extern void func_80801F54_changlerboss(Actor *);
+extern void func_80802108_changlerboss(Actor *);
+extern Actor *func_80801DA0_changlerboss(Actor *);
+extern void func_80800F14_changlerboss(Actor *, s32);
+extern void func_80801070_changlerboss(Actor *, s32);
+extern void func_8080170C_changlerboss(Actor *, s32, s32);
 extern void func_80108B04(Actor*, u32);
 
 #ifndef NONMATCHING
@@ -149,7 +157,168 @@ void func_80800018_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808002E0_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800B7C_changlerboss.s")
+#else
+// NONMATCHING: temp register choice (v1 vs a0), delay-slot scheduling, branch-likely vs plain, addu operand order, jump table label
+extern f32 B_808030B0_changlerboss[3];
+
+s32 func_80800B7C_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 61:
+        switch (arg2) {
+        default:
+            return 1;
+        case 0:
+            func_80801D0C_changlerboss(arg0);
+            return 1;
+        case 1:
+            func_80801E3C_changlerboss(arg0);
+            return 1;
+        case 2:
+            func_80801F54_changlerboss(arg0);
+            return 1;
+        case 3:
+            func_80802108_changlerboss(arg0);
+            return 1;
+        }
+    case 46:
+        func_8080170C_changlerboss(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 11:
+        if (arg2 != 0xE) {
+            if (arg2 == 0x19) {
+                event_sendToActorsOfType(0x46C, 7, 0);
+                func_808021E4_changlerboss(arg0, 0xE, 0x10);
+                return 4;
+            }
+        } else {
+            mem[0x12B] = 0;
+        }
+        return 3;
+    case 64:
+        func_80801070_changlerboss(arg0, *(s32 *)&arg2);
+        return 1;
+    case 10:
+        if (((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) == 0x11) {
+            func_808012E0_changlerboss(arg0, 0x13);
+        }
+        return 1;
+    case 73:
+        if (flag_getValue(0x377) == 0 || _glcutDll_entrypoint_20() != 0) {
+            func_80801DA0_changlerboss(arg0);
+        }
+        return 1;
+    case 50:
+        mem[0x12C] = 1;
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x95:
+        if (flag_getValue(0x377) == 0) {
+            func_80108B04(arg0, 0);
+        }
+        if (mem[0x12A] != 0) {
+            func_800FDC28(1);
+            mem[0x12A] = 0;
+        }
+        break;
+    case 0x96:
+        if (func_800D395C() == 0) {
+            return 0;
+        }
+        _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0xCEB, 0x146, arg0->position, 0xB4);
+        return 1;
+    case 0x9F:
+        func_800FDC28(0);
+        func_808012E0_changlerboss(arg0, 0x1C);
+        return 1;
+    case 0xA2:
+        if (!arg0->unk7C_12 || flag_getValue(0x377) != 0) {
+            return 0;
+        }
+        if (*(s16 *)(mem + 0x92) == 0) {
+            for (i = 0; i != 6; i++) {
+                if (mem[0x1B + i] == 0) {
+                    ml_vec3f_copy(B_808030B0_changlerboss, (f32 *)(mem + i * 12 + 0x3C));
+                    func_80101074(B_808030B0_changlerboss);
+                    return 1;
+                }
+            }
+            return 0;
+        }
+        ml_vec3f_copy(B_808030B0_changlerboss, (f32 *)(mem + 0x84));
+        func_80101074(B_808030B0_changlerboss);
+        return 1;
+    case 31:
+        func_80800F14_changlerboss(arg0, *(s32 *)&arg2);
+        return 1;
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 32:
+    case 33:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+    case 42:
+    case 43:
+    case 44:
+    case 45:
+    case 47:
+    case 48:
+    case 49:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 62:
+    case 63:
+    case 65:
+    case 66:
+    case 67:
+    case 68:
+    case 69:
+    case 70:
+    case 71:
+    case 72:
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800F14_changlerboss.s")
