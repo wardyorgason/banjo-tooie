@@ -41,6 +41,47 @@ void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
 void _gcdialogcamera_entrypoint_8(void);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 
+/* ds5 unit prototypes */
+s32 func_808003D0_chtrashcangame(Actor *, s32);
+void func_808017F0_chtrashcangame(Actor *, s32, s32);
+u32 func_800FDC28(u32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 func_800D395C(void);
+s32 collectable_isSpawned(s32, s32);
+s16 func_800D211C(s32);
+void func_800FC660(s32);
+void _gcfrontend_entrypoint_10();
+void _subaddiemulti_entrypoint_0(s32);
+void _subaddiemulti_entrypoint_4(s32);
+s32 func_808019EC_chtrashcangame(Actor *, s32);
+void func_80801EE8_chtrashcangame(Actor *, s32);
+void func_800CD08C(s32, f32 *);
+s32 func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+void func_800BAB80(s32, s32 *);
+void func_800BA22C(s32, s32);
+s32 rand_iBounded(s32, s32);
+f32 rand_fBounded(f32, f32);
+s32 timer_reachedZero_dupe(f32 *);
+typedef struct {
+    s32 v[4];
+} FourWords;
+extern FourWords D_80803164_chtrashcangame;
+extern s32 D_80803174_chtrashcangame[];
+s32 func_800C954C(void);
+s32 flag_getValue(s32);
+void *func_800CC63C(s32, s32);
+void _subaddiemulti_entrypoint_6(void *, s32);
+void func_800D2498(s32, s32, s32);
+s32 func_800CEAD0(s32);
+void func_80108B04(Actor *, u32);
+s32 func_800D28A0(s32);
+void func_800D2748(s32, s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void _subaddiemulti_entrypoint_2(void);
+void func_800AA20C(s32, s32);
+void func_80101FDC(Actor *, u32);
+
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
     LOCAL(arg0)->unk18 = 0;
@@ -96,7 +137,52 @@ void func_80800144_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808003D0_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800728_chtrashcangame.s")
+void func_80800728_chtrashcangame(Actor *arg0) {
+    s32 v;
+
+    func_800FDC28(0);
+    event_sendToActorsOfType(0x533, 7, 0);
+    if (func_800D395C()) {
+        v = func_80800014_chtrashcangame(arg0, 0);
+        if (func_800D211C(0x86) == v) {
+            func_800FC660(0x17);
+            func_808017F0_chtrashcangame(arg0, 0x1446, 0xF);
+        } else {
+            v = func_80800014_chtrashcangame(arg0, 0);
+            if (v < func_800D211C(0x86)) {
+                func_800FC660(0x17);
+                func_808017F0_chtrashcangame(arg0, 0x1445, 0xF);
+            } else {
+                func_800FC660(0x16);
+                func_808017F0_chtrashcangame(arg0, 0x1447, 0xF);
+            }
+        }
+        func_808003D0_chtrashcangame(arg0, 0x12);
+    } else if (collectable_isSpawned(0x4E, 1)) {
+        v = func_80800014_chtrashcangame(arg0, 0);
+        if (func_800D211C(0x86) == v) {
+            func_808017F0_chtrashcangame(arg0, 0x13F9, 0xF);
+            func_808003D0_chtrashcangame(arg0, 9);
+        } else {
+            v = func_80800014_chtrashcangame(arg0, 0);
+            if (v < func_800D211C(0x86)) {
+                func_808017F0_chtrashcangame(arg0, 0x13F8, 0xF);
+                func_808003D0_chtrashcangame(arg0, 9);
+            } else {
+                func_808017F0_chtrashcangame(arg0, 0x13FA, 0xF);
+                func_808003D0_chtrashcangame(arg0, 0xB);
+            }
+        }
+    } else {
+        if (func_80800014_chtrashcangame(arg0, 0) < 0x32) {
+            func_808017F0_chtrashcangame(arg0, 0x13F6, 0xF);
+            func_808003D0_chtrashcangame(arg0, 9);
+        } else {
+            func_808017F0_chtrashcangame(arg0, 0x13F7, 0xF);
+            func_808003D0_chtrashcangame(arg0, 0xB);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080093C_chtrashcangame.s")
 
@@ -125,7 +211,27 @@ void func_808016B4_chtrashcangame(Actor *arg0, Unk80132ED0 *arg1, s32 arg2, s32 
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801740_chtrashcangame.s")
+#else
+// NONMATCHING: beql delay slot fills with lw a0,28(sp) instead of li a0,1
+void func_80801740_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->unk74_7) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x2A, 0x10);
+        case 1:
+            _capod_entrypoint_8(1);
+            arg0->unk74_7 = 1;
+            arg1 = 2;
+            arg2 = 1;
+            _gcdialogcamera_entrypoint_6(arg0->unk0);
+            _gcdialogcamera_entrypoint_8();
+        case 2:
+            _capod_entrypoint_7(arg1, arg2);
+            break;
+    }
+}
+#endif
 
 void func_808017F0_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->unk74_7) {
@@ -148,7 +254,25 @@ void func_8080189C_chtrashcangame(Actor *arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808018E4_chtrashcangame.s")
+void func_808018E4_chtrashcangame(Actor *arg0) {
+    f32 sp3C[3];
+    s32 handle;
+    FourWords sp28;
+
+    if (arg0->unk70_10 == 8) {
+        return;
+    }
+    if (!timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x24))) {
+        return;
+    }
+    sp28 = D_80803164_chtrashcangame;
+    func_800CD08C(arg0->unk70_25 - 1, sp3C);
+    sp3C[1] = func_800C6920(sp3C, 1000.0f, -1000.0f, 0);
+    handle = func_800BABB8(0, sp3C, sp3C, 1.0f, D_80803174_chtrashcangame);
+    func_800BAB80(handle, &sp28.v[rand_iBounded(0, 4)]);
+    func_800BA22C(handle, 1);
+    *(f32 *)((u8 *)arg0 + 0x24) = rand_fBounded(1.0f, 2.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808019EC_chtrashcangame.s")
 
@@ -166,7 +290,50 @@ void func_80801CF0_chtrashcangame(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801D54_chtrashcangame.s")
+#else
+// NONMATCHING: float constant uses .rodata+616 instead of R_80802F98 (earlier float fns unmatched)
+void func_80801D54_chtrashcangame(Actor *arg0) {
+    void *p;
+    s32 i;
+
+    switch (arg0->unk70_10) {
+        case 1:
+            if (func_800C954C()) {
+                break;
+            }
+            if (flag_getValue(0x6AD) == 0) {
+                func_80801EE8_chtrashcangame(arg0, 2);
+            }
+            break;
+        case 2:
+            break;
+        case 3:
+            p = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+            _subaddiemulti_entrypoint_6(p, ((s32 *)p)[4]);
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                func_800D2498(i + 0xC3, func_80800014_chtrashcangame(arg0, i), 0);
+            }
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                arg0->unk58 = 0.3f;
+                func_80108B04(arg0, 0);
+            }
+            if (func_800CEAD0(0)) {
+                func_80801EE8_chtrashcangame(arg0, 4);
+            }
+            break;
+        case 4:
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                if (arg0->actorData[2] == i) {
+                    func_800D28A0(i + 0xC3);
+                }
+                func_800D2498(i + 0xC3, func_80800014_chtrashcangame(arg0, i), 0);
+            }
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801EE8_chtrashcangame.s")
 
