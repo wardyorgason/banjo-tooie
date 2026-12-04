@@ -16,6 +16,8 @@
 #include "gl/splinefind.h"
 #include "ch/boggy/kids.h"
 #include "gameflags.h"
+#include "gc/dialogcamera.h"
+#include "core2/1EA1DA0.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x6];
@@ -82,7 +84,86 @@ void func_8080000C_chboggyboy(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_808000B8_chboggyboy.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_80800570_chboggyboy.s")
+#else
+// NONMATCHING: &arg2 address built in a base register for the lh pair, a3 spill and delay-slot order; rodata label
+extern f32 D_80800D10_chboggyboy[];
+extern s32 D_80800D20_chboggyboy;
+void func_808006C4_chboggyboy(Actor* arg0, s32 arg1, s32 arg2);
+void func_80800978_chboggyboy(Actor* arg0, s32 arg1);
+void func_80800A64_chboggyboy(Actor* arg0);
+void func_80800AD0_chboggyboy(Actor* arg0);
+
+s32 func_80800570_chboggyboy(Actor* a, s32 arg1, s32 arg2)
+{
+    Actor* arg0 = a;
+
+    switch (arg1) {
+        case 0x2E:
+            func_808006C4_chboggyboy(arg0, *(s16*)&arg2, *((s16*)&arg2 + 1));
+            return 1;
+        case 0x40:
+            func_80800978_chboggyboy(arg0, arg2);
+            return 1;
+        case 0x95:
+            _subaddierouteDll_entrypoint_1(arg0);
+            return 1;
+        case 0x29:
+            func_80800A64_chboggyboy(arg0);
+            return 1;
+        case 0x52:
+            _gcdialogcamera_entrypoint_3(D_80800D10_chboggyboy, arg0->scale);
+            return 1;
+        case 0x2D:
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800D20_chboggyboy);
+            func_800C9C70(1.0f, 0x525, 1.05f, 0x55F0, arg0->position, 200.0f, 3000.0f);
+            return 1;
+        case 0x30:
+            return 3 - func_800DA980(0x8C, 3);
+        case 0x2A:
+            func_80800AD0_chboggyboy(arg0);
+            return 1;
+        case 0x2B:
+        case 0x2C:
+        case 0x2F:
+        case 0x31:
+        case 0x32:
+        case 0x33:
+        case 0x34:
+        case 0x35:
+        case 0x36:
+        case 0x37:
+        case 0x38:
+        case 0x39:
+        case 0x3A:
+        case 0x3B:
+        case 0x3C:
+        case 0x3D:
+        case 0x3E:
+        case 0x3F:
+        case 0x41:
+        case 0x42:
+        case 0x43:
+        case 0x44:
+        case 0x45:
+        case 0x46:
+        case 0x47:
+        case 0x48:
+        case 0x49:
+        case 0x4A:
+        case 0x4B:
+        case 0x4C:
+        case 0x4D:
+        case 0x4E:
+        case 0x4F:
+        case 0x50:
+        case 0x51:
+        default:
+            return 0;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boggy/boy/func_808006C4_chboggyboy.s")
