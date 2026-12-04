@@ -517,7 +517,55 @@ void func_80801128_chtntmineshoot(Actor *arg0)
     func_800FE820(v);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808011D4_chtntmineshoot.s")
+void func_800D2498(s32, s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+s32 func_800CEAD0(s32);
+f32 ml_min_f(f32, f32);
+void func_80801318_chtntmineshoot(Actor *);
+void func_8080146C_chtntmineshoot(Actor *);
+void func_80800E64_chtntmineshoot(Actor *, s32);
+typedef struct {
+    s32 unk0;
+    s32 pad4;
+    f32 unk8;
+} MineShootMem;
+void func_808011D4_chtntmineshoot(Actor *arg0)
+{
+    MineShootMem *p = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg0->unk70_10) {
+        case 2:
+            func_800D24E8(0x102, p->unk0, 0);
+            break;
+        case 3:
+            func_800D24E8(0x102, p->unk0, 0);
+            func_80801128_chtntmineshoot(arg0);
+            if (func_800CEAD0(0)) {
+                func_80800E64_chtntmineshoot(arg0, 5);
+            }
+            break;
+        case 4:
+            break;
+        case 5:
+            func_80801318_chtntmineshoot(arg0);
+            break;
+        case 6:
+        case 7:
+        case 8:
+            break;
+        case 9:
+            p->unk8 = ml_min_f(time_getDelta() + p->unk8, 999.0f);
+            func_800D2498(0x102, p->unk0, 0);
+            func_800D2498(0xCC, p->unk8, 0);
+            break;
+        case 11:
+            func_800D2498(0xCC, p->unk8, 0);
+            break;
+        case 10:
+            func_8080146C_chtntmineshoot(arg0);
+            break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801318_chtntmineshoot.s")
