@@ -382,6 +382,11 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+extern f32 D_8080A134_chdiggerboss[3];
+extern s32 D_8080A120_chdiggerboss;
+f32 func_800F2094(f32, f32);
+void _chbounce_entrypoint_3(f32);
+void _chbaddiesetup_entrypoint_10(void);
 
 //Grunty
 void func_80800000_chdiggerboss(Actor* arg0)
@@ -3252,7 +3257,35 @@ u8 func_80806F10_chdiggerboss(Actor* arg0, u8 arg1)
 	return arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80806F8C_chdiggerboss.s")
+#else
+// NONMATCHING: stack layout only (frame 0x50 vs 0x48; locals 8 bytes higher)
+void func_80806F8C_chdiggerboss(Actor* arg0) {
+    Actor* sp40;
+    f32 sp3C[3];
+    f32 sp38;
+    f32 sp34;
+    f32 sp30;
+    f32 sp28;
+
+    sp38 = 0.0f;
+    sp40 = func_80802228_chdiggerboss(arg0);
+    func_80802298_chdiggerboss(arg0, sp3C);
+    if (func_800F1E6C(sp3C, D_8080A134_chdiggerboss, &sp30) == 0) {
+        sp30 = 0.0f;
+    }
+    sp28 = func_800F2094(sp40->rotation[1] + 90.0f, sp30);
+    if (sp28 < func_800F2094(sp40->rotation[1] - 90.0f, sp30)) {
+        sp34 = sp40->rotation[1] + 90.0f;
+    } else {
+        sp34 = sp40->rotation[1] - 90.0f;
+    }
+    _chbounce_entrypoint_3(rand_fBounded(-30.0f, 30.0f) + sp34);
+    _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, 0x21, *(s32*)&sp3C[0], *(s32*)&sp3C[1], *(s32*)&sp3C[2], *(s32*)&sp38);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080A120_chdiggerboss);
+}
+#endif
 
 //Grunty
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808070B0_chdiggerboss.s")
