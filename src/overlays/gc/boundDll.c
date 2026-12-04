@@ -250,14 +250,14 @@ void *arg1;
     return (BoundEntry24 *)((*(u32 *)arg1 >> 9) * 24 + (u8 *)func_80800688_gcboundDll(arg0, arg1));
 }
 
-void func_808006E0_gcboundDll()
+void *func_808006E0_gcboundDll()
 {
-    func_808006A8_gcboundDll();
+    return func_808006A8_gcboundDll();
 }
 
-void func_80800700_gcboundDll()
+void *func_80800700_gcboundDll()
 {
-    func_80800654_gcboundDll();
+    return func_80800654_gcboundDll();
 }
 
 void func_80800720_gcboundDll(void *arg0, s32 arg1, u8 *arg2)
@@ -307,7 +307,95 @@ void gcboundDll_entrypoint_6(void *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_808008D8_gcboundDll.s")
+#else
+// NONMATCHING: the four local f32[2] (zero-initialised from .data in the original, dead) are uninitialised here; registers, frame and stack temps differ
+typedef struct {
+    /* 0x00 */ f32 x;
+    /* 0x04 */ s32 pad4;
+    /* 0x08 */ f32 z;
+    /* 0x0C */ s16 r;
+    /* 0x0E */ s16 pad0E;
+    /* 0x10 */ f32 r2;
+    /* 0x14 */ s32 flags;
+} BoundShape;
+
+typedef struct {
+    /* 0x00 */ s32 pad0;
+    /* 0x04 */ f32 cx;
+    /* 0x08 */ f32 pad8;
+    /* 0x0C */ f32 cz;
+    /* 0x10 */ f32 r2;
+    /* 0x14 */ s32 pad14;
+    /* 0x18 */ s32 pad18;
+} BoundGroup;
+
+extern f32 sqrtf(f32);
+
+void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2_)
+{
+    BoundGroup *arg2 = (BoundGroup *)arg2_;
+    BoundGroup *end;
+    BoundShape *a;
+    BoundShape *b;
+    BoundShape *cur;
+    f32 mn[2];
+    f32 mx[2];
+    f32 lo[2];
+    f32 hi[2];
+    f32 dx;
+    f32 dz;
+    f32 d;
+
+    if (arg2 == NULL || arg1 == 0) {
+        return;
+    }
+    end = (BoundGroup *)((u8 *)arg2 + arg1 * 0x1C);
+    for (; (u32)arg2 < (u32)end; arg2 = (BoundGroup *)((u8 *)arg2 + 0x1C)) {
+        a = func_80800688_gcboundDll(arg0, arg2);
+        b = func_808006A8_gcboundDll(arg0, arg2);
+        for (cur = a; (u32)cur < (u32)b; cur++) {
+            lo[0] = cur->x - cur->r;
+            lo[1] = cur->z - cur->r;
+            hi[0] = cur->x + cur->r;
+            hi[1] = cur->z + cur->r;
+            if (cur == a || lo[0] < mn[0]) {
+                mn[0] = lo[0];
+            }
+            if (cur == a || lo[1] < mn[1]) {
+                mn[1] = lo[1];
+            }
+            if (cur == a || mx[0] < hi[0]) {
+                mx[0] = hi[0];
+            }
+            if (cur == a || mx[1] < hi[1]) {
+                mx[1] = hi[1];
+            }
+            cur->r2 = (f32)cur->r * (f32)cur->r;
+        }
+        b = func_80800700_gcboundDll(arg0, arg2);
+        for (cur = func_808006E0_gcboundDll(arg0, arg2); (u32)cur < (u32)b; cur++) {
+            cur->r2 = (f32)cur->r * (f32)cur->r;
+        }
+        arg2->cx = (mn[0] + mx[0]) * 0.5f;
+        arg2->pad8 = 0.0f;
+        arg2->r2 = 0.0f;
+        arg2->cz = (mn[1] + mx[1]) * 0.5f;
+        b = func_808006A8_gcboundDll(arg0, arg2);
+        for (cur = a; (u32)cur < (u32)b; cur++) {
+            dx = cur->x - arg2->cx;
+            dz = cur->z - arg2->cz;
+            d = sqrtf(dz * dz + dx * dx);
+            d = (f32)cur->r + d;
+            d = d * d;
+            if (arg2->r2 < d) {
+                arg2->r2 = d;
+            }
+        }
+    }
+}
+#endif
 
 extern void func_80800F6C_gcboundDll(void *arg0, void *arg1, void *arg2);
 
