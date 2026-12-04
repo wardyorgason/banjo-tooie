@@ -47,7 +47,11 @@ extern s16 D_80132E9C;
 extern s32 D_80132ED0[];
 
 typedef struct {
-	u8 pad0[0x14];
+	u32 unk0;
+	u32 unk4;
+	u32 unk8;
+	s32 unkC;
+	s32 unk10;
 	s32 unk14;
 	s32 unk18;
 	s32 unk1C;
@@ -301,7 +305,85 @@ void func_800EB880(s32* arg0, s32 arg1, u32 arg2) {
 	p[7] = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EB8C0.s")
+#else
+// NONMATCHING: a1/a2 register swap; second loop distance terms loaded in a different order (instruction order only)
+typedef struct {
+	s32 pad0;
+	s16 unk4;
+	s16 unk6;
+	union {
+		s16 unk8;
+		struct {
+			u32 pad8_2 : 30;
+			u32 unk8_1 : 1;
+			u32 unk8_0 : 1;
+		};
+	};
+} UnkEB8C0Item;
+
+s32 func_800E9DCC(s16*);
+
+void func_800EB8C0(s16* arg0)
+{
+	UnkEB8C0Item* p;
+	UnkEB8C0Item* end;
+	Prop* q;
+	Prop* qend;
+	s32 dist;
+	s32 mode;
+
+	if (func_800E9DCC(arg0)) {
+		if (D_80132EA0.unk10 == 1 || D_80132EA0.unk10 == 2) {
+			p = (UnkEB8C0Item*)func_800E9E88(arg0);
+			end = (UnkEB8C0Item*)func_800E9EB4(arg0);
+			for (; p < end; p++) {
+				if (p->unk8_0) {
+					continue;
+				}
+				dist = (p->unk8 - D_80132EA0.unk8) * (p->unk8 - D_80132EA0.unk8)
+					+ (p->unk4 - D_80132EA0.unk0) * (p->unk4 - D_80132EA0.unk0)
+					+ (p->unk6 - D_80132EA0.unk4) * (p->unk6 - D_80132EA0.unk4);
+				if (dist < D_80132EA0.unkC) {
+					mode = p->unk8_1 ? 2 : 1;
+					if (mode == D_80132EA0.unk10) {
+						D_80132EA0.unkC = dist;
+						D_80132EA0.unk14 = (s32)arg0;
+						D_80132EA0.unk18 = (s32)p;
+						D_80132EA0.unk1C = D_80132EA0.unk10;
+					}
+				}
+			}
+		}
+	}
+	if (func_800E9DC4(arg0)) {
+		if (D_80132EA0.unk10 == 3) {
+			q = func_800E9D68(arg0);
+			qend = (Prop*)func_800E9D90(arg0);
+			for (; q < qend; q++) {
+				dist = (q->position[2] - D_80132EA0.unk8) * (q->position[2] - D_80132EA0.unk8)
+					+ (q->position[0] - D_80132EA0.unk0) * (q->position[0] - D_80132EA0.unk0)
+					+ (q->position[1] - D_80132EA0.unk4) * (q->position[1] - D_80132EA0.unk4);
+				if (dist < D_80132EA0.unkC) {
+					if (D_80132EA0.unk20) {
+						if (!((s32 (*)(Prop*, s32))D_80132EA0.unk20)(q, D_80132EA0.unk24)) {
+							continue;
+						}
+						dist = (q->position[2] - D_80132EA0.unk8) * (q->position[2] - D_80132EA0.unk8)
+							+ (q->position[0] - D_80132EA0.unk0) * (q->position[0] - D_80132EA0.unk0)
+							+ (q->position[1] - D_80132EA0.unk4) * (q->position[1] - D_80132EA0.unk4);
+					}
+					D_80132EA0.unkC = dist;
+					D_80132EA0.unk14 = (s32)arg0;
+					D_80132EA0.unk18 = (s32)q;
+					D_80132EA0.unk1C = D_80132EA0.unk10;
+				}
+			}
+		}
+	}
+}
+#endif
 
 s32 func_800EBB30(s32* arg0, s32* arg1) {
 	*arg0 = D_80132EA0.unk14;
@@ -571,7 +653,13 @@ void func_800EC0EC(f32* arg0, Unk80132ED0* arg1)
 	func_800EC058(sp1C, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC124.s")
+void func_800EC124(f32* arg0, Unk80132ED0* arg1, f32* arg2)
+{
+	arg1->unk24_7 = (u32)ml_normalizeAngle_f(arg2[0]);
+	arg1->unk28_23 = (u32)ml_normalizeAngle_f(arg2[1]);
+	arg1->unk28_14 = (u32)ml_normalizeAngle_f(arg2[2]);
+	func_800EC0EC(arg0, arg1);
+}
 
 void func_800EC340(Unk80132ED0* arg0, s32 arg1)
 {

@@ -13,6 +13,28 @@
 #include "gl/cutDll.h"
 
 s32 func_80105494(Actor *);
+void _capod_entrypoint_13(Unk80132ED0 *, Unk80132ED0 *, u32, u32);
+void func_800DF744(s32, s32);
+s32 func_801015D0(Actor *);
+f32 func_80103EAC(Actor *);
+void func_800EEC30(f32[3], f32, f32, f32);
+void func_800C8FB0(s32, u32, u32, u32);
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+void _gcdialogcamera_entrypoint_4(f32 *);
+s32 func_800C8A98(void);
+void func_800C8E54(s32, f32, f32);
+void func_800C8F64(s32, s32);
+void func_800C8CB8(s32, f32[3]);
+void ml_vec3f_add(f32[3], f32[3]);
+extern f32 D_80800F68_chdinofamilysick[];
+s32 _subaddiedialog_entrypoint_4(f32 *, s32, s32);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+s32 _subaddietaxi_entrypoint_1(Actor *, s32);
+s32 _subaddietaxi_entrypoint_5(Actor *, s32);
+void _subaddietaxi_entrypoint_9(Actor *, s32);
+s32 _subaddietaxi_entrypoint_11(Actor *, s32);
+void _chdinofamilyfx_entrypoint_0(Actor *);
 
 s32 _gspropctrl_entrypoint_12(Prop *);
 
@@ -22,7 +44,39 @@ ActorData* chdinofamilysick_entrypoint_0()
     return &D_80800E60_chdinofamilysick;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_8080000C_chdinofamilysick.s")
+void func_8080000C_chdinofamilysick(Actor *arg0)
+{
+    switch (arg0->unk70_10) {
+        case 1:
+            if (_subaddiedialog_entrypoint_4(arg0->position, 0x258, 0)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C7, 0xF, arg0->position, 0x39);
+            }
+            _sudeflect_entrypoint_1(arg0->position, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+            break;
+        case 3:
+            if (_subaddietaxi_entrypoint_1(arg0, 2)) {
+                flag_setValueTrue(0x189);
+                func_80102424(arg0, 5);
+            }
+            break;
+        case 4:
+            if (_subaddietaxi_entrypoint_11(arg0, 2)) {
+                if (_subaddietaxi_entrypoint_5(arg0, 2)) {
+                    func_80102424(arg0, 1);
+                }
+            }
+            _sudeflect_entrypoint_1(arg0->position, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+            break;
+        case 5:
+            if (_subaddiedialog_entrypoint_4(arg0->position, 0x258, 0)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C8, 0xF, arg0->position, 0x39);
+            }
+            _sudeflect_entrypoint_1(arg0->position, arg0->scale * 235.0f, 0.0f, arg0->scale * 179.0f, 0x1E);
+            break;
+    }
+    _subaddietaxi_entrypoint_9(arg0, 2);
+    _chdinofamilyfx_entrypoint_0(arg0);
+}
 
 f32 func_808001FC_chdinofamilysick(Actor *arg0, f32 *arg1)
 {
@@ -133,7 +187,76 @@ void func_80800A1C_chdinofamilysick(Actor *arg0)
     func_80105834(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familysick/func_80800AB0_chdinofamilysick.s")
+#else
+// NONMATCHING: stack slot of the float spill (sp20) and sp2C vec offset differ; same code otherwise
+s32 func_80800AB0_chdinofamilysick(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp2C[3];
+    f32 f;
+
+    switch (arg1) {
+        case 0x49:
+            switch (map_getCurrent()) {
+                case 0x114:
+                    if (_glcutDll_entrypoint_19(0x38)) {
+                        func_80102424(arg0, 4);
+                        _capod_entrypoint_13(arg0->unk0, 0, 5, 0x2831);
+                        arg0->unk74_0 = 0;
+                        return 1;
+                    }
+                    break;
+                case 0x118:
+                    if (_glcutDll_entrypoint_19(0x38)) {
+                        if (func_80105494(arg0)) {
+                            func_80102424(arg0, 5);
+                            _capod_entrypoint_13(arg0->unk0, 0, 0xC, ((flag_getValue(0x8A) && flag_getValue(0x15F)) ? 0 : 0x100) | 0x2831);
+                            arg0->unk74_0 = 0;
+                            return 1;
+                        }
+                        actor_mark_delete(arg0);
+                        return 0;
+                    }
+                    break;
+                case 0x121:
+                    if (_glcutDll_entrypoint_19(0x71)) {
+                        arg0->unk54s = func_800C8A98();
+                        f = func_80103EAC(arg0);
+                        func_800C8E54(arg0->unk54s, f * 1.5f, func_80103EAC(arg0) * 2.0f);
+                        func_800C8FB0(arg0->unk54s, 0, 0xFF, 0);
+                        func_800C8F64(arg0->unk54s, 3);
+                        func_800EEC30(sp2C, 45.0f, arg0->rotation[1], func_80103EAC(arg0) * 2.0f);
+                        ml_vec3f_add(sp2C, arg0->position);
+                        func_800C8CB8(arg0->unk54s, sp2C);
+                        func_80102424(arg0, 2);
+                        return 1;
+                    }
+                    break;
+            }
+            return 0;
+        case 0x1F:
+            func_801015D0(arg0);
+            if (func_801022E4(arg0) == 0x3F7) {
+                func_800DF744(3, 1);
+                return 1;
+            }
+            func_800DF744(1, 0);
+            func_800DF744(2, 1);
+            func_800DF744(3, 2);
+            return 1;
+        case 0x33:
+            func_80102424(arg0, 3);
+            return 1;
+        case 0x52:
+            _gcdialogcamera_entrypoint_4(arg0->position);
+            _gcdialogcamera_entrypoint_3(D_80800F68_chdinofamilysick, arg0->scale);
+            return 3;
+        default:
+            return 0;
+    }
+}
+#endif
 
 extern ActorData D_80800F78_chdinofamilysick;
 ActorData* chdinofamilysick_entrypoint_2()
