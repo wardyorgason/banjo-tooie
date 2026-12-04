@@ -37,6 +37,7 @@ void func_8010CE28(Actor*, f32*);
 f32 ml_normalizeAngle_f(f32);
 f32 ml_map_f(f32, f32, f32, f32, f32);
 f32 func_800F1DCC(f32, f32);
+f32 func_800F15F8(f32, f32, f32);
 f32 func_800F1FF0(f32, f32, f32, f32, f32);
 void func_80102BAC(Actor*, f32, f32, f32);
 void func_80102C58(Actor*, f32, f32, f32);
@@ -208,7 +209,26 @@ void func_8080093C_chpufferfish(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800AB0_chpufferfish.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800E20_chpufferfish.s")
+void func_80800E20_chpufferfish(Actor* arg0)
+{
+    f32 t;
+    f32 v;
+
+    t = ml_map_f(*(f32 *)&arg0->actorData[2], *(f32 *)&arg0->actorData[4], 0.0f, 0.0f, 1.0f);
+    if (t < 0.2f)
+    {
+        v = ml_map_f(t, 0.0f, 0.2f, 0.0f, *(f32 *)&arg0->actorData[0]);
+    }
+    else if (t < 0.5f)
+    {
+        v = ml_map_f(t, 0.2f, 0.5f, *(f32 *)&arg0->actorData[0], *(f32 *)&arg0->actorData[0] * 0.75f);
+    }
+    else
+    {
+        v = ml_map_f(t, 0.5f, 1.0f, *(f32 *)&arg0->actorData[0] * 0.75f, 0.0f);
+    }
+    *(f32 *)&arg0->actorData[3] = func_800F15F8(*(f32 *)&arg0->actorData[3], v, 4.0f);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800F30_chpufferfish.s")
 
