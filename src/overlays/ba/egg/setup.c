@@ -65,7 +65,47 @@ void baeggsetup_entrypoint_2(PlayerState *arg0, s32 arg1, f32 arg2, f32 arg3) {
     _chbaddiesetup_entrypoint_1(_baeggsetup_entrypoint_1, arg0->unk184);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_3.s")
+void _cheggnormal_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _cheggfire_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _cheggice_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _chegggrenade_entrypoint_3(f32 *, f32 *, f32 *, s32);
+void _bababykaz_entrypoint_13(PlayerState *);
+void _cheggclockwork_entrypoint_1(f32 *, f32 *, f32 *, s32, s32);
+void _chegggolden_entrypoint_2(f32 *, f32 *, f32 *, s32);
+void _cheggproximity_entrypoint_1(f32 *, f32 *, f32 *, s32);
+s32 func_80800008_baeggsetup(PlayerState *arg0);
+
+void baeggsetup_entrypoint_3(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+    PlayerState *ps;
+
+    ps = character_getPlayerState(arg0);
+    switch (arg1) {
+    case 1:
+        _cheggnormal_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 2:
+        _cheggfire_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 3:
+        _cheggice_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 4:
+        _chegggrenade_entrypoint_3(arg2, arg3, arg4, arg0);
+        break;
+    case 5:
+        _bababykaz_entrypoint_13(ps);
+        _cheggclockwork_entrypoint_1(arg2, arg3, arg4, arg0, func_80800008_baeggsetup(ps));
+        break;
+    case 7:
+        _chegggolden_entrypoint_2(arg2, arg3, arg4, arg0);
+        break;
+    case 6:
+        _cheggproximity_entrypoint_1(arg2, arg3, arg4, arg0);
+        break;
+    default:
+        break;
+    }
+}
 
 void baeggsetup_entrypoint_4(s32 arg0) {
     BaEggSetupData *egg;
