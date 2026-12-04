@@ -786,7 +786,94 @@ Unk80132ED0 *func_80801C7C_chquiz(s32 arg0) {
     return actor->unk0;
 }
 
+typedef struct {
+    u16 unk0;
+    u8 pad2[6];
+} ChQuizTblEntry;
+
+extern ChQuizTblEntry D_80807220_chquiz[];
+extern s32 D_8080723C_chquiz[];
+extern s32 D_80807274_chquiz[];
+extern u32 D_808072BC_chquiz[];
+void _chbadshad_entrypoint_1(Actor *, f32 *, f32);
+f32 func_80101F24(Actor *);
+s32 func_80101E14(Actor *, f32);
+s32 func_80101DDC(Actor *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 func_800138D0(f32);
+void func_800187B4(s32, f32, f32, f32);
+s32 func_800E15CC(s32, f32, f32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
+s32 _subaddieaudioloop_entrypoint_4(Actor *, f32 *, u32, u32 *);
+void func_8010C908(Actor *, f32 *);
+s32 event_sendToActorsOfType(s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801CC4_chquiz.s")
+#else
+// NONMATCHING: stack frame 8 bytes larger (local slot layout only)
+void func_80801CC4_chquiz(Actor *arg0) {
+    f32 pos[3];
+    f32 sp50;
+    f32 dist;
+    f32 off[3];
+    f32 extra;
+    f32 *vec;
+    s32 id;
+
+    dist = func_80101F24(arg0);
+    vec = (f32 *)&arg0->actorData[4];
+    ml_vec3f_copy(pos, vec);
+    id = D_80807220_chquiz[arg0->unk70_10].unk0;
+    switch (id) {
+    case 0x596:
+        ml_vec3f_getVecFromYaw(off, arg0->rotation[1] - 90.0f, func_800138D0(ml_map_f(dist, 0.0f, 1.0f, 0.0f, 360.0f)) * 30.0f);
+        ml_vec3f_add(pos, off);
+        sp50 = 2.0f;
+        ml_vec3f_assign_value(arg0->position, *(f32 *)&arg0->actorData[4], *(f32 *)&arg0->actorData[5] + -80.0f, *(f32 *)&arg0->actorData[6]);
+        break;
+    case 0x597:
+        if (dist < 0.65f) {
+            sp50 = ml_map_f(dist, 0.0f, 0.65f, 2.0f, 3.0f);
+            extra = ml_map_f(dist, 0.0f, 0.65f, 0.0f, 0.0f);
+        } else {
+            sp50 = 3.0f;
+            extra = 0.0f;
+        }
+        ml_vec3f_assign_value(arg0->position, *(f32 *)&arg0->actorData[4], *(f32 *)&arg0->actorData[5] + extra + -80.0f, *(f32 *)&arg0->actorData[6]);
+        break;
+    }
+    _chbadshad_entrypoint_1(arg0, pos, sp50);
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        if (func_80101E14(arg0, 0.1f)) {
+            event_sendToActorsOfType(0x528, 0x6C, 0);
+        } else if (func_80101E14(arg0, 0.65f)) {
+            func_800BBCB8(vec, vec, 1.0f, 4, D_8080723C_chquiz);
+            func_800BBCB8(vec, vec, 1.0f, 0x14, D_80807274_chquiz);
+            func_800C3F48(0x7FFB5E84);
+            func_800187B4(0, 1.0f, 0.2f, 0.3f);
+            arg0->actorData[3] = func_800E15CC(0, 10.0f, 0.6f);
+            _subaddieaudioloop_entrypoint_2(arg0);
+        } else if (func_80101DDC(arg0)) {
+            func_80101238(0x88, 0);
+            func_80102424(arg0, 3);
+            if (arg0->actorData[3]) {
+                func_800E1720(arg0->actorData[3] - 1);
+            }
+        }
+        if (func_80101F24(arg0) < 0.65f) {
+            _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_808072BC_chquiz);
+        }
+        break;
+    case 3:
+        func_8010C908(arg0, arg0->position);
+        break;
+    }
+}
+#endif
 
 extern ActorData D_808072CC_chquiz;
 ActorData* chquiz_entrypoint_0()
