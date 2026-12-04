@@ -1049,7 +1049,164 @@ void func_80093864(PlayerState* arg0, void* arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80093AB8.s")
+#else
+// NONMATCHING: register allocation (a3 vs v1/a0 base), stack slot offsets and compare scheduling
+typedef struct {
+    u8 unk0;
+    u8 pad1[0xF];
+    u8 unk10;
+    u8 pad11[6];
+    u8 unk17;
+    u8 unk18;
+    u8 unk19;
+    u8 pad1A[2];
+    f32 unk1C;
+    u8 pad20[0x44];
+    f32 unk64[3];
+    u8 pad70[4];
+    f32 unk74;
+    u8 pad78[0x29];
+    u8 unkA1;
+    u8 unkA2;
+    u8 unkA3;
+    u8 unkA4;
+    u8 unkA5;
+    u8 unkA6[6];
+    f32 unkAC[3];
+    f32 unkB8[3];
+} Ds2_93AB8_50;
+
+#define DS2_Q ((Ds2_93AB8_50*)arg0->unk50)
+
+s32 _dbzone_entrypoint_4(s32, f32*, void*);
+s32 _glzone_entrypoint_6(s32, void*, s32);
+
+void func_80093AB8(PlayerState* arg0, void* arg1)
+{
+    f32 sp34[3];
+    s32 sp2C;
+    s32 sp40;
+    s32 sp44;
+
+    if (DS2_Q->unk17 == 0)
+    {
+        return;
+    }
+    sp44 = func_800A89F8();
+    switch (DS2_Q->unkA2)
+    {
+    case 1:
+        sp40 = 3;
+        break;
+    case 2:
+    case 3:
+        switch (DS2_Q->unk19)
+        {
+        case 0:
+            sp40 = 3;
+            break;
+        case 1:
+            sp40 = 3;
+            if (func_800A4C68(arg0) == sp44)
+            {
+                if (DS2_Q->unkA3 != 0)
+                {
+                    sp40 = 1;
+                }
+                else if (DS2_Q->unk18 == 0)
+                {
+                    sp40 = 0;
+                }
+            }
+            break;
+        }
+        break;
+    }
+    if (sp40 == 0)
+    {
+        return;
+    }
+    if (sp40 != 1 && sp40 == 3)
+    {
+        player_getCoords(arg0, sp34);
+        if (func_800E3E8C((s32)sp34, DS2_Q->unk74 * DS2_Q->unk1C) == 0)
+        {
+            return;
+        }
+        sp2C = func_800BEC1C();
+        if (sp2C != 0)
+        {
+            if (DS2_Q->unkA5 == 0)
+            {
+                DS2_Q->unkA5 = 1;
+                ml_vec3f_add(sp34, DS2_Q->unk64);
+                DS2_Q->unkA4 = _dbzone_entrypoint_4(func_800BEC28(0), sp34, DS2_Q->unkA6);
+            }
+            if (DS2_Q->unkA4 != 0)
+            {
+                if (_glzone_entrypoint_6(sp2C, DS2_Q->unkA6, DS2_Q->unkA4) == 0)
+                {
+                    return;
+                }
+            }
+        }
+    }
+    switch (DS2_Q->unkA2)
+    {
+    case 1:
+        if (DS2_Q->unk18 == 0)
+        {
+            if (func_800A4C68(arg0) == sp44)
+            {
+                return;
+            }
+        }
+        if (DS2_Q->unk10 == 0)
+        {
+            func_8008CA98(arg0);
+            func_8009375C(arg0, arg1, 0);
+        }
+        func_80093864(arg0, arg1, 0);
+        if (DS2_Q->unkA3 != 0)
+        {
+            func_8009216C(arg0, DS2_Q->unkAC, DS2_Q->unkB8);
+            if (DS2_Q->unkA1 == 0)
+            {
+                func_8008D058(arg0);
+                func_8009375C(arg0, arg1, 1);
+            }
+            func_80093864(arg0, arg1, 1);
+        }
+        break;
+    case 2:
+        if (sp40 == 3)
+        {
+            if (DS2_Q->unk10 == 0)
+            {
+                _bsfirstp_entrypoint_1(arg0, 0);
+                func_8009375C(arg0, arg1, 0);
+            }
+            func_80093864(arg0, arg1, 0);
+        }
+        break;
+    case 3:
+        if (sp40 == 3)
+        {
+            if (DS2_Q->unk10 == 0)
+            {
+                _bsfirstp_entrypoint_1(arg0, 0);
+                func_8009375C(arg0, arg1, 0);
+            }
+            func_80093864(arg0, arg1, 0);
+        }
+        break;
+    }
+}
+
+#undef DS2_Q
+#endif
 
 s32 func_80093DF4(PlayerState* arg0, s32 arg1)
 {
