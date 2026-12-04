@@ -189,7 +189,69 @@ void func_808001A0_chfactorytwinklies(Actor* arg0)
 }
 #endif
 
+s32 func_808009EC_chfactorytwinklies(Actor*, s32, s32);
+void func_80800A84_chfactorytwinklies(Actor*, s32);
+s32 _susubgame_entrypoint_3(Actor*, void*, s32, u32);
+s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+s32 character_getActiveIndex(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080040C_chfactorytwinklies.s")
+#else
+// NONMATCHING: arg0 kept on stack not in s0 (frame 40 vs 48), arg2 masking via lhu, jump table label
+s32 func_8080040C_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x2E:
+        func_80800748_chfactorytwinklies(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x30:
+        return func_808009EC_chfactorytwinklies(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+    case 0x3D:
+        func_80800A84_chfactorytwinklies(arg0, arg2);
+        return 1;
+    case 0xB:
+        if (arg2 == 0x15) {
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_80101FDC(arg0, 7);
+            _susubgame_entrypoint_4(arg0, (u8*)mem + 0xAC);
+            return 4;
+        }
+        return 3;
+    case 0x48:
+        if (_susubgame_entrypoint_10(arg0, 1, 0x320, 0x1C8) != 0) {
+            _susubgame_entrypoint_6(arg0, (u8*)mem + 0xAC, 0, 0x20, 0);
+            _chintrotext_entrypoint_2(1);
+            return 1;
+        }
+        _chmrtannoy_entrypoint_0();
+        _susubgame_entrypoint_5(arg0, (u8*)mem + 0xAC, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, arg0->position, 0xA3);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (u8*)mem + 0xAC, (u16)arg2, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x32:
+        _chmrtannoy_entrypoint_0();
+        _subaddiedialog_entrypoint_11(arg0->unk0, func_800D395C() ? 0x1385 : 0x1344, 0x46, arg0->position, 0xA3);
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    case 0x2F: case 0x31:
+    case 0x33: case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: case 0x39: case 0x3A:
+    case 0x3B: case 0x3C:
+    case 0x3E: case 0x3F: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45:
+    case 0x46: case 0x47:
+    case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50:
+    case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56:
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_8080064C_chfactorytwinklies(Actor* arg0)
 {
@@ -701,7 +763,135 @@ void func_8080171C_chfactorytwinklies(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808018A0_chfactorytwinklies.s")
+#else
+// NONMATCHING: spill slots sp44/timerDone 4 bytes off, operand order of commutative float adds/muls, jump table and float constants in .rodata not own labels
+extern f32 func_800F15F8(f32, f32, f32);
+extern f32 func_80801F5C_chfactorytwinklies(Actor*);
+extern s32 func_80802020_chfactorytwinklies(Actor*);
+extern s32 func_8080207C_chfactorytwinklies(Actor*);
+extern f32 func_800F3780(f32, s32*, s32);
+extern f32 func_80101F24(Actor*);
+extern s32 func_80101E14(Actor*, f32);
+extern void func_8010C3A8(Actor*, u32, f32);
+extern void func_80102BF8(Actor*, f32, f32, f32);
+extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+extern s32 _subaddierouteDll_entrypoint_4(Actor*);
+extern void _subaddierouteDll_entrypoint_5(Actor*, void*, s32, f32, f32, f32);
+extern void _subaddierouteDll_entrypoint_6(Actor*, void*, s32, s32, f32, s32, s32);
+extern void _subaddierouteDll_entrypoint_7(Actor*, void*, f32, f32, f32, s32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern f32 func_80013970(f32);
+extern void func_800C8CB8(s32, f32*);
+extern f32 time_getDelta(void);
+extern void func_80101FDC(Actor*, u32);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern s32 actor_disableCollision(Actor*);
+extern void actor_mark_delete(Actor*);
+extern void func_80103DFC(Actor*, f32*);
+extern s32 D_808021C0_chfactorytwinklies[];
+extern s32 D_80802414_chfactorytwinklies[];
+extern s32 D_80802428_chfactorytwinklies[];
+
+#define TW_F(o) (*(f32*)((u8*)arg0 + (o)))
+#define TW_I(o) (*(s32*)((u8*)arg0 + (o)))
+
+void func_808018A0_chfactorytwinklies(Actor* arg0)
+{
+    u8* mem;
+    f32 dt;
+    f32 sp54;
+    f32 sp50;
+    s32 timerDone;
+    f32 sp44;
+    f32 d2;
+    f32 sp38[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    if (arg0->unk70_10 != 4 && func_800CEAD0(0) != 0 && !arg0->unk0->unk28_13) {
+        if (TW_I(0x50) != 0) {
+            TW_I(0x50) = _chlightfader_entrypoint_1(TW_I(0x50), 0.65f, 2);
+        }
+        actor_disableCollision(arg0);
+        func_80101FDC(arg0, 4);
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_80802020_chfactorytwinklies(arg0) != 0) {
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    case 2:
+        sp54 = func_800F3780(func_80101F24(arg0), D_808021C0_chfactorytwinklies, 5);
+        if (func_80101E14(arg0, 0.25f) != 0) {
+            func_8010D930(2, arg0->unk70_0, arg0->position, D_80802414_chfactorytwinklies);
+        }
+        if (arg0->unk64_29) {
+            sp50 = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            TW_F(0x24) = func_80801F5C_chfactorytwinklies(arg0) * 1.4f;
+            func_80102BF8(arg0, 0.2f, 8.0f, 600.0f);
+            func_8010C3A8(arg0, 0x201025, sp50 * sp54);
+        } else {
+            if (_subaddierouteDll_entrypoint_4(arg0) != 0) {
+                _subaddierouteDll_entrypoint_7(arg0, mem, TW_F(0x48), TW_F(0x54), 400.0f, 0x4802);
+                *(u32*)(mem + 0xC) = *(u16*)(mem + 6);
+            }
+            _subaddierouteDll_entrypoint_6(arg0, mem, *(s32*)(mem + 0xC), 0x3F, 0.4f, 0x14, 0x28);
+            _subaddierouteDll_entrypoint_5(arg0, mem, *(s32*)(mem + 0xC), 0.2f, 4.0f, 200.0f);
+            TW_F(0x24) = func_800F15F8(TW_F(0x24), TW_F(0x30), dt * 800.0f);
+            if (!arg0->unk0->unk28_13) {
+                func_8010C3A8(arg0, 0x1325, sp54);
+            }
+        }
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            if (TW_I(0x50) != 0) {
+                TW_I(0x50) = _chlightfader_entrypoint_1(TW_I(0x50), 1.0f, 2);
+            }
+            func_80101FDC(arg0, 3);
+            arg0->unk64_24 = 0;
+            TW_F(0x28) = 0.6f;
+        }
+        break;
+    case 3:
+        if (!arg0->unk64_19) {
+            if (0.3f < ml_map_f(TW_F(0x28), 0.0f, 0.6f, 1.0f, 0.0f)) {
+                arg0->unk74_20 = 0;
+                func_8010D930(5, arg0->unk70_0, arg0->position, D_80802428_chfactorytwinklies);
+                arg0->unk64_19 = 1;
+            }
+        }
+        if (func_8080207C_chfactorytwinklies(arg0) != 0) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 4:
+        break;
+    case 5:
+        timerDone = timer_reachedZero(&arg0->unk58);
+        sp44 = func_800F12D4(arg0->unk58, 0.0f, 1.2f, 1.0f, 0.0f);
+        TW_F(0x44) = TW_F(0x44) + time_getDelta() * 100.0f;
+        TW_F(0x48) = TW_F(0x48) + time_getDelta() * 60.0f;
+        d2 = time_getDelta();
+        TW_F(0x38) = func_800F15F8(TW_F(0x38), 1.0f, d2 + d2);
+        func_800EFE50(arg0->position, (f32*)(mem + 0x10), (f32*)(mem + 0x1C), sp44);
+        arg0->position[1] = arg0->position[1] + 80.0f * func_80013970(sp44 * 180.0f);
+        if (timerDone != 0) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+    if (TW_I(0x50) != 0) {
+        func_80103DFC(arg0, sp38);
+        sp38[1] = sp38[1] + 100.0f;
+        func_800C8CB8(TW_I(0x50), sp38);
+    }
+}
+#undef TW_F
+#undef TW_I
+#endif
 
 void func_80801D58_chfactorytwinklies(Actor* arg0)
 {

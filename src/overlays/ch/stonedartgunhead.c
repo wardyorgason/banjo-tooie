@@ -98,9 +98,191 @@ void func_808001B4_chstonedartgunhead(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800224_chstonedartgunhead.s")
+extern void func_80101EE4(Actor*, f32);
+extern s32 func_800E3AA4(f32);
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
 
+void func_80800224_chstonedartgunhead(Actor* arg0, s32 arg1)
+{
+    if (arg0->unk70_10 == 8) {
+        _subaddieDll_entrypoint_4(arg0, 0);
+    }
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+        case 4:
+            *(f32*)((u8*)arg0 + 0x58) = 0.75f;
+            break;
+        case 5:
+            func_80101EE4(arg0, 0.856f);
+            break;
+        case 3:
+            func_80101EE4(arg0, 0.856f);
+            break;
+        case 6:
+            if ((f32)func_800E3AA4(*(f32*)((u8*)arg0 + 0x48)) < 180.0f) {
+                *(f32*)((u8*)arg0 + 0x2C) = -1.0f;
+            } else {
+                *(f32*)((u8*)arg0 + 0x2C) = 1.0f;
+            }
+            *(f32*)((u8*)arg0 + 0x30) = 20.0f;
+            *(f32*)((u8*)arg0 + 0x58) = 1.159988403f;
+            _subaddieDll_entrypoint_4(arg0, 1);
+            break;
+        case 7:
+            break;
+        case 8:
+            *(f32*)((u8*)arg0 + 0x58) = 20.0f;
+            break;
+    }
+}
+
+extern void func_8010C820(Actor*, s32, s32);
+extern s32 func_8010CB0C(f32*, u32, u32, u32);
+extern s32 func_80101E14(Actor*, f32);
+extern void func_80016068(s32, f32*);
+extern f32 func_8010CD28(Actor*);
+extern void func_80102B2C(Actor*, f32);
+extern s32 _subaddiejoy_entrypoint_6(Actor*, s32);
+extern s32 func_80102CF4(Actor*, f32);
+extern s32 func_8010D248(void);
+extern f32 func_80101F24(Actor*);
+extern void func_80108B04(Actor*, u32);
+extern f32 ml_mapRangeUnsafe_f(f32, f32, f32, f32, f32);
+extern void _subaddieaudioloop_entrypoint_0(Actor*, f32);
+extern s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern void func_808001B4_chstonedartgunhead(Actor*);
+extern u32 D_80800E80_chstonedartgunhead[];
+extern u32 D_80800E8C_chstonedartgunhead[];
+extern u32 D_80800E9C_chstonedartgunhead[];
+extern u32 D_80800EAC_chstonedartgunhead[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800364_chstonedartgunhead.s")
+#else
+// NONMATCHING: frame 72 vs 80 / spill slots (sp4C at sp40), 0.0f for ml_mapRangeUnsafe_f in f8 not f14, jump table in .rodata, float regs
+#define SDG_F(o) (*(f32*)((u8*)arg0 + (o)))
+
+void func_80800364_chstonedartgunhead(Actor* arg0)
+{
+    f32 sp44;
+    s32 sp4C;
+    f32 sp3C;
+    s32 sp38;
+    f32 sp34;
+
+    func_8010C820(arg0, 0x154, 0x64);
+    *(u8*)((u8*)arg0->unk0 + 0x2A) |= 0x20;
+    switch (arg0->unk70_10) {
+        case 1:
+            if (func_8010CB0C(arg0->position, (s32)SDG_F(0x18), 0x190, -0x190) != 0) {
+                func_80800224_chstonedartgunhead(arg0, 2);
+            }
+            break;
+        case 2:
+            if (func_80101E14(arg0, 0.856f) != 0) {
+                func_80800224_chstonedartgunhead(arg0, 3);
+            }
+            break;
+        case 3:
+            if (func_8010CB0C(arg0->position, (s32)SDG_F(0x18), 0x190, -0x190) == 0) {
+                func_80800224_chstonedartgunhead(arg0, 5);
+            } else {
+                sp4C = (s32)arg0->rotation[1];
+                if (arg0->unk64_29) {
+                    func_80016068(((*(u32*)((u8*)arg0 + 0x64)) << 3) >> 30, &sp44);
+                    arg0->unk54 = sp44 * 4.0f + arg0->rotation[1];
+                } else {
+                    arg0->unk54 = func_8010CD28(arg0);
+                }
+                func_80102B2C(arg0, 4.0f);
+                if (sp4C != (s32)arg0->rotation[1]) {
+                    SDG_F(0x34) = 0.2f;
+                }
+                if (arg0->unk64_29) {
+                    if (_subaddiejoy_entrypoint_6(arg0, 1) != 0) {
+                        if (arg0->unk58 <= 0.0f) {
+                            func_80800224_chstonedartgunhead(arg0, 4);
+                        }
+                    }
+                } else if (arg0->unk58 <= 0.0f) {
+                    if (func_80102CF4(arg0, 15.0f) != 0) {
+                        if (func_8010D248() != 0) {
+                            SDG_F(0x20) += 1.0f;
+                            if (SDG_F(0x1C) <= SDG_F(0x20)) {
+                                SDG_F(0x20) = 0.0f;
+                                func_80800224_chstonedartgunhead(arg0, 4);
+                            }
+                        }
+                    }
+                }
+            }
+            break;
+        case 4:
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800E80_chstonedartgunhead, 0.45f);
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800E8C_chstonedartgunhead, 0.7f);
+            _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800E9C_chstonedartgunhead, 0.989f);
+            if (arg0->unk64_29) {
+                sp38 = (s32)arg0->rotation[1];
+                if (0.2f <= func_80101F24(arg0) && arg0->unk58 <= 0.0f) {
+                    if (_subaddiejoy_entrypoint_6(arg0, 1) != 0) {
+                        func_80800224_chstonedartgunhead(arg0, 4);
+                    }
+                }
+                func_80016068(((*(u32*)((u8*)arg0 + 0x64)) << 3) >> 30, &sp3C);
+                arg0->unk54 = sp3C * 4.0f + arg0->rotation[1];
+                func_80102B2C(arg0, 4.0f);
+                if (sp38 != (s32)arg0->rotation[1]) {
+                    SDG_F(0x34) = 0.2f;
+                }
+            }
+            if (func_80101E14(arg0, 0.999f) != 0) {
+                func_80800224_chstonedartgunhead(arg0, 3);
+            } else if (func_80101E14(arg0, 0.05200f) != 0) {
+                func_80108B04(arg0, 0);
+            }
+            break;
+        case 5:
+            if (func_80101E14(arg0, 0.999f) != 0) {
+                func_80800224_chstonedartgunhead(arg0, 1);
+            }
+            break;
+        case 6:
+            *(u8*)((u8*)arg0->unk0 + 0x2A) &= ~0x20;
+            func_808001B4_chstonedartgunhead(arg0);
+            SDG_F(0x30) += 7.444444656f;
+            if (87.0f < SDG_F(0x30)) {
+                SDG_F(0x30) = 87.0f;
+                func_80800224_chstonedartgunhead(arg0, 7);
+            }
+            break;
+        case 7:
+            *(u8*)((u8*)arg0->unk0 + 0x2A) &= ~0x20;
+            func_808001B4_chstonedartgunhead(arg0);
+            if (arg0->unk58 <= 0.0f) {
+                SDG_F(0x30) -= 1.74f;
+                if (SDG_F(0x30) < 0.0f) {
+                    func_80800224_chstonedartgunhead(arg0, 8);
+                }
+            }
+            break;
+        case 8:
+            *(u8*)((u8*)arg0->unk0 + 0x2A) &= ~0x20;
+            if (arg0->unk58 <= 0.0f) {
+                func_80800224_chstonedartgunhead(arg0, 1);
+            }
+            break;
+    }
+    if (0.0f < SDG_F(0x34)) {
+        sp34 = ml_mapRangeUnsafe_f(SDG_F(0x30), 0.0f, 87.0f, 0.7f, 1.0f);
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, D_80800EAC_chstonedartgunhead);
+        _subaddieaudioloop_entrypoint_0(arg0, sp34);
+        SDG_F(0x34) -= time_getDelta();
+    }
+    timer_reachedZero(&arg0->unk58);
+}
+#undef SDG_F
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stonedartgunhead/func_80800908_chstonedartgunhead.s")
@@ -136,7 +318,7 @@ typedef struct {
     u16 unk72;
 } ChStoneDartGunLocal;
 
-s32 func_80800224_chstonedartgunhead(Actor*, s32);
+void func_80800224_chstonedartgunhead(Actor*, s32);
 void func_80800908_chstonedartgunhead(Actor*, Actor*);
 void func_808000A8_chstonedartgunhead(Actor* arg0);
 

@@ -690,7 +690,80 @@ void func_80801770_bswasher(PlayerState* self) {
     func_808015EC_bswasher(self, 1U);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/washer/func_808017A0_bswasher.s")
+#else
+// NONMATCHING: frame 72 vs 80 (two extra stack words in original), a0/a1 arg setup order in delay slots, jump table and float constants in .rodata
+void func_808017A0_bswasher(PlayerState* self)
+{
+    BanjoStateId next;
+    f32 sp3C[3];
+    f32 sp38;
+    f32 t;
+
+    next = 0;
+    if (baanim_isAt(self, 0.0001f)) {
+        func_8009DB04(self, 0x5E7, 1.1f, 0x4E20);
+    }
+    if (baanim_isAt(self, 0.1052f)) {
+        func_8009DB04(self, 0x519, 1.1f, 0x4E20);
+    }
+    if (baanim_isAt(self, 0.275f)) {
+        func_8009DB04(self, 0x5E7, 0.9f, 0x4E20);
+    }
+    if (baanim_isAt(self, 0.8572f)) {
+        func_8009DB04(self, 0x5E7, 1.1f, 0x4E20);
+    }
+    if (baanim_isAt(self, 0.93f)) {
+        func_8009DB04(self, 0x5E7, 0.85f, 0x4E20);
+    }
+    switch (self->unk15C.word) {
+    case 1:
+        if (baanim_isAt(self, 0.07f)) {
+            func_808015EC_bswasher(self, 2);
+        }
+        break;
+    case 2:
+        _bawasher_entrypoint_3(self, sp3C);
+        _chfactoryworkerdirty_entrypoint_2(self->unk160.word, sp3C, ml_map_f(baanim_getTimer(self), 0.07f, 0.12f, 0.0f, 1.0f));
+        if (baanim_isAt(self, 0.12f)) {
+            func_808015EC_bswasher(self, 3);
+        }
+        break;
+    case 3:
+        if (baanim_isAt(self, 0.2949f)) {
+            self->unk164.bytes[0] = func_8009D454(self, 0, &D_80801EB0_bswasher);
+        }
+        t = baanim_getTimer(self);
+        if (t < 0.77f) {
+            sp38 = ml_map_f(t, 0.2949f, 0.77f, 0.0f, 1400.0f);
+        } else {
+            sp38 = ml_map_f(t, 0.84f, 0.77f, 0.0f, 1400.0f);
+        }
+        _chfactoryworkerdirty_entrypoint_3(self->unk160.word, sp38);
+        if (self->unk164.bytes[0] != 0) {
+            func_800C31DC(self->unk164.bytes[0], ml_map_f(sp38, 0.0f, 800.0f, 0.8f, 1.9f));
+        }
+        if (baanim_isAt(self, 0.89f)) {
+            func_808015EC_bswasher(self, 4);
+        }
+        break;
+    case 4:
+        _bawasher_entrypoint_3(self, sp3C);
+        _chfactoryworkerdirty_entrypoint_2(self->unk160.word, sp3C, ml_map_f(baanim_getTimer(self), 0.89f, 0.94f, 1.0f, 0.0f));
+        if (baanim_isAt(self, 0.94f)) {
+            func_808015EC_bswasher(self, 5);
+        }
+        break;
+    case 5:
+        if (baanim_isStopped(self)) {
+            next = 0x32;
+        }
+        break;
+    }
+    bs_setState(self, next);
+}
+#endif
 
 s32 bswasher_entrypoint_10(s32 arg0) {
     return D_80801EC4_bswasher[arg0];

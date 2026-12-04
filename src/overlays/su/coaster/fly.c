@@ -315,7 +315,107 @@ void func_80801108_sucoasterfly(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/func_808014AC_sucoasterfly.s")
+#else
+// NONMATCHING: float spill slots sp2C/sp28 land 8 bytes higher (0x34/0x30); jump table rodata label
+extern s32 rand_iBounded(s32, s32);
+extern void ml_vec3f_to_vec3s(s16[3], f32[3]);
+extern void ml_vec3s_to_vec3f(f32[3], s16[3]);
+extern f32 func_80102D78(Actor *, f32 *);
+extern s32 actor_disableCollision(Actor *);
+extern void func_80102424(Actor *, s32);
+extern void _subaddieDll_entrypoint_4(Actor *, u32);
+extern void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+extern s32 _sucoasterflydata_entrypoint_3(s32);
+extern s32 _sucoasterflydata_entrypoint_4(s32);
+extern s32 _sucoasterflydata_entrypoint_5(s32);
+extern s32 D_808022AC_sucoasterfly[];
+void func_80801A80_sucoasterfly(Actor *);
+
+void func_808014AC_sucoasterfly(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    u8 *data;
+    s32 prev;
+    f32 sp38[3];
+    f32 sp2C;
+    f32 sp28;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    data = (u8 *)_sucoasterflydata_entrypoint_1(((FlyMem *)mem)->unk11_4);
+    prev = arg0->unk70_10;
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        arg0->unk58 = *(s16 *)(data + 0x24);
+        *(f32 *)(mem + 0xC) = 0.0f;
+        break;
+    case 2:
+        *(f32 *)(mem + 0xC) = 0.0f;
+        ((FlyActor *)arg0)->unk24 = 0.0f;
+        break;
+    case 3:
+        arg0->unk58 = *(s16 *)(data + 0x26);
+        sp2C = func_80107C00();
+        *(f32 *)(mem + 0xC) = rand_iBounded(_sucoasterflydata_entrypoint_3(((FlyMem *)mem)->unk11_4), _sucoasterflydata_entrypoint_4(((FlyMem *)mem)->unk11_4)) * sp2C;
+        break;
+    case 4:
+        arg0->unk54 = func_8010CD28(arg0);
+        sp2C = func_80107C00();
+        *(f32 *)(mem + 0xC) = _sucoasterflydata_entrypoint_3(((FlyMem *)mem)->unk11_4) * sp2C;
+        ((FlyActor *)arg0)->unk24 = 0.0f;
+        break;
+    case 5:
+        ml_vec3f_to_vec3s((s16 *)(mem + 0x12), arg0->position);
+        break;
+    case 6:
+        if (prev != 5) {
+            ml_vec3f_to_vec3s((s16 *)(mem + 0x12), arg0->position);
+        }
+        func_80801A80_sucoasterfly(arg0);
+        arg0->unk54 = func_80102D78(arg0, (f32 *)&arg0->actorData[0]);
+        *(u8 *)(mem + 0x11) |= 8;
+        sp28 = func_80107C00();
+        ((FlyActor *)arg0)->unk24 = *(f32 *)(mem + 0xC) = _sucoasterflydata_entrypoint_5(((FlyMem *)mem)->unk11_4) * sp28;
+        break;
+    case 7:
+        *(f32 *)(mem + 0xC) = 0.0f;
+        break;
+    case 8:
+        ml_vec3s_to_vec3f(sp38, (s16 *)(mem + 0x12));
+        arg0->unk54 = func_80102D78(arg0, sp38);
+        *(u8 *)(mem + 0x11) &= ~8;
+        sp2C = func_80107C00();
+        *(f32 *)(mem + 0xC) = _sucoasterflydata_entrypoint_3(((FlyMem *)mem)->unk11_4) * sp2C;
+        ((FlyActor *)arg0)->unk24 = 0.0f;
+        break;
+    case 9:
+        sp2C = func_80107C00();
+        *(f32 *)(mem + 0xC) = _sucoasterflydata_entrypoint_4(((FlyMem *)mem)->unk11_4) * (sp2C * 1.2f);
+        break;
+    case 10:
+        break;
+    case 11:
+        *(f32 *)((u8 *)arg0 + 0x34) = 0.0f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+        arg0->unk70_4 = 0;
+        arg0->unk64_25 = 0;
+        arg0->unk64_24 = 0;
+        arg0->unk70_25 = arg0->unk70_4;
+        arg0->unk64_30 = 0;
+        arg0->unk64_31 = arg0->unk64_30;
+        arg0->unk14 &= ~0x80000;
+        arg0->unk74_0 = 2;
+        actor_disableCollision(arg0);
+        func_80801CD0_sucoasterfly(arg0, 2);
+        break;
+    case 12:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808022AC_sucoasterfly);
+        break;
+    }
+}
+#endif
 
 void func_8080181C_sucoasterfly(Actor *arg0)
 {
