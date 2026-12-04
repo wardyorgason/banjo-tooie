@@ -7,7 +7,11 @@
 
 /* --- prototypes and data used by this overlay --- */
 typedef struct {
-    u8 pad0[0xE];   /* 0x00 */
+    f32 unk0;       /* 0x00 */
+    f32 unk4;       /* 0x04 */
+    f32 unk8;       /* 0x08 */
+    u8 unkC;        /* 0x0C */
+    u8 unkD;        /* 0x0D */
     s16 unkE;       /* 0x0E */
 } IdWibbleEntry;
 
@@ -17,7 +21,9 @@ extern s16 D_8080077E_idwibble;
 extern s16 D_8080078E_idwibble;
 
 typedef struct {
-    u8 pad0[0xC];   /* 0x00 */
+    f32 unk0;       /* 0x00 */
+    f32 unk4;       /* 0x04 */
+    f32 unk8;       /* 0x08 */
     f32 unkC[3];    /* 0x0C */
     s16 unk18;      /* 0x18 */
     s16 unk1A;      /* 0x1A */
@@ -147,7 +153,70 @@ IdWibbleEntry *func_80800324_idwibble(s32 arg0) {
     return D_80800770_idwibble;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wibble/idwibble_entrypoint_2.s")
+#else
+// NONMATCHING: frame 64 vs 56 (one spare 4-byte local), .rodata vs R_80800764_idwibble, t5/t7 allocation, arg4 branch polarity
+void _glidmake_entrypoint_2(s32, s32, s16*, s16*);
+
+void idwibble_entrypoint_2(IdWibble* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    IdWibbleEntry* entry;
+    s16 v[4];
+    s16 w[4];
+    f32 f0;
+
+    entry = func_80800324_idwibble(arg1);
+    arg1 = arg1 % 100;
+    _glidmake_entrypoint_2(arg2, arg3, v, w);
+    arg0->unk18 = (s16)((v[1] + w[1]) / 2);
+    ml_vec3s_to_vec3f((f32*)arg0, v);
+    ml_vec3s_to_vec3f((f32*)((u8*)arg0 + 0xC), w);
+    arg0->unk1C = (f32)(entry->unkD << 6);
+    if (entry->unkD != 0) {
+        arg0->unk33 = 1;
+    } else {
+        arg0->unk33 = 0;
+    }
+    f0 = entry->unk4;
+    if (f0 < 0.0f) {
+        arg0->unk31 = 2;
+        arg0->unk1A = (s16)-f0;
+    } else if (0.0f < f0) {
+        arg0->unk31 = 0;
+        arg0->unk1A = (s16)f0;
+    } else {
+        arg0->unk31 = 1;
+        arg0->unk1A = (s16)((arg0->unkC[1] - arg0->unk4) * 0.5f);
+    }
+    f0 = (f32)arg0->unk1A;
+    if (0.0f == f0) {
+        arg0->unk1A = 1;
+        f0 = (f32)arg0->unk1A;
+    }
+    arg0->unk20 = (f32)entry->unkC / f0;
+    arg0->unk30 = 0xFF - entry->unkC;
+    if (entry->unkC != 0) {
+        arg0->unk32 = 1;
+    } else {
+        arg0->unk32 = 0;
+    }
+    arg0->unk24 = 0.0f;
+    arg0->unk28 = 6.283185482f / entry->unk0;
+    f0 = entry->unk8;
+    if (f0 < 0.0f) {
+        arg0->unk2C = -f0;
+    } else {
+        arg0->unk2C = (f32)arg1 * f0;
+    }
+    arg0->unk34 = 0;
+    if (arg4 == 1 || arg4 == 2) {
+        arg0->unk37 = 0;
+    } else {
+        arg0->unk37 = 1;
+    }
+}
+#endif
 
 void idwibble_entrypoint_3(IdWibble *arg0, s32 arg1, s32 arg2)
 {
