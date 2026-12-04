@@ -225,6 +225,7 @@ void func_80800C7C_chwaspnestgame(Actor *, s32);
 void func_80800D7C_chwaspnestgame(Actor *, s32);
 s32 func_80800DE4_chwaspnestgame(Actor *, s32);
 s32 func_80800EB8_chwaspnestgame(Actor *, s32, s32);
+extern s32 func_800D211C(s32);
 void func_80800F98_chwaspnestgame(Actor *, s32, s32);
 void func_80800B80_chwaspnestgame(Actor *);
 void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
@@ -400,7 +401,39 @@ s32 func_80800DE4_chwaspnestgame(Actor *arg0, s32 arg1) {
     return 3;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800EB8_chwaspnestgame.s")
+#else
+// NONMATCHING: constant 0x28 loaded in a different place (li v1 hoisted in the original); jump table in .rodata
+s32 func_80800EB8_chwaspnestgame(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 ret;
+
+    switch (arg1) {
+    case 0x1405:
+    case 0x1449:
+        ret = 0x28;
+        if (arg2 != 0) {
+            return 0x32;
+        }
+        return ret;
+    case 0x1406:
+    case 0x144A:
+        return 0x32;
+    case 0x1409:
+        return 0x3C;
+    case 0x140E:
+    case 0x144C:
+        return WASP_LOCAL(arg0)->unk24;
+    case 0x140F:
+    case 0x1450:
+        if (arg2 == 0) {
+            return WASP_LOCAL(arg0)->unk24;
+        }
+        break;
+    }
+    return func_800D211C(0x87);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800F98_chwaspnestgame.s")
 
