@@ -54,6 +54,9 @@ void func_80801338_chballoonburst(Actor*);
 void _sumultiscore_entrypoint_6(void*);
 s32 _subaddiefind_entrypoint_9(s32);
 s32 _susubgame_entrypoint_9(void);
+s32 _subaddiemulti_entrypoint_5(Actor*);
+void _sumultiscore_entrypoint_7(void*, s32, s32, s32);
+void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
 
 extern ActorData D_80801C40_chballoonburst;
 ActorData* chballoonburst_entrypoint_0()
@@ -361,7 +364,59 @@ void func_8080154C_chballoonburst(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808015D4_chballoonburst.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808017A4_chballoonburst.s")
+#else
+// NONMATCHING: arg2 spill: original also keeps a home-slot copy (frame 8 bigger, slots differ)
+s32 func_808017A4_chballoonburst(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    s32 v24;
+    s32 v20;
+    u8* mem;
+
+    switch (arg1) {
+    case 0x40:
+        if ((s32)arg0->unk70_10 >= 2 && (s32)arg0->unk70_10 < 6) {
+            v24 = _subaddiemulti_entrypoint_5(arg2);
+            v20 = arg0->actorData[4] + 1;
+            mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+            if (*(s32*)(mem + 0xC)) {
+                _sumultiscore_entrypoint_7(mem + 0x30, v24, 6, v20);
+            } else {
+                *(s32*)(mem + 4) += v20;
+            }
+            _chscorepoints_entrypoint_2(v20, v24, arg0->position, 1);
+            func_80801948_chballoonburst(arg0);
+            actor_disableCollision(arg0);
+            actor_mark_delete(arg0);
+            if (*(u16*)((u8*)arg2 + 0x18) & 1) {
+                func_8010114C((void*)arg2, 0x98, 0);
+            }
+        }
+        break;
+    case 0x29:
+        if (arg0->unk64_20) {
+            func_8010DC50(4);
+        }
+        break;
+    case 0x2A:
+        if (arg0->unk64_20) {
+            func_8010DCB4(4);
+        }
+        break;
+    case 0x1F:
+        if (arg0->unk64_20) {
+            func_8010DD20(arg0, 4, (s32)arg2);
+        } else {
+            func_801015D0(arg0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80801948_chballoonburst(Actor* arg0)
 {
