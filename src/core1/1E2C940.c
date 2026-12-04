@@ -408,7 +408,44 @@ void func_800158E4(Unk12 *arg0) {
     D_80079710[arg0 - D_80079718] = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_8001592C.s")
+#else
+// NONMATCHING: frame 48 vs 40 (slots) and store scheduling only
+s32 func_8001592C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    s32 idx;
+    TexCoord16 *coords;
+    ViWindow *entry;
+    u8 *p;
+
+    p = (u8 *)D_80079710;
+    for (i = 0; i < 8; i++, p++) {
+        if (*p == 0) {
+            break;
+        }
+    }
+    *p = 1;
+    idx = func_80015828();
+    entry = (ViWindow *)&D_80079718[i];
+    entry->unk0 = idx;
+    entry->unk4 = arg0;
+    entry->unk6 = arg1;
+    entry->unk8 = arg2;
+    entry->unkA = arg3;
+    coords = (TexCoord16 *)&D_800797B8[idx];
+    coords->unk0 = arg2 * 2;
+    coords->unk2 = arg3 * 2;
+    coords->unk4 = 0x1FF;
+    coords->unk6 = 0;
+    coords->unk8 = (s32)(((f32)arg0 + (f32)arg2 * 0.5f) * 4.0f);
+    coords->unkA = (s32)(((f32)arg1 + (f32)arg3 * 0.5f) * 4.0f);
+    coords->unkC = 0x1FF;
+    coords->unkE = 0;
+    osWritebackDCache(coords, 0x200);
+    return (s32)entry;
+}
+#endif
 
 void func_80015A70(s32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 idx;
