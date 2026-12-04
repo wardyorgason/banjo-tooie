@@ -92,7 +92,31 @@ void func_80800078_chexploder(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808000C0_chexploder.s")
+#else
+// NONMATCHING: original spills arg2 to its home slot (sw a2,0x20) and reloads it for the call; yours keeps it in a2
+s32 func_808000C0_chexploder(arg0, arg1, arg2) Actor* arg0; s32 arg1; s32 arg2;
+{
+    u8* mem;
+
+    switch (arg1) {
+    case 0xAB:
+        func_801018A4(arg0, func_80101080());
+        break;
+    case 0x1F:
+        func_80800154_chexploder(arg0, arg2);
+        break;
+    case 0x95:
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_80103140(arg0, *(u16*)(mem + 0x14), *(u16*)(mem + 0x16));
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800154_chexploder.s")
