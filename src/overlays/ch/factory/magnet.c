@@ -94,7 +94,20 @@ void _subaddieaudioquick_entrypoint_2(void*, void*, void*);
 void func_800BA1D0(void*, f32*, f32*, s32);
 f32 func_800138D0(f32);
 Actor* func_80106790(Unk80132ED0*);
+extern s32 D_80802910_chfactorymagnet;
 extern s32 D_80802934_chfactorymagnet;
+void* func_80800E40_chfactorymagnet(Actor*);
+void func_80801AE8_chfactorymagnet(Actor*);
+void func_80800898_chfactorymagnet(Actor*, s32);
+void chfactorymagnet_entrypoint_0(s32, s32);
+extern void _chfactorymagnet_entrypoint_0(void);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE928(s32, void*, s32);
+void func_800CE88C(s32, s32);
+Actor* func_80108528(s32, void*, s32, void*);
+void func_80108B04(Actor*, s32);
+void _sumumbofx_entrypoint_3(void*, f32);
+void _sumumbofx_entrypoint_4(void*);
 extern s32 D_80802940_chfactorymagnet;
 extern s32 D_8080294C_chfactorymagnet;
 extern s32 D_80802954_chfactorymagnet;
@@ -167,7 +180,111 @@ void func_8080083C_chfactorymagnet(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800898_chfactorymagnet.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800B20_chfactorymagnet.s")
+#else
+// NONMATCHING: case dispatch is a chain of compares in a different layout (same cases); the stub address is _chfactorymagnet_entrypoint_0 as in the original; stack slots differ
+s32 func_80800B20_chfactorymagnet(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* r;
+    Actor* find;
+    void* rv;
+    f32 f30;
+    f32 f1c;
+    f32 sp40[3];
+    f32 sp34[3];
+
+    if (arg1 == 0xB)
+    {
+        if (arg2 == 2)
+        {
+            func_800CE8D8(0, 90.0f, 0x5A);
+            func_800CE928(0, (void*)_chfactorymagnet_entrypoint_0, (s32)arg0->unk0);
+            func_800CE88C(0, 1);
+        }
+        return 3;
+    }
+    if (arg1 == 0x30)
+    {
+        if ((s16)arg2 == 0x1337)
+        {
+            return 0x5A;
+        }
+        return 0;
+    }
+    if (arg1 == 0x3D)
+    {
+        if (arg2 == 0)
+        {
+            r = func_80108528(0x3F6, &D_80802910_chfactorymagnet, 0, &arg0);
+            r->unk3C = arg0->unk0;
+            arg0->unk3C = r->unk0;
+            func_80801A9C_chfactorymagnet(arg0, NULL, sp40);
+            r = func_80108528(0x50F, sp40, 0, &arg0);
+            r->scale = arg0->scale;
+            return 1;
+        }
+        if (arg2 == 1)
+        {
+            f30 = rand_fBounded(0.0f, 360.0f);
+            func_80801A9C_chfactorymagnet(arg0, NULL, sp34);
+            f1c = rand_fBounded(0.0f, 360.0f);
+            ml_translateAngleDist_3D(sp34, f1c, f30, func_80103EAC(arg0));
+            r = func_80108528(0x52F, sp34, 0, &arg0);
+            r->scale = arg0->scale;
+            r->rotation[1] = rand_fBounded(160.0f, 200.0f) + f30;
+            r->rotation[0] = rand_fBounded(-20.0f, 20.0f);
+            *(f32*)((u8*)r + 0x34) = rand_fBounded(0.5f, 1.25f);
+            r->unk58 = *(f32*)((u8*)r + 0x34);
+            return 1;
+        }
+        return 1;
+    }
+    if (arg1 == 0x4B)
+    {
+        func_80800898_chfactorymagnet(arg0, 7);
+        return 1;
+    }
+    if (arg1 == 0x95)
+    {
+        find = _subaddiefind_entrypoint_2(0, 0);
+        *((u8*)arg0 + 0x24) = 0;
+        *((u8*)arg0 + 0x54) = 0;
+        func_80801AE8_chfactorymagnet(arg0);
+        if (find != NULL)
+        {
+            arg0->unk3C = find->unk0;
+        }
+        else
+        {
+            func_80108B04(arg0, 0);
+            arg0->unk3C = NULL;
+        }
+        if (flag_getValue(0xA06))
+        {
+            rv = func_80800E40_chfactorymagnet(arg0);
+            _sumumbofx_entrypoint_4(rv);
+            _sumumbofx_entrypoint_3(rv, 10.0f);
+            func_80800898_chfactorymagnet(arg0, 12);
+            if (flag_getValue(0x1B8))
+            {
+                flag_setValueFalse(0xA06);
+            }
+            return 1;
+        }
+        if (flag_getValue(0x1B8))
+        {
+            func_80800898_chfactorymagnet(arg0, 0x11);
+        }
+        else
+        {
+            func_80800898_chfactorymagnet(arg0, 1);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800E40_chfactorymagnet.s")
