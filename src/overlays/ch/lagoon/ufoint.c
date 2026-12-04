@@ -298,7 +298,36 @@ void func_80800878_chlagoonufoint(Actor* arg0, f32* arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808008C8_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800CD4_chlagoonufoint.s")
+void func_800DF3E0(void);
+void func_800DF744(s32, s32);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_80101870(Actor*, void*);
+void func_80800CD4_chlagoonufoint(Actor* arg0, void* arg1)
+{
+    s32 c;
+
+    func_800DF3E0();
+    switch (arg0->unk6C_9) {
+    case 0x1C6:
+        func_800DF744(3, 1);
+        func_800DF744(4, 1);
+        break;
+    case 0x1C7:
+        func_800DF744(6, 1);
+        func_800DF744(7, 1);
+        func_800DF744(8, arg0->unk79_4);
+        func_800DF744(9, arg0->unk6C_0);
+        break;
+    default:
+        func_800DF744(5, 1);
+        break;
+    }
+    if (arg0->unk3C != 0) {
+        c = (s32)((*(f32*)((u8*)func_80106790(arg0->unk3C) + 0x24) * 0.8f + 0.2f) * 255.0f);
+        func_800DF5D8(c, c, c, 0xFF);
+    }
+    func_80101870(arg0, arg1);
+}
 
 s32 func_80800E00_chlagoonufoint(Actor* arg0, s32 arg1, f32 arg2)
 {
