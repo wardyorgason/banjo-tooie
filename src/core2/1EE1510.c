@@ -271,7 +271,23 @@ s32 func_80108618(Actor* arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108658.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_801088A8.s")
+#else
+// NONMATCHING: register allocation and load scheduling of the three flag bytes; one extra `move v0,t8` before the second shift
+void func_801088A8(Actor* arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u32 bit;
+
+    *(u8*)((u8*)arg0 + 0x96) &= 0xFF7F;
+    bit = ((u32)*(u16*)((u8*)arg0 + 0x96)) >> 15;
+    *(u8*)((u8*)arg0 + 0x77) = (*(u8*)((u8*)arg0 + 0x77) & 0xFFBF) | ((bit << 6) & 0x40);
+    *(u8*)((u8*)arg0 + 0x7B) = (*(u8*)((u8*)arg0 + 0x7B) & 0xFF3F) | ((bit << 6) & 0xC0);
+    *(u8*)((u8*)arg0 + 0x74) = (*(u8*)((u8*)arg0 + 0x74) & 0xFFFD) | ((bit << 1) & 2);
+    if (func_800BF8E4() != 0) {
+        func_80108658(arg0, arg1, arg2, (Prop*)arg3);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108944.s")
 
