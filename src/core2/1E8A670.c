@@ -58,6 +58,12 @@ extern f32 ml_vec3f_distance(f32 *, f32 *);
 extern void mlMtxGet(void *);
 extern f32 D_80127EA0[16];
 extern s16 D_80127EE0;
+extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
+extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
+extern s32 func_800B1110(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
+extern s32 func_800B1D3C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
+extern s32 func_800B1508(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
+extern s32 func_800B196C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
 extern void func_8001980C(f32 *, f32 *, f32, f32 *);
 extern void func_800193C4(f32 *, f32 *);
 extern f32 sqrtf(f32);
@@ -155,7 +161,39 @@ s32 func_800B1328(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1D3C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1F8C.s")
+#else
+// NONMATCHING: args kept in stack homes in original instead of s0/s1 registers
+s32 func_800B1F8C(s32 arg0, f32 *arg1, s32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 *arg6, f32 arg7, s32 arg8, s32 arg9) {
+    s32 ret;
+
+    if (arg5 != 0) {
+        func_80019CD4();
+        func_80019750(arg1, (f32 *)arg2, arg3, (f32 *)arg4);
+        mlMtxGet(D_80127EA0);
+        ret = func_800B1D3C(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg9);
+        if (ret == 0) {
+            ret = func_800B1508(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg9);
+        }
+        if (ret == 0) {
+            ret = func_800B196C(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg9);
+        }
+    } else {
+        ret = func_800B1328((s16 *)arg0, arg1, (f32 *)arg2, arg3, (f32 *)arg4, arg6, arg7, arg9);
+        if (ret == 0) {
+            ret = func_800B0ECC(arg0, arg1, arg2, arg3, arg4, arg6, arg7, arg9);
+        }
+        if (ret == 0) {
+            ret = func_800B1110(arg0, arg1, arg2, arg3, arg4, arg6, arg7, arg9);
+        }
+    }
+    if (ret != 0) {
+        ml_vec3f_assign_value((f32 *)arg8, 0.0f, 1.0f, 0.0f);
+    }
+    return ret;
+}
+#endif
 
 u8 *func_800B2190(void *arg0) {
     return (u8 *)arg0 + 0x18;
