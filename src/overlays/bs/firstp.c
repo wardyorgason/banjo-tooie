@@ -142,6 +142,7 @@ s32 func_808094A4_bsfirstp(PlayerState*);
 /* dl1 unit prototypes */
 BanjoStateId func_808094F4_bsfirstp(PlayerState*);
 void func_80809684_bsfirstp(PlayerState*, s32);
+f32 func_800F122C(f32, f32, f32);
 
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
