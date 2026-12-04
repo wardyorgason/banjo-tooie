@@ -13,9 +13,32 @@ typedef struct {
     /* 0x10 */ u8 unk10;
     /* 0x11 */ u8 unk11;
     /* 0x12 */ s16 unk12;
+    /* 0x14 */ f32 mtx[3][4];
+    /* 0x44 */ u8 pad44[0xC];
+    /* 0x50 */ f32 unk50;
 } Bcc58;
 
+typedef struct {
+    /* 0x00 */ s16 map;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ f32 pos[3];
+    /* 0x14 */ f32 dir[3];
+} DbgEntry;
+
+extern DbgEntry D_8011A760[];
+extern DbgEntry D_8011A7C0;
+
 extern Bcc58 D_801282E0;
+
+typedef struct {
+    u8* unk0;
+    u8* unk4;
+    u8 pad8[0x4];
+    u8 unkC;
+    u8 unkD;
+} Bcc8A0;
 extern u8 D_801282ED;
 extern MtxF D_801282F4;
 extern u8 D_80128338;
@@ -33,18 +56,12 @@ void func_800DF410(s32);
 void* func_800DE498(GraphicsBuffers*, f32*, f32*, f32, f32*, s32);
 
 extern f32 D_80128324;
+extern f32 D_80128378[];
+extern f32 D_80128384[];
 extern f32 D_80128390[];
 extern f32 D_8012839C[];
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E95F80/func_800BC690.s")
-
-typedef struct {
-    u8* unk0;
-    u8* unk4;
-    u8 pad8[0x4];
-    u8 unkC;
-    u8 unkD;
-} Bcc8A0;
 
 #define REG8A0 ((Bcc8A0*)&D_801282E0)
 
