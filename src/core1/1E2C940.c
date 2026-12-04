@@ -466,6 +466,10 @@ void func_80015A70(s32 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     osWritebackDCache(coords, 0x200);
 }
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2C940/func_80015B34.s")
+#else
+// NONMATCHING: register numbers and store scheduling (original recomputes writeback address instead of reusing coords)
 void func_80015B34(ViWindow *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 idx;
     s32 x1;
@@ -512,6 +516,7 @@ void func_80015B34(ViWindow *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     coords->unkE = 0;
     osWritebackDCache(coords, 0x200);
 }
+#endif
 
 void func_80015CC0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32 *)arg1 = *(s16 *)(arg0 + 4);
