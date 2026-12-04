@@ -38,6 +38,7 @@ s16 func_800D211C(s32);
 void func_80800C9C_chhoopswoop(Actor*, s32, s32);
 void func_80801DCC_chhoopswoop(Actor*);
 s32 func_80800C04_chhoopswoop(Actor*, s32, s32);
+Actor* func_80106790(Unk80132ED0*);
 void func_808013F8_chhoopswoop(Actor*);
 void func_80801130_chhoopswoop(Actor*);
 void func_808004BC_chhoopswoop(Actor*);
@@ -257,4 +258,20 @@ void func_80801D8C_chhoopswoop(Actor* arg0)
     func_8010D930(4, arg0->unk70_0, arg0->position, &D_80801FDC_chhoopswoop);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801DCC_chhoopswoop.s")
+#else
+// NONMATCHING: only operand order of one addu (addu v1,v0,t8 vs addu v1,t8,v0)
+void func_80801DCC_chhoopswoop(Actor* arg0)
+{
+    Actor* other;
+    u8* mem;
+
+    other = func_80106790(arg0->unk3C);
+    if (arg0->actorData[5] != -1) {
+        mem = actor_getAdditionalMem(other, 0);
+        mem[arg0->actorData[5] * 0xC + 0x15] &= 0xFFFE;
+        *(f32*)(mem + arg0->actorData[5] * 0xC + 0x1C) = 5.0f;
+    }
+}
+#endif
