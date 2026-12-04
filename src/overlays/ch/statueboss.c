@@ -14,6 +14,14 @@
 #include "core2/1EDA900.h"
 #include "core2/1EDFED0.h"
 #include "core2/1E93440.h"
+#include "core2/1EDB4D0.h"
+#include "core2/1EE27C0.h"
+#include "core2/1EB3750.h"
+#include "ch/introtext.h"
+#include "su/baddiedialog.h"
+#include "gc/frontend.h"
+#include "core2/1ED68A0.h"
+#include "core2/1EA78C0.h"
 
 extern ActorData D_80802748_chstatueboss;
 extern s16 D_80802624_chstatueboss[];
@@ -42,6 +50,7 @@ s32 func_800B2824(s32);
 s32 func_800B1F8C(s32, f32*, s32, f32, s32, s32, f32*, f32, s32, s32);
 void func_80800BE0_chstatueboss(Actor*);
 void func_80800DA8_chstatueboss(Actor*, s32);
+void func_80801E24_chstatueboss(Actor*, u32, u32);
 void func_80801640_chstatueboss(Actor*, s32, s32);
 void _chintrotext_entrypoint_2(s32);
 s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
@@ -152,7 +161,95 @@ void func_80800D30_chstatueboss(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800DA8_chstatueboss.s")
+extern s32 D_808027C8_chstatueboss[];
+
+void func_80800DA8_chstatueboss(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 2:
+        func_80801E24_chstatueboss(arg0, 0x10, 0x30);
+        event_sendToActorsOfType(0x450, 8, 0);
+        break;
+    case 3:
+        func_80801E24_chstatueboss(arg0, 0, 0x30);
+        func_80108B04(arg0, 3);
+        func_800FDC28(1);
+        break;
+    case 5:
+        for (i = 0; i != 4; i++) {
+            func_80801640_chstatueboss(arg0, i, 1);
+        }
+        _chintrotext_entrypoint_1(0x18B9, 4, 1, 0);
+        func_80801E24_chstatueboss(arg0, 6, 0x30);
+        event_sendToActorsOfType(0x449, 7, 0);
+        func_80108B04(arg0, 4);
+        break;
+    case 8:
+        *(s16*)(mem + 0x88) = 0;
+        *(s16*)(mem + 0x84) = 1;
+        _chexploder_entrypoint_5(arg0, 0x7C8, arg0->position, *(f32*)(mem + 0x70), arg0->scale, 0);
+        break;
+    case 12:
+        *(s16*)(mem + 0x88) = 0;
+        *(s16*)(mem + 0x84) = 2;
+        _chexploder_entrypoint_5(arg0, 0x7C9, arg0->position, *(f32*)(mem + 0x74), arg0->scale, 0);
+        break;
+    case 16:
+        *(s16*)(mem + 0x88) = 0;
+        *(s16*)(mem + 0x84) = 3;
+        _chexploder_entrypoint_5(arg0, 0x7CA, arg0->position, *(f32*)(mem + 0x78), arg0->scale, 0);
+        break;
+    case 9:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xF35, 6, arg0->position, 0xB2);
+        func_80801E24_chstatueboss(arg0, 0xA, 0x30);
+    case 13:
+    case 17:
+    case 21:
+        func_80108B04(arg0, 1);
+        break;
+    case 7:
+        func_800FDC28(2);
+        flag_setValueTrue(0x88);
+        _gcfrontend_entrypoint_9(0x23);
+        func_80801E90_chstatueboss(arg0);
+    case 11:
+    case 15:
+    case 19:
+        actor_enableCollision(arg0);
+        func_80800D30_chstatueboss(arg0);
+        break;
+    case 20:
+        *(s16*)(mem + 0x88) = 0;
+        actor_disableCollision(arg0);
+        _chexploder_entrypoint_5(arg0, 0x7CB, arg0->position, *(f32*)(mem + 0x7C), arg0->scale, 0);
+        break;
+    case 23:
+        func_80801E24_chstatueboss(arg0, 0x14, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xF36, 6, arg0->position, 0xB2);
+        break;
+    case 24:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_808027C8_chstatueboss);
+        func_800CE88C(0, 1);
+        func_800CE8D8(0, 3.0f, 3);
+        break;
+    case 25:
+        *((u8*)arg0 + 0x65) &= 0xFFFE;
+        arg0->unk58 = 6.0f;
+        break;
+    case 4:
+    case 6:
+    case 10:
+    case 14:
+    case 18:
+    case 22:
+    default:
+        break;
+    }
+}
 
 void func_808010A0_chstatueboss(Actor* arg0, s32 arg1, s32 arg2)
 {
