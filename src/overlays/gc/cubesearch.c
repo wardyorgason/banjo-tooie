@@ -411,4 +411,63 @@ s16* gccubesearch_entrypoint_17(s32 arg0, s16** arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_18.s")
+#else
+// NONMATCHING: start/end stack slots 8 bytes off; -1 constant placed in v0 instead of v1 delay slot
+u32 gccubesearch_entrypoint_18(s32 arg0, s32* arg1, s32* arg2, s32* arg3, s32* arg4, s32* arg5, Prop** arg6)
+{
+    s32 start[3];
+    s32 end[3];
+    s16* cube;
+    u32 v1;
+    u32 sel;
+
+    sel = 0;
+    func_800BE554(start, end);
+    if (arg0 == 0) {
+        arg4[0] = start[0];
+        arg4[1] = start[1];
+        arg4[2] = start[2];
+        *arg5 = 0;
+        return 0;
+    }
+    while (sel == 0) {
+        if (end[0] < arg4[0]) {
+            return -1;
+        }
+        cube = func_800BDAD4(arg4);
+        if (cube != NULL && func_800E9DC4(cube) != 0) {
+            *arg6 = func_800E9BF4(cube, *arg5);
+            v1 = *(u32*)((u8*)*arg6 + 0x10);
+            *arg2 = (s32)((v1 << 11) >> 21);
+            sel = v1 >> 21;
+            *arg3 = *(u32*)((u8*)*arg6 + 4) & 1;
+            arg1[0] = *(s16*)((u8*)*arg6 + 0);
+            arg1[1] = *(s16*)((u8*)*arg6 + 2);
+            arg1[2] = *(s16*)((u8*)*arg6 + 4);
+            (*arg5)++;
+        }
+        if (cube == NULL || *arg5 >= func_800E9DC4(cube)) {
+            *arg5 = 0;
+            arg4[2]++;
+            if (end[2] < arg4[2]) {
+                arg4[2] = start[2];
+                arg4[1]++;
+                if (end[1] < arg4[1]) {
+                    arg4[1] = start[1];
+                    arg4[0]++;
+                    if (end[0] < arg4[0]) {
+                        v1 = -1;
+                        if (sel != 0) {
+                            return sel;
+                        }
+                        return v1;
+                    }
+                }
+            }
+        }
+    }
+    return sel;
+}
+#endif
