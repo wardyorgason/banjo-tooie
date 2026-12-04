@@ -7,6 +7,7 @@ extern u8 D_80117E3C[][2];
 extern f32 D_80124D40;
 
 void func_8009359C(PlayerState*, s32);
+void* func_80093738(PlayerState*);
 void func_800941C8(PlayerState*, s32);
 s32 func_800A5090(PlayerState*);
 void func_800ADFE0(s16);
@@ -705,7 +706,67 @@ void func_80093584(PlayerState* arg0)
     arg0->unk50->unk8 = arg0->unk50->unk94;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_8009359C.s")
+#else
+// NONMATCHING: stack slots, scheduling and branch-likely vs plain branch only
+typedef struct {
+    s16 unk0;
+    u8 pad2[0xA];
+    s16 unkC;
+    s16 unkE;
+    u8 unk10;
+    u8 pad11;
+    u8 unk12;
+} Ds2_9359C_Sub;
+
+void func_8009359C(PlayerState* arg0, s32 arg1)
+{
+    Ds2_9359C_Sub* p;
+    void* sp34;
+    s32 sp2C;
+
+    p = (Ds2_9359C_Sub*)((u8*)arg0->unk50 + 0x90);
+    if (arg1 != p->unkC)
+    {
+        if (p->unkC != 0)
+        {
+            if (p->unk10 != 0)
+            {
+                func_80100E18((s16)p->unk10);
+                p->unk10 = 0;
+            }
+            func_800ADFE0(p->unk0);
+            p->unk0 = 0;
+            func_800D70F8(p->unkC, 0);
+            func_800D6CEC(p->unkC);
+            p->unkC = 0;
+            p->unkE = 0;
+        }
+        p->unkC = arg1;
+        if (arg1 == 0)
+        {
+            p->unk12 = 0;
+        }
+        else
+        {
+            sp34 = func_80093738(arg0);
+            func_800D70F8(p->unkC, 1);
+            if (func_800B26F0((s32)sp34) != 0)
+            {
+                sp2C = 1;
+            }
+            else
+            {
+                sp2C = 0;
+            }
+            p->unk10 = func_80100D24(sp34, p->unkC, sp2C, func_800A25D0(arg0), 0, 0);
+            p->unk0 = func_800AE020();
+            func_800AE6FC(func_800AE080(p->unk0), func_800E09B8(0xC));
+        }
+    }
+}
+#endif
 
 void func_800936CC(PlayerState* arg0, s32 arg1)
 {
@@ -737,9 +798,9 @@ void func_8009370C(PlayerState* arg0)
     func_800AE6BC(func_800AE080(arg0->unk50->unk90));
 }
 
-void func_80093738(PlayerState* arg0)
+void* func_80093738(PlayerState* arg0)
 {
-    asset_load(arg0->unk50->unk9C);
+    return asset_load(arg0->unk50->unk9C);
 }
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_8009375C.s")
