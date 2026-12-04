@@ -1,6 +1,10 @@
 #include "common.h"
 
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
+extern s32 func_800CB854(s32);
+extern void func_80109EEC(Actor*, s32);
+extern s32 D_80802B34_chboilerboss;
+extern s32 D_80802B40_chboilerboss;
 extern s32 flag_getValue(s32);
 extern void actor_mark_delete(Actor*);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
@@ -287,7 +291,42 @@ void func_80800B94_chboilerboss(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800D50_chboilerboss.s")
+#else
+// NONMATCHING: arg0/mem kept in s0 and spill slots differ, func_800C4AF0 tail call duplicated vs merged, jtbl label
+void func_80800D50_chboilerboss(Actor* arg0, Unk80132ED0* arg1) {
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80801B88_chboilerboss(arg0, arg1);
+    if (((s32)arg0->unk70_10 >= 5) && ((s32)arg0->unk70_10 < 0xB)) {
+        if (func_800CB854(0) == 7) {
+            *(f32*)(mem + 0x5C) = 1.5f;
+            func_80109EEC(arg0, 0x40);
+        }
+        switch (arg0->unk70_10) {
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+                break;
+            default:
+                if (arg0->unk0->unk28_11 != 0) {
+                    func_80800F34_chboilerboss(arg0, 6);
+                    return;
+                }
+                if (rand_percentChance(0.5f)) {
+                    func_800C4AF0((f32*)(mem + 0x3C), &D_80802B34_chboilerboss);
+                } else {
+                    func_800C4AF0((f32*)(mem + 0x3C), &D_80802B40_chboilerboss);
+                }
+                break;
+        }
+    }
+}
+#endif
 
 void func_80800E64_chboilerboss(Actor* arg0)
 {
