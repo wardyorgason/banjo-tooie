@@ -630,7 +630,78 @@ void func_808019D0_gcnewoption(OptionState* arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801B5C_gcnewoption.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801E68_gcnewoption.s")
+#else
+// NONMATCHING: one more saved register (s7), frame 0x48 vs 0x50, the loop base/counter live in s1/s3 vs s3/s0, ret spills to 0x44 vs 0x48, and st spills around the _gczoombox_entrypoint_11 call
+s32 func_80801E68_gcnewoption(OptionState* arg0) {
+	s32 ret;
+	s32 i;
+	s32 st;
+	s32 p;
+
+	ret = 1;
+	for (i = 0; i < arg0->unk2; i++) {
+		st = _gczoombox_entrypoint_3(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+		if (st == 0) {
+			if (i == 0) {
+				p = *(s32*)((u8*)arg0 + 0x20);
+				if (p != 0) {
+					if (_gczoombox_entrypoint_3(p) != 1 &&
+					    _gczoombox_entrypoint_3(p) != 2 &&
+					    _gczoombox_entrypoint_3(p) != 3 &&
+					    !timer_reachedZero((f32*)((u8*)arg0 + 0x38))) {
+						goto after;
+					}
+				}
+				_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+				if (*(f32*)((u8*)arg0 + 0x9C + i * 4) == 0.0f) {
+					*(f32*)((u8*)arg0 + 0x9C + i * 4) = *(f32*)((u8*)arg0 + 0x18);
+				}
+			} else {
+				p = *(s32*)((u8*)arg0 + 0x38 + i * 4);
+				if (_gczoombox_entrypoint_3(p) != 1 &&
+				    _gczoombox_entrypoint_3(p) != 2 &&
+				    _gczoombox_entrypoint_3(p) != 3 &&
+				    !timer_reachedZero((f32*)((u8*)arg0 + 0x98 + i * 4))) {
+					goto after;
+				}
+				_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+				if (*(f32*)((u8*)arg0 + 0x9C + i * 4) == 0.0f) {
+					*(f32*)((u8*)arg0 + 0x9C + i * 4) = *(f32*)((u8*)arg0 + 0x18);
+				}
+			}
+		} else if (st == 1) {
+			_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x3C + i * 4));
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+		} else if (st == 2) {
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+		} else if (st == 3) {
+			*(u8*)((u8*)arg0 + 0x94 + i) = st;
+		}
+	after:
+		if (*(s8*)((u8*)arg0 + 0x94 + i) <= 0) {
+			ret = 0;
+		}
+	}
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		st = _gczoombox_entrypoint_3(p);
+		if (st == 0) {
+			ret = 0;
+			if (st != arg0->unk24) {
+				_gczoombox_entrypoint_9(*(s32*)((u8*)arg0 + 0x20));
+				_gczoombox_entrypoint_11(*(s32*)((u8*)arg0 + 0x20));
+				if (*(f32*)((u8*)arg0 + 0x38) == 0.0f) {
+					*(f32*)((u8*)arg0 + 0x38) = *(f32*)((u8*)arg0 + 0x18);
+				}
+			}
+		}
+		arg0->unk24 = st;
+	}
+	return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808020C4_gcnewoption.s")
 
