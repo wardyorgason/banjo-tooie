@@ -74,9 +74,11 @@ void func_808011B0_chfactorytwinklies(Actor*);
 void func_800D2498(s32, s32, s32);
 void func_800F7ECC(s32, s32, f32);
 void func_800F8300(s32, s32, f32*);
-s32 func_80800B80_chfactorytwinklies(Actor*, s32);
+s32 func_80800B80_chfactorytwinklies(Actor*, s32*);
 s32 _susubgame_entrypoint_9(void);
 s32 collectable_isCollected(s32, s32);
+s32 collectable_isSpawned(s32, s32);
+s32 func_800D2054(s32, s32, s32);
 s32 func_800C954C(void);
 void _chmrtannoy_entrypoint_0(void);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
@@ -437,8 +439,59 @@ void func_80800A84_chfactorytwinklies(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800B80_chfactorytwinklies.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40 and every spill slot shifted; c1/c2 land in 0x24(sp) here vs 0x30/0x28;
+// `count >= 0x28` is xori+sltu in the original and xori alone here; `c1 || c2` is evaluated in the other
+// order (bnez v1 then beqz a1, same result); the 0x16/0x17 value is built in a0 not a1+move
+s32 func_80800B80_chfactorytwinklies(Actor* arg0, s32* arg1)
+{
+    void* mem;
+    s32 idx;
+    s32 count;
+    s32 spawned;
+    s32 r395c;
+    s32 f2054;
+    s32 c1;
+    s32 c2;
+    s32 a;
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    idx = character_getActiveIndex();
+    count = ((s32*)mem)[idx];
+    spawned = collectable_isSpawned(0x3B, 1);
+    r395c = func_800D395C();
+    f2054 = func_800D2054(0, 0x83, count);
+    c1 = (f2054 == 1) && (spawned || r395c);
+    c2 = (count >= 0x28) && (spawned == 0) && (r395c == 0);
+    func_800FDC28(0);
+    if (c1 || c2) {
+        a = 0x16;
+    } else {
+        a = 0x17;
+    }
+    func_800FC6B0(a);
+    *arg1 = 6;
+    if (c2) {
+        return 0x1346;
+    }
+    if (c1) {
+        return 0x1347;
+    }
+    if (func_800D395C()) {
+        *arg1 = 0x46;
+        return 0xCEB;
+    }
+    if (!spawned) {
+        return 0x1374;
+    }
+    if (f2054) {
+        return 0x1375;
+    }
+    return 0x1376;
+}
+#endif
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800D00_chfactorytwinklies.s")
 #else
