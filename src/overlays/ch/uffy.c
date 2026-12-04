@@ -389,7 +389,43 @@ s32 func_808016D0_chchuffy(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808017D4_chchuffy.s")
+#else
+// NONMATCHING: 1.2f resolves to .rodata not R_80802318 (earlier float users are pragmas); t9/t0 vs t0/t1
+void func_808017D4_chchuffy(Actor* arg0, s32 arg1)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    s32 state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+
+    if (state == 5) {
+        actor_disableCollision(arg0);
+    }
+    func_80102424(arg0, arg1);
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    switch (state) {
+    case 6:
+        func_80800EF4_chchuffy(arg0);
+        *(f32*)(mem + 0x38) = 1.2f;
+        break;
+    case 8:
+        flag_setValue(0x6E4, flag_getValue(0x6B7));
+        if (func_800DA9E4(0x6B7, 0)) {
+            _glcutDll_entrypoint_6(map_getCurrent(), 0x72);
+        }
+        *(u8*)((u8*)arg0 + 0x74) &= ~0x40;
+        func_80800F54_chchuffy(arg0);
+        func_808001DC_chchuffy();
+        break;
+    case 5:
+        actor_enableCollision(arg0);
+        break;
+    case 1:
+        actor_enableCollision(arg0);
+        break;
+    }
+}
+#endif
 
 void func_808018F8_chchuffy(Actor* arg0)
 {
