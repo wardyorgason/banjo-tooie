@@ -36,6 +36,9 @@ s32 func_80801320_gcmapsects(u8 *, s32, f32 *);
 void func_80801174_gcmapsects(u8 *, s32);
 void func_808013C0_gcmapsects(u8 *, s32);
 void func_800E3980(f32 *);
+void _gcmapsects_lagoontop_entrypoint_0(void);
+void _gcmapsects_lagoonmid_entrypoint_0(void);
+void _gcmapsects_lagoonbot_entrypoint_0(void);
 void _dbtex_entrypoint_1(void *);
 void func_800BFF4C(void);
 void func_800BFF28(void);
@@ -92,6 +95,11 @@ typedef struct {
     u8 unk4C;
     u8 pad4D[0xB];
 } MapsectsSectByte;
+
+typedef struct {
+    u8 pad0[0x4C];
+    u32 unk4C;
+} MapsectsSectWord;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_0.s")
 
