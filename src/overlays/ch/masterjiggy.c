@@ -417,7 +417,61 @@ void func_80800DDC_chmasterjiggy(Actor* arg0)
     arg0->unk54 = 0.0f;
 }
 
+extern f32 D_80801690_chmasterjiggy[];
+void func_800189A8(s32, s32[], s32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80800E58_chmasterjiggy.s")
+#else
+// NONMATCHING: temp register numbers (t2/t3 vs t3/t4 ...) in the 0x65 byte ops; jump table in .rodata
+void func_80800E58_chmasterjiggy(Actor* arg0, s32 arg1)
+{
+    f32 f;
+
+    func_80101FDC(arg0, arg1);
+    ((f32*)&arg0->actorData)[2] = 0.0f;
+    if (arg1 > 0) {
+        f = D_80801690_chmasterjiggy[arg1];
+        if (f > 0.0f) {
+            ((f32*)&arg0->actorData)[4] = 1.0f / f;
+        } else {
+            ((f32*)&arg0->actorData)[4] = 0.0f;
+        }
+    }
+    switch (arg1) {
+    case 2:
+        _capod_entrypoint_13(arg0->unk0, NULL, 9, 0x6030);
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+        ((f32*)&arg0->actorData)[7] = 7.5f;
+        break;
+    case 3:
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+        func_800189A8(0, D_808016B0_chmasterjiggy, 7, f, 2.0f);
+        arg0->unk54 = 0.0f;
+        break;
+    case 4:
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        func_800FC660(0x1C);
+        break;
+    case 5:
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        break;
+    case 6:
+        _capod_entrypoint_13(arg0->unk0, NULL, 0x17, 0x2030);
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        func_800189A8(0, D_808016E8_chmasterjiggy, 2, f, 2.0f);
+        func_800FCAE0(0x1C, 0, 0x1BC);
+        break;
+    case 7:
+        *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+        event_sendToActorsOfType(0x1E1, 0x31, 0);
+        actor_mark_delete(arg0);
+        _subaddieaudioloop_entrypoint_2(arg0);
+        func_800FC74C(0x1C);
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801030_chmasterjiggy.s")
 
