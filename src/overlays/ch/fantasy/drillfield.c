@@ -132,7 +132,17 @@ void func_808000C4_chfantasydrillfield(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_80800360_chfantasydrillfield.s")
+s32 func_80800360_chfantasydrillfield(void)
+{
+    s32 i;
+    s32 res;
+
+    res = 1;
+    for (i = 0; i < 8; i++) {
+        res &= (B_80800A10_chfantasydrillfield[i].unk4 != -1);
+    }
+    return res;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_808003C8_chfantasydrillfield.s")
 
