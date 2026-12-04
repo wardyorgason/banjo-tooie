@@ -404,7 +404,49 @@ void func_80800A40_chfireicestorm(Actor* arg0)
     arg0->unk58 = 8.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800A50_chfireicestorm.s")
+#else
+// NONMATCHING: pos/delta spill slots 4 bytes lower (sp+0x28/0x2C vs 0x2C/0x30)
+void func_80800A50_chfireicestorm(Actor* arg0)
+{
+    s32 sp64;
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32* pos;
+    f32 delta;
+
+    if (arg0->unk70_10 != 1) {
+        return;
+    }
+    delta = time_getDelta();
+    ml_getScaledVec3f(sp58, (f32*)((u8*)arg0 + 0x28), delta);
+    pos = arg0->position;
+    ml_vec3f_sum(sp4C, pos, sp58);
+    sp64 = func_800C6A7C(pos, sp4C, sp34, 0x20020);
+    ml_vec3f_copy(pos, sp4C);
+    if (arg0->unk64_19) {
+        _subaddieaudioloop_entrypoint_5(arg0, pos, 1, 0x5DC, &D_80800F38_chfireicestorm);
+    }
+    if (sp64) {
+        if (arg0->unk64_19) {
+            event_sendToActorsOfType(0x4A4, 0x40, 0);
+        }
+        func_80800D0C_chfireicestorm(arg0);
+    } else if (timer_reachedZero(&arg0->unk58)) {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    ml_getScaledVec3f(sp40, (f32*)((u8*)arg0 + 0x18), delta);
+    ml_vec3f_add((f32*)((u8*)arg0 + 0x44), sp40);
+    if (arg0->unk64_20) {
+        func_80800E08_chfireicestorm(arg0);
+    } else {
+        func_80800DC8_chfireicestorm(arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800BA4_chfireicestorm.s")
 
