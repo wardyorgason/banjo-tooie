@@ -135,7 +135,7 @@ void func_80017EC0(s32 arg0)
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ s32 unk4;
-    /* 0x08 */ u8 pad8[0x4];
+    /* 0x08 */ s32 unk8;
     /* 0x0C */ f32 unkC;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
@@ -158,7 +158,7 @@ typedef struct {
 
 extern MotorEntry D_8007B2D0[];
 extern OSPfs D_8007B2EC[];
-extern u8 D_8007B4E0[];
+extern s32 D_8007B4E0;
 extern f32 D_80041730;
 extern OSMesgQueue* D_8007AF0C;
 extern OSMesgQueue D_8007AEF0;
@@ -224,7 +224,59 @@ void func_80018108(s32 arg0)
     func_80016934(0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_8001817C.s")
+#else
+// NONMATCHING: address registers hoisted (pointer walk), 1.0f constant loaded once, c.eq operand order
+void func_80018108(s32);
+void func_80018028(s32);
+void func_80018090(s32);
+s32 func_800A9CAC(void);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+
+void func_8001817C(void* arg0)
+{
+    s32 i;
+    s32 old;
+    s32 v;
+    f32 m;
+    MotorEntry* e;
+
+    while (1) {
+        osRecvMesg(&D_8007AEF0, NULL, 1);
+        D_8007B4E0++;
+        if ((D_8007B4E0 & 0xF) == 0) {
+            func_80018108((D_8007B4E0 >> 4) & 3);
+        }
+        for (i = 0, e = D_8007B2D0; i < 4; i++, e++) {
+            if (e->unk0 != 0) {
+                if (e->unk4 == 0 && (D_8007B4E0 % 60) == 0) {
+                    func_80018090(i);
+                }
+                old = e->unk8;
+                if (e->unk10 == e->unkC) {
+                    e->unk8 = 0;
+                } else {
+                    m = ml_map_f(e->unk10, 0.0f, e->unkC, e->unk14, e->unk18);
+                    v = (s32)((1.0f - m) * 8.0f + 1.0f);
+                    if (v < 2) {
+                        e->unk8 = (v != 0) || (m > 0.0f);
+                    } else {
+                        e->unk8 = (D_8007B4E0 % v) == 0;
+                    }
+                }
+                if (old != e->unk8 && func_800A9CAC() == 0) {
+                    if (e->unk8 != 0) {
+                        func_80017FC0(i);
+                    } else {
+                        func_80018028(i);
+                    }
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_800183D4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
