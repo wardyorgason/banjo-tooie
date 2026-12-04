@@ -560,7 +560,60 @@ ActorData* chtntmineshoot_entrypoint_2()
 {
     return &D_80802774_chtntmineshoot;
 }
+typedef struct {
+    s32 unk0;
+    u16 unk4;
+    u16 unk6;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    f32 unk18;
+    f32 unk1C;
+    f32 unk20;
+    f32 unk24;
+    f32 unk28;
+    f32 unk2C;
+} Unk808027BC;
+extern Unk808027BC D_808027BC_chtntmineshoot[2][2];
+extern Actor *func_801084B0(s32, Actor **);
+extern void func_80103140(Actor *, u16, u16);
+extern void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+extern void ml_vec3f_add(f32 *, f32 *);
+extern void func_800EFA98(f32 *, f32 *, f32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801F90_chtntmineshoot.s")
+#else
+// NONMATCHING: frame 24 bytes smaller, stack slots/registers differ, loop tail uses addiu vs move
+void func_80801F90_chtntmineshoot(Actor **arg0, s32 arg1)
+{
+    Unk808027BC *e;
+    Actor *spawn;
+    s32 i;
+    f32 v[3];
+    f32 y;
+
+    e = &D_808027BC_chtntmineshoot[arg1 == 4 ? 0 : 1][0];
+    y = *(f32 *)((u8 *)(*arg0)->unk0 + 0x48);
+    for (i = 0; i < 5; i++, e++) {
+        spawn = func_801084B0(0x2C3, arg0);
+        *(u32 *)((u8 *)spawn + 0x98) = *(u32 *)((u8 *)(*arg0)->unk0 + 0x98);
+        func_80101FDC(spawn, e->unk0);
+        func_80103140(spawn, e->unk6, spawn->unk0->unk16);
+        ((f32 *)spawn->actorData)[7] = e->unk8;
+        spawn->unk54 = e->unkC;
+        spawn->rotation[1] = rand_fBounded(-30.0f, 30.0f) + y;
+        y += 72.0f;
+        ml_vec3f_getVecFromYaw(v, spawn->rotation[1], e->unk10);
+        v[1] = e->unk14;
+        ml_vec3f_add(spawn->position, v);
+        v[1] = 0.0f;
+        func_800EFA98((f32 *)&spawn->actorData[4], v, rand_fBounded(e->unk18, e->unk1C));
+        ((f32 *)spawn->actorData)[5] = rand_fBounded(e->unk20, e->unk24);
+        spawn->unk50 = rand_fBounded(e->unk28, e->unk2C);
+    }
+}
+#endif
 
 void func_80802140_chtntmineshoot(s32 arg0) 
 {
