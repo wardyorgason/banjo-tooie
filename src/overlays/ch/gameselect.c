@@ -2814,7 +2814,55 @@ void func_80805474_chgameselect(s32 arg0,s32 arg1)
     func_8080537C_chgameselect(arg0,0x1,arg1);
 }
 
+extern u8 D_808083FC_chgameselect[];
+extern u8 D_8080840C_chgameselect[];
+void func_80805BA0_chgameselect(OptionState*, s32, s32);
+s32 func_808062A8_chgameselect();
+s32 func_80805ECC_chgameselect(OptionState*, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805498_chgameselect.s")
+#else
+// NONMATCHING: branch layout of the (n<2)?0:n-2 argument (bnez+delay slot vs beqz/b)
+void func_80805498_chgameselect(Actor* arg0, OptionState* arg1)
+{
+    s32 i;
+    s32 n;
+
+    switch (arg0->actorData[0]) {
+    case 0:
+        for (i = 0; i < 3; i++) {
+            _gcnewoption_entrypoint_12(arg1, i, i + 0xC);
+            _gcnewoption_entrypoint_31(arg1, i, D_808083FC_chgameselect[i]);
+            func_80805BA0_chgameselect(arg1, i, 0);
+        }
+        _gcnewoption_entrypoint_41(arg1, (_gcstatusDll_entrypoint_10() < 2) ? 0 : _gcstatusDll_entrypoint_10() - 2);
+        break;
+    case 4:
+        n = _gcstatusDll_entrypoint_10();
+        for (i = 0; i < n; i++) {
+            func_80806218_chgameselect(arg1, i, func_808062A8_chgameselect(i), 0);
+        }
+        break;
+    case 6:
+        _gcnewoption_entrypoint_12(arg1, 0, 0);
+        _gcnewoption_entrypoint_12(arg1, 1, 1);
+        _gcnewoption_entrypoint_12(arg1, 2, 2);
+        func_80806AF4_chgameselect((s32)arg1, 4, func_80806A30_chgameselect());
+        if (_gcstatusDll_entrypoint_10() < 3) {
+            _gcnewoption_entrypoint_12(arg1, 3, 0xC);
+            func_8080401C_chgameselect(arg1, 3, 0);
+        } else {
+            func_80806AF4_chgameselect((s32)arg1, 3, func_808068E8_chgameselect());
+        }
+        for (i = 0; i < 5; i++) {
+            _gcnewoption_entrypoint_31(arg1, i, D_8080840C_chgameselect[i]);
+        }
+        _gcnewoption_entrypoint_41(arg1, func_80805ECC_chgameselect((OptionState*)arg0, 2));
+        break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080569C_chgameselect.s")
 
