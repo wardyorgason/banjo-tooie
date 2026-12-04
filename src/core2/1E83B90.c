@@ -14,6 +14,11 @@ extern s32 func_8001211C(void);
 extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 extern f32 D_80127938[];
+extern f32 D_80125610;
+extern f32 ml_vec3f_magnitude_sq(f32 *);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern void ml_vec3f_cross_product(f32 *, f32 *, f32 *);
+extern f32 sqrtf(f32);
 extern f32 D_8012795C[];
 extern Unk8012798C *D_8012798C;
 
@@ -77,7 +82,26 @@ u16 func_800AADE4(void *arg0) {
     return *(u16 *)((u8 *)arg0 + 0x14);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AADEC.s")
+s32 func_800AADEC(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp24[3];
+    f32 mag;
+    f32 inv;
+
+    ml_getdiff_vec3f(sp3C, arg1, arg0);
+    mag = ml_vec3f_magnitude_sq(sp3C);
+    if (mag < D_80125610) {
+        return ml_vec3f_distance_sq(arg0, arg2) < arg3;
+    }
+    inv = 1.0f / sqrtf(mag);
+    sp3C[0] = sp3C[0] * inv;
+    sp3C[1] = sp3C[1] * inv;
+    sp3C[2] = sp3C[2] * inv;
+    ml_getdiff_vec3f(sp30, arg2, arg0);
+    ml_vec3f_cross_product(sp24, sp30, sp3C);
+    return ml_vec3f_magnitude_sq(sp24) < arg3;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAEF4.s")
 
