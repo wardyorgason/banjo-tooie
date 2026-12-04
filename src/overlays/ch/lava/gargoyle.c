@@ -320,7 +320,40 @@ void func_8080099C_chlavagargoyle(Actor* arg0, f32* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/gargoyle/func_80800A2C_chlavagargoyle.s")
+s32 func_800C8A98(void);
+void func_800C8D4C(s32, f32*);
+void func_800C8F64(s32, s32);
+void func_800C8FE0(s32, s32);
+
+s32 func_80800A2C_chlavagargoyle(Actor* arg0, s32 arg1, f32* arg2)
+{
+    f32 sp30[2];
+
+    switch (arg1) {
+    case 0x3E:
+        character_getCoords(character_getActiveIndex(), (f32*)arg0->actorData);
+        func_80800B8C_chlavagargoyle(arg0, arg0->position, (s32)arg0->actorData);
+        return 1;
+    case 0x40:
+        func_80800B8C_chlavagargoyle(arg0, arg0->position, (s32)arg0->actorData);
+        return 1;
+    case 0x95:
+        arg0->scale = 0.5f;
+        arg0->unk54 = rand_fBounded(180.0f, 360.0f);
+        arg0->unk50 = rand_fBounded(180.0f, 360.0f);
+        ml_vec3f_copy((f32*)arg0->actorData, arg0->position);
+        ((f32*)arg0->actorData)[3] = 0.0f;
+        sp30[0] = func_80103EAC(arg0) * 10.0f;
+        sp30[1] = func_80103EAC(arg0) * 15.0f;
+        arg0->unk14 = func_800C8A98();
+        func_800C8F64(arg0->unk14, 3);
+        func_800C8D4C(arg0->unk14, sp30);
+        func_800C8FE0(arg0->unk14, 1);
+        func_800C8CB8(arg0->unk14, arg0->position);
+        return 1;
+    }
+    return 0;
+}
 
 void func_80800B8C_chlavagargoyle(Actor* arg0, f32* arg1, s32 arg2)
 {
