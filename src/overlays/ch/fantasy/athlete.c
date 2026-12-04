@@ -29,6 +29,16 @@ s32 func_80016B30(s32, s32);
 void func_80802D74_chfantasyathlete(Actor *);
 s32 func_80802950_chfantasyathlete(Actor *);
 
+s32 func_801015D0(Actor *);
+void func_800DF744(s32, s32);
+f32 func_80103EF4(Actor *);
+f32 func_80103EAC(Actor *);
+s32 _gcdialogcamera_entrypoint_0(s32, s32);
+void _gcdialogcamera_entrypoint_3(f32 *, f32);
+void func_80802D38_chfantasyathlete(Actor *);
+void func_80802C94_chfantasyathlete(Actor *arg0, s32 arg1, s32 arg2);
+void func_800C01A8(s16, s32);
+
 typedef struct {
     u8 pad00[0x24];
     f32 unk24;
@@ -189,7 +199,132 @@ s32 func_80801114_chfantasyathlete(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3, f3
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_808011E4_chfantasyathlete.s")
+#else
+// NONMATCHING: jump tables land in .rodata instead of jtbl_80802F10/24/58, the two sltiu index offsets are hoisted later, and scratch registers differ
+s32 func_808011E4_chfantasyathlete(Actor *arg0, s32 arg1, s32 arg2) {
+    f32 vec[4];
+    s32 lo;
+    s32 hi;
+    u16 key;
+
+    switch (arg1) {
+    case 0x2E:
+        *(u8 *)((u8 *)arg0 + 0x79) = (*(u8 *)((u8 *)arg0 + 0x79) & 0xFF0F) | 0x30;
+        switch (((s16 *)&arg2)[0]) {
+        case 0x13E2:
+            func_8080094C_chfantasyathlete(arg0, 5);
+            break;
+        case 0x1434:
+        case 0x1435:
+            if (((s16 *)&arg2)[1] == 1) {
+                func_8080094C_chfantasyathlete(arg0, 0xA);
+            } else {
+                func_8080094C_chfantasyathlete(arg0, 9);
+            }
+            break;
+        case 0x1412:
+            func_8080094C_chfantasyathlete(arg0, 8);
+            break;
+        case 0x1411:
+            func_8080094C_chfantasyathlete(arg0, 8);
+            break;
+        case 0x13E5:
+            func_8080094C_chfantasyathlete(arg0, 0xC);
+            break;
+        case 0x13E7:
+            if (((s16 *)&arg2)[1] == 1) {
+                func_8080094C_chfantasyathlete(arg0, 0xB);
+            } else {
+                func_8080094C_chfantasyathlete(arg0, 0x10);
+            }
+            break;
+        case 0x1413:
+            func_8080094C_chfantasyathlete(arg0, 0x11);
+            break;
+        case 0x13E6:
+            func_800C01A8(0x6B, 0x4000);
+            func_8080094C_chfantasyathlete(arg0, 0x13);
+            break;
+        case 0x13E8:
+        case 0x13E9:
+        case 0x1437:
+            if (((s16 *)&arg2)[1] == 1) {
+                func_8080094C_chfantasyathlete(arg0, 0x18);
+            } else {
+                func_8080094C_chfantasyathlete(arg0, 0x17);
+            }
+            break;
+        case 0x1414:
+            func_8080094C_chfantasyathlete(arg0, 0x16);
+            break;
+        case 0x13EA:
+            func_8080094C_chfantasyathlete(arg0, 0x1A);
+            break;
+        case 0x13EC:
+            if (((s16 *)&arg2)[1] == 1) {
+                func_8080094C_chfantasyathlete(arg0, 0x19);
+            } else {
+                func_8080094C_chfantasyathlete(arg0, 0x1E);
+            }
+            break;
+        case 0x1415:
+            func_8080094C_chfantasyathlete(arg0, 0x20);
+            break;
+        case 0x13EB:
+            func_8080094C_chfantasyathlete(arg0, 0x21);
+            break;
+        case 0x1454:
+        case 0x1455:
+        case 0x1456:
+        case 0x13E0:
+        case 0x13E1:
+        case 0x13E3:
+        case 0x13E4:
+            func_80802D38_chfantasyathlete(arg0);
+            break;
+        }
+        return 1;
+    case 0x52:
+        vec[0] = func_80103EF4(arg0);
+        vec[1] = func_80103EAC(arg0);
+        vec[2] = func_80103EAC(arg0);
+        vec[3] = vec[0] * 0.25f;
+        _gcdialogcamera_entrypoint_3(vec, arg0->scale);
+        return 1;
+    case 0x57:
+        lo = arg2 & 0xFFFF;
+        hi = (arg2 & 0xFFFF0000) >> 16;
+        if (_gcdialogcamera_entrypoint_0(lo, hi) != 0) {
+            func_80802C94_chfantasyathlete(arg0, lo, hi);
+            return 2;
+        }
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        key = D_80803034_chfantasyathlete[((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) * 4];
+        switch (key) {
+        case 0x3F9:
+        case 0x3FA:
+        case 0x3FD:
+        case 0x3FE:
+            func_800DF744(3, 0);
+            func_800DF744(4, 1);
+            break;
+        case 0x3FB:
+        case 0x3FC:
+        case 0x3FF:
+        case 0x400:
+            func_800DF744(3, 1);
+            func_800DF744(4, 2);
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 void ml_vec3f_normalizeMagnitude(f32 *);
