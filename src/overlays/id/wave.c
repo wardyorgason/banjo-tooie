@@ -105,4 +105,39 @@ void idwave_entrypoint_2(IdWave *arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wave/idwave_entrypoint_3.s")
+#else
+// NONMATCHING: registers/stack slots/scheduling only; float constants are .rodata (earlier float user in this file is a pragma)
+void idwave_entrypoint_3(IdWave *arg0, s32 arg1, s32 arg2)
+{
+    f32 delta;
+    f32 sp20;
+    f32 sp24;
+    f32 sp28;
+
+    delta = time_getDelta();
+    arg0->unk2C = arg0->unk2C + delta;
+    arg0->unk4 = arg0->unk4 + delta * arg0->unk0 * 3.0f;
+    arg0->unk8 = arg0->unk8 + delta * (arg0->unk0 + 0.01f) * 3.0f;
+
+    sp20 = func_800138D0(arg0->unk2C * 0.2f * 180.0f);
+    sp24 = (func_80013970(arg0->unk2C * 0.08f * 180.0f) * 100.0f + sp20 * 150.0f) * 0.8f;
+
+    sp20 = func_80013970(arg0->unk2C * 0.5f * 180.0f);
+    sp28 = (func_800138D0(arg0->unk2C * 0.22f * 180.0f) * 100.0f + sp20 * 50.0f) * 0.8f;
+
+    if (sp24 >= 0.0f) {
+        arg0->unk28 = sp24 + 0.5f;
+    } else {
+        arg0->unk28 = sp24 - 0.5f;
+    }
+    if (sp28 >= 0.0f) {
+        arg0->unk2A = sp28 + 0.5f;
+    } else {
+        arg0->unk2A = sp28 - 0.5f;
+    }
+
+    _glid_entrypoint_0(arg1, arg2, _idwave_entrypoint_0, arg0);
+}
+#endif
