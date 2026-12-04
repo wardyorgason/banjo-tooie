@@ -624,11 +624,11 @@ f32 character_getGroundHeight(s32);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80803B48_chweldarboss.s")
 #else
 // NONMATCHING: early exits use branch-likely (beqzl) where the original uses beqz+nop
-s32 func_80803B48_chweldarboss(Actor* arg0)
+s32 func_80803B48_chweldarboss(s32 arg0)
 {
-    if (func_800F6478((s32)arg0) != 0) {
-        if (character_isStable((s32)arg0) != 0) {
-            if (character_getGroundHeight((s32)arg0) < 50.0f) {
+    if (func_800F6478(arg0) != 0) {
+        if (character_isStable(arg0) != 0) {
+            if (character_getGroundHeight(arg0) < 50.0f) {
                 return 1;
             }
         }
