@@ -17,6 +17,17 @@ typedef struct {
 } WorkerDirtyMem;
 
 extern s32 D_80800F90_chfactoryworkerdirty;
+extern u32 D_80800FA0_chfactoryworkerdirty[];
+extern u32 D_80800FB0_chfactoryworkerdirty[];
+extern s32 D_80800FC0_chfactoryworkerdirty[];
+void _sudeflect_entrypoint_1(f32*, f32, s32, f32, s32);
+extern s32 D_80800F40_chfactoryworkerdirty;
+void func_80800C98_chfactoryworkerdirty(Actor *arg0);
+void func_8080036C_chfactoryworkerdirty(Actor *arg0);
+void func_8080061C_chfactoryworkerdirty(Actor *arg0);
+void func_80800994_chfactoryworkerdirty(Actor *arg0);
+void func_80800700_chfactoryworkerdirty(Actor *arg0);
+s32 timer_reachedZero(f32*);
 extern s32 D_80800F80_chfactoryworkerdirty;
 void func_80800AF8_chfactoryworkerdirty(Actor *arg0);
 extern f32 D_80801024_chfactoryworkerdirty[];
@@ -155,7 +166,65 @@ void func_8080036C_chfactoryworkerdirty(Actor *arg0)
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800F90_chfactoryworkerdirty);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800394_chfactoryworkerdirty.s")
+#else
+// NONMATCHING: frame size/stack slots, scheduling, jtbl label
+void func_80800394_chfactoryworkerdirty(Actor *arg0)
+{
+    WorkerDirtyMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 *pos;
+    s32 sp30;
+
+    func_80800C98_chfactoryworkerdirty(arg0);
+    if (arg0->unk70_10 == 2) {
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800FA0_chfactoryworkerdirty, 0.5f);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        }
+    }
+    switch (mem->unk10) {
+        case 1:
+            pos = arg0->position;
+            if (!func_800C0638()) {
+                if (func_80101E14(arg0, 0.13f) || func_80101E14(arg0, 0.215f) || func_80101E14(arg0, 0.27f) || func_80101E14(arg0, 0.34f)) {
+                    func_8080036C_chfactoryworkerdirty(arg0);
+                }
+                _subaddieaudioquick_entrypoint_3(arg0, pos, D_80800FB0_chfactoryworkerdirty, 0.4f);
+            }
+            _sudeflect_entrypoint_1(pos, 120.0f, 0, 70.0f, 10);
+            func_8080061C_chfactoryworkerdirty(arg0);
+            break;
+        case 2:
+            _sudeflect_entrypoint_1(arg0->position, 120.0f, 0, 70.0f, 10);
+            break;
+        case 3:
+            func_808000AC_chfactoryworkerdirty(arg0, 4);
+            break;
+        case 4:
+        case 5:
+        case 6:
+            break;
+        case 7:
+        case 8:
+            pos = arg0->position;
+            if (!func_800C0638() && func_80101E14(arg0, 0.46f)) {
+                _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800FC0_chfactoryworkerdirty);
+            }
+            if (mem->unk8 > 0.0f) {
+                mem->unkC += ml_map_f(mem->unk8, 0.0f, 8.0f, 0.0f, 5.0f);
+                sp30 = mem->unkC;
+                func_800BBCB8(pos, 0, 1.0f, sp30, &D_80800F40_chfactoryworkerdirty);
+                mem->unkC -= sp30;
+                timer_reachedZero(&mem->unk8);
+            }
+            _sudeflect_entrypoint_1(pos, 120.0f, 0, 70.0f, 10);
+            func_80800994_chfactoryworkerdirty(arg0);
+            func_80800700_chfactoryworkerdirty(arg0);
+            break;
+    }
+}
+#endif
 
 void func_8080061C_chfactoryworkerdirty(Actor *arg0)
 {
