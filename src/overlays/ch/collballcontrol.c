@@ -303,7 +303,29 @@ void func_80801578_chcollballcontrol(Unk80132ED0 *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808015D4_chcollballcontrol.s")
+#else
+// NONMATCHING: operand order of the two addu (addu t6,a3,v0 / addu t8,t7,a2 vs original v0,a3 / a2,t7); same logic
+void func_808015D4_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p;
+    s32 t;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    t = p[arg1 + 0xA];
+    if (t == 0) {
+        return;
+    }
+    if (t != 1) {
+        if (t == 2) {
+            func_80800CF8_chcollballcontrol(arg1, arg2);
+        }
+    } else {
+        func_80801578_chcollballcontrol(*(Unk80132ED0 **)(p + arg1 * 4 + 0x10), arg2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801650_chcollballcontrol.s")
 
