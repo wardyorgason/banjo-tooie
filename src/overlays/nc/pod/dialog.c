@@ -82,6 +82,11 @@ s32 func_80800128_ncpoddialog(s32, f32*, s32, s32, s32);
 s32 func_808006D4_ncpoddialog(NcPodDialog*);
 s32 func_80800698_ncpoddialog(NcPodDialog*);
 void func_80800710_ncpoddialog(NcPodDialog*, f32*, f32*, f32*, f32*, s32, s32);
+f32 func_800139F8(f32);
+void func_800D93A0(f32[4], f32[3]);
+void func_800D9624(f32[4], f32[4]);
+void func_800D965C(f32[4], f32[4]);
+void func_800F23D0(void*, void*, void*);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -124,7 +129,61 @@ void func_8080008C_ncpoddialog(NcPodDialog *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800128_ncpoddialog.s")
+#else
+// NONMATCHING: stack slot placement of the temporaries, FPR numbers, branch-likely vs plain branch
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ s32 unk4;
+    /* 0x8 */ s32 unk8;
+    /* 0xC */ s32 unkC;
+} NcPodDialogRect;
+
+s32 func_80800128_ncpoddialog(s32 arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    f32 spD4[3];
+    f32 spBC[4];
+    f32 spAC[4];
+    f32 sp6C[4][4];
+    f32 scale;
+    f32 sp28[4][4];
+    f32 f0;
+    f32 f2;
+
+    scale = 1.0f / func_800139F8(20.0f);
+    func_800D93A0(spBC, (f32 *)arg3);
+    func_800D965C(spBC, sp6C);
+    func_800D9624(spAC, spBC);
+    func_800D965C(spAC, sp28);
+    ml_getdiff_vec3f(spD4, (f32 *)arg0, (f32 *)arg2);
+    func_800F23D0(sp28, spD4, spD4);
+    f2 = 1.0f / spD4[2];
+    f0 = (f32)(((NcPodDialogRect *)arg4)->unkC - ((NcPodDialogRect *)arg4)->unk4) * scale * 0.5f;
+    arg1[0] = (f32)(((NcPodDialogRect *)arg4)->unk8 - ((NcPodDialogRect *)arg4)->unk0) * 0.5f
+            - spD4[0] * f0 * f2;
+    arg1[1] = spD4[1] * f0 * f2
+            + (f32)(((NcPodDialogRect *)arg4)->unkC - ((NcPodDialogRect *)arg4)->unk4) * 0.5f;
+    arg1[0] += (f32)((NcPodDialogRect *)arg4)->unk0;
+    arg1[1] += (f32)((NcPodDialogRect *)arg4)->unk4;
+    if (0.0f < spD4[2]) {
+        return 0;
+    }
+    if (arg1[0] < (f32)((NcPodDialogRect *)arg4)->unk0) {
+        return 0;
+    }
+    if ((f32)((NcPodDialogRect *)arg4)->unk0 < arg1[0]) {
+        return 0;
+    }
+    if (arg1[1] < (f32)((NcPodDialogRect *)arg4)->unk4) {
+        return 0;
+    }
+    if ((f32)((NcPodDialogRect *)arg4)->unkC < arg1[1]) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800338_ncpoddialog.s")
 
