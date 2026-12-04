@@ -436,7 +436,47 @@ unkStruct800ED964 *arg0;
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800ED9B4.s")
+#else
+// NONMATCHING: depends on the K&R func_800ED964 above (header prototype is wrong)
+typedef struct {
+    u8 pad0[0x29];
+    s8 unk29;
+    u8 pad2A[0x2C - 0x2A];
+    f32 unk2C;
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    f32 unk3C;
+    f32 unk40;
+    f32 unk44;
+    f32 unk48;
+    s16 unk4C;
+    s16 unk4E;
+} unkStruct800ED9B4;
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+} unkStruct800ED9B4_vec;
+
+void func_800ED9B4(unkStruct800ED9B4 *arg0, unkStruct800ED9B4_vec *arg1, unkStruct800ED9B4_vec *arg2, f32 arg3, s32 arg4) {
+    arg0->unk2C = arg1->unk0;
+    arg0->unk30 = arg1->unk4;
+    arg0->unk34 = arg1->unk8;
+    arg0->unk38 = arg2->unk0;
+    arg0->unk3C = arg2->unk4;
+    arg0->unk40 = arg2->unk8;
+    arg0->unk29 = 1;
+    arg0->unk4C = 0;
+    arg0->unk48 = arg3;
+    arg0->unk44 = 0.0f;
+    arg0->unk4E = arg4;
+    func_800ED964(arg0);
+}
+#endif
 
 s32 func_800EDA24(unkStruct800EE100* arg0) {
     return arg0->unk4C;
@@ -548,7 +588,25 @@ void func_800EDB20(unkStruct800EDB20 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EDBA0.s")
+#else
+// NONMATCHING: depends on the K&R func_800ED964 above (header prototype is wrong)
+void func_800EDBA0(unkStruct800ED9B4 *arg0, unkStruct800ED9B4_vec *arg1, unkStruct800ED9B4_vec *arg2, f32 arg3, s32 arg4) {
+    arg0->unk2C = arg1->unk0;
+    arg0->unk30 = arg1->unk4;
+    arg0->unk34 = arg1->unk8;
+    arg0->unk38 = arg2->unk0;
+    arg0->unk3C = arg2->unk4;
+    arg0->unk40 = arg2->unk8;
+    arg0->unk29 = 2;
+    arg0->unk4C = 0;
+    arg0->unk48 = arg3;
+    arg0->unk44 = 0.0f;
+    arg0->unk4E = arg4;
+    func_800ED964(arg0);
+}
+#endif
 
 void func_800EDC10(unkStruct800EDC64* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     arg0->unk29 = 3;
