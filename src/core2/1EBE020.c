@@ -614,7 +614,123 @@ s32 func_800E589C(u32 *b, u32 n, u32 s, u16 *d, u8 *e, HuftNode **t, s32 *m, Str
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E5EC0.s")
+extern u8 D_801231F0[];
+extern u16 D_80123204[];
+extern u8 D_80123244[];
+extern u16 D_80123264[];
+extern u8 D_801232A0[];
+s32 func_800E589C(u32 *, u32, u32, u16 *, u8 *, HuftNode **, s32 *, Struct800E4D28 *);
+
+#define NEEDBITS_5EC0(n)                            \
+    while (k < (u32)(n)) {                          \
+        if (arg0->unk4 >= 0x1800) {                 \
+            arg0->unk4 = 0;                         \
+            func_8001311C(arg0->unk0, arg0->unk30); \
+            arg0->unk30 += 0x1800;                  \
+        }                                           \
+        b |= arg0->unk0[arg0->unk4++] << k;         \
+        k += 8;                                     \
+    }
+
+s32 func_800E5EC0(Struct800E4D28 *arg0)
+{
+    s32 i;
+    u32 j;
+    u32 l;
+    u32 m;
+    u32 n;
+    HuftNode *tl;
+    HuftNode *td;
+    s32 bl;
+    s32 bd;
+    u32 nb;
+    u32 nl;
+    u32 nd;
+    u32 ll[316];
+    register u32 b;
+    register u32 k;
+
+    bl = arg0->unk20;
+    bd = arg0->unk24;
+    tl = arg0->unk18;
+    td = arg0->unk1C;
+    k = arg0->unk10;
+    b = arg0->unkC;
+    NEEDBITS_5EC0(5)
+    nl = 257 + (b & 0x1F);
+    b >>= 5;
+    k -= 5;
+    NEEDBITS_5EC0(5)
+    nd = 1 + (b & 0x1F);
+    b >>= 5;
+    k -= 5;
+    NEEDBITS_5EC0(4)
+    nb = 4 + (b & 0xF);
+    b >>= 4;
+    k -= 4;
+    for (j = 0; j < nb; j++) {
+        NEEDBITS_5EC0(3)
+        ll[D_801231F0[j]] = b & 7;
+        b >>= 3;
+        k -= 3;
+    }
+    for (; j < 19; j++) {
+        ll[D_801231F0[j]] = 0;
+    }
+    bl = 7;
+    func_800E589C(ll, 19, 19, NULL, NULL, &tl, &bl, arg0);
+    n = nl + nd;
+    m = D_801232C0[bl];
+    i = l = 0;
+    while ((u32)i < n) {
+        NEEDBITS_5EC0((u32)bl)
+        td = tl + (b & m);
+        j = td->b;
+        b >>= j;
+        k -= j;
+        j = td->v.n;
+        if (j < 16) {
+            ll[i++] = l = j;
+        } else if (j == 16) {
+            NEEDBITS_5EC0(2)
+            j = 3 + (b & 3);
+            b >>= 2;
+            k -= 2;
+            while (j--) {
+                ll[i++] = l;
+            }
+        } else if (j == 17) {
+            NEEDBITS_5EC0(3)
+            j = 3 + (b & 7);
+            b >>= 3;
+            k -= 3;
+            while (j--) {
+                ll[i++] = 0;
+            }
+            l = 0;
+        } else {
+            NEEDBITS_5EC0(7)
+            j = 11 + (b & 0x7F);
+            b >>= 7;
+            k -= 7;
+            while (j--) {
+                ll[i++] = 0;
+            }
+            l = 0;
+        }
+    }
+    arg0->unkC = b;
+    arg0->unk10 = k;
+    bl = 9;
+    func_800E589C(ll, nl, 257, D_80123204, D_80123244, &tl, &bl, arg0);
+    bd = 6;
+    func_800E589C(ll + nl, nd, 0, D_80123264, D_801232A0, &td, &bd, arg0);
+    arg0->unk20 = bl;
+    arg0->unk24 = bd;
+    arg0->unk18 = tl;
+    arg0->unk1C = td;
+    return 0;
+}
 
 extern u16 D_80123204[];
 extern u8 D_80123244[];
