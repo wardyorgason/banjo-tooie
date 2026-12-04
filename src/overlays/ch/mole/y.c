@@ -290,7 +290,37 @@ void chmoley_entrypoint_0(Actor* arg0, s32 arg1)
     arg0->unk79_4 = arg1;
 }
 
+extern void func_80102424(Actor*, s32);
+extern void func_800FCAE0(u32, u32, u32);
+extern void func_800FCA90(u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/chmoley_entrypoint_1.s")
+#else
+// NONMATCHING: same tests, constants and calls in the same order, but the case-1 (clear flag) body is laid out before the case-5 body and the default body falls through into it, so the original's extra b and different block order are missing; temp registers differ (t9/t0 vs t0/t1)
+void chmoley_entrypoint_1(Actor* arg0, s32 arg1)
+{
+    if (arg1 == arg0->unk70_10) {
+        return;
+    }
+    if (arg0->unk70_10 == 5) {
+        func_800FCAE0(0x3A, 0, 0x7D0);
+        func_800FCA90(0x3A);
+    }
+    func_80102424(arg0, arg1);
+    switch (arg0->unk70_10) {
+    case 1:
+        *(u8*)((u8*)arg0 + 0x65) &= ~1;
+        break;
+    case 5:
+        func_800FCAE0(0x3A, -1, 0x7D0);
+        break;
+    default:
+        *(u8*)((u8*)arg0 + 0x65) |= 1;
+        break;
+    }
+}
+#endif
 
 extern ActorData D_80800C10_chmoley;
 ActorData* chmoley_entrypoint_2()

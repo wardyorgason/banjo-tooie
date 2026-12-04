@@ -4,6 +4,8 @@ typedef struct
 {
     u32 unk0[0x10B];
     u8 unk42C;
+    u8 pad42D[3];
+    u32 unk430;
 } UNKD_80127194;
 
 extern UNKD_80127194 D_80127194;
@@ -157,7 +159,15 @@ void gcgoto_entrypoint_11(s32 arg0, u32 arg1)
 void gcgoto_entrypoint_12(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/goto/gcgoto_entrypoint_13.s")
+#else
+// NONMATCHING: address formed as base register + 0x42C/0x430 offsets; original folds 0x42C into the addiu
+void gcgoto_entrypoint_13(void) {
+    D_80127194.unk42C = 0;
+    D_80127194.unk430 = 0;
+}
+#endif
 
 void gcgoto_entrypoint_14(s32 arg0) {
     D_80127194.unk42C = arg0;

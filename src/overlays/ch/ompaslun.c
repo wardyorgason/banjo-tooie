@@ -19,7 +19,33 @@ void func_8080000C_chchompaslunch(Actor* arg0)
     arg0->unk6C_0 = rand_iBounded(0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_80800070_chchompaslunch.s")
+extern void func_80800250_chchompaslunch(Actor*);
+extern void func_8080037C_chchompaslunch(Actor*);
+extern s32 func_80101DDC(Actor*);
+extern s32 func_80105230(Actor*, s32);
+extern s32 timer_reachedZero(f32*);
+extern void func_80102424(Actor*, s32);
+
+void func_80800070_chchompaslunch(Actor* arg0)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80800250_chchompaslunch(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80102424(arg0, 2);
+        }
+        break;
+    case 2:
+        func_8080037C_chchompaslunch(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80105230(arg0, 0);
+        break;
+    }
+}
 
 void func_8080017C_chchompaslunch(Actor*);
 
@@ -47,7 +73,26 @@ s32 func_80800118_chchompaslunch(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/ompaslun/func_8080017C_chchompaslunch.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    u8 pad8[4];
+} ChChompasLunchEntry;
+
+extern ChChompasLunchEntry D_80800428_chchompaslunch[];
+extern void func_801015D0(Actor*);
+
+void func_8080017C_chchompaslunch(Actor* arg0)
+{
+    func_801015D0(arg0);
+    func_800DF744(4, D_80800428_chchompaslunch[arg0->unk6C_0].unk0);
+    func_800DF744(5, D_80800428_chchompaslunch[arg0->unk6C_0].unk2);
+    func_800DF744(6, D_80800428_chchompaslunch[arg0->unk6C_0].unk4);
+    func_800DF744(7, 0);
+    func_800DF744(8, D_80800428_chchompaslunch[arg0->unk6C_0].unk6);
+}
 
 extern s32 D_8080044C_chchompaslunch;
 extern s32 D_80800458_chchompaslunch;
