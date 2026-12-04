@@ -46,7 +46,129 @@ void func_80800018_chfactorycrusher(Actor* arg0) {
     }
 }
 
+s32 flag_getValue(s32);
+s32 timer_reachedZero(f32*);
+s32 timer_reachedZero_dupe(f32*);
+s32 func_80800738_chfactorycrusher(Actor* arg0, f32* arg1);
+s32 func_80800800_chfactorycrusher(Actor* arg0);
+Actor* func_80800898_chfactorycrusher(Actor* arg0);
+void func_808008B8_chfactorycrusher(Actor* arg0, f32 arg1);
+void func_808008F0_chfactorycrusher(Actor* arg0);
+void func_808006CC_chfactorycrusher(Actor* arg0);
+s32 character_getCurrentHealth(s32);
+s32 character_includedInTransformMask(s32, s32);
+u32 character_getActiveIndex(void);
+void func_800F7F98(u32, s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void func_8010A624(Actor*);
+u32 func_8010A654(Actor*, s32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+s32 func_800E1610(s32, f32, f32, f32*);
+void func_800E148C(s32, f32, f32);
+void func_8010D640(f32*);
+f32 mlAbsF(f32);
+void func_80018820(s32, f32, f32);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 D_80800AE0_chfactorycrusher[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/crusher/func_80800150_chfactorycrusher.s")
+#else
+// NONMATCHING: frame size / stack slots (original keeps separate slots per case), a1/a3 setup scheduling, .rodata vs R_ label
+void func_80800150_chfactorycrusher(Actor* arg0) {
+    f32 sp5C;
+    f32 sp48[3];
+    s32 done;
+    f32 r;
+    f32 f2;
+    s32* mem;
+    Actor* other;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    other = func_80800898_chfactorycrusher(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (!flag_getValue(0x329) && !arg0->unk64_19 && mem[6] == 0 && timer_reachedZero_dupe(&arg0->unk58)) {
+            arg0->unk64_20 = 0;
+            if (func_80800738_chfactorycrusher(arg0, &sp5C)) {
+                if (character_includedInTransformMask(character_getActiveIndex(), 0x10000) || character_getCurrentHealth(character_getActiveIndex()) >= 2) {
+                    _capod_entrypoint_13(arg0->unk0, NULL, ((f32*)arg0->actorData)[0] < sp5C ? 0x22 : 0x1E, 0);
+                    arg0->unk64_19 = 1;
+                }
+                func_800F7F98(character_getActiveIndex(), 1);
+                arg0->unk64_20 = 1;
+                event_sendToActorsOfType(0x3EE, 0xB9, 0);
+                func_8010A624(arg0);
+                func_8010A624(other);
+            }
+            func_80101FDC(arg0, 2);
+            arg0->unk58 = 0.25f;
+        }
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        break;
+    case 2:
+        done = timer_reachedZero(&arg0->unk58);
+        r = func_800F12D4(arg0->unk58, 0.0f, 0.25f, 1.0f, 0.0f);
+        ((f32*)arg0->actorData)[7] = r;
+        func_808008B8_chfactorycrusher(arg0, r);
+        func_808008B8_chfactorycrusher(other, ((f32*)arg0->actorData)[7]);
+        if (arg0->unk64_20) {
+            func_808008F0_chfactorycrusher(arg0);
+        }
+        if (done) {
+            if (arg0->unk74_7 == 0x32) {
+                func_800E148C(func_800E1610(2, 80.0f, 0.85f, (f32*)&arg0->actorData[4]), 2000.0f, 8000.0f);
+                func_8010D640(sp48);
+                f2 = 800.0f / ml_max_f(800.0f, mlAbsF(sp48[2] - 4000.0f)) * 2.75f;
+                if (0.25f < f2) {
+                    func_80018820(0, f2, 0.35f);
+                }
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800AE0_chfactorycrusher);
+            }
+            func_80800800_chfactorycrusher(arg0);
+            func_80101FDC(arg0, 3);
+            arg0->unk58 = 0.35f;
+        }
+        break;
+    case 3:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            func_80101FDC(arg0, 4);
+            arg0->unk58 = 1.5f;
+        }
+        ((f32*)arg0->actorData)[7] = 1.0f;
+        break;
+    case 4:
+        done = timer_reachedZero(&arg0->unk58);
+        r = func_800F12D4(arg0->unk58, 0.0f, 1.5f, 0.0f, 1.0f);
+        ((f32*)arg0->actorData)[7] = r;
+        func_808008B8_chfactorycrusher(arg0, r);
+        func_808008B8_chfactorycrusher(other, ((f32*)arg0->actorData)[7]);
+        if (done) {
+            func_80101FDC(arg0, 1);
+            if (arg0->unk64_20) {
+                arg0->unk58 = 2.0f;
+            } else {
+                arg0->unk58 = 0.0f;
+            }
+            arg0->unk64_20 = 0;
+        }
+        break;
+    case 5:
+        func_808008B8_chfactorycrusher(arg0, ((f32*)arg0->actorData)[7]);
+        func_808008B8_chfactorycrusher(other, ((f32*)arg0->actorData)[7]);
+        break;
+    }
+    if (!arg0->unk64_19) {
+        func_808006CC_chfactorycrusher(arg0);
+        func_808006CC_chfactorycrusher(other);
+        if (!arg0->unk64_20) {
+            func_8010A654(arg0, arg0->unk7C_12);
+            func_8010A654(other, other->unk7C_12);
+        }
+    }
+}
+#endif
 
 Actor* func_80800898_chfactorycrusher(Actor* arg0);
 Actor* _subaddiefind_entrypoint_1(Actor*, u32, s32, s32);
