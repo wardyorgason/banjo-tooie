@@ -7,6 +7,7 @@ void collectable_spawnItem(u32, CollectableId, f32*, u32, Unk80132ED0*);
 
 /* prototypes for this unit's functions and data */
 void func_80800200_chtiptup(Actor*);
+void func_808004C4_chtiptup(Actor*);
 s32 func_808002F4_chtiptup(Actor*, s32, s32);
 void func_80800694_chtiptup(Actor*);
 void func_80800808_chtiptup(Actor*, s32, s32);
@@ -227,7 +228,27 @@ s32 func_808002F4_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern s32 D_80801360_chtiptup[];
+extern s32 D_80801570_chtiptup[];
+extern s32 _subaddiedialog_entrypoint_8(Actor*, f32*, s32, s32, s32);
+extern s32 _subaddiedialog_entrypoint_9(Actor*, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tiptup/func_808004C4_chtiptup.s")
+#else
+// NONMATCHING: frame 40 vs 32, and the D_80801360 address is spilled/reloaded where the original re-materialises lui/addiu after the first call
+void func_808004C4_chtiptup(Actor* arg0)
+{
+    s32 v;
+
+    v = _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)D_80801570_chtiptup, (s32)D_80801360_chtiptup, 7);
+    if (v != 0) {
+        if (_subaddiedialog_entrypoint_9(arg0, v, (s32)D_80801360_chtiptup, 7) != 3) {
+            func_80800808_chtiptup(arg0, 2, 0);
+        }
+    }
+}
+#endif
 
 void func_80800934_chtiptup(Actor*, s32, s32);
 
