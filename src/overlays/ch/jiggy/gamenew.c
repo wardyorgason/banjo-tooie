@@ -443,7 +443,268 @@ void func_80800B88_chjiggygamenew(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800CC0_chjiggygamenew.s")
+#else
+// NONMATCHING: 0.2f built as lui/ori immediate instead of one hoisted f30 load, other loop-invariants spilled, register numbers and frame size (0xE0 vs 0x108) differ; same calls, constants and offsets
+typedef struct {
+    s8 unk0;
+    s8 unk1;
+    u8 unk2;
+    u8 unk3;
+    u16 unk4;
+    u16 pad6;
+    f32 unk8;
+    f32 vec[3];
+} ChJiggyLoc;
+
+typedef struct {
+    u8 pad0[3];
+    u8 id;
+} ChJiggyIdEnt;
+
+extern ChJiggyIdEnt D_80803CC0_chjiggygamenew[];
+extern s32 func_8010262C(Unk80132ED0 *, u32);
+extern void func_800E0ACC(void *);
+extern void func_800E0AF0(void *, f32);
+extern void func_800E0AFC(void *, u8, f32, f32, f32, f32);
+extern void func_800E0B8C(void *, u8, f32, f32, f32, f32);
+extern void func_800E0C20(void *, u8, f32, f32, f32, f32);
+extern s32 timer_reachedZero_dupe(f32 *);
+extern s32 timer_reachedValueInc(f32 *, f32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
+extern f32 func_80013970(f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 ml_mapNormal_f(f32, f32, f32);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+extern void ml_vec3f_apply_scale(f32 *, f32);
+extern void func_800EFE50(f32 *, f32 *, f32 *, f32);
+extern s32 func_8080363C_chjiggygamenew(Unk80132ED0 *);
+
+void func_80800CC0_chjiggygamenew(Actor *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    ChJiggyLoc *e;
+    f32 *dst;
+    f32 *src;
+    s32 h;
+    s32 i;
+    f32 v[3];
+    f32 tmp[3];
+    f32 s28;
+    f32 s26;
+    f32 s22;
+    f32 t20;
+    f32 fa;
+    f32 fb;
+    f32 k;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    h = func_8010262C(arg0->unk0, 0x3C);
+    if (h == 0) {
+        return;
+    }
+    func_800E0ACC((void *)h);
+    func_800E0AF0((void *)h, 1.0f);
+    k = 0.2f;
+    i = 0;
+    do {
+        e = (ChJiggyLoc *)(mem + i);
+        switch (e->unk4) {
+        case 0x18:
+            s26 = 1.0f;
+            s22 = 0.0f;
+            s28 = 0.0f;
+            ml_vec3f_assign_value(v, 0.0f, 0.0f, 0.0f);
+            break;
+        case 0x3000:
+            s26 = 0.75f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (timer_reachedZero_dupe(&e->unk8) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x844, i);
+            }
+            s28 = func_800F12D4(e->unk8, 2.0f, 0.0f, 0.0f, 1.0f);
+            ml_getdiff_vec3f(v, D_80803BD0_chjiggygamenew[e->unk1], dst);
+            fa = func_80013970(s28 * 180.0f);
+            v[0] = v[0] - fa * (100.0f + 10.0f * (f32)(u32)e->unk2);
+            s22 = (f32)e->unk0 * 90.0f;
+            break;
+        case 0x6B54:
+            s26 = 0.75f;
+            s28 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (arg0->actorData[2] == e->unk1 + 1) {
+                if (func_8080363C_chjiggygamenew(arg0->unk3C) != 0) {
+                    e->unk8 = 0.0f;
+                    func_808007E4_chjiggygamenew(mem, 0x12C, i);
+                }
+            }
+            ml_getdiff_vec3f(v, D_80803BD0_chjiggygamenew[e->unk1], dst);
+            s22 = (f32)e->unk0 * 90.0f;
+            break;
+        case 0x2A1:
+            s26 = 0.75f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            t20 = e->unk8;
+            src = e->vec;
+            if (timer_reachedZero_dupe(&e->unk8) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x934, i);
+                func_80800B88_chjiggygamenew(arg0);
+            } else if (1.5f < t20 && e->unk8 <= 1.5f) {
+                func_80800B88_chjiggygamenew(arg0);
+            }
+            s28 = func_800F12D4(e->unk8, 1.5f, 0.0f, 1.0f, 0.0f);
+            ml_getdiff_vec3f(v, src, dst);
+            t20 = s28 * 180.0f;
+            fa = func_80013970(t20);
+            fb = func_80013970(t20);
+            v[0] = v[0] - (fb * 100.0f + fa * 10.0f * (f32)(u32)e->unk2);
+            s22 = (f32)e->unk0 * 90.0f;
+            break;
+        case 0xC:
+            s28 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                e->unk8 = 0.0f;
+                if (arg0->actorData[2] != e->unk1 + 1) {
+                    func_808007E4_chjiggygamenew(mem, 0x844, i);
+                }
+            }
+            ml_getdiff_vec3f(v, D_80803BD0_chjiggygamenew[e->unk1], dst);
+            s22 = (f32)e->unk0 * 90.0f;
+            s26 = func_80013970(ml_map_f(e->unk8, 0.0f, k, 0.0f, 1.0f) * 360.0f) * 0.1f + 0.75f;
+            break;
+        case 0xF018:
+            s28 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x470, i);
+            }
+            t20 = ml_map_f(e->unk8, 0.0f, k, 0.0f, 1.0f);
+            ml_getdiff_vec3f(v, D_80803BD0_chjiggygamenew[e->unk1], dst);
+            func_808035C4_chjiggygamenew(arg0->unk3C, tmp);
+            ml_getdiff_vec3f(tmp, tmp, dst);
+            func_800EFE50(v, v, tmp, t20);
+            s22 = (f32)e->unk0 * 90.0f;
+            s26 = ml_mapNormal_f(t20, 0.75f, 1.1f);
+            break;
+        case 0:
+            s28 = 1.0f;
+            s26 = 1.1f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            func_808035C4_chjiggygamenew(arg0->unk3C, v);
+            ml_getdiff_vec3f(v, v, dst);
+            s22 = (f32)e->unk0 * 90.0f;
+            break;
+        case 0x1FFF:
+            s28 = 1.0f;
+            s26 = 1.1f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                e->unk8 = 0.0f;
+                t20 = 0.0f;
+                func_808007E4_chjiggygamenew(mem, 0x470, i);
+                e->unk0 = e->unk0 - 1;
+                if (e->unk0 >= 4) {
+                    e->unk0 = e->unk0 - 4;
+                }
+            } else {
+                t20 = ml_map_f(e->unk8, 0.0f, k, 0.0f, 1.0f);
+            }
+            func_808035C4_chjiggygamenew(arg0->unk3C, v);
+            ml_getdiff_vec3f(v, v, dst);
+            s22 = (f32)e->unk0 * 90.0f - 90.0f * t20;
+            break;
+        case 0x800:
+            s28 = 1.0f;
+            s26 = 1.1f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                t20 = 0.0f;
+                func_808007E4_chjiggygamenew(mem, 0x470, i);
+                e->unk0 = e->unk0 + 1;
+                if (e->unk0 >= 4) {
+                    e->unk0 = e->unk0 - 4;
+                }
+            } else {
+                t20 = ml_map_f(e->unk8, 0.0f, k, 0.0f, 1.0f);
+            }
+            func_808035C4_chjiggygamenew(arg0->unk3C, v);
+            ml_getdiff_vec3f(v, v, dst);
+            s22 = (f32)e->unk0 * 90.0f + 90.0f * t20;
+            break;
+        case 0x32D4:
+            s28 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            src = e->vec;
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x844, i);
+            }
+            t20 = ml_map_f(e->unk8, 0.0f, k, 1.0f, 0.0f);
+            ml_getdiff_vec3f(v, D_80803BD0_chjiggygamenew[e->unk1], dst);
+            ml_getdiff_vec3f(tmp, src, dst);
+            func_800EFE50(v, v, tmp, t20);
+            s22 = (f32)e->unk0 * 90.0f;
+            s26 = ml_mapNormal_f(t20, 0.75f, 1.1f);
+            break;
+        case 0xB825:
+            s28 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            src = e->vec;
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x19C, i);
+            }
+            t20 = ml_map_f(e->unk8, 0.0f, k, 1.0f, 0.0f);
+            ml_getdiff_vec3f(tmp, D_80803AE0_chjiggygamenew[e->unk3], dst);
+            tmp[0] = tmp[0] - t20 * 20.0f;
+            ml_getdiff_vec3f(v, src, dst);
+            func_800EFE50(v, v, tmp, t20);
+            s22 = (f32)e->unk0 * 90.0f;
+            s26 = ml_mapNormal_f(t20, 1.1f, 1.0f);
+            break;
+        case 0xA000:
+            s28 = 1.0f;
+            s26 = 1.0f;
+            ml_getdiff_vec3f(v, D_80803AE0_chjiggygamenew[e->unk3], D_80803AE0_chjiggygamenew[i]);
+            v[0] = v[0] - 20.0f;
+            s22 = (f32)e->unk0 * 90.0f;
+            break;
+        case 0xB41D:
+            s28 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x470, i);
+            }
+            t20 = ml_map_f(e->unk8, 0.0f, k, 1.0f, 0.0f);
+            ml_getdiff_vec3f(tmp, D_80803AE0_chjiggygamenew[e->unk3], dst);
+            tmp[0] = tmp[0] - t20 * 20.0f;
+            func_808035C4_chjiggygamenew(arg0->unk3C, v);
+            ml_getdiff_vec3f(v, v, dst);
+            func_800EFE50(v, v, tmp, t20);
+            s22 = (f32)e->unk0 * 90.0f;
+            s26 = ml_mapNormal_f(t20, 1.1f, 1.0f);
+            break;
+        case 0xE825:
+            s26 = 1.0f;
+            dst = D_80803AE0_chjiggygamenew[i];
+            s22 = 0.0f;
+            src = e->vec;
+            if (timer_reachedValueInc(&e->unk8, k) != 0) {
+                func_808007E4_chjiggygamenew(mem, 0x934, i);
+            }
+            s28 = ml_map_f(e->unk8, 0.0f, k, 1.0f, 0.0f);
+            ml_getdiff_vec3f(v, src, dst);
+            break;
+        }
+        ml_vec3f_apply_scale(v, 0.01f);
+        func_800E0C20((void *)h, D_80803CC0_chjiggygamenew[i].id, s28, v[0], v[1], v[2]);
+        func_800E0AFC((void *)h, D_80803CC0_chjiggygamenew[i].id, s28, s22, 0.0f, 0.0f);
+        func_800E0B8C((void *)h, D_80803CC0_chjiggygamenew[i].id, s28, s26, s26, s26);
+        i++;
+    } while (i != 0x14);
+}
+#endif
 
 typedef struct {
     f32 unk0;
