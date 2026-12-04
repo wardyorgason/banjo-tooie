@@ -40,7 +40,7 @@ void func_800E2588(u32);
 void func_800E2594(u32, void*);
 void func_800E24D8(s32);
 void func_800E2530(f32);
-void func_800E2720(void*, u8, s32, void*, f32*, s32);
+void func_800E2720(s32, s32, s32, void*, f32*, s32);
 void func_800E2A14(s32);
 void _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
 s32 _chlightfader_entrypoint_1(s32, f32, s32);
@@ -187,9 +187,99 @@ s32 func_8080038C_chklungophial(Actor *arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808003C8_chklungophial.s")
+#else
+// NONMATCHING: stack layout (frame 168 vs 160, mem slot), .rodata vs R_ labels for float literals
+void func_808003C8_chklungophial(Actor *arg0, s32 arg1)
+{
+    f32 sp94[3];
+    f32 sp88[3];
+    void *mem;
+    f32 sp74[3];
+    f32 sp58[7];
+    Actor *found;
+    s32 light;
+    f32 angle;
+    s32 i;
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80103DFC(arg0, sp94);
+    ml_vec3f_copy(sp88, sp94);
+    ml_translateAngleDist(sp88, func_800F1DF4((f32 *)((u8 *)arg0 + 4), mem), arg0->scale * 60.0f);
+    sp88[1] -= arg0->scale * 40.0f;
+    func_800BBCB8(sp94, sp88, arg0->scale, 0xA, (s32 *)&D_80800CDC_chklungophial);
+    _subaddieaudioquick_entrypoint_2(arg0, sp94, (s32 *)&D_80800D18_chklungophial);
+    _subaddieaudioquick_entrypoint_2(arg0, sp94, (s32 *)&D_80800D50_chklungophial);
+    if (arg1 == 1) {
+        found = _subaddiefind_entrypoint_2(0x423, 0);
+        if (func_808006B4_chklungophial(arg0, sp94, sp74)) {
+            light = func_800BABB8(0, sp94, 0, arg0->scale * 0.25f, (s32 *)&D_80800D6C_chklungophial);
+            func_800BA77C(light, (s16)sp74[0], (s16)sp74[1], (s16)sp74[2]);
+            func_800BA22C(light, 1);
+        }
+        func_800BABB8(0, sp94, 0, arg0->scale, (s32 *)&D_80800D90_chklungophial);
+        _subaddieaudioquick_entrypoint_2(arg0, sp94, (s32 *)&D_80800DCC_chklungophial);
+        if (found != NULL) {
+            angle = 0.35f;
+            for (i = 0; i < 6; i++) {
+                ml_vec3f_getVecFromYaw(sp58, rand_fBounded(0.0f, 359.0f), rand_fBounded(5.0f, 80.0f));
+                ml_vec3f_add(sp58, sp94);
+                func_80800AEC_chklungophial((s32)found, sp58, angle);
+                angle += rand_fBounded(0.1f, 0.2f);
+            }
+        }
+    } else {
+        func_800BBCB8(sp94, sp94, 1.0f, 2, (s32 *)&D_80800D28_chklungophial);
+    }
+    if (*(s32 *)((u8 *)mem + 0xC) != 0) {
+        *(s32 *)((u8 *)mem + 0xC) = _chlightfader_entrypoint_1(*(s32 *)((u8 *)mem + 0xC), 1.5f, 2);
+    }
+    actor_mark_delete(arg0);
+    actor_disableCollision(arg0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808006B4_chklungophial.s")
+#else
+// NONMATCHING: stack slot offsets (8 bytes off), .rodata vs R_ labels for float literals
+s32 func_808006B4_chklungophial(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 *pos;
+    f32 *rot;
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    pos = (f32 *)((u8 *)arg0 + 4);
+    rot = (f32 *)((u8 *)arg0 + 0x28);
+    ml_vec3f_copy(sp44, pos);
+    ml_vec3f_translate_scale(sp44, rot, time_getDelta() * -6.0f);
+    ml_vec3f_copy(sp38, pos);
+    ml_vec3f_translate_scale(sp38, rot, time_getDelta() * 3.0f);
+    if (func_800C6A7C(sp44, sp38, sp2C, *(s32 *)((u8 *)arg0 + 0x14))) {
+        if (func_800F1988(sp2C, arg2, &arg2[1]) != 0) {
+            arg2[2] = 0.0f;
+            ml_vec3f_copy(arg1, sp38);
+            return 1;
+        }
+        if (mlAbsF(sp2C[0]) < 0.0001f) {
+            return 0;
+        }
+        if (mlAbsF(sp2C[2]) < 0.0001f) {
+            return 0;
+        }
+        if (mlAbsF(sp2C[1]) < 0.9999f) {
+            return 0;
+        }
+        ml_vec3f_clear(arg2);
+        ml_vec3f_copy(arg1, sp38);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800820_chklungophial(s32 arg0) 
 {
@@ -228,9 +318,52 @@ void func_80800828_chklungophial(Actor *arg0)
 
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800980_chklungophial.s")
+s32 func_80800980_chklungophial(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x4F:
+        func_80101FDC(arg0, 2);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808009BC_chklungophial.s")
+#else
+// NONMATCHING: register numbers only (t6/t7 vs t7/t8, v0 vs v1), li t1 scheduling
+void func_808009BC_chklungophial(Actor *arg0, s32 arg1)
+{
+    KlungoPhialMem *mem;
+    KlungoPhialEntry *e;
+    void *model;
+    s32 i;
+    f32 sc[3];
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    e = mem->entries;
+    *(u8 *)((u8 *)arg0 + 0x7E) |= 0x10;
+    if (mem->unk0 == 0) {
+        return;
+    }
+    model = asset_load(0x9CF);
+    func_800E2588(1);
+    func_800E2594(arg1, model);
+    func_800E24D8(1);
+    for (i = 0; i < mem->unk0; i++, e++) {
+        if (e->unk14 == 0.0f) {
+            v = e->unk18;
+            ml_vec3f_assign_value(sc, v, v, v);
+            func_800E2530(e->unk20);
+            func_800E2720(arg1, (s32)e->unk10, 0, e, sc, 0xFF);
+        }
+    }
+    func_800E2A14(arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_80800AEC_chklungophial.s")

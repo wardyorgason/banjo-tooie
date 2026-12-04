@@ -94,7 +94,52 @@ void func_80800274_chpufferfish(Actor* arg0, s32 arg1)
     arg0->unk79_4 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_808003C8_chpufferfish.s")
+#else
+// NONMATCHING: constant 1 kept in v0 vs at for beql compare (register choice)
+s32 func_808003C8_chpufferfish(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32* p;
+    f32 f;
+
+    switch (arg1) {
+    case 0x3E:
+        p = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+        f = func_80102D78(arg0, p);
+        func_80102924(arg0, f);
+        func_80800274_chpufferfish(arg0, 2);
+        return 1;
+    case 0x40:
+        func_80800274_chpufferfish(arg0, 3);
+        return 1;
+    case 0x8F:
+        switch (arg2) {
+        case 2:
+        case 3:
+            break;
+        case 1:
+        case 4:
+            func_80800274_chpufferfish(arg0, 0);
+            func_8080086C_chpufferfish(arg0, 1);
+            break;
+        }
+        return 1;
+    case 1:
+        func_80800274_chpufferfish(arg0, 0);
+        if (arg0->unk70_10 != 1) {
+            func_8080086C_chpufferfish(arg0, 4);
+        }
+        *(f32*)&arg0->actorData[5] = 2.0f;
+        return 1;
+    case 2:
+        func_80800274_chpufferfish(arg0, 0);
+        func_80107070(arg0, 1);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800518_chpufferfish(Actor* arg0)
 {
@@ -179,7 +224,37 @@ void func_80800518_chpufferfish(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_8080086C_chpufferfish.s")
+#else
+// NONMATCHING: case-3 compare constant in v1 vs at, delay-slot nop
+void func_8080086C_chpufferfish(Actor* arg0, s32 arg1) {
+    s32 state;
+
+    state = arg0->unk70_10;
+    func_80102424(arg0, arg1);
+    switch (arg1) {
+    case 1:
+        arg0->scale = *(f32*)&arg0->actorData[7];
+        break;
+    case 2:
+        if (state == 1) {
+            func_80101EE4(arg0, 0.0f);
+        }
+        break;
+    case 3:
+        arg0->scale = *(f32*)&arg0->actorData[7] * 2.0f;
+        break;
+    case 4:
+        if (state == 1) {
+            func_80101EE4(arg0, 0.999f);
+        }
+        arg0->unk58 = 5.0f;
+        *(f32*)&arg0->actorData[5] = 2.0f;
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_8080093C_chpufferfish.s")
@@ -207,7 +282,86 @@ void func_8080093C_chpufferfish(Actor* arg0, s32 arg1)
 }
 #endif
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+} PufferNode;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800AB0_chpufferfish.s")
+#else
+// NONMATCHING: .rodata vs R_ labels for float literals, operand order of one mul.s
+void func_80800AB0_chpufferfish(Actor* arg0, s32 arg1, f32 arg2, f32 arg3)
+{
+    f32 vec[3];
+    s32 flag;
+    PufferNode* node;
+
+    node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (node->unk4 + (f32)node->unkE <= arg0->position[1])
+    {
+        flag = 1;
+        func_80102950(arg0, 355.0f);
+    }
+    else if (arg0->position[1] <= node->unk4 - (f32)node->unkE)
+    {
+        flag = 1;
+        func_80102950(arg0, 5.0f);
+    }
+    else
+    {
+        flag = 0;
+    }
+    if (arg1 & 6)
+    {
+        func_8010CE28(arg0, vec);
+        if (arg1 & 2)
+        {
+            func_80102924(arg0, vec[1]);
+        }
+        else
+        {
+            func_80102924(arg0, ml_normalizeAngle_f(vec[1] - 180.0f));
+        }
+        vec[0] = ml_normalizeAngle_f(-vec[0]);
+        if (vec[0] > 25.0f && vec[0] < 180.0f)
+        {
+            vec[0] = 25.0f;
+        }
+        else if (vec[0] < 335.0f && vec[0] > 180.0f)
+        {
+            vec[0] = 335.0f;
+        }
+        func_80102950(arg0, vec[0]);
+    }
+    if (timer_reachedZero_dupe((f32 *)&arg0->actorData[2]))
+    {
+        *(f32 *)&arg0->actorData[2] = *(f32 *)&arg0->actorData[4] = rand_fBounded(2.0f, 4.0f);
+        *(f32 *)&arg0->actorData[0] = rand_fBounded(arg2, arg3);
+        if (flag == 0)
+        {
+            func_80102950(arg0, rand_fBounded(-8.333333f, 8.333333f));
+        }
+        if (arg1 & 5)
+        {
+            func_80102924(arg0, rand_fBounded(-35.0f, 35.0f) + arg0->rotation[1]);
+        }
+    }
+    if (_subaddieDll_entrypoint_11(arg0, (s32)arg0->unk54, (s32)(arg0->scale * 3.0f * *(f32 *)&arg0->actorData[3])) == 0)
+    {
+        func_80102924(arg0, func_80102D78(arg0, (f32 *)node));
+        *(f32 *)&arg0->actorData[2] = *(f32 *)&arg0->actorData[4] = rand_fBounded(2.0f, 4.0f);
+    }
+    *(f32 *)&arg0->actorData[1] = ml_normalizeAngle_f(ml_map_f(func_800F1DCC(arg0->rotation[1], arg0->unk54), -180.0f, 180.0f, -15.0f, 15.0f));
+    func_80102BAC(arg0, 0.05f, 0.05f, 4.0f);
+    func_80102C58(arg0, 0.05f, 0.01f, 0.5f);
+    *(f32 *)&arg0->actorData[13] = func_800F1FF0(*(f32 *)&arg0->actorData[13], *(f32 *)&arg0->actorData[1], 0.01f, 0.005f, 0.1f);
+}
+#endif
 
 void func_80800E20_chpufferfish(Actor* arg0)
 {
@@ -230,7 +384,45 @@ void func_80800E20_chpufferfish(Actor* arg0)
     *(f32 *)&arg0->actorData[3] = func_800F15F8(*(f32 *)&arg0->actorData[3], v, 4.0f);
 }
 
+f32 _subaddiejoy_entrypoint_3(Actor*);
+f32 func_800F1828(f32*, f32*);
+void func_8010D254(f32*);
+void func_8010BA80(Actor*, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/pufferfish/func_80800F30_chpufferfish.s")
+#else
+// NONMATCHING: float register numbers (f2/f12 vs f14/f0), .rodata vs R_ label
+void func_80800F30_chpufferfish(Actor* arg0) {
+    f32 sp3C[3];
+    f32 sp38;
+    f32 f;
+
+    sp38 = _subaddiejoy_entrypoint_3(arg0) * 300.0f;
+    func_8010D254(sp3C);
+    *(f32*)&arg0->actorData[14] = func_800F1828(arg0->position, sp3C);
+    if (*(f32*)&arg0->actorData[14] > 30.0f && *(f32*)&arg0->actorData[14] <= 180.0f) {
+        *(f32*)&arg0->actorData[14] = 30.0f;
+    } else if (*(f32*)&arg0->actorData[14] > 180.0f && *(f32*)&arg0->actorData[14] <= 330.0f) {
+        *(f32*)&arg0->actorData[14] = 330.0f;
+    }
+    if (*(f32*)&arg0->actorData[3] <= sp38) {
+        *(f32*)&arg0->actorData[3] = sp38;
+    } else {
+        f = *(f32*)&arg0->actorData[3];
+        *(f32*)&arg0->actorData[3] = f - f * 0.02f;
+        if (*(f32*)&arg0->actorData[3] < 30.0f) {
+            *(f32*)&arg0->actorData[3] = 0.0f;
+        }
+    }
+    *(f32*)&arg0->actorData[0] = *(f32*)&arg0->actorData[3];
+    *(f32*)&arg0->actorData[1] = ml_normalizeAngle_f(ml_map_f(func_800F1DCC(arg0->rotation[1], arg0->unk54), -180.0f, 180.0f, -15.0f, 15.0f));
+    func_80102BAC(arg0, 0.5f, 0.5f, 5.0f);
+    func_80102C58(arg0, 0.5f, 0.5f, 5.0f);
+    *(f32*)&arg0->actorData[13] = func_800F1FF0(*(f32*)&arg0->actorData[13], *(f32*)&arg0->actorData[1], 0.01f, 0.005f, 0.1f);
+    func_8010BA80(arg0, 0x200006, 0x20);
+}
+#endif
 
 extern ActorData D_808012A8_chpufferfish;
 ActorData* chpufferfish_entrypoint_0()

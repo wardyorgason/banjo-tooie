@@ -1,5 +1,8 @@
 #include "common.h"
+#define _gcnewoption_entrypoint_41 _gcnewoption_entrypoint_41_hdr
 #include "gc/newoption.h"
+#undef _gcnewoption_entrypoint_41
+void _gcnewoption_entrypoint_41(OptionState*, s32);
 #include "core2/1EB3750.h"
 #include "core2/1EB5E70.h"
 #include "core2/1EC4CC0.h"
@@ -114,9 +117,74 @@ void func_808000D0_chmusicmenu(Actor* arg0, OptionState* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_8080021C_chmusicmenu.s")
+#else
+// NONMATCHING: stack slots of a/b 4 bytes off, beql vs beq+move for the guarded arg
+void func_8080021C_chmusicmenu(Actor* arg0, OptionState* arg1)
+{
+    Dh1SixByte a;
+    Dh1SixByte b;
+    s32 i;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800400_chmusicmenu.s")
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+        for (i = 0; i < 12; i++) {
+            _gcnewoption_entrypoint_12(arg1, i, (s16)(i + 10));
+        }
+        if (arg0->actorData[1] != -1) {
+            _gcnewoption_entrypoint_27(arg1, arg0->actorData[1], 1);
+            _gcnewoption_entrypoint_41(arg1, arg0->actorData[1]);
+        }
+        break;
+    case 2:
+        a = D_80801554_chmusicmenu;
+        b = D_8080155C_chmusicmenu;
+        for (i = 0; i < ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[arg0->actorData[6]].unk4; i++) {
+            _gcnewoption_entrypoint_12(arg1, i, (s16)(i + 10));
+            if (func_800FCF50(((MusicMenuOption*)((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[arg0->actorData[6]].unk0)[i].unk0)) {
+                _gcnewoption_entrypoint_13(arg1, i, (u32*)&a);
+            } else {
+                _gcnewoption_entrypoint_13(arg1, i, (u32*)&b);
+            }
+        }
+        if (arg0->actorData[1] == arg0->actorData[6] && arg0->actorData[0] != -1) {
+            _gcnewoption_entrypoint_27(arg1, arg0->actorData[0], 1);
+            _gcnewoption_entrypoint_41(arg1, arg0->actorData[0]);
+        }
+        break;
+    }
+}
+#endif
+
+void func_80800400_chmusicmenu(Actor* arg0)
+{
+    MusicMenuOption* opt;
+    s32 a;
+    s16 b;
+    s32 c;
+
+    if ((s32)arg0->actorData[0] < 0) {
+        return;
+    }
+    if (arg0->unk74_30 && arg0->unk74_29) {
+        return;
+    }
+    opt = ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[arg0->actorData[6]].unk0;
+    if (opt[arg0->actorData[0]].unk3 == -1) {
+        return;
+    }
+    a = -1;
+    b = -1;
+    c = opt[arg0->actorData[0]].unk0;
+    func_800FEF94(4, opt[arg0->actorData[0]].unk3, opt[arg0->actorData[0]].unk2, &a, &b);
+    if (!arg0->unk74_30) {
+        arg0->unk74_30 = func_800FCDE0(c, a, *(s32*)((u8*)arg0 + 0x24));
+    }
+    if (!arg0->unk74_29) {
+        arg0->unk74_29 = func_800FCED0(c, 0x3938700 / b, *(s32*)((u8*)arg0 + 0x24));
+    }
+}
 
 void func_80800610_chmusicmenu(Actor* arg0);
 void func_80800400_chmusicmenu(Actor* arg0);
@@ -145,7 +213,38 @@ void func_80800560_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800610_chmusicmenu.s")
+#else
+// NONMATCHING: register numbers, frame size / spill slot of v, scheduling of li a2
+void func_80800610_chmusicmenu(Actor* arg0)
+{
+    MusicMenuOption* opt;
+    s16 v;
+    u32 cur;
+
+    if (!arg0->unk64_20) {
+        func_800FEC60(5);
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        flag_setValueTrue(0);
+    }
+    opt = ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[*(u32*)((u8*)arg0 + 0x30)].unk0;
+    v = opt[arg0->actorData[0]].unk0;
+    cur = ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7;
+    if (cur) {
+        func_800FCAE0(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7, 0, 0x14D);
+        func_800FCA90(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7);
+        cur = ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7;
+    }
+    if (v == cur) {
+        func_80800560_chmusicmenu(arg0, v, 0x3FC00000);
+    } else {
+        *(u8*)((u8*)arg0 + 0x65) |= 0x8;
+        *(f32*)((u8*)arg0 + 0x2C) = 2.0f;
+    }
+    *(u16*)((u8*)arg0 + 0x76) = (v << 7) | (*(u16*)((u8*)arg0 + 0x76) & 0x7F);
+}
+#endif
 
 void func_80800714_chmusicmenu(Actor* arg0)
 {
@@ -252,7 +351,55 @@ ActorData* chmusicmenu_entrypoint_1()
 {
     return &D_808015C4_chmusicmenu;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_808010C4_chmusicmenu.s")
+#else
+// NONMATCHING: register numbers (s0/s1), doubled andi on arg2&1, last diff before the count==0 reorder was not rebuilt
+s32 func_808010C4_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 arr[14];
+    s32 count;
+    s32 i;
+    s32 r;
+    u8* b;
+
+    switch (arg1) {
+    case 0x95:
+        if (!cheat_isActive(5) || !flag_getValue(0xC0) || _glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+        } else {
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        }
+        return 1;
+    case 0x6E:
+        b = (u8*)arg0 + 0x65;
+        *b = (*b & 0xFFFE) | (arg2 & 1);
+        if (arg2 & 1) {
+            if (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) != 0x33) {
+                count = 0;
+                for (i = 0; i < 0xE; i++) {
+                    if (flag_getValue(i + 1) == 0) {
+                        arr[count] = i;
+                        count++;
+                    }
+                }
+                if (count == 0) {
+                    for (i = 0; i < 0xE; i++) {
+                        flag_setValueFalse(i + 1);
+                    }
+                    r = rand_iBounded(0, 0xE);
+                } else {
+                    r = arr[rand_iBounded(0, count)];
+                }
+                flag_setValueTrue(r + 1);
+                func_80102424(arg0, r + 1);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_8080160C_chmusicmenu;
 ActorData* chmusicmenu_entrypoint_2()

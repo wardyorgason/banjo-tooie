@@ -1,5 +1,8 @@
+#define _subaddiepalette_entrypoint_2 _subaddiepalette_entrypoint_2_hdr
 #include "common.h"
 #include "ca/pod.h"
+#undef _subaddiepalette_entrypoint_2
+s32 _subaddiepalette_entrypoint_2(Actor *, void *, s32, s32);
 
 /* Prototypes */
 void* actor_getAdditionalMem(Actor*, u32);
@@ -116,9 +119,127 @@ void func_808003B8_chnicecavemen(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808003D8_chnicecavemen.s")
+void func_80800624_chnicecavemen(Actor *, s32);
+void func_8080077C_chnicecavemen(Actor *, s32, s32);
+s32 func_80800C6C_chnicecavemen(Actor *);
+s32 func_808013D0_chnicecavemen(Actor *, s32, s32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_808003D8_chnicecavemen.s")
+#else
+// NONMATCHING: arg2 reload register (t6 vs v0), msg/spr slot order, placement of the return-3 block (semantically equal)
+s32 func_808003D8_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 h;
+    s32 msg;
+    s32 spr;
+
+    switch (arg1) {
+    case 0x2E:
+        func_8080077C_chnicecavemen(arg0, *(s16 *)((u8 *)&arg2), *(s16 *)((u8 *)&arg2 + 2));
+        return 1;
+    case 0x29:
+        _subaddiepalette_entrypoint_4(arg0, (u8 *)actor_getAdditionalMem(arg0, 0) + 0x14);
+        return 1;
+    case 0xB:
+        if (arg2 != 1) {
+            if (arg2 == 9 || arg2 == 0xC || arg2 == 0x10) {
+                func_800F7F98(character_getActiveIndex(), 0);
+                if (!func_80800C6C_chnicecavemen(arg0)) {
+                    if (flag_getValue(arg0->actorData[5])) {
+                        msg = 0x17D9;
+                    } else {
+                        msg = 0x17D4;
+                    }
+                    func_80801464_chnicecavemen(arg0, 3, 1);
+                    _subaddiedialog_entrypoint_11(arg0->unk0, msg, 0xE, arg0->position, 0xA2);
+                }
+                return 4;
+            }
+            return 3;
+        }
+        if (character_includedInTransformMask(character_getActiveIndex(), 0x400)) {
+            spr = 0x1811;
+        } else {
+            spr = 0x17FD;
+        }
+        func_80801464_chnicecavemen(arg0, 3, 1);
+        _subaddiedialog_entrypoint_11(arg0->unk0, spr, 0xE, arg0->position, 0xA2);
+        return 4;
+    case 0x1F:
+        func_80800624_chnicecavemen(arg0, *(s32 *)&arg2);
+        return 1;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_808018D8_chnicecavemen, arg0->scale);
+        return 1;
+    case 0x57:
+        return func_808013D0_chnicecavemen(arg0, arg2 & 0xFFFF, (s32)((u32)(arg2 & 0xFFFF0000) >> 16));
+    case 0x95:
+        h = _suexpression_entrypoint_7(arg0, 1, 0xA2);
+        _suexpression_entrypoint_12((void *)h, 60.0f, 15.0f);
+        _suexpression_entrypoint_17(h, 0x320);
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+s32 func_801022E4(Actor *);
+s32 func_801015D0(Actor *);
+void func_800DF744(s32, s32);
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_800DF6BC(s32, s32);
+void _subaddiepalette_entrypoint_3(Actor *, void *, s32);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ u16 unk14;
+    /* 0x16 */ u16 pad16;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ u8 pad1A[2];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ f32 unk20;
+} UnkAddMemNiceCave;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800624_chnicecavemen.s")
+#else
+// NONMATCHING: locals p/b/a/v kept in stack slots by the original instead of registers, branch shape of the 0x2D5/0x2D6 test (semantically equal)
+void func_80800624_chnicecavemen(Actor *arg0, s32 arg1) {
+    s32 a;
+    s32 v;
+    UnkAddMemNiceCave *p;
+    s32 b;
+    s32 c;
+
+    p = (UnkAddMemNiceCave *)actor_getAdditionalMem(arg0, 0);
+    func_801022E4(arg0);
+    b = func_801015D0(arg0);
+    if (arg0->unk6C_9 == 0x42C) {
+        a = 1;
+    } else {
+        a = 0;
+    }
+    if (b == 0x2D5 || b == 0x2D6) {
+        v = 1;
+    } else {
+        v = 0;
+    }
+    func_800DF744(3, a);
+    func_800DF744(4, a);
+    func_800DF744(5, v);
+    func_800DF744(7, ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) - 0x31);
+    func_800DF744(8, ((u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7) - 0x31);
+    if (p->unk18 == 1) {
+        c = (s32)func_800F12D4(p->unk1C, 0.0f, p->unk20, 0.0f, 255.0f);
+    } else if (p->unk14 == 0x7E7) {
+        c = 0;
+    } else {
+        c = 0xFF;
+    }
+    func_800DF6BC(c, 0xFF);
+    _subaddiepalette_entrypoint_3(arg0, (u8 *)p + 0x14, arg1);
+}
+#endif
 
 void func_8080077C_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
     void *mem;
@@ -196,7 +317,57 @@ void func_8080077C_chnicecavemen(Actor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
+extern s32 D_808018E8_chnicecavemen[];
+s32 func_801021BC(Actor *, s32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800AB8_chnicecavemen.s")
+#else
+// NONMATCHING: register numbers and reload scheduling of arg0 (a0 vs t7); arg0 forced to stack via &arg0
+void func_80800AB8_chnicecavemen(Actor *arg0, s32 arg1) {
+    void *p;
+    s32 v;
+    s32 t;
+    Actor **pp;
+
+    pp = &arg0;
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0xB:
+        if (func_801021BC(arg0, 0xB)) {
+            break;
+        }
+        arg1 = 0xC;
+    case 0xC:
+        func_80800C6C_chnicecavemen(arg0);
+        break;
+    case 8:
+        t = (u32)(*(u16 *)((u8 *)arg0 + 0x76)) >> 7;
+        v = 0;
+        switch (t) {
+        case 0x32:
+            v = 0x10;
+            break;
+        case 0x33:
+            v = 0xC;
+            break;
+        case 0x34:
+            v = 9;
+            break;
+        }
+        func_80801508_chnicecavemen(arg0, v, 0x28);
+        func_800F7F98(character_getActiveIndex(), 1);
+        if (_subaddiepalette_entrypoint_2(arg0, (u8 *)p + 0x14, 0x7E7, 0x40400000)) {
+            func_800BBCB8(arg0->position, NULL, 1.0f, 1, D_808018E8_chnicecavemen);
+        }
+        break;
+    case 7:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
 
 int func_80800BF8_chnicecavemen(Actor *arg0) {
     s32 b;
@@ -254,7 +425,46 @@ void func_80801200_chnicecavemen(Actor *arg0) {
 }
 #endif
 
+int rand_percentChance(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080126C_chnicecavemen.s")
+#else
+// NONMATCHING: delay-slot scheduling of li t1/li v1 vs bne in the tail
+s32 func_8080126C_chnicecavemen(Actor *arg0) {
+    s32 idx;
+    s32 ret;
+    s32 cur;
+
+    idx = character_getActiveIndex();
+    cur = arg0->actorData[6];
+    if (cur == 0) {
+        if (rand_percentChance(0.5f)) {
+            if (func_800F640C(idx, 0x3CA) > 0) {
+                arg0->actorData[6] = 0x3CA;
+            } else {
+                arg0->actorData[6] = 0x3CB;
+            }
+        } else if (func_800F640C(idx, 0x3CB) > 0) {
+            arg0->actorData[6] = 0x3CB;
+        } else {
+            arg0->actorData[6] = 0x3CA;
+        }
+    } else if (func_800F640C(idx, cur) == 0) {
+        if (arg0->actorData[6] == 0x3CA) {
+            arg0->actorData[6] = 0x3CB;
+        } else {
+            arg0->actorData[6] = 0x3CA;
+        }
+    }
+    if (arg0->actorData[6] == 0x3CA) {
+        ret = 0x17D5;
+    } else {
+        ret = 0x1803;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8080134C_chnicecavemen(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 ret;
