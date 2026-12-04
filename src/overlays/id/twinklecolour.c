@@ -1,6 +1,10 @@
 #include "common.h"
 #include "core1/heap.h"
 
+void _glidmake_entrypoint_2(s32, s32, s16 *, s16 *);
+s16 _glidmake_entrypoint_3(s32, s32);
+f32 sqrtf(f32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_0.s")
 
 typedef struct
@@ -29,7 +33,8 @@ void idtwinklecolour_entrypoint_1(s32 arg0, s16* arg1, s32 arg2, IdTwinkleColour
 
 typedef struct
 {
-    /* 0x00 */ u8 pad0[0xC];
+    /* 0x00 */ s16 unk0[3];
+    /* 0x06 */ s16 unk6[3];
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
     /* 0x10 */ s16 unk10;
@@ -68,7 +73,47 @@ void idtwinklecolour_entrypoint_3(void* arg0)
     heap_free(*(void**)((u8*)arg0 + 0x24));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_4.s")
+#else
+// NONMATCHING: frame 96 vs 72 and register allocation only; same calls in the same order
+void idtwinklecolour_entrypoint_4(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    IdTwinkleColour2 *self;
+    s16 d[3];
+    s32 sum;
+    s32 i;
+    s32 v;
+    void *mem;
+
+    self = (IdTwinkleColour2 *)arg0;
+    sum = 0;
+    _glidmake_entrypoint_2(arg2, arg3, self->unk0, self->unk6);
+    self->unkC = _glidmake_entrypoint_3(arg2, arg3);
+    for (i = 0; i < 3; i++)
+    {
+        d[i] = self->unk6[i] - self->unk0[i];
+        v = d[i];
+        sum += (u32)v * (u32)v;
+    }
+    v = (s32)sqrtf((f32)sum);
+    self->unk22 = arg1;
+    self->unk1A = v * 0.25f;
+    self->unk18 = self->unk1A * 0.5f;
+    if (self->unk22 <= 0 || self->unk22 >= 0x15)
+    {
+        self->unk22 = 5;
+    }
+    mem = heap_alloc(self->unk22 * 0x14);
+    self->unk24 = mem;
+    bzero(mem, self->unk22 * 0x14);
+    for (i = 0; i < self->unk22; i++)
+    {
+        ((u8 *)self->unk24)[i * 0x14 + 0xD] = 1;
+        func_80800574_idtwinklecolour(self, arg2, arg3, i);
+    }
+}
+#endif
 
 typedef struct
 {
