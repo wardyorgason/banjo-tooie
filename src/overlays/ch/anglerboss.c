@@ -358,7 +358,26 @@ s32 func_80801948_changlerboss(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801A10_changlerboss.s")
+#else
+// NONMATCHING: addu operand order
+void func_80801A10_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 vec[2];
+    f32 dt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    func_800F18FC(arg0->position, (f32 *)(mem + 0xA4 + *(s16 *)(mem + 0x90) * 24), vec);
+    arg0->unk50 = vec[0];
+    arg0->unk54 = vec[1];
+    arg0->rotation[1] = func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.1f, dt + dt, dt * 60.0f);
+    arg0->rotation[0] = func_800F1FF0(arg0->rotation[0], arg0->unk50, 0.1f, dt + dt, dt * 60.0f);
+    func_80102CF4(arg0, 8.0f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801AF0_changlerboss.s")
 
