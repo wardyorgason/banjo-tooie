@@ -382,6 +382,11 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+extern s32 D_8080A25C_chdiggerboss;
+extern s32 D_8080A2B8_chdiggerboss;
+extern s32 D_8080A294_chdiggerboss;
+extern s32 D_8080A250_chdiggerboss;
+extern s32 D_8080A22C_chdiggerboss;
 typedef struct { u8 pad0[0x28]; u32 unk28_9 : 23; u32 unk28_1 : 8; u32 unk28_0 : 1; } DiggerObjBits;
 extern u8 D_8080A068_chdiggerboss[];
 typedef struct { u8 padHag[0xC0]; f32 unkC0[2]; f32 unkC8[2]; s16 unkD0[2]; f32 unkD4[3]; f32 unkE0; } Hag1SpinMem;
@@ -4096,4 +4101,55 @@ void func_80809310_chdiggerboss(Actor* arg0)
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808093F8_chdiggerboss.s")
+#else
+// NONMATCHING: stack slot offsets only (locals 4 bytes lower than original)
+void func_808093F8_chdiggerboss(Actor* arg0) {
+    DiggerBossAdditionalMem0* mem;
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    s32 sp;
+    s32 i;
+    u32 t;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    ml_vec3f_copy(spA4, arg0->position);
+    spA4[1] += 300.0f;
+    t = mem->unkE8;
+    if (t != 0) {
+        func_800B5450(t);
+    }
+    mem->unkE8 = func_800BBCB8(spA4, spA4, 3.0f, 1, &D_8080A25C_chdiggerboss);
+    t = mem->unkEC;
+    if (t != 0) {
+        func_800B5450(t);
+    }
+    sp = func_800B53A4(8);
+    mem->unkEC = sp;
+    for (i = 0; i < 8; i++) {
+        ml_vec3f_getVecFromYaw(sp8C, i * 45.0f, rand_fBounded(120.0f, 160.0f));
+        ml_vec3f_add(sp8C, spA4);
+        sp8C[1] += rand_fBounded(10.0f, 50.0f);
+        func_800BABB8(sp, sp8C, spA4, 1.0f, &D_8080A2B8_chdiggerboss);
+    }
+    t = mem->unkF0;
+    if (t != 0) {
+        func_800B5450(t);
+    }
+    mem->unkF0 = func_800BBCB8(spA4, spA4, 1.0f, 1, &D_8080A294_chdiggerboss);
+    t = mem->unkF4;
+    if (t != 0) {
+        func_800B5450(t);
+    }
+    func_800E3A58((Vec3f*)sp98);
+    sp = func_800B53A4(1);
+    mem->unkF4 = sp;
+    func_800BABB8(sp, spA4, spA4, 1.0f, &D_8080A294_chdiggerboss);
+    func_800BA77C(sp, sp98[0] + 90.0f, sp98[1], sp98[2]);
+    func_800BA22C(sp, 1);
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_8080A250_chdiggerboss);
+    func_8010D930(7, -1, arg0->position, &D_8080A22C_chdiggerboss);
+}
+#endif
