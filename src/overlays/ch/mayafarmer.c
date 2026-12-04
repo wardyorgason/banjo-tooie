@@ -6,6 +6,17 @@ extern void _gcdialogcamera_entrypoint_4(f32*);
 extern void _gcdialogcamera_entrypoint_5(f32*);
 extern void _gcdialogcamera_entrypoint_8(void);
 
+/* ---- prototypes needed by this unit ---- */
+f32* func_800CC63C(s32, s32);
+s32 func_800CC338(f32*, s32, s32);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_add(f32*, f32*);
+void ml_translateAngleDist(f32*, f32, f32);
+void func_800EEC30(f32*, f32, f32, f32);
+f32 rand_fBounded(f32, f32);
+void func_80800B9C_chmayafarmer(Actor*);
+s32 func_80800C58_chmayafarmer(Actor*);
+
 void func_80800000_chmayafarmer(Actor* arg0, s32 arg1, s32 arg2)
 {
     switch (arg0->unk6C_0) {
@@ -132,13 +143,50 @@ s32 func_808008F8_chmayafarmer(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
 }
 #endif
 
+
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808009A0_chmayafarmer.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800B9C_chmayafarmer.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x28, spill slots and f-register choices differ; floats land in .rodata not R_808011BC/1C0
+void func_80800B9C_chmayafarmer(Actor* arg0)
+{
+    f32 ang;
+    f32* node;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800C58_chmayafarmer.s")
+    node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    ml_vec3f_copy(arg0->position, node);
+    ang = rand_fBounded(0.0f, 360.0f);
+    ml_translateAngleDist(arg0->position, ang, rand_fBounded(0.0f, (f32)*(s16*)((u8*)node + 0xC) * 0.3f));
+    arg0->unk58 = 2605.0f;
+    arg0->scale = 0.5f;
+}
+#endif
 
-extern f32* func_800CC63C(s32, s32);
+typedef struct {
+    /* 0x72 */ u16 pad0 : 6;
+    /* 0x72 */ u16 unk70_4 : 6;
+    /* 0x72 */ u16 pad2 : 4;
+} ChMayafarmerStateBits;
+
+s32 func_80800C58_chmayafarmer(Actor* arg0)
+{
+    f32 sp24[3];
+    s32 ret;
+
+    func_800EEC30(sp24, arg0->rotation[0], arg0->rotation[1], 200.0f);
+    ml_vec3f_add(sp24, arg0->position);
+    if (sp24[1] < arg0->unk58 + 250.0f) {
+        return 0;
+    }
+    ret = func_800CC338(sp24, arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (ret != -1) {
+        ((ChMayafarmerStateBits*)((u8*)arg0 + 0x72))->unk70_4 = ret + 1;
+        return 1;
+    }
+    return 0;
+}
 
 void func_80800D18_chmayafarmer(Actor* arg0)
 {
