@@ -483,7 +483,38 @@ void func_80800A64_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800AF0_chmineprospector.s")
+#else
+// NONMATCHING: the state load lands in $v0 where the original uses $v1
+void func_80800AF0_chmineprospector(Actor *arg0)
+{
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    func_8008FB10(arg0->position, 60.0f, 0.0f, 40.0f);
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        func_80105834(arg0);
+        if (func_80105998(arg0, 0.2f))
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xF91, 6, arg0->position, 0x32);
+        }
+        if (func_80105998(arg0, 0.6f))
+        {
+            event_sendToActorsOfType(0x143, 0x31, 0);
+        }
+        if (func_80105A5C(arg0))
+        {
+            func_80102424(arg0, 2);
+        }
+        func_80800D34_chmineprospector(arg0);
+        break;
+    case 2:
+        func_80800D8C_chmineprospector(arg0);
+        break;
+    }
+}
+#endif
 
 void func_80800BF4_chmineprospector(Actor *arg0)
 {
