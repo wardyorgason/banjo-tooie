@@ -27,6 +27,7 @@ void func_808012A4_chflysaucer(Actor*, s32);
 void func_808021C0_chflysaucer(Actor*, void*, s32);
 void func_808039B8_chflysaucer(Unk80132ED0*, f32*, f32*, s32*, s32, f32);
 extern s32 D_808046C4_chflysaucer[];
+extern s32 D_808046B0_chflysaucer[];
 extern s32 D_808046DC_chflysaucer[];
 
 /* prototypes for the op3 unit */
@@ -727,7 +728,46 @@ void func_8080105C_chflysaucer(Actor *a0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801130_chflysaucer.s")
+#else
+// NONMATCHING: jump-table label (.rodata vs jtbl_) only
+void func_80801130_chflysaucer(Actor *arg0)
+{
+    switch (func_80800E48_chflysaucer(arg0)) {
+    case 0:
+        if (!func_800DA9E4(0x415, 1)) {
+            func_8080105C_chflysaucer(arg0, 0x10C6, 1);
+        } else {
+            func_8080105C_chflysaucer(arg0, 0x10C7, 1);
+        }
+        break;
+    case 1:
+        func_808012A4_chflysaucer(arg0, 7);
+        func_800D2054(0, 0x8D, D_80127194.unk434);
+        break;
+    case 2:
+        func_808012A4_chflysaucer(arg0, 8);
+        func_800D2054(0, 0x8D, D_80127194.unk434);
+        break;
+    case 3:
+        func_808012A4_chflysaucer(arg0, 9);
+        func_800D2054(0, 0x8D, D_80127194.unk434);
+        break;
+    case 4:
+        func_800D2054(0, 0x8D, D_80127194.unk434);
+        func_8080105C_chflysaucer(arg0, 0x10E4, 1);
+        break;
+    case 5:
+        if (!func_800DA9E4(0x416, 1)) {
+            func_8080105C_chflysaucer(arg0, 0x10E2, 1);
+        } else {
+            func_8080105C_chflysaucer(arg0, 0x10E3, 1);
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808012A4_chflysaucer.s")
@@ -1249,7 +1289,41 @@ void func_808038C4_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 
     actor->unk58 = arg5;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808039B8_chflysaucer.s")
+#else
+// NONMATCHING: register allocation (*arg3 cached in a register, table indexed by i instead of byte offset), stack slot of local
+void func_808039B8_chflysaucer(Unk80132ED0 *arg0, f32 *arg1, f32 *arg2, s32 *arg3, s32 arg4, f32 arg5)
+{
+    s32 local;
+    s32 i = 0;
+
+    if (*arg3 != -1) {
+        do {
+            switch (arg4) {
+            case 1:
+                local = func_80803844_chflysaucer();
+                break;
+            case 2:
+                local = 0;
+                break;
+            case 3:
+                local = 1;
+                break;
+            case 4:
+                local = 2;
+                break;
+            case 5:
+                local = D_808046B0_chflysaucer[i];
+                break;
+            }
+            func_808038C4_chflysaucer((Actor *)arg0, arg1, arg2, *arg3, local, arg5);
+            i++;
+            arg3++;
+        } while (*arg3 != -1);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803AF0_chflysaucer.s")
