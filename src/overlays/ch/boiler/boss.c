@@ -105,6 +105,9 @@ extern s32 func_800CEAD0(s32);
 extern void func_800C4AF0(f32*, void*);
 extern s32 timer_reachedZero(f32*);
 extern void func_80109EF4(Actor*, s32);
+extern s32 func_80101DDC(Actor*);
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern void func_80802098_chboilerboss(Actor*);
 extern s32 func_800B2768(s32);
 extern s32 func_80103CDC(Actor*, s32);
 extern s32 func_800B2840(s32);
@@ -351,7 +354,58 @@ void func_80801F10_chboilerboss(Actor* arg0)
     }
 }
 
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18_17 : 15;
+    u32 unk18_16 : 1;
+    u32 unk18_5 : 11;
+    u32 unk18_1 : 4;
+    u32 unk18_0 : 1;
+} BossUnk18;
+
+typedef struct {
+    u8 pad0[0x1B];
+    u8 unk1B_7 : 1;
+    u8 unk1B_6 : 1;
+    u8 unk1B_5 : 1;
+    u8 unk1B_4_1 : 4;
+    u8 unk1B_0 : 1;
+    u8 pad1C[0xE];
+    u8 unk2A;
+} BossUnk1B;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80801F44_chboilerboss.s")
+#else
+// NONMATCHING: register choice only (t7/t8 swapped in the unk65 store)
+void func_80801F44_chboilerboss(Actor* arg0)
+{
+    Actor* a;
+
+    if (!arg0->unk64_20) {
+        a = func_80106790(arg0->unk3C);
+        switch (arg0->unk6C_9) {
+        case 0x223:
+            ((BossUnk1B*)a->unk0)->unk2A &= ~0x20;
+            ((BossUnk1B*)a->unk0)->unk1B_4_1 = ((BossUnk18*)a->unk0)->unk18_1 | 1;
+            break;
+        case 0x224:
+            ((BossUnk1B*)a->unk0)->unk2A &= ~0x10;
+            ((BossUnk1B*)a->unk0)->unk1B_4_1 = ((BossUnk18*)a->unk0)->unk18_1 | 2;
+            break;
+        case 0x225:
+            ((BossUnk1B*)a->unk0)->unk2A &= ~0x8;
+            ((BossUnk1B*)a->unk0)->unk1B_4_1 = ((BossUnk18*)a->unk0)->unk18_1 | 4;
+            break;
+        }
+        *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+    }
+    if (func_80101DDC(arg0)) {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    func_80802098_chboilerboss(arg0);
+}
+#endif
 
 void func_80802098_chboilerboss(Actor* arg0)
 {
