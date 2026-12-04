@@ -257,7 +257,31 @@ void func_808004E0_chjiggygamenew(Unk80132ED0 *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808006E0_chjiggygamenew.s")
+void func_8080356C_chjiggygamenew(Unk80132ED0 *arg0);
+void func_80800B88_chjiggygamenew(Actor *arg0);
+
+void func_808006E0_chjiggygamenew(Unk80132ED0 *arg0, s32 arg1, s32 arg2)
+{
+    Actor *actor;
+
+    actor = func_80106790(arg0);
+    if (!actor->unk64_20) {
+        if (func_800CEAA8(4) != 0) {
+            func_800CE88C(4, 0);
+        }
+    }
+    func_8080356C_chjiggygamenew(actor->unk3C);
+    func_800C9C34(0.25f, 0x83, 0, 0x7D0);
+    func_800C9DE4(0.3f, (u32 *)func_800FC6B0, 0x17);
+    actor->actorData[4] = 6;
+    if (_sujiggy_entrypoint_21() != 0) {
+        arg2 = 0x155E;
+    }
+    func_800C082C(0);
+    _subaddiedialog_entrypoint_11(actor->unk0, arg2, 0x4C6, 0, 0x97);
+    func_800C082C(1);
+    func_80800B88_chjiggygamenew(actor);
+}
 
 s32 func_808007BC_chjiggygamenew(Unk80132ED0 *arg0)
 {
