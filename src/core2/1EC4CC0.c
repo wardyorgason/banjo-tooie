@@ -571,7 +571,13 @@ void func_800EC0EC(f32* arg0, Unk80132ED0* arg1)
 	func_800EC058(sp1C, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC4CC0/func_800EC124.s")
+void func_800EC124(f32* arg0, Unk80132ED0* arg1, f32* arg2)
+{
+	arg1->unk24_7 = (u32)ml_normalizeAngle_f(arg2[0]);
+	arg1->unk28_23 = (u32)ml_normalizeAngle_f(arg2[1]);
+	arg1->unk28_14 = (u32)ml_normalizeAngle_f(arg2[2]);
+	func_800EC0EC(arg0, arg1);
+}
 
 void func_800EC340(Unk80132ED0* arg0, s32 arg1)
 {
