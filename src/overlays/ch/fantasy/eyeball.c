@@ -18,11 +18,14 @@ extern void func_80801740_chfantasyeyeball(Actor*, f32*);
 extern void func_8010C964();
 extern s32 _subaddiefind_entrypoint_4(s32, Actor**, s32);
 extern void func_800EEC30(f32[], f32, f32, f32);
+extern s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+extern f32 rand_f(void);
+void func_808010B0_chfantasyeyeball(Actor*, f32*, f32*);
 extern void ml_vec3f_add(f32[], f32[]);
 extern void ml_vec3f_assign_value(f32[], f32, f32, f32);
 extern void func_800A516C(f32[], f32[], f32[]);
 extern void func_800E39D8();
-extern void func_808010B0_chfantasyeyeball();
+
 extern void actor_mark_delete(Actor*);
 extern void _subaddielink_entrypoint_0();
 
@@ -109,7 +112,36 @@ s32 func_80800FEC_chfantasyeyeball(Actor* arg0)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808010B0_chfantasyeyeball.s")
+#else
+// NONMATCHING: registers, stack slots (sp54 at sp+100 vs sp+84) and the 2500.0f rodata label differ; same operations
+void func_808010B0_chfantasyeyeball(Actor* arg0, f32* arg1, f32* arg2)
+{
+    f32 sp54[3];
+    f32 sp64[3];
+    f32 start;
+    f32 end;
+
+    start = rand_f() * 360.0f;
+    end = start + 360.0f;
+    *arg1 = rand_f() * 20.0f + 20.0f;
+    *arg2 = start;
+    if (start < end)
+    {
+        do
+        {
+            func_800EEC30(sp54, *arg1, *arg2, 2500.0f);
+            ml_vec3f_add(sp54, (f32*)((u8*)arg0 + 4));
+            if (!func_800BEF00((f32*)((u8*)arg0 + 4), sp54, sp64, 0))
+            {
+                return;
+            }
+            *arg2 = *arg2 + 30.0f;
+        } while (*arg2 < end);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/eyeball/func_808011D0_chfantasyeyeball.s")
