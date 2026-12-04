@@ -86,7 +86,96 @@ void func_80800140_basquash(PlayerState* self)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/squash/func_80800260_basquash.s")
+#else
+// NONMATCHING: orig keeps the func_80092AD8 result in s0 (mine spills it), flag slot order, 1.0f/0.08f constant loads, rodata/jtbl relocs
+void func_80800260_basquash(PlayerState* self)
+{
+    s32 flagC;
+    s32 flagB;
+    s32 flagA;
+    Unkfunc_800E0960_1* s0;
+    f32 a;
+    f32 b;
+    s32 v;
+
+    flagA = 0;
+    flagB = 0;
+    flagC = 0;
+    s0 = func_80092AD8(self);
+    func_800E0AF0(s0, 1.0f);
+    a = ml_max_f(ml_mapRange_f(SQUASH(self)->unk8, 0.0f, 1.0f, 1.0f, 0.08f), 0.08f);
+    b = 1.0f / a;
+    v = func_80092B80(self);
+    if (v >= 0x620) {
+        if (v == 0x83A) {
+            flagB = 1;
+        }
+    } else {
+        switch (v - 0x607) {
+            case 0:
+            case 1:
+            case 24:
+                flagC = 1;
+                break;
+            case 21:
+                flagB = 1;
+                break;
+            case 5:
+                flagA = 1;
+                break;
+            case 2:
+            case 3:
+            case 4:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
+            case 12:
+            case 13:
+            case 14:
+            case 15:
+            case 16:
+            case 17:
+            case 18:
+            case 19:
+            case 20:
+            case 22:
+            case 23:
+                break;
+        }
+    }
+    switch (SQUASH(self)->unk2) {
+        case 1:
+            if (flagA != 0) {
+                func_800E0B8C(s0, 0x43, 1.0f, 1.0f, a, 1.0f);
+            } else if (flagB != 0) {
+                func_800E0B8C(s0, 0x6B, 1.0f, 1.0f, a, 1.0f);
+            } else if (flagC != 0) {
+                func_800E0B8C(s0, 1, 1.0f, 1.0f, a, 1.0f);
+                func_800E0B8C(s0, 0x1C, 1.0f, 1.0f, b, 1.0f);
+                func_800E0B8C(s0, 0xE, 1.0f, 1.0f, b, 1.0f);
+            } else {
+                func_800E0B8C(s0, 1, 1.0f, 1.0f, a, 1.0f);
+                func_800E0B8C(s0, 0x1C, 1.0f, 1.0f, b, 1.0f);
+                func_800E0B8C(s0, 0xE, 1.0f, 1.0f, b, 1.0f);
+            }
+            break;
+        case 2:
+            func_800E0B8C(s0, 3, 1.0f, a, 1.0f, 1.0f);
+            if (flagC != 0 || flagB != 0) {
+                func_800E0B8C(s0, 0xA, 1.0f, b, a, 1.0f);
+                func_800E0B8C(s0, 0x18, 1.0f, b, a, 1.0f);
+                func_800E0B8C(s0, 0xE, 1.0f, b, a, 1.0f);
+                func_800E0B8C(s0, 0x1C, 1.0f, b, a, 1.0f);
+            }
+            break;
+    }
+}
+#endif
 
 void basquash_entrypoint_4(PlayerState* self)
 {
