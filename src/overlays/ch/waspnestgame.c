@@ -143,7 +143,81 @@ void func_80800400_chwaspnestgame(Actor *arg0) {
     func_800FDC28(0xC);
 }
 
+extern s16 D_80802010_chwaspnestgame[];
+void func_800C3224(u8, f32, f32, f32);
+u8 func_800C4350(u8, f32 *, s16 *);
+s32 func_800D24E8(s32, s32, s32);
+s32 func_800CEAD0(s32);
+s32 collectable_isCollected(s32, s32);
+s32 timer_reachedZero_dupe(f32 *);
+void func_80090708(s32);
+f32 rand_f(void);
+s32 rand_percentChance(f32);
+void func_80108B04(Actor *, u32);
+void func_80101FDC(Actor *, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_8080047C_chwaspnestgame.s")
+#else
+// NONMATCHING: constant 2 kept in a saved register in the original (extra s-reg, frame 72 vs 64); float literals vs R_ labels
+void func_8080047C_chwaspnestgame(Actor *arg0) {
+    u8 *mem;
+    s32 i;
+    s32 s0;
+    f32 r;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 2; i++) {
+        if (((f32 *)mem)[i + 6] > 0.0f) {
+            if (mem[i + 0x20] == 0) {
+                mem[i + 0x20] = func_800C4350(0, (f32 *)(mem + i * 0xC), D_80802010_chwaspnestgame);
+            }
+            if (arg0->unk70_10 == 2) {
+                func_800C3224(mem[i + 0x20], 1.0f, 1.1f, 0.05f);
+            } else {
+                func_800C3224(mem[i + 0x20], 0.8f, 0.9f, 0.05f);
+            }
+            func_800C4350(mem[i + 0x20], (f32 *)(mem + i * 0xC), 0);
+            ((f32 *)mem)[i + 6] = -1.0f;
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        return;
+    case 2:
+        func_800D24E8(0xF5, WASP_LOCAL(arg0)->unk24, 0);
+        if (WASP_LOCAL(arg0)->unk34 < 10 && rand_percentChance(0.09999084f)) {
+            s0 = 1;
+            r = rand_f();
+            if (r < 0.1666666f) {
+                s0 = 3;
+            } else if (r < 0.5f) {
+                s0 = 2;
+            }
+            func_80108B04(arg0, s0);
+        }
+        if (func_800CEAD0(0)) {
+            func_80800018_chwaspnestgame(arg0, 3);
+        }
+        return;
+    case 5:
+        if (collectable_isSpawned(0x4B, 1) && !collectable_isCollected(0x4B, 1)) {
+            return;
+        }
+        if (collectable_isSpawned(0x18, 4) && !collectable_isCollected(0x18, 4)) {
+            return;
+        }
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            mem = actor_getAdditionalMem(arg0, 0);
+            func_80090708(2);
+            _susubgame_entrypoint_5(arg0, mem + 0x24, 5, 1, 0);
+            _subaddiedialog_entrypoint_11((Unk80132ED0 *)arg0->unk0, 0xCEB, 0x46, 0, 0x99);
+            func_80101FDC(arg0, 3);
+        }
+        return;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800724_chwaspnestgame.s")
 
