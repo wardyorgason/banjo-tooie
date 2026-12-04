@@ -54,8 +54,8 @@ extern CreditsTableEntry D_808012BA_chcredits[];
 extern f32 D_8080155C_chcredits;
 extern f32 D_80801578_chcredits[][3];
 extern f32 D_80801560_chcredits[][3];
-extern f32* D_80801548_chcredits;
-extern f32* D_80801554_chcredits;
+extern f32 D_80801548_chcredits[];
+extern f32 D_80801554_chcredits[];
 
 s32 func_80800000_chcredits(s32 arg0)
 {
@@ -105,7 +105,55 @@ void func_808000C8_chcredits()
     _glcutDll_entrypoint_17();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_808000E8_chcredits.s")
+typedef struct {
+    u8 unk0;
+    u8 state;
+    u8 mode;
+} CreditsAt3;
+
+extern CreditsAt3 D_80127610;
+
+#define CRED3 (&D_80127610)
+
+void func_808000E8_chcredits(void)
+{
+    switch (CRED3->mode) {
+    case 0:
+        switch (CRED3->state) {
+        case 0:
+            func_808000B4_chcredits(1);
+            break;
+        case 1:
+            func_808000C8_chcredits();
+            break;
+        }
+        break;
+    case 1:
+        _gcfrontend_entrypoint_9(0x85);
+        switch (CRED3->state) {
+        case 0:
+            func_808000B4_chcredits(2);
+            break;
+        case 2:
+            func_808000C8_chcredits();
+            break;
+        }
+        break;
+    case 2:
+        switch (CRED3->state) {
+        case 0:
+            func_808000B4_chcredits(1);
+            break;
+        case 1:
+            func_808000B4_chcredits(2);
+            break;
+        case 2:
+            func_808000C8_chcredits();
+            break;
+        }
+        break;
+    }
+}
 
 extern void func_808000E8_chcredits(void);
 extern void _glcutDll_entrypoint_22(u32);
@@ -262,7 +310,44 @@ void func_80800BD4_chcredits(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800C84_chcredits.s")
+void func_80800C84_chcredits(Actor* arg0, GraphicsBuffers* arg1)
+{
+    f32 alpha;
+    s32 idx;
+
+    alpha = 0.0f;
+    idx = _glglobalsettings_entrypoint_3();
+    func_800E41CC();
+    func_800E3C8C(50.0f, 2000.0f);
+    func_800E39D8((s32 *)&D_80801578_chcredits[idx], (s32 *)&D_80801560_chcredits[idx]);
+    func_800E3CE8();
+    func_800E44FC(arg1);
+    func_800E7C28(arg1);
+    func_800E7CF4(arg1);
+    switch ((u32)(*(u16 *)((u8 *)arg0 + 0x72)) >> 10)
+    {
+    case 2:
+        alpha = ml_map_f(*(f32 *)((u8 *)arg0 + 0x34), 1.0f, 0.0f, 1.0f, 0.0f);
+        D_8080155C_chcredits = alpha * 360.0f;
+        break;
+    case 6:
+        alpha = ml_map_f(*(f32 *)((u8 *)arg0 + 0x34), 1.0f, 0.0f, 0.0f, 1.0f);
+        D_8080155C_chcredits = alpha * 360.0f;
+        break;
+    case 7:
+    case 8:
+        alpha = 1.0f;
+        break;
+    }
+    if (alpha > 0.0f)
+    {
+        func_800DF830(1);
+        func_800DE498(arg1, D_80801548_chcredits, D_80801554_chcredits, alpha, NULL, (s32)asset_load(0x9A1));
+    }
+    func_80101870(arg0, arg1);
+    func_800E4208();
+    func_800E44FC(arg1);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800E4C_chcredits.s")
 
@@ -318,7 +403,25 @@ void func_80800F50_chcredits(Actor* arg0, GraphicsBuffers* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80801108_chcredits.s")
+extern u32 D_80801590_chcredits[];
+void func_800B99CC(s32, s32, u32 *);
+
+void func_80801108_chcredits(Actor *arg0, s32 arg1)
+{
+    s32 a;
+
+    if (!arg0->unk64_19) {
+        a = 0xFF - arg0->unk6C_0;
+        if (a >= 0xF6) {
+            a = 0xFF;
+        } else if (a < 0xA) {
+            a = 0;
+        }
+        func_800B99CC(arg1, a, D_80801590_chcredits);
+    }
+    func_80800F50_chcredits(arg0, (GraphicsBuffers *)arg1);
+    func_80800C84_chcredits(arg0, (GraphicsBuffers *)arg1);
+}
 
 extern ActorData D_8080159C_chcredits;
 ActorData* chcredits_entrypoint_2()

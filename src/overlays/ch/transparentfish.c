@@ -68,7 +68,44 @@ typedef struct {
     s16 unkE;
 } TransparentFishNode;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800000_chtransparentfish.s")
+#else
+// NONMATCHING: register numbers (f6/f8), mul.s operand order, R_80800F60/64 floats land in .rodata
+void func_80800000_chtransparentfish(Actor* arg0) {
+    f32 temp;
+    s32 flag;
+    TransparentFishNode* node;
+
+    node = func_800CC63C(arg0->unk70_25 - 1, arg0->unk70_4 - 1);
+    if (node->unk4 + (f32)node->unkE <= arg0->position[1]) {
+        flag = 1;
+        func_80102950(arg0, 355.0f);
+    } else if (arg0->position[1] <= node->unk4 - (f32)node->unkE) {
+        flag = 1;
+        func_80102950(arg0, 5.0f);
+    } else {
+        flag = 0;
+    }
+    if (_subaddieDll_entrypoint_11(arg0, (s32)arg0->unk54, (s32)(arg0->scale * 3.0f * *(f32*)((u8*)arg0 + 0x24))) == 0) {
+        func_80102924(arg0, func_80102D78(arg0, (f32*)node));
+        arg0->unk58 = rand_fBounded(1.0f, 3.0f);
+    } else {
+        arg0->unk58 -= time_getDelta();
+        if (arg0->unk58 <= 0.0f) {
+            arg0->unk58 = rand_fBounded(1.0f, 3.0f);
+            *(f32*)((u8*)arg0 + 0x34) = rand_fBounded(105.0f, 150.0f);
+            if (flag == 0) {
+                func_80102950(arg0, rand_fBounded(-8.333333f, 8.333333f));
+            }
+            temp = rand_fBounded(-35.0f, 35.0f);
+            if (func_80102CCC(arg0)) {
+                func_80102924(arg0, arg0->rotation[1] + temp);
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800204_chtransparentfish.s")
 
@@ -146,7 +183,80 @@ void func_80800690_chtransparentfish(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_8080078C_chtransparentfish.s")
+#else
+// NONMATCHING: delay-slot/scheduling of addiu a1,s0,4 and collectable_isCollected args, float register numbers, final mul.s operand order
+s32 func_8080078C_chtransparentfish(Actor* arg0, s32 arg1, s32 arg2) {
+    Actor* a;
+    Unk80132ED0* base;
+    u32 v;
+    s32 idx;
+    f32 f;
+
+    switch (arg1) {
+    case 0x3D:
+        base = arg0->unk0;
+        v = arg0->unk6C_0;
+        idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+        if (idx == 0x21F) {
+            if (!collectable_isCollected(0x26, 1)) {
+                a = func_80106790(func_800D10D4(0x26, 1, arg0->position, 3, arg0->unk0));
+            } else {
+                return 0;
+            }
+        } else {
+            idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+            if (idx == 0x136) {
+                if (!collectable_isCollected(0xB, 4)) {
+                    a = func_80106790(func_800D10D4(0xB, 4, arg0->position, 3, arg0->unk0));
+                } else {
+                    return 0;
+                }
+            } else {
+                idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+                if (idx == 0x220) {
+                    if (!collectable_isCollected(0xA, 2)) {
+                        a = func_80106790(func_800D10D4(0xA, 2, arg0->position, 3, arg0->unk0));
+                    } else {
+                        return 0;
+                    }
+                } else {
+                    idx = (v != 0 && v < 0xD) ? D_80800FB4_chtransparentfish[v].unk0 : 0;
+                    a = func_80108474(idx, arg0->position, 0);
+                }
+            }
+        }
+        *(u8*)((u8*)a + 0x77) &= ~0x20;
+        *(u8*)((u8*)a + 0x75) &= ~0x10;
+        *(u8*)((u8*)a + 0x71) &= ~1;
+        *(u8*)((u8*)a + 0x64) &= ~0x80;
+        arg0 = func_80106790(base);
+        _subaddielink_entrypoint_1(actor_getAdditionalMem(arg0, 0), *(s32*)((u8*)a));
+        func_80800AC4_chtransparentfish(arg0, (s32)((u8*)arg0 + 4), 0);
+        v = arg0->unk6C_0;
+        if (v != 0 && v < 0xD) {
+            f = (f32)D_80800FBC_chtransparentfish[v].unk0 / 100.0f;
+            *(f32*)((u8*)a + 0x38) = f * arg0->scale;
+        } else {
+            *(f32*)((u8*)a + 0x38) = 0.0f;
+        }
+        return 1;
+    case 1:
+        func_80102424(arg0, 1);
+        return 1;
+    case 2:
+        func_80107070(arg0, 1);
+        return 1;
+    case 0x95:
+        if (!_subaddielink_entrypoint_3(actor_getAdditionalMem(arg0, 0))) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800AC4_chtransparentfish.s")
@@ -188,7 +298,77 @@ typedef struct {
 
 extern TransparentFishEntry B_808010E0_chtransparentfish[];
 
+s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+s32 _gspropctrl_entrypoint_8(Prop*);
+s32 rand_i(void);
+s32 rand_iBounded(s32, s32);
+void rand_setSeed(s32);
+s32 func_80800E10_chtransparentfish(s32);
+
+#define TFT ((TransparentFishPair*)B_808010E0_chtransparentfish)
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/transparentfish/func_80800B60_chtransparentfish.s")
+#else
+// NONMATCHING: stack slot offsets (props/seedSave 16 bytes off), temp register numbers, *p reloaded after the call
+void func_80800B60_chtransparentfish(void) {
+    s32 seedSave;
+    Prop* props[20];
+    Prop** p;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 tmp;
+    s32 seed;
+    s32 k;
+
+    for (i = 0; i < 20; i++) {
+        TFT[i].key = 0;
+        TFT[i].unk4 = -1;
+        TFT[i].val = -1;
+    }
+    count = _gccubesearch_entrypoint_9(0x295, props, 0x14);
+    i = 0;
+    if (count > 0) {
+        p = props;
+        do {
+            TFT[i].key = (*p)->unk10_5;
+            TFT[i].val = _gspropctrl_entrypoint_8(*p) - 0x32;
+            i++;
+            p++;
+        } while (p < &props[count]);
+    }
+    for (i = 0; i < count; i++) {
+        for (j = 0; j < count; j++) {
+            if (TFT[i].key < TFT[j].key) {
+                tmp = TFT[j].key;
+                TFT[j].key = TFT[i].key;
+                TFT[i].key = tmp;
+            }
+        }
+    }
+    if (flag_getValue(FLAG2_6C0_UNK)) {
+        seed = flag_getMultipleValue(FLAG2_6C1_UNK, 8);
+    } else {
+        seed = rand_iBounded(0, 0x100);
+        flag_setMultipleValue(FLAG2_6C1_UNK, seed, 8);
+        flag_setValueTrue(FLAG2_6C0_UNK);
+    }
+    k = 0;
+    seedSave = rand_i();
+    rand_setSeed(seed);
+    if (!func_80800E10_chtransparentfish(count)) {
+        do {
+            i = rand_iBounded(0, count);
+            if (TFT[i].val == -1) {
+                TFT[i].val = TFT[k].unk4;
+                k++;
+            }
+        } while (!func_80800E10_chtransparentfish(count));
+    }
+    rand_setSeed(seedSave);
+}
+#endif
 
 s32 func_80800E10_chtransparentfish(s32 arg0) {
     s32 ret;

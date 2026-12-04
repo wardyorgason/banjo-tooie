@@ -330,7 +330,42 @@ s32 func_8010B410(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010B514.s")
+s32 func_8010B514(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 y;
+    f32 dt;
+    s32 res;
+
+    y = func_8010C460(arg0);
+    dt = time_getDelta();
+    ml_vec3f_copy(sp44, arg0->position);
+    sp44[1] += y;
+    ml_vec3f_copy(sp38, arg0->position);
+    sp38[1] += ml_min_f(((f32*)arg0->actorData)[7] * dt, -200.0f);
+    ((f32*)arg0->actorData)[7] -= 300.0f * dt;
+    res = func_800BEF00(sp44, sp38, D_80136F40, arg0->unk14);
+    if (res != 0) {
+        arg0->position[1] += ((f32*)arg0->actorData)[7];
+        if (func_8010C3E8(arg0) != 0) {
+            return -1;
+        }
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        if (arg0->position[1] < sp38[1]) {
+            ((f32*)arg0->actorData)[7] = -50.0f;
+            arg0->position[1] = sp38[1];
+        }
+        if (arg0->unk8E != 0) {
+            func_801045AC(arg0, D_80136F40, sp38, *(s32*)((u8*)res + 8));
+        }
+        return 1;
+    }
+    arg0->position[1] += ((f32*)arg0->actorData)[7];
+    if (func_8010C3E8(arg0) != 0) {
+        return -1;
+    }
+    return 0;
+}
 
 f32 func_800BED50(f32*, Actor*);
 
@@ -479,7 +514,28 @@ s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BCC8.s")
+#else
+// NONMATCHING: stack slots 4 bytes off, scheduling of -30.0f/lw a1,a3, final mul.s operand order
+s32 func_8010BCC8(Actor* arg0, f32* arg1, s32 arg2) {
+    Actor* actor;
+    f32 sp34[3];
+    f32 t;
+    f32 r;
+
+    actor = (Actor*)arg2;
+    if (*(u16*)((u8*)actor + 0x62) == 0) {
+        return 0;
+    }
+    ml_vec3f_copy(sp34, actor->position);
+    sp34[1] += actor->scale * (f32)*(s16*)((u8*)arg0 + 0x88);
+    t = actor->scale * (f32)(*(s16*)((u8*)arg0 + 0x8A) - *(s16*)((u8*)arg0 + 0x88));
+    r = func_8010A40C(arg0);
+    return func_8010BB5C(arg0, arg1, sp34, t, -30.0f,
+        r * ((f32)*(u16*)((u8*)actor + 0x62) * actor->scale));
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BDB0.s")
