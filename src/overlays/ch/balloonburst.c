@@ -50,6 +50,38 @@ void func_80801A10_chballoonburst(Actor*);
 void func_80801A50_chballoonburst(Actor*, s32, s32);
 void func_80801ABC_chballoonburst(Actor*);
 void func_80801AFC_chballoonburst(Actor*);
+void func_80801338_chballoonburst(Actor*);
+void _sumultiscore_entrypoint_6(void*);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 _susubgame_entrypoint_9(void);
+f32 time_getDelta(void);
+f32 ml_normalizeAngle_f(f32);
+void func_80102FDC(Actor*, f32);
+s32 _subaddiefade_entrypoint_0(Actor*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 timer_reachedZero_dupe(f32*);
+void func_80801B6C_chballoonburst(Actor*);
+s32 _sumultiscore_entrypoint_8(void*, s32, s32);
+void _sumultiscore_entrypoint_11(void*, s32, s32, f32);
+void func_800AA20C(s32, s32);
+void _plcamera_entrypoint_8(s32);
+void _gcfrontend_entrypoint_9(s32);
+void _gcfrontend_entrypoint_10();
+void _gcfrontend_entrypoint_11();
+u32 _gcgoto_entrypoint_1(u32, u32);
+void func_800F4CC0(s32);
+void _susubgame_entrypoint_4(Actor*, void*);
+s32 func_800D395C();
+void _glcutDll_entrypoint_6(u32, u32);
+void ml_vec3f_copy(f32*, f32*);
+void ml_vec3f_assign_value(f32*, f32, f32, f32);
+Actor* func_80108528(s32, f32*, s32, Actor**);
+f32 rand_f(void);
+void func_80102424(Actor*, s32);
+void func_801032B0(Actor*, s32, s32);
+s32 _subaddiemulti_entrypoint_5(Actor*);
+void _sumultiscore_entrypoint_7(void*, s32, s32, s32);
+void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
 
 extern ActorData D_80801C40_chballoonburst;
 ActorData* chballoonburst_entrypoint_0()
@@ -84,7 +116,67 @@ void func_80800024_chballoonburst(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808001FC_chballoonburst.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808003C4_chballoonburst.s")
+void func_808003C4_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x10BE:
+    case 0x1118:
+        if (arg2 > 0) {
+            flag_setValueTrue(0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x10BF, 0x44, NULL, 0x22);
+            func_80108B04(arg0, 0);
+        } else {
+            _plcamera_entrypoint_8(character_getActiveIndex());
+            _susubgame_entrypoint_5(arg0, (s32)(mem + 0x18), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        }
+        _gcfrontend_entrypoint_9(0x68);
+        break;
+    case 0x10BF:
+        _susubgame_entrypoint_5(arg0, (s32)(mem + 0x18), 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        break;
+    case 0x10C0:
+    case 0x10F8:
+    case 0x10F9:
+    case 0x10FA:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+        break;
+    case 0xCEB:
+        idx = character_getActiveIndex();
+        func_800F82D4(idx, 0);
+        func_80101FDC(arg0, 6);
+        if (func_800D395C()) {
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else {
+            if (arg2 > 0) {
+                _gcgoto_entrypoint_1(0xE4, 1);
+            } else {
+                func_800F4CC0(idx);
+                _susubgame_entrypoint_4(arg0, mem + 0x18);
+            }
+            func_800F7C58(idx, 0x5D, 0);
+        }
+        break;
+    case 0xCEC:
+        _susubgame_entrypoint_4(arg0, mem + 0x18);
+        func_80800970_chballoonburst(arg0, 0);
+        break;
+    case 0x10D2:
+        _susubgame_entrypoint_4(arg0, mem + 0x18);
+        func_800F82D4(character_getActiveIndex(), 0);
+        _glcutDll_entrypoint_6(0xE1, 0x22);
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_8080066C_chballoonburst.s")
 
@@ -233,7 +325,78 @@ s32 func_80800A7C_chballoonburst(Actor* arg0, s32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800BE8_chballoonburst.s")
+#else
+// NONMATCHING: stack slots (flag/mem/vec), constant regs a0/a1 hoisting and scheduling, R_ rodata label
+void func_80800BE8_chballoonburst(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    s32 flag;
+    f32 vec[3];
+    Actor* spawned;
+    f32 r;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    flag = flag_getValue(0);
+    if (flag) {
+        if (arg0->unk3C) {
+            ml_vec3f_copy(vec, func_80106790(arg0->unk3C)->position);
+        } else {
+            ml_vec3f_assign_value(vec, 1400.0f, 350.0f, -1400.0f);
+        }
+    } else {
+        vec[0] = rand_fBounded(-1800.0f, 1800.0f);
+        vec[1] = rand_fBounded(100.0f, 200.0f);
+        vec[2] = rand_fBounded(-1800.0f, 1800.0f);
+    }
+    spawned = func_80108528(0x350, vec, (s32)rand_fBounded(0.0f, 360.0f), &arg0);
+    r = rand_f();
+    if (r < 0.1666f) {
+        idx = 0;
+    } else if (r < 0.5f) {
+        idx = 1;
+    } else {
+        idx = 2;
+    }
+    if (arg1 != -1) {
+        idx = arg1;
+    }
+    spawned->actorData[4] = 2 - idx;
+    spawned->unk64_20 = (*(s32*)(mem + 0xC) == 0);
+    switch (idx) {
+    case 0:
+        func_80102424(spawned, 4);
+        func_801032B0(spawned, 0x78C, 0);
+        spawned->unk54 = 350.0f;
+        break;
+    case 1:
+        func_80102424(spawned, 3);
+        func_801032B0(spawned, 0x78D, 0);
+        spawned->unk54 = 300.0f;
+        break;
+    case 2:
+        func_80102424(spawned, 2);
+        func_801032B0(spawned, 0x796, 0);
+        spawned->unk54 = 250.0f;
+        break;
+    }
+    spawned->unk3C = arg0->unk0;
+    spawned->unk6C_0 = arg0->unk6C_0;
+    spawned->unk64_19 = *(s32*)(mem + 0xC);
+    if (flag) {
+        spawned->unk54 = 50.0f;
+        _susubgame_entrypoint_6(arg0, mem + 0x18, 4, 0xA0, 0);
+        if (arg1 != -1) {
+            if (arg0->unk3C) {
+                func_80801B6C_chballoonburst(func_80106790(arg0->unk3C));
+            }
+        }
+        arg0->unk3C = spawned->unk0;
+    }
+}
+#endif
 
 void func_80800EDC_chballoonburst(Actor* arg0)
 {
@@ -246,7 +409,46 @@ void func_80800EDC_chballoonburst(Actor* arg0)
     _sumultiscore_entrypoint_4(mem + 0x30, 6, 0, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800F4C_chballoonburst.s")
+#else
+// NONMATCHING: stack slot of spilled float is 4 lower (sp+0x28 vs sp+0x2C)
+void func_80800F4C_chballoonburst(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    f32 f;
+
+    _sumultiscore_entrypoint_6(mem + 0x30);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (!func_800C954C()) {
+            if (!flag_getValue(0x6AD)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+                func_80101FDC(arg0, 2);
+            }
+        }
+        break;
+    case 3:
+        if (_subaddiefind_entrypoint_9(0x350) < 8) {
+            f = rand_fBounded(0.5f, 1.0f) / (f32)_gcstatusDll_entrypoint_11();
+            if (func_800D9154(&arg0->unk58, f)) {
+                func_80108B04(arg0, -1);
+            }
+        }
+        if (func_800CEAD0(arg0->unk6C_0)) {
+            func_80801338_chballoonburst(arg0);
+        }
+        break;
+    case 4:
+        if (_susubgame_entrypoint_9()) {
+            _susubgame_entrypoint_5(arg0, (s32)(mem + 0x18), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, *(s32*)(mem + 0x10), *(s32*)(mem + 0x14), NULL, 0x22);
+            func_80101FDC(arg0, 5);
+        }
+        break;
+    }
+}
+#endif
 
 void func_808010D8_chballoonburst(Actor* arg0, s32 arg1)
 {
@@ -299,7 +501,58 @@ void func_80801290_chballoonburst(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80801338_chballoonburst.s")
+#else
+// NONMATCHING: frame 8 bytes bigger / arr slot, register allocation in the insertion sort swap
+void func_80801338_chballoonburst(Actor* arg0)
+{
+    u8* mem;
+    s32 arr[8];
+    s32 best;
+    s32 i;
+    s32 j;
+    s32 tmp;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    best = -1;
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        arr[i] = _sumultiscore_entrypoint_8(mem + 0x30, i, 6);
+        if (best < arr[i]) {
+            best = arr[i];
+        }
+        func_800AA20C(i, arr[i]);
+    }
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (best == arr[i]) {
+            _sumultiscore_entrypoint_11(mem + 0x30, i, 6, 3.0f);
+        }
+    }
+    for (j = 1; j < _gcstatusDll_entrypoint_11(); j++) {
+        for (i = j; i > 0 && arr[i - 1] < arr[i]; i--) {
+            tmp = arr[i];
+            arr[i] = arr[i - 1];
+            arr[i - 1] = tmp;
+        }
+    }
+    func_800FC6B0(0x16);
+    i = 0;
+    if (arr[0] != arr[1]) {
+        while (_sumultiscore_entrypoint_8(mem + 0x30, i, 6) != arr[0]) {
+            i++;
+        }
+        *(s32*)(mem + 8) = i;
+        val = 0x10CF;
+    } else {
+        val = 0x10D0;
+    }
+    _subaddiemulti_entrypoint_1(0, 0);
+    *(s32*)(mem + 0x10) = val;
+    *(s32*)(mem + 0x14) = 6;
+    func_80101FDC(arg0, 4);
+}
+#endif
 
 void func_8080154C_chballoonburst(Actor* arg0)
 {
@@ -316,9 +569,117 @@ void func_8080154C_chballoonburst(Actor* arg0)
     func_80801AFC_chballoonburst(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808015D4_chballoonburst.s")
+#else
+// NONMATCHING: float register choice, load order and operand order of one mul.s/add.s (commutative)
+void func_808015D4_chballoonburst(Actor* arg0)
+{
+    f32 delta;
+    s32 sp38;
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    f32 y;
 
+    delta = time_getDelta();
+    sp38 = 0;
+    sp34 = flag_getValue(0);
+    sp30 = 0;
+    sp2C = 1;
+    if (func_800CEAD0(arg0->unk6C_0)) {
+        actor_disableCollision(arg0);
+    }
+    arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + arg0->unk50 * delta);
+    y = arg0->position[1];
+    if (y < 2800.0f) {
+        arg0->position[1] = y + delta * arg0->unk54;
+    } else {
+        sp38 = 1;
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0xFF) {
+        func_8010A800(arg0, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 4:
+        sp30 = flag_getValue(3);
+        break;
+    case 3:
+        sp30 = flag_getValue(2);
+        break;
+    case 2:
+        sp30 = flag_getValue(1);
+        break;
+    case 5:
+        y = ml_map_f(arg0->unk58, 0.0f, 1.4f, 0.2f, 1.0f);
+        sp2C = 0;
+        func_80102FDC(arg0, y);
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            actor_disableCollision(arg0);
+            actor_mark_delete(arg0);
+            return;
+        }
+        break;
+    }
+    if (sp2C != 0 && ((sp34 == 0 && sp38 != 0) || (sp34 != 0 && sp30 != 0))) {
+        func_80801B6C_chballoonburst(arg0);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808017A4_chballoonburst.s")
+#else
+// NONMATCHING: arg2 spill: original also keeps a home-slot copy (frame 8 bigger, slots differ)
+s32 func_808017A4_chballoonburst(Actor* arg0, s32 arg1, Actor* arg2)
+{
+    s32 v24;
+    s32 v20;
+    u8* mem;
+
+    switch (arg1) {
+    case 0x40:
+        if ((s32)arg0->unk70_10 >= 2 && (s32)arg0->unk70_10 < 6) {
+            v24 = _subaddiemulti_entrypoint_5(arg2);
+            v20 = arg0->actorData[4] + 1;
+            mem = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+            if (*(s32*)(mem + 0xC)) {
+                _sumultiscore_entrypoint_7(mem + 0x30, v24, 6, v20);
+            } else {
+                *(s32*)(mem + 4) += v20;
+            }
+            _chscorepoints_entrypoint_2(v20, v24, arg0->position, 1);
+            func_80801948_chballoonburst(arg0);
+            actor_disableCollision(arg0);
+            actor_mark_delete(arg0);
+            if (*(u16*)((u8*)arg2 + 0x18) & 1) {
+                func_8010114C((void*)arg2, 0x98, 0);
+            }
+        }
+        break;
+    case 0x29:
+        if (arg0->unk64_20) {
+            func_8010DC50(4);
+        }
+        break;
+    case 0x2A:
+        if (arg0->unk64_20) {
+            func_8010DCB4(4);
+        }
+        break;
+    case 0x1F:
+        if (arg0->unk64_20) {
+            func_8010DD20(arg0, 4, (s32)arg2);
+        } else {
+            func_801015D0(arg0);
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80801948_chballoonburst(Actor* arg0)
 {
