@@ -16,7 +16,8 @@ typedef struct {
     /* 0x48 */ s32 unk48[3];
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s16 unk58;
-    /* 0x5A */ u8 pad5A[0x4];
+    /* 0x5A */ s16 unk5A;
+    /* 0x5C */ s16 unk5C;
     /* 0x5E */ s16 unk5E;
     /* 0x60 */ u8 unk60_1 : 7;
     /* 0x60 */ u8 unk60_0 : 1;
@@ -30,9 +31,7 @@ typedef struct {
     /* 0x04 */ f32 unk4;
     /* 0x08 */ f32 unk8;
     /* 0x0C */ f32 unkC;
-    /* 0x10 */ f32 unk10;
-    /* 0x14 */ f32 unk14;
-    /* 0x18 */ f32 unk18;
+    /* 0x10 */ Vec3f unk10;
     /* 0x1C */ f32 unk1C;
     /* 0x20 */ f32 unk20;
     /* 0x24 */ f32 unk24;
@@ -53,6 +52,30 @@ void *actor_getAdditionalMem(Actor *, u32);
 s32 func_800C8A98(void);
 void func_800C8D4C(s32, f32 *);
 extern Vec3f D_808014DC_sumumbofx;
+
+/* dl1 unit prototypes */
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 time_getDelta(void);
+s32 sumumbofx_entrypoint_5(Sumumbofx *, f32);
+void sumumbofx_entrypoint_8(Sumumbofx *, s32);
+void sumumbofx_entrypoint_2(Sumumbofx *);
+void sumumbofx_entrypoint_9(Sumumbofx *, s32);
+s32 func_8080060C_sumumbofx(Sumumbofx *, s32);
+void sumumbofx_entrypoint_14(Sumumbofx *);
+s32 sumumbofx_entrypoint_6(Sumumbofx *);
+void sumumbofx_entrypoint_7(Sumumbofx *, f32, s32, s32, Vec3f *, Vec3f *, Vec3f *);
+void *asset_load(s32);
+void func_800E2588(u32);
+void func_800E2594(u32, void *);
+void func_800E24D8(s32);
+void func_800E2720(void *, u8, s32, void *, f32 *, s32);
+void func_800E2A14(s32);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+extern Vec3f D_808014D0_sumumbofx;
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32 *);
+f32 ml_vec3f_distance_sq(f32 *, f32 *);
+void func_800B99CC(s32, s32, f32 *);
 
 void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
     Sumumbofx *mem;
@@ -83,7 +106,45 @@ void sumumbofx_entrypoint_1(Actor *arg0, u32 arg1) {
     func_80100074(arg0, arg1, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_2.s")
+#else
+// NONMATCHING: rodata-vs-late_rodata relocs, register choice, store order
+void sumumbofx_entrypoint_2(Sumumbofx *arg0) {
+    SumumbofxSub *p;
+    f32 z;
+    s32 i;
+
+    z = 0.0f;
+    arg0->unk5A = 0;
+    arg0->unk5C = 0;
+    arg0->unk60_1 = 0;
+    arg0->unk5E = 0;
+    arg0->unk61 = 0;
+    arg0->unk62 = 2;
+    arg0->unk54 = -1;
+    arg0->unk10 = 0.0f;
+    arg0->unk14 = 0.0f;
+    arg0->unk18 = 0.0f;
+    arg0->unk4 = 0.0f;
+    arg0->unkC = 1.0f;
+    i = 0;
+    if (arg0->unk58 > 0) {
+        p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+        do {
+            p->unk1C = 0.0f;
+            p->unk24 = rand_fBounded(0.4f, 0.8f);
+            p->unk20 = rand_fBounded(z, p->unk24);
+            p->unk0 = rand_fBounded(z, 359.0f);
+            p->unk4 = 0.0f;
+            p->unkC = rand_fBounded(8.0f, 16.0f);
+            p->unk8 = rand_fBounded(8.0f, 16.0f);
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < arg0->unk58);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_3.s")
@@ -165,7 +226,44 @@ void func_808003E4_sumumbofx(Sumumbofx *arg0, f32 arg1, f32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_5.s")
+#else
+// NONMATCHING: rodata-vs-late_rodata reloc names, register choice and scheduling
+s32 sumumbofx_entrypoint_5(Sumumbofx *arg0, f32 arg1) {
+    SumumbofxSub *p;
+    f32 v;
+    s32 i;
+    s32 idx;
+
+    arg0->unk8 = 0.0f;
+    idx = 0;
+    i = 0;
+    if (arg0->unk58 > 0) {
+        p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+        do {
+            if (idx <= arg0->unk5A) {
+                if (p->unk28 < 0.98f) {
+                    v = (1.0f - p->unk28) * 0.075f;
+                    if (v < 0.02f) {
+                        v = 0.02f;
+                    }
+                    p->unk28 += v;
+                } else {
+                    p->unk28 = 1.0f;
+                }
+                i++;
+            }
+            arg0->unk8 += p->unk28;
+            idx++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (idx < arg0->unk58);
+    }
+    arg0->unk5A = ml_map_f(arg0->unk18, 0.0f, arg1, 0.0f, (f32)arg0->unk58);
+    arg0->unk18 += time_getDelta();
+    return i < arg0->unk58;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_8080060C_sumumbofx.s")
 
@@ -173,7 +271,41 @@ void func_808003E4_sumumbofx(Sumumbofx *arg0, f32 arg1, f32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_7.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_8.s")
+#else
+// NONMATCHING: stack slot 4 off, v0/v1 register, rodata-vs-late_rodata reloc
+void sumumbofx_entrypoint_8(Sumumbofx *arg0, s32 arg1) {
+    SumumbofxSub *p;
+    Vec3f sp74;
+    Vec3f sp68;
+    s32 i;
+    s32 n;
+    void *res;
+
+    sp74 = D_808014D0_sumumbofx;
+    arg0->unk61 = 1;
+    res = asset_load(arg0->unk0);
+    func_800E2588(2);
+    func_800E2594(arg1, res);
+    func_800E24D8(1);
+    n = arg0->unk58;
+    i = 0;
+    if (n > 0) {
+        p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+        do {
+            if (p->unk1C > 0.005f) {
+                ml_vec3f_assign_value(sp68.f, p->unk1C, p->unk1C, p->unk1C);
+                func_800E2720((void *)arg1, 0, 0, p->unk10.f, sp68.f, (s32)(arg0->unk4 * 127.0f + 128.0f));
+                n = arg0->unk58;
+            }
+            i++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (i < n);
+    }
+    func_800E2A14(arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_9.s")
 
