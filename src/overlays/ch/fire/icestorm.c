@@ -331,7 +331,36 @@ void func_80800608_chfireicestorm(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_808007EC_chfireicestorm.s")
+#else
+// NONMATCHING: vec3f locals 4 bytes off in the frame; likely-branch/load hoist scheduling
+Actor* func_808007EC_chfireicestorm(Actor* arg0)
+{
+    f32 sp38[3];
+    f32 sp2C[3];
+    Actor* a;
+
+    ml_vec3f_copy(sp2C, (f32*)((u8*)arg0 + 0x18));
+    ml_vec3f_copy(sp38, (f32*)((u8*)arg0 + 0x28));
+    a = func_80108528(0x4FD, sp2C, 0, &arg0);
+    a->unk3C = arg0->unk0;
+    a->unk64_20 = 0;
+    a->unk64_19 = 1;
+    func_80102FDC(a, 2.0f);
+    actor_disableCollision(a);
+    _subaddieDll_entrypoint_0(a);
+    ml_getdiff_vec3f((f32*)((u8*)a + 0x28), sp38, sp2C);
+    ml_vec3f_set_length((f32*)((u8*)a + 0x28), 2000.0f);
+    ml_vec3f_assign_value((f32*)((u8*)a + 0x18), rand_fBounded(50.0f, 100.0f), 0.0f, rand_fBounded(5.0f, 10.0f));
+    func_80103140(a, 0x815, a->unk0->unk16);
+    if (a->unk64_19 == 0) {
+        func_8010D930(4, a->unk70_0 & 1, sp2C, &D_80800E80_chfireicestorm);
+    }
+    _capod_entrypoint_13(a->unk0, 0, 0x27, 0x10);
+    return arg0;
+}
+#endif
 
 void func_80800940_chfireicestorm(s32 arg0)
 {
