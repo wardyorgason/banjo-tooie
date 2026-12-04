@@ -788,8 +788,8 @@ s32 func_800F61E4(void) {
     func_800F6140(-1);
 }
 
-void func_800F6204(s32 arg0) {
-    func_800F6140(arg0);
+s32 func_800F6204(s32 arg0) {
+    return func_800F6140(arg0);
 }
 
 s32 character_createNew(s32 arg0) {
@@ -1981,7 +1981,48 @@ SPLITUP_STATUS bs_getSplitStatus(void) {
     return D_801354F8.splitStatus;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECE0B0/func_800F8B94.s")
+void func_800F8B94(void) {
+    unkStruct800F88A0* begin;
+    unkStruct800F88A0* end;
+    unkStruct800F88A0* s;
+    s32 ch;
+
+    begin = vector_begin(D_801354F0);
+    end = vector_end(D_801354F0);
+    s = begin;
+    if (begin < end) {
+    do {
+        if (map_getCurrent() == s->unk22) {
+            ch = func_800F6204(0);
+            func_800F7E64(ch, s->unk0);
+            func_800F8268(ch, s->unk1D, s->unk1C);
+            if (D_801354F8.unk1 != 0 && (s->unk0 == 0xA || s->unk0 == 0xB)) {
+                func_800F8294(ch, s->unk0 == 0xA ? D_80135500 : D_80135510);
+            } else {
+                func_800F8294(ch, s->unk24);
+            }
+            func_800F832C(ch, s->unk30);
+            if (s->unk1 != 0) {
+                func_800F80D8(ch);
+            }
+            if (D_801354F8.splitStatus != 1 && (s->unk0 == 0xA || s->unk0 == 0xB)) {
+                func_800F8358(ch, 1);
+            }
+            switch (s->unk2) {
+            case 1:
+                break;
+            case 2:
+                func_800F608C(ch, 2);
+                break;
+            }
+            if (s->unk1 != 0) {
+                func_800F8D80(ch, s);
+            }
+        }
+        s++;
+    } while (s < end);
+    }
+}
 
 void func_800F8D50(s32 arg0, s32 arg1) {
     func_800F8D80(arg0, func_800F88A0(arg1));
