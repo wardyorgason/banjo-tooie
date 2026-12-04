@@ -1,7 +1,13 @@
 /* the header declares _gczoombox_entrypoint_2 with one parameter; func_80806FAC passes two */
 #define _gczoombox_entrypoint_2 _gczoombox_entrypoint_2_proto
+#define _gcnewoption_entrypoint_10 _gcnewoption_entrypoint_10_hdr
+#define _gcnewoption_entrypoint_41 _gcnewoption_entrypoint_41_hdr
 #include "ch/gameselect.h"
 #undef _gczoombox_entrypoint_2
+#undef _gcnewoption_entrypoint_10
+#undef _gcnewoption_entrypoint_41
+void _gcnewoption_entrypoint_10(OptionState*, s32);
+void _gcnewoption_entrypoint_41(OptionState*, s32);
 s32 _gczoombox_entrypoint_2();
 
 extern s32 D_8011A3F0;
@@ -733,7 +739,32 @@ void func_8080145C_chgameselect(f32* arg0, f32 arg1, f32* arg2, f32* arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808014F0_chgameselect.s")
+#else
+// NONMATCHING: frame 80 vs 72, stack offsets, rodata label, branch-likely scheduling at tail
+s32 func_808014F0_chgameselect(Actor* arg0, u8* arg1)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 dist;
+    s32 ret;
+    GameSelectTarget* t;
+
+    t = (GameSelectTarget*)arg0;
+    _subaddieskeleton_entrypoint_1((Unk80132ED0*)arg0, 5, sp30);
+    ml_getdiff_vec3f(sp3C, (f32*)arg1, sp30);
+    dist = ml_vec3f_magnitude(sp3C);
+    if (dist != 0.0f) {
+        ml_vec3f_translate_scale(arg0->position, sp3C, func_800FF060(dist, &t->unk24, 4000.0f, -4000.0f, 3000.0f, time_getDelta()) / dist);
+    }
+    ret = 0;
+    if ((dist == 0.0f) || (t->unk24 < 0.01f)) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_808015DC_chgameselect(s32 arg0, s32 arg1)
 {
@@ -1118,7 +1149,28 @@ s32 func_80802A0C_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80802AD4_chgameselect.s")
+void func_80802AD4_chgameselect(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    Actor* actor;
+    OptionState* mem;
+    s32 limit;
+
+    actor = func_80106790((Unk80132ED0*)arg0);
+    _gcnewoption_entrypoint_4(actor, 0, _gcnewoption_entrypoint_35, 0, arg1);
+    mem = actor_getAdditionalMem(actor, 0);
+    _gcnewoption_entrypoint_36(mem);
+    limit = arg4;
+    if (limit <= 0) {
+        limit = 5;
+    }
+    _gcnewoption_entrypoint_8(mem, (arg2 < limit) ? arg2 : limit);
+    _gcnewoption_entrypoint_9(mem, arg2);
+    _gcnewoption_entrypoint_10(mem, arg3 ? 2 : 3);
+    _gcnewoption_entrypoint_40(mem, 0x41, 0x22, 0x20, 0.8f, 1.0f);
+    _gcnewoption_entrypoint_42(mem, 0.1f);
+    _gcnewoption_entrypoint_11(mem);
+    func_80101FDC(actor, 1);
+}
 
 void func_80802BE8_chgameselect(Unk80132ED0* arg0)
 {
@@ -1262,7 +1314,21 @@ void func_80802FE4_chgameselect(Actor* arg0)
     func_80802640_chgameselect(func_80106790(arg0->unk3C)->actorData[3], 0, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803048_chgameselect.s")
+void func_80803048_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    GameSelectEntry6* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+        _gcnewoption_entrypoint_12(arg1, i, p->unk1);
+        if (p->unk2 >= 0) {
+            func_8080401C_chgameselect(arg1, i, 0);
+        }
+        p++;
+    }
+    _gcnewoption_entrypoint_41(arg1, arg0->actorData[6]);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808030EC_chgameselect.s")
@@ -1370,7 +1436,19 @@ void func_808032CC_chgameselect(Unk80132ED0* arg0, s32 arg1, s32 arg2, s32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803420_chgameselect.s")
+void func_80803420_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 i;
+    GameSelectEntry6* p;
+
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+        _gcnewoption_entrypoint_12(arg1, i, p->unk1);
+        func_80803604_chgameselect(arg1, i, *(s8*)((u8*)p + 3), 0);
+        p++;
+    }
+    _gcnewoption_entrypoint_41(arg1, arg0->actorData[6]);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808034BC_chgameselect.s")
 
@@ -1709,7 +1787,32 @@ s32 func_80803E40_chgameselect(void)
     return i;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80803E94_chgameselect.s")
+void func_80803E94_chgameselect(char* arg0, s32 arg1, s32 arg2, s32 arg3, s32* arg4)
+{
+    u8* text;
+    char* dst;
+    s32 i;
+
+    text = (u8*)_gldbstring_entrypoint_1(_gldbstring_entrypoint_0(0, arg1), (s16)arg2);
+    dst = arg0;
+    i = 0;
+    while (*text != 0) {
+        *dst = 0;
+        if (*text == '~') {
+            string_IToA(arg0, arg4[i++]);
+            dst = arg0;
+            while (*dst != 0) {
+                dst++;
+            }
+        } else {
+            *dst = *text;
+            dst++;
+        }
+        text++;
+    }
+    *dst = 0;
+    _gldbstring_entrypoint_2(arg1);
+}
 
 void func_80803F90_chgameselect(char* arg0, s32 arg1, GameSelectPair* arg2)
 {
@@ -2110,9 +2213,72 @@ void func_80804BF4_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804C30_chgameselect.s")
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} GameSelectRow;
 
+extern GameSelectRow D_808083E8_chgameselect[];
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804C30_chgameselect.s")
+#else
+// NONMATCHING: s0/s1 swapped (loop counter vs row pointer), lh/lw scheduling
+void func_80804C30_chgameselect(Actor* arg0, s32 arg1)
+{
+    GameSelectRow* row;
+    s32 i;
+    s32 count = 0;
+    s32 sel = 0;
+
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], 3, 0);
+    row = D_808083E8_chgameselect;
+    for (i = 0; i < 3; i++) {
+        if (_gcfrontend_entrypoint_1(row->unk2) != 0) {
+            func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], i, i + 10, -1, -1, row->unk4);
+            if (arg1 == row->unk2) {
+                sel = count;
+            }
+            count++;
+        }
+        row++;
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], D_80807DB0_chgameselect[(u32)*(u8*)((u8*)arg0 + 0x79) >> 4].unk0, sel, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], 2);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804D30_chgameselect.s")
+#else
+// NONMATCHING: frame 80 vs 72, stack slot offsets, lw of base placed before blez instead of delay slot
+void func_80804D30_chgameselect(Actor* arg0, s32 arg1)
+{
+    GameSelectRow* e;
+    s32 total;
+    s32 base;
+    s32 i;
+    s32 x;
+    s32 m;
+
+    e = &D_808083E8_chgameselect[arg1];
+    m = e->unk2;
+    total = _gcfrontend_entrypoint_4(m);
+    base = _gcfrontend_entrypoint_5(m);
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], total, 0);
+    x = base;
+    for (i = 0; i < total; i++) {
+        if (_gcfrontend_entrypoint_3(x) != 0) {
+            func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], x, i, -1, -1, _gcfrontend_entrypoint_14(x));
+        }
+        x++;
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], e->unk0, 0, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], arg1 + 3);
+    arg0->actorData[0] = m;
+}
+#endif
 
 s32 func_80804E34_chgameselect(Actor* arg0)
 {
@@ -2250,7 +2416,32 @@ void func_80805BA0_chgameselect(OptionState* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805BFC_chgameselect.s")
+#else
+// NONMATCHING: lw s0 placed before blez instead of in its delay slot
+void func_80805BFC_chgameselect(Actor* arg0, s32 arg1)
+{
+    s32 total;
+    s32 base;
+    s32 x;
+    s32 i;
+
+    total = _gcfrontend_entrypoint_4(3);
+    base = _gcfrontend_entrypoint_5(3);
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], total, 0);
+    x = base;
+    for (i = 0; i < total; i++) {
+        if (_gcfrontend_entrypoint_3(x) != 0) {
+            func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], x, i, -1, -1, _gcfrontend_entrypoint_14(x));
+        }
+        x++;
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], 0x18E4, arg1, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], 4);
+    arg0->actorData[0] = 2;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805CD8_chgameselect.s")
 
@@ -2563,7 +2754,33 @@ s32 func_808066CC_chgameselect(void)
 }
 #endif
 
+extern s16 B_80808550_chgameselect[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80806744_chgameselect.s")
+#else
+// NONMATCHING: frame 48 vs 40, stack spill slot offsets
+void func_80806744_chgameselect(s32 arg0)
+{
+    s32 a;
+    s32 count;
+
+    a = func_800AA0C4() + 1;
+    B_80808550_chgameselect[0] = 0x18F2;
+    if (func_800AA0D0() == a + 1) {
+        B_80808550_chgameselect[1] = 0x27;
+    } else {
+        B_80808550_chgameselect[1] = a;
+    }
+    B_80808550_chgameselect[2] = 0x18E4;
+    count = func_800AA120() - _gcfrontend_entrypoint_5(3);
+    B_80808550_chgameselect[3] = count;
+    func_80803F90_chgameselect(*(char**)(arg0 + 0x50), 2, (GameSelectPair*)B_80808550_chgameselect);
+    string_concatChar(*(char**)(arg0 + 0x50), 0x21);
+    func_80802730_chgameselect(*(Unk80132ED0**)(arg0 + 0x2C), *(s32*)(arg0 + 0x50));
+    *(s32*)(arg0 + 0x18) = 9;
+}
+#endif
 
 void func_80806800_chgameselect(Actor* arg0, s32 arg1)
 {
@@ -2882,7 +3099,33 @@ s32 func_80807790_chgameselect(Actor* arg0, s32 arg1)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807824_chgameselect.s")
+#else
+// NONMATCHING: register numbers only (s2/s3 swapped, temp regs)
+void func_80807824_chgameselect(Actor* arg0)
+{
+    s32 v;
+    s32* mem;
+    s32 i;
+    s32* p;
+
+    mem = (s32*)actor_getAdditionalMem(arg0, 0);
+    v = (func_8001211C() << 5) & 0x1FF;
+    if (v >= 0x100) {
+        v = 0x200 - v;
+    }
+    v = v / 2;
+    v += 0x7F;
+    B_80808590_chgameselect[2] = v;
+    B_80808590_chgameselect[1] = v;
+    B_80808590_chgameselect[0] = v;
+    p = mem;
+    for (i = 0; i < *(s16*)((u8*)mem + 0x24); i++) {
+        _gczoombox_entrypoint_27((ZoomboxStruct*)p[i], B_80808590_chgameselect);
+    }
+}
+#endif
 
 
 ActorData* chgameselect_entrypoint_7()
@@ -2904,7 +3147,24 @@ typedef struct {
     f32 unk34;
 } GameSelectActorF;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80807900_chgameselect.s")
+void func_80807900_chgameselect(Actor* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    if (arg0->unk70_10 != 2) {
+        return;
+    }
+    ((GameSelectActorF*)arg0)->unk34 += ((GameSelectActorF*)arg0)->unk24 * time_getDelta();
+    if (((GameSelectActorF*)arg0)->unk34 >= 1.0f) {
+        ((GameSelectActorF*)arg0)->unk34 = 1.0f;
+        func_80101FDC(arg0, 1);
+    }
+    func_800EFE50(sp34, &arg0->position[0], ((GameSelectActorF*)arg0)->unk18, ((GameSelectActorF*)arg0)->unk34);
+    func_800F16AC(sp28, &arg0->rotation[0], ((GameSelectActorF*)arg0)->unk28, ((GameSelectActorF*)arg0)->unk34);
+    func_800E39D8(sp34, sp28);
+    event_sendToActorsOfType(0x4AB, 0x23, 0);
+}
 
 void func_808079C8_chgameselect(s32 arg0) 
 {
