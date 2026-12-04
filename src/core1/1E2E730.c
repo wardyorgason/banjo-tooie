@@ -152,7 +152,28 @@ s32 func_80017108(u8 arg0) {
     return D_8007A20C[arg0].unk0.h;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_8001713C.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x30, extra saved s1 (orig keeps the pointer in s0 only), spills 8 bytes lower and no dead store of the osGetTime result; the -1 test branches the opposite way
+void func_8001713C(u8 arg0, s32 arg1) {
+    Struct274b *p = &D_80079FA0[arg0];
+    s32 cur = p->unk26C;
+
+    if (arg1 == cur || cur != -1) {
+        func_80016ED0(arg0, arg1);
+    } else {
+        func_80016ED0(arg0, -1);
+        osGetTime();
+        while (p->unk20C) {
+            osGetTime();
+        }
+        p->unk1F8 = 0;
+        func_80016DF8(cur);
+        func_80016ED0(arg0, arg1);
+    }
+}
+#endif
 
 s32 func_80017210(u8 arg0) {
     return D_8007A1AC[arg0].unk0.w;
@@ -188,7 +209,27 @@ void func_800172D4(u8 arg0, s32 arg1) {
     p->unk0 = D_8003F600[arg1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80017330.s")
+#else
+// NONMATCHING: base pointer lands in v0 (orig v1), so `li a0,1` fills the first delay slot where the orig has `move v0,a1`
+void func_80017330(u8 arg0) {
+    Struct274b *p = &D_80079FA0[arg0];
+    s16 f = p->unk26C;
+
+    if (f == 0x10 || f == 0x18) {
+        p->unk2 = 1;
+        p->unk3 = 0;
+        p->unk26E = f;
+    } else {
+        p->unk26E = -1;
+        p->unk3 = 1;
+        p->unk2 = 1;
+        p->unk5 = 1;
+        p->unk0 = 0;
+    }
+}
+#endif
 
 void func_800173B0(u8 arg0, s16 arg1) {
     Struct274b *p = &D_80079FA0[arg0];
