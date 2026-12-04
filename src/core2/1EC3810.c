@@ -309,11 +309,263 @@ void func_800EA614(void) {
     D_80132DD0[0].unk4 = 0;
 }
 
+typedef struct {
+    u32 pad : 27;
+    u32 b4 : 1;
+    u32 b3 : 1;
+    u32 pad2 : 1;
+    u32 b1 : 1;
+    u32 b0 : 1;
+} PropEntFlags;
+
+typedef struct {
+    /* 0x0 */ Unk80132ED0 *unk0;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ s16 unk6;
+    /* 0x8 */ s16 unk8;
+    /* 0xA */ u8 unkA;
+    /* 0xB */ u8 unkB;
+} PropEnt;
+
+typedef s32 (*PropHitFn)(Unk80132ED0 *, f32 *, f32, f32 *, s32);
+
+typedef struct {
+    void *unk0;
+    void *unk4;
+    PropHitFn unk8;
+} PropHitTable;
+
+typedef PropHitTable *(*PropHitGetter)(void);
+
+extern PropEnt *func_800E9E88(void *);
+extern PropEnt *func_800E9EB4(void *);
+extern void *_gsproplookup_entrypoint_0(PropEnt *);
+extern void *func_800BFC54(void *);
+extern void *func_800B2720(void *);
+extern s32 func_800AD1AC(void *, void *, f32 *, f32 *, f32, f32 *, f32, f32 *, s32);
+extern s32 func_80103AA0(Unk80132ED0 *);
+extern s32 func_80103CDC(Actor *, s32);
+extern void func_80103508(Actor *);
+
+typedef s32 (*PropHitFn2)(Unk80132ED0 *, f32 *, f32 *, f32 *, s32);
+typedef struct {
+    PropHitFn2 unk0;
+} PropHitTable2;
+typedef PropHitTable2 *(*PropHitGetter2)(void);
+
+extern s32 func_800CB854(s32 *);
+extern void *func_800BFC34(void *);
+extern void func_800BFC74(void *);
+extern f32 func_800B2354(s32);
+extern s32 func_800AB868(void *, void *, f32 *, f32 *, f32, f32 *, f32 *, f32 *, s32);
+extern s32 func_800EB350(Actor *, s32, s32);
+extern s32 func_801039E4(Unk80132ED0 *);
+extern void func_800EA400(s32, s32, f32 *, s32);
+extern s32 D_80132DD4;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EA628.s")
+#else
+// NONMATCHING: frame 0xB8 vs 0xC0 (locals spread differently), register choice for temps, .rodata vs D_80125E50 for 0.01f
+s32 func_800EA628(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
+    PropEnt *e;
+    PropEnt *end;
+    Actor *actor;
+    Unk80132ED0 *s3;
+    PropHitTable2 *tbl;
+    void *s1;
+    void *s2;
+    void *s0;
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 scale;
+    s32 sp74;
+    s32 ret;
+    s32 r;
+    void (*cb)(Unk80132ED0 *, s32);
+    extern void func_800D62E4();
+
+    ret = 0;
+    e = func_800E9E88(arg0);
+    end = func_800E9EB4(arg0);
+    for (; e < end; e++) {
+        if (!((PropEntFlags *)((u8 *)e + 8))->b4) {
+            continue;
+        }
+        if (!((PropEntFlags *)((u8 *)e + 8))->b0) {
+            if (((PropEntFlags *)((u8 *)e + 8))->b1) {
+                s1 = _gsproplookup_entrypoint_0(e);
+                s2 = func_800BFC54(s1);
+                if (s2 == NULL) {
+                    if (func_800CB854(NULL) != 1) {
+                        continue;
+                    }
+                    s2 = (void *)func_800BFC34(s1);
+                    if (s2 == NULL) {
+                        continue;
+                    }
+                }
+                s0 = func_800B2720(s2);
+                if (s0 != NULL) {
+                    e->unkB |= 8;
+                    sp98[0] = e->unk4;
+                    sp98[1] = e->unk6;
+                    sp8C[0] = 0.0f;
+                    sp98[2] = e->unk8;
+                    sp8C[1] = *((u8 *)e + 2) * 2.0f;
+                    sp8C[2] = *((u8 *)e + 3) * 2.0f;
+                    scale = e->unkA * 0.01f;
+                    if (func_800AAEF4(sp98, func_800B2354(func_800B2840(s2)) * scale, (s32)arg1, (s32)arg2) != 0) {
+                        r = func_800AB868(s0, (void *)func_800B2840(s2), sp98, sp8C, scale, arg1, arg2, arg3, arg4);
+                        if (r != 0) {
+                            ret = r;
+                        }
+                    }
+                }
+                if (s2 != NULL) {
+                    func_800BFC74(s1);
+                }
+            }
+        } else if (((PropEntFlags *)((u8 *)e + 8))->b3) {
+            s3 = e->unk0;
+            if (s3->unk18_16) {
+                if (s3->unkC != 0) {
+                    tbl = ((PropHitGetter2)s3->unkC)();
+                    if (tbl->unk0 != NULL) {
+                        r = tbl->unk0(s3, arg1, arg2, arg3, arg4);
+                        if (r != 0) {
+                            ret = r;
+                        }
+                        continue;
+                    }
+                }
+                actor = func_80106790(s3);
+                if (!actor->unk64_17) {
+                    if (func_800EB350(actor, (s32)arg1, (s32)arg2) == 0) {
+                        if (func_800CB854(NULL) == 1) {
+                            func_80103508(actor);
+                        }
+                        s2 = (void *)func_80103AA0(s3);
+                        if (s2 != NULL) {
+                            s0 = func_800B2720(s2);
+                            if (s0 != NULL) {
+                                s0 = (void *)func_800AB868(s0, (void *)func_80103CDC(actor, (s32)s2), actor->position, actor->rotation, actor->scale, arg1, arg2, arg3, arg4);
+                                if (s0 != NULL) {
+                                    cb = (void (*)(Unk80132ED0 *, s32))D_80132DD0[0].unk0;
+                                    if (cb != NULL) {
+                                        cb(s3, D_80132DD4);
+                                    }
+                                }
+                                if (s0 != NULL) {
+                                    if (func_800CB854(&sp74) == 1) {
+                                        func_801039E4(s3);
+                                        if (*(u16 *)((u8 *)actor + 0x80) != 0) {
+                                            func_800EA400(sp74, (s32)s3, arg2, (s32)s0);
+                                        }
+                                    }
+                                }
+                                if (s0 != NULL) {
+                                    ret = (s32)s0;
+                                }
+                            }
+                            if (s2 != NULL) {
+                                func_800D62E4(s3->unk14);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EAA2C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EADFC.s")
+#else
+// NONMATCHING: frame 0xA8 vs 0xB0 (local vectors 12 bytes lower), a delay-slot fill, .rodata vs D_80125E58 for 0.01f
+s32 func_800EADFC(void *arg0, f32 *arg1, f32 arg2, f32 *arg3, s32 arg4) {
+    PropEnt *e;
+    PropEnt *end;
+    Actor *actor;
+    Unk80132ED0 *s3;
+    PropHitTable *tbl;
+    void *s1;
+    void *s2;
+    f32 *pos;
+    f32 sp88[3];
+    f32 sp7C[3];
+    s32 ret;
+    s32 r;
+    extern void func_800D62E4();
+
+    ret = 0;
+    e = func_800E9E88(arg0);
+    end = func_800E9EB4(arg0);
+    for (; e < end; e++) {
+        if (!((PropEntFlags *)((u8 *)e + 8))->b4) {
+            continue;
+        }
+        if (!((PropEntFlags *)((u8 *)e + 8))->b0) {
+            if (((PropEntFlags *)((u8 *)e + 8))->b1) {
+                s2 = func_800BFC54(_gsproplookup_entrypoint_0(e));
+                s1 = func_800B2720(s2);
+                if (s1 != NULL) {
+                    sp88[0] = e->unk4;
+                    sp88[1] = e->unk6;
+                    sp7C[0] = 0.0f;
+                    sp88[2] = e->unk8;
+                    sp7C[1] = *((u8 *)e + 2) * 2.0f;
+                    sp7C[2] = *((u8 *)e + 3) * 2.0f;
+                    r = func_800AD1AC(s1, (void *)func_800B2840(s2), sp88, sp7C, e->unkA * 0.01f, arg1, arg2, arg3, arg4);
+                    if (r != 0) {
+                        ret = r;
+                    }
+                }
+            }
+        } else if (((PropEntFlags *)((u8 *)e + 8))->b3) {
+            s3 = e->unk0;
+            if (s3->unk18_16) {
+                actor = func_80106790(s3);
+                if (!actor->unk64_17) {
+                    if (s3->unkC != 0) {
+                        tbl = ((PropHitGetter)s3->unkC)();
+                        if (tbl->unk8 != NULL) {
+                            r = tbl->unk8(s3, arg1, arg2, arg3, arg4);
+                            if (r != 0) {
+                                ret = r;
+                            }
+                            continue;
+                        }
+                    }
+                    func_80103328(actor);
+                    pos = actor->position;
+                    if (!((f32)*(u16 *)((u8 *)actor + 0x6A) * actor->scale <= ml_vec3f_distance(arg1, pos) - arg2)) {
+                        if (func_800CB854(NULL) == 1) {
+                            func_80103508(actor);
+                        }
+                        s2 = (void *)func_80103AA0(s3);
+                        s1 = func_800B2720(s2);
+                        if (s1 != NULL) {
+                            r = func_800AD1AC(s1, (void *)func_80103CDC(actor, (s32)s2), pos, actor->rotation, actor->scale, arg1, arg2, arg3, arg4);
+                            if (r != 0) {
+                                ret = r;
+                            }
+                        }
+                        if (s2 != NULL) {
+                            func_800D62E4(s3->unk14);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return ret;
+}
+#endif
 
 int func_800EB15C(Unk80132ED0* arg0)
 {
