@@ -351,7 +351,55 @@ ActorData* chmusicmenu_entrypoint_1()
 {
     return &D_808015C4_chmusicmenu;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_808010C4_chmusicmenu.s")
+#else
+// NONMATCHING: register numbers (s0/s1), doubled andi on arg2&1, last diff before the count==0 reorder was not rebuilt
+s32 func_808010C4_chmusicmenu(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 arr[14];
+    s32 count;
+    s32 i;
+    s32 r;
+    u8* b;
+
+    switch (arg1) {
+    case 0x95:
+        if (!cheat_isActive(5) || !flag_getValue(0xC0) || _glcutDll_entrypoint_20()) {
+            actor_mark_delete(arg0);
+        } else {
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        }
+        return 1;
+    case 0x6E:
+        b = (u8*)arg0 + 0x65;
+        *b = (*b & 0xFFFE) | (arg2 & 1);
+        if (arg2 & 1) {
+            if (((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) != 0x33) {
+                count = 0;
+                for (i = 0; i < 0xE; i++) {
+                    if (flag_getValue(i + 1) == 0) {
+                        arr[count] = i;
+                        count++;
+                    }
+                }
+                if (count == 0) {
+                    for (i = 0; i < 0xE; i++) {
+                        flag_setValueFalse(i + 1);
+                    }
+                    r = rand_iBounded(0, 0xE);
+                } else {
+                    r = arr[rand_iBounded(0, count)];
+                }
+                flag_setValueTrue(r + 1);
+                func_80102424(arg0, r + 1);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_8080160C_chmusicmenu;
 ActorData* chmusicmenu_entrypoint_2()
