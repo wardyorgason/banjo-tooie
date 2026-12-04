@@ -3472,7 +3472,69 @@ void func_80806F8C_chdiggerboss(Actor* arg0) {
 #endif
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808070B0_chdiggerboss.s")
+#else
+// NONMATCHING: early 'return 0' branch compiled as beqz+nop instead of beqzl/move; jtbl label
+s32 func_808070B0_chdiggerboss(Actor* arg0) {
+	DiggerBossAdditionalMem0* mem;
+	Actor* sp20;
+	Actor* sp1C;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	func_80802C40_chdiggerboss(arg0);
+	switch (mem->unk7C) {
+		case 1:
+			if (timer_reachedZero(&mem->unk84) != 0) {
+				mem->unk7C = 2;
+			}
+			break;
+		case 2:
+			if (func_808063C8_chdiggerboss(arg0, 1, 80.0f) != 0) {
+				sp20 = func_80802228_chdiggerboss(arg0);
+				if (func_8080761C_chdiggerboss(arg0) != 0) {
+					func_808008C0_chdiggerboss(sp20, 3, 1);
+					func_808008C0_chdiggerboss(sp20, 4, 1);
+					func_8080041C_chdiggerboss(sp20, 0x11);
+				} else {
+					func_808008C0_chdiggerboss(sp20, 3, 1);
+					func_8080041C_chdiggerboss(sp20, 0xF);
+				}
+				mem->unk7C = 3;
+				break;
+			}
+			return 0;
+		case 3:
+			sp1C = func_80802228_chdiggerboss(arg0);
+			func_808063C8_chdiggerboss(arg0, 1, 80.0f);
+			if (func_80101E14(sp1C, 0.14f) != 0) {
+				func_80108B04(arg0, 1U);
+			}
+			if (func_8080761C_chdiggerboss(arg0) != 0) {
+				if (func_80101E14(sp1C, 0.28f) != 0) {
+					func_80108B04(arg0, 2U);
+					return 0;
+				}
+			}
+			break;
+		case 4:
+			if (timer_reachedZero(&mem->unk84) != 0) {
+				mem->unk7C = 2;
+			}
+			break;
+		case 5:
+			if (_subaddiefind_entrypoint_2(0x4F3, 0) == 0) {
+				if (_subaddiefind_entrypoint_2(0x4F4, 0) == 0) {
+					mem->unk7C = 0;
+					func_80802CB4_chdiggerboss(arg0);
+					return 1;
+				}
+			}
+			break;
+	}
+	return 0;
+}
+#endif
 
 //Grunty
 void func_80807280_chdiggerboss(Actor* arg0, s32 arg1, s16* arg2) {
