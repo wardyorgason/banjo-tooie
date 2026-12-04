@@ -251,7 +251,41 @@ void func_80800304_chboilerboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808008B0_chboilerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800B94_chboilerboss.s")
+extern s32 func_801015D0(Actor*);
+
+void func_80800B94_chboilerboss(Actor* arg0, s32 arg1)
+{
+    s32 b13;
+    s32 b12;
+    s32 b11;
+    s32 a;
+    s32 b;
+    s32 c;
+
+    b13 = arg0->unk0->unk28_13;
+    b12 = arg0->unk0->unk28_12;
+    b11 = arg0->unk0->unk28_11;
+    func_801015D0(arg0);
+    func_808010F4_chboilerboss(arg0);
+    func_800DF744(3, (b11 != 0) ? ((b13 != 0) ? 0 : 1) : 0);
+    func_800DF744(4, b13);
+    func_800DF744(5, b13);
+    func_800DF744(6, (b11 != 0) ? ((b12 != 0) ? 0 : 1) : 0);
+    func_800DF744(7, b12);
+    func_800DF744(8, b12);
+    func_800DF744(9, (b11 != 0) ? 0 : 1);
+    func_800DF744(0xA, b11);
+    func_800DF744(0xB, b11);
+    if (arg0->unk0->unk28_11) {
+        a = func_800B2768(arg1);
+        b = func_80103CDC(arg0, arg1);
+        c = func_800B2840(arg1);
+        if (func_800AE0E8(arg0->unk0->unk10) != 0) {
+            _dbmorph_entrypoint_4(a, b, c, 1, func_800AE080(arg0->unk0->unk10));
+        }
+        func_800DF5D8(arg0->unk98, arg0->unk99, arg0->unk9A, 0xFF);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800D50_chboilerboss.s")
 
