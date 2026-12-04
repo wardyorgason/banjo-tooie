@@ -23,6 +23,7 @@ extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
 extern s32 _subaddieskeleton_entrypoint_1(Actor*, s32, f32*);
 extern f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+extern s32 func_80800E2C_chdinoboss(void);
 void func_80801A44_chdinoboss(Actor*, f32*);
 
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
@@ -46,7 +47,56 @@ ActorData*chdinoboss_entrypoint_1(void) {
     return &D_80802B88_chdinoboss;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800018_chdinoboss.s")
+#else
+// NONMATCHING: sp40[] Prop* array one stack slot high (sp+0x40 vs sp+0x3C); all else identical
+void func_80800018_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    Prop* sp40[20];
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_80102FDC(arg0, arg0->scale * 1.25f);
+    ml_vec3f_copy((f32*)(p + 0x104), arg0->position);
+    *(s16*)(p + 0x138) = 0;
+    *(s16*)(p + 0x164) = 1;
+    flag_setValueFalse(1);
+    *(u8*)((u8*)arg0 + 0x5E) = 0x1E;
+    *(s16*)(p + 0x11C) = *(u8*)((u8*)arg0 + 0x5E);
+    *(s16*)(p + 0x138) = 0;
+    func_80109EEC(arg0, 0x40);
+    func_80109FE8(arg0, 0);
+    if (_glcutDll_entrypoint_20()) {
+        func_80102424(arg0, 0x1A);
+    } else if (func_800D395C()) {
+        if (flag_getValue(0x172)) {
+            func_8080248C_chdinoboss(arg0, 0xD, 0x30);
+            func_80800F70_chdinoboss(arg0, 3);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1801, 6, arg0->position, 0x57);
+        } else {
+            func_8080248C_chdinoboss(arg0, 0x28, 0x30);
+            func_80800F70_chdinoboss(arg0, 2);
+        }
+    } else if (flag_getValue(0xE5)) {
+        func_80101FDC(arg0, 0x14);
+        func_80109EEC(arg0, 1);
+        if (func_80800E2C_chdinoboss() == 4) {
+            func_80101FDC(arg0, 0x18);
+        }
+    }
+    if (!func_800D395C()) {
+        if (!_glcutDll_entrypoint_20()) {
+            _chintrotext_entrypoint_2(1);
+        }
+    }
+    *(s16*)p = _gccubesearch_entrypoint_9(0x154, sp40, 0x14);
+    for (i = 0; i < *(s16*)p; i++) {
+        ml_vec3s_to_vec3f((f32*)(p + 4 + i * 12), (s16*)sp40[i]);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800220_chdinoboss.s")
 
