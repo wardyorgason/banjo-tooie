@@ -573,7 +573,37 @@ void func_808022C4_changlerboss(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802340_changlerboss.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802430_changlerboss.s")
+extern s32 func_800B53A4(s32);
+extern void func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
+extern void func_800BA568(s32, s16);
+extern void func_800BA7C4(s32, f32, f32);
+extern void func_800BA7FC(s32, f32, f32);
+extern void func_800BA994(s32, s16, s16, s16, s16, s16, s16);
+extern void func_800BA22C(s32, s32);
+extern s32 rand_iBounded(s32, s32);
+extern s32 D_80803008_changlerboss;
+
+void func_80802430_changlerboss(Actor *arg0)
+{
+    f32 src[3];
+    s32 idx;
+    s32 handle;
+    f32 f20;
+
+    if (arg0->unk7C_12) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 0xA, src);
+        idx = rand_iBounded(1, 3);
+        handle = func_800B53A4(idx);
+        f20 = arg0->scale * 1.3f;
+        func_800BABB8(handle, src, 0, 1.0f, &D_80803008_changlerboss);
+        func_800BA568(handle, (s16)(src[1] + 1000.0f));
+        func_800BA7C4(handle, 0.16f * f20, 0.3f * f20);
+        func_800BA7FC(handle, 0.45f * f20, 0.6f * f20);
+        func_800BA994(handle, -0x4B, (s16)(arg0->rotation[1] - 75.0f), 0x320,
+            -0x23, (s16)(arg0->rotation[1] + 75.0f), 0x3E8);
+        func_800BA22C(handle, idx);
+    }
+}
 
 extern s32 func_8010D290(s32);
 extern u32 character_getActiveIndex(void);
