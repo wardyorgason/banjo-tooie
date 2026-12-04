@@ -18,6 +18,11 @@ void func_800FB508(void*, void*);
 s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
 s32 func_800C6A7C(f32*, f32*, f32*, s32);
 s32 func_800C69FC(void);
+s32 func_800C5E14(UNKfunc_800C68A0_ARG0*);
+void func_800C5F40(UNKfunc_800C68A0_ARG0*, void*, s32);
+s32 func_8001210C(s32);
+void func_800C6038(UNKfunc_800C68A0_ARG0*);
+extern f32 D_801258A8;
 
 void func_800C5770(void) {
 }
@@ -198,7 +203,7 @@ void* func_800C5BC4(UNKfunc_800C68A0_ARG0* arg0)
     return defrag(arg0);
 }
 typedef struct {
-	u8 pad0[0xC];
+	f32 unk0[3];
 	f32 unkC;
 	s32 unk10;
 	u16 unk14;
@@ -306,10 +311,13 @@ void func_800C5EB8(UNKfunc_800C68A0_ARG0* arg0, f32 arg1, s32 arg2, s32 arg3, f3
 	ml_vec3f_copy(arg0->unk64, arg4);
 }
 
-void func_800C5F40(UNKfunc_800C68A0_ARG0* arg0, UNKfunc_800C68A0_ARG0* arg1, s32 arg2)
+void func_800C5F40(arg0, arg1, arg2)
+UNKfunc_800C68A0_ARG0* arg0;
+void* arg1;
+s32 arg2;
 {
-	func_800C5EB8(arg0, *(f32*)&arg1->unkC, arg1->unk10, *(s16*)((u8*)arg1 + 0x14),
-	              (f32*)arg1, arg1->unk18, (void*)arg2);
+	func_800C5EB8(arg0, *(f32*)((u8*)arg1 + 0xC), *(s32*)((u8*)arg1 + 0x10),
+	              *(s16*)((u8*)arg1 + 0x14), (f32*)arg1, *(s32*)((u8*)arg1 + 0x18), (void*)arg2);
 }
 
 void func_800C5F8C(UNKfunc_800C68A0_ARG0* arg0)
@@ -337,11 +345,162 @@ void func_800C6038(UNKfunc_800C68A0_ARG0* arg0)
 	func_800C5FCC(arg0, -19000.0f, NULL);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C6060.s")
+#else
+// NONMATCHING: only stack layout/register allocation, block order and delay slots
+void func_800C6060(UNKfunc_800C68A0_ARG0* arg0)
+{
+	s32 flag;
+	f32 sp38[3];
+	Struct_800C5BE4 sp48;
+	f32 saved;
+	void* ret;
+	s32 bits;
 
+	flag = 0;
+	ml_vec3f_copy(sp38, arg0->unk4C);
+	saved = arg0->unk78;
+	if (flag_getValue(FLAG2_6B5_UNK)) {
+		ret = func_800C5CC0(sp38, ml_max_f(arg0->unk58[1] - arg0->unk4C[1], 150.0f) + 10.0f,
+		                    -5.0f, arg0->unk88, &sp48);
+		if (ret != NULL || arg0->unk9C != 0) {
+			func_800C5FCC(arg0, sp48.unkC, ret);
+			flag = 1;
+		}
+	}
+	ret = func_800C5CC0(sp38, saved, -1300.0f, arg0->unk84 | 0x20020, &sp48);
+	if (ret == NULL) {
+		func_800C5F8C(arg0);
+		if (flag) {
+			if (arg0->unk4C[1] < arg0->unk74) {
+				func_800C5A10(arg0, 3);
+			}
+		} else {
+			func_800C6038(arg0);
+		}
+		return;
+	}
+	bits = *(s32*)((u8*)ret + 8);
+	if (bits & 0x20020) {
+		func_800C5FCC(arg0, sp48.unkC, ret);
+		if (arg0->unk70 < arg0->unk74) {
+			if (arg0->unk4C[1] < arg0->unk74) {
+				func_800C5A10(arg0, 3);
+			}
+		}
+		ret = func_800C5CC0(sp38, saved, -450.0f, arg0->unk84 | 0x20020, &sp48);
+		if (ret == NULL) {
+			func_800C5F8C(arg0);
+			return;
+		}
+		if (sp48.unk0[1] >= 0.0f) {
+			func_800C5F40(arg0, &sp48, 0);
+		}
+		return;
+	}
+	if (sp48.unk0[1] < 0.0f && (bits & 0x10000)) {
+		ret = func_800C5CC0(sp38, sp48.unkC - sp38[1] - 1.0f,
+		                    sp48.unkC - sp38[1] - D_801258A8, arg0->unk84 | 0x20020, &sp48);
+		if (ret != NULL) {
+			func_800C5F40(arg0, &sp48, 0);
+			return;
+		}
+		func_800C5F8C(arg0);
+		return;
+	}
+	func_800C5F40(arg0, &sp48, 0);
+	if (flag) {
+		func_800C5A10(arg0, 3);
+		return;
+	}
+	func_800C6038(arg0);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C6320.s")
+#else
+// NONMATCHING: only stack layout (frame 96 vs 80) and one reordered arg setup
+void func_800C6320(UNKfunc_800C68A0_ARG0* arg0)
+{
+	f32 sp30[3];
+	Struct_800C5BE4 sp44;
+	void* ret;
+	s32 state;
 
+	ml_vec3f_copy(sp30, arg0->unk4C);
+	ret = func_800C5CC0(sp30, arg0->unk78, -1300.0f, arg0->unk84 | 0x20020, &sp44);
+	if (ret != NULL) {
+		if (0.0f <= sp44.unk0[1]) {
+			func_800C5F40(arg0, &sp44, 0);
+		}
+	}
+	ret = func_800C5CC0(sp30, arg0->unk74 - sp30[1] + 50.0f, arg0->unk74 - sp30[1] - 50.0f,
+	                    arg0->unk88, &sp44);
+	if (ret != NULL || arg0->unk9C != 0) {
+		func_800C5FCC(arg0, sp44.unkC, ret);
+	}
+	state = func_800C5E14(arg0);
+	if (state != 3) {
+		func_800C5A10(arg0, state);
+	}
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E9F060/func_800C6420.s")
+#else
+// NONMATCHING: only stack slots/register allocation and one delay-slot branch
+void func_800C6420(UNKfunc_800C68A0_ARG0* arg0)
+{
+	f32 sp30[3];
+	Struct_800C5BE4 sp44;
+	s32 flag;
+	s32 res;
+	void* ret;
+	f32 dy;
+	s32 state;
+
+	ml_vec3f_copy(sp30, arg0->unk4C);
+	flag = 0;
+	if (120.0f < (arg0->unk4C[1] - arg0->unk70)) {
+		flag = 1;
+	}
+	res = func_8001210C(1);
+	if (!flag || res) {
+		if (flag) {
+			arg0->unk8F = arg0->unk91;
+		}
+		ret = func_800C5CC0(sp30, arg0->unk78, -390.0f, arg0->unk84 | 0x20020, &sp44);
+		if (ret != NULL) {
+			if (sp44.unk0[1] >= 0.0f) {
+				func_800C5F40(arg0, &sp44, 0);
+			}
+		} else {
+			func_800C5F8C(arg0);
+		}
+	}
+	if (!flag || !res) {
+		if (flag) {
+			arg0->unk8E = arg0->unk90;
+		}
+		dy = arg0->unk74 - sp30[1];
+		ret = func_800C5CC0(sp30, dy + 140.0f, dy - 140.0f, arg0->unk88, &sp44);
+		if (ret != NULL || arg0->unk9C != 0) {
+			func_800C5FCC(arg0, sp44.unkC, ret);
+			arg0->unk92 = 1;
+		} else if (arg0->unk92 != 0) {
+			arg0->unk92 = 0;
+			arg0->unk8F = 1;
+		}
+	}
+	state = func_800C5E14(arg0);
+	if (state != 4) {
+		func_800C5A10(arg0, state);
+	}
+}
+#endif
 
 void func_800C65E0(UNKfunc_800C68A0_ARG0* arg0) {
     s32 pad[3];
