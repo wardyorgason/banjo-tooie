@@ -37,7 +37,50 @@ void func_80017864(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_800178C4.s")
 
+extern u8 D_8007AEE8[];
+extern s32 D_8007AEA0[];
+extern s32 D_8007AEB8[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017D74.s")
+#else
+// NONMATCHING: the -1 constant lands in $a1 (forcing an extra move a1,s0) where the original uses $v0; spills 4 bytes low
+s32 func_80017D74(s32 arg0, s32 arg1, f32 arg2) {
+    void* p;
+    s32* state;
+    s32 r;
+    s32 d;
+
+    p = func_80017810(arg0);
+    if (((s32*)p)[6] != 0) {
+        if (arg1 == -1) {
+            D_8007AEA0[arg0] = -1;
+            D_8007AEB8[arg0] = 0;
+            return 1;
+        }
+        state = &D_8007AEA0[arg0];
+        if (arg1 != *state) {
+            r = func_800260B0(p, arg1, state);
+            if (arg2 == 0.0f) {
+                func_80026330(p, arg1, state);
+                *state = arg1;
+                return 1;
+            }
+            if (r < arg1) {
+                d = arg1 - r;
+            } else {
+                d = r - arg1;
+            }
+            *state = arg1;
+            D_8007AEB8[arg0] = (s32)((f32)d / (arg2 * 30.0f));
+        }
+        return 1;
+    }
+    D_8007AEA0[arg0] = -1;
+    D_8007AEB8[arg0] = 0;
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2F380/func_80017EC0.s")
