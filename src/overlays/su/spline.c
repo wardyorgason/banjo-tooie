@@ -316,7 +316,71 @@ void suspline_entrypoint_16(void *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/suspline_entrypoint_17.s")
+#else
+// NONMATCHING: frame 8 bytes bigger (192 vs 184), one extra saved reg (s6), stack slots +8
+void suspline_entrypoint_17(void *arg0) {
+    Suspline *s = (Suspline *)arg0;
+    f32 *pa[4];
+    f32 *pb[4];
+    f32 v[4][3];
+    s16 idx[4];
+    f32 pos;
+    f32 r;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    pos = s->unk58;
+    ml_vec3f_copy(s->unk48, s->unk3C);
+    for (i = 0; i < s->unk88; i++) {
+        pa[i] = (f32 *)((u8 *)arg0 + s->unk68[i]);
+    }
+    for (i = 0; i < s->unk89; i++) {
+        pb[i] = (f32 *)((u8 *)arg0 + s->unk70[i]);
+    }
+    n = s->unk78;
+    if (n >= 4) {
+        r = func_80800224_suspline(arg0, &pos, idx);
+        for (j = 0; j < s->unk88; j++) {
+            ml_vec3f_copy(v[0], pa[j] + idx[0] * 3);
+            ml_vec3f_copy(v[1], pa[j] + idx[1] * 3);
+            ml_vec3f_copy(v[2], pa[j] + idx[2] * 3);
+            ml_vec3f_copy(v[3], pa[j] + idx[3] * 3);
+            if (func_808000B4_suspline(arg0, j) != 0) {
+                func_800F0EF0(4, v[0]);
+            }
+            _mlspline_entrypoint_4(r, 4, v[0], (f32 *)((u8 *)arg0 + 0x3C + j * 12));
+        }
+        for (j = 0; j < s->unk89; j++) {
+            v[0][0] = pb[j][idx[0]];
+            v[0][1] = pb[j][idx[1]];
+            v[0][2] = pb[j][idx[2]];
+            v[0][3] = pb[j][idx[3]];
+            _mlspline_entrypoint_9(r, 4, v[0], (f32 *)((u8 *)arg0 + 0x30 + j * 4));
+        }
+    } else if (n == 3) {
+        for (j = 0; j < s->unk88; j++) {
+            _mlspline_entrypoint_2(pos, n, pa[j], (f32 *)((u8 *)arg0 + 0x3C + j * 12));
+        }
+        for (j = 0; j < s->unk89; j++) {
+            _mlspline_entrypoint_3(pos, n, pb[j], (f32 *)((u8 *)arg0 + 0x30 + j * 4));
+        }
+    } else {
+        for (j = 0; j < s->unk88; j++) {
+            _mlspline_entrypoint_0(pos, n, pa[j], (f32 *)((u8 *)arg0 + 0x3C + j * 12));
+        }
+        for (j = 0; j < s->unk89; j++) {
+            _mlspline_entrypoint_1(pos, n, pb[j], (f32 *)((u8 *)arg0 + 0x30 + j * 4));
+        }
+    }
+    if (0.9999f < pos) {
+        pos = 0.9999f;
+    }
+    s->unk58 = pos;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/spline/func_80800C8C_suspline.s")
