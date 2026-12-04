@@ -97,6 +97,11 @@ f32 time_getDelta(void);
 f32 func_80013970(f32);
 f32 mlAbsF(f32);
 s32 _badeathmatch_entrypoint_9(PlayerState *, s32);
+s32 func_8001210C(s32);
+void graphics_setTextFont(s32);
+void graphics_setTextAlpha(s32);
+void func_800B80D0(GraphicsBuffers *);
+void func_800B8E28(GraphicsBuffers *, s32, s32, char *);
 
 s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
 
@@ -153,13 +158,116 @@ void func_80800140_sumultiscore(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_2.s")
+s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4) {
+    s32 order[4];
+    s32 rank[4];
+    s32 val[4];
+    s32 unk[4];
+    s32 i;
+    s32 n;
 
+    for (i = 0; i < arg4; i++) {
+        order[i] = i;
+        val[i] = arg0[i];
+        unk[i] = 0;
+    }
+    if (arg3 == 0) {
+        sumultiscore_entrypoint_0(val, order, arg4);
+        func_800AA200(0);
+    } else {
+        sumultiscore_entrypoint_1(val, order, arg4);
+        func_800AA200(1);
+    }
+    func_80800140_sumultiscore(val, unk, rank, arg4);
+    for (i = 0; i < arg4; i++) {
+        arg1[order[i]] = rank[i];
+        arg2[order[i]] = unk[i];
+    }
+    if (func_800D3948()) {
+        n = _gcstatusDll_entrypoint_11();
+        for (i = 0; i < n; i++) {
+            func_800AA20C(i, arg0[i]);
+        }
+    }
+    if (rank[0] == rank[1]) {
+        return 0;
+    }
+    return order[0] + 1;
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_3.s")
+#else
+// NONMATCHING: same ops and offsets; the four s32 locals sit 8 bytes higher in the frame (original has 8 bytes of padding above them); register numbers
+void sumultiscore_entrypoint_3(MsSetup *arg0) {
+    s32 a;
+    s32 b;
+    s32 c;
+    s32 d;
+    s32 i;
+    MsRow *row;
+    MsRow *cur;
+
+    arg0->count = _gcstatusDll_entrypoint_11();
+    row = (MsRow *)((u8 *)arg0 + 0x28);
+    for (i = 0; i < arg0->count; i++) {
+        cur = row;
+        func_800A8A04(func_800A940C(i), &a, &b, &c, &d);
+        row++;
+        row[-1].q[0] = a + 0x1C;
+        row[-1].q[1] = b + 0xE;
+        row[-1].q[2] = c / 2 + a;
+        row[-1].q[3] = b + 0xE;
+        row[-1].q[4] = c + a - 0x1C;
+        row[-1].q[5] = b + 0xE;
+        row[-1].q[6] = a + 0x1C;
+        row[-1].q[7] = d + b - 0xE;
+        row[-1].q[8] = c + a - 0x1C;
+        cur->q[9] = d + b - 0xE;
+        cur->q[10] = c / 2 + a;
+        cur->q[11] = d / 2 + b;
+    }
+    arg0->unk0 = 0;
+    sumultiscore_entrypoint_4(arg0, 0, 5, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_4.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_5.s")
+#else
+// NONMATCHING: same operations; addu operands swapped, sw a3 / sb zero store order, v1 spill at sp+24 not sp+28
+void sumultiscore_entrypoint_5(MsData *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    u8 *row;
+    MsRow *p;
+    MsCell *old;
+    MsCell *dst;
+    MsCell *src;
+
+    row = (u8 *)arg0 + arg1 * 0x13C;
+    p = (MsRow *)(row + 0x28);
+    src = (MsCell *)(row + 0x40 + arg0->unk4[arg2] * 0x20);
+    dst = (MsCell *)(row + 0x40 + arg0->unk4[0] * 0x20);
+    if (*(s32 *)(row + 0x160) != 0) {
+        old = &p->cells[arg0->unk4[p->slot]];
+        old->unk6 = dst->unk6;
+    }
+    p->slot = arg2;
+    dst->unk1 = src->unk1;
+    dst->unk1C = arg3;
+    dst->unk10 = src->unk10;
+    dst->unk6 = src->unk6;
+    src->unk6 = 0;
+    if (arg2 == 3) {
+        dst->unk4 = 0;
+        dst->unk2 = D_808014B0_sumultiscore[arg3];
+        dst->unk8 = _badeathmatch_entrypoint_9(character_getPlayerState(arg1), arg3);
+        dst->unk5 = 0;
+        dst->unk14 = 1.0f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_6.s")
 
@@ -282,9 +390,11 @@ typedef struct {
     u16 unk2;
     u8 unk4;
     u8 unk5;
-    u8 pad6[4];
+    u8 unk6;
+    u8 unk7;
+    s16 unk8;
     s8 unkA;
-    u8 padB;
+    s8 unkB;
     s8 unkC;
     s8 unkD;
     u8 padE[2];
@@ -314,7 +424,38 @@ void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_808011E0_sumultiscore.s")
+#else
+// NONMATCHING: register numbers of the unkA/unkB/x/y loads (t8/t9, t1/t2 swapped); halving branch laid out as beqzl/b instead of bnezl; float and "%d" constants at .rodata+offset, not the R_ labels
+void func_808011E0_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2, GraphicsBuffers *arg3) {
+    char buf[16];
+    s32 x;
+    s32 y;
+    s32 alpha;
+
+    x = arg1->unkA + arg0[arg1->unk1].x;
+    y = arg1->unkB + arg0[arg1->unk1].y;
+    if (arg1->unk0 == 5) {
+        if (arg1->unk7 == 0 || func_8001210C(8) == 0) {
+            alpha = arg1->unk5 >> 1;
+        } else {
+            alpha = arg1->unk5;
+        }
+        graphics_setTextFont(0);
+        graphics_setTextAlpha(alpha);
+        func_800B80D0(arg3);
+        sprintf(buf, "PLAYER %d", arg2 + 1);
+        func_800B8E28(arg3, x - 0x20, y - 0xC, buf);
+    }
+    alpha = (s32)((f32)arg1->unk5 * 0.667f);
+    graphics_setTextFont(3);
+    graphics_setTextAlpha(alpha);
+    func_800B80D0(arg3);
+    sprintf(buf, "%d", arg1->unk8);
+    func_800B8E28(arg3, x, y, buf);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80801340_sumultiscore.s")
