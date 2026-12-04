@@ -428,6 +428,54 @@ Actor* func_80108C90(PropId prop, s32* coords, u32 arg2, Prop* arg3)
 	return actorData->unk38_func(coords, arg2, actorData, temp_v0_2, arg3);
 }
 
+typedef struct {
+    s16 pos[2];
+    u32 unk4;
+    u8 pad8[8];
+    u32 unk10;
+} LocalProp1EE1510;
+
+s16* _gccubesearch_entrypoint_17(s32, s16**);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108CF4.s")
+#else
+// NONMATCHING: frame 48 vs 40 and flag slot 36(sp) vs 32(sp); loop value re-materialised once instead of twice; register choices and delay-slot filling
+Prop* func_80108CF4(PropId arg0) {
+    s32 sp20;
+    LocalProp1EE1510* p;
+    LocalProp1EE1510* q;
+    Prop* ret;
+
+    p = (LocalProp1EE1510*)_gccubesearch_entrypoint_17(arg0, NULL);
+    sp20 = 1;
+    ret = NULL;
+    if (p != NULL) {
+        if ((p->unk10 << 11) >> 21 != 0) {
+            sp20 = 0;
+            q = (LocalProp1EE1510*)((p->unk10 << 11) >> 21);
+            do {
+                p = (LocalProp1EE1510*)_gccubesearch_entrypoint_17((s32)q, NULL);
+                if (p == NULL) {
+                    break;
+                }
+                if ((p->unk4 & 1) != 1) {
+                    break;
+                }
+                q = (LocalProp1EE1510*)((p->unk10 << 11) >> 21);
+            } while (q != 0);
+        }
+    }
+    if (sp20 == 1 || p == NULL) {
+        ret = NULL;
+    } else {
+        ret = (Prop*)p;
+        if ((p->unk4 & 1) == 1) {
+            ret = NULL;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE1510/func_80108DC0.s")
