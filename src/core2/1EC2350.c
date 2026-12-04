@@ -334,7 +334,33 @@ void func_800E9574(void) {
     D_80123510 = 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC2350/func_800E95AC.s")
+#else
+// NONMATCHING: register allocation / instruction scheduling only; same loads, stores, constants and branches
+void func_800E95AC(u32 arg0, s32 arg1) {
+    u32 time;
+    s32 i;
+    s32 limit;
+
+    time = func_8001211C();
+    limit = D_80123514[arg1];
+    for (i = D_8012351C[arg1]; i < limit; i++) {
+        if (D_8012D690.unk190[i] == -1) {
+            continue;
+        }
+        if (D_8012D690.unk0[i] != 0) {
+            continue;
+        }
+        if (arg0 >= time - D_8012D690.unk50[i]) {
+            continue;
+        }
+        D_80132650[(D_8012D690.unk230[i] + D_80132560[D_8012D690.unk190[i]]) * 2 + arg1] = 0xFF;
+        D_8012D690.unk190[i] = -1;
+        D_8012D690.unk4EC8[arg1]--;
+    }
+}
+#endif
 
 void func_800E96B0(s32 arg0) {
     func_800E95AC(200, arg0);
