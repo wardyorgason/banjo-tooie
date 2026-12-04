@@ -14,11 +14,13 @@ extern s32 func_8001211C(void);
 extern void ml_vec3f_copy(f32 dst[3], f32 src[3]);
 extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 extern f32 D_80127938[];
+extern f32 D_80127968[];
 extern f32 D_80125610;
 extern f32 ml_vec3f_magnitude_sq(f32 *);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern void ml_vec3f_cross_product(f32 *, f32 *, f32 *);
 extern f32 sqrtf(f32);
+extern void ml_vec3s_to_vec3f(f32 *, s16 *);
 extern void func_80019CD4(void);
 extern void func_8001980C(f32 *, f32 *, f32, f32 *);
 extern void func_800193C4(f32 *, f32 *);
@@ -54,7 +56,33 @@ void func_800AA2A0(s16 *arg0, s32 *arg1, f32 *arg2) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA3B4.s")
+#else
+// NONMATCHING: saved-register assignment and instruction scheduling only
+void func_800AA3B4(u16 *arg0, u8 *arg1) {
+    u8 *src;
+    f32 *dst;
+    f32 *tbl;
+
+    if (arg0 != NULL) {
+        tbl = D_80127938;
+        dst = D_80127938;
+        arg1 += 0x18;
+        do {
+            src = arg1 + (*arg0 << 4);
+            ml_vec3s_to_vec3f(dst, (s16 *)src);
+            arg0++;
+            dst += 3;
+            tbl[9] = (f32)(u32)src[0xC];
+            tbl[10] = (f32)(u32)src[0xD];
+            tbl[11] = (f32)(u32)src[0xE];
+            tbl[12] = (f32)(u32)src[0xF];
+            tbl += 4;
+        } while (tbl != D_80127968);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AA4D4.s")
 
