@@ -945,7 +945,33 @@ void* func_80093738(PlayerState* arg0)
     return asset_load(arg0->unk50->unk9C);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_8009375C.s")
+void func_8009375C(PlayerState* arg0, void* arg1, s32 arg2)
+{
+    AnimCtrl* sp2C;
+    s16 sp2A;
+    void* sp24;
+    s32 sp20;
+
+    sp20 = *(s32*)((u8*)arg1 + 4) + 0x40;
+    switch (arg2) {
+    case 0:
+        sp24 = func_80092B04(arg0, 0);
+        sp2A = *(s16*)arg0->unk50;
+        sp2C = baanim_getAnimCtrlPtr(arg0);
+        arg0->unk50->unk10 = 1;
+        arg0->unk50->unk8 = sp20;
+        break;
+    case 1:
+        sp24 = func_80093738(arg0);
+        sp2A = *(s16*)&arg0->unk50->unk90;
+        sp2C = func_8008D04C(arg0);
+        arg0->unk50->unkA1 = 1;
+        arg0->unk50->unk94 = sp20;
+        break;
+    }
+    func_8008C200(sp2A, (s32)func_800B27E0(sp24), (void*)func_8008AEDC(sp2C));
+    func_800AE598(func_800AE080(sp2A), (u8*)arg1 + 4);
+}
 
 typedef struct {
     s16 unk0;
