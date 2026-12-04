@@ -26,6 +26,10 @@ u32 func_800FDC28(u32);
 void func_80101FDC(Actor *, u32);
 void func_800F7C0C(s32, s32, f32);
 void func_800F8300(s32, s32, f32 *);
+void _sumultiscore_entrypoint_6(void *);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 func_800C954C(void);
+s32 flag_getValue(s32);
 
 /* prototypes for this unit (monsterinterior) */
 void func_80101074(void *);
@@ -262,7 +266,68 @@ void func_80800DA4_chmonsterinterior(Actor *arg0)
     _sumultiscore_entrypoint_4(mem + 0x28, 8, 0, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800E0C_chmonsterinterior.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40, stack slots 8 low, register names, scheduling; 0.6f from .rodata vs R_ label
+void func_80800E0C_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem;
+    s32 s1;
+    s32 s2;
+    s32 s3;
+    f32 r;
+    Actor *a;
+
+    a = arg0;
+    mem = actor_getAdditionalMem(a, 0);
+    _sumultiscore_entrypoint_6(mem + 0x28);
+    switch (a->unk70_10) {
+    case 1:
+        if (func_800C954C()) {
+            return;
+        }
+        if (flag_getValue(0x6AD)) {
+            return;
+        }
+        _subaddiedialog_entrypoint_11(a->unk0, 0xCEC, 7, NULL, 0xB3);
+        func_80101FDC(a, 2);
+        break;
+    case 3:
+        if (func_800CEAD0(a->unk6C_0 & 0x1FF)) {
+            func_808011BC_chmonsterinterior(a);
+            return;
+        }
+        s1 = _subaddiefind_entrypoint_9(0x453);
+        s2 = _subaddiefind_entrypoint_9(0x452);
+        s3 = _subaddiefind_entrypoint_9(0x454);
+        if (s3 + s2 + s1 >= 5) {
+            return;
+        }
+        r = rand_fBounded(0.5f, 1.0f);
+        if (func_800D9154((f32 *)((u8 *)a + 0x58), r / (f32)_gcstatusDll_entrypoint_11())) {
+            r = rand_f();
+            if (r < 0.25f) {
+                s1 = 0;
+            } else if (r < 0.6f) {
+                s1 = 1;
+            } else {
+                s1 = 2;
+            }
+            func_80108B04(a, s1);
+        }
+        break;
+    case 4:
+        if (!_susubgame_entrypoint_9()) {
+            return;
+        }
+        _susubgame_entrypoint_5(a, (s32)(mem + 0x10), 5, 1, 0);
+        _subaddiedialog_entrypoint_11(a->unk0, *(s32 *)(mem + 8), *(s32 *)(mem + 0xC), NULL, 0xB3);
+        func_80101FDC(a, 5);
+        break;
+    }
+}
+#endif
 
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void func_8080101C_chmonsterinterior(Actor *arg0, s32 arg1)
