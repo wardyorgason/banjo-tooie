@@ -32,6 +32,14 @@ void flag_setValueFalse(GameFlag);
 s32 flag_getValue(GameFlag);
 s32 map_getCurrent(void);
 void _chmrtannoy_entrypoint_0(void);
+void _sumumbofx_entrypoint_15(void*, f32);
+void _sumumbofx_entrypoint_16(void*, f32);
+void _sumumbofx_entrypoint_17(void*, f32);
+void _sumumbofx_entrypoint_18(void*, f32);
+void func_80801CD8_chfactorymagnet(Actor*);
+void func_8010A624(Actor*);
+void func_8010A63C(Actor*);
+void flag_setValueTrue(GameFlag);
 s32 func_800C05B8(s32, s32, f32*, void*, s32, s32, s32);
 void* actor_getAdditionalMem(Actor*, u32);
 s32 func_800C8A98(void);
@@ -178,7 +186,84 @@ void func_8080083C_chfactorymagnet(Actor* arg0)
     func_800F4EC8(character_getActiveIndex(), sp24, 500.0f, 0.0f, 200.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800898_chfactorymagnet.s")
+void func_80800898_chfactorymagnet(Actor* arg0, s32 arg1)
+{
+    void* sp;
+
+    switch (arg1) {
+    case 1:
+        *(f32*)((u8*)arg0 + 0x58) = 0.0f;
+        func_8010A624(arg0);
+        break;
+    case 2:
+        func_8010A63C(arg0);
+        break;
+    case 4:
+        event_sendToActorsOfType(0x50F, 0xA, 0);
+        *(f32*)((u8*)arg0 + 0x58) = 1.0f;
+        *(f32*)((u8*)arg0 + 0x18) = 20.0f;
+        if (flag_getValue(0x19E) == 0) {
+            _capod_entrypoint_13(*(Unk80132ED0**)arg0, 0, 0, 0x850);
+        }
+        break;
+    case 5:
+        event_sendToActorsOfType(0x50F, 0x4F, 0);
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 0x3C;
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 4) {
+            func_80801CD8_chfactorymagnet(arg0);
+        }
+        break;
+    case 6:
+        if (flag_getValue(0x19E) == 0) {
+            flag_setValueTrue(0x19E);
+        }
+        break;
+    case 8:
+        sp = func_80800E40_chfactorymagnet(arg0);
+        _capod_entrypoint_13(*(Unk80132ED0**)arg0, 0, 2, 0x10);
+        flag_setValueTrue(0xA06);
+        event_sendToActorsOfType(0x2B0, 0xBB, 0xA);
+        _sumumbofx_entrypoint_15(sp, 3.0f);
+        flag_setValueTrue(0x57E);
+        func_8010A63C(arg0);
+        break;
+    case 9:
+        _sumumbofx_entrypoint_18(actor_getAdditionalMem(arg0, 0), 3.0f);
+        _chglowbo_entrypoint_6();
+        break;
+    case 11:
+        _sumumbofx_entrypoint_17(actor_getAdditionalMem(arg0, 0), 2.0f);
+        func_8010A63C(arg0);
+        break;
+    case 12:
+        _sumumbofx_entrypoint_17(actor_getAdditionalMem(arg0, 0), 2.0f);
+        break;
+    case 13:
+        _sumumbofx_entrypoint_16(actor_getAdditionalMem(arg0, 0), 4.0f);
+        break;
+    case 14:
+        actor_getAdditionalMem(arg0, 0);
+        _sumumbofx_entrypoint_1(arg0, 0);
+        func_8010A800(arg0, 0);
+        break;
+    case 15:
+        *(f32*)((u8*)arg0 + 0x1C) = 1.5f;
+        break;
+    case 17:
+        func_8010A63C(arg0);
+        *(f32*)((u8*)arg0 + 0x58) = 1.0f;
+        *(f32*)((u8*)arg0 + 0x34) = 1.0f;
+        *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(2.0f, 20.0f);
+        break;
+    case 3:
+    case 7:
+    case 10:
+    case 16:
+    default:
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800B20_chfactorymagnet.s")
