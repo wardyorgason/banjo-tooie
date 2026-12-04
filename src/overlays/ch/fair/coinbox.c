@@ -88,7 +88,28 @@ void func_80800174_chfaircoinbox(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fair/coinbox/func_808001C8_chfaircoinbox.s")
+#else
+// NONMATCHING: register numbers only (lhu/srl into $v0 instead of $v1)
+void func_808001C8_chfaircoinbox(Actor *arg0)
+{
+    func_8008FB10(arg0->position, 120.0f, 0.0f, 92.0f);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(func_80800050_chfaircoinbox(arg0))) {
+            func_808000A4_chfaircoinbox(arg0, 3);
+        } else {
+            func_808002CC_chfaircoinbox(arg0);
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        break;
+    }
+}
+#endif
 
 void func_80800264_chfaircoinbox(Actor *arg0, s32 arg1, s32 arg2)
 {
