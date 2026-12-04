@@ -16,6 +16,16 @@ s32 func_80801180_chmonsterinterior(Actor *, s32, s32);
 s32 func_80800A44_chmonsterinterior(Actor *, s32);
 void _subaddiemulti_entrypoint_1(s32, s32);
 void func_800BF544(s32, s32, s32);
+void _subaddiemulti_entrypoint_2();
+s32 _gcstatusDll_entrypoint_11(void);
+s32 func_800D3948(void);
+s32 func_800F7B9C(s32, u32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+u32 func_800FDC28(u32);
+void func_80101FDC(Actor *, u32);
+void func_800F7C0C(s32, s32, f32);
+void func_800F8300(s32, s32, f32 *);
 
 extern ActorData D_80801E80_chmonsterinterior;
 ActorData* chmonsterinterior_entrypoint_0()
@@ -125,7 +135,30 @@ void func_8080060C_chmonsterinterior(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080068C_chmonsterinterior.s")
+#else
+// NONMATCHING: register names; float 0.01f in .rodata vs R_ label; 0x3C arg const-folded vs cvt.s.w
+void func_8080068C_chmonsterinterior(Actor *arg0)
+{
+    s32 i;
+
+    _subaddiemulti_entrypoint_2();
+    func_80101FDC(arg0, 3);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (!func_800D3948()) {
+            func_800F7B9C(i, 0x73);
+            func_800F7C0C(i, 0x5F, -1.0f);
+        } else {
+            func_800F7C0C(i, 0x5F, -1.0f);
+        }
+    }
+    func_800CE8D8(arg0->unk6C_0, 0x3C, 0x3C);
+    func_800CE88C(arg0->unk6C_0, 1);
+    arg0->unk58 = 0.01f;
+    func_800FDC28(0xC);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080078C_chmonsterinterior.s")
 
@@ -205,7 +238,6 @@ s32 func_80801050_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 }
 
 void func_8080068C_chmonsterinterior(Actor *);
-void _subaddiemulti_entrypoint_2();
 void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 {
     switch (arg1) {
