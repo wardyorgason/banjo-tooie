@@ -2,6 +2,10 @@
 #include "gl/cutDll.h"
 
 void func_80800314_chfantasyathlete(void *arg0);
+int func_800F00A4(f32 *, f32, f32, f32, f32 *);
+f32 func_800F1CF0(f32 *, f32 *);
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+void ml_vec3f_normalizeMagnitude(f32 *);
 
 void func_80800000_chfantasyathlete(s32 arg0, s32 arg1) {
     if (arg1 != 0) {
@@ -21,7 +25,36 @@ void func_80800000_chfantasyathlete(s32 arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_8080094C_chfantasyathlete.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801114_chfantasyathlete.s")
+#else
+// NONMATCHING: stack slot of the local vector (0x2C vs 0x28) and the flag/branch layout of the d >= 0 test differ
+s32 func_80801114_chfantasyathlete(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, f32 *arg6)
+{
+    f32 sp28[3];
+    f32 d;
+    s32 ret;
+
+    if (func_800F00A4(arg2, arg4, 1000.0f, 0.0f, arg5) != 0)
+    {
+        ml_getdiff_vec3f(sp28, arg5, arg3);
+        ml_vec3f_normalizeMagnitude(sp28);
+        d = func_800F1CF0(arg1, sp28);
+        ret = 0;
+        if (0.0f <= d)
+        {
+            if (*arg6 <= 0.0f)
+            {
+                ret = 1;
+            }
+        }
+        *arg6 = d;
+        return ret;
+    }
+    *arg6 = 1.0f;
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_808011E4_chfantasyathlete.s")
 
