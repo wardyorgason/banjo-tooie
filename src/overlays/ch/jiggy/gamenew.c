@@ -353,7 +353,66 @@ void func_80800B88_chjiggygamenew(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800CC0_chjiggygamenew.s")
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+} ChJiggyRect;
+
+extern ChJiggyRect D_80803D8C_chjiggygamenew[];
+s32 _glglobalsettings_entrypoint_3(void);
+extern int func_800E4140(s32, s32);
+void func_808035FC_chjiggygamenew(Unk80132ED0 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_808019E0_chjiggygamenew.s")
+#else
+// NONMATCHING: branch-likely vs plain branch + delay-slot filling on the rect test, spill slots 8 apart
+// (pos/p swapped in the frame), instruction scheduling of the f22/f20 setup; same loads/stores/ops
+s32 func_808019E0_chjiggygamenew(Unk80132ED0 *arg0)
+{
+    f32 p[3];
+    f32 pos[2];
+    f32 best;
+    s32 bestIdx;
+    s32 i;
+    s32 sel;
+    ChJiggyRect *rect;
+    f32 *tbl;
+
+    bestIdx = 0;
+    func_808035FC_chjiggygamenew(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C), pos);
+    sel = _glglobalsettings_entrypoint_3() ? 1 : 0;
+    rect = &D_80803D8C_chjiggygamenew[sel];
+    best = -1.0f;
+    if (rect->unk0 <= pos[0] && pos[0] <= rect->unk4 && rect->unk8 <= pos[1] && pos[1] <= rect->unkC) {
+        tbl = D_80803AE0_chjiggygamenew[0];
+        for (i = 0; i < 0x14; i++) {
+            func_800E4140((s32)tbl, (s32)p);
+            if (best == -1.0f || (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]) < best) {
+                best = (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]);
+                bestIdx = i;
+            }
+            tbl += 3;
+        }
+        return bestIdx + 0x15;
+    }
+    tbl = D_80803BD0_chjiggygamenew[0];
+    for (i = 0; i < 0x14; i++) {
+        func_800E4140((s32)tbl, (s32)p);
+        if (best == -1.0f || (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]) < best) {
+            best = (pos[1] - p[1]) * (pos[1] - p[1]) + (pos[0] - p[0]) * (pos[0] - p[0]);
+            bestIdx = i;
+        }
+        tbl += 3;
+    }
+    if (best < 625.0f) {
+        return bestIdx + 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801C20_chjiggygamenew.s")
