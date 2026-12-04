@@ -514,7 +514,28 @@ s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BCC8.s")
+#else
+// NONMATCHING: stack slots 4 bytes off, scheduling of -30.0f/lw a1,a3, final mul.s operand order
+s32 func_8010BCC8(Actor* arg0, f32* arg1, s32 arg2) {
+    Actor* actor;
+    f32 sp34[3];
+    f32 t;
+    f32 r;
+
+    actor = (Actor*)arg2;
+    if (*(u16*)((u8*)actor + 0x62) == 0) {
+        return 0;
+    }
+    ml_vec3f_copy(sp34, actor->position);
+    sp34[1] += actor->scale * (f32)*(s16*)((u8*)arg0 + 0x88);
+    t = actor->scale * (f32)(*(s16*)((u8*)arg0 + 0x8A) - *(s16*)((u8*)arg0 + 0x88));
+    r = func_8010A40C(arg0);
+    return func_8010BB5C(arg0, arg1, sp34, t, -30.0f,
+        r * ((f32)*(u16*)((u8*)actor + 0x62) * actor->scale));
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BDB0.s")
