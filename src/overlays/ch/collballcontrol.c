@@ -1,8 +1,10 @@
+#define collectable_isSpawned collectable_isSpawned_header_proto
 #include "common.h"
 #include "core2/1E93440.h"
 #include "core2/1E965B0.h"
 #include "core2/1ED8C80.h"
 #include "su/baddiedialog.h"
+#undef collectable_isSpawned
 
 /* prototypes and data for this worker's functions */
 void func_8080014C_chcollballcontrol(Actor *arg0);
@@ -302,7 +304,81 @@ void func_80800D60_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern s32 D_80804D7C_chcollballcontrol[];
+s32 collectable_isSpawned(s32);
+void _sukickball_entrypoint_18(Actor *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800DD8_chcollballcontrol.s")
+#else
+// NONMATCHING: register allocation (loop counters in v1 spilled vs s-regs), frame size; collectable_isSpawned called with 1 arg (header proto renamed at file top)
+void func_80800DD8_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    u8 k;
+    u8 *m;
+    s32 j;
+    s32 i;
+    Actor *obj;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[0x3C] = 0;
+    if (activePlayer_includedInTransformMask(0x80) == 0) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    flag_setValue(0x65A, 1);
+    k = _sukickball_entrypoint_3();
+    mem[0x39] = k;
+    mem[0x3A] = D_80804D7C_chcollballcontrol[k];
+    switch (k) {
+    case 0:
+        func_80800D60_chcollballcontrol(arg0, flag_getValue(0x368), mem[0x39]);
+        break;
+    case 1:
+        func_80800D60_chcollballcontrol(arg0, flag_getValue(0x369), mem[0x39]);
+        break;
+    case 2:
+        func_80800D60_chcollballcontrol(arg0, collectable_isSpawned(0x44), mem[0x39]);
+        break;
+    case 4:
+        for (i = 0; i < 8; i++) {
+            if (func_800F6438(i) != 0) {
+                func_800F4CEC(i, 0);
+            }
+        }
+        mem[0x3A] = _gcstatusDll_entrypoint_11();
+        break;
+    }
+    for (i = 0, j = 0; i < mem[0x3A]; i++, j += 4) {
+        m = actor_getAdditionalMem(arg0, 0);
+        m[0x34 + i] = 0;
+        *(s32 *)(m + 0x10 + j) = 0;
+    }
+    if (mem[0x39] == 4) {
+        mem[0xA] = 1;
+    } else {
+        mem[0xA] = 2;
+    }
+    mem[0xB] = 1;
+    mem[0xC] = 1;
+    mem[0xD] = 1;
+    for (i = 0; i < mem[0x3A]; i++) {
+        switch (mem[0xA + i]) {
+        case 1:
+            obj = func_801084B0(0x19F, &arg0);
+            *(Unk80132ED0 **)(mem + 0x10 + i * 4) = obj->unk0;
+            obj->unk3C = arg0->unk0;
+            break;
+        case 2:
+            break;
+        }
+        func_80801108_chcollballcontrol(arg0, i);
+    }
+    _sukickball_entrypoint_18(arg0);
+    mem[0x3C] = 1;
+}
+#endif
 
 void func_80801038_chcollballcontrol(Actor *arg0)
 {
