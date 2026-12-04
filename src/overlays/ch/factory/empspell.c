@@ -35,9 +35,331 @@ void func_80801B2C_chfactoryempspell(Actor*);
 void func_808016AC_chfactoryempspell(Actor*);
 void func_80801FE0_chfactoryempspell(Actor*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800000_chfactoryempspell.s")
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern void func_80101FDC(Actor*, u32);
+extern Actor* _subaddiefind_entrypoint_2(s32, s32*);
+extern Actor* _subaddiefind_entrypoint_3(s32, s32*);
+extern void flag_setValueTrue(s32);
+extern s32 event_sendToActorsOfType(s32, s32, s32);
+extern void _capod_entrypoint_13(void*, s32, u32, u32);
+extern void _chglowbo_entrypoint_6(void);
+extern s32 func_800CEAA8(s32);
+extern s32 func_800CEA84(s32);
+extern void _sumumbofx_entrypoint_15(void*, f32);
+extern void _sumumbofx_entrypoint_16(void*, f32);
+extern void _sumumbofx_entrypoint_17(void*, f32);
+extern void _sumumbofx_entrypoint_18(void*, f32);
+extern void _sumumbofx_entrypoint_20(void*, f32);
+extern void _sumumbofx_entrypoint_5(void*, f32);
+extern f32 _sumumbofx_entrypoint_26(void*);
+extern s32 _sumumbofx_entrypoint_27(void*);
+void func_80801130_chfactoryempspell(s32, void*, f32);
+void func_808012C0_chfactoryempspell(f32, f32);
+void func_80801844_chfactoryempspell(Actor*);
+void func_80801C00_chfactoryempspell(Actor*, f32);
+void func_80800A08_chfactoryempspell(Actor*);
 
+extern s32 _subaddiedialog_entrypoint_11(void*, u32, u32, f32*, u32);
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800000_chfactoryempspell.s")
+#else
+// NONMATCHING: frame 144 vs 152 (stack slots uniformly 8 lower), register choice, jump-table and R_ labels
+void func_80800000_chfactoryempspell(Actor* arg0)
+{
+    func_80800A08_chfactoryempspell(arg0);
+    switch (arg0->unk70_10) {
+    case 2: {
+        u8* mem;
+        if (flag_getValue(0x9DE)) {
+            func_80801F30_chfactoryempspell(arg0);
+            mem = actor_getAdditionalMem(arg0, 0);
+            _sumumbofx_entrypoint_15(mem, 3.0f);
+            _capod_entrypoint_13(arg0->unk0, 0, 0xA, 0x810);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFEF;
+            flag_setValueTrue(0xA05);
+            event_sendToActorsOfType(0x2B0, 0xBB, 0xB);
+            func_80101FDC(arg0, 3);
+            flag_setValueTrue(0x57F);
+        }
+        break;
+    }
+    case 3: {
+        u8* mem;
+        mem =actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, 1.0f);
+        func_80801C00_chfactoryempspell(arg0, 1.0f);
+        if (_sumumbofx_entrypoint_27(mem)) {
+            _sumumbofx_entrypoint_18(mem, 3.0f);
+            func_80101FDC(arg0, 4);
+        }
+        break;
+    }
+    case 4: {
+        u8* mem;
+        mem =actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, 0.75f);
+        _sumumbofx_entrypoint_5(mem, 1.5f);
+        func_80801C00_chfactoryempspell(arg0, _sumumbofx_entrypoint_26(mem));
+        if (_sumumbofx_entrypoint_27(mem)) {
+            _sumumbofx_entrypoint_17(mem, 5.0f);
+            func_80101FDC(arg0, 5);
+        }
+        break;
+    }
+    case 5: {
+        s32 sp;
+        Actor* p1;
+        Actor* p2;
+        u8* mem;
+        p1 =_subaddiefind_entrypoint_2(0x3BA, &sp);
+        p2 = _subaddiefind_entrypoint_3(0x3BA, &sp);
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, *(f32*)((u8*)p1 + 0x34));
+        func_80801C00_chfactoryempspell(arg0, *(f32*)((u8*)p1 + 0x34));
+        if (p1->unk70_10 == 3) {
+            func_80101FDC(p1, 5);
+            *(f32*)((u8*)p1 + 0x34) = 1.0f;
+            func_80101FDC(p2, 5);
+            *(f32*)((u8*)p2 + 0x34) = 1.0f;
+            func_80101FDC(arg0, 6);
+            _sumumbofx_entrypoint_20(mem, 5.0f);
+        }
+        break;
+    }
+    case 6: {
+        u8* mem;
+        mem =actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, 1.0f);
+        func_808012C0_chfactoryempspell(0.1f, 0.1f);
+        func_80801E9C_chfactoryempspell(arg0, 0x3F800000);
+        func_80801C00_chfactoryempspell(arg0, 1.0f);
+        if (_sumumbofx_entrypoint_27(mem)) {
+            *(u8*)((u8*)arg0 + 0x65) |= 8;
+            func_80101FDC(arg0, 7);
+            _sumumbofx_entrypoint_20(mem, 5.0f);
+        }
+        break;
+    }
+    case 7: {
+        s32 sp;
+        Actor* p1;
+        Actor* p2;
+        u8* mem;
+        f32 v;
+        p1 =_subaddiefind_entrypoint_2(0x3BA, &sp);
+        p2 = _subaddiefind_entrypoint_3(0x3BA, &sp);
+        mem = actor_getAdditionalMem(arg0, 0);
+        v = 1.0f - _sumumbofx_entrypoint_26(mem);
+        *(f32*)((u8*)p1 + 0x34) = v;
+        *(f32*)((u8*)p2 + 0x34) = v;
+        func_80801130_chfactoryempspell((s32)arg0, mem, v);
+        func_808012C0_chfactoryempspell(0.2f, 0.2f);
+        func_80801E9C_chfactoryempspell(arg0, *(s32*)&v);
+        func_80801C00_chfactoryempspell(arg0, 1.0f);
+        if (_sumumbofx_entrypoint_27(mem)) {
+            _chmrtannoy_entrypoint_0();
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1339, 4, arg0->position, 0);
+            flag_setValueTrue(0x9DF);
+            _chglowbo_entrypoint_6();
+            func_808016AC_chfactoryempspell(arg0);
+            func_80101FDC(arg0, 8);
+        }
+        break;
+    }
+    case 8: {
+        s32 sp;
+        Actor* p1;
+        u8* mem;
+        p1 =_subaddiefind_entrypoint_2(0x3BA, &sp);
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, *(f32*)((u8*)p1 + 0x34));
+        func_808012C0_chfactoryempspell(0.07f, 0.05f);
+        func_80801844_chfactoryempspell(arg0);
+        func_80801E9C_chfactoryempspell(arg0, *(s32*)((u8*)p1 + 0x34));
+        if (func_800CEAA8(0)) {
+            func_80101FDC(arg0, 9);
+        }
+        break;
+    }
+    case 9: {
+        s32 sp;
+        Actor* p1;
+        u8* mem;
+        p1 =_subaddiefind_entrypoint_2(0x3BA, &sp);
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, *(f32*)((u8*)p1 + 0x34));
+        func_808012C0_chfactoryempspell(0.07f, 0.05f);
+        func_80801844_chfactoryempspell(arg0);
+        func_80801E9C_chfactoryempspell(arg0, *(s32*)((u8*)p1 + 0x34));
+        if (!flag_getValue(0xA05) || (f32)func_800CEA84(0) < 2.0f) {
+            *(u8*)((u8*)arg0 + 0x28) = _subaddieaudioloop_entrypoint_3(*(u8*)((u8*)arg0 + 0x28));
+            _sumumbofx_entrypoint_16(mem, 2.0f);
+            func_80101FDC(arg0, 0xA);
+        }
+        break;
+    }
+    case 10: {
+        s32 sp;
+        Actor* p1;
+        u8* mem;
+        p1 =_subaddiefind_entrypoint_2(0x3BA, &sp);
+        mem = actor_getAdditionalMem(arg0, 0);
+        func_80801130_chfactoryempspell((s32)arg0, mem, *(f32*)((u8*)p1 + 0x34));
+        func_80801C00_chfactoryempspell(arg0, *(f32*)((u8*)p1 + 0x34));
+        func_80801844_chfactoryempspell(arg0);
+        if (_sumumbofx_entrypoint_27(mem)) {
+            if (!flag_getValue(0x329)) {
+                func_808012C0_chfactoryempspell(1.0f, 1.0f);
+            }
+            func_80801AB4_chfactoryempspell(arg0);
+            func_80801E48_chfactoryempspell(arg0);
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+            func_80101FDC(arg0, 0xB);
+        }
+        break;
+    }
+    case 11: {
+        s32 sp;
+        Actor* p1;
+        Actor* p2;
+        p1 =_subaddiefind_entrypoint_2(0x3BA, &sp);
+        p2 = _subaddiefind_entrypoint_3(0x3BA, &sp);
+        _sumumbofx_entrypoint_1(arg0, 0);
+        func_80101FDC(p1, 1);
+        func_80101FDC(p2, 1);
+        *(f32*)((u8*)p1 + 0x58) = 1.2f;
+        *(f32*)((u8*)p2 + 0x58) = 1.2f;
+        _subaddieDll_entrypoint_4(arg0, 0);
+        flag_setValueFalse(0x9DE);
+        func_80101FDC(arg0, 1);
+        break;
+    }
+    case 1:
+    default:
+        break;
+    }
+}
+#endif
+
+extern void _subaddieDll_entrypoint_4(Actor*, u32);
+extern void func_80101FDC(Actor*, u32);
+extern void flag_setValue(s32, s32);
+extern Actor* _subaddiefind_entrypoint_2(s32, s32*);
+extern Actor* _subaddiefind_entrypoint_3(s32, s32*);
+extern void _sumumbofx_entrypoint_17(void*, f32);
+extern void _sumumbofx_entrypoint_4(void*);
+extern void _sumumbofx_entrypoint_3(void*, f32);
+extern u8 func_80100D24(void*, s32, s32, s32, s32, s32);
+extern void func_80100E18(s16);
+extern s32 func_80100A74(s32, s32);
+extern s32 func_80100AC4(s32);
+extern void func_800DF818(s32);
+extern void func_800DF660(s32, s32, s32, s32);
+extern void func_800DF720(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800630_chfactoryempspell.s")
+#else
+// NONMATCHING: frame size, loop counter/pointer register choice and spills, scheduling of one addiu
+s32 func_80800630_chfactoryempspell(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    Actor* p5C;
+    Actor* p58;
+    u8* mem2;
+    s32 sp60;
+    s32 i;
+    s32 x;
+    s16 sp3E;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    switch (arg1) {
+    case 0x2E:
+        if (((s16*)&arg2)[0] == 0x1339) {
+            func_80801038_chfactoryempspell(arg0);
+        }
+        return 1;
+    case 0x30:
+        if (((s16*)&arg2)[0] == 0x1339) {
+            return 0x2D;
+        }
+    case 0xB:
+        if (arg2 == 0xA) {
+            func_80801038_chfactoryempspell(arg0);
+        }
+        return 3;
+    case 0x4B:
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_80101FDC(arg0, 2);
+        return 1;
+    case 0x95:
+        flag_setValue(0x9DE, flag_getValue(0xA06) || flag_getValue(0xA05));
+        if (flag_getValue(0xA05)) {
+            p5C = _subaddiefind_entrypoint_2(0x3BA, &sp60);
+            p58 = _subaddiefind_entrypoint_3(0x3BA, &sp60);
+            func_80801F30_chfactoryempspell(arg0);
+            func_80101FDC(arg0, 9);
+            func_80101FDC(p5C, 5);
+            func_80101FDC(p58, 5);
+            mem2 = actor_getAdditionalMem(arg0, 0);
+            _sumumbofx_entrypoint_17(mem2, 5.0f);
+            _sumumbofx_entrypoint_4(mem2);
+            _sumumbofx_entrypoint_3(mem2, 10.0f);
+            *(f32*)((u8*)p5C + 0x34) = 0.0f;
+            *(f32*)((u8*)p58 + 0x34) = 0.0f;
+            *(u8*)((u8*)arg0 + 0x28) = 0;
+            for (i = 0; i < 3; i++) {
+                mem[i * 0x14 + 8] = 0;
+            }
+            *(u8*)((u8*)arg0 + 0x65) |= 8;
+            *(u8*)((u8*)arg0 + 0x5F) = 0;
+            *(f32*)((u8*)arg0 + 0x2C) = 2.0f;
+        } else {
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+            *(f32*)((u8*)arg0 + 0x2C) = -2.0f;
+            func_80101FDC(arg0, 1);
+        }
+        *(f32*)((u8*)arg0 + 0x24) = 0.0f;
+        for (sp60 = 0; sp60 < 15; sp60++) {
+            *(s16*)(mem + 0x50 + sp60 * 2) = 0;
+        }
+        return 1;
+    case 0x29:
+        x = arg2;
+        for (i = 0; i < 15; i++) {
+            *(s16*)(mem + 0x50 + i * 2) = func_80100D24((void*)x, arg0->unk0->unk14, 1, 1, arg0->unk0->unk16, 0);
+        }
+        return 1;
+    case 0x2A:
+        for (i = 0; i < 15; i++) {
+            if (*(s16*)(mem + 0x50 + i * 2) != 0) {
+                func_80100E18(*(s16*)(mem + 0x50 + i * 2));
+                *(s16*)(mem + 0x50 + i * 2) = 0;
+            }
+        }
+        return 1;
+    case 0x1F:
+        sp3E = *(s16*)(mem + 0x50 + *(s32*)(mem + 0x4C) * 2);
+        func_800DF818(func_80100A74(sp3E, 0));
+        func_800DF660(2, -1, 0, arg0->alpha);
+        func_800DF720(func_80100AC4(sp3E));
+        return 1;
+    case 0xB9:
+        *(f32*)((u8*)arg0 + 0x2C) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x30) = 1.0f;
+        return 1;
+    case 0xBA:
+        *(f32*)((u8*)arg0 + 0x30) = 0.0f;
+        return 1;
+    case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
+    case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
+    case 0x1C: case 0x1D: case 0x1E: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24:
+    case 0x25: case 0x26: case 0x27: case 0x28: case 0x2B: case 0x2C: case 0x2D: case 0x2F:
+    default:
+        return 0;
+    }
+}
+#endif
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x24];
