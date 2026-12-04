@@ -1584,7 +1584,42 @@ void func_80802550_chdiggerboss(Actor* arg0)
 }
 
 //Hag-1 Event handler
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_808025D4_chdiggerboss.s")
+#else
+// NONMATCHING: original also re-stores the a2 home slot (dead stores) before each call; branch/delay-slot order
+s32 func_808025D4_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
+    switch (arg1) {
+    case 0x1F:
+        func_808006F8_chdiggerboss(arg0, (void*)arg2);
+        break;
+    case 0x9C:
+        func_808007E0_chdiggerboss(arg0, arg2);
+        break;
+    case 0x3D:
+        switch (arg2) {
+        case 3:
+            func_8080815C_chdiggerboss(arg0, arg2);
+            break;
+        case 6:
+            func_808089BC_chdiggerboss(arg0, arg2);
+            break;
+        case 7:
+            *(s32*)actor_getAdditionalMem(arg0, 0U) = (s32)func_801084B0(0x4FF, &arg0)->unk0;
+            break;
+        }
+        break;
+    case 0x3F:
+        func_808058B0_chdiggerboss(arg0, (Unk80132ED0*)arg2);
+        break;
+    case 0x95:
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 Actor* func_808026F8_chdiggerboss(Actor* arg0) {
     return func_80106790(arg0->unk3C);
