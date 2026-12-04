@@ -39,9 +39,162 @@ void func_80801FE0_chfactoryempspell(Actor*);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800630_chfactoryempspell.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800A08_chfactoryempspell.s")
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ f32 unk24;
+    /* 0x28 */ f32 unk28;
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ f32 unk30;
+} EmpSpellA;
+extern u32 D_80802170_chfactoryempspell;
+f32 time_getDelta(void);
+s32 timer_reachedValueDec(f32*, f32);
+s32 timer_reachedValueInc(f32*, f32);
+f32 ml_clamp_f(f32 value, f32 min, f32 max);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+f32 func_800138D0(f32);
+f32 mlAbsF(f32);
+void func_800F48BC(s32, f32*);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+s32 character_isStable(s32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+void _subaddieaudioloop_entrypoint_0(Actor*, f32);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800A08_chfactoryempspell.s")
+#else
+// NONMATCHING: frame 80 vs 72 (one extra stack temp), float literals vs R_ labels; same logic
+void func_80800A08_chfactoryempspell(Actor* arg0)
+{
+    EmpSpellA* a = (EmpSpellA*)arg0;
+    f32 pos[3];
+    f32 sp38;
+    f32 limit;
+
+    if (a->unk30 == 0.0f) {
+        character_getCoords(character_getActiveIndex(), pos);
+        if (arg0->unk64_19) {
+            timer_reachedValueInc(&a->unk2C, 2.0f);
+        } else {
+            timer_reachedValueDec(&a->unk2C, -2.0f);
+        }
+        a->unk24 += time_getDelta() * a->unk2C;
+        if (a->unk24 >= 2.6666667f) {
+            a->unk24 = a->unk24 - 2.6666667f;
+        } else if (a->unk24 < 0.0f) {
+            a->unk24 = a->unk24 + 2.6666667f;
+        }
+        if (3700.0f <= pos[2] && pos[2] <= 4300.0f && pos[1] < 0.0f && character_isStable(character_getActiveIndex())) {
+            sp38 = a->unk2C * 297.49997f;
+            ml_vec3f_assign_value(pos, sp38,
+                func_800138D0(ml_map_f(pos[0], -5950.0f, 5950.0f, 0.0f, 1.5f) * 360.0f * 15.0f) * 1.5f * 5.0f, 0.0f);
+            func_800F48BC(character_getActiveIndex(), pos);
+        }
+        pos[0] = ml_clamp_f(pos[0], -5950.0f, 5950.0f);
+        pos[1] = -20.0f;
+        pos[2] = 1000.0f;
+        _subaddieaudioloop_entrypoint_4(arg0, pos, 1, &D_80802170_chfactoryempspell);
+        _subaddieaudioloop_entrypoint_0(arg0, ml_map_f(mlAbsF(a->unk2C), 2.0f, 0.0f, 0.55f, 0.4f));
+    }
+}
+#endif
+
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ u8 pad8[8];
+    /* 0x10 */ u32 unk10_25 : 7;
+    /* 0x10 */ u32 unk10_18 : 7;
+    /* 0x10 */ u32 unk10_17 : 1;
+    /* 0x10 */ u32 unk10_0 : 17;
+} EmpItem;
+typedef struct {
+    /* 0x00 */ EmpItem items[3];
+    /* 0x3C */ u8 pad3C[0x10];
+    /* 0x4C */ s32 unk4C;
+} EmpSpellMem;
+extern Vec3f D_80802180_chfactoryempspell;
+extern Vec3f D_8080218C_chfactoryempspell;
+extern Vec3f D_80802198_chfactoryempspell;
+extern Vec3f D_808021A4_chfactoryempspell;
+extern Vec3f D_808021B0_chfactoryempspell;
+int func_800EFED0(f32*, f32*, f32*);
+s32 func_801039E4(Unk80132ED0*);
+void func_800DF830(s32);
+void func_800DF744(s32, s32);
+void func_800DF47C(s32 (*)(Actor*), Actor*);
+s32 func_801017D0(Actor*);
+void* func_800DE498(void*, f32*, f32*, f32, f32*, s32);
+void _sumumbofx_entrypoint_8(void*, void*);
+void _sumumbofx_entrypoint_9(void*, void*);
+void* asset_load(s32);
+s32 rand_iBounded(s32, s32);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+f32 func_800138D0(f32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+u32 character_getActiveIndex(void);
+void character_getCoords(s32, f32[3]);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80800C7C_chfactoryempspell.s")
+#else
+// NONMATCHING: stack slot layout/frame (240 vs 232), float literals vs R_ labels; same logic
+void func_80800C7C_chfactoryempspell(Actor* arg0, void* arg1)
+{
+    Vec3f c;
+    Vec3f a = D_80802180_chfactoryempspell;
+    Vec3f b = D_8080218C_chfactoryempspell;
+    void* gm;
+    Vec3f d;
+    Vec3f e;
+    Vec3f g;
+    Vec3f h;
+    EmpSpellMem* mem;
+    s32 handle;
+    s32 i;
+    EmpItem* it;
+    f32 t;
+
+    character_getCoords(character_getActiveIndex(), (f32*)&c);
+    if (func_800EFED0((f32*)&a, (f32*)&b, (f32*)&c)) {
+        mem = actor_getAdditionalMem(arg0, 1);
+        gm = actor_getAdditionalMem(arg0, 0);
+        d = D_80802198_chfactoryempspell;
+        handle = func_801039E4(arg0->unk0);
+        d.f[0] += ml_map_f(((EmpSpellA*)arg0)->unk24, 0.0f, 2.6666667f, 0.0f, 793.33331f);
+        for (i = 0; i < 15; i++) {
+            t = ml_map_f(d.f[0], -5950.0f, 5950.0f, 0.0f, 1.5f);
+            e = D_808021A4_chfactoryempspell;
+            d.f[1] = func_800138D0(t * 360.0f * 15.0f) * 1.5f + -20.0f;
+            e.f[0] = func_800138D0(t * 360.0f * 15.0f);
+            mem->unk4C = i;
+            func_800DF830(1);
+            func_800DF47C(func_801017D0, arg0);
+            func_800DE498(arg1, (f32*)&d, (f32*)&e, 1.0f, 0, handle);
+            d.f[0] += 793.33331f;
+        }
+        if (gm != 0) {
+            _sumumbofx_entrypoint_9(gm, arg1);
+            _sumumbofx_entrypoint_8(gm, arg1);
+        }
+        if (arg0->unk70_10 == 9) {
+            g = D_808021B0_chfactoryempspell;
+            handle = (s32)asset_load(0x8D3);
+            for (i = 0; i < 3; i++) {
+                it = &mem->items[i];
+                ml_vec3f_assign_value((f32*)&h, it->unk0,
+                    ml_map_f((f32)it->unk10_25, (f32)it->unk10_18, 0.0f, it->unk4, 1600.0f), 4000.0f);
+                g.f[2] = it->unk10_17 ? 180.0f : 0.0f;
+                func_800DF744(1, rand_iBounded(1, 4));
+                func_800DF830(2);
+                func_800DE498(arg1, (f32*)&h, (f32*)&g, 1.5f, 0, handle);
+            }
+        }
+    }
+}
+#endif
 
 extern void _chfactoryempspell_entrypoint_0(void);
 
@@ -109,11 +262,131 @@ void func_80801130_chfactoryempspell(s32 arg0, void* arg1, f32 arg2)
 }
 #endif
 
+extern void func_800E3980(f32*);
+extern s32 D_80802240_chfactoryempspell;
+extern s32 D_8080227C_chfactoryempspell;
+extern Vec3f D_808022C8_chfactoryempspell[];
+extern Vec3f D_808022E0_chfactoryempspell[];
+extern Vec3f D_808022F8_chfactoryempspell[];
+extern Vec3f D_80802310_chfactoryempspell[];
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_808012C0_chfactoryempspell.s")
+#else
+// NONMATCHING: frame 72 vs 64 (stack slot layout only); same instructions otherwise
+void func_808012C0_chfactoryempspell(f32 arg0, f32 arg1)
+{
+    s32 idx;
+    Vec3f* p;
+    f32 r;
+    f32 pos[3];
+
+    func_800E3980(pos);
+    idx = (pos[0] < 0.0f) ? 0 : 1;
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_808022C8_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_808022C8_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] - 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_808022E0_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_808022E0_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] - 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_808022F8_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_808022F8_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] + 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+    r = rand_f();
+    if (r < arg0) {
+        func_800BBCB8(D_80802310_chfactoryempspell[idx].f, 0, 1.0f, 1, &D_80802240_chfactoryempspell);
+    }
+    if (r < arg1) {
+        p = &D_80802310_chfactoryempspell[idx];
+        ml_vec3f_assign_value(pos, p->f[0] + 100.0f, p->f[1] - 30.0f, p->f[2] + 50.0f);
+        func_800BBCB8(p->f, pos, 1.0f, 2, &D_8080227C_chfactoryempspell);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_808016AC_chfactoryempspell.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801844_chfactoryempspell.s")
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ f32 unk4;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 pad9[3];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u32 unk10_25 : 7;
+    /* 0x10 */ u32 unk10_18 : 7;
+    /* 0x10 */ u32 unk10_17 : 1;
+    /* 0x10 */ u32 unk10_0 : 17;
+} EmpItem2;
+extern Vec3f D_80802384_chfactoryempspell;
+extern Vec3f D_80802390_chfactoryempspell;
+extern Vec3f D_8080239C_chfactoryempspell;
+extern Vec3f D_808023A8_chfactoryempspell;
+extern Vec3f D_808023B4_chfactoryempspell;
+extern s32 D_80802328_chfactoryempspell;
+extern s32 D_80802374_chfactoryempspell;
+extern void func_800C8CB8(s32, f32*);
+f32 rand_fBounded(f32, f32);
+s32 rand_iBounded(s32, s32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+
+void func_80801844_chfactoryempspell(Actor* arg0)
+{
+    EmpItem2* mem;
+    EmpItem2* it;
+    s32 i;
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < 3; i++) {
+        it = &mem[i];
+        if (it->unk10_25-- == 0) {
+            it->unk10_25 = it->unk10_18 = rand_iBounded(0, 9);
+            it->unk8 = _subaddieaudioloop_entrypoint_3(it->unk8);
+            v = rand_fBounded(-2400.0f, 3600.0f);
+            D_808023A8_chfactoryempspell.f[0] = v;
+            D_8080239C_chfactoryempspell.f[0] = v;
+            D_80802390_chfactoryempspell.f[0] = v;
+            D_80802384_chfactoryempspell.f[0] = v;
+            it->unk0 = v;
+            v = rand_fBounded(200.0f, 1400.0f);
+            D_808023A8_chfactoryempspell.f[1] = v;
+            D_8080239C_chfactoryempspell.f[1] = v;
+            D_80802390_chfactoryempspell.f[1] = v;
+            D_80802384_chfactoryempspell.f[1] = v;
+            it->unk4 = v;
+            it->unk10_17 = rand_iBounded(0, 2);
+            func_800BBCB8(D_80802384_chfactoryempspell.f, D_80802390_chfactoryempspell.f, 1.0f, 2, &D_80802328_chfactoryempspell);
+            func_800BBCB8(D_8080239C_chfactoryempspell.f, D_808023A8_chfactoryempspell.f, 1.0f, 2, &D_80802328_chfactoryempspell);
+            D_80802384_chfactoryempspell.f[2] = 4000.0f;
+            func_800C8CB8(it->unkC, D_80802384_chfactoryempspell.f);
+        } else {
+            ml_vec3f_assign_value(D_808023B4_chfactoryempspell.f, it->unk0, it->unk4, 4000.0f);
+            func_800C8CB8(it->unkC, D_808023B4_chfactoryempspell.f);
+            it->unk8 = _subaddieaudioloop_entrypoint_7(it->unk8, D_808023B4_chfactoryempspell.f, 1, &D_80802374_chfactoryempspell, arg0->unk70_0);
+        }
+    }
+}
 
 typedef struct {
     /* 0x0 */ u8 pad0[8];
