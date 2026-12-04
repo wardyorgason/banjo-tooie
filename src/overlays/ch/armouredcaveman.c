@@ -179,7 +179,93 @@ void func_808000EC_charmouredcaveman(Actor* arg0)
 }
 #endif
 
+extern f32 D_80800B68_charmouredcaveman[];
+s32 _sueggmisc_entrypoint_0(Unk80132ED0*);
+void func_800EC398(Unk80132ED0*, f32[3]);
+f32 func_800F2094(f32, f32);
+void func_80109600(Actor*, Unk80132ED0*);
+void _chbaddiesetup_entrypoint_10(void);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/armouredcaveman/func_80800370_charmouredcaveman.s")
+#else
+// NONMATCHING: stack slot offsets of locals (frame 88 vs 96), register colouring; jtbl label vs .rodata
+s32 func_80800370_charmouredcaveman(Actor* this, s32 arg1, Unk80132ED0* arg2)
+{
+    f32 sp50[3];
+    f32 sp40[3];
+    f32* pos;
+    Unk80132ED0* other;
+    s32 first;
+    s32 v38;
+
+    switch (arg1) {
+        case 0x40:
+            other = arg2;
+            if (other->unk24_22 == 0x270) {
+                if (_sueggmisc_entrypoint_0(other) == 0) {
+                    if ((u32)(*(u32*)((u8*)this->unk0 + 0x18) << 11) >> 28 == 1) {
+                        func_800EC398(other, sp50);
+                        pos = this->position;
+                        if (100.0f < func_800F2094(func_800F1DF4(pos, sp50), this->rotation[1])) {
+                            func_80109600(this, other);
+                            actor_disableCollision(this);
+                            func_80102424(this, 5);
+                            _subaddieDll_entrypoint_4(this, 1);
+                            func_80103DFC(this, sp40);
+                            _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, 4, *(s32*)&sp40[0],
+                                                        *(s32*)&sp40[1], *(s32*)&sp40[2], *(s32*)&this->rotation[1]);
+                            first = (flag_getMultipleValue(0x17A, 5) == 0);
+                            flag_setValueTrue(this->actorData[4]);
+                            if (first) {
+                                v38 = 0x17E3;
+                            } else if (flag_getMultipleValue(0x17A, 5) == 0x1F) {
+                                v38 = 0x1806;
+                                flag_setValueTrue(0x5D);
+                                flag_setMultipleValue(0x17A, this->actorData[5], 5);
+                                collectable_spawnItem(0x31, 1, pos, 1, 0);
+                            } else {
+                                v38 = 0x17E4;
+                            }
+                            _subaddiedialog_entrypoint_11(this->unk0, v38, 0x44, pos, 0xA6);
+                            *(u8*)((u8*)this + 0x75) &= 0xFD;
+                            return 1;
+                        }
+                    }
+                }
+            }
+            /* fallthrough */
+        case 0x3E:
+        case 0x3F:
+            if (arg2->unk24_22 == 0) {
+                if (character_includedInTransformMask((u32)*(u16*)((u8*)arg2 + 0x1A) >> 5, 0x10000)) {
+                    return 0;
+                }
+            }
+            func_808009D4_charmouredcaveman(this);
+            func_80109600(this, arg2);
+            return 1;
+        case 0x2E:
+            if (((s16*)&arg2)[0] == 0x17E2) {
+                flag_setValueTrue(0x66C);
+                *(u8*)((u8*)this + 0x65) &= 0xEF;
+                actor_enableCollision(this);
+                func_80102424(this, 1);
+            } else {
+                actor_mark_delete(this);
+            }
+            return 1;
+        case 0x30:
+            return 5 - func_800DA980(0x17A, 5);
+        case 0x52:
+            _gcdialogcamera_entrypoint_3(D_80800B68_charmouredcaveman, this->scale);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_80800640_charmouredcaveman(Actor* arg0)
 {
