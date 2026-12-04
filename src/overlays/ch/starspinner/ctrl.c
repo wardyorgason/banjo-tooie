@@ -251,4 +251,44 @@ void func_8080069C_chstarspinnerctrl(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/starspinner/ctrl/chstarspinnerctrl_entrypoint_4.s")
+#else
+// NONMATCHING: stack slot of child 40 vs 44, jtbl label
+s32 chstarspinnerctrl_entrypoint_4(Actor *arg0, f32 *arg1, s32 arg2) {
+    s32 done;
+    Actor *child;
+    done = flag_getValue(0xEA) || _glcutDll_entrypoint_20();
+    if (arg0->unk3C == NULL) {
+        return 0;
+    }
+    child = func_80106790(arg0->unk3C);
+    if (done && arg2 == 0) {
+        arg2 = chstarspinnerctrl_entrypoint_3((s32)arg0, arg1);
+        if (arg2 != 0) {
+            func_800C8E84(arg2, (u32 *)D_808008E8_chstarspinnerctrl);
+        }
+    }
+    if (arg2 == 0) {
+        return 0;
+    }
+    func_800C8CB8(arg2, arg1);
+    switch (child->unk70_10) {
+    case 1:
+    case 2:
+        func_800C8B84(arg2);
+        arg2 = 0;
+        break;
+    case 3:
+        func_800C8E84(arg2, (u32 *)D_808008F4_chstarspinnerctrl);
+        return arg2;
+    case 4:
+    case 5:
+        func_800C8E84(arg2, (u32 *)D_808008F4_chstarspinnerctrl);
+        break;
+    default:
+        break;
+    }
+    return arg2;
+}
+#endif
