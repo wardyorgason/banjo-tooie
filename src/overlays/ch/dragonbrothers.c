@@ -675,7 +675,39 @@ void func_808037B0_chdragonbrothers(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_808038AC_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803DC4_chdragonbrothers.s")
+#else
+// NONMATCHING: arg2 is reloaded from its arg slot instead of a separate spilled local, .rodata vs R_ label for 153.5f, original has one dead trailing `b end; move v0,zero`
+s32 func_80803DC4_chdragonbrothers(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    Unk80132ED0* o;
+    Vec3f sp20;
+    Actor* spawnee;
+
+    switch (arg1) {
+        case 0x3D:
+            sp20 = D_80805740_chdragonbrothers;
+            func_800EF934(sp20.f, sp20.f, arg0->rotation[1]);
+            spawnee = func_801084B0(0x37A, &arg0);
+            spawnee->rotation[0] = 153.5f;
+            spawnee->unk50 = 63.5f;
+            spawnee->unk79_4 = arg0->unk79_4;
+            spawnee->unk74_7 = arg0->unk74_7;
+            ml_vec3f_sum(spawnee->position, arg0->position, sp20.f);
+            return 1;
+        case 0x3E:
+            o = arg2;
+            if (_sueggmisc_entrypoint_0(o) != 0) {
+                func_8010114C(o, 0x2C, 0);
+                func_808037B0_chdragonbrothers(arg0, o->unk24_22);
+                return 1;
+            }
+            return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80803EFC_chdragonbrothers(Actor* arg0, void* arg1)
 {
