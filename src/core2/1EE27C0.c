@@ -29,7 +29,7 @@ void* func_80108EE8(void)
 }
 
 void func_80109538(Actor*, f32*, Unk80132ED0*, s32);
-void func_801099D0(f32*, f32, s32, s32, s32, s32);
+s32 func_801099D0(f32*, f32, s32, s32, s32, s32);
 void func_80109748(f32*, s32, s32, s32, f32, s32, s32, s32);
 s32 _subaddiecustomhits_entrypoint_4(Actor*, f32*, s32);
 s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
@@ -163,11 +163,13 @@ typedef struct {
     void *unkC;
 } Unk801098D0;
 
+s32 func_801098D0(f32 *, f32, Unk801098D0 *);
+
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801098D0.s")
 #else
 // NONMATCHING: frame 8 bytes too big, register numbers, add.s operand order
-s32 func_801098D0(f32 *arg0, s32 arg1, Unk801098D0 *arg2)
+s32 func_801098D0(f32 *arg0, f32 arg1, Unk801098D0 *arg2)
 {
     f32 vec[3];
     f32 out[3];
@@ -183,7 +185,7 @@ s32 func_801098D0(f32 *arg0, s32 arg1, Unk801098D0 *arg2)
         r = ((Unk801098D0 * (*)())arg2->unkC)(arg0);
         if (r->unkC != 0)
         {
-            res = ((s32 (*)())r->unkC)(arg2, arg0, arg1, out, (*(u32 *)(p + 0x18) << 27) >> 28);
+            res = ((s32 (*)())r->unkC)(arg2, arg0, *(s32 *)&arg1, out, (*(u32 *)(p + 0x18) << 27) >> 28);
             ret = 0;
             if (res != 0)
             {
@@ -193,7 +195,7 @@ s32 func_801098D0(f32 *arg0, s32 arg1, Unk801098D0 *arg2)
             return ret;
         }
     }
-    dist = func_800EC75C(arg2, vec) + *(f32 *)&arg1;
+    dist = func_800EC75C(arg2, vec) + arg1;
     ml_vec3f_subtract(vec, arg0);
     ret = 0;
     if (ml_vec3f_magnitude_sq(vec) < dist * dist)
@@ -201,35 +203,6 @@ s32 func_801098D0(f32 *arg0, s32 arg1, Unk801098D0 *arg2)
         ret = 1;
     }
     return ret;
-}
-#endif
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801099D0.s")
-
-void func_80109BEC(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
-{
-    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
-}
-
-void func_80109C20(f32* arg0, f32 arg1, s32 arg2, s32 arg3)
-{
-    func_801099D0(arg0, arg1, arg2, arg3, 0, 0);
-}
-
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C4C.s")
-#else
-// NONMATCHING: register numbers and one spill slot (hi at 40(sp) vs 44(sp))
-void func_801099D0(f32*, f32, s32, s32, s32, s32);
-
-void func_80109C4C(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, Unk80132ED0* arg5, s32 arg6)
-{
-    u32 hi;
-
-    hi = *(u32*)((u8*)arg5 + 0x24) >> 22;
-    *(u16*)((u8*)arg5 + 0x24) = (arg6 << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
-    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
-    *(u16*)((u8*)arg5 + 0x24) = (hi << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
 }
 #endif
 
@@ -259,6 +232,134 @@ s32 func_800CB854(s32*);
 Unk80109CC4_Item* func_800E9E88(s16*);
 Unk80109CC4_Item* func_800E9EB4(s16*);
 s32 _glhittableDll_entrypoint_1(Unk80132ED0*, Unk80132ED0*);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_801099D0.s")
+#else
+// NONMATCHING: the spilled list pointer is at sp+76 instead of sp+72; operand order of the actor==arg5 compare
+s32 func_801099D0(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    s16** list;
+    Unk80109CC4_Item* p;
+    Unk80109CC4_Item* end;
+    Unk80109CC4_Cb* cb;
+    Unk80132ED0* obj;
+    Actor* actor;
+    u32 mask;
+    s32 ret;
+
+    ret = 0;
+    list = func_800BE444(arg0);
+    if (func_800CB854(NULL) != 0)
+    {
+        mask = 1 << (func_800CB854(NULL) + 0x1F);
+    }
+    else
+    {
+        mask = 0;
+    }
+    while (*list != 0)
+    {
+        p = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; p < end; p++)
+        {
+            if (p->unk8_4 == 0)
+            {
+                continue;
+            }
+            if (p->unk8_0 == 0)
+            {
+                continue;
+            }
+            obj = p->unk0;
+            if ((Unk80132ED0*)arg5 == obj)
+            {
+                continue;
+            }
+            if (obj->unk28_9 == 0)
+            {
+                continue;
+            }
+            if ((*(u16*)((u8*)obj + 0x18) & 1) == 0)
+            {
+                continue;
+            }
+            if (obj->unk14 == 0)
+            {
+                continue;
+            }
+            if (obj->unk14 == 0xFFFF)
+            {
+                continue;
+            }
+            actor = func_80106790(obj);
+            if (actor->unk64_17)
+            {
+                continue;
+            }
+            if ((*(u16*)((u8*)actor + 0x66) & mask) != 0)
+            {
+                continue;
+            }
+            if (arg3 != 0)
+            {
+                if (((s32 (*)(Actor*, s32))arg3)(actor, arg4) == 0)
+                {
+                    continue;
+                }
+            }
+            if (func_801098D0(arg0, arg1, (Unk801098D0*)obj) == 0)
+            {
+                continue;
+            }
+            cb = (Unk80109CC4_Cb*)func_800EC3C4(obj);
+            if (cb->unk10 != 0)
+            {
+                if (cb->unk10(obj, (Unk80132ED0*)arg5) == 0)
+                {
+                    continue;
+                }
+            }
+            ret = 1;
+            if (_glhittableDll_entrypoint_1((Unk80132ED0*)arg5, obj) == 0)
+            {
+                func_800EB210(obj, (Unk80132ED0*)arg5, arg2);
+            }
+        }
+        list++;
+    }
+    return ret;
+}
+#endif
+
+void func_80109BEC(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
+}
+
+void func_80109C20(f32* arg0, f32 arg1, s32 arg2, s32 arg3)
+{
+    func_801099D0(arg0, arg1, arg2, arg3, 0, 0);
+}
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80109C4C.s")
+#else
+// NONMATCHING: register numbers and one spill slot (hi at 40(sp) vs 44(sp))
+s32 func_801099D0(f32*, f32, s32, s32, s32, s32);
+
+void func_80109C4C(f32* arg0, f32 arg1, s32 arg2, s32 arg3, s32 arg4, Unk80132ED0* arg5, s32 arg6)
+{
+    u32 hi;
+
+    hi = *(u32*)((u8*)arg5 + 0x24) >> 22;
+    *(u16*)((u8*)arg5 + 0x24) = (arg6 << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
+    func_801099D0(arg0, arg1, arg2, arg3, arg4, arg5);
+    *(u16*)((u8*)arg5 + 0x24) = (hi << 6) | (*(u16*)((u8*)arg5 + 0x24) & 0x3F);
+}
+#endif
+
 f32 func_800F0C68(s32, f32*, f32, f32);
 s32 func_800F0BD0(f32*, f32*, f32, f32);
 
@@ -334,7 +435,7 @@ s32 func_80109CC4(f32* arg0, f32 arg1, Unk80132ED0* arg2)
                 continue;
             }
             bits.f = arg1;
-            if (func_801098D0(arg0, bits.i, (Unk801098D0*)obj) == 0)
+            if (func_801098D0(arg0, bits.f, (Unk801098D0*)obj) == 0)
             {
                 continue;
             }
