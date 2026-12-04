@@ -28,17 +28,88 @@ extern f32 D_80802630_chstatueboss[];
 extern f32 D_80802644_chstatueboss[];
 extern f32 D_8080264C_chstatueboss[];
 extern s32 D_80802668_chstatueboss[];
+extern u8 D_8080265C_chstatueboss[];
+extern s16 D_808027E0_chstatueboss[];
 
 s32 func_80801694_chstatueboss(Actor*);
 s32 func_80103AA0(Unk80132ED0*);
 s32 func_800AE0E8(s16);
 s32 func_800B2824(s32);
 s32 func_800B1F8C(s32, f32*, s32, f32, s32, s32, f32*, f32, s32, s32);
+void func_80800BE0_chstatueboss(Actor*);
+void func_80800DA8_chstatueboss(Actor*, s32);
+void func_80801640_chstatueboss(Actor*, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+s32 _subaddiemarker_entrypoint_1(Actor*, s32, s32, f32*, s32);
+void func_800F49A8(s32, s32);
 ActorData* chstatueboss_entrypoint_0()
 {
     return &D_80802748_chstatueboss;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_8080000C_chstatueboss.s")
+#else
+// NONMATCHING: stack slots only (frame 72 vs 64, all spills shifted by 8)
+void func_8080000C_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    f32* p2;
+    f32* p;
+    s32 i;
+
+    if (flag_getValue(0x36F) && !_glcutDll_entrypoint_20()) {
+        _chintrotext_entrypoint_2(1);
+        actor_mark_delete(arg0);
+        return;
+    }
+    func_80800BE0_chstatueboss(arg0);
+    func_80109F08(arg0, 0x41);
+    *(s16*)(mem + 0x8A) = 0;
+    *(s16*)(mem + 0x88) = *(s16*)(mem + 0x8A);
+    p = (f32*)(mem + 0x10C);
+    for (i = 0; i < 4; i++) {
+        _subaddiemarker_entrypoint_1(arg0, 0x154, i + 0x32, p, 1);
+        p += 6;
+    }
+    p2 = (f32*)(mem + 0xF4);
+    _subaddiemarker_entrypoint_1(arg0, 0x320, 0x32, p2, 1);
+    _subaddiemarker_entrypoint_1(arg0, 0x320, 0x33, (f32*)(mem + 0x16C), 4);
+    idx = character_getActiveIndex();
+    if (_glcutDll_entrypoint_20()) {
+        for (i = 0; i < 4; i++) {
+            func_80801640_chstatueboss(arg0, i, 1);
+        }
+        func_80102424(arg0, 0x1A);
+        return;
+    }
+    if (!flag_getValue(0x88)) {
+        func_800F608C(idx, 1);
+        func_800F497C(idx);
+        func_800F49A8(idx, 1);
+        func_800F49D4(idx, func_8010D5DC, arg0->unk0);
+        func_800F4A58(idx, p2, 130.0f);
+        mem[0x1CD] = 1;
+        _capod_entrypoint_13(arg0->unk0, NULL, 0xC, 0x20);
+        _chintrotext_entrypoint_2(1);
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        func_80801640_chstatueboss(arg0, i, 1);
+    }
+    func_800F608C(idx, 1);
+    func_800F8294(idx, p2);
+    func_800F497C(idx);
+    func_80800DA8_chstatueboss(arg0, 6);
+    _subaddiedialog_entrypoint_11(arg0->unk0, 0xF41, 6, arg0->position, 0xB2);
+    func_80108B04(arg0, 3);
+    func_80108B04(arg0, 4);
+    mem[0x1CC] = 1;
+    mem[0x1CD] = 1;
+    _capod_entrypoint_13(arg0->unk0, NULL, 0x12, 0x30);
+    func_800FDC28(1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80800298_chstatueboss.s")
 
@@ -141,7 +212,35 @@ void func_8080124C_chstatueboss(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801320_chstatueboss.s")
+#else
+// NONMATCHING: $s1/$s3 swapped (table base vs mem pointer)
+void func_80801320_chstatueboss(Actor* arg0)
+{
+    Unk80132ED0* obj = func_8010262C(arg0->unk0, 0xC);
+    u8* mem;
+    u8* t;
+    s32 i;
+    s32 j;
+
+    if (obj == NULL) {
+        return;
+    }
+    mem = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < 5; i++) {
+        func_800E0AFC(obj, func_808011A0_chstatueboss(i), 1.0f, 0.0f,
+                      *(f32*)(mem + 0x70 + i * 4), 0.0f);
+    }
+    func_800E0B8C(obj, 0x52, 1.0f, 1.0f, 2.0f, 1.0f);
+    t = mem;
+    for (i = 0, j = 0; j != 0x48; i += 2, j += 0xC) {
+        func_800E0C20(obj, D_8080265C_chstatueboss[i + 1], 1.0f, 0.0f,
+                      *(f32*)(t + 0xA8), 0.0f);
+        t += 0xC;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801448_chstatueboss.s")
@@ -164,7 +263,41 @@ void func_80801448_chstatueboss(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801518_chstatueboss.s")
+#else
+// NONMATCHING: frame 40 vs 48, only the two argument spills shift by 8
+void func_80801518_chstatueboss(Actor* arg0, Unk80132ED0* arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    s16 hit;
+    s32 i;
+    s32 n;
+
+    idx = *(s16*)(mem + 0x84);
+    hit = *(s16*)(mem + 0x86);
+    for (i = 0; D_808025C0_chstatueboss[idx].unk0[i] != -1; i++) {
+        if (hit == D_808025C0_chstatueboss[idx].unk0[i]) {
+            mem[hit] = 2;
+            *(f32*)(mem + hit * 4 + 0x18) = 2.5f;
+            func_800FC660(0xE);
+            *(s16*)(mem + 0x8A) = *(s16*)(mem + 0x8A) + 1;
+            func_800EC398(arg1, (f32*)(mem + 0xE8));
+            *(s16*)(mem + 0x88) = *(s16*)(mem + 0x88) + 1;
+            if (!flag_getValue(0x681)) {
+                n = ((s16*)D_80802644_chstatueboss)[idx];
+            } else {
+                n = 0x64;
+            }
+            if (n == *(s16*)(mem + 0x88)) {
+                func_80800DA8_chstatueboss(arg0, D_808027E0_chstatueboss[idx]);
+            }
+            return;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801640_chstatueboss.s")
@@ -244,7 +377,38 @@ void func_80801AC4_chstatueboss(Actor* arg0, u32 arg1)
     _subaddieaudioloop_entrypoint_4(arg0, arg0->position, arg1, (u32*)D_808027F8_chstatueboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801AF0_chstatueboss.s")
+typedef struct {
+    f32 unk0[6];
+} Unk80802804_chstatueboss;
+
+typedef struct {
+    f32 unk0[5];
+} Unk8080281C_chstatueboss;
+
+extern Unk80802804_chstatueboss D_80802804_chstatueboss;
+extern Unk8080281C_chstatueboss D_8080281C_chstatueboss;
+extern Unk8080281C_chstatueboss D_80802830_chstatueboss;
+extern s32 D_80802844_chstatueboss[];
+
+void func_80801AF0_chstatueboss(Actor* arg0)
+{
+    Unk80802804_chstatueboss a;
+    Unk8080281C_chstatueboss b;
+    Unk8080281C_chstatueboss c;
+    s32 i;
+
+    a = D_80802804_chstatueboss;
+    b = D_8080281C_chstatueboss;
+    c = D_80802830_chstatueboss;
+    for (i = 0; a.unk0[i] != -1.0f; i++) {
+        if (func_80101E14(arg0, a.unk0[i])) {
+            func_800C4B64(b.unk0[i] + rand_fBounded(-0.05f, 0.05f));
+            func_800C4B70((s32)c.unk0[i]);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802844_chstatueboss);
+            break;
+        }
+    }
+}
 
 void func_80801C78_chstatueboss(Actor* arg0)
 {
@@ -289,7 +453,35 @@ void func_80801ECC_chstatueboss(Actor* arg0)
     _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x90), D_80802668_chstatueboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801F74_chstatueboss.s")
+void func_80801F74_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    f32 angle;
+    Actor* actor;
+    s32 i;
+    f32 sp54[3];
+
+    angle = func_8010CD28(arg0);
+    for (i = 0; i < 0xA; i++) {
+        ml_vec3f_getVecFromYaw(sp54, angle, 50.0f);
+        ml_vec3f_add(sp54, arg0->position);
+        sp54[1] += 100.0f;
+        actor = func_80108528(0x448, sp54, (s32)angle, &arg0);
+        *(f32*)((u8*)actor + 0x48) = angle;
+        *(f32*)((u8*)actor + 0x24) = *(f32*)((u8*)D_8080264C_chstatueboss + 0xC);
+        angle += 36.0f;
+    }
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802668_chstatueboss);
+    func_800D1254(1, 1, arg0->position);
+    if (func_800D395C()) {
+        func_80800DA8_chstatueboss(arg0, 0x19);
+    } else {
+        event_sendToActorsOfType(0x450, 7, 0);
+        actor_mark_delete(arg0);
+    }
+    func_800FFA88(*(Unk80132ED0**)(mem + 0x8C));
+    *(s32*)(mem + 0x8C) = 0;
+}
 
 void func_808020EC_chstatueboss(Actor* arg0)
 {
