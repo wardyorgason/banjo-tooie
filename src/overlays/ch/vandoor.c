@@ -162,5 +162,51 @@ void func_80800388_chvandoor(Actor* arg0, s32 arg1)
 }
 
 s32 func_8080044C_chvandoor(Actor* arg0);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/vandoor/func_8080044C_chvandoor.s")
+#else
+// NONMATCHING: frame 8 bytes bigger, one delay-slot reorder, bound symbol B_80800690+4 vs B_80800694, .rodata vs R_ label
+s32 func_8080044C_chvandoor(Actor* arg0)
+{
+    f32 sp64[3];
+    f32 sp5C[3];
+    s32 count;
+    s32 i;
+    s32 j;
+    Actor* cur;
+    Actor* tmp;
+    s32 idx;
+
+    count = 0;
+    idx = func_8010D290(0x10000);
+    if (idx == -1) {
+        return 0;
+    }
+    character_getCoords(idx, sp64);
+    cur = _subaddiefind_entrypoint_2(0x3CC, sp5C);
+    if (cur != 0) {
+        do {
+            if ((s32)((u32)*(u16*)((u8*)cur + 0x76) >> 7) ==
+                (s32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7)) {
+                B_80800690_chvandoor[count] = cur;
+                count++;
+            }
+            cur = _subaddiefind_entrypoint_3(0x3CC, sp5C);
+        } while (cur != 0);
+    }
+    for (i = 1; i < count; i++) {
+        for (j = i; j > 0 && ml_vec3f_distance_sq(B_80800690_chvandoor[j]->position, sp64) <
+                                 ml_vec3f_distance_sq(B_80800690_chvandoor[j - 1]->position, sp64);
+             j--) {
+            tmp = B_80800690_chvandoor[j];
+            B_80800690_chvandoor[j] = B_80800690_chvandoor[j - 1];
+            B_80800690_chvandoor[j - 1] = tmp;
+        }
+    }
+    if (arg0 != B_80800690_chvandoor[0]) {
+        return 0;
+    }
+    return 2250000.0f < ml_vec3f_distance_sq(B_80800690_chvandoor[0]->position, sp64);
+}
+#endif
 
