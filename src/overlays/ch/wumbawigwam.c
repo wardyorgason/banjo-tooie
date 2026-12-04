@@ -360,7 +360,34 @@ void func_80800E04_chwumbawigwam(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wumbawigwam/func_80800FEC_chwumbawigwam.s")
+#else
+// NONMATCHING: switch compiles to beql/beqzl and an inline default block with v1 as the result register, where the original uses plain bne/beq/branches to out-of-line case bodies and v0; also the arg2 test and lhu are scheduled the other way round
+s32 func_80800FEC_chwumbawigwam(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 ret = 0;
+    s32 state;
+
+    switch (arg1) {
+    case 0xB:
+        flag_setValueFalse(0x9DE);
+        ret = 3;
+        break;
+    case 0x2E:
+        ret = 1;
+        break;
+    case 0x4B:
+        state = (u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10;
+        if (arg2 == 9 && state < 5) {
+            func_80800B9C_chwumbawigwam((s32)arg0, 4);
+            ret = 1;
+        }
+        break;
+    }
+    return ret;
+}
+#endif
 
 ActorData* chwumbawigwam_entrypoint_0()
 {
