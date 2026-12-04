@@ -13,7 +13,7 @@ s32 _subaddiedialog_entrypoint_11(void *, u32, u32, f32 *, u32);
 s32 collectable_isCollected(s32, s32);
 void func_80801114_chmonsterinterior(Actor *, s32, s32);
 s32 func_80801180_chmonsterinterior(Actor *, s32, s32);
-s32 func_80800A44_chmonsterinterior(Actor *, s32);
+void func_80800A44_chmonsterinterior(Actor *, s32);
 void _subaddiemulti_entrypoint_1(s32, s32);
 void func_800BF544(s32, s32, s32);
 void _subaddiemulti_entrypoint_2();
@@ -179,7 +179,49 @@ s32 func_808009C0_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800A44_chmonsterinterior.s")
+#else
+// NONMATCHING: frame 72 vs 80, stack slots 4-8 low, regs; the 0x70 store is in the jal delay slot in the original
+extern void func_800CD08C(s32, f32 *);
+extern s32 func_80105138(Actor*, f32*, f32, f32, f32*);
+extern Actor* func_80108528(s32, f32[3], s32, Actor **);
+void func_80800BC8_chmonsterinterior(Actor *, s32);
+
+void func_80800A44_chmonsterinterior(Actor *arg0, s32 arg1)
+{
+    f32 sp40[3];
+    Actor *actor;
+    u8 *mem;
+    f32 sp3C;
+    s32 flag;
+
+    switch (arg1) {
+    case 0:
+    case 1:
+    case 2:
+        flag = func_800D3948();
+        mem = actor_getAdditionalMem(arg0, 0);
+        if (_susubgame_entrypoint_2(arg0, mem + 0x10)) {
+            ml_vec3f_copy(sp40, arg0->position);
+        } else {
+            func_800CD08C(arg0->unk70_25 - 1, sp40);
+        }
+        sp40[1] = arg0->position[1];
+        func_80105138(arg0, sp40, 200.0f, -200.0f, &sp3C);
+        sp40[1] = sp3C;
+        actor = func_80108528(arg1 + 0x452, sp40, rand_iBounded(0, 0x167), &arg0);
+        actor->unk3C = arg0->unk0;
+        actor->actorData[5] = arg1;
+        *(u8 *)((u8 *)actor + 0x65) = (*(u8 *)((u8 *)actor + 0x65) & 0xEF) | ((flag << 4) & 0x10);
+        actor->unk6C_0 = arg0->unk6C_0;
+        *(u8 *)((u8 *)actor + 0x65) = (*(u8 *)((u8 *)actor + 0x65) & 0xF7) | ((_susubgame_entrypoint_2(arg0, mem + 0x10) << 3) & 8);
+        *(u8 *)((u8 *)actor + 0x70) = (*(u8 *)((u8 *)actor + 0x70) & 0xFE) | ((flag == 0) & 1);
+        func_80800BC8_chmonsterinterior(actor, arg1);
+        break;
+    }
+}
+#endif
 
 extern u16 D_80801FE8_chmonsterinterior[];
 extern u16 D_80801FF0_chmonsterinterior[];
