@@ -31,7 +31,7 @@ s32 func_8001211C(void);
 void _subaddieDll_entrypoint_4(Actor *, u32);
 s32 flag_getValue(GameFlag);
 s32 actor_setCollision(Actor *, s32);
-f32 func_80800000_chhoney(Actor *);
+f32 func_80800000_chhoney(void);
 
 void _sudialog_entrypoint_0(s32, s32);
 s32 func_800F4B4C(s32);
@@ -58,9 +58,85 @@ void func_80800328_chhoney(Actor *, Actor *);
 void func_80800688_chhoney(Actor *);
 extern s32 D_80127194;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800000_chhoney.s")
+extern u8 D_8012762C;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_808000C4_chhoney.s")
+f32 func_80800000_chhoney(void)
+{
+    switch (D_8012762C) {
+    case 19:
+        return 1.0f;
+    case 16:
+        return 0.79998779296875f;
+    case 15:
+        return 0.5999908447265625f;
+    case 18:
+        return 0.399993896484375f;
+    case 20:
+        return 0.29998779296875f;
+    case 21:
+        return 0.1999969482421875f;
+    case 22:
+        return 0.0999908447265625f;
+    case 23:
+        return 0.0749969482421875f;
+    case 24:
+        return 0.04998779296875f;
+    case 25:
+        return 0.04998779296875f;
+    case 26:
+        return 0.79998779296875f;
+    case 17:
+    default:
+        return 0.0f;
+    }
+}
+
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+void func_80101FDC(Actor *, u32);
+void func_80090708(s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void func_800FA9F4(s32, s32);
+
+void func_808000C4_chhoney(Actor *arg0, s32 arg1)
+{
+    if (arg0->unk70_10 == 2 || arg0->unk70_10 == 3) {
+        *(f32 *)((u8 *)arg0 + 0x24) = 0.0f;
+    }
+    func_80101FDC(arg0, arg1);
+    switch (arg0->unk70_10) {
+    case 7:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCE6, 0xC, arg0->position, 0);
+        break;
+    case 8:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCE7, 0xC, arg0->position, 0);
+        break;
+    case 3:
+        func_80090708(2);
+        func_800CE8D8(6, 10.0f, 10);
+        func_800CE88C(6, 1);
+        func_800FA9F4(0, 1);
+        arg0->unk58 = *(f32 *)((u8 *)arg0 + 0x2C);
+        break;
+    case 2:
+        func_80090708(2);
+        func_800CE8D8(6, 10.0f, 10);
+        func_800CE88C(6, 1);
+        func_800FA9F4(0, 1);
+        arg0->unk58 = *(f32 *)((u8 *)arg0 + 0x2C);
+        break;
+    case 5:
+    case 6:
+        arg0->unk58 = 0.0f;
+        break;
+    case 4:
+        func_800FA9F4(0, 0);
+        arg0->unk6C_0 = activePlayer_getCurrentHealth();
+        func_8008FC70(0);
+        arg0->unk58 = 0.2f;
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honey/func_80800244_chhoney.s")
@@ -79,11 +155,11 @@ void func_80800244_chhoney(Actor *arg0)
         break;
     case 0x22C:
         arg0->unk79_4 = 2;
-        ((ChHoneyLocal *)arg0)->unk2C = func_80800000_chhoney(arg0);
+        ((ChHoneyLocal *)arg0)->unk2C = func_80800000_chhoney();
         break;
     case 0x22B:
         arg0->unk79_4 = 1;
-        ((ChHoneyLocal *)arg0)->unk2C = func_80800000_chhoney(arg0);
+        ((ChHoneyLocal *)arg0)->unk2C = func_80800000_chhoney();
         break;
     }
     actor_setCollision(arg0, flag_getValue(0x64C));
