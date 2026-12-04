@@ -83,7 +83,31 @@ void func_80800188_chintroticker(Actor* actor, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_80800254_chintroticker.s")
+void func_80800254_chintroticker(Actor* actor)
+{
+    switch (actor->unk79_4)
+    {
+    case 0:
+    case 1:
+    case 5:
+        break;
+    case 2:
+        flag_setValueFalse(0x578);
+        break;
+    case 3:
+        flag_setValueTrue(0x360);
+        flag_setValueFalse(0x3B);
+        break;
+    case 4:
+        flag_setValueFalse(0x360);
+        flag_setValueTrue(0x3B);
+        flag_setValueFalse(0x1A5);
+        flag_setValueTrue(0x578);
+        break;
+    default:
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/ticker/func_808002DC_chintroticker.s")
