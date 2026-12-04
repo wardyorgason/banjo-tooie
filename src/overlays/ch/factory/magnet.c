@@ -62,6 +62,11 @@ void func_800C8CB8(s32, Vec3f*);
 void func_800C8FB0(s32, s32, s32, s32);
 s32 rand_iBounded(s32, s32);
 f32 rand_f(void);
+void func_800BAA9C(void*, f32);
+void func_800BA5B0(void*, s32, s32);
+void func_800BABB8(void*, f32*, s32, f32, void*);
+void* func_800B53A4(s32);
+extern s32 D_808029BC_chfactorymagnet;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
 
@@ -317,7 +322,48 @@ void func_80801B74_chfactorymagnet(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80801CD8_chfactorymagnet.s")
+#else
+// NONMATCHING: register numbers (s4-s8 vs s5-s8 here), frame 176 vs 168 and the stack slots of the two vec3f arrays
+void func_80801CD8_chfactorymagnet(Actor* arg0)
+{
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp78[3];
+    MagnetEntry* e;
+    u8* m;
+    void* p;
+    f32 f20;
+    s32 i;
+
+    m = actor_getAdditionalMem(arg0, 1);
+    func_808019F4_chfactorymagnet(arg0, sp9C, sp90);
+    for (i = 0; i < 20; i++)
+    {
+        e = (MagnetEntry*)m + i;
+        if (e->unk18 == 0)
+        {
+            continue;
+        }
+        f20 = func_800F12D4(e->unkC, e->unk10, 0.0f, 0.0f, 1.0f);
+        p = func_800B53A4(1);
+        if (0.5f < f20)
+        {
+            f20 = f20 - 0.5f;
+            f20 = f20 + f20;
+            func_800EFE50(sp78, (f32*)e, (e->unk18 == 1) ? sp9C : sp90, f20);
+        }
+        else
+        {
+            ml_vec3f_copy(sp78, (e->unk18 == 1) ? sp9C : sp90);
+        }
+        func_800BAA9C(p, e->unk14);
+        func_800BA5B0(p, e->unk19, e->unk19);
+        func_800BABB8(p, sp78, 0, 1.0f, &D_808029BC_chfactorymagnet);
+    }
+}
+#endif
 
 void func_80801E84_chfactorymagnet(MagnetActor* arg0)
 {
