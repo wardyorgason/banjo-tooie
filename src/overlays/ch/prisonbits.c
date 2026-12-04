@@ -38,6 +38,25 @@ s32 map_getCurrent();
 s32 event_sendToActorsOfType(s32, s32, s32);
 s32 func_80090128();
 s32 func_8010C500(Actor*);
+void func_8010C820(Actor*, s32, s32);
+void _suexpression_entrypoint_10(void*, Unk80132ED0*, u32);
+s32 func_80102128(Actor*, s32, s32, f32, s32);
+s32 func_80102844(Actor*, f32, s32, f32*);
+s32 func_8010CE70(Actor*, s32, s32);
+s32 func_8010B990(Actor*, s32);
+s32 func_8010BF4C(Actor*, void*, f32, s32, s32);
+s32 func_80102CF4(Actor*, f32);
+int func_800F0064(f32*, f32, f32*);
+void func_800F7F98(u32, s32);
+void func_801058C4(Actor*, s32, f32, u32);
+f32 time_getDelta(void);
+void _capod_entrypoint_22(void);
+s32 _glsplinefind_entrypoint_1(s32);
+s32 character_getActiveIndex(void);
+s32 func_80800BB4_chprisonbits(Actor*);
+s32 func_80800C84_chprisonbits(Actor*);
+int func_80800DFC_chprisonbits(Actor*);
+void func_80800C18_chprisonbits(Actor*);
 
 extern s32 D_80801100_chprisonbits;
 extern s32 D_8080111C_chprisonbits;
@@ -211,7 +230,97 @@ void func_8080044C_chprisonbits(Actor* arg0)
     _gspropctrl_entrypoint_11(_gccubesearch_entrypoint_0(0x127, arg0), (f32*)(p + 0x10));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_80800518_chprisonbits.s")
+#else
+// NONMATCHING: stack slots 4 bytes off, call scheduling, jump table / rodata labels
+void func_80800518_chprisonbits(Actor* arg0)
+{
+    u8* mem;
+    f32* q;
+    f32* r;
+    f32 sp3C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_8010C820(arg0, 0x28, 0x1E);
+    if (actor_getAdditionalMem(arg0, 1) != 0) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 3:
+        if (func_80800BB4_chprisonbits(arg0) != 0) {
+            return;
+        }
+        if (func_80800C84_chprisonbits(arg0) != 0) {
+            return;
+        }
+        func_80102128(arg0, 0x1F, 0x11, func_80800DFC_chprisonbits(arg0) ? 1.0f : 0.4f, 2);
+        break;
+    case 2:
+        if (func_80800DFC_chprisonbits(arg0) != 0) {
+            *(f32*)&arg0->actorData[3] = 450.0f;
+            func_8010CE70(arg0, (s32)(time_getDelta() * 350.0f), -1);
+            func_8010B990(arg0, 0x300105);
+            func_80800BB4_chprisonbits(arg0);
+            return;
+        }
+        if (func_80800BB4_chprisonbits(arg0) == 0 && func_80800C84_chprisonbits(arg0) == 0) {
+            func_80102128(arg0, 0x1F, 7, 0.3f, 3);
+        }
+        if ((func_8010BF4C(arg0, mem, 420.0f, (s32)(time_getDelta() * 350.0f), 0x300105) & 0x24) != 0) {
+            if (func_80102CF4(arg0, 20.0f) != 0) {
+                func_80800DAC_chprisonbits(arg0);
+            }
+        }
+        if (func_800F0064(arg0->position, 100.0f, (f32*)mem) != 0) {
+            func_80800DAC_chprisonbits(arg0);
+        }
+        break;
+    case 5:
+        func_80800C84_chprisonbits(arg0);
+        func_8010CE70(arg0, 5, 6);
+        break;
+    case 6:
+        func_8010CE70(arg0, 6, -1);
+        break;
+    case 7:
+        *(f32*)&arg0->actorData[3] = 350.0f;
+        q = (f32*)(mem + 0x10);
+        func_80102844(arg0, time_getDelta() * 350.0f, -1, q);
+        func_8010B990(arg0, 5);
+        r = arg0->position;
+        if (func_800F0064(q, 120.0f, r) != 0) {
+            _capod_entrypoint_22();
+            func_800F7F98(character_getActiveIndex(), 0);
+            _susubgame_entrypoint_5(arg0, (s32)(mem + 0x1C), 3, 1, 0x2000);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xF18, 0xE, r, 0x32);
+            func_80102424(arg0, 4);
+        }
+        break;
+    case 4:
+        func_80800C18_chprisonbits(arg0);
+        func_8010CE70(arg0, 9, -1);
+        break;
+    case 8:
+        q = (f32*)(mem + 0x10);
+        func_80102844(arg0, 8.0f, -1, q);
+        if (func_80102CF4(arg0, 60.0f) != 0) {
+            sp3C[0] = ((f32*)mem)[4];
+            sp3C[1] = arg0->position[1];
+            sp3C[2] = ((f32*)mem)[6];
+            *(f32*)&arg0->actorData[3] = 300.0f;
+            func_8010BF4C(arg0, q, 300.0f, 6, 0x1005);
+            if (func_800F0064(arg0->position, 100.0f, sp3C) != 0) {
+                func_801058C4(arg0, (s32)_glsplinefind_entrypoint_1(0x127), *(f32*)&arg0->actorData[3], 1);
+            }
+        }
+        break;
+    case 9:
+    case 10:
+        break;
+    }
+}
+#endif
 
 void func_8080090C_chprisonbits(Actor* arg0)
 {
