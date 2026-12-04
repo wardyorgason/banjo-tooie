@@ -30,6 +30,11 @@ extern s32 D_808046DC_chflysaucer[];
 /* prototypes for the op3 unit */
 s32 func_80800E48_chflysaucer(Actor *);
 void func_800FC6B0(u32);
+extern u8 D_808042D4_chflysaucer[];
+extern u8 D_80804324_chflysaucer[];
+extern u8 D_808043BC_chflysaucer[];
+extern u8 D_80804474_chflysaucer[];
+extern u8 D_80804514_chflysaucer[];
 
 /* prototypes for the dl1 unit */
 void func_80800388_chflysaucer(Actor *, s32, s32);
@@ -101,7 +106,28 @@ void func_8080003C_chflysaucer(Actor *arg0, s32 arg1)
     mem[0x26] = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800080_chflysaucer.s")
+s32 func_80800080_chflysaucer(Actor *arg0, s32 *arg1)
+{
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem[0x26]) {
+    case 1:
+        *arg1 = (s32)D_808042D4_chflysaucer;
+        return 10;
+    case 2:
+        *arg1 = (s32)D_80804324_chflysaucer;
+        return 0x13;
+    case 3:
+        *arg1 = (s32)D_808043BC_chflysaucer;
+        return 0x17;
+    case 4:
+        *arg1 = (s32)D_80804474_chflysaucer;
+        return 0x14;
+    case 5:
+        *arg1 = (s32)D_80804514_chflysaucer;
+        return 0x12;
+    }
+    return 0;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080013C_chflysaucer.s")
