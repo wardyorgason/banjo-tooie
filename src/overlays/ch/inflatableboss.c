@@ -209,7 +209,170 @@ void func_80800408_chinflatableboss(Actor *arg0)
     }
 }
 
+void func_80802058_chinflatableboss(Actor *);
+s32 func_8080272C_chinflatableboss(Actor *);
+void func_808029AC_chinflatableboss(Actor *);
+void func_80802264_chinflatableboss(Actor *, f32, f32, f32 *, s16);
+void func_80801B04_chinflatableboss(Actor *);
+void func_80802450_chinflatableboss(Actor *);
+f32 func_8010CD28(Actor *);
+s32 func_80102CF4(Actor *, f32);
+s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+extern f32 D_80802E98_chinflatableboss[];
+extern f32 D_80802EA0_chinflatableboss[];
+extern f32 D_80802EB4_chinflatableboss[];
+extern f32 D_80802EC4_chinflatableboss[];
+extern f32 D_80802ED0_chinflatableboss[];
+extern u32 D_80802EDC_chinflatableboss[];
+extern f32 D_80802EE8_chinflatableboss[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808004A0_chinflatableboss.s")
+#else
+// NONMATCHING: frame 64 vs 72 (stack slots 8 lower), jump-table and R_ rodata labels
+void func_808004A0_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_80802058_chinflatableboss(arg0);
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    func_8080272C_chinflatableboss(arg0);
+    func_808029AC_chinflatableboss(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        func_80802264_chinflatableboss(arg0, 0.3f, 0.3f, D_80802E98_chinflatableboss, 2);
+        func_80802264_chinflatableboss(arg0, 0.3f, 0.5f, D_80802EA0_chinflatableboss, 5);
+        if (func_80101DDC(arg0)) {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1082, 0x106, arg0->position, 0x3A);
+            func_80800F84_chinflatableboss(arg0, 3);
+            func_8008B1C8(func_80104248(arg0), 0.8f);
+        }
+        break;
+    case 4:
+        func_80802264_chinflatableboss(arg0, 0.5f, 0.8f, D_80802EB4_chinflatableboss, 4);
+        if (func_80101E14(arg0, 0.5f)) {
+            flag_setValueTrue(4);
+        }
+        if (func_80101DDC(arg0)) {
+            if (mem[0x49C] != 0) {
+                func_80802910_chinflatableboss(arg0);
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1083, 0x106, arg0->position, 0x3A);
+                func_80800F84_chinflatableboss(arg0, 5);
+                func_8008B1C8(func_80104248(arg0), 0.8f);
+            }
+        }
+        break;
+    case 9:
+        arg0->unk54 = func_8010CD28(arg0);
+        func_80102BF8(arg0, 0.1f, 3.0f, 90.0f);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_8080183C_chinflatableboss(arg0);
+            func_808024BC_chinflatableboss(arg0);
+            arg0->unk54 = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+        }
+        break;
+    case 10:
+        arg0->unk54 = func_8010CD28(arg0);
+        func_80102BF8(arg0, 0.1f, 3.0f, 90.0f);
+        if (func_80102CF4(arg0, 8.0f)) {
+            func_80800F84_chinflatableboss(arg0, 0xB);
+        }
+        break;
+    case 6:
+        if (!arg0->unk74_30) {
+            func_80801B04_chinflatableboss(arg0);
+        }
+        break;
+    case 7:
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_808024BC_chinflatableboss(arg0);
+        }
+        break;
+    case 8:
+        if (!arg0->unk74_30) {
+            func_80801B04_chinflatableboss(arg0);
+        }
+        break;
+    case 11:
+        arg0->unk54 = func_8010CD28(arg0);
+        func_80102BF8(arg0, 0.1f, 3.0f, 90.0f);
+        if (func_80101E14(arg0, 0.3f)) {
+            func_800C4B64(ml_map_f(arg0->scale, 1.4f, 0.19913846f, 0.9f, 1.2f));
+            _subaddieaudioquick_entrypoint_2(arg0, (f32 *)(mem + 0x1C), (s32 *)D_80802EC4_chinflatableboss);
+        } else if (func_80101E14(arg0, 0.45f)) {
+            func_80108B04(arg0, 1);
+            arg0->unk58 = 1.0f;
+            mem[0x495]--;
+        } else if (func_80101E14(arg0, 0.999f)) {
+            if (mem[0x495] == 0) {
+                func_8080183C_chinflatableboss(arg0);
+                func_808024BC_chinflatableboss(arg0);
+                arg0->unk54 = func_80102D78(arg0, (f32 *)((u8 *)arg0 + 0x18));
+            }
+        }
+        break;
+    case 12:
+        if (func_80101E14(arg0, 0.25f)) {
+            func_800C4B64(ml_map_f(arg0->scale, 1.4f, 0.19913846f, 1.0f, 1.4f) * 0.8f);
+            _subaddieaudioquick_entrypoint_2(arg0, (f32 *)(mem + 0x1C), (s32 *)D_80802ED0_chinflatableboss);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80800F84_chinflatableboss(arg0, 0xD);
+        }
+        break;
+    case 13:
+        func_80802450_chinflatableboss(arg0);
+        if (func_80101DDC(arg0)) {
+            if (func_80801CB4_chinflatableboss(arg0) == 0) {
+                func_80800F84_chinflatableboss(arg0, 0xE);
+            } else {
+                func_808024BC_chinflatableboss(arg0);
+            }
+        }
+        break;
+    case 15:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80802EDC_chinflatableboss, 0.03f);
+        if (func_80101E14(arg0, 0.06f)) {
+            _subaddieskeleton_entrypoint_3(arg0->unk0, 7, sp30);
+            *(s32 *)(mem + 0x434) = func_8080200C_chinflatableboss(arg0, sp30, (f32 *)(mem + 0x28));
+        }
+        if (func_80101E14(arg0, 0.43f)) {
+            func_800C4AF0((f32 *)(mem + 0x34), D_80802EE8_chinflatableboss);
+        }
+        if (func_80101DDC(arg0)) {
+            func_800FDC28(0);
+            flag_setValueTrue(3);
+            if (func_800D395C()) {
+                func_80800F84_chinflatableboss(arg0, 0x10);
+                func_80802A9C_chinflatableboss(arg0);
+                _gcfrontend_entrypoint_10();
+            } else {
+                flag_setValueTrue(0x9C);
+                func_80108B04(arg0, 3);
+                func_80800F84_chinflatableboss(arg0, 0x10);
+            }
+        }
+        break;
+    case 18:
+        func_80802264_chinflatableboss(arg0, 0.5f, 0.8f, D_80802EB4_chinflatableboss, 4);
+        if (func_80101DDC(arg0)) {
+            func_80800F84_chinflatableboss(arg0, 0x13);
+        }
+        break;
+    case 3:
+    case 5:
+    case 14:
+    case 16:
+    case 17:
+    default:
+        break;
+    }
+    func_8080267C_chinflatableboss(arg0);
+}
+#endif
 
 void func_80801958_chinflatableboss(Actor *, s32, s32);
 void func_80801DE0_chinflatableboss(Actor *);
