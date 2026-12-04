@@ -450,7 +450,36 @@ void func_80801994_chalienkids(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_808019C8_chalienkids.s")
+s32 func_801022E4(Actor*);
+void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+void _suexpression_entrypoint_18(s32, s32);
+
+void func_808019C8_chalienkids(Actor* arg0)
+{
+    void* mem;
+
+    if ((*(u16*)((u8*)arg0 + 0x64) & 1) != 0) {
+        mem = actor_getAdditionalMem(arg0, 1);
+        if (mem != 0) {
+            switch (func_801022E4(arg0)) {
+            default:
+            case 0x327:
+            case 0x328:
+            case 0x32A:
+            case 0x32B:
+            case 0x32D:
+                _suexpression_entrypoint_18((s32)mem, 1);
+            case 0x325:
+            case 0x326:
+            case 0x329:
+            case 0x32C:
+            case 0x32E:
+                _suexpression_entrypoint_10((u32*)mem, *(Unk80132ED0**)arg0, 0);
+                break;
+            }
+        }
+    }
+}
 
 void func_80801A50_chalienkids(Actor* arg0)
 {
