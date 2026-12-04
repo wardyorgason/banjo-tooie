@@ -14,6 +14,7 @@
 #include "core2/1EB2840.h"
 
 void func_80102780(Actor*, f32*);
+void func_80102B6C(Actor*, f32);
 s32 func_808008A4_chspotlight(Actor*);
 void func_80800730_chspotlight(Actor*);
 void func_80800600_chspotlight(Actor*, s32);
@@ -131,7 +132,34 @@ void func_808006B8_chspotlight(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800730_chspotlight.s")
+#else
+// NONMATCHING: only the stack slots of the spilled mem+4 pointer and the two f32 temps differ (frame 0x38 vs 0x30)
+void func_80800730_chspotlight(Actor *arg0)
+{
+    SpotMem *mem;
+    f32 *sp20;
+    f32 sp28;
+    f32 sp2C;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (flag_getValue(0) == 0) {
+        if (func_8010114C(arg0->unk3C, 6, 4) != 0) {
+            func_80101038((f32 *)((u8 *)mem + 4));
+        }
+        sp20 = (f32 *)((u8 *)mem + 4);
+        if (flag_getValue(4) != 0) {
+            ml_translateAngleDist_3D(sp20, mem->unk28, mem->unk30, mem->unk38);
+        }
+        func_800F18FC(arg0->position, sp20, &sp28);
+        arg0->unk50 = -sp28;
+        arg0->unk54 = sp2C;
+        func_80102B2C(arg0, 2.0f);
+        func_80102B6C(arg0, 2.0f);
+    }
+}
+#endif
 
 void func_808007F4_chspotlight(Actor *arg0, s32 arg1)
 {
