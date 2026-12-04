@@ -522,7 +522,67 @@ s32 func_80800D88_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, s32
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800F34_subaddierouteDll.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_8.s")
+#else
+// NONMATCHING: frame 80 vs 72, float register numbers (f0/f2 swapped), instruction scheduling of s5/k spill and move s0,zero; float constants none
+s32 subaddierouteDll_entrypoint_8(Actor *arg0, f32 *arg1, s32 arg2, s32 arg3)
+{
+    RouteDllGlobal *g;
+    s16 *base;
+    u8 *p;
+    void *node;
+    f32 r;
+    f32 ny;
+    s32 idx;
+    s32 k;
+    s32 cnt;
+    s32 n;
+    s32 i;
+
+    k = arg0->unk70_4 - 1;
+    idx = arg0->unk70_25 - 1;
+    g = (RouteDllGlobal *)func_801015B0();
+    cnt = func_800CC61C(idx);
+    for (i = 0; i < cnt; i++) {
+        node = func_800CC684(idx, i);
+        r = *(s16 *)((u8 *)node + 0xE);
+        ny = ((f32 *)node)[1];
+        if (ny - r < arg0->position[1] && arg0->position[1] < ny + r) {
+            if (func_800F0064((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), arg0->position)) {
+                ml_vec3f_copy(arg0->position, arg1);
+                return 1;
+            }
+        }
+    }
+    node = func_800CC63C(idx, k);
+    r = *(s16 *)((u8 *)node + 0xE);
+    ny = ((f32 *)node)[1];
+    if (ny - r < arg0->position[1] && arg0->position[1] < ny + r) {
+        if (func_800F0064((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), arg0->position)) {
+            return 0;
+        }
+    }
+    i = 0;
+    base = (s16 *)func_8001B798(((RouteDllGlobal *)func_8001B798(g->unk0))[idx].unk0);
+    p = (u8 *)base + base[k];
+    cnt = *p;
+    p++;
+    for (; i != cnt; i++, p++) {
+        node = func_800CC63C(idx, *p);
+        r = *(s16 *)((u8 *)node + 0xE);
+        ny = ((f32 *)node)[1];
+        if (ny - r < arg0->position[1] && arg0->position[1] < ny + r) {
+            if (func_800F0064((f32 *)node, (f32)*(s16 *)((u8 *)node + 0xC), arg0->position)) {
+                arg0->unk70_4 = *p + 1;
+                return 0;
+            }
+        }
+    }
+    ml_vec3f_copy(arg0->position, arg1);
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_9.s")
 
