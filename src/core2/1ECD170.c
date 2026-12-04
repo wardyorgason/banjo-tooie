@@ -19,7 +19,28 @@ void player_destroy(PlayerState* self)
     func_80098E64(self);
     heap_free(self);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F38A8.s")
+#else
+// NONMATCHING: the "== N" compares are lowered as li at,N + bne instead of xori + sltiu; the bit test
+// that the original keeps in v0 (sltu t6,zero,v0) is folded straight into beqz here
+s32 func_800F38A8(PlayerState *arg0, s32 arg1) {
+    if ((arg1 & 4) != 0) {
+        if (func_800F40EC(arg0) == 2) {
+            return 1;
+        }
+    }
+    if ((arg1 & 2) != 0) {
+        if (func_800F40EC(arg0) == 1) {
+            return 1;
+        }
+    }
+    if ((arg1 & 1) != 0) {
+        return func_800F3ED0(arg0) == 0xA;
+    }
+    return 0;
+}
+#endif
 
 s32 func_800F3930(PlayerState* arg0, s32 arg1, s32 arg2)
 {
