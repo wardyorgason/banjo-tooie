@@ -31,7 +31,63 @@ typedef struct {
     u8 pad50[8];
 } LagoontopSectBits;
 
+extern s16 D_80800630_gcmapsects_lagoontop[];
+extern s16 D_8080063C_gcmapsects_lagoontop[];
+extern s16 D_80800648_gcmapsects_lagoontop[];
+extern s16 D_8080070C_gcmapsects_lagoontop[];
+extern s16 D_8080071C_gcmapsects_lagoontop[];
+extern s16 D_80800724_gcmapsects_lagoontop[];
+void _gcmapsects_entrypoint_0(s16, s16, void *, void *, u32, f32);
+void _gcmapsects_entrypoint_1(s16, s32);
+void _gcmapsects_entrypoint_2(s16, s32);
+void _gcmapsects_entrypoint_3(s16, s16);
+void _gcmapsects_entrypoint_10(s32);
+void _gcmapsects_entrypoint_12(void *);
+void _gcmapsects_lagoontop_entrypoint_1(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/_lagoontop/gcmapsects_lagoontop_entrypoint_0.s")
+#else
+// NONMATCHING: register allocation (s2/s3 swapped), middle loop is bne with li 4 instead of sltiu, scheduling
+void gcmapsects_lagoontop_entrypoint_0(void)
+{
+    s16 *p1;
+    s16 *p2;
+    s16 *p3;
+    s16 *lim;
+    u32 i;
+
+    _gcmapsects_entrypoint_10(5);
+    p1 = D_80800630_gcmapsects_lagoontop;
+    p2 = D_8080063C_gcmapsects_lagoontop;
+    p3 = D_80800648_gcmapsects_lagoontop;
+    lim = D_80800724_gcmapsects_lagoontop;
+    do {
+        _gcmapsects_entrypoint_0(p1[0x13], p1[0x14], p1, p2, (u32)p3, (f32)p1[0x12]);
+        p3 += 0x16;
+        p1 += 0x16;
+        p2 += 0x16;
+    } while (p3 < lim);
+
+    p1 = D_8080070C_gcmapsects_lagoontop;
+    i = 0;
+    do {
+        _gcmapsects_entrypoint_3(p1[0], p1[1]);
+        i += 1;
+        p1 += 2;
+    } while (i < 4U);
+
+    p1 = D_8080071C_gcmapsects_lagoontop;
+    p2 = (s16 *)&D_80800720_gcmapsects_lagoontop;
+    do {
+        _gcmapsects_entrypoint_1(*p1, 0);
+        _gcmapsects_entrypoint_2(*p1, 0);
+        p1++;
+    } while (p1 != p2);
+
+    _gcmapsects_entrypoint_12(&_gcmapsects_lagoontop_entrypoint_1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/_lagoontop/gcmapsects_lagoontop_entrypoint_1.s")
