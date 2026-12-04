@@ -556,4 +556,37 @@ s32 func_80800E44_sudeflect(f32* arg0, f32 arg1, f32 arg2, f32 arg3, f32* arg4, 
     return func_800F0064(arg0, arg3 + arg5, arg4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/deflect/func_80800ECC_sudeflect.s")
+#else
+// NONMATCHING: instruction scheduling and FP register numbers of the x/z sub.s/compare section only
+s32 func_80800ECC_sudeflect(void* arg0, void* arg1, f32* arg2, f32 arg3)
+{
+    f32 dlo;
+    f32 dhi;
+    f32 min[3];
+    f32 max[3];
+    s32 i;
+
+    ml_vec3f_copy(min, arg2);
+    ml_vec3f_copy(max, arg2);
+    for (i = 0; i < 3; i++) {
+        min[i] -= arg3;
+        max[i] += arg3;
+    }
+    if (((f32*)arg1)[1] <= min[1] || max[1] <= ((f32*)arg0)[1]) {
+        return 0;
+    }
+    dlo = min[0] - ((f32*)arg1)[0];
+    dhi = max[0] - ((f32*)arg0)[0];
+    if (0.0f <= dlo || dhi <= 0.0f) {
+        return 0;
+    }
+    dlo = min[2] - ((f32*)arg1)[2];
+    dhi = max[2] - ((f32*)arg0)[2];
+    if (0.0f <= dlo || dhi <= 0.0f) {
+        return 0;
+    }
+    return 1;
+}
+#endif
