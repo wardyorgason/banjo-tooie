@@ -65,6 +65,56 @@ void _ncpod_entrypoint_25(s32, s32);
 void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
 void _gcdialogcamera_entrypoint_8(void);
 s32 func_8080110C_chdragonbrothers(s32, f32, f32, s32);
+f32 func_80101F24(Actor*);
+s32 func_8001210C(s32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern s32 D_80805588_chdragonbrothers[];
+extern s32 D_808055C0_chdragonbrothers[];
+extern s32 D_808055DC_chdragonbrothers[];
+extern Vec3f D_80805740_chdragonbrothers;
+void func_800EF934(f32[3], f32[3], f32);
+void ml_vec3f_sum(f32[3], f32[3], f32[3]);
+Actor* func_801084B0(s32, Actor**);
+s32 _sueggmisc_entrypoint_0(Unk80132ED0*);
+s32 func_8010114C(Unk80132ED0*, s32, s32);
+void func_808037B0_chdragonbrothers(Actor*, s32);
+void func_800C3FC0(s32, f32, s32);
+void func_800EFCD8(f32[3], f32, f32);
+void _ncpod_entrypoint_8(s32, f32*, f32*);
+s32 func_80016B54(s32, s32);
+s32 func_80016B30(s32, s32);
+f32 func_8080063C_chdragonbrothers(Actor*);
+void* func_80101080(void);
+Actor* func_80106790(Unk80132ED0*);
+void _chexploder_entrypoint_9(Actor*, s32, s32);
+void _chexploder_entrypoint_13(s32, u32);
+void _chexploder_entrypoint_15(s32, u32, f32);
+u32 character_getActiveIndex(void);
+s32 func_800F7B9C(s32, u32);
+extern s32 D_80805840_chdragonbrothers[];
+extern s32 D_80805870_chdragonbrothers[];
+f32 func_800F1828(f32*, f32*);
+void func_800EEBF0(f32*, f32*, f32);
+void func_801032B0(Actor*, s32, s32);
+f32 rand_fBounded(f32, f32);
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ f32 unk20[4];
+    /* 0x30 */ f32 unk30[3];
+} UnkDragonMove;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0x76];
+    /* 0x76 */ u16 unk76_6 : 7;
+    /* 0x76 */ u16 unk76_7 : 9;
+} UnkDragon76;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[0x24];
+    /* 0x24 */ u32 unk24_0 : 22;
+    /* 0x24 */ u32 unk24_22 : 10;
+} UnkDragon24;
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -305,7 +355,33 @@ void func_80800B9C_chdragonbrothers(Actor* arg0, s32 arg1, f32* arg2)
     *(u8*)((u8*)arg0 + 0x64) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800C08_chdragonbrothers.s")
+void func_80800C08_chdragonbrothers(Actor* arg0)
+{
+    f32 f;
+    f32 sp28[3];
+
+    f = func_80101F24(arg0);
+    if (f < 0.1f) {
+        return;
+    }
+    if (0.9f < f) {
+        return;
+    }
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    if (func_8001210C(7) != 0) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp28);
+        if (!arg0->unk7A_8) {
+            sp28[1] = sp28[1] + 100.0f;
+            func_800BBCB8(sp28, NULL, arg0->scale, 1, D_80805588_chdragonbrothers);
+            _subaddieaudioloop_entrypoint_4(arg0, sp28, 1, D_808055C0_chdragonbrothers);
+        } else {
+            sp28[1] = sp28[1] + 200.0f;
+            func_800BBCB8(sp28, NULL, arg0->scale, 1, D_808055DC_chdragonbrothers);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800D20_chdragonbrothers.s")
@@ -501,7 +577,42 @@ ActorData* chdragonbrothers_entrypoint_1()
 {
     return &D_8080574C_chdragonbrothers;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80803F4C_chdragonbrothers.s")
+#else
+// NONMATCHING: stack slot offsets, register choice, order of the 0x457A lui, .rodata vs R_ label
+void func_80803F4C_chdragonbrothers(Actor* arg0)
+{
+    UnkDragonMem* p;
+    f32 sp2C[3];
+    f32 dist;
+    s32 idx;
+
+    p = actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    idx = arg0->unk74_7 - 0x32;
+    arg0->unk74_7 = idx;
+    character_getCoords(p->unk20, sp2C);
+    sp2C[1] = sp2C[1] + 30.0f;
+    arg0->rotation[0] = func_800F1828(arg0->position, sp2C);
+    if (arg0->unk64_19) {
+        dist = 6000.0f;
+    } else {
+        dist = 4000.0f;
+    }
+    func_800EEBF0((f32*)((u8*)arg0 + 0x28), arg0->rotation, dist);
+    if (map_getCurrent() == 0x12B) {
+        arg0->unk7A_0 = 0;
+    } else {
+        arg0->unk7A_0 = 1;
+    }
+    if (arg0->unk7A_0) {
+        func_801032B0(arg0, 0x814, arg0->unk0->unk16);
+    }
+    *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(50.0f, 100.0f);
+    *(f32*)((u8*)arg0 + 0x1C) = rand_fBounded(10.0f, 5.0f);
+    *(f32*)((u8*)arg0 + 0x20) = rand_fBounded(10.0f, 5.0f);
+}
+#endif
 
 void func_808040A0_chdragonbrothers(s32 arg0) 
 {
