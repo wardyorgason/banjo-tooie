@@ -28,6 +28,55 @@ extern f32 func_800F12D4(f32, f32, f32, f32, f32);
 
 void* func_8080108C_chvolcanobits(s32* arg0);
 
+/* prototypes for this unit */
+extern void ml_vec3s_to_vec3f(f32*, s16*);
+extern s32 _gccubesearch_entrypoint_9(s32, Prop**, s32);
+extern s32 func_800CBC3C(f32*);
+extern s32* _fxgenlist_entrypoint_2(void);
+extern s32 func_800BFA1C(f32*);
+extern void func_800CD08C(s32, f32*);
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern void _chexploder_entrypoint_3(void*, void*, u32);
+extern s32 _chlightfader_entrypoint_1(s32, f32, s32);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern void actor_mark_delete(Actor*);
+extern s32 flag_getValue(s32);
+extern void flag_setValueTrue(s32);
+extern s32 func_8001210C(s32);
+extern void func_800187B4(s32, f32, f32, f32);
+extern s32 func_800B5BE4(s32);
+extern s32 func_800BABB8(s32, f32*, f32*, f32, s32*);
+extern s32 func_800BBCB8(f32*, f32*, f32, s32, s32*);
+extern u8 func_800C2FDC(u8);
+extern void func_800CF2D4(s32);
+extern void func_800E1378(s32);
+extern void func_800E13F0(s32, f32);
+extern void func_800E1410(s32, f32, f32);
+extern s32 func_800E1540(s32);
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern void func_80101FDC(Actor*, u32);
+extern void func_80102FDC(Actor*, f32);
+extern void func_80103110(Actor*, u32);
+extern Actor* func_80108528(s32, f32*, s32, Actor**);
+extern void func_80108B04(Actor*, u32);
+extern s32 func_8010B990(Actor*, s32);
+extern s32 map_getCurrent(void);
+extern f32 ml_normalizeAngle_f(f32);
+extern void ml_vec3f_assign_value(f32*, f32, f32, f32);
+extern void ml_vec3f_clear(f32*);
+extern s32 rand_percentChance(f32);
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero(f32*);
+extern u32 D_80801274_chvolcanobits;
+extern void func_80800D6C_chvolcanobits(Actor*);
+extern void func_80801040_chvolcanobits(Actor*);
+extern void func_80800EF0_chvolcanobits(Actor*);
+extern void func_80800914_chvolcanobits(Actor*);
+extern s32 D_80801288_chvolcanobits[];
+extern s32 D_8080129C_chvolcanobits[];
+extern s32 D_808012AC_chvolcanobits[];
+
 extern ActorData D_80801154_chvolcanobits;
 ActorData* chvolcanobits_entrypoint_0()
 {
@@ -48,9 +97,73 @@ ActorData* chvolcanobits_entrypoint_3()
 {
     return &D_8080122C_chvolcanobits;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800030_chvolcanobits.s")
+#else
+// NONMATCHING: frame 8 bytes small, props[] 12 bytes low, vec 4 high; 6.4f from .rodata not R_808010C0
+void func_80800030_chvolcanobits(Actor* arg0)
+{
+    void* p;
+    Prop* props[8];
+    f32 vec[3];
+    Prop** pp;
+    Prop** end;
+    s32 n;
+    s32 id;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800170_chvolcanobits.s")
+    p = actor_getAdditionalMem(arg0, 0);
+    n = _gccubesearch_entrypoint_9(0x154, props, 8);
+    *(s32*)((u8*)p + 0x60) = 0;
+    if (n > 0) {
+        end = props + n;
+        pp = props;
+        do {
+            ml_vec3s_to_vec3f(vec, (s16*)*pp);
+            id = func_800CBC3C(vec);
+            if (id != -1) {
+                *(f32*)((u8*)p + *(s32*)((u8*)p + 0x60) * 0xC + 8) = vec[1];
+                *(f32*)((u8*)p + *(s32*)((u8*)p + 0x60) * 0xC + 4) = rand_fBounded(3.0f, 5.0f);
+                *(s32*)((u8*)p + *(s32*)((u8*)p + 0x60) * 0xC) = id;
+                *(s32*)((u8*)p + 0x60) += 1;
+            }
+            pp++;
+        } while (pp < end);
+    }
+    *(f32*)((u8*)p + 0x64) = 6.4f;
+}
+#endif
+
+void func_80800170_chvolcanobits(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+    s16 a[2];
+    s16 b[2];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    for (i = 0; i < *(s32*)(p + 0x60); i++) {
+        if (timer_reachedZero((f32*)(p + 4 + i * 0xC))) {
+            a[0] = i;
+            a[1] = 0;
+            func_80108B04(arg0, *(s32*)a);
+        }
+    }
+    _subaddieaudioloop_entrypoint_4(arg0, NULL, 1, &D_80801274_chvolcanobits);
+    switch (map_getCurrent()) {
+    case 0x129:
+        if (!_glcutDll_entrypoint_19(0x70)) {
+            break;
+        }
+        if (timer_reachedZero((f32*)(p + 0x64))) {
+            b[0] = -1;
+            b[1] = 1;
+            func_80108B04(arg0, *(s32*)b);
+        }
+        break;
+    case 0x133:
+        break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080027C_chvolcanobits.s")
 
@@ -148,9 +261,73 @@ void func_80800AEC_chvolcanobits(Actor* arg0)
     ml_vec3f_copy(actor_getAdditionalMem(arg0, 0), arg0->position);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800B20_chvolcanobits.s")
+void func_80800B20_chvolcanobits(Actor* arg0)
+{
+    u8* p;
+    s32 flag;
+    Actor* a;
 
+    p = func_8080108C_chvolcanobits((s32*)arg0);
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 1:
+    case 3:
+        if (--arg0->unk79_4 == 0) {
+            func_80103110(arg0, 0);
+        }
+        break;
+    case 2:
+        flag = timer_reachedZero(&arg0->unk58);
+        func_800EFE50(arg0->position, (f32*)((u8*)arg0 + 0x28), (f32*)((u8*)arg0 + 0x18),
+                      func_800F12D4(arg0->unk58, 0.0f, *(f32*)p, 1.0f, 0.0f));
+        if (arg0->unk3C != NULL) {
+            a = func_80106790(arg0->unk3C);
+            a->position[1] = arg0->position[1] + arg0->unk54;
+        }
+        if (flag) {
+            flag_setValueTrue(*(s16*)(p + 6));
+            arg0->unk79_4 = 2;
+            func_80101FDC(arg0, 3);
+            func_800C2FDC(arg0->unk5F);
+            arg0->unk5F = 0;
+        } else {
+            func_80800D6C_chvolcanobits(arg0);
+        }
+        break;
+    }
+    func_80801040_chvolcanobits(arg0);
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800C5C_chvolcanobits.s")
+#else
+// NONMATCHING: 0.95f literals from .rodata not R_808010E4/E8; one reg (a2 vs v0)
+s32 func_80800C5C_chvolcanobits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
+    s32 h;
+
+    if (arg1 == 0xA) {
+        p = func_8080108C_chvolcanobits((s32*)arg0);
+        h = func_800E1540(0);
+        func_800E1378(h);
+        func_800E13F0(h, 5.0f);
+        func_800E1410(h, -5.0f, *(f32*)p * 0.95f);
+        func_800187B4(0, 3.0f, 1.0f, *(f32*)p * 0.95f);
+        func_80101FDC(arg0, 2);
+        func_80103110(arg0, 1);
+        arg0->unk58 = *(f32*)p;
+        if (*(s16*)(p + 8) != -1) {
+            _capod_entrypoint_13(arg0->unk0, NULL, *(s16*)(p + 8), 0x10);
+        }
+        return 1;
+    }
+    if (arg1 == 0x95) {
+        func_80800EF0_chvolcanobits(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800D6C_chvolcanobits(Actor* arg0)
 {
@@ -181,7 +358,51 @@ void chvolcanobits_entrypoint_4(Actor* arg0, s16* arg1, s16* arg2, s32 arg3, Unk
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_80800EF0_chvolcanobits.s")
+#else
+// NONMATCHING: all stack slots 4 bytes low, frame 8 bytes big; code otherwise identical
+void func_80800EF0_chvolcanobits(Actor* arg0)
+{
+    f32* pos;
+    f32* rot;
+    f32* vel;
+    u8* p;
+    Actor* a;
+
+    p = func_8080108C_chvolcanobits((s32*)arg0);
+    a = NULL;
+    _subaddiefind_entrypoint_10(arg0, 0x429, (((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) + 1);
+    pos = arg0->position;
+    ml_vec3f_clear(pos);
+    rot = (f32*)((u8*)arg0 + 0x18);
+    ml_vec3f_clear(rot);
+    vel = (f32*)((u8*)arg0 + 0x28);
+    ml_vec3f_clear(vel);
+    *(f32*)((u8*)arg0 + 0x2C) = *(f32*)((u8*)arg0 + 0x2C) - (f32)*(s16*)(p + 4);
+    if (arg0->unk3C != NULL) {
+        a = func_80106790(arg0->unk3C);
+    }
+    if (a != NULL) {
+        arg0->unk54 = a->position[1] - arg0->position[1];
+    }
+    if (flag_getValue(*(s16*)(p + 6))) {
+        ml_vec3f_copy(pos, rot);
+        func_80101FDC(arg0, 3);
+        actor_mark_delete(arg0);
+    } else {
+        ml_vec3f_copy(pos, vel);
+        func_80101FDC(arg0, 1);
+        func_80103110(arg0, 1);
+        arg0->unk79_4 = 2;
+    }
+    if (a != NULL) {
+        a->position[1] = arg0->position[1] + arg0->unk54;
+    }
+    arg0->unk5F = 0;
+    func_80801040_chvolcanobits(arg0);
+}
+#endif
 
 void func_80801040_chvolcanobits(Actor* arg0)
 {
