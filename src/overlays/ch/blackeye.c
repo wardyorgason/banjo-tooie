@@ -177,7 +177,30 @@ void func_80800444_chblackeye(Actor* arg0)
         _suexpression_entrypoint_8(arg0, 1);
     }
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_80800478_chblackeye.s")
+#else
+// NONMATCHING: register numbers (v1 vs t1) and .rodata vs R_ float labels only
+void func_80800478_chblackeye(Actor* arg0)
+{
+    f32 sp3C[3];
+    s32 obj;
+    s16 a;
+    s16 b;
+
+    obj = func_800B53A4(4);
+    a = arg0->scale * -5.0f;
+    b = arg0->scale * 5.0f;
+    func_800BA6B0(obj, a, -10, a, b, -15, b);
+    func_800BA4D0((unkStruct800BA198*)obj, (s16)(arg0->scale * 350.0f));
+    func_800BA7C4((unkStruct800BA198*)obj, arg0->scale * 0.06f, arg0->scale * 0.1f);
+    func_800BA7FC((unkStruct800BA198*)obj, arg0->scale * 0.03f, arg0->scale * 0.03f);
+    func_800BA994((unkStruct800BA198*)obj, 0x19, arg0->rotation[1] + 155.0f, 0x19, 45,
+                  arg0->rotation[1] + 205.0f, 75);
+    func_800DBEFC((UNKfunc_800DBEB0_ARG0*)arg0->unk0->unk4, 4, sp3C);
+    func_800BABB8(obj, sp3C, 0, 1.0f, D_80800EB8_chblackeye);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/blackeye/func_8080061C_chblackeye.s")
