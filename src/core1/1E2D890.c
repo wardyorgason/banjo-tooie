@@ -189,7 +189,124 @@ void func_80016068(s32 arg0, f32 *arg1)
     arg1[1] = D_80079AF8[arg0].unkC;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2D890/func_8001608C.s")
+#else
+// NONMATCHING: register allocation and instruction order only, plus the
+// D_80079B58 access (original builds lui 0x80080000 + lhu -0x64A8; mine emits
+// lui/addiu with an R_MIPS_HI16/LO16 reloc) and frame 96 vs 88.
+s32 func_800A9CAC(void);
+void func_800A9CDC(void);
+void func_800D8FA0(s32);
+s32 _glrecord_entrypoint_0(void*, s32*);
+
+#define ACCUM(a, k, m) do { if (buttons & (m)) { (a)[k]++; } else { (a)[k] = 0; } } while (0)
+
+void func_8001608C(void)
+{
+    OSPri pri;
+    s32 sp50;
+    s32 i;
+    s32 j;
+    u16 buttons;
+    u16 old;
+    OSContPad* pad;
+    unkD_80079AF8* st;
+    s32* e;
+    s32* acc;
+    u8* bit;
+
+    pri = osGetThreadPri(&D_80079BA8);
+    osSetThreadPri(&D_80079BA8, 0);
+    D_80079B58.stick_x = D_80079B40[0].stick_x;
+    D_80079B58.stick_y = D_80079B40[0].stick_y;
+    D_80079B58.button = D_80079B40[0].button;
+    if (func_800A9CAC() != 0) {
+        if (_glrecord_entrypoint_0(D_80079B40, &sp50) == 0) {
+            func_800A9CDC();
+        } else {
+            func_800D8FA0(sp50);
+        }
+    }
+    rand_f();
+    pad = D_80079B40;
+    st = D_80079AF8;
+    e = D_800799E0[0].unk0;
+    bit = D_80079D6C;
+    acc = (s32*)&D_80079AC0;
+    for (i = 0; i < 4; i++) {
+        if (pad->errno & 8) {
+            *bit = 0;
+        } else {
+            *bit = 1;
+        }
+        buttons = pad->button;
+        if ((buttons & 0x20) && (buttons & 0x10)) {
+            if (buttons & 0x4000) {
+                D_800799C0[i].unk0[0]++;
+            } else {
+                D_800799C0[i].unk0[0] = 0;
+            }
+        } else {
+            for (j = 0; j < 2; j++) {
+                D_800799C0[i].unk0[j] = 0;
+            }
+        }
+        ACCUM(e, 0, 0x8000);
+        ACCUM(e, 1, 0x4000);
+        ACCUM(e, 2, 0x0002);
+        ACCUM(e, 3, 0x0004);
+        ACCUM(e, 4, 0x0008);
+        ACCUM(e, 5, 0x0001);
+        ACCUM(e, 6, 0x2000);
+        ACCUM(e, 7, 0x0020);
+        ACCUM(e, 8, 0x0010);
+        ACCUM(e, 9, 0x0800);
+        ACCUM(e, 10, 0x0400);
+        ACCUM(e, 11, 0x0200);
+        ACCUM(e, 12, 0x0100);
+        ACCUM(e, 13, 0x1000);
+        if (i == 0) {
+            buttons = D_80079B58.button;
+            ACCUM(acc, 0, 0x8000);
+            ACCUM(acc, 1, 0x4000);
+            ACCUM(acc, 2, 0x0002);
+            ACCUM(acc, 3, 0x0004);
+            ACCUM(acc, 4, 0x0008);
+            ACCUM(acc, 5, 0x0001);
+            ACCUM(acc, 6, 0x2000);
+            ACCUM(acc, 7, 0x0020);
+            ACCUM(acc, 8, 0x0010);
+            ACCUM(acc, 9, 0x0800);
+            ACCUM(acc, 10, 0x0400);
+            ACCUM(acc, 11, 0x0200);
+            ACCUM(acc, 12, 0x0100);
+            ACCUM(acc, 13, 0x1000);
+            if ((buttons & 0x20) && (buttons & 0x10)) {
+                if (buttons & 0x4000) {
+                    D_800799C0[i].unk0[1]++;
+                } else {
+                    D_800799C0[i].unk0[1] = 0;
+                }
+            }
+            old = D_80079B58.button;
+        }
+        buttons = pad->button;
+        st->unk0 = buttons;
+        st->unk2 = old;
+        st->unk4 = buttons & ~old;
+        st->unk6 = old & ~buttons;
+        st->unk8 = func_80015D60(pad->stick_x, 7, 0x3B);
+        st->unkC = func_80015D60(pad->stick_y, 7, 0x3D);
+        e += 14;
+        pad++;
+        st++;
+        bit++;
+    }
+    D_80079D69 = 1;
+    osSetThreadPri(&D_80079BA8, pri);
+}
+#endif
 
 void func_800165F0(void) {
     func_80016934(0);
