@@ -467,7 +467,66 @@ s32 func_80800DC8_gcmapsects(u8 *arg0, s32 arg1, f32 *arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_6.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, register numbers, frame size (56 vs 72) and order only
+s32 gcmapsects_entrypoint_6(u8 *arg0, f32 *arg1, f32 *arg2) {
+    s32 off;
+    s32 i;
+    s32 flag;
+    s32 ret;
+    f32 best;
+    f32 f0;
+
+    best = -1.0f;
+    flag = 1;
+    if (*(s16 *)(arg0 + 0x74) != -1) {
+        off = (((*(s16 *)(arg0 + 0x74) << 2) - *(s16 *)(arg0 + 0x74)) << 2) - *(s16 *)(arg0 + 0x74);
+        off *= 8;
+        if (func_800EFED0((f32 *)(((Mapsects *)arg0)->unk68 + off + 0xC),
+                (f32 *)(((Mapsects *)arg0)->unk68 + off + 0x18), arg1) != 0) {
+            flag = 0;
+            f0 = *(f32 *)(((Mapsects *)arg0)->unk68 + off + 0x34);
+            if (f0 != -1.0f) {
+                if (best < f0) {
+                    best = f0;
+                } else if (best == -1.0f) {
+                    best = f0;
+                }
+            }
+        }
+    }
+    if (flag != 0) {
+        for (i = 0, off = 0; i < arg0[0x77]; i++, off += 0x58) {
+            if (position_isWithinRangeOf((f32 *)(((Mapsects *)arg0)->unk68 + off + 0x24),
+                    *(f32 *)(((Mapsects *)arg0)->unk68 + off + 0x30), arg1) != 0) {
+                if (func_800EFED0((f32 *)(((Mapsects *)arg0)->unk68 + off + 0xC),
+                        (f32 *)(((Mapsects *)arg0)->unk68 + off + 0x18), arg1) != 0) {
+                    f0 = *(f32 *)(((Mapsects *)arg0)->unk68 + off + 0x34);
+                    if (f0 != -1.0f) {
+                        if (best < f0) {
+                            best = f0;
+                        } else if (best == -1.0f) {
+                            best = f0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    ret = 0;
+    if (best != -1.0f) {
+        ret = 1;
+        if (best - 2000.0f < arg1[1] && arg1[1] < best + 2000.0f) {
+            ret = 0;
+        } else {
+            *arg2 = best;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_80801174_gcmapsects.s")
 
