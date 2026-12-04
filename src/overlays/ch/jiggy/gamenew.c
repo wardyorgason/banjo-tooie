@@ -440,7 +440,55 @@ ActorData* chjiggygamenew_entrypoint_4()
 {
     return &D_80803EBC_chjiggygamenew;
 }
+extern void func_800EDE54(void *, void *, void *, f32);
+extern void *func_8010649C(Actor *, s32);
+extern f32 D_80803F04_chjiggygamenew[];
+extern f32 D_80803F14_chjiggygamenew[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_8080377C_chjiggygamenew.s")
+#else
+// NONMATCHING: 0.2f/0.05f load from .rodata not R_80803AD4/AD8 (earlier float functions still pragma'd); flag byte re-loaded instead of kept, beql chain order
+void func_8080377C_chjiggygamenew(Actor *arg0)
+{
+    u8 *mem;
+    u8 *flagtbl;
+    s32 i;
+    s32 cur;
+    s32 old;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    if (arg0->unk90 == 0) {
+        return;
+    }
+    if (!arg0->unk64_20) {
+        for (i = 0; i < 0x14; i++) {
+            func_800EDE54(func_8010649C(arg0, i + 0x190), D_80803F14_chjiggygamenew, D_80803F04_chjiggygamenew, 0.0f);
+        }
+        arg0->unk64_20 = 1;
+    }
+    cur = func_8080000C_chjiggygamenew(arg0->unk3C) - 0x15;
+    flagtbl = mem + 0x1E0;
+    for (i = 0; i < 0x14; i++) {
+        old = flagtbl[i];
+        if (i == cur) {
+            flagtbl[i] = 1;
+        } else {
+            flagtbl[i] = 0;
+        }
+        if (old != flagtbl[i]) {
+            if (flagtbl[i] == 0) {
+                func_800EDE54(func_8010649C(arg0, i + 0x190), D_80803F14_chjiggygamenew, D_80803F04_chjiggygamenew, 0.2f);
+            } else if (flagtbl[i] == 1) {
+                func_800EDE54(func_8010649C(arg0, i + 0x190), D_80803F04_chjiggygamenew, D_80803F14_chjiggygamenew, 0.05f);
+            }
+        }
+    }
+}
+#endif
 
 void func_80803928_chjiggygamenew(Unk80132ED0 *arg0, Gfx **gfx)
 {
