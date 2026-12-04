@@ -334,7 +334,147 @@ void gcmapDll_entrypoint_2(s32 arg0)
 }
 #endif
 
+typedef struct {
+    s32 unk0;
+    u8 pad4[0x8];
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    u8 pad18[0x8];
+    s32 unk20;
+    u8 pad24[0x4];
+    u8 unk28;
+    u8 unk29;
+    u8 unk2A;
+    u8 unk2B;
+    s32 unk2C;
+    u8 pad30[0x8];
+    s32 unk38;
+    s32 unk3C;
+    s32 unk40;
+    u8 pad44[0x8];
+    s32 unk4C;
+    u8 pad50[0x4];
+    u8 unk54;
+    u8 unk55;
+    u8 unk56;
+    u8 unk57;
+    u8 pad58[0x2];
+    u16 unk5A;
+    u16 unk5C;
+    u8 pad5E[0x19];
+    u8 unk77;
+    u8 unk78[0x100];
+    s32 unk178;
+    s32 unk17C;
+    u8 pad180[0x30];
+    s32 unk1B0;
+} GcMapState;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} GcMapVec4;
+
+s32 func_800B2720(void *);
+s32 func_800B284C(void *);
+s32 _glzone_entrypoint_0(s32);
+void _gcmapsects_entrypoint_15(s32);
+void func_808005A8_gcmapDll(u8 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapDll/gcmapDll_entrypoint_3.s")
+#else
+// NONMATCHING: the 15-iteration clear loop is unrolled (original is rolled), temp register numbers
+void gcmapDll_entrypoint_3(GcMapState *arg0)
+{
+    GcMapEntry *entry;
+    GcMapVec4 *p;
+    s32 i;
+
+    p = (GcMapVec4 *)&arg0->unk78[0];
+    i = 0;
+    do {
+        i += 4;
+        p++;
+        p->unk4 = 0;
+        p->unk8 = 0;
+        p->unkC = 0;
+        p->unk0 = 0;
+    } while (i != 0x3C);
+    func_800BF744(1, 0);
+    gcmapDll_entrypoint_2((s32)arg0);
+    arg0->unk78[0xF] = 0xFF;
+    arg0->unk78[0xE] = 0xFF;
+    arg0->unk78[0xD] = 0xFF;
+    arg0->unk17C = 0;
+    entry = func_80800000_gcmapDll(map_getCurrent());
+    rare_memcpy((u8 *)arg0 + 0x58, entry, 0xE);
+    arg0->unk55 = 0;
+    arg0->unk29 = 0;
+    arg0->unk40 = 0;
+    arg0->unk14 = 0;
+    if (arg0->unk5A != 0) {
+        arg0->unkC = (s32)asset_load(arg0->unk5A);
+        func_800D70D0(1);
+        func_800D71F4(1);
+        arg0->unk0 = func_800B2720((void *)arg0->unkC);
+        arg0->unk10 = func_800B2840((void *)arg0->unkC);
+        arg0->unk20 = func_800B284C((void *)arg0->unkC);
+        if (arg0->unk20 != 0) {
+            if (func_800EA068(0x80) != 0) {
+                arg0->unk17C = _glzone_entrypoint_0(arg0->unk20);
+            }
+        }
+    } else {
+        arg0->unkC = 0;
+        arg0->unk0 = 0;
+        arg0->unk10 = 0;
+        arg0->unk20 = 0;
+    }
+    arg0->unk1B0 = 0;
+    if (arg0->unk5C != 0) {
+        arg0->unk38 = (s32)asset_load(arg0->unk5C);
+        func_800D70D0(1);
+        func_800D71F4(1);
+        arg0->unk2C = func_800B2720((void *)arg0->unk38);
+        arg0->unk3C = func_800B2840((void *)arg0->unk38);
+        arg0->unk4C = func_800B284C((void *)arg0->unk38);
+    } else {
+        arg0->unk38 = 0;
+        arg0->unk2C = 0;
+        arg0->unk3C = 0;
+        arg0->unk4C = 0;
+    }
+    arg0->unk178 = (s32)func_800DBFF8();
+    if (arg0->unkC != 0) {
+        arg0->unk28 = func_800D731C(arg0->unk5A);
+    } else {
+        arg0->unk28 = 0;
+    }
+    if (arg0->unk38 != 0) {
+        arg0->unk54 = func_800D731C(arg0->unk5C);
+    } else {
+        arg0->unk54 = 0;
+    }
+    if (arg0->unk0 != 0) {
+        arg0->unk2A = 1;
+    } else {
+        arg0->unk2A = 0;
+    }
+    if (arg0->unk2C != 0) {
+        arg0->unk56 = 1;
+    } else {
+        arg0->unk56 = 0;
+    }
+    _gcmapsects_entrypoint_15((s32)arg0);
+    func_808005A8_gcmapDll((u8 *)arg0);
+    arg0->unk57 = 1;
+    arg0->unk2B = 1;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x4];

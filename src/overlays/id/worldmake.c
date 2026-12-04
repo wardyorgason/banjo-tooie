@@ -105,7 +105,52 @@ void idworldmake_entrypoint_0(s32 arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/worldmake/idworldmake_entrypoint_1.s")
+void idworldmake_entrypoint_1(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    s16 *hdr;
+    IdWorldMakeRec *p;
+    s32 i;
+
+    hdr = _glidmake_entrypoint_1(arg0);
+    p = (IdWorldMakeRec *)(hdr + 1);
+    for (i = 0; i < hdr[0]; i++) {
+        if (arg2 == p->id) {
+            if (arg1 >= 0x65 && arg1 < 0xC8) {
+                func_80800000_idworldmake(arg0, p->id, 1, arg1 - 0x64, arg3);
+            } else if (arg1 >= 0xC8 && arg1 < 0x12C) {
+                func_80800000_idworldmake(arg0, p->id, 0, arg1 - 0xC8, arg3);
+            } else if (arg1 >= 0x12C && arg1 < 0x190) {
+                func_80800000_idworldmake(arg0, p->id, 3, arg1 - 0x12C, arg3);
+            } else if (arg1 >= 0x190 && arg1 < 0x1F4) {
+                func_80800000_idworldmake(arg0, p->id, 2, arg1 - 0x190, arg3);
+            } else if (arg1 >= 0x1F4 && arg1 < 0x258) {
+                func_80800000_idworldmake(arg0, p->id, 4, arg1 - 0x1F4, arg3);
+            } else if (arg1 >= 0x258 && arg1 < 0x2BC) {
+                func_80800000_idworldmake(arg0, p->id, 2, arg1 - 0x258, arg3);
+            } else if (arg1 >= 0x320 && arg1 < 0x384) {
+                func_80800000_idworldmake(arg0, p->id, 6, arg1 - 0x320, arg3);
+            } else if (arg1 >= 0x384 && arg1 < 0x3E8) {
+                func_80800000_idworldmake(arg0, p->id, 8, arg1 - 0x384, arg3);
+            } else if (arg1 >= 0x3E8 && arg1 < 0x44C) {
+                func_80800000_idworldmake(arg0, p->id, 7, arg1 - 0x3E8, arg3);
+            } else if (arg1 >= 0x44C && arg1 < 0x4B0) {
+                func_80800000_idworldmake(arg0, p->id, 9, arg1 - 0x44C, arg3);
+            } else if (arg1 >= 0x6A4 && arg1 < 0x708) {
+                func_80800000_idworldmake(arg0, p->id, 0xB, arg1 - 0x6A4, arg3);
+            } else if (arg1 >= 0x708 && arg1 < 0x76C) {
+                func_80800000_idworldmake(arg0, p->id, 0xC, arg1 - 0x708, arg3);
+            } else if (arg1 >= 0x76C && arg1 < 0x7CF) {
+                func_80800000_idworldmake(arg0, p->id, 0xD, arg1 - 0x76C, arg3);
+            } else if (arg1 >= 0x2BC && arg1 < 0x320) {
+                func_80800000_idworldmake(arg0, p->id, 5, arg1 - 0x2BC, arg3);
+            } else if (arg1 >= 0x4B0 && arg1 < 0x6A4) {
+                func_80800000_idworldmake(arg0, p->id, 0xA, arg1 - 0x4B0, arg3);
+            } else if (arg1 >= 0x898 && arg1 < 0x8FC) {
+                func_80800000_idworldmake(arg0, p->id, 0xF, arg1 - 0x898, arg3);
+            }
+        }
+        p = (IdWorldMakeRec *)((s16 *)p + p->n + 2);
+    }
+}
 
 void idworldmake_entrypoint_2(s32 arg0) {
     IdWorldMakeEntry *p;

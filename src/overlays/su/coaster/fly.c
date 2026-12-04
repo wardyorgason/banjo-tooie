@@ -8,6 +8,9 @@ void _suexpression_entrypoint_18(s32, s32);
 Actor *func_80106790(Unk80132ED0 *);
 s32 func_801021BC(Actor *, s32);
 void func_808014AC_sucoasterfly(Actor *, s32);
+void func_80802080_sucoasterfly(Actor *);
+void func_80802128_sucoasterfly(Actor *);
+extern void _subaddieDll_entrypoint_4(Actor *, u32);
 s32 func_800F20BC(f32, f32, f32);
 s32 func_80101E14(Actor *, f32);
 f32 func_8010CD28(Actor *);
@@ -130,7 +133,70 @@ void sucoasterfly_entrypoint_2(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_3.s")
 
+void *_sucoasterflydata_entrypoint_2(s32, s32 *);
+void _suexpression_entrypoint_13(void *, f32 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_4.s")
+#else
+// NONMATCHING: branch-likely vs plain branch + nop layout, andi 0xF0 vs 0xFFF0, scheduling of the 0x8F stores (same behaviour)
+s32 sucoasterfly_entrypoint_4(Actor *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp24[3];
+    s32 sp20;
+
+    switch (arg1) {
+    case 1:
+        func_808014AC_sucoasterfly(arg0, 1);
+        return 1;
+    case 2:
+        if (arg0->unk70_10 == 0xB) {
+            return 1;
+        }
+        if (!_subaddieDll_entrypoint_3(arg0) && !func_80107070(arg0, 1)) {
+            _subaddiefade_entrypoint_3(arg0);
+            func_808014AC_sucoasterfly(arg0, 0xF);
+            *(u8 *)((u8 *)arg0 + 0x64) &= ~1;
+        }
+        return 1;
+    case 0x8F:
+        if (arg2) {
+            return 1;
+        }
+        *(u8 *)((u8 *)arg0 + 0x77) = (*(u8 *)((u8 *)arg0 + 0x77) & 0xF0) | 1;
+        *(u8 *)((u8 *)arg0 + 0x64) |= 2;
+        func_808014AC_sucoasterfly(arg0, 3);
+        return 1;
+    case 0x29:
+        func_80802080_sucoasterfly(arg0);
+        return 1;
+    case 0x2A:
+        func_80802128_sucoasterfly(arg0);
+        return 1;
+    case 0x4D:
+        _subaddieDll_entrypoint_4(arg0, 0);
+        if (func_80107070(arg0, 3)) {
+            return 1;
+        }
+        return 0;
+    case 0x94:
+        if (actor_getAdditionalMem(arg0, 1) == NULL) {
+            return 0;
+        }
+        sp24[2] = 0.0f;
+        _suexpression_entrypoint_13(actor_getAdditionalMem(arg0, 1), &sp24[1], &sp24[0]);
+        func_80101010(&sp24[0]);
+        return 1;
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        return 1;
+    case 0x38:
+        func_80101074(_sucoasterflydata_entrypoint_2(((FlyMem *)actor_getAdditionalMem(arg0, 0))->unk11_4, &sp20));
+        return sp20;
+    }
+    return 0;
+}
+#endif
 
 void func_80800EF0_sucoasterfly(Unk80132ED0 *arg0, Unk80132ED0 *arg1)
 {

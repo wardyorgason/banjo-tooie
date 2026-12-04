@@ -104,7 +104,92 @@ void gspropsDll_entrypoint_1(Prop **arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propsDll/gspropsDll_entrypoint_2.s")
+#else
+// NONMATCHING: arg0/p saved regs swapped (s0/s1), only one hoisted constant 5 (original has two), lim kept in s0 then moved to a3, switch dispatch laid out differently
+typedef struct {
+    s16 position[3];
+    u16 unk6_7 : 9;
+    u16 unk6_0 : 7;
+    u16 PropID;
+    u16 unkA;
+    u32 unkC_23 : 9;
+    u32 unkC_0 : 23;
+    u32 unk10_21 : 11;
+    u32 pad10_10 : 11;
+    u32 unk10_9 : 1;
+    u32 pad10_7 : 2;
+    u32 unk10_6 : 1;
+    u32 unk10_5 : 1;
+    u32 pad10_2 : 3;
+    u32 unk10_0 : 2;
+} GsPropWord;
+
+void func_800CBA68(s32, void *, s32, s32, s32, s32, s32);
+void func_800CBAC8(s32, void *, s32, s32, s32);
+void func_800CBB18(s32, void *, s32, s32, s32, s32);
+
+void gspropsDll_entrypoint_2(s16 *arg0, s32 arg1) {
+    GsPropWord *p;
+    GsPropWord *end;
+    u32 lim;
+    u32 rate;
+    s32 k;
+    s32 c;
+
+    if (arg0 != NULL && arg0[1] != 0) {
+        p = (GsPropWord *)func_800E9D68(arg0);
+        end = (GsPropWord *)func_800E9D90(arg0);
+        for (; p < end; p++) {
+            if (((GsPropType *)p)->unk4_1 == 7) {
+                k = (arg1 != 0) ? 1 : 0;
+                c = (p->unk10_6 != 0) ? 1 : 0;
+                if (c == k) {
+                    lim = p->unkC_23 * 5U;
+                    if (lim == 0) {
+                        lim = 0x12C;
+                    }
+                    rate = p->unk6_7;
+                    if (p->unk10_5) {
+                        rate = rate * 5;
+                    }
+                    func_800CBA68(p->PropID, p, rate, lim, p->unk10_21, p->unk10_9, p->unk10_6);
+                }
+            }
+            if (arg1 != 0) {
+                continue;
+            }
+            switch (((GsPropType *)p)->unk4_1) {
+            case 9:
+                lim = p->unkC_23 * 5U;
+                if (lim == 0) {
+                    lim = 0x12C;
+                }
+                rate = p->unk6_7;
+                if (p->unk10_5) {
+                    rate = rate * 5;
+                }
+                func_800CBAC8(p->PropID, p, rate, p->unk10_0, lim);
+                break;
+            case 10:
+                break;
+            case 12:
+                lim = p->unkC_23 * 5U;
+                if (lim == 0) {
+                    lim = 0x12C;
+                }
+                rate = p->unk6_7;
+                if (p->unk10_5) {
+                    rate = rate * 5;
+                }
+                func_800CBB18(p->PropID, p, rate, lim, p->unk10_0, p->unk10_9);
+                break;
+            }
+        }
+    }
+}
+#endif
 
 s32 func_808004E0_gspropsDll(Prop *arg0) {
     switch (((GsPropType *)arg0)->unk4_1) {
