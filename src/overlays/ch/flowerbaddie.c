@@ -15,14 +15,113 @@ void func_8080000C_chflowerbaddie(Actor* arg0)
     arg0->unk64_20 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_8080005C_chflowerbaddie.s")
-
 typedef struct {
     u8 pad0[0x78];
     u32 pad78 : 29;
     u32 unk78_2 : 1;
     u32 pad78_0 : 2;
 } FlowerBaddieActor;
+
+typedef struct {
+    u8 pad0[6];
+    u16 unk6;
+    u8 pad8[4];
+    s32 unkC;
+} FlowerBaddieRoute;
+
+extern void func_8010D254(f32*);
+extern s32 timer_reachedZero(f32*);
+extern f32 func_80101F24(Actor*);
+extern s32 func_80101DDC(Actor*);
+extern f32 func_800F3780(f32, s32[], s32);
+extern f32 func_80102D78(Actor*, f32*);
+extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+extern void func_80102B2C(Actor*, f32);
+extern void func_80102424(Actor*, s32);
+extern f32 time_getDelta(void);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 func_808007F0_chflowerbaddie(Actor*);
+extern void func_80800980_chflowerbaddie(Actor*, f32*);
+extern s32 func_808009F0_chflowerbaddie(Actor*, FlowerBaddieRoute*, f32);
+extern f32 D_80800C80_chflowerbaddie[];
+extern f32 D_80800C94_chflowerbaddie[];
+extern f32 D_80800CA8_chflowerbaddie[];
+extern s32 D_80800C68_chflowerbaddie[];
+extern u32 D_80800C5C_chflowerbaddie[];
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flowerbaddie/func_8080005C_chflowerbaddie.s")
+#else
+// NONMATCHING: temp register numbers (t-regs); .rodata labels
+void func_8080005C_chflowerbaddie(Actor* arg0)
+{
+    void* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (((FlowerBaddieActor*)arg0)->unk78_2) {
+        return;
+    }
+    func_8010D254((f32*)arg0->actorData);
+    timer_reachedZero(&arg0->unk58);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_808007F0_chflowerbaddie(arg0)) {
+            func_80102424(arg0, 2);
+        }
+        break;
+    case 2:
+        if (0.1f < func_80101F24(arg0)) {
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) | 0x10;
+        } else {
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFEF;
+        }
+        func_80800980_chflowerbaddie(arg0, D_80800C80_chflowerbaddie);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800C5C_chflowerbaddie, 0.15f);
+        if (0.5f < func_80101F24(arg0)) {
+            if (!func_808009F0_chflowerbaddie(arg0, mem, func_800F3780(func_80101F24(arg0), D_80800C68_chflowerbaddie, 3))) {
+                return;
+            }
+        } else {
+            if (arg0->unk64_29) {
+                _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            } else {
+                arg0->unk54 = func_80102D78(arg0, (f32*)arg0->actorData);
+            }
+            func_80102B2C(arg0, time_getDelta() * 120.0f);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80800980_chflowerbaddie(arg0, D_80800C94_chflowerbaddie);
+        if (!(0.0f < arg0->unk58)) {
+            func_808009F0_chflowerbaddie(arg0, mem, func_800F3780(func_80101F24(arg0), D_80800C68_chflowerbaddie, 3));
+        }
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800C5C_chflowerbaddie, 0.08f);
+        if (0.7f < func_80101F24(arg0)) {
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) & 0xFFEF;
+        } else {
+            *(u8*)((u8*)arg0 + 0x65) = *(u8*)((u8*)arg0 + 0x65) | 0x10;
+        }
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 1);
+        }
+        break;
+    case 5:
+        if (func_80101DDC(arg0)) {
+            if (!func_808007F0_chflowerbaddie(arg0)) {
+                func_80102424(arg0, arg0->unk64_20 ? 4 : 1);
+            } else {
+                func_80102424(arg0, arg0->unk64_20 ? 3 : 2);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 extern void _chexploder_entrypoint_4(Actor*, void*, s32);
 extern void _chexploder_entrypoint_6(Actor*, f32, f32);
@@ -224,13 +323,6 @@ void func_80800980_chflowerbaddie(Actor* arg0, f32* arg1)
         func_800C3BDC(arg0->unk5F);
     }
 }
-
-typedef struct {
-    u8 pad0[6];
-    u16 unk6;
-    u8 pad8[4];
-    s32 unkC;
-} FlowerBaddieRoute;
 
 extern f32 time_getDelta(void);
 extern f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
