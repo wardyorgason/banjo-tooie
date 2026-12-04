@@ -24,6 +24,17 @@ typedef struct {
     s16 unk6;
 } FrontendMapping;
 
+typedef struct {
+    u16 type;
+    s16 val;
+} FrontendCmd;
+
+typedef struct {
+    s32 count;
+    FrontendCmd *cmds;
+} FrontendList;
+
+extern u8 D_808008FC_gcfrontend[];
 extern FrontendEntry D_80800C9C_gcfrontend[];
 extern FrontendGroup D_80800D80_gcfrontend[];
 extern FrontendMapping D_80800DB0_gcfrontend[16];
@@ -50,7 +61,12 @@ s32 gcfrontend_entrypoint_4(s32 arg0);
 s32 gcfrontend_entrypoint_5(s32 arg0);
 void gcfrontend_entrypoint_9(s32 arg0);
 s32 func_80800450_gcfrontend(s32 arg0);
-void func_80800520_gcfrontend(u8 *arg0);
+void func_80800520_gcfrontend(FrontendList *arg0);
+void func_800D3A54(s32, s32);
+void func_800D3A88(void);
+void func_800D3AF0(s32);
+void func_800D3A14(s32);
+int rand_percentChance(f32);
 void func_8080068C_gcfrontend(s32 *arg0, s32 *arg1);
 void func_80800738_gcfrontend(FrontendEntry *arg0, u8 *arg1, s32 arg2, s32 arg3);
 
@@ -154,7 +170,50 @@ void gcfrontend_entrypoint_13(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_80800450_gcfrontend.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/frontend/func_80800520_gcfrontend.s")
+#else
+// NONMATCHING: registers, frame size, loop counter, jtbl label
+void func_80800520_gcfrontend(FrontendList *list)
+{
+    s32 i;
+    s32 val;
+
+    for (i = 0; i < list->count; i++) {
+        val = list->cmds[i].val;
+        switch (list->cmds[i].type) {
+        case 0:
+            func_800D3A54(val, 1);
+            break;
+        case 1:
+            func_800D3A88();
+            break;
+        case 2:
+            func_800D3AF0(val);
+            break;
+        case 3:
+            func_800D3A14(val);
+            break;
+        case 4:
+            func_800D3A20(val);
+            break;
+        case 5:
+            func_80800520_gcfrontend((FrontendList *)&D_808008FC_gcfrontend[val * 8]);
+            break;
+        case 6:
+            func_800D3A54(val, 0);
+            break;
+        case 7:
+            if (rand_percentChance(0.5f)) {
+                func_800D3A20(val);
+            } else {
+                func_800D3A20(val + 1);
+            }
+            break;
+        }
+    }
+}
+#endif
 
 void func_8080068C_gcfrontend(s32 *arg0, s32 *arg1)
 {
@@ -189,7 +248,7 @@ void func_80800738_gcfrontend(FrontendEntry *arg0, u8 *arg1, s32 arg2, s32 arg3)
     func_800D39DC(arg3);
     if (arg1 != NULL) {
         func_800D3B24();
-        func_80800520_gcfrontend(arg1);
+        func_80800520_gcfrontend((FrontendList *)arg1);
         func_8080068C_gcfrontend(&sp18, &sp1C);
     }
     if (!arg2) {
