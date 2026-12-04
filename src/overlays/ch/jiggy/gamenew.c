@@ -301,7 +301,99 @@ void func_808007E4_chjiggygamenew(ChJiggyGameNewEntry *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern s32 _sujiggy_entrypoint_6(s32);
+extern s32 _sujiggy_entrypoint_7(s32);
+extern s32 rand2_iBounded(s32, s32);
+extern f32 rand2_f(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80800834_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 0x110 vs 0x108 (mem spilled to sp+0x50), used[]/list[] 12 bytes high,
+// li 255 vs li -1 register, temp register numbers; same calls/constants/offsets/loop shape
+void func_80800834_chjiggygamenew(Actor *arg0)
+{
+    ChJiggyGameNewEntry *mem;
+    s32 used[0x14];
+    s32 list[0x14];
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    s8 v;
+    s32 *lp;
+    u8 *base;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    base = (u8 *)mem;
+    for (i = 0; i < 0x14; i++) {
+        mem[i].unk1 = -1;
+        mem[i].unk0 = 0;
+        mem[i].unk2 = 0;
+        func_808007E4_chjiggygamenew(mem, 0x934, i);
+        used[i] = 0;
+        base[0x1F4 + i] = -1;
+        base[0x208 + i] = -1;
+    }
+    i = 0;
+    n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+    if (n > 0) {
+        lp = list;
+        do {
+            do {
+                j = rand2_iBounded(0, 0x14);
+            } while (used[j] != 0);
+            *lp = j;
+            used[j] = -1;
+            i++;
+            lp++;
+            n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+        } while (i < n);
+    }
+    i = 0;
+    n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+    if (n > 0) {
+        lp = list;
+        do {
+            do {
+                j = rand2_iBounded(0, 0x14);
+            } while (mem[j].unk1 != -1);
+            mem[j].unk1 = *lp;
+            func_808007E4_chjiggygamenew(mem, 0xA4, j);
+            mem[j].unk8 = 2.0f;
+            base[0x1F4 + *lp] = j;
+            i++;
+            lp++;
+            n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
+        } while (i < n);
+    }
+    n = _sujiggy_entrypoint_7(*(s32 *)((u8 *)arg0 + 0x2C));
+    if (n > 0) {
+        do {
+            j = rand2_iBounded(1, 3);
+            v = (s8)j;
+            if (!(rand2_f() < 0.5f)) {
+                v = -v;
+            }
+            do {
+                k = rand2_iBounded(0, 0x14);
+            } while (mem[k].unk0 != 0);
+            mem[k].unk0 = v;
+            i++;
+            n = _sujiggy_entrypoint_7(*(s32 *)((u8 *)arg0 + 0x2C));
+        } while (i < n);
+    }
+    i = 1;
+    do {
+        do {
+            j = rand2_iBounded(0, 0x14);
+        } while (mem[j].unk2 != 0);
+        mem[j].unk2 = i;
+        i++;
+    } while (i != 0x15);
+    *(s32 *)((u8 *)arg0 + 0x24) = -1;
+}
+#endif
 
 void func_80800AF8_chjiggygamenew(Actor *arg0)
 {
