@@ -182,7 +182,86 @@ void func_80800290_chpoolkids(Actor* arg0)
     }
 }
 
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+
+typedef struct {
+    s16 a;
+    s16 b;
+} PoolKidsArg;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/poolkids/func_808003DC_chpoolkids.s")
+#else
+// NONMATCHING: stack slot offsets only (sp40/sp2C/sp30 locals sit 4-8 bytes higher than the original)
+
+s32 func_808003DC_chpoolkids(Actor* arg0, s32 arg1, PoolKidsArg arg2)
+{
+    s32 sp4C;
+    f32 sp40[2];
+    f32 f;
+    s32 sp3C;
+    unkStruct80103CB8* sp30;
+    void* sp2C;
+    s32 temp_v0;
+
+    switch (arg1)
+    {
+    case 0x2E:
+        func_808007F0_chpoolkids(arg0, arg2.a, arg2.b);
+        break;
+    case 0xC:
+        sp4C = flag_getValue(FLAG_166_UNK);
+        temp_v0 = flag_getValue(FLAG_167_PHYSICAL_HFP_DrainedHotPool);
+        if ((sp4C != 0) && (temp_v0 != 0))
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1022U, 6U, arg0->position, 0xA0U);
+            return 3;
+        }
+        if (sp4C != 0)
+        {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1021U, 6U, arg0->position, 0xA0U);
+            return 3;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1020U, 6U, arg0->position, 0xA0U);
+        return 3;
+    case 0x1F:
+        f = ((f32*)arg0->actorData)[5];
+        sp3C = *(s32*)&arg2;
+        sp40[1] = f;
+        sp40[0] = f;
+        sp2C = func_800B2768(*(s32*)&arg2);
+        sp30 = func_80103CB8(arg0, sp3C);
+        _dbmorph_entrypoint_3(sp2C, sp30, func_800B2840(sp3C), 1, sp40);
+        func_801015D0(arg0);
+        break;
+    case 0x49:
+        if (arg0->unk6C_9 != 0x3A3)
+        {
+            return 0;
+        }
+        if (_glcutDll_entrypoint_19(0x2AU) != 0)
+        {
+            _capod_entrypoint_13(arg0->unk0, NULL, 0x1FU, 0x2830U);
+            break;
+        }
+        if (_glcutDll_entrypoint_19(0x29U) != 0)
+        {
+            _capod_entrypoint_13(arg0->unk0, NULL, 0x2AU, 0x2830U);
+            break;
+        }
+        return 0;
+    case 0x95:
+        func_808006F8_chpoolkids(arg0);
+        break;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3((arg0->unk6C_9 == 0x3A3) ? (f32*)&D_808014E8_chpoolkids : (f32*)&D_808014F8_chpoolkids, arg0->scale);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800618_chpoolkids(Actor* arg0)
 {
