@@ -3,6 +3,9 @@
 #include "core2/1ECA640.h"
 #include "core2/1EC8070.h"
 #include "core2/1EB2840.h"
+#include "core2/1EB5E70.h"
+#include "core2/1EDAEA0.h"
+#include "core2/1EDCA30.h"
 #include "su/baddieaudioloop.h"
 
 void* actor_getAdditionalMem(Actor*, u32);
@@ -49,7 +52,46 @@ void func_80800000_chfactorytrashbelt(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/trashbelt/func_808001EC_chfactorytrashbelt.s")
+#else
+// NONMATCHING: float registers, local vector slots (128/140 vs 148/160) and frame 168 vs 176
+typedef struct {
+    f32 x;
+    f32 y;
+    f32 z;
+} ChFactoryTrashbeltVec3;
+
+extern ChFactoryTrashbeltVec3 D_808005D4_chfactorytrashbelt;
+extern ChFactoryTrashbeltVec3 D_808005E0_chfactorytrashbelt;
+
+void func_808001EC_chfactorytrashbelt(Actor* arg0, GraphicsBuffers* arg1)
+{
+    ChFactoryTrashbeltLocal* mem;
+    ChFactoryTrashbeltVec3 sp80;
+    ChFactoryTrashbeltVec3 sp8C;
+    f32 speed;
+    f32 mapped;
+    f32 ang;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    speed = (f32)(((u32)(*(u16 *)((u8 *)arg0 + 0x76))) >> 7) / 70.0f;
+    mapped = ml_map_f(arg0->unk58, 0.0f, speed, 0.0f, 200.0f);
+    for (i = 0; i < 7; i++) {
+        sp8C = D_808005D4_chfactorytrashbelt;
+        sp80 = D_808005E0_chfactorytrashbelt;
+        sp8C.x = sp8C.x + ((f32)i * 200.0f + mapped);
+        ang = ml_map_f(sp8C.x, -700.0f, 700.0f, 0.0f, 1.0f);
+        sp8C.y = func_800138D0(ang * 360.0f * 7.0f) * 1.5f + arg0->position[1];
+        sp80.x = func_800138D0(ang * 360.0f * 7.0f);
+        mem->unk0 = i;
+        func_800DF830(1);
+        func_800DF47C(func_801017D0, arg0);
+        func_800DE498(arg1, (f32 *)&sp8C, (f32 *)&sp80, 1.0f, NULL, func_8010347C(arg0->unk0));
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/trashbelt/func_8080041C_chfactorytrashbelt.s")
