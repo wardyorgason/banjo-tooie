@@ -23,6 +23,8 @@ s32 func_800AE630(s32, void*, s32, void*);
 void func_800EF5A0(f32*, f32*, f32, f32, f32);
 void func_800F18FC(f32*, f32*, f32*);
 void func_800EEBF0(f32*, f32*, f32);
+s32 _dbskeleton_entrypoint_0(void*);
+s32 _dbskeleton_entrypoint_2(void*, s32, f32*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 void func_80800834_chexploder(Actor*, u8*, f32*);
 void func_8080067C_chexploder(Actor*, u8*, f32*);
@@ -276,7 +278,51 @@ void func_80800AC8_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800D7C_chexploder.s")
+#else
+// NONMATCHING: temp register numbers, andi 0xFFBF vs 0xBF mask, .rodata vs R_ label
+void func_80800D7C_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
+{
+    u8* mem;
+    u8* p;
+    void* model;
+    s32 i;
+    f32 sp6C[3];
+    f32 sp60[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    *(s16*)(mem + 0xE) = _dbskeleton_entrypoint_0(model);
+    p = (u8*)func_80100074(arg0, 1, *(s16*)(mem + 0xE) * 60);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        p[0x39] = (u8)(s32)_dbskeleton_entrypoint_4((s32)model, i);
+        _dbskeleton_entrypoint_2(model, p[0x39], (f32*)(p + 0xC));
+        ml_vec3f_clear((f32*)p);
+        ml_vec3f_sum(sp60, (f32*)(p + 0xC), arg0->position);
+        func_800F18FC(arg2, sp60, sp6C);
+        func_800EEBF0((f32*)(p + 0x18), sp6C, 1000.0f);
+        *(f32*)(p + 0x24) = 0.0f;
+        *(f32*)(p + 0x28) = arg0->rotation[1];
+        *(f32*)(p + 0x2C) = 0.0f;
+        if (arg3 & 0x10) {
+            p[0x36] |= 0x80;
+        }
+        if (p[0x39] == 3) {
+            if (arg3 & 0x20) {
+                p[0x36] |= 0x40;
+            } else {
+                p[0x36] &= 0xBF;
+            }
+        } else {
+            p[0x36] |= 0x40;
+        }
+        p += 0x3C;
+    }
+    *(f32*)(mem + 0x5C) = 1e10f;
+    ml_vec3f_clear(arg0->rotation);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800F74_chexploder.s")
 
