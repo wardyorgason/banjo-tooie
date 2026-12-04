@@ -188,7 +188,28 @@ void func_808001DC_gcdialogexec(GcDialogExec* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_808002E4_gcdialogexec.s")
+#else
+// NONMATCHING: registers (a3 vs a1) and stack slot of count (0x18 vs 0x1C), store order around the call
+s32 func_808002E4_gcdialogexec(u8* arg0)
+{
+    s32 count = 0;
+    u8* p;
+    s32 v = _gldialog_entrypoint_1(arg0);
+
+    p = arg0;
+    if (*arg0 != 0) {
+        do {
+            if (*p == ((v != 0) ? 0xAE : 0x7E)) {
+                count++;
+            }
+            p++;
+        } while (*p != 0);
+    }
+    return count;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800350_gcdialogexec.s")
