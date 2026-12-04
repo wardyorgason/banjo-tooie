@@ -545,7 +545,47 @@ void func_80801F30_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_80802100_chweldarboss.s")
+#else
+// NONMATCHING: original keeps arg0 on stack/a3 (no s0), we use saved register s0; addiu scheduling
+s32 func_80802100_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+    s32 ret;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    ret = 3;
+    switch (arg1) {
+    case 0x1D:
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 2) {
+            func_80801AA0_chweldarboss(arg0, 3);
+            ret = 4;
+            break;
+        }
+        actor_mark_delete((Actor*)_subaddielink_entrypoint_4(&mem->unk30));
+        actor_mark_delete(arg0);
+        func_80803D64_chweldarboss(arg0);
+        flag_setValueTrue(0x9C9);
+        _glcutDll_entrypoint_6(0x10F, 0x45);
+        ret = 4;
+        break;
+    case 0x12:
+        func_80801AA0_chweldarboss(arg0, 0x2F);
+        ret = 4;
+        break;
+    case 0x39:
+        mem->unk72 = 0;
+        break;
+    case 0x29:
+        func_80803CF0_chweldarboss(arg0, 0x32, 0x30);
+        event_sendToActorsOfType(0x46A, 0xA, 0);
+        ret = 4;
+        break;
+    }
+    return ret;
+}
+#endif
 
 void func_80802214_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
 {
