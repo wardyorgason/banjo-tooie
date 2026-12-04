@@ -448,7 +448,54 @@ void func_80800A50_chfireicestorm(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/icestorm/func_80800BA4_chfireicestorm.s")
+#else
+// NONMATCHING: arg2 kept in s1 instead of spilled; delay-slot/branch-likely scheduling; reg numbers
+s32 func_80800BA4_chfireicestorm(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    Actor* a;
+    f32* p;
+    f32* end;
+    u32 idx;
+
+    switch (arg1) {
+    case 0x90:
+        a = func_80106790((Unk80132ED0*)func_80101080());
+        _chexploder_entrypoint_9(a, 1, 2);
+        _subaddiefade_entrypoint_3(a);
+        return 1;
+    case 0x3E:
+        func_80800D0C_chfireicestorm(arg0);
+        if (arg2->unk24_22 == 0) {
+            idx = (u32)*(u16*)((u8*)arg2 + 0x1A) >> 5;
+            if (func_800F6438(idx)) {
+                if (func_800F6478(idx)) {
+                    func_800F7B9C(idx, 0x51);
+                }
+            }
+        }
+        return 1;
+    case 0xE:
+        p = &D_80800F4C_chfireicestorm;
+        end = &D_80800F54_chfireicestorm;
+        do {
+            if (_capod_entrypoint_17(*p)) {
+                func_8010D930(4, arg0->unk70_0 & 1, arg0->position, &D_80800F54_chfireicestorm);
+                return 3;
+            }
+            p++;
+        } while (p != end);
+        return 3;
+    case 0xB:
+        a = func_80106790(arg0->unk3C);
+        func_80800558_chfireicestorm(a, 4);
+        actor_mark_delete(arg0);
+        return 3;
+    }
+    return 0;
+}
+#endif
 
 extern s32 D_80800F68_chfireicestorm;
 extern s32 D_80800F7C_chfireicestorm;
