@@ -122,7 +122,76 @@ void func_8080063C_chmumbopad(Actor* arg0, s32 arg1)
     func_800F5FA8(arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/pad/func_80800674_chmumbopad.s")
+void func_80800674_chmumbopad(Actor* arg0, s32 arg1)
+{
+    func_800F7CF4(arg1, 0x43, (f32*)arg0->actorData);
+    func_800C067C(0x11DD);
+    if (func_80800048_chmumbopad(arg0) == 0)
+    {
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x11DE, 6, arg0->position, 0);
+        arg0->unk64_19 = 1;
+    }
+    arg0->unk64_20 = 1;
+    arg0->unk74_30 = 0;
+    func_800C067C(0x11DD);
+    switch (arg0->unk6C_0)
+    {
+    case 2:
+        arg0->unk64_20 = 0;
+        break;
+    case 3:
+        event_sendToActorsOfType(0x337, 0xA, 0);
+        break;
+    case 4:
+        event_sendToActorsOfType(0x39D, 0xA, 0);
+        break;
+    case 5:
+        event_sendToActorsOfType(0x39C, 0xA, 0);
+        break;
+    case 6:
+        event_sendToActorsOfType(0x297, 0x4B, 0);
+        break;
+    case 7:
+        event_sendToActorsOfType(0x292, 0x4B, 0);
+        break;
+    case 8:
+        event_sendToActorsOfType(0x28E, 0x4B, 8);
+        break;
+    case 9:
+        event_sendToActorsOfType(0x28D, 0x4B, 9);
+        arg0->unk64_20 = 0;
+        break;
+    case 11:
+        event_sendToActorsOfType(0x3EE, 0x4B, 0);
+        arg0->unk64_20 = 0;
+        break;
+    case 10:
+        event_sendToActorsOfType(0x3F5, 0x4B, 0);
+        arg0->unk64_20 = 0;
+        break;
+    case 12:
+        event_sendToActorsOfType(0x40E, 0x4B, 0xC);
+        arg0->unk64_20 = 0;
+        break;
+    case 13:
+        event_sendToActorsOfType(0x346, 0x4B, 0);
+        break;
+    case 14:
+        event_sendToActorsOfType(0x45A, 0x4B, 0);
+        break;
+    case 15:
+        event_sendToActorsOfType(0x457, 0x4B, 0);
+        break;
+    case 16:
+        event_sendToActorsOfType(0x4D8, 0x4B, 0);
+        break;
+    case 0:
+    case 1:
+    default:
+        break;
+    }
+    arg0->unk0->unk28_13 = !arg0->unk64_20;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/pad/func_808008CC_chmumbopad.s")
 
