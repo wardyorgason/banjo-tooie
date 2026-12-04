@@ -10,6 +10,9 @@
 #include "core2/1EDC070.h"
 #include "su/baddielink.h"
 #include "su/subgame.h"
+#include "pl/camera.h"
+#include "core2/1EB5980.h"
+#include "core2/1EB3750.h"
 
 typedef struct {
     /* 0x00 */ f32 unk0[3];
@@ -29,6 +32,8 @@ extern u8 D_808022E8_chevilspirit[];
 s32 func_800D3934(void);
 s32 func_800C07F4(void);
 void func_80802090_chevilspirit(Actor *arg0, void *arg1);
+extern u8 D_80802350_chevilspirit[];
+void _subaddiefade_entrypoint_5(Actor *arg0);
 s32 func_80801EC4_chevilspirit(Actor *arg0);
 s32 func_8080104C_chevilspirit(Actor *arg0, s32 arg1);
 s32 func_80801988_chevilspirit(Actor *arg0, s32 arg1, s32 arg2);
@@ -784,7 +789,34 @@ s32 func_80801EC4_chevilspirit(Actor *arg0) {
     return 1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801F1C_chevilspirit.s")
+void func_80801F1C_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
+    u8 *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 0x15C5:
+        func_80802090_chevilspirit(arg0, D_80802350_chevilspirit);
+        func_80102424(arg0, 0xA);
+        _subaddiefade_entrypoint_5(arg0);
+        break;
+    case 0x15CB:
+        func_80102424(arg0, 8);
+        _susubgame_entrypoint_4(arg0, mem + 0x40);
+        func_800F82D4(character_getActiveIndex(), 0);
+        _plcamera_entrypoint_8(character_getActiveIndex());
+        flag_setValueTrue(0xCA);
+        break;
+    case 0x15C6:
+    case 0x15C7:
+    case 0x15C8:
+    case 0x15C9:
+        func_80102424(arg0, 0xD);
+        arg0->unk58 = rand_fBounded(5.0f, 8.0f);
+        break;
+    case 0x15CA:
+    default:
+        break;
+    }
+}
 
 void func_80802024_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
     u8 *mem;
