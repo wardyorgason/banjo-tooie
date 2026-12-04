@@ -493,7 +493,56 @@ void func_80802684_chdinoboss(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808026D0_chdinoboss.s")
+#else
+// NONMATCHING: inner switch block/compare order, register picks, and 0.8f from .rodata not R_80802A1C
+s32 func_808026D0_chdinoboss(Actor* arg0, s32 arg1, s32 arg2) {
+    s32 map;
+
+    switch (arg1) {
+        case 0xB:
+            switch (arg2) {
+                case 4:
+                    _glcutDll_entrypoint_17();
+                    *(s32*)((u8*)arg0 + 0x28) = -1;
+                    return 2;
+                case 0x1D:
+                    _capod_entrypoint_14();
+                    _capod_entrypoint_13(arg0->unk0, NULL, 0x25, 0x2820);
+                    *(s32*)((u8*)arg0 + 0x28) = 0x25;
+                    return 4;
+                case 0x25:
+                    _glcutDll_entrypoint_24(0x115, 0x113, 0x33);
+                    *(s32*)((u8*)arg0 + 0x28) = -1;
+                    return 2;
+            }
+            return 2;
+        case 0x3D:
+            func_80802864_chdinoboss(arg0, arg2);
+            return 1;
+        case 0x49:
+            map = map_getCurrent();
+            if (arg2 != 0x33) {
+                return 0;
+            }
+            switch (map) {
+                case 0x112:
+                    *(s32*)((u8*)arg0 + 0x28) = 0x1D;
+                    *(f32*)((u8*)arg0 + 0x58) = 0.8f;
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x17FB, 0x44, NULL, 0x57);
+                    _capod_entrypoint_13(arg0->unk0, NULL, 0x1D, 0x2820);
+                    return 1;
+                case 0x115:
+                    *(s32*)((u8*)arg0 + 0x28) = 4;
+                    _capod_entrypoint_13(arg0->unk0, NULL, 4, 0x2820);
+                    return 1;
+            }
+            return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80802864_chdinoboss(Actor* arg0, s32 arg1) {
     Actor* actor;
