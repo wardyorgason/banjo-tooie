@@ -337,7 +337,47 @@ void func_80800924_chbilldrillplate(Actor* arg0, void* arg1)
     func_80101870(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/billdrillplate/func_80800978_chbilldrillplate.s")
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3f_add(f32[3], f32[3]);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+
+Actor* func_80800978_chbilldrillplate(Actor* arg0)
+{
+    f32 sp34[3];
+    f32 sp28[3];
+
+    switch (map_getCurrent()) {
+    case 0x101:
+        ml_vec3f_assign_value(sp34, 180.0f, 480.0f, 180.0f);
+        ml_vec3f_add(sp34, arg0->position);
+        func_80108528(0x473, sp34, 0, &arg0);
+        ml_vec3f_assign_value(sp34, -180.0f, 480.0f, 180.0f);
+        ml_vec3f_add(sp34, arg0->position);
+        func_80108528(0x473, sp34, 0, &arg0);
+        ml_vec3f_assign_value(sp34, 180.0f, 480.0f, -180.0f);
+        ml_vec3f_add(sp34, arg0->position);
+        func_80108528(0x473, sp34, 0, &arg0);
+        ml_vec3f_assign_value(sp34, -180.0f, 480.0f, -180.0f);
+        ml_vec3f_add(sp34, arg0->position);
+        func_80108528(0x473, sp34, 0, &arg0);
+        break;
+    case 0x107:
+        ml_vec3f_assign_value(sp28, 130.0f, 20.0f, 130.0f);
+        ml_vec3f_add(sp28, arg0->position);
+        func_80108528(0x473, sp28, 0, &arg0);
+        ml_vec3f_assign_value(sp28, -130.0f, 20.0f, 130.0f);
+        ml_vec3f_add(sp28, arg0->position);
+        func_80108528(0x473, sp28, 0, &arg0);
+        ml_vec3f_assign_value(sp28, 130.0f, 20.0f, -130.0f);
+        ml_vec3f_add(sp28, arg0->position);
+        func_80108528(0x473, sp28, 0, &arg0);
+        ml_vec3f_assign_value(sp28, -130.0f, 20.0f, -130.0f);
+        ml_vec3f_add(sp28, arg0->position);
+        func_80108528(0x473, sp28, 0, &arg0);
+        break;
+    }
+    return arg0;
+}
 
 void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 void ml_vec3f_add(f32[3], f32[3]);
