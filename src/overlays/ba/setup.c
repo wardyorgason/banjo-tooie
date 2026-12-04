@@ -44,6 +44,16 @@ s32 func_800F8DA8(s32);
 void func_800F8D50(s32, s32);
 void func_800F8128(s32);
 void func_808002D4_basetup(PlayerState *);
+s32 _glcutDll_entrypoint_1(void);
+s32 func_800F99FC(void);
+s32 func_800F99E8(void);
+u8 func_800F8B7C(void);
+f32 func_800F8A50(void);
+void _plcamera_entrypoint_13(s32, f32);
+s32 func_800F89E4(s32, f32 *);
+void func_800F452C(PlayerState *, f32 *);
+void yaw_setIdeal(PlayerState *, f32);
+void yaw_applyIdeal(PlayerState *);
 
 s32 basetup_entrypoint_0() 
 {
@@ -229,7 +239,46 @@ void func_80800394_basetup(PlayerState *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/setup/func_80800534_basetup.s")
+s32 func_80800534_basetup(PlayerState *arg0)
+{
+    f32 sp2C[3];
+
+    if (func_800DB9B0() != 0 || _glcutDll_entrypoint_1() != 0) {
+        func_80800394_basetup(arg0);
+        return 1;
+    }
+    if (func_8008DAA8(arg0) == 0) {
+        func_80800394_basetup(arg0);
+        if (func_800F99FC() == 0 && func_800F99E8() == 0 && func_800F8B7C() != 0 && player_isSplitUp(arg0) != 0) {
+            _plcamera_entrypoint_13(arg0->unk184, func_800F8A50());
+        }
+        return 1;
+    }
+    if (func_800F99FC() != 0) {
+        if (player_getTransformation(arg0) == 0xA) {
+            func_808002D4_basetup(arg0);
+        }
+        return 1;
+    }
+    if (func_800F99E8() != 0) {
+        func_80800394_basetup(arg0);
+        return 1;
+    }
+    if (func_800F8B7C() != 0 && player_isSplitUp(arg0) != 0) {
+        func_800F89E4(player_getTransformation(arg0), sp2C);
+        func_800F452C(arg0, sp2C);
+        yaw_setIdeal(arg0, func_800F8A50());
+        yaw_applyIdeal(arg0);
+        _plcamera_entrypoint_13(arg0->unk184, func_800F8A50());
+        func_80800394_basetup(arg0);
+        return 1;
+    }
+    if (func_8009EA64() != 0) {
+        func_80800394_basetup(arg0);
+        return 1;
+    }
+    return 0;
+}
 
 void func_808006F0_basetup(void) 
 {
