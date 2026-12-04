@@ -33,6 +33,8 @@ void func_808027DC_gcnewoption(OptionState*, s32);
 void func_80801B5C_gcnewoption(OptionState*);
 void _gczoombox_entrypoint_4(s32);
 u32 _gczoombox_entrypoint_22(ZoomboxStruct*);
+void _gczoombox_entrypoint_27(ZoomboxStruct*, s16*);
+void _gczoombox_entrypoint_36(s32, s32);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -1316,7 +1318,42 @@ s32 func_80802674_gcnewoption(OptionState* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808027DC_gcnewoption.s")
+#else
+// NONMATCHING: addu operand order (t9,s0 vs s0,t9) after second func_80800000 call
+void func_808027DC_gcnewoption(OptionState* arg0, s32 arg1) {
+	s32 v1;
+	s32 v2;
+	s32 t;
+	s32 dlg;
+
+	v1 = func_80800070_gcnewoption(arg0, arg1);
+	v2 = func_80800000_gcnewoption(arg0, arg1);
+	t = *(s16*)((u8*)arg0 + 0xEC + v1 * 2);
+	dlg = _gldialog_entrypoint_0();
+	if (t == *(s16*)((u8*)arg0 + 0x50 + func_80800000_gcnewoption(arg0, arg1) * 2)
+	    && *(s16*)((u8*)arg0 + 0x5A + v2 * 6) == *(s16*)((u8*)arg0 + 0x128 + v1 * 6)
+	    && *(s16*)((u8*)arg0 + 0x5C + v2 * 6) == *(s16*)((u8*)arg0 + 0x12A + v1 * 6)
+	    && *(s16*)((u8*)arg0 + 0x5E + v2 * 6) == *(s16*)((u8*)arg0 + 0x12C + v1 * 6)
+	    && *(u8*)((u8*)arg0 + 0x78 + v2) == *(s16*)((u8*)arg0 + 0x1DC + v1 * 2)
+	    && dlg == *(s16*)((u8*)arg0 + 0xC)) {
+		return;
+	}
+	_gczoombox_entrypoint_32(*(s32*)((u8*)arg0 + 0x3C + v2 * 4));
+	_gczoombox_entrypoint_27(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + v2 * 4), (s16*)((u8*)arg0 + 0x128 + v1 * 6));
+	_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x3C + v2 * 4),
+	                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), t));
+	_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + v2 * 4),
+	                         *(u8*)((u8*)arg0 + 0x218 + v1));
+	_gczoombox_entrypoint_36(*(s32*)((u8*)arg0 + 0x3C + v2 * 4), *(s16*)((u8*)arg0 + 0x1DC + v1 * 2));
+	*(s16*)((u8*)arg0 + 0x50 + v2 * 2) = t;
+	*(s16*)((u8*)arg0 + 0x5A + v2 * 6) = *(s16*)((u8*)arg0 + 0x128 + v1 * 6);
+	*(s16*)((u8*)arg0 + 0x5C + v2 * 6) = *(s16*)((u8*)arg0 + 0x12A + v1 * 6);
+	*(s16*)((u8*)arg0 + 0x5E + v2 * 6) = *(s16*)((u8*)arg0 + 0x12C + v1 * 6);
+	*(u8*)((u8*)arg0 + 0x78 + v2) = *(s16*)((u8*)arg0 + 0x1DC + v1 * 2);
+}
+#endif
 
 void func_80802998_gcnewoption(OptionState* arg0) {
 	s16 sel;
