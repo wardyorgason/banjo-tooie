@@ -71,6 +71,18 @@ f32 func_80801FAC_chfactorytwinklies(Actor*);
 void func_800AA20C(s32, s32);
 void func_800FC6B0(u32);
 void func_808011B0_chfactorytwinklies(Actor*);
+void func_800D2498(s32, s32, s32);
+void func_800F7ECC(s32, s32, f32);
+void func_800F8300(s32, s32, f32*);
+s32 func_80800B80_chfactorytwinklies(Actor*, s32);
+s32 _susubgame_entrypoint_9(void);
+s32 collectable_isCollected(s32, s32);
+s32 func_800C954C(void);
+void _chmrtannoy_entrypoint_0(void);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 func_800D9154(f32*, f32);
+f32 rand_f(void);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -104,7 +116,69 @@ ActorData* chfactorytwinklies_entrypoint_5()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800048_chfactorytwinklies.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808001A0_chfactorytwinklies.s")
+#else
+// NONMATCHING: s0/s1 allocation in the 3-iteration loop and k selection, .rodata vs R_ float labels, dead li a0,59 in default
+void func_808001A0_chfactorytwinklies(Actor* arg0)
+{
+    void* mem;
+    s32 mode;
+    s32 idx;
+    s32 i;
+    f32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mode = (u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10;
+    switch (mode) {
+    case 1:
+        break;
+    case 3:
+        idx = character_getActiveIndex();
+        func_800D2498(0xEF, ((s32*)mem)[idx], 0);
+        i = 0;
+        do {
+            func_800D2498(i + 0xF0, *(s32*)((u8*)mem + idx * 12 + 0x40 + i * 4), 0);
+            i++;
+        } while (i != 3);
+        func_80800D00_chfactorytwinklies(arg0);
+        if (func_800CEAD0(0)) {
+            *(s32*)((u8*)mem + 0xA4) = func_80800B80_chfactorytwinklies(arg0, (s32)((u8*)mem + 0xA8));
+            func_800F7ECC(character_getActiveIndex(), 3, 0);
+            func_800F8300(character_getActiveIndex(), 2, NULL);
+            func_80101FDC(arg0, 4);
+            return;
+        }
+        if (func_800D9154((f32*)((u8*)arg0 + 0x58), rand_fBounded(1.0f, 1.199996948f))) {
+            v = rand_f();
+            if (v < 0.1666000038f) {
+                i = 0;
+            } else if (v < 0.5f) {
+                i = 1;
+            } else {
+                i = 2;
+            }
+            func_80108B04(arg0, i);
+        }
+        return;
+    case 4:
+        if (_susubgame_entrypoint_9()) {
+            _susubgame_entrypoint_5(arg0, (s32)((u8*)mem + 0xAC), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, *(s32*)((u8*)mem + 0xA4), *(s32*)((u8*)mem + 0xA8), 0, 0xA3);
+            func_80101FDC(arg0, 5);
+        }
+        return;
+    case 7:
+        if (collectable_isCollected(1, 1)) {
+            func_800F8300(character_getActiveIndex(), 2, NULL);
+            *(s32*)((u8*)mem + 0xA4) = 0xCEB;
+            *(s32*)((u8*)mem + 0xA8) = 0x46;
+            func_80101FDC(arg0, 4);
+        }
+        return;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_8080040C_chfactorytwinklies.s")
 
@@ -221,13 +295,6 @@ void func_80800D00_chfactorytwinklies(Actor* arg0)
 #endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800DE0_chfactorytwinklies.s")
-
-s32 func_800C954C();
-void _chmrtannoy_entrypoint_0();
-s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
-s32 _subaddiefind_entrypoint_9(s32);
-s32 func_800D9154(f32*, f32);
-f32 rand_f(void);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_80800E9C_chfactorytwinklies.s")
