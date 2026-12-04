@@ -76,6 +76,15 @@ void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 void func_8010DD20(Actor *, s32, s32);
 s32 func_801015D0(Actor *);
 extern f32 D_8080207C_chwaspnestgame[];
+extern s32 D_80802044_chwaspnestgame[];
+extern s32 D_80802068_chwaspnestgame[];
+void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+f32 ml_vec3f_magnitude(f32 *);
+s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+s32 func_800F1988(f32 *, f32 *, f32 *);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32 *);
+void func_800BA77C(s32, s16, s16, s16);
+void func_800BA22C(s32, s32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -322,7 +331,53 @@ void func_808014BC_chwaspnestgame(Actor *arg0, f32 *arg1) {
     WASP_LOCAL(arg0)->vel[2] += arg1[2] * dt;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801590_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 128 vs 120 (locals 4-12 bytes higher); bltzl vs bgez; xori vs sltiu for the same flag toggle.
+s32 func_80801590_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2) {
+    f32 mag;
+    f32 diff[3];
+    f32 v[3];
+    f32 pos[3];
+    f32 ang[3];
+    f32 rot[3];
+    f32 velmag;
+    s32 handle;
+
+    ml_getdiff_vec3f(diff, (f32 *)arg0->actorData, arg0->position);
+    mag = ml_vec3f_magnitude(diff);
+    if (mag < arg1 + arg1) {
+        func_80801324_chwaspnestgame(diff, mag, 8.0f * arg2);
+    } else {
+        func_80801324_chwaspnestgame(diff, mag, arg2 + arg2);
+    }
+    ml_vec3f_copy(pos, arg0->position);
+    func_808014BC_chwaspnestgame(arg0, diff);
+    velmag = ml_vec3f_magnitude((f32 *)&arg0->actorData[4]);
+    if (arg2 < velmag) {
+        func_80801324_chwaspnestgame((f32 *)&arg0->actorData[4], velmag, arg2);
+    }
+    ml_vec3f_copy(v, arg0->position);
+    if (arg0->unk74_30 == 0) {
+        ml_vec3f_copy(v, pos);
+        ml_vec3f_copy(pos, arg0->position);
+    }
+    if (func_800BEF00(pos, v, ang, 0x20020)) {
+        arg0->unk74_30 = !arg0->unk74_30;
+        func_800F1988(ang, &rot[0], &rot[1]);
+        rot[2] = 0.0f;
+        handle = func_800BABB8(0, v, NULL, 1.0f, &D_80802044_chwaspnestgame);
+        func_800BA77C(handle, (s16)rot[0], (s16)rot[1], (s16)rot[2]);
+        func_800BA22C(handle, 1);
+        func_800C4AF0(arg0->position, &D_80802068_chwaspnestgame);
+    }
+    if (mag < 0.5f * arg1) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808017DC_chwaspnestgame.s")
 
