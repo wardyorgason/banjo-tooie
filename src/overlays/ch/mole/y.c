@@ -297,7 +297,7 @@ extern void func_800FCA90(u32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mole/y/chmoley_entrypoint_1.s")
 #else
-// NONMATCHING: the cleared-flag (state 1) body is laid out before the state 5 body instead of after it, so one extra b is needed, and temp registers differ; same instructions, same calls in the same order
+// NONMATCHING: same tests, constants and calls in the same order, but the case-1 (clear flag) body is laid out before the case-5 body and the default body falls through into it, so the original's extra b and different block order are missing; temp registers differ (t9/t0 vs t0/t1)
 void chmoley_entrypoint_1(Actor* arg0, s32 arg1)
 {
     if (arg1 == arg0->unk70_10) {
