@@ -82,6 +82,9 @@ extern void func_80019924(f32 *, f32 *);
 extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
 extern void func_80019A10(f32 *, f32 *);
+extern void mlMtxSet(void *);
+extern f32 ml_vec3f_magnitude_sq(f32 *);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern void ml_vec3f_apply_scale(f32 *, f32);
 extern s32 func_800B1110(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B1D3C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
@@ -282,7 +285,55 @@ s32 func_800B1328(s16 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 *arg4, f32 *arg
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B196C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1D3C.s")
+#else
+// NONMATCHING: stack slot offsets of locals only
+s32 func_800B1D3C(s32 arg0, f32 *arg1, s32 arg2, f32 arg3, s32 arg4, s32 arg5, f32 *arg6, f32 arg7, s32 arg8) {
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 sp6C[3];
+    s32 bit;
+    u8 *base;
+    Ds2Node *p;
+    Ds2Node *end;
+    f32 r2;
+    f32 mag;
+    f32 len;
+
+    func_80019CD4();
+    func_8001980C(arg1, (f32 *)arg2, arg3, (f32 *)arg4);
+    func_800193C4(sp9C, arg6);
+    base = (u8 *)arg0 + ((s16 *)arg0)[0] * 0x18 + 8;
+    p = (Ds2Node *)(base + ((s16 *)arg0)[1] * 0x10);
+    end = p + ((s16 *)arg0)[2];
+    arg7 = arg7 / arg3;
+    for (; p < end; p++) {
+        bit = p->unk8;
+        bit--;
+        if ((1 << bit) & arg8) {
+            continue;
+        }
+        r2 = arg7 * arg7;
+        ml_vec3s_to_vec3f(sp90, &p->unk2);
+        ml_vec3f_assign_value(sp84, sp90[0] + p->unk0, sp90[1], sp90[2]);
+        mlMtxSet(func_800ADE2C((void *)arg5, p->unk9));
+        func_80019224(sp90, sp90);
+        func_80019224(sp84, sp84);
+        sp6C[0] = sp84[0] - sp90[0];
+        sp6C[1] = sp84[1] - sp90[1];
+        sp6C[2] = sp84[2] - sp90[2];
+        mag = ml_vec3f_magnitude_sq(sp6C);
+        len = sqrtf(mag);
+        if (ml_vec3f_distance_sq(sp90, sp9C) <= r2 + mag + (len + len) * arg7) {
+            D_80127EE0 = ((u8 *)p - ((s16 *)arg0)[1] * 0x10 - base) / 12;
+            return p->unk8;
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1F8C.s")
