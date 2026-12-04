@@ -26,6 +26,40 @@ u32 func_800FDC28(u32);
 void func_80101FDC(Actor *, u32);
 void func_800F7C0C(s32, s32, f32);
 void func_800F8300(s32, s32, f32 *);
+void _sumultiscore_entrypoint_6(void *);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 func_800C954C(void);
+s32 flag_getValue(s32);
+s32 _sumultiscore_entrypoint_8(void *, s32, s32);
+void _sumultiscore_entrypoint_11(void *, s32, s32, f32);
+void func_800AA20C(s32, s32);
+void func_800FC6B0(u32);
+
+typedef struct {
+    u8 pad0[8];
+    f32 unk8;
+    u8 padC[0x1C];
+    f32 unk28;
+} MonsterInteriorTimer;
+s32 func_80801C1C_chmonsterinterior(MonsterInteriorTimer *);
+s32 func_80801C78_chmonsterinterior(MonsterInteriorTimer *);
+f32 time_getDelta(void);
+s32 actor_disableCollision(Actor *);
+void _subaddiefade_entrypoint_3(Actor *);
+void func_8010C93C(Actor *, f32 *, f32);
+f32 _subaddiejoy_entrypoint_9(Actor *, f32 *, s32);
+void func_80102BF8(Actor *, f32, f32, f32);
+void func_8010C3A8(Actor *, u32, f32);
+s32 _subaddierouteDll_entrypoint_4(Actor *);
+void _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+void _subaddierouteDll_entrypoint_6(Actor *, void *, u32, u32, f32, s32, s32);
+void _subaddierouteDll_entrypoint_5(Actor *, void *, u32, f32, f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+s32 func_8010B990(Actor *, s32);
+s32 timer_reachedZero(f32 *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 func_8010D930(s32, s32, f32 *, s32 *);
+extern s32 D_80802030_chmonsterinterior;
 
 /* prototypes for this unit (monsterinterior) */
 void func_80101074(void *);
@@ -262,7 +296,68 @@ void func_80800DA4_chmonsterinterior(Actor *arg0)
     _sumultiscore_entrypoint_4(mem + 0x28, 8, 0, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800E0C_chmonsterinterior.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40, stack slots 8 low, register names, scheduling; 0.6f from .rodata vs R_ label
+void func_80800E0C_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem;
+    s32 s1;
+    s32 s2;
+    s32 s3;
+    f32 r;
+    Actor *a;
+
+    a = arg0;
+    mem = actor_getAdditionalMem(a, 0);
+    _sumultiscore_entrypoint_6(mem + 0x28);
+    switch (a->unk70_10) {
+    case 1:
+        if (func_800C954C()) {
+            return;
+        }
+        if (flag_getValue(0x6AD)) {
+            return;
+        }
+        _subaddiedialog_entrypoint_11(a->unk0, 0xCEC, 7, NULL, 0xB3);
+        func_80101FDC(a, 2);
+        break;
+    case 3:
+        if (func_800CEAD0(a->unk6C_0 & 0x1FF)) {
+            func_808011BC_chmonsterinterior(a);
+            return;
+        }
+        s1 = _subaddiefind_entrypoint_9(0x453);
+        s2 = _subaddiefind_entrypoint_9(0x452);
+        s3 = _subaddiefind_entrypoint_9(0x454);
+        if (s3 + s2 + s1 >= 5) {
+            return;
+        }
+        r = rand_fBounded(0.5f, 1.0f);
+        if (func_800D9154((f32 *)((u8 *)a + 0x58), r / (f32)_gcstatusDll_entrypoint_11())) {
+            r = rand_f();
+            if (r < 0.25f) {
+                s1 = 0;
+            } else if (r < 0.6f) {
+                s1 = 1;
+            } else {
+                s1 = 2;
+            }
+            func_80108B04(a, s1);
+        }
+        break;
+    case 4:
+        if (!_susubgame_entrypoint_9()) {
+            return;
+        }
+        _susubgame_entrypoint_5(a, (s32)(mem + 0x10), 5, 1, 0);
+        _subaddiedialog_entrypoint_11(a->unk0, *(s32 *)(mem + 8), *(s32 *)(mem + 0xC), NULL, 0xB3);
+        func_80101FDC(a, 5);
+        break;
+    }
+}
+#endif
 
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void func_8080101C_chmonsterinterior(Actor *arg0, s32 arg1)
@@ -316,7 +411,58 @@ s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808011BC_chmonsterinterior.s")
+#else
+// NONMATCHING: frame 0x78 vs 0x80, arr at sp+0x54 vs sp+0x5C, register names, scheduling in the sort loop
+void func_808011BC_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem;
+    s32 arr[8];
+    s32 best;
+    s32 i;
+    s32 j;
+    s32 tmp;
+    s32 val;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    best = -1;
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        arr[i] = _sumultiscore_entrypoint_8(mem + 0x28, i, 8);
+        if (best < arr[i]) {
+            best = arr[i];
+        }
+        func_800AA20C(i, arr[i]);
+    }
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        if (best == arr[i]) {
+            _sumultiscore_entrypoint_11(mem + 0x28, i, 8, 3.0f);
+        }
+    }
+    for (j = 1; j < _gcstatusDll_entrypoint_11(); j++) {
+        for (i = j; i > 0 && arr[i - 1] < arr[i]; i--) {
+            tmp = arr[i];
+            arr[i] = arr[i - 1];
+            arr[i - 1] = tmp;
+        }
+    }
+    func_800FC6B0(0x16);
+    i = 0;
+    if (arr[0] != arr[1]) {
+        while (_sumultiscore_entrypoint_8(mem + 0x28, i, 8) != arr[0]) {
+            i++;
+        }
+        *(s32 *)(mem + 4) = i;
+        val = 0x17F8;
+    } else {
+        val = 0x17F9;
+    }
+    _subaddiemulti_entrypoint_1(0, 0);
+    func_80101FDC(arg0, 4);
+    *(s32 *)(mem + 8) = val;
+    *(s32 *)(mem + 0xC) = 6;
+}
+#endif
 
 extern void func_8010A3E8(Actor*, f32);
 extern void func_80102FDC(Actor*, f32);
@@ -352,7 +498,73 @@ void func_808013D0_chmonsterinterior(Actor *arg0)
     func_8010D930(4, arg0->unk70_0, arg0->position, &D_8080201C_chmonsterinterior);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_808014E8_chmonsterinterior.s")
+#else
+// NONMATCHING: float constants in .rodata not R_ labels; one lwc1 scheduled after the sb; register names
+void func_808014E8_chmonsterinterior(Actor *arg0)
+{
+    u8 *mem;
+    f32 dt;
+    f32 f0;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    if (arg0->unk70_10 != 4 && func_800CEAD0(arg0->unk6C_0) && !arg0->unk64_19) {
+        actor_disableCollision(arg0);
+        func_80101FDC(arg0, 4);
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_80801C1C_chmonsterinterior((MonsterInteriorTimer *)arg0)) {
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    case 2:
+        func_8010C93C(arg0, arg0->position, 1.0f);
+        if (arg0->unk64_29) {
+            f0 = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            *(f32 *)((u8 *)arg0 + 0x24) = *(f32 *)(mem + 0x28) * 1.4f;
+            func_80102BF8(arg0, 0.2f, 8.0f, 600.0f);
+            func_8010C3A8(arg0, 0x200025, f0);
+        } else {
+            if (_subaddierouteDll_entrypoint_4(arg0)) {
+                _subaddierouteDll_entrypoint_7(arg0, mem, *(f32 *)((u8 *)arg0 + 0x48),
+                    arg0->unk54, 400.0f, 0x4802);
+                *(s32 *)(mem + 0xC) = *(u16 *)(mem + 6);
+            }
+            _subaddierouteDll_entrypoint_6(arg0, mem, *(s32 *)(mem + 0xC), 0x3F, 0.4f, 0x14, 0x28);
+            _subaddierouteDll_entrypoint_5(arg0, mem, *(u32 *)(mem + 0xC), 0.2f, 4.0f, 200.0f);
+            *(f32 *)((u8 *)arg0 + 0x24) = func_800F15F8(*(f32 *)((u8 *)arg0 + 0x24),
+                *(f32 *)((u8 *)arg0 + 0x30), dt * 800.0f);
+            if (!arg0->unk64_19) {
+                func_8010B990(arg0, 0x325);
+            }
+        }
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80101FDC(arg0, 3);
+            *(u8 *)((u8 *)arg0 + 0x64) &= ~1;
+            *(f32 *)((u8 *)arg0 + 0x28) = 0.6f;
+        }
+        break;
+    case 3:
+        if (!arg0->unk64_19) {
+            f0 = ml_map_f(*(f32 *)((u8 *)arg0 + 0x28), 0.0f, 0.6f, 1.0f, 0.0f);
+            if (f0 > 0.3f) {
+                func_8010D930(5, arg0->unk70_0, arg0->position, &D_80802030_chmonsterinterior);
+                *(u8 *)((u8 *)arg0 + 0x65) |= 8;
+            }
+        }
+        if (func_80801C78_chmonsterinterior((MonsterInteriorTimer *)arg0)) {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 4:
+        break;
+    }
+}
+#endif
 
 void func_808017E8_chmonsterinterior(s32 arg0) 
 {
@@ -428,13 +640,6 @@ f32 func_80801B7C_chmonsterinterior(s32 arg0)
     }
     return -1.0f;
 }
-
-typedef struct {
-    u8 pad0[8];
-    f32 unk8;
-    u8 padC[0x1C];
-    f32 unk28;
-} MonsterInteriorTimer;
 
 s32 timer_reachedZero(f32*);
 f32 func_800F12D4(f32, f32, f32, f32, f32);
