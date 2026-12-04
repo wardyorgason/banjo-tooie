@@ -209,9 +209,30 @@ void func_80800450_chmumbohealspell(Actor *arg0, s32 arg1)
     func_80102424(arg0, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/healspell/func_80800740_chmumbohealspell.s")
+extern Vec3f D_808008DC_chmumbohealspell;
+extern Vec3f D_808008E8_chmumbohealspell;
+extern Vec3f D_808008F4_chmumbohealspell;
+extern void _sumumbofx_entrypoint_6(void *, f32, f32, s32, s32, Vec3f *, Vec3f *, Vec3f *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/healspell/func_80800800_chmumbohealspell.s")
+void func_80800740_chmumbohealspell(Actor *arg0)
+{
+    Vec3f sp44;
+    Vec3f sp38;
+    Vec3f sp2C;
+
+    sp44 = D_808008DC_chmumbohealspell;
+    sp38 = D_808008E8_chmumbohealspell;
+    sp2C = D_808008F4_chmumbohealspell;
+    _sumumbofx_entrypoint_6(actor_getAdditionalMem(arg0, 0), 1400.0f, 500.0f, 0, 0x3C, &sp38, &sp2C, &sp44);
+}
+
+void func_80800800_chmumbohealspell(Actor *arg0, s32 arg1)
+{
+    if (actor_getAdditionalMem(arg0, 0) != NULL) {
+        _sumumbofx_entrypoint_9(actor_getAdditionalMem(arg0, 0), arg1);
+        _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 0), arg1);
+    }
+}
 
 extern ActorData D_80800900_chmumbohealspell;
 ActorData* chmumbohealspell_entrypoint_0()
