@@ -21,6 +21,7 @@ s32 _glgamestore_entrypoint_0(s32, void*);
 s32 _glgamedata_entrypoint_4(void*);
 s32 _glgamedata_entrypoint_5(void*);
 void _glgamedata_entrypoint_6(void*);
+s32 _glgamedata_entrypoint_1(s32);
 
 void* func_80800000_glsavegame()
 {
@@ -174,7 +175,42 @@ void func_808004C4_glsavegame(void)
     D_80127614.unk16 = -1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/savegame/glsavegame_entrypoint_7.s")
+#else
+// NONMATCHING: base symbol chosen as D_80127614 (+0x10/+0x13) not D_80127614+4 (+0xC/+0xF) - same
+// effective addresses, exactly as glsavegame_entrypoint_9 above; frame 0x38 vs 0x30 and spill slots shifted
+s32 glsavegame_entrypoint_7(s32 arg0)
+{
+    s8* base;
+    s8* p;
+    void* buf;
+    s32 slot;
+    s32 last;
+    s32 ret;
+
+    buf = func_80800000_glsavegame();
+    base = (s8*)D_80127614.unk4;
+    p = base + arg0;
+    slot = p[0xC];
+    last = base[0xF];
+    func_808004B8_glsavegame(last);
+    _glgamedata_entrypoint_1((s32)buf);
+    func_808004C4_glsavegame();
+    ret = func_808002E0_glsavegame(last, (s32)buf);
+    if (ret == 0)
+    {
+        ret = func_8080036C_glsavegame(slot);
+    }
+    if (ret == 0)
+    {
+        p[0xC] = last;
+        base[0xF] = slot;
+    }
+    heap_free(buf);
+    return ret;
+}
+#endif
 
 s32 glsavegame_entrypoint_8(s32 arg0)
 {
