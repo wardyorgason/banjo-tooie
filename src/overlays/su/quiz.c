@@ -1,5 +1,6 @@
 #include "su/quiz.h"
 #include "gc/frontend.h"
+#include "core2/1EB5980.h"
 
 typedef struct {
     f32 unk0[3];
@@ -25,6 +26,7 @@ extern f32 D_80801050_suquiz[][3][2];
 extern f32 D_80801054_suquiz[][3][2];
 extern f32 D_80800F74_suquiz[][2];
 extern f32 D_80800F94_suquiz[][6][2];
+extern f32 D_80800F90_suquiz[][6][2];
 extern f32 D_808010F0_suquiz[];
 extern f32 D_80800F70_suquiz[][2];
 
@@ -289,7 +291,75 @@ void suquiz_entrypoint_18(u32 arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_19.s")
+#else
+// NONMATCHING: frame 88 vs 80, loop back-edge i!=hi+1 vs i<=hi, branch-likely/scheduling around tail, rodata labels
+void suquiz_entrypoint_19(u32 arg0) {
+    s32 i;
+    s32 hi;
+    s32 j;
+    s32 sel;
+    f32 f20;
+    f32 tmp;
+
+    switch (arg0) {
+        case 0:
+        case 2:
+            D_80127614->unk26 = -1;
+            D_80127614->unk28 = -1;
+            D_80127614->unk29 = -1;
+            break;
+        case 1:
+            D_80127614->unk26 = -1;
+            break;
+        case 4:
+            D_80127614->unk29 = D_80127614->unk28;
+            D_80127614->unk26 = -1;
+            D_80127614->unk28 = -1;
+            break;
+        case 3:
+        case 5:
+            break;
+    }
+    if (arg0 == 0 || arg0 == 1 || arg0 == 2 || arg0 == 4) {
+        if (func_800D3948()) {
+            i = 3;
+            hi = 6;
+        } else {
+            i = 0;
+            hi = 2;
+        }
+        for (; i <= hi; i++) {
+            if (i == D_80127614->unk29) {
+                continue;
+            }
+            if (suquiz_entrypoint_9(i)) {
+                continue;
+            }
+            if (suquiz_entrypoint_11(i)) {
+                continue;
+            }
+            j = func_80800000_suquiz(i);
+            f20 = func_80800074_suquiz(i, arg0, j);
+            if (rand_f() <= f20) {
+                sel = suquiz_entrypoint_4();
+                f20 = rand_fBounded(D_80800F90_suquiz[sel][arg0][0], D_80800F90_suquiz[suquiz_entrypoint_4()][arg0][1] - 0.4f);
+                tmp = func_8080009C_suquiz(i, arg0, j);
+                {
+                    f32 r = rand_f();
+                    D_80127614->unk26 = i;
+                    D_80127614->unk18 = f20;
+                    D_80127614->unk27 = (r <= tmp);
+                }
+                break;
+            }
+        }
+    }
+    D_80127614->unk1C = 0.0f;
+    D_80127614->unk25 = arg0;
+}
+#endif
 
 void suquiz_entrypoint_20(s32 arg0) {
     if (arg0 != 0) {
