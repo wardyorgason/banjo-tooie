@@ -24,7 +24,125 @@ ActorData* chseaweedbaddy_entrypoint_1()
 {
     return &D_80800EFC_chseaweedbaddy;
 }
+typedef struct {
+    f32 unk0[3];
+    f32 unkC;
+    s32 unk10;
+    f32 unk14[3];
+} SeaweedExtra2;
+
+f32 time_getDelta(void);
+s32 timer_reachedZero(f32*);
+s32 func_80101DDC(Actor*);
+f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+f32 func_80102D78(Actor*, f32*);
+f32 func_800F1FF0(f32, f32, f32, f32, f32);
+f32 func_800F15F8(f32, f32, f32);
+s32 func_8010B990(Actor*, s32);
+s32 func_8080082C_chseaweedbaddy(Actor*);
+s32 func_80800910_chseaweedbaddy(Actor*);
+void func_80800710_chseaweedbaddy(Actor*, s32);
+void func_80800CE0_chseaweedbaddy(Actor*, f32);
+extern u32 D_80800F44_chseaweedbaddy;
+extern u32 D_80800F50_chseaweedbaddy;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/seaweedbaddy/func_80800018_chseaweedbaddy.s")
+#else
+// NONMATCHING: frame 72 vs 80; local stack slots (delta/sp48/extra/pointer) all shifted down; jump table in .rodata
+void func_80800018_chseaweedbaddy(Actor* arg0)
+{
+    f32 delta;
+    f32 sp48;
+    SeaweedExtra2* extra;
+    f32* p;
+    f32 prevRot;
+    f32 ret;
+
+    sp48 = 0.0f;
+    extra = actor_getAdditionalMem(arg0, 1);
+    if (arg0->unk7A_2) {
+        return;
+    }
+    delta = time_getDelta();
+    timer_reachedZero(&arg0->unk58);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        if (func_8080082C_chseaweedbaddy(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 2);
+        }
+        break;
+    case 2:
+        sp48 = 700.0f;
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800F44_chseaweedbaddy, 0.2f);
+        if (func_80101DDC(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 3);
+        }
+        break;
+    case 3:
+        sp48 = 700.0f;
+        p = (f32*)arg0->actorData;
+        func_8010D254(p);
+        if (arg0->unk64_29) {
+            ret = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            extra->unkC = arg0->unk54;
+            ml_vec3f_getVecFromYaw((f32*)(arg0->actorData + 4), extra->unkC, ret * 350.0f);
+            func_8010B990(arg0, 0x205027);
+        } else {
+            if (_subaddierouteDll_entrypoint_4(arg0)) {
+                arg0->unk54 = func_80102D78(arg0, p);
+                p = extra->unk14;
+                _subaddierouteDll_entrypoint_7(arg0, p, extra->unkC, arg0->unk54, 100.0f, 0x5000);
+                extra->unk10 = *(u16*)((u8*)p + 6);
+            }
+            extra->unkC = func_800F1FF0(extra->unkC, arg0->unk54, 0.2f, 2.0f, time_getDelta() * 450.0f);
+            ml_vec3f_getVecFromYaw((f32*)(arg0->actorData + 4), extra->unkC, 350.0f);
+            func_8010B990(arg0, 0x5307);
+        }
+        if (func_80800910_chseaweedbaddy(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 6);
+        }
+        break;
+    case 4:
+        if (func_80101DDC(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 5);
+        }
+        break;
+    case 5:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80800F50_chseaweedbaddy, 0.2f);
+        if (func_80101DDC(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 6);
+        }
+        break;
+    case 6:
+        sp48 = 300.0f;
+        if (_subaddierouteDll_entrypoint_4(arg0)) {
+            arg0->unk54 = func_80102D78(arg0, (f32*)arg0->actorData);
+            p = extra->unk14;
+            _subaddierouteDll_entrypoint_7(arg0, p, extra->unkC, arg0->unk54, 100.0f, 0x5000);
+            extra->unk10 = *(u16*)((u8*)p + 6);
+        }
+        p = (f32*)arg0->actorData;
+        extra->unkC = func_800F1FF0(extra->unkC, arg0->unk54, 0.2f, 2.0f, time_getDelta() * 450.0f);
+        ml_vec3f_getVecFromYaw((f32*)(arg0->actorData + 4), extra->unkC, 350.0f);
+        func_8010B990(arg0, 0x5307);
+        if (ml_vec3f_distance_sq(arg0->position, p) < 6400.0f) {
+            func_80800710_chseaweedbaddy(arg0, 7);
+        } else if (func_8080082C_chseaweedbaddy(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 3);
+        }
+        break;
+    case 7:
+        if (func_80101DDC(arg0)) {
+            func_80800710_chseaweedbaddy(arg0, 1);
+        }
+        break;
+    }
+    prevRot = arg0->rotation[1];
+    arg0->unk50 = func_800F15F8(arg0->unk50, sp48, delta * 800.0f);
+    arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + arg0->unk50 * delta);
+    func_80800CE0_chseaweedbaddy(arg0, prevRot);
+}
+#endif
 
 void func_8080043C_chseaweedbaddy(Actor* arg0)
 {
