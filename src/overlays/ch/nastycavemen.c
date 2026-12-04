@@ -201,7 +201,53 @@ void func_80800968_chnastycavemen(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808009BC_chnastycavemen.s")
+#else
+// NONMATCHING: scheduling only (lw ret and the bnez delay slot placement around the sb)
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void func_80105A9C(Actor*, f32);
+extern s32 flag_getValue(s32);
+extern void func_800FFA88(Unk80132ED0*);
+extern Prop* _gccubesearch_entrypoint_1(s32, f32*);
+extern void _gspropctrl_entrypoint_11(Prop*, f32*);
+extern void func_80108A30(s32, s32*, f32, s32);
+
+s32 func_808009BC_chnastycavemen(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+    Prop* prop;
+
+    switch (arg1) {
+    case 0x95:
+        ret = _glcutDll_entrypoint_19(0x34);
+        func_80800968_chnastycavemen();
+        func_80105A9C(arg0, 440.0f);
+        *(u8*)((u8*)arg0 + 0x95) |= 1;
+        if (ret == 0) {
+            if (flag_getValue(0x5A)) {
+                func_800FFA88(arg0->unk0);
+            } else if (!func_800F640C(character_getActiveIndex(), 0x1D9)) {
+                prop = _gccubesearch_entrypoint_1(0x1C0, arg0->position);
+                _gspropctrl_entrypoint_11(prop, arg0->actorData);
+                func_80108A30(0x1D9, (s32*)arg0->actorData, (f32)prop->FlagOrRotation, 0);
+            }
+        } else {
+            ((void (*)(Actor*, s32))func_80800268_chnastycavemen)(arg0, 2);
+        }
+        break;
+    case 0xB:
+        arg0->unk74_29 = 1;
+        return 3;
+    case 0x2E:
+        arg0->unk74_30 = 1;
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern void func_800DF3E0();
 extern void func_800DF440(s32);
