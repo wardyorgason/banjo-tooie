@@ -1456,7 +1456,61 @@ ActorData* chgameselect_entrypoint_5()
 void func_808027D4_chgameselect(s32 arg0) 
 {
 }
+s32 _gcnewoption_entrypoint_45(OptionState*);
+s32 _gcnewoption_entrypoint_48(OptionState*);
+s32 func_80016B54(s32, s32);
+void func_80803CE0_chgameselect(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808027DC_chgameselect.s")
+#else
+// NONMATCHING: frame size 64 vs 48 only (unused stack space)
+void func_808027DC_chgameselect(Actor* arg0)
+{
+    OptionState* mem;
+    s8* sp28;
+    s32 val;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (mem != NULL) {
+        if (arg0->unk64_20) {
+            if (_gcnewoption_entrypoint_48(mem)) {
+                func_80800AEC_chgameselect(arg0->unk3C, mem, -1, 0xFF);
+            }
+        }
+        switch (arg0->unk70_10) {
+        case 2:
+            sp28 = actor_getAdditionalMem(arg0, 1);
+            val = sp28[_gcnewoption_entrypoint_45(mem) * 6 + 3];
+            if (val >= 0) {
+                func_808026C8_chgameselect(func_80106790(arg0->unk3C)->actorData[3], val);
+            }
+            break;
+        case 3:
+            if (func_80015FA0(0) == 1) {
+                for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+                    if (_gcnewoption_entrypoint_17(mem, i)) {
+                        break;
+                    }
+                }
+                if (i < (s32)arg0->actorData[5]) {
+                    _gcnewoption_entrypoint_37(mem, 0);
+                } else {
+                    func_80803C60_chgameselect();
+                }
+            } else if (func_80016B54(0, 0) == 1) {
+                for (i = 0; i < (s32)arg0->actorData[5]; i++) {
+                    func_80803604_chgameselect((s32)mem, i, 0, 0);
+                }
+                func_80803CE0_chgameselect();
+            }
+            break;
+        }
+        _gcnewoption_entrypoint_0(mem);
+    }
+}
+#endif
 
 void func_80802994_chgameselect(Actor* arg0, GraphicsBuffers* arg1)
 {
