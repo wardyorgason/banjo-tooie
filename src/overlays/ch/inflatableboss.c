@@ -131,7 +131,47 @@ void func_80800F84_chinflatableboss(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_808010BC_chinflatableboss.s")
+#else
+// NONMATCHING: compiler folds the -3 into the load displacement (0x484 vs addiu -3 + 0x487); registers differ
+typedef struct {
+    u8 pad0[0x18];
+    u32 unk18_21 : 11;
+    u32 unk18_17 : 4;
+    u32 unk18_16 : 1;
+    u32 unk18_0 : 16;
+} Unk808010BC_Obj;
+
+typedef struct {
+    u8 pad0[0x487];
+    u8 unk487[1];
+} Unk808010BC_Mem;
+
+void func_808010BC_chinflatableboss(Actor *arg0, s32 arg1)
+{
+    Unk808010BC_Mem *mem;
+    Unk808010BC_Obj *o;
+    s32 v;
+    s32 idx;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (flag_getValue(5)) {
+        return;
+    }
+    o = (Unk808010BC_Obj *)arg0->unk0;
+    v = o->unk18_17;
+    if (v < 3 || v >= 15) {
+        return;
+    }
+    idx = v - 3;
+    if (mem->unk487[idx] != 2) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1086, 0x10E, arg0->position, 0x3A);
+        flag_setValueTrue(5);
+        *(u8 *)((u8 *)arg0 + 0x74) |= 0x40;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801164_chinflatableboss.s")
