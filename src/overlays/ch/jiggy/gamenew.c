@@ -227,7 +227,53 @@ int func_80801CB0_chjiggygamenew(s32 arg0, s32 arg1, ChJiggyGameNewEntry *arg2)
     return arg2[arg1].unk4 == 0x6B54 || arg2[arg1].unk4 == 0xC;
 }
 
+extern void func_800EDE54(void *, void *, void *, f32);
+extern void *func_8010649C(Actor *, s32);
+extern s32 func_8080363C_chjiggygamenew(Unk80132ED0 *);
+extern f32 D_80803DAC_chjiggygamenew[];
+extern f32 D_80803DBC_chjiggygamenew[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80801CE8_chjiggygamenew.s")
+#else
+// NONMATCHING: frame 104 not 88, flag byte re-loaded instead of kept in a register, store order / beql vs beqz chain
+void func_80801CE8_chjiggygamenew(Actor *arg0)
+{
+    u8 *mem;
+    u8 *p;
+    u8 *q;
+    s32 prev;
+    s32 cur;
+    s32 i;
+    s32 old;
+    s32 newv;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    prev = arg0->actorData[0] - 1;
+    cur = func_8080363C_chjiggygamenew(arg0->unk3C);
+    p = mem;
+    q = mem;
+    for (i = 0; i < 0x14; i++) {
+        old = p[0x1E0];
+        p[0x1E0] = 0;
+        if (prev == (s8)q[1] && cur != 0) {
+            if (func_80801CB0_chjiggygamenew((s32)arg0, i, (ChJiggyGameNewEntry *)mem)) {
+                p[0x1E0] = 1;
+            }
+        }
+        newv = p[0x1E0];
+        if (old != newv) {
+            if (newv == 0) {
+                func_800EDE54(func_8010649C(arg0, i + 0x190), D_80803DBC_chjiggygamenew, D_80803DAC_chjiggygamenew, 0.3f);
+            } else if (newv == 1) {
+                func_800EDE54(func_8010649C(arg0, i + 0x190), D_80803DAC_chjiggygamenew, D_80803DBC_chjiggygamenew, 0.1f);
+            }
+        }
+        p++;
+        q += 0x18;
+    }
+}
+#endif
 
 extern void func_800CE8D8(s32, f32, s32);
 extern void func_800CE88C(s32, s32);
