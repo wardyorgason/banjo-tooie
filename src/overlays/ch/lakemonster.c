@@ -22,6 +22,9 @@ s32 func_80801E60_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 s32 func_80801EEC_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 void func_80801EA8_chlakemonster(Actor* arg0);
 void func_80800724_chlakemonster(Actor* arg0);
+void func_8080064C_chlakemonster(Actor* arg0);
+void func_808001C0_chlakemonster(Actor* arg0);
+void func_80800A14_chlakemonster(Actor* arg0, s32 arg1, s32 arg2);
 s32 func_80800838_chlakemonster(Actor* arg0);
 s32 func_808016B0_chlakemonster();
 s32 func_800B2768(s32 arg0);
@@ -268,7 +271,87 @@ void func_808009CC_chlakemonster(void)
     flag_setValueTrue(0x6E8);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800A14_chlakemonster.s")
+typedef struct {
+    f32 v[5];
+} LakeArr5;
+typedef struct {
+    f32 v[2];
+} LakeArr2;
+
+extern LakeArr5 D_808021B4_chlakemonster;
+extern LakeArr2 D_808021C8_chlakemonster;
+extern LakeArr5 D_808021D0_chlakemonster;
+extern LakeArr2 D_808021E4_chlakemonster;
+extern s32 D_80802058_chlakemonster;
+extern s32 D_8080207C_chlakemonster;
+void func_8009086C(s32);
+
+void func_80800A14_chlakemonster(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    LakeArr5 a;
+    LakeArr2 b;
+    LakeArr5 c;
+    LakeArr2 d;
+    f32 t;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg2 != 0)
+    {
+        func_8080064C_chlakemonster(arg0);
+    }
+    if (!arg0->unk7C_12)
+    {
+        return;
+    }
+    a = D_808021B4_chlakemonster;
+    b = D_808021C8_chlakemonster;
+    c = D_808021D0_chlakemonster;
+    d = D_808021E4_chlakemonster;
+    t = func_80101F24(arg0);
+    if (func_80101E4C(arg0, c.v))
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_80802058_chlakemonster);
+        *(f32*)(mem + 0x18) = 0.85f;
+    }
+    else if (func_80101E4C(arg0, b.v))
+    {
+        func_808008E8_chlakemonster(arg0);
+        func_808001C0_chlakemonster(arg0);
+    }
+    else if (func_80101E4C(arg0, a.v))
+    {
+        func_80800968_chlakemonster(arg0);
+    }
+    else if (func_80101E4C(arg0, d.v))
+    {
+    }
+    else if (func_80101E14(arg0, 0.965f))
+    {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)((u8*)arg0 + 0x28), &D_8080207C_chlakemonster);
+        func_80018820(0, 2.0f, 0.25f);
+        if (arg1 != 0)
+        {
+            event_sendToActorsOfType(0x501, 0xBC, 0);
+        }
+        else
+        {
+            *(u8*)(mem + 0x3D) = 1;
+            func_8009086C(0);
+        }
+    }
+    else if (func_80101DDC(arg0) != 0 && arg1 == 0)
+    {
+        func_808009CC_chlakemonster();
+    }
+    if (0.24f < t && t < 0.31f)
+    {
+        if (func_8001210C(0xF) != 0)
+        {
+            func_808001C0_chlakemonster(arg0);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80800C88_chlakemonster.s")
 
