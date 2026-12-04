@@ -252,7 +252,137 @@ s32 func_80800AAC_chminisubgame(Actor *arg0)
     return -1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/minisubgame/func_80800BA8_chminisubgame.s")
+void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
+void flag_setValueTrue(s32);
+void flag_setValueFalse(s32);
+void func_800D2770(s32, s32);
+void func_8009055C(s32, s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void _gcfrontend_entrypoint_9(s32);
+void _gcfrontend_entrypoint_10();
+void _gcfrontend_entrypoint_11();
+void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
+u32 _gcgoto_entrypoint_1(u32, u32);
+
+void func_80800BA8_chminisubgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    void* mem;
+    s32 dlgId;
+    s32 dlgUnk;
+    s32 gotoA;
+    s32 gotoB;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dlgUnk = 4;
+    dlgId = 0;
+    switch (arg1) {
+        case 0x102C:
+        case 0x102D:
+        case 0x1049:
+            _susubgame_entrypoint_5(arg0, (u8*)mem + 0x30C, 5, 1, 0);
+            if (flag_getValue(0x6E5) != 0 || func_800D395C() != 0) {
+                dlgId = 0xCEC;
+            } else {
+                dlgId = 0x102E;
+                dlgUnk = 0x46;
+            }
+            break;
+        case 0x102E:
+            if (arg2 == 1) {
+                dlgId = 0x102F;
+                dlgUnk = 0x46;
+                _susubgame_entrypoint_6(arg0, (u8*)mem + 0x30C, 0xD, 0x20, 0);
+            } else {
+                dlgId = 0xCEC;
+            }
+            break;
+        case 0x102F:
+            if (arg0->unk3C != NULL) {
+                func_8010114C(arg0->unk3C, 0x3E, 0);
+                arg0->unk3C = NULL;
+            }
+            dlgId = 0xCEC;
+            _susubgame_entrypoint_5(arg0, (u8*)mem + 0x30C, 5, 1, 0);
+            break;
+        case 0xCEC:
+            _susubgame_entrypoint_4(arg0, (u8*)mem + 0x30C);
+            arg0->actorData[5] = 0;
+            arg0->actorData[4] = 0;
+            func_800D2770(0xFC, 0);
+            func_800FDC28(0xC);
+            func_8009055C(0x85, 1);
+            func_80090708(0);
+            func_80101FDC(arg0, 2);
+            func_800CE8D8(0, 60.0f, 0x3C);
+            func_800CE88C(0, 1);
+            _gcfrontend_entrypoint_9(0x6A);
+            flag_setValueTrue(0x6E5);
+            flag_setValueFalse(0);
+            func_800BF99C(0, 0x5AA, 0);
+            break;
+        case 0x1030:
+            collectable_spawnItem(0x1F, 1, NULL, 1, NULL);
+            _susubgame_entrypoint_6(arg0, (u8*)mem + 0x30C, 1, 0, 0);
+            break;
+        case 0x1031:
+        case 0x1032:
+        case 0x1033:
+        case 0x1034:
+        case 0x104A:
+        case 0x104B:
+        case 0x104C:
+            dlgId = 0xCEB;
+            dlgUnk = 0x46;
+            break;
+        case 0xCEB:
+            if (func_800D395C() != 0) {
+                if (arg2 == 1) {
+                    _gcfrontend_entrypoint_11();
+                } else {
+                    _gcfrontend_entrypoint_10();
+                }
+            } else {
+                if (arg2 == 1) {
+                    gotoA = 0x181;
+                    gotoB = 1;
+                } else {
+                    gotoA = 0x1A9;
+                    gotoB = 0x1B;
+                }
+                func_8009055C(0x85, 0);
+                func_80090708(0);
+                func_80101FDC(arg0, 4);
+                _gcgoto_entrypoint_1(gotoA, gotoB);
+            }
+            break;
+        case 0x1035:
+        case 0x1036:
+        case 0x1037:
+        case 0x1038:
+        case 0x1039:
+        case 0x103A:
+        case 0x103B:
+        case 0x103C:
+        case 0x103D:
+        case 0x103E:
+        case 0x103F:
+        case 0x1040:
+        case 0x1041:
+        case 0x1042:
+        case 0x1043:
+        case 0x1044:
+        case 0x1045:
+        case 0x1046:
+        case 0x1047:
+        case 0x1048:
+        default:
+            break;
+    }
+    if (dlgId != 0) {
+        _subaddiedialog_entrypoint_11(arg0->unk0, dlgId, dlgUnk, NULL, 0x22);
+    }
+}
 
 typedef struct {
     f32 unk18[3];
