@@ -1446,7 +1446,112 @@ void func_80803470_chquiz(Actor *arg0) {
     }
 }
 
+extern u8 D_8080737C_chquiz[];
+extern u8 D_808073A4_chquiz[];
+extern u8 D_808073CC_chquiz[];
+extern u8 D_8080741C_chquiz[];
+extern u8 D_80807444_chquiz[];
+void func_800DF500(f32, f32, f32);
+Actor *func_80106790(Unk80132ED0 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80803588_chquiz.s")
+#else
+// NONMATCHING: frame 48 vs 56 and spill slots, small block-order differences, jump-table/rodata labels
+s32 func_80803588_chquiz(Actor *arg0, s32 arg1, s32 arg2) {
+    Actor *p;
+    f32 v;
+    f32 g;
+
+    switch (arg1) {
+    case 0x95:
+        func_80103140(arg0, (u16)func_8080008C_chquiz(arg0->unk74_7), arg0->unk0->unk16);
+        func_80102FDC(arg0, func_808000A8_chquiz(arg0->unk74_7));
+        func_80102424(arg0, arg0->unk70_10);
+        return 1;
+    case 0x99:
+        switch (arg0->unk74_7) {
+        case 1:
+            func_80101074(D_8080737C_chquiz);
+            return 1;
+        case 0:
+            func_80101074(D_808073A4_chquiz);
+            return 1;
+        case 2:
+            func_80101074(D_808073CC_chquiz);
+            return 1;
+        case 3:
+            func_80101074(D_808073CC_chquiz);
+            return 1;
+        case 4:
+            func_80101074(D_8080741C_chquiz);
+            return 1;
+        case 5:
+            func_80101074(D_808073CC_chquiz);
+            return 1;
+        case 6:
+            func_80101074(D_80807444_chquiz);
+            return 1;
+        default:
+            return 0;
+        }
+    case 0x1F:
+        func_801015D0(arg0);
+        switch (arg0->unk74_7) {
+        case 1:
+            func_800DF744(1, 2);
+            break;
+        case 0:
+            func_800DF744(1, 1);
+            break;
+        case 2:
+            func_800DF744(1, 3);
+            break;
+        case 3:
+            func_800DF744(1, 1);
+            break;
+        case 4:
+            func_800DF744(1, 2);
+            break;
+        case 5:
+            func_800DF744(1, 3);
+            break;
+        case 6:
+            func_800DF744(1, 4);
+            break;
+        }
+        switch (arg0->unk70_10) {
+        case 1:
+            func_800DF744(2, 1);
+            return 1;
+        case 2:
+            g = func_80101F24(arg0);
+            func_800DF744(2, func_808000E0_chquiz(arg0->unk74_7) < g ? 2 : 1);
+            return 1;
+        case 3:
+            func_800DF744(2, 2);
+            return 1;
+        case 4:
+            p = func_80106790(arg0->unk3C);
+            func_800DF744(2, 1);
+            if (p != 0) {
+                v = func_80101F24(p);
+                if (0.5f < v) {
+                    if (v < 0.65f) {
+                        v = ml_map_f(v, 0.5f, 0.65f, 1.0f, 0.01f);
+                    } else {
+                        v = 0.01f;
+                    }
+                    func_800DF500(1.0f, v, 1.0f);
+                }
+            }
+            return 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80803910_chquiz(ChQuiz24 *arg0) {
     if (arg0->unk24) {
