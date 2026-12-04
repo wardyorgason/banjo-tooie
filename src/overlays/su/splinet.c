@@ -31,6 +31,8 @@ f32 func_808007D0_susplinet(SplineT *arg0, f32 arg1, s16 *arg2, f32 *arg3);
 void _mlspline_entrypoint_4(f32, s32, f32 *, f32 *);
 void _mlspline_entrypoint_8(f32, s32, f32 *, f32 *);
 void _mlspline_entrypoint_9(f32, s32, f32 *, f32 *);
+s32 ml_vec3f_is_within_range(f32 *, f32 *, f32);
+f32 ml_vec3f_distance(f32 *, f32 *);
 
 void susplinet_entrypoint_0(SplineT *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 *p = (s16 *)((u8 *)arg0 + arg0->unk32);
@@ -226,7 +228,82 @@ f32 func_80800620_susplinet(SplineT *arg0, s16 *arg1, f32 arg2) {
     return ml_map_f(arg2, p[arg1[1]], p[arg1[2]], 0.333f, 0.666f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_808007D0_susplinet.s")
+#else
+// NONMATCHING: registers (extra s7/f26), hoisted float constants (29.0f, 0.01f), mul scheduling, loop bound in a register, .rodata vs R_ labels
+f32 func_808007D0_susplinet(SplineT *arg0, f32 arg1, s16 *arg2, f32 *arg3) {
+    s16 *q;
+    s16 *p;
+    f32 arr[30];
+    f32 sp98[3];
+    f32 spA4[3];
+    f32 dp;
+    f32 k1;
+    f32 k2;
+    f32 m;
+    f32 u;
+    f32 x;
+    f32 h;
+    f32 v1;
+    f32 f2;
+    f32 frac;
+    s32 i;
+    s32 j;
+
+    q = (s16 *)((u8 *)arg0 + arg0->unk34);
+    p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    if ((f32)p[arg2[2]] <= arg1) {
+        return 0.666f;
+    }
+    if (arg1 <= (f32)p[arg2[1]]) {
+        return 0.333f;
+    }
+    if (ml_vec3f_is_within_range(&arg3[3], &arg3[6], 25.0f)) {
+        return ml_map_f(arg1, (f32)p[arg2[1]], (f32)p[arg2[2]], 0.333f, 0.666f);
+    }
+    for (i = 0; i < 30; i++) {
+        _mlspline_entrypoint_4(ml_map_f((f32)i, 0.0f, 29.0f, 0.333f, 0.666f), 4, arg3, spA4);
+        if (i > 0) {
+            arr[i] = arr[i - 1] + ml_vec3f_distance(sp98, spA4);
+        } else {
+            arr[i] = 0.0f;
+        }
+        ml_vec3f_copy(sp98, spA4);
+    }
+    k1 = (f32)q[arg2[1]] * 0.01f;
+    k2 = (f32)q[arg2[2]] * 0.01f;
+    dp = (f32)p[arg2[2]] - (f32)p[arg2[1]];
+    m = (arr[29] * 4.0f / dp - k1 - k2) * 0.5f;
+    u = ml_map_f(arg1, (f32)p[arg2[1]], (f32)p[arg2[2]], 0.0f, 1.0f);
+    if (u < 0.5f) {
+        h = 0.5f * dp;
+        v1 = ml_map_f(arg1, (f32)p[arg2[1]], (f32)p[arg2[1]] + h, k1, m);
+        frac = ml_map_f(arg1, (f32)p[arg2[1]], (f32)p[arg2[1]] + h, 0.0f, 1.0f);
+        f2 = k1;
+    } else {
+        h = 0.5f * dp;
+        v1 = ml_map_f(arg1, (f32)p[arg2[1]] + h, (f32)p[arg2[2]], m, k2);
+        frac = ml_map_f(arg1, (f32)p[arg2[1]] + h, (f32)p[arg2[2]], 0.0f, 1.0f);
+        f2 = m;
+    }
+    if (v1 < f2) {
+        x = (f2 + v1) * 0.25f * dp * frac;
+    } else {
+        x = (v1 + f2) * 0.25f * dp * frac;
+    }
+    if (0.5f <= u) {
+        x = x + 0.25f * dp * (k1 + m);
+    }
+    for (j = 0; j < 28; j++) {
+        if (!(arr[j + 1] < x)) {
+            break;
+        }
+    }
+    x = ml_map_f(x, arr[j], arr[j + 1], (f32)j * 0.03448275849f, (f32)(j + 1) * 0.03448275849f);
+    return ml_map_f(x, 0.0f, 1.0f, 0.333f, 0.666f);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800D3C_susplinet.s")
 

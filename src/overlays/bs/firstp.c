@@ -672,7 +672,84 @@ void func_80800F14_bsfirstp(PlayerState* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80801000_bsfirstp.s")
+#else
+// NONMATCHING: frame 120 vs 136, registers (f22/f24 swapped, angle values kept in f24 not spilled), negated values CSE'd, .rodata vs R_ labels/jtbl
+void func_80805380_bsfirstp(f32*, f32, f32, f32);
+f32 func_80806130_bsfirstp(PlayerState*);
+f32 func_8080613C_bsfirstp(PlayerState*);
+
+void func_80801000_bsfirstp(PlayerState* arg0)
+{
+    BsFirstP* fp;
+    Unkfunc_800E0960_1* s0;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 d;
+    f32 e;
+    f32 f;
+
+    fp = arg0->firstp;
+    s0 = func_80092AD8(arg0);
+    func_800E0ACC(s0);
+    func_800E0AF0(s0, 1.0f);
+    a = func_800F0DC0(func_80806130_bsfirstp(arg0), 80.0f);
+    e = ml_mapNormal_f(func_8080613C_bsfirstp(arg0), 360.0f, 720.0f);
+    func_80805380_bsfirstp(&fp->unk50, a, e, e * 0.04166666791f);
+    a = fp->unk50;
+    b = ml_absNormalizeAngle_f(a + *(f32*)((u8*)fp + 0xCC));
+    c = fp->unk20C;
+    d = ml_absNormalizeAngle_f(fp->unk20C + *(f32*)((u8*)fp + 0xC8));
+    switch (fp->unk0) {
+        case 1:
+        case 5:
+            f = a;
+            func_800E0AFC(s0, (fp->unk0 == 1) ? 0x2B : 3, 1.0f, 0.0f, f, 0.0f);
+            f = f * -0.5f;
+            func_800E0AFC(s0, 1, 1.0f, -c * 0.4f, f, 0.0f);
+            func_800E0AFC(s0, 0x12, 1.0f, -c * 0.6f, f, 0.0f);
+            f = b * 0.125f + -0.25f * a;
+            func_800E0AFC(s0, 0x49, 1.0f, -d * 0.1f, f, 0.0f);
+            func_800E0AFC(s0, 0x4B, 1.0f, -d * 0.5f, f, 0.0f);
+            func_800E0AFC(s0, 8, 1.0f, 0.0f, b * 0.125f, b * 0.0625f);
+            func_800E0AFC(s0, 0xE, 1.0f, 0.0f, -d * 0.0625f, d * 0.125f);
+            break;
+        case 4:
+            f = a * 0.5f;
+            if (f != 0.0f) {
+                func_800E0AFC(s0, 3, 1.0f, 0.0f, f, 0.0f);
+                func_800E0AFC(s0, 6, 1.0f, 0.0f, f, 0.0f);
+                func_800E0AFC(s0, 0x14, 1.0f, 0.0f, f, 0.0f);
+            }
+            f = -a * 0.25f;
+            func_800E0AFC(s0, 1, 1.0f, -c * 0.4f, f, 0.0f);
+            func_800E0AFC(s0, 0x12, 1.0f, -c * 0.6f, f, 0.0f);
+            e = d * 0.25f;
+            f = 0.25f * b - a * 0.5f;
+            func_800E0AFC(s0, 0x1E, 1.0f, 0.0f, e, f);
+            func_800E0AFC(s0, 0x3A, 1.0f, 0.0f, -e, f);
+            break;
+        case 2:
+        case 3:
+            func_800E0AFC(s0, 3, 1.0f, 0.0f, a, 0.0f);
+            func_800E0AFC(s0, 1, 1.0f, -c * 0.4f, -a * 0.67f, 0.0f);
+            func_800E0AFC(s0, 0x12, 1.0f, -c * 0.6f, -a * 0.33f, 0.0f);
+            e = d * 0.25f;
+            f = 0.25f * b - a * 0.33f;
+            func_800E0AFC(s0, 0x1E, 1.0f, 0.0f, e, f);
+            func_800E0AFC(s0, 0x3A, 1.0f, -e, f, 0.0f);
+            break;
+        case 0:
+            func_800E0AFC(s0, 3, 1.0f, 0.0f, a, 0.0f);
+            func_800E0AFC(s0, 0x6C, 1.0f, -c, -a, 0.0f);
+            break;
+        default:
+            break;
+    }
+}
+#endif
 
 void func_808015C0_bsfirstp(PlayerState* self, f32* arg1, f32* arg2)
 {
