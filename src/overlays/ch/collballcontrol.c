@@ -1041,7 +1041,115 @@ void chcollballcontrol_entrypoint_1(Unk80132ED0 *arg0, s32 arg1, u32 arg2, s32 a
     }
 }
 
+typedef struct {
+    f32 v[4];
+} CollBallVec4;
+typedef struct {
+    f32 v[3];
+} CollBallVecB;
+extern CollBallVec4 D_80804F3C_chcollballcontrol;
+extern CollBallVecB D_80804F4C_chcollballcontrol;
+extern void _chcollballcontrol_entrypoint_1();
+void func_800F4950();
+s32 _sukickball_entrypoint_7(Actor *, s32);
+void _sukickball_entrypoint_10(Actor *, s32, s32);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802CE0_chcollballcontrol.s")
+#else
+// NONMATCHING: stack slot offsets and saved-reg assignment (const 2 in s7 vs a2), .rodata vs R_ label only
+void func_80802CE0_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    u8 *m2;
+    Actor *s4;
+    f32 *s2;
+    f32 f22;
+    f32 f0;
+    s32 i;
+    s32 best;
+    CollBallVec4 dist;
+    CollBallVecB vec;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dist = D_80804F3C_chcollballcontrol;
+    s4 = func_80106790((Unk80132ED0 *)arg0->unk3C);
+    m2 = actor_getAdditionalMem(s4, 0);
+    if (s4->unk70_10 != 4 && s4->unk70_10 != 7) {
+        return;
+    }
+    if (*(f32 *)mem != 0.0f && arg0->unk70_10 != 1) {
+        return;
+    }
+    best = 0x7F;
+    f22 = 10000000.0f;
+    for (i = 0; i < m2[0x3A]; i++) {
+        if (!(arg0->unk70_10 == 2 && i == mem[0x20])) {
+            if (_sukickball_entrypoint_12(s4, i) == 0) {
+                vec = D_80804F4C_chcollballcontrol;
+                if (_sukickball_entrypoint_6(s4, i) != 0) {
+                    if (character_isStable(i) != 0) {
+                        if (character_getTransform(i) == 8) {
+                            s2 = arg0->position;
+                            character_getCoords(i, vec.v);
+                            if (position_isWithinRangeOf(s2, 65.0f, vec.v) != 0) {
+                                dist.v[i] = ml_vec3f_distance_sq(s2, vec.v);
+                            }
+                        }
+                    }
+                } else {
+                    s2 = arg0->position;
+                    ml_vec3f_copy(vec.v, func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(s4, i))->position);
+                    if (position_isWithinRangeOf(s2, 65.0f, vec.v) != 0) {
+                        dist.v[i] = ml_vec3f_distance_sq(s2, vec.v);
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < m2[0x3A]; i++) {
+        if (!(arg0->unk70_10 == 2 && i == mem[0x20])) {
+            f0 = dist.v[i];
+            if (f0 < f22) {
+                f22 = f0;
+                best = i;
+            }
+        }
+    }
+    if (best == 0x7F) {
+        return;
+    }
+    if (mem[0x20] != 0x7F) {
+        if (_sukickball_entrypoint_7(s4, mem[0x20]) != 0) {
+            _sukickball_entrypoint_11(s4, mem[0x20]);
+        } else {
+            func_800F4F98(mem[0x20], (s32)arg0->unk0);
+            _sukickball_entrypoint_11(s4, mem[0x20]);
+        }
+    }
+    mem[0x20] = best;
+    *(f32 *)mem = 1.5f;
+    if (_sukickball_entrypoint_6(s4, best & 0xFF) != 0) {
+        func_800F4950(mem[0x20], arg0->unk0, _chcollballcontrol_entrypoint_1);
+    } else {
+        *(u8 *)((u8 *)func_80106790((Unk80132ED0 *)_sukickball_entrypoint_8(s4, mem[0x20])) + 0x65) &= 0xEF;
+    }
+    switch (arg0->unk0->unk24_22) {
+    case 0x42:
+        _sukickball_entrypoint_10(s4, mem[0x20], 3);
+        break;
+    case 0x43:
+        _sukickball_entrypoint_10(s4, mem[0x20], 2);
+        break;
+    case 0x44:
+        _sukickball_entrypoint_10(s4, mem[0x20], 1);
+        break;
+    }
+    func_80801764_chcollballcontrol(arg0, 2);
+    ((CollBallSpin *)arg0)->unk24 = 0.0f;
+}
+#endif
 
 extern f32 D_80804C98_chcollballcontrol[];
 
@@ -1259,7 +1367,6 @@ void func_80803F70_chcollballcontrol(Actor *arg0)
 #endif
 
 extern CollBallVec D_808050B4_chcollballcontrol;
-s32 _sukickball_entrypoint_7(Actor *, s32);
 s32 func_800F52B8(s32, Unk80132ED0 *);
 
 #ifndef NONMATCHING
