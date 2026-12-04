@@ -118,7 +118,31 @@ void func_80800260_chanemone(Actor* arg0) {
     _subaddiesect_entrypoint_2(arg0, sect, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_808002E8_chanemone.s")
+#else
+// NONMATCHING: arg2 spilled to stack by original (a2 in register here), beql vs beq, dead b/move tail
+extern void _chanemone_entrypoint_1(void);
+s32 func_808002E8_chanemone(Actor* arg0, s32 arg1, s32 arg2) {
+    s32 r;
+
+    switch (arg1) {
+        case 0x3F:
+            func_808005A0_chanemone(arg0, arg2);
+            return 1;
+        case 0x95:
+            _subaddiecustomhits_entrypoint_0(arg0, _chanemone_entrypoint_1);
+            return 1;
+        case 0x9C:
+            r = func_8010262C(arg0->unk0, 1);
+            if (r) {
+                func_800E0AFC((void*)r, 0x64, 1.0f, *(f32*)((u8*)arg0 + 0x2C), *(f32*)((u8*)arg0 + 0x28), 0.0f);
+            }
+            return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anemone/func_808003A8_chanemone.s")
 
