@@ -28,6 +28,7 @@ f32 func_800C6920(s32, f32, f32, s32);
 s32 func_800B53A4(s32);
 s32 func_800F6B94(s32);
 void func_808009F8_choildrill(Actor*, s32);
+void func_80800B90_choildrill(Actor*);
 void func_80101870(Actor*, void*);
 void func_800EFE50(f32*, f32*, f32*, f32);
 void _fxtwinkle_entrypoint_0(f32*);
@@ -109,7 +110,56 @@ void func_8080097C_choildrill(Actor* arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/oildrill/func_808009F8_choildrill.s")
+void func_808009F8_choildrill(Actor* arg0, s32 arg1) {
+    f32 r;
+
+    switch (arg1) {
+    case 1:
+        func_80800B90_choildrill(arg0);
+        arg0->unk64_16 = 0;
+        break;
+    case 2:
+        arg0->unk50 = 0.0f;
+        arg0->unk54 = 0.0f;
+        ((f32*)arg0->actorData)[7] = 0.0f;
+        break;
+    case 4:
+        arg0->unk58 = 0.0f;
+        _capod_entrypoint_13(arg0->unk0, 0, 0x54, 0x810);
+        func_800C3F48(0x7FFFFD1C);
+        arg0->unk74_7 = 1;
+        break;
+    case 5:
+        func_800FC6B0(0x18);
+        ((f32*)arg0->actorData)[7] = 180.0f;
+        r = rand_fBounded(0.4f, 0.5f);
+        ((f32*)arg0->actorData)[5] = r;
+        ((f32*)arg0->actorData)[3] = r;
+        arg0->unk58 = 5.0f;
+        break;
+    case 6:
+        ml_vec3f_copy((f32*)arg0->actorData, arg0->position);
+        func_80800B90_choildrill(arg0);
+        arg0->unk79_4 = 4;
+        arg0->unk58 = 0.75f;
+        break;
+    case 7:
+        arg0->unk58 = rand_f() * 2.0f;
+        break;
+    case 8:
+        func_80800B90_choildrill(arg0);
+        arg0->unk58 = rand_f() * 2.0f;
+        break;
+    case 9:
+        ((f32*)arg0->actorData)[7] = 180.0f;
+        arg0->unk58 = 4.0f;
+        func_808007DC_choildrill(arg0, 0.0f, 0);
+        break;
+    case 3:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
 
 void func_80800B90_choildrill(Actor* arg0) {
     func_8010A624(arg0);
