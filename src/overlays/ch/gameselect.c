@@ -1012,7 +1012,65 @@ void func_80801AC4_chgameselect(Actor* arg0)
 }
 #endif
 
+extern u16 D_808080A8_chgameselect[];
+extern s16 D_808080AA_chgameselect[];
+void func_8008C200(s16, void*, s32);
+void func_80801D74_chgameselect(Actor*, s32);
+void func_80802070_chgameselect(Actor*, s32);
+s32 _gcfrontend_entrypoint_1(s32);
+s32 _gcfrontend_entrypoint_2(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801BA8_chgameselect.s")
+#else
+// NONMATCHING: temp register numbers and one delay slot (move v0,zero vs nop)
+s32 func_80801BA8_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
+{
+    AnimCtrl* anim;
+    void* sp20;
+
+    switch (arg1) {
+    case 0x95:
+        func_801032B0(arg0, D_808080A8_chgameselect[arg0->unk79_4 * 2], 0);
+        anim = func_80104248(arg0);
+        func_8008B304(anim);
+        sp20 = func_800B27E0((void*)func_801039E4(arg0->unk0));
+        func_8008C200(arg0->unk0->unk10, sp20, func_8008AEDC(anim));
+        func_80102424(arg0, 2);
+        switch (arg0->unk79_4) {
+        case 5:
+            if (_gcfrontend_entrypoint_1(3) == 0) {
+                _subaddiefade_entrypoint_1(arg0, 100);
+            }
+            break;
+        case 7:
+            if (_gcfrontend_entrypoint_2() == 0) {
+                _subaddiefade_entrypoint_1(arg0, 100);
+            }
+            break;
+        }
+        return 1;
+    case 0xA:
+        func_80802070_chgameselect(arg0, (arg2 == arg0->unk79_4) ? 1 : 0);
+        if (arg2 == arg0->unk79_4) {
+            if (D_808080AA_chgameselect[arg2 * 2] >= 0) {
+                func_80803D00_chgameselect(D_808080AA_chgameselect[arg2 * 2], 2);
+            }
+        }
+        return 1;
+    case 0x1F:
+        func_80801D74_chgameselect(arg0, arg2);
+        return 1;
+    case 0x21:
+        if (arg0->unk79_4 == ((s16*)&arg2)[0]) {
+            func_808020CC_chgameselect(arg0, ((s16*)&arg2)[1]);
+            return 1;
+        }
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80801D74_chgameselect.s")
 
