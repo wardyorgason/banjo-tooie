@@ -382,6 +382,10 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+extern s16 D_8080A058_chdiggerboss[4];
+extern s32 D_8080A040_chdiggerboss;
+void func_808056F8_chdiggerboss(Actor*);
+void func_80805960_chdiggerboss(Actor*, s32, s32);
 extern s32 D_8080A154_chdiggerboss;
 extern f32 D_8080A134_chdiggerboss[3];
 extern s32 D_8080A120_chdiggerboss;
@@ -2602,7 +2606,48 @@ void func_80804C28_chdiggerboss(Actor* arg0)
 }
 
 //Hag-1
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80804D44_chdiggerboss.s")
+#else
+// NONMATCHING: instruction scheduling only (delay-slot fills / li s4,1 and a0,a1 placement in the switch cases)
+void func_80804D44_chdiggerboss(Actor* arg0) {
+    Hag1AdditionalMem0* mem;
+    s32 sp;
+    s32 i;
+    s32 v;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    sp = 0;
+    timer_reachedZero(&mem->unk28);
+    for (i = 0; i < 4; i++) {
+        switch (mem->unk30[i].unk4) {
+            case 1:
+                sp = 1;
+                func_80805960_chdiggerboss(arg0, i, rand_iBounded(1, 5));
+                break;
+            case 2:
+                sp = 1;
+                if (rand_percentChance(0.5f) != 0) {
+                    v = 0;
+                } else {
+                    v = rand_iBounded(1, 5);
+                }
+                func_80805960_chdiggerboss(arg0, i, v);
+                if (timer_reachedZero((f32*)&mem->unk30[i].unk8) != 0) {
+                    func_80805448_chdiggerboss(arg0, i, 0);
+                }
+                break;
+        }
+        if (mem->unk30[i].unk18 != 0) {
+            _subaddieskeleton_entrypoint_2(arg0->unk0, D_8080A058_chdiggerboss[i], mem->unk30[i].unkC);
+            func_800E8830(mem->unk30[i].unk18, mem->unk30[i].unkC);
+        }
+    }
+    func_808056F8_chdiggerboss(arg0);
+    func_808057D0_chdiggerboss(arg0);
+    mem->unk24 = _subaddieaudioloop_entrypoint_7(mem->unk24, arg0->position, sp, &D_8080A040_chdiggerboss, arg0->unk70_0);
+}
+#endif
 
 //Hag-1
 void func_80804EFC_chdiggerboss(Actor* arg0, GraphicsBuffers* arg1)
