@@ -1,7 +1,9 @@
 #include "common.h"
 
 typedef struct {
-    u8 pad0[0x6];
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
     s16 unk6;
     s16 unk8;
     u8 padA[0x10 - 0xA];
@@ -12,9 +14,16 @@ typedef struct {
     s16 unk1A;
     u8 pad1C[0x1E - 0x1C];
     s16 unk1E;
-    u8 pad20[0x24 - 0x20];
+    u8 pad20[0x22 - 0x20];
+    s16 unk22;
     s16 unk24;
-    u8 pad26[0x44 - 0x26];
+    u8 pad26[0x2A - 0x26];
+    s16 unk2A;
+    s16 unk2C;
+    u8 pad2E[0x30 - 0x2E];
+    f32 unk30[4];
+    u8 pad40[0x42 - 0x40];
+    s16 unk42;
     s16 unk44;
     s16 unk46;
     u8 unk48;
@@ -24,6 +33,12 @@ typedef struct {
     u8 pad0[0x24];
     f32 unk24;
 } Klungo24;
+
+typedef struct {
+    u32 pad0 : 26;
+    u32 bit5 : 1;
+    u32 pad1 : 5;
+} KlungoBits78;
 
 void *actor_getAdditionalMem(Actor *, u32);
 void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
@@ -157,7 +172,100 @@ ActorData* chklungo_entrypoint_0()
 {
     return &D_80803B6C_chklungo;
 }
+
+extern s32 _glcutDll_entrypoint_20();
+extern void func_801032B0(Actor*, s32, s32);
+extern void func_80109FE8(Actor*, s32);
+extern void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+extern void _susubgame_entrypoint_0(Actor*, void*, s32);
+extern void _susubgame_entrypoint_1(Actor*, void*, s32);
+extern void _susubgame_entrypoint_12(s32, s32*);
+extern s16 _glsplinefind_entrypoint_0(u32, f32*);
+extern s32 _subaddiemarker_entrypoint_0(void*, s32, f32*, s32);
+extern void func_800F608C(s32, s32);
+extern void func_800F8294(s32, f32*);
+extern void func_800F497C(s32);
+extern void _plcamera_entrypoint_8(s32);
+extern void _chintrotext_entrypoint_2(s32);
+extern s32 D_80803A3C_chklungo;
+extern f32 D_80803910_chklungo[][33];
+extern s16 D_808038A2_chklungo[][66];
+extern s16 D_80803916_chklungo[][66];
+void func_80801964_chklungo(Actor *arg0, s32 arg1);
+s32 func_8080242C_chklungo(void);
+s32 func_80802DF4_chklungo(Actor *arg0);
+void func_808020F0_chklungo(Actor *arg0, s32 arg1);
+void func_80802588_chklungo(Actor *arg0, s32 arg1, s32 arg2);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_8080000C_chklungo.s")
+#else
+// NONMATCHING: stack slot offsets, register numbers, branch-likely / inverted branch
+void func_8080000C_chklungo(Actor *arg0) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    s32 idx;
+    u32 charIdx;
+
+    mem->unk8 = func_8080242C_chklungo();
+    if (flag_getValue(mem->unk8 + 0x318)) {
+        actor_mark_delete(arg0);
+        return;
+    }
+    if (_glcutDll_entrypoint_20()) {
+        func_801032B0(arg0, 0x90C, 0);
+        func_80801964_chklungo(arg0, 0xA);
+        return;
+    }
+    func_80109FE8(arg0, 0);
+    _subaddierouteDll_entrypoint_3(arg0, (u8 *)mem + 0x7C, arg0->position);
+    _susubgame_entrypoint_0(arg0, (u8 *)mem + 0x88, 0);
+    _susubgame_entrypoint_12((s32)((u8 *)mem + 0x88), &D_80803A3C_chklungo);
+    _susubgame_entrypoint_1(arg0, (u8 *)mem + 0x88, 0xC);
+    func_808020F0_chklungo(arg0, 0);
+    *(f32 *)((u8 *)arg0 + 0x24) = D_80803910_chklungo[mem->unk8][0];
+    mem->unk2 = 1;
+    mem->unk0 = mem->unk2;
+    mem->unk4 = 0;
+    mem->unk10 = func_80802DF4_chklungo(arg0);
+    if (mem->unk8 != 0) {
+        mem->unk22 = 1;
+    } else {
+        mem->unk22 = 0;
+    }
+    if (!((KlungoBits78 *)&arg0->unk78)->bit5) {
+        return;
+    }
+    *(u8 *)((u8 *)arg0 + 0x70) |= 1;
+    mem->unk2C = _glsplinefind_entrypoint_0(0x3A1, mem->unk30);
+    _subaddiemarker_entrypoint_0(arg0, 0x3A1, (f32 *)((u8 *)mem + 0x4C), 1);
+    _subaddiemarker_entrypoint_0(arg0, 0x154, (f32 *)((u8 *)mem + 0x64), 1);
+    if (flag_getValue(D_808038A2_chklungo[mem->unk8][0])) {
+        charIdx = character_getActiveIndex();
+        mem->unk2A = 1;
+        func_800F608C(charIdx, 1);
+        func_800F8294(charIdx, (f32 *)((u8 *)mem + 0x64));
+        func_800F497C(charIdx);
+        _plcamera_entrypoint_8(charIdx);
+        func_80802588_chklungo(arg0, 2, 1);
+        func_80803158_chklungo(arg0, D_80803916_chklungo[mem->unk8][0], 0xE);
+        func_80801964_chklungo(arg0, 8);
+        mem->unk42 = 1;
+        return;
+    }
+    if (func_800D395C()) {
+        if (mem->unk8 == 2) {
+            func_80803158_chklungo(arg0, 0x1633, 0x44);
+            func_80801964_chklungo(arg0, 2);
+        }
+        func_80801964_chklungo(arg0, 5);
+        return;
+    }
+    _chintrotext_entrypoint_2(1);
+    if (mem->unk8 == 2) {
+        func_80801964_chklungo(arg0, 2);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_808002D0_chklungo.s")
 
@@ -442,7 +550,6 @@ extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
 extern s32 event_sendToActorsOfType(s32, ActorEventId, s32);
 extern f32 D_808038F8_chklungo[];
 extern f32 D_808038FC_chklungo[];
-void func_80801964_chklungo(Actor *arg0, s32 arg1);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802B84_chklungo.s")
