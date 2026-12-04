@@ -32,7 +32,64 @@ extern s32 D_80800978_chicekeydoor;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icekeydoor/func_80800000_chicekeydoor.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icekeydoor/func_80800318_chicekeydoor.s")
+#else
+// NONMATCHING: .rodata vs R_ float label (earlier floats still pragma'd), plus branch/delay-slot order
+s32 func_80800318_chicekeydoor(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    Prop* prop;
+    f32 sp24[3];
+    Actor* actor;
+
+    switch (arg1) {
+    case 0x32:
+        character_getCoords((s32)character_getActiveIndex(), sp34);
+        ml_translateAngleDist(sp34, *(f32*)((u8*)arg0 + 0x24), 200.0f);
+        func_800F8300((s32)character_getActiveIndex(), 2, sp34);
+        func_80101FDC(arg0, 4);
+        *(f32*)((u8*)arg0 + 0x58) = 1.0f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+        return 0;
+    case 0x95:
+        if (flag_getValue(0x3E2)) {
+            *(f32*)((u8*)arg0 + 0x48) = -90.0f;
+            func_80108B04(arg0, 1);
+            func_80101FDC(arg0, 8);
+        } else if (inventory_getValue(0x53)) {
+            prop = _gccubesearch_entrypoint_0(0x299, arg0);
+            _gspropctrl_entrypoint_11(prop, (f32*)((u8*)arg0 + 0x18));
+            *(f32*)((u8*)arg0 + 0x24) = (f32)_gspropctrl_entrypoint_12(prop);
+            prop = _gccubesearch_entrypoint_0(0x511, arg0);
+            _gspropctrl_entrypoint_11(prop, sp24);
+            *(f32*)((u8*)arg0 + 0x34) = (f32)_glsplinefind_entrypoint_3(sp24);
+            func_80101FDC(arg0, 2);
+        } else {
+            func_80103110(arg0, 0);
+            func_80101FDC(arg0, 1);
+        }
+        return 0;
+    case 0x3D:
+        actor = func_80108528(0x513, arg0->position, 0, &arg0);
+        actor->unk3C = arg0->unk0;
+        arg0->unk3C = actor->unk0;
+        switch (arg2) {
+        case 0:
+            func_800C7A68(func_800D7520((s32)*(f32*)((u8*)arg0 + 0x34)), 0.0f, (u8*)actor + 4);
+            actor->scale = 0.1f;
+            break;
+        case 1:
+            actor->scale = 1.0f;
+            break;
+        }
+        actor_disableCollision(actor);
+        *(u8*)((u8*)actor + 0x65) &= 0xFFFE;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/icekeydoor/func_8080057C_chicekeydoor.s")
