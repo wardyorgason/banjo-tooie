@@ -72,6 +72,8 @@ extern void _subaddiedialog_entrypoint_11(Unk80132ED0 *, s32, s32, f32 *, s32);
 extern void func_808021E4_changlerboss(Actor *, s32, s32);
 extern u32 character_getActiveIndex(void);
 extern void _subaddieaudioquick_entrypoint_2(Actor *, f32 *, s32 *);
+extern void func_80802288_changlerboss(Actor *);
+extern void func_80108B04(Actor*, u32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80800018_changlerboss.s")
@@ -316,7 +318,85 @@ void func_808016A8_changlerboss(Actor *arg0)
     } while (p[0x1B] != 1);
     func_808015F4_changlerboss(arg0, idx, 0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_8080170C_changlerboss.s")
+#else
+// NONMATCHING: arg0 kept on the stack instead of in s0 (frame 32 vs 40), jump table not under its own label
+void func_8080170C_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x1027:
+    case 0x1028:
+        func_800FDC28(5);
+        func_80802288_changlerboss(arg0);
+        _plcamera_entrypoint_8(character_getActiveIndex());
+        flag_setValueTrue(0x1AF);
+        _gcfrontend_entrypoint_9(0x26);
+        func_808016A8_changlerboss(arg0);
+        func_808012E0_changlerboss(arg0, 6);
+        break;
+    case 0x1029:
+        func_808012E0_changlerboss(arg0, 0x1A);
+        if (func_800D395C()) {
+            func_80802288_changlerboss(arg0);
+            _gcfrontend_entrypoint_10();
+        } else {
+            func_80108B04(arg0, 3);
+            flag_setValueTrue(0x377);
+        }
+        break;
+    case 0x102B:
+        func_80802288_changlerboss(arg0);
+        *(s16 *)(mem + 0x92) = 1;
+        func_808012E0_changlerboss(arg0, 0xE);
+        break;
+    case 0x102A:
+        func_80802288_changlerboss(arg0);
+        func_808016A8_changlerboss(arg0);
+        func_808012E0_changlerboss(arg0, 6);
+        func_80109FE8(arg0, 1);
+        break;
+    case 0x102C:
+    case 0x102D:
+    case 0x102E:
+    case 0x102F:
+    case 0x1030:
+    case 0x1031:
+    case 0x1032:
+    case 0x1033:
+    case 0x1034:
+    case 0x1035:
+        break;
+    case 0x1036:
+        func_80802288_changlerboss(arg0);
+        func_808012E0_changlerboss(arg0, 0x13);
+        func_80109FE8(arg0, 1);
+        break;
+    case 0x1037:
+    case 0x1038:
+    case 0x1039:
+    case 0x103A:
+    case 0x103B:
+    case 0x103C:
+    case 0x103D:
+        func_808012E0_changlerboss(arg0, 0x1A);
+        break;
+    case 0x103E:
+        mem[0x12D] = 1;
+        break;
+    case 0xCEB:
+        if (arg2 > 0) {
+            _gcfrontend_entrypoint_11();
+        } else {
+            _gcfrontend_entrypoint_10();
+        }
+        break;
+    }
+}
+#endif
 
 void func_808018E8_changlerboss(Actor *arg0)
 {
