@@ -54,7 +54,7 @@ extern void func_8080059C_chchuffy(Actor*);
 extern void func_80801CF8_chchuffy(Actor*, s32);
 extern void func_80801D94_chchuffy(Actor*, s32);
 extern void func_80802060_chchuffy(Actor*, Unk80132ED0*);
-extern s32 func_80800FBC_chchuffy(Actor*);
+extern void func_80800FBC_chchuffy(Actor*);
 extern s32 func_808016D0_chchuffy(Actor*);
 extern s32 func_80800864_chchuffy(Actor*, s32, Unk80132ED0*);
 extern void func_80802164_chchuffy(Actor*);
@@ -103,6 +103,9 @@ extern s32 D_808026DC_chchuffy[];
 extern s32 D_808026E8_chchuffy[];
 extern Actor* func_801084B0(s32, Actor**);
 extern void func_80800818_chchuffy(Actor*, s32, s32);
+extern void func_80801D3C_chchuffy(Actor*, s32);
+extern void func_80801EAC_chchuffy(Actor*);
+extern void func_80801F04_chchuffy(Actor*);
 ActorData* chchuffy_entrypoint_0()
 {
     return &D_80802434_chchuffy;
@@ -239,7 +242,57 @@ void func_80800524_chchuffy(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080059C_chchuffy.s")
+#else
+// NONMATCHING: only the loop pointer registers (s2..s6) and the float constants coming from .rodata not R_808022B8..CC
+extern f32 time_getDelta(void);
+void func_8080059C_chchuffy(Actor* arg0)
+{
+    u8* mem;
+    f32 delta;
+    f32 zero;
+    s32 i;
+
+    delta = time_getDelta();
+    mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    zero = 0.0f;
+    for (i = 0; i < 10; i++) {
+        if (*(s32*)(mem + i * 4 + 0x27C) < 10) {
+            if (zero < *(f32*)(mem + 0x278)) {
+                func_80800410_chchuffy(arg0, i);
+            } else {
+                *(f32*)(mem + i * 12 + 0x1D0) = zero;
+                ml_vec3f_clear((f32*)(mem + i * 12 + 0x64));
+                ml_vec3f_copy((f32*)(mem + i * 12 + 0x64), (f32*)(mem + 0x14));
+                *(f32*)(mem + i * 4 + 0x244) = zero;
+            }
+        }
+        if (*(s32*)(mem + i * 4 + 0x27C) >= 0x3D) {
+            *(f32*)(mem + i * 4 + 0x244) += 0.12f;
+        } else {
+            *(f32*)(mem + i * 12 + 0x1D0) -= 10.0f;
+            *(f32*)(mem + i * 4 + 0x244) *= 0.9f;
+        }
+        *(s32*)(mem + i * 4 + 0x27C) -= rand_iBounded(6, 0xC);
+        *(f32*)(mem + i * 12 + 0x154) += *(f32*)(mem + i * 12 + 0x1D0) * delta;
+        *(f32*)(mem + i * 12 + 0x158) *= 1.1f;
+        *(f32*)(mem + i * 12 + 0x15C) *= 1.1f;
+        ml_vec3f_sum((f32*)(mem + i * 12 + 0xDC), (f32*)(mem + i * 12 + 0x64), (f32*)(mem + i * 12 + 0x154));
+    }
+    if (zero < *(f32*)(mem + 0x38)) {
+        func_80800410_chchuffy(arg0, arg0->unk6C_0);
+        arg0->unk6C_0 = (arg0->unk6C_0 + 1) & 0x1FF;
+        if (arg0->unk6C_0 == 10) {
+            *(f32*)(mem + 0x278) = 0.2f;
+            arg0->unk6C_0 = 0;
+        }
+        *(f32*)(mem + 0x3C) = rand_fBounded(27000.0f, 30000.0f);
+    } else {
+        *(f32*)(mem + 0x278) -= time_getDelta();
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800818_chchuffy.s")
@@ -328,9 +381,71 @@ void func_80800F54_chchuffy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800FBC_chchuffy.s")
+void func_80800FBC_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080115C_chchuffy.s")
+    if (rand_f() < 0.25f) {
+        func_80801D3C_chchuffy(arg0, 1);
+    }
+    func_8080059C_chchuffy(arg0);
+    if (func_80102320(arg0, 0.65f, 0.72f)) {
+        func_80801EAC_chchuffy(arg0);
+    }
+    func_80801F04_chchuffy(arg0);
+    func_80801DDC_chchuffy(arg0);
+    if (func_80101E4C(arg0, D_808024D0_chchuffy)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 8), D_8080238C_chchuffy);
+        func_80801D94_chchuffy(arg0, 5);
+        *(f32*)(mem + 0x38) = 0.3f;
+    }
+    if (func_80101E4C(arg0, D_808024E8_chchuffy)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 8), D_8080238C_chchuffy);
+    }
+    if (func_80101E14(arg0, 0.925f) || func_80101E14(arg0, 0.965f)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x2C), D_808023A0_chchuffy);
+        func_80801CF8_chchuffy(arg0, 5);
+    }
+    if (func_80101E14(arg0, 0.7f)) {
+        *(f32*)(mem + 0x38) = 3.0f;
+    }
+    _subaddieaudioquick_entrypoint_3(arg0, (f32*)(mem + 0x4C), D_808023C8_chchuffy, 0.88f);
+}
+
+extern s32 D_808024FC_chchuffy[];
+extern s32 D_80802534_chchuffy[];
+void func_8080115C_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (rand_f() < 0.25f) {
+        func_80801D3C_chchuffy(arg0, 1);
+    }
+    func_80801F04_chchuffy(arg0);
+    func_8080059C_chchuffy(arg0);
+    if ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10 == 5) {
+        return;
+    }
+    if (func_80102320(arg0, 0.21f, 0.31f)) {
+        func_80801EAC_chchuffy(arg0);
+    }
+    func_80801DDC_chchuffy(arg0);
+    if (func_80101E4C(arg0, D_808024FC_chchuffy)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 8), D_8080238C_chchuffy);
+        func_80801D94_chchuffy(arg0, 5);
+        *(f32*)(mem + 0x38) = 0.3f;
+    }
+    if (func_80101E4C(arg0, D_80802534_chchuffy)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 8), D_8080238C_chchuffy);
+    }
+    if (func_80101E14(arg0, 0.02f) || func_80101E14(arg0, 0.035f)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x2C), D_808023A0_chchuffy);
+        func_80801CF8_chchuffy(arg0, 5);
+    }
+    if (func_80101E14(arg0, 0.59f) || func_80101E14(arg0, 0.49f)) {
+        _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x20), D_808023C8_chchuffy);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_8080130C_chchuffy.s")
 
@@ -389,7 +504,43 @@ s32 func_808016D0_chchuffy(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808017D4_chchuffy.s")
+#else
+// NONMATCHING: 1.2f resolves to .rodata not R_80802318 (earlier float users are pragmas); t9/t0 vs t0/t1
+void func_808017D4_chchuffy(Actor* arg0, s32 arg1)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    s32 state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+
+    if (state == 5) {
+        actor_disableCollision(arg0);
+    }
+    func_80102424(arg0, arg1);
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    switch (state) {
+    case 6:
+        func_80800EF4_chchuffy(arg0);
+        *(f32*)(mem + 0x38) = 1.2f;
+        break;
+    case 8:
+        flag_setValue(0x6E4, flag_getValue(0x6B7));
+        if (func_800DA9E4(0x6B7, 0)) {
+            _glcutDll_entrypoint_6(map_getCurrent(), 0x72);
+        }
+        *(u8*)((u8*)arg0 + 0x74) &= ~0x40;
+        func_80800F54_chchuffy(arg0);
+        func_808001DC_chchuffy();
+        break;
+    case 5:
+        actor_enableCollision(arg0);
+        break;
+    case 1:
+        actor_enableCollision(arg0);
+        break;
+    }
+}
+#endif
 
 void func_808018F8_chchuffy(Actor* arg0)
 {
@@ -408,9 +559,81 @@ void func_808018F8_chchuffy(Actor* arg0)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808019A4_chchuffy.s")
+extern s32 _sumumbofx_entrypoint_10(void*);
+extern void _sumumbofx_entrypoint_8(void*, s32);
+extern void func_800DF5D8(u32, u32, u32, s32);
+extern void func_80101870(Actor*, void*);
+extern void func_800DBEFC(void*, s32, f32*);
+extern void func_800E2588(u32);
+extern void func_800E2594(u32, void*);
+extern void func_800E2720(void*, u8, s32, void*, f32*, s32);
+extern void func_800E2A14(s32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801B8C_chchuffy.s")
+void func_808019A4_chchuffy(Actor* arg0, s32 arg1)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 v;
+    f32 sp58[3];
+
+    ml_vec3f_clear(arg0->position);
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        v = _sumumbofx_entrypoint_10(actor_getAdditionalMem(arg0, 1));
+        func_800DF5D8(v, 0xFF, v, 0xFF);
+    }
+    func_80101870(arg0, (void*)arg1);
+    func_800DBEFC(arg0->unk0->unk4, 7, (f32*)(mem + 0x14));
+    func_800DBEFC(arg0->unk0->unk4, 5, (f32*)(mem + 8));
+    func_800DBEFC(arg0->unk0->unk4, 8, (f32*)(mem + 0x20));
+    func_800DBEFC(arg0->unk0->unk4, 4, (f32*)(mem + 0x2C));
+    func_800DBEFC(arg0->unk0->unk4, 0xA, (f32*)(mem + 0x4C));
+    func_800DBEFC(arg0->unk0->unk4, 9, (f32*)(mem + 0x58));
+    if (actor_getAdditionalMem(arg0, 1) != NULL) {
+        _sumumbofx_entrypoint_8(actor_getAdditionalMem(arg0, 1), arg1);
+    }
+    if ((s32)((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) < 6) {
+        return;
+    }
+    func_800E2588(1);
+    v = (s32)asset_load(*(s32*)(mem + 0x2A8));
+    func_800E2594(arg1, (void*)v);
+    for (i = 0; i < 10; i++) {
+        sp58[0] = *(f32*)(mem + i * 4 + 0x244);
+        sp58[1] = *(f32*)(mem + i * 4 + 0x244);
+        sp58[2] = *(f32*)(mem + i * 4 + 0x244);
+        func_800E2720((void*)arg1, *(u8*)(mem + i + 0x26C), 0, (void*)(mem + i * 12 + 0xDC), sp58,
+                      *(s32*)(mem + i * 4 + 0x27C));
+    }
+    func_800E2A14(arg1);
+}
+
+void func_80801B8C_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    mem[1] = 0;
+    *(f32*)(mem + 0x3C) = 0.0f;
+    *(f32*)(mem + 4) = 20000.0f;
+    mem[0] = 0;
+    *(f32*)(mem + 0x48) = 1.0f;
+    func_80800524_chchuffy(arg0);
+    if (map_getCurrent() == 0xD7) {
+        if (func_80800110_chchuffy(0) == -1) {
+            if (!flag_getValue(0x95)) {
+                func_808017D4_chchuffy(arg0, 1);
+            } else {
+                func_808017D4_chchuffy(arg0, 5);
+            }
+        } else {
+            func_808018F8_chchuffy(arg0);
+        }
+    } else {
+        func_808018F8_chchuffy(arg0);
+    }
+    if (!arg0->unk64_17) {
+        func_80108B04(arg0, 0);
+    }
+}
 
 void func_80801C78_chchuffy(Actor* arg0)
 {
@@ -454,7 +677,20 @@ void func_80801D94_chchuffy(Actor* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801DDC_chchuffy.s")
+void func_80801DDC_chchuffy(Actor* arg0)
+{
+    u8* mem = (u8*)actor_getAdditionalMem(arg0, 0);
+
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = func_800C4350(0, (f32*)(mem + 0x14), (s16*)D_8080267C_chchuffy);
+    } else {
+        if (*(f32*)(mem + 0x3C) > 2000.0f && arg0->unk7C_12 != 0) {
+            func_800C3058(arg0->unk5F, *(f32*)(mem + 0x3C));
+            func_800C4350(arg0->unk5F, (f32*)(mem + 0x14), NULL);
+        }
+        *(f32*)(mem + 0x3C) -= 1000.0f;
+    }
+}
 
 void func_80801EAC_chchuffy(Actor* arg0)
 {
