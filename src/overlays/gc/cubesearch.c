@@ -13,6 +13,9 @@ s32 gccubesearch_entrypoint_8(s32*, s32*, s32, s32*);
 void func_800BE554(s32*, s32*);
 s32 func_800D2E90(s32);
 s16* func_800BDAD4(s32*);
+void func_800BD64C(s32*, f32*, s32*);
+Prop* func_800E9BF4(s16*, s32);
+s32 func_800E9DC4(s16*);
 
 Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
 {
