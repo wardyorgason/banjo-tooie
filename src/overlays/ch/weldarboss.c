@@ -134,7 +134,45 @@ void func_80802214_chweldarboss(Actor* arg0, s32 arg1, s32 arg2)
     _subaddiedialog_entrypoint_11(arg0->unk0, arg1, arg2, arg0->position, 0xB5);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080227C_chweldarboss.s")
+#else
+// NONMATCHING: only stack slot placement of the case-2 locals differs (spawn at 0x30 vs 0x24, array at 0x24 vs 0x28)
+s32 func_8080227C_chweldarboss(Actor* arg0, s32 arg1)
+{
+    WeldarbossMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0: {
+        Actor* a0;
+        a0 = func_80108528(0x468, arg0->position, 0, &arg0);
+        _subaddielink_entrypoint_1((s32*)&mem->unk30, a0->unk0);
+        a0->unk3C = arg0->unk0;
+        break;
+    }
+    case 1: {
+        Actor* a1;
+        a1 = func_80108528(0x124, (f32*)((u8*)mem + 0x44), 0, &arg0);
+        func_8010D09C(mem->unk78, (f32*)((u8*)a1 + 0x18), 0.8f);
+        a1->unk3C = arg0->unk0;
+        break;
+    }
+    case 2: {
+        Actor* a2;
+        f32 sp28[3];
+        a2 = func_80108528(rand_iBounded(0, 3) + 0x43E, (f32*)((u8*)mem + 0x44), (s32)arg0->rotation[1], &arg0);
+        func_80100120(a2);
+        character_getCoords(mem->unk78, sp28);
+        sp28[1] = 0.0f;
+        func_80101010(sp28);
+        event_sendToActor(a2, 0x8E, arg0->unk0);
+        break;
+    }
+    }
+}
+#endif
+
 
 void func_808023BC_chweldarboss(Actor* arg0, s32 arg1)
 {
