@@ -102,7 +102,62 @@ void idtwinklecolour_entrypoint_1(s32 arg0, s16* arg1, s32 arg2, IdTwinkleColour
     arg3->unk1C = arg3->unk1C + 1;
 }
 
+typedef struct
+{
+    /* 0x00 */ s16 pos[3];
+    /* 0x06 */ u8 pad6[6];
+    /* 0x0C */ u8 col[3];
+    /* 0x0F */ u8 padF;
+} IdTwinkleColourVtx;
+
+typedef struct
+{
+    u8 c[3];
+} IdTwinkleColourRgb;
+
+extern IdTwinkleColourRgb D_80800970_idtwinklecolour[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/twinklecolour/idtwinklecolour_entrypoint_2.s")
+#else
+// NONMATCHING: register allocation, branch-likely scheduling of the u32 conversion fixup
+void idtwinklecolour_entrypoint_2(s32 arg0, IdTwinkleColourVtx *arg1, IdTwinkleColourVtx *arg2, s32 arg3, IdTwinkleColourState *arg4)
+{
+    IdTwinkleColourVtx *end;
+    IdTwinkleColourSlot *slot;
+    IdTwinkleColourRgb *tab;
+    f32 w;
+    s32 i;
+    u32 c0;
+    u32 c1;
+    u32 c2;
+
+    end = arg1 + arg3;
+    for (; arg1 < end; arg1++, arg2++)
+    {
+        for (i = 0; i < arg4->unk22; i++)
+        {
+            if (arg1->pos[0] == ((IdTwinkleColourSlot *)arg4->unk24)[i].unk4 && arg1->pos[1] == ((IdTwinkleColourSlot *)arg4->unk24)[i].unk6 && arg1->pos[2] == ((IdTwinkleColourSlot *)arg4->unk24)[i].unk8)
+            {
+                break;
+            }
+        }
+        if (i == arg4->unk22)
+        {
+            continue;
+        }
+        slot = &((IdTwinkleColourSlot *)arg4->unk24)[i];
+        w = slot->unk0;
+        tab = &D_80800970_idtwinklecolour[slot->unkC];
+        c0 = arg1->col[0];
+        arg2->col[0] = (u32)((f32)(s32)(tab->c[0] - c0) * w + (f32)c0);
+        c1 = arg1->col[1];
+        arg2->col[1] = (u32)((f32)(s32)(tab->c[1] - c1) * w + (f32)c1);
+        c2 = arg1->col[2];
+        arg2->col[2] = (u32)((f32)(s32)(tab->c[2] - c2) * w + (f32)c2);
+    }
+}
+#endif
 
 typedef struct
 {
