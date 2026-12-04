@@ -49,6 +49,7 @@ void func_8080003C_chfreezy(Actor* arg0)
 
 extern f32 func_800F15F8(f32, f32, f32);
 extern void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+extern s32 _sufreezy_entrypoint_4(void*, s32);
 extern s32 timer_reachedZero(f32*);
 extern void func_80800538_chfreezy(Actor*);
 extern void func_808006C0_chfreezy(Actor*);
@@ -89,7 +90,6 @@ void func_80800080_chfreezy(Actor* arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800190_chfreezy.s")
 #else
 // NONMATCHING: arg2 spilled at entry vs inside the case; extra move a0,s0; beq before sw ra
-extern void _sufreezy_entrypoint_4(Unk80132ED0*, s32);
 extern void _sufreezy_entrypoint_5(Unk80132ED0*, s32);
 extern void _sufreezy_entrypoint_6(Unk80132ED0*, s32);
 extern void _sufreezy_entrypoint_7(Unk80132ED0*, s32);
