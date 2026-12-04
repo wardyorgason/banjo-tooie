@@ -65,6 +65,12 @@ void _ncpod_entrypoint_25(s32, s32);
 void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
 void _gcdialogcamera_entrypoint_8(void);
 s32 func_8080110C_chdragonbrothers(s32, f32, f32, s32);
+f32 func_80101F24(Actor*);
+s32 func_8001210C(s32);
+s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern s32 D_80805588_chdragonbrothers[];
+extern s32 D_808055C0_chdragonbrothers[];
+extern s32 D_808055DC_chdragonbrothers[];
 
 typedef struct {
     /* 0x0 */ s32 unk0;
@@ -305,7 +311,33 @@ void func_80800B9C_chdragonbrothers(Actor* arg0, s32 arg1, f32* arg2)
     *(u8*)((u8*)arg0 + 0x64) = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800C08_chdragonbrothers.s")
+void func_80800C08_chdragonbrothers(Actor* arg0)
+{
+    f32 f;
+    f32 sp28[3];
+
+    f = func_80101F24(arg0);
+    if (f < 0.1f) {
+        return;
+    }
+    if (0.9f < f) {
+        return;
+    }
+    if (!arg0->unk7C_12) {
+        return;
+    }
+    if (func_8001210C(7) != 0) {
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp28);
+        if (!arg0->unk7A_8) {
+            sp28[1] = sp28[1] + 100.0f;
+            func_800BBCB8(sp28, NULL, arg0->scale, 1, D_80805588_chdragonbrothers);
+            _subaddieaudioloop_entrypoint_4(arg0, sp28, 1, D_808055C0_chdragonbrothers);
+        } else {
+            sp28[1] = sp28[1] + 200.0f;
+            func_800BBCB8(sp28, NULL, arg0->scale, 1, D_808055DC_chdragonbrothers);
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80800D20_chdragonbrothers.s")
