@@ -74,6 +74,7 @@ void ml_vec3f_sum(f32[3], f32[3], f32[3]);
 void ml_vec3f_apply_scale(f32[3], f32);
 void ml_vec3f_scaled_sum(f32[3], f32[3], f32[3], f32);
 void func_800EEC30(f32[3], f32, f32, f32);
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -218,7 +219,27 @@ void ncpoddialog_entrypoint_3(s16 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808013C0_ncpoddialog.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801504_ncpoddialog.s")
+#else
+// NONMATCHING: both stack vector slots are 8 bytes lower than the original
+s32 func_80801504_ncpoddialog(NcPodDialog *arg0)
+{
+    s32 i;
+    s32 ret;
+    f32 sp60[3];
+    f32 sp6C[3];
+
+    ret = 1;
+    for (i = 0; i != 0x6C; i += 0xC) {
+        ml_vec3f_copy(sp60, (f32 *)((u8 *)arg0 + 0x64 + i));
+        if (func_800BF340((f32 *)((u8 *)arg0 + 0x58 + i), sp60, sp6C, 0x860020, 30.0f) != 0) {
+            ret = 0;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808015CC_ncpoddialog.s")
 
