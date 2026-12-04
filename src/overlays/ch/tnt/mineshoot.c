@@ -238,7 +238,52 @@ s32 func_808005AC_chtntmineshoot(Actor *arg0, s32 arg1)
 }
 #endif
 
+void func_800DF744(s32, s32);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_80101870(Actor *, void *);
+s32 func_80104130();
+void func_800DBEFC(s32, s32, f32 *);
+void *asset_load(s32);
+void func_800E2588(s32);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void func_800E24D8(s32);
+void func_800E2AA4(s32, void *, s32, s32, f32 *, f32 *);
+void func_80800C90_chtntmineshoot(Actor *);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808006D0_chtntmineshoot.s")
+#else
+// NONMATCHING: stack slot of pos temp (sp+0x28 vs sp+0x2C)
+void func_808006D0_chtntmineshoot(Actor *arg0, void *arg1)
+{
+    u8 *p;
+    void *asset;
+    f32 sp34[3];
+    f32 *pos;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800DF744(3, p[1] != 2);
+    if (p[4] != 0) {
+        func_800DF5D8(arg0->unk98, arg0->unk99, arg0->unk9A, arg0->alpha);
+    }
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        func_80800C90_chtntmineshoot(arg0);
+        if (p[1] == 1) {
+            arg0->unk50 += 1.0f;
+            if (arg0->unk50 >= 16.0f) {
+                arg0->unk50 = 0.0f;
+            }
+            pos = (f32 *)&arg0->actorData[0];
+            func_800DBEFC(func_80104130(), 4, pos);
+            asset = asset_load(0x9C6);
+            ml_vec3f_assign_value(sp34, 0.5f, 0.5f, 0.5f);
+            func_800E2588(1);
+            func_800E24D8(1);
+            func_800E2AA4((s32)arg1, asset, (s32)arg0->unk50, 0, pos, sp34);
+        }
+    }
+}
+#endif
 
 f32 ml_vec3f_distance(f32 *, f32 *);
 f32 ml_min_f(f32, f32);
@@ -375,7 +420,52 @@ void func_80800BF4_chtntmineshoot(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800C90_chtntmineshoot.s")
+#else
+// NONMATCHING: register numbers (t-regs, f4/f10 etc.) in tail
+void func_80800C90_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+    f32 dt;
+    f32 v;
+    f32 fa;
+    f32 fb;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    switch (p[4]) {
+    case 2:
+        *(f32 *)(p + 8) -= dt * 4.0f;
+        if (*(f32 *)(p + 8) < 0.0f) {
+            *(f32 *)(p + 8) = 0.0f;
+            p[4] = 1;
+        }
+        break;
+    case 1:
+        *(f32 *)(p + 8) += dt * 4.0f;
+        if (*(f32 *)(p + 8) > 1.0f) {
+            *(f32 *)(p + 8) = 1.0f;
+            p[4] = 2;
+        }
+        break;
+    case 3:
+        *(f32 *)(p + 8) += dt * 4.0f;
+        if (*(f32 *)(p + 8) > 1.0f) {
+            *(f32 *)(p + 8) = 1.0f;
+            p[4] = 0;
+        }
+        break;
+    }
+    v = *(f32 *)(p + 8);
+    fa = v * 224.0f;
+    fb = fa * 0.5f;
+    arg0->alpha = 0xFF;
+    arg0->unk99 = (s32)fa + 0x1F;
+    arg0->unk9A = (s32)fa + 0x1F;
+    arg0->unk98 = 0xFF - (s32)fb;
+}
+#endif
 
 extern ActorData D_80802690_chtntmineshoot;
 ActorData* chtntmineshoot_entrypoint_0()
