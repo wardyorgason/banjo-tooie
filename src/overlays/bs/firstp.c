@@ -144,6 +144,13 @@ extern f32 func_800137D4(f32);
 void func_80800978_bsfirstp(PlayerState*, f32*, f32*, f32*);
 extern f32 D_8080A660_bsfirstp[][5];
 
+/* op3 unit: bsfirstp_entrypoint_26 helpers */
+extern s32 func_80099A70(PlayerState*);
+extern s32 _suegg_entrypoint_6(Unk80132ED0*, f32*, s32*);
+extern s32 _gcegg_entrypoint_7(s32);
+extern void _sueggmisc_entrypoint_2(s32*, s32);
+extern void _baduo_entrypoint_14(PlayerState*, f32*);
+
 /* ds7 unit prototypes */
 void _bainvisible_entrypoint_7(PlayerState*, s32, f32, f32, f32);
 f32 func_808052C8_bsfirstp(f32*, f32, f32, f32);
@@ -3024,7 +3031,199 @@ void func_808058F0_bsfirstp(PlayerState* self)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_26.s")
+#else
+// NONMATCHING: jump table in .rodata not jtbl_8080A494 (firstp.c earlier float/jtbl users still pragmas); frame 0xC0 vs 0xF8 and stack slots shifted 56; case bodies laid out by value not .text order; several branches tested the opposite way
+void bsfirstp_entrypoint_26(PlayerState* self)
+{
+    s32 newState = 0;
+    s32 state = func_8009E6EC(self);
+    s32 sub = 1;
+    f32 vec4C[3];
+    f32 vec47[3];
+    s32 r47;
+    s32 g47;
+    s32 eggType;
+    s32 a47;
+    s32 b47;
+    f32 vec6D[3];
+    s32 idx6D;
+    s32 a4E;
+    s32 b4E;
+    f32 vec4E[3];
+    f32 vec20[3];
+    f32 vec51[3];
+    f32 vec45[3];
+    f32 vec21[3];
+    s32 r;
+
+    switch (state) {
+    default:
+        func_80099B94(self);
+        return;
+    case 0x99:
+        func_808019EC_bsfirstp(self);
+        break;
+    case 0x4C:
+        func_80099A7C(self, vec4C);
+        _baduo_entrypoint_14(self, vec4C);
+        newState = 0xD7;
+        sub = 2;
+        break;
+    case 0x4F:
+        sub = 2;
+        break;
+    case 0x60:
+        switch (func_80099A58(self)) {
+        case 0:
+            newState = 0xCC;
+            break;
+        case 1:
+            func_800A3544(self, 0);
+            newState = 0xC8;
+            break;
+        case 2:
+            newState = 0xC9;
+            break;
+        }
+        func_800F7E64(self->unk184, 9);
+        sub = 2;
+        break;
+    case 0x73:
+        func_80807EEC_bsfirstp(self);
+        func_80801A5C_bsfirstp(self);
+        sub = 2;
+        break;
+    case 0x61:
+        if (func_800A3404(self) != 0) {
+            break;
+        }
+        func_80807EEC_bsfirstp(self);
+        sub = 2;
+        break;
+    case 0x62:
+        if (func_800A3404(self) == 0) {
+            break;
+        }
+        func_80807F24_bsfirstp(self);
+        sub = 2;
+        break;
+    case 0x72:
+        if (bs_getCurrentState(self) != 0xD2) {
+            break;
+        }
+        func_80808678_bsfirstp(self, func_80099A4C(self));
+        sub = 2;
+        break;
+    case 0x5E:
+        func_80802BE8_bsfirstp(self, func_80099A34(self));
+        sub = 2;
+        break;
+    case 0x47:
+        r47 = _suegg_entrypoint_6(func_80099A4C(self), vec47, &eggType);
+        g47 = _gcegg_entrypoint_7(eggType);
+        a47 = 0xDA;
+        b47 = 0xDB;
+        if (eggType == 3) {
+            if (bs_getCurrentState(self) == 0xD9) {
+                func_80803760_bsfirstp(self);
+                a47 = 0;
+                b47 = 0;
+            } else {
+                a47 = 0xD9;
+                b47 = 0;
+            }
+        } else if (eggType == 4 || eggType == 5) {
+            b47 = 0xDC;
+        } else if (eggType == 6) {
+            g47 = 0;
+            b47 = 0xDC;
+        }
+        r = func_80803CD4_bsfirstp(self, state, r47, g47, vec47);
+        if (r == 1) {
+            newState = a47;
+            if (eggType == 6) {
+                _badeathmatch_entrypoint_5(self, 6, 1);
+                _sueggmisc_entrypoint_2((s32)vec47, 6);
+            }
+            sub = 2;
+        } else if (r == 2) {
+            newState = b47;
+            sub = 2;
+        }
+        break;
+    case 0x6D:
+        idx6D = func_80099A58(self);
+        character_getCoords(idx6D, vec6D);
+        r = func_80803CD4_bsfirstp(self, state, idx6D, 1, vec6D);
+        if (r == 1) {
+            newState = 0xDA;
+            sub = 2;
+        } else if (r == 2) {
+            newState = 0xDB;
+            sub = 2;
+        }
+        break;
+    case 0x4E:
+        a4E = func_80099A70(self);
+        b4E = func_80099A58(self);
+        func_80099A7C(self, vec4E);
+        r = func_80803CD4_bsfirstp(self, state, a4E, b4E, vec4E);
+        if (r == 1) {
+            newState = 0xDA;
+            sub = 2;
+        } else if (r == 2) {
+            newState = 0xDC;
+            sub = 2;
+        }
+        break;
+    case 0x20:
+        func_80099A7C(self, vec20);
+        r = func_80803CD4_bsfirstp(self, state, -1, 1, vec20);
+        if (r == 1) {
+            newState = 0xDA;
+            sub = 2;
+        } else if (r == 2) {
+            newState = 0xDB;
+            sub = 2;
+        }
+        break;
+    case 0x51:
+        func_8009C15C(self, vec51);
+        r = func_80803CD4_bsfirstp(self, state, -1, 1, vec51);
+        if (r == 1) {
+            newState = 0xDA;
+            sub = 2;
+        } else if (r == 2) {
+            newState = 0xDC;
+            sub = 2;
+        }
+        break;
+    case 0x45:
+        ml_vec3f_clear(vec45);
+        if (func_80803CD4_bsfirstp(self, state, -1, 8, vec45) != 0) {
+            newState = 0xDB;
+            sub = 2;
+        }
+        break;
+    case 0x21:
+    case 0x24:
+        ml_vec3f_clear(vec21);
+        r = func_80803CD4_bsfirstp(self, state, -1, 1, vec21);
+        if (r == 1) {
+            newState = 0xDA;
+            sub = 2;
+        } else if (r == 2) {
+            newState = 0xDB;
+            sub = 2;
+        }
+        break;
+    }
+    func_8009E830(self, sub);
+    bs_setState(self, newState);
+}
+#endif
 
 void func_80805F48_bsfirstp(PlayerState* self)
 {
