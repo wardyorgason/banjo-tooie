@@ -72,17 +72,107 @@ void func_80801330_chdoor(Actor*, s32);
 s32 func_808013C0_chdoor(Actor*, s32);
 s32 chdoor_entrypoint_1(Actor*, s32, s32);
 
-void chdoor_entrypoint_0(s32 arg0)
-{
-    func_80800028_chdoor();
-    func_8080050C_chdoor(arg0);
-}
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800028_chdoor.s")
-
+extern s32 timer_reachedZero(f32*);
+extern s32 event_sendToActor(Actor*, ActorEventId, s32);
+extern f32 func_800F12D4(f32, f32, f32, f32, f32);
 extern s32 flag_getValue(s32);
 extern void ml_vec3s_to_vec3f(f32[3], s16[3]);
 extern void _subaddiefade_entrypoint_1(Actor*, s32);
 extern void func_80103014(Actor*);
+void func_80800028_chdoor(Actor*);
+void func_8080032C_chdoor(Actor*, f32);
+
+void chdoor_entrypoint_0(s32 arg0)
+{
+    func_80800028_chdoor((Actor*)arg0);
+    func_8080050C_chdoor(arg0);
+}
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800028_chdoor.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x48 (stack slots 8 lower); jump table and float rodata labels
+void func_80800028_chdoor(Actor* arg0)
+{
+    ChDoorMem* mem;
+    f32 t;
+    s32 flag;
+    f32 t2;
+    s32 flag2;
+    u32 a;
+    u32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (mem->unk0 & 4) {
+            if (flag_getValue(mem->unk4) != 0) {
+                func_80800754_chdoor(arg0);
+            }
+        } else {
+            a = mem->unk20;
+            if (a != 0 && _glcutDll_entrypoint_19(a) != 0) {
+                func_80800754_chdoor(arg0);
+            }
+        }
+        break;
+    case 2:
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            func_80800B14_chdoor(arg0, 3);
+        }
+        break;
+    case 3:
+        t = arg0->unk58;
+        flag = timer_reachedZero(&arg0->unk58);
+        func_8080032C_chdoor(arg0, func_800F12D4(arg0->unk58, 0.0f, mem->unkA * 0.00390625f, 1.0f, 0.0f));
+        if (0.2f <= t && arg0->unk58 < 0.2f) {
+            func_8080069C_chdoor(arg0, 1);
+        }
+        if (flag != 0) {
+            func_80800B14_chdoor(arg0, 4);
+            event_sendToActor(arg0, 0x9D, 0);
+        }
+        break;
+    case 4:
+        if (mem->unk0 & 2) {
+            if (mem->unk0 & 4) {
+                if (flag_getValue(mem->unk4) == 0) {
+                    func_808008A0_chdoor(arg0);
+                }
+            } else {
+                b = mem->unk28;
+                if (b != 0 && _glcutDll_entrypoint_19(b) != 0) {
+                    func_808008A0_chdoor(arg0);
+                }
+            }
+            if (mem->unk0 & 0x400) {
+                func_808008A0_chdoor(arg0);
+            }
+        }
+        break;
+    case 5:
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            func_80800B14_chdoor(arg0, 6);
+        }
+        break;
+    case 6:
+        t2 = arg0->unk58;
+        flag2 = timer_reachedZero(&arg0->unk58);
+        func_8080032C_chdoor(arg0, func_800F12D4(arg0->unk58, 0.0f, mem->unkA * 0.00390625f, 0.0f, 1.0f));
+        if (0.2f <= t2 && arg0->unk58 < 0.2f) {
+            func_8080069C_chdoor(arg0, 0);
+        }
+        if (flag2 != 0) {
+            func_80800B14_chdoor(arg0, 1);
+            event_sendToActor(arg0, 0x9E, 0);
+        }
+        break;
+    default:
+        break;
+    }
+}
+#endif
+
 extern f32 func_800F1DCC(f32, f32);
 extern void func_800EFE50(f32*, f32*, f32*, f32);
 extern void func_80104004(Actor*, f32*, f32*);
