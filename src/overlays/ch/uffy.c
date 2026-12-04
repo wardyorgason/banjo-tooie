@@ -362,7 +362,145 @@ s32 func_80800864_chchuffy(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_808009CC_chchuffy.s")
+#else
+// NONMATCHING: jtbl/R_ labels come out as .rodata, one spill slot 32 vs 36, scratch regs t7/t8 vs t6/t7, final mem reload in v0 vs t9
+extern f32 func_80101F24(Actor*);
+extern s32 func_801022E4(Actor*);
+extern s32 func_80101DDC(Actor*);
+extern void func_80103140(Actor*, u32, u16);
+extern void func_80090734(s32, f32*);
+extern void func_800E1610(s32, f32, f32, f32*);
+extern f32 _sumumbofx_entrypoint_22(void*);
+extern void func_800FE844(u32);
+extern void func_800FE734(u32);
+extern f32 time_getDelta(void);
+extern void _glcutDll_entrypoint_17(void);
+extern void _chbaddiesetup_entrypoint_1(s32*, s32);
+extern void _chchuffyglow_entrypoint_0(s32);
+extern void func_8080130C_chchuffy(Actor*);
+extern void func_8080115C_chchuffy(Actor*);
+extern s32 D_80802320_chchuffy[];
+extern u32 D_80802334_chchuffy[];
+extern u32 D_80802348_chchuffy[];
+extern s32 D_8080235C_chchuffy[];
+extern s32 D_80802374_chchuffy[];
+
+void func_808009CC_chchuffy(Actor* arg0)
+{
+    u8* mem;
+    Actor* child;
+
+    mem = (u8*)actor_getAdditionalMem(arg0, 0);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        if (flag_getValue(0x9DE) == 0) {
+            break;
+        }
+        flag_setValue(0x9DE, 0);
+        _capod_entrypoint_13(arg0->unk0, 0, 0, 0);
+        func_80090734(2, (f32*)(mem + 0x2C));
+        func_8080130C_chchuffy(arg0);
+        func_808017D4_chchuffy(arg0, 2);
+        *(f32*)(mem + 4) = 0.0f;
+        _chbaddiesetup_entrypoint_1((s32*)_chchuffyglow_entrypoint_0, (s32)arg0->unk0);
+        break;
+    case 2:
+        func_80800398_chchuffy(arg0);
+        break;
+    case 3:
+        func_80800398_chchuffy(arg0);
+        flag_setValueTrue(0x95);
+        flag_setValueTrue(0x4ED);
+        child = func_80106790(arg0->unk3C);
+        func_80103140(child, 0x87A, child->unk0->unk16);
+        actor_enableCollision(child);
+        if (func_80101E14(arg0, 0.73f) || func_80101E14(arg0, 0.75f)) {
+            func_800E1610(2, 100.0f, 0.65f, (f32*)(mem + 0x20));
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802320_chchuffy);
+        }
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80802334_chchuffy, 0.9f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80802348_chchuffy, 0.95f);
+        if (func_80101F24(arg0) < 0.1f) {
+            if (rand_f() < 0.04f) {
+                _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x4C), D_8080235C_chchuffy);
+            }
+        } else if (func_80101F24(arg0) < 0.95f) {
+            if (rand_f() < 0.04f) {
+                _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x4C), D_80802374_chchuffy);
+            }
+        }
+        if (func_80101E14(arg0, 0.95f)) {
+            flag_setValue(0x9DF, 1);
+        }
+        break;
+    case 4:
+        func_80800398_chchuffy(arg0);
+        if (_sumumbofx_entrypoint_22(actor_getAdditionalMem(arg0, 1)) < 0.05f) {
+            _sumumbofx_entrypoint_1(arg0, 1);
+            func_808017D4_chchuffy(arg0, 5);
+        }
+        /* fall through */
+    case 5:
+        if (*(f32*)(mem + 4) < 20000.0f) {
+            *(f32*)(mem + 4) = *(f32*)(mem + 4) + 250.0f;
+        }
+        break;
+    case 6:
+        if (*(f32*)(mem + 0x38) <= 0.0f) {
+            func_808017D4_chchuffy(arg0, 7);
+        }
+        break;
+    case 7:
+        if (10000.0f < *(f32*)(mem + 4)) {
+            *(f32*)(mem + 4) = *(f32*)(mem + 4) - 250.0f;
+        }
+        if (func_80101DDC(arg0)) {
+            flag_setValue(0x66B, 1);
+            if (flag_getValue(0x6B7)) {
+                _glcutDll_entrypoint_17();
+                _capod_entrypoint_14();
+            } else {
+                _glcutDll_entrypoint_24(func_8080000C_chchuffy(func_80800110_chchuffy(1)), -1, 0x70);
+                func_800FE844(0);
+                func_800FE734(0);
+            }
+        }
+        break;
+    case 8:
+        if (0.75f < func_80101F24(arg0)) {
+            if (*(f32*)(mem + 4) < 20000.0f) {
+                *(f32*)(mem + 4) = *(f32*)(mem + 4) + 250.0f;
+            }
+        }
+        if (arg0->unk74_30) {
+            if (0.0f < arg0->unk58) {
+                arg0->unk58 = arg0->unk58 - time_getDelta();
+            } else {
+                if (func_808016D0_chchuffy(arg0) == 0) {
+                    _glcutDll_entrypoint_17();
+                    _capod_entrypoint_14();
+                }
+                func_808017D4_chchuffy(arg0, 5);
+            }
+        } else if (func_80101DDC(arg0)) {
+            *(u8*)((u8*)arg0 + 0x74) |= 0x40;
+            arg0->unk58 = 2.0f;
+        }
+        break;
+    }
+    switch (func_801022E4(arg0)) {
+    case 0x99:
+        func_8080115C_chchuffy(arg0);
+        break;
+    case 0x9A:
+        func_80800FBC_chchuffy(arg0);
+        break;
+    }
+    *(f32*)(mem + 0x38) = *(f32*)(mem + 0x38) - time_getDelta();
+}
+#endif
 
 void func_80800EF4_chchuffy(Actor* arg0)
 {
