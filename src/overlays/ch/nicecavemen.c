@@ -425,7 +425,46 @@ void func_80801200_chnicecavemen(Actor *arg0) {
 }
 #endif
 
+int rand_percentChance(f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_8080126C_chnicecavemen.s")
+#else
+// NONMATCHING: delay-slot scheduling of li t1/li v1 vs bne in the tail
+s32 func_8080126C_chnicecavemen(Actor *arg0) {
+    s32 idx;
+    s32 ret;
+    s32 cur;
+
+    idx = character_getActiveIndex();
+    cur = arg0->actorData[6];
+    if (cur == 0) {
+        if (rand_percentChance(0.5f)) {
+            if (func_800F640C(idx, 0x3CA) > 0) {
+                arg0->actorData[6] = 0x3CA;
+            } else {
+                arg0->actorData[6] = 0x3CB;
+            }
+        } else if (func_800F640C(idx, 0x3CB) > 0) {
+            arg0->actorData[6] = 0x3CB;
+        } else {
+            arg0->actorData[6] = 0x3CA;
+        }
+    } else if (func_800F640C(idx, cur) == 0) {
+        if (arg0->actorData[6] == 0x3CA) {
+            arg0->actorData[6] = 0x3CB;
+        } else {
+            arg0->actorData[6] = 0x3CA;
+        }
+    }
+    if (arg0->actorData[6] == 0x3CA) {
+        ret = 0x17D5;
+    } else {
+        ret = 0x1803;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8080134C_chnicecavemen(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 ret;
