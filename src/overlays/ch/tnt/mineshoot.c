@@ -197,9 +197,93 @@ s32 func_808004BC_chtntmineshoot(Actor *arg0, s32 arg1)
     return 1;
 }
 
+void func_80800BF4_chtntmineshoot(Actor *, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808005AC_chtntmineshoot.s")
+#else
+// NONMATCHING: bnel vs bne+nop at default, t8 vs t9, a1 from a2 vs zero, dead trailing b/li v0,1
+s32 func_808005AC_chtntmineshoot(Actor *arg0, s32 arg1)
+{
+    s32 ret;
 
+    ret = 0;
+    switch (arg1) {
+    case 0x95:
+        _subaddierouteDll_entrypoint_1(arg0);
+        return 1;
+    case 0xA:
+        func_80800BF4_chtntmineshoot(arg0, 1);
+        return 1;
+    case 5:
+        func_808004BC_chtntmineshoot(arg0, 5);
+        return 1;
+    case 0x40:
+        event_sendToActorsOfType(0x2BC, 5, 0);
+        func_808004BC_chtntmineshoot(arg0, 5);
+        func_80800078_chtntmineshoot((Actor *)&arg0->position[0], 0.95f);
+        return 1;
+    case 0x3F:
+        event_sendToActorsOfType(0x2BC, 0x4F, 0);
+        func_808004BC_chtntmineshoot(arg0, 4);
+        func_80800BF4_chtntmineshoot(arg0, 2);
+        return 1;
+    case 0x3D:
+        if ((s32)(*(u32 *)((u8 *)arg0 + 0x7C) << 19) < 0) {
+            func_80801F90_chtntmineshoot(&arg0, ret);
+        }
+        actor_mark_delete(arg0);
+        break;
+    }
+    return ret;
+}
+#endif
+
+void func_800DF744(s32, s32);
+void func_800DF5D8(u32, u32, u32, s32);
+void func_80101870(Actor *, void *);
+s32 func_80104130();
+void func_800DBEFC(s32, s32, f32 *);
+void *asset_load(s32);
+void func_800E2588(s32);
+void ml_vec3f_assign_value(f32 *, f32, f32, f32);
+void func_800E24D8(s32);
+void func_800E2AA4(s32, void *, s32, s32, f32 *, f32 *);
+void func_80800C90_chtntmineshoot(Actor *);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808006D0_chtntmineshoot.s")
+#else
+// NONMATCHING: stack slot of pos temp (sp+0x28 vs sp+0x2C)
+void func_808006D0_chtntmineshoot(Actor *arg0, void *arg1)
+{
+    u8 *p;
+    void *asset;
+    f32 sp34[3];
+    f32 *pos;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800DF744(3, p[1] != 2);
+    if (p[4] != 0) {
+        func_800DF5D8(arg0->unk98, arg0->unk99, arg0->unk9A, arg0->alpha);
+    }
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        func_80800C90_chtntmineshoot(arg0);
+        if (p[1] == 1) {
+            arg0->unk50 += 1.0f;
+            if (arg0->unk50 >= 16.0f) {
+                arg0->unk50 = 0.0f;
+            }
+            pos = (f32 *)&arg0->actorData[0];
+            func_800DBEFC(func_80104130(), 4, pos);
+            asset = asset_load(0x9C6);
+            ml_vec3f_assign_value(sp34, 0.5f, 0.5f, 0.5f);
+            func_800E2588(1);
+            func_800E24D8(1);
+            func_800E2AA4((s32)arg1, asset, (s32)arg0->unk50, 0, pos, sp34);
+        }
+    }
+}
+#endif
 
 f32 ml_vec3f_distance(f32 *, f32 *);
 f32 ml_min_f(f32, f32);
@@ -336,7 +420,52 @@ void func_80800BF4_chtntmineshoot(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80800C90_chtntmineshoot.s")
+#else
+// NONMATCHING: register numbers (t-regs, f4/f10 etc.) in tail
+void func_80800C90_chtntmineshoot(Actor *arg0)
+{
+    u8 *p;
+    f32 dt;
+    f32 v;
+    f32 fa;
+    f32 fb;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    switch (p[4]) {
+    case 2:
+        *(f32 *)(p + 8) -= dt * 4.0f;
+        if (*(f32 *)(p + 8) < 0.0f) {
+            *(f32 *)(p + 8) = 0.0f;
+            p[4] = 1;
+        }
+        break;
+    case 1:
+        *(f32 *)(p + 8) += dt * 4.0f;
+        if (*(f32 *)(p + 8) > 1.0f) {
+            *(f32 *)(p + 8) = 1.0f;
+            p[4] = 2;
+        }
+        break;
+    case 3:
+        *(f32 *)(p + 8) += dt * 4.0f;
+        if (*(f32 *)(p + 8) > 1.0f) {
+            *(f32 *)(p + 8) = 1.0f;
+            p[4] = 0;
+        }
+        break;
+    }
+    v = *(f32 *)(p + 8);
+    fa = v * 224.0f;
+    fb = fa * 0.5f;
+    arg0->alpha = 0xFF;
+    arg0->unk99 = (s32)fa + 0x1F;
+    arg0->unk9A = (s32)fa + 0x1F;
+    arg0->unk98 = 0xFF - (s32)fb;
+}
+#endif
 
 extern ActorData D_80802690_chtntmineshoot;
 ActorData* chtntmineshoot_entrypoint_0()
@@ -383,7 +512,48 @@ void func_80801128_chtntmineshoot(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808011D4_chtntmineshoot.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_80801318_chtntmineshoot.s")
+#else
+// NONMATCHING: original has a dead lw a1,arg0; addiu a1,4 before the switch; 0.67f from .rodata not R_ label
+void func_80801318_chtntmineshoot(Actor *arg0)
+{
+    f32 sp28[4];
+    u8 *p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    character_getCoords(character_getActiveIndex(), sp28);
+    switch (*(s32 *)(p + 0x10)) {
+    case 0:
+        func_800C35E8(p[0xC]);
+        func_800C301C(p[0xC], 0x414);
+        func_800C3058(p[0xC], 0x7FFF);
+        func_800C3BDC(p[0xC]);
+        arg0->unk58 = 1.0f;
+        *(s32 *)(p + 0x10) = 1;
+        break;
+    case 1:
+        if (timer_reachedZero((f32 *)&arg0->unk58)) {
+            func_800C3CE8(p[0xC]);
+            event_sendToActorsOfType(0x2BE, 5, 0);
+            func_80801974_chtntmineshoot(arg0, 0xFA3);
+            *(s32 *)(p + 0x10) = 2;
+        }
+        break;
+    case 2:
+        func_80800078_chtntmineshoot(0, 0.95f);
+        func_80800188_chtntmineshoot(0);
+        arg0->unk58 = rand_fBounded(0.67f, 1.0f);
+        *(s32 *)(p + 0x10) = 3;
+        break;
+    case 3:
+        if (timer_reachedZero((f32 *)&arg0->unk58)) {
+            *(s32 *)(p + 0x10) = 2;
+        }
+        break;
+    }
+}
+#endif
 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_8080146C_chtntmineshoot.s")

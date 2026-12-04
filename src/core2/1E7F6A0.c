@@ -45,7 +45,7 @@ s32 func_800C878C(s32, s32, s32);
 u8 func_800C89A8(s32);
 void func_800C8800(s32, f32 *);
 void func_800C8898(s32, f32 *);
-void func_800A69F0(Actor *, f32 *, f32 *, s32);
+s32 func_800A69F0(Actor *, f32 *, f32 *, s32);
 f32 sqrtf(f32);
 
 typedef struct {
@@ -191,11 +191,142 @@ void func_800A61D4(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6250.s")
 
+extern f32 D_801255DC;
+extern f32 D_801255E0;
+f32 mlAbsF(f32);
+void ml_vec3f_translate_scale(f32 *, f32 *, f32);
+s32 func_800C6A7C(f32 *, f32 *, f32 *, s32);
+void func_800A6250(Actor *, f32 *, f32 *, f32 *, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A69F0.s")
+#else
+// NONMATCHING: flag byte temp register t0/t1 vs t1/t2 only
+s32 func_800A69F0(Actor *arg0, f32 *arg1, f32 *arg2, s32 arg3)
+{
+    f32 sp3C[3];
+    f32 sp38;
+    f32 sp2C[3];
 
+    ml_vec3f_copy(arg1, arg0->position);
+    sp38 = *(f32 *)((u8 *)arg0 + 0x24);
+    if ((mlAbsF(arg1[1] - sp38) < D_801255DC) || (D_801255E0 < arg2[1])) {
+        func_800F5680(((ActorHalf76 *)arg0)->unk76_7, sp3C);
+        arg1[1] = sp38;
+        func_800A6250(arg0, arg1, sp3C, arg2, arg3);
+    } else {
+        ml_vec3f_copy(sp2C, arg1);
+        ml_vec3f_translate_scale(arg1, arg2, -2000.0f);
+        if (func_800C6A7C(sp2C, arg1, sp3C, 0x20020) == 0) {
+            return 1;
+        }
+        func_800A6250(arg0, arg1, sp3C, arg2, arg3);
+    }
+    ((u8 *)arg0)[0x7E] |= 0x10;
+    return 1;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6B24.s")
+#else
+// NONMATCHING: logic matches; last build had stack layout of vec temps, f-reg order and s-reg count different (last edit unbuilt)
+void func_800A6B24(Actor *arg0)
+{
+    f32 spBC[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 spA4[6];
+    f32 sp78[5];
+    f32 sp6C[3];
+    s32 iter;
+    s32 count;
+    f32 radius;
+    f32 dist;
+    f32 scale;
+    s32 color;
 
+    if (2000.0f < arg0->position[1] - *(f32 *)&arg0->actorData[3]) {
+        return;
+    }
+    radius = func_800F5BC4(((ActorHalf76 *)arg0)->unk76_7, spBC);
+    ml_vec3f_add(spBC, arg0->position);
+    count = 0;
+    iter = func_800C8760(0, 1);
+    if (iter != 0) {
+    do {
+        color = 0xFF;
+        if (!(func_800C89A8(iter) & 8)) {
+            func_800C8800(iter, sp98);
+            func_800C8898(iter, sp8C);
+            ml_getdiff_vec3f(spA4, sp98, spBC);
+            dist = sqrtf(spA4[0] * spA4[0] + spA4[1] * spA4[1] + spA4[2] * spA4[2]);
+            if (dist != 0.0f && !(sp8C[1] + radius <= dist)) {
+                scale = -1.0f / dist;
+                spA4[0] = -(spA4[0] * scale);
+                spA4[2] = -(spA4[2] * scale);
+                spA4[1] = spA4[1] * -scale;
+                dist -= radius;
+                if (sp8C[0] < dist) {
+                    color = (s32)((1.0f - (dist - sp8C[0]) * sp8C[2]) * 255.0f);
+                }
+                func_800A69F0(arg0, sp98, spA4, color);
+                count++;
+            }
+        }
+        iter = func_800C878C(iter, 0, 1);
+    } while (iter != 0 && count < 2);
+    }
+    if (count == 0) {
+        ml_vec3f_clear(sp78);
+        ml_vec3f_assign_value(sp6C, 0.0f, 0.0f, 1.0f);
+        func_800A69F0(arg0, sp78, sp6C, 0xFF);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6DAC.s")
+#else
+// NONMATCHING: one branch-likely delay slot (lw ra vs lhu a0) only
+void func_800A6DAC(Actor *arg0, s32 arg1)
+{
+    if (!func_800F6438(((ActorHalf76 *)arg0)->unk76_7)) {
+        return;
+    }
+    if (!func_800F6640(((ActorHalf76 *)arg0)->unk76_7)) {
+        return;
+    }
+    if (!func_800F6E80(((ActorHalf76 *)arg0)->unk76_7)) {
+        return;
+    }
+    if (func_800F55FC(((ActorHalf76 *)arg0)->unk76_7) & 0x80000000) {
+        return;
+    }
+    if (func_800F65D0(((ActorHalf76 *)arg0)->unk76_7) != 0) {
+        goto tail;
+    }
+    if (!arg0->unk74_30) {
+        return;
+    }
+    if (bs_getSplitStatus() < 2) {
+        goto tail;
+    }
+    if (character_getTransform(((ActorHalf76 *)arg0)->unk76_7) != 0xB) {
+        goto tail;
+    }
+    if (_character_findCharOfTransform(0x11) == -1) {
+        return;
+    }
+tail:
+    character_getCoords(((ActorHalf76 *)arg0)->unk76_7, arg0->position);
+    *(f32 *)&arg0->actorData[3] = character_getGroundHeight(((ActorHalf76 *)arg0)->unk76_7);
+    if (arg0->unk64_20) {
+        func_800A5DB0(arg0);
+    } else {
+        func_800A6B24(arg0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6EF4.s")

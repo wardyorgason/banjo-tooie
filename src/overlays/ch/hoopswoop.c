@@ -217,11 +217,88 @@ void func_808006A0_chhoopswoop(Actor* arg0)
     func_800FDC28(0xC);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808007A4_chhoopswoop.s")
+#else
+// NONMATCHING: frame size, spill slots and block/branch layout of the bool temps (same calls, constants and logic; original looks unoptimised)
+s32 func_808007A4_chhoopswoop(Actor* arg0, s32* arg1)
+{
+    s32 sp38;
+    s32 sp24;
+    s32 sp20;
+    s32 sp1C;
+    s32 b1;
+    s32 b2;
+    s32 unk28;
+    s32 unk18;
+    s32 u;
+    s32 ret;
+
+    sp38 = *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 4);
+    sp24 = collectable_isSpawned(0x15, 1);
+    sp20 = func_800D395C();
+    sp1C = func_800D2054(0, 0x81, sp38);
+    b1 = (sp1C == 1);
+    if (b1 != 0) {
+        b1 = (sp24 != 0);
+        if (b1 == 0) {
+            b1 = (sp20 != 0);
+        }
+    }
+    b2 = (sp38 >= 0x1E);
+    if (b2 != 0) {
+        b2 = (sp24 == 0);
+        if (b2 != 0) {
+            b2 = (sp20 == 0);
+        }
+    }
+    unk28 = b2;
+    func_800FDC28(0);
+    unk18 = b2;
+    u = 0x17;
+    if ((unk18 != 0) || (b1 != 0)) {
+        u = 0x16;
+    }
+    func_800FC6B0(u);
+    *arg1 = 6;
+    if (unk28 != 0) {
+        ret = 0x10D1;
+    } else if (b1 != 0) {
+        ret = 0x10C3;
+    } else if (func_800D395C() != 0) {
+        *arg1 = 0x46;
+        ret = 0xCEB;
+    } else if (sp24 == 0) {
+        ret = 0x10F5;
+    } else if (sp1C != 0) {
+        ret = 0x10F6;
+    } else {
+        ret = 0x10F7;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800910_chhoopswoop.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800C04_chhoopswoop.s")
+#else
+// NONMATCHING: branch-likely vs plain branch, instruction order and registers only
+s32 func_80800C04_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x10C1:
+            return arg2 ? 0x1E : ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+        case 0x10C3:
+        case 0x10F6:
+            return func_800D211C(0x81);
+        case 0x1119:
+            return arg2 ? func_800D211C(0x81) : ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7);
+    }
+    return 0;
+}
+#endif
 
 void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 {
@@ -364,7 +441,70 @@ void func_8080153C_chhoopswoop(Actor* arg0)
     }
 }
 
+s32 _sumultiscore_entrypoint_8(void*, s32, s32);
+void _sumultiscore_entrypoint_11(void*, s32, s32, f32);
+void func_800AA20C(s32, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808015A4_chhoopswoop.s")
+#else
+// NONMATCHING: frame 128 vs 120 and s-register/temp numbers (same loops, calls, constants)
+void func_808015A4_chhoopswoop(Actor* arg0)
+{
+    s32 arr[8];
+    u8* mem;
+    s32 max;
+    s32 i;
+    s32 j;
+    s32 t;
+    s32 type;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    max = -1;
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            t = _sumultiscore_entrypoint_8(mem + 0x4DC, i, 7);
+            arr[i] = t;
+            if (max < t) {
+                max = t;
+            }
+            func_800AA20C(i, arr[i]);
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+        i = 0;
+    }
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            if (max == arr[i]) {
+                _sumultiscore_entrypoint_11(mem + 0x4DC, i, 7, 3.0f);
+            }
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+    for (j = 1; j < _gcstatusDll_entrypoint_11(); j++) {
+        for (i = j; i > 0 && arr[i - 1] < arr[i]; i--) {
+            t = arr[i];
+            arr[i] = arr[i - 1];
+            arr[i - 1] = t;
+        }
+    }
+    func_800FC6B0(0x16);
+    type = 0x10CE;
+    if (arr[0] != arr[1]) {
+        i = 0;
+        while (_sumultiscore_entrypoint_8(mem + 0x4DC, i, 7) != arr[0]) {
+            i++;
+        }
+        *(s32*)(mem + 8) = i;
+        type = 0x10CD;
+    }
+    _subaddiemulti_entrypoint_1(0, 0);
+    *(s32*)(mem + 0xC) = type;
+    *(s32*)(mem + 0x10) = 6;
+    *(f32*)(mem + 0x9F8) = 3.0f;
+    func_80101FDC(arg0, 4);
+}
+#endif
 
 void func_808017C4_chhoopswoop(Actor* arg0)
 {
@@ -379,7 +519,78 @@ void func_808017C4_chhoopswoop(Actor* arg0)
     func_80801D8C_chhoopswoop(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801838_chhoopswoop.s")
+#else
+// NONMATCHING: tail boolean block order/branch shape and a1/a2 for the fade arg (same logic; stack slots match)
+void func_80801838_chhoopswoop(Actor* arg0)
+{
+    f32 dt;
+    s32 r30;
+    s32 flag;
+    s32 sp28;
+    s32 sp24;
+    s32 x;
+    s32 fa;
+
+    dt = time_getDelta();
+    flag = flag_getValue(0);
+    sp28 = 0;
+    sp24 = 1;
+    if (_subaddiefade_entrypoint_0(arg0) == 0xFF) {
+        fa = 1;
+    } else {
+        fa = 0;
+    }
+    func_8010A800(arg0, fa);
+    r30 = timer_reachedZero_dupe(&arg0->unk58);
+    if (!flag) {
+        if (func_800CEAD0(arg0->unk6C_0)) {
+            ((u8*)arg0)[0x65] |= 0x10;
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 4:
+        sp28 = flag_getValue(3);
+        break;
+    case 3:
+        sp28 = flag_getValue(2);
+        break;
+    case 2:
+        sp28 = flag_getValue(1);
+        break;
+    case 5:
+        sp24 = 0;
+        if (_subaddiefade_entrypoint_0(arg0) == 0) {
+            func_80801DCC_chhoopswoop(arg0);
+            actor_mark_delete(arg0);
+            return;
+        }
+        break;
+    }
+    if (!flag) {
+        func_80801AB4_chhoopswoop(arg0);
+    }
+    arg0->rotation[2] = ml_normalizeAngle_f(arg0->unk50 * dt + arg0->rotation[2]);
+    if (sp24) {
+        if (flag) {
+            if (sp28 == 0) {
+                return;
+            }
+            x = (r30 != 0);
+        } else {
+            x = (r30 != 0);
+            if (!x && !arg0->unk64_20) {
+                return;
+            }
+        }
+        if (x) {
+            x = (flag == 0);
+        }
+        func_80801A10_chhoopswoop(arg0, 0x4F, x);
+    }
+}
+#endif
 
 s32 func_80801A10_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 {
