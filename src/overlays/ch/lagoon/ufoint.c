@@ -22,6 +22,7 @@ void func_8080000C_chlagoonufoint(Actor*, s32);
 s32 func_8080078C_chlagoonufoint(void);
 void func_80800E80_chlagoonufoint(Actor*, s32);
 void func_808012A4_chlagoonufoint(Actor*);
+void func_800FC63C(u32, u32);
 
 extern s32 D_80801AF4_chlagoonufoint;
 extern s32 D_80801AD8_chlagoonufoint;
@@ -172,7 +173,23 @@ void func_80800F48_chlagoonufoint(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_80800FD4_chlagoonufoint.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808012A4_chlagoonufoint.s")
+extern s16 D_80801940_chlagoonufoint[];
+void func_808012A4_chlagoonufoint(Actor* arg0)
+{
+    if (((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10) != 1) {
+        return;
+    }
+    if (flag_getValue(0) != 0) {
+        return;
+    }
+    arg0->unk79_4++;
+    func_800FC63C(0xE, 0x6D60);
+    if ((u32)arg0->unk79_4 == (u32)D_80801940_chlagoonufoint[((u32)(*(u16*)((u8*)arg0 + 0x76)) >> 7) - 1]) {
+        func_80800E80_chlagoonufoint(arg0, 3);
+    } else {
+        func_80800E80_chlagoonufoint(arg0, 2);
+    }
+}
 
 s32 func_8080135C_chlagoonufoint(Actor* arg0, s32 arg1, f32 arg2)
 {
