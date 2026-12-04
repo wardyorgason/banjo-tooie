@@ -329,13 +329,27 @@ void func_808017F4_ncpoddialog(NcPodDialog *arg0, s32 arg1)
     arg0->unk13C = ml_normalizeAngle_f(-func_800F1828(arg0->unk148, arg0->unkC4));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_8080189C_ncpoddialog.s")
-
 typedef struct {
     /* 0x0 */ f32 unk0;
     /* 0x4 */ f32 unk4[8];
     /* 0x24 */ f32 unk24;
 } NcPodDialogUnk;
+
+void func_8080189C_ncpoddialog(NcPodDialogUnk *arg0)
+{
+    s32 i;
+
+    if (arg0->unk24 + 178.0f <= arg0->unk0) {
+        arg0->unk0 -= 360.0f;
+    }
+    if (arg0->unk0 + 178.0f <= arg0->unk24) {
+        arg0->unk24 -= 360.0f;
+    }
+    for (i = 1; i != 9; i++) {
+        arg0->unk4[i - 1] = arg0->unk24 * ((f32)i * 0.1111111119f)
+                          + arg0->unk0 * ((f32)(9 - i) * 0.1111111119f);
+    }
+}
 
 void func_80801A30_ncpoddialog(NcPodDialogUnk *arg0)
 {
