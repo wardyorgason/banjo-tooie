@@ -305,7 +305,56 @@ void chfirefx_entrypoint_6(Actor *arg0, s32 arg1, s32 arg2)
     *(s16 *)((u8 *)mem + 0x16) = *((s16 *)&arg2 + 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800884_chfirefx.s")
+#else
+// NONMATCHING: s5/s6 register numbers swapped, .rodata vs R_ labels for the float constants
+void func_800E3980(f32*);
+f32 func_800F1DF4(f32*, f32*);
+void ml_vec3f_getVecFromYaw(f32*, f32, f32);
+void ml_vec3f_to_vec3s(s16*, f32*);
+s32 rand_iBounded(s32, s32);
+s32 rand_percentChance(f32);
+s32 func_80800884_chfirefx(Actor *arg0)
+{
+    ChFireFxMem4 *mem;
+    ChFireFxEntry *e;
+    f32 dir[3];
+    f32 vec[3];
+    f32 yaw;
+    f32 pitch;
+    s32 cnt;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    cnt = 0;
+    if (mem->unk8 >= mem->unkA) {
+        return 1;
+    }
+    if (mem->unkE == 1) {
+        if (arg0->unk58 != 0.0f) {
+            return 1;
+        }
+        arg0->unk58 = 0.06f;
+    }
+    func_800E3980(dir);
+    if (mem->unk8 < mem->unkA) {
+        do {
+            e = &mem->entries[mem->unk8];
+            e->unk0 = 0.0f;
+            e->unk4 = rand_iBounded(0x1E, 0x28) * mem->unk4;
+            e->unk10 = rand_fBounded(0.8f, 1.2f);
+            e->unk6 = rand_percentChance(0.5f);
+            yaw = func_800F1DF4(arg0->position, dir);
+            pitch = rand_fBounded(-90.0f, 90.0f);
+            ml_vec3f_getVecFromYaw(vec, pitch + yaw, rand_fBounded((f32)mem->unk12 * 0.25f, (f32)mem->unk12));
+            ml_vec3f_to_vec3s(e->unk8, vec);
+            mem->unk8++;
+            cnt++;
+        } while (mem->unk8 < mem->unkA && cnt < 2);
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800AA8_chfirefx.s")
@@ -428,7 +477,59 @@ void func_80800F00_chfirefx(Actor *arg0)
     mem->unk0 = (s32)arg0->rotation[1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800F7C_chfirefx.s")
+#else
+// NONMATCHING: frame 232 vs 224, stack slot offsets, register numbers (loop index/pointer), scheduling
+void func_80800F7C_chfirefx(Actor *arg0)
+{
+    ChFireFxMem *mem;
+    Actor *ptrs[16];
+    f32 dist[16];
+    f32 pos[3];
+    f32 f;
+    Actor *p;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = 0;
+    for (i = 0; i < mem->unk4; i++) {
+        if ((ptrs[n] = (Actor *)_subaddielink_entrypoint_4((s32 *)((u8 *)mem + 8 + i * 8))) != NULL) {
+            n++;
+        }
+    }
+    func_80103110(arg0, 0);
+    mem->unk4 = 0;
+    if (n == 0) {
+        return;
+    }
+    if (mem->unk0 >= n) {
+        for (i = 0; i < n; i++) {
+            func_80800AA8_chfirefx(ptrs[i]);
+        }
+    } else {
+        func_8010D254(pos);
+        for (i = 0; i < n; i++) {
+            dist[i] = ml_vec3f_distance_sq(pos, ptrs[i]->position);
+        }
+        for (i = 1; i < n; i++) {
+            for (j = i; j > 0 && dist[j] < dist[j - 1]; j--) {
+                f = dist[j];
+                dist[j] = dist[j - 1];
+                dist[j - 1] = f;
+                p = ptrs[j];
+                ptrs[j] = ptrs[j - 1];
+                ptrs[j - 1] = p;
+            }
+        }
+        for (i = 0; i < mem->unk0; i++) {
+            func_80800AA8_chfirefx(ptrs[i]);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_8080116C_chfirefx.s")
