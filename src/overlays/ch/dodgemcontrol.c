@@ -34,6 +34,13 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern u16 D_80804ED4_chdodgemcontrol[];
+extern void func_801032B0(Actor *, s32, s32);
+extern s32 func_800C8A98(void);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8FB0(s32, u32, u32, u32);
+extern void func_800C8CB8(s32, f32 *);
+extern void _subaddiefade_entrypoint_2(Actor *);
 extern void func_800D2770(s32, s32);
 extern void func_800D24E8(s32, s32, s32);
 extern void func_800D28A0(s32);
@@ -625,7 +632,37 @@ void func_80801F00_chdodgemcontrol(DodgemLocal50 *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801F2C_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack slot of mem (0x24 vs 0x20), addu operand order, .rodata vs R_ label
+void func_80801F2C_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = (u8 *)actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    arg0->scale = 0.8f;
+    func_801032B0(arg0, D_80804ED4_chdodgemcontrol[mem[0xB6 + arg0->unk6C_0]], *(u16 *)((u8 *)arg0->unk0 + 0x16));
+    *(s32 *)&arg0->unk50 = func_800C8A98();
+    func_800C8E54(*(s32 *)&arg0->unk50, arg0->scale * 500.0f, arg0->scale * 800.0f);
+    func_800C8FB0(*(s32 *)&arg0->unk50, 0, 0, 0);
+    func_800C8CB8(*(s32 *)&arg0->unk50, arg0->position);
+    _subaddiefade_entrypoint_2(arg0);
+    switch (arg0->unk6C_0) {
+    case 0:
+        arg0->unk58 = 6.0f;
+        break;
+    case 1:
+        arg0->unk58 = 5.0f;
+        break;
+    case 2:
+        arg0->unk58 = 4.0f;
+        break;
+    }
+    mem[0xC4] = 0;
+    mem[0xC6] = 0;
+}
+#endif
 
 extern ActorData D_80804EDC_chdodgemcontrol;
 ActorData* chdodgemcontrol_entrypoint_1()
