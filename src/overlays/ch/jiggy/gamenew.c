@@ -638,7 +638,52 @@ void chjiggygamenew_entrypoint_1(void)
 }
 #endif
 
+extern u8 D_80803DE4_chjiggygamenew[];
+extern u8 D_80803DF8_chjiggygamenew[];
+extern s32 func_80014F00(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/chjiggygamenew_entrypoint_2.s")
+#else
+// NONMATCHING: table bytes read as D_80803DF8+1/+3/+5 here vs separate D_80803DF9/DFB/DFD labels,
+// register choice and instruction scheduling; same multu/addiu/sll/addu/lhu/sh sequence
+void chjiggygamenew_entrypoint_2(void)
+{
+    u16 *t;
+    u8 *tab;
+    s32 i;
+    s32 idx;
+
+    t = (u16 *)func_80014F00();
+    if (_glglobalsettings_entrypoint_3()) {
+        tab = D_80803DF8_chjiggygamenew;
+        idx = tab[1] * 0x130 + tab[0];
+        t[idx] = t[idx - 1];
+        idx = tab[3] * 0x130 + tab[2];
+        t[idx] = t[idx - 1];
+        idx = tab[5] * 0x130 + tab[4];
+        t[idx] = t[idx - 1];
+    } else {
+        tab = D_80803DE4_chjiggygamenew;
+        idx = tab[1] * 0x130 + tab[0];
+        t[idx] = t[idx - 1];
+        idx = tab[3] * 0x130 + tab[2];
+        t[idx] = t[idx - 1];
+        tab += 4;
+        for (i = 0; i < 2; i++) {
+            idx = tab[1] * 0x130 + tab[0];
+            t[idx] = t[idx - 1];
+            idx = tab[3] * 0x130 + tab[2];
+            t[idx] = t[idx - 1];
+            idx = tab[5] * 0x130 + tab[4];
+            t[idx] = t[idx - 1];
+            idx = tab[7] * 0x130 + tab[6];
+            t[idx] = t[idx - 1];
+            tab += 8;
+        }
+    }
+}
+#endif
 
 extern ActorData D_80803E50_chjiggygamenew;
 ActorData* chjiggygamenew_entrypoint_3()
