@@ -1,0 +1,6 @@
+# Sources compiled WITHOUT -DNONMATCHING even in a NONMATCHING build
+# (make NONMATCHING=1).  One path per line, relative to the repo root.
+#
+# Use this for files whose NONMATCHING C does not compile in this tree yet, or
+# whose fallback body is known to break the boot.  Empty means every .c file is
+# built from its C fallback.
