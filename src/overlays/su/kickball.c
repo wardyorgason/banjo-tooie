@@ -10,6 +10,8 @@ extern f32 D_80801234_sukickball[];
 extern Vec3f D_80801200_sukickball;
 extern Vec3f D_80801228_sukickball;
 extern Vec3f D_8080120C_sukickball;
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+void func_800EFDE8(f32*, f32*, f32*);
 void func_800DF47C(s32 (*)(Actor*), Actor*);
 f32 func_800138D0(f32);
 s32 func_801015D0(Actor*);
@@ -168,7 +170,79 @@ void sukickball_entrypoint_4(s32 arg0, f32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_5.s")
+#else
+// NONMATCHING: stack frame 104 vs 112 (slot offsets), float constants .rodata vs R_ labels
+s32 sukickball_entrypoint_5(Actor* arg0, f32* arg1)
+{
+    Vec3f out;
+    Vec3f diff;
+    Vec3f copy;
+    s32 ret;
+    Vec3f tmp;
+
+    ret = 0;
+    ml_getdiff_vec3f(diff.f, arg0->position, arg1);
+    ml_vec3f_copy(copy.f, arg0->position);
+    if (func_800BF340(arg1, copy.f, out.f, 0x20020, 30.0f)) {
+        func_800EFDE8(tmp.f, diff.f, out.f);
+        tmp.f[1] = 0.0f;
+        func_800EFA98(tmp.f, tmp.f, 5.0f);
+        ml_vec3f_sum(arg0->position, copy.f, tmp.f);
+        ml_vec3f_copy(arg1, arg0->position);
+        return 1;
+    }
+    if (arg0->position[2] > 690.0f) {
+        if (arg0->position[0] > -159.0f && arg0->position[0] < 159.0f) {
+            if (arg0->position[2] > 822.0f) {
+                arg0->position[2] = 816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[2] = 690.0f;
+            ret = 1;
+        }
+    }
+    if (arg0->position[2] < -696.0f) {
+        if (arg0->position[0] > -159.0f && arg0->position[0] < 159.0f) {
+            if (arg0->position[2] < -822.0f) {
+                arg0->position[2] = -816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[2] = -690.0f;
+            ret = 1;
+        }
+    }
+    if (arg0->position[0] < -696.0f) {
+        if (arg0->position[2] < 159.0f && arg0->position[2] > -159.0f) {
+            if (arg0->position[0] < -822.0f) {
+                arg0->position[0] = -816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[0] = -690.0f;
+            ret = 1;
+        }
+    }
+    if (arg0->position[0] > 696.0f) {
+        if (arg0->position[2] > -159.0f && arg0->position[2] < 159.0f) {
+            if (arg0->position[0] > 822.0f) {
+                arg0->position[0] = 816.0f;
+                ret = 1;
+            }
+        } else {
+            arg0->position[0] = 690.0f;
+            ret = 1;
+        }
+    }
+    if (ret) {
+        ml_vec3f_copy(arg0->position, arg1);
+    }
+    return ret;
+}
+#endif
 
 s32 sukickball_entrypoint_6(Actor* arg0, s32 arg1)
 {
