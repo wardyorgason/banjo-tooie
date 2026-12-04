@@ -67,7 +67,42 @@ ActorData* chbadbeehive_entrypoint_0()
 {
     return &D_80800B1C_chbadbeehive;
 }
+extern u8 D_8012762C;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_8080000C_chbadbeehive.s")
+#else
+// NONMATCHING: only jtbl/.rodata labels vs jtbl_80800A20 and R_80800A5x
+f32 func_8080000C_chbadbeehive(void)
+{
+    switch (D_8012762C) {
+        case 0x13:
+            return 420.0f;
+        case 0x10:
+            return 440.0f;
+        case 0xF:
+            return 460.0f;
+        case 0x12:
+            return 480.0f;
+        case 0x14:
+            return 500.0f;
+        case 0x15:
+            return 550.0f;
+        case 0x16:
+            return 600.0f;
+        case 0x17:
+            return 650.0f;
+        case 0x18:
+            return 700.0f;
+        case 0x19:
+            return 630.0f;
+        case 0x1A:
+            return 700.0f;
+        case 0x11:
+        default:
+            return 0.0f;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bad/beehive/func_808000EC_chbadbeehive.s")
