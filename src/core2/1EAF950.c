@@ -321,7 +321,38 @@ void* asset_load(s32 id) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6B0C.s")
+#else
+// NONMATCHING: frame 40 vs 32 and register numbers only
+void *func_800D6B0C(s32 arg0)
+{
+    unkD_8012B800 *p;
+    s32 idx;
+
+    idx = func_800D6254(arg0);
+    if (idx != -1) {
+        D_8012BE64 = arg0;
+        if (D_8012B800[idx].unk0_1 == 2) {
+            if (func_8001211C() == (s32)D_8012B800[idx].unk0_5) {
+                if (D_8012B800[idx].unk8_17) {
+                    *(u8 *)((u8 *)&D_8012B800[idx] + 9) |= 1;
+                }
+                else {
+                    *(u8 *)((u8 *)&D_8012B800[idx] + 9) |= 2;
+                }
+            }
+            else {
+                *(u8 *)((u8 *)&D_8012B800[idx] + 9) |= 2;
+            }
+        }
+        p = &D_8012B800[idx];
+        p->unk0_5 = func_8001211C();
+        return p->unk4;
+    }
+    return NULL;
+}
+#endif
 
 s32 func_800D6C34(s32 arg0)
 {
