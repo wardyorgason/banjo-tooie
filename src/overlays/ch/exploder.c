@@ -252,7 +252,53 @@ void func_8080067C_chexploder(Actor* arg0, u8* arg1, f32* arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800834_chexploder.s")
+extern s32 D_80801BB0_chexploder[];
+extern s32 D_80801BD8_chexploder[];
+extern s32 D_80801BE4_chexploder[];
+extern s32 D_80801BF0_chexploder[];
+extern s32 D_80801C00_chexploder[];
+s32 func_800B5BE4(s32);
+s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+f32 ml_vec3f_magnitude_sq(f32[3]);
+
+void func_80800834_chexploder(Actor* arg0, u8* arg1, f32* arg2)
+{
+    u8* mem;
+    s32 o1;
+    s32 o2;
+    s32 o3;
+    s32 o4;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg1[0x38] >= 3) {
+        return;
+    }
+    if (ml_vec3f_magnitude_sq((f32*)(arg1 + 0x18)) < 90000.0f) {
+        return;
+    }
+    switch (mem[0x13]) {
+    case 1:
+        o1 = func_800B5BE4(0x18);
+        func_800BABB8(o1, arg2, NULL, *(f32*)(mem + 0x58), D_80801BB0_chexploder);
+        func_800BABB8(o1, arg2, NULL, *(f32*)(mem + 0x58), D_80801BD8_chexploder);
+        break;
+    case 2:
+        o2 = func_800B5BE4(0x18);
+        func_800BABB8(o2, arg2, NULL, *(f32*)(mem + 0x58), D_80801BB0_chexploder);
+        func_800BABB8(o2, arg2, NULL, *(f32*)(mem + 0x58), D_80801BE4_chexploder);
+        break;
+    case 3:
+        o3 = func_800B5BE4(0x18);
+        func_800BABB8(o3, arg2, NULL, *(f32*)(mem + 0x58), D_80801BB0_chexploder);
+        func_800BABB8(o3, arg2, NULL, *(f32*)(mem + 0x58), D_80801BF0_chexploder);
+        break;
+    case 4:
+        o4 = func_800B5BE4(0x18);
+        func_800BABB8(o4, arg2, NULL, *(f32*)(mem + 0x58), D_80801BB0_chexploder);
+        func_800BABB8(o4, arg2, NULL, *(f32*)(mem + 0x58), D_80801C00_chexploder);
+        break;
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800A18_chexploder.s")
