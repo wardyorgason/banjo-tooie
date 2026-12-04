@@ -207,7 +207,98 @@ void func_8080068C_chmonsterinterior(Actor *arg0)
 }
 #endif
 
+void _susubgame_entrypoint_6(Actor *, void *, s32, s32, s32);
+void func_80108BD4(Actor *, s32);
+void func_800F82D4(s32, s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_8080078C_chmonsterinterior.s")
+#else
+// NONMATCHING: only the jump table label / .rodata position differs
+void func_8080078C_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *p = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+    case 0x17F2:
+    case 0x181A:
+        if (arg2 > 0) {
+            _susubgame_entrypoint_6(arg0, p + 0x10, 3, 0x20, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17F3, 0x44, 0, 0xB3);
+            func_80108B04(arg0, 0);
+        } else {
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, 0, 0xB3);
+        }
+        _gcfrontend_entrypoint_9(0x6B);
+        break;
+    case 0x17F3:
+        _susubgame_entrypoint_5(arg0, (s32)(p + 0x10), 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, 0, 0xB3);
+        break;
+    case 0xCEB:
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 6);
+        if (func_800D395C()) {
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else if (arg2 > 0) {
+            _gcgoto_entrypoint_1(0x123, 1);
+        } else {
+            func_80108BD4(arg0, 0xCEB);
+        }
+        break;
+    case 0xCEC:
+        func_80108BD4(arg0, 0xCEC);
+        break;
+    case 0x17FA:
+        _susubgame_entrypoint_6(arg0, p + 0x10, 6, 0x20, 0);
+        collectable_spawnItem(0x2E, 1, 0, 1, 0);
+        break;
+    case 0x17F4:
+    case 0x17F5:
+    case 0x17F6:
+    case 0x17F8:
+    case 0x17F9:
+    case 0x17FB:
+    case 0x17FC:
+    case 0x17FD:
+    case 0x17FE:
+    case 0x17FF:
+    case 0x1800:
+    case 0x1801:
+    case 0x1802:
+    case 0x1803:
+    case 0x1804:
+    case 0x1805:
+    case 0x1806:
+    case 0x180A:
+    case 0x180B:
+    case 0x180C:
+    case 0x180D:
+    case 0x180E:
+    case 0x180F:
+    case 0x1810:
+    case 0x1811:
+    case 0x1812:
+    case 0x1813:
+    case 0x1814:
+    case 0x1815:
+    case 0x1816:
+    case 0x1817:
+    case 0x1818:
+    case 0x1819:
+        break;
+    case 0x17F7:
+    case 0x1807:
+    case 0x1808:
+    case 0x1809:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, 0, 0xB3);
+        break;
+    }
+}
+#endif
 
 s32 func_800D211C(s32);
 s32 func_808009C0_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
