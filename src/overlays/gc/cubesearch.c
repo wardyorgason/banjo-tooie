@@ -8,6 +8,14 @@ void func_800EB880(s32*, s32, u32);
 void func_800EB8C0(s32);
 void func_800EBB30(s32*, s32*);
 s16** func_800BDD24(s32*);
+s32 gccubesearch_entrypoint_4(s32, f32*, s32);
+s32 gccubesearch_entrypoint_8(s32*, s32*, s32, s32*);
+void func_800BE554(s32*, s32*);
+s32 func_800D2E90(s32);
+s16* func_800BDAD4(s32*);
+void func_800BD64C(s32*, f32*, s32*);
+Prop* func_800E9BF4(s16*, s32);
+s32 func_800E9DC4(s16*);
 
 Prop* gccubesearch_entrypoint_0(s32 arg0, Actor* arg1)
 {
@@ -66,7 +74,50 @@ s32 func_80800160_gccubesearch(s32 arg0, s32 arg1, s32 arg2)
     return (arg0 * arg0) + (arg1 * arg1) + (arg2 * arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_4.s")
+#else
+// NONMATCHING: locals 20 bytes higher (point at sp+0x34 vs sp+0x48 area) and one scheduling swap
+s32 gccubesearch_entrypoint_4(s32 arg0, f32* arg1, s32 arg2)
+{
+    s32 sp4C[0x28];
+    s16 sp34[3];
+    s32 i;
+    s32 n;
+    s32 best;
+    s32 min;
+    s32* p;
+    s32 d;
+
+    best = 0;
+    min = 0x7FFFFFFF;
+    sp34[0] = arg1[0];
+    sp34[1] = arg1[1];
+    sp34[2] = arg1[2];
+    if (arg2 == 0) {
+        n = gccubesearch_entrypoint_7(arg0, sp4C, 0x28);
+    } else {
+        n = gccubesearch_entrypoint_8(arg0, sp4C, 0x28, (s32*)arg1);
+    }
+    if (n == 0) {
+        return 0;
+    }
+    i = 0;
+    if (n > 0) {
+        p = sp4C;
+        do {
+            d = func_80800160_gccubesearch(sp34[0] - *(s16*)((u8*)*p + 0), sp34[1] - *(s16*)((u8*)*p + 2), sp34[2] - *(s16*)((u8*)*p + 4));
+            i++;
+            if (d < min) {
+                min = d;
+                best = *p;
+            }
+            p++;
+        } while (i != n);
+    }
+    return best;
+}
+#endif
 
 void gccubesearch_entrypoint_5(s32 arg0, s32 arg1)
 {
@@ -196,6 +247,48 @@ void gccubesearch_entrypoint_16(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     func_800EBB30((s32*)arg1, (s32*)arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_17.s")
+#else
+// NONMATCHING: start/end arrays 4 bytes higher (stack slots only)
+s16* gccubesearch_entrypoint_17(s32 arg0, s16** arg1)
+{
+    s32 pos[3];
+    s32 start[3];
+    s32 end[3];
+    s32* cube;
+    Prop* p;
+    u32 q;
+
+    func_800BE554(start, end);
+    for (pos[1] = start[1]; pos[1] <= end[1]; pos[1]++) {
+        if (func_800D2E90(pos[1] - start[1]) == 0) {
+            continue;
+        }
+        for (pos[0] = start[0]; pos[0] <= end[0]; pos[0]++) {
+            for (pos[2] = start[2]; pos[2] <= end[2]; pos[2]++) {
+                cube = func_800BDAD4(pos);
+                if (cube != NULL) {
+                    p = func_800E9D68((s16*)cube);
+                    q = func_800E9D90((s16*)cube);
+                    while ((u32)p < q) {
+                        if (arg0 == (s32)((*(u32*)((u8*)p + 0x10)) >> 21)) {
+                            if (arg1 != NULL) {
+                                *arg1 = (s16*)cube;
+                            }
+                            return (s16*)p;
+                        }
+                        p++;
+                    }
+                }
+            }
+        }
+    }
+    if (arg1 != NULL) {
+        *arg1 = NULL;
+    }
+    return NULL;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_18.s")
