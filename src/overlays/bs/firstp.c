@@ -4242,10 +4242,63 @@ s32 bsfirstp_entrypoint_33(s32 arg0)
     return D_8080B5A0_bsfirstp[arg0];
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808078F4_bsfirstp.s")
-
 void func_800936CC(PlayerState*, s32);
 void func_8009359C(PlayerState*, s32);
+void func_8009316C(PlayerState*, s32);
+void func_800936D8(PlayerState*, f32);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_808078F4_bsfirstp.s")
+#else
+// NONMATCHING: the by-value pair reaches the callee through a stack temp (lwl/lwr/swl/swr) instead of a1, saved callee pointers in swapped slots, bnezl vs bnez
+void func_808078F4_bsfirstp(PlayerState* self)
+{
+    u8* temp1;
+    u8* temp2;
+    s16 sp2C[2];
+    s16 sp28[2];
+    f32 f0;
+    FirstpPair pair;
+
+    temp1 = (u8*)func_80802484_bsfirstp();
+    temp2 = (u8*)func_80802458_bsfirstp();
+    if (func_800D3948() == 0) {
+        if (bs_getDragonKazooieState() != 0) {
+            sp2C[0] = 0x726;
+            sp2C[1] = 0x725;
+            sp28[0] = 0;
+            sp28[1] = 0;
+        } else {
+            pair.a = 0;
+            pair.b = 0;
+            func_80802AA8_bsfirstp(self, pair, sp2C, sp28);
+        }
+    } else {
+        pair.a = 0;
+        pair.b = (s16)func_800A940C(self->unk184);
+        func_80802AA8_bsfirstp(self, pair, sp2C, sp28);
+    }
+    if (func_800D3948() != 0) {
+        f0 = *(f32*)(temp1 + 0x44);
+    } else {
+        f0 = 1.0f;
+    }
+    func_80092EC8(self, sp2C[0]);
+    if (sp28[0] != 0) {
+        func_8009312C(self, sp28[0]);
+    }
+    func_80093230(self, f0);
+    func_8008CF7C(self);
+    func_800936CC(self, 2);
+    func_8009359C(self, sp2C[1]);
+    if (sp28[1] != 0) {
+        func_8009316C(self, sp28[1]);
+    }
+    func_800936D8(self, *(f32*)(temp1 + 0xC));
+    func_8009E55C(self, 0, *(f32*)(temp2 + 0x0));
+    func_8009E55C(self, 1, *(f32*)(temp2 + 0x4));
+}
+#endif
 
 void func_80807A70_bsfirstp(PlayerState* self)
 {
