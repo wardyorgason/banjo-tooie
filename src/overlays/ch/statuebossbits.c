@@ -110,7 +110,7 @@ s32 func_80800224_chstatuebossbits(s32* arg0, s32 arg1, s32 arg2) {
 
     ret = 0;
     if (arg1 == 0x40) {
-        func_80800270_chstatuebossbits(arg0, arg1, arg2);
+        func_80800270_chstatuebossbits((u8*)arg0);
         func_800FFA88((Unk80132ED0*)arg0[0]);
         ret = 1;
     }
