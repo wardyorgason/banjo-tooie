@@ -671,7 +671,39 @@ s32 func_800D7DE8(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8070.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8588.s")
+#else
+// NONMATCHING: loop-back branch emitted beqzl+b instead of bnezl (branch-likely inversion), sw v0 scheduling
+s32 func_800D8588(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 total;
+    u8 *p;
+    s32 ret;
+
+    total = 0;
+    p = func_80105494((Actor *)arg0);
+    D_8012BE70.unk18C = 0;
+    for (;;) {
+        total += func_800D8070(arg0, arg1, arg2, arg3);
+        if (D_8012BE70.unk18C != 0) {
+            D_8012BE70.unk18C = 0;
+        } else {
+            break;
+        }
+    }
+    if (*p != 0) {
+        _glsplinecs_entrypoint_1(&D_8012BE70, arg0);
+    }
+    if (total != 0) {
+        ret = 1;
+    }
+    else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 void func_800D8648(s32 arg0, f32 *arg1)
 {
