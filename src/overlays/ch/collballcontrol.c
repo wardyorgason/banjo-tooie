@@ -668,7 +668,39 @@ s32 func_8080237C_chcollballcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808023FC_chcollballcontrol.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80802764_chcollballcontrol.s")
+extern s32 *func_800BE3F8(f32 *);
+void func_808028D0_chcollballcontrol(Actor *arg0, Actor *arg1);
+
+void func_80802764_chcollballcontrol(Actor *arg0)
+{
+    s32 *list;
+    CollBallEnt *e;
+    CollBallEnt *end;
+    Unk80132ED0 *o;
+
+    list = func_800BE3F8(arg0->position);
+    while (*list != 0) {
+        e = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; e < end; e++) {
+            if (e->unk8 & 1) {
+                o = e->unk0;
+                if (o != arg0->unk0) {
+                    if (o->unk24_22 == 0x44 || o->unk24_22 == 0x42 || o->unk24_22 == 0x43) {
+                        func_808028D0_chcollballcontrol(arg0, func_80106790(o));
+                    }
+                    if (o->unk24_22 == 0) {
+                        func_80802964_chcollballcontrol(arg0, o->unk18_5);
+                    }
+                    if (o->unk24_22 == 0x40) {
+                        func_808029D8_chcollballcontrol(arg0, func_80106790(o));
+                    }
+                }
+            }
+        }
+        list++;
+    }
+}
 
 void func_808028D0_chcollballcontrol(Actor *arg0, Actor *arg1)
 {
