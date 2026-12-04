@@ -334,7 +334,63 @@ void func_80800CBC_chmusicmenu(Actor* arg0)
     flag_setValue(i + 0x53E, flag_getValue(0x43));
 }
 
+s32 func_8010C500(Actor*);
+s32 func_80016B30(s32, s32);
+s32 timer_reachedZero_dupe(f32*);
+void func_80800000_chmusicmenu(Actor*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800DA4_chmusicmenu.s")
+#else
+// NONMATCHING: jtbl label in .rodata, li a2,0 vs move a2,zero
+void func_80800DA4_chmusicmenu(Actor* arg0)
+{
+    switch (((u32)*(u16*)((u8*)arg0 + 0x72)) >> 10) {
+    case 4:
+        if (func_8010C500(arg0)) {
+            if (!flag_getValue(0x3E1)) {
+                func_80800930_chmusicmenu(arg0, 5);
+                flag_setValueTrue(0x3E1);
+            } else if (func_80016B30(0, 1)) {
+                func_80800930_chmusicmenu(arg0, 5);
+            }
+        }
+        break;
+    case 2:
+        if (arg0->unk64_19) {
+            if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x2C))) {
+                func_80800560_chmusicmenu(arg0, ((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7, 0);
+                *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
+            }
+        }
+        /* fallthrough */
+    case 1:
+        if (((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) {
+            if (func_800FCCD4(((u32)*(u16*)((u8*)arg0 + 0x76)) >> 7) && !arg0->unk64_19) {
+                func_80800400_chmusicmenu(arg0);
+            }
+            if (timer_reachedZero_dupe((f32*)((u8*)arg0 + 0x58))) {
+                func_80800000_chmusicmenu(arg0);
+            }
+        }
+        _gcnewoption_entrypoint_0((OptionState*)actor_getAdditionalMem(arg0, 1));
+        break;
+    case 3:
+        func_80800930_chmusicmenu(arg0, 4);
+        break;
+    case 5:
+    case 6:
+        break;
+    case 7:
+        if (func_8010C500(arg0)) {
+            _subaddiedialog_entrypoint_11(*(Unk80132ED0**)arg0, 0x1048, 0xF, (f32*)((u8*)arg0 + 4), 0x6F);
+            flag_setValueTrue(0x344);
+            func_80800930_chmusicmenu(arg0, 6);
+        }
+        break;
+    }
+}
+#endif
 
 void func_80800F50_chmusicmenu(Actor* arg0)
 {
