@@ -47,6 +47,14 @@ u8 _subaddieaudioquick_entrypoint_1(Actor *, f32 *);
 void func_800C3868(u8, f32, f32, f32, f32);
 u8 func_800C4350(u8, f32 *, s16 *);
 extern s16 D_80803008_chinflatableboss[];
+extern s32 D_80802F68_chinflatableboss[];
+int func_800F0064(f32 *, f32, f32 *);
+f32 func_800F15F8(f32, f32, f32);
+f32 func_80102D78(Actor *, f32 *);
+void func_80102BF8(Actor *, f32, f32, f32);
+void func_8010C3A8(Actor *, u32, f32);
+f32 func_80101F24(Actor *);
+f32 func_800F3780(f32, s32[], s32);
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -187,7 +195,37 @@ void func_80801AD8_chinflatableboss(Actor *arg0, s32 arg1, f32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801B04_chinflatableboss.s")
+#else
+// NONMATCHING: one spilled-pointer stack slot (sp+0x20 vs sp+0x24) only
+void func_80801B04_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 *p;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    p = (f32 *)arg0->actorData;
+    arg0->unk54 = func_80102D78(arg0, p);
+    *(f32 *)((u8 *)arg0 + 0x24) = func_800F15F8(*(f32 *)((u8 *)arg0 + 0x24), *(f32 *)(mem + 0x40), time_getDelta() * 200.0f);
+    func_80102BF8(arg0, 0.1f, 3.0f, 60.0f);
+    func_8010C3A8(arg0, 5, func_800F3780(func_80101F24(arg0), D_80802F68_chinflatableboss, 5));
+    if (func_800F0064(p, 400.0f, arg0->position)) {
+        if (mem[0x497] != 0) {
+            func_80800F84_chinflatableboss(arg0, 7);
+            ml_vec3f_copy(p, (f32 *)(mem + 0x10));
+            mem[0x497] = 0;
+            arg0->unk58 = rand_fBounded(4.0f, 6.0f);
+        } else if (mem[0x493] == 0) {
+            func_80800F84_chinflatableboss(arg0, 9);
+            arg0->unk58 = rand_fBounded(6.0f, 8.0f);
+        } else {
+            func_80800F84_chinflatableboss(arg0, 10);
+        }
+        func_8008B1C8(func_80104248(arg0), 0.8f);
+    }
+}
+#endif
 
 s32 func_80801CB4_chinflatableboss(Actor *arg0);
 
