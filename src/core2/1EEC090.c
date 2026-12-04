@@ -530,7 +530,81 @@ s32 func_8011447C(f32* arg0, f32* arg1)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011458C.s")
+#else
+// NONMATCHING: s7 saved-reg order, sp60 slot at 92 vs 96, rodata vs R_ label
+typedef struct {
+    u8 pad0[0x14];
+    u16 unk14;
+    u16 pad16;
+    u16 pad18_15 : 15;
+    u16 unk18_0 : 1;
+} Unk8458C_Obj;
+
+typedef struct {
+    Unk8458C_Obj* unk0;
+    s32 unk4;
+    u32 pad8_5 : 27;
+    u32 unk8_4 : 1;
+    u32 unk8_3 : 1;
+    u32 unk8_2 : 1;
+    u32 unk8_1 : 1;
+    u32 unk8_0 : 1;
+} Unk8458C_Item;
+
+s16** func_800BE444(s32);
+Unk8458C_Item* func_800E9E88(s16*);
+Unk8458C_Item* func_800E9EB4(s16*);
+Actor* func_80106790(Unk80132ED0*);
+s32 func_801072A8(Actor*);
+f32 func_800EC75C(s32, f32*);
+
+s32 func_8011458C(f32* arg0, s32 arg1, f32* arg2)
+{
+    s16** list;
+    Unk8458C_Item* p;
+    Unk8458C_Item* end;
+    Unk8458C_Obj* obj;
+    Actor* actor;
+    s32 ret;
+    f32 sp60[3];
+
+    ret = 0;
+    list = func_800BE444(arg1);
+    for (; *list != 0; list++) {
+        p = func_800E9E88(*list);
+        end = func_800E9EB4(*list);
+        for (; p < end; p++) {
+            if (p->unk8_4 && p->unk8_0 && !p->unk8_3) {
+                obj = p->unk0;
+                if (obj->unk18_0 && obj->unk14 != 0 && obj->unk14 != 0xFFFF) {
+                    actor = func_80106790((Unk80132ED0*)obj);
+                    if (actor->unk94_14 && !actor->unk64_17 && func_801072A8(actor) == 0) {
+                        if (func_801143A4(arg0, sp60, func_800EC75C((s32)obj, sp60) * 0.8f, arg2) != 0) {
+                            ret = 1;
+                            if (*arg2 < 0.0f) {
+                                *arg2 = 0.0f;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (p >= end) {
+            continue;
+        }
+        break;
+    }
+    if (ret != 0) {
+        if (*arg2 < 25.0f) {
+            *arg2 = 25.0f;
+        }
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114774.s")
 
