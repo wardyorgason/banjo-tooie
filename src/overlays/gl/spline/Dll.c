@@ -55,7 +55,15 @@ s32 func_80800000_glsplineDll(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3,
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/glsplineDll_entrypoint_0.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/func_80800C70_glsplineDll.s")
+s32 func_80800C70_glsplineDll(void) {
+    s32 i;
+
+    i = 0;
+    while (D_8012762C != D_80800FC8_glsplineDll[i].id && D_80800FC8_glsplineDll[i].id != -1) {
+        i++;
+    }
+    return D_80800FC8_glsplineDll[i].val;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/spline/Dll/glsplineDll_entrypoint_1.s")
