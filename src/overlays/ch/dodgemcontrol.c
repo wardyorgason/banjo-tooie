@@ -256,7 +256,29 @@ s32 func_8080040C_chdodgemcontrol(Actor *arg0, f32 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808004E4_chdodgemcontrol.s")
+#else
+// NONMATCHING: frame 64 vs 72 (stack slots of mem/sp38/spill 8 bytes off), temp registers, scheduling of a1/move before ml_vec3f_copy
+void func_808004E4_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *spawn;
+    u8 *mem;
+    f32 sp38[3];
+
+    spawn = func_801084B0(0x37F, &arg0);
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    spawn->unk3C = arg0->unk0;
+    mem[0xAC + arg1] = 1;
+    mem[0xB6 + arg1] = func_80800350_chdodgemcontrol();
+    *(u16 *)((u8 *)spawn + 0x6E) = (*(u16 *)((u8 *)spawn + 0x6E) & 0xFE00) | (arg1 & 0x1FF);
+    do {
+        func_808003B0_chdodgemcontrol(sp38);
+    } while (func_8080040C_chdodgemcontrol(arg0, sp38, arg1) == 0);
+    ml_vec3f_copy(spawn->position, sp38);
+    ml_vec3f_copy((f32 *)(mem + 0x34 + arg1 * 12), spawn->position);
+}
+#endif
 
 s32 func_808005CC_chdodgemcontrol(s32 arg0)
 {
