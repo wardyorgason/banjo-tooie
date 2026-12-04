@@ -18,7 +18,8 @@ typedef struct {
     /* 0x154 */ f32 unk154;
     /* 0x158 */ f32 unk158[3];
     /* 0x164 */ f32 unk164[3];
-    /* 0x170 */ u8 pad170[0x188 - 0x170];
+    /* 0x170 */ f32 unk170[3];
+    /* 0x17C */ f32 unk17C[3];
     /* 0x188 */ f32 unk188[3];
     /* 0x194 */ u8 pad194[0x200 - 0x194];
     /* 0x200 */ f32 unk200[3];
@@ -105,6 +106,12 @@ s32 func_800F05F8(f32*, f32*, f32*, f32, f32*);
 void func_800F0EF0(s32, f32*);
 void ml_vec3f_clear(f32[3]);
 s16 func_8001B668(s32, s32);
+f32 time_getDelta(void);
+extern u8 _mlspline_entrypoint_8[];
+f32 _mlspline_entrypoint_13(u8, s32*, f32, f32, f32, s32);
+void _mlspline_entrypoint_4(f32, s32, f32*, f32*);
+void _ncpod_entrypoint_8(s32, f32*, f32*);
+void _ncpod_entrypoint_9(s32, f32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -684,7 +691,61 @@ s32 func_80801504_ncpoddialog(NcPodDialog *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808015CC_ncpoddialog.s")
+#else
+// NONMATCHING: case-block order of the 0/1/2 bounds switch, f-register numbers, spill slots (44 vs 48), .rodata vs R_ labels
+s32 func_808015CC_ncpoddialog(NcPodDialog *arg0, s32 arg1)
+{
+    f32 outMin;
+    f32 outMax;
+    s32 v;
+    f32 *p;
+
+    p = arg0->unk58;
+    switch (arg0->unk213) {
+    case 0:
+        outMin = 125.0f;
+        outMax = 500.0f;
+        break;
+    case 1:
+        outMin = 5000.0f;
+        outMax = 5000.0f;
+        break;
+    case 2:
+        outMin = 10.0f;
+        outMax = 20.0f;
+        break;
+    }
+    if (arg0->unk20C < 0.15f) {
+        arg0->unk154 = ml_map_f(arg0->unk20C, 0.0f, 0.15f, outMin, outMax);
+    } else if (0.85f < arg0->unk20C) {
+        arg0->unk154 = ml_map_f(arg0->unk20C, 0.85f, 1.0f, outMax, outMin);
+    }
+    if (arg0->unk20C < 1.0f) {
+        if (arg0->unk213 == 1) {
+            arg0->unk20C = 1.0f;
+        } else {
+            arg0->unk20C = _mlspline_entrypoint_13(10, (s32 *)arg0->unk58, arg0->unk20C,
+                                                  time_getDelta() * arg0->unk154, 1.0f,
+                                                  (s32)_mlspline_entrypoint_8);
+        }
+    } else {
+        arg0->unk20C = 1.0f;
+        v = func_80110024(arg1);
+        if (_ncpod_entrypoint_5((NcPodDialog *)arg1, v, 0x58, arg0->unk211, 0) == 4) {
+            return 4;
+        }
+        func_80800338_ncpoddialog(arg0, arg1, 1);
+        p = arg0->unk58;
+    }
+    _mlspline_entrypoint_4(arg0->unk20C, 10, p, arg0->unk170);
+    _mlspline_entrypoint_4(arg0->unk20C, 10, arg0->unkD0, arg0->unk17C);
+    _ncpod_entrypoint_8(func_80110024(arg1), arg0->unk170, arg0->unk17C);
+    _ncpod_entrypoint_9(func_80110024(arg1), 40.0f);
+    return 0;
+}
+#endif
 
 void func_808017F4_ncpoddialog(NcPodDialog *arg0, s32 arg1)
 {
