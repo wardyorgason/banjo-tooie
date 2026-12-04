@@ -44,6 +44,11 @@ extern void func_800AE40C(s16, s32, s32);
 extern void func_800F23D0(MtxF*, s32, s32);
 extern f32 sqrtf(f32);
 extern s32 D_80801950_chnewfreezy[3];
+extern void func_8010D254(f32*);
+extern f32 func_800F1DF4(f32*, f32*);
+extern f32 rand_fBounded(f32, f32);
+extern void func_800EEC30(f32[3], f32, f32, f32);
+extern void _sufreezy_entrypoint_4(Unk80132ED0*, s32);
 
 void func_80800000_chnewfreezy()
 {
