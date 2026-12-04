@@ -445,7 +445,35 @@ void func_800C0984(Gfx **arg0) {
 void func_800C0A2C(void) {
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E99980/func_800C0A34.s")
+s32 func_800C0A34(void) {
+    s32 var_s1;
+    s32 var_s0;
+    s32 var_s2;
+
+    var_s1 = D_8012762C && func_800C95D4() && !func_800C9510() && !func_800C0638();
+    var_s0 = var_s1;
+    if (func_800D3948() == 0) {
+        var_s2 = character_getActiveIndex();
+        var_s1 = func_800F6438(var_s2) && !func_800DB9B0();
+        var_s0 = var_s0 & var_s1;
+        if (var_s0 != 0 && func_800F6774(var_s2) != 0 && func_80015FA0(0) == 1) {
+            D_80128AF4 = 0;
+            return 1;
+        }
+    } else if (var_s1 != 0) {
+        var_s2 = _gcstatusDll_entrypoint_11();
+        var_s1 = flag_getValue(0x6B6) && !flag_getValue(0x6E3);
+        for (var_s0 = 0; var_s0 < var_s2; var_s0++) {
+            if (func_80015FA0(var_s0) == 1) {
+                if (var_s1 != 0 || (func_800F6438(var_s0) != 0 && func_800F6774(var_s0) != 0)) {
+                    D_80128AF4 = var_s0;
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 s32 func_800C0BB4()
 {
