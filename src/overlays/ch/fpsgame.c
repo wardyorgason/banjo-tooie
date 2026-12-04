@@ -333,7 +333,97 @@ void func_80800BCC_chfpsgame(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+void func_80801814_chfpsgame(Actor*);
+void func_808018B0_chfpsgame(Actor*);
+void func_80801C9C_chfpsgame(Actor*);
+void func_8010A828(Actor*, s32);
+s32 character_getActiveIndex(void);
+s32 character_getTransform(s32);
+void func_800FDC28(s32);
+void func_800FC6B0(s32);
+void func_80101238(s32, s32);
+s32 _sumultiscore_entrypoint_9(void*, s32, s32, s32);
+s32 _sumultiscore_entrypoint_10(void*, s32);
+void func_800AA20C(s32, s32);
+void _gcfrontend_entrypoint_10(void);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fpsgame/func_80800CF8_chfpsgame.s")
+#else
+// NONMATCHING: s0-s3 register colouring differs; case 5 loop index spilled to the stack in the original
+void func_80800CF8_chfpsgame(Actor* arg0, s32 arg1)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 v;
+    s32 best;
+    u8* sm;
+    s32 t;
+
+    switch (arg1) {
+        case 0:
+            func_80800138_chfpsgame(1);
+            break;
+        case 1:
+            func_8080000C_chfpsgame(arg0, 0, 0);
+            break;
+        case 2:
+            func_80800138_chfpsgame(0);
+            func_8010A828(arg0, 0x18);
+            func_80801814_chfpsgame(arg0);
+            t = character_getTransform(character_getActiveIndex());
+            if (t == 6 || t == 0xC) {
+                func_800FDC28(0xC);
+            }
+            break;
+        case 3:
+            *(f32*)(mem + 0x554) = 2.0f;
+            func_8080000C_chfpsgame(arg0, 0, 1);
+            break;
+        case 4:
+            func_80800138_chfpsgame(1);
+            func_8080000C_chfpsgame(arg0, 0, 1);
+            func_808018B0_chfpsgame(arg0);
+            func_80801C9C_chfpsgame(arg0);
+            func_80101238(0x78, 0);
+            break;
+        case 5:
+            for (i = 0; i < *(s32*)mem; i++) {
+                func_808013DC_chfpsgame(arg0, i, 4);
+            }
+            func_800FC6B0(0x16);
+            t = character_getTransform(character_getActiveIndex());
+            if (t == 6 || t == 0xC) {
+                func_800FDC28(0);
+            }
+            break;
+        case 6:
+            sm = mem + 0x14;
+            best = _sumultiscore_entrypoint_8(sm, 0, 2);
+            *(f32*)(mem + 0x554) = 5.0f;
+            _sumultiscore_entrypoint_4(sm, 5, 5, 2);
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                v = _sumultiscore_entrypoint_8(sm, i, 2);
+                _sumultiscore_entrypoint_9(sm, i, 5, v);
+                if (v != best && best < v) {
+                    best = v;
+                }
+            }
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                if (_sumultiscore_entrypoint_8(sm, i, 2) == best) {
+                    _sumultiscore_entrypoint_10(sm, i);
+                }
+            }
+            break;
+        case 7:
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                func_800AA20C(i, _sumultiscore_entrypoint_8(mem + 0x14, i, 2));
+            }
+            _gcfrontend_entrypoint_10();
+            break;
+    }
+    *(s32*)(mem + 0x550) = arg1;
+}
+#endif
 
 s32 func_800C954C(void);
 s32 _subaddiedialog_entrypoint_11(s32, s32, s32, s32, s32);
