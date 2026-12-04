@@ -10,9 +10,12 @@ typedef struct {
     f32 unk14;
     s16 unk18;
     s16 unk1A;
-    u8 pad1C[0x24 - 0x1C];
+    u8 pad1C[0x1E - 0x1C];
+    s16 unk1E;
+    u8 pad20[0x24 - 0x20];
     s16 unk24;
-    u8 pad26[0x46 - 0x26];
+    u8 pad26[0x44 - 0x26];
+    s16 unk44;
     s16 unk46;
     u8 unk48;
 } KlungoMem;
@@ -429,7 +432,79 @@ void func_80802B10_chklungo(Actor *arg0) {
     }
 }
 
+extern Actor* func_801084B0(s32, Actor**);
+extern Actor* func_80108528(s32, f32*, s32, Actor**);
+extern void func_80102FDC(Actor*, f32);
+extern void func_80103DFC(Actor*, f32*);
+extern void func_8010A800(Actor*, s32);
+extern void func_80100120(Actor*);
+extern s32 _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+extern s32 event_sendToActorsOfType(s32, ActorEventId, s32);
+extern f32 D_808038F8_chklungo[];
+extern f32 D_808038FC_chklungo[];
+void func_80801964_chklungo(Actor *arg0, s32 arg1);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/func_80802B84_chklungo.s")
+#else
+// NONMATCHING: stack slot offsets, register numbers, branch-likely, .rodata vs R_ label
+void func_80802B84_chklungo(Actor *arg0, s32 arg1) {
+    KlungoMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 sp34[3];
+    f32 sp24[3];
+    Actor *spawn;
+    Actor *other;
+    s32 a1;
+
+    switch (arg1) {
+        case 0:
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp34) == 0) {
+                func_80103DFC(arg0, sp34);
+            }
+            spawn = func_80108528(0x422, sp34, (s32)arg0->rotation[1], &arg0);
+            spawn->rotation[0] = 180.0f;
+            if (flag_getValue(0x683)) {
+                *(f32 *)((u8 *)spawn + 0x24) = D_808038F8_chklungo[mem->unk8 * 33];
+            } else {
+                *(f32 *)((u8 *)spawn + 0x24) = 0.3f;
+            }
+            if (flag_getValue(0x684) == 0) {
+                spawn->unk58 = D_808038FC_chklungo[mem->unk8 * 33];
+            } else {
+                spawn->unk58 = 0.2f;
+            }
+            func_80102FDC(spawn, arg0->scale);
+            mem->unk6 = 1;
+            break;
+        case 1:
+            func_80103DFC(arg0, sp24);
+            func_80102FDC(func_80108528(0x421, sp24, 0, &arg0), arg0->scale * 1.4f);
+            mem->unk44 = 1;
+            break;
+        case 2:
+            if (arg0->unk70_10 != 0x14) {
+                func_8010A800(arg0, 0);
+                break;
+            }
+            other = func_801084B0(0x41E, &arg0);
+            if (other->unk70_25 == 0) {
+                actor_mark_delete(other);
+                event_sendToActorsOfType(0x41E, 0xA, 0);
+                break;
+            }
+            mem->unk1E = mem->unk1E ^ 1;
+            *(s16 *)((u8 *)actor_getAdditionalMem(other, 0) + 0x1A) = 1;
+            func_80100120(other);
+            func_80102FDC(other, arg0->scale);
+            a1 = 0x15;
+            if (mem->unk1E == 0) {
+                a1 = 0x16;
+            }
+            func_80801964_chklungo(other, a1);
+            break;
+    }
+}
+#endif
 
 s32 func_80802DF4_chklungo(Actor *arg0) {
     s32 idx = ((KlungoMem *)actor_getAdditionalMem(arg0, 0))->unk8;
