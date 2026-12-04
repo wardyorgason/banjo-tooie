@@ -166,7 +166,125 @@ void func_80800470_chtoothyfish(Actor* arg0)
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_808004A4_chtoothyfish.s")
+#else
+// NONMATCHING: stack frame 8 bytes larger, float constants via .rodata vs R_ labels, register numbers, mul operand order
+extern void func_8010A624(Actor*);
+extern void func_8010A63C(Actor*);
+extern f32 time_getDelta(void);
+extern void func_80105A9C(Actor*, f32);
+extern void func_80105834(Actor*);
+extern f32 func_800F1DCC(f32, f32);
+extern s32 func_8010262C(Unk80132ED0*, s32);
+extern void func_800E0AFC(void*, u8, f32, f32, f32, f32);
+extern void func_808003D4_chtoothyfish(Actor*, u8*);
+extern s32 func_80101E14(Actor*, f32);
+extern void func_800EEC30(f32*, f32, f32, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+extern s32 func_8010CAC0(f32*, s32);
+extern s32 bs_getSplitStatus(void);
+extern void func_800E39A8(void*, void*);
+extern void _gcgoto_entrypoint_5(s32, s32, f32);
+extern void func_80090358(f32*, f32, f32, f32);
+extern void func_808002DC_chtoothyfish(Actor*);
+extern s32 rand_percentChance(f32);
+extern void _subaddieskeleton_entrypoint_2(Unk80132ED0*, s32, f32*);
+
+void func_808004A4_chtoothyfish(Actor* arg0)
+{
+    u8* mem;
+    f32 f;
+    f32* q;
+    s32 r;
+    s32 i;
+    f32* p;
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp38[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_19) {
+        func_8010A624(arg0);
+        f = *(f32*)(mem + 0x30);
+    } else {
+        func_8010A63C(arg0);
+        f = *(f32*)(mem + 0x30);
+        if (f < 1.0f) {
+            f = *(f32*)(mem + 0x30) + 0.3f * time_getDelta();
+            *(f32*)(mem + 0x30) = f;
+        }
+    }
+    *(f32*)&arg0->actorData[3] = f * 200.0f;
+    func_80105A9C(arg0, *(f32*)&arg0->actorData[3]);
+    func_80105834(arg0);
+    arg0->rotation[0] = 0.0f;
+    arg0->rotation[1] += func_800F1DCC(arg0->unk54, arg0->rotation[1]) * 0.1f;
+    r = func_8010262C(arg0->unk0, 5);
+    if (r != 0) {
+        q = (f32*)mem;
+        for (i = 0; i < 5; i++) {
+            f = q[6];
+            if (f > 0.005f || f < -0.005f) {
+                q[6] = f * -0.9f;
+                f = q[6];
+            }
+            func_800E0AFC((void*)r, (u8)(0x5A - i), 1.0f, f * 15.0f, f * 15.0f, f * 0.0f);
+            q++;
+        }
+    }
+    if (arg0->unk74_29) {
+        func_808003D4_chtoothyfish(arg0, mem);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        break;
+    case 2:
+        if (func_80101E14(arg0, 0.999f) != 0) {
+            func_808000E8_chtoothyfish(arg0, 1);
+        }
+        break;
+    case 3:
+        if (func_80101E14(arg0, 0.25f) != 0) {
+            func_808000E8_chtoothyfish(arg0, 4);
+        }
+        break;
+    case 4:
+        func_800EEC30(sp50, -arg0->rotation[0] - 30.0f, arg0->rotation[1], arg0->scale * 80.0f);
+        p = arg0->position;
+        ml_vec3f_add(sp50, p);
+        _sudeflect_entrypoint_0(sp50, arg0->scale * 70.0f, arg0->scale * 80.0f, 4);
+        if (func_8010CAC0(sp50, (s32)(arg0->scale * 70.0f)) != 0) {
+            if (bs_getSplitStatus() != 3) {
+                func_800E39A8(mem, mem + 0xC);
+                _gcgoto_entrypoint_5(0xF8, 1, arg0->rotation[1] + 180.0f);
+                arg0->unk64_20 = 1;
+                func_80090358(p, 4.0f, 0.0f, 0.0f);
+                func_808000E8_chtoothyfish(arg0, 5);
+            }
+        }
+        break;
+    case 6:
+        *(f32*)(mem + 0x30) = 0.0f;
+        break;
+    case 5:
+        func_800EEC30(sp44, -arg0->rotation[0] - 20.0f, arg0->rotation[1], arg0->scale * 80.0f);
+        ml_vec3f_add(sp44, arg0->position);
+        if (func_8010CAC0(sp44, (s32)(arg0->scale * 150.0f)) == 0) {
+            func_808000E8_chtoothyfish(arg0, 4);
+        }
+        break;
+    }
+    func_808002DC_chtoothyfish(arg0);
+    if (arg0->unk7C_12) {
+        if (rand_percentChance(0.03f) != 0 || (arg0->unk70_10 == 2 && rand_percentChance(0.1f) != 0)) {
+            _subaddieskeleton_entrypoint_2(arg0->unk0, 6, sp38);
+            func_80800188_chtoothyfish(sp38, 1000.0f, arg0->scale, arg0->rotation[1]);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800908_chtoothyfish.s")
@@ -193,7 +311,94 @@ s32 func_80800908_chtoothyfish(s32 arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_8080096C_chtoothyfish.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toothyfish/func_80800B68_chtoothyfish.s")
+#else
+// NONMATCHING: register allocation (arg1 in s2, &sp38 hoisted into s2), frame 16 bytes larger, jump table label
+extern s32 character_getActiveIndex(void);
+extern void func_8010573C(Actor*, f32);
+extern void func_80103014(Actor*);
+extern void func_800EEC30(f32*, f32, f32, f32);
+extern void ml_vec3f_add(f32*, f32*);
+extern void ml_vec3f_assign_value(f32*, f32, f32, f32);
+extern void func_800F8294(s32, f32*);
+extern void func_800F832C(s32, f32*);
+extern void func_800F608C(s32, s32);
+extern void func_800F497C(s32);
+extern void func_800F4A2C(s32, f32*);
+extern void func_800F49A8(s32, s32);
+extern void func_800F4A00(s32, s32);
+extern void func_8010D5DC(void);
+extern void func_800F49D4(s32, void (*)(void), Unk80132ED0*);
+extern void func_800F4A8C(s32, f32*, f32);
+extern void _capod_entrypoint_13(Unk80132ED0*, s32, s32, s32);
+extern void func_801015D0(Actor*);
+extern void func_800DF744(s32, s32);
+extern void func_80801588_chtoothyfish(Actor*, s32);
+
+s32 func_80800B68_chtoothyfish(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    f32 sp38[3];
+    f32 sp2C[3];
+    f32* p;
+    s32 ch;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x49:
+        if (arg0->unk64_20) {
+        ch = character_getActiveIndex();
+        func_8010573C(arg0, 0.73f);
+        func_80103014(arg0);
+        func_800EEC30(sp38, -arg0->rotation[0], arg0->rotation[1], arg0->scale * 150.0f);
+        p = arg0->position;
+        ml_vec3f_add(sp38, p);
+        ml_vec3f_assign_value(sp2C, 0.0f, arg0->rotation[1], 0.0f);
+        func_800F8294(ch, sp38);
+        func_800F832C(ch, sp2C);
+        func_800F608C(ch, 5);
+        func_800F497C(ch);
+        func_800F4A2C(ch, sp38);
+        func_800F49A8(ch, 1);
+        func_800F4A00(ch, 1);
+        func_800F49D4(ch, func_8010D5DC, arg0->unk0);
+        func_800EEC30(sp38, -arg0->rotation[0], arg0->rotation[1], arg0->scale * 350.0f);
+        ml_vec3f_add(sp38, p);
+        func_800F4A8C(ch, sp38, 2.0f);
+        *(f32*)(mem + 0x30) = 0.0f;
+        arg0->unk64_20 = 0;
+        *((u8*)arg0 + 0x79) |= 0xF0;
+        arg0->unk64_19 = 1;
+        arg0->unk58 = 5.0f;
+        _capod_entrypoint_13(arg0->unk0, 0, 0x2E, 0xA4C);
+        }
+        return 1;
+    case 0x32:
+        arg0->unk64_19 = 0;
+        return 1;
+    case 0x3E:
+        func_8080096C_chtoothyfish(arg0, (Unk80132ED0*)arg2);
+        return 1;
+    case 0x3D:
+        func_80801588_chtoothyfish(arg0, arg2);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        for (i = 0; i < 5; i++) {
+            if (mem[i + 0x34] != 0) {
+                func_800DF744(i + 3, 0);
+            } else {
+                func_800DF744(i + 3, 1);
+            }
+        }
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 extern ActorData D_80801870_chtoothyfish;
 ActorData* chtoothyfish_entrypoint_0()
