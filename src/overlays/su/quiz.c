@@ -143,7 +143,29 @@ void suquiz_entrypoint_2(void) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_3.s")
+s32 suquiz_entrypoint_3(void) {
+    if (flag_getValue(0x441)) {
+        return 4;
+    }
+    if (flag_getValue(0x6E3)) {
+        flag_setValueFalse(0x6E3);
+        flag_setValueFalse(0x6EB);
+        return 5;
+    }
+    switch (flag_getMultipleValue(0x442, 3)) {
+        case 0:
+            return 0;
+        case 1:
+            return 1;
+        case 2:
+            return 2;
+        case 3:
+            return 3;
+        case 4:
+            return 6;
+    }
+    return 0;
+}
 
 s32 suquiz_entrypoint_4(void) {
     switch (flag_getMultipleValue(0x442, 3)) {
