@@ -842,7 +842,115 @@ void chlakemonster_entrypoint_3(f32* arg0, f32* arg1, s32 arg2, s32 arg3)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801A60_chlakemonster.s")
+#else
+// NONMATCHING: frame size, float constant a3 arg built via rodata+mfc1, scheduling
+void chlakemonster_entrypoint_3(f32*, f32*, s32, s32);
+extern s32 D_808020BC_chlakemonster;
+extern s16 D_808022C8_chlakemonster;
+
+void func_80801A60_chlakemonster(Actor* arg0)
+{
+    f32 vec1[3];
+    f32 vec2[3];
+    f32 d;
+    f32 s;
+    s32 r;
+
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        break;
+    case 2:
+        if (arg0->position[1] >= 0.0f)
+        {
+            func_80801790_chlakemonster(arg0, 3);
+            return;
+        }
+        d = time_getDelta();
+        s = arg0->unk50;
+        arg0->unk50 = s + 5.0f;
+        arg0->position[1] += d * s;
+        if (func_8001210C(1) != 0)
+        {
+            vec1[1] = arg0->position[1] + -3050.0f;
+            r = rand_iBounded(0, 3);
+            vec2[1] = vec1[1];
+            switch (r)
+            {
+            case 0:
+                vec1[0] = 30.0f;
+                vec1[2] = 735.0f;
+                vec2[0] = 504.0f;
+                vec2[2] = 1423.0f;
+                chlakemonster_entrypoint_2(vec1, vec2, 0x42480000, -3050.0f);
+                chlakemonster_entrypoint_3(vec1, vec2, 0x42480000, (s32)0xC53EA000);
+                break;
+            case 1:
+                vec2[0] = 504.0f;
+                vec2[2] = 1423.0f;
+                vec1[0] = -194.0f;
+                vec1[2] = 2263.0f;
+                chlakemonster_entrypoint_2(vec1, vec2, 0x42480000, -3050.0f);
+                chlakemonster_entrypoint_3(vec1, vec2, 0x42480000, (s32)0xC53EA000);
+                break;
+            case 2:
+                vec1[0] = -194.0f;
+                vec1[2] = 2263.0f;
+                vec2[0] = 4.0f;
+                vec2[2] = 3081.0f;
+                chlakemonster_entrypoint_2(vec1, vec2, 0x42480000, -3050.0f);
+                chlakemonster_entrypoint_3(vec1, vec2, 0x42480000, (s32)0xC53EA000);
+                break;
+            }
+            if (arg0->unk58 <= 0.0f)
+            {
+                _subaddieaudioquick_entrypoint_2(arg0, vec2, &D_808020BC_chlakemonster);
+                arg0->unk58 = rand_fBounded(1.0f, 2.0f) * 0.15f;
+            }
+            else
+            {
+                arg0->unk58 -= time_getDelta();
+            }
+        }
+        if (arg0->unk5F == 0)
+        {
+            arg0->unk5F = func_800C4350(0, arg0->position, &D_808022C8_chlakemonster);
+            return;
+        }
+        if (arg0->position[1] < -750.0f)
+        {
+            *(f32*)&arg0->actorData[7] = ml_map_f(arg0->position[1], -1000.0f, -850.0f, 0.0f, 32000.0f);
+        }
+        arg0->unk54 = ml_map_f(arg0->position[1], -1000.0f, 0.0f, 0.05f, 1.0f);
+        func_800C3058(arg0->unk5F, (s32)*(f32*)&arg0->actorData[7]);
+        func_800C31DC(arg0->unk5F, arg0->unk54);
+        func_800C4350(arg0->unk5F, (f32*)((u8*)arg0 + 0x18), NULL);
+        return;
+    case 3:
+        if (arg0->unk5F == 0)
+        {
+            return;
+        }
+        if (500.0f < *(f32*)&arg0->actorData[7])
+        {
+            *(f32*)&arg0->actorData[7] *= 0.7f;
+            if (0.05f < arg0->unk54)
+            {
+                arg0->unk54 *= 0.7f;
+            }
+            func_800C3058(arg0->unk5F, (s32)*(f32*)&arg0->actorData[7]);
+            func_800C31DC(arg0->unk5F, arg0->unk54);
+            func_800C4350(arg0->unk5F, (f32*)((u8*)arg0 + 0x18), NULL);
+            return;
+        }
+        func_800C2FDC(arg0->unk5F);
+        arg0->unk5F = 0;
+        return;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lakemonster/func_80801E60_chlakemonster.s")
