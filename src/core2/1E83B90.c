@@ -368,7 +368,69 @@ void func_800ABC58(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 *arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC100.s")
 
+typedef struct {
+    /* 0x00 */ u8 pad0[0x24];
+    /* 0x24 */ void *unk24;
+} Unk800AC100Ret;
+
+extern void ml_vec3f_normalizeMagnitude(f32 *);
+extern s32 func_800ABCE0(void *, void *, f32 *, f32 *, f32 *, f32, s32, Unk800AC100Ret **);
+extern Unk800AC100Ret *func_800AC100(Unk800AC100Ret *, f32 *, f32, f32 *);
+extern void func_800AA3B4(u16 *, u8 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC638.s")
+#else
+// NONMATCHING: stack slots of local vectors, fp scheduling in loop
+s32 func_800AC638(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5, s32 arg6, s32 arg7) {
+    Unk800AC100Ret *spBC;
+    f32 spB0[3];
+    f32 sp94[3];
+    f32 sp88[3];
+    f32 sp74[3];
+    Unk800AC100Ret *r;
+    f32 lo;
+    f32 hi;
+    f32 t;
+    s32 i;
+
+    ml_getdiff_vec3f(sp74, arg3, arg2);
+    if (func_800ABCE0(arg0, arg1, arg2, arg3, sp74, arg4 + 0.5f, arg7, &spBC) == 0) {
+        return 0;
+    }
+    r = func_800AC100(spBC, arg3, arg4, sp88);
+    if (r == NULL) {
+        return 0;
+    }
+    ml_vec3f_copy(arg5, sp88);
+    ml_getdiff_vec3f(spB0, arg3, arg2);
+    ml_vec3f_copy(arg3, arg2);
+    lo = 0.0f;
+    hi = 1.0f;
+    for (i = 0; i < arg6; i++) {
+        Unk800AC100Ret *q;
+        t = (lo + hi) * 0.5f;
+        sp94[0] = spB0[0] * t + arg2[0];
+        sp94[1] = spB0[1] * t + arg2[1];
+        sp94[2] = spB0[2] * t + arg2[2];
+        q = func_800AC100(spBC, sp94, arg4, sp88);
+        if (q != NULL) {
+            hi = t;
+            r = q;
+            ml_vec3f_copy(arg5, sp88);
+        } else {
+            lo = t;
+            ml_vec3f_copy(arg3, sp94);
+        }
+    }
+    if (r == NULL) {
+        return 0;
+    }
+    ml_vec3f_normalizeMagnitude(arg5);
+    func_800AA3B4(r->unk24, arg1);
+    return (s32)r->unk24;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC848.s")
