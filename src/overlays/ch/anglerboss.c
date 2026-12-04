@@ -21,7 +21,7 @@ extern void func_80102FDC(Actor *, f32);
 extern s32 _glcutDll_entrypoint_20();
 extern void func_80102424(Actor *, s32);
 extern s32 flag_getValue(s32);
-extern s16 D_80802F8C_changlerboss[];
+extern s16 D_80802F8C_changlerboss[][9];
 extern s16 D_80803054_changlerboss[];
 extern u32 D_80802FF8_changlerboss[];
 extern void func_800DF744(s32, s32);
@@ -262,7 +262,44 @@ void func_80801070_changlerboss(Actor *arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808012E0_changlerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_808015F4_changlerboss.s")
+#else
+// NONMATCHING: register allocation / pointer-increment scheduling differ
+void func_808015F4_changlerboss(Actor *arg0, s32 arg1, s32 arg2)
+{
+    u8 *mem;
+    s16 *row;
+    s16 *p;
+    s16 *q;
+    s32 i;
+    s32 j;
+    s32 n;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    mem[arg1 + 0x1B] = arg2;
+    row = D_80802F8C_changlerboss[arg1];
+    p = row;
+    for (i = 0; i < 3; i++) {
+        j = 0;
+        if (i == arg2) {
+            n = 1;
+        } else {
+            n = 0;
+        }
+        q = p;
+        p += 3;
+        if (q[0] != -1) {
+            q = row + j;
+            do {
+                mem[*q] = n;
+                q++;
+            } while (*q != -1);
+        }
+        row += 3;
+    }
+}
+#endif
 
 extern s32 rand_iBounded(s32, s32);
 
