@@ -797,7 +797,115 @@ void func_808024F0_chjiggygamenew(Actor *arg0, Gfx **arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802858_chjiggygamenew.s")
+#else
+// NONMATCHING: delay-slot scheduling (a3 spill, addiu hoist), a dead `b; move v0,zero` at the end is missing, jump table labels
+extern void _sujiggy_entrypoint_9(void);
+extern s32 _sujiggy_entrypoint_19(void);
+extern void _sujiggy_entrypoint_25(s32);
+
+s32 func_80802858_chjiggygamenew(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    default:
+        return 0;
+    case 0x2E:
+        switch (((s16 *)&arg2)[0]) {
+        case 0x14F9:
+        case 0x155F:
+        case 0x1560:
+            func_80801E4C_chjiggygamenew(arg0, 0);
+            return 1;
+        case 0x1554:
+            if (((s16 *)&arg2)[1] == 1) {
+                if (flag_getValue(0xD74) == 0) {
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1555, 0x4C7, 0, 0x97);
+                    flag_setValueTrue(0xD74);
+                    return 1;
+                }
+                func_80801E4C_chjiggygamenew(arg0, 1);
+                return 1;
+            }
+            func_80801E4C_chjiggygamenew(arg0, 0);
+            return 1;
+        case 0x1555:
+            func_80801E4C_chjiggygamenew(arg0, 1);
+            return 1;
+        case 0x14FA:
+            _sujiggy_entrypoint_9();
+            func_80800B88_chjiggygamenew(arg0);
+        case 0x14FB:
+        case 0x150B:
+            if (((s16 *)&arg2)[1] == 1) {
+                *(s32 *)((u8 *)arg0 + 0x28) = 7;
+            } else {
+                *(s32 *)((u8 *)arg0 + 0x28) = 8;
+            }
+            break;
+        case 0x155E:
+        case 0x1561:
+        case 0x1562:
+        case 0x1563:
+        case 0x1564:
+            func_80800B88_chjiggygamenew(arg0);
+            _sujiggy_entrypoint_25(*(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF);
+            if (((s16 *)&arg2)[1] == 1) {
+                *(s32 *)((u8 *)arg0 + 0x28) = 7;
+            } else {
+                *(s32 *)((u8 *)arg0 + 0x28) = 8;
+            }
+            break;
+        case 0x1556:
+        case 0x1557:
+        case 0x1558:
+        case 0x1559:
+        case 0x155A:
+        case 0x155B:
+        case 0x155C:
+        case 0x155D:
+            break;
+        }
+        break;
+    case 0x30:
+        switch (((s16 *)&arg2)[0]) {
+        case 0x14FA:
+        case 0x14FB:
+        case 0x14FC:
+            return *(s32 *)((u8 *)arg0 + 0x2C) + 1;
+        case 0x1554:
+            return _sujiggy_entrypoint_19();
+        case 0x14F9:
+            return _sujiggy_entrypoint_24();
+        case 0x1561:
+        case 0x1564:
+            if (((s16 *)&arg2)[1] != 0) {
+                return _sujiggy_entrypoint_24();
+            }
+            return *(u32 *)((u8 *)arg0 + 0x6C) & 0x1FF;
+        case 0x1563:
+            return _sujiggy_entrypoint_24();
+        case 0x1560:
+        case 0x1562:
+            return _sujiggy_entrypoint_24();
+        case 0x1555:
+        case 0x1556:
+        case 0x1557:
+        case 0x1558:
+        case 0x1559:
+        case 0x155A:
+        case 0x155B:
+        case 0x155C:
+        case 0x155D:
+        case 0x155E:
+        case 0x155F:
+            break;
+        }
+        break;
+    }
+    return 1;
+}
+#endif
 
 extern Actor* func_80108474(u32, f32*, s32);
 extern Actor* func_80108528(s32, f32[3], s32, Actor**);
