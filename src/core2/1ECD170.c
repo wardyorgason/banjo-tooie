@@ -282,4 +282,28 @@ void func_800F468C(PlayerState* self)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F46D8.s")
+#else
+// NONMATCHING: frame 0x18 vs 0x30 (the argument is spilled to 0x18(sp) instead of kept in s0), the
+// equality exit is a bne + b instead of a bnel with the load in its delay slot, and the 4x-unrolled
+// loop's store/load pairs are scheduled in reverse order
+PlayerState *func_800F46D8(PlayerState *arg0) {
+    s32 i;
+    PlayerState *new;
+    s32 delta;
+
+    func_80099544(arg0);
+    new = defrag(arg0);
+    if (new == arg0) {
+        return new;
+    }
+    delta = (s32)new - (s32)arg0;
+    ((s32 *)new)[0] += delta;
+    ((s32 *)new)[1] += delta;
+    for (i = 2; i != 0x56; i++) {
+        ((s32 *)new)[i] += delta;
+    }
+    return new;
+}
+#endif
