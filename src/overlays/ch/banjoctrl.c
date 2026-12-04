@@ -93,7 +93,65 @@ void func_8080012C_chbanjoctrl(ChBanjoCtrl* arg0)
     }
 }
 
+void func_808003F8_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800728_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800ADC_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800B18_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800D04_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800D50_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80800DF8_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_808010FC_chbanjoctrl(ChBanjoCtrl* arg0);
+void func_80801088_chbanjoctrl(ChBanjoCtrl* arg0);
+s32 func_80090128();
+void activePlayer_getCoords(f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/banjoctrl/func_80800160_chbanjoctrl.s")
+#else
+// NONMATCHING: jump table label vs .rodata only
+void func_80800160_chbanjoctrl(ChBanjoCtrl* arg0) {
+    if (func_80090128() == 0) {
+        return;
+    }
+    activePlayer_getCoords(&arg0->unk0 + 6);
+    switch ((u32)arg0->unk72 >> 10) {
+    case 2:
+        func_8080025C_chbanjoctrl(arg0);
+        break;
+    case 3:
+        func_808003F8_chbanjoctrl(arg0);
+        break;
+    case 4:
+    case 5:
+        func_80800728_chbanjoctrl(arg0);
+        break;
+    case 6:
+        func_80800ADC_chbanjoctrl(arg0);
+        break;
+    case 7:
+        func_80800B18_chbanjoctrl(arg0);
+        break;
+    case 8:
+        func_80800D04_chbanjoctrl(arg0);
+        break;
+    case 9:
+        func_80800D50_chbanjoctrl(arg0);
+        break;
+    case 10:
+        func_80800DF8_chbanjoctrl(arg0);
+        break;
+    case 11:
+        func_808010FC_chbanjoctrl(arg0);
+        break;
+    case 12:
+        func_80801088_chbanjoctrl(arg0);
+        break;
+    case 1:
+    default:
+        break;
+    }
+}
+#endif
 
 void func_8080025C_chbanjoctrl(ChBanjoCtrl* arg0)
 {
