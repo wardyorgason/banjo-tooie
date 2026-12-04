@@ -666,7 +666,137 @@ void func_80801EE8_chjiggygamenew(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jiggy/gamenew/func_80802030_chjiggygamenew.s")
+#else
+// NONMATCHING: the dead `if (now < prev)` compare with identical arms is folded away, a0 move scheduling, .rodata vs R_ float labels
+extern f32 time_getDelta(void);
+extern s32 timer_reachedZero_dupe(f32 *);
+extern void func_80801CE8_chjiggygamenew(Actor *);
+extern void func_80800834_chjiggygamenew(Actor *);
+extern void func_80800AF8_chjiggygamenew(Actor *);
+extern void func_808004E0_chjiggygamenew(Unk80132ED0 *);
+extern s32 func_80801C20_chjiggygamenew(Unk80132ED0 *);
+extern void func_80800CC0_chjiggygamenew(Actor *);
+extern s32 _sujiggy_entrypoint_18(void);
+extern void _sujiggy_entrypoint_10(void);
+extern void _sujiggy_entrypoint_11(s32);
+extern void func_800FCD14(s32, s32);
+extern void func_800CE980(s32, f32, s32);
+
+void func_80802030_chjiggygamenew(Actor *arg0)
+{
+    f32 dt;
+    s32 d;
+    u32 now;
+    s32 prev;
+
+    dt = time_getDelta();
+    if (*(s16 *)((u8 *)arg0 + 0x90) != 0) {
+        func_80801CE8_chjiggygamenew(arg0);
+    }
+    *(f32 *)((u8 *)arg0 + 0x58) = *(f32 *)((u8 *)arg0 + 0x58) + dt;
+    switch (*(s32 *)((u8 *)arg0 + 0x28)) {
+    case 1:
+        if (0.1f < *(f32 *)((u8 *)arg0 + 0x58)) {
+            func_800FC6B0(0x31);
+            if (func_800FCCD4(0x2E) != 0) {
+                func_800FCAE0(0x2E, 0, 0x1D3);
+                func_800FCA90(0x2E);
+            }
+            *(s32 *)((u8 *)arg0 + 0x28) = 2;
+            *(f32 *)((u8 *)arg0 + 0x18) = 2.0f;
+            func_80800834_chjiggygamenew(arg0);
+        }
+        break;
+    case 2:
+        if (timer_reachedZero_dupe((f32 *)((u8 *)arg0 + 0x18)) != 0) {
+            func_80800AF8_chjiggygamenew(arg0);
+            func_800FC74C(0x31);
+            func_800FC6B0(0x83);
+            func_800FCA90(0x83);
+            if (_sujiggy_entrypoint_21() != 0) {
+                if (flag_getValue(0xD49) == 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x155F, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else if (_sujiggy_entrypoint_24() != 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1560, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else {
+                    func_80801E4C_chjiggygamenew(arg0, 0);
+                }
+            } else {
+                if (flag_getValue(0xD49) == 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x14F9, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else if (_sujiggy_entrypoint_18() != 0) {
+                    func_800C082C(0);
+                    _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1554, 0x4C7, 0, 0x97);
+                    func_800C082C(1);
+                    *(s32 *)((u8 *)arg0 + 0x28) = 3;
+                } else {
+                    func_80801E4C_chjiggygamenew(arg0, 0);
+                }
+            }
+        }
+        break;
+    case 4:
+        func_800C082C(0);
+        _subaddiedialog_entrypoint_11(*(Unk80132ED0 **)arg0, 0x1555, 0x4C6, 0, 0x97);
+        func_800C082C(1);
+        *(s32 *)((u8 *)arg0 + 0x28) = 3;
+        break;
+    case 5:
+        if (func_80801C20_chjiggygamenew((Unk80132ED0 *)arg0) != 0) {
+            func_808004E0_chjiggygamenew(*(Unk80132ED0 **)arg0);
+            func_80102424(func_80106790(*(Unk80132ED0 **)((u8 *)arg0 + 0x3C)), 7);
+        } else if ((*(u32 *)((u8 *)arg0 + 0x64) & 0x100000) == 0) {
+            now = osGetCount();
+            prev = *(s32 *)((u8 *)arg0 + 0x1C);
+            if ((s32)now < prev) {
+                d = now - prev;
+            } else {
+                d = now - prev;
+            }
+            *(f32 *)((u8 *)arg0 + 0x18) = *(f32 *)((u8 *)arg0 + 0x18) - (f32)d * 0.0213333331f / 1000000.0f;
+            *(u32 *)((u8 *)arg0 + 0x1C) = osGetCount();
+            if (2.0f < *(f32 *)((u8 *)arg0 + 0x58)) {
+                func_800FCD14(0x83, (s32)(131538.0f * *(f32 *)((u8 *)arg0 + 0x18) / *(f32 *)((u8 *)arg0 + 0x30) + 330000.0f));
+            }
+            if (*(f32 *)((u8 *)arg0 + 0x18) < -0.1f) {
+                func_808006E0_chjiggygamenew(*(Unk80132ED0 **)arg0, 0xD4B, 0x14FB);
+            } else {
+                func_800CE980(4, *(f32 *)((u8 *)arg0 + 0x18), 0);
+            }
+        }
+        break;
+    case 7:
+    case 8:
+        if (func_80801C20_chjiggygamenew((Unk80132ED0 *)arg0) != 0) {
+            if (func_800C0638() == 0) {
+                if (*(s32 *)((u8 *)arg0 + 0x28) == 7) {
+                    _sujiggy_entrypoint_11(*(s32 *)((u8 *)arg0 + 0x2C));
+                } else {
+                    _sujiggy_entrypoint_10();
+                }
+                *(s32 *)((u8 *)arg0 + 0x28) = 6;
+            }
+        }
+        break;
+    case 3:
+    case 6:
+    default:
+        break;
+    }
+    func_80800CC0_chjiggygamenew(arg0);
+}
+#endif
 
 void func_8080245C_chjiggygamenew(s32 arg0) 
 {
