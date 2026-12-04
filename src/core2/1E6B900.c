@@ -869,7 +869,57 @@ void func_80093FD4(PlayerState* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094070.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_800941C8.s")
+#else
+// NONMATCHING: stack frame size / spill slots only
+typedef struct {
+    u8 pad0[0x12];
+    u8 unk12;
+    u8 pad13[0xF9];
+    s32 unk10C;
+    s32 unk110;
+    f32 unk114;
+} Ds2_941C8_50;
+
+void func_800941C8(PlayerState* arg0, s32 arg1)
+{
+    void* sp2C;
+    s32 sp28;
+    Ds2_941C8_50* p;
+
+    p = (Ds2_941C8_50*)arg0->unk50;
+    if (p->unk10C != 0)
+    {
+        func_800D70F8(p->unk10C, 0);
+        func_800D6CEC(((Ds2_941C8_50*)arg0->unk50)->unk10C);
+        p = (Ds2_941C8_50*)arg0->unk50;
+    }
+    if (p->unk12 != 0)
+    {
+        func_80100E18((s16)p->unk12);
+        ((Ds2_941C8_50*)arg0->unk50)->unk12 = 0;
+        p = (Ds2_941C8_50*)arg0->unk50;
+    }
+    p->unk10C = arg1;
+    ((Ds2_941C8_50*)arg0->unk50)->unk110 = 0;
+    if (arg1 != 0)
+    {
+        ((Ds2_941C8_50*)arg0->unk50)->unk114 = 0.0f;
+        sp2C = func_80093F7C(arg0, 0);
+        func_800D70F8(((Ds2_941C8_50*)arg0->unk50)->unk10C, 1);
+        if (func_800B26F0((s32)sp2C) != 0)
+        {
+            sp28 = 1;
+        }
+        else
+        {
+            sp28 = 0;
+        }
+        ((Ds2_941C8_50*)arg0->unk50)->unk12 = func_80100D24(sp2C, ((Ds2_941C8_50*)arg0->unk50)->unk10C, sp28, func_800A25D0(arg0), 0, 0);
+    }
+}
+#endif
 
 typedef struct {
     u8 pad[0x110];
