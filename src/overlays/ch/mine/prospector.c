@@ -403,7 +403,21 @@ void func_8080084C_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_808008A4_chmineprospector.s")
+void func_808008A4_chmineprospector(Actor *arg0)
+{
+    Actor *spawned;
+    Unk80132ED0 *unk;
+    ChMineProspectorMem *mem;
+    f32 sp20[2];
+
+    unk = arg0->unk0;
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp20[0] = 0.0f;
+    sp20[1] = mem->unkC;
+    spawned = func_8010856C(0x152, mem, sp20);
+    func_80108944(spawned, func_80106790(unk));
+    func_80105A9C(spawned, 450.0f);
+}
 
 s32 func_80800910_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
 {
