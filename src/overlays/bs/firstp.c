@@ -4436,7 +4436,47 @@ BanjoStateId func_808094F4_bsfirstp(PlayerState* self)
     return BS_STATE_0_INVALID;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809540_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x38 (one unused slot), stack offsets, regs; constants .rodata not R_
+s32 func_80809540_bsfirstp(PlayerState* arg0, s32 arg1)
+{
+    BsFirstP* temp = arg0->firstp;
+    u8* t = func_808024B0_bsfirstp();
+    f32 c = func_8080613C_bsfirstp(arg0);
+    f32 v = baphysics_get_target_horizontal_velocity(arg0);
+    f32 lim = *(f32*)((u8*)temp + 0x1CC);
+    f32 a;
+    f32 b;
+
+    a = mlAbsF(v);
+    b = mlAbsF(lim);
+    switch (arg1) {
+    case 0:
+        if (0.0f < b + a) {
+            return 1;
+        }
+        break;
+    case 1:
+        if (b + a == 0.0f) {
+            if (c < *(f32*)t) {
+                return 0;
+            }
+        }
+        if (*(f32*)(t + 4) * 1.05f < c) {
+            return 2;
+        }
+        break;
+    case 2:
+        if (c < *(f32*)(t + 4) * 0.95f) {
+            return 1;
+        }
+        break;
+    }
+    return arg1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80809684_bsfirstp.s")
