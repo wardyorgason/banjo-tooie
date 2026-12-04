@@ -104,7 +104,23 @@ s32 func_800D22E0(Struct_8011AFB0 *arg0, s32 arg1)
     return sp24;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EABAC0/func_800D2398.s")
+#else
+// NONMATCHING: temp registers ($a0/$v1 vs original $v0/$t7) and trailing move v0,a0
+s32 func_800D2398(Struct_8011AFB0 *arg0, s32 arg1)
+{
+    s32 slot;
+    s32 ret;
+
+    slot = func_800D21F0(arg1, arg0->unk0);
+    ret = (slot >= 0);
+    if (ret) {
+        ret = !func_800FA8E8(slot, arg0->unk1);
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EABAC0/func_800D23E8.s")
 
