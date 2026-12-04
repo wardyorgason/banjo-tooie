@@ -913,7 +913,132 @@ s32 func_800D7E38(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8070.s")
+#else
+// NONMATCHING: stack slots (locals 4 bytes lower), registers, and the common tail merged (arg1 spilled) instead of duplicated
+typedef struct {
+    s32 unk0;
+    u8 pad4[8];
+    f32 unkC;
+    f32 unk10;
+    f32 unk14;
+    u32 unk18;
+    u8 pad1C[4];
+    f32 unk20;
+    u32 unk24;
+    u32 unk28;
+    f32 unk2C;
+} SplineActorState_800D8070;
+
+s32 func_800D75DC(s32, f32);
+f32 func_800C7E28(void *);
+f32 func_800C8070(void *, f32, f32, s32 *);
+s32 _seqdefine_entrypoint_0(s32);
+s32 _capod_entrypoint_16(void);
+extern u8 D_8012BE6F[];
+
+s32 func_800D8070(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    SplineActorState_800D8070 *p;
+    s32 sp5C;
+    s32 sp58;
+    s32 sp54;
+    f32 delta;
+    void *sp48;
+    s32 sp40;
+    f32 t;
+    s32 v;
+
+    sp54 = 0;
+    p = func_80105494((Actor *)arg0);
+    delta = p->unk14;
+    if ((((s32)p->unk0 << 21) >> 22) == -1) {
+        return 0;
+    }
+    p->unk10 = p->unkC;
+    sp5C = func_800D75DC(((s32)p->unk0 << 21) >> 22, p->unkC);
+    if (p->unk20 == 0.0f && ((p->unk24 << 19) >> 28) == 0 && ((u32) * (u16 *)((u8 *)p + 0x2A) >> 7) == 0
+        && ((p->unk28 << 6) >> 24) == 0 && p->unk2C == 0.0f) {
+        sp48 = func_8001B798(((s16 *)func_8001B798(D_8012BFF4))[((s32)p->unk0 << 21) >> 22]);
+        p->unkC = func_800C8070(sp48, p->unkC, delta, &sp54);
+        func_800C7A68(sp48, p->unkC, arg0 + 4);
+    }
+    else {
+        if (p->unk20 != 0.0f) {
+            if ((s32)(p->unk18 << 1) < 0) {
+                t = _glintrosyncDll_entrypoint_5();
+            }
+            else {
+                t = time_getDelta();
+            }
+            p->unk20 = p->unk20 - t;
+            if (p->unk20 < 0.0f) {
+                p->unk20 = 0.0f;
+            }
+        }
+        if (((u32) * (u16 *)((u8 *)p + 0x2A) >> 7) != 0) {
+            if (flag_getValue(_seqdefine_entrypoint_0(((u32) * (u16 *)((u8 *)p + 0x2A) >> 7) - 1))) {
+                if ((s32)(p->unk28 << 25) < 0) {
+                    *(u8 *)((u8 *)p + 0x2B) &= 0xBF;
+                    flag_setValueFalse(_seqdefine_entrypoint_0(((u32) * (u16 *)((u8 *)p + 0x2A) >> 7) - 1));
+                }
+                *(u16 *)((u8 *)p + 0x2A) &= 0x7F;
+            }
+        }
+        if (((p->unk28 << 6) >> 24) != 0) {
+            if (D_8012BE6F[(p->unk28 << 6) >> 24] == 0) {
+                *(u16 *)((u8 *)p + 0x28) &= 0xFC03;
+            }
+        }
+        if (p->unk2C > 0.0f) {
+            if (_capod_entrypoint_16()) {
+                p->unk2C = 0.0f;
+            }
+        }
+    }
+    sp58 = func_800D75DC(((s32)p->unk0 << 21) >> 22, p->unkC);
+    if ((p->unk0 & 1) == 0) {
+        *(u8 *)((u8 *)p + 3) |= 1;
+        ((Actor *)arg0)->rotation[1] = ((Actor *)arg0)->unk54;
+        ((Actor *)arg0)->rotation[0] = ((Actor *)arg0)->unk50;
+    }
+    if (sp5C == sp58 && sp54 == 0) {
+        func_800D7948((Actor *)arg0, arg1, arg2, arg3);
+        return 1;
+    }
+    sp40 = func_800D7DE8((Actor *)arg0);
+    if (delta > 0.0f) {
+        if (sp54 == 0) {
+            if (func_800D7E38((Actor *)arg0, ((s32)p->unk0 << 21) >> 22, sp5C, sp58, 0, 1) == 2) {
+                D_8012BFFC = 1;
+            }
+        }
+        else {
+            if (func_800D7E38((Actor *)arg0, ((s32)p->unk0 << 21) >> 22, sp5C, -0x270F, 0, 1) == 0) {
+                func_800D7E38((Actor *)arg0, ((s32)p->unk0 << 21) >> 22,
+                              func_800D75DC(((s32)p->unk0 << 21) >> 22, func_800C7E28(func_800D7520(((s32)p->unk0 << 21) >> 22))), sp58, 0, 1);
+            }
+        }
+    }
+    else if (delta < 0.0f) {
+        if (sp54 == 0) {
+            func_800D7E38((Actor *)arg0, ((s32)p->unk0 << 21) >> 22, sp5C - 1, sp58 - 1, 0, -1);
+        }
+        else {
+            if (func_800D7E38((Actor *)arg0, ((s32)p->unk0 << 21) >> 22, sp5C - 1, -1, 0, -1) == 0) {
+                func_800D7E38((Actor *)arg0, ((s32)p->unk0 << 21) >> 22, -0x270F, sp58 - 1, 0, -1);
+            }
+        }
+    }
+    v = func_800D7DE8((Actor *)arg0);
+    if (sp40 != v && sp40 == (arg1 & 0x3F00)) {
+        arg1 = (arg1 & ~0x3F00) | (v & 0x3F00);
+    }
+    func_800D7948((Actor *)arg0, arg1, arg2, arg3);
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D8588.s")
