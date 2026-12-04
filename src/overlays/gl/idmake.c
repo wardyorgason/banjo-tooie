@@ -6,9 +6,9 @@
 // NONMATCHING: frame 8 bytes too big / spill slot 4 off
 int ml_vec3f_is_zero(f32 *);
 
-void *func_80800000_glidmake(u8 *arg0)
+void *func_80800000_glidmake(void *arg0)
 {
-    u8 *p = arg0 + 8;
+    u8 *p = (u8 *)arg0 + 8;
 
     if (ml_vec3f_is_zero((f32 *)p) != 0) {
         return NULL;
