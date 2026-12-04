@@ -4,8 +4,18 @@ extern f32 D_80136F20[3];
 extern f32 D_80136F30[3];
 extern f32 D_80136F40[3];
 
+typedef struct {
+    void* unk0;
+    s32 unk4;
+    u32 flags;
+} Ds5E9E88;
+
 f32 func_8010C4AC(Actor*);
 f32 func_80103F38(Actor*, f32*);
+s32* func_800BE3F8(f32*);
+Ds5E9E88* func_800E9E88(s16*);
+Ds5E9E88* func_800E9EB4(s16*);
+void _chflamer_entrypoint_1(Actor*, Unk80132ED0*);
 
 /* prototypes for this file's unit functions */
 s32 func_800CC338(f32*, s32, s32);
@@ -26,10 +36,11 @@ s32 func_8010B410(Actor*, f32*, s32, s32);
 s32 func_8010B514(Actor*, f32*, s32, s32);
 s32 func_8010B990(Actor*, s32);
 s32 func_8010BB5C(Actor*, f32*, f32*, f32, f32, f32);
-s32 func_8010BCC8(Actor*, f32*, s32, s32);
+s32 func_8010BCC8(Actor*, f32*, s32);
 s32 func_8010BDB0(Actor*, f32*, s32, s32);
 s32 func_8010BFA4(Actor*, f32*, f32*, f32);
 s32 func_8010C100(Actor*, f32*, s32, s32);
+s32 func_8010C3E8(Actor*);
 s32 func_800BF0E0(f32*, f32*, f32, f32*, s32, s32);
 
 #ifndef NONMATCHING
@@ -470,7 +481,53 @@ s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BCC8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BDB0.s")
+#else
+// NONMATCHING: only s3/s4 register naming (arg0 in s4 vs s3, end ptr in s3 vs s4)
+s32 func_8010BDB0(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    s32** list;
+    Ds5E9E88* p;
+    Ds5E9E88* end;
+    Unk80132ED0* obj;
+    Actor* actor;
+
+    list = func_800BE3F8(arg0->position);
+    while (*list != 0) {
+        p = func_800E9E88((s16*)*list);
+        end = func_800E9EB4((s16*)*list);
+        while (p < end) {
+            if (p->flags & 1) {
+                obj = (Unk80132ED0*)p->unk0;
+                if ((*(u16*)((u8*)obj + 0x18) & 1) && obj != arg0->unk0) {
+                    actor = func_80106790(obj);
+                    if ((*(u16*)((u8*)actor + 0x70) & 1)
+                        && func_8010BCC8(arg0, arg0->position, (s32)actor) != 0) {
+                        if (*(u8*)((u8*)actor + 0x74) & 1) {
+                            if (!(*(u8*)((u8*)arg0 + 0x74) & 1)) {
+                                if (func_80102F74(arg0, 0x80020000)) {
+                                    _chflamer_entrypoint_1(arg0, obj);
+                                }
+                            }
+                        }
+                        if (!(*(u8*)((u8*)actor + 0x74) & 1)) {
+                            if (*(u8*)((u8*)arg0 + 0x74) & 1) {
+                                if (func_80102F74(actor, 0x80020000)) {
+                                    _chflamer_entrypoint_1(actor, arg0->unk0);
+                                }
+                            }
+                        }
+                        return 1;
+                    }
+                }
+            }
+            p++;
+        }
+        list++;
+    }
+    return 0;
+}
+#endif
 
 s32 func_80102844(Actor*, f32, s32, f32*);
 
