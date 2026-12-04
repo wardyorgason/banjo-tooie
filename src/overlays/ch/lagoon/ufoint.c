@@ -291,12 +291,115 @@ s32 func_80800820_chlagoonufoint(Actor* arg0, f32* arg1)
 }
 #endif
 
-void func_80800878_chlagoonufoint(Actor* arg0, f32* arg1)
+void func_80800878_chlagoonufoint(Actor* arg0, s32 arg1)
 {
     func_800C4104(arg1, 1.0f, 0x55F0, (f32*)((u8*)arg0 + 4), 500.0f, 1000.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808008C8_chlagoonufoint.s")
+#else
+// NONMATCHING: frame 96 vs 88 (locals 12 bytes higher), register numbers (v0/a1), bnezl vs bnez in the r computation, .rodata vs R_ labels
+void func_8008FB10(f32*, f32, f32, f32);
+s32 func_80101E4C(Actor*, f32*);
+f32 func_80101F24(Actor*);
+void func_800C8F64(s32, s32);
+void _subaddieskeleton_entrypoint_3(Unk80132ED0*, s32, f32*);
+void func_800EFE50(f32*, f32*, f32*, f32);
+void ml_vec3f_copy(f32*, f32*);
+void func_800C8FE0(s32, s32);
+extern f32 D_80801B1C_chlagoonufoint;
+extern f32 D_80801B2C_chlagoonufoint;
+extern f32 D_80801B38_chlagoonufoint;
+extern f32 D_80801B44_chlagoonufoint;
+extern f32 D_80801B50_chlagoonufoint;
+void func_80800744_chlagoonufoint(Actor*);
+s32 func_80800820_chlagoonufoint(Actor*, f32*);
+void func_808008C8_chlagoonufoint(Actor* arg0)
+{
+    s32* mem;
+    f32 b[3];
+    f32 a[3];
+    f32 c[3];
+    f32 f;
+    s32 v;
+    s32 r;
+
+    func_8008FB10(arg0->position, 240.0f, 0.0f, 100.0f);
+    switch (((u32)(*(u16*)((u8*)arg0 + 0x72))) >> 10) {
+    case 1:
+        func_80800744_chlagoonufoint(arg0);
+        /* fall through */
+    case 2:
+        switch (arg0->unk6C_9) {
+        case 0x1C6:
+            if (func_80101E4C(arg0, &D_80801B1C_chlagoonufoint) != 0) {
+                func_80800878_chlagoonufoint(arg0, 0x5C1);
+            }
+            break;
+        case 0x1C7:
+            if (func_80101E4C(arg0, &D_80801B2C_chlagoonufoint) != 0) {
+                func_80800878_chlagoonufoint(arg0, 0x5BF);
+            }
+            break;
+        default:
+            if (func_80101E4C(arg0, &D_80801B38_chlagoonufoint) != 0) {
+                func_80800878_chlagoonufoint(arg0, 0x5C0);
+            }
+            break;
+        }
+        if (flag_getValue(0x9F0) != 0) {
+            func_80102424(arg0, 3);
+            if (arg0->unk6C_9 == 0x1C7) {
+                func_80101EE4(arg0, rand_f());
+            }
+        }
+        break;
+    case 3:
+        if (arg0->unk6C_9 == 0x1C7) {
+            f = func_80101F24(arg0);
+            arg0->unk79_4 = 0;
+            arg0->unk6C_0 = 0;
+            if (0.05f < f && f < 0.12f) {
+                arg0->unk79_4 = 1;
+            } else if (0.23f < f && f < 0.30f) {
+                arg0->unk6C_0 = 1;
+            } else if ((0.39f < f && f < 0.45f) || (0.48f < f && f < 0.54f) || (0.58f < f && f < 0.64f)) {
+                arg0->unk6C_0 = 1;
+                arg0->unk79_4 = arg0->unk6C_0;
+            }
+            mem = actor_getAdditionalMem(arg0, 0);
+            if (*mem == 0) {
+                *mem = func_800C8A98();
+                func_800C8E84(*mem, (u32*)&D_80801B44_chlagoonufoint);
+                func_800C8D4C(*mem, &D_80801B50_chlagoonufoint);
+                func_800C8F64(*mem, 1);
+            }
+            _subaddieskeleton_entrypoint_3(arg0->unk0, 4, a);
+            _subaddieskeleton_entrypoint_3(arg0->unk0, 5, b);
+            v = arg0->unk79_4;
+            if (v != 0 && arg0->unk6C_0 != 0) {
+                func_800EFE50(c, b, a, 0.5f);
+            } else if (v != 0) {
+                ml_vec3f_copy(c, b);
+            } else {
+                ml_vec3f_copy(c, a);
+            }
+            func_800C8CB8(*mem, c);
+            r = 0;
+            if ((arg0->unk79_4 != 0) || (arg0->unk6C_0 != 0)) {
+                r = 1;
+            }
+            func_800C8FE0(*mem, r);
+            if ((arg0->unk79_4 != 0) || (arg0->unk6C_0 != 0)) {
+                func_80800820_chlagoonufoint(arg0, c);
+            }
+        }
+        func_80800744_chlagoonufoint(arg0);
+        break;
+    }
+}
+#endif
 
 void func_800DF3E0(void);
 void func_800DF744(s32, s32);
