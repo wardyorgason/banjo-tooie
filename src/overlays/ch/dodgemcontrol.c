@@ -34,6 +34,8 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern f32 func_80102D78(Actor *, f32 *);
+extern void func_8080372C_chdodgemcontrol(Actor *, f32, f32);
 extern void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
 extern f32 func_8080460C_chdodgemcontrol(Actor *);
 extern f32 func_8080458C_chdodgemcontrol(Actor *);
@@ -66,6 +68,7 @@ typedef struct {
     f32 v[3];
 } DodgemF32x3;
 extern DodgemF32x3 D_80804E0C_chdodgemcontrol;
+extern DodgemF32x3 D_80804FA0_chdodgemcontrol;
 extern void *func_80104248(Actor *);
 extern void anctrl_setIndex(void *, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
@@ -837,7 +840,48 @@ void func_8080372C_chdodgemcontrol(Actor *arg0, f32 arg1, f32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808037C8_chdodgemcontrol.s")
+#else
+// NONMATCHING: frame size 0x60 vs 0x50 and spill slots, one float temp reg (f0 vs f12), .rodata vs R_ label
+void func_808037C8_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem10 *mem;
+    DodgemF32x3 sp3C;
+    f32 r;
+    f32 lo;
+    f32 hi;
+    f32 x;
+    f32 z;
+    f32 yaw;
+    f32 a;
+    f32 b;
+
+    mem = (DodgemMem10 *)actor_getAdditionalMem(arg0, 0);
+    r = rand_fBounded(0.6f, 0.75f);
+    lo = 720.0f * r;
+    x = arg0->position[0];
+    hi = -720.0f * r;
+    if (lo < x || x < hi || lo < (z = arg0->position[2]) || z < hi) {
+        sp3C = D_80804FA0_chdodgemcontrol;
+        yaw = func_80102D78(arg0, sp3C.v);
+        a = rand_fBounded(15.0f, 70.0f);
+        b = rand_fBounded(15.0f, 70.0f);
+        func_8080372C_chdodgemcontrol(arg0, a + yaw, yaw - b);
+        if (func_8080460C_chdodgemcontrol(arg0) * 0.5f < ((DodgemActor34 *)arg0)->unk24) {
+            ((DodgemActor34 *)arg0)->unk24 -= func_8080458C_chdodgemcontrol(arg0);
+        }
+        if (((DodgemActor34 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0) * 0.5f) {
+            ((DodgemActor34 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+        }
+        mem->unk14 = 0.25f;
+    } else {
+        if (((DodgemActor34 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0) * 0.75f) {
+            ((DodgemActor34 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808039B8_chdodgemcontrol.s")
 
