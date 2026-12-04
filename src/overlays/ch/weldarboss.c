@@ -25,7 +25,8 @@ typedef struct {
     /* 0x63 */ u8 unk63;
     /* 0x64 */ u8 unk64;
     /* 0x65 */ u8 unk65;
-    /* 0x66 */ u8 pad66[0x8];
+    /* 0x66 */ u8 unk66;
+    /* 0x67 */ u8 pad67[0x7];
     /* 0x6E */ u8 unk6E;
     /* 0x6F */ u8 unk6F;
     /* 0x70 */ u8 pad70[0x2];
@@ -120,6 +121,23 @@ void _gcfrontend_entrypoint_11();
 u32 func_800FDC28(u32);
 void func_800BF744(s32, s32);
 void flag_setValueTrue(GameFlag);
+void func_80802ABC_chweldarboss(Actor*, f32);
+extern s32 D_80804928_chweldarboss;
+extern u32 D_80804980_chweldarboss;
+extern u32 D_80804970_chweldarboss;
+extern u32 D_80804990_chweldarboss;
+extern u32 D_80804918_chweldarboss;
+extern u32 D_808049A4_chweldarboss;
+s32 func_801022E4(Actor*);
+s32 func_80102320(Actor*, f32, f32);
+s32 func_8001210C(s32);
+void func_800187B4(s32, f32, f32, f32);
+void func_800E1378(s32);
+void func_800E13F0(s32, f32);
+void func_800E1410(s32, f32, f32);
+s32 func_800E1540(s32);
+void _chexploder_entrypoint_5(Actor*, s32, f32*, f32, f32, s32);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
 
 extern ActorData D_808047C4_chweldarboss;
 ActorData* chweldarboss_entrypoint_0()
@@ -416,7 +434,77 @@ void func_808023F8_chweldarboss(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080247C_chweldarboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_808026BC_chweldarboss.s")
+#else
+// NONMATCHING: stack slot offsets of local arrays differ by 4, delay-slot scheduling around mem->unk6F, jump table label
+void func_808026BC_chweldarboss(Actor* arg0)
+{
+    WeldarbossMem* mem;
+    f32* p;
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp44[3];
+    f32 sp34[3];
+    f32 sp30;
+    s32 h;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (func_801022E4(arg0)) {
+    case 0x371:
+        p = (f32*)((u8*)mem + 0x44);
+        _subaddieaudioquick_entrypoint_3(arg0, p, &D_80804980_chweldarboss, 0.22f);
+        _subaddieaudioquick_entrypoint_3(arg0, p, &D_80804970_chweldarboss, 0.24f);
+        if (func_80102320(arg0, 0.2f, 0.4f) != 0) {
+            if (func_8001210C(1) == 0) {
+                ml_vec3f_copy(sp54, p);
+                sp54[2] = 0.0f;
+                ml_vec3f_copy(sp60, sp54);
+                ml_translateAngleDist(sp60, arg0->rotation[1], -100.0f);
+                func_800BBCB8(sp54, sp60, arg0->scale * 0.6f, 2, &D_80804928_chweldarboss);
+            }
+        }
+        if (func_80102320(arg0, 0.24f, 0.64f) != 0) {
+            if (func_8001210C(1) != 0) {
+                func_800BBCB8(arg0->position, p, arg0->scale, 3, &D_80804928_chweldarboss);
+            }
+        }
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80804990_chweldarboss, 0.34f) != 0) {
+            h = func_800E1540(2);
+            func_800E1378(h);
+            func_800E13F0(h, 10.0f);
+            func_800E1410(h, -8.0f, 1.8f);
+            func_800187B4(0, 1.0f, 0.4f, 0.8f);
+        }
+        break;
+    case 0x372:
+        func_80802ABC_chweldarboss(arg0, 0.5f);
+        break;
+    case 0x375:
+        func_80802ABC_chweldarboss(arg0, 0.75f);
+        break;
+    case 0x3E7:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80804918_chweldarboss, 0.15f);
+        break;
+    case 0x373:
+        p = arg0->position;
+        _subaddieaudioquick_entrypoint_3(arg0, p, &D_80804918_chweldarboss, 0.08f);
+        _subaddieaudioquick_entrypoint_3(arg0, p, &D_808049A4_chweldarboss, 0.5f);
+        if (func_80101E14(arg0, 0.6f) != 0) {
+            mem->unk6F--;
+            if (_subaddieskeleton_entrypoint_2(arg0->unk0, mem->unk66 + 7, sp44) != 0) {
+                sp30 = func_800F1DF4(p, sp44);
+                ml_vec3f_copy(sp34, sp44);
+                ml_translateAngleDist(sp34, sp30, -200.0f);
+                _chexploder_entrypoint_5(arg0, 0x86E, sp44, sp30, arg0->scale, 2);
+            }
+        }
+        break;
+    case 0x374:
+        break;
+    }
+}
+#endif
 
 void func_808029D8_chweldarboss(Actor* arg0)
 {
