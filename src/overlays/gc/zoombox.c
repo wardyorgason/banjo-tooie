@@ -480,7 +480,71 @@ s32 gczoombox_entrypoint_6(ZoomboxStruct* arg0) {
     return arg0->unk178;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_7.s")
+#else
+// NONMATCHING: same stores and counts (copy of the first n words, then groups of 4, then zero-fill to 8); loops have a different shape and register layout (extra slti hoisted, pointer offsets)
+s32 gczoombox_entrypoint_7(ZoomboxStruct* arg0, s32 arg1, s32* arg2)
+{
+    s32 i;
+    s32 n;
+    s32* dst;
+    s32* p;
+    s32* q;
+    s32* end;
+
+    if ((arg0->unk177 & 4) == 0 && arg2 != NULL && arg1 != 0) {
+        arg0->unk175 = 0;
+        arg0->unk174 = arg1;
+        dst = (s32*)((u8*)arg0 + 0x17C);
+        if (arg1 > 0) {
+            n = arg1 & 3;
+            i = 0;
+            if (n != 0) {
+                do {
+                    dst[i] = arg2[i];
+                    i++;
+                } while (i != n);
+            }
+            if (i != arg1) {
+                p = arg2 + i;
+                q = dst + i;
+                end = arg2 + arg1;
+                do {
+                    q[0] = p[0];
+                    q[1] = p[1];
+                    q[2] = p[2];
+                    q[3] = p[3];
+                    p += 4;
+                    q += 4;
+                } while (p != end);
+            }
+        }
+        if (arg1 < 8) {
+            n = (8 - arg1) & 3;
+            i = arg1;
+            if (n != 0) {
+                do {
+                    dst[i] = 0;
+                    i++;
+                } while (i != arg1 + n);
+            }
+            if (i != 8) {
+                do {
+                    dst[i] = 0;
+                    dst[i + 1] = 0;
+                    dst[i + 2] = 0;
+                    dst[i + 3] = 0;
+                    i += 4;
+                } while (i != 8);
+            }
+        }
+        arg0->unk177 = arg0->unk177 | 4;
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_8.s")
