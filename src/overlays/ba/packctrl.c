@@ -53,4 +53,49 @@ void bapackctrl_entrypoint_4(PlayerState *self, s32 arg1) {
     func_80800008_bapackctrl(self);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/packctrl/bapackctrl_entrypoint_5.s")
+void func_80098480(PlayerState *, s32, s32);
+void func_80098494(PlayerState *, f32, f32, f32, f32);
+void func_800984CC(PlayerState *, f32[3]);
+
+void bapackctrl_entrypoint_5(PlayerState *self, s32 arg1) {
+    self->packctrl->unk1C = arg1;
+    switch (arg1) {
+    case 0:
+        func_80098480(self, 0, 0);
+        break;
+    case 1:
+        func_80098480(self, 0, 0);
+        break;
+    case 2:
+        func_80098480(self, 1, 0);
+        self->packctrl->unk0 = 80.0f;
+        self->packctrl->unk4 = 13.0f;
+        self->packctrl->unk8 = 50.0f;
+        self->packctrl->unkC = 40.0f;
+        break;
+    case 3:
+        func_80098480(self, 1, 1);
+        self->packctrl->unk0 = 80.0f;
+        self->packctrl->unk4 = 13.0f;
+        self->packctrl->unk8 = 50.0f;
+        self->packctrl->unkC = 40.0f;
+        ml_vec3f_assign_value(self->packctrl->unk10, 0.0f, -0.2f, -0.4f);
+        break;
+    case 4:
+        func_80098480(self, 1, 1);
+        self->packctrl->unk0 = 50.0f;
+        self->packctrl->unk4 = 13.0f;
+        self->packctrl->unk8 = 50.0f;
+        self->packctrl->unkC = 40.0f;
+        ml_vec3f_assign_value(self->packctrl->unk10, 0.0f, -0.2f, -0.4f);
+        break;
+    case 5:
+        func_80098480(self, 1, 1);
+        self->packctrl->unkC = 0.0f;
+        self->packctrl->unk0 = self->packctrl->unk4 = self->packctrl->unk8 = self->packctrl->unkC;
+        ml_vec3f_clear(self->packctrl->unk10);
+        break;
+    }
+    func_80098494(self, self->packctrl->unk0, self->packctrl->unk4, self->packctrl->unk8, self->packctrl->unkC);
+    func_800984CC(self, self->packctrl->unk10);
+}
