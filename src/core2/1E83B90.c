@@ -879,14 +879,139 @@ s32 func_800AD1AC(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *a
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD2C8.s")
-
 extern void ml_vec3s_to_vec3i(s32 *, s16 *);
 extern void ml_getdiff_vec3i(s32 *, s32 *, s32 *);
 extern void ml_vec3i_cross_product(f32 *, s32 *, s32 *);
 extern s32 ml_vec3i_is_equal(s32 *, s32 *);
 extern u8 *func_800B2190(void *);
 extern void func_800AA7FC(UnkAA7FC *, s32 *, s32 *, UnkAA7FCList **, s32 ***);
+
+typedef struct {
+    /* 0x00 */ s16 e[9];
+    /* 0x12 */ s16 pad;
+} UnkAD2C8Entry;
+
+typedef struct {
+    /* 0x000 */ UnkAD2C8Entry ent[64];
+    /* 0x500 */ UnkAD2C8Entry *cursor;
+} UnkAD2C8Table;
+
+extern UnkAD2C8Table D_80127990;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD2C8.s")
+#else
+// NONMATCHING: frame 312 vs 296 and stack slots, registers, strength reduction of the output copy loop, reject-branch tail merge
+s32 func_800AD2C8(UnkAA7FC *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 **arg5, s32 arg6, f32 arg7) {
+    UnkAA7FCList *list;
+    UnkABCE0Cell **end;
+    UnkABCE0Cell **it;
+    UnkABCE0Tri *tri;
+    UnkABCE0Tri *triEnd;
+    UnkABCE0Cell *cell;
+    UnkAD2C8Entry *p;
+    s32 B[3];
+    s32 A[3];
+    s32 ivec[3];
+    s32 tmin[3];
+    s32 tmax[3];
+    s32 tv[9];
+    s32 d1[3];
+    s32 d2[3];
+    f32 n[3];
+    u8 *verts;
+    s16 *w;
+    s32 *lo;
+    s32 *hi;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    count = 0;
+    for (i = 0; i < 3; i++) {
+        B[i] = (s32)(arg2[i] - arg4[i]);
+        A[i] = (s32)(arg3[i] - arg4[i]);
+        ivec[i] = (s32)arg4[i];
+    }
+    func_800AA7FC(arg0, B, A, &list, (s32 ***)&end);
+    verts = func_800B2190(arg1);
+    D_80127990.cursor = D_80127990.ent;
+    for (it = (UnkABCE0Cell **)list; it < end; it++) {
+        cell = *it;
+        tri = (UnkABCE0Tri *)((u8 *)arg0 + cell->start * 12 + arg0->unk10 * 4 + 0x18);
+        triEnd = tri + cell->count;
+        for (; count < arg6 && tri < triEnd; tri++) {
+            if (tri->flags & 0x20020) {
+                continue;
+            }
+            w = (s16 *)(verts + (tri->idx[0] << 4));
+            tmax[0] = tmin[0] = w[0];
+            tmax[1] = tmin[1] = w[1];
+            tmax[2] = tmin[2] = w[2];
+            ml_vec3s_to_vec3i(tv, w);
+            for (k = 1; k < 3; k++) {
+                w = (s16 *)(verts + (tri->idx[k] << 4));
+                lo = tmin;
+                hi = tmax;
+                for (j = 0; j < 3; j++) {
+                    if (w[j] < lo[j]) {
+                        lo[j] = w[j];
+                    }
+                    if (hi[j] < w[j]) {
+                        hi[j] = w[j];
+                    }
+                }
+                ml_vec3s_to_vec3i(&tv[k * 3], w);
+            }
+            if (tmax[0] < B[0] || A[0] < tmin[0] || tmax[1] < B[1] || A[1] < tmin[1] || tmax[2] < B[2] || A[2] < tmin[2]) {
+                continue;
+            }
+            for (p = D_80127990.ent; p < D_80127990.cursor; p++) {
+                if (p->e[0] == tv[0] && p->e[1] == tv[1] && p->e[2] == tv[2] && p->e[3] == tv[3] && p->e[4] == tv[4] &&
+                    p->e[5] == tv[5] && p->e[6] == tv[6] && p->e[7] == tv[7] && p->e[8] == tv[8]) {
+                    break;
+                }
+            }
+            if (p != D_80127990.cursor) {
+                continue;
+            }
+            ml_getdiff_vec3i(d1, &tv[3], tv);
+            ml_getdiff_vec3i(d2, &tv[6], tv);
+            ml_vec3i_cross_product(n, d1, d2);
+            if (n[1] <= 0.0f) {
+                continue;
+            }
+            ml_vec3f_normalizeMagnitude(n);
+            if (n[1] < arg7) {
+                continue;
+            }
+            if (D_80127990.cursor - D_80127990.ent < 64) {
+                D_80127990.cursor->e[0] = tv[0];
+                D_80127990.cursor->e[1] = tv[1];
+                D_80127990.cursor->e[2] = tv[2];
+                D_80127990.cursor->e[3] = tv[3];
+                D_80127990.cursor->e[4] = tv[4];
+                D_80127990.cursor->e[5] = tv[5];
+                D_80127990.cursor->e[6] = tv[6];
+                D_80127990.cursor->e[7] = tv[7];
+                D_80127990.cursor->e[8] = tv[8];
+                D_80127990.cursor++;
+            }
+            if (count < arg6) {
+                for (i = 0; i < 3; i++) {
+                    for (j = 0; j < 3; j++) {
+                        (*arg5)[i * 3 + j] = ivec[j] + tv[i * 3 + j];
+                    }
+                }
+                *arg5 += 9;
+                count++;
+            }
+        }
+    }
+    return count;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD894.s")
