@@ -12,13 +12,17 @@
 #include "core2/1EB93C0.h"
 #include "core2/1EDD9C0.h"
 #include "core2/1EB2840.h"
+#include "su/deflect.h"
 
 void func_80102780(Actor*, f32*);
 void func_80102B6C(Actor*, f32);
+s32 func_80102CCC(Actor*);
+s32 func_80102CA4(Actor*);
 s32 func_808008A4_chspotlight(Actor*);
 Actor* func_808008EC_chspotlight(Actor*);
 void func_80800730_chspotlight(Actor*);
-void func_80800600_chspotlight(Actor*, s32);
+void func_80800600_chspotlight(Actor*, f32);
+void func_808007F4_chspotlight(Actor*, f32);
 void func_808006B8_chspotlight(Actor*);
 void func_80800580_chspotlight(Actor*);
 
@@ -101,7 +105,69 @@ void func_8080000C_chspotlight(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800210_chspotlight.s")
+#else
+// NONMATCHING: instruction order, register numbers, and the three float literals in .rodata rather than their R_ labels
+void func_80800210_chspotlight(Actor *arg0)
+{
+    SpotMem *mem;
+    f32 scale;
+    f32 var_f2;
+    void *obj;
+    s32 flag;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    scale = arg0->scale;
+    _sudeflect_entrypoint_1(arg0->position, scale * 200.0f, 0.0f, scale * 125.0f, 0xA);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (arg0->unk74_7 == 0x33) {
+            flag = 2;
+        } else {
+            flag = 4;
+        }
+        if (flag_getValue(flag) != 0) {
+            func_80101FDC(arg0, 2);
+            obj = mem->unk0;
+            mem->unk24 = 1;
+            if (obj != NULL) {
+                func_800C8FE0((s32)obj, 1);
+            }
+        }
+        break;
+    case 2:
+        var_f2 = mem->unk20 + 0.06f;
+        if (var_f2 > 1.0f) {
+            mem->unk20 = 1.0f;
+            var_f2 = 1.0f;
+            func_80101FDC(arg0, 3);
+        } else {
+            mem->unk20 = var_f2;
+            if (var_f2 < 0.9f && rand_percentChance(0.6f) != 0) {
+                var_f2 *= rand_fBounded(0.25f, 0.5f);
+                mem->unk24 = 0;
+            } else {
+                mem->unk24 = 1;
+            }
+        }
+        func_808007F4_chspotlight(arg0, var_f2);
+        break;
+    case 3:
+        func_808007F4_chspotlight(arg0, 1.0f);
+        break;
+    case 4:
+        func_80102B2C(arg0, time_getDelta() * 60.0f);
+        func_80102B6C(arg0, time_getDelta() * 60.0f);
+        if (func_80102CCC(arg0) != 0 && func_80102CA4(arg0) != 0) {
+            arg0->rotation[1] = mem->unk1C;
+            arg0->rotation[0] = 0.0f;
+            func_80101FDC(arg0, 5);
+        }
+        break;
+    }
+}
+#endif
 
 void func_8080047C_chspotlight(Actor *arg0)
 {
@@ -148,7 +214,7 @@ void func_80800580_chspotlight(Actor *arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/spotlight/func_80800600_chspotlight.s")
 #else
 // NONMATCHING: only the stack slots of two saved temporaries differ
-void func_80800600_chspotlight(Actor *arg0, s32 arg1)
+void func_80800600_chspotlight(Actor *arg0, f32 arg1)
 {
     f32 sp30[4];
     SpotMem *mem;
@@ -215,7 +281,7 @@ void func_80800730_chspotlight(Actor *arg0)
 }
 #endif
 
-void func_808007F4_chspotlight(Actor *arg0, s32 arg1)
+void func_808007F4_chspotlight(Actor *arg0, f32 arg1)
 {
     SpotMem *mem;
     s32 ret;
