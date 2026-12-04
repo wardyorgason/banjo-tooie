@@ -16,7 +16,8 @@ typedef struct {
     /* 0x48 */ s32 unk48[3];
     /* 0x54 */ s32 unk54;
     /* 0x58 */ s16 unk58;
-    /* 0x5A */ u8 pad5A[0x4];
+    /* 0x5A */ s16 unk5A;
+    /* 0x5C */ u8 pad5C[0x2];
     /* 0x5E */ s16 unk5E;
     /* 0x60 */ u8 unk60_1 : 7;
     /* 0x60 */ u8 unk60_0 : 1;
@@ -53,6 +54,18 @@ void *actor_getAdditionalMem(Actor *, u32);
 s32 func_800C8A98(void);
 void func_800C8D4C(s32, f32 *);
 extern Vec3f D_808014DC_sumumbofx;
+
+/* dl1 unit prototypes */
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 time_getDelta(void);
+s32 sumumbofx_entrypoint_5(Sumumbofx *, f32);
+s32 sumumbofx_entrypoint_8(Sumumbofx *, f32);
+void sumumbofx_entrypoint_2(Sumumbofx *);
+s32 sumumbofx_entrypoint_9(Sumumbofx *, s32);
+s32 func_8080060C_sumumbofx(Sumumbofx *, s32);
+void sumumbofx_entrypoint_14(Sumumbofx *);
+s32 sumumbofx_entrypoint_6(Sumumbofx *);
+void sumumbofx_entrypoint_7(Sumumbofx *, f32, s32, s32, Vec3f *, Vec3f *, Vec3f *);
 
 void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
     Sumumbofx *mem;
@@ -165,7 +178,44 @@ void func_808003E4_sumumbofx(Sumumbofx *arg0, f32 arg1, f32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_5.s")
+#else
+// NONMATCHING: rodata-vs-late_rodata reloc names, register choice and scheduling
+s32 sumumbofx_entrypoint_5(Sumumbofx *arg0, f32 arg1) {
+    SumumbofxSub *p;
+    f32 v;
+    s32 i;
+    s32 idx;
+
+    arg0->unk8 = 0.0f;
+    idx = 0;
+    i = 0;
+    if (arg0->unk58 > 0) {
+        p = (SumumbofxSub *)((u8 *)arg0 + 0x64);
+        do {
+            if (idx <= arg0->unk5A) {
+                if (p->unk28 < 0.98f) {
+                    v = (1.0f - p->unk28) * 0.075f;
+                    if (v < 0.02f) {
+                        v = 0.02f;
+                    }
+                    p->unk28 += v;
+                } else {
+                    p->unk28 = 1.0f;
+                }
+                i++;
+            }
+            arg0->unk8 += p->unk28;
+            idx++;
+            p = (SumumbofxSub *)((u8 *)p + 0x2C);
+        } while (idx < arg0->unk58);
+    }
+    arg0->unk5A = ml_map_f(arg0->unk18, 0.0f, arg1, 0.0f, (f32)arg0->unk58);
+    arg0->unk18 += time_getDelta();
+    return i < arg0->unk58;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/func_8080060C_sumumbofx.s")
 
