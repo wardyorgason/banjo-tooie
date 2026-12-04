@@ -14,6 +14,12 @@ void ml_vec3f_add(f32*, f32*);
 void ml_translateAngleDist(f32*, f32, f32);
 void func_800EEC30(f32*, f32, f32, f32);
 f32 rand_fBounded(f32, f32);
+s32 collectable_isSpawned(s32, s32);
+void _sudeflect_entrypoint_1(f32[3], f32, f32, f32, s32);
+s32 func_80101E14(Actor*, f32);
+void _suexpression_entrypoint_12(void*, f32, f32);
+extern u32 D_80801210_chmayafarmer;
+extern u32 D_80801220_chmayafarmer;
 void func_80800B9C_chmayafarmer(Actor*);
 s32 func_80800C58_chmayafarmer(Actor*);
 
@@ -89,7 +95,75 @@ void func_80800520_chmayafarmer(Actor* arg0)
 {
     _suexpression_entrypoint_8(arg0, 1);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800540_chmayafarmer.s")
+#else
+// NONMATCHING: temp register numbers (t1 vs t2 ...) and 0.9f from .rodata instead of R_ label
+void func_80800540_chmayafarmer(Actor* arg0)
+{
+    f32 sp34[3];
+    void* add;
+
+    func_8010D254(sp34);
+    if (!(arg0->unk64_19) && (sp34[1] < 2000.0f)) {
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        return;
+    }
+    *(u8*)((u8*)arg0 + 0x65) |= 1;
+    add = actor_getAdditionalMem(arg0, 1);
+    _suexpression_entrypoint_10(add, arg0->unk0, 0);
+    _sudeflect_entrypoint_1(arg0->position, 140.0f, 0.0f, 110.0f, 0xE);
+    if (!(arg0->unk74_30)) {
+        if (activePlayer_includedInTransformMask(1) && !collectable_isSpawned(4, 1)) {
+            if (_subaddiedialog_entrypoint_3(arg0->position, (s32)arg0->rotation[1], 0x15E, 0x46, 6)) {
+                if (!func_800DA9E4(0x4D, 1)) {
+                    func_80800000_chmayafarmer(arg0, 2, 0);
+                    func_80800180_chmayafarmer(arg0, 0xF06, 0xB);
+                }
+            } else if (_subaddiedialog_entrypoint_6(arg0->position, (s32)arg0->rotation[1], 0x15E, 0x46, 6)) {
+                func_80800180_chmayafarmer(arg0, 0xF08, 0xB);
+            }
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if ((s32)arg0->unk74_7 > 0) {
+            break;
+        }
+        func_808001CC_chmayafarmer(arg0, 4);
+        break;
+    case 3:
+        arg0->unk54 *= 0.9f;
+        if (func_80101E14(arg0, 0.06f) || func_80101E14(arg0, 0.8f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801210_chmayafarmer);
+        }
+        if (func_80101E14(arg0, 0.999f)) {
+            add = actor_getAdditionalMem(arg0, 1);
+            _suexpression_entrypoint_12(add, 80.0f, 30.0f);
+            if ((s32)arg0->unk74_7 <= 0) {
+                func_808001CC_chmayafarmer(arg0, 4);
+            } else {
+                func_808001CC_chmayafarmer(arg0, 1);
+            }
+        }
+        break;
+    case 4:
+        arg0->unk58 += 1.0f;
+        if (120.0f < arg0->unk58) {
+            func_808001CC_chmayafarmer(arg0, 5);
+        }
+        if (func_80101E14(arg0, 0.75f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801220_chmayafarmer);
+        }
+        break;
+    case 5:
+        if (func_80101E14(arg0, 0.75f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_80801220_chmayafarmer);
+        }
+        break;
+    }
+}
+#endif
 
 extern s32 collectable_isSpawned(s32, s32);
 extern s32 _glcutDll_entrypoint_20();
@@ -144,7 +218,70 @@ s32 func_808008F8_chmayafarmer(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
 #endif
 
 
+extern u32 D_8080123C_chmayafarmer;
+int position_isWithinRangeOf(f32*, f32, f32[3]);
+void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+void func_808010DC_chmayafarmer(Actor*);
+void func_80801040_chmayafarmer(Actor*);
+void func_80800D60_chmayafarmer(Actor* arg0, Actor* arg1);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_808009A0_chmayafarmer.s")
+#else
+// NONMATCHING: stack slot offsets, temp registers, 1.4f from .rodata instead of R_ label
+void func_808009A0_chmayafarmer(Actor* arg0)
+{
+    f32 sp38[3];
+    f32 shadow[3];
+    Actor* sp44;
+    s32 state;
+
+    func_8010D254(sp38);
+    if (sp38[1] < 2000.0f) {
+        state = arg0->unk70_10;
+        if (state == 1 || state == 2) {
+            func_808010DC_chmayafarmer(arg0);
+        }
+        *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+        return;
+    }
+    *(u8*)((u8*)arg0 + 0x65) |= 1;
+    sp44 = func_80106790(arg0->unk3C);
+    if (position_isWithinRangeOf(arg0->position, 500.0f, (f32*)((u8*)sp44 + 4))) {
+        func_8010114C(arg0->unk3C, 0x11, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+    case 2:
+        if (func_800DA9E4(5, 0)) {
+            func_808000B0_chmayafarmer(sp44, 0xF, 0x418, arg0->unk0);
+        }
+        func_80800D60_chmayafarmer(arg0, sp44);
+        ml_vec3f_add(arg0->position, (f32*)&arg0->actorData[4]);
+        func_808010DC_chmayafarmer(arg0);
+        break;
+    case 3:
+        if (arg0->unk58 < arg0->position[1]) {
+            func_80801040_chmayafarmer(arg0);
+            func_808010DC_chmayafarmer(arg0);
+        } else {
+            ((f32*)arg0->actorData)[5] = 0.0f;
+            ml_vec3f_add(arg0->position, (f32*)&arg0->actorData[4]);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, (s32*)&D_8080123C_chmayafarmer);
+            func_80102424(arg0, 4);
+        }
+        break;
+    case 4:
+        if (func_80101E14(arg0, 0.75f)) {
+            _subaddiefade_entrypoint_3(arg0);
+        }
+        break;
+    }
+    ml_vec3f_copy(shadow, arg0->position);
+    shadow[1] = 2608.0f;
+    _chbadshad_entrypoint_1(arg0, shadow, arg0->scale * 1.4f);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800B9C_chmayafarmer.s")
@@ -194,7 +331,74 @@ void func_80800D18_chmayafarmer(Actor* arg0)
     ml_vec3f_copy((f32*)arg0->actorData, func_800CC63C((f >> 25) - 1, ((f << 22) >> 26) - 1));
 }
 
+s32 func_80102CF4(Actor*, f32);
+s32 func_80102D4C(Actor*, f32);
+f32 rand_f(void);
+void func_800EF4E4(f32[3], f32, f32, f32, f32, f32);
+f32 func_800F1828(f32*, f32*);
+f32 func_800F1DF4(f32[3], f32[3]);
+void func_80102424(Actor*, s32);
+void func_80102B6C(Actor*, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800D60_chmayafarmer.s")
+#else
+// NONMATCHING: instruction scheduling of 0.0f/2.0f stores, and float literals from .rodata instead of R_ labels
+void func_80800D60_chmayafarmer(Actor* arg0, Actor* arg1)
+{
+    switch (arg0->unk70_10) {
+    case 1:
+        if (((f32*)arg0->actorData)[3] < 8.0f) {
+            ((f32*)arg0->actorData)[3] = ((f32*)arg0->actorData)[3] + 1.0f;
+        }
+        if (func_80800C58_chmayafarmer(arg0) == 0) {
+            func_80800D18_chmayafarmer(arg0);
+            func_80102424(arg0, 2);
+        }
+        if (rand_f() < 0.05f) {
+            arg0->unk50 = rand_fBounded(-25.0f, 25.0f);
+        }
+        if (rand_f() < 0.05f) {
+            arg0->unk54 += rand_fBounded(-90.0f, 90.0f);
+        }
+        break;
+    case 2:
+        if (func_80800C58_chmayafarmer(arg0) != 0) {
+            func_80102424(arg0, 1);
+        }
+        if (((f32*)arg0->actorData)[3] > 6.0f) {
+            ((f32*)arg0->actorData)[3] = ((f32*)arg0->actorData)[3] - 2.0f;
+        }
+        arg0->unk54 = func_800F1DF4(arg0->position, (f32*)arg0->actorData);
+        arg0->unk50 = -func_800F1828(arg0->position, (f32*)arg0->actorData);
+        break;
+    }
+    if (func_80102CF4(arg0, 16.0f) == 0) {
+        if (arg0->rotation[1] < arg0->unk54) {
+            if (arg0->rotation[2] < 15.0f) {
+                arg0->rotation[2] = arg0->rotation[2] + 1.0f;
+            }
+        } else {
+            if (arg0->rotation[2] > -15.0f) {
+                arg0->rotation[2] = arg0->rotation[2] - 1.0f;
+            }
+        }
+    } else {
+        arg0->rotation[2] = arg0->rotation[2] * 0.75f;
+    }
+    if (arg1->unk6C_0 == 1) {
+        ((f32*)arg0->actorData)[3] = 2.0f;
+        arg0->rotation[0] = 0.0f;
+        arg0->rotation[1] += arg0->rotation[2] * 0.02f;
+    } else {
+        if (func_80102D4C(arg0, 2.0f) == 0) {
+            func_80102B6C(arg0, 2.0f);
+        }
+        arg0->rotation[1] += arg0->rotation[2] * 0.2f;
+    }
+    func_800EF4E4((f32*)&arg0->actorData[4], arg0->rotation[0], arg0->rotation[1], 0.0f, 0.0f, ((f32*)arg0->actorData)[3]);
+}
+#endif
 
 extern s32 func_80102EC8(Actor*, f32*, f32*);
 extern s32 func_80102CF4(Actor*, f32);

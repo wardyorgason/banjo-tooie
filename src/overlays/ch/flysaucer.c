@@ -36,7 +36,7 @@ void func_80802044_chflysaucer(Actor *);
 void func_80802114_chflysaucer(Actor *, f32);
 void func_80803224_chflysaucer(Actor *);
 s32 func_80803844_chflysaucer(void);
-void func_80803B60_chflysaucer(Actor *, f32 *, f32 *, s32, f32);
+void func_80803B60_chflysaucer(Actor *);
 void func_80803C3C_chflysaucer(Actor *);
 s32 func_800AE630(s32, void *, s32, void *);
 void _suspline_entrypoint_3(void *, s32, f32 *);
@@ -262,7 +262,48 @@ s32 func_80800DAC_chflysaucer(Actor *arg0, f32 *arg1, f32 *arg2, f32 arg3)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800E48_chflysaucer.s")
+#else
+// NONMATCHING: original stores a0 to its home slot (sw a0,24(sp)) in the first call delay slot; mine has nop
+s32 func_80800E48_chflysaucer(Actor *arg0)
+{
+    if (func_800D395C(arg0)) {
+        if (func_800D211C(0x8D) < D_80127194.unk434) {
+            return 4;
+        }
+        return 5;
+    }
+    if (!collectable_isSpawned(0x18, 1) && !collectable_isSpawned(9, 4)) {
+        if (D_80127194.unk434 >= 0x1F4 && D_80127194.unk434 >= 0x190) {
+            return 3;
+        }
+        if (D_80127194.unk434 >= 0x1F4) {
+            return 1;
+        }
+        if (D_80127194.unk434 >= 0x190) {
+            return 2;
+        }
+        return 0;
+    }
+    if (!collectable_isSpawned(0x18, 1)) {
+        if (D_80127194.unk434 >= 0x1F4) {
+            return 1;
+        }
+        return 0;
+    }
+    if (!collectable_isSpawned(9, 4)) {
+        if (D_80127194.unk434 >= 0x190) {
+            return 2;
+        }
+        return 0;
+    }
+    if (func_800D211C(0x8D) < D_80127194.unk434) {
+        return 4;
+    }
+    return 5;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80800F98_chflysaucer.s")
 
@@ -474,7 +515,30 @@ void func_80802114_chflysaucer(Actor *arg0, f32 arg1)
 extern s32 D_80804648_chflysaucer[];
 extern f32 D_8080465C_chflysaucer[];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808021C0_chflysaucer.s")
+void func_808021C0_chflysaucer(Actor *arg0, void *arg1, s32 arg2)
+{
+    u8 *p = (u8 *)arg1;
+
+    if (arg2 == p[0x2D]) {
+        if (arg2 != 3) {
+            func_800C4350(p[0x2C], arg0->position, NULL);
+        }
+        return;
+    }
+    switch (arg2) {
+    case 3:
+        func_800C2FDC(p[0x2C]);
+        p[0x2C] = 0;
+        break;
+    case 0:
+    case 1:
+    case 2:
+        func_800C4B64(D_8080465C_chflysaucer[arg2]);
+        p[0x2C] = func_800C4350(p[0x2C], arg0->position, (s16 *)D_80804648_chflysaucer);
+        break;
+    }
+    p[0x2D] = arg2;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802290_chflysaucer.s")
 
@@ -591,7 +655,19 @@ void func_80803AF0_chflysaucer(Actor *arg0, s32 arg1, f32 arg2, f32 arg3)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80803B60_chflysaucer.s")
+void func_80803B60_chflysaucer(Actor *arg0)
+{
+    switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+    case 1:
+        func_80103140(arg0, 0x826, arg0->unk0->unk16);
+        break;
+    case 2:
+        func_80103140(arg0, 0x827, arg0->unk0->unk16);
+        break;
+    }
+    arg0->scale = 0.3f;
+    *(f32 *)((u8 *)arg0 + 0x24) = 100000000.0f;
+}
 
 void func_80803BE8_chflysaucer(s32 arg0) 
 {

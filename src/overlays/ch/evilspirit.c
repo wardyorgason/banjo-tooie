@@ -98,7 +98,39 @@ extern void func_80801F1C_chevilspirit(Actor *, s32, s32);
 extern void func_80801C04_chevilspirit(Actor *);
 extern void func_80802024_chevilspirit(Actor *, s32, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808005EC_chevilspirit.s")
+#else
+// NONMATCHING: arg2 low half read with lhu instead of lw+andi, default-case delay slot, original has dead trailing returns
+s32 func_808005EC_chevilspirit(Actor *arg0, s32 arg1, u32 arg2) {
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x2E:
+        func_80801F1C_chevilspirit(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_80802024_chevilspirit(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x95:
+        func_80801C04_chevilspirit(arg0);
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, (s32)(mem + 0x40), (u16)arg2, (arg2 & 0xFFFF0000) >> 16);
+    case 0x52:
+        _gcdialogcamera_entrypoint_3((f32 *)D_808021D0_chevilspirit, arg0->scale);
+        return 1;
+    default:
+        return 0;
+    }
+    return 0;
+    return 1;
+}
+#endif
 
 typedef struct {
     u8 pad0[0x10];
@@ -139,7 +171,42 @@ void func_80800718_chevilspirit(Actor *arg0, s32 arg1) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808007B4_chevilspirit.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800A4C_chevilspirit.s")
+#else
+// NONMATCHING: frame 80 vs 64 and stack slot offsets, temp registers, compare tested the other way, .rodata vs R_ labels
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern f32 func_80013B70(f32, f32, f32);
+extern f32 ml_normalizeAngle_f(f32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern f32 ml_sin2f(f32);
+extern f32 sqrtf(f32);
+extern void func_80800BFC_chevilspirit(Actor *, s32, s32, s16 *, u8 *);
+
+void func_80800A4C_chevilspirit(Actor *arg0, s32 arg1, s32 arg2, f32 *arg3, Actor *arg4, f32 arg5, u8 *arg6) {
+    s16 sp28[2];
+    f32 ang;
+    f32 sp34[3];
+    f32 dist;
+    u8 vis;
+
+    ml_getdiff_vec3f(sp34, arg3, arg4->position);
+    sp34[1] = 0.0f;
+    dist = sp34[2] * sp34[2] + sp34[0] * sp34[0];
+    if (dist < 4000000.0f) {
+        dist = sqrtf(dist);
+        ang = ml_normalizeAngle_f(func_80013B70(sp34[0], sp34[2], dist) - arg5);
+        vis = ml_map_f(dist, 1600.0f, 2000.0f, 255.0f, 0.0f);
+        arg6[3] = vis;
+        if (vis != 0) {
+            dist *= 0.025f;
+            sp28[0] = -ml_sin2f(ang) * dist;
+            sp28[1] = -ml_cos2f() * dist;
+            func_80800BFC_chevilspirit(arg0, arg1, arg2, sp28, arg6);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800BFC_chevilspirit.s")
 
@@ -409,7 +476,25 @@ void func_80801B00_chevilspirit(Actor *arg0, Actor *arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801C04_chevilspirit.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80801E18_chevilspirit.s")
+#else
+// NONMATCHING: frame 64 vs 72 (stack slot offsets only)
+void func_80801E18_chevilspirit(Actor *arg0) {
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp28;
+
+    if (LOCAL(arg0)->unkC != 0) {
+        sp28 = func_800F3780(func_800F0F9C(((f32 *)arg0->actorData)[7], 0.5f), D_80802338_chevilspirit, 3);
+        func_80103DFC(arg0, sp30);
+        func_800F3214(sp3C, D_80802320_chevilspirit, D_8080232C_chevilspirit, sp28);
+        func_800C8CB8(LOCAL(arg0)->unkC, sp30);
+        func_800C8E84(LOCAL(arg0)->unkC, (u32 *)sp3C);
+        ((f32 *)arg0->actorData)[7] += time_getDelta();
+    }
+}
+#endif
 
 s32 func_80801EC4_chevilspirit(Actor *arg0) {
     s32 id;

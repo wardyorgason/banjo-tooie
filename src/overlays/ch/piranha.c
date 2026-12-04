@@ -158,7 +158,36 @@ void func_80800CEC_chpiranha(s32 arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 arg4,
     *arg3 = rand_fBounded(arg4, arg5);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800DD0_chpiranha.s")
+#else
+// NONMATCHING: operand order of the two state==1 compares (bne v1,v0 vs v0,v1)
+void func_80800DD0_chpiranha(Actor *arg0, PiranhaFish *arg1)
+{
+    s32 state;
+    f32 a;
+    f32 b;
+    f32 c;
+
+    state = arg0->unk70_10;
+    if (state != 7) {
+        a = (state == 4) ? ((arg0->unk0->unk24_22 == 0x2C2) ? 150.0f : 50.0f) : ((state == 3) ? 100.0f : 150.0f);
+        if (1 == state) {
+            b = 20.0f;
+        } else {
+            b = 40.0f;
+        }
+        if (1 == state) {
+            c = 40.0f;
+        } else {
+            c = 80.0f;
+        }
+        func_80800CEC_chpiranha((s32)arg1, arg1->unk18, a, &arg1->unk24[2], b, c);
+    } else {
+        func_80800CEC_chpiranha((s32)arg1, arg1->unk18, 5.0f, &arg1->unk24[2], 5.0f, 5.0f);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80800EFC_chpiranha.s")
@@ -237,7 +266,39 @@ void func_80801210_chpiranha(f32 *arg0, f32 arg1, f32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801250_chpiranha.s")
+f32 ml_vec3f_magnitude(f32 *);
+f32 time_getDelta(void);
+void func_800F18FC(f32 *, f32 *, f32 *);
+
+void func_80801250_chpiranha(f32 *arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4, f32 *arg5, f32 *arg6)
+{
+    f32 delta;
+    f32 mag;
+    f32 sp3C[3];
+
+    delta = time_getDelta();
+    ml_getdiff_vec3f(arg6, arg0, arg1);
+    mag = ml_vec3f_magnitude(arg6);
+    if (mag < arg4 + arg4) {
+        func_80801210_chpiranha(arg6, mag, 8.0f * arg3);
+    } else {
+        func_80801210_chpiranha(arg6, mag, arg3 + arg3);
+    }
+    arg1[0] += arg2[0] * delta + arg6[0] * delta * delta;
+    arg1[1] += arg2[1] * delta + arg6[1] * delta * delta;
+    arg1[2] += arg2[2] * delta + arg6[2] * delta * delta;
+    arg2[0] += arg6[0] * delta;
+    arg2[1] += arg6[1] * delta;
+    arg2[2] += arg6[2] * delta;
+    mag = ml_vec3f_magnitude(arg2);
+    if (arg3 < mag) {
+        func_80801210_chpiranha(arg2, mag, arg3);
+    }
+    if (arg5 != NULL) {
+        ml_vec3f_clear(sp3C);
+        func_800F18FC(arg2, sp3C, arg5);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_80801420_chpiranha.s")
@@ -248,7 +309,6 @@ typedef struct {
     PiranhaFish fish[1];
 } PiranhaMem2;
 
-void func_80801250_chpiranha(f32 *, f32 *, f32 *, s32, f32, f32 *, f32 *);
 void func_80800DD0_chpiranha(Actor *, PiranhaFish *);
 
 void func_80801420_chpiranha(Actor *arg0)
@@ -259,7 +319,7 @@ void func_80801420_chpiranha(Actor *arg0)
 
     p = ((PiranhaMem2 *)actor_getAdditionalMem(arg0, 0))->fish;
     for (i = 0; i < arg0->unk6C_0; i++) {
-        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, *(s32*)&p->unk24[2], 150.0f, p->unk24, tmp);
+        func_80801250_chpiranha(p->unk18, p->unk0, p->unkC, p->unk24[2], 150.0f, p->unk24, tmp);
         if (func_800EFC7C(p->unk0, p->unk18) < 2500.0f) {
             func_80800DD0_chpiranha(arg0, p);
         }
@@ -394,7 +454,69 @@ s32 func_808016D0_chpiranha(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/piranha/func_8080182C_chpiranha.s")
+#else
+// NONMATCHING: frame 96 vs 88 and stack slot offsets of the spilled locals, temp registers, tail scheduling
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u8 pad2[2];
+    f32 unk4[3];
+    f32 unk10;
+    f32 unk14;
+    s32 unk18;
+} PiranhaMem2b;
+
+s32 func_8080182C_chpiranha(Actor *arg0, s32 arg1, s32 arg2)
+{
+    PiranhaMem2b *mem;
+    Actor *found;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    s32 r1;
+    s32 r2;
+
+    if (arg1 == 0x95) {
+        func_8080106C_chpiranha(arg0);
+        mem = actor_getAdditionalMem(arg0, 0);
+        found = (Actor *)func_808016D0_chpiranha(arg0);
+        mem->unk10 = arg0->position[1];
+        ml_vec3f_copy(mem->unk4, (arg0->unk3C != NULL) ? found->position : arg0->position);
+        if (arg0->unk0->unk24_22 == 0x2C1) {
+            mem->unk4[1] += 250.0f;
+        } else {
+            mem->unk4[1] += 100.0f;
+        }
+        ml_vec3f_copy(arg0->position, mem->unk4);
+        ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), arg0->position);
+        ml_vec3f_copy(sp4C, arg0->position);
+        ml_vec3f_copy(sp40, arg0->position);
+        sp4C[1] += 50.0f;
+        sp40[1] -= 500.0f;
+        if (func_800BEF00(sp4C, sp40, sp34, arg0->unk14) != 0) {
+            mem->unk10 = sp40[1];
+        }
+        mem->unk18 = (arg0->unk3C != NULL) ? ((u32)*(u16 *)((u8 *)arg0->unk3C + 0x12) >> 1) : 0;
+        mem->unk1 = 1;
+        if (arg0->unk3C != NULL) {
+            flag_setValue(0x34, 1);
+        }
+        if (arg0->unk0->unk24_22 == 0x2C1) {
+            func_80800218_chpiranha(arg0, arg0->unk3C ? 1 : 2);
+        } else {
+            func_80800218_chpiranha(arg0, arg0->unk3C ? 7 : 2);
+        }
+        arg0->unk58 = 0.0f;
+        r1 = func_800DB9B0();
+        r2 = flag_getValue(0x650);
+        ((u8 *)arg0)[0x65] = (((u8 *)arg0)[0x65] & ~0x10) | (((r2 | r1) << 4) & 0x10);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_80801B60_chpiranha;
 ActorData* chpiranha_entrypoint_0()
