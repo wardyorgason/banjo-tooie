@@ -180,7 +180,27 @@ void func_808016B4_chtrashcangame(Actor *arg0, Unk80132ED0 *arg1, s32 arg2, s32 
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801740_chtrashcangame.s")
+#else
+// NONMATCHING: beql delay slot fills with lw a0,28(sp) instead of li a0,1
+void func_80801740_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    switch (arg0->unk74_7) {
+        case 0:
+            _capod_entrypoint_2(arg0->unk0, 0x2A, 0x10);
+        case 1:
+            _capod_entrypoint_8(1);
+            arg0->unk74_7 = 1;
+            arg1 = 2;
+            arg2 = 1;
+            _gcdialogcamera_entrypoint_6(arg0->unk0);
+            _gcdialogcamera_entrypoint_8();
+        case 2:
+            _capod_entrypoint_7(arg1, arg2);
+            break;
+    }
+}
+#endif
 
 void func_808017F0_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg0->unk74_7) {
