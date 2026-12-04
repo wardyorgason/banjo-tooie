@@ -11,9 +11,9 @@ s16** func_800BDD24(s32*);
 s32 gccubesearch_entrypoint_4(s32, f32*, s32);
 s32 gccubesearch_entrypoint_8(s32*, s32*, s32, s32*);
 void func_800BE554(s32*, s32*);
+void func_800BD64C(s32*, f32*);
 s32 func_800D2E90(s32);
 s16* func_800BDAD4(s32*);
-void func_800BD64C(s32*, f32*, s32*);
 Prop* func_800E9BF4(s16*, s32);
 s32 func_800E9DC4(s16*);
 
@@ -218,7 +218,32 @@ s32 gccubesearch_entrypoint_11(s32* arg0, f32 (*arg1)[3], s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/func_80800590_gccubesearch.s")
+s32 func_80800590_gccubesearch(f32* arg0, s32 arg1, s32 arg2, f32 (*arg3)(f32*, f32*))
+{
+    f32 sp50[0x28][3];
+    f32 best;
+    f32 d;
+    s32 count;
+    s32 i;
+
+    ml_vec3f_clear(arg0);
+    best = 3.402823466e+38f;
+    count = gccubesearch_entrypoint_11((s32*)arg1, sp50, 0x28);
+    if (count == 0) {
+        return 0;
+    }
+    for (i = 0; i < count; i++) {
+        d = arg3((f32*)arg2, sp50[i]);
+        if (d < best) {
+            best = d;
+            ml_vec3f_copy(arg0, sp50[i]);
+        }
+    }
+    if (best == 3.402823466e+38f) {
+        return 0;
+    }
+    return 1;
+}
 
 s32 gccubesearch_entrypoint_12(f32* arg0, s32 arg1, s32 arg2)
 {
@@ -230,9 +255,104 @@ s32 gccubesearch_entrypoint_13(f32* arg0, s32 arg1, s32 arg2)
     return func_80800590_gccubesearch(arg0, arg1, arg2, func_800EFC7C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_14.s")
+#else
+// NONMATCHING: s0/s1 swapped and stack slots 4 bytes off
+s16* gccubesearch_entrypoint_14(s32 arg0, s32* arg1)
+{
+    Prop* prop;
+    s32 i;
+    s32 pos[3];
+    s32 start[3];
+    s32 end[3];
+    f32 f[3];
+    s32 lo[3];
+    s32 hi[3];
 
+    func_800BE554(start, end);
+    if (arg1 != NULL) {
+        f[0] = arg1[0];
+        f[1] = arg1[1];
+        f[2] = arg1[2];
+        func_800BD64C(pos, f);
+        for (i = 0; i < 3; i++) {
+            lo[i] = pos[i] - 1;
+            hi[i] = pos[i] + 1;
+            if (lo[i] < start[i]) {
+                lo[i] = start[i];
+            }
+            if (end[i] < hi[i]) {
+                hi[i] = end[i];
+            }
+        }
+        for (pos[0] = lo[0]; pos[0] <= hi[0]; pos[0]++) {
+            for (pos[1] = lo[1]; pos[1] <= hi[1]; pos[1]++) {
+                for (pos[2] = lo[2]; pos[2] <= hi[2]; pos[2]++) {
+                    prop = _gspropmarker_entrypoint_0(func_800BDAD4(pos), arg0);
+                    if (prop != NULL) {
+                        return (s16*)prop;
+                    }
+                }
+            }
+        }
+    }
+    for (pos[1] = start[1]; pos[1] <= end[1]; pos[1]++) {
+        if (func_800D2E90(pos[1] - start[1]) == 0) {
+            continue;
+        }
+        for (pos[0] = start[0]; pos[0] <= end[0]; pos[0]++) {
+            for (pos[2] = start[2]; pos[2] <= end[2]; pos[2]++) {
+                prop = _gspropmarker_entrypoint_0(func_800BDAD4(pos), arg0);
+                if (prop != NULL) {
+                    return (s16*)prop;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_15.s")
+#else
+// NONMATCHING: stack slots only (4-byte hole between lo and pos in the original)
+Prop* gccubesearch_entrypoint_15(s32 arg0, s32 arg1, f32* arg2)
+{
+    Prop* prop;
+    s32 i;
+    s32 pos[3];
+    s32 lo[3];
+    s32 hi[3];
+    s32 start[3];
+    s32 end[3];
+
+    func_800BE554(start, end);
+    func_800BD64C(pos, arg2);
+    for (i = 0; i < 3; i++) {
+        lo[i] = pos[i] - 1;
+        hi[i] = pos[i] + 1;
+        if (lo[i] < start[i]) {
+            lo[i] = start[i];
+        }
+        if (end[i] < hi[i]) {
+            hi[i] = end[i];
+        }
+    }
+    for (pos[0] = lo[0]; pos[0] <= hi[0]; pos[0]++) {
+        for (pos[1] = lo[1]; pos[1] <= hi[1]; pos[1]++) {
+            for (pos[2] = lo[2]; pos[2] <= hi[2]; pos[2]++) {
+                prop = _gspropmarker_entrypoint_0(func_800BDAD4(pos), arg0);
+                if (prop != NULL && (arg1 == 0 || arg1 == (s32)((*(u32*)((u8*)prop + 0x10)) >> 21))) {
+                    return prop;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+#endif
 
 void gccubesearch_entrypoint_16(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
 {
@@ -291,4 +411,63 @@ s16* gccubesearch_entrypoint_17(s32 arg0, s16** arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/gccubesearch_entrypoint_18.s")
+#else
+// NONMATCHING: start/end stack slots 8 bytes off; -1 constant placed in v0 instead of v1 delay slot
+u32 gccubesearch_entrypoint_18(s32 arg0, s32* arg1, s32* arg2, s32* arg3, s32* arg4, s32* arg5, Prop** arg6)
+{
+    s32 start[3];
+    s32 end[3];
+    s16* cube;
+    u32 v1;
+    u32 sel;
+
+    sel = 0;
+    func_800BE554(start, end);
+    if (arg0 == 0) {
+        arg4[0] = start[0];
+        arg4[1] = start[1];
+        arg4[2] = start[2];
+        *arg5 = 0;
+        return 0;
+    }
+    while (sel == 0) {
+        if (end[0] < arg4[0]) {
+            return -1;
+        }
+        cube = func_800BDAD4(arg4);
+        if (cube != NULL && func_800E9DC4(cube) != 0) {
+            *arg6 = func_800E9BF4(cube, *arg5);
+            v1 = *(u32*)((u8*)*arg6 + 0x10);
+            *arg2 = (s32)((v1 << 11) >> 21);
+            sel = v1 >> 21;
+            *arg3 = *(u32*)((u8*)*arg6 + 4) & 1;
+            arg1[0] = *(s16*)((u8*)*arg6 + 0);
+            arg1[1] = *(s16*)((u8*)*arg6 + 2);
+            arg1[2] = *(s16*)((u8*)*arg6 + 4);
+            (*arg5)++;
+        }
+        if (cube == NULL || *arg5 >= func_800E9DC4(cube)) {
+            *arg5 = 0;
+            arg4[2]++;
+            if (end[2] < arg4[2]) {
+                arg4[2] = start[2];
+                arg4[1]++;
+                if (end[1] < arg4[1]) {
+                    arg4[1] = start[1];
+                    arg4[0]++;
+                    if (end[0] < arg4[0]) {
+                        v1 = -1;
+                        if (sel != 0) {
+                            return sel;
+                        }
+                        return v1;
+                    }
+                }
+            }
+        }
+    }
+    return sel;
+}
+#endif

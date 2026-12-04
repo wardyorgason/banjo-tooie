@@ -145,9 +145,35 @@ void func_808004C8_chtoxicroombits(s32 arg0) {
     flag_setMultipleValue(0x6DF, arg0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004F0_chtoxicroombits.s")
+s32 func_808004F0_chtoxicroombits(void) {
+    if (!collectable_isSpawned(0x38, 1) && !_glcutDll_entrypoint_19(0x41)) {
+        return flag_getMultipleValue(0x6DF, 3);
+    }
+    return 6;
+}
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800540_chtoxicroombits.s")
+void func_80800540_chtoxicroombits(Actor* arg0) {
+    s32 i;
+
+    if (flag_getValue(0x6E2) == 0) {
+        func_808004C8_chtoxicroombits(6);
+        flag_setValueTrue(0x6E2);
+    }
+    *(f32*)((u8*)arg0 + 0x34) = func_80800458_chtoxicroombits();
+    arg0->unk79_4 = func_80800410_chtoxicroombits();
+    if (func_800DB9B0()) {
+        *(u16*)((u8*)arg0 + 0x6E) = *(u16*)((u8*)arg0 + 0x6E) & 0xFE00;
+    } else {
+        *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 8;
+    }
+    *(f32*)((u8*)arg0 + 0x58) = *(f32*)((u8*)arg0 + 0x34) / 16;
+    *(f32*)((u8*)arg0 + 0x18) = 0.0f;
+    for (i = 16; i != 0; i--) {
+        if (--arg0->unk79_4 == 0) {
+            func_80800960_chtoxicroombits(arg0, i);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800630_chtoxicroombits.s")
 
@@ -177,7 +203,29 @@ void func_80800960_chtoxicroombits(Actor* arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800A2C_chtoxicroombits.s")
+#else
+// NONMATCHING: sp70 stack slot 8 bytes off (0x78 vs 0x70) and .rodata vs R_ label for 395.0f
+void func_80800A2C_chtoxicroombits(Actor* arg0, GraphicsBuffers* arg1) {
+    Vec3f sp84;
+    Vec3f sp70;
+    f32 f20;
+    s32 i;
+
+    sp84 = D_80801010_chtoxicroombits;
+    sp84.f[2] += ml_map_f(*(f32*)((u8*)arg0 + 0x58), 0.0f, *(f32*)((u8*)arg0 + 0x34) / 16, 250.0f, 0.0f);
+    for (i = 0; i != 16; i++) {
+        f20 = ml_map_f(sp84.f[2], -2000.0f, 2000.0f, 0.0f, 1.0f);
+        sp70 = D_8080101C_chtoxicroombits;
+        sp84.f[1] = func_800138D0(f20 * 360.0f * 18.0f) * 3.0f + 395.0f;
+        sp70.f[0] = func_800138D0(f20 * 360.0f * 18.0f);
+        func_800DF830(1);
+        func_800DE498(arg1, sp84.f, sp70.f, 1.0f, NULL, asset_load(0x882));
+        sp84.f[2] += 250.0f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800BE4_chtoxicroombits.s")
 
