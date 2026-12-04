@@ -1,10 +1,54 @@
 #include "common.h"
+#include "core1/mlmtx.h"
+#include "core1/1E29B60.h"
+#include "core2/1EB2840.h"
 #include "core2/1ED8C80.h"
 #include "core2/1EC8070.h"
 #include "core2/1EDCA30.h"
 
+typedef struct {
+    u8 pad0[0x34];
+    u32 pad34 : 16;
+    u32 flag8000 : 1;
+    u32 flag4000 : 1;
+    u32 flag2000 : 1;
+    u32 pad34b : 13;
+} ExploderPart;
+
 void func_800ADFE0(s16);
 void* func_800B26F0(void*);
+void* func_800B27E0(void*);
+void func_800ADD80(s16, void*);
+void func_800ADEC4(s32, void*, s32, MtxF*);
+void func_800DF744(s32, s32);
+void func_800EFDE8(f32*, f32*, f32*);
+void func_8008C238(s16, void*, s32);
+void func_8008C200(s16, void*, s32);
+s32 func_800AE124(s16);
+void* _dbskeleton_entrypoint_4(s32, s32);
+void* func_800ADE50(s32, void*, s32);
+void func_800F2C1C(void*, f32*);
+s32 func_800AE630(s32, void*, s32, void*);
+void func_800EF5A0(f32*, f32*, f32, f32, f32);
+void func_800F18FC(f32*, f32*, f32*);
+void func_800EEBF0(f32*, f32*, f32);
+Actor* func_801084B0(s32, Actor**);
+Actor* func_80106790(Unk80132ED0*);
+void func_80108944(Actor*, Actor*);
+void func_80103140(Actor*, u32, u16);
+void func_80101074(void*);
+s32 func_800AE020(void);
+void func_80800AC8_chexploder(Actor*, Actor*, f32*, u32);
+void func_80800D7C_chexploder(Actor*, Actor*, f32*, u32);
+void func_80800F74_chexploder(Actor*, s32);
+void func_808010E0_chexploder(Actor*, Actor*, s32);
+Actor* func_80108474(u32, f32*, s32);
+void func_80801188_chexploder(Actor*, u8*, s32);
+s32 _dbskeleton_entrypoint_0(void*);
+s32 _dbskeleton_entrypoint_2(void*, s32, f32*);
+s32 func_800BF340(f32*, f32*, f32*, s32, f32);
+void func_80800834_chexploder(Actor*, u8*, f32*);
+void func_8080067C_chexploder(Actor*, u8*, f32*);
 
 s32 func_808002FC_chexploder(Actor*);
 void func_80800154_chexploder(Actor*, s32);
@@ -50,9 +94,123 @@ void func_80800078_chexploder(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808000C0_chexploder.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800154_chexploder.s")
+#else
+// NONMATCHING: stack slot of MtxF (sp+0x54 vs sp+0x58)
+void func_80800154_chexploder(Actor* arg0, s32 arg1)
+{
+    MtxF mtx;
+    void* model;
+    f32* p;
+    u8* mem;
+    s32 obj;
+    f32 inv;
+    s32 i;
 
+    model = func_800B27E0((void*)arg1);
+    p = actor_getAdditionalMem(arg0, 1);
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_801015D0(arg0);
+    func_800ADD80(arg0->unk0->unk10, model);
+    obj = func_800AE080(arg0->unk0->unk10);
+    inv = 1.0f / arg0->scale;
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        func_80019CD4();
+        mlMtxTranslate(p[3], p[4], p[5]);
+        mlMtxTranslate(p[0] * inv, p[1] * inv, p[2] * inv);
+        mlMtxRotatePYR(p[9], p[10], p[11]);
+        mlMtxTranslate(-p[3], -p[4], -p[5]);
+        mlMtxGet(&mtx);
+        func_800ADEC4(obj, model, *((u8*)p + 0x39), &mtx);
+        p = (f32*)((u8*)p + 0x3C);
+    }
+    func_800DF72C(obj);
+    for (i = 1; i <= mem[0x18]; i++) {
+        func_800DF744(i, mem[0x18 + i]);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808002FC_chexploder.s")
+#else
+// NONMATCHING: stack slot layout (locals 4-12 bytes off), temp regs, .rodata vs R_ label; same operations
+s32 func_808002FC_chexploder(Actor* arg0)
+{
+    u8* mem;
+    u8* e;
+    s32 i;
+    s32 hit;
+    f32 dt;
+    f32 mag;
+    s32 count;
+    f32 spB4[3];
+    s32 parity;
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    e = actor_getAdditionalMem(arg0, 1);
+    count = 0;
+    dt = time_getDelta();
+    parity = func_8001210C(1);
+    *(f32*)(mem + 0x5C) += dt;
+    for (i = 0; i < *(s16*)(mem + 0xE); i++, e += 0x3C) {
+        if (!((ExploderPart*)e)->flag4000) {
+            continue;
+        }
+        *(f32*)(e + 0x24) += (f32)*(s16*)(e + 0x30) * dt;
+        *(f32*)(e + 0x2C) += (f32)*(s16*)(e + 0x32) * dt;
+        *(f32*)(e + 0x1C) += dt * (f32)*(s16*)(e + 0x34);
+        ml_getScaledVec3f(sp90, (f32*)(e + 0x18), dt + dt);
+        ml_getScaledVec3f(sp84, (f32*)(e + 0x18), dt);
+        ml_getScaledVec3f(sp9C, (f32*)(e + 0xC), arg0->scale);
+        ml_vec3f_add(sp9C, (f32*)e);
+        ml_vec3f_add(sp9C, arg0->position);
+        ml_vec3f_copy(sp78, sp9C);
+        ml_vec3f_copy(sp6C, sp9C);
+        ml_vec3f_add(sp6C, sp90);
+        if (12250000.0f < ml_vec3f_distance_sq(sp6C, arg0->position)) {
+            ((ExploderPart*)e)->flag4000 = 0;
+            continue;
+        }
+        if (*(s16*)(e + 0x36) >= 0) {
+            if (parity == (i & 1)) {
+                hit = func_800BF340(sp78, sp6C, spB4, arg0->unk14, (f32)*(s16*)(mem + 0xC));
+            } else {
+                hit = 0;
+            }
+            if (hit != 0) {
+                if (((ExploderPart*)e)->flag2000) {
+                    mag = ml_vec3f_magnitude((f32*)(e + 0x18));
+                    func_800EFDE8((f32*)(e + 0x18), (f32*)(e + 0x18), spB4);
+                    ml_vec3f_set_length((f32*)(e + 0x18), mag * 0.35f);
+                    *(s16*)(e + 0x30) = (s16)((f32)*(s16*)(e + 0x30) * 0.35f);
+                    *(s16*)(e + 0x32) = (s16)((f32)*(s16*)(e + 0x32) * 0.35f);
+                    *(u8*)(e + 0x38) += 1;
+                    if (*(s16*)(mem + 0x10) < *(u8*)(e + 0x38) || (dt * mag) + (dt * mag) < 10.0f) {
+                        ((ExploderPart*)e)->flag4000 = 0;
+                        continue;
+                    }
+                    func_8080067C_chexploder(arg0, e, sp6C);
+                }
+            } else {
+                if (!(((ExploderPart*)e)->flag2000)) {
+                    ((ExploderPart*)e)->flag2000 = 1;
+                }
+            }
+        }
+        ml_vec3f_add((f32*)e, sp84);
+        func_80800834_chexploder(arg0, e, sp6C);
+        count++;
+    }
+    return count;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_8080067C_chexploder.s")
 
@@ -83,11 +241,137 @@ void func_80800A18_chexploder(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800AC8_chexploder.s")
+#else
+// NONMATCHING: register choice (s7/s8 swapped), arg3 reload in v0, frame size 0x90 vs 0x88, .rodata vs R_
+void func_80800AC8_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
+{
+    u8* mem;
+    u8* p;
+    void* model;
+    void* anim;
+    s32 obj;
+    s32 i;
+    f32 sp6C[3];
+    f32 sp60[3];
 
+    mem = actor_getAdditionalMem(arg0, 0);
+    model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    anim = func_80104248(arg1);
+    func_8008C238(arg0->unk0->unk10, model, func_8008AEDC(anim));
+    *(s16*)(mem + 0xE) = func_800AE124(arg0->unk0->unk10);
+    p = (u8*)func_80100074(arg0, 1, *(s16*)(mem + 0xE) * 60);
+    obj = func_800AE080(arg0->unk0->unk10);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        p[0x39] = (u8)(s32)_dbskeleton_entrypoint_4((s32)model, i);
+        func_800F2C1C(func_800ADE50(obj, model, p[0x39]), (f32*)(p + 0x24));
+        p += 0x3C;
+    }
+    p = actor_getAdditionalMem(arg0, 1);
+    func_8008C200(arg0->unk0->unk10, model, func_8008AEDC(anim));
+    obj = func_800AE080(arg0->unk0->unk10);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        func_800AE630(obj, model, p[0x39], p + 0xC);
+        func_800EF5A0(sp60, arg0->rotation, *(f32*)(p + 0xC), *(f32*)(p + 0x10), *(f32*)(p + 0x14));
+        ml_vec3f_apply_scale(sp60, arg0->scale);
+        ml_vec3f_add(sp60, arg0->position);
+        func_800F18FC(arg2, sp60, sp6C);
+        ml_vec3f_clear((f32*)p);
+        func_800EEBF0((f32*)(p + 0x18), sp6C, 1000.0f);
+        if (arg3 & 0x10) {
+            ((ExploderPart*)p)->flag8000 = 1;
+        }
+        if (p[0x39] == 3) {
+            if (arg3 & 0x20) {
+                ((ExploderPart*)p)->flag4000 = 1;
+            } else {
+                ((ExploderPart*)p)->flag4000 = 0;
+            }
+        } else {
+            ((ExploderPart*)p)->flag4000 = 1;
+        }
+        p += 0x3C;
+    }
+    *(f32*)(mem + 0x5C) = 1e10f;
+    ml_vec3f_clear(arg0->rotation);
+    actor_getAdditionalMem(arg0, 1);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800D7C_chexploder.s")
+#else
+// NONMATCHING: temp register (arg3 reload in v0 vs t4), .rodata vs R_ label
+void func_80800D7C_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
+{
+    u8* mem;
+    u8* p;
+    void* model;
+    s32 i;
+    f32 sp6C[3];
+    f32 sp60[3];
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800F74_chexploder.s")
+    mem = actor_getAdditionalMem(arg0, 0);
+    model = func_800B27E0((void*)func_801039E4(arg0->unk0));
+    *(s16*)(mem + 0xE) = _dbskeleton_entrypoint_0(model);
+    p = (u8*)func_80100074(arg0, 1, *(s16*)(mem + 0xE) * 60);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++) {
+        p[0x39] = (u8)(s32)_dbskeleton_entrypoint_4((s32)model, i);
+        _dbskeleton_entrypoint_2(model, p[0x39], (f32*)(p + 0xC));
+        ml_vec3f_clear((f32*)p);
+        ml_vec3f_sum(sp60, (f32*)(p + 0xC), arg0->position);
+        func_800F18FC(arg2, sp60, sp6C);
+        func_800EEBF0((f32*)(p + 0x18), sp6C, 1000.0f);
+        *(f32*)(p + 0x24) = 0.0f;
+        *(f32*)(p + 0x28) = arg0->rotation[1];
+        *(f32*)(p + 0x2C) = 0.0f;
+        if (arg3 & 0x10) {
+            ((ExploderPart*)p)->flag8000 = 1;
+        }
+        if (p[0x39] == 3) {
+            if (arg3 & 0x20) {
+                ((ExploderPart*)p)->flag4000 = 1;
+            } else {
+                ((ExploderPart*)p)->flag4000 = 0;
+            }
+        } else {
+            ((ExploderPart*)p)->flag4000 = 1;
+        }
+        p += 0x3C;
+    }
+    *(f32*)(mem + 0x5C) = 1e10f;
+    ml_vec3f_clear(arg0->rotation);
+}
+#endif
+
+void func_80800F74_chexploder(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    u8* p;
+    s32 i;
+    f32 f20;
+    f32 f22;
+    f32 f24;
+    f32 f26;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    p = actor_getAdditionalMem(arg0, 1);
+    for (i = 0; i < *(s16*)(mem + 0xE); i++, p += 0x3C) {
+        if (!((ExploderPart*)p)->flag4000) {
+            continue;
+        }
+        f20 = rand_fBounded((f32)*(s16*)(mem + 0), (f32)*(s16*)(mem + 2));
+        f22 = rand_fBounded((f32)*(s16*)(mem + 8), (f32)*(s16*)(mem + 0xA));
+        f24 = rand_fBounded((f32)*(s16*)(mem + 4), (f32)*(s16*)(mem + 6));
+        f26 = rand_fBounded((f32)*(s16*)(mem + 4), (f32)*(s16*)(mem + 6));
+        ml_vec3f_set_length((f32*)(p + 0x18), f20);
+        ml_vec3f_set_length((f32*)(p + 0x18), f20);
+        *(s16*)(p + 0x34) = (s16)f22;
+        *(s16*)(p + 0x30) = (s16)f24;
+        *(s16*)(p + 0x32) = (s16)f26;
+    }
+}
 
 void func_808010E0_chexploder(Actor* arg0, Actor* arg1, s32 arg2)
 {
@@ -118,9 +402,114 @@ void func_80801188_chexploder(Actor* arg0, u8* arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_1.s")
+#else
+// NONMATCHING: original also spills a0 (frame 56 vs 48, all stack offsets shift by 4 or 8); same operations
+void chexploder_entrypoint_1(Unk80132ED0* arg0, f32 arg1, f32 arg2, f32 arg3, u32 arg4)
+{
+    Actor* sp30;
+    Actor* spawn;
+    u8* mem;
 
+    sp30 = func_80106790(arg0);
+    spawn = func_801084B0(0x1FF, &sp30);
+    mem = actor_getAdditionalMem(spawn, 0);
+    *(f32*)&spawn->actorData[0] = arg1;
+    *(f32*)&spawn->actorData[1] = arg2;
+    *(f32*)&spawn->actorData[2] = arg3;
+    ml_vec3f_copy(spawn->rotation, sp30->rotation);
+    spawn->scale = sp30->scale;
+    if (spawn->unk0->unk10 == 0) {
+        spawn->unk0->unk10 = func_800AE020();
+    }
+    *(u16*)(mem + 0x14) = sp30->unk0->unk14;
+    *(u16*)(mem + 0x16) = sp30->unk0->unk16;
+    *(s16*)(mem + 0x54) = arg4;
+    sp30->unk64_16 = 0;
+    func_80108944(spawn, sp30);
+    func_80801188_chexploder(spawn, (u8*)func_801039E4(sp30->unk0), (s32)sp30);
+    spawn->unk74_25 = 0;
+    func_80103140(spawn, *(u16*)(mem + 0x14), *(u16*)(mem + 0x16));
+    func_80800A18_chexploder(spawn);
+    if (func_80104248(sp30) != 0) {
+        func_80800AC8_chexploder(spawn, sp30, (f32*)spawn->actorData, arg4);
+    } else {
+        func_80800D7C_chexploder(spawn, sp30, (f32*)spawn->actorData, arg4);
+    }
+    func_80101074(spawn->unk0);
+    event_sendToActor(sp30, 0x90, *(u16*)(mem + 0x14));
+    func_80800F74_chexploder(spawn, (s32)sp30);
+    func_808010E0_chexploder(spawn, sp30, arg4);
+}
+#endif
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 unk6;
+    f32 unk8;
+} ExploderArgs;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/chexploder_entrypoint_2.s")
+#else
+// NONMATCHING: stack spill slots of locals (model/scale/mem), frame layout and scheduling; same operations
+void chexploder_entrypoint_2(Unk80132ED0* arg0, ExploderArgs arg1, f32 arg4, u32 arg5)
+{
+    s32 model;
+    f32 scale;
+    f32 vec[3];
+    Actor* spawn;
+    Actor* parent;
+    u8* mem;
+    f32* sp20;
+
+    model = arg1.unk0;
+    scale = arg4;
+    vec[0] = arg1.unk2;
+    vec[1] = arg1.unk4;
+    vec[2] = arg1.unk6;
+    spawn = func_80108474(0x1FF, vec, (s32)arg1.unk8);
+    mem = actor_getAdditionalMem(spawn, 0);
+    if (arg0 != NULL) {
+        parent = func_80106790(arg0);
+    } else {
+        parent = NULL;
+    }
+    spawn->scale = scale;
+    sp20 = (f32*)spawn->actorData;
+    ml_vec3f_copy(sp20, spawn->position);
+    if (parent != NULL) {
+        func_80101074(spawn->unk0);
+        if (event_sendToActor(parent, 0x8D, model) > 0) {
+            func_80101038(sp20);
+        }
+    }
+    *(u16*)(mem + 0x16) = 0;
+    *(u16*)(mem + 0x14) = model;
+    *(s16*)(mem + 0x54) = arg5;
+    if (parent != NULL) {
+        func_80108944(spawn, parent);
+        spawn->unk74_25 = 0;
+    }
+    func_80103140(spawn, *(u16*)(mem + 0x14), *(u16*)(mem + 0x16));
+    func_80801188_chexploder(spawn, (u8*)func_801039E4(spawn->unk0), (s32)parent);
+    func_80800A18_chexploder(spawn);
+    if (parent != NULL && (arg5 & 0x80) && func_80104248(parent) != 0) {
+        func_80800AC8_chexploder(spawn, parent, sp20, arg5);
+    } else {
+        func_80800D7C_chexploder(spawn, NULL, sp20, arg5);
+    }
+    if (parent != NULL) {
+        func_80101074(spawn->unk0);
+        event_sendToActor(parent, 0x90, *(u16*)(mem + 0x14));
+    }
+    func_80800F74_chexploder(spawn, (s32)parent);
+    func_808010E0_chexploder(spawn, parent, arg5);
+}
+#endif
 
 void chexploder_entrypoint_3(Actor* arg0, f32* arg1, u32 arg2)
 {
