@@ -23,6 +23,25 @@ extern void func_80108944(Actor*, Actor*);
 extern f32 func_800F1DF4(f32[3], f32[3]);
 extern s32 func_800F20BC(f32, f32, f32);
 extern f32 func_800F1828(f32*, f32*);
+extern void* func_80101080(void);
+extern Actor* func_80106790(Unk80132ED0*);
+extern void _chexploder_entrypoint_9(Actor*, s32, s32);
+extern void _chexploder_entrypoint_6(Actor*, f32, f32);
+extern void _subaddiefade_entrypoint_9(Actor*, s32*);
+extern void _subaddiefade_entrypoint_11(Actor*, s32*);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
+extern s32 _subaddiejoy_entrypoint_10(Actor*, f32, f32);
+extern s32 func_8010A430(Actor*);
+extern void func_80103DFC(Actor*, f32*);
+extern s32 _chbaddiesetup_entrypoint_10[];
+extern void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+extern void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
+extern s32 func_80107070(Actor*, s32);
+extern void actor_mark_delete(Actor*);
+extern s32 func_80800E78_chonearmbandit(Actor*);
+extern s32 rand_percentChance(f32);
+extern f32 rand_fBounded(f32, f32);
+extern s32 D_8080139C_chonearmbandit;
 
 extern ActorData D_808012BC_chonearmbandit;
 ActorData* chonearmbandit_entrypoint_0()
@@ -284,7 +303,41 @@ void func_80800AB8_chonearmbandit(Actor* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/onearmbandit/func_80800D00_chonearmbandit.s")
+#else
+// NONMATCHING: frame 8 bytes too small; 359.0f lands in .rodata not R_808011E4 (earlier float fns still pragmas)
+void func_80800D00_chonearmbandit(Actor* arg0) {
+    s32 sp4C;
+    Actor* obj;
+    f32 sp38[3];
+    f32 sp34;
+    s32 sp30;
+    f32* pos;
+
+    obj = func_80106790(func_80101080());
+    _chexploder_entrypoint_9(obj, 3, 0);
+    _chexploder_entrypoint_9(obj, 4, 1);
+    _chexploder_entrypoint_6(obj, 1000.0f, 1200.0f);
+    _subaddiefade_entrypoint_9(arg0, &sp4C);
+    _subaddiefade_entrypoint_11(obj, &sp4C);
+    pos = arg0->position;
+    _subaddieaudioquick_entrypoint_2(arg0, pos, &D_8080139C_chonearmbandit);
+    _subaddiejoy_entrypoint_10(arg0, 1.4f, 0.3f);
+    *(u8 *)((u8 *)arg0 + 0x64) &= 0xFFFE;
+    if ((sp30 = func_80800E78_chonearmbandit(arg0))) {
+        collectable_spawnItem(sp30, 8, pos, 1, NULL);
+    } else if (func_8010A430(arg0)) {
+        sp34 = rand_fBounded(0.0f, 359.0f);
+        sp30 = rand_percentChance(0.5f) ? 0x18 : 0x19;
+        func_80103DFC(arg0, sp38);
+        _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, sp30, *(s32 *)&sp38[0], *(s32 *)&sp38[1], *(s32 *)&sp38[2], *(s32 *)&sp34);
+    }
+    if (!func_80107070(arg0, 3)) {
+        actor_mark_delete(arg0);
+    }
+}
+#endif
 
 extern s32 collectable_isSpawned(s32, s32);
 
@@ -324,9 +377,6 @@ void func_80800EBC_chonearmbandit(Actor* arg0) {
         func_80801154_chonearmbandit(arg0);
     }
 }
-
-extern int rand_percentChance(f32);
-extern f32 rand_fBounded(f32, f32);
 
 void func_80800F80_chonearmbandit(Actor* arg0) {
     f32 s;
