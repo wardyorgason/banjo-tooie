@@ -11,6 +11,8 @@ typedef struct {
 
 extern s32 func_800BEA88(s32);
 extern s16 _glidmake_entrypoint_3(s32, s16);
+extern void _glid_entrypoint_3(void*, s32, void*, s32);
+extern void _chidgoldhorde_entrypoint_1(void);
 
 extern ActorData D_808001F0_chidgoldhorde;
 ActorData* chidgoldhorde_entrypoint_0()
@@ -33,4 +35,17 @@ void func_8080000C_chidgoldhorde(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/idgoldhorde/chidgoldhorde_entrypoint_1.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/idgoldhorde/func_8080015C_chidgoldhorde.s")
+void func_8080015C_chidgoldhorde(Actor* arg0)
+{
+    ChIdGoldHordeMem* mem;
+    void* glid;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!(rand_f() < mem->unk8)) {
+        return;
+    }
+    glid = func_800BEA88(0);
+    mem->unk4 = 0;
+    mem->unk6 = rand_iBounded(0, mem->unk2);
+    _glid_entrypoint_3(glid, mem->unk0, _chidgoldhorde_entrypoint_1, arg0->unk0);
+}
