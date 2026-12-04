@@ -92,7 +92,60 @@ void func_808002E8_chjollyroger(Actor *arg0)
     _subaddieitem_entrypoint_1(actor_getAdditionalMem(arg0, 0), 2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/jollyroger/func_80800370_chjollyroger.s")
+#else
+// NONMATCHING: temp register numbers in case 0x6E (t4 vs v0, t2/t5/t6/t3 vs t5/t3/t4/t6)
+s32 func_80800370_chjollyroger(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+    s32 expr;
+
+    switch (arg1) {
+    case 0xB:
+        switch (arg2) {
+        case 1:
+            func_800F7F98(character_getActiveIndex(), 0);
+            if (!flag_getValue(0xC2) && !flag_getValue(0x41)) {
+                func_80800E6C_chjollyroger(arg0, 3, 1);
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x1002, 0x4E, arg0->position, 0x55);
+                return 4;
+            }
+            func_80800E30_chjollyroger(arg0);
+            func_80102424(arg0, 3);
+            return 4;
+        case 3:
+            if (flag_getValue(0xC0)) {
+                ret = 0x1043;
+            } else {
+                ret = 0x1042;
+            }
+            _subaddiedialog_entrypoint_11(arg0->unk0, ret, 0xE, arg0->position, 0x55);
+            break;
+        }
+        return 3;
+    case 0x2E:
+        func_80800624_chjollyroger(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        break;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(&D_808012A8_chjollyroger, arg0->scale);
+        break;
+    case 0x57:
+        return func_80800DD8_chjollyroger(arg0, arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x95:
+        expr = _suexpression_entrypoint_7(arg0, 1, 0x55);
+        _suexpression_entrypoint_12((void*)expr, 60.0f, 20.0f);
+        _suexpression_entrypoint_17(expr, 0x3E8);
+        break;
+    case 0x6E:
+        *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & 0xFFFE) | ((arg2 == 0) & 1);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern u32 D_80801430_chjollyroger[];
 extern u32 D_8080143C_chjollyroger[];
