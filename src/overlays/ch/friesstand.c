@@ -45,7 +45,78 @@ void func_80800398_chfriesstand(Actor* arg0)
     func_80800970_chfriesstand(arg0);
 }
 
+void func_80800904_chfriesstand(Actor* arg0);
+void func_808009F0_chfriesstand(Actor* arg0, s32 arg1, s32 arg2);
+void func_80800AEC_chfriesstand(Actor* arg0, s32 arg1, s32 arg2);
+void func_80800BB0_chfriesstand(Actor* arg0);
+void _gcdialogcamera_entrypoint_3(void*, s32);
+extern s32 D_80800FF0_chfriesstand[];
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/friesstand/func_808003B8_chfriesstand.s")
+#else
+// NONMATCHING: arg0 kept in a3 and spilled around calls instead of s0; (u16)arg2 read with lhu; jump table in .rodata
+s32 func_808003B8_chfriesstand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* other;
+
+    switch (arg1) {
+    default:
+    case 43: case 44: case 45: case 48: case 49:
+    case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
+    case 60: case 62: case 63: case 64: case 65: case 66: case 67: case 68: case 69:
+    case 70: case 71: case 72: case 73: case 74: case 75: case 76: case 77: case 78: case 79:
+    case 80: case 81:
+        return 0;
+    case 46:
+        func_808009F0_chfriesstand(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 47:
+        func_80800AEC_chfriesstand(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 50:
+        func_80090734(2, arg0->position);
+        return 1;
+    case 61:
+        func_80800BB0_chfriesstand(arg0);
+        return 1;
+    case 82:
+        _gcdialogcamera_entrypoint_3(D_80800FF0_chfriesstand, *(s32*)&arg0->scale);
+        return 1;
+    case 10:
+        arg0->unk64_16 = 1;
+        func_80102424(arg0, 3);
+        func_80101EE4(arg0, 0);
+        func_80103110(arg0, 1);
+        if (arg0->unk3C != 0) {
+            other = func_80106790(arg0->unk3C);
+            other->unk64_16 = arg0->unk64_16;
+        }
+        _capod_entrypoint_13(arg0->unk0, 0, 0x16, 0x30);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x10E0, 4, arg0->position, 0x51);
+        return 1;
+    case 41:
+        func_80800904_chfriesstand(arg0);
+        return 1;
+    case 42:
+        func_80800970_chfriesstand(arg0);
+        return 1;
+    case 0x95:
+        if (inventory_getValue(0x4C) == 0) {
+            func_80108B04(arg0, 0);
+        }
+        return 1;
+    case 0xB8:
+        switch ((u16)arg2) {
+        case 1:
+            return arg0->unk3C != 0 ? 0x10AE : 0x10AF;
+        case 2:
+            return arg0->unk3C != 0 ? 0x1109 : 0x110A;
+        default:
+            return 0;
+        }
+    }
+}
+#endif
 
 extern u32 D_80801000_chfriesstand;
 extern u32 D_8080100C_chfriesstand;
