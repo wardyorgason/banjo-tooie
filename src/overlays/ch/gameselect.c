@@ -2213,7 +2213,41 @@ void func_80804BF4_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+} GameSelectRow;
+
+extern GameSelectRow D_808083E8_chgameselect[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804C30_chgameselect.s")
+#else
+// NONMATCHING: s0/s1 swapped (loop counter vs row pointer), lh/lw scheduling
+void func_80804C30_chgameselect(Actor* arg0, s32 arg1)
+{
+    GameSelectRow* row;
+    s32 i;
+    s32 count = 0;
+    s32 sel = 0;
+
+    func_80802D40_chgameselect((Unk80132ED0*)arg0->actorData[6], 3, 0);
+    row = D_808083E8_chgameselect;
+    for (i = 0; i < 3; i++) {
+        if (_gcfrontend_entrypoint_1(row->unk2) != 0) {
+            func_80802DB4_chgameselect((Unk80132ED0*)arg0->actorData[6], i, i + 10, -1, -1, row->unk4);
+            if (arg1 == row->unk2) {
+                sel = count;
+            }
+            count++;
+        }
+        row++;
+    }
+    func_80802E38_chgameselect((Unk80132ED0*)arg0->actorData[6], D_80807DB0_chgameselect[(u32)*(u8*)((u8*)arg0 + 0x79) >> 4].unk0, sel, 0);
+    func_808026C8_chgameselect(arg0->actorData[5], 2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80804D30_chgameselect.s")
 
