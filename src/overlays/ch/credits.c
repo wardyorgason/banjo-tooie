@@ -400,9 +400,132 @@ void func_80800464_chcredits(Actor* arg0)
 #endif
 
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800710_chcredits.s")
+extern void func_8080038C_chcredits(void);
+extern void func_80800464_chcredits(Actor*);
 
+s32 func_80800710_chcredits(s32 arg0, s32 arg1)
+{
+    Actor *a = (Actor *)arg0;
+
+    func_80102424(a, arg1);
+    switch (a->unk70_10) {
+    case 2:
+        a->unk64_19 = 1;
+        *(f32 *)&a->actorData[7] = 1.0f;
+        break;
+    case 3:
+        func_80800464_chcredits(a);
+        a->unk58 = 0.75f;
+        break;
+    case 4:
+        a->unk64_19 = 0;
+        if (map_getCurrent() == 0x116) {
+            a->unk58 = 10.0f;
+        } else {
+            a->unk58 = 7.0f;
+        }
+        break;
+    case 5:
+        a->unk58 = 0.75f;
+        break;
+    case 8:
+        func_8080038C_chcredits();
+        break;
+    case 6:
+        *(f32 *)&a->actorData[7] = 1.0f;
+        break;
+    case 7:
+        break;
+    default:
+        break;
+    }
+}
+
+extern void func_80015ECC(s32, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/credits/func_80800800_chcredits.s")
+#else
+// NONMATCHING: frame 0x50 vs 0x40, float register choice, 0.0f hoisted once, jtbl label
+void func_80800800_chcredits(Actor *arg0)
+{
+    f32 delta;
+    s32 sp34[2];
+    MapId map;
+
+    delta = time_getDelta();
+    if ((s32)arg0->unk70_10 >= 3 && (s32)arg0->unk70_10 < 6) {
+        func_80015ECC(0, sp34);
+        if (sp34[1] == 1) {
+            func_808000C8_chcredits();
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 2:
+        if (*(f32 *)&arg0->actorData[7] <= 0.0f) {
+            func_80800710_chcredits((s32)arg0, 3);
+        } else {
+            *(f32 *)&arg0->actorData[7] = *(f32 *)&arg0->actorData[7] - delta;
+        }
+        break;
+    case 3:
+        if (arg0->unk58 <= 0.0f) {
+            func_80800710_chcredits((s32)arg0, 4);
+            arg0->unk6C_0 = 0xFF;
+        } else {
+            arg0->unk58 = arg0->unk58 - delta;
+            arg0->unk6C_0 = (u32)ml_map_f(arg0->unk58, 0.75f, 0.0f, 0.0f, 255.0f);
+        }
+        break;
+    case 4:
+        if (arg0->unk58 <= 0.0f) {
+            func_80800710_chcredits((s32)arg0, 5);
+        } else {
+            arg0->unk58 = arg0->unk58 - delta;
+        }
+        break;
+    case 5:
+        if (arg0->unk58 <= 0.0f) {
+            func_80800300_chcredits((s32 *)arg0);
+            arg0->unk6C_0 = 0;
+        } else {
+            arg0->unk58 = arg0->unk58 - delta;
+            arg0->unk6C_0 = (u32)ml_map_f(arg0->unk58, 0.75f, 0.0f, 255.0f, 0.0f);
+        }
+        break;
+    case 7:
+        if (func_800C954C() == 0) {
+            map = map_getCurrent();
+            switch (map) {
+            case 0x19C:
+                if (func_800DA9E4(FLAG2_650_UNK, 0) != 0) {
+                    func_8080038C_chcredits();
+                } else {
+                    chcredits_entrypoint_0(0);
+                }
+                break;
+            case 0x19D:
+                if (func_800DA9E4(FLAG2_650_UNK, 0) != 0) {
+                    func_8080038C_chcredits();
+                } else {
+                    chcredits_entrypoint_0(1);
+                }
+                break;
+            }
+        }
+        break;
+    case 6:
+        if (*(f32 *)&arg0->actorData[7] <= 0.0f) {
+            func_80800710_chcredits((s32)arg0, 8);
+        } else {
+            *(f32 *)&arg0->actorData[7] = *(f32 *)&arg0->actorData[7] - delta;
+        }
+        break;
+    case 8:
+        break;
+    }
+}
+#endif
 
 void func_80800BCC_chcredits(s32 arg0) 
 {
