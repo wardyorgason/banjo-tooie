@@ -18,6 +18,21 @@ s32 func_800DF744(s32, s32);
 s32 func_801015D0(Actor *);
 s32 flag_getValue(s32);
 
+void _sudeflect_entrypoint_1(f32 *, f32, f32, f32, s32);
+f32 func_80103EF4(Actor *);
+f32 func_80103EAC(Actor *);
+void func_80105834(Actor *);
+s32 func_80105998(Actor *, f32);
+s32 func_80105A5C(Actor *);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+s32 _subaddiedialog_entrypoint_4(f32 *, s32, s32);
+void flag_setValueFalse(s32);
+void flag_setValueTrue(s32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 _subaddieaudioquick_entrypoint_3(Actor *, f32 *, u32 *, f32);
+void _chdinofamilyfx_entrypoint_0(Actor *);
+void func_80800418_chdinofamilymissing(Actor *arg0);
+extern u32 D_808006A0_chdinofamilymissing;
 extern s32 D_808006AC_chdinofamilymissing[];
 extern u8 D_808006CC_chdinofamilymissing;
 
@@ -61,7 +76,61 @@ void func_80800000_chdinofamilymissing(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familymissing/func_80800104_chdinofamilymissing.s")
+#else
+// NONMATCHING: stack slot of sp2C (0x28 vs 0x2C), jump table label
+void func_80800104_chdinofamilymissing(Actor *arg0)
+{
+    f32 *sp2C;
+    f32 sp30;
+
+    sp30 = func_80103EF4(arg0);
+    sp2C = arg0->position;
+    _sudeflect_entrypoint_1(sp2C, sp30, 0, func_80103EAC(arg0), 10);
+    switch (arg0->unk70_10) {
+        case 1:
+            func_80800418_chdinofamilymissing(arg0);
+            func_80105834(arg0);
+            if (func_80105998(arg0, 0.15f)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17CD, 0xF, sp2C, 0x39);
+            }
+            if (func_80105A5C(arg0)) {
+                _glcutDll_entrypoint_24(0x118, -1, 0x35);
+                actor_mark_delete(arg0);
+            }
+            _subaddieaudioquick_entrypoint_3(arg0, sp2C, &D_808006A0_chdinofamilymissing, 0.47f);
+            break;
+        case 2:
+            if (func_80105A5C(arg0)) {
+                flag_setValueFalse(0x588);
+                func_80102424(arg0, 3);
+                arg0->unk74_0 = 0;
+            } else {
+                func_80800418_chdinofamilymissing(arg0);
+                func_80105834(arg0);
+            }
+            _subaddieaudioquick_entrypoint_3(arg0, sp2C, &D_808006A0_chdinofamilymissing, 0.47f);
+            break;
+        case 3:
+            if (func_80105A5C(arg0)) {
+                flag_setValueTrue(0x8A);
+                event_sendToActorsOfType(0x290, 0x33, 2);
+                func_80102424(arg0, 4);
+            }
+            break;
+        case 4:
+            break;
+        case 5:
+            _sudeflect_entrypoint_1(sp2C, arg0->scale * 235.0f, 0, arg0->scale * 179.0f, 0x1E);
+            if (_subaddiedialog_entrypoint_4(sp2C, 0x258, 0)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17CE, 0xF, sp2C, 0x39);
+            }
+            break;
+    }
+    _chdinofamilyfx_entrypoint_0(arg0);
+}
+#endif
 
 s32 func_80800324_chdinofamilymissing(Actor *arg0, s32 arg1)
 {
