@@ -50,6 +50,10 @@ void func_80800484_chintrochar(Actor*);
 void func_80800648_chintrochar(Actor*);
 void func_80803388_chintrochar(Actor*, u8*);
 void func_80803418_chintrochar(Actor*, s32);
+void func_8080374C_chintrochar(Actor*, void*);
+Actor* func_80108528(s32, f32*, s32, Actor**);
+void func_80103110(Actor*, u32);
+void func_80102FDC(Actor*, f32);
 void func_80803E98_chintrochar(Actor*);
 void func_80803F24_chintrochar(Actor*, void*, s32);
 void func_80803F7C_chintrochar(Actor*);
@@ -651,7 +655,54 @@ void func_80803A78_chintrochar(Actor* arg0, GraphicsBuffers* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_80803D0C_chintrochar.s")
+#else
+// NONMATCHING: arg2 reloaded from stack in original, i/mem saved-register swap, branch-likely vs plain, dead trailing return stubs
+s32 func_80803D0C_chintrochar(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 flags;
+    u8* mem;
+    s32 i;
+    Actor* spawned;
+
+    switch (arg1) {
+    case 0x29:
+        func_808002FC_chintrochar(arg0);
+        return 1;
+    case 0x9C:
+        func_8080374C_chintrochar(arg0, (void*)arg2);
+        return 1;
+    case 0x1F:
+        func_80803888_chintrochar(arg0);
+        return 1;
+    case 0x5A:
+        if (arg2 == 0 || arg2 == 1) {
+            func_80803418_chintrochar(arg0, arg2);
+        }
+        return 1;
+    case 0x3D:
+        flags = func_80804160_chintrochar[((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 8];
+        if (!(flags & 0x20000)) {
+            return 1;
+        }
+        mem = (u8*)actor_getAdditionalMem(arg0, 2);
+        i = 0;
+        do {
+            spawned = func_80108528(0x50A, (f32*)((u8*)arg0 + 4), 0xA, &arg0);
+            *(s32*)(mem + 0x104) = *(s32*)spawned;
+            func_80103110(spawned, 1);
+            func_80102FDC(spawned, 1.5f);
+            i += 4;
+            mem += 4;
+        } while (i != 8);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_8080532C_chintrochar;
 ActorData* chintrochar_entrypoint_0()
