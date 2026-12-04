@@ -77,7 +77,61 @@ void func_800D7050(s32, s32);
 void func_800D7184(s32, s32);
 f32 _glintrosyncDll_entrypoint_5(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6060.s")
+#else
+// NONMATCHING: register allocation (hi/lo in a1/a2), frame 40 vs 32, branch inversion/layout of the hi<0 test
+s32 func_800D6060(s32 arg0)
+{
+    s32 count;
+    s32 hi;
+    s32 lo;
+    s32 mid;
+
+    count = D_8012BE62;
+    hi = count - 1;
+    lo = 0;
+    mid = 0;
+    if (hi >= 0) {
+        do {
+            mid = (hi + lo) >> 1;
+            if ((s32)D_8012B800[mid].id < arg0) {
+                lo = mid + 1;
+                if (lo < count) {
+                    if (arg0 < (s32)D_8012B800[lo].id) {
+                        mid = lo;
+                        break;
+                    }
+                }
+                else {
+                    mid = count;
+                    break;
+                }
+            }
+            else {
+                hi = mid - 1;
+                if (hi < 0) {
+                    mid = 0;
+                    break;
+                }
+                if ((s32)D_8012B800[hi].id < arg0) {
+                    break;
+                }
+            }
+        } while (hi >= lo);
+    }
+    if (mid < 0) {
+        mid = 0;
+    }
+    else if (mid > count) {
+        mid = count;
+    }
+    if (mid < count) {
+        aligned4_memmove(&D_8012B800[mid], &D_8012B800[mid + 1], (count - mid) * 12);
+    }
+    return mid;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D61B4.s")
