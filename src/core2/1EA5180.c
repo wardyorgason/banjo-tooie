@@ -31,9 +31,38 @@ extern void *func_800B42A0(void *arg0, s16 *arg1);
 void _gcboundDll_entrypoint_3(void *, s32, s32, s32, s32, s32, s32, s32);
 void _gcboundDll_entrypoint_4(void *, s32, s32, s32, s32, s32);
 void _gcboundDll_entrypoint_5(void *, s32, s32, s32, s32, s32, s32);
-s32 func_800CBC3C(s32);
+s32 func_800CBC3C(f32 *);
 s32 func_800CC4D4(s32, s32);
 void func_800CD08C(s32, f32 *);
+void *func_800CB910(void *);
+f32 func_800EFC7C(f32 *, f32 *);
+
+typedef struct {
+    s32 unk0;
+    u8 *unk4;
+    s32 unk8;
+    u8 *unkC;
+} GcboundDllState;
+
+typedef struct {
+    u32 unk0;
+    f32 unk4;
+    u8 pad8[6];
+    s16 unkE;
+    f32 unk10;
+    u32 unk14;
+    s16 unk18;
+    u8 pad1A[2];
+} GcboundElem;
+
+typedef struct {
+    u8 pad0[4];
+    f32 unk4;
+    u8 pad8[6];
+    s16 unkE;
+    f32 unk10;
+    u8 pad14[4];
+} GcboundSub;
 
 void *func_800CB890(void *arg0)
 {
@@ -174,7 +203,30 @@ s32 func_800CBC00(s32 arg0)
     return *(u16 *)((u8 *)func_800CB8F0(&D_8012AE94[arg0]) + 0x14) & 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBC3C.s")
+#else
+// NONMATCHING: register allocation and store scheduling only
+s32 func_800CBC3C(f32 *arg0)
+{
+    GcboundDllState *d = (GcboundDllState *)&D_8012AE80;
+    GcboundElem *elem;
+    GcboundSub *sub;
+    GcboundSub *subend;
+
+    for (elem = (GcboundElem *)d->unk4; elem < (GcboundElem *)d->unk4 + d->unk0; elem++) {
+        subend = (GcboundSub *)func_800CB910(elem);
+        for (sub = (GcboundSub *)func_800CB8F0(elem); sub < subend; sub++) {
+            if (sub->unk4 - (f32)sub->unkE < arg0[1] &&
+                arg0[1] < sub->unk4 + (f32)sub->unkE &&
+                func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                return elem - (GcboundElem *)d->unk4;
+            }
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBD84.s")
