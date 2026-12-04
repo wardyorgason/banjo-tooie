@@ -39,7 +39,11 @@ void func_80800C9C_chhoopswoop(Actor*, s32, s32);
 void func_80801DCC_chhoopswoop(Actor*);
 s32 func_80800C04_chhoopswoop(Actor*, s32, s32);
 Actor* func_80106790(Unk80132ED0*);
-void func_808013F8_chhoopswoop(Actor*);
+s32 func_808013F8_chhoopswoop(Actor*, s32, s32);
+void func_80801494_chhoopswoop(Actor*, s32, s32);
+s32 func_80801500_chhoopswoop(Actor*, s32, s32);
+void func_8080153C_chhoopswoop(Actor*);
+void func_80800D28_chhoopswoop(s32, s32);
 void func_80801130_chhoopswoop(Actor*);
 void func_808004BC_chhoopswoop(Actor*);
 void func_808007A4_chhoopswoop(Actor*);
@@ -169,7 +173,28 @@ void func_808013C4_chhoopswoop(Actor* arg0, s32 arg1)
     _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x4DC, arg1, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808013F8_chhoopswoop.s")
+s32 func_808013F8_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s16* sz;
+
+    sz = (s16*)&arg2;
+    switch (arg1) {
+    case 0x2E:
+        func_80801494_chhoopswoop(arg0, sz[0], sz[1]);
+        break;
+    case 0x30:
+        return func_80801500_chhoopswoop(arg0, sz[0], sz[1]);
+    case 0x3D:
+        func_80800D28_chhoopswoop(arg0, -1);
+        break;
+    case 0x95:
+        func_8080153C_chhoopswoop(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
 
 void func_80801494_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 {
