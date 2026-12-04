@@ -12,7 +12,7 @@ void mlspline_entrypoint_6(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_7(f32, u8, f32 *, f32 *);
 f32 func_8080145C_mlspline(void *, u8, f32 *, void *, f32);
 f32 func_80801488_mlspline(f32 *, s32, f32, f32, s32, f32, s32);
-f32 mlspline_entrypoint_11(u8, f32 *, f32, f32, s32);
+f32 mlspline_entrypoint_11(s32, f32 *, f32, f32, s32);
 f32 mlspline_entrypoint_12(s32, f32 *, f32, f32, s32, s32);
 
 #ifndef NONMATCHING
@@ -71,7 +71,12 @@ void mlspline_entrypoint_6(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/func_80801488_mlspline.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_11.s")
+f32 mlspline_entrypoint_11(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4) {
+    f32 res;
+
+    res = func_80801488_mlspline(arg1, arg0, arg2, arg3, 0x800, 0.001f, arg4);
+    return mlAbsF(res);
+}
 
 f32 mlspline_entrypoint_12(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4, s32 arg5) {
     f32 res;
