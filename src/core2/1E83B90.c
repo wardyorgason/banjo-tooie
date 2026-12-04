@@ -1041,7 +1041,191 @@ s32 func_800AC848(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *a
 }
 #endif
 
+extern void ml_vec3f_getNormalized(f32 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC978.s")
+#else
+// NONMATCHING: arg3 radius kept in $f30 and arg2 spilled instead of s7, frame 456 vs 448, register allocation and scheduling
+s32 func_800AC978(void *arg0, void *arg1, f32 *arg2, f32 arg3, f32 *arg4, s32 arg5) {
+    UnkAA7FCList *list;
+    UnkABCE0Cell **end;
+    UnkABCE0Cell **it;
+    UnkABCE0Tri *tri;
+    UnkABCE0Tri *triEnd;
+    UnkABCE0Cell *cell;
+    UnkABCE0Tri *r;
+    u16 *ip;
+    f32 lo[3];
+    f32 hi[3];
+    f32 vmin[3];
+    f32 vmax[3];
+    f32 v[3][3];
+    f32 vv[3];
+    f32 a[3];
+    f32 b[3];
+    f32 n[3];
+    f32 acc[3];
+    f32 eq[9];
+    f32 d[3][3];
+    f32 *p;
+    f32 *p2;
+    f32 *q;
+    f32 *rr;
+    u8 *verts;
+    f32 scale;
+    f32 lim;
+    f32 r2;
+    f32 f;
+    f32 f1;
+    f32 f2;
+    f32 f14;
+    f32 s;
+    f32 t;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    f = arg3 + 0.5f;
+    for (i = 0; i < 3; i++) {
+        lo[i] = arg2[i] - f;
+        hi[i] = arg2[i] + f;
+    }
+    scale = (f32)(u32) * (u16 *)((u8 *)arg1 + 0x14);
+    for (i = 0; i < 3; i++) {
+        if (hi[i] <= -scale || scale <= lo[i]) {
+            return 0;
+        }
+    }
+    r = NULL;
+    ml_vec3f_clear(acc);
+    func_800AA4D4((UnkAA7FC *)arg0, lo, hi, &list, (s32 ***)&end);
+    for (it = (UnkABCE0Cell **)list; it < end; it++) {
+        cell = *it;
+        tri = (UnkABCE0Tri *)((u8 *)arg0 + cell->start * 12 + ((UnkAA7FC *)arg0)->unk10 * 4 + 0x18);
+        triEnd = tri + cell->count;
+        for (; tri < triEnd; tri++) {
+            if (tri->flags & arg5) {
+                continue;
+            }
+            verts = (u8 *)arg1 + 0x18;
+            ip = tri->idx;
+            p = v[0];
+            do {
+                ml_vec3s_to_vec3f(p, (s16 *)(verts + (*ip << 4)));
+                p += 3;
+                ip++;
+            } while (p < v[0] + 9);
+            ml_vec3f_copy(vmin, v[0]);
+            ml_vec3f_copy(vmax, v[0]);
+            for (k = 1; k < 3; k++) {
+                for (j = 0; j < 3; j++) {
+                    f = v[k][j];
+                    if (f < vmin[j]) {
+                        vmin[j] = f;
+                    }
+                    if (vmax[j] < f) {
+                        vmax[j] = f;
+                    }
+                }
+            }
+            if (hi[0] < vmin[0] || vmax[0] < lo[0] || hi[1] < vmin[1] || vmax[1] < lo[1] || hi[2] < vmin[2] || vmax[2] < lo[2]) {
+                continue;
+            }
+            ml_getdiff_vec3f(eq, v[1], v[0]);
+            ml_getdiff_vec3f(eq + 3, v[2], v[0]);
+            ml_vec3f_cross_product(n, eq, eq + 3);
+            ml_vec3f_normalizeMagnitude(n);
+            if (n[0] == 0.0f && n[1] == 0.0f && n[2] == 0.0f) {
+                continue;
+            }
+            lim = arg3 - 0.5f;
+            ml_getdiff_vec3f(d[0], arg2, v[0]);
+            if (tri->flags & 0x10000) {
+                if (ml_vec3f_dot_product(d[0], n) < 0.0f) {
+                    n[0] = -n[0];
+                    n[1] = -n[1];
+                    n[2] = -n[2];
+                }
+            }
+            f = ml_vec3f_dot_product(d[0], n);
+            if (lim <= mlAbsF(f)) {
+                continue;
+            }
+            vv[0] = arg2[0] - n[0] * f;
+            vv[1] = arg2[1] - n[1] * f;
+            vv[2] = arg2[2] - n[2] * f;
+            f1 = mlAbsF(n[0]);
+            i = 1;
+            if (mlAbsF(n[1]) < f1) {
+                i = 0;
+            }
+            f1 = mlAbsF(n[2]);
+            if (mlAbsF(n[i]) < f1) {
+                i = 2;
+            }
+            k = (i + 1) % 3;
+            ml_vec3f_assign_value(a, vv[k] - v[0][k], eq[k], eq[3 + k]);
+            k = (i + 2) % 3;
+            ml_vec3f_assign_value(b, vv[k] - v[0][k], eq[k], eq[3 + k]);
+            f14 = 1.0f / (a[1] * b[2] - a[2] * b[1]);
+            s = (a[0] * b[2] - a[2] * b[0]) * f14;
+            if (0.0f <= s && s <= 1.0f) {
+                t = (a[1] * b[0] - a[0] * b[1]) * f14;
+                if (0.0f <= t && t <= 1.0f && s + t <= 1.0f) {
+                    r = tri;
+                    ml_vec3f_add(acc, n);
+                    continue;
+                }
+            }
+            r2 = arg3 * arg3;
+            p = d[0];
+            p2 = v[0];
+            do {
+                ml_getdiff_vec3f(p, arg2, p2);
+                if (ml_vec3f_magnitude_sq(p) < r2) {
+                    r = tri;
+                    ml_vec3f_add(acc, n);
+                    break;
+                }
+                p += 3;
+                p2 += 3;
+            } while (p < d[0] + 9);
+            if (p < d[0] + 9) {
+                continue;
+            }
+            q = eq;
+            rr = d[0];
+            i = 0;
+            do {
+                k = (i + 1) % 3;
+                ml_getdiff_vec3f(q, v[k], v[i]);
+                f1 = ml_vec3f_magnitude_sq(q);
+                ml_vec3f_normalizeMagnitude(q);
+                f2 = ml_vec3f_dot_product(q, rr);
+                if (0.0f <= f2 && f2 * f2 <= f1) {
+                    vv[0] = rr[0] - q[0] * f2;
+                    vv[1] = rr[1] - q[1] * f2;
+                    vv[2] = rr[2] - q[2] * f2;
+                    if (ml_vec3f_magnitude_sq(vv) < r2) {
+                        r = tri;
+                        ml_vec3f_add(acc, n);
+                        break;
+                    }
+                }
+                i++;
+                q += 3;
+                rr += 3;
+            } while (i != 3);
+        }
+    }
+    if (r != NULL) {
+        ml_vec3f_getNormalized(arg4, acc);
+    }
+    func_800AA3B4((u16 *)r, (u8 *)arg1);
+    return (s32)r;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD1AC.s")
