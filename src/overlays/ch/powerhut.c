@@ -29,7 +29,6 @@ s32 timer_reachedZero(f32 *);
 void func_80800870_chpowerhut(s32 *);
 
 s32 _chmumbopad_entrypoint_0(s32);
-void func_8080047C_chpowerhut(Actor *, void *);
 s32 func_808005F4_chpowerhut(Actor *);
 void _sumumbofx_entrypoint_0(void*, s32, s32, s32);
 void _sumumbofx_entrypoint_1(void*, s32);
@@ -62,6 +61,15 @@ typedef struct {
 } ChPowerhutSpawn;
 
 void func_80800698_chpowerhut(Actor*, ChPowerhutSpawn*);
+void func_8080047C_chpowerhut(Actor *, ChPowerhutSpawn *);
+s32 _sumumbofx_entrypoint_5(void *, f32);
+void _sumumbofx_entrypoint_6(void *, f32, f32, s32, s32, f32 *, f32 *, f32 *);
+void _sumumbofx_entrypoint_14(void *);
+void _sumumbofx_entrypoint_16(void *, f32);
+void _sumumbofx_entrypoint_17(void *, f32);
+f32 _sumumbofx_entrypoint_21(void *);
+void _chglowbo_entrypoint_6(void);
+extern s32 D_80800994_chpowerhut;
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/chpowerhut_entrypoint_0.s")
@@ -200,7 +208,37 @@ void func_80800400_chpowerhut(Actor *arg0) {
     _sumumbofx_entrypoint_20(mem, 3.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/powerhut/func_8080047C_chpowerhut.s")
+void func_8080047C_chpowerhut(Actor *arg0, ChPowerhutSpawn *arg1) {
+    f32 sp34[3];
+    void *mem0;
+    void *mem1;
+
+    mem0 = actor_getAdditionalMem(arg0, 1);
+    mem1 = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_clear(sp34);
+    if (flag_getValue(0x9DE) != 0) {
+        _sumumbofx_entrypoint_6(mem0, 500.0f, (f32)(u32)arg1->unk6, 0, 0x14, sp34, arg0->position, (f32 *)&D_80800994_chpowerhut);
+        switch (arg0->unk70_10) {
+            case 2:
+                if (_sumumbofx_entrypoint_21(mem0) == 0.0f) {
+                    if (_sumumbofx_entrypoint_5(mem0, 1.85f) != 0) {
+                        _sumumbofx_entrypoint_17(mem0, arg1->unk8);
+                        func_80101FDC(arg0, 3);
+                    }
+                }
+                break;
+            case 3:
+                *(f32 *)((u8 *)mem1 + 0x8) = arg1->unk8 - *(f32 *)((u8 *)mem1 + 0x4);
+                if (timer_reachedZero((f32 *)((u8 *)mem1 + 0x4)) != 0) {
+                    _chglowbo_entrypoint_6();
+                    _sumumbofx_entrypoint_16(mem0, 1.5f);
+                    func_80101FDC(arg0, 4);
+                }
+                break;
+        }
+        _sumumbofx_entrypoint_14(mem0);
+    }
+}
 
 s32 func_808005F4_chpowerhut(Actor *arg0) {
     u16 *mem;

@@ -240,7 +240,31 @@ void func_808003B4_chphlegm(Actor* arg0) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/phlegm/func_808005E4_chphlegm.s")
+s32 func_808005E4_chphlegm(Actor* arg0, s32 arg1, ActorData* arg2) {
+    f32 sp2C[3];
+    Actor* sp28;
+
+    switch (arg1) {
+        case 0x40:
+            if (_subaddiefind_entrypoint_9(arg0->unk6C_9) == 1) {
+                func_80103DFC(arg0, sp2C);
+                _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, 3, *(s32*)&sp2C[0], *(s32*)&sp2C[1], *(s32*)&sp2C[2], *(s32*)&arg0->rotation[1]);
+            }
+            func_80800748_chphlegm(arg0, -10.0f, 0x95C);
+            _chexploder_entrypoint_4(arg0, (s32*)((u8*)*(void**)arg2 + 4), 0x1C);
+            break;
+        case 0x90:
+            sp28 = func_80106790(func_80101080());
+            _chexploder_entrypoint_9(sp28, 3, 0);
+            _chexploder_entrypoint_9(sp28, 4, 1);
+            _chexploder_entrypoint_10(sp28, D_80800C50_chphlegm);
+            _subaddiefade_entrypoint_3(sp28);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_80800704_chphlegm(Actor* arg0, void* arg1) {
     func_800DF744(3, 1);
