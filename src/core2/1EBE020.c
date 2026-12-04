@@ -461,26 +461,293 @@ s32 func_800E5390(Struct800E4D28 *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E589C.s")
+typedef struct HuftNode {
+    u8 e;
+    u8 b;
+    union {
+        u16 n;
+        struct HuftNode *t;
+    } v;
+} HuftNode;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E5EC0.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E589C.s")
+#else
+// NONMATCHING: registers (n in s4/k in s3 swapped), stack slots of c/x/u/v/r (same 0x5F8 frame), one beqz vs beqzl in the return tail
+s32 func_800E589C(u32 *b, u32 n, u32 s, u16 *d, u8 *e, HuftNode **t, s32 *m, Struct800E4D28 *ss)
+{
+    u32 c[17];
+    HuftNode r;
+    HuftNode *u[16];
+    u32 v[288];
+    u32 x[17];
+    u32 a;
+    u32 f;
+    s32 g;
+    s32 h;
+    u32 i;
+    u32 j;
+    s32 k;
+    s32 l;
+    u32 *p;
+    HuftNode *q;
+    s32 w;
+    u32 *xp;
+    s32 y;
+    u32 z;
+
+    bzero(c, sizeof(c));
+    p = b;
+    i = n;
+    do {
+        c[*p]++;
+        p++;
+    } while (--i);
+    if (c[0] == n) {
+        *t = NULL;
+        *m = 0;
+        return 0;
+    }
+    l = *m;
+    for (j = 1; j <= 16; j++) {
+        if (c[j]) {
+            break;
+        }
+    }
+    k = j;
+    if ((u32)l < j) {
+        l = j;
+    }
+    for (i = 16; i; i--) {
+        if (c[i]) {
+            break;
+        }
+    }
+    g = i;
+    if ((u32)l > i) {
+        l = i;
+    }
+    *m = l;
+    for (y = 1 << j; j < i; j++, y <<= 1) {
+        y -= c[j];
+    }
+    y -= c[i];
+    c[i] += y;
+    x[1] = j = 0;
+    p = c + 1;
+    xp = x + 2;
+    while (--i) {
+        *xp++ = (j += *p++);
+    }
+    p = b;
+    i = 0;
+    do {
+        if ((j = *p++) != 0) {
+            v[x[j]++] = i;
+        }
+    } while (++i < n);
+    x[0] = i = 0;
+    p = v;
+    h = -1;
+    w = -l;
+    u[0] = NULL;
+    q = NULL;
+    z = 0;
+    for (; k <= g; k++) {
+        a = c[k];
+        while (a--) {
+            while (k > w + l) {
+                h++;
+                w += l;
+                z = g - w;
+                z = z > (u32)l ? l : z;
+                if ((f = 1 << (j = k - w)) > a + 1) {
+                    f -= a + 1;
+                    xp = c + k;
+                    while (++j < z) {
+                        if ((f <<= 1) <= *++xp) {
+                            break;
+                        }
+                        f -= *xp;
+                    }
+                }
+                z = 1 << j;
+                q = (HuftNode *)ss->unk28 + ss->unk2C;
+                ss->unk2C += z + 1;
+                *t = q + 1;
+                *(t = &q->v.t) = NULL;
+                u[h] = ++q;
+                if (h) {
+                    x[h] = i;
+                    r.b = l;
+                    r.e = 16 + j;
+                    r.v.t = q;
+                    j = i >> (w - l);
+                    u[h - 1][j] = r;
+                }
+            }
+            r.b = k - w;
+            if (p >= v + n) {
+                r.e = 99;
+            } else if (*p < s) {
+                r.e = (*p < 256 ? 16 : 15);
+                r.v.n = *p++;
+            } else {
+                r.e = e[*p - s];
+                r.v.n = d[*p++ - s];
+            }
+            f = 1 << (k - w);
+            for (j = i >> w; j < z; j += f) {
+                q[j] = r;
+            }
+            for (j = 1 << (k - 1); i & j; j >>= 1) {
+                i ^= j;
+            }
+            i ^= j;
+            while ((i & ((1 << w) - 1)) != x[h]) {
+                h--;
+                w -= l;
+            }
+        }
+    }
+    return y != 0 && g != 1;
+}
+#endif
+
+extern u8 D_801231F0[];
+extern u16 D_80123204[];
+extern u8 D_80123244[];
+extern u16 D_80123264[];
+extern u8 D_801232A0[];
+s32 func_800E589C(u32 *, u32, u32, u16 *, u8 *, HuftNode **, s32 *, Struct800E4D28 *);
+
+#define NEEDBITS_5EC0(n)                            \
+    while (k < (u32)(n)) {                          \
+        if (arg0->unk4 >= 0x1800) {                 \
+            arg0->unk4 = 0;                         \
+            func_8001311C(arg0->unk0, arg0->unk30); \
+            arg0->unk30 += 0x1800;                  \
+        }                                           \
+        b |= arg0->unk0[arg0->unk4++] << k;         \
+        k += 8;                                     \
+    }
+
+s32 func_800E5EC0(Struct800E4D28 *arg0)
+{
+    s32 i;
+    u32 j;
+    u32 l;
+    u32 m;
+    u32 n;
+    HuftNode *tl;
+    HuftNode *td;
+    s32 bl;
+    s32 bd;
+    u32 nb;
+    u32 nl;
+    u32 nd;
+    u32 ll[316];
+    register u32 b;
+    register u32 k;
+
+    bl = arg0->unk20;
+    bd = arg0->unk24;
+    tl = arg0->unk18;
+    td = arg0->unk1C;
+    k = arg0->unk10;
+    b = arg0->unkC;
+    NEEDBITS_5EC0(5)
+    nl = 257 + (b & 0x1F);
+    b >>= 5;
+    k -= 5;
+    NEEDBITS_5EC0(5)
+    nd = 1 + (b & 0x1F);
+    b >>= 5;
+    k -= 5;
+    NEEDBITS_5EC0(4)
+    nb = 4 + (b & 0xF);
+    b >>= 4;
+    k -= 4;
+    for (j = 0; j < nb; j++) {
+        NEEDBITS_5EC0(3)
+        ll[D_801231F0[j]] = b & 7;
+        b >>= 3;
+        k -= 3;
+    }
+    for (; j < 19; j++) {
+        ll[D_801231F0[j]] = 0;
+    }
+    bl = 7;
+    func_800E589C(ll, 19, 19, NULL, NULL, &tl, &bl, arg0);
+    n = nl + nd;
+    m = D_801232C0[bl];
+    i = l = 0;
+    while ((u32)i < n) {
+        NEEDBITS_5EC0((u32)bl)
+        td = tl + (b & m);
+        j = td->b;
+        b >>= j;
+        k -= j;
+        j = td->v.n;
+        if (j < 16) {
+            ll[i++] = l = j;
+        } else if (j == 16) {
+            NEEDBITS_5EC0(2)
+            j = 3 + (b & 3);
+            b >>= 2;
+            k -= 2;
+            while (j--) {
+                ll[i++] = l;
+            }
+        } else if (j == 17) {
+            NEEDBITS_5EC0(3)
+            j = 3 + (b & 7);
+            b >>= 3;
+            k -= 3;
+            while (j--) {
+                ll[i++] = 0;
+            }
+            l = 0;
+        } else {
+            NEEDBITS_5EC0(7)
+            j = 11 + (b & 0x7F);
+            b >>= 7;
+            k -= 7;
+            while (j--) {
+                ll[i++] = 0;
+            }
+            l = 0;
+        }
+    }
+    arg0->unkC = b;
+    arg0->unk10 = k;
+    bl = 9;
+    func_800E589C(ll, nl, 257, D_80123204, D_80123244, &tl, &bl, arg0);
+    bd = 6;
+    func_800E589C(ll + nl, nd, 0, D_80123264, D_801232A0, &td, &bd, arg0);
+    arg0->unk20 = bl;
+    arg0->unk24 = bd;
+    arg0->unk18 = tl;
+    arg0->unk1C = td;
+    return 0;
+}
 
 extern u16 D_80123204[];
-extern u16 D_80123244[];
+extern u8 D_80123244[];
 extern u16 D_80123264[];
-extern u16 D_801232A0[];
+extern u8 D_801232A0[];
 
-s32 func_800E589C(s32 *, s32, s32, u16 *, u16 *, void **, s32 *, Struct800E4D28 *);
+s32 func_800E589C(u32 *, u32, u32, u16 *, u8 *, HuftNode **, s32 *, Struct800E4D28 *);
 s32 func_800E5390(Struct800E4D28 *);
 
 s32 func_800E659C(Struct800E4D28 *arg0)
 {
     s32 i;
-    void *tl;
-    void *td;
+    HuftNode *tl;
+    HuftNode *td;
     s32 bl;
     s32 bd;
-    s32 l[288];
+    u32 l[288];
 
     for (i = 0; i < 144; i++) {
         l[i] = 8;

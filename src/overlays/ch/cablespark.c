@@ -26,7 +26,7 @@ void func_80101010(f32*);
 void func_800DF830(s32);
 void func_800DF744(s32, s32);
 void* asset_load(s32);
-void* func_800DE448();
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
 s32 func_800DF350(void);
 void func_800DF47C(s32 (*)(Actor*), Actor*);
 s32 func_8010347C(Unk80132ED0*);
@@ -52,7 +52,77 @@ ActorData* chcablespark_entrypoint_0()
 {
     return &D_80800B88_chcablespark;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080000C_chcablespark.s")
+#else
+extern u32 D_80800BD0_chcablespark;
+s32 timer_reachedZero_dupe(f32*);
+void func_80101FDC(Actor*, u32);
+s32 _subaddiejoy_entrypoint_6(Actor*, s32);
+s32 _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, u32*);
+s32 func_808007B8_chcablespark(Actor* arg0);
+void func_80800668_chcablespark(Actor* arg0);
+s32 func_80800970_chcablespark(Actor* arg0);
+
+// NONMATCHING: registers, and float constants from .rodata instead of the late_rodata R_ labels
+void func_8080000C_chcablespark(Actor* arg0)
+{
+    s32 timer;
+    s32 b;
+    s32 c;
+
+    *(u8*)((u8*)arg0 + 0x64) &= 0xFFFE;
+    if (func_80800828_chcablespark(arg0) == 0) {
+        return;
+    }
+    *(u8*)((u8*)arg0 + 0x64) |= 1;
+    _subaddieaudioloop_entrypoint_4(arg0, arg0->position, ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 3, &D_80800BD0_chcablespark);
+    timer = timer_reachedZero_dupe(&arg0->unk58);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 1:
+        if (arg0->unk64_29 != 0) {
+            if (timer != 0) {
+                if (_subaddiejoy_entrypoint_6(arg0, 1) == 1) {
+                    func_80101FDC(arg0, 2);
+                    arg0->unk58 = 0.25f;
+                }
+            }
+        } else {
+            if (timer != 0) {
+                if (func_808007B8_chcablespark(arg0) == 0) {
+                    func_80101FDC(arg0, 3);
+                    arg0->unk58 = rand_fBounded(0.8f, 1.2f);
+                    func_80800668_chcablespark(arg0);
+                    func_800C8FE0(*(s32*)((u8*)arg0 + 0x30), 1);
+                }
+            }
+        }
+        break;
+    case 2:
+        if (timer != 0) {
+            func_80101FDC(arg0, 3);
+            arg0->unk58 = 1.0f;
+            func_80800668_chcablespark(arg0);
+            func_800C8FE0(*(s32*)((u8*)arg0 + 0x30), 1);
+        }
+        break;
+    case 3:
+        b = (arg0->unk64_29 != 0) ? 0 : func_808007B8_chcablespark(arg0);
+        c =func_80800970_chcablespark(arg0);
+        func_800C8E84(*(s32*)((u8*)arg0 + 0x30), (u32*)D_80800B70_chcablespark + rand_percentChance(0.35f) * 3);
+        if (timer != 0 || b != 0 || c != 0) {
+            func_80101FDC(arg0, 1);
+            if (arg0->unk64_29 != 0) {
+                arg0->unk58 = rand_fBounded(1.2f, 1.4f);
+            } else {
+                arg0->unk58 = 2.0f;
+            }
+            func_800C8FE0(*(s32*)((u8*)arg0 + 0x30), 0);
+        }
+        break;
+    }
+}
+#endif
 
 void func_8080024C_chcablespark(Actor* arg0)
 {
@@ -114,7 +184,47 @@ s32 func_808002E8_chcablespark(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080040C_chcablespark.s")
+#else
+// NONMATCHING: registers and stack slot offsets (pos at 0x28 vs 0x2C, sp34 at 0x30 vs 0x34) only
+void func_8080040C_chcablespark(Actor* arg0, s32 arg1)
+{
+    f32* pos;
+    f32 sp34[3];
+
+    *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & 0xFFEF) | (((arg0->unk64_20 ^ 1) << 4) & 0x10);
+    func_800DF830(1);
+    if (func_80800828_chcablespark(arg0)) {
+        arg1 = 1;
+    } else {
+        arg1 = 2;
+    }
+    func_800DF744(4, arg1);
+    pos = arg0->position;
+    func_800DE448(pos, arg0->rotation, arg0->scale, NULL, (s32)asset_load(0x6BC));
+    *(u8*)((u8*)arg0 + 0x7E) = (*(u8*)((u8*)arg0 + 0x7E) & 0xFFEF) | ((func_800DF350() << 4) & 0x10);
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 3) {
+        return;
+    }
+    func_80800590_chcablespark(arg0, sp34);
+    func_800DF744(1, rand_iBounded(0, 4));
+    func_800DF47C(func_801015D0, arg0);
+    func_800DE448(pos, sp34, arg0->scale, NULL, func_8010347C(arg0->unk0));
+    if (func_800E88E4(*(u8*)((u8*)arg0 + 0x18)) != 1) {
+        return;
+    }
+    if (arg0->unk64_20 == 0) {
+        return;
+    }
+    if (arg0->unk7C_12 == 0) {
+        return;
+    }
+    func_800E3A58((Vec3f*)sp34);
+    func_800DF830(0);
+    func_800DE448(pos, sp34, arg0->scale, NULL, (s32)asset_load(0x6BB));
+}
+#endif
 
 void func_80800590_chcablespark(Actor* arg0, f32* arg1)
 {

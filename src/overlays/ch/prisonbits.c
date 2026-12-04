@@ -65,8 +65,12 @@ extern s32 D_80801138_chprisonbits;
 extern s32 D_80801144_chprisonbits;
 extern s32 D_80801098_chprisonbits;
 typedef struct {
-    u8 b[0xE];
+    u8 b[0xF];
 } Unk808010F0;
+
+typedef struct {
+    u8 b[5];
+} Unk808010F0Entry;
 
 extern Unk808010F0 D_808010F0_chprisonbits[];
 s32 flag_getMultipleValue(s32, s32);
@@ -123,7 +127,33 @@ void func_8080005C_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
     func_8080003C_chprisonbits(arg0, arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_808000C0_chprisonbits.s")
+#else
+// NONMATCHING: the 15-byte struct copy uses lwl/lwr+byte tail instead of lw,lw,lw,lwr (same bytes copied); registers
+void func_808000C0_chprisonbits(Actor* arg0)
+{
+    Unk808010F0 path;
+    u8* p;
+    u8* src;
+    s32 i;
+
+    path = D_808010F0_chprisonbits[0];
+    p = actor_getAdditionalMem(arg0, 1);
+    p[6] = 0;
+    p[0] = 0;
+    if (flag_getMultipleValue(0x32B, 2) == 0) {
+        flag_setMultipleValue(0x32B, rand_iBounded(0, 3) + 1, 2);
+    }
+    src = &path.b[flag_getMultipleValue(0x32B, 2) * 5 - 5];
+    for (i = 0; i < 5; i++) {
+        p[i] = src[i];
+    }
+    p[5] = 0;
+    func_8080005C_chprisonbits(arg0, 0, -0xAF);
+    *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & ~8) | ((flag_getValue(0xD5) << 3) & 8);
+}
+#endif
 
 void func_808001E0_chprisonbits(s32 arg0)
 {
@@ -346,7 +376,48 @@ void func_80800970_chprisonbits(Actor* arg0)
     _susubgame_entrypoint_4(arg0, p + 0x1C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/prisonbits/func_808009C4_chprisonbits.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x48 (stack slots 8 lower) and the original's unreachable tail (b/move v0,zero/li v0,1)
+s32 func_808009C4_chprisonbits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
+    f32 sp34[3];
+
+    p = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x2E:
+        func_80800CC4_chprisonbits(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 0x49:
+        if (arg2 == 0xC) {
+            _susubgame_entrypoint_6(arg0, (u8*)actor_getAdditionalMem(arg0, 0) + 0x1C, 0x11, 0x2820, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xF42, 0x44, arg0->position, 0x32);
+            func_80102424(arg0, 9);
+            return 1;
+        }
+        return 0;
+    case 0x29:
+        _suexpression_entrypoint_7(arg0, 1, 0x32);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 45.0f, 15.0f);
+        _suexpression_entrypoint_14(actor_getAdditionalMem(arg0, 1), 1.0f, 1.0f);
+        return 1;
+    case 0x2A:
+        _suexpression_entrypoint_8(arg0, 1);
+        return 1;
+    case 0x57:
+        return _susubgame_entrypoint_3(arg0, p + 0x1C, arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x52:
+        ml_vec3f_assign_value(sp34, 0.0f, func_8010CD28(arg0), 0.0f);
+        _gcdialogcamera_entrypoint_3((f32*)&D_80801098_chprisonbits, arg0->scale);
+        _gcdialogcamera_entrypoint_5(sp34);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 s32 func_80800BB4_chprisonbits(Actor* arg0)
 {
