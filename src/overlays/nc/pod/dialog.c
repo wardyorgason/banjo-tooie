@@ -74,6 +74,7 @@ void ml_vec3f_sum(f32[3], f32[3], f32[3]);
 void ml_vec3f_apply_scale(f32[3], f32);
 void ml_vec3f_scaled_sum(f32[3], f32[3], f32[3], f32);
 void func_800EEC30(f32[3], f32, f32, f32);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 void func_8009055C(s32, s32);
 s32 _ncpod_entrypoint_5(NcPodDialog*, s32, s32, s32, s32);
@@ -322,7 +323,35 @@ void func_80801DB8_ncpoddialog(NcPodDialog *arg0, s32 arg1, f32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801E78_ncpoddialog.s")
+#else
+// NONMATCHING: load order (two y loads swapped) and negu/sll delay-slot scheduling
+void func_80801E78_ncpoddialog(NcPodDialog *arg0, s32 arg1, s32 arg2)
+{
+    f32 sp34[3];
+    f32 *p;
+    f32 v;
+
+    func_80800000_ncpoddialog(arg0, 1 - arg1, arg0->unkC4);
+    p = arg0->unk148;
+    func_80800000_ncpoddialog(arg0, arg1, p);
+    arg0->unkC4[1] = arg0->unkC4[1] + arg0->unk148[1];
+    arg0->unkC4[1] = 0.5f * arg0->unkC4[1];
+    arg0->unk148[1] = arg0->unkC4[1];
+    v = func_800F1DF4(p, arg0->unkC4);
+    if (arg2) {
+        v = v + 90.0f;
+    } else {
+        v = v - 90.0f;
+    }
+    ml_vec3f_getVecFromYaw(sp34, v, (&arg0->unk24)[-arg1]);
+    ml_vec3f_add(arg0->unkC4, sp34);
+    ml_getdiff_vec3f(sp34, arg0->unkC4, p);
+    ml_vec3f_apply_scale(sp34, 0.5f);
+    ml_vec3f_add(arg0->unkC4, sp34);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801F88_ncpoddialog.s")
