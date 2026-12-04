@@ -65,7 +65,10 @@ extern u8 D_801281B0[];
 extern u8 D_801281A4[];
 s32 func_800D35D0(s32, s32);
 s32 func_800D3574(s32);
-u8 func_800D35BC(s32);
+s32 func_800D35BC(s32);
+void func_800E79E8(Gfx**);
+void func_800E7A4C(Gfx**);
+s32 func_800D3724(s32);
 void func_800E76A4(Gfx**, s32);
 void func_800E7778(Gfx**, u32);
 void func_800E7828(Gfx**, u8*);
@@ -332,7 +335,87 @@ void func_800B71F4(GraphicsBuffers* arg0, UNKTEXTSTRUCT* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7448.s")
+#else
+// NONMATCHING: registers, frame size 152 vs 144, rect word order/scheduling, text[i] load CSE'd into a1
+typedef struct {
+    /* 0x0 */ s16 coordX;
+    /* 0x2 */ s16 coordY;
+    /* 0x4 */ u32 pad4 : 21;
+    /* 0x4 */ u32 bit10 : 1;
+    /* 0x4 */ u32 pad5 : 10;
+} UNKB7448FLAGS;
+
+void func_800B62CC(GraphicsBuffers*, s32, f32*, f32*, f32);
+extern u8 D_8011A620[];
+
+void func_800B7448(GraphicsBuffers* arg0)
+{
+    UNKTEXTSTRUCT* cur;
+    UNKTEXTSTRUCT* end;
+    s32 i;
+    s32 half;
+    f32 shadow;
+    f32 px;
+    f32 py;
+    f32 lrx;
+    f32 lry;
+    f32 ulx;
+    f32 uly;
+    Gfx* g;
+    Gfx** gfx;
+
+    gfx = (Gfx**)arg0;
+    if (D_80128180.unk0 != NULL && vector_size(D_80128180.unk0) > 0) {
+        func_800E79E8(gfx);
+        func_800E7988(gfx, 0);
+        cur = vector_begin(D_80128180.unk0);
+        end = vector_end(D_80128180.unk0);
+        for (; cur < end; cur++) {
+            *(s32*)&D_80128180.unk4 = func_800D3724((u32)*(u16*)((u8*)cur + 6) >> 12);
+            if (*(s32*)&D_80128180.unk4 == 0) {
+                continue;
+            }
+            i = 0;
+            px = (f32)cur->coordX;
+            py = (f32)cur->coordY;
+            if (((UNKB7448FLAGS*)cur)->bit10) {
+                half = func_800D35BC((u32)*(u16*)((u8*)cur + 6) >> 12);
+                shadow = (f32)((string_length(cur->text) - 1) * half);
+                func_800E7828(gfx, D_8011A620);
+                func_800E7778(gfx, 0);
+                func_800E76A4(gfx, 2);
+                g = (*gfx)++;
+                half = half / 2;
+                lrx = px + shadow + (f32)half;
+                lry = (f32)half + py + 1.0f;
+                lrx = (0.0f < lrx) ? lrx : 0.0f;
+                lry = (0.0f < lry) ? lry : 0.0f;
+                g->words.w0 = 0xF6000000 | (((u32)lrx & 0x3FF) << 14) | (((u32)lry & 0x3FF) << 2);
+                ulx = px - (f32)half;
+                ulx = (1.0f < ulx) ? ulx - 1.0f : 0.0f;
+                uly = py - (f32)half;
+                uly = (1.0f < uly) ? uly - 1.0f : 0.0f;
+                g->words.w1 = (((u32)ulx & 0x3FF) << 14) | (((u32)uly & 0x3FF) << 2);
+                func_800E7694();
+            }
+            func_800B71F4(arg0, cur);
+            func_800B7174(cur);
+            while (cur->text[i] != 0 || D_80128180.unk1D != 0 || D_80128180.unk1C != 0) {
+                func_800B62CC(arg0, cur->text[i], &px, &py, cur->unk8);
+                if (*(s32*)&D_80128180.unk4 == 0) {
+                    break;
+                }
+                i++;
+            }
+        }
+        func_800E7A4C(gfx);
+        vector_clear(D_80128180.unk0);
+    }
+    func_800B7A98();
+}
+#endif
 
 void func_800B798C(s32 coordX, s32 coordY, char* text)
 {
