@@ -353,7 +353,24 @@ void func_80801920_chcollballcontrol(Actor *arg0)
     ((CollBall_80801920 *)arg0)->unk24 = 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801964_chcollballcontrol.s")
+void func_80801964_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(u8 *)((u8 *)arg0 + 0x75) &= 0xFFFD;
+    actor_enableCollision(arg0);
+    arg0->scale = 1.5f;
+    arg0->rotation[0] = rand_fBounded(0.0f, 45.0f);
+    arg0->rotation[2] = rand_fBounded(0.0f, 45.0f);
+    func_80801920_chcollballcontrol(arg0);
+    if (arg0->unk64_19) {
+        *(f32 *)(mem + 0x14) = 20.0f;
+        *(f32 *)(mem + 0x18) = 8.0f;
+    }
+    *(u8 *)((u8 *)arg0 + 0x9B) = 0;
+    *(f32 *)((u8 *)arg0 + 0x8) = -75.0f;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801A20_chcollballcontrol.s")
 
