@@ -28,6 +28,10 @@ void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
 void _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 void func_808004D8_chlagoonufoint(Unk80132ED0*, s32);
 void flag_setValue(s32, s32);
+void flag_setValueFalse(s32);
+void flag_setValueTrue(s32);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
 void _susubgame_entrypoint_5(Actor*, void*, s32, s32, s32);
 s32 _susubgame_entrypoint_3(Actor*, void*, s32, s32);
 
@@ -41,7 +45,43 @@ ActorData* chlagoonufoint_entrypoint_0()
 {
     return &D_80801948_chlagoonufoint;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_8080000C_chlagoonufoint.s")
+#else
+// NONMATCHING: register choice in the tail (t2/t5 vs t1/t3) and the -0.3333f constant comes from .rodata instead of the R_808018E0 slot
+void func_8080000C_chlagoonufoint(Actor* arg0, s32 arg1)
+{
+    switch (arg1) {
+    case 1:
+        flag_setValueFalse(0);
+        break;
+    case 2:
+        func_800CE8D8(0, 20.0f, 0x14);
+        func_800CE88C(0, 1);
+        break;
+    case 4:
+        func_800CE88C(0, 0);
+        func_800FC63C(0x10, 0x6D60);
+        _susubgame_entrypoint_6(arg0, actor_getAdditionalMem(arg0, 0), 8, 0x30, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xFF5, 8, arg0->position, 0x62);
+        flag_setValueTrue(0x9F0);
+        break;
+    case 3:
+        arg0->unk79_4 = 0;
+        func_800FC63C(0x17, 0x6D60);
+        flag_setValueTrue(0);
+        *(f32*)((u8*)arg0 + 0x28) = 0.0f;
+        *(f32*)((u8*)arg0 + 0x2C) = -0.3333333433f;
+        if (flag_getValue(0x9EF) == 0) {
+            _susubgame_entrypoint_6(arg0, actor_getAdditionalMem(arg0, 0), 4, 0x30, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xFF4, 8, arg0->position, 0x62);
+        }
+        *(f32*)((u8*)arg0 + 0x58) = 3.0f;
+        break;
+    }
+    *(u8*)((u8*)arg0 + 0x72) = (arg1 << 2) | (*(u8*)((u8*)arg0 + 0x72) & 0xFF03);
+}
+#endif
 
 void func_808001A0_chlagoonufoint(Actor* arg0)
 {
