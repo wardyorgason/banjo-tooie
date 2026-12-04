@@ -11,6 +11,11 @@ s32 _susubgame_entrypoint_9(void);
 void _susubgame_entrypoint_5(Actor *, s32, s32, s32, s32);
 s32 _subaddiedialog_entrypoint_11(void *, u32, u32, f32 *, u32);
 s32 collectable_isCollected(s32, s32);
+void func_80801114_chmonsterinterior(Actor *, s32, s32);
+s32 func_80801180_chmonsterinterior(Actor *, s32, s32);
+s32 func_80800A44_chmonsterinterior(Actor *, s32);
+void _subaddiemulti_entrypoint_1(s32, s32);
+void func_800BF544(s32, s32, s32);
 
 extern ActorData D_80801E80_chmonsterinterior;
 ActorData* chmonsterinterior_entrypoint_0()
@@ -177,11 +182,31 @@ void func_8080101C_chmonsterinterior(Actor *arg0, s32 arg1)
     _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x28, arg1, 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80801050_chmonsterinterior.s")
+s32 func_80801050_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x2E:
+            func_80801114_chmonsterinterior(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+            break;
+        case 0x30:
+            return func_80801180_chmonsterinterior(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        case 0x3D:
+            func_80800A44_chmonsterinterior(arg0, arg2);
+            break;
+        case 0x95:
+            _subaddiemulti_entrypoint_1(0, 0);
+            func_800BF544(0, 0, 0);
+            func_800BF544(1, 0, 0);
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
 void func_8080068C_chmonsterinterior(Actor *);
 void _subaddiemulti_entrypoint_2();
-void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 {
     switch (arg1) {
         case 0xCEC:
@@ -196,7 +221,7 @@ void func_80801114_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
     }
 }
 
-s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, f32 arg2)
+s32 func_80801180_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
 {
     if (arg1 == 0x17F8) {
         return ((s32 *)actor_getAdditionalMem(arg0, 0))[1] + 1;
