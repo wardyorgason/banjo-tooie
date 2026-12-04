@@ -497,7 +497,35 @@ void func_80800E58_chmasterjiggy(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/masterjiggy/func_80801030_chmasterjiggy.s")
+#else
+// NONMATCHING: original has default as separate block (b; move v0,zero) plus a dead li v0,1; here default is filled into bne delay slot
+s32 func_80801030_chmasterjiggy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x95:
+        if (arg0->unk70_10 == 1) {
+            func_80800E58_chmasterjiggy(arg0, 2);
+        } else {
+            func_80800E58_chmasterjiggy(arg0, 6);
+        }
+        return 1;
+    case 0x2E:
+        func_80800E58_chmasterjiggy(arg0, 5);
+        return 1;
+    case 0xB:
+        if (arg2 == 0x17) {
+            _capod_entrypoint_14();
+            func_80800E58_chmasterjiggy(arg0, 7);
+            return 4;
+        }
+        return 3;
+    default:
+        return 0;
+    }
+}
+#endif
 
 extern f32 D_808017E0_chmasterjiggy[3];
 extern s32 D_8080179C_chmasterjiggy[];
