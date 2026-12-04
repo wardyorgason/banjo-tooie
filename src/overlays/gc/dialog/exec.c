@@ -93,7 +93,38 @@ void func_8080002C_gcdialogexec(GcDialogExec* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800D30_gcdialogexec.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800F60_gcdialogexec.s")
+#else
+// NONMATCHING: register allocation and order of the 2/8 default versus the shift chain
+void func_80800F60_gcdialogexec(arg0, arg1, arg2) GcDialogExec* arg0; s32 arg1; s32 arg2;
+{
+    s32 vals;
+    u16 v;
+
+    switch (arg2) {
+    case 3:
+        if (*(u8*)((u8*)arg0 + 0x15C) == 0xB) {
+            func_80800A50_gcdialogexec(arg0, 4);
+            return;
+        }
+        break;
+    case 1:
+    case 4:
+        return;
+    case 6:
+        if (*(u8*)((u8*)arg0 + 0x15C) == 0xA) {
+            vals = 2;
+            v = *(u16*)((u8*)arg0 + 0x15E);
+            if ((u32)*(u8*)((u8*)arg0 + 0x11C + ((u32)v >> 15)) >> 6) {
+                vals = 8;
+            }
+            func_80800A50_gcdialogexec(arg0, vals);
+        }
+        return;
+    }
+}
+#endif
 
 s32 func_80801008_gcdialogexec(s32 arg0)
 {
