@@ -97,6 +97,11 @@ f32 time_getDelta(void);
 f32 func_80013970(f32);
 f32 mlAbsF(f32);
 s32 _badeathmatch_entrypoint_9(PlayerState *, s32);
+s32 func_8001210C(s32);
+void graphics_setTextFont(s32);
+void graphics_setTextAlpha(s32);
+void func_800B80D0(GraphicsBuffers *);
+void func_800B8E28(GraphicsBuffers *, s32, s32, char *);
 
 s32 sumultiscore_entrypoint_2(s32 *arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4);
 
@@ -282,9 +287,11 @@ typedef struct {
     u16 unk2;
     u8 unk4;
     u8 unk5;
-    u8 pad6[4];
+    u8 unk6;
+    u8 unk7;
+    s16 unk8;
     s8 unkA;
-    u8 padB;
+    s8 unkB;
     s8 unkC;
     s8 unkD;
     u8 padE[2];
@@ -314,7 +321,38 @@ void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_808011E0_sumultiscore.s")
+#else
+// NONMATCHING: register numbers of the unkA/unkB/x/y loads (t8/t9, t1/t2 swapped); halving branch laid out as beqzl/b instead of bnezl; float and "%d" constants at .rodata+offset, not the R_ labels
+void func_808011E0_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2, GraphicsBuffers *arg3) {
+    char buf[16];
+    s32 x;
+    s32 y;
+    s32 alpha;
+
+    x = arg1->unkA + arg0[arg1->unk1].x;
+    y = arg1->unkB + arg0[arg1->unk1].y;
+    if (arg1->unk0 == 5) {
+        if (arg1->unk7 == 0 || func_8001210C(8) == 0) {
+            alpha = arg1->unk5 >> 1;
+        } else {
+            alpha = arg1->unk5;
+        }
+        graphics_setTextFont(0);
+        graphics_setTextAlpha(alpha);
+        func_800B80D0(arg3);
+        sprintf(buf, "PLAYER %d", arg2 + 1);
+        func_800B8E28(arg3, x - 0x20, y - 0xC, buf);
+    }
+    alpha = (s32)((f32)arg1->unk5 * 0.667f);
+    graphics_setTextFont(3);
+    graphics_setTextAlpha(alpha);
+    func_800B80D0(arg3);
+    sprintf(buf, "%d", arg1->unk8);
+    func_800B8E28(arg3, x, y, buf);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/func_80801340_sumultiscore.s")
