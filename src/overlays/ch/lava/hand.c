@@ -238,7 +238,64 @@ void func_80800A30_chlavahand(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800AAC_chlavahand.s")
+#else
+// NONMATCHING: li at/v1 hoisting and lw t8 / lui at scheduling, .rodata vs R_80801290 label
+Actor* func_80108528(s32, f32*, s32, Actor**);
+void actor_disableCollision(Actor*);
+void func_80108B04(Actor*, s32);
+void ml_vec3f_getVecFromYaw(f32*, f32, f32);
+void func_80101010(f32*);
+s32 func_80800AAC_chlavahand(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* sp34;
+    f32 sp28[3];
+    f32 f;
+
+    switch (arg1) {
+    case 0x3D:
+        sp34 = func_80108528(0x400, arg0->position, 0, &arg0);
+        func_80103140(sp34, 0x927, 0);
+        sp34->unk3C = arg0->unk0;
+        arg0->unk3C = sp34->unk0;
+        *(u32*)((u8*)sp34 + 0x50) = (u32)*(u16*)((u8*)arg0->unk0 + 0x12) >> 1;
+        sp34 = func_80108528(0x400, arg0->position, 0, &arg0);
+        func_80103140(sp34, 0x926, 0);
+        sp34->unk3C = arg0->unk0;
+        *(u32*)((u8*)sp34 + 0x50) = (u32)*(u16*)((u8*)arg0->unk0 + 0x12) >> 1;
+        *(u16*)((u8*)sp34 + 0x7C) = *(u16*)((u8*)arg0 + 0x7C);
+        return 1;
+    case 0x40:
+        if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 2) {
+            func_80102424(arg0, 4);
+        } else if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) == 3) {
+            func_80102424(arg0, 5);
+        }
+        *(u8*)((u8*)arg0 + 0x7A) = (*(u8*)((u8*)arg0 + 0x7A) & 0xFF3F) | 0x80;
+        actor_disableCollision(arg0);
+        return 1;
+    case 1:
+        func_80102424(arg0, 1);
+        return 1;
+    case 2:
+        arg0->unk58 = 2.0f;
+        func_80102424(arg0, 1);
+        return 1;
+    case 0x95:
+        func_80108B04(arg0, 0);
+        *(u16*)((u8*)arg0 + 0x7C) = (u32)((f32)((u32)*(u16*)((u8*)arg0 + 0x76) >> 7) * 10.0f * 1.2f);
+        return 1;
+    case 0x97:
+        f = (1.0f / arg0->scale) * 200.0f;
+        ml_vec3f_getVecFromYaw(sp28, arg0->rotation[1], f);
+        sp28[1] = sp28[1] + f;
+        func_80101010(sp28);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800D8C_chlavahand(Actor* arg0, void* arg1)
 {
