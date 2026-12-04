@@ -25,6 +25,18 @@ void *func_80100074(Actor*, u32, u32);
 Actor *_subaddiefind_entrypoint_2(s32, s32);
 s32 map_getCurrent(void);
 void chfirefx_entrypoint_4(Actor*, void*);
+s32 _chlightfader_entrypoint_1(s32, f32, s32);
+s32 func_800C8A98(void);
+void func_800C8CB8(s32, f32*);
+void func_800C8E54(s32, f32, f32);
+void func_800C8E84(s32, f32*);
+void func_800C8F64(s32, s32);
+s32 func_8010CAC0(f32*, s32);
+s32 _subaddiezone_entrypoint_1(Actor*, s32);
+f32 rand_fBounded(f32, f32);
+void func_800F2F60(f32*, void*, f32);
+void ml_vec3f_copy(f32*, f32*);
+extern s32 D_808012A8_chfirefx[];
 f32 ml_max_f(f32, f32);
 s32 func_800E3E8C(f32*, f32);
 void *asset_load(s32);
@@ -60,7 +72,7 @@ typedef struct {
     /* 0x0A */ s16 unkA;
     /* 0x0C */ s16 unkC;
     /* 0x0E */ s16 unkE;
-    /* 0x10 */ s16 unk10;
+    /* 0x10 */ u16 unk10;
     /* 0x12 */ s16 unk12;
     /* 0x14 */ s16 unk14;
     /* 0x16 */ s16 unk16;
@@ -240,7 +252,60 @@ void func_80800AA8_chfirefx(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fire/fx/func_80800C18_chfirefx.s")
+#else
+// NONMATCHING: register numbers (on in a1 vs v1), .rodata vs R_ labels
+void func_80800C18_chfirefx(Actor *arg0)
+{
+    ChFireFxMem4 *mem;
+    f32 sp48[3];
+    s32 flag;
+    s32 on;
+    s32 id;
+    f32 sp30[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    flag = 0;
+    if (mem->unk8 == 0) {
+        if (mem->unk0 != 0) {
+            mem->unk0 = _chlightfader_entrypoint_1(mem->unk0, 1.6f, 1);
+        }
+        return;
+    }
+    if (mem->unk0 == 0) {
+        id = 9;
+        mem->unk0 = func_800C8A98();
+        if (!(mem->unk10 & 0x20)) {
+            id = 0xB;
+        }
+        func_800C8F64(mem->unk0, id);
+        func_800C8E54(mem->unk0, ml_max_f(75.0f, (f32)mem->unk12) * 2.5f, ml_max_f(75.0f, (f32)mem->unk12) * 2.5f * 3.0f);
+        ml_vec3f_copy(sp48, arg0->position);
+        sp48[1] += (f32)mem->unk12 * 0.4f;
+        func_800C8CB8(mem->unk0, sp48);
+        flag = 1;
+    }
+    on = (arg0->unk7C_12 != 0);
+    if (!on) {
+        on = (func_8010CAC0(arg0->position, (s32)(ml_max_f(75.0f, (f32)mem->unk12) * 2.5f * 3.0f)) != 0);
+    }
+    if (arg0->unk78 != 0) {
+        if (_subaddiezone_entrypoint_1(arg0, on) == 0) {
+            on = 0;
+        }
+    }
+    if (flag || on) {
+        if (!arg0->unk74_5) {
+            ml_vec3f_copy(sp48, arg0->position);
+            sp48[1] += (f32)mem->unk12 * 0.4f;
+            func_800C8CB8(mem->unk0, sp48);
+        }
+        func_800F2F60(sp30, D_808012A8_chfirefx, rand_fBounded(0.8f, 1.0f));
+        func_800C8E84(mem->unk0, sp30);
+    }
+}
+#endif
 
 void func_80800E9C_chfirefx(Actor *arg0)
 {
