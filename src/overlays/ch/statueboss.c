@@ -422,7 +422,35 @@ void func_80801ECC_chstatueboss(Actor* arg0)
     _subaddieaudioquick_entrypoint_2(arg0, (f32*)(mem + 0x90), D_80802668_chstatueboss);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/statueboss/func_80801F74_chstatueboss.s")
+void func_80801F74_chstatueboss(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    f32 angle;
+    Actor* actor;
+    s32 i;
+    f32 sp54[3];
+
+    angle = func_8010CD28(arg0);
+    for (i = 0; i < 0xA; i++) {
+        ml_vec3f_getVecFromYaw(sp54, angle, 50.0f);
+        ml_vec3f_add(sp54, arg0->position);
+        sp54[1] += 100.0f;
+        actor = func_80108528(0x448, sp54, (s32)angle, &arg0);
+        *(f32*)((u8*)actor + 0x48) = angle;
+        *(f32*)((u8*)actor + 0x24) = *(f32*)((u8*)D_8080264C_chstatueboss + 0xC);
+        angle += 36.0f;
+    }
+    _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80802668_chstatueboss);
+    func_800D1254(1, 1, arg0->position);
+    if (func_800D395C()) {
+        func_80800DA8_chstatueboss(arg0, 0x19);
+    } else {
+        event_sendToActorsOfType(0x450, 7, 0);
+        actor_mark_delete(arg0);
+    }
+    func_800FFA88(*(Unk80132ED0**)(mem + 0x8C));
+    *(s32*)(mem + 0x8C) = 0;
+}
 
 void func_808020EC_chstatueboss(Actor* arg0)
 {
