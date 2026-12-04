@@ -24,7 +24,79 @@ void func_8080000C_chdinofoot(Actor* arg0)
     func_80102FDC(arg0, arg0->scale * 4.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_80800084_chdinofoot.s")
+s32 character_getActiveIndex(void);
+s32 func_800F6438(s32);
+s32 timer_reachedZero(f32*);
+s32 timer_reachedZero_dupe(f32*);
+s32 func_80101DDC(Actor*);
+f32 func_80101F24(Actor*);
+f32 func_800F3780(f32, s32[], s32);
+s32 actor_enableCollision(Actor*);
+s32 actor_disableCollision(Actor*);
+void _chintrotext_entrypoint_1(s32, s32, s32, s32);
+void _chbadshad_entrypoint_1(Actor*, f32*, f32);
+s32 func_80101E14(Actor*, f32);
+s32 func_80800480_chdinofoot(Actor*);
+s32 func_8080055C_chdinofoot(Actor*);
+s32 func_808006BC_chdinofoot(Actor*);
+extern s32 D_80800860_chdinofoot[];
+
+void func_80800084_chdinofoot(Actor* arg0)
+{
+    f32 f;
+
+    if (func_800F6438(character_getActiveIndex())) {
+        func_8010D09C(character_getActiveIndex(), (f32*)&arg0->actorData[0], 0.79998779296875f);
+        ((f32*)arg0->actorData)[1] = arg0->position[1];
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (func_80800480_chdinofoot(arg0) == 0 && arg0->unk64_20 == 0) {
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                func_80102424(arg0, 3);
+            }
+        }
+        break;
+    case 2:
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            _chintrotext_entrypoint_1(0x18B9, 7, 1, 0);
+            func_80102424(arg0, 4);
+            actor_enableCollision(arg0);
+        }
+        break;
+    case 3:
+        if (arg0->unk64_20 || func_8080055C_chdinofoot(arg0)) {
+            func_80102424(arg0, 4);
+            actor_enableCollision(arg0);
+        }
+        break;
+    case 4:
+        func_808006BC_chdinofoot(arg0);
+        if (func_80101E14(arg0, 0.6f)) {
+            actor_disableCollision(arg0);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 1);
+            arg0->unk58 = 1.399993896484375f;
+        }
+        break;
+    case 5:
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80102424(arg0, 6);
+        }
+        break;
+    case 6:
+        func_808006BC_chdinofoot(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 5);
+            arg0->unk58 = 1.4f;
+        }
+        break;
+    }
+    f = func_800F3780(func_80101F24(arg0), D_80800860_chdinofoot, 4);
+    _subaddiefade_entrypoint_1(arg0, (s32)(f * 255.0f));
+    _chbadshad_entrypoint_1(arg0, arg0->position, 8.5f);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/foot/func_808002A8_chdinofoot.s")
