@@ -73,6 +73,10 @@ extern u8 D_8080111A_chmineprospector;
 void _glcutDll_entrypoint_6(u32, u32);
 void collectable_spawnItem(u32, s32, f32 *, u32, Unk80132ED0 *);
 void func_80800970_chmineprospector(Actor *arg0);
+void func_808008A4_chmineprospector(Actor *arg0);
+void func_808006EC_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
+void func_8080084C_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
+s32 func_80800910_chmineprospector(Actor *arg0, s32 arg1, s32 arg2);
 extern s32 D_80800F20_chmineprospector[];
 extern s32 D_80800F90_chmineprospector[];
 extern s32 D_80800FBC_chmineprospector[];
@@ -140,7 +144,90 @@ void func_80800340_chmineprospector(Actor *arg0, void *arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mine/prospector/func_80800398_chmineprospector.s")
+#else
+// NONMATCHING: jump table label/rodata and placement of the tail li v0,1
+s32 func_80800398_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
+{
+    ChMineProspectorMem *mem;
+
+    switch (arg1)
+    {
+    case 0xB:
+        if (arg2 == 8)
+        {
+            func_80800970_chmineprospector(arg0);
+            return 4;
+        }
+        return 3;
+    case 0x2E:
+        func_808006EC_chmineprospector(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x2F:
+        func_8080084C_chmineprospector(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        return 1;
+    case 0x31:
+        flag_setValueTrue(0x83);
+        func_80102424(arg0, 5);
+        return 1;
+    case 0x3D:
+        func_808008A4_chmineprospector(arg0);
+        return 1;
+    case 0x54:
+        _gcdialogcamera_entrypoint_3(D_80800FBC_chmineprospector, arg0->scale);
+        _gcdialogcamera_entrypoint_4(VEC28(arg0));
+        return 1;
+    case 0x57:
+        return func_80800910_chmineprospector(arg0, arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 16);
+    case 0x95:
+        mem = actor_getAdditionalMem(arg0, 0);
+        _suexpression_entrypoint_7(arg0, 1, 0x3F);
+        _suexpression_entrypoint_12(actor_getAdditionalMem(arg0, 1), 60.0f, 20.0f);
+        mem->unk10 = 0;
+        break;
+    case 0x30:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3E:
+    case 0x3F:
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x44:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x49:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x51:
+    case 0x52:
+    case 0x53:
+    case 0x55:
+    case 0x56:
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 s32 func_80800540_chmineprospector(Actor *arg0, s32 arg1, s32 arg2, s32 arg3)
 {
