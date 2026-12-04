@@ -35,6 +35,10 @@ void func_808032CC_chgameselect(Unk80132ED0*, s32, s32, s32);
 void func_8080714C_chgameselect(Actor*, s32 (*)(s32), s32, s32, s32, s32, s32);
 s32 func_800AA148(void);
 s32 func_800AA180(s32);
+s32 func_800AA16C(s32);
+s32 func_800AA0C4(void);
+extern s32 B_80808588_chgameselect[];
+void func_80803E94_chgameselect(char*, s32, s32, s32, s32*);
 extern s16 B_80808570_chgameselect[];
 s32 _gcstatusDll_entrypoint_10(void);
 s32 _gcstatusDll_entrypoint_16(s32);
@@ -2680,7 +2684,26 @@ void func_808073AC_chgameselect(Actor* arg0)
     arg0->unk64_20 = 0;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808074C8_chgameselect.s")
+void func_808074C8_chgameselect(Actor* arg0)
+{
+    s32 sp2C;
+    u8* mem;
+
+    sp2C = func_80106790(arg0->unk3C)->actorData[5];
+    func_8080714C_chgameselect(arg0, func_800AA16C, 1, 0x1E, 0x1F, 0, 1);
+    if (func_800AA240()) {
+        func_80802640_chgameselect(sp2C, 0x18F3, 0);
+        func_808026C8_chgameselect(sp2C, 0x16);
+    } else {
+        mem = actor_getAdditionalMem(arg0, 0);
+        B_80808588_chgameselect[0] = func_800AA0C4() + 1;
+        B_80808588_chgameselect[1] = func_800AA0D0();
+        func_80803E94_chgameselect(*(char**)(mem + 0x20), 0x18F3, 0x15, 2, B_80808588_chgameselect);
+        func_80802640_chgameselect(sp2C, 0, 0);
+        func_80802730_chgameselect((Unk80132ED0*)sp2C, *(s32*)(mem + 0x20));
+    }
+    arg0->unk64_20 = 1;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_808075D0_chgameselect.s")
 
