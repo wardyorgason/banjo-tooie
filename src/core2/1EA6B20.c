@@ -42,7 +42,38 @@ s32 func_800CD23C(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA6B20/func_800CD3A8.s")
+#else
+// NONMATCHING: frame 0x88 vs 0x80, stack slots 8 bytes off, s0/s1/s2 rotated
+s32 func_800CD3A8(f32 *arg0, f32 *arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5)
+{
+    s32 pos[3];
+    s32 lo[3];
+    s32 hi[3];
+    s32 hit;
+    s32 ret;
+
+    ret = 0;
+    func_800BD708(lo, hi, arg0, arg1, arg2 + D_8012B010);
+    lo[1]--;
+    for (pos[2] = lo[2]; pos[2] <= hi[2]; pos[2]++) {
+        for (pos[1] = lo[1]; pos[1] <= hi[1]; pos[1]++) {
+            for (pos[0] = lo[0]; pos[0] <= hi[0]; pos[0]++) {
+                hit = func_800EAA2C((s32)func_800BDAD4(pos), (s32)arg0, (s32)arg1, arg2, arg3, arg4, arg5);
+                if (hit != 0) {
+                    ret = hit;
+                }
+            }
+        }
+    }
+    hit = func_800EAA2C((s32)func_800BDC44(), (s32)arg0, (s32)arg1, arg2, arg3, arg4, arg5);
+    if (hit != 0) {
+        ret = hit;
+    }
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA6B20/func_800CD544.s")
 
