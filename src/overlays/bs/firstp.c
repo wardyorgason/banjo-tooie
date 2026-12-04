@@ -139,6 +139,10 @@ f32 func_808052C8_bsfirstp(f32*, f32, f32, f32);
 void func_800E0050(void*, f32, s32, f32*);
 s32 func_808094A4_bsfirstp(PlayerState*);
 
+/* dl1 unit prototypes */
+BanjoStateId func_808094F4_bsfirstp(PlayerState*);
+void func_80809684_bsfirstp(PlayerState*, s32);
+
 BsFirstP* func_80800000_bsfirstp(PlayerState* arg0)
 {
 	BsFirstP* temp_a0;
@@ -1459,7 +1463,55 @@ void func_80803320_bsfirstp(PlayerState* self)
 {
     func_80807C8C_bsfirstp(self);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803340_bsfirstp.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40, all stack slots 8 lower; instructions otherwise identical
+void func_80803340_bsfirstp(PlayerState* self)
+{
+    s32 state;
+    s32 sp38;
+    s32 sp34;
+    BsFirstP* temp;
+
+    state = 0;
+    func_80807D48_bsfirstp(self);
+    func_80808E78_bsfirstp(self);
+    func_8080633C_bsfirstp(self, 1.0f);
+    if (func_80802D50_bsfirstp(self, (BanjoStateId*)&sp38) != 0) {
+        func_80802670_bsfirstp(self, &sp34);
+        func_80800424_bsfirstp(self, ((FpAnimEntry*)sp34)->asset, ((FpAnimEntry*)sp34)->speed);
+        _baeggsetup_entrypoint_7(self, _bsfirstp_entrypoint_10);
+    }
+    temp = self->firstp;
+    switch ((s16)func_80809540_bsfirstp(self, *(u8*)((u8*)temp + 0x218))) {
+    case 0:
+        if (*(u8*)((u8*)temp + 0x218) != 0) {
+            func_80808D80_bsfirstp(self);
+            *(u8*)((u8*)temp + 0x218) = 0;
+        }
+        break;
+    case 1:
+        if (*(u8*)((u8*)temp + 0x218) != 1) {
+            func_80809684_bsfirstp(self, 1);
+        }
+        func_80809740_bsfirstp(self);
+        break;
+    case 2:
+        if (*(u8*)((u8*)temp + 0x218) != 2) {
+            func_80809684_bsfirstp(self, 2);
+        }
+        func_80809740_bsfirstp(self);
+        break;
+    }
+    if (func_80800228_bsfirstp(self) != 0) {
+        state = func_808094F4_bsfirstp(self);
+    }
+    if (state != 0) {
+        bs_setState(self, state);
+    }
+}
+#endif
 
 s32 bsfirstp_entrypoint_9(s32 arg0)
 {
