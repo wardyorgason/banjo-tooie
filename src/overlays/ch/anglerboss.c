@@ -642,7 +642,31 @@ void func_808022C4_changlerboss(Actor *arg0)
     func_800D2498(0xFE, val, 0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80802340_changlerboss.s")
+void func_80802340_changlerboss(Actor *arg0)
+{
+    switch (func_801022E4(arg0)) {
+    case 0x3EC:
+        if (func_80102320(arg0, 0.25f, 0.8f) != 0) {
+            if (rand_percentChance(0.15f) != 0) {
+                func_80802430_changlerboss(arg0);
+            }
+        }
+        break;
+    case 0x330:
+        if (func_80102320(arg0, 0.25f, 0.75f) != 0) {
+            if (rand_percentChance(0.1f) != 0) {
+                func_80802430_changlerboss(arg0);
+            }
+        }
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80802FF8_changlerboss, 0.4f);
+        break;
+    case 0x33F:
+        if (func_80101E14(arg0, 0.85f) != 0) {
+            func_80802430_changlerboss(arg0);
+        }
+        break;
+    }
+}
 
 extern s32 func_800B53A4(s32);
 extern void func_800BABB8(s32, f32 *, f32 *, f32, s32 *);
