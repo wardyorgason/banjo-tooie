@@ -7,7 +7,7 @@ extern ActorData D_808021B4_chalienkids;
 
 void func_80800FA4_chalienkids(Actor* arg0, s32 arg1, s32 arg2, s32 arg3);
 void func_80800D58_chalienkids(Actor* arg0, void* arg1);
-void _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
+s32 _subaddiedialog_entrypoint_8(Actor*, f32[3], s32, s32, s32);
 void func_80109F08(Actor*, s32);
 void func_800DF744(s32, s32);
 void func_80101870(Actor*, void*);
@@ -256,7 +256,83 @@ void func_80800408_chalienkids(Actor* arg0)
     }
 }
 
+s32 _plsu_entrypoint_3(Unk80132ED0*);
+void func_800F7BC8(s32, s32, Unk80132ED0*);
+u32 character_getActiveIndex(void);
+void func_800F82D4(s32, s32);
+void func_8010A624(Actor*);
+s32 event_sendToActorsOfType(s32, ActorEventId, s32);
+void func_80801520_chalienkids(Actor*, s32);
+extern s32 D_808021FC_chalienkids;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800454_chalienkids.s")
+#else
+// NONMATCHING: only the jump table rodata label/offset differs
+void func_80800454_chalienkids(Actor* arg0)
+{
+    s32 v;
+
+    func_808019C8_chalienkids(arg0);
+    switch (arg0->unk70_10) {
+    case 2:
+        func_80801884_chalienkids(arg0);
+        break;
+    case 3:
+        if (func_80801158_chalienkids(arg0, 0x9E5) != 0) {
+            func_80102424(arg0, 9);
+            _subaddieDll_entrypoint_4(arg0, 0);
+        }
+        break;
+    case 9:
+        if (_subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808021FC_chalienkids, (s32)&D_80801E98_chalienkids, 2) == 0) {
+            v = _plsu_entrypoint_3(arg0->unk0);
+            if (v != -1) {
+                if (flag_getValue(0x371) != 0) {
+                    func_800F7BC8(v, 0x53, arg0->unk0);
+                }
+            }
+        }
+        break;
+    case 0xB:
+        if (timer_reachedZero(&arg0->unk58) != 0) {
+            func_800F82D4(character_getActiveIndex(), 0);
+            func_80102424(arg0, 0xE);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1286, 6, arg0->position, 0xB7);
+            func_8010A624(arg0);
+        }
+        break;
+    case 0xC:
+        if (func_80801158_chalienkids(arg0, 0x9E6) != 0) {
+            func_80801520_chalienkids(arg0, 0x374);
+        }
+        break;
+    case 0xD:
+        if (func_80801158_chalienkids(arg0, 0x9E6) != 0) {
+            _capod_entrypoint_14();
+            _subaddieDll_entrypoint_4(arg0, 0);
+            func_80102424(arg0, 0x10);
+            event_sendToActorsOfType(0x45A, 0x31, arg0->unk6C_9);
+        }
+        break;
+    case 0x10:
+        func_8080184C_chalienkids(arg0, (s32)&D_80801EA8_chalienkids, 3);
+        break;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 0xA:
+    case 0xE:
+    case 0xF:
+    default:
+        break;
+    }
+    func_808016D4_chalienkids(arg0);
+    func_8080158C_chalienkids(arg0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800648_chalienkids.s")
 
