@@ -157,7 +157,50 @@ void baeggsetup_entrypoint_8(PlayerState *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/egg/setup/baeggsetup_entrypoint_9.s")
+#else
+// NONMATCHING: sp18 array slot 28 vs 24, jtbl/float rodata labels
+void baeggsetup_entrypoint_9(PlayerState *arg0) {
+    s32 sp2C;
+    f32 sp28;
+    f32 sp18[3];
+
+    sp28 = 1.4f;
+    sp2C = 0;
+    switch (func_80094510(arg0)) {
+    case 1:
+        sp2C = 0x42B;
+        break;
+    case 2:
+        sp2C = 0x42B;
+        break;
+    case 3:
+        sp2C = 0x42B;
+        break;
+    case 4:
+        sp2C = 0x42B;
+        break;
+    case 5:
+        sp2C = 0x42B;
+        break;
+    case 6:
+        sp2C = 0x42B;
+        break;
+    case 7:
+        sp2C = 0x42B;
+        break;
+    }
+    if (sp2C != 0) {
+        player_getCoords(arg0, sp18);
+        func_8009DAAC(&sp2C, &sp28);
+        func_800C4B64(sp28);
+        func_800C4B70(0x6D60);
+        func_800C4B7C(sp2C);
+        func_8010D930(0xB, -1, sp18, D_80800860_baeggsetup);
+    }
+}
+#endif
 
 void baeggsetup_entrypoint_10(PlayerState *arg0) {
     f32 sp1C[3];
