@@ -117,7 +117,63 @@ void func_80800918_chaliendad(Actor* arg0, s32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800A54_chaliendad.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80800F28_chaliendad.s")
+#else
+// NONMATCHING: frame 80 vs 88 (one spilled local fewer), flag set via move vs branch+li, temp registers
+void func_80800F28_chaliendad(Actor* arg0)
+{
+    void* mem;
+    Actor* found;
+    Actor* a;
+    s32 cut;
+    s32 unk3C;
+    s32 i;
+    s32 flag;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    found = _subaddiefind_entrypoint_2(0x45B, 0);
+    *(u8*)((u8*)arg0 + 0x65) &= ~0x10;
+    if (!flag_getValue(0x375)) {
+        cut = _glcutDll_entrypoint_19(0x4A);
+        flag = 0;
+        unk3C = 0x30;
+        if (cut == 0 && func_800DB9B0() == 0) {
+            if (flag_getValue(0xB6) != 0) {
+                i = func_800EA090();
+                flag = (i != 0xA) && (i != 6);
+            }
+        } else {
+            unk3C = 0x2830;
+        }
+        if (cut != 0 || flag != 0) {
+            *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+            func_80102424(arg0, 1);
+            func_80101FDC(found, 2);
+            *(u8*)((u8*)arg0 + 0x65) &= ~1;
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12A0, 0x44, arg0->position, 0x62);
+            func_80801D40_chaliendad(arg0, 0x2A, unk3C, (s32)found->unk0);
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        a = _subaddiefind_entrypoint_2(i + 0x456, 0);
+        if (a != 0) {
+            ((Unk80132ED0**)mem)[i + 10] = a->unk0;
+        } else {
+            ((Unk80132ED0**)mem)[i + 10] = NULL;
+        }
+    }
+    if (!arg0->unk64_20) {
+        actor_mark_delete(found);
+        if (!flag_getValue(0x375)) {
+            actor_mark_delete(arg0);
+        } else if (!flag_getValue(0x376)) {
+            func_80801324_chaliendad(arg0, 2);
+            func_80102424(arg0, 6);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/aliendad/func_80801110_chaliendad.s")
 
