@@ -2951,7 +2951,58 @@ void func_8080569C_chgameselect(Actor* arg0, OptionState* arg1)
 }
 #endif
 
+void func_808069C8_chgameselect(s32);
+s32 _gcnewoption_entrypoint_20(OptionState*, s32);
+void func_80806A88_chgameselect();
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_8080595C_chgameselect.s")
+#else
+// NONMATCHING: same behaviour; shared exit block (func_80802CC0/80803C80/-1) placed after the 0x20 return in the original, inline here; register numbers
+s32 func_8080595C_chgameselect(Actor* arg0, OptionState* arg1, s32 arg2)
+{
+    s32 temp;
+    s32 ret;
+
+    switch (arg0->actorData[0]) {
+    case 0:
+        if (_gcnewoption_entrypoint_19(arg1, arg2)) {
+            func_80803C60_chgameselect();
+            return arg2 + 0x23;
+        }
+        func_80802CC0_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+        return -1;
+    case 6:
+        if (arg2 == 3 || arg2 == 4) {
+            if (arg0->actorData[1] != -1) {
+                temp = _gcnewoption_entrypoint_20(arg1, arg2);
+                if (arg2 == 3) {
+                    func_808069C8_chgameselect(temp);
+                } else {
+                    func_80806A88_chgameselect(temp);
+                }
+                arg0->actorData[1] = -1;
+            } else {
+                if (_gcnewoption_entrypoint_19(arg1, arg2)) {
+                    func_80803C60_chgameselect();
+                    return 0x1E;
+                }
+                func_80802C10_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+                arg0->actorData[1] = arg2;
+                ret = 0x20;
+                if (arg2 == 3) {
+                    ret = 0x1F;
+                }
+                return ret;
+            }
+        }
+        func_80802CC0_chgameselect((Unk80132ED0*)arg0->actorData[6]);
+        func_80803C80_chgameselect();
+        return -1;
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gameselect/func_80805AC0_chgameselect.s")
