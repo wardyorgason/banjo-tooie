@@ -86,7 +86,7 @@ s32 func_80800078_chbounce(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_80800190_chbounce.s")
 
-extern void func_80800190_chbounce(s32, f32*, s32);
+extern Actor* func_80800190_chbounce(s32, f32*, s32);
 extern f32 D_80801000_chbounce[][9];
 
 void chbounce_entrypoint_5(s32 arg0, s32 arg1) {
@@ -98,7 +98,58 @@ void chbounce_entrypoint_6(s32 arg0, f32* arg1) {
     func_80800190_chbounce(arg0, arg1, 0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/chbounce_entrypoint_7.s")
+#else
+// NONMATCHING: only instruction scheduling of the li/sh pairs and .rodata vs the R_80800FB8/FBC/FC0 labels
+typedef struct {
+    u8 pad[0x28];
+    s16 unk28;
+    s16 unk2A;
+    f32 unk2C;
+} chbounce_prop;
+
+extern s16 D_80800FE2_chbounce[][18];
+
+Actor* chbounce_entrypoint_7(s32 arg0, f32* arg1, s32 arg2) {
+    Actor* actor;
+    chbounce_prop* p;
+
+    D_80800FE2_chbounce[arg0][0] = arg2;
+    actor = func_80800190_chbounce(arg0, arg1, 0);
+    p = (chbounce_prop*)actor_getAdditionalMem(actor, 2);
+    switch (arg2) {
+        case 0x1C9:
+        case 0x1CA:
+        case 0x1CB:
+        case 0x1CC:
+        case 0x1F4:
+            p->unk28 = 0x404;
+            p->unk2A = 0x4E20;
+            p->unk2C = 1.8f;
+            break;
+        case 0x136:
+        case 0x3C6:
+            p->unk28 = 0x404;
+            p->unk2A = 0x4E20;
+            p->unk2C = 1.8f;
+            break;
+        case 0x513:
+            p->unk28 = 0x3E9;
+            p->unk2A = 0x3E80;
+            p->unk2C = 1.0f;
+            break;
+        case 0x517:
+            p->unk28 = 0x53D;
+            p->unk2A = 0x3E80;
+            p->unk2C = 1.6f;
+            break;
+        case 0x21F:
+            break;
+    }
+    return actor;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bounce/func_808007B8_chbounce.s")
 
