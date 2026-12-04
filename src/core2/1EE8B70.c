@@ -41,6 +41,8 @@ typedef struct {
 
 extern Unk1EE8B70Hdr D_80137240;
 extern Unk1EE8B70Entry D_80137250[];
+extern s32 D_80137244;
+extern s32 D_80137248;
 
 Unk1EE8B70Entry *func_8010F280(s32);
 void func_8010F384(s32, s32, s32);
@@ -175,7 +177,83 @@ void func_8010F384(s32 arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8B70/func_8010F68C.s")
+#else
+// NONMATCHING: registers, frame size 0x58 vs 0x50, instruction order, branch-likely
+void func_8010F68C(s32 arg0, s32 arg1)
+{
+    Unk1EE8B70Vtx *vtx;
+    Unk1EE8B70Entry *entry;
+    u8 *vert;
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 dist2;
+    s32 dist;
+    s32 gain;
+    s32 c0;
+    s32 c1;
+    s32 c2;
+
+    vert = (u8 *)arg1 + func_800B2344(arg0) * 10;
+    vtx = (Unk1EE8B70Vtx *)(arg0 + 0x18);
+    if (D_80137244 != 0)
+    {
+        for (; (u8 *)arg1 < vert; arg1 += 10, vtx++)
+        {
+            if (vtx->flag & 0x1000)
+            {
+                continue;
+            }
+            c0 = ((u8 *)arg1)[6];
+            c1 = ((u8 *)arg1)[7];
+            c2 = ((u8 *)arg1)[8];
+            for (entry = D_80137250; entry < (Unk1EE8B70Entry *)D_80137248; entry++)
+            {
+                x = (s32)vtx->ob[0] - entry->unk0;
+                y = (s32)vtx->ob[1] - entry->unk4;
+                z = (s32)vtx->ob[2] - entry->unk8;
+                dist2 = x * x + y * y + z * z;
+                if (dist2 < entry->unk10)
+                {
+                    dist = dist2;
+                    if (dist != 0)
+                    {
+                        dist = (s32)(sqrtf((f32)dist) * 256.0f);
+                    }
+                    gain = 0x10000;
+                    if (entry->unkC < dist)
+                    {
+                        gain = (0x4000 - ((entry->unk14 * (dist - entry->unkC)) >> 8)) * 4;
+                    }
+                    c0 += (entry->unk18 * gain) >> 16;
+                    c1 += (entry->unk1C * gain) >> 16;
+                    c2 += (entry->unk20 * gain) >> 16;
+                }
+            }
+            vtx->cn[0] = (c0 < 0x100) ? c0 : 0xFF;
+            vtx->cn[1] = (c1 < 0x100) ? c1 : 0xFF;
+            vtx->cn[2] = (c2 < 0x100) ? c2 : 0xFF;
+        }
+        ((u8 *)arg0)[0x17] |= 1;
+    }
+    else if (((u8 *)arg0)[0x16] & 1)
+    {
+        for (; (u8 *)arg1 < vert; arg1 += 10, vtx++)
+        {
+            if (vtx->flag & 0x1000)
+            {
+                continue;
+            }
+            vtx->cn[0] = ((u8 *)arg1)[6];
+            vtx->cn[1] = ((u8 *)arg1)[7];
+            vtx->cn[2] = ((u8 *)arg1)[8];
+        }
+        ((u8 *)arg0)[0x17] &= ~1;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8B70/func_8010F950.s")
