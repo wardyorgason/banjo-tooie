@@ -26,7 +26,7 @@ void func_80101010(f32*);
 void func_800DF830(s32);
 void func_800DF744(s32, s32);
 void* asset_load(s32);
-void* func_800DE448();
+void* func_800DE448(f32*, f32*, f32, f32*, s32);
 s32 func_800DF350(void);
 void func_800DF47C(s32 (*)(Actor*), Actor*);
 s32 func_8010347C(Unk80132ED0*);
@@ -184,7 +184,47 @@ s32 func_808002E8_chcablespark(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cablespark/func_8080040C_chcablespark.s")
+#else
+// NONMATCHING: registers and stack slot offsets (pos at 0x28 vs 0x2C, sp34 at 0x30 vs 0x34) only
+void func_8080040C_chcablespark(Actor* arg0, s32 arg1)
+{
+    f32* pos;
+    f32 sp34[3];
+
+    *(u8*)((u8*)arg0 + 0x65) = (*(u8*)((u8*)arg0 + 0x65) & 0xFFEF) | (((arg0->unk64_20 ^ 1) << 4) & 0x10);
+    func_800DF830(1);
+    if (func_80800828_chcablespark(arg0)) {
+        arg1 = 1;
+    } else {
+        arg1 = 2;
+    }
+    func_800DF744(4, arg1);
+    pos = arg0->position;
+    func_800DE448(pos, arg0->rotation, arg0->scale, NULL, (s32)asset_load(0x6BC));
+    *(u8*)((u8*)arg0 + 0x7E) = (*(u8*)((u8*)arg0 + 0x7E) & 0xFFEF) | ((func_800DF350() << 4) & 0x10);
+    if (((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) != 3) {
+        return;
+    }
+    func_80800590_chcablespark(arg0, sp34);
+    func_800DF744(1, rand_iBounded(0, 4));
+    func_800DF47C(func_801015D0, arg0);
+    func_800DE448(pos, sp34, arg0->scale, NULL, func_8010347C(arg0->unk0));
+    if (func_800E88E4(*(u8*)((u8*)arg0 + 0x18)) != 1) {
+        return;
+    }
+    if (arg0->unk64_20 == 0) {
+        return;
+    }
+    if (arg0->unk7C_12 == 0) {
+        return;
+    }
+    func_800E3A58((Vec3f*)sp34);
+    func_800DF830(0);
+    func_800DE448(pos, sp34, arg0->scale, NULL, (s32)asset_load(0x6BB));
+}
+#endif
 
 void func_80800590_chcablespark(Actor* arg0, f32* arg1)
 {
