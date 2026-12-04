@@ -41,6 +41,16 @@ void _gcdialogcamera_entrypoint_6(Unk80132ED0*);
 void _gcdialogcamera_entrypoint_8(void);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 
+/* ds5 unit prototypes */
+s32 func_808003D0_chtrashcangame(Actor *, s32);
+void func_808017F0_chtrashcangame(Actor *, s32, s32);
+u32 func_800FDC28(u32);
+s32 event_sendToActorsOfType(s32, s32, s32);
+s32 func_800D395C(void);
+s32 collectable_isSpawned(s32, s32);
+s16 func_800D211C(s32);
+void func_800FC660(s32);
+
 void func_80800000_chtrashcangame(Actor *arg0) {
     LOCAL(arg0)->unk0 = 0;
     LOCAL(arg0)->unk18 = 0;
@@ -96,7 +106,52 @@ void func_80800144_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808003D0_chtrashcangame.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800728_chtrashcangame.s")
+void func_80800728_chtrashcangame(Actor *arg0) {
+    s32 v;
+
+    func_800FDC28(0);
+    event_sendToActorsOfType(0x533, 7, 0);
+    if (func_800D395C()) {
+        v = func_80800014_chtrashcangame(arg0, 0);
+        if (func_800D211C(0x86) == v) {
+            func_800FC660(0x17);
+            func_808017F0_chtrashcangame(arg0, 0x1446, 0xF);
+        } else {
+            v = func_80800014_chtrashcangame(arg0, 0);
+            if (v < func_800D211C(0x86)) {
+                func_800FC660(0x17);
+                func_808017F0_chtrashcangame(arg0, 0x1445, 0xF);
+            } else {
+                func_800FC660(0x16);
+                func_808017F0_chtrashcangame(arg0, 0x1447, 0xF);
+            }
+        }
+        func_808003D0_chtrashcangame(arg0, 0x12);
+    } else if (collectable_isSpawned(0x4E, 1)) {
+        v = func_80800014_chtrashcangame(arg0, 0);
+        if (func_800D211C(0x86) == v) {
+            func_808017F0_chtrashcangame(arg0, 0x13F9, 0xF);
+            func_808003D0_chtrashcangame(arg0, 9);
+        } else {
+            v = func_80800014_chtrashcangame(arg0, 0);
+            if (v < func_800D211C(0x86)) {
+                func_808017F0_chtrashcangame(arg0, 0x13F8, 0xF);
+                func_808003D0_chtrashcangame(arg0, 9);
+            } else {
+                func_808017F0_chtrashcangame(arg0, 0x13FA, 0xF);
+                func_808003D0_chtrashcangame(arg0, 0xB);
+            }
+        }
+    } else {
+        if (func_80800014_chtrashcangame(arg0, 0) < 0x32) {
+            func_808017F0_chtrashcangame(arg0, 0x13F6, 0xF);
+            func_808003D0_chtrashcangame(arg0, 9);
+        } else {
+            func_808017F0_chtrashcangame(arg0, 0x13F7, 0xF);
+            func_808003D0_chtrashcangame(arg0, 0xB);
+        }
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080093C_chtrashcangame.s")
 
