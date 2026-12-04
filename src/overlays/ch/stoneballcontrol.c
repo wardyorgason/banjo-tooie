@@ -34,6 +34,13 @@ void character_getCoords(s32, f32[3]);
 void func_800BD268(void *, s32);
 s32 _sukickball_entrypoint_12(Actor *, s32);
 void _sukickball_entrypoint_4(s32, f32 *);
+void _sukickball_entrypoint_16(s32, f32 *);
+f32 _sukickball_entrypoint_15(s32);
+void func_800F832C(s32, f32 *);
+void func_800F8294(s32, f32 *);
+void *func_800BD0DC(s32);
+void func_800BD28C(void *, s32);
+u32 _gcstatusDll_entrypoint_11(void);
 s32 _sukickball_entrypoint_13(f32 *, f32 *, f32);
 extern f32 D_808051C0_chstoneballcontrol[];
 extern f32 D_80805210_chstoneballcontrol[];
@@ -287,7 +294,43 @@ s32 func_80801320_chstoneballcontrol(Actor *arg0)
     return arg0->unk6C_0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_80801330_chstoneballcontrol.s")
+#else
+// NONMATCHING: frame size/stack slots (vec local), store order of 0x48/0x54, addu operand order
+
+void func_80801330_chstoneballcontrol(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    Actor *a;
+    u8 *b;
+    f32 vec[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (mem[arg1 + 0xA]) {
+        case 1:
+            a = func_80106790(((Unk80132ED0 **)mem)[arg1 + 4]);
+            b = actor_getAdditionalMem(a, 0);
+            _sukickball_entrypoint_16(arg1, (f32 *)((u8 *)a + 4));
+            ml_vec3f_copy((f32 *)(b + 8), (f32 *)((u8 *)a + 4));
+            *(f32 *)((u8 *)a + 0x48) = *(f32 *)((u8 *)a + 0x54) = _sukickball_entrypoint_15(arg1);
+            func_808012E0_chstoneballcontrol(a, arg1);
+            break;
+        case 2:
+            if (map_getCurrent() != 0xBB) {
+                func_800F82D4(arg1, 2);
+                vec[0] = 0.0f;
+                vec[1] = _sukickball_entrypoint_15(arg1);
+                vec[2] = 0.0f;
+                func_800F832C(arg1, vec);
+                _sukickball_entrypoint_16(arg1, vec);
+                func_800F8294(arg1, vec);
+            }
+            break;
+    }
+    mem[arg1 + 0x34] = 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_8080145C_chstoneballcontrol.s")
 
@@ -789,9 +832,6 @@ void func_80804218_chstoneballcontrol(Actor *arg0)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stoneballcontrol/func_808046C4_chstoneballcontrol.s")
 #else
 // NONMATCHING: temporary register numbers only
-void *func_800BD0DC(s32);
-void func_800BD28C(void *, s32);
-u32 _gcstatusDll_entrypoint_11(void);
 
 void func_808046C4_chstoneballcontrol(Actor *arg0)
 {
