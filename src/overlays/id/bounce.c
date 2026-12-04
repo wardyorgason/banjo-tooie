@@ -103,7 +103,26 @@ f32 func_80800000_idbounce(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_80800874_idbounce.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/func_808008B4_idbounce.s")
+#else
+// NONMATCHING: branch sense inverted (original bnez + li v0,1 in delay slot; ours beqz + move) with the same logic
+s32 func_808008B4_idbounce(void)
+{
+    s32 idx;
+    s32 flags;
+
+    idx = character_getActiveIndex();
+    if (!character_isStable(idx)) {
+        return 0;
+    }
+    flags = func_800F55FC(idx);
+    if (flags & 0x8000) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_3.s")
 
