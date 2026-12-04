@@ -626,7 +626,126 @@ void func_808011A4_gcdialogexec(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3
     }
 }
 
+void func_80801038_gcdialogexec(GcDialogExec*, s32);
+void func_800C01D8(s32);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80801268_gcdialogexec.s")
+#else
+// NONMATCHING: frame size/spills, registers, type+0xC compared as folded constants (0x1D/0x78 vs 0x29/0x84), pointer-walk vs indexed access
+void _gczoombox_entrypoint_24(s32, s32);
+void _gczoombox_entrypoint_25(s32, s32);
+void _gczoombox_entrypoint_35(s32, Unk80132ED0*, s32, s32);
+
+void func_80801268_gcdialogexec(GcDialogExec* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7)
+{
+    s32 i;
+    s32 idx;
+    s32 cnt;
+    s32 v;
+    s32 type;
+    s32 fl100;
+    s32 fl400;
+    s32 shifted;
+    u8* rec;
+    u8* b11C;
+
+    *(u8*)((u8*)arg0 + 0x167) = *(s16*)((u8*)&arg7 + 2);
+    func_80801038_gcdialogexec(arg0, arg1);
+    ((GcDialogBits32*)arg0)->unk15F_4 = 0;
+    v = ((GcDialogBits32*)arg0)->unk15F_4;
+    ((GcDialogBits32*)arg0)->unk15F_0 = v;
+    ((GcDialogBits32*)arg0)->unk15F_6 = v;
+    ((GcDialogBits32*)arg0)->unk15F_2 = v;
+    ((GcDialogBits32*)arg0)->pad15D = v;
+    arg0->unk168 = (Unk80132ED0*)arg3;
+    arg0->unk170 = arg4;
+    arg0->unk174 = arg5;
+    arg0->unk178 = arg6;
+    if (arg3 != 0) {
+        v = ((Unk80132ED0*)arg3)->unk12_1;
+        if (v == 0) {
+            v = -1;
+        }
+        arg0->unk16C = v;
+    } else {
+        arg0->unk16C = -1;
+    }
+    *(u8*)((u8*)arg0 + 0x15E) = *(u8*)((u8*)arg0 + 0x15E) & 0xFFFC;
+    for (i = 0; i < 2; i++) {
+        rec = *(u8**)((u8*)arg0 + 0x104 + i * 4);
+        cnt = *(u8*)((u8*)arg0 + 0x114 + i);
+        type = *(s16*)rec;
+        idx = 0;
+        if (type < -5) {
+            for (; idx < cnt && *(s16*)(rec + idx * 8) < -5; idx++) {
+            }
+        }
+        *(s16*)((u8*)arg0 + 0x118 + i * 2) = type;
+        *(s32*)((u8*)arg0 + 0x10C + i * 4) = *(s32*)(*(u8**)((u8*)arg0 + 0x104 + i * 4) + 4);
+        *(u8*)((u8*)arg0 + 0x116 + i) = 0;
+        *(s16*)((u8*)arg0 + 0x128 + i * 2) = func_80801008_gcdialogexec(i);
+        b11C = (u8*)arg0 + 0x11C + i;
+        *b11C = *b11C & 0xFFCF;
+        rec = *(u8**)((u8*)arg0 + 0x104 + i * 4) + idx * 8;
+        type = *(s16*)rec;
+        if (type >= 0) {
+            if ((*b11C >> 6) == 0) {
+                fl100 = arg2 & 0x100;
+                fl400 = arg2 & 0x400;
+                v = func_80801020_gcdialogexec(i);
+                shifted = type + 0xC;
+                if (shifted == 0x29 || shifted == 0x84) {
+                    v = 1 - v;
+                }
+                arg0->unk120[i] = _gczoombox_entrypoint_5(*(s16*)((u8*)arg0 + 0x128 + i * 2), *(s16*)rec + 0xC, 0, v, (void*)func_800C01D8);
+                if (fl100 != 0) {
+                    _gczoombox_entrypoint_24(arg0->unk120[i], 0);
+                }
+                if (fl400 != 0) {
+                    _gczoombox_entrypoint_25(arg0->unk120[i], 1);
+                }
+                *(u8*)((u8*)arg0 + 0x15D) = *(u8*)((u8*)arg0 + 0x15D) + 1;
+            } else {
+                if (func_80800000_gcdialogexec(arg0->unk168, arg0->unk16C) != 0) {
+                    _gczoombox_entrypoint_35(arg0->unk120[i], arg0->unk168, *(u8*)((u8*)arg0 + 0x167), arg0->unk16C);
+                }
+                ((GcDialogBits32*)arg0)->unk15F_6 = ((GcDialogBits32*)arg0)->unk15F_6 + 1;
+                *(u8*)((u8*)arg0 + 0x15D) = *(u8*)((u8*)arg0 + 0x15D) + 1;
+            }
+        } else if (type < -4) {
+            if ((*b11C >> 6) == 0) {
+                arg0->unk120[i] = 0;
+            } else {
+                _gczoombox_entrypoint_10(arg0->unk120[i]);
+                *(u8*)((u8*)arg0 + 0x15D) = *(u8*)((u8*)arg0 + 0x15D) + 1;
+            }
+            *b11C = *b11C & 0xFF3F;
+        } else if ((*b11C >> 6) != 0) {
+            ((GcDialogBits32*)arg0)->unk15F_6 = ((GcDialogBits32*)arg0)->unk15F_6 + 1;
+            *(u8*)((u8*)arg0 + 0x15D) = *(u8*)((u8*)arg0 + 0x15D) + 1;
+        }
+    }
+    *(s16*)((u8*)arg0 + 0x162) = arg1;
+    *(s16*)((u8*)arg0 + 0x15A) = arg2;
+    if (*(s16*)((u8*)arg0 + 0x118) >= 0) {
+        *(u8*)((u8*)arg0 + 0x15E) = *(u8*)((u8*)arg0 + 0x15E) | 0x80;
+    } else {
+        *(u8*)((u8*)arg0 + 0x15E) = *(u8*)((u8*)arg0 + 0x15E) & 0xFF7F;
+    }
+    *(u8*)((u8*)arg0 + 0x15E) = *(u8*)((u8*)arg0 + 0x15E) | 0x40;
+    if (func_800A9C98() != 0 && (s32)(*(u32*)((u8*)arg0 + 0x15C) << 20) < 0) {
+        *(s8*)((u8*)arg0 + 0x160) = 1;
+    } else {
+        *(s8*)((u8*)arg0 + 0x160) = -1;
+    }
+    v = 1;
+    if (func_800A9C98() != 0 && (s32)(*(u32*)((u8*)arg0 + 0x15C) << 20) < 0) {
+        v = 6;
+    }
+    func_80800A50_gcdialogexec(arg0, v);
+    func_808011A4_gcdialogexec(arg0, 5, 2, 0xF, arg2 & 2, arg2 & 0x80);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/gcdialogexec_entrypoint_0.s")
 
