@@ -113,4 +113,18 @@ f32 func_80800000_idbounce(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_6.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_7.s")
+#else
+// NONMATCHING: prologue scheduled before the address computation
+void idbounce_entrypoint_7(void)
+{
+    u8 *p;
+
+    p = D_8013546C;
+    p += 0x14;
+    if (p[1] && !p[2]) {
+        func_800F83E4(character_getActiveIndex(), -1.0f);
+    }
+}
+#endif
