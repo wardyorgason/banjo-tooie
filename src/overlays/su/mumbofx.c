@@ -76,6 +76,9 @@ u32 character_getActiveIndex(void);
 void character_getCoords(s32, f32 *);
 f32 ml_vec3f_distance_sq(f32 *, f32 *);
 void func_800B99CC(s32, s32, f32 *);
+f32 sumumbofx_entrypoint_26(Sumumbofx *);
+s32 timer_reachedZero(f32 *);
+void func_800FCAE0(u32, u32, u32);
 
 void sumumbofx_entrypoint_0(Actor *arg0, s32 arg1, s32 arg2, s16 arg3) {
     Sumumbofx *mem;
@@ -337,7 +340,49 @@ void sumumbofx_entrypoint_13(Sumumbofx *arg0) {
     func_800C8B84(arg0->unk5E);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_14.s")
+void sumumbofx_entrypoint_14(Sumumbofx *arg0) {
+    f32 sp40[6];
+    f32 f;
+    f32 d;
+    f32 g;
+
+    switch (arg0->unk60_1) {
+    case 2:
+        f = 1.0f - sumumbofx_entrypoint_26(arg0);
+        arg0->unk60_0 = (f != arg0->unk4);
+        arg0->unk4 = f;
+        break;
+    case 1:
+        f = sumumbofx_entrypoint_26(arg0);
+        arg0->unk60_0 = (f != arg0->unk4);
+        arg0->unk4 = f;
+        break;
+    }
+    if (arg0->unk61 != 0 && arg0->unk4 > 0.1f && arg0->unk62 == 2) {
+        if (arg0->unk63 != 0) {
+            character_getCoords(character_getActiveIndex(), sp40);
+            d = ml_vec3f_distance_sq(arg0->unk28.f, sp40);
+            if (d < arg0->unk34) {
+                g = 1.0f;
+            } else if (arg0->unk38 < d) {
+                g = 0.0f;
+            } else {
+                g = ml_map_f(d, arg0->unk34, arg0->unk38, 1.0f, 0.0f);
+            }
+        } else {
+            g = 1.0f;
+        }
+        func_800FCAE0(0x1C, (s32)(arg0->unk4 * 20000.0f * g), 0x1F4);
+    }
+    arg0->unk61 = 0;
+    timer_reachedZero(&arg0->unk10);
+    if (arg0->unk60_0) {
+        arg0->unk60_0 = 0;
+        if (arg0->unk5E != 0) {
+            func_80800F8C_sumumbofx(arg0);
+        }
+    }
+}
 
 void sumumbofx_entrypoint_15(Sumumbofx *arg0, f32 arg1) {
     arg0->unk60_1 = 1;
