@@ -145,7 +145,12 @@ void func_808004C8_chtoxicroombits(s32 arg0) {
     flag_setMultipleValue(0x6DF, arg0, 3);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_808004F0_chtoxicroombits.s")
+s32 func_808004F0_chtoxicroombits(void) {
+    if (!collectable_isSpawned(0x38, 1) && !_glcutDll_entrypoint_19(0x41)) {
+        return flag_getMultipleValue(0x6DF, 3);
+    }
+    return 6;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800540_chtoxicroombits.s")
 
