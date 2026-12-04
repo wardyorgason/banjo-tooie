@@ -206,7 +206,43 @@ void func_80800358_gczoombox(ZoomboxStruct* arg0, f32 arg1) {
     arg0->unk1F0 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800364_gczoombox.s")
+#else
+// NONMATCHING: ret spill slot sp+0x18 vs sp+0x1C
+f32 _glintrosyncDll_entrypoint_5(void);
+
+typedef struct {
+    u8 pad0[0x1E4];
+    u32 unk1E4_3 : 29;
+    u32 unk1E4_2 : 1;
+    u32 unk1E4_1 : 1;
+    u32 unk1E4_0 : 1;
+    u8 pad1E8[0x4];
+    f32 unk1EC;
+    f32 unk1F0;
+} ZoomboxLocalE;
+
+f32 func_80800364_gczoombox(ZoomboxStruct* arg0)
+{
+    ZoomboxLocalE* p = (ZoomboxLocalE*)arg0;
+    f32 ret;
+    f32 d;
+
+    ret = p->unk1EC;
+    if (p->unk1E4_1) {
+        d = _glintrosyncDll_entrypoint_5();
+    } else {
+        d = time_getDelta();
+    }
+    d = d / p->unk1F0;
+    if (!p->unk1E4_2) {
+        d = -d;
+    }
+    p->unk1EC += d;
+    return ret;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808003D8_gczoombox.s")
 
