@@ -115,7 +115,31 @@ extern s16 D_80137372;
 extern s16 D_80137340[25];
 extern s32 (*D_80124950[])(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_801101C0.s")
+#else
+// NONMATCHING: original materialises &D_80137372 twice (s2 and s4); mine reuses s2 (move s4,s2), and the two addu operands are swapped
+void func_801101C0(void) {
+    s16 *p;
+    s16 *end;
+    s32 (**tab)(void);
+    s32 v;
+    s32 t;
+
+    p = D_80137340;
+    D_80137372 = 0x98;
+    end = &D_80137372;
+    tab = D_80124950;
+    do {
+        *p = (*tab)();
+        v = *p;
+        t = v % 4;
+        D_80137372 = D_80137372 + v + (t ? 4 - t : 0);
+        p++;
+        tab++;
+    } while (p != end);
+}
+#endif
 
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE9AB0/func_80110280.s")
