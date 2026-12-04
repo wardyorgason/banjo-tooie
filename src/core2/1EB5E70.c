@@ -6,6 +6,10 @@ extern f32 D_8012CEFC;
 extern f32 D_8012CF00[3];
 extern f32 D_8012CF10[3];
 extern f32 D_8012CF20[3];
+extern f32 D_8012CF2C;
+extern f32 D_8012CF30[3];
+extern f32 D_8012CF40[3];
+extern f32 D_8012CF50[3];
 
 typedef struct {
     u8 pad0[8];
@@ -278,7 +282,49 @@ void func_800DCB58(GfxCtx_800DCF48 *arg0, Struct_800DCB58 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DCD10.s")
+#else
+// NONMATCHING: same calls and stores as the original; register choice and float scheduling differ in the dot product
+void func_800DCD10(GfxCtx_800DCF48 *arg0, Struct_800DCB58 *arg1) {
+    f32 dot;
+
+    func_800DC5BC(D_8012CF40, arg1->unk8);
+    func_800DC5BC(D_8012CF50, arg1->unk14);
+    ml_getdiff_vec3f(D_8012CF30, D_8012CF50, D_8012CF40);
+    ml_vec3f_subtract(D_8012CF40, D_8012CE98);
+    dot = D_8012CF30[0] * D_8012CF40[0] + D_8012CF30[1] * D_8012CF40[1];
+    dot = dot + D_8012CF30[2] * D_8012CF40[2];
+    dot = -dot;
+    if (arg1->unk21 & 1) {
+        D_8012CF2C = dot;
+        if (dot >= 0) {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else if (arg1->unk22) {
+            func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+        }
+    } else {
+        D_8012CF2C = dot;
+        if (dot >= 0) {
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+        } else {
+            if (arg1->unk24) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk24));
+            }
+            if (arg1->unk22) {
+                func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)arg1 + arg1->unk22));
+            }
+        }
+    }
+}
+#endif
 
 void func_800DCEC8(Gfx **gfx, s32 *arg1) {
     switch (arg1[2]) {
