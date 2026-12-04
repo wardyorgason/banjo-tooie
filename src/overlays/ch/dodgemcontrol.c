@@ -34,6 +34,9 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+extern f32 func_8080460C_chdodgemcontrol(Actor *);
+extern f32 func_8080458C_chdodgemcontrol(Actor *);
 extern u16 D_80804ED4_chdodgemcontrol[];
 extern void func_801032B0(Actor *, s32, s32);
 extern s32 func_800C8A98(void);
@@ -755,7 +758,64 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80803200_chdodgemcontrol.s")
 
+typedef struct {
+    u8 pad0[0x10];
+    f32 unk10;
+    f32 unk14;
+} DodgemMem10;
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+    u8 pad28[0xC];
+    f32 unk34;
+} DodgemActor34;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080349C_chdodgemcontrol.s")
+#else
+// NONMATCHING: x*2.0f emitted as add.s (same value), float temp regs, vec stack slot 0x84 vs 0x80, .rodata vs R_ label
+void func_8080349C_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem10 *mem;
+    Actor *other;
+    u8 *omem;
+    Actor *o;
+    f32 v[3];
+    s32 i;
+
+    mem = (DodgemMem10 *)actor_getAdditionalMem(arg0, 0);
+    other = func_80106790(arg0->unk3C);
+    omem = (u8 *)actor_getAdditionalMem(other, 0);
+    for (i = 0; i < omem[0xC2]; i++) {
+        if (i != arg0->unk6C_0) {
+            if (0.0f < mem->unk10 || ((DodgemActor34 *)arg0)->unk34 != (f32)i) {
+                o = func_8080000C_chdodgemcontrol(other, i);
+                ml_vec3f_getVecFromYaw(v, arg0->rotation[1] + 20.0f, 325.0f);
+                ml_vec3f_add(v, arg0->position);
+                if (func_800F0064(v, 150.0f, o->position) != 0) {
+                    mem->unk10 = 1.0f;
+                    arg0->unk54 = arg0->rotation[1] - 65.0f;
+                    if (func_8080460C_chdodgemcontrol(arg0) * 0.25f < ((DodgemActor34 *)arg0)->unk24) {
+                        ((DodgemActor34 *)arg0)->unk24 -= func_8080458C_chdodgemcontrol(arg0) * 2.0f;
+                    }
+                    mem->unk14 = 0.25f;
+                }
+                ml_vec3f_getVecFromYaw(v, arg0->rotation[1] - 20.0f, 325.0f);
+                ml_vec3f_add(v, arg0->position);
+                if (func_800F0064(v, 150.0f, o->position) != 0) {
+                    mem->unk10 = 1.0f;
+                    arg0->unk54 = arg0->rotation[1] + 65.0f;
+                    if (func_8080460C_chdodgemcontrol(arg0) * 0.25f < ((DodgemActor34 *)arg0)->unk24) {
+                        ((DodgemActor34 *)arg0)->unk24 -= func_8080458C_chdodgemcontrol(arg0) * 2.0f;
+                    }
+                    mem->unk14 = 0.25f;
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_8080372C_chdodgemcontrol(Actor *arg0, f32 arg1, f32 arg2)
 {
