@@ -545,7 +545,49 @@ void func_808018BC_chdragonbrothers(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801924_chdragonbrothers.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801A4C_chdragonbrothers.s")
+#else
+// NONMATCHING: float register allocation and reload of unk50 after store (value kept in register); same arithmetic
+void func_80801A4C_chdragonbrothers(Actor *arg0, f32 arg1) {
+    f32 dt;
+    f32 lim;
+    f32 v;
+
+    dt = time_getDelta();
+    if (arg1 > 2.0f) {
+        lim = arg1 * 15.5f;
+        v = arg0->unk50;
+        if (lim < v) {
+            arg0->unk50 = v - (v - arg1) * 0.006f * 60.0f;
+        } else {
+            arg0->unk50 = v + arg1 * 0.015f * 60.0f;
+            if (lim < arg0->unk50) {
+                arg0->unk50 = lim;
+            }
+        }
+    } else if (arg1 < -2.0f) {
+        lim = arg1 * 15.5f;
+        v = arg0->unk50;
+        if (v < lim) {
+            arg0->unk50 = v - (v - arg1) * 0.006f * 60.0f;
+        } else {
+            arg0->unk50 = v + arg1 * 0.015f * 60.0f;
+            if (arg0->unk50 < lim) {
+                arg0->unk50 = lim;
+            }
+        }
+    } else {
+        arg0->unk50 = arg0->unk50 * 0.9f;
+    }
+    if (75.0f < arg0->unk50) {
+        arg0->unk50 = 75.0f;
+    } else if (arg0->unk50 < -75.0f) {
+        arg0->unk50 = -75.0f;
+    }
+    arg0->rotation[1] = arg0->rotation[1] + arg0->unk50 * dt;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801C44_chdragonbrothers.s")
