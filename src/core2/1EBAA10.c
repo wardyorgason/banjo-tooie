@@ -22,7 +22,7 @@ typedef struct {
     s8 unk73;
     u8 unk74;
     u8 unk75;
-    s8 unk76;
+    u8 unk76;
     u8 unk77;
     u8 unk78;
     s8 unk79;
@@ -322,4 +322,45 @@ void func_800E1804(void)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBAA10/func_800E1A58.s")
+#else
+// NONMATCHING: saved-register numbers/frame size; original keeps separate 1.0f/0.0f float registers, unk74 switch compare order
+extern u8 D_8012D468;
+
+void func_800E1A58(f32* arg0, f32* arg1)
+{
+    UNKD_8012CF90* obj;
+    f32 vec[3];
+    f32 scale;
+
+    ml_vec3f_copy(vec, arg0);
+    obj = D_8012CF90;
+    do
+    {
+        scale = 1.0f;
+        if (obj->unk74 != 1)
+        {
+            if (obj->unk76 != 0)
+            {
+                scale = ml_map_f(ml_vec3f_distance(vec, obj->unk0), obj->unkC, obj->unk10, 1.0f, 0.0f);
+                scale = ml_max_f(scale, obj->unk14);
+                if (scale == 0.0f)
+                {
+                    continue;
+                }
+            }
+            switch (obj->unk74)
+            {
+            case 2:
+                func_800E1294(obj->unk75, arg0, arg1, obj->unk28 * scale);
+                break;
+            case 3:
+            case 4:
+                func_800E1294(obj->unk75, arg0, arg1, obj->unk28 * obj->unk2C * scale);
+                break;
+            }
+        }
+    } while (++obj != (UNKD_8012CF90*)&D_8012D468);
+}
+#endif
