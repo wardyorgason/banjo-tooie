@@ -473,7 +473,91 @@ void func_8011413C(void* arg0, f32* arg1, f32 arg2, s32 arg3)
     ml_vec3f_apply_scale(arg1, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80114184.s")
+#else
+// NONMATCHING: stack slots of locals, swc1/sb store order in one branch, rodata vs R_ label
+typedef struct {
+    s32 unk0;
+    f32 unk4;
+    u8 unk8;
+    u8 pad9[3];
+} Unk4184_Entry;
+
+typedef struct {
+    s16 unk0;
+    u8 unk2;
+    u8 unk3;
+    u8 pad4[0x10];
+    f32 unk14[3];
+    u8 pad20[0x18];
+    s32 unk38;
+    f32 unk3C[3];
+    Unk4184_Entry unk48[7];
+} Unk4184;
+
+s32 func_80114184(Unk4184* arg0, f32* arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp50;
+    f32 sp44[3];
+    f32 sp30[3];
+    s32 sp40;
+    f32* sp2C;
+    s32 i;
+
+    if (arg3 == 0) {
+        return func_80113FF0((u8*)arg0);
+    }
+    func_800CA8F4(arg1, sp60, sp54);
+    if (arg0->unk3 != 0) {
+        sp2C = arg0->unk3C;
+        if (ml_vec3f_dot_product(sp54, sp2C) < 0.1f) {
+            ml_getdiff_vec3f(sp30, sp60, arg0->unk14);
+            arg0->unk48[6].unk4 = ml_vec3f_dot_product(sp30, sp2C);
+            arg0->unk48[6].unk8 = 1;
+            arg0->unk48[6].unk0 = arg0->unk38;
+            goto next;
+        }
+    }
+    arg0->unk48[6].unk0 = 0;
+    arg0->unk48[6].unk8 = 0;
+    arg0->unk48[6].unk4 = -1.0f;
+next:
+    func_8011413C(arg1, sp6C, arg2, arg0->unk0);
+    ml_vec3f_add(sp6C, sp60);
+    sp40 = func_800C6A7C(sp60, sp6C, sp44, arg4);
+    if (sp40 != 0) {
+        sp50 = ml_vec3f_distance(sp60, sp6C);
+        ml_vec3f_subtract(sp6C, sp60);
+        arg0->unk48[arg0->unk0].unk0 = *(s32*)(sp40 + 8);
+        arg0->unk48[arg0->unk0].unk8 = 1;
+    } else {
+        sp50 = -1.0f;
+        arg0->unk48[arg0->unk0].unk0 = 0;
+        arg0->unk48[arg0->unk0].unk8 = 0;
+    }
+    arg0->unk48[arg0->unk0].unk4 = sp50;
+    arg0->unk0++;
+    if (arg0->unk0 >= 6) {
+        arg0->unk0 = 0;
+    }
+    arg0->unk2 = 0;
+    for (i = 0; i < 7; i++) {
+        if (arg0->unk48[i].unk0 != 0) {
+            if ((arg0->unk48[i].unk0 & 0x20020) != 0) {
+                arg0->unk2 = 1;
+            } else {
+                arg0->unk2 = 0;
+                break;
+            }
+        }
+    }
+    return func_80113FF0((u8*)arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801143A4.s")
