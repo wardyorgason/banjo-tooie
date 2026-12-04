@@ -16,8 +16,43 @@ void func_800C8FE0(s32, s32);
 f32 rand_fBounded(f32, f32);
 s8 _subaddieaudioloop_entrypoint_3(u8);
 void func_80800DC8_chfactorysparkroom(Actor*);
+s32 _gccubesearch_entrypoint_9(s32, void**, s32);
+s32 _gspropctrl_entrypoint_8(void*);
+void _gspropctrl_entrypoint_11(void*, f32*);
+s32 _glsplinefind_entrypoint_3(f32*);
+s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
+extern s32 D_80801070_chfactorysparkroom[];
 
+typedef struct {
+    /* 0x00 */ s32 pad0[4];
+    /* 0x10 */ f32 unk10;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 pad1C;
+} SparkItem; /* size 0x20 */
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_80800000_chfactorysparkroom.s")
+#else
+// NONMATCHING: stack slots of props/pos arrays differ by 4/-4
+void func_80800000_chfactorysparkroom(Actor* arg0)
+{
+    SparkItem* mem;
+    void* props[16];
+    f32 pos[3];
+    u32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    arg0->unk6C_0 = _gccubesearch_entrypoint_9(0x299, props, 0x10);
+    for (i = 0; i < arg0->unk6C_0; i++) {
+        mem[i].unk10 = _gspropctrl_entrypoint_8(props[i]) * 10.0f;
+        mem[i].unk14 = _gspropctrl_entrypoint_8(props[i]) * 20.0f;
+        _gspropctrl_entrypoint_11(props[i], pos);
+        mem[i].unk18 = _glsplinefind_entrypoint_3(pos);
+    }
+    *(u8*)((u8*)arg0 + 0x50) = _subaddieaudioloop_entrypoint_7(*(u8*)((u8*)arg0 + 0x50), arg0->position, 0, D_80801070_chfactorysparkroom, arg0->unk70_0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_8080013C_chfactorysparkroom.s")
 
