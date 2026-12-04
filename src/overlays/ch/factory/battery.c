@@ -12,6 +12,9 @@
 #include "su/baddietaxi.h"
 #include "su/baddieskeleton.h"
 #include "core2/1EB5980.h"
+#include "core2/1EE27C0.h"
+#include "su/baddieDll.h"
+#include "su/baddierouteDll.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x50];
@@ -29,7 +32,7 @@ extern s32 _gccubesearch_entrypoint_12(f32*, s32);
 
 void func_80800050_chfactorybattery(Actor*, s32);
 void func_80800760_chfactorybattery(Actor*);
-s32 func_808001F8_chfactorybattery(Actor*, s32, s32);
+s32 func_808001F8_chfactorybattery(Actor*);
 void func_8080150C_chfactorybattery(Actor*, s32);
 void func_8080130C_chfactorybattery(Actor*, s32);
 void func_80102FDC(Actor*, f32);
@@ -37,6 +40,11 @@ void func_800C8CB8(s32, f32[3]);
 void func_800C8E84(s32, u32[3]);
 void func_800C8FE0(s32, s32);
 s32 func_800F3214(s32*, s32*, s32*, f32);
+s32 func_8080000C_chfactorybattery(Actor*);
+void func_808006E4_chfactorybattery(Actor*);
+s32 func_80800558_chfactorybattery(Actor*);
+void func_8010A3E8(Actor*, f32);
+extern s32 _chfactorybattery_entrypoint_0;
 extern Vec3f D_80801B3C_chfactorybattery;
 extern Vec3f D_80801B48_chfactorybattery;
 extern Vec3f D_80801B54_chfactorybattery;
