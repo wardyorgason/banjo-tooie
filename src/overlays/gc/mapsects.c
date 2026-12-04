@@ -46,6 +46,7 @@ s32 gcmapsects_entrypoint_21(u8 *, s32, s32, s32, f32);
 s32 gcmapsects_entrypoint_6(u8 *, f32 *, f32 *);
 s32 gcmapsects_entrypoint_20(u8 *, s32, s32, s32, s32, f32);
 void gcmapsects_entrypoint_19(u8 *, s32);
+s32 gcmapsects_entrypoint_7(u8 *);
 void gcmapsects_entrypoint_8(u8 *);
 void gcmapsects_entrypoint_10(u32);
 void gcmapsects_entrypoint_11(s32, s32);
@@ -629,7 +630,33 @@ void func_808013C0_gcmapsects(u8 *arg0, s32 arg1) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_7.s")
+s32 gcmapsects_entrypoint_7(u8 *arg0) {
+    u8 *base;
+    s32 i;
+    s32 off;
+
+    base = func_800BF704();
+    i = *(s16 *)(base + 0x74);
+    if (i != -1) {
+        if (func_800EFED0((f32 *)(((Mapsects *)base)->unk68 + i * 0x58 + 0xC),
+                (f32 *)(((Mapsects *)base)->unk68 + i * 0x58 + 0x18), (f32 *)arg0) != 0) {
+            return i;
+        }
+    }
+    i = 0;
+    off = 0;
+    for (; i < base[0x77]; i++, off += 0x58) {
+        if (position_isWithinRangeOf((f32 *)(((Mapsects *)base)->unk68 + off + 0x24),
+                *(f32 *)(((Mapsects *)base)->unk68 + off + 0x30),
+                (f32 *)arg0) != 0) {
+            if (func_800EFED0((f32 *)(((Mapsects *)base)->unk68 + off + 0xC),
+                    (f32 *)(((Mapsects *)base)->unk68 + off + 0x18), (f32 *)arg0) != 0) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
 
 void gcmapsects_entrypoint_8(u8 *arg0) {
     arg0[0x78] = 0;
