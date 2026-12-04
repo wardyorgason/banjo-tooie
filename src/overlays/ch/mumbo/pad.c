@@ -289,7 +289,207 @@ void func_80800674_chmumbopad(Actor* arg0, s32 arg1)
     arg0->unk0->unk28_13 = !arg0->unk64_20;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mumbo/pad/func_808008CC_chmumbopad.s")
+void func_80015E80(s32, s32*);
+void func_8080063C_chmumbopad(Actor*, s32);
+
+void func_808008CC_chmumbopad(Actor* arg0, s32 arg1)
+{
+    s32 sp30[6];
+
+    if (character_getActiveIndex() != arg1)
+    {
+        return;
+    }
+    if (character_getTransform(arg1) == 0xD)
+    {
+        func_80015E80(0, sp30);
+        arg0->unk74_29 = 1;
+        if (!flag_getValue((enum flag_e)0x9B))
+        {
+            flag_setValueTrue((enum flag_e)0x9B);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x11DD, 6, arg0->position, 0);
+        }
+        if (sp30[1] != 1)
+        {
+            return;
+        }
+        if (arg0->unk64_20)
+        {
+            return;
+        }
+        if (flag_getValue((enum flag_e)0x9DE))
+        {
+            return;
+        }
+        switch (arg0->unk6C_0)
+        {
+        case 0:
+            if (!flag_getValue((enum flag_e)0x95))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 1:
+            if (!flag_getMultipleValue((enum flag_e)0x4FC, 4))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 2:
+            func_8080063C_chmumbopad(arg0, arg1);
+            break;
+        case 3:
+            func_8080063C_chmumbopad(arg0, arg1);
+            break;
+        case 4:
+            func_8080063C_chmumbopad(arg0, arg1);
+            break;
+        case 5:
+            func_8080063C_chmumbopad(arg0, arg1);
+            break;
+        case 6:
+            if (!flag_getValue((enum flag_e)0xE9))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 7:
+            if (!flag_getValue((enum flag_e)0x15F))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 8:
+            if (!flag_getValue((enum flag_e)0x160))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 9:
+            func_8080063C_chmumbopad(arg0, arg1);
+            break;
+        case 11:
+            if (flag_getValue((enum flag_e)0xA05))
+            {
+                return;
+            }
+            if (flag_getValue((enum flag_e)0x329))
+            {
+                return;
+            }
+            if (!flag_getValue((enum flag_e)0xA06))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+                return;
+            }
+            if (!arg0->unk74_30)
+            {
+                arg0->unk74_30 = 1;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x11E9, 0xE, arg0->position, 0x10);
+            }
+            break;
+        case 10:
+            if (flag_getValue((enum flag_e)0xA06))
+            {
+                return;
+            }
+            if (!flag_getValue((enum flag_e)0xA05))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+                return;
+            }
+            if (!arg0->unk74_30)
+            {
+                arg0->unk74_30 = 1;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x11E9, 0xE, arg0->position, 0x10);
+            }
+            break;
+        case 12:
+            if (!(flag_getValue((enum flag_e)0x1E1) && flag_getValue((enum flag_e)0x358) && flag_getValue((enum flag_e)0x359) && flag_getValue((enum flag_e)0x35A)))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 13:
+            if (!flag_getMultipleValue((enum flag_e)0x1CA, 2))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+            }
+            break;
+        case 14:
+            if (flag_getValue((enum flag_e)0x375) && !flag_getValue((enum flag_e)0x376))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+                return;
+            }
+            if (!arg0->unk74_30)
+            {
+                arg0->unk74_30 = 1;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x11EC, 0xE, arg0->position, 0x10);
+            }
+            break;
+        case 15:
+            if (!flag_getValue((enum flag_e)0x373) && flag_getValue((enum flag_e)0x6B4))
+            {
+                func_8080063C_chmumbopad(arg0, arg1);
+                return;
+            }
+            if (!arg0->unk74_30)
+            {
+                arg0->unk74_30 = 1;
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x11EC, 0xE, arg0->position, 0x10);
+            }
+            break;
+        case 16:
+            if (flag_getValue((enum flag_e)0x4F3) && !flag_getValue((enum flag_e)0x15E))
+            {
+                if (func_800C0638())
+                {
+                    return;
+                }
+                if (flag_getValue((enum flag_e)0x189))
+                {
+                    func_8080063C_chmumbopad(arg0, arg1);
+                    return;
+                }
+                if (flag_getValue((enum flag_e)0x6DB))
+                {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x150E, 0xE, arg0->position, 0x10);
+                }
+                else
+                {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x150F, 0xE, arg0->position, 0x10);
+                    flag_setValueTrue((enum flag_e)0x6DB);
+                }
+            }
+            else
+            {
+                if (func_800C0638())
+                {
+                    return;
+                }
+                if (flag_getValue((enum flag_e)0x6DC))
+                {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x150D, 0xE, arg0->position, 0x10);
+                }
+                else
+                {
+                    _subaddiedialog_entrypoint_11(arg0->unk0, 0x150C, 0xE, arg0->position, 0x10);
+                    flag_setValueTrue((enum flag_e)0x6DC);
+                }
+            }
+            break;
+        }
+    }
+    else
+    {
+        if (!flag_getValue((enum flag_e)0x9A))
+        {
+            flag_setValueTrue((enum flag_e)0x9A);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x11DC, 6, arg0->position, 0);
+        }
+    }
+}
 
 ActorData* chmumbopad_entrypoint_1()
 {
