@@ -71,7 +71,19 @@ f32 glintrosyncDll_entrypoint_3(void) {
     return D_80127194.unk43C.unk8;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/introsyncDll/glintrosyncDll_entrypoint_4.s")
+#else
+// NONMATCHING: base register is D_80127194 with 0x444/0x448 displacements instead of D_80127194+0x43C with 8/0xC, and .rodata instead of the R_8080048C/R_80800490 labels
+void glintrosyncDll_entrypoint_4(f32 arg0) {
+    if (D_80127194.unk43C.unk8 < 364.5f) {
+        if (364.5f <= D_80127194.unk43C.unk8 + arg0) {
+            D_80127194.unk43C.unkC = 0.86f;
+        }
+    }
+    D_80127194.unk43C.unk8 += arg0;
+}
+#endif
 
 f32 glintrosyncDll_entrypoint_5(void) {
     if (func_800C954C()) {
