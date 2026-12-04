@@ -59,7 +59,23 @@ void func_80102950(Actor *arg0, f32 arg1) {
     arg0->unk50 = ml_normalizeAngle_f(arg1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC070/func_8010297C.s")
+#else
+// NONMATCHING: final add.s has its commutative operands swapped ($f8,$f0 vs $f0,$f8)
+void func_8010297C(Actor *arg0, f32 arg1, f32 arg2, f32 arg3) {
+    f32 d;
+    f32 a;
+
+    d = (rand_f() - 0.5f) * (arg3 - arg2) * 2.0f;
+    if (d >= 0.0f) {
+        a = arg2;
+    } else {
+        a = -arg2;
+    }
+    func_80102924(arg0, arg1 + d + a);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDC070/func_80102A04.s")
 
