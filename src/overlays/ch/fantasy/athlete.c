@@ -13,6 +13,15 @@ f32 func_800F3780(f32, s32 *, s32);
 extern u16 D_80803034_chfantasyathlete[];
 extern u8 D_8080315C_chfantasyathlete[];
 extern u8 D_8080318C_chfantasyathlete[];
+s32 _glcutDll_entrypoint_20(void);
+void *actor_getAdditionalMem(Actor *, u32);
+void _gspropctrl_entrypoint_11(Prop *, f32 *);
+s32 func_800EA090(void);
+u32 character_getActiveIndex(void);
+void func_800F608C(s32, s32);
+void func_8080094C_chfantasyathlete(Actor *, s32);
+void func_80801654_chfantasyathlete(Actor *, u8 *);
+void func_808015D8_chfantasyathlete(f32 *, f32 *, f32 *, f32 *, f32 *);
 
 typedef struct {
     u8 pad00[0x24];
@@ -45,7 +54,99 @@ void func_80800000_chfantasyathlete(s32 arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80800060_chfantasyathlete.s")
+#else
+// NONMATCHING: the same calls in the same order; the flag and spawn tests are laid out as taken-to-the-end branches in the original, here inline; frame and register picks differ
+void func_80800060_chfantasyathlete(Actor *self)
+{
+    u8 *ex;
+    Prop *props[2];
+    f32 sp28[3];
+
+    if (_glcutDll_entrypoint_20() != 0)
+    {
+        func_8080094C_chfantasyathlete(self, 0x22);
+        return;
+    }
+    ex = actor_getAdditionalMem(self, 0);
+    if (collectable_isSpawned(0x48, 1) != 0)
+    {
+        func_800FFA88(self->unk0);
+        return;
+    }
+    func_80801654_chfantasyathlete(self, ex);
+    _gccubesearch_entrypoint_9(0x47B, props, 2);
+    _gspropctrl_entrypoint_11(props[0], sp28);
+    _gspropctrl_entrypoint_11(props[1], (f32 *)(ex + 0x50));
+    func_808015D8_chfantasyathlete(sp28, (f32 *)(ex + 0x50), (f32 *)(ex + 0x68), (f32 *)(ex + 0x5C), (f32 *)(ex + 0x74));
+    if (flag_getValue(0x3DD) != 0)
+    {
+        if (func_800EA090() != 0x18)
+        {
+            func_8080094C_chfantasyathlete(self, 0x16);
+        }
+    }
+    else
+    {
+        _gccubesearch_entrypoint_9(0x47A, props, 2);
+        _gspropctrl_entrypoint_11(props[0], (f32 *)(ex + 0x28));
+        _gspropctrl_entrypoint_11(props[1], sp28);
+        func_808015D8_chfantasyathlete(sp28, (f32 *)(ex + 0x28), (f32 *)(ex + 0x40), (f32 *)(ex + 0x34), (f32 *)(ex + 0x4C));
+        if (flag_getValue(0x3DC) != 0)
+        {
+            if (func_800EA090() != 0x17)
+            {
+                func_8080094C_chfantasyathlete(self, 8);
+            }
+        }
+        else
+        {
+            _gccubesearch_entrypoint_9(0x478, props, 2);
+            _gspropctrl_entrypoint_11(props[1], (f32 *)ex);
+            _gspropctrl_entrypoint_11(props[0], sp28);
+            func_808015D8_chfantasyathlete(sp28, (f32 *)ex, (f32 *)(ex + 0x18), (f32 *)(ex + 0xC), (f32 *)(ex + 0x24));
+            func_8080094C_chfantasyathlete(self, 1);
+        }
+    }
+    if (func_800EA090() == 0x17)
+    {
+        func_800F608C(character_getActiveIndex(), 3);
+        if (flag_getValue(0x6D6) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0xB);
+            return;
+        }
+        if (flag_getValue(0x6D7) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0xE);
+        }
+        else
+        {
+            func_8080094C_chfantasyathlete(self, 0xF);
+        }
+        flag_setValueFalse(0x6D6);
+        return;
+    }
+    if (func_800EA090() == 0x18)
+    {
+        if (flag_getValue(0x6D6) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0x19);
+            return;
+        }
+        if (flag_getValue(0x6D7) == 0)
+        {
+            func_8080094C_chfantasyathlete(self, 0x1C);
+        }
+        else
+        {
+            func_8080094C_chfantasyathlete(self, 0x1D);
+        }
+        flag_setValueFalse(0x6D6);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80800314_chfantasyathlete.s")
 
