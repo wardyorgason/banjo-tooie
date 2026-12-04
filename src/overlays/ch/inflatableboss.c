@@ -65,6 +65,10 @@ void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
 extern s32 D_80802F08_chinflatableboss[];
 void func_8010A85C(Actor *, s32);
 extern s32 func_8010D5DC(s32, s32);
+extern s32 _subaddieaudioloop_entrypoint_7(s32, f32 *, s32, s32 *, s32);
+s32 _subaddieskeleton_entrypoint_3(Unk80132ED0 *, s32, f32 *);
+void func_800BBD18(s32, f32 *, f32 *, f32, s32 *);
+extern s32 D_80802FF8_chinflatableboss[];
 
 extern ActorData D_80802E50_chinflatableboss;
 ActorData* chinflatableboss_entrypoint_0()
@@ -398,7 +402,57 @@ s32 func_8080200C_chinflatableboss(Actor *arg0, f32 *arg1, f32 *arg2)
     return func_800BABB8(0, arg1, arg2, arg0->scale * 0.75f, D_80802FC4_chinflatableboss);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80802058_chinflatableboss.s")
+#else
+// NONMATCHING: register allocation only (handle value copied to s0, D_80802FF8 address hoisted, mem spilled); same calls/loads/stores
+void func_80802058_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+    s32 flag;
+    s32 *hp;
+    u8 *ap;
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    hp = (s32 *)(mem + 0x43C);
+    ap = mem + 0x46C;
+    for (i = 0; i < 12; i++, hp++, ap++) {
+        if (*hp != 0 || *ap != 0) {
+            func_80801904_chinflatableboss(arg0, i + 3, sp60);
+            func_80802590_chinflatableboss(arg0, sp6C, i + 3);
+            flag = (*hp != 0) && (func_800BA198((unkStruct800BA198 *)*hp) >= 8);
+            *ap = _subaddieaudioloop_entrypoint_7(*ap, sp6C, flag, D_80802FF8_chinflatableboss, arg0->unk70_0);
+            if (*hp != 0) {
+                func_800BBD18(*hp, sp6C, sp60, arg0->scale, 0);
+                if (func_800BA28C((unkStruct800BA198 *)*hp) != 0) {
+                    *hp = func_800BA2C4((void *)*hp);
+                }
+            }
+        }
+    }
+    if (*(s32 *)(mem + 0x434) != 0 || mem[0x438] != 0) {
+        _subaddieskeleton_entrypoint_3(arg0->unk0, 7, sp54);
+        flag = *(s32 *)(mem + 0x434) != 0;
+        if (flag) {
+            flag = 0;
+            if (func_80101F24(arg0) < 0.43f) {
+                flag = 1;
+            }
+        }
+        mem[0x438] = _subaddieaudioloop_entrypoint_7(mem[0x438], sp54, flag, D_80802FF8_chinflatableboss, arg0->unk70_0);
+        if (*(s32 *)(mem + 0x434) != 0) {
+            func_800BBD18(*(s32 *)(mem + 0x434), sp54, (f32 *)(mem + 0x28), arg0->scale, 0);
+            if (func_800BA28C((unkStruct800BA198 *)*(s32 *)(mem + 0x434)) != 0) {
+                *(s32 *)(mem + 0x434) = func_800BA2C4((void *)*(s32 *)(mem + 0x434));
+            }
+        }
+    }
+}
+#endif
 
 void func_80802264_chinflatableboss(Actor *arg0, f32 arg1, f32 arg2, f32 *arg3, s16 arg4)
 {
