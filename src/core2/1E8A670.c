@@ -57,6 +57,16 @@ typedef struct {
     u8 unkD;
     u8 padE[2];
 } Ds2Cyl;
+typedef struct {
+    s16 vec0[3];
+    s16 vec6[3];
+    s16 vecC[3];
+    u8 unk12;
+    u8 unk13;
+    u8 unk14;
+    u8 unk15;
+    u8 pad16[2];
+} Ds2Box;
 extern void func_80019CD4(void);
 extern void func_80019750(f32 *, f32 *, f32, f32 *);
 extern void func_80019224(f32 *, f32 *);
@@ -71,6 +81,8 @@ extern s16 D_80127EE0;
 extern void func_80019924(f32 *, f32 *);
 extern s32 func_800B1328(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B0ECC(s32, f32 *, s32, f32, s32, f32 *, f32, s32);
+extern void func_80019A10(f32 *, f32 *);
+extern void ml_vec3f_apply_scale(f32 *, f32);
 extern s32 func_800B1110(s16 *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32);
 extern s32 func_800B1D3C(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
 extern s32 func_800B1508(s32, f32 *, s32, f32, s32, s32, f32 *, f32, s32);
@@ -118,7 +130,57 @@ s32 func_800B0D80(s16 *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *arg5
 #endif
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B0ECC.s")
+#else
+// NONMATCHING: stack slot layout of locals only
+s32 func_800B0ECC(s32 arg0, f32 *arg1, s32 arg2, f32 arg3, s32 arg4, f32 *arg5, f32 arg6, s32 arg7) {
+    f32 spB8[3];
+    f32 spAC[3];
+    f32 spA0[3];
+    f32 sp94[3];
+    f32 sp80[3];
+    s32 bit;
+    Ds2Box *p;
+    Ds2Box *end;
+    f32 ratio;
+    s32 i;
+
+    p = (Ds2Box *)((u8 *)arg0 + 8);
+    end = (Ds2Box *)((u8 *)arg0 + ((s16 *)arg0)[0] * 0x18 + 8);
+    for (; p < end; p++) {
+        bit = p->unk15;
+        bit--;
+        if ((1 << bit) & arg7) {
+            continue;
+        }
+        ratio = arg6 / arg3;
+        ml_vec3s_to_vec3f(spB8, p->vecC);
+        ml_vec3s_to_vec3f(spAC, p->vec0);
+        ml_vec3s_to_vec3f(spA0, p->vec6);
+        sp94[0] = (u32)p->unk12;
+        sp94[1] = (u32)p->unk13;
+        sp94[2] = (u32)p->unk14;
+        ml_vec3f_apply_scale(sp94, 2.0f);
+        func_80019CD4();
+        func_80019A10(spB8, sp94);
+        func_8001980C(arg1, (f32 *)arg2, arg3, (f32 *)arg4);
+        func_800193C4(sp80, arg5);
+        for (i = 0; i < 3; i++) {
+            if (sp80[i] + ratio <= spAC[i]) {
+                break;
+            }
+            if (spA0[i] <= sp80[i] - ratio) {
+                break;
+            }
+        }
+        if (i == 3) {
+            return p->unk15;
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B1110.s")
