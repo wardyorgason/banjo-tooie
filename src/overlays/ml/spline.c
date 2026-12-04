@@ -51,7 +51,60 @@ void mlspline_entrypoint_3(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     *arg3 = (((c + a) - (b + b)) * (arg0 + arg0) + ((4.0f * b - 3.0f * a) - c)) * arg0 + a;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_4.s")
+#else
+// NONMATCHING: frame/spill slots, registers and scheduling; loop (d) is not rotated/peeled like the original, entry test on idx is slti 12 on a byte offset
+extern f32 ml_clamp_f(f32, f32, f32);
+extern void ml_vec3f_copy(f32 *, f32 *);
+
+void mlspline_entrypoint_4(f32 arg0, s32 arg1, f32 *arg2, f32 *arg3) {
+    f32 x;
+    f32 t;
+    f32 *p;
+    s32 idx;
+    s32 i;
+    s32 last;
+
+    last = arg1 - 1;
+    x = ml_clamp_f(arg0, 0.0f, 1.0f) * (f32)last;
+    idx = (s32)x;
+    t = x - (f32)idx;
+    if (idx == 0) {
+        for (i = idx * 4; i < 12; i += 4) {
+            p = (f32 *)((u8 *)arg2 + i);
+            *(f32 *)((u8 *)arg3 + i) = ((p[6] - p[0]) * 0.5f + (p[0] - p[3]) * 1.5f) * t + (((p[3] + p[3]) - p[6] * 0.5f) - 1.5f * p[0]);
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + (p[3] - p[0]) * 0.5f;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+            *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + p[0];
+        }
+    } else if (arg1 == idx + 1) {
+        ml_vec3f_copy(arg3, arg2 + (arg1 - 1) * 3);
+    } else {
+        arg2 += (idx - 1) * 3;
+        if (arg1 == idx + 2) {
+            for (i = 0; i != 12; i += 4) {
+                p = (f32 *)((u8 *)arg2 + i);
+                *(f32 *)((u8 *)arg3 + i) = ((p[6] - p[0]) * 0.5f + (p[3] - p[6]) * 1.5f) * t + ((p[0] - p[3] * 2.5f) + p[6] * 1.5f);
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + (p[6] - p[0]) * 0.5f;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + p[3];
+            }
+        } else {
+            for (i = 0; i != 12; i += 4) {
+                p = (f32 *)((u8 *)arg2 + i);
+                *(f32 *)((u8 *)arg3 + i) = ((p[9] - p[0]) * 0.5f + (p[3] - p[6]) * 1.5f) * t + (((p[0] - p[3] * 2.5f) + (p[6] + p[6])) - p[9] * 0.5f);
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + (p[6] - p[0]) * 0.5f;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) * t;
+                *(f32 *)((u8 *)arg3 + i) = *(f32 *)((u8 *)arg3 + i) + p[3];
+            }
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_5.s")
 
