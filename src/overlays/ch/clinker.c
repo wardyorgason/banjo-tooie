@@ -61,6 +61,11 @@ u32 collectable_isSpawned(s32, s32);
 void func_80103110(Actor*, u32);
 
 /* prototypes for ds2 unit */
+typedef struct {
+    s16 a;
+    s16 b;
+} ClinkerPair;
+s32 func_8080045C_chclinker(Actor**);
 void func_800C4AF0(f32*, void*);
 Actor* func_80106790(Unk80132ED0*);
 s32 func_8010C710(Actor*);
@@ -421,7 +426,89 @@ void func_80800D24_chclinker(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_80800E1C_chclinker.s")
+#else
+// NONMATCHING: scheduling of addiu t6 and rodata jtbl label
+s32 func_80800E1C_chclinker(Actor* arg0, s32 arg1, ClinkerPair arg2)
+{
+    ClinkerMem* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x49:
+        if (func_8080045C_chclinker(&arg0)) {
+            actor_getAdditionalMem(arg0, 0);
+            func_80800598_chclinker(arg0);
+            if (func_800D395C()) {
+                func_808008E0_chclinker(arg0, 9);
+                return 1;
+            }
+            if (collectable_isSpawned(0x35, 1) == 0) {
+                func_808008E0_chclinker(arg0, 2);
+            }
+        }
+        break;
+    case 0x4F:
+        mem->unk0 = (void*)((s32)mem->unk0 - 1);
+        if (mem->unk0 != 0) {
+            func_800FC63C(0xE, -1);
+            return 1;
+        }
+        func_808008E0_chclinker(arg0, func_800D395C() ? 7 : 4);
+        return 1;
+    case 0x3D:
+        arg0->unk3C = *(Unk80132ED0**)func_801084B0(0x178, &arg0);
+        break;
+    case 0x30:
+        return func_80800C9C_chclinker(arg0, arg2.a, arg2.b);
+    case 0x2E:
+        func_80800D24_chclinker(arg0, arg2.a, arg2.b);
+        return 1;
+    case 0x9F:
+        func_808008E0_chclinker(arg0, 5);
+        return 1;
+    case 0x96:
+        if (!func_800D395C()) {
+            return 0;
+        }
+        func_808008E0_chclinker(arg0, 8);
+        return 1;
+    case 0x2F:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x34:
+    case 0x35:
+    case 0x36:
+    case 0x37:
+    case 0x38:
+    case 0x39:
+    case 0x3A:
+    case 0x3B:
+    case 0x3C:
+    case 0x3E:
+    case 0x3F:
+    case 0x40:
+    case 0x41:
+    case 0x42:
+    case 0x43:
+    case 0x44:
+    case 0x45:
+    case 0x46:
+    case 0x47:
+    case 0x48:
+    case 0x4A:
+    case 0x4B:
+    case 0x4C:
+    case 0x4D:
+    case 0x4E:
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern ActorData D_80801550_chclinker;
 ActorData* chclinker_entrypoint_1()
