@@ -788,7 +788,30 @@ void chpotogoldgame_entrypoint_3(s32 arg0, s32 arg1, u8* arg2, u32 arg3, Unk8013
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_8080206C_chpotogoldgame.s")
+#else
+// NONMATCHING: only frame size (0x20 vs 0x28) and the count spill slot (sp+0x1C vs sp+0x18) differ
+s32 func_8080206C_chpotogoldgame(Actor* arg0)
+{
+    s32 count = 0;
+    u8 (*grid)[4][5] = actor_getAdditionalMem(arg0, 0);
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < 5; i++) {
+        for (j = 0; j < 4; j++) {
+            for (k = 0; k < 5; k++) {
+                if (grid[i][j][k] != 0) {
+                    count++;
+                }
+            }
+        }
+    }
+    return count;
+}
+#endif
 
 void func_80802124_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2)
 {
