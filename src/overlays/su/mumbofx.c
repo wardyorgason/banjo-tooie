@@ -67,7 +67,8 @@ void func_808003E4_sumumbofx(Sumumbofx *, f32, f32);
 void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
 void ml_vec3f_add(f32 *, f32 *);
 void func_800EF5A0(f32 *, f32 *, f32, f32, f32);
-void sumumbofx_entrypoint_7(Sumumbofx *, f32, s32, s32, Vec3f *, Vec3f *, Vec3f *);
+void func_800EF4E4(f32 *, f32, f32, f32, f32, f32);
+void sumumbofx_entrypoint_7(Sumumbofx *, f32, s32, s32, f32 *, f32 *, f32 *);
 void *asset_load(s32);
 void func_800E2588(u32);
 void func_800E2594(u32, void *);
@@ -312,7 +313,44 @@ void sumumbofx_entrypoint_6(Sumumbofx *arg0, f32 arg1, f32 arg2, s32 arg3, s32 a
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_7.s")
+void sumumbofx_entrypoint_7(Sumumbofx *arg0, f32 arg1, s32 arg2, s32 arg3, f32 *arg4, f32 *arg5, f32 *arg6) {
+    SumumbofxSub *p;
+    f32 f;
+    s32 i;
+
+    f = sumumbofx_entrypoint_26(arg0);
+    p = (SumumbofxSub *)((u8 *)arg0 + 0x64) + arg2;
+    for (i = arg2; i < arg3; i++, p++) {
+        func_8080060C_sumumbofx(arg0, p, f);
+        p->unk4 += p->unk8 * 0.15f;
+        if (p->unk4 > 359.0f) {
+            while (p->unk4 > 359.0f) {
+                p->unk4 -= 360.0f;
+            }
+            if (arg0->unk60_1 != 1 && arg0->unk60_1 != 2) {
+                p->unk1C = 0.25f;
+            }
+        }
+        p->unk0 += p->unkC * 0.3f;
+        if (p->unk0 > 359.0f) {
+            p->unk0 = 0.0f;
+        }
+        func_800EF4E4(p->unk10.f, p->unk4, p->unk0, 0.0f, 0.0f, arg1);
+        ml_vec3f_add(p->unk10.f, arg4);
+        if (arg6 != NULL) {
+            func_800EF5A0(p->unk10.f, arg6, p->unk10.f[0], p->unk10.f[1], p->unk10.f[2]);
+        }
+        if (arg5 != NULL) {
+            ml_vec3f_add(p->unk10.f, arg5);
+        }
+        if (p->unk28 < 1.0f) {
+            func_808003E4_sumumbofx((Sumumbofx *)p, 125.0f, 40.0f);
+        }
+    }
+    if (arg5 != NULL) {
+        ml_vec3f_copy(arg0->unk1C.f, arg5);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/mumbofx/sumumbofx_entrypoint_8.s")
