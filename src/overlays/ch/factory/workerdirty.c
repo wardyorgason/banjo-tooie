@@ -6,14 +6,33 @@
 #include "core2/1E691A0.h"
 #include "core2/1EA9160.h"
 #include "gl/cutDll.h"
+#include "gc/dialogcamera.h"
 
 typedef struct {
     Unk80132ED0 *unk0;
-    u8 pad4[0xC];
+    u8 pad4[4];
+    f32 unk8;
+    f32 unkC;
     u8 unk10;
 } WorkerDirtyMem;
 
 extern s32 D_80800F90_chfactoryworkerdirty;
+extern u32 D_80800FA0_chfactoryworkerdirty[];
+extern u32 D_80800FB0_chfactoryworkerdirty[];
+extern s32 D_80800FC0_chfactoryworkerdirty[];
+void _sudeflect_entrypoint_1(f32*, f32, s32, f32, s32);
+extern s32 D_80800F40_chfactoryworkerdirty;
+void func_80800C98_chfactoryworkerdirty(Actor *arg0);
+void func_8080036C_chfactoryworkerdirty(Actor *arg0);
+void func_8080061C_chfactoryworkerdirty(Actor *arg0);
+void func_80800994_chfactoryworkerdirty(Actor *arg0);
+void func_80800700_chfactoryworkerdirty(Actor *arg0);
+s32 timer_reachedZero(f32*);
+extern s32 D_80800F80_chfactoryworkerdirty;
+void func_80800AF8_chfactoryworkerdirty(Actor *arg0);
+extern f32 D_80801024_chfactoryworkerdirty[];
+extern f32 D_80801034_chfactoryworkerdirty[];
+void func_80800D48_chfactoryworkerdirty(Actor *arg0);
 s32 func_80800A04_chfactoryworkerdirty(Actor *arg0);
 void func_80102BF8(Actor*, f32, f32, f32);
 s32 func_80800A54_chfactoryworkerdirty(void);
@@ -62,7 +81,58 @@ void func_80800068_chfactoryworkerdirty(WorkerDirtyMem *arg0, s32 arg1, s32 arg2
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808000AC_chfactoryworkerdirty.s")
+#else
+// NONMATCHING: register v0 vs v1, jtbl label
+void func_808000AC_chfactoryworkerdirty(Actor *arg0, s32 arg1)
+{
+    WorkerDirtyMem *mem = actor_getAdditionalMem(arg0, 0);
+
+    switch (arg1) {
+        case 3:
+            func_8080000C_chfactoryworkerdirty(arg0);
+            func_801032B0(arg0, 0x83B, arg0->unk0->unk16);
+            func_80102424(arg0, 2);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800F80_chfactoryworkerdirty);
+            break;
+        case 4:
+            func_80800068_chfactoryworkerdirty(mem, 1, 1);
+            break;
+        case 5:
+            func_80800068_chfactoryworkerdirty(mem, 1, 2);
+            break;
+        case 6:
+            func_80800068_chfactoryworkerdirty(mem, 1, 3);
+            break;
+        case 7:
+        case 8:
+            func_80102424(arg0, 4);
+            func_801032B0(arg0, 0x803, arg0->unk0->unk16);
+            switch (mem->unk10) {
+                case 6:
+                    func_8080002C_chfactoryworkerdirty(arg0);
+                    mem->unk8 = 8.0f;
+                    mem->unkC = 0.0f;
+                    func_80800AF8_chfactoryworkerdirty(arg0);
+                    arg0->unk74_30 = 0;
+                    break;
+                case 1:
+                    if (_glcutDll_entrypoint_20()) {
+                        mem->unkC = 0.0f;
+                        mem->unk8 = 8.0f;
+                    } else {
+                        mem->unk8 = 0.0f;
+                    }
+                    arg0->unk74_30 = 1;
+                    func_801032B0(arg0, 0x803, arg0->unk0->unk16);
+                    break;
+            }
+            break;
+    }
+    mem->unk10 = arg1;
+}
+#endif
 
 void func_8080025C_chfactoryworkerdirty(Actor *arg0)
 {
@@ -96,7 +166,65 @@ void func_8080036C_chfactoryworkerdirty(Actor *arg0)
     _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800F90_chfactoryworkerdirty);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_80800394_chfactoryworkerdirty.s")
+#else
+// NONMATCHING: frame size/stack slots, scheduling, jtbl label
+void func_80800394_chfactoryworkerdirty(Actor *arg0)
+{
+    WorkerDirtyMem *mem = actor_getAdditionalMem(arg0, 0);
+    f32 *pos;
+    s32 sp30;
+
+    func_80800C98_chfactoryworkerdirty(arg0);
+    if (arg0->unk70_10 == 2) {
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80800FA0_chfactoryworkerdirty, 0.5f);
+        if (func_80101DDC(arg0)) {
+            func_80102424(arg0, 3);
+        }
+    }
+    switch (mem->unk10) {
+        case 1:
+            pos = arg0->position;
+            if (!func_800C0638()) {
+                if (func_80101E14(arg0, 0.13f) || func_80101E14(arg0, 0.215f) || func_80101E14(arg0, 0.27f) || func_80101E14(arg0, 0.34f)) {
+                    func_8080036C_chfactoryworkerdirty(arg0);
+                }
+                _subaddieaudioquick_entrypoint_3(arg0, pos, D_80800FB0_chfactoryworkerdirty, 0.4f);
+            }
+            _sudeflect_entrypoint_1(pos, 120.0f, 0, 70.0f, 10);
+            func_8080061C_chfactoryworkerdirty(arg0);
+            break;
+        case 2:
+            _sudeflect_entrypoint_1(arg0->position, 120.0f, 0, 70.0f, 10);
+            break;
+        case 3:
+            func_808000AC_chfactoryworkerdirty(arg0, 4);
+            break;
+        case 4:
+        case 5:
+        case 6:
+            break;
+        case 7:
+        case 8:
+            pos = arg0->position;
+            if (!func_800C0638() && func_80101E14(arg0, 0.46f)) {
+                _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800FC0_chfactoryworkerdirty);
+            }
+            if (mem->unk8 > 0.0f) {
+                mem->unkC += ml_map_f(mem->unk8, 0.0f, 8.0f, 0.0f, 5.0f);
+                sp30 = mem->unkC;
+                func_800BBCB8(pos, 0, 1.0f, sp30, &D_80800F40_chfactoryworkerdirty);
+                mem->unkC -= sp30;
+                timer_reachedZero(&mem->unk8);
+            }
+            _sudeflect_entrypoint_1(pos, 120.0f, 0, 70.0f, 10);
+            func_80800994_chfactoryworkerdirty(arg0);
+            func_80800700_chfactoryworkerdirty(arg0);
+            break;
+    }
+}
+#endif
 
 void func_8080061C_chfactoryworkerdirty(Actor *arg0)
 {
@@ -176,7 +304,38 @@ void func_80800864_chfactoryworkerdirty(Actor *arg0)
     _subaddielink_entrypoint_1(mem, (s32)func_801084B0(0x239, &arg0)->unk0);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/workerdirty/func_808008A4_chfactoryworkerdirty.s")
+s32 func_808008A4_chfactoryworkerdirty(Actor *arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+        case 0x3D:
+            func_80800864_chfactoryworkerdirty(arg0);
+            return 0;
+        case 0x52:
+            if (func_801022E4(arg0) == 0x35E) {
+                _gcdialogcamera_entrypoint_3(D_80801024_chfactoryworkerdirty, arg0->scale);
+                return 1;
+            }
+            _gcdialogcamera_entrypoint_3(D_80801034_chfactoryworkerdirty, arg0->scale);
+            return 1;
+        case 0x2E:
+            func_80800788_chfactoryworkerdirty(arg0, *(s16 *)&arg2, *((s16 *)&arg2 + 1));
+            return 1;
+        case 0x30:
+            return func_80800828_chfactoryworkerdirty(arg0, *(s16 *)&arg2, *((s16 *)&arg2 + 1));
+        case 0x29:
+            func_80800D48_chfactoryworkerdirty(arg0);
+            return 1;
+        case 0x2A:
+            func_80800DB4_chfactoryworkerdirty(arg0);
+            return 1;
+        case 0x2B:
+        case 0x2C:
+        case 0x2D:
+        case 0x2F:
+        default:
+            return 0;
+    }
+}
 
 void func_80800994_chfactoryworkerdirty(Actor *arg0)
 {

@@ -5,6 +5,11 @@ extern u32 D_80800384_chhellterskeltermouth[];
 
 s32 flag_getValue(s32 index);
 void ml_vec3f_copy(f32 dst[3], f32 src[3]);
+extern s32 D_80800378_chhellterskeltermouth[];
+f32 func_800F12D4(f32, f32, f32, f32, f32);
+void func_800EFE50(f32*, f32*, f32*, f32);
+s32 timer_reachedZero(f32*);
+void _subaddieaudioquick_entrypoint_2(Actor*, f32[3], s32*);
 void func_80101FDC(Actor*, u32);
 void func_80102FE8(Actor*, s32);
 void func_80103110(Actor*, u32);
@@ -14,7 +19,62 @@ ActorData* chhellterskeltermouth_entrypoint_0()
 {
     return &D_80800330_chhellterskeltermouth;
 }
+void func_808002E4_chhellterskeltermouth(Actor*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hellterskeltermouth/func_8080000C_chhellterskeltermouth.s")
+#else
+// NONMATCHING: stack slot offsets, .rodata vs R_ labels
+void func_8080000C_chhellterskeltermouth(Actor* arg0)
+{
+    s32 done;
+    s32 done2;
+    f32* pos;
+
+    switch (arg0->unk70_10)
+    {
+    case 1:
+        break;
+    case 2:
+        done = timer_reachedZero(&arg0->unk58);
+        pos = arg0->position;
+        func_800EFE50(pos, (f32*)((u8*)arg0 + 0x28), (f32*)arg0->actorData, func_800F12D4(arg0->unk58, 0.0f, 2.5f, 1.0f, 0.0f));
+        if (done)
+        {
+            arg0->unk58 = 0.7f;
+            func_80101FDC(arg0, 3);
+            _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800378_chhellterskeltermouth);
+        }
+        func_808002E4_chhellterskeltermouth(arg0);
+        break;
+    case 3:
+        if (timer_reachedZero(&arg0->unk58))
+        {
+            arg0->unk58 = 2.5f;
+            func_80101FDC(arg0, 4);
+        }
+        break;
+    case 4:
+        done2 = timer_reachedZero(&arg0->unk58);
+        pos = arg0->position;
+        func_800EFE50(pos, (f32*)((u8*)arg0 + 0x28), (f32*)arg0->actorData, func_800F12D4(arg0->unk58, 0.0f, 2.5f, 0.0f, 1.0f));
+        if (done2)
+        {
+            arg0->unk58 = 0.7f;
+            func_80101FDC(arg0, 5);
+            _subaddieaudioquick_entrypoint_2(arg0, pos, D_80800378_chhellterskeltermouth);
+        }
+        func_808002E4_chhellterskeltermouth(arg0);
+        break;
+    case 5:
+        if (timer_reachedZero(&arg0->unk58))
+        {
+            arg0->unk58 = 2.5f;
+            func_80101FDC(arg0, 2);
+        }
+        break;
+    }
+}
+#endif
 
 typedef struct {
     f32 unk0[3];
