@@ -19,6 +19,14 @@ typedef struct {
 } IdBounceRec;
 
 typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s16 unk4;
+    s16 pad6;
+    u8 pad8[8];
+} IdBouncePt;
+
+typedef struct {
     u8 unk0;
     u8 pad1[3];
     f32 unk4[3];
@@ -72,7 +80,7 @@ f32 func_80800000_idbounce(void);
 s32 func_80800874_idbounce(s32);
 s32 func_808008B4_idbounce(void);
 void idbounce_entrypoint_0(s32, s16 *, s16 *, s32, s32, s32);
-void idbounce_entrypoint_1(s32, s16 *, s16 *, s32, s32, s32);
+void idbounce_entrypoint_1(s32, IdBouncePt *, IdBouncePt *, s32, IdBounce *, s32);
 void idbounce_entrypoint_3(IdBounce *);
 void idbounce_entrypoint_4(IdBounce *, s32, s32, s32, s32);
 void idbounce_entrypoint_5(IdBounce *, s32, s32);
@@ -97,7 +105,78 @@ f32 func_80800000_idbounce(void)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_1.s")
+#else
+// NONMATCHING: sqrtf result spilled to a stack slot instead of kept in $f30, and one dead compare dropped
+void idbounce_entrypoint_1(s32 arg0, IdBouncePt *arg1, IdBouncePt *arg2, s32 arg3, IdBounce *b, s32 arg5)
+{
+    u8 *st;
+    IdBouncePt *end;
+    IdBouncePt *p;
+    IdBouncePt *q;
+    f32 y0;
+    f32 z0;
+    f32 yScale;
+    f32 radius;
+    f32 zScale;
+    f32 dist;
+    f32 damp;
+    f32 force;
+    f32 dx;
+    f32 dz;
+    f32 vel;
+    u8 flag;
+
+    end = arg2 + arg3;
+    y0 = b->unk4[0];
+    z0 = b->unk4[2];
+    yScale = b->unk40;
+    radius = b->unk20;
+    zScale = b->unk44;
+    damp = b->unk1C;
+    st = D_8013546C + 0x14;
+    q = arg1;
+    p = arg2;
+    if (p < end) {
+        do {
+            force = 0.0f;
+            if (st[1] != 0) {
+                dx = (f32)p->unk0 - y0;
+                dz = (f32)p->unk4 - z0;
+                dist = sqrtf(dx * dx + dz * dz);
+                if (dist < b->unk34) {
+                    force = 0.0f - radius;
+                } else if (dist < b->unk38) {
+                    force = 0.0f - radius * (1.0f - (dist - b->unk34) * b->unk3C);
+                }
+            }
+            vel = b->unk28[0];
+            b->unk28[0] = vel + (force + ((f32)(q->unk2 - p->unk2) * yScale - vel * zScale)) * damp;
+            p->unk2 = (s16)(s32)((f32)p->unk2 + b->unk28[0] * damp);
+            if (st[1] != 0) {
+                flag = st[2];
+                if (flag == 0 && dist < b->unk34) {
+                    vel = b->unk28[0] / b->unk50;
+                    if (flag == 0) {
+                        if (vel > 2000.0f) {
+                            vel = 2000.0f;
+                        }
+                        func_800F83E4(character_getActiveIndex(), vel);
+                        st[2] = 1;
+                    }
+                }
+            }
+            q++;
+            if (p->unk2 < 0) {
+                p->unk2 = 0;
+            }
+            p++;
+            b->unk28++;
+        } while (p < end);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_2.s")
 
