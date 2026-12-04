@@ -16,7 +16,6 @@ void func_800FC6B0(u32);
 void func_80102424(Actor*, s32);
 s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
 void _subaddiefade_entrypoint_3(Actor*);
-s32 _subaddiedialog_entrypoint_7(Actor*, f32*, s32*);
 extern s32 D_80800D20_chgoldfish;
 void func_800CD08C(s32, f32*);
 void func_8010C964(Actor*);
@@ -49,6 +48,10 @@ void func_80800000_chgoldfish(Actor* arg0)
 }
 
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/gold/fish/func_8080009C_chgoldfish.s")
+#else
+// NONMATCHING: stack frame 8 bytes larger, jump table labels, float register numbers
 void func_8080009C_chgoldfish(Actor* arg0)
 {
 	f32 sp3C;
@@ -81,7 +84,7 @@ void func_8080009C_chgoldfish(Actor* arg0)
 			}
 			else
 			{
-				_subaddiedialog_entrypoint_7(arg0, arg0->position, &D_80800D20_chgoldfish);
+				_subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, &D_80800D20_chgoldfish);
 			}
 			break;
 		case 2:
@@ -127,13 +130,13 @@ void func_8080009C_chgoldfish(Actor* arg0)
 				func_80090708(0);
 				func_808005F0_chgoldfish(arg0, 6);
 			}
-			arg0->scale = (1.0f - sp3C * 0.5f) * *(f32*)&arg0->actorData[3];
+			arg0->scale = *(f32*)&arg0->actorData[3] * (1.0f - sp3C * 0.5f);
 			func_80800924_chgoldfish(arg0);
 			break;
 		case 6:
 			p = arg0->position;
 			activePlayer_getCoords(p);
-			arg0->position[2] += 200.0f;
+			arg0->position[1] += 200.0f;
 			if (timer_reachedZero_dupe(&arg0->unk58) != 0)
 			{
 				arg0->unk58 = 40.0f;
@@ -145,7 +148,7 @@ void func_8080009C_chgoldfish(Actor* arg0)
 			}
 			break;
 		case 7:
-			sp34 = arg0->position[2];
+			sp34 = arg0->position[1];
 			p = arg0->position;
 			sp38 = func_80800AB4_chgoldfish(arg0, (f32*)&arg0->actorData[4], (f32*)arg0->actorData, p, 1.0f, 200.0f);
 			arg0->rotation[0] = func_80013970(ml_mapNormal_f(sp38, 270.0f, 540.0f)) * 70.0f;
@@ -153,7 +156,7 @@ void func_8080009C_chgoldfish(Actor* arg0)
 			{
 				func_808005F0_chgoldfish(arg0, 8);
 			}
-			if (arg0->position[2] <= *(f32*)&arg0->actorData[7] && *(f32*)&arg0->actorData[7] < sp34)
+			if (arg0->position[1] <= *(f32*)&arg0->actorData[7] && *(f32*)&arg0->actorData[7] < sp34)
 			{
 				func_80800964_chgoldfish(p);
 			}
@@ -170,6 +173,7 @@ void func_8080009C_chgoldfish(Actor* arg0)
 			break;
 	}
 }
+#endif
 
 s32 func_808004AC_chgoldfish(Actor* arg0, s32 arg1, s32 arg2)
 {
