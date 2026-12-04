@@ -203,7 +203,29 @@ void func_80800960_chtoxicroombits(Actor* arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800A2C_chtoxicroombits.s")
+#else
+// NONMATCHING: sp70 stack slot 8 bytes off (0x78 vs 0x70) and .rodata vs R_ label for 395.0f
+void func_80800A2C_chtoxicroombits(Actor* arg0, GraphicsBuffers* arg1) {
+    Vec3f sp84;
+    Vec3f sp70;
+    f32 f20;
+    s32 i;
+
+    sp84 = D_80801010_chtoxicroombits;
+    sp84.f[2] += ml_map_f(*(f32*)((u8*)arg0 + 0x58), 0.0f, *(f32*)((u8*)arg0 + 0x34) / 16, 250.0f, 0.0f);
+    for (i = 0; i != 16; i++) {
+        f20 = ml_map_f(sp84.f[2], -2000.0f, 2000.0f, 0.0f, 1.0f);
+        sp70 = D_8080101C_chtoxicroombits;
+        sp84.f[1] = func_800138D0(f20 * 360.0f * 18.0f) * 3.0f + 395.0f;
+        sp70.f[0] = func_800138D0(f20 * 360.0f * 18.0f);
+        func_800DF830(1);
+        func_800DE498(arg1, sp84.f, sp70.f, 1.0f, NULL, asset_load(0x882));
+        sp84.f[2] += 250.0f;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/toxicroombits/func_80800BE4_chtoxicroombits.s")
 
