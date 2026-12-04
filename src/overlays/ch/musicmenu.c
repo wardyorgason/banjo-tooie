@@ -157,7 +157,34 @@ void func_8080021C_chmusicmenu(Actor* arg0, OptionState* arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/musicmenu/func_80800400_chmusicmenu.s")
+void func_80800400_chmusicmenu(Actor* arg0)
+{
+    MusicMenuOption* opt;
+    s32 a;
+    s16 b;
+    s32 c;
+
+    if ((s32)arg0->actorData[0] < 0) {
+        return;
+    }
+    if (arg0->unk74_30 && arg0->unk74_29) {
+        return;
+    }
+    opt = ((Dh1MusicMenuEntryBytes*)D_808014F4_chmusicmenu)[arg0->actorData[6]].unk0;
+    if (opt[arg0->actorData[0]].unk3 == -1) {
+        return;
+    }
+    a = -1;
+    b = -1;
+    c = opt[arg0->actorData[0]].unk0;
+    func_800FEF94(4, opt[arg0->actorData[0]].unk3, opt[arg0->actorData[0]].unk2, &a, &b);
+    if (!arg0->unk74_30) {
+        arg0->unk74_30 = func_800FCDE0(c, a, *(s32*)((u8*)arg0 + 0x24));
+    }
+    if (!arg0->unk74_29) {
+        arg0->unk74_29 = func_800FCED0(c, 0x3938700 / b, *(s32*)((u8*)arg0 + 0x24));
+    }
+}
 
 void func_80800610_chmusicmenu(Actor* arg0);
 void func_80800400_chmusicmenu(Actor* arg0);
