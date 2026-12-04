@@ -489,7 +489,27 @@ s32* func_800BE3F8(f32* arg0)
     return D_801284C8;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E96E60/func_800BE444.s")
+#else
+// NONMATCHING: original forms the D_80128538 base in a0 (lui/addiu) before indexing; ours folds it into lui at/addu at
+extern s32 D_80128538[];
+
+void func_800BE444(f32* arg0)
+{
+    s32 sp1C[3];
+    s32 n;
+
+    ml_vec3f_to_vec3i(sp1C, arg0);
+    n = func_800BE09C(D_80128538, sp1C);
+    if (func_800E9DCC((s16*)D_80128444))
+    {
+        D_80128538[n] = (s32)D_80128444;
+        n++;
+    }
+    D_80128538[n] = 0;
+}
+#endif
 
 void func_800BE4C4(void)
 {
