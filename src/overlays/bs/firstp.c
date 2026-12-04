@@ -1743,7 +1743,68 @@ void func_80803B58_bsfirstp(PlayerState* self, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/bsfirstp_entrypoint_14.s")
 
+s32 _gcstatusDll_entrypoint_20(void);
+s32 _gcstatusDll_entrypoint_14(void);
+s32 _gcstatusDll_entrypoint_15(void);
+void _bamotor_entrypoint_0(PlayerState*, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803CD4_bsfirstp.s")
+#else
+// NONMATCHING: val spills to sp+0x2C vs sp+0x28, and 1.4f loads from .rodata not R_8080A460
+s32 func_80803CD4_bsfirstp(PlayerState* self, s32 arg1, s32 arg2, s32 arg3, f32* arg4)
+{
+    u8* temp;
+    s32 ret;
+    s32 val;
+
+    temp = (u8*)self->firstp;
+    if (func_8009CA70(self, bs_getCurrentState(self), 4)) {
+        return 0;
+    }
+    if (func_8009BD44(self) == 3) {
+        return 0;
+    }
+    ret = 0;
+    if (_gcstatusDll_entrypoint_20() == 1) {
+        if (_gcstatusDll_entrypoint_14() == 5) {
+            if (_gcstatusDll_entrypoint_15() == self->unk184) {
+                arg3 = 0;
+                ret = 1;
+                val = 1;
+            } else if (arg3 != 0) {
+                ret = 1;
+                val = 2;
+            } else {
+                ret = 0;
+                val = 1;
+            }
+        } else {
+            arg3 = 0;
+            ret = 1;
+            val = 1;
+        }
+    } else {
+        player_affectCurrentHealth(self, -arg3);
+        if (player_getCurrentHealth(self) != 0) {
+            ret = 0;
+            val = 1;
+        } else {
+            ret = 1;
+            val = 2;
+        }
+    }
+    if (ret) {
+        event_sendToActorsOfType(0x2C4, 0x70, (self->unk184 << 4) | arg2);
+    }
+    _bamotor_entrypoint_0(self, ml_map_f((f32)arg3, 0.0f, 8.0f, 0.8f, 1.4f), 0.25f);
+    *(s32*)(temp + 0xEC) = arg1;
+    *(s32*)(temp + 0xF0) = arg2;
+    *(s32*)(temp + 0xF4) = arg3;
+    ml_vec3f_copy((f32*)(temp + 0xF8), arg4);
+    return val;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80803E84_bsfirstp.s")
 
@@ -3727,8 +3788,6 @@ void func_80808EF0_bsfirstp(PlayerState* self)
 
 extern f32 D_8080A650_bsfirstp[][5];
 void _bababykaz_entrypoint_14(PlayerState*);
-s32 _gcstatusDll_entrypoint_14(void);
-s32 _gcstatusDll_entrypoint_15(void);
 void func_8080911C_bsfirstp(PlayerState*, s32);
 
 #ifndef NONMATCHING
