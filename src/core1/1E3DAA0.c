@@ -5,9 +5,8 @@ extern void func_80026500(void *, void *, s32, s32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DAA0/func_80025F70.s")
 #else
-// NONMATCHING: original is -O0-style code (every argument spilled to its home slot and reloaded, unfilled
-// delay slots, a dead `b` before the epilogue); at -O2 those spills and reloads do not appear. Same loads,
-// stores, constants and calls.
+// NONMATCHING: -O0-style original (args spilled to home slots and reloaded as bytes, unfilled delay slots,
+// dead `b` before the epilogue) plus a 4-byte stack-slot shift; same values, stores, constants and the single call.
 typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x04 */ s32 unk4;
@@ -33,9 +32,8 @@ void func_80025F70(void *arg0, s32 arg1, s32 arg2) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DAA0/func_80025FE0.s")
 #else
-// NONMATCHING: original is -O0-style code (every argument spilled to its home slot and reloaded, unfilled
-// delay slots, a dead `b` before the epilogue); at -O2 those spills and reloads do not appear. Same loads,
-// stores, constants and calls.
+// NONMATCHING: -O0-style original (args spilled to home slots and reloaded with lwc1, unfilled delay slots,
+// dead `b` before the epilogue) plus a 4-byte stack-slot shift; same values, stores, constants and the single call.
 typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x04 */ f32 unk4;
@@ -55,9 +53,8 @@ void func_80025FE0(void *arg0, s32 arg1, s32 arg2) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DAA0/func_8002603C.s")
 #else
-// NONMATCHING: original is -O0-style code (every argument spilled to its home slot and reloaded, unfilled
-// delay slots, a dead `b` before the epilogue); at -O2 those spills and reloads do not appear. Same loads,
-// stores, constants and calls.
+// NONMATCHING: -O0-style original (args spilled to home slots and reloaded as bytes, unfilled delay slots,
+// dead `b` before the epilogue) plus a 4-byte stack-slot shift; same values, stores, constants and the single call.
 typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x04 */ s32 unk4;
