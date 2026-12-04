@@ -301,4 +301,68 @@ void func_801164E0(f32 *arg0, u8 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80116568.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEF790/func_80116684.s")
+#else
+// NONMATCHING: same conversion (x*65536 then cvt/trunc, hi half stored at +0x20 row) but IDO unrolls my loop twice, keeps the scale in $f0/'li a3,1' and allocates v1/t7 vs the original's f20-f30 pipeline with $t3=1 and $t0=0xFFFF; scheduling only.
+void func_80116684(MtxF *arg0, MtxF *arg1, s32 arg2)
+{
+    f32 *src;
+    u16 *dst;
+    f32 scale;
+    u32 v;
+
+    scale = 65536.0f;
+    do {
+        src = (f32 *)arg0;
+        dst = (u16 *)arg1;
+        v = (u32)(s32)(src[0] * scale);
+        dst[0x10] = v;
+        dst[0] = v >> 16;
+        v = (u32)(s32)(src[1] * scale);
+        dst[0x11] = v;
+        dst[1] = v >> 16;
+        v = (u32)(s32)(src[2] * scale);
+        dst[0x12] = v;
+        dst[2] = v >> 16;
+        dst[0x13] = 0;
+        dst[3] = 0;
+        v = (u32)(s32)(src[4] * scale);
+        dst[0x14] = v;
+        dst[4] = v >> 16;
+        v = (u32)(s32)(src[5] * scale);
+        dst[0x15] = v;
+        dst[5] = v >> 16;
+        v = (u32)(s32)(src[6] * scale);
+        dst[0x16] = v;
+        dst[6] = v >> 16;
+        dst[0x17] = 0;
+        dst[7] = 0;
+        v = (u32)(s32)(src[8] * scale);
+        dst[0x18] = v;
+        dst[8] = v >> 16;
+        v = (u32)(s32)(src[9] * scale);
+        dst[0x19] = v;
+        dst[9] = v >> 16;
+        v = (u32)(s32)(src[10] * scale);
+        dst[0x1A] = v;
+        dst[10] = v >> 16;
+        dst[0x1B] = 0;
+        dst[11] = 0;
+        v = (u32)(s32)(src[12] * scale);
+        dst[0x1C] = v;
+        dst[12] = v >> 16;
+        v = (u32)(s32)(src[13] * scale);
+        dst[0x1D] = v;
+        dst[13] = v >> 16;
+        v = (u32)(s32)(src[14] * scale);
+        dst[0x1E] = v;
+        dst[14] = v >> 16;
+        dst[0x1F] = 0;
+        dst[15] = 1;
+        arg0++;
+        arg1++;
+        arg2--;
+    } while (arg2 != 0);
+}
+#endif
