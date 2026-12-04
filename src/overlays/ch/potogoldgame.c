@@ -584,7 +584,55 @@ void func_80801558_chpotogoldgame(Actor* arg0)
     func_800C8C90(sp5C.f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_808016E8_chpotogoldgame.s")
+#else
+// NONMATCHING: loop is pointer-walked (strength reduced) instead of indexed; s0 saved, frame 80 vs 72
+typedef struct {
+    /* 0x00 */ f32 lo;
+    /* 0x04 */ f32 hi;
+} PotoGoldRange;
+
+typedef struct {
+    /* 0x00 */ PotoGoldRange r[4];
+} PotoGoldRangeTable;
+
+extern s32 func_800F1EA4(f32* arg0, f32* arg1);
+
+s32 func_808016E8_chpotogoldgame(s32* arg0, s32* arg1, s32* arg2, s32* arg3)
+{
+    PotoGoldRangeTable sp24;
+    f32 ang;
+    s32 v;
+
+    sp24 = *(PotoGoldRangeTable*)D_80802558_chpotogoldgame;
+    *arg1 = 0;
+    for (v = 0; v < 4; v++) {
+        if (sp24.r[v].lo < ((f32*)arg0)[1]) {
+            return 0;
+        }
+        if (sp24.r[v].hi < ((f32*)arg0)[1]) {
+            break;
+        }
+        *arg1 = v + 1;
+    }
+    if (v >= 4) {
+        return 0;
+    }
+    func_800F1EA4((f32*)arg0, &ang);
+    ang = ml_normalizeAngle_f(ang - 7.0f);
+    *arg2 = (s32)(ang / 72.0f);
+    ang = ml_remainder_f(ang, 72.0f);
+    if (58.0f < ang) {
+        return 0;
+    }
+    *arg3 = (s32)(ang / 12.0f);
+    if (10.0f < ml_remainder_f(ang, 12.0f)) {
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern s32 _chpotogoldgame_entrypoint_1;
 extern s32 func_800BEA88(s32);
