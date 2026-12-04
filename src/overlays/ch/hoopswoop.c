@@ -26,6 +26,15 @@ void func_808006A0_chhoopswoop(Actor*);
 s32 func_80801A10_chhoopswoop(Actor*, s32, s32);
 void func_80801D8C_chhoopswoop(Actor*);
 void _susubgame_entrypoint_11(s32);
+s32 _susubgame_entrypoint_10(Actor*, s32, s32, s32);
+void _susubgame_entrypoint_6(Actor*, void*, s32, s32, s32);
+void _susubgame_entrypoint_5(Actor*, void*, s32, s32, s32);
+void _chintrotext_entrypoint_2(s32);
+void _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
+s32 func_800D395C(void);
+void func_800A16BC(s32);
+void func_800F82D4(s32, s32);
+void func_800F8300(s32, s32, f32*);
 s32 _susubgame_entrypoint_2(Actor*, void*);
 void _susubgame_entrypoint_4(Actor*, void*);
 void _sumultiscore_entrypoint_12(void*, s32, s32);
@@ -129,7 +138,32 @@ void func_80800094_chhoopswoop(Actor* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800320_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808004BC_chhoopswoop.s")
+void func_808004BC_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    func_800BF744(1, 0);
+    func_800BF744(2, 1);
+    if (func_800D395C() != 0) {
+        func_800A16BC(1);
+    }
+    if (arg0->unk70_10 == 1) {
+        if (_susubgame_entrypoint_10(arg0, 1, 0x320, 0x1AD)) {
+            _chintrotext_entrypoint_2(1);
+            _susubgame_entrypoint_6(arg0, mem + 0x4C4, 0, 0x20, 0);
+        } else {
+            _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, arg0->position, 0x22);
+            func_800F82D4(character_getActiveIndex(), 2);
+        }
+        func_80101FDC(arg0, 2);
+    } else {
+        func_800F8300(character_getActiveIndex(), 2, NULL);
+        _susubgame_entrypoint_5(arg0, mem + 0x4C4, 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+    }
+}
 
 void func_80800620_chhoopswoop(Actor* arg0)
 {
