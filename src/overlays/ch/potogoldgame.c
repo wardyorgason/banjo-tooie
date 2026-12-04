@@ -79,7 +79,104 @@ void func_80800000_chpotogoldgame(Actor* arg0)
     _sueggmisc_entrypoint_3();
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800124_chpotogoldgame.s")
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void func_800CE88C(s32, s32);
+extern void func_800D2498(s32, s32, s32);
+extern s32 character_includedInTransformMask(s32, s32);
+extern void func_80108B04(Actor*, u32);
+extern s32 func_8010CB84(f32*, u32);
+extern Actor* _subaddiefind_entrypoint_2(s32, s32);
+extern s32 func_800CEA84(s32);
+extern s32 func_8080206C_chpotogoldgame(Actor*);
+
+void func_80800124_chpotogoldgame(Actor* arg0)
+{
+    u8* p;
+    s32 i;
+    s32 s0;
+
+    p = (u8*)actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80801A7C_chpotogoldgame(arg0);
+        if (flag_getValue(0x9F6) && flag_getValue(0x9F7) && flag_getValue(0x9F8) && flag_getValue(0x9F9)) {
+            func_80800434_chpotogoldgame(arg0, 2);
+        }
+        break;
+    case 2:
+        if (func_80801A7C_chpotogoldgame(arg0)) {
+            func_808013BC_chpotogoldgame(arg0, p[0x64], p[0x65], p[0x66], 0, 0);
+            p[0x65]++;
+            if (p[0x65] == 4) {
+                p[0x65] = 0;
+                p[0x66]++;
+                if (p[0x66] == 5) {
+                    p[0x66] = 0;
+                    p[0x64]++;
+                    if (p[0x64] == 5) {
+                        func_80800434_chpotogoldgame(arg0, 4);
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        if (arg0->unk64_20) {
+            if (_subaddiefind_entrypoint_2(0x1CD, 0) == NULL) {
+                arg0->unk64_20 = 0;
+                if (character_includedInTransformMask(character_getActiveIndex(), 0x10220)) {
+                    func_80800434_chpotogoldgame(arg0, 0xC);
+                } else {
+                    func_80800434_chpotogoldgame(arg0, 5);
+                }
+            }
+        }
+        break;
+    case 5:
+        if (p[0x64] < 5) {
+            func_808011DC_chpotogoldgame(arg0);
+            for (i = 0; i < 4; i++) {
+                func_808013BC_chpotogoldgame(arg0, p[0x64], i, p[0x66], 0, 0);
+            }
+            p[0x66]++;
+            if (p[0x66] == 5) {
+                p[0x66] = 0;
+                p[0x64]++;
+            }
+        }
+        break;
+    case 7:
+        func_80801244_chpotogoldgame(arg0);
+        s0 = func_8080206C_chpotogoldgame(arg0);
+        func_800D2498(0xEB, s0, 0);
+        if (s0 == 100) {
+            arg0->actorData[2] = (s32)(45.0f - (f32)func_800CEA84(0));
+            if (func_800D395C()) {
+                func_80800434_chpotogoldgame(arg0, 0xE);
+            } else {
+                func_80800434_chpotogoldgame(arg0, 8);
+            }
+            func_800CE88C(0, 0);
+        }
+        break;
+    case 12:
+        if (func_8010CB84(arg0->position, 500) == 0) {
+            if (character_includedInTransformMask(character_getActiveIndex(), 0x10220) == 0) {
+                func_80108B04(arg0, 0);
+                func_80800434_chpotogoldgame(arg0, 4);
+            }
+        }
+        break;
+    case 3:
+    case 6:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+        break;
+    }
+    func_80801558_chpotogoldgame(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800434_chpotogoldgame.s")
 
