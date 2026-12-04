@@ -2923,7 +2923,47 @@ void func_808061AC_bsfirstp(PlayerState* self, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080633C_bsfirstp.s")
+#else
+// NONMATCHING: self/temp in swapped s0/s1; base 0x12C folded into addressing (no addiu v0); stack slots
+typedef struct {
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 d;
+} FpSub8633C;
+
+void func_8080633C_bsfirstp(PlayerState* self, f32 arg1)
+{
+    f32* t;
+    BsFirstP* temp;
+    FpSub8633C* p;
+    f32 sp34;
+    f32 sp30;
+    f32 sp2C;
+    f32 sp28;
+    f32 v;
+
+    temp = self->firstp;
+    t = (f32*)func_80802458_bsfirstp();
+    sp34 = 1.0f - t[0xC] * mlAbsF(func_80809938_bsfirstp(self));
+    sp30 = 1.0f - t[0x10] * mlAbsF(func_80809938_bsfirstp(self));
+    sp28 = func_800F122C(*(f32*)((u8*)temp + 0x148), t[0xA], t[0xB]) * (sp34 * arg1);
+    sp2C = yaw_get(self);
+    baphysics_set_target_horizontal_velocity(self, sp28);
+    baphysics_set_target_yaw(self, sp2C);
+    p = (FpSub8633C*)((u8*)temp + 0x12C);
+    *(f32*)((u8*)temp + 0x1CC) = t[0xD] * p->a;
+    *(f32*)((u8*)temp + 0x1CC) = *(f32*)((u8*)temp + 0x1CC) * (sp30 * arg1);
+    if (p->d != 0) {
+        v = p->c;
+        *(f32*)((u8*)temp + 0x1D0) = t[0xE] * ((1.0f < v) ? v : 1.0f);
+    } else {
+        *(f32*)((u8*)temp + 0x1D0) = t[0xF];
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080649C_bsfirstp.s")
