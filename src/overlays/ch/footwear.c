@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 func_80800424_chfootwear(Actor*, s32);
+void func_80800424_chfootwear(Actor*, s32);
 s32 func_8080050C_chfootwear(s32, s32, s32);
 s32 flag_getValue(GameFlag);
 
