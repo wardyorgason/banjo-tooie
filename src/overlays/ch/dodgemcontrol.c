@@ -33,6 +33,17 @@ extern s32 func_800CEAD0(s32);
 extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern s32 func_800D211C(s32);
+extern void func_800D2054(s32, s32, s32);
+extern s32 map_getCurrent(void);
+extern s32 collectable_isSpawned(s32, s32);
+extern s32 func_800F6438(u32);
+extern void func_800F4CEC(s32, u32);
+extern s32 _gcstatusDll_entrypoint_11(void);
+extern void func_808012C8_chdodgemcontrol(Actor *, s32);
+extern void func_808017F0_chdodgemcontrol(Actor *);
+extern void func_80801344_chdodgemcontrol(Actor *);
+extern s32 D_80804D00_chdodgemcontrol[];
 extern s32 func_800F0064(f32 *, f32, f32 *);
 extern f32 ml_vec3f_magnitude(f32 *);
 extern void ml_vec3f_set_length(f32 *, f32);
@@ -369,7 +380,55 @@ void func_80801344_chdodgemcontrol(Actor *arg0)
     func_800D2748(0xC6, 0x26);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808013D0_chdodgemcontrol.s")
+void func_808013D0_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    if (func_800D211C(0x8A) == 0) {
+        func_800D2054(0, 0x8A, 3);
+        func_800D2054(0, 0x8B, 3);
+        func_800D2054(0, 0x8C, 3);
+    }
+    switch (map_getCurrent()) {
+    case 0xDE:
+        arg0->unk79_4 = 0;
+        mem[0xC5] = 3;
+        func_808012C8_chdodgemcontrol(arg0, flag_getValue(0xAC));
+        mem[0xC2] = D_80804D00_chdodgemcontrol[arg0->unk79_4];
+        break;
+    case 0xDF:
+        arg0->unk79_4 = 1;
+        mem[0xC5] = 3;
+        func_808012C8_chdodgemcontrol(arg0, flag_getValue(0xAD));
+        mem[0xC2] = D_80804D00_chdodgemcontrol[arg0->unk79_4];
+        break;
+    case 0xE0:
+        arg0->unk79_4 = 2;
+        mem[0xC5] = 3;
+        func_808012C8_chdodgemcontrol(arg0, collectable_isSpawned(0x16, 1));
+        mem[0xC2] = D_80804D00_chdodgemcontrol[arg0->unk79_4];
+        break;
+    case 0x186:
+        for (i = 0; i != 8; i++) {
+            if (func_800F6438(i) != 0) {
+                func_800F4CEC(i, 0);
+            }
+        }
+        arg0->unk79_4 = 3;
+        mem[0xC2] = _gcstatusDll_entrypoint_11();
+        mem[0xC5] = 3;
+        break;
+    }
+    if (mem[0xC5] >= 0xB) {
+        mem[0xC5] = 0xA;
+    }
+    mem[0xC3] = 0;
+    func_808017F0_chdodgemcontrol(arg0);
+    func_800BF744(1, 1);
+    func_80801344_chdodgemcontrol(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808015E8_chdodgemcontrol.s")
 
