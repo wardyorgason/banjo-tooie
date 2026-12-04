@@ -4016,7 +4016,34 @@ void func_80808D80_bsfirstp(PlayerState* arg0)
     baanim_playForDuration_loopSmooth(arg0, *(s16*)temp, *(f32*)(temp + 4));
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_80808DB0_bsfirstp.s")
+void func_808099A8_bsfirstp(PlayerState*, s32);
+
+void func_80808DB0_bsfirstp(PlayerState* self)
+{
+    BsFirstP* temp;
+    s32 v;
+
+    temp = self->firstp;
+    v = func_80802444_bsfirstp(self);
+    if (v == *(s32*)((u8*)temp + 8)) {
+        return;
+    }
+    *(s32*)((u8*)temp + 8) = v;
+    switch (func_80802444_bsfirstp(self)) {
+    case 0:
+        func_808061AC_bsfirstp(self, 2);
+        func_80809DA0_bsfirstp(self, 0);
+        func_8080483C_bsfirstp(self, 0);
+        func_808099A8_bsfirstp(self, 1);
+        break;
+    case 1:
+        func_808061AC_bsfirstp(self, 3);
+        func_80809DA0_bsfirstp(self, -1);
+        func_8080483C_bsfirstp(self, 1);
+        func_808099A8_bsfirstp(self, 2);
+        break;
+    }
+}
 
 void func_80802F20_bsfirstp(PlayerState*);
 void func_80808EF0_bsfirstp(PlayerState*);
