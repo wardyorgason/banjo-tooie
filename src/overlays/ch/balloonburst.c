@@ -50,6 +50,10 @@ void func_80801A10_chballoonburst(Actor*);
 void func_80801A50_chballoonburst(Actor*, s32, s32);
 void func_80801ABC_chballoonburst(Actor*);
 void func_80801AFC_chballoonburst(Actor*);
+void func_80801338_chballoonburst(Actor*);
+void _sumultiscore_entrypoint_6(void*);
+s32 _subaddiefind_entrypoint_9(s32);
+s32 _susubgame_entrypoint_9(void);
 
 extern ActorData D_80801C40_chballoonburst;
 ActorData* chballoonburst_entrypoint_0()
@@ -246,7 +250,46 @@ void func_80800EDC_chballoonburst(Actor* arg0)
     _sumultiscore_entrypoint_4(mem + 0x30, 6, 0, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_80800F4C_chballoonburst.s")
+#else
+// NONMATCHING: stack slot of spilled float is 4 lower (sp+0x28 vs sp+0x2C)
+void func_80800F4C_chballoonburst(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    f32 f;
+
+    _sumultiscore_entrypoint_6(mem + 0x30);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (!func_800C954C()) {
+            if (!flag_getValue(0x6AD)) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+                func_80101FDC(arg0, 2);
+            }
+        }
+        break;
+    case 3:
+        if (_subaddiefind_entrypoint_9(0x350) < 8) {
+            f = rand_fBounded(0.5f, 1.0f) / (f32)_gcstatusDll_entrypoint_11();
+            if (func_800D9154(&arg0->unk58, f)) {
+                func_80108B04(arg0, -1);
+            }
+        }
+        if (func_800CEAD0(arg0->unk6C_0)) {
+            func_80801338_chballoonburst(arg0);
+        }
+        break;
+    case 4:
+        if (_susubgame_entrypoint_9()) {
+            _susubgame_entrypoint_5(arg0, (s32)(mem + 0x18), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, *(s32*)(mem + 0x10), *(s32*)(mem + 0x14), NULL, 0x22);
+            func_80101FDC(arg0, 5);
+        }
+        break;
+    }
+}
+#endif
 
 void func_808010D8_chballoonburst(Actor* arg0, s32 arg1)
 {
