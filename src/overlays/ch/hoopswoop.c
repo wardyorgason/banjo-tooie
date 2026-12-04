@@ -27,6 +27,10 @@ s32 _susubgame_entrypoint_2(Actor*, void*);
 void _susubgame_entrypoint_4(Actor*, void*);
 void _sumultiscore_entrypoint_12(void*, s32, s32);
 void _subaddiemulti_entrypoint_1(s32, s32);
+void _subaddiemulti_entrypoint_3(s32);
+void _sumultiscore_entrypoint_3(void*);
+void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
+s32 _gcstatusDll_entrypoint_11(void);
 s32 _subaddiemulti_entrypoint_2();
 void _subaddiefade_entrypoint_5();
 void _gcfrontend_entrypoint_10();
@@ -164,7 +168,21 @@ void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800D28_chhoopswoop.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80801130_chhoopswoop.s")
+void func_80801130_chhoopswoop(Actor* arg0)
+{
+    u8* mem;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    *(u16*)((u8*)arg0 + 0x6E) = (*(u16*)((u8*)arg0 + 0x6E) & 0xFE00) | 5;
+    func_80800094_chhoopswoop(arg0);
+    _subaddiemulti_entrypoint_3(0xA);
+    _sumultiscore_entrypoint_3(mem + 0x4DC);
+    _sumultiscore_entrypoint_4(mem + 0x4DC, 7, 0, 1);
+    for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+        func_800946C4(character_getPlayerState(i), 1);
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_808011DC_chhoopswoop.s")
 
