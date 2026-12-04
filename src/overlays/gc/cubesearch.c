@@ -218,7 +218,32 @@ s32 gccubesearch_entrypoint_11(s32* arg0, f32 (*arg1)[3], s32 arg2)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/cubesearch/func_80800590_gccubesearch.s")
+s32 func_80800590_gccubesearch(f32* arg0, s32 arg1, s32 arg2, f32 (*arg3)(f32*, f32*))
+{
+    f32 sp50[0x28][3];
+    f32 best;
+    f32 d;
+    s32 count;
+    s32 i;
+
+    ml_vec3f_clear(arg0);
+    best = 3.402823466e+38f;
+    count = gccubesearch_entrypoint_11((s32*)arg1, sp50, 0x28);
+    if (count == 0) {
+        return 0;
+    }
+    for (i = 0; i < count; i++) {
+        d = arg3((f32*)arg2, sp50[i]);
+        if (d < best) {
+            best = d;
+            ml_vec3f_copy(arg0, sp50[i]);
+        }
+    }
+    if (best == 3.402823466e+38f) {
+        return 0;
+    }
+    return 1;
+}
 
 s32 gccubesearch_entrypoint_12(f32* arg0, s32 arg1, s32 arg2)
 {
