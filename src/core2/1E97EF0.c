@@ -58,7 +58,7 @@ void _idworldmake_entrypoint_6(s32);
 void _idworldmake_entrypoint_7(s32, s32, s32);
 void _vpmodule_entrypoint_4(s32, s32, s32, s32);
 void func_800C6A28(void *, void *, void *, void *);
-s32 func_800BF0E0(void);
+s32 func_800BF0E0(f32 *, f32 *, f32, f32 *, s32, s32);
 s32 func_800BF228(s32, s32, s32, s32);
 s32 func_800BEB4C(void);
 void func_800BE7F8(s32, s32);
@@ -398,7 +398,35 @@ s32 func_800BEF00(f32 *arg0, f32 *arg1, f32 *arg2, s32 arg3) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF0E0.s")
+s32 _gcmapsects_entrypoint_23(void *, f32 *, f32 *, f32, f32 *, s32, s32);
+s32 func_800AC638(s32, s32, f32 *, f32 *, f32, f32 *, s32, s32);
+s32 func_800BF0E0(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, s32 arg4, s32 arg5) {
+    s32 ret;
+    s32 r;
+
+    ret = 0;
+    ((Struct_1B0 *)&D_801285B0)->unk1B0 = 0;
+    if (D_801285B0_u8(0x77) != 0) {
+        ret = _gcmapsects_entrypoint_23(&D_801285B0, arg0, arg1, arg2, arg3, arg4, arg5);
+    }
+    if (ret == 0) {
+        if (D_801285B0_s.unk0[0].unk2A != 0) {
+            ret = func_800AC638(D_801285B0_s.unk0[0].unk0, D_801285B0_s.unk0[0].unk10[D_801285B0_s.unk0[0].unk29], arg0, arg1, arg2, arg3, arg4, arg5);
+        }
+    }
+    if (ret != 0) {
+        ((Struct_1B0 *)&D_801285B0)->unk1B0 = D_801285B0_s.unk0[0].unkC;
+    }
+    if (D_801285B0_u8(0x56) == 0) {
+        return ret;
+    }
+    r = func_800AC638(D_801285B0_s32(0x2C), ((s32 *)((u8 *)&D_801285B0 + 0x3C))[D_801285B0_u8(0x55)], arg0, arg1, arg2, arg3, arg4, arg5);
+    if (r != 0) {
+        ((Struct_1B0 *)&D_801285B0)->unk1B0 = D_801285B0_s32(0x38);
+        return r;
+    }
+    return ret;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E97EF0/func_800BF228.s")
