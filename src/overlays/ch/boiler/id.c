@@ -276,7 +276,7 @@ void func_80800700_chboilerid(u8* arg0, u8* arg1, u8* arg2)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/id/func_8080079C_chboilerid.s")
 #else
 // NONMATCHING: float register allocation only (f4/f6 vs f6/f4 etc.)
-void func_8080084C_chboilerid(u8*, u8*, f32*);
+void func_8080084C_chboilerid(u8*, s16*, f32*);
 
 void func_8080079C_chboilerid(u8* arg0, u8* arg1, u8* arg2)
 {
