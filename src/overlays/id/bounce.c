@@ -178,7 +178,29 @@ void idbounce_entrypoint_5(IdBounce *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_6.s")
+#else
+// NONMATCHING: scheduling only: lui at (second store base) hoisted before sltiu, and sb v1 placed after lw ra
+void idbounce_entrypoint_6(void)
+{
+    u8 *p;
+    u32 v;
+    s32 r;
+
+    r = func_808008B4_idbounce();
+    p = D_8013546C;
+    p += 0x14;
+    v = p[1];
+    p[2] = 0;
+    v = (v < 1);
+    if (v != 0) {
+        v = (u32)r != 0;
+    }
+    p[0] = v;
+    D_8013546C[0x15] = r;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_7.s")
