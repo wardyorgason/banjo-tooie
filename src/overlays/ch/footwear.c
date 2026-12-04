@@ -220,7 +220,41 @@ void func_80800424_chfootwear(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_8080050C_chfootwear.s")
+#else
+// NONMATCHING: registers, delay-slot filling and the tail branch shape (bne+b vs beql) only
+s32 func_8080050C_chfootwear(s32 arg0, s32 arg1, s32 arg2)
+{
+    if (!(*(u16*)(arg0 + 0x64) & 1)) {
+        return 0;
+    }
+    if (func_800F6D24(arg1)) {
+        return 0;
+    }
+    if (!func_800F65D0(arg1)) {
+        return 0;
+    }
+    if (!ability_getValue(D_808006E0_chfootwear[*(s32*)(arg0 + 0x2C) * 5])) {
+        if (arg2 != 0) {
+            if (D_808006E8_chfootwear[*(s32*)(arg0 + 0x2C) * 5] != 0) {
+                _sudialog_entrypoint_0(D_808006E8_chfootwear[*(s32*)(arg0 + 0x2C) * 5], 0xE);
+            }
+        }
+        return 0;
+    }
+    if (!character_includedInTransformMask(arg1, 0x501)) {
+        return 0;
+    }
+    if (arg2 != 0) {
+        if (func_800F7C0C(arg1, D_808006E2_chfootwear[*(s32*)(arg0 + 0x2C) * 5], *(f32*)(arg0 + 0x50)) == 2) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 s32 func_80800644_chfootwear(s32 arg0, s32 arg1)
 {
