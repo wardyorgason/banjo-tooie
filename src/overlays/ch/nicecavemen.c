@@ -113,7 +113,87 @@ void func_80800030_chnicecavemen(Actor *arg0) {
     func_80801200_chnicecavemen(arg0);
 }
 
+void func_800F4F34(s32, f32*, f32, f32);
+s32 func_800F7B9C(s32, u32);
+void func_800F82D4(s32, s32);
+s32 func_80101DDC(Actor*);
+void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+void _subaddiepalette_entrypoint_1(Actor*, void*);
+s32 func_80801178_chnicecavemen(Actor *);
+s32 func_8080134C_chnicecavemen(Actor *, u8 *, s32, s32, s32);
+void func_80800CC8_chnicecavemen(Actor *);
+extern u8 D_80801B7C_chnicecavemen[];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nicecavemen/func_80800128_chnicecavemen.s")
+#else
+// NONMATCHING: the position pointer spill slot is sp+0x28 instead of sp+0x2C; jump table via .rodata
+void func_80800128_chnicecavemen(Actor *arg0) {
+    u8 *mem;
+    f32 *pos;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    pos = arg0->position;
+    func_800F4F34(character_getActiveIndex(), pos, 60.0f, 50.0f);
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    switch (arg0->unk70_10) {
+    case 1:
+        if (flag_getValue(arg0->actorData[4])) {
+            func_800F7B9C(character_getActiveIndex(), 0x93);
+            func_80800AB8_chnicecavemen(arg0, 8);
+        } else {
+            func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_80801810_chnicecavemen, 7, 2);
+        }
+        break;
+    case 5:
+    case 6:
+        func_80801178_chnicecavemen(arg0);
+        if (*(f32 *)(mem + 0x10) > 0.75f) {
+            func_80800AB8_chnicecavemen(arg0, 7);
+        }
+        break;
+    case 7:
+        func_80801178_chnicecavemen(arg0);
+        if (func_80101DDC(arg0)) {
+            if (*(s32 *)(mem + 0x824) != 0) {
+                if (*(s32 *)(mem + 0x824) != 0) {
+                    func_800F82D4(character_getActiveIndex(), 0);
+                    *(s32 *)(mem + 0x824) = 0;
+                }
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x17D7, 0xE, pos, 0xA2);
+                func_80800AB8_chnicecavemen(arg0, flag_getValue(arg0->actorData[4]) ? 4 : 2);
+            }
+        }
+        break;
+    case 9:
+        if (flag_getValue(arg0->actorData[4])) {
+            func_80800AB8_chnicecavemen(arg0, 8);
+        } else {
+            func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_80801848_chnicecavemen, 7, 2);
+        }
+        break;
+    case 10:
+        func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_80801880_chnicecavemen, 7, 3);
+        break;
+    case 11:
+        if (func_80101DDC(arg0)) {
+            func_80800AB8_chnicecavemen(arg0, 0xC);
+        }
+        break;
+    case 12:
+        func_8080134C_chnicecavemen(arg0, D_80801B7C_chnicecavemen, (s32)D_808018B8_chnicecavemen, 4, 4);
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 8:
+    default:
+        break;
+    }
+    func_80800CC8_chnicecavemen(arg0);
+    _subaddiepalette_entrypoint_1(arg0, mem + 0x14);
+}
+#endif
 
 void func_808003B8_chnicecavemen(Actor* arg0) 
 {
