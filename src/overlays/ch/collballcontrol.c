@@ -346,7 +346,20 @@ void func_808020B0_chcollballcontrol(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808020F4_chcollballcontrol.s")
+#else
+// NONMATCHING: float literals hit .rodata (earlier float funcs still pragmas) and a few $t regs
+void func_808020F4_chcollballcontrol(Actor *arg0)
+{
+    u32 v;
+
+    arg0->position[1] -= 5.0f;
+    v = *(u8 *)((u8 *)arg0 + 0x9B);
+    *(u8 *)((u8 *)arg0 + 0x9B) = v * 0.7f;
+    arg0->scale *= 0.95f;
+}
+#endif
 
 void func_808021D4_chcollballcontrol(Actor *arg0)
 {
