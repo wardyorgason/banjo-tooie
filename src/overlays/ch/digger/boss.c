@@ -268,6 +268,7 @@ void func_80806B38_chdiggerboss(Actor*);
 void func_80806CA4_chdiggerboss(Actor*, s32);
 void func_80806CF8_chdiggerboss(Actor*, s32);
 void func_80806DC4_chdiggerboss(Actor*, s32);
+u8 func_80806F10_chdiggerboss(Actor*, u8);
 void func_80806EE4_chdiggerboss(Actor*, s32);
 s32 func_808070B0_chdiggerboss(Actor*);
 void func_80807280_chdiggerboss(Actor*, s32, s16*);
@@ -3185,7 +3186,52 @@ Actor* func_80806D84_chdiggerboss(Actor* arg0) {
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_80806DC4_chdiggerboss.s")
+#else
+// NONMATCHING: two lbu loads swapped and temp vector at sp+40 vs sp+36; rest identical
+void func_80806DC4_chdiggerboss(Actor* arg0, s32 arg1) {
+	DiggerBossAdditionalMem0* mem;
+	f32 sp24[3];
+	s32 sub;
+
+	mem = actor_getAdditionalMem(arg0, 0U);
+	switch (((u32*)arg1)[9] >> 22) {
+	case 0x26C:
+		sub = 1;
+		break;
+	case 0x26D:
+	case 0x26E:
+		sub = 2;
+		break;
+	case 0x26F:
+		sub = 3;
+		break;
+	default:
+		return;
+	}
+	mem->unk2 = ml_max_i(mem->unk2 - sub, *(u8*)((u8*)mem + 0x69));
+	mem->unk78 = func_80806F10_chdiggerboss(arg0, mem->unk78);
+	if (*(u8*)((u8*)mem + 0x69) == mem->unk2) {
+		func_80109FE8(arg0, 0);
+	}
+	func_80802298_chdiggerboss(arg0, sp24);
+	func_8010963C(arg0, sp24, (Unk80132ED0*)arg1);
+	switch (mem->unk5C) {
+	case 4:
+		return;
+	case 5:
+		if (mem->unk64 != 0) {
+			return;
+		}
+		break;
+	case 7:
+		return;
+	}
+	func_80800180_chdiggerboss(arg0, 9);
+	mem->unk5C = 7;
+}
+#endif
 
 void func_80806EE4_chdiggerboss(Actor* arg0, s32 arg1) {
 	((DiggerBossAdditionalMem0*)actor_getAdditionalMem(arg0, 0U))->unk5F = (s8)arg1;
