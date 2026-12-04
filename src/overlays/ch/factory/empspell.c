@@ -73,7 +73,41 @@ void chfactoryempspell_entrypoint_0(s32 arg0, s32 arg1)
     flag_setValueFalse(0xA05);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801130_chfactoryempspell.s")
+#else
+// NONMATCHING: the sp44 temp lands at sp+0x4C instead of sp+0x44 (same 0x50 frame)
+extern void func_800E3980(f32*);
+extern void _sumumbofx_entrypoint_6(void*, f32, f32, s32, s32, Vec3f*, Vec3f*, Vec3f*);
+extern void _sumumbofx_entrypoint_14(void*);
+extern Vec3f D_808021BC_chfactoryempspell[];
+extern Vec3f D_808021D4_chfactoryempspell[];
+extern Vec3f D_808021EC_chfactoryempspell[];
+extern Vec3f D_80802204_chfactoryempspell[];
+extern Vec3f D_8080221C_chfactoryempspell;
+extern Vec3f D_80802228_chfactoryempspell;
+extern Vec3f D_80802234_chfactoryempspell;
+
+void func_80801130_chfactoryempspell(s32 arg0, void* arg1, f32 arg2)
+{
+    f32 sp44;
+    f32 dist;
+    s32 idx;
+
+    func_800E3980(&sp44);
+    idx = (sp44 < 0.0f) ? 0 : 1;
+    dist = 500.0f * arg2;
+    _sumumbofx_entrypoint_6(arg1, dist, 300.0f, 0, 10,
+        &D_8080221C_chfactoryempspell, &D_808021BC_chfactoryempspell[idx], &D_80802228_chfactoryempspell);
+    _sumumbofx_entrypoint_6(arg1, dist, 300.0f, 10, 20,
+        &D_8080221C_chfactoryempspell, &D_808021D4_chfactoryempspell[idx], &D_80802228_chfactoryempspell);
+    _sumumbofx_entrypoint_6(arg1, dist, 300.0f, 20, 30,
+        &D_8080221C_chfactoryempspell, &D_808021EC_chfactoryempspell[idx], &D_80802234_chfactoryempspell);
+    _sumumbofx_entrypoint_6(arg1, dist, 300.0f, 30, 40,
+        &D_8080221C_chfactoryempspell, &D_80802204_chfactoryempspell[idx], &D_80802234_chfactoryempspell);
+    _sumumbofx_entrypoint_14(arg1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_808012C0_chfactoryempspell.s")
 
