@@ -445,7 +445,42 @@ void func_808015D4_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+extern f32 D_80804CC8_chcollballcontrol[][2];
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80801650_chcollballcontrol.s")
+#else
+// NONMATCHING: instruction scheduling / delay-slot fill of the sel constants (li a1,3/4); same operations
+void func_80801650_chcollballcontrol(Actor *arg0)
+{
+    u8 *mem;
+    f32 r;
+    s32 sel;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    r = rand_f();
+    if (map_getCurrent() == 0x12D && arg0->unk70_10 == 1) {
+        return;
+    }
+    if (r < D_80804CC8_chcollballcontrol[mem[0x39]][0] && mem[0x39] != 1) {
+        if (rand_percentChance(0.5f) != 0 || mem[0x39] == 0) {
+            sel = 1;
+        } else {
+            sel = 5;
+        }
+    } else {
+        sel = 3;
+        if (r < D_80804CC8_chcollballcontrol[mem[0x39]][1]) {
+            if (rand_percentChance(0.5f) != 0) {
+                sel = 2;
+            } else {
+                sel = 4;
+            }
+        }
+    }
+    func_80108B04(arg0, sel);
+}
+#endif
 
 extern ActorData D_80804DA8_chcollballcontrol;
 ActorData* chcollballcontrol_entrypoint_0()
