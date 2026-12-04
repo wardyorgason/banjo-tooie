@@ -26,6 +26,8 @@ void func_800C8FE0(s32, s32);
 void func_80800FB4_chlavahand(Actor*, void*);
 extern s32 D_808013A0_chlavahand[];
 extern s32 D_80801330_chlavahand;
+void* asset_load(s32);
+void func_808011BC_chlavahand(Actor*, GraphicsBuffers*, s32, s32, f32, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800000_chlavahand.s")
@@ -103,9 +105,34 @@ ActorData* chlavahand_entrypoint_0()
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800E0C_chlavahand.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lava/hand/func_80800FB4_chlavahand.s")
+#else
+// NONMATCHING: register numbers only (t3/t4 vs t4/t5 in the closing |= 0x10)
+void func_80800FB4_chlavahand(Actor* arg0, void* arg1)
+{
+    s32 asset;
+    Actor* child;
 
-void func_808011BC_chlavahand(Actor* arg0, GraphicsBuffers* arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5)
+    asset = (s32)asset_load(arg0->unk0->unk14);
+    child = func_80106790(arg0->unk3C);
+    func_801015D0(arg0);
+    if (arg0->unk0->unk14 == 0x927) {
+        func_808011BC_chlavahand(child, arg1, asset, 0x2A, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+        func_808011BC_chlavahand(child, arg1, asset, 0x2C, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+        func_808011BC_chlavahand(child, arg1, asset, 0x2D, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+        func_808011BC_chlavahand(child, arg1, asset, 0x2F, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+        func_808011BC_chlavahand(child, arg1, asset, 0x30, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+        func_808011BC_chlavahand(child, arg1, asset, 0x32, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+    } else {
+        func_808011BC_chlavahand(child, arg1, asset, 0x33, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+        func_808011BC_chlavahand(child, arg1, asset, 0x35, arg0->scale, *(u8*)((u8*)arg0 + 0x9B), (u32)*(u16*)((u8*)arg0 + 0x7A) >> 14);
+    }
+    *(u8*)((u8*)arg0 + 0x7E) |= 0x10;
+}
+#endif
+
+void func_808011BC_chlavahand(Actor* arg0, GraphicsBuffers* arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6)
 {
     f32 sp24[3];
 
