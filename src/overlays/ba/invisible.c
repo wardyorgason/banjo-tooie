@@ -4,6 +4,7 @@
 #include "core2/1EC8070.h"
 #include "core2/1EB2840.h"
 #include "ba/yaw.h"
+#include "core2/1E76CC0.h"
 #include "ba/physics.h"
 #include "core1/1E2B200.h"
 #include "core2/1ECB9F0.h"
@@ -55,6 +56,7 @@ typedef struct BaInvisibleHead {
 } BaInvisibleHead;
 
 void func_80800000_bainvisible(PlayerState* self, void* arg1, s32 arg2);
+void func_808001BC_bainvisible(PlayerState* self);
 f32 func_800F214C(f32 arg0, f32 arg1);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/func_80800000_bainvisible.s")
@@ -180,7 +182,56 @@ void bainvisible_entrypoint_5(PlayerState* self, f32 arg1)
     bastatetimer_set(self, 9, arg1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_6.s")
+void bainvisible_entrypoint_6(PlayerState* self)
+{
+    BaInvisibleEntry* e;
+    f32 t;
+    f32 d;
+    s32 off;
+
+    if (((BaInvisibleEntry*)((u8*)((BaInvisiblePlayerState*)self)->unkA8 + 0x1C))->unk0 == 3) {
+        func_808001BC_bainvisible(self);
+    }
+    for (off = 0; off != 0x60; off += 0x30) {
+        e = (BaInvisibleEntry*)((u8*)((BaInvisiblePlayerState*)self)->unkA8 + off + 0x1C);
+        switch (e->unk0) {
+        case 2:
+            e->unk4 -= time_getDelta();
+            if (e->unk4 < 0.0f) {
+                func_80800000_bainvisible(self, e, 3);
+            }
+            break;
+        case 3:
+            func_808003AC_bainvisible(e);
+            if (bastatetimer_isDone(self, 9)) {
+                func_80800000_bainvisible(self, e, 1);
+                func_8009DBF0(self, 0x65D, 1.0f);
+            }
+            if (e->unk1C != 0) {
+                e->unk18 -= time_getDelta();
+                if (e->unk18 <= 0.0f) {
+                    e->unk1C = 0;
+                }
+            }
+            break;
+        case 4:
+            e->unk28 += time_getDelta();
+            d = e->unk2C;
+            if (e->unk28 < d) {
+                t = e->unk28 / d;
+            } else {
+                t = 1.0f;
+            }
+            e->unkC = e->unk24 + (e->unk20 - e->unk24) * t;
+            break;
+        case 1:
+            if (func_808003AC_bainvisible(e)) {
+                func_80800000_bainvisible(self, e, 0);
+            }
+            break;
+        }
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/invisible/bainvisible_entrypoint_7.s")
