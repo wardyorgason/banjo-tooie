@@ -54,6 +54,13 @@ void func_80801338_chballoonburst(Actor*);
 void _sumultiscore_entrypoint_6(void*);
 s32 _subaddiefind_entrypoint_9(s32);
 s32 _susubgame_entrypoint_9(void);
+f32 time_getDelta(void);
+f32 ml_normalizeAngle_f(f32);
+void func_80102FDC(Actor*, f32);
+s32 _subaddiefade_entrypoint_0(Actor*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 timer_reachedZero_dupe(f32*);
+void func_80801B6C_chballoonburst(Actor*);
 s32 _subaddiemulti_entrypoint_5(Actor*);
 void _sumultiscore_entrypoint_7(void*, s32, s32, s32);
 void _chscorepoints_entrypoint_2(s32, s32, f32*, s32);
@@ -362,7 +369,63 @@ void func_8080154C_chballoonburst(Actor* arg0)
     func_80801AFC_chballoonburst(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808015D4_chballoonburst.s")
+#else
+// NONMATCHING: float register choice, load order and operand order of one mul.s/add.s (commutative)
+void func_808015D4_chballoonburst(Actor* arg0)
+{
+    f32 delta;
+    s32 sp38;
+    s32 sp34;
+    s32 sp30;
+    s32 sp2C;
+    f32 y;
+
+    delta = time_getDelta();
+    sp38 = 0;
+    sp34 = flag_getValue(0);
+    sp30 = 0;
+    sp2C = 1;
+    if (func_800CEAD0(arg0->unk6C_0)) {
+        actor_disableCollision(arg0);
+    }
+    arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + arg0->unk50 * delta);
+    y = arg0->position[1];
+    if (y < 2800.0f) {
+        arg0->position[1] = y + delta * arg0->unk54;
+    } else {
+        sp38 = 1;
+    }
+    if (_subaddiefade_entrypoint_0(arg0) == 0xFF) {
+        func_8010A800(arg0, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 4:
+        sp30 = flag_getValue(3);
+        break;
+    case 3:
+        sp30 = flag_getValue(2);
+        break;
+    case 2:
+        sp30 = flag_getValue(1);
+        break;
+    case 5:
+        y = ml_map_f(arg0->unk58, 0.0f, 1.4f, 0.2f, 1.0f);
+        sp2C = 0;
+        func_80102FDC(arg0, y);
+        if (timer_reachedZero_dupe(&arg0->unk58)) {
+            actor_disableCollision(arg0);
+            actor_mark_delete(arg0);
+            return;
+        }
+        break;
+    }
+    if (sp2C != 0 && ((sp34 == 0 && sp38 != 0) || (sp34 != 0 && sp30 != 0))) {
+        func_80801B6C_chballoonburst(arg0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_808017A4_chballoonburst.s")
