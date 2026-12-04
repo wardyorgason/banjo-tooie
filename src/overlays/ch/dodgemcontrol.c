@@ -20,9 +20,62 @@ typedef struct {
 
 extern void *actor_getAdditionalMem(Actor *, u32);
 extern void func_80801A3C_chdodgemcontrol(Actor *, s32, s32);
+extern void func_80801A8C_chdodgemcontrol(Actor *, s32);
+extern void func_80800FC4_chdodgemcontrol(Actor *, s32, s32);
 extern void func_808000B8_chdodgemcontrol(s32);
 extern void func_808026D0_chdodgemcontrol(Actor *);
 extern void func_80101CDC(Actor *, f32);
+extern Actor *func_8080000C_chdodgemcontrol(Actor *, s32);
+extern void func_8080160C_chdodgemcontrol(Actor *);
+extern void func_80800CA0_chdodgemcontrol(Actor *);
+extern s32 func_800CEB54(s32, f32);
+extern s32 func_800CEAD0(s32);
+extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+extern void func_80108B04(Actor *, s32);
+extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
+extern s32 func_800D211C(s32);
+extern f32 func_800F1DF4(f32 *, f32 *);
+extern s32 rand_iBounded(s32, s32);
+extern void ml_vec3f_clear(f32 *);
+extern void func_80103140(Actor *, u32, u16);
+extern void func_800904F4(s32, Unk80132ED0 *);
+extern void func_8080422C_chdodgemcontrol(Actor *, s32);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
+extern f32 func_80102D78(Actor *, f32 *);
+extern void func_8080372C_chdodgemcontrol(Actor *, f32, f32);
+extern void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+extern f32 func_8080460C_chdodgemcontrol(Actor *);
+extern f32 func_8080458C_chdodgemcontrol(Actor *);
+extern u16 D_80804ED4_chdodgemcontrol[];
+extern void func_801032B0(Actor *, s32, s32);
+extern s32 func_800C8A98(void);
+extern void func_800C8E54(s32, f32, f32);
+extern void func_800C8FB0(s32, u32, u32, u32);
+extern void func_800C8CB8(s32, f32 *);
+extern void _subaddiefade_entrypoint_2(Actor *);
+extern void func_800D2770(s32, s32);
+extern void func_800D24E8(s32, s32, s32);
+extern void func_800D28A0(s32);
+extern void func_800D2054(s32, s32, s32);
+extern s32 map_getCurrent(void);
+extern s32 collectable_isSpawned(s32, s32);
+extern s32 func_800F6438(u32);
+extern void func_800F4CEC(s32, u32);
+extern s32 _gcstatusDll_entrypoint_11(void);
+extern void func_808012C8_chdodgemcontrol(Actor *, s32);
+extern void func_808017F0_chdodgemcontrol(Actor *);
+extern void func_80801344_chdodgemcontrol(Actor *);
+extern s32 D_80804D00_chdodgemcontrol[];
+extern s32 func_800F0064(f32 *, f32, f32 *);
+extern f32 ml_vec3f_magnitude(f32 *);
+extern void ml_vec3f_set_length(f32 *, f32);
+extern void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
+extern void ml_vec3f_sum(f32 *, f32 *, f32 *);
+typedef struct {
+    f32 v[3];
+} DodgemF32x3;
+extern DodgemF32x3 D_80804E0C_chdodgemcontrol;
+extern DodgemF32x3 D_80804FA0_chdodgemcontrol;
 extern void *func_80104248(Actor *);
 extern void anctrl_setIndex(void *, s32);
 extern void ml_vec3f_copy(f32[3], f32[3]);
@@ -73,9 +126,9 @@ ActorData* chdodgemcontrol_entrypoint_0()
 {
     return &D_80804DB4_chdodgemcontrol;
 }
-void func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
+Actor *func_8080000C_chdodgemcontrol(Actor *arg0, s32 arg1)
 {
-    func_80106790(((Unk80132ED0 **)actor_getAdditionalMem(arg0, 0))[arg1]);
+    return func_80106790(((Unk80132ED0 **)actor_getAdditionalMem(arg0, 0))[arg1]);
 }
 
 void func_80800044_chdodgemcontrol(Actor *arg0)
@@ -98,7 +151,68 @@ void func_808000B8_chdodgemcontrol(s32 arg0)
     func_800904C8(sp18.v[arg0]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080010C_chdodgemcontrol.s")
+#else
+// NONMATCHING: register allocation (mem/i spilled vs s-regs), constant 1 reg, branch scheduling; .rodata vs R_ label
+void func_8080010C_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+    s32 j;
+    s32 found;
+    s32 n;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch ((u32)*(u16 *)((u8 *)arg0 + 0x72) >> 10) {
+    case 1:
+        func_8080160C_chdodgemcontrol(arg0);
+        break;
+    case 2:
+        break;
+    case 3:
+        func_80801A8C_chdodgemcontrol(arg0, 0);
+        if (func_800CEB54(0, 6.0f) == 0) {
+            if (func_800CEAD0(0) != 0) {
+                func_80800CA0_chdodgemcontrol(arg0);
+            }
+        }
+        found = 0;
+        for (i = 0; i < mem[0xC5]; i++) {
+            if (mem[0xAC + i] == 0) {
+                found = 1;
+            } else if (mem[0xAC + i] == 1) {
+                n = mem[0xC2];
+                for (j = 0; j < n; j++) {
+                    if (ml_vec3f_distance_sq(func_8080000C_chdodgemcontrol(arg0, j)->position, (f32 *)(mem + 0x34 + i * 12)) < 22500.0f) {
+                        switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+                        case 0:
+                        case 1:
+                        case 2:
+                            if (j != 0) {
+                                mem[0xAC + i] = 3;
+                                break;
+                            }
+                        case 3:
+                            _chscorepoints_entrypoint_2(mem[0xB6 + i] + 1, 0, (f32 *)(mem + 0x34 + i * 12), 1);
+                            func_80800FC4_chdodgemcontrol(arg0, j, mem[0xB6 + i] + 1);
+                            mem[0xAC + i] = 2;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        if (found != 0) {
+            func_80108B04(arg0, -1);
+        }
+        break;
+    case 4:
+        func_80801A8C_chdodgemcontrol(arg0, 1);
+        break;
+    }
+}
+#endif
 
 s32 func_80800350_chdodgemcontrol(void)
 {
@@ -206,7 +320,36 @@ void func_80800FC4_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801084_chdodgemcontrol.s")
+s32 func_80801084_chdodgemcontrol(f32 *arg0, f32 *arg1, f32 arg2)
+{
+    DodgemF32x3 sp4C;
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 sp30;
+    f32 sp2C;
+
+    if (func_800F0064(arg0, arg2, arg1) != 0) {
+        sp4C = D_80804E0C_chdodgemcontrol;
+        sp30 = arg1[1];
+        sp2C = arg0[1];
+        ml_vec3f_copy(sp40, arg0);
+        ml_vec3f_copy(sp34, arg1);
+        if (arg1[0] == arg0[0] && arg1[2] == arg0[2]) {
+            arg1[0] += rand_fBounded(-5.0f, 5.0f);
+            arg1[2] += rand_fBounded(-5.0f, 5.0f);
+        }
+        sp4C.v[0] = arg0[0] - arg1[0];
+        sp4C.v[1] = arg0[1] - arg1[1];
+        sp4C.v[2] = arg0[2] - arg1[2];
+        ml_vec3f_set_length(sp4C.v, ml_vec3f_magnitude(sp4C.v) + 5.0f);
+        ml_getdiff_vec3f(arg1, sp40, sp4C.v);
+        ml_vec3f_sum(arg0, sp34, sp4C.v);
+        arg1[1] = sp30;
+        arg0[1] = sp2C;
+        return 1;
+    }
+    return 0;
+}
 
 f32 func_80801214_chdodgemcontrol(s32 arg0)
 {
@@ -260,7 +403,55 @@ void func_80801344_chdodgemcontrol(Actor *arg0)
     func_800D2748(0xC6, 0x26);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808013D0_chdodgemcontrol.s")
+void func_808013D0_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem;
+    s32 i;
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    if (func_800D211C(0x8A) == 0) {
+        func_800D2054(0, 0x8A, 3);
+        func_800D2054(0, 0x8B, 3);
+        func_800D2054(0, 0x8C, 3);
+    }
+    switch (map_getCurrent()) {
+    case 0xDE:
+        arg0->unk79_4 = 0;
+        mem[0xC5] = 3;
+        func_808012C8_chdodgemcontrol(arg0, flag_getValue(0xAC));
+        mem[0xC2] = D_80804D00_chdodgemcontrol[arg0->unk79_4];
+        break;
+    case 0xDF:
+        arg0->unk79_4 = 1;
+        mem[0xC5] = 3;
+        func_808012C8_chdodgemcontrol(arg0, flag_getValue(0xAD));
+        mem[0xC2] = D_80804D00_chdodgemcontrol[arg0->unk79_4];
+        break;
+    case 0xE0:
+        arg0->unk79_4 = 2;
+        mem[0xC5] = 3;
+        func_808012C8_chdodgemcontrol(arg0, collectable_isSpawned(0x16, 1));
+        mem[0xC2] = D_80804D00_chdodgemcontrol[arg0->unk79_4];
+        break;
+    case 0x186:
+        for (i = 0; i != 8; i++) {
+            if (func_800F6438(i) != 0) {
+                func_800F4CEC(i, 0);
+            }
+        }
+        arg0->unk79_4 = 3;
+        mem[0xC2] = _gcstatusDll_entrypoint_11();
+        mem[0xC5] = 3;
+        break;
+    }
+    if (mem[0xC5] >= 0xB) {
+        mem[0xC5] = 0xA;
+    }
+    mem[0xC3] = 0;
+    func_808017F0_chdodgemcontrol(arg0);
+    func_800BF744(1, 1);
+    func_80801344_chdodgemcontrol(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808015E8_chdodgemcontrol.s")
 
@@ -385,7 +576,37 @@ void func_80801A3C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801A8C_chdodgemcontrol.s")
+void func_80801A8C_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    s32 *mem;
+    s32 n;
+    s32 i;
+
+    mem = (s32 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk79_4) {
+    case 0:
+    case 1:
+    case 2:
+        n = 1;
+        break;
+    case 3:
+        n = ((u8 *)mem)[0xC2];
+        break;
+    }
+    for (i = 0; i < n; i++) {
+        if (((u8 *)mem)[0xC0] == 0) {
+            func_800D2770(i + 0xC3, 0);
+        } else {
+            func_800D24E8(i + 0xC3, mem[4 + i], 0);
+        }
+        if (arg1 != 0) {
+            if (mem[8 + i] != 0) {
+                func_800D28A0(i + 0xC3);
+            }
+        }
+    }
+    ((u8 *)mem)[0xC0] = 1;
+}
 
 void func_80801B94_chdodgemcontrol(Actor *arg0, s32 arg1)
 {
@@ -424,7 +645,37 @@ void func_80801F00_chdodgemcontrol(DodgemLocal50 *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80801F2C_chdodgemcontrol.s")
+#else
+// NONMATCHING: stack slot of mem (0x24 vs 0x20), addu operand order, .rodata vs R_ label
+void func_80801F2C_chdodgemcontrol(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = (u8 *)actor_getAdditionalMem(func_80106790(arg0->unk3C), 0);
+    arg0->scale = 0.8f;
+    func_801032B0(arg0, D_80804ED4_chdodgemcontrol[mem[0xB6 + arg0->unk6C_0]], *(u16 *)((u8 *)arg0->unk0 + 0x16));
+    *(s32 *)&arg0->unk50 = func_800C8A98();
+    func_800C8E54(*(s32 *)&arg0->unk50, arg0->scale * 500.0f, arg0->scale * 800.0f);
+    func_800C8FB0(*(s32 *)&arg0->unk50, 0, 0, 0);
+    func_800C8CB8(*(s32 *)&arg0->unk50, arg0->position);
+    _subaddiefade_entrypoint_2(arg0);
+    switch (arg0->unk6C_0) {
+    case 0:
+        arg0->unk58 = 6.0f;
+        break;
+    case 1:
+        arg0->unk58 = 5.0f;
+        break;
+    case 2:
+        arg0->unk58 = 4.0f;
+        break;
+    }
+    mem[0xC4] = 0;
+    mem[0xC6] = 0;
+}
+#endif
 
 extern ActorData D_80804EDC_chdodgemcontrol;
 ActorData* chdodgemcontrol_entrypoint_1()
@@ -517,7 +768,64 @@ void func_80802884_chdodgemcontrol(Actor *arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_80803200_chdodgemcontrol.s")
 
+typedef struct {
+    u8 pad0[0x10];
+    f32 unk10;
+    f32 unk14;
+} DodgemMem10;
+
+typedef struct {
+    u8 pad0[0x24];
+    f32 unk24;
+    u8 pad28[0xC];
+    f32 unk34;
+} DodgemActor34;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080349C_chdodgemcontrol.s")
+#else
+// NONMATCHING: x*2.0f emitted as add.s (same value), float temp regs, vec stack slot 0x84 vs 0x80, .rodata vs R_ label
+void func_8080349C_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem10 *mem;
+    Actor *other;
+    u8 *omem;
+    Actor *o;
+    f32 v[3];
+    s32 i;
+
+    mem = (DodgemMem10 *)actor_getAdditionalMem(arg0, 0);
+    other = func_80106790(arg0->unk3C);
+    omem = (u8 *)actor_getAdditionalMem(other, 0);
+    for (i = 0; i < omem[0xC2]; i++) {
+        if (i != arg0->unk6C_0) {
+            if (0.0f < mem->unk10 || ((DodgemActor34 *)arg0)->unk34 != (f32)i) {
+                o = func_8080000C_chdodgemcontrol(other, i);
+                ml_vec3f_getVecFromYaw(v, arg0->rotation[1] + 20.0f, 325.0f);
+                ml_vec3f_add(v, arg0->position);
+                if (func_800F0064(v, 150.0f, o->position) != 0) {
+                    mem->unk10 = 1.0f;
+                    arg0->unk54 = arg0->rotation[1] - 65.0f;
+                    if (func_8080460C_chdodgemcontrol(arg0) * 0.25f < ((DodgemActor34 *)arg0)->unk24) {
+                        ((DodgemActor34 *)arg0)->unk24 -= func_8080458C_chdodgemcontrol(arg0) * 2.0f;
+                    }
+                    mem->unk14 = 0.25f;
+                }
+                ml_vec3f_getVecFromYaw(v, arg0->rotation[1] - 20.0f, 325.0f);
+                ml_vec3f_add(v, arg0->position);
+                if (func_800F0064(v, 150.0f, o->position) != 0) {
+                    mem->unk10 = 1.0f;
+                    arg0->unk54 = arg0->rotation[1] + 65.0f;
+                    if (func_8080460C_chdodgemcontrol(arg0) * 0.25f < ((DodgemActor34 *)arg0)->unk24) {
+                        ((DodgemActor34 *)arg0)->unk24 -= func_8080458C_chdodgemcontrol(arg0) * 2.0f;
+                    }
+                    mem->unk14 = 0.25f;
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_8080372C_chdodgemcontrol(Actor *arg0, f32 arg1, f32 arg2)
 {
@@ -539,7 +847,48 @@ void func_8080372C_chdodgemcontrol(Actor *arg0, f32 arg1, f32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808037C8_chdodgemcontrol.s")
+#else
+// NONMATCHING: frame size 0x60 vs 0x50 and spill slots, one float temp reg (f0 vs f12), .rodata vs R_ label
+void func_808037C8_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem10 *mem;
+    DodgemF32x3 sp3C;
+    f32 r;
+    f32 lo;
+    f32 hi;
+    f32 x;
+    f32 z;
+    f32 yaw;
+    f32 a;
+    f32 b;
+
+    mem = (DodgemMem10 *)actor_getAdditionalMem(arg0, 0);
+    r = rand_fBounded(0.6f, 0.75f);
+    lo = 720.0f * r;
+    x = arg0->position[0];
+    hi = -720.0f * r;
+    if (lo < x || x < hi || lo < (z = arg0->position[2]) || z < hi) {
+        sp3C = D_80804FA0_chdodgemcontrol;
+        yaw = func_80102D78(arg0, sp3C.v);
+        a = rand_fBounded(15.0f, 70.0f);
+        b = rand_fBounded(15.0f, 70.0f);
+        func_8080372C_chdodgemcontrol(arg0, a + yaw, yaw - b);
+        if (func_8080460C_chdodgemcontrol(arg0) * 0.5f < ((DodgemActor34 *)arg0)->unk24) {
+            ((DodgemActor34 *)arg0)->unk24 -= func_8080458C_chdodgemcontrol(arg0);
+        }
+        if (((DodgemActor34 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0) * 0.5f) {
+            ((DodgemActor34 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+        }
+        mem->unk14 = 0.25f;
+    } else {
+        if (((DodgemActor34 *)arg0)->unk24 < func_8080460C_chdodgemcontrol(arg0) * 0.75f) {
+            ((DodgemActor34 *)arg0)->unk24 += func_8080458C_chdodgemcontrol(arg0);
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808039B8_chdodgemcontrol.s")
 
@@ -553,9 +902,83 @@ void func_8080422C_chdodgemcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_808042A4_chdodgemcontrol.s")
+void func_808042A4_chdodgemcontrol(Actor *arg0, s32 arg1)
+{
+    Actor *a;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080440C_chdodgemcontrol.s")
+    a = func_80106790((Unk80132ED0 *)arg0);
+    switch (arg1) {
+    case 2:
+        switch (a->unk6C_0) {
+        case 1:
+            _subaddiedialog_entrypoint_11(a->unk3C, 0x10BB, 4, a->position, 0x78);
+            break;
+        case 2:
+            _subaddiedialog_entrypoint_11(a->unk3C, 0x10BD, 4, a->position, 0x78);
+            break;
+        case 3:
+            _subaddiedialog_entrypoint_11(a->unk3C, 0x10BC, 4, a->position, 0x78);
+            break;
+        }
+    case 3:
+        switch (a->unk6C_0) {
+        case 1:
+            func_8080422C_chdodgemcontrol(a, 5);
+            break;
+        case 2:
+            func_8080422C_chdodgemcontrol(a, 7);
+            break;
+        case 3:
+            func_8080422C_chdodgemcontrol(a, 6);
+            break;
+        }
+        break;
+    case 0:
+        func_8080422C_chdodgemcontrol(a, 2);
+        break;
+    case 1:
+        func_8080422C_chdodgemcontrol(a, 4);
+        break;
+    }
+}
+
+void func_8080440C_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem10 *mem;
+
+    mem = (DodgemMem10 *)actor_getAdditionalMem(arg0, 0);
+    arg0->scale = 0.65f;
+    ml_vec3f_clear((f32 *)mem);
+    ((f32 *)mem)[3] = 0.0f;
+    switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+    case 0:
+    case 1:
+    case 2:
+        switch (arg0->unk6C_0) {
+        case 0:
+            func_80103140(arg0, 0x828, *(u16 *)((u8 *)arg0->unk0 + 0x16));
+            func_800904F4(0x27, arg0->unk0);
+            func_800904C8(0x74);
+            arg0->unk64_20 = 1;
+            break;
+        case 1:
+            func_8080422C_chdodgemcontrol(arg0, 5);
+            break;
+        case 2:
+            func_8080422C_chdodgemcontrol(arg0, 7);
+            break;
+        case 3:
+            func_8080422C_chdodgemcontrol(arg0, 6);
+            break;
+        }
+        break;
+    case 3:
+        if (arg0->unk6C_0 < _gcstatusDll_entrypoint_11()) {
+            arg0->unk64_29 = 1;
+        }
+        break;
+    }
+}
 
 void func_8080455C_chdodgemcontrol(Actor *arg0)
 {
@@ -620,7 +1043,52 @@ f32 func_808046EC_chdodgemcontrol(Actor *arg0)
     return 0.0f;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080476C_chdodgemcontrol.s")
+void func_8080476C_chdodgemcontrol(Actor *arg0)
+{
+    Actor *other;
+    u8 *omem;
+    Actor *a;
+    Actor *o;
+    s32 idx;
+    s32 cnt;
+    s32 j;
+    f32 sp48[3];
+
+    other = func_80106790(arg0->unk3C);
+    omem = (u8 *)actor_getAdditionalMem(other, 0);
+    if (((u32)*(u8 *)((u8 *)other + 0x79) >> 4) == 3) {
+        if (arg0->unk50 <= 0.0f) {
+            idx = rand_iBounded(0, omem[0xC5]);
+            if (*(omem + idx + 0xAC) == 1) {
+                ((DodgemActor34 *)arg0)->unk34 = (f32)idx;
+            }
+            arg0->unk50 = rand_fBounded(3.0f, 5.0f);
+        }
+        arg0->unk54 = func_800F1DF4(arg0->position, (f32 *)(omem + 0x34 + (s32)((DodgemActor34 *)arg0)->unk34 * 12));
+    } else {
+        a = func_8080000C_chdodgemcontrol(other, 0);
+        cnt = 0;
+        for (j = 1; j < omem[0xC2]; j++) {
+            if (j != arg0->unk6C_0) {
+                o = func_8080000C_chdodgemcontrol(other, j);
+                if (ml_vec3f_distance_sq(o->position, a->position) < 90000.0f) {
+                    cnt++;
+                }
+            }
+        }
+        if (cnt >= 2) {
+            if (arg0->unk50 <= 0.0f) {
+                sp48[1] = 0.0f;
+                sp48[0] = rand_fBounded(-600.0f, 600.0f);
+                sp48[2] = rand_fBounded(-600.0f, 600.0f);
+                arg0->unk54 = func_800F1DF4(arg0->position, sp48);
+                arg0->unk50 = rand_fBounded(0.5f, 1.5f);
+            }
+        } else {
+            arg0->unk54 = func_800F1DF4(arg0->position, a->position);
+        }
+    }
+}
 
 extern ActorData D_80804FAC_chdodgemcontrol;
 ActorData* chdodgemcontrol_entrypoint_2()
