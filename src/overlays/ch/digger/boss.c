@@ -278,7 +278,7 @@ void func_80807640_chdiggerboss(Actor*);
 void func_80807664_chdiggerboss(Actor*);
 void func_80807698_chdiggerboss(Actor*, s32);
 void func_80807754_chdiggerboss(Actor*, s32, f32);
-void func_8080783C_chdiggerboss(Actor*, s32);
+s32 func_8080783C_chdiggerboss(Actor*, s32);
 void func_80807B18_chdiggerboss(Actor*);
 void func_80807B4C_chdiggerboss(Actor*);
 void func_80807B54_chdiggerboss(Actor*);
@@ -382,6 +382,7 @@ extern s16 D_8080A206_chdiggerboss[][4];
 extern f32 D_8080A208_chdiggerboss[][2];
 extern s32 D_8080A240_chdiggerboss;
 extern f32 B_8080A300_chdiggerboss[3];
+void func_800FE850(void);
 extern s32 D_8080A25C_chdiggerboss;
 extern s32 D_8080A2B8_chdiggerboss;
 extern s32 D_8080A294_chdiggerboss;
@@ -3498,7 +3499,80 @@ void func_80807754_chdiggerboss(Actor* arg0, s32 arg1, f32 arg2) {
 }
 
 //Grunty
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/func_8080783C_chdiggerboss.s")
+#else
+// NONMATCHING: stack frame 0x48 vs 0x50 (vec local 8 bytes lower), rodata label only
+s32 func_8080783C_chdiggerboss(Actor* arg0, s32 arg1) {
+    DiggerBossAdditionalMem0* mem;
+    Actor* sp;
+    f32 sp3C[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0U);
+    sp = func_80802228_chdiggerboss(arg0);
+    func_800D2498(0x10B, func_80802314_chdiggerboss(), 0);
+    if (character_includedInTransformMask(character_getActiveIndex(), 0x10000) != 0) {
+        if (_subaddieskeleton_entrypoint_2(func_80802228_chdiggerboss(arg0)->unk0, 7, sp3C) != 0) {
+            if (func_8010CFBC(sp3C, 0, 0x32) != 0) {
+                mem->unkA0 = 1;
+                arg0->unk74_17 = mem->unkA0;
+                func_800FE850();
+                _gcgoto_entrypoint_1(0x18A, 1);
+            }
+        }
+    }
+    switch (mem->unkA3) {
+        case 0:
+            if (timer_reachedZero(&mem->unk9C) != 0) {
+                for (i = 0; i < 4; i++) {
+                    if (mem->unkA2 & (1 << i)) {
+                        func_80805448_chdiggerboss(sp, i, 1);
+                    }
+                }
+                mem->unkA3 = 1;
+                mem->unk9C = 2.0f;
+            }
+            break;
+        case 1:
+            if (timer_reachedZero(&mem->unk9C) != 0) {
+                for (i = 0; i < 4; i++) {
+                    if (mem->unkA2 & (1 << i)) {
+                        func_80805448_chdiggerboss(sp, i, 0);
+                    }
+                }
+                mem->unkA3 = 2;
+                mem->unk9C = 0.8f;
+            }
+            break;
+        case 2:
+            for (i = 0; i < 4; i++) {
+                if (mem->unkA2 & (1 << i)) {
+                    func_80805448_chdiggerboss(sp, i, rand_percentChance(0.5f) != 0 ? 0 : 1);
+                }
+            }
+            if (timer_reachedZero(&mem->unk9C) != 0) {
+                for (i = 0; i < 4; i++) {
+                    if (mem->unkA2 & (1 << i)) {
+                        func_80805448_chdiggerboss(sp, i, 0);
+                    }
+                }
+                mem->unkA3 = 0;
+                mem->unk9C = 2.0f;
+            }
+            break;
+    }
+    if (timer_reachedZero_dupe(&mem->unk98) != 0 && mem->unkA0 == 0) {
+        if (func_80802170_chdiggerboss(arg0, 0xA) == 0) {
+            func_80803660_chdiggerboss(arg0, 0x1728, 0x106);
+        }
+        func_808041E4_chdiggerboss(func_80802228_chdiggerboss(arg0), 2);
+        func_80805D64_chdiggerboss(arg0, arg1);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80807B18_chdiggerboss(Actor* arg0) {
 	DiggerBossAdditionalMem0* temp_v0;
