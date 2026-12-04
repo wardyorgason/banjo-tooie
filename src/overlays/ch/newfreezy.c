@@ -40,6 +40,10 @@ extern void func_800D93A0(f32[4], f32[3]);
 extern void func_800D9470(f32[4], f32[4], f32[4]);
 extern void func_800DFB40(s32, s32, f32[4]);
 extern void func_800DFF2C(s32, s32, f32[4]);
+extern void func_800AE40C(s16, s32, s32);
+extern void func_800F23D0(MtxF*, s32, s32);
+extern f32 sqrtf(f32);
+extern s32 D_80801950_chnewfreezy[3];
 
 void func_80800000_chnewfreezy()
 {
@@ -172,7 +176,48 @@ void func_80800974_chnewfreezy(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800AA4_chnewfreezy.s")
+#else
+// NONMATCHING: frame 184 vs 176, local slots (rot 0x5C vs 0x54, pos 0x74 vs 0x60, mtx 0x68 vs 0x48), temp regs
+typedef struct {
+    u8 pad0[0x48];
+    f32 unk48;
+    u8 pad4C[0x14];
+} NfEntry;
+
+void func_80800AA4_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    NfEntry* p;
+    MtxF mtx;
+    f32 pos[3];
+    s32 rot[3];
+    s32 skel;
+    s32 model;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800AE40C(arg0->unk0->unk10, arg1, func_800DF324());
+    model = func_800AE080(arg0->unk0->unk10);
+    i = 0;
+    if ((arg0->unk6C_0 & 0x1FF) != 0)
+    {
+        do
+        {
+            skel = _dbskeleton_entrypoint_4(arg1, i);
+            rot[0] = D_80801950_chnewfreezy[0];
+            rot[1] = D_80801950_chnewfreezy[1];
+            rot[2] = D_80801950_chnewfreezy[2];
+            mlMtxSet(func_800ADE50((void*)model, arg1, skel));
+            mlMtxGet(&mtx);
+            func_800F23D0(&mtx, (s32)pos, (s32)rot);
+            p->unk48 = sqrtf(pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]);
+            i++;
+            p++;
+        } while ((u32)i < (u32)(arg0->unk6C_0 & 0x1FF));
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800BFC_chnewfreezy.s")
