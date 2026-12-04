@@ -358,7 +358,67 @@ s32 func_808006B4_gczoombox(ZoomboxStruct* arg0, s32 arg1)
     return temp;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808006E0_gczoombox.s")
+#else
+// NONMATCHING: register allocation, pointer walk vs index, addr scheduling only
+void func_808006E0_gczoombox(ZoomboxStruct* arg0, s32 arg1)
+{
+    u8* buf = (u8*)D_80803E80_gczoombox;
+    u8* out = (u8*)arg0;
+    u8* q;
+    s32 i = 0;
+    s32 j = 0;
+    s32 k;
+
+    if (arg1 > 0) {
+        do {
+            if (i != 0) {
+                if (rand2_f() < 0.5f) {
+                    q = buf + i;
+                    if (rand2_f() < 0.8f) {
+                        *q = 1;
+                    } else {
+                        *q = 0;
+                    }
+                    i++;
+                }
+            } else {
+                buf[i] = 1;
+                i++;
+            }
+            j++;
+        } while (j < arg1 && i < 0x20);
+    }
+    buf[i] = 0;
+    i++;
+    j = 0;
+    for (k = 0; k < i; k++) {
+        if (buf[k] == 1) {
+            if (buf[k + 1] == 1) {
+                if (buf[k + 2] == 1) {
+                    if (rand2_f() < 0.3f) {
+                        out[0xF0 + j] = 1;
+                    } else {
+                        out[0xF0 + j] = 2;
+                    }
+                } else if (rand2_f() < 0.5f) {
+                    out[0xF0 + j] = 2;
+                } else {
+                    out[0xF0 + j] = (((u8*)arg0)[0x1D1] - 4) / 2;
+                }
+            } else {
+                out[0xF0 + j] = ((u8*)arg0)[0x1D1] - 6;
+            }
+            j++;
+        }
+        out[0xF0 + j] = 0;
+        j++;
+    }
+    ((u8*)arg0)[0x1D2] = j;
+    ((u8*)arg0)[0x1D0] = 0;
+}
+#endif
 
 u8 func_800C429C(s32, s32);
 void func_800C34CC(u8, s32);
