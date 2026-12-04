@@ -57,9 +57,6 @@ void func_8080007C_chpotogoldbits(Actor* arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800188_chpotogoldbits.s")
-
-extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, void*);
 extern void _subaddieaudioloop_entrypoint_4(Actor*, f32*, u32, void*);
 extern void _subaddieaudioloop_entrypoint_2(Actor*);
@@ -73,6 +70,108 @@ extern void func_800EFE50(f32*, f32*, f32*, f32);
 extern void func_800FFA88(Unk80132ED0*);
 extern f32 D_80800968_chpotogoldbits;
 extern s32 D_80800978_chpotogoldbits;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldbits/func_80800188_chpotogoldbits.s")
+#else
+// NONMATCHING: p spilled at sp+0x28 not sp+0x2C, zero float args built with mtc1/mfc1 not li, .rodata vs R_ label
+void func_80800188_chpotogoldbits(Actor* arg0)
+{
+    f32* p;
+
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80103110(arg0, 0);
+        break;
+    case 2:
+        p = arg0->position;
+        if (!arg0->unk74_30) {
+            arg0->unk74_30 = 1;
+            _subaddieaudioquick_entrypoint_2(arg0, p, &D_80800978_chpotogoldbits);
+        }
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[7])) {
+            func_80101FDC(arg0, 3);
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, p, 1, &D_80800968_chpotogoldbits);
+        break;
+    case 3:
+        p = arg0->position;
+        _subaddieaudioloop_entrypoint_4(arg0, p, 1, &D_80800968_chpotogoldbits);
+        if (timer_reachedValueInc((f32*)&arg0->actorData[3], arg0->unk54)) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, p, &D_80800978_chpotogoldbits);
+            func_80101FDC(arg0, 4);
+        }
+        break;
+    case 4:
+        func_80103110(arg0, 0);
+        break;
+    case 5:
+        p = arg0->position;
+        if (!arg0->unk74_30) {
+            arg0->unk74_30 = 1;
+            _subaddieaudioquick_entrypoint_2(arg0, p, &D_80800978_chpotogoldbits);
+        }
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[7])) {
+            func_80101FDC(arg0, 6);
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, p, 1, &D_80800968_chpotogoldbits);
+        break;
+    case 6:
+        p = arg0->position;
+        _subaddieaudioloop_entrypoint_4(arg0, p, 1, &D_80800968_chpotogoldbits);
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[3])) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, p, &D_80800978_chpotogoldbits);
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    case 8:
+        if (!arg0->unk74_30) {
+            arg0->unk74_30 = 1;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800978_chpotogoldbits);
+        }
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[7])) {
+            func_80101FDC(arg0, 9);
+        }
+        break;
+    case 9:
+        if (timer_reachedValueInc((f32*)&arg0->actorData[3], arg0->unk54)) {
+            _subaddieaudioloop_entrypoint_2(arg0);
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800978_chpotogoldbits);
+            arg0->unk74_30 = 0;
+            func_80101FDC(arg0, 0xA);
+        }
+        _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, &D_80800968_chpotogoldbits);
+        break;
+    case 10:
+        if (!arg0->unk74_30) {
+            arg0->unk74_30 = 1;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80800978_chpotogoldbits);
+        }
+        if (timer_reachedZero_dupe((f32*)&arg0->actorData[7])) {
+            arg0->unk50 = 0.5f;
+            func_80101FDC(arg0, 0xB);
+        }
+        break;
+    case 11:
+        if (timer_reachedZero_dupe(&arg0->unk50)) {
+            func_800FFA88(arg0->unk0);
+        }
+        arg0->alpha = (u32)ml_map_f(arg0->unk50, 0.5f, 0.0f, 255.0f, 0.0f);
+        break;
+    case 7:
+        break;
+    }
+    arg0->unk58 = func_800F12D4(*(f32*)&arg0->actorData[3], 0.0f, arg0->unk54, 0.0f, 1.0f);
+    func_800EFE50(arg0->position, (f32*)&arg0->actorData[4], (f32*)&arg0->actorData[0], arg0->unk58);
+    if (*(f32*)&arg0->actorData[7] != 0.0f) {
+        arg0->position[1] += func_80013970(ml_map_f(*(f32*)&arg0->actorData[7], 0.3f, 0.0f, 0.0f, 1.0f) * 180.0f) * 20.0f;
+    }
+}
+#endif
+
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
 extern void _chpotogoldbits_entrypoint_1(void);
 
 #ifndef NONMATCHING
