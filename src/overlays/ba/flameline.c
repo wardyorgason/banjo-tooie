@@ -30,6 +30,13 @@ extern s16 D_80800784_baflameline[];
 extern s32 D_808006F0_baflameline[];
 extern s32 D_80800738_baflameline[];
 
+typedef struct {
+    u32 unk0[3];
+} BaFlamelineBits;
+
+extern BaFlamelineBits D_80800798_baflameline[];
+void func_8008EEC4(PlayerState*, f32*, f32, s32);
+
 s32 baflameline_entrypoint_0() 
 {
     return 0x28;
@@ -118,4 +125,50 @@ void baflameline_entrypoint_6(PlayerState* self, f32 arg1)
     FLAME(self)->unk18 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/flameline/baflameline_entrypoint_7.s")
+#else
+// NONMATCHING: stack slots (116/104 vs 112/100), 0.5f rematerialised, 0.1f label spelling
+void baflameline_entrypoint_7(PlayerState* self)
+{
+    s32 i;
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 half;
+
+    if (FLAME(self)->unk18 == 0.0f)
+    {
+        if (FLAME(self)->unk24 != 0)
+        {
+            func_800C8FE0(FLAME(self)->unk24, 0);
+        }
+        return;
+    }
+    ml_getScaledVec3f(sp74, FLAME(self)->unkC, FLAME(self)->unk18);
+    ml_vec3f_add(sp74, FLAME(self)->unk0);
+    func_800C3058(FLAME(self)->unk20, (s32)ml_map_f(FLAME(self)->unk18, 0.0f, 300.0f, 5000.0f, 32000.0f));
+    func_800C35E8(FLAME(self)->unk20, sp74);
+    func_800C3BDC(FLAME(self)->unk20);
+    if (FLAME(self)->unk24 != 0)
+    {
+        half = FLAME(self)->unk18 * 0.5f;
+        func_800EFE50(sp68, (f32*)FLAME(self), sp74, 0.5f);
+        func_800C8FE0(FLAME(self)->unk24, 1);
+        func_800C8CB8(FLAME(self)->unk24, sp68);
+        func_800C8E54(FLAME(self)->unk24, half, FLAME(self)->unk18);
+        func_800C8E84(FLAME(self)->unk24, D_80800798_baflameline[func_8001210C(1)].unk0);
+    }
+    for (i = 0; i < 2; i++)
+    {
+        func_800EFE50(sp68, (f32*)FLAME(self), sp74, rand_fBounded(0.0f, 0.1f));
+        func_80800184_baflameline(self, sp68);
+        func_800EFE50(sp68, (f32*)FLAME(self), sp74, rand_fBounded(0.0f, 0.1f));
+        func_80800184_baflameline(self, sp68);
+    }
+    for (i = 0; i != 3; i++)
+    {
+        func_800EFE50(sp68, (f32*)FLAME(self), sp74, (i + 0.5f) / 3.0f);
+        func_8008EEC4(self, sp68, 45.0f, 0x26D);
+    }
+}
+#endif
