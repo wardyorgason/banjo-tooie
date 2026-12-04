@@ -7,7 +7,9 @@
 #include "core2/1ED8C80.h"
 #include "core2/1EDCA30.h"
 #include "core2/1EA1DA0.h"
+#include "core2/1EA4CD0.h"
 #include "su/baddiedialog.h"
+#include "su/baddietaxi.h"
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x50];
@@ -23,6 +25,12 @@ extern s32 func_8010CA74(f32*, u32);
 extern s32 _subaddietaxi_entrypoint_16();
 extern s32 _gccubesearch_entrypoint_12(f32*, s32);
 
+void func_80800050_chfactorybattery(Actor*, s32);
+void func_80800760_chfactorybattery(Actor*);
+s32 func_808001F8_chfactorybattery(Actor*, s32, s32);
+void func_8080150C_chfactorybattery(Actor*, s32);
+void func_8080130C_chfactorybattery(Actor*, s32);
+void func_80102FDC(Actor*, f32);
 s32 func_80800678_chfactorybattery(Actor*);
 s32 func_80800480_chfactorybattery(void);
 s32 func_808004E8_chfactorybattery(void);
@@ -52,7 +60,42 @@ s32 func_8080000C_chfactorybattery(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_80800050_chfactorybattery.s")
+#else
+// NONMATCHING: register numbers only (t7/t5/t0 vs t7/t4/t9 for the andi $s1,0x1FF temps, t2..t4 vs t1..t2 for the case-1 byte update); same instructions, order, frame
+void func_80800050_chfactorybattery(Actor* arg0, s32 arg1)
+{
+    f32 sp24[3];
+
+    switch (func_800CB3E0(arg1)) {
+    case 1:
+        arg0->unk6C_0 = arg1;
+        func_80102FDC(arg0, 0.45f);
+        func_8080130C_chfactorybattery(arg0, 6);
+        *(u8*)((u8*)arg0 + 0x64) |= 1;
+        break;
+    case 3:
+        arg0->unk6C_0 = arg1;
+        func_80102FDC(arg0, 0.45f);
+        _subaddietaxi_entrypoint_10(arg0, arg1, 4);
+        break;
+    case 4:
+        arg0->rotation[1] = func_80800580_chfactorybattery(sp24);
+        arg0->unk6C_0 = arg1;
+        func_80102FDC(arg0, 0.45f);
+        _subaddietaxi_entrypoint_0(arg0, arg1, sp24, 3);
+        break;
+    case 6:
+        break;
+    }
+    if (arg0 != NULL) {
+        if (arg0->unk6C_21 == 0) {
+            arg0->unk6C_0 = arg1;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_8080019C_chfactorybattery.s")
