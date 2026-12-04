@@ -206,10 +206,6 @@ void func_80800358_gczoombox(ZoomboxStruct* arg0, f32 arg1) {
     arg0->unk1F0 = arg1;
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800364_gczoombox.s")
-#else
-// NONMATCHING: ret spill slot sp+0x18 vs sp+0x1C
 f32 _glintrosyncDll_entrypoint_5(void);
 
 typedef struct {
@@ -223,6 +219,10 @@ typedef struct {
     f32 unk1F0;
 } ZoomboxLocalE;
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800364_gczoombox.s")
+#else
+// NONMATCHING: ret spill slot sp+0x18 vs sp+0x1C
 f32 func_80800364_gczoombox(ZoomboxStruct* arg0)
 {
     ZoomboxLocalE* p = (ZoomboxLocalE*)arg0;
@@ -244,7 +244,29 @@ f32 func_80800364_gczoombox(ZoomboxStruct* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808003D8_gczoombox.s")
+#else
+// NONMATCHING: result copied through v1 (move v1,v0 / move v0,v1) and an extra trailing jr; original uses v0 only
+s32 func_808003D8_gczoombox(ZoomboxStruct* arg0, f32 arg1, f32 arg2)
+{
+    ZoomboxLocalE* p = (ZoomboxLocalE*)arg0;
+    s32 ret;
+
+    if (p->unk1E4_2) {
+        ret = arg1 <= arg2;
+        if (ret) {
+            return arg2 < p->unk1EC;
+        }
+    } else {
+        ret = arg2 <= arg1;
+        if (ret) {
+            return p->unk1EC < arg2;
+        }
+    }
+    return ret;
+}
+#endif
 
 void gczoombox_entrypoint_17(ZoomboxStruct*);
 
@@ -354,7 +376,27 @@ u8 func_808008F4_gczoombox(ZoomboxStruct* arg0, s32 arg1, s32 arg2)
     return id;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80800964_gczoombox.s")
+typedef struct {
+    u8 pad0[0x1E4];
+    u32 unk1E4_21 : 11;
+    u32 unk1E4_20 : 1;
+    u32 unk1E4_0 : 20;
+} ZoomboxLocalF;
+
+void func_80800964_gczoombox(ZoomboxStruct* arg0)
+{
+    s32 i;
+
+    func_800D52B0();
+    func_80800000_gczoombox(arg0);
+    func_808000DC_gczoombox(arg0);
+    for (i = 0; i < 8; i++) {
+        arg0->unk17C[i] = 0;
+    }
+    arg0->unk171 = 0;
+    ((ZoomboxBytes*)arg0)->unk1E5 &= 0xFFEF;
+    arg0->unk174 = ((ZoomboxLocalF*)arg0)->unk1E4_20;
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808009E4_gczoombox.s")
 
