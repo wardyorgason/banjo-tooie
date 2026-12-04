@@ -1,10 +1,13 @@
 #define collectable_isSpawned collectable_isSpawned_header_proto
+#define _subaddiefind_entrypoint_0 _subaddiefind_entrypoint_0_header_proto
 #include "common.h"
 #include "core2/1E93440.h"
 #include "core2/1E965B0.h"
 #include "core2/1ED8C80.h"
 #include "su/baddiedialog.h"
 #undef collectable_isSpawned
+#undef _subaddiefind_entrypoint_0
+Actor *_subaddiefind_entrypoint_0(f32 *, s32, s32, s32 *);
 
 /* prototypes and data for this worker's functions */
 void func_8080014C_chcollballcontrol(Actor *arg0);
@@ -1193,7 +1196,90 @@ void func_808044F4_chcollballcontrol(Actor *arg0)
     func_800BD09C(*(unkfunc_800BCE84 **)actor_getAdditionalMem(arg0, 0));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_8080451C_chcollballcontrol.s")
+#else
+// NONMATCHING: stack slot numbers/frame size, float scratch regs and float-temp spill placement, .rodata vs R_ labels; reads uninitialised sp3C like the original
+Actor *func_8080451C_chcollballcontrol(Actor *arg0)
+{
+    Actor *s0;
+    Actor *v3;
+    f32 *pos;
+    s32 sp3C;
+    s32 sp40;
+    f32 f2;
+    f32 f12;
+    f32 f0;
+
+    pos = arg0->position;
+    s0 = _subaddiefind_entrypoint_0(pos, 0x1A1, -1, &sp40);
+    if (s0 == NULL) {
+        s0 = _subaddiefind_entrypoint_0(pos, 0x1A2, -1, &sp40);
+        if (s0 == NULL) {
+            s0 = _subaddiefind_entrypoint_0(pos, 0x1A3, -1, &sp40);
+            if (s0 == NULL) {
+                return NULL;
+            }
+        }
+    } else {
+        if ((s0->unk70_10 == 2 && func_800F0064(pos, 100.0f, s0->position) == 0) || s0->unk70_10 == 6 ||
+            s0->unk70_10 == 4 || s0->unk70_10 == 3) {
+            switch (s0->unk70_10) {
+            case 2:
+                v3 = _subaddiefind_entrypoint_0(pos, 0x1A1, 2, &sp40);
+                break;
+            case 3:
+                v3 = _subaddiefind_entrypoint_0(pos, 0x1A1, 3, &sp40);
+                break;
+            case 6:
+                v3 = _subaddiefind_entrypoint_0(pos, 0x1A1, 6, &sp40);
+                break;
+            case 4:
+                v3 = _subaddiefind_entrypoint_0(pos, 0x1A1, 4, &sp40);
+                break;
+            default:
+                v3 = (Actor *)sp3C;
+                break;
+            }
+            if (v3 != NULL && (v3->unk70_10 == 1 || v3->unk70_10 == 3)) {
+                s0 = v3;
+            }
+        }
+    }
+    if (s0->unk70_10 == 2) {
+        f2 = 0.0f;
+        f12 = ml_normalizeAngle_f(s0->unk54 - func_80102D78(arg0, (f32 *)((u8 *)s0 + 0x18)));
+        if (f12 < 90.0f) {
+            f2 = s0->unk50 * 0.0066666668f;
+            f12 = s0->unk54 + 65.0f;
+        } else if (135.0f < f12) {
+            f2 = s0->unk50 * 0.0066666668f;
+            f12 = s0->unk54 - 65.0f;
+        } else {
+            f0 = s0->unk50;
+            if (10.0f < f0) {
+                f2 = f0 * 0.0028571428f;
+            }
+        }
+        if (f2 < 25.0f) {
+            f2 = 25.0f;
+        }
+        if (f2 < 30.0f) {
+            arg0->unk54 = func_80102D78(arg0, (f32 *)((u8 *)s0 + 0x18));
+            if (func_80102CF4(arg0, 45.0f) == 0 && func_80102CF4(arg0, 90.0f) != 0) {
+                if (rand_f() < 0.8f) {
+                    func_8080324C_chcollballcontrol(arg0, 8);
+                }
+            }
+        }
+        func_800EFCD8((f32 *)((u8 *)arg0 + 0x18), f12, f2);
+        ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), s0->position);
+        return s0;
+    }
+    ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), s0->position);
+    return s0;
+}
+#endif
 
 extern CollBallVec D_808050C0_chcollballcontrol;
 void func_8080405C_chcollballcontrol(Actor *arg0);
