@@ -249,7 +249,112 @@ void func_8080052C_gcdialogexec(GcDialogExec* arg0)
 }
 #endif
 
+typedef struct {
+    u8 pad0[0x15E];
+    u16 flip : 1;
+    u16 rest : 15;
+} GcDialogBitsFlip;
+
+typedef struct {
+    u8 hi : 2;
+    u8 mid : 2;
+    u8 lo : 4;
+} GcDialogByte11C;
+
+s32 _gczoombox_entrypoint_39(s32);
+
+#define GD_B116(i) (*(u8*)((u8*)arg0 + 0x116 + (i)))
+#define GD_S118(i) (*(s16*)((u8*)arg0 + 0x118 + (i)*2))
+#define GD_P104(i) (*(u8**)((u8*)arg0 + 0x104 + (i)*4))
+#define GD_P10C(i) (*(u8**)((u8*)arg0 + 0x10C + (i)*4))
+#define GD_B11C(i) (*(u8*)((u8*)arg0 + 0x11C + (i)))
+#define GD_IDX() ((u32) * (u16*)((u8*)arg0 + 0x15E) >> 15)
+#define GD_FLIP() (((GcDialogBitsFlip*)arg0)->flip = ((GcDialogBitsFlip*)arg0)->flip ^ 1)
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_8080064C_gcdialogexec.s")
+#else
+// NONMATCHING: registers/scheduling, byte at 0x11C reloaded per case instead of kept in a register, pointer walk in the -7 loop, jump table label
+s32 func_8080064C_gcdialogexec(GcDialogExec* arg0)
+{
+    s32 idx;
+    s32 v;
+    s32 t;
+
+    idx = GD_IDX();
+    GD_S118(idx) = *(s16*)(GD_P104(idx) + GD_B116(idx) * 8);
+    idx = GD_IDX();
+    GD_P10C(idx) = *(u8**)(GD_P104(idx) + GD_B116(idx) * 8 + 4);
+    idx = GD_IDX();
+    v = GD_S118(idx);
+    switch (v) {
+    case -8:
+        func_80800478_gcdialogexec(arg0, *GD_P10C(idx));
+        GD_B116(GD_IDX())++;
+        return 1;
+    case -9:
+        GD_B116(idx)++;
+        return *GD_P10C(GD_IDX()) + 1;
+    case -2:
+        *(u8*)((u8*)arg0 + 0x158) = *GD_P10C(idx);
+        GD_B116(idx)++;
+        return 1;
+    case -1:
+        return 1;
+    default:
+        break;
+    }
+    if (arg0->unk120[idx] == 0 || _gczoombox_entrypoint_39(arg0->unk120[idx]) != 0 ||
+        ((GcDialogByte11C*)&GD_B11C(GD_IDX()))->mid != 0) {
+        GD_FLIP();
+        return 0;
+    }
+    idx = GD_IDX();
+    switch (GD_S118(idx)) {
+    case -11:
+    case -10:
+        do {
+            GD_B116(idx)++;
+            idx = GD_IDX();
+            GD_S118(idx) = *(s16*)(GD_P104(idx) + GD_B116(idx) * 8);
+            idx = GD_IDX();
+        } while (GD_S118(idx) == -10 || GD_S118(idx) == -11);
+        return 1;
+    case -4:
+        GD_B11C(idx) = (GD_B11C(idx) & 0xFF3F) | 0x40;
+        GD_B11C(GD_IDX()) = (GD_B11C(GD_IDX()) & 0xFFCF) | 0x10;
+        *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+        GD_FLIP();
+        return 0;
+    case -5:
+        GD_B11C(idx) = GD_B11C(idx) & 0xFF3F;
+        GD_B11C(GD_IDX()) = (GD_B11C(GD_IDX()) & 0xFFCF) | 0x10;
+        *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+        GD_FLIP();
+        return 0;
+    case -7:
+        t = GD_B116(idx) * 8;
+        while (*(s16*)(GD_P104(idx) + t) < -5) {
+            t += 8;
+        }
+        GD_B11C(idx) = GD_B11C(idx) & 0xFF3F;
+        GD_B116(GD_IDX())++;
+        GD_FLIP();
+        return 1;
+    case -6:
+        GD_B11C(idx) = GD_B11C(idx) & 0xFF3F;
+        GD_B116(GD_IDX())++;
+        GD_FLIP();
+        *(u8*)((u8*)arg0 + 0x15E) |= 0x40;
+        return 1;
+    case -9:
+    case -8:
+    default:
+        GD_B116(idx)++;
+        return 1;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/exec/func_80800A50_gcdialogexec.s")
