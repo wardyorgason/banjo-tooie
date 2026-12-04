@@ -186,13 +186,10 @@ void func_8080057C_chterryegg(Actor* arg0)
     func_801088A8(arg0, 0x10002000, 0, 0);
 }
 
-// R_80801228_chterryegg + 0xE is a byte table inside the rodata the jump table sits in; it cannot be linked as C yet.
-// Removing the pragma gives BUILD_ERROR (link), so this C was checked against the .s by hand, not diffed.
-#ifndef NONMATCHING
+//R_80801228_chterryegg needs something special maybe after data migration
+#ifndef NON_MATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/terryegg/func_808005C4_chterryegg.s")
 #else
-// NONMATCHING: unverified by diff (needs the rodata byte table at 0x80801236 and its own jump table)
-extern u8 D_80801236_chterryegg[];
 void func_808005C4_chterryegg(Actor* arg0)
 {
     s32 sp44;
@@ -235,7 +232,7 @@ void func_808005C4_chterryegg(Actor* arg0)
                 _subaddieDll_entrypoint_4(arg0, 1U);
                 if (*sp40 != -1)
                 {
-                    _capod_entrypoint_13(arg0->unk0, NULL, D_80801236_chterryegg[arg0->unk74_7], 0x31U);
+                    _capod_entrypoint_13(arg0->unk0, NULL, R_80801228_chterryegg[0xE + arg0->unk74_7], 0x31U);
                     func_801058C4(arg0, *sp40, 200.0f, 1U);
                 }
             }
