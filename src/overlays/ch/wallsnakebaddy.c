@@ -122,7 +122,62 @@ void func_80800000_chwallsnakebaddy(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wallsnakebaddy/func_8080027C_chwallsnakebaddy.s")
+#else
+// NONMATCHING: sp54 vector at sp+0x5C vs 0x54, s0/s2 register choice, addiu scheduling, .rodata vs R_ label
+void func_8080027C_chwallsnakebaddy(Actor* arg0, void* arg1)
+{
+    f32 sp54[3];
+    s16* p;
+    u8* q;
+    s32 v;
+    u32 state;
+    s32 a1;
+    s32 s0;
+
+    state = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+    s0 = (state == 4 || state == 5) ? 1 : 0;
+    a1 = (state == 1 || func_801072A8(arg0) != 0) ? 0 : 1;
+    func_800DF744(3, a1);
+    func_800DF744(4, s0 ^ 1);
+    func_800DF744(5, s0);
+    func_80101870(arg0, arg1);
+    if (arg0->unk7C_12) {
+        if (arg0->unk64_20) {
+            arg0->unk64_20 = 0;
+            arg0->unk64_19 = 1;
+            func_800DBEFC(func_80104130(), 4, sp54);
+            q = D_8080075C_chwallsnakebaddy;
+            p = (s16*)D_80800750_chwallsnakebaddy;
+            do {
+                v = func_800B53A4(*q);
+                func_800BA670(v, *p);
+                func_800BABB8(v, sp54, sp54, arg0->scale, D_80800764_chwallsnakebaddy);
+                func_800BA22C(v, *q);
+                p = (s16*)((u8*)p + 2);
+                q += 1;
+            } while (p != (s16*)&D_8080075A_chwallsnakebaddy);
+            v = func_800B53A4(5);
+            func_800BABB8(v, sp54, NULL, arg0->scale, D_80800720_chwallsnakebaddy);
+            func_800BABB8(v, sp54, NULL, arg0->scale, D_8080078C_chwallsnakebaddy);
+            func_800BA22C(v, 5);
+        }
+        if (arg0->unk64_19) {
+            if (func_801072A8(arg0) != 0) {
+                arg0->unk64_19 = 0;
+            }
+            func_800DBEFC(func_80104130(), 4, sp54);
+            if ((func_8001211C() & 1) == 1) {
+                v = func_800B53A4(1);
+                func_800BABB8(v, sp54, NULL, arg0->scale * 0.35f, D_80800720_chwallsnakebaddy);
+                func_800BAB80(v, D_80800798_chwallsnakebaddy);
+                func_800BA22C(v, 1);
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wallsnakebaddy/func_808004FC_chwallsnakebaddy.s")
@@ -145,7 +200,28 @@ void func_808004FC_chwallsnakebaddy(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/wallsnakebaddy/func_808005D8_chwallsnakebaddy.s")
+#else
+// NONMATCHING: original keeps an unreachable `b; move v0,zero; li v0,1` tail that IDO drops here (dead code only)
+s32 func_808005D8_chwallsnakebaddy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp1C[3];
+
+    switch (arg1) {
+    case 0x40:
+        func_808004FC_chwallsnakebaddy(arg0, *(s32*)&arg2);
+        return 1;
+    case 0x97:
+        ml_vec3f_getVecFromYaw(sp1C, *(f32*)((u8*)arg0 + 0x48), 150.0f);
+        func_80101010(sp1C);
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800650_chwallsnakebaddy()
 {

@@ -66,7 +66,61 @@ void vplight_entrypoint_1(void* arg0)
 {
     heap_free(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/func_80800134_vplight.s")
+#else
+// NONMATCHING: uses s0 and a frame, registers differ; compiler folds (f-arg2)<0 to f<arg2 (same value)
+void func_80800134_vplight(u8* arg0, f32* arg1, f32 arg2, s32* arg3, s32* arg4) {
+    s16* q;
+    s32 i;
+    f32 f;
+    f32 s;
+    f32 d0;
+    f32 d1;
+    s32 a;
+    s32 b;
+    s32 lo;
+    s32 hi;
+
+    q = (s16*)arg0;
+    i = 0;
+    do {
+        f = *arg1;
+        arg1++;
+        s = *(f32*)(arg0 + 0x18);
+        d0 = f - arg2;
+        d1 = f + arg2;
+        a = (s32)(s * d0);
+        b = (s32)(s * d1);
+        if (d0 < 0.0f) {
+            a--;
+        }
+        if (d1 < 0.0f) {
+            b--;
+        }
+        lo = q[0];
+        q++;
+        hi = q[2];
+        if (a < lo) {
+            a = lo;
+        }
+        if (hi < a) {
+            a = hi;
+        }
+        if (b < lo) {
+            b = lo;
+        }
+        if (hi < b) {
+            b = hi;
+        }
+        *arg3 = a - lo;
+        arg3++;
+        *arg4 = b - lo;
+        arg4++;
+        i += 2;
+    } while (i != 6);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_2.s")
@@ -159,7 +213,83 @@ void func_80800518_vplight(s32 arg0, s32* arg1) {
     arg1[2] = sp1C[2] * 16384.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_3.s")
+#else
+// NONMATCHING: registers/frame (0xA8 vs 0xB0), pointer-walk vs indexed rec[i+2], 0x10000 const not hoisted
+void vplight_entrypoint_3(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
+    s32 pos[3];
+    s32 scale[3];
+    s32 coord[3];
+    u8* end;
+    u8* rec;
+    u8* p;
+    s32 i;
+    s32 id;
+    s32 dw;
+    s32 dh;
+    s32 dv;
+    s32 d2;
+    s32 amt;
+    s32 t;
+    s32 v;
+
+    rec = arg0 + arg1 * 16;
+    if (rec[1] == 0) {
+        return;
+    }
+    end = arg2 + arg3 * 16;
+    i = 0;
+    do {
+        if (rec[i + 2] != 0) {
+            break;
+        }
+        i++;
+    } while (i != 0xE);
+    if (i >= 0xE) {
+        return;
+    }
+    for (; i < 0xE; i++) {
+        id = rec[i + 2];
+        if (id != 0) {
+            func_808004B0_vplight(id, pos);
+            func_80800518_vplight(id, scale);
+            func_800C8900(id, coord);
+            for (p = arg2; p < end; p += 16) {
+                dw = pos[0] - *(s16*)(p + 0);
+                dh = pos[1] - *(s16*)(p + 2);
+                dv = pos[2] - *(s16*)(p + 4);
+                d2 = (u32)dw * dw + (u32)dh * dh + (u32)dv * dv;
+                if (d2 < scale[1]) {
+                    amt = d2;
+                    if (d2 != 0) {
+                        amt = (s32)(sqrtf((f32)d2) * 256.0f);
+                    }
+                    t = 0x10000;
+                    if (scale[0] < amt) {
+                        t = (0x4000 - ((s32)((u32)scale[2] * (amt - scale[0])) >> 8)) << 2;
+                    }
+                    v = *(u8*)(p + 0xC) + ((s32)((u32)coord[0] * t) >> 16);
+                    if (v >= 0x100) {
+                        v = 0xFF;
+                    }
+                    *(u8*)(p + 0xC) = v;
+                    v = *(u8*)(p + 0xD) + ((s32)((u32)coord[1] * t) >> 16);
+                    if (v >= 0x100) {
+                        v = 0xFF;
+                    }
+                    *(u8*)(p + 0xD) = v;
+                    v = *(u8*)(p + 0xE) + ((s32)((u32)coord[2] * t) >> 16);
+                    if (v >= 0x100) {
+                        v = 0xFF;
+                    }
+                    *(u8*)(p + 0xE) = v;
+                }
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/light/vplight_entrypoint_4.s")

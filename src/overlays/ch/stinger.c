@@ -112,7 +112,47 @@ void func_80800218_chstinger(Actor *arg0) {
 
 void func_8080025C_chstinger(s32 arg0) {}
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800264_chstinger.s")
+#else
+// NONMATCHING: stack slots of the two vec3 arrays (0x88/0x94 vs 0x68/0x84) and s5/s6 swapped
+s32 func_80800264_chstinger(Actor *arg0, f32 *arg1) {
+    f32 sp84[3];
+    f32 sp68[3];
+    u8 *mem;
+    f32 *s3;
+    s32 s4;
+    s32 s5;
+    s32 i;
+    f32 best;
+    f32 dist;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    s3 = (f32 *)(mem + 0x18);
+    best = 0.0f;
+    s4 = -1;
+    s5 = *(s8 *)mem;
+    for (i = 0; i < character_getMaxCharacters(); i++) {
+        if (func_800F6438(i) == 0) {
+            continue;
+        }
+        if (i == s5) {
+            continue;
+        }
+        character_getCoords(i, sp68);
+        dist = ml_vec3f_distance_sq(sp68, s3);
+        if (s4 >= 0 && !(dist < best)) {
+            continue;
+        }
+        if (func_800F0734(s3, arg0->position, sp68, 55.0f, 120.0f, sp84, sp84) != 0) {
+            s4 = i;
+            best = dist;
+            ml_vec3f_copy(arg1, sp84);
+        }
+    }
+    return s4;
+}
+#endif
 
 s32 func_808003B0_chstinger(Actor *arg0) {
     f32 sp2C[3];
@@ -125,7 +165,60 @@ s32 func_808003B0_chstinger(Actor *arg0) {
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/func_80800420_chstinger.s")
+#else
+// NONMATCHING: stack layout shifted 4 bytes (frame 0x50 vs 0x48), sp3C!=0 tested directly (orig via sltu), scheduling
+void func_80800420_chstinger(Actor *arg0) {
+    u8 *mem;
+    f32 sp44;
+    f32 sp40;
+    s32 sp3C;
+    s32 sp38;
+    f32 *sp24;
+    f32 *sp20;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp44 = *(f32 *)(mem + 0x14);
+    sp40 = time_getDelta();
+    sp20 = (f32 *)(mem + 0x18);
+    sp24 = arg0->position;
+    switch (arg0->unk70_10) {
+    case 2:
+        if (*(u8 *)(mem + 0x28) != 0) {
+            *(u8 *)(mem + 0x28) = 0;
+            sp38 = 0;
+        } else {
+            _sumissilehome_entrypoint_6(arg0, mem);
+            sp38 = func_8010B990(arg0, 0x100004);
+        }
+        if (sp38 == 0x20) {
+            func_8010AA78(arg0->position);
+        }
+        func_80800218_chstinger(arg0);
+        arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + sp40 * 1200.0f);
+        func_80103014(arg0);
+        actor_enableCollision(arg0);
+        func_800CB840(4, (s32)arg0);
+        sp3C = func_800CD820(arg0->unk0, sp20, sp24, 80.0f);
+        func_800CB870();
+        actor_disableCollision(arg0);
+        if (sp38 == 0x20 || sp3C != 0 || 5000.0f < *(f32 *)(mem + 0x24)) {
+            func_8080015C_chstinger(arg0, 3);
+        }
+        if (func_808003B0_chstinger(arg0)) {
+            func_8080015C_chstinger(arg0, 3);
+        }
+        break;
+    case 3:
+        actor_mark_delete(arg0);
+        break;
+    }
+    *(f32 *)(mem + 0x14) = sp44 + sp40;
+    *(f32 *)(mem + 0x24) += ml_vec3f_distance(sp24, sp20);
+    ml_vec3f_copy(sp20, sp24);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/stinger/chstinger_entrypoint_0.s")
