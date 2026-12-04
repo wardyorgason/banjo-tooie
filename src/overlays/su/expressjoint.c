@@ -120,7 +120,74 @@ void suexpressjoint_entrypoint_2(SuEJObj *arg0, s16 arg1) {
 }
 #endif
 
+typedef struct {
+    /* 0x00 */ f32 unk0;
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ s16 unk6;
+    /* 0x08 */ u8 unk8;
+    u8 pad9[3];
+    /* 0x0C */ f32 weights[4];
+    /* 0x1C */ f32 sum;
+    /* 0x20 */ u8 unk20[4];
+} SuEJObj3;
+
+extern s32 func_800D52F4(s32);
+extern s32 func_800D52A4(void);
+extern s32 func_800D5298(void);
+extern f32 time_getDelta(void);
+extern f32 func_800F15F8(f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressjoint/suexpressjoint_entrypoint_3.s")
+#else
+// NONMATCHING: register allocation (s0 vs temp regs spilled around calls), frame size, pointer walk vs indexed unk20, add.s operand order, .rodata labels
+void suexpressjoint_entrypoint_3(s32 arg0, SuEJObj3* obj, s32 arg2)
+{
+    f32 tmp[4];
+    f32 f0;
+    f32 f;
+    s32 i;
+    s32 t2;
+
+    t2 = D_80801818_suexpressjoint[obj->unk6].unkA;
+    obj->sum = 0.0f;
+    if (arg2 != 0 && func_800D52F4(arg0) == obj->unk4) {
+        t2 = func_800D52A4() - 1;
+        if (t2 < 0) {
+            t2 = D_80801818_suexpressjoint[obj->unk6].unkA;
+        }
+        if (func_800D5298() != 0) {
+            obj->unk0 = 0.05f;
+        }
+        if (obj->unk0 > 0.0f) {
+            obj->unk0 = obj->unk0 - time_getDelta();
+        } else if (obj->unk0 < 0.0f) {
+            t2 = D_80801818_suexpressjoint[obj->unk6].unkA;
+            obj->unk0 = 0.0f;
+        }
+        f0 = (f32)(100 - obj->unk8) * 0.2f;
+        if (f0 < 2.0f) {
+            f0 = 2.0f;
+        }
+        obj->unk8 = (u32)func_800F15F8((f32)(u32)obj->unk8, 100.0f, f0);
+    } else {
+        f = (f32)(u32)obj->unk8;
+        obj->unk8 = (u32)(f - f * 0.2f);
+    }
+    for (i = 0; i < D_80801818_suexpressjoint[obj->unk6].unkC; i++) {
+        tmp[i] = (f32)(u32)D_80801818_suexpressjoint[obj->unk6].data[t2 * 4 + i];
+        f = (f32)(u32)obj->unk20[i];
+        obj->unk20[i] = (u32)(f + (tmp[i] - f) * 0.15f);
+        obj->weights[i] = (f32)(u32)obj->unk20[i] * 0.01f;
+        obj->sum += obj->weights[i];
+    }
+    if (obj->sum != 0.0f) {
+        for (i = 0; i < D_80801818_suexpressjoint[obj->unk6].unkC; i++) {
+            obj->weights[i] = obj->weights[i] / obj->sum;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressjoint/suexpressjoint_entrypoint_4.s")
