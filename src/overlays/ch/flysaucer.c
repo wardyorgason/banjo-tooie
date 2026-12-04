@@ -242,7 +242,78 @@ s32 func_80800758_chflysaucer(s16 arg0)
     return count;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808007C4_chflysaucer.s")
+#else
+// NONMATCHING: frame 0x80 vs 0x70, extra sll/sra pair on loop counters, pointer arrays in registers
+void _suspline_entrypoint_20(Actor *, s32, s32, s32, s32, s32);
+f32 *_suspline_entrypoint_10(void *, s16);
+s32 _suspline_entrypoint_11(void *, s16);
+void _suspline_entrypoint_0(void *, s16, s32);
+void _cadbfunc_entrypoint_0(s32 *);
+void _cadbfunc_entrypoint_10(s32 *);
+void _cadbfunc_entrypoint_12(s32 *);
+void _cadbfunc_entrypoint_14(s32 *);
+void func_800F0EF0(s32, f32 *);
+
+void func_808007C4_chflysaucer(Actor *arg0, s16 arg1)
+{
+    u8 *mem;
+    void *spline;
+    f32 *p[2];
+    s32 *q[3];
+    s32 sp44;
+    s32 n;
+    s16 i;
+    s16 j;
+    s16 k;
+    s32 flag;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    n = func_80800758_chflysaucer(arg1);
+    if (*(u8 *)(mem + 0x26) == 1) {
+        flag = 1;
+    } else {
+        flag = 0;
+    }
+    _suspline_entrypoint_20(arg0, n, 2, 3, 0, 0);
+    spline = actor_getAdditionalMem(arg0, 1);
+    i = 0;
+    do {
+        p[i] = _suspline_entrypoint_10(spline, i);
+        i++;
+    } while (i < 2);
+    j = 0;
+    do {
+        q[j] = (s32 *)_suspline_entrypoint_11(spline, j);
+        j++;
+    } while (j < 3);
+    k = 0;
+    while (arg1 != -1) {
+        func_800A5800(arg1);
+        if (k == 0 && flag) {
+            ml_vec3f_copy(p[0], arg0->position);
+            p[0][1] += 175.0f;
+        } else {
+            _cadbfunc_entrypoint_0((s32 *)p[0]);
+        }
+        _cadbfunc_entrypoint_2(q[0]);
+        _cadbfunc_entrypoint_10(q[0]);
+        _cadbfunc_entrypoint_12(q[0]);
+        _cadbfunc_entrypoint_14(q[0]);
+        _cadbfunc_entrypoint_29(8, &sp44);
+        _suspline_entrypoint_0(spline, k, sp44);
+        p[0] += 3;
+        p[1] += 3;
+        q[0] += 1;
+        q[1] += 1;
+        q[2] += 1;
+        k++;
+        _cadbfunc_entrypoint_16((s32 *)&arg1);
+    }
+    func_800F0EF0(n, _suspline_entrypoint_10(spline, 1));
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808009DC_chflysaucer.s")
 
