@@ -214,4 +214,131 @@ void fxrain_entrypoint_8(FxRain* arg0)
     }
 }
 
+f32 time_getDelta(void);
+int ml_timer_update(f32* timer, f32 delta);
+void func_800C37E0(u8 id, f32, f32, f32);
+void func_80800000_fxrain(FxRain* arg0);
+
+typedef struct {
+    /* 0x00 */ f32 pos[3];
+    /* 0x0C */ f32 vel[3];
+    /* 0x18 */ u8 unk18;
+} FxRainParticle2;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/fx/rain/fxrain_entrypoint_9.s")
+#else
+// NONMATCHING: sp44 vector at sp+0x3C instead of sp+0x44; float constants rodata labels
+void fxrain_entrypoint_9(FxRain* arg0)
+{
+    f32 delta;
+    s32 i;
+    f32 sp44[3];
+    FxRainParticle2* part;
+    f32 lim;
+
+    delta = time_getDelta();
+    func_800E3980(sp44);
+    ml_getdiff_vec3f(arg0->unk10, sp44, arg0->unk4);
+    ml_vec3f_copy(arg0->unk4, sp44);
+    if (func_800A5490() != 0)
+    {
+        vector_clear(arg0->unk20);
+    }
+    if (vector_size(arg0->unk20) > 0)
+    {
+        if (arg0->unk0 == 0)
+        {
+            arg0->unk0 = func_800C2E04();
+            func_800C330C(arg0->unk0, 3);
+            func_800C301C(arg0->unk0, 0x465);
+            func_800C37E0(arg0->unk0, 0.95f, 1.05f, 0.01f);
+            func_800C3A40(arg0->unk0, 3.0f, 12960000.0f, 0.0f);
+            func_800C3418(arg0->unk0, 2);
+            func_800C316C(arg0->unk0, 0x1388, 0x1770, 5.0f);
+            func_800C3BDC(arg0->unk0);
+        }
+    }
+    else if (arg0->unk0 != 0)
+    {
+        func_800C2FDC(arg0->unk0);
+        arg0->unk0 = 0;
+    }
+    for (i = 0; i < vector_size(arg0->unk20); i++)
+    {
+        part = vector_at(arg0->unk20, i);
+        part->pos[0] += part->vel[0] * delta;
+        part->pos[1] += part->vel[1] * delta;
+        part->pos[2] += part->vel[2] * delta;
+        if (part->pos[1] < sp44[1] - 500.0f)
+        {
+            if (part->unk18 == 0)
+            {
+                vector_erase(arg0->unk20, i);
+                i--;
+            }
+        }
+    }
+    arg0->unk1C++;
+    if (arg0->unk1C < vector_size(arg0->unk20))
+    {
+        lim = 2200.0f;
+        if (lim * lim < ml_vec3f_distance_sq(vector_at(arg0->unk20, arg0->unk1C), sp44))
+        {
+            vector_erase(arg0->unk20, arg0->unk1C);
+        }
+    }
+    else
+    {
+        arg0->unk1C = 0;
+    }
+    if (arg0->unk30 != 0)
+    {
+        arg0->unk34 += delta;
+        if ((&arg0->unk38)[arg0->unk30] <= arg0->unk34)
+        {
+            arg0->unk30++;
+            arg0->unk34 = 0.0f;
+            if (arg0->unk30 >= 5)
+            {
+                arg0->unk30 = 1;
+            }
+        }
+        if (arg0->unk30 == 1)
+        {
+            arg0->unk38 = (1.0f - arg0->unk34 / arg0->unk3C) * 0.1f;
+        }
+        else if (arg0->unk30 == 2)
+        {
+            arg0->unk38 = 0.01f;
+        }
+        else if (arg0->unk30 == 3)
+        {
+            arg0->unk38 = arg0->unk34 / arg0->unk44 * 0.1f;
+        }
+        else
+        {
+            arg0->unk38 = 0.01f;
+        }
+        if (arg0->unk38 <= 0.01f)
+        {
+            arg0->unk38 = 0.01f;
+        }
+    }
+    if (ml_timer_update(&arg0->unk2C, delta) != 0)
+    {
+        if (arg0->unk28 == 1 && func_800A5490() == 0 && arg0->unk30 != 4)
+        {
+            func_80800000_fxrain(arg0);
+        }
+        if (arg0->unk30 != 0)
+        {
+            arg0->unk2C = arg0->unk38;
+        }
+        else
+        {
+            arg0->unk2C = 0.01f;
+        }
+    }
+}
+#endif

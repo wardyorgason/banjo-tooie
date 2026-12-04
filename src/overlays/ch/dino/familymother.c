@@ -93,7 +93,140 @@ void func_808000A0_chdinofamilymother(Actor* arg0)
     func_8080096C_chdinofamilymother(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/familymother/func_80800218_chdinofamilymother.s")
+#else
+// NONMATCHING: scheduling of the jump-table index addiu (hoisted) and jtbl/rodata labels
+s32 func_80800218_chdinofamilymother(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u32 lo;
+    u32 hi;
+
+    switch (arg1)
+    {
+    case 0x1F:
+        func_801015D0(arg0);
+        if (D_80801344_chdinofamilymother[arg0->unk70_10].unk0 != 0x3AC)
+        {
+            func_800DF744(2, 1);
+            func_800DF744(3, 2);
+        }
+        else
+        {
+            func_800DF744(3, 1);
+        }
+        return 1;
+    case 0x2E:
+        switch (((s16*)&arg2)[0])
+        {
+        case 0x17BA:
+        case 0x17BB:
+        case 0x1812:
+        case 0x1813:
+        case 0x1814:
+            func_808005EC_chdinofamilymother(arg0, 2);
+            return 1;
+        case 0x17BC:
+        case 0x1815:
+            func_808005EC_chdinofamilymother(arg0, 3);
+            return 1;
+        case 0x17BD:
+            func_808005EC_chdinofamilymother(arg0, 4);
+            return 1;
+        case 0x17BE:
+        case 0x1816:
+        case 0x1817:
+            func_808005EC_chdinofamilymother(arg0, 5);
+            return 1;
+        case 0x17BF:
+        case 0x17C0:
+            func_808005EC_chdinofamilymother(arg0, 1);
+            return 1;
+        case 0x17C1:
+        case 0x180A:
+            func_808005EC_chdinofamilymother(arg0, 7);
+            return 1;
+        case 0x17C2:
+        case 0x17C6:
+        case 0x1818:
+            func_808005EC_chdinofamilymother(arg0, 9);
+            if (_glcutDll_entrypoint_23() != 0)
+            {
+                _glcutDll_entrypoint_17();
+            }
+            return 1;
+        case 0x1208:
+            func_80801228_chdinofamilymother(arg0);
+            return 1;
+        case 0x17C3:
+        case 0x17C4:
+        case 0x17C5:
+            func_808005EC_chdinofamilymother(arg0, 1);
+            return 1;
+        case 0x180B:
+        case 0x180C:
+        case 0x180D:
+        case 0x180E:
+        case 0x180F:
+        case 0x1810:
+        case 0x1811:
+        default:
+            func_80801228_chdinofamilymother(arg0);
+            return 1;
+        }
+    case 0xB:
+        switch (arg2)
+        {
+        case 9:
+            func_808005EC_chdinofamilymother(arg0, 9);
+            return 4;
+        case 0:
+        case 2:
+        case 4:
+            func_8080119C_chdinofamilymother(arg0, 2, 1, 0);
+            break;
+        }
+        return 4;
+    case 0x52:
+        _gcdialogcamera_entrypoint_4(&D_808013D0_chdinofamilymother);
+        _gcdialogcamera_entrypoint_3((f32*)&D_808013DC_chdinofamilymother, arg0->scale);
+        return 3;
+    case 0x57:
+        lo = arg2 & 0xFFFF;
+        hi = ((u32)arg2 & 0xFFFF0000) >> 16;
+        if (_gcdialogcamera_entrypoint_0(lo, hi) != 0)
+        {
+            func_8080119C_chdinofamilymother(arg0, lo, hi, 0);
+            return 2;
+        }
+        return 1;
+    case 0x33:
+        if (flag_getValue(FLAG_15E_UNK) != 0 && flag_getValue(FLAG_189_UNK) == 0 && flag_getValue(FLAG_15F_UNK) != 0 && flag_getValue(FLAG_08A_UNK) != 0)
+        {
+            func_808005EC_chdinofamilymother(arg0, 6);
+            return 1;
+        }
+        func_808005EC_chdinofamilymother(arg0, 8);
+        switch (arg2)
+        {
+        default:
+            return 1;
+        case 0:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C3, 0xC, (f32*)arg0->actorData, 0x65);
+            return 1;
+        case 1:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C4, 0xC, (f32*)arg0->actorData, 0x65);
+            func_8080119C_chdinofamilymother(arg0, 3, 1, 0x2000);
+            return 1;
+        case 2:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17C5, 0xC, (f32*)arg0->actorData, 0x65);
+            break;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_808005EC_chdinofamilymother(Actor* arg0, s32 arg1)
 {
