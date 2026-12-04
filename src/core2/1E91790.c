@@ -3,6 +3,10 @@
 
 extern s8 D_8011A630;
 extern s8 D_8011A668;
+extern s8 D_8011A690;
+extern s8 D_8011A6B0;
+extern s8 D_80127148;
+extern s8 D_80127154;
 extern s8 D_801282C5;
 extern u8 D_801282C6;
 extern s32 D_801282D0;
@@ -17,7 +21,19 @@ typedef struct {
 	/* 0x4 */ s32 unk4;
 	/* 0x8 */ s32 unk8;
 	/* 0xC */ s32 unkC;
+	/* 0x10 */ u8 pad10[0xC];
+	/* 0x1C */ f32 unk1C;
+	/* 0x20 */ u8 pad20[0x30];
+	/* 0x50 */ f32 unk50;
+	/* 0x54 */ void* unk54;
+	/* 0x58 */ void* unk58;
 } Unk80127128;
+
+typedef struct {
+	/* 0x00 */ f32 unk0;
+	/* 0x04 */ f32 unk4;
+	/* 0x08 */ u8 pad8[0x10];
+} Unk80127128Elem;
 
 typedef struct {
 	/* 0x00 */ f32 unk0;
@@ -320,6 +336,59 @@ void func_800B9108(s32 arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9170.s")
 
+void func_800E39A8(void*, void*);
+f32 func_800B2354(void*);
+s32 func_800B97A4(GraphicsBuffers*, Mtx**, void*);
+void* asset_load(s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B956C.s")
+#else
+// NONMATCHING: register allocation (s6 extra vs spilled a2), frame size 56 vs 88, scheduling only
+void func_800B956C(void)
+{
+	GraphicsBuffers* gb;
+	u8* tbl;
+	u8* data;
+	Gfx* gfx;
+	Gfx* p;
+	Unk80127128Elem* e;
+
+	if (D_80127128.ptr != 0 && D_80127128.unk4 != 0) {
+		gb = graphics_getGraphicsBuffer();
+		tbl = asset_load(0x9F4);
+		func_800E39A8(&D_80127148, &D_80127154);
+		D_80127128.unk54 = tbl + *(s32*)(tbl + 0xC) + 8;
+		data = tbl + *(s32*)(tbl + 0x10);
+		D_80127128.unk50 = func_800B2354(data);
+		gfx = gb->gfx;
+		p = gfx++;
+		p->words.w0 = 0xDB060004;
+		p->words.w1 = osVirtualToPhysical(data + 0x18);
+		p = gfx++;
+		p->words.w0 = 0xDB060008;
+		p->words.w1 = osVirtualToPhysical(tbl + *(s16*)(tbl + 8) + 0x10);
+		p = gfx++;
+		p->words.w1 = 1;
+		p->words.w0 = 0xD9FFFFFF;
+		p = gfx++;
+		p->words.w0 = 0xDE000000;
+		p->words.w1 = (u32)(&D_8011A690 - 0x80000000);
+		p = gfx++;
+		p->words.w0 = 0xDB06000C;
+		p->words.w1 = osVirtualToPhysical(&D_8011A6B0);
+		gb->gfx = gfx;
+		D_80127128.unk58 = tbl + *(s32*)(tbl + 4);
+		e = ((Unk80127128Data*)D_80127128.ptr)->unk1C;
+		while (e < (Unk80127128Elem*)((Unk80127128Data*)D_80127128.ptr)->unk1C + D_80127128.unk4) {
+			if (func_800B97A4(gb, &gb->mtx, e) == 0 && e->unk4 < D_80127128.unk1C) {
+				func_800B9108(e - (Unk80127128Elem*)((Unk80127128Data*)D_80127128.ptr)->unk1C);
+				e--;
+			}
+			e++;
+		}
+	}
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B97A4.s")
