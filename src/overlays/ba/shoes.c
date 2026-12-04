@@ -250,7 +250,66 @@ void bashoes_entrypoint_12(PlayerState *self, f32 arg1)
     SHOES(self)->unk0 = arg1;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoes/bashoes_entrypoint_13.s")
+void bashoes_entrypoint_13(PlayerState *self)
+{
+    if (SHOES(self)->unkC != 0)
+    {
+        ((void (*)(PlayerState *, s32))SHOES(self)->unkC)(self, SHOES(self)->unk4);
+    }
+    switch (SHOES(self)->unk4)
+    {
+    case 1:
+        break;
+    case 2:
+        if (baflag_isTrue(self, 0x10))
+        {
+            bashoes_entrypoint_6(self, 3);
+        }
+        else if (baflag_isTrue(self, 0x37))
+        {
+            bashoes_entrypoint_6(self, 4);
+        }
+        else if (baflag_isTrue(self, 0x38))
+        {
+            bashoes_entrypoint_6(self, 5);
+        }
+        break;
+    case 3:
+        func_80800180_bashoes(self, 0x10);
+        if (baflag_isTrue(self, 0x37))
+        {
+            bashoes_entrypoint_6(self, 4);
+        }
+        else if (baflag_isTrue(self, 0x38))
+        {
+            bashoes_entrypoint_6(self, 5);
+        }
+        break;
+    case 4:
+        timer_reachedZero(&SHOES(self)->unk14);
+        func_80800180_bashoes(self, 0x37);
+        if (baflag_isTrue(self, 0x10))
+        {
+            bashoes_entrypoint_6(self, 3);
+        }
+        else if (baflag_isTrue(self, 0x38))
+        {
+            bashoes_entrypoint_6(self, 5);
+        }
+        break;
+    case 5:
+        func_80800180_bashoes(self, 0x38);
+        if (baflag_isTrue(self, 0x10))
+        {
+            bashoes_entrypoint_6(self, 3);
+        }
+        else if (baflag_isTrue(self, 0x37))
+        {
+            bashoes_entrypoint_6(self, 4);
+        }
+        break;
+    }
+}
 
 void bashoes_entrypoint_14(PlayerState *self)
 {
