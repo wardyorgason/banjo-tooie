@@ -2,6 +2,10 @@
 
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
 extern s32 func_800CB854(s32);
+extern void func_80802594_chboilerboss(Actor*);
+extern void func_80801EB4_chboilerboss(Actor*);
+extern void func_800187B4(s32, f32, f32, f32);
+extern void _chintrotext_entrypoint_1(s32, s32, s32, s32);
 extern void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
 extern void _chbaddiesetup_entrypoint_10();
 extern void _chexploder_entrypoint_5(Actor*, s32, f32*, s32, f32, s32);
@@ -356,7 +360,58 @@ void func_80800E90_chboilerboss(Actor* arg0, Unk80132ED0* arg1)
     func_8080221C_chboilerboss(arg0, 0, 5.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800F34_chboilerboss.s")
+void func_80800F34_chboilerboss(Actor* arg0, s32 arg1) {
+    u8* mem;
+    s32 sp20;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp20 = 0;
+    func_80102424(arg0, arg1);
+    func_80802594_chboilerboss(arg0);
+    switch (arg1) {
+        case 7:
+            func_808027E4_chboilerboss(arg0, 2, 0x30, 0);
+            func_8080238C_chboilerboss(arg0, 0xF99, 0x40);
+            func_80109FE8(arg0, 0);
+            break;
+        case 8:
+            func_808027E4_chboilerboss(arg0, 4, 0x30, 0);
+            func_8080238C_chboilerboss(arg0, 0xF9A, 0x40);
+            func_80109FE8(arg0, 0);
+            break;
+        case 9:
+            func_808027E4_chboilerboss(arg0, 6, 0x30, 0);
+            func_8080238C_chboilerboss(arg0, 0xF9B, 0x40);
+            func_80109FE8(arg0, 0);
+            break;
+        case 5:
+            func_80801EB4_chboilerboss(arg0);
+            sp20 = 1;
+            break;
+        case 10:
+            sp20 = 1;
+            break;
+        case 2:
+            func_800187B4(0, 1.6f, 0.25f, 2.0f);
+            func_808024B8_chboilerboss((s32)arg0);
+            func_808027E4_chboilerboss(arg0, 0, 0x20, 0);
+            _chintrotext_entrypoint_1(0x18B9, 0, 1, 0);
+            *(s32*)(mem + 0x60) = 1;
+            break;
+        case 6:
+            sp20 = 1;
+            break;
+        case 12:
+            *((u8*)arg0 + 0x65) = *((u8*)arg0 + 0x65) & 0xFFFE;
+            break;
+        case 3:
+        case 4:
+        case 11:
+            break;
+    }
+    mem[0x58] = sp20;
+    func_808024DC_chboilerboss(arg0);
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808010F4_chboilerboss.s")
 
