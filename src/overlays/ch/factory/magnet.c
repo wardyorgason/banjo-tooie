@@ -67,8 +67,66 @@ void func_800BA5B0(void*, s32, s32);
 void func_800BABB8(void*, f32*, s32, f32, void*);
 void* func_800B53A4(s32);
 extern s32 D_808029BC_chfactorymagnet;
+s32 _gccubesearch_entrypoint_9(s32, s32*, s32);
+void _gspropctrl_entrypoint_11(s32, f32*);
+void func_800FFA88(void*);
+void func_80801508_chfactorymagnet(Actor*, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
+#else
+// NONMATCHING: the 3-element selection sort is the same work but the original is an unrolled loop (different loop shape), stack slots of sp40/sp64.. are shifted by 4, swap store order differs
+void func_80800000_chfactorymagnet(Actor* arg0)
+{
+    s32 sp84[3];
+    s32 sp7C;
+    f32 sp70[3];
+    f32 sp64[3];
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    s32 i;
+    s32 j;
+    f32 tmp;
+
+    if (_gccubesearch_entrypoint_9(0x299, sp84, 3) != 3)
+    {
+        func_800FFA88(arg0->unk0);
+        return;
+    }
+    if (_gccubesearch_entrypoint_9(0x3FC, &sp7C, 1) == 0)
+    {
+        func_800FFA88(arg0->unk0);
+        return;
+    }
+    _gspropctrl_entrypoint_11(sp84[0], sp64);
+    _gspropctrl_entrypoint_11(sp84[1], sp58);
+    _gspropctrl_entrypoint_11(sp84[2], sp4C);
+    _gspropctrl_entrypoint_11(sp7C, sp70);
+    sp40[0] = func_800EFC7C(sp70, sp64);
+    sp40[1] = func_800EFC7C(sp70, sp58);
+    sp40[2] = func_800EFC7C(sp70, sp4C);
+    for (i = 0; i < 2; i++)
+    {
+        for (j = i + 1; j < 3; j++)
+        {
+            if (sp40[j] < sp40[i])
+            {
+                tmp = sp40[i];
+                sp40[i] = sp40[j];
+                sp40[j] = tmp;
+            }
+        }
+    }
+    *(f32*)((u8*)arg0 + 0x28) = sp40[0];
+    *(f32*)((u8*)arg0 + 0x2C) = sp40[1];
+    *(f32*)((u8*)arg0 + 0x30) = sp40[2];
+    for (i = 0; i < 30; i++)
+    {
+        func_80801508_chfactorymagnet(arg0, i);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800224_chfactorymagnet.s")
 
