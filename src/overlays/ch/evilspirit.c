@@ -318,7 +318,91 @@ void func_80800718_chevilspirit(Actor *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_808007B4_chevilspirit.s")
+#else
+// NONMATCHING: original keeps &sp88/&sp7C in s2/s4 (5 saved regs, frame 0xA8); ours uses 4 saved regs (frame 0xA0), offsets shift
+void func_800A8A04(s32, s32 *, s32 *, s32 *, s32 *);
+void func_800B9990(Gfx **);
+void func_80800A4C_chevilspirit(Actor *, s32, s32, f32 *, Actor *, f32, u8 *);
+void func_80800E20_chevilspirit(Actor *, Gfx **, s32 *);
+extern u8 D_808022D4_chevilspirit[];
+extern u8 D_808022D8_chevilspirit[];
+extern u8 D_808022DC_chevilspirit[];
+
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+    s16 unkA;
+    s32 unkC[1];
+} EvilSpiritMem;
+
+void func_808007B4_chevilspirit(Actor *arg0, s32 arg1) {
+    s32 spA4;
+    s32 spA0;
+    s32 sp9C;
+    s32 sp98;
+    s32 sp94;
+    s32 sp88[2];
+    f32 sp7C[3];
+    f32 sp70[3];
+    f32 sp64[3];
+    EvilSpiritMem *mem;
+    s32 obj;
+    Gfx **gb;
+    Gfx *gfx;
+    s32 idx;
+    Actor *link;
+    Actor *actor;
+    u8 *col;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (func_800DB9B0()) {
+        return;
+    }
+    gb = (Gfx **)arg1;
+    idx = character_getActiveIndex();
+    character_getCoords(idx, sp7C);
+    func_8010FFB0(func_800F5EF8(idx), (s32)sp70, (s32)sp64);
+    func_800A8A04(func_800A89F8(), &spA4, &spA0, &sp9C, &sp98);
+    sp88[0] = ((sp9C + spA4) - 0x19) << 2;
+    sp88[1] = ((sp98 + spA0) - 0x15) << 2;
+    func_800E253C(1.5f);
+    func_800E257C((s32)(*(u8 *)((u8 *)arg0 + 0x9B) * 96) >> 8);
+    func_800E2434(1);
+    draw_2D_Image((GraphicsBuffers *)gb, asset_load(0xB81), 0, sp88);
+    func_800B9990(gb);
+    func_80800E20_chevilspirit(arg0, gb, sp88);
+    link = NULL;
+    if (mem->unk8 >= 2) {
+        obj = mem->unkC[mem->unkA];
+        if (obj != 0) {
+            if (func_801069A4((Unk80132ED0 *)obj)) {
+                link = func_80106790((Unk80132ED0 *)obj);
+            }
+        }
+    }
+    actor = actorList_getLast(&sp94);
+    while (actor != NULL) {
+        if (*(u8 *)((u8 *)actor + 0x64) & 1) {
+            col = (link == actor) ? D_808022D8_chevilspirit : D_808022DC_chevilspirit;
+            func_80800A4C_chevilspirit(arg0, (s32)gb, (s32)sp88, sp7C, actor, sp64[1], col);
+        }
+        actor = actorList_getNext(&sp94);
+    }
+    actor = (Actor *)_subaddielink_entrypoint_4((s32 *)mem);
+    if (actor) {
+        func_80800A4C_chevilspirit(arg0, (s32)gb, (s32)sp88, sp7C, actor, sp64[1], D_808022DC_chevilspirit);
+    }
+    func_80800A4C_chevilspirit(arg0, (s32)gb, (s32)sp88, sp7C, arg0, sp64[1], D_808022D4_chevilspirit);
+    gfx = (*gb)++;
+    gfx->words.w1 = 0;
+    gfx->words.w0 = 0xE7000000;
+    gfx = (*gb)++;
+    gfx->words.w1 = 0x00100000;
+    gfx->words.w0 = 0xE3000A01;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilspirit/func_80800A4C_chevilspirit.s")
