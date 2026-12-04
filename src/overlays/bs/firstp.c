@@ -3991,4 +3991,61 @@ void func_8080A03C_bsfirstp(PlayerState* arg0)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A194_bsfirstp.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/firstp/func_8080A250_bsfirstp.s")
+#else
+// NONMATCHING: base pointer held in $v0 (hoisted addiu) instead of $v1 recomputed per switch arm
+void func_8080A250_bsfirstp(PlayerState* self)
+{
+    u8* p = (u8*)self->firstp + 0x254;
+
+    switch (*(s32*)(p + 0xC))
+    {
+    case 0:
+        *(f32*)(p + 0x4C) *= 0.5f;
+        if (*(f32*)(p + 0x4C) < 1.0f)
+        {
+            *(f32*)(p + 0x4C) = 1.0f;
+        }
+        break;
+    case 1:
+        break;
+    default:
+        *(f32*)(p + 0x4C) *= 2.0f;
+        if (*(f32*)(p + 0x4C) > 32.0f)
+        {
+            *(f32*)(p + 0x4C) = 32.0f;
+        }
+        break;
+    }
+    if (*(s32*)(p + 0x14) != 0)
+    {
+        *(f32*)(p + 0x48) += *(f32*)(p + 0x4C);
+        if (*(f32*)(p + 0x48) > 300.0f)
+        {
+            *(f32*)(p + 0x48) = 300.0f;
+        }
+    }
+    else
+    {
+        *(f32*)(p + 0x48) -= 8.0f;
+        if (*(f32*)(p + 0x48) < 25.0f)
+        {
+            *(f32*)(p + 0x48) = 25.0f;
+        }
+    }
+    if (*(s32*)(p + 0x14) == *(s32*)(p + 0x10))
+    {
+        *(s32*)(p + 0xC) = *(s32*)(p + 0xC) + 1;
+    }
+    else
+    {
+        *(s32*)(p + 0xC) = 0;
+        *(s32*)(p + 0x10) = *(s32*)(p + 0x14);
+    }
+    if (*(s32*)(p + 0xC) >= 5 && *(s32*)(p + 0x14) == 0)
+    {
+        *(f32*)(p + 0x48) = 25.0f;
+    }
+}
+#endif
