@@ -552,7 +552,28 @@ void func_808010D8_chballoonburst(Actor* arg0, s32 arg1)
     _sumultiscore_entrypoint_12((u8*)actor_getAdditionalMem(arg0, 0) + 0x30, arg1, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/balloonburst/func_8080110C_chballoonburst.s")
+#else
+// NONMATCHING: default epilogue layout; original has extra dead b/li tail
+s32 func_8080110C_chballoonburst(Actor* arg0, s32 arg1, Unk8080110C arg2)
+{
+    switch (arg1) {
+    case 0x2E:
+        func_808011A8_chballoonburst(arg0, arg2.unk0, arg2.unk2);
+        return 1;
+    case 0x30:
+        return func_80801254_chballoonburst(arg0, arg2.unk0, arg2.unk2);
+    case 0x3D:
+        func_80800BE8_chballoonburst(arg0, -1);
+        return 1;
+    case 0x95:
+        func_80801290_chballoonburst(arg0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_808011A8_chballoonburst(Actor* arg0, s32 arg1, s32 arg2)
 {
