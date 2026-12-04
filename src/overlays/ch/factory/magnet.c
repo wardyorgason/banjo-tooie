@@ -81,6 +81,14 @@ void _subaddieaudioloop_entrypoint_4(Actor*, void*, s32, void*);
 extern s32 D_80802AFC_chfactorymagnet;
 extern s32 D_80802B50_chfactorymagnet;
 extern s32 D_80802B58_chfactorymagnet;
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 func_801015D0(Actor*);
+void func_800DF744(s32, s32);
+void func_800F18FC(f32*, f32*, f32*);
+f32 ml_vec3f_distance(f32*, f32*);
+void ml_translateAngleDist_3D(f32*, f32, f32, f32);
+s32 _gspropctrl_entrypoint_8(s32);
+void actor_mark_delete(Actor*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_80800000_chfactorymagnet.s")
@@ -551,7 +559,66 @@ void func_80802390_chfactorymagnet(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/magnet/func_808025B4_chfactorymagnet.s")
+#else
+// NONMATCHING: the 0x95 loop is laid out differently (loop-end test, register and stack slots); the original keeps two dead float stores (sp50/sp54), this C only makes the two rand_f calls; the 0xFFFE mask is 0xFE
+s32 func_808025B4_chfactorymagnet(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* p;
+    s32 sp60[20];
+    s32 n;
+    s32 i;
+    s32 r;
+    f32 f44;
+    f32 spd;
+    f32 sp48[3];
+
+    p = (u8*)arg0;
+    if (arg1 == 0x1F)
+    {
+        *(u8*)(p + 0x9B) = (u32)ml_map_f(arg0->unk58, *(f32*)(p + 0x34), 0.0f, 255.0f, 50.0f);
+        func_801015D0(arg0);
+        func_800DF744(1, 1);
+        r = rand_iBounded(1, 5);
+        func_800DF744(2, r);
+        return 1;
+    }
+    if (arg1 == 0x95)
+    {
+        n = _gccubesearch_entrypoint_9(0x511, sp60, 0x14);
+        if (n <= 0)
+        {
+            actor_mark_delete(arg0);
+            return 0;
+        }
+        for (i = 0; i < n; i++)
+        {
+            if (_gspropctrl_entrypoint_8(sp60[i]) == (s32)(((u32)*(u16*)(p + 0x76)) >> 7))
+            {
+                f44 = func_80103EAC(arg0);
+                rand_f();
+                rand_f();
+                _gspropctrl_entrypoint_11(sp60[i], (f32*)(p + 0x18));
+                ml_vec3f_copy((f32*)(p + 0x28), (f32*)(p + 4));
+                func_800F18FC((f32*)(p + 4), (f32*)(p + 0x18), sp48);
+                *(f32*)(p + 0x44) = sp48[0];
+                *(f32*)(p + 0x48) = sp48[1];
+                spd = ml_vec3f_distance((f32*)(p + 0x28), (f32*)(p + 0x18)) / f44;
+                *(f32*)(p + 0x38) = spd;
+                ml_translateAngleDist_3D((f32*)(p + 4), sp48[0], sp48[1], -spd);
+                p[0x65] &= 0xFE;
+                *(f32*)(p + 0x34) = rand_fBounded(2.0f, 20.0f);
+                *(f32*)(p + 0x58) = *(f32*)(p + 0x34);
+                return 1;
+            }
+        }
+        actor_mark_delete(arg0);
+        return 0;
+    }
+    return 0;
+}
+#endif
 
 void func_8080281C_chfactorymagnet(MagnetActor* arg0)
 {
