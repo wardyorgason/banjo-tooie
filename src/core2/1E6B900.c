@@ -1682,7 +1682,25 @@ void func_80094AB4(PlayerState* arg0)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6B900/func_80094B14.s")
+s32 func_80094B14(PlayerState* arg0)
+{
+    s32 item;
+
+    item = _gcegg_entrypoint_5(func_80094510(arg0));
+    if (baflag_isTrue(arg0, 0x34) != 0
+        || (func_80094348(arg0, 4) == 0 && inventory_hasZeroItems(item) != 0))
+    {
+        inventory_showValue(item);
+        func_800FC660(0xF);
+        return 0;
+    }
+    if (func_80094510(arg0) == 5) {
+        if (_character_findCharOfTransform(0x11) != -1) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 s32 func_80094BC0(PlayerState* arg0)
 {
