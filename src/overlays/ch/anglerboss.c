@@ -379,7 +379,23 @@ void func_80801A10_changlerboss(Actor *arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/func_80801AF0_changlerboss.s")
+void func_80801AF0_changlerboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp44[2];
+    f32 dt;
+    f32 sp34[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    character_getCoords(*(s16 *)(mem + 0x128), sp34);
+    func_800F18FC(arg0->position, sp34, sp44);
+    arg0->unk50 = sp44[0];
+    arg0->unk54 = sp44[1];
+    arg0->rotation[1] = func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.1f, dt + dt, dt * 60.0f);
+    arg0->rotation[0] = func_800F1FF0(arg0->rotation[0], arg0->unk50, 0.1f, dt + dt, dt * 60.0f);
+    func_80102CF4(arg0, 8.0f);
+}
 
 void func_80801BC8_changlerboss(Actor *arg0)
 {
