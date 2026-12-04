@@ -2,6 +2,15 @@
 
 extern void func_800D2498(s32 itemDisplayUI, s32 value, s32 a2);
 extern s32 func_800CB854(s32);
+extern void func_800F8300(s32, s32, f32*);
+extern void event_sendToActorsOfType(s32, s32, s32);
+extern void func_80801584_chboilerboss(Actor*, s32);
+extern void func_80800B94_chboilerboss(Actor*, s32);
+extern void func_808022BC_chboilerboss(Actor*);
+extern s32 func_80802690_chboilerboss(Actor*, s32, s32);
+extern void func_80800D50_chboilerboss(Actor*, Unk80132ED0*);
+extern void func_80800E90_chboilerboss(Actor*, Unk80132ED0*);
+extern void func_80801D80_chboilerboss(Actor*, s32, s32);
 extern s32 func_801039E4(Unk80132ED0*);
 extern s32 func_80103CB8(Actor*, s32);
 extern f32 ml_max_f(f32, f32);
@@ -268,7 +277,88 @@ void func_80800304_chboilerboss(Actor* arg0)
 }
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_80800324_chboilerboss.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/boiler/boss/func_808008B0_chboilerboss.s")
+#else
+// NONMATCHING: instruction scheduling only: addiu t6,a2,-11 hoisted one block earlier in the original; jtbl label
+s32 func_808008B0_chboilerboss(Actor* arg0, s32 arg1, s32 arg2) {
+    u8* mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x3F:
+            func_80800D50_chboilerboss(arg0, (Unk80132ED0*)arg2);
+            return 1;
+        case 0x40:
+            func_80800E90_chboilerboss(arg0, (Unk80132ED0*)arg2);
+            return 1;
+        case 0x2E:
+            func_80801D80_chboilerboss(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+            return 1;
+        case 0x3D:
+            func_80801584_chboilerboss(arg0, arg2);
+            return 1;
+        case 0x90:
+            func_808022BC_chboilerboss(arg0);
+            return 1;
+        case 0x32:
+            *(s16*)(mem + 0x64) = 1;
+            func_800F8300(character_getActiveIndex(), 2, arg0->position);
+            return 1;
+        case 0x1F:
+            func_80800B94_chboilerboss(arg0, *(s32*)&arg2);
+            return 1;
+        case 0xB:
+            switch (arg2) {
+                case 8:
+                    if (func_800D395C() != 0) {
+                        func_808026F0_chboilerboss(arg0);
+                        _gcfrontend_entrypoint_10();
+                        return 4;
+                    }
+                    func_808027E4_chboilerboss(arg0, 0x14, 0x30, 0);
+                    event_sendToActorsOfType(0x46D, 7, 0);
+                    return 4;
+                case 0x14:
+                    func_808026F0_chboilerboss(arg0);
+                    actor_mark_delete(arg0);
+                    return 4;
+                case 0x13:
+                    func_808026F0_chboilerboss(arg0);
+                    func_808024DC_chboilerboss(arg0);
+                    return 4;
+                default:
+                    return 3;
+            }
+        case 0x52:
+            _gcdialogcamera_entrypoint_3(D_80802AA0_chboilerboss, arg0->scale);
+            return 1;
+        case 0x57:
+            return func_80802690_chboilerboss(arg0, arg2 & 0xFFFF, (u32)(arg2 & 0xFFFF0000) >> 16);
+        case 0x95:
+            if (mem[0x56] != 0) {
+                func_800FDC28(1);
+                mem[0x56] = 0;
+            }
+            break;
+        case 0x96:
+            if (func_800D395C() == 0) {
+                return 0;
+            }
+            func_8080238C_chboilerboss(arg0, 0xCEB, 0x4A);
+            return 1;
+        case 0x9F:
+            func_800FDC28(0);
+            func_80800F34_chboilerboss(arg0, 4);
+            func_8080221C_chboilerboss(arg0, 0, 5.0f);
+            mem[0x55] = 0;
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
+#endif
 
 extern s32 func_801015D0(Actor*);
 
