@@ -44,6 +44,7 @@ void func_800CE88C(s32, s32);
 void func_800CE8D8(s32, f32, s32);
 s32 func_800CEAD0(s32);
 s32 func_8001211C(void);
+void func_80099B94(PlayerState*);
 
 extern s32 D_808015A0_bsstatue[];
 extern s32 D_808015B0_bsstatue[];
@@ -174,7 +175,28 @@ void bsstatue_entrypoint_1(PlayerState *self)
     func_808000C0_bsstatue(self, 75.0f);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/statue/func_808003B4_bsstatue.s")
+void func_808003B4_bsstatue(PlayerState* self)
+{
+    switch (func_8009E6EC(self)) {
+    case 0x20:
+    case 0x21:
+    case 0x23:
+    case 0x24:
+    case 0x2D:
+    case 0x2E:
+    case 0x51:
+    case 0x52:
+        func_8009E830(self, 1);
+        break;
+    case 0x82:
+        self->unk168.word = func_8001211C();
+        func_8009E830(self, 2);
+        break;
+    default:
+        func_80099B94(self);
+        break;
+    }
+}
 
 void func_80800474_bsstatue(PlayerState *self)
 {
