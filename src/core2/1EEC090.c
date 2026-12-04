@@ -19,6 +19,9 @@ void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5)
 f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
 s32 func_800CACEC(f32 *, f32 *, f32);
 void func_800CA8F4(f32 *, f32 *, f32 *);
+s32 func_800C6C94(f32*, f32, f32*, s32);
+f32 ml_vec3f_magnitude_sq(f32*);
+void ml_vec3f_translate_scale(f32*, f32*, f32);
 
 s32 func_801127A0() 
 {
@@ -298,7 +301,30 @@ s32 func_8011349C(u8* arg0, f32* arg1)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_801134F0.s")
+#else
+// NONMATCHING: float regs f20/f22/f24 assigned differently, frame 96 vs 88, rodata vs R_ label
+void func_801134F0(f32* arg0, f32 arg1)
+{
+    f32 sp54[3];
+    s32 i;
+
+    i = 0;
+    if (func_800C6C94(arg0, arg1, sp54, 0x820020) != 0) {
+        do {
+            if (ml_vec3f_magnitude_sq(sp54) < 0.01f) {
+                return;
+            }
+            ml_vec3f_translate_scale(arg0, sp54, 1.5f);
+            i++;
+            if (func_800C6C94(arg0, arg1, sp54, 0x820020) == 0) {
+                return;
+            }
+        } while (i != 1);
+    }
+}
+#endif
 
 void func_801135D0(f32* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4)
 {
