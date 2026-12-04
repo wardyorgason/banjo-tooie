@@ -11,6 +11,16 @@ extern u32 D_80802C78_chdinoboss;
 extern u32 D_80802C88_chdinoboss;
 extern u32 D_80802C98_chdinoboss;
 extern f32 D_80802CA8_chdinoboss[];
+extern u32 D_80802BEC_chdinoboss;
+extern u32 D_80802C28_chdinoboss;
+extern u32 D_80802C14_chdinoboss;
+extern u32 D_80802BF4_chdinoboss;
+extern u32 D_80802C34_chdinoboss;
+extern u32 D_80802C04_chdinoboss;
+extern s32 func_800E15CC(s32, f32, f32);
+extern void func_80018820(s32, f32, f32);
+extern s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
 
 void _chappearfx_entrypoint_1(Actor*, u32, u32, f32);
 Actor* _subaddiefind_entrypoint_2(s32, s32);
@@ -118,7 +128,20 @@ void func_80801660_chdinoboss(Actor* arg0, f32 arg1, f32 arg2) {
     func_800EEC30(arg0->position, *(f32*)(p + 0x12C) + arg1, *(f32*)(p + 0x130), *(f32*)(p + 0x134) + arg2);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808016C0_chdinoboss.s")
+void func_808016C0_chdinoboss(Actor* arg0)
+{
+    f32* pos;
+
+    pos = arg0->position;
+    if (_subaddieaudioquick_entrypoint_3(arg0, pos, &D_80802A2C_chdinoboss, 0.94f)) {
+        func_800E15CC(0, 30.0f, 0.9f);
+        func_80018820(0, 1.0f, 0.3f);
+    }
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80802BEC_chdinoboss, &D_80802C28_chdinoboss);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80802A48_chdinoboss, &D_80802C14_chdinoboss);
+    _subaddieaudioquick_entrypoint_4(arg0, pos, &D_80802BF4_chdinoboss, &D_80802C34_chdinoboss);
+    _subaddieaudioquick_entrypoint_3(arg0, pos, &D_80802C04_chdinoboss, 0.07f);
+}
 
 void func_808017A0_chdinoboss(Actor* arg0) {
     _subaddieaudioquick_entrypoint_4(arg0, arg0->position, &D_80802A48_chdinoboss, &D_80802C40_chdinoboss);
