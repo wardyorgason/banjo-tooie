@@ -14,6 +14,10 @@ void _gczoombox_entrypoint_11(s32);
 void gcnewoption_entrypoint_31(OptionState*, s32, s16);
 s32 _gczoomboxdata_entrypoint_6(s32);
 u16 _gczoomboxdata_entrypoint_5(s32);
+void func_808027DC_gcnewoption(OptionState*, s32);
+void func_80801B5C_gcnewoption(OptionState*);
+void _gczoombox_entrypoint_4(s32);
+u32 _gczoombox_entrypoint_22(ZoomboxStruct*);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -501,7 +505,78 @@ void gcnewoption_entrypoint_34(OptionState* arg0, s16 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808019D0_gcnewoption.s")
+#else
+// NONMATCHING: the zoombox pointer is kept in $s4 vs $a0/$s0/$s1 and one delay slot is filled differently
+typedef struct {
+	u8 pad[0x1C];
+	u32 unk1C_5 : 3;
+	u32 unk1C_4 : 1;
+	u32 unk1C_3 : 1;
+	u32 unk1C_0 : 3;
+	u32 unk1D_7 : 1;
+	u32 unk1D_6 : 1;
+	u32 unk1D_5 : 1;
+	u32 unk1D_4 : 1;
+	u32 unk1D_3 : 1;
+	u32 unk1D_2 : 1;
+	u32 unk1D_1 : 1;
+	u32 unk1D_0 : 1;
+	u32 unk1E;
+	u32 unk1F;
+} OptionFlagsWord;
+
+void func_808019D0_gcnewoption(OptionState* arg0) {
+	OptionFlagsWord* f = (OptionFlagsWord*)arg0;
+	s32 i;
+	s32 sel;
+	s32 idx;
+	s32 p;
+	s32 st;
+	s32 on;
+
+	if (!f->unk1D_6) {
+		sel = func_80800038_gcnewoption(arg0, arg0->unk6);
+		for (i = 0; i < arg0->unk2; i++) {
+			idx = func_80800000_gcnewoption(arg0, i);
+			p = func_80800070_gcnewoption(arg0, i);
+			func_808027DC_gcnewoption(arg0, i);
+			if (f->unk1D_3) {
+				on = 0;
+				if (sel == i) {
+					on = 1;
+				}
+				_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4), on);
+			} else {
+				_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4),
+				                         *(u8*)((u8*)arg0 + 0x218 + p));
+			}
+			if (sel == i) {
+				if (_gczoombox_entrypoint_22(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + idx * 4)) == 0) {
+					func_808010E0_gcnewoption(arg0, p);
+				}
+			}
+			on = 0;
+			if (sel == i) {
+				on = 1;
+			}
+			_gczoombox_entrypoint_21(*(s32*)((u8*)arg0 + 0x3C + idx * 4), sel == i);
+			_gczoombox_entrypoint_4(*(s32*)((u8*)arg0 + 0x3C + idx * 4));
+		}
+		func_80801B5C_gcnewoption(arg0);
+	}
+	p = *(s32*)((u8*)arg0 + 0x20);
+	if (p != 0) {
+		st = _gczoombox_entrypoint_3(p);
+		_gczoombox_entrypoint_4(p);
+		if (arg0->unk0 == 3 || arg0->unk0 == 4 || arg0->unk0 == 5) {
+			arg0->unk24 = st;
+		}
+	}
+	arg0->unkC = _gldialog_entrypoint_0();
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_80801B5C_gcnewoption.s")
 
