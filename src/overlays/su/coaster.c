@@ -505,7 +505,47 @@ s32 func_808015F8_sucoaster(Actor *arg0, void *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_13.s")
+#else
+// NONMATCHING: register numbers only (temp registers shifted)
+s32 func_800DB9B0(void);
+
+s32 sucoaster_entrypoint_13(Actor *arg0)
+{
+    u8 *mem;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk6C_0) {
+        arg0->unk6C_0 = arg0->unk6C_0 - 1;
+    }
+    if (func_800DB9B0()) {
+        return 0;
+    }
+    if (func_801072A8(arg0)) {
+        return 0;
+    }
+    if (func_80802760_sucoaster((Actor *)mem) == -1) {
+        return 0;
+    }
+    if (func_8080202C_sucoaster(arg0, mem)) {
+        if (func_80802594_sucoaster(arg0, mem)) {
+            sucoaster_entrypoint_9(arg0, 10, 0);
+            return 2;
+        }
+        if (arg0->unk6C_0) {
+            return 0;
+        }
+        if (func_808015F8_sucoaster(arg0, mem) && _suchase_entrypoint_1(arg0)) {
+            if (arg0->unk70_10 != 9 || !sucoaster_entrypoint_9(arg0, 8, 0)) {
+                sucoaster_entrypoint_9(arg0, 5, 0);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 s32 sucoaster_entrypoint_14(Actor *arg0)
 {
@@ -562,7 +602,29 @@ s32 sucoaster_entrypoint_16(Actor *arg0, s32 arg1)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/sucoaster_entrypoint_17.s")
+#else
+// NONMATCHING: stack slots (vec at sp+0x30 vs 0x28, d 4 off), guard branch shape, addu operand order, .rodata vs R_ labels
+s32 sucoaster_entrypoint_17(Actor *arg0, s32 arg1)
+{
+    u8 *d;
+    f32 sp28[3];
+
+    d = (u8 *)_sucoasterdata_entrypoint_1(*(u32 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x18) >> 28);
+    if (*(s16 *)(d + arg1 * 8 + 4) == 0) {
+        return 0;
+    }
+    func_8010D640(sp28);
+    if (6250000.0f <= ml_vec3f_distance_sq(sp28, arg0->position)) {
+        return 0;
+    }
+    func_800C4104(*(s16 *)(d + arg1 * 8 + 4),
+                  rand_fBounded(-0.05f, 0.05f) + (f32)*(s16 *)(d + arg1 * 8 + 8) * 0.00390625f,
+                  *(s16 *)(d + arg1 * 8 + 6), arg0->position, 1250.0f, 2500.0f);
+    return 1;
+}
+#endif
 
 void sucoaster_entrypoint_18(s32 arg0)
 {
