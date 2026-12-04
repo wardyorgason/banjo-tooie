@@ -11,6 +11,9 @@ s32 func_800FA8E8(s32, s32);
 int func_800FA934(s32, s32);
 void func_800FA9B4(s32, u32);
 s32 func_800FAAB4(s32, s32);
+void func_800FA130(s32, s32);
+void _scinfobar_entrypoint_2(s32);
+s32 _scinfobar_entrypoint_21(s32);
 
 typedef struct {
     s16 unk0;
@@ -34,6 +37,8 @@ typedef struct {
 }UNKD_80123880;
 
 extern UNKD_80123880 D_80123880[];
+extern UNKD_80123880 D_80123DC0[];
+extern u8 D_801357B0;
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA010.s")
 
@@ -100,7 +105,76 @@ void func_800FA240(s32 arg0, s32 arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA2C0.s")
+#else
+// NONMATCHING: register allocation, scheduling and D_80123880 base rematerialisation only
+void func_800FA2C0(void)
+{
+    UNKD_80123880 *slot;
+    f32 delta;
+    s32 i;
+    s32 step;
+
+    delta = time_getDelta();
+    slot = D_80123880;
+    for (i = 0; i < 0x30; i++, slot++) {
+        if (*(u8 *)((u8 *)slot + 0x10) != 1) {
+            continue;
+        }
+        if (!func_800FA874(i, slot->unkE)) {
+            continue;
+        }
+        if (!(0.0f <= slot->unk14)) {
+            continue;
+        }
+        slot->unk14 -= delta;
+        if (slot->unk14 < 0.0f) {
+            slot->unk14 = 0.0f;
+            func_800FA240(i, 0);
+        }
+    }
+    slot = D_80123880;
+    for (i = 0; i < 0x30; i++, slot++) {
+        if (slot->unk18 != 0) {
+            _scinfobar_entrypoint_2(slot->unk18);
+        }
+        switch (slot->unkC) {
+        case 1:
+            step = slot->unkD;
+            if ((u32)step < 10) {
+                slot->unk6 += slot->unkA * ((s8 *)D_80123DC0)[step];
+                slot->unk8 += slot->unkB * ((s8 *)D_80123DC0)[step];
+                slot->unkD = step + 1;
+            }
+            if ((u32)slot->unkD >= 10) {
+                slot->unkD = 10;
+                func_800FA130(i, 2);
+            }
+            break;
+        case 2:
+            if (_scinfobar_entrypoint_21(slot->unk18) && !slot->unk11) {
+                _scinfobar_entrypoint_6(slot->unk18, 1);
+            }
+            break;
+        case 3:
+            if (_scinfobar_entrypoint_21(slot->unk18)) {
+                step = slot->unkD;
+                if (step > 0) {
+                    slot->unkD = step - 1;
+                    slot->unk6 -= slot->unkA * ((s8 *)D_80123DC0)[step];
+                    slot->unk8 -= slot->unkB * ((s8 *)D_80123DC0)[step];
+                }
+                if (step <= 0) {
+                    slot->unkD = 0;
+                    func_800FA130(i, 0);
+                }
+            }
+            break;
+        }
+    }
+}
+#endif
 
 extern UNKD_80123880 D_801239B4[];
 extern UNKD_80123880 D_80123998[];
