@@ -3629,7 +3629,42 @@ void func_80808F44_chdiggerboss(Actor* arg0) {
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/digger/boss/chdiggerboss_entrypoint_3.s")
+#else
+// NONMATCHING: store into bnez delay slot (sh -6(a2)) vs ours before branch; beqzl vs beqz loop entry
+void chdiggerboss_entrypoint_3(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0* arg4) {
+	DiggerBossAdditionalMem0* mem;
+	u8* end;
+	s16 off;
+
+	mem = actor_getAdditionalMem(func_80106790(arg4), 0U);
+	switch (arg0) {
+	case 1:
+		end = arg1 + arg3 * 16;
+		if (arg1 < end) {
+			off = *(s16*)((u8*)mem + 0xD0);
+			do {
+				*(s16*)(arg2 + 0xA) = *(s16*)(arg1 + 0xA) + off;
+				arg1 += 0x10;
+				arg2 += 0x10;
+			} while (arg1 < end);
+		}
+		break;
+	case 2:
+		end = arg1 + arg3 * 16;
+		if (arg1 < end) {
+			off = *(s16*)((u8*)mem + 0xD2);
+			do {
+				*(s16*)(arg2 + 0xA) = *(s16*)(arg1 + 0xA) + off;
+				arg1 += 0x10;
+				arg2 += 0x10;
+			} while (arg1 < end);
+		}
+		break;
+	}
+}
+#endif
 
 void func_80809078_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2)
 {
