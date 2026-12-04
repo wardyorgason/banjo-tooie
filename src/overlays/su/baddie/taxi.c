@@ -67,7 +67,67 @@ void subaddietaxi_entrypoint_0(Actor *arg0, s32 arg1, f32 *arg2, s32 arg3) {
     p->unk1C = 0.5f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_1.s")
+#else
+// NONMATCHING: frame 8 bytes large, sp3C slot +12, pi literal in .rodata not R_ label, ret in $v1
+typedef struct {
+    f32 unk0[3];
+    f32 unkC[3];
+    f32 unk18;
+    f32 unk1C;
+} TaxiMem;
+
+s32 func_800CB518(s32);
+void func_800CB698(s32, s32);
+s32 timer_reachedZero(f32 *);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+f32 ml_mapNormal_f(f32, f32, f32);
+f32 func_8001395C(f32);
+void func_80104580(Actor *);
+void ml_vec3f_clear(f32 *);
+s32 func_800E1610(s32, f32, f32, f32 *);
+void func_80800C00_subaddietaxi(Actor *);
+
+s32 subaddietaxi_entrypoint_1(Actor *arg0, s32 arg1) {
+    TaxiMem *mem;
+    f32 sp3C;
+    f32 *pos;
+    s32 flags;
+    s32 ret;
+
+    mem = func_8010410C();
+    flags = func_800CB518(arg1);
+    func_800CB698(arg1, 6);
+    if (mem->unk1C == 0.0f) {
+        return 1;
+    }
+    if (flags & 1) {
+        _fxsparkle_entrypoint_1(arg0->position, 0xB);
+    }
+    pos = arg0->position;
+    timer_reachedZero(&mem->unk1C);
+    sp3C = ml_map_f(mem->unk1C, 0.0f, 0.5f, 0, 1.0f);
+    arg0->scale = ml_mapNormal_f(sp3C, mem->unk18, 0.05f);
+    func_800EFE50(arg0->position, mem->unkC, mem->unk0, sp3C);
+    arg0->position[1] += func_8001395C(sp3C * 3.1415927f) * 200.0f;
+    func_80104580(arg0);
+    ret = 0;
+    if (mem->unk1C == 0.0f) {
+        mem->unk18 = mem->unk1C;
+        ml_vec3f_clear(mem->unk0);
+        ml_vec3f_clear(mem->unkC);
+        if (flags & 4) {
+            func_800E1610(0, 20.0f, 0.9f, pos);
+        }
+        if (flags & 2) {
+            func_80800C00_subaddietaxi(arg0);
+        }
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 s32 func_8008FCC8(s32);
 s32 func_800905C4(s32, s32);
