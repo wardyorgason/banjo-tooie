@@ -1,5 +1,6 @@
 #include "common.h"
 #include "su/expression.h"
+#include "ca/pod.h"
 
 extern ActorData D_808010E8_chnastycavemen;
 ActorData* chnastycavemen_entrypoint_0()
@@ -108,7 +109,63 @@ s32 func_80800194_chnastycavemen(Actor* arg0, s32 arg1)
 }
 #endif
 
+extern void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
+extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, s32, s32, f32*, s32);
+extern void func_80102424(Actor*, s32);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void ml_vec3f_copy(f32*, f32*);
+extern s32 D_80801130_chnastycavemen;
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_80800268_chnastycavemen.s")
+#else
+// NONMATCHING: stack slot of mem is 0x34 instead of 0x30; jtbl label vs .rodata
+void func_80800268_chnastycavemen(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32* mem;
+    s32 dlg;
+
+    if (arg0->unk70_10 == arg1) {
+        return;
+    }
+    switch (arg1) {
+    case 2:
+        if (arg2) {
+            _capod_entrypoint_13(arg0->unk0, 0, 5, 0x2830);
+        } else {
+            _capod_entrypoint_13(arg0->unk0, 0, 1, 0x30);
+        }
+        break;
+    case 3:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801130_chnastycavemen);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x17EE, 8, arg0->position, 0x96);
+        break;
+    case 4:
+        if (activePlayer_getTransformation() == 0xB) {
+            dlg = 0x1805;
+        } else if (func_80800060_chnastycavemen()) {
+            dlg = 0x17DB;
+        } else {
+            dlg = 0x17DA;
+        }
+        _subaddiedialog_entrypoint_11(arg0->unk0, dlg, 0x6C, arg0->position, 0x96);
+        break;
+    case 5:
+        mem = actor_getAdditionalMem(arg0, 0);
+        ml_vec3f_copy(mem, arg0->position);
+        ml_vec3f_copy(mem + 3, arg0->rotation);
+        ml_vec3f_copy(mem + 6, mem);
+        ml_vec3f_copy(mem + 9, mem + 3);
+        break;
+    case 6:
+        arg0->unk64_20 = 1;
+        break;
+    default:
+        break;
+    }
+    func_80102424(arg0, arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_808003FC_chnastycavemen.s")

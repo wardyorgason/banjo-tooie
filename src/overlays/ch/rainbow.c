@@ -41,9 +41,149 @@ void func_80800000_chrainbow(Actor* arg0)
     func_80800270_chrainbow(arg0, flag_getValue(FLAG_1E1_PHYSICAL_CCL_RainbowSpawned) ? 0xD : 1);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_8080003C_chrainbow.s")
+extern void _chrainbow_entrypoint_0();
+void func_80800838_chrainbow(Actor*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800270_chrainbow.s")
+void func_8080003C_chrainbow(Actor* arg0)
+{
+    switch (arg0->unk70_10)
+    {
+        case 1:
+            if (func_801065A4(arg0))
+            {
+                func_80103110(arg0, 0);
+            }
+            break;
+        case 2:
+            if (flag_getValue(0x9DE))
+            {
+                func_80800270_chrainbow(arg0, 3);
+            }
+            break;
+        case 3:
+            if (timer_reachedValueInc(&arg0->unk58, 5.0f))
+            {
+                func_80800270_chrainbow(arg0, 4);
+            }
+            break;
+        case 4:
+            if (timer_reachedValueInc(&arg0->unk58, 6.5f))
+            {
+                func_80800270_chrainbow(arg0, 5);
+            }
+            ((f32*)arg0->actorData)[7] = ml_map_f(arg0->unk58, 5.0f, 6.5f, 0.0f, 1.0f);
+            break;
+        case 5:
+            if (timer_reachedValueInc(&arg0->unk58, 10.5f))
+            {
+                func_80800270_chrainbow(arg0, 6);
+            }
+            break;
+        case 6:
+            if (timer_reachedValueInc(&arg0->unk58, 13.5f))
+            {
+                func_80800270_chrainbow(arg0, 7);
+            }
+            break;
+        case 8:
+            if (timer_reachedValueInc(&arg0->unk58, 18.5f))
+            {
+                func_80800270_chrainbow(arg0, 9);
+            }
+            break;
+        case 12:
+            if (timer_reachedValueInc(&arg0->unk58, 20.5f))
+            {
+                func_80800270_chrainbow(arg0, 0xD);
+            }
+            ((f32*)arg0->actorData)[7] = ml_map_f(arg0->unk58, 18.5f, 20.5f, 1.0f, 0.0f);
+            break;
+        case 13:
+            if (func_801065A4(arg0))
+            {
+                if (!arg0->unk64_20)
+                {
+                    arg0->unk64_20 = 1;
+                    _glid_entrypoint_0(func_801065A4(arg0), 1, _chrainbow_entrypoint_0, arg0->unk0);
+                }
+            }
+            break;
+        case 7:
+        case 9:
+        case 10:
+        case 11:
+        default:
+            break;
+    }
+    func_80800838_chrainbow(arg0);
+    if (func_801065A4(arg0))
+    {
+        _glid_entrypoint_0(func_801065A4(arg0), 1, _chrainbow_entrypoint_0, arg0->unk0);
+    }
+}
+
+extern s32 func_800B7C54(void);
+extern void _subaddieDll_entrypoint_0(Actor*);
+
+void func_80800270_chrainbow(Actor* arg0, s32 arg1)
+{
+    switch (arg1)
+    {
+        case 1:
+            func_80103110(arg0, 0);
+            arg0->unk64_20 = 0;
+            arg0->unk64_16 = 0;
+            arg0->unk58 = 0.0f;
+            ((f32*)arg0->actorData)[7] = 0.0f;
+            break;
+        case 2:
+            func_80800440_chrainbow(arg0);
+            flag_setValueFalse(0x9DF);
+            break;
+        case 3:
+            event_sendToActorsOfType(0x2B0, 0xBB, 0xC);
+            _capod_entrypoint_13(arg0->unk0, arg0->unk0, 9, 0x810);
+            arg0->unk58 = 0.0f;
+            break;
+        case 4:
+            _fxrain_entrypoint_7(func_800B7C54());
+            _chglowbo_entrypoint_6();
+            flag_setValueTrue(0x580);
+            break;
+        case 8:
+            arg0->unk64_16 = 1;
+            ((f32*)arg0->actorData)[7] = 1.0f;
+            _capod_entrypoint_13(arg0->unk0, arg0->unk0, 0xC, 0x4810);
+            _subaddieDll_entrypoint_0(arg0);
+            break;
+        case 12:
+            arg0->unk58 = 18.5f;
+            _capod_entrypoint_13(arg0->unk0, arg0->unk0, 0x5A, 0x2810);
+            break;
+        case 13:
+            _fxrain_entrypoint_8(func_800B7C54());
+            flag_setValueFalse(0x9DE);
+            flag_setValueTrue(0x9DF);
+            flag_setValueTrue(0x1E1);
+            func_80100074(arg0, 0, 0);
+            _subaddieDll_entrypoint_0(arg0);
+            func_8010A63C(arg0);
+            arg0->unk64_20 = 0;
+            ((f32*)arg0->actorData)[7] = 0.0f;
+            arg0->unk58 = 20.5f;
+            func_80103110(arg0, 0);
+            break;
+        case 5:
+        case 6:
+        case 7:
+        case 9:
+        case 10:
+        case 11:
+        default:
+            break;
+    }
+    func_80101FDC(arg0, arg1);
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800440_chrainbow.s")
@@ -117,7 +257,72 @@ void func_8080063C_chrainbow(Actor* arg0, f32 arg1, s32 arg2)
 }
 #endif
 
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 pos[3];
+    f32 unk14[3];
+} RainbowSeg;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/rainbow/func_80800838_chrainbow.s")
+#else
+// NONMATCHING: register choice, frame size (0xA8 vs 0xB0), operand order of float adds; jtbl label vs .rodata
+void func_80800838_chrainbow(Actor* arg0)
+{
+    RainbowSeg* mem;
+    f32 a;
+    f32 b;
+    f32 c;
+    f32 yaw;
+    f32 len;
+    f32 yoff;
+    f32 sp9C[3];
+    f32 sp84[3];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg0->unk70_10)
+    {
+        case 3:
+        case 4:
+        case 5:
+            a = ml_map_f(arg0->unk58, 0.0f, 10.5f, 0.0f, 1.0f);
+            b = ml_map_f(arg0->unk58, 0.0f, 5.0f, 0.0f, 200.0f);
+            c = ml_map_f(arg0->unk58, 0.0f, 10.5f, 360.0f, 720.0f);
+            yaw = a * c * 2.0f;
+            for (i = 0; i < 6; i++)
+            {
+                ml_vec3f_copy(mem[i].pos, func_80106790(arg0->unk3C)->position);
+                ml_vec3f_getVecFromYaw(sp9C, yaw + (f32)i * 60.0f, 100.0f);
+                ml_vec3f_add(mem[i].pos, sp9C);
+                mem[i].pos[1] += b;
+                func_808005E0_chrainbow(mem[i].pos, i);
+            }
+            break;
+        case 6:
+            a = ml_map_f(arg0->unk58, 10.5f, 13.5f, 0.0f, 1.0f);
+            len = a * 1000.0f + 100.0f;
+            yoff = a * 1000.0f + 200.0f;
+            yaw = (a * 720.0f) * 2.0f;
+            for (i = 0; i < 6; i++)
+            {
+                ml_vec3f_copy(mem[i].pos, func_80106790(arg0->unk3C)->position);
+                ml_vec3f_getVecFromYaw(sp84, yaw + (f32)i * 60.0f, len);
+                ml_vec3f_add(mem[i].pos, sp84);
+                mem[i].pos[1] += yoff;
+                func_808005E0_chrainbow(mem[i].pos, i);
+            }
+            break;
+        case 8:
+            func_8080063C_chrainbow(arg0, 0.0f, 4);
+            break;
+        case 7:
+        default:
+            break;
+    }
+}
+#endif
 
 void chrainbow_entrypoint_0(Actor* arg0, RainbowCol* src, RainbowCol* dst, s32 count, Unk80132ED0* arg4)
 {
