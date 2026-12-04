@@ -6,6 +6,15 @@
 #include "core2/1EC8070.h"
 #include "core2/1EDCA30.h"
 
+typedef struct {
+    u8 pad0[0x34];
+    u32 pad34 : 16;
+    u32 flag8000 : 1;
+    u32 flag4000 : 1;
+    u32 flag2000 : 1;
+    u32 pad34b : 13;
+} ExploderPart;
+
 void func_800ADFE0(s16);
 void* func_800B26F0(void*);
 void* func_800B27E0(void*);
@@ -114,23 +123,23 @@ void func_80800154_chexploder(Actor* arg0, s32 arg1)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_808002FC_chexploder.s")
 #else
-// NONMATCHING: stack slot layout, flag tests as andi vs sll/bgez bitfield, byte vs halfword andi mask; same operations
+// NONMATCHING: stack slot layout (locals 4-12 bytes off), temp regs, .rodata vs R_ label; same operations
 s32 func_808002FC_chexploder(Actor* arg0)
 {
     u8* mem;
     u8* e;
-    s32 count;
     s32 i;
-    s32 parity;
     s32 hit;
     f32 dt;
     f32 mag;
+    s32 count;
+    f32 spB4[3];
+    s32 parity;
     f32 sp9C[3];
     f32 sp90[3];
     f32 sp84[3];
     f32 sp78[3];
     f32 sp6C[3];
-    f32 spB4[3];
 
     mem = actor_getAdditionalMem(arg0, 0);
     e = actor_getAdditionalMem(arg0, 1);
@@ -139,7 +148,7 @@ s32 func_808002FC_chexploder(Actor* arg0)
     parity = func_8001210C(1);
     *(f32*)(mem + 0x5C) += dt;
     for (i = 0; i < *(s16*)(mem + 0xE); i++, e += 0x3C) {
-        if (!(*(u32*)(e + 0x34) & 0x4000)) {
+        if (!((ExploderPart*)e)->flag4000) {
             continue;
         }
         *(f32*)(e + 0x24) += (f32)*(s16*)(e + 0x30) * dt;
@@ -154,7 +163,7 @@ s32 func_808002FC_chexploder(Actor* arg0)
         ml_vec3f_copy(sp6C, sp9C);
         ml_vec3f_add(sp6C, sp90);
         if (12250000.0f < ml_vec3f_distance_sq(sp6C, arg0->position)) {
-            *(u8*)(e + 0x36) &= 0xBF;
+            ((ExploderPart*)e)->flag4000 = 0;
             continue;
         }
         if (*(s16*)(e + 0x36) >= 0) {
@@ -164,7 +173,7 @@ s32 func_808002FC_chexploder(Actor* arg0)
                 hit = 0;
             }
             if (hit != 0) {
-                if (*(u32*)(e + 0x34) & 0x2000) {
+                if (((ExploderPart*)e)->flag2000) {
                     mag = ml_vec3f_magnitude((f32*)(e + 0x18));
                     func_800EFDE8((f32*)(e + 0x18), (f32*)(e + 0x18), spB4);
                     ml_vec3f_set_length((f32*)(e + 0x18), mag * 0.35f);
@@ -172,14 +181,14 @@ s32 func_808002FC_chexploder(Actor* arg0)
                     *(s16*)(e + 0x32) = (s16)((f32)*(s16*)(e + 0x32) * 0.35f);
                     *(u8*)(e + 0x38) += 1;
                     if (*(s16*)(mem + 0x10) < *(u8*)(e + 0x38) || (dt * mag) + (dt * mag) < 10.0f) {
-                        *(u8*)(e + 0x36) &= 0xBF;
+                        ((ExploderPart*)e)->flag4000 = 0;
                         continue;
                     }
                     func_8080067C_chexploder(arg0, e, sp6C);
                 }
             } else {
-                if (!(*(u32*)(e + 0x34) & 0x2000)) {
-                    *(u8*)(e + 0x36) |= 0x20;
+                if (!(((ExploderPart*)e)->flag2000)) {
+                    ((ExploderPart*)e)->flag2000 = 1;
                 }
             }
         }
@@ -223,7 +232,7 @@ void func_80800A18_chexploder(Actor* arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800AC8_chexploder.s")
 #else
-// NONMATCHING: register choice (s7/s8 swapped) and frame size 0x90 vs 0x88 (8 bytes of spill/local layout)
+// NONMATCHING: register choice (s7/s8 swapped), arg3 reload in v0, frame size 0x90 vs 0x88, .rodata vs R_
 void func_80800AC8_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
 {
     u8* mem;
@@ -259,16 +268,16 @@ void func_80800AC8_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
         ml_vec3f_clear((f32*)p);
         func_800EEBF0((f32*)(p + 0x18), sp6C, 1000.0f);
         if (arg3 & 0x10) {
-            p[0x36] |= 0x80;
+            ((ExploderPart*)p)->flag8000 = 1;
         }
         if (p[0x39] == 3) {
             if (arg3 & 0x20) {
-                p[0x36] |= 0x40;
+                ((ExploderPart*)p)->flag4000 = 1;
             } else {
-                p[0x36] &= 0xBF;
+                ((ExploderPart*)p)->flag4000 = 0;
             }
         } else {
-            p[0x36] |= 0x40;
+            ((ExploderPart*)p)->flag4000 = 1;
         }
         p += 0x3C;
     }
@@ -281,7 +290,7 @@ void func_80800AC8_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/exploder/func_80800D7C_chexploder.s")
 #else
-// NONMATCHING: temp register numbers, andi 0xFFBF vs 0xBF mask, .rodata vs R_ label
+// NONMATCHING: temp register (arg3 reload in v0 vs t4), .rodata vs R_ label
 void func_80800D7C_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
 {
     u8* mem;
@@ -306,16 +315,16 @@ void func_80800D7C_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
         *(f32*)(p + 0x28) = arg0->rotation[1];
         *(f32*)(p + 0x2C) = 0.0f;
         if (arg3 & 0x10) {
-            p[0x36] |= 0x80;
+            ((ExploderPart*)p)->flag8000 = 1;
         }
         if (p[0x39] == 3) {
             if (arg3 & 0x20) {
-                p[0x36] |= 0x40;
+                ((ExploderPart*)p)->flag4000 = 1;
             } else {
-                p[0x36] &= 0xBF;
+                ((ExploderPart*)p)->flag4000 = 0;
             }
         } else {
-            p[0x36] |= 0x40;
+            ((ExploderPart*)p)->flag4000 = 1;
         }
         p += 0x3C;
     }
@@ -323,14 +332,6 @@ void func_80800D7C_chexploder(Actor* arg0, Actor* arg1, f32* arg2, u32 arg3)
     ml_vec3f_clear(arg0->rotation);
 }
 #endif
-
-typedef struct {
-    u8 pad0[0x34];
-    u32 pad34 : 17;
-    u32 flag4000 : 1;
-    u32 flag2000 : 1;
-    u32 pad34b : 13;
-} ExploderPart;
 
 void func_80800F74_chexploder(Actor* arg0, s32 arg1)
 {
