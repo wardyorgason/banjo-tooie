@@ -68,6 +68,9 @@ void func_8010D930(s32, s32, f32*, s32*);
 s32 actor_disableCollision(Actor*);
 f32 func_80801ED0_chfactorytwinklies(Actor*);
 f32 func_80801FAC_chfactorytwinklies(Actor*);
+void func_800AA20C(s32, s32);
+void func_800FC6B0(u32);
+void func_808011B0_chfactorytwinklies(Actor*);
 
 extern ActorData D_80802218_chfactorytwinklies;
 ActorData* chfactorytwinklies_entrypoint_0()
@@ -340,7 +343,72 @@ s32 func_80801174_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808011B0_chfactorytwinklies.s")
+#else
+// NONMATCHING: register allocation (s1/s2, s3/s1), sortKeys spill at sp+0x60 vs sp+0x5C, swap store order
+void func_808011B0_chfactorytwinklies(Actor* arg0)
+{
+    s32 sortKeys[8];
+    void* mem;
+    s32 maxVal;
+    s32 i;
+    s32 n;
+    s32 tmp;
+    s32 msg;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    maxVal = -1;
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            tmp = ((s32*)mem)[i];
+            sortKeys[i] = tmp;
+            if (maxVal < tmp) {
+                maxVal = tmp;
+            }
+            func_800AA20C(i, tmp);
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+    i = 0;
+    if (_gcstatusDll_entrypoint_11() > 0) {
+        do {
+            if (maxVal == sortKeys[i]) {
+                ((s32*)mem)[i + 8] = 1;
+            }
+            i++;
+        } while (i < _gcstatusDll_entrypoint_11());
+    }
+    for (i = 1; i < _gcstatusDll_entrypoint_11(); i++) {
+        n = i;
+        if (n > 0) {
+            if (sortKeys[n - 1] < sortKeys[n]) {
+                do {
+                    tmp = sortKeys[n - 1];
+                    sortKeys[n - 1] = sortKeys[n];
+                    sortKeys[n] = tmp;
+                    n--;
+                } while (n >= 1 && sortKeys[n - 1] < sortKeys[n]);
+            }
+        }
+    }
+    func_800FC6B0(0x16);
+    msg = 0x1349;
+    tmp = sortKeys[0];
+    if (tmp != sortKeys[1]) {
+        msg = 0x1348;
+        i = 0;
+        while (((s32*)mem)[i] != tmp) {
+            i++;
+        }
+        ((s32*)mem)[40] = i;
+    }
+    _subaddiemulti_entrypoint_1(0, 0);
+    func_80101FDC(arg0, 5);
+    _subaddiedialog_entrypoint_11(arg0->unk0, msg, 6, 0, 0xA3);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/twinklies/func_808013BC_chfactorytwinklies.s")
