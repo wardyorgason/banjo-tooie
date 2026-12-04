@@ -339,9 +339,9 @@ s32 func_808005F0_gczoombox(u8 arg0, u8 arg1)
 }
 #endif
 
-void gczoombox_entrypoint_1(char* arg0)
+s32 gczoombox_entrypoint_1(char* arg0)
 {
-    string_length(arg0);
+    return string_length(arg0);
 }
 
 s32 func_808006B4_gczoombox(ZoomboxStruct* arg0, s32 arg1)
@@ -520,7 +520,64 @@ void func_80801BD0_gczoombox(ZoomboxStruct* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_80801C0C_gczoombox.s")
+#else
+// NONMATCHING: register allocation (s-reg numbering), a few scratch regs and extra move v0,a0 only
+s32 func_80801C0C_gczoombox(ZoomboxStruct* arg0, u8* arg1)
+{
+    u8* p = arg1;
+    s32 limit;
+    s32 font;
+    s32 brk = 0;
+    s32 idx = 0;
+    s32 width = 0;
+    s32 w;
+
+    limit = (s32)(*(f32*)((u8*)arg0 + 0x1DC) * 216.0f - 24.0f * *(f32*)((u8*)arg0 + 0x1DC));
+    if ((s32)(((u32*)arg0)[0x1E4 / 4] << 12) < 0) {
+        font = 2;
+    } else {
+        font = (((s16*)arg0)[0x1E6 / 2] < 0) ? 1 : 0;
+    }
+    while (*p != 0) {
+        if (*p == 0xFD) {
+            idx++;
+            p++;
+        } else {
+            if (func_80800E24_gczoombox(*p) != 0) {
+                w = 0x18;
+            } else {
+                w = func_800D36C4(font, *p);
+            }
+            width += w;
+            if (limit < width) {
+                if (brk == 0) {
+                    brk = idx;
+                }
+                if (*p == 0x20) {
+                    width -= w;
+                    break;
+                }
+            }
+        }
+        idx++;
+        p++;
+    }
+    if (brk != 0) {
+        if (!((f32)(width - limit) < 6.0f * *(f32*)((u8*)arg0 + 0x1DC))) {
+            idx--;
+            while (idx > 0 && arg1[idx] != 0x20) {
+                idx--;
+            }
+            if (idx == 0) {
+                idx = gczoombox_entrypoint_1((char*)arg1);
+            }
+        }
+    }
+    return idx;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_4.s")
 
