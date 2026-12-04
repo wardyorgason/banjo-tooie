@@ -35,6 +35,7 @@ extern void* func_800DE448(f32*, f32*, s32, f32*, s32);
 extern void func_800DF410(s32);
 extern void func_800DF830(s32);
 extern s32 _subaddiefade_entrypoint_0(Actor*);
+extern void func_80800824_chnewfreezy(Actor*, s32, u32, s32);
 
 void func_80800000_chnewfreezy()
 {
@@ -163,7 +164,53 @@ void func_80800BFC_chnewfreezy(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800D28_chnewfreezy.s")
+#else
+// NONMATCHING: temp regs; loop-bound reload sits in the bc1fl delay slot instead of after; a2/a3 set order
+typedef struct {
+    u8 pad0[0x54];
+    f32 unk54;
+    f32 unk58;
+    u8 pad5C[4];
+} NewfreezyEntryB;
+
+void func_80800D28_chnewfreezy(Actor* arg0, s32 arg1)
+{
+    NewfreezyEntryB* p;
+    f32 min;
+    f32 max;
+    f32 d;
+    s32 idx;
+    u32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    min = 0.0f;
+    max = 0.0f;
+    idx = -1;
+    for (i = 0; i < (arg0->unk6C_0 & 0x1FF); i++, p++)
+    {
+        d = ml_vec3f_distance((f32*)arg0->actorData, (f32*)p);
+        if (i == 0 || min < d)
+        {
+            min = d;
+        }
+        if (i == 0 || d < max)
+        {
+            max = d;
+            idx = i;
+            p->unk58 = -1.0f;
+        }
+    }
+    if (idx != -1)
+    {
+        p = actor_getAdditionalMem(arg0, 0);
+        p[idx].unk58 = 100.0f;
+        p[idx].unk54 = 0.0f;
+        func_80800824_chnewfreezy(arg0, arg1, arg0->unk6C_0 & 0x1FF, idx);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800E74_chnewfreezy.s")
 
