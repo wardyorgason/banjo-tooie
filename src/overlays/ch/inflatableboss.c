@@ -75,7 +75,119 @@ ActorData* chinflatableboss_entrypoint_0()
 {
     return &D_80802E50_chinflatableboss;
 }
+extern s16 D_80802D8C_chinflatableboss[];
+void _subaddieDll_entrypoint_10(s32, void *);
+extern s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
+extern void _chintrotext_entrypoint_2(s32);
+void func_80802AD8_chinflatableboss(Actor *, s32, s32);
+void func_8080183C_chinflatableboss(Actor *);
+typedef struct {
+    f32 pos[3];
+    s32 id;
+    s32 pad[2];
+} Ds2Marker;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080000C_chinflatableboss.s")
+#else
+// NONMATCHING: marker loop register allocation / stack slots (markers array at sp+0x3C vs sp+0x50)
+void func_8080000C_chinflatableboss(Actor *arg0)
+{
+    u8 *mem;
+    f32 *pos;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    s32 idx;
+    Ds2Marker markers[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    flag_setValueFalse(1);
+    flag_setValueFalse(2);
+    flag_setValueFalse(4);
+    flag_setValueFalse(3);
+    flag_setValueFalse(5);
+    if (flag_getValue(0x9C) && !_glcutDll_entrypoint_20()) {
+        flag_setValueTrue(3);
+        _chintrotext_entrypoint_2(1);
+        actor_mark_delete(arg0);
+        return;
+    }
+    func_80102FDC(arg0, 1.4f);
+    mem[0x494] = 1;
+    mem[0x495] = D_80802D8C_chinflatableboss[0];
+    *(f32 *)((u8 *)arg0 + 0x28) = 0.35f;
+    func_80109FE8(arg0, 0);
+    pos = arg0->position;
+    ml_vec3f_copy((f32 *)(mem + 0x1C), pos);
+    ml_vec3f_copy((f32 *)(mem + 0x28), pos);
+    ml_vec3f_copy((f32 *)(mem + 0x34), pos);
+    for (i = 0; i < 12; i++) {
+        func_80802AD8_chinflatableboss(arg0, i, 1);
+    }
+    _subaddieDll_entrypoint_10(0x154, mem);
+    _subaddieDll_entrypoint_10(0x320, mem + 8);
+    func_8080183C_chinflatableboss(arg0);
+    func_8010A85C(arg0, 2);
+    _suexpression_entrypoint_7(arg0, 1, 0x3A);
+    *(s32 *)(mem + 0x6C) = _subaddiemarker_entrypoint_1(arg0, 0x437, 0x32, (f32 *)(mem + 0x70), 0x14);
+    *(s32 *)(mem + 0x250) = _subaddiemarker_entrypoint_1(arg0, 0x437, 0x35, (f32 *)(mem + 0x254), 0x14);
+    n = _subaddiemarker_entrypoint_0(arg0, 0x3DA, (f32 *)markers, 0x14);
+    for (j = 0; j < n; j++) {
+        for (k = 0; k < n; k++) {
+            if (markers[k].id == j + 0x32) {
+                break;
+            }
+        }
+        ml_vec3f_copy((f32 *)(mem + 0x48 + j * 12), markers[k].pos);
+    }
+    if (flag_getValue(0x17F)) {
+        mem[0x498] = 5;
+    } else {
+        mem[0x498] = 1;
+    }
+    if (!character_includedInTransformMask(character_getActiveIndex(), 1)) {
+        mem[0x498] = 0;
+    }
+    if (_glcutDll_entrypoint_20()) {
+        func_8010A85C(arg0, 1);
+        if (_chcredits_entrypoint_1() == 0x36) {
+            func_80800F84_chinflatableboss(arg0, 0x12);
+        } else {
+            func_80800F84_chinflatableboss(arg0, 0x13);
+        }
+        return;
+    }
+    if (mem[0x498] == 5) {
+        idx = character_getActiveIndex();
+        mem[0x49C] = 1;
+        mem[0x496] = 1;
+        func_800F608C(idx, 1);
+        func_800F8294(idx, (f32 *)(mem + 0x54));
+        func_800F8300(idx, 2, pos);
+        func_800F497C(idx);
+        _plcamera_entrypoint_8(idx);
+        flag_setValueTrue(2);
+        func_80802A00_chinflatableboss(arg0, 0x22, 0x20);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1087, 0x107, pos, 0x3A);
+        func_80800F84_chinflatableboss(arg0, 3);
+        func_8010A85C(arg0, 1);
+        return;
+    }
+    if (func_800D395C()) {
+        *(u8 *)((u8 *)arg0 + 0x65) |= 1;
+        mem[0x498] = 2;
+        func_800F497C(character_getActiveIndex());
+        func_800F49D4(character_getActiveIndex(), (void *)func_8010D5DC, (s32)arg0->unk0);
+        func_800F4A58(character_getActiveIndex(), (s32)(mem + 0x48), 300.0f);
+        func_80802A00_chinflatableboss(arg0, 0x2F, 0x20);
+    } else {
+        *(u8 *)((u8 *)arg0 + 0x65) &= 0xFFFE;
+        _chintrotext_entrypoint_2(1);
+    }
+}
+#endif
 
 void func_80800408_chinflatableboss(Actor *arg0)
 {

@@ -452,7 +452,80 @@ void func_80801B2C_chfactoryempspell(Actor* arg0)
 }
 #endif
 
+extern f32 D_808023C0_chfactoryempspell[3];
+extern f32 D_808023CC_chfactoryempspell[3];
+extern f32 D_808023D8_chfactoryempspell[3];
+extern f32 D_808023E4_chfactoryempspell[3];
+extern f32 D_808023F0_chfactoryempspell[3];
+extern f32 D_808023FC_chfactoryempspell[3];
+extern void func_800EFE50(f32*, f32*, f32*, f32);
+extern void func_800F3214(f32*, f32*, f32*, f32);
+extern void func_800C8D4C(s32, f32*);
+extern void func_800C8E84(s32, u32*);
+
+typedef struct {
+    /* 0x00 */ s32 pad0[15];
+    /* 0x3C */ s32 unk3C[4];
+} EmpSpell5;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801C00_chfactoryempspell.s")
+#else
+// NONMATCHING: stack slots of the locals, s-register use, loop counter/pointer form
+void func_80801C00_chfactoryempspell(Actor* arg0, f32 arg1)
+{
+    EmpSpell5* mem;
+    f32 sp68[3];
+    f32 sp58[3];
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[2];
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 1);
+    switch (arg0->unk70_10) {
+    case 3:
+        character_getCoords(character_getActiveIndex(), sp68);
+        sp68[1] += 200.0f;
+        for (i = 0; i < 4; i++) {
+            func_800C8CB8(mem->unk3C[i], sp68);
+        }
+        break;
+    case 4:
+        character_getCoords(character_getActiveIndex(), sp58);
+        func_800EFE50(sp4C, sp58, D_808023C0_chfactoryempspell, arg1);
+        func_800C8CB8(mem->unk3C[0], sp4C);
+        func_800EFE50(sp4C, sp58, D_808023CC_chfactoryempspell, arg1);
+        func_800C8CB8(mem->unk3C[1], sp4C);
+        func_800EFE50(sp4C, sp58, D_808023D8_chfactoryempspell, arg1);
+        func_800C8CB8(mem->unk3C[2], sp4C);
+        func_800EFE50(sp4C, sp58, D_808023E4_chfactoryempspell, arg1);
+        func_800C8CB8(mem->unk3C[3], sp4C);
+        break;
+    case 5:
+        func_800C8CB8(mem->unk3C[0], D_808023C0_chfactoryempspell);
+        func_800C8CB8(mem->unk3C[1], D_808023CC_chfactoryempspell);
+        func_800C8CB8(mem->unk3C[2], D_808023D8_chfactoryempspell);
+        func_800C8CB8(mem->unk3C[3], D_808023E4_chfactoryempspell);
+        break;
+    case 10:
+        func_800F3214(sp40, D_808023F0_chfactoryempspell, D_808023FC_chfactoryempspell, arg1);
+        sp34[0] = ml_mapNormal_f(arg1, 300.0f, 0.0f);
+        sp34[1] = ml_mapNormal_f(arg1, 400.0f, 0.0f);
+        for (i = 0; i < 4; i++) {
+            func_800C8D4C(mem->unk3C[i], sp34);
+            func_800C8E84(mem->unk3C[i], (u32*)sp40);
+        }
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 11:
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/empspell/func_80801E48_chfactoryempspell.s")
