@@ -79,6 +79,8 @@ s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 void func_8009055C(s32, s32);
 s32 _ncpod_entrypoint_5(NcPodDialog*, s32, s32, s32, s32);
 s32 func_80800128_ncpoddialog(s32, f32*, s32, s32, s32);
+s32 func_808006D4_ncpoddialog(NcPodDialog*);
+s32 func_80800698_ncpoddialog(NcPodDialog*);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -254,7 +256,41 @@ void ncpoddialog_entrypoint_3(s16 arg0)
     func_8001B754(arg0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808013C0_ncpoddialog.s")
+#else
+// NONMATCHING: the saved unkC4 pointer lands at sp+40 instead of the original sp+44
+s32 func_808013C0_ncpoddialog(NcPodDialog *arg0)
+{
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 *p;
+    s32 ret;
+
+    ret = 1;
+    if (func_808006D4_ncpoddialog(arg0)) {
+        func_80800000_ncpoddialog(arg0, 0, sp40);
+        ml_vec3f_copy(sp34, arg0->unkC4);
+        if (func_800BF340(sp34, sp40, sp4C, 0x860020, 30.0f)) {
+            ret = 0;
+        } else if (func_800BF340(sp40, sp34, sp4C, 0x860020, 30.0f)) {
+            ret = 0;
+        }
+    }
+    if (func_80800698_ncpoddialog(arg0)) {
+        p = arg0->unkC4;
+        func_80800000_ncpoddialog(arg0, 1, sp40);
+        ml_vec3f_copy(sp34, p);
+        if (func_800BF340(sp34, sp40, sp4C, 0x860020, 30.0f)) {
+            ret = 0;
+        } else if (func_800BF340(sp40, sp34, sp4C, 0x860020, 30.0f)) {
+            ret = 0;
+        }
+    }
+    return ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801504_ncpoddialog.s")
