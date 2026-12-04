@@ -30,6 +30,7 @@ extern s32 func_800AB0BC(void *, void *, f32 *, f32 *, f32 *, s32);
 extern s32 func_800AC978(void *, void *, f32 *, f32, f32 *, s32);
 extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern f32 D_8012795C[];
+extern void ml_vec3f_normalizeMagnitude(f32 *);
 extern s32 func_800AC638(void *, void *, f32 *, f32 *, f32, f32 *, s32, s32);
 extern Unk8012798C *D_8012798C;
 
@@ -90,7 +91,7 @@ typedef struct {
     /* 0x06 */ s16 hi[3];
     /* 0x0C */ u16 unkC;
     /* 0x0E */ u16 unkE;
-    /* 0x10 */ s16 unk10;
+    /* 0x10 */ u16 unk10;
     /* 0x12 */ s16 div;
     /* 0x14 */ s32 unk14;
     /* 0x18 */ s32 data[1];
@@ -500,7 +501,125 @@ void func_800ABC58(f32 *arg0, f32 *arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     }
 }
 
+typedef struct {
+    /* 0x00 */ f32 e1[3];
+    /* 0x0C */ f32 e2[3];
+    /* 0x18 */ f32 n[3];
+    /* 0x24 */ void *tri;
+    /* 0x28 */ f32 v[3][3];
+} UnkABCE0Node;
+
+typedef struct {
+    /* 0x0 */ u16 idx[3];
+    /* 0x6 */ u16 pad6;
+    /* 0x8 */ u32 flags;
+} UnkABCE0Tri;
+
+typedef struct {
+    /* 0x0 */ u16 start;
+    /* 0x2 */ u16 count;
+} UnkABCE0Cell;
+
+extern f32 ml_vec3f_dot_product(f32 *, f32 *);
+extern void func_800ABB34(s32 *, Unk8012798C **);
+extern void func_800AA4D4(UnkAA7FC *, f32 *, f32 *, UnkAA7FCList **, s32 ***);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800ABCE0.s")
+#else
+// NONMATCHING: register allocation, frame 8 bytes larger, vertex loop exit bne vs slti
+s32 func_800ABCE0(UnkAA7FC *arg0, u8 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 arg5, s32 arg6, void **arg7) {
+    UnkAA7FCList *list;
+    UnkABCE0Cell **it;
+    UnkABCE0Cell **end;
+    f32 spC0[3];
+    f32 spAC[3];
+    f32 spA0[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    Unk8012798C *prev;
+    UnkABCE0Node *node;
+    UnkABCE0Tri *tri;
+    UnkABCE0Tri *triEnd;
+    UnkABCE0Cell *cell;
+    u16 *ip;
+    u8 *verts;
+    s32 off;
+    f32 scale;
+    f32 f;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    func_800ABC58(arg2, arg3, arg5, spAC, spA0);
+    scale = *(u16 *)(arg1 + 0x14);
+    for (i = 0; i < 3; i++) {
+        if (spA0[i] <= -scale || scale <= spAC[i]) {
+            return 0;
+        }
+    }
+    func_800AA4D4(arg0, spAC, spA0, &list, (s32 ***)&end);
+    node = (UnkABCE0Node *)(D_8012798C + 1);
+    prev = D_8012798C;
+    it = (UnkABCE0Cell **)list;
+    if (it < end) {
+        do {
+            cell = *it;
+            tri = (UnkABCE0Tri *)((u8 *)arg0 + cell->start * 12 + arg0->unk10 * 4 + 0x18);
+            triEnd = tri + cell->count;
+            for (; tri < triEnd; tri++) {
+                if (tri->flags & arg6) {
+                    continue;
+                }
+                verts = arg1 + 0x18;
+                ip = tri->idx;
+                off = 0;
+                do {
+                    ml_vec3s_to_vec3f((f32 *)((u8 *)node + 0x28 + off), (s16 *)(verts + (*ip << 4)));
+                    off += 12;
+                    ip++;
+                } while (off < 0x24);
+                ml_vec3f_copy(sp80, node->v[0]);
+                ml_vec3f_copy(sp74, node->v[0]);
+                for (k = 1; k < 3; k++) {
+                    for (j = 0; j < 3; j++) {
+                        f = node->v[k][j];
+                        if (f < sp80[j]) {
+                            sp80[j] = f;
+                        }
+                        if (sp74[j] < f) {
+                            sp74[j] = f;
+                        }
+                    }
+                }
+                if (spA0[0] < sp80[0] || sp74[0] < spAC[0] || spA0[1] < sp80[1] || sp74[1] < spAC[1] || spA0[2] < sp80[2] || sp74[2] < spAC[2]) {
+                    continue;
+                }
+                ml_getdiff_vec3f(node->e1, node->v[1], node->v[0]);
+                ml_getdiff_vec3f(node->e2, node->v[2], node->v[0]);
+                ml_vec3f_cross_product(node->n, node->e1, node->e2);
+                ml_vec3f_normalizeMagnitude(node->n);
+                if (tri->flags & 0x10000) {
+                    ml_getdiff_vec3f(spC0, arg2, node->v[0]);
+                    if (ml_vec3f_dot_product(spC0, node->n) < 0.0f) {
+                        node->n[0] = -node->n[0];
+                        node->n[1] = -node->n[1];
+                        node->n[2] = -node->n[2];
+                    }
+                }
+                if (0.0f < ml_vec3f_dot_product(node->n, arg4)) {
+                    continue;
+                }
+                node->tri = tri;
+                func_800ABB34((s32 *)&node, &prev);
+            }
+            it++;
+        } while (it < end);
+    }
+    *arg7 = node;
+    return (void *)node != (void *)(D_8012798C + 1);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC100.s")
 
@@ -509,8 +628,6 @@ typedef struct {
     /* 0x24 */ void *unk24;
 } Unk800AC100Ret;
 
-extern void ml_vec3f_normalizeMagnitude(f32 *);
-extern s32 func_800ABCE0(void *, void *, f32 *, f32 *, f32 *, f32, s32, Unk800AC100Ret **);
 extern Unk800AC100Ret *func_800AC100(Unk800AC100Ret *, f32 *, f32, f32 *);
 extern void func_800AA3B4(u16 *, u8 *);
 
@@ -531,7 +648,7 @@ s32 func_800AC638(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *a
     s32 i;
 
     ml_getdiff_vec3f(sp74, arg3, arg2);
-    if (func_800ABCE0(arg0, arg1, arg2, arg3, sp74, arg4 + 0.5f, arg7, &spBC) == 0) {
+    if (func_800ABCE0(arg0, arg1, arg2, arg3, sp74, arg4 + 0.5f, arg7, (void **)&spBC) == 0) {
         return 0;
     }
     r = func_800AC100(spBC, arg3, arg4, sp88);
