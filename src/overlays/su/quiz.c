@@ -1,4 +1,5 @@
 #include "su/quiz.h"
+#include "gc/frontend.h"
 
 typedef struct {
     f32 unk0[3];
@@ -259,7 +260,34 @@ s32 suquiz_entrypoint_17()
     return flag_getValue(FLAG2_6E3_UNK);
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_18.s")
+void suquiz_entrypoint_18(u32 arg0) {
+    switch (arg0) {
+        case 0:
+            flag_setValueFalse(0x441);
+            flag_setMultipleValue(0x442, 0, 3);
+            break;
+        case 1:
+            flag_setValueFalse(0x441);
+            flag_setMultipleValue(0x442, 1, 3);
+            _gcfrontend_entrypoint_9(0x74);
+            break;
+        case 2:
+            flag_setValueFalse(0x441);
+            flag_setMultipleValue(0x442, 2, 3);
+            _gcfrontend_entrypoint_9(0x75);
+            break;
+        case 3:
+            flag_setValueFalse(0x441);
+            flag_setMultipleValue(0x442, 3, 3);
+            _gcfrontend_entrypoint_9(0x76);
+            break;
+        case 4:
+            flag_setValueTrue(0x441);
+            flag_setMultipleValue(0x442, 4, 3);
+            _gcfrontend_entrypoint_9(0x84);
+            break;
+    }
+}
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/quiz/suquiz_entrypoint_19.s")
 
