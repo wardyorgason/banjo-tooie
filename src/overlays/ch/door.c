@@ -141,9 +141,95 @@ void func_8080069C_chdoor(Actor* arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800754_chdoor.s")
+extern s32 flag_getValue(s32);
+extern void ml_vec3s_to_vec3f(f32[3], s16[3]);
+extern void _subaddiefade_entrypoint_1(Actor*, s32);
+extern void func_80103014(Actor*);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_808008A0_chdoor.s")
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/door/func_80800754_chdoor.s")
+#else
+// NONMATCHING: original has a redundant branch-to-next in the sub = 2 / 3 choice; jump table rodata label
+void func_80800754_chdoor(Actor* arg0)
+{
+    ChDoorMem* mem;
+    s32 sub;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sub = 3;
+    if (*(s16*)((u8*)mem + 0xC) != 0) {
+        sub = 2;
+    }
+    if (flag_getValue(0x9CC) != 0) {
+        if (mem->unk0 & 0x4000) {
+            if (!(mem->unk0 & 0x80) || flag_getValue(mem->unk22 & 0x7FFF) == 0) {
+                sub = 7;
+            }
+        }
+        func_80800B14_chdoor(arg0, sub);
+        switch ((u32)mem->unk8 >> 26) {
+        case 1:
+            *(f32*)((u8*)arg0 + 0x48) = (f32)mem->unk12;
+            break;
+        case 2:
+            ml_vec3s_to_vec3f(arg0->position, (s16*)((u8*)mem + 0x10));
+            break;
+        case 3:
+            *(f32*)((u8*)arg0 + 0x44) = (f32)mem->unk12;
+            break;
+        case 4:
+            ml_vec3s_to_vec3f(arg0->position, (s16*)((u8*)mem + 0x10));
+            *(f32*)((u8*)arg0 + 0x4C) = 0.0f;
+            break;
+        case 5:
+            _subaddiefade_entrypoint_1(arg0, 0xFF);
+            break;
+        default:
+            break;
+        }
+        func_80103014(arg0);
+    }
+}
+#endif
+
+void func_808008A0_chdoor(Actor* arg0)
+{
+    ChDoorMem* mem;
+    s32 sub;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sub = 6;
+    if (*(s16*)((u8*)mem + 0xE) != 0) {
+        sub = 5;
+    }
+    if (mem->unk0 & 0x4000) {
+        if (!(mem->unk0 & 0x80) || flag_getValue(*(u16*)((u8*)mem + 0x2A) & 0x7FFF) == 0) {
+            sub = 8;
+        }
+    }
+    func_80800B14_chdoor(arg0, sub);
+    switch ((u32)mem->unk8 >> 26) {
+    case 1:
+        *(f32*)((u8*)arg0 + 0x48) = (f32)*(s16*)((u8*)mem + 0x10);
+        break;
+    case 2:
+        ml_vec3s_to_vec3f(arg0->position, (s16*)((u8*)mem + 0x16));
+        break;
+    case 3:
+        *(f32*)((u8*)arg0 + 0x44) = (f32)*(s16*)((u8*)mem + 0x10);
+        break;
+    case 4:
+        ml_vec3s_to_vec3f(arg0->position, (s16*)((u8*)mem + 0x16));
+        *(f32*)((u8*)arg0 + 0x4C) = (f32)*(s16*)((u8*)mem + 0x1C) * 0.00390625f;
+        break;
+    case 5:
+        _subaddiefade_entrypoint_1(arg0, 0);
+        break;
+    default:
+        break;
+    }
+    func_80103014(arg0);
+}
 
 typedef struct {
     u8 pad0[0xA];
