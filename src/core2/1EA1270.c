@@ -26,6 +26,10 @@ extern void ml_getdiff_vec3f(f32*, f32*, f32*);
 
 s32 func_800C7980(Unk800C7A68*);
 s32 func_800C79EC(Unk800C7A68*);
+f32 func_800C7BCC(Unk800C7A68*, f32*);
+f32 func_800C8198(Unk800C7A68*, f32*, f32, f32, f32);
+extern f32 D_80125924;
+extern f32 ml_vec3f_distance_sq(f32*, f32*);
 f32 _mlspline_entrypoint_11(u8, s32*, f32, f32, s32);
 f32 _mlspline_entrypoint_13(u8, s32*, f32, f32, f32, s32);
 f32 _mlspline_entrypoint_12(u8, s32*, f32, f32, s32, s32);
@@ -223,7 +227,62 @@ f32 func_800C8198(Unk800C7A68* arg0, f32* arg1, f32 arg2, f32 arg3, f32 arg4) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C82CC.s")
+#else
+// NONMATCHING: registers, stack slot of p[]/q[] (92 vs 96), frame 120 vs 128, call order
+f32 func_800C82CC(Unk800C7A68* arg0, f32* arg1) {
+    f32 r;
+    f32 step;
+    f32 lo;
+    f32 hi;
+    f32 t;
+    f32 p[3];
+    f32 q[3];
+    f32 d1;
+    f32 d2;
+
+    r = func_800C7BCC(arg0, arg1);
+    if (r >= 0.0f) {
+        return r;
+    }
+    step = D_80125924;
+    r = func_800C8198(arg0, arg1, 0.0f, 1.0f, step);
+    lo = r - step;
+    hi = r + step;
+    t = step / 10.0f;
+    step = t + t;
+    r = func_800C8198(arg0, arg1, lo, hi, step);
+    lo = r - step;
+    hi = r + step;
+    t = step / 10.0f;
+    step = t + t;
+    r = func_800C8198(arg0, arg1, lo, hi, step);
+    lo = r - step;
+    hi = r + step;
+    t = step / 10.0f;
+    step = t + t;
+    r = func_800C8198(arg0, arg1, lo, hi, step);
+    lo = r - step;
+    hi = r + step;
+    t = step / 10.0f;
+    step = t + t;
+    r = func_800C8198(arg0, arg1, lo, hi, step);
+    lo = r - step;
+    hi = r + step;
+    t = step / 10.0f;
+    step = t + t;
+    r = func_800C8198(arg0, arg1, lo, hi, step);
+    func_800C7A68(arg0, r, (s32*)p);
+    func_800C7A68(arg0, 1.0f, (s32*)q);
+    d1 = ml_vec3f_distance_sq(arg1, p);
+    d2 = ml_vec3f_distance_sq(arg1, q);
+    if (d1 < d2) {
+        return r;
+    }
+    return 1.0f;
+}
+#endif
 
 void func_800C84A4(void* arg0, s32 arg1) {
     *(u8*)((u8*)arg0 + 3) = arg1;
