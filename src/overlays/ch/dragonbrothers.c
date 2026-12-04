@@ -810,7 +810,43 @@ ActorData* chdragonbrothers_entrypoint_2()
 {
     return &D_808058A8_chdragonbrothers;
 }
+extern s16 D_808058F0_chdragonbrothers[];
+void *func_800EC3E8(void *);
+s32 func_800AF5A0(void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_8080449C_chdragonbrothers.s")
+#else
+// NONMATCHING: register allocation only (unk0 temp register)
+void func_8080449C_chdragonbrothers(Actor *arg0) {
+    Actor *a;
+    UnkDragonCounter *p;
+    UnkDragonMem *m;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    func_800EEBF0((f32 *)&arg0->actorData[4], arg0->rotation, 2500.0f);
+    arg0->unk58 = 0.5f;
+    actor_enableCollision(arg0);
+    *((u8 *)arg0->unk0 + 0x2A) |= 4;
+    a = _subaddiefind_entrypoint_2(0x377, 0);
+    m = actor_getAdditionalMem(a, 0);
+    arg0->unk3C = a->unk0;
+    if (map_getCurrent() == 0x12B) {
+        arg0->unk7A_8 = 0;
+    } else {
+        arg0->unk7A_8 = 1;
+    }
+    *(s16 *)((u8 *)arg0->unk0 + 0x14) = D_808058F0_chdragonbrothers[arg0->unk79_4];
+    *(f32 *)&arg0->actorData[0] = rand_fBounded(50.0f, 100.0f);
+    *(f32 *)&arg0->actorData[1] = rand_fBounded(5.0f, 10.0f);
+    *(f32 *)&arg0->actorData[2] = rand_fBounded(5.0f, 10.0f);
+    p->unk4 = 0.0f;
+    p->unkC = func_800AF5A0(func_800EC3E8(arg0->unk0));
+    arg0->unk64_20 = 1;
+    arg0->scale = 1.5f;
+    *(s8 *)((u8 *)m + 0x60) += 1;
+}
+#endif
 
 void func_80804610_chdragonbrothers(Actor* arg0)
 {
