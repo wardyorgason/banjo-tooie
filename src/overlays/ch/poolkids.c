@@ -489,4 +489,16 @@ void chpoolkids_entrypoint_3(s32 arg0, u8* arg1, u8* arg2, s32 arg3, Unk80132ED0
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/poolkids/func_808011A8_chpoolkids.s")
+void func_808011A8_chpoolkids(Actor* arg0)
+{
+    s32 sp;
+    s32 i;
+    s32 n;
+
+    sp = func_800B5BE4(0x23);
+    n = 1;
+    for (i = 0; i < n; i++)
+    {
+        func_800BABB8(sp, &D_808015EC_chpoolkids[0], &D_808015EC_chpoolkids[0], arg0->scale * 1.15f, &D_808015A0_chpoolkids[0]);
+    }
+}
