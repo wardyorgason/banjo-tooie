@@ -70,6 +70,12 @@ s32 _subaddiemarker_entrypoint_1(Actor *, s32, s32, f32 *, s32);
 void _susubgame_entrypoint_0(Actor *, void *, s32);
 void func_800E3980(f32 *);
 f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
+void func_80801260_chwaspnestgame(Unk80132ED0 *, s32);
+s32 _subaddiemulti_entrypoint_5(Unk80132ED0 *);
+void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+void func_8010DD20(Actor *, s32, s32);
+s32 func_801015D0(Actor *);
+extern f32 D_8080207C_chwaspnestgame[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -363,7 +369,49 @@ void func_808019D4_chwaspnestgame(Actor *arg0) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801A10_chwaspnestgame.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801B9C_chwaspnestgame.s")
+#else
+// NONMATCHING: arg2 stays in $a2 instead of being spilled to 48(sp); different temp register numbers; dead `b; move v0,zero` tail in the original.
+s32 func_80801B9C_chwaspnestgame(Actor *arg0, s32 arg1, Unk80132ED0 *arg2) {
+    s32 amt;
+    s32 state;
+
+    switch (arg1) {
+    case 0x3E:
+        func_800C4AF0(arg0->position, D_8080207C_chwaspnestgame);
+        return 1;
+    case 0x40:
+        amt = arg0->unk6C_0;
+        _chscorepoints_entrypoint_2(amt, _subaddiemulti_entrypoint_5(arg2),
+                                    arg0->position, 1);
+        func_80801260_chwaspnestgame(arg0->unk3C, amt);
+        func_80801364_chwaspnestgame(arg0, 3);
+        return 1;
+    case 0x45:
+        state = arg0->unk70_10;
+        if (state == 2) {
+            func_80801364_chwaspnestgame(arg0, 5);
+            return 1;
+        } else if (state == 1) {
+            func_80801364_chwaspnestgame(arg0, 6);
+            return 1;
+        }
+        break;
+    case 0x1F:
+        state = arg0->unk70_10;
+        if (state == 2 || state == 5) {
+            func_8010DD20(arg0, 0xA, arg2);
+        } else {
+            func_801015D0(arg0);
+        }
+        return 1;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80801CE4_chwaspnestgame(Actor *arg0) {
     f32 rot[2];
