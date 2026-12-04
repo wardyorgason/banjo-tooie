@@ -34,6 +34,9 @@ extern void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
 extern void func_80108B04(Actor *, s32);
 extern f32 ml_vec3f_distance_sq(f32 *, f32 *);
 extern s32 func_800D211C(s32);
+extern void ml_vec3f_clear(f32 *);
+extern void func_80103140(Actor *, u32, u16);
+extern void func_800904F4(s32, Unk80132ED0 *);
 extern void func_8080422C_chdodgemcontrol(Actor *, s32);
 extern s32 _subaddiedialog_entrypoint_11(Unk80132ED0 *, u32, u32, f32 *, u32);
 extern f32 func_80102D78(Actor *, f32 *);
@@ -937,7 +940,43 @@ void func_808042A4_chdodgemcontrol(Actor *arg0, s32 arg1)
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080440C_chdodgemcontrol.s")
+void func_8080440C_chdodgemcontrol(Actor *arg0)
+{
+    DodgemMem10 *mem;
+
+    mem = (DodgemMem10 *)actor_getAdditionalMem(arg0, 0);
+    arg0->scale = 0.65f;
+    ml_vec3f_clear((f32 *)mem);
+    ((f32 *)mem)[3] = 0.0f;
+    switch ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4) {
+    case 0:
+    case 1:
+    case 2:
+        switch (arg0->unk6C_0) {
+        case 0:
+            func_80103140(arg0, 0x828, *(u16 *)((u8 *)arg0->unk0 + 0x16));
+            func_800904F4(0x27, arg0->unk0);
+            func_800904C8(0x74);
+            arg0->unk64_20 = 1;
+            break;
+        case 1:
+            func_8080422C_chdodgemcontrol(arg0, 5);
+            break;
+        case 2:
+            func_8080422C_chdodgemcontrol(arg0, 7);
+            break;
+        case 3:
+            func_8080422C_chdodgemcontrol(arg0, 6);
+            break;
+        }
+        break;
+    case 3:
+        if (arg0->unk6C_0 < _gcstatusDll_entrypoint_11()) {
+            arg0->unk64_29 = 1;
+        }
+        break;
+    }
+}
 
 void func_8080455C_chdodgemcontrol(Actor *arg0)
 {
