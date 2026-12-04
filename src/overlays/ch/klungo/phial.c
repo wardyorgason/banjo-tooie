@@ -240,7 +240,46 @@ void func_808003C8_chklungophial(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/phial/func_808006B4_chklungophial.s")
+#else
+// NONMATCHING: stack slot offsets (8 bytes off), .rodata vs R_ labels for float literals
+s32 func_808006B4_chklungophial(Actor *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 *pos;
+    f32 *rot;
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 sp2C[3];
+
+    pos = (f32 *)((u8 *)arg0 + 4);
+    rot = (f32 *)((u8 *)arg0 + 0x28);
+    ml_vec3f_copy(sp44, pos);
+    ml_vec3f_translate_scale(sp44, rot, time_getDelta() * -6.0f);
+    ml_vec3f_copy(sp38, pos);
+    ml_vec3f_translate_scale(sp38, rot, time_getDelta() * 3.0f);
+    if (func_800C6A7C(sp44, sp38, sp2C, *(s32 *)((u8 *)arg0 + 0x14))) {
+        if (func_800F1988(sp2C, arg2, &arg2[1]) != 0) {
+            arg2[2] = 0.0f;
+            ml_vec3f_copy(arg1, sp38);
+            return 1;
+        }
+        if (mlAbsF(sp2C[0]) < 0.0001f) {
+            return 0;
+        }
+        if (mlAbsF(sp2C[2]) < 0.0001f) {
+            return 0;
+        }
+        if (mlAbsF(sp2C[1]) < 0.9999f) {
+            return 0;
+        }
+        ml_vec3f_clear(arg2);
+        ml_vec3f_copy(arg1, sp38);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800820_chklungophial(s32 arg0) 
 {
