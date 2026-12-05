@@ -103,7 +103,7 @@ s32 func_8008FFE8(void);
 void func_8010FFB0(s32, s32, s32);
 void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
 void _chbadshad_entrypoint_1(Actor*, f32*, f32);
-void func_8080071C_chintrochar(Actor*);
+void func_8080071C_chintrochar(Actor*, s32);
 void func_80803990_chintrochar(Actor*, GraphicsBuffers*);
 s32 func_801017D0(Actor*);
 void func_800DF47C(s32 (*)(Actor*), Actor*);
@@ -363,7 +363,494 @@ void func_80800648_chintrochar(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/intro/char/func_8080071C_chintrochar.s")
+#else
+// NONMATCHING: frame 0x30 vs 0x68 and registers (sp5C kept in s2, not stack slot 0x5C; loop pointers in s0, not spilled), table loops get a pre-check, lui hoisted into dispatch delay slots, .rodata vs jtbl_ labels; jal list and all float constants identical
+extern u8 _inantab_entrypoint_2[];
+extern u8 _indrv_audio_entrypoint_0[];
+extern f32 D_80805270_chintrochar[];
+extern f32 D_8080527C_chintrochar[];
+extern f32 D_80805288_chintrochar[];
+extern f32 D_808052A4_chintrochar[];
+extern f32 D_808052AC_chintrochar[];
+extern f32 D_808052B4_chintrochar[];
+extern f32 D_808052C0_chintrochar[];
+extern f32 D_808052D8_chintrochar[];
+extern f32 D_808052E8_chintrochar[];
+void _anseq_entrypoint_0(s16*);
+void _anseq_entrypoint_2(s16*, f32, void*, Unk80132ED0*, s32);
+void _anseq_entrypoint_3(s16*, f32, void*, Unk80132ED0*, s32, s32);
+void _anseq_entrypoint_7(s16*, s32);
+
+#define A2(c, n) _anseq_entrypoint_2(p, c, _inantab_entrypoint_2, sp5C, n)
+#define A3(c, n) _anseq_entrypoint_3(p, c, _indrv_audio_entrypoint_0, sp5C, n, -1)
+#define A3X(c, n, m) _anseq_entrypoint_3(p, c, _indrv_audio_entrypoint_0, sp5C, n, m)
+
+void func_8080071C_chintrochar(Actor* arg0, s32 arg1)
+{
+    s16* p;
+    Unk80132ED0* sp5C;
+    f32* q;
+
+    p = _anseq_entrypoint_9(*(s16*)((u8*)actor_getAdditionalMem(arg0, 2) + 0xC0));
+    sp5C = arg0->unk0;
+    _anseq_entrypoint_0(p);
+    switch (arg1)
+    {
+    case 0x39B:
+        for (q = D_80805270_chintrochar; q != D_8080527C_chintrochar; q++)
+        {
+            A2(*q, 0);
+        }
+        for (q = D_8080527C_chintrochar; q != D_80805288_chintrochar; q++)
+        {
+            A2(*q, 1);
+        }
+        break;
+    case 0x39C:
+        A3(0.2942f, 6);
+        A3(0.9053f, 7);
+        break;
+    case 0x264:
+        A2(0.0295f, 0);
+        A2(0.5199f, 1);
+        break;
+    case 0x44C:
+        A3(0.5425f, 0xA);
+        A3(0.6254f, 0xA);
+        break;
+    case 0x455:
+        A3(0.1078f, 0xB);
+        A3(0.2643f, 0xC);
+        A3(0.294f, 0xD);
+        break;
+    case 0x4F2:
+        A3(0.0957f, 0x88);
+        A3(0.1513f, 0x88);
+        A3(0.2234f, 0x88);
+        A3(0.3048f, 0x89);
+        A3(0.3715f, 0x89);
+        break;
+    case 0x4F4:
+        A3(0.1268f, 0x8A);
+        A3(0.855f, 0x8B);
+        A3(0.9178f, 0x8C);
+        break;
+    case 0x422:
+        A3(0.8051f, 0x77);
+        break;
+    case 0x474:
+        for (q = D_80805288_chintrochar; q != D_808052A4_chintrochar; q++)
+        {
+            A3(*q, 0x64);
+        }
+        break;
+    case 0x40C:
+        A3(0.5316f, 0xE);
+        A3(0.02f, 0xF);
+        break;
+    case 0x40D:
+        for (q = D_808052A4_chintrochar; q != D_808052AC_chintrochar; q++)
+        {
+            A3(*q, 0xE);
+        }
+        for (q = D_808052AC_chintrochar; q != D_808052B4_chintrochar; q++)
+        {
+            A3(*q, 0xF);
+        }
+        A3(0.17f, 0x10);
+        break;
+    case 0x463:
+        A3(0.5708f, 0x11);
+        break;
+    case 0x466:
+        A3(0.1f, 0x13);
+        A3(0.536f, 0xB0);
+        A3(0.5727f, 0xB1);
+        A3(0.6092f, 0xB2);
+        break;
+    case 0x48C:
+        A3(0.01f, 0x78);
+        A3X(0.58f, 0x67, -2);
+        A3X(0.7f, 0xB0, -2);
+        A3X(0.73f, 0xB1, -2);
+        A3X(0.76f, 0xB2, -2);
+        break;
+    case 0x521:
+        A3(0.2218f, 0xAE);
+        A3(0.3564f, 0x7D);
+        A3(0.4507f, 0xAF);
+        A3(0.7054f, 0x7E);
+        break;
+    case 0x536:
+        A3(0.0469f, 0x9F);
+        A3(0.1034f, 0xA0);
+        A3(0.1074f, 0x9C);
+        A3(0.2039f, 0xA0);
+        A3(0.2079f, 0x9D);
+        A3(0.3116f, 0xA0);
+        A3(0.3156f, 0x9E);
+        A3(0.441f, 0xA1);
+        A3(0.445f, 0x9C);
+        A3(0.6096f, 0xA1);
+        A3(0.6136f, 0x9D);
+        A3(0.7606f, 0xA1);
+        A3(0.7646f, 0x9E);
+        A3(0.9055f, 0xA2);
+        A3(0.9095f, 0x83);
+        break;
+    case 0xB4:
+        A2(0.2262f, 0);
+        A2(0.7165f, 1);
+        break;
+    case 0x462:
+        A2(0.2262f, 0);
+        A2(0.7165f, 1);
+        break;
+    case 0x465:
+        for (q = D_808052B4_chintrochar; q != D_808052C0_chintrochar; q++)
+        {
+            A3(*q, 0x17);
+        }
+        break;
+    case 0x467:
+        A3(0.0423f, 0x18);
+        A3(0.174f, 0x19);
+        A3(0.2292f, 0x19);
+        break;
+    case 0x468:
+        A3(0.6787f, 0x1A);
+        A3(0.9612f, 0x1B);
+        A3(0.9668f, 0x19);
+        A3(0.98f, 0x1C);
+        break;
+    case 0x46A:
+        A3(0.109f, 0x1D);
+        A3(0.2597f, 0x19);
+        A3(0.22806f, 0x19);
+        break;
+    case 0x470:
+        A3(0.4592f, 0x1E);
+        break;
+    case 0x51F:
+        A3(0.0588f, 0x90);
+        A3(0.063f, 0x9C);
+        A3(0.2207f, 0x90);
+        A3(0.226f, 0x9E);
+        A3(0.3848f, 0x90);
+        A3(0.389f, 0x9D);
+        A3(0.5445f, 0x90);
+        A3(0.5495f, 0x9C);
+        A3(0.7007f, 0x90);
+        A3(0.7059f, 0x9D);
+        A3(0.8867f, 0x91);
+        A3(0.8907f, 0x83);
+        break;
+    case 0x46B:
+        for (q = D_808052C0_chintrochar; q != D_808052D8_chintrochar; q++)
+        {
+            A3(*q, 0x1F);
+        }
+        break;
+    case 0x46C:
+        A3(0.0384f, 0x20);
+        break;
+    case 0x46E:
+        A3(0.8038f, 0x21);
+        break;
+    case 0x513:
+        A3(0.2147f, 0x93);
+        A3(0.8433f, 0x94);
+        break;
+    case 0x519:
+        A3(0.7f, 0xA6);
+        A3(0.9152f, 0x97);
+        A3(0.9152f, 0xAA);
+        break;
+    case 0x511:
+        A3(0.6686f, 0x98);
+        break;
+    case 0x512:
+        A3(0.8164f, 0x99);
+        A3(0.9059f, 0x99);
+        A3(0.9972f, 0x99);
+        A3(0.1483f, 0x99);
+        A3(0.2543f, 0x99);
+        break;
+    case 0x4B0:
+        A2(0.0556f, 0);
+        A2(0.5594f, 1);
+        break;
+    case 0x3AB:
+        A3(0.1312f, 0x22);
+        A3(0.1602f, 0x22);
+        A3(0.2172f, 0x22);
+        A3(0.2306f, 0x5B);
+        A3(0.2512f, 0x22);
+        A3(0.2578f, 0x22);
+        A3(0.2725f, 0x5B);
+        A3(0.2827f, 0x22);
+        A3(0.2913f, 0x22);
+        A3(0.2948f, 0x22);
+        A3(0.3109f, 0x5B);
+        A3(0.3176f, 0x22);
+        A3(0.3433f, 0x22);
+        A3(0.3539f, 0x22);
+        A3(0.378f, 0x5B);
+        A3(0.4003f, 0x22);
+        A3(0.4154f, 0x22);
+        break;
+    case 0x410:
+        A3(0.2456f, 0x22);
+        A3(0.2613f, 0x22);
+        A3(0.2664f, 0x22);
+        A3(0.2777f, 0x5B);
+        A3(0.2883f, 0x22);
+        A3(0.2965f, 0x22);
+        A3(0.3141f, 0x5B);
+        A3(0.348f, 0x22);
+        A3(0.3668f, 0x5B);
+        A3(0.3908f, 0x22);
+        A3(0.4052f, 0x22);
+        break;
+    case 0x40F:
+        A3(0.6331f, 0x27);
+        A3(0.6818f, 0x27);
+        A3(0.7217f, 0x27);
+        A3(0.7217f, 0x27);
+        break;
+    case 0x411:
+        A3(0.6963f, 0x29);
+        A3(0.99f, 0x2B);
+        break;
+    case 0x447:
+        A3(0.0f, 0x2C);
+        A3(0.35f, 0x2D);
+        A3(0.4363f, 0x2E);
+        A3(0.7912f, 0x30);
+        break;
+    case 0x414:
+        A2(0.6171f, 0);
+        A2(0.0604f, 1);
+        break;
+    case 0x415:
+        A2(0.6171f, 0);
+        A2(0.0604f, 1);
+        break;
+    case 0x417:
+        A3(0.2363f, 0x35);
+        A3(0.2363f, 0x5C);
+        break;
+    case 0x418:
+        A3(0.7346f, 0x36);
+        break;
+    case 0x41C:
+        A3(0.65f, 0x37);
+        break;
+    case 0x421:
+        A3(0.0f, 0x38);
+        break;
+    case 0x425:
+        A3(0.0976f, 0x39);
+        break;
+    case 0x457:
+        A3(0.5518f, 0x3A);
+        A3(0.6288f, 0x3A);
+        A3(0.7087f, 0x3A);
+        A3(0.9147f, 0x3C);
+        break;
+    case 0x45A:
+        A3(0.3607f, 0x3B);
+        A3(0.6853f, 0x3D);
+        A3(0.7503f, 0x3D);
+        A3(0.805f, 0x3D);
+        break;
+    case 0x45E:
+        A3(0.3607f, 0x3B);
+        A3(0.6853f, 0x3D);
+        A3(0.7503f, 0x3D);
+        A3(0.805f, 0x3D);
+        break;
+    case 0x50E:
+        A3(0.3607f, 0x3B);
+        A3(0.6853f, 0x3D);
+        A3(0.7503f, 0x3D);
+        A3(0.805f, 0x3D);
+        break;
+    case 0x4F1:
+        A3(0.2404f, 0x82);
+        break;
+    case 0x41A:
+        A2(0.4917f, 0);
+        A2(0.9823f, 1);
+        break;
+    case 0x41E:
+        A3(0.0435f, 0x40);
+        A3(0.3748f, 0x41);
+        break;
+    case 0x420:
+        A3(0.1112f, 0x42);
+        break;
+    case 0x45B:
+        A3(0.0f, 0x45);
+        break;
+    case 0x45C:
+        A3(0.3423f, 0x46);
+        A3(0.6316f, 0x47);
+        A3(0.9195f, 0x47);
+        break;
+    case 0x501:
+        _anseq_entrypoint_7(p, 1);
+        A3(0.7473f, 0x80);
+        break;
+    case 0x446:
+        A3(0.3201f, 0x48);
+        A3(0.661f, 0x48);
+        break;
+    case 0x44F:
+        A2(0.0f, 0);
+        A2(0.5f, 1);
+        break;
+    case 0x450:
+        A3(0.7324f, 0x4C);
+        for (q = D_808052D8_chintrochar; q != D_808052E8_chintrochar; q++)
+        {
+            A2(*q, 0);
+        }
+        for (q = D_808052E8_chintrochar; q != (f32*)D_808052F8_chintrochar; q++)
+        {
+            A2(*q, 1);
+        }
+        break;
+    case 0x451:
+        A3(0.0352f, 0x4D);
+        A3(0.0623f, 0x4E);
+        A3(0.0623f, 0x4F);
+        A3(0.4408f, 0x52);
+        break;
+    case 0x492:
+        A3(0.6206f, 0x53);
+        A3(0.6861f, 0x53);
+        A3(0.7631f, 0x53);
+        A3(0.9322f, 0x55);
+        break;
+    case 0x4FC:
+        A3(0.3064f, 0x79);
+        break;
+    case 0x4FE:
+        A3(0.2319f, 0x7A);
+        break;
+    case 0x500:
+        _anseq_entrypoint_7(p, 1);
+        A3(0.3456f, 0x7B);
+        break;
+    case 0x190:
+        A3(0.55f, 0x66);
+        break;
+    case 0x1E6:
+        A2(0.0f, 0);
+        A2(0.5f, 1);
+        break;
+    case 0x1E9:
+        A3(0.1f, 0x65);
+        break;
+    case 0x45F:
+        A2(0.401f, 0);
+        A2(0.8978f, 1);
+        break;
+    case 0x460:
+        A3(0.7838f, 0x59);
+        A3(0.8626f, 0x5A);
+        break;
+    case 0x538:
+        A3(0.0567f, 0xA7);
+        A3(0.0567f, 0x9D);
+        A3(0.2458f, 0xA8);
+        A3(0.2458f, 0xA0);
+        A3(0.2458f, 0x9C);
+        A3(0.3446f, 0xA8);
+        A3(0.3446f, 0x9E);
+        A3(0.3446f, 0xA0);
+        A3(0.4654f, 0xA8);
+        A3(0.4654f, 0x9C);
+        A3(0.4654f, 0xA0);
+        A3(0.5848f, 0xA8);
+        A3(0.5848f, 0x9D);
+        A3(0.5848f, 0xA0);
+        A3(0.6758f, 0xA8);
+        A3(0.6758f, 0x9E);
+        A3(0.6758f, 0xA0);
+        A3(0.8244f, 0xA9);
+        A3(0.8244f, 0x9C);
+        A3(0.8244f, 0xA2);
+        break;
+    case 0x523:
+        A3(0.5449f, 0x78);
+        break;
+    case 0x4DC:
+        A3(0.01f, 0xA2);
+        A3X(0.31f, 0x83, -2);
+        break;
+    case 0x4EC:
+        A3(0.0459f, 0x84);
+        A3(0.8119f, 0x85);
+        A3(0.8661f, 0x85);
+        break;
+    case 0x4ED:
+        A3(0.7114f, 0x86);
+        break;
+    case 0x502:
+        A3(0.2169f, 0x8D);
+        A3(0.5548f, 0x8F);
+        break;
+    case 0x533:
+        A3(0.0621f, 0xA3);
+        A3(0.1569f, 0xA4);
+        A3(0.5547f, 0xA4);
+        A3X(0.91f, 0xA5, -4);
+        A3X(0.91f, 0xAB, -4);
+        break;
+    case 0x535:
+        A3(0.65f, 0xA5);
+        A3(0.65f, 0xAB);
+        break;
+    case 0x50A:
+        A3(0.1049f, 0x9B);
+        A3(0.2766f, 0x9B);
+        A3(0.4496f, 0x9B);
+        break;
+    case 0x53B:
+        A3(0.1744f, 0xAC);
+        A3(0.6107f, 0xAC);
+        break;
+    case 0x540:
+        A3(0.66f, 0xB3);
+        break;
+    case 0x541:
+        A3(0.1273f, 0xB4);
+        A3(0.2008f, 0xB4);
+        A3(0.2438f, 0xB4);
+        break;
+    case 0xB3:
+    case 0x1E7:
+    case 0x39D: case 0x39E: case 0x39F: case 0x3A0: case 0x3A1: case 0x3A2: case 0x3A3:
+    case 0x3A4: case 0x3A5: case 0x3A6: case 0x3A7: case 0x3A8: case 0x3A9: case 0x3AA:
+    case 0x408:
+    case 0x445:
+    case 0x493: case 0x494: case 0x495: case 0x496: case 0x497: case 0x498: case 0x499:
+    case 0x49A: case 0x49B: case 0x49C: case 0x49D: case 0x49E: case 0x49F: case 0x4A0:
+    case 0x4A1: case 0x4A2: case 0x4A3: case 0x4A4: case 0x4A5: case 0x4A6: case 0x4A7:
+    case 0x4A8: case 0x4A9: case 0x4AA: case 0x4AB: case 0x4AC: case 0x4AD: case 0x4AE:
+    case 0x4AF:
+    case 0x4DB:
+        break;
+    }
+}
+#undef A2
+#undef A3
+#undef A3X
+#endif
 
 void func_80803388_chintrochar(Actor* arg0, u8* arg1)
 {
@@ -446,7 +933,7 @@ void func_808034C4_chintrochar(Actor* arg0)
     v = func_801022E4(arg0);
     if (v != *(s32*)(mem + 0xC8)) {
         *(s32*)(mem + 0xC8) = v;
-        func_8080071C_chintrochar(arg0);
+        func_8080071C_chintrochar(arg0, v);
     }
     ctrl = func_80104248(arg0);
     _anseq_entrypoint_8(seq, ctrl);
