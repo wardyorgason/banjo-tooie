@@ -305,7 +305,91 @@ f32 func_808007D0_susplinet(SplineT *arg0, f32 arg1, s16 *arg2, f32 *arg3) {
 }
 #endif
 
+void func_800F0EF0(s32, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/splinet/func_80800D3C_susplinet.s")
+#else
+// NONMATCHING: registers (s1-s4 assigned differently), frame 216 vs 224 and spill slots, multu/mflo scheduling in the hoisted offsets
+void func_80800D3C_susplinet(SplineT *arg0, f32 arg1) {
+    s16 *q;
+    s16 *p;
+    f32 *ptr0Buf[4];
+    f32 *ptr1Buf[3];
+    s16 idx[4];
+    f32 res[4];
+    f32 vec3[3];
+    f32 vec2[3];
+    f32 vec1[3];
+    f32 vec0[3];
+    f32 *dst;
+    s32 i;
+    s32 off0;
+    s32 off1;
+    s32 off2;
+    s32 off3;
+    f32 f;
+    f32 t;
+
+    q = (s16 *)((u8 *)arg0 + arg0->unk34);
+    p = (s16 *)((u8 *)arg0 + arg0->unk30);
+    t = (f32)p[arg0->unk4E - 1];
+    if (t < arg1) {
+        arg1 = t;
+    } else {
+        t = (f32)p[0];
+        if (arg1 < t) {
+            arg1 = t;
+        }
+    }
+    for (i = 0; i < arg0->unk50[1]; i++) {
+        ptr0Buf[i] = (f32 *)(arg0->unk36[i] + (s32)arg0);
+    }
+    for (i = 0; i < arg0->unk50[2]; i++) {
+        ptr1Buf[i] = (f32 *)(arg0->unk3E[i] + (s32)arg0);
+    }
+    if (arg0->unk4E >= 4) {
+        i = 0;
+        f = func_80800620_susplinet(arg0, idx, arg1);
+        if (idx[0] != idx[1] && p[idx[0]] == p[idx[1]] && susplinet_entrypoint_5(arg0, (f32)p[idx[1]])) {
+            arg0->unk50[3] = 1;
+        } else {
+            arg0->unk50[3] = 0;
+        }
+        off0 = (idx[0] * 3) << 2;
+        off1 = (idx[1] * 3) << 2;
+        off2 = (idx[2] * 3) << 2;
+        off3 = (idx[3] * 3) << 2;
+        dst = (f32 *)arg0;
+        for (i = 0; i < arg0->unk50[1]; i++) {
+            ml_vec3f_copy(vec0, (f32 *)((u8 *)ptr0Buf[i] + off0));
+            ml_vec3f_copy(vec1, (f32 *)((u8 *)ptr0Buf[i] + off1));
+            ml_vec3f_copy(vec2, (f32 *)((u8 *)ptr0Buf[i] + off2));
+            ml_vec3f_copy(vec3, (f32 *)((u8 *)ptr0Buf[i] + off3));
+            if (i == 0 && *q != -1) {
+                f = func_808007D0_susplinet(arg0, arg1, idx, vec0);
+            }
+            if (func_808000FC_susplinet(arg0, i)) {
+                func_800F0EF0(4, vec0);
+            }
+            _mlspline_entrypoint_4(f, 4, vec0, dst);
+            if (i == 0) {
+                _mlspline_entrypoint_8(f, 4, vec0, dst + 6);
+            }
+            dst += 3;
+        }
+        dst = arg0->unk24;
+        for (i = 0; i < arg0->unk50[2]; i++) {
+            res[0] = ptr1Buf[i][idx[0]];
+            res[1] = ptr1Buf[i][idx[1]];
+            res[2] = ptr1Buf[i][idx[2]];
+            res[3] = ptr1Buf[i][idx[3]];
+            _mlspline_entrypoint_9(f, 4, res, dst);
+            dst++;
+        }
+    }
+}
+#endif
 
 void susplinet_entrypoint_17(SplineT *arg0) {
     arg0->unk58 = 1;

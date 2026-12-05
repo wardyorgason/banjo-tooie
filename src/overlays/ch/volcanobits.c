@@ -165,7 +165,94 @@ void func_80800170_chvolcanobits(Actor* arg0)
     }
 }
 
+typedef struct {
+    /* 0x0 */ s32 unk0;
+    /* 0x4 */ f32 unk4;
+    /* 0x8 */ f32 unk8;
+} VolcBit;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/volcanobits/func_8080027C_chvolcanobits.s")
+#else
+// NONMATCHING: stack frame 88 vs 80 (local slots +8), registers (t6/t7 vs v0/t7), .rodata vs R_ float labels, delay-slot scheduling of the default/exit branches
+s32 func_8080027C_chvolcanobits(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* extra;
+    f32 tmp;
+    s16* ap;
+    Actor* a;
+    f32 vec[3];
+    f32 sign;
+    f32 fy;
+    f32 fx;
+    VolcBit* e;
+
+    extra = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x3D:
+        ap = (s16*)&arg2;
+        switch (ap[1]) {
+        case 0:
+            e = (VolcBit*)(extra + ap[0] * 12);
+            func_800CD08C(e->unk0, vec);
+            vec[1] = e->unk8;
+            e->unk4 = rand_fBounded(3.0f, 5.0f);
+            a = func_80108528(0x425, vec, 0, (Actor**)&arg0);
+            fx = rand_fBounded(-200.0f, 200.0f);
+            fy = rand_fBounded(600.0f, 1200.0f);
+            ml_vec3f_assign_value((f32*)((u8*)a + 0x28), fx, fy, rand_fBounded(-200.0f, 200.0f));
+            func_80102FDC(a, rand_fBounded(0.8f, 1.2f));
+            if (rand_percentChance(0.5f)) {
+                sign = 1.0f;
+            } else {
+                sign = -1.0f;
+            }
+            *(f32*)((u8*)a + 0x54) = rand_fBounded(100.0f, 200.0f) * sign;
+            if (rand_percentChance(0.5f)) {
+                sign = 1.0f;
+            } else {
+                sign = -1.0f;
+            }
+            *(f32*)((u8*)a + 0x50) = rand_fBounded(60.0f, 120.0f) * sign;
+            a->unk64_20 = rand_percentChance(0.6f);
+            *(f32*)((u8*)a + 0x58) = rand_fBounded(0.8f, 1.2f);
+            return 1;
+        case 1:
+            ml_vec3f_assign_value(vec, 250.0f, -815.0f, -400.0f);
+            a = func_80108528(0x425, vec, 0, (Actor**)&arg0);
+            ml_vec3f_assign_value((f32*)((u8*)a + 0x28), 0.0f, 1200.0f, 0.0f);
+            func_80102FDC(a, rand_fBounded(0.8f, 1.2f));
+            if (rand_percentChance(0.5f)) {
+                sign = 1.0f;
+            } else {
+                sign = -1.0f;
+            }
+            *(f32*)((u8*)a + 0x54) = rand_fBounded(100.0f, 200.0f) * sign;
+            if (rand_percentChance(0.5f)) {
+                sign = 1.0f;
+            } else {
+                sign = -1.0f;
+            }
+            tmp = rand_fBounded(60.0f, 120.0f) * sign;
+            a->unk64_20 = 1;
+            a->unk64_19 = 1;
+            *(f32*)((u8*)a + 0x58) = 2.0f;
+            *(f32*)((u8*)a + 0x50) = tmp;
+            return 1;
+        default:
+            return 1;
+        }
+    case 0x95:
+        if (map_getCurrent() == 0x133) {
+            func_800CF2D4(5);
+            arg0->unk64_20 = 1;
+        }
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_8080061C_chvolcanobits(Actor* arg0)
 {
