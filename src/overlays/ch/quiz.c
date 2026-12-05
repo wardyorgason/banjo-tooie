@@ -81,6 +81,7 @@ void _gcnewoption_entrypoint_28(void *);
 void _gcnewoption_entrypoint_32(void *, u32);
 void _gcnewoption_entrypoint_40(void *, s32, s32, s32, f32, f32);
 s32 func_800D3948(void);
+s32 func_800D28A0(s32);
 s32 _gcstatusDll_entrypoint_17(void);
 s32 _gcstatusDll_entrypoint_18(void);
 s32 _suquiz_entrypoint_12(void);
@@ -963,7 +964,48 @@ s32 func_80801784_chquiz(ChQuiz *arg0, s32 arg1) {
     return arg0->unk64[arg1];
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80801794_chquiz.s")
+#else
+// NONMATCHING: -O0 original: arg0 spilled and reloaded instead of kept in s-regs, the 4-item set call loop unrolled, and no return value built at the end
+s32 func_80801794_chquiz(Actor *arg0) {
+    ChQuiz *q;
+    s32 i;
+
+    q = (ChQuiz *)arg0;
+    if (func_800D3948()) {
+        switch (q->unk80 >= 0) {
+        case 3:
+            func_800D28A0(0x112);
+            break;
+        case 4:
+            func_800D28A0(0x114);
+            break;
+        case 5:
+            func_800D28A0(0x115);
+            break;
+        case 6:
+            func_800D28A0(0x113);
+            break;
+        }
+        for (i = 0; i < 4; i++) {
+            func_800D2498(0x112 + i, func_80801784_chquiz(q, i + 3), 0);
+        }
+    } else {
+        if (!flag_getValue(0x582)) {
+            func_800D2498(0x10F, func_80801784_chquiz(q, 1), 0);
+        }
+        if (!flag_getValue(0x583)) {
+            func_800D2498(0x110, func_80801784_chquiz(q, 0), 0);
+        }
+        func_800D2498(0x111, func_80801784_chquiz(q, 2), 0);
+        if (_suquiz_entrypoint_4() == 2) {
+            func_800D2498(0x118, 0xF, 0);
+        }
+    }
+    return 0;
+}
+#endif
 
 s32 func_80801930_chquiz(Actor *arg0, s32 *arg1) {
     s32 best;
