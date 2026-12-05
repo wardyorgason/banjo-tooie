@@ -298,10 +298,9 @@ void func_80800740_chonearmbandit(Actor* arg0, f32 arg1) {
     } else {
         arg0->unk54 = ml_normalizeAngle_f(func_80102D78(arg0, sp44) + arg1);
     }
-    func_800F1DCC(func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.15f, dt * 4.0f, dt * 120.0f), arg0->rotation[1]);
-    f = func_80101F24(arg0);
+    f = func_800F1DCC(func_800F1FF0(arg0->rotation[1], arg0->unk54, 0.15f, dt * 4.0f, dt * 120.0f), arg0->rotation[1]);
     arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1]
-        + f * func_800F3780(f, D_808011FC_chonearmbandit, 3));
+        + f * func_800F3780(func_80101F24(arg0), D_808011FC_chonearmbandit, 3));
 }
 #endif
 
