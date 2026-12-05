@@ -13,7 +13,7 @@ s32 func_800DF8CC(s32 *);
 s32 func_800DF8B4(s32 *);
 s32 func_80100480(s32, s32);
 void func_800F24D0(s32 *, f32 *, f32 *);
-void func_801164E0(f32 *, s32, s32 *, s32 *, s32);
+void func_801164E0(f32 *, u8 *, f32 *, f32 *, s32);
 void func_8011649C(f32 *, f32 *, s32);
 
 extern s32 D_80137210;
@@ -70,7 +70,7 @@ void func_8010F070(s32 *arg0, s32 *arg1, s32 arg2) {
         ml_vec3f_copy(sp50, D_80137220);
         ml_vec3f_copy(sp44, D_8013722C);
     }
-    func_801164E0(sp50, sp6C, (s32 *)var_s1, (s32 *)var_s2, arg2);
+    func_801164E0(sp50, (u8 *)sp6C, (f32 *)var_s1, (f32 *)var_s2, arg2);
     func_8011649C(sp44, (f32 *)var_s1, arg2);
     if (temp_s0 < temp_s3) {
         var_s0 = temp_s0 + 0x10;
