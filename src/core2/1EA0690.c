@@ -1,10 +1,44 @@
 #include "core2/1EA0690.h"
 #include "core2/1EB3750.h"
+#include "core2/1ED4E30.h"
 
 extern s32 D_8012AAD0[];
 extern u32 D_8012AAE0;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0690/func_800C6DA0.s")
+#else
+// NONMATCHING: frame size 0x20 vs 0x30 (stack offsets); jump table label (.rodata vs jtbl_)
+void func_800C6DA0(s32 arg0)
+{
+    s32 var_v1 = 1;
+
+    if (func_800C6E18(arg0) == 0)
+    {
+        switch (arg0)
+        {
+        case 0x42:
+            var_v1 = 0;
+            break;
+        case 0x3C:
+        case 0x3D:
+        case 0x3E:
+        case 0x3F:
+        case 0x40:
+        case 0x41:
+        case 0x43:
+        case 0x44:
+        case 0x45:
+            break;
+        }
+        if (var_v1 != 0)
+        {
+            func_800FC6B0(0xE);
+        }
+        ability_offsetSetValue(arg0, 1);
+    }
+}
+#endif
 
 s32 func_800C6E18(s32 arg0)
 {
