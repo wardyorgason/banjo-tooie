@@ -74,6 +74,7 @@ void func_80800168_chmineproplight(Actor *arg0, void *arg1) {
 
     ret = func_800EB854();
     if (ret == 0) {
+        func_80101870(arg0, arg1);
         return;
     }
     if (ret != 2) {
@@ -84,8 +85,6 @@ void func_80800168_chmineproplight(Actor *arg0, void *arg1) {
     func_800DF7E8(func_800D731C(0x696));
     func_800DF830(1);
     func_800DE498(arg1, arg0->position, arg0->rotation, arg0->scale, 0, asset_load(0x696));
-
-    func_80101870(arg0, arg1);
 }
 #endif
 
