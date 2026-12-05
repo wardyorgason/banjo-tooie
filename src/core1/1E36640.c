@@ -2,6 +2,21 @@
 
 extern void func_80020AD0(s32 arg0);
 
+extern u8 *D_800411DC;
+extern void func_80026500(void *arg0, void *arg1, s32 arg2, s32 arg3);
+extern f32 func_80027170(s32 arg0);
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ f32 unk8;
+} Unk80020128;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x04 */ void *unk4;
+} Unk80020A60;
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_8001EB10.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_8001ED68.s")
@@ -12,7 +27,6 @@ extern void func_80020AD0(s32 arg0);
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_800200B8.s")
 #else
 // NONMATCHING: original (unoptimised-style core1) spills a0 and reloads it before every use; 24-byte frame, nop delay slots, dead b before the epilogue
-extern u8 *D_800411DC;
 extern void func_80026FF0(void *arg0);
 extern void func_80027090(void *arg0);
 extern void func_800205D0(void *arg0);
@@ -28,7 +42,19 @@ void func_800200B8(void *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020128.s")
+#else
+// NONMATCHING: original (unoptimised-style core1) homes a0 to sp+0x30 and reloads it, 0x30 frame, nop delay slots
+void func_80020128(u8 *arg0) {
+    Unk80020128 sp1C;
+
+    sp1C.unk8 = func_80027170(*(s8 *)(*(u8 **)(arg0 + 8) + 0x15)) * *(f32 *)(arg0 + 0x2C);
+    sp1C.unk0 = 0x10;
+    sp1C.unk4 = arg0;
+    func_80026500(D_800411DC + 0x14, &sp1C, 0x8235, 0);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_800201A4.s")
 
@@ -69,7 +95,21 @@ void func_80020788(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020790.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020A60.s")
+#else
+// NONMATCHING: original (unoptimised-style core1) homes a0 to sp+0x28 and reloads it, 0x28 frame, nop delay slots
+void func_80020A60(u8 *arg0) {
+    Unk80020A60 sp18;
+
+    sp18.unk0 = 0x400;
+    sp18.unk4 = arg0;
+    if (arg0 != 0) {
+        *(u8 *)(arg0 + 0x44) &= ~0x10;
+        func_80026500(D_800411DC + 0x14, &sp18, 0, 0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020AD0.s")
 
@@ -109,9 +149,6 @@ typedef struct {
     /* 0x04 */ void *unk4;
     /* 0x08 */ void *unk8;
 } Unk80020C08;
-
-extern u8 *D_800411DC;
-extern void func_80026500(void *arg0, Unk80020C08 *arg1, s32 arg2, s32 arg3);
 
 void func_80020C08(void *arg0, s16 arg1, void *arg2) {
     Unk80020C08 sp18;
