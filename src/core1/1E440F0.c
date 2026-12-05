@@ -155,7 +155,7 @@ u8 *func_8002C5F8(Unk1E440F0 *arg0, s16 *arg1, s32 arg2, u8 *arg3) {
     sp6C -= sp68;
     if (sp60 - (sp60 & 0xF) < arg2) {
         sp4C = 1;
-        ret = func_8002CE70(ret, arg0, sp5C - sp60, sp6C, sp5C, sp7A, arg0->unk38);
+        ret = func_8002CE70(ret, arg0, sp5C - sp60, sp6C, *arg1, sp7A, arg0->unk38);
         if (arg0->unk34 != 0) {
             *arg1 = *arg1 + arg0->unk34 * 2;
         } else {
