@@ -36,17 +36,20 @@ typedef struct Unk800411D0Node {
     /* 0x0E */ u8 padE[0x02];
     /* 0x10 */ void *unk10;
     /* 0x14 */ s32 unk14;
-    /* 0x18 */ u8 pad18[0x10];
+    /* 0x18 */ u8 pad18[0x0C];
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ u8 pad26[0x02];
     /* 0x28 */ f32 unk28;
     /* 0x2C */ f32 unk2C;
     /* 0x30 */ struct Unk800411D0Node *unk30;
     /* 0x34 */ s32 unk34;
     /* 0x38 */ s16 unk38;
-    /* 0x3A */ u8 pad3A[0x06];
+    /* 0x3A */ s16 unk3A;
+    /* 0x3C */ s32 unk3C;
     /* 0x40 */ u8 unk40;
     /* 0x41 */ u8 unk41;
     /* 0x42 */ u8 unk42;
-    /* 0x43 */ u8 pad43;
+    /* 0x43 */ u8 unk43;
     /* 0x44 */ u8 unk44;
     /* 0x45 */ u8 unk45;
     /* 0x46 */ u8 pad46[0x02];
@@ -160,7 +163,342 @@ s32 func_8001ED68(Unk800411D0Obj *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_8001EE34.s")
+#else
+// NONMATCHING: -O0 original homes every argument and local on the stack and reloads them at each use, leaves
+// nop delay slots, dead `b; nop` tails and the 16-entry jtbl_80041940 dispatch (kept here as a plain switch).
+// Same loads (lhu 0x0, lw 0x4/0x8, lh 0x38/0x3A, lbu 0x40..0x45, lbu 0xC/0xD/0xD4/0xD5 and 0x12/0x13 of the
+// payload), stores (sh 0x24/0x38/0x3A, sb 0x41/0x42/0x43, sw 0x30/0x34/0x3C, ori 1/4/0x10), constants
+// (0x3E8, 0x3E9, 0x3F01, 0x7FFF, 0x8235, 0x2D1, 0x80/0x7F clamps) and the call order.
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 padE[0x04];
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ u8 pad14[0xC0];
+    /* 0xD4 */ u8 unkD4;
+    /* 0xD5 */ u8 unkD5;
+} Unk8001EE34Info;
+
+/* queue message; unk8 is a pointer, a byte count or an f32 depending on the type */
+typedef struct {
+    /* 0x00 */ u16 unk0;
+    /* 0x02 */ u16 pad2;
+    /* 0x04 */ Unk800411D0Node *unk4;
+    /* 0x08 */ void *unk8;
+} Unk8001EE34Msg;
+
+/* volume/pitch source handed to func_800268D0 (same shape as Unk1E3DEF0Src) */
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ u8 unk4;
+} Unk8001EE34Src;
+
+extern s32 func_800268D0(void *arg0, Unk8001EE34Src *arg1);
+extern void func_80026BE0(void *arg0, s16 arg1, void *arg2);
+extern void func_80026CB0(void *arg0, void *arg1, f32 arg2, s16 arg3, u8 arg4, u8 arg5, u8 arg6, f32 arg7, u8 arg8, s32 arg9);
+extern void func_80026DE0(void *arg0, u8 arg1);
+extern void func_80026E90(void *arg0, f32 arg1);
+extern void func_80026F40(void *arg0, u8 arg1);
+extern s32 func_80020298(s16 *arg0, s16 *arg1);
+extern void func_800200B8(void *arg0);
+extern void func_800201A4(void *arg0, void *arg1, u16 arg2);
+extern void func_80020128(u8 *arg0);
+extern void *func_80020790(s16 arg0, u16 arg1, u8 arg2, f32 arg3, u8 arg4, s32 arg5, s32 arg6);
+extern void *D_800411F4;
+
+/* volume table sample for the payload band at info->unk12 & 0x1F (signed halfword) */
+#define EE34_SAMPLE(i) (*(s16 *)&D_8007EA24[(*(u8 *)((u8 *)(i) + 0x12)) & 0x1F])
+/* current note length: (unk3A * unk38 * info->unkD5 / 0x3F01 * sample) / 0x7FFF */
+#define EE34_SCALE(n, i) ((s32)((u32)(s32)(n)->unk3A * (u32)(s32)(n)->unk38 * (u32)*(u8 *)((u8 *)(i) + 0xD5) / 0x3F01 * (u32)EE34_SAMPLE(i) / 0x7FFF))
+
+void func_8001EE34(void *arg0p) {
+    Unk8001EE34Msg *arg0;
+    Unk800411D0Node *cur;
+    Unk800411D0Node *next;
+    Unk800411D0Node *node;
+    Unk8001EE34Info *info;
+    u8 *payload;
+    u16 type;
+    s32 len;
+    s32 flag;
+    s32 typeMask;
+    s32 cond;
+    s32 delta;
+    s32 pitch;
+    s32 t;
+    s16 c0;
+    s16 c1;
+    s16 snd40;
+    s16 snd43;
+    u8 vol;
+    u8 pan;
+    Unk8001EE34Msg msg3;
+    Unk80020A60 msg;
+    Unk8001EE34Src src;
+
+    arg0 = arg0p;
+    flag = 1;
+    len = 0;
+    cur = NULL;
+    next = NULL;
+    for (;;) {
+        if (next != NULL) {
+            msg3.unk0 = arg0->unk0;
+            msg3.unk4 = cur;
+            msg3.unk8 = arg0->unk8;
+            arg0 = &msg3;
+        }
+        cur = arg0->unk4;
+        info = cur->unk8.ptr;
+        if (info == NULL) {
+            func_80020298(&c0, &c1);
+            return;
+        }
+        payload = (u8 *)info + 0x10;
+        next = cur->unk0;
+        type = arg0->unk0;
+        switch (type) {
+        case 0x1:
+            if (cur->unk45 != 5 && cur->unk45 != 4) {
+                return;
+            }
+            snd43 = cur->unk43;
+            snd40 = cur->unk40;
+            cond = !((s32)D_800411E0 < *(s32 *)(D_800411DC + 0x44));
+            src.unk0 = snd40;
+            src.unk2 = snd43;
+            src.unk4 = 0;
+            if (cond == 0 || (cur->unk44 & 0x10) != 0) {
+                len = func_800268D0((u8 *)cur + 0xC, &src);
+            }
+            if (len == 0) {
+                if ((cur->unk44 & 0x12) != 0 || cur->unk34 > 0) {
+                    cur->unk45 = 4;
+                    cur->unk34 = cur->unk34 - 1;
+                    func_80026500(D_800411DC + 0x14, arg0, 0x8235, 0);
+                } else if (cond != 0) {
+                    node = D_800411D4;
+                    for (;;) {
+                        if ((node->unk44 & 0x12) == 0 && (node->unk44 & 0x4) != 0 && node->unk45 != 3) {
+                            cond = 0;
+                            msg.unk0 = 0x80;
+                            msg.unk4 = node;
+                            node->unk45 = 3;
+                            func_80026500(D_800411DC + 0x14, &msg, 0x3E8, 0);
+                            func_80026BE0((u8 *)node + 0xC, 0, (void *)0x3E8);
+                        }
+                        node = node->unk4;
+                        if (cond == 0 || node == NULL) {
+                            break;
+                        }
+                    }
+                    if (cond == 0) {
+                        cur->unk34 = 2;
+                        func_80026500(D_800411DC + 0x14, arg0, 0x3E9, 0);
+                    } else {
+                        func_800200B8(cur);
+                    }
+                } else {
+                    func_800200B8(cur);
+                }
+            } else {
+                cur->unk44 |= 4;
+                cur->unk3A = info->unkC;
+                cur->unk43 = snd43;
+                delta = (s32)((f32)info->unk0 / cur->unk2C / cur->unk28);
+                cur->unk3C = *(s32 *)(D_800411DC + 0x50) + delta;
+                if (EE34_SCALE(cur, info) <= 0) {
+                    pitch = 0;
+                } else {
+                    pitch = EE34_SCALE(cur, info) - 1;
+                }
+                t = cur->unk41 + info->unkD4 - 0x40;
+                t = (t > 0) ? t : 0;
+                vol = (t < 0x7F) ? t : 0x7F;
+                t = (cur->unk42 & 0x7F) + ((info->unk13 & 0xF) << 3);
+                t = (t >= 0) ? t : 0;
+                pan = ((t < 0x80) ? t : 0x7F) | (cur->unk42 & 0x80);
+                func_80026CB0((u8 *)cur + 0xC, (u8 *)info + 0x18, cur->unk2C * cur->unk28, pitch, vol, pan, 0, 0.0f, 0, delta);
+                cur->unk45 = 1;
+                D_800411E0 = D_800411E0 + 1;
+                if ((cur->unk44 & 2) == 0) {
+                    if (delta == 0) {
+                        cur->unk3A = info->unkD;
+                        if (EE34_SCALE(cur, info) <= 0) {
+                            pitch = 0;
+                        } else {
+                            pitch = EE34_SCALE(cur, info) - 1;
+                        }
+                        delta = (s32)((f32)info->unk4 / cur->unk28 / cur->unk2C);
+                        cur->unk3C = *(s32 *)(D_800411DC + 0x50) + delta;
+                        func_80026BE0((u8 *)cur + 0xC, pitch, (void *)delta);
+                        msg.unk0 = 2;
+                        msg.unk4 = cur;
+                        func_80026500(D_800411DC + 0x14, &msg, delta, 0);
+                        if (cur->unk44 & 0x20) {
+                            func_80020128((u8 *)cur);
+                        }
+                    } else {
+                        msg.unk0 = 0x40;
+                        msg.unk4 = cur;
+                        delta = (s32)((f32)info->unk0 / cur->unk2C / cur->unk28);
+                        func_80026500(D_800411DC + 0x14, &msg, delta, 0);
+                    }
+                }
+            }
+            break;
+        case 0x2:
+        case 0x400:
+        case 0x1000:
+            if (type == 0x1000 && (cur->unk44 & 2) != 0) {
+                break;
+            }
+            if (cur->unk45 == 1) {
+                func_800201A4(D_800411DC + 0x14, cur, 0x40);
+                delta = (s32)((f32)info->unk8 / cur->unk28 / cur->unk2C);
+                func_80026BE0((u8 *)cur + 0xC, 0, (void *)delta);
+                if (delta != 0) {
+                    msg.unk0 = 0x80;
+                    msg.unk4 = cur;
+                    func_80026500(D_800411DC + 0x14, &msg, delta, 0);
+                    cur->unk45 = 2;
+                } else {
+                    func_800200B8(cur);
+                }
+            } else if (cur->unk45 == 4 || cur->unk45 == 5) {
+                func_800200B8(cur);
+            }
+            if (type == 0x2) {
+                arg0->unk0 = 0x1000;
+            }
+            break;
+        case 0x4:
+            cur->unk41 = *(s32 *)&arg0->unk8;
+            if (cur->unk45 != 1) {
+                break;
+            }
+            t = cur->unk41 + info->unkD4 - 0x40;
+            t = (t > 0) ? t : 0;
+            vol = (t < 0x7F) ? t : 0x7F;
+            func_80026DE0((u8 *)cur + 0xC, vol);
+            break;
+        case 0x10:
+            cur->unk2C = *(f32 *)&arg0->unk8;
+            if (cur->unk45 != 1) {
+                break;
+            }
+            func_80026E90((u8 *)cur + 0xC, cur->unk2C * cur->unk28);
+            if (cur->unk44 & 0x20) {
+                func_80020128((u8 *)cur);
+            }
+            break;
+        case 0x100:
+            cur->unk42 = *(s32 *)&arg0->unk8;
+            if (cur->unk45 != 1) {
+                break;
+            }
+            t = (cur->unk42 & 0x7F) + ((info->unk13 & 0xF) << 3);
+            t = (t >= 0) ? t : 0;
+            pan = ((t < 0x80) ? t : 0x7F) | (cur->unk42 & 0x80);
+            func_80026F40((u8 *)cur + 0xC, pan);
+            break;
+        case 0x2000:
+            cur->unk43 = *(s32 *)&arg0->unk8;
+            if ((s32)cur->unk43 >= *(s32 *)((u8 *)D_800411F4 + 0x3C)) {
+                cur->unk43 = 0;
+            }
+            if (cur->unk45 == 1) {
+                cur->unk24 = cur->unk43;
+            }
+            break;
+        case 0x8:
+            cur->unk38 = *(s32 *)&arg0->unk8;
+            if (cur->unk45 != 1) {
+                break;
+            }
+            if (EE34_SCALE(cur, info) <= 0) {
+                pitch = 0;
+            } else {
+                pitch = EE34_SCALE(cur, info) - 1;
+            }
+            delta = cur->unk3C - *(s32 *)(D_800411DC + 0x50);
+            if (delta < 0x3E8) {
+                delta = 0x3E8;
+            }
+            func_80026BE0((u8 *)cur + 0xC, pitch, (void *)delta);
+            break;
+        case 0x800:
+            if (cur->unk45 != 1) {
+                break;
+            }
+            delta = (s32)((f32)info->unk8 / cur->unk28 / cur->unk2C);
+            if (EE34_SCALE(cur, info) <= 0) {
+                pitch = 0;
+            } else {
+                pitch = EE34_SCALE(cur, info) - 1;
+            }
+            func_80026BE0((u8 *)cur + 0xC, pitch, (void *)delta);
+            break;
+        case 0x40:
+            if (cur->unk44 & 2) {
+                break;
+            }
+            cur->unk3A = info->unkD;
+            if (EE34_SCALE(cur, info) <= 0) {
+                pitch = 0;
+            } else {
+                pitch = EE34_SCALE(cur, info) - 1;
+            }
+            delta = (s32)((f32)info->unk4 / cur->unk28 / cur->unk2C);
+            cur->unk3C = *(s32 *)(D_800411DC + 0x50) + delta;
+            func_80026BE0((u8 *)cur + 0xC, pitch, (void *)delta);
+            msg.unk0 = 2;
+            msg.unk4 = cur;
+            func_80026500(D_800411DC + 0x14, &msg, delta, 0);
+            if (cur->unk44 & 0x20) {
+                func_80020128((u8 *)cur);
+            }
+            break;
+        case 0x80:
+            func_800200B8(cur);
+            break;
+        case 0x200:
+            if (cur->unk44 & 0x10) {
+                func_80020790(*(s32 *)&arg0->unk8, cur->unk38, cur->unk42, cur->unk2C, cur->unk41, cur->unk43, (s32)cur->unk30);
+            }
+            break;
+        default:
+            break;
+        }
+        typeMask = arg0->unk0 & 0x2D1;
+        if (next != NULL) {
+            cur = next;
+            if (typeMask == 0) {
+                flag = cur->unk44 & 1;
+            }
+        }
+        if (flag != 0) {
+            break;
+        }
+        if (cur == NULL) {
+            break;
+        }
+        if (typeMask != 0) {
+            break;
+        }
+    }
+}
+#undef EE34_SAMPLE
+#undef EE34_SCALE
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_800200B8.s")
