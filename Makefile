@@ -45,16 +45,22 @@ C_OBJS         := $(addprefix $(BUILD_ROOT)/,$(C_SRCS:.c=.c.o))
 C_EXEMPT_OBJS  := $(filter $(C_OBJS),$(addprefix $(BUILD_ROOT)/,$(NM_EXCLUDE:.c=.c.o)))
 C_BUILD_DIRS   := $(sort $(dir $(C_OBJS)))
 S_OBJS         := $(addprefix $(BUILD_ROOT)/,$(S_SRCS:.s=.s.o))
-# NONMATCHING: data files with jump-table entries (`.word .L...`, labels inside function .s files)
-# are assembled from a filtered copy, see tools/nm_jtbl_filter.py.  Empty in the matching build.
-NM_JT_FILTER  := tools/nm_jtbl_filter.py
+# NONMATCHING: data files that need rewriting before assembly are assembled from a
+# filtered copy, see tools/nm_abs_filter.py.  It zeroes jump-table entries whose
+# `.L` label is no longer defined (labels live in function .s files) and spells raw
+# core1/core2 addresses as `symbol + offset` using the MATCHING build's map, so the
+# words follow core2 when it moves.  Empty in the matching build.
+NM_FILTER     := tools/nm_abs_filter.py
+NM_MATCH_MAP  := build/us/banjotooie_decompressed.map
+# The map is an output of the matching build; use it when it is there.
+NM_MATCH_DEPS := $(wildcard $(NM_MATCH_MAP) $(NM_MATCH_MAP:.map=.elf))
 ifeq ($(NONMATCHING),1)
-NM_JT_SRCS    := $(shell grep -rl '\.word \.L[0-9A-Fa-f]\{8\}' asm/data 2> /dev/null)
+NM_FILTER_SRCS := $(shell grep -rlE '\.word (0x80[0-9A-Fa-f]{6}|\.L[0-9A-Fa-f]{8})\b' asm/data 2> /dev/null)
 else
-NM_JT_SRCS    :=
+NM_FILTER_SRCS :=
 endif
-NM_JT_FILT    := $(addprefix $(BUILD_ROOT)/,$(NM_JT_SRCS))
-NM_JT_OBJS    := $(addsuffix .o,$(NM_JT_FILT))
+NM_FILT       := $(addprefix $(BUILD_ROOT)/,$(NM_FILTER_SRCS))
+NM_FILT_OBJS  := $(addsuffix .o,$(NM_FILT))
 S_BUILD_DIRS   := $(sort $(dir $(S_OBJS)))
 HS_OBJS        := $(addprefix $(BUILD_ROOT)/,$(HASM_SRCS:.s=.s.o))
 HS_BUILD_DIRS  := $(sort $(dir $(HS_OBJS)))
@@ -151,15 +157,16 @@ $(ASM_PROC_C_OBJS): $(BUILD_ROOT)/%.c.o: %.c | $(C_BUILD_DIRS)
 $(PURE_C_OBJS): $(BUILD_ROOT)/%.c.o: %.c | $(C_BUILD_DIRS)
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
-$(filter-out $(NM_JT_OBJS),$(S_OBJS)): $(BUILD_ROOT)/%.s.o: %.s | $(S_BUILD_DIRS)
+$(filter-out $(NM_FILT_OBJS),$(S_OBJS)): $(BUILD_ROOT)/%.s.o: %.s | $(S_BUILD_DIRS)
 	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
 
-ifneq ($(NM_JT_OBJS),)
-# Filtered copies depend on every C source (which pragmas are active) and the exclude list.
-$(NM_JT_FILT) &: $(NM_JT_FILTER) $(NM_EXCLUDE_FILE) $(C_SRCS) | $(S_BUILD_DIRS)
-	$(PYTHON3_BIN) $(NM_JT_FILTER) --exclude $(NM_EXCLUDE_FILE) --src-root $(SRC_ROOT) --out-root $(BUILD_ROOT) $(NM_JT_SRCS)
+ifneq ($(NM_FILT_OBJS),)
+# Filtered copies depend on every C source (which pragmas are active) and the exclude
+# list, and the absolutes on the matching build's map and ELF (symbol names/addresses).
+$(NM_FILT) &: $(NM_FILTER) tools/nm_jtbl_filter.py $(NM_EXCLUDE_FILE) $(C_SRCS) $(NM_MATCH_DEPS) | $(S_BUILD_DIRS)
+	$(PYTHON3_BIN) $(NM_FILTER) --map $(NM_MATCH_MAP) --exclude $(NM_EXCLUDE_FILE) --src-root $(SRC_ROOT) --out-root $(BUILD_ROOT) $(NM_FILTER_SRCS)
 
-$(NM_JT_OBJS): %.s.o: %.s
+$(NM_FILT_OBJS): %.s.o: %.s
 	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
 endif
 
