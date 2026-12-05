@@ -56,7 +56,24 @@ s32 glrecord_entrypoint_2(void) {
     return D_8012D5B0.unk8 * 6;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/record/glrecord_entrypoint_3.s")
+#else
+// NONMATCHING: commutative `addu a0,v0,t9` came out as `addu a0,t9,v0`; and the
+// `lw a1,0(v1)` / `addiu a0,v1,4` argument loads for glrecord_entrypoint_1 swapped order
+void glrecord_entrypoint_3(s32 arg0, s32 arg1) {
+    u8 *base;
+
+    if (D_8012D5B0.unk4 != NULL) {
+        glrecord_entrypoint_4();
+    }
+    D_8012D5B0.unk10.unk4 = 2;
+    func_800D5B24();
+    base = (u8 *)_gcsectionDll_entrypoint_4(arg0);
+    D_8012D5B0.unk4 = (u32 *)func_800D5B34((s32)(base + (arg1 * 13) + 0xC57));
+    glrecord_entrypoint_1((GlRecordEntry *)(D_8012D5B0.unk4 + 1), D_8012D5B0.unk4[0], 0);
+}
+#endif
 
 void glrecord_entrypoint_4(void) {
     if (D_8012D5B0.unk4 != NULL) {

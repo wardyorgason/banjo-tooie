@@ -81,7 +81,34 @@ void func_80800128_chclimbbase(Actor* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/climbbase/func_80800200_chclimbbase.s")
+#else
+// NONMATCHING: pointer spill slot sp+52 instead of sp+48
+void func_80800200_chclimbbase(Actor* arg0) {
+    f32 sp4C[3];
+    f32 sp48;
+    f32 sp3C[3];
+
+    sp48 = (f32)(s32)(arg0->unk74_7 + 0x19);
+    func_8010D254(sp3C);
+    ml_getdiff_vec3f(sp4C, arg0->position, sp3C);
+    if (sp4C[0] * sp4C[0] + sp4C[2] * sp4C[2] < sp48 * sp48
+        && arg0->position[1] < sp3C[1]
+        && sp3C[1] <= ((f32*)arg0->actorData)[1]) {
+        if (arg0->unk6C_9 != 0x16E) {
+            if (arg0->unk6C_9 != 0x1F9) {
+                return;
+            }
+            func_800F7F50(character_getActiveIndex(), arg0->position, (f32*)arg0->actorData,
+                (f32)(u32)arg0->unk74_7, arg0->unk6C_0, arg0->actorData[3]);
+        } else {
+            func_800F7F00(character_getActiveIndex(), arg0->position, (f32*)arg0->actorData,
+                (f32)(u32)arg0->unk74_7, arg0->unk6C_0, arg0->actorData[3], arg0->rotation[1]);
+        }
+    }
+}
+#endif
 
 extern ActorData D_808003D0_chclimbbase;
 ActorData* chclimbbase_entrypoint_0()

@@ -219,7 +219,25 @@ void func_808005D8_bsride(PlayerState *arg0)
     baanim_playForDuration_loopSmooth(arg0, 0x83, 1.8f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/bs/ride/func_8080060C_bsride.s")
+#else
+// NONMATCHING: next_state is spilled instead of kept in $a3; beqzl vs beqz and delay-slot order only
+void func_8080060C_bsride(PlayerState *self)
+{
+    AnimCtrl *anctrl;
+    s32 next_state;
+
+    anctrl = baanim_getAnimCtrlPtr(self);
+    next_state = 0x2F;
+    if (self->unk15C.word != 0)
+    {
+        next_state = 0;
+        func_8008B10C(anctrl, _chhandcart_entrypoint_1(self->unk15C.word));
+    }
+    bs_setState(self, next_state);
+}
+#endif
 
 void func_8080066C_bsride(PlayerState *self)
 {

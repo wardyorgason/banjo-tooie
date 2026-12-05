@@ -85,6 +85,18 @@ s32 func_800F1988(f32 *, f32 *, f32 *);
 s32 func_800BABB8(s32, f32[3], f32[3], f32, s32 *);
 void func_800BA77C(s32, s16, s16, s16);
 void func_800BA22C(s32, s32);
+s32 func_800D395C(void);
+s32 event_sendToActorsOfType(s32, s32, s32);
+void func_80090708(s32);
+void _gcfrontend_entrypoint_9(s32);
+void flag_setValueFalse(GameFlag);
+void flag_setValueTrue(GameFlag);
+void func_800CE8D8(s32, f32, s32);
+void func_800CE88C(s32, s32);
+void func_800D2770(s32, s32);
+s32 func_800D2054(s32, s32, s32);
+void func_800FC6B0(u32);
+void func_80101FDC(Actor *, u32);
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x30];
@@ -101,7 +113,83 @@ ActorData* chwaspnestgame_entrypoint_1()
 {
     return &D_80801FC8_chwaspnestgame;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80800018_chwaspnestgame.s")
+#else
+// NONMATCHING: frame 0x38 vs 0x40, every spill slot 8 bytes lower, register allocation (t6..t9 vs t0..t9), branch-likely shape (beqzl/bnezl) and the dialog mode kept in a stack slot instead of $a2; same calls in the same order
+void func_80800018_chwaspnestgame(Actor *arg0, s32 arg1) {
+    u8 *mem;
+    s32 v;
+    s32 state;
+    s32 mode;
+    s32 a;
+    s32 b;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 2:
+        flag_setValueFalse(0);
+        _susubgame_entrypoint_4(arg0, mem + 0x24);
+        flag_setValueTrue(0x6E6);
+        _gcfrontend_entrypoint_9(0x73);
+        func_800FDC28(0xC);
+        func_80090708(0);
+        WASP_LOCAL(arg0)->unk34 = 0;
+        WASP_LOCAL(arg0)->unk24 = 0;
+        func_800CE8D8(0, 60.0f, 0x3C);
+        func_800CE88C(0, 1);
+        func_800D2770(0xF5, 0);
+        break;
+    case 3:
+        v = func_800D2054(0, 0x87, WASP_LOCAL(arg0)->unk24);
+        func_80090708(2);
+        _susubgame_entrypoint_5(arg0, mem + 0x24, 5, 1, 0);
+        event_sendToActorsOfType(0x1E4, 0x45, 0);
+        mode = 0x17;
+        if (func_800D395C() != 0) {
+            if (v == 1) {
+                state = 0x144E;
+                mode = 0x16;
+            } else if (v == 0) {
+                state = 0x144F;
+            } else {
+                state = 0x1450;
+            }
+        } else if (!collectable_isSpawned(0x18, 4) && WASP_LOCAL(arg0)->unk24 < 0x28) {
+            state = 0x140A;
+            mode = 0x16;
+        } else if (!collectable_isSpawned(0x4B, 1) && WASP_LOCAL(arg0)->unk24 < 0x32) {
+            state = 0x140C;
+            mode = 0x16;
+        } else if ((a = (collectable_isSpawned(0x4B, 1) == 0), b = (collectable_isSpawned(0x18, 4) == 0), a + b)) {
+            if (WASP_LOCAL(arg0)->unk24 == 0) {
+                state = 0x1410;
+            } else if (WASP_LOCAL(arg0)->unk24 == 1) {
+                state = 0x144C;
+            } else {
+                state = 0x140E;
+            }
+        } else if (v == 1) {
+            state = 0x140D;
+            mode = 0x16;
+        } else if (WASP_LOCAL(arg0)->unk24 == 0) {
+            state = 0x1410;
+        } else {
+            state = 0x140F;
+        }
+        func_800FDC28(0);
+        func_800FC6B0(mode);
+        _subaddiedialog_entrypoint_11(arg0->unk0, state, 6, NULL, 0x99);
+        break;
+    case 5:
+        func_80090708(0);
+        _susubgame_entrypoint_4(arg0, mem + 0x24);
+        arg0->unk58 = 0.5f;
+        break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808002EC_chwaspnestgame.s")
@@ -574,7 +662,34 @@ s32 func_80801590_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_808017DC_chwaspnestgame.s")
+#else
+// NONMATCHING: scheduling of the arg2 test / delay slots and branch-likely tail
+s32 func_808017DC_chwaspnestgame(Actor *arg0, f32 arg1, s32 arg2) {
+    f32 v[3];
+    f32 p[3];
+    f32 out[3];
+    f32 *pp;
+    s32 ret;
+
+    ml_vec3f_assign_value(v, 0.0f, -arg1, 0.0f);
+    pp = arg0->position;
+    ml_vec3f_copy(p, pp);
+    func_808014BC_chwaspnestgame(arg0, v);
+    ret = 0;
+    if (arg2 != 0) {
+        if (func_800BEF00(p, pp, out, 0x20020)) {
+            ret = 1;
+        } else {
+            ret = 0;
+        }
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/waspnestgame/func_80801880_chwaspnestgame.s")

@@ -143,7 +143,28 @@ s32 func_80800220_subaddietaxi(Actor *arg0, f32 arg1) {
     return mlAbsF(func_800F1DCC(yaw, temp)) < arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_2.s")
+#else
+// NONMATCHING: register numbers only (t7/t8/t9 vs v1/a0/t7)
+s32 func_800CB3E0(s32);
+
+s32 subaddietaxi_entrypoint_2(Actor *arg0, s32 arg1) {
+    s32 var_v0;
+
+    var_v0 = func_800CB3E0(arg1);
+    if (var_v0 != 1 && var_v0 != 5) {
+        return 0;
+    }
+    if (!func_80800220_subaddietaxi(arg0, 90.0f)) {
+        return 0;
+    }
+    if (_subaddiefade_entrypoint_0(arg0) < 0x78) {
+        return 0;
+    }
+    return func_8008FCC8(arg0->unk0) == 0x13 && func_800905C4(arg0->unk0, arg1) != 0;
+}
+#endif
 
 void subaddietaxi_entrypoint_3(void) {
 }
@@ -196,7 +217,33 @@ void subaddietaxi_entrypoint_4(void) {
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_5.s")
+f32 func_800CB45C(s32, f32 *, s32 *, s32 *);
+void func_800CB698(s32, s32);
+extern s32 D_80800D5C_subaddietaxi[];
+
+s32 subaddietaxi_entrypoint_5(Actor *arg0, s32 arg1) {
+    s32 sp3C;
+    s32 sp38;
+    f32 sp2C[3];
+    f32 sp28;
+    s32 ret;
+
+    ret = 0;
+    sp28 = func_800CB45C(arg1, sp2C, &sp3C, &sp38);
+    if (map_getCurrent() == sp3C) {
+        arg0->rotation[1] = sp28;
+        ml_vec3f_copy(arg0->position, sp2C);
+        arg0->unk74_7 = sp38;
+        ret = 1;
+        _subaddiefade_entrypoint_2(arg0);
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800D5C_subaddietaxi);
+    } else {
+        actor_mark_delete(arg0);
+    }
+    func_800CB698(arg1, 1);
+    func_800CB70C(arg1);
+    return ret;
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/subaddietaxi_entrypoint_6.s")
@@ -484,4 +531,6 @@ void subaddietaxi_entrypoint_16(s32 arg0, Unk80800C54_Vec arg1, f32 arg4, s32 ar
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/taxi/func_80800CF0_subaddietaxi.s")
+s16 func_80800CF0_subaddietaxi(s32 arg0) {
+    return D_80800DB4_subaddietaxi[arg0];
+}

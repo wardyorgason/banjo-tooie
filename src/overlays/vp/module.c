@@ -151,9 +151,112 @@ void vpmodule_entrypoint_2(VpModuleBlock *arg0, VpModule *arg1) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_3.s")
+#else
+// NONMATCHING: frame 80 vs 88 (stack slots), s3/s4 register swap (dst vs idx), scheduling and commutative addu operand order
+void vpmodule_entrypoint_3(VpModuleBlock *arg0, VpModule *arg1, u8 *arg2) {
+    u8 *start;
+    u8 *end;
+    u8 *limit;
+    u8 *p;
+    VpModuleEntry *e;
+    u8 *base;
+    u8 *r;
+    u8 *dst;
+    u8 *q;
+    u8 *qEnd;
+    s32 idx;
 
+    start = (u8 *)arg1 + arg1->unk1C;
+    end = start + arg1->unk14 * 0x14;
+    limit = (u8 *)arg0 + (arg1->unk2C << 3) + 8;
+    for (p = start; p < end; p += 0x14) {
+        if (*(u8 *)(p + 3) == 0) {
+            continue;
+        }
+        if (func_800E3DC0((s16 *)(p + 4), (s16 *)(p + 0xA)) == 0) {
+            continue;
+        }
+        dst = (u8 *)arg0 + arg0->unk4;
+        aligned8_memcpy(dst, (u8 *)arg0 + arg0->unk0 + *(s16 *)p * 16, *(u8 *)(p + 2) << 4);
+        for (e = (VpModuleEntry *)((u8 *)arg0 + 8); (u8 *)e < limit; e++) {
+            idx = (p - start) / 0x14;
+            base = (u8 *)arg1 + arg1->unk30[e->unk2];
+            r = base + (idx << 2);
+            if (*(u16 *)(r + 0x16) == 0) {
+                continue;
+            }
+            q = base + (arg1->unk14 << 2) + *(u16 *)(r + 0x14) + 0x14;
+            qEnd = q + *(u16 *)(r + 0x16);
+            for (; q < qEnd; q += 2) {
+                D_808008C0_vpmodule[e->unk0].unkC(e->unk4, idx, dst + *(u8 *)(q + 1) * 16, *(u8 *)q);
+            }
+        }
+        qEnd = dst + (*(u8 *)(p + 2) << 4);
+        for (q = dst; q < qEnd; q += 0x10) {
+            aligned8_memcpy(arg2 + 0x18 + (*(u16 *)(q + 6) & 0x7FFF) * 16, q, 0x10);
+        }
+        *(u8 *)(p + 3) = 0;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/func_808005C4_vpmodule.s")
+#else
+// NONMATCHING: frame 120 vs 128 (stack slots of spilled arg0/start/end/e), commutative addu operand order, scheduling of the unk14 load
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 pad3[0x11];
+} VpModuleTile;
+
+void func_808005C4_vpmodule(VpModuleBlock *arg0, VpModule *arg1, void *arg2) {
+    VpModuleTile *start;
+    VpModuleTile *end;
+    VpModuleTile *p;
+    u8 *limit;
+    VpModuleEntry *e;
+    u8 *base;
+    u8 *r;
+    u16 *ip;
+    u8 *src;
+    u8 *q;
+    u8 *qEnd;
+    s32 idx;
+
+    start = (VpModuleTile *)((u8 *)arg1 + arg1->unk1C);
+    end = start + arg1->unk14;
+    limit = (u8 *)arg0 + (arg1->unk2C << 3) + 8;
+    for (p = start; p < end; p++) {
+        src = (u8 *)arg0 + arg0->unk4;
+        aligned8_memcpy(src, (u8 *)arg0 + arg0->unk0 + p->unk0 * 16, p->unk2 << 4);
+        for (e = (VpModuleEntry *)((u8 *)arg0 + 8); (u8 *)e < limit; e++) {
+            if (D_808008C0_vpmodule[e->unk0].unk10 == NULL) {
+                continue;
+            }
+            idx = p - start;
+            base = (u8 *)arg1 + arg1->unk30[e->unk2];
+            r = base + (idx << 2);
+            ip = (u16 *)(r + 0x14);
+            if (ip[1] == 0) {
+                continue;
+            }
+            q = base + (arg1->unk14 << 2) + ip[0] + 0x14;
+            qEnd = q + ip[1];
+            for (; q < qEnd; q++) {
+                D_808008C0_vpmodule[e->unk0].unk10(src + *(u8 *)(q + 1) * 16, *q++);
+            }
+        }
+        aligned8_memcpy((u8 *)arg0 + arg0->unk0 + p->unk0 * 16, src, p->unk2 << 4);
+        qEnd = src + (p->unk2 << 4);
+        for (q = src; q < qEnd; q += 0x10) {
+            aligned8_memcpy((u8 *)arg2 + 0x18 + (*(u16 *)(q + 6) & 0x7FFF) * 16, q, 0x10);
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/vp/module/vpmodule_entrypoint_4.s")

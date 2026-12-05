@@ -40,7 +40,55 @@ extern UNKD_80123880 D_80123880[];
 extern UNKD_80123880 D_80123DC0[];
 extern u8 D_801357B0;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA010.s")
+#else
+// NONMATCHING: both loops unrolled (sum 4x, slot loop 2x) where the original emits plain loops;
+// D_80123880 re-materialised with lui/addiu for the stores instead of one base register
+void func_800FA010(void) {
+    UNKD_80123880 *slot;
+    s8 *bp;
+    f32 sum;
+    u32 i;
+
+    slot = D_80123880;
+    do {
+        slot->unk10 = 0;
+        slot++;
+    } while (slot < D_80123DC0);
+
+    sum = 0.0f;
+    bp = (s8 *)D_80123DC0;
+    i = 0;
+    do {
+        sum += *bp;
+        i++;
+        bp++;
+    } while (i < 10);
+
+    slot = D_80123880;
+    do {
+        if (slot->unk4 & 1) {
+            slot->unkA = 0;
+        } else {
+            slot->unkA = 1 - slot->unk4;
+        }
+        if (slot->unk4 & 1) {
+            slot->unkB = slot->unk4 - 2;
+        } else {
+            slot->unkB = 0;
+        }
+        slot->unk6 = slot->unk0 - slot->unkA * sum;
+        slot->unk8 = slot->unk2 - slot->unkB * sum;
+        slot->unkC = 0;
+        slot->unk11 = 0;
+        slot->unk12 = 0;
+        slot++;
+    } while (slot != D_80123DC0);
+
+    D_801357B0 = 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA130.s")

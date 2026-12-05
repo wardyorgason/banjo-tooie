@@ -28,6 +28,13 @@ void _chskeletonexplode_entrypoint_7(Actor*, f32*);
 void func_80101FDC(Actor*, u32);
 f32 func_800F12D4(f32, f32, f32, f32, f32);
 Actor* func_80106790(Unk80132ED0*);
+void _chskeletonexplode_entrypoint_3(Actor*, s32, s32);
+u32 character_getActiveIndex(void);
+s32 func_800F79DC(s32, s32, Unk80132ED0*);
+s32 func_801015D0(Actor*);
+void func_800DF6BC(s32, s32);
+void func_800DF744(s32, s32);
+void* func_80101080(void);
 extern s32 D_8080091C_chlinkpipefan;
 extern s32 D_80800960_chlinkpipefan;
 extern s32 D_80800994_chlinkpipefan;
@@ -151,9 +158,94 @@ void func_808003B4_chlinkpipefan(Actor* arg0, s32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/linkpipefan/chlinkpipefan_entrypoint_0.s")
+typedef struct {
+    s16 unk0;
+    u8 pad2[0xD];
+    u8 unkF;
+} ChLinkPipeFanCol;
 
+void chlinkpipefan_entrypoint_0(Actor* arg0, ChLinkPipeFanCol* arg1, ChLinkPipeFanCol* arg2, s32 arg3, Unk80132ED0* arg4)
+{
+    Actor* v;
+    ChLinkPipeFanCol* end;
+    u32 tmp;
+    u8 alpha;
+
+    v = func_80106790(arg4);
+    tmp = func_800F12D4(v->unk54, 225.0f, 450.0f, 0.0f, 255.0f);
+    alpha = tmp;
+    end = arg2 + arg3;
+    for (; arg2 < end; arg2++) {
+        arg2->unkF = alpha;
+    }
+}
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/linkpipefan/func_80800638_chlinkpipefan.s")
+#else
+// NONMATCHING: arg2 spilled to the stack at entry in the original (kept in a2 here); idx/0xF compare operand order
+void _chskeletonexplode_entrypoint_4(Actor*, s32);
+void _chskeletonexplode_entrypoint_5(Actor*, s32);
+extern s32 D_808009AC_chlinkpipefan;
+extern s32 D_808009B8_chlinkpipefan;
+
+s32 func_80800638_chlinkpipefan(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    Actor* v;
+    void* p;
+    s32 idx;
+
+    switch (arg1) {
+    case 0x3E:
+        if (arg0->unk70_10 != 4) {
+            idx = (*(u32*)((u8*)arg0->unk0 + 0x18) << 11) >> 28;
+            if (0xF == idx) {
+                func_800F79DC(character_getActiveIndex(), 6, arg0->unk0);
+                return 1;
+            }
+            if (idx == 1) {
+                func_800F79DC(character_getActiveIndex(), 3, arg0->unk0);
+            }
+        }
+        return 1;
+    case 0x3F:
+        v = func_80106790(arg2);
+        if (v->unk6C_9 == 0x15C) {
+            func_808003B4_chlinkpipefan(arg0, 4);
+        } else if (((*(u32*)((u8*)arg0->unk0 + 0x18) << 11) >> 28) == 1 && arg0->unk70_10 != 4) {
+            func_808003B4_chlinkpipefan(arg0, 3);
+        }
+        if (arg0->unk6C_0 == 0) {
+            if (arg0->unk70_10 == 4) {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808009B8_chlinkpipefan);
+            } else {
+                _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808009AC_chlinkpipefan);
+            }
+        }
+        arg0->unk6C_0 = 8;
+        return 1;
+    case 0x40:
+        if (arg0->unk70_10 == 4 && arg0->unk54 <= 45.0f) {
+            func_808003B4_chlinkpipefan(arg0, 1);
+        }
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        func_800DF6BC((s32)ml_map_f(arg0->unk54, 0.0f, 225.0f, 255.0f, 0.0f), 0xFF);
+        func_800DF744(1, 1);
+        return 1;
+    case 0xF:
+        p = func_80101080();
+        v = func_80106790(p);
+        _chskeletonexplode_entrypoint_3(v, 1, 0);
+        _chskeletonexplode_entrypoint_4(v, 7);
+        _chskeletonexplode_entrypoint_5(v, (s32)ml_map_f(arg0->unk54, 0.0f, 225.0f, 255.0f, 0.0f));
+        func_800FFA88(arg0->unk0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808009C8_chlinkpipefan;
 ActorData* chlinkpipefan_entrypoint_1()

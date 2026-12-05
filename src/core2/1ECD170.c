@@ -19,7 +19,28 @@ void player_destroy(PlayerState* self)
     func_80098E64(self);
     heap_free(self);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F38A8.s")
+#else
+// NONMATCHING: the "== N" compares are lowered as li at,N + bne instead of xori + sltiu; the bit test
+// that the original keeps in v0 (sltu t6,zero,v0) is folded straight into beqz here
+s32 func_800F38A8(PlayerState *arg0, s32 arg1) {
+    if ((arg1 & 4) != 0) {
+        if (func_800F40EC(arg0) == 2) {
+            return 1;
+        }
+    }
+    if ((arg1 & 2) != 0) {
+        if (func_800F40EC(arg0) == 1) {
+            return 1;
+        }
+    }
+    if ((arg1 & 1) != 0) {
+        return func_800F3ED0(arg0) == 0xA;
+    }
+    return 0;
+}
+#endif
 
 s32 func_800F3930(PlayerState* arg0, s32 arg1, s32 arg2)
 {
@@ -201,7 +222,45 @@ s32 func_800F4354(s32 arg0) {
     return D_801235D0[arg0].unk0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F43A8.s")
+#else
+// NONMATCHING: same frame and instructions, different s-register assignment (s0/s1/s3 in place of
+// s2/s1/s0) and the second loop walks the pointer (sw 0(s2) + addiu s2,s2,4) where the original indexes
+// (sll s0,2 + addu + sw 0(t9)); the `% 4` pad is a branch in the original and a subu/addu here
+PlayerState *func_800F43A8(s32 arg0) {
+    s32 size;
+    PlayerState *p;
+    s32 i;
+    s32 r;
+
+    size = 0x19C;
+    p = heap_alloc(0x19C);
+    for (i = 0; (u32)i < 0x56u; i++) {
+        r = func_800F4354(i);
+        size += r;
+        if (r % 4 != 0) {
+            size += 4 - r % 4;
+        }
+        p = heap_realloc(p, size);
+    }
+    bzero(p, size);
+    size = 0x19C;
+    for (i = 0; i != 0x56; i++) {
+        ((s32 *)p)[i] = (s32)p + size;
+        r = func_800F4354(i);
+        size += r;
+        if (r % 4 != 0) {
+            size += 4 - r % 4;
+        }
+    }
+    p->unk180 = 0;
+    p->unk184 = arg0;
+    func_80098C48(p);
+    func_800F44DC(p, 1);
+    return p;
+}
+#endif
 
 void func_800F44DC(PlayerState *self, s32 arg1) {
     self->unk17C = arg1;
@@ -261,4 +320,28 @@ void func_800F468C(PlayerState* self)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ECD170/func_800F46D8.s")
+#else
+// NONMATCHING: frame 0x18 vs 0x30 (the argument is spilled to 0x18(sp) instead of kept in s0), the
+// equality exit is a bne + b instead of a bnel with the load in its delay slot, and the 4x-unrolled
+// loop's store/load pairs are scheduled in reverse order
+PlayerState *func_800F46D8(PlayerState *arg0) {
+    s32 i;
+    PlayerState *new;
+    s32 delta;
+
+    func_80099544(arg0);
+    new = defrag(arg0);
+    if (new == arg0) {
+        return new;
+    }
+    delta = (s32)new - (s32)arg0;
+    ((s32 *)new)[0] += delta;
+    ((s32 *)new)[1] += delta;
+    for (i = 2; i != 0x56; i++) {
+        ((s32 *)new)[i] += delta;
+    }
+    return new;
+}
+#endif

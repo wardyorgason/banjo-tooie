@@ -145,7 +145,67 @@ void func_8080019C_chfactorybattery(s32 arg0, s32* arg1, u32 arg2, Unk80132ED0* 
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808001F8_chfactorybattery.s")
+#else
+// NONMATCHING: temp register numbers only (t7 vs t8 etc.); same instructions, order and frame
+s32 func_808001F8_chfactorybattery(Actor* arg0)
+{
+    func_80102FDC(arg0, 0.45f);
+    func_8010A3E8(arg0, 0.6f);
+    if (*(s32*)((u8*)arg0 + 0x78) << 26 < 0) {
+        if (func_80800678_chfactorybattery(arg0) != 0) {
+            if (func_80800558_chfactorybattery(arg0) == 0) {
+                if (_subaddietaxi_entrypoint_13(arg0, func_80800678_chfactorybattery(arg0), (s32*)&_chfactorybattery_entrypoint_0, 3)) {
+                    *(u8*)((u8*)arg0 + 0x64) |= 1;
+                } else {
+                    actor_mark_delete(arg0);
+                    return 0;
+                }
+            } else {
+                actor_mark_delete(arg0);
+                return 0;
+            }
+        } else {
+            *(u8*)((u8*)arg0 + 0x64) &= 0xFFFE;
+            *(u8*)((u8*)arg0 + 0x64) &= 0xE7;
+            if (func_80800444_chfactorybattery()) {
+                func_8080130C_chfactorybattery(arg0, 0xD);
+            } else {
+                actor_mark_delete(arg0);
+                return 0;
+            }
+        }
+    } else {
+        if (func_80800678_chfactorybattery(arg0) != 0) {
+            if (func_80800558_chfactorybattery(arg0) != 0) {
+                actor_mark_delete(arg0);
+                return 0;
+            }
+        } else {
+            actor_mark_delete(arg0);
+            return 0;
+        }
+    }
+    func_808006E4_chfactorybattery(arg0);
+    func_8080130C_chfactorybattery(arg0, (u32)*(u16*)((u8*)arg0 + 0x72) >> 10);
+    switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
+    case 3:
+    case 4:
+    case 5:
+    case 13:
+        break;
+    default:
+        if (!arg0->unk70_25 || !arg0->unk70_4) {
+            func_8080000C_chfactorybattery(arg0);
+            _subaddieDll_entrypoint_1(arg0);
+        }
+        _subaddierouteDll_entrypoint_1(arg0);
+        break;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/battery/func_808003C0_chfactorybattery.s")

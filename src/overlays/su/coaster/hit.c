@@ -135,7 +135,147 @@ s32 func_80800208_sucoasterhit(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2, s
 }
 #endif
 
+s32 _glhittableDll_entrypoint_10(s32);
+s32 _glhittableDll_entrypoint_7(s32);
+s32 _glhittableDll_entrypoint_9(s32);
+s32 _glhittableDll_entrypoint_6(s32);
+s32 _glhittableDll_entrypoint_8(s32);
+s32 func_800F70EC(s32);
+s32 func_800F6C1C(s32);
+s32 _sueggmisc_entrypoint_0(Unk80132ED0 *);
+void _suegg_entrypoint_18(Actor *, f32 *);
+void _suegg_entrypoint_19(Actor *, f32 *);
+void func_800F57F0(s32, f32 *);
+void func_800F5D70(s32, f32 *);
+f32 ml_vec3f_magnitude_sq(f32 *);
+f32 func_800F5F24(u32);
+void ml_vec3f_getVecFromYaw(f32 *, f32, f32);
+void func_800EC398(Unk80132ED0 *, f32 *);
+void ml_vec3f_clear(f32 *);
+f32 func_800F1DF4(f32 *, f32 *);
+s32 func_800F1EA4(f32 *, f32 *);
+f32 rand_fBounded(f32, f32);
+f32 ml_normalizeAngle_f(f32);
+void _chbounce_entrypoint_3(f32);
+void _chbounce_entrypoint_2(f32);
+void func_80109600(Actor *, Unk80132ED0 *);
+void _chflamer_entrypoint_1(Actor *, Unk80132ED0 *);
+void func_800EC370(Unk80132ED0 *, s16 *);
+void _chfreezy_entrypoint_1(Actor *, s16 *);
+void func_8010965C(Actor *);
+s32 func_8010A430(Actor *);
+u32 character_getActiveIndex(void);
+void func_800EB860(s32, s32);
+void func_800EB874(void);
+f32 func_800EC708(Unk80132ED0 *);
+void func_80108EF4(void);
+void _chbaddiesetup_entrypoint_10(void);
+void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+void func_8010D930(s32, s32, f32 *, s32 *);
+extern s32 D_80800CC4_sucoasterhit[];
+
+s32 func_80800208_sucoasterhit(Unk80132ED0 *, Unk80132ED0 *, s32, s32 *, s32 *);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800294_sucoasterhit.s")
+#else
+// NONMATCHING: frame 152 vs 160 (8 bytes more at the bottom of the original), f50 add.s operand order, a few reg moves vs reloads
+void func_80800294_sucoasterhit(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2) {
+    Actor *actor;
+    s32 hit10, hit7, hit9, hit6, ret, f84, f80, dmg, isZero;
+    u8 *mem;
+    s32 idx;
+    f32 f6C, sp60[3], sp54[3], f50, f4C;
+    Actor *egg;
+    s16 sp3C[3];
+    f32 f38, f34;
+
+    actor = func_80106790(arg0);
+    hit10 = _glhittableDll_entrypoint_10(arg2);
+    hit7 = _glhittableDll_entrypoint_7(arg2);
+    hit9 = _glhittableDll_entrypoint_9(arg2);
+    hit6 = _glhittableDll_entrypoint_6(arg2);
+    isZero = (arg1->unk24_22 == 0);
+    mem = actor_getAdditionalMem(actor, 0);
+    if (isZero) {
+        idx = (u32)*(u16 *)((u8 *)arg1 + 0x1A) >> 5;
+        if (!(func_800F70EC(idx) && func_800F6C1C(idx))) {
+            if (_glhittableDll_entrypoint_8(arg2) != 0) { return; }
+        }
+    }
+    ret = func_80800208_sucoasterhit((Unk80132ED0 *)actor, arg1, (s32)&hit7, &hit9, &hit6);
+    if (hit9 == 0) { return; }
+    if (ret & 1) { dmg = hit9; } else { dmg = 100 / hit9; }
+    actor->unk5C[hit6] = ml_max_i(0, actor->unk5C[hit6] - dmg);
+    if ((actor->unk5C[hit6] != 0) && !(ret & 1) && (hit9 >= 2)) { hit7 /= 2; }
+    f84 = (hit6 == 2 && actor->unk5C[hit6] == 0);
+    if ((ret & 4) && !f84) { hit7 = 0; }
+    if (hit7 != 0) {
+        if (_sueggmisc_entrypoint_0(arg1) != 0) {
+            egg = func_80106790(arg1);
+            _suegg_entrypoint_18(egg, sp60);
+            _suegg_entrypoint_19(egg, sp54);
+        } else if (isZero) {
+            func_800F57F0((u32)*(u16 *)((u8 *)arg1 + 0x1A) >> 5, sp60);
+            func_800F5D70((u32)*(u16 *)((u8 *)arg1 + 0x1A) >> 5, sp54);
+            if (ml_vec3f_magnitude_sq(sp54) < 100.0f) {
+                ml_vec3f_getVecFromYaw(sp54, func_800F5F24((u32)*(u16 *)((u8 *)arg1 + 0x1A) >> 5), 200.0f);
+            }
+        } else {
+            func_800EC398(arg1, sp60);
+            ml_vec3f_clear(sp54);
+        }
+        f4C = func_800F1DF4(sp60, actor->position);
+        if (func_800F1EA4(sp54, &f50) == 0) { f50 = f4C; }
+        f50 = f50 + rand_fBounded(-30.0f, 30.0f);
+        f6C = ml_normalizeAngle_f(f50);
+        _chbounce_entrypoint_3(f6C);
+        _chbounce_entrypoint_2(f6C);
+        _chbounce_entrypoint_5(hit7 + 15, (s32)actor);
+        actor->unk54 = ml_normalizeAngle_f(f6C + 180.0f);
+        actor->rotation[1] = actor->unk54;
+    }
+    f80 = ((ret & 2) == 0) || (f84 != 0);
+    if (f80) {
+        switch (hit6) {
+        case 2:
+            func_80109600(actor, arg1);
+            if (arg1->unk24_22 == 0x26D) { _chflamer_entrypoint_1(actor, arg1); }
+            break;
+        case 1:
+            func_80109600(actor, arg1);
+            if (arg1->unk24_22 == 0x26E) { func_800EC370(arg1, sp3C); _chfreezy_entrypoint_1(actor, sp3C); }
+            break;
+        }
+    }
+    if ((hit9 != 0) && ((u32)*(u16 *)((u8 *)actor + 0x72) >> 10) == 9 &&
+        (((*(u32 *)((u8 *)actor->unk0 + 0x18) << 11) >> 28) == 1)) {
+        func_8010965C(actor);
+        mem[0x19] |= 0x20;
+    }
+    if ((actor->unk5C[hit6] == 0) || (hit6 != 0)) {
+        if (actor->unk5C[hit6] != 0) { hit6--; }
+        if (hit6 != 2) { actor->unk5C[hit6] = 0x63; }
+        if ((hit6 == 2) && (hit10 != 0) && (func_8010A430(actor) != 0)) {
+            f38 = func_800F5F24(character_getActiveIndex());
+            func_800EB860((s32)&func_80108EF4, (s32)actor);
+            f34 = func_800EC708(arg0) + actor->position[1];
+            _chbaddiesetup_entrypoint_5((s32)&_chbaddiesetup_entrypoint_10, hit10 + 2,
+                                        *(s32 *)&actor->position[0], *(s32 *)&f34,
+                                        *(s32 *)&actor->position[2], *(s32 *)&f38);
+            func_800EB874();
+        }
+        switch (hit6) {
+        case 0: func_8080000C_sucoasterhit(actor->unk0, arg1); break;
+        case 1: func_80800114_sucoasterhit(actor->unk0, arg1); break;
+        case 2: func_808001C8_sucoasterhit(actor->unk0, (s32)arg1); break;
+        }
+    }
+    if (f80) {
+        func_8010D930(1, actor->unk70_0, actor->position, (s32 *)D_80800CC4_sucoasterhit);
+        _subaddiejoy_entrypoint_10(actor, 1.0f, 0.25f);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/hit/func_80800870_sucoasterhit.s")

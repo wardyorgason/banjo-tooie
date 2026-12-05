@@ -33,6 +33,8 @@ void func_808027DC_gcnewoption(OptionState*, s32);
 void func_80801B5C_gcnewoption(OptionState*);
 void _gczoombox_entrypoint_4(s32);
 u32 _gczoombox_entrypoint_22(ZoomboxStruct*);
+void _gczoombox_entrypoint_27(ZoomboxStruct*, s16*);
+void _gczoombox_entrypoint_36(s32, s32);
 
 s32 func_80800000_gcnewoption(OptionState* arg0, s32 arg1) {
 	s32 v = *(s16*)((u8*)arg0 + 0xA) + arg1;
@@ -362,7 +364,82 @@ void gcnewoption_entrypoint_4(Actor* arg0, s16 arg1, u32* arg2, u32 arg3, s32 ar
 	gcnewoption_entrypoint_5(state, arg2, arg3, arg4, arg0->unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/gcnewoption_entrypoint_5.s")
+#else
+// NONMATCHING: scheduling of stores, a2/a3 and t0/t1 register choice, loop tail sb offset (535 after add vs 539 before)
+void gcnewoption_entrypoint_40(OptionState*, s32, s32, s32, f32, f32);
+
+void gcnewoption_entrypoint_5(OptionState* arg0, void* arg1, s32 arg2, s32 arg3, s32 arg4) {
+	s32 i;
+
+	arg0->unk0 = 0;
+	*(u32*)((u8*)arg0 + 0x23C) = (u32)_gldbstring_entrypoint_0(*(u32**)((u8*)arg0 + 0x23C), arg3);
+	*(s16*)((u8*)arg0 + 0x240) = arg3;
+	*(u32*)((u8*)arg0 + 0x244) = (u32)arg1;
+	*(u32*)((u8*)arg0 + 0x248) = arg2;
+	*(u32*)((u8*)arg0 + 0x24C) = arg4;
+	*(u8*)((u8*)arg0 + 0x1C) &= 0xFFEF;
+	*(u8*)((u8*)arg0 + 0x1C) &= 0xF7;
+	*(u8*)((u8*)arg0 + 0x1D) &= 0xFFEF;
+	*(u8*)((u8*)arg0 + 0x1D) &= 0xBF;
+	*(u8*)((u8*)arg0 + 0x1D) &= 0x7F;
+	*(u8*)((u8*)arg0 + 0x1D) &= 0xDF;
+	*(u8*)((u8*)arg0 + 0x1D) &= 0xF7;
+	*(u8*)((u8*)arg0 + 0x1D) &= 0xFB;
+	*(s16*)((u8*)arg0 + 0x238) = 0;
+	*(s16*)((u8*)arg0 + 0x236) = 0xD;
+	*(s16*)((u8*)arg0 + 0xC) = _gldialog_entrypoint_0();
+	*(u8*)((u8*)arg0 + 0x1D) &= 0xFFFD;
+	gcnewoption_entrypoint_40(arg0, 0x2C, 0x1C, 0x32, 1.0f, 1.0f);
+	*(u8*)((u8*)arg0 + 0x250) = 0;
+	*(s16*)((u8*)arg0 + 0xEC) = -1;
+	*(s16*)((u8*)arg0 + 0xEE) = -1;
+	*(s16*)((u8*)arg0 + 0x1DC) = 0xC;
+	*(s16*)((u8*)arg0 + 0x1DE) = 0xC;
+	*(s16*)((u8*)arg0 + 0x128) = 0xFF;
+	*(s16*)((u8*)arg0 + 0x12A) = 0xFF;
+	*(s16*)((u8*)arg0 + 0x12C) = 0xFF;
+	*(s16*)((u8*)arg0 + 0x12E) = 0xFF;
+	*(s16*)((u8*)arg0 + 0x130) = 0xFF;
+	*(s16*)((u8*)arg0 + 0x132) = 0xFF;
+	*(s16*)((u8*)arg0 + 0xB0) = 0;
+	*(u8*)((u8*)arg0 + 0x218) = 0;
+	*(s16*)((u8*)arg0 + 0xB2) = 0;
+	*(u8*)((u8*)arg0 + 0x219) = 0;
+	*(f32*)((u8*)arg0 + 0x18) = 0.0f;
+	for (i = 2; i != 0x1E; i += 4) {
+		*(s16*)((u8*)arg0 + i * 2 + 0xB0) = 0;
+		*(s16*)((u8*)arg0 + i * 2 + 0xEC) = -1;
+		*(s16*)((u8*)arg0 + i * 6 + 0x128) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x12A) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x12C) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 2 + 0x1DC) = 0xC;
+		*(u8*)((u8*)arg0 + i + 0x218) = 0;
+		*(s16*)((u8*)arg0 + i * 2 + 0xEE) = -1;
+		*(s16*)((u8*)arg0 + i * 2 + 0xB2) = 0;
+		*(s16*)((u8*)arg0 + i * 6 + 0x132) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x130) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x12E) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 2 + 0x1DE) = 0xC;
+		*(u8*)((u8*)arg0 + i + 0x219) = 0;
+		*(s16*)((u8*)arg0 + i * 2 + 0xF0) = -1;
+		*(s16*)((u8*)arg0 + i * 2 + 0xB4) = 0;
+		*(s16*)((u8*)arg0 + i * 6 + 0x138) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x136) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x134) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 2 + 0x1E0) = 0xC;
+		*(u8*)((u8*)arg0 + i + 0x21A) = 0;
+		*(s16*)((u8*)arg0 + i * 2 + 0xF2) = -1;
+		*(s16*)((u8*)arg0 + i * 2 + 0xB6) = 0;
+		*(s16*)((u8*)arg0 + i * 6 + 0x13E) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x13C) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 6 + 0x13A) = 0xFF;
+		*(s16*)((u8*)arg0 + i * 2 + 0x1E2) = 0xC;
+		*(u8*)((u8*)arg0 + i + 0x21B) = 0;
+	}
+}
+#endif
 
 void gcnewoption_entrypoint_6(Actor* arg0, s16 arg1) {
 	OptionState* state;
@@ -1316,7 +1393,42 @@ s32 func_80802674_gcnewoption(OptionState* arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/newoption/func_808027DC_gcnewoption.s")
+#else
+// NONMATCHING: addu operand order (t9,s0 vs s0,t9) after second func_80800000 call
+void func_808027DC_gcnewoption(OptionState* arg0, s32 arg1) {
+	s32 v1;
+	s32 v2;
+	s32 t;
+	s32 dlg;
+
+	v1 = func_80800070_gcnewoption(arg0, arg1);
+	v2 = func_80800000_gcnewoption(arg0, arg1);
+	t = *(s16*)((u8*)arg0 + 0xEC + v1 * 2);
+	dlg = _gldialog_entrypoint_0();
+	if (t == *(s16*)((u8*)arg0 + 0x50 + func_80800000_gcnewoption(arg0, arg1) * 2)
+	    && *(s16*)((u8*)arg0 + 0x5A + v2 * 6) == *(s16*)((u8*)arg0 + 0x128 + v1 * 6)
+	    && *(s16*)((u8*)arg0 + 0x5C + v2 * 6) == *(s16*)((u8*)arg0 + 0x12A + v1 * 6)
+	    && *(s16*)((u8*)arg0 + 0x5E + v2 * 6) == *(s16*)((u8*)arg0 + 0x12C + v1 * 6)
+	    && *(u8*)((u8*)arg0 + 0x78 + v2) == *(s16*)((u8*)arg0 + 0x1DC + v1 * 2)
+	    && dlg == *(s16*)((u8*)arg0 + 0xC)) {
+		return;
+	}
+	_gczoombox_entrypoint_32(*(s32*)((u8*)arg0 + 0x3C + v2 * 4));
+	_gczoombox_entrypoint_27(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + v2 * 4), (s16*)((u8*)arg0 + 0x128 + v1 * 6));
+	_gczoombox_entrypoint_8(*(s32*)((u8*)arg0 + 0x3C + v2 * 4),
+	                        (s32)_gldbstring_entrypoint_1(*(u32**)((u8*)arg0 + 0x23C), t));
+	_gczoombox_entrypoint_40(*(ZoomboxStruct**)((u8*)arg0 + 0x3C + v2 * 4),
+	                         *(u8*)((u8*)arg0 + 0x218 + v1));
+	_gczoombox_entrypoint_36(*(s32*)((u8*)arg0 + 0x3C + v2 * 4), *(s16*)((u8*)arg0 + 0x1DC + v1 * 2));
+	*(s16*)((u8*)arg0 + 0x50 + v2 * 2) = t;
+	*(s16*)((u8*)arg0 + 0x5A + v2 * 6) = *(s16*)((u8*)arg0 + 0x128 + v1 * 6);
+	*(s16*)((u8*)arg0 + 0x5C + v2 * 6) = *(s16*)((u8*)arg0 + 0x12A + v1 * 6);
+	*(s16*)((u8*)arg0 + 0x5E + v2 * 6) = *(s16*)((u8*)arg0 + 0x12C + v1 * 6);
+	*(u8*)((u8*)arg0 + 0x78 + v2) = *(s16*)((u8*)arg0 + 0x1DC + v1 * 2);
+}
+#endif
 
 void func_80802998_gcnewoption(OptionState* arg0) {
 	s16 sel;

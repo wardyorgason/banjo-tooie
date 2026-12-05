@@ -41,7 +41,22 @@ f32 func_801125E8(PlayerState_1EEBEA0 *arg0) {
     return arg0->unk4C->unkC;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEBEA0/func_801125F4.s")
+#else
+// NONMATCHING: same 3 calls in the same order, same xori 1/2 and sltiu tests; only register allocation (v0/v1 vs v1/a0) and stack-frame teardown scheduling differ
+s32 func_801125F4(s32 arg0) {
+    PlayerState *state;
+    s32 a;
+    s32 b;
+
+    state = character_getPlayerState(arg0);
+    a = func_8009D2E4(state);
+    b = func_8009BAF4(state);
+    return (a == 1) && (b == 2);
+}
+#endif
+
 
 void func_80112648(PlayerState_1EEBEA0 *arg0) {
     s32 id;

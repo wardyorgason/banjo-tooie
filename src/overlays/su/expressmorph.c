@@ -97,7 +97,62 @@ void func_808000EC_suexpressmorph(f32 *arg0, SuExpressMorph *arg1) {
     }
 }
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 pad2[0x22];
+} SuExpressMorphEntry;
+
+s32 func_800D52F4(void);
+u8 func_800D52A4(void);
+u8 func_800D5298(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/expressmorph/func_808002BC_suexpressmorph.s")
+#else
+// NONMATCHING: register numbers, stack slot 0x20 vs 0x28, in-loop table reload uses multu 12 instead of sll/subu/sll
+void func_808002BC_suexpressmorph(f32 *arg0, SuExpressMorph *arg1) {
+    SuExpressMorphData *d;
+    f32 *val;
+    s32 key;
+    s32 idx;
+    s32 i;
+
+    d = &D_80801320_suexpressmorph[arg1->unk2];
+    val = d->unk7 + arg1->unk8;
+    idx = -1;
+    if (func_800D52F4() != arg1->unk0) {
+        return;
+    }
+    key = func_800D52A4() + 1;
+    d = &D_80801320_suexpressmorph[arg1->unk2];
+    for (i = 0; i < d->unk6; i++) {
+        if (((SuExpressMorphEntry *)d->unk0)[i].unk0 == key) {
+            idx = i;
+        }
+    }
+    if (func_800D5298() != 0) {
+        d = &D_80801320_suexpressmorph[arg1->unk2];
+        for (i = 0; i < d->unk7; i++) {
+            if (((f32 (*)[9])d->unk0)[idx][i + 1] != -1.0f) {
+                if (*val < ((f32 (*)[9])d->unk0)[idx][i + 5]) {
+                    *val = ((f32 (*)[9])d->unk0)[idx][i + 5];
+                    arg0[i] = ((f32 (*)[9])d->unk0)[idx][i + 1];
+                    d = &D_80801320_suexpressmorph[arg1->unk2];
+                }
+            }
+            val++;
+        }
+    } else {
+        d = &D_80801320_suexpressmorph[arg1->unk2];
+        for (i = 0; i < d->unk7; i++) {
+            if (((f32 (*)[9])d->unk0)[idx][i + 1] != -1.0f) {
+                arg0[i] =((f32 (*)[9])d->unk0)[idx][i + 1];
+                d = &D_80801320_suexpressmorph[arg1->unk2];
+            }
+        }
+    }
+}
+#endif
 
 void suexpressmorph_entrypoint_1(SuExpressMorph *arg0) {
     f32 sp28[4];

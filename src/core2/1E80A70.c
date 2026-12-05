@@ -196,7 +196,78 @@ void func_800A7380(s32 arg0)
     }
 }
 
+typedef struct {
+    Gfx *gfx;
+    Mtx *unk4;
+    void *unk8;
+} GB_80127658;
+
+extern void func_800A8670(void);
+extern void func_800A8BA8(Gfx **, s32);
+extern s32 func_800A8BD4(s32, s32, s32);
+extern void func_800A8CCC(s32, s32);
+extern void func_800A9378(void);
+extern void func_800A9AA4(void *);
+extern void func_800C0130(void *);
+extern void func_800C0984(void *);
+extern void func_800C9358(void *, s32);
+extern void func_800C940C(void *, s32);
+extern void func_800E7EF4(void *);
+extern s32 func_800EA358(void);
+extern void func_800F5184(void);
+extern void func_800F51A8(void);
+extern void func_800D36A8(void);
+extern void func_800FA508(void *);
+extern void osWritebackDCache(void *, s32);
+extern s16 D_80127632;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E80A70/func_800A73F4.s")
+#else
+// NONMATCHING: frame 48 vs 40 (extra stack word), base pointer re-materialised (lui) for the two final loads
+void func_800A73F4(s32 arg0, s32 arg1)
+{
+    GB_80127658 *p;
+    Mtx *sp24;
+    void *sp20;
+
+    p = (GB_80127658 *)&D_80127658;
+    sp24 = p->unk4;
+    sp20 = p->unk8;
+    func_800A8670();
+    func_800A9378();
+    func_800F5184();
+    func_800A8BA8(&p->gfx, arg1);
+    if (func_800A8BD4((s32)p, -1, arg1) != 0) {
+        do {
+            func_800E9F20(func_800A89F8(), arg1);
+        } while (func_800A8BD4((s32)p, -1, arg1) != 0);
+    }
+    func_800A8CCC((s32)p, arg1);
+    if (D_80127632 == 5) {
+        func_800A9AA4(p);
+    }
+    if (func_800EA358() != 0) {
+        func_800EB51C(3, (GraphicsBuffers *)p);
+    }
+    func_800C0984(p);
+    func_800C9358(p, arg1);
+    func_800C0130(p);
+    if (func_800EA358() != 0) {
+        func_800EB51C(4, (GraphicsBuffers *)p);
+    }
+    func_800FA508(p);
+    func_800B7448((GraphicsBuffers *)p);
+    func_800C940C(p, arg1);
+    func_800E7EF4(p);
+    osWritebackDCache(sp24, (((s32)p->unk4 - (s32)sp24) >> 6) << 6);
+    osWritebackDCache(sp20, (((s32)p->unk8 - (s32)sp20) >> 4) << 4);
+    func_800F51A8();
+    func_800D36A8();
+    func_800FFC90();
+    func_800A89BC(0);
+}
+#endif
 
 void func_800A7584(s32 arg0, s32 arg1)
 {

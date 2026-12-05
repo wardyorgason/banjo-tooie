@@ -83,9 +83,240 @@ void func_808000AC_chnewfreezy(s32 arg0)
     _sufreezy_entrypoint_2();
     actor_disableCollision(arg0);
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808000D4_chnewfreezy.s")
+#else
+// NONMATCHING: frame 136 vs 160, -20/-65 built as constants instead of neg.s of the hoisted 20/65, skip-path scheduling (beql vs bne+b), p++ after the last store, .rodata vs R_ label
+typedef struct {
+    u8 pad0[0x18];
+    f32 position[3];
+    u8 pad24[0xC];
+    f32 unk30;
+    f32 unk34;
+    f32 unk38;
+    u8 pad3C[0x10];
+    f32 unk4C;
+    u8 pad50[0xC];
+    s8 unk5C;
+    u8 pad5D[3];
+} NfEntryD;
 
+void func_808000D4_chnewfreezy(Actor* arg0)
+{
+    NfEntryD* p;
+    f32 sp8C[3];
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 i;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (arg0->unk64_20)
+    {
+        return;
+    }
+    arg0->unk64_20 = 1;
+    arg0->unk54 = 0.0f;
+    func_8010D254(sp8C);
+    for (i = 0; i < (arg0->unk6C_0 & 0x1FF); i++, p++)
+    {
+        if (p->unk5C != 3)
+        {
+            a = func_800F1DF4((f32*)p, sp8C);
+            b = rand_fBounded(-20.0f, 20.0f);
+            c = rand_fBounded(-65.0f, 65.0f);
+            func_800EEC30(p->position, b + 130.0f, c + a, rand_fBounded(800.0f, 1000.0f));
+            p->unk30 = rand_fBounded(-25.0f, 25.0f);
+            p->unk34 = rand_fBounded(-25.0f, 25.0f);
+            p->unk38 = rand_fBounded(-25.0f, 25.0f);
+            p->unk5C = 4;
+            p->unk4C = p->unk4C * 0.6f;
+        }
+    }
+    _sufreezy_entrypoint_4(arg0->unk0, 8);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_808002C0_chnewfreezy.s")
+#else
+// NONMATCHING: registers (s7/s8 swapped, extra hoisted float regs), frame 272 vs 256, x*2.0f emitted as add, jtbl/.rodata labels, a3=0 materialised from a float reg
+typedef struct {
+    f32 pos[3];
+    f32 unkC[3];
+    f32 vel[3];
+    f32 unk24[3];
+    f32 unk30[3];
+    f32 unk3C[3];
+    f32 unk48;
+    f32 unk4C;
+    f32 unk50;
+    f32 unk54;
+    f32 unk58;
+    s8 state;
+    u8 pad5D[3];
+} NfFreezy;
+
+typedef struct {
+    u8 pad0[0x78];
+    u32 unk78_3 : 29;
+    u32 unk78_2 : 1;
+    u32 unk78_0 : 2;
+} NfLinkFlags;
+
+extern void _subaddiefade_entrypoint_3(Actor*);
+extern void _sudeflect_entrypoint_0(f32*, f32, f32, s32);
+extern void func_800E3980(f32*);
+extern void func_800F18FC(f32*, f32*, f32*);
+extern void func_800EEBF0(f32*, f32*, f32);
+extern void _fxtwinkle_entrypoint_1(f32*, s32);
+extern f32 ml_map_f(f32, f32, f32, f32, f32);
+extern void ml_getdiff_vec3f(f32*, f32*, f32*);
+extern void ml_vec3f_sum(f32*, f32*, f32*);
+extern void ml_getScaledVec3f(f32*, f32*, f32);
+extern s32 func_800BEF00(f32*, f32*, f32*, s32);
+extern f32 ml_vec3f_magnitude(f32*);
+extern void func_800EFDE8(f32*, f32*, f32*);
+extern void ml_vec3f_set_length(f32*, f32);
+extern s32 rand_iBounded(s32, s32);
+extern s32 timer_reachedZero(f32*);
+extern f32 time_getDelta(void);
+
+void func_808002C0_chnewfreezy(Actor* arg0)
+{
+    NfFreezy* mem;
+    NfLinkFlags* link;
+    s32 remaining;
+    s32 rnd;
+    s32 i;
+    s32 j;
+    f32 spE0[3];
+    f32 spD4[3];
+    f32 spCC[3];
+    f32 spBC[3];
+    f32 spB0[3];
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 mag;
+    f32 lim;
+    f32 d;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    remaining = arg0->unk6C_0;
+    if (arg0->unk64_20)
+    {
+        if (arg0->unk54 < 5.0f)
+        {
+            arg0->unk54 = arg0->unk54 + time_getDelta();
+        }
+        else
+        {
+            _subaddiefade_entrypoint_3(arg0);
+        }
+    }
+    link = (NfLinkFlags*)_subaddielink_entrypoint_4(actor_getAdditionalMem(arg0, 1));
+    if (link != 0)
+    {
+        if (!link->unk78_2)
+        {
+            func_80800068_chnewfreezy(arg0);
+            func_808000AC_chnewfreezy((s32)arg0);
+        }
+        else
+        {
+            _sudeflect_entrypoint_0(arg0->position, 0.0f,
+                                    (f32)((u32) * (u16*)((u8*)arg0 + 0x76) >> 7) * 0.75f, 2);
+            if (timer_reachedZero(&arg0->unk58))
+            {
+                func_80800068_chnewfreezy(arg0);
+                func_808000D4_chnewfreezy(arg0);
+                func_808000AC_chnewfreezy((s32)arg0);
+            }
+        }
+    }
+    rnd = rand_iBounded(0, arg0->unk6C_0 * 5);
+    for (i = 0; i < arg0->unk6C_0; i++, mem++)
+    {
+        switch (mem->state)
+        {
+        case 2:
+            if (i == rnd)
+            {
+                func_800E3980(spD4);
+                func_800F18FC(mem->pos, spD4, spCC);
+                for (j = 0; j < 2; j++)
+                {
+                    spCC[1] += rand_fBounded(0.0f, 160.0f) - 80.0f;
+                }
+                func_800EEBF0(spE0, spCC, mem->unk4C * 25.0f);
+                ml_vec3f_add(spE0, mem->pos);
+                _fxtwinkle_entrypoint_1(spE0, 0x9E5);
+            }
+            break;
+        case 1:
+            mem->unk50 = ml_map_f(*(f32*)((u8*)arg0 + 0x24), mem->unk54, mem->unk58, 0.0f, 1.0f);
+            if (mem->unk50 >= 1.0f)
+            {
+                mem->state = 2;
+            }
+            mem->unk4C = mem->unk48 * mem->unk50;
+            ml_getdiff_vec3f(spBC, mem->pos, mem->unk24);
+            ml_vec3f_apply_scale(spBC, mem->unk50);
+            ml_vec3f_sum(mem->unk3C, mem->unk24, spBC);
+            break;
+        case 4:
+            ml_getScaledVec3f(spB0, mem->vel, time_getDelta());
+            ml_vec3f_copy(spA4, mem->unk3C);
+            ml_vec3f_sum(sp98, spA4, spB0);
+            ml_vec3f_add(sp98, spB0);
+            if (func_800BEF00(spA4, sp98, sp8C, 0x20020))
+            {
+                mag = ml_vec3f_magnitude(mem->vel);
+                lim = ml_vec3f_magnitude(spB0) * 2.0f;
+                d = ml_vec3f_distance(spA4, sp98);
+                if (d < lim)
+                {
+                    ml_vec3f_apply_scale(spB0, d / lim * 0.9f);
+                }
+                func_800EFDE8(mem->vel, mem->vel, sp8C);
+                ml_vec3f_set_length(mem->vel, mag * 0.35f);
+                ml_vec3f_apply_scale(mem->unk30, 0.35f);
+                if (mag < 250.0f)
+                {
+                    mem->state = 5;
+                }
+            }
+            else
+            {
+                mem->vel[0] = mem->vel[0] * 0.95f;
+                mem->vel[2] = mem->vel[2] * 0.95f;
+                mem->vel[1] = mem->vel[1] - 50.0f;
+                ml_vec3f_add(mem->unkC, mem->unk30);
+                ml_vec3f_apply_scale(mem->unk30, 0.99f);
+            }
+            ml_vec3f_add(mem->unk3C, spB0);
+            break;
+        case 3:
+            remaining--;
+            break;
+        case 5:
+            remaining--;
+            break;
+        }
+    }
+    if (remaining == 0)
+    {
+        _subaddiefade_entrypoint_3(arg0);
+    }
+    else
+    {
+        *(f32*)((u8*)arg0 + 0x24) =
+            *(f32*)((u8*)arg0 + 0x24) + time_getDelta() * 450.0f * *(f32*)((u8*)arg0 + 0x34);
+    }
+    arg0->unk50 = arg0->unk50 + time_getDelta();
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newfreezy/func_80800824_chnewfreezy.s")

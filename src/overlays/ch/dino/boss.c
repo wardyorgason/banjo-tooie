@@ -110,7 +110,305 @@ void func_80800018_chdinoboss(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800220_chdinoboss.s")
+#else
+// NONMATCHING: stack slot layout/frame (128 vs 136), commutative mul.s operand order (25*delta), jump table/R_ rodata labels
+void func_808016C0_chdinoboss(Actor*);
+void func_808017A0_chdinoboss(Actor*);
+void func_808017D0_chdinoboss(Actor*);
+void func_80801800_chdinoboss(Actor*);
+void func_80801830_chdinoboss(Actor*);
+void func_80801860_chdinoboss(Actor*);
+void func_808018D0_chdinoboss(Actor*);
+void func_80801D08_chdinoboss(Actor*, s32);
+void func_80801DC8_chdinoboss(Actor*);
+void func_80802540_chdinoboss(Actor*);
+f32 func_80801C84_chdinoboss(Actor*);
+f32 func_800F2094(f32, f32);
+s32 func_801022E4(Actor*);
+s32 func_80101E14(Actor*, f32);
+s32 func_80101DDC(Actor*);
+s32 func_80102CF4(Actor*, f32);
+void _subaddiemulti_entrypoint_6(void*, s32);
+
+typedef struct {
+    u8 pad[0xAE];
+    u16 flags;
+} DinoBossD68;
+
+extern DinoBossD68 D_80802A68_chdinoboss;
+extern f32 D_80802A20_chdinoboss[];
+extern s32 D_80802BD0_chdinoboss[];
+extern u32 D_80802A58_chdinoboss;
+extern u32 D_80802A34_chdinoboss;
+
+void func_80800220_chdinoboss(Actor* arg0)
+{
+    u8* p;
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp64;
+    s32 sp5C;
+    f32 sp58;
+    s32 sp50;
+    f32 sp40[3];
+    f32 sp34[3];
+    f32* sp2C;
+    s32 v;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    if (flag_getValue(1)) {
+        func_80801CDC_chdinoboss(arg0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 4, (f32*)(p + 0x110));
+        ml_vec3f_clear(sp78);
+        sp78[1] = arg0->position[1];
+        if (func_8010C9B0(sp78, 0x6D6)) {
+            if (character_includedInTransformMask(character_getActiveIndex(), 1)) {
+                func_8010D254(sp6C);
+                if (sp6C[2] < 1000.0f) {
+                    if (flag_getValue(0x172)) {
+                        func_8080248C_chdinoboss(arg0, 0xD, 0x30);
+                        _subaddiedialog_entrypoint_11(arg0->unk0, 0x1801, 6, arg0->position, 0x57);
+                        func_80800F70_chdinoboss(arg0, 3);
+                    } else {
+                        func_8080248C_chdinoboss(arg0, 0x28, 0x30);
+                        func_80800F70_chdinoboss(arg0, 2);
+                    }
+                    event_sendToActorsOfType(0x461, 8, 0);
+                }
+            }
+        }
+        func_808016C0_chdinoboss(arg0);
+        break;
+    case 2:
+    case 3:
+        _subaddieskeleton_entrypoint_2(arg0->unk0, 4, (f32*)(p + 0x110));
+        func_808016C0_chdinoboss(arg0);
+        break;
+    case 4:
+        func_808016C0_chdinoboss(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_800FDC28(6);
+            func_80800F70_chdinoboss(arg0, 5);
+        }
+        break;
+    case 5:
+        func_808017A0_chdinoboss(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80800F70_chdinoboss(arg0, 6);
+        }
+        break;
+    case 6:
+        if (!flag_getValue(0x6AD)) {
+            func_80802500_chdinoboss(arg0);
+            func_80800F70_chdinoboss(arg0, 7);
+            *(s32*)(p + 0x120) = func_80801C28_chdinoboss(arg0);
+            flag_setValueTrue(0x172);
+            _gcfrontend_entrypoint_9(0x27);
+        }
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        func_80801D08_chdinoboss(arg0, 2);
+        func_808017D0_chdinoboss(arg0);
+        break;
+    case 7:
+        func_80801D08_chdinoboss(arg0, 2);
+        func_808017D0_chdinoboss(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80800F70_chdinoboss(arg0, 8);
+        }
+        break;
+    case 8:
+        func_80801D08_chdinoboss(arg0, 2);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A34_chdinoboss, 0.65f);
+        if (func_80101E14(arg0, 0.7f)) {
+            func_80108B04(arg0, 1);
+        }
+        if (func_80101DDC(arg0)) {
+            if (*(s32*)(p + 0x120) > 0) {
+                func_80800F70_chdinoboss(arg0, 7);
+                arg0->unk58 = func_80801C84_chdinoboss(arg0);
+            } else {
+                func_80800F70_chdinoboss(arg0, 9);
+            }
+        }
+        break;
+    case 9:
+        func_80801D08_chdinoboss(arg0, 2);
+        func_808017D0_chdinoboss(arg0);
+        if (_subaddiefind_entrypoint_2(0x398, 0) == NULL) {
+            if (timer_reachedZero(&arg0->unk58)) {
+                func_80800F70_chdinoboss(arg0, 0xA);
+                arg0->unk58 = 12.0f;
+            }
+        }
+        break;
+    case 10:
+        *(f32*)(p + 0x130) = ml_normalizeAngle_f(time_getDelta() * 16.0f + *(f32*)(p + 0x130));
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        func_80801D08_chdinoboss(arg0, 1);
+        func_80801800_chdinoboss(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            if (*(s16*)(p + 0x11E) == 0) {
+                func_80800F70_chdinoboss(arg0, 7);
+                *(s32*)(p + 0x120) = func_80801C28_chdinoboss(arg0);
+            } else {
+                func_80800F70_chdinoboss(arg0, 0xB);
+            }
+        }
+        break;
+    case 0xB:
+        func_80801D08_chdinoboss(arg0, 0);
+        func_808017D0_chdinoboss(arg0);
+        if (timer_reachedZero(&arg0->unk58)) {
+            func_80800F70_chdinoboss(arg0, 0xC);
+        }
+        break;
+    case 0xC:
+        func_80801D08_chdinoboss(arg0, 0);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A34_chdinoboss, 0.65f);
+        if (func_80101E14(arg0, 0.7f)) {
+            func_80108B04(arg0, 1);
+        }
+        if (func_80101DDC(arg0)) {
+            if (*(s32*)(p + 0x120) > 0) {
+                func_80800F70_chdinoboss(arg0, 0xC);
+                arg0->unk58 = rand_fBounded(0.5f, 1.0f);
+            } else {
+                func_80800F70_chdinoboss(arg0, 0xD);
+            }
+        }
+        break;
+    case 0xD:
+        sp5C = timer_reachedZero(&arg0->unk58);
+        sp64 = ml_map_f(arg0->unk58, 0.0f, 4.0f, -70.0f, 0.0f);
+        func_80801660_chdinoboss(arg0, sp64, ml_map_f(arg0->unk58, 0.0f, 4.0f, 6500.0f, 0.0f));
+        func_80801D08_chdinoboss(arg0, 0);
+        func_808017D0_chdinoboss(arg0);
+        if (sp5C) {
+            func_80800F70_chdinoboss(arg0, 0xE);
+            flag_setValueTrue(0);
+        }
+        break;
+    case 0xE:
+        func_80801D08_chdinoboss(arg0, 0);
+        if (_subaddiefind_entrypoint_2(0x399, 0) == NULL) {
+            if (timer_reachedZero_dupe(&arg0->unk58)) {
+                func_80800F70_chdinoboss(arg0, 0xF);
+                flag_setValueFalse(0);
+            }
+        }
+        break;
+    case 0xF:
+        sp50 = timer_reachedZero(&arg0->unk58);
+        sp58 = ml_map_f(arg0->unk58, 0.0f, 4.0f, 0.0f, -70.0f);
+        func_80801660_chdinoboss(arg0, sp58, ml_map_f(arg0->unk58, 0.0f, 4.0f, 0.0f, 6500.0f));
+        func_80801D08_chdinoboss(arg0, 0);
+        func_808017D0_chdinoboss(arg0);
+        if (sp50) {
+            func_80800F70_chdinoboss(arg0, 7);
+            *(s32*)(p + 0x120) = func_80801C28_chdinoboss(arg0);
+        }
+        break;
+    case 0x10:
+        *(f32*)(p + 0x130) = func_800F1F38(*(f32*)(p + 0x130), *(f32*)(p + 0x124), time_getDelta() * 25.0f);
+        func_80801660_chdinoboss(arg0, 0.0f, 0.0f);
+        func_80801D08_chdinoboss(arg0, 0);
+        func_80801830_chdinoboss(arg0);
+        if (func_800F2094(*(f32*)(p + 0x130), *(f32*)(p + 0x124)) < 1.5f) {
+            if (func_80102CF4(arg0, 4.0f)) {
+                arg0->rotation[1] = arg0->unk54;
+                func_80800F70_chdinoboss(arg0, 0x11);
+                func_8080248C_chdinoboss(arg0, 0xA, 0x30);
+            }
+        }
+        break;
+    case 0x11:
+        if (_subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A2C_chdinoboss, 0.35f)) {
+            func_800E15CC(0, 30.0f, 0.9f);
+            func_80018820(0, 2.0f, 0.45f);
+        }
+        if (func_80101DDC(arg0)) {
+            func_80800F70_chdinoboss(arg0, 0x12);
+        }
+        break;
+    case 0x12:
+        if (timer_reachedZero(&arg0->unk58)) {
+            if (func_800D395C()) {
+                func_80802500_chdinoboss(arg0);
+                _gcfrontend_entrypoint_10();
+            } else {
+                func_80800F70_chdinoboss(arg0, 0x13);
+            }
+        }
+        func_80801860_chdinoboss(arg0);
+        break;
+    case 0x13:
+        func_80801860_chdinoboss(arg0);
+        if (!func_800C9510()) {
+            D_80802A68_chdinoboss.flags |= 0x200;
+            func_80800F70_chdinoboss(arg0, 0x15);
+            D_80802A68_chdinoboss.flags &= 0xFDFF;
+            func_8080248C_chdinoboss(arg0, 0x13, 0x20);
+            sp2C = arg0->position;
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x17B6, 0xE, sp2C, 0x57);
+            ml_vec3f_clear(sp40);
+            sp40[1] = func_800F1DF4(D_80802A20_chdinoboss, sp2C);
+            func_800907C0(D_80802A20_chdinoboss);
+            func_800906DC(sp40);
+            func_800C964C(4);
+        }
+        break;
+    case 0x14:
+        if (_subaddiedialog_entrypoint_7(arg0, (s32)arg0->position, D_80802BD0_chdinoboss)) {
+            _capod_entrypoint_13(arg0->unk0, NULL, 0x27, 0x20);
+        }
+        func_808018D0_chdinoboss(arg0);
+        func_80802540_chdinoboss(arg0);
+        break;
+    case 0x15:
+        func_808018D0_chdinoboss(arg0);
+        func_80802540_chdinoboss(arg0);
+        break;
+    case 0x16:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A58_chdinoboss, 0.45f);
+        if (func_80101DDC(arg0)) {
+            if (*(s16*)(p + 0x11E) == 3) {
+                func_80800F70_chdinoboss(arg0, 0xB);
+            } else {
+                func_80800F70_chdinoboss(arg0, 0xA);
+            }
+        }
+        break;
+    case 0x17:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, &D_80802A58_chdinoboss, 0.45f);
+        if (func_80101DDC(arg0)) {
+            func_80800F70_chdinoboss(arg0, 0x10);
+        }
+        break;
+    case 0x18:
+        func_80802540_chdinoboss(arg0);
+        func_808016C0_chdinoboss(arg0);
+        break;
+    case 0x19:
+        func_80801D08_chdinoboss(arg0, 0);
+        func_808017D0_chdinoboss(arg0);
+        break;
+    case 0x1A:
+        func_808016C0_chdinoboss(arg0);
+        break;
+    }
+    func_80801DC8_chdinoboss(arg0);
+    v = func_801022E4(arg0);
+    if ((v != 0x163 && v != 0x1C1 && v != 0x1F7) || func_800D395C()) {
+        ml_vec3f_clear(sp34);
+        _subaddiemulti_entrypoint_6(sp34, 0x4A3AEB90);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80800C50_chdinoboss.s")
@@ -658,7 +956,121 @@ void func_80801F44_chdinoboss(s32 arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_80801FAC_chdinoboss.s")
+#else
+// NONMATCHING: frame 0x80 vs 0x78; dir2 address spilled/CSE'd in case 0 instead of re-materialised
+void func_80801FAC_chdinoboss(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 coords[3];
+    s32 moved;
+    s32 active;
+    f32 other[3];
+    f32 dir[3];
+    f32 dir2[3];
+    f32 f38;
+    f32 f30;
+    f32* p148;
+    f32 yaw;
+    s32 st;
+    u8* p;
+
+    p = actor_getAdditionalMem(arg0, 0);
+    moved = 0;
+    active = 1;
+    if (*(s16*)(p + 0x13A) != 0 && arg2 == 0) {
+        func_80090708(0);
+        *(s16*)(p + 0x13A) = 0;
+    }
+    if (*(s16*)(p + 0x13A) == 0 && arg2 != 0) {
+        func_80090708(2);
+        *(s16*)(p + 0x13A) = 1;
+    }
+    p148 = (f32*)(p + 0x148);
+    if (arg1 == *(s16*)(p + 0x138)) {
+        return;
+    }
+    func_80801E90_chdinoboss((s32)(p + 0x148), (s32)(p + 0x154));
+    switch (*(s16*)(p + 0x138)) {
+        case 0:
+            func_800F7B9C(character_getActiveIndex(), 0x93);
+            break;
+        case 1:
+        case 2:
+        case 3:
+            break;
+    }
+    switch (arg1) {
+        case 0:
+            activePlayer_getCoords(coords);
+            func_80801E90_chdinoboss((s32)other, (s32)dir2);
+            ml_getdiff_vec3f(dir, other, coords);
+            ml_vec3f_set_length(dir, 600.0f);
+            ml_vec3f_add(coords, dir);
+            func_80801ECC_chdinoboss((s32)coords, (s32)dir2);
+            func_80801F44_chdinoboss(2);
+            active = 0;
+            break;
+        case 1:
+            func_80801F44_chdinoboss(6);
+            f30 = func_80102D78(arg0, p148);
+            if (func_800F1EA4(arg0->position, &f38) == 0) {
+                f38 = arg0->rotation[1];
+            }
+            if (func_800F1DCC(f30, f38) > 0.0f) {
+                *(f32*)(p + 0x160) = -100.0f;
+            } else {
+                *(f32*)(p + 0x160) = 100.0f;
+            }
+            if (*(s16*)(p + 0x164) != 0) {
+                active = 0;
+                *(s16*)(p + 0x164) = 0;
+            }
+            st = (u32)*(u16*)((u8*)arg0 + 0x72) >> 10;
+            if (st == 0xB || st == 0xC) {
+                moved = 1;
+            }
+            break;
+        case 2:
+            func_80801F44_chdinoboss(6);
+            *(f32*)(p + 0x168) = 0.0f;
+            if (rand_percentChance(0.5f)) {
+                yaw = -35.0f;
+            } else {
+                yaw = 35.0f;
+            }
+            yaw = ml_normalizeAngle_f(arg0->rotation[1] + yaw);
+            ml_vec3f_getVecFromYaw((f32*)(p + 0x16C), yaw, 6000.0f);
+            ml_vec3f_add((f32*)(p + 0x16C), arg0->position);
+            moved = 1;
+            active = 0;
+            break;
+        case 3:
+            func_80801F44_chdinoboss(6);
+            moved = 1;
+            active = 0;
+            break;
+    }
+    if (moved != 0 && *(s16*)(p + 0x13C) == 0) {
+        _glcutDll_entrypoint_6(map_getCurrent(), 0x79);
+        func_800C52F4(0, 2);
+        *(s16*)(p + 0x13C) = 1;
+    }
+    if (moved == 0 && *(s16*)(p + 0x13C) != 0) {
+        _glcutDll_entrypoint_17();
+        func_800C53EC(0, 2);
+        *(s16*)(p + 0x13C) = 0;
+    }
+    *(s16*)(p + 0x138) = arg1;
+    if (active != 0) {
+        *(s16*)(p + 0x13E) = 1;
+        *(f32*)(p + 0x144) = 1.0f;
+        *(f32*)(p + 0x140) = 1.0f;
+    } else {
+        *(s16*)(p + 0x13E) = 0;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_8080232C_chdinoboss.s")
@@ -733,7 +1145,30 @@ void func_80802540_chdinoboss(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dino/boss/func_808025E8_chdinoboss.s")
+#else
+// NONMATCHING: branch-likely vs plain branch; original has an extra unreachable store of ret=0
+void func_808025E8_chdinoboss(Actor* arg0) {
+    MapId map = map_getCurrent();
+    s32 ret = 1;
+
+    *(s32*)((u8*)arg0 + 0x28) = -1;
+    if (_glcutDll_entrypoint_19(0x33) != 0) {
+        ret = 0;
+    } else if (flag_getValue(0xE5) != 0) {
+        if (map == 0x112) {
+            if (_subaddiefind_entrypoint_2(0x234, 0) == NULL) {
+                func_80108B04(arg0, 0);
+                ret = 0;
+            }
+        }
+    }
+    if (ret) {
+        actor_mark_delete(arg0);
+    }
+}
+#endif
 
 void func_80802684_chdinoboss(Actor* arg0) {
     if (timer_reachedZero(&arg0->unk58) && *(s32*)((u8*)arg0 + 0x28) == 0x1D) {

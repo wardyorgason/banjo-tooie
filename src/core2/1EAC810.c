@@ -234,7 +234,21 @@ s32 func_800D35D0(s32 arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC810/func_800D36A8.s")
+#else
+// NONMATCHING: lui at re-materialised for every store (original shares one lui per pair)
+extern s32 D_8011B564;
+extern s32 D_8011B56C;
+extern s32 D_8011B574;
+extern s32 D_8011B57C;
+void func_800D36A8(void) {
+    D_8011B56C = 0;
+    D_8011B564 = 0;
+    D_8011B574 = 0;
+    D_8011B57C = 0;
+}
+#endif
 
 extern s32 func_800D35D0(s32, s32);
 extern s32 func_800D3524(s32);

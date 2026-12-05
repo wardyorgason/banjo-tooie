@@ -94,13 +94,20 @@ extern u8 D_8012B020[];
 extern Struct1EA78C0 D_8012B030[];
 extern s16 D_8012B15E[];
 extern Struct8012B160 D_8012B160;
+extern s16 D_8012B162;
+extern s16 D_8012B164;
+extern s16 D_8012B166;
 extern s16 D_8012B168;
 extern s16 D_8012B16A;
 extern u8 D_8012B16C;
 extern f32 D_8012B170;
+extern f32 D_8012B174;
+extern f32 D_8012B178;
+extern s32 D_8012B17C;
 extern Struct8011AA8E D_8011AA8E[];
 
 void func_800DAA8C(void*, s32, s32);
+void func_8008FBC0(void);
 Struct1EA78C0* func_800CE3E0(s32 arg0);
 void func_800CE9E8(s32 arg0, s32 arg1);
 s32 func_800CEB08(Struct1EA78C0* arg0, f32 arg1);
@@ -136,11 +143,120 @@ f32 func_800CEA60(s32 arg0);
 s32 func_800CF6D0(void);
 s32 func_800CF640(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CDFD0.s")
+#else
+// NONMATCHING: frame 0x70 vs 0x78 and local slots shifted (coords/coordsS swapped), register choice (t5/t6/t7), range tests scheduled in a different order; same loads, stores, constants and calls
+void func_800CDFD0(Unk80132ED0* arg0)
+{
+    s32 coords[3];
+    s32 propPos[3];
+    s16 coordsS[3];
+    s32 kind;
+    s16** list;
+    Prop* p;
+    Prop* end;
+    s32 r;
 
+    kind = func_800CE21C(arg0->unk24_22);
+    if (kind == -1) {
+        return;
+    }
+    if (func_800DAB54(D_8012B020, kind) != 1) {
+        return;
+    }
+    func_800EC370(arg0, coordsS);
+    coords[0] = coordsS[0];
+    coords[1] = coordsS[1];
+    coords[2] = coordsS[2];
+    list = func_800BDD24(coords);
+    while (*list != NULL) {
+        p = func_800E9D68(*list);
+        end = p + func_800E9DD4(*list);
+        while (p < end) {
+            if (_gspropctrl_entrypoint_0(p) == kind) {
+                r = _gspropctrl_entrypoint_1(p, propPos);
+                if (propPos[1] - r < coords[1] && coords[1] < propPos[1] + r) {
+                    if (((s8*)p)[0x13] < 0) {
+                        if (func_800CE1A8(coords, propPos, r)) {
+                            func_800D5318(p, arg0);
+                        }
+                    } else if (propPos[0] - r < coords[0] && coords[0] < propPos[0] + r
+                            && propPos[2] - r < coords[2] && coords[2] < propPos[2] + r) {
+                        func_800D5318(p, arg0);
+                    }
+                }
+            }
+            p++;
+        }
+        list++;
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CE1A8.s")
+#else
+// NONMATCHING: float via .rodata instead of R_ label; sums kept in different regs, first test inverted (bgez vs bltz), tail branch shape
+s32 func_800CE1A8(s32* arg0, s32* arg1, s32 arg2)
+{
+    s32 scaled;
+    s32 dx;
+    s32 dz;
+    s32 sum;
+    s32 diff;
 
+    scaled = (s32)((f32)arg2 * 1.414213538f);
+    dx = arg0[0] - arg1[0];
+    dz = arg0[2] - arg1[2];
+    sum = dx + scaled + dz;
+    if (sum < 0) {
+        return 0;
+    }
+    if (scaled * 2 < sum) {
+        return 0;
+    }
+    diff = dx + scaled - dz;
+    if (diff <= 0) {
+        return 0;
+    }
+    return diff < scaled * 2;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CE21C.s")
+#else
+// NONMATCHING: original names each entry by its own symbol (D_8011AA12..1A) and re-loads the base; ours uses D_8011AA10+offset via one base register
+s32 func_800CE21C(s32 arg0)
+{
+    Struct8011AA10* p;
+
+    if (arg0 == D_8011AA10[0].unk0) {
+        return D_8011AA10[0].unk2;
+    }
+    if (arg0 == D_8011AA10[1].unk0) {
+        return D_8011AA10[1].unk2;
+    }
+    if (arg0 == D_8011AA10[2].unk0) {
+        return D_8011AA10[2].unk2;
+    }
+    p = &D_8011AA10[3];
+    if (arg0 == p[0].unk0) {
+        return p[0].unk2;
+    }
+    if (arg0 == p[1].unk0) {
+        return p[1].unk2;
+    }
+    if (arg0 == p[2].unk0) {
+        return p[2].unk2;
+    }
+    if (arg0 == p[3].unk0) {
+        return p[3].unk2;
+    }
+    return -1;
+}
+#endif
 
 void func_800CE2DC(void)
 {
@@ -423,7 +539,57 @@ void func_800CEBD8(s32 arg0, s32 arg1)
     func_800D284C(D_8011AA30[arg0].unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEC94.s")
+#else
+// NONMATCHING: boolean tree built with bnezl chains not slt/sltiu moves, float literal via .rodata not D_801259C4, div.s kept vs folded divide, 0xB8 vs 0xB0 frame; same calls in the same order
+void func_800CEC94(Struct1EA78C0* arg0, s32 arg1, s32 arg2)
+{
+    Struct8012B030Full* g;
+    s32 grow;
+    s32 shrink;
+    s32 growOn;
+    s32 shrinkOn;
+    u8 id;
+
+    g = (Struct8012B030Full*)D_8012B030;
+    grow = (arg0->unk0 > 1.0f) && (arg0->unk0 < 5.0f);
+    shrink = (arg0->unk0 > 0.0f) && (arg0->unk0 < 1.0f);
+    if (!((arg0->unk12 > 0) && (arg0->unk13 == 0) && (arg0->unk14 == 0)
+        && (arg2 != 0) && (arg0->unk15 != 0))) {
+        grow = 0;
+        shrink = 0;
+    }
+    growOn = grow != 0;
+    shrinkOn = shrink != 0;
+    if (!growOn && !shrinkOn && arg0->unk16 == 0) {
+        return;
+    }
+    if (growOn) {
+        if (!g->unk121) {
+            func_800FC6B0(0x92);
+            g->unk121 = 1;
+        }
+        func_800FCD14(0x92, (s32)((arg0->unk0 - 1.0f) * 200000.0f / 4 + 200000.0f));
+    } else if (g->unk121) {
+        func_800FC74C(0x92);
+        g->unk121 = 0;
+    }
+    if (shrinkOn) {
+        if ((id = g->unk120) == 0) {
+            id = g->unk120 = func_800C4350(0, 0, D_8011AA68);
+        }
+        func_800C3BDC(id);
+    } else if (g->unk120) {
+        func_800C2FDC(g->unk120);
+        g->unk120 = 0;
+    }
+    arg0->unk16 = shrinkOn;
+    if (growOn) {
+        arg0->unk16 = growOn;
+    }
+}
+#endif
 
 f32 func_800CEF00(s32 arg0)
 {
@@ -440,7 +606,28 @@ void func_800CEF6C(void)
     D_8012B170 = 0.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEF7C.s")
+#else
+// NONMATCHING: original shares one lui for the four sh to D_8012B160..166 (and one for 16A/16C); ours emits one per store; bc1tl vs bc1t+nop; frame 0x20 vs 0x28
+void func_800CEF7C(void)
+{
+    f32 f;
+
+    f = func_800CEF00(0);
+    func_800CE8D8(1, f, func_800CF6D0());
+    if (D_8012B170 != 0.0f) {
+        func_800CE980(1, D_8012B170, 1);
+    }
+    *(s16*)&D_8012B160 = 9;
+    D_8012B162 = 9;
+    D_8012B164 = 9;
+    D_8012B166 = 9;
+    D_8012B168 = 0;
+    D_8012B16A = func_800CEA84(1);
+    D_8012B16C = 0;
+}
+#endif
 
 void func_800CF01C(void)
 {
@@ -495,7 +682,34 @@ void func_800CF184(void)
     D_8012B16C = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF190.s")
+#else
+// NONMATCHING: D_8012B178 loaded via a v1 base (lui+addiu) instead of the at hi/lo pair; comparison inverted (c.lt vs c.le) and bc1tl vs bc1fl
+void func_800CF190(void)
+{
+    if (func_800CF67C() != 0.0f) {
+        func_800CF184();
+        return;
+    }
+    if (!func_800CF580()) {
+        return;
+    }
+    func_800CF7F4(1);
+    func_8008FBE0(1);
+    timer_reachedZero(&D_8012B178);
+    if (D_8012B178 > 0.0f) {
+        return;
+    }
+    D_8012B178 = D_8012B174;
+    func_8008FBC0();
+    if (activePlayer_getCurrentHealth() != 0) {
+        return;
+    }
+    func_800F7B9C(character_getActiveIndex(), D_8012B17C);
+    func_800CF184();
+}
+#endif
 
 void func_800CF264(void)
 {
@@ -540,7 +754,27 @@ void func_800CF2D4(s32 arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CF40C.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x20 (temp at sp+0x24, not fused into f2); float register allocation/scheduling differ; same ops
+void func_800CF40C(s32 arg0)
+{
+    f32 cur;
+    f32 rate;
+    f32 max;
+    f32 next;
+
+    cur = func_800CEA60(1);
+    max = func_800CEF00(func_800CF640());
+    rate = func_800CF6D0();
+    next = cur + (f32)arg0 * max / rate;
+    if (max < next) {
+        next = max;
+    }
+    func_800CE980(1, next, 0);
+}
+#endif
 
 void func_800CF494(void)
 {

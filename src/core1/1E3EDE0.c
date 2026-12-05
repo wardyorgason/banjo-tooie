@@ -14,6 +14,38 @@ typedef struct {
 
 f32 func_800287FC(Unk1E3EDE0* arg0, s32 arg1);
 
+/* --- declarations for the functions below --- */
+typedef struct {
+    s8 pad0[2];
+    s16 unk2;
+    s8 pad4[0x24];
+    s32 unk28;
+    u32 unk2C[1];
+} Unk1E3EDE0_Hdr;
+
+typedef struct {
+    s32 unk0;
+    s8 pad4[0x1C];
+    u8 *unk20[1];
+} Unk1E3EDE0_Ctx;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s8 pad4[4];
+    s16 unk8[16];
+    s32 unk28;
+} Unk1E3EDE0_S;
+
+extern f32 D_80041D10;
+extern f32 D_80041D14;
+
+f32 func_80013C48(f32, f32);
+Gfx *func_80028520(Unk1E3EDE0_Ctx *, s32, u8 *, u32, Gfx *);
+Gfx *func_800286FC(Unk1E3EDE0_Hdr *, s32, s32, Gfx *);
+void func_800288C0(f32, f32, f32, f32 *, f32 *);
+void func_80028A24(Unk1E3EDE0_S *);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800272B0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80027AF0.s")
@@ -22,9 +54,69 @@ f32 func_800287FC(Unk1E3EDE0* arg0, s32 arg1);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028328.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028520.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame 56 vs 64, registers, scheduling, dead b/nop tails)
+Gfx *func_80028520(Unk1E3EDE0_Ctx *arg0, s32 arg1, u8 *arg2, u32 arg3, Gfx *arg4)
+{
+    u8 *src;
+    u8 *end;
+    Gfx *gfx;
+    s32 w;
+    s32 h;
 
+    gfx = arg4;
+    src = arg0->unk20[arg1] + arg0->unk0 * 2;
+    if (arg2 < arg0->unk20[arg1])
+    {
+        arg2 += arg0->unk0 * 2;
+    }
+    end = arg2 + 0x170;
+    if (src < end)
+    {
+        w = (end - src) >> 1;
+        h = (src - arg2) >> 1;
+        gfx->words.w0 = ((h * 2 & 0xFFF) << 12) | 0x06000000 | (arg3 & 0xFFF);
+        gfx->words.w1 = osVirtualToPhysical(arg2);
+        gfx++;
+        gfx->words.w0 = ((w * 2 & 0xFFF) << 12) | 0x06000000 | ((arg3 + h * 2) & 0xFFF);
+        gfx->words.w1 = osVirtualToPhysical(arg0->unk20[arg1]);
+        gfx++;
+    }
+    else
+    {
+        gfx->words.w0 = 0x06170000 | (arg3 & 0xFFF);
+        gfx->words.w1 = osVirtualToPhysical(arg2);
+        gfx++;
+    }
+    return gfx;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800286FC.s")
+#else
+// NONMATCHING: -O0 original (everything spilled to the stack, unfilled delay slots, dead b/nop tails)
+Gfx *func_800286FC(Unk1E3EDE0_Hdr *arg0, s32 arg1, s32 arg2, Gfx *arg3)
+{
+    Gfx *gfx;
+    s16 half;
+    u32 addr;
+
+    gfx = arg3;
+    half = arg2 >> 8;
+    gfx->words.w0 = 0xB000020;
+    gfx->words.w1 = osVirtualToPhysical((u8 *)arg0 + 8);
+    gfx++;
+    gfx->words.w0 = ((arg0->unk28 & 0xFF) << 16) | 0x0E000000 | (*(s16 *)((u8 *)arg0 + 2) & 0xFFFF);
+    addr = arg0->unk2C[arg1];
+    gfx->words.w1 = (osVirtualToPhysical((void *)addr) & 0xFFFFFF) | ((u32)(u8)half << 24);
+    arg0->unk28 = 0;
+    gfx++;
+    return gfx;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800287FC.s")
@@ -56,9 +148,59 @@ f32 func_800287FC(Unk1E3EDE0* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800288C0.s")
+#else
+// NONMATCHING: -O0 original (argument/result spills, scheduling, registers, dead b/nop tail)
+void func_800288C0(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4)
+{
+    f32 s;
+    f32 c;
+    f32 t;
 
+    if (arg0 - 200.0f <= arg1)
+    {
+        arg1 = arg0 - 200.0f;
+    }
+    s = func_80013C48(arg1 * D_80041D10, arg0);
+    c = s * s;
+    t = s * D_80041D14 / arg2;
+    arg3[0] = c / (1.0f + c + t);
+    arg3[1] = arg3[0] * 2.0f;
+    arg3[2] = arg3[0];
+    arg4[1] = (c - 1.0f) * 2.0f / (1.0f + c + t);
+    arg4[2] = ((1.0f + c) - t) / ((1.0f + c) + t);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028A24.s")
+#else
+// NONMATCHING: -O0 original (stack spills, delay slots, loop not unrolled, dead b/nop tail)
+void func_80028A24(Unk1E3EDE0_S *arg0)
+{
+    s32 i;
+    s16 n;
+    f32 step;
+    f32 v;
+
+    n = (s16)((s32)((f32)arg0->unk0 * 16384.0f) >> 15);
+    arg0->unk2 = 16384.0f - (f32)n;
+    arg0->unk28 = 0;
+    for (i = 0; i < 8; i++)
+    {
+        arg0->unk8[i] = 0;
+    }
+    arg0->unk8[8] = n;
+    step = (f32)n / 16384.0f;
+    v = step;
+    for (i = 9; i < 16; i++)
+    {
+        v = v * step;
+        arg0->unk8[i] = (s16)(v * 16384.0f);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028B74.s")

@@ -4,13 +4,15 @@ f32 ml_vec3f_magnitude(f32 *);
 void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 f32 mlAbsF(f32);
 
+typedef void (*MlSplineEvalFn)(void *, s32, f32 *, f32 *);
+
 void mlspline_entrypoint_0(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_1(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_2(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_3(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_6(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_7(f32, u8, f32 *, f32 *);
-f32 func_8080145C_mlspline(void *, u8, f32 *, void *, f32);
+f32 func_8080145C_mlspline(void *, s32, f32 *, MlSplineEvalFn, f32);
 f32 func_80801488_mlspline(f32 *, s32, f32, f32, s32, f32, s32);
 f32 mlspline_entrypoint_11(s32, f32 *, f32, f32, s32);
 f32 mlspline_entrypoint_12(s32, f32 *, f32, f32, s32, s32);
@@ -41,7 +43,26 @@ void mlspline_entrypoint_1(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     *arg3 = (b - a) * arg0 + a;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_2.s")
+#else
+// NONMATCHING: original stores the first intermediate to arg3[i] and reloads it (dead store/reload) before the *arg0 multiply; mine keeps it in $f8; loop counter register also differs
+void mlspline_entrypoint_2(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a = arg2[i];
+        b = arg2[i + 3];
+        c = arg2[i + 6];
+        arg3[i] = ((c + a) - (b + b)) * (arg0 + arg0) + ((4.0f * b - 3.0f * a) - c);
+        arg3[i] = arg3[i] * arg0;
+        arg3[i] = arg3[i] + a;
+    }
+}
+#endif
 
 void mlspline_entrypoint_3(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     f32 a = arg2[0];
@@ -163,7 +184,24 @@ void mlspline_entrypoint_6(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     ml_getdiff_vec3f(arg3, arg2 + 3, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_7.s")
+#else
+// NONMATCHING: same arithmetic and loop; loop-counter register/direction differs (originals counts a byte offset in v1 up to 12, mine counts v0 up to 3) and src/dst pointer register assignment is swapped
+void mlspline_entrypoint_7(f32 arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+    f32 a;
+    f32 b;
+    f32 c;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        a = arg2[i];
+        b = arg2[i + 3];
+        c = arg2[i + 6];
+        arg3[i] = (a - (b + b) + c) * (4.0f * arg0) + ((4.0f * b - 3.0f * a) - c);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/mlspline_entrypoint_8.s")
@@ -315,9 +353,81 @@ void mlspline_entrypoint_10(f32 arg0, s32 arg1, f32 *arg2, f32 *arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/func_8080145C_mlspline.s")
+#else
+// NONMATCHING: two extra argument home stores (a0 at sp+0x28, a3 at sp+0x34) and a temp move before jalr; same call, args, local at sp+0x1C, frame 0x28
+f32 func_8080145C_mlspline(void *arg0, s32 arg1, f32 *arg2, MlSplineEvalFn arg3, f32 arg4) {
+    f32 sp1C[3];
 
+    arg3(arg3, arg1, arg2, sp1C);
+    return ml_vec3f_magnitude(sp1C);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/func_80801488_mlspline.s")
+#else
+// NONMATCHING: floats arg2/arg3 spilled to the frame instead of kept in $f26/$f22, frame 0xB8 vs 0x88, register choices, scheduling, and the outer loop's branch-likely; same 8 calls in the same order, same constants, trip counts and return value
+f32 func_80801488_mlspline(f32 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4, f32 arg5, s32 arg6) {
+    f32 span;
+    f32 h;
+    f32 step;
+    f32 sum;
+    f32 a;
+    f32 b;
+    f32 m;
+    f32 p;
+    f32 s;
+    f32 t;
+    f32 prev;
+    f32 est;
+    s32 n;
+    s32 i;
+    s32 cnt;
+
+    span = arg3 - arg2;
+    h = span * 0.16666667f;
+    a = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2);
+    b = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg3);
+    step = span * 0.5f;
+    m = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2 + step);
+    s = 0.0f;
+    sum = b + a;
+    t = (sum + 2.0f * m) * h;
+    prev = t + t;
+    p = m;
+    if (arg4 >= 2) {
+        if (mlAbsF(t) > 0.0f && mlAbsF((t - prev) / t) > arg5) {
+            n = 2;
+            for (;;) {
+                cnt = n;
+                n = n * 2;
+                h = h * 0.5f;
+                step = step * 0.5f;
+                s = s + p;
+                p = 0.0f;
+                for (i = 1; i < n; i += 2) {
+                    p += func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2 + (f32)i * step);
+                }
+                prev = t;
+                est = (2.0f * s + sum + 4.0f * p) * h;
+                t = est;
+                if (cnt >= arg4) {
+                    break;
+                }
+                if (!(mlAbsF(est) > 0.0f) || !(mlAbsF((est - prev) / est) > arg5)) {
+                    break;
+                }
+            }
+        }
+    }
+    if (arg1 >= 4) {
+        t = t * (f32)(arg1 - 1);
+    }
+    return t;
+}
+#endif
 
 f32 mlspline_entrypoint_11(s32 arg0, f32 *arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 res;

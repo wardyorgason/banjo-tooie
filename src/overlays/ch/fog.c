@@ -145,7 +145,141 @@ void func_80800174_chfog(Actor *arg0, s32 arg1)
     func_800E44FC(arg1);
 }
 
+f32 rand_f(void);
+void func_800E3B50(f32*, f32*, f32*);
+void ml_getdiff_vec3f(f32*, f32*, f32*);
+s32 func_800F690C(u32);
+void ml_vec3f_copy(f32[3], f32[3]);
+s32 timer_reachedZero_dupe(f32*);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fog/func_8080032C_chfog.s")
+#else
+// NONMATCHING: float literals come from .rodata instead of the late_rodata R_ labels; register numbers and scheduling
+void func_8080032C_chfog(Actor *arg0)
+{
+    f32 sp5C;
+    f32 sp58;
+    f32 sp54;
+    f32 sp48[3];
+    f32 sp3C[3];
+    s16 v1;
+
+    if (rand_f() < 0.01f) {
+        FOG_LOCAL(arg0)->unk18 = -FOG_LOCAL(arg0)->unk18;
+    }
+    if (rand_f() < 0.01f) {
+        FOG_LOCAL(arg0)->unk1C = -FOG_LOCAL(arg0)->unk1C;
+    }
+    if (FOG_LOCAL(arg0)->unk18 == 1.0f) {
+        if (FOG_LOCAL(arg0)->unk28[0] < 0.15f) {
+            FOG_LOCAL(arg0)->unk28[0] += 0.05f;
+        }
+    } else if (-0.15f < FOG_LOCAL(arg0)->unk28[0]) {
+        FOG_LOCAL(arg0)->unk28[0] -= 0.05f;
+    }
+    if (FOG_LOCAL(arg0)->unk1C == 1.0f) {
+        if (FOG_LOCAL(arg0)->unk28[1] < 0.15f) {
+            FOG_LOCAL(arg0)->unk28[1] += 0.05f;
+        }
+    } else if (-0.15f < FOG_LOCAL(arg0)->unk28[1]) {
+        FOG_LOCAL(arg0)->unk28[1] -= 0.05f;
+    }
+    if (arg0->position[0] < -200.0f && FOG_LOCAL(arg0)->unk18 != 1.0f) {
+        FOG_LOCAL(arg0)->unk18 = 1.0f;
+    } else if (200.0f < arg0->position[0] && FOG_LOCAL(arg0)->unk18 != -1.0f) {
+        FOG_LOCAL(arg0)->unk18 = -1.0f;
+    } else {
+        arg0->position[0] += FOG_LOCAL(arg0)->unk28[0];
+    }
+    if (arg0->position[1] < -200.0f && FOG_LOCAL(arg0)->unk1C != 1.0f) {
+        FOG_LOCAL(arg0)->unk1C = 1.0f;
+    } else if (200.0f < arg0->position[1] && FOG_LOCAL(arg0)->unk1C != -1.0f) {
+        FOG_LOCAL(arg0)->unk1C = -1.0f;
+    } else {
+        arg0->position[1] += FOG_LOCAL(arg0)->unk28[1];
+    }
+    v1 = 0;
+    func_800E3B50(&sp58, &sp54, &sp5C);
+    func_800E3980(sp48);
+    ml_getdiff_vec3f(sp3C, sp48, arg0->rotation);
+    if (func_800F690C(character_getActiveIndex()) == 0) {
+        if (135.0f < sp54 && sp54 < 5.0f) {
+            if (sp3C[0] < 5.0f) {
+                v1 = 1;
+            } else if (5.0f < sp3C[0]) {
+                v1 = -1;
+            }
+        }
+        if (315.0f < sp54 || sp54 < 45.0f) {
+            if (sp3C[0] < -5.0f) {
+                v1 = -1;
+            } else if (5.0f < sp3C[0]) {
+                v1 = 1;
+            }
+        }
+        if (45.0f < sp54 && sp54 < 315.0f) {
+            if (sp3C[2] < -5.0f) {
+                v1 = 1;
+            } else if (5.0f < sp3C[2]) {
+                v1 = -1;
+            }
+        }
+        if (225.0f < sp54 && sp54 < 315.0f) {
+            if (sp3C[2] < -5.0f) {
+                v1 = -1;
+            } else if (5.0f < sp3C[2]) {
+                v1 = 1;
+            }
+        }
+    } else {
+        if (arg0->unk54 < sp54) {
+            v1 = -1;
+        } else if (sp54 < arg0->unk54) {
+            v1 = 1;
+        }
+        if (sp58 < arg0->unk50) {
+            sp3C[1] = -5.0f;
+        }
+        if (arg0->unk50 < sp58) {
+            sp3C[1] = 5.0f;
+        }
+        arg0->unk54 = sp54;
+        arg0->unk50 = sp58;
+    }
+    ml_vec3f_copy(arg0->rotation, sp48);
+    if (v1 == 1) {
+        FOG_LOCAL(arg0)->unk18 = -1.0f;
+        FOG_LOCAL(arg0)->unk28[0] += (-5.0f - FOG_LOCAL(arg0)->unk28[0]) * 0.5f;
+    } else if (v1 == -1) {
+        FOG_LOCAL(arg0)->unk18 = 1.0f;
+        FOG_LOCAL(arg0)->unk28[0] += (5.0f - FOG_LOCAL(arg0)->unk28[0]) * 0.5f;
+    } else if (0.15f < FOG_LOCAL(arg0)->unk28[0] || FOG_LOCAL(arg0)->unk28[0] < 0.15f) {
+        FOG_LOCAL(arg0)->unk28[0] *= 0.8f;
+    }
+    if (2.5f < sp3C[1]) {
+        FOG_LOCAL(arg0)->unk1C = -1.0f;
+        FOG_LOCAL(arg0)->unk28[1] += (-2.0f - FOG_LOCAL(arg0)->unk28[1]) * 0.5f;
+    } else if (sp3C[1] < -2.5f) {
+        FOG_LOCAL(arg0)->unk1C = 1.0f;
+        FOG_LOCAL(arg0)->unk28[1] += (2.0f - FOG_LOCAL(arg0)->unk28[1]) * 0.5f;
+    } else if (0.15f < FOG_LOCAL(arg0)->unk28[0] || FOG_LOCAL(arg0)->unk28[0] < 0.15f) {
+        FOG_LOCAL(arg0)->unk28[0] *= 0.3f;
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        if (arg0->unk64_19) {
+            if (!timer_reachedZero_dupe(&FOG_LOCAL(arg0)->unk34)) {
+                _subaddiefade_entrypoint_1(arg0, (s32)ml_map_f(FOG_LOCAL(arg0)->unk34, 0.0f, 8.0f, 255.0f, 0.0f));
+            }
+        }
+        break;
+    case 2:
+        break;
+    }
+}
+#endif
 
 s32 func_808009F0_chfog(Actor *arg0, s32 arg1, f32 arg2)
 {

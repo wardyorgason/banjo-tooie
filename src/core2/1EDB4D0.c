@@ -251,7 +251,23 @@ void func_80102190(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801021BC.s")
+#else
+// NONMATCHING: result lives in $a0 (move v0,$a0 at the end) where the original keeps it in $t6/$v0 with the move in the branch delay slot; same loads, offsets, calls
+s32 func_801021BC(Actor *arg0, s32 arg1)
+{
+    Struct_8010203C *p = (Struct_8010203C *)func_80102394(arg0);
+    s32 ret;
+
+    ret = p != NULL;
+    if (ret)
+    {
+        ret = p[arg1].unk4 != 0;
+    }
+    return ret;
+}
+#endif
 
 s32 func_801039E4(Unk80132ED0 *);
 s32 *func_800DF330(void);
@@ -419,4 +435,32 @@ s32 func_8010262C(Unk80132ED0 *arg0, u32 arg1)
     return ret;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDB4D0/func_801026CC.s")
+#else
+// NONMATCHING: commutative add.s operand order (f16+f10 vs original f10+f16); everything else identical
+void func_801026CC(Actor *arg0, Vec3s32 arg1, f32 arg2)
+{
+    f32 *p;
+    f32 t;
+
+    p = (f32 *)&arg1;
+    if (cheat_isActive(8))
+    {
+        arg2 *= 1.5f;
+    }
+    if (arg2 < 100.0f)
+    {
+        t = p[0];
+    }
+    else
+    {
+        t = (arg2 - 100.0f) * p[1] + p[0];
+    }
+    if (t < p[2])
+    {
+        t = p[2];
+    }
+    func_80101CDC(arg0, t);
+}
+#endif

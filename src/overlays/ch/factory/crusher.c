@@ -273,7 +273,32 @@ void func_808008B8_chfactorycrusher(Actor* arg0, f32 arg1) {
     func_800EFE50(arg0->position, (f32*)arg0->actorData, (f32*)&arg0->actorData[4], arg1);
 }
 
+void func_800F8418(s32, f32*);
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/crusher/func_808008F0_chfactorycrusher.s")
+#else
+// NONMATCHING: register numbers (f0/f2 swapped) and stack slots (coords at 0x2C vs 0x24); same jal list
+void func_808008F0_chfactorycrusher(Actor* arg0) {
+    f32 coords[3];
+    Actor* other;
+    u32 idx;
+    f32 otherZ;
+    f32 thisZ;
+
+    idx = character_getActiveIndex();
+    other = func_80800898_chfactorycrusher(arg0);
+    otherZ = other->position[2];
+    thisZ = arg0->position[2];
+    character_getCoords(idx, coords);
+    if (coords[2] < otherZ) {
+        coords[2] = otherZ;
+        func_800F8418(idx, coords);
+    } else if (thisZ < coords[2]) {
+        coords[2] = thisZ;
+        func_800F8418(idx, coords);
+    }
+}
+#endif
 
 s32 _chswitch_entrypoint_7(Actor*, s32);
 void _chswitch_entrypoint_8(Actor*, s32);

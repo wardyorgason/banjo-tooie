@@ -15,7 +15,7 @@ void func_800E8870(u8 arg0, f32 arg1);
 void func_800E87E0(s32 arg0);
 void func_800CB0E8(void* arg0, f32* arg1, s32 arg2);
 void func_800CA740(f32* arg0, f32* arg1);
-void func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
+s32 func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5);
 f32 func_800FF060(f32, f32 *, f32, f32, f32, f32);
 s32 func_800CACEC(f32 *, f32 *, f32);
 void func_800CA8F4(f32 *, f32 *, f32 *);
@@ -54,6 +54,12 @@ f32 func_800C9588();
 s32 func_800C954C();
 f32 ml_vec3f_magnitude_sq(f32*);
 void ml_vec3f_translate_scale(f32*, f32*, f32);
+void func_801134F0(f32* arg0, f32 arg1);
+void func_800AAD28(f32* arg0);
+s32 func_80110060(u8* arg0);
+void func_801135D0(f32* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4);
+void func_80114CF4(u8* arg0, f32* arg1, s32 arg2, f32* arg3);
+s32 func_800FB3C0(f32* arg0, f32* arg1, f32 arg2, f32* arg3, s32 arg4, s32 arg5);
 
 s32 func_801127A0() 
 {
@@ -227,7 +233,32 @@ void func_80112D2C(u8* arg0)
     *(f32*)(*(u8**)(arg0 + 0x60) + 0x18) = 0.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D90.s")
+#else
+// NONMATCHING: 1.2f comes from .rodata instead of the D_801265A8 label (the symbol has no linkable name here)
+void func_80112D90(u8* arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    u8* p;
+    f32 v;
+
+    p = *(u8**)(arg0 + 0x60);
+    if (arg4 < *(s16*)(p + 0xE)) {
+        return;
+    }
+    if (arg3 != *(s16*)(p + 0xC)) {
+        func_80112D2C(arg0);
+    }
+    p = *(u8**)(arg0 + 0x60);
+    *(f32*)(p + 0x10) = arg1;
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0x1C) = 0.0f;
+    p = *(u8**)(arg0 + 0x60);
+    v = mlAbsF(func_800F1DCC(*(f32*)(p + 0x10), *(f32*)(p + 0x14))) * 1.2f / arg2;
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0x20) = v;
+    *(s16*)(*(u8**)(arg0 + 0x60) + 0xC) = arg3;
+    *(s16*)(*(u8**)(arg0 + 0x60) + 0xE) = arg4;
+}
+#endif
 
 void func_80112E50(u8* arg0, f32 arg1, s32 arg2)
 {
@@ -253,7 +284,69 @@ s32 func_80112E90()
     return 0x80;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112E98.s")
+#else
+// NONMATCHING: table pointer in v1 not s4 (s4/s5 swapped), loop end kept in a register instead of re-read,
+// guard tested at the top with bc1f instead of at the bottom with bc1fl, switch lui hoisted early; calls identical
+typedef struct {
+    f32* unk0;
+    s32 unk4;
+} Unk12E98_Tbl;
+
+extern Unk12E98_Tbl D_80124A38;
+extern Unk12E98_Tbl D_80124A40;
+extern Unk12E98_Tbl D_80124A48;
+void func_80110770(u8* arg0, f32* arg1);
+void func_801113B8(u8* arg0);
+f32 ml_vec3f_distance(f32* arg0, f32* arg1);
+
+s32 func_80112E98(u8* arg0, f32* arg1, f32* arg2, f32 arg3, s32 arg4, s32 arg5)
+{
+    f32 sp9C[3];
+    f32 sp88[3];
+    f32 sp78[3];
+    Unk12E98_Tbl* tbl;
+    f32* p;
+    f32* end;
+    f32 val;
+    f32 lim;
+
+    lim = ml_max_f(150.0f, arg3 - 100.0f);
+    switch (arg4) {
+    case 0:
+    default:
+        tbl = &D_80124A38;
+        lim = 150.0f;
+        break;
+    case 1:
+        tbl = &D_80124A40;
+        break;
+    case 2:
+    case 3:
+        tbl = &D_80124A48;
+        break;
+    }
+    end = tbl->unk0 + tbl->unk4;
+    for (p = tbl->unk0; p < end; p++) {
+        val = *p;
+        if (arg4 == 3) {
+            val = -val;
+        }
+        ml_getScaledVec3f(sp9C, arg2, -arg3);
+        func_800EF934(sp9C, sp9C, val);
+        ml_vec3f_sum(sp78, arg1, sp9C);
+        func_800FAB50(arg1, sp78, sp88, arg5, 50.0f);
+        func_800FB3C0(arg1, sp78, 50.0f, sp88, 4, arg5);
+        if (lim < ml_vec3f_distance(arg1, sp78)) {
+            func_80110770(arg0, sp78);
+            func_801113B8(arg0);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_8011309C.s")
 
@@ -377,7 +470,41 @@ void func_80113640(f32* arg0, f32* arg1, f32* arg2)
     func_800FAB50(arg1, arg2, sp24, 0x820020, 45.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80113688.s")
+#else
+// NONMATCHING: frame 120 vs 128, spill slots 44/40 vs 88/84, 0.0001f comes from .rodata rather than the
+// D_801265CC label, and constant/arg load scheduling in the sp58/sp54 block differ; calls identical
+void func_80113688(u8* arg0, u8* arg1, f32* arg2)
+{
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 sp74[3];
+    f32 sp30[9];
+    s32 sp58;
+    s32 sp54;
+    u8* p;
+
+    func_801134F0((f32*)arg1, 45.0f);
+    if (ml_vec3f_distance_sq((f32*)arg1, arg2) < 0.0001f) {
+        return;
+    }
+    ml_vec3f_copy(sp68, (f32*)arg1);
+    ml_vec3f_copy(sp5C, arg2);
+    sp58 = func_800FAB50(sp68, sp5C, sp74, 0x820020, 45.0f);
+    if (sp58 == 0) {
+        sp54 = func_800FB3C0(sp68, sp5C, 45.0f, sp74, 3, 0x820020);
+    }
+    if ((sp58 == 0) && (sp54 == 0)) {
+        return;
+    }
+    func_800AAD28(sp30);
+    p = (u8*)func_80110060((u8*)func_80110898(arg0));
+    func_80114CF4(p, sp30, *(s32*)((sp58 != 0 ? (u8*)sp58 : (u8*)sp54) + 8), sp74);
+    func_801135D0(sp68, sp5C, (f32*)arg1, arg2, sp74);
+    func_800FAB50((f32*)arg1, arg2, sp74, 0x820020, 45.0f);
+}
+#endif
 
 s32 func_801137E4(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4)
 {

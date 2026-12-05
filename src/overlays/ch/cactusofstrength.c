@@ -104,7 +104,65 @@ s32 func_808001C4_chcactusofstrength(Actor *arg0, s32 arg1, s32 arg2)
     return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/cactusofstrength/func_80800200_chcactusofstrength.s")
+#else
+// NONMATCHING: case 3 omits the redundant reload of actorData[3] before the -50 compare (value forwarded in a register), fp register numbers
+void func_80800200_chcactusofstrength(Actor *arg0)
+{
+    f32 sp34[3];
+    f32 d3;
+
+    ml_vec3f_copy(sp34, arg0->position);
+    ml_translateAngleDist(sp34, 135.0f, -55.0f);
+    _sudeflect_entrypoint_0(sp34, 60.0f, 75.0f, 2);
+    func_8080094C_chcactusofstrength(arg0);
+    switch (arg0->unk70_10) {
+    case 1:
+        func_808006BC_chcactusofstrength(arg0);
+        break;
+    case 2:
+        func_80800824_chcactusofstrength(arg0, 20.0f);
+        if (arg0->unk58 > 0.0f) {
+            if (timer_reachedZero(&arg0->unk58)) {
+                break;
+            }
+            break;
+        }
+        arg0->position[1] += ((f32 *)arg0->actorData)[3];
+        if (((f32 *)arg0->actorData)[5] <= arg0->position[1]) {
+            arg0->position[1] = ((f32 *)arg0->actorData)[5];
+            func_80800718_chcactusofstrength(arg0);
+            arg0->unk64_16 = 0;
+            func_80101FDC(arg0, 4);
+        } else {
+            ((f32 *)arg0->actorData)[3] -= 5.0f;
+            if (((f32 *)arg0->actorData)[3] <= 0.0f) {
+                func_80101FDC(arg0, 1);
+            }
+        }
+        break;
+    case 3:
+        func_80800824_chcactusofstrength(arg0, -20.0f);
+        d3 = ((f32 *)arg0->actorData)[3];
+        arg0->position[1] += d3;
+        if (d3 > 0.0f) {
+            d3 = d3 - 10.0f;
+        } else {
+            d3 = d3 - 5.0f;
+        }
+        ((f32 *)arg0->actorData)[3] = d3;
+        if (((f32 *)arg0->actorData)[3] < -50.0f) {
+            ((f32 *)arg0->actorData)[3] = -50.0f;
+        }
+        if (arg0->position[1] <= ((f32 *)arg0->actorData)[4]) {
+            arg0->position[1] = ((f32 *)arg0->actorData)[4];
+            func_80800780_chcactusofstrength(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 void func_808003EC_chcactusofstrength(Actor *arg0)
 {

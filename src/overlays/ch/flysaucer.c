@@ -876,7 +876,81 @@ void func_80801534_chflysaucer(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801568_chflysaucer.s")
+#else
+// NONMATCHING: frame 40 vs 48, mem kept in s3 instead of spilled to 44(sp) and reloaded; block order of the case-4/6 tails; .rodata offsets vs R_80803F64/R_80803F68 labels; branch-likely vs plain
+void _subaddieDll_entrypoint_0(Actor *);
+void _gcfrontend_entrypoint_9(s32);
+void func_808004F0_chflysaucer(void);
+s32 func_80800728_chflysaucer(Actor *);
+void func_808007C4_chflysaucer(Actor *, s16);
+void func_808013B4_chflysaucer(Actor *);
+void func_808004B0_chflysaucer(Actor *);
+
+void func_80801568_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 state;
+    s32 next;
+
+loop:
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    if (state == 5) {
+        func_800F7C0C(character_getActiveIndex(), 0x5F, 0.0f);
+        func_80801534_chflysaucer(arg0);
+    } else if (state == 4) {
+        func_808004B0_chflysaucer(arg0);
+    }
+    func_80102424(arg0, arg1);
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    switch (state) {
+    case 2:
+        func_80800424_chflysaucer(arg0, 0x9C, 0x4020, NULL);
+        *(f32 *)(mem + 0x18) = 0.3f;
+        func_808012A4_chflysaucer(arg0, 1);
+        func_808009DC_chflysaucer(arg0, 3);
+        break;
+    case 4:
+        if (func_800D395C(arg0) != 0
+            || (collectable_isSpawned(0x18, TYPE_1_JIGGY) != 0 && collectable_isSpawned(9, TYPE_4_CHEATO) != 0)) {
+            if (func_800DA9E4(0x418, 1) == 0) {
+                func_8080105C_chflysaucer(arg0, 0x10E1, 1);
+                break;
+            }
+            func_808004F0_chflysaucer();
+            arg1 = 5;
+            goto loop;
+        }
+        if (func_800DA9E4(0x417, 1) == 0) {
+            func_8080105C_chflysaucer(arg0, 0x10C5, 1);
+            _gcfrontend_entrypoint_9(0x69);
+            break;
+        }
+        func_8080105C_chflysaucer(arg0, 0x1102, 1);
+        break;
+    case 5:
+        *(s16 *)(mem + 0x2A) = 0;
+        *(f32 *)(mem + 0x18) = 0.8f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+        _subaddieDll_entrypoint_0(arg0);
+        func_800FDC28(0x11);
+        next = func_80800728_chflysaucer(arg0);
+        func_808007C4_chflysaucer(arg0, (s16)next);
+        func_808012A4_chflysaucer(arg0, 1);
+        func_808009DC_chflysaucer(arg0, 1);
+        func_80800C3C_chflysaucer(arg0);
+        func_800F7C0C(character_getActiveIndex(), 0x5F, -1.0f);
+        func_80104268((s16 *)(mem + 2));
+        func_808013B4_chflysaucer(arg0);
+        break;
+    case 6:
+        *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808017D0_chflysaucer.s")
@@ -1091,7 +1165,173 @@ void func_80802290_chflysaucer(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808024E0_chflysaucer.s")
+#else
+// NONMATCHING: frame 112 vs 120 (8 bytes of stack padding), jump table / float .rodata labels, li a0 scheduling
+void func_800904F4(s32, Unk80132ED0 *);
+void func_800904C8(s32);
+void func_800906B0(f32 *);
+void func_80802CF0_chflysaucer(Actor *);
+void func_80802290_chflysaucer(Actor *);
+void func_8080013C_chflysaucer(Actor *, s32);
+s32 func_80800C3C_chflysaucer(Actor *);
+void _suspline_entrypoint_13(void *);
+void _suspline_entrypoint_9(void *, f32);
+void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
+void func_800D2770(s32, s32);
+s32 func_800D24E8(s32, s32, s32);
+f32 func_800F1DCC(f32, f32);
+void func_8010D254(f32 *);
+f32 func_80101F24(Actor *);
+s32 func_80101DDC(Actor *);
+s32 func_80101E14(Actor *, f32);
+extern s32 D_80804260_chflysaucer[];
+
+void func_808024E0_chflysaucer(Actor *arg0)
+{
+    u8 *mem;
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 ang;
+    f32 sp4C[3];
+    f32 sp40[3];
+    f32 spd;
+    void *spline;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    if (!arg0->unk64_20) {
+        if (flag_getValue(0xEB)) {
+            *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+        }
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        switch (mem[0x26]) {
+        case 0:
+            switch (mem[0x25]) {
+            case 0:
+                func_80801E98_chflysaucer(arg0);
+                func_80802014_chflysaucer((f32 *)arg0);
+                break;
+            case 5:
+                func_808012A4_chflysaucer(arg0, 6);
+                func_800904F4(0x27, arg0->unk0);
+                break;
+            case 6:
+                func_8008FF40(sp5C);
+                ang = func_800F1DCC(arg0->rotation[1], sp5C[1]);
+                sp5C[1] += ang * 0.45f;
+                func_800906DC(sp5C);
+                func_8010D254(sp68);
+                ml_vec3f_copy(sp40, arg0->position);
+                sp40[1] += 90.0f;
+                ml_getdiff_vec3f(sp4C, sp40, sp68);
+                ml_vec3f_apply_scale(sp4C, 0.45f);
+                ml_vec3f_add(sp68, sp4C);
+                func_800906B0(sp68);
+                if (ml_vec3f_distance_sq(sp68, sp40) < 2500.0f) {
+                    if (-5.0f < ang && ang < 5.0f) {
+                        func_800904C8(0x28);
+                        func_808005FC_chflysaucer(arg0);
+                    }
+                }
+                break;
+            }
+            break;
+        case 6:
+            func_80802014_chflysaucer((f32 *)arg0);
+            break;
+        }
+        break;
+    case 2:
+        spd = func_80101F24(arg0);
+        if (func_80101DDC(arg0)) {
+            func_80801568_chflysaucer(arg0, 3);
+        }
+        if (0.05f < spd && spd < 0.14f && *(f32 *)(mem + 0x18) < 0.4f) {
+            *(f32 *)(mem + 0x18) += 0.02f;
+        }
+        if (0.14f < spd && spd < 0.31f && 0.2f < *(f32 *)(mem + 0x18)) {
+            *(f32 *)(mem + 0x18) -= 0.03f;
+        }
+        if (0.31f < spd && spd < 0.46f && *(f32 *)(mem + 0x18) < 0.55f) {
+            *(f32 *)(mem + 0x18) += 0.02f;
+        }
+        if (0.46f < spd && spd < 0.55f && 0.45f < *(f32 *)(mem + 0x18)) {
+            *(f32 *)(mem + 0x18) -= 0.03f;
+        }
+        if (0.55f < spd && spd < 0.58f && *(f32 *)(mem + 0x18) < 0.7f) {
+            *(f32 *)(mem + 0x18) += 0.02f;
+        }
+        if (0.58f < spd && spd < 0.65f && 0.6f < *(f32 *)(mem + 0x18)) {
+            *(f32 *)(mem + 0x18) -= 0.03f;
+        }
+        if (0.65f < spd && spd < 0.71f && *(f32 *)(mem + 0x18) < 0.85f) {
+            *(f32 *)(mem + 0x18) += 0.02f;
+        }
+        if (0.71f < spd && spd < 0.85f && 0.8f < *(f32 *)(mem + 0x18)) {
+            *(f32 *)(mem + 0x18) -= 0.03f;
+        }
+        func_80802CF0_chflysaucer(arg0);
+        func_80802114_chflysaucer(arg0, *(f32 *)(mem + 0x18));
+        if (func_80101E14(arg0, 0.62f)) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80804260_chflysaucer);
+            func_808021C0_chflysaucer(arg0, mem, 3);
+        } else if (spd < 0.21f) {
+            func_808021C0_chflysaucer(arg0, mem, 0);
+        } else if (0.3f < spd && spd < 0.44f) {
+            func_808021C0_chflysaucer(arg0, mem, 1);
+        } else if (0.5f < spd && spd < 0.62f) {
+            func_808021C0_chflysaucer(arg0, mem, 2);
+        }
+        break;
+    case 3:
+        if (*(f32 *)(mem + 0x18) <= 0.99f) {
+            *(f32 *)(mem + 0x18) += 0.01f;
+        } else {
+            func_80801568_chflysaucer(arg0, 4);
+        }
+        func_80802CF0_chflysaucer(arg0);
+        func_80802114_chflysaucer(arg0, *(f32 *)(mem + 0x18));
+        break;
+    case 4:
+        func_80802CF0_chflysaucer(arg0);
+        func_80802114_chflysaucer(arg0, *(f32 *)(mem + 0x18));
+        break;
+    case 5:
+        switch (mem[0x25]) {
+        case 3:
+            arg0->unk58 = arg0->unk58 - time_getDelta();
+            if (arg0->unk58 <= 0.0f) {
+                func_808005FC_chflysaucer(arg0);
+            }
+            break;
+        default:
+            spline = actor_getAdditionalMem(arg0, 1);
+            _suspline_entrypoint_13(spline);
+            _suspline_entrypoint_9(spline, _suspline_entrypoint_6(spline));
+            if (func_80800C3C_chflysaucer(arg0) == 0) {
+                func_8080013C_chflysaucer(arg0, (s32)(65535.0f * _suspline_entrypoint_6(spline)));
+            }
+            break;
+        case 4:
+            break;
+        }
+        func_80802CF0_chflysaucer(arg0);
+        func_80802114_chflysaucer(arg0, *(f32 *)(mem + 0x18));
+        if (mem[0x2E] == 0 && func_80800000_chflysaucer(arg0) == 1) {
+            func_800D2770(0xC0, 0);
+            mem[0x2E] = 1;
+        } else {
+            func_800D24E8(0xC0, D_80127194.unk434, 0);
+        }
+        func_80802044_chflysaucer(arg0);
+        break;
+    }
+    func_80802290_chflysaucer(arg0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80802CF0_chflysaucer.s")

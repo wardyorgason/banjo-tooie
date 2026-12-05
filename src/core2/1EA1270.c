@@ -138,7 +138,37 @@ f32 func_800C7BCC(Unk800C7A68* arg0, f32* arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7E28.s")
+#else
+// NONMATCHING: temporary register numbering only (t6..t9 shifted by one) and addu operand order
+typedef struct {
+    u8 pad0[0xC];
+    f32 unkC;
+} Unk800C7E28Loc;
+
+f32 func_800C7E28(Unk800C7A68* arg0) {
+    s32 w = (u8)((u8 *)arg0)[2];
+    f32 *p = &arg0->unk14;
+    s32 count;
+    f32 *last;
+    f32 v;
+
+    last = (f32 *)arg0 + w * 3 + 2;
+    count = 0;
+    while (p != last) {
+        if (p[0] == last[0] && p[1] == last[1] && p[2] == last[2]) {
+            v = (f32)count / (f32)(w - 1);
+            ((Unk800C7E28Loc *)arg0)->unkC = v;
+            return v;
+        }
+        count++;
+        p += 3;
+    }
+    ((Unk800C7E28Loc *)arg0)->unkC = 1.0f;
+    return 1.0f;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA1270/func_800C7FD4.s")

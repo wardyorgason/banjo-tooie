@@ -184,7 +184,14 @@ s32 func_80099A70(PlayerState *self) {
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099A7C.s")
+#else
+// NONMATCHING: sw ra scheduled earlier than the original (scheduling only)
+void func_80099A7C(PlayerState *self, f32 arg1[3]) {
+    ml_vec3f_copy(arg1, self->unkC0->unk8);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099AA8.s")
 

@@ -454,7 +454,23 @@ void func_80800D5C_chbiggafoot(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/biggafoot/func_80800E2C_chbiggafoot.s")
+#else
+// NONMATCHING: original has an extra unreachable `b` before the final `move v0,zero`; everything else identical
+s32 func_80800E2C_chbiggafoot(Actor *arg0, s32 arg1, s32 arg2)
+{
+    Actor *p;
+
+    if (arg1 == 0x90) {
+        p = func_80106790(func_80101080());
+        _chexploder_entrypoint_9(p, 1, 2);
+        _chexploder_entrypoint_6(p, 400.0f, 500.0f);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800E98_chbiggafoot(Actor *arg0) {
     func_800BBCB8(arg0->position, NULL, arg0->scale, 1, D_80801244_chbiggafoot);

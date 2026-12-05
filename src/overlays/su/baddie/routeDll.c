@@ -520,7 +520,47 @@ s32 func_80800D88_subaddierouteDll(Actor *arg0, RouteDllMem *arg1, f32 arg2, s32
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/func_80800F34_subaddierouteDll.s")
+#else
+// NONMATCHING: $s1/$s2 hold the -1 sentinel and the data pointer the other way round; beqz vs
+// beqzl on the func_800F0064 result, and the first store's order/position differ; same calls in order
+s32 func_80800F34_subaddierouteDll(Actor *arg0, s32 arg1, s32 arg2, s16 *arg3)
+{
+    s32 *e;
+    s16 *base;
+    u8 *p;
+    void *node;
+    s32 count;
+    s32 i;
+    s32 k;
+    s32 found;
+
+    e = (s32 *)func_8001B798(((RouteDllGlobal *)func_801015B0())->unk0);
+    e = (s32 *)func_8001B798(*(s16 *)((u8 *)e + arg1 * 4));
+    base = (s16 *)((u8 *)e + *(s16 *)((u8 *)e + arg2 * 2));
+    count = *(u8 *)base;
+    p = (u8 *)base + 1;
+    for (k = 0; k < count; k++, p++) {
+        found = 0;
+        for (i = 0; arg3[i] != -1; i++) {
+            if (!found && arg3[i] == *p) {
+                found = 1;
+            }
+        }
+        if (found) {
+            continue;
+        }
+        node = func_800CC63C(arg1, *p);
+        if (func_800F0064(node, (f32)*(s16 *)((u8 *)node + 0xC), (f32 *)arg0)) {
+            arg3[i + 1] = -1;
+            arg3[i] = *p;
+            return k;
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/baddie/routeDll/subaddierouteDll_entrypoint_8.s")

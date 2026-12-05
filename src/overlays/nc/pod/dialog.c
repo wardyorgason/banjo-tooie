@@ -15,14 +15,15 @@ typedef struct {
     /* 0x140 */ f32 unk140;
     /* 0x144 */ u8 pad144[4];
     /* 0x148 */ f32 unk148[3];
-    /* 0x154 */ u8 pad154[4];
+    /* 0x154 */ f32 unk154;
     /* 0x158 */ f32 unk158[3];
     /* 0x164 */ f32 unk164[3];
-    /* 0x170 */ u8 pad170[0x188 - 0x170];
+    /* 0x170 */ f32 unk170[3];
+    /* 0x17C */ f32 unk17C[3];
     /* 0x188 */ f32 unk188[3];
     /* 0x194 */ u8 pad194[0x200 - 0x194];
     /* 0x200 */ f32 unk200[3];
-    /* 0x20C */ u8 pad20C[0x210 - 0x20C];
+    /* 0x20C */ f32 unk20C;
     /* 0x210 */ u8 unk210;
     /* 0x211 */ s8 unk211;
     /* 0x212 */ u8 unk212;
@@ -51,7 +52,7 @@ s32 func_800F693C(s32);
 s32 func_800F5EF8(s32);
 void func_8010FFB0(s32, s32, s32);
 s32 _plcamera_entrypoint_14(s32, f32*, f32*);
-void func_80800338_ncpoddialog(NcPodDialog*, s32, s32);
+s32 func_80800338_ncpoddialog(NcPodDialog*, s32, s32);
 s32 ncpoddialog_entrypoint_11(s32, s32, s32);
 s32 ncpoddialog_entrypoint_8(NcPodDialog*, s32);
 s32 func_80110024(s32);
@@ -103,6 +104,14 @@ f32 func_800F2094(f32, f32);
 s32 func_800F20BC(f32, f32, f32);
 s32 func_800F05F8(f32*, f32*, f32*, f32, f32*);
 void func_800F0EF0(s32, f32*);
+void ml_vec3f_clear(f32[3]);
+s16 func_8001B668(s32, s32);
+f32 time_getDelta(void);
+extern u8 _mlspline_entrypoint_8[];
+f32 _mlspline_entrypoint_13(u8, s32*, f32, f32, f32, s32);
+void _mlspline_entrypoint_4(f32, s32, f32*, f32*);
+void _ncpod_entrypoint_8(s32, f32*, f32*);
+void _ncpod_entrypoint_9(s32, f32);
 /* ------------------------------------------------ */
 
 typedef struct {
@@ -201,7 +210,88 @@ s32 func_80800128_ncpoddialog(s32 arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4)
 }
 #endif
 
+void func_808017F4_ncpoddialog(NcPodDialog *arg0, s32 arg1);
+void func_80800D10_ncpoddialog(NcPodDialog *arg0, f32 *arg1, f32 *arg2);
+void func_80801B98_ncpoddialog(NcPodDialog *arg0);
+s32 func_808013C0_ncpoddialog(NcPodDialog *arg0);
+s32 func_80801504_ncpoddialog(NcPodDialog *arg0);
+void func_8080008C_ncpoddialog(NcPodDialog *arg0);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800338_ncpoddialog.s")
+#else
+// NONMATCHING: block layout/branch polarity of the tail (original inverts several branches, copy block placed last)
+s32 func_80800338_ncpoddialog(NcPodDialog *arg0, s32 arg1, s32 arg2)
+{
+    s32 v;
+    s32 r;
+
+    arg0->unk210 = arg2;
+    if ((arg2 & 0xFF) == 2) {
+        if (arg0->unk215 == 0) {
+            func_8080008C_ncpoddialog(arg0);
+        }
+        arg0->unk154 = 0.0f;
+        if (arg0->unk213 == 0) {
+            arg0->unk20C = 0.0f;
+        } else if (arg0->unk213 == 1) {
+            arg0->unk20C = 1.0f;
+        } else if (arg0->unk213 == 2) {
+            arg0->unk20C = 0.0f;
+        }
+        func_808017F4_ncpoddialog(arg0, arg1);
+        if (arg0->unk211 != 0 && arg0->unk211 != 1) {
+            func_80800D10_ncpoddialog(arg0, arg0->unkC4, &arg0->unk13C);
+        }
+        func_80801B98_ncpoddialog(arg0);
+        v = func_808013C0_ncpoddialog(arg0);
+        r = func_80801504_ncpoddialog(arg0);
+        if (arg0->unk211 == 9) {
+            return 3;
+        }
+        if (arg0->unk212 != 0 && arg0->unk211 == 8 && v == 0) {
+            if (_ncpod_entrypoint_5((NcPodDialog *)arg1, func_80110024(arg1), 0xAC, arg0->unk211, (s32)arg0) == 5) {
+                arg0->unk211 = 9;
+                arg0->unk212 = 1;
+                func_80800338_ncpoddialog(arg0, arg1, 2);
+                return 3;
+            }
+            if (_ncpod_entrypoint_5((NcPodDialog *)arg1, func_80110024(arg1), 0x58, arg0->unk211, 0) == 4) {
+                return 3;
+            }
+            arg0->unk212 = 0;
+            func_80800338_ncpoddialog(arg0, arg1, 1);
+            return 3;
+        }
+        switch (arg0->unk213) {
+        case 0:
+        case 2:
+            if (r == 0) {
+                arg0->unk213 = 1;
+                func_80800338_ncpoddialog(arg0, arg1, 2);
+                return 3;
+            }
+            break;
+        case 1:
+            break;
+        default:
+            return 3;
+        }
+        if (v != 0) {
+            ml_vec3f_copy(arg0->unk200, (f32 *)((u8 *)arg0 + 0x1F4));
+        } else {
+            if (arg0->unk211 == 2 || arg0->unk211 == 6) {
+                arg0->unk211 = 4;
+            } else {
+                arg0->unk211 = 8;
+            }
+            arg0->unk212 = 1;
+            func_80800338_ncpoddialog(arg0, arg1, 2);
+        }
+    }
+    return 3;
+}
+#endif
 
 s32 func_80800584_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, s32 *arg6, s32 arg7)
 {
@@ -368,10 +458,6 @@ void func_80800A98_ncpoddialog(f32 *arg0, NcPodDialogAngles *arg1, f32 arg2, f32
     ml_vec3f_add(arg0, sp24);
 }
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800B28_ncpoddialog.s")
-#else
-// NONMATCHING: register choice in the extent maths and branch-likely vs plain branch in the bounds tests
 typedef struct {
     /* 0x0 */ s32 unk0;
     /* 0x4 */ s32 unk4;
@@ -379,6 +465,12 @@ typedef struct {
     /* 0xC */ s32 unkC;
 } NcPodDialogBounds;
 
+s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *arg2, NcPodDialogBounds *arg3, s32 arg4, f32 *arg5, f32 *arg6);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800B28_ncpoddialog.s")
+#else
+// NONMATCHING: register choice in the extent maths and branch-likely vs plain branch in the bounds tests
 s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *arg2, NcPodDialogBounds *arg3, s32 arg4, f32 *arg5, f32 *arg6)
 {
     f32 sp48[2];
@@ -413,7 +505,53 @@ s32 func_80800B28_ncpoddialog(NcPodDialog *arg0, f32 *arg1, NcPodDialogAngles *a
 }
 #endif
 
+void func_800A8A04(s32, s32 *, s32 *, s32 *, s32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80800D10_ncpoddialog.s")
+#else
+// NONMATCHING: frame 136 vs 128 and saved-register numbers, i++ scheduled after the call, 0x72 folded to a float constant (lui 0x42e4) where the original does li+mtc1+cvt.s.w
+void func_80800D10_ncpoddialog(NcPodDialog *arg0, f32 *arg1, f32 *arg2)
+{
+    f32 sp78[2];
+    f32 sp70[2];
+    NcPodDialogBounds bnd;
+    f32 f20;
+    s32 mid;
+    s32 cy;
+    s32 i;
+
+    i = 0;
+    func_800A8A04(0, &bnd.unk0, &bnd.unk4, &bnd.unk8, &bnd.unkC);
+    bnd.unk4 = 0x1C;
+    bnd.unkC = 0xC8;
+    mid = (s32)((f32)bnd.unk8 * 0.5f + (f32)bnd.unk0);
+    func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 0, sp70, sp78);
+    if (arg0->unk211 != 8 && arg0->unk211 != 9) {
+        f20 = (f32)mid;
+        for (i = 0; f20 < sp70[0] && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 1, sp70, sp78);
+        }
+        for (i = 0; sp70[0] < f20 && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 2, sp70, sp78);
+        }
+        cy = 0x72;
+        f20 = (f32)cy;
+        for (i = 0; sp70[1] < f20 && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 3, sp70, sp78);
+        }
+        for (i = 0; f20 < sp70[1] && i != 10; i++) {
+            func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 4, sp70, sp78);
+        }
+    }
+    if (arg0->unk217 == 0) {
+        for (i = 0; func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 5, sp70, sp78) && i < 10; i++) {
+        }
+    }
+    for (; !func_80800B28_ncpoddialog(arg0, arg1, (NcPodDialogAngles *)arg2, &bnd, 6, sp70, sp78) && i < 10; i++) {
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801058_ncpoddialog.s")
@@ -462,7 +600,60 @@ s32 ncpoddialog_entrypoint_1(s32 arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_2.s")
+#else
+// NONMATCHING: register choice (s0/s1 swapped), scheduling of the stores and clear calls, id spill slot 58 vs 62
+s16 ncpoddialog_entrypoint_2(void)
+{
+    NcPodDialog *p;
+    s16 id;
+    s32 i;
+    u8 *q;
+    f32 *r;
+    f32 (*a)[3];
+    f32 (*b)[3];
+    f32 (*c)[3];
+
+    id = func_8001B668(0, 0x21C);
+    p = ncpoddialog_entrypoint_0(id);
+    p->unk210 = 1;
+    a = (f32 (*)[3])((u8 *)p + 0x58);
+    b = (f32 (*)[3])((u8 *)p + 0xD0);
+    c = (f32 (*)[3])((u8 *)p + 0x188);
+    for (i = 0; i != 10; i++) {
+        ml_vec3f_clear(a[i]);
+        ml_vec3f_clear(b[i]);
+        ml_vec3f_clear(c[i]);
+    }
+    ml_vec3f_clear(p->unk148);
+    *(f32 *)((u8 *)p + 0x20C) = 0.0f;
+    *(f32 *)((u8 *)p + 0x154) = 0.0f;
+    p->unk211 = -1;
+    p->unk212 = 0;
+    p->unk213 = 0;
+    p->unk214 = 0;
+    p->unk215 = 0;
+    p->unk217 = 0;
+    ml_vec3f_clear((f32 *)((u8 *)p + 0x170));
+    ml_vec3f_clear((f32 *)((u8 *)p + 0x17C));
+    ml_vec3f_clear(p->unk200);
+    q = (u8 *)p;
+    r = (f32 *)((u8 *)p + 0x1C);
+    for (i = 0; i != 2; i++) {
+        ml_vec3f_clear(p->unk28[i]);
+        ml_vec3f_clear(p->unk40[i]);
+        *(f32 *)(q + 4) = 0.0f;
+        *(f32 *)(q + 8) = 0.0f;
+        *(f32 *)(q + 0xC) = 0.0f;
+        *(f32 *)q = 0.0f;
+        *r = 0.0f;
+        q += 0x10;
+        r++;
+    }
+    return id;
+}
+#endif
 
 void func_808012A0_ncpoddialog(s32 arg0, f32 *arg1, f32 *arg2)
 {
@@ -548,7 +739,61 @@ s32 func_80801504_ncpoddialog(NcPodDialog *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_808015CC_ncpoddialog.s")
+#else
+// NONMATCHING: case-block order of the 0/1/2 bounds switch, f-register numbers, spill slots (44 vs 48), .rodata vs R_ labels
+s32 func_808015CC_ncpoddialog(NcPodDialog *arg0, s32 arg1)
+{
+    f32 outMin;
+    f32 outMax;
+    s32 v;
+    f32 *p;
+
+    p = arg0->unk58;
+    switch (arg0->unk213) {
+    case 0:
+        outMin = 125.0f;
+        outMax = 500.0f;
+        break;
+    case 1:
+        outMin = 5000.0f;
+        outMax = 5000.0f;
+        break;
+    case 2:
+        outMin = 10.0f;
+        outMax = 20.0f;
+        break;
+    }
+    if (arg0->unk20C < 0.15f) {
+        arg0->unk154 = ml_map_f(arg0->unk20C, 0.0f, 0.15f, outMin, outMax);
+    } else if (0.85f < arg0->unk20C) {
+        arg0->unk154 = ml_map_f(arg0->unk20C, 0.85f, 1.0f, outMax, outMin);
+    }
+    if (arg0->unk20C < 1.0f) {
+        if (arg0->unk213 == 1) {
+            arg0->unk20C = 1.0f;
+        } else {
+            arg0->unk20C = _mlspline_entrypoint_13(10, (s32 *)arg0->unk58, arg0->unk20C,
+                                                  time_getDelta() * arg0->unk154, 1.0f,
+                                                  (s32)_mlspline_entrypoint_8);
+        }
+    } else {
+        arg0->unk20C = 1.0f;
+        v = func_80110024(arg1);
+        if (_ncpod_entrypoint_5((NcPodDialog *)arg1, v, 0x58, arg0->unk211, 0) == 4) {
+            return 4;
+        }
+        func_80800338_ncpoddialog(arg0, arg1, 1);
+        p = arg0->unk58;
+    }
+    _mlspline_entrypoint_4(arg0->unk20C, 10, p, arg0->unk170);
+    _mlspline_entrypoint_4(arg0->unk20C, 10, arg0->unkD0, arg0->unk17C);
+    _ncpod_entrypoint_8(func_80110024(arg1), arg0->unk170, arg0->unk17C);
+    _ncpod_entrypoint_9(func_80110024(arg1), 40.0f);
+    return 0;
+}
+#endif
 
 void func_808017F4_ncpoddialog(NcPodDialog *arg0, s32 arg1)
 {
@@ -614,7 +859,49 @@ void func_80801AC0_ncpoddialog(NcPodDialogUnk2 *arg0, f32 *arg1, f32 *arg2, f32 
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801B98_ncpoddialog.s")
+#else
+// NONMATCHING: two extra saved registers (frame 336 vs 312, vec base CSE'd into s5), pointer base of the last loop
+void func_80801B98_ncpoddialog(NcPodDialog *arg0)
+{
+    NcPodDialogUnk sp110;
+    NcPodDialogUnk spE8;
+    f32 vec[10][3];
+    f32 dist;
+    f32 *dst;
+    f32 *src;
+    f32 *vp;
+    s32 i;
+    s32 j;
+
+    sp110.unk0 = ml_normalizeAngle_f(func_800F1DF4(arg0->unk148, arg0->unk58));
+    sp110.unk24 = ml_normalizeAngle_f(func_800F1DF4(arg0->unk148, arg0->unkC4));
+    func_8080189C_ncpoddialog(&sp110);
+    spE8.unk0 = func_800EFB8C(arg0->unk58, arg0->unk148);
+    spE8.unk24 = func_800EFB8C(arg0->unkC4, arg0->unk148);
+    func_80801A30_ncpoddialog(&spE8);
+    func_80801AC0_ncpoddialog((NcPodDialogUnk2 *)arg0->unk58, (f32 *)&sp110, (f32 *)&spE8, arg0->unk148);
+    dist = ml_vec3f_distance(arg0->unkC4, arg0->unk148);
+    ml_vec3f_copy(vec[0], arg0->unk200);
+    ml_vec3f_copy(vec[9], arg0->unkC4);
+    ml_translateAngleDist_3D(vec[9], -arg0->unk13C, arg0->unk140, -dist);
+    for (i = 1; i < 9; i++) {
+        for (j = 0; j < 3; j++) {
+            vec[i][j] = ml_map_f((f32)i, 0.0f, 9.0f, vec[0][j], vec[9][j]);
+        }
+    }
+    for (dst = (f32 *)((u8 *)arg0 + 0x188), vp = vec[0]; vp < vec[10]; dst += 3, vp += 3) {
+        ml_vec3f_copy(dst, vp);
+    }
+    for (src = (f32 *)((u8 *)arg0 + 0x64), dst = (f32 *)((u8 *)arg0 + 0xDC), vp = vec[1]; vp != vec[9]; src += 3, dst += 3, vp += 3) {
+        dst[1] = ml_normalizeAngle_f(func_800F1DF4(vp, src));
+        dst[0] = ml_normalizeAngle_f(-func_800F1828(vp, src));
+        dst[2] = 0.0f;
+    }
+    func_800F0EF0(10, arg0->unkD0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/func_80801DB8_ncpoddialog.s")
@@ -946,4 +1233,25 @@ s32 ncpoddialog_entrypoint_10(s32 arg0)
     return ncpoddialog_entrypoint_11(arg0 & 0xFFFF, (u32)(arg0 & 0xFFFF0000) >> 16, 1);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/dialog/ncpoddialog_entrypoint_11.s")
+#else
+// NONMATCHING: return-0/return-1 tails laid out differently (bnel delay-slot fills vs separate blocks)
+s32 ncpoddialog_entrypoint_11(s32 arg0, s32 arg1, s32 arg2)
+{
+    switch (arg2) {
+    case 0:
+        if (arg0 == 0 || arg0 == 7) {
+            return 1;
+        }
+        return 0;
+    case 1:
+        if (arg1 == 1 && (arg0 == 0 || arg0 == 1)) {
+            return 1;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+}
+#endif

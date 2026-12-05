@@ -728,7 +728,43 @@ void func_808013B8_chfishshootgame(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fishshootgame/func_80801424_chfishshootgame.s")
+#else
+// NONMATCHING: frame 56 vs 48 (arg1 kept in s2 instead of spilled to its incoming arg slot), beq vs beql, scheduling only
+void func_80801424_chfishshootgame(Actor *arg0, s32 arg1)
+{
+    f32 *pos;
+    s32 i;
+
+    i = 0;
+    if (arg1 == arg0->unk70_10) {
+        return;
+    }
+    pos = arg0->position;
+    switch (arg1) {
+    case 1:
+        func_800BABB8(_fxairbub_entrypoint_1(pos, 40.0f, arg0->unk50, 4.0f), pos, NULL, 1.0f, D_80801A48_chfishshootgame);
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_80801A64_chfishshootgame);
+        break;
+    case 3:
+        break;
+    case 4:
+        func_800BABB8(_fxairbub_entrypoint_1(pos, 30.0f, arg0->unk50, 4.0f), pos, NULL, 1.0f, D_80801A48_chfishshootgame);
+        _subaddieaudioquick_entrypoint_2(arg0, pos, D_80801A6C_chfishshootgame);
+        i = 1;
+        break;
+    case 5:
+        i = 1;
+        _subaddiefade_entrypoint_3(arg0);
+        break;
+    }
+    func_80102424(arg0, arg1);
+    if (i != 0) {
+        actor_disableCollision(arg0);
+    }
+}
+#endif
 
 void func_80801568_chfishshootgame(Actor *arg0)
 {

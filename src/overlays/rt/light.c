@@ -18,6 +18,7 @@ typedef struct {
 
 typedef struct {
     RtLightInfo *unk0;
+    u32 unk4;
     f32 unk8;
     u16 unk10;
     s16 unk12;
@@ -72,7 +73,6 @@ extern void *heap_alloc(s32 size);
 extern u8 *func_800B2190(s32 arg0);
 extern void func_800C8800(s32 arg0, f32 *arg1);
 extern void func_800C8898(s32 arg0, f32 *arg1);
-extern u8 D_80135550[];
 extern u8 *D_801357A8;
 
 void func_80800000_rtlight(RtLightInfo *arg0, s32 arg1, s32 *arg2) {
@@ -145,7 +145,83 @@ void *rtlight_entrypoint_1(RtLightSrc *arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+typedef struct {
+    u8 *items[150];
+    u8 **cur;
+} RtLightPool;
+
+typedef struct {
+    u8 pad0[0x20];
+    RtLightPool pool;
+} RtLightPoolBase;
+
+extern RtLightPoolBase D_80135530;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/rt/light/func_8080036C_rtlight.s")
+#else
+// NONMATCHING: frame 104 vs 96, pool addressed by symbol (lui/lw) not a held base register (original names D_80135532+0x1E), scheduling of the clamp loop
+void func_8080036C_rtlight(RtLightData *arg0, f32 *arg1, f32 arg2, u8 **arg3, s32 *arg4) {
+    RtLightInfo *info;
+    RtLightPool *pool;
+    u8 **end;
+    s32 A[3];
+    s32 B[3];
+    s32 i;
+    s32 o;
+    s32 m;
+    s32 n;
+    f32 f;
+    f32 lo;
+    f32 hi;
+    s32 loI;
+    s32 hiI;
+    s32 v;
+    s32 w;
+    u8 *cell;
+
+    info = arg0->unk0;
+    for (i = 0; i < 3; i++) {
+        f = arg1[i];
+        lo = f - arg2;
+        hi = f + arg2;
+        v = (s32)(arg0->unk8 * lo);
+        w = (s32)(arg0->unk8 * hi);
+        if (lo < 0.0f) {
+            v--;
+        }
+        if (hi < 0.0f) {
+            w--;
+        }
+        loI = ((s16 *)info)[i];
+        hiI = ((s16 *)info)[i + 3];
+        if (v < loI) v = loI;
+        if (hiI < v) v = hiI;
+        A[i] = v - loI;
+        if (w < loI) w = loI;
+        if (hiI < w) w = hiI;
+        B[i] = w - loI;
+    }
+    pool = &D_80135530.pool;
+    end = (u8 **)&D_80135530.pool.cur;
+    pool->cur = pool->items;
+    for (o = A[2]; o <= B[2]; o++) {
+        for (m = A[1]; m <= B[1]; m++) {
+            for (n = A[0]; n <= B[0]; n++) {
+                cell = (u8 *)arg0 + ((info->unkE * o) << 5) + (n << 5) + ((m * info->unkC) << 5);
+                if (((s8 *)cell)[0x1B] >= 0) {
+                    if (pool->cur < end) {
+                        *pool->cur = cell + 0xC;
+                        pool->cur++;
+                    }
+                }
+            }
+        }
+    }
+    *arg3 = (u8 *)pool;
+    *arg4 = (s32)pool->cur;
+}
+#endif
 
 void func_80800544_rtlight(s32 arg0, s32 *arg1) {
     f32 sp1C[3];

@@ -61,17 +61,18 @@ void idflame_entrypoint_0(s32 arg0, IdFlameVtx *arg1, IdFlameVtx *arg2, s32 arg3
 }
 #endif
 
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_1.s")
-#else
-// NONMATCHING: register allocation and scheduling in the shift loop only
 typedef struct {
     s16 *unk0;
     s16 *unk4;
+    s16 *unk8;
 } IdFlameList;
 
 extern IdFlameList B_80800560_idflame;
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_1.s")
+#else
+// NONMATCHING: register allocation and scheduling in the shift loop only
 void idflame_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2, s32 arg3)
 {
     s16 *end;
@@ -108,7 +109,62 @@ void idflame_entrypoint_1(s32 arg0, s16 *arg1, s32 arg2, s32 arg3)
 void idflame_entrypoint_2(s32 arg0) 
 {
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/flame/idflame_entrypoint_3.s")
+#else
+// NONMATCHING: frame 0xA0 vs 0xA8 and stack slots/registers/scheduling shifted; .rodata vs R_ float labels
+s32 _glidmake_entrypoint_3(s32, s32);
+void _glidmake_entrypoint_2(s32, s32, void *, void *);
+void _glid_entrypoint_2(s32, s32, void *, IdFlame *);
+void _idflame_entrypoint_1(void);
+void *heap_alloc(s32);
+void heap_free(void *);
+f32 rand2_fBounded(f32, f32);
+
+void idflame_entrypoint_3(IdFlame *arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    s32 count;
+    s16 sp8C[4];
+    s16 sp84[4];
+    f32 thr;
+    f32 w;
+    f32 f14;
+    s16 *ptr;
+    s32 i;
+
+    count = _glidmake_entrypoint_3(arg2, arg3);
+    arg0->unk0 = 0;
+    arg0->unk4 = (f32)arg1;
+    _glidmake_entrypoint_2(arg2, arg3, sp8C, sp84);
+    B_80800560_idflame.unk0 = heap_alloc(count * 2);
+    B_80800560_idflame.unk4 = B_80800560_idflame.unk0;
+    B_80800560_idflame.unk8 = B_80800560_idflame.unk0 + count;
+    _glid_entrypoint_2(arg2, arg3, _idflame_entrypoint_1, arg0);
+    thr = (f32)(sp84[0] - sp8C[0]) * 0.1099999994f;
+    arg0->unkA = 0;
+    for (ptr = B_80800560_idflame.unk0 + 1; ptr < B_80800560_idflame.unk4; ptr++) {
+        if ((f32)(ptr[0] - ptr[-1]) <= thr) {
+            continue;
+        }
+        if (arg0->unkA < 8) {
+            arg0->unkC[arg0->unkA] = ptr[0];
+            arg0->unkA++;
+        }
+    }
+    heap_free(B_80800560_idflame.unk0);
+    B_80800560_idflame.unk8 = 0;
+    B_80800560_idflame.unk4 = 0;
+    B_80800560_idflame.unk0 = 0;
+    w = (f32)(sp84[0] - sp8C[0]) * 0.01250000019f;
+    f14 = (f32)(sp84[1] - sp8C[1]);
+    for (i = 0; i <= arg0->unkA; i++) {
+        arg0->unk1C[i] = 0.0f;
+        arg0->unk3C[i] = 6.2831855f / rand2_fBounded(f14 * 0.5f, f14);
+        arg0->unk5C[i] = rand2_fBounded(((f32)arg1 * f14 * 0.03125f) * 0.5f, (f32)arg1 * f14 * 0.03125f);
+        arg0->unk7C[i] = rand2_fBounded(w + w, w * 5.0f);
+    }
+}
+#endif
 
 void idflame_entrypoint_4(IdFlame *arg0, s32 arg1, s32 arg2)
 {

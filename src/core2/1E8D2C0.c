@@ -239,7 +239,52 @@ void func_800B3EDC(Pool **arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8D2C0/func_800B3FD0.s")
+#else
+// NONMATCHING: frame 56 vs 48, bne operand order, v0 vs v1 in a few loads
+void func_800B3FD0(Pool **arg0, s16 *arg1, s32 arg2)
+{
+    Pool *p;
+    PoolElem *e;
+    s32 idx;
+    s32 flag;
+    s32 count;
+    void *dst;
+
+    p = *arg0;
+    flag = 0;
+    if (arg2 == 0) {
+        e = (PoolElem *)&p->head;
+        idx = 0;
+        if (e->next != 0) {
+            do {
+                if (e->len + idx == *arg1) {
+                    func_800B3B08(p, *arg1, 1);
+                    *arg1 = *arg1 + 1;
+                    flag = 1;
+                    break;
+                }
+                idx = e->next;
+                e = func_800B39D0(p, e->next);
+            } while (e->next != 0);
+        }
+    }
+    if (flag == 0) {
+        count = arg1[1] - arg2 - 1;
+        if (count > 0) {
+            dst = func_800B39D0(p, arg1[0] + arg2);
+            aligned4_memcpy(dst, func_800B39D0(p, arg1[0] + arg2 + 1), p->size * count);
+        }
+        func_800B3B08(p, arg1[0] + arg1[1] - 1, 1);
+    }
+    func_800B3EDC(arg0, 10);
+    arg1[1]--;
+    if (arg1[1] == 0) {
+        arg1[0] = 0;
+    }
+}
+#endif
 
 s32 func_800B4134(Pool **arg0, PoolElem *arg1)
 {

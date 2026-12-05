@@ -102,7 +102,73 @@ void bashoessuck_entrypoint_3(s32 arg0)
     func_800961AC(arg0,0xA);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ba/shoessuck/bashoessuck_entrypoint_4.s")
+#else
+// NONMATCHING: frame 8 bytes small (168 vs 176, original has unused slots), all stack offsets shifted, 0.99f in .rodata not R_ label
+void bashoessuck_entrypoint_4(PlayerState *arg0)
+{
+    f32 yaw;
+    f32 sp9C[3];
+    f32 sp90[3];
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp3C[3];
+    s32 sp38;
+    f32 sp2C[3];
+
+    sp38 = func_80092BC4(arg0);
+    func_800932CC(arg0, 0);
+    if (_bamovespline_entrypoint_4(arg0) == 0) {
+        ml_vec3f_assign_value(sp2C, 0.0f, func_8009BB18(arg0), 0.0f);
+        yaw_setIdeal(arg0, sp2C[1]);
+        return;
+    }
+    _bamovespline_entrypoint_0(arg0, sp78);
+    if (bashoessuck_entrypoint_0(arg0, sp48) == 0) {
+        return;
+    }
+    func_800932CC(arg0, 1);
+    _bashoes_entrypoint_10(arg0, 1.0f);
+    ml_getScaledVec3f(sp6C, sp48, ml_vec3f_dot_product(sp78, sp48));
+    ml_getdiff_vec3f(sp60, sp78, sp6C);
+    ml_vec3f_assign_value(sp54, 0.0f, 1.0f, 0.0f);
+    if (0.99f < sp48[1]) {
+        sp9C[0] = 0.0f;
+        sp9C[2] = 0.0f;
+        yaw = 0.0f;
+    } else {
+        ml_vec3f_assign_value(sp3C, sp48[0], 0.0f, sp48[2]);
+        func_800F1EA4(sp3C, sp9C);
+        sp9C[2] = func_80013AAC(func_800F1C98(sp54, sp48));
+        ml_vec3f_cross_product(sp90, sp54, sp3C);
+        yaw = (func_80013AAC(func_800F1C98(sp60, sp90)) - 90.0f) + 180.0f;
+        if (sp60[1] < 0.0f) {
+            yaw = 180.0f - yaw;
+        }
+        func_800EF934(sp84, sp60, -sp9C[0]);
+        if (sp84[0] < 0.0f) {
+            yaw = 360.0f - yaw;
+        }
+    }
+    if (sp38 != 0) {
+        if (180.0f < func_8009BB18(arg0)) {
+            yaw += 180.0f;
+        }
+    }
+    func_800932BC(arg0, sp9C[0]);
+    func_8009BF5C(arg0, sp9C[2]);
+    yaw_setIdeal(arg0, yaw);
+    baroll_setIdeal(arg0, 0.0f);
+    if (sp38 == 0) {
+        yaw_applyIdeal(arg0);
+    }
+}
+#endif
 
 typedef struct {
     s16 unk0[4];

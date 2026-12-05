@@ -154,7 +154,35 @@ s32 func_8080000C_chchuffy(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800110_chchuffy.s")
+#else
+// NONMATCHING: branch-likely vs plain (beql/bnel vs beq/bne), loop-increment and delay-slot placement, result kept in v1 not v0
+s32 func_80800110_chchuffy(s32 arg0)
+{
+    s32 map;
+    u32 i;
+
+    if (arg0 != 0 && arg0 != 1) {
+        if (arg0 == 4) {
+            map = map_getCurrent();
+            for (i = 0; i < 7; i++) {
+                if (func_8080000C_chchuffy(i) == map) {
+                    break;
+                }
+            }
+        }
+    } else {
+        s16* p = (s16*)((u8*)D_8080247C_chchuffy + arg0 * 2);
+        for (i = 0; i < 7; i++, p += 4) {
+            if (flag_getValue(*p) != 0) {
+                break;
+            }
+        }
+    }
+    return (i < 7) ? (s32)i : -1;
+}
+#endif
 
 void func_808001DC_chchuffy(void)
 {
@@ -172,7 +200,26 @@ void func_808001DC_chchuffy(void)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80800264_chchuffy.s")
+#else
+// NONMATCHING: only register numbers differ (map in s1 not s3, table base in s3 not s1)
+s32 func_80800264_chchuffy(void)
+{
+    s32 map = map_getCurrent();
+    s32 i;
+
+    for (i = 0; i < 7; i++) {
+        if (func_8080000C_chchuffy(i) == map) {
+            continue;
+        }
+        if (flag_getValue(D_8080247C_chchuffy[i].unk2) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/chchuffy_entrypoint_1.s")
@@ -940,7 +987,27 @@ void func_80801F84_chchuffy(Actor* arg0)
     ml_vec3f_clear(arg0->position);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80801FA4_chchuffy.s")
+#else
+// NONMATCHING: arg2 re-materialised from a2 instead of homed at sp+0x20, and the merged return-1 blocks sit at different points
+s32 func_80801FA4_chchuffy(Actor* arg0, s32 arg1, s32 arg2)
+{
+    switch (arg1) {
+    case 0x95:
+        func_80103140(arg0, (u16)(flag_getValue(0x95) ? 0x87A : 0x879), arg0->unk0->unk16);
+        actor_setCollision(arg0, flag_getValue(0x95));
+        return 1;
+    case 0x2E:
+        *(u8*)((u8*)arg0 + 0x74) &= ~0x40;
+        return 1;
+    case 0x3E:
+        func_80802060_chchuffy(arg0, (Unk80132ED0*)arg2);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/uffy/func_80802060_chchuffy.s")

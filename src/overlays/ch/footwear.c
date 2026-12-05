@@ -50,7 +50,101 @@ void func_80800000_chfootwear(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_808000B8_chfootwear.s")
+#else
+s32 timer_reachedZero_dupe(f32*);
+void ml_vec3f_sum(f32 dst[3], f32 a[3], f32 b[3]);
+f32 ml_normalizeAngle_f(f32);
+void func_800EFCD8(f32[3], f32, f32);
+s32 func_8010D23C(void);
+void func_8010D254(f32*);
+void func_800E3980(f32*);
+void func_8010D600(f32*);
+f32 func_80102D78(Actor*, f32*);
+void func_80102BF8(Actor*, f32, f32, f32);
+s32 _glcutDll_entrypoint_20(void);
+f32 func_800F549C(s32, s32);
+f32 time_getDelta(void);
+u32 character_getActiveIndex(void);
+s32 _subaddieaudioquick_entrypoint_4(Actor*, f32*, u32*, u32*);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+s32 func_80800644_chfootwear(s32, s32);
+extern s16 D_808006E4_chfootwear[];
+extern u32 D_80800754_chfootwear[];
+extern u32 D_80800768_chfootwear[];
+extern u32 D_80800774_chfootwear[];
+
+// NONMATCHING: frame 0x50 vs 0x48 (extra local slots), registers, jtbl in .rodata instead of jtbl_ label
+void func_808000B8_chfootwear(Actor* this)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32* pos;
+    s32 target;
+    s32 cur;
+
+    switch (*(s32*)((u8*)this + 0x30)) {
+        case 1:
+            switch (*(u32*)((u8*)this + 0x2C)) {
+                case 0:
+                case 4:
+                    pos = this->position;
+                    _subaddieaudioquick_entrypoint_4(this, pos, D_80800754_chfootwear, D_80800768_chfootwear);
+                    func_800EFCD8(sp3C, *(f32*)((u8*)this + 0x34), 40.0f);
+                    sp3C[1] = 0.0f;
+                    ml_vec3f_sum(pos, (f32*)((u8*)this + 0x18), sp3C);
+                    *(f32*)((u8*)this + 0x34) += 70.0f * time_getDelta();
+                    *(f32*)((u8*)this + 0x48) = ml_normalizeAngle_f(*(f32*)((u8*)this + 0x34) + 90.0f);
+                    break;
+                case 1:
+                    _subaddieaudioquick_entrypoint_3(this, this->position, D_80800774_chfootwear, 0.25f);
+                    break;
+                case 2:
+                case 3:
+                    if (func_8010D23C()) {
+                        func_8010D254(sp30);
+                    } else {
+                        func_800E3980(sp30);
+                    }
+                    func_8010D600(sp30);
+                    this->unk54 = func_80102D78(this, sp30);
+                    func_80102BF8(this, 0.1f, 3.0f, 120.0f);
+                    break;
+            }
+            if (func_80800644_chfootwear((s32)this, character_getActiveIndex()) || _glcutDll_entrypoint_20()) {
+                *(s32*)((u8*)this + 0x28) = 0xFF;
+            } else {
+                *(s32*)((u8*)this + 0x28) = 0x78;
+            }
+            target = *(s32*)((u8*)this + 0x28);
+            cur = this->alpha;
+            if (cur < target - 5) {
+                this->alpha = cur + 5;
+            } else if (target + 5 < cur) {
+                this->alpha = cur - 5;
+            } else {
+                this->alpha = target;
+            }
+            break;
+        case 2:
+            if (timer_reachedZero_dupe((f32*)((u8*)this + 0x24))) {
+                func_80800424_chfootwear(this, (D_808006E4_chfootwear[*(s32*)((u8*)this + 0x2C) * 5] != 0) ? 3 : 4);
+            }
+            break;
+        case 3:
+            if (func_800F549C((u32)*(u8*)((u8*)this + 0x79) >> 4, D_808006E4_chfootwear[*(s32*)((u8*)this + 0x2C) * 5]) == 0.0f) {
+                func_80800424_chfootwear(this, 4);
+            }
+            break;
+        case 4:
+            if (timer_reachedZero_dupe((f32*)((u8*)this + 0x24))) {
+                func_80800424_chfootwear(this, 1);
+            }
+            break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_80800364_chfootwear.s")
@@ -126,11 +220,45 @@ void func_80800424_chfootwear(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/footwear/func_8080050C_chfootwear.s")
-
-void func_80800644_chfootwear(s32 arg0, s32 arg1)
+#else
+// NONMATCHING: registers, delay-slot filling and the tail branch shape (bne+b vs beql) only
+s32 func_8080050C_chfootwear(s32 arg0, s32 arg1, s32 arg2)
 {
-    func_8080050C_chfootwear(arg0, arg1, 0);
+    if (!(*(u16*)(arg0 + 0x64) & 1)) {
+        return 0;
+    }
+    if (func_800F6D24(arg1)) {
+        return 0;
+    }
+    if (!func_800F65D0(arg1)) {
+        return 0;
+    }
+    if (!ability_getValue(D_808006E0_chfootwear[*(s32*)(arg0 + 0x2C) * 5])) {
+        if (arg2 != 0) {
+            if (D_808006E8_chfootwear[*(s32*)(arg0 + 0x2C) * 5] != 0) {
+                _sudialog_entrypoint_0(D_808006E8_chfootwear[*(s32*)(arg0 + 0x2C) * 5], 0xE);
+            }
+        }
+        return 0;
+    }
+    if (!character_includedInTransformMask(arg1, 0x501)) {
+        return 0;
+    }
+    if (arg2 != 0) {
+        if (func_800F7C0C(arg1, D_808006E2_chfootwear[*(s32*)(arg0 + 0x2C) * 5], *(f32*)(arg0 + 0x50)) == 2) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+s32 func_80800644_chfootwear(s32 arg0, s32 arg1)
+{
+    return func_8080050C_chfootwear(arg0, arg1, 0);
 }
 
 s32 func_80800664_chfootwear(s32 arg0,s32 arg1)

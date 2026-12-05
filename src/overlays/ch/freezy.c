@@ -249,7 +249,59 @@ void func_808004B8_chfreezy(Actor* arg0, Actor* arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/freezy/func_80800538_chfreezy.s")
+#else
+// NONMATCHING: temp registers in the bitfield update, pos spill slot sp+0x44 vs 0x48, .rodata vs R_ label
+extern void func_800E3980(f32*);
+extern void func_800F18FC(f32*, f32*, f32*);
+extern void func_800EEBF0(f32*, f32*, f32);
+extern void ml_vec3f_sum(f32*, f32*, f32*);
+extern f32 rand_fBounded(f32, f32);
+extern s32 func_800D9058(f32);
+extern void _fxtwinkle_entrypoint_1(f32*, s32);
+
+void func_80800538_chfreezy(Actor* arg0)
+{
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 sp5C[3];
+    f32 sp54[2];
+    f32* pos;
+    s32 n;
+
+    n = arg0->unk6C_0;
+    if (n != 0)
+    {
+        arg0->unk6C_0 = n - 1;
+    }
+    if (arg0->unk7C_12 == 0)
+    {
+        return;
+    }
+    if (arg0->unk58 < 1.0f)
+    {
+        return;
+    }
+    if (arg0->unk6C_0 != 0)
+    {
+        return;
+    }
+    func_800E3980(sp68);
+    pos = arg0->position;
+    func_800F18FC(pos, sp68, sp54);
+    n = 0;
+    do
+    {
+        sp54[n] += rand_fBounded(0.0f, 160.0f) - 80.0f;
+        n++;
+    } while (n < 2);
+    func_800EEBF0(sp5C, sp54, arg0->scale * 100.0f);
+    ml_vec3f_sum(sp74, pos, sp5C);
+    _fxtwinkle_entrypoint_1(sp74, 0x9E5);
+    arg0->unk6C_0 = func_800D9058(rand_fBounded(0.5f, 0.8f));
+}
+#endif
 
 void func_808006C0_chfreezy(Actor* arg0)
 {

@@ -157,7 +157,71 @@ void func_808003A8_chquizremotectrl(Actor *arg0)
     func_808001BC_chquizremotectrl(arg0, 1);
 }
 
+void _suquiz_entrypoint_13(f32*);
+void _suquiz_entrypoint_14(f32*);
+void ml_translateAngleDist_3D(f32*, f32, f32, f32);
+void func_800E41CC(void);
+void func_800E3C8C(f32, f32);
+void func_800E39D8(s32*, s32*);
+void func_800E3CE8(void);
+void func_800E44FC(void*);
+void func_800E7C28(void*);
+void func_800E7CF4(void*);
+void func_800DE498(void*, f32*, f32*, f32, f32*, s32);
+void func_80101870(Actor*, void*);
+void* asset_load(s32);
+extern f32 D_80800650_chquizremotectrl[];
+extern f32 D_8080065C_chquizremotectrl[];
+extern f32 D_80800664_chquizremotectrl;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quizremotectrl/func_80800410_chquizremotectrl.s")
+#else
+// NONMATCHING: jump table label .rodata+20 vs jtbl_80800634_chquizremotectrl, and 0.0f/1.0f register choice in case 1
+void func_80800410_chquizremotectrl(Actor *arg0, void *arg1)
+{
+    f32 sp3C;
+    f32 sp30[3];
+    f32 sp24[3];
+    void *asset;
+
+    _suquiz_entrypoint_13(sp30);
+    _suquiz_entrypoint_14(sp24);
+    ml_translateAngleDist_3D(sp30, -sp24[0], sp24[1], arg0->unk54 * ((QuizRemoteCtrlLocal *)arg0)->unk24);
+    switch (arg0->unk70_10) {
+        case 1:
+            sp3C = ml_map_f(((QuizRemoteCtrlLocal *)arg0)->unk34, 0.0f, 0.0f, 1.0f, 0.0f);
+            D_80800664_chquizremotectrl = sp3C * 360.0f;
+            break;
+        case 2:
+            sp3C = 0.0f;
+            break;
+        case 3:
+            sp3C = ml_map_f(((QuizRemoteCtrlLocal *)arg0)->unk34, 1.0f, 0.0f, 0.0f, 1.0f);
+            D_80800664_chquizremotectrl = sp3C * 360.0f;
+            break;
+        case 4:
+        case 5:
+            sp3C = 1.0f;
+            D_80800664_chquizremotectrl = 0.0f;
+            break;
+    }
+    func_800E41CC();
+    func_800E3C8C(50.0f, 2000.0f);
+    func_800E39D8((s32 *)sp30, (s32 *)sp24);
+    func_800E3CE8();
+    func_800E44FC(arg1);
+    func_800E7C28(arg1);
+    func_800E7CF4(arg1);
+    if (0.0f < sp3C) {
+        asset = asset_load(0x9A1);
+        func_800DE498(arg1, D_80800650_chquizremotectrl, D_8080065C_chquizremotectrl, sp3C, NULL, (s32)asset);
+    }
+    func_80101870(arg0, arg1);
+    func_800E4208();
+    func_800E44FC(arg1);
+}
+#endif
 
 s32 func_808005E4_chquizremotectrl(s32 arg0, s32 arg1, s32 arg2)
 {

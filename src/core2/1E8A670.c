@@ -567,7 +567,20 @@ s32 func_800B2248(s16 *arg0) {
     return max;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8A670/func_800B2324.s")
+#else
+// NONMATCHING: IDO folds base+0x18 into a second addiu (original keeps one base register); regs differ
+void func_800B2324(void *arg0, u8 **arg1, u8 **arg2) {
+    u8 *base;
+    u32 idx;
+
+    base = (u8 *)arg0 + 0x18;
+    *arg1 = base;
+    idx = (u32)((Ds7Model *)arg0)->unk16 >> 1;
+    *arg2 = base + (idx << 4);
+}
+#endif
 
 s32 func_800B2344(s32 arg0) {
     return (u32)((Ds7Model *)arg0)->unk16 >> 1;

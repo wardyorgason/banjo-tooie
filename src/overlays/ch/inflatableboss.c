@@ -712,7 +712,69 @@ void func_80801418_chinflatableboss(Actor *arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_80801554_chinflatableboss.s")
+#else
+// NONMATCHING: stack slot offsets (locals 4 bytes off, spill slots) and temp register numbers; 1.4f from .rodata instead of the late_rodata label
+s32 func_800AE630(s32, void *, s32, f32 *);
+void func_800BC358(s32, s32, s32);
+
+void func_80801554_chinflatableboss(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 sp5C;
+    s32 sp58;
+    f32 sp4C[3];
+    f32 sp40[3];
+    void *sp3C;
+    s32 sp38;
+    s32 i;
+    s32 *hp;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    sp5C = func_80101808(arg0, func_801017D0);
+    if ((s32)(*(u32 *)((u8 *)arg0 + 0x7C) << 19) < 0) {
+        sp58 = func_80104130();
+        func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)sp58, 4, (f32 *)(mem + 0x1C));
+        func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)sp58, 5, (f32 *)(mem + 0x28));
+        func_800DBEFC((UNKfunc_800DBEB0_ARG0 *)sp58, 6, (f32 *)(mem + 0x34));
+    }
+    if (sp5C != 0 && (s32)arg0->unk70_10 < 16) {
+        sp3C = func_800B27E0((void *)sp5C);
+        sp38 = (s32)asset_load(0x637);
+        ml_vec3f_clear(sp4C);
+        if (func_800AE630(func_801040A8(arg0), sp3C, 12, sp40)) {
+            ml_vec3f_apply_scale(sp40, *(f32 *)((u8 *)arg0 + 0x28));
+            func_800EF5A0(sp40, (f32 *)((u8 *)arg0 + 0x44), sp40[0], sp40[1], sp40[2]);
+            ml_vec3f_add(sp40, arg0->position);
+            sp40[1] = arg0->position[1];
+            func_800DF410(_subaddiefade_entrypoint_0(arg0));
+            func_800DF830(3);
+            func_800DE448(sp40, sp4C, *(f32 *)((u8 *)arg0 + 0x28) * 9.0f, 0, sp38);
+        }
+        if (func_800AE630(func_801040A8(arg0), sp3C, 26, sp40)) {
+            ml_vec3f_apply_scale(sp40, *(f32 *)((u8 *)arg0 + 0x28));
+            func_800EF5A0(sp40, (f32 *)((u8 *)arg0 + 0x44), sp40[0], sp40[1], sp40[2]);
+            ml_vec3f_add(sp40, arg0->position);
+            sp40[1] = arg0->position[1];
+            func_800DF410(_subaddiefade_entrypoint_0(arg0));
+            func_800DF830(3);
+            func_800DE448(sp40, sp4C, *(f32 *)((u8 *)arg0 + 0x28) * 9.0f, 0, sp38);
+        }
+        func_800DF410(_subaddiefade_entrypoint_0(arg0));
+        func_800DF830(3);
+        func_800DE448(arg0->position, sp4C, *(f32 *)((u8 *)arg0 + 0x28) * 1.4f * 9.0f, 0, sp38);
+    }
+    for (i = 0, hp = (s32 *)mem; i != 0x30; i += 4, hp++) {
+        if (hp[0x43C / 4] != 0) {
+            func_800BC358(hp[0x43C / 4], arg1, 0);
+        }
+    }
+    if (*(s32 *)(mem + 0x434) != 0) {
+        func_800BC358(*(s32 *)(mem + 0x434), arg1, 0);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/inflatableboss/func_8080183C_chinflatableboss.s")

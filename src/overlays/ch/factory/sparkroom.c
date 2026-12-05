@@ -190,7 +190,41 @@ void func_8080013C_chfactorysparkroom(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808005E0_chfactorysparkroom.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x50 (sp40 at 0x3C vs 0x40), D_808010D8 address kept in s2 (CSE) instead of reloaded, registers shifted
+extern u32 D_80801094_chfactorysparkroom[];
+extern f32 D_808010A0_chfactorysparkroom[];
+extern f32 D_808010A8_chfactorysparkroom[];
+extern f32 D_808010D8_chfactorysparkroom[];
+
+typedef struct {
+    u32 v[3];
+} SparkWords3;
+
+void func_808005E0_chfactorysparkroom(Actor* arg0, f32* arg1)
+{
+    SparkWords3 sp40;
+    u8* mem;
+    f32* p;
+
+    sp40 = *(SparkWords3*)D_80801094_chfactorysparkroom;
+    mem = actor_getAdditionalMem(arg0, 0);
+    ml_vec3f_copy(D_808010D8_chfactorysparkroom, arg1);
+    p = D_808010A8_chfactorysparkroom;
+    do {
+        *(s32*)(mem + 0x200) = func_800C8A98();
+        func_800C8CB8(*(s32*)(mem + 0x200), p);
+        func_800C8D4C(*(s32*)(mem + 0x200), D_808010A0_chfactorysparkroom);
+        func_800C8F64(*(s32*)(mem + 0x200), 3);
+        func_800C8FE0(*(s32*)(mem + 0x200), 3);
+        func_800C8E84(*(s32*)(mem + 0x200), sp40.v);
+        p += 3;
+        mem += 4;
+    } while (p != D_808010D8_chfactorysparkroom);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/sparkroom/func_808006D0_chfactorysparkroom.s")

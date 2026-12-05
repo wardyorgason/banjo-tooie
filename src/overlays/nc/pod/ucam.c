@@ -201,7 +201,93 @@ s32 func_8080021C_ncpoducam(NcPodUCam *arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_808003A8_ncpoducam.s")
+#else
+// NONMATCHING: .rodata vs R_ labels for the 0.1f constants, and f-register numbers in the last neg/store
+f32 ml_normalizeAngle_f(f32);
+void _cadbfunc_entrypoint_24(s32 *);
+void func_800EF6A8(f32 *, f32 *, f32, f32, f32);
+void func_800EF5A0(f32 *, f32 *, f32, f32, f32);
+f32 func_800F1828(f32 *, f32 *);
+f32 func_800F1DCC(f32, f32);
+f32 func_800F1DF4(f32 *, f32 *);
+Actor *_subaddiefind_entrypoint_12(s32);
+s32 func_800A5800(s32);
+void _suspline_entrypoint_3(void *, s32, f32 *);
+f32 _suspline_entrypoint_4(void *, s32);
+void _suspline_entrypoint_5(void *, f32 *);
+s32 func_8080021C_ncpoducam(NcPodUCam *arg0);
+void func_800F18FC(f32 *, f32 *, f32 *);
+
+void func_808003A8_ncpoducam(NcPodUCam *arg0, s32 arg1)
+{
+    f32 sp84[3];
+    f32 sp78[3];
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    Actor *v1;
+    void *spline;
+    s32 sp3C;
+
+    spline = func_8001B798(arg0->unk0);
+    _suspline_entrypoint_3(spline, 0, sp60);
+    _suspline_entrypoint_3(spline, 2, sp54);
+    _suspline_entrypoint_3(spline, 1, sp48);
+    if (arg0->unk48 & 8) {
+        if (func_808001F0_ncpoducam((NcPodUCam *)arg0->unk1C, arg0->unk20) != 0) {
+            v1 = func_80106790((Unk80132ED0 *)arg0->unk1C);
+        } else {
+            v1 = NULL;
+        }
+    } else {
+        func_800A5800(arg0->unk58);
+        _cadbfunc_entrypoint_24(&sp3C);
+        v1 = _subaddiefind_entrypoint_12(sp3C);
+    }
+    if (v1 != NULL) {
+        if (!(arg0->unk48 & 0x400) || (arg0->unk63 == 0)) {
+            ml_vec3f_copy(arg0->unk30, v1->rotation);
+            ml_vec3f_copy(arg0->unk24, v1->position);
+            arg0->unk63 = 1;
+        } else {
+            arg0->unk30[0] += func_800F1DCC(v1->rotation[0], arg0->unk30[0]) * 0.1f;
+            arg0->unk30[1] += func_800F1DCC(v1->rotation[1], arg0->unk30[1]) * 0.1f;
+            arg0->unk30[2] += func_800F1DCC(v1->rotation[2], arg0->unk30[2]) * 0.1f;
+            arg0->unk24[0] += (v1->position[0] - arg0->unk24[0]) * 0.1f;
+            arg0->unk24[1] += (v1->position[1] - arg0->unk24[1]) * 0.1f;
+            arg0->unk24[2] += (v1->position[2] - arg0->unk24[2]) * 0.1f;
+        }
+    }
+    ml_vec3f_copy(arg0->unk4, sp54);
+    func_800EF6A8(arg0->unk4, arg0->unk30, arg0->unk4[0], arg0->unk4[1], arg0->unk4[2]);
+    ml_vec3f_add(arg0->unk4, arg0->unk24);
+    if (!(arg0->unk48 & 1)) {
+        ml_vec3f_copy(sp84, sp60);
+        func_800EF6A8(sp84, arg0->unk30, sp84[0], sp84[1], sp84[2]);
+        ml_vec3f_add(sp84, arg0->unk24);
+        ml_vec3f_copy(sp78, sp60);
+        func_800EF5A0(sp6C, sp48, 100.0f, 0.0f, 0.0f);
+        ml_vec3f_add(sp78, sp6C);
+        func_800EF6A8(sp78, arg0->unk30, sp78[0], sp78[1], sp78[2]);
+        ml_vec3f_add(sp78, arg0->unk24);
+        arg0->unk10[2] = ml_normalizeAngle_f(-func_800F1828(sp84, sp78));
+        arg0->unk10[0] = -ml_normalizeAngle_f(func_800F1828(sp84, arg0->unk4));
+        arg0->unk10[1] = ml_normalizeAngle_f(func_800F1DF4(sp84, arg0->unk4));
+    }
+    if (func_8080021C_ncpoducam(arg0) != 0) {
+        func_800F18FC(arg0->unk3C, arg0->unk4, arg0->unk10);
+        arg0->unk10[2] = 0.0f;
+        arg0->unk10[0] = -arg0->unk10[0];
+    }
+    arg0->unk50 = _suspline_entrypoint_4(spline, 0);
+    if (arg1 == 0) {
+        _suspline_entrypoint_5(spline, sp54);
+    }
+}
+#endif
 
 void _suspline_entrypoint_3(void *, s32, f32 *);
 f32 _suspline_entrypoint_4(void *, s32);
@@ -412,7 +498,79 @@ s32 func_80800CB8_ncpoducam(s16 arg0, s32 arg1)
     return count;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/ucam/func_80800D28_ncpoducam.s")
+#else
+// NONMATCHING: stack slots of id/s48/s3C (24 bytes higher) and scheduling of the p12/p13 increments only
+u32 _susplinet_entrypoint_18(s32, u32, u32);
+void _susplinet_entrypoint_19(void *, s32, s32, s32);
+void _susplinet_entrypoint_1(void *, s32, s32);
+void *_susplinet_entrypoint_14(void *, s32);
+void *_susplinet_entrypoint_15(void *, s32);
+s16 *_susplinet_entrypoint_12(void *);
+s16 *_susplinet_entrypoint_13(void *);
+void _susplinet_entrypoint_0(void *, s32, s32, s32);
+void _cadbfunc_entrypoint_0(s32 *);
+void _cadbfunc_entrypoint_2(s32 *);
+void _cadbfunc_entrypoint_12(s32 *);
+void _cadbfunc_entrypoint_14(s32 *);
+void _cadbfunc_entrypoint_24(s32 *);
+void _cadbfunc_entrypoint_29(s32, s32 *);
+
+void func_80800D28_ncpoducam(NcPodUCam *arg0)
+{
+    void *arrA[2];
+    void *arrB[2];
+    s16 id;
+    s32 s48;
+    s32 s3C;
+    s32 count;
+    void *spline;
+    s16 i;
+    s16 *p12;
+    s16 *p13;
+
+    count = func_80800CB8_ncpoducam(arg0->unk58, arg0->unk60);
+    arg0->unk2 = func_8001B668(0, _susplinet_entrypoint_18(count, 2, 2));
+    spline = func_8001B798(arg0->unk2);
+    _susplinet_entrypoint_19(spline, count, 2, 2);
+    _susplinet_entrypoint_1(spline, 1, 1);
+    for (count = 0; count < 2; count++) {
+        arrA[count] = _susplinet_entrypoint_14(spline, count);
+    }
+    for (count = 0; count != 2; count++) {
+        arrB[count] = _susplinet_entrypoint_15(spline, count);
+    }
+    p12 = _susplinet_entrypoint_12(spline);
+    p13 = _susplinet_entrypoint_13(spline);
+    id = arg0->unk58;
+    i = 0;
+    while (id != -1) {
+        func_800A5800(id);
+        _cadbfunc_entrypoint_0(arrA[0]);
+        _cadbfunc_entrypoint_2(arrA[1]);
+        p13[0] = -1;
+        _cadbfunc_entrypoint_12(arrB[0]);
+        _cadbfunc_entrypoint_24(&s48);
+        p12[0] = (s16)s48;
+        _cadbfunc_entrypoint_14(arrB[1]);
+        _cadbfunc_entrypoint_29(0x100, &s3C);
+        _susplinet_entrypoint_0(spline, i, 2, s3C);
+        _cadbfunc_entrypoint_29(0x200, &s3C);
+        _susplinet_entrypoint_0(spline, i, 4, s3C);
+        _cadbfunc_entrypoint_29(0x400, &s3C);
+        _susplinet_entrypoint_0(spline, i, 1, s3C);
+        arrA[0] = (void *)((u8 *)arrA[0] + 0xC);
+        arrA[1] = (void *)((u8 *)arrA[1] + 0xC);
+        arrB[0] = (void *)((u8 *)arrB[0] + 4);
+        arrB[1] = (void *)((u8 *)arrB[1] + 4);
+        p12 += 1;
+        p13 += 1;
+        i++;
+        _cadbfunc_entrypoint_16(&id);
+    }
+}
+#endif
 
 s32 _suspline_entrypoint_18(s32, s32, s32);
 void _suspline_entrypoint_19(s32, s32, s32, s32, s32, s32);

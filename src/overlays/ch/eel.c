@@ -152,7 +152,251 @@ s32 func_808002A0_cheel(Actor* arg0)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_8080031C_cheel.s")
+#else
+// NONMATCHING: stack slots/frame, register picks, branch-likely/delay-slot scheduling, commutative add operand order, jtbl/R_ labels vs .rodata
+void func_80800D60_cheel(Actor*);
+void func_80801120_cheel(Actor*);
+s32 func_8010262C(Unk80132ED0*, u32);
+void func_800E0AF0(s32, f32);
+void func_800E0AFC(s32, s32, f32, f32, f32, f32);
+s32 func_8010C500(Actor*);
+void func_8010CE28(Actor*, f32*);
+f32 func_800F1DF4(f32*, f32*);
+f32 func_800F1828(f32*, f32*);
+f32 _subaddiejoy_entrypoint_9(Actor*, f32*, s32);
+s32 func_80107070(Actor*, s32);
+int rand_percentChance(f32);
+void actor_mark_delete(Actor*);
+f32 ml_normalizeAngle_f(f32);
+s32 func_80101DDC(Actor*);
+
+void func_8080031C_cheel(Actor* arg0)
+{
+    f32* m;
+    f32 dt;
+    s32 obj;
+    f32 sp50[2];
+    f32 sp48[2];
+    f32 sp40[2];
+    s32 i;
+    f32 sf;
+    f32 v;
+
+    m = actor_getAdditionalMem(arg0, 0);
+    dt = time_getDelta();
+    obj = func_8010262C(arg0->unk0, 10);
+    if (obj != 0) {
+        if (arg0->unk64_20) {
+            if (m[0] < 1.0f) {
+                m[0] = m[0] + dt;
+                if (1.0f < m[0]) {
+                    m[0] = 1.0f;
+                }
+            }
+        } else {
+            if (0.0f < m[0]) {
+                m[0] = m[0] - dt;
+                if (m[0] < 0.0f) {
+                    m[0] = 0.0f;
+                }
+            }
+        }
+        func_800E0AF0(obj, m[0]);
+        for (i = 8; i >= 0; i--) {
+            m[i + 2] = m[i + 2] + func_800F1DCC(m[i + 1], m[i + 2]) * 0.25f;
+            m[i + 29] = m[i + 29] + func_800F1DCC(m[i + 28], m[i + 29]) * 0.25f;
+        }
+        m[1] = ml_normalizeAngle_f(m[1]);
+        m[1] = m[1] + func_800F1DCC(arg0->rotation[1], m[1]) * 0.25f;
+        m[10] = func_800F1DCC(m[1], arg0->rotation[1]);
+        m[28] = ml_normalizeAngle_f(m[28]);
+        m[28] = m[28] + func_800F1DCC(arg0->rotation[0], m[28]) * 0.25f;
+        m[37] = -func_800F1DCC(m[28], arg0->rotation[0]);
+        for (i = 1; i < 9; i++) {
+            m[i + 10] = func_800F1DCC(m[i + 1], m[i]);
+            m[i + 37] = -func_800F1DCC(m[i + 28], m[i + 27]);
+        }
+        for (i = 0; i != 9; i++) {
+            m[i + 19] = m[i + 19] + func_800F1DCC(m[i + 10], m[i + 19]) * 0.25f;
+            m[i + 46] = m[i + 46] + func_800F1DCC(m[i + 37], m[i + 46]) * 0.25f;
+        }
+        func_800E0AFC(obj, 3, -1.0f, 0.0f, 0.0f, 0.0f);
+        func_800E0AFC(obj, 0x2A, 1.0f, m[46], m[19], 0.0f);
+        func_800E0AFC(obj, 0x2B, 1.0f, m[47], m[20], 0.0f);
+        func_800E0AFC(obj, 0x2C, 1.0f, m[48], m[21], 0.0f);
+        func_800E0AFC(obj, 0x2D, 1.0f, m[49], m[22], 0.0f);
+        func_800E0AFC(obj, 0x2E, 1.0f, m[50], m[23], 0.0f);
+        func_800E0AFC(obj, 0x2F, 1.0f, m[51], m[24], 0.0f);
+        func_800E0AFC(obj, 0x30, 1.0f, m[52], m[25], 0.0f);
+        func_800E0AFC(obj, 0x31, 1.0f, m[53], m[26], 0.0f);
+        func_800E0AFC(obj, 0x32, 1.0f, m[54], m[27], 0.0f);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80800168_cheel(arg0);
+        if (!func_8080020C_cheel(arg0)) {
+            func_80801200_cheel(arg0, 2);
+        } else if (func_8010C500(arg0)) {
+            func_80801200_cheel(arg0, 3);
+        } else {
+            sf = arg0->scale;
+            v = *(f32*)((u8*)arg0 + 0x24);
+            if (1000.0f * sf < v) {
+                *(f32*)((u8*)arg0 + 0x24) = v - 10.0f * sf;
+            }
+        }
+        func_80800D60_cheel(arg0);
+        if (arg0->unk64_29) {
+            v = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3) * 1000.0f * arg0->scale;
+            sf = 250.0f * arg0->scale;
+            *(f32*)((u8*)arg0 + 0x24) = v;
+            if (v < sf) {
+                *(f32*)((u8*)arg0 + 0x24) = sf;
+            }
+        }
+        break;
+    case 2:
+        func_80801120_cheel(arg0);
+        arg0->unk54 = func_800F1DF4(&arg0->position[0], (f32*)((u8*)arg0 + 0x18));
+        arg0->unk50 = func_800F1828(&arg0->position[0], (f32*)((u8*)arg0 + 0x18));
+        func_80800168_cheel(arg0);
+        if (func_808002A0_cheel(arg0)) {
+            if (func_8080020C_cheel(arg0)) {
+                func_80801200_cheel(arg0, 1);
+            }
+        } else {
+            sf = arg0->scale;
+            v = *(f32*)((u8*)arg0 + 0x24);
+            if (800.0f * sf < v) {
+                *(f32*)((u8*)arg0 + 0x24) = v - 30.0f * sf;
+            }
+        }
+        func_80800D60_cheel(arg0);
+        break;
+    case 3:
+        func_8010CE28(arg0, sp50);
+        arg0->unk50 = -sp50[0];
+        if (arg0->unk64_29) {
+            v = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3) * 1000.0f * arg0->scale;
+            sf = 250.0f * arg0->scale;
+            *(f32*)((u8*)arg0 + 0x24) = v;
+            if (v < sf) {
+                *(f32*)((u8*)arg0 + 0x24) = sf;
+            }
+        } else {
+            arg0->unk54 = sp50[1];
+            if (rand_percentChance(0.05f)) {
+                arg0->unk54 = arg0->unk54 + rand_fBounded(-90.0f, 90.0f);
+            }
+        }
+        func_80800168_cheel(arg0);
+        if (!func_8010C500(arg0)) {
+            func_80801200_cheel(arg0, 1);
+        } else if (!func_8080020C_cheel(arg0)) {
+            func_80801200_cheel(arg0, 4);
+        } else {
+            sf = arg0->scale;
+            v = *(f32*)((u8*)arg0 + 0x24);
+            if (v < 1600.0f * sf) {
+                *(f32*)((u8*)arg0 + 0x24) = v + 10.0f * sf;
+            }
+        }
+        func_80800D60_cheel(arg0);
+        break;
+    case 4:
+        func_80801120_cheel(arg0);
+        arg0->unk54 = func_800F1DF4(&arg0->position[0], (f32*)((u8*)arg0 + 0x18));
+        arg0->unk50 = func_800F1828(&arg0->position[0], (f32*)((u8*)arg0 + 0x18));
+        func_80800168_cheel(arg0);
+        if (func_808002A0_cheel(arg0)) {
+            if (func_8080020C_cheel(arg0)) {
+                func_80801200_cheel(arg0, 1);
+            }
+        } else {
+            sf = arg0->scale;
+            v = *(f32*)((u8*)arg0 + 0x24);
+            if (800.0f * sf < v) {
+                *(f32*)((u8*)arg0 + 0x24) = v - 30.0f * sf;
+            }
+        }
+        func_80800D60_cheel(arg0);
+        break;
+    case 5:
+        func_8010CE28(arg0, sp48);
+        arg0->unk50 = sp48[0];
+        arg0->unk54 = -sp48[1];
+        func_80800168_cheel(arg0);
+        if (!func_8010C500(arg0)) {
+            func_80801200_cheel(arg0, 1);
+        } else if (!func_8080020C_cheel(arg0)) {
+            func_80801200_cheel(arg0, 2);
+        } else {
+            sf = arg0->scale;
+            v = *(f32*)((u8*)arg0 + 0x24);
+            if (v < 1600.0f * sf) {
+                *(f32*)((u8*)arg0 + 0x24) = v + 10.0f * sf;
+            }
+        }
+        func_80800D60_cheel(arg0);
+        break;
+    case 6:
+        func_8010CE28(arg0, sp40);
+        arg0->unk50 = sp40[0];
+        arg0->unk54 = -sp40[1];
+        func_80800168_cheel(arg0);
+        if (0.0f < arg0->unk58) {
+            arg0->unk58 = arg0->unk58 - time_getDelta();
+            if (!func_8080020C_cheel(arg0)) {
+                func_80801200_cheel(arg0, 7);
+            } else {
+                sf = arg0->scale;
+                v = *(f32*)((u8*)arg0 + 0x24);
+                if (v < 1600.0f * sf) {
+                    *(f32*)((u8*)arg0 + 0x24) = v + 10.0f * sf;
+                }
+            }
+        } else {
+            func_80801200_cheel(arg0, 1);
+        }
+        break;
+    case 7:
+        func_80801120_cheel(arg0);
+        arg0->unk54 = func_800F1DF4(&arg0->position[0], (f32*)((u8*)arg0 + 0x18));
+        arg0->unk50 = func_800F1828(&arg0->position[0], (f32*)((u8*)arg0 + 0x18));
+        func_80800168_cheel(arg0);
+        if (0.0f < arg0->unk58) {
+            arg0->unk58 = arg0->unk58 - time_getDelta();
+        } else {
+            func_80801200_cheel(arg0, 1);
+        }
+        sf = arg0->scale;
+        v = *(f32*)((u8*)arg0 + 0x24);
+        if (800.0f * sf < v) {
+            *(f32*)((u8*)arg0 + 0x24) = v - 30.0f * sf;
+        }
+        if (func_808002A0_cheel(arg0)) {
+            if (func_8080020C_cheel(arg0)) {
+                func_80801200_cheel(arg0, 6);
+            }
+        }
+        break;
+    case 8:
+        if (func_80101DDC(arg0)) {
+            func_80801200_cheel(arg0, 2);
+        }
+        break;
+    case 9:
+        if (func_80101DDC(arg0)) {
+            if (!func_80107070(arg0, 2)) {
+                actor_mark_delete(arg0);
+            }
+        }
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eel/func_80800D60_cheel.s")

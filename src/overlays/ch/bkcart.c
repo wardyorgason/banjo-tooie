@@ -1,6 +1,43 @@
 #include "common.h"
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bkcart/func_80800000_chbkcart.s")
+extern s32 inventory_getValue(s32);
+extern s32 flag_getValue(s32);
+extern void func_800FFA88(Unk80132ED0*);
+extern void* actor_getAdditionalMem(Actor*, u32);
+extern void _subaddierouteDll_entrypoint_3(Actor*, void*, f32*);
+extern void func_80102424(Actor*, s32);
+
+void func_80800000_chbkcart(Actor* arg0)
+{
+    switch (arg0->unk74_7 - 0x32) {
+    case 0:
+        if (inventory_getValue(0x53) != 0 || flag_getValue(0x3E2) != 0) {
+            func_800FFA88(arg0->unk0);
+            return;
+        }
+        break;
+    case 1:
+        if (flag_getValue(0x3E3) != 0 || flag_getValue(0x3E4) != 0) {
+            func_800FFA88(arg0->unk0);
+            return;
+        }
+        break;
+    case 2:
+        if (flag_getValue(0x3E5) != 0 || flag_getValue(0x3E6) != 0) {
+            func_800FFA88(arg0->unk0);
+            return;
+        }
+        break;
+    default:
+        break;
+    }
+    _subaddierouteDll_entrypoint_3(arg0, actor_getAdditionalMem(arg0, 0), arg0->position);
+    if (flag_getValue(0x342) == 0) {
+        func_80102424(arg0, 1);
+    } else {
+        func_80102424(arg0, 2);
+    }
+}
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bkcart/func_80800130_chbkcart.s")

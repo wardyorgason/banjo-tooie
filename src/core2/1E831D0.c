@@ -115,7 +115,30 @@ void func_800A9AA4(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E831D0/func_800A9AF8.s")
+#else
+// NONMATCHING: the D_80127760 store after func_800D3D58 uses $at with the LO16 reloc in the
+// sb instead of the original's explicit lui/addiu into $v1; scheduling only
+void func_800A9AF8(void) {
+    switch (D_80127760.unk0) {
+    case 1:
+        func_800E8104();
+        break;
+    case 2:
+        break;
+    }
+    if (!D_80127760.unk4) {
+        func_800D3D58();
+        D_80127760.unk0 = 0;
+        _glrecord_entrypoint_4();
+    }
+    D_80127760.unk3 = 0;
+    D_80127760.unk2 = 0;
+    func_800A1618(0);
+}
+#endif
+
 void func_800A9B84(void) {
 }
 
@@ -154,7 +177,19 @@ s32 func_800A9C98(void) {
     return D_80127760.unk0 != 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E831D0/func_800A9CAC.s")
+#else
+// NONMATCHING: register numbers only (zero temp in $v0 instead of $v1, one fewer move)
+s32 func_800A9CAC(void) {
+    s32 ret = 0;
+
+    if (D_80127760.unk0 != 0) {
+        return 1;
+    }
+    return ret;
+}
+#endif
 
 u8 func_800A9CD0(void) {
     return D_80127760.unk0;
@@ -169,4 +204,27 @@ void func_800A9CDC(void) {
 void func_800A9D00(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E831D0/func_800A9D08.s")
+#else
+// NONMATCHING: first loop's counter is kept as a pointer compared against D_8011A470+7
+// (bne) instead of an integer with sltiu; second loop's lui/addiu order swapped
+void func_800A9D08(void) {
+    u32 i;
+    s16 *p;
+
+    func_800D39A8();
+    func_800D39DC(0);
+    func_800D3A88();
+    i = 0;
+    do {
+        func_800D3AF0(D_8011A470[i]);
+        i++;
+    } while (i < 7);
+    p = D_8011A478;
+    do {
+        func_800D3A20(*p);
+        p++;
+    } while (p != D_8011A47C);
+}
+#endif

@@ -458,7 +458,144 @@ void func_80800964_gczoombox(ZoomboxStruct* arg0)
     arg0->unk174 = ((ZoomboxLocalF*)arg0)->unk1E4_20;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/func_808009E4_gczoombox.s")
+#else
+// NONMATCHING: register allocation and spills only (frame 0x48 vs 0x68, saved regs s0-s3 vs s0-s2, float temps), same calls/constants/branches
+typedef struct {
+    u8 pad0[0x130];
+    s32 unk130;
+    s16 unk134[3];
+    s16 unk13A;
+    s32 unk13C;
+    u16 unk140;
+    u16 unk142;
+    u8 unk144[8];
+    f32 unk14C[5];
+    s16 unk160[5];
+    s16 unk16A;
+    u8 pad16C[4];
+    u8 unk170;
+    u8 unk171;
+    s16 unk172;
+    u8 unk174;
+    u8 unk175;
+    u8 unk176;
+    u8 unk177;
+    u8 unk178;
+    u8 pad179[0x5A];
+    u8 unk1D3;
+} ZoomboxLocalJ;
+
+typedef struct {
+    u8 pad0[0x1E4];
+    u32 pad1E4_a : 20;
+    u32 unk1E4_11 : 1;
+    u32 pad1E4_b : 11;
+} ZoomboxBitsJ;
+
+f32 func_80027170(s32);
+f32 _suexpression_entrypoint_0(u8);
+void func_800D52CC(s32);
+void func_800D527C(s32);
+
+#define QJ ((ZoomboxLocalJ*)arg0)
+void func_808009E4_gczoombox(ZoomboxStruct* arg0, s32 arg1)
+{
+    s32 s2 = 0;
+    s32 i;
+    f32 v[3];
+    f32 f2;
+    f32 f0;
+    f32 lo;
+    f32 hi;
+    s32 a0;
+    s32 a1;
+
+    if (arg0 == NULL) {
+        return;
+    }
+    if (QJ->unk178 == 0) {
+        return;
+    }
+    if (((ZoomboxBitsJ*)arg0)->unk1E4_11 == 0) {
+        return;
+    }
+    if (QJ->unk14C[0] == -1.0f) {
+        if (func_800FCCD4(QJ->unk144[0]) == 0) {
+            func_800FC6B0(QJ->unk144[0]);
+        }
+        return;
+    }
+    for (i = 0; i < QJ->unk178; i++) {
+        if (func_800C3D78(QJ->unk144[i]) != 0) {
+            func_800C3CE8(QJ->unk144[i]);
+        }
+    }
+    if (QJ->unk178 != 1) {
+        do {
+            s2 = rand2_iBounded(0, QJ->unk178);
+        } while (s2 == QJ->unk1D3 || QJ->unk160[s2] == 0);
+    }
+    QJ->unk1D3 = s2;
+    f2 = QJ->unk14C[s2];
+    if (f2 < -1.0f) {
+        do {
+            f0 = (f32)rand2_iBounded(-12, 0);
+        } while (f0 == -11.0f || f0 == -9.0f || f0 == -7.0f || f0 == -6.0f || f0 == -4.0f || f0 == -2.0f || f0 == -1.0f);
+        lo = f0;
+        f2 = QJ->unk14C[s2];
+        if (f2 < -2.0f) {
+            lo = f0 - (f2 - -2.0f);
+        }
+        func_800C31DC(QJ->unk144[s2], func_80027170((s32)(lo * 100.0f)));
+    } else {
+        lo = f2 - 0.2f;
+        lo = (lo < 0.1f) ? 0.1f : lo;
+        if (2.0f <= lo) {
+            lo = 1.99f;
+        }
+        hi = f2 - 0.0f;
+        hi = (hi < 2.0f) ? hi : 2.0f;
+        if (!(0.1f < hi)) {
+            hi = 0.1f;
+        }
+        func_800C31DC(QJ->unk144[s2], rand2_fBounded(lo, hi));
+    }
+    if (QJ->unk13A == QJ->unk172) {
+        if (func_808006B4_gczoombox((ZoomboxStruct*)QJ->unk130, QJ->unk13C) != 0) {
+            func_800EC370((Unk80132ED0*)QJ->unk130, QJ->unk134);
+            QJ->unk134[1] = (f32)QJ->unk134[1] + _suexpression_entrypoint_0(((u8*)arg0)[0x173]);
+        }
+        v[0] = (f32)QJ->unk134[0];
+        v[1] = (f32)QJ->unk134[1];
+        v[2] = (f32)QJ->unk134[2];
+        a0 = QJ->unk160[s2] - 0x1770;
+        if (a0 < 0) {
+            a0 = 0;
+        }
+        a1 = QJ->unk160[s2];
+        if (a1 < 0) {
+            a1 = 0;
+        }
+        func_800C3058(QJ->unk144[s2], rand2_iBounded(a0, a1));
+    } else {
+        a0 = QJ->unk160[s2] - 0x1770;
+        if (a0 < 0) {
+            a0 = 0;
+        }
+        a1 = QJ->unk160[s2];
+        if (a1 < 0) {
+            a1 = 0;
+        }
+        func_800C3058(QJ->unk144[s2], rand2_iBounded(a0, a1));
+    }
+    func_800C3BDC(QJ->unk144[s2]);
+    func_800D52CC(QJ->unk172);
+    func_800D527C(s2);
+}
+#undef QJ
+#endif
 
 int func_80800E24_gczoombox(u8 arg0)
 {

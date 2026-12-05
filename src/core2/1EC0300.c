@@ -36,7 +36,37 @@ void func_800E6A90(char* arg0, char* arg1)
 	}
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC0300/func_800E6AFC.s")
+#else
+// NONMATCHING: loop counter goes to v0 (original: a2) and the shifted nibble to a1 (original: v0); same instruction sequence otherwise
+void func_800E6AFC(char* arg0, char arg1)
+{
+	s32 i;
+	s32 c;
+	u8 lt;
+
+	while (*arg0 != 0) {
+		arg0++;
+	}
+	arg0[0] = '0';
+	arg0[1] = 'x';
+	arg0 += 2;
+	i = 4;
+	do {
+		c = (arg1 >> i) & 0xF;
+		lt = c < 10;
+		if (lt) {
+			arg0[0] = c + '0';
+		} else {
+			arg0[0] = c + ('a' - 10);
+		}
+		arg0++;
+		i -= 4;
+	} while (i >= 0);
+	arg0[0] = 0;
+}
+#endif
 
 s32 func_800E6B7C(s32 arg0, f32 arg1)
 {

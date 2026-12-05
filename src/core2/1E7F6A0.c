@@ -189,7 +189,268 @@ void func_800A61D4(void)
     func_800DF830(3);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E7F6A0/func_800A6250.s")
+#else
+// NONMATCHING: arg0 kept in s1 (frame 0x260 vs 0x250), f-reg/operand order and scheduling differ; same calls, offsets and constants
+typedef struct {
+    f32 m[4][4];
+} Local800A6250Mtx;
+
+typedef struct {
+    s32 flag;
+    s32 pad4;
+    s32 maxX;
+    s32 maxY;
+    s32 minX;
+    s32 minY;
+    s32 pad18[3];
+    f32 fmaxX;
+    f32 fmaxY;
+    f32 fminX;
+    f32 fminY;
+} Local800A6250Rect;
+
+extern f32 D_801255D4;
+extern f32 D_801255D8;
+void *character_getPlayerState(s32);
+s32 _bapreload_entrypoint_1(s32, s32 *);
+void *func_80092B04(void *, s32);
+void func_800F274C(Local800A6250Mtx *);
+f32 ml_vec3f_dot_product(f32 *, f32 *);
+f32 func_80013A7C(f32);
+void ml_vec3f_cross_product(f32 *, f32 *, f32 *);
+void func_800F254C(Local800A6250Mtx *, f32 *, f32);
+void func_800F23D0(Local800A6250Mtx *, f32 *, f32 *);
+void func_80019CD4(void);
+f32 func_80092BE8(void *);
+f32 func_8009BFCC(void *);
+f32 baroll_get(void *);
+void mlMtxRotYaw(f32);
+void mlMtxRotPitch(f32);
+void mlMtxRotRoll(f32);
+void mlMtxGet(Local800A6250Mtx *);
+void func_800F27D4(Local800A6250Mtx *, Local800A6250Mtx *, Local800A6250Mtx *);
+s32 func_8008CA74(void *);
+void func_800DF41C(s32);
+s32 *func_800DF330(void);
+void *func_800B27E0(void *);
+s32 func_80092E80(void *);
+s32 func_800AE708(s32, void *, s32 *, void *);
+void func_800DF72C(s32);
+void func_800A06E8(void *);
+void func_800DF540(Local800A6250Mtx *);
+void *func_8001575C(void);
+f32 func_80092BDC(void *);
+s32 func_80092738(void *);
+void _babackpack_entrypoint_2(void *);
+f32 _babackpack_get_scale(void *);
+s32 _babackpack_entrypoint_1(void *);
+GraphicsBuffers *graphics_getGraphicsBuffer(void);
+void func_800E7CF4(Gfx **);
+s32 func_800B2840(void *);
+f32 func_800B2354(s32);
+void func_800E4190(f32 *, f32 *, s32 *);
+void func_800A5EC4(Gfx **, void *, s32, s32, s32, s32, s32);
+
+void func_800A6250(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4)
+{
+    Local800A6250Mtx sp210;
+    Local800A6250Mtx sp168;
+    Local800A6250Mtx sp1D0;
+    f32 sp1AC[3];
+    f32 vecs[8][3];
+    f32 sp88[16];
+    Local800A6250Rect rect;
+    void *player;
+    void *asset;
+    void *asset2;
+    s32 sp1BC;
+    s32 *s0p;
+    void *v160;
+    void *v15C;
+    GraphicsBuffers *gb;
+    Gfx *p;
+    Gfx **gfxp;
+    f32 dot;
+    f32 inv;
+    f32 f20;
+    f32 scale;
+    f32 minX;
+    f32 maxX;
+    f32 minY;
+    f32 maxY;
+    f32 x;
+    f32 y;
+    f32 *q;
+    f32 *v;
+    f32 *vend;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 idx;
+
+    player = character_getPlayerState(((ActorHalf76 *)arg0)->unk76_7);
+    asset = asset_load(_bapreload_entrypoint_1(character_getTransform(((ActorHalf76 *)arg0)->unk76_7), &sp1BC));
+    asset2 = func_80092B04(player, 0);
+    func_800F274C(&sp210);
+    dot = ml_vec3f_dot_product(arg3, arg2);
+    if (dot < D_801255D4) {
+        return;
+    }
+    if (dot < D_801255D8) {
+        f20 = func_80013A7C(D_801255D8);
+        ml_vec3f_cross_product(sp1AC, arg2, arg3);
+        func_800F254C(&sp168, sp1AC, f20);
+        func_800F23D0(&sp168, arg3, arg2);
+        dot = ml_vec3f_dot_product(arg3, arg2);
+    }
+    inv = 1.0f / dot;
+    sp210.m[0][0] = 1.0f - arg3[0] * arg2[0] * inv;
+    sp210.m[0][1] = arg3[1] * -arg2[0] * inv;
+    sp210.m[0][2] = arg3[2] * -arg2[0] * inv;
+    sp210.m[1][0] = arg3[0] * -arg2[1] * inv;
+    sp210.m[1][1] = 1.0f - arg3[1] * arg2[1] * inv;
+    sp210.m[1][2] = arg3[2] * -arg2[1] * inv;
+    sp210.m[2][0] = arg3[0] * -arg2[2] * inv;
+    sp210.m[2][1] = arg3[1] * -arg2[2] * inv;
+    sp210.m[2][2] = 1.0f - arg3[2] * arg2[2] * inv;
+    func_80019CD4();
+    mlMtxRotYaw(func_80092BE8(player));
+    mlMtxRotPitch(func_8009BFCC(player));
+    mlMtxRotRoll(baroll_get(player));
+    mlMtxGet(&sp1D0);
+    func_800F27D4(&sp1D0, &sp210, &sp210);
+    if (asset != asset2) {
+        if (sp1BC != 0) {
+            func_800DF41C(func_8008CA74(player));
+        } else {
+            s0p = func_800DF330();
+            v160 = func_800B27E0(asset2);
+            v15C = func_800B27E0(asset);
+            if (*s0p != 0) {
+                func_800AE708(func_80092E80(player), v160, s0p, v15C);
+                func_800DF72C(*s0p);
+            }
+        }
+    } else {
+        func_800DF72C(func_80092E80(player));
+    }
+    func_800A06E8(player);
+    func_800DF540(&sp210);
+    func_800A61D4();
+    gb = graphics_getGraphicsBuffer();
+    p = gb->gfx++;
+    p->words.w0 = 0xE7000000;
+    p->words.w1 = 0;
+    p = gb->gfx++;
+    p->words.w0 = 0xFF48012F;
+    p->words.w1 = (u32)func_8001575C() + 0x80000000;
+    p = gb->gfx++;
+    p->words.w0 = 0xE3000800;
+    p->words.w1 = 0;
+    p = gb->gfx++;
+    p->words.w0 = 0xE3000A01;
+    p->words.w1 = 0x300000;
+    p = gb->gfx++;
+    p->words.w0 = 0xF7000000;
+    p->words.w1 = 0xFFFEFFFE;
+    p = gb->gfx++;
+    p->words.w0 = 0xE200001C;
+    p->words.w1 = 0;
+    p = gb->gfx++;
+    p->words.w0 = 0xF64BC38C;
+    p->words.w1 = 0;
+    func_800DE448(arg1, 0, func_80092BDC(player), 0, (s32)asset);
+    if (func_80092738(player) != 0) {
+        _babackpack_entrypoint_2(player);
+        func_800DF540(&sp210);
+        func_800A61D4();
+        scale = _babackpack_get_scale(player);
+        func_800DE448(arg1, 0, scale, 0, _babackpack_entrypoint_1(player));
+    }
+    gb = graphics_getGraphicsBuffer();
+    gfxp = (Gfx **)gb;
+    p = gb->gfx++;
+    p->words.w0 = 0xE7000000;
+    p->words.w1 = 0;
+    func_800E7CF4((Gfx **)gb);
+    scale = func_800B2354(func_800B2840(asset));
+    scale = func_80092BDC(player) * scale;
+    for (i = 0; i < 2; i++) {
+        for (j = 0; j < 2; j++) {
+            for (k = 0; k < 2; k++) {
+                idx = i * 4 + j * 2 + k;
+                vecs[idx][0] = (i ? -1.0f : 1.0f) * scale;
+                vecs[idx][1] = (j ? 0.0f : 1.0f) * scale;
+                vecs[idx][2] = (k ? -1.0f : 1.0f) * scale;
+            }
+        }
+    }
+    for (v = vecs[0], vend = vecs[8]; v < vend; v += 3) {
+        func_800F23D0(&sp210, v, v);
+        ml_vec3f_add(v, arg1);
+    }
+    q = sp88;
+    for (v = vecs[0]; q < (f32 *)vecs; v += 3, q += 2) {
+        func_800E4190(v, q, &rect.flag);
+        if (rect.flag == 0) {
+            return;
+        }
+    }
+    minX = sp88[0];
+    minY = sp88[1];
+    maxX = minX;
+    maxY = minY;
+    for (q = sp88 + 2; q != sp88 + 16; q += 2) {
+        x = q[0];
+        if (x < minX) {
+            minX = x;
+        } else if (maxX < x) {
+            maxX = x;
+        }
+        y = q[1];
+        if (y < minY) {
+            minY = y;
+        } else if (maxY < y) {
+            maxY = y;
+        }
+    }
+    if (minX < 0.0f) {
+        minX = 0.0f;
+    }
+    if (304.0f < minX) {
+        minX = 304.0f;
+    }
+    rect.minX = (s32)minX;
+    if (maxX < 0.0f) {
+        maxX = 0.0f;
+    }
+    if (304.0f < maxX) {
+        maxX = 304.0f;
+    }
+    rect.maxX = (s32)maxX;
+    if (minY < 0.0f) {
+        minY = 0.0f;
+    }
+    if (228.0f < minY) {
+        minY = 228.0f;
+    }
+    rect.minY = (s32)minY;
+    if (maxY < 0.0f) {
+        maxY = 0.0f;
+    }
+    if (228.0f < maxY) {
+        maxY = 228.0f;
+    }
+    rect.maxY = (s32)maxY;
+    rect.fmaxX = maxX;
+    rect.fminX = minX;
+    rect.fmaxY = maxY;
+    rect.fminY = minY;
+    func_800A5EC4(gfxp, func_8001575C(), rect.minX, rect.minY, rect.maxX - rect.minX, rect.maxY - rect.minY, arg4);
+}
+#endif
 
 extern f32 D_801255DC;
 extern f32 D_801255E0;

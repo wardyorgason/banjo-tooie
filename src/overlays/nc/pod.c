@@ -187,7 +187,22 @@ s32 ncpod_entrypoint_4(NcPod *arg0)
     return arg0->unk38;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/pod/func_808002E8_ncpod.s")
+#else
+// NONMATCHING: result built in v1 + final move v0,v1 (registers only)
+typedef struct {
+    u8 pad0[0x12];
+    u16 unk12;
+} NcPod12;
+
+s32 func_808002E8_ncpod(s32 arg0, s32 arg1) {
+    if (arg1 == -1) {
+        return 0;
+    }
+    return arg1 == ((u32)((NcPod12 *)arg0)->unk12 >> 1);
+}
+#endif
 
 s32 _ncpoducam_entrypoint_5(s32);
 s32 ncpod_entrypoint_17(s32, s32);

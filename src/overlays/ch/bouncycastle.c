@@ -141,7 +141,44 @@ void func_80800254_chbouncycastle(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_80800308_chbouncycastle.s")
+#else
+// NONMATCHING: beql vs beq on case 0x49, default returns via a separate branch (original duplicates an
+// unreachable b/move v0,zero tail after case 0x3D), and register allocation only
+s32 func_80800308_chbouncycastle(Actor* arg0, s32 arg1, s32 arg2) {
+    s32* mem;
+    Actor* a;
+
+    switch (arg1) {
+        case 0xB:
+            if (arg2 == 1) {
+                _capod_entrypoint_14();
+                _capod_entrypoint_13(arg0->unk0, NULL, 0xA, 0x2910);
+                func_80108B04(arg0, 0x210);
+                return 4;
+            }
+            return 3;
+        case 0x49:
+            if (arg2 == 0x20) {
+                func_80102424(arg0, 2);
+                func_80101EE4(arg0, 0.21590909f);
+                *(u8*)((u8*)arg0 + 0x79) &= 0xFF0F;
+                _capod_entrypoint_13(arg0->unk0, NULL, 1, 0x2830);
+                return 1;
+            }
+            return 0;
+        case 0x3D:
+            mem = actor_getAdditionalMem(arg0, 0);
+            a = func_80108528(0x210, (f32*)(mem + 1), (s32)*(f32*)((u8*)mem + 0x14), &arg0);
+            *(u16*)((u8*)a + 0x76) = (*(u16*)((u8*)a + 0x76) & 0x7F) | (u16)(mem[4] << 7);
+            _chappearfx_entrypoint_1(a, 0x22, 1, 1.0f);
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_80101EE4(Actor*, f32);
 void func_80108A30(s32, s32*, f32, s32);
@@ -166,7 +203,30 @@ void func_8080045C_chbouncycastle(Actor* arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/bouncycastle/func_8080051C_chbouncycastle.s")
+#else
+// NONMATCHING: two prologue instructions scheduled differently, .rodata vs R_ labels
+void func_8080051C_chbouncycastle(Actor* arg0) {
+    s32 i;
+    s32 n;
+    f32* p;
+    f32 val;
+    u8 id;
+
+    n = 4;
+    p = (f32*)&D_80800A5C_chbouncycastle;
+    for (i = 0; i < n; i++) {
+        if (func_80101E14(arg0, *p)) {
+            val = ml_map_f(i, 0.0f, n - 1, 0.3f, 0.5f);
+            id = _subaddieaudioquick_entrypoint_1(arg0, arg0->position);
+            func_800C3868(id, 0.15f, 0.25f, val, val + 0.12f);
+            func_800C4350(id, arg0->position, (s16*)&D_80800A50_chbouncycastle);
+        }
+        p++;
+    }
+}
+#endif
 
 void func_80101FDC(Actor*, u32);
 s32 timer_reachedZero(f32*);

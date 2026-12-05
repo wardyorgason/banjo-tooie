@@ -177,7 +177,101 @@ void func_8080030C_gcdialogcamera(void)
     _capod_entrypoint_11(1, sp20);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/dialog/camera/gcdialogcamera_entrypoint_7.s")
+#else
+// NONMATCHING: index assigned to v1 then moved to a1 instead of `li a1` in the delay slot; arg1 re-loaded from its home slot 44(sp) after each call in the original; sp1C at 36(sp) vs 28(sp), f2 vs f4; branch-likely vs plain
+void gcdialogcamera_entrypoint_7(s32 arg0, f32 *arg1)
+{
+    f32 sp1C;
+    s32 idx;
+    s32 i;
+    s32 v;
+    f32 *tbl;
+
+    sp1C = 1.0f;
+    idx = character_getTransformBit(arg0);
+    switch (idx) {
+    case 1:
+        if (func_800F7058(arg0) != 0) {
+            i = 0x10;
+            break;
+        }
+        /* fall through */
+    case 0x200:
+        v = func_800F5D18(arg0);
+        if (v == 1) {
+            i = 7;
+        } else if (v == 2) {
+            i = 8;
+        } else if (v == 0) {
+            if (func_800F6720(arg0) != 0) {
+                i = 0xC;
+            } else {
+                i = 1;
+            }
+        } else {
+            i = 0;
+        }
+        break;
+    case 2:
+        i = 0x12;
+        sp1C = func_800F5C44(arg0);
+        break;
+    case 0x20:
+        i = 0xA;
+        break;
+    case 0x40:
+        i = 9;
+        break;
+    case 0x80:
+        i = 2;
+        break;
+    case 0x100:
+        i = 0xB;
+        break;
+    case 0x400:
+        if (func_800F67EC(arg0) != 0) {
+            i = 0x11;
+        } else {
+            i = 5;
+        }
+        break;
+    case 0x800:
+        i = 0xE;
+        break;
+    case 0x1000:
+        i = 6;
+        break;
+    case 0x2000:
+        i = 0x13;
+        break;
+    case 0x4000:
+        i = 4;
+        break;
+    case 0x8000:
+        i = 3;
+        break;
+    case 0x10000:
+        i = 0xF;
+        break;
+    case 0x20000:
+        i = 0xD;
+        break;
+    case 0x40000:
+        i = 0x14;
+        break;
+    default:
+        i = 0;
+        break;
+    }
+    tbl = D_808007C0_gcdialogcamera[i];
+    arg1[0] = tbl[0] * sp1C;
+    arg1[1] = tbl[1] * sp1C;
+    arg1[2] = tbl[2] * sp1C;
+    arg1[3] = tbl[3] * sp1C;
+}
+#endif
 
 void func_808005C0_gcdialogcamera(void)
 {

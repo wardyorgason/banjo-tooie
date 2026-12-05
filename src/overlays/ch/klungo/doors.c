@@ -128,4 +128,44 @@ void func_80800234_chklungodoors(Actor* arg0)
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/klungo/doors/func_80800300_chklungodoors.s")
+#else
+// NONMATCHING: frame 48 vs 56 (original keeps a dead copy of arg2 at sp+40), .rodata vs R_80800484 label, delay-slot fill
+s32 func_80800300_chklungodoors(Actor* arg0, s32 arg1, s32 arg2)
+{
+    s32 tmp;
+    f32 sp2C;
+
+    switch (arg1) {
+    case 0x95:
+        switch (arg0->unk6C_9) {
+        case 0x41F:
+            func_80103140(arg0, *(u16*)(D_80800498_chklungodoors + ((ChKlungoDoorsLocal*)arg0)->unk28 * 16), arg0->unk0->unk16);
+            break;
+        case 0x420:
+            func_80103140(arg0, *(u16*)(D_8080049A_chklungodoors + ((ChKlungoDoorsLocal*)arg0)->unk28 * 16), arg0->unk0->unk16);
+            break;
+        }
+        break;
+    case 7:
+        if (D_8080049E_chklungodoors[((ChKlungoDoorsLocal*)arg0)->unk28 * 16] != 0) {
+            actor_disableCollision(arg0);
+        }
+        break;
+    case 8:
+        if (D_8080049E_chklungodoors[((ChKlungoDoorsLocal*)arg0)->unk28 * 16] != 0) {
+            actor_disableCollision(arg0);
+        }
+        break;
+    case 0x3F:
+        tmp = arg2;
+        func_800EC75C(tmp, &sp2C);
+        _chelectricfence_entrypoint_1(arg0, &sp2C);
+        *(f32*)((u8*)arg0 + 0x2C) = 0.2f;
+        actor_disableCollision(arg0);
+        return 1;
+    }
+    return _chdoor_entrypoint_1(arg0, arg1, arg2);
+}
+#endif

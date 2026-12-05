@@ -460,7 +460,111 @@ s32 func_80800B64_chtrashcangame(Actor *arg0) {
     return _subaddiefind_entrypoint_5(0x476, sp28, 0x32, arg0, 300.0f, func_800EFC7C);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80800BA8_chtrashcangame.s")
+#else
+// NONMATCHING: register numbers throughout; one extra `move` (the u32 conversion result copied before sll) in cases 0x369/0x36B effect 1; .rodata vs R_ float labels
+typedef struct {
+    u16 id;
+    u16 pad[3];
+} TrashSel;
+typedef struct {
+    s32 w[4];
+} TrashV4;
+typedef struct {
+    s32 w[7];
+} TrashV7;
+extern TrashSel D_80802FF4_chtrashcangame[];
+extern TrashV4 D_808030BC_chtrashcangame;
+extern TrashV4 D_808030CC_chtrashcangame;
+extern TrashV4 D_808030DC_chtrashcangame;
+extern TrashV4 D_808030EC_chtrashcangame;
+extern TrashV4 D_808030FC_chtrashcangame;
+extern TrashV4 D_8080310C_chtrashcangame;
+extern TrashV4 D_8080311C_chtrashcangame;
+extern TrashV7 D_8080312C_chtrashcangame;
+extern TrashV7 D_80803148_chtrashcangame;
+
+void func_80800BA8_chtrashcangame(Actor *arg0) {
+    TrashV4 a1;
+    TrashV4 a2;
+    TrashV4 a3;
+    s32 s1;
+    TrashV4 b1;
+    TrashV4 b2;
+    TrashV4 b3;
+    s32 s2;
+    TrashV4 c1;
+    TrashV7 c2;
+    TrashV7 c3;
+    s32 s3;
+
+    switch (D_80802FF4_chtrashcangame[arg0->unk70_10].id) {
+        case 0x369:
+            a1 = D_808030BC_chtrashcangame;
+            a2 = D_808030CC_chtrashcangame;
+            a3 = D_808030DC_chtrashcangame;
+            s1 = 0;
+            if (func_80101E14(arg0, 0.157f)) {
+                s1 = 0x55F0;
+            } else if (func_80101E4C(arg0, (f32 *)&a1)) {
+                s1 = 0x2710;
+            } else if (func_80101E4C(arg0, (f32 *)&a2)) {
+                s1 = 0x1388;
+            }
+            if (func_80101E4C(arg0, (f32 *)&a3)) {
+                func_800C4140(((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f) << 21) + 0x157C04,
+                              arg0->position, 0x4B000FA);
+            }
+            if (s1 != 0) {
+                func_800C4140(((u32)(rand_fBounded(1.05f, 1.15f) * 1023.0f) << 21) +
+                                  (((s1 >> 5) & 0x3FF) << 11) + 0x4C1,
+                              arg0->position, 0x4B000FA);
+            }
+            break;
+        case 0x36A:
+            b1 = D_808030EC_chtrashcangame;
+            b2 = D_808030FC_chtrashcangame;
+            b3 = D_8080310C_chtrashcangame;
+            s2 = 0;
+            if (func_80101E14(arg0, 0.126f)) {
+                s2 = 0x55F0;
+            } else if (func_80101E14(arg0, 0.156f) || func_80101E14(arg0, 0.888f)) {
+                s2 = 0x2710;
+            } else if (func_80101E14(arg0, 0.918f)) {
+                s2 = 0x1388;
+            }
+            if (s2 != 0) {
+                func_800C4140(((u32)(rand_fBounded(1.05f, 1.15f) * 1023.0f) << 21) +
+                                  (((s2 >> 5) & 0x3FF) << 11) + 0x4C1,
+                              arg0->position, 0x4B000FA);
+            }
+            break;
+        case 0x36B:
+            c1 = D_8080311C_chtrashcangame;
+            c2 = D_8080312C_chtrashcangame;
+            c3 = D_80803148_chtrashcangame;
+            s3 = 0;
+            if (func_80101E4C(arg0, (f32 *)&c1)) {
+                s3 = 0x55F0;
+            } else if (func_80101E4C(arg0, (f32 *)&c2)) {
+                s3 = 0x2710;
+            } else if (func_80101E14(arg0, 0.44f) || func_80101E14(arg0, 0.994f)) {
+                s3 = 0x1388;
+            }
+            if (func_80101E4C(arg0, (f32 *)&c3)) {
+                func_800C4140(((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f) << 21) + 0x157C04,
+                              arg0->position, 0x4B000FA);
+            }
+            if (s3 != 0) {
+                func_800C4140(((u32)(rand_fBounded(1.05f, 1.15f) * 1023.0f) << 21) +
+                                  (((s3 >> 5) & 0x3FF) << 11) + 0x4C1,
+                              arg0->position, 0x4B000FA);
+            }
+            break;
+    }
+}
+#endif
 
 void func_800D2054(s32, s32, s32);
 void func_800C0850();
@@ -697,7 +801,72 @@ void func_808018E4_chtrashcangame(Actor *arg0) {
     *(f32 *)((u8 *)arg0 + 0x24) = rand_fBounded(1.0f, 2.0f);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808019EC_chtrashcangame.s")
+#else
+// NONMATCHING: register allocation (t-num+1), branch-from-sp30 placed after the sw in the case-0 path, unsigned srl kept by cast, .rodata vs R_ labels
+s32 func_80103140(Actor *, u16, u16);
+Actor *func_80108528(s32, f32 *, s32, Actor **);
+
+s32 func_808019EC_chtrashcangame(Actor *arg0, s32 arg1) {
+    f32 sp3C[3];
+    Actor *sp38;
+    s32 sp34;
+    s32 sp30;
+    f32 r;
+
+    sp30 = -1;
+    if (*(s32 *)&arg0->unk50 >= (s32)arg0->actorData[7]) {
+        return 0;
+    }
+    *(s32 *)&arg0->unk50 = *(s32 *)&arg0->unk50 + 1;
+    switch (arg1) {
+        case 0:
+            r = rand_f();
+            func_800CD08C(arg0->unk70_25 - 1, sp3C);
+            while (func_80800B64_chtrashcangame((Actor *)sp3C)) {
+                func_800CD08C(arg0->unk70_25 - 1, sp3C);
+            }
+            if (r < 0.5f) {
+                sp34 = func_800D3948() ? 0x99D : 0x805;
+            } else if (r < 0.8f) {
+                sp34 = func_800D3948() ? 0x99E : 0x804;
+            } else {
+                sp34 = func_800D3948() ? 0x99F : 0x806;
+            }
+            break;
+        case 1:
+            sp34 = 0x805;
+            ml_vec3f_assign_value(sp3C, -716.0f, 0.0f, -1173.0f);
+            sp30 = 0;
+            break;
+        case 2:
+            sp34 = 0x804;
+            ml_vec3f_assign_value(sp3C, 1203.0f, 0.0f, -810.0f);
+            sp30 = 2;
+            break;
+        case 3:
+            sp34 = 0x806;
+            ml_vec3f_assign_value(sp3C, 1050.0f, 0.0f, 500.0f);
+            sp30 = 4;
+            break;
+    }
+    sp38 = func_80108528(0x476, sp3C, 0, &arg0);
+    sp38->scale = 0.5f;
+    func_80103140(sp38, sp34, sp38->unk0->unk16);
+    func_80102424(sp38, (u32)*(u16 *)((u8 *)sp38 + 0x72) >> 10);
+    sp38->unk3C = arg0->unk0;
+    if (sp30 != -1) {
+        func_808016B4_chtrashcangame(arg0, arg0->unk0, sp30, 0x10);
+    }
+    if (arg1 != 0) {
+        sp38->unk64_20 = (u32)(arg1 ^ ((u32)*(u8 *)((u8 *)arg0 + 0x79) >> 4)) < 1;
+    } else {
+        sp38->unk64_20 = rand_f() < 0.3f;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808031B4_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_0()
@@ -758,9 +927,92 @@ void func_80801D54_chtrashcangame(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_80801EE8_chtrashcangame.s")
+#else
+// NONMATCHING: 0.3f load scheduled after the two stores; .rodata vs R_80802F9C label
+void func_80801EE8_chtrashcangame(Actor *arg0, s32 arg1) {
+    s32 i;
+    s32 tie;
+    s32 v;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_808020D8_chtrashcangame.s")
+    switch (arg1) {
+        case 2:
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x13ED, 0xF, NULL, 0x6A);
+            func_80800000_chtrashcangame(arg0);
+            break;
+        case 3:
+            *(s32 *)&arg0->unk50 = 0;
+            arg0->actorData[7] = 10;
+            arg0->unk58 = 0.3f;
+            for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
+                func_80800098_chtrashcangame(arg0, i, 0);
+                func_800D2748(i + 0xC3, i + 0x5F);
+            }
+            func_800CE8D8(0, 60.0f, 0x3C);
+            func_800CE88C(0, 1);
+            _subaddiemulti_entrypoint_2();
+            func_800FDC28(0xC);
+            break;
+        case 4:
+            tie = 0;
+            arg0->actorData[1] = func_80800014_chtrashcangame(arg0, 0);
+            arg0->actorData[2] = 0;
+            func_800AA20C(0, arg0->actorData[1]);
+            func_800FC660(0x10);
+            for (i = 1; i < _gcstatusDll_entrypoint_11(); i++) {
+                v = func_80800014_chtrashcangame(arg0, i);
+                if ((s32)arg0->actorData[1] < v) {
+                    arg0->actorData[1] = v;
+                    arg0->actorData[2] = i;
+                } else if (v == (s32)arg0->actorData[1]) {
+                    tie = 1;
+                }
+                func_800AA20C(i, v);
+            }
+            if (tie) {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x13DF, 7, NULL, 0x6A);
+            } else {
+                _subaddiedialog_entrypoint_11(arg0->unk0, 0x13DE, 7, NULL, 0x6A);
+            }
+            _subaddiemulti_entrypoint_0(1);
+            break;
+    }
+    func_80101FDC(arg0, arg1);
+}
+#endif
+
+s32 func_808020D8_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    s16 v;
+
+    switch (arg1) {
+        case 0x2E:
+            v = ((s16 *)&arg2)[0];
+            if (v != 0x13DE && v != 0x13DF) {
+                if (v == 0x13ED) {
+                    func_80801EE8_chtrashcangame(arg0, 3);
+                    return 1;
+                }
+            } else {
+                _gcfrontend_entrypoint_10();
+                return 1;
+            }
+            return 1;
+        case 0x30:
+            if (((s16 *)&arg2)[1] != 0) {
+                return arg0->actorData[1];
+            }
+            return arg0->actorData[2] + 1;
+        case 0x95:
+            _subaddiemulti_entrypoint_0(0);
+            _subaddiemulti_entrypoint_4(0);
+            return 1;
+        case 0x3D:
+            func_808019EC_chtrashcangame(arg0, arg2);
+            return 1;
+    }
+    return 0;
+}
 
 extern ActorData D_808031FC_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_1()
@@ -874,7 +1126,81 @@ void func_8080223C_chtrashcangame(Actor *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/trashcangame/func_8080292C_chtrashcangame.s")
+#else
+// NONMATCHING: last func_800D3948 test is beqzl+lw in the original vs bnez here; .rodata vs R_80802FDC label; sp38 slot 8 high
+extern s32 D_80803324_chtrashcangame[];
+extern s32 D_80803364_chtrashcangame[];
+extern s32 D_80803394_chtrashcangame[];
+extern s32 D_80803398_chtrashcangame[];
+extern s32 D_8080339C_chtrashcangame[];
+s32 func_800B53A4(s32);
+void func_800BA670(s32, s16);
+s32 _subaddiemulti_entrypoint_5(Actor *);
+void _chscorepoints_entrypoint_2(s32, s32, f32 *, s32);
+
+s32 func_8080292C_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
+    s32 sp40;
+    s32 sp38;
+    u8 *sp34;
+    s32 sp30;
+    s32 sp2C;
+    f32 *sp20;
+
+    if (arg1 != 0x40) {
+        return 0;
+    }
+    sp40 = func_800B53A4(func_800D3948() ? 2 : 6);
+    sp34 = (u8 *)func_80106790(arg0->unk3C);
+    sp2C = 0;
+    sp20 = (f32 *)((u8 *)arg0 + 4);
+    func_800BABB8(sp40, sp20, sp20, 1.0f, D_80803324_chtrashcangame);
+    if (!func_800D3948()) {
+        sp38 = func_800BABB8(0, sp20, sp20, 1.0f, D_80803364_chtrashcangame);
+    } else {
+        sp2C = _subaddiemulti_entrypoint_5((Actor *)arg2);
+    }
+    sp30 = 0;
+    switch (arg0->unk0->unk14) {
+        case 0x805:
+        case 0x99D:
+            if (!func_800D3948()) {
+                func_800BAB80(sp38, D_80803394_chtrashcangame);
+            }
+            func_800BA670(sp40, 0x920);
+            sp30 = 1;
+            break;
+        case 0x804:
+        case 0x99E:
+            if (!func_800D3948()) {
+                func_800BAB80(sp38, D_80803398_chtrashcangame);
+            }
+            func_800BA670(sp40, 0x921);
+            sp30 = 2;
+            break;
+        case 0x806:
+        case 0x99F:
+            if (!func_800D3948()) {
+                func_800BAB80(sp38, D_8080339C_chtrashcangame);
+            }
+            func_800BA670(sp40, 0x922);
+            sp30 = 3;
+            break;
+    }
+    func_80800144_chtrashcangame(func_80106790(arg0->unk3C), sp2C, sp30);
+    func_800BA22C(sp40, func_800D3948() ? 2 : 6);
+    if (!func_800D3948()) {
+        func_800BA22C(sp38, 6);
+    }
+    *(s32 *)(sp34 + 0x50) = *(s32 *)(sp34 + 0x50) - 1;
+    _chscorepoints_entrypoint_2(sp30, sp2C, sp20, 1);
+    func_800FFA88(arg0->unk0);
+    func_800C4140(((u32)(rand_fBounded(0.45f, 0.65f) * 1023.0f) << 21) + 0x1FFC1F,
+        sp20, 0x5DC0190);
+    return 1;
+}
+#endif
 
 extern ActorData D_808033A0_chtrashcangame;
 ActorData* chtrashcangame_entrypoint_2()

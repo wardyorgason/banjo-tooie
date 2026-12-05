@@ -4,7 +4,19 @@
 #include "freelist.h"
 #include "core2/1ECB9F0.h"
 
-extern FreeList* D_8012D600;
+typedef struct {
+    f32 x;
+    f32 y;
+    s32 flag;
+} Unk8012D600Slot;
+
+typedef struct {
+    FreeList* list;
+    Unk8012D600Slot slots[2][5];
+    s32 unk7C;
+} Unk8012D600State;
+
+extern Unk8012D600State D_8012D600;
 
 s32 func_800E8918(u8, s32, f32*, f32*);
 
@@ -66,12 +78,115 @@ void func_800E829C(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC1AD0/func_800E82EC.s")
+#else
+// NONMATCHING: 2.0f*a built as a+a (original mul.s by a hoisted 2.0f in $f22), frame 168 vs 160, last range-check -1 store duplicated instead of shared, operand order of one bne
+f32 func_800E81E0(s32, s32, f32, f32);
+
+typedef struct {
+    f32 unk0;
+    f32 unk4;
+    f32 unk8;
+    f32 unkC;
+    f32 unk10[3];
+    f32 unk1C[3];
+    f32 unk28[3];
+    s16 unk34;
+    s16 unk36;
+} Unk800E82ECElem;
+
+void func_800E82EC(void) {
+    Unk800E82ECElem* p;
+    f32* target;
+    u8* elem;
+    f32 a;
+    f32 b;
+    f32 d;
+    f32 s;
+    s32 cap;
+    s32 i;
+    s32 k;
+    s32 num;
+
+    for (i = 0; i < 5; i++) {
+        target = func_800A8984(i);
+        if (target != NULL) {
+            func_800CA6D4(target, &a, &b);
+            d = a - b;
+            s = 1.0f / d;
+            D_8012D600.slots[D_8012D600.unk7C][i].x = -((a + b) * s);
+            D_8012D600.slots[D_8012D600.unk7C][i].y = -((2.0f * a * b) * s);
+            D_8012D600.slots[D_8012D600.unk7C][i].flag = 1;
+        } else {
+            D_8012D600.slots[D_8012D600.unk7C][i].flag = 0;
+        }
+    }
+    D_8012D600.unk7C++;
+    if (D_8012D600.unk7C >= 2) {
+        D_8012D600.unk7C = 0;
+    }
+    if (flag_getValue(0xD4E) != 0 || flag_getValue(0xD4F) != 0) {
+        _chjiggygamenew_entrypoint_2();
+    }
+    if (D_8012D600.list == NULL) {
+        return;
+    }
+    cap = freelist_capacity(D_8012D600.list);
+    if (cap < 2) {
+        return;
+    }
+    num = 1;
+    do {
+        if (freelist_is_element_alive(D_8012D600.list, num) == 0) {
+            continue;
+        }
+        elem = freelist_at(D_8012D600.list, num);
+        for (k = 0; k < 5; k++) {
+            p = (Unk800E82ECElem*)(elem + D_8012D600.unk7C * 0x118 + k * 0x38 + 0x10);
+            if (p->unk36 != 0 && D_8012D600.slots[D_8012D600.unk7C][k].flag != 0) {
+                if (p->unk0 < 0.0f || p->unk0 >= 304.0f || p->unk4 < 0.0f || p->unk4 >= 228.0f) {
+                    p->unk34 = -1;
+                } else {
+                    if (*(s16*)(elem + 0x240) != 0) {
+                        if (*(s16*)(elem + 0x240) == 1) {
+                            d = func_800E81E0((s32)p->unk0, (s32)p->unk4,
+                                              D_8012D600.slots[D_8012D600.unk7C][k].x,
+                                              D_8012D600.slots[D_8012D600.unk7C][k].y);
+                            p->unkC = -d;
+                            s = p->unk8 - p->unkC;
+                            if (mlAbsF(s) < *(f32*)(elem + 0xC)) {
+                                p->unk34 = 1;
+                            } else if (s > 0.0f) {
+                                p->unk34 = 0;
+                            } else {
+                                p->unk34 = 1;
+                            }
+                            ml_getdiff_vec3f(p->unk28, p->unk1C, p->unk10);
+                            ml_vec3f_apply_scale(p->unk28, p->unkC / p->unk8);
+                            ml_vec3f_add(p->unk28, p->unk10);
+                        }
+                    } else {
+                        if (func_8001A0C0((s32)p->unk0, (s32)p->unk4) == 0xFFFC) {
+                            p->unk34 = 1;
+                        } else {
+                            p->unk34 = 0;
+                        }
+                    }
+                }
+            } else {
+                p->unk34 = -1;
+            }
+            p->unk36 = 0;
+        }
+    } while (++num < cap);
+}
+#endif
 
 void func_800E86DC(void) {
-    if (D_8012D600 != NULL) {
-        freelist_free(D_8012D600);
-        D_8012D600 = NULL;
+    if (D_8012D600.list != NULL) {
+        freelist_free(D_8012D600.list);
+        D_8012D600.list = NULL;
     }
 }
 
@@ -85,10 +200,10 @@ s32 func_800E8714(s32 arg0) {
     s32 j;
     s16* p;
 
-    if (D_8012D600 == NULL) {
-        D_8012D600 = freelist_new(0x244, 4);
+    if (D_8012D600.list == NULL) {
+        D_8012D600.list = freelist_new(0x244, 4);
     }
-    elem = freelist_next(&D_8012D600, &slot);
+    elem = freelist_next(&D_8012D600.list, &slot);
     bzero(elem, 0x244);
     for (j = 0; j < 2; j++) {
         p = (s16*)(elem + j * 0x118 + 0x44);
@@ -109,20 +224,20 @@ s32 func_800E8714(s32 arg0) {
 #else
 // NONMATCHING: the u8 mask of arg0 lands in a1 after the D_8012D600 load (mine spills a0/moves a2)
 void func_800E87E0(s32 arg0) {
-    freelist_erase(D_8012D600, (u8)arg0);
-    if (freelist_used_count(D_8012D600) == 0) {
-        freelist_free(D_8012D600);
-        D_8012D600 = NULL;
+    freelist_erase(D_8012D600.list, (u8)arg0);
+    if (freelist_used_count(D_8012D600.list) == 0) {
+        freelist_free(D_8012D600.list);
+        D_8012D600.list = NULL;
     }
 }
 #endif
 
 void func_800E8830(u8 arg0, f32* arg1) {
-    ml_vec3f_copy(freelist_at(D_8012D600, arg0), arg1);
+    ml_vec3f_copy(freelist_at(D_8012D600.list, arg0), arg1);
 }
 
 void func_800E8870(u8 arg0, f32 arg1) {
-    *(f32*)((u8*)freelist_at(D_8012D600, arg0) + 0xC) = arg1;
+    *(f32*)((u8*)freelist_at(D_8012D600.list, arg0) + 0xC) = arg1;
 }
 
 void func_800E88AC(u8 arg0, s32 arg1) {
@@ -156,7 +271,7 @@ s32 func_800E8918(u8 arg0, s32 arg1, f32* arg2, f32* arg3) {
     s32 sp34[4];
     s32 ret;
 
-    elem = freelist_at(D_8012D600, arg0);
+    elem = freelist_at(D_8012D600.list, arg0);
     p = (Unk800E8918Elem*)(elem + D_8012D67C * 280 + arg1 * 56 + 0x10);
     if (p->unk36 != 0) {
         p->unk36 = 0;
@@ -180,7 +295,7 @@ s32 func_800E8918(u8 arg0, s32 arg1, f32* arg2, f32* arg3) {
 #endif
 
 void func_800E8A20(void) {
-    if (D_8012D600 != NULL) {
-        D_8012D600 = freelist_defrag(D_8012D600);
+    if (D_8012D600.list != NULL) {
+        D_8012D600.list = freelist_defrag(D_8012D600.list);
     }
 }

@@ -104,7 +104,43 @@ s32 func_80800194_changlerbossbubble(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/anglerboss/bubble/func_80800200_changlerbossbubble.s")
+#else
+// NONMATCHING: arg2 kept in a stack slot and reloaded (original holds it in s1: extra sw s1/lw s1, frame same), .rodata vs R_808005B0 label
+extern s32 func_800F7BC8(s32, s32, Unk80132ED0*);
+extern s32 actor_disableCollision(Actor*);
+extern void func_80101FDC(Actor*, u32);
+extern void func_80102FDC(Actor*, f32);
+extern f32 func_800F5BF0(s32, f32*);
+
+s32 func_80800200_changlerbossbubble(Actor* arg0, s32 arg1, Unk80132ED0* arg2)
+{
+    switch (arg1) {
+    case 0x2C:
+        func_80800334_changlerbossbubble(arg0);
+        break;
+    case 0x3E:
+        if (arg2->unk24_22 == 0) {
+            if (func_80800194_changlerbossbubble(arg2->unk18_5)) {
+                if (func_800F7BC8(arg2->unk18_5, 0x6F, arg0->unk0) == 2) {
+                    actor_disableCollision(arg0);
+                    func_80101FDC(arg0, 2);
+                    ((f32*)arg0->actorData)[0] = 3.0f;
+                    arg0->unk6C_0 = arg2->unk18_5;
+                    func_80102FDC(arg0, func_800F5BF0(arg0->unk6C_0, arg0->position) * 0.015f);
+                    break;
+                }
+            }
+        }
+        func_80800334_changlerbossbubble(arg0);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 extern void _subaddieaudioquick_entrypoint_2(Actor*, f32*, s32*);
 extern s32 rand_iBounded(s32, s32);

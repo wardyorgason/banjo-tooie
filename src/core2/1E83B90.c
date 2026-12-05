@@ -226,7 +226,24 @@ void func_800AA7FC(UnkAA7FC *arg0, s32 *arg1, s32 *arg2, UnkAA7FCList **arg3, s3
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAAE0.s")
+#else
+// NONMATCHING: the 3-iteration loop is unrolled differently (ours 5x, original once with addiu a1,a1,16); register numbers and sb offsets 0/1/2/-1 vs 0/1/2/3 only
+void func_800AAAE0(u8 *arg0) {
+    f32 *src;
+
+    src = D_80127938;
+    do {
+        arg0[0] = (u8)(u32)src[9];
+        arg0[1] = (u8)(u32)src[10];
+        arg0[2] = (u8)(u32)src[11];
+        arg0[3] = (u8)(u32)src[12];
+        src += 4;
+        arg0 += 4;
+    } while (src != D_80127968);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD28.s")
@@ -335,7 +352,202 @@ void func_800AAFEC(f32 *arg0, f32 *arg1, s32 *arg2, s32 *arg3, f32 *arg4) {
     ml_getdiff_vec3f(arg4, arg1, arg0);
 }
 
+typedef struct {
+    /* 0x0 */ u16 idx[3];
+    /* 0x6 */ u16 pad6;
+    /* 0x8 */ u32 flags;
+} UnkAB0BCTri;
+
+typedef struct {
+    /* 0x0 */ u16 start;
+    /* 0x2 */ u16 count;
+} UnkAB0BCCell;
+
+extern f32 D_80125614;
+extern f32 D_80125618;
+extern f32 mlAbsF(f32);
+extern f32 ml_vec3f_dot_product(f32 *, f32 *);
+extern void func_800AA3B4(u16 *, u8 *);
+extern void func_800AA7FC(UnkAA7FC *, s32 *, s32 *, UnkAA7FCList **, s32 ***);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB0BC.s")
+#else
+// NONMATCHING: register allocation ($f24 eps spilled), stack slot offsets, constant reloads on the continue paths, scheduling
+s32 func_800AB0BC(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 arg5) {
+    UnkAA7FCList *list;
+    UnkAB0BCCell **end;
+    UnkAB0BCCell **it;
+    UnkAB0BCTri *tri;
+    UnkAB0BCTri *triEnd;
+    UnkAB0BCCell *cell;
+    u16 *r;
+    s32 lo[3];
+    s32 hi[3];
+    f32 dir[3];
+    f32 v[3][3];
+    f32 e1[3];
+    f32 e2[3];
+    f32 n[3];
+    f32 hit[3];
+    f32 d0[3];
+    f32 d1[3];
+    f32 a[3];
+    f32 b[3];
+    f32 rad;
+    f32 da;
+    f32 db;
+    f32 fn;
+    f32 den;
+    f32 t;
+    f32 s;
+    f32 f14;
+    f32 f1;
+    f32 big;
+    f32 eps;
+    u8 *verts;
+    s16 *p0;
+    s16 *p1;
+    s16 *p2;
+    s32 x0;
+    s32 x1;
+    s32 x2;
+    s32 i;
+    s32 k;
+    s32 k2;
+
+    r = NULL;
+    rad = (f32)(u32) * (u16 *)((u8 *)arg1 + 0x14);
+    func_800AAFEC(arg2, arg3, lo, hi, dir);
+    for (i = 0; i < 3; i++) {
+        if ((f32)hi[i] <= -rad || rad <= (f32)lo[i]) {
+            return 0;
+        }
+    }
+    func_800AA7FC((UnkAA7FC *)arg0, lo, hi, &list, (s32 ***)&end);
+    big = D_80125614;
+    eps = D_80125618;
+    for (it = (UnkAB0BCCell **)list; it < end; it++) {
+        cell = *it;
+        tri = (UnkAB0BCTri *)((u8 *)arg0 + cell->start * 12 + ((UnkAA7FC *)arg0)->unk10 * 4 + 0x18);
+        triEnd = tri + cell->count;
+        for (; tri < triEnd; tri++) {
+            if (tri->flags & arg5) {
+                continue;
+            }
+            verts = (u8 *)arg1 + 0x18;
+            p0 = (s16 *)(verts + (tri->idx[0] << 4));
+            p1 = (s16 *)(verts + (tri->idx[1] << 4));
+            p2 = (s16 *)(verts + (tri->idx[2] << 4));
+            x0 = p0[0];
+            x1 = p1[0];
+            x2 = p2[0];
+            if (x0 < lo[0] && x1 < lo[0] && x2 < lo[0]) {
+                continue;
+            }
+            if (hi[0] < x0 && hi[0] < x1 && hi[0] < x2) {
+                continue;
+            }
+            v[0][0] = x0;
+            v[1][0] = x1;
+            v[2][0] = x2;
+            x0 = p0[1];
+            x1 = p1[1];
+            x2 = p2[1];
+            if (x0 < lo[1] && x1 < lo[1] && x2 < lo[1]) {
+                continue;
+            }
+            if (hi[1] < x0 && hi[1] < x1 && hi[1] < x2) {
+                continue;
+            }
+            v[0][1] = x0;
+            v[1][1] = x1;
+            v[2][1] = x2;
+            x0 = p0[2];
+            x1 = p1[2];
+            x2 = p2[2];
+            if (x0 < lo[2] && x1 < lo[2] && x2 < lo[2]) {
+                continue;
+            }
+            if (hi[2] < x0 && hi[2] < x1 && hi[2] < x2) {
+                continue;
+            }
+            v[0][2] = x0;
+            v[1][2] = x1;
+            v[2][2] = x2;
+            ml_getdiff_vec3f(e1, v[1], v[0]);
+            ml_getdiff_vec3f(e2, v[2], v[0]);
+            ml_vec3f_cross_product(n, e1, e2);
+            if (big < mlAbsF(n[0]) || big < mlAbsF(n[1]) || big < mlAbsF(n[2])) {
+                n[0] = n[0] * eps;
+                n[1] = n[1] * eps;
+                n[2] = n[2] * eps;
+            }
+            ml_getdiff_vec3f(d0, arg2, v[0]);
+            ml_getdiff_vec3f(d1, arg3, v[0]);
+            da = ml_vec3f_dot_product(d0, n);
+            db = ml_vec3f_dot_product(d1, n);
+            if (0.0f <= da && 0.0f <= db) {
+                continue;
+            }
+            if (da <= 0.0f && db <= 0.0f) {
+                continue;
+            }
+            if (tri->flags & 0x10000) {
+                if (da < 0.0f) {
+                    n[0] = -n[0];
+                    n[1] = -n[1];
+                    n[2] = -n[2];
+                }
+            }
+            fn = -ml_vec3f_dot_product(v[0], n);
+            da = ml_vec3f_dot_product(n, dir);
+            if (0.0f <= da) {
+                continue;
+            }
+            t = -(ml_vec3f_dot_product(n, arg2) + fn) / da;
+            if (t <= 0.0f) {
+                continue;
+            }
+            if (1.0f <= t) {
+                continue;
+            }
+            ml_vec3f_assign_value(hit, dir[0] * t + arg2[0], dir[1] * t + arg2[1], dir[2] * t + arg2[2]);
+            f1 = mlAbsF(n[0]);
+            i = 1;
+            if (mlAbsF(n[1]) < f1) {
+                i = 0;
+            }
+            f1 = mlAbsF(n[2]);
+            if (mlAbsF(n[i]) < f1) {
+                i = 2;
+            }
+            k = (i + 1) % 3;
+            k2 = (i + 2) % 3;
+            ml_vec3f_assign_value(a, hit[k] - v[0][k], e1[k], e2[k]);
+            ml_vec3f_assign_value(b, hit[k2] - v[0][k2], e1[k2], e2[k2]);
+            f14 = 1.0f / (a[1] * b[2] - a[2] * b[1]);
+            s = (a[0] * b[2] - a[2] * b[0]) * f14;
+            if (s < 0.0f || 1.0f < s) {
+                continue;
+            }
+            t = (a[1] * b[0] - a[0] * b[1]) * f14;
+            if (t < 0.0f || 1.0f < t || 1.0f < s + t) {
+                continue;
+            }
+            ml_vec3f_copy(arg3, hit);
+            r = (u16 *)tri;
+            ml_vec3f_copy(arg4, n);
+            func_800AAFEC(arg2, arg3, lo, hi, dir);
+        }
+    }
+    if (r != NULL) {
+        ml_vec3f_normalizeMagnitude(arg4);
+    }
+    func_800AA3B4(r, (u8 *)arg1);
+    return (s32)r;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AB868.s")
@@ -846,7 +1058,191 @@ s32 func_800AC848(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *a
 }
 #endif
 
+extern void ml_vec3f_getNormalized(f32 *, f32 *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AC978.s")
+#else
+// NONMATCHING: arg3 radius kept in $f30 and arg2 spilled instead of s7, frame 456 vs 448, register allocation and scheduling
+s32 func_800AC978(void *arg0, void *arg1, f32 *arg2, f32 arg3, f32 *arg4, s32 arg5) {
+    UnkAA7FCList *list;
+    UnkABCE0Cell **end;
+    UnkABCE0Cell **it;
+    UnkABCE0Tri *tri;
+    UnkABCE0Tri *triEnd;
+    UnkABCE0Cell *cell;
+    UnkABCE0Tri *r;
+    u16 *ip;
+    f32 lo[3];
+    f32 hi[3];
+    f32 vmin[3];
+    f32 vmax[3];
+    f32 v[3][3];
+    f32 vv[3];
+    f32 a[3];
+    f32 b[3];
+    f32 n[3];
+    f32 acc[3];
+    f32 eq[9];
+    f32 d[3][3];
+    f32 *p;
+    f32 *p2;
+    f32 *q;
+    f32 *rr;
+    u8 *verts;
+    f32 scale;
+    f32 lim;
+    f32 r2;
+    f32 f;
+    f32 f1;
+    f32 f2;
+    f32 f14;
+    f32 s;
+    f32 t;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    f = arg3 + 0.5f;
+    for (i = 0; i < 3; i++) {
+        lo[i] = arg2[i] - f;
+        hi[i] = arg2[i] + f;
+    }
+    scale = (f32)(u32) * (u16 *)((u8 *)arg1 + 0x14);
+    for (i = 0; i < 3; i++) {
+        if (hi[i] <= -scale || scale <= lo[i]) {
+            return 0;
+        }
+    }
+    r = NULL;
+    ml_vec3f_clear(acc);
+    func_800AA4D4((UnkAA7FC *)arg0, lo, hi, &list, (s32 ***)&end);
+    for (it = (UnkABCE0Cell **)list; it < end; it++) {
+        cell = *it;
+        tri = (UnkABCE0Tri *)((u8 *)arg0 + cell->start * 12 + ((UnkAA7FC *)arg0)->unk10 * 4 + 0x18);
+        triEnd = tri + cell->count;
+        for (; tri < triEnd; tri++) {
+            if (tri->flags & arg5) {
+                continue;
+            }
+            verts = (u8 *)arg1 + 0x18;
+            ip = tri->idx;
+            p = v[0];
+            do {
+                ml_vec3s_to_vec3f(p, (s16 *)(verts + (*ip << 4)));
+                p += 3;
+                ip++;
+            } while (p < v[0] + 9);
+            ml_vec3f_copy(vmin, v[0]);
+            ml_vec3f_copy(vmax, v[0]);
+            for (k = 1; k < 3; k++) {
+                for (j = 0; j < 3; j++) {
+                    f = v[k][j];
+                    if (f < vmin[j]) {
+                        vmin[j] = f;
+                    }
+                    if (vmax[j] < f) {
+                        vmax[j] = f;
+                    }
+                }
+            }
+            if (hi[0] < vmin[0] || vmax[0] < lo[0] || hi[1] < vmin[1] || vmax[1] < lo[1] || hi[2] < vmin[2] || vmax[2] < lo[2]) {
+                continue;
+            }
+            ml_getdiff_vec3f(eq, v[1], v[0]);
+            ml_getdiff_vec3f(eq + 3, v[2], v[0]);
+            ml_vec3f_cross_product(n, eq, eq + 3);
+            ml_vec3f_normalizeMagnitude(n);
+            if (n[0] == 0.0f && n[1] == 0.0f && n[2] == 0.0f) {
+                continue;
+            }
+            lim = arg3 - 0.5f;
+            ml_getdiff_vec3f(d[0], arg2, v[0]);
+            if (tri->flags & 0x10000) {
+                if (ml_vec3f_dot_product(d[0], n) < 0.0f) {
+                    n[0] = -n[0];
+                    n[1] = -n[1];
+                    n[2] = -n[2];
+                }
+            }
+            f = ml_vec3f_dot_product(d[0], n);
+            if (lim <= mlAbsF(f)) {
+                continue;
+            }
+            vv[0] = arg2[0] - n[0] * f;
+            vv[1] = arg2[1] - n[1] * f;
+            vv[2] = arg2[2] - n[2] * f;
+            f1 = mlAbsF(n[0]);
+            i = 1;
+            if (mlAbsF(n[1]) < f1) {
+                i = 0;
+            }
+            f1 = mlAbsF(n[2]);
+            if (mlAbsF(n[i]) < f1) {
+                i = 2;
+            }
+            k = (i + 1) % 3;
+            ml_vec3f_assign_value(a, vv[k] - v[0][k], eq[k], eq[3 + k]);
+            k = (i + 2) % 3;
+            ml_vec3f_assign_value(b, vv[k] - v[0][k], eq[k], eq[3 + k]);
+            f14 = 1.0f / (a[1] * b[2] - a[2] * b[1]);
+            s = (a[0] * b[2] - a[2] * b[0]) * f14;
+            if (0.0f <= s && s <= 1.0f) {
+                t = (a[1] * b[0] - a[0] * b[1]) * f14;
+                if (0.0f <= t && t <= 1.0f && s + t <= 1.0f) {
+                    r = tri;
+                    ml_vec3f_add(acc, n);
+                    continue;
+                }
+            }
+            r2 = arg3 * arg3;
+            p = d[0];
+            p2 = v[0];
+            do {
+                ml_getdiff_vec3f(p, arg2, p2);
+                if (ml_vec3f_magnitude_sq(p) < r2) {
+                    r = tri;
+                    ml_vec3f_add(acc, n);
+                    break;
+                }
+                p += 3;
+                p2 += 3;
+            } while (p < d[0] + 9);
+            if (p < d[0] + 9) {
+                continue;
+            }
+            q = eq;
+            rr = d[0];
+            i = 0;
+            do {
+                k = (i + 1) % 3;
+                ml_getdiff_vec3f(q, v[k], v[i]);
+                f1 = ml_vec3f_magnitude_sq(q);
+                ml_vec3f_normalizeMagnitude(q);
+                f2 = ml_vec3f_dot_product(q, rr);
+                if (0.0f <= f2 && f2 * f2 <= f1) {
+                    vv[0] = rr[0] - q[0] * f2;
+                    vv[1] = rr[1] - q[1] * f2;
+                    vv[2] = rr[2] - q[2] * f2;
+                    if (ml_vec3f_magnitude_sq(vv) < r2) {
+                        r = tri;
+                        ml_vec3f_add(acc, n);
+                        break;
+                    }
+                }
+                i++;
+                q += 3;
+                rr += 3;
+            } while (i != 3);
+        }
+    }
+    if (r != NULL) {
+        ml_vec3f_getNormalized(arg4, acc);
+    }
+    func_800AA3B4((u16 *)r, (u8 *)arg1);
+    return (s32)r;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD1AC.s")
@@ -879,14 +1275,139 @@ s32 func_800AD1AC(void *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 *a
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD2C8.s")
-
 extern void ml_vec3s_to_vec3i(s32 *, s16 *);
 extern void ml_getdiff_vec3i(s32 *, s32 *, s32 *);
 extern void ml_vec3i_cross_product(f32 *, s32 *, s32 *);
 extern s32 ml_vec3i_is_equal(s32 *, s32 *);
 extern u8 *func_800B2190(void *);
 extern void func_800AA7FC(UnkAA7FC *, s32 *, s32 *, UnkAA7FCList **, s32 ***);
+
+typedef struct {
+    /* 0x00 */ s16 e[9];
+    /* 0x12 */ s16 pad;
+} UnkAD2C8Entry;
+
+typedef struct {
+    /* 0x000 */ UnkAD2C8Entry ent[64];
+    /* 0x500 */ UnkAD2C8Entry *cursor;
+} UnkAD2C8Table;
+
+extern UnkAD2C8Table D_80127990;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD2C8.s")
+#else
+// NONMATCHING: frame 312 vs 296 and stack slots, registers, strength reduction of the output copy loop, reject-branch tail merge
+s32 func_800AD2C8(UnkAA7FC *arg0, void *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 **arg5, s32 arg6, f32 arg7) {
+    UnkAA7FCList *list;
+    UnkABCE0Cell **end;
+    UnkABCE0Cell **it;
+    UnkABCE0Tri *tri;
+    UnkABCE0Tri *triEnd;
+    UnkABCE0Cell *cell;
+    UnkAD2C8Entry *p;
+    s32 B[3];
+    s32 A[3];
+    s32 ivec[3];
+    s32 tmin[3];
+    s32 tmax[3];
+    s32 tv[9];
+    s32 d1[3];
+    s32 d2[3];
+    f32 n[3];
+    u8 *verts;
+    s16 *w;
+    s32 *lo;
+    s32 *hi;
+    s32 count;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    count = 0;
+    for (i = 0; i < 3; i++) {
+        B[i] = (s32)(arg2[i] - arg4[i]);
+        A[i] = (s32)(arg3[i] - arg4[i]);
+        ivec[i] = (s32)arg4[i];
+    }
+    func_800AA7FC(arg0, B, A, &list, (s32 ***)&end);
+    verts = func_800B2190(arg1);
+    D_80127990.cursor = D_80127990.ent;
+    for (it = (UnkABCE0Cell **)list; it < end; it++) {
+        cell = *it;
+        tri = (UnkABCE0Tri *)((u8 *)arg0 + cell->start * 12 + arg0->unk10 * 4 + 0x18);
+        triEnd = tri + cell->count;
+        for (; count < arg6 && tri < triEnd; tri++) {
+            if (tri->flags & 0x20020) {
+                continue;
+            }
+            w = (s16 *)(verts + (tri->idx[0] << 4));
+            tmax[0] = tmin[0] = w[0];
+            tmax[1] = tmin[1] = w[1];
+            tmax[2] = tmin[2] = w[2];
+            ml_vec3s_to_vec3i(tv, w);
+            for (k = 1; k < 3; k++) {
+                w = (s16 *)(verts + (tri->idx[k] << 4));
+                lo = tmin;
+                hi = tmax;
+                for (j = 0; j < 3; j++) {
+                    if (w[j] < lo[j]) {
+                        lo[j] = w[j];
+                    }
+                    if (hi[j] < w[j]) {
+                        hi[j] = w[j];
+                    }
+                }
+                ml_vec3s_to_vec3i(&tv[k * 3], w);
+            }
+            if (tmax[0] < B[0] || A[0] < tmin[0] || tmax[1] < B[1] || A[1] < tmin[1] || tmax[2] < B[2] || A[2] < tmin[2]) {
+                continue;
+            }
+            for (p = D_80127990.ent; p < D_80127990.cursor; p++) {
+                if (p->e[0] == tv[0] && p->e[1] == tv[1] && p->e[2] == tv[2] && p->e[3] == tv[3] && p->e[4] == tv[4] &&
+                    p->e[5] == tv[5] && p->e[6] == tv[6] && p->e[7] == tv[7] && p->e[8] == tv[8]) {
+                    break;
+                }
+            }
+            if (p != D_80127990.cursor) {
+                continue;
+            }
+            ml_getdiff_vec3i(d1, &tv[3], tv);
+            ml_getdiff_vec3i(d2, &tv[6], tv);
+            ml_vec3i_cross_product(n, d1, d2);
+            if (n[1] <= 0.0f) {
+                continue;
+            }
+            ml_vec3f_normalizeMagnitude(n);
+            if (n[1] < arg7) {
+                continue;
+            }
+            if (D_80127990.cursor - D_80127990.ent < 64) {
+                D_80127990.cursor->e[0] = tv[0];
+                D_80127990.cursor->e[1] = tv[1];
+                D_80127990.cursor->e[2] = tv[2];
+                D_80127990.cursor->e[3] = tv[3];
+                D_80127990.cursor->e[4] = tv[4];
+                D_80127990.cursor->e[5] = tv[5];
+                D_80127990.cursor->e[6] = tv[6];
+                D_80127990.cursor->e[7] = tv[7];
+                D_80127990.cursor->e[8] = tv[8];
+                D_80127990.cursor++;
+            }
+            if (count < arg6) {
+                for (i = 0; i < 3; i++) {
+                    for (j = 0; j < 3; j++) {
+                        (*arg5)[i * 3 + j] = ivec[j] + tv[i * 3 + j];
+                    }
+                }
+                *arg5 += 9;
+                count++;
+            }
+        }
+    }
+    return count;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AD894.s")

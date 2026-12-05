@@ -255,7 +255,43 @@ ActorData* chclinker_entrypoint_0()
 {
     return &D_808014D4_chclinker;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/clinker/func_8080045C_chclinker.s")
+#else
+// NONMATCHING: 0x7FFFFF mask hoisted into an extra saved reg (s2/s4) instead of rematerialised via $at; regs shifted, dead branch dropped
+s32 func_8080045C_chclinker(Actor** arg0)
+{
+    Unk80132ED0* unk;
+    ClinkerMem* mem;
+    Prop* props[0x28];
+    Actor* a;
+    s32 count;
+    s32 i;
+    s32 ret;
+
+    unk = (*arg0)->unk0;
+    count = _gccubesearch_entrypoint_9(0x2BA, props, 0x28);
+    if (count > 0) {
+        i = 0;
+        do {
+            a = func_801085CC(0x2C1, (s16*)props[i], ((PropC*)props[i])->flags >> 23);
+            a->scale = (f32)(((PropC*)props[i])->flags & 0x7FFFFF) * 0.01f;
+            mem = actor_getAdditionalMem(a, 0);
+            mem->unk0 = unk;
+            i++;
+        } while (i < count);
+    }
+    a = func_80106790(unk);
+    mem = actor_getAdditionalMem(a, 0);
+    mem->unk0 = (void*)count;
+    *arg0 = a;
+    ret = 0;
+    if (count != 0) {
+        ret = 1;
+    }
+    return ret;
+}
+#endif
 
 void func_80800574_chclinker(s32 arg0)
 {

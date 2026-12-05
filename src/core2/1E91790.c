@@ -23,7 +23,16 @@ typedef struct {
 	/* 0xC */ s32 unkC;
 	/* 0x10 */ f32 unk10[3];
 	/* 0x1C */ f32 unk1C;
-	/* 0x20 */ u8 pad20[0x30];
+	/* 0x20 */ u8 pad20[0xC];
+	/* 0x2C */ f32 unk2C;
+	/* 0x30 */ f32 unk30;
+	/* 0x34 */ s32 pad34;
+	/* 0x38 */ f32 unk38;
+	/* 0x3C */ s32 pad3C;
+	/* 0x40 */ f32 unk40;
+	/* 0x44 */ f32 unk44;
+	/* 0x48 */ f32 unk48;
+	/* 0x4C */ f32 unk4C;
 	/* 0x50 */ f32 unk50;
 	/* 0x54 */ void* unk54;
 	/* 0x58 */ void* unk58;
@@ -155,7 +164,167 @@ s32 func_800B8148(u8* arg0)
 	return tex;
 }
 
+typedef struct {
+	/* 0x0 */ u8 w;
+	/* 0x1 */ u8 yoff;
+	/* 0x2 */ u8 tw;
+	/* 0x3 */ u8 th;
+	/* 0x4 */ s32 off;
+} GlyphInfo800B81CC;
+
+#define GLYPH_LINE(n) ((((n) + 7) >> 3) & 0x1FF)
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B81CC.s")
+#else
+// NONMATCHING: register allocation (gfx pointer/scratch regs), frame 0x50 vs 0x38, scheduling of the command writes and clamp temporaries; same stores, constants and control flow
+s32 func_800B81CC(GraphicsBuffers* arg0, s32 arg1, s32 arg2, char arg3)
+{
+	s32 tex;
+	GlyphInfo800B81CC* gl;
+	u8* data;
+	u32 addr;
+	Gfx* gfx;
+	Gfx* p;
+	Gfx* rect;
+	Gfx* rect2;
+	s32 fmt;
+	f32 sx;
+	f32 xf;
+	f32 yf;
+	f32 w;
+	f32 h;
+	s16 xh;
+	s16 yh;
+	s16 xl;
+	s16 yl;
+	s32 ylraw;
+	s32 xhc;
+	s32 yhc;
+	s32 xlc;
+	s32 ylc;
+	s32 sOff;
+	s32 tOff;
+	s32 d;
+	s32 v;
+	s32 dd;
+
+	tex = func_800B8148((u8*)&arg3);
+	if (tex == 0) {
+		return 0;
+	}
+	gl = (GlyphInfo800B81CC*)func_800B0D6C((unkStruct800B0D58*)tex, (u8)arg3);
+	data = func_800B0D60((unkStruct800B0D58*)tex);
+	fmt = *(s32*)&D_801282C0.unk10;
+	addr = (u32)data + gl->off;
+	gfx = arg0->gfx;
+
+	if (fmt == 0x800) {
+		p = gfx++; p->words.w0 = 0xFD180000 | ((gl->w - 1) & 0xFFF); p->words.w1 = addr + 0x80000000;
+		p = gfx++; p->words.w0 = 0xF5180000 | (GLYPH_LINE(gl->tw * 2) << 9); p->words.w1 = 0x07080200;
+		p = gfx++; p->words.w0 = 0xE6000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF4000000; p->words.w1 = ((((gl->th - 1) << 2) & 0xFFF) | 0x07000000) | ((((gl->tw - 1) << 2) & 0xFFF) << 12);
+		p = gfx++; p->words.w0 = 0xE7000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF5180000 | (GLYPH_LINE(gl->tw * 2) << 9); p->words.w1 = 0x00080200;
+		p = gfx++; p->words.w0 = 0xF2000000; p->words.w1 = ((((gl->tw - 1) << 2) & 0xFFF) << 12) | (((gl->th - 1) << 2) & 0xFFF);
+	} else if (fmt == 0x200) {
+		p = gfx++; p->words.w0 = 0xFD700000 | ((gl->w - 1) & 0xFFF); p->words.w1 = addr + 0x80000000;
+		p = gfx++; p->words.w0 = 0xF5700000 | (GLYPH_LINE(gl->tw * 2) << 9); p->words.w1 = 0x07080200;
+		p = gfx++; p->words.w0 = 0xE6000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF4000000; p->words.w1 = ((((gl->th - 1) << 2) & 0xFFF) | 0x07000000) | ((((gl->tw - 1) << 2) & 0xFFF) << 12);
+		p = gfx++; p->words.w0 = 0xE7000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF5700000 | (GLYPH_LINE(gl->tw * 2) << 9); p->words.w1 = 0x00080200;
+		p = gfx++; p->words.w0 = 0xF2000000; p->words.w1 = ((((gl->tw - 1) << 2) & 0xFFF) << 12) | (((gl->th - 1) << 2) & 0xFFF);
+	} else if (fmt == 0x100) {
+		p = gfx++; p->words.w0 = 0xFD680000 | ((gl->w - 1) & 0xFFF); p->words.w1 = addr + 0x80000000;
+		p = gfx++; p->words.w0 = 0xF5680000 | (GLYPH_LINE(gl->tw) << 9); p->words.w1 = 0x07080200;
+		p = gfx++; p->words.w0 = 0xE6000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF4000000; p->words.w1 = ((((gl->th - 1) << 2) & 0xFFF) | 0x07000000) | ((((gl->tw - 1) << 2) & 0xFFF) << 12);
+		p = gfx++; p->words.w0 = 0xE7000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF5680000 | (GLYPH_LINE(gl->tw) << 9); p->words.w1 = 0x00080200;
+		p = gfx++; p->words.w0 = 0xF2000000; p->words.w1 = ((((gl->tw - 1) << 2) & 0xFFF) << 12) | (((gl->th - 1) << 2) & 0xFFF);
+	} else if (fmt == 0x40) {
+		p = gfx++; p->words.w0 = 0xFD880000 | ((gl->w - 1) & 0xFFF); p->words.w1 = addr + 0x80000000;
+		p = gfx++; p->words.w0 = 0xF5880000 | (GLYPH_LINE(gl->tw) << 9); p->words.w1 = 0x07080200;
+		p = gfx++; p->words.w0 = 0xE6000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF4000000; p->words.w1 = ((((gl->th - 1) << 2) & 0xFFF) | 0x07000000) | ((((gl->tw - 1) << 2) & 0xFFF) << 12);
+		p = gfx++; p->words.w0 = 0xE7000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF5880000 | (GLYPH_LINE(gl->tw) << 9); p->words.w1 = 0x00080200;
+		p = gfx++; p->words.w0 = 0xF2000000; p->words.w1 = ((((gl->tw - 1) << 2) & 0xFFF) << 12) | (((gl->th - 1) << 2) & 0xFFF);
+	} else if (fmt == 0x20) {
+		p = gfx++; p->words.w0 = 0xFD880000 | (((gl->w >> 1) - 1) & 0xFFF); p->words.w1 = addr + 0x80000000;
+		p = gfx++; p->words.w0 = 0xF5880000 | (GLYPH_LINE(gl->tw >> 1) << 9); p->words.w1 = 0x07080200;
+		p = gfx++; p->words.w0 = 0xE6000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF4000000; p->words.w1 = ((((gl->th - 1) << 2) & 0xFFF) | 0x07000000) | ((((gl->tw - 1) << 1) & 0xFFF) << 12);
+		p = gfx++; p->words.w0 = 0xE7000000; p->words.w1 = 0;
+		p = gfx++; p->words.w0 = 0xF5800000 | (GLYPH_LINE(gl->tw >> 1) << 9); p->words.w1 = 0x00080200;
+		p = gfx++; p->words.w0 = 0xF2000000; p->words.w1 = ((((gl->tw - 1) << 2) & 0xFFF) << 12) | (((gl->th - 1) << 2) & 0xFFF);
+	} else {
+		return 0;
+	}
+
+	sx = (f32)arg1;
+	xf = sx;
+	w = (f32)(u32)gl->tw * D_801282C0.size;
+	h = (f32)(u32)gl->th * D_801282C0.size;
+	if (D_801282C0.unk7 == 0 || D_801282C0.unk8 == 0) {
+		xf = sx - w * 0.5f;
+	}
+	yf = (f32)arg2 - (f32)(u32)gl->yoff * 0.5f;
+	if (D_801282C0.shaky != 0) {
+		xf += rand_fBounded(-2.0f, 2.0f);
+		yf += rand_fBounded(-2.0f, 2.0f);
+	}
+
+	rect = gfx++;
+	rect2 = gfx++;
+	xh = (s16)(s32)((xf + w) * 4.0f);
+	yh = (s16)(s32)((yf + h) * 4.0f);
+	xl = (s16)(s32)(xf * 4.0f);
+	ylraw = (s32)(yf * 4.0f);
+	yl = (s16)ylraw;
+	xhc = (xh > 0) ? xh : 0;
+	yhc = (yh > 0) ? yh : 0;
+	xlc = (xl > 0) ? xl : 0;
+	ylc = (yl > 0) ? yl : 0;
+	rect->words.w0 = 0xE4000000 | ((xhc & 0xFFF) << 12) | (yhc & 0xFFF);
+	rect->words.w1 = ((xlc & 0xFFF) << 12) | (ylc & 0xFFF);
+	rect2->words.w0 = 0xE1000000;
+
+	if (xl < 0) {
+		d = (s16)(s32)(1024.0f / D_801282C0.size);
+		if (d < 0) {
+			v = (xl * d) >> 7;
+			sOff = (v > 0) ? v : 0;
+		} else {
+			v = (xl * d) >> 7;
+			sOff = (v < 0) ? v : 0;
+		}
+	} else {
+		sOff = 0;
+	}
+	if (ylraw < 0) {
+		d = (s16)(s32)(1024.0f / D_801282C0.size);
+		if (d < 0) {
+			v = (yl * d) >> 7;
+			tOff = (v > 0) ? v : 0;
+		} else {
+			v = (yl * d) >> 7;
+			tOff = (v < 0) ? v : 0;
+		}
+	} else {
+		tOff = 0;
+	}
+	rect2->words.w1 = ((-sOff) << 16) | ((-tOff) & 0xFFFF);
+
+	p = gfx++;
+	p->words.w0 = 0xF1000000;
+	dd = (s32)(1024.0f / D_801282C0.size);
+	p->words.w1 = ((dd & 0xFFFF) << 16) | (dd & 0xFFFF);
+	arg0->gfx = gfx;
+	return (s32)w;
+}
+#endif
 
 void graphics_resetTextParams(void)
 {
@@ -293,7 +462,18 @@ void func_800B8FEC(void)
 	}
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B9038.s")
+void func_800B9038(void)
+{
+	func_800B8FEC();
+	D_80127128.ptr = heap_alloc(0x20);
+	((Unk80127128Data*)D_80127128.ptr)->unk8 = 0.0f;
+	((Unk80127128Data*)D_80127128.ptr)->unk0 = ((Unk80127128Data*)D_80127128.ptr)->unk4 = ((Unk80127128Data*)D_80127128.ptr)->unk8;
+	((Unk80127128Data*)D_80127128.ptr)->unk14 = 0.0f;
+	((Unk80127128Data*)D_80127128.ptr)->unkC = ((Unk80127128Data*)D_80127128.ptr)->unk10 = ((Unk80127128Data*)D_80127128.ptr)->unk14;
+	D_80127128.unkC = 0;
+	((Unk80127128Data*)D_80127128.ptr)->unk1C = heap_alloc(0x960);
+	((Unk80127128Data*)D_80127128.ptr)->unk18 = 0;
+}
 
 void func_800B90C8(void)
 {
@@ -492,4 +672,50 @@ void func_800B956C(void)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E91790/func_800B97A4.s")
+#else
+// NONMATCHING: float registers ($f0/$f2 swapped) and display-list store scheduling/registers only
+extern f32 D_801256AC;
+extern f32 D_801256B0;
+extern f32 D_80127160[3];
+extern f32 D_8012716C[10];
+void mlMtx_set_translation(f32, f32, f32);
+void func_800193C4(f32*, f32*);
+
+s32 func_800B97A4(GraphicsBuffers* arg0, Mtx** arg1, void* arg2)
+{
+	f32* v = (f32*)arg2;
+	Gfx* g;
+
+	ml_getdiff_vec3f(D_80127160, v, (f32*)&D_80127148);
+	if (D_801256AC < D_80127128.unk38 && D_80127128.unk38 < D_801256B0 &&
+	    -200.0f < v[1] &&
+	    D_801256AC < D_80127128.unk40 && D_80127128.unk40 < D_801256B0 &&
+	    func_800E3E8C((s32)v, D_80127128.unk50) != 0) {
+		mlMtx_set_translation(v[0], v[1], v[2]);
+		mlMtxApply(*arg1);
+		func_800193C4(D_8012716C, (f32*)D_80127128.unk58 + 3);
+		mlMtx_set_translation(D_80127128.unk44, D_80127128.unk48, D_80127128.unk4C);
+		mlMtxRotYaw(D_80127128.unk30);
+		mlMtxRotPitch(D_80127128.unk2C);
+		mlMtxTranslate(-((f32*)D_80127128.unk58)[3], -((f32*)D_80127128.unk58)[4], -((f32*)D_80127128.unk58)[5]);
+		mlMtxApply(*arg1);
+		g = arg0->gfx;
+		g->words.w0 = 0xDA380002;
+		g->words.w1 = (u32)*arg1;
+		arg0->gfx = g + 1;
+		*arg1 = (Mtx*)((u8*)*arg1 + 0x40);
+		g = arg0->gfx;
+		arg0->gfx = g + 1;
+		g->words.w0 = 0xDE000000;
+		g->words.w1 = osVirtualToPhysical(D_80127128.unk54);
+		g = arg0->gfx;
+		arg0->gfx = g + 1;
+		g->words.w1 = 0x40;
+		g->words.w0 = 0xD8380002;
+		return 1;
+	}
+	return 0;
+}
+#endif
