@@ -352,7 +352,7 @@ void func_80800B60_chtransparentfish(void) {
         p = props;
         do {
             TFT[i].key = (*p)->unk10_5;
-            TFT[i].val = _gspropctrl_entrypoint_8(*p) - 0x32;
+            TFT[i].unk4 = _gspropctrl_entrypoint_8(*p) - 0x32;
             i++;
             p++;
         } while (p < &props[count]);
