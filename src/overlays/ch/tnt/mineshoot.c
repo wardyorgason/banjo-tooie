@@ -265,7 +265,7 @@ void func_80800BF4_chtntmineshoot(Actor *, s32);
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/tnt/mineshoot/func_808005AC_chtntmineshoot.s")
 #else
 // NONMATCHING: bnel vs bne+nop at default, t8 vs t9, a1 from a2 vs zero, dead trailing b/li v0,1
-s32 func_808005AC_chtntmineshoot(Actor *arg0, s32 arg1)
+s32 func_808005AC_chtntmineshoot(Actor *arg0, s32 arg1, s32 arg2)
 {
     s32 ret;
 
@@ -292,7 +292,7 @@ s32 func_808005AC_chtntmineshoot(Actor *arg0, s32 arg1)
         return 1;
     case 0x3D:
         if ((s32)(*(u32 *)((u8 *)arg0 + 0x7C) << 19) < 0) {
-            func_80801F90_chtntmineshoot(&arg0, ret);
+            func_80801F90_chtntmineshoot(&arg0, arg2);
         }
         actor_mark_delete(arg0);
         break;
