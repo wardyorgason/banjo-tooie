@@ -142,6 +142,14 @@ void func_808000BC_chswampplatform(Actor* arg0)
             f = mlAbsF(func_800138D0((f2 + f2) * 360.0f)) * (f2 + f2) + 1.0f;
             arg0->actorData[6] = *(u32*)&f;
         }
+        func_80800804_chswampplatform(arg0);
+        _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
+        if (_sumumbofx_entrypoint_27(actor_getAdditionalMem(arg0, 1)) == 0) {
+            break;
+        }
+        _chglowbo_entrypoint_6();
+        func_80101FDC(arg0, 5);
+        _sumumbofx_entrypoint_16(actor_getAdditionalMem(arg0, 1), 3.0f);
         break;
     case 5:
         func_80800804_chswampplatform(arg0);
