@@ -289,7 +289,81 @@ s32 sukickball_entrypoint_8(Actor* arg0, s32 arg1)
     return *(s32*)(p + 0x10);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/kickball/sukickball_entrypoint_9.s")
+#else
+// NONMATCHING: -O0-ish original: ret kept in v1 with no spill, register names, branch-likely forms, addu operand order, li a1 vs lui at
+s32 sukickball_entrypoint_9(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    s32 ret;
+
+    ret = 0;
+    if (arg0->unk70_10 != 4) {
+        return ret;
+    }
+    switch (arg2) {
+    case 1:
+        *(s32*)(mem + arg1 * 4 + 0x20) += 2;
+        if (arg1 == 0 && mem[0x39] != 4) {
+            ret = 2;
+        } else if (mem[0x39] == 4 && rand_percentChance(0.5f)) {
+            ret = 2;
+        } else {
+            ret = 1;
+        }
+        break;
+    case 5:
+        *(s32*)(mem + arg1 * 4 + 0x20) += 4;
+        if (arg1 == 0 && mem[0x39] != 4) {
+            ret = 2;
+        } else if (mem[0x39] == 4 && rand_percentChance(0.5f)) {
+            ret = 2;
+        } else {
+            ret = 1;
+        }
+        break;
+    case 2:
+        *(s32*)(mem + arg1 * 4 + 0x20) -= 1;
+        if (*(s32*)(mem + arg1 * 4 + 0x20) < 0) {
+            *(s32*)(mem + arg1 * 4 + 0x20) = 0;
+        }
+        if (arg1 == 0 && mem[0x39] != 4) {
+            ret = 1;
+        } else if (mem[0x39] == 4 && rand_percentChance(0.5f)) {
+            ret = 1;
+        } else {
+            ret = 2;
+        }
+        break;
+    case 4:
+        *(s32*)(mem + arg1 * 4 + 0x20) -= 2;
+        if (*(s32*)(mem + arg1 * 4 + 0x20) < 0) {
+            *(s32*)(mem + arg1 * 4 + 0x20) = 0;
+        }
+        if (arg1 == 0 && mem[0x39] != 4) {
+            ret = 1;
+        } else if (mem[0x39] == 4 && rand_percentChance(0.5f)) {
+            ret = 1;
+        } else {
+            ret = 2;
+        }
+        break;
+    }
+    if (ret == 1) {
+        if (*(f32*)mem <= 0.0f) {
+            func_800C4140(0x7FFF453A, arg0->position, 0x3E800640);
+            *(f32*)mem = 1.0f;
+        }
+    } else if (ret == 2) {
+        if (*(f32*)(mem + 4) <= 0.0f) {
+            func_800C4140(0x7FFF453B, arg0->position, 0x3E800640);
+            *(f32*)(mem + 4) = 1.0f;
+        }
+    }
+    return ret;
+}
+#endif
 
 void sukickball_entrypoint_10(Actor* arg0, s32 arg1, s32 arg2)
 {

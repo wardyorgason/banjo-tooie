@@ -1,4 +1,5 @@
 #include "core2/1EE4270.h"
+#include "ba/playerstate.h"
 
 extern f32 D_80136F20[3];
 extern f32 D_80136F30[3];
@@ -29,7 +30,7 @@ f32 func_800EC708(Unk80132ED0*);
 s32 func_800BF340(f32*, f32*, f32*, s32, f32);
 s32 func_8010AD4C(Actor*, f32*, s32, s32);
 s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
-s32 func_8010AAC0(Actor*, s32, s32, s32);
+s32 func_8010AAC0(Actor*, f32*, s32, s32);
 s32 func_8010AE9C(Actor*, f32*, s32, s32);
 s32 func_8010B1F4(Actor*, f32*, s32, s32);
 s32 func_8010B410(Actor*, f32*, s32, s32);
@@ -85,7 +86,60 @@ void func_8010AA9C(f32* arg0) {
     ml_vec3f_copy(arg0, D_80136F40);
 }
 
+void func_800D4584(ba_unknown_94_s*, f32*, f32*, f32*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010AAC0.s")
+#else
+// NONMATCHING: -O0 original: args homed and reloaded from the stack (mine keeps arg0 in s0), frame 176 vs 248, unfilled delay slots, float mul operand order, sltu return vs v1/beqz tail
+s32 func_8010AAC0(Actor* arg0, f32* arg1, s32 arg2, s32 arg3) {
+    ba_unknown_94_s unk;
+    f32 sp4C[3];
+    f32 sp30[3];
+    s32 saved;
+    s32 type;
+    s32 res;
+
+    saved = func_8010A698(arg0);
+    func_8010A624(arg0);
+    unk.unk8 = func_800EC708(arg0->unk0);
+    type = arg2 & 0xF000;
+    if (type == 0x1000 || type == 0x3000 || type == 0x5000 || type == 0x6000) {
+        unk.unk8 = unk.unk8 * (0.6f * func_8010A40C(arg0));
+    } else {
+        unk.unk8 = unk.unk8 * (0.5f * func_8010A40C(arg0));
+    }
+    if (unk.unk8 * 1.25f < (f32)(*(s16 *)((u8 *)arg0->unk0 + 0x20))) {
+        unk.unk4 = (f32)(*(s16 *)((u8 *)arg0->unk0 + 0x20));
+    } else {
+        unk.unk4 = unk.unk8 * 1.25f;
+    }
+    unk.unk0 = NULL;
+    unk.unkC = 0;
+    unk.unk10 = 0;
+    unk.unk18[0] = 0;
+    unk.unk1C = 0;
+    unk.unk50 = 0;
+    unk.unk54 = 0;
+    unk.unk55 = 0;
+    unk.unk56 = 0;
+    unk.unk14 = arg0->unk14;
+    ml_getdiff_vec3f(sp4C, arg0->position, arg1);
+    func_800D4584(&unk, arg1, arg0->position, sp4C);
+    res = unk.unk55;
+    if (res != 0) {
+        ml_vec3f_copy(D_80136F30, unk.unk44);
+        if (!unk.unk54) {
+            ml_vec3f_getNormalized(sp30, sp4C);
+            if (-0.93969262f < ml_vec3f_dot_product(unk.unk44, sp30)) {
+                res = 0;
+            }
+        }
+    }
+    func_8010A654(arg0, saved);
+    return res != 0;
+}
+#endif
 
 s32 func_800CC6CC(u32, u32);
 

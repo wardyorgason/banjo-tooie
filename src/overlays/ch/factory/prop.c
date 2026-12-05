@@ -273,7 +273,44 @@ void func_80800674_chfactoryprop(Actor* arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/factory/prop/func_80800988_chfactoryprop.s")
+#else
+// NONMATCHING: -O0 original: arg0 homed to 0x48(sp) and reloaded before each use (mine keeps it in s0), frame 0x50 vs 0x48, unfilled delay slots
+void func_80800988_chfactoryprop(Actor* arg0)
+{
+    f32 sp3C[3];
+    f32 sp30[3];
+    s32 s;
+
+    if (func_800DB9B0() != 0) {
+        func_800E3980(sp30);
+    } else {
+        activePlayer_getCoords(sp30);
+    }
+    ml_vec3f_copy(sp3C, arg0->position);
+    sp3C[0] = sp30[0];
+    if (arg0->unk5F == 0) {
+        arg0->unk5F = func_800C4350(0, sp3C, D_80800D24_chfactoryprop);
+    }
+    switch (map_getCurrent()) {
+    case 0x10F:
+        s = 20000;
+        if (-1200.0f - sp30[0] < 0.0f) {
+            s = (s32)ml_map_f(-1200.0f - sp30[0], 0.0f, -800.0f, 20000.0f, 0.0f);
+        }
+        break;
+    case 0x110:
+        s = 20000;
+        if (0.0f < arg0->position[2] - sp30[1]) {
+            s = (s32)ml_map_f(arg0->position[2] - sp30[1], 0.0f, 4000.0f, 20000.0f, 0.0f);
+        }
+        break;
+    }
+    func_800C3058(arg0->unk5F, (s32)(s * func_800F12D4(*(f32 *)&arg0->actorData[4], 0.0f, 400.0f, 0.4f, 1.0f)));
+    func_800C4350(arg0->unk5F, sp3C, 0);
+}
+#endif
 
 s32 func_80800B44_chfactoryprop(Actor* arg0)
 {
