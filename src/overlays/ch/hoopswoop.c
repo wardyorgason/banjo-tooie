@@ -615,7 +615,7 @@ void func_80800D28_chhoopswoop(Actor* arg0, s32 arg1)
     if (flag == 0) {
         actor->position[1] = val + 80.0f;
     }
-    *(s32*)((u8*)actor + 0x2C) = randIdx;
+    *(s32*)((u8*)actor + 0x2C) = idx;
     actor->unk3C = arg0->unk0;
     *(u16*)((u8*)actor + 0x6E) = (*(u16*)((u8*)actor + 0x6E) & 0xFE00) | (*(u32*)((u8*)arg0 + 0x6C) & 0x1FF);
     if (found != 0) {
