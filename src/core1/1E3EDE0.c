@@ -520,7 +520,7 @@ Gfx *func_800286FC(Unk1E3EDE0_Hdr *arg0, s32 arg1, s32 arg2, Gfx *arg3)
 // NONMATCHING: scheduling, branch-likely and register names only
 f32 func_800287FC(Unk1E3EDE0* arg0, s32 arg1)
 {
-    volatile f32 sp4;
+    f32 sp4;
     f32 t;
 
     arg0->unk14 = arg0->unk14 + arg0->unk10 * (f32)arg1;
@@ -604,8 +604,8 @@ void func_80028A24(Unk1E3EDE0_S *arg0)
 // NONMATCHING: if/else arms emitted in the other order, branch-likely, registers and delay slots
 f32 func_80028B74(s32 arg0)
 {
-    volatile f32 sp4;
-    volatile f32 sp0;
+    f32 sp4;
+    f32 sp0;
 
     sp0 = 1.0f;
     if (arg0 < 0)
