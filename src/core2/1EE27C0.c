@@ -829,7 +829,7 @@ void func_8010A2FC(Actor *arg0, f32 *arg1, f32 *arg2)
     {
         p = func_80101080();
         best = 100000000.0f;
-        for (i = i - 1; i != 0; i--)
+        for (; i != 0; i--)
         {
             ml_vec3f_copy(vec, p);
             d = ml_vec3f_distance_sq(vec, arg2);
