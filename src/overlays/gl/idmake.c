@@ -64,6 +64,7 @@ void *func_80800000_glidmake(void *arg0);
 void glidmake_entrypoint_2(GlIdMake *arg0, s32 arg1, s16 *arg2, s16 *arg3)
 {
     u8 *vtx;
+    u8 *base;
     u8 *p;
     u8 *end;
     u8 *q;
@@ -73,11 +74,12 @@ void glidmake_entrypoint_2(GlIdMake *arg0, s32 arg1, s16 *arg2, s16 *arg3)
 
     ml_vec3s_clear(arg2);
     ml_vec3s_clear(arg3);
-    if (_dbid_entrypoint_2(func_800B274C(asset_load(arg0->unk0)), arg1) != NULL) {
-        vtx = func_800B2190(arg0->unk14);
+    vtx = _dbid_entrypoint_2(func_800B274C(asset_load(arg0->unk0)), arg1);
+    if (vtx != NULL) {
+        base = func_800B2190(arg0->unk14);
         end = vtx + 4 + *(s16 *)(vtx + 2) * 2;
         for (p = vtx + 4; p < end; p += 2) {
-            q = vtx + *(s16 *)p * 16;
+            q = base + *(s16 *)p * 16;
             min = (u8 *)arg2;
             max = (u8 *)arg3;
             for (i = 0; i < 6; i += 2) {
