@@ -291,8 +291,8 @@ void chflamer_entrypoint_2(Unk80132ED0* arg0, s32 arg1)
     if (spawn != NULL) {
         mem = actor_getAdditionalMem(spawn, 0);
         _subaddielink_entrypoint_1((s32*)((u8*)mem + 0x1B4), (s32)arg0);
-        *(f32*)((u8*)mem + 0x58) = rand_fBounded(4.0f, 6.0f);
-        *(u8*)((u8*)mem + 0x72) = (*(u8*)((u8*)mem + 0x72) & 0xFF03) | 4;
+        *(f32*)((u8*)spawn + 0x58) = rand_fBounded(4.0f, 6.0f);
+        *(u8*)((u8*)spawn + 0x72) = (*(u8*)((u8*)spawn + 0x72) & 0xFF03) | 4;
     }
 }
 #endif
