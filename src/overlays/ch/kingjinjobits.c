@@ -20,7 +20,91 @@ ActorData* chkingjinjobits_entrypoint_0()
 void func_8080000C_chkingjinjobits(s32 arg0) 
 {
 }
+s32 func_8010D23C();
+s32 func_8010C500(Actor*);
+void func_800BF744(s32, s32);
+s32 func_800BEA88(s32);
+void func_80101FDC(Actor*, u32);
+s32 timer_reachedZero(f32*);
+s32 flag_getValue(GameFlag);
+void flag_setValueFalse(GameFlag);
+void flag_setValueTrue(GameFlag);
+s32 _subaddiedialog_entrypoint_11(Unk80132ED0*, u32, u32, f32*, u32);
+void _capod_entrypoint_13(Unk80132ED0*, Unk80132ED0*, u32, u32);
+void _capod_entrypoint_14(void);
+void _glcutDll_entrypoint_0(void);
+void _glcutDll_entrypoint_7(u32);
+void _glcutDll_entrypoint_22(u32);
+void _glcutDll_entrypoint_12(u32);
+void _glcutDll_entrypoint_16(void);
+void _glid_entrypoint_0(s32, s32, void*, Unk80132ED0*);
+void _chkingjinjobits_entrypoint_1(Actor*, void*, void*, s32, Unk80132ED0*);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/kingjinjobits/func_80800014_chkingjinjobits.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_), and case 7 timer result spilled at sp+0x24 instead of sp+0x20
+void func_80800014_chkingjinjobits(Actor *arg0) {
+    s32 done;
+
+    switch (arg0->unk70_10) {
+    case 2:
+        if (func_8010D23C() && func_8010C500(arg0)) {
+            flag_setValueTrue(0x367);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x1537, 0x44, NULL, 0x97);
+            _capod_entrypoint_13(arg0->unk0, NULL, 9, 0x10);
+            func_80101FDC(arg0, 1);
+        }
+        break;
+    case 3:
+        if (arg0->unk64_19 && arg0->unk64_20) {
+            func_800F82D4(character_getActiveIndex(), 0);
+            _capod_entrypoint_14();
+            _glcutDll_entrypoint_0();
+            _glcutDll_entrypoint_7(0x18E);
+            _glcutDll_entrypoint_22(0x68);
+            _glcutDll_entrypoint_12(1);
+            _glcutDll_entrypoint_16();
+        }
+        break;
+    case 4:
+        if (flag_getValue(0x67A)) {
+            func_800BF744(3, 1);
+            flag_setValueTrue(0x360);
+            func_80101FDC(arg0, 5);
+        }
+        break;
+    case 5:
+        done = timer_reachedZero(&arg0->unk58);
+        _glid_entrypoint_0(func_800BEA88(0), 1, _chkingjinjobits_entrypoint_1, arg0->unk0);
+        if (done) {
+            func_800BF744(3, 0);
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 6:
+        if (flag_getValue(0x67B)) {
+            func_80101FDC(arg0, 7);
+            func_800BF744(3, 1);
+        }
+        _glid_entrypoint_0(func_800BEA88(0), 1, _chkingjinjobits_entrypoint_1, arg0->unk0);
+        break;
+    case 7:
+        done = timer_reachedZero(&arg0->unk58);
+        _glid_entrypoint_0(func_800BEA88(0), 1, _chkingjinjobits_entrypoint_1, arg0->unk0);
+        if (done) {
+            func_800BF744(1, 1);
+            func_800BF744(2, 0);
+            func_800BF744(3, 0);
+            flag_setValueFalse(0x360);
+            flag_setValueTrue(0x3B);
+            flag_setValueFalse(0x1A5);
+            actor_mark_delete(arg0);
+        }
+        break;
+    }
+}
+#endif
 
 s32 func_8080029C_chkingjinjobits(Actor *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
