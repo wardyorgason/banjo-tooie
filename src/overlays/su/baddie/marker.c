@@ -2,7 +2,7 @@
 
 typedef struct {
     /* 0x00 */ f32 pos[3];
-    /* 0x0C */ f32 unkC;
+    /* 0x0C */ u32 unkC;
     /* 0x10 */ f32 unk10;
     /* 0x14 */ f32 unk14;
 } Marker_subaddiemarker;
