@@ -434,7 +434,7 @@ s32 func_80800D50_chstonedartgunhead(Actor* arg0, s32 arg1, Unk80800D50* arg2)
 
     if (arg1 == 0x40) {
         if ((arg2->unk24 >> 22) == 0) {
-            func_80102424((Actor*)arg2, 9);
+            func_80102424(arg0, 9);
         }
         ret = 1;
     } else {
