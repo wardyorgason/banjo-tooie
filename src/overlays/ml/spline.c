@@ -387,7 +387,7 @@ f32 func_80801488_mlspline(f32 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4, f3
     s32 cnt;
 
     span = arg3 - arg2;
-    h = span * 0.16666667f;
+    h = span * 0.166666657f;
     a = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2);
     b = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg3);
     step = span * 0.5f;
