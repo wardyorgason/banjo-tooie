@@ -526,17 +526,17 @@ void func_8080086C_chgameselect(Actor* arg0, s32 arg1)
     case 1:
         func_80803D00_chgameselect(0, 3);
         break;
-    case 3:
-    case 4:
-        func_80800478_chgameselect(arg0, 1);
-        break;
     case 2:
     case 5:
     case 6:
     case 7:
     case 8:
     case 9:
+        break;
+    case 3:
+    case 4:
     default:
+        func_80800478_chgameselect(arg0, 1);
         break;
     }
 }
@@ -1287,7 +1287,7 @@ void func_808021E4_chgameselect(GameSelectBoxData* arg0)
 
 extern s32 B_80808558_chgameselect[];
 void _gczoombox_entrypoint_4(s32);
-void _gczoombox_entrypoint_7(s32, s32);
+void _gczoombox_entrypoint_7(s32, s32, s32*);
 void _gczoombox_entrypoint_9(s32);
 void _gczoombox_entrypoint_11(s32);
 void _gczoombox_entrypoint_10(s32);
@@ -1345,7 +1345,7 @@ void func_80802248_chgameselect(Actor* arg0)
             if (*(u8*)arg0->actorData[7] != 0) {
                 B_80808558_chgameselect[0] = arg0->actorData[3];
                 B_80808558_chgameselect[1] = arg0->actorData[7];
-                _gczoombox_entrypoint_7(arg0->actorData[4], 2);
+                _gczoombox_entrypoint_7(arg0->actorData[4], 2, B_80808558_chgameselect);
             } else {
                 _gczoombox_entrypoint_8(arg0->actorData[4], arg0->actorData[3]);
             }
@@ -1818,7 +1818,7 @@ void func_808030EC_chgameselect(Actor* arg0, void* arg1, s32 arg2, s32 arg3)
         func_80803048_chgameselect(arg0, arg1);
         break;
     case 3:
-        if (_gcnewoption_entrypoint_19((OptionState*)arg0, arg2) != 0)
+        if (_gcnewoption_entrypoint_19((OptionState*)arg1, arg2) != 0)
         {
             func_80803C60_chgameselect();
             temp = func_80106790(arg0->unk3C);
