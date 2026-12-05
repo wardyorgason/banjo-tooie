@@ -201,7 +201,7 @@ void func_80800700_chtoxicroomprops(Actor* arg0) {
 void func_80800758_chtoxicroomprops(Actor* arg0) {
     switch ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10) {
     case 1:
-        if (flag_getValue(0xA04) == 0 && flag_getValue(0x1BD) == 0) {
+        if (flag_getValue(0xA04) != 0 || flag_getValue(0x1BD) == 0) {
             func_80101FDC(arg0, 2);
             *(f32*)((u8*)arg0 + 0x28) = 8.0f;
         }
