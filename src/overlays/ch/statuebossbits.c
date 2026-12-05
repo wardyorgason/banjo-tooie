@@ -77,7 +77,7 @@ void func_80800038_chstatuebossbits(Actor* arg0) {
                     }
                 }
             }
-            ml_translateAngleDist(&arg0->position[0], arg0->rotation[0] + 180.0f, 100.0f);
+            ml_translateAngleDist(&arg0->position[0], arg0->rotation[1] + 180.0f, 100.0f);
             func_80800270_chstatuebossbits((u8*)arg0);
             actor_disableCollision(arg0);
             if (flag) {
