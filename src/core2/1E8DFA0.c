@@ -58,7 +58,7 @@ void ml_vec3f_to_vec3s(s16 dst[3], f32 src[3]);
 void ml_vec3f_assign_value(f32[3], f32, f32, f32);
 void func_800C3FC0(s32, f32, s32);
 s32 _idwater_entrypoint_1(void *);
-void func_800B9B50(void *);
+void func_800B9B50(void *, s32);
 
 typedef struct {
     /* 0x00 */ s16 unk0[3];
@@ -127,6 +127,7 @@ void func_800B4790(Struct_800B4790_Emitter *em);
 #else
 // NONMATCHING: float register allocation (1.0f rematerialised vs kept in $f22 for the bounce clamp), scheduling and temp registers only
 void func_800B4790(Struct_800B4790_Emitter *em) {
+    Struct_800B4790_Particle *prev;
     Struct_800B4790_Particle *p;
     f32 dt;
     f32 maxAge;
@@ -254,8 +255,9 @@ void func_800B4790(Struct_800B4790_Emitter *em) {
         if (em->unk20 <= 0.0f) {
             em->unk20 = rand_fBounded(em->unk54, em->unk58);
             if (em->unk90 < em->unk94) {
+                prev = em->unk90;
                 em->unk90++;
-                func_800B9B50(em);
+                func_800B9B50(em, (s32)prev);
             }
         }
         break;
@@ -264,8 +266,9 @@ void func_800B4790(Struct_800B4790_Emitter *em) {
         if (em->unk20 <= 0.0f) {
             em->unk20 = rand_fBounded(em->unk54, em->unk58);
             if ((em->unk94 - em->unk90) > 0) {
+                prev = em->unk90;
                 em->unk90++;
-                func_800B9B50(em);
+                func_800B9B50(em, (s32)prev);
             } else {
                 em->state = 2;
             }
