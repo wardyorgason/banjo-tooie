@@ -72,7 +72,7 @@ typedef struct {
 } NcPodUnk8b;
 s32 ncpod_entrypoint_16(s32, NcPodUnk8 *, s32, s32);
 s32 _ncpoducam_entrypoint_2(void *, s32, s32);
-void _ncpoducam_entrypoint_3(void *);
+void _ncpoducam_entrypoint_3(void *, s32);
 void _ncpoducam_entrypoint_4(void *, s32);
 
 void func_80800000_ncpod(NcPod *arg0)
@@ -508,7 +508,7 @@ void ncpod_entrypoint_12(NcPod *, s32);
 #else
 // NONMATCHING: arg1 load uses t7 where the original uses a1
 s32 _ncpoducam_entrypoint_2(void *, s32, s32);
-void _ncpoducam_entrypoint_3(void *);
+void _ncpoducam_entrypoint_3(void *, s32);
 void _ncpoducam_entrypoint_4(void *, s32);
 s32 func_8010FD88(s32);
 
@@ -523,7 +523,7 @@ s32 ncpod_entrypoint_20(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     _ncpoducam_entrypoint_4(cam, arg3);
     ncpod_entrypoint_19(pod, arg3);
     if (arg1 != 0) {
-        _ncpoducam_entrypoint_3(cam);
+        _ncpoducam_entrypoint_3(cam, arg1);
     }
     _ncpoducam_entrypoint_2(cam, arg0, arg2);
     func_8010FD88(arg0);
@@ -577,7 +577,7 @@ s32 ncpod_entrypoint_26(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
     }
     cam = (void *)_ncpoducam_entrypoint_1(pod->unk2);
     if (arg1 != 0) {
-        _ncpoducam_entrypoint_3(cam);
+        _ncpoducam_entrypoint_3(cam, arg1);
     }
     _ncpoducam_entrypoint_4(cam, arg4);
     _ncpoducam_entrypoint_2(cam, arg0, arg3);
