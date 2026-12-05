@@ -48,7 +48,69 @@ void func_8009CFE8(PlayerState *self)
     yaw_setIdeal(self, yaw_getIdeal(self) + t);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E76880/func_8009D088.s")
+#else
+// NONMATCHING: only the jump-table label differs (.rodata vs jtbl_80125354); code identical
+void func_8009D088(PlayerState *self)
+{
+    f32 sp24;
+
+    switch (self->unkFC->unk0) {
+    case 0:
+    case 2:
+        break;
+    case 1:
+        if (bastick_distance(self) != 0.0f) {
+            yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+        }
+        yaw_update(self);
+        break;
+    case 5:
+        if (bastick_distance(self) != 0.0f) {
+            yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self) + 180.0f);
+        }
+        yaw_update(self);
+        break;
+    case 3:
+        yaw_update(self);
+        break;
+    case 6:
+        func_8009CFE8(self);
+        yaw_update(self);
+        break;
+    case 4:
+        if (bastick_distance(self) != 0.0f) {
+            yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+            yaw_set(self, yaw_getIdeal(self));
+        }
+        yaw_update(self);
+        break;
+    case 7:
+        if (bastick_distance(self) != 0.0f) {
+            sp24 = bastick_getAngleRelativeToBanjo(self);
+            if (self->unkFC->unk4 <= mlAbsF(func_800F1DCC(yaw_getIdeal(self), sp24))) {
+                yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+            }
+        }
+        yaw_update(self);
+        break;
+    case 8:
+        if (bastick_distance(self) != 0.0f) {
+            yaw_setIdeal(self, bastick_getAngleRelativeToBanjo(self));
+        } else {
+            yaw_setIdeal(self, yaw_get(self));
+        }
+        yaw_update(self);
+        break;
+    case 9:
+        yaw_update(self);
+        break;
+    default:
+        break;
+    }
+}
+#endif
 
 void func_8009D2D8(PlayerState *self, s32 arg1)
 {
