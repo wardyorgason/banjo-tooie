@@ -133,7 +133,7 @@ void sucoaster_entrypoint_2(Actor *arg0)
                 }
             }
         }
-        v = func_80802760_sucoaster(arg0);
+        v = func_80802760_sucoaster((Actor *)mem);
         if (v != -1) {
             character_getCoords(v, (f32 *)((u8 *)arg0 + 0x18));
         }
