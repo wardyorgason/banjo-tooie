@@ -142,7 +142,107 @@ void transformation_setCurrentHealth(TransformationId arg0, s32 arg1)
     D_8011B640[temp_v0].currentHealth = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAE6C0/func_800D5034.s")
+#else
+// NONMATCHING: idx spilled to the stack (original keeps it in a3), register choice, frame size, scheduling, jump table label
+void func_800D5034(TransformationId arg0, TransformationId arg1)
+{
+    s32 cur;
+    s32 max;
+
+    s32 idx = (arg1 == TRANSFORM_9_FIRSTPERSON) ? 1 : arg1;
+
+    cur = D_8011B640[idx].currentHealth;
+    max = D_8011B640[idx].maxHealth;
+    switch (idx)
+    {
+        case 1:
+            switch (arg0)
+            {
+                case 0:
+                case 2:
+                case 6:
+                case 7:
+                case 8:
+                case 12:
+                case 15:
+                case 16:
+                case 18:
+                case 19:
+                    cur = max;
+                    break;
+                case 10:
+                case 11:
+                    cur = D_8011B640[11].currentHealth + D_8011B640[10].currentHealth;
+                    break;
+                case 1:
+                case 3:
+                case 4:
+                case 5:
+                case 9:
+                case 13:
+                case 14:
+                case 17:
+                default:
+                    break;
+            }
+            break;
+        case 2:
+            cur = 1;
+            break;
+        case 6:
+        case 7:
+        case 8:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
+            cur = max;
+            break;
+        case 10:
+        case 11:
+            if (arg0 == 0)
+            {
+                cur = max;
+                if (idx == 10)
+                {
+                    arg0 = 11;
+                }
+                else
+                {
+                    arg0 = 10;
+                }
+                transformation_setCurrentHealth(arg0, cur);
+            }
+            else
+            {
+                s32 v = D_8011B640[arg0].currentHealth;
+                cur = v / 2;
+                if (idx == 10)
+                {
+                    cur += v % 2;
+                }
+                if (cur == 0)
+                {
+                    cur = 1;
+                }
+            }
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 9:
+        default:
+            break;
+    }
+    transformation_setCurrentHealth(idx, cur);
+}
+#endif
 
 void transformation_setAllMaxHealth(void)
 {
