@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-s32 func_80021A00(s32);
-s32 func_80021AD0();
+void func_80021A00(s32);
+void func_80021AD0();
 
 #endif
 
