@@ -16,6 +16,7 @@ extern s32 func_800CAB70(f32 *, s16 *, s16 *);
 extern s32 func_800CACEC(f32 *, f32 *, f32);
 extern s32 func_800CAD9C(f32 *, f32, f32, f32);
 extern void func_800CAF34(f32 *);
+extern void func_800F274C(MtxF *);
 extern void func_800D9624(f32[4], f32[4]);
 extern void func_800D965C(f32[4], f32[4]);
 extern void func_80019224(f32 *, f32 *);
@@ -475,4 +476,60 @@ void func_800CB0E8(void *arg0, f32 *arg1, s32 arg2)
     ml_vec3f_copy(arg1, (f32 *)((u8 *)arg0 + 0x128 + arg2 * 12));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA3AA0/func_800CB124.s")
+#else
+// NONMATCHING: frame 0x40 vs 0x38 (compiler CSEs 2*near*far into a stack spill; original recomputes (near+near)*far and multiplies by a loaded 2.0), registers f16/f18 vs f14/f16, loop counter steps by 4 to 16 instead of 1 to 4
+u16 func_800CB124(s32 arg0, MtxF *arg1)
+{
+    f32 near;
+    f32 far;
+    f32 diff;
+    f32 scale;
+    f32 sum;
+    f32 *m;
+    s32 i;
+    u32 r;
+
+    near = FOFF((u8 *)arg0, 0xEC);
+    far = FOFF((u8 *)arg0, 0xF0);
+    if (near < 1.0f) {
+        near = 1.0f;
+    }
+    if (far < near + 100.0f) {
+        far = near + 100.0f;
+    }
+    diff = near - far;
+    scale = ((2.0f * near * far) / diff) * 0.5f;
+    if (scale > 32767.0f || scale < -32767.0f) {
+        if (scale > 32767.0f) {
+            scale = 32767.0f;
+        } else {
+            scale = -32767.0f;
+        }
+        scale = scale / 0.5f;
+        near = (-scale * far) / (2.0f * far - scale);
+        diff = near - far;
+    }
+    func_800F274C(arg1);
+    m = (f32 *)arg1;
+    sum = near + far;
+    m[0] = FOFF((u8 *)arg0, 0xF4) / FOFF((u8 *)arg0, 0xE8);
+    m[11] = -1.0f;
+    m[5] = FOFF((u8 *)arg0, 0xF4);
+    m[10] = sum / diff;
+    m[15] = 0.0f;
+    m[14] = ((near + near) * far) / diff;
+    for (i = 0; i < 16; i++) {
+        m[i] *= 0.5f;
+    }
+    if (sum <= 2.0f) {
+        return 0xFFFF;
+    }
+    r = (u16)(u32)(131072.0f / sum);
+    if (r == 0) {
+        r = 1;
+    }
+    return r;
+}
+#endif
