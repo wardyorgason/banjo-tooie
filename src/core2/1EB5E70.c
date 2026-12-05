@@ -675,7 +675,49 @@ void func_800DD728(GfxCtx_800DCF48 *arg0, s16 *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DD998.s")
+#else
+// NONMATCHING: frame 0x68 vs 0x70 (arg1 spilled to sp+0x6C instead of kept in s1/s0), mtx1/mtx2 in s7/s8 instead of sp+0x5C/0x58, cursor in s2 instead of s3, operand order of the DL address add; same calls in the same order
+void func_800DD998(GfxCtx_800DCF48 *arg0, s16 *arg1) {
+    void *mtx1;
+    void *mtx2;
+    s32 sp64;
+    s32 sp60;
+    s16 *cur;
+
+    sp64 = arg1[0x16];
+    sp60 = arg1[0x16];
+    mtx1 = mlMtx_get_stack_pointer();
+    mtx2 = func_80018BB4();
+    mlMtxApply(arg0->mtx);
+    cur = arg1;
+    do {
+        if (arg1[0x17]) {
+            if (arg1[0x17] & 1) {
+                if (cur[0x10]) {
+                    func_8010F070(mtx1, &sp60, cur[0x10]);
+                }
+                if (cur[0xA]) {
+                    func_8010F070(mtx2, &sp60, cur[0xA]);
+                }
+            }
+        }
+        if (D_8012CEC4) {
+            if (cur[0x10]) {
+                D_8012CEC4(mtx1, &sp64, cur[0x10]);
+            }
+            if (cur[0xA]) {
+                D_8012CEC4(mtx2, &sp64, cur[0xA]);
+            }
+        }
+        gSPDisplayList(arg0->gfx++, osVirtualToPhysical(&D_8012C960->dl[cur[4]]));
+        gSPMatrix(arg0->gfx++, arg0->mtx, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        cur++;
+    } while (cur[4] != 0);
+    arg0->mtx++;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DDB38.s")

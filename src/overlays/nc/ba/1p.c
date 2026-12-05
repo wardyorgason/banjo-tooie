@@ -57,6 +57,9 @@ s32 timer_reachedZero(f32 *);
 f32 func_800F130C(f32, f32, f32, f32, f32);
 f32 func_800F1DCC(f32, f32);
 void ncba1p_entrypoint_5(Ncba1p *, s32);
+void func_80110728(Ncba1p *, s32);
+void func_801107F0(Ncba1p *, f32 *);
+void func_80110818(Ncba1p *, f32 *);
 
 void func_808000A0_ncba1p(Ncba1p *arg0, f32 arg1[3], f32 arg2[3])
 {
@@ -180,7 +183,60 @@ void ncba1p_entrypoint_4(Ncba1p *arg0, s32 arg1)
     arg0->data->unk50 = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/nc/ba/1p/ncba1p_entrypoint_5.s")
+#else
+// NONMATCHING: switch constants held in a2/v1 in the original vs re-materialised in at here, some tests inverted (bne vs beq to the same block), beql vs beq for the case-2 test, and the tail `b` sits at the end of the previous case body; jal list identical
+void ncba1p_entrypoint_5(Ncba1p *arg0, s32 arg1)
+{
+    switch (arg0->data->unk4C)
+    {
+        case 1:
+            if (arg1 != 1)
+            {
+                func_8080004C_ncba1p(arg0, 0x62);
+            }
+            break;
+        case 3:
+            if (arg1 != 3)
+            {
+                func_8080004C_ncba1p(arg0, 0x63);
+            }
+            break;
+    }
+    switch (arg1)
+    {
+        case 1:
+            func_80110728(arg0, 1);
+            if (arg0->data->unk4C == 3)
+            {
+                ml_vec3f_copy(arg0->data->unk30, arg0->data->unk0);
+                ml_vec3f_copy(arg0->data->unk3C, arg0->data->unkC);
+            }
+            else
+            {
+                func_801107F0(arg0, arg0->data->unk0);
+                func_80110818(arg0, arg0->data->unkC);
+                func_801107F0(arg0, arg0->data->unk30);
+                func_80110818(arg0, arg0->data->unk3C);
+            }
+            arg0->data->unk48 = 1.0f;
+            arg0->data->unk51 = 0;
+            break;
+        case 2:
+            break;
+        case 3:
+            arg0->data->unk48 = 1.0f;
+            arg0->data->unk51 = 0;
+            break;
+        case 4:
+            func_801163A0(arg0, 1.0f);
+            func_80110728(arg0, 0);
+            break;
+    }
+    arg0->data->unk4C = arg1;
+}
+#endif
 
 void ncba1p_entrypoint_6(Ncba1p *arg0, f32 arg1[3])
 {

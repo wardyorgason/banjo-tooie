@@ -280,9 +280,75 @@ void func_80012B74(s32 arg0) {
     }
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012BB4.s")
+typedef struct dma_node {
+    struct dma_node* next;
+    struct dma_node* unk4;
+    s32 unk8;
+    s32 unkC;
+    u32 unk10;
+} dma_node;
 
-void func_80012BB4(void);
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2A0E0/func_80012BB4.s")
+#else
+// NONMATCHING: ret (arg0&1) spilled to sp+0x34 and t kept in s1, where the original keeps ret in s1 and spills t to sp+0x44; prev spill 0x3C vs 0x30; the original repeats `sw s0,4(t0)` (dead store) in the pool-link path; add.s/addu operand order; jal list identical
+u32 func_80012BB4(u32 arg0, s32 arg1, u32 arg2) {
+    dma_node* node;
+    dma_node* first;
+    dma_node* prev;
+    u32 t;
+    u32 ret;
+    s32 idx;
+
+    first = (dma_node*)D_80069A30.unk4;
+    prev = NULL;
+    node = first;
+    if (node != NULL) {
+        do {
+            if (arg0 < node->unk8) {
+                break;
+            }
+            prev = node;
+            if (node->unk8 + 0x200 >= (s32)(arg0 + arg1)) {
+                node->unkC = D_8006A148;
+                return osVirtualToPhysical((void*)(node->unk10 + arg0 - node->unk8));
+            }
+            node = node->next;
+        } while (node != NULL);
+    }
+    node = (dma_node*)D_80069A30.unk8;
+    if (node == NULL) {
+        return osVirtualToPhysical((void*)first);
+    }
+    D_80069A30.unk8 = (s32)node->next;
+    func_80020E74(node);
+    if (prev != NULL) {
+        func_80020E40(node, prev);
+    } else {
+        first = (dma_node*)D_80069A30.unk4;
+        D_80069A30.unk4 = (s32)node;
+        if (first != NULL) {
+            node->next = first;
+            node->unk4 = NULL;
+            first->unk4 = node;
+        } else {
+            node->next = NULL;
+            node->unk4 = NULL;
+        }
+    }
+    ret = arg0 & 1;
+    arg0 -= ret;
+    node->unk8 = arg0;
+    node->unkC = D_8006A148;
+    t = node->unk10;
+    idx = D_8006A14C;
+    D_8006A14C = idx + 1;
+    osPiStartDma((OSIoMesg*)&D_80069580[idx * 0x18], 1, 0, arg0, (void*)t, 0x200U, (OSMesgQueue*)&D_80069488);
+    return osVirtualToPhysical((void*)t) + ret;
+}
+#endif
+
+u32 func_80012BB4(u32 arg0, s32 arg1, u32 arg2);
 
 void (*func_80012D4C(Struct80069A30** arg0))(void) {
     if (D_80069A30.unk0 == 0) {
@@ -291,7 +357,7 @@ void (*func_80012D4C(Struct80069A30** arg0))(void) {
         D_80069A30.unk0 = 1;
     }
     *arg0 = &D_80069A30;
-    return func_80012BB4;
+    return (void (*)(void))func_80012BB4;
 }
 
 typedef struct struct_80069A30_node {
