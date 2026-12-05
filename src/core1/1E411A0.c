@@ -217,7 +217,7 @@ void func_8002A150(Unk1E411A0_Obj *, s32);
 void func_8002A318(Unk1E411A0_Obj *, s32, s32);
 s32 func_800E9054(s32);
 Unk1E411A0_Sound *func_80021794(void);
-void func_8002B684(Unk1E411A0_B *, s32, Unk1E411A0_Sound *);
+s32 func_8002B684(void *, s32, void *);
 void func_80028C04(s16 *, f32);
 void func_80020E74(Unk1E411A0_Node *);
 void func_80020E40(Unk1E411A0_Node *, void *);

@@ -25,7 +25,7 @@ typedef struct {
 
 extern Unk80026BE0Game *D_800411F4;
 Unk80026BE0Obj *func_80021794(void);
-void func_8002B684(Unk80026BE0B *arg0, s32 arg1, Unk80026BE0Obj *arg2);
+s32 func_8002B684(void *, s32, void *);
 u32 func_80021928(void *arg0);
 
 #ifndef NONMATCHING
