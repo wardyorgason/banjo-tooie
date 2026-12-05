@@ -539,13 +539,11 @@ Gfx *func_8002BD40(void *arg0, Gfx *arg1, s32 arg2, s32 *arg3) {
     for (i = 0; i < ent->unk14; i++) {
         node = list[i];
         snd = node->unk8;
-        /* the original re-tests the four-condition guard here, but both of its exits skip whenever snd != NULL,
-           so only the "no sound at all, actor 0" entries are emitted by this pass */
-        if (snd != NULL) {
-            continue;
-        }
-        if (arg2 != 0) {
-            continue;
+        /* emit the entries the first pass skipped: quiet sounds of this actor, and (actor 0) entries with no sound */
+        if (!(snd != NULL && snd->unk18 == arg2 && (snd->unk8 == NULL || snd->unk8->unk8C < 0x40))) {
+            if (snd != NULL || arg2 != 0) {
+                continue;
+            }
         }
         cmd = (u32 *)gfx;
         gfx = (Gfx *)func_8002AD60((Unk8002AD60Seq *)node, arg0, gfx);
