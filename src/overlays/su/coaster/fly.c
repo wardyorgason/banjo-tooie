@@ -552,7 +552,7 @@ void func_80800FA8_sucoasterfly(Unk80132ED0 *arg0, Unk80132ED0 *arg1)
     f32 sp30[3];
     f32 sp20[4];
 
-    actor = func_80106790(arg1);
+    actor = func_80106790(arg0);
     if (_sueggmisc_entrypoint_0(arg1))
     {
         _suegg_entrypoint_19(func_80106790(arg1), sp30);
