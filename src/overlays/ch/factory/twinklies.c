@@ -226,7 +226,7 @@ void func_808001A0_chfactorytwinklies(Actor* arg0)
         }
         return;
     case 7:
-        if (collectable_isCollected(1, 1)) {
+        if (collectable_isCollected(0x3B, 1)) {
             func_800F8300(character_getActiveIndex(), 2, NULL);
             *(s32*)((u8*)mem + 0xA4) = 0xCEB;
             *(s32*)((u8*)mem + 0xA8) = 0x46;
