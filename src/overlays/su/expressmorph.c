@@ -19,8 +19,15 @@ typedef struct {
     /* 0x09 */ u8 pad9[3];
 } SuExpressMorphData;
 
+/* the id table at D_8080132C is a 12-byte record per morph (the original steps 4, 0x10, 0x1C, 0x28) */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x04];
+    /* 0x04 */ s16 unk4;
+    /* 0x06 */ u8 pad6[0x06];
+} SuExpressMorphIdEntry;
+
 extern SuExpressMorphData D_80801320_suexpressmorph[];
-extern SuExpressMorphData D_8080132C_suexpressmorph[];
+extern SuExpressMorphIdEntry D_8080132C_suexpressmorph[];
 extern s16 D_80801324_suexpressmorph;
 extern u8 D_80801327_suexpressmorph[];
 extern u8 D_80801328_suexpressmorph[];
@@ -39,7 +46,9 @@ s32 func_80800000_suexpressmorph(s32 arg0) {
         return 0;
     }
     for (i = 0; i < 0x10; i++) {
-        if (arg0 == D_8080132C_suexpressmorph[i].unk4) {
+        s16 id = *(s16 *)((u8 *)D_8080132C_suexpressmorph + i * 12 + 4);
+
+        if (arg0 == id) {
             return i + 1;
         }
     }
