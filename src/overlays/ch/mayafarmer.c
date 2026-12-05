@@ -151,7 +151,7 @@ s32 func_80800228_chmayafarmer(Actor* arg0, s32 arg1, s16 arg2)
                 }
             }
             break;
-        case 0x11:
+        case 0x24:
             _gcdialogcamera_entrypoint_3(D_8080125C_chmayafarmer, *(f32*)((u8*)arg0 + 0x38));
             break;
         case 0x12:
@@ -161,7 +161,7 @@ s32 func_80800228_chmayafarmer(Actor* arg0, s32 arg1, s16 arg2)
                 func_808001CC_chmayafarmer(arg0, 4);
             }
             break;
-        case 0x23:
+        case 0x0F:
             node = func_800CBC3C(D_8080126C_chmayafarmer);
             count = (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
             if (count >= 9) {
