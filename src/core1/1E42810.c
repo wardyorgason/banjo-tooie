@@ -83,6 +83,7 @@ extern s16 D_8004138E[];
 extern u8 D_8007EA30;
 extern u8 D_8007EA31;
 extern u8 D_8007EA32;
+extern f32 D_80041D84;
 
 Gfx *func_8002B7C8(void *, s16 *, s16 *, s32, Gfx *);
 s16 func_8002BAAC(f32, f32, s32, s16 *);
@@ -164,7 +165,44 @@ s32 func_8002B684(Unk8002AD60Seq *arg0, s32 arg1, void *arg2) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002B7C8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002BAAC.s")
+#else
+// NONMATCHING: -O0 original; every argument and float temporary lives in a frame slot and is reloaded at each use,
+// the int results pass through 16-bit stack slots (mine uses sll/sra), empty delay slots, dead `b` tails; same
+// constants (1.0f, 2.0f, D_80041D84 = 65535.0f), same stores (sh -1 / sh 0 to arg3, sh of the truncated product),
+// same comparisons and the same IDO fp->int cast fixup.
+s16 func_8002BAAC(f32 arg0, f32 arg1, s32 arg2, s16 *arg3) {
+    f32 step;
+    f32 v;
+    s32 n;
+    s32 m;
+
+    if (arg2 == 0) {
+        if (arg0 <= arg1) {
+            *arg3 = -1;
+            return 0x7FFF;
+        }
+        *arg3 = 0;
+        return -0x8000;
+    }
+    step = 1.0f / (f32)arg2;
+    if (arg1 < 1.0f) {
+        arg1 = 1.0f;
+    }
+    if (arg0 <= 0.0f) {
+        arg0 = 1.0f;
+    }
+    v = (arg1 - arg0) * step * 2.0f;
+    n = (s16)(s32)v;
+    v = v - (f32)n + 1.0f;
+    m = (s16)(s32)v;
+    n = n + m;
+    v = v - (f32)m;
+    *arg3 = (s16)(s32)(D_80041D84 * v);
+    return n;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002BCBC.s")
