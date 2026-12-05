@@ -22,7 +22,7 @@ The byte-size table from the original project is not up to date. We did not rege
 
 - The NONMATCHING C is not fully validated. A review of each NONMATCHING function is pending.
   Some functions have known questions, for example a prototype that does not agree with its definition.
-- A ROM built from the NONMATCHING C (`make NONMATCHING=1`) does not boot yet. We are working on this.
+- A ROM built from the NONMATCHING C (`make NONMATCHING=1`) boots and runs the attract demo past frame 3000 in an emulator. Longer play is not tested yet.
 - Most names are placeholders, for example `func_800AF614` and `unk1C`. Few functions have real names.
 - Many functions were written with help from AI models. Each one was checked against the original assembly.
 
@@ -67,14 +67,14 @@ The default build uses the assembly. Thus the default build is always an exact m
 - Put a copy of Banjo-Tooie NTSC-U (SHA1 = af1a89e12b638b8d82cc4c085c8e01d4cba03fb3) in this folder. Name it `baserom.us.z64`.
 - Run `make setup` to decompress the ROM and split it.
 - Run `make` (with an optional job count) to build the ROM. The build compares the result with the original.
-- Run `make NONMATCHING=1` to build a ROM from the NONMATCHING C. This build does not compare the result.
+- Run `make` first, then `make NONMATCHING=1` to build a ROM from the NONMATCHING C. This build does not compare the result. It needs the map and ELF of the matching build.
 
 Do not add the ROM, the extracted assembly, or the assets to git.
 
 ## Next steps
 
 - Validate each NONMATCHING function.
-- Make the NONMATCHING ROM boot.
+- Test the NONMATCHING ROM for longer and in more levels.
 - Add build scripts and a progress report.
 - Give real names to functions and fields.
 
