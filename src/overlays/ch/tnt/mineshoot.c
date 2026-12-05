@@ -374,7 +374,7 @@ void func_80800830_chtntmineshoot(Actor *arg0, s32 arg1)
         d = ml_min_f(ml_vec3f_distance(coords, arg0->position), 2000.0f);
         a = d * 0.0005f;
         ((f32 *)arg0->actorData)[3] = arg0->scale * (1.0f - a) * 500.0f;
-        b = a * 0.67f + 0.33f;
+        b = a * 0.669999957f + 0.33f;
         c = (a * 200.0f + 200.0f) * arg0->scale;
         ml_vec3f_assign_value((f32 *)&arg0->actorData[4], 0.0f, c, 0.0f);
         ((f32 *)arg0->actorData)[7] = (-c - c) / b;
