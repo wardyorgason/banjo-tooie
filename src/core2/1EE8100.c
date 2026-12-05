@@ -162,7 +162,105 @@ void func_8010EACC(s32 arg0, s32 arg1, s32 arg2) {
 }
 #endif
 
+typedef struct {
+    /* 0x0 */ s16 unk0;
+    /* 0x2 */ s16 unk2;
+    /* 0x4 */ s16 unk4;
+    /* 0x6 */ u16 unk6;
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 unk9;
+    /* 0xA */ u8 unkA;
+    /* 0xB */ u8 unkB;
+    /* 0xC */ u8 unkC;
+    /* 0xD */ u8 unkD;
+    /* 0xE */ u8 unkE;
+    /* 0xF */ u8 unkF;
+} LightVert;
+
+typedef struct {
+    /* 0x0 */ u8 pad0[6];
+    /* 0x6 */ u8 unk6;
+    /* 0x7 */ u8 unk7;
+    /* 0x8 */ u8 unk8;
+    /* 0x9 */ u8 unk9;
+} LightEntry;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010EBE4.s")
+#else
+// NONMATCHING: registers (arg0/arg2 in s1/s0 instead of s0/s7), scheduling, and
+// D_80137080/D_8013709C bases re-materialised where the original keeps s8/$a1
+void func_8010EBE4(s32 arg0, s32 arg1, s32 arg2) {
+    LightEntry *light;
+    LightEntry *end;
+    LightVert *vert;
+    SpawnSlot *slot;
+    s32 r;
+    s32 g;
+    s32 b;
+    s32 dx;
+    s32 dy;
+    s32 dz;
+    s32 d2;
+    s32 d;
+    s32 scale;
+    s32 c;
+
+    end = (LightEntry *)(arg2 + func_800B2344(arg0) * 10);
+    vert = (LightVert *)(arg0 + 0x18);
+    if (D_80137080.unk11 != 0) {
+        for (light = (LightEntry *)arg2; light < end; light++, vert++) {
+            if ((vert->unk6 & 0x1000) == 0) {
+                r = D_80137080.unk4;
+                g = D_80137080.unk8;
+                b = D_80137080.unkC;
+                for (slot = D_8013709C; slot < D_80137080.unk14; slot++) {
+                    dx = slot->unk0 - vert->unk0;
+                    dy = slot->unk4 - vert->unk2;
+                    dz = slot->unk8 - vert->unk4;
+                    d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 < slot->unk10) {
+                        scale = 0x10000;
+                        d = (s32)(sqrtf((f32)d2) * 256.0f);
+                        if (slot->unkC < d) {
+                            scale = ((0x4000 - ((slot->unk14 * (d - slot->unkC)) >> 8)) << 16) >> 14;
+                        }
+                        r += (s32)(slot->unk18[0] * scale) >> 16;
+                        g += (s32)(slot->unk18[1] * scale) >> 16;
+                        b += (s32)(slot->unk18[2] * scale) >> 16;
+                    }
+                }
+                c = ((s32)(light->unk6 * r)) >> 8;
+                if (c >= 0x100) {
+                    c = 0xFF;
+                }
+                vert->unkC = c;
+                c = ((s32)(light->unk7 * g)) >> 8;
+                if (c >= 0x100) {
+                    c = 0xFF;
+                }
+                vert->unkD = c;
+                c = ((s32)(light->unk8 * b)) >> 8;
+                if (c >= 0x100) {
+                    c = 0xFF;
+                }
+                vert->unkE = c;
+            }
+        }
+    } else {
+        r = D_80137080.unk4;
+        g = D_80137080.unk8;
+        b = D_80137080.unkC;
+        for (light = (LightEntry *)arg2; light < end; light++, vert++) {
+            if ((vert->unk6 & 0x1000) == 0) {
+                vert->unkC = ((s32)(light->unk6 * r)) >> 8;
+                vert->unkD = ((s32)(light->unk7 * g)) >> 8;
+                vert->unkE = ((s32)(light->unk8 * b)) >> 8;
+            }
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010EECC.s")
