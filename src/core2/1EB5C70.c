@@ -1,11 +1,11 @@
 #include "common.h"
 
 typedef struct {
-    s32 unk0;
+    u32 unk0;
     s32 unk4;
     s32 unk8;
     s32* unkC;
-    s16 unk10;
+    u16 unk10;
 } Struct_D_8012C800;
 
 extern Struct_D_8012C800 D_8012C800;
