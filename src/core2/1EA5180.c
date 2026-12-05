@@ -567,7 +567,80 @@ s32 func_800CC6F4(s32 arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CCAB0.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x60 and no $s1..$s5 save order match; hi/lo (0.5f * arg3) are re-materialised in each
+// branch instead of computed once before the branch, the compare against the sub y uses the y local, `move v1,kind`
+// appears where the original keeps the kind in $t3, and loop ends use bc1fl like the original; calls and order identical
+s32 func_800CCAB0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    GcboundDllState *d = (GcboundDllState *)&D_8012AE80;
+    GcboundElem *elem;
+    GcboundSub *first;
+    GcboundSub *sub;
+    GcboundSub *end;
+    f32 y;
+    f32 hi;
+    f32 lo;
+    u32 mask;
+    u32 kind;
+
+    elem = &d->unkC[arg1];
+    if (!(elem->unk2 & 1)) {
+        return -1;
+    }
+    if (*(u8 *)((u8 *)d + elem->unk14 + 0x18) == 0) {
+        return -1;
+    }
+    first = (GcboundSub *)func_800CB8F0(elem);
+    y = *(f32 *)(arg0 + 4);
+    mask = arg4;
+    sub = first + arg2;
+    hi = y + (f32)arg3 * 0.5f;
+    lo = y - (f32)arg3 * 0.5f;
+    if (mask & 1) {
+        kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+        if ((kind & mask) != 0 && sub->unk4 <= hi && lo < sub->unk4 &&
+            func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+            return arg2;
+        }
+        end = (GcboundSub *)func_800CB910(elem);
+        for (sub = first; sub < end; sub++) {
+            kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+            if ((kind & mask) != 0 && sub->unk4 <= hi && lo < sub->unk4 &&
+                func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                return sub - first;
+            }
+        }
+    } else {
+        kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+        if ((kind & mask) != 0) {
+            if ((kind & 2) != 0 ||
+                (sub->unk4 - (f32)sub->unkE <= y &&
+                 y < sub->unk4 + (f32)sub->unkE)) {
+                if (func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                    return arg2;
+                }
+            }
+        }
+        end = (GcboundSub *)func_800CB910(elem);
+        for (sub = first; sub < end; sub++) {
+            kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+            if ((kind & mask) != 0) {
+                if ((kind & 2) != 0 ||
+                    (sub->unk4 - (f32)sub->unkE <= *(f32 *)(arg0 + 4) &&
+                     *(f32 *)(arg0 + 4) < sub->unk4 + (f32)sub->unkE)) {
+                    if (func_800EFC7C((f32 *)sub, (f32 *)arg0) < sub->unk10) {
+                        return sub - first;
+                    }
+                }
+            }
+        }
+    }
+    return -1;
+}
+#endif
 
 s32 func_800CCDF4(s32 arg0, s32 *arg1, s32 *arg2, s32 arg3, s32 arg4)
 {
