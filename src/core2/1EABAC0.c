@@ -237,14 +237,14 @@ void func_800D2574(void)
         }
         diff = (f32)s->unk4 - target;
         step = (diff >= 0.0f) ? 1.0f : -1.0f;
-        d = (diff < 8.0f) ? diff : 8.0f;
+        d = (diff < 8.0f) ? 8.0f : diff;
         if (1.0f < d * dt)
         {
             d = 1.0f;
         }
         else
         {
-            d = ((diff < 8.0f) ? diff : 8.0f) * dt;
+            d = ((diff < 8.0f) ? 8.0f : diff) * dt;
         }
         s->unk8 = target + step * d;
         func_800D22E0(s, i + 0xC0);
