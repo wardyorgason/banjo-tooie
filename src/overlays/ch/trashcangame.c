@@ -407,7 +407,7 @@ s32 func_8080093C_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
             return 1;
         case 0x30:
             return func_80801558_chtrashcangame(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
-        case 0x3C:
+        case 0x3D:
             func_808019EC_chtrashcangame(arg0, arg2);
             return 1;
         case 0xB:
@@ -442,7 +442,7 @@ s32 func_8080093C_chtrashcangame(Actor *arg0, s32 arg1, s32 arg2) {
             func_800BF744(1, 1);
             return 1;
         case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36: case 0x37:
-        case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3D: case 0x3E: case 0x3F:
+        case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C: case 0x3E: case 0x3F:
         case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46:
         case 0x47: case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D:
         case 0x4E: case 0x4F: case 0x50: case 0x51: case 0x53: case 0x54: case 0x55:
