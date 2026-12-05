@@ -195,11 +195,8 @@ void func_808004D8_chlagoonufoint(Unk80132ED0* arg0, s32 arg1)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808005D0_chlagoonufoint.s")
 #else
-// NONMATCHING: all args spilled to home slots and reloaded in the original; ours keeps them in registers (frame 0x28 vs 0x20), plus bnel vs bne
-s32 func_808005D0_chlagoonufoint(arg0, arg1, arg2)
-Actor* arg0;
-s32 arg1;
-s16 arg2;
+// NONMATCHING: arg0 kept in s0 instead of reloaded from its home slot (frame 0x28 vs 0x20)
+s32 func_808005D0_chlagoonufoint(Actor *arg0, s32 arg1, s32 arg2)
 {
     switch (arg1) {
     case 0xB:
@@ -212,7 +209,7 @@ s16 arg2;
         }
         return 3;
     case 0x2E:
-        switch (arg2) {
+        switch (*(s16 *)&arg2) {
         case 0xFF3:
             flag_setValue(0x9EE, 1);
             func_8080000C_chlagoonufoint(arg0, 2);
