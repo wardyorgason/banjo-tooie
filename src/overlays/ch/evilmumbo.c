@@ -44,6 +44,24 @@ extern s32 D_8080434C_chevilmumbo;
 extern s32 D_808044A8_chevilmumbo;
 extern u32 D_808044E4_chevilmumbo;
 extern f32 D_80804538_chevilmumbo;
+extern u32 D_8080415C_chevilmumbo;
+extern u32 D_8080416C_chevilmumbo;
+extern u32 D_80804178_chevilmumbo;
+extern u32 D_80804184_chevilmumbo;
+extern u32 D_808041A4_chevilmumbo;
+extern u32 D_808041D0_chevilmumbo;
+extern u32 D_808041DC_chevilmumbo;
+extern u32 D_808041E8_chevilmumbo;
+extern u32 D_808041F8_chevilmumbo;
+extern u32 D_80804244_chevilmumbo;
+extern u32 D_80804254_chevilmumbo;
+extern u32 D_8080426C_chevilmumbo;
+extern f32 D_80804388_chevilmumbo;
+extern f32 D_80804398_chevilmumbo;
+extern u32 D_808043A4_chevilmumbo;
+extern u32 D_808043B4_chevilmumbo;
+extern u32 D_808043C4_chevilmumbo;
+extern f32 D_808043D4_chevilmumbo;
 
 void func_808000BC_chevilmumbo(Actor*);
 void func_80800ECC_chevilmumbo(Actor*, s32);
@@ -622,7 +640,452 @@ void func_808011F4_chevilmumbo(Actor* actor)
 }
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/evilmumbo/func_8080129C_chevilmumbo.s")
+#else
+// NONMATCHING: stack slots (sp3C/pos) and instruction scheduling differ, rodata reloc vs R_ labels, last ml_map_f arg 0.0f built via mfc1 instead of li
+void func_8080129C_chevilmumbo(Actor* actor)
+{
+    f32 delta;
+    CHEVILMUMBO* mem;
+    f32 sp4C[3];
+    f32 sp3C;
+    f32* pos;
+
+    delta = time_getDelta();
+    mem = (CHEVILMUMBO*)actor_getAdditionalMem(actor, 0U);
+    if (actor->unk7C_12)
+    {
+        if (mem->unk85 == 1)
+        {
+            _subaddieskeleton_entrypoint_2(actor->unk0, 0xB, mem->unk78);
+        }
+        else
+        {
+            _subaddieskeleton_entrypoint_2(actor->unk0, 0xA, mem->unk78);
+        }
+    }
+    if ((func_8010D23C() != 0) && (func_8010D278() != 0x11))
+    {
+        func_8010D254((f32*)actor->actorData);
+    }
+    pos = actor->position;
+    actor->unk54 = func_800F1DF4(pos, (f32*)actor->actorData);
+    func_8008FB10(pos, actor->scale * 300.0f, actor->scale * -25.0f, actor->scale * 150.0f);
+    _suexpression_entrypoint_10(actor_getAdditionalMem(actor, 1U), actor->unk0, 0U);
+    switch (actor->unk70_10)
+    {
+        case 1:
+            actor->unk74_0 = 2;
+            mem->unk8F = 1;
+            mem->unk8E = 0;
+            if (func_80101E14(actor, 0.3f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_8080416C_chevilmumbo);
+            }
+            else if (func_80101E14(actor, 0.7f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_80804178_chevilmumbo);
+            }
+            if ((mem->unk90 == 0) && (activePlayer_includedInTransformMask(1) != 0))
+            {
+                if (_subaddiedialog_entrypoint_3(pos, (s32)actor->rotation[1], 0x1F4U, 0x5AU, 6) != 0)
+                {
+                    func_808007C4_chevilmumbo(actor, 2);
+                }
+            }
+            break;
+        case 2:
+            actor->unk74_0 = 2;
+            mem->unk8F = 1;
+            mem->unk8E = 0;
+            if (func_80101E14(actor, 0.3f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_8080416C_chevilmumbo);
+            }
+            else if (func_80101E14(actor, 0.7f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_80804178_chevilmumbo);
+            }
+            if ((mem->unk90 == 1) && (func_80101E14(actor, 0.999f) != 0))
+            {
+                func_808003DC_chevilmumbo(actor, 0);
+                actor->unk74_0 = 1;
+                actor->unk7A_9 = 3;
+                actor->unk7A_12 = 3;
+                actor->unk6C_0 = 0;
+                actor->unk70_22 = 1;
+                func_808007C4_chevilmumbo(actor, 3);
+            }
+            break;
+        case 3:
+            if (func_80101E14(actor, 0.2f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_80804184_chevilmumbo);
+            }
+            if (actor->unk6C_0 < 0x64)
+            {
+                actor->unk6C_0 = actor->unk6C_0 + 1;
+                if (actor->unk6C_0 < 0x14)
+                {
+                    actor->unk7A_9 = 3;
+                }
+                else if (actor->unk6C_0 < 0x28)
+                {
+                    actor->unk7A_9 = 2;
+                }
+                else if (actor->unk6C_0 < 0x3C)
+                {
+                    actor->unk7A_9 = 1;
+                }
+                else
+                {
+                    actor->unk7A_9 = 0;
+                    actor->unk7A_12 = 1;
+                }
+            }
+            else if ((rand_percentChance(0.3f) != 0) && (actor->unk7A_9 < 3))
+            {
+                actor->unk7A_12 = 1;
+            }
+            else if ((rand_percentChance(0.05f) != 0) && (actor->unk7A_9 > 0))
+            {
+                actor->unk7A_12 = 2;
+            }
+            if (func_80101E14(actor, 0.999f) != 0)
+            {
+                actor->unk74_0 = 1;
+                func_80800354_chevilmumbo(actor, 0x11DF, 0);
+                func_80800144_chevilmumbo(actor, 3, 1);
+                func_808007C4_chevilmumbo(actor, 4);
+            }
+            break;
+        case 5:
+            if (func_80101DDC(actor) != 0)
+            {
+                mem->unk8F = 0;
+                func_808007C4_chevilmumbo(actor, 6);
+                ml_vec3f_copy(pos, D_8080427C_chevilmumbo);
+            }
+            else if (func_80101E14(actor, 0.87f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_808041D0_chevilmumbo);
+            }
+            else if (func_80101E14(actor, 0.76f) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_808041DC_chevilmumbo);
+            }
+            else if (func_80101E4C(actor, &D_80804388_chevilmumbo) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_808041E8_chevilmumbo);
+            }
+            break;
+        case 17:
+            if (!actor->unk74_30)
+            {
+                func_8010D254(sp4C);
+                if ((-70.0f <= sp4C[1]) && (func_8008FA60(1, 0) != 0) && (func_80090248() != 0))
+                {
+                    func_800FDC28(1U);
+                    func_80090734(1, pos);
+                    func_808001F4_chevilmumbo(actor, 0xB, 0x20, NULL);
+                    func_80800354_chevilmumbo(actor, 0x11E2, 0);
+                    flag_setValueTrue(FLAG3_A33_UNK);
+                }
+            }
+            break;
+        case 6:
+            if (func_80101E14(actor, 0.79f) != 0)
+            {
+                mem->unk8E = 1;
+            }
+            if (rand_percentChance(0.2f) != 0)
+            {
+                if (mem->unk8D == 1)
+                {
+                    mem->unk8D = 2;
+                }
+                else
+                {
+                    mem->unk8D = 1;
+                }
+            }
+            if (func_80101DDC(actor) != 0)
+            {
+                _gcfrontend_entrypoint_9(0x2B);
+                flag_setValueTrue(FLAG_408_RETRY_BOSS_MINGY_JONGO);
+                func_808007C4_chevilmumbo(actor, 8);
+            }
+            else if (func_80101E4C(actor, &D_80804398_chevilmumbo) != 0)
+            {
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_808041F8_chevilmumbo);
+            }
+            break;
+        case 7:
+            func_80800E50_chevilmumbo(actor);
+            if (mem->unk90 == 3)
+            {
+                actor->unk74_29 = 0;
+                if (func_80800E50_chevilmumbo(actor) != 0)
+                {
+                    func_808003DC_chevilmumbo(actor, 0);
+                    func_808007C4_chevilmumbo(actor, 8);
+                }
+            }
+            else
+            {
+                actor->unk74_29 = 1;
+                if (func_80101E14(actor, 0.999f) != 0)
+                {
+                    func_808003DC_chevilmumbo(actor, 3);
+                }
+            }
+            break;
+        case 8:
+            if (func_80101E14(actor, 0.25f) != 0)
+            {
+                func_80108B04(actor, 2);
+            }
+            else if (func_80101E14(actor, 0.52f) != 0)
+            {
+                func_80108B04(actor, 1);
+                sp3C = rand_fBounded(18000.0f, 24000.0f);
+                func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + (((((s32)sp3C) >> 5) & 0x3FF) << 11) + 0x48F, pos, 0x138809C4U);
+            }
+            else if (func_80101E14(actor, 0.3f) != 0)
+            {
+                sp3C = rand_fBounded(18000.0f, 24000.0f);
+                func_800C4140((((u32)(rand_fBounded(0.95f, 1.05f) * 1023.0f)) << 21) + (((((s32)sp3C) >> 5) & 0x3FF) << 11) + 0x5F9, pos, 0x138809C4U);
+            }
+            else if (func_80101DDC(actor) != 0)
+            {
+                if (!actor->unk64_19)
+                {
+                    func_808003DC_chevilmumbo(actor, 2);
+                    func_808007C4_chevilmumbo(actor, 0xD);
+                }
+                else if (actor->unk6C_0 != 0)
+                {
+                    func_808007C4_chevilmumbo(actor, 9);
+                }
+                else
+                {
+                    func_808007C4_chevilmumbo(actor, 0x13);
+                }
+            }
+            func_80800E50_chevilmumbo(actor);
+            break;
+        case 13:
+            switch (mem->unk90)
+            {
+                case 2:
+                    if (flag_getValue(FLAG2_6AD_CURRENTLY_SHOWING_INTROTEXT) == 0)
+                    {
+                        func_808003DC_chevilmumbo(actor, 0xA);
+                    }
+                    break;
+                case 6:
+                    if (flag_getValue(FLAG3_A33_UNK) != 0)
+                    {
+                        func_808003DC_chevilmumbo(actor, 8);
+                    }
+                    break;
+                case 8:
+                case 10:
+                    break;
+            }
+            break;
+        case 9:
+            if (mem->unk90 == 0)
+            {
+                if (0.0f <= actor->unk58)
+                {
+                    actor->unk58 = actor->unk58 - delta;
+                }
+                else if (mem->unk93 >= 5)
+                {
+                    func_808007C4_chevilmumbo(actor, 8);
+                }
+                else
+                {
+                    func_808007C4_chevilmumbo(actor, 0xA);
+                }
+            }
+            func_80800E50_chevilmumbo(actor);
+            break;
+        case 19:
+            switch (mem->unk90)
+            {
+                case 0:
+                    if (0.0f <= actor->unk58)
+                    {
+                        actor->unk58 = actor->unk58 - delta;
+                    }
+                    else if (mem->unk93 >= 5)
+                    {
+                        func_808007C4_chevilmumbo(actor, 0xA);
+                    }
+                    else
+                    {
+                        func_808007C4_chevilmumbo(actor, 0xA);
+                    }
+                    break;
+                case 2:
+                    break;
+            }
+            func_80800E50_chevilmumbo(actor);
+            break;
+        case 10:
+            actor->unk58 = actor->unk58 + delta;
+            if (func_80101DDC(actor) != 0)
+            {
+                func_808007C4_chevilmumbo(actor, 0xB);
+                _subaddiefade_entrypoint_1(actor, 0);
+            }
+            else
+            {
+                _subaddiefade_entrypoint_1(actor, (s32)ml_map_f(func_80101F24(actor), 0.66f, 0.95f, 255.0f, 0.0f));
+                _subaddieaudioquick_entrypoint_3(actor, pos, &D_80804244_chevilmumbo, 0.19f);
+            }
+            if (func_80101F24(actor) < 0.95f)
+            {
+                func_808011F4_chevilmumbo(actor);
+            }
+            break;
+        case 11:
+            actor->unk58 = actor->unk58 + delta;
+            if (1.0f <= actor->unk58)
+            {
+                func_808007C4_chevilmumbo(actor, 0xC);
+            }
+            break;
+        case 12:
+            actor->unk58 = actor->unk58 + delta;
+            if (func_80101DDC(actor) != 0)
+            {
+                _subaddiefade_entrypoint_8(actor, 0xFF);
+                func_80800ECC_chevilmumbo(actor, 0);
+            }
+            else
+            {
+                _subaddiefade_entrypoint_1(actor, (s32)ml_map_f(func_80101F24(actor), 0.0f, 0.8f, 0.0f, 255.0f));
+                if (func_80101F24(actor) < 0.75f)
+                {
+                    func_808011F4_chevilmumbo(actor);
+                }
+            }
+            break;
+        case 14:
+            if ((0.0f < ((f32*)actor->actorData)[3]) || (((f32*)actor->actorData)[5] < actor->position[1]))
+            {
+                actor->position[1] += ((f32*)actor->actorData)[3] * delta;
+                ((f32*)actor->actorData)[3] = ((f32*)actor->actorData)[3] - (2500.0f * delta);
+            }
+            if (actor->position[1] < ((f32*)actor->actorData)[5])
+            {
+                actor->position[1] = ((f32*)actor->actorData)[5];
+            }
+            if (actor->position[1] == ((f32*)actor->actorData)[5])
+            {
+                if (func_80101DDC(actor) != 0)
+                {
+                    if (func_800DA9E4((GameFlag)0x423, 1) == 0)
+                    {
+                        func_808007C4_chevilmumbo(actor, 0x12);
+                    }
+                    else
+                    {
+                        func_808007C4_chevilmumbo(actor, 0xA);
+                    }
+                }
+            }
+            break;
+        case 18:
+            _subaddieaudioquick_entrypoint_3(actor, pos, &D_80804244_chevilmumbo, 0.19f);
+            break;
+        case 15:
+            _subaddieaudioquick_entrypoint_4(actor, pos, &D_80804244_chevilmumbo, &D_808043A4_chevilmumbo);
+            break;
+        case 16:
+            switch (mem->unk90)
+            {
+                case 0:
+                    sp3C = func_80101F24(actor);
+                    if ((0.25f < sp3C) && (sp3C < 0.6f))
+                    {
+                        _subaddieaudioloop_entrypoint_4(actor, pos, 1, &D_808041A4_chevilmumbo);
+                    }
+                    if (func_80101E14(actor, 0.6f) != 0)
+                    {
+                        _chexploder_entrypoint_3(actor, pos, 0U);
+                    }
+                    if (actor->unk7C_12)
+                    {
+                        if ((0.38f < func_80101F24(actor)) && (func_8001210C(1) != 0))
+                        {
+                            func_80800FF8_chevilmumbo(actor);
+                        }
+                        if (func_80101E14(actor, 0.9f) != 0)
+                        {
+                            func_808010C4_chevilmumbo(actor);
+                        }
+                    }
+                    if (func_80101E14(actor, 0.8f) != 0)
+                    {
+                        func_800FDC28(0U);
+                    }
+                    actor->unk58 = actor->unk58 - time_getDelta();
+                    if ((func_80101DDC(actor) != 0) && (actor->unk58 <= 0.0f))
+                    {
+                        func_808003DC_chevilmumbo(actor, 4);
+                    }
+                    break;
+                case 4:
+                    break;
+                case 7:
+                    if (flag_getValue(FLAG3_A32_UNK) == 0)
+                    {
+                        func_808003DC_chevilmumbo(actor, 5);
+                    }
+                    break;
+                case 9:
+                    break;
+            }
+            break;
+        case 4:
+        case 20:
+            break;
+    }
+    switch (func_801022E4(actor))
+    {
+        case 0x36E:
+            if (actor->unk74_29)
+            {
+                _subaddieaudioquick_entrypoint_4(actor, pos, &D_8080415C_chevilmumbo, &D_808043B4_chevilmumbo);
+            }
+            _subaddieaudioquick_entrypoint_3(actor, pos, &D_8080426C_chevilmumbo, 0.78f);
+            break;
+        case 0x480:
+            _subaddieaudioquick_entrypoint_4(actor, pos, &D_80804254_chevilmumbo, &D_808043C4_chevilmumbo);
+            break;
+        case 0x36C:
+            if (func_80101E4C(actor, &D_808043D4_chevilmumbo) != 0)
+            {
+                _subaddieaudioquick_entrypoint_4(actor, pos, &D_80804254_chevilmumbo, (u32*)&D_808043D4_chevilmumbo);
+            }
+            break;
+    }
+    if (((s32)actor->unk70_10 >= 7) && (actor->unk7A_9 == 3))
+    {
+        mem->unk8D = 2;
+    }
+    if (mem->unk92 == 1)
+    {
+        func_800D2498(0xFB, mem->unk93, 0);
+    }
+    func_80800000_chevilmumbo(actor);
+}
+#endif
 
 void func_808023E8_chevilmumbo(Actor* arg0) 
 {
