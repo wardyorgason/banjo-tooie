@@ -31,8 +31,14 @@ typedef struct {
     /* 0x14C */ s32 unk14C[32];
 } Struct1E3CA10_2;
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 pad2[2];
+    /* 0x04 */ s32 unk4;
+} Struct1E3CA10_3;
+
 void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1);
-void func_80025084(Struct1E3CA10 *arg0, void *arg1, s32 arg2);
+void func_80025084(Struct1E3CA10 *arg0, Struct1E3CA10_3 *arg1, s32 arg2);
 s32 func_80025224(Struct1E3CA10 *arg0, s32 arg1, void *arg2, s32 arg3);
 s32 func_80025668(void *arg0);
 void func_80025680(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
@@ -44,7 +50,43 @@ s32 func_80025DE4(Struct1E3CA10 *arg0, s32 arg1);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80024EE0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025084.s")
+#else
+// NONMATCHING: -O0 original; arg0..arg2, best, cur, bestidx and i all live in frame slots and are reloaded at each
+// use, every table index is recomputed from scratch, and the loops are `do {} while` with dead `b; nop` tails
+void func_80025084(Struct1E3CA10 *arg0, Struct1E3CA10_3 *arg1, s32 arg2)
+{
+    s32 best;
+    s32 cur;
+    s32 bestidx;
+    s32 i;
+
+    best = -1;
+    cur = arg0->unk10;
+    i = 0;
+    while (i < arg0->unk0->unk4) {
+        if ((arg0->unk4 >> i) & 1) {
+            if (arg0->unk14 != 0) {
+                arg0->unk158[i] -= cur;
+            }
+            if ((u32)arg0->unk158[i] < (u32)best) {
+                best = arg0->unk158[i];
+                bestidx = i;
+            }
+        }
+        i++;
+    }
+    func_80025224(arg0, bestidx, arg1, arg2);
+    arg1->unk4 = best;
+    arg0->unkC += best;
+    arg0->unk10 = best;
+    if (arg1->unk0 != 0x12) {
+        arg0->unk158[bestidx] += func_80025DE4(arg0, bestidx);
+    }
+    arg0->unk14 = 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025224.s")
 
@@ -110,7 +152,34 @@ void func_80025750(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025820.s")
+#else
+// NONMATCHING: -O0 original; the whole Struct1E3CA10 working copy lives in the frame (0x208 vs 0x228), arg0..arg2, i
+// and the event struct are spilled and reloaded, indices are recomputed per field, the exit test is `bne`/`b; nop`
+// instead of `beq`/`sltu`/`bnezl`, and the build keeps the copy and arg1 in s-registers
+void func_80025820(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, u32 arg2)
+{
+    Struct1E3CA10 local;
+    Struct1E3CA10_3 evt;
+    u32 i;
+
+    func_80024EE0(&local, arg0->unk0);
+    do {
+        arg1->unk0 = local.unk4;
+        arg1->unk4 = local.unkC;
+        arg1->unk8 = local.unk10;
+        for (i = 0; i < arg0->unk0->unk4; i++) {
+            arg1->unkC[i] = local.unk18[i];
+            arg1->unk8C[i] = local.unk98[i];
+            arg1->unk10C[i] = local.unk118[i];
+            arg1->unk12C[i] = local.unk138[i];
+            arg1->unk14C[i] = local.unk158[i];
+        }
+        func_80025084(&local, &evt, 0);
+    } while (evt.unk0 != 4 && (u32)local.unkC < arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_8002597C.s")
 
