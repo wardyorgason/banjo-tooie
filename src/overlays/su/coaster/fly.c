@@ -71,6 +71,8 @@ typedef struct {
 typedef struct {
     u8 pad0[0x24];
     f32 unk24;
+    f32 unk28[3];
+    f32 unk34;
 } FlyActor;
 
 typedef struct {
@@ -131,7 +133,324 @@ void sucoasterfly_entrypoint_2(Actor* arg0)
     func_80802128_sucoasterfly(arg0);
 }
 
+s32 timer_reachedZero(f32 *);
+void _suexpression_entrypoint_10(u32 *, Unk80132ED0 *, u32);
+void func_80801C44_sucoasterfly(Actor *, s32);
+s32 func_80801DD0_sucoasterfly(Actor *);
+s32 func_80801AB0_sucoasterfly(Actor *);
+s32 func_80801B90_sucoasterfly(Actor *);
+void func_808019A0_sucoasterfly(Actor *);
+void func_8080181C_sucoasterfly(Actor *);
+void func_80801A80_sucoasterfly(Actor *);
+void func_8080215C_sucoasterfly(Actor *);
+void func_80102BF8(Actor *, f32, f32, f32);
+s32 func_80102D98(Actor *, s32, s32, f32, f32, f32);
+s32 func_80102CF4(Actor *, f32);
+s32 rand_percentChance(f32);
+f32 _subaddiejoy_entrypoint_9(Actor *, f32 *, s32);
+f32 _subaddiejoy_entrypoint_3(Actor *);
+s32 _subaddierouteDll_entrypoint_4(Actor *);
+void _subaddierouteDll_entrypoint_5(Actor *, void *, u16, f32, f32, f32);
+void _subaddierouteDll_entrypoint_7(Actor *, void *, f32, f32, f32, s32);
+f32 func_80102D78(Actor *, f32 *);
+void ml_vec3s_to_vec3f(f32[3], s16[3]);
+f32 func_800F1DCC(f32, f32);
+f32 func_800F1FF0(f32, f32, f32, f32, f32);
+f32 ml_map_f(f32, f32, f32, f32, f32);
+s32 func_800F0008(f32 *, f32, f32 *, f32);
+void func_800EFCD8(f32[3], f32, f32);
+f32 ml_vec2f_magnitude(f32 *);
+s32 func_8010B990(Actor *, s32);
+s32 func_80101DDC(Actor *);
+void func_80101D7C(Actor *);
+s32 func_80107070(Actor *, s32);
+void _subaddiefade_entrypoint_3(Actor *);
+s32 func_801072A8(Actor *);
+s32 func_801072E4(Actor *);
+void func_8010D690(Actor *);
+f32 ml_vec3f_distance_sq(f32[3], f32[3]);
+
+typedef struct {
+    u8 pad0[6];
+    u16 unk6;
+    u8 pad8[4];
+    f32 unkC;
+    u8 unk10;
+    u8 pad11;
+    s16 unk12[3];
+} FlyMem3;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/coaster/fly/sucoasterfly_entrypoint_3.s")
+#else
+// NONMATCHING: frame size (160 vs 200), stack slot offsets, rodata labels (.rodata vs jtbl/R_), t6/t7 constant load schedule
+void sucoasterfly_entrypoint_3(Actor *arg0)
+{
+    FlyMem3 *mem;
+    f32 delta;
+    f32 yaw;
+    f32 sp94;
+    f32 sp98[3];
+    f32 sp84[3];
+    f32 sp68[3];
+    f32 sp54[3];
+    f32 sp48[3];
+    f32 sp64;
+    f32 sp44;
+    f32 sp40;
+    f32 spAC;
+    s32 flags;
+    f32 f;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    delta = time_getDelta();
+    if (((FlyFlags *)((u8 *)arg0 + 0x78))->unk2) {
+        return;
+    }
+    timer_reachedZero(&arg0->unk58);
+    yaw = arg0->rotation[1];
+    if (actor_getAdditionalMem(arg0, 1)) {
+        _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    }
+    switch (arg0->unk70_10) {
+    case 1:
+        func_80801C44_sucoasterfly(arg0, 0);
+        if (arg0->unk64_29) {
+            if (0.2f < _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3)) {
+                func_808014AC_sucoasterfly(arg0, 3);
+            }
+            func_80801DD0_sucoasterfly(arg0);
+        } else {
+            if (!func_80801AB0_sucoasterfly(arg0)) {
+                if (arg0->unk58 <= 0.0f) {
+                    if (rand_percentChance(0.02f)) {
+                        func_808014AC_sucoasterfly(arg0, 3);
+                    }
+                }
+            }
+            func_80102D98(arg0, 0x3F, 0, 0.3f, 20.0f, 40.0f);
+        }
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        func_808019A0_sucoasterfly(arg0);
+        break;
+    case 2:
+        func_80801C44_sucoasterfly(arg0, 0);
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        if (func_80102CF4(arg0, 6.0f)) {
+            func_808014AC_sucoasterfly(arg0, 3);
+        }
+        break;
+    case 3:
+        func_80801C44_sucoasterfly(arg0, 0);
+        if (arg0->unk64_29) {
+            spAC = _subaddiejoy_entrypoint_9(arg0, &arg0->unk54, 3);
+            func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+            if (spAC == 0.0f) {
+                func_808014AC_sucoasterfly(arg0, 1);
+            }
+            func_80801DD0_sucoasterfly(arg0);
+        } else {
+            if (_subaddierouteDll_entrypoint_4(arg0)) {
+                _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, func_80107C00() * 300.0f, 0x4802);
+                mem->unk10 = mem->unk6;
+            }
+            if (!func_80801AB0_sucoasterfly(arg0)) {
+                if (arg0->unk58 <= 0.0f) {
+                    if (rand_percentChance(0.02f)) {
+                        func_808014AC_sucoasterfly(arg0, 1);
+                    }
+                }
+            }
+            _subaddierouteDll_entrypoint_5(arg0, mem, mem->unk10, 0.1f, 4.0f, 150.0f);
+        }
+        func_808019A0_sucoasterfly(arg0);
+        break;
+    case 4:
+        func_80801C44_sucoasterfly(arg0, 0);
+        if (_subaddierouteDll_entrypoint_4(arg0)) {
+            arg0->unk54 = func_8010CD28(arg0);
+            _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, func_80107C00() * 300.0f, 0x4802);
+            mem->unk10 = mem->unk6;
+        }
+        _subaddierouteDll_entrypoint_5(arg0, mem, mem->unk10, 0.1f, 4.0f, 180.0f);
+        func_808019A0_sucoasterfly(arg0);
+        if (arg0->unk64_29) {
+            func_808014AC_sucoasterfly(arg0, 1);
+            break;
+        }
+        if (func_80801B90_sucoasterfly(arg0)) {
+            break;
+        }
+        if (!func_80102CF4(arg0, 20.0f)) {
+            break;
+        }
+        if (func_801021BC(arg0, 5)) {
+            func_808014AC_sucoasterfly(arg0, 5);
+        } else {
+            func_808014AC_sucoasterfly(arg0, 6);
+        }
+        break;
+    case 5:
+        func_80801C44_sucoasterfly(arg0, 1);
+        if (_subaddierouteDll_entrypoint_4(arg0)) {
+            arg0->unk54 = func_8010CD28(arg0);
+            _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, func_80107C00() * 300.0f, 0x4802);
+            mem->unk10 = mem->unk6;
+        }
+        _subaddierouteDll_entrypoint_5(arg0, mem, mem->unk10, 0.1f, 4.0f, 180.0f);
+        func_808019A0_sucoasterfly(arg0);
+        if (func_80801B90_sucoasterfly(arg0)) {
+            break;
+        }
+        if (func_80101DDC(arg0)) {
+            func_808014AC_sucoasterfly(arg0, 6);
+        }
+        break;
+    case 6:
+        sp94 = func_800F5BF0(character_getActiveIndex(), sp98);
+        func_80801C44_sucoasterfly(arg0, 0);
+        if (!func_800F0008(arg0->position, 300.0f, sp98, sp94)) {
+            func_80801A80_sucoasterfly(arg0);
+        }
+        if (arg0->unk64_29) {
+            if (_subaddiejoy_entrypoint_3(arg0) > 0.0f) {
+                f = func_800F1DCC(arg0->unk54, arg0->rotation[1]);
+                if (f < -30.0f) {
+                    arg0->unk54 = arg0->rotation[1] - 30.0f;
+                } else if (30.0f < f) {
+                    arg0->unk54 = arg0->rotation[1] + 30.0f;
+                }
+            }
+        } else {
+            arg0->unk54 = func_80102D78(arg0, (f32 *)arg0->actorData);
+        }
+        func_80102BF8(arg0, 0.1f, 4.0f, 180.0f);
+        if (func_80801B90_sucoasterfly(arg0)) {
+            break;
+        }
+        if (arg0->unk64_29) {
+            flags = 0x604027;
+        } else {
+            flags = 0x600307;
+        }
+        func_8080181C_sucoasterfly(arg0);
+        ml_getdiff_vec3f(sp84, (f32 *)arg0->actorData, arg0->position);
+        ml_vec3f_set_length(sp84, ((FlyActor *)arg0)->unk24);
+        func_800EFCD8(((FlyActor *)arg0)->unk28, arg0->rotation[1], ml_vec2f_magnitude(sp84));
+        ((FlyActor *)arg0)->unk28[1] = sp84[1];
+        if (func_8010B990(arg0, flags) & 0x24) {
+            func_808014AC_sucoasterfly(arg0, 8);
+            break;
+        }
+        if (func_800F20BC(arg0->rotation[1], func_80102D78(arg0, (f32 *)arg0->actorData), 100.0f)) {
+            break;
+        }
+        func_808014AC_sucoasterfly(arg0, 7);
+        break;
+    case 7:
+        if (arg0->unk64_29) {
+            flags = 0x604027;
+        } else {
+            flags = 0x600307;
+        }
+        func_80801C44_sucoasterfly(arg0, 0);
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        func_8080181C_sucoasterfly(arg0);
+        if (30.0f < ((FlyActor *)arg0)->unk24) {
+            ml_vec3f_set_length(((FlyActor *)arg0)->unk28, ((FlyActor *)arg0)->unk24);
+            if ((func_8010B990(arg0, flags) & 0x24) || ((FlyActor *)arg0)->unk24 == 0.0f) {
+                func_808014AC_sucoasterfly(arg0, 8);
+            }
+        } else {
+            if (*(u8 *)((u8 *)arg0 + 0x64) & 1) {
+                func_808014AC_sucoasterfly(arg0, 3);
+            } else {
+                func_808014AC_sucoasterfly(arg0, 8);
+            }
+        }
+        break;
+    case 8:
+        sp64 = time_getDelta() * (10.0f * mem->unkC);
+        func_80801C44_sucoasterfly(arg0, 0);
+        if (_subaddierouteDll_entrypoint_4(arg0)) {
+            ml_vec3s_to_vec3f(sp54, mem->unk12);
+            arg0->unk54 = func_80102D78(arg0, sp54);
+            _subaddierouteDll_entrypoint_7(arg0, mem, arg0->rotation[1], arg0->unk54, func_80107C00() * 300.0f, 0x4802);
+            mem->unk10 = mem->unk6;
+        }
+        _subaddierouteDll_entrypoint_5(arg0, mem, mem->unk10, 0.1f, 4.0f, 150.0f);
+        func_808019A0_sucoasterfly(arg0);
+        ml_vec3s_to_vec3f(sp68, mem->unk12);
+        if (func_80102CF4(arg0, 6.0f) || ml_vec3f_distance_sq(arg0->position, sp68) < sp64 * sp64) {
+            func_808014AC_sucoasterfly(arg0, 9);
+        }
+        break;
+    case 9:
+        sp44 = time_getDelta() * (10.0f * mem->unkC);
+        func_80801C44_sucoasterfly(arg0, 0);
+        func_80102BF8(arg0, 0.1f, 4.0f, 150.0f);
+        ml_vec3s_to_vec3f(sp48, mem->unk12);
+        if (ml_vec3f_distance_sq(arg0->position, sp48) < sp44 * sp44) {
+            *(u8 *)((u8 *)arg0 + 0x64) |= 1;
+            func_808014AC_sucoasterfly(arg0, 3);
+            break;
+        }
+        func_8080181C_sucoasterfly(arg0);
+        ml_getdiff_vec3f(((FlyActor *)arg0)->unk28, sp48, arg0->position);
+        ml_vec3f_set_length(((FlyActor *)arg0)->unk28, ((FlyActor *)arg0)->unk24);
+        func_8010B990(arg0, 0x4027);
+        break;
+    case 10:
+        func_8080215C_sucoasterfly(arg0);
+        func_80801C44_sucoasterfly(arg0, 2);
+        if (func_80101DDC(arg0)) {
+            if (((FlyMem2 *)mem)->unk10_19) {
+                func_808014AC_sucoasterfly(arg0, 8);
+            } else {
+                func_808014AC_sucoasterfly(arg0, 3);
+            }
+            func_80101D7C(arg0);
+        }
+        break;
+    case 11:
+        sp40 = time_getDelta();
+        func_8080215C_sucoasterfly(arg0);
+        ((FlyActor *)arg0)->unk34 += sp40 * -9800.0f;
+        ((FlyActor *)arg0)->unk28[1] += sp40 * ((FlyActor *)arg0)->unk34;
+        if (((FlyActor *)arg0)->unk28[1] < -1500.0f) {
+            ((FlyActor *)arg0)->unk28[1] = -1500.0f;
+        }
+        if (func_8010B990(arg0, 0x204007) & 0x28) {
+            func_808014AC_sucoasterfly(arg0, 0xC);
+        }
+        break;
+    case 12:
+        func_8080215C_sucoasterfly(arg0);
+        func_80801C44_sucoasterfly(arg0, 3);
+        if (func_80101DDC(arg0)) {
+            _subaddieDll_entrypoint_4(arg0, 0);
+            if (!func_80107070(arg0, 2)) {
+                func_808014AC_sucoasterfly(arg0, 0xD);
+                _subaddiefade_entrypoint_3(arg0);
+            }
+        }
+        break;
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+        func_8080215C_sucoasterfly(arg0);
+        break;
+    }
+    arg0->rotation[2] = func_800F1FF0(
+        arg0->rotation[2],
+        ml_map_f(func_800F1DCC(yaw, arg0->rotation[1]) * (1.0f / delta), -60.0f, 60.0f, -12.0f, 12.0f),
+        0.1f, 4.0f * delta, 120.0f * delta);
+    if (!func_801072A8(arg0) || func_801072E4(arg0)) {
+        func_8010D690(arg0);
+    }
+}
+#endif
 
 void *_sucoasterflydata_entrypoint_2(s32, s32 *);
 void _suexpression_entrypoint_13(void *, f32 *, f32 *);
