@@ -264,13 +264,13 @@ s32 func_808006B4_chklungophial(Actor *arg0, f32 *arg1, f32 *arg2)
             ml_vec3f_copy(arg1, sp38);
             return 1;
         }
-        if (mlAbsF(sp2C[0]) < 0.0001f) {
+        if (!(mlAbsF(sp2C[0]) < 0.0001f)) {
             return 0;
         }
-        if (mlAbsF(sp2C[2]) < 0.0001f) {
+        if (!(mlAbsF(sp2C[2]) < 0.0001f)) {
             return 0;
         }
-        if (mlAbsF(sp2C[1]) < 0.9999f) {
+        if (!(0.9999f < mlAbsF(sp2C[1]))) {
             return 0;
         }
         ml_vec3f_clear(arg2);
