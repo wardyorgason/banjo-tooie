@@ -29,7 +29,7 @@ extern void _chdoor_entrypoint_0(s32);
 extern void _chdoor_entrypoint_1(Actor*, s32, s32);
 extern s32 func_8010CA74(f32*, u32);
 extern s32 _subaddietaxi_entrypoint_16();
-extern s32 _gccubesearch_entrypoint_12(f32*, s32);
+extern s32 _gccubesearch_entrypoint_12(f32*, s32, f32*);
 
 void func_80800050_chfactorybattery(Actor*, s32);
 void func_80800760_chfactorybattery(Actor*);
@@ -92,7 +92,7 @@ s32 func_8080000C_chfactorybattery(Actor* arg0)
     f32* pos;
 
     pos = arg0->position;
-    ret = _gccubesearch_entrypoint_12(sp24, 0x28C);
+    ret = _gccubesearch_entrypoint_12(sp24, 0x28C, pos);
     ml_vec3f_copy(pos, sp24);
     return ret;
 }
