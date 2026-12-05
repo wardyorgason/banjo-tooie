@@ -269,7 +269,57 @@ void func_800175A0(u8 arg0) {
     func_80025668(D_80079FA0[arg0].unk8);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_800175F0.s")
+#else
+// NONMATCHING: identical instruction for instruction except the final decrement's scratch register
+// (original addiu t6,v0,-1, ours addiu t5,v0,-1)
+void func_800175F0(void) {
+    Struct274b *p;
+    s32 i;
+    u8 idx;
+
+    func_800E96B0(0);
+    p = D_80079FA0;
+    for (i = 0; i < 6; i++, p++) {
+        switch (p->unk20C) {
+        case 1:
+            if (p->unk2 != 0 && p->unk5 == 0 && p->unk4 == 0) {
+                func_80024E90(p->unk1E0);
+                if (p->unk3 != 0) {
+                    p->unk2 = 0;
+                }
+            } else {
+                p->unk5 = 0;
+            }
+            if (p->unk4 > 0) {
+                p->unk4--;
+            }
+            break;
+        case 0:
+            if (p->unk2 != 0 && p->unk4 == 0 && p->unk238 == 0) {
+                idx = i;
+                if (p->unk3 != 0) {
+                    func_80025F20(p->unk1E0);
+                    p->unk4 = 2;
+                } else {
+                    func_8001713C(idx, p->unk26E);
+                }
+                p->unk3 = 0;
+                p->unk2 = 0;
+                p->unk5 = 0;
+                func_80017404(idx, p->unk0);
+            }
+            if (p->unk4 > 0) {
+                p->unk4--;
+            }
+            break;
+        case 2:
+            break;
+        }
+    }
+}
+#endif
 
 s32 func_80017764(s32 arg0) {
     return D_8003F600[arg0];
