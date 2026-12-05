@@ -493,7 +493,7 @@ f32 mlspline_entrypoint_13(s32 n, s32 *pts, f32 t0, f32 target, f32 off, SplineE
                     t = cand + off;
                     t = t - (f32)(s32)t;
                     len = SPL_LEN(t0, 1.0f);
-                    len = len + SPL_LEN(1.0f, t);
+                    len = len + SPL_LEN(off, t);
                 }
             } else {
                 len = SPL_LEN(t0, cand);
