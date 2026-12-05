@@ -1032,7 +1032,357 @@ void* func_800DE448(f32* position, f32* arg1, f32 scale, f32* arg3, s32 arg4) {
 }
 
 // the real modelRender_draw?
+typedef struct {
+    u8 pad0[0x400];
+    void *unk400;
+    void *unk404;
+    f32 unk408;
+    f32 unk40C;
+    f32 unk410;
+} Struct_8012CA40;
+extern Struct_8012CA40 D_8012CA40;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    u8 unk8;
+    u8 unk9;
+} Struct_8012CA08;
+extern Struct_8012CA08 D_8012CA08;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+} Struct_80122DC8;
+extern Struct_80122DC8 D_80122DC8[];
+
+typedef struct {
+    void (*unk0)(void *, s32, s32, f32 *);
+    void (*unk4)(void *, s32 *, s32);
+    void (*unk8)(void);
+} Struct_80123030;
+extern Struct_80123030 D_80123030[];
+
+typedef struct {
+    f32 scale;
+    f32 *pos;
+    f32 *rot;
+    f32 *unkC;
+    f32 *unk10;
+    u8 *unk14;
+    u8 *unk18;
+    u8 *unk1C;
+    s32 unk20;
+    u8 unk24;
+    u8 pad25[3];
+    void *unk28;
+    void *unk2C;
+    void *unk30;
+    void *unk34;
+    void *unk38;
+} State_800DE498;
+
+typedef struct {
+    u8 pad0[4];
+    s32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s32 unkC;
+    s32 unk10;
+    u8 pad14[4];
+    s32 unk18;
+    u8 pad1C[4];
+    s32 unk20;
+    u8 pad24[4];
+    s32 unk28;
+    u8 pad2C[0xC];
+    s32 unk38;
+} Asset_800DE498;
+
+extern s32 D_8012C840;
+extern s32 D_8012C9A4;
+extern f32 D_8012C9BC[3];
+extern f32 D_8012C9C8[3];
+extern f32 D_8012CEB8[3];
+extern u8 D_80122DB0[];
+extern u8 D_80122DF0[];
+extern u8 D_80122EB0[];
+extern u8 D_80122F70[];
+extern void (*D_8012C9B0)(s32);
+extern s32 D_8012C9B4;
+void func_800E39A8(void *, void *);
+f32 func_800E42C0(void);
+void func_80013C80(Mtx *, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+void func_800D2C54(Gfx **);
+void func_800ADCD0(s32 *, void *);
+void func_800AE160(s32 *, void *, s32);
+void func_800AE598(s32, void *);
+void _dbzone_entrypoint_1(void *, f32 *, f32, f32 *);
+void _glzone_entrypoint_2(s32);
+void _dbanim_entrypoint_0(void *, void *, s32);
+void _dbanim_entrypoint_1(void *, void *, s32, void *);
+void func_8010EF70(void *, s32, s32, f32 *);
+void func_8010F270(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DE498.s")
+#else
+// NONMATCHING: registers, frame size (232 vs 248), D_8012C948 state block addressed via lui/lw instead of s0, scheduling; original's dead "if (unkA & 4) {}" read at the end omitted
+void *func_800DE498(GraphicsBuffers *arg0, f32 *position, f32 *rot, f32 scale, f32 *arg3, s32 arg4) {
+    State_800DE498 *p;
+    Asset_800DE498 *as;
+    Gfx *gfx;
+    f32 spE0[3];
+    f32 spEC[3];
+    f32 w;
+    f32 h;
+    f32 dist;
+    f32 d;
+    s32 spAC;
+    s32 i;
+
+    D_8012C940 = 0;
+    func_800E39A8(D_8012CE98, &D_8012CEA8);
+    if (position) {
+        ml_vec3f_copy(spE0, position);
+    } else {
+        ml_vec3f_clear(spE0);
+    }
+    ml_getdiff_vec3f(spEC, spE0, D_8012CE98);
+    if (mlAbsF(spEC[0]) > 30000.0f || mlAbsF(spEC[1]) > 30000.0f || mlAbsF(spEC[2]) > 30000.0f) {
+        func_800DE318();
+        return NULL;
+    }
+    as = (Asset_800DE498 *)arg4;
+    p = (State_800DE498 *)&D_8012C948;
+    if (as) {
+        u8 *hdr = p->unk1C ? p->unk1C : (u8 *)as + as->unk10;
+        h = (f32)(u32) * (u16 *)(hdr + 0x14);
+        w = (f32)(u32) * (u16 *)(hdr + 0x12);
+    } else {
+        h = D_8012CA18.unk8;
+        w = D_8012CA18.unk4;
+    }
+    dist = ml_vec3f_magnitude(spEC);
+    if (dist >= 4000.0f && D_8012C82C == 30000.0f) {
+        d = w * scale * D_8012C830 * 50.0f;
+        if (d < D_8012C82C) {
+            D_8012C82C = d;
+        }
+    }
+    D_8012C82C = D_8012C82C * func_800E42C0();
+    if (D_8012C82C <= dist) {
+        func_800DE318();
+        return NULL;
+    }
+    if (D_8012C828) {
+        D_8012C940 = func_800E3E8C((s32)spE0, h * scale);
+    } else {
+        D_8012C940 = 1;
+    }
+    if (!D_8012C940) {
+        func_800DE318();
+        return NULL;
+    }
+    if (D_8012C9A8.unk0) {
+        ((void (*)(void *))D_8012C9A8.unk0)(D_8012C9A8.unk4);
+    }
+    if (!as) {
+        as = (Asset_800DE498 *)asset_load(D_8012CA18.unk0);
+        if (!as) {
+            func_800DE318();
+            return NULL;
+        }
+    }
+    if (!p->unk18) {
+        p->unk18 = (u8 *)as + as->unkC;
+    }
+    if (!p->unk14) {
+        p->unk14 = (u8 *)as + as->unk8;
+    }
+    if (!p->unk1C) {
+        p->unk1C = (u8 *)as + as->unk10;
+    }
+    if (as->unk20) {
+        p->unk28 = (u8 *)as + as->unk20;
+    } else {
+        p->unk28 = NULL;
+    }
+    if (!p->unk30) {
+        if (as->unk38) {
+            p->unk30 = (u8 *)as + as->unk38;
+        } else {
+            p->unk30 = NULL;
+        }
+    }
+    if (D_8012C834) {
+        d = D_8012C82C - 700.0f;
+        if (d < dist) {
+            D_8012C9A4 = (D_8012C9A4 * (s32)((1.0f - (dist - d) / 700.0f) * 256.0f)) / 256;
+        }
+    }
+    gfx = arg0->gfx;
+    gSPSegment(gfx++, 1, osVirtualToPhysical(p->unk1C + 0x18));
+    gSPSegment(gfx++, 2, osVirtualToPhysical(p->unk14 + ((s16 *)p->unk14)[2] * 8 + 8));
+    if (p->unk24) {
+        for (i = 0; i < 7; i++) {
+            if (func_800DB9FC(p->unk24, i, &spAC)) {
+                gSPSegment(gfx++, 15 - i, osVirtualToPhysical(p->unk14 + ((s16 *)p->unk14)[2] * 8 + spAC + 8));
+            }
+        }
+    }
+    if (D_8012C988.unk0[3] != 0 && D_8012C83C != 3) {
+        s32 old = D_8012C988.unk10[3];
+        s32 c = D_8012C988.unk0[3];
+        D_8012C988.unk0[3] = 0;
+        D_8012C988.unk10[3] = (0xFF - old) * c / 0xFF + old;
+    }
+    gDPPipeSync(gfx++);
+    gDPPipelineMode(gfx++, G_PM_1PRIMITIVE);
+    gDPSetCycleType(gfx++, G_CYC_2CYCLE);
+    gDPSetBlendColor(gfx++, 0, 0, 0, 0x80);
+    gDPSetPrimColor(gfx++, 0, 0, D_8012C988.unk0[0], D_8012C988.unk0[1], D_8012C988.unk0[2], D_8012C988.unk0[3]);
+    gDPSetEnvColor(gfx++, D_8012C988.unk10[0], D_8012C988.unk10[1], D_8012C988.unk10[2], D_8012C988.unk10[3]);
+    if (D_8012CA28) {
+        gSPSetGeometryMode(gfx++, G_ZBUFFER);
+    } else {
+        gSPClearGeometryMode(gfx++, G_ZBUFFER);
+    }
+    if (D_8012C988.unk10[3] == 0xFF) {
+        gSPSegment(gfx++, 3, osVirtualToPhysical(D_80122DC8[D_8012CA28].unk0));
+    } else {
+        gSPSegment(gfx++, 3, osVirtualToPhysical(D_80122DC8[D_8012CA28].unk4));
+    }
+    if (as->unkA & 2) {
+        D_8012C820 = (u32)D_80122DF0;
+    } else if (as->unkA & 0x80) {
+        D_8012C820 = (u32)D_80122EB0;
+    } else if (as->unkA & 0x100) {
+        D_8012C820 = (u32)D_80122F70;
+    } else {
+        D_8012C820 = 0;
+    }
+    if (D_8012C820) {
+        gSPDisplayList(gfx++, OS_K0_TO_PHYSICAL(D_8012C820));
+    }
+    if (as->unkA & 4) {
+        if (spEC[2] == 0.0f) {
+            spEC[2] = -0.1f;
+        }
+        func_80013C80(arg0->mtx, (s32)D_8012CA40.unk400, D_8012CA40.unk408, D_8012CA40.unk40C, D_8012CA40.unk410, spEC[0], spEC[1], spEC[2], 0.0f, 1.0f, 0.0f);
+        gSPLookAtX(gfx++, D_8012CA40.unk400);
+        gSPLookAtY(gfx++, (u8 *)D_8012CA40.unk400 + 0x10);
+        osWritebackDCache(D_8012CA40.unk400, 0x20);
+        D_8012CA40.unk400 = (u8 *)D_8012CA40.unk400 + 0x20;
+        if (D_8012CA40.unk404 == D_8012CA40.unk400) {
+            D_8012CA40.unk400 = &D_8012CA40;
+        }
+    }
+    if (as->unkA & 0x20) {
+        func_800D2C54(&gfx);
+    }
+    if (p->unk20 && !as->unk18) {
+        p->unk20 = 0;
+    } else if (!p->unk20 && as->unk18) {
+        if (!D_8012C824) {
+            func_800ADCD0(&D_8012C840, func_800B27E0(as));
+        } else {
+            func_800AE160(&D_8012C840, func_800B27E0(as), D_8012C824);
+        }
+        p->unk20 = D_8012C840;
+    }
+    if (p->unk28) {
+        _dbzone_entrypoint_1(p->unk28, D_8012CE98, scale, spE0);
+        if (D_8012C848) {
+            _glzone_entrypoint_2(D_8012C848);
+        }
+    }
+    if (as->unk28 && p->unk20) {
+        p->unk34 = (u8 *)as + as->unk28;
+        if (p->unk30 && D_8012C838 == 1 && D_8012CA08.unk9 != 2 && D_8012CA08.unk9 != 3) {
+            _dbanim_entrypoint_1(p->unk34, p->unk1C, p->unk20, p->unk30);
+        } else {
+            _dbanim_entrypoint_0(p->unk34, p->unk1C, p->unk20);
+        }
+    }
+    func_80019CD4();
+    func_80019750(spE0, rot, scale, arg3);
+    switch (D_8012C9B8) {
+    case 1:
+        mlMtxRotatePYR(D_8012C9BC[0], D_8012C9BC[1], D_8012C9BC[2]);
+        break;
+    case 2:
+        mlMtxScale_xyz(D_8012C9BC[0], D_8012C9BC[1], D_8012C9BC[2]);
+        break;
+    case 3:
+        func_80018C50((MtxF *)D_8012C9C8);
+        break;
+    }
+    mlMtxGet((MtxF *)D_8012CE58);
+    mlMtxApply(arg0->mtx);
+    if (as->unkA & 0x40) {
+        gSPMatrix(gfx++, OS_K0_TO_PHYSICAL(arg0->mtx++), G_MTX_PROJECTION | G_MTX_MUL | G_MTX_NOPUSH);
+        if (!p->unk38) {
+            Mtx *nm = arg0->mtx;
+            func_800AE598(p->unk20, &arg0->mtx);
+            p->unk38 = nm + 1;
+        }
+        gSPSegment(gfx++, 5, osVirtualToPhysical(p->unk38));
+        if (D_8012C820) {
+            gSPSegment(gfx++, 6, osVirtualToPhysical((void *)D_8012C820));
+        }
+    } else {
+        gSPMatrix(gfx++, arg0->mtx++, G_MTX_PUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    }
+    p->pos = spE0;
+    p->rot = rot;
+    p->scale = scale;
+    p->unkC = arg3;
+    if (D_8012C9B8 == 1) {
+        p->unk10 = D_8012C9BC;
+    } else {
+        p->unk10 = NULL;
+    }
+    if (rot) {
+        ml_vec3f_copy(D_8012CEB8, rot);
+    } else {
+        ml_vec3f_clear(D_8012CEB8);
+    }
+    arg0->gfx = gfx;
+    if (as->unkA & 0x10) {
+        func_8010EF70(p, 0, 0, D_8012CE98);
+    }
+    if (D_8012C838 == 1) {
+        if (D_80123030[D_8012CA08.unk9].unk0) {
+            D_80123030[D_8012CA08.unk9].unk0(p, D_8012CA08.unk0, D_8012CA08.unk4, D_8012CE98);
+        }
+        D_8012CEC4 = D_80123030[D_8012CA08.unk9].unk4;
+    }
+    func_800DE2A4((s32)arg0, (Cmd800DE2A4 *)((u8 *)as + as->unk4));
+    if (as->unkA & 0x40) {
+        func_800E4640((Gfx **)arg0);
+    } else {
+        gSPPopMatrix(arg0->gfx++, G_MTX_MODELVIEW);
+    }
+    if (as->unkA & 0x182) {
+        gSPDisplayList(arg0->gfx++, OS_K0_TO_PHYSICAL(D_80122DB0));
+    }
+    if (D_8012C838 == 1) {
+        if (D_80123030[D_8012CA08.unk9].unk8) {
+            D_80123030[D_8012CA08.unk9].unk8();
+        }
+        D_8012CEC4 = NULL;
+    }
+    if (as->unkA & 0x10) {
+        func_8010F270();
+    }
+    if (D_8012C9B0) {
+        D_8012C9B0(D_8012C9B4);
+    }
+    func_800DE318();
+    return as;
+}
+#endif
 
 s32 func_800DF324()
 {
@@ -1064,12 +1414,6 @@ void func_800DF35C(void) {
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EB5E70/func_800DF38C.s")
 #else
 // NONMATCHING: &D_8012CA40+0x400 rebuilt with its own lui/addiu instead of v0+0x400 (register/addressing only)
-typedef struct {
-    u8 pad0[0x400];
-    void *unk400;
-    void *unk404;
-} Struct_8012CA40;
-extern Struct_8012CA40 D_8012CA40;
 extern f32 D_8012CE48[4];
 extern void *func_800ADF98(void);
 extern void func_8010E334(void);
@@ -1201,13 +1545,6 @@ void func_800DF5D8(u32 arg0, u32 arg1, u32 arg2, s32 arg3) {
 }
 
 extern s32 D_8012C838;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8;
-    u8 unk9;
-} Struct_8012CA08;
-extern Struct_8012CA08 D_8012CA08;
 
 void func_800DF660(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg1 == 0 && arg2 == 0) {
@@ -1331,12 +1668,6 @@ void func_800DF830(s32 arg0) {
 void func_800DF83C(s32 arg0) {
     D_8012C848 = arg0;
 }
-
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-} Struct_80122DC8;
-extern Struct_80122DC8 D_80122DC8[];
 
 void func_800DF848(s32 arg0, s32 arg1) {
     D_8012CA28 = 4;

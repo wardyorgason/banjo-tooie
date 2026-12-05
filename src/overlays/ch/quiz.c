@@ -2197,7 +2197,483 @@ s32 func_8080414C_chquiz(Actor *arg0) {
 }
 #endif
 
+void _suquiz_entrypoint_18(s32);
+f32 _suquiz_entrypoint_8(s32);
+void _suquiz_entrypoint_20(s32);
+void _suquiz_entrypoint_2(void);
+s32 _gcnewoption_entrypoint_47(s32);
+void func_8008F8B0(void);
+void func_8008F8D8(s32);
+void func_8008F990(void *, f32);
+void func_8008F904(void *, s32);
+s32 func_8010D5DC(s32, s32);
+s32 _glglobalsettings_entrypoint_3(void);
+void _gcgoto_entrypoint_2(s32, s32, s32);
+void func_800FC660(s32);
+void func_80801758_chquiz(ChQuiz *, s32);
+void func_80801760_chquiz(ChQuiz *, s32, s32);
+void func_808016F8_chquiz(ChQuiz *, s32, f32);
+void func_80801724_chquiz(ChQuiz *);
+void func_80801408_chquiz(void *, ChQuiz5C *, s32, s32);
+void func_8080100C_chquiz(s32, s32, u8);
+void func_80803B54_chquiz(Actor *, s32, s32);
+void func_808008B0_chquiz(Actor *);
+void func_8080034C_chquiz(Actor *, s32);
+s32 func_80801544_chquiz(s32);
+void func_808014F8_chquiz(s32, s32);
+s32 func_80801C08_chquiz(ChQuiz *, s32);
+extern u8 D_80807678_chquiz[];
+f32 rand_fBounded(f32, f32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_80804170_chquiz.s")
+#else
+// NONMATCHING: jump table and 0.3f in .rodata instead of the jtbl_/R_ labels; registers, spill slots and scheduling only
+void func_80804170_chquiz(ChQuiz34 *arg0, s32 arg1) {
+    Actor *a = (Actor *)arg0;
+    ChQuiz *q;
+    s32 cnt;
+    s32 v;
+    s32 sp5C;
+    s32 sp50[3];
+    s32 sp38[4];
+    s32 sp30;
+    s32 sp64;
+
+    q = actor_getAdditionalMem(a, 0);
+    switch (arg1) {
+    case 1:
+        func_80801408_chquiz(a, (ChQuiz5C *)q, 9, 0);
+        func_80102424(a, 1);
+        func_808014F8_chquiz(1, 1);
+        break;
+    case 2:
+        func_80803B54_chquiz(a, 0x1460, 4);
+        break;
+    case 3:
+        func_80803B54_chquiz(a, 0x1461, 4);
+        break;
+    case 4:
+        func_80803B54_chquiz(a, 0x1463, 4);
+        func_8080100C_chquiz((s32)a, (s32)q, 0);
+        break;
+    case 5:
+        func_80803B54_chquiz(a, 0x1465, 4);
+        func_8080100C_chquiz((s32)a, (s32)q, 1);
+        break;
+    case 6:
+        func_80803B54_chquiz(a, 0x1464, 4);
+        func_8080100C_chquiz((s32)a, (s32)q, 2);
+        break;
+    case 7:
+        if (flag_getValue(0x584)) {
+            func_80803B54_chquiz(a, 0x146A, 0x46);
+        } else {
+            flag_setValueTrue(0x584);
+            func_80803B54_chquiz(a, 0x1466, 4);
+        }
+        func_80801724_chquiz(q);
+        func_8080100C_chquiz((s32)a, (s32)q, 3);
+        func_80102424(a, 1);
+        _suquiz_entrypoint_18(1);
+        _chintrotext_entrypoint_1(0x1A89, 0, 0, 2);
+        break;
+    case 8:
+        if (flag_getValue(0x585)) {
+            func_80803B54_chquiz(a, 0x146B, 0x46);
+        } else {
+            flag_setValueTrue(0x585);
+            func_80803B54_chquiz(a, 0x1467, 4);
+        }
+        func_80801724_chquiz(q);
+        func_80102424(a, 1);
+        func_8080100C_chquiz((s32)a, (s32)q, 4);
+        _suquiz_entrypoint_18(2);
+        _chintrotext_entrypoint_1(0x1A89, 1, 0, 2);
+        break;
+    case 9:
+        func_80102424(a, 1);
+        func_80803B54_chquiz(a, 0x1462, 4);
+        func_8080100C_chquiz((s32)a, (s32)q, 6);
+        _suquiz_entrypoint_18(3);
+        break;
+    case 10:
+        if (flag_getValue(0x586)) {
+            func_80803B54_chquiz(a, 0x146C, 0x46);
+        } else {
+            flag_setValueTrue(0x586);
+            func_80803B54_chquiz(a, 0x1468, 4);
+        }
+        func_80801724_chquiz(q);
+        func_80102424(a, 1);
+        func_8080100C_chquiz((s32)a, (s32)q, (arg0->unk34 == 9) ? 5 : 6);
+        _suquiz_entrypoint_18(3);
+        _chintrotext_entrypoint_1(0x1A89, 2, 0, 2);
+        break;
+    case 11:
+        if (func_8080154C_chquiz((s32)q)) {
+            if (func_800D3948()) {
+                func_80804170_chquiz(arg0, 0x35);
+                return;
+            }
+            func_80804170_chquiz(arg0, 0x1A);
+            return;
+        }
+        func_808008D4_chquiz(a);
+        func_80800A70_chquiz(a);
+        func_80102424(a, 1);
+        switch (func_80800B90_chquiz(func_80800B6C_chquiz(a))) {
+        case 0:
+            func_80804170_chquiz(arg0, 0xD);
+            return;
+        case 1:
+            func_8080100C_chquiz((s32)a, (s32)q, 8);
+            v = rand_iBounded(0x14A1, 0x14A4);
+            func_80803B54_chquiz(a, v, 0x46);
+            break;
+        }
+        break;
+    case 13:
+        if (a->unk70_10 == 0xC) {
+            v = 1;
+        } else {
+            v = 2;
+        }
+        func_8080100C_chquiz((s32)a, (s32)q, 9);
+        func_8080034C_chquiz(a, 1);
+        _suquiz_entrypoint_19(v);
+        func_808016F8_chquiz(q, 0, _suquiz_entrypoint_8(v));
+        event_sendToActorsOfType(0x529, 0x82, 0);
+        break;
+    case 15:
+        sp64 = _suquiz_entrypoint_6();
+        func_8080034C_chquiz(a, 2);
+        func_80801058_chquiz(a, q, 0x3F000000, 0, func_80801544_chquiz(sp64), 1);
+        if (!_suquiz_entrypoint_11(sp64)) {
+            *(f32 *)&a->actorData[0] = rand_fBounded(1.0f, 2.0f);
+            a->unk64_20 = 0;
+            *(f32 *)&a->actorData[1] = 1.0f;
+        }
+        _suquiz_entrypoint_19(3);
+        func_808016F8_chquiz(q, 1, _suquiz_entrypoint_8(3));
+        break;
+    case 17:
+        func_80102424(a, 2);
+        func_800FC660(0xF);
+        func_8080100C_chquiz((s32)a, (s32)q, 0xD);
+        if (_suquiz_entrypoint_4() == 2) {
+            v = rand_iBounded(0x1485, 0x148B);
+            func_80803B54_chquiz(a, v, 0x46);
+            func_8080034C_chquiz(a, 0);
+        } else {
+            v = rand_iBounded(0x1479, 0x147F);
+            func_80803B54_chquiz(a, v, 0x46);
+        }
+        func_808008B0_chquiz(a);
+        func_80801760_chquiz(q, 0x63, _suquiz_entrypoint_6());
+        break;
+    case 19:
+        func_8080100C_chquiz((s32)a, (s32)q, 0xB);
+        if (_suquiz_entrypoint_4() == 2) {
+            v = rand_iBounded(0x14B0, 0x14B6);
+            func_80803B54_chquiz(a, v, 0x46);
+        } else {
+            v = rand_iBounded(0x14AA, 0x14B0);
+            func_80803B54_chquiz(a, v, 0x46);
+        }
+        func_808008B0_chquiz(a);
+        func_80801760_chquiz(q, 0x67, _suquiz_entrypoint_6());
+        break;
+    case 14:
+        func_8080100C_chquiz((s32)a, (s32)q, 0xA);
+        event_sendToActorsOfType(0x529, 0x85, _suquiz_entrypoint_6());
+        _suquiz_entrypoint_19(4);
+        event_sendToActorsOfType(0x529, 0x86, 0);
+        func_8080034C_chquiz(a, 3);
+        sp30 = _gcnewoption_entrypoint_47(((ChQuizMem *)actor_getAdditionalMem(a, 0))->unk94);
+        func_808016F8_chquiz(q, sp30, _suquiz_entrypoint_8(4));
+        break;
+    case 16:
+        sp64 = _suquiz_entrypoint_6();
+        func_8080034C_chquiz(a, 4);
+        func_80801058_chquiz(a, q, 0x3F000000, 0, func_80801544_chquiz(sp64), 1);
+        if (!_suquiz_entrypoint_11(sp64)) {
+            *(f32 *)&a->actorData[0] = rand_fBounded(1.0f, 2.0f);
+            a->unk64_20 = 0;
+            *(f32 *)&a->actorData[1] = 2.0f;
+        }
+        _suquiz_entrypoint_19(5);
+        func_808016F8_chquiz(q, 1, _suquiz_entrypoint_8(5));
+        break;
+    case 18:
+        func_80102424(a, 2);
+        func_8080100C_chquiz((s32)a, (s32)q, 0xA);
+        func_800FC660(0xF);
+        if (_suquiz_entrypoint_4() == 2) {
+            v = rand_iBounded(0x14B6, 0x14BC);
+            func_80803B54_chquiz(a, v, 0x46);
+        } else {
+            v = rand_iBounded(0x147F, 0x1485);
+            func_80803B54_chquiz(a, v, 0x46);
+        }
+        func_808008B0_chquiz(a);
+        func_8080034C_chquiz(a, 0);
+        func_80801760_chquiz(q, 0x64, _suquiz_entrypoint_6());
+        break;
+    case 20:
+        func_8080100C_chquiz((s32)a, (s32)q, 0xB);
+        v = rand_iBounded(0x14DA, 0x14E0);
+        func_80803B54_chquiz(a, v, 0x46);
+        func_808008B0_chquiz(a);
+        func_80801760_chquiz(q, 0x68, _suquiz_entrypoint_6());
+        func_8080034C_chquiz(a, 0);
+        break;
+    case 22:
+        func_8080100C_chquiz((s32)a, (s32)q, 0xC);
+        if (_suquiz_entrypoint_4() == 2) {
+            v = rand_iBounded(0x14BC, 0x14C2);
+            func_80803B54_chquiz(a, v, 0x46);
+        } else {
+            v = rand_iBounded(0x146D, 0x1473);
+            func_80803B54_chquiz(a, v, 0x46);
+        }
+        func_8080034C_chquiz(a, 0);
+        break;
+    case 21:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x11);
+        v = rand_iBounded(0x149A, 0x14A0);
+        func_80803B54_chquiz(a, v, 0x46);
+        func_8080034C_chquiz(a, 0);
+        break;
+    case 23:
+        func_80102424(a, 3);
+        func_800FC660(0xE);
+        func_808008B0_chquiz(a);
+        func_8080100C_chquiz((s32)a, (s32)q, 0xF);
+        v = rand_iBounded(0x1473, 0x1479);
+        func_80803B54_chquiz(a, v, 0x46);
+        func_8080034C_chquiz(a, 0);
+        func_80801760_chquiz(q, 0x65, _suquiz_entrypoint_6());
+        break;
+    case 24:
+        func_80102424(a, 3);
+        func_800FC660(0xE);
+        func_808008B0_chquiz(a);
+        func_8080100C_chquiz((s32)a, (s32)q, 0x10);
+        v = rand_iBounded(0x14A4, 0x14AA);
+        func_80803B54_chquiz(a, v, 0x46);
+        func_8080034C_chquiz(a, 0);
+        func_80801760_chquiz(q, 0x66, _suquiz_entrypoint_6());
+        break;
+    case 25:
+        func_80102424(a, 1);
+        event_sendToActorsOfType(0x529, 0x84, _suquiz_entrypoint_6());
+        event_sendToActorsOfType(0x52E, 0x8C, _suquiz_entrypoint_6());
+        func_80801058_chquiz(a, q, 0x3F800000, 0, func_80801544_chquiz(_suquiz_entrypoint_6()), 0);
+        *(f32 *)&a->actorData[0] = 2.0f;
+        break;
+    case 26:
+        sp5C = 0;
+        event_sendToActorsOfType(0x529, 0x3B, 0);
+        func_8080100C_chquiz((s32)a, (s32)q, 0x12);
+        if (_suquiz_entrypoint_4() == 2) {
+            func_80804170_chquiz(arg0, 0x1F);
+            if (func_80801784_chquiz(q, 2) < 0xF) {
+                sp5C = 0x1491;
+            } else {
+                func_808014F8_chquiz(1, 1);
+                sp5C = 0x1492;
+            }
+            func_80803B54_chquiz(a, sp5C, 0x4E);
+            a->unk6C_0 = 2;
+            return;
+        }
+        cnt = func_80801930_chquiz((Actor *)q, sp50);
+        if (cnt == 1) {
+            a->unk6C_0 = sp50[0];
+            switch (a->unk6C_0) {
+            case 1:
+                if (!_suquiz_entrypoint_4()) {
+                    sp5C = 0x148D;
+                } else {
+                    sp5C = 0x1490;
+                }
+                break;
+            case 0:
+                if (!_suquiz_entrypoint_4()) {
+                    sp5C = 0x148B;
+                } else {
+                    sp5C = 0x148E;
+                }
+                break;
+            case 2:
+                if (!_suquiz_entrypoint_4()) {
+                    sp5C = 0x148C;
+                } else {
+                    sp5C = 0x148F;
+                }
+                break;
+            }
+        } else {
+            if (!_suquiz_entrypoint_4()) {
+                sp5C = 0x14C7;
+            } else {
+                sp5C = 0x14C8;
+            }
+            a->unk6C_0 = sp50[rand_iBounded(0, cnt)];
+        }
+        func_80803B54_chquiz(a, sp5C, 0x46);
+        break;
+    case 27:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x13);
+        break;
+    case 28:
+        event_sendToActorsOfType(0x529, 0x87, a->unk6C_0);
+        _suquiz_entrypoint_20(a->unk6C_0);
+        break;
+    case 29:
+        *(f32 *)&a->actorData[0] = 2.0f;
+        break;
+    case 30:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x14);
+        func_80102424(a, 4);
+        break;
+    case 32:
+        func_80102424(a, 6);
+        func_8080100C_chquiz((s32)a, (s32)q, 0x19);
+        break;
+    case 33:
+        _suquiz_entrypoint_18(4);
+        _suquiz_entrypoint_2();
+        event_sendToActorsOfType(0x4CD, 7, 0);
+        func_80801408_chquiz(a, actor_getAdditionalMem(a, 0), 0x13, 0x10);
+        a->unk64_16 = 0;
+        break;
+    case 34:
+        event_sendToActorsOfType(0x529, 0x8A, 2);
+        func_80801058_chquiz(a, q, 0x3FC00000, 0, 9, 1);
+        _subaddiedialog_entrypoint_11(a->unk0, 0x14A0, 0xC, a->position, 0xC);
+        break;
+    case 35:
+        func_8008F8B0();
+        func_8008F8D8(1);
+        func_8008F990(D_80807678_chquiz, 500.0f);
+        func_8008F904(func_8010D5DC, (s32)a->unk0);
+        func_80801408_chquiz(a, (ChQuiz5C *)q, 0x15, 0x40);
+        *(f32 *)&a->actorData[0] = 0.3f;
+        break;
+    case 36:
+        if (_glglobalsettings_entrypoint_3()) {
+            sp30 = 2;
+        } else {
+            sp30 = 0;
+        }
+        func_80801058_chquiz(a, q, 0x40200000, sp30, 7, 1);
+        func_808014F8_chquiz(0, 1);
+        break;
+    case 37:
+        _gcgoto_entrypoint_2(0x19C, 0, 0);
+        break;
+    case 38:
+        _suquiz_entrypoint_18(1);
+        func_8080100C_chquiz((s32)a, (s32)q, 0x21);
+        func_80803B54_chquiz(a, 0x14CC, 0x46);
+        break;
+    case 39:
+        _suquiz_entrypoint_18(2);
+        func_8080100C_chquiz((s32)a, (s32)q, 0x22);
+        func_80803B54_chquiz(a, 0x14CD, 0x46);
+        break;
+    case 40:
+        _suquiz_entrypoint_18(3);
+        func_8080100C_chquiz((s32)a, (s32)q, 0x23);
+        func_80803B54_chquiz(a, 0x14CE, 0x46);
+        break;
+    case 41:
+        func_80801724_chquiz(q);
+        func_8080100C_chquiz((s32)a, (s32)q, 3);
+        func_80803B54_chquiz(a, 0x14D3, 0x46);
+        break;
+    case 42:
+        func_80801724_chquiz(q);
+        func_8080100C_chquiz((s32)a, (s32)q, 3);
+        func_80803B54_chquiz(a, 0x14D4, 0x46);
+        break;
+    case 43:
+        func_80801724_chquiz(q);
+        func_8080100C_chquiz((s32)a, (s32)q, 3);
+        func_80803B54_chquiz(a, 0x14D5, 0x46);
+        break;
+    case 44:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x24);
+        func_80803B54_chquiz(a, 0x14CF, 0x46);
+        break;
+    case 45:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x25);
+        func_80803B54_chquiz(a, 0x14D0, 0x46);
+        break;
+    case 46:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1A);
+        func_80803B54_chquiz(a, 0x1469, 0x46);
+        break;
+    case 47:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1B);
+        func_80803B54_chquiz(a, 0x14D6, 0x46);
+        break;
+    case 48:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1C);
+        func_80803B54_chquiz(a, 0x14C2, 0x46);
+        break;
+    case 49:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1D);
+        func_80803B54_chquiz(a, 0x14C3, 0x46);
+        break;
+    case 50:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1E);
+        func_80803B54_chquiz(a, 0x14C4, 0x46);
+        break;
+    case 51:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1F);
+        func_80803B54_chquiz(a, 0x14C5, 0x46);
+        break;
+    case 52:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1B);
+        if ((f32)_gcstatusDll_entrypoint_17() == 0.0f) {
+            sp30 = 0x14C6;
+        } else {
+            sp30 = 0x14D9;
+        }
+        func_80803B54_chquiz(a, sp30, 0x46);
+        break;
+    case 53:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x1A);
+        if ((f32)_gcstatusDll_entrypoint_17() != 0.0f) {
+            cnt = func_80801A54_chquiz((Actor *)q, sp38);
+            if (cnt == 1) {
+                a->unk6C_0 = sp38[0];
+                v = 0x1493;
+            } else {
+                v = 0x1495;
+                a->unk6C_0 = sp38[rand_iBounded(0, cnt)];
+            }
+        } else {
+            a->unk6C_0 = func_80801C08_chquiz(q, _gcstatusDll_entrypoint_18());
+            v = 0x1494;
+        }
+        func_80801758_chquiz(q, a->unk6C_0);
+        func_80803B54_chquiz(a, v, 0x46);
+        func_800FC660(0x10);
+        break;
+    case 54:
+        func_8080100C_chquiz((s32)a, (s32)q, 0x13);
+        break;
+    case 55:
+        event_sendToActorsOfType(0x529, 0x87, a->unk6C_0);
+        break;
+    }
+    arg0->unk34 = arg1;
+}
+#endif
 
 void func_808053BC_chquiz(Actor *arg0) {
     ChQuizMem *mem;
@@ -2393,7 +2869,474 @@ void func_80805878_chquiz(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/quiz/func_808058F0_chquiz.s")
+#else
+// NONMATCHING: jump tables in .rodata instead of the jtbl_ labels; stack slots of two locals shifted by 4 and one delay-slot scheduling difference
+s32 func_808058F0_chquiz(Actor *arg0, s32 arg1, s32 arg2) {
+    ChQuiz *mem;
+    s16 *h;
+    s32 v;
+    s32 i;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x95:
+        func_80800F34_chquiz((s32 *)arg0, (ChQuiz5CF *)mem);
+        switch (_suquiz_entrypoint_3()) {
+        case 5:
+            if (_suquiz_entrypoint_5()) {
+                if (_suquiz_entrypoint_6() == 8) {
+                    func_80804170_chquiz((ChQuiz34 *)arg0, 0x15);
+                    return 1;
+                }
+                event_sendToActorsOfType(0x529, 0x89, 0);
+                func_808016F8_chquiz(mem, 1, _suquiz_entrypoint_8(1));
+                func_80804170_chquiz((ChQuiz34 *)arg0, 0xF);
+                return 1;
+            }
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xD);
+            _suquiz_entrypoint_19(1);
+            return 1;
+        case 0:
+            if (func_800D395C()) {
+                switch (func_800D3D04()) {
+                default:
+                    return 1;
+                case 0x74:
+                    func_80804170_chquiz((ChQuiz34 *)arg0, 0x26);
+                    return 1;
+                case 0x75:
+                    func_80804170_chquiz((ChQuiz34 *)arg0, 0x27);
+                    return 1;
+                case 0x76:
+                    func_80804170_chquiz((ChQuiz34 *)arg0, 0x28);
+                    return 1;
+                }
+            }
+            if (func_800D3948()) {
+                func_80804170_chquiz((ChQuiz34 *)arg0, 0x2E);
+                return 1;
+            }
+            func_80804170_chquiz((ChQuiz34 *)arg0, 1);
+            return 1;
+        case 1:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 7);
+            return 1;
+        case 2:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 8);
+            return 1;
+        case 3:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xA);
+        case 4:
+        default:
+            return 1;
+        }
+    case 0x30:
+        h = (s16 *)&arg2;
+        switch (h[0]) {
+        case 0x148B:
+        case 0x148C:
+        case 0x148D:
+            return func_80801B7C_chquiz(mem);
+        case 0x14C6:
+            return _gcstatusDll_entrypoint_18();
+        case 0x14D9:
+            return _gcstatusDll_entrypoint_17();
+        case 0x1493:
+            if (h[1]) {
+                return func_80801784_chquiz(mem, arg0->unk6C_0);
+            }
+            return _gcstatusDll_entrypoint_17();
+        case 0x1494:
+            return _gcstatusDll_entrypoint_18();
+        case 0x148E:
+        case 0x148F:
+        case 0x1490:
+        case 0x1491:
+        case 0x1492:
+        default:
+            return 0;
+        }
+    case 0x2F:
+        h = (s16 *)&arg2;
+        switch (h[1]) {
+        case 1:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x1E);
+            return 1;
+        case 2:
+            func_8080100C_chquiz((s32)arg0, (s32)mem, 0x15);
+            return 1;
+        case 3:
+            func_8080100C_chquiz((s32)arg0, (s32)mem, 0x16);
+            return 1;
+        case 4:
+            func_8080100C_chquiz((s32)arg0, (s32)mem, 0x17);
+            return 1;
+        case 5:
+            func_8080100C_chquiz((s32)arg0, (s32)mem, 0x18);
+            return 1;
+        case 6:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x20);
+            return 1;
+        case 7:
+            event_sendToActorsOfType(0x52E, 0x8C, 1);
+            event_sendToActorsOfType(0x529, 0x8B, 0);
+            return 1;
+        case 8:
+            event_sendToActorsOfType(0x52E, 0x8C, 2);
+            event_sendToActorsOfType(0x529, 0x8B, 2);
+            return 1;
+        case 9:
+            event_sendToActorsOfType(0x52E, 0x8C, 1);
+            event_sendToActorsOfType(0x529, 0x8B, 1);
+            return 1;
+        case 10:
+            event_sendToActorsOfType(0x52E, 0x8C, 3);
+            event_sendToActorsOfType(0x529, 0x8B, 3);
+            return 1;
+        case 11:
+            event_sendToActorsOfType(0x52E, 0x8C, 4);
+            event_sendToActorsOfType(0x529, 0x8B, 4);
+            return 1;
+        case 12:
+            event_sendToActorsOfType(0x52E, 0x8C, 5);
+            event_sendToActorsOfType(0x529, 0x8B, 5);
+            return 1;
+        case 13:
+            event_sendToActorsOfType(0x52E, 0x8C, 6);
+            event_sendToActorsOfType(0x529, 0x8B, 6);
+            return 1;
+        default:
+            return 0;
+        }
+    case 0x2E:
+        h = (s16 *)&arg2;
+        switch (h[0]) {
+        case 0x1461:
+            func_80801470_chquiz((s32)arg0, (ChQuiz5C *)mem);
+        case 0x1460:
+        case 0x1463:
+        case 0x1465:
+            func_80804170_chquiz((ChQuiz34 *)arg0, ((ChQuiz34 *)arg0)->unk34 + 1);
+            return 1;
+        case 0x1464:
+            func_808014F8_chquiz(0, 1);
+            func_80804170_chquiz((ChQuiz34 *)arg0, 7);
+            return 1;
+        case 0x1466:
+        case 0x146A:
+            _suquiz_entrypoint_23();
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x1467:
+        case 0x146B:
+            _suquiz_entrypoint_23();
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x1468:
+        case 0x146C:
+            _suquiz_entrypoint_23();
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x1479:
+        case 0x147A:
+        case 0x147B:
+        case 0x147C:
+        case 0x147D:
+        case 0x147E:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xE);
+            return 1;
+        case 0x147F:
+        case 0x1480:
+        case 0x1481:
+        case 0x1482:
+        case 0x1483:
+        case 0x1484:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x1473:
+        case 0x1474:
+        case 0x1475:
+        case 0x1476:
+        case 0x1477:
+        case 0x1478:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x14A4:
+        case 0x14A5:
+        case 0x14A6:
+        case 0x14A7:
+        case 0x14A8:
+        case 0x14A9:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x146D:
+        case 0x146E:
+        case 0x146F:
+        case 0x1470:
+        case 0x1471:
+        case 0x1472:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x14BC:
+        case 0x14BD:
+        case 0x14BE:
+        case 0x14BF:
+        case 0x14C0:
+        case 0x14C1:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x14A1:
+        case 0x14A2:
+        case 0x14A3:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xC);
+            return 1;
+        case 0x14AA:
+        case 0x14AB:
+        case 0x14AC:
+        case 0x14AD:
+        case 0x14AE:
+        case 0x14AF:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xE);
+            return 1;
+        case 0x14DA:
+        case 0x14DB:
+        case 0x14DC:
+        case 0x14DD:
+        case 0x14DE:
+        case 0x14DF:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x14B0:
+        case 0x14B1:
+        case 0x14B2:
+        case 0x14B3:
+        case 0x14B4:
+        case 0x14B5:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x148B:
+        case 0x148C:
+        case 0x148D:
+        case 0x148E:
+        case 0x148F:
+        case 0x1490:
+        case 0x1491:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x1B);
+            return 1;
+        case 0x1462:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xA);
+            return 1;
+        case 0x149A:
+        case 0x149B:
+        case 0x149C:
+        case 0x149D:
+        case 0x149E:
+        case 0x149F:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x1485:
+        case 0x1486:
+        case 0x1487:
+        case 0x1488:
+        case 0x1489:
+        case 0x148A:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x14C7:
+        case 0x14C8:
+            switch (arg0->unk6C_0) {
+            default:
+                return 1;
+            case 0:
+                func_80803B54_chquiz(arg0, 0x14C9, 0x46);
+                return 1;
+            case 1:
+                func_80803B54_chquiz(arg0, 0x14CA, 0x46);
+                return 1;
+            case 2:
+                func_80803B54_chquiz(arg0, 0x14CB, 0x46);
+                return 1;
+            }
+        case 0x14C9:
+        case 0x14CA:
+        case 0x14CB:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x1B);
+            return 1;
+        case 0x14CC:
+            if (h[1]) {
+                func_80804170_chquiz((ChQuiz34 *)arg0, 3);
+                return 1;
+            }
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x29);
+            return 1;
+        case 0x14CD:
+            if (h[1]) {
+                func_80803B54_chquiz(arg0, 0x14D1, 0x46);
+                return 1;
+            }
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x2A);
+            return 1;
+        case 0x14CE:
+            if (h[1]) {
+                func_80803B54_chquiz(arg0, 0x14D2, 0x46);
+                return 1;
+            }
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x2B);
+            return 1;
+        case 0x14D1:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x2A);
+            return 1;
+        case 0x14D2:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x2B);
+            return 1;
+        case 0x14D3:
+        case 0x14D4:
+        case 0x14D5:
+            _suquiz_entrypoint_23();
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x14CF:
+        case 0x14D0:
+            if (h[1]) {
+                _gcfrontend_entrypoint_11();
+                return 1;
+            }
+            _gcfrontend_entrypoint_10();
+            return 1;
+        case 0x1469:
+            if (h[1]) {
+                func_80804170_chquiz((ChQuiz34 *)arg0, 0x2F);
+                return 1;
+            }
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x34);
+            return 1;
+        case 0x14C2:
+        case 0x14C3:
+        case 0x14C4:
+        case 0x14C5:
+        case 0x14D6:
+            func_80804170_chquiz((ChQuiz34 *)arg0, ((ChQuiz34 *)arg0)->unk34 + 1);
+            return 1;
+        case 0x14C6:
+        case 0x14D9:
+            _suquiz_entrypoint_23();
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0xB);
+            return 1;
+        case 0x1496:
+        case 0x1497:
+        case 0x1498:
+        case 0x1499:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x36);
+            return 1;
+        case 0x1493:
+        case 0x1494:
+        case 0x1495:
+            switch (arg0->unk6C_0) {
+            case 3:
+                v = 0x1498;
+                break;
+            case 4:
+                v = 0x1497;
+                break;
+            case 5:
+                v = 0x1496;
+                break;
+            case 6:
+                v = 0x1499;
+                break;
+            }
+            func_80803B54_chquiz(arg0, v, 0x46);
+            return 1;
+        case 0x14A0:
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x23);
+            return 1;
+        case 0x1492:
+        case 0x14B6:
+        case 0x14B7:
+        case 0x14B8:
+        case 0x14B9:
+        case 0x14BA:
+        case 0x14BB:
+        case 0x14D7:
+        case 0x14D8:
+        default:
+            return 1;
+        }
+    case 0xB:
+        func_80801470_chquiz((s32)arg0, (ChQuiz5C *)mem);
+        if (arg2 == 0x13) {
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x22);
+            return 4;
+        }
+        if (arg2 == 0x15) {
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x24);
+        }
+        return 4;
+    case 0x20:
+        h = (s16 *)&arg2;
+        func_808005C0_chquiz(arg0, h[0], h[1]);
+        return 1;
+    case 0x83:
+        if (((ChQuiz34 *)arg0)->unk34 == 0xD || ((ChQuiz34 *)arg0)->unk34 == 0xE) {
+            func_80804170_chquiz((ChQuiz34 *)arg0, (((ChQuiz34 *)arg0)->unk34 == 0xD) ? 0xF : 0x10);
+            return 1;
+        }
+        return 0;
+    case 0x88:
+        if (func_800D395C()) {
+            if (arg0->unk6C_0 == 2) {
+                func_80804170_chquiz((ChQuiz34 *)arg0, 0x2D);
+                return 1;
+            }
+        }
+        if (func_800D3948()) {
+            if (((ChQuiz34 *)arg0)->unk34 != 0x38) {
+                for (i = 3; i < 7; i++) {
+                    func_800AA20C(i - 3, func_80801784_chquiz(mem, i));
+                }
+                _gcfrontend_entrypoint_10();
+                ((ChQuiz34 *)arg0)->unk34 = 0x38;
+                return 1;
+            }
+        } else {
+            func_80804170_chquiz((ChQuiz34 *)arg0, 0x1D);
+        }
+        return 1;
+    case 0x6C:
+        if (!func_800D3948() && flag_getValue(0x6B6)) {
+            func_80801058_chquiz(arg0, mem, 0x3F000000, 0, func_80801544_chquiz(arg0->unk6C_0), 1);
+        }
+        return 1;
+    case 0x1F:
+        func_801015D0(arg0);
+        switch (D_80807528_chquiz[arg0->unk70_10].unk0) {
+        case 0x4C2:
+        case 0x4C3:
+        case 0x4C4:
+            func_800DF744(3, 1);
+            return 1;
+        case 0x4C5:
+        case 0x4C6:
+        case 0x4C7:
+            func_800DF744(3, 0);
+        }
+        return 1;
+    case 0x29:
+        _suexpression_entrypoint_7(arg0, 1, 0x4D);
+        return 1;
+    case 0x2A:
+        _suexpression_entrypoint_8(arg0, 1);
+        return 1;
+    case 0x32:
+        func_800F82D4(character_getActiveIndex(), 2);
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 void func_808064F4_chquiz(s32 arg0, s32 arg1) {
     if (!func_800EB854()) {
