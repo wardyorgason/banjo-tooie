@@ -896,7 +896,7 @@ void func_800EE108(unkStruct800EE108 *arg0, s32 arg1, s32 arg2) {
                 volume = 0x7918;
             }
             if (progress >= 0.85f) {
-                volume = (s32)((1.0f - (progress - 0.85f) / 0.15f) * (f32)volume);
+                volume = (s32)((1.0f - (progress - 0.85f) / 0.149999976f) * (f32)volume);
             }
             func_800C31DC(arg0->unk0, pitch);
             func_800C3058(arg0->unk0, volume);
