@@ -1,6 +1,6 @@
 #include "common.h"
 
-s32 _gccubesearch_entrypoint_13(f32*, s32);
+s32 _gccubesearch_entrypoint_13(f32*, s32, f32*);
 Prop* _gccubesearch_entrypoint_1(s32, f32[3]);
 s32 _gspropctrl_entrypoint_12(Prop*);
 s32 _gspropctrl_entrypoint_13(Prop*);
@@ -45,7 +45,7 @@ void func_80800000_chstonedartgunhead(Actor* arg0)
     f32* pos;
 
     pos = arg0->position;
-    _gccubesearch_entrypoint_13(sp28, 0x122);
+    _gccubesearch_entrypoint_13(sp28, 0x122, pos);
     (f32)arg0->actorData[0] = func_800EFB8C(pos, sp28);
     prop = _gccubesearch_entrypoint_1(0x122, sp28);
     (f32)arg0->actorData[1] = (f32)_gspropctrl_entrypoint_12(prop) + 1.0f;
