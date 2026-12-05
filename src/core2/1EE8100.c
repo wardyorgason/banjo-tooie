@@ -56,7 +56,49 @@ void *func_8010E810(void) {
     return &D_80137080;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE8100/func_8010E81C.s")
+#else
+// NONMATCHING: register numbers, instruction scheduling, and the copy loop's base pointer
+// (original keeps src = end-1 in $a3 and stores at 4($v0); mine keeps end and stores at 0($v0));
+// the addresses, constants, branches and loop trip count are the same
+void *func_8010E81C(f32 arg0) {
+    SpawnSlot *slot;
+    SpawnSlot *end;
+    s32 n;
+    s32 *dst;
+    s32 *src;
+
+    slot = D_8013709C;
+    end = D_80137080.unk14;
+    while ((u32)slot < (u32)end) {
+        if (arg0 < slot->unk24) {
+            break;
+        }
+        slot++;
+    }
+    if (slot == end) {
+        if ((u32)end < (u32)D_80137080.unk18) {
+            D_80137080.unk14 = end + 1;
+            return slot;
+        }
+        return NULL;
+    }
+    if (D_80137080.unk18 == end) {
+        end -= 1;
+        D_80137080.unk14 = end;
+    }
+    dst = (s32 *)(end + 1);
+    n = ((u8 *)end - (u8 *)slot) / 0x28 * 0x28;
+    src = (s32 *)end;
+    while (n > 0) {
+        *--dst = *--src;
+        n -= 4;
+    }
+    D_80137080.unk14 = end + 1;
+    return slot;
+}
+#endif
 
 void *func_8010E924(s32 arg0, f32 *arg1, f32 arg2, f32 arg3) {
     SpawnSlot *obj;
