@@ -107,18 +107,15 @@ void func_808000D0_chiciclebits(Actor* arg0)
     case 3:
         delta = time_getDelta();
         arg0->position[1] -= self->unk34 * delta;
+        self->unk34 += 2500.0f * delta;
         if (arg0->position[1] < self->unk2C)
-        {
-            self->unk34 += 2500.0f * delta;
-        }
-        else
         {
             arg0->position[1] = self->unk2C;
             self->unk34 = 600.0f;
             _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_808004A8_chiciclebits);
             func_80101FDC(arg0, 4);
             func_80103110(arg0, 0);
-            flag_setValueTrue(D_808003EE_chiciclebits[self->unk28]);
+            flag_setValueTrue(D_808003E8_chiciclebits[self->unk28].unk6);
             func_80018820(0, 5.0f, 0.4f);
         }
         break;
