@@ -442,7 +442,7 @@ s32 subaddietaxi_entrypoint_11(Actor *arg0, s32 arg1) {
     }
     fade = _subaddiefade_entrypoint_0(arg0);
     _subaddiefade_entrypoint_1(arg0, (s32)ml_map_f(self->unk18, 0.0f, 1.0f, 0.0f, 255.0f));
-    self->scale = ml_map_f(self->unk18, 8.0f, self->unk1C, 0.05f, 7.7f);
+    self->scale = ml_map_f(self->unk18, 7.7f, 8.0f, self->unk1C, 0.05f);
     if (fade == 0xFF && _subaddiefade_entrypoint_0(arg0) != 0xFF) {
         _subaddieaudioquick_entrypoint_2(arg0, self->position, &D_80800D68_subaddietaxi);
     }
