@@ -71,6 +71,7 @@ void ncbastring_entrypoint_3(PlayerState* arg0)
     f32 sp2C;
     f32 sp28;
     f32 sp24;
+    f32 dist;
 
     func_8080007C_ncbastring(arg0, sp64);
     func_801107F0(arg0, sp4C);
@@ -94,7 +95,8 @@ void ncbastring_entrypoint_3(PlayerState* arg0)
         if (!func_801138A0(arg0)) {
             func_80115444(arg0, &sp28, &sp24);
             func_801107F0(arg0, sp4C);
-            if (sp24 * 1.5f < sp34 && sp24 * 1.5f < ml_vec3f_distance(sp4C, sp64)) {
+            dist = ml_vec3f_distance(sp4C, sp64);
+            if (sp24 * 1.5f < sp34 && sp24 * 1.5f < dist) {
                 if (func_801138F4(arg0)) {
                     func_80110F44(arg0);
                 }
