@@ -150,6 +150,7 @@ void func_808002F0_chhellterskelter(Actor *arg0)
 {
     f32 y;
     s32 index;
+    s32 near;
     f32 *pos;
     ChHellTerskelterEff *eff;
 
@@ -170,10 +171,10 @@ void func_808002F0_chhellterskelter(Actor *arg0)
     switch (arg0->unk70_10) {
     case 1:
         pos = arg0->position;
-        func_8010CAC0(pos, 0x5DC);
+        near = func_8010CAC0(pos, 0x5DC);
         eff = func_80105494(arg0);
-        if ((eff != NULL) || (arg0->unk5F != 0)) {
-            _subaddieaudioloop_entrypoint_5(arg0, (s32)pos, (s32)eff, 0x4B0, &D_808008AC_chhellterskelter);
+        if ((near != 0) || (arg0->unk5F != 0)) {
+            _subaddieaudioloop_entrypoint_5(arg0, (s32)pos, near, 0x4B0, &D_808008AC_chhellterskelter);
         }
         if (0.94f < eff->unkC) {
             func_80101FDC(arg0, 2);
