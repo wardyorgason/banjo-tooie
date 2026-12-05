@@ -838,7 +838,7 @@ s32 func_808011B4_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
         p = mem;
         for (i = 0; i < 8; i++) {
             if (p[0xC0] != 0) {
-                func_8080145C_chgameselect((f32*)(mem + 0xC8), *(u32*)(mem + 0xD4), (f32*)(mem + i * 0xC + 0x60), (f32*)(mem + i * 0xC));
+                func_8080145C_chgameselect((f32*)(mem + 0xC8), *(f32*)(mem + 0xD4), (f32*)(mem + i * 0xC + 0x60), (f32*)(mem + i * 0xC));
             }
             p++;
         }
@@ -849,7 +849,7 @@ s32 func_808011B4_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
             mem = actor_getAdditionalMem(arg0, 0);
             func_80101038((f32*)(mem + arg2 * 0xC));
             mem[arg2 + 0xC0] = 1;
-            func_8080145C_chgameselect((f32*)(mem + 0xC8), *(u32*)(mem + 0xD4), (f32*)(mem + arg2 * 0xC + 0x60), (f32*)(mem + arg2 * 0xC));
+            func_8080145C_chgameselect((f32*)(mem + 0xC8), *(f32*)(mem + 0xD4), (f32*)(mem + arg2 * 0xC + 0x60), (f32*)(mem + arg2 * 0xC));
             return 1;
         }
         return 0;
