@@ -163,10 +163,10 @@ void func_808001BC_bainvisible(PlayerState* self)
         m = b;
     }
     if (e[0].unk0 == 3) {
-        e[0].unk8 = 0.255f * m + 0.075f;
+        e[0].unk8 = 0.255f * m + 0.074999996f;
     }
     if (e[1].unk0 == 3) {
-        e[1].unk8 = 0.2f * m + 0.4f;
+        e[1].unk8 = 0.199999988f * m + 0.399999976f;
     }
     for (i = 0; i < 2; i++) {
         if (e->unk1C != 0) {
