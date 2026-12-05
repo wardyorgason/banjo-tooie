@@ -91,6 +91,7 @@ void sccustom_banjo_entrypoint_1(GraphicsBuffers* arg0, s32 arg1, s32 arg2, s32 
     f32 scale;
     s32 total;
     s32 count;
+    s32 n;
     s32 fade;
     s32 w;
     s32 alpha;
@@ -103,9 +104,9 @@ void sccustom_banjo_entrypoint_1(GraphicsBuffers* arg0, s32 arg1, s32 arg2, s32 
     img = asset_load(0x9DA);
     color = _scinfobar_entrypoint_11(arg1);
     scale = _scinfobar_entrypoint_18(arg1);
-    func_800CF6B0();
+    n = func_800CF6B0();
     count = func_800CF6D0();
-    total = count * 20 + 40;
+    total = n * 20 + 40;
     x4 = arg2 * 4;
     fade = 0x100;
     w = (s32)(40.0f * scale);
