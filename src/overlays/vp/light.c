@@ -167,9 +167,9 @@ void vplight_entrypoint_2(u8* arg0, u8* arg1) {
             func_800C8800(id, p);
             func_800C883C(id, coord);
             func_80800134_vplight(arg1, p, coord[1], lo, hi);
-            for (k = lo[2]; k < hi[2]; k++) {
-                for (j = lo[1]; j < hi[1]; j++) {
-                    for (i = lo[0]; i < hi[0]; i++) {
+            for (k = lo[2]; k <= hi[2]; k++) {
+                for (j = lo[1]; j <= hi[1]; j++) {
+                    for (i = lo[0]; i <= hi[0]; i++) {
                         idx = *(u16*)(arg1 + 0xE) * k + i;
                         idx += *(u16*)(arg1 + 0xC) * j;
                         v = *(s16*)(end + idx * 2);
