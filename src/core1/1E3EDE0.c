@@ -389,4 +389,91 @@ void func_80028C04(Unk1E3EDE0_S *arg0, f32 arg1)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028DF0.s")
 
+typedef struct {
+    s8 pad0[0xC];
+    void *unkC;
+    void *unk10;
+    s8 pad14[0x14];
+    void *unk28;
+    s8 pad2C[8];
+    s32 unk34;
+    s32 unk38;
+    s32 unk3C;
+    void *unk40;
+    f32 unk44;
+    s32 unk48;
+    f32 unk4C;
+    s32 unk50;
+    void *unk54;
+    s16 unk58;
+    s16 unk5A;
+    s16 unk5C;
+    s16 unk5E;
+    s16 unk60;
+    s16 unk62;
+    s16 unk64;
+    s16 unk66;
+    s16 unk68;
+    s8 pad6A[4];
+    s16 unk6E;
+    s32 unk70;
+    s32 unk74;
+    s32 unk78;
+    s32 unk7C;
+    s32 unk80;
+    s32 unk84;
+    s8 pad88[4];
+    s8 unk8C;
+    s8 pad8D[3];
+    s16 unk90;
+    s16 unk92;
+    s8 pad94[0x24];
+    s32 unkB8;
+    void *unkBC;
+} Unk293B4;
+
+extern void *func_80020EE4(s32, s32, s32, s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800293B4.s")
+#else
+// NONMATCHING: -O0 original (argument spills, unfilled delay slots, repeated base reloads, duplicate stores merged, dead b/nop tail)
+void func_800293B4(Unk293B4 *arg0, void *(*arg1)(void *), s32 arg2)
+{
+    arg0->unkC = func_80020EE4(0, 0, arg2, 1, 0x20);
+    arg0->unk10 = func_80020EE4(0, 0, arg2, 1, 0x20);
+    arg0->unk28 = arg1((u8 *)arg0 + 0x2C);
+    arg0->unk34 = 0;
+    arg0->unk38 = 1;
+    arg0->unk3C = 0;
+    arg0->unk40 = func_80020EE4(0, 0, arg2, 1, 0x20);
+    arg0->unk4C = 0.0f;
+    arg0->unk50 = 1;
+    arg0->unk44 = 1.0f;
+    arg0->unk48 = 0;
+    arg0->unk54 = func_80020EE4(0, 0, arg2, 1, 0x50);
+    arg0->unk78 = 1;
+    arg0->unk84 = 0;
+    arg0->unk5A = 1;
+    arg0->unk68 = 1;
+    arg0->unk6E = 1;
+    arg0->unk5C = 1;
+    arg0->unk5E = 1;
+    arg0->unk60 = 0;
+    arg0->unk62 = 0;
+    arg0->unk66 = 1;
+    arg0->unk64 = 0;
+    arg0->unk66 = 1;
+    arg0->unk64 = 0;
+    arg0->unk70 = 0;
+    arg0->unk74 = 0;
+    arg0->unk58 = 0;
+    arg0->unk7C = 0;
+    arg0->unk80 = 0;
+    arg0->unk8C = 0;
+    arg0->unk92 = 0;
+    arg0->unk90 = 0;
+    arg0->unkBC = func_80020EE4(0, 0, arg2, 1, 8);
+    arg0->unkB8 = 0;
+}
+#endif
