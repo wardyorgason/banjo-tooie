@@ -204,7 +204,7 @@ void *func_8002AD60(Unk8002AD60Seq *arg0, void *arg1, void *arg2) {
                 arg0->unk78 = 1;
                 arg0->unk70 = 0;
                 arg0->unk74 = ((cmd->unk1C + 0xB7) / 0xB8) * 0xB8;
-                arg0->unk5A = (s16)(cmd->unk10 / 2);
+                arg0->unk5A = (s16)((cmd->unk10 * 2) / 2);
                 arg0->unk58 = cmd->unk12;
                 arg0->unk60 = (s16)(((s32)D_80041290[cmd->unk13 & 0x7F] & 0xFFFE) | ((s32)cmd->unk13 >> 7));
                 if (D_8007EA30 == 0) {
