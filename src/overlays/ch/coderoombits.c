@@ -390,7 +390,7 @@ s32 func_8080077C_chcoderoombits(Actor *arg0, Struct_8080077C *arg1) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/coderoombits/func_8080091C_chcoderoombits.s")
 #else
-// NONMATCHING: a2 spills to 0x1C instead of 0x18; the unkA test is bnezl instead of beqzl
+// NONMATCHING: a2 spills to 0x1C instead of 0x18
 void func_8080091C_chcoderoombits(Actor *arg0)
 {
     s16 *a2;
@@ -404,7 +404,7 @@ void func_8080091C_chcoderoombits(Actor *arg0)
     p = &D_808011F4_chcoderoombits;
     if (p->unk0) {
         do {
-            if (!p->unkA) {
+            if (p->unkA) {
                 *a2 = 0;
             }
             p = (ChCodeRoomBitsNode *)((u8 *)p + 0xC);
