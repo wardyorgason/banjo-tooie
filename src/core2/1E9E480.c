@@ -28,7 +28,7 @@ extern f32 D_80125890;
 
 f32* func_800A8984(s32);
 s32 func_800A89A0(s32);
-s32 func_800A8AD4(s32);
+f32 func_800A8AD4(s32);
 f32 func_80015D14(s32);
 f32 func_800139F8(f32);
 f32 func_80013B7C(f32, f32);
@@ -63,9 +63,11 @@ void func_800C4B90(s32 arg0, f32 arg1, f32 arg2)
 {
     f32* p = func_800A8984(arg0);
     f32 r;
-    s32 t;
+    f32 t;
+    s32 a;
 
-    if (func_800A89A0(arg0) == 0)
+    a = func_800A89A0(arg0);
+    if (a == 0)
     {
         return;
     }
@@ -74,8 +76,8 @@ void func_800C4B90(s32 arg0, f32 arg1, f32 arg2)
         return;
     }
     t = func_800A8AD4(arg0);
-    r = func_80015D14(t);
-    D_8012A9A0.unk7C += arg1 * r / 40.0f;
+    r = func_80015D14(a);
+    D_8012A9A0.unk7C += arg1 * t / 40.0f;
     D_8012A9A0.unk78 += arg2 * r / D_80125890;
 }
 #endif
