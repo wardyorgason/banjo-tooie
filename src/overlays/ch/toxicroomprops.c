@@ -217,8 +217,8 @@ void func_80800758_chtoxicroomprops(Actor* arg0) {
     case 3:
         if (flag_getValue(0x1BD) != 0 && flag_getValue(0xA04) == 0) {
             func_80101FDC(arg0, 4);
-            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800A78_chtoxicroomprops);
             *(f32*)((u8*)arg0 + 0x28) = 0.5f;
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80800A78_chtoxicroomprops);
         }
         arg0->position[1] = *(f32*)((u8*)arg0 + 0x30) + func_80103EF4(arg0) * 0.9f;
         break;
