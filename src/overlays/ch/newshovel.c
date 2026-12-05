@@ -222,7 +222,7 @@ s32 func_80800330_chnewshovel(Actor* arg0, s32 arg1, s32 arg2)
 
     switch (arg1)
     {
-        case 0x20:
+        case 0x1F:
             func_801015D0(arg0);
             func_800DF744(3, 1);
             return 1;
@@ -266,7 +266,7 @@ s32 func_80800330_chnewshovel(Actor* arg0, s32 arg1, s32 arg2)
                 func_808006B0_chnewshovel(arg0, 6);
             }
             return 1;
-        case 0x39:
+        case 0x38:
             return func_80800DC8_chnewshovel(arg0);
         case 0x94:
             obj = _suexpression_entrypoint_20(arg0);
