@@ -118,6 +118,7 @@ s32 func_800F7B9C(s32, u32);
 void func_800F82D4(s32, s32);
 s32 func_80101DDC(Actor*);
 void _suexpression_entrypoint_10(u32*, Unk80132ED0*, u32);
+void _suexpression_entrypoint_12(void*, f32, f32);
 void _subaddiepalette_entrypoint_1(Actor*, void*);
 s32 func_80801178_chnicecavemen(Actor *);
 s32 func_8080134C_chnicecavemen(Actor *, u8 *, s32, s32, s32);
