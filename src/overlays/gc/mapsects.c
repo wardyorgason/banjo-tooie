@@ -1159,16 +1159,16 @@ s32 gcmapsects_entrypoint_22(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
                         func_800BEB58(asset);
                         return (s32)ret;
                     }
-                }
-            }
-            if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
-                asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
-                func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
-                p = func_800B2720(asset);
-                if (p != NULL) {
-                    ret = func_800AB868(p, (void *)func_800B2840(asset),
-                        (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg1, arg2, arg3,
-                        arg4);
+                    if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+                        asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                        func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+                        p = func_800B2720(asset);
+                        if (p != NULL) {
+                            ret = func_800AB868(p, (void *)func_800B2840(asset),
+                                (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg1, arg2, arg3,
+                                arg4);
+                        }
+                    }
                 }
             }
         }
@@ -1252,13 +1252,13 @@ s32 gcmapsects_entrypoint_25(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s
             func_800BEB58(asset);
             return (s32)ret;
         }
-    }
-    if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
-        asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
-        func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
-        if (func_800B2720(asset) != NULL) {
-            ret = func_800AB868(func_800B2720(asset), (void *)func_800B2840(asset),
-                (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg2, arg3, arg4, arg5);
+        if (*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42) != 0) {
+            asset = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+            func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x42));
+            if (func_800B2720(asset) != NULL) {
+                ret = func_800AB868(func_800B2720(asset), (void *)func_800B2840(asset),
+                    (f32 *)(((Mapsects *)arg0)->unk68 + off), 0, 1.0f, arg2, arg3, arg4, arg5);
+            }
         }
     }
     return (s32)ret;
