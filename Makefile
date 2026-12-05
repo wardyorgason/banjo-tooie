@@ -45,6 +45,16 @@ C_OBJS         := $(addprefix $(BUILD_ROOT)/,$(C_SRCS:.c=.c.o))
 C_EXEMPT_OBJS  := $(filter $(C_OBJS),$(addprefix $(BUILD_ROOT)/,$(NM_EXCLUDE:.c=.c.o)))
 C_BUILD_DIRS   := $(sort $(dir $(C_OBJS)))
 S_OBJS         := $(addprefix $(BUILD_ROOT)/,$(S_SRCS:.s=.s.o))
+# NONMATCHING: data files with jump-table entries (`.word .L...`, labels inside function .s files)
+# are assembled from a filtered copy, see tools/nm_jtbl_filter.py.  Empty in the matching build.
+NM_JT_FILTER  := tools/nm_jtbl_filter.py
+ifeq ($(NONMATCHING),1)
+NM_JT_SRCS    := $(shell grep -rl '\.word \.L[0-9A-Fa-f]\{8\}' asm/data 2> /dev/null)
+else
+NM_JT_SRCS    :=
+endif
+NM_JT_FILT    := $(addprefix $(BUILD_ROOT)/,$(NM_JT_SRCS))
+NM_JT_OBJS    := $(addsuffix .o,$(NM_JT_FILT))
 S_BUILD_DIRS   := $(sort $(dir $(S_OBJS)))
 HS_OBJS        := $(addprefix $(BUILD_ROOT)/,$(HASM_SRCS:.s=.s.o))
 HS_BUILD_DIRS  := $(sort $(dir $(HS_OBJS)))
@@ -141,8 +151,17 @@ $(ASM_PROC_C_OBJS): $(BUILD_ROOT)/%.c.o: %.c | $(C_BUILD_DIRS)
 $(PURE_C_OBJS): $(BUILD_ROOT)/%.c.o: %.c | $(C_BUILD_DIRS)
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
-$(S_OBJS): $(BUILD_ROOT)/%.s.o: %.s | $(S_BUILD_DIRS)
+$(filter-out $(NM_JT_OBJS),$(S_OBJS)): $(BUILD_ROOT)/%.s.o: %.s | $(S_BUILD_DIRS)
 	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
+
+ifneq ($(NM_JT_OBJS),)
+# Filtered copies depend on every C source (which pragmas are active) and the exclude list.
+$(NM_JT_FILT) &: $(NM_JT_FILTER) $(NM_EXCLUDE_FILE) $(C_SRCS) | $(S_BUILD_DIRS)
+	$(PYTHON3_BIN) $(NM_JT_FILTER) --exclude $(NM_EXCLUDE_FILE) --src-root $(SRC_ROOT) --out-root $(BUILD_ROOT) $(NM_JT_SRCS)
+
+$(NM_JT_OBJS): %.s.o: %.s
+	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
+endif
 
 $(HS_OBJS): $(BUILD_ROOT)/%.s.o: %.s | $(HS_BUILD_DIRS)
 	$(AS) $(ASFLAGS) $(CPPFLAGS) -c $< -o $@
