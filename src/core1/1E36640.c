@@ -85,7 +85,57 @@ extern Unk800411D0Node *D_800411D8;
 extern s16 D_800411E0;
 extern u16 *D_8007EA24;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_8001EB10.s")
+#else
+// NONMATCHING: -O0 original homes a0 (0x40(sp)), the loop counter (0x3C(sp)) and the node (0x24/0x38(sp)) and
+// reloads them at each use; frame 0x40 with msg at sp+0x28, nop delay slots, dead `b; nop` before the epilogue.
+// Same stores (same offsets/widths, each on the same side of every call), constants, loops (sltiu/sltu
+// unsigned bounds) and call order.
+
+/* argument block of func_8001EB10 (D_8012C800 in core2/1EB5C70.c) */
+typedef struct {
+    /* 0x00 */ u32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ void *unkC;
+    /* 0x10 */ u16 unk10;
+} Unk8001EB10Args;
+
+extern void *func_80020EE4(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4);
+extern void func_800263C0(void *arg0, void *arg1, s32 arg2);
+extern void func_800267F0(void *arg0);
+extern s32 func_8001ED68(Unk800411D0Obj *arg0);
+
+void func_8001EB10(Unk8001EB10Args *arg0) {
+    Unk800411D0Node *node;
+    Unk80020A60 msg;
+    u32 i;
+
+    *(s32 *)(D_800411DC + 0x44) = arg0->unk8;
+    *(s32 *)(D_800411DC + 0x3C) = 0;
+    *(s32 *)(D_800411DC + 0x48) = 0x3E80;
+    node = func_80020EE4(0, 0, arg0->unkC, 1, arg0->unk0 * 0x48);
+    *(Unk800411D0Node **)(D_800411DC + 0x40) = node;
+    func_800263C0(D_800411DC + 0x14, func_80020EE4(0, 0, arg0->unkC, 1, arg0->unk4 * 0x1C), arg0->unk4);
+    D_800411D8 = *(Unk800411D0Node **)(D_800411DC + 0x40);
+    for (i = 1; i < arg0->unk0; i++) {
+        node = *(Unk800411D0Node **)(D_800411DC + 0x40);
+        func_80020E40((u8 *)node + i * 0x48, (u8 *)node + i * 0x48 - 0x48);
+    }
+    D_8007EA24 = func_80020EE4(0, 0, arg0->unkC, 2, arg0->unk10);
+    for (i = 0; i < arg0->unk10; i++) {
+        D_8007EA24[i] = 0x7FFF;
+    }
+    *(s32 *)D_800411DC = 0;
+    *(void **)(D_800411DC + 0x8) = (void *)func_8001ED68;
+    *(u8 **)(D_800411DC + 0x4) = D_800411DC;
+    func_800267F0(D_800411DC);
+    msg.unk0 = 0x20;
+    func_80026500(D_800411DC + 0x14, &msg, *(s32 *)(D_800411DC + 0x48), 1);
+    *(s32 *)(D_800411DC + 0x4C) = func_8002645C(D_800411DC + 0x14, D_800411DC + 0x28);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_8001ED68.s")
