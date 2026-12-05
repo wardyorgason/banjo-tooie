@@ -87,13 +87,81 @@ void func_800D71F4(s32);
 
 extern u16 D_8003F600[];
 extern Struct274b D_80079FA0[];
-extern Struct274 D_80079FA2[];
+extern u8 D_80079FA2;
 extern Struct274 D_8007A198[];
 extern Struct274 D_8007A1AC[];
 extern Struct274 D_8007A1B0[];
 extern Struct274 D_8007A20C[];
+extern Struct274 D_8007A180[];
+extern Struct274 D_8007B038;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016C00.s")
+#else
+// NONMATCHING: -O0 original (args/locals spilled, unfilled slots, beql loop); local i in s0 where orig has s1 (swap
+// s0/s1/s2), the scan loop's condition built as a separate slti->beqz instead of beql, and the slot-2..5 clears run
+// q[1]..q[3],q[0] where the original interleaves the schedule differently (same stores, same offsets)
+void func_80016C00(void) {
+    Struct274 *p;
+    Struct274b *q;
+    s32 i;
+
+    func_800E9574();
+    i = 0x1ED7;
+    if (func_800D738C(i) == 4) {
+        i--;
+        while (i >= 0x1DDE && func_800D738C(i) == 4) {
+            i--;
+        }
+    }
+    D_8007AE78 = i - 0x1DDC;
+    D_8007AE58.unk0 = 0x18;
+    D_8007AE58.unk4 = 0x78;
+    D_8007AE58.unk8 = 0x20;
+    D_8007AE58.unkC = func_80012EDC();
+    D_8007AE58.unk10 = 0;
+    D_8007AE58.unk14 = 0;
+    D_8007AE58.unk18 = 0;
+    func_80022084(&D_8007AE58, 0x30);
+    p = &D_8007A180;
+    do {
+        func_800221B0(p, &D_8007AE58);
+        p++;
+    } while (p < &D_8007B038);
+    D_80079FA0[0].unk2 = 0;
+    D_80079FA0[0].unk3 = 0;
+    D_80079FA0[0].unk26E = 0;
+    D_80079FA0[0].unk4 = 0;
+    D_80079FA0[0].unk5 = 0;
+    D_80079FA0[1].unk2 = 0;
+    D_80079FA0[1].unk3 = 0;
+    D_80079FA0[1].unk26E = 0;
+    D_80079FA0[1].unk4 = 0;
+    D_80079FA0[1].unk5 = 0;
+    q = &D_80079FA0[2];
+    q[1].unk2 = 0;
+    q[1].unk3 = 0;
+    q[1].unk26E = 0;
+    q[1].unk4 = 0;
+    q[1].unk5 = 0;
+    q[2].unk2 = 0;
+    q[2].unk3 = 0;
+    q[2].unk26E = 0;
+    q[2].unk4 = 0;
+    q[2].unk5 = 0;
+    q[3].unk2 = 0;
+    q[3].unk3 = 0;
+    q[3].unk26E = 0;
+    q[3].unk4 = 0;
+    q[3].unk5 = 0;
+    q->unk2 = 0;
+    q->unk3 = 0;
+    q->unk26E = 0;
+    q->unk4 = 0;
+    q->unk5 = 0;
+    func_80017244();
+}
+#endif
 
 void func_80016DA0(s32 arg0, s32 arg1) {
     s32 id = arg0 + 0x1DDD;
