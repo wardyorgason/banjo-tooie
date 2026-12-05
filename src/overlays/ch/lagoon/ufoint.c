@@ -137,7 +137,7 @@ void func_80800294_chlagoonufoint(Actor* arg0)
         ((f32*)arg0->actorData)[5] = 0.0f;
     }
     if (((f32*)arg0->actorData)[3] != 0.0f) {
-        func_800C4B70((s32)ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 20000.0f, 20000.0f));
+        func_800C4B70((s32)ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 12000.0f, 20000.0f));
         _subaddieaudioloop_entrypoint_4(arg0, arg0->position, 1, (u32*)&D_80801990_chlagoonufoint);
         if (((f32*)arg0->actorData)[6] <= 0.0f) {
             func_800C3FC0(0x67A, ml_map_f(((f32*)arg0->actorData)[4], 0.0f, 1.0f, 0.4f, 1.0f), 0x4650);
