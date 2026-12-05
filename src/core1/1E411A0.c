@@ -106,7 +106,9 @@ typedef struct {
 } Unk1E411A0_Game;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x34];
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ u8 *unk20;
+    /* 0x24 */ u8 pad24[0x10];
     /* 0x34 */ s16 unk34;
     /* 0x36 */ u8 pad36[0x2A];
     /* 0x60 */ Unk1E411A0_Elem *unk60;
@@ -258,7 +260,24 @@ Unk1E411A0_Obj *func_80029B18(Unk1E411A0_Obj *arg0, u8 arg1, u8 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029BA0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029D54.s")
+#else
+// NONMATCHING: -O0 original; both products live in frame slots and are reloaded for the conditional and the final
+// multiply (frame 8 vs 0) and the loads/stores are scheduled in a different order
+s16 func_80029D54(Unk1E411A0_Obj *arg0, Unk1E411A0_ObjS16 *arg1)
+{
+    s32 a;
+    s32 b;
+
+    a = (s32)((u32)arg0->unk3A * arg0->unk37 * arg0->unk34) >> 6;
+    b = (s32)((u32)arg0->unk20[0xD5] * (u32)arg1->unk34 * arg1->unk60[arg0->unk35].unk5) >> 14;
+    if (arg1->unk60[arg0->unk35].unk9 != 0xFF) {
+        b = ((u32)b * arg1->unk60[arg0->unk35].unk9 + 1) >> 8;
+    }
+    return (s16)((u32)a * b >> 15);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029E64.s")
 
