@@ -542,27 +542,28 @@ s32 func_8002241C(void *arg0) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80022D1C.s")
 #else
-// NONMATCHING: core1 jump-table function; -O0 original spills its arg and reloads it, dead b/nop tails, table stays in asm/data
+// NONMATCHING: core1 jump-table function; -O0 original spills its arg and reloads it, dead b/nop tails, table stays in asm/data;
+// the 16-byte event the reader fills lives at sp+0x18 there
 void func_80022D1C(void *arg0) {
-    s16 sp18;
+    Unk1E39CE0Evt evt;
 
     if (*(void **)((u8 *)arg0 + 0x18) == NULL) {
         return;
     }
-    func_80025084(*(void **)((u8 *)arg0 + 0x18), &sp18, 1);
-    switch (sp18) {
+    func_80025084(*(void **)((u8 *)arg0 + 0x18), &evt, 1);
+    switch ((s16)evt.type) {
     case 1:
-        func_80023008(arg0, (u8 *)&sp18);
+        func_80023008(arg0, (u8 *)&evt);
         func_80024DD8(arg0);
         break;
     case 3:
-        func_80024A5C(arg0, (u8 *)&sp18);
+        func_80024A5C(arg0, (u8 *)&evt);
         func_80024DD8(arg0);
         break;
     case 4:
         *(s32 *)((u8 *)arg0 + 0x2C) = 2;
-        sp18 = 0x10;
-        func_80026500((u8 *)arg0 + 0x48, &sp18, 0x7FFFFFFF, 0);
+        evt.type = 0x10;
+        func_80026500((u8 *)arg0 + 0x48, &evt, 0x7FFFFFFF, 0);
         break;
     case 18:
     case 19:
