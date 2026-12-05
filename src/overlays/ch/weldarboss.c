@@ -267,7 +267,487 @@ void func_808002BC_chweldarboss(Actor* arg0)
     mem->unkB2 = _subaddieaudioloop_entrypoint_3(mem->unkB2);
 }
 
+s32 func_80102CF4(Actor*, f32);
+f32 ml_vec2f_magnitude_sq(f32*);
+f32 func_80802C9C_chweldarboss(Actor*, s32);
+void func_80802D2C_chweldarboss(Actor*, s32, s32);
+void func_80802FE4_chweldarboss(Actor*, s32);
+void func_80803624_chweldarboss(Actor*);
+void func_80803528_chweldarboss(Actor*, s32);
+void func_808035D0_chweldarboss(Actor*);
+void func_80802B1C_chweldarboss(Actor*);
+void func_808032A8_chweldarboss(Actor*);
+void func_808023F8_chweldarboss(Actor*);
+void func_8080247C_chweldarboss(Actor*);
+void func_808026BC_chweldarboss(Actor*);
+void func_80803770_chweldarboss(Actor*);
+void func_80803C18_chweldarboss(Actor*);
+void func_808034A0_chweldarboss(Actor*);
+void func_8080367C_chweldarboss(Actor*);
+u32 func_80803D98_chweldarboss(Actor*);
+s32 _subaddiefind_entrypoint_9(s32);
+void _chbaddiesetup_entrypoint_5(s32, s32, s32, s32, s32, s32);
+void _chbaddiesetup_entrypoint_10(void);
+extern f32 B_80804AE0_chweldarboss[3];
+extern s32 D_80804854_chweldarboss;
+extern s32 D_80804864_chweldarboss;
+extern s32 D_80804874_chweldarboss;
+extern s32 D_80804880_chweldarboss;
+extern s32 D_808048B4_chweldarboss;
+extern u32 D_808047B8_chweldarboss;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/weldarboss/func_8080030C_chweldarboss.s")
+#else
+// NONMATCHING: stack slots of spilled locals, instruction scheduling and delay-slot fill, .rodata vs R_ float labels, jump-table label
+void func_8080030C_chweldarboss(Actor* actor)
+{
+    WeldarbossMem* mem;
+    s32 flag;
+    f32 sp84[3];
+    f32* pos;
+    f32 sp40[3];
+
+    mem = actor_getAdditionalMem(actor, 0);
+    flag = 0;
+    mem->unk78 = func_80803D98_chweldarboss(actor);
+    func_8080367C_chweldarboss(actor);
+    character_getCoords(mem->unk78, sp84);
+    pos = actor->position;
+    switch (actor->unk70_10) {
+        case 1:
+            if (func_8010CA74(pos, 0x1B58) != 0) {
+                if (func_80803B48_chweldarboss(character_getActiveIndex()) != 0) {
+                    if (character_includedInTransformMask(character_getActiveIndex(), 1) != 0) {
+                        func_80801AA0_chweldarboss(actor, 2);
+                    }
+                }
+            }
+            break;
+        case 2:
+            if (mem->unk70 == 0) {
+                mem->unk70 = 1;
+                event_sendToActorsOfType(0x431, 8, 0);
+            }
+            break;
+        case 3: {
+            f32 t;
+            t = func_80802C9C_chweldarboss(actor, 0) * 500.0f;
+            ml_translateAngleDist(pos, actor->rotation[1], time_getDelta() * t);
+            if (timer_reachedZero(&mem->unkB4) != 0) {
+                func_80802214_chweldarboss(actor, 0x1366, 0x44);
+            }
+            if (func_800F0064(pos, 200.0f, (f32*)mem) != 0) {
+                func_80801AA0_chweldarboss(actor, 4);
+            }
+            break;
+        }
+        case 4:
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 5);
+            }
+            break;
+        case 5:
+            if (flag_getValue(0x6AD) == 0) {
+                func_80802214_chweldarboss(actor, 0x1355, 6);
+                func_80801AA0_chweldarboss(actor, 6);
+            }
+            break;
+        case 7: {
+            s32 hit;
+            f32 dt;
+            f32 spd;
+            f32 turn;
+            hit = func_800F0064(pos, 200.0f, B_80804AE0_chweldarboss);
+            func_80802F14_chweldarboss(actor, 0);
+            if (hit == 0) {
+                dt = time_getDelta();
+                spd = func_80802C9C_chweldarboss(actor, 1) * 700.0f;
+                turn = func_80802C9C_chweldarboss(actor, 2) * 100.0f;
+                actor->unk54 = func_80102D78(actor, B_80804AE0_chweldarboss);
+                func_80102B2C(actor, turn * dt);
+                ml_translateAngleDist(pos, actor->rotation[1], spd * dt);
+            } else if (func_80101E14(actor, 0.999f) != 0) {
+                func_80801AA0_chweldarboss(actor, 8);
+                mem->unk63 = func_808033D8_chweldarboss(actor);
+            }
+            break;
+        }
+        case 8: {
+            f32 dt;
+            f32 turn;
+            dt = time_getDelta();
+            turn = func_80802C9C_chweldarboss(actor, 2) * 100.0f;
+            actor->unk54 = func_8010CD50(actor, mem->unk78);
+            func_80102B2C(actor, turn * dt);
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80102CF4(actor, 10.0f) != 0) {
+                if (func_80101E14(actor, 0.999f) != 0) {
+                    func_80801AA0_chweldarboss(actor, 9);
+                }
+            }
+            break;
+        }
+        case 9:
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80101E14(actor, 0.3f) != 0) {
+                func_80108B04(actor, 1);
+            }
+            if (func_80101DDC(actor) != 0) {
+                mem->unk63 = mem->unk63 - 1;
+                if (mem->unk63 == 0) {
+                    func_80801AA0_chweldarboss(actor, 0xA);
+                } else {
+                    func_80801AA0_chweldarboss(actor, 8);
+                }
+            }
+            break;
+        case 10:
+            func_80802E80_chweldarboss(actor);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0xB);
+            }
+            break;
+        case 11:
+            func_80802D2C_chweldarboss(actor, 0x10, 0xC);
+            break;
+        case 12:
+            func_80802FE4_chweldarboss(actor, 0xD);
+            break;
+        case 13:
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 8);
+                mem->unk63 = func_808033D8_chweldarboss(actor);
+            }
+            break;
+        case 14:
+            if (func_80101DDC(actor) != 0) {
+                if (*((u8*)mem + 0x7C) == 0) {
+                    *((u8*)mem + 0x7C) = 1;
+                    func_80803CF0_chweldarboss(actor, 0x22, 0x30);
+                    func_80802214_chweldarboss(actor, 0x1359, 6);
+                    func_80801AA0_chweldarboss(actor, 0xF);
+                } else {
+                    func_80803D64_chweldarboss(actor);
+                    func_80801AA0_chweldarboss(actor, 0x12);
+                    mem->unk63 = 3;
+                }
+            }
+            break;
+        case 16:
+            func_808032A8_chweldarboss(actor);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x11);
+            }
+            break;
+        case 17:
+            if (timer_reachedZero(&actor->unk58) != 0) {
+                func_800F82D4(mem->unk76, 0);
+                func_80803D64_chweldarboss(actor);
+                func_80801AA0_chweldarboss(actor, 8);
+                mem->unk63 = func_808033D8_chweldarboss(actor);
+                mem->unk76 = -1;
+            }
+            break;
+        case 18: {
+            f32 dt;
+            f32 turn;
+            dt = time_getDelta();
+            turn = func_80802C9C_chweldarboss(actor, 2) * 100.0f;
+            actor->unk54 = func_8010CD50(actor, mem->unk78);
+            func_80102B2C(actor, turn * dt);
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80102CF4(actor, 10.0f) != 0) {
+                if (func_80101E14(actor, 0.999f) != 0) {
+                    func_80801AA0_chweldarboss(actor, 0x13);
+                }
+            }
+            break;
+        }
+        case 19:
+            if (func_80101E14(actor, 0.3f) != 0) {
+                _subaddieaudioquick_entrypoint_2(actor, (f32*)((u8*)mem + 0x44), &D_80804854_chweldarboss);
+                func_80108B04(actor, 2);
+                mem->unk63 = mem->unk63 - 1;
+            }
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80101DDC(actor) != 0) {
+                if (mem->unk63 == 0) {
+                    func_80801AA0_chweldarboss(actor, 0x14);
+                } else {
+                    func_80801AA0_chweldarboss(actor, 0x12);
+                }
+            }
+            break;
+        case 20: {
+            s32 a;
+            s32 b;
+            s32 sum;
+            a = _subaddiefind_entrypoint_9(0x43F);
+            b = _subaddiefind_entrypoint_9(0x43E);
+            sum = _subaddiefind_entrypoint_9(0x440) + b + a;
+            func_80802F14_chweldarboss(actor, 0);
+            if (sum == 0) {
+                func_80801AA0_chweldarboss(actor, 0x15);
+            }
+            break;
+        }
+        case 21:
+            func_80802E80_chweldarboss(actor);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x16);
+            }
+            break;
+        case 22:
+            func_80802D2C_chweldarboss(actor, 0x1A, 0x17);
+            break;
+        case 23:
+            func_80802FE4_chweldarboss(actor, 0x18);
+            break;
+        case 24:
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x12);
+                mem->unk63 = 3;
+            }
+            break;
+        case 25:
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x1C);
+            }
+            break;
+        case 26:
+            func_808032A8_chweldarboss(actor);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x1B);
+            }
+            break;
+        case 27:
+            if (timer_reachedZero(&actor->unk58) != 0) {
+                func_800F82D4(mem->unk76, 0);
+                func_80803D64_chweldarboss(actor);
+                func_80801AA0_chweldarboss(actor, 0x12);
+                mem->unk63 = 3;
+                mem->unk76 = -1;
+            }
+            break;
+        case 28:
+            func_80802F14_chweldarboss(actor, 0);
+            _subaddieaudioquick_entrypoint_3(actor, pos, &D_808047B8_chweldarboss, 0.15f);
+            if (func_80101E14(actor, 0.85f) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x1D);
+                *(f32*)((u8*)mem + 0x5C) = 3000.0f;
+            }
+            break;
+        case 29: {
+            f32 ang;
+            *(f32*)((u8*)mem + 0x5C) = *(f32*)((u8*)mem + 0x5C) - (time_getDelta() * 1000.0f);
+            actor->position[1] = actor->position[1] + (time_getDelta() * *(f32*)((u8*)mem + 0x5C));
+            if ((mem->unk74 == 0) && (2750.0f < actor->position[1])) {
+                if (360000.0f < ml_vec2f_magnitude_sq(sp84)) {
+                    ang = func_800F1DF4(sp84, B_80804AE0_chweldarboss);
+                    actor->position[0] = sp84[0];
+                    actor->position[2] = sp84[2];
+                    ml_translateAngleDist(pos, ang, 600.0f);
+                }
+                mem->unk74 = 1;
+                func_80803D64_chweldarboss(actor);
+            }
+            if (mem->unk74 != 0) {
+                if (2500.0f < func_800EFC7C(sp84, pos)) {
+                    ang = func_80102D78(actor, sp84);
+                    ml_translateAngleDist(pos, ang, time_getDelta() * 600.0f);
+                }
+            }
+            if (*(f32*)((u8*)mem + 0x5C) < 0.0f) {
+                func_80801AA0_chweldarboss(actor, 0x1E);
+                actor_disableCollision(actor);
+            }
+            break;
+        }
+        case 30: {
+            f32 ang;
+            *(f32*)((u8*)mem + 0x5C) = *(f32*)((u8*)mem + 0x5C) - (time_getDelta() * 1000.0f);
+            actor->position[1] = actor->position[1] + (time_getDelta() * *(f32*)((u8*)mem + 0x5C));
+            if (1500.0f < actor->position[1]) {
+                if (2500.0f < func_800EFC7C(sp84, pos)) {
+                    ang = func_80102D78(actor, sp84);
+                    ml_translateAngleDist(pos, ang, time_getDelta() * 600.0f);
+                }
+            }
+            func_80803528_chweldarboss(actor, (s32)sp84);
+            if (actor->position[1] < 0.0f) {
+                actor->position[1] = 0.0f;
+                func_80802B1C_chweldarboss(actor);
+                func_808035D0_chweldarboss(actor);
+                func_80801AA0_chweldarboss(actor, 0x1F);
+                actor_enableCollision(actor);
+            }
+            break;
+        }
+        case 31:
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x20);
+                actor->unk58 = 10.0f;
+            }
+            break;
+        case 32: {
+            f32 dt;
+            f32 spd;
+            f32 turn;
+            dt = time_getDelta();
+            spd = func_80802C9C_chweldarboss(actor, 1) * 1400.0f;
+            turn = func_80802C9C_chweldarboss(actor, 2) * 160.0f;
+            actor->unk54 = func_8010CD50(actor, mem->unk78);
+            func_80102B2C(actor, turn * dt);
+            ml_translateAngleDist(pos, actor->rotation[1], spd * dt);
+            actor->position[0] = ml_clamp_f(actor->position[0], -2000.0f, 2000.0f);
+            actor->position[2] = ml_clamp_f(actor->position[2], -2000.0f, 2000.0f);
+            flag = 1;
+            func_80802F14_chweldarboss(actor, 0);
+            if (timer_reachedZero_dupe(&actor->unk58) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x21);
+            }
+            break;
+        }
+        case 33:
+            _subaddieaudioquick_entrypoint_3(actor, pos, &D_808047B8_chweldarboss, 0.15f);
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80101E14(actor, 0.85f) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x22);
+                *(f32*)((u8*)mem + 0x5C) = 3000.0f;
+            }
+            break;
+        case 34: {
+            f32 ang;
+            *(f32*)((u8*)mem + 0x5C) = *(f32*)((u8*)mem + 0x5C) - (time_getDelta() * 1000.0f);
+            actor->position[1] = actor->position[1] + (time_getDelta() * *(f32*)((u8*)mem + 0x5C));
+            if (2500.0f < func_800EFC7C(B_80804AE0_chweldarboss, pos)) {
+                ang = func_80102D78(actor, B_80804AE0_chweldarboss);
+                ml_translateAngleDist(pos, ang, time_getDelta() * 600.0f);
+            }
+            if (*(f32*)((u8*)mem + 0x5C) < 0.0f) {
+                func_80801AA0_chweldarboss(actor, 0x23);
+                actor_disableCollision(actor);
+            }
+            break;
+        }
+        case 35: {
+            f32 ang;
+            *(f32*)((u8*)mem + 0x5C) = *(f32*)((u8*)mem + 0x5C) - (time_getDelta() * 1000.0f);
+            actor->position[1] = actor->position[1] + (time_getDelta() * *(f32*)((u8*)mem + 0x5C));
+            if ((mem->unk74 == 0) && (actor->position[1] < 3000.0f)) {
+                _subaddieaudioquick_entrypoint_2(actor, (f32*)((u8*)mem + 0x44), &D_80804864_chweldarboss);
+                mem->unk74 = 1;
+                func_80803CF0_chweldarboss(actor, 0x3C, 0x30);
+            }
+            if (1500.0f < actor->position[1]) {
+                if (2500.0f < func_800EFC7C(B_80804AE0_chweldarboss, pos)) {
+                    ang = func_80102D78(actor, B_80804AE0_chweldarboss);
+                    ml_translateAngleDist(pos, ang, time_getDelta() * 600.0f);
+                }
+            }
+            func_80803528_chweldarboss(actor, (s32)sp84);
+            if (actor->position[1] < 0.0f) {
+                actor->position[1] = 0.0f;
+                func_80802B1C_chweldarboss(actor);
+                func_808035D0_chweldarboss(actor);
+                func_80801AA0_chweldarboss(actor, 0x24);
+                actor_enableCollision(actor);
+            }
+            break;
+        }
+        case 36:
+            if (func_80101DDC(actor) != 0) {
+                func_80803D64_chweldarboss(actor);
+                func_80801AA0_chweldarboss(actor, 0x25);
+            }
+            break;
+        case 37:
+            func_80802E80_chweldarboss(actor);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x26);
+            }
+            break;
+        case 38:
+            func_80802D2C_chweldarboss(actor, 0x2A, 0x27);
+            break;
+        case 39:
+            func_80802FE4_chweldarboss(actor, 0x28);
+            break;
+        case 40:
+            func_80802F14_chweldarboss(actor, 0);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x1C);
+            }
+            break;
+        case 41:
+            if (func_80101DDC(actor) != 0) {
+                if (mem->unk62 == 0) {
+                    func_80801AA0_chweldarboss(actor, 0x2C);
+                } else {
+                    mem->unk67 = 1;
+                    func_80801AA0_chweldarboss(actor, 0x2D);
+                }
+            }
+            break;
+        case 42:
+            func_808032A8_chweldarboss(actor);
+            if (func_80101DDC(actor) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x2B);
+            }
+            break;
+        case 43:
+            if (timer_reachedZero(&actor->unk58) != 0) {
+                func_800F82D4(mem->unk76, 0);
+                func_80801AA0_chweldarboss(actor, 0x1C);
+                mem->unk76 = -1;
+            }
+            break;
+        case 45:
+            func_80803624_chweldarboss(actor);
+            break;
+        case 46:
+            if (timer_reachedZero(&actor->unk58) != 0) {
+                ml_vec3f_copy(sp40, pos);
+                sp40[1] = sp40[1] + 300.0f;
+                mem->unk6E = 0;
+                _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, 5, *(s32*)&sp40[0], *(s32*)&sp40[1], *(s32*)&sp40[2], *(s32*)&actor->rotation[1]);
+                func_800BBCB8(sp40, sp40, 3.0f, 1, &D_80804880_chweldarboss);
+                func_800BBCB8(sp40, sp40, 1.0f, 6, &D_808048B4_chweldarboss);
+                _chexploder_entrypoint_5(actor, 0x86F, pos, actor->rotation[1], actor->scale, 3);
+                _subaddieaudioquick_entrypoint_2(actor, pos, &D_80804874_chweldarboss);
+            }
+            func_80803624_chweldarboss(actor);
+            break;
+        case 47:
+            if (timer_reachedZero(&actor->unk58) != 0) {
+                flag_setValueTrue(0x18C);
+                event_sendToActorsOfType(0x345, 5, 0);
+            }
+            break;
+        case 48:
+            if (timer_reachedZero(&actor->unk58) != 0) {
+                func_80801AA0_chweldarboss(actor, 0x31);
+            }
+            break;
+        case 6:
+        case 15:
+        case 44:
+            break;
+    }
+    func_808023F8_chweldarboss(actor);
+    func_8080247C_chweldarboss(actor);
+    func_808026BC_chweldarboss(actor);
+    func_80803770_chweldarboss(actor);
+    func_80803C18_chweldarboss(actor);
+    func_808034A0_chweldarboss(actor);
+    if (flag != 0) {
+        _sudeflect_entrypoint_1(pos, 600.0f, 0.0f, 600.0f, 4);
+    }
+}
+#endif
 
 void _chexploder_entrypoint_6(Actor*, f32, f32);
 void _chexploder_entrypoint_9(Actor*, s32, s32);
