@@ -619,10 +619,10 @@ void func_80801108_sucoasterfly(Unk80132ED0 *arg0, Unk80132ED0 *arg1, s32 arg2)
             {
                 return;
             }
-        }
-        if (hit9 <= 0)
-        {
-            hit9 = 1;
+            if (hit9 <= 0)
+            {
+                hit9 = 1;
+            }
         }
         pos = hit6;
         p = (u8 *)actor + hit6;
