@@ -265,12 +265,12 @@ s32 func_80017108(u8 arg0) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_8001713C.s")
 #else
-// NONMATCHING: frame 0x28 vs 0x30, extra saved s1 (orig keeps the pointer in s0 only), spills 8 bytes lower and no dead store of the osGetTime result; the -1 test branches the opposite way
+// NONMATCHING: frame 0x28 vs 0x30, extra saved s1 (orig keeps the pointer in s0 only), spills 8 bytes lower and no dead store of the osGetTime result
 void func_8001713C(u8 arg0, s32 arg1) {
     Struct274b *p = &D_80079FA0[arg0];
     s32 cur = p->unk26C;
 
-    if (arg1 == cur || cur != -1) {
+    if (arg1 == cur || cur == -1) {
         func_80016ED0(arg0, arg1);
     } else {
         func_80016ED0(arg0, -1);
