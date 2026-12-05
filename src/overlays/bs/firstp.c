@@ -5609,7 +5609,7 @@ void func_80809F74_bsfirstp(PlayerState* self)
     flags = func_80096628(self);
     yaw = yaw_get(self);
     func_800963C0(self, sp34);
-    if (func_800F1B78(sp28, sp34, yaw, 1.0f) != 0 && (flags & 0x08000000))
+    if (func_800F1B78(sp28, sp34, yaw, 1.0f) != 0 && !(flags & 0x08000000))
     {
         *(f32*)((u8*)p + 0x270) = -sp28[0];
         if (flags & 0x10000000)
