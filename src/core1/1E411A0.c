@@ -3,16 +3,44 @@
 /* --- declarations for the NONMATCHING C below --- */
 
 typedef struct {
-    /* 0x00 */ u8 pad0[3];
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
     /* 0x03 */ u8 unk3;
-    /* 0x04 */ u8 pad4;
+    /* 0x04 */ u8 unk4;
     /* 0x05 */ u8 unk5;
     /* 0x06 */ u8 unk6;
-    /* 0x07 */ u8 pad7[2];
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ u8 unk8;
     /* 0x09 */ u8 unk9;
-    /* 0x0A */ u8 padA[0x29];
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+    /* 0x0C */ u8 padC[4];
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 unk25;
+    /* 0x26 */ u8 unk26;
+    /* 0x27 */ u8 unk27;
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ u8 unk29;
+    /* 0x2A */ u8 unk2A;
+    /* 0x2B */ u8 unk2B;
+    /* 0x2C */ u8 unk2C;
+    /* 0x2D */ u8 unk2D;
+    /* 0x2E */ u8 unk2E;
+    /* 0x2F */ u8 unk2F;
+    /* 0x30 */ u8 pad30;
+    /* 0x31 */ u8 unk31;
+    /* 0x32 */ u8 unk32;
     /* 0x33 */ u8 unk33;
-    /* 0x34 */ u8 pad34[4];
+    /* 0x34 */ u8 unk34;
+    /* 0x35 */ u8 pad35[3];
 } Unk1E411A0_Elem; /* size 0x38 */
 
 typedef struct Unk1E411A0_Node {
@@ -22,14 +50,73 @@ typedef struct Unk1E411A0_Node {
     /* 0x0C */ s16 unkC;
     /* 0x0E */ u8 padE[2];
     /* 0x10 */ void *unk10;
+    /* 0x14 */ void *unk14;
 } Unk1E411A0_Node;
+
+typedef struct {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 unk1;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 unk5;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+    /* 0x0C */ s16 unkC;
+} Unk1E411A0_Env;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 unkE;
+    /* 0x0F */ u8 unkF;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ u8 unk15;
+} Unk1E411A0_Snd;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 pad2[2];
+    /* 0x04 */ void *unk4;
+} Unk1E411A0_Evt;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x28];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u8 pad2C[8];
+    /* 0x34 */ u8 unk34;
+    /* 0x35 */ u8 unk35;
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 unk37;
+    /* 0x38 */ u8 unk38;
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 unk3A;
+    /* 0x3B */ u8 unk3B;
+} Unk1E411A0_Voice;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ Unk1E411A0_Voice *unk10;
+} Unk1E411A0_VoiceP;
 
 typedef struct Unk1E411A0_Obj {
     /* 0x00 */ struct Unk1E411A0_Obj *unk0;
     /* 0x04 */ u8 *unk4;
     /* 0x08 */ u8 pad8[0xC];
     /* 0x14 */ struct Unk1E411A0_Obj *unk14;
-    /* 0x18 */ u8 pad18[8];
+    /* 0x18 */ u8 pad18[4];
+    /* 0x1C */ s32 unk1C;
     /* 0x20 */ u8 *unk20;
     /* 0x24 */ u8 pad24[4];
     /* 0x28 */ s32 unk28;
@@ -38,23 +125,30 @@ typedef struct Unk1E411A0_Obj {
     /* 0x35 */ u8 unk35;
     /* 0x36 */ u8 unk36;
     /* 0x37 */ u8 unk37;
-    /* 0x38 */ u8 pad38;
+    /* 0x38 */ u8 unk38;
     /* 0x39 */ u8 unk39;
     /* 0x3A */ u8 unk3A;
-    /* 0x3B */ u8 pad3B[0x15];
+    /* 0x3B */ u8 unk3B;
+    /* 0x3C */ u8 pad3C[0x14];
     /* 0x50 */ Unk1E411A0_Node *unk50;
     /* 0x54 */ u8 pad54[0xC];
     /* 0x60 */ Unk1E411A0_Elem *unk60;
     /* 0x64 */ struct Unk1E411A0_Obj *unk64;
     /* 0x68 */ struct Unk1E411A0_Obj *unk68;
     /* 0x6C */ struct Unk1E411A0_Obj *unk6C;
-    /* 0x70 */ u8 pad70[0xC];
+    /* 0x70 */ u8 pad70[8];
+    /* 0x78 */ void (*unk78)(void *);
     /* 0x7C */ f32 unk7C;
     /* 0x80 */ f32 unk80;
     /* 0x84 */ u8 pad84[4];
     /* 0x88 */ u8 unk88;
     /* 0x89 */ u8 unk89;
 } Unk1E411A0_Obj;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ Unk1E411A0_Obj *unk10;
+} Unk1E411A0_ObjP;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x88];
@@ -129,6 +223,11 @@ void func_80020E74(Unk1E411A0_Node *);
 void func_80020E40(Unk1E411A0_Node *, void *);
 void func_800E9070(void *, s32);
 void func_800E90A4(void *, s32);
+void *func_800E9300(s32, s32);
+Unk1E411A0_Env *func_800E93AC(s32);
+void func_8002C5A0(s32 *, s16);
+void func_80026BE0(void *, s16, void *);
+void func_80026500(void *, void *, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029670.s")
@@ -164,7 +263,45 @@ void func_80029670(Unk1E411A0_Obj *arg0, u8 *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002976C.s")
+#else
+// NONMATCHING: -O0 original; arg0..arg2, node, next and the voice pointer are all spilled to frame slots and
+// reloaded at each use (frame 0x40 vs 0x28), the event struct is built in the frame, and the `b; nop` tails are dead
+void func_8002976C(Unk1E411A0_Obj *arg0, Unk1E411A0_VoiceP *arg1, s32 arg2)
+{
+    Unk1E411A0_Evt evt;
+    Unk1E411A0_Voice *v;
+    Unk1E411A0_Node *next;
+    Unk1E411A0_Node *node;
+
+    node = arg0->unk50;
+    v = arg1->unk10;
+    if (v->unk38 == 0 && node != NULL) {
+        do {
+            next = node->unk0;
+            if (node->unkC == 6 && node->unk10 == arg1) {
+                if (next != NULL) {
+                    next->unk8 += node->unk8;
+                }
+                func_80020E74(node);
+                func_80020E40(node, (u8 *)arg0 + 0x48);
+            }
+            node = next;
+        } while (node != NULL);
+    }
+    v->unk37 = 0;
+    v->unk38 = 3;
+    v->unk34 = 0;
+    v->unk28 = arg0->unk1C + arg2;
+    func_8002C5A0((s32 *)arg1, 0);
+    func_80026BE0(arg1, 0, (void *)arg2);
+    evt.unk0 = 5;
+    evt.unk4 = arg1;
+    arg2 += 0x7D00;
+    func_80026500((u8 *)arg0 + 0x48, &evt, arg2, 0);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_800298E4.s")
@@ -258,7 +395,46 @@ Unk1E411A0_Obj *func_80029B18(Unk1E411A0_Obj *arg0, u8 arg1, u8 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029BA0.s")
+#else
+// NONMATCHING: -O0 original; arg0..arg3, prog, low, high, mid and the record pointer all live in frame slots and are
+// reloaded at each use (frame 0x30 vs 0x58), the element offset is recomputed for the found-path store, the loop and
+// bound test are plain `bnez`/`beqz` with dead `b; nop` tails rather than the build's `bnezl`/`beqzl`, and there is no
+// saved s-register
+Unk1E411A0_Snd *func_80029BA0(Unk1E411A0_Obj *arg0, u8 arg1, u8 arg2, u8 arg3)
+{
+    Unk1E411A0_Snd *s;
+    u8 *p;
+    s32 prog;
+    s32 low;
+    s32 high;
+    s32 mid;
+
+    prog = arg0->unk60[arg3].unk33;
+    low = 1;
+    high = func_800E9054(prog);
+    while (high >= low) {
+        mid = (low + high) / 2;
+        s = func_800E9300(prog, mid - 1);
+        p = (u8 *)s + 0x10;
+        if (arg1 >= p[2] && p[3] >= arg1 && arg2 >= p[0] && p[1] >= arg2) {
+            arg0->unk60[arg3].unk34 = mid - 1;
+            return s;
+        }
+        if (arg1 < p[2]) {
+            high = mid - 1;
+        } else if (arg2 >= p[0]) {
+            low = mid + 1;
+        } else if (p[3] < arg1) {
+            low = mid + 1;
+        } else {
+            high = mid - 1;
+        }
+    }
+    return NULL;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029D54.s")
@@ -372,14 +548,115 @@ void func_8002A0CC(Unk1E411A0_Obj *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A150.s")
+#else
+// NONMATCHING: -O0 original; arg0/arg1 stay in the frame and the table base is recomputed and reloaded for every
+// single store (and no saved registers)
+void func_8002A150(Unk1E411A0_Obj *arg0, s32 arg1)
+{
+    Unk1E411A0_Elem *e;
+
+    e = &arg0->unk60[arg1];
+    e->unk2 = 0;
+    e->unk6 = 0;
+    e->unk3 = 0x40;
+    e->unk5 = 0x7F;
+    e->unk4 = 5;
+    e->unk8 = 0;
+    e->unk0 = 0xC8;
+    e->unk14 = 1.0f;
+    e->unk10 = 0;
+    e->unk9 = 0xFF;
+    e->unkA = 0xFF;
+    e->unkB = 0;
+    e->unk7 = 0;
+    e->unk13 = 0;
+    e->unk12 = 0;
+    e->unk11 = 0;
+    e->unk32 = 0;
+}
+#endif
 
 void func_8002A310(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A318.s")
+#else
+// NONMATCHING: -O0 original; arg0..arg2, env and the sound pointer live in the frame and are reloaded for each of
+// the 22 byte/short stores (frame 0x20 vs 0x18), and there is no saved register in the original
+void func_8002A318(Unk1E411A0_Obj *arg0, s32 arg1, s32 arg2)
+{
+    Unk1E411A0_Env *env;
+    Unk1E411A0_Snd *s;
+    Unk1E411A0_Elem *e;
 
+    env = func_800E93AC(arg1);
+    e = &arg0->unk60[arg2];
+    e->unk33 = arg1;
+    e->unk3 = env->unk1;
+    e->unk5 = env->unk0;
+    e->unk4 = env->unk2;
+    e->unk0 = env->unkC;
+    if (func_800E9054(arg1) == 0) {
+        return;
+    }
+    s = func_800E9300(arg1, 0);
+    e->unk18 = s->unk0;
+    e->unk1C = s->unk4;
+    e->unk20 = s->unk8;
+    e->unk25 = s->unkC;
+    e->unk26 = s->unkD;
+    e->unk27 = 0;
+    e->unk28 = env->unk4;
+    e->unk29 = env->unk5;
+    e->unk2A = env->unk6;
+    e->unk2B = env->unk7;
+    e->unk2C = env->unk8;
+    e->unk2D = env->unk9;
+    e->unk2E = env->unkA;
+    e->unk2F = env->unkB;
+    e->unk24 = 0;
+    e->unk31 = 0;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A6A4.s")
+#else
+// NONMATCHING: -O0 original; arg0/arg1 and node live in the frame and are reloaded at each use (frame 0x28 vs 0x18),
+// the type is read as `lh` into a frame slot, and the two `b; nop` tails are dead
+void func_8002A6A4(Unk1E411A0_Obj *arg0, Unk1E411A0_Obj *arg1)
+{
+    Unk1E411A0_Node *next;
+    Unk1E411A0_Node *node;
+    s16 type;
+
+    node = arg0->unk50;
+    while (node != NULL) {
+        next = node->unk0;
+        type = node->unkC;
+        if ((type == 0x16 || type == 0x17) && node->unk10 == arg1) {
+            arg0->unk78(node->unk14);
+            func_80020E74(node);
+            if (next != NULL) {
+                next->unk8 += node->unk8;
+            }
+            func_80020E40(node, (u8 *)arg0 + 0x48);
+            if (type == 0x16) {
+                arg1->unk3B &= 0xFE;
+            } else {
+                arg1->unk3B &= 0xFD;
+            }
+            if (arg1->unk3B == 0) {
+                return;
+            }
+        }
+        node = next;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A7E0.s")
