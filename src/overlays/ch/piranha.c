@@ -460,7 +460,7 @@ void func_8080106C_chpiranha(Actor *arg0)
         i++;
         p++;
     }
-    ml_vec3f_assign_value((f32 *)((u8 *)arg0 + 0x28), 0.0f, 0.0f, 1.0f);
+    ml_vec3f_assign_value((f32 *)((u8 *)arg0 + 0x28), 0.0f, 1.0f, 0.0f);
     func_80800EFC_chpiranha(arg0, (f32 *)((u8 *)mem + 4), 100.0f);
 }
 #endif
