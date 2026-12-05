@@ -281,7 +281,7 @@ s32 func_808006F8_chamazongoldhordeofficial(Actor *arg0, s32 arg1, s32 arg2)
     case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C: case 0x3E: case 0x3F: case 0x40:
     case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: case 0x48:
     case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50:
-    case 0x51: case 0x52: case 0x54: case 0x55: case 0x56:
+    case 0x51: case 0x53: case 0x54: case 0x55: case 0x56:
     default:
         return 0;
     case 0x3D:
@@ -297,7 +297,7 @@ s32 func_808006F8_chamazongoldhordeofficial(Actor *arg0, s32 arg1, s32 arg2)
             return 4;
         }
         return 3;
-    case 0x53:
+    case 0x52:
         ml_vec3f_assign_value(sp3C, 0.0f, func_8010CD28(arg0), 0.0f);
         _gcdialogcamera_entrypoint_3(D_808011C0_chamazongoldhordeofficial, arg0->scale);
         _gcdialogcamera_entrypoint_5(sp3C);
