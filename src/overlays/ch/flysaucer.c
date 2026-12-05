@@ -876,7 +876,81 @@ void func_80801534_chflysaucer(Actor *arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_80801568_chflysaucer.s")
+#else
+// NONMATCHING: frame 40 vs 48, mem kept in s3 instead of spilled to 44(sp) and reloaded; block order of the case-4/6 tails; .rodata offsets vs R_80803F64/R_80803F68 labels; branch-likely vs plain
+void _subaddieDll_entrypoint_0(Actor *);
+void _gcfrontend_entrypoint_9(s32);
+void func_808004F0_chflysaucer(void);
+s32 func_80800728_chflysaucer(Actor *);
+void func_808007C4_chflysaucer(Actor *, s16);
+void func_808013B4_chflysaucer(Actor *);
+void func_808004B0_chflysaucer(Actor *);
+
+void func_80801568_chflysaucer(Actor *arg0, s32 arg1)
+{
+    u8 *mem;
+    s32 state;
+    s32 next;
+
+loop:
+    mem = actor_getAdditionalMem(arg0, 0);
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    if (state == 5) {
+        func_800F7C0C(character_getActiveIndex(), 0x5F, 0.0f);
+        func_80801534_chflysaucer(arg0);
+    } else if (state == 4) {
+        func_808004B0_chflysaucer(arg0);
+    }
+    func_80102424(arg0, arg1);
+    state = ((u32)*(u16 *)((u8 *)arg0 + 0x72)) >> 10;
+    switch (state) {
+    case 2:
+        func_80800424_chflysaucer(arg0, 0x9C, 0x4020, NULL);
+        *(f32 *)(mem + 0x18) = 0.3f;
+        func_808012A4_chflysaucer(arg0, 1);
+        func_808009DC_chflysaucer(arg0, 3);
+        break;
+    case 4:
+        if (func_800D395C(arg0) != 0
+            || (collectable_isSpawned(0x18, TYPE_1_JIGGY) != 0 && collectable_isSpawned(9, TYPE_4_CHEATO) != 0)) {
+            if (func_800DA9E4(0x418, 1) == 0) {
+                func_8080105C_chflysaucer(arg0, 0x10E1, 1);
+                break;
+            }
+            func_808004F0_chflysaucer();
+            arg1 = 5;
+            goto loop;
+        }
+        if (func_800DA9E4(0x417, 1) == 0) {
+            func_8080105C_chflysaucer(arg0, 0x10C5, 1);
+            _gcfrontend_entrypoint_9(0x69);
+            break;
+        }
+        func_8080105C_chflysaucer(arg0, 0x1102, 1);
+        break;
+    case 5:
+        *(s16 *)(mem + 0x2A) = 0;
+        *(f32 *)(mem + 0x18) = 0.8f;
+        _subaddieDll_entrypoint_4(arg0, 1);
+        _subaddieDll_entrypoint_0(arg0);
+        func_800FDC28(0x11);
+        next = func_80800728_chflysaucer(arg0);
+        func_808007C4_chflysaucer(arg0, (s16)next);
+        func_808012A4_chflysaucer(arg0, 1);
+        func_808009DC_chflysaucer(arg0, 1);
+        func_80800C3C_chflysaucer(arg0);
+        func_800F7C0C(character_getActiveIndex(), 0x5F, -1.0f);
+        func_80104268((s16 *)(mem + 2));
+        func_808013B4_chflysaucer(arg0);
+        break;
+    case 6:
+        *(u8 *)((u8 *)arg0 + 0x65) |= 0x10;
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_808017D0_chflysaucer.s")
