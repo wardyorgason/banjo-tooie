@@ -181,13 +181,13 @@ void func_80800448_chbabydino(Actor* arg0) {
                 func_80102424(arg0, 1);
                 var = 1;
             }
-        } else {
-            var = _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808007D4_chbabydino, (s32)&D_80800700_chbabydino, 5);
         }
-        if (var != 0) {
-            _capod_entrypoint_21(arg0->unk0, 0, 0xB, 0);
-            arg0->unk64_19 = 1;
-        }
+    } else {
+        var = _subaddiedialog_entrypoint_8(arg0, arg0->position, (s32)&D_808007D4_chbabydino, (s32)&D_80800700_chbabydino, 5);
+    }
+    if (var != 0) {
+        _capod_entrypoint_21(arg0->unk0, 0, 0xB, 0);
+        arg0->unk64_19 = 1;
     }
 }
 #endif
