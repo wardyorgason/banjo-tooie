@@ -173,7 +173,34 @@ void func_800288C0(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028A24.s")
+#else
+// NONMATCHING: -O0 original (stack spills, delay slots, loop not unrolled, dead b/nop tail)
+void func_80028A24(Unk1E3EDE0_S *arg0)
+{
+    s32 i;
+    s16 n;
+    f32 step;
+    f32 v;
+
+    n = (s16)((s32)((f32)arg0->unk0 * 16384.0f) >> 15);
+    arg0->unk2 = 16384.0f - (f32)n;
+    arg0->unk28 = 0;
+    for (i = 0; i < 8; i++)
+    {
+        arg0->unk8[i] = 0;
+    }
+    arg0->unk8[8] = n;
+    step = (f32)n / 16384.0f;
+    v = step;
+    for (i = 9; i < 16; i++)
+    {
+        v = v * step;
+        arg0->unk8[i] = (s16)(v * 16384.0f);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028B74.s")
