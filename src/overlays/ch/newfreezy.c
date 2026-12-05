@@ -533,8 +533,8 @@ void func_80800D28_chnewfreezy(Actor* arg0, s32 arg1)
         {
             max = d;
             idx = i;
-            p->unk58 = -1.0f;
         }
+        p->unk58 = -1.0f;
     }
     if (idx != -1)
     {
