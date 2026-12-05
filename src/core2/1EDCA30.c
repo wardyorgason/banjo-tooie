@@ -109,7 +109,60 @@ typedef struct {
     s16 unk8A;
 } Actor1EDCA30;
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EDCA30/func_80103140.s")
+#else
+// NONMATCHING: registers, stack slots/frame and branch-likely only
+s32 func_80103140(Actor *arg0, u16 arg1, u16 arg2)
+{
+    Unk80132ED0 *obj;
+    s32 old;
+    s32 init;
+    s32 ret;
+
+    obj = arg0->unk0;
+    if (obj->unk14 == arg1 && obj->unk16 == arg2)
+    {
+        return (s32)obj->unk14;
+    }
+    old = obj->unk14;
+    init = arg0->unk70_3;
+    func_8010381C(arg0);
+    func_80103938(arg0);
+    arg0->unk74_31 = 0;
+    arg0->unk0->unkC = 0;
+    ((Actor1EDCA30 *)arg0)->unk68_16 = 0;
+    ((Actor1EDCA30 *)arg0)->unk68_0 = 0;
+    *(s16 *)((u8 *)arg0 + 0x62) = 0;
+    *(u16 *)((u8 *)arg0->unk0 + 0x18) &= 0x1F;
+    if (arg0->unk8C != 0)
+    {
+        func_80104328(arg0);
+    }
+    ret = func_800D58FC(arg1);
+    arg0->unk0->unk14 = arg1;
+    arg0->unk0->unk16 = arg2;
+    if (ret == 0)
+    {
+        *(u8 *)((u8 *)arg0->unk0->unk0 + 0xB) |= 2;
+    }
+    else
+    {
+        *(u8 *)((u8 *)arg0->unk0->unk0 + 0xB) &= 0xFFFD;
+    }
+    if (ret == 0)
+    {
+        func_80103328(arg0);
+    }
+    func_80103930(arg0);
+    if (init && !arg0->unk70_3 && ret == 0)
+    {
+        func_801039E4(arg0->unk0);
+        func_800D62E4(arg0->unk0->unk14);
+    }
+    return old;
+}
+#endif
 
 s32 func_801032B0(Actor *arg0, u16 arg1, u16 arg2)
 {
