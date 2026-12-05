@@ -239,8 +239,8 @@ void func_80800394_basetup(PlayerState *arg0)
         } else {
             func_800F457C(arg0, 2);
         }
-        if (func_800F8DA8(idx)) {
-            func_800F8D50(arg0->unk184, idx);
+        if (func_800F8DA8(transform2)) {
+            func_800F8D50(arg0->unk184, transform2);
         }
     } else {
         ret = 0;
