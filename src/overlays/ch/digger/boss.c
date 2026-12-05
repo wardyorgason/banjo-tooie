@@ -3347,7 +3347,7 @@ void func_808064CC_chdiggerboss(Actor* arg0, s32 arg1)
 // NONMATCHING: extra $f22 callee-saved register and $ra at 44(sp) vs 36(sp); loads/stores/calls identical
 void func_80806528_chdiggerboss(Actor* arg0, s32 arg1, s32 arg2) {
 	DiggerBossAdditionalMem0* mem;
-	DiggerBossAdditionalMem0* mem2;
+	Hag1AdditionalMem0* mem2;
 	f32 val;
 	f32 zero;
 
