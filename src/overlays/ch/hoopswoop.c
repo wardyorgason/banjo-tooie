@@ -401,7 +401,7 @@ void func_80800910_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
     Actor* a;
 
     mem = actor_getAdditionalMem(arg0, 0);
-    switch (arg2) {
+    switch (arg1) {
     case 0x10C1:
     case 0x1119:
         if (arg2 > 0) {
