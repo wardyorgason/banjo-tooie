@@ -3072,7 +3072,7 @@ f32 func_808057C8_bsfirstp(f32* arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
     cur = p[0];
     ret = 0.0f;
     if ((arg1 - cur) * cur < 0.0f) {
-        ret = func_8080549C_bsfirstp(p, arg1, arg2, &arg3, arg4);
+        ret = func_8080549C_bsfirstp(p, arg1, *(f32*)&arg2, &arg3, arg4);
     }
     if (arg3 != 0.0f) {
         s = (0.0f <= arg1) ? 1.0f : -1.0f;
@@ -3080,7 +3080,7 @@ f32 func_808057C8_bsfirstp(f32* arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
         a = cur * s;
         if (a < arg1 * s) {
             tmp = s;
-            ret = ret + tmp * func_80805644_bsfirstp(p, arg1 * s, *(f32*)&arg2, &arg3, arg4);
+            ret = ret + tmp * func_80805644_bsfirstp(&a, arg1 * s, *(f32*)&arg2, &arg3, arg4);
             p[0] = tmp * a;
         }
     }
@@ -3560,7 +3560,7 @@ void func_80806588_bsfirstp(PlayerState* self)
     ml_vec3f_subtract(s1, (f32*)((u8*)temp + 0x1AC));
     *(f32*)((u8*)temp + 0x1E0) = *(f32*)((u8*)temp + 0x12C) * t[0x11];
     *(f32*)((u8*)temp + 0x1DC) += func_800FF060(*(f32*)((u8*)temp + 0x1E0) - *(f32*)((u8*)temp + 0x1DC),
-        (f32*)((u8*)temp + 0x1E4), p->unk4C[0], p->unk4C[1], t[0x12], dt);
+        (f32*)((u8*)temp + 0x1E4), t[0x13], t[0x14], t[0x12], dt);
     yaw = yaw_get(self);
     vel = (6.283185005f * *(f32*)((u8*)temp + 0x1DC)) * (*(f32*)((u8*)temp + 0x24C) * 0.002777777845f);
     cosv = ml_cosf(yaw);
