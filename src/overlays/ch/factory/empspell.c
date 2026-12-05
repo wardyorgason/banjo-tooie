@@ -16,9 +16,9 @@ extern void _sumumbofx_entrypoint_1(Actor*, s32);
 extern s16 _chmumbopad_entrypoint_0(s32);
 extern void _sumumbofx_entrypoint_0(Actor*, s32, s32, s16);
 extern void _sumumbofx_entrypoint_2(void*);
-extern void _sumumbofx_entrypoint_24(void*, s32);
+extern void _sumumbofx_entrypoint_24(void*, f32);
 extern void _sumumbofx_entrypoint_25(void*, s32, s32*);
-extern void _sumumbofx_entrypoint_28(void*, f32*, s32, s32);
+extern void _sumumbofx_entrypoint_28(void*, f32*, f32, f32);
 extern s32 _subaddieaudioloop_entrypoint_7(s32, f32*, s32, s32*, s32);
 extern f32 ml_mapNormal_f(f32, f32, f32);
 extern f32 rand_f(void);
@@ -958,11 +958,11 @@ void func_80801F30_chfactoryempspell(Actor* arg0)
     _sumumbofx_entrypoint_0(arg0, 0, 0x28, (s16)_chmumbopad_entrypoint_0(0xB));
     mem = actor_getAdditionalMem(arg0, 0);
     _sumumbofx_entrypoint_2(mem);
-    _sumumbofx_entrypoint_24(mem, 0x3F000000);
+    _sumumbofx_entrypoint_24(mem, 0.5f);
     _sumumbofx_entrypoint_25(mem, 0x8C, sp2C);
     func_80801B2C_chfactoryempspell(arg0);
     func_808016AC_chfactoryempspell(arg0);
-    _sumumbofx_entrypoint_28(mem, arg0->position, 0x457A0000, 0x459C4000);
+    _sumumbofx_entrypoint_28(mem, arg0->position, 4000.0f, 5000.0f);
 }
 #endif
 
