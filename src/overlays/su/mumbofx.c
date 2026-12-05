@@ -216,7 +216,7 @@ void func_808003E4_sumumbofx(Sumumbofx *arg0, f32 arg1, f32 arg2) {
     f32 f;
 
     func_8010D254(sp28.f);
-    ml_vec3f_getVecFromYaw(sp34.f, arg0->unk0, arg2);
+    ml_vec3f_getVecFromYaw(sp34.f, *(f32 *)&arg0->unk0, arg2);
     sp34.f[1] = arg0->unk4 * 0.75f;
     if (arg1 < sp34.f[1]) {
         f = sp34.f[1];
