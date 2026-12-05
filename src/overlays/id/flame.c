@@ -56,7 +56,7 @@ void idflame_entrypoint_0(s32 arg0, IdFlameVtx *arg1, IdFlameVtx *arg2, s32 arg3
     for (; arg1 < end; arg1++, arg2++) {
         arg2->unkA = arg1->unkA + base;
         idx = func_80800000_idflame((u8 *)arg4, arg1->unk0);
-        arg2->unkA = (s16)(func_8001395C(arg4->unk3C[idx] * (arg4->unk1C[idx] - (f32)arg1->unk2)) + (f32)arg1->unk0 * arg4->unk7C[idx]);
+        arg2->unk0 = (s16)(func_8001395C(arg4->unk3C[idx] * (arg4->unk1C[idx] - (f32)arg1->unk2)) * arg4->unk7C[idx] + (f32)arg1->unk0);
     }
 }
 #endif
