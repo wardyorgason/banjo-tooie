@@ -79,7 +79,7 @@ void subaddiestore_entrypoint_1(u8* arg0, u8* arg1) {
             if (r != 1) {
                 continue;
             }
-            if (!(*(u32*)((u8*)found + 0x70) & 0x20000)) {
+            if (*(u32*)((u8*)found + 0x70) & 0x20000) {
                 if (!_glcutDll_entrypoint_1()) {
                     continue;
                 }
