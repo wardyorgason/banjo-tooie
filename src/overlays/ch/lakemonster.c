@@ -835,9 +835,9 @@ void chlakemonster_entrypoint_3(f32* arg0, f32* arg1, s32 arg2, s32 arg3)
     s32 s;
 
     s = func_800B53A4(3);
-    arg0[1] += 200.0f;
     arg1[1] += 200.0f;
-    func_800BABB8(s, arg0, NULL, 1.0f, &D_8080229C_chlakemonster);
+    arg0[1] += 200.0f;
+    func_800BABB8(s, arg1, NULL, 1.0f, &D_8080229C_chlakemonster);
     func_800BA1D0(s, arg0, arg1, 3);
 }
 #endif
