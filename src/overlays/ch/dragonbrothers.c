@@ -125,6 +125,24 @@ void actor_mark_delete(Actor*);
 s32 func_808003F8_chdragonbrothers(Actor*);
 void func_808036EC_chdragonbrothers(Actor*, s32);
 extern s32 D_8080543C_chdragonbrothers[];
+u32 func_800FDC28(u32);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+s32 func_800F6438(u32);
+s32 func_800F6AA4(s32);
+s32 func_800F6478(s32);
+void _gcfrontend_entrypoint_10(void);
+void _gcfrontend_entrypoint_11(void);
+int rand_percentChance(f32);
+s32 collectable_isSpawned(s32, s32);
+void ml_vec3f_getVecFromYaw(f32[3], f32, f32);
+void ml_translateAngleDist(f32*, f32, f32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void _gcdialogcamera_entrypoint_4(f32*);
+extern Vec3f D_80805608_chdragonbrothers;
+extern Vec3f D_80805614_chdragonbrothers;
+extern f32 D_80805620_chdragonbrothers[];
+extern f32 D_80805630_chdragonbrothers[];
+extern f32 D_80805640_chdragonbrothers[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
@@ -1098,7 +1116,227 @@ void func_80801CEC_chdragonbrothers(Actor* arg0)
     func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(arg0->unk54, arg0->rotation[1]));
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80801D40_chdragonbrothers.s")
+#else
+// NONMATCHING: frame 112 vs 120 and stack slots, shared tail (func_80800D98 + clear unk74_30) placed at the end, branch-likely vs plain branch on early returns, jump table relocs (.rodata vs jtbl_ labels)
+s32 func_80801D40_chdragonbrothers(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    Vec3f sp64;
+    Vec3f sp4C;
+    f32 sp3C[3];
+    f32 sp30[3];
+    f32 sp48;
+    u32 idx;
+    s32 v1;
+    Actor* a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+        case 0x96:
+            mem[0x63] = 1;
+            if (func_800D395C() == 0) {
+                return 0;
+            }
+            func_80800D20_chdragonbrothers(arg0, 0xCEB, 0x40);
+            return 1;
+        case 0x9F:
+            func_800FDC28(0);
+            mem[0x59] = 0;
+            if (func_80800438_chdragonbrothers(arg0) != 0) {
+                func_808004A4_chdragonbrothers(arg0, 1);
+            }
+            return 1;
+        case 0x3D:
+            sp64 = D_80805608_chdragonbrothers;
+            func_800EF934(sp64.f, sp64.f, arg0->rotation[1]);
+            a = func_80108528(0x379, sp64.f, (s32)arg0->rotation[1], &arg0);
+            a->unk64_19 = arg0->unk64_19;
+            a->unk3C = arg0->unk0;
+            return 1;
+        case 0x54:
+            a = func_80106790((Unk80132ED0*)arg2);
+            if (*(s32*)(mem + 0xC) <= 0) {
+                return 1;
+            }
+            ((s8*)(mem + 8))[a->unk74_7]--;
+            if ((a->unk79_4 == 2 && arg0->unk7A_8) || (a->unk79_4 == 3 && !arg0->unk7A_8)) {
+                func_80801924_chdragonbrothers(arg0, a);
+                return 1;
+            }
+            if (arg0->unk70_10 == 8 || arg0->unk70_10 == 9 || arg0->unk70_10 == 10 || arg0->unk70_10 == 13) {
+                if (arg0->unk7A_8) {
+                    if (func_800DA9E4(0x1D7, 1) == 0) {
+                        func_80800D20_chdragonbrothers(arg0, 0x129E, 1);
+                    }
+                } else {
+                    if (func_800DA9E4(0x1D8, 1) == 0) {
+                        func_80800D20_chdragonbrothers(arg0, 0x129F, 1);
+                    }
+                }
+            }
+            return 1;
+        case 0x3E:
+            if (!arg0->unk64_16) {
+                return 1;
+            }
+            if (((Unk80132ED0*)arg2)->unk24_22 != 0) {
+                return 1;
+            }
+            switch (arg0->unk70_10) {
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 15:
+                case 16:
+                case 17:
+                case 18:
+                    idx = character_getActiveIndex();
+                    if (func_800F6438(idx) != 0) {
+                        if (func_800F6AA4(idx) == 0) {
+                            if (func_800F6478(idx) != 0) {
+                                func_800F7B9C(idx, 0x51);
+                            }
+                        }
+                    }
+                    break;
+            }
+            return 1;
+        case 0x2E:
+            v1 = ((s16*)&arg2)[0];
+            if (v1 == 0xCEB) {
+                if (((s16*)&arg2)[1] == 1) {
+                    _gcfrontend_entrypoint_11();
+                } else {
+                    _gcfrontend_entrypoint_10();
+                }
+                return 1;
+            }
+            switch (*(s32*)(mem + 0x10)) {
+                case 1:
+                    switch (v1) {
+                        case 0x1296:
+                        case 0x1297:
+                        case 0x1298:
+                        case 0x1299:
+                        case 0x129A:
+                        case 0x129B:
+                        case 0x129C:
+                        case 0x129D:
+                            if (arg0->unk7A_8) {
+                                func_800FDC28(8);
+                            } else {
+                                func_800FDC28(9);
+                            }
+                            func_80800B34_chdragonbrothers(arg0, 1);
+                            func_808012B4_chdragonbrothers(arg0, 0xA);
+                            goto tail2268;
+                        default:
+                            return 1;
+                    }
+                case 3:
+                    if (v1 == 0x12A1 || v1 == 0x12A2) {
+                        func_808012B4_chdragonbrothers(arg0, 0x16);
+                        goto tail2268;
+                    }
+                    if (v1 == 0x12A3 || v1 == 0x12A4) {
+                        goto tail2268;
+                    }
+                    return 1;
+                case 6:
+                    if (v1 == 0x12A5 || v1 == 0x12A6) {
+                        func_808012B4_chdragonbrothers(arg0, 0x10);
+                        func_80800B34_chdragonbrothers(arg0, 1);
+                        func_80800B9C_chdragonbrothers((Actor*)mem, 0, arg0->position);
+                    }
+                    goto tail2268;
+                case 12:
+                case 13:
+                    if (v1 == 0x12AE || v1 == 0x12AF) {
+                        func_80800B34_chdragonbrothers(arg0, 1);
+                        func_80800B9C_chdragonbrothers((Actor*)mem, 0, arg0->position);
+                        goto tail2268;
+                    }
+                    return 1;
+                case 2:
+                case 4:
+                case 5:
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                default:
+                    return 1;
+            }
+        case 0x2F:
+            if (((s16*)&arg2)[1] != 1) {
+                return 1;
+            }
+            if (func_800D395C() != 0) {
+                return 1;
+            }
+            if (collectable_isSpawned(0x3D, 1) != 0) {
+                return 1;
+            }
+            sp4C = D_80805614_chdragonbrothers;
+            sp48 = *(f32*)(mem + 0x18);
+            if (func_800F2094(0.0f, sp48) < 10.0f) {
+                ml_vec3f_getVecFromYaw(sp4C.f, (f32)(rand_percentChance(0.5f) ? 4 : -4) + sp48, 3100.0f);
+            }
+            collectable_spawnItem(0x3D, 1, sp4C.f, 1, arg0->unk0);
+            return 1;
+        case 0xD:
+            func_80800A80_chdragonbrothers(arg0, 0x16, 0x400, (s32)func_80101080());
+            return 1;
+        case 0xB:
+            if (arg2 == 0x14) {
+                if (func_800D395C() != 0) {
+                    _gcfrontend_entrypoint_10();
+                    return 4;
+                }
+                func_80800B34_chdragonbrothers(arg0, 0);
+                func_80800B9C_chdragonbrothers((Actor*)mem, 0, arg0->position);
+                func_808004A4_chdragonbrothers(arg0, 1);
+                return 4;
+            } else if (arg2 == 0x16) {
+                func_808012B4_chdragonbrothers(arg0, 0x16);
+                return 4;
+            } else if (arg2 == 0x1A) {
+                func_80800D98_chdragonbrothers(arg0, 8);
+                return 4;
+            }
+            return 3;
+        case 0x52:
+            if (arg0->unk70_10 == 0xF) {
+                ml_vec3f_copy(sp3C, arg0->position);
+                ml_translateAngleDist(sp3C, arg0->rotation[1], arg0->scale * 650.0f);
+                _gcdialogcamera_entrypoint_3(D_80805620_chdragonbrothers, arg0->scale);
+                _gcdialogcamera_entrypoint_4(sp3C);
+                return 1;
+            } else if (arg0->unk70_10 == 0x13) {
+                ml_vec3f_copy(sp30, arg0->position);
+                ml_translateAngleDist(sp30, arg0->rotation[1], arg0->scale * 600.0f);
+                _gcdialogcamera_entrypoint_3(D_80805630_chdragonbrothers, arg0->scale);
+                _gcdialogcamera_entrypoint_4(sp30);
+                return 1;
+            } else {
+                _gcdialogcamera_entrypoint_3(D_80805640_chdragonbrothers, arg0->scale);
+            }
+            return 1;
+    }
+    return 0;
+tail2268:
+    func_80800D98_chdragonbrothers(arg0, 0);
+    arg0->unk74_30 = 0;
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802534_chdragonbrothers.s")
