@@ -1116,6 +1116,9 @@ void func_8080223C_chtrashcangame(Actor *arg0) {
             func_80103EF4(arg0) * 1.25f * (sp3C - 0.707f) + *(f32 *)((u8 *)arg0 + 0x1C);
         arg0->scale = func_80101F24(arg0) * 0.8f + 0.2f;
         break;
+    default:
+        pos = arg0->position;
+        break;
     }
     if (0.5f < arg0->scale) {
         arg0->scale = 0.5f;
