@@ -47,7 +47,7 @@ extern u8 D_80804514_chflysaucer[];
 void func_80800388_chflysaucer(Actor *, s32, s32);
 void func_80800424_chflysaucer(Actor *, s32, s32, Unk80132ED0 *);
 s32 func_80800DAC_chflysaucer(Actor *, f32 *, f32 *, f32);
-void func_808017D0_chflysaucer();
+void func_808017D0_chflysaucer(Actor *);
 void func_80802044_chflysaucer(Actor *);
 void func_80802114_chflysaucer(Actor *, f32);
 f32 func_80803224_chflysaucer(Actor *);
@@ -269,10 +269,10 @@ typedef struct {
 extern Unk80127194_chflysaucer D_80127194;
 void func_80801568_chflysaucer(Actor *, s32);
 extern s16 D_808045E8_chflysaucer[];
-void func_808004F0_chflysaucer(void)
+void func_808004F0_chflysaucer(Actor *arg0)
 {
     D_80127194.unk434 = 0;
-    func_808017D0_chflysaucer();
+    func_808017D0_chflysaucer(arg0);
 }
 
 #ifndef NONMATCHING
@@ -882,7 +882,7 @@ void func_80801534_chflysaucer(Actor *arg0)
 // NONMATCHING: frame 40 vs 48, mem kept in s3 instead of spilled to 44(sp) and reloaded; block order of the case-4/6 tails; .rodata offsets vs R_80803F64/R_80803F68 labels; branch-likely vs plain
 void _subaddieDll_entrypoint_0(Actor *);
 void _gcfrontend_entrypoint_9(s32);
-void func_808004F0_chflysaucer(void);
+void func_808004F0_chflysaucer(Actor *);
 s32 func_80800728_chflysaucer(Actor *);
 void func_808007C4_chflysaucer(Actor *, s16);
 void func_808013B4_chflysaucer(Actor *);
@@ -919,7 +919,7 @@ loop:
                 func_8080105C_chflysaucer(arg0, 0x10E1, 1);
                 break;
             }
-            func_808004F0_chflysaucer();
+            func_808004F0_chflysaucer(arg0);
             arg1 = 5;
             goto loop;
         }
@@ -976,7 +976,7 @@ void func_808017D0_chflysaucer(Actor *arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080185C_chflysaucer.s")
 #else
-// NONMATCHING: jump-table labels, registers, delay-slot/branch-likely scheduling, dead tail returns; the original also passes a0 = arg0 to func_808004F0_chflysaucer (declared void(void) here)
+// NONMATCHING: jump-table labels, registers, delay-slot/branch-likely scheduling, dead tail returns
 extern f32 D_808045F8_chflysaucer[];
 extern f32 D_80804608_chflysaucer[];
 extern f32 D_80804618_chflysaucer[];
@@ -1066,10 +1066,10 @@ s32 func_8080185C_chflysaucer(Actor *arg0, s32 arg1, FlySaucerEvent arg2)
                 break;
             case 0x1103:
             case 0x1104:
-                func_808004F0_chflysaucer();
+                func_808004F0_chflysaucer(arg0);
                 break;
             case 0x10E1:
-                func_808004F0_chflysaucer();
+                func_808004F0_chflysaucer(arg0);
                 break;
             }
         }
