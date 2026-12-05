@@ -98,7 +98,8 @@ void func_80020788(void) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020A60.s")
 #else
-// NONMATCHING: original (unoptimised-style core1) homes a0 to sp+0x28 and reloads it, 0x28 frame, nop delay slots
+// NONMATCHING: original (unoptimised-style core1) homes a0 to sp+0x28 and reloads it, 0x28 frame, nop delay slots,
+// dead `b; nop` tail; it clears bit 4 with `li at,-17; and` where mine uses `andi 0xffef` (same mask on the same byte)
 void func_80020A60(u8 *arg0) {
     Unk80020A60 sp18;
 
