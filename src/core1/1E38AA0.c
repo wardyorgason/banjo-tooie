@@ -12,19 +12,77 @@ typedef struct Unk800411F4Node {
     /* 0x10 */ s32 unk10;
 } Unk800411F4Node;
 
+typedef struct Unk1E38AA0Sub {
+    /* 0x00 */ u8 pad0[2];
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ u8 pad4[0x28];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+} Unk1E38AA0Sub;
+
+typedef struct Unk1E38AA0Chan {
+    /* 0x00 */ u8 pad0[0x14];
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ void **unk1C;
+    /* 0x20 */ void *unk20;
+    /* 0x24 */ u8 pad24[0x20];
+    /* 0x44 */ Unk1E38AA0Sub *unk44;
+} Unk1E38AA0Chan;
+
+typedef struct Unk1E38AA0Pkt {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ Gfx *(*unk4)(void *, Gfx *, s32);
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+} Unk1E38AA0Pkt;
+
+typedef struct Unk1E38AA0Entry {
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ s32 unk8;
+} Unk1E38AA0Entry;
+
+typedef struct Unk1E38AA0Node {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ u8 pad4[0x20];
+} Unk1E38AA0Node;
+
+typedef void *(*Unk1E38AA0Fn)(void *);
+
+typedef struct Unk1E38AA0Cfg {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ Unk1E38AA0Fn unk10;
+    /* 0x14 */ void *unk14;
+    /* 0x18 */ s32 unk18;
+} Unk1E38AA0Cfg;
+
 typedef struct Unk800411F4 {
     /* 0x00 */ Unk800411F4Node *unk0;
-    /* 0x04 */ u8 pad4[0x10];
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ void *unkC;
+    /* 0x10 */ void *unk10;
     /* 0x14 */ Unk800411F4Node *unk14;
-    /* 0x18 */ u8 pad18[4];
+    /* 0x18 */ void *unk18;
     /* 0x1C */ s32 unk1C;
     /* 0x20 */ s32 unk20;
-    /* 0x24 */ u8 pad24[8];
+    /* 0x24 */ Unk1E38AA0Fn unk24;
+    /* 0x28 */ s32 unk28;
     /* 0x2C */ Unk800411F4Node *unk2C;
-    /* 0x30 */ u8 pad30[0x10];
+    /* 0x30 */ Unk1E38AA0Pkt *unk30;
+    /* 0x34 */ Unk1E38AA0Chan *unk34;
+    /* 0x38 */ s32 unk38;
+    /* 0x3C */ s32 unk3C;
     /* 0x40 */ s32 unk40;
     /* 0x44 */ s32 unk44;
     /* 0x48 */ s32 unk48;
+    /* 0x4C */ s32 unk4C;
 } Unk800411F4;
 
 extern Unk800411F4 *D_800411F4;
@@ -41,8 +99,96 @@ s32 func_80021960(Unk800411F4Node **);
 u32 *func_800295D0(u8 *, u32 *);
 void func_80021A00(u8);
 void func_80021AD0(s32, s32);
+void *func_80020EE4(s32, s32, void *, s32, s32);
+s32 func_80027220(s32, void *, void *);
+Gfx *func_800272B0(void *, Gfx *, s32);
+void func_800293B4(void *, void *(*)(void *), s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E38AA0/func_80020F70.s")
+#else
+// NONMATCHING: -O0 original: every argument and local is homed to the frame (arg0 sp+0x40, pool sp+0x2C,
+// loop counters sp+0x3C/0x38, elem sp+0x34, list sp+0x30, nodes sp+0x28, node sp+0x24) and reloaded at
+// each use, D_800411F4 is reloaded with its own lui per access, no saved s-registers, empty delay slots,
+// and a dead `b; nop` before the epilogue. jal list identical (func_80020EE4, func_80020EE4,
+// func_80027220, func_80020EE4 x3 per channel, func_80020EE4, func_80020E40, func_800293B4,
+// func_80020EE4); every store is at the same offset and width on the same side of each call, including
+// the 16-bit `sh zero, 2(chan->unk44)`.
+void func_80020F70(void *arg0) {
+    Unk1E38AA0Cfg *cfg;
+    Unk1E38AA0Chan *chan;
+    Unk1E38AA0Entry *elem;
+    Unk1E38AA0Node *node;
+    void *pool;
+    void *list;
+    void *nodes;
+    s32 i;
+    s32 j;
+
+    cfg = arg0;
+    pool = cfg->unk14;
+    D_800411F4->unk0 = NULL;
+    D_800411F4->unk38 = cfg->unk4;
+    D_800411F4->unk20 = 0;
+    D_800411F4->unk1C = 0;
+    D_800411F4->unk40 = cfg->unk18;
+    D_800411F4->unk44 = 0xB8;
+    D_800411F4->unk24 = cfg->unk10;
+    D_800411F4->unk48 = 0;
+    D_800411F4->unk4C = 1;
+    if (cfg->unkC >= 2) {
+        D_800411F4->unk3C = 1;
+    } else if (cfg->unkC <= 0) {
+        D_800411F4->unk3C = 1;
+    } else {
+        D_800411F4->unk3C = cfg->unkC;
+    }
+    D_800411F4->unk34 = func_80020EE4(0, 0, pool, D_800411F4->unk3C, 0x48);
+    for (i = 0; i < D_800411F4->unk3C; i++) {
+        chan = D_800411F4->unk34;
+        chan[i].unk14 = 0;
+        chan[i].unk18 = cfg->unk4;
+        chan[i].unk1C = func_80020EE4(0, 0, pool, cfg->unk4, 4);
+        if (((u8 *)cfg)[i + 0x1C] != 0) {
+            chan[i].unk20 = (void *)func_80027220(i, cfg, pool);
+        } else {
+            chan[i].unk20 = NULL;
+        }
+        chan[i].unk44 = func_80020EE4(0, 0, pool, 1, 0x38);
+        chan[i].unk44->unk2 = 0;
+        chan[i].unk44->unk2C = func_80020EE4(0, 0, pool, 1, 8);
+        chan[i].unk44->unk30 = func_80020EE4(0, 0, pool, 1, 8);
+    }
+    D_800411F4->unk30 = func_80020EE4(0, 0, pool, 1, 0x14);
+    D_800411F4->unk30->unk4 = func_800272B0;
+    D_800411F4->unk4 = NULL;
+    D_800411F4->unk8 = NULL;
+    D_800411F4->unk14 = NULL;
+    D_800411F4->unk18 = NULL;
+    D_800411F4->unkC = NULL;
+    D_800411F4->unk10 = NULL;
+    list = func_80020EE4(0, 0, pool, cfg->unk4, 0xC0);
+    for (i = 0; i < cfg->unk4; i++) {
+        elem = (Unk1E38AA0Entry *)((u8 *)list + i * 0xC0);
+        func_80020E40(elem, (u8 *)D_800411F4 + 4);
+        elem->unk8 = 0;
+        func_800293B4(elem, D_800411F4->unk24, (s32)pool);
+        for (j = 0; j < D_800411F4->unk3C; j++) {
+            chan = D_800411F4->unk34;
+            chan[j].unk1C[chan[j].unk14] = elem;
+            chan[j].unk14++;
+        }
+    }
+    nodes = func_80020EE4(0, 0, pool, cfg->unk8, 0x24);
+    D_800411F4->unk2C = NULL;
+    for (i = 0; i < cfg->unk8; i++) {
+        node = (Unk1E38AA0Node *)((u8 *)nodes + i * 0x24);
+        node->unk0 = D_800411F4->unk2C;
+        D_800411F4->unk2C = (Unk800411F4Node *)node;
+    }
+    D_800411F4->unk28 = (s32)pool;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E38AA0/func_80021574.s")
