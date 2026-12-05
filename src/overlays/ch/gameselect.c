@@ -3498,7 +3498,7 @@ void func_80806068_chgameselect(Actor* arg0, s32 arg1, s32 arg2)
         break;
     case 2:
         _gcstatusDll_entrypoint_4(arg2 + 1);
-        if (arg2 == 2 || arg2 == 4)
+        if (arg2 == 2 || arg2 == 3 || arg2 == 4)
         {
             func_80806068_chgameselect(arg0, 1, 2);
             _gcstatusDll_entrypoint_9(0);

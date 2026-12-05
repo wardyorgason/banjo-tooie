@@ -70,9 +70,9 @@ extern f32 D_80802998_chfactorymagnet[];
 s16 _chmumbopad_entrypoint_0(s32);
 void _sumumbofx_entrypoint_0(Actor*, s32, s32, s16);
 void _sumumbofx_entrypoint_2(void*);
-void _sumumbofx_entrypoint_24(void*, s32);
+void _sumumbofx_entrypoint_24(void*, f32);
 void _sumumbofx_entrypoint_25(void*, s32, s32*);
-void _sumumbofx_entrypoint_28(void*, f32*, s32, s32);
+void _sumumbofx_entrypoint_28(void*, f32*, f32, f32);
 void func_8010A800(Actor*, s32);
 void func_800F4D74(s32, f32*, f32, f32, f32);
 f32 func_80103EF4(Actor*);
@@ -571,9 +571,9 @@ void* func_80800E40_chfactorymagnet(Actor* arg0)
     mem = actor_getAdditionalMem(arg0, 0);
     _sumumbofx_entrypoint_2(mem);
     _sumumbofx_entrypoint_25(mem, 0x8C, sp28);
-    _sumumbofx_entrypoint_24(mem, 0x3F266666);
+    _sumumbofx_entrypoint_24(mem, 0.65f);
     func_8010A800(arg0, 2);
-    _sumumbofx_entrypoint_28(mem, arg0->position, 0x44FA0000, 0x457A0000);
+    _sumumbofx_entrypoint_28(mem, arg0->position, 2000.0f, 4000.0f);
     return mem;
 }
 #endif
