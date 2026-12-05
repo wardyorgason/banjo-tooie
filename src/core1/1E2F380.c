@@ -390,9 +390,9 @@ void func_800184E8(void) {
     func_80016934(4);
     D_8007AF0C = func_80016928();
     for (i = 0; i < 4; i++) {
-        r = osPfsInit(D_8007AF0C, &D_8007B2EC[i], i);
+        r = osPfsInit(D_8007AF0C, &D_8007B2D0[i].unk1C, i);
         if (r == 0xA || r == 0xB) {
-            r = osMotorInit(D_8007AF0C, &D_8007B2EC[i], i);
+            r = osMotorInit(D_8007AF0C, &D_8007B2D0[i].unk1C, i);
         }
         D_8007B2D0[i].unk0 = (u32)r < 1;
         D_8007B2D0[i].unk4 = (u32)r < 1;
