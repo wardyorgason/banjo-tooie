@@ -826,17 +826,17 @@ void func_80801CE8_chjiggygamenew(Actor *arg0)
     s32 newv;
 
     mem = actor_getAdditionalMem(arg0, 0);
-    prev = arg0->actorData[0] - 1;
+    prev = arg0->actorData[2] - 1;
     cur = func_8080363C_chjiggygamenew(arg0->unk3C);
     p = mem;
     q = mem;
     for (i = 0; i < 0x14; i++) {
         old = p[0x1E0];
-        p[0x1E0] = 0;
-        if (prev == (s8)q[1] && cur != 0) {
-            if (func_80801CB0_chjiggygamenew((s32)arg0, i, (ChJiggyGameNewEntry *)mem)) {
-                p[0x1E0] = 1;
-            }
+        if (prev == (s8)q[1] && cur != 0
+            && func_80801CB0_chjiggygamenew((s32)arg0, i, (ChJiggyGameNewEntry *)mem)) {
+            p[0x1E0] = 1;
+        } else {
+            p[0x1E0] = 0;
         }
         newv = p[0x1E0];
         if (old != newv) {
