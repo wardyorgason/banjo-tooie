@@ -270,7 +270,7 @@ s32 func_8080040C_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
             return 4;
         }
         return 3;
-    case 0x48:
+    case 0x49:
         if (_susubgame_entrypoint_10(arg0, 1, 0x320, 0x1C8) != 0) {
             _susubgame_entrypoint_6(arg0, (u8*)mem + 0xAC, 0, 0x20, 0);
             _chintrotext_entrypoint_2(1);
@@ -293,7 +293,7 @@ s32 func_8080040C_chfactorytwinklies(Actor* arg0, s32 arg1, s32 arg2)
     case 0x3B: case 0x3C:
     case 0x3E: case 0x3F: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44: case 0x45:
     case 0x46: case 0x47:
-    case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50:
+    case 0x48: case 0x4A: case 0x4B: case 0x4C: case 0x4D: case 0x4E: case 0x4F: case 0x50:
     case 0x51: case 0x52: case 0x53: case 0x54: case 0x55: case 0x56:
     default:
         return 0;
