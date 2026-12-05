@@ -327,9 +327,10 @@ void func_80800898_chnewmumbo(Actor* arg0)
 	}
 }
 
-#ifndef NON_MATCHING
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/newmumbo/func_8080092C_chnewmumbo.s")
 #else
+// NONMATCHING: .rodata (jump tables, float constants) vs R_/jtbl labels, one lw scheduled after the b delay slot
 void func_8080092C_chnewmumbo(Actor* arg0)
 {
 	f32 sp6C[3] = D_80801AD4_chnewmumbo;
