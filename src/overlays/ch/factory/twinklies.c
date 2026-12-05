@@ -143,10 +143,10 @@ void func_80800048_chfactorytwinklies(Actor* arg0)
     if (_gcstatusDll_entrypoint_11() > 0) {
         do {
             ((s32*)mem)[i] = 0;
+            i++;
             ((s32*)mem)[i * 3 + 13] = 0;
             ((s32*)mem)[i * 3 + 14] = 0;
             ((s32*)mem)[i * 3 + 15] = 0;
-            i++;
         } while (i < _gcstatusDll_entrypoint_11());
     }
     func_800946C4(character_getPlayerState(idx), 1);
