@@ -50,7 +50,85 @@ void func_80028A24(Unk1E3EDE0_S *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80027AF0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028010.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame size, unfilled delay slots, registers, dead b/nop tail)
+typedef struct {
+    s8 pad0[0x14];
+    void *unk14[4];
+    f32 unk24;
+    s32 unk28;
+} Unk28010_P;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s8 pad8[0x10];
+    s32 unk18;
+    s8 pad1C[8];
+    Unk28010_P *unk24;
+} Unk28010_S;
+
+typedef struct {
+    s8 pad0[0x28];
+    u8 *unk28[1];
+} Unk28010_Ctx;
+
+Gfx *func_80028328(Unk1E3EDE0_Ctx *, s32, u8 *, u32, s32, Gfx *);
+
+Gfx *func_80028010(Unk28010_Ctx *arg0, Unk28010_S *arg1, s32 arg2, s32 arg3, Gfx *arg4)
+{
+    Gfx *gfx;
+    Gfx *cur;
+    s32 len;
+    s32 frac;
+    s32 n;
+    s32 d;
+    s32 iv;
+    s32 sv;
+    s32 off;
+    s16 half;
+    u8 *p;
+    f32 f;
+    f32 g;
+    f32 h;
+
+    gfx = arg4;
+    len = 0x2E0;
+    frac = 0;
+    n = 0xB8;
+    if (arg1->unk24 != NULL)
+    {
+        d = arg1->unk4 - arg1->unk0;
+        f = func_800287FC((Unk1E3EDE0 *)arg1, n);
+        f = f / (f32)d;
+        f = (f32)(s32)(f * 32768.0f);
+        f = f / 32768.0f;
+        g = 1.0f - f;
+        h = arg1->unk24->unk24 + g * (f32)n;
+        iv = (s32)h;
+        arg1->unk24->unk24 = h - (f32)iv;
+        p = arg0->unk28[arg2] + (-(arg1->unk4 - arg1->unk18)) * 2;
+        frac = ((u32)p & 7) >> 1;
+        gfx = func_80028328((Unk1E3EDE0_Ctx *)arg0, arg2, p - frac * 2, len, iv + frac, gfx);
+        sv = (s32)(g * 32768.0f);
+        half = arg3 >> 8;
+        cur = gfx;
+        gfx++;
+        cur->words.w0 = (osVirtualToPhysical(arg1->unk24->unk14[arg2]) & 0xFFFFFF) | 0x05000000;
+        cur->words.w1 = ((arg1->unk24->unk28 & 3) << 30) | ((sv & 0xFFFF) << 14) | (((len + frac * 2) & 0xFFF) << 2) | (half & 3);
+        arg1->unk24->unk28 = 0;
+        arg1->unk18 += iv - n;
+    }
+    else
+    {
+        p = arg0->unk28[arg2] + (-arg1->unk4) * 2;
+        gfx = func_80028328((Unk1E3EDE0_Ctx *)arg0, arg2, p, arg3, 0xB8, gfx);
+    }
+    return gfx;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028328.s")
@@ -309,6 +387,237 @@ void func_80028C04(Unk1E3EDE0_S *arg0, f32 arg1)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028DF0.s")
+extern void *func_80020EE4(s32, s32, s32, s32, s32);
+extern s32 D_80041268[];
+extern f32 D_80041D28;
 
+typedef struct {
+    s8 pad0[0x14];
+    void *unk14;
+    void *unk18;
+    s8 pad1C[8];
+    f32 unk24;
+    s32 unk28;
+} Unk28DF0_C;
+
+typedef struct {
+    s16 unk0;
+    s16 unk2;
+    s8 pad4[4];
+    s16 unk8[16];
+    s32 unk28;
+    void *unk2C;
+    void *unk30;
+} Unk28DF0_D;
+
+typedef struct {
+    u32 unk0;
+    u32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s8 padE[2];
+    f32 unk10;
+    f32 unk14;
+    s32 unk18;
+    f32 unk1C;
+    Unk28DF0_D *unk20;
+    Unk28DF0_C *unk24;
+} Unk28DF0_B;
+
+typedef struct {
+    u32 unk0;
+    Unk28DF0_B *unk4;
+    u8 unk8;
+    s8 pad9[0x17];
+    s16 *unk20;
+    s16 *unk24;
+    s16 *unk28;
+    s16 *unk2C;
+} Unk28DF0_A;
+
+typedef struct {
+    s8 pad0[0x18];
+    s32 unk18;
+    u8 unk1C[4];
+    s32 unk20[1];
+} Unk28DF0_In;
+
+void func_80028A24(Unk1E3EDE0_S *);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028DF0.s")
+#else
+// NONMATCHING: -O0 original (everything spilled to the stack, unfilled delay slots, no s-registers, dead b/nop tail); same loads, stores and call order
+void func_80028DF0(Unk28DF0_A **arg0, Unk28DF0_In *arg1, s16 arg2, void *arg3)
+{
+    Unk28DF0_A *a;
+    Unk28DF0_B *b;
+    s32 *data;
+    u16 i;
+    u16 j;
+    u16 k;
+
+    data = NULL;
+    a = func_80020EE4(0, 0, (s32)arg3, 1, 0x30);
+    *arg0 = a;
+    if (arg1->unk1C[arg2] == 6)
+    {
+        data = (s32 *)arg1->unk20[arg2];
+    }
+    else
+    {
+        data = D_80041268;
+    }
+    i = 0;
+    a->unk8 = data[i];
+    i++;
+    a->unk0 = data[i];
+    i++;
+    a->unk4 = func_80020EE4(0, 0, (s32)arg3, a->unk8, 0x28);
+    a->unk20 = func_80020EE4(0, 0, (s32)arg3, a->unk0, 2);
+    a->unk28 = a->unk20;
+    a->unk24 = func_80020EE4(0, 0, (s32)arg3, a->unk0, 2);
+    a->unk2C = a->unk24;
+    for (j = 0; j < a->unk0; j++)
+    {
+        a->unk24[j] = 0;
+        a->unk20[j] = a->unk24[j];
+    }
+    for (k = 0; k < a->unk8; k++)
+    {
+        b = &a->unk4[k];
+        b->unk0 = data[i];
+        i++;
+        b->unk4 = data[i];
+        i++;
+        b->unkA = data[i];
+        i++;
+        b->unk8 = data[i];
+        i++;
+        b->unkC = data[i];
+        i++;
+        if (data[i] != 0)
+        {
+            b->unk10 = (f32)data[i] / 1000.0f * 2.0f / (f32)arg1->unk18;
+            i++;
+            b->unk1C = (f32)data[i] / D_80041D28 * (f32)(b->unk4 - b->unk0);
+            i++;
+            b->unk14 = 1.0f;
+            b->unk18 = 0;
+            b->unk24 = func_80020EE4(0, 0, (s32)arg3, 1, 0x38);
+            b->unk24->unk14 = func_80020EE4(0, 0, (s32)arg3, 1, 0x20);
+            b->unk24->unk18 = func_80020EE4(0, 0, (s32)arg3, 1, 0x20);
+            b->unk24->unk24 = 0.0f;
+            b->unk24->unk28 = 1;
+        }
+        else
+        {
+            b->unk24 = NULL;
+            i++;
+            i++;
+        }
+        if (data[i] != 0)
+        {
+            b->unk20 = func_80020EE4(0, 0, (s32)arg3, 1, 0x38);
+            b->unk20->unk2C = func_80020EE4(0, 0, (s32)arg3, 1, 8);
+            b->unk20->unk30 = func_80020EE4(0, 0, (s32)arg3, 1, 8);
+            b->unk20->unk0 = data[i];
+            i++;
+            func_80028A24((Unk1E3EDE0_S *)b->unk20);
+        }
+        else
+        {
+            b->unk20 = NULL;
+            i++;
+        }
+    }
+}
+#endif
+
+typedef struct {
+    s8 pad0[0xC];
+    void *unkC;
+    void *unk10;
+    s8 pad14[0x14];
+    void *unk28;
+    s8 pad2C[8];
+    s32 unk34;
+    s32 unk38;
+    s32 unk3C;
+    void *unk40;
+    f32 unk44;
+    s32 unk48;
+    f32 unk4C;
+    s32 unk50;
+    void *unk54;
+    s16 unk58;
+    s16 unk5A;
+    s16 unk5C;
+    s16 unk5E;
+    s16 unk60;
+    s16 unk62;
+    s16 unk64;
+    s16 unk66;
+    s16 unk68;
+    s8 pad6A[4];
+    s16 unk6E;
+    s32 unk70;
+    s32 unk74;
+    s32 unk78;
+    s32 unk7C;
+    s32 unk80;
+    s32 unk84;
+    s8 pad88[4];
+    s8 unk8C;
+    s8 pad8D[3];
+    s16 unk90;
+    s16 unk92;
+    s8 pad94[0x24];
+    s32 unkB8;
+    void *unkBC;
+} Unk293B4;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800293B4.s")
+#else
+// NONMATCHING: -O0 original (argument spills, unfilled delay slots, repeated base reloads, duplicate stores merged, dead b/nop tail)
+void func_800293B4(Unk293B4 *arg0, void *(*arg1)(void *), s32 arg2)
+{
+    arg0->unkC = func_80020EE4(0, 0, arg2, 1, 0x20);
+    arg0->unk10 = func_80020EE4(0, 0, arg2, 1, 0x20);
+    arg0->unk28 = arg1((u8 *)arg0 + 0x2C);
+    arg0->unk34 = 0;
+    arg0->unk38 = 1;
+    arg0->unk3C = 0;
+    arg0->unk40 = func_80020EE4(0, 0, arg2, 1, 0x20);
+    arg0->unk4C = 0.0f;
+    arg0->unk50 = 1;
+    arg0->unk44 = 1.0f;
+    arg0->unk48 = 0;
+    arg0->unk54 = func_80020EE4(0, 0, arg2, 1, 0x50);
+    arg0->unk78 = 1;
+    arg0->unk84 = 0;
+    arg0->unk5A = 1;
+    arg0->unk68 = 1;
+    arg0->unk6E = 1;
+    arg0->unk5C = 1;
+    arg0->unk5E = 1;
+    arg0->unk60 = 0;
+    arg0->unk62 = 0;
+    arg0->unk66 = 1;
+    arg0->unk64 = 0;
+    arg0->unk66 = 1;
+    arg0->unk64 = 0;
+    arg0->unk70 = 0;
+    arg0->unk74 = 0;
+    arg0->unk58 = 0;
+    arg0->unk7C = 0;
+    arg0->unk80 = 0;
+    arg0->unk8C = 0;
+    arg0->unk92 = 0;
+    arg0->unk90 = 0;
+    arg0->unkBC = func_80020EE4(0, 0, arg2, 1, 8);
+    arg0->unkB8 = 0;
+}
+#endif
