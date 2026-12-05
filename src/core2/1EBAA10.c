@@ -287,12 +287,12 @@ void func_800E1804(void)
                 obj->unk30 = ml_max_f(0.0f, obj->unk30 - delta);
                 if (obj->unk77 != 0)
                 {
-                    obj->unk28 = ml_map_f(obj->unk30, obj->unk18, obj->unk1C, 0.0f, obj->unk20);
+                    obj->unk28 = ml_map_f(obj->unk30, obj->unk18, 0.0f, obj->unk24, obj->unk20);
                 }
-                else
-                {
-                    obj->unk28 = obj->unk1C * obj->unk1C * obj->unk28;
-                }
+            }
+            else if (obj->unk77 != 0)
+            {
+                obj->unk28 = obj->unk1C * obj->unk1C * obj->unk28;
             }
             obj->unk77 ^= 1;
             obj->unk2C = -obj->unk2C;
@@ -308,7 +308,7 @@ void func_800E1804(void)
         case 4:
             if (obj->unk30 < obj->unk18)
             {
-                obj->unk30 = ml_min_f(obj->unk30 + delta, obj->unk18);
+                obj->unk30 = ml_min_f(obj->unk18, obj->unk30 + delta);
                 obj->unk28 = func_800F3780(obj->unk30 / obj->unk18, (s32*)&obj->unk34, obj->unk78) * obj->unk20;
                 obj->unk2C = -obj->unk2C;
             }
