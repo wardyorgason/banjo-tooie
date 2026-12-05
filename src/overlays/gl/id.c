@@ -123,7 +123,7 @@ void glid_entrypoint_2(GlId *arg0, s32 arg1, void (*arg2)(s32, s32, u8 *, s32), 
 
 extern void *asset_load(s32);
 extern void *func_800B27A0(void *);
-extern s32 *_dbvtxnormal_entrypoint_0(void *);
+extern s32 *_dbvtxnormal_entrypoint_0(void *, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gl/id/glid_entrypoint_3.s")
@@ -152,7 +152,7 @@ void glid_entrypoint_3(GlId *arg0, s32 arg1, void (*arg2)(u8 *, u8 *, s32, s32 *
             while (p < end) {
                 a = vtx + p[0] * 16;
                 b = a + p[1] * 16;
-                n = _dbvtxnormal_entrypoint_0(normals);
+                n = _dbvtxnormal_entrypoint_0(normals, p[0]);
                 while (a < b) {
                     arg2(dst, a, arg3, n);
                     a += 16;
