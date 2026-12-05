@@ -150,9 +150,9 @@ void gcmapsects_entrypoint_0(s16 arg0, s16 arg1, f32 *arg2, f32 *arg3, f32 *arg4
     base = func_800BF704();
     off = (((base[0x77] << 2) - base[0x77]) << 2) - base[0x77];
     off *= 8;
-    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0xC), arg2);
-    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0x18), arg3);
-    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0x24), arg4);
+    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0x0), arg2);
+    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0xC), arg3);
+    ml_vec3f_copy((f32 *)(((Mapsects *)base)->unk68 + off + 0x18), arg4);
     ml_vec3f_subtract((f32 *)(((Mapsects *)base)->unk68 + off + 0xC), D_808029B0_gcmapsects);
     ml_vec3f_add((f32 *)(((Mapsects *)base)->unk68 + off + 0x18), D_808029B0_gcmapsects);
     ml_vec3f_sum((f32 *)(((Mapsects *)base)->unk68 + off + 0x24),
