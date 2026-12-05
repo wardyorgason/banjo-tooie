@@ -108,7 +108,44 @@ void func_8001E490()
     osDestroyThread(NULL);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E35DD0/func_8001E4B0.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+void func_8001E4B0(void)
+{
+    switch (D_8007E948.unk0)
+    {
+    case 0:
+        func_8001E2C8();
+        break;
+    case 1:
+        func_8001E304();
+        break;
+    case 2:
+        func_8001E34C();
+        break;
+    case 3:
+        func_8001E380();
+        break;
+    case 4:
+        func_8001E418();
+        break;
+    case 5:
+        func_8001E3E0();
+        break;
+    case 6:
+        func_8001E44C();
+        break;
+    case 7:
+        func_8001E490();
+        break;
+    default:
+        func_8001E3A0();
+        break;
+    }
+}
+#endif
 
 void func_8001E578(s32 arg0)
 {
