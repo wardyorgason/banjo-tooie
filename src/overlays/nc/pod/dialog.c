@@ -563,8 +563,7 @@ s32 func_80801058_ncpoddialog(NcPodDialog *arg0, s32 arg1)
 
     if (arg0->unk212) {
         arg0->unk212 = 0;
-        func_80800338_ncpoddialog(arg0, arg1, 2);
-        return ret;
+        return func_80800338_ncpoddialog(arg0, arg1, 2);
     }
     return ret;
 }
@@ -591,10 +590,7 @@ s32 ncpoddialog_entrypoint_1(s32 arg0, s32 arg1)
         return ret;
     }
     if (p->unk210 != 1 && p->unk210 == 2) {
-        v = func_808015CC_ncpoddialog(p, arg1);
-        if (v == 4) {
-            return v;
-        }
+        ret = func_808015CC_ncpoddialog(p, arg1);
     }
     return ret;
 }
