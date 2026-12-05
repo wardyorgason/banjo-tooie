@@ -969,7 +969,6 @@ s32 func_80801784_chquiz(ChQuiz *arg0, s32 arg1) {
 // NONMATCHING: -O0 original: arg0 spilled and reloaded instead of kept in s-regs, the 4-item set call loop unrolled, and no return value built at the end
 s32 func_80801794_chquiz(Actor *arg0) {
     ChQuiz *q;
-    s32 i;
 
     q = (ChQuiz *)arg0;
     if (func_800D3948()) {
@@ -987,9 +986,10 @@ s32 func_80801794_chquiz(Actor *arg0) {
             func_800D28A0(0x113);
             break;
         }
-        for (i = 0; i < 4; i++) {
-            func_800D2498(0x112 + i, func_80801784_chquiz(q, i + 3), 0);
-        }
+        func_800D2498(0x112, func_80801784_chquiz(q, 3), 0);
+        func_800D2498(0x114, func_80801784_chquiz(q, 4), 0);
+        func_800D2498(0x115, func_80801784_chquiz(q, 5), 0);
+        func_800D2498(0x113, func_80801784_chquiz(q, 6), 0);
     } else {
         if (!flag_getValue(0x582)) {
             func_800D2498(0x10F, func_80801784_chquiz(q, 1), 0);
