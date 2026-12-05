@@ -2272,7 +2272,7 @@ check:
         }
     }
     func_800EFCD8((f32 *)((u8 *)arg0 + 0x18), y, x);
-    ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), pos);
+    ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), spos);
     return s;
     }
     ml_vec3f_copy((f32 *)((u8 *)arg0 + 0x18), spos);
