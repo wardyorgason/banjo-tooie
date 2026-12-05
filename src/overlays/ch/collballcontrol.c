@@ -375,7 +375,7 @@ void func_808006FC_chcollballcontrol(Actor *arg0)
 }
 
 s32 _sumultiscore_entrypoint_2(void *, s32 *, s32 *, s32, s32);
-void func_800AA200();
+void func_800AA200(s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_808008FC_chcollballcontrol.s")
@@ -434,7 +434,7 @@ void func_808008FC_chcollballcontrol(Actor *arg0)
             }
         }
     } else {
-        func_800AA200();
+        func_800AA200(1);
         for (i = 0; i < mem[0x3A]; i++) {
             if (sp4C[i] == 1) {
                 mem[0x30 + i] = 1;
@@ -526,13 +526,13 @@ void func_80800D60_chcollballcontrol(Actor *arg0, s32 arg1, s32 arg2)
 #endif
 
 extern s32 D_80804D7C_chcollballcontrol[];
-s32 collectable_isSpawned(s32);
+s32 collectable_isSpawned(s32, s32);
 void _sukickball_entrypoint_18(Actor *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/collballcontrol/func_80800DD8_chcollballcontrol.s")
 #else
-// NONMATCHING: register allocation (loop counters in v1 spilled vs s-regs), frame size; collectable_isSpawned called with 1 arg (header proto renamed at file top)
+// NONMATCHING: register allocation (loop counters in v1 spilled vs s-regs), frame size
 void func_80800DD8_chcollballcontrol(Actor *arg0)
 {
     u8 *mem;
@@ -560,7 +560,7 @@ void func_80800DD8_chcollballcontrol(Actor *arg0)
         func_80800D60_chcollballcontrol(arg0, flag_getValue(0x369), mem[0x39]);
         break;
     case 2:
-        func_80800D60_chcollballcontrol(arg0, collectable_isSpawned(0x44), mem[0x39]);
+        func_80800D60_chcollballcontrol(arg0, collectable_isSpawned(0x44, 1), mem[0x39]);
         break;
     case 4:
         for (i = 0; i < 8; i++) {
