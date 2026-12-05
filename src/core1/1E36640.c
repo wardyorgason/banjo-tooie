@@ -650,7 +650,7 @@ Unk800411D0Node *func_8002039C(void *arg0p) {
     if (node->unk44 & 0x20) {
         node->unk28 = func_80027170(arg0->unk14 * 100 - 6000);
     } else {
-        node->unk28 = func_80027170(arg0->unk14 * 100 + arg0->unk15 - 6000);
+        node->unk28 = func_80027170(arg0->unk14 * 100 + (s8)arg0->unk15 - 6000);
     }
     if (flag != 0) {
         node->unk44 |= 2;
