@@ -1120,8 +1120,9 @@ void func_80801C44_chdragonbrothers(Actor* arg0, s32 arg1)
     }
     sum = sp28 + sp24;
     *(f32*)(p + 0x1C) = sum;
-    func_80801A4C_chdragonbrothers(arg0, func_800F1DCC(sum, arg0->rotation[1]));
+    sp24 = func_800F1DCC(sum, arg0->rotation[1]);
     arg0->unk54 = sp28;
+    func_80801A4C_chdragonbrothers(arg0, sp24);
 }
 #endif
 
