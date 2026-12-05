@@ -510,12 +510,53 @@ void sumultiscore_entrypoint_11(MsData *arg0, s32 arg1, s32 arg2, f32 arg3) {
     arg0[arg1].cells[idx].unk18 = arg3;
 }
 
-#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_12.s")
-
 typedef struct {
     u16 x;
     u16 y;
 } MsPos;
+
+void func_80801160_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2);
+void func_808011E0_sumultiscore(MsPos *arg0, MsText *arg1, s32 arg2, GraphicsBuffers *arg3);
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/overlays/su/multiscore/sumultiscore_entrypoint_12.s")
+#else
+// NONMATCHING: s0/s1 swapped (original keeps j in s0 and the cell pointer in s1); IDO strength-reduces
+// the &cells[j] argument to addiu 24(pointer) where the original recomputes j*0x20 each time, and it
+// fills the bne delay slot (bnel) where the original leaves bne and puts the addiu in the slot. The
+// shared header declares graphics_setTextColors(s8,...), so 0xFF folds to li -1 where the original
+// has li 255 (same value reaching the s8 parameter; see ch/credits.c for the same near-miss)
+void sumultiscore_entrypoint_12(MsSetup *arg0, GraphicsBuffers *arg1, s32 arg2) {
+    s32 i;
+    s32 j;
+    MsRow *row;
+    MsCell *cell;
+
+    for (i = 0; i < arg0->count; i++) {
+        row = (MsRow *)((u8 *)arg0 + i * 0x13C + 0x28);
+        for (j = 0; j < arg0->unk0; j++) {
+            cell = &row->cells[j];
+            if (cell->unk6 == arg2) {
+                func_80801160_sumultiscore((MsPos *)row, (MsText *)cell, (s32)arg1);
+            }
+        }
+    }
+    graphics_resetTextParams();
+    graphics_setTextFont(3);
+    graphics_setTextColors(0xFF, 0xFF, 0xFF);
+    func_800B7F14(arg1);
+    for (i = 0; i < arg0->count; i++) {
+        row = (MsRow *)((u8 *)arg0 + i * 0x13C + 0x28);
+        for (j = 0; j < arg0->unk0; j++) {
+            cell = &row->cells[j];
+            if (cell->unk6 == arg2) {
+                func_808011E0_sumultiscore((MsPos *)row, (MsText *)cell, i, arg1);
+            }
+        }
+    }
+    func_800B811C(arg1);
+}
+#endif
 
 void _fxdialog_entrypoint_4(s32, s32, s32, f32, f32, s32, s32);
 
