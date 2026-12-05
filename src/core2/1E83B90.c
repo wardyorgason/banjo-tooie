@@ -226,7 +226,24 @@ void func_800AA7FC(UnkAA7FC *arg0, s32 *arg1, s32 *arg2, UnkAA7FCList **arg3, s3
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAAE0.s")
+#else
+// NONMATCHING: the 3-iteration loop is unrolled differently (ours 5x, original once with addiu a1,a1,16); register numbers and sb offsets 0/1/2/-1 vs 0/1/2/3 only
+void func_800AAAE0(u8 *arg0) {
+    f32 *src;
+
+    src = D_80127938;
+    do {
+        arg0[0] = (u8)(u32)src[9];
+        arg0[1] = (u8)(u32)src[10];
+        arg0[2] = (u8)(u32)src[11];
+        arg0[3] = (u8)(u32)src[12];
+        src += 4;
+        arg0 += 4;
+    } while (src != D_80127968);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E83B90/func_800AAD28.s")

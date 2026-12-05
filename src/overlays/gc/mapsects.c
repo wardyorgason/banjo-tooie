@@ -28,6 +28,10 @@ void func_800DF4B0(s32);
 void *func_800DE448(f32 *, f32 *, f32, f32 *, s32);
 void _idworldmake_entrypoint_2(s32);
 void _glidmake_entrypoint_4(s32);
+void _idworldmake_entrypoint_0(s32, s32);
+s32 _glidmake_entrypoint_5(s32, s32);
+void _glid_entrypoint_5(s32, s32);
+void *func_800B274C(void *);
 
 void ml_vec3f_copy(f32 *, f32 *);
 void ml_vec3f_subtract(f32 *, f32 *);
@@ -59,7 +63,7 @@ void func_80801724_gcmapsects(u8 *, s32);
 void func_80801554_gcmapsects(u8 *);
 void func_80800A08_gcmapsects(u8 *, s32);
 void func_80800B58_gcmapsects(u8 *);
-s32 func_808005D0_gcmapsects(u8 *, s32, s32);
+void func_808005D0_gcmapsects(u8 *, s32, s32);
 
 void func_80801640_gcmapsects(u8 *);
 s32 func_80800DC8_gcmapsects(u8 *, s32, f32 *);
@@ -274,7 +278,65 @@ void func_808003F4_gcmapsects(void *arg0, s32 arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/func_808005D0_gcmapsects.s")
+#else
+// NONMATCHING: register allocation, index * 0x58 kept in a register vs re-materialised with multu, loop guards (slti/bnez vs li/bne, beqzl vs beqz); same loads, stores, offsets and calls in the same order
+void func_808005D0_gcmapsects(u8 *arg0, s32 arg1, s32 arg2) {
+    s32 i;
+    s32 off2;
+    s32 j;
+    s32 p;
+    s32 id;
+    void *x;
+
+    if (arg2 == 0) {
+        for (j = 0; j < 8; j += 4) {
+            p = *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + j + 0x50);
+            if (p != 0) {
+                _idworldmake_entrypoint_2(p);
+                _glidmake_entrypoint_4(*(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + j + 0x50));
+                *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + j + 0x50) = 0;
+            }
+        }
+        return;
+    }
+    off2 = 0;
+    for (i = 0; i < 2; i++) {
+        id = *(u16 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + off2 + 0x40);
+        if (id != 0 && (arg0[0x81] & (1 << i)) && *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + i * 4 + 0x50) == 0) {
+            if (i != 0) {
+                x = asset_load(id);
+            } else {
+                x = (void *)arg2;
+            }
+            if (func_800B274C(x) != 0) {
+                *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + i * 4 + 0x50) =
+                    _glidmake_entrypoint_5(id, (s32)(((Mapsects *)arg0)->unk68 + arg1 * 0x58));
+            } else {
+                *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + i * 4 + 0x50) = 0;
+            }
+            p = *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + i * 4 + 0x50);
+            if (p != 0) {
+                _idworldmake_entrypoint_0(p, 2);
+            }
+        }
+        off2 += 2;
+    }
+    for (j = 0; j < 8; j += 4) {
+        p = *(s32 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + j + 0x50);
+        if (p == 0) {
+            continue;
+        }
+        if (j != 0) {
+            x = asset_load(*(u16 *)(((Mapsects *)arg0)->unk68 + arg1 * 0x58 + 0x42));
+        } else {
+            x = (void *)arg2;
+        }
+        _glid_entrypoint_5(p, func_800B2840(x));
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_1.s")
@@ -927,7 +989,49 @@ void gcmapsects_entrypoint_17(u8 *arg0) {
     func_800BF4DC(1, arg0[0x7E]);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_18.s")
+#else
+// NONMATCHING: loop bound hoisted out of the loop (original recomputes arg0[0x77]*0x58 each test), register numbers, beqzl vs beqz on the id==0 test, .rodata vs R_808029A0_gcmapsects; same calls in the same order
+void gcmapsects_entrypoint_18(u8 *arg0, s32 arg1) {
+    s32 off;
+    u16 id;
+    void *asset;
+    s32 model;
+    s32 d;
+    u8 *sect;
+
+    for (off = 0; off < arg0[0x77] * 0x58; off += 0x58) {
+        sect = ((Mapsects *)arg0)->unk68 + off;
+        if (!(*(u32 *)(sect + 0x4C) >> 31)) {
+            continue;
+        }
+        id = *(u16 *)(sect + 0x40);
+        if (id == 0) {
+            continue;
+        }
+        asset = asset_load(id);
+        if (asset == NULL) {
+            continue;
+        }
+        model = func_800B2840(asset);
+        func_800BF774();
+        func_800DF830(1);
+        d = func_800D731C(id);
+        if (d != 0) {
+            func_800DF7E8(d & 0xFF);
+        }
+        func_800DF7DC(*(s32 *)(((Mapsects *)arg0)->unk68 + off + 0x44));
+        func_800DF818(model);
+        func_800DF440(0);
+        func_800DF428(29999.0f);
+        func_800DF4B0(2);
+        if (func_800DE448((f32 *)(((Mapsects *)arg0)->unk68 + off), NULL, 1.0f, NULL, (s32)asset) == NULL) {
+            func_800D62E4(*(u16 *)(((Mapsects *)arg0)->unk68 + off + 0x40));
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/mapsects/gcmapsects_entrypoint_19.s")

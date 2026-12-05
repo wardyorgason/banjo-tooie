@@ -143,7 +143,56 @@ f32 func_800CEA60(s32 arg0);
 s32 func_800CF6D0(void);
 s32 func_800CF640(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CDFD0.s")
+#else
+// NONMATCHING: frame 0x70 vs 0x78 and local slots shifted (coords/coordsS swapped), register choice (t5/t6/t7), range tests scheduled in a different order; same loads, stores, constants and calls
+void func_800CDFD0(Unk80132ED0* arg0)
+{
+    s32 coords[3];
+    s32 propPos[3];
+    s16 coordsS[3];
+    s32 kind;
+    s16** list;
+    Prop* p;
+    Prop* end;
+    s32 r;
+
+    kind = func_800CE21C(arg0->unk24_22);
+    if (kind == -1) {
+        return;
+    }
+    if (func_800DAB54(D_8012B020, kind) != 1) {
+        return;
+    }
+    func_800EC370(arg0, coordsS);
+    coords[0] = coordsS[0];
+    coords[1] = coordsS[1];
+    coords[2] = coordsS[2];
+    list = func_800BDD24(coords);
+    while (*list != NULL) {
+        p = func_800E9D68(*list);
+        end = p + func_800E9DD4(*list);
+        while (p < end) {
+            if (_gspropctrl_entrypoint_0(p) == kind) {
+                r = _gspropctrl_entrypoint_1(p, propPos);
+                if (propPos[1] - r < coords[1] && coords[1] < propPos[1] + r) {
+                    if (((s8*)p)[0x13] < 0) {
+                        if (func_800CE1A8(coords, propPos, r)) {
+                            func_800D5318(p, arg0);
+                        }
+                    } else if (propPos[0] - r < coords[0] && coords[0] < propPos[0] + r
+                            && propPos[2] - r < coords[2] && coords[2] < propPos[2] + r) {
+                        func_800D5318(p, arg0);
+                    }
+                }
+            }
+            p++;
+        }
+        list++;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CE1A8.s")
@@ -490,7 +539,57 @@ void func_800CEBD8(s32 arg0, s32 arg1)
     func_800D284C(D_8011AA30[arg0].unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEC94.s")
+#else
+// NONMATCHING: boolean tree built with bnezl chains not slt/sltiu moves, float literal via .rodata not D_801259C4, div.s kept vs folded divide, 0xB8 vs 0xB0 frame; same calls in the same order
+void func_800CEC94(Struct1EA78C0* arg0, s32 arg1, s32 arg2)
+{
+    Struct8012B030Full* g;
+    s32 grow;
+    s32 shrink;
+    s32 growOn;
+    s32 shrinkOn;
+    u8 id;
+
+    g = (Struct8012B030Full*)D_8012B030;
+    grow = (arg0->unk0 > 1.0f) && (arg0->unk0 < 5.0f);
+    shrink = (arg0->unk0 > 0.0f) && (arg0->unk0 < 1.0f);
+    if (!((arg0->unk12 > 0) && (arg0->unk13 == 0) && (arg0->unk14 == 0)
+        && (arg2 != 0) && (arg0->unk15 != 0))) {
+        grow = 0;
+        shrink = 0;
+    }
+    growOn = grow != 0;
+    shrinkOn = shrink != 0;
+    if (!growOn && !shrinkOn && arg0->unk16 == 0) {
+        return;
+    }
+    if (growOn) {
+        if (!g->unk121) {
+            func_800FC6B0(0x92);
+            g->unk121 = 1;
+        }
+        func_800FCD14(0x92, (s32)((arg0->unk0 - 1.0f) * 200000.0f / 4 + 200000.0f));
+    } else if (g->unk121) {
+        func_800FC74C(0x92);
+        g->unk121 = 0;
+    }
+    if (shrinkOn) {
+        if ((id = g->unk120) == 0) {
+            id = g->unk120 = func_800C4350(0, 0, D_8011AA68);
+        }
+        func_800C3BDC(id);
+    } else if (g->unk120) {
+        func_800C2FDC(g->unk120);
+        g->unk120 = 0;
+    }
+    arg0->unk16 = shrinkOn;
+    if (growOn) {
+        arg0->unk16 = growOn;
+    }
+}
+#endif
 
 f32 func_800CEF00(s32 arg0)
 {
