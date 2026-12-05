@@ -186,6 +186,7 @@ void func_808001B4_chflysaucer(Actor *arg0, s32 arg1)
     u8 *mem;
     ChFlySaucerSpawn *base;
     ChFlySaucerSpawn *p;
+    ChFlySaucerSpawn *t;
     s32 n;
     s32 idx;
     u8 flags;
@@ -200,8 +201,9 @@ void func_808001B4_chflysaucer(Actor *arg0, s32 arg1)
             do {
                 flags = *(u8 *)((u8 *)&p->unk2 + 1);
                 if (flags & 1) {
-                    func_800C4140((((u32)(p->unk4 * 1023.0f)) << 21) +
-                                  ((p->unk0 & 0x7FF) + (((p->unk2 >> 5) & 0x3FF) << 11)),
+                    t = &D_80804294_chflysaucer[*(u8 *)((u8 *)&p->unk2)];
+                    func_800C4140((((u32)(t->unk4 * 1023.0f)) << 21) +
+                                  ((t->unk0 & 0x7FF) + (((t->unk2 >> 5) & 0x3FF) << 11)),
                                   arg0->position, 0x09C404E2);
                 } else {
                     func_80803AF0_chflysaucer(arg0, *(u8 *)((u8 *)&p->unk2), flags, p->unk4);
