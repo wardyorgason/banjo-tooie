@@ -96,7 +96,7 @@ extern void func_8080238C_chboilerboss(Actor*, s32, u32);
 extern Actor* _subaddiefind_entrypoint_0(f32*, s32, s32, s32);
 extern Actor* func_80106790(Unk80132ED0*);
 extern void _chboilerid_entrypoint_5(Actor*);
-extern void _chboilerid_entrypoint_6(Actor*, s32);
+extern void _chboilerid_entrypoint_6(Actor*, f32);
 extern s32 func_800CEAA8(s32);
 extern void func_800CE88C(s32, s32);
 extern void func_808027E4_chboilerboss(Actor*, s32, s32, s32);
