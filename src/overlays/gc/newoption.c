@@ -750,9 +750,9 @@ void gcnewoption_entrypoint_26(OptionState* arg0, s32 arg1) {
 		idx = func_80800000_gcnewoption(arg0, i);
 		p = *(s32*)((u8*)arg0 + 0x3C + idx * 4);
 		if (p != 0) {
-			flag = 0;
+			flag = 1;
 			if (arg1 != 0) {
-				flag = 1;
+				flag = 0;
 			}
 			_gczoombox_entrypoint_44((ZoomboxStruct*)p, flag);
 		}
