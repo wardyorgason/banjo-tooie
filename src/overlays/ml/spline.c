@@ -4,7 +4,7 @@ f32 ml_vec3f_magnitude(f32 *);
 void ml_getdiff_vec3f(f32 *, f32 *, f32 *);
 f32 mlAbsF(f32);
 
-typedef void (*MlSplineEvalFn)(void *, s32, f32 *, f32 *);
+typedef void (*MlSplineEvalFn)(f32, s32, f32 *, f32 *);
 
 void mlspline_entrypoint_0(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_1(f32, u8, f32 *, f32 *);
@@ -12,7 +12,7 @@ void mlspline_entrypoint_2(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_3(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_6(f32, u8, f32 *, f32 *);
 void mlspline_entrypoint_7(f32, u8, f32 *, f32 *);
-f32 func_8080145C_mlspline(void *, s32, f32 *, MlSplineEvalFn, f32);
+f32 func_8080145C_mlspline(f32, s32, f32 *, MlSplineEvalFn);
 f32 func_80801488_mlspline(f32 *, s32, f32, f32, s32, f32, s32);
 f32 mlspline_entrypoint_11(s32, f32 *, f32, f32, s32);
 f32 mlspline_entrypoint_12(s32, f32 *, f32, f32, s32, s32);
@@ -356,11 +356,12 @@ void mlspline_entrypoint_10(f32 arg0, s32 arg1, f32 *arg2, f32 *arg3) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ml/spline/func_8080145C_mlspline.s")
 #else
-// NONMATCHING: two extra argument home stores (a0 at sp+0x28, a3 at sp+0x34) and a temp move before jalr; same call, args, local at sp+0x1C, frame 0x28
-f32 func_8080145C_mlspline(void *arg0, s32 arg1, f32 *arg2, MlSplineEvalFn arg3, f32 arg4) {
+// NONMATCHING: same instructions as the original; the spline parameter arrives in $f12 and is
+// passed on to the callback in $f12 (callback is f(t, n, points, out))
+f32 func_8080145C_mlspline(f32 arg0, s32 arg1, f32 *arg2, MlSplineEvalFn arg3) {
     f32 sp1C[3];
 
-    arg3(arg3, arg1, arg2, sp1C);
+    arg3(arg0, arg1, arg2, sp1C);
     return ml_vec3f_magnitude(sp1C);
 }
 #endif
@@ -388,10 +389,10 @@ f32 func_80801488_mlspline(f32 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4, f3
 
     span = arg3 - arg2;
     h = span * 0.166666657f;
-    a = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2);
-    b = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg3);
+    a = func_8080145C_mlspline(arg2, arg1, arg0, (MlSplineEvalFn)arg6);
+    b = func_8080145C_mlspline(arg3, arg1, arg0, (MlSplineEvalFn)arg6);
     step = span * 0.5f;
-    m = func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2 + step);
+    m = func_8080145C_mlspline(arg2 + step, arg1, arg0, (MlSplineEvalFn)arg6);
     s = 0.0f;
     sum = b + a;
     t = (sum + 2.0f * m) * h;
@@ -408,7 +409,7 @@ f32 func_80801488_mlspline(f32 *arg0, s32 arg1, f32 arg2, f32 arg3, s32 arg4, f3
                 s = s + p;
                 p = 0.0f;
                 for (i = 1; i < n; i += 2) {
-                    p += func_8080145C_mlspline(arg0, arg1, arg0, (MlSplineEvalFn)arg6, arg2 + (f32)i * step);
+                    p += func_8080145C_mlspline(arg2 + (f32)i * step, arg1, arg0, (MlSplineEvalFn)arg6);
                 }
                 prev = t;
                 est = (2.0f * s + sum + 4.0f * p) * h;
