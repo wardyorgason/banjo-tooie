@@ -143,7 +143,56 @@ f32 func_800CEA60(s32 arg0);
 s32 func_800CF6D0(void);
 s32 func_800CF640(void);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CDFD0.s")
+#else
+// NONMATCHING: frame 0x70 vs 0x78 and local slots shifted (coords/coordsS swapped), register choice (t5/t6/t7), range tests scheduled in a different order; same loads, stores, constants and calls
+void func_800CDFD0(Unk80132ED0* arg0)
+{
+    s32 coords[3];
+    s32 propPos[3];
+    s16 coordsS[3];
+    s32 kind;
+    s16** list;
+    Prop* p;
+    Prop* end;
+    s32 r;
+
+    kind = func_800CE21C(arg0->unk24_22);
+    if (kind == -1) {
+        return;
+    }
+    if (func_800DAB54(D_8012B020, kind) != 1) {
+        return;
+    }
+    func_800EC370(arg0, coordsS);
+    coords[0] = coordsS[0];
+    coords[1] = coordsS[1];
+    coords[2] = coordsS[2];
+    list = func_800BDD24(coords);
+    while (*list != NULL) {
+        p = func_800E9D68(*list);
+        end = p + func_800E9DD4(*list);
+        while (p < end) {
+            if (_gspropctrl_entrypoint_0(p) == kind) {
+                r = _gspropctrl_entrypoint_1(p, propPos);
+                if (propPos[1] - r < coords[1] && coords[1] < propPos[1] + r) {
+                    if (((s8*)p)[0x13] < 0) {
+                        if (func_800CE1A8(coords, propPos, r)) {
+                            func_800D5318(p, arg0);
+                        }
+                    } else if (propPos[0] - r < coords[0] && coords[0] < propPos[0] + r
+                            && propPos[2] - r < coords[2] && coords[2] < propPos[2] + r) {
+                        func_800D5318(p, arg0);
+                    }
+                }
+            }
+            p++;
+        }
+        list++;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CE1A8.s")
