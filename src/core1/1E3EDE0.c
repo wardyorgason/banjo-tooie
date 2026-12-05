@@ -52,7 +52,45 @@ void func_80028A24(Unk1E3EDE0_S *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028010.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028328.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame 56 vs 64, registers, scheduling, dead b/nop tails)
+Gfx *func_80028328(Unk1E3EDE0_Ctx *arg0, s32 arg1, u8 *arg2, u32 arg3, s32 arg4, Gfx *arg5)
+{
+    u8 *src;
+    u8 *end;
+    Gfx *gfx;
+    s32 w;
+    s32 h;
+
+    gfx = arg5;
+    src = arg0->unk20[arg1] + arg0->unk0 * 2;
+    if (arg2 < arg0->unk20[arg1])
+    {
+        arg2 += arg0->unk0 * 2;
+    }
+    end = arg4 * 2 + arg2;
+    if (src < end)
+    {
+        w = (end - src) >> 1;
+        h = (src - arg2) >> 1;
+        gfx->words.w0 = ((h * 2 & 0xFFF) << 12) | 0x04000000 | (arg3 & 0xFFF);
+        gfx->words.w1 = osVirtualToPhysical(arg2);
+        gfx++;
+        gfx->words.w0 = ((w * 2 & 0xFFF) << 12) | 0x04000000 | ((arg3 + h * 2) & 0xFFF);
+        gfx->words.w1 = osVirtualToPhysical(arg0->unk20[arg1]);
+        gfx++;
+    }
+    else
+    {
+        gfx->words.w0 = ((arg4 * 2 & 0xFFF) << 12) | 0x04000000 | (arg3 & 0xFFF);
+        gfx->words.w1 = osVirtualToPhysical(arg2);
+        gfx++;
+    }
+    return gfx;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028520.s")
