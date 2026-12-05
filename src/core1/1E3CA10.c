@@ -44,7 +44,7 @@ typedef struct {
 
 void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1);
 void func_80025084(Struct1E3CA10 *arg0, Struct1E3CA10_3 *arg1, s32 arg2);
-s32 func_80025224(Struct1E3CA10 *arg0, s32 arg1, void *arg2, s32 arg3);
+s32 func_80025224(Struct1E3CA10 *arg0, s32 arg1, Struct1E3CA10_3 *arg2, s32 arg3);
 s32 func_80025668(void *arg0);
 void func_80025680(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
 void func_80025750(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
@@ -122,7 +122,101 @@ void func_80025084(Struct1E3CA10 *arg0, Struct1E3CA10_3 *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025224.s")
+#else
+// NONMATCHING: -O0 original; arg0..arg3 and every local byte live in frame slots and are reloaded before each use
+// (b at 0x2B, c and the 0x2E halves at 0x23, the 0x2D cursor at 0x24 and the accumulated value at 0x2C), no saved
+// s-registers, and the 0x2D pointer walk is done with stack slots; -O2 keeps them in s0-s2/a-registers and does the
+// walk with `lbu` offsets. Same call list (8x func_80025BF0 then func_80025DE4), stores, offsets and masks
+s32 func_80025224(Struct1E3CA10 *arg0, s32 arg1, Struct1E3CA10_3 *arg2, s32 arg3)
+{
+    u8 b;
+    u8 c;
+    u8 *p;
+    u8 d;
+    u8 cnt;
+    s32 v;
+
+    b = func_80025BF0(arg0, arg1);
+    if (b == 0xFF) {
+        c = func_80025BF0(arg0, arg1);
+        if (c == 0x51) {
+            arg2->unk0 = 3;
+            arg2->unk8 = b;
+            arg2->unk9 = c;
+            *(u8 *)((u8 *)arg2 + 0xB) = func_80025BF0(arg0, arg1);
+            *(u8 *)((u8 *)arg2 + 0xC) = func_80025BF0(arg0, arg1);
+            *(u8 *)((u8 *)arg2 + 0xD) = func_80025BF0(arg0, arg1);
+            arg0->unk138[arg1] = 0;
+            return 1;
+        }
+        if (c == 0x2F) {
+            arg0->unk4 ^= 1 << arg1;
+            if (arg0->unk4 != 0) {
+                arg2->unk0 = 0x12;
+            } else {
+                arg2->unk0 = 4;
+            }
+            return 1;
+        }
+        if (c == 0x2E) {
+            b = func_80025BF0(arg0, arg1);
+            arg2->unkC = b << 8;
+            b = func_80025BF0(arg0, arg1);
+            arg2->unkC += b;
+            arg0->unk138[arg1] = 0;
+            arg2->unk0 = 0x13;
+            return 1;
+        }
+        if (c == 0x2D) {
+            p = arg0->unk18[arg1];
+            d = *p;
+            p++;
+            cnt = *p;
+            if (cnt == 0 || arg3 == 0) {
+                *p = d;
+                arg0->unk18[arg1] = p + 5;
+            } else {
+                if (cnt != 0xFF) {
+                    *p = cnt - 1;
+                }
+                p++;
+                v = *p++ << 24;
+                v += *p++ << 16;
+                v += *p++ << 8;
+                v += *p++;
+                arg0->unk18[arg1] = p - v;
+            }
+            arg0->unk138[arg1] = 0;
+            arg2->unk0 = 0x14;
+            return 1;
+        }
+        return 1;
+    }
+
+    arg2->unk0 = 1;
+    if (b & 0x80) {
+        arg2->unk8 = b & 0xF0;
+        arg2->unk9 = arg1;
+        arg2->unkA = func_80025BF0(arg0, arg1);
+        arg0->unk138[arg1] = arg2->unk8;
+    } else {
+        arg2->unk8 = arg0->unk138[arg1];
+        arg2->unkA = b;
+        arg2->unk9 = arg1;
+    }
+    if ((arg2->unk8 & 0xF0) != 0xC0 && (arg2->unk8 & 0xF0) != 0xD0) {
+        *(u8 *)((u8 *)arg2 + 0xB) = func_80025BF0(arg0, arg1);
+        if ((arg2->unk8 & 0xF0) == 0x90) {
+            arg2->unkC = func_80025DE4(arg0, arg1);
+        }
+    } else {
+        *(u8 *)((u8 *)arg2 + 0xB) = 0;
+    }
+    return 1;
+}
+#endif
 
 s32 func_80025668(void *arg0) {
     return *(s32 *)((u8 *)arg0 + 0xC);
