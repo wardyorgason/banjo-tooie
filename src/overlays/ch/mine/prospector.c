@@ -256,7 +256,7 @@ s32 func_80800398_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
     case 0x3D:
         func_808008A4_chmineprospector(arg0);
         return 1;
-    case 0x54:
+    case 0x52:
         _gcdialogcamera_entrypoint_3(D_80800FBC_chmineprospector, arg0->scale);
         _gcdialogcamera_entrypoint_4(VEC28(arg0));
         return 1;
@@ -300,7 +300,7 @@ s32 func_80800398_chmineprospector(Actor *arg0, s32 arg1, s32 arg2)
     case 0x4F:
     case 0x50:
     case 0x51:
-    case 0x52:
+    case 0x54:
     case 0x53:
     case 0x55:
     case 0x56:
