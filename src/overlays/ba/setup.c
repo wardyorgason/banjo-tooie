@@ -346,12 +346,16 @@ s32 func_80800778_basetup(PlayerState *arg0)
         break;
     }
     if (func_800EA068(0x40) != 0) {
-        if (map_getCurrent() == 0x182) {
+        switch (map_getCurrent()) {
+        case 0x182:
             s0 = 0xC;
-        } else if (map_getCurrent() == 0x188) {
+            break;
+        case 0x188:
             s0 = 6;
-        } else {
+            break;
+        default:
             s0 = 9;
+            break;
         }
         func_8009E9D8(s0);
     }
