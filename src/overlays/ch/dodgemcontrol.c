@@ -1246,7 +1246,25 @@ ActorData* chdodgemcontrol_entrypoint_1()
 {
     return &D_80804EDC_chdodgemcontrol;
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dodgemcontrol/func_8080207C_chdodgemcontrol.s")
+#else
+// NONMATCHING: -O0 original: result built in v0 with a branch per arm (dead b tail), mine in v1 plus a tail move v0,v1
+s32 func_8080207C_chdodgemcontrol(Actor *arg0, s32 arg1, s32 arg2)
+{
+    s32 ret;
+
+    if (arg1 == 0x1F) {
+        func_801015D0(arg0);
+        func_800DF744(3, D_80804F64_chdodgemcontrol[arg0->unk6C_0]);
+        func_800DF744(4, D_80804F64_chdodgemcontrol[arg0->unk6C_0]);
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
+#endif
 
 typedef struct {
     s32 pad0[7];
