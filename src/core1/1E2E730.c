@@ -199,7 +199,49 @@ void func_80016E7C(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E2E730/func_80016ED0.s")
+#else
+// NONMATCHING: -O0 original (frame 0x40, every argument/local spilled and reloaded, no delay slots filled, dead
+// osGetTime result stored at 0x38/0x3C(sp), `nop` after jr ra); registers/frame 0x28 vs 0x40 differ, all calls in
+// the original's order and every store present
+void func_80016ED0(u8 arg0, s32 arg1) {
+    Struct274b *p = &D_80079FA0[arg0];
+    s32 idx = arg0;
+    s32 loaded;
+
+    if (arg1 == -1) {
+        if (p->unk26C != arg1) {
+            func_80024E90(p->unk1E0);
+        }
+        p->unk26C = arg1;
+    } else {
+        if (p->unk26C != -1) {
+            func_80016ED0(idx, -1);
+        }
+        osGetTime();
+        while (p->unk20C) {
+            osGetTime();
+        }
+        p->unk2 = 0;
+        p->unk3 = 0;
+        p->unk26C = arg1;
+        p->unk5 = 0;
+        func_80016DA0(p->unk26C, 1);
+        loaded = asset_load(p->unk26C + 0x1DDD);
+        func_80024EE0(p->unk8, loaded);
+        func_80025E80(p->unk1E0, p->unk8);
+        func_80017850(idx);
+        if (p->unk26C != -1) {
+            func_800178C4(idx, func_800FCDB4(p->unk26C), 0);
+        }
+        func_80017D74(idx, -1, 0);
+        func_80025ED0(p->unk1E0, p->unk0);
+        func_80025F20(p->unk1E0);
+        p->unk4 = 2;
+    }
+}
+#endif
 
 u32 func_80017070(u8 arg0) {
     struct Struct274Outer *p = D_8007A198[arg0].unk0.p;
