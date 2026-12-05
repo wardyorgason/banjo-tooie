@@ -222,8 +222,8 @@ s32 func_808002D4_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
     case 0x53:
     case 0x54:
     case 0x55:
-    case 0x57:
-    case 0x59:
+    case 0x56:
+    case 0x58:
         return 0;
     case 0x2E:
         func_8080078C_chmonsterinterior(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
@@ -270,9 +270,9 @@ s32 func_808002D4_chmonsterinterior(Actor *arg0, s32 arg1, s32 arg2)
         _subaddiedialog_entrypoint_11(arg0->unk0, func_800D395C() ? 0x181A : 0x17F2, 0x46, 0, 0xB3);
         func_800F82D4(character_getActiveIndex(), 2);
         return 1;
-    case 0x56:
+    case 0x57:
         return _susubgame_entrypoint_3(arg0, p + 0x10, arg2 & 0xFFFF, (arg2 & 0xFFFF0000) >> 16);
-    case 0x58:
+    case 0x59:
         if (arg2 == 0xCEB) {
             _susubgame_entrypoint_4(arg0, p + 0x10);
         } else if (arg2 == 0xCEC) {
