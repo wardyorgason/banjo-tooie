@@ -46,7 +46,7 @@ typedef struct {
     /* 0x48 */ s32 unk48;
     /* 0x4C */ f32 unk4C;
     /* 0x50 */ s32 unk50;
-    /* 0x54 */ u8 pad54[4];
+    /* 0x54 */ void *unk54;
     /* 0x58 */ s16 unk58;
     /* 0x5A */ s16 unk5A;
     /* 0x5C */ s16 unk5C;
@@ -85,7 +85,7 @@ extern u8 D_8007EA31;
 extern u8 D_8007EA32;
 extern f32 D_80041D84;
 
-Gfx *func_8002B7C8(void *, s16 *, s16 *, s32, Gfx *);
+Gfx *func_8002B7C8(Unk8002AD60Seq *, Gfx *, s16 *, s32, Gfx *);
 s16 func_8002BAAC(f32, f32, s32, s16 *);
 s16 func_8002BCBC(s16, s32, s16, u16);
 s32 func_8002B684(Unk8002AD60Seq *, s32, void *);
@@ -163,7 +163,56 @@ s32 func_8002B684(Unk8002AD60Seq *arg0, s32 arg1, void *arg2) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002B7C8.s")
+#else
+// NONMATCHING: -O0 original; every argument and local copied to a frame slot and reloaded at each use, pointer
+// incremented in the frame, empty delay slots, dead `b` tails; same offsets and widths, same constants
+// (0x09060000/0x09040000/0x09000000/0x03010000/0x03000000, 0x170, 0xB8), same andi 0xFFFF truncations, and the
+// same five calls in the same order (func_8002D030, func_8002BAAC twice, osVirtualToPhysical twice), each cmd[0]
+// store still before and each cmd[1] store still after its call.
+Gfx *func_8002B7C8(Unk8002AD60Seq *arg0, Gfx *arg1, s16 *arg2, s32 arg3, Gfx *arg4) {
+    Gfx *p;
+    u32 *cmd;
+
+    p = arg4;
+    if (arg0->unk84 != 1 || arg3 == 0) {
+        return p;
+    }
+    p = func_8002D030(arg0, arg1, arg3, arg4);
+    if (arg0->unk78 != 0) {
+        arg0->unk78 = 0;
+        arg0->unk68 = (s16)(((s32)((u32)(s32)D_80041290[arg0->unk58] * (u32)(s32)arg0->unk5A)) >> 15);
+        arg0->unk66 = func_8002BAAC((f32)arg0->unk5C, (f32)arg0->unk68, arg0->unk74, &arg0->unk64);
+        arg0->unk6E = (s16)(((s32)((u32)(s32)D_8004138E[-(s32)arg0->unk58] * (u32)(s32)arg0->unk5A)) >> 15);
+        arg0->unk6C = func_8002BAAC((f32)arg0->unk5E, (f32)arg0->unk6E, arg0->unk74, &arg0->unk6A);
+        cmd = (u32 *)p;
+        p = (Gfx *)((u8 *)p + 8);
+        cmd[0] = ((u32)arg0->unk5C & 0xFFFF) | 0x09060000;
+        cmd[1] = (((u32)arg0->unk60 & 0xFFFF) << 16) | ((u32)arg0->unk62 & 0xFFFF);
+        cmd = (u32 *)p;
+        p = (Gfx *)((u8 *)p + 8);
+        cmd[0] = ((u32)arg0->unk6E & 0xFFFF) | 0x09040000;
+        cmd[1] = (((u32)arg0->unk6C & 0xFFFF) << 16) | ((u32)arg0->unk6A & 0xFFFF);
+        cmd = (u32 *)p;
+        p = (Gfx *)((u8 *)p + 8);
+        cmd[0] = ((u32)arg0->unk68 & 0xFFFF) | 0x09000000;
+        cmd[1] = (((u32)arg0->unk66 & 0xFFFF) << 16) | ((u32)arg0->unk64 & 0xFFFF);
+        cmd = (u32 *)p;
+        p = (Gfx *)((u8 *)p + 8);
+        cmd[0] = ((u32)arg0->unk5E & 0xFFFF) | 0x03010000;
+        cmd[1] = osVirtualToPhysical(arg0->unk54);
+    } else {
+        cmd = (u32 *)p;
+        p = (Gfx *)((u8 *)p + 8);
+        cmd[0] = 0x03000000;
+        cmd[1] = osVirtualToPhysical(arg0->unk54);
+    }
+    *arg2 = (s16)(*arg2 + 0x170);
+    arg0->unk70 = arg0->unk70 + 0xB8;
+    return p;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002BAAC.s")
