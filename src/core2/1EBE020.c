@@ -370,7 +370,7 @@ s32 func_800E4E54(Struct800E4D28 *arg0)
     u32 dist;
     u32 op;
     u32 end;
-    u32 count;
+    s32 count;
     u8 *entry;
 
     out = arg0->unk8;
@@ -446,8 +446,7 @@ s32 func_800E4E54(Struct800E4D28 *arg0)
             len -= 4;
         } while (len != 0);
     copied:
-        count++;
-        if (count > arg0->unk3C) {
+        if (count++ > arg0->unk3C) {
             arg0->unk14 = outpos;
             arg0->unkC = hold;
             arg0->unk10 = bits;
