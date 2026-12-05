@@ -552,7 +552,7 @@ void func_80800BF4_chcoderoombits(Actor *arg0)
             if (timer_reachedValueInc((f32 *)(p + 0x20), c02)) {
                 *(s32 *)(p + 0x24) = 2;
             }
-            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), c02, c02, zero, one);
+            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), zero, c02, zero, one);
             break;
         case 2:
             *(f32 *)(p + 0x1C) = one;
@@ -561,7 +561,7 @@ void func_80800BF4_chcoderoombits(Actor *arg0)
             if (timer_reachedValueInc((f32 *)(p + 0x20), c06)) {
                 *(s32 *)(p + 0x24) = 0;
             }
-            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), c06, c06, one, zero);
+            *(f32 *)(p + 0x1C) = ml_map_f(*(f32 *)(p + 0x20), zero, c06, one, zero);
             break;
         }
         if (id) {
