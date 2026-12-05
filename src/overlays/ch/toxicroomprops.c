@@ -138,8 +138,8 @@ void func_80800390_chtoxicroomprops(Actor* arg0, f32 arg1) {
     *(f32*)((u8*)arg0 + 0x54) = *(f32*)((u8*)arg0 + 0x4C);
     *(f32*)((u8*)arg0 + 0x4C) = ml_normalizeAngle_f(time_getDelta() * *(f32*)((u8*)arg0 + 0x24) + *(f32*)((u8*)arg0 + 0x4C));
     if (45.0f < *(f32*)((u8*)arg0 + 0x24)) {
-        d = ml_remainder_f(*(f32*)((u8*)arg0 + 0x54), 45.0f);
-        if (ml_remainder_f(*(f32*)((u8*)arg0 + 0x4C), 45.0f) < d) {
+        d = ml_remainder_f(*(f32*)((u8*)arg0 + 0x54), 90.0f);
+        if (ml_remainder_f(*(f32*)((u8*)arg0 + 0x4C), 90.0f) < d) {
             a = ml_map_f(*(f32*)((u8*)arg0 + 0x24), 45.0f, 450.0f, 18000.0f, 24000.0f);
             b = ml_map_f(*(f32*)((u8*)arg0 + 0x24), 45.0f, 450.0f, 0.3f, 0.6f);
             i = (s32)((rand_fBounded(-0.02f, 0.02f) + b) * 1023.0f);
