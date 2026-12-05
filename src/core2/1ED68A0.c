@@ -8,7 +8,8 @@ typedef struct {
     u8 padA[5];
     u8 unkF;
     u8 unk10;
-    u8 pad11[2];
+    u8 unk11;
+    u8 pad12;
     u8 unk13;
     u8 unk14;
     u8 pad15[1];
@@ -119,6 +120,23 @@ extern u8 D_80124064;
 extern u8 D_801241CC;
 extern u8 D_8012419C;
 extern u8 D_80124124;
+extern u8 D_801241D8;
+extern u8 D_80123F68;
+extern u8 D_801359D1;
+extern Struct80123E84 D_80124004;
+extern Struct80123E84 D_8012401C;
+extern Struct80123E84 D_80124028;
+extern Struct80123E84 D_80124034;
+extern Struct80123E84 D_80124040;
+extern f32 D_801241E4[];
+extern f32 D_801241F4[];
+extern f32 D_80124200[];
+extern f32 D_8012420C[];
+extern f32 D_80124218[];
+f32 ml_vec3f_distance(f32 a[3], f32 b[3]);
+f32 ml_map_f(f32 value, f32 in_min, f32 in_max, f32 out_min, f32 out_max);
+void func_800FEDC4(s32, s32, f32, f32);
+s32 _gcmapsects_entrypoint_7(f32*);
 
 #define PLAY_ENTRY(id, tbl, arg3, arg4)                                      if (arg3) {                                                                  if ((tbl)->unkA != -1) {                                                     func_800FCED0(id, 60000000 / (tbl)->unkA, arg4);                     }                                                                        func_800FCDE0(id, (tbl)->unk4, arg4);                                } else {                                                                     if ((tbl)->unk8 != -1) {                                                     func_800FCED0(id, 60000000 / (tbl)->unk8, arg4);                     }                                                                        func_800FCDE0(id, (tbl)->unk0, arg4);                                }
 
@@ -148,7 +166,201 @@ void func_800FCFB0(s32 arg0, s32 arg1, Struct80123E84 *arg2, s32 arg3, f32 arg4)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FD2A0.s")
+#else
+// NONMATCHING: stack frame/spill slots, register allocation and operand order, case 1 branch layout (==2 body placed first), D_801241E4 base not shared, 2500.0f rodata label, jump table label
+void func_800FD2A0(f32 *arg0, s32 arg1) {
+    s32 r;
+    s32 v;
+    f32 *b;
+    f32 t;
+    f32 fv;
+
+    switch (D_801359C0.unk20) {
+    case 1:
+        r = func_800CBBE0(D_801359C0.unk28);
+        if (r == 2) {
+            if (2000.0f < arg0[1]) {
+                func_800FCFB0(0, 0x4A, D_80123E84, arg1, 1.75f);
+                D_80135A04 = &D_80123FC8;
+            }
+        } else if (r == 3) {
+            b = D_801241E4;
+            if (arg0[0] < b[2] || arg0[2] < b[1] || b[0] < arg0[0] || b[3] < arg0[2]) {
+                v = 0;
+            } else {
+                v = 2;
+                if (b[0] < arg0[0] + arg0[2] - b[1]) {
+                    v = 1;
+                }
+            }
+            if (v == 2) {
+                D_80135A04 = &D_80123F68;
+            }
+        }
+        break;
+    case 7:
+        func_800FEDC4(0, 1, 1.0f, 1.75f);
+        break;
+    case 12:
+        func_800FEDC4(0, 2, 1.0f, 1.75f);
+        func_800FEDC4(1, 3, 1.0f, 1.75f);
+        break;
+    case 13:
+        func_800FEDC4(0, 2, 0.9f, 1.75f);
+        func_800FEDC4(1, 3, 0.9f, 1.75f);
+        break;
+    case 14:
+        fv = ml_map_f(ml_vec3f_distance(arg0, D_801241F4), 2500.0f, 3500.0f, 0.8f, 0.0f);
+        func_800FEDC4(0, 2, fv, 1.75f);
+        func_800FEDC4(1, 3, fv, 1.75f);
+        break;
+    case 21:
+        fv = ml_map_f(ml_vec3f_distance(arg0, D_80124200), 2500.0f, 5000.0f, 1.0f, 0.0f);
+        func_800FEDC4(0, 4, fv, 1.75f);
+        break;
+    case 23:
+        func_800FEDC4(0, 2, 0.7f, 1.75f);
+        func_800FEDC4(1, 3, 0.7f, 1.75f);
+        break;
+    case 20:
+        fv = ml_map_f(ml_vec3f_distance(arg0, D_8012420C), 2500.0f, 3500.0f, 0.5f, 0.0f);
+        func_800FEDC4(0, 2, fv, 1.75f);
+        break;
+    case 17:
+        v = _gcmapsects_entrypoint_7(arg0);
+        if (v != -1) {
+            D_801359D1 = v;
+        }
+        if (D_801359C0.unk11 == 2 || D_801359C0.unk11 == 3 || D_801359C0.unk11 == 4) {
+            func_800FCFB0(0, 0x4B, &D_8012401C, arg1, 1.75f);
+            D_80135A04 = &D_80124010;
+        }
+        break;
+    case 18:
+        v = _gcmapsects_entrypoint_7(arg0);
+        if (v != -1) {
+            D_801359D1 = v;
+        }
+        switch (D_801359C0.unk11) {
+        case 3:
+            if (arg1 != 0) {
+                func_800FCFB0(0, 0x4B, &D_8012401C, arg1, 1.75f);
+            } else {
+                func_800FCFB0(0, 0x4B, &D_80124004, arg1, 1.75f);
+            }
+            D_80135A04 = &D_80124010;
+            break;
+        case 0:
+        case 2:
+            func_800FCFB0(0, 0x4B, &D_8012401C, arg1, 1.75f);
+            D_80135A04 = &D_80124010;
+            D_80135A1E = 0;
+            break;
+        case 1:
+            if (D_80135A1E != 0) {
+                func_800FCFB0(0, 0x4B, &D_80124028, arg1, 1.75f);
+            } else {
+                func_800FCFB0(0, 0x4B, &D_8012401C, arg1, 1.75f);
+            }
+            D_80135A04 = &D_80124010;
+            break;
+        default:
+            break;
+        }
+        break;
+    case 19:
+        v = _gcmapsects_entrypoint_7(arg0);
+        if (v != -1) {
+            D_801359D1 = v;
+        }
+        if (D_801359C0.unk11 == 0 || D_801359C0.unk11 == 1 || D_801359C0.unk11 == 2 || D_801359C0.unk11 == 3) {
+            if (arg1 != 0) {
+                func_800FCFB0(0, 0x4B, &D_80124028, arg1, 1.75f);
+            } else {
+                func_800FCFB0(0, 0x4B, &D_80124004, arg1, 1.75f);
+            }
+            D_80135A04 = &D_80124010;
+            D_80135A1E = 1;
+        }
+        break;
+    case 22:
+        if (arg1 != 0) {
+            func_800FCFB0(0, 0x4B, &D_8012401C, arg1, 1.75f);
+        } else {
+            func_800FCFB0(0, 0x4B, &D_80124004, arg1, 1.75f);
+        }
+        D_80135A04 = &D_80124010;
+        break;
+    case 5:
+        if (D_801359C0.unk40 == 0) {
+            func_800FCFB0(0, 0x4B, &D_80124004, arg1, 1.75f);
+        }
+        D_80135A04 = &D_80124010;
+        break;
+    case 6:
+        func_800FCFB0(0, 0x4B, &D_80124040, arg1, 1.75f);
+        D_80135A04 = &D_80124010;
+        break;
+    case 8:
+        if (flag_getValue(0x9F0) != 0) {
+            func_800FCFB0(1, 0x50, D_80123E84, arg1, 1.75f);
+        } else {
+            func_800FCFB0(0, 0x4F, D_80123E84, arg1, 1.75f);
+        }
+        D_80135A04 = &D_80124010;
+        break;
+    case 9:
+        func_800FCFB0(0, 0x4B, &D_80124034, arg1, 1.75f);
+        D_80135A04 = &D_80124010;
+        break;
+    case 10:
+        func_800FCFB0(0, 0x4B, &D_8012401C, arg1, 1.75f);
+        D_80135A04 = &D_80124010;
+        break;
+    case 11:
+        func_800FCFB0(0, 0x4B, &D_80124028, arg1, 1.75f);
+        D_80135A04 = &D_80124010;
+        break;
+    case 15:
+        if (flag_getValue(0x360) != 0) {
+            if (position_isWithinRangeOf(arg0, 1750.0f, D_80124218) != 0) {
+                t = D_80135A44;
+                if (t < 0.5f) {
+                    D_80135A44 = D_80135A44 + time_getDelta();
+                    t = D_80135A44;
+                }
+            } else {
+                t = D_80135A44;
+                if (0.0f < t) {
+                    D_80135A44 = D_80135A44 - time_getDelta();
+                    t = D_80135A44;
+                }
+            }
+            if (0.0f < t) {
+                if (0.5f <= t) {
+                    D_80135A04 = &D_801241CC;
+                } else {
+                    D_80135A04 = &D_801241D8;
+                }
+            }
+        }
+        break;
+    case 16:
+        if (1.0f <= D_80135A44) {
+            func_800FCFB0(0, 0x8D, D_80123E84, arg1, 1.75f);
+        }
+        D_80135A44 = 1.0f;
+        break;
+    case 2:
+    case 3:
+    case 4:
+    default:
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED68A0/func_800FDBB8.s")
