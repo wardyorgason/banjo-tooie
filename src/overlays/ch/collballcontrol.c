@@ -1184,7 +1184,7 @@ void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1)
 {
     switch (arg1) {
     case 0:
-        if (-183.0f < arg0->position[2] && arg0->position[2] < 720.0f) {
+        if (-183.0f < arg0->position[2] && arg0->position[2] < 183.0f) {
             if (arg0->unk70_10 != 4 && 720.0f < arg0->position[0]) {
                 func_80802AF8_chcollballcontrol(arg0, 0);
             }
@@ -1214,7 +1214,7 @@ void func_808023FC_chcollballcontrol(Actor *arg0, s32 arg1)
         }
         break;
     case 2:
-        if (arg0->position[2] < 183.0f && -720.0f < arg0->position[2]) {
+        if (arg0->position[2] < 183.0f && -183.0f < arg0->position[2]) {
             if (arg0->unk70_10 != 4 && arg0->position[0] < -720.0f) {
                 func_80802AF8_chcollballcontrol(arg0, 2);
             }
