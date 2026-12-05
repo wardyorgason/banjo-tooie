@@ -310,7 +310,7 @@ void func_8080059C_chchuffy(Actor* arg0)
                 func_80800410_chchuffy(arg0, i);
             } else {
                 *(f32*)(mem + i * 12 + 0x1D0) = zero;
-                ml_vec3f_clear((f32*)(mem + i * 12 + 0x64));
+                ml_vec3f_clear((f32*)(mem + i * 12 + 0x154));
                 ml_vec3f_copy((f32*)(mem + i * 12 + 0x64), (f32*)(mem + 0x14));
                 *(f32*)(mem + i * 4 + 0x244) = zero;
             }
