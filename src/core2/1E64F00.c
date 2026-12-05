@@ -223,7 +223,7 @@ Struct_80126CC0 *func_8008BAC0(s32 *arg0) {
     p = D_80126CC0.start;
     end = D_80126CC0.end;
     for (; p < end; p++) {
-        if (p->unk4 != 0) {
+        if (p->unk4 == 0) {
             break;
         }
     }
