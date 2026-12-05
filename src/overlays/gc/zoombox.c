@@ -1101,7 +1101,438 @@ s32 func_80801C0C_gczoombox(ZoomboxStruct* arg0, u8* arg1)
 }
 #endif
 
+typedef struct {
+    u8 pad0[0x16A];
+    s16 unk16A;
+    u8 pad16C[4];
+    u8 unk170;
+    u8 unk171;
+    u8 pad172[2];
+    u8 unk174;
+    u8 unk175;
+    u8 pad176;
+    u8 unk177;
+    u8 pad178[4];
+    s32 unk17C[8];
+    u8 unk19C;
+    u8 unk19D;
+    u8 unk19E;
+    u8 pad19F;
+    u8* unk1A0;
+    f32 unk1A4;
+    f32 unk1A8;
+    u8 pad1AC[2];
+    s16 unk1AE;
+    s16 unk1B0;
+    s16 unk1B2;
+    u8 pad1B4[0xC];
+    f32 unk1C0;
+    f32 unk1C4;
+    f32 unk1C8;
+    u8 pad1CC;
+    u8 unk1CD;
+    u8 unk1CE;
+    u8 pad1CF[5];
+    f32 unk1D4;
+    f32 unk1D8;
+    f32 unk1DC;
+    f32 unk1E0;
+    u32 b31 : 1;
+    u32 b30 : 1;
+    u32 b29 : 1;
+    u32 b28 : 1;
+    u32 b27 : 1;
+    u32 b26 : 1;
+    u32 b25 : 1;
+    u32 b24 : 1;
+    u32 b23 : 1;
+    u32 b22 : 1;
+    u32 b21 : 1;
+    u32 b20 : 1;
+    u32 b19 : 1;
+    u32 b18 : 1;
+    u32 b17 : 1;
+    u32 b16 : 1;
+    u32 b15 : 1;
+    u32 b14 : 1;
+    u32 b13 : 1;
+    u32 b12 : 1;
+    u32 b11 : 1;
+    u32 b10 : 1;
+    u32 b9 : 1;
+    u32 b8 : 1;
+    u32 b7 : 1;
+    u32 b6 : 1;
+    u32 b5 : 1;
+    u32 b4 : 1;
+    u32 b3 : 1;
+    u32 b2 : 1;
+    u32 b1 : 1;
+    u32 b0 : 1;
+    f32 unk1E8;
+    f32 unk1EC;
+    f32 unk1F0;
+    f32 unk1F4;
+} ZoomboxLocalM;
+
+s32 func_800C710C(s32);
+extern s32 D_80803E44_gczoombox[];
+void func_8080014C_gczoombox(u8*, u8*, s32, s32);
+void func_80800294_gczoombox();
+void gczoombox_entrypoint_14(ZoomboxStruct*);
+void func_808002E4_gczoombox(ZoomboxStruct*);
+f32 func_80800364_gczoombox(ZoomboxStruct*);
+s32 func_808003D8_gczoombox(ZoomboxStruct*, f32, f32);
+void func_808000C4_gczoombox(ZoomboxStruct*);
+void func_80800470_gczoombox(ZoomboxStruct*);
+void func_80800964_gczoombox(ZoomboxStruct*);
+void func_808006E0_gczoombox(ZoomboxStruct*, s32);
+s32 func_808005F0_gczoombox(u8, u8);
+void func_808001D4_gczoombox(char*, s32);
+void func_80801B30_gczoombox(ZoomboxStruct*);
+void func_80801B90_gczoombox(ZoomboxStruct*);
+void func_80801BD0_gczoombox(ZoomboxStruct*, s32);
+s32 func_80801C0C_gczoombox(ZoomboxStruct*, u8*);
+f32 func_800D9004();
+f32 func_800F3780(f32, s32[], s32);
+s32 func_80101238(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/zoombox/gczoombox_entrypoint_4.s")
+#else
+// NONMATCHING: frame (80 vs 104) and stack slot offsets, register choice, f2*2.0f emitted as add.s, extra a3 temp for sb 0x1CE/0x19E, .rodata vs jtbl/R_ labels
+#define p ((ZoomboxLocalM*)arg0)
+void gczoombox_entrypoint_4(ZoomboxStruct* arg0)
+{
+    f32 delta;
+    f32 f2;
+    f32 sp38;
+    f32 f0;
+    s32 sp50;
+    s32 sp44;
+    s32 v;
+    u8 r;
+
+    if (arg0 == NULL) {
+        return;
+    }
+    if (!p->b10) {
+        func_80015E80(0, &sp50);
+        func_80015F28(0, &sp44);
+        if (p->b1) {
+            delta = _glintrosyncDll_entrypoint_5();
+        } else {
+            delta = time_getDelta();
+        }
+    } else {
+        func_80015ECC(0, &sp50);
+        func_80015F5C(0, &sp44);
+        delta = func_800D9004();
+    }
+    switch (p->unk171) {
+    case 1:
+        if (p->unk19D) {
+            p->unk1A0 = p->unk1A0 + p->unk19C + 1;
+        } else {
+            p->unk1A0 = (u8*)p->unk17C[p->unk175];
+            p->b19 = _gldialog_entrypoint_1(p->unk1A0);
+        }
+        r = func_80801C0C_gczoombox(arg0, p->unk1A0);
+        p->unk19C = r;
+        if (p->unk1A0[r] != 0) {
+            p->unk19D = 1;
+        } else {
+            p->unk19D = 0;
+        }
+        func_8080014C_gczoombox(p->unk1A0, (u8*)arg0 + 0xC0, 0, p->unk19C);
+        *((u8*)arg0 + 0xC0 + p->unk19C) = 0;
+        if (!p->unk19D) {
+            p->unk175++;
+        }
+        if (p->unk19D || p->unk175 < p->unk174) {
+            p->b25 = 0;
+            p->b31 = 0;
+        } else {
+            p->b25 = 1;
+            p->b31 = 1;
+        }
+        if (p->b27) {
+            p->b26 = 1;
+            p->b30 = 1;
+            p->b29 = 0;
+        } else {
+            p->b26 = 0;
+        }
+        func_808006E0_gczoombox(arg0, p->unk19C);
+        p->unk171 = 2;
+        p->unk1CE = 0;
+        p->unk19E = 0;
+        p->unk1D4 = 0.0f;
+        if (p->b19) {
+            p->unk19E = 2;
+        }
+        p->b23 = 1;
+        func_80800294_gczoombox(arg0);
+        return;
+    case 2:
+        f2 = p->unk1D8;
+        if (p->b19) {
+            f2 *= 1.5f;
+        }
+        if (p->b4) {
+            f2 *= 0.01998901367f;
+            p->b4 = 0;
+        } else if (sp50 != 0 && p->b12) {
+            f2 *= 0.4499969482f;
+        } else if (sp44 != 0) {
+            if (p->b12) {
+                f2 *= 2.0f;
+            }
+        }
+        p->unk1D4 = p->unk1D4 + delta;
+        if (f2 < p->unk1D4) {
+            while (!(p->unk19C < p->unk19E)) {
+                p->unk19E++;
+                if (func_808005F0_gczoombox(*((u8*)arg0 + 0xC0 + p->unk19E), p->b19)) {
+                    if (sp50 != 0 && p->b12) {
+                        f0 = 0.04999542236f;
+                    } else {
+                        f0 = 0.09999084473f;
+                    }
+                    p->unk1D4 = p->unk1D4 - f0;
+                }
+                p->unk1D4 = p->unk1D4 - f2;
+                if (!(f2 < p->unk1D4)) {
+                    break;
+                }
+            }
+        }
+        if (p->b26) {
+            if (p->b3) {
+                *((u8*)arg0 + 0x30) = 0xFD;
+                *((u8*)arg0 + 0x31) = 0x68;
+                func_8080014C_gczoombox((u8*)arg0 + 0xC0, (u8*)arg0 + 0x32, 0, p->unk19E);
+                *((u8*)arg0 + 0x32 + p->unk19E) = 0;
+            } else {
+                func_8080014C_gczoombox((u8*)arg0 + 0xC0, (u8*)arg0 + 0x30, 0, p->unk19E);
+            }
+            p->b29 = 1;
+        } else {
+            if (p->b3) {
+                *((u8*)arg0) = 0xFD;
+                *((u8*)arg0 + 1) = 0x68;
+                func_8080014C_gczoombox((u8*)arg0 + 0xC0, (u8*)arg0 + 2, 0, p->unk19E);
+                *((u8*)arg0 + 2 + p->unk19E) = 0;
+            } else {
+                func_8080014C_gczoombox((u8*)arg0 + 0xC0, (u8*)arg0, 0, p->unk19E);
+            }
+            p->b27 = 1;
+            p->b30 = 1;
+        }
+        if (p->unk19C < p->unk19E) {
+            func_808002E4_gczoombox(arg0);
+        }
+        break;
+    case 3:
+        if ((sp50 != 0 && p->b12) || p->unk1C4 < 0.0f) {
+            p->unk171 = 4;
+            p->unk1C8 = 60.0f * delta * (f32)(u32)p->unk1CD;
+        } else {
+            p->unk1C4 = p->unk1C4 - delta;
+        }
+        break;
+    case 4:
+        if (sp50 != 0 && p->b12) {
+            p->unk1C8 = 60.0f * delta * (f32)(p->unk1CD + 2);
+            p->b23 = 0;
+        } else if (p->b12 && sp44 != 0) {
+            p->unk1C8 = 60.0f * delta * (f32)(p->unk1CD - 1);
+        }
+        p->b17 = 0;
+        if (p->b26 || p->b31) {
+            if (p->b25) {
+                if (p->b6 && p->unk171 != 0xA && p->b26) {
+                    func_80101238(0x6D, 0);
+                }
+                gczoombox_entrypoint_14(arg0);
+                p->unk171 = 0xA;
+            }
+            if (!p->b23 && !p->b25) {
+                p->b17 = 1;
+                p->unk1A4 = p->unk1A4 - p->unk1C8;
+                p->unk1A8 = p->unk1A8 - p->unk1C8;
+            }
+            if (p->b25) {
+                break;
+            }
+            if (p->b19) {
+                v = 0xF;
+            } else {
+                v = 0xC;
+            }
+            if (p->unk1A4 <= (f32)(p->unk1B0 - (v * 3) / 2)) {
+                func_8080014C_gczoombox((u8*)arg0 + 0x30, (u8*)arg0, 0, 0x30);
+                func_808001D4_gczoombox((char*)arg0 + 0x30, 0x30);
+                func_80800228_gczoombox(arg0);
+                p->unk171 = 1;
+                p->b30 = 1;
+                p->b29 = 0;
+            }
+        } else {
+            if (!p->b23) {
+                p->unk171 = 1;
+            }
+        }
+        break;
+    case 10:
+        func_80801BD0_gczoombox(arg0, 3);
+        if (p->unk177 & 8) {
+            p->b27 = 0;
+            func_808004D0_gczoombox(arg0);
+        } else if (p->unk177 & 4) {
+            p->unk170 = 0;
+            p->unk171 = 4;
+            p->b25 = 0;
+        }
+        break;
+    case 5:
+        sp38 = -1.0f;
+        if (p->b16) {
+            sp38 = func_80800364_gczoombox(arg0);
+            if (p->b14) {
+                p->unk1C0 = 1.0f - p->unk1EC / p->unk1F4;
+            }
+        }
+        if (p->b11 && p->b16) {
+            if (func_808003D8_gczoombox(arg0, sp38, p->unk1F4 * 0.1000000015f)) {
+                if (func_800C710C(0)) {
+                    _gcaudiolist_entrypoint_1(2, p->unk16A);
+                }
+            }
+        }
+        if (p->b16) {
+            if (func_808003D8_gczoombox(arg0, sp38, p->unk1F4)) {
+                p->unk1EC = p->unk1F4;
+                if (p->b14) {
+                    func_808000C4_gczoombox(arg0);
+                }
+                p->b13 = 0;
+                p->b14 = p->b13;
+                p->b16 = 0;
+            }
+        }
+        if (p->b16) {
+            break;
+        }
+        func_80801BD0_gczoombox(arg0, 2);
+        if (p->unk177 & 4) {
+            p->unk171 = 1;
+        } else if (p->unk177 & 8) {
+            func_808004D0_gczoombox(arg0);
+        }
+        break;
+    case 6:
+        f2 = -1.0f;
+        if (p->b16) {
+            f2 = func_80800364_gczoombox(arg0);
+            if (p->b14) {
+                p->unk1C0 = p->unk1EC / p->unk1F4;
+            }
+        }
+        if (p->b11 && p->b16) {
+            if (func_808003D8_gczoombox(arg0, f2, p->unk1F4 * 0.8999999762f)) {
+                if (func_800C710C(1)) {
+                    _gcaudiolist_entrypoint_1(3, p->unk16A);
+                }
+            }
+        }
+        if (p->b16) {
+            if (p->unk1EC <= 0.0f) {
+                p->unk1EC = 0.0f;
+                if (p->b14) {
+                    func_808000C4_gczoombox(arg0);
+                }
+                p->b13 = 0;
+                p->b16 = 0;
+                p->b14 = p->b13;
+            }
+        }
+        if (p->b16) {
+            break;
+        }
+        func_80801BD0_gczoombox(arg0, 4);
+        if (p->unk177 & 0x10) {
+            func_80801B90_gczoombox(arg0);
+        } else if (p->unk177 & 2) {
+            func_80800470_gczoombox(arg0);
+        }
+        break;
+    case 7:
+        func_80800964_gczoombox(arg0);
+        func_80801BD0_gczoombox(arg0, 6);
+        break;
+    case 8:
+        if (p->unk1E0 == 0.0f) {
+            p->b28 = 1;
+        }
+        if (p->b11) {
+            if (p->unk1E0 == 0.0f) {
+                if (func_800C710C(2)) {
+                    _gcaudiolist_entrypoint_1(4, p->unk16A);
+                }
+            }
+        }
+        if (p->b24) {
+            p->unk1AE = (s16)((f32)p->unk1B2 + func_800F3780(p->unk1E0, D_80803E44_gczoombox, 7));
+        } else {
+            p->unk1AE = (s16)((f32)p->unk1B2 - func_800F3780(p->unk1E0, D_80803E44_gczoombox, 7));
+        }
+        if (1.0f <= p->unk1E0) {
+            p->unk1AE = p->unk1B2;
+            func_80801BD0_gczoombox(arg0, 1);
+            if (p->unk177 & 2) {
+                func_80800470_gczoombox(arg0);
+            } else if (p->unk177 & 0x10) {
+                func_80801B90_gczoombox(arg0);
+            }
+        } else {
+            p->unk1E0 = p->unk1E0 + 5.0f * delta;
+        }
+        break;
+    case 9:
+        if (p->b11) {
+            if (p->unk1E0 == 0.0f) {
+                if (func_800C710C(3)) {
+                    _gcaudiolist_entrypoint_1(5, p->unk16A);
+                }
+            }
+        }
+        if (p->b24) {
+            p->unk1AE = (s16)((f32)p->unk1B2 + func_800F3780(1.0f - p->unk1E0, D_80803E44_gczoombox, 7));
+        } else {
+            p->unk1AE = (s16)((f32)p->unk1B2 - func_800F3780(1.0f - p->unk1E0, D_80803E44_gczoombox, 7));
+        }
+        if (1.0f <= p->unk1E0) {
+            p->b28 = 0;
+            func_80801BD0_gczoombox(arg0, 5);
+            if (p->unk177 & 0x20) {
+                p->unk171 = 7;
+            } else if (p->unk177 & 1) {
+                func_80801B30_gczoombox(arg0);
+            }
+        } else {
+            p->unk1E0 = p->unk1E0 + 5.0f * delta;
+        }
+        break;
+    case 11:
+        if (p->unk177 & 1) {
+            func_80801B30_gczoombox(arg0);
+        }
+        break;
+    }
+}
+#undef p
+#endif
 
 void func_80802B94_gczoombox(ZoomboxStruct* arg0, s32 arg1)
 {
