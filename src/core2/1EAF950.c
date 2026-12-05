@@ -65,6 +65,10 @@ typedef struct {
 void *func_80105494(Actor *);
 
 s32 func_800D6550(unkD_8012B800 *);
+s32 func_800D56C4(void *);
+void *func_800D5804(void *, s32);
+void func_800D5E54(void *);
+s32 func_800D5E94(void *);
 extern s16 D_8012BE60;
 
 s32 func_800D6254(s32);
@@ -201,11 +205,134 @@ void func_800D62E4(s32 arg0)
     D_8012BE64 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6378.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+s32 func_800D6378(unkD_8012B800 *arg0)
+{
+    s32 ret;
 
+    switch (arg0->unk0_1) {
+        case 2:
+            ret = func_800D56C4(arg0->unk4);
+            if (arg0->unk8_0 != 0) {
+                func_800DBB9C(arg0->unk8_0);
+                arg0->unk8_0 = 0;
+            }
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            ret = func_800D56C4(arg0->unk4);
+            break;
+        case 1:
+        default:
+            break;
+    }
+    func_800D61B4(arg0);
+    return ret;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6408.s")
+#else
+// NONMATCHING: jump table label and offset (.rodata vs jtbl_) only
+s32 func_800D6408(unkD_8012B800 *arg0)
+{
+    s32 ret;
 
+    switch (arg0->unk0_1) {
+        case 6:
+        case 7:
+            if ((s32)(arg0->unk0_5 + 1) < func_8001211C()) {
+                ret = func_800D56C4(arg0->unk4);
+            }
+            else {
+                func_800D5E54(arg0->unk4);
+                ret = -1;
+            }
+            break;
+        case 2:
+            if ((s32)(arg0->unk0_5 + 1) < func_8001211C()) {
+                ret = func_800D56C4(arg0->unk4);
+            }
+            else if (!arg0->unk8_17 && !arg0->unk8_16 && !arg0->unk0_0) {
+                ret = func_800D56C4(arg0->unk4);
+            }
+            else {
+                func_800D5E54(arg0->unk4);
+                ret = -1;
+            }
+            if (arg0->unk8_0 != 0) {
+                func_800DBB9C(arg0->unk8_0);
+                arg0->unk8_0 = 0;
+            }
+            break;
+        case 3:
+        case 4:
+        case 5:
+        case 8:
+        case 9:
+            ret = func_800D56C4(arg0->unk4);
+            break;
+        case 1:
+        default:
+            break;
+    }
+    func_800D61B4(arg0);
+    return ret;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6550.s")
+#else
+// NONMATCHING: jump table label; an extra "move v0,zero" hoisted to the entry and the final return-0 tail merged (same values returned)
+s32 func_800D6550(unkD_8012B800 *arg0)
+{
+    switch (arg0->unk0_1) {
+        case 1:
+        case 9:
+            return 0;
+        case 3:
+        case 4:
+        case 5:
+        case 8:
+            if (func_800D5E94(arg0->unk4) == 0) {
+                arg0->unk4 = func_800D5804(arg0->unk4, 1);
+            }
+            return 1;
+        case 6:
+        case 7:
+            if ((s32)(arg0->unk0_5 + 1) < func_8001211C()) {
+                arg0->unk4 = func_800D5804(arg0->unk4, 1);
+                return 1;
+            }
+            return 0;
+        case 2:
+            if ((s32)(arg0->unk0_5 + 1) < func_8001211C()) {
+                if (func_800D5E94(arg0->unk4) == 0) {
+                    arg0->unk4 = func_800D5804(arg0->unk4, 1);
+                }
+            }
+            else if (!arg0->unk8_17 && !arg0->unk8_16 && !arg0->unk0_0) {
+                if (func_800D5E94(arg0->unk4) == 0) {
+                    arg0->unk4 = func_800D5804(arg0->unk4, 1);
+                }
+                return 1;
+            }
+            return 0;
+        default:
+            return 0;
+    }
+}
+#endif
 
 void func_800D66AC(void) {
     s32 i;
@@ -426,7 +553,7 @@ void func_800D6D68(void)
 extern s32 D_8011B914;
 s32 func_800A9F14(s32);
 s32 func_800A9F30(void);
-void func_800D6378(unkD_8012B800 *);
+s32 func_800D6378(unkD_8012B800 *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D6E54.s")

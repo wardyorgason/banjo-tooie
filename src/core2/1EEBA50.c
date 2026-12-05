@@ -6,6 +6,9 @@
 
 s32 func_80110840(PlayerState *);
 void func_801107F0(PlayerState *, f32 *);
+s32 func_80110898(PlayerState *);
+s32 func_8010FFD0(s32);
+void func_80111F70(PlayerState *, f32 *, f32 *, s32, s32);
 f32 func_800F5BC4(s32, f32 *);
 void func_800F5470(s32, f32 *);
 void func_800F51F0(s32, f32 *, f32 *);
@@ -80,7 +83,40 @@ void func_80112398(PlayerState *arg0) {
     ml_vec3f_clear(arg0->unk30->unk4);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEBA50/func_801123D4.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+void func_801123D4(PlayerState *arg0) {
+    f32 sp2C[3];
+
+    switch (arg0->unk30->unk0) {
+        case 1:
+        case 5:
+            func_801121B8(arg0, sp2C);
+            break;
+        case 4:
+            func_801121D8(arg0, sp2C);
+            break;
+        case 3:
+            func_80112250(arg0, sp2C);
+            break;
+        case 2:
+            func_80112204(arg0, sp2C);
+            break;
+        case 6:
+            func_80112354(arg0, sp2C);
+            break;
+        default:
+            break;
+    }
+    if (func_8010FFD0(func_80110898(arg0))) {
+        ml_vec3f_copy(arg0->unk30->unk4, sp2C);
+    } else {
+        func_80111F70(arg0, sp2C, arg0->unk30->unk4, (s32)arg0->unk30->pad10, (s32)&arg0->unk30->pad10[4]);
+    }
+}
+#endif
 
 void func_801124D0(PlayerState *arg0, s32 arg1) {
     if (arg1 == 6) {
