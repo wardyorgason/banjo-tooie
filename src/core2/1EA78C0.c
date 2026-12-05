@@ -539,7 +539,57 @@ void func_800CEBD8(s32 arg0, s32 arg1)
     func_800D284C(D_8011AA30[arg0].unk0);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA78C0/func_800CEC94.s")
+#else
+// NONMATCHING: boolean tree built with bnezl chains not slt/sltiu moves, float literal via .rodata not D_801259C4, div.s kept vs folded divide, 0xB8 vs 0xB0 frame; same calls in the same order
+void func_800CEC94(Struct1EA78C0* arg0, s32 arg1, s32 arg2)
+{
+    Struct8012B030Full* g;
+    s32 grow;
+    s32 shrink;
+    s32 growOn;
+    s32 shrinkOn;
+    u8 id;
+
+    g = (Struct8012B030Full*)D_8012B030;
+    grow = (arg0->unk0 > 1.0f) && (arg0->unk0 < 5.0f);
+    shrink = (arg0->unk0 > 0.0f) && (arg0->unk0 < 1.0f);
+    if (!((arg0->unk12 > 0) && (arg0->unk13 == 0) && (arg0->unk14 == 0)
+        && (arg2 != 0) && (arg0->unk15 != 0))) {
+        grow = 0;
+        shrink = 0;
+    }
+    growOn = grow != 0;
+    shrinkOn = shrink != 0;
+    if (!growOn && !shrinkOn && arg0->unk16 == 0) {
+        return;
+    }
+    if (growOn) {
+        if (!g->unk121) {
+            func_800FC6B0(0x92);
+            g->unk121 = 1;
+        }
+        func_800FCD14(0x92, (s32)((arg0->unk0 - 1.0f) * 200000.0f / 4 + 200000.0f));
+    } else if (g->unk121) {
+        func_800FC74C(0x92);
+        g->unk121 = 0;
+    }
+    if (shrinkOn) {
+        if ((id = g->unk120) == 0) {
+            id = g->unk120 = func_800C4350(0, 0, D_8011AA68);
+        }
+        func_800C3BDC(id);
+    } else if (g->unk120) {
+        func_800C2FDC(g->unk120);
+        g->unk120 = 0;
+    }
+    arg0->unk16 = shrinkOn;
+    if (growOn) {
+        arg0->unk16 = growOn;
+    }
+}
+#endif
 
 f32 func_800CEF00(s32 arg0)
 {
