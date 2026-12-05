@@ -433,7 +433,6 @@ int func_8008E2AC(PlayerState* self) {
         case 0x2C:
         case 0x2D:
         case 0x2E:
-        case 0x30:
         case 0x39:
         case 0x4C:
             return 1;
