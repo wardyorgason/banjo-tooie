@@ -446,4 +446,62 @@ void func_800E7428(char *dst, char *fmt, ...)
     func_800E7480(dst, fmt, args);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC0300/func_800E7480.s")
+#else
+// NONMATCHING: register allocation (char in a3 not a1, fewer saved regs), delay-slot scheduling, jump-table label
+void func_800E7480(char *dst, char *fmt, va_list args)
+{
+    u8 c;
+
+    c = *fmt;
+    if (c != '\0') {
+        do {
+            if (c != '%') {
+                if (c >= 0x20) {
+                    string_concatChar(dst, c);
+                }
+            } else {
+                c = *++fmt;
+                switch (c) {
+                case 'b':
+                    args = (va_list)(((s32)args + 7) & -4);
+                    string_intToBinary(dst, *(s32 *)(args - 4));
+                    break;
+                case 'c':
+                    args = (va_list)(((s32)args + 7) & -4);
+                    string_concatChar(dst, *(u8 *)(args - 1));
+                    break;
+                case 'd':
+                    args = (va_list)(((s32)args + 7) & -4);
+                    string_IToA(dst, *(s32 *)(args - 4));
+                    break;
+                case 'f':
+                    args = (va_list)(((s32)args + 15) & -8);
+                    func_800E6BAC(dst, (f32)*(f64 *)(args - 8));
+                    break;
+                case 'p':
+                    args = (va_list)(((s32)args + 7) & -4);
+                    func_800E6F7C(dst, *(u32 *)(args - 4));
+                    break;
+                case 's':
+                    args = (va_list)(((s32)args + 7) & -4);
+                    string_concat(dst, *(char **)(args - 4));
+                    break;
+                case 'x':
+                    args = (va_list)(((s32)args + 7) & -4);
+                    func_800E6F7C(dst, *(u32 *)(args - 4));
+                    break;
+                case 'e': case 'g': case 'h': case 'i': case 'j': case 'k':
+                case 'l': case 'm': case 'n': case 'o': case 'q': case 'r':
+                case 't': case 'u': case 'v': case 'w':
+                default:
+                    string_concatChar(dst, c);
+                    break;
+                }
+            }
+            c = *++fmt;
+        } while (c != '\0');
+    }
+}
+#endif

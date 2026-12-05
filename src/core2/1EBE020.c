@@ -65,7 +65,141 @@ s32 func_800E47CC(void)
     return -1;
 }
 
+typedef struct {
+    u8 *unk0;
+    s32 unk4;
+    u8 *unk8;
+    u32 unkC;
+    u32 unk10;
+    u32 unk14;
+    void *unk18;
+    void *unk1C;
+    u32 unk20;
+    u32 unk24;
+    u32 unk28;
+    u32 unk2C;
+    u32 unk30;
+    u8 pad34[5];
+    u8 unk39;
+    u8 pad3A[2];
+    s16 unk3C;
+} Struct800E4D28;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EBE020/func_800E488C.s")
+#else
+// NONMATCHING: frame 0x28 vs 0x38; dead local (sw zero,0x24(sp) / reload / spill in case 2) not reproducible; scheduling of lw/sw around unk4; jump-table label
+typedef struct {
+    u32 *unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    u8 pad18[0x10];
+    void *unk28;
+    s32 unk2C;
+    u8 *unk30;
+    void *unk34;
+    u8 unk38;
+    u8 unk39;
+    s16 unk3A;
+    s16 unk3C;
+} Struct800E488C;
+
+u32 func_800E4D28(Struct800E4D28 *);
+s32 func_800E5EC0(Struct800E4D28 *);
+s32 func_800E6728(Struct800E4D28 *);
+s32 func_800E659C(Struct800E4D28 *);
+s32 func_800E4E54(Struct800E4D28 *);
+s32 func_800D5A6C(s32);
+void func_8001311C(void *, u32);
+
+s32 func_800E488C(s32 arg0)
+{
+    s32 idx;
+    Struct800E488C *p;
+
+    idx = func_800E4730(arg0);
+    if (idx == -1) {
+        idx = func_800E47CC();
+        if (idx < 0) {
+            return 0;
+        }
+        D_8012D560[idx] = (s32)heap_alloc(0x40);
+        ((Struct800E488C *)D_8012D560[idx])->unk38 = 1;
+        ((Struct800E488C *)D_8012D560[idx])->unk3A = arg0;
+        ((Struct800E488C *)D_8012D560[idx])->unk3C = 0x9C4;
+    }
+    p = (Struct800E488C *)D_8012D560[idx];
+    if (p->unk38 == 0) {
+        return 1;
+    }
+    switch (p->unk38) {
+    case 1:
+        p->unk34 = NULL;
+        p->unkC = 0;
+        p->unk10 = 0;
+        p->unk14 = 0;
+        p->unk28 = heap_alloc(0x2800);
+        p->unk30 = (u8 *)func_800D5A6C(p->unk3A);
+        p->unk0 = heap_alloc(0x1800);
+        func_8001311C(p->unk0, (u32)p->unk30);
+        p->unk30 += 0x1800;
+        p->unk4 = 2;
+        p->unk34 = heap_alloc((*p->unk0 >> 16) << 4);
+        if (p->unk34 == NULL) {
+            func_800E4B1C(idx);
+            return 0;
+        }
+        p->unk38 = 2;
+        p->unk8 = (s32)p->unk34;
+        return 0;
+    case 2:
+        p->unk2C = 0;
+        switch (func_800E4D28((Struct800E4D28 *)p)) {
+        case 2:
+            func_800E5EC0((Struct800E4D28 *)p);
+            p->unk38 = 3;
+            return 0;
+        case 0:
+            func_800E6728((Struct800E4D28 *)p);
+            p->unk38 = 4;
+            return 0;
+        case 1:
+            func_800E659C((Struct800E4D28 *)p);
+            p->unk38 = 4;
+            break;
+        }
+        return 0;
+    case 3:
+        if (func_800E4E54((Struct800E4D28 *)p) == 0) {
+            p->unk38 = 4;
+        }
+        return 0;
+    case 4:
+        if (p->unk39 != 0) {
+            if (p->unk28 != NULL) {
+                heap_free(p->unk28);
+                p->unk28 = NULL;
+            }
+            if (p->unk0 != NULL) {
+                heap_free(p->unk0);
+                p->unk0 = NULL;
+            }
+            p->unk38 = 0;
+            osWritebackDCache(p->unk34, p->unk14);
+            return 1;
+        }
+        p->unk38 = 2;
+        return 0;
+    case 0:
+        return 1;
+    default:
+        return 0;
+    }
+}
+#endif
 
 s32 func_800E4AF0(void)
 {
@@ -152,26 +286,6 @@ void func_800E4CE8(void)
         func_800E4B1C(var_s0);
     }
 }
-
-typedef struct {
-    u8 *unk0;
-    s32 unk4;
-    u8 *unk8;
-    u32 unkC;
-    u32 unk10;
-    u32 unk14;
-    void *unk18;
-    void *unk1C;
-    u32 unk20;
-    u32 unk24;
-    u32 unk28;
-    u32 unk2C;
-    u32 unk30;
-    u8 pad34[5];
-    u8 unk39;
-    u8 pad3A[2];
-    s16 unk3C;
-} Struct800E4D28;
 
 typedef struct {
     u8 unk0;
