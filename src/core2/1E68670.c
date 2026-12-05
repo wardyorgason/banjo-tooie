@@ -53,7 +53,218 @@ void func_8008EEC4(PlayerState *self, f32 *arg1, f32 arg2, s32 arg3) {
     func_800CB870();
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E68670/func_8008EF3C.s")
+#else
+// NONMATCHING: stack frame (two fewer spill slots), register allocation, case 11 branch layout, jump table labels
+s32 _bstrexsmall_entrypoint_7(PlayerState *, f32 *);
+s32 _bstrexlarge_entrypoint_7(PlayerState *, f32 *);
+
+s32 func_8008EF3C(PlayerState *self, s32 arg1) {
+    s32 state;
+    s32 t;
+    s32 u;
+
+    state = bs_getCurrentState(self);
+    switch (player_getTransformation(self)) {
+    case 2:
+        return func_8008EE04(baflag_isTrue(self, 0x3C), 9);
+    case 13:
+        if (state == 0xF7) {
+            return func_8008EE04(baflag_isTrue(self, 0x2C), 0xF);
+        }
+        return 0;
+    case 14:
+        if (state == 0xFC) {
+            return func_8008EE04(baflag_isTrue(self, 0x2B), 0xE);
+        }
+        if (state == 0xFB) {
+            return func_8008EE04(baflag_isTrue(self, 0x2D), 0x10);
+        }
+        return 0;
+    case 15:
+        if (state == 0x10E) {
+            return func_8008EE04(baflag_isTrue(self, 0x32), 0x11);
+        }
+        return 0;
+    case 16:
+        return 0x12;
+    case 11:
+        if (state == 0xC2 || state == 0xC4) {
+            return func_8008EE04(baflag_isTrue(self, 0x36), 0x15);
+        }
+        if (state == 0x18A || state == 0x18B) {
+            return 0x19;
+        }
+        if (baflag_isTrue(self, 0x35) != 0) {
+            if (arg1 != 0) {
+                if (func_8008DC90(self, func_80106790((Unk80132ED0 *)arg1)->position, 90.0f) != 0) {
+                    return 0x14;
+                }
+                return 0;
+            }
+            return 0x14;
+        }
+        return 0;
+    case 9:
+        t = baflag_isTrue(self, 0x3B);
+        u = func_8008E92C(self) == 0;
+        if (t != 0 && u != 0) {
+            return 0x16;
+        }
+        return 0;
+    case 18:
+        if (arg1 != 0) {
+            if (_bstrexsmall_entrypoint_7(self, func_80106790((Unk80132ED0 *)arg1)->position) != 0) {
+                return 0x18;
+            }
+        }
+        return 0;
+    case 19:
+        if (arg1 != 0) {
+            if (_bstrexlarge_entrypoint_7(self, func_80106790((Unk80132ED0 *)arg1)->position) != 0) {
+                return 0x17;
+            }
+        }
+        return 0;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 10:
+    case 12:
+    case 17:
+    default:
+        if (**(u8 **)self->pad18 != 0) {
+            return 3;
+        }
+        switch (state) {
+        case 0x189:
+            return func_8008EE04(baflag_isTrue(self, 0x3E), 0xD);
+        case 0xE4:
+            return func_8008EE04(baflag_isTrue(self, 0x28), 0xC);
+        case 0xA9:
+            return 5;
+        case 0xB6:
+            return func_8008EE04(baflag_isTrue(self, 0x22), 0xB);
+        case 15:
+            return func_8008EE04(baflag_isTrue(self, 0x21), 1);
+        case 19:
+            return func_8008EE04(baflag_isTrue(self, 0x20), 2);
+        case 0xB4:
+            return func_8008EE04(baflag_isTrue(self, 0x20), 2);
+        case 42:
+            return func_8008EE04(baflag_isTrue(self, 0x1C), 3);
+        case 6:
+            if (arg1 != 0) {
+                if (func_8008DAE8(self, func_80106790((Unk80132ED0 *)arg1)->position, 90.0f) == 0) {
+                    return 0;
+                }
+            }
+            t = func_8008EE04(baflag_isTrue(self, 0x1F), 4);
+            if (t != 0) {
+                return t;
+            }
+            return 8;
+        case 17:
+            if (arg1 != 0) {
+                if (func_8008DAE8(self, func_80106790((Unk80132ED0 *)arg1)->position, 60.0f) == 0) {
+                    return 0;
+                }
+            }
+            return func_8008EE04(baflag_isTrue(self, 0x2A), 5);
+        case 0xA4:
+        case 0xA5:
+        case 26:
+        case 27:
+        case 28:
+        case 29:
+        case 30:
+            return 6;
+        case 49:
+            return func_8008EE04(baflag_isTrue(self, 0x29), 7);
+        case 5:
+        case 61:
+            if (baphysics_get_vertical_velocity(self) < 0.0f) {
+                if (player_isStable(self) == 0) {
+                    return 0xA;
+                }
+            }
+        case 47:
+            if (baphysics_get_vertical_velocity(self) < -1400.0f) {
+                if (player_isStable(self) == 0) {
+                    return 0xA;
+                }
+            }
+        case 0x124:
+            return func_8008EE04(baflag_isTrue(self, 0x33), 0x13);
+        case 0x18A:
+            return 0x19;
+        case 0xA6:
+        case 0xA7:
+        case 0xA8:
+        case 0xAA:
+        case 0xAB:
+        case 0xAC:
+        case 0xAD:
+        case 0xAE:
+        case 0xAF:
+        case 0xB0:
+        case 0xB1:
+        case 0xB2:
+        case 0xB3:
+        case 0xB5:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 16:
+        case 18:
+        case 20:
+        case 21:
+        case 22:
+        case 23:
+        case 24:
+        case 25:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+        case 35:
+        case 36:
+        case 37:
+        case 38:
+        case 39:
+        case 40:
+        case 41:
+        case 43:
+        case 44:
+        case 45:
+        case 46:
+        case 48:
+        case 50:
+        case 51:
+        case 52:
+        case 53:
+        case 54:
+        case 55:
+        case 56:
+        case 57:
+        case 58:
+        case 59:
+        case 60:
+        default:
+            return 0;
+        }
+    }
+}
+#endif
 
 s32 func_8008F4F0(PlayerState *self, s32 arg1) {
     s32 t;
