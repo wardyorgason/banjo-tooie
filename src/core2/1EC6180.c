@@ -8,6 +8,10 @@
 #undef func_800ED964
 #endif
 
+#include "gl/id.h"
+#include "core2/1EB5980.h"
+#include "core2/1EB2840.h"
+
 extern s16 D_80123580[];
 extern void ml_vec3f_assign_value(f32 *, f32, f32, f32);
 extern void func_800EF9A8(f32 *, f32 *, f32);
@@ -801,4 +805,141 @@ void func_800EE100(unkStruct800EE100 *arg0, s32 arg1) {
     arg0->unk4C = arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC6180/func_800EE108.s")
+#else
+// NONMATCHING: float register allocation and load scheduling, empty switch cases emit their own branch, .rodata vs jtbl_80125E7C/D_80125E74 labels
+typedef struct unkStruct800EE108 {
+    /* 0x00 */ u8 unk0;
+    /* 0x01 */ u8 pad1[0xF];
+    /* 0x10 */ void (*unk10)(struct unkStruct800EE108 *);
+    /* 0x14 */ u8 pad14[0xC];
+    /* 0x20 */ f32 unk20;
+    /* 0x24 */ f32 unk24;
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ u8 unk29;
+    /* 0x2A */ u8 pad2A[0x44 - 0x2A];
+    /* 0x44 */ f32 unk44;
+    /* 0x48 */ f32 unk48;
+    /* 0x4C */ s16 unk4C;
+    /* 0x4E */ s16 unk4E;
+    /* 0x50 */ u8 pad50[0x70 - 0x50];
+    /* 0x70 */ f32 unk70;
+    /* 0x74 */ f32 unk74;
+    /* 0x78 */ u8 pad78[0x98 - 0x78];
+    /* 0x98 */ f32 unk98;
+    /* 0x9C */ f32 unk9C;
+} unkStruct800EE108;
+
+void func_800EE108(unkStruct800EE108 *arg0, s32 arg1, s32 arg2) {
+    f32 delta;
+    f32 progress;
+    f32 pitch;
+    s32 volume;
+
+    delta = time_getDelta();
+    if (arg0->unk74 > 0.0f) {
+        arg0->unk70 += delta;
+        if (arg0->unk70 >= arg0->unk74) {
+            arg0->unk70 = arg0->unk74;
+            if (arg0->unk28 == 0) {
+                arg0->unk28 = 2;
+            }
+        }
+        _glid_entrypoint_0(arg1, arg2, (void *)func_800EC9F0, (Unk80132ED0 *)arg0);
+        if (arg0->unk28 != 0) {
+            if (--arg0->unk28 == 0) {
+                arg0->unk74 = 0.0f;
+            }
+        }
+    }
+    if (arg0->unk9C > 0.0f) {
+        arg0->unk98 += delta;
+        if (arg0->unk98 >= arg0->unk9C) {
+            arg0->unk98 = arg0->unk9C;
+            if (arg0->unk28 == 0) {
+                arg0->unk28 = 2;
+            }
+        }
+        switch (arg0->unk29) {
+        case 5:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ED79C, (Unk80132ED0 *)arg0);
+            break;
+        case 6:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ED424, (Unk80132ED0 *)arg0);
+            break;
+        default:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ED144, (Unk80132ED0 *)arg0);
+            break;
+        }
+        if (arg0->unk28 != 0) {
+            if (--arg0->unk28 == 0) {
+                arg0->unk9C = 0.0f;
+            }
+        }
+    }
+    if (arg0->unk29 != 0 && arg0->unk29 != 5) {
+        arg0->unk44 += delta;
+        if (arg0->unk48 < arg0->unk44) {
+            arg0->unk44 = arg0->unk48;
+        }
+        if (arg0->unk0 != 0) {
+            progress = arg0->unk44 / arg0->unk48;
+            pitch = func_800C395C(arg0->unk0);
+            volume = func_800C3920(arg0->unk0);
+            pitch += rand2_fBounded(-1.0f, 1.0f) * delta;
+            if (pitch < arg0->unk20) {
+                pitch = arg0->unk20;
+            }
+            if (arg0->unk24 < pitch) {
+                pitch = arg0->unk24;
+            }
+            volume += rand2_iBounded(-15, 15);
+            if (volume >= 0x8000) {
+                volume = 0x7FFF;
+            }
+            if (volume < 0x7918) {
+                volume = 0x7918;
+            }
+            if (progress >= 0.85f) {
+                volume = (s32)((1.0f - (progress - 0.85f) / 0.15f) * (f32)volume);
+            }
+            func_800C31DC(arg0->unk0, pitch);
+            func_800C3058(arg0->unk0, volume);
+        }
+        switch (arg0->unk29) {
+        case 1:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ECD60, (Unk80132ED0 *)arg0);
+            break;
+        case 2:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ECEEC, (Unk80132ED0 *)arg0);
+            break;
+        case 3:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ED064, (Unk80132ED0 *)arg0);
+            break;
+        case 4:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ED7F8, (Unk80132ED0 *)arg0);
+            break;
+        case 5:
+        case 6:
+            break;
+        case 7:
+            _glid_entrypoint_0(arg1, arg2, (void *)func_800ED0D4, (Unk80132ED0 *)arg0);
+            break;
+        default:
+            break;
+        }
+        if (arg0->unk48 <= arg0->unk44) {
+            arg0->unk29 = 0;
+            arg0->unk4C = arg0->unk4E;
+            if (arg0->unk10 != NULL) {
+                arg0->unk10(arg0);
+            }
+            if (arg0->unk0 != 0) {
+                func_800C2FDC(arg0->unk0);
+                arg0->unk0 = 0;
+            }
+        }
+    }
+}
+#endif

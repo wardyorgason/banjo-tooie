@@ -80,7 +80,10 @@ typedef struct {
     s16 unk8;
     s16 unkA;
     s16 unkC;
-    s8 padE[0x12];
+    s8 padE[2];
+    f32 unk10;
+    s8 pad14[8];
+    f32 unk1C;
     Unk1E3EDE0_Hdr *unk20;
     void *unk24;
 } Unk272B0_Elem;
@@ -103,6 +106,8 @@ typedef struct {
 typedef struct {
     s8 pad0[0x34];
     Unk272B0_Slot *unk34;
+    s8 pad38[8];
+    s32 unk40;
 } Unk272B0_Game;
 
 extern Unk272B0_Game *D_800411F4;
@@ -262,7 +267,91 @@ Gfx *func_800272B0(void *arg0, Gfx *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80027AF0.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame size, unfilled delay slots, registers, dead b/nop tails), .rodata vs jtbl_80041CE4 label
+extern f32 D_80041D04;
+extern f32 D_80041D08;
+
+s32 func_80027AF0(Unk272B0_Ctx *arg0, s32 arg1, s32 *arg2)
+{
+    Unk272B0_Ctx *ctx;
+    Unk272B0_Elem *elem;
+    s32 idx;
+    s32 e;
+    s32 val;
+    f32 sp1C;
+
+    ctx = arg0;
+    idx = arg1 & 7;
+    e = arg1 >> 3;
+    val = *arg2;
+    if (e >= ctx->unk8)
+    {
+        return 0;
+    }
+    switch (idx)
+    {
+    case 0:
+        ctx->unk4[e].unk0 = ((val * D_800411F4->unk40) / 1000) & ~7;
+        break;
+    case 1:
+        ctx->unk4[e].unk4 = ((val * D_800411F4->unk40) / 1000) & ~7;
+        break;
+    case 2:
+        ctx->unk4[e].unkA = val;
+        break;
+    case 3:
+        ctx->unk4[e].unk8 = val;
+        break;
+    case 4:
+        ctx->unk4[e].unkC = val;
+        break;
+    case 5:
+        ctx->unk4[e].unk10 = (f32)val / 1000.0f * 2.0f / (f32)D_800411F4->unk40;
+        break;
+    case 6:
+        sp1C = (f32)val;
+        break;
+    case 7:
+        if (ctx->unk4[e].unk20 != NULL)
+        {
+            *(s16 *)ctx->unk4[e].unk20 = val;
+            func_80028A24((Unk1E3EDE0_S *)ctx->unk4[e].unk20);
+        }
+        break;
+    }
+    if ((u32)ctx->unk4[e].unk0 >= (u32)ctx->unk0 - 0x10)
+    {
+        ctx->unk4[e].unk0 = ctx->unk0 - 0x10;
+    }
+    if ((u32)ctx->unk4[e].unk0 >= (u32)ctx->unk0 - 8)
+    {
+        ctx->unk4[e].unk0 = ctx->unk0 - 8;
+    }
+    if ((u32)ctx->unk4[e].unk0 >= (u32)ctx->unk4[e].unk4)
+    {
+        ctx->unk4[e].unk4 = ctx->unk4[e].unk0 + 8;
+    }
+    if (ctx->unk4[e].unk24 != NULL)
+    {
+        if (idx != 6)
+        {
+            if ((u32)(ctx->unk4[e].unk4 - ctx->unk4[e].unk0) != 0)
+            {
+                sp1C = ctx->unk4[e].unk1C / (f32)(u32)(ctx->unk4[e].unk4 - ctx->unk4[e].unk0) * D_80041D04;
+            }
+            else
+            {
+                sp1C = 0.0f;
+            }
+        }
+        ctx->unk4[e].unk1C = (f32)(u32)(ctx->unk4[e].unk4 - ctx->unk4[e].unk0) * (sp1C / D_80041D08);
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028010.s")
