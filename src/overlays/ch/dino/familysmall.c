@@ -166,8 +166,8 @@ void func_80800090_chdinofamilysmall(Actor* arg0)
         _sumumbofx_entrypoint_7(mem, func_80103EAC(arg0), 0, 0x28, sp50, 0, 0);
         _sumumbofx_entrypoint_14(actor_getAdditionalMem(arg0, 1));
         x = _sumumbofx_entrypoint_21(actor_getAdditionalMem(arg0, 1));
-        if (x <= 1.65f && 1.05f <= x) {
-            arg0->position[1] = func_800138D0(ml_map_f(x, 1.65f, 1.05f, 0.0f, 90.0f)) * 800.0f
+        if (x <= 1.650000095f && 1.05f <= x) {
+            arg0->position[1] = func_800138D0(ml_map_f(x, 1.650000095f, 1.05f, 0.0f, 90.0f)) * 800.0f
                                 + *(f32*)((u8*)arg0 + 0x34);
         }
         if (x < 1.05f) {
