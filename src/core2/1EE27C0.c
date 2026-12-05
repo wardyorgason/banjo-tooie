@@ -43,7 +43,174 @@ s32 func_80108EF4(Prop* arg0, s32 arg1)
     return arg0->PropID == 0x23A;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_80108F08.s")
+#else
+// NONMATCHING: -O0 code: frame 0xA0 vs 0x98 (two unused slots), stack slot offsets, registers, branch direction of the first test, clamp scheduling
+extern s32 D_8012460C[];
+s32 _glhittableDll_entrypoint_10(s32);
+s32 _glhittableDll_entrypoint_7(s32);
+s32 _glhittableDll_entrypoint_9(s32);
+s32 _glhittableDll_entrypoint_6(s32);
+s32 _glhittableDll_entrypoint_8(s32);
+s32 func_800F70EC(s32);
+void func_800EC398(Unk80132ED0*, f32*);
+void _chbounce_entrypoint_3(f32);
+void _chbounce_entrypoint_2(f32);
+void func_80109600(Actor*, Unk80132ED0*);
+void _chflamer_entrypoint_1(Actor*, Unk80132ED0*);
+void _chfreezy_entrypoint_1(Actor*, s16*);
+s32 func_8010A430(Actor*);
+void func_800EB860(s32 (*)(Prop*, s32), Actor*);
+void _chbaddiesetup_entrypoint_10(void);
+f32 func_800EC708(Unk80132ED0*);
+s32 _gccubesearch_entrypoint_16(s32*, s32*, s16**, s32, s32);
+void func_800EB874(void);
+void func_800C4B7C(s32);
+void _subaddiejoy_entrypoint_10(Actor*, f32, f32);
+
+void func_80108F08(Unk80132ED0* arg0, Unk80132ED0* arg1, s32 arg2)
+{
+    Actor* actor;
+    s32 s98;
+    s32 s94;
+    s32 s90;
+    s32 s8C;
+    ActorData* adata;
+    s32 s80;
+    f32 s78;
+    f32 sp6C[3];
+    s16 sp64[3];
+    f32 s60;
+    f32 sp54[3];
+    s32 sp50;
+    s16* sp4C;
+    s32 sp40[3];
+    f32 s3C;
+    u8* p28;
+
+    actor = func_80106790(arg0);
+    s98 = _glhittableDll_entrypoint_10(arg2);
+    s94 = _glhittableDll_entrypoint_7(arg2);
+    s90 = _glhittableDll_entrypoint_9(arg2);
+    s8C = _glhittableDll_entrypoint_6(arg2);
+    adata = actor_getActorData(actor);
+    if (arg1->unk24_22 == 0) {
+        s80 = arg1->unk18_5;
+        if (func_800F70EC(s80) == 0 || func_800F6C1C(s80) == 0) {
+            if (_glhittableDll_entrypoint_8(arg2) != 0) {
+                return;
+            }
+        }
+    }
+    if (s8C == 0) {
+        if (s90 == 0 && arg1->unk24_22 != 0) {
+            return;
+        }
+        if (s90 <= 0) {
+            s90 = 1;
+        }
+    }
+    if (s90 != 0) {
+        s32 dmg;
+        s32 r;
+
+        if (func_80102FA0(adata, 0x80000020)) {
+            dmg = s90;
+        } else {
+            dmg = 100 / s90;
+        }
+        r = actor->unk5C[s8C] - dmg;
+        if (r < 0) {
+            r = 0;
+        }
+        actor->unk5C[s8C] = r;
+        if ((u8)r != 0) {
+            if (s90 >= 2) {
+                s94 = s94 / 2;
+            }
+        }
+    }
+    if (s94 != 0) {
+        func_800EC398(arg1, sp6C);
+        s78 = func_800F1DF4(sp6C, actor->position);
+        _chbounce_entrypoint_3(s78);
+        _chbounce_entrypoint_2(s78);
+        if (actor->unk64_25) {
+            _chbounce_entrypoint_5(s94 + 0xA, (s32)actor);
+        } else {
+            _chbounce_entrypoint_5(s94 + 5, (s32)actor);
+        }
+    }
+    if (s90 == 0) {
+        return;
+    }
+    p28 = (u8*)actor + s8C;
+    switch (s8C) {
+    case 2:
+        if (func_80102FA0(adata, 0x2000000)) {
+            func_80109600(actor, arg1);
+        }
+        break;
+    case 1:
+        if (func_80102FA0(adata, 0x1000000)) {
+            func_80109600(actor, arg1);
+        }
+        break;
+    }
+    if (func_80102FA0(adata, 0x80020000)) {
+        if (arg1->unk24_22 == 0x26D) {
+            _chflamer_entrypoint_1(actor, arg1);
+        }
+    }
+    if (func_80102FA0(adata, 0x200)) {
+        if (arg1->unk24_22 == 0x26E) {
+            func_800EC370(arg1, sp64);
+            _chfreezy_entrypoint_1(actor, sp64);
+        }
+    }
+    if (p28[0x5C] == 0 || (s8C != 0 && func_80102FA0(adata, 0x10000))) {
+        if (p28[0x5C] != 0) {
+            s8C--;
+            p28--;
+        }
+        if (s8C != 2) {
+            p28[0x5C] = 0x63;
+        }
+        if (s8C == 2 && s98 != 0 && func_8010A430(actor)) {
+            s60 = func_8010CD28(actor) + 180.0f;
+            ml_vec3f_to_vec3i(sp40, actor->position);
+            if (arg0->unk4) {
+                func_800DBEFC((void*)arg0->unk4, 0xE, sp54);
+            }
+            func_800EB860(func_80108EF4, actor);
+            if (arg0->unk4 && !(sp54[0] == 0.0f && sp54[1] == 0.0f && sp54[2] == 0.0f)) {
+                _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, s98 + 2, ((s32*)sp54)[0], ((s32*)sp54)[1], ((s32*)sp54)[2], *(s32*)&s60);
+            } else if (func_80102FA0(adata, 0x81000000) &&
+                       _gccubesearch_entrypoint_16(sp40, &sp50, &sp4C, 3, (s32)(func_800EC708(arg0) * 4.0f))) {
+                ml_vec3s_to_vec3f(sp54, sp4C);
+                _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, s98 + 2, ((s32*)sp54)[0], ((s32*)sp54)[1], ((s32*)sp54)[2], *(s32*)&s60);
+            } else {
+                s3C = func_800EC708(arg0) + actor->position[1];
+                _chbaddiesetup_entrypoint_5((s32)_chbaddiesetup_entrypoint_10, s98 + 2, ((s32*)actor->position)[0], *(s32*)&s3C, ((s32*)actor->position)[2], *(s32*)&s60);
+            }
+            func_800EB874();
+        }
+        func_800EB210(arg0, arg1, s8C);
+    }
+    if (s8C == 0) {
+        return;
+    }
+    if (s94 == 0) {
+        return;
+    }
+    func_800C4B7C(actor->unk6C_9 == 0x31E ? 0x41F : 0x415);
+    func_8010D930(1, actor->unk70_0, actor->position, D_8012460C);
+    if (func_80102FA0(adata, 0x2000000) || func_80102FA0(adata, 0x1000000)) {
+        _subaddiejoy_entrypoint_10(actor, 1.0f, 0.25f);
+    }
+}
+#endif
 
 void func_801094E0(f32* arg0, f32 arg1)
 {
