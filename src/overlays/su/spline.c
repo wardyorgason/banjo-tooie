@@ -351,7 +351,7 @@ void suspline_entrypoint_17(void *arg0) {
             if (func_808000B4_suspline(arg0, j) != 0) {
                 func_800F0EF0(4, v[0]);
             }
-            _mlspline_entrypoint_4(r, 4, v[0], (f32 *)((u8 *)arg0 + 0x3C + j * 12));
+            _mlspline_entrypoint_4(r, 4, v[0], (f32 *)((u8 *)arg0 + j * 12));
         }
         for (j = 0; j < s->unk89; j++) {
             v[0][0] = pb[j][idx[0]];
@@ -362,14 +362,14 @@ void suspline_entrypoint_17(void *arg0) {
         }
     } else if (n == 3) {
         for (j = 0; j < s->unk88; j++) {
-            _mlspline_entrypoint_2(pos, n, pa[j], (f32 *)((u8 *)arg0 + 0x3C + j * 12));
+            _mlspline_entrypoint_2(pos, n, pa[j], (f32 *)((u8 *)arg0 + j * 12));
         }
         for (j = 0; j < s->unk89; j++) {
             _mlspline_entrypoint_3(pos, n, pb[j], (f32 *)((u8 *)arg0 + 0x30 + j * 4));
         }
     } else {
         for (j = 0; j < s->unk88; j++) {
-            _mlspline_entrypoint_0(pos, n, pa[j], (f32 *)((u8 *)arg0 + 0x3C + j * 12));
+            _mlspline_entrypoint_0(pos, n, pa[j], (f32 *)((u8 *)arg0 + j * 12));
         }
         for (j = 0; j < s->unk89; j++) {
             _mlspline_entrypoint_1(pos, n, pb[j], (f32 *)((u8 *)arg0 + 0x30 + j * 4));
