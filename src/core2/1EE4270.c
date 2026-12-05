@@ -569,13 +569,13 @@ s32 func_8010BAEC(Actor* arg0, s32 arg1, s32 arg2) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE4270/func_8010BB5C.s")
 #else
-// NONMATCHING: only two spill slots swapped: arg5 at 88 vs 92(sp), dist at 48 vs 52(sp)
+// NONMATCHING: dist spill slot 48 vs 52(sp)
 s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 sp3C[3];
     f32 mag2;
     f32 dist;
 
-    if (arg1[1] < arg2[1] + arg5) {
+    if (arg1[1] < arg2[1] + arg4) {
         return 0;
     }
     if (arg2[1] + arg3 < arg1[1]) {
@@ -583,11 +583,11 @@ s32 func_8010BB5C(Actor* arg0, f32* arg1, f32* arg2, f32 arg3, f32 arg4, f32 arg
     }
     ml_vec3f_assign_value(sp3C, arg1[0] - arg2[0], 0.0f, arg1[2] - arg2[2]);
     mag2 = sp3C[0] * sp3C[0] + sp3C[1] * sp3C[1] + sp3C[2] * sp3C[2];
-    if (arg4 * arg4 < mag2) {
+    if (arg5 * arg5 < mag2) {
         return 0;
     }
     mag2 = sqrtf(mag2);
-    dist = ml_min_f(time_getDelta() * 400.0f, arg4 - mag2);
+    dist = ml_min_f(time_getDelta() * 400.0f, arg5 - mag2);
     if (mag2 == 0.0f) {
         ml_vec3f_assign_value(sp3C, rand_f(), 0.0f, rand_f());
     }
