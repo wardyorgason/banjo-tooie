@@ -62,7 +62,53 @@ u8 transformation_getMaxHealth(TransformationId arg0)
     return D_8011B640[func_800D4DD0(arg0)].maxHealth;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAE6C0/transformation_getStartMaxHealth.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+s32 transformation_getStartMaxHealth(s32 arg0)
+{
+    switch (arg0)
+    {
+        case 1:
+            return 5;
+        case 2:
+            return 5;
+        case 6:
+            return 3;
+        case 7:
+            return 6;
+        case 8:
+            return 5;
+        case 10:
+            return 3;
+        case 11:
+            return 2;
+        case 12:
+            return 5;
+        case 13:
+            return 4;
+        case 14:
+            return 0;
+        case 15:
+            return 4;
+        case 16:
+            return 0;
+        case 17:
+            return 0;
+        case 18:
+            return 4;
+        case 19:
+            return 0;
+        case 3:
+        case 4:
+        case 5:
+        case 9:
+        default:
+            return 0;
+    }
+}
+#endif
 
 s32 transformation_isNotSnowball(s32 arg0)
 {
