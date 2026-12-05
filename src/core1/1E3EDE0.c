@@ -50,7 +50,85 @@ void func_80028A24(Unk1E3EDE0_S *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80027AF0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028010.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame size, unfilled delay slots, registers, dead b/nop tail)
+typedef struct {
+    s8 pad0[0x14];
+    void *unk14[4];
+    f32 unk24;
+    s32 unk28;
+} Unk28010_P;
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s8 pad8[0x10];
+    s32 unk18;
+    s8 pad1C[8];
+    Unk28010_P *unk24;
+} Unk28010_S;
+
+typedef struct {
+    s8 pad0[0x28];
+    u8 *unk28[1];
+} Unk28010_Ctx;
+
+Gfx *func_80028328(Unk1E3EDE0_Ctx *, s32, u8 *, u32, s32, Gfx *);
+
+Gfx *func_80028010(Unk28010_Ctx *arg0, Unk28010_S *arg1, s32 arg2, s32 arg3, Gfx *arg4)
+{
+    Gfx *gfx;
+    Gfx *cur;
+    s32 len;
+    s32 frac;
+    s32 n;
+    s32 d;
+    s32 iv;
+    s32 sv;
+    s32 off;
+    s16 half;
+    u8 *p;
+    f32 f;
+    f32 g;
+    f32 h;
+
+    gfx = arg4;
+    len = 0x2E0;
+    frac = 0;
+    n = 0xB8;
+    if (arg1->unk24 != NULL)
+    {
+        d = arg1->unk4 - arg1->unk0;
+        f = func_800287FC((Unk1E3EDE0 *)arg1, n);
+        f = f / (f32)d;
+        f = (f32)(s32)(f * 32768.0f);
+        f = f / 32768.0f;
+        g = 1.0f - f;
+        h = arg1->unk24->unk24 + g * (f32)n;
+        iv = (s32)h;
+        arg1->unk24->unk24 = h - (f32)iv;
+        p = arg0->unk28[arg2] + (-(arg1->unk4 - arg1->unk18)) * 2;
+        frac = ((u32)p & 7) >> 1;
+        gfx = func_80028328((Unk1E3EDE0_Ctx *)arg0, arg2, p - frac * 2, len, iv + frac, gfx);
+        sv = (s32)(g * 32768.0f);
+        half = arg3 >> 8;
+        cur = gfx;
+        gfx++;
+        cur->words.w0 = (osVirtualToPhysical(arg1->unk24->unk14[arg2]) & 0xFFFFFF) | 0x05000000;
+        cur->words.w1 = ((arg1->unk24->unk28 & 3) << 30) | ((sv & 0xFFFF) << 14) | (((len + frac * 2) & 0xFFF) << 2) | (half & 3);
+        arg1->unk24->unk28 = 0;
+        arg1->unk18 += iv - n;
+    }
+    else
+    {
+        p = arg0->unk28[arg2] + (-arg1->unk4) * 2;
+        gfx = func_80028328((Unk1E3EDE0_Ctx *)arg0, arg2, p, arg3, 0xB8, gfx);
+    }
+    return gfx;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028328.s")
