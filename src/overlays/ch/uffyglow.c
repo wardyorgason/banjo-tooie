@@ -128,8 +128,8 @@ void func_80800180_chchuffyglow(Actor* arg0)
         func_800EF4E4(mem->vec[i].f, ((f32*)&arg0->actorData[4])[0],
             ((f32*)&arg0->actorData[4])[1], zero, ((f32)i - 1.75f) * 750.0f, zero);
         func_800F18FC((f32*)&arg0->actorData[0], sp6C.f, mem->tbl[i]);
-        mem->tbl[i][1] = mem->tbl[i][1] + 180.0f;
-        mem->tbl[i][2] = 360.0f - mem->tbl[i][0];
+        mem->tbl[i][1] = mem->tbl[i][1] + 90.0f;
+        mem->tbl[i][2] = 180.0f - mem->tbl[i][0];
         mem->tbl[i][0] = 0.0f;
         ml_vec3f_apply_scale(mem->vec[i].f, 0.0066666668f);
         ml_vec3f_subtract(mem->vec[i].f, sp84.v[i].f);
