@@ -145,7 +145,7 @@ s32 func_808003B0_chdinofamilysick(Actor *arg0, s32 arg1, s32 arg2)
                 return 1;
             }
             return 0;
-        case 0x45:
+        case 0x44:
             func_80800244_chdinofamilysick(arg0, arg2);
             return 1;
         case 0x1F:
@@ -190,7 +190,7 @@ s32 func_808003B0_chdinofamilysick(Actor *arg0, s32 arg1, s32 arg2)
         case 0x28: case 0x29: case 0x2A: case 0x2B: case 0x2C: case 0x2D: case 0x2E: case 0x2F:
         case 0x30: case 0x31: case 0x32: case 0x33: case 0x34: case 0x35: case 0x36:
         case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C: case 0x3D:
-        case 0x3F: case 0x40: case 0x41: case 0x42: case 0x43: case 0x44:
+        case 0x3F: case 0x40: case 0x41: case 0x42: case 0x43: case 0x45:
         case 0x46: case 0x47: case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D:
         case 0x4E: case 0x4F: case 0x50: case 0x51:
             return 0;
