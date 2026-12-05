@@ -539,7 +539,7 @@ void func_800A6B24(Actor *arg0)
     }
     if (count == 0) {
         ml_vec3f_clear(sp78);
-        ml_vec3f_assign_value(sp6C, 0.0f, 0.0f, 1.0f);
+        ml_vec3f_assign_value(sp6C, 0.0f, 1.0f, 0.0f);
         func_800A69F0(arg0, sp78, sp6C, 0xFF);
     }
 }
