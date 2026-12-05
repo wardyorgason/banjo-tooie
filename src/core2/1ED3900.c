@@ -230,7 +230,7 @@ extern UNKD_80123880 D_80123D6C[];
 extern UNKD_80123880 D_80123DC0[];
 extern u8 D_801357B0;
 void *defrag(void *);
-void _scinfobar_entrypoint_24(s32, s32, s32);
+void _scinfobar_entrypoint_24(s32, s32, s32, s32);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1ED3900/func_800FA508.s")
@@ -252,7 +252,7 @@ void func_800FA508(s32 arg0) {
     do {
         ok = slot != D_801239B4 && slot != D_80123998 && slot != D_80123D6C;
         if (slot->unk18 != 0 && !(ok && cond)) {
-            _scinfobar_entrypoint_24(arg0, slot->unk6, slot->unk8);
+            _scinfobar_entrypoint_24(arg0, (s32)slot->unk18, slot->unk6, slot->unk8);
         }
         slot++;
     } while (slot != D_80123DC0);
