@@ -72,7 +72,59 @@ s32 func_8002645C(Unk1E3DEF0 *arg0, Unk1E3DEF0Msg *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_80026500.s")
+#else
+// NONMATCHING: -O0 original stores every arg and local to its stack home and reloads them at each use,
+// decrements arg2 in its own home slot, keeps the current head in its own stack local, and has a dead
+// `b; nop` tail. Same offsets, constants (0x10, 0x7FFFFFFF), comparisons (slt), call order.
+void func_80026500(void *arg0p, void *arg1, s32 arg2, s32 arg3) {
+    Unk1E3DEF0 *node;
+    Unk1E3DEF0 *head;
+    Unk1E3DEF0 *cur;
+    s32 negative;
+    u32 mask;
+
+    negative = 0;
+    mask = osSetIntMask(1);
+    node = *(Unk1E3DEF0 **)((u8 *)arg0p + 0x0);
+    if (node == NULL) {
+        osSetIntMask(mask);
+        return;
+    }
+    if (node->unk0 == NULL && arg3 == 0) {
+        osSetIntMask(mask);
+        return;
+    }
+    func_80020E74(node);
+    bcopy(arg1, (u8 *)node + 0xC, 0x10);
+    if (arg2 == 0x7FFFFFFF) {
+        negative = -1;
+    }
+    head = (Unk1E3DEF0 *)((u8 *)arg0p + 0x8);
+    for (;;) {
+        cur = head->unk0;
+        if (cur == NULL) {
+            if (negative != 0) {
+                node->unk8.unk8 = 0;
+            } else {
+                node->unk8.unk8 = arg2;
+            }
+            func_80020E40(node, head);
+            break;
+        }
+        if (arg2 < cur->unk8.unk8) {
+            node->unk8.unk8 = arg2;
+            cur->unk8.unk8 -= arg2;
+            func_80020E40(node, head);
+            break;
+        }
+        arg2 -= cur->unk8.unk8;
+        head = cur;
+    }
+    osSetIntMask(mask);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_800266B0.s")
 
