@@ -381,7 +381,7 @@ void func_80801F4C_chinflatableboss(Actor *);
 void func_808010BC_chinflatableboss(Actor *, s32);
 void func_80801164_chinflatableboss(Actor *, s32);
 void func_80801418_chinflatableboss(Actor *, s32);
-void func_80801AD8_chinflatableboss(Actor *, s32, f32);
+void func_80801AD8_chinflatableboss(Actor *, s32, s32);
 extern f32 B_80803020_chinflatableboss[][3];
 extern void func_80101010(f32 *);
 extern void func_80101074(void *);
@@ -443,7 +443,7 @@ s32 func_80800A98_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
         func_80801958_chinflatableboss(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
         return 1;
     case 0x2F:
-        ((void (*)(Actor *, s32, s32))func_80801AD8_chinflatableboss)(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
+        func_80801AD8_chinflatableboss(arg0, ((s16 *)&arg2)[0], ((s16 *)&arg2)[1]);
         return 1;
     case 0x3D:
         switch (arg2) {
@@ -850,7 +850,7 @@ void func_80801958_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
 
 void func_80108B04(Actor*, u32);
 
-void func_80801AD8_chinflatableboss(Actor *arg0, s32 arg1, f32 arg2)
+void func_80801AD8_chinflatableboss(Actor *arg0, s32 arg1, s32 arg2)
 {
     if (arg1 == 0x1085) {
         func_80108B04(arg0, 0);
