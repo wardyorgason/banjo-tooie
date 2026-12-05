@@ -244,7 +244,111 @@ void func_800B60C0(GraphicsBuffers* arg0, f32* arg1, f32* arg2, f32 arg3)
     D_80128180.unk28 = D_80128180.unk2A;
 }
 
+void func_800E7694(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B62CC.s")
+#else
+// NONMATCHING: registers, frame size (328 vs 336), scale reloaded from its arg slot instead of kept in $f18, tile-load case order/scheduling, signed-clamp branches in the texture rect s/t folded into plain shifts
+void func_800B62CC(GraphicsBuffers *arg0, s32 arg1, f32 *px, f32 *py, f32 scale) {
+    s32 idx;
+    u8 *g;
+    s32 sp144;
+    s32 sp140;
+    f32 charW;
+    f32 x;
+    f32 y;
+    f32 y0;
+    Gfx *gfx;
+
+    idx = func_800B5FE4((u8)arg1, px, py, *(s32 *)&scale);
+    if (D_80128180.unk28 != 0 && D_80128180.unk2A != 0) {
+        func_800B60C0(arg0, px, py, scale);
+        *(s32 *)&D_80128180.unk4 = func_800D3724(D_80128180.unk20);
+        return;
+    }
+    if (idx < 0) {
+        return;
+    }
+    func_800E7828((Gfx **)arg0, D_801281A4);
+    gfx = arg0->gfx;
+    g = func_800B5C10(D_80128180.unk20, idx, &sp144, &sp140);
+    if (D_80128180.unk21) {
+        charW = (f32)func_800D35BC(D_80128180.unk20);
+    } else {
+        charW = (f32)(u32)g[2];
+    }
+    if (!D_80128180.unk1F) {
+        *px -= charW * 0.5f * scale;
+        D_80128180.unk1F = 1;
+    }
+    x = *px;
+    y = *py;
+    if (D_80128180.unk1E) {
+        x += rand_fBounded(-1.0f, 1.0f) * scale;
+        y += rand_fBounded(-1.0f, 1.0f) * scale;
+    }
+    y0 = y;
+    x += (charW - (f32)(u32)g[2]) * 0.5f * scale;
+    y -= (f32)(u32)g[1] * 0.5f * scale;
+    if (sp144 == 0x800) {
+        gDPLoadTextureTile(gfx++, OS_K0_TO_PHYSICAL(sp140), G_IM_FMT_RGBA, G_IM_SIZ_32b, g[0], g[1], 0, 0, g[2] - 1, g[3] - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+    } else if (sp144 == 0x200) {
+        gDPLoadTextureTile(gfx++, OS_K0_TO_PHYSICAL(sp140), G_IM_FMT_IA, G_IM_SIZ_16b, g[0], g[1], 0, 0, g[2] - 1, g[3] - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+    } else if (sp144 == 0x100) {
+        gDPLoadTextureTile(gfx++, OS_K0_TO_PHYSICAL(sp140), G_IM_FMT_IA, G_IM_SIZ_8b, g[0], g[1], 0, 0, g[2] - 1, g[3] - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+    } else if (sp144 == 0x40) {
+        gDPLoadTextureTile(gfx++, OS_K0_TO_PHYSICAL(sp140), G_IM_FMT_I, G_IM_SIZ_8b, g[0], g[1], 0, 0, g[2] - 1, g[3] - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+    } else if (sp144 == 0x20) {
+        gDPLoadTextureTile_4b(gfx++, OS_K0_TO_PHYSICAL(sp140), G_IM_FMT_I, g[0], g[1], 0, 0, g[2] - 1, g[3] - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+    } else if (sp144 == 0x4) {
+        gDPLoadTextureTile(gfx++, OS_K0_TO_PHYSICAL(sp140), G_IM_FMT_CI, G_IM_SIZ_8b, g[0], g[1], 0, 0, g[2] - 1, g[3] - 1, 0, G_TX_CLAMP, G_TX_CLAMP, 0, 0, 0, 0);
+    }
+    if (D_80128180.unk22 != -0x7FFF) {
+        s32 a = (s32)((f32)D_80128180.unk22 - y0 - (f32)D_80128180.unk8);
+        s32 b = -a;
+
+        if (b < 0) {
+            b = 0;
+        }
+        if (D_80128180.unk8 < b) {
+            b = D_80128180.unk8;
+        }
+        if (a < 0) {
+            a = 0;
+        }
+        gDPSetTextureImage(gfx++, G_IM_FMT_I, G_IM_SIZ_8b, 32, OS_K0_TO_PHYSICAL(D_801281B0));
+        gDPSetTile(gfx++, G_IM_FMT_I, G_IM_SIZ_8b, (g[2] + 8) >> 3, 0x100, G_TX_LOADTILE, 0, G_TX_CLAMP, 0, 0, G_TX_CLAMP, 0, 0);
+        gDPLoadSync(gfx++);
+        gDPLoadTile(gfx++, G_TX_LOADTILE, 0, b << 2, g[2] << 2, D_80128180.unk8 << 2);
+        gDPPipeSync(gfx++);
+        gDPSetTile(gfx++, G_IM_FMT_I, G_IM_SIZ_8b, (g[2] + 8) >> 3, 0x100, 1, 0, G_TX_CLAMP, 0, 0, G_TX_CLAMP, 0, 0);
+        gDPSetTileSize(gfx++, 1, 0, (b + a) << 2, g[2] << 2, (D_80128180.unk8 + a) << 2);
+    }
+    {
+        s16 lrx = (s16)(s32)(((f32)(u32)g[2] * scale + x) * 4.0f);
+        s16 lry = (s16)(s32)(((f32)(u32)g[3] * scale + y) * 4.0f);
+        s32 ulxr = (s32)(x * 4.0f);
+        s16 ulx = (s16)ulxr;
+        s32 ulyr = (s32)(y * 4.0f);
+        s16 uly = (s16)ulyr;
+        s32 dsdx = (s32)(1024.0f / scale);
+        s32 tx = 0;
+        s32 ty = 0;
+
+        if (ulx < 0) {
+            tx = (ulx * (s16)dsdx) >> 7;
+        }
+        if (ulyr < 0) {
+            ty = (uly * (s16)dsdx) >> 7;
+        }
+        gSPTextureRectangle(gfx++, (ulx > 0 ? ulx : 0), (uly > 0 ? uly : 0), (lrx > 0 ? lrx : 0), (lry > 0 ? lry : 0), 0, -tx, -ty, dsdx, dsdx);
+    }
+    *px += charW * scale;
+    arg0->gfx = gfx;
+    func_800E7694();
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B7174.s")
