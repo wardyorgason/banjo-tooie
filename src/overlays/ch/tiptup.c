@@ -280,7 +280,7 @@ void func_80800578_chtiptup(Actor* arg0, s32 arg1, s32 arg2)
 
 extern s32 D_80801580_chtiptup[];
 extern s32 func_800B53A4(s32);
-extern void func_800BABB8(s32, f32*, f32*, s32, s32*);
+extern void func_800BABB8(s32, f32*, f32*, f32, s32*);
 extern void func_800BA22C(s32, s32);
 
 #ifndef NONMATCHING
