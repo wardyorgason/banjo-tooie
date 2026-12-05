@@ -26,7 +26,8 @@ typedef struct Unk1E411A0_Node {
 
 typedef struct Unk1E411A0_Obj {
     /* 0x00 */ struct Unk1E411A0_Obj *unk0;
-    /* 0x04 */ u8 pad4[0x10];
+    /* 0x04 */ u8 *unk4;
+    /* 0x08 */ u8 pad8[0xC];
     /* 0x14 */ struct Unk1E411A0_Obj *unk14;
     /* 0x18 */ u8 pad18[8];
     /* 0x20 */ u8 *unk20;
@@ -127,7 +128,39 @@ void func_80020E40(Unk1E411A0_Node *, void *);
 void func_800E9070(void *, s32);
 void func_800E90A4(void *, s32);
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029670.s")
+#else
+// NONMATCHING: -O0 original; arg0/arg1, prev and node all live in the frame and are reloaded at each use, and the
+// equality test is a plain `bne` rather than the build's `bnel`
+void func_80029670(Unk1E411A0_Obj *arg0, u8 *arg1)
+{
+    Unk1E411A0_Obj *prev;
+    Unk1E411A0_Obj *node;
+
+    prev = NULL;
+    node = arg0->unk64;
+    while (node != NULL) {
+        if ((u8 *)node + 4 == arg1) {
+            if (prev != NULL) {
+                prev->unk0 = node->unk0;
+            } else {
+                arg0->unk64 = node->unk0;
+            }
+            if (arg0->unk68 == node) {
+                arg0->unk68 = prev;
+            }
+            func_800E90A4(node->unk20, 1);
+            node->unk0 = arg0->unk6C;
+            arg0->unk6C = node;
+            arg0->unk89--;
+            break;
+        }
+        prev = node;
+        node = node->unk0;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002976C.s")
 
