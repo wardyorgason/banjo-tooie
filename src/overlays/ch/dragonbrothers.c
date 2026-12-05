@@ -2035,11 +2035,11 @@ void func_80803F4C_chdragonbrothers(Actor* arg0)
     }
     func_800EEBF0((f32*)((u8*)arg0 + 0x28), arg0->rotation, dist);
     if (map_getCurrent() == 0x12B) {
-        arg0->unk7A_0 = 0;
+        arg0->unk7A_8 = 0;
     } else {
-        arg0->unk7A_0 = 1;
+        arg0->unk7A_8 = 1;
     }
-    if (arg0->unk7A_0) {
+    if (arg0->unk7A_8) {
         func_801032B0(arg0, 0x814, arg0->unk0->unk16);
     }
     *(f32*)((u8*)arg0 + 0x18) = rand_fBounded(50.0f, 100.0f);
