@@ -46,14 +46,6 @@ Gfx *func_800286FC(Unk1E3EDE0_Hdr *, s32, s32, Gfx *);
 void func_800288C0(f32, f32, f32, f32 *, f32 *);
 void func_80028A24(Unk1E3EDE0_S *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800272B0.s")
-
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80027AF0.s")
-
-#ifndef NONMATCHING
-#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028010.s")
-#else
-// NONMATCHING: -O0 original (argument spills, frame size, unfilled delay slots, registers, dead b/nop tail)
 typedef struct {
     s8 pad0[0x14];
     void *unk14[4];
@@ -76,7 +68,206 @@ typedef struct {
 } Unk28010_Ctx;
 
 Gfx *func_80028328(Unk1E3EDE0_Ctx *, s32, u8 *, u32, s32, Gfx *);
+Gfx *func_80028010(Unk28010_Ctx *, Unk28010_S *, s32, s32, Gfx *);
 
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800272B0.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame size, unfilled delay slots, registers, constants folded, dead b/nop tails)
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s16 unk8;
+    s16 unkA;
+    s16 unkC;
+    s8 padE[0x12];
+    Unk1E3EDE0_Hdr *unk20;
+    void *unk24;
+} Unk272B0_Elem;
+
+typedef struct {
+    s32 unk0;
+    Unk272B0_Elem *unk4;
+    u8 unk8;
+    s8 pad9[0x17];
+    u8 *unk20[2];
+    u8 *unk28[2];
+} Unk272B0_Ctx;
+
+typedef struct {
+    s8 pad0[0x20];
+    Unk272B0_Ctx *unk20;
+    s8 pad24[0x24];
+} Unk272B0_Slot;
+
+typedef struct {
+    s8 pad0[0x34];
+    Unk272B0_Slot *unk34;
+} Unk272B0_Game;
+
+extern Unk272B0_Game *D_800411F4;
+extern u8 D_8007EA33[];
+extern u8 D_8007EA34[];
+extern f32 D_80041CE0;
+Gfx *func_8002BD40(void *, Gfx *, s32, s32 *);
+
+Gfx *func_800272B0(void *arg0, Gfx *arg1, s32 arg2)
+{
+    Gfx *gfx;
+    Gfx *cur;
+    Unk272B0_Ctx *ctx;
+    Unk272B0_Elem *elem;
+    u8 *p60;
+    u8 *p64;
+    u8 *p68;
+    s16 h6E;
+    s16 h70;
+    s16 h72;
+    s16 h74;
+    s16 tmp;
+    s16 j;
+    u32 i;
+    u32 sv;
+    s32 local58;
+
+    gfx = arg1;
+    ctx = D_800411F4->unk34[arg2].unk20;
+    p60 = NULL;
+    local58 = 1;
+    gfx = func_8002BD40(arg0, arg1, arg2, &local58);
+    h70 = 0x7C0;
+    h6E = 0x930;
+    h74 = 0;
+    h72 = 0x170;
+    if (D_8007EA33[arg2] == 0)
+    {
+        cur = gfx++;
+        cur->words.w0 = 0xC00C000;
+        cur->words.w1 = (h70 & 0xFFFF) | 0x07C00000;
+        cur = gfx++;
+        cur->words.w0 = 0xC004000;
+        cur->words.w1 = (h70 & 0xFFFF) | 0x09300000;
+    }
+    gfx = func_80028520((Unk1E3EDE0_Ctx *)ctx, 0, ctx->unk28[0], h70, gfx);
+    if (D_8007EA33[arg2] != 0)
+    {
+        gfx = func_80028520((Unk1E3EDE0_Ctx *)ctx, 1, ctx->unk28[1], 0x930, gfx);
+    }
+    i = 0;
+    do
+    {
+        cur = gfx++;
+        cur->words.w0 = (h6E & 0xFFFFFF) | 0x02000000;
+        cur->words.w1 = 0x170;
+        j = 0;
+        if (ctx->unk8 > 0)
+        {
+            do
+            {
+                elem = ctx->unk4 + j;
+                p68 = ctx->unk28[i] + (-elem->unk0) * 2;
+                p64 = ctx->unk28[i] + (-elem->unk4) * 2;
+                if (D_8007EA34[arg2] != 0 && D_8007EA33[arg2] != 0)
+                {
+                    elem->unk8 = -elem->unk8;
+                    elem->unkA = -elem->unkA;
+                }
+                if (p68 == p60)
+                {
+                    tmp = h72;
+                    h72 = h74;
+                    h74 = tmp;
+                }
+                else
+                {
+                    gfx = func_80028328((Unk1E3EDE0_Ctx *)ctx, i, p68, h74, 0xB8, gfx);
+                }
+                gfx = func_80028010((Unk28010_Ctx *)ctx, (Unk28010_S *)elem, i, h72, gfx);
+                if (elem->unk8 != 0)
+                {
+                    cur = gfx++;
+                    cur->words.w0 = (elem->unk8 & 0xFFFF) | 0x0C000000;
+                    cur->words.w1 = ((h74 & 0xFFFF) << 16) | (h72 & 0xFFFF);
+                    if (elem->unk24 == NULL && elem->unk20 == NULL)
+                    {
+                        gfx = func_80028520((Unk1E3EDE0_Ctx *)ctx, i, p64, h72, gfx);
+                    }
+                }
+                if (elem->unkA != 0)
+                {
+                    cur = gfx++;
+                    cur->words.w0 = (elem->unkA & 0xFFFF) | 0x0C000000;
+                    cur->words.w1 = ((h72 & 0xFFFF) << 16) | (h74 & 0xFFFF);
+                    gfx = func_80028520((Unk1E3EDE0_Ctx *)ctx, i, p68, h74, gfx);
+                }
+                if (elem->unk20 != NULL)
+                {
+                    gfx = func_800286FC(elem->unk20, i, h72, gfx);
+                }
+                if (elem->unk24 == NULL)
+                {
+                    gfx = func_80028520((Unk1E3EDE0_Ctx *)ctx, i, p64, h72, gfx);
+                }
+                if (elem->unkC != 0)
+                {
+                    if (D_8007EA33[arg2] != 0)
+                    {
+                        cur = gfx++;
+                        cur->words.w0 = (elem->unkC & 0xFFFF) | 0x0C000000;
+                        cur->words.w1 = ((h72 & 0xFFFF) << 16) | (h6E & 0xFFFF);
+                    }
+                    else
+                    {
+                        sv = (u32)((f32)elem->unkC * D_80041CE0);
+                        if (sv >= 0x8000)
+                        {
+                            sv = 0x7FFF;
+                        }
+                        cur = gfx++;
+                        cur->words.w0 = (sv & 0xFFFF) | 0x0C000000;
+                        cur->words.w1 = ((h72 & 0xFFFF) << 16) | (h6E & 0xFFFF);
+                    }
+                }
+                p60 = ctx->unk28[i] + elem->unk4 * 2;
+                j++;
+            } while (j < ctx->unk8);
+        }
+        if (D_8007EA33[arg2] != 0 && i == 0)
+        {
+            gfx = func_80028328((Unk1E3EDE0_Ctx *)ctx, 1, ctx->unk28[1], h70, 0xB8, gfx);
+            if (D_8007EA34[arg2] != 0)
+            {
+                cur = gfx++;
+                cur->words.w0 = 0xC005A82;
+                cur->words.w1 = ((h6E & 0xFFFF) << 16) | 0x650;
+            }
+            else
+            {
+                cur = gfx++;
+                cur->words.w0 = 0xC005A82;
+                cur->words.w1 = ((h6E & 0xFFFF) << 16) | 0x4E0;
+            }
+        }
+        cur = gfx++;
+        cur->words.w0 = (h6E & 0xFFFFFF) | 0x0A000000;
+        cur->words.w1 = 0x07C00170;
+        ctx->unk28[i] += 0x170;
+        if (ctx->unk20[i] + ctx->unk0 * 2 < ctx->unk28[i])
+        {
+            ctx->unk28[i] -= ctx->unk0 * 2;
+        }
+        i++;
+    } while (i <= D_8007EA33[arg2]);
+    return gfx;
+}
+#endif
+
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80027AF0.s")
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028010.s")
+#else
+// NONMATCHING: -O0 original (argument spills, frame size, unfilled delay slots, registers, dead b/nop tail)
 Gfx *func_80028010(Unk28010_Ctx *arg0, Unk28010_S *arg1, s32 arg2, s32 arg3, Gfx *arg4)
 {
     Gfx *gfx;
