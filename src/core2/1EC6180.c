@@ -209,8 +209,8 @@ void func_800ED064(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
         do {
             t = arg1->unk2;
             arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
-            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
             arg2->unk2 = t + val;
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
         } while (arg1 < end);
     }
 }
@@ -243,8 +243,8 @@ void func_800ED0D4(s32 arg0, unkStruct800ECD60_var1 *arg1, unkStruct800ECD60_var
         do {
             t = arg1->unk4;
             arg1 = (unkStruct800ECD60_var1 *)((u8 *)arg1 + 0x10);
-            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
             arg2->unk4 = t + val;
+            arg2 = (unkStruct800ECD60_var1 *)((u8 *)arg2 + 0x10);
         } while (arg1 < end);
     }
 }
