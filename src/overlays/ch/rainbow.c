@@ -248,7 +248,7 @@ void func_8080063C_chrainbow(Actor* arg0, f32 arg1, s32 arg2)
         sp90[0] = ml_mapNormal_f(f20, -sp9C[0], sp9C[0]) + arg0->position[0];
         f24 = func_80103EF4(arg0);
         f22 = func_800138D0(ml_mapNormal_f(f20, 90.0f, 270.0f));
-        sp90[1] = (-f24 * f22) + (arg0->position[1] - f24);
+        sp90[1] = (-func_80103EF4(arg0) * f22) + (arg0->position[1] - f24);
         sp90[2] = ml_mapNormal_f(f20, -sp9C[2], sp9C[2]) + arg0->position[2];
         func_800EEC70(sp84, arg0->rotation[0], arg0->rotation[1] - 180.0f, arg0->scale * 800.0f * ((f32)s1 / 5.0f));
         ml_vec3f_add(sp84, sp90);
