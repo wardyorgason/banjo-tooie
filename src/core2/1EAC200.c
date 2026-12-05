@@ -122,7 +122,54 @@ void func_800D2CC4(void)
     D_8012B320.unk1 = 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAC200/func_800D2CD0.s")
+#else
+// NONMATCHING: frame 0x70 not 0x58 and s2-s5 saved as well (the three loop limits stay in
+// registers here); the clear loop indexes bytes (addiu v0,v0,2) instead of scaling (sll v1,1);
+// the func_800E9D68 null test is beqz not beqzl; back-edges use bnez+nop
+void func_800BE52C(s32 *, s32 *);
+void func_800BE58C(s32 *, s32 *);
+s16 *func_800E9D68(s16 *);
+s32 func_800E9DC4(s16 *);
+
+void func_800D2CD0(void)
+{
+    s32 min[3];
+    s32 max[3];
+    s32 start;
+    s32 end;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 n;
+    s16 *p;
+
+    func_800BE58C(min, max);
+    n = min[1];
+    D_8012B360.unk4 = n;
+    D_8012B360.unk0 = (s16 *)heap_alloc(n * 2);
+    for (i = 0; i < D_8012B360.unk4; i++)
+    {
+        D_8012B360.unk0[i] = 0;
+    }
+    func_800BE52C(&start, &end);
+    for (k = 0; k < min[1]; k++)
+    {
+        for (j = 0; j < min[0]; j++)
+        {
+            for (i = 0; i < min[2]; i++)
+            {
+                p = (s16 *)(start + (k * max[0] + j + i * max[1]) * 8);
+                if (func_800E9D68(p) != 0)
+                {
+                    D_8012B360.unk0[k] += func_800E9DC4(p);
+                }
+            }
+        }
+    }
+}
+#endif
 
 void func_800D2E4C(void)
 {
