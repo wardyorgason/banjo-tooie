@@ -34,6 +34,9 @@ s32 _sumultiscore_entrypoint_8(void *, s32, s32);
 void _sumultiscore_entrypoint_11(void *, s32, s32, f32);
 void func_800AA20C(s32, s32);
 void func_800FC6B0(u32);
+s32 func_800D2054(s32, s32, s32);
+s32 collectable_isSpawned(s32, s32);
+s32 func_800D395C(void);
 
 typedef struct {
     u8 pad0[8];
@@ -481,7 +484,46 @@ void func_80800BC8_chmonsterinterior(Actor *arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/monsterinterior/func_80800C38_chmonsterinterior.s")
+#else
+// NONMATCHING: original is -O0 style: frame 0x40 vs 0x30, every value spilled/reloaded, unfilled delay slots, xori/sltiu compare shapes; same calls, constants and stores
+s32 func_80800C38_chmonsterinterior(Actor *arg0, u8 *arg1)
+{
+    s32 mem0 = *(s32 *)actor_getAdditionalMem(arg0, 0);
+    s32 spawned = collectable_isSpawned(0x2E, 1);
+    s32 a = func_800D395C();
+    s32 bRaw = func_800D2054(0, 0x85, mem0);
+    s32 b;
+    s32 c;
+    s32 r;
+
+    b = 0;
+    if (bRaw == 1) {
+        b = (spawned != 0) || (a != 0);
+    }
+    c = 0;
+    if (mem0 >= 0x4B && spawned == 0) {
+        c = (a == 0);
+    }
+    func_800FDC28(0);
+    func_800FC6B0((c != 0 || b != 0) ? 0x16 : 0x17);
+    *(s32 *)arg1 = 6;
+    if (c != 0) {
+        r = 0x17FA;
+    } else if (b != 0) {
+        r = 0x17F7;
+    } else if (func_800D395C() != 0) {
+        *(s32 *)arg1 = 0x46;
+        r = 0xCEB;
+    } else if (spawned == 0) {
+        r = 0x1807;
+    } else {
+        r = (bRaw != 0) ? 0x1808 : 0x1809;
+    }
+    return r;
+}
+#endif
 
 void _sumultiscore_entrypoint_3(void*);
 void _sumultiscore_entrypoint_4(void*, s32, s32, s32);
