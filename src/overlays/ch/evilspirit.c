@@ -864,7 +864,7 @@ s32 func_80801988_chevilspirit(Actor *arg0, s32 arg1, s32 arg2) {
     *(u8 *)((u8 *)link + 0x64) |= 0x20;
     *(u8 *)((u8 *)link + 0x64) = (*(u8 *)((u8 *)link + 0x64) & 0xE7) | 0x8;
     if (arg2 == 0) {
-        func_80802090_chevilspirit(link, D_808021E0_chevilspirit);
+        func_80802090_chevilspirit(arg0, D_808021E0_chevilspirit);
     }
     event_sendToActor(link, 1, 0);
     return 1;
