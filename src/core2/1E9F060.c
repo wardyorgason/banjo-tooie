@@ -68,7 +68,7 @@ void func_800C57F0(void)
 
 	if (D_8012AA20[0x11] != 0) {
 		delta = time_getDelta();
-		*(f32*)&D_8012AA20[0] = ml_max_f(*(f32*)&D_8012AA20[0] - delta, 0.0f);
+		*(f32*)&D_8012AA20[0] = ml_max_f(0.0f, *(f32*)&D_8012AA20[0] - delta);
 		p = D_8012AA20;
 		do {
 			p[8] = ml_map_f(*(f32*)&D_8012AA20[0], *(f32*)&D_8012AA20[4], 0.0f,
