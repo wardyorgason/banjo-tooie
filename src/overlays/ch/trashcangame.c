@@ -829,7 +829,7 @@ s32 func_808019EC_chtrashcangame(Actor *arg0, s32 arg1) {
             }
             if (r < 0.5f) {
                 sp34 = func_800D3948() ? 0x99D : 0x805;
-            } else if (r < 0.8f) {
+            } else if (r < 0.799987793f) {
                 sp34 = func_800D3948() ? 0x99E : 0x804;
             } else {
                 sp34 = func_800D3948() ? 0x99F : 0x806;
@@ -908,7 +908,7 @@ void func_80801D54_chtrashcangame(Actor *arg0) {
                 func_800D2498(i + 0xC3, func_80800014_chtrashcangame(arg0, i), 0);
             }
             if (timer_reachedZero_dupe(&arg0->unk58)) {
-                arg0->unk58 = 0.3f;
+                arg0->unk58 = 0.299987793f;
                 func_80108B04(arg0, 0);
             }
             if (func_800CEAD0(0)) {
@@ -944,7 +944,7 @@ void func_80801EE8_chtrashcangame(Actor *arg0, s32 arg1) {
         case 3:
             *(s32 *)&arg0->unk50 = 0;
             arg0->actorData[7] = 10;
-            arg0->unk58 = 0.3f;
+            arg0->unk58 = 0.299987793f;
             for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
                 func_80800098_chtrashcangame(arg0, i, 0);
                 func_800D2748(i + 0xC3, i + 0x5F);
