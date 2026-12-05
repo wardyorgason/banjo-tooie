@@ -116,15 +116,15 @@ void func_80800254_chfantasyonion(Actor* arg0)
             func_80015178(4);
             *(f32*)((u8*)arg0 + 0x30) = 3.0f;
         }
-    }
-    if (func_800F5C94(id) != 12) {
-        func_800F79DC(id, 4, arg0->unk0);
-        id = -1;
-    }
-    if (id != -1) {
-        character_getCoords(character_getActiveIndex(), sp60);
-        ml_vec3f_subtract(sp60, arg0->position);
-        sp5C = *(f32*)((u8*)arg0 + 0x48);
+        if (func_800F5C94(id) != 12) {
+            func_800F79DC(id, 4, arg0->unk0);
+            id = -1;
+        }
+        if (id != -1) {
+            character_getCoords(character_getActiveIndex(), sp60);
+            ml_vec3f_subtract(sp60, arg0->position);
+            sp5C = *(f32*)((u8*)arg0 + 0x48);
+        }
     } else if (*(f32*)((u8*)arg0 + 0x2C) != -1.0f) {
         func_80015178(arg0->unk79_4);
     }
