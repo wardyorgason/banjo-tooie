@@ -858,7 +858,45 @@ f32 func_8010A40C(Actor* arg0)
     return (f32)arg0->unk92 * 0.00390625f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE27C0/func_8010A430.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only; code identical
+extern u8 D_8012762C;
+s32 func_8010A430(Actor* arg0)
+{
+    if (func_80102F74(arg0, 0x8000)) {
+        return 1;
+    }
+    switch (D_8012762C) {
+    case 19:
+        return rand_percentChance(1.0f);
+    case 16:
+        return rand_percentChance(0.8999938965f);
+    case 15:
+        return rand_percentChance(0.799987793f);
+    case 18:
+        return rand_percentChance(0.6999969482f);
+    case 20:
+        return rand_percentChance(0.5999908447f);
+    case 21:
+        return rand_percentChance(0.5f);
+    case 22:
+        return rand_percentChance(0.3999938965f);
+    case 23:
+        return rand_percentChance(0.299987793f);
+    case 24:
+        return rand_percentChance(0.1999969482f);
+    case 25:
+        return rand_percentChance(0.09999084473f);
+    case 26:
+        return rand_percentChance(0.8999938965f);
+    case 17:
+    default:
+        return 1;
+    }
+}
+#endif
 
 s32 actor_disableCollision(Actor* arg0)
 {
