@@ -3001,7 +3001,7 @@ f32 func_8080549C_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
     if (c < 1e-6f) {
         c = 0.0f;
     }
-    y = 1.0f - ml_sinf(c);
+    y = 1.0f - ((f32 (*)(f32))ml_sinf)(c);
     if (y < prog + 1e-6f) {
         y = prog;
     }
