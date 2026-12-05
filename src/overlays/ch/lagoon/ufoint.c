@@ -168,7 +168,7 @@ void func_80800294_chlagoonufoint(Actor* arg0)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/lagoon/ufoint/func_808004D8_chlagoonufoint.s")
 #else
-// NONMATCHING: /2.0f folded to *0.5f (mul.s vs div.s), and the 0.3333f constant comes from .rodata+8 instead of the R_808018E8 slot (earlier float functions in this file are still pragmas)
+// NONMATCHING: /4.0f folded to *0.25f (mul.s vs div.s), and the 0.3333f constant comes from .rodata+8 instead of the R_808018E8 slot (earlier float functions in this file are still pragmas)
 void func_808004D8_chlagoonufoint(Unk80132ED0* arg0, s32 arg1)
 {
     Actor* a;
@@ -178,7 +178,7 @@ void func_808004D8_chlagoonufoint(Unk80132ED0* arg0, s32 arg1)
     a = func_80106790(arg0);
     a->unk79_4++;
     idx = a->unk79_4;
-    two = 2.0f;
+    two = 4.0f;
     *(f32*)((u8*)a + 0x28) = idx / two;
     *(f32*)((u8*)a + 0x2C) = 0.3333333433f;
     if (idx == 1) {
