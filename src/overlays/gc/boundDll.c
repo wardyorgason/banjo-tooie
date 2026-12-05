@@ -353,6 +353,10 @@ void func_808008D8_gcboundDll(void *arg0, s32 arg1, s32 arg2_)
     }
     end = (BoundGroup *)((u8 *)arg2 + arg1 * 0x1C);
     for (; (u32)arg2 < (u32)end; arg2 = (BoundGroup *)((u8 *)arg2 + 0x1C)) {
+        mn[0] = 0.0f;
+        mn[1] = 0.0f;
+        mx[0] = 0.0f;
+        mx[1] = 0.0f;
         a = func_80800688_gcboundDll(arg0, arg2);
         b = func_808006A8_gcboundDll(arg0, arg2);
         for (cur = a; (u32)cur < (u32)b; cur++) {
