@@ -104,7 +104,7 @@ void func_8080021C_changlerbossflare(Actor* arg0)
     s32 s5;
     s32 i;
 
-    func_800F1A88(arg0->position, sp94);
+    func_800F1A88((f32 *)((u8 *)arg0 + 0x28), sp94);
     sp94[0] += 90.0f;
     sp94[2] = 0.0f;
     if (func_8001210C(1)) {
