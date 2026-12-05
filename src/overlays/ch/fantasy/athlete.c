@@ -859,7 +859,86 @@ void func_808018B8_chfantasyathlete(Actor *arg0, u8 *arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
+f32 rand_fBounded(f32, f32);
+s32 func_80101E14(Actor *, f32);
+void func_800C4140(u32, f32 *, u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80801974_chfantasyathlete.s")
+#else
+// NONMATCHING: only the redundant move of the converted u32 into a temp (14 places), register picks, delay-slot order of ctc1/sll and .rodata vs jtbl/R_ labels differ
+#define ATH_SFX(lo, hi, k) func_800C4140((((u32)(rand_fBounded(lo, hi) * 1023.0f)) << 21) + (k), arg0->position, 0x4B000FA)
+
+void func_80801974_chfantasyathlete(Actor *arg0)
+{
+    switch (D_80803034_chfantasyathlete[arg0->unk70_10 * 4]) {
+    case 0x3F9:
+        if (func_80101E14(arg0, 0.06f) || func_80101E14(arg0, 0.26f) || func_80101E14(arg0, 0.46f)) {
+            ATH_SFX(1.1f, 1.2f, 0x1B5E23);
+        }
+        if (func_80101E14(arg0, 0.17f) || func_80101E14(arg0, 0.37f) || func_80101E14(arg0, 0.57f)) {
+            ATH_SFX(1.1f, 1.2f, 0x1B5E24);
+        }
+        if (func_80101E14(arg0, 0.7f)) {
+            ATH_SFX(0.95f, 1.05f, 0x1B5E26);
+        }
+        break;
+    case 0x3FA:
+        if (func_80101E14(arg0, 0.45f) || func_80101E14(arg0, 0.95f)) {
+            ATH_SFX(0.9f, 1.1f, 0x1F4404);
+        }
+        if (func_80101E14(arg0, 0.4f)) {
+            ATH_SFX(1.25f, 1.35f, 0xBBD8A);
+        }
+        if (func_80101E14(arg0, 0.9f)) {
+            ATH_SFX(1.25f, 1.35f, 0x1F58B);
+        }
+        break;
+    case 0x3FD:
+        if (func_80101E14(arg0, 0.05f)) {
+            ATH_SFX(0.95f, 1.05f, 0x1B5E26);
+        }
+        if (func_80101E14(arg0, 0.42f)) {
+            ATH_SFX(0.75f, 0.85f, 0x1B5E1F);
+        }
+        if (func_80101E14(arg0, 0.66f)) {
+            ATH_SFX(0.75f, 0.85f, 0x1B5E1F);
+        }
+        break;
+    case 0x3FE:
+        if (func_80101E14(arg0, 0.32f)) {
+            ATH_SFX(0.55f, 0.65f, 0x1B5E1E);
+        } else if (func_80101E14(arg0, 0.1f)) {
+            ATH_SFX(0.95f, 1.05f, 0x1B5E25);
+        }
+        break;
+    case 0x3FC:
+        if (func_80101E14(arg0, 0.1f)) {
+            ATH_SFX(1.1f, 1.2f, 0x138E23);
+        }
+        if (func_80101E14(arg0, 0.17f)) {
+            func_800C4140(0x7FF38CD5, arg0->position, 0x4B000FA);
+        }
+        if (func_80101E14(arg0, 0.7f)) {
+            ATH_SFX(1.25f, 1.35f, 0x9C58B);
+        }
+        break;
+    case 0x3FF:
+        if (func_80101E14(arg0, 0.1f) || func_80101E14(arg0, 0.42f) || func_80101E14(arg0, 0.6f)) {
+            func_800C4140(0x665B5E1F, arg0->position, 0x4B000FA);
+        }
+        break;
+    case 0x400:
+        if (func_80101E14(arg0, 0.34f)) {
+            ATH_SFX(0.55f, 0.65f, 0x1B5E1E);
+        }
+        break;
+    case 0x3FB:
+        break;
+    }
+}
+#undef ATH_SFX
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/athlete/func_80802730_chfantasyathlete.s")
