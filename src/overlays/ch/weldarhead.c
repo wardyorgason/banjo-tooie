@@ -127,7 +127,7 @@ void func_8080038C_chweldarhead(Actor* arg0, s32 arg1, s32 arg2)
         _susubgame_entrypoint_6(arg0, mem + 0x18, 0x48, 0x30, 0);
         func_80108B04(arg0, 0);
         *(u8*)((u8*)arg0 + 0x65) |= 0x10;
-        break;
+        return;
     case 0x1384:
         _susubgame_entrypoint_4(arg0, mem + 0x18);
         break;
