@@ -296,7 +296,7 @@ void func_80800908_chstonedartgunhead(Actor* arg0, Actor* arg1)
     f32 scale;
     s32 obj;
 
-    func_800EC398(arg1->unk0, sp70);
+    func_800EC398((Unk80132ED0*)arg1, sp70);
     ml_vec3f_copy(sp7C, arg0->position);
     scale = arg0->scale;
     sp7C[1] += 70.0f * scale;
