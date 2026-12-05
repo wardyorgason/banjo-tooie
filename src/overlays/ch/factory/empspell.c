@@ -416,7 +416,7 @@ void func_80800A08_chfactoryempspell(Actor* arg0)
         }
         pos[0] = ml_clamp_f(pos[0], -5950.0f, 5950.0f);
         pos[1] = -20.0f;
-        pos[2] = 1000.0f;
+        pos[2] = 4000.0f;
         _subaddieaudioloop_entrypoint_4(arg0, pos, 1, &D_80802170_chfactoryempspell);
         _subaddieaudioloop_entrypoint_0(arg0, ml_map_f(mlAbsF(a->unk2C), 2.0f, 0.0f, 0.55f, 0.4f));
     }
