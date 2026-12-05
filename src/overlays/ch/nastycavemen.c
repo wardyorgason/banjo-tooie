@@ -144,11 +144,11 @@ void func_80800268_chnastycavemen(Actor* arg0, s32 arg1, s32 arg2)
             _capod_entrypoint_13(arg0->unk0, 0, 1, 0x30);
         }
         break;
-    case 3:
+    case 4:
         _subaddieaudioquick_entrypoint_2(arg0, arg0->position, &D_80801130_chnastycavemen);
         _subaddiedialog_entrypoint_11(arg0->unk0, 0x17EE, 8, arg0->position, 0x96);
         break;
-    case 4:
+    case 3:
         if (activePlayer_getTransformation() == 0xB) {
             dlg = 0x1805;
         } else if (func_80800060_chnastycavemen()) {
