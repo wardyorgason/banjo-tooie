@@ -853,7 +853,70 @@ f32 func_800D7708(s32 arg0, f32 arg1, s32 arg2)
     return func_800C7AE4(func_800D7520(arg0), arg1, 1.0f) / ((f32)arg2 / 4);
 }
 
+typedef struct {
+    u8 pad0[0x26];
+    /* 0x26 */ u8 unk26;
+    u8 pad27[4];
+    /* 0x2B */ u8 unk2B;
+} SplineFlags_1EAF950;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EAF950/func_800D7754.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_80125CD0), temp register rotation, and the u8 clear emitted as andi 0xC0 where the -O0 original keeps the unwidened andi 0xFFC0
+void func_800D7754(Actor *arg0, s32 arg1)
+{
+    SplineFlags_1EAF950 *p = func_80105494(arg0);
+
+    switch (arg1) {
+    case 1:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 |= 0x20;
+        p->unk26 |= 0x80;
+        p->unk26 |= 0x40;
+        break;
+    case 2:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 &= ~0x20;
+        p->unk26 &= ~0x80;
+        break;
+    case 3:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 &= ~0x20;
+        p->unk26 |= 0x80;
+        break;
+    case 4:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 &= ~0x20;
+        p->unk26 &= ~0x40;
+        break;
+    case 5:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 &= ~0x20;
+        p->unk26 |= 0x40;
+        break;
+    case 6:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 &= ~0x20;
+        p->unk26 &= ~0x80;
+        p->unk26 &= ~0x40;
+        break;
+    case 7:
+        *(u16 *)&p->unk26 &= 0xFE3F;
+        p->unk2B &= 0xC0;
+        p->unk26 &= ~0x20;
+        p->unk26 |= 0x80;
+        p->unk26 |= 0x40;
+        break;
+    }
+}
+#endif
 
 void func_800D7900(s32 arg0) 
 {

@@ -58,9 +58,57 @@ void func_80025670(void) {
 void func_80025678(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025680.s")
+#else
+// NONMATCHING: -O0 original keeps i in a stack slot and reloads it (frame 8); ours keeps it in a register and -O2 partially unrolls the loop
+void func_80025680(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1)
+{
+    u32 i;
+    u32 count;
 
+    arg0->unk4 = arg1->unk0;
+    arg0->unkC = arg1->unk4;
+    arg0->unk10 = arg1->unk8;
+
+    count = arg0->unk0->unk4;
+    if (count != 0) {
+        for (i = 0; i < count; i++) {
+            arg0->unk18[i] = arg1->unkC[i];
+            arg0->unk98[i] = arg1->unk8C[i];
+            arg0->unk118[i] = arg1->unk10C[i];
+            arg0->unk138[i] = arg1->unk12C[i];
+            arg0->unk158[i] = arg1->unk14C[i];
+        }
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025750.s")
+#else
+// NONMATCHING: -O0 original keeps i in a stack slot and reloads it (frame 8); ours keeps it in a register and -O2 partially unrolls the loop
+void func_80025750(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1)
+{
+    u32 i;
+    u32 count;
+
+    arg1->unk0 = arg0->unk4;
+    arg1->unk4 = arg0->unkC;
+    arg1->unk8 = arg0->unk10;
+
+    count = arg0->unk0->unk4;
+    if (count != 0) {
+        for (i = 0; i < count; i++) {
+            arg1->unkC[i] = arg0->unk18[i];
+            arg1->unk8C[i] = arg0->unk98[i];
+            arg1->unk10C[i] = arg0->unk118[i];
+            arg1->unk12C[i] = arg0->unk138[i];
+            arg1->unk14C[i] = arg0->unk158[i];
+        }
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025820.s")
 
@@ -68,4 +116,23 @@ void func_80025678(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025BF0.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025DE4.s")
+#else
+// NONMATCHING: -O0 original spills args and locals to home/stack slots and reloads them, no saved s-registers; ours keeps them in s0-s2 (frame 40 vs 32)
+s32 func_80025DE4(Struct1E3CA10 *arg0, s32 arg1)
+{
+    s32 val = func_80025BF0(arg0, arg1);
+    s32 tmp;
+
+    if (val & 0x80) {
+        val &= 0x7F;
+        do {
+            tmp = func_80025BF0(arg0, arg1);
+            val = (val << 7) + (tmp & 0x7F);
+        } while (tmp & 0x80);
+    }
+
+    return val;
+}
+#endif
