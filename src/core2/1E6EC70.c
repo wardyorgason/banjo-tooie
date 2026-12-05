@@ -45,7 +45,49 @@ s32 func_80095388(s32 *arg0, s32 arg1, Struct_80095388 *arg2, s32 arg3)
     return 0;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6EC70/func_800953E0.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only
+extern Struct_80095388 D_80117E60;
+
+s32 func_800953E0(PlayerState *arg0, s32 *arg1, s32 arg2)
+{
+    *arg1 = 0;
+    if (arg2 < 0)
+    {
+        return 0;
+    }
+    switch (player_getTransformation(arg0))
+    {
+    case 10:
+        if (func_8009E71C(arg0, 0x13) != 0)
+        {
+            return func_80095388(arg1, arg2, &D_80117E60, 0x3E8);
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+        break;
+    }
+    return func_80095388(arg1, arg2, &D_80117E60, 0);
+}
+#endif
 
 void func_80095490(PlayerState *arg0)
 {
