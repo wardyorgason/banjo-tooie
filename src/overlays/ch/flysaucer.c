@@ -973,7 +973,223 @@ void func_808017D0_chflysaucer(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/flysaucer/func_8080185C_chflysaucer.s")
+#else
+// NONMATCHING: jump-table labels, registers, delay-slot/branch-likely scheduling, dead tail returns; the original also passes a0 = arg0 to func_808004F0_chflysaucer (declared void(void) here)
+extern f32 D_808045F8_chflysaucer[];
+extern f32 D_80804608_chflysaucer[];
+extern f32 D_80804618_chflysaucer[];
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void func_80108BD4(Actor*, s32);
+void _capod_entrypoint_14(void);
+void _gcfrontend_entrypoint_10(void);
+
+typedef union {
+    s32 w;
+    struct {
+        s16 a;
+        s16 b;
+    } h;
+} FlySaucerEvent;
+
+s32 func_8080185C_chflysaucer(Actor *arg0, s32 arg1, FlySaucerEvent arg2)
+{
+    u8 *mem;
+    s16 *p;
+    extern s32 func_800D395C();
+
+    mem = (u8 *)actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 0x52:
+        if (mem[0x24] == 0) {
+            _gcdialogcamera_entrypoint_3(D_808045F8_chflysaucer, arg0->scale);
+        } else {
+            _gcdialogcamera_entrypoint_3(D_80804608_chflysaucer, arg0->scale);
+        }
+        return 1;
+    case 0x2E:
+        switch (arg2.h.a) {
+        case 0x10E2:
+        case 0x10E3:
+        case 0x10E4:
+            if (func_800D395C()) {
+                break;
+            }
+        default:
+            func_808004B0_chflysaucer(arg0);
+        case 0xCEB:
+        case 0x10C5:
+        case 0x10C8:
+        case 0x10C9:
+        case 0x10E5:
+        case 0x10E6:
+        case 0x1102:
+            break;
+        }
+        if (mem[0x26] == 6) {
+            switch (arg2.h.a) {
+            case 0xCEB:
+                if (arg2.h.b == 1) {
+                    func_8080003C_chflysaucer(arg0, 0);
+                    _gcgoto_entrypoint_1(0x124, 8);
+                } else {
+                    _gcfrontend_entrypoint_10();
+                }
+                break;
+            case 0x10E2:
+            case 0x10E3:
+            case 0x10E4:
+                if (func_800D395C()) {
+                    func_8080105C_chflysaucer(arg0, 0xCEB, 0x40);
+                    break;
+                }
+            default:
+                func_808005FC_chflysaucer(arg0);
+                func_808012A4_chflysaucer(arg0, 0);
+                break;
+            case 0x10C8:
+            case 0x10C9:
+            case 0x10E5:
+            case 0x10E6:
+                break;
+            }
+        } else if (arg0->unk70_10 == 4) {
+            switch (arg2.h.a) {
+            case 0x10C5:
+            case 0x1102:
+                if (!collectable_isSpawned(9, 4)) {
+                    func_8080105C_chflysaucer(arg0, 0x1103, 1);
+                } else {
+                    func_8080105C_chflysaucer(arg0, 0x1104, 1);
+                }
+                break;
+            case 0x1103:
+            case 0x1104:
+                func_808004F0_chflysaucer();
+                break;
+            case 0x10E1:
+                func_808004F0_chflysaucer();
+                break;
+            }
+        }
+        arg0->unk74_30 = 0;
+        return 1;
+    case 0x30:
+        p = (s16 *)&arg2;
+        switch (p[0]) {
+        case 0x10C5:
+        case 0x1103:
+            switch (p[1]) {
+            case 0:
+                return 0x1F4;
+            case 1:
+                return 0x190;
+            }
+            return 1;
+        case 0x1104:
+            return 0x1F4;
+        case 0x10E4:
+            return func_800D211C(0x8D);
+        case 0x10E2:
+        case 0x10E3:
+            return func_800D211C(0x8D);
+        }
+        return 1;
+    case 0x2F:
+        switch (arg2.h.a) {
+        case 0x10C8:
+        case 0x10E6:
+            collectable_spawnItem(0x18, 1, NULL, 1, arg0->unk0);
+            return 1;
+        case 0x10C9:
+        case 0x10E5:
+            collectable_spawnItem(9, 1, D_80804618_chflysaucer, 1, arg0->unk0);
+            return 1;
+        }
+        return 1;
+    case 0x56:
+        switch (arg2.w) {
+        case 0x1B:
+        case 0x1D:
+        case 0x66:
+        case 0x68:
+        case 0x6A:
+        case 0x6C:
+            func_808009DC_chflysaucer(arg0, 1);
+            func_808012A4_chflysaucer(arg0, 1);
+            break;
+        }
+        return 1;
+    case 0xB:
+        switch (arg2.w) {
+        case 0x19:
+        case 0x1B:
+        case 0x64:
+        case 0x6A:
+        case 0x6E:
+            func_80108BD4(arg0, arg2.w);
+            return 3;
+        case 0x70:
+            switch (mem[0x25]) {
+            case 9:
+                func_8080105C_chflysaucer(arg0, 0x10E6, 1);
+                return 4;
+            case 8:
+                if (collectable_isSpawned(0x18, 1)) {
+                    func_8080105C_chflysaucer(arg0, 0x10E8, 1);
+                } else {
+                    func_8080105C_chflysaucer(arg0, 0x10E7, 1);
+                }
+                return 4;
+            }
+            return 3;
+        case 0x72:
+            switch (mem[0x25]) {
+            case 7:
+                if (collectable_isSpawned(9, 4)) {
+                    func_8080105C_chflysaucer(arg0, 0x10E8, 1);
+                } else {
+                    func_8080105C_chflysaucer(arg0, 0x10E7, 1);
+                }
+                return 4;
+            case 9:
+                func_8080105C_chflysaucer(arg0, 0x10E8, 1);
+                return 4;
+            }
+            return 3;
+        }
+        return 3;
+    case 0x59:
+        switch (arg2.w) {
+        case 0x19:
+        case 0x1B:
+        case 0x64:
+        case 0x6A:
+        case 0x6E:
+            _capod_entrypoint_14();
+            func_808012A4_chflysaucer(arg0, 2);
+            func_808009DC_chflysaucer(arg0, 2);
+            return 4;
+        }
+        return 3;
+    case 0x3D:
+        func_808001B4_chflysaucer(arg0, arg2.w);
+        return 1;
+    case 0xD:
+        switch ((u16)(arg2.w >> 16)) {
+        case 0x18:
+            func_80800424_chflysaucer(arg0, 0x72, 0x418, (Unk80132ED0 *)func_80101080());
+            return 1;
+        case 9:
+            func_80800424_chflysaucer(arg0, 0x70, 0x418, (Unk80132ED0 *)func_80101080());
+            return 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80801E98_chflysaucer(Actor *arg0)
 {
