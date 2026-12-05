@@ -798,7 +798,7 @@ void func_808014B0_chfactorytwinklies(Actor* arg0)
     }
     for (i = 0; i < _gcstatusDll_entrypoint_11(); i++) {
         if (character_isStable(i) && (*(s32*)((u8*)arg0 + 0x28) & func_800F55FC(i))) {
-            base = (s32*)mem + i * 3;
+            base = (s32*)mem + 0x10 + i * 3;
             p = base + *(s32*)((u8*)arg0 + 0x2C);
             if (*p > 0) {
                 amt = (u32)(3 - *(s32*)((u8*)arg0 + 0x2C)) * *p;
