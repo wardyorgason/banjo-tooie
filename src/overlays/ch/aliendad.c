@@ -1087,7 +1087,7 @@ void func_80802340_chaliendad(Actor* arg0)
         break;
     case 2:
         *(f32*)((u8*)arg0 + 0x24) += time_getDelta() * 800.0f;
-        func_80102FDC(arg0, func_800138D0(*(f32*)((u8*)arg0 + 0x24)) * 0.08f + 0.2f);
+        func_80102FDC(arg0, func_800138D0(*(f32*)((u8*)arg0 + 0x24)) * 0.080000006f + 0.2f);
         if (timer_reachedZero(&arg0->unk58))
         {
             func_80102424(arg0, 3);
