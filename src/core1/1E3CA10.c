@@ -212,7 +212,47 @@ void func_80025820(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, u32 arg2)
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_8002597C.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025BF0.s")
+#else
+// NONMATCHING: -O0 original; every intermediate byte lives in a stack slot (0xF/0xB/0xC/0xD/0xE/0x4), each table
+// index is recomputed from arg0+arg1, no saved s-registers; -O2 keeps them in v0/v1/a-pointers and uses
+// branch-likely, and merges the two `addu a0,a1` pointer computations (same loads, stores, offsets, 0xFE tests)
+u8 func_80025BF0(Struct1E3CA10 *arg0, s32 arg1)
+{
+    u8 result;
+    u8 a;
+    u8 b;
+    u8 c;
+    u32 tmp;
+
+    if (arg0->unk118[arg1] != 0) {
+        result = *arg0->unk98[arg1];
+        arg0->unk98[arg1]++;
+        arg0->unk118[arg1]--;
+    } else {
+        result = *arg0->unk18[arg1];
+        arg0->unk18[arg1]++;
+        if (result == 0xFE) {
+            a = *arg0->unk18[arg1];
+            arg0->unk18[arg1]++;
+            if (a != 0xFE) {
+                b = *arg0->unk18[arg1];
+                arg0->unk18[arg1]++;
+                c = *arg0->unk18[arg1];
+                arg0->unk18[arg1]++;
+                tmp = (a << 8) + b;
+                arg0->unk98[arg1] = arg0->unk18[arg1] - tmp - 4;
+                arg0->unk118[arg1] = c;
+                result = *arg0->unk98[arg1];
+                arg0->unk98[arg1]++;
+                arg0->unk118[arg1]--;
+            }
+        }
+    }
+    return result;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025DE4.s")
