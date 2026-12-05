@@ -193,7 +193,142 @@ void func_80099A7C(PlayerState *self, f32 arg1[3]) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E72EA0/func_80099AA8.s")
+#else
+// NONMATCHING: jump table labels (.rodata vs jtbl_) and branch relocs to .L labels only
+void func_80099AA8(PlayerState *self) {
+    s32 v;
+
+    v = func_8009E6EC(self);
+    switch (v) {
+    case 0xF:
+    case 0x13:
+    case 0x26:
+    case 0x2A:
+    case 0x30:
+        func_8009989C(self, v);
+        goto common;
+    case 0x27:
+    case 0x31:
+    case 0x32:
+    case 0x33:
+    case 0x4D:
+    case 0x62:
+    case 0x63:
+    case 0x6B:
+    case 0x6C:
+    case 0x7C:
+    case 0x7D:
+    case 0x81:
+    case 0x89:
+    case 0x91:
+    case 0x98:
+    case 0x9A:
+        func_80099B94(self);
+        return;
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x14:
+    case 0x15:
+    case 0x16:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+    case 0x1A:
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+    case 0x1F:
+    case 0x20:
+    case 0x21:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x25:
+    case 0x28:
+    case 0x29:
+    case 0x2B:
+    case 0x2C:
+    case 0x2D:
+    case 0x2E:
+    case 0x2F:
+    case 0x4E:
+    case 0x4F:
+    case 0x50:
+    case 0x51:
+    case 0x52:
+    case 0x53:
+    case 0x54:
+    case 0x55:
+    case 0x56:
+    case 0x57:
+    case 0x58:
+    case 0x59:
+    case 0x5A:
+    case 0x5B:
+    case 0x5C:
+    case 0x5D:
+    case 0x5E:
+    case 0x5F:
+    case 0x60:
+    case 0x61:
+    case 0x64:
+    case 0x65:
+    case 0x66:
+    case 0x67:
+    case 0x68:
+    case 0x69:
+    case 0x6A:
+    case 0x6D:
+    case 0x6E:
+    case 0x6F:
+    case 0x70:
+    case 0x71:
+    case 0x72:
+    case 0x73:
+    case 0x74:
+    case 0x75:
+    case 0x76:
+    case 0x77:
+    case 0x78:
+    case 0x79:
+    case 0x7A:
+    case 0x7B:
+    case 0x7E:
+    case 0x7F:
+    case 0x80:
+    case 0x82:
+    case 0x83:
+    case 0x84:
+    case 0x85:
+    case 0x86:
+    case 0x87:
+    case 0x88:
+    case 0x8A:
+    case 0x8B:
+    case 0x8C:
+    case 0x8D:
+    case 0x8E:
+    case 0x8F:
+    case 0x90:
+    case 0x92:
+    case 0x93:
+    case 0x94:
+    case 0x95:
+    case 0x96:
+    case 0x97:
+    case 0x99:
+    default:
+    common:
+        func_8009E830(self, 1);
+        bs_setState(self, 0);
+        break;
+    }
+}
+#endif
 
 void func_80099B54(PlayerState *self)
 {
