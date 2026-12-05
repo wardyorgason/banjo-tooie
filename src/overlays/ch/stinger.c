@@ -67,7 +67,7 @@ void func_80800000_chstinger(Actor *arg0) {
     }
     pos = arg0->position;
     handle = func_800B5BE4(0x1B);
-    func_800BABB8(handle, pos, pos, 1.0f, D_808007D0_chstinger);
+    handle = func_800BABB8(handle, pos, pos, 1.0f, D_808007D0_chstinger);
     rot = (f32 *)&arg0->actorData[4];
     func_800EFA98(sp50, rot, rand_fBounded(-200.0f, -400.0f));
     func_800BA930(handle, (s16)(s32)sp50[0], (s16)(s32)sp50[1], (s16)(s32)sp50[2],
