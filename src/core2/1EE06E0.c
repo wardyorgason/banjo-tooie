@@ -38,6 +38,10 @@ s32 _subaddievolume_entrypoint_0(Actor *, f32 *, s32, s32, s32 *);
 void _subaddieaudioquick_entrypoint_2(Actor *, f32[3], s32 *);
 s32 func_800B5BE4(s32);
 s32 func_800BABB8(s32, f32[3], f32[3], f32, s32[]);
+void func_80107750(Actor *, s32);
+void func_801073AC(Actor *, s32);
+s32 func_801073F8(Actor *, s32, s32);
+extern s32 D_801244F0[];
 extern s32 D_801244FC[];
 extern s32 D_80124508[];
 extern s32 D_80124538[];
@@ -131,7 +135,55 @@ void func_80106F70(Actor *arg0) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EE06E0/func_80107070.s")
+#else
+// NONMATCHING: jump table label (.rodata vs jtbl_) only; code identical
+s32 func_80107070(Actor *arg0, s32 arg1) {
+    Unk1EE06E0Elem *e = func_80106F30(arg0);
+
+    if (e == NULL) {
+        return 0;
+    }
+    if (arg1 == e->unkA) {
+        return 1;
+    }
+    switch (arg1) {
+    case 0:
+        func_80103110(arg0, 1);
+        break;
+    case 1:
+        _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_801244F0);
+        if (!func_801073F8(arg0, 1, 1)) {
+            func_80103110(arg0, 0);
+        }
+        func_80107750(arg0, (s32)e);
+        break;
+    case 2:
+        if (!func_801073F8(arg0, 2, 1)) {
+            func_80103110(arg0, 0);
+        }
+        func_80107750(arg0, (s32)e);
+        break;
+    case 3:
+        if (!func_801073F8(arg0, 3, 1)) {
+            func_80103110(arg0, 0);
+        }
+        func_80107448(arg0, (f32 *)e);
+        break;
+    case 4:
+        if (!func_801073F8(arg0, 4, 1)) {
+            func_80103110(arg0, 0);
+        }
+        func_8010754C(arg0, e);
+        func_801075E4(arg0, e);
+        break;
+    }
+    func_801073AC(arg0, arg1);
+    e->unkA = arg1;
+    return 1;
+}
+#endif
 
 void func_80107200(Actor *arg0) {
     Unk1EE06E0Elem *e = func_80106F30(arg0);
