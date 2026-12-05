@@ -3159,7 +3159,7 @@ void bsfirstp_entrypoint_26(PlayerState* self)
     case 0x4F:
         sub = 2;
         break;
-    case 0x60:
+    case 0x61:
         switch (func_80099A58(self)) {
         case 0:
             newState = 0xCC;
@@ -3180,14 +3180,14 @@ void bsfirstp_entrypoint_26(PlayerState* self)
         func_80801A5C_bsfirstp(self);
         sub = 2;
         break;
-    case 0x61:
+    case 0x62:
         if (func_800A3404(self) != 0) {
             break;
         }
         func_80807EEC_bsfirstp(self);
         sub = 2;
         break;
-    case 0x62:
+    case 0x63:
         if (func_800A3404(self) == 0) {
             break;
         }
@@ -3201,7 +3201,7 @@ void bsfirstp_entrypoint_26(PlayerState* self)
         func_80808678_bsfirstp(self, func_80099A4C(self));
         sub = 2;
         break;
-    case 0x5E:
+    case 0x5F:
         func_80802BE8_bsfirstp(self, func_80099A34(self));
         sub = 2;
         break;
