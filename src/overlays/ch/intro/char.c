@@ -1125,7 +1125,7 @@ void func_80803A78_chintrochar(Actor* arg0, GraphicsBuffers* arg1)
             }
         }
     } else {
-        if (arg0->unk94_31) {
+        if (arg0->unk94_30) {
             func_800DF440(0);
         } else {
             func_80101970(arg0);
