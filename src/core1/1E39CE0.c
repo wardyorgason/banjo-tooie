@@ -194,7 +194,134 @@ void func_8002AB30(void *, u8);
 s32 func_800E9048(void);
 Unk80023008Env *func_800E93AC(s32);
 
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u8 padA[2];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ s32 unk14;
+    /* 0x18 */ s32 unk18;
+} Unk800221B0Cfg;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 padC[8];
+    /* 0x14 */ void *unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ s16 unk34;
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 unk37;
+    /* 0x38 */ u16 unk38;
+    /* 0x3A */ u8 pad3A[2];
+    /* 0x3C */ u32 unk3C;
+    /* 0x40 */ s32 unk40;
+    /* 0x44 */ u8 unk44;
+    /* 0x45 */ u8 pad45[3];
+    /* 0x48 */ u8 unk48[0x14];
+    /* 0x5C */ s32 unk5C;
+    /* 0x60 */ Unk80023008Chan *unk60;
+    /* 0x64 */ Unk80023008Voice *unk64;
+    /* 0x68 */ Unk80023008Voice *unk68;
+    /* 0x6C */ Unk80023008Voice *unk6C;
+    /* 0x70 */ s32 unk70;
+    /* 0x74 */ s32 unk74;
+    /* 0x78 */ s32 unk78;
+    /* 0x7C */ f32 unk7C;
+    /* 0x80 */ f32 unk80;
+    /* 0x84 */ s32 unk84;
+    /* 0x88 */ u8 unk88;
+    /* 0x89 */ u8 unk89;
+} Unk800221B0Seq;
+
+s32 func_80020EE4(s32, s32, s32, s32, s32);
+void func_80026100(void *);
+void func_8002A0CC(void *);
+void func_800263C0(void *, void *, s32);
+void func_80026860(void *);
+s32 func_8002241C(void *);
+s32 func_8002645C(void *, void *);
+void func_800266B0(void *, s16);
+void func_80026FF0(void *);
+void func_80027090(void *);
+void func_80029670(void *, void *);
+void func_8002A024(void *, s32);
+void func_8002A6A4(void *, void *);
+void *func_8002A940(s16);
+void *func_8002A9B8(s16);
+void func_8002AA30(void *, s16, void *);
+void func_8002AA74(void *, s16, s32 *);
+s32 func_800298E4(void *, void *, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_800221B0.s")
+#else
+// NONMATCHING: -O0 original stores every argument and local to the frame and reloads it at each use, unfilled
+// delay slots and a dead `b; nop` tail; this keeps them in s-registers (114 lines vs 165). Same 7 calls in the
+// same order, every store at the same offset and width, same constants (0x1E8, 0x7FFF, 0x3E80, 9, 0x38/0x44/0x1C
+// sizes) and the same loop over cfg->unk0.
+void func_800221B0(void *arg0, void *arg1) {
+    Unk800221B0Seq *seq;
+    Unk800221B0Cfg *cfg;
+    Unk80023008Voice *node;
+    void *base;
+    void *list;
+    s32 pool;
+    s32 i;
+
+    cfg = arg1;
+    seq = arg0;
+    pool = cfg->unkC;
+    seq->unk20 = 0;
+    seq->unk18 = 0;
+    seq->unk14 = D_800411F4;
+    func_80026100(seq);
+    seq->unk24 = 0x1E8;
+    seq->unk28 = 0;
+    seq->unk2C = 0;
+    seq->unk34 = 0x7FFF;
+    seq->unk37 = cfg->unk9;
+    seq->unk5C = 0x3E80;
+    seq->unk1C = 0;
+    seq->unk70 = cfg->unk10;
+    seq->unk74 = cfg->unk14;
+    seq->unk78 = cfg->unk18;
+    seq->unk7C = 0.0f;
+    seq->unk80 = 1.0f;
+    seq->unk84 = 0;
+    seq->unk89 = 0;
+    seq->unk88 = cfg->unk0;
+    seq->unk38 = 9;
+    seq->unk36 = cfg->unk8;
+    seq->unk60 = (Unk80023008Chan *)func_80020EE4(0, 0, pool, cfg->unk8, 0x38);
+    func_8002A0CC(seq);
+    list = (void *)func_80020EE4(0, 0, pool, cfg->unk0, 0x44);
+    seq->unk6C = NULL;
+    for (i = 0; i < cfg->unk0; i++) {
+        node = &((Unk80023008Voice *)list)[i];
+        node->unk0 = seq->unk6C;
+        seq->unk6C = node;
+    }
+    seq->unk64 = NULL;
+    seq->unk68 = NULL;
+    base = (void *)func_80020EE4(0, 0, pool, cfg->unk4, 0x1C);
+    func_800263C0(seq->unk48, base, cfg->unk4);
+    seq->unk0 = 0;
+    seq->unk8 = (void *)func_8002241C;
+    seq->unk4 = seq;
+    func_80026860(seq);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_8002241C.s")
 
