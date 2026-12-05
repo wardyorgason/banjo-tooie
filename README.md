@@ -1,24 +1,83 @@
-# Banjo Tooie Decomp
+# Banjo-Tooie Decomp
 
-| Category  | DecompedSize /    Total | OfFolder%  | OfTotal%|
-| ------------- | ------------- | ------------- | ------------- |
-| all  | 740244 /  2904832  | 25.4832% | 25.4832% / 100.0000% |
-| boot  | 15936 /    15936  | 100.0000% | 0.5486% /   0.5486% |
-| core1  | 65192 /   153680  | 42.4206% |2.2443% /   5.2905%|
-| core2  | 184936 /   616096  | 30.0174% | 6.3667% /  21.2094% |
-| overlays  | 474180 /  2119120  | 22.3763% | 16.3238% /  72.9516% |
+This project is a decompilation of Banjo-Tooie (N64, NTSC-U).
+It uses the IDO 5.3 compiler.
+
+## Status
+
+This work is not complete. Read this section before you use the code.
+
+Function counts (9,328 functions in all) on 2026-12-04:
+
+| State | Functions | Percent | Meaning |
+| --- | --- | --- | --- |
+| Exact match | 6,477 | 69.4% | The C compiles to the same bytes as the original. |
+| NONMATCHING C | 2,617 | 28.1% | The C does the same work as the original. The bytes are different. |
+| Assembly only | 83 | 0.9% | No C yet. About 13 of these are hand-written assembly and stay as assembly. |
+
+The remaining entries are data blocks (`R_` labels), not functions.
+The byte-size table from the original project is not up to date. We did not regenerate it.
+
+### Known limits
+
+- The NONMATCHING C is not fully validated. A review of each NONMATCHING function is pending.
+  Some functions have known questions, for example a prototype that does not agree with its definition.
+- A ROM built from the NONMATCHING C (`make NONMATCHING=1`) does not boot yet. We are working on this.
+- Most names are placeholders, for example `func_800AF614` and `unk1C`. Few functions have real names.
+- Many functions were written with help from AI models. Each one was checked against the original assembly.
+
+## How we check the code
+
+An exact match is checked by the build. The build compares the ROM with the original ROM.
+
+A NONMATCHING function is accepted only when all of these are true:
+
+1. It calls the same functions, in the same order.
+2. It writes every value that the original writes, at the same offset and width.
+3. Each write stays on the same side of each call.
+4. It uses the same constants, masks, and signed or unsigned operations.
+5. A person or agent has read the full difference between the two versions.
+
+These differences are permitted: register use, stack layout, instruction order, branch type, and how a constant is loaded.
+
+## Code form
+
+A NONMATCHING function keeps the original assembly as the default:
+
+```c
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/<path>/<function>.s")
+#else
+// NONMATCHING: <what is different>
+<C code>
+#endif
+```
+
+The default build uses the assembly. Thus the default build is always an exact match.
+`make NONMATCHING=1` uses the C.
 
 ## Setup
 
 - Clone this repo recursively with git.
-  - If you've already cloned, then init submodules recursively instead.
-  - `git submodule update --init --recursive`
+  - If you already cloned it, init the submodules recursively: `git submodule update --init --recursive`
 - Install packages for the C++ libraries fmtlib and toml11.
   - Ubuntu: `sudo apt install libfmt-dev libtoml11-dev gcc-mips-linux-gnu`
-- Install pip requirements for splat.
-  - `python3 -m pip install -r tools/splat/requirements.txt`
-- Install pip requirements for this project.
-  - `python3 -m pip install -r tools/requirements.txt`
-- Place a copy of Banjo Tooie NTSC-U (SHA1 = af1a89e12b638b8d82cc4c085c8e01d4cba03fb3) in this folder and name it `baserom.us.z64`.
-- Run `make setup` to decompress the rom and split it.
-- Run `make` (with an optional job count) to build the rom.
+- Install the pip requirements for splat: `python3 -m pip install -r tools/splat/requirements.txt`
+- Install the pip requirements for this project: `python3 -m pip install -r tools/requirements.txt`
+- Put a copy of Banjo-Tooie NTSC-U (SHA1 = af1a89e12b638b8d82cc4c085c8e01d4cba03fb3) in this folder. Name it `baserom.us.z64`.
+- Run `make setup` to decompress the ROM and split it.
+- Run `make` (with an optional job count) to build the ROM. The build compares the result with the original.
+- Run `make NONMATCHING=1` to build a ROM from the NONMATCHING C. This build does not compare the result.
+
+Do not add the ROM, the extracted assembly, or the assets to git.
+
+## Next steps
+
+- Validate each NONMATCHING function.
+- Make the NONMATCHING ROM boot.
+- Add build scripts and a progress report.
+- Give real names to functions and fields.
+
+## Credits
+
+This repository is a fork of [mr-wiseguy/banjo-tooie](https://github.com/mr-wiseguy/banjo-tooie).
