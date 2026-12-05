@@ -127,7 +127,7 @@ void idbounce_entrypoint_0(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3, IdBounce *b
     f32 dz;
     f32 vel;
 
-    end = arg2 + arg3;
+    end = (IdBouncePt *)arg2 + arg3;
     y0 = b->unk4[0];
     z0 = b->unk4[2];
     yScale = b->unk40;
@@ -295,7 +295,7 @@ void idbounce_entrypoint_2(s32 arg0, IdBouncePt *arg1, IdBouncePt *arg2, s32 arg
             }
             vel = b->unk28[0];
             b->unk28[0] = vel + (force + ((f32)(q->unk2 - p->unk2) * yScale - vel * zScale)) * damp;
-            r->unk2 = (s16)(s32)((f32)r->unk2 + b->unk28[0] * damp);
+            r->unk2 = (s16)(s32)((f32)p->unk2 + b->unk28[0] * damp);
             if (st[1] != 0) {
                 flag = st[2];
                 if (flag == 0 && dist < b->unk34) {
