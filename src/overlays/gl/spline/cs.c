@@ -281,8 +281,8 @@ void glsplinecs_entrypoint_1(u8 *arg0, Actor *arg1)
                     }
                     if (v < 0) {
                         arg1->unk79_0 = 2;
-                    } else {
-                        arg1->unk79_0 = (v > 0) ? 1 : 0;
+                    } else if (v > 0) {
+                        arg1->unk79_0 = 1;
                     }
                     if (a != 0) {
                         ((f32 *)arg1->actorData)[0] = (f32)a * 0.25f;
