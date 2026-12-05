@@ -119,7 +119,7 @@ void gcdialogDll_entrypoint_0(GcDialogDll *p) {
     p->unk160 = -1;
     p->unk161 &= ~0xF;
     p->unk15E.unk6 = 1;
-    p->unk161 = (p->unk160 << 4) | (p->unk161 & 0xF);
+    p->unk161 = (*(u16 *)&p->unk160 << 4) | (p->unk161 & 0xF);
     p->unk162 = -1;
     p->unk164 = -1;
     p->unk168 = 0;
