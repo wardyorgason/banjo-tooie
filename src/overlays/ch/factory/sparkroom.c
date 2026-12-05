@@ -421,7 +421,9 @@ void func_80800DC8_chfactorysparkroom(Actor* arg0)
             p[i].unk0 = rand_fBounded(0.0f, 3.0f);
             p[i].unk4 = 0.0f;
             i++;
-            p[i].unk1C = 0;
+            if (i < arg0->unk6C_0) {
+                p[i].unk1C = 0;
+            }
         } while (i < arg0->unk6C_0);
     }
     *(s32*)((u8*)p + 0x204) = 0;
