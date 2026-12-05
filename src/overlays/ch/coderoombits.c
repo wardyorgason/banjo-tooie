@@ -223,11 +223,10 @@ void func_808004B8_chcoderoombits(Actor *arg0)
     v1 = (s16 *)((u8 *)actor_getAdditionalMem(arg0, 0) + 0x154);
     n = &D_808011F4_chcoderoombits;
     if (n->unk0) {
-        *v1 = 0;
         do {
+            *v1 = 0;
             n = (ChCodeRoomBitsNode *)((u8 *)n + 0xC);
             v1++;
-            *v1 = 0;
         } while (n->unk0);
     }
     p[0x19] = 0;
