@@ -220,7 +220,10 @@ void func_800FB908(void) {
 // D_80126150 label in .late_rodata, bltzl/beqzl/bnezl vs plain branches, and $s/$v register
 // choice. Call list is identical.
 s32 func_80090200(void);
-f32 func_80017778(s32);
+s32 func_800A5490(void);
+f32 time_getDelta(void);
+f32 ml_min_f(f32, f32);
+s32 func_80017778(s32);
 void func_80017534(u8, s32, s32);
 void func_800175F0(void);
 void func_800FDC58(s32);
@@ -317,9 +320,9 @@ void func_800FB968(void) {
                         if (p->unk24 < p->unk20) {
                             D_801359B0 = 1;
                         } else {
+                            /* the original's sb here (0x800FBD8C) is jumped over: dead code */
                             p->unk20 = p->unk24;
                             p->unk2A = 0;
-                            D_801359B0 = 1;
                         }
                         if (p->unk34 == 0) {
                             func_80017404(p - base, *(s16*)((u8*)p + 0x22));
