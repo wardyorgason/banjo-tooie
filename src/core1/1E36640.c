@@ -478,8 +478,9 @@ void func_8001EE34(void *arg0p) {
             break;
         }
         typeMask = arg0->unk0 & 0x2D1;
+        /* the original stores next into cur unconditionally (delay slot), so the loop ends at the list end */
+        cur = next;
         if (next != NULL) {
-            cur = next;
             if (typeMask == 0) {
                 flag = cur->unk44 & 1;
             }
