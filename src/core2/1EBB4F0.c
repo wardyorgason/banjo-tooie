@@ -93,7 +93,7 @@ s32 func_800E1C00(ImageStruct* arg0, f32* arg1, f32 arg2, f32 arg3, f32* arg4)
         {
             w = h;
         }
-        if (!(limit * 0.15f < dist) && !(w / dist < 0.1f))
+        if (limit * 0.15f < dist && w / dist < 0.1f)
         {
             return 0;
         }
@@ -746,7 +746,7 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
     s32 h;
 
     gb = (GraphicsBuffers*)arg0;
-    sp = func_800AF5FC((ImageStruct*)D_8012D470.unk80, arg1);
+    sp = func_800AF5FC((ImageStruct*)D_8012D470.unk84, arg1);
     if ((s32)arg3 != D_8012D470.unk1C)
     {
         D_8012D470.unk1C = (s32)arg3;
