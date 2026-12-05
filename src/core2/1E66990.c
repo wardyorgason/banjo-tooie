@@ -423,7 +423,25 @@ s32 func_8008E260(PlayerState* self)
 	return 1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E66990/func_8008E2AC.s")
+#else
+// NONMATCHING: written from the asm (switch on state - 0x2B, 34-entry jump table); not byte-checked
+int func_8008E2AC(PlayerState* self) {
+    switch (bs_getCurrentState(self)) {
+        case 0x2B:
+        case 0x2C:
+        case 0x2D:
+        case 0x2E:
+        case 0x30:
+        case 0x39:
+        case 0x4C:
+            return 1;
+        default:
+            return 0;
+    }
+}
+#endif
 
 int func_8008E300(PlayerState* self) {
 	return (mlAbsF(func_800F1DCC(yaw_getIdeal(self), yaw_get(self))) > 135.0f);
