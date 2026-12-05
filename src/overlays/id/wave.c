@@ -32,7 +32,7 @@ f32 func_80013970(f32);
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/wave/idwave_entrypoint_0.s")
 #else
-// NONMATCHING: registers/stack slots/call order only (arg4 not kept in s3, extra spill, 138BC before 1395C)
+// NONMATCHING: registers/stack slots only (arg4 not kept in s3, extra spill)
 void idwave_entrypoint_0(s32 arg0, Vtx *arg1, Vtx *arg2, s32 arg3, IdWave *arg4)
 {
     Vtx *end;
@@ -48,6 +48,7 @@ void idwave_entrypoint_0(s32 arg0, Vtx *arg1, Vtx *arg2, s32 arg3, IdWave *arg4)
     f32 w0;
     f32 w1;
     f32 w;
+    f32 sn;
     s32 alpha;
 
     end = arg1 + arg3;
@@ -63,7 +64,8 @@ void idwave_entrypoint_0(s32 arg0, Vtx *arg1, Vtx *arg2, s32 arg3, IdWave *arg4)
     for (; arg1 < end; arg1++, arg2++) {
         w0 = func_800136D0(((f32)arg2->v.ob[0] - c10) * 200.0f + c4);
         w1 = func_800136D0(((f32)arg2->v.ob[2] - c14) * 200.0f + c8);
-        w = (func_800138BC(w1) + func_8001395C(w0)) * c20;
+        sn = func_8001395C(w0);
+        w = (func_800138BC(w1) + sn) * c20;
         arg2->v.ob[1] = c1C + w;
         alpha = (s32)(w / c24 * 50.0f + 205.0f);
         arg2->v.cn[0] = arg1->v.cn[0] * alpha / 255;
