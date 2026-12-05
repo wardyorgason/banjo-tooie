@@ -437,4 +437,59 @@ s32 func_80800C78_chhoneyb(Actor* arg0, s32 arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/honeyb/chhoneyb_entrypoint_2.s")
+#else
+// NONMATCHING: register allocation and instruction scheduling; 40.0f materialised with lui/mtc1 instead of li/cvt.s.w (same value); stack slots (arg2 spilled at 168 vs kept in s8, sp70 at 104 vs 112)
+void chhoneyb_entrypoint_2(GraphicsBuffers* arg0, s32 arg1, s32 arg2, s32 arg3)
+{
+    void* sprite;
+    s32 t14;
+    f32 f14;
+    s32 cnt;
+    s32 n;
+    s32 alpha;
+    s32 i;
+    s32 pos;
+    s32 s4;
+    s32 val;
+    s32 prev;
+    f32 scale;
+    s32 sp70[2];
+
+    sprite = asset_load(0xB4D);
+    s4 = _scinfobar_entrypoint_11(arg1);
+    scale = _scinfobar_entrypoint_18(arg1);
+    t14 = _scinfobar_entrypoint_14(arg1);
+    f14 = *(f32*)&t14;
+    cnt = _scinfobar_entrypoint_19(arg1);
+    i = _scinfobar_entrypoint_20(arg1) - 1;
+    n = (s32)(40 * scale);
+    if (s4 < n) {
+        alpha = (s32)((1.0f - (f32)(n - s4) / (f32)n) * 256.0f);
+    } else {
+        alpha = 0x100;
+    }
+    pos = i * 20 + 40;
+    for (; i >= 0; i--) {
+        val = (s32)((f32)pos * scale);
+        if (i < cnt) {
+            if (i + 1 == cnt) {
+                if (f14 < 1.0f) {
+                    prev = (s32)((f32)(pos - 20) * scale);
+                    val = (s32)((f32)prev + f14 * (f32)(val - prev));
+                }
+            }
+            if (s4 < val) {
+                val = s4;
+            }
+            func_800E257C((alpha * 255) >> 8);
+            func_800E253C(scale);
+            sp70[0] = (arg2 + val) << 2;
+            sp70[1] = arg3 << 2;
+            draw_2D_Image(arg0, sprite, 0, sp70);
+        }
+        pos -= 20;
+    }
+}
+#endif
