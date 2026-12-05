@@ -302,8 +302,8 @@ void func_80800988_chfactoryprop(Actor* arg0)
         break;
     case 0x110:
         s = 20000;
-        if (0.0f < arg0->position[2] - sp30[1]) {
-            s = (s32)ml_map_f(arg0->position[2] - sp30[1], 0.0f, 4000.0f, 20000.0f, 0.0f);
+        if (0.0f < arg0->position[1] - sp30[1]) {
+            s = (s32)ml_map_f(arg0->position[1] - sp30[1], 0.0f, 4000.0f, 20000.0f, 0.0f);
         }
         break;
     }
