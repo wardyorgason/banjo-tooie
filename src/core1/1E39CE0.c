@@ -206,6 +206,33 @@ typedef struct {
     /* 0x18 */ s32 unk18;
 } Unk800221B0Cfg;
 
+/* 16-byte event at seq+0x38 and also built as a local event. */
+typedef struct {
+    /* 0x00 */ u16 type;
+    /* 0x02 */ u8 pad2[2];
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 padD[3];
+} Unk1E39CE0Evt; /* size 0x10 */
+
+/* voice-controller object held at seq+0x3C by the second state machine */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ Unk80023008Voice *unk10;
+    /* 0x14 */ u8 pad14[0x0C];
+    /* 0x20 */ Unk80023008Sound *unk20;
+    /* 0x24 */ u8 pad24[8];
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ u8 pad34[2];
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 pad37[3];
+    /* 0x3A */ u8 unk3A;
+} Unk1E39CE0Ctl;
+
+typedef s32 (*Unk1E39CE0Fn)(void *, f32 *);
+
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ void *unk4;
@@ -222,21 +249,16 @@ typedef struct {
     /* 0x34 */ s16 unk34;
     /* 0x36 */ u8 unk36;
     /* 0x37 */ u8 unk37;
-    /* 0x38 */ u16 unk38;
-    /* 0x3A */ u8 pad3A[2];
-    /* 0x3C */ u32 unk3C;
-    /* 0x40 */ s32 unk40;
-    /* 0x44 */ u8 unk44;
-    /* 0x45 */ u8 pad45[3];
+    /* 0x38 */ Unk1E39CE0Evt evt;
     /* 0x48 */ u8 unk48[0x14];
     /* 0x5C */ s32 unk5C;
     /* 0x60 */ Unk80023008Chan *unk60;
     /* 0x64 */ Unk80023008Voice *unk64;
     /* 0x68 */ Unk80023008Voice *unk68;
     /* 0x6C */ Unk80023008Voice *unk6C;
-    /* 0x70 */ s32 unk70;
-    /* 0x74 */ s32 unk74;
-    /* 0x78 */ s32 unk78;
+    /* 0x70 */ void *unk70;
+    /* 0x74 */ s32 (*unk74)(s32, f32 *);
+    /* 0x78 */ void *unk78;
     /* 0x7C */ f32 unk7C;
     /* 0x80 */ f32 unk80;
     /* 0x84 */ s32 unk84;
@@ -246,7 +268,6 @@ typedef struct {
 
 s32 func_80020EE4(s32, s32, s32, s32, s32);
 void func_80026100(void *);
-void func_8002A0CC(void *);
 void func_800263C0(void *, void *, s32);
 void func_80026860(void *);
 s32 func_8002241C(void *);
@@ -262,6 +283,7 @@ void *func_8002A9B8(s16);
 void func_8002AA30(void *, s16, void *);
 void func_8002AA74(void *, s16, s32 *);
 s32 func_800298E4(void *, void *, s32);
+void func_8002A0CC(void *);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_800221B0.s")
@@ -301,7 +323,7 @@ void func_800221B0(void *arg0, void *arg1) {
     seq->unk84 = 0;
     seq->unk89 = 0;
     seq->unk88 = cfg->unk0;
-    seq->unk38 = 9;
+    seq->evt.type = 9;
     seq->unk36 = cfg->unk8;
     seq->unk60 = (Unk80023008Chan *)func_80020EE4(0, 0, pool, cfg->unk8, 0x38);
     func_8002A0CC(seq);
@@ -323,7 +345,199 @@ void func_800221B0(void *arg0, void *arg1) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_8002241C.s")
+#else
+// NONMATCHING: core1 jump-table function (jtbl_800419A0 stays in asm/data); -O0 original homes arg0 to sp+0x74
+// and reloads it at every use, keeps every temp in a frame slot (sp+0x48..sp+0x6C), uses no s-registers for
+// state and leaves every delay slot empty. Same 26-entry table (indices 0..25 to the same bodies, 8/11/18/19/20
+// and the default all empty), same calls in the same order, same offsets, widths and constants
+// (9, 0x16, 0x17, 0x10, 0xC350, 0x7FFFFFFF, 0x1E8-free), 440.0f from 0x43DC0000.
+s32 func_8002241C(void *arg0) {
+    Unk800221B0Seq *seq;
+    u8 *cmd;
+    u8 *voice;
+    s32 arg;
+    s32 ret;
+    f32 fv;
+    s32 off;
+    s16 vol;
+    u8 chan;
+    u8 i;
+    u8 v;
+    Unk1E39CE0Evt evt;
+
+    seq = arg0;
+    for (;;) {
+        switch (seq->evt.type) {
+        case 0:
+            func_80022D1C(seq);
+            break;
+        case 9:
+            evt.type = 9;
+            func_80026500((u8 *)seq + 0x48, &evt, seq->unk5C, 1);
+            break;
+        case 5:
+            cmd = (u8 *)seq->evt.unk4;
+            func_80026FF0(cmd);
+            func_80027090(cmd);
+            voice = *(u8 **)(cmd + 0x10);
+            if (*(u8 *)(voice + 0x3B) != 0) {
+                func_8002A6A4(seq, voice);
+            }
+            func_80029670(seq, cmd);
+            break;
+        case 6:
+            cmd = (u8 *)seq->evt.unk4;
+            voice = *(u8 **)(cmd + 0x10);
+            if (*(u8 *)(voice + 0x38) == 0) {
+                *(u8 *)(voice + 0x38) = 1;
+            }
+            arg = (s32)seq->evt.unk8;
+            *(s32 *)(voice + 0x28) = seq->unk1C + arg;
+            *(u8 *)(voice + 0x34) = *(u8 *)((u8 *)seq + 0x44);
+            vol = func_80029D54(voice, seq);
+            func_80026BE0(cmd, vol, (void *)arg);
+            break;
+        case 22:
+            voice = (u8 *)seq->evt.unk4;
+            arg = (s32)seq->evt.unk8;
+            ret = seq->unk74(arg, &fv);
+            *(u8 *)(voice + 0x3A) = (u8)(u32)fv;
+            vol = func_80029D54(voice, seq);
+            off = func_80029F5C(voice, seq->unk1C);
+            func_80026BE0(voice + 4, vol, (void *)off);
+            evt.type = 0x16;
+            evt.unk4 = voice;
+            evt.unk8 = (void *)arg;
+            func_80026500((u8 *)seq + 0x48, &evt, ret, 0);
+            break;
+        case 23:
+            voice = (u8 *)seq->evt.unk4;
+            arg = (s32)seq->evt.unk8;
+            chan = *(u8 *)((u8 *)seq + 0x44);
+            ret = seq->unk74(arg, &fv);
+            *(f32 *)(voice + 0x30) = fv;
+            fv = *(f32 *)(voice + 0x2C) * *(f32 *)(voice + 0x30);
+            func_80026E90(voice + 4, seq->unk60[chan].unk14 * fv);
+            if (seq->unk60[chan].unk11 != 0) {
+                off = seq->unk60[chan].unk12
+                    + (*(u8 *)(voice + 0x36) - *(u8 *)(*(u8 **)(voice + 0x20) + 0x14)) - 0x40;
+                fv = 440.0f * func_80028B74(off);
+                fv = seq->unk60[chan].unk14 * fv;
+                func_8002A7E0(voice + 4, fv * *(f32 *)(voice + 0x30));
+            }
+            evt.type = 0x17;
+            evt.unk4 = voice;
+            evt.unk8 = (void *)arg;
+            evt.unkC = chan;
+            func_80026500((u8 *)seq + 0x48, &evt, ret, 0);
+            break;
+        case 2:
+        case 21:
+            func_80023008((Unk80023008Seqp *)seq, (u8 *)&seq->evt);
+            break;
+        case 7:
+            func_80024A5C(seq, (u8 *)&seq->evt);
+            break;
+        case 10:
+            *(s16 *)((u8 *)seq + 0x34) = *(s16 *)((u8 *)seq + 0x3C);
+            for (voice = (u8 *)seq->unk64; voice != NULL; voice = *(u8 **)voice) {
+                vol = func_80029D54(voice, seq);
+                off = func_80029F5C(voice, seq->unk1C);
+                func_80026BE0(voice + 4, vol, (void *)off);
+            }
+            break;
+        case 24:
+            seq->unk7C = *(f32 *)((u8 *)seq + 0x3C);
+            seq->unk80 = *(f32 *)((u8 *)seq + 0x40);
+            for (voice = (u8 *)seq->unk64; voice != NULL; voice = *(u8 **)voice) {
+                if (*(u8 *)(voice + 0x38) != 3) {
+                    v = func_80029E64(voice, seq);
+                    func_80026F40(voice + 4, v);
+                }
+            }
+            break;
+        case 25:
+            if (*(u8 *)((u8 *)seq + 0x3D) < 8) {
+                cmd = func_8002A940((s16)*(u8 *)((u8 *)seq + 0x3C));
+                if (cmd != NULL) {
+                    func_8002AA30(cmd,
+                        (s16)((*(u8 *)((u8 *)seq + 0x3E) << 3) | (*(u8 *)((u8 *)seq + 0x3D) & 7)),
+                        (u8 *)seq + 0x40);
+                }
+            } else {
+                cmd = func_8002A9B8((s16)*(u8 *)((u8 *)seq + 0x3C));
+                if (cmd != NULL) {
+                    func_8002AA74(cmd, (s16)*(u8 *)((u8 *)seq + 0x3D), (s32 *)((u8 *)seq + 0x40));
+                }
+            }
+            break;
+        case 15:
+            if (seq->unk2C != 1) {
+                seq->unk2C = 1;
+                func_80024DD8(seq);
+            }
+            break;
+        case 16:
+            if (seq->unk2C == 2) {
+                while (seq->unk64 != NULL) {
+                    voice = (u8 *)seq->unk64;
+                    func_80026FF0(voice + 4);
+                    func_80027090(voice + 4);
+                    if (*(u8 *)(voice + 0x3B) != 0) {
+                        func_8002A6A4(seq, voice);
+                    }
+                    func_80029670(seq, voice + 4);
+                }
+                seq->unk2C = 0;
+            }
+            break;
+        case 17:
+            if (seq->unk2C == 1) {
+                func_800266B0((u8 *)seq + 0x48, 0);
+                func_800266B0((u8 *)seq + 0x48, 0x15);
+                func_800266B0((u8 *)seq + 0x48, 2);
+                for (voice = (u8 *)seq->unk64; voice != NULL; voice = *(u8 **)voice) {
+                    if (func_800298E4(seq, voice + 4, 0xC350) != 0) {
+                        func_8002976C(seq, voice + 4, 0xC350);
+                    }
+                }
+                i = 0;
+                for (; i < 0x20; i++) {
+                    seq->unk60[i].unk9 = seq->unk60[i].unkA;
+                    if (seq->unk60[i].unk9 == 0) {
+                        seq->unk30 &= ~(1 << i);
+                    } else {
+                        seq->unk30 |= (1 << i);
+                    }
+                }
+                seq->unk2C = 2;
+                evt.type = 0x10;
+                func_80026500((u8 *)seq + 0x48, &evt, 0x7FFFFFFF, 0);
+            }
+            break;
+        case 12:
+            i = *(u8 *)((u8 *)seq + 0x3C);
+            seq->unk60[i].unk4 = *(u8 *)((u8 *)seq + 0x3D);
+            break;
+        case 13:
+            seq->unk18 = *(s32 *)((u8 *)seq + 0x3C);
+            seq->unk30 = -1;
+            func_8002A024(seq, seq->unk20);
+            break;
+        default:
+            break;
+        }
+        seq->unk28 = func_8002645C((u8 *)seq + 0x48, &seq->evt);
+        if (seq->unk28 == 0) {
+            continue;
+        }
+        seq->unk1C = seq->unk1C + seq->unk28;
+        return seq->unk28;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80022D1C.s")
