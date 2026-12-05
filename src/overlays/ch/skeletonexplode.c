@@ -7,6 +7,7 @@ void func_800ADD80(s16, void*);
 void func_800ADEC4(void*, void*, s32, MtxF*);
 void func_800DF758(void*);
 void* _dbskeleton_entrypoint_4(s32, s32);
+f32 _dbskeleton_entrypoint_1(void*);
 s32 func_800AE020();
 Actor* func_801084B0(s32, Actor**);
 f32 rand_fBounded(f32, f32);
