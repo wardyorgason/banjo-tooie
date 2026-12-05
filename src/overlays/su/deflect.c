@@ -62,9 +62,9 @@ s32 sudeflect_entrypoint_0(f32* arg0, f32 arg1, f32 arg2, s32 arg3)
     s32 ret;
 
     ret = 0;
+    B_80801020_sudeflect.unk24 = 0;
     if (arg3 & 0x18)
     {
-        B_80801020_sudeflect.unk24 = 0;
         B_80801020_sudeflect.unk0 = (Unk80132ED0*)func_800BE3F8(arg0);
     }
     if (arg3 & 2)
@@ -115,9 +115,9 @@ s32 sudeflect_entrypoint_1(f32* arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4)
     s32 ret;
 
     ret = 0;
+    B_80801020_sudeflect.unk24 = 0;
     if (arg4 & 0x18)
     {
-        B_80801020_sudeflect.unk24 = 0;
         B_80801020_sudeflect.unk0 = (Unk80132ED0*)func_800BE3F8(arg0);
     }
     if (arg4 & 2)
@@ -173,9 +173,9 @@ s32 sudeflect_entrypoint_2(f32* arg0, f32* arg1, s32 arg2)
         sp4C[i] = arg0[i] + (arg1[i] - arg0[i]) * 0.5f;
     }
     ret = 0;
+    B_80801020_sudeflect.unk24 = 0;
     if (arg2 & 0x18)
     {
-        B_80801020_sudeflect.unk24 = 0;
         B_80801020_sudeflect.unk0 = (Unk80132ED0*)func_800BE3F8(sp4C);
     }
     if (arg2 & 2)
@@ -222,9 +222,9 @@ s32 sudeflect_entrypoint_3(f32* arg0, f32* arg1, f32* arg2, s32* arg3, s32 arg4)
     s32 ret;
 
     ret = 0;
+    B_80801020_sudeflect.unk24 = 0;
     if (arg4 & 2)
     {
-        B_80801020_sudeflect.unk24 = 0;
         for (i = 0; i < 8; i++)
         {
             if (func_800F6438(i))
