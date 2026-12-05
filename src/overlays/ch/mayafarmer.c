@@ -89,7 +89,107 @@ void func_808001CC_chmayafarmer(Actor* arg0, s32 arg1)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/mayafarmer/func_80800228_chmayafarmer.s")
+#else
+// NONMATCHING: unoptimised original (every arg/local spilled, frame 0x30 vs 0x38), block order and
+// jump-table in .rodata instead of jtbl_80801120_chmayafarmer; same calls in the same order
+extern f32 D_8080125C_chmayafarmer[];
+extern f32 D_8080126C_chmayafarmer[];
+extern void func_800C01A8(s16, s32);
+extern s32 func_800C07F4(void);
+extern s32 func_800CBC3C(f32*);
+extern void func_800CD08C(s32, f32*);
+extern void func_80108B04(Actor*, u32);
+
+s32 func_80800228_chmayafarmer(Actor* arg0, s32 arg1, s16 arg2)
+{
+    void* add;
+    s32 count;
+    s32 i;
+    s32 node;
+    s32 angle;
+    Actor* actor;
+    u16 v;
+
+    if (arg1 < 0x12) {
+        if (arg1 == 0xB) {
+            if (arg2 == 4) {
+                func_80800138_chmayafarmer(arg0);
+                return 4;
+            }
+            if (arg2 == 0xF) {
+                func_80800000_chmayafarmer(arg0, 2, 1);
+                return 4;
+            }
+            return 3;
+        }
+        if (arg1 == 0x11) {
+            if ((u32)*(u16*)((u8*)arg0 + 0x72) >> 10 == 1) {
+                func_808001CC_chmayafarmer(arg0, 3);
+            }
+            return 1;
+        }
+        return 0;
+    }
+    if (arg1 < 0x53) {
+        switch (arg1 - 0x2E) {
+        case 0:
+            *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
+            if (arg2 == 0xF06) {
+                func_80800138_chmayafarmer(arg0);
+            } else if (arg2 == 0xF07) {
+                func_800C01A8(0x64, 0);
+                func_808000B0_chmayafarmer(arg0, 4, 0x2010, arg0->unk0);
+                collectable_spawnItem(4, 1, NULL, 1, NULL);
+            }
+            break;
+        case 1:
+            if (arg2 == 0xF06) {
+                if (!func_800C07F4()) {
+                    flag_setValueTrue(5);
+                }
+            }
+            break;
+        case 0x11:
+            _gcdialogcamera_entrypoint_3(D_8080125C_chmayafarmer, *(f32*)((u8*)arg0 + 0x38));
+            break;
+        case 0x12:
+            v = *(u16*)((u8*)arg0 + 0x76);
+            *(u16*)((u8*)arg0 + 0x76) = (((u32)v >> 7) - 1 << 7) | (v & 0x7F);
+            if ((u32)*(u16*)((u8*)arg0 + 0x76) >> 7 <= 0) {
+                func_808001CC_chmayafarmer(arg0, 4);
+            }
+            break;
+        case 0x23:
+            node = func_800CBC3C(D_8080126C_chmayafarmer);
+            count = (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+            if (count >= 9) {
+                *(u16*)((u8*)arg0 + 0x76) = (*(u16*)((u8*)arg0 + 0x76) & 0x7F) | 0x400;
+                count = (u32)*(u16*)((u8*)arg0 + 0x76) >> 7;
+            }
+            for (i = 0; i < count; i++) {
+                func_800CD08C(node, D_8080126C_chmayafarmer);
+                angle = (s32)rand_fBounded(0.0f, 360.0f);
+                actor = func_80108528(0x2F8, D_8080126C_chmayafarmer, angle, &arg0);
+                actor->unk3C = arg0->unk0;
+            }
+            break;
+        default:
+            return 0;
+        }
+        return 1;
+    }
+    if (arg1 == 0x95) {
+        _suexpression_entrypoint_7(arg0, 1, 0x2A);
+        add = actor_getAdditionalMem(arg0, 1);
+        _suexpression_entrypoint_12(add, 80.0f, 30.0f);
+        func_80108B04(arg0, 0);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 void func_80800520_chmayafarmer(Actor* arg0) 
 {

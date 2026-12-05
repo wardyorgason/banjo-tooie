@@ -380,7 +380,89 @@ s32 func_808007A4_chhoopswoop(Actor* arg0, s32* arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800910_chhoopswoop.s")
+#else
+// NONMATCHING: original keeps arg1 in a3 (both args spilled to 44/48(sp)) and its switch uses branch-likely;
+// register choice, one extra a2 spill and delay-slot filling differ only
+void _plcamera_entrypoint_8(s32);
+void _gcfrontend_entrypoint_9(s32);
+void _gcfrontend_entrypoint_10(void);
+void _gcfrontend_entrypoint_11(void);
+u32 _gcgoto_entrypoint_1(u32, u32);
+void _glcutDll_entrypoint_6(u32, u32);
+void _subaddiefade_entrypoint_3(Actor*);
+s32 actor_disableCollision(Actor*);
+Actor* _subaddiefind_entrypoint_2(s32, s32);
+
+void func_80800910_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    Actor* a;
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg2) {
+    case 0x10C1:
+    case 0x1119:
+        if (arg2 > 0) {
+            flag_setValueTrue(0);
+            _susubgame_entrypoint_6(arg0, mem + 0x4C4, 7, 0x20, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x10C2, 0x44, NULL, 0x22);
+            func_80108B04(arg0, 0);
+        } else {
+            _plcamera_entrypoint_8(character_getActiveIndex());
+            _susubgame_entrypoint_5(arg0, (s32)(mem + 0x4C4), 5, 1, 0);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        }
+        flag_setValueTrue(0x1AD);
+        _gcfrontend_entrypoint_9(0x67);
+        break;
+    case 0x10C2:
+        _plcamera_entrypoint_8(character_getActiveIndex());
+        _susubgame_entrypoint_5(arg0, (s32)(mem + 0x4C4), 5, 1, 0);
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEC, 7, NULL, 0x22);
+        break;
+    case 0x10C3:
+    case 0x10F5:
+    case 0x10F6:
+    case 0x10F7:
+        _subaddiedialog_entrypoint_11(arg0->unk0, 0xCEB, 0x46, NULL, 0x22);
+        break;
+    case 0xCEB:
+        func_800F82D4(character_getActiveIndex(), 0);
+        func_80101FDC(arg0, 6);
+        if (func_800D395C()) {
+            func_800A16BC(0);
+            if (arg2 > 0) {
+                _gcfrontend_entrypoint_11();
+            } else {
+                _gcfrontend_entrypoint_10();
+            }
+        } else {
+            if (arg2 > 0) {
+                _gcgoto_entrypoint_1(0xE5, 1);
+            } else {
+                a = _subaddiefind_entrypoint_2(0x21A, 0);
+                if (a) {
+                    _subaddiefade_entrypoint_3(a);
+                    actor_disableCollision(a);
+                }
+                _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+            }
+        }
+        break;
+    case 0xCEC:
+        _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+        func_808006A0_chhoopswoop(arg0);
+        break;
+    case 0x10D1:
+        _susubgame_entrypoint_4(arg0, mem + 0x4C4);
+        func_800F82D4(character_getActiveIndex(), 0);
+        _glcutDll_entrypoint_6(0xE1, 0x21);
+        break;
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800C04_chhoopswoop.s")
@@ -419,7 +501,135 @@ void func_80800C9C_chhoopswoop(Actor* arg0, s32 arg1, s32 arg2)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/hoopswoop/func_80800D28_chhoopswoop.s")
+#else
+// NONMATCHING: frame 0x68 vs 0x70 with different spill slots, 0.1666f from .rodata instead of
+// R_80801EB8_chhoopswoop, branch-likely vs plain branches and a shared loop tail; same calls/stores
+f32 rand_f(void);
+s32 rand_iBounded(s32, s32);
+void ml_vec3f_assign_value(f32[3], f32, f32, f32);
+void ml_vec3s_to_vec3f(f32[3], s16[3]);
+Actor* func_80108474(u32, f32*, s32);
+void _subaddiefade_entrypoint_2(Actor*);
+s32 func_800D3948(void);
+void func_80103140(Actor*, u32, u16);
+s32 func_8010114C(Unk80132ED0*, ActorEventId, s32);
+void func_80102424(Actor*, s32);
+
+void func_80800D28_chhoopswoop(Actor* arg0, s32 arg1)
+{
+    u8* mem;
+    u8* rec;
+    u8* amem;
+    f32 fwd[3];
+    s32 flag;
+    s32 randIdx;
+    s32 count;
+    s32 idx;
+    s32 n;
+    s32 found;
+    s32 kind;
+    s32 val;
+    s32 id;
+    f32 r;
+    Actor* actor;
+
+    flag = flag_getValue(0);
+    mem = actor_getAdditionalMem(arg0, 0);
+    randIdx = rand_iBounded(0, *(s32*)mem);
+    found = 0;
+    idx = -1;
+    rec = mem - 0xC;
+    if (flag != 0) {
+        ml_vec3f_assign_value(fwd, 1400.0f, 260.0f, -1400.0f);
+    } else {
+        idx = randIdx;
+        count = *(s32*)mem;
+        for (n = 0; n < count; n++) {
+            if (*(f32*)(mem + idx * 0xC + 0x1C) == 0.0f && (*(u16*)(mem + idx * 0xC + 0x14) & 1) == 0) {
+                found = 1;
+                break;
+            }
+            idx++;
+            if (idx >= count) {
+                idx = 0;
+            }
+        }
+        if (found == 0) {
+            return;
+        }
+        rec = mem + idx * 0xC;
+        ml_vec3s_to_vec3f(fwd, (s16*)(rec + 0x16));
+    }
+    actor = func_80108474(0x356, fwd, *(s32*)(rec + 0x14) >> 17);
+    amem = actor_getAdditionalMem(actor, 0);
+    _subaddiefade_entrypoint_2(actor);
+    r = rand_f();
+    if (r < 0.1666f) {
+        kind = 0;
+    } else if (r < 0.5f) {
+        kind = 1;
+    } else {
+        kind = 2;
+    }
+    if (arg1 != -1) {
+        kind = arg1;
+    }
+    *(s32*)(amem + 0x40) = 2 - kind;
+    switch (kind) {
+    case 0:
+        if (func_800D3948()) {
+            id = 0x958;
+        } else {
+            id = 0x878;
+        }
+        func_80103140(actor, id & 0xFFFF, arg0->unk0->unk16);
+        func_80102424(actor, 4);
+        val = 0x64;
+        actor->unk58 = 10.0f;
+        break;
+    case 1:
+        if (func_800D3948()) {
+            id = 0x957;
+        } else {
+            id = 0x877;
+        }
+        func_80103140(actor, id & 0xFFFF, arg0->unk0->unk16);
+        func_80102424(actor, 3);
+        val = 0x96;
+        actor->unk58 = 10.0f;
+        break;
+    case 2:
+        if (func_800D3948()) {
+            id = 0x956;
+        } else {
+            id = 0x7A1;
+        }
+        func_80103140(actor, id & 0xFFFF, arg0->unk0->unk16);
+        func_80102424(actor, 2);
+        val = 0xC8;
+        actor->unk58 = 10.0f;
+        break;
+    }
+    if (flag == 0) {
+        actor->position[1] = val + 80.0f;
+    }
+    *(s32*)((u8*)actor + 0x2C) = randIdx;
+    actor->unk3C = arg0->unk0;
+    *(u16*)((u8*)actor + 0x6E) = (*(u16*)((u8*)actor + 0x6E) & 0xFE00) | (*(u32*)((u8*)arg0 + 0x6C) & 0x1FF);
+    if (found != 0) {
+        rec[0x15] |= 1;
+    }
+    if (flag != 0) {
+        actor->unk58 = 60.0f;
+        if (arg0->unk3C != NULL) {
+            func_8010114C(arg0->unk3C, 0x4F, 1);
+        }
+        arg0->unk3C = actor->unk0;
+    }
+}
+#endif
 
 void func_80801130_chhoopswoop(Actor* arg0)
 {
