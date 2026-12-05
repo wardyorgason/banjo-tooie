@@ -1678,7 +1678,7 @@ void func_8080377C_chjiggygamenew(Actor *arg0)
         arg0->unk64_20 = 1;
     }
     cur = func_8080000C_chjiggygamenew(arg0->unk3C) - 0x15;
-    flagtbl = mem + 0x1E0;
+    flagtbl = mem;
     for (i = 0; i < 0x14; i++) {
         old = flagtbl[i];
         if (i == cur) {
