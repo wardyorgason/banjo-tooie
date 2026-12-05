@@ -253,12 +253,63 @@ s32 func_800CBD84(s32 arg0)
 }
 #endif
 
-#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBDD4.s")
-
 typedef struct {
     u8 pad0[0x14];
     u32 unk14;
 } GcboundSubRaw;
+
+#ifndef NONMATCHING
+#pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CBDD4.s")
+#else
+// NONMATCHING: frame 0x48 vs 0x40 (extra saved s6/s7), stride*0x1C built as multu (orig sll/subu/sll), the return
+// re-lui's D_8012AE80 instead of reusing s5, and the loop-end tests are plain bc1f instead of bc1fl (registers only
+// otherwise); calls and their order identical
+s32 func_800CBDD4(f32 *arg0, s32 arg1, s32 arg2)
+{
+    GcboundDllState *d = (GcboundDllState *)&D_8012AE80;
+    GcboundElem *elem;
+    GcboundSub *end;
+    GcboundSub *sub;
+    f32 hi;
+    f32 lo;
+    u32 kind;
+
+    hi = arg0[1] + (f32)arg1 * 0.5f;
+    lo = arg0[1] - (f32)arg1 * 0.5f;
+    for (elem = d->unkC; elem < d->unkC + d->unk8; elem++) {
+        if (elem->unk2 & 1) {
+            if (func_800EFC7C((f32 *)elem + 1, arg0) < elem->unk10) {
+                end = (GcboundSub *)func_800CB910(elem);
+                if (*(u8 *)((u8 *)d + elem->unk14 + 0x18) != 0) {
+                    if (arg2 & 1) {
+                        for (sub = (GcboundSub *)func_800CB8F0(elem); sub < end; sub++) {
+                            kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+                            if ((kind & arg2) != 0 && sub->unk4 <= hi && lo < sub->unk4 &&
+                                func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                                return elem - d->unkC;
+                            }
+                        }
+                    } else {
+                        for (sub = (GcboundSub *)func_800CB8F0(elem); sub < end; sub++) {
+                            kind = (((GcboundSubRaw *)sub)->unk14 << 12) >> 29;
+                            if ((kind & arg2) != 0) {
+                                if ((kind & 2) != 0 ||
+                                    (sub->unk4 - (f32)sub->unkE <= arg0[1] &&
+                                     arg0[1] < sub->unk4 + (f32)sub->unkE)) {
+                                    if (func_800EFC7C((f32 *)sub, arg0) < sub->unk10) {
+                                        return elem - d->unkC;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return -1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA5180/func_800CC078.s")
