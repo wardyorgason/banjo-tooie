@@ -1,6 +1,8 @@
 #include "core2/1E79FD0.h"
 
 extern f32 D_80125490;
+extern u8 D_80119250[];
+extern u8 D_80119254[];
 
 s32 func_800A06E0() 
 {
@@ -10,7 +12,149 @@ s32 func_800A06E0()
 void func_800A06E8(PlayerState* self) {
 	func_800A0714(self, func_80092B80(self));
 }
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E79FD0/func_800A0714.s")
+#else
+// NONMATCHING: self stays in its stack home (original keeps it in s0, frame 0x28 vs 0x20), 0x665/0x83A branch-likely delay slots, .rodata vs jtbl_801253B0/jtbl_80125404 labels
+void func_800A0714(PlayerState* self, s32 arg1) {
+    s32 t;
+
+    func_800DF3E0();
+    switch (arg1) {
+    case 0x607:
+    case 0x608:
+    case 0x61F:
+    case 0x992:
+        if (self->unk138->unk17 == 0) {
+            func_800DF744(9, self->unk138->unk10);
+            func_800DF744(0xF, self->unk138->unk10);
+            func_800DF744(0xA, self->unk138->unkE);
+            func_800DF744(0x10, self->unk138->unkE);
+            func_800DF744(0xB, self->unk138->unkD);
+            func_800DF744(0x11, self->unk138->unkD);
+            t = self->unk138->unkF;
+            func_800DF744(0x22, t);
+            func_800DF744(0x26, t);
+            func_800DF744(0x23, t);
+            func_800DF744(0x27, t);
+            t = self->unk138->unk11 + 1;
+            func_800DF744(0x2A, t);
+            func_800DF744(0x2E, t);
+            func_800DF744(0x2B, t);
+            func_800DF744(0x2F, t);
+        }
+        func_800DF744(3, self->unk138->unk12);
+        func_800DF744(4, self->unk138->unk12);
+        func_800DF744(7, self->unk138->unk12);
+        func_800DF744(0x12, self->unk138->unk12);
+        t = ml_mapNormal_f(self->unk138->unk0, 1.0f, 8.0f);
+        func_800DF744(0x35, t);
+        func_800DF744(0x39, t);
+        t = ml_mapNormal_f(self->unk138->unk4, 1.0f, 8.0f);
+        func_800DF744(0x34, t);
+        func_800DF744(0x38, t);
+        break;
+    case 0x61C:
+    case 0x993:
+    case 0x83A:
+        if (self->unk138->unk15 != 0) {
+            func_800DF744(3, 2);
+        } else {
+            func_800DF744(3, 1);
+        }
+        t = self->unk138->unkF;
+        func_800DF744(6, t);
+        func_800DF744(7, t);
+        t = self->unk138->unk11 + 1;
+        func_800DF744(4, t);
+        func_800DF744(5, t);
+        t = ml_mapNormal_f(self->unk138->unk0, 1.0f, 5.0f);
+        func_800DF744(0x33, t);
+        t = ml_mapNormal_f(self->unk138->unk4, 1.0f, 5.0f);
+        func_800DF744(0x32, t);
+        break;
+    case 0x665:
+        func_800DF744(4, self->unk138->unk13);
+        func_800DF744(5, self->unk138->unk14);
+        t = ml_mapNormal_f(self->unk138->unk4, 1.0f, 4.0f);
+        func_800DF744(1, t);
+        break;
+    case 0x60D:
+        t = ml_mapNormal_f(self->unk138->unk0, 1.0f, 4.0f);
+        func_800DF744(1, t);
+        t = ml_mapNormal_f(self->unk138->unk4, 1.0f, 4.0f);
+        func_800DF744(2, t);
+        break;
+    case 0x609:
+        t = ml_mapNormal_f(self->unk138->unk0, 1.0f, 4.0f);
+        func_800DF744(0x33, t);
+        t = ml_mapNormal_f(self->unk138->unk4, 1.0f, 4.0f);
+        func_800DF744(0x32, t);
+        break;
+    case 0x60B:
+    case 0x60C:
+    case 0x623:
+    case 0x624:
+    case 0x626:
+    case 0x998:
+        t = ml_mapNormal_f(self->unk138->unk0, 1.0f, 5.0f);
+        func_800DF744(0x33, t);
+        t = ml_mapNormal_f(self->unk138->unk4, 1.0f, 5.0f);
+        func_800DF744(0x32, t);
+        break;
+    case 0x988:
+        t = D_80119250[func_800A940C(self->unk184)];
+        func_800DF744(5, t);
+        func_800DF744(4, t);
+        func_800DF744(3, self->unk138->unk16);
+        break;
+    case 0x98D:
+        func_800DF744(4, D_80119254[func_800A940C(self->unk184)]);
+        break;
+    case 0x984:
+    case 0x986:
+        func_800DF744(1, self->unk138->unk16);
+        break;
+    case 0x60A:
+    case 0x60E:
+    case 0x60F:
+    case 0x610:
+    case 0x611:
+    case 0x612:
+    case 0x613:
+    case 0x614:
+    case 0x615:
+    case 0x616:
+    case 0x617:
+    case 0x618:
+    case 0x619:
+    case 0x61A:
+    case 0x61B:
+    case 0x61D:
+    case 0x61E:
+    case 0x620:
+    case 0x621:
+    case 0x622:
+    case 0x625:
+    case 0x985:
+    case 0x987:
+    case 0x989:
+    case 0x98A:
+    case 0x98B:
+    case 0x98C:
+    case 0x98E:
+    case 0x98F:
+    case 0x990:
+    case 0x991:
+    case 0x994:
+    case 0x995:
+    case 0x996:
+    case 0x997:
+    default:
+        break;
+    }
+}
+#endif
 
 s32 func_800A0C20(PlayerState* self) {
     return self->unk138->unk10;
