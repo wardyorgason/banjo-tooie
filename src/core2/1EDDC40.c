@@ -316,7 +316,7 @@ void func_801049B4(MyElement* arg0, f32* arg1, s32* arg2) {
         d = 0.1f;
     }
     s = -ml_vec3f_dot_product(spD4, spE0) / d;
-    ml_vec3f_assign_value(spC8, sp108[0] * s + pos[0][0], 0.0f, sp108[1] * s + pos[0][1]);
+    ml_vec3f_assign_value(spC8, sp108[0] * s + pos[0][0], 0.0f, sp108[2] * s + pos[0][2]);
     ml_getdiff_vec3f(spFC, spC8, pos[1]);
     s = ml_vec3f_magnitude(spFC) / (ml_vec3f_magnitude(spE0) + 0.01f);
     for (i = 0; i < 3; i++) {
