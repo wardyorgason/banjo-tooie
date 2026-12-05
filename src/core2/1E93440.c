@@ -24,7 +24,156 @@ typedef struct {
 } Unk800BA5D0Elem;
 
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E93440/func_800B9B50.s")
+#else
+// NONMATCHING: s3/s4/s5 register assignment, frame 184 vs 192, swc1 of sp5C scheduled before the 2nd rand_fBounded, li a3,0 vs mfc1 a3
+typedef struct {
+    /* 0x00 */ s16 unk0[3];
+    /* 0x06 */ s16 unk6[3];
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ f32 unk10[3];
+    /* 0x1C */ f32 unk1C;
+    /* 0x20 */ s16 unk20[3];
+    /* 0x26 */ s16 unk26[3];
+    /* 0x2C */ s16 unk2C;
+    /* 0x2E */ s16 unk2E;
+    /* 0x30 */ s16 unk30;
+    /* 0x32 */ s16 unk32;
+    /* 0x34 */ s16 unk34;
+    /* 0x36 */ s16 unk36;
+    /* 0x38 */ u8 unk38;
+    /* 0x39 */ u8 unk39;
+} Ds3Particle;
+
+f32 rand_f(void);
+void func_800EFE50(f32 *, f32 *, f32 *, f32);
+extern f32 D_801256C0;
+extern f32 D_801256C4;
+extern f32 D_801256C8;
+s32 ml_vec3s_is_equal(s16 *, s16 *);
+s32 ml_normalizeAngle_i(s32);
+
+void func_800B9B50(unkStruct800BA198 *arg0, s32 arg1)
+{
+    Ds3Particle *q;
+    s32 i;
+    f32 spB0[3];
+    f32 spA4[3];
+    f32 sp98[3];
+    f32 sp8C[3];
+    f32 sp80[3];
+    f32 sp74[3];
+    f32 sp68[3];
+    f32 sp60;
+    f32 sp5C;
+    s32 a;
+    s32 b;
+    s32 c;
+
+    q = (Ds3Particle *)arg1;
+    for (i = 0; i < 3; i++) {
+        q->unk0[i] = rand_iBounded(arg0->unk34[i], arg0->unk3A[i]);
+    }
+    q->unk38 = (u16)arg0->unkA8;
+    if (arg0->unk18 == 0.0f) {
+        q->unkC = 1.0f;
+    } else {
+        q->unkC = 0;
+    }
+    q->unk2C = rand_fBounded((f32)arg0->unk84, (f32)arg0->unk86) * 256.0f;
+    q->unk2E = rand_fBounded(arg0->unk78, arg0->unk7C) * 256.0f;
+    switch (arg0->unk5) {
+    case 0:
+        if (arg0->unk0 & 0x40) {
+            ml_vec3s_to_vec3f(spB0, &arg0->unk28);
+            ml_vec3s_to_vec3f(spA4, &arg0->unk2E);
+            func_800EFE50(sp98, spB0, spA4, rand_f());
+            ml_vec3f_to_vec3s(q->unk6, sp98);
+        } else {
+            for (i = 0; i < 3; i++) {
+                q->unk6[i] = arg0->unk12[i] + rand_iBounded((&arg0->unk28)[i], (&arg0->unk2E)[i]);
+            }
+        }
+        break;
+    case 1:
+        ml_vec3s_to_vec3f(sp8C, arg0->unk12);
+        sp5C = rand_fBounded(0.0f, D_801256C0);
+        sp60 = rand_fBounded(0.0f, D_801256C4);
+        ml_translateAngleDist_3D(sp8C, sp5C, sp60, (f32)rand_iBounded(arg0->unk28, arg0->unk2A));
+        ml_vec3f_to_vec3s(q->unk6, sp8C);
+        break;
+    case 2:
+        ml_vec3s_to_vec3f(sp80, arg0->unk12);
+        sp60 = rand_fBounded(0.0f, D_801256C8);
+        ml_translateAngleDist(sp80, sp60, (f32)rand_iBounded(arg0->unk28, arg0->unk2A));
+        ml_vec3f_to_vec3s(q->unk6, sp80);
+        q->unk6[1] += rand_iBounded(arg0->unk2E, arg0->unk2C);
+        break;
+    }
+    q->unk30 = rand_iBounded(arg0->unk9A, arg0->unk9C);
+    q->unk32 = q->unk30;
+    if (arg0->unk9E == 0 && arg0->unkA0 == 0) {
+        q->unk34 = 0;
+    } else {
+        q->unk34 = rand_iBounded(arg0->unk9E, arg0->unkA0) - q->unk32;
+    }
+    if (arg0->unk0 & 0x400) {
+        for (i = 0; i < 3; i++) {
+            q->unk10[i] = rand_fBounded(0.0f, 360.0f);
+        }
+    } else {
+        ml_vec3f_assign_value(q->unk10, (f32)arg0->unk4C[0], (f32)arg0->unk4C[1], (f32)arg0->unk4C[2]);
+    }
+    for (i = 0; i < 3; i++) {
+        q->unk20[i] = rand_iBounded(arg0->unk40[i], arg0->unk46[i]);
+    }
+    q->unk1C = 0.0f;
+    q->unk36 = rand_iBounded(arg0->unkA2, arg0->unkA4) + 1;
+    switch (arg0->unk4) {
+    case 0:
+        for (i = 0; i < 3; i++) {
+            q->unk26[i] = rand_iBounded((&arg0->unkC4)[i], (&arg0->unkCA)[i]);
+        }
+        break;
+    case 1:
+        a = ml_normalizeAngle_i(arg0->unkCA - arg0->unkC8);
+        a = ml_normalizeAngle_i(rand_iBounded(0, a) + arg0->unkC8);
+        b = ml_normalizeAngle_i(arg0->unkC6 - arg0->unkC4);
+        b = ml_normalizeAngle_i(rand_iBounded(0, b) + arg0->unkC4);
+        c = rand_iBounded(arg0->unkCC, arg0->unkCE);
+        func_800EF4E4(sp74, (f32)a, (f32)b, 0.0f, 0.0f, (f32)c);
+        ml_vec3f_to_vec3s(q->unk26, sp74);
+        break;
+    case 2:
+        if (!ml_vec3s_is_equal(q->unk6, &arg0->unkC8)) {
+            if (arg0->unk0 & 0x8000) {
+                sp68[0] = (f32)(arg0->unkC8 - q->unk6[0]);
+                sp68[1] = (f32)(arg0->unkCA - q->unk6[1]);
+                sp68[2] = (f32)(arg0->unkCC - q->unk6[2]);
+            } else {
+                sp68[0] = (f32)(q->unk6[0] - arg0->unkC8);
+                sp68[1] = (f32)(q->unk6[1] - arg0->unkCA);
+                sp68[2] = (f32)(q->unk6[2] - arg0->unkCC);
+            }
+            ml_vec3f_set_length(sp68, rand_fBounded((f32)arg0->unkC4, (f32)arg0->unkC6));
+            ml_vec3f_to_vec3s(q->unk26, sp68);
+        } else {
+            q->unk26[2] = 0;
+            q->unk26[0] = q->unk26[2];
+            q->unk26[1] = rand_iBounded(arg0->unkC4, arg0->unkC6);
+        }
+        break;
+    }
+    q->unk39 |= 0x80;
+    if (arg0->unk0 & 8) {
+        arg0->unk52 = 0;
+    }
+    if (arg0->unk0 & 0x10) {
+        arg0->unk53 = 0;
+    }
+}
+#endif
 
 s32 func_800BA198(unkStruct800BA198* arg0) {
     s32 temp_v1;
