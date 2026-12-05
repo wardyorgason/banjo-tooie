@@ -227,7 +227,32 @@ void func_80112D2C(u8* arg0)
     *(f32*)(*(u8**)(arg0 + 0x60) + 0x18) = 0.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EEC090/func_80112D90.s")
+#else
+// NONMATCHING: 1.2f comes from .rodata instead of the D_801265A8 label (the symbol has no linkable name here)
+void func_80112D90(u8* arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4)
+{
+    u8* p;
+    f32 v;
+
+    p = *(u8**)(arg0 + 0x60);
+    if (arg4 < *(s16*)(p + 0xE)) {
+        return;
+    }
+    if (arg3 != *(s16*)(p + 0xC)) {
+        func_80112D2C(arg0);
+    }
+    p = *(u8**)(arg0 + 0x60);
+    *(f32*)(p + 0x10) = arg1;
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0x1C) = 0.0f;
+    p = *(u8**)(arg0 + 0x60);
+    v = mlAbsF(func_800F1DCC(*(f32*)(p + 0x10), *(f32*)(p + 0x14))) * 1.2f / arg2;
+    *(f32*)(*(u8**)(arg0 + 0x60) + 0x20) = v;
+    *(s16*)(*(u8**)(arg0 + 0x60) + 0xC) = arg3;
+    *(s16*)(*(u8**)(arg0 + 0x60) + 0xE) = arg4;
+}
+#endif
 
 void func_80112E50(u8* arg0, f32 arg1, s32 arg2)
 {
