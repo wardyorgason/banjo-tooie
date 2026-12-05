@@ -274,7 +274,7 @@ void func_8080047C_chwaspnestgame(Actor *arg0) {
         return;
     case 2:
         func_800D24E8(0xF5, WASP_LOCAL(arg0)->unk24, 0);
-        if (WASP_LOCAL(arg0)->unk34 < 10 && rand_percentChance(0.09999084f)) {
+        if (WASP_LOCAL(arg0)->unk34 < 10 && rand_percentChance(0.099990845f)) {
             s0 = 1;
             r = rand_f();
             if (r < 0.1666666f) {
