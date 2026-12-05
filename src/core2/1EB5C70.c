@@ -11,7 +11,7 @@ typedef struct {
 extern Struct_D_8012C800 D_8012C800;
 s32* func_80012EDC(void);
 void func_8001EB10(Struct_D_8012C800*);
-void func_80020790(s16, u16, u8, f32, u8, s32, s32);
+void *func_80020790(s16, u16, u8, f32, u8, s32, s32);
 
 void func_800DC380(void)
 {

@@ -397,7 +397,98 @@ s32 func_80020760(s32 arg0) {
 void func_80020788(void) {
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020790.s")
+#else
+// NONMATCHING: -O0 original homes the seven arguments in the caller's argument area (sp+0x60..sp+0x78) and the
+// locals in its own 0x60 frame (msg at sp+0x2C, msg2 at sp+0x1C), reloading each at every use, with nop delay
+// slots and dead `b; nop` tails. Same loads (lh arg0, lhu arg1, lbu arg2, lbu arg4, lbu arg5, lw arg6),
+// stores (sb 0x41/0x42/0x43/0x44, sh 0x38, swc1 0x2C, sw 0x30), constants (0x40, 0x80, 0x7F, 0x10, 0x200,
+// 0x8235, 0xC0), the multu/srl 15, the clamp (>=0x80 -> 0x7F, <0 -> 0) and the call order
+// (func_800E9320, func_8002039C, func_80026500).
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ s32 unk8;
+} Unk80020790Msg;
+
+extern void *func_800E9320(s32 arg0, s32 arg1);
+extern Unk800411D0Node *func_8002039C(void *arg0);
+
+void *func_80020790(s16 arg0, u16 arg1, u8 arg2, f32 arg3, u8 arg4, s32 arg5, s32 arg6) {
+    Unk800411D0Node *node;
+    Unk800411D0Node *n;
+    u8 *p;
+    u8 *q;
+    s16 count;
+    s32 total;
+    s32 size;
+    s32 msg2size;
+    s32 t;
+    Unk80020A60 msg;
+    Unk80020790Msg msg2;
+
+    node = NULL;
+    count = 0;
+    total = 0;
+    while (arg0 != 0) {
+        p = func_800E9320(0, arg0 - 1);
+        n = func_8002039C(p);
+        if (n != NULL) {
+            *(Unk800411D0Node **)(D_800411DC + 0x3C) = n;
+            msg.unk0 = 1;
+            msg.unk4 = n;
+            t = arg4 + n->unk41 - 0x40;
+            if (t >= 0x80) {
+                t = 0x7F;
+            }
+            if (t < 0) {
+                t = 0;
+            }
+            n->unk41 = t;
+            n->unk38 = ((u32)arg1 * (u32)n->unk38) >> 15;
+            n->unk2C = n->unk2C * arg3;
+            n->unk42 = arg4;
+            *(u8 *)((u8 *)n + 0x43) = arg5;
+            size = p[0x11] * 0x8235;
+            if (n->unk44 & 0x10) {
+                n->unk44 &= ~0x10;
+                func_80026500(D_800411DC + 0x14, &msg, total + 1, 0);
+                msg2size = size + 1;
+                count = arg0;
+            } else {
+                func_80026500(D_800411DC + 0x14, &msg, size + 1, 0);
+            }
+            node = n;
+        }
+        total += size;
+        q = p + 0x10;
+        arg0 = q[0] + ((q[2] & 0xC0) << 2);
+        if (arg0 == 0) {
+            break;
+        }
+        if (n == NULL) {
+            break;
+        }
+    }
+    if (node != NULL) {
+        node->unk44 |= 1;
+        node->unk30 = (Unk800411D0Node *)arg6;
+        if (count != 0) {
+            node->unk44 |= 0x10;
+            msg2.unk0 = 0x200;
+            msg2.unk4 = node;
+            msg2.unk8 = count;
+            func_80026500(D_800411DC + 0x14, &msg2, msg2size, 0);
+        }
+    }
+    if (arg6 != 0) {
+        *(u8 **)arg6 = (u8 *)node;
+    }
+    return node;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E36640/func_80020A60.s")
