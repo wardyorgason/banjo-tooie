@@ -299,9 +299,9 @@ s32 chchuffycont_entrypoint_0(MapId* arg0, s32* arg1)
     if (flag_getValue(p->unk2) == 0) {
         return 0;
     }
-    *arg0 = map;
+    *arg0 = MAP_D0_CHUFFYS_CAB;
     *arg1 = 1;
-    if (_gcsectionDll_entrypoint_4(map) != D_8012762C) {
+    if (_gcsectionDll_entrypoint_4(MAP_D0_CHUFFYS_CAB) != D_8012762C) {
         func_800A8230();
     }
     return 1;
