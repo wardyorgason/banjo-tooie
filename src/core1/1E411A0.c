@@ -1,5 +1,57 @@
 #include "common.h"
 
+/* --- declarations for the NONMATCHING C below --- */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[3];
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 pad4[0x2F];
+    /* 0x33 */ u8 unk33;
+    /* 0x34 */ u8 pad34[4];
+} Unk1E411A0_Elem; /* size 0x38 */
+
+typedef struct Unk1E411A0_Obj {
+    /* 0x00 */ struct Unk1E411A0_Obj *unk0;
+    /* 0x04 */ u8 pad4[0x1C];
+    /* 0x20 */ u8 *unk20;
+    /* 0x24 */ u8 pad24[4];
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ u8 pad2C[9];
+    /* 0x35 */ u8 unk35;
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 pad37[2];
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 pad3A[0x26];
+    /* 0x60 */ Unk1E411A0_Elem *unk60;
+    /* 0x64 */ struct Unk1E411A0_Obj *unk64;
+} Unk1E411A0_Obj; /* size 0x68 */
+
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ Gfx *(*unk4)(void *, Gfx *, s32);
+} Unk1E411A0_Fns;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x20];
+    /* 0x20 */ void *unk20;
+    /* 0x24 */ u8 pad24[0x20];
+    /* 0x44 */ void *unk44;
+} Unk1E411A0_Ent; /* size 0x48 */
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x30];
+    /* 0x30 */ Unk1E411A0_Fns *unk30;
+    /* 0x34 */ Unk1E411A0_Ent *unk34;
+} Unk1E411A0_Game;
+
+extern Unk1E411A0_Game *D_800411F4;
+
+Gfx *func_800272B0(void *, Gfx *, s32);
+s32 func_80027AF0(void *, s32, void *);
+void func_8002A150(Unk1E411A0_Obj *, s32);
+void func_8002A318(Unk1E411A0_Obj *, s32, s32);
+s32 func_800E9054(s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029670.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002976C.s")
@@ -8,7 +60,27 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029A04.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029B18.s")
+#else
+// NONMATCHING: -O0 original; the node pointer is kept in the frame and reloaded at each use (and stored back per step)
+Unk1E411A0_Obj *func_80029B18(Unk1E411A0_Obj *arg0, u8 arg1, u8 arg2)
+{
+    Unk1E411A0_Obj *node;
+
+    node = arg0->unk64;
+    if (node == NULL) {
+        return NULL;
+    }
+    while (node->unk36 != arg1 || node->unk35 != arg2 || node->unk39 == 3 || node->unk39 == 4) {
+        node = node->unk0;
+        if (node == NULL) {
+            return NULL;
+        }
+    }
+    return node;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029BA0.s")
 
@@ -16,13 +88,75 @@
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029E64.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029F5C.s")
+#else
+// NONMATCHING: -O0 original; result kept in a stack slot and reloaded, both branches end in a dead `b; nop` tail
+s32 func_80029F5C(Unk1E411A0_Obj *arg0, s32 arg1)
+{
+    s32 v;
 
+    v = arg0->unk28 - arg1;
+    if (v < 0) {
+        return 1000;
+    }
+    return v;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029FA0.s")
+#else
+// NONMATCHING: -O0 original; every value spilled to/reloaded from the frame, redundant dead `b; nop` tails
+u8 func_80029FA0(Unk1E411A0_Obj *arg0, Unk1E411A0_Obj *arg1)
+{
+    s32 v;
 
+    v = (arg1->unk60[arg0->unk35].unk3 + arg0->unk20[0xD4]) - 0x40;
+    if (v <= 0) {
+        v = 0;
+    }
+    if (v >= 0x7F) {
+        v = 0x7F;
+    }
+    return v;
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A024.s")
+#else
+// NONMATCHING: -O0 original; both counters live in the frame and reload arg0/arg0->unk36 each iteration
+void func_8002A024(Unk1E411A0_Obj *arg0, s32 arg1)
+{
+    s32 i;
+    s32 j;
 
+    j = 0;
+    while (func_800E9054(j) == 0) {
+        j++;
+    }
+    for (i = 0; i < arg0->unk36; i++) {
+        func_8002A150(arg0, i);
+        func_8002A318(arg0, j, i);
+    }
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A0CC.s")
+#else
+// NONMATCHING: -O0 original; the loop index lives in the frame and arg0/arg0->unk36 are reloaded each iteration
+void func_8002A0CC(Unk1E411A0_Obj *arg0)
+{
+    s32 i;
+
+    for (i = 0; i < arg0->unk36; i++) {
+        arg0->unk60[i].unk33 = 0;
+        func_8002A150(arg0, i);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A150.s")
 
@@ -37,10 +171,40 @@ void func_8002A310(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A890.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A940.s")
+#else
+// NONMATCHING: -O0 original; the table pointer is spilled and reloaded, D_800411F4 reloaded twice, dead `b; nop` tails
+void *func_8002A940(s16 arg0)
+{
+    if (D_800411F4->unk30->unk4 == func_800272B0) {
+        return D_800411F4->unk34[arg0].unk20;
+    }
+    return NULL;
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002A9B8.s")
+#else
+// NONMATCHING: -O0 original; the table pointer is spilled and reloaded, D_800411F4 reloaded twice, dead `b; nop` tails
+void *func_8002A9B8(s16 arg0)
+{
+    if (D_800411F4->unk30->unk4 == func_800272B0) {
+        return D_800411F4->unk34[arg0].unk44;
+    }
+    return NULL;
+}
+#endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002AA30.s")
+#else
+// NONMATCHING: -O0 original; argument spills/reloads in the frame and the unfilled jal delay slot / dead `b; nop` tail
+void func_8002AA30(void *arg0, s16 arg1, void *arg2)
+{
+    func_80027AF0(arg0, arg1, arg2);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_8002AA74.s")
