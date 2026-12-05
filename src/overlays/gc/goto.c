@@ -30,6 +30,7 @@ extern s8 D_80800710_gcgoto[];
 extern s8 D_80800720_gcgoto[];
 extern s8 D_8080072C_gcgoto[];
 extern s8 D_8080073C_gcgoto[];
+extern s8 D_80800740_gcgoto[];
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/goto/func_80800000_gcgoto.s")
@@ -92,7 +93,56 @@ void gcgoto_entrypoint_2(s32 arg0, s32 arg1, s32 arg2) {
     func_8080011C_gcgoto(arg0, arg1, 0, arg2);
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/goto/func_808001E0_gcgoto.s")
+#else
+// NONMATCHING: frame 0x58 vs 0x50 (spill slots shifted by 8), 1000.0f materialised as
+// mtc1+mov.s instead of two mtc1, and bne/bnel differences; jal list identical
+void func_808001E0_gcgoto(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+    f32 sp44[3];
+    f32 sp38[3];
+    f32 dist;
+    Prop *p;
+    u32 w;
+
+    if (D_80127194.unk42C == 0) {
+        if (arg0 != NULL) {
+            p = _gccubesearch_entrypoint_5((PropId *)D_80800740_gcgoto, arg0);
+        } else {
+            p = NULL;
+        }
+        activePlayer_getCoords(sp44);
+        if (p != NULL) {
+            _gspropctrl_entrypoint_11(p, sp38);
+            dist = 1000.0f;
+            if (arg3 != 0) {
+                dist = 500.0f;
+                if (p->PropID == 0x24F) {
+                    dist = 1000.0f;
+                }
+            }
+            if (ml_vec3f_distance(arg0, sp38) < dist) {
+                if (p->PropID == 0x24D) {
+                    _plcamera_entrypoint_11(character_getActiveIndex(), sp38);
+                    func_8080011C_gcgoto(arg1, arg2, 1, 1);
+                    func_800A1618(1);
+                    func_80090358(sp38, 1.0f, 0, 0);
+                    return;
+                }
+                if (p->PropID == 0x24E) {
+                    w = *(u32 *)((u8 *)p + 0xC);
+                    gcgoto_entrypoint_4(arg1, arg2, sp38[1], (f32)(w >> 23), w & 0x7FFFFF);
+                    return;
+                }
+                w = *(u32 *)((u8 *)p + 0xC);
+                gcgoto_entrypoint_4(arg1, arg2, sp44[1], (f32)(w >> 23), w & 0x7FFFFF);
+                return;
+            }
+        }
+        func_8080011C_gcgoto(arg1, arg2, 0, 1);
+    }
+}
+#endif
 
 void func_808003D0_gcgoto(s32 arg0, s32 arg1) {
     f32 pos[3];
