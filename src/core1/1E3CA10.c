@@ -35,6 +35,11 @@ typedef struct {
     /* 0x00 */ s16 unk0;
     /* 0x02 */ u8 pad2[2];
     /* 0x04 */ s32 unk4;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+    /* 0x0C */ s32 unkC;
 } Struct1E3CA10_3;
 
 void func_80024EE0(Struct1E3CA10 *arg0, u8 *arg1);
@@ -44,7 +49,7 @@ s32 func_80025668(void *arg0);
 void func_80025680(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
 void func_80025750(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1);
 void func_80025820(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, u32 arg2);
-void func_8002597C(Struct1E3CA10 *arg0, void *arg1, void *arg2, s32 arg3);
+void func_8002597C(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, s32 arg2, s32 arg3);
 u8 func_80025BF0(Struct1E3CA10 *arg0, s32 arg1);
 s32 func_80025DE4(Struct1E3CA10 *arg0, s32 arg1);
 
@@ -210,7 +215,57 @@ void func_80025820(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, u32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_8002597C.s")
+#else
+// NONMATCHING: -O0 original; args, i and the slot counter live in frame slots and are reloaded, the local and rec
+// records sit at fixed frame offsets (0x1F0 / 0x1C, frame 0x3D8 vs 0x418), no saved s-registers; -O2 keeps them in
+// s0-s8, partially unrolls the zero-fill and 12-byte copy loops, indexes with `multu 460` instead of
+// `idx*7<<2 + idx <<2 - idx <<2` and uses branch-likely (same calls, stores, offsets, 0x13/4/0x1CC strides)
+void func_8002597C(Struct1E3CA10 *arg0, Struct1E3CA10_2 *arg1, s32 arg2, s32 arg3)
+{
+    Struct1E3CA10 local;
+    Struct1E3CA10_2 rec;
+    Struct1E3CA10_3 evt;
+    s32 i;
+    s32 slot;
+    s32 idx;
+
+    func_80024EE0(&local, arg0->unk0);
+    for (i = 0; i < arg2; i++) {
+        arg1[i].unk4 = 0;
+    }
+    slot = arg2;
+    for (;;) {
+        rec.unk0 = local.unk4;
+        rec.unk4 = local.unkC;
+        rec.unk8 = local.unk10;
+        for (i = 0; i < arg0->unk0->unk4; i++) {
+            rec.unkC[i] = local.unk18[i];
+            rec.unk8C[i] = local.unk98[i];
+            rec.unk10C[i] = local.unk118[i];
+            rec.unk12C[i] = local.unk138[i];
+            rec.unk14C[i] = local.unk158[i];
+        }
+        func_80025084(&local, &evt, 0);
+        if (evt.unk0 == 0x13) {
+            idx = evt.unkC >> 8;
+            if ((u32)idx >= (u32)arg3 && (u32)idx < (u32)(arg3 + arg2)) {
+                if (arg1[idx - arg3].unk4 == 0) {
+                    arg1[idx - arg3] = rec;
+                    slot--;
+                    if (slot <= 0) {
+                        break;
+                    }
+                }
+            }
+        }
+        if (evt.unk0 == 4) {
+            break;
+        }
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3CA10/func_80025BF0.s")
