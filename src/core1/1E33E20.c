@@ -21,11 +21,11 @@ s32 inflate_codes(u32*, u32*, s32, s32);
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33E20/func_8001C2F0.s")
 #else
 // NONMATCHING: frame 32 vs 16 bytes, stack slots and instruction order
-void func_8001C2F0(void) {
+void func_8001C2F0(void *arg0, void *arg1, void *arg2) {
     s32 intState;
 
     intState = __osDisableInt();
-    func_8001C324(NULL, NULL, NULL);
+    func_8001C324(arg0, arg1, arg2);
     __osRestoreInt(intState);
 }
 #endif
