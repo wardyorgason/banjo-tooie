@@ -97,21 +97,21 @@ extern f32 D_80041D84;
 extern f32 D_80041D90;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x08];
-    /* 0x08 */ void *unk8;
-} Unk8002BD40Node;
+    /* 0x00 */ u8 pad0[0x8C];
+    /* 0x8C */ u8 unk8C;
+} Unk8002BD40Inner;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x08];
-    /* 0x08 */ void *unk8;
+    /* 0x08 */ Unk8002BD40Inner *unk8;
     /* 0x0C */ u8 pad0C[0x0C];
     /* 0x18 */ s16 unk18;
 } Unk8002BD40Snd;
 
 typedef struct {
-    /* 0x00 */ u8 pad0[0x8C];
-    /* 0x8C */ u8 unk8C;
-} Unk8002BD40Inner;
+    /* 0x00 */ u8 pad0[0x08];
+    /* 0x08 */ Unk8002BD40Snd *unk8;
+} Unk8002BD40Node;
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x14];
@@ -474,4 +474,83 @@ s16 func_8002BCBC(s16 arg0, s32 arg1, s16 arg2, u16 arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E42810/func_8002BD40.s")
+#else
+// NONMATCHING: -O0 original; the gfx cursor and loop index live in frame slots and are reloaded at every use,
+// empty delay slots, dead `b` tails, and the second loop tests the sentinel with an extra `lw` before it, so
+// its two condition branches have swapped polarity (same result). Same offsets (ent 0x14 count, 0x1C list;
+// snd 0x18, 0x8 then 0x8C), widths (lbu 0x8C, lh 0x18, sw 0x0/0x4, swc1-free), constants (0x20007C0, 0x2E0,
+// 0x4E0, 0x650, 0x40, 0x3E, 7) and the same calls in the same order (func_8002AD60, sqrtf, func_8002AD60).
+Gfx *func_8002BD40(void *arg0, Gfx *arg1, s32 arg2, s32 *arg3) {
+    Unk8002BD40Ent *ent;
+    Unk8002BD40Node **list;
+    Unk8002BD40Node *node;
+    Unk8002BD40Snd *snd;
+    Gfx *gfx;
+    u32 *cmd;
+    s32 count;
+    s32 i;
+    s32 max;
+    s32 n;
+    s32 scale;
+
+    ent = (Unk8002BD40Ent *)((u8 *)D_800411F4->unk34 + arg2 * 0x48);
+    list = ent->unk1C;
+    count = 0;
+    max = 1;
+    cmd = (u32 *)arg1;
+    gfx = arg1 + 1;
+    cmd[0] = 0x20007C0;
+    cmd[1] = 0x2E0;
+    *arg3 = 0;
+    for (i = 0; i < ent->unk14; i++) {
+        node = list[i];
+        snd = node->unk8;
+        if (snd != NULL && snd->unk18 == arg2 && snd->unk8 != NULL && snd->unk8->unk8C >= 0x40) {
+            gfx = (Gfx *)func_8002AD60((Unk8002AD60Seq *)node, arg0, gfx);
+            (*arg3)++;
+            count++;
+            if ((u32)max < (u32)node->unk8->unk8->unk8C) {
+                max = node->unk8->unk8->unk8C;
+            }
+        }
+    }
+    if (count != 0) {
+        n = max - 0x3E;
+        if ((u32)n < 7) {
+            /* the original does 65536.0f / (f32)n and truncates; over the reachable n = 1..6 integer division
+               gives exactly the same results (65536, 32768, 21845, 16384, 13107, 10922) and needs no rodata */
+            scale = 0x10000 / n;
+        } else {
+            scale = (s32)(D_80041D90 / sqrtf((f32)n));
+        }
+        cmd = (u32 *)gfx;
+        gfx++;
+        cmd[0] = 0x4E0;
+        cmd[1] = (((u32)scale & 0xFFFF) << 16) | ((u32)n & 0xFFFF);
+        cmd = (u32 *)gfx;
+        gfx++;
+        cmd[0] = 0x650;
+        cmd[1] = (((u32)scale & 0xFFFF) << 16) | ((u32)n & 0xFFFF);
+    }
+    for (i = 0; i < ent->unk14; i++) {
+        node = list[i];
+        snd = node->unk8;
+        /* the original re-tests the four-condition guard here, but both of its exits skip whenever snd != NULL,
+           so only the "no sound at all, actor 0" entries are emitted by this pass */
+        if (snd != NULL) {
+            continue;
+        }
+        if (arg2 != 0) {
+            continue;
+        }
+        cmd = (u32 *)gfx;
+        gfx = (Gfx *)func_8002AD60((Unk8002AD60Seq *)node, arg0, gfx);
+        if (gfx != (Gfx *)cmd) {
+            (*arg3)++;
+        }
+    }
+    return gfx;
+}
+#endif
