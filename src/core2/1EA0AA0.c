@@ -233,7 +233,56 @@ void func_800C775C(void) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EA0AA0/func_800C77DC.s")
+#else
+// NONMATCHING: original keeps &D_8012760C in v1 and reads unk1 through a separate D_8012760D symbol; second switch value loaded from stack (lbu a0) vs kept in a1; jump table labels
+void func_800C77DC(s32 arg0)
+{
+    u8 var_a1;
+
+    switch (D_8012760C.unk0)
+    {
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+        func_800C7618(func_800C75A0(D_8012760C.unk0), 0);
+        break;
+    case 1:
+    default:
+        if (D_8012760C.unk1 == 0)
+        {
+            func_800FEC60(0xA);
+        }
+        break;
+    }
+    D_8012760C.unk0 = arg0;
+    if (D_8012760C.unk1 == 0)
+    {
+        var_a1 = arg0;
+        switch (var_a1)
+        {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+            func_800C7618(func_800C75A0(var_a1), -1);
+            break;
+        case 1:
+        default:
+            func_800FECB8(0xA);
+            break;
+        }
+    }
+}
+#endif
 
 void func_800C78CC(u32 arg0)
 {
