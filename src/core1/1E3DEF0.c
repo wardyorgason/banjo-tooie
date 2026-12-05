@@ -205,7 +205,92 @@ void func_80026860(Unk1E3DEF0 *arg0) {
 }
 #endif
 
+/* owner object: node->unk8 points back to it */
+typedef struct {
+    /* 0x00 */ u8 pad0[0x8];
+    /* 0x08 */ Unk1E3DEF0 *unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ u8 pad10[0x4];
+    /* 0x14 */ s16 unk14;
+    /* 0x16 */ s16 unk16;
+    /* 0x18 */ s16 unk18;
+    /* 0x1A */ s16 unk1A;
+} Unk1E3DEF0Owner;
+
+/* source descriptor */
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ u8 unk4;
+} Unk1E3DEF0Src;
+
+/* command object returned by func_80021794 */
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s16 unk8;
+    /* 0x0A */ u8 padA[0x2];
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+} Unk1E3DEF0Cmd;
+
+extern s32 func_80026AA4(Unk1E3DEF0 *, s16);
+extern void *func_80021794(void);
+extern s32 func_8002B684(void *, s32, void *);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_800268D0.s")
+#else
+// NONMATCHING: -O0 original spills both args and every local to the stack and reloads them at each
+// use, has dead `b; nop` tails and unfilled delay slots. Same offsets (0x8, 0xC, 0x14-0x1A, 0x88,
+// 0x4, 0x8, 0xC, 0x10), store widths (sh for the s16 fields), constants (0x228, 0xB, 0x170, 0xF, 3),
+// call order (func_80026AA4, func_80021794, func_8002B684, func_80021794, func_8002B684) and the
+// `!= NULL` return.
+s32 func_800268D0(Unk1E3DEF0Owner *arg0, Unk1E3DEF0Src *arg1) {
+    Unk1E3DEF0 out;
+    Unk1E3DEF0 *node;
+    Unk1E3DEF0Cmd *cmd;
+    s32 ret;
+
+    out.unk0 = NULL;
+    arg0->unk16 = arg1->unk0;
+    arg0->unk1A = arg1->unk4;
+    arg0->unkC = 0;
+    arg0->unk18 = arg1->unk2;
+    arg0->unk14 = 0;
+    arg0->unk8 = NULL;
+    ret = func_80026AA4(&out, arg1->unk0);
+    node = out.unk0;
+    if (node != NULL) {
+        if (ret != 0) {
+            *(s32 *)((u8 *)node + 0x88) = 0x228;
+            node->unk8.unk8p->unk8.unk8 = 0;
+            node->unk8.unk8p = (Unk1E3DEF0 *)arg0;
+            arg0->unk8 = node;
+            cmd = (Unk1E3DEF0Cmd *)func_80021794();
+            if (cmd != NULL) {
+                cmd->unk4 = *(s32 *)((u8 *)D_800411F4 + 0x1C);
+                cmd->unk8 = 0xB;
+                cmd->unkC = 0;
+                cmd->unk10 = 0x170;
+                func_8002B684(arg0->unk8, 3, cmd);
+            }
+            cmd = (Unk1E3DEF0Cmd *)func_80021794();
+            if (cmd != NULL) {
+                cmd->unk4 = *(s32 *)((u8 *)D_800411F4 + 0x1C) + *(s32 *)((u8 *)node + 0x88);
+                cmd->unk8 = 0xF;
+                cmd->unk0 = 0;
+                func_8002B684(arg0->unk8, 3, cmd);
+            }
+        } else {
+            *(s32 *)((u8 *)node + 0x88) = 0;
+            node->unk8.unk8p = (Unk1E3DEF0 *)arg0;
+            arg0->unk8 = node;
+        }
+    }
+    return out.unk0 != NULL;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_80026AA4.s")
