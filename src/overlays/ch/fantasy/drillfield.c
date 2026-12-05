@@ -1,4 +1,5 @@
 #include "common.h"
+#include "collectableTypes.h"
 
 typedef struct {
     s32 unk0;
@@ -33,6 +34,22 @@ extern s32 func_808003C8_chfantasydrillfield(s32);
 extern void func_8080048C_chfantasydrillfield(Actor*);
 extern void func_808004E8_chfantasydrillfield(Actor*);
 extern s32 func_8080054C_chfantasydrillfield(Actor*, s32, s32);
+extern s32 _subaddieDll_entrypoint_5(Actor*, s32);
+extern void ml_vec3f_copy(f32[], f32[]);
+extern s32 func_800BEF00(f32[3], f32[3], f32[3], s32);
+extern Unk80132ED0* func_800D10D4(s32, s32, f32*, s32, s32);
+extern Actor* func_80106790(Unk80132ED0*);
+extern Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern void func_800FFA88(Unk80132ED0*);
+extern void func_800C4140(u32, f32*, u32);
+extern s32 func_800BBCB8(f32[3], f32[3], f32, s32, s32*);
+extern void _chskeletonexplode_entrypoint_7(Actor*, f32*);
+extern s32 actor_disableCollision(Actor*);
+extern void func_8010A624(Actor*);
+extern s32 collectable_isCollected(s32, CollectableId);
+extern f32 func_80103EAC(Actor*);
+extern s32 _subaddiefind_entrypoint_5(s32, Actor**, s32, f32*, f32, f32 (*)(f32*, f32*));
+extern f32 ml_vec3f_distance_sq(f32*, f32*);
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_80800000_chfantasydrillfield.s")
@@ -203,7 +220,86 @@ void func_808004E8_chfantasydrillfield(Actor* arg0)
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/fantasy/drillfield/func_8080054C_chfantasydrillfield.s")
+#else
+// NONMATCHING: arg0 kept in s0 instead of reloaded from 88(sp), frame 96 vs 88, local array slots (84/72/60 vs
+// 64/76/52), i spilled to 56(sp), i==0 block chosen as fall-through (bnez where original has beqz); calls identical
+s32 func_8080054C_chfantasydrillfield(Actor* arg0, s32 arg1, s32 arg2)
+{
+    f32 sp40[3];
+    f32 sp4C[3];
+    f32 sp34[3];
+    s32 i;
+    Actor* a;
+
+    switch (arg1) {
+    case 0x40:
+        if (_subaddieDll_entrypoint_5(arg0, arg2) != 0) {
+            func_80103110(arg0, 1);
+            func_80101FDC(arg0, 2);
+        }
+        return 1;
+    case 0x3D:
+        ml_vec3f_copy(sp40, arg0->position);
+        ml_vec3f_copy(sp4C, arg0->position);
+        sp4C[1] += 200.0f;
+        sp40[1] -= 200.0f;
+        func_800BEF00(sp4C, sp40, sp34, 0);
+        i = D_808008B0_chfantasydrillfield[arg0->actorData[7]];
+        if (i == 0) {
+            func_800FFA88(arg0->unk0);
+        } else if (i == 0x1F7) {
+            func_80106790(func_800D10D4(0x16, 2, sp40, 3, 0));
+        } else {
+            a = func_80108528(i, sp40, 0, (Actor**)&arg1);
+            if (a->unk6C_9 == 0x3DB) {
+                a->rotation[1] = 20.0f;
+            } else if (a->unk6C_9 == 0x40D) {
+                *(u16*)((u8*)a + 0x76) = (arg0->actorData[7] << 7) | (*(u16*)((u8*)a + 0x76) & 0x7F);
+            }
+        }
+        if (arg2 != 0) {
+            flag_setValueTrue(arg0->actorData[7] + 0x335);
+            _chskeletonexplode_entrypoint_7(arg0, arg0->position);
+            actor_disableCollision(arg0);
+            func_8010A624(arg0);
+            func_800FFA88(arg0->unk0);
+        }
+        return 1;
+    case 0xF:
+        func_800C4140(0x59919413, arg0->position, 0x4B000FA);
+        func_800BBCB8(arg0->position, arg0->position, 1.0f, 6, (s32*)D_80800950_chfantasydrillfield);
+        func_800BBCB8(arg0->position, arg0->position, 1.0f, 3, (s32*)D_80800988_chfantasydrillfield);
+        return 1;
+    case 0x95:
+        if (flag_getValue(arg0->actorData[7] + 0x335) != 0) {
+            *(u8*)((u8*)arg0 + 0x65) &= 0xFFFE;
+            actor_disableCollision(arg0);
+            func_8010A624(arg0);
+            i = D_808008B0_chfantasydrillfield[arg0->actorData[7]];
+            if (i == 0) {
+                func_800FFA88(arg0->unk0);
+            } else if (i == 0x1F7) {
+                if (collectable_isCollected(0x16, 2) != 0) {
+                    func_800FFA88(arg0->unk0);
+                } else {
+                    func_80108B04(arg0, 0);
+                }
+            } else {
+                sp34[0] = func_80103EAC(arg0);
+                if (_subaddiefind_entrypoint_5(i, (Actor**)&sp34[1], 1, arg0->position,
+                        sp34[0], ml_vec3f_distance_sq) == 0) {
+                    func_80108B04(arg0, 0);
+                }
+            }
+        }
+        flag_setValueFalse(0xA0F);
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern ActorData D_808009C4_chfantasydrillfield;
 ActorData* chfantasydrillfield_entrypoint_0()
