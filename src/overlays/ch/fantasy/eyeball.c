@@ -126,7 +126,7 @@ void func_808000D8_chfantasyeyeball(Actor* arg0)
                 f = ml_map_f(arg0->unk58, 2.708f, 0.0f, 1.0f, 0.0f);
                 func_808011D0_chfantasyeyeball(arg0, *(f32*)((u8*)arg0 + 0x20), *(f32*)((u8*)arg0 + 0x28), f);
             }
-            if (func_80101E14(arg0, 0.2f) != 0) {
+            if (func_80101E14(arg0, 0.4f) != 0) {
                 func_800C4140(0x8CBB5C1E, arg0->position, 0x1B5801F4);
             } else if (func_80101E14(arg0, 0.0f) != 0) {
                 func_800C4140(0x7FFB5C1D, arg0->position, 0x1B5801F4);
