@@ -239,10 +239,10 @@ s32 func_80800540_choctopus(Unk80132ED0* arg0, f32* arg1, f32 arg2, s32 arg3)
         if (f > 35.0f) {
             flags |= 2;
         }
-        if (f < 35.0f) {
+        if (angle < 35.0f) {
             flags |= 0x10;
         }
-        if (f > -35.0f) {
+        if (angle > -35.0f) {
             flags |= 4;
         }
         d = actor->scale * 800.0f;
