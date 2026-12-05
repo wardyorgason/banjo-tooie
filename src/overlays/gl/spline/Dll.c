@@ -163,7 +163,7 @@ void glsplineDll_entrypoint_0(GlSplineCtx *arg0) {
     s32 pos[3];
     s32 v128;
     s32 v124;
-    s32 v118;
+    s32 v118[3]; /* cube-scan position (x, y, z), filled by _gccubesearch_entrypoint_18 */
     s32 v114;
     s32 b10C;
     s32 b108;
@@ -187,9 +187,9 @@ void glsplineDll_entrypoint_0(GlSplineCtx *arg0) {
         for (i = 0; i < n; i++) {
             nodes[i].next = -1;
         }
-        _gccubesearch_entrypoint_18(0, pos, &v128, &v124, &v118, &v114, &p110);
+        _gccubesearch_entrypoint_18(0, pos, &v128, &v124, v118, &v114, &p110);
         do {
-            s = _gccubesearch_entrypoint_18(1, pos, &v128, &v124, &v118, &v114, &p110);
+            s = _gccubesearch_entrypoint_18(1, pos, &v128, &v124, v118, &v114, &p110);
             if (s >= 0) {
                 p = &nodes[s];
                 p->id = s;
