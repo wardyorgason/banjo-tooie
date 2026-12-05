@@ -761,7 +761,7 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
     }
     else
     {
-        w = ((ImageStruct*)D_8012D470.unk80)->unk8 * 4;
+        w = ((ImageStruct*)D_8012D470.unk84)->unk8 * 4;
     }
     if (D_8012D470.unk2 != 0)
     {
@@ -769,10 +769,10 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
     }
     else
     {
-        h = ((ImageStruct*)D_8012D470.unk80)->unkA * 4;
+        h = ((ImageStruct*)D_8012D470.unk84)->unkA * 4;
     }
-    sx = D_8012D470.unk2C * (f32)w / (f32)((ImageStruct*)D_8012D470.unk80)->unk8;
-    sy = D_8012D470.unk30 * (f32)h / (f32)((ImageStruct*)D_8012D470.unk80)->unkA;
+    sx = D_8012D470.unk2C * (f32)w / (f32)((ImageStruct*)D_8012D470.unk84)->unk8;
+    sy = D_8012D470.unk30 * (f32)h / (f32)((ImageStruct*)D_8012D470.unk84)->unkA;
     ml_vec3f_assign_value(pos, (f32)sp[0] * sx + (f32)(arg2[0] - 0x260), (f32)(0x1C8 - arg2[1]) - (f32)sp[1] * sy, -10.0f);
     func_80019CD4();
     func_800191F8(pos[0], pos[1], pos[2]);
@@ -780,11 +780,11 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
     {
         mlMtxRotRoll(D_8012D470.unk28);
     }
-    if (!(w == ((ImageStruct*)D_8012D470.unk80)->unk4 && h == ((ImageStruct*)D_8012D470.unk80)->unk6 &&
+    if (!(w == ((ImageStruct*)D_8012D470.unk84)->unk4 && h == ((ImageStruct*)D_8012D470.unk84)->unk6 &&
           D_8012D470.unk2C == 1.0f && D_8012D470.unk30 == 1.0f))
     {
-        mlMtxScale_xyz(sx * (f32)((ImageStruct*)D_8012D470.unk80)->unk8 / (f32)((ImageStruct*)D_8012D470.unk80)->unk4,
-                       sy * (f32)((ImageStruct*)D_8012D470.unk80)->unkA / (f32)((ImageStruct*)D_8012D470.unk80)->unk6,
+        mlMtxScale_xyz(sx * (f32)((ImageStruct*)D_8012D470.unk84)->unk8 / (f32)((ImageStruct*)D_8012D470.unk84)->unk4,
+                       sy * (f32)((ImageStruct*)D_8012D470.unk84)->unkA / (f32)((ImageStruct*)D_8012D470.unk84)->unk6,
                        1.0f);
     }
     mlMtxApply(gb->mtx);
@@ -792,7 +792,7 @@ void func_800E32CC(Gfx** arg0, ImageStruct* arg1, s32* arg2, s32* arg3)
     g->words.w0 = 0xDA380002;
     g->words.w1 = (u32)gb->mtx;
     gb->mtx++;
-    base = func_800AF5F0((ImageStruct*)D_8012D470.unk80);
+    base = func_800AF5F0((ImageStruct*)D_8012D470.unk84);
     g = gb->gfx++;
     g->words.w0 = 0xDE000000;
     g->words.w1 = osVirtualToPhysical((u8*)base + (sp[2] * 8));
