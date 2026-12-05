@@ -259,8 +259,8 @@ s32 sumumbofx_entrypoint_5(Sumumbofx *arg0, f32 arg1) {
                     p->unk28 += v;
                 } else {
                     p->unk28 = 1.0f;
+                    i++;
                 }
-                i++;
             }
             arg0->unk8 += p->unk28;
             idx++;
@@ -269,7 +269,7 @@ s32 sumumbofx_entrypoint_5(Sumumbofx *arg0, f32 arg1) {
     }
     arg0->unk5A = ml_map_f(arg0->unk18, 0.0f, arg1, 0.0f, (f32)arg0->unk58);
     arg0->unk18 += time_getDelta();
-    return i < arg0->unk58;
+    return i >= arg0->unk58;
 }
 #endif
 
