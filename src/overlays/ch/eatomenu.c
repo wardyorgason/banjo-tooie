@@ -77,7 +77,54 @@ void func_80800150_chcheatomenu(Actor *arg0, void *arg1) {
     }
 }
 
+extern s16 D_808008E4_chcheatomenu[3];
+extern s16 D_808008EC_chcheatomenu[3];
+extern s16 D_808008F4_chcheatomenu[3];
+void func_800D3F58(s32, s32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/eatomenu/func_80800194_chcheatomenu.s")
+#else
+// NONMATCHING: frame 8 bytes smaller and the loop counters swap s0/s1 (ours: i in s0, n in s1);
+// the guard compiles as bnez+bnez+b instead of bnez+beqzl, putting n++ in the branch delay slot;
+// and IDO folds (i-1)*3+4 into i*3+1 (same value) so the addiu after subu is 1/2 not 4/5
+void func_80800194_chcheatomenu(Actor *arg0, void *arg1, s32 arg2, s32 arg3) {
+    s32 i;
+    s32 n;
+
+    i = 1;
+    n = 0;
+    while (i != 0xD) {
+        if (func_800D3E14(i) == 0 && func_800D3DD0(i) == 0) {
+            i++;
+        } else {
+            if (n == arg2) {
+                break;
+            }
+            n++;
+            i++;
+        }
+    }
+    if (_gcnewoption_entrypoint_17(arg1, arg2) != 0) {
+        s16 sp[3] = D_808008E4_chcheatomenu;
+        _gcnewoption_entrypoint_13(arg1, arg2, (u32 *)sp);
+        _gcnewoption_entrypoint_12(arg1, arg2, (s16)((i - 1) * 3 + 4));
+        func_800D3F58(i, 1);
+    } else if (_gcnewoption_entrypoint_18(arg1, arg2) != 0) {
+        s16 sp[3] = D_808008EC_chcheatomenu;
+        _gcnewoption_entrypoint_13(arg1, arg2, (u32 *)sp);
+        _gcnewoption_entrypoint_12(arg1, arg2, (s16)((i - 1) * 3 + 5));
+        func_800D3F58(i, 0);
+    } else if (_gcnewoption_entrypoint_19(arg1, arg2) != 0) {
+        s16 sp[3] = D_808008F4_chcheatomenu;
+        _gcnewoption_entrypoint_13(arg1, arg2, (u32 *)sp);
+        _gcnewoption_entrypoint_12(arg1, arg2, (s16)(i * 3 + 3));
+    }
+    if (arg3 != 0) {
+        func_800D3FD4(1);
+    }
+}
+#endif
 
 void func_80800364_chcheatomenu(Actor *arg0, OptionState *arg1) {
     s32 var_s2;
