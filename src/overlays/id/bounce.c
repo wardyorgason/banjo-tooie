@@ -79,7 +79,7 @@ extern void _idbounce_entrypoint_2();
 f32 func_80800000_idbounce(void);
 s32 func_80800874_idbounce(s32);
 s32 func_808008B4_idbounce(void);
-void idbounce_entrypoint_0(s32, s16 *, s16 *, s32, s32, s32);
+void idbounce_entrypoint_0(s32, s16 *, s16 *, s32, IdBounce *, s32);
 void idbounce_entrypoint_1(s32, IdBouncePt *, IdBouncePt *, s32, IdBounce *, s32);
 void idbounce_entrypoint_3(IdBounce *);
 void idbounce_entrypoint_4(IdBounce *, s32, s32, s32, s32);
@@ -103,7 +103,71 @@ f32 func_80800000_idbounce(void)
     return 1.0f;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_0.s")
+#else
+// NONMATCHING: frame 136 vs 128; sqrtf result spilled to the stack instead of kept in $f30; the
+// source pointer and the global D_8013546C+0x14 base are recomputed per access instead of kept in
+// s4/s2; force negation built as mul(f24 = -radius ...) with add.s instead of sub.s from 0.0f
+void idbounce_entrypoint_0(s32 arg0, s16 *arg1, s16 *arg2, s32 arg3, IdBounce *b, s32 arg5)
+{
+    u8 *st;
+    IdBouncePt *end;
+    IdBouncePt *p;
+    IdBouncePt *q;
+    f32 y0;
+    f32 z0;
+    f32 radius;
+    f32 yScale;
+    f32 zScale;
+    f32 damp;
+    f32 dist;
+    f32 force;
+    f32 dx;
+    f32 dz;
+    f32 vel;
+
+    end = arg2 + arg3;
+    y0 = b->unk4[0];
+    z0 = b->unk4[2];
+    yScale = b->unk40;
+    radius = b->unk20;
+    zScale = b->unk44;
+    damp = b->unk1C;
+    q = arg1;
+    p = arg2;
+    st = D_8013546C + 0x14;
+    if (p < end) {
+        do {
+            force = 0.0f;
+            if (st[1] != 0) {
+                dx = (f32)p->unk0 - y0;
+                dz = (f32)p->unk4 - z0;
+                dist = sqrtf(dx * dx + dz * dz);
+                if (dist < b->unk34) {
+                    force = 0.0f - radius;
+                } else if (dist < b->unk38) {
+                    force = 0.0f - radius * (1.0f - (dist - b->unk34) * b->unk3C);
+                }
+            }
+            vel = b->unk28[0];
+            b->unk28[0] = vel + (force + ((f32)(q->unk2 - p->unk2) * yScale - vel * zScale)) * damp;
+            p->unk2 = (s16)(s32)((f32)p->unk2 + b->unk28[0] * damp);
+            if (st[1] != 0 && st[2] == 0 && dist < b->unk34) {
+                vel = b->unk28[0];
+                if (2000.0f < vel) {
+                    vel = 2000.0f;
+                }
+                func_800F83E4(character_getActiveIndex(), vel);
+                st[2] = 1;
+            }
+            q++;
+            p++;
+            b->unk28++;
+        } while (p < end);
+    }
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/id/bounce/idbounce_entrypoint_1.s")
