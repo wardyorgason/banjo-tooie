@@ -428,7 +428,7 @@ void func_80800BFC_sumultiscore(MsData *arg0, s32 arg1, MsCell *arg2) {
             ply->slot = 0;
             arg2->unk6 = 0;
         } else {
-            arg2->unk5 = (s32)(mlAbsF(func_80013970((arg2->unk14 - (s32)arg2->unk14) * 752.0f)) * 255.99f);
+            arg2->unk5 = (s32)(mlAbsF(func_80013970((arg2->unk14 - (s32)arg2->unk14) * 720.0f)) * 255.99f);
         }
     }
 }
