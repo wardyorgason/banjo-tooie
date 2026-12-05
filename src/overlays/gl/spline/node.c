@@ -22,6 +22,7 @@ f32 func_800D7708(s32, f32, s32);
 f32 func_800C7AE4(void *, f32, f32);
 void *func_800D7520(s32);
 s32 func_800C04C8(s32, s32, s32, s32, s32);
+void _glsplinenode_entrypoint_0(s32, s32, s32);
 s32 _seqdat_entrypoint_0(s32, s32);
 s32 _glsplinefuncs_entrypoint_0(s32, s32 *, f32 *, void *, s32, f32 *, f32 *);
 void ml_vec3f_copy(f32 *, f32 *);
@@ -188,7 +189,7 @@ s32 glsplinenode_entrypoint_1(GlSplArg0 *arg0, GlSplActor *arg1, GlSplNode *node
                 arg1->unk1C = 0.0f;
             }
             if (node->uC.b.b21 == 1) {
-                func_800C04C8(node->uC.b.f8, node->u10.w.f6, node->u4.e.b6, node->u4.e.b7_4, (s32)glsplinenode_entrypoint_0);
+                func_800C04C8(node->uC.b.f8, node->u10.w.f6, node->u4.e.b6, node->u4.e.b7_4, (s32)_glsplinenode_entrypoint_0);
             }
             break;
         case 6:
