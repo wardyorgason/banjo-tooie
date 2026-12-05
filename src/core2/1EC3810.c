@@ -505,7 +505,7 @@ s32 func_800EA628(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1EC3810/func_800EAA2C.s")
 #else
-// NONMATCHING: s7/s8 swapped (ret vs arg4), local float arrays 8 bytes lower and end-pointer spill slot 8 higher, scheduling, .rodata vs D_80125E54; arg5/arg6 volatile only to stop them being promoted to registers
+// NONMATCHING: s7/s8 swapped (ret vs arg4), local float arrays 8 bytes lower and end-pointer spill slot 8 higher, scheduling, .rodata vs D_80125E54
 typedef s32 (*PropHitFn3)(Unk80132ED0 *, f32 *, f32 *, f32, s32, s32, s32);
 typedef struct {
     void *unk0;
@@ -515,7 +515,7 @@ typedef PropHitTable3 *(*PropHitGetter3)(void);
 
 extern s32 func_800AC848(void *, void *, f32 *, f32 *, f32, f32 *, f32 *, f32, s32, s32, s32);
 
-s32 func_800EAA2C(void *arg0, f32 *arg1, f32 *arg2, f32 arg3, s32 arg4, volatile s32 arg5, volatile s32 arg6) {
+s32 func_800EAA2C(void *arg0, f32 *arg1, f32 *arg2, f32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     PropEnt *e;
     PropEnt *end;
     Actor *actor;
