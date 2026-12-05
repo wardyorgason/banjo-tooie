@@ -339,7 +339,7 @@ void func_80800AEC_chfriesstand(Actor* arg0, s32 arg1, s32 arg2)
     func_8010D254(sp28);
     ml_vec3f_copy(sp34, arg0->position);
     ml_translateAngleDist(sp34, arg0->rotation[1], 255.0f);
-    if (ml_vec3f_distance(sp28, sp34) < 50.0f) {
+    if (50.0f < ml_vec3f_distance(sp28, sp34)) {
         func_80090708(0);
         func_8008F8B0();
         func_8008F904(func_8010D5DC, (s32)arg0->unk0);
