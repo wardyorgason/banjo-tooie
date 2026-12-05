@@ -200,7 +200,39 @@ s32 func_800298E4(Unk1E411A0_Obj *arg0, void *arg1, s32 arg2)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029A04.s")
+#else
+// NONMATCHING: -O0 original; every argument and local is spilled to the frame and reloaded (frame 0x20 vs 0x28, the
+// build keeps arg0 in s0), the store order differs and the build uses `beqzl`/`bnezl`
+Unk1E411A0_Obj *func_80029A04(Unk1E411A0_Obj *arg0, u8 arg1, u8 arg2, u8 arg3, void *arg4)
+{
+    Unk1E411A0_Obj *node;
+
+    node = arg0->unk6C;
+    if (arg0->unk88 < arg0->unk89) {
+        return NULL;
+    }
+    if (node != NULL) {
+        arg0->unk6C = node->unk0;
+        node->unk0 = NULL;
+        if (arg0->unk64 == NULL) {
+            arg0->unk64 = node;
+        } else {
+            arg0->unk68->unk0 = node;
+        }
+        arg0->unk68 = node;
+        node->unk35 = arg3;
+        node->unk36 = arg1;
+        node->unk37 = arg2;
+        node->unk14 = node;
+        node->unk28 = 0;
+        arg0->unk89++;
+        func_800E9070(arg4, 1);
+    }
+    return node;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029B18.s")
