@@ -116,7 +116,7 @@ s32 func_800D2398(Struct_8011AFB0 *arg0, s32 arg1)
     slot = func_800D21F0(arg1, arg0->unk0);
     ret = (slot >= 0);
     if (ret) {
-        ret = !func_800FA8E8(slot, arg0->unk1);
+        ret = (func_800FA8E8(slot, arg0->unk1) == 1);
     }
     return ret;
 }
