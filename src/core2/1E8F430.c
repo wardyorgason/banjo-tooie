@@ -53,7 +53,7 @@ extern UNK80128180 D_80128180;
 
 /* prototypes for this file's not-yet-decompiled functions */
 void func_800B5C7C(s32);
-s32 func_800B5E74(s32);
+s32 func_800B5E74(u8);
 s32 func_800B5FE4();
 void func_800B60C0(GraphicsBuffers*, f32*, f32*, f32);
 void func_800B7174(UNKTEXTSTRUCT*);
@@ -168,7 +168,94 @@ void func_800B5E3C(void) {
     }
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5E74.s")
+#else
+// NONMATCHING: jump-table labels (.rodata vs jtbl_80125640/80125660, inner table lw offset 32)
+s32 func_800B5E74(u8 arg0) {
+    s32 state = D_80128180.unk1C;
+    D_80128180.unk1C = 0;
+    switch (state) {
+    case 2:
+        D_80128180.unk24 = arg0;
+        D_80128180.unk1C = 3;
+        break;
+    case 3:
+        D_80128180.unk25 = arg0;
+        D_80128180.unk1C = 4;
+        break;
+    case 4:
+        D_80128180.unk26 = arg0;
+        break;
+    case 5:
+        D_80128180.unk27 = arg0;
+        break;
+    case 6:
+        D_80128180.unk28 = arg0;
+        D_80128180.unk1C = 7;
+        break;
+    case 7:
+        D_80128180.unk28 = D_80128180.unk28 | (arg0 << 8);
+        D_80128180.unk1C = 8;
+        break;
+    case 8:
+        D_80128180.unk2A = arg0;
+        break;
+    case 1:
+        switch (arg0) {
+        case 0x6C:
+            D_80128180.unk1E = 0;
+            break;
+        case 0x68:
+            D_80128180.unk1E = 1;
+            break;
+        case 0x6A:
+            D_80128180.unk20 = 2;
+            D_80128180.unk1D = 0;
+            break;
+        case 0x61:
+            D_80128180.unk1C = 5;
+            break;
+        case 0x63:
+            D_80128180.unk1C = 2;
+            break;
+        case 0x69:
+            D_80128180.unk1C = 6;
+            break;
+        case 0x70:
+            break;
+        case 0x62:
+        case 0x64:
+        case 0x65:
+        case 0x66:
+        case 0x67:
+        case 0x6B:
+        case 0x6D:
+        case 0x6E:
+        case 0x6F:
+        default:
+            return 0;
+        }
+        break;
+    default:
+        switch (arg0) {
+        case 0xFD:
+            D_80128180.unk1C = 1;
+            break;
+        case 0xFE:
+            D_80128180.unk1D = 1;
+            break;
+        case 0xFF:
+            D_80128180.unk1D = 2;
+            break;
+        default:
+            return 0x21;
+        }
+        break;
+    }
+    return 1;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E8F430/func_800B5FE4.s")
