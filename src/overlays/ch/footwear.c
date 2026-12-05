@@ -151,9 +151,9 @@ void func_808000B8_chfootwear(Actor* this)
 #else
 // NONMATCHING: only frame size, arg spill slots, register names and sb/call order differ
 typedef struct {
-    u8 pad0[0x16];
-    u16 unk16;
-    u8 pad18[0xC];
+    u8 pad0[0x1A];
+    u16 unk1A;
+    u8 pad1C[0x8];
     u32 unk24;
 } ChFootwearActorLocal;
 
@@ -162,8 +162,8 @@ s32 func_80800364_chfootwear(Actor* arg0, s32 arg1, Actor* arg2)
     if (arg1 == 0x3E) {
         if (!(((ChFootwearActorLocal*)arg2)->unk24 >> 22)) {
             if (flag_getValue(0x64F) != 0) {
-                if (func_80800664_chfootwear((s32)arg0, (u32)((ChFootwearActorLocal*)arg2)->unk16 >> 5) != 0) {
-                    *(u8*)((u8*)arg0 + 0x79) = ((u32)((ChFootwearActorLocal*)arg2)->unk16 >> 5) << 4 | (*(u8*)((u8*)arg0 + 0x79) & 0xF0F);
+                if (func_80800664_chfootwear((s32)arg0, (u32)((ChFootwearActorLocal*)arg2)->unk1A >> 5) != 0) {
+                    *(u8*)((u8*)arg0 + 0x79) = ((u32)((ChFootwearActorLocal*)arg2)->unk1A >> 5) << 4 | (*(u8*)((u8*)arg0 + 0x79) & 0xF0F);
                     func_80800424_chfootwear(arg0, 2);
                     return 1;
                 }
