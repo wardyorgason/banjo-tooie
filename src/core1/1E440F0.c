@@ -50,7 +50,43 @@ void func_8002C5F0(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E440F0/func_8002C5F8.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E440F0/func_8002CC9C.s")
+#else
+// NONMATCHING: -O0 original: args and the object pointer are homed to the stack and reloaded (mine keeps them in
+// s0/a3), 0x28 frame vs 0x20, empty delay slots, dead `b; nop` tails. Same calls (func_8002C5C0 then bcopy) in the
+// same order and on the same side of the stores, same offsets/widths.
+s32 func_8002CC9C(Unk1E440F0 *arg0, s32 arg1, Unk1E440F0Hdr *arg2) {
+    if (arg1 == 5) {
+        arg0->unk20 = arg2;
+        arg0->unk3C = arg2->unk0;
+        arg0->unk30 = 0;
+        arg2->unk4 = (arg2->unk4 / 9) * 9;
+        arg0->unk24 = (arg2->unk34 * 2) * arg2->unkB8 * 8;
+        if (func_8002C5C0(&arg2->unk8)) {
+            arg0->unk14 = arg2->unk8;
+            arg0->unk18 = arg2->unkC;
+            arg0->unk1C = arg2->unk10;
+            bcopy(&arg2->unk14, (void *)arg0->unk10, 0x20);
+        } else {
+            arg0->unk1C = 0;
+            arg0->unk18 = 0;
+            arg0->unk14 = 0;
+        }
+    } else if (arg1 == 4) {
+        arg0->unk34 = 0;
+        arg0->unk38 = 1;
+        arg0->unk30 = 0;
+        if (arg0->unk20 != 0) {
+            arg0->unk3C = arg0->unk20->unk0;
+            if (func_8002C5C0(&arg0->unk20->unk8)) {
+                arg0->unk1C = arg0->unk20->unk10;
+            }
+        }
+    }
+    return 0;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E440F0/func_8002CE70.s")
