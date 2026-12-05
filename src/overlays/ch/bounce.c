@@ -445,7 +445,7 @@ void chbounce_entrypoint_8(Actor* arg0) {
                 ml_vec3f_set_length(v, 800.0f);
                 mag = 800.0f;
             }
-            if ((mag < 200.0f && 10.0f < sp48[1]) || mag < 10.0f) {
+            if ((mag < 200.0f && 0.75f < sp48[1]) || mag < 10.0f) {
                 mem->unk26 = (u8)((mem->unk26 & 0xFF1F) | 0x40);
                 mem->unk24 |= 0x80;
                 if (def->unk0 & 0x10) {
