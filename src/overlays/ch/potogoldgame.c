@@ -386,7 +386,220 @@ void func_80800434_chpotogoldgame(Actor* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/potogoldgame/func_80800A94_chpotogoldgame.s")
+#else
+// NONMATCHING: registers, jump table / rodata labels, 0xB held in v0 for the later state compare, one return-0 branch shape
+extern s16 func_800D211C(s32);
+extern void func_808010A0_chpotogoldgame(Actor*);
+extern void func_8080111C_chpotogoldgame(Actor*);
+extern void func_8080227C_chpotogoldgame(Actor*);
+extern Actor* func_80108528(s32, f32[3], s32, Actor**);
+extern void _chappearfx_entrypoint_1(Actor*, s32, s32, f32);
+extern s32 func_800F7B9C(s32, u32);
+extern void func_800C0850(void);
+extern void _gcfrontend_entrypoint_10(void);
+
+s32 func_80800A94_chpotogoldgame(Actor* arg0, s32 arg1, s32 arg2)
+{
+    Actor* child;
+
+    switch (arg1) {
+    case 0x3D:
+        if (arg0->unk64_20) {
+            return 0;
+        }
+        child = func_80108528(0x1CD, arg0->position, 0, &arg0);
+        child->unk74_7 = 0x32;
+        arg0->unk64_20 = 1;
+        if (arg2 == 0) {
+            _chappearfx_entrypoint_1(child, 0x20, 0, 1.0f);
+        }
+        return 1;
+    case 0x30:
+        switch (((s16*)&arg2)[0]) {
+        case 0x141F:
+        case 0x1420:
+        case 0x1421:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x89);
+            }
+            return arg0->actorData[2];
+        case 0x1422:
+        case 0x1423:
+        case 0x1424:
+            return arg0->actorData[2];
+        case 0x1425:
+            return func_800D211C(0x89);
+        case 0x13D2:
+        case 0x13D3:
+        case 0x13D4:
+        case 0x13D5:
+        case 0x13D6:
+        case 0x13D9:
+        case 0x141E:
+            return func_8080206C_chpotogoldgame(arg0);
+        case 0x13D7:
+        case 0x13D8:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x84);
+            }
+            return func_8080206C_chpotogoldgame(arg0);
+        case 0x13CD:
+        case 0x13CF:
+            switch (((s16*)&arg2)[1]) {
+            case 1:
+                return 0x2D;
+            case 2:
+                return 0x5A;
+            default:
+                return 0x4B;
+            }
+        case 0x13D0:
+            if (((s16*)&arg2)[1]) {
+                return 0x2D;
+            }
+            return 0x5A;
+        case 0x13D1:
+            return func_800D211C(0x84);
+        case 0x1438:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x84);
+            }
+            return 0x2D;
+        case 0x1439:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x89);
+            }
+            return 0x2D;
+        case 0x143A:
+            return func_8080206C_chpotogoldgame(arg0);
+        case 0x143D:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x89);
+            }
+            return arg0->actorData[2];
+        case 0x143C:
+            return arg0->actorData[2];
+        case 0x143B:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x89);
+            }
+            return arg0->actorData[2];
+        case 0x1440:
+            return func_8080206C_chpotogoldgame(arg0);
+        case 0x143F:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x84);
+            }
+            return func_8080206C_chpotogoldgame(arg0);
+        case 0x143E:
+            return arg0->actorData[2];
+        case 0x1441:
+            if (((s16*)&arg2)[1]) {
+                return func_800D211C(0x84);
+            }
+            return func_8080206C_chpotogoldgame(arg0);
+        }
+        return 1;
+    case 0x2E:
+        switch (((s16*)&arg2)[0]) {
+        case 0xCEC:
+            func_80800434_chpotogoldgame(arg0, 7);
+            return 1;
+        case 0x13CD:
+        case 0x13CF:
+        case 0x13D0:
+        case 0x13D1:
+        case 0x1425:
+            if (((s16*)&arg2)[1]) {
+                func_80800434_chpotogoldgame(arg0, 6);
+            } else {
+                func_80800434_chpotogoldgame(arg0, 0xC);
+            }
+            return 1;
+        case 0x13D3:
+            func_808010A0_chpotogoldgame(arg0);
+            func_80800434_chpotogoldgame(arg0, 9);
+            return 1;
+        case 0x13D6:
+        case 0x1423:
+            func_808010A0_chpotogoldgame(arg0);
+            func_80800434_chpotogoldgame(arg0, 0xA);
+            return 1;
+        case 0x13D4:
+        case 0x1424:
+            func_808010A0_chpotogoldgame(arg0);
+            func_80800434_chpotogoldgame(arg0, 0xB);
+            return 1;
+        case 0x13D2:
+        case 0x13D5:
+        case 0x13D7:
+        case 0x13D8:
+        case 0x13D9:
+        case 0x141E:
+        case 0x141F:
+        case 0x1420:
+        case 0x1421:
+        case 0x1422:
+            func_808010A0_chpotogoldgame(arg0);
+            func_80800434_chpotogoldgame(arg0, 5);
+            return 1;
+        case 0x141D:
+            func_8080227C_chpotogoldgame(arg0);
+            func_800F7B9C(character_getActiveIndex(), 0x93);
+            return 1;
+        case 0x1438:
+        case 0x1439:
+            func_80800434_chpotogoldgame(arg0, 6);
+            return 1;
+        case 0x143A:
+        case 0x143B:
+        case 0x143C:
+        case 0x143D:
+        case 0x143E:
+        case 0x143F:
+        case 0x1440:
+        case 0x1441:
+            func_808010A0_chpotogoldgame(arg0);
+            func_8080219C_chpotogoldgame(arg0, 0x1442, 0x4E);
+            return 1;
+        case 0x1442:
+            if (((s16*)&arg2)[1]) {
+                func_80800434_chpotogoldgame(arg0, 6);
+            } else {
+                func_8080227C_chpotogoldgame(arg0);
+                func_800C0850();
+                _gcfrontend_entrypoint_10();
+            }
+            return 1;
+        }
+        return 1;
+    case 0xB:
+        if (arg2 == 5 && arg0->unk70_10 == 0xB) {
+            func_8080111C_chpotogoldgame(arg0);
+            return 4;
+        }
+        if (arg2 == 0) {
+            func_80800434_chpotogoldgame(arg0, 4);
+            return 4;
+        }
+        if (arg2 == 3 || arg2 == 5) {
+            func_80800434_chpotogoldgame(arg0, 5);
+            return 4;
+        }
+        func_80800434_chpotogoldgame(arg0, 5);
+        return 4;
+    case 0x95:
+        if (arg0->unk70_10 == 4) {
+            func_80108B04(arg0, 1);
+            arg0->unk64_20 = 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 extern Actor* func_80106790(Unk80132ED0*);
 

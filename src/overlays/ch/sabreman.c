@@ -427,7 +427,147 @@ void func_80800218_chsabreman(Actor *arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/sabreman/func_808008C8_chsabreman.s")
+#else
+// NONMATCHING: jump table / rodata labels; bit 5 test of the word at 0x78 is andi+beqzl instead of sll 26+bgezl
+void func_80800D30_chsabreman(Actor*, s32);
+void func_80801010_chsabreman(Actor*, s32);
+void func_808016E4_chsabreman(Actor*);
+s32 func_8080167C_chsabreman(Actor*, s32, s32);
+extern s32 _chsabreman_entrypoint_0[];
+s32 _subaddietaxi_entrypoint_2(Actor*, s32);
+s32 _subaddietaxi_entrypoint_13(Actor*, s32, s32*, s32);
+void func_800FC660(s32);
+void func_800F8300(s32, s32, f32*);
+Actor* func_801084B0(s32, Actor**);
+void _subaddielink_entrypoint_1(s32*, s32);
+Unk80132ED0* _chlifeforcespell_entrypoint_1(Actor**, f32*, s32, f32, s32);
+void func_800C01A8(s16, s32);
+void collectable_spawnItem(u32, s32, f32*, u32, Unk80132ED0*);
+void _subaddiepalette_entrypoint_4(Actor*, void*);
+
+s32 func_808008C8_chsabreman(Actor *arg0, s32 arg1, s32 arg2)
+{
+    SabremanMem *mem;
+    Actor *child;
+
+    switch (arg1)
+    {
+    case 0x3E:
+        if (flag_getMultipleValue(0x1CA, 2) == 2)
+        {
+            if (_subaddietaxi_entrypoint_2(arg0, 0xB))
+            {
+                func_808011F8_chsabreman(arg0, 0xD);
+                return 1;
+            }
+        }
+        break;
+    case 0x40:
+        if (flag_getMultipleValue(0x1CA, 2) == 1)
+        {
+            if (arg0->unk70_10 == 5)
+            {
+                func_800FC660(0xE);
+                func_808011F8_chsabreman(arg0, 7);
+                _subaddieDll_entrypoint_4(arg0, 1);
+                *(s32 *)((u8 *)arg0 + 0x50) = *(s32 *)((u8 *)arg0 + 0x50) + 1;
+                if (*(s32 *)((u8 *)arg0 + 0x50) == 3)
+                {
+                    func_800F8300(character_getActiveIndex(), 2, arg0->position);
+                }
+            }
+        }
+        break;
+    case 0x3D:
+        mem = (SabremanMem *)actor_getAdditionalMem(arg0, 0);
+        switch (arg2)
+        {
+        case 0:
+            child = func_801084B0(0x1FE, &arg0);
+            _subaddielink_entrypoint_1(mem->unk810, child->unk0);
+            func_80102FDC(child, arg0->scale);
+            child->unk3C = arg0->unk0;
+            break;
+        case 1:
+            arg0->unk3C = _chlifeforcespell_entrypoint_1(&arg0, arg0->position, 100, 4.0f, 0x12);
+            func_808017D8_chsabreman(arg0, 0x1B, 0x30);
+            break;
+        }
+        break;
+    case 0x2E:
+        switch (arg0->unk70_10)
+        {
+        case 6:
+            func_808016E4_chsabreman(arg0);
+            func_808011F8_chsabreman(arg0, 5);
+            _subaddieDll_entrypoint_4(arg0, 0);
+            break;
+        case 0xB:
+            func_808016E4_chsabreman(arg0);
+            func_808011F8_chsabreman(arg0, 0xA);
+            break;
+        case 0x18:
+            func_808011F8_chsabreman(arg0, 0x17);
+            break;
+        }
+        if (*(s16 *)&arg2 == 0x1275)
+        {
+            func_800C01A8(100, 0);
+            func_808017D8_chsabreman(arg0, 8, 0x2030);
+            collectable_spawnItem(0x3F, 1, NULL, 1, NULL);
+        }
+        break;
+    case 0xB:
+        if (arg2 == 8)
+        {
+            func_808016E4_chsabreman(arg0);
+            func_808011F8_chsabreman(arg0, 0x13);
+            return 4;
+        }
+        return 3;
+    case 0x44:
+        func_80801010_chsabreman(arg0, arg2);
+        break;
+    case 0x4B:
+        func_80108B04(arg0, 1);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        func_808011F8_chsabreman(arg0, 2);
+        arg0->unk58 = 14.0f;
+        break;
+    case 0x4C:
+        arg0->unk3C = NULL;
+        break;
+    case 0x52:
+        _gcdialogcamera_entrypoint_3(D_80801BE8_chsabreman, arg0->scale);
+        break;
+    case 0x1F:
+        func_80800D30_chsabreman(arg0, arg2);
+        break;
+    case 0x57:
+        return func_8080167C_chsabreman(arg0, arg2 & 0xFFFF, ((u32)arg2 & 0xFFFF0000) >> 16);
+    case 0x95:
+        *(s32 *)((u8 *)arg0 + 0x50) = 0;
+        if (_glcutDll_entrypoint_20() || _subaddietaxi_entrypoint_13(arg0, 0xB, _chsabreman_entrypoint_0, 3))
+        {
+            func_80800030_chsabreman(arg0);
+            break;
+        }
+        if (*(u32 *)((u8 *)arg0 + 0x78) & 0x20)
+        {
+            actor_mark_delete(arg0);
+        }
+        break;
+    case 0x29:
+        _subaddiepalette_entrypoint_4(arg0, actor_getAdditionalMem(arg0, 0));
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 void func_80800CDC_chsabreman(Actor *arg0, void *arg1)
 {
