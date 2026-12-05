@@ -37,16 +37,7 @@ void func_8001C2F0(void) {
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33E20/inflate_stored.s")
 
-#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33E20/inflate_fixed.s")
-#else
-// NONMATCHING: -O0 fragment of the hand-written inflate routine: saves $ra/$s6 into the caller's frame, uses $s6 as implicit state for inflate_codes; same jal and args
-s32 inflate_fixed(void)
-{
-    inflate_codes(D_8007C714, D_8007D0D8, 7, 5);
-    return 0;
-}
-#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E33E20/huft_build.s")
 
