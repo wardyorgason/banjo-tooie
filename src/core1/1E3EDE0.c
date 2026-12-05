@@ -94,7 +94,29 @@ Gfx *func_80028520(Unk1E3EDE0_Ctx *arg0, s32 arg1, u8 *arg2, u32 arg3, Gfx *arg4
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800286FC.s")
+#else
+// NONMATCHING: -O0 original (everything spilled to the stack, unfilled delay slots, dead b/nop tails)
+Gfx *func_800286FC(Unk1E3EDE0_Hdr *arg0, s32 arg1, s32 arg2, Gfx *arg3)
+{
+    Gfx *gfx;
+    s16 half;
+    u32 addr;
+
+    gfx = arg3;
+    half = arg2 >> 8;
+    gfx->words.w0 = 0xB000020;
+    gfx->words.w1 = osVirtualToPhysical((u8 *)arg0 + 8);
+    gfx++;
+    gfx->words.w0 = ((arg0->unk28 & 0xFF) << 16) | 0x0E000000 | (*(s16 *)((u8 *)arg0 + 2) & 0xFFFF);
+    addr = arg0->unk2C[arg1];
+    gfx->words.w1 = (osVirtualToPhysical((void *)addr) & 0xFFFFFF) | ((u32)(u8)half << 24);
+    arg0->unk28 = 0;
+    gfx++;
+    return gfx;
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800287FC.s")
@@ -126,7 +148,30 @@ f32 func_800287FC(Unk1E3EDE0* arg0, s32 arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_800288C0.s")
+#else
+// NONMATCHING: -O0 original (argument/result spills, scheduling, registers, dead b/nop tail)
+void func_800288C0(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4)
+{
+    f32 s;
+    f32 c;
+    f32 t;
+
+    if (arg0 - 200.0f <= arg1)
+    {
+        arg1 = arg0 - 200.0f;
+    }
+    s = func_80013C48(arg1 * D_80041D10, arg0);
+    c = s * s;
+    t = s * D_80041D14 / arg2;
+    arg3[0] = c / (1.0f + c + t);
+    arg3[1] = arg3[0] * 2.0f;
+    arg3[2] = arg3[0];
+    arg4[1] = (c - 1.0f) * 2.0f / (1.0f + c + t);
+    arg4[2] = ((1.0f + c) - t) / ((1.0f + c) + t);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3EDE0/func_80028A24.s")
 
