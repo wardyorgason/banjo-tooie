@@ -190,7 +190,7 @@ void func_80800410_chquizremotectrl(Actor *arg0, void *arg1)
     ml_translateAngleDist_3D(sp30, -sp24[0], sp24[1], arg0->unk54 * ((QuizRemoteCtrlLocal *)arg0)->unk24);
     switch (arg0->unk70_10) {
         case 1:
-            sp3C = ml_map_f(((QuizRemoteCtrlLocal *)arg0)->unk34, 0.0f, 0.0f, 1.0f, 0.0f);
+            sp3C = ml_map_f(((QuizRemoteCtrlLocal *)arg0)->unk34, 1.0f, 0.0f, 1.0f, 0.0f);
             D_80800664_chquizremotectrl = sp3C * 360.0f;
             break;
         case 2:
