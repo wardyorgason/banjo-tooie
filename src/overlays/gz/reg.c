@@ -275,11 +275,11 @@ void func_80800000_gzreg(u32 mask, char* name, GzRegEntry* entry)
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/func_808000CC_gzreg.s")
 #else
 // NONMATCHING: -O0 original: no f12 reload from arg home slot; jump-table and string relocs name .rodata/R_ symbols, not jtbl_/R_
-s32 func_800F21C4(char*, f32);
+s32 func_800F21C4(f32);
 
 void func_808000CC_gzreg(char* dst, f32 val)
 {
-    s32 ret = func_800F21C4(dst, val);
+    s32 ret = func_800F21C4(val);
 
     switch (ret) {
     case 0:
