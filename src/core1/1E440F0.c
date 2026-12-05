@@ -189,7 +189,7 @@ u8 *func_8002C5F8(Unk1E440F0 *arg0, s16 *arg1, s32 arg2, u8 *arg3) {
 #else
 // NONMATCHING: -O0 original: args and the object pointer are homed to the stack and reloaded (mine keeps them in
 // s0/a3), 0x28 frame vs 0x20, empty delay slots, dead `b; nop` tails. Same calls (func_8002C5C0 then bcopy) in the
-// same order and on the same side of the stores, same offsets/widths.
+// same order and on the same side of the stores, same offsets/widths, same signed `div` by 9.
 s32 func_8002CC9C(Unk1E440F0 *arg0, s32 arg1, Unk1E440F0Hdr *arg2) {
     if (arg1 == 5) {
         arg0->unk20 = arg2;
