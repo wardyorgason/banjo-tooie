@@ -179,7 +179,7 @@ void func_808000EC_chfiregen(Actor* arg0) {
         if (s->unk30 <= 0.95f) {
             s->unk30 += 0.05f;
         }
-        if (s->unk34 <= 0.84f) {
+        if (s->unk34 <= 0.840000033f) {
             s->unk34 += 0.16f;
         }
         arg0->unk54 += 0.0075f;
