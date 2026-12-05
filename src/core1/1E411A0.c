@@ -279,7 +279,28 @@ s16 func_80029D54(Unk1E411A0_Obj *arg0, Unk1E411A0_ObjS16 *arg1)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029E64.s")
+#else
+// NONMATCHING: -O0 original; the 0x80 bit and both clamp results are spilled to frame slots and reloaded (frame 0x18
+// vs none), and every clamp step is a separate `b; nop` tail
+u8 func_80029E64(Unk1E411A0_Obj *arg0, Unk1E411A0_Obj *arg1)
+{
+    s32 bit;
+    s32 v;
+    s32 r;
+
+    bit = arg1->unk60[arg0->unk35].unk6 & 0x80;
+    v = (s32)((f32)((arg1->unk60[arg0->unk35].unk6 & 0x7F) + (s32)(arg1->unk7C * 127.0f)) * arg1->unk80);
+    r = (v < 0x80) ? v : 0x7F;
+    if (r < 0) {
+        r = 0;
+    } else {
+        r = (v < 0x80) ? v : 0x7F;
+    }
+    return (u8)(r | bit);
+}
+#endif
 
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E411A0/func_80029F5C.s")
