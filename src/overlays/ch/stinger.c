@@ -196,7 +196,7 @@ void func_80800420_chstinger(Actor *arg0) {
             func_8010AA78(arg0->position);
         }
         func_80800218_chstinger(arg0);
-        arg0->rotation[1] = ml_normalizeAngle_f(arg0->rotation[1] + sp40 * 1200.0f);
+        arg0->rotation[2] = ml_normalizeAngle_f(arg0->rotation[2] + sp40 * 1200.0f);
         func_80103014(arg0);
         actor_enableCollision(arg0);
         func_800CB840(4, (s32)arg0);
