@@ -1,6 +1,13 @@
 #include "common.h"
 #include "su/expression.h"
 #include "ca/pod.h"
+#include "su/baddieaudioquick.h"
+
+extern s32 func_8008FB10(f32*, f32, f32, f32);
+extern s32 func_800902E4(f32*, f32, s32, Actor**);
+extern s32 func_800F55FC(s32);
+extern s32 _glcutDll_entrypoint_19(u32);
+extern void _chbadshad_entrypoint_1(Actor*, f32*, f32);
 
 extern ActorData D_808010E8_chnastycavemen;
 ActorData* chnastycavemen_entrypoint_0()
@@ -245,7 +252,87 @@ void func_808004C4_chnastycavemen(Actor* arg0)
 }
 #endif
 
+extern s32 D_80801138_chnastycavemen[];
+extern s32 D_80801144_chnastycavemen[];
+extern s32 D_80801150_chnastycavemen[];
+extern s32 D_80801158_chnastycavemen[];
+extern s32 D_80801164_chnastycavemen[];
+extern s32 D_80801174_chnastycavemen[];
+extern s32 D_8080117C_chnastycavemen[];
+extern s32 D_8080118C_chnastycavemen[];
+
+// NONMATCHING: see notes/ds1-func_80016C00.md (nastycavemen)
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/nastycavemen/func_8080067C_chnastycavemen.s")
+#else
+// NONMATCHING: func_80101E14's f32 argument is passed in $a1 by the original and comes from .rodata here instead of a
+// float register (the file's float literals are not at their R_ labels yet); jtbl label vs .rodata; registers only else
+void func_8080067C_chnastycavemen(Actor* arg0)
+{
+    u8* mem = actor_getAdditionalMem(arg0, 0);
+    void* cut = (void*)_glcutDll_entrypoint_19(0x34);
+    s32 state;
+
+    if (arg0->unk70_10 != 6) {
+        func_8008FB10(arg0->position, 50.0f, 0.0f, 100.0f);
+        if ((s32)(func_800F55FC(character_getActiveIndex()) << 4) < 0) {
+            func_800902E4(arg0->position, -1.0f, 0x1D9, &arg0);
+        }
+    }
+    state = arg0->unk70_10;
+    switch (state) {
+    case 1:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801138_chnastycavemen, 0.6f);
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801144_chnastycavemen, 0.05f);
+        if (func_80800194_chnastycavemen(arg0, character_getActiveIndex())) {
+            _subaddieaudioquick_entrypoint_2(arg0, arg0->position, D_80801150_chnastycavemen);
+            func_80800268_chnastycavemen(arg0, 2, 0);
+        }
+        break;
+    case 2:
+        _subaddieaudioquick_entrypoint_3(arg0, arg0->position, D_80801158_chnastycavemen, 0.01f);
+        if (func_80101DDC(arg0)) {
+            if (cut != NULL) {
+                func_80800268_chnastycavemen(arg0, 4, cut);
+            } else {
+                func_80800268_chnastycavemen(arg0, 3, cut);
+            }
+        }
+        break;
+    case 3:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_80801174_chnastycavemen, D_80801164_chnastycavemen);
+        if ((s32)(*(u32*)((u8*)arg0 + 0x74) << 1) < 0 && (s32)(*(u32*)((u8*)arg0 + 0x74) << 2) < 0) {
+            if (!func_8080010C_chnastycavemen(arg0)) {
+                _capod_entrypoint_14();
+            }
+            *(u8*)((u8*)arg0 + 0x74) &= ~0x20;
+            *(u8*)((u8*)arg0 + 0x74) = (*(u8*)((u8*)arg0 + 0x74) & ~0x40) | ((*(u32*)((u8*)arg0 + 0x74) >> 31) << 6);
+        }
+        break;
+    case 4:
+        _subaddieaudioquick_entrypoint_4(arg0, arg0->position, D_8080118C_chnastycavemen, D_8080117C_chnastycavemen);
+        if (func_80101E14(arg0, 0.0367f)) {
+            *(u8*)((u8*)arg0 + 0x65) |= 0x10;
+        }
+        if (func_80101DDC(arg0)) {
+            func_80800268_chnastycavemen(arg0, 5, cut);
+        }
+        break;
+    case 5:
+        func_808003FC_chnastycavemen(arg0);
+        break;
+    case 6:
+        arg0->position[1] = -5000.0f;
+        break;
+    }
+    func_808004C4_chnastycavemen(arg0);
+    if (arg0->unk70_10 == 5) {
+        _chbadshad_entrypoint_1(arg0, arg0->position, 1.0f);
+    } else if (arg0->unk70_10 != 6) {
+        _chbadshad_entrypoint_1(arg0, arg0->position, 1.0f);
+    }
+}
+#endif
 
 extern s32 func_800EA090(void);
 extern s32 activePlayer_includedInTransformMask(s32);
