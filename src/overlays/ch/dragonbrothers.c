@@ -143,6 +143,21 @@ extern Vec3f D_80805614_chdragonbrothers;
 extern f32 D_80805620_chdragonbrothers[];
 extern f32 D_80805630_chdragonbrothers[];
 extern f32 D_80805640_chdragonbrothers[];
+s32 activePlayer_includedInTransformMask(s32);
+s32 func_800C067C(s32);
+s32 func_8010CB0C(f32*, u32, u32, u32);
+s32 func_80101E4C(Actor*, f32*);
+void func_800E1610(s32, f32, f32, f32 *);
+s32 _subaddieaudioquick_entrypoint_3(Actor*, f32*, u32*, f32);
+extern f32 D_80805650_chdragonbrothers[];
+extern f32 D_8080565C_chdragonbrothers[];
+extern f32 D_80805668_chdragonbrothers[];
+extern f32 D_80805694_chdragonbrothers[];
+extern s32 D_808053C8_chdragonbrothers[];
+extern s32 D_808053E0_chdragonbrothers[];
+extern s32 D_80805410_chdragonbrothers[];
+extern s32 D_80805424_chdragonbrothers[];
+extern u32 D_80805678_chdragonbrothers[];
 
 typedef struct {
     /* 0x00 */ u8 pad0[0x20];
@@ -1348,7 +1363,362 @@ s32 func_80802534_chdragonbrothers(s32 arg0)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/dragonbrothers/func_80802574_chdragonbrothers.s")
+#else
+// NONMATCHING: frame 136 vs 128 and stack slots, temp registers, delay-slot scheduling and branch-likely vs plain branches at case ends, tail value reload (v0 vs t3), jump table and rodata float relocs
+void func_80802574_chdragonbrothers(Actor* arg0)
+{
+    f32 dt;
+    u8* mem;
+    f32* p28;
+    f32 sp6C[3];
+    f32 sp60[3];
+    f32 sp54[3];
+    f32 sp40[3];
+    f32 sp34[3];
+    f32 k;
+    s32 n;
+    s32 a0;
+    s32 st;
+
+    dt = time_getDelta();
+    mem = actor_getAdditionalMem(arg0, 0);
+    st = arg0->unk70_10;
+    if (st >= 5) {
+        if (mem[0x63] == 0) {
+            character_getCoords(*(s32*)(mem + 0x20), sp6C);
+            func_800F1EA4(sp6C, (f32*)(mem + 0x18));
+            *(f32*)((u8*)arg0 + 0x18) = *(f32*)((u8*)arg0 + 0x20);
+            *(f32*)((u8*)arg0 + 0x20) = *(f32*)(mem + 0x18);
+            if (mem[0x61] != 0) {
+                if (activePlayer_includedInTransformMask(0x10000) != 0) {
+                    if (mem[0x62] != 0) {
+                        mem[0x62] = 0;
+                        func_80800438_chdragonbrothers(arg0);
+                    }
+                } else {
+                    if (mem[0x62] == 0) {
+                        mem[0x62] = 1;
+                        func_808008C8_chdragonbrothers(arg0);
+                    }
+                }
+            }
+            switch (arg0->unk70_10) {
+                case 7:
+                case 8:
+                case 9:
+                case 10:
+                case 11:
+                case 12:
+                case 13:
+                case 14:
+                case 16:
+                case 17:
+                case 18:
+                    if (sp6C[1] < -200.0f || (sp6C[1] < -10.0f && ml_vec2f_magnitude_sq(sp6C) > 10824100.0f)) {
+                        if (mem[0x61] != 0) {
+                            mem[0x61] = 0;
+                            func_80800438_chdragonbrothers(arg0);
+                            func_808004A4_chdragonbrothers(arg0, 0);
+                        }
+                    } else {
+                        if (mem[0x61] == 0) {
+                            mem[0x61] = 1;
+                            func_808008C8_chdragonbrothers(arg0);
+                        }
+                    }
+                    break;
+                case 15:
+                    break;
+            }
+        }
+    }
+    p28 = arg0->position;
+    if (arg0->unk70_10 == 0x17) {
+        func_800EFCD8(sp60, arg0->rotation[1], 1000.0f * dt);
+        sp60[1] = 800.0f * dt;
+        ml_vec3f_add(arg0->position, sp60);
+    } else {
+        ml_vec3f_getVecFromYaw(arg0->position, arg0->rotation[1], 250.0f);
+        arg0->position[1] = -200.0f;
+    }
+    if (arg0->unk7A_8) {
+        if (mem[0x5C] == 2) {
+            if (flag_getValue(0x406) == 0) {
+                func_80800B9C_chdragonbrothers((Actor*)mem, 1, p28);
+                mem[0x5C] = 0xA;
+                func_800C067C(0x129E);
+            }
+        }
+    } else if (mem[0x5C] == 3) {
+        if (flag_getValue(0x407) == 0) {
+            func_80800B9C_chdragonbrothers((Actor*)mem, 1, p28);
+            mem[0x5C] = 0xA;
+            func_800C067C(0x129F);
+        }
+    }
+    switch (arg0->unk70_10) {
+        case 3:
+            a0 = *(s32*)(mem + 0x10);
+            if (a0 == 4) {
+                if (func_8010CB0C(D_80805650_chdragonbrothers, 0x8FC, 10, -10) != 0) {
+                    if (func_8008FA2C(1, 0) != 0) {
+                        func_80800D98_chdragonbrothers(arg0, 5);
+                    }
+                }
+            } else if (a0 == 5) {
+                if (mem[0x58] == 2) {
+                    func_80800D98_chdragonbrothers(arg0, 0);
+                    func_808012B4_chdragonbrothers(arg0, 5);
+                }
+            }
+            break;
+        case 4:
+            if (*(s32*)(mem + 0x10) == 4) {
+                if (func_8010CB0C(D_8080565C_chdragonbrothers, 0x8FC, 10, -10) != 0) {
+                    if (func_8008FA2C(1, 0) != 0) {
+                        mem[0x58] = 3;
+                        func_80800D98_chdragonbrothers(arg0, 1);
+                        func_808012B4_chdragonbrothers(arg0, 6);
+                    }
+                }
+            }
+            break;
+        case 5:
+            if (func_80101DDC(arg0) != 0) {
+                func_80800D98_chdragonbrothers(arg0, 1);
+                func_808012B4_chdragonbrothers(arg0, 6);
+            }
+            func_80801C44_chdragonbrothers(arg0, 0);
+            break;
+        case 6:
+            if (func_80101E4C(arg0, D_80805668_chdragonbrothers) != 0) {
+                if (arg0->unk7C_12) {
+                    _subaddieskeleton_entrypoint_2(arg0->unk0, 4, sp54);
+                } else {
+                    ml_vec3f_copy(sp54, p28);
+                }
+                _subaddieaudioquick_entrypoint_2(arg0, sp54, D_808053C8_chdragonbrothers);
+            }
+            break;
+        case 7:
+            if (func_800F2094(arg0->rotation[1], *(f32*)(mem + 0x18)) < 10.0f) {
+                func_8080183C_chdragonbrothers(arg0);
+            }
+            func_80801C44_chdragonbrothers(arg0, 0);
+            break;
+        case 8:
+            func_80801C44_chdragonbrothers(arg0, 0);
+            if (func_80101E14(arg0, 0.1f) != 0) {
+                _subaddieaudioquick_entrypoint_2(arg0, p28, D_808053E0_chdragonbrothers);
+            } else if (func_80101E14(arg0, 0.25f) != 0) {
+                func_80108B04(arg0, 0);
+            } else if (func_80101DDC(arg0) != 0) {
+                if (arg0->unk79_4 > 0) {
+                    func_808012B4_chdragonbrothers(arg0, 9);
+                } else if (mem[0x5D] != 0 && ((s8*)mem)[0x5E] == 3 && mem[0x61] != 0) {
+                    func_808018BC_chdragonbrothers(arg0);
+                } else {
+                    func_808012B4_chdragonbrothers(arg0, 0xA);
+                }
+            }
+            break;
+        case 9:
+            if (arg0->unk58 > 0.0f) {
+                arg0->unk58 = arg0->unk58 - time_getDelta();
+            } else if (mem[0x61] != 0 && mem[0x63] == 0) {
+                func_808012B4_chdragonbrothers(arg0, 8);
+            }
+            func_80801C44_chdragonbrothers(arg0, 0);
+            break;
+        case 10:
+            if (arg0->unk58 > 0.0f) {
+                arg0->unk58 = arg0->unk58 - time_getDelta();
+            } else if (mem[0x61] != 0 && mem[0x63] == 0) {
+                func_8080183C_chdragonbrothers(arg0);
+            }
+            func_80801C44_chdragonbrothers(arg0, 0);
+            break;
+        case 11:
+        case 12:
+            if (func_80101DDC(arg0) != 0) {
+                if (*(s32*)(mem + 0x10) == 0xC) {
+                    func_80800D98_chdragonbrothers(arg0, 0xD);
+                }
+                func_808012B4_chdragonbrothers(arg0, 0xD);
+            }
+            if (*(s32*)(mem + 0x10) == 0) {
+                if (arg0->unk58 > 0.0f) {
+                    arg0->unk58 = arg0->unk58 - dt;
+                }
+            }
+            func_80801C44_chdragonbrothers(arg0, 0);
+            break;
+        case 13:
+            func_80801C44_chdragonbrothers(arg0, 0);
+            if (*(s32*)(mem + 0x10) != 0) {
+                break;
+            }
+            n = 2;
+            if (arg0->unk64_19) {
+                n = 3;
+            }
+            if (arg0->unk6C_0 < n && *(s32*)(mem + 0x14) < n) {
+            } else {
+                if (func_80802534_chdragonbrothers((s32)arg0) != 0 || flag_getValue(arg0->unk7A_8 ? 0x404 : 0x405) != 0) {
+                    func_808018BC_chdragonbrothers(arg0);
+                    break;
+                }
+            }
+            if (arg0->unk58 > 0.0f) {
+                arg0->unk58 = arg0->unk58 - dt;
+                break;
+            }
+            if (((s8*)mem)[0x60] > 0) {
+                func_80800000_chdragonbrothers(arg0, 0);
+                break;
+            }
+            if (func_80802534_chdragonbrothers((s32)arg0) != 0 || flag_getValue(arg0->unk7A_8 ? 0x404 : 0x405) != 0) {
+                func_808018BC_chdragonbrothers(arg0);
+            }
+            break;
+        case 14:
+            if (func_80101DDC(arg0) != 0) {
+                if (func_800DA9E4(arg0->unk7A_8 ? 0x404 : 0x405, 1) == 0) {
+                    func_808012B4_chdragonbrothers(arg0, 0xF);
+                    func_80800D98_chdragonbrothers(arg0, 6);
+                } else {
+                    func_808012B4_chdragonbrothers(arg0, 0x10);
+                }
+            }
+            func_80801CEC_chdragonbrothers(arg0);
+            break;
+        case 15:
+            func_80801CEC_chdragonbrothers(arg0);
+            break;
+        case 16:
+            if (func_80101DDC(arg0) != 0) {
+                func_808012B4_chdragonbrothers(arg0, 0x11);
+            }
+            func_80801CEC_chdragonbrothers(arg0);
+            break;
+        case 17:
+            ml_vec3f_getVecFromYaw(sp40, arg0->rotation[1], 2300.0f);
+            _subaddieaudioloop_entrypoint_4(arg0, sp40, 1, D_80805678_chdragonbrothers);
+            arg0->unk58 = arg0->unk58 + dt;
+            arg0->unk54 = *(f32*)(mem + 0x18);
+            a0 = *(s32*)(mem + 0x10);
+            if (a0 == 0xE) {
+                k = arg0->unk64_19 ? 0.6499938965f : 1.299987793f;
+                *(f32*)((u8*)arg0 + 0x24) = ml_map_f(arg0->unk58, 0.0f, k, 0.0f, *(f32*)((u8*)arg0 + 0x34));
+                k = arg0->unk64_19 ? 1.0f : 1.5f;
+                if (k < arg0->unk58) {
+                    if (func_800F1DCC(arg0->rotation[1], arg0->unk54) <= 0.0f) {
+                        func_80800D98_chdragonbrothers(arg0, 0xF);
+                    }
+                }
+            } else if (a0 == 0xF) {
+                k = arg0->unk64_19 ? 0.4499969482f : 0.8499908447f;
+                *(f32*)((u8*)arg0 + 0x24) = ml_map_f(arg0->unk58, 0.0f, k, *(f32*)((u8*)arg0 + 0x34), 0.0f);
+                k = arg0->unk64_19 ? 0.4499969482f : 0.8499908447f;
+                if (k < arg0->unk58) {
+                    func_80800D98_chdragonbrothers(arg0, 0x10);
+                }
+            } else if (a0 == 0x10) {
+                k = arg0->unk64_19 ? 0.6499938965f : 1.299987793f;
+                *(f32*)((u8*)arg0 + 0x24) = ml_map_f(arg0->unk58, 0.0f, k, 0.0f, -*(f32*)((u8*)arg0 + 0x34));
+                k = arg0->unk64_19 ? 1.0f : 1.5f;
+                if (k < arg0->unk58) {
+                    if (func_800F1DCC(arg0->rotation[1], arg0->unk54) >= 0.0f) {
+                        func_80800D98_chdragonbrothers(arg0, 0x11);
+                    }
+                }
+            } else if (a0 == 0x11) {
+                k = arg0->unk64_19 ? 0.4499969482f : 0.8499908447f;
+                *(f32*)((u8*)arg0 + 0x24) = ml_map_f(arg0->unk58, 0.0f, k, -*(f32*)((u8*)arg0 + 0x34), 0.0f);
+                k = arg0->unk64_19 ? 0.4499969482f : 0.8499908447f;
+                if (k < arg0->unk58) {
+                    func_80800D98_chdragonbrothers(arg0, 0xE);
+                }
+            }
+            arg0->rotation[1] = arg0->rotation[1] - *(f32*)((u8*)arg0 + 0x24) * dt;
+            n = 2;
+            if (arg0->unk64_19) {
+                n = 4;
+            }
+            if (n < mem[0x5B] || mem[0x63] != 0) {
+                func_80800D98_chdragonbrothers(arg0, 0);
+                func_808012B4_chdragonbrothers(arg0, 0x12);
+            }
+            break;
+        case 18:
+            func_80801C44_chdragonbrothers(arg0, 0);
+            if (func_80101E14(arg0, 0.99906105f) != 0) {
+                func_808012B4_chdragonbrothers(arg0, 7);
+                func_80800000_chdragonbrothers(arg0, 1);
+            }
+            break;
+        case 19:
+            func_80800C08_chdragonbrothers(arg0);
+            func_80801CEC_chdragonbrothers(arg0);
+            a0 = *(s32*)(mem + 0x10);
+            if (a0 == 3) {
+                if (arg0->unk58 > 0.0f) {
+                    arg0->unk58 = arg0->unk58 - time_getDelta();
+                } else {
+                    func_808012B4_chdragonbrothers(arg0, 0x14);
+                }
+            } else if (a0 == 0xA) {
+                if (func_80101E14(arg0, 0.92f) != 0) {
+                    ml_vec3f_getVecFromYaw(sp34, arg0->rotation[1], 3100.0f);
+                    func_800E1610(2, 150.0f, 0.85f, sp34);
+                    _subaddieaudioquick_entrypoint_2(arg0, sp34, D_80805410_chdragonbrothers);
+                } else if (func_80101DDC(arg0) != 0) {
+                    func_80800D98_chdragonbrothers(arg0, 3);
+                }
+            }
+            break;
+        case 20:
+            if (func_80101DDC(arg0) != 0) {
+                func_808012B4_chdragonbrothers(arg0, 0x15);
+            }
+            break;
+        case 21:
+            break;
+        case 22:
+            if (func_80101E4C(arg0, D_80805694_chdragonbrothers) != 0) {
+                _subaddieaudioquick_entrypoint_2(arg0, p28, D_80805424_chdragonbrothers);
+            }
+            if (func_80101DDC(arg0) != 0) {
+                func_808012B4_chdragonbrothers(arg0, 0x17);
+                func_80800A80_chdragonbrothers(arg0, 0x1A, 0x420, 0);
+            }
+            break;
+        case 23:
+            _subaddieaudioquick_entrypoint_3(arg0, p28, (u32*)D_80805424_chdragonbrothers, 0.1f);
+            a0 = *(s32*)(mem + 0x10);
+            if (a0 == 7) {
+            } else if (a0 == 8) {
+                if (mem[0x58] == 0) {
+                    func_80800D98_chdragonbrothers(arg0, 9);
+                }
+            } else if (a0 == 9) {
+                func_808012B4_chdragonbrothers(arg0, 2);
+                func_80800D98_chdragonbrothers(arg0, 0);
+            }
+            break;
+    }
+    if (mem[0x5A] == 0) {
+        _suexpression_entrypoint_9(actor_getAdditionalMem(arg0, 1));
+    }
+    _suexpression_entrypoint_10(actor_getAdditionalMem(arg0, 1), arg0->unk0, 0);
+    func_808006C8_chdragonbrothers(arg0);
+    if (mem[0x59] == 1) {
+        func_800D2498(arg0->unk7A_8 ? 0xF9 : 0xFA, *(s32*)(mem + 0xC), 0);
+    }
+}
+#endif
 
 void func_808034DC_chdragonbrothers(Actor* arg0, void* arg1)
 {
