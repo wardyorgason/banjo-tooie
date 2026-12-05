@@ -497,11 +497,13 @@ void func_808010B8_chfactorytoxiccloud(Actor* arg0)
 s32 func_80801164_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
 {
     f32 temp;
+    s32 ret;
 
     temp = arg0->rotation[1];
     arg0->rotation[1] = arg0->unk54;
-    func_8010BA80(arg0, arg1, arg2);
+    ret = func_8010BA80(arg0, arg1, arg2);
     arg0->rotation[1] = temp;
+    return ret;
 }
 
 s32 func_808011A0_chfactorytoxiccloud(Actor* arg0, s32 arg1, s32 arg2)
