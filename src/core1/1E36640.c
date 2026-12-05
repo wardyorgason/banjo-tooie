@@ -777,7 +777,7 @@ void *func_80020790(s16 arg0, u16 arg1, u8 arg2, f32 arg3, u8 arg4, s32 arg5, s3
             *(Unk800411D0Node **)(D_800411DC + 0x3C) = n;
             msg.unk0 = 1;
             msg.unk4 = n;
-            t = arg4 + n->unk41 - 0x40;
+            t = arg2 + n->unk41 - 0x40;
             if (t >= 0x80) {
                 t = 0x7F;
             }
