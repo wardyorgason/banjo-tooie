@@ -516,7 +516,7 @@ s32 func_80800B20_chfactorymagnet(Actor* arg0, s32 arg1, s32 arg2)
     }
     if (arg1 == 0x95)
     {
-        find = _subaddiefind_entrypoint_2(0, 0);
+        find = _subaddiefind_entrypoint_2(0x3F6, 0);
         *((u8*)arg0 + 0x24) = 0;
         *((u8*)arg0 + 0x54) = 0;
         func_80801AE8_chfactorymagnet(arg0);
