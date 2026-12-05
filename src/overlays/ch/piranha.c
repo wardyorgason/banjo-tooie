@@ -413,16 +413,16 @@ void func_80800EFC_chpiranha(Actor *arg0, f32 *arg1, f32 arg2)
     {
         if (arg0->unk0->unk24_22 != 0x2C2)
         {
-            func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), (state == 5) ? 20.0f : 25.0f, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 30.0f, arg2);
+            func_80800CEC_chpiranha((s32)sp3C, (f32 *)((u8 *)arg0 + 0x18), arg2, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 25.0f, (state == 5) ? 20.0f : 30.0f);
         }
         else
         {
-            func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), (state == 5) ? 20.0f : 25.0f, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 30.0f, arg2);
+            func_80800CEC_chpiranha((s32)sp3C, (f32 *)((u8 *)arg0 + 0x18), arg2, (f32 *)((u8 *)arg0 + 0x24), (state == 5) ? 20.0f : 25.0f, (state == 5) ? 20.0f : 30.0f);
         }
     }
     else
     {
-        func_80800CEC_chpiranha((s32)arg0, (f32 *)((u8 *)arg0 + 0x18), 5.0f, (f32 *)((u8 *)arg0 + 0x24), 5.0f, 5.0f);
+        func_80800CEC_chpiranha((s32)sp3C, (f32 *)((u8 *)arg0 + 0x18), 5.0f, (f32 *)((u8 *)arg0 + 0x24), 5.0f, 5.0f);
     }
     ml_vec3f_add((f32 *)((u8 *)arg0 + 0x18), arg1);
 }
