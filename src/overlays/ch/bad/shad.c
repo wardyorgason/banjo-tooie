@@ -286,7 +286,7 @@ Actor* func_80800664_chbadshad(Actor* arg0, f32* arg1, f32 arg2)
         return NULL;
     }
     if (arg0->unk40 == NULL) {
-        _chbaddiesetup_entrypoint_5((s32)&_chbadshad_entrypoint_4, (s32)arg0->unk0, (s32)arg1,
+        _chbaddiesetup_entrypoint_5((s32)&_chbadshad_entrypoint_4, (s32)arg0->unk0, *(s32*)&arg2,
                                     ((s32*)arg1)[0], ((s32*)arg1)[1], ((s32*)arg1)[2]);
         return NULL;
     }
