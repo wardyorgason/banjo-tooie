@@ -231,6 +231,8 @@ void func_808008B4_chdinofamilysmall(Actor* arg0, s32 arg1)
         arg0->scale = 0.5f;
         break;
     case 2:
+        break;
+    case 3:
         sp2C[0] = 0;
         sp2C[1] = 0;
         sp2C[2] = 0;
@@ -242,26 +244,26 @@ void func_808008B4_chdinofamilysmall(Actor* arg0, s32 arg1)
         _capod_entrypoint_13(arg0->unk0, 0, 0x15, 0x210);
         func_8010A800(arg0, 2);
         break;
-    case 3:
+    case 4:
         _sumumbofx_entrypoint_18(actor_getAdditionalMem(arg0, 1), 2.0f);
         _chglowbo_entrypoint_6();
         break;
-    case 4:
+    case 5:
         _sumumbofx_entrypoint_17(actor_getAdditionalMem(arg0, 1), 3.0f);
         break;
-    case 5:
+    case 6:
         *(u8*)((u8*)arg0 + 0x65) &= 0xFFF7;
         *(u8*)((u8*)arg0 + 0x65) &= 0xEF;
         _sumumbofx_entrypoint_20(actor_getAdditionalMem(arg0, 1), 4.0f);
         arg0->position[1] = *(f32*)((u8*)arg0 + 0x34) + 800.0f;
         break;
-    case 6:
+    case 7:
         *(u8*)((u8*)arg0 + 0x74) &= 0xFFBF;
         _sumumbofx_entrypoint_16(actor_getAdditionalMem(arg0, 1), 3.0f);
         *(u8*)((u8*)arg0 + 0x77) &= 0xFFF0;
         arg0->scale = 1.0f;
         break;
-    case 7:
+    case 8:
         _sumumbofx_entrypoint_1(arg0, 1);
         func_8010A800(arg0, 0);
         arg0->position[1] = *(f32*)((u8*)arg0 + 0x34);
