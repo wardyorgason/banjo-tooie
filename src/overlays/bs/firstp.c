@@ -651,7 +651,7 @@ void func_80800F14_bsfirstp(PlayerState* arg0)
     func_800E0AF0(temp, 1.0f);
     fp->unk18 = fp->unk58 * 0.02f;
     fp->unk1C = fp->unk60 * 0.03f;
-    switch (func_800A3280()) {
+    switch (func_800A3280(arg0)) {
         case 1:
         case 6:
             func_80800A18_bsfirstp(arg0, temp);
@@ -1253,8 +1253,8 @@ void func_808023A0_bsfirstp(PlayerState* arg0)
 	f32 ang;
 
 	scale = func_800A8AF0(func_800A4C68(arg0)) * 0.75f;
-	ang = 152.0f - pos[0];
-	*(f32*)((u8*)p + 0xCC) = ml_absNormalizeAngle_f(func_80013B7C(ang, scale));
+	ang = (152.0f - pos[0]) * scale;
+	*(f32*)((u8*)p + 0xCC) = ml_absNormalizeAngle_f(func_80013B7C(ang, 152.0f));
 	ang = 114.0f - pos[1];
 	*(f32*)((u8*)p + 0xC8) = ml_absNormalizeAngle_f(func_80013B7C(ang, 114.0f));
 }
@@ -3045,12 +3045,12 @@ f32 func_80805644_bsfirstp(f32* arg0, f32 arg1, f32 arg2, f32* arg3, f32 arg4)
     if (c < 1e-6f) {
         c = 0.0f;
     }
-    b = 1.0f - ml_cos2f();
+    b = 1.0f - ((f32 (*)(f32))ml_cos2f)(c);
     if (a - 1e-6f < b) {
-        r = *p2;
+        b = a;
     }
     *arg3 = t0 * x;
-    *arg0 = *p2 * r;
+    *arg0 = *p2 * b;
     return (t0 * *p2) * c;
 }
 #endif
@@ -3777,7 +3777,7 @@ void func_80806BA0_bsfirstp(PlayerState* self)
             func_80808D80_bsfirstp(self);
             *(u8*)((u8*)temp + 0x218) = 0;
         }
-        break;
+        return;
     case 1:
         if (*(u8*)((u8*)temp + 0x218) != 1) {
             func_80809684_bsfirstp(self, 1);
@@ -5422,9 +5422,9 @@ void func_80809AF8_bsfirstp(PlayerState* self, f32 arg1, f32 arg2, f32 arg3)
     p = (u8*)self->firstp;
     d = func_800D9004() - 0.033333335f;
     q = (f32*)(p + 0x24C);
-    r = func_808057C8_bsfirstp(q, arg1, arg3, 0.033333335f, arg2);
+    r = func_808057C8_bsfirstp(q, arg1, *(s32*)&arg3, 0.033333335f, arg2);
     if (d != 0.0f) {
-        s = func_808057C8_bsfirstp(q, arg1, arg3, d, arg2);
+        s = func_808057C8_bsfirstp(q, arg1, *(s32*)&arg3, d, arg2);
     } else {
         s = 0.0f;
     }
@@ -5547,12 +5547,13 @@ void func_80809DD0_bsfirstp(PlayerState* self)
     f32 b;
     s32 v;
 
+    v = 0;
     if (*(s32*)((u8*)temp + 0xA0) == 1) {
         f14 = *(f32*)((u8*)temp + 0xC4);
     } else {
+        v = *(s32*)((u8*)temp + 0x10);
         f14 = *(f32*)((u8*)temp + 0x180);
     }
-    v = *(s32*)((u8*)temp + 0x10);
     switch (v) {
     case 0:
         *(s32*)((u8*)temp + 0x254) = 0;
