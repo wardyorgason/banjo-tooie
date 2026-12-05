@@ -1570,7 +1570,7 @@ void func_80802CF0_chflysaucer(Actor *arg0)
 
     switch (*(u8 *)(mem + 0x24)) {
     case 0:
-        func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1], 0.0f, 0.0f, 90.0f);
+        func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1], 0.0f, 90.0f, 0.0f);
         ml_vec3f_add(sp48, arg0->position);
         sp3C[2] = -sp3C[2];
         break;
@@ -1594,7 +1594,7 @@ void func_80802CF0_chflysaucer(Actor *arg0)
         break;
     case 3:
         func_800EF4E4(sp48, arg0->rotation[0], arg0->rotation[1],
-                      *(f32 *)(mem + 0x10) + 40.0f, 0.0f, 0.0f);
+                      0.0f, *(f32 *)(mem + 0x10) + 40.0f, 0.0f);
         ml_vec3f_add(sp48, arg0->position);
         sp3C[2] = -sp3C[2];
         break;
