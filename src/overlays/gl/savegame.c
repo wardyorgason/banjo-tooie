@@ -263,7 +263,7 @@ s32 glsavegame_entrypoint_7(s32 arg0)
     p = base + arg0;
     slot = p[0xC];
     last = base[0xF];
-    func_808004B8_glsavegame(last);
+    func_808004B8_glsavegame(arg0);
     _glgamedata_entrypoint_1((s32)buf);
     func_808004C4_glsavegame();
     ret = func_808002E0_glsavegame(last, (s32)buf);
