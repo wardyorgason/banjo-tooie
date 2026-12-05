@@ -21,7 +21,7 @@ void func_80026500(void *, void *, s32, s32);
 s32 func_8002ABE0(void *, s32 *);
 s16 func_80029D54(void *, void *);
 s32 func_80029F5C(void *, s32);
-void func_80026BE0(void *, s32, s32);
+void func_80026BE0(void *, s16, void *);
 void func_8002A890(void *, s32);
 void func_8002A7E0(void *, f32);
 f32 func_80028B74(s32);
@@ -243,7 +243,7 @@ void func_80022E20(void *arg0, u8 arg1) {
         if ((p[0x35] == arg1) && (p[0x38] != 3)) {
             s16 v = func_80029D54(p, arg0);
             s32 w = func_80029F5C(p, *(s32 *)((u8 *)arg0 + 0x1C));
-            func_80026BE0(p + 4, v, w);
+            func_80026BE0(p + 4, v, (void *)w);
         }
         p = *(u8 **)p;
     }
