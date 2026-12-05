@@ -6,6 +6,170 @@ void func_80022ECC(void *, s32);
 void func_80024D90(void *, f32);
 void func_80024DD8(void *);
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ u8 unk2;
+    /* 0x03 */ u8 unk3;
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 unk5;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+    /* 0x0C */ f32 unkC;
+    /* 0x10 */ u8 unk10;
+    /* 0x11 */ u8 unk11;
+    /* 0x12 */ u8 unk12;
+    /* 0x13 */ u8 unk13;
+    /* 0x14 */ f32 unk14;
+    /* 0x18 */ s32 unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ s32 unk20;
+    /* 0x24 */ u8 unk24;
+    /* 0x25 */ u8 unk25;
+    /* 0x26 */ u8 unk26;
+    /* 0x27 */ s8 unk27;
+    /* 0x28 */ u8 unk28;
+    /* 0x29 */ u8 unk29;
+    /* 0x2A */ u8 unk2A;
+    /* 0x2B */ u8 unk2B;
+    /* 0x2C */ u8 unk2C;
+    /* 0x2D */ u8 unk2D;
+    /* 0x2E */ u8 unk2E;
+    /* 0x2F */ u8 unk2F;
+    /* 0x30 */ u8 unk30;
+    /* 0x31 */ u8 unk31;
+    /* 0x32 */ u8 unk32;
+    /* 0x33 */ u8 unk33;
+    /* 0x34 */ u8 unk34;
+    /* 0x35 */ u8 pad35[3];
+} Unk80023008Chan; // size 0x38
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ s32 unk4;
+    /* 0x08 */ s32 unk8;
+    /* 0x0C */ u8 unkC;
+    /* 0x0D */ u8 unkD;
+    /* 0x0E */ u8 padE[6];
+    /* 0x14 */ u8 unk14;
+    /* 0x15 */ s8 unk15;
+    /* 0x16 */ u8 pad16[2];
+    /* 0x18 */ u8 unk18[4];
+} Unk80023008Sound;
+
+typedef struct Unk80023008Voice_s {
+    /* 0x00 */ struct Unk80023008Voice_s *unk0;
+    /* 0x04 */ u8 unk4[0x1C];
+    /* 0x20 */ Unk80023008Sound *unk20;
+    /* 0x24 */ s16 unk24;
+    /* 0x26 */ s16 unk26;
+    /* 0x28 */ s32 unk28;
+    /* 0x2C */ f32 unk2C;
+    /* 0x30 */ f32 unk30;
+    /* 0x34 */ u8 unk34;
+    /* 0x35 */ u8 unk35;
+    /* 0x36 */ u8 unk36;
+    /* 0x37 */ u8 unk37;
+    /* 0x38 */ u8 unk38;
+    /* 0x39 */ u8 unk39;
+    /* 0x3A */ u8 unk3A;
+    /* 0x3B */ u8 unk3B;
+    /* 0x3C */ s32 unk3C;
+    /* 0x40 */ s32 unk40;
+} Unk80023008Voice;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[4];
+    /* 0x04 */ u8 unk4;
+    /* 0x05 */ u8 unk5;
+    /* 0x06 */ u8 unk6;
+    /* 0x07 */ u8 unk7;
+    /* 0x08 */ u8 unk8;
+    /* 0x09 */ u8 unk9;
+    /* 0x0A */ u8 unkA;
+    /* 0x0B */ u8 unkB;
+} Unk80023008Env;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[8];
+    /* 0x08 */ f32 unk8;
+} Unk80023008Tempo;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[0x10];
+    /* 0x10 */ s32 unk10;
+    /* 0x14 */ u8 pad14[4];
+    /* 0x18 */ Unk80023008Tempo *unk18;
+    /* 0x1C */ s32 unk1C;
+    /* 0x20 */ u8 pad20[4];
+    /* 0x24 */ s32 unk24;
+    /* 0x28 */ u8 pad28[4];
+    /* 0x2C */ s32 unk2C;
+    /* 0x30 */ s32 unk30;
+    /* 0x34 */ u8 pad34[0x14];
+    /* 0x48 */ u8 unk48[0x18];
+    /* 0x60 */ Unk80023008Chan *unk60;
+    /* 0x64 */ Unk80023008Voice *unk64;
+    /* 0x68 */ u8 pad68[8];
+    /* 0x70 */ s32 (*unk70)(s32 *, f32 *, u8, u8, u8, u8, u8);
+    /* 0x74 */ u8 pad74[0x10];
+    /* 0x84 */ OSMesgQueue *unk84;
+} Unk80023008Seqp;
+
+typedef struct {
+    /* 0x00 */ s32 unk0;
+    /* 0x04 */ u8 status;
+    /* 0x05 */ u8 chan;
+    /* 0x06 */ u8 byte1;
+    /* 0x07 */ u8 byte2;
+    /* 0x08 */ u32 duration;
+} Unk80023008Midi;
+
+typedef struct {
+    /* 0x00 */ s16 type;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ union {
+        s32 w;
+        u8 b[4];
+    } unk8;
+    /* 0x0C */ u8 unkC;
+} Unk80023008Evt;
+
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s16 unk2;
+    /* 0x04 */ u8 unk4;
+} Unk80023008Config;
+
+extern u8 D_8007EA50[0x80];
+extern struct { u8 pad0[0x3C]; s32 unk3C; } *D_800411F4;
+
+void func_80026500(void *, void *, s32, s32);
+void func_800268D0(void *, void *);
+void func_80026BE0(void *, s16, void *);
+void func_80026CB0(void *, void *, f32, s16, u8, u8, u8, f32, u8, s32);
+void func_80026DE0(void *, u8);
+void func_80026E90(void *, f32);
+void func_80026F40(void *, u8);
+f32 func_80027170(s32);
+f32 func_80028B74(s32);
+void func_8002976C(void *, void *, s32);
+Unk80023008Voice *func_80029A04(void *, u8, u8, u8, Unk80023008Sound *);
+Unk80023008Voice *func_80029B18(void *, u8, u8);
+Unk80023008Sound *func_80029BA0(void *, u8, u8, u8);
+s16 func_80029D54(void *, void *);
+u8 func_80029E64(void *, void *);
+s32 func_80029F5C(void *, s32);
+u8 func_80029FA0(void *, void *);
+void func_8002A318(void *, s32, s32);
+void func_8002A7E0(void *, f32);
+void func_8002AB30(void *, u8);
+s32 func_800E9048(void);
+Unk80023008Env *func_800E93AC(s32);
+
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_800221B0.s")
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_8002241C.s")
@@ -16,7 +180,461 @@ void func_80024DD8(void *);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80022ECC.s")
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80023008.s")
+#else
+// NONMATCHING: -O0 original (stack homes, nop delay slots, dead b tails, own jump tables in asm/data);
+// controller 0x40 reads chan/voice (cs, vs) that this path never sets, exactly like the original's stale stack slots
+void func_80023008(Unk80023008Seqp *seqp, u8 *event) {
+    Unk80023008Midi *midi;
+    s32 status;
+    u8 chan;
+    u8 key;
+    u8 vel;
+    u8 byte1;
+    u8 byte2;
+    Unk80023008Chan *cs;
+    Unk80023008Sound *sound;
+    Unk80023008Voice *vs;
+    Unk80023008Voice *iter;
+    Unk80023008Env *env;
+    Unk80023008Config config;
+    Unk80023008Evt evt;
+    s32 delta;
+    s32 tmp;
+    s32 fxref;
+    f32 fval;
+    f32 pitch;
+    f32 f80;
+    s16 cents;
+    s16 vol;
+    u8 pan;
+    u8 fxmix;
+    u8 cs11;
+    void *voice;
+    f32 fdiff;
+    u8 cur;
+    u8 tgt;
+    f32 rate;
+    s32 diff;
+    s32 step;
+    f32 scale;
+    s32 tempo;
+    s32 bend;
+    s32 bcents;
+    f32 ratio;
+
+    midi = (Unk80023008Midi *)(event + 4);
+    status = midi->status & 0xF0;
+    chan = midi->chan;
+    byte1 = key = midi->byte1;
+    byte2 = vel = midi->byte2;
+
+    switch (status) {
+        case 0x90:
+            if (vel != 0) {
+                fxref = 0;
+                if (seqp->unk2C != 1 || !(seqp->unk30 & (1 << chan))) {
+                    if (midi->duration != 0) {
+                        evt.type = 0x15;
+                        evt.unk8.b[0] = 0x80;
+                        evt.unk8.b[1] = chan;
+                        evt.unk8.b[2] = key;
+                        evt.unk8.b[3] = 0;
+                        delta = seqp->unk24 * midi->duration;
+                        ((s32 *)D_8007EA50)[chan] = delta;
+                        func_80026500(seqp->unk48, &evt, delta, 0);
+                    }
+                    break;
+                }
+                cs = &seqp->unk60[chan];
+                sound = func_80029BA0(seqp, key, vel, chan);
+                if (sound == NULL) {
+                    return;
+                }
+                config.unk0 = cs->unk4;
+                config.unk2 = cs->unk7;
+                config.unk4 = 0;
+                vs = func_80029A04(seqp, key, vel, chan, sound);
+                if (vs == NULL) {
+                    return;
+                }
+                voice = vs->unk4;
+                func_800268D0(voice, &config);
+                vs->unk26 = seqp->unk60[chan].unk33;
+                vs->unk24 = seqp->unk60[chan].unk34;
+                vs->unk20 = sound;
+                vs->unk38 = 0;
+                if (cs->unk8 < 0x40) {
+                    vs->unk39 = 0;
+                } else {
+                    vs->unk39 = 2;
+                }
+                cents = (key - sound->unk14) * 100 + sound->unk15;
+                if (cs->unk24) {
+                    cents += cs->unk27;
+                }
+                vs->unk2C = func_80027170(cents);
+                if (cs->unk24) {
+                    vs->unk34 = cs->unk25;
+                    vs->unk28 = seqp->unk1C + cs->unk18;
+                } else {
+                    vs->unk34 = sound->unkC;
+                    vs->unk28 = seqp->unk1C + sound->unk0;
+                }
+                vs->unk3B = 0;
+                if (cs->unk24) {
+                    tmp = cs->unk28;
+                } else {
+                    env = func_800E93AC(seqp->unk60[chan].unk33);
+                    tmp = env->unk4;
+                }
+                fval = 127.0f;
+                if (tmp != 0 && seqp->unk70 != NULL) {
+                    if (cs->unk24) {
+                        delta = seqp->unk70(&fxref, &fval, cs->unk28, cs->unk29, cs->unk2A, cs->unk2B, cs->unk31);
+                    } else {
+                        delta = seqp->unk70(&fxref, &fval, env->unk4, env->unk5, env->unk6, env->unk7, cs->unk31);
+                    }
+                    if (delta != 0) {
+                        evt.type = 0x16;
+                        evt.unk4 = vs;
+                        evt.unk8.w = fxref;
+                        func_80026500(seqp->unk48, &evt, delta, 0);
+                        vs->unk3B |= 1;
+                        vs->unk3C = fxref;
+                    }
+                }
+                vs->unk3A = fval;
+                fval = 1.0f;
+                if (cs->unk24) {
+                    tmp = cs->unk2C;
+                } else {
+                    tmp = env->unk8;
+                }
+                if (tmp != 0 && seqp->unk70 != NULL) {
+                    if (cs->unk24) {
+                        delta = seqp->unk70(&fxref, &fval, cs->unk2C, cs->unk2D, cs->unk2E, cs->unk2F, cs->unk31);
+                    } else {
+                        delta = seqp->unk70(&fxref, &fval, env->unk8, env->unk9, env->unkA, env->unkB, cs->unk31);
+                    }
+                    if (delta != 0) {
+                        evt.type = 0x17;
+                        evt.unk4 = vs;
+                        evt.unk8.w = fxref;
+                        evt.unkC = chan;
+                        func_80026500(seqp->unk48, &evt, delta, 0);
+                        vs->unk3B |= 2;
+                        vs->unk40 = fxref;
+                    }
+                }
+                vs->unk30 = fval;
+                pitch = vs->unk2C * cs->unk14 * vs->unk30;
+                fxmix = func_80029E64(vs, seqp);
+                cs11 = cs->unk11;
+                if (cs11) {
+                    f80 = func_80028B74(cents / 100 + cs->unk12 - 0x40) * 440.0f * cs->unk14;
+                } else {
+                    f80 = 127.0f;
+                }
+                pan = func_80029FA0(vs, seqp);
+                vol = func_80029D54(vs, seqp);
+                if (cs->unk24) {
+                    delta = cs->unk18;
+                } else {
+                    delta = sound->unk0;
+                }
+                func_80026CB0(voice, sound->unk18, pitch, vol, pan, fxmix, cs11, f80, cs->unk13, delta);
+                evt.type = 6;
+                evt.unk4 = voice;
+                if (cs->unk24) {
+                    evt.unkC = cs->unk26;
+                    evt.unk8.w = cs->unk1C;
+                } else {
+                    evt.unkC = sound->unkD;
+                    evt.unk8.w = sound->unk4;
+                }
+                func_80026500(seqp->unk48, &evt, delta, 0);
+                if (midi->duration != 0) {
+                    evt.type = 0x15;
+                    evt.unk8.b[0] = 0x80;
+                    evt.unk8.b[1] = chan;
+                    evt.unk8.b[2] = key;
+                    evt.unk8.b[3] = 0;
+                    delta = seqp->unk24 * midi->duration;
+                    ((s32 *)D_8007EA50)[chan] = delta;
+                    func_80026500(seqp->unk48, &evt, delta, 0);
+                }
+                if ((cs->unk10 & 1) && seqp->unk84 != NULL) {
+                    osSendMesg(seqp->unk84, (OSMesg)((((s32 *)D_8007EA50)[chan] & ~0xFF) | (cs->unk10 >> 2)), 0);
+                }
+                break;
+            }
+            // fallthrough: note on with zero velocity is a note off
+        case 0x80:
+            vs = func_80029B18(seqp, key, chan);
+            if (vs == NULL) {
+                return;
+            }
+            cs = &seqp->unk60[chan];
+            if (vs->unk39 == 2) {
+                vs->unk39 = 4;
+            } else {
+                vs->unk39 = 3;
+                if (cs->unk24) {
+                    func_8002976C(seqp, vs->unk4, cs->unk20);
+                } else {
+                    func_8002976C(seqp, vs->unk4, vs->unk20->unk8);
+                }
+            }
+            if ((cs->unk10 & 2) && seqp->unk84 != NULL) {
+                osSendMesg(seqp->unk84, (OSMesg)(((key << 16) | 8) | (cs->unk10 >> 2)), 0);
+            }
+            break;
+
+        case 0xA0:
+            vs = func_80029B18(seqp, key, chan);
+            if (vs == NULL) {
+                return;
+            }
+            vs->unk37 = byte2;
+            vol = func_80029D54(vs, seqp);
+            func_80026BE0(vs->unk4, vol, (void *)func_80029F5C(vs, seqp->unk1C));
+            break;
+
+        case 0xD0:
+            for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                if (iter->unk35 == chan) {
+                    iter->unk37 = byte1;
+                    vol = func_80029D54(iter, seqp);
+                    func_80026BE0(iter->unk4, vol, (void *)func_80029F5C(iter, seqp->unk1C));
+                }
+            }
+            break;
+
+        case 0xB0:
+            switch (byte1) {
+                case 0xA:
+                    seqp->unk60[chan].unk3 = byte2;
+                    for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                        if (iter->unk35 == chan) {
+                            pan = func_80029FA0(iter, seqp);
+                            func_80026DE0(iter->unk4, pan);
+                        }
+                    }
+                    break;
+
+                case 0xFD:
+                    seqp->unk60[chan].unkB = byte2;
+                    break;
+
+                case 0xFF:
+                    if (seqp->unk60[chan].unkB == 0) {
+                        seqp->unk60[chan].unkB = 0x88;
+                    }
+                    if (seqp->unk60[chan].unkA == byte2) {
+                        break;
+                    }
+                    fdiff = byte2 - seqp->unk60[chan].unk9;
+                    fdiff = fdiff / (seqp->unk60[chan].unkB & 0x7F);
+                    if (fdiff < 0.0f) {
+                        fdiff = -fdiff;
+                    }
+                    seqp->unk60[chan].unkC = fdiff;
+                    if (seqp->unk60[chan].unk9 != seqp->unk60[chan].unkA) {
+                        seqp->unk60[chan].unkA = byte2;
+                        break;
+                    }
+                    seqp->unk60[chan].unkA = byte2;
+                    midi->byte1 = 0xFE;
+                    // fallthrough
+                case 0xFE:
+                    cur = seqp->unk60[chan].unk9;
+                    tgt = seqp->unk60[chan].unkA;
+                    rate = seqp->unk60[chan].unkC;
+                    vel = seqp->unk60[chan].unkB;
+                    diff = tgt - cur;
+                    if (diff > 0) {
+                        if (seqp->unk60[chan].unkB & 0x80) {
+                            rate *= 2.0f;
+                        }
+                        step = rate;
+                        if (step == 0) {
+                            step = 1;
+                            scale = 1.0f / rate;
+                        } else {
+                            scale = step / rate;
+                        }
+                        if (step < diff) {
+                            diff = step;
+                        }
+                    } else {
+                        step = rate;
+                        if (step == 0) {
+                            step = 1;
+                            scale = rate;
+                        } else {
+                            scale = step / rate;
+                        }
+                        step = -step;
+                        if (diff < step) {
+                            diff = step;
+                        }
+                    }
+                    cur += diff;
+                    seqp->unk60[chan].unk9 = cur;
+                    if (cur != tgt) {
+                        func_80026500(seqp->unk48, event, (f32)(seqp->unk24 * 100) * scale, 0);
+                    }
+                    if (cur != 0) {
+                        seqp->unk30 |= (1 << chan);
+                    } else {
+                        seqp->unk30 &= ~(1 << chan);
+                    }
+                    func_80022E20(seqp, chan);
+                    break;
+
+                case 0xFC:
+                    seqp->unk60[chan].unk9 = byte2;
+                    seqp->unk60[chan].unkA = byte2;
+                    if (byte2 == 0) {
+                        seqp->unk30 &= ~(1 << chan);
+                    } else {
+                        seqp->unk30 |= (1 << chan);
+                    }
+                    func_80022E20(seqp, chan);
+                    break;
+
+                case 0x21:
+                    seqp->unk60[chan].unk11 = byte2;
+                    func_80022ECC(seqp, chan);
+                    break;
+
+                case 0x22:
+                    seqp->unk60[chan].unk12 = byte2;
+                    func_80022ECC(seqp, chan);
+                    break;
+
+                case 0x23:
+                    seqp->unk60[chan].unk13 = byte2;
+                    for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                        if (iter->unk35 == chan) {
+                            func_8002AB30(iter->unk4, byte2);
+                        }
+                    }
+                    break;
+
+                case 0x1E:
+                    if (seqp->unk84 != NULL) {
+                        osSendMesg(seqp->unk84, (OSMesg)(((byte2 & 7) | 0x10) | ((seqp->unk10 << 5) & ~0xFF)), 0);
+                    }
+                    break;
+
+                case 0x7:
+                    seqp->unk60[chan].unk5 = byte2;
+                    for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                        if (iter->unk35 == chan && iter->unk38 != 3) {
+                            vol = func_80029D54(iter, seqp);
+                            func_80026BE0(iter->unk4, vol, (void *)func_80029F5C(iter, seqp->unk1C));
+                        }
+                    }
+                    break;
+
+                case 0x10:
+                    seqp->unk60[chan].unk4 = byte2;
+                    break;
+
+                case 0x40:
+                    seqp->unk60[chan].unk8 = byte2;
+                    for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                        if (iter->unk35 == chan && iter->unk39 != 3) {
+                            if (byte2 >= 0x40) {
+                                if (iter->unk39 == 0) {
+                                    iter->unk39 = 2;
+                                }
+                            } else if (iter->unk39 == 2) {
+                                iter->unk39 = 0;
+                            } else if (iter->unk39 == 4) {
+                                iter->unk39 = 3;
+                                // cs and vs are never set on this path (same in the original)
+                                if (cs->unk24) {
+                                    tmp = (seqp->unk60[chan].unk20 < 16000) ? 16000 : seqp->unk60[chan].unk20;
+                                    func_8002976C(seqp, iter->unk4, tmp);
+                                } else {
+                                    tmp = (vs->unk20->unk8 < 16000) ? 16000 : vs->unk20->unk8;
+                                    func_8002976C(seqp, iter->unk4, tmp);
+                                }
+                            }
+                        }
+                    }
+                    break;
+
+                case 0x5B:
+                    seqp->unk60[chan].unk6 = (seqp->unk60[chan].unk6 & 0x80) | byte2;
+                    byte2 = seqp->unk60[chan].unk6 >> 7;
+                    // fallthrough
+                case 0x41:
+                    seqp->unk60[chan].unk6 = (seqp->unk60[chan].unk6 & 0x7F) | (byte2 << 7);
+                    for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                        if (iter->unk35 == chan && iter->unk38 != 3) {
+                            func_80026F40(iter->unk4, seqp->unk60[chan].unk6);
+                        }
+                    }
+                    break;
+
+                case 0x5C:
+                    if (byte2 < D_800411F4->unk3C) {
+                        seqp->unk60[chan].unk7 = byte2;
+                    }
+                    break;
+
+                case 0x1A:
+                    break;
+
+                case 0x20:
+                    seqp->unk60[chan].unk32 = byte2;
+                    break;
+
+                case 0x29:
+                    tempo = seqp->unk24 / seqp->unk18->unk8;
+                    tempo = 60000000 / tempo;
+                    tempo = tempo + byte2 - 0x40;
+                    func_80024D90(seqp, 60000000 / tempo);
+                    break;
+
+                default:
+                    break;
+            }
+            break;
+
+        case 0xC0:
+            tmp = (seqp->unk60[chan].unk32 << 7) + key;
+            if (tmp < func_800E9048()) {
+                func_8002A318(seqp, tmp, chan);
+            }
+            break;
+
+        case 0xE0:
+            bend = (byte2 << 7) + byte1 - 0x2000;
+            bcents = (seqp->unk60[chan].unk0 * bend) / 8192;
+            ratio = func_80027170(bcents);
+            seqp->unk60[chan].unk14 = ratio;
+            for (iter = seqp->unk64; iter != NULL; iter = iter->unk0) {
+                if (iter->unk35 == chan) {
+                    func_80026E90(iter->unk4, iter->unk2C * ratio * iter->unk30);
+                    if (seqp->unk60[chan].unk11) {
+                        f80 = func_80028B74(seqp->unk60[chan].unk12 + (iter->unk36 - iter->unk20->unk14) - 0x40);
+                        func_8002A7E0(iter->unk4, f80 * 440.0f * ratio * iter->unk30);
+                    }
+                }
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E39CE0/func_80024A5C.s")
 
