@@ -90,7 +90,7 @@ typedef struct {
     } uC;
     /* 0x10 */ union {
         struct { u32 pad : 22; u32 f6 : 6; u32 b3 : 1; u32 rest : 3; } w;
-        struct { u16 pad; u8 flag : 1; u8 rest : 7; s8 b13; } b;
+        struct { u16 pad; u8 rest : 7; u8 flag : 1; s8 b13; } b;
     } u10;
 } GlSplNode;
 
