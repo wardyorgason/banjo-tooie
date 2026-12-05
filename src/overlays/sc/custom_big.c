@@ -35,7 +35,55 @@ char *func_80800044_sccustom_big(s32 arg0, char arg1) {
     return B_80800400_sccustom_big;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/sc/custom_big/func_808000B4_sccustom_big.s")
+#else
+// NONMATCHING: register allocation for the two string pointers (t7/t8/t9 swapped), commutative
+// float operand order (mul.s $f24,$f6 vs $f6,$f24; add.s $f26,$f8 vs $f8,$f26), and the n!=2
+// test comes out beql+duplicated neg.s instead of bnel with the load in its delay slot
+void func_808000B4_sccustom_big(s32 arg0, s32 arg1, s32 arg2, s32 arg3, char *arg4) {
+    s32 x;
+    f32 f;
+    s32 n;
+    s32 len;
+    s32 i;
+    s32 alpha;
+    f32 limit;
+    f32 v;
+    char c;
+
+    x = _scinfobar_entrypoint_11(arg1);
+    f = _scinfobar_entrypoint_18(arg1);
+    n = _scinfobar_entrypoint_15(arg1);
+    graphics_resetTextParams();
+    graphics_setTextFont(1);
+    graphics_setTextPattern(0xC26);
+    alpha = 0xFF;
+    limit = 24.0f * f + 8.0f;
+    if ((f32)x < limit) {
+        alpha = (s32)((1.0f - (limit - (f32)x) / limit) * 255.0f);
+    } else {
+        alpha = 0xFF;
+    }
+    len = string_length(arg4) - 1;
+    graphics_setTextAlpha(alpha);
+    func_800B7F14(arg0);
+    for (i = len; i >= 0; i--) {
+        v = limit + 16.0f * (f32)i;
+        if ((f32)x < v) {
+            v = (f32)x;
+        }
+        if (n != 2) {
+            c = arg4[i];
+        } else {
+            v = -v;
+            c = arg4[len - i];
+        }
+        graphics_drawChar(arg0, (s32)((f32)arg2 + v), arg3, c);
+    }
+    func_800B811C(arg0);
+}
+#endif
 
 void sccustom_big_entrypoint_0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_808000B4_sccustom_big(arg0, arg1, arg2, arg3, func_80800000_sccustom_big(arg1));
