@@ -156,8 +156,9 @@ void func_80800344_chfantasylakebits(Actor *arg0, s32 arg1)
         _idworldmake_entrypoint_1(sp2C, 0x654, 1, 1);
         _glid_entrypoint_0(sp2C, 1, _chfantasylakebits_entrypoint_0, arg0->unk0);
         if (map_getCurrent() == 0x13A) {
+            sp24 = func_800BEA88(0);
             *(s32 *)((u8 *)arg0 + 0x24) = 0;
-            _idworldmake_entrypoint_1(func_800BEA88(0), 0x59B, 2, 1);
+            _idworldmake_entrypoint_1(sp24, 0x59B, 2, 1);
         }
         *((u8 *)arg0 + 0x65) &= 0xFFFE;
         func_80103110(arg0, 0);
