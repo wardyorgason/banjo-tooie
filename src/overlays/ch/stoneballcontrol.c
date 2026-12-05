@@ -236,8 +236,8 @@ void func_80800210_chstoneballcontrol(Actor *arg0, s32 arg1)
             break;
     }
     if (map_getCurrent() != 0xBB) {
-        *(f32 *)((u8 *)v + 4) = rand_fBounded(-471.0f, 471.0f);
-        *(f32 *)((u8 *)v + 0xC) = rand_fBounded(-471.0f, 471.0f);
+        *(f32 *)((u8 *)v + 4) = rand_fBounded(-470.0f, 470.0f);
+        *(f32 *)((u8 *)v + 0xC) = rand_fBounded(-470.0f, 470.0f);
     } else if (arg1 != 6) {
         *(f32 *)((u8 *)v + 4) = rand_fBounded(-2850.0f, -1350.0f);
         *(f32 *)((u8 *)v + 0xC) = rand_fBounded(-1350.0f, -650.0f);
@@ -2257,7 +2257,7 @@ check:
         x = *(f32 *)((u8 *)s + 0x50) * 0.006666667f;
     } else {
         if (*(f32 *)((u8 *)s + 0x50) > 10.0f) {
-            x = *(f32 *)((u8 *)s + 0x50) * 0.002857143f;
+            x = *(f32 *)((u8 *)s + 0x50) * 0.002857142827f;
         }
     }
     if (x < 25.0f) {
