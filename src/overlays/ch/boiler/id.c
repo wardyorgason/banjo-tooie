@@ -152,7 +152,7 @@ void func_80800128_chboilerid(Actor* arg0)
         func_800C4AF0(sp44, &D_80800DE8_chboilerid);
         break;
     case 4:
-        if (timer_reachedZero((f32*)((u8*)arg0 + 0x58))) {
+        if (timer_reachedZero((f32*)(mem + 0x1C))) {
             *(f32*)(mem + 0x1C) = 0.0f;
             func_80101FDC(arg0, 1);
             flag_setValue(0x66F, 0);
