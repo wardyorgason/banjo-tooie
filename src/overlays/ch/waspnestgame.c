@@ -735,6 +735,8 @@ s32 func_80801590_chwaspnestgame(Actor *arg0, f32 arg1, f32 arg2) {
     if (arg0->unk74_30 == 0) {
         ml_vec3f_copy(v, pos);
         ml_vec3f_copy(pos, arg0->position);
+    } else {
+        ml_vec3f_copy(v, arg0->position);
     }
     if (func_800BEF00(pos, v, ang, 0x20020)) {
         arg0->unk74_30 = !arg0->unk74_30;
