@@ -16,6 +16,11 @@ extern s16 D_80126D20[];
 s32 func_800BED70(f32*, f32*, s16**, s32, f32);
 void func_800967C8(f32*, f32*, f32*, f32*);
 extern Unk80126E30 D_80126E30[];
+s32 func_800BEAAC(f32*, f32*);
+void func_800C68E8(UNKfunc_800C68A0_ARG0*, s32, f32);
+void func_800D4584(ba_unknown_94_s*, f32*, f32*, f32*);
+void func_800FB508(void*, void*);
+void _bahitspline_entrypoint_2(PlayerState*);
 
 s32 func_80095790() 
 {
@@ -186,7 +191,142 @@ f32 func_80095C34(f32 arg0, f32 arg1, f32 arg2) {
     return arg1;
 }
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core2/1E6F080/func_80095C94.s")
+#else
+// NONMATCHING: stack slots of the three spilled temporaries (0x2C/0x34/0x38 in the original), .rodata vs jtbl_80124DC0
+void func_80095C94(PlayerState* arg0) {
+    f32 sp5C[3];
+    f32 sp50[3];
+    f32 sp44[3];
+    f32 sp40;
+    f32 sp34;
+    f32 sp2C;
+    f32 sp30;
+    s32 var_a1;
+    UNKfunc_800C68A0_ARG0* sp38;
+
+    arg0->unk94->unkA4 = 1;
+    arg0->unk94->unk50 = 0;
+    if (func_80091E80(arg0, 4) == 0) {
+        return;
+    }
+    if (func_8008E454(arg0) == 0) {
+        return;
+    }
+    player_getCoords(arg0, sp5C);
+    if (func_800BEAAC(sp5C, &sp40) != 0) {
+        func_800C68E8(arg0->unk94->unk0, 1, sp40);
+    } else {
+        func_800C68E8(arg0->unk94->unk0, 0, sp40);
+    }
+    arg0->unk94->atSurface = 0;
+    arg0->unk94->unk54 = 0;
+    arg0->unk94->unk55 = 0;
+    arg0->unk94->unk1C = 0;
+    arg0->unk94->unk18[0] = arg0->unk94->unk56;
+    func_800CB840(1, arg0->unk184);
+    arg0->unk94->unk4 = func_80095C34(arg0->unk94->unk64, arg0->unk94->unk4, 1.0f);
+    arg0->unk94->unk8 = func_80095C34(arg0->unk94->unk68, arg0->unk94->unk8, 1.0f);
+    switch (arg0->unk94->unk9C) {
+    case 1:
+    case 3:
+    case 4:
+    case 9:
+        player_getCoords(arg0, arg0->unk94->unk78);
+        func_8009C15C(arg0, arg0->unk94->unk84);
+        if (arg0->unk94->unk9C == 3) {
+            sp38 = arg0->unk94->unk0;
+            if (func_800C670C(sp38) != 0) {
+                sp34 = func_800C67D8(sp38);
+                sp30 = func_800A0E58(arg0);
+                if ((sp34 - sp30) < arg0->unk94->unk78[1]) {
+                    arg0->unk94->unk78[1] = sp34 - sp30;
+                    arg0->unk94->atSurface = 1;
+                    baphysics_set_vertical_velocity(arg0, 1.0f);
+                }
+            }
+        }
+        ml_getdiff_vec3f((f32*)arg0->unk94->unk58, arg0->unk94->unk78, arg0->unk94->unk84);
+        func_800D4584(arg0->unk94, arg0->unk94->unk84, arg0->unk94->unk78, (f32*)arg0->unk94->unk58);
+        player_setCoords(arg0, arg0->unk94->unk78);
+        break;
+    case 5:
+        player_getCoords(arg0, arg0->unk94->unk78);
+        func_8009C15C(arg0, arg0->unk94->unk84);
+        ml_getdiff_vec3f((f32*)arg0->unk94->unk58, arg0->unk94->unk78, arg0->unk94->unk84);
+        func_800D4584(arg0->unk94, arg0->unk94->unk84, arg0->unk94->unk78, (f32*)arg0->unk94->unk58);
+        func_80095798(arg0);
+        player_setCoords(arg0, arg0->unk94->unk78);
+        break;
+    case 7:
+        func_800978A4(arg0);
+        break;
+    case 8:
+        func_80096768(arg0);
+        break;
+    case 10:
+        _bahitspline_entrypoint_2(arg0);
+    case 2:
+    case 6:
+        arg0->unk94->unk54 = 0;
+        arg0->unk94->unk55 = 0;
+        arg0->unk94->unk56 = 0;
+        break;
+    default:
+        break;
+    }
+    if (func_800C670C(arg0->unk94->unk0) != 0) {
+        sp2C = func_800C67D8(arg0->unk94->unk0);
+        arg0->unk94->touchingWater = arg0->unk94->unk78[1] < sp2C;
+    }
+    if (func_80096530(arg0) != 0) {
+        arg0->unk94->unk56 = 1;
+    }
+    if (arg0->unk94->touchingWater != 0
+        && arg0->unk94->unk78[1] < (func_800C67D8(arg0->unk94->unk0) - func_800A0E58(arg0))) {
+        func_80096254(arg0, 3);
+        if (arg0->unk94->unk56 != 0) {
+            if (baphysics_get_vertical_velocity(arg0) < 0.0f) {
+                baphysics_set_vertical_velocity(arg0, -1.0f);
+            }
+        }
+    } else if (arg0->unk94->unk56 != 0) {
+        func_80096260(arg0);
+        if (baphysics_get_vertical_velocity(arg0) < 0.0f) {
+            if ((func_80096628(arg0) & 0x8000) == 0) {
+                baphysics_set_vertical_velocity(arg0, -1.0f);
+            }
+        }
+    } else {
+        func_80096254(arg0, 1);
+    }
+    if (arg0->unk94->unkA2 != 0) {
+        player_setCoords(arg0, sp5C);
+    }
+    func_800CB870();
+    if (arg0->unk94->unk54 != 0) {
+        arg0->unk94->unkA3 = ml_min_i(arg0->unk94->unkA3 + 1, 3);
+    } else {
+        arg0->unk94->unkA3 = 0;
+    }
+    func_8009C15C(arg0, sp44);
+    player_getCoords(arg0, sp50);
+    ml_getdiff_vec3f(arg0->unk94->unk90, sp50, sp44);
+    var_a1 = arg0->unk94->unk1C;
+    if (var_a1 != 0) {
+        func_800FB508(arg0->unk94->unk6C, (void*)var_a1);
+        arg0->unk94->unk1C = (s32)arg0->unk94->unk6C;
+    }
+    baflag_clear(arg0, BA_FLAG_1_ON_FLIGHT_PAD);
+    baflag_clear(arg0, BA_FLAG_2_ON_SPRING_PAD);
+    if (arg0->unk94->unk50 != 0) {
+        if (player_isStable(arg0) != 0) {
+            func_8010114C(arg0->unk94->unk50, 0x91, arg0->unk184);
+        }
+    }
+}
+#endif
 
 void func_800961A0(PlayerState* arg0, s32 arg1) {
     arg0->unk94->unkA2 = (u8) arg1;
