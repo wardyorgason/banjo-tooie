@@ -1,10 +1,22 @@
 #include "common.h"
+#include "core1/heap.h"
 
 typedef struct {
     /* 0x00 */ u32 mask;
     /* 0x04 */ u32 value;
     /* 0x08 */ char* name;
 } GzRegEntry;
+
+extern u32 D_A4100000;
+extern u32 D_A4100004;
+extern u32 D_A4100008;
+extern u32 D_A410000C;
+extern u32 D_A4040010;
+extern GzRegEntry D_80800EA0_gzreg[];
+extern GzRegEntry D_80800F30_gzreg[];
+extern GzRegEntry D_80800FF0_gzreg[];
+extern GzRegEntry D_80801140_gzreg[];
+extern GzRegEntry D_808012B4_gzreg[];
 
 void func_8001D37C(const char* fmt, ...);
 void gzreg_entrypoint_0(void*);
@@ -296,9 +308,83 @@ void func_808000CC_gzreg(char* dst, f32 val)
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/gzreg_entrypoint_0.s")
+#else
+// NONMATCHING: -O0 original spills/reloads everything (frame 0x68 vs 0x70, extra s2, temp regs differ, b0/b1/b2 stack slots); string relocs name .rodata not R_80800B90..DB4
+void gzreg_entrypoint_0(void* arg0)
+{
+    u32* ctx = (u32*)((u8*)arg0 + 0x20);
+    char b0[16];
+    char b1[16];
+    char b2[16];
+    u8* fp;
 
+    func_8001D37C("pc:x%08X\n", ctx[0x3F]);
+    func_80800000_gzreg(ctx[0x40], "cause", D_80800FF0_gzreg);
+    func_8001D37C("\n");
+    func_8001D37C("at:x%08X v0:x%08X v1:x%08X a0:x%08X\n", ctx[1], ctx[3], ctx[5], ctx[7]);
+    func_8001D37C("a1:x%08X a2:x%08X a3:x%08X t0:x%08X\n", ctx[9], ctx[11], ctx[13], ctx[15]);
+    func_8001D37C("t1:x%08X t2:x%08X t3:x%08X t4:x%08X\n", ctx[17], ctx[19], ctx[21], ctx[23]);
+    func_8001D37C("t5:x%08X t6:x%08X t7:x%08X s0:x%08X\n", ctx[25], ctx[27], ctx[29], ctx[31]);
+    func_8001D37C("s1:x%08X s2:x%08X s3:x%08X s4:x%08X\n", ctx[33], ctx[35], ctx[37], ctx[39]);
+    func_8001D37C("s5:x%08X s6:x%08X s7:x%08X t8:x%08X\n", ctx[41], ctx[43], ctx[45], ctx[47]);
+    func_8001D37C("t9:x%08X gp:x%08X sp:x%08X s8:x%08X\n", ctx[49], ctx[51], ctx[53], ctx[55]);
+    func_8001D37C("ra:x%08X %s          badvaddr:x%08X\n", ctx[57], "          ", ctx[65]);
+    func_8001D37C("\n");
+    func_80800000_gzreg(ctx[67], "fpcsr", D_808012B4_gzreg);
+    func_8001D37C("\n");
+
+    fp = (u8*)arg0 + 0x134;
+    func_808000CC_gzreg(b2, *(f32*)(fp + 0x0));
+    func_808000CC_gzreg(b1, *(f32*)(fp + 0x8));
+    func_808000CC_gzreg(b0, *(f32*)(fp + 0x10));
+    func_8001D37C("f0  %-13s f2  %-13s f4  %-13s\n", b2, b1, b0);
+
+    func_808000CC_gzreg(b2, *(f32*)(fp + 0x18));
+    func_808000CC_gzreg(b1, *(f32*)(fp + 0x20));
+    func_808000CC_gzreg(b0, *(f32*)(fp + 0x28));
+    func_8001D37C("f6  %-13s f8  %-13s f10 %-13s\n", b2, b1, b0);
+
+    func_808000CC_gzreg(b2, *(f32*)(fp + 0x30));
+    func_808000CC_gzreg(b1, *(f32*)(fp + 0x38));
+    func_808000CC_gzreg(b0, *(f32*)(fp + 0x40));
+    func_8001D37C("f12 %-13s f14 %-13s f16 %-13s\n", b2, b1, b0);
+
+    func_808000CC_gzreg(b2, *(f32*)(fp + 0x48));
+    func_808000CC_gzreg(b1, *(f32*)(fp + 0x50));
+    func_808000CC_gzreg(b0, *(f32*)(fp + 0x58));
+    func_8001D37C("f18 %-13s f20 %-13s f22 %-13s\n", b2, b1, b0);
+
+    func_808000CC_gzreg(b2, *(f32*)(fp + 0x60));
+    func_808000CC_gzreg(b1, *(f32*)(fp + 0x68));
+    func_808000CC_gzreg(b0, *(f32*)(fp + 0x70));
+    func_8001D37C("f24 %-13s f26 %-13s f28 %-13s\n", b2, b1, b0);
+
+    func_808000CC_gzreg(b2, *(f32*)(fp + 0x78));
+    func_8001D37C("f30 %-13s\n", b2);
+    func_8001D37C("\n");
+    func_80800000_gzreg(ctx[62], "sr", D_80801140_gzreg);
+}
+#endif
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gz/reg/gzreg_entrypoint_1.s")
+#else
+// NONMATCHING: -O0-style original: 0xA4100008/0xA4100004 built with lui+ori and each reread twice, ours folds the offset; string relocs name .rodata not R_80800Dxx
+void gzreg_entrypoint_1(void)
+{
+    func_8001D37C("RDP current = 0x%08X   (0x%016llx) \n", *(u32*)0xA4100008 + 0x80000000,
+                  *(u64*)(*(u32*)0xA4100008 + 0x80000000));
+    func_8001D37C("RDP start   = 0x%08X   (0x%016llx) \n", D_A4100000 + 0x80000000,
+                  *(u64*)(D_A4100000 + 0x80000000));
+    func_8001D37C("RDP end     = 0x%08X   (0x%016llx) \n", *(u32*)0xA4100004 + 0x80000000,
+                  *(u64*)(*(u32*)0xA4100004 + 0x80000000));
+    func_80800000_gzreg(D_A410000C, "\nRDP status:", D_80800EA0_gzreg);
+    func_80800000_gzreg(D_A4040010, "\nRSP status:", D_80800F30_gzreg);
+    func_8001D37C("\nFree memory was %d bytes.\n", heap_bytes_free());
+}
+#endif
 
 s32 gzreg_entrypoint_2(void* arg0)
 {
