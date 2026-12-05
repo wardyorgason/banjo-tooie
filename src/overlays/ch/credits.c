@@ -607,7 +607,7 @@ void func_80800E4C_chcredits(char* arg0, s32 arg1, GraphicsBuffers* arg2, s32 ar
 
     scale = _glglobalsettings_entrypoint_3() ? 0.95f : 1.0f;
     alpha = (s32)((304.0f - func_800B8CFC(arg0) * scale) / 2.0f);
-    graphics_setTextAlpha(alpha);
+    graphics_setTextAlpha(arg3);
     graphics_setTextColors(0, 0, 0);
     graphics_setTextScale(scale);
     func_800B80D0(arg2);
