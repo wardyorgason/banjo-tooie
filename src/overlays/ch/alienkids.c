@@ -334,7 +334,257 @@ void func_80800454_chalienkids(Actor* arg0)
 }
 #endif
 
+Actor* func_801084B0(s32, Actor**);
+Actor* func_80108528(s32, f32[3], s32, Actor**);
+Unk80132ED0* _chlifeforcespell_entrypoint_1(Actor**, f32*, s32, f32, s32);
+void _gcdialogcamera_entrypoint_3(f32*, f32);
+void func_80108B04(Actor*, u32);
+void func_800F77E8(u32, f32[3]);
+void func_800F8300(s32, s32, f32*);
+void ml_translateAngleDist(f32*, f32, f32);
+void func_80800DB8_chalienkids(Actor*, s32, s32);
+void func_8080193C_chalienkids(Actor*);
+extern Vec3f D_8080220C_chalienkids;
+extern Vec3f D_80802218_chalienkids;
+extern s32 D_80802224_chalienkids;
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800648_chalienkids.s")
+#else
+// NONMATCHING: unoptimised (-O0) original: frame 112 vs 96, extra dead b/li after returns, bnezl vs bnez+nop, jtbl/R_ rodata labels
+s32 func_80800648_chalienkids(Actor* arg0, s32 arg1, s32 arg2)
+{
+    u8* mem;
+    Actor* child;
+    f32 sp5C[3];
+    Vec3f sp4C;
+    Vec3f sp40;
+    f32 sp34[3];
+
+    mem = actor_getAdditionalMem(arg0, 0);
+    switch (arg1) {
+    case 61:
+        switch (arg2) {
+        case 0:
+        case 1:
+            child = func_801084B0(0x459, &arg0);
+            *(Unk80132ED0**)(mem + 0x30) = child->unk0;
+            child->unk3C = arg0->unk0;
+            child->rotation[1] = 0.0f;
+            if (arg2 == 1) {
+                *(s32*)((u8*)child + 0x50) = 0x6B4;
+            } else {
+                *(s32*)((u8*)child + 0x50) = 0;
+            }
+            if (flag_getValue(0x376) == 0) {
+                actor_disableCollision(child);
+                return 1;
+            }
+            *(u8*)((u8*)child + 0x65) &= 0xFFFE;
+            break;
+        case 2:
+            ml_vec3f_copy(sp5C, arg0->position);
+            sp5C[1] -= 120.0f;
+            *(Unk80132ED0**)(mem + 0x2C) = _chlifeforcespell_entrypoint_1(&arg0, sp5C, 0x64, 4.0f, 0x12);
+            break;
+        case 3:
+            arg0->unk3C = func_80108528(0x466, arg0->position, 0, &arg0)->unk0;
+            break;
+        default:
+            return 1;
+        }
+        break;
+    case 10:
+        if (arg0->unk6C_9 == 0x456) {
+            sp4C = D_8080220C_chalienkids;
+            func_800F77E8(character_getActiveIndex(), (f32*)&sp4C);
+            func_80102424(arg0, 5);
+            *(u8*)((u8*)arg0 + 0x77) &= 0xFFDF;
+            _capod_entrypoint_13(arg0->unk0, 0, 0x60, 0x30);
+        } else if (arg0->unk6C_9 == 0x457) {
+            sp40 = D_80802218_chalienkids;
+            func_800F77E8(character_getActiveIndex(), (f32*)&sp40);
+            _subaddiedialog_entrypoint_11(arg0->unk0, 0x12CE, 6, arg0->position, 0xB7);
+            _capod_entrypoint_13(arg0->unk0, 0, 0x5D, 0x30);
+        }
+        *(s32*)(mem + 0x30) = 0;
+        break;
+    case 24:
+        ml_vec3f_copy(sp34, arg0->position);
+        ml_translateAngleDist(sp34, arg0->rotation[1] + 40.0f, 150.0f);
+        func_800F77E8(character_getActiveIndex(), sp34);
+        func_800F8300(character_getActiveIndex(), 2, arg0->position);
+        _capod_entrypoint_13(arg0->unk0, 0, 0x65, 0x30);
+        func_80102424(arg0, 0xB);
+        arg0->unk58 = 2.0f;
+        break;
+    case 46:
+        func_80800DB8_chalienkids(arg0, ((s16*)&arg2)[0], ((s16*)&arg2)[1]);
+        return 1;
+    case 11:
+        switch (arg2) {
+        case 0xC:
+            event_sendToActorsOfType(0x457, 0x4A, 0);
+            return 4;
+        case 0xF:
+            event_sendToActorsOfType(0x458, 0x4A, 0);
+            return 4;
+        case 0x13:
+            func_808014B0_chalienkids(arg0, 0x372);
+            _subaddieDll_entrypoint_4(arg0, 0);
+            func_80102424(arg0, 0x10);
+            _capod_entrypoint_14();
+            event_sendToActorsOfType(0x45A, 0x31, arg0->unk6C_9);
+            return 4;
+        case 0x16:
+            func_808014B0_chalienkids(arg0, 0x373);
+            _subaddieDll_entrypoint_4(arg0, 0);
+            func_80102424(arg0, 0x10);
+            _capod_entrypoint_14();
+            event_sendToActorsOfType(0x45A, 0x31, arg0->unk6C_9);
+            return 4;
+        }
+        return 2;
+    case 74:
+        func_80102424(arg0, 2);
+        func_80103110(arg0, 1);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        switch (arg0->unk6C_9) {
+        case 0x456:
+            arg0->unk58 = 4.0f;
+            _capod_entrypoint_13(arg0->unk0, 0, 0xC, 0x2030);
+            return 1;
+        case 0x457:
+            arg0->unk58 = 2.5f;
+            _capod_entrypoint_14();
+            _capod_entrypoint_13(arg0->unk0, 0, 0xF, 0x2030);
+            return 1;
+        case 0x458:
+            arg0->unk58 = 2.0f;
+            func_8010A63C(arg0);
+            _capod_entrypoint_14();
+            _capod_entrypoint_13(arg0->unk0, 0, 0x12, 0x2010);
+            return 1;
+        default:
+            return 1;
+        }
+    case 75:
+        func_80108B04(arg0, 2);
+        _capod_entrypoint_13(arg0->unk0, 0, 0x31, 0x30);
+        _subaddieDll_entrypoint_4(arg0, 1);
+        arg0->unk58 = 6.0f;
+        func_80102424(arg0, 7);
+        return 1;
+    case 76:
+        *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x2C) = 0;
+        break;
+    case 78:
+        if ((u32)(*(u16*)((u8*)arg0 + 0x72)) >> 10 == 0x10) {
+            _subaddieDll_entrypoint_4(arg0, 1);
+            func_80102424(arg0, 0x12);
+            func_80108B04(arg0, 3);
+            arg0->unk58 = 1.2f;
+            break;
+        }
+        return 1;
+    case 41:
+        func_8080193C_chalienkids(arg0);
+        return 1;
+    case 42:
+        func_80801994_chalienkids(arg0);
+        return 1;
+    case 0x95:
+        *(s32*)((u8*)actor_getAdditionalMem(arg0, 0) + 0x30) = 0;
+        switch (arg0->unk6C_9) {
+        case 0x456:
+            if (flag_getValue(0x372) == 0) {
+                if (_glcutDll_entrypoint_20() == 0) {
+                    func_80108B04(arg0, 0);
+                }
+            }
+            return 1;
+        case 0x457:
+            if (flag_getValue(0x373) == 0) {
+                if (flag_getValue(0x6B4) == 0) {
+                    if (_glcutDll_entrypoint_20() == 0) {
+                        func_80108B04(arg0, 1);
+                    }
+                }
+            }
+            return 1;
+        default:
+            return 1;
+        }
+    case 82:
+        _gcdialogcamera_entrypoint_3((f32*)&D_80802224_chalienkids, arg0->scale);
+        return 1;
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 25:
+    case 26:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 31:
+    case 32:
+    case 33:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 43:
+    case 44:
+    case 45:
+    case 47:
+    case 48:
+    case 49:
+    case 50:
+    case 51:
+    case 52:
+    case 53:
+    case 54:
+    case 55:
+    case 56:
+    case 57:
+    case 58:
+    case 59:
+    case 60:
+    case 62:
+    case 63:
+    case 64:
+    case 65:
+    case 66:
+    case 67:
+    case 68:
+    case 69:
+    case 70:
+    case 71:
+    case 72:
+    case 73:
+    case 77:
+    case 79:
+    case 80:
+    case 81:
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/ch/alienkids/func_80800D58_chalienkids.s")
 
