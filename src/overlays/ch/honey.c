@@ -145,8 +145,8 @@ void func_808000C4_chhoney(Actor *arg0, s32 arg1)
 void func_80800244_chhoney(Actor *arg0)
 {
     arg0->unk54s = func_8001211C();
-    _subaddieDll_entrypoint_4(arg0, !((ChHoneyLocal *)arg0)->unk78_5);
     ((ChHoneyLocal *)arg0)->unk28 = 20.0f;
+    _subaddieDll_entrypoint_4(arg0, !((ChHoneyLocal *)arg0)->unk78_5);
     arg0->scale = 0.5f;
     switch (arg0->unk0->unk24_22)
     {
