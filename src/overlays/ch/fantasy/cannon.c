@@ -263,13 +263,13 @@ void func_80800544_chfantasycannon(Actor* arg0, s32 arg1)
         if (func_80800000_chfantasycannon(arg0)) {
             func_800EEC30(sp44, 45.0f, func_800F1DF4((f32*)arg0->actorData, arg0->position), 1250.0f);
             ml_vec3f_assign_value(sp50, sp44[0] + ((f32*)arg0->actorData)[0], sp44[1] + ((f32*)arg0->actorData)[1], sp44[2] + ((f32*)arg0->actorData)[2]);
-            character_getCoords(character_getActiveIndex(), sp50);
+            func_800F8294(character_getActiveIndex(), sp50);
             sp60 = -1250.0f;
             x = 50.0f;
         } else {
             sp60 = -800.0f;
             ml_vec3f_assign_value(sp38, arg0->position[0], arg0->position[1] + 350.0f, arg0->position[2]);
-            character_getCoords(character_getActiveIndex(), sp38);
+            func_800F8294(character_getActiveIndex(), sp38);
             r = 1700.0f;
             k = -800.0f;
             d = r * r - (((f32*)arg0->actorData)[1] - sp38[1]) * (k + k);
