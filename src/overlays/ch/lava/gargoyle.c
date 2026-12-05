@@ -174,7 +174,7 @@ void func_80800054_chlavagargoyle(Actor* arg0)
         arg0->unk54 = ml_absNormalizeAngle_f(func_800F1DF4(sp28, sp3C) - arg0->rotation[1]);
         sp2C = ml_absNormalizeAngle_f(-75.0f);
         arg0->unk54 = ml_normalizeAngle_f(ml_clamp_f(arg0->unk54, sp2C, ml_absNormalizeAngle_f(75.0f)));
-        arg0->unk50 = func_800F1FF0(arg0->unk50, arg0->unk54, 0.5f, 1.0f, 28.0f);
+        arg0->unk50 = func_800F1FF0(arg0->unk50, arg0->unk54, 0.5f, 1.0f, 7.0f);
         func_800E0AFC((void*)sp4C, 0x12, -1.0f, 0.0f, arg0->unk50, 0.0f);
     }
 }
