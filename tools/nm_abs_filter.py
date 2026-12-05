@@ -49,6 +49,8 @@ import nm_jtbl_filter  # sibling tool: active_pragmas, LABEL, WORD_LABEL
 
 WORD = re.compile(r'(\.word\s+)0x([0-9A-Fa-f]{8})\b')
 WORD_LABEL = nm_jtbl_filter.WORD_LABEL
+# `/* ROM VRAM VALUE */ .float x`: group 1 is everything before `.float`, group 2 the raw word.
+FLOAT_PTR = re.compile(r'(/\* [0-9A-Fa-f]+ [0-9A-Fa-f]{8} ([0-9A-Fa-f]{8}) \*/\s+)\.float\s+\S+')
 SECTION = re.compile(r'^ (\.[^\s]+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)\s+(\S+)\s*$')
 SYMBOL = re.compile(r'^ +0x([0-9a-f]{8,16}) +([^\s=]+)\s*$')
 MARKER = re.compile(r'^ +0x([0-9a-f]+) +(\w+) = \.\s*$')
@@ -290,6 +292,28 @@ def main():
                 return '%s%s + 0x%x' % (m.group(1), name, value - addr)
 
             texts[path] = WORD.sub(sub, text)
+
+            # Function pointers that splat typed as `.float` (e.g. the sccustom
+            # callback tables in sc/infobar.data.s): the raw word is in the line's
+            # comment.  Only a value that is exactly a global function symbol in
+            # core text is rewritten, so a real float is never touched.
+            def fsub(m):
+                nonlocal rewritten
+                value = int(m.group(2), 16)
+                if region_of(value, text_regions) is None:
+                    return m.group(0)
+                section = None
+                for s in section_pool:
+                    if s.contains(value):
+                        section = s
+                        break
+                found = nearest_symbol(section, value) if section is not None else None
+                if found is None or found[0] != value:
+                    return m.group(0)
+                rewritten += 1
+                return '%s.word %s' % (m.group(1), found[1])
+
+            texts[path] = FLOAT_PTR.sub(fsub, texts[path])
 
     changed_files = 0
     for path, text in texts.items():

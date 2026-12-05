@@ -49,13 +49,15 @@ S_OBJS         := $(addprefix $(BUILD_ROOT)/,$(S_SRCS:.s=.s.o))
 # filtered copy, see tools/nm_abs_filter.py.  It zeroes jump-table entries whose
 # `.L` label is no longer defined (labels live in function .s files) and spells raw
 # core1/core2 addresses as `symbol + offset` using the MATCHING build's map, so the
-# words follow core2 when it moves.  Empty in the matching build.
+# words follow core2 when it moves.  Function pointers splat typed as `.float`
+# (raw value exactly a core function symbol) become `.word <symbol>`.  Empty in the
+# matching build.
 NM_FILTER     := tools/nm_abs_filter.py
 NM_MATCH_MAP  := build/us/banjotooie_decompressed.map
 # The map is an output of the matching build; use it when it is there.
 NM_MATCH_DEPS := $(wildcard $(NM_MATCH_MAP) $(NM_MATCH_MAP:.map=.elf))
 ifeq ($(NONMATCHING),1)
-NM_FILTER_SRCS := $(shell grep -rlE '\.word (0x80[0-9A-Fa-f]{6}|\.L[0-9A-Fa-f]{8})\b' asm/data 2> /dev/null)
+NM_FILTER_SRCS := $(shell grep -rlE '\.word (0x80[0-9A-Fa-f]{6}|\.L[0-9A-Fa-f]{8})\b|80[0-9A-F]{6} \*/ +\.float' asm/data 2> /dev/null)
 else
 NM_FILTER_SRCS :=
 endif
