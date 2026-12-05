@@ -12,6 +12,7 @@ f32 ml_absNormalizeAngle_f(f32);
 f32 ml_normalizeAngle_f(f32);
 s32 func_800E3E8C(s32, f32);
 void gcmapsects_lagoonbot_entrypoint_1();
+void _gcmapsects_lagoonbot_entrypoint_1();
 
 extern s32 D_80800230_gcmapsects_lagoonbot;
 extern s32 D_8080023C_gcmapsects_lagoonbot;
@@ -63,7 +64,7 @@ void gcmapsects_lagoonbot_entrypoint_0(void)
         _gcmapsects_entrypoint_2(*(s16*)a, 0);
         a = (s32*)((u8*)a + 2);
     } while (a != b);
-    _gcmapsects_entrypoint_12(gcmapsects_lagoonbot_entrypoint_1);
+    _gcmapsects_entrypoint_12(_gcmapsects_lagoonbot_entrypoint_1);
     _gcmapsects_entrypoint_14(2);
 }
 #endif
