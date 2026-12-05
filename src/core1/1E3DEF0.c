@@ -188,7 +188,22 @@ void func_800267F0(Unk1E3DEF0 *arg0) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_80026860.s")
+#else
+// NONMATCHING: -O0 original spills the arg and the saved mask to the stack and reloads them, reloads
+// D_800411F4 with its own lui for each access, and has a dead `b; nop` tail. Same offsets (0x20, 0x0),
+// arguments to osSetIntMask (1, saved mask) and call order.
+void func_80026860(Unk1E3DEF0 *arg0) {
+    u32 mask;
+
+    mask = osSetIntMask(1);
+    arg0->unk10 = *(s32 *)((u8 *)D_800411F4 + 0x20);
+    arg0->unk0 = *(Unk1E3DEF0 **)D_800411F4;
+    *(Unk1E3DEF0 **)D_800411F4 = arg0;
+    osSetIntMask(mask);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_800268D0.s")
 
