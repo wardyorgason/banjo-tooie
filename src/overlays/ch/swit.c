@@ -278,10 +278,12 @@ void func_80800694_chswitch(Actor* arg0)
                 *(u8*)((u8*)arg0 + 0x65) |= 0x10;
                 (s32)arg0->unk50 = character_getTransform(temp);
                 arg0->unk6C_0 = 1;
-                return;
             }
         }
-        (s32)arg0->unk50 = character_getTransform(temp);
+        else
+        {
+            (s32)arg0->unk50 = character_getTransform(temp);
+        }
     }
 }
 #endif
