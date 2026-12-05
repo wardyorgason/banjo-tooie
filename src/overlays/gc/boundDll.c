@@ -526,7 +526,7 @@ void func_80800EBC_gcboundDll(void *arg0, void *arg1)
 #ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gc/boundDll/func_80800F6C_gcboundDll.s")
 #else
-// NONMATCHING: frame 0x78 vs 0x70, stack slots/registers; original divides/multiplies by a variable 28 (div break checks) and keeps a xor-0 in the bitfield clear
+// NONMATCHING: frame 0x78 vs 0x70, stack slots/registers; original divides/multiplies by a variable 28 (div break checks) and clears bits 0..8 with xor-0/xor-mask instead of andi; lo byte cleared with a field write before it
 typedef struct {
     u32 hi : 23;
     u32 mid : 1;
@@ -585,7 +585,7 @@ void func_80800F6C_gcboundDll(void *arg0, void *arg1, void *arg2)
                             }
                             func_800B422C(list, (s16 *)((u8 *)b + 0x18));
                             b->bits.lo = 0;
-                            b->bits.hi = 0;
+                            *(u32 *)b &= 0x1FF;
                             b = a;
                         }
                     }
