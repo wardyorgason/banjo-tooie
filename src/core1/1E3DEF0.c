@@ -1,6 +1,49 @@
 #include "common.h"
 
+/* list node; unk8 is a size in a node but a pointer in a list head */
+typedef struct Unk1E3DEF0 {
+    /* 0x00 */ struct Unk1E3DEF0 *unk0;
+    /* 0x04 */ struct Unk1E3DEF0 *unk4;
+    union {
+        /* 0x08 */ s32 unk8;
+        /* 0x08 */ struct Unk1E3DEF0 *unk8p;
+    } unk8;
+    /* 0x0C */ s32 unkC;
+    /* 0x10 */ s32 unk10;
+} Unk1E3DEF0;
+
+/* 16-byte payload placed at node+0xC */
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x04 */ void *unk4;
+    /* 0x08 */ void *unk8;
+    /* 0x0C */ s32 unkC;
+} Unk1E3DEF0Msg;
+
+extern void *D_800411F4;
+extern void func_80020E74(void *);
+extern void func_80020E40(void *, void *);
+extern u32 osSetIntMask(u32);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_800263C0.s")
+#else
+// NONMATCHING: -O0 original stores the head fields in the order 0x10,0x8,0xC,0x0,0x4 and reloads the
+// arg and the loop index from their stack homes at each use, uses blez for the bound check (build: bgtz)
+// and has a dead `b; nop` tail. Same offsets, scaling (idx*7*4 = idx*28) and call.
+void func_800263C0(Unk1E3DEF0 *arg0, void *arg1, s32 arg2) {
+    s32 i;
+
+    arg0->unk10 = 0;
+    arg0->unk8.unk8 = 0;
+    arg0->unkC = 0;
+    arg0->unk0 = NULL;
+    arg0->unk4 = NULL;
+    for (i = 0; i < arg2; i++) {
+        func_80020E40((u8 *)arg1 + i * 0x1C, arg0);
+    }
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_8002645C.s")
 
