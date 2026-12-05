@@ -1988,14 +1988,14 @@ void func_808039B8_chdodgemcontrol(Actor *arg0)
                         ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.8999939f;
                         ml_vec3f_getVecFromYaw(mem, yaw, ((DodgemActor34 *)arg0)->unk24 * 0.5f);
                     } else {
-                        ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.6999969f;
+                        ((DodgemActor34 *)arg0)->unk24 = ((DodgemActor34 *)arg0)->unk24 * 0.699996948f;
                         ml_vec3f_getVecFromYaw(mem, yaw, ((DodgemActor34 *)arg0)->unk24 * 1.0f);
                     }
                     if (i == 0 && other->unk79_4 != 3) {
                         ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.5f;
                         ml_vec3f_getVecFromYaw(omem2, yaw, -((DodgemActor34 *)arg0)->unk24 * 3.0f);
                     } else {
-                        ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.6999969f;
+                        ((DodgemActor34 *)o)->unk24 = ((DodgemActor34 *)o)->unk24 * 0.699996948f;
                         ml_vec3f_getVecFromYaw(omem2, yaw, -((DodgemActor34 *)arg0)->unk24 * 1.0f);
                     }
                     ml_vec3f_getVecFromYaw(sp90, arg0->rotation[1], 48.75f);
