@@ -1,4 +1,5 @@
 #include "ba/wandglow.h"
+#include "core2/1E68670.h"
 
 s32 bawandglow_entrypoint_0(void) {
     return sizeof(BaWandGlow);
@@ -24,7 +25,7 @@ void bawandglow_entrypoint_2(s32 arg0) {
 #else
 void bawandglow_entrypoint_3(PlayerState *self, s32 arg1) {
     if (self->wandglow->unkC != NULL) {
-        ((void (*)(void *))func_8008F880)(self->wandglow->unkC);
+        func_8008F880((Unk80132ED0 *)self->wandglow->unkC, self->wandglow->unk0);
     }
     func_8008EEC4(self, self->wandglow->unk0, arg1, 0x27D);
 }
