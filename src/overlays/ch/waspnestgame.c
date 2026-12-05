@@ -453,7 +453,7 @@ void func_80800C7C_chwaspnestgame(Actor *arg0, s32 arg1) {
         ml_vec3f_subtract(p1, b);
         ml_vec3f_add(p2, b);
         func_80800AF8_chwaspnestgame(arg0, p1, p2, arg1);
-        arg0->unk14++;
+        arg0->actorData[7]++;
     }
 }
 #endif
