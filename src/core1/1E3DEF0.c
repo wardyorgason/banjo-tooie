@@ -126,7 +126,33 @@ void func_80026500(void *arg0p, void *arg1, s32 arg2, s32 arg3) {
 }
 #endif
 
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_800266B0.s")
+#else
+// NONMATCHING: -O0 original stores every arg and local to its stack home and reloads them at each use
+// (the s16 arg is reloaded with lh from the high half of its home slot), keeps the next pointer in a
+// separate local, and has a dead `b; nop` tail. Same offsets (0xC, 0x8), widths (lh), adds and calls.
+void func_800266B0(Unk1E3DEF0 *arg0, s16 arg1) {
+    Unk1E3DEF0 *node;
+    u32 mask;
+
+    mask = osSetIntMask(1);
+    node = arg0->unk8.unk8p;
+    while (node != NULL) {
+        Unk1E3DEF0 *next = node->unk0;
+
+        if (*(s16 *)((u8 *)node + 0xC) == arg1) {
+            if (next != NULL) {
+                next->unk8.unk8 += node->unk8.unk8;
+            }
+            func_80020E74(node);
+            func_80020E40(node, arg0);
+        }
+        node = next;
+    }
+    osSetIntMask(mask);
+}
+#endif
 
 #pragma GLOBAL_ASM("asm/nonmatchings/core1/1E3DEF0/func_80026780.s")
 
