@@ -357,7 +357,7 @@ void func_80800834_chjiggygamenew(Actor *arg0)
         do {
             do {
                 j = rand2_iBounded(0, 0x14);
-            } while (mem[j].unk1 != -1);
+            } while ((s8)mem[j].unk1 != -1);
             mem[j].unk1 = *lp;
             func_808007E4_chjiggygamenew(mem, 0xA4, j);
             mem[j].unk8 = 2.0f;
@@ -367,6 +367,7 @@ void func_80800834_chjiggygamenew(Actor *arg0)
             n = 0x14 - _sujiggy_entrypoint_6(*(s32 *)((u8 *)arg0 + 0x2C));
         } while (i < n);
     }
+    i = 0;
     n = _sujiggy_entrypoint_7(*(s32 *)((u8 *)arg0 + 0x2C));
     if (n > 0) {
         do {
@@ -1357,6 +1358,15 @@ void chjiggygamenew_entrypoint_2(void)
         idx = tab[3] * 0x130 + tab[2];
         t[idx] = t[idx - 1];
         idx = tab[5] * 0x130 + tab[4];
+        t[idx] = t[idx - 1];
+        tab += 6;
+        idx = tab[1] * 0x130 + tab[0];
+        t[idx] = t[idx - 1];
+        idx = tab[3] * 0x130 + tab[2];
+        t[idx] = t[idx - 1];
+        idx = tab[5] * 0x130 + tab[4];
+        t[idx] = t[idx - 1];
+        idx = tab[7] * 0x130 + tab[6];
         t[idx] = t[idx - 1];
     } else {
         tab = D_80803DE4_chjiggygamenew;
