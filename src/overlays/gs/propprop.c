@@ -47,7 +47,150 @@ f32 gspropprop_entrypoint_1(PropPos *arg0) {
 }
 #endif
 
+typedef struct {
+    /* 0x00 */ s16 unk0;
+    /* 0x02 */ s8 pad2[0xE];
+    /* 0x10 */ u32 unk10;
+} PropImg;
+
+typedef struct {
+    /* 0x00 */ u16 pad0[5];
+    /* 0x0A */ u16 unkA_11 : 5;
+    /* 0x0A */ u16 unkA_6 : 5;
+    /* 0x0A */ u16 unkA_0 : 6;
+} PropBitsA16;
+
+typedef struct {
+    /* 0x00 */ u8 pad0[3];
+    /* 0x03 */ u8 unk3_2 : 6;
+    /* 0x03 */ u8 unk3_1 : 1;
+    /* 0x03 */ u8 unk3_0 : 1;
+    /* 0x04 */ u8 pad4[6];
+    /* 0x0A */ u8 unkA_3 : 5;
+    /* 0x0A */ u8 unkA_0 : 3;
+    /* 0x0B */ u8 unkB_6 : 2;
+    /* 0x0B */ u8 unkB_5 : 1;
+    /* 0x0B */ u8 unkB_0 : 5;
+} PropBits8;
+
+typedef struct {
+    /* 0x00 */ void *unk0;
+    /* 0x04 */ u16 pad4;
+    /* 0x06 */ u16 unk6;
+    /* 0x08 */ u32 unk8;
+} PropWord;
+
+PropImg *func_800EC3E8(void *);
+s32 func_8001211C(void);
+
+#ifndef NONMATCHING
 #pragma GLOBAL_ASM("asm/nonmatchings/overlays/gs/propprop/gspropprop_entrypoint_2.s")
+#else
+// NONMATCHING: frame 112 vs 80 and different register allocation / scheduling; same calls (800EC3E8, lookup_1, 800BFC94, 8001211C) and same stores
+void gspropprop_entrypoint_2(Prop *arg0) {
+    u32 B;
+    u32 A;
+    u32 C;
+    u32 D;
+    s32 t4;
+    s32 a0v;
+    s32 a1v;
+    s32 tmp;
+    s32 t3;
+    s32 t2;
+    s32 t5;
+    s32 a3;
+    s32 d;
+    s32 v;
+    PropImg *img;
+    u32 v1;
+
+    if (((u16 *)arg0)[5] & 1) {
+        img = func_800EC3E8(((PropWord *)arg0)->unk0);
+    } else {
+        img = (PropImg *)func_800BFC94(_gsproplookup_entrypoint_1(arg0));
+    }
+    if (img == NULL) {
+        return;
+    }
+    v1 = img->unk10;
+    A = (v1 << 4) >> 29;
+    B = v1 >> 28;
+    if (A == 0) {
+        return;
+    }
+    C = (v1 << 7) >> 30;
+    D = (v1 << 9) >> 30;
+    t3 = (A == 1);
+    t4 = img->unk0;
+    a0v = t3;
+    if (t3 == 0) {
+        a0v = (A == 2);
+    }
+    if (A == 3) {
+        a1v = t4;
+    } else {
+        a1v = (t4 - a0v) * 2;
+    }
+    tmp = (s32)(((PropBitsA16 *)arg0)->unkA_6 * a1v) / 32;
+    v = (((s32)func_8001211C() % (s32)(a1v * B)) / (s32)B + tmp) % a1v;
+    if (C == 1) {
+        a3 = 0;
+        if (((PropBitsA16 *)arg0)->unkA_6 & 2) {
+            a3 = 1;
+        }
+    } else if (C == 2) {
+        a3 = 1;
+    } else if (C == 3) {
+        a3 = ((u32)((u16 *)arg0)[1] << 30) >> 31;
+    } else {
+        a3 = 0;
+    }
+    t5 = 0;
+    if (A == 1) {
+        t2 = (v >= t4);
+    } else if (A == 4) {
+        t5 = (v >= t4);
+        t2 = (v >= t4);
+    } else {
+        if (A == 2) {
+            t5 = (v >= t4);
+        }
+        if (D == 1) {
+            if (((PropBitsA16 *)arg0)->unkA_6 & 1) {
+                t2 = 1;
+            } else {
+                t2 = 0;
+            }
+        } else if (D == 2) {
+            t2 = 1;
+        } else if (((u16 *)arg0)[5] & 1) {
+            t2 = (((PropWord *)arg0)->unk8 << 26) >> 31;
+        } else {
+            t2 = ((u32)((u16 *)arg0)[1] << 30) >> 31;
+        }
+    }
+    if ((t2 ^ a3 ^ t5) != 0) {
+        v = a1v - v;
+    }
+    d = -a3;
+    if (a0v != 0) {
+        d = a3;
+    }
+    v = v + d;
+    if (v < 0) {
+        v = v + t4;
+    } else {
+        v = v % t4;
+    }
+    ((PropBits8 *)arg0)->unkA_3 = v;
+    if (((u16 *)arg0)[5] & 1) {
+        ((PropBits8 *)arg0)->unkB_5 = t2;
+    } else {
+        ((PropBits8 *)arg0)->unk3_1 = t2;
+    }
+}
+#endif
 
 void func_800BFAD0(s32, f32 *, f32 *, f32, s32);
 void func_800BFB58(s32, f32 *, f32, s32, s32, s32, s32, s32, s32);
