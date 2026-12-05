@@ -13,7 +13,6 @@ void func_80022ECC(void *, u8);
 void func_80024D90(void *, f32);
 void func_80024DD8(void *);
 void func_80022D1C(void *);
-void func_80023008(void *, void *);
 void func_80024A5C(void *, u8 *);
 void func_80024C9C(void *, Unk80024A5CNode *);
 void func_80025084(void *, void *, s32);
@@ -142,6 +141,8 @@ typedef struct {
     /* 0x84 */ OSMesgQueue *unk84;
 } Unk80023008Seqp;
 
+void func_80023008(Unk80023008Seqp *, u8 *);
+
 typedef struct {
     /* 0x00 */ s32 unk0;
     /* 0x04 */ u8 status;
@@ -210,7 +211,7 @@ void func_80022D1C(void *arg0) {
     func_80025084(*(void **)((u8 *)arg0 + 0x18), &sp18, 1);
     switch (sp18) {
     case 1:
-        func_80023008(arg0, &sp18);
+        func_80023008(arg0, (u8 *)&sp18);
         func_80024DD8(arg0);
         break;
     case 3:
