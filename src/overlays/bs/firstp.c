@@ -512,7 +512,7 @@ void func_80800978_bsfirstp(PlayerState* arg0, f32* arg1, f32* arg2, f32* arg3)
 {
 	BsFirstP* temp_v0 = arg0->firstp;
 	f32 f0 = *(f32*)((u8*)temp_v0 + 0xC8) * 0.02712968f;
-	f32 f2 = *(f32*)((u8*)temp_v0 + 0xCC) * 0.01768659f;
+	f32 f2 = *(f32*)((u8*)temp_v0 + 0xCC) * 0.017686592f;
 	f32 f12;
 
 	if (0.0f < f0) {
